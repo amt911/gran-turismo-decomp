@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, Ptr<Object_08A0F858> 
 GT_FUNCTION(0x08A12150u, func_08A12150, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, out, &g_08CF6ED8);
+        Holder_copy(game, out, &g_08CF6ED8);
     }
     func_08A120A4(game, out, source);
 }
@@ -102,9 +102,9 @@ GT_FUNCTION(0x08A12150u, func_08A12150, Void, (Game &game, Ptr<u32> out, u32 sou
 GT_FUNCTION(0x08A135B8u, func_08A135B8, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
     const Ptr<Object_08ACD404_1> mutex = address_of(self->f10);
     GT_FRAME(0x10u);
-    func_08B34888(game, mutex);
+    RecursiveLock_acquire(game, mutex);
     const u32 value = word(game, self + 0x1C0u);
-    func_08B34B24(game, mutex);
+    RecursiveLock_release(game, mutex);
     return value;
 }
 

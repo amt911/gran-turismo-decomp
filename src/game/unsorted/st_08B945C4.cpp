@@ -28,7 +28,7 @@ GT_FUNCTION(0x08B9C078u, func_08B9C078, Word, (Game &game, u32, Ptr<Object_08B9C
     u32 method = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08B9C770> block = static_cast<u32>(func_08B62344(game, 0x400u));
+        const Ptr<Object_08B9C770> block = static_cast<u32>(operator_new(game, 0x400u));
         block->f0 = pointer_cast<Object_08B9C078_table>(methods_08CBFF58);
         const Ptr<Object_08B9C078_copy> copy = address_of(block->f4);
         for (u32 offset = 0u; offset < 0x3F0u; offset += 16u) {

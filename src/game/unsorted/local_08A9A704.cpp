@@ -20,8 +20,8 @@ void release(Game &game, u32 string, u32 scratch) {
     const u32 data = word(game, string);
     const u32 rep = data - 0xCu;
     if (rep == kEmptyRep) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, rep);
 }
 
 } // namespace
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A9A704u, func_08A9A704, Word, (Game &game, Ptr<Object_08A987EC> 
     func_08AABA8C(game, address_of(text), kLiteralClose);
     func_08AABA8C(game, address_of(text), kLiteralEnd);
     const Ptr<u32> whole = func_08AAB540(game, &text);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(output), whole);
+    String_copy(game, pointer_cast<Object_08B88F44>(output), whole);
     release(game, address_of(text), scratch);
     return output;
 }

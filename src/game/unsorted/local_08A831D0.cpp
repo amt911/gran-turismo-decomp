@@ -31,7 +31,7 @@ u32 query_cell_into(Game &game, u32 out, u32 second, u32 cell, u32 slot, u32 con
     } else {
         func_08A83160(game, &local_0, answer.a1, answer.v0, answer.v1);
     }
-    func_08A76ABC(game, out, &local_0);
+    Holder_copy_3(game, out, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return out;
 }
@@ -61,26 +61,26 @@ GT_FUNCTION(0x08AC50DCu, func_08AC50DC, Word, (Game &game, Ptr<Object_08AC4B78> 
     while (self->f25B3 != 0u) {
         if (self->f25B1 == 0u) {
             for (;;) {
-                func_08B34888(game, stream);
+                RecursiveLock_acquire(game, stream);
                 const u32 base = list->f10;
                 const u32 factor = list->f8;
                 const u32 other = list->f14;
                 const u32 count = list->fC;
                 const u32 amount = base + factor * other;
-                func_08B34B24(game, stream);
+                RecursiveLock_release(game, stream);
                 if (count == 0u) break;
                 float value = psp_mul(self->f2598, self->f259C);
                 value = psp_mul(value, self->f25A0);
                 value = psp_mul(value, self->f25A4);
                 func_08AF0A74(game, self->f25C0.f20, value, value);
                 func_08AF0B78(game, self->f25C0.f20, amount, 0x1000u, 1u);
-                func_08B34888(game, stream);
+                RecursiveLock_acquire(game, stream);
                 func_08B24A60(game, list, 1u);
                 if (u8_at(game, self + 0x25DCu) != 0u) {
                     put8(game, self + 0x25DCu, 0u);
                     func_08B34C1C(game, stream);
                 }
-                func_08B34B24(game, stream);
+                RecursiveLock_release(game, stream);
                 func_08AC4B78(game, self, float_of(0x3CBE37C6u));
                 func_08AC508C(game, self, 0x400u);
                 if (self->f25B3 == 0u) break;

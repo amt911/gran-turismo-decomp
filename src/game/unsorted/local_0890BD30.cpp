@@ -22,7 +22,7 @@ using namespace structured;
 namespace {
 
 u32 allocate(Game &game, u32 size) {
-    return static_cast<u32>(func_08B62344(game, size));
+    return static_cast<u32>(operator_new(game, size));
 }
 
 bool own_count_down(Game &game, u32 address) {
@@ -44,9 +44,9 @@ void release_box(Game &game, u32 box) {
 
 void build_static_once(Game &game, u32 guard, u32 instance, u32 vtable) {
     if (s8_at(game, guard) != 0) return;
-    if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
+    if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
     if (instance != 0u) put(game, instance, vtable);
-    func_08B64494(game, guard);
+    cxa_guard_release(game, guard);
 }
 
 u32 make_box(Game &game, u32 vtable, u32 object) {

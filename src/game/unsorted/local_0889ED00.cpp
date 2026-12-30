@@ -46,9 +46,9 @@ void descriptor_release(Game &game, u32 desc, u32 empty_v0, u32 frame_argument) 
     if (rep == &g_08D74FD0) {
         return;
     }
-    const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
     if (signed_of(count) > 0) return;
-    func_08B8542C(game, rep);
+    String_free_block(game, rep);
 }
 
 u32 element_count(u32 begin, u32 end, unsigned shift, bool times_inverse) {
@@ -69,9 +69,9 @@ u32 release_counted(Game &game, u32 counted) {
 
 } // namespace
 
-// func_0889ED00(self): a destructor. self[0] = 0x08CC2420; the object p = self[0x34], when not null, gets the slot 0 of its vtable (p, self[0x30]) and self[0x34] = self[0x30] = 0; func_0889A4F0(self + 0x28); m = self[0x24] (a mutex-like record): func_08B34888(m); m[0x2C] == 0: func_08B34B24(m), the object q = m[0x38] (when not null) gets the slot 0 (q, m[0x34]) and m[0x34] = m[0x38] = 0,
-// func_08B28BE0(m), func_08B64654(m); else m[0x2C] is decremented and, when it reaches 0, a pending pair (m[0x34], m[0x38]) is taken out (both cleared) and func_08B34C1C(m) runs when the byte m[0x30] is set; func_08B34B24(m); the taken pair's slot 8 / slot 0 (when not null) run. Then the counted blocks self[0x20], self[0x18], self[0x10] and self[8] are released (release_counted), self[0] = 0x08CC24F0 and
-// the tail call func_08B64654(self).
+// func_0889ED00(self): a destructor. self[0] = 0x08CC2420; the object p = self[0x34], when not null, gets the slot 0 of its vtable (p, self[0x30]) and self[0x34] = self[0x30] = 0; func_0889A4F0(self + 0x28); m = self[0x24] (a mutex-like record): RecursiveLock_acquire(m); m[0x2C] == 0: RecursiveLock_release(m), the object q = m[0x38] (when not null) gets the slot 0 (q, m[0x34]) and m[0x34] = m[0x38] = 0,
+// func_08B28BE0(m), operator_delete(m); else m[0x2C] is decremented and, when it reaches 0, a pending pair (m[0x34], m[0x38]) is taken out (both cleared) and func_08B34C1C(m) runs when the byte m[0x30] is set; RecursiveLock_release(m); the taken pair's slot 8 / slot 0 (when not null) run. Then the counted blocks self[0x20], self[0x18], self[0x10] and self[8] are released (release_counted), self[0] = 0x08CC24F0 and
+// the tail call operator_delete(self).
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x0889ED00u, func_0889ED00, Void, (Game &game, Ptr<Object_0889DB2C> self)) {
     GT_FRAME(0x20u);
@@ -84,9 +84,9 @@ GT_FUNCTION(0x0889ED00u, func_0889ED00, Void, (Game &game, Ptr<Object_0889DB2C> 
     }
     func_0889A4F0(game, address_of(self->f28));
     const Ptr<Object_0889ED00_record> record = pointer_cast<Object_0889ED00_record>(self->f24.f0);
-    func_08B34888(game, address_of(record->f0));
+    RecursiveLock_acquire(game, address_of(record->f0));
     if (record->f0.f2C.f0 == 0u) {
-        func_08B34B24(game, address_of(record->f0));
+        RecursiveLock_release(game, address_of(record->f0));
         const Ptr<Object_0889ED00_pending> pending = record->f0.f2C.f8.f4;
         if (pending != 0u) {
             call_pointer(game, *pending->f0, {pending, record->f0.f2C.f8.f0});
@@ -94,7 +94,7 @@ GT_FUNCTION(0x0889ED00u, func_0889ED00, Void, (Game &game, Ptr<Object_0889DB2C> 
             record->f0.f2C.f8.f0 = 0u;
         }
         func_08B28BE0(game);
-        func_08B64654(game, record);
+        operator_delete(game, record);
     } else {
         const u32 remaining = record->f0.f2C.f0 - 1u;
         record->f0.f2C.f0 = remaining;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x0889ED00u, func_0889ED00, Void, (Game &game, Ptr<Object_0889DB2C> 
             }
             if (u8_at(game, record + 0x30u) != 0u) (void)func_08B34C1C(game, address_of(record->f0));
         }
-        func_08B34B24(game, address_of(record->f0));
+        RecursiveLock_release(game, address_of(record->f0));
         if (first != 0u) (void)call_pointer(game, first->f0->f8, {first});
         if (second != 0u) (void)call_pointer(game, *second->f0, {second, first});
     }
@@ -119,7 +119,7 @@ GT_FUNCTION(0x0889ED00u, func_0889ED00, Void, (Game &game, Ptr<Object_0889DB2C> 
         if (counted != 0u) release_counted(game, counted);
     }
     self->f0 = pointer_cast<Object_08B8EB80_table>(methods_08CC24F0);
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_08BED9A0(self, target): n = self[8], v = self[0xC] (elements of 0x30 bytes). n > 0: a default element t (func_089D76A8(t), t[0] = 0x08CCDE00, four zero words at t + 0x20) resizes v to n (n below the count: func_08BE5A78(v, begin + 48 n, end) erases the tail; else func_08BE6708(v, end, n - count, t) appends copies), t[0] = 0x08CCDE00 and func_089D6684(t);

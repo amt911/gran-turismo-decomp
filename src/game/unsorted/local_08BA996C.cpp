@@ -61,7 +61,7 @@ void holder_vector_insert(Game &game, u32 vector, u32 position, u32 count, u32 v
         const s32 size = (static_cast<s32>(end - begin) >> kHolderShift);
         if (kMaxHolders - static_cast<u32>(size) < count) {
             put(game, frame.at(8u), static_cast<u32>(size));
-            func_08B5ADDC(game, length_message);
+            throw_length_error(game, length_message);
             return;
         }
         const u32 more = static_cast<u32>(size) >= count ? static_cast<u32>(size) : count;  // movz picks the larger

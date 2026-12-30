@@ -34,8 +34,8 @@ GT_FUNCTION(0x08A5CEB8u, func_08A5CEB8, Void, (Game &game, u32 self, u32 second,
     const u32 header = text - 0xCu;
       // the header of the shared empty string, which is never released
     if (header == &g_08D74FD0) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, header);
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -47,10 +47,10 @@ GT_FUNCTION(0x08A5D544u, func_08A5D544, Void, (Game &game, Ptr<Object_08A5D544> 
         const u32 block = self->f10;
         self->f0 = methods_08CD2578;
         if (block != 0u) gt_core_object_release_weak(game, block);
-        func_08A69D68(game, address_of(self->fC));
+        Symbol_release(game, address_of(self->fC));
         func_08A5BB5C(game, address_of(self->f0));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Assignment of other to self: 0x08A781D4 assigns the base part, then the two words at +0x18 and +0x1C are copied.
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A5D888u, func_08A5D888, Word, (Game &game, Ptr<Object_08A5B8B0> 
 GT_FUNCTION(0x08A5DCF8u, func_08A5DCF8, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, out, &g_08CF6ED8);
+        Holder_copy(game, out, &g_08CF6ED8);
     }
     func_08A5DC48(game, out, source);
 }
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A5DF58u, func_08A5DF58, Word, (Game &game, Ptr<Object_08A5D750> 
     const u32 low = both.v0;
     const u32 high = both.v1;
     adhoc_new_long_object(game, &local_0, 0u, low, high);
-    func_08A76ABC(game, out, &local_0);
+    Holder_copy_3(game, out, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return out;
 }
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08A61280u, func_08A61280, Word, (Game &game, Ptr<Object_08A60E10> 
         func_08C1F510(game, self + 0x18u);
         gt_core_holder_destroy(game, address_of(self->f14));
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 } // namespace gt::game

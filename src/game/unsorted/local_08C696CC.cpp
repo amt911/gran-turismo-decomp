@@ -49,7 +49,7 @@ static u64 build_pair(Game &game, u32 object, u32 begin, u32 end, u32 stream, u3
     put(game, frame.at(0xCu), result_low);
     put(game, frame.at(0x10u), result_high);
     if (header != kEmptyString) {
-        if (static_cast<s32>(func_08B60804(game, current - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, header);
+        if (static_cast<s32>(exchange_and_add(game, current - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, header);
     }
     const u32 low = word(game, frame.at(0xCu));
     const u32 high = word(game, frame.at(0x10u));

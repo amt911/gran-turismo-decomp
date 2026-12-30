@@ -76,8 +76,8 @@ static void assign_member_string_r268(Game &game, u32 self, u32 output, u32 hold
     const u32 text = local_4;
     const u32 header = text - 0xCu;
     if (header == &g_08D74FD0) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, header);
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 

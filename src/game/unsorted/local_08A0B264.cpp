@@ -27,15 +27,15 @@ bool release_characters(Game &game, u32 text) {
     constexpr u32 kEmpty = &g_08D74FD0;
     const u32 rep = text - 0xCu;
     if (rep == kEmpty) return false;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, rep);
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
     return true;
 }
 
 // True when the string built from `source` equals the literal; both temporaries (at `copy` and `text`) are released.
 bool attribute_is(Game &game, u32 source, u32 literal, u32 copy, u32 text, u32 scratch,
                   u32 length_a_slot, u32 length_b_slot) {
-    func_08B88F44(game, copy, source);
-    func_08B85EB8(game, text, literal, scratch);
+    String_copy(game, copy, source);
+    String_from_text(game, text, literal, scratch);
     const u32 a = word(game, copy);
     const u32 b = word(game, text);
     const u32 length_a = word(game, a - 0xCu);
@@ -75,7 +75,7 @@ void set_colour(Game &game, u32 colour, const float (&channel)[4]) {
 // Copies a parsed colour (channels and mode) into `colour`.
 void copy_colour(Game &game, u32 colour, u32 parsed) {
     if (colour == parsed) return;
-    func_089641C4(game, colour, parsed);
+    Vector4_assign(game, colour, parsed);
     put(game, colour + 0x10u, word(game, parsed + 0x10u));
 }
 

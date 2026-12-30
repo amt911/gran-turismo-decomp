@@ -127,7 +127,7 @@ GT_FUNCTION(0x08C5693Cu, func_08C5693C, Word, (Game &game, Ptr<Object_08C5693C> 
             object->f4 = copied;
         } else if (available == 0xFFFFFFFFu) {
             const Ptr<Object_08C5693C_block> block = object + word(game, object->f0 - 0xCu);
-            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(block), block->f14 | 2u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(block), block->f14 | 2u);
         }
     }
     return object->f4;

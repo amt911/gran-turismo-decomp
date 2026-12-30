@@ -390,7 +390,7 @@ GT_FUNCTION(0x08B797F0u, func_08B797F0, Void, (Game &game, Ptr<Object_08B6197C_1
     set_flags(flags() | 1u);
 }
 
-// func_08B79F58(key = a0, value = a1): a table of 32 slots per cell (cell[0] = next cell, value at cell + 4 + 4 * (key % 32), key at cell + 0x84 + 4 * (key % 32)), the first cell at D_08D72D1C, filled under sceKernelCpuSuspendIntr: value[0x37C] = key; the first cell whose slot is empty takes (value, key) and answers 0, a cell whose slot already holds the key answers -1 (nothing changes), and when the chain ends a new 0x104-byte cell (func_08B35DAC(D_08CE0E60, 0x104), cleared with func_08B36018) takes the pair and is linked at the last cell's [0] under a second suspend / resume.
+// func_08B79F58(key = a0, value = a1): a table of 32 slots per cell (cell[0] = next cell, value at cell + 4 + 4 * (key % 32), key at cell + 0x84 + 4 * (key % 32)), the first cell at D_08D72D1C, filled under sceKernelCpuSuspendIntr: value[0x37C] = key; the first cell whose slot is empty takes (value, key) and answers 0, a cell whose slot already holds the key answers -1 (nothing changes), and when the chain ends a new 0x104-byte cell (gt_libc_malloc_r(D_08CE0E60, 0x104), cleared with gt_libc_memset) takes the pair and is linked at the last cell's [0] under a second suspend / resume.
 GT_FUNCTION(0x08B79F58u, func_08B79F58, Word, (Game &game, u32 key, Ptr<Object_08B79F58_1> value)) {
     GT_FRAME(0x20u);
     const u32 mask = platform::cpu_suspend_intr(game);

@@ -134,7 +134,7 @@ using namespace st_08BC9A34;
 // {object, control block}. a0 = out, a1 = word for +0x38, a2/a3 = the name sources, t0 = pointer to the holder.
 GT_FUNCTION(0x08BC9A34u, func_08BC9A34, Void, (Game &game, u32 out, Ptr<Object_088FC794> owner_word, u32 name_a, u32 name_b, Ptr<u32> holder_slot)) {
     GT_FRAME(0x30u);
-    const u32 object = static_cast<u32>(func_08B62344(game, 0xA4u));
+    const u32 object = static_cast<u32>(operator_new(game, 0xA4u));
     func_08AC0640(game, object);
     init_object_658(game, object, methods_08CC5200, 0x08BC7ED8u, owner_word);
     const u32 first_name = func_089312DC(game, name_a, name_b);
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08BC9A34u, func_08BC9A34, Void, (Game &game, u32 out, Ptr<Object_0
 // 0x08BC5E74 and is flagged ready at +8. Returns the object.
 GT_FUNCTION(0x08BCBDF4u, func_08BCBDF4, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BCBDF4_block> block = static_cast<u32>(func_08B62344(game, 0x2Cu));
+    const Ptr<Object_08BCBDF4_block> block = static_cast<u32>(operator_new(game, 0x2Cu));
     func_08BCBD68(game);
     func_08BCBCDC(game);
     func_08BCBBEC(game);

@@ -76,12 +76,12 @@ GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, Ptr<Object_08866510> 
 GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
     GT_FRAME(0x40u);
     const u32 text = frame.at(4u);
-    func_08AB85F0(game, text, source);
-    const Ptr<u8> value = func_08AB856C(game, text);
+    Tokenizer_start(game, text, source);
+    const Ptr<u8> value = Tokenizer_next_word(game, text);
     const u64 both = func_08B77BF4(game, value);
     const u32 low = static_cast<u32>(both);
     const float number = func_08B71EC8(game, low, static_cast<u32>(both >> 32));
-    const Ptr<u8> string = func_08AB856C(game, text);
+    const Ptr<u8> string = Tokenizer_next_word(game, text);
     if (s32_at(game, frame.at(0xCu)) > 0) {
         const u32 entry = func_088756F0(game, self, text_08CA0088, string);
         if (entry != 0u) {
@@ -93,8 +93,8 @@ GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> 
     const u32 block = data - 0xCu;
     const u32 sentinel = data_08D75298;
     if (block != sentinel) {
-        if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B93554(game, block);
+        if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+            free_memory_3(game, block);
         }
     }
 }

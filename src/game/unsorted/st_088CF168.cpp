@@ -75,7 +75,7 @@ GT_FUNCTION(0x088E5A34u, func_088E5A34, Void, (Game &game, Ptr<Object_088DE24C_2
         const Ptr<Object_088EB410> first_owner = object->f0;
         const Ptr<Object_088E5A34_child> first_child = first_owner->f28[3u].f4;
         if (first_child != 0u) {
-            func_08B2E2B8(game, 0x4E20u);
+            sleep_microseconds(game, 0x4E20u);
             Ptr<Object_088EB410> holder = object->f0;
             const Ptr<Object_088E5A34_child> child = holder->f28[3u].f4;
             if (child != 0u) {

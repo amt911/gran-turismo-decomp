@@ -38,7 +38,7 @@ GT_FUNCTION(0x08BD4118u, func_08BD4118, Void, (Game &game, Ptr<Object_08BD3FC4> 
     }
     self->f0 = methods_08CC3000;
     frame.close();
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Sifts a heap push (a0 = base of 8-byte (low, signed high) entries, a1 = hole, a2 = top, t0/t1 = value): entries smaller than the

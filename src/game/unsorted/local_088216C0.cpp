@@ -99,7 +99,7 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
             func_08B8A03C(game, results, write, &local_18);
         } else {
             if (write != 0u) {
-                func_08A76ABC(game, write, &local_18);
+                Holder_copy_3(game, write, &local_18);
                 results->f4 = results->f4 + 4u;
             } else {
                 results->f4 = 4u;
@@ -257,7 +257,7 @@ GT_FUNCTION(0x08BCFAC0u, func_08BCFAC0, Void, (Game &game, Ptr<u32>, u32 object)
         static constexpr u32 offsets[] = {0x40u, 0x38u, 0x2Cu, 0x24u, 0x1Cu, 0x10u + 4u, 0xCu};
         for (const u32 offset : offsets) release_member(game, word(game, object + offset));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 } // namespace gt::game

@@ -107,7 +107,7 @@ GT_FUNCTION(0x08855C68u, MCarParameter_getTireCategories, Word, (Game &game, u32
     GT_LOCAL(u32, list, 0x14u);
     const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(8u), key, text_08C9E188);
     CarParameter_tire_categories(game, entry, &front, &rear);
-    func_08A98C1C(game, &list, 2u);
+    ArrayObject_make(game, &list, 2u);
 
     const u32 front_element = word(game, list + 0x14u);
     adhoc_new_integer_object(game, address_of(local_4), front.f0);
@@ -138,8 +138,8 @@ GT_FUNCTION(0x08856D40u, MCarParameter_getWeightString, Void, (Game &game, u32 o
     const u32 weight = CarParameter_weight(game, entry);
     gt_libc_snprintf(game, address_of(buffer), 0x80u, text_08C9E518, weight, text_08C9E52C.address);
     gt_core_holder_destroy(game, &holder);
-    func_08B85EB8(game, &text, &buffer, frame.at(1u));
-    func_08A6D2D4(game, &result, pointer_cast<u32>(&text));
+    String_from_text(game, &text, &buffer, frame.at(1u));
+    StringObject_make(game, &result, pointer_cast<u32>(&text));
     if (output != address_of(result)) gt_core_holder_reset(game, output, result);
     gt_core_holder_destroy(game, &result);
     release_string_018(game.rt, game.ctx, address_of(text), frame.at(0u));

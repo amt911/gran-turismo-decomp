@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A85278u, func_08A85278, Word, (Game &game, Ptr<Object_08A84CD0> 
         GT_FRAME(0x10u);
         if (object != 0u) call_virtual(game, object, 4u, {object});
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 } // namespace gt::game

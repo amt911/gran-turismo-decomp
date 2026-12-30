@@ -26,7 +26,7 @@ using namespace structured;
 GT_FUNCTION(0x08C1A70Cu, func_08C1A70C, Word, (Game &game, Ptr<Object_08C1A348> self)) {
     GT_FRAME(0x10u);
     const u32 owner = self->fC;
-    const Ptr<Object_08C19CEC> object = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08C19CEC> object = static_cast<u32>(operator_new(game, 0x14u));
     func_08C19CEC(game, object, owner, self->f18);
     return object;
 }
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08C24790u, func_08C24790, Word, (Game &game, Ptr<Object_08AAFBB8> 
 GT_FUNCTION(0x08C2626Cu, func_08C2626C, Word, (Game &game, Ptr<Object_08C2626C> self, u32, Ptr<Object_08C2626C_2> object_holder, u32, Ptr<u32> text)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A76ABC(game, address_of(local_0), text);
+    Holder_copy_3(game, address_of(local_0), text);
     const u32 object = object_holder->f0;
     const u32 pointer = self->f14;
     const u32 adjust = self->f18;

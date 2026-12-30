@@ -88,7 +88,7 @@ GT_FUNCTION(0x08B171D8u, func_08B171D8, Void, (Game &game, Ptr<Object_08B17118> 
         func_08B28BE0(game);
         func_08B17FD8(game, pointer_cast<Object_08B17F30>(object));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Tail call to 0x08B17698 with first = 0 and second = 0xFFFF.

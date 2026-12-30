@@ -405,7 +405,7 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
     // One event per list that got entries, gated by +0x180 and +0x17C.
     if (self->fF0.f90 != 0u && changed_list != 0u) {
         GT_LOCAL(u32, array, 0x28u);
-        func_08A98C1C(game, &array, 1u);
+        ArrayObject_make(game, &array, 1u);
         const u32 element = word(game, array + 0x14u);
         GT_LOCAL(u32, event, 0x2Cu);
         if (element != address_of(changed_list)) gt_core_holder_reset(game, element, changed_list);
@@ -419,7 +419,7 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
     }
     if (self->fF0.f8C != 0u && count_list != 0u) {
         GT_LOCAL(u32, array, 0x2Cu);
-        func_08A98C1C(game, &array, 1u);
+        ArrayObject_make(game, &array, 1u);
         const u32 element = word(game, array + 0x14u);
         GT_LOCAL(u32, event, 0x28u);
         if (element != address_of(count_list)) gt_core_holder_reset(game, element, count_list);
@@ -434,7 +434,7 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
     // The cursor event (+0x184), with the new and the old position.
     if (self->fF0.f94 != 0u && self->fF0.fA8 != self->fF0.fAC) {
         GT_LOCAL(u32, array, 0x28u);
-        func_08A98C1C(game, &array, 2u);
+        ArrayObject_make(game, &array, 2u);
         const u32 new_element = word(game, array + 0x14u);
         GT_LOCAL(u32, new_value, 4u);
         adhoc_new_integer_object(game, address_of(new_value), self->fF0.fA8);

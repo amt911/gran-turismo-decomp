@@ -24,7 +24,7 @@ static void release_string_059(Game &game, u32 slot, u32 scratch) {
     const u32 text = word(game, slot);
     const u32 header = text - 0xCu;
     if (header == &g_08D74FD0) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08989B34u, func_08989B34, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B85EB8, name_slot, 4u);
     const u32 name_method = self->f0->f108;
-    func_08B85EB8(game, &name_slot, text_08CA39F0, frame.at(1u));
+    String_from_text(game, &name_slot, text_08CA39F0, frame.at(1u));
     call_pointer(game, name_method, {self, address_of(name_slot)});
     release_string_059(game, address_of(name_slot), frame.at(0x0u));
 

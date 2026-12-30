@@ -129,7 +129,7 @@ GT_FUNCTION(0x08C70078u, func_08C70078, Word, (Game &game, Ptr<Object_08C70078> 
     const u32 vtable = self->f0;
     const Ptr<Object_08C70078_bad> base = self + word(game, vtable - 0xCu);
     const u32 bad_state = base->f14 | 1u;
-    return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), bad_state);
+    return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), bad_state);
 }
 
 // Initialises the 0x20-byte position object to invalid; if the source stream has not failed (bits 0 and 2 of +0x14), asks its

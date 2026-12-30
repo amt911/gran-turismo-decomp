@@ -45,7 +45,7 @@ GT_FUNCTION(0x088A2FA4u, func_088A2FA4, Word, (Game &game, Ptr<Object_088A2FA4> 
     const Saved saved(game.rt, game.ctx, frame, {{18u, 8u}, {31u, 0xCu}, {17u, 4u}, {16u, 0u}});
     self->f0 = methods_08CC27E8;
     const u32 bytes = self->fC;
-    if (bytes != 0u) func_08B61FC0(game, bytes);
+    if (bytes != 0u) operator_delete_array(game, bytes);
     const u32 member = self->f8;
     if (member != 0u) call_virtual(game, member, 4u, {member});
     const u32 head = self->f4;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088A2FA4u, func_088A2FA4, Word, (Game &game, Ptr<Object_088A2FA4> 
                 call_virtual(game, item, 0u, {item});
             } while (self->f4 != item);
         }
-        func_08B61FC0(game, item - 4u);
+        operator_delete_array(game, item - 4u);
     }
     self->f0 = methods_08CC2990;
     return methods_08CC2990;

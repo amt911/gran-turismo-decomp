@@ -37,8 +37,8 @@ void release_string(Game &game, u32 data, u32 scratch) {
     const u32 rep = data - 0xCu;
       // the compare's address is the result when nothing is dropped
     if (rep == kEmptyRep) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, rep);
 }
 
 } // namespace
@@ -118,8 +118,8 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
                 const u32 data = text;
                 const u32 rep = data - 0xCu;
                 if (rep != kEmptyRep &&
-                    static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
-                    func_08B8542C(game, rep);
+                    static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0)
+                    String_free_block(game, rep);
                 gt_core_holder_destroy(game, &owner_ref);
             }
         }

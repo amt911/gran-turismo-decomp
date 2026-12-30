@@ -153,7 +153,7 @@ GT_FUNCTION(0x088EF93Cu, func_088EF93C, Void, (Game &game, Ptr<Object_088DB5CC_1
         GT_FRAME(0x10u);
         release_members_327(game.rt, game.ctx, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Removes entry `index` of the list at object+0xDC: 0x08BB8A64 erases it, the freed last slot gets -1, the flag byte
@@ -203,7 +203,7 @@ GT_FUNCTION(0x088F1110u, func_088F1110, Float, (Game &game, u32, Ptr<Object_088F
 GT_FUNCTION(0x088F1BB8u, func_088F1BB8, Void, (Game &game, Ptr<Object_088F1B60> object)) {
     GT_FRAME(0x10u);
     object->f0 = methods_08CC3B30;
-    func_08B28DCC(game, address_of(object->f4));
+    LightMutex_create(game, address_of(object->f4));
     object->f4.f28.f0 = 0u;
     for (u32 i = 0u; i < 2u; ++i) {
         const Ptr<Object_08BB8EAC> slot = object + 0x30u + i * 0x408u;
@@ -228,7 +228,7 @@ GT_FUNCTION(0x088F2BA8u, func_088F2BA8, Void, (Game &game, Ptr<Object_088F2BA8> 
         gt_libc_free(game, buffer);
         func_08AF20E8(game, address_of(object->f0));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Initialises `object`: vtable, flags, cleared 0x164 bytes at +0x2C, a 0x40-byte block aligned to 0x4000 (as the

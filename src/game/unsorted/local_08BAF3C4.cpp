@@ -29,7 +29,7 @@ void destroy_with_held_members(Game &game, u32 object, u32 first_vtable) {
     if (owned != 0u && count_down(game, owned + 8u)) call_virtual(game, owned, 0xCu, {owned});
     put(game, object, methods_08CC3000);
     frame.close();
-    return func_08B64654(game, object);
+    return operator_delete(game, object);
 }
 
 } // namespace

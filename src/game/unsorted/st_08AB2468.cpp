@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AB3168u, adhoc_init_2AF034_readChar, Void, (Game &game, u32 out,
     local_2 = value;
     gt_core_holder_destroy(game, &handle_slot);
     func_08C00AD4(game, pointer_cast<Object_08A44424>(&record), &local_2, 1u, frame.at(1u));
-    func_08A6D2D4(game, &text_slot, &record);
+    StringObject_make(game, &text_slot, &record);
     if (out != address_of(text_slot)) gt_core_holder_reset(game, out, text_slot);
     gt_core_holder_destroy(game, &text_slot);
     release_string_385(game.rt, game.ctx, record, frame.at(0u));
@@ -150,8 +150,8 @@ GT_FUNCTION(0x08AB4698u, func_08AB4698, Void, (Game &game, Ptr<Object_08AB3D8C> 
     self->f0 = methods_08CD4A58;
     release_string_385(game.rt, game.ctx, self->f24, frame.at(0u));
     func_08B1E9F0(game, address_of(self->f14));
-    func_08A780B0(game, pointer_cast<Object_0881C378>(self));
-    func_08A5BC54(game, self);
+    SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
+    free_memory(game, self);
 }
 
 // Builds a 0x28-byte node from the text 0x08C902BC (0x08AB481C fills it), attaches it to `self` with 0x08A76AB4, then
@@ -159,11 +159,11 @@ GT_FUNCTION(0x08AB4698u, func_08AB4698, Void, (Game &game, Ptr<Object_08AB3D8C> 
 GT_FUNCTION(0x08AB4864u, func_08AB4864, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     const u32 name_slot = frame.at(4u);
-    func_08B85EB8(game, name_slot, table_08C902BC, frame.at(1u));
-    const Ptr<Object_08AB3D8C> node = func_08A5BC20(game, 0x28u, 4u);
+    String_from_text(game, name_slot, table_08C902BC, frame.at(1u));
+    const Ptr<Object_08AB3D8C> node = allocate_memory(game, 0x28u, 4u);
     func_08AB481C(game, node);
     put(game, frame.at(8u), node);
-    func_08A76AB4(game, self, frame.at(8u));
+    Holder_copy(game, self, frame.at(8u));
     release_string_385(game.rt, game.ctx, word(game, name_slot), frame.at(0u));
 }
 
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08AB5174u, func_08AB5174, Word, (Game &game, Ptr<Object_08AB500C> 
     release_string_385(game.rt, game.ctx, self->f28, frame.at(1u));
     func_08C2BF24(game, self->f1C.f0, vector->f4);
     const Ptr<u32> begin = pointer_cast<u32>(self->f1C.f0);
-    if (begin != 0u) func_08A5BC54(game, begin);
+    if (begin != 0u) free_memory(game, begin);
     // else: the asm still leaves a1 = bytes and a2 = 4 for the callee below (it reads a1)
     return func_08A5BB5C(game, address_of(self->f0));
 }

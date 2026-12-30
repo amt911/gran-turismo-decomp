@@ -49,7 +49,7 @@ using namespace st_08892990;
 GT_FUNCTION(0x08892990u, func_08892990, Word, (Game &game, Ptr<Object_08892990> handle)) {
     const u32 holder = &g_08D75EA0;
     GT_FRAME(0x20u);
-    const Ptr<Object_08892990_result> object = static_cast<u32>(func_08B62344(game, 0xB0u));
+    const Ptr<Object_08892990_result> object = static_cast<u32>(operator_new(game, 0xB0u));
     object->f0 = 0u;
     object->f4 = 0u;
     func_0888F3CC(game, address_of(object->f8));
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08892990u, func_08892990, Word, (Game &game, Ptr<Object_08892990> 
 GT_FUNCTION(0x08892A7Cu, func_08892A7C, Void, (Game &game, Ptr<Object_08889BB4> handle)) {
     const Ptr<Object_08BBB6C8> holder = pointer_cast<Object_08BBB6C8>(&g_08D75EA0);
     GT_FRAME(0x20u);
-    const Ptr<Object_08892A7C_object> object = static_cast<u32>(func_08B62344(game, 0xB0u));
+    const Ptr<Object_08892A7C_object> object = static_cast<u32>(operator_new(game, 0xB0u));
     object->f0 = 0u;
     object->f4 = 0u;
     func_0888F3CC(game, address_of(object->f8));
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08893054u, func_08893054, Void, (Game &game, Ptr<Object_08893054> 
     object->f3 = 1u;
     object->f0 = 0u;
     object->f1 = 1u;
-    func_08B28DCC(game, address_of(object->f4));
+    LightMutex_create(game, address_of(object->f4));
     object->f4.f28.f4 = 0u;
     object->f4.f28.f8 = 0u;
     u32 group = object + 0x38u;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08893884u, func_08893884, Word, (Game &game, Ptr<Object_08893884> 
     object->f3 = 1u;
     object->f0 = 0u;
     object->f1 = 1u;
-    func_08B28DCC(game, address_of(object->f4));
+    LightMutex_create(game, address_of(object->f4));
     object->f4.f28.f4 = 0u;
     object->f4.f28.f8 = 0u;
     u32 group = object + 0x38u;
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08893F7Cu, func_08893F7C, Void, (Game &game, Ptr<Object_08890418_1
     const Ptr<Object_08893CC0_object> holder = &g_08D75EC0;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08893E30_record> block = static_cast<u32>(func_08B62344(game, 0xCu));
+        const Ptr<Object_08893E30_record> block = static_cast<u32>(operator_new(game, 0xCu));
         block->f0 = 0u;
         block->f4 = 0u;
         block->f8 = 0u;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08894444u, func_08894444, Void, (Game &game, Ptr<Object_08890448_1
     const Ptr<Object_08894028_object> holder = &g_08D75ED0;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088940EC_result> block = static_cast<u32>(func_08B62344(game, 0x24u));
+        const Ptr<Object_088940EC_result> block = static_cast<u32>(operator_new(game, 0x24u));
         block->f1C = 0u;
         handle->f0 = block;
         init_static_317(game.rt, game.ctx, data_08D75EC8, holder, methods_08CC1DD8);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08894444u, func_08894444, Void, (Game &game, Ptr<Object_08890448_1
 GT_FUNCTION(0x08894574u, func_08894574, Void, (Game &game, Ptr<Object_08894574> handle, Ptr<Object_08846374_1> other)) {
     const u32 holder = &g_08D75ED0;
     GT_FRAME(0x20u);
-    const Ptr<Object_08894574_block> block = static_cast<u32>(func_08B62344(game, 0x24u));
+    const Ptr<Object_08894574_block> block = static_cast<u32>(operator_new(game, 0x24u));
     block->f1C = 0u;
     handle->f0 = block;
     init_static_317(game.rt, game.ctx, data_08D75EC8, holder, methods_08CC1DD8);

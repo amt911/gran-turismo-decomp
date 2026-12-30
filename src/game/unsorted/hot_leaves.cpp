@@ -273,8 +273,8 @@ namespace {
 
 // Not registered: every case calls a kernel import the isolated diff run cannot replay ("not
 // comparable 22/22" on the race route), so the gate can't check it.
-// func_08B2E2B8 was not compared in the isolated runs (never called on the pad routes, or it blocks), so the gate can't check it.
-// GT_DECOMP(0x08B2E2B8u, gt::game::func_08B2E2B8, gt::ReturnKind::Word);
+// sleep_microseconds was not compared in the isolated runs (never called on the pad routes, or it blocks), so the gate can't check it.
+// GT_DECOMP(0x08B2E2B8u, gt::game::sleep_microseconds, gt::ReturnKind::Word);
 // Not registered: every case calls a kernel import the isolated diff run cannot replay ("not
 // comparable 22/22" on the race route), so the gate can't check it.
 // func_08AEB930 was not compared in the isolated runs (never called on the pad routes, or it blocks), so the gate can't check it.
@@ -805,8 +805,8 @@ namespace gt::game {
 namespace gt::game {
 namespace {
 
-// The script setting of func_0884DF90 and its siblings: the target `make` gives (`convert` of it); with
-// n > 0 `set`(target, the held object's virtual +0x3C, as a bool when `as_bool`), else out = func_08A85B1C
+// The script setting of MCarDriverParameter_manual and its siblings: the target `make` gives (`convert` of it); with
+// n > 0 `set`(target, the held object's virtual +0x3C, as a bool when `as_bool`), else out = adhoc_new_integer_object
 // of `get`(target). The made object sits at sp + `slot` (n > 0) or sp + 4.
 struct TargetSetting {
     std::uint32_t make, convert, target_message, held_message, get, set;
@@ -910,9 +910,9 @@ namespace {
 
 } // namespace
 
-// func_08A14FF0(): a holder made by func_08A14610 (func_08A5BB7C(message) when its object is null), func_08A14D94(object),
-// the holder released (func_08A5B9EC).
-void func_08A14FF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+// MMenuGameObjectManager_initialize(): a holder made by func_08A14610 (gt_core_null_object_check(message) when its object is null), func_08A14D94(object),
+// the holder released (gt_core_holder_destroy).
+void MMenuGameObjectManager_initialize(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     (void)call_guest(rt, ctx, 0x08A14610u, {frame.at(0u)});
     const std::uint32_t object = word(rt, frame.at(0u));
@@ -956,9 +956,9 @@ void func_08A14FF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_08A5176C reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
 // GT_DECOMP(0x08A5176Cu, gt::game::func_08A5176C, gt::ReturnKind::Void);
-// func_08A14FF0 reaches calls the isolated run can't replay (not comparable in all its cases),
+// MMenuGameObjectManager_initialize reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
-// GT_DECOMP(0x08A14FF0u, gt::game::func_08A14FF0, gt::ReturnKind::Void);
+// GT_DECOMP(0x08A14FF0u, gt::game::MMenuGameObjectManager_initialize, gt::ReturnKind::Void);
 
 // --- batch 58 ---
 
@@ -1006,9 +1006,9 @@ namespace {
 // GT_DECOMP(0x0885E710u, gt::game::func_0885E710, gt::ReturnKind::Word);
 // func_0885EF5C is never called on the pad routes (compared 0, calls 0), so the gate can't check it.
 // GT_DECOMP(0x0885EF5Cu, gt::game::func_0885EF5C, gt::ReturnKind::Word);
-// func_08809608 reaches calls the isolated run can't replay (not comparable in all its cases),
+// adhoc_init_0049D4_load_map_and_array reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
-// GT_DECOMP(0x08809608u, gt::game::func_08809608, gt::ReturnKind::Void);
+// GT_DECOMP(0x08809608u, gt::game::adhoc_init_0049D4_load_map_and_array, gt::ReturnKind::Void);
 
 // --- batch 60 ---
 
@@ -1040,9 +1040,9 @@ namespace {
 // func_089C5680 reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
 // GT_DECOMP(0x089C5680u, gt::game::func_089C5680, gt::ReturnKind::Word);
-// func_08A79420 reaches calls the isolated run can't replay (not comparable in all its cases),
+// Object_generator reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
-// GT_DECOMP(0x08A79420u, gt::game::func_08A79420, gt::ReturnKind::Void);
+// GT_DECOMP(0x08A79420u, gt::game::Object_generator, gt::ReturnKind::Void);
 
 // --- batch 61 ---
 
@@ -1057,12 +1057,12 @@ namespace {
 
 } // namespace gt::game
 
-// func_08A1B720 reaches calls the isolated run can't replay (not comparable in all its cases),
+// MVoucher_loadDRMModule reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
-// GT_DECOMP(0x08A1B720u, gt::game::func_08A1B720, gt::ReturnKind::Void);
-// func_08A1B848 reaches calls the isolated run can't replay (not comparable in all its cases),
+// GT_DECOMP(0x08A1B720u, gt::game::MVoucher_loadDRMModule, gt::ReturnKind::Void);
+// MVoucher_buildIndex reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
-// GT_DECOMP(0x08A1B848u, gt::game::func_08A1B848, gt::ReturnKind::Void);
+// GT_DECOMP(0x08A1B848u, gt::game::MVoucher_buildIndex, gt::ReturnKind::Void);
 // func_08A7C194 reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
 // GT_DECOMP(0x08A7C194u, gt::game::func_08A7C194, gt::ReturnKind::Word);

@@ -64,11 +64,11 @@ GT_FUNCTION(0x08B19F60u, func_08B19F60, Void, (Game &game, Ptr<Object_08B19F60> 
 GT_FUNCTION(0x08B19FB0u, func_08B19FB0, Void, (Game &game, Ptr<Object_08B19FB0> object)) {
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, address_of(object->f0));
+        RecursiveLock_acquire(game, address_of(object->f0));
         put8(game, object + 0x2Cu, 1u);
         func_08B34CA0(game, address_of(object->f0));
     }
-    func_08B34B24(game, address_of(object->f0));
+    RecursiveLock_release(game, address_of(object->f0));
 }
 
 // Runs the handler at object+0x18, when set, with the word at +0x1C; then 0x08B19FEC on object+0x10.
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B1BC98u, func_08B1BC98, Void, (Game &game, Ptr<Object_08B1BC98> 
     const Ptr<Object_08ACD7F4_1> member = object + 0x98u;
     {
         GT_FRAME(0x10u);
-        func_08B28DCC(game, address_of(object->f0));
+        LightMutex_create(game, address_of(object->f0));
         func_08B1BB00(game, object + 0x28u);
         func_08B1BC10(game, object + 0x78u);
         put(game, object + 0x84u, 0u);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B1CA60u, func_08B1CA60, Void, (Game &game, Ptr<Object_08B1C920> 
 GT_FUNCTION(0x08B1CF70u, func_08B1CF70, Word, (Game &game, Ptr<Object_08B1CEF0> object, Ptr<Object_08B1CF70_1> first, u32 second)) {
     GT_FRAME(0x10u);
     object->f0 = pointer_cast<Object_08AD3638_vtable>(methods_08CD9350);
-    const u32 result = func_08B28DCC(game, address_of(object->f4));
+    const u32 result = LightMutex_create(game, address_of(object->f4));
     object->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);
     object->f4.f28.f4 = second;
     object->f4.f28.f8 = 0u;

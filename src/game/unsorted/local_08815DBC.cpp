@@ -146,12 +146,12 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, Ptr<Object_0880DBCC> 
         s->f20 += p->f98;
         GT_LOCAL(Object_08A69B3C, name_ref, 0u);
         GT_LOCAL(u32, result_ref, 4u);
-        func_08A69B3C(game, &name_ref, kLookupName);
+        Symbol_from_text(game, &name_ref, kLookupName);
         func_08969160(game, &result_ref);
         func_08A7BFD0(game, dictionary, address_of(result_ref), address_of(name_ref));
         Ptr<Object_0880E024_1> found = result_ref;
         gt_core_holder_destroy(game, &result_ref);
-        func_08A69D68(game, &name_ref.f0);
+        Symbol_release(game, &name_ref.f0);
         if (found != 0u) {
             if (static_cast<s32>(p->f110) > 0)
                 func_08812198(game, s, found, s->f20, s->f23C);

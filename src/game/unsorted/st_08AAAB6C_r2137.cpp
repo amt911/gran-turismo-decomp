@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AAAB6Cu, func_08AAAB6C, Void, (Game &game, Ptr<Object_08AA8F38> 
     if (holder == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32[3], name, 4u);
     const Ptr<Object_0896BF44> map = address_of(self->f8);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&name[0]), key, frame.at(2u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&name[0]), key, frame.at(2u));
     const Ptr<Object_08B5F174> found = func_08C31D6C(game, map, &name[0]);
 
     Ptr<Object_08B5F174> node = found;
@@ -60,14 +60,14 @@ GT_FUNCTION(0x08AAAB6Cu, func_08AAAB6C, Void, (Game &game, Ptr<Object_08AA8F38> 
     }
     if (insert) {
         const u32 entry = frame.at(0x10u);
-        func_08B88F44(game, entry, &name[0]);
+        String_copy(game, entry, &name[0]);
         put(game, frame.at(0x14u), 0u);
         node = func_08C335FC(game, map, found, entry);
         const u32 entry_string = word(game, entry);
         const u32 entry_rep = entry_string - 0xCu;
         if (entry_rep != &g_08D74FD0 &&
-            signed_of(func_08B60804(game, entry_string - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, entry_rep);
+            signed_of(exchange_and_add(game, entry_string - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, entry_rep);
         }
     }
 
@@ -76,8 +76,8 @@ GT_FUNCTION(0x08AAAB6Cu, func_08AAAB6C, Void, (Game &game, Ptr<Object_08AA8F38> 
     const u32 name_string = name[0];
     const u32 name_rep = name_string - 0xCu;
     if (name_rep != &g_08D74FD0 &&
-        signed_of(func_08B60804(game, name_string - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, name_rep);
+        signed_of(exchange_and_add(game, name_string - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, name_rep);
     }
 }
 

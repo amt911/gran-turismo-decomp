@@ -48,7 +48,7 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
     const u32 text = word(game, slot);
     const u32 rep = text - 0xCu;
     if (rep == empty) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     call_address(game, release, {rep, frame_base});
 }
 
@@ -115,7 +115,7 @@ void pool_setup(Game &game) {
     constexpr u32 state = &g_08D75F5C;
     constexpr u32 guard = &g_08D75F50;
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, guard)))) != 0u) return;
-    if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
+    if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
     put(game, state + 0x18u, 0x1001u);
     put(game, state, 0u);
     put(game, state + 4u, 0u);
@@ -126,8 +126,8 @@ void pool_setup(Game &game) {
     put(game, state + 0x24u, 0u);
     put(game, state + 0xCu, &g_08D75F68);
     put(game, state + 0x10u, 0u);
-    func_08B64494(game, guard);
-    func_08B77B1C(game, 0x088B8234u);
+    cxa_guard_release(game, guard);
+    libc_atexit(game, 0x088B8234u);
 }
 
 u32 checked(Game &game, u32 object, u32 message) {
@@ -356,14 +356,14 @@ GT_FUNCTION(0x08957478u, func_08957478, Void, (Game &game, Ptr<Object_0893C2C0> 
     }
 }
 
-// func_089AE690(out, unused, count, args): out is assigned a value object built from the arguments. count == 2:
-// func_089A354C(frame +0x40, args) fills a string; with args->+4 == 0 the value is the literal 0x08C8C74C (func_08B85EB8 +
-// func_08A6D2D4), else func_08A6C410(frame +0x3C, args + 4) fills a second string, func_089BD608(frame +0x40's object) and
+// MRenderContext_translate(out, unused, count, args): out is assigned a value object built from the arguments. count == 2:
+// func_089A354C(frame +0x40, args) fills a string; with args->+4 == 0 the value is the literal 0x08C8C74C (String_from_text +
+// StringObject_make), else func_08A6C410(frame +0x3C, args + 4) fills a second string, func_089BD608(frame +0x40's object) and
 // func_089B4754(that, +0x3C's object, func_08A6BF80(...)) look something up and, when found, its text becomes the value;
 // otherwise out takes the +0x3C value. count >= 3 (else v0 = 1): func_089BB3A8 / func_089BD608 give a key, the object at
 // args->+4 fills frame +0x3C (virtual slot 0xC) and the one at args->+8 (when set) frame +0x40; func_089B3688(key, +0x3C,
-// +0x40 strings) finds the entry whose text becomes the value (func_08B85EB8 + func_08A6D2D4) or, without one, out takes
-// *(args + 8). The frame strings are released at the end (empty rep 0x08D74FD0, release func_08B8542C).
+// +0x40 strings) finds the entry whose text becomes the value (String_from_text + StringObject_make) or, without one, out takes
+// *(args + 8). The frame strings are released at the end (empty rep 0x08D74FD0, release String_free_block).
 GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u32, u32 count, Ptr<Object_089AE690_3> args)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Object_089B3688_2, local_18, 0x18u);
@@ -374,8 +374,8 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
     constexpr u32 kRelease = 0x08B8542Cu;
     // A value object from the C string `text` through the frame string at `string` and the value at `value`, assigned to out.
     const auto text_value = [&](u32 text, u32 string, u32 value, u32 tag, u32 release_tag) {
-        func_08B85EB8(game, frame.at(string), text, frame.at(tag));
-        func_08A6D2D4(game, frame.at(value), frame.at(string));
+        String_from_text(game, frame.at(string), text, frame.at(tag));
+        StringObject_make(game, frame.at(value), frame.at(string));
         keep_temporary(game, out, frame.at(value));
         release_string(game, frame.at(string), kEmpty, kRelease, frame.at(release_tag));
     };
@@ -422,8 +422,8 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
         text_value(table_08C8C74C, 0x20u, 0x24u, 0xBu, 5u);
     } else {
         call_virtual_v1(game, second, 0xCu, {address_of(local_40), second});
-        func_08B85EB8(game, &local_1C, word(game, frame.at(0x3Cu)), frame.at(0xAu));
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_18), local_40, frame.at(9u));
+        String_from_text(game, &local_1C, word(game, frame.at(0x3Cu)), frame.at(0xAu));
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&local_18), local_40, frame.at(9u));
         const u32 entry = func_089B3688(game, key, pointer_cast<u32>(&local_1C), &local_18);
         release_string(game, address_of(local_18), kEmpty, kRelease, frame.at(4u));
         release_string(game, address_of(local_1C), kEmpty, kRelease, frame.at(3u));
@@ -439,8 +439,8 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
 
 // func_08BB3B64(vector, position, value): the libstdc++ vector<word>::_M_insert_aux with the pool allocator inlined (the
 // allocator of func_08BB6964: state 0x08D75F5C, first-use set-up behind the guard byte 0x08D75F50). With room: the last word
-// is copied one past the end, the end moves and [position, end - 1) is moved up one word (func_08B79BAC) before
-// *position = *value. Full: size words double (a word at the maximum 0x3FFFFFFF, func_08B5ADDC(0x08CA0A48); -4 bytes on
+// is copied one past the end, the end moves and [position, end - 1) is moved up one word (gt_libc_memmove) before
+// *position = *value. Full: size words double (a word at the maximum 0x3FFFFFFF, throw_length_error(0x08CA0A48); -4 bytes on
 // overflow); (bytes + 7) / 8 + 1 units are taken from the pool's ring (split or unlinked; a pass without fit asks
 // func_08B2B4D8(0x10, units * 8) for more, records it with func_08BB13D4 and merges it into the ring), the prefix is copied
 // (func_08BB1CDC), the new word stored, the suffix copied, the old range destroyed (func_08BB1B8C) and its block returned to
@@ -464,7 +464,7 @@ GT_FUNCTION(0x08BB3B64u, func_08BB3B64, Void, (Game &game, Ptr<Object_08BB3B64> 
         return;
     }
     const u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
-    if (size == 0x3FFFFFFFu) func_08B5ADDC(game, text_08CA0A48);
+    if (size == 0x3FFFFFFFu) throw_length_error(game, text_08CA0A48);
     u32 bytes;
     if (size == 0u) {
         bytes = 4u;
@@ -472,7 +472,7 @@ GT_FUNCTION(0x08BB3B64u, func_08BB3B64, Void, (Game &game, Ptr<Object_08BB3B64> 
         bytes = (size << 1) < size ? 0xFFFFFFFCu : (size << 1) << 2;
     }
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard))) == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, g_08CB605C)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, g_08CB605C)) != 0u) {
             state->f18 = 0x1001u;
             state->fC = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
             state->f10 = 0u;
@@ -483,8 +483,8 @@ GT_FUNCTION(0x08BB3B64u, func_08BB3B64, Void, (Game &game, Ptr<Object_08BB3B64> 
             state->f20 = 0u;
             state->f24 = 0u;
             state->f0 = 0u;
-            func_08B64494(game, g_08CB605C);
-            func_08B77B1C(game, 0x088B8234u);
+            cxa_guard_release(game, g_08CB605C);
+            libc_atexit(game, 0x088B8234u);
         }
     }
     const u32 need = ((bytes + 7u) >> 3) + 1u;

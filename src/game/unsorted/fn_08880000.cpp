@@ -92,7 +92,7 @@ GT_FUNCTION(0x08880330u, func_08880330, Void, (Game &game, Ptr<Object_0887F704> 
         func_0886AD04(game, pointer_cast<Object_08854CAC>(self), name, index);
         self->f0 = pointer_cast<Object_08BA47E0>(methods_08CC11C8);
         self->f70 = methods_08CC1204;
-        const Ptr<Object_0887F7C8_member> block = static_cast<u32>(func_08B62344(game, 0x78u));
+        const Ptr<Object_0887F7C8_member> block = static_cast<u32>(operator_new(game, 0x78u));
         func_08886A60(game, address_of(block->f4));
         func_0886FA58(game, block + 0x14u);
         func_08884AC8(game, block + 0x28u);
@@ -104,9 +104,9 @@ GT_FUNCTION(0x08880330u, func_08880330, Void, (Game &game, Ptr<Object_0887F704> 
         const Ptr<s8> guard = &g_08D75E08;
         const Ptr<Object_08BA4900> shared = pointer_cast<Object_08BA4900>(&g_08D75E10);
         if (*guard == 0) {
-            if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+            if (static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
                 shared->f0 = methods_08CC1270;
-                func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+                cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
             }
         }
         const Ptr<Object_0887F7C8_member> members = pointer_cast<Object_0887F7C8_member>(self->f74.f0);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08881248u, func_08881248, Void, (Game &game, Ptr<Object_08880468> 
         func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
     }
     self->f0 = methods_08CC12A0;
-    const Ptr<Object_088811F8> member = static_cast<u32>(func_08B62344(game, 0x40u));
+    const Ptr<Object_088811F8> member = static_cast<u32>(operator_new(game, 0x40u));
     func_088811F8(game, member);
     self->fC.f0 = member;
     const Ptr<Object_08881248_handle> handle = address_of(self->fC);
@@ -169,10 +169,10 @@ GT_FUNCTION(0x08881248u, func_08881248, Void, (Game &game, Ptr<Object_08880468> 
     const Ptr<u32> object = table_08D75E20;
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
-        const u32 acquired = static_cast<u32>(func_08B6441C(game, guard));
+        const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));
         if (acquired != 0u) {
             *object = methods_08CC1378;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
     }
     handle->f4 = object;
@@ -522,7 +522,7 @@ GT_FUNCTION(0x08882B20u, func_08882B20, Void, (Game &game, Ptr<Object_08875418_1
     const Ptr<Object_08882B20_container> source = owner->fC;
     GT_LOCAL(Object_08B4B114_1, tmp, 0x10u);
     func_08B4B114(game, address_of(source->f130), &tmp, float_at(game, source + 0x140u), float_at(game, source + 0x144u), float_at(game, source + 0x148u));
-    const Ptr<Object_08BA5388> object = static_cast<u32>(func_08B62344(game, 0x60u));
+    const Ptr<Object_08BA5388> object = static_cast<u32>(operator_new(game, 0x60u));
     object->f0 = pointer_cast<Object_08BA53E8_table>(methods_08CC1488);
     const Ptr<Object_08BA51C0> vector = address_of(object->f50);
     func_08B4E734(game, object + 0x10u, address_of(tmp));
@@ -561,7 +561,7 @@ GT_FUNCTION(0x08882B20u, func_08882B20, Void, (Game &game, Ptr<Object_08875418_1
         }
         out->f0 = object;
     }
-    const Ptr<Object_08BA53E8> holder = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08BA53E8> holder = static_cast<u32>(operator_new(game, 0x10u));
     holder->f4 = 1u;
     holder->f0 = methods_08CC14A8;
     holder->f8 = 1u;

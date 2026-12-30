@@ -113,7 +113,7 @@ GT_FUNCTION(0x08A3A88Cu, func_08A3A88C, Word, (Game &game)) {
 GT_FUNCTION(0x08A3AAB8u, func_08A3AAB8, Void, (Game &game, Ptr<Object_08A3A480> object)) {
     {
         GT_FRAME(0x10u);
-        func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+        SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
         object->f0 = methods_08CBB9A0;
         object->f1C = 0xFFFFFFFFu;
         object->f20 = 1.0f;
@@ -122,9 +122,9 @@ GT_FUNCTION(0x08A3AAB8u, func_08A3AAB8, Void, (Game &game, Ptr<Object_08A3A480> 
         object->f18 = 0u;
         object->f28 = 0.0f;
         object->f2C = 0u;
-        func_08A76AA0(game, object + 0x30u);
+        Holder_make_empty(game, object + 0x30u);
     }
-    func_08A76AA0(game, object + 0x34u);
+    Holder_make_empty(game, object + 0x34u);
 }
 
 } // namespace gt::game

@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B65728u, func_08B65728, Word, (Game &game, Ptr<Object_08B65728> 
             return self + 0x1Cu;
         }
         capacity = index + 1u;
-        table = static_cast<u32>(func_08B6461C(game, capacity << 3u));
+        table = static_cast<u32>(operator_new_array(game, capacity << 3u));
         if (index != 0xFFFFFFFFu) {
             for (u32 i = 0u; i != capacity; ++i) {
                 table[i].f0 = 0u;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B65728u, func_08B65728, Word, (Game &game, Ptr<Object_08B65728> 
             }
         }
         if (previous != 0u && previous != inline_table) {
-            func_08B61FC0(game, previous);
+            operator_delete_array(game, previous);
             self->f68 = 0u;
         }
     }

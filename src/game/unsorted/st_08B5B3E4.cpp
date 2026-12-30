@@ -58,11 +58,11 @@ GT_FUNCTION(0x08B5B3E4u, func_08B5B3E4, Void, (Game &game, Ptr<Object_08B5B3DC> 
     const u32 link = self->f4;
     const u32 node = link - 0xCu;
     self->f0 = methods_08CDAE40;
-    if (node != &g_08D77498 && static_cast<s32>(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (node != &g_08D77498 && static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, node);
     }
     func_08B640F4(game, address_of(self->f0));
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Static constructor forwarding to 0x08B61B90(0x08D6E118, 0x08C95D4C, 0) with a tail call.

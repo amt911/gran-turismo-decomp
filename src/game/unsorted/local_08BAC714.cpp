@@ -59,7 +59,7 @@ GT_FUNCTION(0x08BAC714u, func_08BAC714, Void, (Game &game, Ptr<Object_08BAC46C> 
     }
     const u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 5);
     put(game, frame.at(8u), size);
-    if (0x07FFFFFFu - size < count) func_08B5ADDC(game, text_08CA08A4);
+    if (0x07FFFFFFu - size < count) throw_length_error(game, text_08CA08A4);
     const u32 larger = word(game, frame.at(size < count ? 0x30u : 8u));
     const u32 capacity = size + larger;
     u32 bytes = 0xFFFFFFE0u;

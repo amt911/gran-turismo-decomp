@@ -44,7 +44,7 @@ GT_FUNCTION(0x088183D4u, func_088183D4, Void, (Game &game, Ptr<Object_088183D4> 
     put(game, frame.at(8u), low);
     put8(game, frame.at(0xCu), flags);
     put(game, frame.at(0x10u), extra);
-    func_08B7C830(game, frame.at(0x14u), source->f0, 0x80u);
+    libc_strncpy(game, frame.at(0x14u), source->f0, 0x80u);
     func_08818168(game, pointer_cast<Object_08818168>(self), frame.at(0u));
 }
 

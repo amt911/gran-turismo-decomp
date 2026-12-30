@@ -63,7 +63,7 @@ u32 release_members_then_base(Game &game, u32 self) {
         const u32 shared = func_08B5C274(game);
         if (held != shared) {
             const u32 current = word(game, self + 0x10u);
-            if (current != 0u) func_08B61FC0(game, current);
+            if (current != 0u) operator_delete_array(game, current);
         }
         const u32 owner = word(game, self + 8u);
         if (owner != 0u) call_pointer(game, word(game, word(game, owner) + 4u), {owner});
@@ -81,11 +81,11 @@ void release_counted_buffer_then_base(Game &game, u32 self, u32 vtable_before, u
     const u32 body = buffer - 0xCu;
     put(game, self, vtable_before);
     if (body != empty) {
-        const u32 references = func_08B60804(game, buffer - 4u, 0xFFFFFFFFu);
+        const u32 references = exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) call_address(game, release, {body, frame.at(0u)});
     }
     put(game, self, methods_08CBFF70);
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // `count == 1`: `first(frame +0, a1)` and `second(frame +4, a3)` fill two scratch slots, the object at frame +0 (0x08A5BB7C reports

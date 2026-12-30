@@ -14,7 +14,7 @@ using namespace structured;
 
 namespace {
 
-u32 alloc(Game &game, u32 size) { return static_cast<u32>(func_08B62344(game, size)); }
+u32 alloc(Game &game, u32 size) { return static_cast<u32>(operator_new(game, size)); }
 // An object of two words: the table of functions and a zero.
 u32 vtable_object(Game &game, u32 vtable) {
     const u32 object = alloc(game, 8u);

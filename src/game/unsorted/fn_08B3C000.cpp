@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B3E038u, func_08B3E038, Void, (Game &game, Ptr<Object_08B3DF88> 
         GT_FRAME(0x10u);
         func_08B3E154(game, pointer_cast<Object_08B3DFD0>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Calls 0x08B36290 on the object at a0 (a1 and a2 unchanged), then sets its vtable to 0x08CDA980 and stores a1 at +0x20,
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B3E174u, func_08B3E174, Void, (Game &game, Ptr<Object_08B3DFD0> 
         GT_FRAME(0x10u);
         gt_libc_sink_destroy(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_08ACA3D4 with other constants:

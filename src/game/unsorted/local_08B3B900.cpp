@@ -29,7 +29,7 @@ Range range_at(Runtime &rt, u32 value) {
 
 u32 duplicate(Game &game, u32 source, u32 count) {
     if (signed_of(count) <= 0) return 0u;
-    const u32 block = static_cast<u32>(func_08B6461C(game, count));
+    const u32 block = static_cast<u32>(operator_new_array(game, count));
     for (u32 i = 0; i < count; ++i) put8(game, block + i, u8_at(game, source + i));
     return block;
 }
@@ -52,7 +52,7 @@ u32 make_node(Game &game, u32 flag, u32 start, u32 end, u32 source, u32 count, b
     // not positive (08B3B978, 08B3BA4C, 08B3BCBC, ...): a node with an empty block still carries the count.
     put(game, node + kCount, count);
     if (signed_of(count) > 0) {
-        const u32 block = static_cast<u32>(func_08B6461C(game, count));
+        const u32 block = static_cast<u32>(operator_new_array(game, count));
         put(game, node + kBlock, block);
         if (signed_of(word(game, node + kCount)) > 0) {
             for (u32 i = 0; i < word(game, node + kCount); ++i) {
@@ -91,7 +91,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                 {
                     u32 node = make_node(game, 0u, start_given, end, block, old_range.count, false); func_08B5C078(game, node, old_pieces);
                 }
-                if (block != 0u) func_08B61FC0(game, block);
+                if (block != 0u) operator_delete_array(game, block);
             }
             if (signed_of(new_range.end) < signed_of(old_range.end)) {
                 // The new range sits inside the old piece: old head, old tail, then the overlap.
@@ -102,7 +102,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                     {
                         u32 node = make_node(game, 0u, start, end_given, block, old_range.count, false); func_08B5C078(game, node, old_pieces);
                     }
-                    if (block != 0u) func_08B61FC0(game, block);
+                    if (block != 0u) operator_delete_array(game, block);
                 }
                 {
                     u32 start_given = new_range.start;
@@ -119,8 +119,8 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                     {
                         u32 node = make_node(game, 0u, start_given, end_given, merged, old_range.count, false); func_08B5C078(game, node, finished);
                     }
-                    if (merged != 0u) func_08B61FC0(game, merged);
-                    if (scratch != 0u) func_08B61FC0(game, scratch);
+                    if (merged != 0u) operator_delete_array(game, merged);
+                    if (scratch != 0u) operator_delete_array(game, scratch);
                 }
             } else {
                 // The old piece starts first: old head, the overlap, then whatever of the new range runs past it.
@@ -139,8 +139,8 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                     {
                         u32 node = make_node(game, 0u, start_given, end_given, merged, old_range.count, false); func_08B5C078(game, node, finished);
                     }
-                    if (merged != 0u) func_08B61FC0(game, merged);
-                    if (scratch != 0u) func_08B61FC0(game, scratch);
+                    if (merged != 0u) operator_delete_array(game, merged);
+                    if (scratch != 0u) operator_delete_array(game, scratch);
                 }
                 if (signed_of(old_range.end) < signed_of(new_range.end)) {
                     {
@@ -150,7 +150,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                         {
                             u32 node = make_node(game, 0u, start, end_given, block, new_range.count, false); func_08B5C078(game, node, new_pieces);
                         }
-                        if (block != 0u) func_08B61FC0(game, block);
+                        if (block != 0u) operator_delete_array(game, block);
                     }
                 }
             }
@@ -176,7 +176,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                     {
                         u32 node = make_node(game, 0u, start_given, end, block, new_range.count, false); func_08B5C078(game, node, new_pieces);
                     }
-                    if (block != 0u) func_08B61FC0(game, block);
+                    if (block != 0u) operator_delete_array(game, block);
                 }
             }
             {
@@ -194,8 +194,8 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                 {
                     u32 node = make_node(game, 0u, start_given, end_given, merged, old_range.count, false); func_08B5C078(game, node, finished);
                 }
-                if (merged != 0u) func_08B61FC0(game, merged);
-                if (scratch != 0u) func_08B61FC0(game, scratch);
+                if (merged != 0u) operator_delete_array(game, merged);
+                if (scratch != 0u) operator_delete_array(game, scratch);
             }
             {
                 u32 start = new_range.end + 1u;
@@ -204,7 +204,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                 {
                     u32 node = make_node(game, 0u, start, end_given, block, old_range.count, false); func_08B5C078(game, node, old_pieces);
                 }
-                if (block != 0u) func_08B61FC0(game, block);
+                if (block != 0u) operator_delete_array(game, block);
             }
             continue;
         }
@@ -217,7 +217,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                 {
                     u32 node = make_node(game, 0u, start_given, end, block, new_range.count, false); func_08B5C078(game, node, new_pieces);
                 }
-                if (block != 0u) func_08B61FC0(game, block);
+                if (block != 0u) operator_delete_array(game, block);
             }
         }
         if (signed_of(old_range.end) < signed_of(new_range.end)) {
@@ -228,7 +228,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                 {
                     u32 node = make_node(game, 0u, start, end_given, block, new_range.count, false); func_08B5C078(game, node, new_pieces);
                 }
-                if (block != 0u) func_08B61FC0(game, block);
+                if (block != 0u) operator_delete_array(game, block);
             }
         }
         {
@@ -246,8 +246,8 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
             {
                 u32 node = make_node(game, 0u, start_given, end_given, merged, old_range.count, false); func_08B5C078(game, node, finished);
             }
-            if (merged != 0u) func_08B61FC0(game, merged);
-            if (scratch != 0u) func_08B61FC0(game, scratch);
+            if (merged != 0u) operator_delete_array(game, merged);
+            if (scratch != 0u) operator_delete_array(game, scratch);
         }
     }
 }

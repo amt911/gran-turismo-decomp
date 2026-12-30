@@ -24,14 +24,14 @@ constexpr u32 kEmptyStringRep = &g_08D74FD0;
 void release_string(Game &game, u32 data) {
     const u32 rep = data - 12u;
     if (rep == kEmptyStringRep) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
 }
 
 } // namespace
 
-// func_0883E7CC(holder *out, n, holder): for n > 0, out = the value func_08A5DEE8 makes of the held
+// MSpecDB_getCourseCode(holder *out, n, holder): for n > 0, out = the value adhoc_new_long_object makes of the held
 // object's 64-bit id — of its name (virtual +0xC, func_08931014) when it is of the class func_08A6BF34
-// names (func_08A76F20), else its virtual +0x50.
+// names (gt_game_isInstanceOf), else its virtual +0x50.
 GT_FUNCTION(0x0883E7CCu, MSpecDB_getCourseCode, Void, (Game &game, u32 out, u32 count, Ptr<Object_0883E7CC_2> holder)) {
     if (static_cast<s32>(count) <= 0) return;
     GT_FRAME(0x20u);

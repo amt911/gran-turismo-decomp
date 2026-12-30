@@ -33,7 +33,7 @@ constexpr u32 kPropertyBase = methods_08CCD990;
 void release_string(Game &game, u32 data) {
     const u32 rep = data - 12u;
     if (rep == kEmptyStringRep) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
 }
 
 // Builds a string property at `descriptor` from `text`, calling virtual +8 of `visitor`.
@@ -61,7 +61,7 @@ GT_FUNCTION(0x089859B8u, func_089859B8, Void, (Game &game, Ptr<Object_089859B8> 
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 4u);
     visit_string(game, visitor, address_of(text), frame.at(8u));
-    func_08B855E0(game, address_of(self->f30), &text);
+    String_assign(game, address_of(self->f30), &text);
     self->fC4 = 1u;
     release_string(game, text);
 }
@@ -88,7 +88,7 @@ GT_FUNCTION(0x089BDF98u, func_089BDF98, Void, (Game &game, Ptr<Object_089BDF98> 
     visit_string(game, visitor, address_of(local_8), frame.at(12u));
     func_08A69654(game, &local_4, address_of(local_8));
     func_08A6A23C(game, address_of(self->f58), pointer_cast<Object_08A6A23C_1>(&local_4));
-    func_08A69D68(game, &local_4.f0);
+    Symbol_release(game, &local_4.f0);
     release_string(game, local_8);
 }
 

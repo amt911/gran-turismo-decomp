@@ -67,15 +67,15 @@ static u32 construct_041(Game &game, u32 self) {
     put8(game, self + 0xC8u, 8u);
     put(game, self + 0xC4u, 0u);
     put8(game, self + 0xCBu, 0u);
-    const u32 block = static_cast<u32>(func_08B62344(game, 0x10u));
+    const u32 block = static_cast<u32>(operator_new(game, 0x10u));
     put(game, block, 0u);
     put(game, block + 4u, 1u);
-    const u32 first = static_cast<u32>(func_08B6461C(game, 0x54u));
+    const u32 first = static_cast<u32>(operator_new_array(game, 0x54u));
     func_088F1310(game, first);
     put(game, block, first);
     put(game, block + 0xCu, 1u);
     put(game, block + 8u, 0u);
-    const u32 second = static_cast<u32>(func_08B6461C(game, 8u));
+    const u32 second = static_cast<u32>(operator_new_array(game, 8u));
     func_088F0EF4(game, second);
     put(game, block + 8u, second);
 
@@ -83,18 +83,18 @@ static u32 construct_041(Game &game, u32 self) {
     constexpr u32 shared = &g_08D76000;
     put(game, self + 0xCCu, block);
     const s32 built = s8_at(game, guard);
-    if (built == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (built == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         put(game, shared, methods_08CC3B00);
-        func_08B64494(game, guard);
+        cxa_guard_release(game, guard);
     }
     put(game, self + 0xD0u, shared);
     put(game, self + 0xD8u, 1u);
     put(game, self + 0xD4u, 0u);
-    const u32 bytes = static_cast<u32>(func_08B6461C(game, 1u));
+    const u32 bytes = static_cast<u32>(operator_new_array(game, 1u));
     put(game, self + 0xD4u, bytes);
     put(game, self + 0xDCu, 0u);
     put(game, self + 0xE0u, 1u);
-    const u32 halves = static_cast<u32>(func_08B6461C(game, 2u));
+    const u32 halves = static_cast<u32>(operator_new_array(game, 2u));
     put(game, self + 0xE8u, 0u);
     put8(game, self + 0xC9u, 0u);
     put8(game, self + 0xCAu, 0u);

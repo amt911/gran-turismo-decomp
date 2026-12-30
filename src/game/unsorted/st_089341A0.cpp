@@ -27,21 +27,21 @@ using namespace st_089341A0;
 GT_FUNCTION(0x08934F78u, func_08934F78, Void, (Game &game, u32 id_low, u32 id_high)) {
     constexpr u32 kObject = &g_08CF2968;
     GT_FRAME(0x30u);
-    const Ptr<Object_089364AC> holder = func_089363FC(game);
+    const Ptr<Object_089364AC> holder = SpecDB_instance(game);
     if (func_089368DC(game, holder, 0u, id_low, id_high) == 0u) {
         return;
     }
-    const Ptr<Object_089364AC> again = func_089363FC(game);
+    const Ptr<Object_089364AC> again = SpecDB_instance(game);
     func_08936584(game, again, 0u, id_low, id_high, frame.at(0u));
     if (word(game, frame.at(0u)) == 0xFFFFFFFFu && word(game, frame.at(4u)) == 0xFFFFFFFFu) {
         return;
     }
-    const Ptr<Object_089364AC> third = func_089363FC(game);
+    const Ptr<Object_089364AC> third = SpecDB_instance(game);
     if (func_089368DC(game, third, 0u, word(game, frame.at(0u)), word(game, frame.at(4u))) == 0u) {
         return;
     }
-    put(game, kObject, static_cast<u32>(func_08B62344(game, 0xD0u)));
-    const Ptr<Object_089364AC> fourth = func_089363FC(game);
+    put(game, kObject, static_cast<u32>(operator_new(game, 0xD0u)));
+    const Ptr<Object_089364AC> fourth = SpecDB_instance(game);
     const Ptr<Object_0880D054_2> object = word(game, kObject);
     func_08936584(game, fourth, 0u, word(game, frame.at(0u)), word(game, frame.at(4u)), object);
 }
@@ -54,10 +54,10 @@ GT_FUNCTION(0x08935D44u, func_08935D44, Void, (Game &game, Ptr<Object_08932730> 
     if (signed_of(position) >= count) {
         return;
     }
-    const Ptr<Object_08935D44_holder> holder = func_089363FC(game);
+    const Ptr<Object_08935D44_holder> holder = SpecDB_instance(game);
     const Ptr<Object_089382B0> table = holder->f1DC;
     const u64 id = func_08932730(game, object);
-    const u32 again = func_089363FC(game);
+    const u32 again = SpecDB_instance(game);
     const u32 record = func_08936578(game, again, 0u, static_cast<u32>(id), static_cast<u32>(id >> 32));
     const u32 first = func_089386DC(game, table, record);
     if (first != 0xFFFFFFFFu && count > 0) {

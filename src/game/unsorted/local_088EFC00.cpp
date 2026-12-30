@@ -24,7 +24,7 @@ void release_flagged_members(Game &game, u32 self, u32 vtable) {
     if (u8_at(game, self + 0x64u) == 0u) return;
     for (const u32 offset : {8u, 0x14u, 0x1Cu}) {
         const u32 member = word(game, self + offset);
-        if (member != 0u) func_08B61FC0(game, member);
+        if (member != 0u) operator_delete_array(game, member);
     }
 }
 

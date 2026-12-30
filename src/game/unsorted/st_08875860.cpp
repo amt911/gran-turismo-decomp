@@ -88,9 +88,9 @@ GT_FUNCTION(0x08876B68u, func_08876B68, Void, (Game &game, u32 object, u32 argum
 GT_FUNCTION(0x088788A4u, func_088788A4, Void, (Game &game, Ptr<Object_088788A4> owner, u32 source_text)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
-    func_08AB85F0(game, text, source_text);
-    const Ptr<Object_08838DA8_1> first = func_08AB856C(game, text);
-    const Ptr<s8> second = func_08AB856C(game, text);
+    Tokenizer_start(game, text, source_text);
+    const Ptr<Object_08838DA8_1> first = Tokenizer_next_word(game, text);
+    const Ptr<s8> second = Tokenizer_next_word(game, text);
     const u32 number = func_08B77BFC(game, second);
     if (s32_at(game, frame.at(0xCu)) > 0) func_0886D3AC(game, owner->f0, number, first);
     release_string_717(game.rt, game.ctx, word(game, text), frame.at(0u));

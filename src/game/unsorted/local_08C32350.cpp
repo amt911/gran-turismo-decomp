@@ -18,8 +18,8 @@ void release_string(Game &game, u32 slot, u32 frame_base) {
     const u32 text = word(game, slot);
     const u32 rep = text - 0xCu;
     if (rep == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, rep);
 }
 
 // key = `lookup`(source, &key); with no object *a2 yet, *a2 gets the string `make`(&local, key) (kAssign unless a2 is the
@@ -53,8 +53,8 @@ GT_FUNCTION(0x08C325E0u, func_08C325E0, Word, (Game &game, Ptr<Object_08C313FC>,
     return string_from_key(game, source, out, 0x08C31A58u, 0x08BE9040u);
 }
 
-// A key string (empty, then func_08C32AAC(source, &key)); with no object *a2, *a2 gets func_08A6D2D4(&local, &key) (kAssign
-// unless a2 is the local); with one, its virtual slot 0xF4(object, &string) gets func_08A6D2D4(&string, &key). The key
+// A key string (empty, then func_08C32AAC(source, &key)); with no object *a2, *a2 gets StringObject_make(&local, &key) (kAssign
+// unless a2 is the local); with one, its virtual slot 0xF4(object, &string) gets StringObject_make(&string, &key). The key
 // is released.
 GT_FUNCTION(0x08C33268u, func_08C33268, Void, (Game &game, Ptr<Object_08C33268>, Ptr<Object_08AA95E8_1> source, Ptr<Object_08C33268_2> out)) {
     GT_FRAME(0x30u);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08C33268u, func_08C33268, Void, (Game &game, Ptr<Object_08C33268>,
     func_08C32AAC(game, source, &key);
     const Ptr<Object_08C33268_object> object = out->f0;
     if (object == 0u) {
-        func_08A6D2D4(game, frame.at(8u), &key);
+        StringObject_make(game, frame.at(8u), &key);
         {
             u32 local = frame.at(8u);
             if (out != local) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), word(game, local));
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C33268u, func_08C33268, Void, (Game &game, Ptr<Object_08C33268>,
         }
     } else {
         const u32 method = object->f0->fF4;
-        func_08A6D2D4(game, &local_4, &key);
+        StringObject_make(game, &local_4, &key);
         call_address(game, method, {object, address_of(local_4)});
         gt_core_holder_destroy(game, &local_4);
     }

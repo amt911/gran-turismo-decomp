@@ -39,14 +39,14 @@ GT_FUNCTION(0x08A1F174u, MAX_LAPTIME1000_DeleteTextureSet, Void, (Game &game, u3
         return;
     }
     if (func_08A6BE64(game, &record, text_08CAA62C) != 0u) {
-        func_08A76AAC(game, address_of(first_holder), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(first_holder), &g_08CF6ED8);
         const Ptr<Object_08A1F174_first_source> first_source = func_08A6BBE8(game, pointer_cast<u32>(&record), text_08CAA62C);
         if (address_of(first_holder) != first_source) gt_core_holder_reset(game, &first_holder, first_source->f0);
         const u32 first = first_holder.f0;
         if (first == 0u) gt_core_null_object_check(game);
         const u32 first_result = call_virtual(game, first, 0xDCu, {first, 0u}).v0;
         if (first_result != 0u) render::give_video_memory(game, first_result);
-        func_08A76AAC(game, address_of(second_holder), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(second_holder), &g_08CF6ED8);
         const Ptr<Object_08A1F174_second_source> second_source = func_08A6BBE8(game, pointer_cast<u32>(&record), text_08CAA624);
         if (address_of(second_holder) != second_source) gt_core_holder_reset(game, &second_holder, second_source->f0);
         const u32 second = second_holder.f0;

@@ -75,7 +75,7 @@ GT_FUNCTION(0x0891A3C8u, func_0891A3C8, Void, (Game &game, Ptr<Object_08918B40> 
         }
         func_08925FF8(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Stores the value (argument 1) at +0x1FC and drives the child at +0x1F8: with a positive value 0x0891A7CC(child, 1, 5);
@@ -230,9 +230,9 @@ GT_FUNCTION(0x0892052Cu, func_0892052C, Float, (Game &game, Ptr<Object_0892020C>
     float first_axis, negative_limit, turn = 0.0f, second_axis;
     {
         GT_FRAME(0x20u);
-        if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             *limit = float_of(0x3F860A92u);
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
         const Ptr<Object_0892052C_pad> pad = func_089260EC(game, pointer_cast<Object_089260EC>(self->f8));
         if (call_virtual(game, pad, 8u, {pad, 8u}).v0 != 0u) turn = *limit;

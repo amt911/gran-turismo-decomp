@@ -36,25 +36,25 @@ GT_FUNCTION(0x088ED1ECu, func_088ED1EC, Word, (Game &game, Ptr<Object_088ED078> 
         GT_FRAME(0x10u);
         self->f0 = methods_08CC3970;
         const Ptr<Object_088EEF20> buffer = pointer_cast<Object_088EEF20>(self->fEC.f28.fC);
-        if (buffer != 0u) func_08B61FC0(game, buffer);
+        if (buffer != 0u) operator_delete_array(game, buffer);
         const Ptr<Object_088EEF20> other_buffer = self->f544;
-        if (other_buffer != 0u) func_08B61FC0(game, other_buffer);
+        if (other_buffer != 0u) operator_delete_array(game, other_buffer);
         const Ptr<Object_088EEF20> first_owned = pointer_cast<Object_088EEF20>(self->fEC.f28.f4);
         if (first_owned != 0u) {
             func_088EF034(game, first_owned);
-            func_08B64654(game, first_owned);
+            operator_delete(game, first_owned);
         }
         const Ptr<Object_088EEF20> listener = pointer_cast<Object_088EEF20>(self->fEC.f28.f0);
         if (listener != 0u) call_virtual(game, listener, 4u, {listener});
         const Ptr<Object_088EEF20> second_owned = self->f28[3u].fC;
         if (second_owned != 0u) {
             func_088EF428(game);
-            func_08B64654(game, second_owned);
+            operator_delete(game, second_owned);
         }
-        func_08B28DC4(game, self + 0x1C8u);
-        func_08B28DC4(game, self + 0xECu);
+        LightMutex_delete_mutex(game, self + 0x1C8u);
+        LightMutex_delete_mutex(game, self + 0xECu);
     }
-    return func_08B28DC4(game, self + 0xC4u);
+    return LightMutex_delete_mutex(game, self + 0xC4u);
 }
 
 // Counts the elements of source (0x088D46B8) that 0x088D4768 finds into a scratch slot and that 0x08B09C78 rejects;
@@ -87,12 +87,12 @@ GT_FUNCTION(0x088EEE98u, func_088EEE98, Word, (Game &game, Ptr<Object_088EEE98> 
 GT_FUNCTION(0x088EEF20u, func_088EEF20, Void, (Game &game, Ptr<Object_088EEF20> owner)) {
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_08BB86E4> object = static_cast<u32>(func_08B62344(game, 0x3Cu));
+        const Ptr<Object_08BB86E4> object = static_cast<u32>(operator_new(game, 0x3Cu));
         func_08B083E4(game, pointer_cast<Object_088A10B4>(object));
         object->f0 = methods_08CC3A20;
         object->f38 = owner;
         owner->f0 = object;
-        const Ptr<Object_088EEF20_block> block = static_cast<u32>(func_08B6461C(game, 0x240u));
+        const Ptr<Object_088EEF20_block> block = static_cast<u32>(operator_new_array(game, 0x240u));
         Ptr<Object_088EEF20_block> entry = block;
         for (u32 remaining = 4u; remaining != 0u; --remaining) {
             entry->f0 = 0u;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x088EEF20u, func_088EEF20, Void, (Game &game, Ptr<Object_088EEF20> 
         }
         owner->f4 = block;
     }
-    func_08B28DCC(game, address_of(owner->f8));
+    LightMutex_create(game, address_of(owner->f8));
 }
 
 // Tears down self: locks self+8, frees the pointer at +4 (0x08B61FC0), clears +4, calls the virtual slot 4 of the object at
@@ -113,13 +113,13 @@ GT_FUNCTION(0x088EEFC0u, func_088EEFC0, Word, (Game &game, Ptr<Object_088EEFC0> 
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, mutex);
         const u32 buffer = self->f4;
-        if (buffer != 0u) func_08B61FC0(game, buffer);
+        if (buffer != 0u) operator_delete_array(game, buffer);
         const u32 owned = self->f0;
         self->f4 = 0u;
         if (owned != 0u) call_virtual(game, owned, 4u, {owned});
         gt_libc_page_heap_heap_unlock(game, mutex);
     }
-    return func_08B28DC4(game, mutex);
+    return LightMutex_delete_mutex(game, mutex);
 }
 
 // Copies the 0x120 bytes at source into self+0x160 while holding the lock at self+4 (0x08B344E0), sets the byte flag at

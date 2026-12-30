@@ -31,7 +31,7 @@ GT_FUNCTION(0x08B60AF8u, func_08B60AF8, Void, (Game &game, Ptr<Object_08B60A94> 
         if (inner != 0u) call_virtual(game, inner, 4u, {inner});
         func_08B5C280(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Same as 08B60AF8 with the vtable 0x08CDB838.
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B60C2Cu, func_08B60C2C, Void, (Game &game, Ptr<Object_08B60910> 
         if (inner != 0u) call_virtual(game, inner, 4u, {inner});
         func_08B5C280(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Same as 08B60AF8 with the vtable 0x08CDB798.
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B60FA4u, func_08B60FA4, Void, (Game &game, Ptr<Object_08B60F40> 
         if (inner != 0u) call_virtual(game, inner, 4u, {inner});
         func_08B5C280(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // When `first_count` is not zero, what 0x08B61484 answers for the first data on the stream of `self` is returned if it differs

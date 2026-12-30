@@ -86,10 +86,10 @@ static void erase_range_201(Game &game, u32 tree, u32 first, u32 last, u32 clear
         const u32 text = word(game, node + 0x10u);
         const u32 rep = text - 0xCu;
         if (rep != &g_08D74FD0) {
-            const s32 references = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-            if (references <= 0) func_08B8542C(game, rep);
+            const s32 references = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+            if (references <= 0) String_free_block(game, rep);
         }
-        func_08A5BC54(game, node);
+        free_memory(game, node);
         const u32 count = word(game, tree + 0x14u) - 1u;
         put(game, tree + 0x14u, count);
     } while (last != current);
@@ -125,15 +125,15 @@ GT_FUNCTION(0x08C15B68u, func_08C15B68, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 second = range->f4;
     const u32 field_1C = pair->f0;
     const u32 field_20 = pair->f4;
-    func_08A69B3C(game, &name, source);
-    const Ptr<Object_08C1486C> object = func_08A5BC20(game, 0x24u, 4u);
+    Symbol_from_text(game, &name, source);
+    const Ptr<Object_08C1486C> object = allocate_memory(game, 0x24u, 4u);
     func_08A98220(game, address_of(object->f0), address_of(name));
     object->f0 = methods_08CD0398;
     object->f18 = second;
     object->f14 = first;
     object->f20 = field_20;
     object->f1C = field_1C;
-    func_08A69D68(game, &name.f0);
+    Symbol_release(game, &name.f0);
     local_0 = object;
     func_08A5D414(game, &holder.f0, address_of(local_0));
     func_08A7C5C8(game, owner, &holder);
@@ -211,20 +211,20 @@ GT_FUNCTION(0x08C1ABE0u, func_08C1ABE0, Word, (Game &game, Ptr<Object_08C1ABE0> 
     }
     u32 count = static_cast<u32>(signed_of(end - vector->f0) >> 2);
     if (count == 0x3FFFFFFFu) {
-        count = static_cast<u32>(func_08B5ADDC(game, text_08CACBB0));
+        count = static_cast<u32>(throw_length_error(game, text_08CACBB0));
     }
     u32 bytes = 4u;
     if (count != 0u) {
         const u32 doubled = count << 1;
         bytes = doubled < count ? 0xFFFFFFFCu : doubled * 4u;
     }
-    const Ptr<u32> storage = func_08A5BC20(game, bytes, 4u);
+    const Ptr<u32> storage = allocate_memory(game, bytes, 4u);
     const Ptr<Object_08C1ABE0_slot> slot = func_08C1AB7C(game, vector->f0, position, storage);
     if (slot != 0u) func_08A40C24(game, slot, value);
     const u32 new_end = func_08C1AB7C(game, position, vector->f4, address_of(slot->f4));
     func_08C1AB38(game, vector->f0, vector->f4, frame.at(0u));
     const Ptr<u32> old_begin = vector->f0;
-    if (old_begin != 0u) func_08A5BC54(game, old_begin);
+    if (old_begin != 0u) free_memory(game, old_begin);
     vector->f8 = storage + bytes;
     vector->f4 = new_end;
     vector->f0 = storage;
@@ -277,7 +277,7 @@ GT_FUNCTION(0x08C1E634u, func_08C1E634, Word, (Game &game, Ptr<Object_08C1E594> 
     const Ptr<u32> result = address_of(self->f4);
     if (u8_at(game, self + 0xCu) != 0u) {
         GT_LOCAL(u32, pair, 0xCu);
-        func_08A98C1C(game, &pair, 2u);
+        ArrayObject_make(game, &pair, 2u);
         const u32 first_slot = word(game, pair + 0x14u);
         GT_LOCAL(u32, number, 8u);
         adhoc_new_integer_object(game, address_of(number), word(game, self + 0x10u));

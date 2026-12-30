@@ -29,9 +29,9 @@ u32 checked_target(Game &game, u32 self) {
 // the object held by self.
 template <u32 Count>
 void add_table_words(Game &game, u32 self, u32 guard, u32 table, u32 (*const (&builders)[Count])(Game &)) {
-    if (s8_at(game, guard) == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (s8_at(game, guard) == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         for (u32 index = 0u; index < Count; ++index) put(game, table + index * 4u, builders[index](game));
-        func_08B64494(game, guard);
+        cxa_guard_release(game, guard);
     }
     if (word(game, table) == 0u) return;
     u32 entry = table;

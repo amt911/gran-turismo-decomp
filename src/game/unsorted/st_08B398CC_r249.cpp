@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B398CCu, func_08B398CC, Void, (Game &game, Ptr<Object_08B398CC> 
     put(game, held, derived_table);
 
     if (state == 0u) {
-        const Ptr<Object_08B38C00> created = static_cast<u32>(func_08B62344(game, 0x24u));
+        const Ptr<Object_08B38C00> created = static_cast<u32>(operator_new(game, 0x24u));
         func_08B39484(game, created, address_of(source->fC));
         const u32 temporary = frame.at(0x10u);
         put(game, temporary, basic_table);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B398CCu, func_08B398CC, Void, (Game &game, Ptr<Object_08B398CC> 
             return;
         }
         if (source->f0->fD != 0u) {
-            const Ptr<Object_08B39548> created = static_cast<u32>(func_08B62344(game, 0x24u));
+            const Ptr<Object_08B39548> created = static_cast<u32>(operator_new(game, 0x24u));
             func_08B39548(game, created, 4u, kept, held);
             const u32 extra = frame.at(0u);
             put(game, extra, basic_table);

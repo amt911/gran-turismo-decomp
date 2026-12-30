@@ -35,7 +35,7 @@ GT_FUNCTION(0x08AB7988u, func_08AB7988, Void, (Game &game, Ptr<Object_08AB7988> 
                 copy_tail(game, self + j * 0xA4u, rec);
             } else {
                 const Ptr<u8> dst = self + n * 0xA4u;
-                func_08B7C830(game, dst, rec, 0x80u);
+                libc_strncpy(game, dst, rec, 0x80u);
                 copy_tail(game, dst, rec);
                 self->f1480 = n + 1u;
             }

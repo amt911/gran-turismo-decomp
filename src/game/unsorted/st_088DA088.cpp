@@ -114,7 +114,7 @@ GT_FUNCTION(0x088DC32Cu, func_088DC32C, Word, (Game &game, Ptr<Object_08865F04_2
         if (func_08B1A844(game) != 0u) {
             return 0u;
         }
-        func_08B2E2B8(game, 0x3E8u);
+        sleep_microseconds(game, 0x3E8u);
     }
     const Ptr<Object_088DC180> target = word(game, self + 0x130u);
     const u64 done = func_088D9C70(game, self);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x088DC32Cu, func_088DC32C, Word, (Game &game, Ptr<Object_08865F04_2
             if (func_08B1A844(game) != 0u) {
                 return 0u;
             }
-            func_08B2E2B8(game, 0x3E8u);
+            sleep_microseconds(game, 0x3E8u);
         }
     }
     const Ptr<Object_088DE24C_2> queue = self->f5E8.f28.f2C.f4;

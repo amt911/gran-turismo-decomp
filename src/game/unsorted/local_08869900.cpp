@@ -34,7 +34,7 @@ GT_FUNCTION(0x08869900u, func_08869900, Word, (Game &game, Ptr<Object_08869900> 
     GT_FRAME(0x10u);
     VisibleRegisters visible(game);
     visible.set(0u, self);
-    func_08B28DCC(game, address_of(self->f0));
+    LightMutex_create(game, address_of(self->f0));
     func_088B07B8(game, self + 0x28u);
     func_0887AF08(game, self + 0x74u);
     func_08B04D98(game, self + 0x80u, 0u, 0u, 0u);

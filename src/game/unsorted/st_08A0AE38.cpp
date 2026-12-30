@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A0B09Cu, func_08A0B09C, Void, (Game &game, Ptr<Object_08A0B050> 
 // Allocates a 0x24-byte block, fills it from a1 and a2 (0x08A0BA2C) and hands a pointer to it to 0x08965854 on the object in a0.
 GT_FUNCTION(0x08A0BE48u, func_08A0BE48, Void, (Game &game, u32 object, Ptr<Object_08809BB0_1> first, u32 second)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08A0B9FC> block = func_08A5BC20(game, 0x24u, 4u);
+    const Ptr<Object_08A0B9FC> block = allocate_memory(game, 0x24u, 4u);
     func_08A0BA2C(game, block, first, second);
     put(game, frame.at(0u), block);
     func_08965854(game, object, frame.at(0u));
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08A0F990u, func_08A0F990, Word, (Game &game, Ptr<u32> result, Ptr<
     const u32 index = source->f63 & 0xFu;
     const u32 text = func_08B20968(game, pointer_cast<Object_08B20968>(&local_4), index);
     if (text != 0u) {
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
+        String_from_text(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
     } else {
         *result = pointer_cast<u32>(&g_08D74FDC);
     }
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08A0FA1Cu, func_08A0FA1C, Word, (Game &game, Ptr<u32> result, Ptr<
     const u32 index = bit_field(source->f60, 20u, 4u);
     const u32 text = func_08B20968(game, pointer_cast<Object_08B20968>(&local_4), index);
     if (text != 0u) {
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
+        String_from_text(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
     } else {
         *result = pointer_cast<u32>(&g_08D74FDC);
     }

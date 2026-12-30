@@ -39,7 +39,7 @@ u32 virtual_call(Game &game, u32 object, u32 slot, u32 second, u32 third) {
 void release_string(Game &game, u32 data, u32 holder, u32 sink, u32 free_function, bool v0_is_holder = false) {
     const u32 header = data - 0xCu;
     if (header == holder) return;
-    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(references) > 0) return;
     call_address(game, free_function, {header, sink});
 }
@@ -82,7 +82,7 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
                 call_pointer(game, function, {address_of(scratch), object, index});
             }
             const u32 key = func_0883B7F8(game, 1u, address_of(scratch));
-            func_08B85EB8(game, frame.at(0x10u), key, frame.at(2u));
+            String_from_text(game, frame.at(0x10u), key, frame.at(2u));
             const Ptr<Object_08838DA8_1> listed = local_4;  // a0
             Ptr<Object_08838DA8_1> candidate = word(game, frame.at(0x10u));  // s2
             Ptr<Object_0883FB1C_listed_length> listed_length = word(game, listed - 0xCu);       // s1
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
                         func_08B8A03C(game, entry, listed_length->f14.f4, &scratch);
                     } else {
                         if (end != 0u) {
-                            func_08A76ABC(game, end, &scratch);
+                            Holder_copy_3(game, end, &scratch);
                             end = entry->f4;
                         }
                         entry->f4 = end + 4u;
@@ -113,8 +113,8 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
             }
             const u32 header = candidate - 0xCu;  // s0
             if (header != kEmptyString) {
-                const u32 references = func_08B60804(game, candidate - 4u, 0xFFFFFFFFu);
-                if (static_cast<s32>(references) <= 0) func_08B8542C(game, header);
+                const u32 references = exchange_and_add(game, candidate - 4u, 0xFFFFFFFFu);
+                if (static_cast<s32>(references) <= 0) String_free_block(game, header);
             }
             ++index;
             gt_core_holder_destroy(game, &scratch);

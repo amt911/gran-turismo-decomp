@@ -113,8 +113,8 @@ GT_FUNCTION(0x08A25FACu, MUnit_GetUnitKeywordOfTorque, Void, (Game &game, u32 de
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, result, 8u);
     const u32 language = g_08D69514;
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), table_08CDEBC8[language], frame.at(1u));
-    func_08A6D2D4(game, &result, &text);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_08CDEBC8[language], frame.at(1u));
+    StringObject_make(game, &result, &text);
     if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
     gt_core_holder_destroy(game, &result);
     const u32 characters = text;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A27FB0u, MProductInformation_GetAvailableLanguages, Word, (Game 
         if (end == elements->f8) {
             func_08B8A03C(game, elements, end, &item);
         } else {
-            if (end != 0u) func_08A76ABC(game, end, &item);
+            if (end != 0u) Holder_copy_3(game, end, &item);
             elements->f4 = elements->f4 + 4u;
         }
         gt_core_holder_destroy(game, &item);
@@ -160,8 +160,8 @@ GT_FUNCTION(0x08A29408u, MProductInformation_GetProductInformationString, Void, 
         GT_LOCAL(u32, text, 4u);
         GT_LOCAL(u32, result, 8u);
         const u32 characters = func_08B1D7F0(game, word(game, source), 0u);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), characters, frame.at(2u));
-        func_08A6D2D4(game, &result, &text);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&text), characters, frame.at(2u));
+        StringObject_make(game, &result, &text);
         if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
         gt_core_holder_destroy(game, &result);
         release_string_087(game.rt, game.ctx, text, frame.at(1u));
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08A29B1Cu, MSystemConfiguration_GetSystemAudioOutputMode, Word, (G
     GT_LOCAL(u32, pair, 8u);
     const u32 packed =
         func_08AB983C(game);
-    func_08A98C1C(game, &pair, 2u);
+    ArrayObject_make(game, &pair, 2u);
 
     const u32 first_slot = word(game, pair + 0x14u);
     adhoc_new_integer_object(game, address_of(low_part), packed & 0x3FFu);
@@ -281,8 +281,8 @@ GT_FUNCTION(0x08A29C9Cu, MSystemConfiguration_TimeToString, Void, (Game &game, u
         text_pad = frame.at(3u);
         release_pad = frame.at(1u);
     }
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(Ptr<Object_08A29C9C_text>(text)), characters, text_pad);
-    func_08A6D2D4(game, result, pointer_cast<u32>(Ptr<Object_08A29C9C_text>(text)));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(Ptr<Object_08A29C9C_text>(text)), characters, text_pad);
+    StringObject_make(game, result, pointer_cast<u32>(Ptr<Object_08A29C9C_text>(text)));
     if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
     gt_core_holder_destroy(game, result);
     const u32 made = Ptr<Object_08A29C9C_text>(text)->f0;
@@ -297,12 +297,12 @@ GT_FUNCTION(0x08A2A724u, func_08A2A724, Word, (Game &game, Ptr<Object_08858E20> 
     GT_LOCAL(u32, raw, 4u);
     GT_LOCAL(u32, attribute, 8u);
     GT_LOCAL(u32, holder, 0xCu);
-    func_08A69B3C(game, &name, text_08CABD04);
-    const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
+    Symbol_from_text(game, &name, text_08CABD04);
+    const Ptr<Object_08A7D4E4> block = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, block, &name.f0);
     raw = block;
-    func_08A76AB4(game, &holder, address_of(raw));
-    func_08A69D68(game, &name.f0);
+    Holder_copy(game, &holder, address_of(raw));
+    Symbol_release(game, &name.f0);
 
     const Ptr<Object_08808D54> object = holder;
     if (object == 0u) gt_core_null_object_check(game);

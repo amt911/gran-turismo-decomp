@@ -312,20 +312,20 @@ GT_FUNCTION(0x088F09C0u, func_088F09C0, Void, (Game &game, Ptr<Object_088DB5CC_1
     self->fE4 = address_of(found->f2);
 }
 
-// Resets the object at self: vtable, releases the two owned sub-objects (+0xDC, +0xD4) through func_08B61FC0, releases
+// Resets the object at self: vtable, releases the two owned sub-objects (+0xDC, +0xD4) through operator_delete_array, releases
 // the handler at +0xCC through its vtable slot 0, finishes with func_088AFB14(self + 0xBC) and the final vtable.
 GT_FUNCTION(0x088F0A20u, func_088F0A20, Word, (Game &game, Ptr<Object_088F0A20> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC3A50;
     const u32 first = self->fDC;
     if (first != 0u) {
-        func_08B61FC0(game, first);
+        operator_delete_array(game, first);
     }
     self->fE0 = 0u;
     const u32 second = self->fD4;
     self->fDC = 0u;
     if (second != 0u) {
-        func_08B61FC0(game, second);
+        operator_delete_array(game, second);
     }
     self->fD8 = 0u;
     self->fD4 = 0u;
@@ -560,8 +560,8 @@ GT_FUNCTION(0x088F1D30u, func_088F1D30, Void, (Game &game, Ptr<Object_088F1C40> 
     func_08AF1DE0(game, a->f4, self->f8.f0, 0x10000u);
 }
 
-// func_088F1DA0(this, a1, source): without a source whose virtual slots 0x68 and 0x6C both answer non-zero, func_088F1C98(this) is the result. Otherwise func_088F1C40(this) runs and, under the lock at this[8] + 4 (func_08B344E0 / func_08B3457C), i = 1 - this[8][0x2C] picks the buffer b = this[8] + 0x408 * i + 0x30: when the virtual slot 0x2C of the source answers non-zero,
-// the object r it gives (slot 0x2C of the source again) has a length n (its slot 8); with the word count b[0x404] + ((n + 3) >> 2) not above 0x100 its slot 0xC gives the bytes that func_08B79A88(b + 4 + 4 * count, bytes, n) copies to the buffer and the count grows. Unless the source's virtual slot 0x7C answers non-zero, two more words {0x00010002, 0x3C888889} are appended at b[0x404] when the count + 2 is not above 0x100.
+// func_088F1DA0(this, a1, source): without a source whose virtual slots 0x68 and 0x6C both answer non-zero, func_088F1C98(this) is the result. Otherwise func_088F1C40(this) runs and, under the lock at this[8] + 4 (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock), i = 1 - this[8][0x2C] picks the buffer b = this[8] + 0x408 * i + 0x30: when the virtual slot 0x2C of the source answers non-zero,
+// the object r it gives (slot 0x2C of the source again) has a length n (its slot 8); with the word count b[0x404] + ((n + 3) >> 2) not above 0x100 its slot 0xC gives the bytes that gt_libc_memcpy(b + 4 + 4 * count, bytes, n) copies to the buffer and the count grows. Unless the source's virtual slot 0x7C answers non-zero, two more words {0x00010002, 0x3C888889} are appended at b[0x404] when the count + 2 is not above 0x100.
 // v0 = the unlock's result (the result of func_088F1C98 on the first path).
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (source != 0u)`; `if (usable) usable = call_set(rt, ctx, slot_of(rt, source, 0x6Cu), {source}) != 0u;`; `if (!usable)`; `if (answered != 0u)`; `if (grown < 0x101u)`; `if (more == 0u)`; `if (used + 2u < 0x101u)`
 GT_FUNCTION(0x088F1DA0u, func_088F1DA0, Void, (Game &game, Ptr<Object_088F1C40> self, u32 a1, Ptr<Object_088F1DA0_2> source)) {
@@ -606,13 +606,13 @@ GT_FUNCTION(0x088F1DA0u, func_088F1DA0, Void, (Game &game, Ptr<Object_088F1C40> 
     gt_libc_page_heap_heap_unlock(game, lock);
 }
 
-// func_088F1F84(self), a constructor: func_08B28DCC(self+4), the +0x2C word cleared, two slots at +0x30 and +0x438
+// func_088F1F84(self), a constructor: LightMutex_create(self+4), the +0x2C word cleared, two slots at +0x30 and +0x438
 // (vtable 0x08CC3BA8, +0x404 cleared), the marker 0x12345678 at +0x840, func_088F5AFC(self+0x844), -1 at +0x9C8 and the
 // bytes at +0x9CC / +0x9C4, the words at +0x9B8 / +0x9BC cleared. v0 ends at -1.
 GT_FUNCTION(0x088F1F84u, func_088F1F84, Word, (Game &game, Ptr<Object_088F1B60> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC3B30;
-    func_08B28DCC(game, address_of(self->f4));
+    LightMutex_create(game, address_of(self->f4));
     self->f4.f28.f0 = 0u;
     u32 slot = self + 0x30u;
     for (u32 i = 2u; i != 0u;) {

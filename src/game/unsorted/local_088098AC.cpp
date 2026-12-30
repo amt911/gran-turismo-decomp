@@ -23,8 +23,8 @@ GT_FUNCTION(0x088098ACu, adhoc_init_005980_setFinishCallback, Void, (Game &game,
     GT_LOCAL(Object_08A3B330_4, second_slot, 8u);
     if (static_cast<s32>(count) <= 0) return;
     func_08A3A9D0(game, &object_slot, source);
-    func_08A76ABC(game, address_of(first_slot), pointer_cast<u32>(pair));
-    func_08A76AA0(game, address_of(second_slot));
+    Holder_copy_3(game, address_of(first_slot), pointer_cast<u32>(pair));
+    Holder_make_empty(game, address_of(second_slot));
     if (static_cast<s32>(count) >= 2 && address_of(second_slot) != pair + 4u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(&second_slot), pair->f4);
     }

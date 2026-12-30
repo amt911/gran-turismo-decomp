@@ -48,7 +48,7 @@ GT_FUNCTION(0x0882D838u, func_0882D838, Void, (Game &game, Ptr<Object_0882C16C> 
     visible.set(1u, 0x08CF0000u);
     func_08A2A154(game, pointer_cast<Object_08A2A154>(self));
     self->f0 = methods_08CBBBC0;
-    const Ptr<Object_08860050> member = func_08B62344(game, 0x10u);
+    const Ptr<Object_08860050> member = operator_new(game, 0x10u);
     visible.set(0u, member);
     func_08865D1C(game, member);
     func_08A21F8C(game, address_of(member->f8), kEmptyName);
@@ -57,9 +57,9 @@ GT_FUNCTION(0x0882D838u, func_0882D838, Void, (Game &game, Ptr<Object_0882C16C> 
     visible.set(1u, kGuard);
     visible.set(3u, kRecord);
     visible.set(0u, self + 0x18u);
-    if (u8_at(game, kGuard) == 0u && static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
+    if (u8_at(game, kGuard) == 0u && static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u) {
         put(game, kRecord, methods_08CBE908);
-        func_08B64494(game, kGuard);
+        cxa_guard_release(game, kGuard);
     }
     const Ptr<Object_08860050> owner = self->f18.f0;
     self->f18.f4 = kRecord;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088A61A4u, CarParameter_begin_info, Void, (Game &game, Ptr<Object_
     VisibleRegisters visible(game);
     visible.set(1u, owner);
     visible.set(3u, holder);
-    const Ptr<Object_0893C2C0> created = func_08B62344(game, 0x1CB0u);
+    const Ptr<Object_0893C2C0> created = operator_new(game, 0x1CB0u);
     visible.set(0u, created);
     gt_libc_memset(game, address_of(created->f0), 0u, 0x1CB0u);
     owner->f4C8 = created;
@@ -118,12 +118,12 @@ GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<Object_0899C4F4> 
     put(game, frame.at(0x14u), 0u);
     put(game, frame.at(0x18u), 0u);
     put(game, frame.at(0x1Cu), 0u);
-    const u32 block = func_08A5BC20(game, bytes, 4u);
+    const u32 block = allocate_memory(game, bytes, 4u);
     visible.set(0u, block);
     put(game, frame.at(0x1Cu), block + bytes);
     put(game, frame.at(0x14u), block);
     put(game, frame.at(0x18u), block);
-    func_08A76AA0(game, address_of(local_4));
+    Holder_make_empty(game, address_of(local_4));
     func_08B85AF4(game, block, count, &local_4);
     gt_core_holder_destroy(game, &local_4);
 
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<Object_0899C4F4> 
     visible.set(2u, begin + bytes);
     put(game, frame.at(0x18u), begin + bytes);
     local_8 = self->f1C;
-    func_08A76AAC(game, address_of(local_C), address_of(local_8));
+    Holder_copy_2(game, address_of(local_C), address_of(local_8));
     if (begin != address_of(local_C)) gt_core_holder_reset(game, begin, local_C);
     gt_core_holder_destroy(game, &local_C);
 
@@ -146,7 +146,7 @@ GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<Object_0899C4F4> 
 
     const u32 holder = frame.at(0x10u);
     visible.set(1u, holder);
-    func_08A76AA0(game, holder);
+    Holder_make_empty(game, holder);
     const Ptr<Object_0899CB44_object> object = self->f24;
     visible.set(0u, object);
     if (object == 0u) gt_core_null_object_check(game);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<Object_0899C4F4> 
     func_08B856B0(game, word(game, frame.at(0x14u)), word(game, frame.at(0x18u)), frame.at(0u));
 
     const u32 storage = word(game, frame.at(0x14u));
-    if (storage != 0u) func_08A5BC54(game, storage);
+    if (storage != 0u) free_memory(game, storage);
     return 1u;
 }
 
@@ -192,10 +192,10 @@ GT_FUNCTION(0x08A1CECCu, func_08A1CECC, Word, (Game &game, Ptr<Object_08A1CB1C> 
     visible.set(8u, inner);
     func_08A1CDBC(game, inner);
     inner->f30 = first;
-    func_08B7C830(game, address_of(self->f8.f3C), text_a, 0xDu);
-    func_08B7C830(game, address_of(self->f8.f4C), text_b, 0x14u);
+    libc_strncpy(game, address_of(self->f8.f3C), text_a, 0xDu);
+    libc_strncpy(game, address_of(self->f8.f4C), text_b, 0x14u);
     inner->f60 = third;
-    func_08B7C830(game, address_of(self->f8.f64), text_c, 0xDu);
+    libc_strncpy(game, address_of(self->f8.f64), text_c, 0xDu);
     // lwl/lwr and swl/swr of the 16-byte constant: the third and fourth words are completed after the first stores.
     constexpr u32 kConstant = table_08C8E450;
     const Ptr<u8> target = self + 0x5E4u;

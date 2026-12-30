@@ -31,7 +31,7 @@ constexpr u32 kNameB = &g_08CE1290;
 void free_string(Game &game, u32 slot, u32 allocator) {
     const u32 chars = word(game, slot);
     if (chars - 0xCu == data_08D75298) return;  // the shared empty rep
-    if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
+    if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
     call_address(game, 0x08B93554u, {chars - 0xCu, allocator});
 }
 
@@ -181,7 +181,7 @@ void start_request(Game &game, const Frame &frame, u32 self) {
 
 // Builds the counted block {table, 1, 1, made, holder, block} at frame `slot`, then hands it on.
 void wrap_made(Game &game, const Frame &frame, u32 slot, u32 table, u32 made, u32 holder, u32 block, u32 on_null) {
-    const u32 counted = static_cast<u32>(func_08B62344(game, 0x18u));
+    const u32 counted = static_cast<u32>(operator_new(game, 0x18u));
     put(game, counted + 4u, 1u);
     put(game, counted, table);
     put(game, counted + 8u, 1u);
@@ -250,9 +250,9 @@ void serve_other(Game &game, const Frame &frame, u32 self, u32 request) {
     u32 result;
     if (holder != 0u) {
         const u32 lock = holder + 0x6Cu;
-        func_08B34888(game, lock);
+        RecursiveLock_acquire(game, lock);
         const u32 made = func_08B2CB18(game, holder + 8u, size, 0x80u);
-        func_08B34B24(game, lock);
+        RecursiveLock_release(game, lock);
         const u32 block = word(game, pair + 4u);
         holder = word(game, pair);
         retain_block(game, block);

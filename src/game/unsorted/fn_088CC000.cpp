@@ -241,10 +241,10 @@ GT_FUNCTION(0x088CC828u, func_088CC828, Void, (Game &game, Ptr<Object_088CB414> 
             if ((id ^ light->f2C) != 0u) on = 0u;
             light->f28 = static_cast<u8>(static_cast<u8>(on));
         }
-        if (*kGuard == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(kGuard))) != 0u) {
+        if (*kGuard == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(kGuard))) != 0u) {
             put(game, kTable, methods_08CC3508);
-            (void)func_08B64494(game, pointer_cast<Object_08B64494>(kGuard));
-            (void)func_08B77B1C(game, 0x088CC970u);
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(kGuard));
+            (void)libc_atexit(game, 0x088CC970u);
         }
     }
     func_08AF1DC8(game, source->f4, kTable, 1u);
@@ -1527,7 +1527,7 @@ GT_FUNCTION(0x088CFA94u, func_088CFA94, Word, (Game &game, Ptr<Object_088CFA94> 
 // words +0x140 to +0x154 cleared; +0x158 = func_088DA788(self->+0, self->+0x10)->+0xC; +0x124 = func_088FDA60(t) when
 // t = func_088FE2FC(self->+0xC) is set, then 1 when the byte +0x95 is set; func_088CF328(self). When
 // e = func_088984C4(self->+0->+0x14C, self->+0x10, 0) is set, +0xA0 is cleared if the byte +0xA4 differs from
-// func_08897014(e + 0x20) or the byte +0xA5 differs from +0x95.
+// CarDriverParameter_physics_pro(e + 0x20) or the byte +0xA5 differs from +0x95.
 GT_FUNCTION(0x088CFDC8u, func_088CFDC8, Void, (Game &game, Ptr<Object_088CEA34> self)) {
     GT_FRAME(0x10u);
     self->f98 = 2u;

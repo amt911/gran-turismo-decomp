@@ -21,15 +21,15 @@ constexpr u32 kEmptyStringRep = &g_08D74FD0;
 void release_string(Game &game, u32 data) {
     const u32 rep = data - 12u;
     if (rep == kEmptyStringRep) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
-        func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0)
+        String_free_block(game, rep);
 }
 
 template <typename Apply>
 void keyword_property(Game &game, u32 self, u32 parser, u32 keyword, u32 token, Apply apply) {
     GT_FRAME(0x40u);
-    func_08B88F44(game, frame.at(8u), self + 4u);
-    func_08B85EB8(game, frame.at(4u), keyword, frame.at(3u));
+    String_copy(game, frame.at(8u), self + 4u);
+    String_from_text(game, frame.at(4u), keyword, frame.at(3u));
     const u32 mine = word(game, frame.at(8u));
     const u32 theirs = word(game, frame.at(4u));
     const u32 mine_length = word(game, mine - 12u);
@@ -56,7 +56,7 @@ void keyword_property(Game &game, u32 self, u32 parser, u32 keyword, u32 token, 
 // target's (+0xC) text.
 GT_FUNCTION(0x08988D50u, func_08988D50, Void, (Game &game, Ptr<Object_08988D50> self, Ptr<Object_08970758_1> parser)) {
     keyword_property(game, self, parser, text_08CA3968, 258u, [&](u32 target, u32 text) {
-        func_08B855E0(game, target, text);
+        String_assign(game, target, text);
     });
 }
 

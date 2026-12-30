@@ -143,7 +143,7 @@ GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u3
     const Ptr<Object_089772F4> source = source_slot;
     if (source == 0u) gt_core_null_object_check(game);
     func_089772F4(game, source, frame.at(0x18u), &local_1C, &local_20, &local_24);
-    func_08A98C1C(game, &list_slot, 4u);
+    ArrayObject_make(game, &list_slot, 4u);
 
     for (u32 index = 0u; index < 4u; ++index) {
         const Ptr<Object_089795AC_list> list = list_slot;

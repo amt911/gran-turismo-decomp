@@ -30,41 +30,41 @@ u32 initialize_tables(Game &game) {
     constexpr u32 kSlot270 = &g_08D75270;
     constexpr u32 kSlot288 = &g_08D75288;
 
-    if (s8_at(game, kG1) == 0 && static_cast<u32>(func_08B6441C(game, kG1)) != 0) {
-        if (s8_at(game, kG2) == 0 && static_cast<u32>(func_08B6441C(game, kG2)) != 0) {
-            if (s8_at(game, kG5) == 0 && static_cast<u32>(func_08B6441C(game, kG5)) != 0) {
+    if (s8_at(game, kG1) == 0 && static_cast<u32>(cxa_guard_acquire(game, kG1)) != 0) {
+        if (s8_at(game, kG2) == 0 && static_cast<u32>(cxa_guard_acquire(game, kG2)) != 0) {
+            if (s8_at(game, kG5) == 0 && static_cast<u32>(cxa_guard_acquire(game, kG5)) != 0) {
                 put(game, kX + 8u, data_08CBF5C0);
                 put(game, kX + 4u, data_08D75258);
                 put(game, kX, 0u);
-                func_08B64494(game, kG5);
+                cxa_guard_release(game, kG5);
             }
             put(game, kSlot270, kX);
-            if (s8_at(game, kG6) == 0 && static_cast<u32>(func_08B6441C(game, kG6)) != 0) {
+            if (s8_at(game, kG6) == 0 && static_cast<u32>(cxa_guard_acquire(game, kG6)) != 0) {
                 put(game, kY + 8u, 0u);
                 put(game, kY + 4u, 0u);
                 put(game, kY, 0u);
-                func_08B64494(game, kG6);
+                cxa_guard_release(game, kG6);
             }
             put(game, kSlot270 + 4u, kY);
-            func_08B64494(game, kG2);
+            cxa_guard_release(game, kG2);
         }
-        if (s8_at(game, kG4) == 0 && static_cast<u32>(func_08B6441C(game, kG4)) != 0) {
+        if (s8_at(game, kG4) == 0 && static_cast<u32>(cxa_guard_acquire(game, kG4)) != 0) {
             put(game, kW + 8u, data_08CBF5C0);
             put(game, kW + 4u, kSlot270);
             put(game, kW, 0u);
-            func_08B64494(game, kG4);
+            cxa_guard_release(game, kG4);
         }
         put(game, kSlot288, kW);
-        func_08B64494(game, kG1);
+        cxa_guard_release(game, kG1);
     }
 
     const s32 flag3 = s8_at(game, kG3);
     high_word_before(game, static_cast<u32>(flag3));
-    if (flag3 == 0 && static_cast<u32>(func_08B6441C(game, kG3)) != 0) {
+    if (flag3 == 0 && static_cast<u32>(cxa_guard_acquire(game, kG3)) != 0) {
         put(game, kZ + 8u, data_08CBF5C8);
         put(game, kZ + 4u, kSlot288);
         put(game, kZ, 0u);
-        func_08B64494(game, kG3);
+        cxa_guard_release(game, kG3);
     }
     return kZ;
 }

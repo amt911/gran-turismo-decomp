@@ -28,11 +28,11 @@ void vector_assign(Game &game, u32 self, u32 other, u32 shift, Copy copy, Destro
     const u32 count = static_cast<u32>(signed_of(bytes) >> shift);
     const u32 count_bytes = count << shift;
     if (capacity < count) {
-        const u32 block = func_08A5BC20(game, count_bytes, 4u);
+        const u32 block = allocate_memory(game, count_bytes, 4u);
         copy(game, other_begin, other_end, block);
         destroy(game, word(game, self), word(game, self + 4u));
         const u32 old_begin = word(game, self);
-        if (old_begin != 0u) func_08A5BC54(game, old_begin);
+        if (old_begin != 0u) free_memory(game, old_begin);
         put(game, self + 8u, block + count_bytes);
         put(game, self, block);
     } else {

@@ -30,7 +30,7 @@ GT_FUNCTION(0x089C6AB4u, func_089C6AB4, Void, (Game &game, Ptr<Object_089771F4> 
         func_08B22AF0(game, address_of(self->f208));
         func_08978B04(game, pointer_cast<Object_08977674>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 } // namespace gt::game

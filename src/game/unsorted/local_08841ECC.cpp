@@ -40,9 +40,9 @@ u32 swap_bytes(u32 value) {
 }
 
 // A 64-bit value printed through a value object: 0x088418B4(sp + 4) fills a holder (reported through
-// func_08A5BB7C(0x08C9C584) when null), func_0884177C(object) is released at once, and func_0888EB9C(object)'s
+// gt_core_null_object_check(0x08C9C584) when null), func_0884177C(object) is released at once, and func_0888EB9C(object)'s
 // object holds a big-endian 64-bit value at `offset` (two wsbw byte swaps); func_08A83160(sp, a1, low, high)
-// builds the value object that func_08A5BAD8 assigns to a0 unless it is the frame address; func_08A5B9EC ends it.
+// builds the value object that gt_core_holder_reset assigns to a0 unless it is the frame address; gt_core_holder_destroy ends it.
 u32 print_int64(Game &game, u32 out, u32 width, u32 offset) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);

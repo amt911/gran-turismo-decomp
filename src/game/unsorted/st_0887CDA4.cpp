@@ -223,7 +223,7 @@ GT_FUNCTION(0x0887E360u, func_0887E360, Void, (Game &game, Ptr<Object_0887E240> 
         }
         func_0886A858(game, pointer_cast<Object_08854CAC>(object));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Constructor: vtable 0x08CC10C8, a new 0x14-byte member at +0x70 and at +0x74 the address of a static table that is set
@@ -235,13 +235,13 @@ GT_FUNCTION(0x0887EB44u, func_0887EB44, Void, (Game &game, Ptr<Object_0887E8F0> 
         GT_FRAME(0x20u);
         func_0886AD04(game, pointer_cast<Object_08854CAC>(object), name, index);
         object->f0 = methods_08CC10C8;
-        const Ptr<Object_0886AAA4_1> member = static_cast<u32>(func_08B62344(game, 0x14u));
+        const Ptr<Object_0886AAA4_1> member = static_cast<u32>(operator_new(game, 0x14u));
         func_08881248(game, pointer_cast<Object_08880468>(member));
         object->f70 = member;
         if (*guard == 0) {
-            if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+            if (static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
                 table->f0 = methods_08CC1100;
-                func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+                cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
             }
         }
     }
@@ -260,16 +260,16 @@ GT_FUNCTION(0x0887F4FCu, func_0887F4FC, Void, (Game &game, Ptr<Object_08875418_1
         func_0886AD04(game, pointer_cast<Object_08854CAC>(object), name, index);
         object->f0 = pointer_cast<Object_08BA5388>(methods_08CC1130);
         object->f70 = methods_08CC116C;
-        const Ptr<Object_0887E1B0> block = static_cast<u32>(func_08B62344(game, 0x54u));
+        const Ptr<Object_0887E1B0> block = static_cast<u32>(operator_new(game, 0x54u));
         func_08884420(game, block);
         func_0886FC04(game, block + 0x14u);
         func_088710DC(game, block + 0x28u);
         func_08884AC8(game, block + 0x3Cu);
         object->f74.f0 = block;
         if (*guard == 0) {
-            if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+            if (static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
                 holder->f0 = pointer_cast<Object_08BA46C4_0>(methods_08CC1198);
-                func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+                cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
             }
         }
         const Ptr<Object_0887E1B0> last_member = object->f74.f0;
@@ -342,7 +342,7 @@ GT_FUNCTION(0x0887FC90u, func_0887FC90, Void, (Game &game, Ptr<Object_0887F704> 
             const Ptr<Object_0887E268> current = slot->f0;
             if (current == 0u) {
                 const Ptr<Object_0886AF24> context = owner->f1C;
-                const Ptr<Object_0887E268> item = static_cast<u32>(func_08B62344(game, 0x78u));
+                const Ptr<Object_0887E268> item = static_cast<u32>(operator_new(game, 0x78u));
                 func_0887E880(game, item, 0u, context);
                 slot->f0 = item;
                 const Ptr<Object_0887F7C8_member> holder = pointer_cast<Object_0887F7C8_member>(owner->f74.f0);

@@ -129,7 +129,7 @@ GT_FUNCTION(0x08B0C7C4u, func_08B0C7C4, Void, (Game &game, Ptr<Object_08AC0290_1
         func_08B0DDF0(game, address_of(object->f20));
         func_08B0C1D8(game, pointer_cast<Object_08B0C1D8>(object));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Opens the object at a0 on a block taken from its pool at +0x20 (a1), with settings a2, a3 and t0.

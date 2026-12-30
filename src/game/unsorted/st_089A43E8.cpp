@@ -156,7 +156,7 @@ GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> 
         const u32 entry = frame.at(0x10u);  // {key string, holder}
         GT_LOCAL(u32, built, 0x14u);
         gt_core_holder_copy_2(game, &fallback, &g_08CF6ED8);
-        func_08B88F44(game, entry, key);
+        String_copy(game, entry, key);
         func_089FE2F0(game, address_of(built), &fallback.f0);
         record = func_08BF76A8(game, map, record, entry);
         gt_core_holder_destroy(game, &built);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x089A5BCCu, func_089A5BCC, Void, (Game &game, Ptr<Object_08968668> 
     object->f38 = methods_08CBAF78;
     object->f120 = 0u;
     object->f124 = 0u;
-    func_08B85EB8(game, object + 0x128u, text_08CA4F10, frame.at(0x0u));
+    String_from_text(game, object + 0x128u, text_08CA4F10, frame.at(0x0u));
 
     const u32 empty_text = &g_08D74FDC;
     u32 flags = word(game, object + 0x138u);

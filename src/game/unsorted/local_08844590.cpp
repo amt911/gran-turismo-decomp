@@ -21,7 +21,7 @@ namespace {
 u32 build_and_assign(Game &game, u32 owner, u32 argument, u32 size, u32 constructor, u32 insert, bool narrow_argument) {
     GT_FRAME(0x20u);
     const u32 argument_value = narrow_argument ? (argument & 0xFFu) : argument;
-    const u32 object = func_08A5BC20(game, size, 4u);
+    const u32 object = allocate_memory(game, size, 4u);
     call_address(game, constructor, {object, argument_value});
     put(game, frame.at(0u), object);
     return call_address(game, insert, {owner, frame.at(0u)}).v0;

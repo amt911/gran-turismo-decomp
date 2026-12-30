@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A5D684u, func_08A5D684, Word, (Game &game, Ptr<Object_08A5D544> 
         const u32 block = object->f10;
         object->f0 = methods_08CD2578;
         if (block != 0u) gt_core_object_release_weak(game, block);
-        func_08A69D68(game, address_of(object->fC));
+        Symbol_release(game, address_of(object->fC));
     }
     return func_08A5BB5C(game, address_of(object->f0));
 }

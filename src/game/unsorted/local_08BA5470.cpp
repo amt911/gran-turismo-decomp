@@ -58,7 +58,7 @@ GT_FUNCTION(0x08BA5470u, func_08BA5470, Void, (Game &game, Ptr<Object_08BA51C0> 
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     put(game, frame.at(8u), size);
     // A length error: the callee throws.
-    if (0x3FFFFFFFu - size < count) func_08B5ADDC(game, text_08CA0570);
+    if (0x3FFFFFFFu - size < count) throw_length_error(game, text_08CA0570);
     const u32 grow = word(game, size < count ? frame.at(0x10u) : frame.at(8u));
     const u32 capacity = size + grow;
     const bool overflow = capacity < size;
@@ -103,21 +103,21 @@ GT_FUNCTION(0x08C24AECu, func_08C24AEC, Word, (Game &game, Ptr<Object_08C24AEC> 
     u32 bytes = 1u;
     if (size == 0xFFFFFFFFu) {
         // A length error: the callee throws. Should it return, the new size comes from the a0 it was given.
-        func_08B5ADDC(game, text_08CB09FC);
+        throw_length_error(game, text_08CB09FC);
         const u32 left = text_08CB09FC;
         bytes = left * 2u;
     } else if (size != 0u) {
         const u32 doubled = size * 2u;
         bytes = doubled < size ? 0xFFFFFFFFu : doubled;
     }
-    const Ptr<u8> buffer = func_08A5BC20(game, bytes, 4u);
+    const Ptr<u8> buffer = allocate_memory(game, bytes, 4u);
     const Ptr<Object_08C24AEC_gap> gap = func_08C24A38(game, vector->f0, position, buffer);
     if (gap != 0u) gap->f0 = *source;
     const Ptr<Object_08A70D40_begin> new_end = func_08C24A38(game, position, vector->f4, address_of(gap->f1));
     const Ptr<u8> first = vector->f0;
     func_08C24A18(game, first, address_of(vector->f4->f0));
     const Ptr<u8> old_buffer = vector->f0;
-    if (old_buffer != 0u) func_08A5BC54(game, old_buffer);
+    if (old_buffer != 0u) free_memory(game, old_buffer);
     const u32 capacity_end = buffer + bytes;
     vector->f8 = capacity_end;
     vector->f4 = new_end;

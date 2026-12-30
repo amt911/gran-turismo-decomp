@@ -29,7 +29,7 @@ u32 build_float_strings4(Game &game, u32 output, u32 source) {
     gt_core_holder_destroy(game, &temporary);
     const u32 filled = func_0885E710(game, converted);
     func_08917FAC(game, values, filled, 0u);
-    func_08A98C1C(game, &array, 4u);
+    ArrayObject_make(game, &array, 4u);
     u32 index = 0u;              // s1
     do {
         const u32 offset = index << 2;

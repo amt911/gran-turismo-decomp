@@ -66,13 +66,13 @@ GT_FUNCTION(0x08B0A6E0u, func_08B0A6E0, Word, (Game &game, Ptr<Object_08B0A5F0> 
     return answer;
 }
 
-// Looks up `value` (index func_08B5C2B0(value)) in the table at *(state + 4), bounded by the count at state + 8, and ends in
+// Looks up `value` (index LocaleId_index_of(value)) in the table at *(state + 4), bounded by the count at state + 8, and ends in
 // func_08B5D3DC(out, value, entry). A zero or out-of-range entry is reported (func_08B5AFDC); if that returns, the original
 // runs on into func_08B5D72C with its frame still open.
 GT_FUNCTION(0x08B5D6B0u, func_08B5D6B0, Void, (Game &game, Ptr<Object_08B5D3DC> out, Ptr<Object_08B5D6B0_1> state, u32 value)) {
     GT_FRAME(0x10u);
     const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 index = func_08B5C2B0(game, value);
+    const u32 index = LocaleId_index_of(game, value);
     const u32 last = state->f8 - 1u;
     u32 entry = 0u;
     if (index <= last) entry = state->f4[index];

@@ -89,7 +89,7 @@ GT_FUNCTION(0x08996DF4u, MScrollClip_getTargetPosition, Word, (Game &game, Ptr<O
 
     GT_LOCAL(u32, replacement, 8u);
     gt_core_holder_destroy(game, &holder);
-    func_08A98C1C(game, &replacement, 2u);
+    ArrayObject_make(game, &replacement, 2u);
     const u32 replacement_object = replacement;
     if (self != address_of(replacement)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(self), replacement_object);
     gt_core_holder_destroy(game, &replacement);
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08996F6Cu, func_08996F6C, Word, (Game &game, u32 self, u32 source,
     if (mode != 1u) return 1u;
     GT_LOCAL(Object_08996F50_1, converted, 4u);
     func_08996570(game, address_of(holder), source);
-    func_08A76ABC(game, address_of(converted), value);
+    Holder_copy_3(game, address_of(converted), value);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     func_08996F50(game, object, &converted);
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08998B70u, func_08998B70, Word, (Game &game, Ptr<Object_089699D8> 
         put(game, taken + 8u, capacity);
         func_08BF0F4C(game, begin, end);
         const u32 storage = word(game, taken);
-        if (storage != 0u) func_08A5BC54(game, storage);
+        if (storage != 0u) free_memory(game, storage);
         put(game, self + 0x170u + i * 4u, 0u);
     }
 
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08998B70u, func_08998B70, Word, (Game &game, Ptr<Object_089699D8> 
     self->f17C = 0u;
 
     GT_LOCAL(u32, first_holder, 8u);
-    func_08A76AAC(game, address_of(first_holder), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(first_holder), &g_08CF6ED8);
     const u32 first_object = first_holder;
     if (self + 0x180u != address_of(first_holder)) gt_core_holder_reset(game, self + 0x180u, first_object);
     gt_core_holder_destroy(game, &first_holder);
@@ -233,10 +233,10 @@ GT_FUNCTION(0x08999CB4u, func_08999CB4, Void, (Game &game, Ptr<Object_08999708> 
     self->f12C = 0u;
     self->f134 = 0u;
     self->f130 = 0u;
-    func_08A69B3C(game, &name_a, text_08CA45A4);
-    func_08A69B3C(game, &name_b, text_08CA45B0);
-    func_08A69B3C(game, &name_c, text_08CA45B8);
-    func_08A69B3C(game, &name_d, text_08CA45C4);
+    Symbol_from_text(game, &name_a, text_08CA45A4);
+    Symbol_from_text(game, &name_b, text_08CA45B0);
+    Symbol_from_text(game, &name_c, text_08CA45B8);
+    Symbol_from_text(game, &name_d, text_08CA45C4);
 
     for (Ptr<Object_08808D54> node = self->fF4; node != 0u; node = func_08968A38(game, node)) {
         if (node == skip) continue;
@@ -246,9 +246,9 @@ GT_FUNCTION(0x08999CB4u, func_08999CB4, Void, (Game &game, Ptr<Object_08999708> 
             func_08969160(game, &temporary);
             const Ptr<Object_08808D54> chosen = self->f128;
             GT_LOCAL(Object_08A69B3C, field_name, 0u);
-            func_08A69B3C(game, &field_name, text_08CA45B0);
+            Symbol_from_text(game, &field_name, text_08CA45B0);
             func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(chosen), address_of(temporary), address_of(field_name));
-            func_08A69D68(game, &field_name.f0);
+            Symbol_release(game, &field_name.f0);
             const Ptr<Object_08808D54> text = temporary;
             if (text != 0u) self->f12C = text;
             gt_core_holder_destroy(game, &temporary);
@@ -272,10 +272,10 @@ GT_FUNCTION(0x08999CB4u, func_08999CB4, Void, (Game &game, Ptr<Object_08999708> 
         func_08999898(game, self, temporary);
         gt_core_holder_destroy(game, &temporary);
     }
-    func_08A69D68(game, &name_d.f0);
-    func_08A69D68(game, &name_c.f0);
-    func_08A69D68(game, &name_b.f0);
-    func_08A69D68(game, &name_a.f0);
+    Symbol_release(game, &name_d.f0);
+    Symbol_release(game, &name_c.f0);
+    Symbol_release(game, &name_b.f0);
+    Symbol_release(game, &name_a.f0);
 }
 
 } // namespace gt::game

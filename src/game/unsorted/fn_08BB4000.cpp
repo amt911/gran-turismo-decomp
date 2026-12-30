@@ -34,7 +34,7 @@ GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, Ptr<Object_08BB404C> 
 
     const Ptr<Object_08BB13D4> list = &g_08D75F5C;
     if (g_08D75F50->f0 == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D75F50))) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75F50))) != 0u) {
             list->f18 = 0x1001u;
             list->fC = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
             list->f10 = 0u;
@@ -45,8 +45,8 @@ GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, Ptr<Object_08BB404C> 
             list->f20 = 0u;
             list->f24 = 0u;
             list->f0 = 0u;
-            func_08B64494(game, &g_08D75F50);
-            func_08B77B1C(game, 0x088B8234u);
+            cxa_guard_release(game, &g_08D75F50);
+            libc_atexit(game, 0x088B8234u);
         }
     }
     u32 tail = 0u;
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08BB4368u, func_08BB4368, Void, (Game &game, Ptr<Object_08BB404C> 
 
 // func_08BB6964(request): a first-fit allocator over a circular free list of {next, size-in-8-byte-units} blocks. The state
 // block at 0x08D75F5C (list head +0x14, growth size +0x18, block vector +4 / +8 / +0xC, in use +0x1C / +0x20, peak +0x24)
-// is set up on first use behind the guard byte 0x08D75F50 (func_08B6441C / func_08B64494 / func_08B77B1C). need =
+// is set up on first use behind the guard byte 0x08D75F50 (cxa_guard_acquire / cxa_guard_release / libc_atexit). need =
 // (request + 7) / 8 + 1 units; the first block big enough is split (the tail returned) or unlinked, the use counters
 // updated and the block + 8 returned. Walking the whole ring without a fit grows the pool: a block of
 // max(need, growth) units from func_08B2B4D8(0x10, bytes) (0 when that fails) is recorded in the vector (func_08BB13D4 when
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08BB6964u, func_08BB6964, Word, (Game &game, u32 request)) {
     constexpr Ptr<Object_08BB13D4> state = &g_08D75F5C;
     constexpr Ptr<u8> guard = pointer_cast<u8>(&g_08D75F50);
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard))) == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {
             state->f18 = 0x1001u;
             state->fC = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
             state->f10 = 0u;
@@ -223,8 +223,8 @@ GT_FUNCTION(0x08BB6964u, func_08BB6964, Word, (Game &game, u32 request)) {
             state->f20 = 0u;
             state->f24 = 0u;
             state->f0 = 0u;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
-            func_08B77B1C(game, 0x088B8234u);
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
+            libc_atexit(game, 0x088B8234u);
         }
     }
     const u32 need = ((request + 7u) >> 3) + 1u;

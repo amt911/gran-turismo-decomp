@@ -127,7 +127,7 @@ GT_FUNCTION(0x089B93ACu, func_089B93AC, Word, (Game &game, u32 initialize, u32 p
     GT_LOCAL(Object_08BFE5C8_2, local_8, 8u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08A92114(game, &g_08CF4C68, text_08CA5B00, 0x80u, 0x089B92B8u, 0x089B9B3Cu, 0x089B92DCu);
+    ClassRecord_enlist(game, &g_08CF4C68, text_08CA5B00, 0x80u, 0x089B92B8u, 0x089B9B3Cu, 0x089B92DCu);
     func_0897D534(game, &g_08CF4C58, text_08CA5B00, 0x089B9D00u, 0x089B9CBCu);
 
     const u32 first_low = method_08C8C9E0[0u];
@@ -167,19 +167,19 @@ GT_FUNCTION(0x089BBF8Cu, func_089BBF8C, Void, (Game &game, Ptr<Object_089BBF8C> 
 
     GT_LOCAL(u32, holder, 0xCu);
     GT_LOCAL(Object_08A69B3C, name, 8u);
-    func_08A76AA0(game, address_of(holder));
-    func_08A69B3C(game, &name, text_08CA5CF4);
+    Holder_make_empty(game, address_of(holder));
+    Symbol_from_text(game, &name, text_08CA5CF4);
     func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(holder), address_of(name));
-    func_08A69D68(game, &name.f0);
+    Symbol_release(game, &name.f0);
     const u32 found = holder;
     if (found != 0u) {
         GT_LOCAL(u32, result_holder, 0x10u);
         GT_LOCAL(Object_08A5BAD8, argument_holder, 0x14u);
         GT_LOCAL(u32, source_holder, 4u);
-        func_08A76AA0(game, address_of(result_holder));
-        func_08A76AA0(game, address_of(argument_holder));
+        Holder_make_empty(game, address_of(result_holder));
+        Holder_make_empty(game, address_of(argument_holder));
         local_0 = value;
-        func_08A76AAC(game, address_of(source_holder), address_of(local_0));
+        Holder_copy_2(game, address_of(source_holder), address_of(local_0));
         // The asm skips this when the two stack slots are the same, which they never are.
         gt_core_holder_reset(game, &argument_holder, source_holder);
         gt_core_holder_destroy(game, &source_holder);
@@ -204,16 +204,16 @@ GT_FUNCTION(0x089BCE20u, func_089BCE20, Void, (Game &game, Ptr<u32> out, Ptr<Obj
         GT_LOCAL(u32, prefix, 4u);
         GT_LOCAL(u32, joined, 8u);
         func_089BCE20(game, &prefix, child, stop, separator);
-        func_08B88F44(game, pointer_cast<Object_08B88F44>(&joined), &prefix);
+        String_copy(game, pointer_cast<Object_08B88F44>(&joined), &prefix);
         const u32 separator_length = gt_libc_strlen(game, separator);
-        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&joined), separator, separator_length);
-        func_08B855E0(game, out, &joined);
+        String_append_text(game, pointer_cast<Object_08BEED1C>(&joined), separator, separator_length);
+        String_assign(game, out, &joined);
         release_string_069(game.rt, game.ctx, joined, frame.at(1u));
         release_string_069(game.rt, game.ctx, prefix, frame.at(0u));
     }
     const Ptr<u8> name = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
     const u32 length = gt_libc_strlen(game, name);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), name, length);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(out), name, length);
 }
 
 // Opens an object (0x089BB3A8), turns the value 0x089BD4DC gets from it into a holder and assigns that to the destination (argument 0).

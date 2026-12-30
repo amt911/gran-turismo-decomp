@@ -17,9 +17,9 @@ namespace {
 u32 release_holder(Game &game, u32 self, u32 vtable) {
     const u32 holder = word(game, self + 0x10u);
     put(game, self, vtable);
-    func_08B34888(game, holder);
+    RecursiveLock_acquire(game, holder);
     if (word(game, holder + 0x2Cu) == 0u) {
-        func_08B34B24(game, holder);
+        RecursiveLock_release(game, holder);
         const u32 held = word(game, holder + 0x38u);
         if (held != 0u) {
             call_pointer(game, word(game, word(game, held)), {held, word(game, holder + 0x34u)});
@@ -27,7 +27,7 @@ u32 release_holder(Game &game, u32 self, u32 vtable) {
             put(game, holder + 0x34u, 0u);
         }
         func_08B28BE0(game);
-        func_08B64654(game, holder);
+        operator_delete(game, holder);
     } else {
         u32 first = 0u;
         u32 second = 0u;
@@ -42,7 +42,7 @@ u32 release_holder(Game &game, u32 self, u32 vtable) {
             }
             if (u8_at(game, holder + 0x30u) != 0u) func_08B34C1C(game, holder);
         }
-        func_08B34B24(game, holder);
+        RecursiveLock_release(game, holder);
         if (first != 0u) call_pointer(game, word(game, word(game, first) + 8u), {first});
         if (second != 0u) call_pointer(game, word(game, word(game, second)), {second, first});
     }

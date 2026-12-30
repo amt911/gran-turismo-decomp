@@ -37,7 +37,7 @@ GT_FUNCTION(0x08ACE898u, func_08ACE898, Word, (Game &game, Ptr<Object_08ACCB50> 
             if (idle == 0u && zero_flag == 0u) {
                 func_08ACE7A8(game, self);
             } else {
-                func_08B2E2B8(game, 0x1388u);
+                sleep_microseconds(game, 0x1388u);
             }
         }
     }

@@ -33,7 +33,7 @@ u32 assign_built(Game &game, u32 self, void (*build)(Game &, u32, u32), u32 valu
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     build(game, address_of(local_0), value);
-    func_08A76ABC(game, self, &local_0);
+    Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return self;
 }
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08922DF4u, func_08922DF4, Word, (Game &game, Ptr<Object_08922DF4> 
 
 // Assigns to `self` the value built from the member at +0x14 of `source`; returns `self`.
 GT_FUNCTION(0x08A6D334u, func_08A6D334, Word, (Game &game, Ptr<Object_08A6BF88> self, u32 source)) {
-    return assign_built(game, self, with_words<func_08A6D2D4>, source + 0x14u);
+    return assign_built(game, self, with_words<StringObject_make>, source + 0x14u);
 }
 
 // Assigns to `self` a boolean object built from the byte at +0x14 of `source`; returns `self`.

@@ -95,8 +95,8 @@ GT_FUNCTION(0x08C37320u, func_08C37320, Void, (Game &game, Ptr<Object_08C37320> 
     if (block == &g_08D74FD0) {
         return;
     }
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, block);
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, block);
 }
 
 // Gets a pair from 0x08AA2854(t0), calls the member function at this+0x14 on *a2 and tail-calls the one at this+0x1C
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08C3BDB0u, func_08C3BDB0, Void, (Game &game, Ptr<Object_08AB7190> 
         gt_core_holder_destroy(game, address_of(self->fC));
         func_08A5BB5C(game, address_of(self->f0));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Constructor: base 0x08B1E334(this, key, a2 & 0xFF), vtable 0x08CD1DB8, field_14 = 0, then tail-calls 0x08B1E1C0(this).

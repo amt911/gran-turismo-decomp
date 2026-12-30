@@ -33,7 +33,7 @@ u32 guard_static_init(Game &game, u32 registered, u32 phase, u32 priority) {
                     const u32 flag = static_cast<u32>(static_cast<s32>(static_cast<s8>(g_08D75F50->f0)));
                     result = flag;
                     if (flag == 0u) {
-                        const u32 accepted = static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D75F50)));
+                        const u32 accepted = static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75F50)));
                         result = accepted;
                         if (accepted != 0u) {
                             constexpr u32 record = &g_08D75F5C;
@@ -47,9 +47,9 @@ u32 guard_static_init(Game &game, u32 registered, u32 phase, u32 priority) {
                             put(game, record + 0x20u, 0u);
                             put(game, record + 0x24u, 0u);
                             put(game, record, 0u);
-                            func_08B64494(game, &g_08D75F50);
+                            cxa_guard_release(game, &g_08D75F50);
                             frame.close();
-                            return func_08B77B1C(game, registered);
+                            return libc_atexit(game, registered);
                         }
                     }
                 }

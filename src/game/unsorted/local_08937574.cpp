@@ -25,7 +25,7 @@ u32 register_indexed_object(Game &game, u32 self, u32 index, u32 size, u32 init,
     func_08B7BB6C(game, address_of(local_0), self + 0xCu);
     const u32 table_entry = table_08CDDE40[index];
     func_08B7B9AC(game, &local_0, table_entry);
-    const u32 created = static_cast<u32>(func_08B62344(game, size));
+    const u32 created = static_cast<u32>(operator_new(game, size));
     call_address(game, init, {created});
     put(game, self + index * 4u + store_offset, created);
     if (func_08936498(game, self, index) == 0u) {

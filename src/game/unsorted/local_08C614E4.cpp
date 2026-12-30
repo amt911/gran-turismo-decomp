@@ -32,7 +32,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
     const auto sp = [&](u32 offset) { return frame.at(offset); };
 
     put8(game, self + 0x43u, 1u);
-    const u32 index = func_08B5C2B0(game, key);
+    const u32 index = LocaleId_index_of(game, key);
     const u32 table = word(game, source);
     u32 entry = 0u;
     if (index < word(game, table + 8u)) entry = word(game, word(game, table + 4u) + index * 4u);
@@ -46,7 +46,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
         const u32 data = word(game, slot);
         const u32 record = data - 0xCu;
         if (record == &g_08D77498) return;
-        if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+        if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
         func_08C74884(game, record);
     };
     const auto ask = [&](u32 slot, u32 destination) {
@@ -59,7 +59,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
         (void)ask(slot, sp(first));
         put(game, self + length_field, word(game, word(game, sp(first)) - 0xCu));
         release(sp(first), sp(first_frame));
-        const u32 buffer = static_cast<u32>(func_08B6461C(game, word(game, self + length_field)));
+        const u32 buffer = static_cast<u32>(operator_new_array(game, word(game, self + length_field)));
         (void)ask(slot, sp(second));
         func_08C742D8(game, sp(second), buffer, word(game, self + length_field), 0u);
         release(sp(second), sp(second_frame));

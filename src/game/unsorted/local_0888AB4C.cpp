@@ -64,8 +64,8 @@ GT_FUNCTION(0x08B51F7Cu, func_08B51F7C, Word, (Game &game, Ptr<Object_08B51EE8> 
         round += 1u;
         put8(game, rotated + offset, fill);
         const u32 tail = length - offset - 1u;
-        (void)func_08B7C830(game, candidate, rotated + offset + 1u, tail);
-        (void)func_08B7C830(game, address_of(candidate[tail]), rotated, offset + 1u);
+        (void)libc_strncpy(game, candidate, rotated + offset + 1u, tail);
+        (void)libc_strncpy(game, address_of(candidate[tail]), rotated, offset + 1u);
         if (func_08B7C6BC(game, text, candidate, length) == 0u) return 1u;
     }
 }

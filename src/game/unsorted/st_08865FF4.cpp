@@ -86,9 +86,9 @@ GT_FUNCTION(0x08865FF4u, func_08865FF4, Void, (Game &game, Ptr<Object_08865E54> 
 GT_FUNCTION(0x088664B4u, func_088664B4, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return func_08B28DCC(game, &g_08CE2DCC);
+        if (priority == 0xFFFFu) return LightMutex_create(game, &g_08CE2DCC);
     } else if (phase == 0u) {
-        if (priority == 0xFFFFu) return func_08B28DC4(game, &g_08CE2DCC);
+        if (priority == 0xFFFFu) return LightMutex_delete_mutex(game, &g_08CE2DCC);
     }
     return 0xFFFFu;
 }
@@ -214,7 +214,7 @@ GT_FUNCTION(0x0886A074u, func_0886A074, Void, (Game &game, Ptr<Object_0886A074> 
         const u32 next = (index + 1u) & 0x7Fu;
         if (read_index != next) {
             entry->f4 = 1u;
-            func_08B7C830(game, address_of(entry->f5), text, 0x7Eu);
+            libc_strncpy(game, address_of(entry->f5), text, 0x7Eu);
             entry->f0 = 0u;
             ring->f4200 = next;
         }
@@ -227,14 +227,14 @@ GT_FUNCTION(0x0886A074u, func_0886A074, Void, (Game &game, Ptr<Object_0886A074> 
 GT_FUNCTION(0x0886A658u, func_0886A658, Void, (Game &game, Ptr<Object_08869C6C> object)) {
     GT_FRAME(0x10u);
     object->f0 = methods_08CBF680;
-    const Ptr<Object_0886A5C8> block = static_cast<u32>(func_08B62344(game, 0x4244u));
+    const Ptr<Object_0886A5C8> block = static_cast<u32>(operator_new(game, 0x4244u));
     func_0886A5C8(game, block);
     object->f4 = block;
     const s32 initialised = g_08D752D0;
     if (initialised == 0) {
-        if (static_cast<u32>(func_08B6441C(game, &g_08D752D0)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_08D752D0)) != 0u) {
             g_08D752D8 = methods_08CBF690;
-            func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D752D0));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D752D0));
         }
     }
     object->f8 = &g_08D752D8;

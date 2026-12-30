@@ -57,7 +57,7 @@ static u32 destroy_members_715(Game &game, u32 self) {
 
     const u32 block = word(game, self + 0x2Cu);
     if (block != 0u && count_down(game, block + 8u)) call_virtual(game, block, 0xCu, {block});
-    return func_08B28DC4(game, self);
+    return LightMutex_delete_mutex(game, self);
 }
 
 // Forwards to 0x088669F8 with fixed arguments 0 and 0xFFFF.
@@ -112,7 +112,7 @@ GT_FUNCTION(0x0886A704u, func_0886A704, Word, (Game &game, Ptr<Object_08869C6C> 
     u32 result = 0u;
     GT_FRAME(0x10u);
     self->f0 = methods_08CBF680;
-    const Ptr<Object_0886A5C8> handle = static_cast<u32>(func_08B62344(game, 0x4244u));
+    const Ptr<Object_0886A5C8> handle = static_cast<u32>(operator_new(game, 0x4244u));
     func_0886A5C8(game, handle);
     self->f4 = handle;
 
@@ -120,9 +120,9 @@ GT_FUNCTION(0x0886A704u, func_0886A704, Word, (Game &game, Ptr<Object_08869C6C> 
     const Ptr<u32> shared_object = &g_08D752D8;
     if (*guard != 0) {
         result = 0x08D70000u;
-    } else if ((result = static_cast<u32>(func_08B6441C(game, guard))) != 0u) {
+    } else if ((result = static_cast<u32>(cxa_guard_acquire(game, guard))) != 0u) {
         *shared_object = methods_08CBF690;
-        result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(guard)));
+        result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(guard)));
     }
     self->f8 = shared_object;
     return result;
@@ -152,13 +152,13 @@ GT_FUNCTION(0x0886AFC8u, func_0886AFC8, Void, (Game &game, Ptr<Object_0886AF24> 
 // Forwards to 0x08B7C830 on the member at +0x20C of the object held at self+4, with 0xFE as third argument.
 GT_FUNCTION(0x0886B30Cu, func_0886B30C, Void, (Game &game, Ptr<Object_0886AF24> self, Ptr<u8> src)) {
     const Ptr<u8> member = address_of(self->f4->f20C);
-    func_08B7C830(game, member, src, 0xFEu);
+    libc_strncpy(game, member, src, 0xFEu);
 }
 
 // Forwards to 0x08B7C830 on the member at +0x30C of the object held at self+4, with 0x1E as third argument.
 GT_FUNCTION(0x0886B328u, func_0886B328, Word, (Game &game, Ptr<Object_0886B328> self, Ptr<u8> src)) {
     const Ptr<u8> member = address_of(self->f4->f30C);
-    return static_cast<u32>(func_08B7C830(game, member, src, 0x1Eu));
+    return static_cast<u32>(libc_strncpy(game, member, src, 0x1Eu));
 }
 
 } // namespace gt::game

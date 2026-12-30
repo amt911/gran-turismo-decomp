@@ -28,7 +28,7 @@ namespace {
 void release_string(Game &game, u32 field) {
     const u32 header = field - 0xCu;
     if (header == &g_08D74FD0) return;
-    if (signed_of(func_08B60804(game, field - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    if (signed_of(exchange_and_add(game, field - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08C19A58u, func_08C19A58, Word, (Game &game, u32 destination, u32 
         target = entry->f0;
     }
     call_address(game, target, {address_of(built), object});
-    func_08A6D2D4(game, &copy, &built);
+    StringObject_make(game, &copy, &built);
     if (destination != address_of(copy)) gt_core_holder_reset(game, destination, copy);
     gt_core_holder_destroy(game, &copy);
     release_string(game, built);

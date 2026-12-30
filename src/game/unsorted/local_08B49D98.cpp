@@ -20,7 +20,7 @@ using namespace structured;
 namespace {
 
 // Shared by func_08C1C1A8 / func_08BE9D90 (the same unique-key insert of a red-black tree whose keys are counted strings: a string's length is the word at data - 0xC, a node's key pointer is at node + 0x10, left / right children at node + 8 / 0xC, the tree's header at tree + 4, its leftmost node at tree[0xC]).
-// The descent compares the key with each node: n = min(lengths), r = func_08B36170(key, node key, n) (a memcmp), the order is r when non-zero, else the length difference; a negative order goes left. The last node visited is parent; when the key does not belong before parent the predecessor candidate is parent itself,
+// The descent compares the key with each node: n = min(lengths), r = gt_libc_memcmp(key, node key, n) (a memcmp), the order is r when non-zero, else the length difference; a negative order goes left. The last node visited is parent; when the key does not belong before parent the predecessor candidate is parent itself,
 // otherwise parent is the leftmost node (insert at once) or its predecessor func_08B5F174(parent) is compared again (order of predecessor against key, memcmp(predecessor key, key, n)); an order >= 0 means the key exists (flag 0, result = that node), a negative one inserts with `insert`(tree, 0, parent, key) (flag 1, result = the new node).
 // v0 = the node, v1 = the word at sp + 0xC whose low byte is the flag (the upper bytes are stale stack, not compared).
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (compared != 0u) order = compared;`; `if (insert_now) node = call_set(rt, ctx, insert, {tree, 0u, parent, key});`; `const u32 flag = insert_now ? 1u : 0u;`.

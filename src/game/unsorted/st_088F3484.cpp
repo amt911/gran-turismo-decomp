@@ -103,7 +103,7 @@ GT_FUNCTION(0x088F5594u, func_088F5594, Word, (Game &game, Ptr<Object_088F5594> 
     constexpr Ptr<u32> instance = table_08D76130;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08BB8EAC> object = static_cast<u32>(func_08B62344(game, 0x828u));
+        const Ptr<Object_08BB8EAC> object = static_cast<u32>(operator_new(game, 0x828u));
         object->f404 = 0u;
         object->f80C = 0u;
         object->f810 = methods_08CC3DF0;
@@ -117,10 +117,10 @@ GT_FUNCTION(0x088F5594u, func_088F5594, Word, (Game &game, Ptr<Object_088F5594> 
         out->f0 = object;
         const s32 built = *guard;
         if (built == 0) {
-            const u32 acquired = static_cast<u32>(func_08B6441C(game, guard));
+            const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));
             if (acquired != 0u) {
                 *instance = methods_08CC3E20;
-                func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+                cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
             }
         }
         out->f4 = instance;
@@ -305,7 +305,7 @@ GT_FUNCTION(0x088F9970u, func_088F9970, Void, (Game &game, Ptr<Object_088F95A8> 
     GT_FRAME(0x20u);
     self->f0 = methods_08CC3F08;
     self->f4 = 0u;
-    const Ptr<Object_08BBB630> part = static_cast<u32>(func_08B62344(game, 0x18u));
+    const Ptr<Object_08BBB630> part = static_cast<u32>(operator_new(game, 0x18u));
     part->f0 = methods_08CC3FD8;
     part->f4 = methods_08CC4004;
     part->f8 = 0u;
@@ -314,9 +314,9 @@ GT_FUNCTION(0x088F9970u, func_088F9970, Void, (Game &game, Ptr<Object_088F95A8> 
     part->f14 = 0u;
     self->f8 = part;
     const s32 built = *guard;
-    if (built == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (built == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         *instance = methods_08CC4090;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     const Ptr<Object_08BBB630> current = self->f8;
     self->fC = instance;

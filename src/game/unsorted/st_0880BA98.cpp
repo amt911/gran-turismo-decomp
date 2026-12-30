@@ -89,14 +89,14 @@ GT_FUNCTION(0x0880BB94u, func_0880BB94, Void, (Game &game, Ptr<Object_0880BB94> 
 GT_FUNCTION(0x0880BFC8u, func_0880BFC8, Word, (Game &game, Ptr<Object_0880BFC8> self, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08B28DCC(game, address_of(self->f0));
+        LightMutex_create(game, address_of(self->f0));
         const Ptr<Object_0880BEB0_1> value = func_089BD4DC(game, source);
         func_0880BEC4(game, self + 0x28u, value);
         func_08869988(game, self + 0x30u);
         self->f204 = source;
         self->f200 = 0u;
     }
-    return func_08A76AA0(game, self + 0x208u);
+    return Holder_make_empty(game, self + 0x208u);
 }
 
 // Looks up `text` (a leading '/' skipped) from the object at self+4, copies the found data to `out`, at most `limit`
@@ -108,15 +108,15 @@ GT_FUNCTION(0x0880D054u, func_0880D054, Word, (Game &game, Ptr<Object_0880B5D8> 
     GT_LOCAL(u32, local_8, 8u);
     const u32 skip = *text == '/' ? 1u : 0u;
     const Ptr<Object_0880BEB0_1> base = self->f4;
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), text + skip, frame.at(1u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), text + skip, frame.at(1u));
     const Ptr<u8> data = func_089A3348(game, base, &local_4, &local_2, &local_8);
 
     // Releases the temporary string: its header is 0xC below the characters, the use count 4 below; the empty one is static.
     const u32 characters = local_4;
     const u32 header = characters - 0xCu;
     if (header != &g_08D74FD0) {
-        const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, header);
+        const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, header);
     }
 
     u32 size = local_8;
@@ -169,7 +169,7 @@ GT_FUNCTION(0x0880FCD8u, func_0880FCD8, Void, (Game &game, Ptr<Object_0880F55C> 
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
     self->f0 = methods_08CB97A8;
     self->f38 = methods_08CB99E0;
-    const Ptr<Object_0880FCD8_state> state = static_cast<u32>(func_08B62344(game, 0x2E0u));
+    const Ptr<Object_0880FCD8_state> state = static_cast<u32>(operator_new(game, 0x2E0u));
     state->f0 = 0u;
     state->f4 = 0u;
     state->f8 = 0u;
@@ -190,7 +190,7 @@ GT_FUNCTION(0x0880FCD8u, func_0880FCD8, Void, (Game &game, Ptr<Object_0880F55C> 
     state->f278 = 0u;
     state->f294 = 0u;
     state->f2C8 = 0u;
-    func_08A76AA0(game, state + 0x2D8u);
+    Holder_make_empty(game, state + 0x2D8u);
     self->fE8 = state;
     init_static_holder_301(game.rt, game.ctx, &g_08D75108, &g_08D75110, methods_08CBCFE8, 0u);
     self->fEC = &g_08D75110;

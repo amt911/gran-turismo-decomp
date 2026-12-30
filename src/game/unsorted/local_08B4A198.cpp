@@ -92,14 +92,14 @@ void destroy_members_bd_void(Game &game, u32 self, bool extra_call) {
     const u32 buffer = word(game, self + 0x54u);
     const u32 inner = buffer - 0xCu;
     if (inner != data_08D75298) {
-        const u32 users = func_08B60804(game, buffer - 4u, 0xFFFFFFFFu);
-        if (!(static_cast<s32>(users) > 0)) func_08B93554(game, inner);
+        const u32 users = exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu);
+        if (!(static_cast<s32>(users) > 0)) free_memory_3(game, inner);
     }
     release_object(game, word(game, self + 0x50u));
     release_object(game, word(game, self + 0x48u));
     release_object(game, word(game, self + 0x3Cu));
     func_08BD7388(game, self);
-    if (extra_call) func_08B64654(game, self);
+    if (extra_call) operator_delete(game, self);
 }
 
 } // namespace

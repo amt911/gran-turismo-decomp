@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B17698u, func_08B17698, Word, (Game &game, u32 mode, u32 priorit
             func_08B1A8E4(game, &g_08D62B2C, 0x08B17044u, 0u);
             func_08B17604(game, &g_08D6112C);
         }
-        return func_08B28D34(game, &g_08D61100);
+        return RecursiveLock_reset(game, &g_08D61100);
     } else if (mode == 0u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
         {

@@ -28,7 +28,7 @@ using namespace structured;
 GT_FUNCTION(0x08A1A968u, func_08A1A968, Void, (Game &game, Ptr<Object_08A1A8C0> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD0698;
-    func_08B28DC4(game, self + 0x68u);
+    LightMutex_delete_mutex(game, self + 0x68u);
     frame.close();
     func_08ACFFC4(game, pointer_cast<Object_08ACFF80>(self));
 }
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08A8A650u, func_08A8A650, Word, (Game &game, Ptr<Object_08A8A1B0> 
 GT_FUNCTION(0x08B083A8u, func_08B083A8, Void, (Game &game, Ptr<Object_088A10B4> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_088A0EB4>(methods_08CD79E0);
-    func_08B28DCC(game, address_of(self->f4));
+    LightMutex_create(game, address_of(self->f4));
     frame.close();
     func_08C4C3E0(game, self + 0x2Cu, self);
 }
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B24158u, func_08B24158, Word, (Game &game, Ptr<Object_08B240C0> 
     self->f0 = methods_08CD9600;
     func_08B28BE0(game);
     func_08B28BE0(game);
-    func_08B28DC4(game, self + 0x1Cu);
+    LightMutex_delete_mutex(game, self + 0x1Cu);
     frame.close();
     return func_08B24A0C(game, address_of(self->f0));
 }

@@ -11,7 +11,7 @@
 //  - func_088EC7D8: `subu sp, sp, v0` allocates a buffer whose size comes from a global and a caller field, and then indexes
 //    a struct as `field + sp` (a stack-relative address this draft cannot reproduce faithfully); the six-argument indirect
 //    calls read that frame.
-//  - func_0883FB1C: left for a later pass (twenty calls over four stack objects and a container erase; nothing here is
+//  - MSpecDB_getCarLabelListByTunerLabel: left for a later pass (twenty calls over four stack objects and a container erase; nothing here is
 //    certain enough to sign).
 //
 // The delay slot of a `jal` / `jalr` runs BEFORE the call, a `bnel` / `beql` / `bgtzl` / `bc1fl` / `bc1tl` delay slot only

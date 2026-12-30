@@ -89,32 +89,32 @@ GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, Ptr<Object_08809BB0_1
     func_089C9C34(game, address_of(a));
     const Ptr<Object_089C5D04_1> handle = a;
     if (handle == 0u) gt_core_null_object_check(game);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&t), text_08CA51DC, frame.at(1u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&t), text_08CA51DC, frame.at(1u));
     func_089C5D04(game, &r, handle, address_of(t));
     if (field_b8 != address_of(r)) gt_core_holder_reset(game, field_b8, r);
     gt_core_holder_destroy(game, &r);
     {
         const u32 block = t;
         if (block - 0xCu != &g_08D74FD0 &&
-            static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, block - 0xCu);
+            static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, block - 0xCu);
         }
     }
 
     func_089A5CF0(game, address_of(b));
     const u32 owner = self->fB8;
     if (owner == 0u) gt_core_null_object_check(game);
-    func_08A69B3C(game, &n1, text_08CA51EC);
+    Symbol_from_text(game, &n1, text_08CA51EC);
     func_08A7BFD0(game, owner, address_of(b), address_of(n1));
-    func_08A69D68(game, &n1.f0);
+    Symbol_release(game, &n1.f0);
 
     self->fBC = b;
     func_089E2350(game, address_of(c));
     const u32 target = b;
     if (target == 0u) gt_core_null_object_check(game);
-    func_08A69B3C(game, &n2, text_08CA51F8);
+    Symbol_from_text(game, &n2, text_08CA51F8);
     func_08A7BFD0(game, target, address_of(c), address_of(n2));
-    func_08A69D68(game, &n2.f0);
+    Symbol_release(game, &n2.f0);
 
     const Ptr<Object_08808D54> holder = c;
     if (holder != 0u) {

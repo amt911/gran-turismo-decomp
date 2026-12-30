@@ -223,7 +223,7 @@ GT_FUNCTION(0x08985C60u, func_08985C60, Word, (Game &game, u32 object, u32 strea
 // returns 1, else 0.
 GT_FUNCTION(0x089860D4u, func_089860D4, Word, (Game &game, Ptr<Object_08970758_1> object, Ptr<Object_089860D4_1> wanted_holder, u32 extra)) {
     GT_FRAME(0x30u);
-    func_08B88F44(game, frame.at(4u), address_of(object->f30));
+    String_copy(game, frame.at(4u), address_of(object->f30));
     const Ptr<Object_08838DA8_1> wanted = wanted_holder->f0;
     const Ptr<Object_08838DA8_1> current = word(game, frame.at(4u));
     const u32 wanted_length = word(game, wanted - 0xCu);
@@ -246,8 +246,8 @@ GT_FUNCTION(0x089860D4u, func_089860D4, Word, (Game &game, Ptr<Object_08970758_1
 // to the address held at a0 + 0xC.
 GT_FUNCTION(0x08988BB8u, func_08988BB8, Void, (Game &game, Ptr<Object_08988BB8> object, Ptr<Object_08970758_1> parser)) {
     GT_FRAME(0x40u);
-    func_08B88F44(game, frame.at(8u), address_of(object->f4));
-    func_08B85EB8(game, frame.at(4u), text_08CA3960, frame.at(3u));
+    String_copy(game, frame.at(8u), address_of(object->f4));
+    String_from_text(game, frame.at(4u), text_08CA3960, frame.at(3u));
     Ptr<Object_08838DA8_1> name = word(game, frame.at(8u));
     const Ptr<Object_08838DA8_1> keyword = word(game, frame.at(4u));
     const u32 name_length = word(game, name - 0xCu);

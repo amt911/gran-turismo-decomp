@@ -53,11 +53,11 @@ void assign_shared(Game &game, u32 object_address, u32 control_address, u32 new_
 }
 
 // The release of a COW string cell: nothing for the shared empty rep, otherwise its reference count at data - 4 goes
-// down and, when it is no longer positive, the rep is destroyed by func_08B93554(data - 0xC).
+// down and, when it is no longer positive, the rep is destroyed by free_memory_3(data - 0xC).
 void release_string(Game &game, u32 data) {
     if (data - 0xCu == kEmptyRep) return;
-    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-    if (static_cast<s32>(references) <= 0) func_08B93554(game, data - 0xCu);
+    const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(references) <= 0) free_memory_3(game, data - 0xCu);
 }
 
 // The shared_ptr the object at +0x40 reports: *(this->0x40) = this->0x140 with the standard assignment copy step.
@@ -136,9 +136,9 @@ GT_FUNCTION(0x08BD8780u, func_08BD8780, Void, (Game &game, Ptr<Object_088AFBA4> 
                 put(game, slot(0x30u), 0u);
                 control = 0u;
             } else {
-                func_08B34888(game, address_of(object0->f6C));
+                RecursiveLock_acquire(game, address_of(object0->f6C));
                 const u32 found = func_08B2CB18(game, address_of(object0->f8), length, 0x80u);
-                (void)func_08B34B24(game, address_of(object0->f6C));
+                (void)RecursiveLock_release(game, address_of(object0->f6C));
                 control = box->f4;
                 if (control != 0u) count_up(game, control + 4u);
                 put(game, slot(0x2Cu), found);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08BD8780u, func_08BD8780, Void, (Game &game, Ptr<Object_088AFBA4> 
                     count_up(game, control + 4u);
                     count_up(game, control + 4u);
                 }
-                const Ptr<Object_08BAEEBC> holder = static_cast<u32>(func_08B62344(game, 0x18u));
+                const Ptr<Object_08BAEEBC> holder = static_cast<u32>(operator_new(game, 0x18u));
                 holder->f0 = methods_08CC2F90;
                 holder->f4 = 1u;
                 holder->f8 = 1u;

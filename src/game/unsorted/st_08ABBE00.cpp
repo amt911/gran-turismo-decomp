@@ -110,7 +110,7 @@ GT_FUNCTION(0x08ABE778u, func_08ABE778, Void, (Game &game, u32 low, u32 high, Pt
     GT_LOCAL(u32, local_14, 0x14u);
     if ((low | high) == 0u) {
         frame.close();
-        func_08B7C830(game, buffer, table_08C906BC, size);
+        libc_strncpy(game, buffer, table_08C906BC, size);
         return;
     }
     const u64 both = func_08B1B740(game, low, high);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08ABFE9Cu, func_08ABFE9C, Word, (Game &game, u32 self, Ptr<Object_
 // the object and returns 0.
 GT_FUNCTION(0x08AC0674u, func_08AC0674, Word, (Game &game, u32 self, u32 first, Ptr<Object_088AFBA4> second)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08AC0248_1> object = static_cast<u32>(func_08B62344(game, 0x138u));
+    const Ptr<Object_08AC0248_1> object = static_cast<u32>(operator_new(game, 0x138u));
     func_08B0E008(game, pointer_cast<Object_08B0DC34>(object));
     const Ptr<Object_08C3C65C> part = address_of(object->fF8);
     object->f0 = pointer_cast<Object_08B0E358_table>(methods_08CD64B8);

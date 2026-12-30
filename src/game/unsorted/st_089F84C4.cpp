@@ -95,7 +95,7 @@ GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, Ptr<Object_089F78A4> 
     object->fA8.f0 = 0u;
     object->fA8.f4 = 0u;
     object->fA8.f8 = 0u;
-    const Ptr<Object_08BE834C> block = func_08A5BC20(game, 0u, 4u);
+    const Ptr<Object_08BE834C> block = allocate_memory(game, 0u, 4u);
     object->fA8.f0 = pointer_cast<Object_089A0774>(block);
     object->fA8.f4 = pointer_cast<Object_08BECEAC_2>(block);
     object->fA8.f8 = pointer_cast<Object_0897434C>(block);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x089F9ED4u, func_089F9ED4, Void, (Game &game, Ptr<u32> object, u32 
     const Ptr<Object_08B5F174> end = address_of(Ptr<Object_0896BF44>(func_089F9E54(game))->f4);
     while (node != end) {
         if (key == node->f10.f4) {
-            func_08B855E0(game, object, node + 0x10u);
+            String_assign(game, object, node + 0x10u);
             break;
         }
         node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));

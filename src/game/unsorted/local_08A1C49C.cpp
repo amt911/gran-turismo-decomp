@@ -29,7 +29,7 @@ GT_FUNCTION(0x08A1C49Cu, func_08A1C49C, Word, (Game &game, Ptr<Object_08A1C49C> 
         self->f0 = methods_08CD0B38;
         release_member(game, self, 0x14u);
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 } // namespace gt::game

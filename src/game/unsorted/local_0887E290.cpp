@@ -53,19 +53,19 @@ u64 total_over_list(Game &game, u32 slot) {
 // Destructor of `self`: releases the handle held at +0x70.
 GT_FUNCTION(0x0887E290u, func_0887E290, Void, (Game &game, Ptr<Object_0887E1F8> self)) {
     release_slot(game, self, methods_08CC0FE8, 0x70u, with_words<func_0886A858>);
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Destructor of `self`: releases the handle held at +0x70.
 GT_FUNCTION(0x0887E2F8u, func_0887E2F8, Void, (Game &game, Ptr<Object_0887E218> self)) {
     release_slot(game, self, methods_08CC1020, 0x70u, with_words<func_0886A858>);
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Destructor of `self`: releases the handle held at +0x70.
 GT_FUNCTION(0x0887E3C8u, func_0887E3C8, Void, (Game &game, Ptr<Object_0887E268> self)) {
     release_slot(game, self, methods_08CC1090, 0x70u, with_words<func_0886A858>);
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Total over the global list of the objects' virtual method at table +0x48.
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B0D5FCu, func_08B0D5FC, DoubleWord, (Game &game)) {
 // Destructor of `self`: releases the handle held at +0x4.
 GT_FUNCTION(0x08C3F0A0u, func_08C3F0A0, Void, (Game &game, Ptr<Object_08AF11A0> self)) {
     release_slot(game, self, methods_08CD7000, 0x4u, with_words<func_08AF20E8>);
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

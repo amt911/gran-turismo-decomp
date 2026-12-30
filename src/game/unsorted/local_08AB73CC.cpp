@@ -23,8 +23,8 @@ void release(Game &game, u32 string, u32 scratch) {
     const u32 data = word(game, string);
     const u32 rep = data - 0xCu;
     if (rep == kEmptyRep) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, rep);
 }
 
 u32 element_at(Game &game, u32 begin, u32 index, u32 name) {
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08AB73CCu, func_08AB73CC, Void, (Game &game, Ptr<Object_08AB70A4> 
     }
     func_08C3BACC(game, word(game, chain), word(game, chain + 4u), frame.at(0u));
     const u32 storage = word(game, chain);
-    if (storage != 0u) func_08A5BC54(game, storage);
+    if (storage != 0u) free_memory(game, storage);
 }
 
 } // namespace gt::game

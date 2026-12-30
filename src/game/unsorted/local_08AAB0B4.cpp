@@ -24,8 +24,8 @@ void release_string(Game &game, u32 slot) {
     const u32 text = word(game, slot);
     const u32 rep = text - 0xCu;
     if (rep == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, rep);
 }
 
 } // namespace
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> 
             const u32 value = number();
             const Ptr<Object_08B5F174> found = func_08C316C8(game, map, pointer_cast<Object_08C316C8_1>(&key[0]));
             if (found == word(game, frame.at(0x28u))) {
-                const Ptr<Object_08C312D4> node = static_cast<u32>(func_08B62344(game, 0xCu));
+                const Ptr<Object_08C312D4> node = static_cast<u32>(operator_new(game, 0xCu));
                 put(game, frame.at(0x20u), node);
                 node->f8 = value;
                 node->f4 = 0u;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> 
                     insert = static_cast<s32>(order) < 0;
                 }
                 if (insert) {
-                    func_08B88F44(game, frame.at(0x18u), &key[0]);
+                    String_copy(game, frame.at(0x18u), &key[0]);
                     put(game, frame.at(0x1Cu), 0u);
                     entry = func_08C335FC(game, map, position, frame.at(0x18u));
                     release_string(game, frame.at(0x18u));
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> 
             const u32 slot = self->f38.f0 + i * 4u;
             const Ptr<Object_08A71B00> source = stream();
             func_08C33360(game, &local_8, source);
-            func_08B855E0(game, slot, &local_8);
+            String_assign(game, slot, &local_8);
             release_string(game, address_of(local_8));
         }
         object = stream();

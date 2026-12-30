@@ -105,7 +105,7 @@ GT_FUNCTION(0x08C174D4u, func_08C174D4, Void, (Game &game, Ptr<Object_08A15800_1
     vector_copy->f0 = 0u;
     vector_copy->f4 = 0u;
     vector_copy->f8 = 0u;
-    const u32 storage = func_08A5BC20(game, bytes, 4u);
+    const u32 storage = allocate_memory(game, bytes, 4u);
     const u32 source_end = comparator->f3C.f4;
     const Ptr<Object_08C15F9C> source_begin = comparator->f3C.f0;
     vector_copy->f8 = storage + bytes;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08C174D4u, func_08C174D4, Void, (Game &game, Ptr<Object_08A15800_1
     func_08C16480(game, first, hole, top, value_copy, comparator_copy);
     func_08BF5B28(game, vector_copy->f0, vector_copy->f4);
     const u32 block = vector_copy->f0;
-    if (block != 0u) func_08A5BC54(game, block);
+    if (block != 0u) free_memory(game, block);
 }
 
 // When count > 0, calls the member function pointer at *holder on the object 0x08A23C8C answers for a1, passing the float

@@ -26,8 +26,8 @@ void release(Game &game, u32 string, u32 allocator) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     const u32 chars = word(game, string);
     if (chars - 0xCu == kEmptyStringRep) return;
-    const s32 old = static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu));
-    if (old <= 0) (void)func_08B8542C(game, chars - 0xCu);
+    const s32 old = static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu));
+    if (old <= 0) (void)String_free_block(game, chars - 0xCu);
 }
 
 u32 registry(Game &game, u32 ref) {
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A14D94u, func_08A14D94, Void, (Game &game, Ptr<Object_08A14D94> 
     func_089C4CC4(game, registry(game, address_of(registry_ref)), name);
     const Ptr<Object_089C5D04_1> found_in = registry(game, address_of(registry_ref));
     GT_LOCAL(Object_08B85EB8, text, 8u);
-    func_08B85EB8(game, &text, kEmptyText, frame.at(3u));
+    String_from_text(game, &text, kEmptyText, frame.at(3u));
     func_089C5D04(game, &handle_ref.f0, found_in, address_of(text));
     release(game, address_of(text), frame.at(1u));
     if (handle_ref.f0 == 0u) {
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A14D94u, func_08A14D94, Void, (Game &game, Ptr<Object_08A14D94> 
         gt_libc_snprintf(game, address_of(buffer), 0x80u, kFormatText, name);
         const Ptr<Object_089C4FD4> owner = registry(game, address_of(registry_ref));
         GT_LOCAL(Object_08B85EB8, label, 4u);
-        func_08B85EB8(game, &label, &buffer, frame.at(2u));
+        String_from_text(game, &label, &buffer, frame.at(2u));
         func_089C9F24(game, owner, &handle_ref, address_of(label), 1u);
         release(game, address_of(label), frame.at(0u));
     }

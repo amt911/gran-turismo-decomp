@@ -18,8 +18,8 @@ namespace {
 void release_text(Game &game, u32 text) {
     const u32 rep = text - 0xCu;
     if (rep == &g_08D74FD0) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, rep);
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, rep);
 }
 
 } // namespace
@@ -32,8 +32,8 @@ GT_FUNCTION(0x08A6BCB0u, func_08A6BCB0, Void, (Game &game, Ptr<Object_08A6BCB0> 
     const Ptr<Object_08A6BCB0_object> object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 method = object->f0->fA0;
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
-    func_08A6D2D4(game, &holder, &text);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
+    StringObject_make(game, &holder, &text);
     call_pointer(game, method, {object, address_of(holder), extra});
     gt_core_holder_destroy(game, &holder);
     release_text(game, text);
@@ -47,8 +47,8 @@ GT_FUNCTION(0x08A6BD88u, func_08A6BD88, Word, (Game &game, u32 out, Ptr<Object_0
     const Ptr<Object_08A6BD88_object> object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 method = object->f0->f9C;
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
-    func_08A6D2D4(game, &holder, &text);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
+    StringObject_make(game, &holder, &text);
     call_pointer(game, method, {out, object, address_of(holder)});
     gt_core_holder_destroy(game, &holder);
     release_text(game, text);

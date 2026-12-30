@@ -43,7 +43,7 @@ GT_DECLARE(0x08B92F48u, func_08B92F48, Void, (Game &game, Ptr<Object_08B929A0> f
 GT_DECLARE(0x08B931BCu, func_08B931BC, Void, (Game &game, Ptr<Object_08B931BC> vector, Ptr<Object_08B92974> position, u32 count, Ptr<Object_08B92B90_2> value), (game, vector, position, count, value))
 GT_DECLARE(0x08B93430u, func_08B93430, Word, (Game &game, u32 self, Ptr<Object_08B93430_1> node, u32 wanted, u32 offset), (game, self, node, wanted, offset))
 GT_DECLARE(0x08B934E0u, func_08B934E0, Word, (Game &game), (game))
-GT_DECLARE(0x08B93554u, func_08B93554, Void, (Game &game, u32 ptr), (game, ptr))
+GT_DECLARE(0x08B93554u, free_memory_3, Void, (Game &game, u32 ptr), (game, ptr))
 GT_DECLARE(0x08B9355Cu, func_08B9355C, Void, (Game &game, Ptr<Object_08B9355C> owner, Ptr<Object_08B9355C_1> node), (game, owner, node))
 GT_DECLARE(0x08B9363Cu, func_08B9363C, Word, (Game &game), (game))
 GT_DECLARE(0x08B93734u, func_08B93734, Word, (Game &game, u32 self), (game, self))

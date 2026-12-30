@@ -43,8 +43,8 @@ void compare_member_string(Game &game, u32 object, u32 result, u32 passed_on, u3
     gt_core_holder_destroy(game, &local_8);
     const u32 header = local_4;
     if (header - 0xCu != &g_08D74FD0) {
-        const u32 released = func_08B60804(game, header - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(released) <= 0) func_08B8542C(game, header - 0xCu);
+        const u32 released = exchange_and_add(game, header - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(released) <= 0) String_free_block(game, header - 0xCu);
     }
 }
 

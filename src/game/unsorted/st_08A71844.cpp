@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A7481Cu, func_08A7481C, Word, (Game &game, Ptr<Object_08A74418> 
     }
     func_08AABA8C(game, address_of(builder), table_08CB0C5C);
     const Ptr<u32> text = func_08AAB540(game, &builder);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(result), text);
+    String_copy(game, pointer_cast<Object_08B88F44>(result), text);
     release_string_374(game.rt, game.ctx, builder, frame.at(0u));
     return result;
 }
@@ -100,17 +100,17 @@ GT_FUNCTION(0x08A75738u, func_08A75738, Void, (Game &game, Ptr<Object_08A7531C> 
     func_08A98220(game, address_of(self->f0), holder);
     self->f0 = methods_08CD3AE8;
     func_08A7F8E8(game, &local_4, name, 0u, text_08CB0D94);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&local_8), &local_4);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&local_8), text_08CB0D94, 2u);
+    String_copy(game, pointer_cast<Object_08B88F44>(&local_8), &local_4);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(&local_8), text_08CB0D94, 2u);
     const Ptr<u8> object = holder->f0->f4;
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&local_C), &local_8);
+    String_copy(game, pointer_cast<Object_08B88F44>(&local_C), &local_8);
     const u32 size = gt_libc_strlen(game, object);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&local_C), object, size);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(&local_C), object, size);
     func_08A69654(game, self + 0x14u, address_of(local_C));
     release_string_374(game.rt, game.ctx, local_C, frame.at(2u));
     release_string_374(game.rt, game.ctx, local_8, frame.at(1u));
     release_string_374(game.rt, game.ctx, local_4, frame.at(0u));
-    func_08A76ABC(game, self + 0x18u, arg);
+    Holder_copy_3(game, self + 0x18u, arg);
 }
 
 // (self, arg): zeroes the three words of self, allocates 4 bytes (0x08A5BC20), stores the block at +0, +4 and
@@ -122,13 +122,13 @@ GT_FUNCTION(0x08A75B38u, func_08A75B38, Word, (Game &game, Ptr<Object_08A75B38> 
     self->f0 = 0u;
     self->f4 = 0u;
     self->f8 = 0u;
-    const Ptr<u32> block = func_08A5BC20(game, 4u, 4u);
+    const Ptr<u32> block = allocate_memory(game, 4u, 4u);
     self->f8 = block + 4u;
     self->f0 = block;
     self->f4 = block;
     func_08A696E4(game, &local_4);
     func_08C251D0(game, block, 1u, &local_4);
-    func_08A69D68(game, &local_4);
+    Symbol_release(game, &local_4);
     const Ptr<u32> current = self->f0;
     self->f4 = current + 4u;
     return func_08A6A23C(game, current, arg);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A77BE4u, func_08A77BE4, Word, (Game &game, u32, Ptr<u32> source,
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode != 1u) return 1u;
-    func_08A76ABC(game, address_of(local_0), source);
+    Holder_copy_3(game, address_of(local_0), source);
     const u32 owner = local_0;
     if (owner == 0u) gt_core_null_object_check(game);
     call_virtual(game, owner, 0xE8u, {owner, arg});

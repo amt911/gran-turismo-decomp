@@ -108,16 +108,16 @@ GT_FUNCTION(0x0892BF7Cu, func_0892BF7C, Void, (Game &game, Ptr<Object_088A3710_1
     const s32 count = static_cast<s8>(value);
     GT_FRAME(0x10u);
     object->f0 = static_cast<u32>(count);
-    u32 block = static_cast<u32>(func_08B6461C(game, static_cast<u32>(count) * 576u));
+    u32 block = static_cast<u32>(operator_new_array(game, static_cast<u32>(count) * 576u));
     s32 stored = object->f0;
     object->f4 = block;
-    block = static_cast<u32>(func_08B6461C(game, static_cast<u32>(stored) * 576u));
+    block = static_cast<u32>(operator_new_array(game, static_cast<u32>(stored) * 576u));
     stored = object->f0;
     object->f8 = block;
-    block = static_cast<u32>(func_08B6461C(game, static_cast<u32>(stored)));
+    block = static_cast<u32>(operator_new_array(game, static_cast<u32>(stored)));
     stored = object->f0;
     object->fC = block;
-    block = static_cast<u32>(func_08B6461C(game, static_cast<u32>(stored)));
+    block = static_cast<u32>(operator_new_array(game, static_cast<u32>(stored)));
     stored = object->f0;
     object->f10 = block;
     if (stored <= 0) return;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x0892F8A4u, func_0892F8A4, Word, (Game &game, Ptr<Object_0892C4B8_1
         s32 index = 0;
         do {
             const u64 id = func_0892F878(game, table, static_cast<u32>(index));
-            const u32 database = func_089363FC(game);
+            const u32 database = SpecDB_instance(game);
             const u32 value = func_0893656C(game, database, 0u, static_cast<u32>(id), static_cast<u32>(id >> 32));
             if (value == key) {
                 ++matches;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x0892F8A4u, func_0892F8A4, Word, (Game &game, Ptr<Object_0892C4B8_1
 // a0, a1 = the low and high words of a 64-bit id: asks 0x08936578 of the object from 0x089363FC about it. Leaves 0x28 in v1.
 GT_FUNCTION(0x08930244u, func_08930244, DoubleWord, (Game &game, u32 id_low, u32 id_high)) {
     GT_FRAME(0x10u);
-    const u32 database = func_089363FC(game);
+    const u32 database = SpecDB_instance(game);
     const u32 answer = func_08936578(game, database, 0u, id_low, id_high);
     return pair(answer, 0x28u);
 }

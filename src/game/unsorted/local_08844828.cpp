@@ -76,10 +76,10 @@ void apply_text(Game &game, u32 self, u32 text_source, u32 apply) {
     u32 answer = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, text, 4u);
-    func_08AB85F0(game, &text, text_source);
-    const u32 first = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
+    Tokenizer_start(game, &text, text_source);
+    const u32 first = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     const u32 converted = func_08B77BFC(game, first);
-    const u32 length = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
+    const u32 length = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     answer = text.f8;
     if (static_cast<s32>(answer) > 0) {
         const u32 value = func_088756F0(game, self, 0u, length);
@@ -89,8 +89,8 @@ void apply_text(Game &game, u32 self, u32 text_source, u32 apply) {
     {
         const u32 representation = data - 0xCu;
         if (representation != data_08D75298) {
-            const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-            if (remaining <= 0) func_08B93554(game, representation);
+            const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+            if (remaining <= 0) free_memory_3(game, representation);
         }
     }
 }
@@ -181,8 +181,8 @@ GT_FUNCTION(0x089724D8u, func_089724D8, Word, (Game &game, Ptr<Object_089724D8> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -209,8 +209,8 @@ GT_FUNCTION(0x08984A40u, func_08984A40, Word, (Game &game, Ptr<Object_08984A40> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -237,8 +237,8 @@ GT_FUNCTION(0x08984BBCu, func_08984BBC, Word, (Game &game, Ptr<Object_08984BBC> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -266,8 +266,8 @@ GT_FUNCTION(0x08984DE0u, func_08984DE0, Word, (Game &game, Ptr<Object_08984DE0> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -295,8 +295,8 @@ GT_FUNCTION(0x08999214u, func_08999214, Word, (Game &game, Ptr<Object_08999214> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -323,8 +323,8 @@ GT_FUNCTION(0x08999370u, func_08999370, Word, (Game &game, Ptr<Object_08999370> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -351,8 +351,8 @@ GT_FUNCTION(0x089A6160u, func_089A6160, Word, (Game &game, Ptr<Object_089A6160> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -379,8 +379,8 @@ GT_FUNCTION(0x089A62D8u, func_089A62D8, Word, (Game &game, Ptr<Object_089A62D8> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -407,8 +407,8 @@ GT_FUNCTION(0x089BE400u, func_089BE400, Word, (Game &game, Ptr<Object_089BE400> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -436,8 +436,8 @@ GT_FUNCTION(0x089D3EF0u, func_089D3EF0, Word, (Game &game, Ptr<Object_089D3EF0> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -464,8 +464,8 @@ GT_FUNCTION(0x089D3FACu, func_089D3FAC, Word, (Game &game, Ptr<Object_089D3FAC> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -492,8 +492,8 @@ GT_FUNCTION(0x089D41E0u, func_089D41E0, Word, (Game &game, Ptr<Object_089D41E0> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -520,8 +520,8 @@ GT_FUNCTION(0x089D44ECu, func_089D44EC, Word, (Game &game, Ptr<Object_089D44EC> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -549,8 +549,8 @@ GT_FUNCTION(0x089DF454u, func_089DF454, Word, (Game &game, Ptr<Object_089DF454> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -578,8 +578,8 @@ GT_FUNCTION(0x089DF510u, func_089DF510, Word, (Game &game, Ptr<Object_089DF510> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -607,8 +607,8 @@ GT_FUNCTION(0x089DF5CCu, func_089DF5CC, Word, (Game &game, Ptr<Object_089DF5CC> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -635,8 +635,8 @@ GT_FUNCTION(0x089DF928u, func_089DF928, Word, (Game &game, Ptr<Object_089DF928> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -664,8 +664,8 @@ GT_FUNCTION(0x089E403Cu, func_089E403C, Word, (Game &game, Ptr<Object_089E403C> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -692,8 +692,8 @@ GT_FUNCTION(0x089E40F8u, func_089E40F8, Word, (Game &game, Ptr<Object_089E40F8> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -721,8 +721,8 @@ GT_FUNCTION(0x089E41B4u, func_089E41B4, Word, (Game &game, Ptr<Object_089E41B4> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -749,8 +749,8 @@ GT_FUNCTION(0x089E4908u, func_089E4908, Word, (Game &game, Ptr<Object_089E4908> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -778,8 +778,8 @@ GT_FUNCTION(0x08A0311Cu, func_08A0311C, Word, (Game &game, Ptr<Object_08A0311C> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -806,8 +806,8 @@ GT_FUNCTION(0x08A031D8u, func_08A031D8, Word, (Game &game, Ptr<Object_08A031D8> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -835,8 +835,8 @@ GT_FUNCTION(0x08A034A0u, func_08A034A0, Word, (Game &game, Ptr<Object_08A034A0> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -865,8 +865,8 @@ GT_FUNCTION(0x08A0AA60u, func_08A0AA60, Word, (Game &game, Ptr<Object_08A0AA60> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -894,8 +894,8 @@ GT_FUNCTION(0x08A10F4Cu, func_08A10F4C, Word, (Game &game, Ptr<Object_08A10F4C> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }
@@ -923,8 +923,8 @@ GT_FUNCTION(0x08A110C4u, func_08A110C4, Word, (Game &game, Ptr<Object_08A110C4> 
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
-                const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-                if (remaining <= 0) func_08B8542C(game, representation);
+                const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+                if (remaining <= 0) String_free_block(game, representation);
             }
         }
     }

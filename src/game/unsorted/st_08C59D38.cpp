@@ -73,14 +73,14 @@ static u32 format_in_c_locale_210(Game &game, u32 buffer, u32 format, u32 format
     const u32 locale = func_08B79794(game, 4u, 0u);
     if (gt_libc_strcmp(game, locale, table_08CB5818) != 0u) {
         const u32 length = gt_libc_strlen(game, locale);
-        saved_locale = static_cast<u32>(func_08B6461C(game, length + 1u));
+        saved_locale = static_cast<u32>(operator_new_array(game, length + 1u));
         func_08B7BB6C(game, saved_locale, locale);
         func_08B79794(game, 4u, table_08CB5818);
     }
     const u32 written = gt_libc_sprintf(game, buffer, format, first_value, format_value, third_value, fourth_value);
     if (saved_locale != 0u) {
         func_08B79794(game, 4u, saved_locale);
-        func_08B61FC0(game, saved_locale);
+        operator_delete_array(game, saved_locale);
     }
     return written;
 }

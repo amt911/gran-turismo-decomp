@@ -137,7 +137,7 @@ GT_FUNCTION(0x08C24F48u, func_08C24F48, Void, (Game &game, Ptr<u32> first, u32 l
     for (u32 slot = first; slot != last; slot += 4u) func_08A6A23C(game, slot, argument);
 }
 
-// Calls func_08A69D68 on every 4-byte slot from `first` up to (not including) `last`.
+// Calls Symbol_release on every 4-byte slot from `first` up to (not including) `last`.
 GT_FUNCTION(0x08C24F98u, func_08C24F98, Void, (Game &game, Ptr<u32> first, u32 last)) {
     destroy_range(game, first, last, 0x08A69D68u);
 }
@@ -147,12 +147,12 @@ GT_FUNCTION(0x08C35154u, func_08C35154, Void, (Game &game, u32 first, u32 last, 
     destroy_range(game, first, last, 0x08A5B9ECu);
 }
 
-// Every 0x10-byte slot from `first` to `last` whose first word is not null has that word released by func_08B61FC0.
+// Every 0x10-byte slot from `first` to `last` whose first word is not null has that word released by operator_delete_array.
 GT_FUNCTION(0x08C50744u, func_08C50744, Void, (Game &game, Ptr<Object_08C50744> first, Ptr<Object_08C50744_1> last)) {
     GT_FRAME(0x10u);
     for (Ptr<Object_08C50744> slot = first; slot != last; ++slot) {
         const u32 object = slot->f0;
-        if (object != 0u) func_08B61FC0(game, object);
+        if (object != 0u) operator_delete_array(game, object);
     }
 }
 

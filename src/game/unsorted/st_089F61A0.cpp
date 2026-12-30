@@ -106,7 +106,7 @@ GT_FUNCTION(0x089FB168u, func_089FB168, Word, (Game &game, Ptr<Object_089F9B34> 
         const Ptr<Object_08BE6028> first = vector->f0;
         const Ptr<Object_08C0DBBC_1> element = first + static_cast<u32>(index) * 0x20u;
         if (element != first) {
-            func_089641C4(game, element, first);
+            Vector4_assign(game, element, first);
             element->f10 = first->f0[0u].f10;
         }
     }
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08A03ABCu, func_08A03ABC, Word, (Game &game, Ptr<Object_08A03ABC> 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
     adhoc_new_float_object(game, address_of(holder), table->f20[index]);
-    func_08A76ABC(game, object, &holder);
+    Holder_copy_3(game, object, &holder);
     gt_core_holder_destroy(game, &holder);
     return object;
 }
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08A03ABCu, func_08A03ABC, Word, (Game &game, Ptr<Object_08A03ABC> 
 // Constructor of the object in a0: the base 0x08A76ACC, its vtable, four floats of 1.0 from +0x20 and -1 at +0x30.
 GT_FUNCTION(0x08A03D58u, func_08A03D58, Word, (Game &game, Ptr<Object_08A03ABC> object)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CBBE10;
     object->f20.fC = 1.0f;
     object->f20.f8 = 1.0f;

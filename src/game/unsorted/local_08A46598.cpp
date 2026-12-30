@@ -26,12 +26,12 @@ u32 build_list_08A46598(Game &game, u32 holder, u32 message, u32 table, u32 tabl
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    func_08A69B3C(game, &local_0, message);
-    const u32 object = func_08A5BC20(game, 0x38u, 4u);
+    Symbol_from_text(game, &local_0, message);
+    const u32 object = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, object, &local_0.f0);
     local_4 = object;
-    func_08A76AB4(game, &local_C, address_of(local_4));
-    func_08A69D68(game, &local_0.f0);
+    Holder_copy(game, &local_C, address_of(local_4));
+    Symbol_release(game, &local_0.f0);
     for (u32 entry = table; entry != table_end; entry += 8u) {
         const u32 list = local_C;
         if (list == 0u) (void)gt_core_null_object_check(game);

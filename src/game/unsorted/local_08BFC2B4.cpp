@@ -39,9 +39,9 @@ void adjusted_member_call_v0(Game &game, u32 self, u32 object_holder, u32 out) {
     const u32 string_data = word(game, tmp);
     const u32 string_header = string_data - 0xCu;
     if (string_header != &g_08D74FD0) {
-        const u32 r = func_08B60804(game, string_data - 4u, 0xFFFFFFFFu);
+        const u32 r = exchange_and_add(game, string_data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(r) <= 0) {
-            func_08B8542C(game, string_header);
+            String_free_block(game, string_header);
         }
     }
 }

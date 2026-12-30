@@ -27,8 +27,8 @@ void release_music_string(Game &game, u32 slot) {
     const u32 text = word(game, slot);
     const u32 block = text - 0xCu;
     if (block == kEmpty) return;
-    if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, block);
+    if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, block);
 }
 
 } // namespace
@@ -55,14 +55,14 @@ GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 scrip
     const u32 table = music->f14;
     gt_core_holder_destroy(game, &local_74);
     const u32 tracks = func_08ABCAA4(game, table, name);
-    func_08A98C1C(game, &local_7C, tracks);
+    ArrayObject_make(game, &local_7C, tracks);
     // The map's key and value temporaries are built in the frame; `scratch` is the allocator byte each string carries.
     const auto begin_entry = [&](u32 key, u32 slot, u32 scratch) {
         const Ptr<Object_08A3BE8C_map> map = word(game, frame.at(0x80u));
         if (map == 0u) gt_core_null_object_check(game);
         const u32 store = map->f0->fA0;
-        func_08B85EB8(game, frame.at(slot), key, frame.at(scratch));
-        func_08A6D2D4(game, frame.at(slot + 4u), frame.at(slot));
+        String_from_text(game, frame.at(slot), key, frame.at(scratch));
+        StringObject_make(game, frame.at(slot + 4u), frame.at(slot));
         return std::pair<u32, u32>{map, store};
     };
     if (static_cast<s32>(tracks) > 0) {
@@ -91,8 +91,8 @@ GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 scrip
                 const u32 text = field.getter(game, table, name, track);
                 const auto [map, store] = begin_entry(field.key, field.slot, field.scratch);
                 const u32 value = field.slot - 8u;
-                func_08B85EB8(game, frame.at(value), text != 0u ? text : data_08C8E7CC.address, frame.at(field.scratch - 1u));
-                func_08A6D2D4(game, frame.at(value + 4u), frame.at(value));
+                String_from_text(game, frame.at(value), text != 0u ? text : data_08C8E7CC.address, frame.at(field.scratch - 1u));
+                StringObject_make(game, frame.at(value + 4u), frame.at(value));
                 call_address(game, store, {map, frame.at(field.slot + 4u), frame.at(value + 4u)});
                 gt_core_holder_destroy(game, frame.at(value + 4u));
                 release_music_string(game, frame.at(value));

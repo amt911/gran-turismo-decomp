@@ -105,7 +105,7 @@ GT_FUNCTION(0x0886F5FCu, func_0886F5FC, Void, (Game &game, Ptr<Object_0886E980> 
         GT_FRAME(0x20u);
         func_0886AD04(game, pointer_cast<Object_08854CAC>(object), name, index);
         object->f0 = methods_08CBF7D8;
-        const Ptr<Object_08872150> member = static_cast<u32>(func_08B62344(game, 0x1D0u));
+        const Ptr<Object_08872150> member = static_cast<u32>(operator_new(game, 0x1D0u));
         func_0887347C(game, member);
         func_0886FC04(game, member + 0x64u);
         const u32 empty_string = table_08D752A4;
@@ -121,9 +121,9 @@ GT_FUNCTION(0x0886F5FCu, func_0886F5FC, Void, (Game &game, Ptr<Object_0886E980> 
         member->f140 = 0u;
         object->f70 = member;
         const s32 built = *guard;
-        if (built == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        if (built == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             *shared = methods_08CBF810;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
         attached = object->f70;
         object->f74 = shared;
@@ -281,7 +281,7 @@ GT_FUNCTION(0x0887347Cu, func_0887347C, Void, (Game &game, Ptr<Object_08872150> 
         func_08AF464C(game, member);
         object->f0.x = float_of(methods_08CBFA00);
         object->fC.f0 = pointer_cast<Object_08872548_table>(methods_08CBFA2C);
-        const Ptr<Object_08872548> state = static_cast<u32>(func_08B62344(game, 0x170u));
+        const Ptr<Object_08872548> state = static_cast<u32>(operator_new(game, 0x170u));
         state->f0 = 0u;
         state->f4 = 0u;
         func_0890B2F4(game, address_of(state->f8));
@@ -313,9 +313,9 @@ GT_FUNCTION(0x0887347Cu, func_0887347C, Void, (Game &game, Ptr<Object_08872150> 
         transform->f20 |= 4u;
         object->f5C.f0 = state;
         const s32 built = *guard;
-        if (built == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        if (built == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             *shared = methods_08CBFA60;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
         object->f5C.f4 = shared;
         func_08AF4468(game, pointer_cast<Object_08AF4468>(member), 1.0f);

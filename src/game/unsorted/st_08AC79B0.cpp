@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, Ptr<Object_08AD097C> 
         const Ptr<Object_08AD0C9C_vtable> vtable = self->f0;
         put(game, frame.at(0x100u), self + 4u);
         call_pointer(game, vtable->f6C, {self, names});
-        func_08B34888(game, word(game, frame.at(0x100u)));
+        RecursiveLock_acquire(game, word(game, frame.at(0x100u)));
         for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
             put(game, pointers + offset, 0u);
             put(game, sizes + offset, 0u);
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, Ptr<Object_08AD097C> 
         }
         lock = word(game, frame.at(0x100u));
     }
-    return static_cast<u32>(func_08B34B24(game, lock));
+    return static_cast<u32>(RecursiveLock_release(game, lock));
 }
 
 // Looks up the entry at `index` in the 0x08D405FC table (word at +0x28 entries, base at +0x24, 0x58 bytes each);

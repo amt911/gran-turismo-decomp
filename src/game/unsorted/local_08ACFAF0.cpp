@@ -89,7 +89,7 @@ GT_FUNCTION(0x08ACFAF0u, func_08ACFAF0, Word, (Game &game, Ptr<Object_08ACEFD4> 
             }
             if (element == self + 0xFCu) break;
         }
-        func_08B28DC4(game, self + 0xB8u);
+        LightMutex_delete_mutex(game, self + 0xB8u);
         destroy_container(game, self + 0xACu);
         destroy_container(game, self + 0x94u);
     }

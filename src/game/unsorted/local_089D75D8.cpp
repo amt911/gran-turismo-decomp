@@ -41,7 +41,7 @@ u32 build_and_bind(Game &game, u32 self, u32 source, u32 table, u32 offset) {
     GT_LOCAL(Object_08B20920, temporary, 4u);
     func_08B20920(game, &temporary, table);
     const u32 found = func_08B20968(game, pointer_cast<Object_08B20968>(&temporary), word(game, source + offset));
-    func_08B85EB8(game, self, found, frame.at(0u));
+    String_from_text(game, self, found, frame.at(0u));
     return self;
 }
 

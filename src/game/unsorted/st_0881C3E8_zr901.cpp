@@ -71,13 +71,13 @@ GT_FUNCTION(0x0881C3E8u, func_0881C3E8, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 build = script->f0->f108;
-    func_08B85EB8(game, text, text_08C98F48, frame.at(1u));
+    String_from_text(game, text, text_08C98F48, frame.at(1u));
     call_address(game, build, {script, text});
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
     if (header != &g_08D74FD0) {
-        const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, header);
+        const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, header);
     }
     const Ptr<Object_08808D54> object = func_08A76A94(game);
     if (object != 0u) gt_core_object_retain_weak(game, object);

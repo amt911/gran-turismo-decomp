@@ -31,7 +31,7 @@ GT_FUNCTION(0x089312B0u, func_089312B0, Word, (Game &game, u32 object)) {
     Ptr<Object_08937B28> table = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089312B0_manager> manager = func_089363FC(game);
+        const Ptr<Object_089312B0_manager> manager = SpecDB_instance(game);
         table = manager->f1EC;
     }
     return func_08937D90(game, table, object);
@@ -40,7 +40,7 @@ GT_FUNCTION(0x089312B0u, func_089312B0, Word, (Game &game, u32 object)) {
 // Resolves a record for a0 (+0x40/+0x44 words) into a frame; stores four frame bytes into the out pointers a1..t0, v0 = signed byte at sp+0x2A.
 GT_FUNCTION(0x08932B74u, func_08932B74, Word, (Game &game, Ptr<Object_08932B74> self, Ptr<Object_08932B74_1> out1, Ptr<u32> out2, Ptr<u32> out3, Ptr<Object_08932B74_4> out4)) {
     GT_FRAME(0x50u);
-    const Ptr<Object_089364AC> record = func_089363FC(game);
+    const Ptr<Object_089364AC> record = SpecDB_instance(game);
     func_08936584(game, record, out1, self->f40, self->f44, frame.at(0u));
     const u32 byte_2c = u8_at(game, frame.at(0x2Cu));
     const s32 byte_2a = s8_at(game, frame.at(0x2Au));
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08935EC4u, func_08935EC4, Word, (Game &game, u32 self, u32 mask)) 
 GT_FUNCTION(0x08936154u, func_08936154, Word, (Game &game, Ptr<Object_0892C9F0> object, u32 position)) {
     GT_FRAME(0x30u);
     func_08935D44(game, pointer_cast<Object_08932730>(object), position, frame.at(0u));
-    const Ptr<Object_08936154_manager> manager = func_089363FC(game);
+    const Ptr<Object_08936154_manager> manager = SpecDB_instance(game);
     return func_08937D90(game, manager->f1EC, word(game, frame.at(0u)));
 }
 
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08936154u, func_08936154, Word, (Game &game, Ptr<Object_0892C9F0> 
 GT_FUNCTION(0x08936238u, func_08936238, Word, (Game &game, Ptr<Object_08936238> object, u32 position)) {
     GT_FRAME(0x30u);
     func_08935D44(game, pointer_cast<Object_08932730>(object), position, frame.at(0u));
-    const Ptr<Object_08936238_manager> manager = func_089363FC(game);
+    const Ptr<Object_08936238_manager> manager = SpecDB_instance(game);
     return func_08937D90(game, manager->f1EC, word(game, frame.at(0xCu)));
 }
 
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08936944u, func_08936944, Void, (Game &game, Ptr<Object_089364AC> 
 GT_FUNCTION(0x08937460u, func_08937460, Word, (Game &game, Ptr<Object_089364AC> self)) {
     GT_FRAME(0x120u);
     GT_LOCAL(u8, local_0, 0u);
-    const Ptr<Object_08937B28> first = static_cast<u32>(func_08B62344(game, 0xCu));
+    const Ptr<Object_08937B28> first = static_cast<u32>(operator_new(game, 0xCu));
     func_08937B44(game, first);
     self->f1EC = first;
     func_08B7BB6C(game, address_of(local_0), self + 0xCu);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08937460u, func_08937460, Word, (Game &game, Ptr<Object_089364AC> 
     const u32 first_size = func_08937BFC(game, self->f1EC, address_of(local_0));
     func_08B7BB6C(game, address_of(local_0), self + 0xCu);
     func_08B7B9AC(game, &local_0, table_08CDDE0C[self->f8]);
-    const Ptr<Object_08937B28> second = static_cast<u32>(func_08B62344(game, 0xCu));
+    const Ptr<Object_08937B28> second = static_cast<u32>(operator_new(game, 0xCu));
     func_08937B44(game, second);
     self->f1F0 = second;
     func_08B7B9AC(game, &local_0, text_08CA21D8);

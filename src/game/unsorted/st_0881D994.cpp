@@ -147,7 +147,7 @@ GT_FUNCTION(0x0881E458u, MCarCollection_getDiffInfo, Void,
     const Ptr<Object_0881A880> first = engine_of_005(game.rt, game.ctx, frame.at(0xCu), first_reference);
     const Ptr<Object_0881A880> second = engine_of_005(game.rt, game.ctx, frame.at(8u), second_reference);
     func_0881B950(game, first, second, &first_count, &second_count);
-    func_08A98C1C(game, &result, 2u);
+    ArrayObject_make(game, &result, 2u);
     const u32 first_member = word(game, result + 0x14u);
     adhoc_new_integer_object(game, first_value, first_count.f0);
     move_holder_005(game.rt, game.ctx, first_member, first_value);

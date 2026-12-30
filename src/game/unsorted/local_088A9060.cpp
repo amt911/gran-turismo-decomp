@@ -118,7 +118,7 @@ GT_FUNCTION(0x08BD2ACCu, func_08BD2ACC, Void, (Game &game, u32 self)) {
     object->f0 = methods_08CC4338;
     object->f8 = methods_08CC4320;
     object->f4 = methods_08CD7118;
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Forwards to 0x08BBD0E4 with the eight argument registers a0-t3, after storing a2-t3 in the frame's outgoing slots (a2 is then 0).

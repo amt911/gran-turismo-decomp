@@ -64,7 +64,7 @@ GT_FUNCTION(0x088F9B68u, func_088F9B68, Word, (Game &game, Ptr<Object_088F957C> 
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     self->f0 = methods_08CC3F38;
     self->f4 = 0u;
-    const Ptr<Object_08BBA578> record = static_cast<u32>(func_08B62344(game, 0x4Cu));
+    const Ptr<Object_08BBA578> record = static_cast<u32>(operator_new(game, 0x4Cu));
     record->f0 = pointer_cast<Object_08BBA578_0>(methods_08CC3F68);
     record->f4 = methods_08CC3FA0;
     record->f18 = methods_08CC3FBC;
@@ -80,9 +80,9 @@ GT_FUNCTION(0x088F9B68u, func_088F9B68, Word, (Game &game, Ptr<Object_088F957C> 
     func_08B1C2BC(game, address_of(record->f40));
     self->f8 = record;
     if (u8_at(game, kGuard) == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u) {
             put(game, kGlobal, methods_08CC4060);
-            func_08B64494(game, kGuard);
+            cxa_guard_release(game, kGuard);
         }
     }
     const Ptr<Object_08BBA578> sub_record = self->f8;
@@ -330,7 +330,7 @@ GT_FUNCTION(0x088FE99Cu, func_088FE99C, Void, (Game &game, Ptr<Object_088CEF14_4
     func_088FE6BC(game, self);
     func_088FE308(game, self);
     gt_libc_page_heap_heap_unlock(game, lock);
-    func_08B28DC4(game, lock);
+    LightMutex_delete_mutex(game, lock);
     const Ptr<Object_088FE99C_helper> helper = self->f4;
     if (helper != 0u) {
         const Ptr<Object_088FE99C_table> table = helper->f0;

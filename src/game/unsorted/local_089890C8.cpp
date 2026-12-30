@@ -125,7 +125,7 @@ u32 static_init(Game &game, u32 argument0, u32 argument1, const StaticInit &init
     if (argument0 != 1u) return 1u;
     if (init.s0_before_first_call) kept_s0 = init.s0;
     if (argument1 != 0xFFFFu) return 0xFFFFu;
-    func_08A92114(game, init.object + 0x10u, init.name, init.size, init.first_a3, init.first_t0, init.first_t1);
+    ClassRecord_enlist(game, init.object + 0x10u, init.name, init.size, init.first_a3, init.first_t0, init.first_t1);
     kept_s0 = init.s0;
     result = func_0897D534(game, init.object, init.name, init.second_a2, init.second_a3);
     for (u32 row = 0u; row < init.row_count; ++row) {

@@ -36,7 +36,7 @@ GT_FUNCTION(0x088E8A84u, func_088E8A84, Word, (Game &game, Ptr<Object_088E7E94> 
         if (self->f11 != 0u) {
             u32 tries = 1u;
             do {
-                func_08B2E2B8(game, 0x7D0u);
+                sleep_microseconds(game, 0x7D0u);
                 ++tries;
             } while (self->f11 != 0u && tries != 0x1389u);
         }

@@ -168,9 +168,9 @@ void rebuild_name_members(Game &game, u32 self) {
     for (const auto &[slot, text] : {std::pair<u32, u32>{frame.at(0x10u), text_08CA63AC}, std::pair<u32, u32>{frame.at(0xCu), text_08CA63BC}}) {
         const u32 name_object = name_slot;
         if (name_object == 0u) gt_core_null_object_check(game);
-        func_08A69B3C(game, slot, text);
+        Symbol_from_text(game, slot, text);
         func_08A7DE18(game, name_object, slot);
-        func_08A69D68(game, slot);
+        Symbol_release(game, slot);
     }
     const auto assign_member = [&](u32 member, u32 temporary, u32 builder) {
         call_address(game, builder, {temporary, kSource});
@@ -195,9 +195,9 @@ float ramp_between_values(Game &game, u32 curve, float x) {
     const float b = float_at(game, curve + 0x8Cu);
     const auto setup = [&](u32 flag, u32 target, u32 bits) {
         if (static_cast<u32>(s8_at(game, flag)) != 0u) return;
-        if (static_cast<u32>(func_08B6441C(game, flag)) == 0u) return;
+        if (static_cast<u32>(cxa_guard_acquire(game, flag)) == 0u) return;
         put(game, target, bits);
-        func_08B64494(game, flag);
+        cxa_guard_release(game, flag);
     };
     setup(data_08CE3088, &g_08CE30A0, 0u);
     setup(data_08CE3080, &g_08CE309C, 0x41DE38E4u);
@@ -333,14 +333,14 @@ u32 convert_with_handle(Game &game, u32 destination, u32 a1, u32 mode, u32 indir
         const u32 buffer = word(game, slot);
         const u32 header = buffer - 0xCu;
         if (header == &g_08D74FD0) return;
-        if (static_cast<s32>(func_08B60804(game, buffer - 4u, 0xFFFFFFFFu)) > 0) return;
-        func_08B8542C(game, header);
+        if (static_cast<s32>(exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu)) > 0) return;
+        String_free_block(game, header);
     };
     if (mode == 0u) {
         const u32 handle = handle_slot;
         if (handle == 0u) gt_core_null_object_check(game);
         func_08A0AD70(game, address_of(local_8), handle + 0x20u);
-        func_08A6D2D4(game, &local_C, &local_8);
+        StringObject_make(game, &local_C, &local_8);
         if (destination != address_of(local_C)) gt_core_holder_reset(game, destination, local_C);
         gt_core_holder_destroy(game, &local_C);
         release_buffer(address_of(local_8), frame.at(1u));
@@ -356,7 +356,7 @@ u32 convert_with_handle(Game &game, u32 destination, u32 a1, u32 mode, u32 indir
         const u32 member = handle + 0x20u;
         func_08A0B0CC(game, &local_20, address_of(local_4));
         if (member != address_of(local_20)) {
-            func_089641C4(game, member, address_of(local_20));
+            Vector4_assign(game, member, address_of(local_20));
             put(game, member + 0x10u, local_20.f10);
         }
         release_buffer(address_of(local_4), frame.at(0u));
@@ -474,16 +474,16 @@ void run_object_with_strings(Game &game, u32 self, u32 value) {
         GT_LOCAL(u32, first, 0x10u);
         const u32 second = frame.at(0x14u);
         const u32 end = frame.at(0x1Cu);
-        func_08A76AA0(game, address_of(first));
-        for (u32 slot = second; slot != end; slot += 4u) func_08A76AA0(game, slot);
+        Holder_make_empty(game, address_of(first));
+        for (u32 slot = second; slot != end; slot += 4u) Holder_make_empty(game, slot);
         GT_LOCAL(u32, scratch, 0xCu);
         local_8 = value;
-        func_08A76AAC(game, address_of(scratch), address_of(local_8));
+        Holder_copy_2(game, address_of(scratch), address_of(local_8));
         if (second != address_of(scratch)) gt_core_holder_reset(game, second, scratch);
         gt_core_holder_destroy(game, &scratch);
         GT_LOCAL(u32, scratch2, 4u);
         local_0 = self;
-        func_08A76AAC(game, address_of(scratch2), address_of(local_0));
+        Holder_copy_2(game, address_of(scratch2), address_of(local_0));
         if (address_of(local_18) != address_of(scratch2)) gt_core_holder_reset(game, &local_18, scratch2);
         gt_core_holder_destroy(game, &scratch2);
         const u32 member = word(game, self + 0x2Cu);

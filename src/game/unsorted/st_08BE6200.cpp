@@ -35,7 +35,7 @@ GT_FUNCTION(0x08BE6200u, func_08BE6200, Void, (Game &game, Ptr<Object_0898D854> 
     const Ptr<Object_08BE5CA4_member> slot = address_of(self->f140);
     GT_FRAME(0x10u);
     if (source != slot) {
-        func_089641C4(game, slot, source);
+        Vector4_assign(game, slot, source);
         const u32 value = source->f10;
         slot->f10 = value;
     }
@@ -61,9 +61,9 @@ GT_FUNCTION(0x08BE764Cu, func_08BE764C, Void, (Game &game, Ptr<Object_0899BB20> 
     gt_core_holder_destroy(game, address_of(object->f38));
     func_08B856B0(game, object->f2C.f0[0u], object->f2C.f0[1u], frame.at(0u));
     const Ptr<Object_08BF0C9C_1> storage = object->f2C.f0[0u];
-    if (storage != 0u) func_08A5BC54(game, storage);
+    if (storage != 0u) free_memory(game, storage);
     func_08974124(game, pointer_cast<Object_08973B94>(object));
-    func_08A5BC54(game, object);
+    free_memory(game, object);
 }
 
 // Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).

@@ -38,9 +38,9 @@ void release_string(Game &game, u32 address, u32 pad) {
     const u32 representation = word(game, address);
     const u32 block = representation - 0xCu;
     if (block == kStringEmpty) return;
-    const u32 left = func_08B60804(game, representation - 4u, 0xFFFFFFFFu);
+    const u32 left = exchange_and_add(game, representation - 4u, 0xFFFFFFFFu);
     if (signed_of(left) > 0) return;
-    func_08B8542C(game, block);
+    String_free_block(game, block);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -66,7 +66,7 @@ void unload_gpb(Game &game, u32 source, u32 mode, u32 objects, u32 pair_ctor, u3
         call_address(game, pair_ctor, {pair_value, source});
         const u32 first = word(game, pair_value);
         if (first == 0u) (void)gt_core_null_object_check(game);
-        func_08B85EB8(game, &holder, name, frame.at(4u));
+        String_from_text(game, &holder, name, frame.at(4u));
         const u32 object = word(game, objects);
         if (object == 0u) (void)gt_core_null_object_check(game);
         call_pointer(game, word(game, word(game, object) + 0xCu), {address_of(result), object});
@@ -197,14 +197,14 @@ GT_FUNCTION(0x08A7ED20u, func_08A7ED20, Void, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08B88F44, key, 8u);
     GT_LOCAL(u32, temporary, 0xCu);
     GT_LOCAL(Object_08A69654, pair_value, 4u);
-    func_08B88F44(game, &key, address_of(node->f8));
+    String_copy(game, &key, address_of(node->f8));
     func_08A5D438(game, &temporary);
     func_08A69654(game, &pair_value, address_of(key));
     func_08A7D5FC(game, self, address_of(temporary), &pair_value.f0);
-    func_08A69D68(game, &pair_value.f0);
+    Symbol_release(game, &pair_value.f0);
     if (temporary != 0u) {
         GT_LOCAL(u32, holder, 0x10u);
-        func_08A76AA0(game, address_of(holder));
+        Holder_make_empty(game, address_of(holder));
         const Ptr<Object_08A7ED20_object> object = temporary;
         if (object == 0u) (void)gt_core_null_object_check(game);
         call_pointer(game, object->f0->f1C, {object, address_of(holder), value_argument});
@@ -213,13 +213,13 @@ GT_FUNCTION(0x08A7ED20u, func_08A7ED20, Void, (Game &game, Ptr<Object_08808D54> 
             const Ptr<Object_089613A8> node = node_pointer->f0;
             func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
             release_string(game, node + 8u, frame.at(1u));
-            func_08A5BC54(game, node);
+            free_memory(game, node);
             const Ptr<Object_08A7ED20_inserted> inserted = holder;
             if (inserted == 0u) (void)gt_core_null_object_check(game);
             call_pointer(game, inserted->f0->f100, {inserted, value_argument, second_argument, node_pointer});
             const Ptr<Object_089613A8> payload = node_pointer->f0;
-            const u32 block = func_08A5BC20(game, 0xCu, 4u);
-            if (block + 8u != 0u) (void)func_08B88F44(game, block + 8u, pointer_cast<u32>(&key));
+            const u32 block = allocate_memory(game, 0xCu, 4u);
+            if (block + 8u != 0u) (void)String_copy(game, block + 8u, pointer_cast<u32>(&key));
             func_08B5C078(game, block, payload);
         }
         gt_core_holder_destroy(game, &holder);

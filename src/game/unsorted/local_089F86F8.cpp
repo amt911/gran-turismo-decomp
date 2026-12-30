@@ -43,7 +43,7 @@ GT_FUNCTION(0x089F86F8u, func_089F86F8, Word, (Game &game, Ptr<Object_089F78A4> 
     func_08BE5B74(game, pointer_cast<Object_08BE5B74>(object->fA8.f0), end, frame.at(0u));
     const Ptr<Object_08BE834C> data = pointer_cast<Object_08BE834C>(object->fA8.f0);
     object->fA8.f8;
-    if (data != 0u) func_08A5BC54(game, data);
+    if (data != 0u) free_memory(game, data);
     return func_089D8D30(game, pointer_cast<Object_089D83B8>(object));
 }
 

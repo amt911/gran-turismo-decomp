@@ -20,9 +20,9 @@ namespace {
 
 void build_static_once(Game &game, u32 guard, u32 storage, u32 vtable) {
     if (u8_at(game, guard) != 0u) return;
-    if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
+    if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
     put(game, storage, vtable);
-    func_08B64494(game, guard);
+    cxa_guard_release(game, guard);
 }
 
 enum class Field { UnsignedHalf, SignedHalf, SignedByte, Word };
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0887EA84u, func_0887EA84, Void, (Game &game, Ptr<Object_0887E8F0> 
         GT_FRAME(0x20u);
         func_0886AD04(game, pointer_cast<Object_08854CAC>(self), name, index);
         self->f0 = methods_08CC10C8;
-        const Ptr<Object_0886AAA4_1> obj = static_cast<u32>(func_08B62344(game, 0x14u));
+        const Ptr<Object_0886AAA4_1> obj = static_cast<u32>(operator_new(game, 0x14u));
         func_08881248(game, pointer_cast<Object_08880468>(obj));
         self->f70 = obj;
         build_static_once(game, &g_08D75DE8, &g_08D75DF0, methods_08CC1100);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x088844E0u, func_088844E0, Word, (Game &game, Ptr<Object_08881A4C> 
         GT_FRAME(0x20u);
         func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
         self->f0 = methods_08CC1460;
-        const Ptr<Object_088737EC> obj = static_cast<u32>(func_08B62344(game, 0x1980u));
+        const Ptr<Object_088737EC> obj = static_cast<u32>(operator_new(game, 0x1980u));
         func_08884314(game, obj);
         self->fC = obj;
         build_static_once(game, &g_08D75E38, &g_08D75E40, methods_08CC14C0);

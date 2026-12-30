@@ -13,13 +13,13 @@ namespace {
 void relink_members(Game &game, u32 self, u32 other, u32 member_offset) {
     {
         GT_FRAME(0x20u);
-        func_08B34888(game, self + 0x14u);
-        func_08B34888(game, other + 4u);
+        RecursiveLock_acquire(game, self + 0x14u);
+        RecursiveLock_acquire(game, other + 4u);
         func_08B1FCD4(game, self + member_offset, other + 0x3Cu);
         put(game, other + 0xA4u, 0u);
-        func_08B34B24(game, other + 4u);
+        RecursiveLock_release(game, other + 4u);
     }
-    func_08B34B24(game, self + 0x14u);
+    RecursiveLock_release(game, self + 0x14u);
 }
 
 } // namespace

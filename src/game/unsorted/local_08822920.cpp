@@ -30,19 +30,19 @@ public:
     ClassBuilder(Game &game, const GuestFrame &frame, u32 handle_slot)
         : game_(game), frame_(frame), handle_slot_(handle_slot) {}
     void begin(u32 symbol_slot, u32 symbol, u32 size, u32 object_slot) {
-        func_08A69B3C(game_, at(symbol_slot), symbol);
-        const u32 object = func_08A5BC20(game_, 0x5Cu, 4u);
+        Symbol_from_text(game_, at(symbol_slot), symbol);
+        const u32 object = allocate_memory(game_, 0x5Cu, 4u);
         func_08A54F3C(game_, object, at(symbol_slot), size);
         put(game_, at(object_slot), object);
-        func_08A52AB0(game_, handle_slot_, at(object_slot));
-        func_08A69D68(game_, at(symbol_slot));
+        Holder_copy_6(game_, handle_slot_, at(object_slot));
+        Symbol_release(game_, at(symbol_slot));
     }
     void typed(u32 size, u32 type_slot, u32 type, std::initializer_list<Field> fields,
                u32 object_slot, u32 holder_slot) {
-        const u32 object = func_08A5BC20(game_, size, 4u);
-        func_08A69B3C(game_, at(type_slot), type);
+        const u32 object = allocate_memory(game_, size, 4u);
+        Symbol_from_text(game_, at(type_slot), type);
         func_08A52660(game_, object, at(type_slot));
-        func_08A69D68(game_, at(type_slot));
+        Symbol_release(game_, at(type_slot));
         for (const Field &field : fields) put(game_, object + field.offset, field.value);
         put(game_, at(object_slot), object);
         hold(holder_slot, object_slot);
@@ -52,7 +52,7 @@ public:
         held_.push_back(slot);
     }
     void box(u32 inner_slot, u32 n, u32 object_slot, u32 holder_slot) {
-        const u32 object = func_08A5BC20(game_, 0x44u, 4u);
+        const u32 object = allocate_memory(game_, 0x44u, 4u);
         func_08A5B70C(game_, object, at(inner_slot), n);
         put(game_, at(object_slot), object);
         hold(holder_slot, object_slot);
@@ -61,12 +61,12 @@ public:
     void define(u32 name_slot, u32 name, u32 value_slot, u32 third, u32 flags, const Build &build) {
         const u32 target = word(game_, handle_slot_);
         if (target == 0u) gt_core_null_object_check(game_);
-        func_08A69B3C(game_, at(name_slot), name);
+        Symbol_from_text(game_, at(name_slot), name);
         held_.clear();
         build();
         func_08A535A4(game_, target, at(name_slot), at(value_slot), third, flags);
         for (auto slot = held_.rbegin(); slot != held_.rend(); ++slot) gt_core_holder_destroy(game_, at(*slot));
-        func_08A69D68(game_, at(name_slot));
+        Symbol_release(game_, at(name_slot));
     }
     void finish(u32 owner, u32 global) {
         if (owner == 0u) gt_core_null_object_check(game_);
@@ -78,7 +78,7 @@ public:
 private:
     u32 at(u32 offset) const { return frame_.at(offset); }
     void hold(u32 holder_slot, u32 object_slot) {
-        func_08A52AB0(game_, at(holder_slot), at(object_slot));
+        Holder_copy_6(game_, at(holder_slot), at(object_slot));
         held_.push_back(holder_slot);
     }
     Game &game_;

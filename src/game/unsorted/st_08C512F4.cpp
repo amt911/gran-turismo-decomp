@@ -25,7 +25,7 @@ GT_FUNCTION(0x08C512F4u, func_08C512F4, Void, (Game &game, u32 owner, Ptr<Object
         func_08C512F4(game, owner, node->fC);
         const u32 owned = node->f14;
         const Ptr<Object_08C512F4_1> next = node->f8;
-        if (owned != 0u) func_08B61FC0(game, owned);
+        if (owned != 0u) operator_delete_array(game, owned);
         gt_libc_free(game, node);
         node = next;
     }
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08C54D44u, func_08C54D44, Word, (Game &game, Ptr<Object_08C54D44> 
     GT_FRAME(0x10u);
     const u32 previous = object->f78;
     object->f78 = value;
-    func_08C54CFC(game, pointer_cast<Object_08C54CFC>(object), 0u);
+    Ios_clear(game, pointer_cast<Object_08C54CFC>(object), 0u);
     return previous;
 }
 
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08C566ECu, func_08C566EC, Word, (Game &game, Ptr<Object_08C566EC> 
         }
         if (failed) {
             const Ptr<Object_08C566EC_state> state = object + word(game, object->f0 - 0xCu);
-            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(state), state->f14 | 1u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(state), state->f14 | 1u);
         }
     }
     return object;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08C56B9Cu, func_08C56B9C, Word, (Game &game, Ptr<Object_08C56B9C> 
         }
         if (result == 0xFFFFFFFFu) {
             const Ptr<Object_08C56B9C_state> state = object + word(game, object->f0 - 0xCu);
-            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(state), state->f14 | 2u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(state), state->f14 | 2u);
         }
     }
     return result;
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08C57470u, func_08C57470, Word, (Game &game, Ptr<Object_08C57470> 
     if (object->f4 == 0u) flags |= 4u;
     if (flags != 0u) {
         const Ptr<Object_08C57470_state> state = object + word(game, object->f0 - 0xCu);
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(state), state->f14 | flags);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(state), state->f14 | flags);
     }
     return result;
 }
@@ -222,14 +222,14 @@ GT_FUNCTION(0x08C5A1C4u, func_08C5A1C4, Void, (Game &game, Ptr<Object_08B610C0> 
         const Ptr<Object_0880D054_2> previous = object->f10;
         if (previous != func_08B5C274(game)) {
             const Ptr<Object_0880D054_2> owned = object->f10;
-            if (owned != 0u) func_08B61FC0(game, owned);
+            if (owned != 0u) operator_delete_array(game, owned);
         }
         const Ptr<Object_08C5A260> member = object->f8;
         if (member != 0u) call_virtual(game, member, 4u, {member});
         func_08B61BC8(game, address_of(object->fC));
         func_08B5C280(game, address_of(object->f0));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Writes a number's text to argument 5: the integer digits [argument 6, argument 4) grouped by 0x08C5942C (grouping = argument 1,

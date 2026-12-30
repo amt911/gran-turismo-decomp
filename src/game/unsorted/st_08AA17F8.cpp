@@ -62,7 +62,7 @@ static void assign_converted_103(Game &game, u32 target, u32 kind, u32 slot, u32
     GT_LOCAL(u32, converted, 8u);
     call_address(game, converter, {address_of(converted), address_of(source)});
     GT_LOCAL(u32, result, 0xCu);
-    func_08A6D2D4(game, &result, &converted);
+    StringObject_make(game, &result, &converted);
     if (target != address_of(result)) gt_core_holder_reset(game, target, result);
     gt_core_holder_destroy(game, &result);
     const u32 converted_data = converted;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08AA17F8u, adhoc_init_29CDAC_ErrorAbort, Void, (Game &game, u32, u
     const u32 source = frame.at(8u);
     call_virtual(game, object, 0xCu, {source, object});
     GT_LOCAL(u32, converted, 4u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&converted), word(game, source), frame.at(2u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&converted), word(game, source), frame.at(2u));
     func_08A5CEB8(game, text_08CB2A14, text_08CB2A78, 0xA3u, text_08C8FBDC, &converted);
     release_string_103(game.rt, game.ctx, converted, frame.at(1u));
     const u32 source_data = word(game, source);
@@ -100,15 +100,15 @@ GT_FUNCTION(0x08AA2178u, func_08AA2178, Void, (Game &game, u32 self, Ptr<Object_
     GT_LOCAL(u32, pointer, 8u);
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x5Cu, {address_of(source), object});
-    const Ptr<Object_08A695FC> made = func_08A5BC20(game, 0x18u, 4u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(made));
+    const Ptr<Object_08A695FC> made = allocate_memory(game, 0x18u, 4u);
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(made));
     made->f0 = pointer_cast<u8>(methods_08CB6B88);
-    func_08A6972C(game, address_of(made->f14), &source);
+    Symbol_copy(game, address_of(made->f14), &source);
     local_0 = made;
-    func_08A76AB4(game, &pointer, address_of(local_0));
-    func_08A76ABC(game, self, &pointer);
+    Holder_copy(game, &pointer, address_of(local_0));
+    Holder_copy_3(game, self, &pointer);
     gt_core_holder_destroy(game, &pointer);
-    func_08A69D68(game, &source);
+    Symbol_release(game, &source);
 }
 
 // Takes what the holder's object (argument 1) returns from its virtual +0x4C, wraps it in a temporary smart pointer,
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08AA2420u, func_08AA2420, Void, (Game &game, u32 self, Ptr<Object_
     const u32 value = call_virtual(game, object, 0x4Cu, {object}).v0;
     GT_LOCAL(u32, pointer, 0u);
     func_08A5FA8C(game, &pointer, value);
-    func_08A76ABC(game, self, &pointer);
+    Holder_copy_3(game, self, &pointer);
     gt_core_holder_destroy(game, &pointer);
 }
 
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08AA6B80u, func_08AA6B80, Void, (Game &game, Ptr<Object_08AA6908_1
     do {
         const Ptr<u32> entries = pointer_cast<u32>(self->f1C.f0);
         func_08AA6908(game, &text, self);
-        func_08B855E0(game, entries + index * 4u, &text.f0);
+        String_assign(game, entries + index * 4u, &text.f0);
         const u32 text_data = text.f0;
         ++index;
         release_string_103(game.rt, game.ctx, text_data, frame.at(0u));
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08AA9BECu, func_08AA9BEC, Word, (Game &game, Ptr<Object_08AA9BEC> 
             return stamp;
         }
     }
-    func_08B88F44(game, copy, key);
+    String_copy(game, copy, key);
     put(game, frame.at(0x10u), 0u);
     const Ptr<Object_08B5F174> inserted = func_08C33C44(game, map, node, copy);
     release_string_103(game.rt, game.ctx, word(game, copy), frame.at(0u));

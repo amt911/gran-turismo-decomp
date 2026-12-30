@@ -98,7 +98,7 @@ GT_FUNCTION(0x08972AB0u, func_08972AB0, Word, (Game &game, Ptr<Object_08808D54> 
 // Constructor: runs the base 0x08A76ACC on the object, sets its vtable, clears +0x18/+0x20/+0x24 and sets the byte +0x14.
 GT_FUNCTION(0x08973BE0u, func_08973BE0, Word, (Game &game, Ptr<Object_08973B94> object)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CBA718;
     object->f20 = 0u;
     object->f24 = 0u;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x089776D8u, func_089776D8, Void, (Game &game, u32 initialize, u32 p
             return;
         }
         if (priority != 0xFFFFu) return;
-        func_08A92114(game, &g_08CF404C, text_08CA2F48, 0x210u, 0x08977228u, 0x0897A238u, 0x0897724Cu);
+        ClassRecord_enlist(game, &g_08CF404C, text_08CA2F48, 0x210u, 0x08977228u, 0x0897A238u, 0x0897724Cu);
     }
     func_08B2095C(game, &g_08CF4068, data_08C8BDAC, 2u);
 }

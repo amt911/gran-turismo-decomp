@@ -22,7 +22,7 @@ GT_FUNCTION(0x08BBC2E0u, func_08BBC2E0, Void, (Game &game, u32, Ptr<Object_08BBC
     const u32 count = object->f4 - 1u;
     object->f4 = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }
@@ -32,7 +32,7 @@ GT_FUNCTION(0x08BBC384u, func_08BBC384, Void, (Game &game, u32, Ptr<Object_08BBC
     const u32 count = object->f4AC - 1u;
     object->f4AC = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08BBC584u, func_08BBC584, Void, (Game &game, u32, Ptr<Object_08BBC
     const u32 count = object->f10 - 1u;
     object->f10 = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08BBC610u, func_08BBC610, Void, (Game &game, u32, Ptr<Object_08BBC
     const u32 count = object->f10 - 1u;
     object->f10 = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08BBC684u, func_08BBC684, Void, (Game &game, u32, Ptr<Object_08BBC
     const u32 count = object->f14 - 1u;
     object->f14 = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08BBC6E8u, func_08BBC6E8, Void, (Game &game, u32, Ptr<Object_08BBC
     const u32 count = object->f28 - 1u;
     object->f28 = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }
@@ -88,12 +88,12 @@ GT_FUNCTION(0x08BBD3B4u, func_08BBD3B4, Word, (Game &game, Ptr<Object_08BBD3B4> 
     const Ptr<Object_08ACD404_1> lock = address_of(self->f6C);
     {
         GT_FRAME(0x20u);
-        func_08B34888(game, lock);
+        RecursiveLock_acquire(game, lock);
         func_08B2CE7C(game, address_of(self->f8), value);
         const u32 answer = func_08B2D1A8(game, address_of(self->f8));
         if (answer == self->f68) func_08B34CA0(game, lock);
     }
-    return static_cast<u32>(func_08B34B24(game, lock));
+    return static_cast<u32>(RecursiveLock_release(game, lock));
 }
 
 // Forwards to 0x08B957D8 with a0 = a1 and a1 = a2 (a2 stays as it is).

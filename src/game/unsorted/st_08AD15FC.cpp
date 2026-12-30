@@ -79,7 +79,7 @@ GT_FUNCTION(0x08AD384Cu, func_08AD384C, Void, (Game &game, Ptr<Object_08AC9240> 
     if (member == 0u) {
         return;
     }
-    func_08B64654(game, member);
+    operator_delete(game, member);
 }
 
 // self = object: tail-jumps to the virtual method at slot +0x28 of the member object at self + 0x14, called with it as self;

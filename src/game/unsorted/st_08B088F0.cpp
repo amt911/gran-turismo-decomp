@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B088F0u, func_08B088F0, Void, (Game &game, Ptr<Object_08B088F0> 
 GT_FUNCTION(0x08B09220u, func_08B09220, Word, (Game &game, Ptr<Object_08B08AE0> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08B08AE0_object> block = static_cast<u32>(func_08B62344(game, 0x1ACu));
+        const Ptr<Object_08B08AE0_object> block = static_cast<u32>(operator_new(game, 0x1ACu));
         func_08B09F98(game, address_of(block->f10));
         self->f0 = block;
     }

@@ -23,8 +23,8 @@ constexpr u32 kPropertyBase = methods_08CCD990;
 void release_string(Game &game, u32 data) {
     const u32 rep = data - 12u;
     if (rep == kEmptyStringRep) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
-        func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0)
+        String_free_block(game, rep);
 }
 
 // Fills the string property at text/descriptor through the visitor's slot 8, then releases its old value.

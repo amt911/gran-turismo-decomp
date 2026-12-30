@@ -38,7 +38,7 @@ GT_FUNCTION(0x088A2074u, func_088A2074, Word, (Game &game, Ptr<Object_08891080_2
         self->f48 = x;
         if (has_built == 0u) {
             drop_old();
-            const Ptr<Object_088AF0B0> created = static_cast<u32>(func_08B62344(game, 8u));
+            const Ptr<Object_088AF0B0> created = static_cast<u32>(operator_new(game, 8u));
             func_088AFAF0(game, created);
             self->f44 = created;
             self->f40 = 1u;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x088A2074u, func_088A2074, Word, (Game &game, Ptr<Object_08891080_2
         self->f44->f4 = x;
     } else if (self->f40 != 0u) {
         drop_old();
-        const Ptr<Object_088AF0B0> created = static_cast<u32>(func_08B62344(game, 4u));
+        const Ptr<Object_088AF0B0> created = static_cast<u32>(operator_new(game, 4u));
         created->f0 = pointer_cast<Object_088AF0B0_0>(methods_08CC2F00);
         self->f44 = created;
         self->f40 = 0u;
@@ -69,11 +69,11 @@ GT_FUNCTION(0x088A2CD4u, func_088A2CD4, Void, (Game &game, Ptr<Object_08891080_2
     const Ptr<Object_088A6068_1> records = self->f4C;
     self->f14 = count;
     self->f1C = 0u;
-    if (records == 0u) self->f4C = static_cast<u32>(func_08B6461C(game, count * 1680u));
+    if (records == 0u) self->f4C = static_cast<u32>(operator_new_array(game, count * 1680u));
     // Pool: a 16-byte header (capacity at +0xC) followed by the 0x430-byte entries.
     if (self->f8 == 0u) {
         const u32 capacity = self->f14;
-        const Ptr<Object_088A2CD4_header> header = static_cast<u32>(func_08B6461C(game, capacity * 1072u + 0x10u));
+        const Ptr<Object_088A2CD4_header> header = static_cast<u32>(operator_new_array(game, capacity * 1072u + 0x10u));
         header->fC = capacity;
         const Ptr<Object_088A1324_array> entries = address_of(header->f10);
         for (u32 i = 0u; i != capacity; ++i) func_088A4D18(game, entries + i * 0x430u);
@@ -82,48 +82,48 @@ GT_FUNCTION(0x088A2CD4u, func_088A2CD4, Void, (Game &game, Ptr<Object_08891080_2
     // A capacity word followed by the 0x14-byte entries.
     if (self->f60 == 0u) {
         const u32 capacity = self->f14;
-        const Ptr<Object_088A2CD4_header_v2> header = static_cast<u32>(func_08B6461C(game, capacity * 20u + 4u));
+        const Ptr<Object_088A2CD4_header_v2> header = static_cast<u32>(operator_new_array(game, capacity * 20u + 4u));
         header->f0 = capacity;
         const Ptr<Object_088A3710_1> entries = address_of(header->f4);
         for (u32 i = 0u; i != capacity; ++i) func_0892BF64(game, entries + i * 0x14u);
         self->f60 = entries;
     }
     if (self->f20 == 0u) {
-        self->f20 = static_cast<u32>(func_08B6461C(game, self->f14 * 4u));
+        self->f20 = static_cast<u32>(operator_new_array(game, self->f14 * 4u));
         for (s32 i = 0; i < signed_of(self->f14); ++i) self->f20[i] = 0u;
     }
     // Slot-in-use flags.
     if (self->fC == 0u) {
-        self->fC = static_cast<u32>(func_08B6461C(game, self->f14));
+        self->fC = static_cast<u32>(operator_new_array(game, self->f14));
         for (s32 i = 0; i < signed_of(self->f14); ++i) self->fC[i] = 0u;
     }
     // Key to slot table, -1 = none.
     if (self->f10 == 0u) {
-        self->f10 = static_cast<u32>(func_08B6461C(game, self->f14 * 2u));
+        self->f10 = static_cast<u32>(operator_new_array(game, self->f14 * 2u));
         for (s32 i = 0; i < signed_of(self->f14); ++i) {
             self->f10[i] = 0xFFFFu;
         }
     }
     if (self->f44 == 0u) {
-        const Ptr<Object_088AF0B0> created = static_cast<u32>(func_08B62344(game, 8u));
+        const Ptr<Object_088AF0B0> created = static_cast<u32>(operator_new(game, 8u));
         func_088AFAF0(game, created);
         self->f44 = created;
         self->f40 = 1u;
     }
     if (self->f50 == 0u) {
-        const Ptr<Object_088AF0F8> created = static_cast<u32>(func_08B62344(game, 0x24u));
+        const Ptr<Object_088AF0F8> created = static_cast<u32>(operator_new(game, 0x24u));
         func_088AFA88(game, created);
         self->f50 = created;
         call_virtual(game, created, 8u, {created, self->f14});
         func_088AF2A4(game, self->f50, 0x088A1444u, self);
     }
     if (self->f3C == 0u) {
-        const Ptr<Object_088A11F8> created = static_cast<u32>(func_08B62344(game, 0x10u));
+        const Ptr<Object_088A11F8> created = static_cast<u32>(operator_new(game, 0x10u));
         func_088A2BF8(game, created, self->f14);
         self->f3C = created;
     }
     if (self->f54 == 0u) {
-        const Ptr<World> created = static_cast<u32>(func_08B62344(game, 0x3ECu));
+        const Ptr<World> created = static_cast<u32>(operator_new(game, 0x3ECu));
         func_0894CCC4(game, created);
         const u32 capacity = self->f14;
         self->f54 = created;

@@ -73,11 +73,11 @@ GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, Ptr<Object_0
     spare[1] = 0u;
     spare[2] = 0u;
     spare[3] = 0u;
-    const u32 base = func_08A5BC20(game, bytes, 4u);
+    const u32 base = allocate_memory(game, bytes, 4u);
     spare[3] = base + bytes;
     spare[1] = base;
     spare[2] = base;
-    func_08A76AA0(game, address_of(array));
+    Holder_make_empty(game, address_of(array));
     func_08B85AF4(game, base, count, &array);
     gt_core_holder_destroy(game, &array);
     const u32 begin = spare[1];
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, Ptr<Object_0
     if (start == 0u) {
         return;
     }
-    func_08A5BC54(game, start);
+    free_memory(game, start);
 }
 
 } // namespace gt::game

@@ -116,17 +116,17 @@ GT_FUNCTION(0x08876188u, func_08876188, Void, (Game &game, Ptr<Object_08875418> 
     GT_FRAME(0x60u);
     put(game, frame.at(0x20u), mode);
     const u32 values = frame.at(4u);
-    func_08AB85F0(game, values, arguments);
-    const u32 first = func_08AB856C(game, values);
-    const Ptr<u8> second = func_08AB856C(game, values);
-    const Ptr<u8> third = func_08AB856C(game, values);
+    Tokenizer_start(game, values, arguments);
+    const u32 first = Tokenizer_next_word(game, values);
+    const Ptr<u8> second = Tokenizer_next_word(game, values);
+    const Ptr<u8> third = Tokenizer_next_word(game, values);
     const u32 third_item = func_088755B4(game, object, third);
-    const Ptr<u8> fourth = func_08AB856C(game, values);
+    const Ptr<u8> fourth = Tokenizer_next_word(game, values);
     const u32 fourth_item = func_08875584(game, object, fourth);
-    const Ptr<u8> fifth = func_08AB856C(game, values);
+    const Ptr<u8> fifth = Tokenizer_next_word(game, values);
     if (s32_at(game, frame.at(0xCu)) > 0) {
         const u32 target = object->f0;
-        const Ptr<Object_08875418_1> made = static_cast<u32>(func_08B62344(game, 0x7Cu));
+        const Ptr<Object_08875418_1> made = static_cast<u32>(operator_new(game, 0x7Cu));
         func_0887F4FC(game, made, second, target);
         func_08875418(game, object, made, third_item, fourth_item, fifth);
         func_0887EE40(game, made, first, flag, word(game, frame.at(0x20u)));
@@ -136,8 +136,8 @@ GT_FUNCTION(0x08876188u, func_08876188, Void, (Game &game, Ptr<Object_08875418> 
     const u32 characters = word(game, values);
     // release the text unless it is the shared empty one
     if (characters - 0xCu != data_08D75298) {
-        if (signed_of(func_08B60804(game, characters - 0x4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B93554(game, characters - 0xCu);
+        if (signed_of(exchange_and_add(game, characters - 0x4u, 0xFFFFFFFFu)) <= 0) {
+            free_memory_3(game, characters - 0xCu);
         }
     }
 }

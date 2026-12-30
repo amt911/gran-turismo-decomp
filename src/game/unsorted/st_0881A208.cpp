@@ -31,7 +31,7 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
     GT_LOCAL(Object_0881799C_3, local_3C, 0x3Cu);
     if (flag != 0u) {
         GT_LOCAL(u32, text, 8u);
-        func_08A76AAC(game, address_of(text), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(text), &g_08CF6ED8);
         if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
         return gt_core_holder_destroy(game, &text);
     }
@@ -72,8 +72,8 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
         const u32 name = frame.at(entry.name);
         const u32 integer = frame.at(entry.integer);
         const u32 setter = object->f0->fA0;
-        func_08B85EB8(game, text, entry.format, frame.at(entry.text_pad));
-        func_08A6D2D4(game, name, text);
+        String_from_text(game, text, entry.format, frame.at(entry.text_pad));
+        StringObject_make(game, name, text);
         adhoc_new_integer_object(game, integer, word(game, frame.at(entry.number)));
         call_address(game, setter, {object, name, integer});
         gt_core_holder_destroy(game, integer);
@@ -82,8 +82,8 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
         const u32 characters = word(game, text);
         const u32 header = characters - 0xCu;
         if (header != empty_string_header) {
-            const s32 uses_left = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
-            if (uses_left <= 0) func_08B8542C(game, header);
+            const s32 uses_left = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
+            if (uses_left <= 0) String_free_block(game, header);
         }
     }
     if (destination != address_of(target)) gt_core_holder_reset(game, destination, target);
@@ -93,10 +93,10 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
 // Allocates 0x1C bytes, constructs an object there with 0x0881A5B4(memory, source) and hands the pointer to 0x08A76AB4 for `holder`.
 GT_FUNCTION(0x0881A664u, func_0881A664, Void, (Game &game, Ptr<u32> holder, u32 source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08817A5C> memory = func_08A5BC20(game, 0x1Cu, 4u);
+    const Ptr<Object_08817A5C> memory = allocate_memory(game, 0x1Cu, 4u);
     func_0881A5B4(game, memory);
     put(game, frame.at(0u), memory);
-    func_08A76AB4(game, holder, frame.at(0u));
+    Holder_copy(game, holder, frame.at(0u));
 }
 
 // Copies a record from `source` to `destination`: three 16-byte blocks, then word(source) entries of 34 bytes from the pointer at

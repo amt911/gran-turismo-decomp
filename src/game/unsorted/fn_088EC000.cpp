@@ -73,7 +73,7 @@ GT_FUNCTION(0x088EC61Cu, func_088EC61C, Word, (Game &game, u32, u32 argument_val
             break;
         }
         if (current == 4u) break;
-        func_08B2E2B8(game, 0x1F4u);
+        sleep_microseconds(game, 0x1F4u);
     }
     const Ptr<Object_088EC61C_holder> holder = state->f538;
     const Ptr<s8> answer = call_pointer(game, holder->f0->f74, {holder, argument_value}).v0;
@@ -477,14 +477,14 @@ GT_FUNCTION(0x088EE1ECu, func_088EE1EC, Void, (Game &game, Ptr<Object_088EC56C_2
     if (lock->f0 == 1u) lock->f0 = 0u;
 }
 
-// func_088EE6C0(self): the constructor of a 0x558-byte object. self[0] = 0x08CC3970, self[0xA4] = self[0xA8] = 0; self[0xAC] = func_08B62344(1) after func_088EF418 initialises it; self[0xB0 .. 0xC0] = 0; func_08B28DCC(self + 0xC4) and (self + 0xEC); self[0x114] = func_08B62344(0x288) initialised by func_088EF210, self[0x118] = func_08B62344(0x30) initialised by func_088EEF20; the zeroed pairs at self + 0x128 and self + 0x178 (halfword -1 first), func_08B28DCC(self + 0x1C8); words self[0x1F0 .. 0x20C] = 0; four entries of 0x90 bytes at self + 0x218 (func_08B36018(e, 0, 0x80), halfword -1, bytes 0x88 / 0x89 and words 0x80 / 0x84 zero); the flag block self[0x4E0 .. 0x554] set to its defaults (-1 at 0x510, 0x52D .. 0x52F, 0x548, 0x54C; 1 at 0x524), self[0x544] = func_08B6461C(0x400), func_08B36018(self + 4, 0, 0xA0), func_08B36018(self + 0x218, 0, 0x240), self[0xA8] = func_08B0980C(func_08B0979C()), self[0x120] = func_08B6461C(8), self[0x4E8] = self[0x4F0] = 0, func_088ED494(self + 0x4C0) and four slots k = 0..3 of small tables (words self[0x468 + 8k], [0x46C + 8k], [0x488 + 8k], [0x48C + 8k] and [0x28 + 0x28k], halfword [0x458 + 2k], bytes [0x210 + k], [0x460 + k], [0x4A8 + k] = 0xFF, [0x4AC + k], [0x4B0 + k], [0x4B4 + k] = 0xFF, [0x4B8 + k]). v0 = self + 3.
+// func_088EE6C0(self): the constructor of a 0x558-byte object. self[0] = 0x08CC3970, self[0xA4] = self[0xA8] = 0; self[0xAC] = operator_new(1) after func_088EF418 initialises it; self[0xB0 .. 0xC0] = 0; LightMutex_create(self + 0xC4) and (self + 0xEC); self[0x114] = operator_new(0x288) initialised by func_088EF210, self[0x118] = operator_new(0x30) initialised by func_088EEF20; the zeroed pairs at self + 0x128 and self + 0x178 (halfword -1 first), LightMutex_create(self + 0x1C8); words self[0x1F0 .. 0x20C] = 0; four entries of 0x90 bytes at self + 0x218 (gt_libc_memset(e, 0, 0x80), halfword -1, bytes 0x88 / 0x89 and words 0x80 / 0x84 zero); the flag block self[0x4E0 .. 0x554] set to its defaults (-1 at 0x510, 0x52D .. 0x52F, 0x548, 0x54C; 1 at 0x524), self[0x544] = operator_new_array(0x400), gt_libc_memset(self + 4, 0, 0xA0), gt_libc_memset(self + 0x218, 0, 0x240), self[0xA8] = func_08B0980C(func_08B0979C()), self[0x120] = operator_new_array(8), self[0x4E8] = self[0x4F0] = 0, func_088ED494(self + 0x4C0) and four slots k = 0..3 of small tables (words self[0x468 + 8k], [0x46C + 8k], [0x488 + 8k], [0x48C + 8k] and [0x28 + 0x28k], halfword [0x458 + 2k], bytes [0x210 + k], [0x460 + k], [0x4A8 + k] = 0xFF, [0x4AC + k], [0x4B0 + k], [0x4B4 + k] = 0xFF, [0x4B8 + k]). v0 = self + 3.
 // Branches the compared cases do not take: none (the coverage run of the fast gate ran every branch and region).
 GT_FUNCTION(0x088EE6C0u, func_088EE6C0, Void, (Game &game, Ptr<Object_088ED078> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CC3970;
     self->f28[3u].f4 = 0u;
     self->f28[3u].f8 = 0u;
-    Ptr<Object_088EEF20> allocation = static_cast<u32>(func_08B62344(game, 1u));
+    Ptr<Object_088EEF20> allocation = static_cast<u32>(operator_new(game, 1u));
     func_088EF418(game);
     self->f28[3u].fC = allocation;
     self->f28[3u].f10 = 0u;
@@ -492,12 +492,12 @@ GT_FUNCTION(0x088EE6C0u, func_088EE6C0, Void, (Game &game, Ptr<Object_088ED078> 
     self->f28[3u].f18 = 0u;
     self->f28[3u].f1C = 0u;
     self->f28[3u].f20 = 0u;
-    func_08B28DCC(game, self + 0xC4u);
-    func_08B28DCC(game, address_of(self->fEC));
-    allocation = static_cast<u32>(func_08B62344(game, 0x288u));
+    LightMutex_create(game, self + 0xC4u);
+    LightMutex_create(game, address_of(self->fEC));
+    allocation = static_cast<u32>(operator_new(game, 0x288u));
     func_088EF210(game, allocation);
     self->fEC.f28.f0 = pointer_cast<Object_08B34748_answer>(allocation);
-    allocation = static_cast<u32>(func_08B62344(game, 0x30u));
+    allocation = static_cast<u32>(operator_new(game, 0x30u));
     func_088EEF20(game, allocation);
     self->fEC.f28.f4 = pointer_cast<Object_08B34748_answer>(allocation);
     self->fEC.f28.f8 = 0u;
@@ -513,7 +513,7 @@ GT_FUNCTION(0x088EE6C0u, func_088EE6C0, Void, (Game &game, Ptr<Object_088ED078> 
     put16(game, self + 0x128u, 0xFFFFFFFFu);
     put16(game, self + 0x178u + 2u, 0u);
     put(game, self + 0x178u + 4u, 0u);
-    func_08B28DCC(game, self + 0x1C8u);
+    LightMutex_create(game, self + 0x1C8u);
     put(game, self + 0x208u, 0u);
     put(game, self + 0x20Cu, 0u);
     put(game, self + 0x1F0u, 0u);
@@ -553,7 +553,7 @@ GT_FUNCTION(0x088EE6C0u, func_088EE6C0, Void, (Game &game, Ptr<Object_088ED078> 
     self->f538 = 0u;
     self->f53C = 0u;
     self->f540 = 0u;
-    const Ptr<Object_088EEF20> buffer = static_cast<u32>(func_08B6461C(game, 0x400u));
+    const Ptr<Object_088EEF20> buffer = static_cast<u32>(operator_new_array(game, 0x400u));
     self->f544 = buffer;
     self->f54C = 0xFFFFFFFFu;
     self->f548 = 0xFFFFFFFFu;
@@ -564,7 +564,7 @@ GT_FUNCTION(0x088EE6C0u, func_088EE6C0, Void, (Game &game, Ptr<Object_088ED078> 
     const Ptr<Object_08B0980C> answer = func_08B0979C(game);
     const u32 handle = func_08B0980C(game, answer);
     self->f28[3u].f8 = handle;
-    const Ptr<Object_088EEF20> small = static_cast<u32>(func_08B6461C(game, 8u));
+    const Ptr<Object_088EEF20> small = static_cast<u32>(operator_new_array(game, 8u));
     self->fEC.f28.fC = pointer_cast<Object_08B34748_answer>(small);
     self->f4E8 = 0u;
     self->f4F0 = 0u;
@@ -601,7 +601,7 @@ GT_FUNCTION(0x088EE9A4u, func_088EE9A4, Word, (Game &game, Ptr<Object_088ED078> 
     self->f0 = methods_08CC3970;
     self->f28[3u].f4 = 0u;
     self->f28[3u].f8 = 0u;
-    const Ptr<Object_088EEF20> first = static_cast<u32>(func_08B62344(game, 1u));
+    const Ptr<Object_088EEF20> first = static_cast<u32>(operator_new(game, 1u));
     func_088EF418(game);
     self->f28[3u].fC = first;
     self->f28[3u].f10 = 0u;
@@ -609,12 +609,12 @@ GT_FUNCTION(0x088EE9A4u, func_088EE9A4, Word, (Game &game, Ptr<Object_088ED078> 
     self->f28[3u].f18 = 0u;
     self->f28[3u].f1C = 0u;
     self->f28[3u].f20 = 0u;
-    func_08B28DCC(game, self + 0xC4u);
-    func_08B28DCC(game, address_of(self->fEC));
-    const Ptr<Object_088EEF20> second = static_cast<u32>(func_08B62344(game, 0x288u));
+    LightMutex_create(game, self + 0xC4u);
+    LightMutex_create(game, address_of(self->fEC));
+    const Ptr<Object_088EEF20> second = static_cast<u32>(operator_new(game, 0x288u));
     func_088EF210(game, second);
     self->fEC.f28.f0 = pointer_cast<Object_08B34748_answer>(second);
-    const Ptr<Object_088EEF20> third = static_cast<u32>(func_08B62344(game, 0x30u));
+    const Ptr<Object_088EEF20> third = static_cast<u32>(operator_new(game, 0x30u));
     func_088EEF20(game, third);
     self->fEC.f28.f4 = pointer_cast<Object_08B34748_answer>(third);
     self->fEC.f28.f8 = 0u;
@@ -630,7 +630,7 @@ GT_FUNCTION(0x088EE9A4u, func_088EE9A4, Word, (Game &game, Ptr<Object_088ED078> 
     put(game, self + 0x17Cu, 0u);
     put(game, self + 0x180u, 0u);
     put(game, self + 0x184u, 0u);
-    func_08B28DCC(game, self + 0x1C8u);
+    LightMutex_create(game, self + 0x1C8u);
     put(game, self + 0x208u, 0u);
     put(game, self + 0x20Cu, 0u);
     put(game, self + 0x1F0u, 0u);
@@ -679,7 +679,7 @@ GT_FUNCTION(0x088EE9A4u, func_088EE9A4, Word, (Game &game, Ptr<Object_088ED078> 
     self->f538 = 0u;
     self->f53C = 0u;
     self->f540 = 0u;
-    const Ptr<Object_088EEF20> table = static_cast<u32>(func_08B6461C(game, 0x400u));
+    const Ptr<Object_088EEF20> table = static_cast<u32>(operator_new_array(game, 0x400u));
     self->f544 = table;
     self->f54C = 0xFFFFFFFFu;
     self->f548 = 0xFFFFFFFFu;
@@ -689,7 +689,7 @@ GT_FUNCTION(0x088EE9A4u, func_088EE9A4, Word, (Game &game, Ptr<Object_088ED078> 
     gt_libc_memset(game, address_of(self->f218[0u].f0), 0u, 0x240u);
     const Ptr<Object_08B0980C> handle = func_08B0979C(game);
     self->f28[3u].f8 = func_08B0980C(game, handle);
-    self->fEC.f28.fC = pointer_cast<Object_08B34748_answer>(Ptr<Object_088EEF20>(func_08B6461C(game, 8u)));
+    self->fEC.f28.fC = pointer_cast<Object_08B34748_answer>(Ptr<Object_088EEF20>(operator_new_array(game, 8u)));
     self->f4E8 = 0u;
     self->f4F0 = 0u;
     func_088ED494(game, address_of(self->f4C0));
@@ -746,7 +746,7 @@ GT_FUNCTION(0x088EF290u, func_088EF290, Void, (Game &game, Ptr<Object_088EEF20> 
         GT_FRAME(0x10u);
         func_08B08340(game, pointer_cast<Object_088A10B4>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x088EF408u, func_088EF408, Void, (Game &)) {
@@ -809,11 +809,11 @@ GT_FUNCTION(0x088EF53Cu, func_088EF53C, Word, (Game &game, Ptr<Object_088EF448> 
     return func_088EF448(game, self);
 }
 
-// func_088EF7B4() / func_088C53C8() -> a new 236 / 8-byte object (func_08B62344) constructed by func_088F0D34(object, 1) /
+// func_088EF7B4() / func_088C53C8() -> a new 236 / 8-byte object (operator_new) constructed by func_088F0D34(object, 1) /
 // func_088C63FC(object).
 GT_FUNCTION(0x088EF7B4u, func_088EF7B4, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088DB5CC_1> object = static_cast<u32>(func_08B62344(game, 236u));
+    const Ptr<Object_088DB5CC_1> object = static_cast<u32>(operator_new(game, 236u));
     (void)func_088F0D34(game, object);
     return object;
 }

@@ -29,7 +29,7 @@ using namespace structured;
 // are copied and the new block is returned in v0.
 GT_FUNCTION(0x08B9ED30u, func_08B9ED30, Word, (Game &game, Ptr<Object_08B9C388> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B9C388> copy = static_cast<u32>(func_08B62344(game, 0x20u));
+    const Ptr<Object_08B9C388> copy = static_cast<u32>(operator_new(game, 0x20u));
     copy->f0 = pointer_cast<Object_08B9F2AC_table>(methods_08CC05F8);
     // All fields are read before the first is written: the new block may overlap the source.
     const u32 last_field = source->f1C;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08BA9710u, func_08BA9710, Void, (Game &game, Ptr<Object_08BA9710> 
 // of source into it and returns it.
 GT_FUNCTION(0x08BB9A54u, func_08BB9A54, Word, (Game &game, Ptr<Object_08BB9A54> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BB9A54> object = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08BB9A54> object = static_cast<u32>(operator_new(game, 0x14u));
     object->f0 = pointer_cast<Object_08BB9B04_table>(methods_08CC3D88);
     const u32 field_10 = source->f10;
     const u32 field_4 = source->f4;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08BB9A54u, func_08BB9A54, Word, (Game &game, Ptr<Object_08BB9A54> 
 // and destroys the old holder through vtable slot 4 (tail call); returns the new holder when there was none.
 GT_FUNCTION(0x08BC3D94u, func_08BC3D94, Word, (Game &game, u32, Ptr<Object_08BC3D94_1> slot, Ptr<Object_08BC3D94_2> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BBDDBC> object = static_cast<u32>(func_08B62344(game, 0x18u));
+    const Ptr<Object_08BBDDBC> object = static_cast<u32>(operator_new(game, 0x18u));
     object->f0 = pointer_cast<Object_08BC3D94_vtable>(methods_08CC4970);
     const u32 first_word = source->f0;
     const u32 second_word = source->f4;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08BC728Cu, func_08BC728C, Void, (Game &game, Ptr<Object_08BC728C> 
         out->f4 = 0u;
         return;
     }
-    func_08B34888(game, address_of(pair->f0->f6C));
+    RecursiveLock_acquire(game, address_of(pair->f0->f6C));
     const Ptr<Object_08BC1FE8_owner> owner = pair->f0;
     const Ptr<Object_08BBEA18> head = owner + 0x98u;
     Ptr<Object_08BBEA18> node = head;
@@ -153,16 +153,16 @@ GT_FUNCTION(0x08BC728Cu, func_08BC728C, Void, (Game &game, Ptr<Object_08BC728C> 
         out->f4 = 0u;
     } else {
         const Ptr<Object_08ACD404_1> lock = address_of(owner->f6C);
-        func_08B34888(game, lock);
+        RecursiveLock_acquire(game, lock);
         const u32 handle = func_08B2CB18(game, address_of(owner->f8), value, extra);
-        func_08B34B24(game, lock);
+        RecursiveLock_release(game, lock);
         const Ptr<Object_08BC1FE8_owner> target = pair->f0;
         const u32 counted = pair->f4;
         retain_block(game, counted);
         put(game, frame.at(8u), handle);
         retain_block(game, counted);
         retain_block(game, counted);
-        const Ptr<Object_08BC1FE8> block = static_cast<u32>(func_08B62344(game, 0x18u));
+        const Ptr<Object_08BC1FE8> block = static_cast<u32>(operator_new(game, 0x18u));
         block->f4 = 1u;
         block->f0 = methods_08CC52B8;
         block->f8 = 1u;
@@ -176,11 +176,11 @@ GT_FUNCTION(0x08BC728Cu, func_08BC728C, Void, (Game &game, Ptr<Object_08BC728C> 
         if (made == 0u) {
             const Ptr<Object_08ACD404_1> target_lock = address_of(target->f6C);
             const Ptr<Object_08B2C2E0> target_list = address_of(target->f8);
-            func_08B34888(game, target_lock);
+            RecursiveLock_acquire(game, target_lock);
             func_08B2CE7C(game, target_list, handle);
             const u32 answer = func_08B2D1A8(game, target_list);
             if (answer == target->f68) func_08B34CA0(game, target_lock);
-            func_08B34B24(game, target_lock);
+            RecursiveLock_release(game, target_lock);
             func_08BBEA18(game, target + 0x98u);
         }
         release_block(game, counted);

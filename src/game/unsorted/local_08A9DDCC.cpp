@@ -23,9 +23,9 @@ void release_block_08A9DDCC(Game &game, u32 slot, u32 sink) {
     const u32 data = word(game, slot);
     const u32 holder = data - 0xCu;
     if (holder == kEmpty) return;
-    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
     if ((static_cast<s32>(0u) < static_cast<s32>(references))) return;
-    func_08B8542C(game, holder);
+    String_free_block(game, holder);
 }
 
 } // namespace
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A9DDCCu, func_08A9DDCC, Void, (Game &game, Ptr<Object_08A9CEFC> 
     func_08A9DCB0(game, 1u);
     gt_core_holder_destroy(game, self + 0x78u);
     gt_core_holder_destroy(game, self + 0x74u);
-    func_08B28DC4(game, self + 0x4Cu);
+    LightMutex_delete_mutex(game, self + 0x4Cu);
     release_block_08A9DDCC(game, self + 0x48u, frame.at(1u));
     release_block_08A9DDCC(game, self + 0x44u, frame.at(0u));
     gt_core_holder_destroy(game, self + 0x40u);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A9DDCCu, func_08A9DDCC, Void, (Game &game, Ptr<Object_08A9CEFC> 
     func_08C2F9A4(game, address_of(self->f24));
     func_08C301B0(game, address_of(self->fC), self->fC.f8);
     func_08A5BB5C(game, address_of(self->f0));
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 } // namespace gt::game

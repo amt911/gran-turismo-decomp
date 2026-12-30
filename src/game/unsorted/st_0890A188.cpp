@@ -94,7 +94,7 @@ GT_FUNCTION(0x0890A188u, func_0890A188, Void,
     const u32 object = shared->f0;
     retain_block(game, block);
 
-    const Ptr<Object_08BD0B30> task = static_cast<u32>(func_08B62344(game, 0x16Cu));
+    const Ptr<Object_08BD0B30> task = static_cast<u32>(operator_new(game, 0x16Cu));
     func_08AC0640(game, pointer_cast<Object_08AC0640>(task));
     task->f30 = 0x08BD8780u;
     task->f0 = pointer_cast<Object_08BD5EFC_table>(methods_08CC5588);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x0890A188u, func_0890A188, Void,
     hold_user_046(game.rt, game.ctx, user);
     hold_user_046(game.rt, game.ctx, user);
 
-    const Ptr<Object_08BD5EFC> control = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08BD5EFC> control = static_cast<u32>(operator_new(game, 0x14u));
     control->f4 = 1u;
     control->f8 = 1u;
     control->f0 = methods_08CC55C8;
@@ -259,13 +259,13 @@ GT_FUNCTION(0x089161F0u, func_089161F0, Word, (Game &game, u32 request, u32 sele
         record->f10 = 0u;
         record->f14 = 0u;
         record->f0 = 0u;
-        func_08B28DCC(game, &g_08CF2094);
+        LightMutex_create(game, &g_08CF2094);
         record->f34 = 1.0f;
         for (u32 offset = 0x1Cu; offset <= 0x30u; offset += 4u) put(game, record + offset, 0u);
         for (u32 address = data_08CF2064; address != data_08CF2068; ++address) *Ptr<u8>{address} = 0u;
         return record;
     }
-    if (request == 0u && selector == 0xFFFFu) return func_08B28DC4(game, &g_08CF2094);
+    if (request == 0u && selector == 0xFFFFu) return LightMutex_delete_mutex(game, &g_08CF2094);
     return 0xFFFFu;
 }
 

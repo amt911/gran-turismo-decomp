@@ -89,9 +89,9 @@ GT_FUNCTION(0x08BD7974u, func_08BD7974, Void, (Game &game, Ptr<Object_088AFBA4> 
         put(game, sp(8u), 0u);
         put(game, sp(0xCu), 0u);
     } else {
-        func_08B34888(game, address_of(pool->f6C));
+        RecursiveLock_acquire(game, address_of(pool->f6C));
         const u32 buffer = func_08B2CB18(game, address_of(pool->f8), self->f58.f18, 0x80u);
-        func_08B34B24(game, address_of(pool->f6C));
+        RecursiveLock_release(game, address_of(pool->f6C));
         const Ptr<Object_088AFBA4_owner_v2> owner_control = store->f4;
         const Ptr<Object_08BBD3B4> owner = store->f0;
         if (owner_control != 0u) {  // a local copy and two for the control block's arguments
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08BD7974u, func_08BD7974, Void, (Game &game, Ptr<Object_088AFBA4> 
             own_count_up(game, owner_control);
         }
         put(game, sp(8u), buffer);
-        const Ptr<Object_08BAEEBC> control = static_cast<u32>(func_08B62344(game, 0x18u));
+        const Ptr<Object_08BAEEBC> control = static_cast<u32>(operator_new(game, 0x18u));
         control->f4 = 1u;
         control->f0 = methods_08CC2F90;
         control->f8 = 1u;

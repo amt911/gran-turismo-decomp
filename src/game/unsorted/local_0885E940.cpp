@@ -95,7 +95,7 @@ GT_FUNCTION(0x08AA2244u, func_08AA2244, Void, (Game &game, u32 self, Ptr<Object_
     const GuestResult result = call_address(game, method, {object, method});
     GT_LOCAL(u32, slot, 0u);
     func_08A8B098(game, &slot, holder, result.v0, result.v1);
-    func_08A76ABC(game, self, &slot);
+    Holder_copy_3(game, self, &slot);
     gt_core_holder_destroy(game, &slot);
 }
 

@@ -27,13 +27,13 @@ u32 escape_string(Game &game, u32 out, u32 object, const EscapeStrings &strings)
     GT_LOCAL(u8, local_8, 8u);
     call_virtual(game, object, 0xCu, {address_of(local_4), object});
     u32 text = local_4;
-    func_08B85EB8(game, out, strings.quote, frame.at(1));
+    String_from_text(game, out, strings.quote, frame.at(1));
     u32 c = u8_at(game, text);
     while (c != 0u) {
         const s32 ch = static_cast<s32>(static_cast<u32>(static_cast<s8>(c)));
         const u32 control = static_cast<u32>(ch) - 7u;
         if (control < 7u) {
-            func_08BEED1C(game, out, strings.escapes[control], 2u);
+            String_append_text(game, out, strings.escapes[control], 2u);
         } else if (static_cast<u32>(ch) - 0x20u < 0x5Fu) {
             const u32 data = word(game, out);
             const u32 grown = word(game, data - 0xCu) + 1u;
@@ -47,17 +47,17 @@ u32 escape_string(Game &game, u32 out, u32 object, const EscapeStrings &strings)
         } else {
             gt_libc_snprintf(game, address_of(local_8), 10u, strings.hex_format, static_cast<u32>(ch));
             const u32 length = gt_libc_strlen(game, address_of(local_8));
-            func_08BEED1C(game, out, &local_8, length);
+            String_append_text(game, out, &local_8, length);
         }
         ++text;
         c = u8_at(game, text);
     }
-    func_08BEED1C(game, out, strings.quote, 1u);
+    String_append_text(game, out, strings.quote, 1u);
     const u32 data = local_4;
     const u32 header = data - 0xCu;
     if (header != &g_08D74FD0) {
-        const u32 refs = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-        if (!(static_cast<s32>(refs) > 0)) func_08B8542C(game, header);
+        const u32 refs = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+        if (!(static_cast<s32>(refs) > 0)) String_free_block(game, header);
         return out;
     }
     return out;

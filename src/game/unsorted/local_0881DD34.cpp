@@ -24,7 +24,7 @@ u32 push_back(Game &game, u32 vector, u32 element) {
         return result.a1;
     }
     if (end != 0u) {
-        func_08A76ABC(game, end, element);
+        Holder_copy_3(game, end, element);
         const u32 next = word(game, vector + 4u) + 4u;
         put(game, vector + 4u, next);
         return next;

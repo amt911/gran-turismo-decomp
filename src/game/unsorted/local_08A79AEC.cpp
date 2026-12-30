@@ -29,7 +29,7 @@ GT_FUNCTION(0x08A79AECu, func_08A79AEC, Word, (Game &game, u32 result, Ptr<Objec
     GT_LOCAL(u32, container, 0xCu);
     if (call_pointer(game, object->f0->f78, {object}).v0 != 0u) {
         const u32 size = call_pointer(game, object->f0->f7C, {object}).v0;
-        func_08A98C1C(game, &container, size);
+        ArrayObject_make(game, &container, size);
         if (size != 0u) {
             GT_LOCAL(u32, element, 8u);
             u32 index = 0u;
@@ -42,12 +42,12 @@ GT_FUNCTION(0x08A79AECu, func_08A79AEC, Word, (Game &game, u32 result, Ptr<Objec
                 gt_core_holder_destroy(game, &element);
             } while (index != size);
         }
-        func_08A76ABC(game, result, &container);
+        Holder_copy_3(game, result, &container);
         gt_core_holder_destroy(game, &container);
         return result;
     }
     if (call_pointer(game, object->f0->f90, {object}).v0 == 0u) {
-        func_08A76AA0(game, result);
+        Holder_make_empty(game, result);
         return result;
     }
     GT_LOCAL(u32, iterator_ref, 0x10u);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A79AECu, func_08A79AEC, Word, (Game &game, u32 result, Ptr<Objec
         inner = holder->f14;
         call_pointer(game, inner->f0->fC, {inner, address_of(container)});
         holder = checked(game, address_of(iterator_ref), kIteratorText);
-        func_08A76ABC(game, address_of(pair_ref), address_of(holder->f14->f4));
+        Holder_copy_3(game, address_of(pair_ref), address_of(holder->f14->f4));
         const Ptr<Object_08A79AEC_dictionary> dictionary = checked(game, address_of(container), kDictionaryText);
         const u32 setter = dictionary->f0->fA0;
         Ptr<Object_08A79AEC_pair_value> pair_value = checked(game, address_of(pair_ref), kPairText);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A79AECu, func_08A79AEC, Word, (Game &game, u32 result, Ptr<Objec
         gt_core_holder_destroy(game, &key_slot);
         gt_core_holder_destroy(game, &pair_ref);
     }
-    func_08A76ABC(game, result, &container);
+    Holder_copy_3(game, result, &container);
     gt_core_holder_destroy(game, &iterator_ref);
     gt_core_holder_destroy(game, &container);
     return result;

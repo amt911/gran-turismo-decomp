@@ -79,8 +79,8 @@ static void make_held_object_153(Game &game, u32 owner, u32 text, u32 pair, u32 
     const u32 fourth_first = word(game, fourth);
     const u32 third_second = word(game, third + 4u);
     const u32 fourth_second = word(game, fourth + 4u);
-    func_08A69B3C(game, name, text);
-    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
+    Symbol_from_text(game, name, text);
+    const u32 object = allocate_memory(game, 0x2Cu, 4u);
     func_08A98220(game, object, name);
     put(game, object, vtable);
     put(game, object + 0x18u, second);
@@ -89,7 +89,7 @@ static void make_held_object_153(Game &game, u32 owner, u32 text, u32 pair, u32 
     put(game, object + 0x1Cu, third_first);
     put(game, object + 0x28u, fourth_second);
     put(game, object + 0x24u, fourth_first);
-    func_08A69D68(game, name);
+    Symbol_release(game, name);
     local_0 = object;
     func_08A5D414(game, &holder.f0, address_of(local_0));
     func_08A7C5C8(game, word(game, frame.at(0x10u)), &holder);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08C06570u, func_08C06570, Void, (Game &game, Ptr<Object_089E8408_c
     u32 target = first;
     u32 source = last;
     for (s32 index = 0; index < count; ++index) {
-        func_089641C4(game, target, source);
+        Vector4_assign(game, target, source);
         source += 0x10u;
         target += 0x10u;
     }
@@ -192,15 +192,15 @@ GT_FUNCTION(0x08C0C8F4u, func_08C0C8F4, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 second = pair->f4;
     const u32 third_first = third->f0;
     const u32 third_second = third->f4;
-    func_08A69B3C(game, &name, text);
-    const Ptr<Object_08C0C3EC> object = func_08A5BC20(game, 0x24u, 4u);
+    Symbol_from_text(game, &name, text);
+    const Ptr<Object_08C0C3EC> object = allocate_memory(game, 0x24u, 4u);
     func_08A80214(game, address_of(object->f0), address_of(name));
     object->f0 = methods_08CCFD40;
     object->f18 = second;
     object->f14 = first;
     object->f20 = third_second;
     object->f1C = third_first;
-    func_08A69D68(game, &name.f0);
+    Symbol_release(game, &name.f0);
     local_0 = object;
     func_08A5D414(game, &holder.f0, address_of(local_0));
     func_08A7C5C8(game, owner, &holder);

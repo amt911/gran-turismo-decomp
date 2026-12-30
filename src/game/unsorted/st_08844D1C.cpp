@@ -67,7 +67,7 @@ GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 destin
     const u32 self = self_object_015(game.rt, game.ctx, frame.at(0x10u), self_handle, 0x088447E8u, 0x08844634u, text_08C9C948);
     const u32 key = held_value_015(game.rt, game.ctx, holder, text_08C9C908);
     const Ptr<Object_08844D1C_record> record = func_08893D38(game, self, key);
-    func_08A98C1C(game, &vector, 3u);
+    ArrayObject_make(game, &vector, 3u);
     for (u32 i = 0u; i < 3u; ++i) {
         const u32 temporary = frame.at(0xCu - i * 4u);
         const u32 data = word(game, vector + 0x14u);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 destin
         if (element != temporary) gt_core_holder_reset(game, element, word(game, temporary));
         gt_core_holder_destroy(game, temporary);
     }
-    func_08A98C1C(game, &result, 2u);
+    ArrayObject_make(game, &result, 2u);
     const u32 first = word(game, result + 0x14u);
     if (first != address_of(vector)) gt_core_holder_reset(game, first, vector);
     const u32 second = word(game, result + 0x14u) + 4u;
@@ -95,10 +95,10 @@ GT_FUNCTION(0x08845694u, func_08845694, Void, (Game &game, Ptr<u32> value, u32 c
     const Ptr<u32> output = value;
     const u32 source = condition;
     GT_FRAME(0x20u);
-    const Ptr<Object_08844BB8> object = func_08A5BC20(game, 0x1Cu, 4u);
+    const Ptr<Object_08844BB8> object = allocate_memory(game, 0x1Cu, 4u);
     func_088455D4(game, object, source);
     put(game, frame.at(0u), object);
-    func_08A76AB4(game, output, frame.at(0u));
+    Holder_copy(game, output, frame.at(0u));
 }
 
 // Flag attribute (getter 0x088D47D4, setter 0x088D47DC) of the object of `self_handle` (object_handle): with count (a2) > 0 sets it

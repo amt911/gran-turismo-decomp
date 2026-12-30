@@ -90,8 +90,8 @@ GT_FUNCTION(0x08A1F8FCu, MAX_LAPTIME1000_GetMoneyString, Void, (Game &game, u32 
     }
     GT_LOCAL(u32, string, 4u);
     GT_LOCAL(u32, holder, 8u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&string), &text, frame.at(1u));
-    func_08A6D2D4(game, &holder, &string);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&string), &text, frame.at(1u));
+    StringObject_make(game, &holder, &string);
     if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
     gt_core_holder_destroy(game, &holder);
     const u32 characters = string;
@@ -99,8 +99,8 @@ GT_FUNCTION(0x08A1F8FCu, MAX_LAPTIME1000_GetMoneyString, Void, (Game &game, u32 
     if (header == &g_08D74FD0) {  // the shared empty string is never released
         return;
     }
-    if (signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, header);
+    if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 

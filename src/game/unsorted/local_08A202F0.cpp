@@ -32,7 +32,7 @@ void delete_value28(Game &game, u32 object, u32 table, Release release_members) 
         release_members();
     }
     put(game, object, methods_08CD3638);
-    func_08A5BB84(game, object);
+    free_memory_2(game, object);
 }
 
 // Moves the object of a temporary holder into the target holder and destroys the temporary.
@@ -78,15 +78,15 @@ GT_FUNCTION(0x08A654E4u, func_08A654E4, Void, (Game &game, Ptr<Object_08A62518> 
     delete_value28(game, object, methods_08CD29A8, [&] {
         gt_core_holder_destroy(game, address_of(object->f18));
         func_08A75A88(game, object + 0xCu);
-        func_08A69D68(game, address_of(object->f8));
+        Symbol_release(game, address_of(object->f8));
     });
 }
 
 // Deletes a script value with members at +0x18, +0x14 and +0x8.
 GT_FUNCTION(0x08A658E4u, func_08A658E4, Void, (Game &game, Ptr<Object_08A625E8> object)) {
     delete_value28(game, object, methods_08CD2A48, [&] {
-        func_08A69D68(game, object + 0x18u);
-        func_08A69D68(game, object + 0x14u);
+        Symbol_release(game, object + 0x18u);
+        Symbol_release(game, object + 0x14u);
         func_08A75A88(game, address_of(object->f8));
     });
 }

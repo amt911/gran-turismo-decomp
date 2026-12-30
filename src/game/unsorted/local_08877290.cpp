@@ -33,12 +33,12 @@ u32 set_vtable_then_child(Game &game, u32 object, u32 vtable) {
 } // namespace
 
 // Builds the text in the frame, scales by the result of func_08B71EC8, notifies the child at +0xC found for self when the frame
-// count is positive, and drops the string reference; `parent` is passed on to func_08AB85F0.
+// count is positive, and drops the string reference; `parent` is passed on to Tokenizer_start.
 GT_FUNCTION(0x08877290u, func_08877290, Void, (Game &game, Ptr<Object_088756F0> self, u32 parent)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, text, 4u);
-    func_08AB85F0(game, &text, parent);
-    const Ptr<u8> value = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
+    Tokenizer_start(game, &text, parent);
+    const Ptr<u8> value = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     const u64 wide = func_08B77BF4(game, value);
     const float scale = func_08B71EC8(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32));
     const s32 count = static_cast<s32>(text.f8);
@@ -49,8 +49,8 @@ GT_FUNCTION(0x08877290u, func_08877290, Void, (Game &game, Ptr<Object_088756F0> 
     const u32 data = text.f0;
     const u32 representation = data - 0xCu;
     if (representation == data_08D75298) return;
-    const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-    if (remaining <= 0) func_08B93554(game, representation);
+    const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+    if (remaining <= 0) free_memory_3(game, representation);
 }
 
 // Stores vtable 0x08CDB800u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.

@@ -76,7 +76,7 @@ GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<Object_0899AFCC> 
 
     gt_libc_page_heap_heap_lock(game, kMutexA);
     const Ptr<Object_089E8408_current> other = (self + (1u - self->f180.f0) * 12u + 0x160u) + 8u;
-    const u32 fresh = func_08A5BC20(game, 0x24u, 4u);
+    const u32 fresh = allocate_memory(game, 0x24u, 4u);
     func_08A1A720(game, fresh);
     local_8.f0 = fresh;
     gt_core_holder_copy_2(game, &local_C, &local_8);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<Object_0899AFCC> 
                 if (destination != source) gt_core_holder_reset(game, destination, source->f0);
             } else {
                 const Ptr<Object_08BF0C9C_1> begin = other->f0[0u];
-                const u32 element = func_08A5BC20(game, 0x24u, 4u);
+                const u32 element = allocate_memory(game, 0x24u, 4u);
                 func_08A1A720(game, element);
                 local_4.f0 = element;
                 const u32 destination = offset + begin;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<Object_0899AFCC> 
             local_18[1] = 0u;
             entry = func_08BF99BC(game, frame.at(0x24u), node, address_of(local_18[0]));
         }
-        const Ptr<Object_08C09730> block = static_cast<u32>(func_08B62344(game, 0xCu));
+        const Ptr<Object_08C09730> block = static_cast<u32>(operator_new(game, 0xCu));
         block->f0 = methods_08CCF8F8;
         block->f4 = 0x08C096B0u;
         block->f8 = 0u;
@@ -211,9 +211,9 @@ GT_FUNCTION(0x089E8964u, func_089E8964, Void, (Game &game, Ptr<Object_0899AFCC> 
         self->f160 = 16.0f;
         for (u32 i = 0; i < 6u; ++i) put(game, self + 0x168u + 4u * i, 0u);
         self->f180.f0 = 0u;
-        func_08A76AA0(game, self + 0x184u);
-        func_08A76AA0(game, self + 0x188u);
-        func_08A76AA0(game, self + 0x18Cu);
+        Holder_make_empty(game, self + 0x184u);
+        Holder_make_empty(game, self + 0x188u);
+        Holder_make_empty(game, self + 0x18Cu);
         func_08969188(game, self + 0x190u, &g_08CF6ED8);
         const u32 e0 = self->fE0;
         self->f1D4 = 0xFFFFFFFFu;
@@ -242,7 +242,7 @@ GT_FUNCTION(0x089E8964u, func_089E8964, Void, (Game &game, Ptr<Object_0899AFCC> 
 
 GT_FUNCTION(0x089E8C54u, func_089E8C54, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0899AFCC> object = func_08A5BC20(game, 0x1F0u, 0x4u);
+    const Ptr<Object_0899AFCC> object = allocate_memory(game, 0x1F0u, 0x4u);
     func_089E8ADC(game, object);
     put(game, frame.at(0u), object);
     func_0899AE08(game, out, frame.at(0u));

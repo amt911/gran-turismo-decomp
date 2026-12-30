@@ -129,14 +129,14 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
     // The cached money punctuation of the locale, built on first use.
     const Ptr<Object_08B64C80> locale = address_of(stream->f6C);
     put(game, ctype, func_08B64C80(game, locale));
-    const u32 facet_id = func_08B5C2B0(game, &g_08D77494);
+    const u32 facet_id = LocaleId_index_of(game, &g_08D77494);
     const Ptr<Object_08C61C54_locale_body> locale_body = word(game, word(game, frame.at(0x58u)) + 0x6Cu);
     put(game, frame.at(0x68u), 0u);
     put(game, frame.at(0x6Cu), 0u);
     const Ptr<Object_08C61C54_cache_slot> cache_slot = locale_body->fC + facet_id * 4u;
     Ptr<Object_08C61C54_facet> facet = cache_slot->f0;
     if (facet == 0u) {
-        const Ptr<Object_08C58EBC> created = func_08B62344(game, 0x44u);
+        const Ptr<Object_08C58EBC> created = operator_new(game, 0x44u);
         created->f0 = methods_08CDBAB8;
         created->f4 = 0u;
         created->f8 = 0u;

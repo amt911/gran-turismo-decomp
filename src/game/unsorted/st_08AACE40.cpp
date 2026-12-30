@@ -38,8 +38,8 @@ GT_FUNCTION(0x08AAECB0u, func_08AAECB0, Void, (Game &game, Ptr<u32> dest, Ptr<Ob
     auto release_element = [&](u32 data, u32 scratch) {
         const u32 block = data - 0xCu;
         if (block == kEmpty) return;
-        if (s32(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-        func_08B8542C(game, block);
+        if (s32(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+        String_free_block(game, block);
     };
 
     *dest = kEmpty + 0xCu;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08AAECB0u, func_08AAECB0, Void, (Game &game, Ptr<u32> dest, Ptr<Ob
         func_08B89054(game, pointer_cast<Object_08B89054>(dest), pointer_cast<Object_08B89054_1>(&element_slot));
         release_element(element_slot, frame.at(1u));
         gt_core_holder_destroy(game, &tail_slot);
-        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(dest), text_08CB39C8, 2u);
+        String_append_text(game, pointer_cast<Object_08BEED1C>(dest), text_08CB39C8, 2u);
     }
     func_08AAE224(game, last_slot, source);
     func_08B89054(game, pointer_cast<Object_08B89054>(dest), last_slot);
@@ -70,11 +70,11 @@ GT_FUNCTION(0x08AB47A0u, func_08AB47A0, Word, (Game &game, Ptr<Object_08AB3D8C> 
     const u32 sub = inner - 0xCu;
     self->f0 = methods_08CD4A58;
     if (sub != &g_08D74FD0) {
-        const s32 result = static_cast<s32>(func_08B60804(game, inner - 4u, 0xFFFFFFFFu));
-        if (result <= 0) func_08B8542C(game, sub);
+        const s32 result = static_cast<s32>(exchange_and_add(game, inner - 4u, 0xFFFFFFFFu));
+        if (result <= 0) String_free_block(game, sub);
     }
     func_08B1E9F0(game, address_of(self->f14));
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // object: if object and *object are set, calls the virtual slot +0x18 of *object with it and returns that call's result;

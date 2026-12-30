@@ -93,7 +93,7 @@ GT_FUNCTION(0x08968F98u, func_08968F98, Void, (Game &game, Ptr<Object_08968F98> 
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         gt_core_holder_destroy(game, address_of(self->f24));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 } // namespace gt::game

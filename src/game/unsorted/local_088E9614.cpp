@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A65444u, func_08A65444, Word, (Game &game, Ptr<Object_08A65444> 
     put_table(game, self, methods_08CD29A8);
     gt_core_holder_destroy(game, address_of(self->f18));
     func_08A75A88(game, self + 0xCu);
-    func_08A69D68(game, address_of(self->f8));
+    Symbol_release(game, address_of(self->f8));
     return put_table(game, self, methods_08CD3638);
 }
 
@@ -66,8 +66,8 @@ GT_FUNCTION(0x08A65444u, func_08A65444, Word, (Game &game, Ptr<Object_08A65444> 
 GT_FUNCTION(0x08A65844u, func_08A65844, Word, (Game &game, Ptr<Object_08A65844> self)) {
     GT_FRAME(0x10u);
     put_table(game, self, methods_08CD2A48);
-    func_08A69D68(game, self + 0x18u);
-    func_08A69D68(game, self + 0x14u);
+    Symbol_release(game, self + 0x18u);
+    Symbol_release(game, self + 0x14u);
     func_08A75A88(game, address_of(self->f8));
     return put_table(game, self, methods_08CD3638);
 }

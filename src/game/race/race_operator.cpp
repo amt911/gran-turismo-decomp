@@ -131,7 +131,7 @@ GT_FUNCTION(0x0885BE14u, RaceOperator_is_online, Word, (Game &game, Ptr<Object_0
 }
 
 // set_race_parameter(handle, index): func_088D4824(the member +0x7C of the data, index) unless index is 0
-// (the attribute handler func_08828494 passes 0 or the race parameter's index from 0x08846E50).
+// (the attribute handler MRaceOperator_race_parameter passes 0 or the race parameter's index from 0x08846E50).
 GT_FUNCTION(0x0885BE70u, RaceOperator_set_race_parameter, Void, (Game &game, Ptr<Object_0885BE70> handle, Ptr<Object_0885BE70_1> index)) {
     if (index == 0u) return;
     func_088D4824(game, handle->f0->f7C, index);

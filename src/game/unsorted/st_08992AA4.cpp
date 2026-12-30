@@ -45,7 +45,7 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     }
     put(game, frame.at(0x20u), 0u);  // the saved state, stored on both paths
     if ((owner->f138 & 2u) != 0u) put(game, frame.at(0x20u), func_08B3544C(game));
-    func_08B85EB8(game, frame.at(4u), text_08CA4EF8, frame.at(1u));
+    String_from_text(game, frame.at(4u), text_08CA4EF8, frame.at(1u));
     const Ptr<Object_08838DA8_1> chars = *text;
     const Ptr<Object_08838DA8_1> other_chars = word(game, frame.at(4u));
     const u32 length = word(game, chars - 0xCu);
@@ -56,8 +56,8 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     const u32 order = gt_libc_memcmp(game, chars, other_chars, other_length < length ? other_length : length);
     if (order != 0u) comparison = order;
     const u32 other_header = other_chars - 0xCu;
-    if (other_header != &g_08D74FD0 && signed_of(func_08B60804(game, other_chars - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, other_header);
+    if (other_header != &g_08D74FD0 && signed_of(exchange_and_add(game, other_chars - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, other_header);
     }
     u32 temporary;
     if (comparison == 0u) {

@@ -739,7 +739,7 @@ NEWMAIN251(0x08C7759Cu, func_08C7759C, Word);
 //
 // Written (registered at the end of this file): func_088C22C8 (per-frame state update), func_088FD508 (installs a counted pair and
 // a delegate), func_0891ABC4 (steering floats), func_089B1874 (merges two pointer lists and writes the merged order into the
-// caller's vector), func_08A2BDF0 (formats one string per entry of a 0x40-byte block into a shared object's vector and hands that
+// caller's vector), MSystemUtility_getLoadedModuleList (formats one string per entry of a 0x40-byte block into a shared object's vector and hands that
 // object to the caller's out parameter).
 //
 // The roles below come from the accesses, not from the game: `self` is a0, `state` / `entry` / `member` a fixed object reached

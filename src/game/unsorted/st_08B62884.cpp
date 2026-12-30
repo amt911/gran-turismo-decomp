@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B62884u, func_08B62884, Word, (Game &game, Ptr<Object_08B6259C> 
 // to the table). v0 = that item.
 GT_FUNCTION(0x08B64C80u, func_08B64C80, Word, (Game &game, Ptr<Object_08B64C80> object)) {
     GT_FRAME(0x10u);
-    const u32 index = func_08B5C2B0(game, &g_08D721D4);
+    const u32 index = LocaleId_index_of(game, &g_08D721D4);
     const Ptr<Object_08B64C80_descriptor> descriptor = object->f0;
     const Ptr<u32> table = descriptor->f4;
     return table[index];
@@ -54,17 +54,17 @@ GT_FUNCTION(0x08B64F08u, func_08B64F08, Void, (Game &game, Ptr<Object_08B64CD0> 
         func_08B61BC8(game, address_of(object->f8));
         if (object->fC != 0u) {
             const u32 pointer = object->f18;
-            if (pointer != 0u) func_08B61FC0(game, pointer);
+            if (pointer != 0u) operator_delete_array(game, pointer);
         }
         func_08B5C280(game, address_of(object->f0));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Calls 0x08B60804(0x08D72B98, 1) and returns its result plus 4.
 GT_FUNCTION(0x08B655C4u, func_08B655C4, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return func_08B60804(game, &g_08D72B98, 1u) + 4u;
+    return exchange_and_add(game, &g_08D72B98, 1u) + 4u;
 }
 
 // (a0, high_word): returns the pair v0 = a0, v1 = a3 = high_word & 0x7FFFFFFF.

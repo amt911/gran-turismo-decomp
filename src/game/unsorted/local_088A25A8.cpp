@@ -81,7 +81,7 @@ GT_FUNCTION(0x08963814u, func_08963814, Void, (Game &game, Ptr<Object_08963814> 
         local_0 = text;
         retain_block(game, weak);
         retain_block(game, weak);
-        const Ptr<Object_08963814_block> block = static_cast<u32>(func_08B62344(game, 0x18u));
+        const Ptr<Object_08963814_block> block = static_cast<u32>(operator_new(game, 0x18u));
         block->f4 = 1u;
         block->f0 = kControlVtable;
         block->f8 = 1u;

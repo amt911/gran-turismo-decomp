@@ -32,7 +32,7 @@ GT_FUNCTION(0x0883F508u, func_0883F508, Void, (Game &game, Ptr<u32> self, Ptr<Ob
     visible.set(2u, count);
     if (static_cast<s32>(count) <= 0) count = func_08931784(game, pointer_cast<Object_08931784>(source));
     visible.set(2u, count);
-    func_08A98C1C(game, self, count);
+    ArrayObject_make(game, self, count);
     if (count == 0u) return;
     // Both arrays are stack allocations below the frame, sized by the count.
     const Ptr<Object_0884CC18_1> pairs = frame.alloca_bytes(count * 8u, 0x1Eu, 4u);

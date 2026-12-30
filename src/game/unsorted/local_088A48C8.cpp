@@ -24,11 +24,11 @@ u32 call_with_v0(Game &game, u32 target, u32 value, std::initializer_list<u32> a
 
 // 0x088A48C8 (self = a0): the destructor that follows func_088A3750. The vtable words go 0x08CC29A8 at self, 0x08CC2C30 at
 // self + 0x318 and 0x08CC2C4C at self + 0x31C (func_08A8420), then func_08BAE078 over the pair at self + 0x338 / +0x33C, the
-// object at self + 0x338 freed (func_08B35254) and func_08BAC238 over self + 0x32C / +0x330, that object freed too. The
+// object at self + 0x338 freed (gt_libc_free) and func_08BAC238 over self + 0x32C / +0x330, that object freed too. The
 // words become 0x08CC2A98 / 0x08CC2AB0, the owned object at self + 0x274 goes through its virtual slot 0 (with self + 0x270
 // as the argument) and both words are cleared. Then the vtable words 0x08CC2CB8 / 0x08CC2DDC at self + 0x20/+0x24 and two
 // runs of four virtual slots 0 (at self + 0x158 downwards by 0x10 and at self + 0x118 downwards by 0x1C), the words
-// 0x08CBF428 / 0x08CC16A0 / 0x08CC2AD8 and func_088A7548(self + 8); finally 0x08CC2AE8 at self and func_08B64654(self).
+// 0x08CBF428 / 0x08CC16A0 / 0x08CC2AD8 and func_088A7548(self + 8); finally 0x08CC2AE8 at self and operator_delete(self).
 // v0 is that last call's.
 GT_FUNCTION(0x088A48C8u, func_088A48C8, Void, (Game &game, Ptr<Object_088A3654> self)) {
     GT_FRAME(0x30u);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x088A48C8u, func_088A48C8, Void, (Game &game, Ptr<Object_088A3654> 
     self->f10 = methods_08CC2AD8;  // the delay slot of the next call
     func_088A7548(game, address_of(self->f8));
     self->f0[0u] = methods_08CC2AE8;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

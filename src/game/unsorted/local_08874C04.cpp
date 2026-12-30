@@ -61,7 +61,7 @@ GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> 
     const Ptr<Object_08B99268> member = address_of(self->f14);
 
     if ((u16_at(game, member->f0 + 0x26u) & 1u) != 0u) {
-        const Ptr<Object_08B973D0> object = static_cast<u32>(func_08B62344(game, 0x68u));
+        const Ptr<Object_08B973D0> object = static_cast<u32>(operator_new(game, 0x68u));
         object->f0 = pointer_cast<Object_08B973E0_table>(methods_08CBFB30);
         object->f4 = 0u;
         object->f8 = 0u;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> 
         object->f0 = pointer_cast<Object_08B973E0_table>(methods_08CBFAF0);
         object->f24 = bits & ~0x10000u;
         holder[0] = object;
-        const Ptr<Object_08B977DC> control = static_cast<u32>(func_08B62344(game, 0x10u));
+        const Ptr<Object_08B977DC> control = static_cast<u32>(operator_new(game, 0x10u));
         control->f0 = methods_08CBFBB0;
         control->f4 = 1u;
         control->fC = object;
@@ -196,9 +196,9 @@ GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> 
                 u32 value = 0u;
                 if (holder != 0u) {
                     const Ptr<Object_08ACD404_1> mutex = address_of(holder->f6C);
-                    func_08B34888(game, mutex);
+                    RecursiveLock_acquire(game, mutex);
                     value = func_08B2CB18(game, address_of(holder->f8), wanted, 0x80u);
-                    func_08B34B24(game, mutex);
+                    RecursiveLock_release(game, mutex);
                     const Ptr<Object_088AFBA4_owner_v2> control = source->f4;
                     const Ptr<Object_08BBD3B4> object = source->f0;
                     retain(game, control);
@@ -206,7 +206,7 @@ GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> 
                     retain(game, control);
                     retain(game, control);
 
-                    const Ptr<Object_08BAEEBC> node = static_cast<u32>(func_08B62344(game, 0x18u));
+                    const Ptr<Object_08BAEEBC> node = static_cast<u32>(operator_new(game, 0x18u));
                     node->f4 = 1u;
                     node->f0 = methods_08CC2F90;
                     node->fC = value;
@@ -218,11 +218,11 @@ GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> 
                     release(game, control);
                     if (pair_frame[1] == 0u) {
                         const Ptr<Object_08ACD404_1> mutex2 = address_of(object->f6C);
-                        func_08B34888(game, mutex2);
+                        RecursiveLock_acquire(game, mutex2);
                         func_08B2CE7C(game, address_of(object->f8), value);
                         const u32 used = func_08B2D1A8(game, address_of(object->f8));
                         if (used == object->f68) func_08B34CA0(game, mutex2);
-                        func_08B34B24(game, mutex2);
+                        RecursiveLock_release(game, mutex2);
                     }
                     release(game, control);
                     func_08B8E380(game, address_of(pair_frame[1]), value, value);

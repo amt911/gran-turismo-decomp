@@ -35,17 +35,17 @@ u32 manager_at(Game &game, const Frame &frame, u32 slot) {
 void register_entry(Game &game, const Frame &frame, u32 manager_slot, u32 name_slot, u32 name, u32 value_slot, u32 value, u32 wrapper_slot, u32 vtable, u32 priority) {
     const u32 manager = manager_at(game, frame, manager_slot);
     const u32 pointer_slot = value_slot + 4u;
-    func_08A69B3C(game, frame.at(name_slot), name);
-    const u32 entry = func_08A5BC20(game, 0x38u, 4u);
-    func_08A69B3C(game, frame.at(value_slot), value);
+    Symbol_from_text(game, frame.at(name_slot), name);
+    const u32 entry = allocate_memory(game, 0x38u, 4u);
+    Symbol_from_text(game, frame.at(value_slot), value);
     func_08A52660(game, entry, frame.at(value_slot));
-    func_08A69D68(game, frame.at(value_slot));
+    Symbol_release(game, frame.at(value_slot));
     put(game, entry, vtable);
     put(game, frame.at(pointer_slot), entry);
-    func_08A52AB0(game, frame.at(wrapper_slot), frame.at(pointer_slot));
+    Holder_copy_6(game, frame.at(wrapper_slot), frame.at(pointer_slot));
     func_08A535A4(game, manager, frame.at(name_slot), frame.at(wrapper_slot), 0xFFFFFFFFu, priority);
     gt_core_holder_destroy(game, frame.at(wrapper_slot));
-    func_08A69D68(game, frame.at(name_slot));
+    Symbol_release(game, frame.at(name_slot));
 }
 
 } // namespace
@@ -75,10 +75,10 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x17Cu);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x16Cu);
         const u32 pointer_slot = 0x12Cu - 0xB4u;
-        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0xAu);
         put(game, frame.at(pointer_slot), entry);
-        func_08A52AB0(game, frame.at(0x12Cu), frame.at(pointer_slot));
+        Holder_copy_6(game, frame.at(0x12Cu), frame.at(pointer_slot));
         func_08B86BE8(game, manager, text_08C97EE0, frame.at(0x12Cu), 0xFFFFFFFFu, 0u);
         gt_core_holder_destroy(game, frame.at(0x12Cu));
     }
@@ -103,10 +103,10 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x17Cu);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x170u);
         const u32 pointer_slot = 0xF0u - 0xB4u;
-        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0xAu);
         put(game, frame.at(pointer_slot), entry);
-        func_08A52AB0(game, frame.at(0xF0u), frame.at(pointer_slot));
+        Holder_copy_6(game, frame.at(0xF0u), frame.at(pointer_slot));
         func_08B86BE8(game, manager, text_08C97EE0, frame.at(0xF0u), 0xFFFFFFFFu, 0u);
         gt_core_holder_destroy(game, frame.at(0xF0u));
     }
@@ -114,10 +114,10 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x17Cu);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x170u);
         const u32 pointer_slot = 0xECu - 0xB4u;
-        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0xAu);
         put(game, frame.at(pointer_slot), entry);
-        func_08A52AB0(game, frame.at(0xECu), frame.at(pointer_slot));
+        Holder_copy_6(game, frame.at(0xECu), frame.at(pointer_slot));
         func_08B86BE8(game, manager, text_08C97F04, frame.at(0xECu), 0xFFFFFFFFu, 0xF0u);
         gt_core_holder_destroy(game, frame.at(0xECu));
     }
@@ -142,10 +142,10 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x16Cu);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x168u);
         const u32 pointer_slot = 0xC0u - 0xB4u;
-        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0x5Au);
         put(game, frame.at(pointer_slot), entry);
-        func_08A52AB0(game, frame.at(0xC0u), frame.at(pointer_slot));
+        Holder_copy_6(game, frame.at(0xC0u), frame.at(pointer_slot));
         func_08B86BE8(game, manager, text_08C97E48, frame.at(0xC0u), 0xFFFFFFFFu, 0u);
         gt_core_holder_destroy(game, frame.at(0xC0u));
     }
@@ -153,10 +153,10 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x170u);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x168u);
         const u32 pointer_slot = 0xBCu - 0xB4u;
-        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0x5Au);
         put(game, frame.at(pointer_slot), entry);
-        func_08A52AB0(game, frame.at(0xBCu), frame.at(pointer_slot));
+        Holder_copy_6(game, frame.at(0xBCu), frame.at(pointer_slot));
         func_08B86BE8(game, manager, text_08C97E54, frame.at(0xBCu), 0xFFFFFFFFu, 0x5460u);
         gt_core_holder_destroy(game, frame.at(0xBCu));
     }
@@ -164,10 +164,10 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x174u);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x168u);
         const u32 pointer_slot = 0xB8u - 0xB4u;
-        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0x66u);
         put(game, frame.at(pointer_slot), entry);
-        func_08A52AB0(game, frame.at(0xB8u), frame.at(pointer_slot));
+        Holder_copy_6(game, frame.at(0xB8u), frame.at(pointer_slot));
         func_08B86BE8(game, manager, text_08C97F68, frame.at(0xB8u), 0xFFFFFFFFu, 0xFD20u);
         gt_core_holder_destroy(game, frame.at(0xB8u));
     }
@@ -175,10 +175,10 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x178u);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x168u);
         const u32 pointer_slot = 0xB4u - 0xB4u;
-        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0x5Au);
         put(game, frame.at(pointer_slot), entry);
-        func_08A52AB0(game, frame.at(0xB4u), frame.at(pointer_slot));
+        Holder_copy_6(game, frame.at(0xB4u), frame.at(pointer_slot));
         func_08B86BE8(game, manager, text_08C97DE4, frame.at(0xB4u), 0xFFFFFFFFu, 0x10050u);
         gt_core_holder_destroy(game, frame.at(0xB4u));
     }

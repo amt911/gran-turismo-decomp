@@ -42,12 +42,12 @@ GT_FUNCTION(0x08A29724u, func_08A29724, Word, (Game &game)) {
 GT_FUNCTION(0x08A2982Cu, func_08A2982C, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
-    func_08A69B3C(game, &local_0, text_08CABA2C);
-    const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
+    Symbol_from_text(game, &local_0, text_08CABA2C);
+    const Ptr<Object_08A7D4E4> block = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, block, &local_0.f0);
     put(game, frame.at(4u), block);
-    func_08A76AB4(game, self, frame.at(4u));
-    func_08A69D68(game, &local_0.f0);
+    Holder_copy(game, self, frame.at(4u));
+    Symbol_release(game, &local_0.f0);
     struct Pair {
         u32 name;
         u32 handler;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A2AA84u, func_08A2AA84, Word, (Game &game, Ptr<Object_08A2AA84> 
     GT_FRAME(0x10u);
     for (;;) {
         if ((result = func_08ACBA58(game, object)) != 0u) return result;
-        func_08B2E2B8(game, 0x3E8u);
+        sleep_microseconds(game, 0x3E8u);
         if (func_08B1A844(game) != 0u) break;
     }
     frame.close();

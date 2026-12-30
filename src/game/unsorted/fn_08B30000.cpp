@@ -24,11 +24,11 @@ namespace gt::game {
 using namespace structured;
 
 // 0x08B301C4 (a0 = an object with a state byte at +4, a lock at +0x8FC and a handle at +0x12A8): func_08B30110(a0)
-// first; with the byte at +4 set, the func_08B2E0B0 / func_08B35214 / func_08B344E0 lock sequence, func_08C7AE88,
-// func_08B2F17C(0x1800, 1) stored at 0x08D69164, func_08B3457C, and func_08B2E0A4 — which takes the *older*
+// first; with the byte at +4 set, the func_08B2E0B0 / func_08B35214 / gt_libc_page_heap_heap_lock lock sequence, func_08C7AE88,
+// func_08B2F17C(0x1800, 1) stored at 0x08D69164, gt_libc_page_heap_heap_unlock, and func_08B2E0A4 — which takes the *older*
 // answer, the delay slot's `move s1, v0` runs before func_08B35214 (the trap this body keeps). Then the lock at
 // +0x8FC, func_08B2F548(a0), the handle -1, and the byte at +4 and the word at +0x14 cleared. Ends in a tail call
-// of func_08B3457C(lock).
+// of gt_libc_page_heap_heap_unlock(lock).
 GT_FUNCTION(0x08B301C4u, func_08B301C4, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
     {
         GT_FRAME(0x20u);
@@ -372,11 +372,11 @@ GT_FUNCTION(0x08B31990u, func_08B31990, Word, (Game &game)) {
 GT_FUNCTION(0x08B319A4u, func_08B319A4, Word, (Game &game)) {
     constexpr u32 kNetMode = &g_08D69168; return word(game, kNetMode) == 1u ? 1u : 0u; }
 
-// func_08B319B8(this, flag): with flag, the 9 bytes +0xC.. cleared and func_08B7C830(this + 0xC, flag, 9) (tail call).
+// func_08B319B8(this, flag): with flag, the 9 bytes +0xC.. cleared and libc_strncpy(this + 0xC, flag, 9) (tail call).
 GT_FUNCTION(0x08B319B8u, func_08B319B8, Void, (Game &game, Ptr<Object_08B319B8> self, Ptr<u8> src)) {
     if (src == 0u) return;
     for (u32 k = 0u; k < 9u; ++k) self->fC[k] = 0u;
-    func_08B7C830(game, address_of(self->fC[0u]), src, 9u);
+    libc_strncpy(game, address_of(self->fC[0u]), src, 9u);
 }
 
 // 0x08B319FC: an import status (platform::net_adhocctl_get_state(sp)) maps to 0 (anything but 0x80410B08 on failure, a zero word), 3 (0x80410B08)
@@ -451,7 +451,7 @@ GT_FUNCTION(0x08B32598u, func_08B32598, Void, (Game &game, Ptr<Object_08B31950> 
         func_08B31918(game, address_of(self->f18));
         self->f0 = methods_08CDA7A8;
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // 0x212 (0x08B327AC, a0 = object, a1 = a kind): a repeat of the kind recorded at 0x08D69168 answers 1 at once; otherwise
@@ -548,7 +548,7 @@ GT_FUNCTION(0x08B32A6Cu, func_08B32A6C, Void, (Game &)) {
 // Type 0x48 has its own handler; the rest take the general one.
 GT_FUNCTION(0x08B32A74u, func_08B32A74, Word, (Game &game, u32 type, Ptr<u8> dst, u32 count)) {
     if (type == 0x48u) {
-        return static_cast<u32>(func_08B7C830(game, dst, text_08CB54B8, count));
+        return static_cast<u32>(libc_strncpy(game, dst, text_08CB54B8, count));
     } else {
         return func_08B219A0(game, type, dst, count);
     }
@@ -570,7 +570,7 @@ GT_FUNCTION(0x08B32B28u, func_08B32B28, Void, (Game &game, Ptr<Object_08B32A98> 
         GT_FRAME(0x10u);
         func_08B22D14(game, pointer_cast<Object_08B22C04>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08B32D94u, func_08B32D94, Word, (Game &)) {
@@ -611,7 +611,7 @@ GT_FUNCTION(0x08B32F9Cu, func_08B32F9C, Void, (Game &game, Ptr<Object_08B32EC4> 
         func_08B34DA0(game);
         func_08B219C0(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_08B32FDC(this, source) -> this: a request {3, 18, the 24-bit id +0xC} with the pair {2, byte
@@ -768,7 +768,7 @@ GT_FUNCTION(0x08B335BCu, func_08B335BC, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         func_08B1A76C(game, self);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_08B335F0() -> 1: func_08B2E064() while func_08C7B128(32) is non-zero.

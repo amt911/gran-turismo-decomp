@@ -53,10 +53,10 @@ using namespace st_08A89EB0;
 // Builds a 0x18-byte object from `source` and hands a pointer to the block (not the constructor's result) to 0x08A76AB4.
 GT_FUNCTION(0x08A89EB0u, func_08A89EB0, Word, (Game &game, Ptr<u32> self, u32 source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A89B20> block = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08A89B20> block = allocate_memory(game, 0x18u, 4u);
     func_08A89D64(game, block, source);
     put(game, frame.at(0u), block);
-    return func_08A76AB4(game, self, frame.at(0u));
+    return Holder_copy(game, self, frame.at(0u));
 }
 
 // Sets up the object: queries its name (virtual +0x108), takes a new weak reference at +0x38, registers its handlers and then
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A8BD64u, func_08A8BD64, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 name_slot = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 query = table->f108;
-    func_08B85EB8(game, name_slot, text_08CB1C58, frame.at(1u));
+    String_from_text(game, name_slot, text_08CB1C58, frame.at(1u));
     call_address(game, query, {self, name_slot});
 
     const u32 chars = word(game, name_slot);
@@ -131,10 +131,10 @@ GT_FUNCTION(0x08A8DCB8u, func_08A8DCB8, Void, (Game &game, Ptr<Object_08A8C628> 
     }
     const Ptr<u32> text = address_of(self->f74);
     const u32 old_copy = frame.at(0xCu);
-    func_08B88F44(game, old_copy, text);
+    String_copy(game, old_copy, text);
     Ptr<Object_08A8DCB8_object> object = source_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08B855E0(game, text, address_of(object->f10));
+    String_assign(game, text, address_of(object->f10));
 
     const Ptr<Object_08838DA8_1> new_chars = *text;
     const Ptr<Object_08838DA8_1> old_chars = word(game, old_copy);
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08A91F88u, func_08A91F88, Word, (Game &game, Ptr<Object_08A91914> 
     }
     func_08AABA8C(game, address_of(stream), table_08CB1F10);
     const Ptr<u32> built = func_08AAB540(game, &stream);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(result), built);
+    String_copy(game, pointer_cast<Object_08B88F44>(result), built);
     release_string_100(game.rt, game.ctx, stream, frame.at(0u));
     return result;
 }
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08A91F88u, func_08A91F88, Word, (Game &game, Ptr<Object_08A91914> 
 // Builds a 0x28-byte object from `source` and hands a pointer to the block (not the constructor's result) to 0x08A71E10.
 GT_FUNCTION(0x08A940BCu, func_08A940BC, Word, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A93698> block = func_08A5BC20(game, 0x28u, 4u);
+    const Ptr<Object_08A93698> block = allocate_memory(game, 0x28u, 4u);
     // The allocator leaves 0 in the third argument register.
     func_08A93D24(game, block, source);
     put(game, frame.at(0u), block);
@@ -226,7 +226,7 @@ GT_FUNCTION(0x08A94FECu, func_08A94FEC, Word, (Game &game, Ptr<u32> self, u32 va
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08AA8168_2, holder, 4u);
     local_0 = value;
-    func_08A76AAC(game, address_of(holder), address_of(local_0));
+    Holder_copy_2(game, address_of(holder), address_of(local_0));
     func_08AA8168(game, self, third, &holder);
     gt_core_holder_destroy(game, &holder.f0);
     return self;

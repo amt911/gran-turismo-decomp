@@ -28,7 +28,7 @@ GT_FUNCTION(0x08BA5748u, func_08BA5748, Void, (Game &game, Ptr<Object_08BA5388> 
     const Ptr<u8> inner = pointer_cast<u8>(object->f50.f0);
     if (inner != 0u) gt_libc_free(game, inner);
     object->f0 = pointer_cast<Object_08BA53E8_table>(methods_08CC1238);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // When bit 0 of the halfword at object+0xE is clear, calls 0x08AF802C(object) and tail-calls a2(first, result); otherwise returns.
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08BA8B74u, func_08BA8B74, Void, (Game &game, Ptr<Object_088870B8> 
     const Ptr<Object_08BA7AC8> owned = pointer_cast<Object_08BA7AC8>(self->f8.f0);
     if (owned != 0u) gt_libc_free(game, owned);
     self->f0 = methods_08CBF518;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Stores three values and the two words of `pair` into the first five fields of `self`, the two words in swapped order.

@@ -73,23 +73,23 @@ static void assign_looked_up_string_009(Game &game, u32 value, u32 script_contex
     gt_core_holder_destroy(game, &holder);
     if (characters == 0u) {
         GT_LOCAL(u32, empty, 4u);
-        func_08A76AAC(game, address_of(empty), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(empty), &g_08CF6ED8);
         if (out != address_of(empty)) gt_core_holder_reset(game, out, empty);
         gt_core_holder_destroy(game, &empty);
         return;
     }
     GT_LOCAL(u32, text, 8u);
     GT_LOCAL(u32, object, 0xCu);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), characters, frame.at(1u));
-    func_08A6D2D4(game, &object, &text);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), characters, frame.at(1u));
+    StringObject_make(game, &object, &text);
     if (out != address_of(object)) gt_core_holder_reset(game, out, object);
     gt_core_holder_destroy(game, &object);
     // Release the temporary string unless it is the shared empty one.
     const u32 data = text;
     const u32 header = data - 0xCu;
     if (header == &g_08D74FD0) return;
-    if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, header);
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -219,7 +219,7 @@ GT_FUNCTION(0x0882EE14u, MOrganizer_getCameraSubjectPosition, Word, (Game &game,
     const u32 values = frame.at(0xCu);
     func_08917F78(game, values, source, 0u);
     GT_LOCAL(u32, array, 8u);
-    func_08A98C1C(game, &array, 3u);
+    ArrayObject_make(game, &array, 3u);
     GT_LOCAL(u32, item, 0u);
     for (u32 i = 0u; i < 3u; ++i) {
         const Ptr<Object_0882EE14_body> body = array;

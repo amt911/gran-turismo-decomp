@@ -22,14 +22,14 @@ u32 notify(Game &game, const Frame &frame, u32 self, u32 arg, u32 member) {
     const u32 temp_arg = frame.at(0x64u);
     const u32 temp_self = frame.at(0x5Cu);
 
-    func_08A76AA0(game, args);
-    for (u32 slot = second; slot != frame.at(0x74u); slot += 4u) (void)func_08A76AA0(game, slot);
+    Holder_make_empty(game, args);
+    for (u32 slot = second; slot != frame.at(0x74u); slot += 4u) (void)Holder_make_empty(game, slot);
     put(game, frame.at(0x60u), arg);
-    func_08A76AAC(game, temp_arg, frame.at(0x60u));
+    Holder_copy_2(game, temp_arg, frame.at(0x60u));
     gt_core_holder_reset(game, second, word(game, temp_arg));
     gt_core_holder_destroy(game, temp_arg);
     put(game, frame.at(0x58u), self);
-    func_08A76AAC(game, temp_self, frame.at(0x58u));
+    Holder_copy_2(game, temp_self, frame.at(0x58u));
     gt_core_holder_reset(game, third, word(game, temp_self));
     gt_core_holder_destroy(game, temp_self);
 
@@ -95,25 +95,25 @@ GT_FUNCTION(0x089A81C4u, func_089A81C4, Void, (Game &game, Ptr<Object_089A6C20> 
     }
     {
         u32 temp = frame.at(0x0Cu);
-        func_08A76AAC(game, temp, kEmptyRefGlobal);
+        Holder_copy_2(game, temp, kEmptyRefGlobal);
         gt_core_holder_reset(game, self + 0x28u, word(game, temp));
         gt_core_holder_destroy(game, temp);
     }
     {
         u32 temp = frame.at(0x08u);
-        func_08A76AAC(game, temp, kEmptyRefGlobal);
+        Holder_copy_2(game, temp, kEmptyRefGlobal);
         gt_core_holder_reset(game, self + 0x2Cu, word(game, temp));
         gt_core_holder_destroy(game, temp);
     }
     {
         u32 temp = frame.at(0x04u);
-        func_08A76AAC(game, temp, kEmptyRefGlobal);
+        Holder_copy_2(game, temp, kEmptyRefGlobal);
         gt_core_holder_reset(game, self + 0x30u, word(game, temp));
         gt_core_holder_destroy(game, temp);
     }
     {
         u32 temp = frame.at(0x00u);
-        func_08A76AAC(game, temp, kEmptyRefGlobal);
+        Holder_copy_2(game, temp, kEmptyRefGlobal);
         gt_core_holder_reset(game, self + 0x34u, word(game, temp));
         gt_core_holder_destroy(game, temp);
     }

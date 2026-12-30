@@ -19,7 +19,7 @@ void vector_reserve(Game &game, u32 self, u32 count, u32 maximum, u32 shift, voi
                     void (*destroy)(Game &, u32, u32)) {
     GT_FRAME(0x30u);
     if (maximum < count) {
-        func_08B5ADDC(game, text_08C986E4);
+        throw_length_error(game, text_08C986E4);
         return;
     }
     const u32 begin = word(game, self);
@@ -28,13 +28,13 @@ void vector_reserve(Game &game, u32 self, u32 count, u32 maximum, u32 shift, voi
     const u32 end = word(game, self + 4u);
     const u32 bytes = count << shift;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> shift);
-    const u32 block = func_08A5BC20(game, bytes, 4u);
+    const u32 block = allocate_memory(game, bytes, 4u);
     copy(game, begin, end, block);
     const u32 old_begin = word(game, self);
     const u32 old_end = word(game, self + 4u);
     destroy(game, old_begin, old_end);
     const u32 old = word(game, self);
-    if (old != 0u) func_08A5BC54(game, old);
+    if (old != 0u) free_memory(game, old);
     put(game, self + 8u, block + bytes);
     put(game, self + 4u, block + (size << shift));
     put(game, self, block);

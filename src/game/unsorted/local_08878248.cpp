@@ -58,8 +58,8 @@ void release_tail(Game &game, u32 slot, u32 frame_slot) {
     if (header == data_08D75298) {
         return;
     }
-    const s32 released = static_cast<s32>(func_08B60804(game, value - 4u, 0xFFFFFFFFu));
-    if (released <= 0) func_08B93554(game, header);
+    const s32 released = static_cast<s32>(exchange_and_add(game, value - 4u, 0xFFFFFFFFu));
+    if (released <= 0) free_memory_3(game, header);
 }
 
 // Walks the children of a node (child pointers at +4, a list of extra words at +8, ended by a zero) and calls itself on
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, Ptr<Object_08878248> 
     GT_FRAME(0x30u);
     GT_LOCAL(Object_088755E4_2, pair_value, 0x10u);
     GT_LOCAL(Vector3, slot, 4u);
-    func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&pair_value), text);
+    Tokenizer_start(game, pointer_cast<Object_08AB85F0>(&pair_value), text);
     func_088755E4(game, owner, &slot.x, &pair_value, 3u);
     const u32 count = pair_value.f8;
     if (static_cast<s32>(count) >= 3) {
@@ -124,10 +124,10 @@ GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, Ptr<Object_08878248> 
 GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> owner, u32 text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_088755E4_2, slot, 4u);
-    func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&slot), text);
-    const Ptr<s8> first = func_08AB856C(game, &slot);
+    Tokenizer_start(game, pointer_cast<Object_08AB85F0>(&slot), text);
+    const Ptr<s8> first = Tokenizer_next_word(game, &slot);
     const u32 second = func_08B77BFC(game, first);
-    const Ptr<s8> third = func_08AB856C(game, &slot);
+    const Ptr<s8> third = Tokenizer_next_word(game, &slot);
     const u32 fourth = func_08B77BFC(game, third);
     if (static_cast<s32>(slot.f8) > 0) {
         func_0886CB54(game, owner->f0, fourth, second);
@@ -141,8 +141,8 @@ GT_FUNCTION(0x08879670u, func_08879670, Void, (Game &game, Ptr<Object_088756F0> 
     {
         GT_FRAME(0x30u);
         GT_LOCAL(Object_088755E4_2, slot, 4u);
-        func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&slot), text);
-        const Ptr<u8> found = func_08AB856C(game, &slot);
+        Tokenizer_start(game, pointer_cast<Object_08AB85F0>(&slot), text);
+        const Ptr<u8> found = Tokenizer_next_word(game, &slot);
         const u32 handle = func_088756F0(game, owner, 0u, found);
         if (handle != 0u) {
             const u32 result = func_0886A9A0(game, handle, 4u);
@@ -181,15 +181,15 @@ GT_FUNCTION(0x08A6FC50u, func_08A6FC50, Word, (Game &game, Ptr<Object_08A6BF88> 
     GT_LOCAL(u32, temp, 8u);
     const Ptr<u8> byte_address = table->f14 + index;
     func_08C24838(game, &text, 1u, sext(*byte_address, 8u), frame.at(1u));
-    func_08A6D2D4(game, &temp, &text.f0);
-    func_08A76ABC(game, destination, &temp);
+    StringObject_make(game, &temp, &text.f0);
+    Holder_copy_3(game, destination, &temp);
     gt_core_holder_destroy(game, &temp);
     const u32 data = text.f0;
     {
         const u32 representation = data - 0xCu;
         if (representation != &g_08D74FD0) {
-            const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-            if (remaining <= 0) func_08B8542C(game, representation);
+            const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+            if (remaining <= 0) String_free_block(game, representation);
         }
     }
     return destination;

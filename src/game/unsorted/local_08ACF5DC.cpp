@@ -95,7 +95,7 @@ GT_FUNCTION(0x08ACF5DCu, func_08ACF5DC, Void, (Game &game, Ptr<Object_08ACEFD4> 
 
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->fB8);
     const u32 records_end = self + 0x88u;
-    func_08B28DC4(game, lock);
+    LightMutex_delete_mutex(game, lock);
     if (records_end != 0u && records_end != lock) {
         u32 cursor = lock;
         u32 record = self + 0xC4u - kRecordSize;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08ACF5DCu, func_08ACF5DC, Void, (Game &game, Ptr<Object_08ACEFD4> 
         } while (cursor != records_end);
     }
     func_08ABCF2C(game, pointer_cast<Object_08ABCEB4>(self));
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

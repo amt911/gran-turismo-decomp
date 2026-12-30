@@ -20,20 +20,20 @@ namespace {
 void release_string(Game &game, u32 data) {
     const u32 rep = data - 12u;
     if (rep == &g_08D74FD0) return;  // the shared empty string
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
 }
 
 // Creates the object of `size` bytes for `self` (+0), then puts at self+4 the static object guarded by `guard`, built on first use.
 u32 make_singleton(Game &game, u32 self, u32 size, void (*init)(Game &, u32), u32 guard, u32 object, u32 vtable) {
-    const u32 created = static_cast<u32>(func_08B62344(game, size));
+    const u32 created = static_cast<u32>(operator_new(game, size));
     init(game, created);
     put(game, self, created);
     u32 result = (object + 0x8000u) & 0xFFFF0000u;  // what the address computation leaves in v0
     if (s8_at(game, guard) == 0) {
-        result = static_cast<u32>(func_08B6441C(game, guard));
+        result = static_cast<u32>(cxa_guard_acquire(game, guard));
         if (result != 0u) {
             put(game, object, vtable);
-            result = static_cast<u32>(func_08B64494(game, guard));
+            result = static_cast<u32>(cxa_guard_release(game, guard));
         }
     }
     put(game, self + 4u, object);

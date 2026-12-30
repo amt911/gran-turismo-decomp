@@ -42,7 +42,7 @@ GT_FUNCTION(0x088AB1F0u, func_088AB1F0, Void, (Game &game, Ptr<Object_088AB1F0> 
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     object->f0 = 0u;
     for (u32 offset = 0x4u; offset <= 0x1Cu; offset += 4u) put(game, object + offset, 0u);
-    func_08B28DCC(game, address_of(object->f20));
+    LightMutex_create(game, address_of(object->f20));
     object->f20.f28.f0 = 0xFFFFFFFFu;
     object->f2DC = 0u;
     for (u32 offset = 0x4Cu; offset <= 0x58u; offset += 4u) put(game, object + offset, 0u);
@@ -110,14 +110,14 @@ GT_FUNCTION(0x088B0754u, func_088B0754, Void, (Game &game, Ptr<Object_088B0754> 
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
         const Ptr<Object_08B9355C> base = address_of(self->f8);
-        func_08B34888(game, address_of(self->f20));
+        RecursiveLock_acquire(game, address_of(self->f20));
         func_08B9355C(game, base, base->f8);
         base->f10 = self + 0xCu;
         base->f14 = 0u;
         base->fC = self + 0xCu;
         base->f8 = 0u;
     }
-    func_08B34B24(game, address_of(self->f20));
+    RecursiveLock_release(game, address_of(self->f20));
 }
 
 // Replaces the shared text of the object a0 with the shared empty text, or builds it from a1 (0x088B04F4 / 0x08B957D8, releasing the
@@ -136,7 +136,7 @@ GT_FUNCTION(0x088B0AA0u, func_088B0AA0, Void, (Game &game, Ptr<Object_088B0AA0> 
     const u32 block = word(game, frame.at(4u));
     const u32 header = block - 0xCu;
     if (header != kEmptyText) {
-        if (signed_of(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, header);
+        if (signed_of(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, header);
     }
     Ptr<Object_08838DA8_1> text = self->f0;
     if (signed_of(word(game, text - 4u)) >= 0) {
@@ -198,7 +198,7 @@ GT_FUNCTION(0x088B1938u, func_088B1938, Void, (Game &game, Ptr<Object_088984E4> 
         self->f4 = 0u;
         self->f0 = pointer_cast<Object_08898570_vtable>(methods_08CC3138);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

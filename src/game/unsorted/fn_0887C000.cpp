@@ -501,7 +501,7 @@ GT_FUNCTION(0x0887D4E4u, func_0887D4E4, Void, (Game &game, Ptr<Object_0887D38C> 
 // count is re-read on every pass). Then it walks the container a0[0x50] by index (its virtual slot 0xC is
 // the count): an element whose virtual slot 0x18 answers 0 is skipped, otherwise the element is matched by
 // func_08B7B8C4 against the seven words copied from D_08C8984C (+0x18 down to +0) using the element's
-// virtual slots 0x10 and 0x14. The index of the match decides what is built from func_08B62344(0x7C or
+// virtual slots 0x10 and 0x14. The index of the match decides what is built from operator_new(0x7C or
 // 0x78) and the element's a0[0x60], and the result is released with func_0886ADEC(cell, 1); a match on 1 or
 // 3 also runs func_0886A9A0(cell, 3), func_08BA415C, func_08884720 and writes 0x90 at +0xC of the answer.
 // No match falls through. v0 is the last call's result (the container's slot-0xC count on exit).
@@ -547,7 +547,7 @@ GT_FUNCTION(0x0887D6FCu, func_0887D6FC, Void, (Game &game, Ptr<Object_0887D38C> 
         }
         if (matched == 5 || matched == 6) {
             const Ptr<Object_0886AF24> size = self->f60;  // read before the cell is made, as the original does
-            const Ptr<Object_0887E240> cell = static_cast<u32>(func_08B62344(game, 0x78u));
+            const Ptr<Object_0887E240> cell = static_cast<u32>(operator_new(game, 0x78u));
             if (matched == 5) {
                 func_0887E750(game, cell, second, size);
             } else {
@@ -559,7 +559,7 @@ GT_FUNCTION(0x0887D6FCu, func_0887D6FC, Void, (Game &game, Ptr<Object_0887D38C> 
         }
         if (matched == 1 || matched == 3) {
             const Ptr<Object_0886AF24> size = self->f60;
-            const Ptr<Object_0887F704> cell = static_cast<u32>(func_08B62344(game, 0x7Cu));
+            const Ptr<Object_0887F704> cell = static_cast<u32>(operator_new(game, 0x7Cu));
             if (matched == 1) {
                 func_0887FFBC(game, cell, second, size);
             } else {
@@ -587,7 +587,7 @@ GT_FUNCTION(0x0887DD3Cu, func_0887DD3C, Void, (Game &game, Ptr<Object_0887DD3C> 
     GT_FRAME(0x20u);
     self->f50 = 0u;
     self->f54 = 0u;
-    const Ptr<Object_08BA3B84> first = static_cast<u32>(func_08B62344(game, 0x28u));
+    const Ptr<Object_08BA3B84> first = static_cast<u32>(operator_new(game, 0x28u));
     first->f0 = pointer_cast<Object_08BA3BA4_vtable>(methods_08CC0F88);
     first->f4 = 0u;
     first->f8 = 0u;
@@ -600,7 +600,7 @@ GT_FUNCTION(0x0887DD3Cu, func_0887DD3C, Void, (Game &game, Ptr<Object_0887DD3C> 
     put8(game, first + 0x25u, 0u);
     first->f24 &= ~0x10000u;
     self->f58 = first;
-    const Ptr<Object_08BA3C2C> second = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08BA3C2C> second = static_cast<u32>(operator_new(game, 0x10u));
     second->f0 = methods_08CC0FC8;
     second->f4 = 1u;
     second->f8 = 1u;
@@ -879,8 +879,8 @@ GT_FUNCTION(0x0887F184u, func_0887F184, Void, (Game &game, Ptr<Object_08875418_1
             const u32 value = local_18.f0;
             const u32 object = value - 0xCu;
             if (object != data_08D75298 &&
-                static_cast<s32>(func_08B60804(game, value - 0x4u, 0xFFFFFFFFu)) <= 0) {
-                func_08B93554(game, object);
+                static_cast<s32>(exchange_and_add(game, value - 0x4u, 0xFFFFFFFFu)) <= 0) {
+                free_memory_3(game, object);
             }
         } else {
             func_08B7B8C4(game, signature, text_08CA03B0);
@@ -941,7 +941,7 @@ GT_FUNCTION(0x0887F458u, func_0887F458, Word, (Game &game, Ptr<Object_08875418_1
 // 0x0887F704 (a0 = an object): a destructor. Vtable 0x08CC11C8 at +0 and 0x08CC1204 at +0x70 (in the delay slot of
 // the first call); func_0886AA0C releases the members 5, 2, 4, 6 and 3 in that order; the member pointer at +0x78
 // goes through its virtual 0 with the word at +0x74 and both words are cleared; vtable 0x08CC1180 at +0x70,
-// func_0886A858(a0), and the work ends in a tail call of func_08B64654(a0).
+// func_0886A858(a0), and the work ends in a tail call of operator_delete(a0).
 GT_FUNCTION(0x0887F704u, func_0887F704, Void, (Game &game, Ptr<Object_0887F704> self)) {
     const Ptr<Object_0887F704_member_cell> member_cell = address_of(self->f74);  // the original keeps this in $s1 and reads the member at +4 of it
     {
@@ -962,7 +962,7 @@ GT_FUNCTION(0x0887F704u, func_0887F704, Void, (Game &game, Ptr<Object_0887F704> 
         self->f70 = methods_08CC1180;
         func_0886A858(game, pointer_cast<Object_08854CAC>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_08869E60 with other constants:

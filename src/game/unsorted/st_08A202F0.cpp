@@ -190,9 +190,9 @@ GT_FUNCTION(0x08A21AB4u, func_08A21AB4, Void, (Game &game, Ptr<Object_08A2150C> 
         GT_FRAME(0x10u);
         self->f0 = methods_08CD0808;
         func_08A2159C(game, self);
-        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+        SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Sets up the object at a0: its text (format 0x08CAA91C), the handle at +0x38 and five callback registrations.

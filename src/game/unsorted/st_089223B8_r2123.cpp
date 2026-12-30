@@ -41,7 +41,7 @@ GT_FUNCTION(0x0892C4B8u, func_0892C4B8, Void, (Game &game, Ptr<Object_088A3710_1
 
     const u64 first = func_0892F95C(game, source, 0x19u, option);
     if (first != ~u64{0}) {
-        const Ptr<Object_089364AC> context = func_089363FC(game);
+        const Ptr<Object_089364AC> context = SpecDB_instance(game);
         func_08936584(game, context, 0u, static_cast<u32>(first), static_cast<u32>(first >> 32), frame.at(0x48u));
         const u32 entries = word(game, word(game, frame.at(0x150u)) + 4u) + index * 0x240u;
         for (u32 offset = 0u; offset != 24u; offset += 4u) {
@@ -49,9 +49,9 @@ GT_FUNCTION(0x0892C4B8u, func_0892C4B8, Void, (Game &game, Ptr<Object_088A3710_1
             put(game, frame.at(0x18u) + offset, word(game, frame.at(0x68u) + offset));
         }
         for (u32 offset = 0u; offset != 24u; offset += 8u) {
-            const Ptr<Object_089364AC> context = func_089363FC(game);
+            const Ptr<Object_089364AC> context = SpecDB_instance(game);
             func_08936584(game, context, 0u, word(game, frame.at(0x30u) + offset), word(game, frame.at(0x30u) + offset + 4u), first_buffer);
-            const Ptr<Object_089364AC> context2 = func_089363FC(game);
+            const Ptr<Object_089364AC> context2 = SpecDB_instance(game);
             func_08936584(game, context2, 0u, word(game, frame.at(0x18u) + offset), word(game, frame.at(0x18u) + offset + 4u), second_buffer);
             func_0892C0C8(game, entries + offset * 0x18u, first_buffer, second_buffer);
         }
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0892C4B8u, func_0892C4B8, Void, (Game &game, Ptr<Object_088A3710_1
           // the addiu $v0, -1 before the pair test
         return;
     }
-    const Ptr<Object_089364AC> context = func_089363FC(game);
+    const Ptr<Object_089364AC> context = SpecDB_instance(game);
     func_08936584(game, context, 0u, static_cast<u32>(second), static_cast<u32>(second >> 32), frame.at(0x88u));
     const u32 entries = word(game, word(game, frame.at(0x150u)) + 8u) + index * 0x240u;
     for (u32 offset = 0u; offset != 24u; offset += 4u) {
@@ -70,9 +70,9 @@ GT_FUNCTION(0x0892C4B8u, func_0892C4B8, Void, (Game &game, Ptr<Object_088A3710_1
         put(game, frame.at(0x30u) + offset, word(game, frame.at(0xA8u) + offset));
     }
     for (u32 offset = 0u; offset != 24u; offset += 8u) {
-        const Ptr<Object_089364AC> context = func_089363FC(game);
+        const Ptr<Object_089364AC> context = SpecDB_instance(game);
         func_08936584(game, context, 0u, word(game, frame.at(0x18u) + offset), word(game, frame.at(0x18u) + offset + 4u), first_buffer);
-        const Ptr<Object_089364AC> context2 = func_089363FC(game);
+        const Ptr<Object_089364AC> context2 = SpecDB_instance(game);
         func_08936584(game, context2, 0u, word(game, frame.at(0x30u) + offset), word(game, frame.at(0x30u) + offset + 4u), second_buffer);
         func_0892C0C8(game, entries + offset * 0x18u, first_buffer, second_buffer);
     }

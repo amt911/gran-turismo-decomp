@@ -64,7 +64,7 @@ GT_FUNCTION(0x0888BF70u, func_0888BF70, Word, (Game &game, Ptr<Object_0888B1F8> 
     put(game, frame.at(0x14u), static_cast<u32>(pair >> 32));
     if (named != 0u) {
         const Ptr<u8> name = func_08896FB8(game, address_of(named->f20));
-        func_08B7C830(game, &local_18, name, 0x80u);
+        libc_strncpy(game, &local_18, name, 0x80u);
     } else {
         local_18 = 0u;
     }
@@ -93,7 +93,7 @@ GT_FUNCTION(0x0888CFCCu, func_0888CFCC, Word, (Game &game, Ptr<Object_0888B1F8> 
     put(game, frame.at(0x14u), static_cast<u32>(pair >> 32));
     if (text_holder != 0u) {
         const Ptr<u8> text = func_08896FB8(game, address_of(text_holder->f20));
-        func_08B7C830(game, &local_18, text, 0x80u);
+        libc_strncpy(game, &local_18, text, 0x80u);
     } else {
         local_18 = 0u;
     }

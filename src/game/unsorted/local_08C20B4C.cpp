@@ -27,14 +27,14 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
         if (object != 0u && call_virtual(game, object, 0xF8u, {object}).v0 != 0u) return node;
         const u32 registry = word(game, owner + 0x3Cu);  // read before the next call
         func_08A759E0(game, frame.at(0x20u), header, 0u);
-        func_08A76AA0(game, frame.at(0x1Cu));
-        func_08A76AA0(game, frame.at(0x18u));
+        Holder_make_empty(game, frame.at(0x1Cu));
+        Holder_make_empty(game, frame.at(0x18u));
         func_08A84910(game, frame.at(0x24u), frame.at(0x20u), frame.at(0x1Cu), frame.at(0x18u));
         const u32 built = func_08A729A4(game, registry, key, frame.at(0x24u));
         gt_core_holder_destroy(game, frame.at(0x24u));
         gt_core_holder_destroy(game, frame.at(0x18u));
         gt_core_holder_destroy(game, frame.at(0x1Cu));
-        func_08A69D68(game, frame.at(0x20u));
+        Symbol_release(game, frame.at(0x20u));
         return built;
     }
     const u32 node = func_08A72780(game, word(game, owner + 0x3Cu), key);
@@ -50,7 +50,7 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
     u32 registry = word(game, owner + 0x3Cu);
     if (entry == 0u) gt_core_null_object_check(game);
     const u32 found = func_08A72768(game, registry, word(game, entry + 0xCu));
-    func_08A76ABC(game, source, found);
+    Holder_copy_3(game, source, found);
     if (word(game, source) != 0u) {
         func_08A5D438(game, cursor);
         const u32 builder = word(game, source);
@@ -58,19 +58,19 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
         const u32 first_method = word(game, word(game, builder) + 0x18u);
         func_08A759E0(game, frame.at(0x14u), header, 0u);
         call_pointer(game, first_method, {builder, cursor, frame.at(0x14u)});
-        func_08A69D68(game, frame.at(0x14u));
+        Symbol_release(game, frame.at(0x14u));
         const u32 first = word(game, cursor);
         if (first != 0u && call_virtual(game, first, 0x18u, {first}).v0 != 0u) {
             put(game, frame.at(0x40u), func_08A759BC(game, header));
-            func_08A76AB4(game, next, &g_08CF6ED8);
-            func_08A76AA0(game, name);
+            Holder_copy(game, next, &g_08CF6ED8);
+            Holder_make_empty(game, name);
             u32 current = word(game, cursor);
             if (s32_at(game, frame.at(0x40u)) >= 2) {  // read back: the calls above may have written it
                 u32 index = 1u;
                 for (;;) {
                     if (current == 0u) gt_core_null_object_check(game);
                     const u32 step_method = word(game, word(game, current) + 0x1Cu);
-                    func_08A76AA0(game, frame.at(0x10u));
+                    Holder_make_empty(game, frame.at(0x10u));
                     call_pointer(game, step_method, {current, name, frame.at(0x10u)});
                     gt_core_holder_destroy(game, frame.at(0x10u));
                     func_08A7C28C(game, next, name);
@@ -79,7 +79,7 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
                     const u32 child_method = word(game, word(game, child) + 0x10Cu);
                     func_08A759E0(game, frame.at(0xCu), header, index);
                     call_pointer(game, child_method, {child, cursor, frame.at(0xCu)});
-                    func_08A69D68(game, frame.at(0xCu));
+                    Symbol_release(game, frame.at(0xCu));
                     current = word(game, cursor);
                     ++index;
                     if (current == 0u || word(game, frame.at(0x40u)) == index) break;
@@ -101,7 +101,7 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
     func_08A7B0E8(game, frame.at(4u), frame.at(0u), source, result);
     const u32 last = func_08A72BD8(game, registry, key, frame.at(4u));
     gt_core_holder_destroy(game, frame.at(4u));
-    func_08A69D68(game, frame.at(0u));
+    Symbol_release(game, frame.at(0u));
     gt_core_holder_destroy(game, source);
     gt_core_holder_destroy(game, result);
     return last;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08C20B4Cu, func_08C20B4C, Word, (Game &game, Ptr<Object_08A67074> 
     Frame frame(game, 0x80u);
     const Ptr<Object_08C20B4C_node> node = find_or_build_node(game, frame, self, owner, 0x2Cu);
     const u32 temporary = frame.at(0x28u);
-    func_08A76AA0(game, temporary);
+    Holder_make_empty(game, temporary);
     const u32 object = node->f0;
     if (object != 0u) call_virtual(game, object, 0xC0u, {object, temporary});
     func_08A61584(game, owner, temporary);

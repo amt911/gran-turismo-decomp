@@ -21,7 +21,7 @@ namespace {
 u64 static_object_record(Game &game, u32 guard, u32 object, u32 pointer, u32 class_pointer) {
     GT_FRAME(0x10u);
     if (s8_at(game, guard) != 0) return pair(object, 0x08D70000u);
-    const u64 acquired = func_08B6441C(game, guard);
+    const u64 acquired = cxa_guard_acquire(game, guard);
     if (static_cast<u32>(acquired) == 0u) return pair(object, static_cast<u32>(acquired >> 32));
     put(game, object + 8u, pointer);
     put(game, object + 4u, 0u);
@@ -34,7 +34,7 @@ u64 static_object_record(Game &game, u32 guard, u32 object, u32 pointer, u32 cla
     put(game, object + 44u, 0u);
     put(game, object, class_pointer);
     put(game, object + 48u, 0u);
-    (void)func_08B64494(game, guard);
+    (void)cxa_guard_release(game, guard);
     return pair(object, object + 0x1Cu);  // v1 still holds the second list of the object
 }
 

@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from tools.platform_names import _folded
-from tools.signature_header import KINDS, SYMBOLS, Definition, definitions
+from tools.signature_header import KINDS, SYMBOLS, Definition, definitions, with_marked
 from tools.types import masked
 
 TABLE = Path("config/render.tsv")
@@ -160,8 +160,7 @@ def rewrite(text: str, table: Mapping[int, Function], library: Mapping[int, Plac
 
 def symbols(text: str, table: Mapping[int, Function]) -> str:
     """config/symbol_addrs.txt with the names of the table, and no others that came from it."""
-    kept = "".join(line for line in text.splitlines(keepends=True) if _MARK not in line)
-    return kept + "".join(f"PspLists::{f.name} = 0x{a:08X}; {_MARK}\n" for a, f in sorted(table.items()) if f.named)
+    return with_marked(text, _MARK, "".join(f"PspLists::{f.name} = 0x{a:08X}; {_MARK}\n" for a, f in sorted(table.items()) if f.named))
 
 
 def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over the whole game

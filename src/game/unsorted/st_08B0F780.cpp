@@ -134,7 +134,7 @@ GT_FUNCTION(0x08B1094Cu, func_08B1094C, Word, (Game &game, u32, Ptr<Object_08B10
 // `selector` (a0) zero answers the greatest one; else the first non-zero one whose virtual +0x1C accepts the selector.
 GT_FUNCTION(0x08B11148u, func_08B11148, DoubleWord, (Game &game, u32 selector)) {
     GT_FRAME(0x30u);
-    func_08B34888(game, &g_08D47468);
+    RecursiveLock_acquire(game, &g_08D47468);
     u32 best_low = 0u;
     u32 best_high = 0u;
     for (Ptr<Object_08B11148_node> node = g_08D47460; node != 0u; node = node->f8) {
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08B11148u, func_08B11148, DoubleWord, (Game &game, u32 selector)) 
             best_high = high;
         }
     }
-    func_08B34B24(game, &g_08D47468);
+    RecursiveLock_release(game, &g_08D47468);
     return pair(best_low, best_high);
 }
 

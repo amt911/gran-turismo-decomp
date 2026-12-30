@@ -23,25 +23,25 @@ u32 release_chain_and_array(Game &game, u32 self) {
     u32 s0 = word(game, a0 + 0x7Cu);
     if (s0 != 0u) {
         func_088D5CF0(game, s0);
-        func_08B64654(game, s0);
+        operator_delete(game, s0);
         a0 = word(game, self);
     }
     s0 = word(game, a0 + 0x80u);
     if (s0 != 0u) {
         func_08894028(game, s0);
-        func_08B64654(game, s0);
+        operator_delete(game, s0);
         a0 = word(game, self);
     }
     s0 = word(game, a0 + 0x84u);
     if (s0 != 0u) {
         func_08893CC0(game, s0);
-        func_08B64654(game, s0);
+        operator_delete(game, s0);
         a0 = word(game, self);
     }
     s0 = word(game, a0 + 0x88u);
     if (s0 != 0u) {
         func_088D435C(game, s0);
-        func_08B64654(game, s0);
+        operator_delete(game, s0);
         a0 = word(game, self);
     }
 
@@ -55,12 +55,12 @@ u32 release_chain_and_array(Game &game, u32 self) {
                 func_0885D3A0(game, end);
             } while (word(game, word(game, self)) != end);
         }
-        func_08B61FC0(game, end - 8u);
+        operator_delete_array(game, end - 8u);
         a0 = word(game, self);
     }
-    func_08B64654(game, a0);
+    operator_delete(game, a0);
     frame.close();
-    return func_08B28DC4(game, self + 8u);
+    return LightMutex_delete_mutex(game, self + 8u);
 }
 
 } // namespace

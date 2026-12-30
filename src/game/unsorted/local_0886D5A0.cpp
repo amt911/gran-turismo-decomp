@@ -41,7 +41,7 @@ u32 destroy_body(Game &game, u32 self, bool delete_inner) {
     put(game, inner + 0xF8u, methods_08CC6850);
     if (first_block != 0u) release_block(game, first_block);
     put(game, part, methods_08CC6838);
-    func_08B28DC4(game, part + 0x18u);
+    LightMutex_delete_mutex(game, part + 0x18u);
     const u32 second_block = word(game, part + 0x10u);
     if (second_block != 0u) release_block(game, second_block);
     const u32 third_block = word(game, part + 8u);
@@ -55,7 +55,7 @@ u32 destroy_body(Game &game, u32 self, bool delete_inner) {
     put(game, inner + 0x38u, methods_08CD7118);
     put(game, inner, methods_08CBF758);
     func_08B1FD74(game, inner);
-    if (delete_inner) func_08B64654(game, inner);
+    if (delete_inner) operator_delete(game, inner);
     return inner;
 }
 
@@ -64,13 +64,13 @@ u32 destroy_body(Game &game, u32 self, bool delete_inner) {
 // Destroys the object at self and, when it has a subobject, frees that subobject too.
 GT_FUNCTION(0x0886D5A0u, func_0886D5A0, Void, (Game &game, Ptr<Object_0886AF24> self)) {
     const Ptr<Object_08B93A2C> inner = destroy_body(game, self, false);
-    if (inner != 0u) return func_08B64654(game, inner);
+    if (inner != 0u) return operator_delete(game, inner);
 }
 
 // Destroys the object at self and, when it has a subobject, frees that subobject too.
 GT_FUNCTION(0x0886D88Cu, func_0886D88C, Void, (Game &game, Ptr<Object_0886AF24> self)) {
     const Ptr<Object_08B93A2C> inner = destroy_body(game, self, false);
-    if (inner != 0u) return func_08B64654(game, inner);
+    if (inner != 0u) return operator_delete(game, inner);
 }
 
 } // namespace gt::game

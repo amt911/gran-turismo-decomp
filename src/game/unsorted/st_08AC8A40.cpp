@@ -103,7 +103,7 @@ GT_FUNCTION(0x08AC99F4u, func_08AC99F4, Word, (Game &game, u32 self, u32 value))
     Ptr<Object_0886B5A4> record = 0u;
     const Ptr<Object_08AC99A4_result> absent = func_08AC99A4(game, self, value);
     if (absent == 0u) {
-        record = static_cast<u32>(func_08B62344(game, 0x40u));
+        record = static_cast<u32>(operator_new(game, 0x40u));
         func_08AD38E4(game, record);
         record->fC[1u] = self;
         record->fC[2u] = value;

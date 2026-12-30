@@ -60,7 +60,7 @@ u32 construct(Game &game, u32 self, u32 base, u32 vtable, u32 zero_high, u32 zer
               u32 first = 0u, u32 second = 0u) {
     GT_FRAME(0x10u);
     switch (base) {
-    case 0x08A76ACCu: func_08A76ACC(game, self); break;
+    case 0x08A76ACCu: SlotObject_construct(game, self); break;
     case 0x0887E1E0u: func_0887E1E0(game, self); break;
     case 0x0886AD04u: func_0886AD04(game, self, first, second); break;
     case 0x08926D60u: func_08926D60(game, self); break;
@@ -76,7 +76,7 @@ u32 construct(Game &game, u32 self, u32 base, u32 vtable, u32 zero_high, u32 zer
 
 } // namespace
 
-// Constructs the object: base constructor func_08A76ACC, vtable at +0, members +0x18 and +0x14 zeroed.
+// Constructs the object: base constructor SlotObject_construct, vtable at +0, members +0x18 and +0x14 zeroed.
 GT_FUNCTION(0x08854CACu, func_08854CAC, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x08A76ACCu, methods_08CBD238, 0x18u, 0x14u, false);
 }
@@ -146,12 +146,12 @@ GT_FUNCTION(0x0891C5DCu, func_0891C5DC, Word, (Game &game, Ptr<Object_08854CAC> 
     return construct(game, self, 0x08926D60u, methods_08CC5D18, 0x1FCu, 0x1E0u, false);
 }
 
-// The +0x18 member is a byte (sb), +0x14 a word; base constructor func_08A76ACC.
+// The +0x18 member is a byte (sb), +0x14 a word; base constructor SlotObject_construct.
 GT_FUNCTION(0x08991634u, func_08991634, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x08A76ACCu, methods_08CCC620, 0x18u, 0x14u, true);
 }
 
-// Constructs the object: base constructor func_08A76ACC, vtable at +0, members +0x18 and +0x14 zeroed.
+// Constructs the object: base constructor SlotObject_construct, vtable at +0, members +0x18 and +0x14 zeroed.
 GT_FUNCTION(0x089FD9B0u, func_089FD9B0, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x08A76ACCu, methods_08CB8D28, 0x18u, 0x14u, false);
 }
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A124FCu, func_08A124FC, Word, (Game &game, Ptr<Object_08854CAC> 
     return construct(game, self, 0x089E4AECu, methods_08CD03E0, 0x24u, 0x20u, true, argument);
 }
 
-// Constructs the object: base constructor func_08A76ACC, vtable at +0, members +0x18 and +0x14 zeroed.
+// Constructs the object: base constructor SlotObject_construct, vtable at +0, members +0x18 and +0x14 zeroed.
 GT_FUNCTION(0x08A31848u, func_08A31848, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x08A76ACCu, methods_08CD14C0, 0x18u, 0x14u, false);
 }

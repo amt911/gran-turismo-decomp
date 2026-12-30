@@ -103,8 +103,8 @@ GT_FUNCTION(0x08AB6E80u, adhoc_init_2B2AD0_GetFileSize, Void, (Game &game, u32 s
     const u32 temporary = local_4;
     const u32 head = temporary - 0xCu;
     if (head != &g_08D74FD0) {
-        const u32 remaining = func_08B60804(game, temporary - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, head);
+        const u32 remaining = exchange_and_add(game, temporary - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(remaining) <= 0) String_free_block(game, head);
     }
 }
 

@@ -155,7 +155,7 @@ GT_FUNCTION(0x08974180u, func_08974180, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, name, text_08CA2BF0, frame.at(1u));
+    String_from_text(game, name, text_08CA2BF0, frame.at(1u));
     call_address(game, method, {self, name});
     const u32 text = word(game, name);
     release_string_341(game.rt, game.ctx, text, frame.at(0u));
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<Object_08977674> 
     GT_LOCAL(Object_089A94B8_1, local_0, 0u);
     const u32 free_bits = (bits->f10 - bits->f0) * 8u - bits->f4;
     if (free_bits < 0x20u) {
-        const Ptr<Object_08978950_destination> fresh = func_08A5BC20(game, 4u, 4u);
+        const Ptr<Object_08978950_destination> fresh = allocate_memory(game, 4u, 4u);
         Ptr<Object_08978950_destination> source = bits->f0;
         const u32 size = bits->fC + (bits->f8 - source) * 8u;
         u32 source_bit = bits->f4;
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<Object_08977674> 
         const Ptr<Object_08978950_destination> old = bits->f0;
         bits->fC = destination_bit;
         bits->f8 = destination;
-        if (old != 0u) func_08A5BC54(game, old);
+        if (old != 0u) free_memory(game, old);
         bits->f10 = fresh + 4u;
         bits->f4 = 0u;
         bits->f0 = fresh;

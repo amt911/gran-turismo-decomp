@@ -50,8 +50,8 @@ void release_holder(Game &game, u32 holder) {
 void release_string(Game &game, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
     if (header == data_08D75298) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B93554(game, header);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    free_memory_3(game, header);
 }
 
 // 0x08BE207C / 0x08BE241C (a0 = the object): destructor of a class holding a chain of shared holders: 0x84, 0x7C, 0x74, the
@@ -90,7 +90,7 @@ void destroy_chain_08BD_void(Game &game, u32 self, bool trailing) {
     release_holder(game, word(game, self + 0x48u));
     release_holder(game, word(game, self + 0x3Cu));
     func_08BD6D84(game, self);
-    if (trailing) func_08B64654(game, self);
+    if (trailing) operator_delete(game, self);
 }
 
 } // namespace
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08BACB64u, func_08BACB64, Void, (Game &game, Ptr<Object_08BACAE8> 
     release_holder(game, sub->f14.f0);
     release_holder(game, sub->fC.f0);
     release_holder(game, sub->f4);
-    func_08B64654(game, sub);
+    operator_delete(game, sub);
 }
 
 GT_FUNCTION(0x08BDA004u, func_08BDA004, Void, (Game &game, Ptr<Object_08BD0B30> self)) {

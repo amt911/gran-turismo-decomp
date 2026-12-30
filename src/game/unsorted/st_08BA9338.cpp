@@ -239,7 +239,7 @@ GT_FUNCTION(0x08BB13D4u, func_08BB13D4, Void, (Game &game, Ptr<Object_08BB13D4> 
         return;
     }
     const u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
-    if (size == 0x3FFFFFFFu) func_08B5ADDC(game, text_08CA0A30);
+    if (size == 0x3FFFFFFFu) throw_length_error(game, text_08CA0A30);
     u32 bytes = 4u;
     bool allocate = true;
     if (size != 0u) {

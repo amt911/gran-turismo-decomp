@@ -87,7 +87,7 @@ GT_FUNCTION(0x089B2324u, MRenderContext_startPage, Void, (Game &game, u32, u32 h
     const u32 begin = word(game, vector);
     func_08BF8B48(game, begin, word(game, vector_end));
     const u32 block = word(game, vector);
-    if (block != 0u) func_08A5BC54(game, block);
+    if (block != 0u) free_memory(game, block);
 }
 
 } // namespace gt::game

@@ -42,8 +42,8 @@ GT_FUNCTION(0x089DBE58u, func_089DBE58, Word, (Game &game, Ptr<Object_0880E024_1
     const u32 chars = self->f134;
     const u32 rep = chars - 0xCu;
     if (rep != kEmptyStringRep) {
-        if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
-            func_08B8542C(game, rep);
+        if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
+            String_free_block(game, rep);
     }
     destroy_range(game, self + 0x11Cu, self + 0x134u, kDestroyFirst, frame.at(2u));
     destroy_range(game, self + 0x104u, self + 0x11Cu, kDestroyOther, frame.at(1u));

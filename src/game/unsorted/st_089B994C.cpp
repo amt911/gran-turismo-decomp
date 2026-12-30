@@ -51,7 +51,7 @@ GT_FUNCTION(0x089BA75Cu, func_089BA75C, Word, (Game &game, u32 first, u32 second
     if (second != 0xFFFFu) {
         return 0xFFFFu;
     }
-    func_08A92114(game, &g_08CF4CD0, text_08CA5C28, 0x64u, 0x089BA3F0u, 0x089BE7E4u, 0x089BA414u);
+    ClassRecord_enlist(game, &g_08CF4CD0, text_08CA5C28, 0x64u, 0x089BA3F0u, 0x089BE7E4u, 0x089BA414u);
     u32 result = func_0897D534(game, &g_08CF4CC0, text_08CA5C28, 0x089BCE00u, 0x089BCC98u);
     struct Entry {
         u32 table;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x089BBB3Cu, func_089BBB3C, Word, (Game &game, Ptr<Object_0896BA38> 
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
         self->f38 = methods_08CB90F4;
-        func_08A69D68(game, address_of(self->f58));
+        Symbol_release(game, address_of(self->f58));
         const u32 first = self->f40;
         if (first != 0u) gt_core_object_release_weak(game, first);
         const Ptr<Object_089BBB3C_second> second = self->f3C;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x089BBBB0u, func_089BBBB0, Void, (Game &game, Ptr<Object_0896BA38> 
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
         self->f38 = methods_08CB90F4;
-        func_08A69D68(game, address_of(self->f58));
+        Symbol_release(game, address_of(self->f58));
         const u32 first = self->f40;
         if (first != 0u) gt_core_object_release_weak(game, first);
         const Ptr<Object_089BBB3C_second> second = self->f3C;
@@ -128,7 +128,7 @@ GT_FUNCTION(0x089BBBB0u, func_089BBBB0, Void, (Game &game, Ptr<Object_0896BA38> 
         func_0897D548(game, address_of(self->f38));
         func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // // a0 = self, a1 = value: locks self+0x2B0 (0x08B344E0), calls virtual +0x7C of the object at self+0x264 with
@@ -156,7 +156,7 @@ GT_FUNCTION(0x089BEC50u, func_089BEC50, Void, (Game &game, Ptr<Object_089BE884> 
     func_089C15FC(game, self + 0x264u, &g_08CF6ED8);
     put(game, self + 0x2A8u, 0xFFFFFFFFu);
     put8(game, self + 0x2ACu, 0u);
-    func_08B28DCC(game, self + 0x2B0u);
+    LightMutex_create(game, self + 0x2B0u);
     put8(game, self + 0x268u, 0u);
     self->f22C.fAC = 0u;
     self->f22C.fB0 = 0u;

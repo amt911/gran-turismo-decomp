@@ -25,7 +25,7 @@ GT_FUNCTION(0x088A5D50u, func_088A5D50, Void, (Game &game, Ptr<Object_088A5450> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        const Ptr<Object_0892C4B8_1> made = static_cast<u32>(func_08B62344(game, 0x18u));
+        const Ptr<Object_0892C4B8_1> made = static_cast<u32>(operator_new(game, 0x18u));
         func_0892F820(game, made);
         object->f4C0 = made;
         const s32 level = s8(object->f4.f4[0u]);

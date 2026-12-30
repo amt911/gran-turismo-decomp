@@ -79,7 +79,7 @@ GT_FUNCTION(0x08BC1048u, func_08BC1048, Void, (Game &game, u32 subobject)) {
         self->f8 = methods_08CBF548;
         self->f0 = methods_08CBF518;
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Destructor (through the this-adjusting entry at -0xC): releases three shared pointers, restores the base vtables.
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08C3F200u, func_08C3F200, Void, (Game &game, Ptr<u32>, Ptr<Object_
             }
         }
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

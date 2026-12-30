@@ -48,14 +48,14 @@ GT_FUNCTION(0x08885CECu, func_08885CEC, Void, (Game &game, Ptr<Object_088737EC> 
     const u32 empty = data_08D75298;
     u32 block = self->f188.f0;
     if (block - 0xCu != empty) {
-        if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B93554(game, block - 0xCu);
+        if (static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
+            free_memory_3(game, block - 0xCu);
         }
     }
     block = word(game, self + 0x184u);
     if (block - 0xCu != empty) {
-        if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B93554(game, block - 0xCu);
+        if (static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
+            free_memory_3(game, block - 0xCu);
         }
     }
     release_block(game, bits(self->f60.fC));
@@ -72,12 +72,12 @@ GT_FUNCTION(0x08885E48u, func_08885E48, Void, (Game &game, Ptr<Object_0886AAA4_1
     const Ptr<Object_088737EC> held = pointer_cast<Object_088737EC>(self->fC);
     if (held != 0u) {
         func_08885CEC(game, held);
-        func_08B64654(game, held);
+        operator_delete(game, held);
     }
     self->fC = 0u;
     self->f0 = pointer_cast<Object_0886AAA4_table>(methods_08CBF428);
     frame.close();
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // a0 = this: stores vtable 0x08CC16E8, runs 0x0888598C(this), releases the object at +0xC (0x08885CEC, 0x08B64654), clears
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08885F14u, func_08885F14, Word, (Game &game, Ptr<Object_0886FA90> 
     const Ptr<Object_088737EC> held = self->fC;
     if (held != 0u) {
         func_08885CEC(game, held);
-        func_08B64654(game, held);
+        operator_delete(game, held);
     }
     self->fC = 0u;
     self->f0 = methods_08CBF428;

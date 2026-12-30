@@ -326,7 +326,7 @@ GT_FUNCTION(0x08861168u, func_08861168, Word, (Game &game, Ptr<Object_08861168> 
             }
         }
     }
-    const Ptr<Object_08895E74> object = static_cast<u32>(func_08B62344(game, 0x120u));
+    const Ptr<Object_08895E74> object = static_cast<u32>(operator_new(game, 0x120u));
     func_08896A08(game, object, self->f5F4, index);
     if (flag != 0u) {
         const u32 first = CarDriverParameter_get_controller_port(game, name);
@@ -555,8 +555,8 @@ GT_FUNCTION(0x08862438u, func_08862438, Word, (Game &game, Ptr<Object_0885DDD8> 
     record->f28 = extra;
     record->f1B = 0u;
     record->f1C = 0u;
-    func_08B7C830(game, name, &local_32, 0x10u);
-    func_08B7C830(game, address_of(record->f0[0u]), &local_2C, 4u);
+    libc_strncpy(game, name, &local_32, 0x10u);
+    libc_strncpy(game, address_of(record->f0[0u]), &local_2C, 4u);
     record->f16 = 0u;
     record->f4[0u] = static_cast<u32>(-1);
     record->f5 = static_cast<u32>(-1);
@@ -760,7 +760,7 @@ GT_FUNCTION(0x08862C90u, func_08862C90, Word, (Game &game, Ptr<Object_08862C90> 
     resource = self->f90;
     call_pointer(game, resource->f0->f30, {resource, 0u});
 
-    u32 created = static_cast<u32>(func_08B62344(game, 0x110u));
+    u32 created = static_cast<u32>(operator_new(game, 0x110u));
     func_0890BD30(game, created);
     self->f98 = created;
     self->f9C = 0u;
@@ -774,14 +774,14 @@ GT_FUNCTION(0x08862C90u, func_08862C90, Word, (Game &game, Ptr<Object_08862C90> 
     func_08896CC8(game, address_of(self->f5BC), 1u, 0x0885DEE8u);
     func_08896CC8(game, address_of(self->f5BC), 2u, 0x0885DEF0u);
 
-    created = static_cast<u32>(func_08B62344(game, 0x788u));
+    created = static_cast<u32>(operator_new(game, 0x788u));
     func_088E29DC(game, created, self->f90);
     self->f5AC = created;
     func_088D9C34(game, created, 0u, 0x1C38u);
-    created = static_cast<u32>(func_08B62344(game, 0x64u));
+    created = static_cast<u32>(operator_new(game, 0x64u));
     func_088A31B4(game, created, 4u);
     self->f5B0 = created;
-    created = static_cast<u32>(func_08B62344(game, 0x44u));
+    created = static_cast<u32>(operator_new(game, 0x44u));
     func_088982C4(game, created);
     const Ptr<Object_08891080_2> pool = self->f5B0;
     self->f5B4 = created;
@@ -826,7 +826,7 @@ GT_FUNCTION(0x08862C90u, func_08862C90, Word, (Game &game, Ptr<Object_08862C90> 
     const Ptr<Object_088DB5CC_1> attached = self->f5F8;
     func_088DB5CC(game, self->f5AC, attached);
 
-    created = static_cast<u32>(func_08B62344(game, 8u));
+    created = static_cast<u32>(operator_new(game, 8u));
     func_0889DA58(game, created, 4u);
     const Ptr<Object_088984E4> entry = self->f5F4;
     self->f5FC = created;
@@ -842,7 +842,7 @@ GT_FUNCTION(0x08862C90u, func_08862C90, Word, (Game &game, Ptr<Object_08862C90> 
     self->f45D8 = final_view;
     put(game, frame.at(8u), final_view);
     put(game, frame.at(4u), methods_08CBF368);
-    created = static_cast<u32>(func_08B62344(game, 0x38u));
+    created = static_cast<u32>(operator_new(game, 0x38u));
     const u32 result = func_0888E7BC(game, created, self->f5AC, address_of(self->f5CC), self + 0x3F88u, address_of(self->f3F90), word(game, frame.at(0x20u)), address_of(self->f600));
     self->f5B8 = created;
     return result;
@@ -867,7 +867,7 @@ GT_FUNCTION(0x0886309Cu, func_0886309C, Void, (Game &game, Ptr<Object_0886309C> 
     const u32 worker = self->f5FC;
     if (worker != 0) {
         func_0889D674(game, worker);
-        func_08B64654(game, worker);
+        operator_delete(game, worker);
     }
     u32 resource = self->f5F8;
     self->f5FC = 0;
@@ -896,7 +896,7 @@ GT_FUNCTION(0x0886309Cu, func_0886309C, Void, (Game &game, Ptr<Object_0886309C> 
     if (scene != 0) {
         self->f5AC = 0;
         func_088E379C(game, scene);
-        func_08B64654(game, scene);
+        operator_delete(game, scene);
     }
     func_0892B9DC(game, address_of(self->fD8), address_of(self->fA0));
     const Ptr<Object_0886309C_second> second = self->f94;
@@ -908,7 +908,7 @@ GT_FUNCTION(0x0886309Cu, func_0886309C, Void, (Game &game, Ptr<Object_0886309C> 
     const Ptr<Object_0890B3D0> extra = self->f98;
     if (extra != 0) {
         func_0890B62C(game, extra);
-        func_08B64654(game, extra);
+        operator_delete(game, extra);
     }
     self->f98 = 0;
     for (u32 i = 0; i != 4; ++i) {
@@ -922,9 +922,9 @@ GT_FUNCTION(0x0886309Cu, func_0886309C, Void, (Game &game, Ptr<Object_0886309C> 
         }
         self->f3FEC[i].f0 = 0;
         // The shared empty object, made on first use.
-        if (g_08D75220 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D75220)) != 0) {
+        if (g_08D75220 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D75220)) != 0) {
             g_08D7525C = methods_08CBF338;
-            func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75220));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75220));
         }
         self->f3FEC[i].f4 = &g_08D7525C;
     }

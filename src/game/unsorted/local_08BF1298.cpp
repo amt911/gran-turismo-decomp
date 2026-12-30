@@ -24,9 +24,9 @@ void copy_words(Runtime &rt, u32 to, u32 from, u32 words) {
 // `count` elements are constructed past the end (func_08BF0F5C), the middle is copied backwards one element at a time and
 // func_08BF0E34 fills the gap; else the surplus copies of the value are constructed at the end (func_08BF0FB4), the tail
 // moved there (func_08BF100C) and the old range filled. Full: a block of size + max(size, count) elements
-// (func_08A5BC20, the length check func_08B5ADDC(0x08CA43C8) beyond 0x071C71C7) receives the prefix (func_08BF0E8C),
+// (allocate_memory, the length check throw_length_error(0x08CA43C8) beyond 0x071C71C7) receives the prefix (func_08BF0E8C),
 // count copies of the value (func_08BF0EF0) and the tail, the old range is destroyed (func_08BF0F4C) and freed
-// (func_08A5BC54) and begin / end / capacity updated. v0 = the last call's answer, or block + bytes on the full path.
+// (free_memory) and begin / end / capacity updated. v0 = the last call's answer, or block + bytes on the full path.
 GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, Ptr<Object_08BF0CD0> vector, u32 position, u32 count, Ptr<u32> value)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_8, 8u);
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, Ptr<Object_08BF0CD0> 
         const Ptr<Object_08BF0E8C> begin = vector->f0;
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 2) * kInverseNine;
         local_8 = size;
-        if (0x071C71C7u - size < count) func_08B5ADDC(game, text_08CA43C8);
+        if (0x071C71C7u - size < count) throw_length_error(game, text_08CA43C8);
         const u32 grow = count < size ? size : count;  // _M_check_len's max(size, count)
         const u32 length = size + grow;
         u32 bytes = 0u;
@@ -49,11 +49,11 @@ GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, Ptr<Object_08BF0CD0> 
         Ptr<Object_08BF0E8C> front = begin;
         if (length < size) {
             bytes = 0xFFFFFFFCu;
-            block = func_08A5BC20(game, bytes, 4u);
+            block = allocate_memory(game, bytes, 4u);
             front = vector->f0;
         } else if (length != 0u) {
             bytes = (length << 5) + (length << 2);  // 36 * length
-            block = func_08A5BC20(game, bytes, 4u);
+            block = allocate_memory(game, bytes, 4u);
             front = vector->f0;
         }
         const Ptr<Object_08BF0E8C> prefix_end = func_08BF0E8C(game, front, position, block);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, Ptr<Object_08BF0CD0> 
             func_08BF0E8C(game, position, vector->f4, prefix_end + count * kElement);
         func_08BF0F4C(game, vector->f0, vector->f4);
         const Ptr<Object_08BF0E8C> old = vector->f0;
-        if (old != 0u) func_08A5BC54(game, old);
+        if (old != 0u) free_memory(game, old);
         vector->f8 = block + bytes;
         vector->f4 = new_end;
         vector->f0 = block;

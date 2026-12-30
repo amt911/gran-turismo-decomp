@@ -136,8 +136,8 @@ void destroy_bound_result(Game &game, u32 dest, s32 count, u32 holder, u32 gette
     }
     const u32 node = word(game, out) - 0xCu;
     if (node == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, word(game, out) - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, node);
+    if (static_cast<s32>(exchange_and_add(game, word(game, out) - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, node);
 }
 
 } // namespace

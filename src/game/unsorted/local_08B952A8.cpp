@@ -78,11 +78,11 @@ GT_FUNCTION(0x08C219C4u, func_08C219C4, Void, (Game &game, Ptr<Object_08C219C4> 
     const u32 end = pointer->f4;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     const u32 bytes = count * 4u;
-    const u32 fresh = func_08A5BC20(game, bytes, 4u);
+    const u32 fresh = allocate_memory(game, bytes, 4u);
     func_08B856F4(game, begin, end, fresh);
     func_08B856B0(game, vector->f0, vector->f4, frame.at(0x1u));
     const u32 old = vector->f0;
-    if (old != 0u) func_08A5BC54(game, old);
+    if (old != 0u) free_memory(game, old);
     vector->f8 = fresh + bytes;
     vector->f4 = fresh + size * 4u;
     vector->f0 = fresh;

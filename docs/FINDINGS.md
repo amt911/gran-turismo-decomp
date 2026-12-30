@@ -4981,6 +4981,16 @@ does not see them swapped.
 
 Found: 2026-12-29 · config/render.tsv, host/tests/render_names_test.cpp
 
+## After a conflict the names tool said that all was well, and it was not (2026-12-29)
+
+`tools.names --write` changed what each function is called now into what the table says. When a conflict brought back a source with `func_08B60804(...)`, and the function was
+defined with its name in another source, there was nothing to change: the call kept its address and `--check` said that all names were in the sources. 218 sources had it in their
+comments too. Now an address is always changed into the name. The trial of a real conflict that the plan asked for found it; the unit tests had only sources that agree with each other.
+
+`tools.same_code` had two blind spots with names: `func_ADDRESS_address` and a function given to a template (`with_words<Holder_copy>`), which it took for another one. And it is run
+once with all the files: several at the same time delete each other's compiled headers.
+
+Found: 2026-12-29 · tools/names.py, tools/same_code.py
 ## Two equal draws looked different by the bytes between their fields (2026-12-29)
 
 Two runs of one program gave the graphics card the same vertices in another number of draws: 153 or 158 for the same picture, in up to two of every three pictures. The renderer joins a

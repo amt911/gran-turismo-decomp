@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A50400u, func_08A50400, Void, (Game &game, Ptr<Object_08A50400> 
         return;
     }
     func_08A4F4D8(game);
-    u32 object = static_cast<u32>(func_08B62344(game, 0x14u));
+    u32 object = static_cast<u32>(operator_new(game, 0x14u));
     func_08A4FD08(game, object, text_08CAF384);
     self->f8 = pointer_cast<Object_08A4FC60>(Ptr<Object_08A4F76C>(object));
     if (object != 0u) {
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A50400u, func_08A50400, Void, (Game &game, Ptr<Object_08A50400> 
             func_08A4FA18(game, target, handle, 0u);
         }
     }
-    object = static_cast<u32>(func_08B62344(game, 0x60u));
+    object = static_cast<u32>(operator_new(game, 0x60u));
     func_08A50EC0(game, object);
     self->fC = object;
     if (object != 0u) func_08A511E0(game, object, self->f4);

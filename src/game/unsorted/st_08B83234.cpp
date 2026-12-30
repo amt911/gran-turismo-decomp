@@ -266,11 +266,11 @@ GT_FUNCTION(0x08B86254u, func_08B86254, Void, (Game &game, Ptr<Object_08A89B20> 
     const u32 header = text - 0xCu;
     object->f0 = methods_08CB7218;
     if (header != &g_08D74FD0) {
-        const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, header);
+        const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, header);
     }
-    func_08A780B0(game, pointer_cast<Object_0881C378>(object));
-    func_08A5BC54(game, object);
+    SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
+    free_memory(game, object);
 }
 
 // Copies the 16-byte records of [a0, a1) to a2 (a null destination is not written). Returns the end of the destination.
@@ -298,7 +298,7 @@ GT_FUNCTION(0x08B891ECu, func_08B891EC, Void, (Game &game, Ptr<Object_08B891EC> 
 GT_FUNCTION(0x08B89F70u, func_08B89F70, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32, u32 value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A9718C> record = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08A9718C> record = allocate_memory(game, 0x18u, 4u);
     func_08A80214(game, address_of(record->f0), name);
     record->f0 = methods_08CD45C8;
     GT_LOCAL(Object_08A7C5C8_1, holder, 4u);

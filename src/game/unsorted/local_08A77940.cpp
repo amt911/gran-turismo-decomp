@@ -26,7 +26,7 @@ GT_FUNCTION(0x08A77940u, Object_setByteData, Word, (Game &game, u32, Ptr<u32> ke
     GT_FRAME(0x30);
     if (mode == 1u) {
         GT_LOCAL(u32, holder, 8u);
-        func_08A76ABC(game, address_of(holder), key);
+        Holder_copy_3(game, address_of(holder), key);
         const Ptr<Object_08A77940_target> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A77940_table> table = target->f0;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A77940u, Object_setByteData, Word, (Game &game, u32, Ptr<u32> ke
         const u32 first = checked_item(game, items);
         const u32 second_argument = call_virtual(game, first, 0x3Cu, {first}).v0;
         GT_LOCAL(u32, holder, 4u);
-        func_08A76ABC(game, address_of(holder), key);
+        Holder_copy_3(game, address_of(holder), key);
         const Ptr<Object_08A77940_target_v2> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A77940_table_v2> table = target->f0;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A77940u, Object_setByteData, Word, (Game &game, u32, Ptr<u32> ke
     const u32 third = checked_item(game, items + 8u);
     const u32 fourth_argument = call_virtual(game, third, 0x3Cu, {third}).v0;
     GT_LOCAL(u32, holder, 0u);
-    func_08A76ABC(game, address_of(holder), key);
+    Holder_copy_3(game, address_of(holder), key);
     const Ptr<Object_08A77940_target_v3> target = holder;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 item = items->f4;

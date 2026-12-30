@@ -32,13 +32,13 @@ GT_FUNCTION(0x0880B184u, func_0880B184, Void, (Game &game, Ptr<Object_0880B184> 
     self->fC[0u] = first;
     // One entry: the literal lives in its own stack slot, and the member is stored before the literal is released.
     auto build = [&](Ptr<u32> literal, u32 string_address, u32 object, u32 member) {
-        func_08A69B3C(game, pointer_cast<Object_08A69B3C>(literal), string_address);
+        Symbol_from_text(game, pointer_cast<Object_08A69B3C>(literal), string_address);
         func_08969160(game, &text);
         func_08A7BFD0(game, object, address_of(text), literal);
         const u32 value = text;
         gt_core_holder_destroy(game, &text);
         put(game, self + member, value);
-        func_08A69D68(game, literal);
+        Symbol_release(game, literal);
     };
     build(&local_8, text_08C98400, first, 0x10u);
     const u32 second = self->fC[1u];

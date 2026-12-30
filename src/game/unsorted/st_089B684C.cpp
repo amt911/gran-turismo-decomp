@@ -42,11 +42,11 @@ GT_FUNCTION(0x089B6E88u, func_089B6E88, Void, (Game &game, Ptr<Object_0896F9DC> 
     const u32 texts = frame.at(0x10u);
     GT_LOCAL(Object_08A5BAD8, number, 0x14u);
     const u32 end = frame.at(0x18u);
-    func_08A76AA0(game, address_of(title));
-    for (u32 slot = texts; slot != end; slot += 4u) func_08A76AA0(game, slot);
+    Holder_make_empty(game, address_of(title));
+    for (u32 slot = texts; slot != end; slot += 4u) Holder_make_empty(game, slot);
 
     source = value;
-    func_08A76AAC(game, address_of(formatted), address_of(source));
+    Holder_copy_2(game, address_of(formatted), address_of(source));
     gt_core_holder_reset(game, texts, formatted);
     gt_core_holder_destroy(game, &formatted);
 

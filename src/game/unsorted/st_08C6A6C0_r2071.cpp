@@ -134,11 +134,11 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
     }
 
     // The item with the two names is cached per key in the holder at format + 0x6C.
-    const u32 key = func_08B5C2B0(game, &g_08D77484);
+    const u32 key = LocaleId_index_of(game, &g_08D77484);
     const Ptr<Object_08C699FC_cache_slot> entry = format->f6C->fC + key * 4u;
     Ptr<Object_08C699FC_cache> item = entry->f0;
     if (item == 0u) {
-        const Ptr<Object_08C595BC> fresh = func_08B62344(game, 0x68u);
+        const Ptr<Object_08C595BC> fresh = operator_new(game, 0x68u);
         fresh->f0 = methods_08CDBAD8;
         fresh->f4 = 0u;
         fresh->f8 = 0u;

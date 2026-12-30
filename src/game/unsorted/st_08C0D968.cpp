@@ -59,8 +59,8 @@ static void make_bound_holder_154(Game &game, u32 self, u32 text, u32 first_pair
     const u32 third_low = word(game, third_pair);
     const u32 second_high = word(game, second_pair + 4u);
     const u32 third_high = word(game, third_pair + 4u);
-    func_08A69B3C(game, name, text);
-    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
+    Symbol_from_text(game, name, text);
+    const u32 object = allocate_memory(game, 0x2Cu, 4u);
     func_08A98220(game, object, name);
     put(game, object, vtable);
     put(game, object + 0x18u, first_high);
@@ -69,7 +69,7 @@ static void make_bound_holder_154(Game &game, u32 self, u32 text, u32 first_pair
     put(game, object + 0x1Cu, second_low);
     put(game, object + 0x28u, third_high);
     put(game, object + 0x24u, third_low);
-    func_08A69D68(game, name);
+    Symbol_release(game, name);
     local_0 = object;
     func_08A5D414(game, &slot.f0, address_of(local_0));
     func_08A7C5C8(game, word(game, frame.at(0x10u)), &slot);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08C0DB4Cu, func_08C0DB4C, Void, (Game &game, Ptr<Object_08BE6028> 
     GT_FRAME(0x20u);
     for (Ptr<Object_08BE6028> record = first; record != last; ++record) {
         if (value != record) {
-            func_089641C4(game, record, value);
+            Vector4_assign(game, record, value);
             record->f0[0u].f10 = value->f10;
         }
     }

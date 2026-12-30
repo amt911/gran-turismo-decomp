@@ -47,7 +47,7 @@ GT_FUNCTION(0x0887BB3Cu, func_0887BB3C, Word, (Game &game, Ptr<Object_0887AA74> 
             count = word(game, self + 0xCu);
         }
         if (signed_of(count) > 0 && word(game, self) == 0u) {
-            const Ptr<Object_08891080_2> made = static_cast<u32>(func_08B62344(game, 0x64u));
+            const Ptr<Object_08891080_2> made = static_cast<u32>(operator_new(game, 0x64u));
             func_088A31B4(game, made, word(game, self + 0xCu));
             put(game, self, made);
             call_virtual(game, made, 8u, {made});
@@ -58,7 +58,7 @@ GT_FUNCTION(0x0887BB3Cu, func_0887BB3C, Word, (Game &game, Ptr<Object_0887AA74> 
         if (pending != 0u) {
             return pending;
         }
-        const Ptr<Object_08865F04_2> made = static_cast<u32>(func_08B62344(game, 0x44u));
+        const Ptr<Object_08865F04_2> made = static_cast<u32>(operator_new(game, 0x44u));
         func_088982C4(game, made);
         const Ptr<Object_08891080_2> owner = word(game, self);
         put(game, self + 4u, made);

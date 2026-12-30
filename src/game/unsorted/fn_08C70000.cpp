@@ -90,7 +90,7 @@ GT_FUNCTION(0x08C709F0u, func_08C709F0, Void, (Game &game, Ptr<Object_08C6FF80> 
         self->f4.f0 = methods_08CDB088;
         func_08B6543C(game, address_of(self->f4));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Installs a vtable and writes the second word at the offset the vtable gives.
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08C70A34u, func_08C70A34, Word, (Game &game, Ptr<Object_08C70A34> 
 
 // self is the object, value the value to accept: builds a temporary at sp+0x20 via func_08C70314 and, through the virtual
 // slot 3 (or slot 4 for flag values 0x40 and 8) of the holder at +0x80 of the sub-object, asks it to accept the value; a
-// non-zero answer sets bit 0 of the sub-object's +0x14 through func_08C54CFC. The tail clears the +0x2000 flag path via
+// non-zero answer sets bit 0 of the sub-object's +0x14 through Ios_clear. The tail clears the +0x2000 flag path via
 // func_08B62318. Returns self in v0.
 GT_FUNCTION(0x08C70A50u, func_08C70A50, Word, (Game &game, Ptr<Object_08C70A50> self, u32 value)) {
     GT_FRAME(0x50u);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08C70A50u, func_08C70A50, Word, (Game &game, Ptr<Object_08C70A50> 
             copy->f4 = flag;
             if ((flag & 0xFFu) != 0u) {
                 const Ptr<Object_08C70A50_sub_v2> sub = self + word(game, self->f0 - 0xCu);
-                func_08C54CFC(game, pointer_cast<Object_08C54CFC>(sub), sub->f14 | 1u);
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(sub), sub->f14 | 1u);
             }
             handle = word(game, frame.at(0x24u));
         }
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08C70A50u, func_08C70A50, Word, (Game &game, Ptr<Object_08C70A50> 
         if (slot_object != 0u && call_virtual(game, slot_object, 0x18u, {slot_object}).v0 == 0xFFFFFFFFu) {
             const Ptr<u32> again = word(game, frame.at(0x24u));
             const Ptr<Object_08C70A50_ios> ios = again + word(game, *again - 0xCu);
-            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(ios), ios->f14 | 1u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(ios), ios->f14 | 1u);
         }
     }
     return self;
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08C70FE8u, func_08C70FE8, Word, (Game &game, Ptr<u32> object, u32 
         local_4 = result.v1;
         if ((result.v1 & 0xFFu) != 0u) {
             const Ptr<Object_08C70FE8_owner> owner = object + word(game, *object - 0xCu);
-            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(owner), owner->f14 | 1u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(owner), owner->f14 | 1u);
         }
     }
     const Ptr<u32> guard = word(game, frame.at(0x14u));
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08C70FE8u, func_08C70FE8, Word, (Game &game, Ptr<u32> object, u32 
     if (call_virtual(game, held, 0x18u, {held}).v0 != 0xFFFFFFFFu) return object;
     const Ptr<u32> last = word(game, frame.at(0x14u));
     const Ptr<Object_08C70FE8_base> base = last + word(game, *last - 0xCu);
-    func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 1u);
+    Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 1u);
     return object;
 }
 
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08C71F74u, func_08C71F74, Word, (Game &game, Ptr<u32> stream, u32 
     Ptr<u32> result = stream;
     if (failed) {
         const Ptr<Object_08C71F74_base> base = virtual_base(stream);
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), error_bits | base->f14);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(base), error_bits | base->f14);
         result = stream;
     }
     const Ptr<u32> sentry_stream = word(game, frame.at(4u));
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08C71F74u, func_08C71F74, Word, (Game &game, Ptr<u32> stream, u32 
     }
     if (call_pointer(game, target->f0->f18, {target}).v0 == 0xFFFFFFFFu) {
         const Ptr<Object_08C71F74_base_v2> base = virtual_base(word(game, frame.at(4u)));
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 1u);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 1u);
     }
     return stream;
 }
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08C71F74u, func_08C71F74, Word, (Game &game, Ptr<u32> stream, u32 
 GT_FUNCTION(0x08C72194u, func_08C72194, Word, (Game &game, Ptr<u32> stream, u32 character)) {
     GT_FRAME(0x20u);
     const auto stream_part = [&](Ptr<u32> object) { return object + word(game, *object - 0xCu); };
-    const auto set_error = [&](Ptr<Object_08C72194_part_set_error> part) { func_08C54CFC(game, pointer_cast<Object_08C54CFC>(part), part->f14 | 1u); };
+    const auto set_error = [&](Ptr<Object_08C72194_part_set_error> part) { Ios_clear(game, pointer_cast<Object_08C54CFC>(part), part->f14 | 1u); };
     func_08C70314(game, frame.at(0u), stream);
     if (u8_at(game, frame.at(0u)) != 0u) {
         const Ptr<Object_08C72194_buffer> buffer = word(game, stream_part(stream) + 0x78u);
@@ -338,7 +338,7 @@ GT_FUNCTION(0x08C723C8u, func_08C723C8, Word, (Game &game, Ptr<Object_08C723C8> 
 GT_FUNCTION(0x08C7240Cu, func_08C7240C, Word, (Game &game, Ptr<u32> self, u32 value, u32 key)) {
     GT_FRAME(0x20u);
     const auto part = [&](Ptr<u32> object) { return object + word(game, *object - 0xCu); };
-    const auto set_error = [&](Ptr<Object_08C7240C_p_set_error> p) { func_08C54CFC(game, pointer_cast<Object_08C54CFC>(p), p->f14 | 1u); };
+    const auto set_error = [&](Ptr<Object_08C7240C_p_set_error> p) { Ios_clear(game, pointer_cast<Object_08C54CFC>(p), p->f14 | 1u); };
     const auto finish = [&]() -> u32 {
         const Ptr<u32> sentry = word(game, frame.at(4u));
         if ((word(game, part(sentry) + 0xCu) & 0x2000u) != 0u && func_08B62318(game) == 0u) {
@@ -364,7 +364,7 @@ GT_FUNCTION(0x08C7240Cu, func_08C7240C, Word, (Game &game, Ptr<u32> self, u32 va
 GT_FUNCTION(0x08C72614u, func_08C72614, Word, (Game &game, Ptr<u32> self, u32 character)) {
     GT_FRAME(0x50u);
     const auto part = [&](Ptr<u32> object) { return object + word(game, *object - 0xCu); };
-    const auto set_error = [&](Ptr<Object_08C72614_p_set_error> p) { (void)func_08C54CFC(game, pointer_cast<Object_08C54CFC>(p), p->f14 | 1u); };
+    const auto set_error = [&](Ptr<Object_08C72614_p_set_error> p) { (void)Ios_clear(game, pointer_cast<Object_08C54CFC>(p), p->f14 | 1u); };
     const u32 flag_slot = frame.at(0u);
     const u32 sentry_slot = frame.at(4u);
     GT_LOCAL(u8, char_slot, 0x10u);
@@ -429,7 +429,7 @@ GT_FUNCTION(0x08C72C0Cu, func_08C72C0C, Void, (Game &game, Ptr<Object_08C5457C> 
         GT_FRAME(0x10u);
         func_08B5D34C(game, address_of(self->f1C));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // 0x08C72C44 (a0 = object, object): func_08B5C450(a0, object + 0x1C) runs, then v0 = a0.
@@ -804,7 +804,7 @@ GT_FUNCTION(0x08C73758u, func_08C73758, Word, (Game &game, Ptr<Object_0880D054_2
     return byte;
 }
 
-// Copies the byte at source to a0 when count == 1, else tail-calls func_08B79BAC.
+// Copies the byte at source to a0 when count == 1, else tail-calls gt_libc_memmove.
 GT_FUNCTION(0x08C73774u, func_08C73774, Word, (Game &game, Ptr<u8> self, Ptr<u8> source, u32 count)) {
     if (count == 1u) {
         const u32 value = *source;

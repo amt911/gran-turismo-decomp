@@ -73,7 +73,7 @@ GT_FUNCTION(0x0881A8F0u, func_0881A8F0, Word, (Game &game, u32 collection, u32 s
     return total;
 }
 
-// hasFavorite:  -> 1 when func_0881AD9C(...) isn't negative, else 0.
+// hasFavorite:  -> 1 when CarCollection_get_index_favorite(...) isn't negative, else 0.
 GT_FUNCTION(0x0881AEA4u, CarCollection_has_favorite, Word, (Game &game, Ptr<Object_0881A880> collection, u32 second, u32 key1, u32 key2, u32 value)) {
     GT_FRAME(0x10u);
     return (~CarCollection_get_index_favorite(game, collection, second, key1, key2, value)) >> 31;

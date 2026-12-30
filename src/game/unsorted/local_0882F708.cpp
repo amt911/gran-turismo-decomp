@@ -35,13 +35,13 @@ u32 value_from_pair(Game &game, u32 target, u32 build, u32 unwrap, u32 produce) 
 } // namespace
 
 // 0x0882F708(target): a value object at frame +4 gives func_088294D0, is destroyed, func_0885EBD0's 64-bit
-// answer (and its a1) goes into func_08A5DEE8 at frame +0, which is assigned to the target and destroyed.
+// answer (and its a1) goes into adhoc_new_long_object at frame +0, which is assigned to the target and destroyed.
 GT_FUNCTION(0x0882F708u, MOrganizer_getNetworkCourseCode, Word, (Game &game, u32 target, u32)) {
     return value_from_pair(game, target, 0x088297A8u, 0x088294D0u, 0x0885EBD0u);
 }
 
 // 0x0883916C(target): the value object at frame +4 is unwrapped, destroyed, and func_08931970's 64-bit answer
-// goes into func_08A5DEE8 at frame +0, which is assigned to the target and destroyed.
+// goes into adhoc_new_long_object at frame +0, which is assigned to the target and destroyed.
 GT_FUNCTION(0x0883916Cu, func_0883916C, Word, (Game &game, u32 target, u32)) {
     return value_from_pair(game, target, 0x08838FBCu, 0x08838DC4u, 0x08931970u);
 }

@@ -49,7 +49,7 @@ u32 ptmf_function(Runtime &rt, u32 object, u32 pointer, u32 adjust) {
 u32 release_string(Game &game, u32 frame0, u32 chars, u32 empty, u32 drop, u32 skipped_v0) {
     const u32 rep = chars - 0xCu;
     if (rep == empty) return skipped_v0;
-    const u32 steps = func_08B60804(game, chars - 4u, 0xFFFFFFFFu);
+    const u32 steps = exchange_and_add(game, chars - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(steps) > 0) return steps;
     return call_address(game, drop, {rep, frame0}).v0;
 }
@@ -57,7 +57,7 @@ u32 release_string(Game &game, u32 frame0, u32 chars, u32 empty, u32 drop, u32 s
 // Pointer-to-member chain with a returned holder (54 instructions): this = a0, a1 = the destination holder, a2 = the address of a pointer to an object o. The first
 // pointer {this[0x14], this[0x18]} is called on o as in "pointer-to-member chain, then a fill" and returns p; the second {this[0x1C], this[0x20]} is called on p
 // with a0 = &h0 (the frame slot the callee fills: a hidden return slot), a1 = p + adjust >> 1; then fill(&h1, &h0) (the frame's second slot), h1 is assigned to a1
-// (func_08A5BAD8) unless a1 is h1 itself, and h1, h0 are released. v0 = the last release's.
+// (gt_core_holder_reset) unless a1 is h1 itself, and h1, h0 are released. v0 = the last release's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): both virtual forms (adjust bit 0: the `bnez` / `beqz` land on the
 // vtable loads; the second also sets a1 = p + adjust >> 1 in its non-virtual arm after `lw v0, 0x1C(s0)`) and the destination being h1 itself (the `beq` lands on
 // the release of h1; its delay slot only sets a0).
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08877418u, func_08877418, Void, (Game &game, Ptr<Object_088756F0> 
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AF43EC_1, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
-    (void)func_08AB85F0(game, &local_10, text);
+    (void)Tokenizer_start(game, &local_10, text);
     (void)func_088755E4(game, self, &local_4.f0, pointer_cast<Object_088755E4_2>(&local_10), 3u);
     if (static_cast<s32>(local_10.f8) >= 3) {
         const Ptr<Object_08877418_object> object = func_088757B0(game, self, text_08CA0074);
@@ -262,7 +262,7 @@ GT_FUNCTION(0x088774D8u, func_088774D8, Void, (Game &game, Ptr<Object_088756F0> 
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
-    (void)func_08AB85F0(game, &local_10, text);
+    (void)Tokenizer_start(game, &local_10, text);
     (void)func_088755E4(game, self, &local_4, pointer_cast<Object_088755E4_2>(&local_10), 3u);
     if (static_cast<s32>(local_10.f8) >= 3) {
         const Ptr<Object_088774D8_object> object = func_088757B0(game, self, text_08CA0074);
@@ -276,7 +276,7 @@ GT_FUNCTION(0x08877598u, func_08877598, Void, (Game &game, Ptr<Object_088756F0> 
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AF43B4_1, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
-    (void)func_08AB85F0(game, &local_10, text);
+    (void)Tokenizer_start(game, &local_10, text);
     (void)func_088755E4(game, self, &local_4.f0[0], pointer_cast<Object_088755E4_2>(&local_10), 3u);
     if (static_cast<s32>(local_10.f8) >= 3) {
         const Ptr<Object_08877598_object> object = func_088757B0(game, self, text_08CA0074);
@@ -290,7 +290,7 @@ GT_FUNCTION(0x08877D64u, func_08877D64, Void, (Game &game, Ptr<Object_08877D64> 
     constexpr u32 kStringEmpty = data_08D75298;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
-    (void)func_08AB85F0(game, &local_4, text);
+    (void)Tokenizer_start(game, &local_4, text);
     (void)func_088755E4(game, self, frame.at(0x14u), pointer_cast<Object_088755E4_2>(&local_4), 4u);
     const s32 count = static_cast<s32>(local_4.f8);
     if (count >= 3) {
@@ -305,7 +305,7 @@ GT_FUNCTION(0x08877E28u, func_08877E28, Void, (Game &game, Ptr<Object_08877E28> 
     constexpr u32 kStringEmpty = data_08D75298;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
-    (void)func_08AB85F0(game, &local_4, text);
+    (void)Tokenizer_start(game, &local_4, text);
     (void)func_088755E4(game, self, frame.at(0x14u), pointer_cast<Object_088755E4_2>(&local_4), 4u);
     const s32 count = static_cast<s32>(local_4.f8);
     if (count >= 3) {
@@ -320,7 +320,7 @@ GT_FUNCTION(0x08877EECu, func_08877EEC, Void, (Game &game, Ptr<Object_08877EEC> 
     constexpr u32 kStringEmpty = data_08D75298;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
-    (void)func_08AB85F0(game, &local_4, text);
+    (void)Tokenizer_start(game, &local_4, text);
     (void)func_088755E4(game, self, frame.at(0x14u), pointer_cast<Object_088755E4_2>(&local_4), 4u);
     const s32 count = static_cast<s32>(local_4.f8);
     if (count >= 3) {
@@ -607,17 +607,17 @@ GT_FUNCTION(0x08C1E150u, func_08C1E150, Word, (Game &game, Ptr<Object_08C1E150> 
 }
 
 // func_08C22D58(this) (33 instructions): this[0] = vtable 0x08CD3150, the string characters pointer at this[0x14] is released (release_string; empty representation
-// 0x08D74FD0, drop func_08B8542C), func_08A780B0(this) destroys the base and func_08A5BC54(this, 0x1C, 4) frees the block (the call's result is v0). The load of
+// 0x08D74FD0, drop String_free_block), SlotObject_destroy(this) destroys the base and free_memory(this, 0x1C, 4) frees the block (the call's result is v0). The load of
 // this[0x14] comes before the store of the vtable.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the string being the empty representation (the `beq` lands on
-// `jal func_08A780B0`, a0 = this from the delay slot of the first release call it skips) and a counter step that stays above zero (the `bgtz` lands on the same call).
+// `jal SlotObject_destroy`, a0 = this from the delay slot of the first release call it skips) and a counter step that stays above zero (the `bgtz` lands on the same call).
 GT_FUNCTION(0x08C22D58u, func_08C22D58, Void, (Game &game, Ptr<Object_08AAF720> self)) {
     GT_FRAME(0x20u);
     const u32 chars = self->f14;
     self->f0 = methods_08CD3150;
     (void)release_string(game, frame.at(0u), chars, &g_08D74FD0, 0x08B8542Cu, 0u);
-    (void)func_08A780B0(game, pointer_cast<Object_0881C378>(self));
-    func_08A5BC54(game, self);
+    (void)SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
+    free_memory(game, self);
 }
 
 // func_XXXXXXXX (ptmf chain returned): see ptmf_chain_returned.

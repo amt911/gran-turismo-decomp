@@ -27,7 +27,7 @@ namespace {
 u64 static_object_record(Game &game, u32 guard, u32 object, u32 pointer, u32 class_pointer) {
     GT_FRAME(0x10u);
     if (s8_at(game, guard) == 0) {
-        const u64 acquired = func_08B6441C(game, guard);
+        const u64 acquired = cxa_guard_acquire(game, guard);
         if (static_cast<u32>(acquired) != 0u) {
             put(game, object + 8u, pointer);
             put(game, object + 4u, 0u);
@@ -40,7 +40,7 @@ u64 static_object_record(Game &game, u32 guard, u32 object, u32 pointer, u32 cla
             put(game, object + 44u, 0u);
             put(game, object, class_pointer);
             put(game, object + 48u, 0u);
-            (void)func_08B64494(game, guard);
+            (void)cxa_guard_release(game, guard);
             return pair(object, object + 0x1Cu);  // v1 still holds the second list of the object
         }
         return pair(object, static_cast<u32>(acquired >> 32));
@@ -52,7 +52,7 @@ u64 static_object_record(Game &game, u32 guard, u32 object, u32 pointer, u32 cla
 void release_text_083(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // Builds a record on the stack, reads a text through `stream`'s virtual method, and releases the previous text.

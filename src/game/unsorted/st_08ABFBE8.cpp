@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AC0124u, func_08AC0124, Void, (Game &game, Ptr<Object_08A1AA24> 
         func_08AC00D8(game, self);
         func_08B28BE0(game);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Constructor: stores the vtable word at self, runs 0x08AC00D8(self), then tail-calls 0x08B28BE0(self + 4).

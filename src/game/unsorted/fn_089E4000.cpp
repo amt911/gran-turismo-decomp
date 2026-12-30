@@ -55,7 +55,7 @@ GT_FUNCTION(0x089E4B7Cu, func_089E4B7C, Void, (Game &game, Ptr<Object_089E4AEC> 
             func_089FE3F4(game, pointer_cast<Object_089E4B34>(self));
         }
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 GT_FUNCTION(0x089E4BB8u, func_089E4BB8, Void, (Game &game, Ptr<u32> target)) {
@@ -103,7 +103,7 @@ GT_FUNCTION(0x089E4C24u, func_089E4C24, Void, (Game &game, u32 target, u32 sourc
 GT_FUNCTION(0x089E4C2Cu, func_089E4C2C, Void, (Game &game, u32 self, u32 owner)) {
     const u32 x = false ? static_cast<u32>(static_cast<s32>(static_cast<s8>(owner))) : owner;
     GT_FRAME(0x20u);
-    const Ptr<Object_089E4AEC> object = func_08A5BC20(game, 40u, 4u);
+    const Ptr<Object_089E4AEC> object = allocate_memory(game, 40u, 4u);
     (void)func_08A12534(game, object, x);
     put(game, frame.at(0u), object);
     func_089FE2D8(game, self, frame.at(0u));
@@ -145,17 +145,17 @@ GT_FUNCTION(0x089E4D54u, func_089E4D54, Word, (Game &game)) {
 
 GT_FUNCTION(0x089E4D5Cu, func_089E4D5C, Void, (Game &game, u32 self, Ptr<Object_089E4D5C_1> object)) {
     GT_FRAME(0x10u);
-    func_08A76ABC(game, self, address_of(object->f184));
+    Holder_copy_3(game, self, address_of(object->f184));
 }
 
 GT_FUNCTION(0x089E4D88u, func_089E4D88, Void, (Game &game, u32 self, Ptr<Object_089E4D88_1> object)) {
     GT_FRAME(0x10u);
-    func_08A76ABC(game, self, address_of(object->f188));
+    Holder_copy_3(game, self, address_of(object->f188));
 }
 
 GT_FUNCTION(0x089E4DB4u, func_089E4DB4, Void, (Game &game, u32 self, Ptr<Object_089E4DB4_1> object)) {
     GT_FRAME(0x10u);
-    func_08A76ABC(game, self, address_of(object->f18C));
+    Holder_copy_3(game, self, address_of(object->f18C));
 }
 
 // func_089E4E28 with other constants:
@@ -311,7 +311,7 @@ GT_FUNCTION(0x089E5AB0u, func_089E5AB0, Void, (Game &game, u32 out, Ptr<Object_0
     }
     GT_FRAME(0x30u);
     GT_LOCAL(u32, made, 0u);
-    func_08A76AA0(game, address_of(made));
+    Holder_make_empty(game, address_of(made));
     const u32 value = made;
     if (value != 0u) {
         gt_core_holder_reset(game, out, value);
@@ -367,13 +367,13 @@ GT_FUNCTION(0x089E63F0u, func_089E63F0, Void, (Game &game, Ptr<Object_0899AFCC> 
 
 GT_FUNCTION(0x089E6748u, func_089E6748, Void, (Game &game)) {
     const Ptr<Object_08B5F174> argument_value = g_08D76EAC;
-    func_08BE9B60(game, &g_08D76EA4, argument_value);
+    StringTree_erase_subtree(game, &g_08D76EA4, argument_value);
 }
 
 GT_FUNCTION(0x089E6798u, func_089E6798, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = func_08C098CC(game);
-    func_08BE9B60(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
     list->f4.f8.f0 = address_of(list->f4);
@@ -412,7 +412,7 @@ GT_FUNCTION(0x089E6EECu, func_089E6EEC, Void, (Game &game, Ptr<Object_0899AFCC> 
 // entry's +0xC compared with *entry decide the early unlock; otherwise the lock is dropped, a temporary object in the
 // frame (func_08969178) is filled from entry (func_089BA6CC with self+0xE8, func_089687D8, func_08968850), its +0x60
 // gets bit 3, func_089BAA60(flag) runs, and the temporary is destroyed. A ledger in the frame is built by
-// func_08969188(ledger, 0x08CF6ED8); the lock is taken again, the entry's value is assigned through func_08A5BAD8,
+// func_08969188(ledger, 0x08CF6ED8); the lock is taken again, the entry's value is assigned through gt_core_holder_reset,
 // self+0x1D8 is set to 1 when index equals self+0x19C, the lock is dropped, the ledger is adjusted
 // (func_089BA4D8(flag), func_089BA6CC(ledger, 0)) and destroyed. v0/v1 are the last call's.
 GT_FUNCTION(0x089E778Cu, func_089E778C, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, Ptr<Object_08809BB0_1> flag, Ptr<u32> entry)) {

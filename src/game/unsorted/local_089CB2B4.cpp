@@ -20,7 +20,7 @@ namespace {
 void release_array_350(Game &game, u32 array, void (*destroy_range)(Game &, u32, u32)) {
     destroy_range(game, word(game, array), word(game, array + 4u));
     const u32 begin = word(game, array);
-    if (begin != 0u) func_08A5BC54(game, begin);
+    if (begin != 0u) free_memory(game, begin);
 }
 
 // Destroys an object with four arrays: sets its two tables, releases the arrays from the last to the first, then its base.

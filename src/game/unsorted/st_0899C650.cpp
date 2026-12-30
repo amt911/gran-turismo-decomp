@@ -91,10 +91,10 @@ GT_FUNCTION(0x0899FAB0u, func_0899FAB0, Void, (Game &game, Ptr<Object_0899D044> 
         GT_LOCAL(u32, first, 0x10u);
         GT_LOCAL(Object_08A5BAD8, second, 0x14u);
         GT_LOCAL(u32, temporary, 4u);
-        func_08A76AA0(game, address_of(first));
-        func_08A76AA0(game, address_of(second));
+        Holder_make_empty(game, address_of(first));
+        Holder_make_empty(game, address_of(second));
         local_0 = argument_value;
-        func_08A76AAC(game, address_of(temporary), address_of(local_0));
+        Holder_copy_2(game, address_of(temporary), address_of(local_0));
         if (address_of(second) != address_of(temporary)) gt_core_holder_reset(game, &second, temporary);
         gt_core_holder_destroy(game, &temporary);
         const u32 target = owner->f160;

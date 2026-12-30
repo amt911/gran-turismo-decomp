@@ -20,35 +20,35 @@ using namespace structured;
 GT_FUNCTION(0x08B9B510u, func_08B9B510, Void, (Game &game, u32, Ptr<Object_08B9B510_1> object)) {
     const u32 count = object->f4 - 1u;
     object->f4 = count;
-    if (count == 0xFFFFFFFFu) func_08B64654(game, object);
+    if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 // Decrements the count at object+0xC (object is a1) and releases the object via 0x08B64654 when it hits -1.
 GT_FUNCTION(0x08B9B56Cu, func_08B9B56C, Void, (Game &game, u32, Ptr<Object_08B9B56C_1> object)) {
     const u32 count = object->fC - 1u;
     object->fC = count;
-    if (count == 0xFFFFFFFFu) func_08B64654(game, object);
+    if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 // Decrements the count at object+4 (object is a1) and releases the object via 0x08B64654 when it hits -1.
 GT_FUNCTION(0x08B9B624u, func_08B9B624, Void, (Game &game, u32, Ptr<Object_08B9B624_1> object)) {
     const u32 count = object->f4 - 1u;
     object->f4 = count;
-    if (count == 0xFFFFFFFFu) func_08B64654(game, object);
+    if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 // Decrements the count at object+4 (object is a1) and releases the object via 0x08B64654 when it hits -1.
 GT_FUNCTION(0x08B9B668u, func_08B9B668, Void, (Game &game, u32, Ptr<Object_08B9B668_1> object)) {
     const u32 count = object->f4 - 1u;
     object->f4 = count;
-    if (count == 0xFFFFFFFFu) func_08B64654(game, object);
+    if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 // Decrements the count at object+4 (object is a1) and releases the object via 0x08B64654 when it hits -1.
 GT_FUNCTION(0x08B9B6ACu, func_08B9B6AC, Void, (Game &game, u32, Ptr<Object_08B9B6AC_1> object)) {
     const u32 count = object->f4 - 1u;
     object->f4 = count;
-    if (count == 0xFFFFFFFFu) func_08B64654(game, object);
+    if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 // Clears the 9-byte slot at self, then calls 0x08B9D7E0(self, base + object[0xC] + index * 0x74, 0); returns self.
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B9D834u, func_08B9D834, Word, (Game &game, Ptr<Object_08B9B1D4> 
 // Allocates 0x400 bytes via 0x08B62344, stores vtable 0x08CBFF58, copies 0x3F4 bytes from source+4; returns the object.
 GT_FUNCTION(0x08B9EAA8u, func_08B9EAA8, Word, (Game &game, Ptr<Object_08B9C770> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B9C770> object = static_cast<u32>(func_08B62344(game, 0x400u));
+    const Ptr<Object_08B9C770> object = static_cast<u32>(operator_new(game, 0x400u));
     object->f0 = pointer_cast<Object_08B9C078_table>(methods_08CBFF58);
     u32 from = source + 4u;
     u32 to = object + 4u;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B9EAA8u, func_08B9EAA8, Word, (Game &game, Ptr<Object_08B9C770> 
 // Allocates 0x3F0 bytes via 0x08B62344, stores vtable 0x08CC0200, copies 0x3E0 bytes from source+4; returns the object.
 GT_FUNCTION(0x08B9EB88u, func_08B9EB88, Word, (Game &game, Ptr<Object_08B9CA00> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B9CA00> object = static_cast<u32>(func_08B62344(game, 0x3F0u));
+    const Ptr<Object_08B9CA00> object = static_cast<u32>(operator_new(game, 0x3F0u));
     object->f0 = methods_08CC0200;
     Ptr<Object_08B9EB88_from> from = address_of(source->f4);
     Ptr<Object_08B9EB88_from> to = address_of(object->f4);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B9EB88u, func_08B9EB88, Word, (Game &game, Ptr<Object_08B9CA00> 
 // Allocates 0x78 bytes via 0x08B62344, stores vtable 0x08CC07F8, copies 0x70 bytes from source+4 plus the next word; returns the block.
 GT_FUNCTION(0x08B9ECB4u, func_08B9ECB4, Word, (Game &game, Ptr<Object_08B9C450> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B9C450> block = static_cast<u32>(func_08B62344(game, 0x78u));
+    const Ptr<Object_08B9C450> block = static_cast<u32>(operator_new(game, 0x78u));
     block->f0 = pointer_cast<Object_08B9F1E4_table>(methods_08CC07F8);
     Ptr<Object_08B9ECB4_from> from = address_of(source->f4);
     Ptr<Object_08B9ECB4_from> to = address_of(block->f4);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08BA458Cu, func_08BA458C, Void, (Game &game, Ptr<Object_08BA458C>,
         GT_FRAME(0x10u);
         func_08880980(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Finds node in self's tree: if node == wanted returns vtable[3](self, node, wanted, extra) + extra; else recurses into the children at node+4.
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08BA50F0u, func_08BA50F0, Void, (Game &game, Ptr<u32>, Ptr<Object_
         GT_FRAME(0x10u);
         func_08880BAC(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 } // namespace gt::game

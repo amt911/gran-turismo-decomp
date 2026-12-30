@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C55DF0u, func_08C55DF0, Word, (Game &game, Ptr<u8> out, Ptr<Obje
     const u32 held = record->f14;
     if (held != 0u || bits != 0u) {
         frame.close();
-        return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(record), held | bits | 4u);
+        return Ios_clear(game, pointer_cast<Object_08C54CFC>(record), held | bits | 4u);
     }
     *out = 1u;
     return 1u;

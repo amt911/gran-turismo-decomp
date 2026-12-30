@@ -45,7 +45,7 @@ compilers are not public).
 | 2. Decompiled | every function has a C/C++ version in `src/` | 35,987 of 36,009 (99.94 %) |
 | 3. Readable | bodies that copied the PSP's registers become ordinary C: `if`, loops, named variables | 7,663 of 7,764 (99 %), **in progress** |
 | 4. No emulation | no emulated PSP memory, processor or system calls | **in progress**: 35,913 of 36,009 functions take real parameters and call each other directly; 67 % of the memory accesses are fields of a structure; moving the objects out of the emulated memory and the PSP's own libraries are next |
-| 5. Understood | real names and types, so that anyone can change the game | 1,680 of 36,009 functions named (4.7 %) |
+| 5. Understood | real names and types, so that anyone can change the game | **in progress**: 1,875 of 36,009 functions have a name (5.2 %) |
 
 ## Map of what is left
 

@@ -26,8 +26,8 @@ using namespace structured;
 namespace {
 
 // A string named by `chars` is built at stack + name, `parent`'s child of that name is put in the smart pointer at stack + 0x18C.
-void make_name(Game &game, u32 stack, u32 name, u32 chars) { func_08A69B3C(game, stack + name, chars); }
-void drop_name(Game &game, u32 stack, u32 name) { func_08A69D68(game, stack + name); }
+void make_name(Game &game, u32 stack, u32 name, u32 chars) { Symbol_from_text(game, stack + name, chars); }
+void drop_name(Game &game, u32 stack, u32 name) { Symbol_release(game, stack + name); }
 void look_up(Game &game, u32 stack, u32 parent, u32 name) { func_08A7BFD0(game, parent, stack + 0x18Cu, stack + name); }
 u32 take_found(Game &game, u32 stack) {
     const u32 found = word(game, stack + 0x18Cu);
@@ -304,8 +304,8 @@ void load_title(Game &game, u32 stack, u32 self, u32 data) {
     const u32 chars = word(game, stack + 0xCu);
     const u32 body = chars - 12u;
     if (body != &g_08D74FD0) {
-        const s32 before = static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu));
-        if (before <= 0) func_08B8542C(game, body);
+        const s32 before = static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu));
+        if (before <= 0) String_free_block(game, body);
     }
 }
 // Four limits from descriptor +0x10, each scaled and capped at 99999999.

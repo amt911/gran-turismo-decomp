@@ -190,7 +190,7 @@ GT_FUNCTION(0x0892B974u, func_0892B974, Void, (Game &game, Ptr<Object_0892B974> 
         }
         func_08B22550(game, pointer_cast<Object_08B21A98>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // (a0 = this): stores the vtable 0x08CC6740, releases the object held at this + 0x264 through the first virtual of its
@@ -231,7 +231,7 @@ GT_FUNCTION(0x0892EE54u, func_0892EE54, Void, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     func_08936DBC(game);
-    const Ptr<Object_089364AC> answer = func_089363FC(game);
+    const Ptr<Object_089364AC> answer = SpecDB_instance(game);
     func_089378D4(game, answer, g_08D69524->f0, self);
     Ptr<u32> first = &g_08CF297C;
     Ptr<u32> second = table_08CF296C;
@@ -285,7 +285,7 @@ GT_FUNCTION(0x089304D0u, func_089304D0, Word, (Game &game, Ptr<Object_08838DA8> 
 GT_FUNCTION(0x08930A28u, func_08930A28, Word, (Game &game, u32 self, u32, Ptr<Object_08930A28_2> out)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
-    const Ptr<Object_089364AC> handle = func_089363FC(game);
+    const Ptr<Object_089364AC> handle = SpecDB_instance(game);
     if (func_08936544(game, handle, self, 0x27u, frame.at(0u)) == 0u) {
         return 0u;
     }

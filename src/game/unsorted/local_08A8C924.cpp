@@ -26,17 +26,17 @@ u32 append_node(Game &game, u32 self, u32 extra, u32 list_offset) {
     put(game, begin, 0u);
     put(game, end, 0u);
     put(game, capacity, 0u);
-    const u32 node = func_08A5BC20(game, 0x18u, 4u);
+    const u32 node = allocate_memory(game, 0x18u, 4u);
     const u32 vector = node + 0x0Cu;
     if (node + 8u != 0u) {
-        func_08A6972C(game, node + 8u, name);
+        Symbol_copy(game, node + 8u, name);
         const u32 limit = word(game, end);
         const u32 first = word(game, begin);
         put(game, vector + 4u, 0u);
         const u32 bytes = (limit - first) & ~3u;
         put(game, node + 0x0Cu, 0u);
         put(game, vector + 8u, 0u);
-        const u32 storage = func_08A5BC20(game, bytes, 4u);
+        const u32 storage = allocate_memory(game, bytes, 4u);
         put(game, node + 0x0Cu, storage);
         put(game, vector + 4u, storage);
         const u32 from = word(game, begin);
@@ -50,8 +50,8 @@ u32 append_node(Game &game, u32 self, u32 extra, u32 list_offset) {
     const u32 from = word(game, begin);
     func_08C2AA40(game, from, to);
     const u32 data = word(game, begin);
-    if (data != 0u) func_08A5BC54(game, data);
-    func_08A69D68(game, name);
+    if (data != 0u) free_memory(game, data);
+    Symbol_release(game, name);
     return func_08A6A23C(game, word(game, list + 4u) + 8u, extra);
 }
 

@@ -108,14 +108,14 @@ GT_FUNCTION(0x089185DCu, func_089185DC, Void, (Game &game, Ptr<Object_0888E77C_2
             func_0891A344(game, address_of(sub->f4E0));
             func_0891C588(game, address_of(sub->f290));
             func_0891FDE8(game, sub);
-            func_08B64654(game, sub);
+            operator_delete(game, sub);
             object->f8[0u] = 0u;
         }
         object->f1C.f0 = pointer_cast<Object_08867DE8_2_0>(methods_08CC5A80);
         object->f0 = pointer_cast<Object_0888E77C_2_0>(methods_08CC5A98);
         object->f8[1u] = 0u;
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Same teardown as 0x089185DC without the tail call: vtable 0x08CC58E0, the sub-object at +8 (if set) reset and dropped,
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08918998u, func_08918998, Word, (Game &game, Ptr<Object_0888E77C_2
         func_0891A344(game, address_of(sub->f4E0));
         func_0891C588(game, address_of(sub->f290));
         func_0891FDE8(game, sub);
-        func_08B64654(game, sub);
+        operator_delete(game, sub);
         object->f8[0u] = 0u;
     }
     object->f0 = pointer_cast<Object_0888E77C_2_0>(methods_08CC5A98);

@@ -30,7 +30,7 @@ u32 destroy_sentry(Game &game, u32 sentry) {
     ios = stream + word(game, word(game, stream) - 0xCu);
     const u32 state = word(game, ios + 0x14u) | 1u;
     frame.close();
-    return func_08C54CFC(game, ios, state);
+    return Ios_clear(game, ios, state);
 }
 
 } // namespace

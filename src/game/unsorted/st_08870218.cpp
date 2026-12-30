@@ -59,7 +59,7 @@ GT_FUNCTION(0x08870218u, func_08870218, Void, (Game &game, Ptr<Object_08870210> 
         }
         self->f0 = methods_08CBF428;
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Destructor of a node: releases the object at self+0x10 (virtual +0, with the one at self+0xC), clears both links and continues
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08871338u, func_08871338, Void, (Game &game, Ptr<Object_08871338> 
         }
         self->f0 = methods_08CBF428;
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Unless flag (a1) is set: replaces the child held by the holder at self+0xC with the one object (a2) creates (its virtual +0x18),
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08871908u, func_08871908, Void, (Game &game, Ptr<Object_08871338> 
     GT_FRAME(0x20u);
     func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
     self->f0 = methods_08CBF9A0;
-    const Ptr<Object_088713A4_bound_holder> block = static_cast<u32>(func_08B62344(game, 0x70u));
+    const Ptr<Object_088713A4_bound_holder> block = static_cast<u32>(operator_new(game, 0x70u));
     block->f0 = 0u;
     const Ptr<Object_08871794_a2> first_part = address_of(block->f4);
     first_part->f0 = 1.0f;
@@ -143,9 +143,9 @@ GT_FUNCTION(0x08871908u, func_08871908, Void, (Game &game, Ptr<Object_08871338> 
     const Ptr<u32> shared = &g_08D7537C;
     const s32 initialised = *guard;
     if (initialised != 0) {
-    } else if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    } else if (static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         *shared = methods_08CBF9C8;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     self->f10 = shared;
 }
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08872150u, func_08872150, Void, (Game &game, Ptr<Object_08872150> 
         func_08AF484C(game, self + 0xCu);
         self->f0.x = float_of(methods_08CBF428);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Builds two 4-float vectors, {0, 0, -f12, 1} and {0, 1, 0, 0}, transforms both by the matrix made from the position (a1) and the
@@ -258,8 +258,8 @@ GT_FUNCTION(0x08873194u, func_08873194, Void, (Game &game, Ptr<Object_08872150> 
     const u32 data = word(game, frame.at(4u));
     const u32 string = data - 0xCu;
     if (string == empty_string) return;
-    if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B93554(game, string);
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    free_memory_3(game, string);
 }
 
 // Releases the shared pointers whose control blocks are at self+0x18 and then self+0x10; the last destroy call is a tail call.

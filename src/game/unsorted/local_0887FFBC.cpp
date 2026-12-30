@@ -15,7 +15,7 @@ using namespace structured;
 namespace {
 
 bool guard_acquire(Game &game, u32 guard) {
-    return u8_at(game, guard) == 0u && static_cast<u32>(func_08B6441C(game, guard)) != 0u;
+    return u8_at(game, guard) == 0u && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u;
 }
 
 // 0x0887FFBC.
@@ -26,7 +26,7 @@ void construct_pair_holder(Game &game, u32 self, u32 name, u32 index) {
     func_0886AD04(game, self, name, index);
     put(game, self, methods_08CC11C8);
     put(game, self + 0x70u, methods_08CC1204);
-    const u32 block = static_cast<u32>(func_08B62344(game, 0x78u));
+    const u32 block = static_cast<u32>(operator_new(game, 0x78u));
     func_08886A60(game, block + 4u);
     func_0886FA58(game, block + 0x14u);
     func_08884AC8(game, block + 0x28u);
@@ -38,7 +38,7 @@ void construct_pair_holder(Game &game, u32 self, u32 name, u32 index) {
     put(game, self + 0x74u, block);
     if (guard_acquire(game, kGuard)) {
         put(game, kInstance, methods_08CC1270);
-        func_08B64494(game, kGuard);
+        cxa_guard_release(game, kGuard);
     }
     u32 member = word(game, self + 0x74u);
     put(game, self + 0x78u, kInstance);

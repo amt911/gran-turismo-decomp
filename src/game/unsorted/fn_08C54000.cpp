@@ -87,7 +87,7 @@ GT_FUNCTION(0x08C54694u, func_08C54694, Void, (Game &game, Ptr<Object_08C54674> 
         GT_FRAME(0x10u);
         func_08B6543C(game, pointer_cast<Object_08B6534C>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08C546C8u, func_08C546C8, Word, (Game &game, Ptr<Object_08C546C8> self)) {
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08C54C20u, func_08C54C20, Word, (Game &game, u32 self, Ptr<Object_
 
 // 0x08C54CFC: stores the bits at +0x14 (with bit 0 set when the word at +0x78 is 0) and throws (0x08B5AA30) when any of them is
 // in the mask at +0x10; v0 = that intersection.
-GT_FUNCTION(0x08C54CFCu, func_08C54CFC, Word, (Game &game, Ptr<Object_08C54CFC> object, u32 bits)) {
+GT_FUNCTION(0x08C54CFCu, Ios_clear, Word, (Game &game, Ptr<Object_08C54CFC> object, u32 bits)) {
     object->f14 = object->f78 == 0u ? (bits | 1u) : bits;
     const u32 value = object->f14;
     const u32 result = object->f10 & value;
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08C54D74u, func_08C54D74, Word, (Game &game, Ptr<Object_08C54D74> 
     (void)first;
     (void)second;
     first->f10 = second;
-    return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(first), first->f14);
+    return Ios_clear(game, pointer_cast<Object_08C54CFC>(first), first->f14);
 }
 
 // The stream state setters (a0 = the object, a1 = the bits): the exception mask is the word at +0x10, the state the word at +0x14.
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08C54E74u, func_08C54E74, Word, (Game &game, Ptr<Object_08B6534C> 
     const s32 count = static_cast<s32>(source->f64);
     Ptr<Object_08B6543C_member> records = inline_records;
     if (count >= 9) {
-        records = static_cast<u32>(func_08B6461C(game, static_cast<u32>(count) << 3));
+        records = static_cast<u32>(operator_new_array(game, static_cast<u32>(count) << 3));
         for (u32 i = 0u; i != source->f64; ++i) {
             records[i].f0 = 0u;
             records[i].f4 = 0u;
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08C54E74u, func_08C54E74, Word, (Game &game, Ptr<Object_08B6534C> 
     func_08B6534C(game, self, 0u);
     const Ptr<Object_08B6543C_member> old_records = self->f68;
     if (old_records != inline_records) {
-        if (old_records != 0u) func_08B61FC0(game, old_records);
+        if (old_records != 0u) operator_delete_array(game, old_records);
         self->f68 = 0u;
     }
     func_08B653DC(game, self);
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08C54E74u, func_08C54E74, Word, (Game &game, Ptr<Object_08B6534C> 
     func_08C548C4(game, self, self + 0x6Cu);
     func_08B6534C(game, self, 2u);
     self->f10 = source->f10;
-    func_08C54CFC(game, pointer_cast<Object_08C54CFC>(self), self->f14);
+    Ios_clear(game, pointer_cast<Object_08C54CFC>(self), self->f14);
     return self;
 }
 
@@ -561,7 +561,7 @@ GT_FUNCTION(0x08C561C8u, func_08C561C8, Word, (Game &game, Ptr<u32> stream, u32 
     }
     if (state != 0u) {
         const Ptr<Object_08C561C8_target> target = ios();
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(target), target->f14 | state);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(target), target->f14 | state);
     }
     return stream;
 }
@@ -603,7 +603,7 @@ GT_FUNCTION(0x08C564B0u, func_08C564B0, Word, (Game &game, Ptr<Object_08C564B0> 
     }
     const u32 vtable2 = self->f0;
     const Ptr<Object_08C564B0_base2> base2 = self + word(game, vtable2 - 0xCu);
-    func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base2), base2->f14 | 0x6u);
+    Ios_clear(game, pointer_cast<Object_08C54CFC>(base2), base2->f14 | 0x6u);
     return self;
 }
 
@@ -633,7 +633,7 @@ GT_FUNCTION(0x08C56A90u, func_08C56A90, Word, (Game &game, Ptr<Object_08C56A90> 
         self->f4 = answer;  // stored in the `beq` delay slot, so on both paths below
         if (value != answer) {
             const Ptr<Object_08C56A90_again> again = self + word(game, self->f0 - 0xCu);
-            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(again), again->f14 | 6u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(again), again->f14 | 6u);
         }
     }
     return self;
@@ -653,7 +653,7 @@ GT_FUNCTION(0x08C56DDCu, func_08C56DDC, Word, (Game &game, Ptr<Object_08C56DDC> 
     if (local_0 == 0u) {
         if (self->f4 == 0u) {
             const Ptr<Object_08C56DDC_sub> sub = self + word(game, self->f0 - 0xCu);
-            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(sub), sub->f14 | 4u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(sub), sub->f14 | 4u);
         }
         return self;
     }
@@ -712,10 +712,10 @@ GT_FUNCTION(0x08C56DDCu, func_08C56DDC, Word, (Game &game, Ptr<Object_08C56DDC> 
 
     if (self->f4 == 0u) {
         const Ptr<Object_08C56DDC_sub_v2> sub = self + word(game, self->f0 - 0xCu);
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(sub), sub->f14 | flags | 4u);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(sub), sub->f14 | flags | 4u);
     } else if (flags != 0u) {
         const Ptr<Object_08C56DDC_sub_v3> sub = self + word(game, self->f0 - 0xCu);
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(sub), sub->f14 | flags);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(sub), sub->f14 | flags);
     }
     return self;
 }

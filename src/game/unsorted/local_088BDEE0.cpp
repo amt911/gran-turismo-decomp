@@ -92,9 +92,9 @@ GT_FUNCTION(0x088BDEE0u, func_088BDEE0, Float, (Game &game, Ptr<Object_088BBA00_
     const s32 ready = s8_at(game, kLimitState);
     result = psp_add(scaled, shift);
     if (ready != 0) {
-    } else if (static_cast<u32>(func_08B6441C(game, kLimitState)) != 0u) {
+    } else if (static_cast<u32>(cxa_guard_acquire(game, kLimitState)) != 0u) {
         put(game, kLowerLimit, 0x40B1C71Du);
-        func_08B64494(game, kLimitState);
+        cxa_guard_release(game, kLimitState);
     }
 
     const float upper = link->f0->f1360;

@@ -51,7 +51,7 @@ GT_FUNCTION(0x08AF1FC0u, func_08AF1FC0, Void, (Game &game, Ptr<Object_08AF11A0> 
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {31u, 0xCu}});
     self->f0 = methods_08CD7000;
-    const Ptr<Object_08AF12D0_result> block = static_cast<u32>(func_08B62344(game, 0x330u));
+    const Ptr<Object_08AF12D0_result> block = static_cast<u32>(operator_new(game, 0x330u));
     block->f4 = 0u;
     block->f8 = 0u;
     block->fC = 0u;
@@ -83,9 +83,9 @@ GT_FUNCTION(0x08AF1FC0u, func_08AF1FC0, Void, (Game &game, Ptr<Object_08AF11A0> 
     self->f4 = block;
     constexpr u32 kGuard = &g_08D77270;
     constexpr u32 kObject = &g_08D77278;
-    if (s8_at(game, kGuard) == 0 && static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
+    if (s8_at(game, kGuard) == 0 && static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u) {
         put(game, kObject, methods_08CD7018);
-        func_08B64494(game, kGuard);
+        cxa_guard_release(game, kGuard);
     }
     self->f8 = kObject;
 }

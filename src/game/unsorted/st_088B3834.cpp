@@ -35,7 +35,7 @@ GT_FUNCTION(0x088B3834u, func_088B3834, Void, (Game &game, Ptr<Object_088984E4> 
     out->f4 = 0u;
     auto initialize_pool = [&]() {
         if (s8_at(game, kOnce) != 0) return;
-        if (static_cast<u32>(func_08B6441C(game, kOnce)) == 0u) return;
+        if (static_cast<u32>(cxa_guard_acquire(game, kOnce)) == 0u) return;
         put(game, kState + 0x18u, 0x1001u);
         put(game, kState + 0x0Cu, kSentinel);
         put(game, kState + 0x10u, 0u);
@@ -46,8 +46,8 @@ GT_FUNCTION(0x088B3834u, func_088B3834, Void, (Game &game, Ptr<Object_088984E4> 
         put(game, kState + 0x20u, 0u);
         put(game, kState + 0x24u, 0u);
         put(game, kState, 0u);
-        func_08B64494(game, kOnce);
-        func_08B77B1C(game, 0x088B276Cu);
+        cxa_guard_release(game, kOnce);
+        libc_atexit(game, 0x088B276Cu);
     };
     initialize_pool();
     // Ask the free list for 2 units: a node with fewer units is skipped (the walk stops when it comes back to the head),
@@ -174,7 +174,7 @@ GT_FUNCTION(0x088B3834u, func_088B3834, Void, (Game &game, Ptr<Object_088984E4> 
         }
         put(game, kState + 0x14u, insert_prev);
     }
-    const Ptr<Object_088B16E0> object = static_cast<u32>(func_08B62344(game, 0x338u));
+    const Ptr<Object_088B16E0> object = static_cast<u32>(operator_new(game, 0x338u));
     func_088B301C(game, object, argument1, argument2);
     out->f4 = object;
 }

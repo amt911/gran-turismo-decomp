@@ -25,8 +25,8 @@ namespace {
 // Releases a reference to a data block, destroying it when the count reaches zero.
 void release_cell(Game &game, u32 data) {
     if (data - 0xCu == &g_08D74FD0) return;
-    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-    if (signed_of(references) <= 0) func_08B8542C(game, data - 0xCu);
+    const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+    if (signed_of(references) <= 0) String_free_block(game, data - 0xCu);
 }
 // Parses a float list from a stream into self's array, comparing the stream's text with a literal.
 void parse_floats(Game &game, u32 self, u32 stream, u32 count, u32 literal, u32 defaults) {
@@ -34,8 +34,8 @@ void parse_floats(Game &game, u32 self, u32 stream, u32 count, u32 literal, u32 
     const u32 text = frame.at(8u);
     const u32 literal_text = frame.at(4u);
     const u32 cell = frame.at(0x14u);
-    func_08B88F44(game, text, self + 4u);
-    func_08B85EB8(game, literal_text, literal, frame.at(3u));
+    String_copy(game, text, self + 4u);
+    String_from_text(game, literal_text, literal, frame.at(3u));
     const u32 text_data = word(game, text);
     const u32 literal_data = word(game, literal_text);
     const u32 text_length = word(game, text_data - 0xCu);

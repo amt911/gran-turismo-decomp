@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B5B55Cu, func_08B5B55C, Word, (Game &game, Ptr<Object_08B5B3DC> 
         const u32 rep = characters - 0xCu;
         self->f0 = methods_08CDAE40;
         if (rep != &g_08D77498) {
-            if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
+            if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
         return func_08B640F4(game, address_of(self->f0));
     }
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B5B5FCu, func_08B5B5FC, Word, (Game &game, Ptr<Object_08B5B3DC> 
         const u32 rep = characters - 0xCu;
         self->f0 = methods_08CDAE40;
         if (rep != &g_08D77498) {
-            if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
+            if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
         return func_08B640F4(game, address_of(self->f0));
     }
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B5B5FCu, func_08B5B5FC, Word, (Game &game, Ptr<Object_08B5B3DC> 
 // three records 0x08D72A70, 0x08D729E4 and 0x08D72958 are released with 0x08C70238 in that order.
 GT_FUNCTION(0x08B5B69Cu, func_08B5B69C, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 count = func_08B60804(game, &g_08D72B90, 0xFFFFFFFFu);
+    const u32 count = exchange_and_add(game, &g_08D72B90, 0xFFFFFFFFu);
     if (count != 2u) return count;
     func_08C70238(game, &g_08D72A70);
     func_08C70238(game, &g_08D729E4);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B5B69Cu, func_08B5B69C, Word, (Game &game)) {
 // when it returns 2, 0x08C70238 releases 0x08D72A70, 0x08D729E4 and 0x08D72958 in that order.
 GT_FUNCTION(0x08B5B714u, func_08B5B714, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 count = func_08B60804(game, &g_08D72B90, 0xFFFFFFFFu);
+    const u32 count = exchange_and_add(game, &g_08D72B90, 0xFFFFFFFFu);
     if (count != 2u) return count;
     func_08C70238(game, &g_08D72A70);
     func_08C70238(game, &g_08D729E4);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
     const u32 module = g_08CB625C;
     {
         GT_FRAME(0x30u);
-        if ((result = func_08B60804(game, module, 1u)) != 0u) return result;
+        if ((result = exchange_and_add(game, module, 1u)) != 0u) return result;
 
         g_08CE0E0C = 1u;  // the "initializing" flag (the first table read's delay slot)
         const Ptr<Object_08B5B78C_table_a> table_a = func_08B796C4(game);
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
     return func_08B6085C(game, g_08CB625C, 1u);
 }
 
-// func_08B5BB0C(): one-time initialisation of five static record groups, a no-op (it returns that answer) when func_08B60804([0x08CB6260], 1) is non-zero.
+// func_08B5BB0C(): one-time initialisation of five static record groups, a no-op (it returns that answer) when exchange_and_add([0x08CB6260], 1) is non-zero.
 // Otherwise [0x08CE0E0C] = 1 and, for the records
 // A = 0x08D72930, B = 0x08D72908, C = 0x08D728E0 (words +4 .. +0x18 zeroed, +0x20 = the word func_08B796C4() answers at +8 / +4 / +0xC, +0x24 = -1, vtable
 // words 0x08CDBDF0 then 0x08CDBD28 around
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
 GT_FUNCTION(0x08B5BB0Cu, func_08B5BB0C, Word, (Game &game)) {
     GT_FRAME(0x30u);
     constexpr u32 kLock = &g_08CB6260;
-    const u32 already_done = func_08B60804(game, word(game, kLock), 1u);
+    const u32 already_done = exchange_and_add(game, word(game, kLock), 1u);
     if (already_done != 0u) return already_done;
     g_08CE0E0C = 1u;
     const Ptr<Object_08B5BB0C_s7> first_record = &g_08D72930;

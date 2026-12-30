@@ -88,16 +88,16 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
         } else {
             const Ptr<Object_08909FC8> program = self->f40;  // read before the lock call, which may change it
             const Ptr<Object_08ACD404_1> payload_lock = address_of(payload->f6C);
-            func_08B34888(game, payload_lock);
+            RecursiveLock_acquire(game, payload_lock);
             const u32 copied = func_08B2CB18(game, address_of(payload->f8), program, 0x80u);
-            func_08B34B24(game, payload_lock);
+            RecursiveLock_release(game, payload_lock);
             const Ptr<Object_088AFBA4_owner_v2> owner = resolved->f4;
             const Ptr<Object_08BBD3B4> parent = resolved->f0;
             retain_block(game, owner);
             put(game, frame.at(0x08u), copied);
             retain_block(game, owner);
             retain_block(game, owner);  // two refs for the node (+0xC and +0x14)
-            const Ptr<Object_08BAEEBC> node = static_cast<u32>(func_08B62344(game, 0x18u));
+            const Ptr<Object_08BAEEBC> node = static_cast<u32>(operator_new(game, 0x18u));
             node->f0 = methods_08CC2F90;
             node->f4 = 1u;
             node->f8 = 1u;
@@ -109,11 +109,11 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             release_block(game, owner);
             if (node == 0u) {
                 const Ptr<Object_08ACD404_1> parent_lock = address_of(parent->f6C);
-                func_08B34888(game, parent_lock);
+                RecursiveLock_acquire(game, parent_lock);
                 func_08B2CE7C(game, address_of(parent->f8), copied);
                 const u32 cache = func_08B2D1A8(game, address_of(parent->f8));
                 if (cache == parent->f68) func_08B34CA0(game, parent_lock);
-                func_08B34B24(game, parent_lock);
+                RecursiveLock_release(game, parent_lock);
             }
             release_block(game, owner);
             func_08B8E380(game, address_of(local_C), copied, copied);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             retain_block(game, owner);
             retain_block(game, owner);
             retain_block(game, owner);
-            const Ptr<Object_08BAED0C> node = static_cast<u32>(func_08B62344(game, 0x18u));
+            const Ptr<Object_08BAED0C> node = static_cast<u32>(operator_new(game, 0x18u));
             node->f0 = methods_08CC2FA8;
             node->f4 = 1u;
             node->f8 = 1u;

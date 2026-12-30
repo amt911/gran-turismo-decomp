@@ -77,8 +77,8 @@ GT_FUNCTION(0x08A6DB54u, func_08A6DB54, Void, (Game &game, Ptr<Object_08A6DB54> 
     gt_core_holder_destroy(game, &local_8);
     const u32 characters = local_4;
     if (characters - 0xCu == &g_08D74FD0) return;
-    const u32 released = func_08B60804(game, characters - 4u, 0xFFFFFFFFu);
-    if (static_cast<s32>(released) <= 0) func_08B8542C(game, characters - 0xCu);
+    const u32 released = exchange_and_add(game, characters - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(released) <= 0) String_free_block(game, characters - 0xCu);
 }
 
 } // namespace gt::game

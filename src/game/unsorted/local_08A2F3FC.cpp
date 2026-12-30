@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A2F3FCu, MPDINetwork_getNP, Word, (Game &game, u32 destination))
         func_08A32174(game, &local_4);
         return assign_and_destroy_797(game, destination, address_of(local_4));
     }
-    func_08A76AAC(game, address_of(local_0), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(local_0), &g_08CF6ED8);
     return assign_and_destroy_797(game, destination, address_of(local_0));
 }
 
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08BD67B8u, func_08BD67B8, Void, (Game &game, Ptr<Object_08BD6718> 
     release_block(game, self->f14);
     func_08BAEF88(game, pointer_cast<Object_08B8E338>(self));
     frame.close();
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

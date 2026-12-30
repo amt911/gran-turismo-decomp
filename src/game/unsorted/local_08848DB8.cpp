@@ -18,14 +18,14 @@ using namespace structured;
 namespace {
 
 // A new holder in `out`: allocates `size` bytes (aligned to 4), runs `construct` on them and hands the object,
-// through a stack slot, to func_08A76AB4.
+// through a stack slot, to Holder_copy.
 template <class Construct>
 void holder_new(Game &game, u32 out, u32 size, u32 frame_size, Construct construct) {
     Frame frame(game, frame_size);
-    const u32 object = func_08A5BC20(game, size, 4u);
+    const u32 object = allocate_memory(game, size, 4u);
     construct(object);
     put(game, frame.at(0u), object);
-    func_08A76AB4(game, out, frame.at(0u));
+    Holder_copy(game, out, frame.at(0u));
 }
 
 } // namespace
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08857EE4u, func_08857EE4, Void, (Game &game, u32 out, Ptr<Object_0
     holder_new(game, out, 28u, 0x30u, [&](u32 object) { func_08857E1C(game, object, count, flag & 0xFFu); });
 }
 
-// Clears bits 18-19 of +0x60, releases +0x74 (func_08A5B930) and resets the smart pointers +0x64..+0x70.
+// Clears bits 18-19 of +0x60, releases +0x74 (gt_core_object_release_weak) and resets the smart pointers +0x64..+0x70.
 GT_FUNCTION(0x08A105B8u, func_08A105B8, Word, (Game &game, Ptr<Object_08A105B8> self)) {
     GT_FRAME(0x30u);
     const u32 flags = self->f60;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A105B8u, func_08A105B8, Word, (Game &game, Ptr<Object_08A105B8> 
     for (u32 index = 0u; index < 4u; ++index) {
         const u32 member = self + 0x64u + index * 4u;
         const u32 temporary = frame.at(0xCu - index * 4u);
-        func_08A76AAC(game, temporary, &g_08CF6ED8);
+        Holder_copy_2(game, temporary, &g_08CF6ED8);
         const u32 value = word(game, temporary);
         if (member != temporary) gt_core_holder_reset(game, member, value);
         result = gt_core_holder_destroy(game, temporary);

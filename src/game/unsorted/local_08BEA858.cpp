@@ -33,8 +33,8 @@ void bound_node(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 f
     const u32 fourth_first = word(game, fourth);
     const u32 third_second = word(game, third + 4u);
     const u32 fourth_second = word(game, fourth + 4u);
-    func_08A69B3C(game, &local_8, text);
-    const u32 node = func_08A5BC20(game, 0x2Cu, 4u);
+    Symbol_from_text(game, &local_8, text);
+    const u32 node = allocate_memory(game, 0x2Cu, 4u);
     func_08A98220(game, node, address_of(local_8));
     put(game, node, vtable);
     put(game, node + 0x18u, second_word);
@@ -43,7 +43,7 @@ void bound_node(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 f
     put(game, node + 0x1Cu, third_first);
     put(game, node + 0x28u, fourth_second);
     put(game, node + 0x24u, fourth_first);
-    func_08A69D68(game, &local_8.f0);
+    Symbol_release(game, &local_8.f0);
     local_0 = node;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
     func_08A7C5C8(game, self, &local_4);

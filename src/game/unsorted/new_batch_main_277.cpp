@@ -495,12 +495,12 @@ u32 call_value(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_l
 
 // 0x088DF4F8 (a0 = record): record[0] picks one of the 0x2F8-byte entries hanging off record[1] + 0xC0 (index * 760).
 // While that entry's byte +0x11 is set the function waits, and every poll is func_08B1A844() followed by a
-// func_08B2E2B8(0x1F4) sleep; a non-zero func_08B1A844 answer ends the function with that answer. Then the queue object
+// sleep_microseconds(0x1F4) sleep; a non-zero func_08B1A844 answer ends the function with that answer. Then the queue object
 // record[1] + 0xF0 is polled with func_08B3453C (sleeping the same way while it answers 0); once it answers, the
-// object's virtual slot 0x2C runs with (object, index), func_08B344E0 rolls the state at record[1] + 0xC8 over, the
+// object's virtual slot 0x2C runs with (object, index), gt_libc_page_heap_heap_lock rolls the state at record[1] + 0xC8 over, the
 // entry is marked 3 at +0x2C8, func_088D9C24(record[1], index, +0x90, +0x94) fills the pair at +0x2D0 / +0x2D4, the byte
-// +0x2B4 is cleared and func_08B3457C(state) runs. A non-null record[1][0x14C] gets func_088F8A20(that, index); the
-// function ends with a tail call of func_08B3457C(record[1] + 0xF0).
+// +0x2B4 is cleared and gt_libc_page_heap_heap_unlock(state) runs. A non-null record[1][0x14C] gets func_088F8A20(that, index); the
+// function ends with a tail call of gt_libc_page_heap_heap_unlock(record[1] + 0xF0).
 
 // 0x08B2A0EC (a0, a1, a2 = float outputs, $f12 = phase, $f13 = weight, $f14 = amplitude): a three-way blend whose branch
 // is trunc(phase * 6) mod 6, with phase wrapped into [0, 1] first. A zero weight stores the amplitude in all three
@@ -513,15 +513,15 @@ u32 call_value(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_l
 // Stack argument at +0 is a u16 half (tenth), +4 a byte (eleventh), +8 a signed half (twelfth) and +0xC a word
 // (thirteenth); a1 is stored sign-extended as a half at +0, t2 / t3 are cut to bytes at +0x14 / +0x15, t0 goes to +0xC,
 // t1 to +0x10 and the stack word to +0x5C. func_08B3E280(object) runs first, then two func_08B2CB18(stack_word, t0, 0x10)
-// blocks whose answers func_08B36018 zeroes; a non-null a3 is copied in with func_08B79A88 instead. The stack half goes
-// to +0x16, the signed stack half to +0x28 and a non-null a2 is copied in with func_08B7C830(object + 0x34, a2, 0x20).
-// v0 is func_08B7C830's answer when a2 is non-null, the func_08B36018 answer otherwise.
+// blocks whose answers gt_libc_memset zeroes; a non-null a3 is copied in with gt_libc_memcpy instead. The stack half goes
+// to +0x16, the signed stack half to +0x28 and a non-null a2 is copied in with libc_strncpy(object + 0x34, a2, 0x20).
+// v0 is libc_strncpy's answer when a2 is non-null, the gt_libc_memset answer otherwise.
 
 // 0x08A3FE08 (a0 = destination record): copy-constructs the 0xED bytes at source + 0x18 (source = sp[0], built by
 // func_08A3F76C) into a0 + 0x18 after func_08A3F988 built sp[4], the record that receives them. Both are checked non-null
-// with func_08A5BB7C(0x08CADA50 / 0x08CADA84). The source's member +0x14 has its virtual slot 0x10 called and that answer
-// becomes the destination's +0x14. Then func_08A5BAD8(destination, sp[4]) runs when destination != sp[4], and both
-// temporary records are released with func_08A5B9EC (v0 is the second release's answer).
+// with gt_core_null_object_check(0x08CADA50 / 0x08CADA84). The source's member +0x14 has its virtual slot 0x10 called and that answer
+// becomes the destination's +0x14. Then gt_core_holder_reset(destination, sp[4]) runs when destination != sp[4], and both
+// temporary records are released with gt_core_holder_destroy (v0 is the second release's answer).
 
 } // namespace
 } // namespace new_batch_main_196

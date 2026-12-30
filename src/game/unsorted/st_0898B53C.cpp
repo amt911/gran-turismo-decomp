@@ -97,7 +97,7 @@ GT_FUNCTION(0x0898B53Cu, func_0898B53C, Word, (Game &game, u32 destination, u32 
         const Ptr<Object_0898B53C_object> object = object_holder;
         GT_LOCAL(u32, result, 0x10u);
         if (object == 0u) gt_core_null_object_check(game);
-        func_08A6D2D4(game, &result, address_of(object->f120));
+        StringObject_make(game, &result, address_of(object->f120));
         const u32 built = result;
         if (destination != address_of(result)) gt_core_holder_reset(game, destination, built);
         gt_core_holder_destroy(game, &result);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x0898B53Cu, func_0898B53C, Word, (Game &game, u32 destination, u32 
     if (source == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, text, 4u);
     call_virtual(game, source, 0xCu, {address_of(text), source});
-    func_08B855E0(game, address_of(object->f120), &text);
+    String_assign(game, address_of(object->f120), &text);
     object->f1B4 = mode;
     release_string_060(game.rt, game.ctx, text, frame.at(0u));
     return gt_core_holder_destroy(game, &object_holder);
@@ -300,7 +300,7 @@ GT_FUNCTION(0x0898DF5Cu, func_0898DF5C, Void, (Game &game, Ptr<Object_0898D854> 
     log->f220.f0 = begin;
     log->f224.f0 = end;
     for (u32 i = 0u; i != 0x80u; ++i) {
-        func_08B855E0(game, log + 0x228u + i * 4u, other + 0x228u + i * 4u);
+        String_assign(game, log + 0x228u + i * 4u, other + 0x228u + i * 4u);
         log->f428[i] = other->f264.f1C4[i];
     }
     const u32 flag = other->f264.f25C;

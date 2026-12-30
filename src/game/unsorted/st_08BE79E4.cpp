@@ -92,8 +92,8 @@ static void add_bound_item_149(Game &game, u32 self, u32 text, u32 pair, u32 thi
     const u32 fourth_first = word(game, fourth);
     const u32 third_second = word(game, third + 4u);
     const u32 fourth_second = word(game, fourth + 4u);
-    func_08A69B3C(game, name, text);
-    const u32 item = func_08A5BC20(game, 0x2Cu, 4u);
+    Symbol_from_text(game, name, text);
+    const u32 item = allocate_memory(game, 0x2Cu, 4u);
     func_08A98220(game, item, name);
     put(game, item, vtable);
     put(game, item + 0x18u, adjust);
@@ -102,7 +102,7 @@ static void add_bound_item_149(Game &game, u32 self, u32 text, u32 pair, u32 thi
     put(game, item + 0x1Cu, third_first);
     put(game, item + 0x28u, fourth_second);
     put(game, item + 0x24u, fourth_first);
-    func_08A69D68(game, name);
+    Symbol_release(game, name);
     local_0 = item;
     func_08A5D414(game, &holder.f0, address_of(local_0));
     func_08A7C5C8(game, word(game, frame.at(0x10u)), &holder);
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08BE9708u, func_08BE9708, Void, (Game &game, u32 out, Ptr<Object_0
     const u32 y = vector->f4;
     const u32 z = vector->f8;
 
-    const Ptr<Object_08BE8E70> value = func_08A5BC20(game, 0x20u, 4u);
+    const Ptr<Object_08BE8E70> value = allocate_memory(game, 0x20u, 4u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(value));
     value->f0 = methods_08CCDDB0;
     value->f1C = w;
@@ -178,15 +178,15 @@ GT_FUNCTION(0x08BE9708u, func_08BE9708, Void, (Game &game, u32 out, Ptr<Object_0
     local_0.f0 = value;
     gt_core_holder_copy_2(game, &value_holder, &local_0);
 
-    const Ptr<Object_08B8522C> node = func_08A5BC20(game, 0x18u, 4u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(node));
+    const Ptr<Object_08B8522C> node = allocate_memory(game, 0x18u, 4u);
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(node));
     node->f0 = methods_08CB6ED0;
     func_08A9B764(game, address_of(node->f14), address_of(value_holder));
     node->fC = 0u;
     local_8 = node;
-    func_08A76AB4(game, &node_holder, address_of(local_8));
+    Holder_copy(game, &node_holder, address_of(local_8));
     gt_core_holder_destroy(game, &value_holder.f0);
-    func_08A76ABC(game, out, &node_holder);
+    Holder_copy_3(game, out, &node_holder);
     gt_core_holder_destroy(game, &node_holder);
 }
 

@@ -40,7 +40,7 @@ GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<Object_0897E2E0> 
     gt_libc_page_heap_heap_lock(game, kLock);
     const Ptr<Object_0897F6A4_first> first = list->f0;
     if (first != list) {
-        func_08B88F44(game, frame.at(0xCu), address_of(first->f0.f8));
+        String_copy(game, frame.at(0xCu), address_of(first->f0.f8));
     } else {
         put(game, frame.at(0xCu), kEmptyRep + 0xCu);
     }
@@ -50,14 +50,14 @@ GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<Object_0897E2E0> 
         const u32 data = word(game, frame.at(slot));
         const u32 rep = data - 0xCu;
         if (rep == kEmptyRep) return;
-        if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-        func_08B8542C(game, rep);
+        if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+        String_free_block(game, rep);
     };
     // Append a node holding a copy of the string at `slot` to the list.
     auto append = [&](u32 slot) {
         const Ptr<Object_0897F6A4_first> position = list->f0;
-        const u32 node = func_08A5BC20(game, 0xCu, 4u);
-        if (node + 8u != 0u) func_08B88F44(game, node + 8u, frame.at(slot));
+        const u32 node = allocate_memory(game, 0xCu, 4u);
+        if (node + 8u != 0u) String_copy(game, node + 8u, frame.at(slot));
         func_08B5C078(game, node, address_of(position->f0));
     };
     const u32 text = holder->f0;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<Object_0897E2E0> 
         append(8u);
         release(8u, frame.at(2u));
     } else {
-        func_08B85EB8(game, frame.at(4u), text, frame.at(3u));
+        String_from_text(game, frame.at(4u), text, frame.at(3u));
         append(4u);
         release(4u, frame.at(1u));
     }
@@ -84,8 +84,8 @@ GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<Object_0897E2E0> 
     const u32 order = gt_libc_memcmp(game, entry, other, shorter->f0);
     if (order != 0u) result = order;
     if (other_rep != kEmptyRep) {
-        if (signed_of(func_08B60804(game, other - 4u, 0xFFFFFFFFu)) <= 0)
-            func_08B8542C(game, other_rep);
+        if (signed_of(exchange_and_add(game, other - 4u, 0xFFFFFFFFu)) <= 0)
+            String_free_block(game, other_rep);
     }
     const u32 returned = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kLock));
     if (result != 0u) return func_0897E2E0(game, self);
@@ -152,8 +152,8 @@ GT_FUNCTION(0x089D4968u, func_089D4968, Void, (Game &game, Ptr<Object_089D4968> 
     put(game, frame.at(8u), methods_08CCD990);
     const u32 text = cell - 0xCu;
     if (text != &g_08D74FD0) {
-        if (static_cast<s32>(func_08B60804(game, cell - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, text);
+        if (static_cast<s32>(exchange_and_add(game, cell - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, text);
         }
     }
     const float value = local_4;

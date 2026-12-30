@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 outp
     local_2 = value;
     gt_core_holder_destroy(game, &local);
     func_08C00AD4(game, pointer_cast<Object_08A44424>(&record), &local_2, 1u, frame.at(1u));
-    func_08A6D2D4(game, &text, &record);
+    StringObject_make(game, &text, &record);
     if (output != address_of(text)) gt_core_holder_reset(game, output, text);
     gt_core_holder_destroy(game, &text);
     const u32 block = record;
@@ -72,13 +72,13 @@ GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 outp
     if (inner == &g_08D74FD0) {
         return;
     }
-    if (signed_of(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, inner);
+    if (signed_of(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, inner);
 }
 
 // (self): 0x08B93CD8(self, text, frame) runs, self+8 is cleared, 0x08BAFF30(self) runs unless the count at word(self)-4 is
 // negative; self+4 takes the (reloaded) word at self and 0x08AB836C(self) ends it (v0 = its answer).
-GT_FUNCTION(0x08AB85F0u, func_08AB85F0, Void, (Game &game, Ptr<Object_08AB85F0> self, u32 text)) {
+GT_FUNCTION(0x08AB85F0u, Tokenizer_start, Void, (Game &game, Ptr<Object_08AB85F0> self, u32 text)) {
     GT_FRAME(0x20u);
     func_08B93CD8(game, pointer_cast<Object_08B93CD8>(self), text, frame.at(0u));
     u32 head = self->f0;

@@ -21,7 +21,7 @@ u32 destroy_held_object(Game &game, u32 self) {
     const u32 held = word(game, self + 0xCu);
     if (held != 0u) {
         func_08885CEC(game, held);
-        func_08B64654(game, held);
+        operator_delete(game, held);
     }
     put(game, self + 0xCu, 0u);
     put(game, self, methods_08CBF428);

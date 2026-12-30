@@ -27,13 +27,13 @@ GT_FUNCTION(0x089C121Cu, MMovieFace_reserveName, Word, (Game &game, u32, u32 rec
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {address_of(local_4), object});
-    func_08B855E0(game, address_of(target->f230), &local_4);
+    String_assign(game, address_of(target->f230), &local_4);
     const u32 text = local_4;
     const u32 head = text - 0xCu;
     const u32 empty_head = &g_08D74FD0;
     if (head != empty_head) {
-        const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, head);
+        const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, head);
     }
     return gt_core_holder_destroy(game, &local_8);
 }

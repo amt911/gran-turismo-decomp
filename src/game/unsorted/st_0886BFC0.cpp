@@ -71,7 +71,7 @@ GT_FUNCTION(0x0886C74Cu, func_0886C74C, Void, (Game &game, Ptr<Object_0886C74C> 
 GT_FUNCTION(0x0886DB78u, func_0886DB78, Word, (Game &game, Ptr<Object_0886AF24> owner)) {
     GT_FRAME(0x20u);
     owner->f0 = methods_08CBF748;
-    const Ptr<Object_08B93A2C> body = static_cast<u32>(func_08B62344(game, 0x338u));
+    const Ptr<Object_08B93A2C> body = static_cast<u32>(operator_new(game, 0x338u));
     func_08B93A70(game, body);
     const Ptr<Object_0890AFC0> block = address_of(body->f60);
     body->fC = 0u;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x0886DB78u, func_0886DB78, Word, (Game &game, Ptr<Object_0886AF24> 
     body->fF8.f8 = 0u;
     put(game, body + 0x104u, 0u);
     body->fF8.f10 = 0u;
-    func_08B28DCC(game, body + 0x110u);
+    LightMutex_create(game, body + 0x110u);
     const u32 one = bits_of(1.0f);
     put(game, body + 0x150u, 0u);
     const Ptr<Object_0886CE44_v1> node = address_of(body->f15C);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x0886E980u, func_0886E980, Void, (Game &game, Ptr<Object_0886E980> 
         }
         func_0886A858(game, pointer_cast<Object_08854CAC>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // (self): destructor: vtable 0x08CBF7D8, 0x0886AA0C(self, 5), 0x0886AA0C(self, 2), calls slot 0 of the object at +0x74 with

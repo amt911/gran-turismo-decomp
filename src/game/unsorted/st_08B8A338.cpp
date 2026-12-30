@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B8A338u, func_08B8A338, Void, (Game &game, Ptr<u32>, Ptr<Object_
             for (u32 i = 0u; i < 30u; ++i, slot -= 8u) func_088A7548(game, slot);
         }
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Writes `size` (t0) bytes from `source` (a3) at `offset` (a1) into the buffer of a0, after 0x08B8634C(a0, offset, a2, size) has
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B8A9E0u, func_08B8A9E0, Void, (Game &game, Ptr<Object_08B8A9E0> 
     for (; record != end; ++record) {
         func_08B8A644(game, record->f8, record->fC);
         const u32 buffer = record->f8;
-        if (buffer != 0u) func_08A5BC54(game, buffer);
+        if (buffer != 0u) free_memory(game, buffer);
     }
 }
 
@@ -98,12 +98,12 @@ GT_FUNCTION(0x08B8D470u, func_08B8D470, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A69B3C, name, 8u);
     GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
-    func_08A69B3C(game, &name, text);
-    const Ptr<Object_08B8D388> object = func_08A5BC20(game, 0x18u, 4u);
+    Symbol_from_text(game, &name, text);
+    const Ptr<Object_08B8D388> object = allocate_memory(game, 0x18u, 4u);
     func_08A98220(game, address_of(object->f0), address_of(name));
     object->f0 = methods_08CBEB68;
     object->f14 = value;
-    func_08A69D68(game, &name.f0);
+    Symbol_release(game, &name.f0);
     local_0 = object;
     func_08A5D414(game, &holder.f0, address_of(local_0));
     func_08A7C5C8(game, owner, &holder);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B8E0D8u, func_08B8E0D8, Void, (Game &game, Ptr<Object_08A58DEC> 
         object->f0 = methods_08CB7440;
         func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(object));
     }
-    func_08A5BC54(game, object);
+    free_memory(game, object);
 }
 
 // Erases from a vector (a0, end at +4) of 8-byte elements: moves [a2, end) down to a1, calls 0x08B90DA0 on what is left over and

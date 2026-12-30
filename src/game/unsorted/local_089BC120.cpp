@@ -25,16 +25,16 @@ u32 fire_widget_event(Game &game, u32 self, u32 x, u32 name, bool pair_wrap, u32
     const u32 handler = frame.at(12u);
     const u32 result = frame.at(16u);
     const u32 values = frame.at(20u);
-    func_08A76AA0(game, handler);
-    func_08A69B3C(game, key, name);
+    Holder_make_empty(game, handler);
+    Symbol_from_text(game, key, name);
     func_08A7BFD0(game, self, handler, key);
-    func_08A69D68(game, key);
+    Symbol_release(game, key);
     if (word(game, handler) != 0u) {
-        func_08A76AA0(game, result);
-        for (u32 index = 0u; index < value_count; ++index) func_08A76AA0(game, values + 4u * index);
+        Holder_make_empty(game, result);
+        for (u32 index = 0u; index < value_count; ++index) Holder_make_empty(game, values + 4u * index);
         put(game, argument_slot, x);
         if (pair_wrap) {
-            func_08A76AAC(game, made, argument_slot);
+            Holder_copy_2(game, made, argument_slot);
         } else {
             func_08977AE4(game, made, argument_slot);
         }

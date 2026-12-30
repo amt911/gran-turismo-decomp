@@ -24,7 +24,7 @@ static void release_text(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     low_word_before(game, kEmptyString);
     if (header == kEmptyString) return;
-    if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -48,14 +48,14 @@ GT_FUNCTION(0x08A625E8u, func_08A625E8, Void, (Game &game, Ptr<Object_08A625E8> 
     func_08AA69A0(game, stream, &text);
     func_08A69654(game, &first, address_of(text));
     func_08A6A23C(game, self + 0x14u, pointer_cast<Object_08A6A23C_1>(&first));
-    func_08A69D68(game, &first.f0);
+    Symbol_release(game, &first.f0);
     GT_LOCAL(Object_08A69654, second, 4u);
     visible.set(0u, address_of(second));
     if (signed_of(stream->f28) >= 10) {
         func_08AA69A0(game, stream, &text);
         func_08A69654(game, &second, address_of(text));
         func_08A6A23C(game, self + 0x18u, pointer_cast<Object_08A6A23C_1>(&second));
-        func_08A69D68(game, &second.f0);
+        Symbol_release(game, &second.f0);
     }
     const u32 data = text;
     visible.set(0u, data - 0xCu);

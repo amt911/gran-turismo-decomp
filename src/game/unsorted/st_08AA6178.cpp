@@ -100,12 +100,12 @@ GT_FUNCTION(0x08AA961Cu, func_08AA961C, Void, (Game &game, Ptr<Object_08AA961C> 
     self->f0 = methods_08CD5358;
     func_08C2FBF8(game, list->f0, list->f4);
     const Ptr<u32> begin = list->f0;
-    if (begin != 0u) func_08A5BC54(game, begin);
+    if (begin != 0u) free_memory(game, begin);
     const Ptr<Object_0896BF44> part = address_of(self->f20);
     func_08C32A04(game, part, part->f4.f4.f0);
     func_08C3295C(game, self + 8u, word(game, self + 0x10u));
     gt_core_holder_destroy(game, address_of(self->f4));
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // `self` (argument 0): for every node of the list at self + 0x14 (sentinel self + 0xC) calls the virtual +4 of the
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08AA97D4u, func_08AA97D4, Void, (Game &game, Ptr<Object_08AA8F38> 
     local_8 = middle;
     func_08C2FBF8(game, address_of(*begin), middle);
     const u32 freed = local_4;
-    if (freed != 0u) func_08A5BC54(game, freed);
+    if (freed != 0u) free_memory(game, freed);
 }
 
 // `self` (argument 0), argument 1 (unused), argument 2 (object): takes the object at +0x1C or, when null, the one at
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08AAC6BCu, func_08AAC6BC, Word, (Game &game, Ptr<Object_08AAC6BC> 
     }
     const s32 byte = *source;
     adhoc_new_bool_object(game, address_of(local_0), byte != 0 ? 1u : 0u);
-    func_08A76ABC(game, self, &local_0);
+    Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return self;
 }
@@ -176,13 +176,13 @@ GT_FUNCTION(0x08AAD510u, func_08AAD510, Void, (Game &game, Ptr<Object_08AACE40> 
     GT_FRAME(0x10u);
     func_08AACE40(game, self, 0u);
     const Ptr<Object_08C345A8> member = address_of(self->f68);
-    func_08B28DC4(game, self + 0x84u);
+    LightMutex_delete_mutex(game, self + 0x84u);
     func_08C345A8(game, member, pointer_cast<Object_08B5F174>(member->f4.f4.f0));
     if (self == 0u || self == member) return;
     u32 cursor = member;
     for (u32 remaining = 0x1Au; remaining != 0u; --remaining) {
         cursor -= 4u;
-        func_08A69D68(game, cursor);
+        Symbol_release(game, cursor);
     }
 }
 

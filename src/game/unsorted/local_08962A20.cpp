@@ -54,7 +54,7 @@ GT_FUNCTION(0x08AD71F8u, func_08AD71F8, Word, (Game &game, Ptr<Object_08AD71F8> 
     self->f3C = 0u;
     if (0x1FFFFFFFu < count) func_08B5A9C8(game);
     const u32 bytes = count << 3;
-    const u32 block = static_cast<u32>(func_08B62344(game, bytes));
+    const u32 block = static_cast<u32>(operator_new(game, bytes));
     self->f3C = block + bytes;
     self->f34 = block;
     self->f38 = block;

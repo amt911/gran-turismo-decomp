@@ -70,7 +70,7 @@ GT_FUNCTION(0x089B3BB0u, func_089B3BB0, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, name, text_08CA567C, frame.at(1u));
+    String_from_text(game, name, text_08CA567C, frame.at(1u));
     call_address(game, method, {object, name});
     release_string_348(game.rt, game.ctx, word(game, name), frame.at(0u));
     const Ptr<Object_08808D54> child = func_08A003B4(game);
@@ -137,11 +137,11 @@ GT_FUNCTION(0x089B4614u, func_089B4614, Void, (Game &game, u32 output, Ptr<Objec
     GT_LOCAL(u32, converted, 8u);
     GT_LOCAL(u32, prefix, 0xCu);
     const u32 name = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(object));
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&converted), name, frame.at(3u));
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&prefix), &converted);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&prefix), text_08CA573C, 2u);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&converted), name, frame.at(3u));
+    String_copy(game, pointer_cast<Object_08B88F44>(&prefix), &converted);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(&prefix), text_08CA573C, 2u);
     const Ptr<Object_089B4614_entry> entry = func_089BD5D4(game, container);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&suffix), address_of(entry->f130));
+    String_copy(game, pointer_cast<Object_08B88F44>(&suffix), address_of(entry->f130));
     func_08B89124(game, output, &prefix, &suffix);
     release_string_348(game.rt, game.ctx, suffix, frame.at(2u));
     release_string_348(game.rt, game.ctx, prefix, frame.at(1u));
@@ -172,9 +172,9 @@ GT_FUNCTION(0x089B6698u, func_089B6698, Void, (Game &game, Ptr<Object_0896F9DC> 
     object->f120 = 0u;
     object->f124 = 0u;
     object->f128 = 0u;
-    func_08A76AA0(game, object + 0x12Cu);
-    func_08A76AA0(game, object + 0x130u);
-    func_08A76AA0(game, object + 0x134u);
+    Holder_make_empty(game, object + 0x12Cu);
+    Holder_make_empty(game, object + 0x130u);
+    Holder_make_empty(game, object + 0x134u);
     state->f8 = 1u;
     state->fC = 1u;
     state->f4 = 0u;
@@ -231,7 +231,7 @@ GT_FUNCTION(0x089B99E4u, func_089B99E4, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x30u);
     const u32 name = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, name, text_08CA5B6C, frame.at(1u));
+    String_from_text(game, name, text_08CA5B6C, frame.at(1u));
     call_address(game, method, {object, name});
     release_string_348(game.rt, game.ctx, word(game, name), frame.at(0u));
     const Ptr<Object_08808D54> child = func_089BA3DC(game);
@@ -276,7 +276,7 @@ GT_FUNCTION(0x089BAB88u, func_089BAB88, Word, (Game &game, u32 value, Ptr<Object
     }
     GT_LOCAL(u32, holder, 4u);
     local_0 = value;
-    func_08A76AAC(game, address_of(holder), address_of(local_0));
+    Holder_copy_2(game, address_of(holder), address_of(local_0));
     const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x20u, {object, address_of(holder), extra});

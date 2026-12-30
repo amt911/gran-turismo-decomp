@@ -46,7 +46,7 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> 
         func_089E75AC(game, pointer_cast<Object_089699D8>(self), index, 1u);
         func_089E7020(game, pointer_cast<Object_089699D8>(self), index, 0u);
         if (func_089E7520(game, pointer_cast<Object_089699D8>(self), index) != 0u && func_089E7340(game, pointer_cast<Object_089699D8>(self), index) != 0u) {
-            func_08A98C1C(game, base + 0x1Cu, 1u);
+            ArrayObject_make(game, base + 0x1Cu, 1u);
             gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(key), word(game, base + 0x1Cu));
             gt_core_holder_destroy(game, base + 0x1Cu);
             const Ptr<Object_0881AFA0_1> member = word(game, *key + 0x14u);
@@ -56,13 +56,13 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> 
         }
     }
     if (word(game, self + 0x188u) != 0u && *key != 0u) {
-        for (u32 slot = base + 0x28u; slot < base + 0x30u; slot += 4u) func_08A76AA0(game, slot);
+        for (u32 slot = base + 0x28u; slot < base + 0x30u; slot += 4u) Holder_make_empty(game, slot);
         put(game, base + 0x10u, value);
-        func_08A76AAC(game, base + 0x14u, base + 0x10u);
+        Holder_copy_2(game, base + 0x14u, base + 0x10u);
         gt_core_holder_reset(game, base + 0x28u, word(game, base + 0x14u));
         gt_core_holder_destroy(game, base + 0x14u);
         gt_core_holder_reset(game, base + 0x2Cu, *key);
-        func_08A76AA0(game, base + 0x24u);
+        Holder_make_empty(game, base + 0x24u);
         const u32 listener = word(game, self + 0x188u);
         if (listener == 0u) gt_core_null_object_check(game);
         call_virtual(game, listener, 0xCCu, {listener, base + 0x24u, 2u, base + 0x28u});
@@ -70,9 +70,9 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> 
         for (u32 slot = base + 0x2Cu; slot >= base + 0x28u; slot -= 4u) gt_core_holder_destroy(game, slot);
     }
     if (self->f18C != 0u && previous != index) {
-        for (u32 slot = base + 0x28u; slot < base + 0x34u; slot += 4u) func_08A76AA0(game, slot);
+        for (u32 slot = base + 0x28u; slot < base + 0x34u; slot += 4u) Holder_make_empty(game, slot);
         put(game, base + 8u, value);
-        func_08A76AAC(game, base + 0xCu, base + 8u);
+        Holder_copy_2(game, base + 0xCu, base + 8u);
         gt_core_holder_reset(game, base + 0x28u, word(game, base + 0xCu));
         gt_core_holder_destroy(game, base + 0xCu);
         adhoc_new_integer_object(game, base + 4u, index);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> 
         adhoc_new_integer_object(game, base, previous);
         gt_core_holder_reset(game, base + 0x30u, word(game, base));
         gt_core_holder_destroy(game, base);
-        func_08A76AA0(game, base + 0x24u);
+        Holder_make_empty(game, base + 0x24u);
         const u32 listener = self->f18C;
         if (listener == 0u) gt_core_null_object_check(game);
         call_virtual(game, listener, 0xCCu, {listener, base + 0x24u, 3u, base + 0x28u});
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> 
     if (end == container->f8) {
         u32 count = static_cast<u32>(static_cast<s32>(end - container->f0) >> 3) * 0xCCCCCCCDu;
         // The test below reads what the length error leaves, should it return.
-        if (count == 0x06666666u) count = static_cast<u32>(func_08B5ADDC(game, text_08CA4B44));
+        if (count == 0x06666666u) count = static_cast<u32>(throw_length_error(game, text_08CA4B44));
         u32 capacity = 0xFFFFFFF0u;
         if (count == 0u) {
             capacity = kElement;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> 
             const u32 doubled = count << 1;
             if (doubled >= count) capacity = (doubled << 3) + (doubled << 5);
         }
-        const Ptr<Object_089A0774> buffer = func_08A5BC20(game, capacity, 4u);
+        const Ptr<Object_089A0774> buffer = allocate_memory(game, capacity, 4u);
         const Ptr<Object_08BF5120_created> created = func_08BE6BD4(game, pointer_cast<Object_08BE5DC0_2>(container->f0), position, pointer_cast<Object_08BE6BD4_2>(buffer));
         if (created != 0u) {
             copy_head(pointer_cast<Object_08BF5120_to_copy_head>(created), pointer_cast<Object_08BF5120_from_copy_head>(source));
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> 
         const Ptr<Object_089A0774> tail = func_08BE6BD4(game, pointer_cast<Object_08BE5DC0_2>(position), container->f4, address_of(created->f28));
         func_08BE593C(game, container->f0, container->f4, base);
         const Ptr<Object_089A0774> old_begin = container->f0;
-        if (old_begin != 0u) func_08A5BC54(game, old_begin);
+        if (old_begin != 0u) free_memory(game, old_begin);
         container->f8 = buffer + capacity;
         container->f4 = pointer_cast<Object_08BECEAC_2>(tail);
         container->f0 = buffer;

@@ -48,7 +48,7 @@ GT_FUNCTION(0x088330DCu, MOrganizer_getCarBestOrderList, Word, (Game &game, u32 
     const Ptr<Object_088936D4> member = func_0885EE58(game, context);
     const Ptr<Object_088330DC_table> table = func_08893768(game, member);
     const s32 count = table->f6;
-    func_08A98C1C(game, &local_8, static_cast<u32>(count));
+    ArrayObject_make(game, &local_8, static_cast<u32>(count));
     for (s32 index = 0; index < count; ++index) {
         const Ptr<Object_088330DC_array> array = local_8;
         const u32 value = static_cast<u32>(table->f560[index]);

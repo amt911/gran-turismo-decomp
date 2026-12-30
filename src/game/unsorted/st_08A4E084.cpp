@@ -132,7 +132,7 @@ GT_FUNCTION(0x08A508E0u, func_08A508E0, Void, (Game &game, Ptr<Object_08A508E0> 
             if (gt_libc_strcmp(game, value->f0, name) != 0u) continue;
             if (value != 0u) {
                 func_08A4FC60(game, value);
-                func_08B64654(game, value);
+                operator_delete(game, value);
             }
             put(game, frame.at(0u), node);
             const u32 unlinked = func_08B5F444(game, node, header);
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08A508E0u, func_08A508E0, Void, (Game &game, Ptr<Object_08A508E0> 
         const Ptr<Object_08A4FC60> value = node->f10.f0;
         if (value != 0u) {
             func_08A4FC60(game, value);
-            func_08B64654(game, value);
+            operator_delete(game, value);
         }
     }
     func_08C1CC2C(game, map, pointer_cast<Object_08C1CC2C_1>(map->f4.f4.f0));
@@ -172,12 +172,12 @@ GT_FUNCTION(0x08A55774u, func_08A55774, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 record = frame.at(4u);
     const Ptr<Object_0880FA20_table> vtable = self->f0;
     const u32 method = vtable->f108;
-    func_08B85EB8(game, record, text_08CAF654, frame.at(1u));
+    String_from_text(game, record, text_08CAF654, frame.at(1u));
     call_pointer(game, method, {self, record});
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0 && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, header);
+    if (header != &g_08D74FD0 && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
     const Ptr<Object_08808D54> fresh = func_08A5261C(game);
     if (fresh != 0u) gt_core_object_retain_weak(game, fresh);

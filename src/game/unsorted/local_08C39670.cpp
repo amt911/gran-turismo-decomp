@@ -30,15 +30,15 @@ void build_record_object(Game &game, u32 self, u32 text, u32 from, u32 to, u32 v
     const u32 from1 = word(game, from + 4u);
     const u32 to0 = word(game, to);
     const u32 to1 = word(game, to + 4u);
-    func_08A69B3C(game, &local, text);
-    const u32 block = func_08A5BC20(game, 0x24u, 4u);
+    Symbol_from_text(game, &local, text);
+    const u32 block = allocate_memory(game, 0x24u, 4u);
     func_08A80214(game, block, address_of(local));
     put(game, block, vtable);
     put(game, block + 0x18u, from1);
     put(game, block + 0x14u, from0);
     put(game, block + 0x20u, to1);
     put(game, block + 0x1Cu, to0);
-    func_08A69D68(game, &local.f0);
+    Symbol_release(game, &local.f0);
     local_0 = block;
     func_08A5D414(game, &pointer.f0, address_of(local_0));
     func_08A7C5C8(game, self, &pointer);

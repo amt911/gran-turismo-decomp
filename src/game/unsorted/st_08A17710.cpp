@@ -81,13 +81,13 @@ GT_FUNCTION(0x08A17710u, func_08A17710, Void, (Game &game, Ptr<u32> name, Ptr<Ob
     const u32 holder = frame.at(8u);
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_089613A8> queue = func_08A17698(game);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&text[0]), name);
+    String_copy(game, pointer_cast<Object_08B88F44>(&text[0]), name);
     text[1] = target;
     if (target != 0u) gt_core_object_retain_weak(game, target);
-    const Ptr<Object_08A17710_record> record = func_08A5BC20(game, 0x10u, 4u);
+    const Ptr<Object_08A17710_record> record = allocate_memory(game, 0x10u, 4u);
     const u32 payload = record + 8u;
     if (payload != 0u) {
-        func_08B88F44(game, payload, &text[0]);
+        String_copy(game, payload, &text[0]);
         const u32 held = text[1];
         record->fC = held;
         if (held != 0u) gt_core_object_retain_weak(game, held);
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A1917Cu, func_08A1917C, Word, (Game &game, Ptr<Object_08A18E28> 
     }
     func_08AABA8C(game, address_of(text), table_08CA9CC8);
     const Ptr<u32> characters = func_08AAB540(game, &text);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(result), characters);
+    String_copy(game, pointer_cast<Object_08B88F44>(result), characters);
     release_string_085(game.rt, game.ctx, text, frame.at(0u));
     return result;
 }
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, text_08CAA104, frame.at(1u));
+    String_from_text(game, text, text_08CAA104, frame.at(1u));
     call_pointer(game, method, {object, text});
     release_string_085(game.rt, game.ctx, word(game, text), scratch);
     const Ptr<Object_08808D54> context = func_08A76A94(game);
@@ -208,16 +208,16 @@ GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> 
 // descriptor at +0x18.
 GT_FUNCTION(0x08A1C94Cu, func_08A1C94C, Void, (Game &game, Ptr<Object_08A1C49C> object)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CD0B38;
-    const u32 member = static_cast<u32>(func_08B62344(game, 1u));
+    const u32 member = static_cast<u32>(operator_new(game, 1u));
     object->f14 = member;
     const Ptr<s8> guard = &g_08D77118;
     const Ptr<Object_08C1919C> descriptor = &g_08D77120;
     const s32 initialised = *guard;
-    if (initialised == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (initialised == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         descriptor->f0 = pointer_cast<Object_08C1919C_0>(methods_08CD0D88);
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     object->f18 = descriptor;
 }
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08A1D728u, func_08A1D728, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, text_08CAA370, frame.at(1u));
+    String_from_text(game, text, text_08CAA370, frame.at(1u));
     call_pointer(game, method, {object, text});
     release_string_085(game.rt, game.ctx, word(game, text), scratch);
     const Ptr<Object_08808D54> context = func_08A76A94(game);

@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A30DACu, MNetworkInterface_isDeviceWireless, Word, (Game &game, 
 GT_FUNCTION(0x08A30E98u, MNetworkInterface_getNatInfo, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A76AAC(game, address_of(local_0), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(local_0), &g_08CF6ED8);
     return assign_and_destroy_362(game, self, address_of(local_0));
 }
 
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08A30E98u, MNetworkInterface_getNatInfo, Word, (Game &game, u32 se
 GT_FUNCTION(0x08A31B0Cu, MHttp3_formUrlEncode, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A6D2D4(game, &local_0, &g_08CFF348);
+    StringObject_make(game, &local_0, &g_08CFF348);
     return assign_and_destroy_362(game, self, address_of(local_0));
 }
 

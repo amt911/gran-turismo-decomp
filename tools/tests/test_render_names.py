@@ -142,9 +142,9 @@ def test_inside_the_library_they_have_the_name_of_the_library():
 
 def test_the_symbols():
     old = "// head\nA::b = 0x08000010; // why\nfunc_x = 0x08B587EC; // other\nPspLists::old = 0x08B58978; // config/render.tsv\nZ::z = 0x08C00000; // why\n"
-    assert symbols(old, TABLE) == ("// head\nA::b = 0x08000010; // why\nfunc_x = 0x08B587EC; // other\nZ::z = 0x08C00000; // why\n"
+    assert symbols(old, TABLE) == ("// head\nA::b = 0x08000010; // why\nfunc_x = 0x08B587EC; // other\n"
                                    "PspLists::size_on_screen = 0x08B54288; // config/render.tsv\nPspLists::culled_side = 0x08B587EC; // config/render.tsv\n"
-                                   "PspLists::set_scissor = 0x08B58978; // config/render.tsv\n")
+                                   "PspLists::set_scissor = 0x08B58978; // config/render.tsv\nZ::z = 0x08C00000; // why\n")
     assert symbols(symbols(old, TABLE), TABLE) == symbols(old, TABLE)
 
 

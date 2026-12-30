@@ -35,18 +35,18 @@ static u32 cast_handle_144(Game &game, u32 handle, u32 guard, u32 wanted) {
         // The type record of an empty handle, built on first use.
         const u32 none_guard = &g_08D75290;
         type = &g_08D75878;
-        if (s8_at(game, none_guard) == 0 && static_cast<u32>(func_08B6441C(game, none_guard)) != 0u) {
+        if (s8_at(game, none_guard) == 0 && static_cast<u32>(cxa_guard_acquire(game, none_guard)) != 0u) {
             put(game, type + 4u, 0u);
             put(game, type + 8u, 0u);
             put(game, type, 0u);
-            func_08B64494(game, none_guard);
+            cxa_guard_release(game, none_guard);
         }
     }
-    if (s8_at(game, guard) == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (s8_at(game, guard) == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         put(game, wanted + 8u, 0u);
         put(game, wanted + 4u, 0u);
         put(game, wanted, 0u);
-        func_08B64494(game, guard);
+        cxa_guard_release(game, guard);
     }
     return type == wanted ? word(game, handle) + 4u : 0u;
 }
@@ -65,11 +65,11 @@ GT_FUNCTION(0x08BC207Cu, func_08BC207C, Void, (Game &game, Ptr<Object_08BC207C> 
     const Ptr<Object_08BBD3B4> record = self->f10;
     const Ptr<Object_08ACD404_1> lock = address_of(record->f6C);
     const Ptr<Object_08B2C2E0> list = address_of(record->f8);
-    func_08B34888(game, lock);
+    RecursiveLock_acquire(game, lock);
     func_08B2CE7C(game, list, holder);
     const u32 probe = func_08B2D1A8(game, list);
     if (probe == record->f68) func_08B34CA0(game, lock);
-    func_08B34B24(game, lock);
+    RecursiveLock_release(game, lock);
     func_08BBEA18(game, self->f10 + 0x98u);
 }
 

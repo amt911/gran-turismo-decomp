@@ -60,7 +60,7 @@ void push_char(Game &game, u32 slot, s32 c) {
 // Drops the reference of the string at `text`, unless it is the shared empty one.
 void release_text(Game &game, u32 text) {
     if (text - 0xCu == kEmptyString) return;
-    if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, text - 0xCu);
+    if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, text - 0xCu);
 }
 
 // Reads the digits starting with `digit` into a temporary string, converts it into the word at `store` and returns that word.

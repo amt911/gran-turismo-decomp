@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B47588u, func_08B47588, Void, (Game &game, Ptr<Object_08B46270> 
         GT_FRAME(0x20u);
         func_08B485C8(game, pointer_cast<Object_08B47C50>(self));
         self->f0 = pointer_cast<Object_08B400F0_table>(methods_08CDAAB8);
-        func_08B28DCC(game, address_of(self->f48));
+        LightMutex_create(game, address_of(self->f48));
         func_08B3FA98(game, self + 0x76u);
         put8(game, self + 0x8Cu, 0u);
         const u64 status = func_08B2E05C(game);

@@ -62,14 +62,14 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
     GT_FRAME(0x160u);
     const u32 scratch = frame.at(0x4u);
     const u32 rebuild = word(game, word(game, owner) + 0x108u);
-    func_08B85EB8(game, scratch, spec.tag, frame.at(0x1u));
+    String_from_text(game, scratch, spec.tag, frame.at(0x1u));
     call_address(game, rebuild, {owner, scratch});
 
     const u32 built = word(game, scratch);
     const u32 block = built - 0xCu;
     if (block != &g_08D74FD0) {
-        const u32 cleanup = func_08B60804(game, built - 0x4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(cleanup) <= 0) func_08B8542C(game, block);
+        const u32 cleanup = exchange_and_add(game, built - 0x4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(cleanup) <= 0) String_free_block(game, block);
     }
 
     const u32 replacement = func_08A76A94(game);

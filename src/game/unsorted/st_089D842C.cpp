@@ -96,9 +96,9 @@ GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)
         GT_FRAME(0x70u);
         if (selector == 1u) {
             if (id != 0xFFFFu) return 0xFFFFu;
-            func_08B28DCC(game, &g_08CF5428);
-            func_08B28DCC(game, &g_08CF5400);
-            func_08A92114(game, &g_08CF531C, text_08CA7434, 0x1C0u, 0x089DA8C4u, 0x089DBB5Cu, 0x089DA8E8u);
+            LightMutex_create(game, &g_08CF5428);
+            LightMutex_create(game, &g_08CF5400);
+            ClassRecord_enlist(game, &g_08CF531C, text_08CA7434, 0x1C0u, 0x089DA8C4u, 0x089DBB5Cu, 0x089DA8E8u);
             constexpr u32 kTable = data_08CDEAB8;
             for (u32 index = 0u; index < 11u; ++index)
                 put(game, kTable + index * 8u, word(game, data_08C8CC28 - index * 4u));
@@ -132,9 +132,9 @@ GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)
             return result;
         }
         if (selector != 0u || id != 0xFFFFu) return 0xFFFFu;
-        func_08B28DC4(game, &g_08CF5400);
+        LightMutex_delete_mutex(game, &g_08CF5400);
     }
-    return func_08B28DC4(game, &g_08CF5428);
+    return LightMutex_delete_mutex(game, &g_08CF5428);
 }
 
 // Constructor of the object: base class, vtables, six empty 12-byte entries, an empty string, two members, the flag word at

@@ -19,14 +19,14 @@ namespace {
 
 // Guarded static object. Original order:
 //   v0 = hi(guard) (the relocated `lui`; also the result of the early exit); if the byte at guard is not 0: return;
-//   if func_08B6441C(guard) == 0: return 0 (another caller is building it);
+//   if cxa_guard_acquire(guard) == 0: return 0 (another caller is building it);
 //   if object != 0 (the compiler's `this` check of the placement new; the address is a constant, so it always holds):
 //     constructor(object, source, size); object[0] = vtable (the store sits in the delay slot of the next call, so it is done before it runs);
 //     registrar() (the accessor of another function-local static; it loads its own guard first and reads no argument);
-//   tail call func_08B64494(guard).
+//   tail call cxa_guard_release(guard).
 // v0 is hi(guard) when the guard byte is already set, 0 when the acquire fails, else whatever the release leaves.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS; the 37 members have the same words as func_08B9FA50
-// apart from the relocated constants and call targets): func_08B6441C answering 0 (another caller is building it): the beqz lands on the epilogue
+// apart from the relocated constants and call targets): cxa_guard_acquire answering 0 (another caller is building it): the beqz lands on the epilogue
 // (lw ra / s1 / s0, jr ra) with v0 = 0, the delay slot only sets v1; the null `object` (beqz v1): lands on `move a0, s0` and the same tail call
 // to the release, skipping the construction (the delay slot a2 = size is dead). Every member's object is a constant address above the load base,
 // so that one cannot happen; it is kept because the original tests it.
@@ -36,7 +36,7 @@ void guarded_static_object(Game &game, u32 guard, u32 object, u32 source, u32 si
         if (s8_at(game, guard) != 0) {
             return;
         }
-        if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) {
             return;
         }
         if (object != 0u) {
@@ -45,7 +45,7 @@ void guarded_static_object(Game &game, u32 guard, u32 object, u32 source, u32 si
             (void)call_address(game, registrar, {});
         }
     }
-    func_08B64494(game, guard);
+    cxa_guard_release(game, guard);
 }
 
 } // namespace

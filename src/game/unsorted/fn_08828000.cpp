@@ -27,9 +27,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_08828494(holder *out, _, n, holder): on the list of the object func_088248E4 gives (+0x14): n <= 0
-// reads its selection (func_0885BE8C, func_08848DB8) into out; else selects the held index
-// (func_08846E50 of func_08847008) or none (func_0885BE70).
+// MRaceOperator_race_parameter(holder *out, _, n, holder): on the list of the object func_088248E4 gives (+0x14): n <= 0
+// reads its selection (RaceOperator_race_parameter, func_08848DB8) into out; else selects the held index
+// (func_08846E50 of func_08847008) or none (RaceOperator_set_race_parameter).
 GT_FUNCTION(0x08828494u, MRaceOperator_race_parameter, Void, (Game &game, u32 out, u32 source, u32 n, Ptr<u32> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -93,11 +93,11 @@ GT_FUNCTION(0x08829320u, MOrganizer_clearNetworkGameInformation, Word, (Game &ga
 }
 
 GT_FUNCTION(0x08829348u, func_08829348, Void, (Game &game, u32 ptr)) {
-    func_08B64654(game, ptr);
+    operator_delete(game, ptr);
 }
 
 GT_FUNCTION(0x08829350u, func_08829350, Void, (Game &game, u32 ptr)) {
-    func_08B64654(game, ptr);
+    operator_delete(game, ptr);
 }
 
 GT_FUNCTION(0x08829358u, MOrganizer_setForceReplayCameraSet, Void, (Game &)) {
@@ -206,7 +206,7 @@ GT_FUNCTION(0x088296FCu, func_088296FC, Word, (Game &game, Ptr<u32> out, Ptr<Obj
     }
     GT_FRAME(0x30u);
     GT_LOCAL(u32, made, 0u);
-    func_08A76AA0(game, address_of(made));
+    Holder_make_empty(game, address_of(made));
     u32 holds = 0u;
     const u32 value = made;
     if (value != 0u) {
@@ -459,7 +459,7 @@ GT_FUNCTION(0x0882A5E0u, MOrganizer_finalize, Void, (Game &game, u32, u32 source
     func_08863340(game, value);
 }
 
-// func_0882A638() -> func_08863094(func_088294D0(the object a holder made by func_088297A8 gives)); the holder released.
+// MOrganizer_initialize() -> func_08863094(func_088294D0(the object a holder made by func_088297A8 gives)); the holder released.
 GT_FUNCTION(0x0882A638u, MOrganizer_initialize, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -496,9 +496,9 @@ GT_FUNCTION(0x0882A954u, MOrganizer_setCamera, Void, (Game &game, u32, u32 posit
     }
 }
 
-// func_0882AA38(a0, key, count, args): nothing when count < 2. With w the word of the value object func_088297A8(temp, key)
-// fills (func_08A5BB7C(0x08C9A2F8) when 0; destroyed after): func_0885F838(func_088294D0(w), slot(args->+0),
-// slot(args->+4), count >= 3 ? slot(args->+8) : 0), slot being an object's virtual slot 0x3C (func_08A5BB7C(0x08C9A2B4)
+// MOrganizer_setCameraWithMount(a0, key, count, args): nothing when count < 2. With w the word of the value object func_088297A8(temp, key)
+// fills (gt_core_null_object_check(0x08C9A2F8) when 0; destroyed after): func_0885F838(func_088294D0(w), slot(args->+0),
+// slot(args->+4), count >= 3 ? slot(args->+8) : 0), slot being an object's virtual slot 0x3C (gt_core_null_object_check(0x08C9A2B4)
 // first when the object is 0; the third is asked first).
 GT_FUNCTION(0x0882AA38u, MOrganizer_setCameraWithMount, Word, (Game &game, u32, u32 key, u32 count, Ptr<Object_0882AA38_3> args)) {
     if (signed_of(count) < 2) {

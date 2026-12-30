@@ -30,7 +30,7 @@ u32 wait_pair_value(Game &game, u32 arg0, u32 a1, u32 prepare, u32 name, u32 loo
     if (object == 0u) gt_core_null_object_check(game);
     call_address(game, lookup, {object, frame.at(0xCu), frame.at(0x10u)});
     if (release_first) gt_core_holder_destroy(game, &local_8);
-    func_08A98C1C(game, frame.at(0x14u), 2u);
+    ArrayObject_make(game, frame.at(0x14u), 2u);
     for (unsigned i = 0u; i != 2u; ++i) {
         const u32 slot = (i == 0u) ? frame.at(4u) : frame.at(0u);
         const u32 holder = word(game, frame.at(0x14u));
@@ -66,7 +66,7 @@ u32 scaled_pair_value(Game &game, u32 arg0, u32 source, u32 lookup) {
     const u32 object = func_08854678(game, local);
     call_address(game, lookup, {object, address_of(local_C), address_of(local_10)});
     gt_core_holder_destroy(game, &local_8);
-    func_08A98C1C(game, &local_14, 2u);
+    ArrayObject_make(game, &local_14, 2u);
     kept_s0 = word(game, local_14 + 0x14u);
     adhoc_new_float_object(game, address_of(local_4), local_C);
     if (kept_s0 != address_of(local_4)) gt_core_holder_reset(game, kept_s0, local_4);

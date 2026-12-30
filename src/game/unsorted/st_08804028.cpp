@@ -42,13 +42,13 @@ using namespace structured;
 // through a frame slot.
 static u32 create_object_300(Game &game, u32 owner, u32 first, u32 second) {
     GT_FRAME(0x30u);
-    const u32 object = func_08A5BC20(game, 0x1Cu, 4u);
-    func_08A76ACC(game, object);
+    const u32 object = allocate_memory(game, 0x1Cu, 4u);
+    SlotObject_construct(game, object);
     put(game, object, methods_08CB8BD8);
     func_08A80FA4(game, object + 0x14u, first);
     func_08A983E8(game, object + 0x18u, second);
     put(game, frame.at(0u), object);
-    return func_08A76AB4(game, owner, frame.at(0u));
+    return Holder_copy(game, owner, frame.at(0u));
 }
 
 // Runs the static constructor list (cursor at 0x08CDC504) once, then registers 0x08C7C430 with 0x08B76A84 and sets
@@ -181,12 +181,12 @@ GT_FUNCTION(0x08808CC8u, func_08808CC8, Word, (Game &game, u32 owner, u32 first,
 GT_FUNCTION(0x0880AFACu, func_0880AFAC, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 handler = self->f0->f108;
-    func_08B85EB8(game, frame.at(4u), text_08C98334, frame.at(1u));
+    String_from_text(game, frame.at(4u), text_08C98334, frame.at(1u));
     call_pointer(game, handler, {self, frame.at(4u)});
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0 && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, header);
+    if (header != &g_08D74FD0 && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
     const Ptr<Object_08808D54> object = func_08965B18(game);
     if (object != 0u) gt_core_object_retain_weak(game, object);
@@ -207,7 +207,7 @@ GT_FUNCTION(0x0880B41Cu, func_0880B41C, Void, (Game &game, Ptr<Object_0880AE58> 
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
     self->f0 = methods_08CBA3A0;
     self->f38 = methods_08CBA5D8;
-    const Ptr<Object_0880B41C_block> block = static_cast<u32>(func_08B62344(game, 0x1Cu));
+    const Ptr<Object_0880B41C_block> block = static_cast<u32>(operator_new(game, 0x1Cu));
     block->f0 = 0u;
     block->f4 = 0u;
     block->f8 = 0u;
@@ -215,9 +215,9 @@ GT_FUNCTION(0x0880B41Cu, func_0880B41C, Void, (Game &game, Ptr<Object_0880AE58> 
     self->fE8.f0 = pointer_cast<Object_0880B34C_allocated>(block);
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D74FF8);
     const Ptr<u32> global = &g_08D75000;
-    if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         *global = methods_08CBCBD0;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     self->fE8.f4 = global;
 }

@@ -33,16 +33,16 @@ u32 static_object_constructor(Game &game, u32 self, const StaticObjectShape &sha
     u32 result = 0u;
     func_0887E1E0(game, self);
     put(game, self, shape.vtable);
-    const u32 block = static_cast<u32>(func_08B62344(game, shape.size));
+    const u32 block = static_cast<u32>(operator_new(game, shape.size));
     call_address(game, shape.initialiser, {block});
     put(game, self + 0xCu, block);
     result = 0x08D70000u;
     const u32 flag = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (shape.guard)))));
     if (flag == 0u) {
-        const u32 built = static_cast<u32>(func_08B6441C(game, shape.guard)); result = built;
+        const u32 built = static_cast<u32>(cxa_guard_acquire(game, shape.guard)); result = built;
         if (built != 0u) {
             put(game, shape.object, shape.object_vtable);
-            result = static_cast<u32>(func_08B64494(game, shape.guard));
+            result = static_cast<u32>(cxa_guard_release(game, shape.guard));
         }
     }
     put(game, self + 0x10u, shape.object);
@@ -50,8 +50,8 @@ u32 static_object_constructor(Game &game, u32 self, const StaticObjectShape &sha
 }
 
 // func_08C40C90(tree, index, key) and func_08C40B9C(tree, index, key): the key is kept on the stack; end = tree + index * 8; for a non-null tree, found = LOOKUP(tree, end, &key) (func_08C40C04 / func_08C40B10);
-// a result other than `end` whose first word passes func_08B35FD8(found[0], key) == 0 is the answer, else 0 (a null tree answers 0 too).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null tree (the `beqz` to 08C40CDC / 08C40BE8), a lookup that answers `end` (the `beq`) and func_08B35FD8 answering non-zero (the final `beqz`): every compared call finds the entry (answer = the entry).
+// a result other than `end` whose first word passes gt_libc_strcmp(found[0], key) == 0 is the answer, else 0 (a null tree answers 0 too).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null tree (the `beqz` to 08C40CDC / 08C40BE8), a lookup that answers `end` (the `beq`) and gt_libc_strcmp answering non-zero (the final `beqz`): every compared call finds the entry (answer = the entry).
 u32 lookup_in_tree(Game &game, u32 tree, u32 index, u32 key, u32 lookup) {
     GT_FRAME(0x20u);
     const u32 end = tree + (index << 3);
@@ -67,7 +67,7 @@ u32 lookup_in_tree(Game &game, u32 tree, u32 index, u32 key, u32 lookup) {
     return found;
 }
 
-// func_088A6508(this, value) and func_088A6494(this, value): func_0892F95C(this[0][0x4C0], K, value) answers a pair (v0, v1) (K = 0x1A / 0x19); unless both words are -1 the object at this[0] + this[0][8] * 0x180 + 0x38 is handed on
+// CarParameter_set_rear_tire_category(this, value) and CarParameter_set_front_tire_category(this, value): func_0892F95C(this[0][0x4C0], K, value) answers a pair (v0, v1) (K = 0x1A / 0x19); unless both words are -1 the object at this[0] + this[0][8] * 0x180 + 0x38 is handed on
 // to func_089348D0(object, 0 when v0 == -1 else K, v0, v1) and the answer is 1; both words -1 give 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_0892F95C answering a pair whose first word is -1 (the `bne` not taken: value = 0 for the call) and the pair (-1, -1) (answer 0 without a call); every compared call has a first word other than -1.
 u32 lookup_then_apply(Game &game, u32 self, u32 value, u32 kind) {
@@ -92,14 +92,14 @@ u32 lookup_then_apply(Game &game, u32 self, u32 value, u32 kind) {
 } // namespace
 
 // func_088744FC(this): the shape above with vtable 0x08CBFA98, a 28-byte block (func_08874338), guard 0x08D753C8, object 0x08D753D0 (vtable 0x08CBFAC0). v0 as the last instructions leave it.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08B6441C answering 0 (the `beqz` to 08874590, nothing built); the guard-set path is taken by some calls.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): cxa_guard_acquire answering 0 (the `beqz` to 08874590, nothing built); the guard-set path is taken by some calls.
 GT_FUNCTION(0x088744FCu, func_088744FC, Void, (Game &game, Ptr<Object_088738E8> self)) {
     GT_FRAME(0x10u);
     static_object_constructor(game, self, {methods_08CBFA98, 0x1Cu, 0x08874338u, &g_08D753C8, &g_08D753D0, methods_08CBFAC0});
 }
 
 // func_08884420(this): the shape above with vtable 0x08CC1460, a 0x1980-byte block (func_08884314), guard 0x08D75E38, object 0x08D75E40 (vtable 0x08CC14C0); then func_088824F8(this, 0) as a tail call.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08B6441C answering 0 (the `beqz` to 088844B8, nothing built); the guard-set path is taken by some calls.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): cxa_guard_acquire answering 0 (the `beqz` to 088844B8, nothing built); the guard-set path is taken by some calls.
 GT_FUNCTION(0x08884420u, func_08884420, Void, (Game &game, Ptr<Object_0887E1B0> self)) {
     {
         GT_FRAME(0x20u);

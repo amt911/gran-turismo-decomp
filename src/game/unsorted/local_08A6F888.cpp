@@ -19,7 +19,7 @@ void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, string_slot, 4u);
     const u32 holder = func_08A6BF80(game, source);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&string_slot), word(game, holder), frame.at(1u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&string_slot), word(game, holder), frame.at(1u));
     u32 data = string_slot;
     const s32 length = s32_at(game, data - 0xCu);
     if (length > 0) {
@@ -56,11 +56,11 @@ void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) 
             data = string_slot;
         } while (static_cast<u32>(length) != index);
     }
-    func_08A6D2D4(game, out, &string_slot);
+    StringObject_make(game, out, &string_slot);
     data = string_slot;
     const u32 representation = data - 0xCu;
-    if (representation != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, representation);
+    if (representation != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, representation);
     }
 }
 

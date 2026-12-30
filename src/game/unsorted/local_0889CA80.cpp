@@ -55,10 +55,10 @@ GT_FUNCTION(0x0889CA80u, func_0889CA80, Void, (Game &game, Ptr<Object_0889CA80> 
     GT_LOCAL(Object_0890A78C_5, local_14, 0x14u);
     const u32 flag = flag_word & 0xFFu;
     GT_LOCAL(u8, buffer, 0x24u);
-    const Ptr<Object_088737EC> object = static_cast<u32>(func_08B62344(game, 0xBA0u));
+    const Ptr<Object_088737EC> object = static_cast<u32>(operator_new(game, 0xBA0u));
     func_08BACF7C(game, object, block_a, block_b);
     out->f0 = object;
-    const Ptr<Object_08BACAE8> control = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08BACAE8> control = static_cast<u32>(operator_new(game, 0x10u));
     control->f4 = 1u;
     control->f0 = pointer_cast<Object_08BACAE8_0>(methods_08CC23B8);
     control->f8 = 1u;

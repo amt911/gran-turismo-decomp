@@ -122,7 +122,7 @@ GT_FUNCTION(0x089E30BCu, func_089E30BC, Word, (Game &game, u32 object, u32 sourc
     if (mode == 0u) {
         const u32 result = func_089DFA30(game, instance);
         GT_LOCAL(u32, pending, 8u);
-        func_08A6D2D4(game, &pending, result);
+        StringObject_make(game, &pending, result);
         if (object != address_of(pending)) gt_core_holder_reset(game, object, pending);
         gt_core_holder_destroy(game, &pending);
     } else {
@@ -151,7 +151,7 @@ GT_FUNCTION(0x089E35ACu, func_089E35AC, Word, (Game &game, u32 object, u32 sourc
     if (mode == 0u) {
         const u32 result = func_089DFA38(game, instance);
         GT_LOCAL(u32, pending, 8u);
-        func_08A6D2D4(game, &pending, result);
+        StringObject_make(game, &pending, result);
         if (object != address_of(pending)) gt_core_holder_reset(game, object, pending);
         gt_core_holder_destroy(game, &pending);
     } else {

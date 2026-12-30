@@ -64,7 +64,7 @@ GT_FUNCTION(0x0882C234u, func_0882C234, Void, (Game &game, Ptr<Object_0882C16C> 
         }
         func_08A2A4B0(game, pointer_cast<Object_08A2A154>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Looks the object up for a1 and applies the string form of the first script argument to it.
@@ -85,14 +85,14 @@ GT_FUNCTION(0x0882D3E4u, MOrganizer_loadSoundEffect, Void, (Game &game, u32, u32
     const u32 text = word(game, frame.at(0x8u));
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0) {
-        const u32 references = func_08B60804(game, text - 0x4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(references) <= 0) func_08B8542C(game, header);
+        const u32 references = exchange_and_add(game, text - 0x4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(references) <= 0) String_free_block(game, header);
     }
 }
 
 GT_FUNCTION(0x0882D918u, func_0882D918, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0882C16C> object = func_08A5BC20(game, 0x20u, 0x4u);
+    const Ptr<Object_0882C16C> object = allocate_memory(game, 0x20u, 0x4u);
     func_0882D838(game, object);
     put(game, frame.at(0u), object);
     func_08A2A218(game, out, frame.at(0u));
@@ -100,7 +100,7 @@ GT_FUNCTION(0x0882D918u, func_0882D918, Void, (Game &game, u32 out)) {
 
 GT_FUNCTION(0x0882D968u, func_0882D968, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0882C16C> block = func_08A5BC20(game, 0x20u, 4u);
+    const Ptr<Object_0882C16C> block = allocate_memory(game, 0x20u, 4u);
     func_0882D838(game, block);
     put(game, frame.at(0u), block);
     return func_08A2A218(game, self, frame.at(0u));
@@ -169,10 +169,10 @@ GT_FUNCTION(0x0882EA2Cu, MOrganizer_getOverRideMipMapLv, Word, (Game &game, u32 
     return gt_core_holder_destroy(game, &slot);
 }
 
-// func_0882F04C(target, key, count, args): nothing when count < 0. With i = args->+0's virtual slot 0x3C and r the record
-// func_088294D0(w) of the value object func_088297A8(temp, key) fills (destroyed after; func_08A5BB7C(0x08C9A2F8) for a
+// MOrganizer_getVehicleTripKm(target, key, count, args): nothing when count < 0. With i = args->+0's virtual slot 0x3C and r the record
+// func_088294D0(w) of the value object func_088297A8(temp, key) fills (destroyed after; gt_core_null_object_check(0x08C9A2F8) for a
 // zero word), o = func_088DCD28(func_0885EDF8(r), i): f = -1.0 when o is 0, else o's virtual slot 0x28(o, count >= 2 ?
-// args->+4's slot 0x3C : -1) (func_08A5BB7C(0x08C9A2B4) first for a null argument object); func_08A87EEC(temp; f12 = f)
+// args->+4's slot 0x3C : -1) (gt_core_null_object_check(0x08C9A2B4) first for a null argument object); adhoc_new_float_object(temp; f12 = f)
 // builds a value object that goes to target.
 GT_FUNCTION(0x0882F04Cu, MOrganizer_getVehicleTripKm, Void, (Game &game, u32 target, u32 key, u32 count, Ptr<Object_0882F04C_3> args)) {
     if (signed_of(count) < 0) return;
@@ -206,10 +206,10 @@ GT_FUNCTION(0x0882F04Cu, MOrganizer_getVehicleTripKm, Void, (Game &game, u32 tar
 }
 
 // 0x0882F5C0 (a0 = destination): func_088297A8(sp + 4) fills a holder (reported through
-// func_08A5BB7C(0x08C9A2F8) when null), func_088294D0 turns it into an object that is released (func_08A5B9EC)
+// gt_core_null_object_check(0x08C9A2F8) when null), func_088294D0 turns it into an object that is released (gt_core_holder_destroy)
 // right away; func_0885E9D8(object) answers a 64-bit value whose (-1, -1) leaves v0 = -1, else it is asked
-// again and func_08A5DEE8(sp, -1, low, high) builds a value object that func_08A5BAD8 assigns to a0 unless it is
-// the frame address; func_08A5B9EC releases it.
+// again and adhoc_new_long_object(sp, -1, low, high) builds a value object that gt_core_holder_reset assigns to a0 unless it is
+// the frame address; gt_core_holder_destroy releases it.
 GT_FUNCTION(0x0882F5C0u, MOrganizer_getCurrentCourseCode, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -277,7 +277,7 @@ GT_FUNCTION(0x0882F7A0u, MOrganizer_startSession, Void, (Game &game, u32 out, u3
 }
 
 // 0x0882FB48: the one member of the insert family that converts before it destroys the temporary — 0x0885EDF8's record
-// is read at +0x5BA (a byte) and func_08A97A6C builds the value at frame+0 from it.
+// is read at +0x5BA (a byte) and adhoc_new_bool_object builds the value at frame+0 from it.
 GT_FUNCTION(0x0882FB48u, MOrganizer_isLoopSessionMode, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);

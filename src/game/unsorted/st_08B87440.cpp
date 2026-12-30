@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B886C4u, func_08B886C4, Void, (Game &game, Ptr<Object_08969B48> 
     const Ptr<Object_08B886C4_member> member = object + 0x100u;
     GT_FRAME(0x10u);
     if (source != member) {
-        func_089641C4(game, member, source);
+        Vector4_assign(game, member, source);
         member->f10 = source->f10;
     }
 }
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08B88F00u, func_08B88F00, Void, (Game &game, Ptr<u32>, Ptr<Object_
         GT_FRAME(0x10u);
         func_0880BEF8(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Destructor of the object in a1: the holder at +0x2D8, the vectors of 32-byte (+0x23C) and 16-byte (+0x230) elements, then the object.
@@ -83,14 +83,14 @@ GT_FUNCTION(0x08B896E4u, func_08B896E4, Void, (Game &game, Ptr<u32>, Ptr<Object_
     const Ptr<Object_08B896E4_wide_vector> wide_vector = address_of(object->f23C);
     func_08B891AC(game, wide_vector->f0, wide_vector->f4);
     const u32 wide = wide_vector->f0;
-    if (wide != 0u) func_08A5BC54(game, wide);
+    if (wide != 0u) free_memory(game, wide);
 
     const Ptr<Object_08B896E4_narrow_vector> narrow_vector = address_of(object->f230);
     func_08B891BC(game, narrow_vector->f0, narrow_vector->f4);
     const u32 narrow = narrow_vector->f0;
-    if (narrow != 0u) func_08A5BC54(game, narrow);
+    if (narrow != 0u) free_memory(game, narrow);
 
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Ring of 100 (a0, a1 = step): advances the position at +8 (wrapping once) and takes the step from the total at +0xC. Returns the new position.

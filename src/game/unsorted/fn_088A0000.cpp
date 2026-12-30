@@ -436,7 +436,7 @@ GT_FUNCTION(0x088A0FE4u, func_088A0FE4, Word, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x088A0FF4u, func_088A0FF4, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CC27C0;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x088A1128u, func_088A1128, Word, (Game &game, Ptr<Object_088A1128> self)) {
@@ -455,7 +455,7 @@ GT_FUNCTION(0x088A1148u, func_088A1148, Void, (Game &game, Ptr<Object_088A1128> 
         GT_FRAME(0x10u);
         func_08B08340(game, pointer_cast<Object_088A10B4>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Clears the array of +0x14 words at +0x20.
@@ -823,7 +823,7 @@ GT_FUNCTION(0x088A3070u, func_088A3070, Word, (Game &game, Ptr<Object_088A11F8> 
     GT_FRAME(0x10u);
     const Ptr<s8> buffer = self->fC;
     self->f0 = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
-    if (buffer != 0u) func_08B61FC0(game, buffer);
+    if (buffer != 0u) operator_delete_array(game, buffer);
     const Ptr<Object_088A10B4> held = self->f8;
     if (held != 0u) call_virtual(game, held, 4u, {held});
     const Ptr<Object_088A0EB4> array = self->f4;
@@ -841,7 +841,7 @@ GT_FUNCTION(0x088A3070u, func_088A3070, Word, (Game &game, Ptr<Object_088A11F8> 
                 element -= 0x7Cu;
             } while (self->f4 != current);
         }
-        func_08B61FC0(game, current - 4u);
+        operator_delete_array(game, current - 4u);
     }
     self->f0 = pointer_cast<Object_089590A4_table>(methods_08CC2990);
     return methods_08CC2990;
@@ -877,7 +877,7 @@ GT_FUNCTION(0x088A31B4u, func_088A31B4, Void, (Game &game, Ptr<Object_08891080_2
 
 // func_088A34BC(self), a destructor: both vtable stores at +0 and +4, func_088A322C(self), the release of the object at
 // +0x5C (first virtual slot, self->+0x58 as the argument) with both pointers cleared, then the +4 and +0 vtable stores
-// and a tail jump to func_08B64654(self).
+// and a tail jump to operator_delete(self).
 GT_FUNCTION(0x088A34BCu, func_088A34BC, Void, (Game &game, Ptr<Object_08891080_2> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_0887B1F4_table_v2>(methods_08CC2800);
@@ -893,7 +893,7 @@ GT_FUNCTION(0x088A34BCu, func_088A34BC, Void, (Game &game, Ptr<Object_08891080_2
     self->f4 = methods_08CC28E0;
     self->f0 = pointer_cast<Object_0887B1F4_table_v2>(methods_08CC28F8);
     frame.close();
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // --- 132-byte functions

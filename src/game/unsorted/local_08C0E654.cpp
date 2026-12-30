@@ -78,7 +78,7 @@ u32 vector_assign(Game &game, u32 self, u32 other, unsigned shift, Assign assign
 GT_FUNCTION(0x08C0E654u, func_08C0E654, Void, (Game &game, Ptr<Object_08C0DCF0> self, u32 other)) {
     const auto assign = [](Game &inner, u32 target, u32 source) {
         if (source == target) return;
-        func_089641C4(inner, target, source);
+        Vector4_assign(inner, target, source);
         put(inner, target + 0x10u, word(inner, source + 0x10u));
     };
     vector_assign(game, self, other, 5u, assign, with_words<func_08C0D7F8>, func_08BE5888, func_08C0D870);

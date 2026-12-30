@@ -25,8 +25,8 @@ void release_string(Game &game, u32 slot, u32 allocator) {
     const u32 chars = word(game, slot);
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyRep) return;
-    if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
-        func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
+        String_free_block(game, rep);
 }
 
 void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
@@ -41,7 +41,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
     gt_libc_page_heap_heap_lock(game, kLockAddress);
     const u32 language = func_08B49634(game, word(game, kLanguageIndex));
     gt_libc_snprintf(game, sp(0x28u), 0x80u, kKeyFormat, word(game, first), language, word(game, third));
-    func_08B85EB8(game, sp(0x10u), sp(0x28u), sp(4u));
+    String_from_text(game, sp(0x10u), sp(0x28u), sp(4u));
     const u32 found = func_08C00DB4(game, map, sp(0x10u));
     release_string(game, sp(0x10u), sp(2u));
 
@@ -50,7 +50,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
         const u32 object = word(game, sp(0x14u));
         if (object == 0u) (void)gt_core_null_object_check(game);
         func_089F0AF4(game, object, sp(0x28u));
-        func_08B85EB8(game, sp(0xCu), sp(0x28u), sp(3u));
+        String_from_text(game, sp(0xCu), sp(0x28u), sp(3u));
         const u32 point = func_08C00D14(game, map, sp(0xCu));
 
         u32 node = point;
@@ -69,7 +69,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
         }
         if (!existing) {
             func_089F0AA4(game, sp(8u));
-            func_08B88F44(game, sp(0x20u), sp(0xCu));
+            String_copy(game, sp(0x20u), sp(0xCu));
             func_089F09EC(game, sp(0x24u), sp(8u));
             const u32 inserted = func_08C0195C(game, map, point, sp(0x20u));
             gt_core_holder_destroy(game, sp(0x24u));

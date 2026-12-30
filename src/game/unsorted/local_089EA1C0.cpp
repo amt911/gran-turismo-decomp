@@ -43,7 +43,7 @@ void hold_cell(Game &game, u32 holder_slot, u32 temp_slot, u32 scratch_slot, u32
         (void)func_08B8A03C(game, holder, target, scratch_slot);
     } else {
         if (target != 0u) {
-            (void)func_08A76ABC(game, target, scratch_slot);
+            (void)Holder_copy_3(game, target, scratch_slot);
             target = word(game, holder + 4u);
         }
         put(game, holder + 4u, target + 4u);
@@ -404,7 +404,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
         // ---- 0xAE00: the two delegates of the window itself, each a value object with a delay in its +0x18.
         if (bits(self->f188) != 0u && low_holder != 0u) {
             GT_LOCAL(u32, box, 0x38u);  // s3
-            func_08A98C1C(game, &box, 1u);
+            ArrayObject_make(game, &box, 1u);
             const u32 inner = word(game, box + 0x14u);
             if (inner != address_of(low_holder)) {
                 (void)gt_core_holder_reset(game, inner, low_holder);
@@ -419,7 +419,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
         }
         if (self->f184 != 0u && high_holder != 0u) {
             GT_LOCAL(u32, box, 0x3Cu);  // s3
-            func_08A98C1C(game, &box, 1u);
+            ArrayObject_make(game, &box, 1u);
             const u32 inner = word(game, box + 0x14u);
             if (inner != address_of(high_holder)) {
                 (void)gt_core_holder_reset(game, inner, high_holder);
@@ -443,7 +443,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
             const u32 previous = self->f1A0;
             if (current != previous) {
                 GT_LOCAL(u32, box, 0x38u);
-                func_08A98C1C(game, &box, 2u);
+                ArrayObject_make(game, &box, 2u);
                 GT_LOCAL(u32, first_slot, 4u);
                 const u32 inner = word(game, box + 0x14u);
                 adhoc_new_integer_object(game, address_of(first_slot), current);

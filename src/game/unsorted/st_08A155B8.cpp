@@ -105,11 +105,11 @@ GT_FUNCTION(0x08A19E50u, func_08A19E50, Void, (Game &game, Ptr<Object_08A19688> 
     const u32 buffer = self->f4;
     const u32 body = buffer - 0xCu;
     if (body != &g_08D74FD0) {
-        const s32 uses_left = signed_of(func_08B60804(game, buffer - 4u, 0xFFFFFFFFu));
-        if (uses_left <= 0) func_08B8542C(game, body);
+        const s32 uses_left = signed_of(exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu));
+        if (uses_left <= 0) String_free_block(game, body);
     }
     func_0897D548(game, address_of(self->f0));
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // (self): calls 0x08ACB0D8(self), clears self + 8 and tail-calls 0x08ACA948(self + 8).
@@ -138,12 +138,12 @@ GT_FUNCTION(0x08A1C5CCu, func_08A1C5CC, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 name = frame.at(0x4u);
     const u32 handler = self->f0->f108;
-    func_08B85EB8(game, name, text_08CAA224, frame.at(0x1u));
+    String_from_text(game, name, text_08CAA224, frame.at(0x1u));
     call_address(game, handler, {self, name});
     const u32 text = word(game, name);
     if (text - 0xCu != &g_08D74FD0) {
-        const s32 uses_left = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (uses_left <= 0) func_08B8542C(game, text - 0xCu);
+        const s32 uses_left = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (uses_left <= 0) String_free_block(game, text - 0xCu);
     }
     const Ptr<Object_08808D54> value = func_08A76A94(game);
     if (value != 0u) gt_core_object_retain_weak(game, value);
@@ -220,12 +220,12 @@ GT_FUNCTION(0x08A1F328u, MAX_LAPTIME1000_LoadTextureSetFromMemory, Void, (Game &
     func_08AF7B0C(game, target, 0xFFFFFFFFu);
     GT_LOCAL(Object_08A5BAD8, name_one, 0x14u);
     GT_LOCAL(u32, scratch, 0x20u);
-    func_08A76AAC(game, address_of(name_one), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(name_one), &g_08CF6ED8);
     func_08A44D9C(game, &scratch, pointer_cast<Object_0880D054_2>(target), local_8.f0, 0u);
     if (address_of(name_one) != address_of(scratch)) gt_core_holder_reset(game, &name_one, scratch);
     gt_core_holder_destroy(game, &scratch);
     GT_LOCAL(Object_08A5BAD8, name_two, 0x18u);
-    func_08A76AAC(game, address_of(name_two), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(name_two), &g_08CF6ED8);
     func_08A44D9C(game, &scratch, word(game, frame.at(0xCu)), local_10.f0, 0u);
     if (address_of(name_two) != address_of(scratch)) gt_core_holder_reset(game, &name_two, scratch);
     gt_core_holder_destroy(game, &scratch);
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08A1F328u, MAX_LAPTIME1000_LoadTextureSetFromMemory, Void, (Game &
     if (slot != address_of(name_one)) gt_core_holder_reset(game, slot, name_one.f0);
     slot = func_08A6BBE8(game, &cell, text_08CAA62C);
     if (slot != address_of(name_two)) gt_core_holder_reset(game, slot, name_two.f0);
-    func_08A76ABC(game, address_of(local_0), &cell);
+    Holder_copy_3(game, address_of(local_0), &cell);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     gt_core_holder_destroy(game, &local_0);
     gt_core_holder_destroy(game, &cell);

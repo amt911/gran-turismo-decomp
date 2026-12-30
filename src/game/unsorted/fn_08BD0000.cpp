@@ -90,7 +90,7 @@ GT_FUNCTION(0x08BD2B48u, func_08BD2B48, Void, (Game &game, Ptr<Object_08B9BD70> 
 
 GT_FUNCTION(0x08BD2BB8u, func_08BD2BB8, Void, (Game &game, Ptr<Object_089058D8> self)) {
     self->f0 = methods_08CC4358;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BD2BC8u, func_08BD2BC8, Word, (Game &game, Ptr<Object_089058D8> self)) {
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08BD2F14u, func_08BD2F14, Void, (Game &game, Ptr<Object_08BD2F04> 
         GT_FRAME(0x10u);
         func_08AF20E8(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BD2F48u, func_08BD2F48, Word, (Game &game, Ptr<Object_08BD2F48> self)) {
@@ -268,7 +268,7 @@ GT_FUNCTION(0x08BD2F58u, func_08BD2F58, Void, (Game &game, Ptr<Object_08BD2F48> 
         GT_FRAME(0x10u);
         func_08AF20E8(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_08BD2F8C(out, first, last, state) -> out: func_08AF9E88(*state[0], halfword p, state[0], state[1]) for each halfword p of [first, last)
@@ -462,7 +462,7 @@ GT_FUNCTION(0x08BD3EFCu, func_08BD3EFC, Void, (Game &game, Ptr<Object_08BD343C> 
         GT_FRAME(0x10u);
         func_08AF20E8(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BD3F90u, func_08BD3F90, Void, (Game &game, Ptr<Object_08BD2DF4> self)) {
@@ -471,7 +471,7 @@ GT_FUNCTION(0x08BD3F90u, func_08BD3F90, Void, (Game &game, Ptr<Object_08BD2DF4> 
         GT_FRAME(0x10u);
         func_08AF20E8(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

@@ -35,9 +35,9 @@ static void construct_handle_object_603(Game &game, u32 object, u32 handle, u32 
     const u32 target = word(game, handle);
     put(game, object + 0xCu, target);
     if (target != 0u) gt_core_object_retain_weak(game, target);
-    func_08A6972C(game, object + 0x10u, member_source);
+    Symbol_copy(game, object + 0x10u, member_source);
     put(game, object + 0x14u, field_14);
-    func_08B88F44(game, object + 0x18u, other_source);
+    String_copy(game, object + 0x18u, other_source);
     put(game, object + 0x1Cu, field_1C);
     put8(game, object + 0x20u, 0u);
 }
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08AB3774u, func_08AB3774, DoubleWord, (Game &game, Ptr<Object_08AB
 GT_FUNCTION(0x08AB3FC0u, func_08AB3FC0, Void, (Game &game, Ptr<u32> object, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, object, &g_08CF6ED8);
+        Holder_copy(game, object, &g_08CF6ED8);
     }
     func_08AB3EB4(game, object, source);
 }
@@ -157,12 +157,12 @@ GT_FUNCTION(0x08AB4090u, func_08AB4090, Void, (Game &game, Ptr<u32> result, Ptr<
         if (length < first) func_08B5AEDC(game, text_08CB3D90);
         GT_LOCAL(Object_08B8D96C, text, 4u);
         func_08B8D96C(game, &text, whole, first, size);
-        func_08B855E0(game, result, &text.f0);
+        String_assign(game, result, &text.f0);
         const u32 data = text.f0;
         const u32 header = data - 0xCu;
         if (header != empty_header) {
-            const s32 references = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-            if (references <= 0) func_08B8542C(game, header);
+            const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+            if (references <= 0) String_free_block(game, header);
         }
     }
 }
@@ -176,11 +176,11 @@ GT_FUNCTION(0x08AB4724u, func_08AB4724, Word, (Game &game, Ptr<Object_08AB3D8C> 
     const u32 empty_header = pointer_cast<Object_08AB4090_empty_header>(&g_08D74FD0);
     object->f0 = methods_08CD4A58;
     if (header != empty_header) {
-        const s32 references = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-        if (references <= 0) func_08B8542C(game, header);
+        const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+        if (references <= 0) String_free_block(game, header);
     }
     func_08B1E9F0(game, address_of(object->f14));
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(object));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
 }
 
 // Scales a matrix given as arrays of column pointers (a0 source, a1 target, a2 columns, a3 rows) by f12; t0 and t1 are the

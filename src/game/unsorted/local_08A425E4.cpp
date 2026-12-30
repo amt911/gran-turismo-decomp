@@ -22,8 +22,8 @@ void release_string(Game &game, u32 holder, u32 tag) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     const u32 data = word(game, holder);
     if (data == kEmptyStringRep + 0xCu) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, data - 0xCu);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, data - 0xCu);
 }
 
 u32 call_name(Game &game, u32 child, u32 out_slot) {
@@ -45,7 +45,7 @@ u32 call_name(Game &game, u32 child, u32 out_slot) {
 // not empty, ">", the value, and one recursive write per child (with "\n" after the value and the indentation before the
 // closing tag when there are children) followed by "</" + name + ">\n"; when both are empty, " />\n" instead. Every
 // temporary string is released through its use count, and the "HObject" / "MDomNodeList" / "MDomNode" / "HArray" checks are
-// func_08A5BB7C calls (a `jr ra` stub in this build, so the code continues with the null pointer, as the original does).
+// gt_core_null_object_check calls (a `jr ra` stub in this build, so the code continues with the null pointer, as the original does).
 GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A40FB0_1> node, Ptr<u32> name, u32 depth)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0xE0u);
@@ -103,8 +103,8 @@ GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Obj
         const u32 spaces = frame.at(0x54u);
         gt_libc_memset(game, spaces, 0x20u, 0x40u);
         put8(game, spaces + word(game, frame.at(0xA4u)), 0u);
-        func_08B85EB8(game, &local_3C, spaces, frame.at(0xFu));
-        func_08B855E0(game, &indent, pointer_cast<u32>(&local_3C));
+        String_from_text(game, &local_3C, spaces, frame.at(0xFu));
+        String_assign(game, &indent, pointer_cast<u32>(&local_3C));
         release_string(game, address_of(local_3C), frame.at(0xCu));
     }
     func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&indent));
@@ -121,37 +121,37 @@ GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Obj
         if (attribute == 0u) (void)gt_core_null_object_check(game);
         call_name(game, attribute, frame.at(0x54u));
         func_08BEEED0(game, &local_30, table_08CADD0C, frame.at(0x54u));
-        func_08B88F44(game, &local_34, &local_30);
-        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&local_34), text_08CADD10, 2u);
+        String_copy(game, &local_34, &local_30);
+        String_append_text(game, pointer_cast<Object_08BEED1C>(&local_34), text_08CADD10, 2u);
         func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_34));
         release_string(game, address_of(local_34), frame.at(0xAu));
         release_string(game, address_of(local_30), frame.at(9u));
         func_08A40FB0(game, address_of(local_28), node, frame.at(0x54u));
         const Ptr<Object_08A425E4_value> value = local_28;
         if (value == 0u) (void)gt_core_null_object_check(game);
-        func_08B88F44(game, &local_2C, address_of(value->f44));
+        String_copy(game, &local_2C, address_of(value->f44));
         func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_2C));
         release_string(game, address_of(local_2C), frame.at(8u));
         gt_core_holder_destroy(game, &local_28);
-        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), table_08CADD14, 1u);
+        String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_08CADD14, 1u);
         release_string(game, frame.at(0x54u), frame.at(7u));
     }
     // The value and the children decide whether the tag opens or closes itself.
     GT_LOCAL(u32, kids, 0x50u);
     const Ptr<u32> member = address_of(node->f44);
     func_08A416BC(game, &kids, node);
-    func_08B88F44(game, frame.at(0x24u), member);
+    String_copy(game, frame.at(0x24u), member);
     bool content = word(game, word(game, frame.at(0x24u)) - 0xCu) != 0u;
     if (!content) content = count(&kids) != 0u;
     release_string(game, frame.at(0x24u), frame.at(6u));
     if (!content) {
-        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), text_08CADD28, 4u);
+        String_append_text(game, pointer_cast<Object_08BEED1C>(out), text_08CADD28, 4u);
     } else {
-        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), table_08CADD18, 1u);
-        func_08B88F44(game, &local_20, member);
+        String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_08CADD18, 1u);
+        String_copy(game, &local_20, member);
         func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_20));
         release_string(game, address_of(local_20), frame.at(5u));
-        if (count(&kids) != 0u) (void)func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), table_08CADD1C, 1u);
+        if (count(&kids) != 0u) (void)String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_08CADD1C, 1u);
         for (u32 i = 0u; i < count(&kids); ++i) {
             const u32 child = element(&kids, i);
             if (child == 0u) (void)gt_core_null_object_check(game);
@@ -167,8 +167,8 @@ GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Obj
         }
         if (count(&kids) != 0u) (void)func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&indent));
         func_08BEEED0(game, &local_10, text_08CADD20, word(game, frame.at(0xA0u)));
-        func_08B88F44(game, &local_14, &local_10);
-        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&local_14), text_08CADD24, 2u);
+        String_copy(game, &local_14, &local_10);
+        String_append_text(game, pointer_cast<Object_08BEED1C>(&local_14), text_08CADD24, 2u);
         func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_14));
         release_string(game, address_of(local_14), frame.at(2u));
         release_string(game, address_of(local_10), frame.at(1u));

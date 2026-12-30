@@ -67,7 +67,7 @@ GT_FUNCTION(0x0886A13Cu, func_0886A13C, Void, (Game &game, Ptr<Object_0886A13C> 
         Ptr<Object_08875108_1> value = 0u;
         if (head != tail) {
             const Ptr<Object_0886A13C_entry> entry = address_of(ring->f0[tail]);
-            func_08B7C830(game, &local_0, address_of(entry->f5), 0x7Eu);
+            libc_strncpy(game, &local_0, address_of(entry->f5), 0x7Eu);
             const u32 next = (ring->f4202 + 1u) & 0x7Fu;
             value = entry->f0;
             ring->f4202 = next;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x0886AD04u, func_0886AD04, Void, (Game &game, Ptr<Object_08854CAC> 
     if (name != 0u) {
         const s32 first = s8(*name);
         if (first != 0) {
-            func_08B7C830(game, address_of(self->f44), name, 0x1Fu);
+            libc_strncpy(game, address_of(self->f44), name, 0x1Fu);
             self->f63 = 0u;
             return;
         }
@@ -146,11 +146,11 @@ GT_FUNCTION(0x0886B6F0u, func_0886B6F0, Word, (Game &game, u32 construct, u32 pr
             for (u32 slot = begin; slot != end; slot += 0xCu) func_08B93A70(game, slot);
         }
         end->f0 = 0u;
-        return func_08B28DCC(game, &g_08CE2E30);
+        return LightMutex_create(game, &g_08CE2E30);
     }
     if (construct != 0u || priority != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0x10u);
-    func_08B28DC4(game, &g_08CE2E30);
+    LightMutex_delete_mutex(game, &g_08CE2E30);
     Ptr<Object_0886B6F0_end> slot = end;
     do {
         --slot;
@@ -168,7 +168,7 @@ GT_FUNCTION(0x0886B7E8u, func_0886B7E8, Void, (Game &game, Ptr<Object_0886AF24> 
     GT_FRAME(0x30u);
     Ptr<Object_0886AF24_inner> children = self->f4;
     if (children->f28 == 0u) {
-        const Ptr<Object_0886E980> created = static_cast<u32>(func_08B62344(game, 0x78u));
+        const Ptr<Object_0886E980> created = static_cast<u32>(operator_new(game, 0x78u));
         func_0886F5FC(game, created, text_08C9F6B4, self);
         children->f28 = created;
         const Ptr<Object_0886AF24_inner> reloaded = self->f4;
@@ -190,7 +190,7 @@ GT_FUNCTION(0x0886B7E8u, func_0886B7E8, Void, (Game &game, Ptr<Object_0886AF24> 
     if (second != 0u) {
         return;
     }
-    const Ptr<Object_0886DE00> created = static_cast<u32>(func_08B62344(game, 0x78u));
+    const Ptr<Object_0886DE00> created = static_cast<u32>(operator_new(game, 0x78u));
     func_0886E7A8(game, created, text_08C9F6B4, self);
     children->f2C = created;
     const Ptr<Object_0886AF24_inner> current = self->f4;
@@ -269,7 +269,7 @@ GT_FUNCTION(0x0886DE00u, func_0886DE00, Void, (Game &game, Ptr<Object_0886DE00> 
         }
         func_0886A858(game, pointer_cast<Object_08854CAC>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Forwards a1 and a2 to the part of the object (a0) at +0x70, making sure resource 5 is running; if the request fails,
@@ -294,16 +294,16 @@ GT_FUNCTION(0x0886E7A8u, func_0886E7A8, Void, (Game &game, Ptr<Object_0886DE00> 
         GT_FRAME(0x20u);
         func_0886AD04(game, pointer_cast<Object_08854CAC>(self), name, index);
         self->f0 = methods_08CBF770;
-        const Ptr<Object_08871338> part = static_cast<u32>(func_08B62344(game, 0x3Cu));
+        const Ptr<Object_08871338> part = static_cast<u32>(operator_new(game, 0x3Cu));
         func_08871908(game, part);
         func_0886FC04(game, part + 0x14u);
         func_088744FC(game, address_of(part->f28));
         func_0886F8B4(game);
         self->f70 = part;
         const s32 initialised = *guard;
-        if (initialised == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        if (initialised == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             holder->f0 = methods_08CBF7A8;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
     }
     const Ptr<Object_08871338> part = self->f70;

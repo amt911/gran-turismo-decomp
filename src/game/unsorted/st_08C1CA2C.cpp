@@ -128,11 +128,11 @@ GT_FUNCTION(0x08C20224u, func_08C20224, Word, (Game &game, Ptr<Object_08A623B8> 
     GT_LOCAL(u32, source, 0u);
     GT_LOCAL(Object_08A61584_1, result, 4u);
     const Ptr<u32> found = func_08A6159C(game, context, 2u);
-    func_08A76ABC(game, address_of(source), found);
+    Holder_copy_3(game, address_of(source), found);
     u32 target = source;
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0xC0u, {target, found});
-    func_08A76AA0(game, address_of(result));
+    Holder_make_empty(game, address_of(result));
     func_08A7858C(game, address_of(result), address_of(object->f8), 2u, pointer_cast<Object_08A7858C_3>(found));
     target = source;
     if (target == 0u) gt_core_null_object_check(game);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08C20838u, func_08C20838, Word, (Game &game, Ptr<Object_08A622CC> 
     func_08A7B0E8(game, address_of(result), address_of(lookup), table, address_of(holder));
     func_08A61584(game, context, &result);
     gt_core_holder_destroy(game, &result.f0);
-    func_08A69D68(game, &lookup);
+    Symbol_release(game, &lookup);
     return gt_core_holder_destroy(game, pointer_cast<u32>(&holder));
 }
 
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08C21C84u, func_08C21C84, Word, (Game &game, Ptr<Object_08A64AEC> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, copy, 0u);
     GT_LOCAL(Object_08A5BAD8, holder, 4u);
-    func_08A76AA0(game, address_of(holder));
+    Holder_make_empty(game, address_of(holder));
     const Ptr<Object_08A61DD4_object> owner = context->f34->f30;
     if (owner == 0u) gt_core_null_object_check(game);
     if (signed_of(owner->f34) >= 7) {
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08C21C84u, func_08C21C84, Word, (Game &game, Ptr<Object_08A64AEC> 
         if (table != address_of(holder)) gt_core_holder_reset(game, &holder, table->f0);
     }
     const Ptr<Object_08808D54> target = func_08A61624(game, context);
-    func_08A76ABC(game, address_of(copy), &holder.f0);
+    Holder_copy_3(game, address_of(copy), &holder.f0);
     func_08C203C8(game, target, object + 8u, &copy);
     gt_core_holder_destroy(game, &copy);
     return gt_core_holder_destroy(game, &holder.f0);

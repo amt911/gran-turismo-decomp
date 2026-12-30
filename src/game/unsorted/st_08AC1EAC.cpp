@@ -180,7 +180,7 @@ GT_FUNCTION(0x08AC683Cu, func_08AC683C, Word, (Game &game, Ptr<u32> owner, Ptr<u
         return 0u;
     }
     object->f0 = owner;
-    func_08B7C830(game, object + 0x5Cu, name, 0x3FFu);
+    libc_strncpy(game, object + 0x5Cu, name, 0x3FFu);
     func_08AC4E60(game, object, duration);
     object->f2598 = value;
     object->f25B0 = flag;
@@ -242,10 +242,10 @@ GT_FUNCTION(0x08AC766Cu, func_08AC766C, Word, (Game &game, Ptr<Object_08AC766C> 
     const Ptr<Object_08ACD404_1> mutex = address_of(object->f8);
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, mutex);
+        RecursiveLock_acquire(game, mutex);
         if (float_at(game, object + 0x560u) == 0.0f) put8(game, object + 0x565u, flag);
     }
-    return static_cast<u32>(func_08B34B24(game, mutex));
+    return static_cast<u32>(RecursiveLock_release(game, mutex));
 }
 
 // Under the lock of the object a0, sets the rate +0x560 of a running fade to 1 / f12 (64 for very short times), or clears
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08AC76E8u, func_08AC76E8, Void, (Game &game, Ptr<Object_08AC766C> 
     const Ptr<Object_08ACD404_1> mutex = address_of(object->f8);
     {
         GT_FRAME(0x20u);
-        func_08B34888(game, mutex);
+        RecursiveLock_acquire(game, mutex);
         bool clear = float_at(game, object + 0x558u) <= 0.0f;
         if (!clear) {
             const u32 stopping = u8_at(game, object + 0x565u);
@@ -273,7 +273,7 @@ GT_FUNCTION(0x08AC76E8u, func_08AC76E8, Void, (Game &game, Ptr<Object_08AC766C> 
             func_08AC766C(game, object, 0u);
         }
     }
-    func_08B34B24(game, mutex);
+    RecursiveLock_release(game, mutex);
 }
 
 // Under the lock of the object a0, advances the position +0x5A8 by a1; on reaching the end +0x5B4 it counts a loop at
@@ -282,7 +282,7 @@ GT_FUNCTION(0x08AC793Cu, func_08AC793C, Void, (Game &game, Ptr<Object_08AC6F3C> 
     const Ptr<Object_08ACD404_1> mutex = address_of(object->f8);
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, mutex);
+        RecursiveLock_acquire(game, mutex);
         const u32 current = word(game, object + 0x5A8u);
         const u32 end = word(game, object + 0x5B4u);
         u32 position = current + amount;
@@ -295,7 +295,7 @@ GT_FUNCTION(0x08AC793Cu, func_08AC793C, Void, (Game &game, Ptr<Object_08AC6F3C> 
         }
         put(game, object + 0x5A8u, position);
     }
-    func_08B34B24(game, mutex);
+    RecursiveLock_release(game, mutex);
 }
 
 } // namespace gt::game

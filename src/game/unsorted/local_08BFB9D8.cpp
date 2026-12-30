@@ -46,7 +46,7 @@ u32 insert_word(Game &game, u32 vector, u32 position, u32 value_pointer, const I
     }
     u32 begin = word(game, vector);
     const u32 size = static_cast<u32>((static_cast<s32>((end - begin)) >> 2));
-    if (size == 0x3FFFFFFFu) func_08B5ADDC(game, policy.length_error);
+    if (size == 0x3FFFFFFFu) throw_length_error(game, policy.length_error);
     u32 bytes = 4u;
     u32 storage = 0u;
     bool allocate = true;
@@ -102,7 +102,7 @@ void insert_word_void(Game &game, u32 vector, u32 position, u32 value_pointer, c
     }
     u32 begin = word(game, vector);
     const u32 size = static_cast<u32>((static_cast<s32>((end - begin)) >> 2));
-    if (size == 0x3FFFFFFFu) func_08B5ADDC(game, policy.length_error);
+    if (size == 0x3FFFFFFFu) throw_length_error(game, policy.length_error);
     u32 bytes = 4u;
     u32 storage = 0u;
     bool allocate = true;

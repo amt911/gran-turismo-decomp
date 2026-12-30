@@ -288,7 +288,7 @@ GT_FUNCTION(0x08C498E4u, func_08C498E4, Word, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08C498F4u, func_08C498F4, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD79C8;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08C49930u, func_08C49930, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<u8> start, Ptr<u8> end)) {
@@ -458,7 +458,7 @@ GT_FUNCTION(0x08C4A9ECu, func_08C4A9EC, Word, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08C4A9FCu, func_08C4A9FC, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD79C8;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Deleting destructor of a container of lists: empties each list with its own routine, frees its storage and
@@ -508,7 +508,7 @@ GT_FUNCTION(0x08C4AA0Cu, func_08C4AA0C, Void, (Game &game, u32, Ptr<Object_08AFD
     put16(game, self + 0xCu, 0xFFFFu);
     func_08C49A28(game, self, begin, end);
     erase(0x08C49F64u, address_of(self->f0), 0x0u);
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08C4AC68u, func_08C4AC68, Word, (Game &, u32 first)) {
@@ -818,9 +818,9 @@ GT_FUNCTION(0x08C4B5C8u, func_08C4B5C8, Void, (Game &game, Ptr<float> self, Ptr<
 // when count == 0. The value (6 words) is copied to frame +0xC first. With room (capacity +8 - end +4, in elements): the elements
 // after the position are moved up by count (func_08C4AD94 for the tail copy, a backward word-by-word copy for the middle,
 // func_08C4AF5C fills) or, when fewer than count follow, func_08C4AEAC / func_08C4AFB4 / func_08C4AF5C. Full: a block of size
-// + max(size, count) elements (func_08B5ADDC(0x08CB4AFC) beyond the maximum 0x0AAAAAAA; func_08B35DA0 allocates) receives
+// + max(size, count) elements (throw_length_error(0x08CB4AFC) beyond the maximum 0x0AAAAAAA; gt_libc_malloc allocates) receives
 // the front (func_08C4B568), the new elements (func_08C4B50C) and the back (func_08C4B568); the old range is destroyed
-// (func_08C498C4), the old block freed (func_08B35254) and begin / end / capacity updated.
+// (func_08C498C4), the old block freed (gt_libc_free) and begin / end / capacity updated.
 GT_FUNCTION(0x08C4BD80u, func_08C4BD80, Void, (Game &game, Ptr<Object_08C4B43C> vector, Ptr<Object_08C4AF5C> position, u32 count, Ptr<u32> value)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_8, 8u);
@@ -863,7 +863,7 @@ GT_FUNCTION(0x08C4BD80u, func_08C4BD80, Void, (Game &game, Ptr<Object_08C4B43C> 
     const Ptr<Object_08C498C4> begin = vector->f0;
     const u32 size = (static_cast<u32>(signed_of((end - begin)) >> 3) * 0xAAAAAAABu);
     local_8 = size;
-    if (0x0AAAAAAAu - size < count) func_08B5ADDC(game, text_08CB4AFC);
+    if (0x0AAAAAAAu - size < count) throw_length_error(game, text_08CB4AFC);
     const u32 grow = size < count ? count : size;
     const u32 total = size + grow;
     Ptr<Object_08C498C4> block = 0u;

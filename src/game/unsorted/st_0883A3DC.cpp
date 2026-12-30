@@ -100,8 +100,8 @@ GT_FUNCTION(0x0883EB00u, MSpecDB_getRaceLabel, Void, (Game &game, u32 object, s3
     if (element == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, element, 0x50u, {element});
     func_0892FFE0(game, both.v0, both.v1, &local_C, 0x80u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), &local_C, frame.at(1u));
-    func_08A6D2D4(game, &local_8, &local_4);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), &local_C, frame.at(1u));
+    StringObject_make(game, &local_8, &local_4);
     const u32 made = local_8;
     if (object != address_of(local_8)) gt_core_holder_reset(game, object, made);
     gt_core_holder_destroy(game, &local_8);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08843F8Cu, func_08843F8C, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 name = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 set_name = table->f108;
-    func_08B85EB8(game, name, text_08C9C7CC, frame.at(1u));
+    String_from_text(game, name, text_08C9C7CC, frame.at(1u));
     call_pointer(game, set_name, {self, name});
     release_string_707(game.rt, game.ctx, word(game, name), frame.at(0u));
     const Ptr<Object_08808D54> made = func_08A76A94(game);

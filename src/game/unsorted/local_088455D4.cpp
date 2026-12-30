@@ -61,8 +61,8 @@ void read_stream(Game &game, u32 stream, Frame &frame, const StreamSlots &slots,
     {
         const u32 representation = data - 0xCu;
         if (representation != kEmptyRepresentation) {
-            const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-            if (remaining <= 0) func_08B8542C(game, representation);
+            const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+            if (remaining <= 0) String_free_block(game, representation);
         }
     }
 }
@@ -74,18 +74,18 @@ void read_stream(Game &game, u32 stream, Frame &frame, const StreamSlots &slots,
 GT_FUNCTION(0x088455D4u, func_088455D4, Void, (Game &game, Ptr<Object_08844BB8> self, u32 source)) {
     GT_FRAME(0x10u);
     {
-        func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+        SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
     self->f0 = methods_08CBD788;
-    const u32 buffer = static_cast<u32>(func_08B62344(game, 8u));
+    const u32 buffer = static_cast<u32>(operator_new(game, 8u));
     func_08893F7C(game, buffer);
     func_08893C40(game, buffer, source);
     self->f14.f0 = buffer;
     if (sext(u8_at(game, &g_08D751A0), 8) == 0u) {
-        const u32 present = static_cast<u32>(func_08B6441C(game, &g_08D751A0));
+        const u32 present = static_cast<u32>(cxa_guard_acquire(game, &g_08D751A0));
         if (present != 0u) {
             g_08D751A8 = methods_08CBEC38;
-            func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D751A0));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D751A0));
         }
     }
     self->f14.f4 = &g_08D751A8;

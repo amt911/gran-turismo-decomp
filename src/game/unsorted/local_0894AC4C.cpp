@@ -39,8 +39,8 @@ u32 destroy_object_with_members(Game &game, u32 self) {
         const u32 value = word(game, self + offsets[i]);
         const u32 object = value - 0xCu;
         if (object == &g_08D74FD0) continue;
-        if (static_cast<s32>(func_08B60804(game, value - 0x4u, 0xFFFFFFFFu)) > 0) continue;
-        func_08B8542C(game, object);
+        if (static_cast<s32>(exchange_and_add(game, value - 0x4u, 0xFFFFFFFFu)) > 0) continue;
+        String_free_block(game, object);
     }
     return func_089E2430(game, self);
 }

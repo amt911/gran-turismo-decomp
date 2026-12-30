@@ -156,10 +156,10 @@ GT_FUNCTION(0x0899DBA8u, func_0899DBA8, Word, (Game &game, Ptr<Object_0899D044> 
     self->f154 = 0u;
     self->f158 = 0u;
     self->f15C = 0u;
-    func_08A76AA0(game, self + 0x160u);
-    func_08A76AA0(game, self + 0x164u);
-    func_08A76AA0(game, self + 0x168u);
-    func_08A76AA0(game, self + 0x16Cu);
+    Holder_make_empty(game, self + 0x160u);
+    Holder_make_empty(game, self + 0x164u);
+    Holder_make_empty(game, self + 0x168u);
+    Holder_make_empty(game, self + 0x16Cu);
     local_4 = 256.0f;
     local_0 = 24.0f;
     func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
@@ -182,9 +182,9 @@ GT_FUNCTION(0x089B6584u, func_089B6584, Word, (Game &game, Ptr<Object_0896F9DC> 
     self->f120 = 0u;
     self->f124 = 0u;
     self->f128 = 0u;
-    func_08A76AA0(game, self + 0x12Cu);
-    func_08A76AA0(game, self + 0x130u);
-    func_08A76AA0(game, self + 0x134u);
+    Holder_make_empty(game, self + 0x12Cu);
+    Holder_make_empty(game, self + 0x130u);
+    Holder_make_empty(game, self + 0x134u);
     flags->f8 = 1u;
     flags->fC = 1u;
     flags->f4 = 0u;

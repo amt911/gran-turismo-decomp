@@ -53,7 +53,7 @@ GT_FUNCTION(0x08998560u, func_08998560, Void, (Game &game, Ptr<Object_089699D8> 
     put(game, self + 0x170u, first);
     self->f178 = 1.0f;
     self->f17C = 0u;
-    func_08A76AA0(game, self + 0x180u);
+    Holder_make_empty(game, self + 0x180u);
     func_089D8A54(game, self + 0x184u);
     self->f188 = 0.0f;
 }

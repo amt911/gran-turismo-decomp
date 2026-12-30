@@ -28,13 +28,13 @@ using namespace structured;
 GT_FUNCTION(0x089D5970u, func_089D5970, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, frame.at(4u), text_08CA6DB0, frame.at(1u));
+    String_from_text(game, frame.at(4u), text_08CA6DB0, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 cell = word(game, frame.at(4u));
     const u32 text = cell - 0xCu;
     if (text != &g_08D74FD0) {
-        if (static_cast<s32>(func_08B60804(game, cell - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, text);
+        if (static_cast<s32>(exchange_and_add(game, cell - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, text);
         }
     }
     const Ptr<Object_08808D54> found = func_089D5B30(game);
@@ -91,14 +91,14 @@ GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 targe
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&local_1C), object->fE8);
         if (value != 0u) {
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), value, frame.at(2u));
-            func_08A6D2D4(game, &local_8, &local_4);
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), value, frame.at(2u));
+            StringObject_make(game, &local_8, &local_4);
             if (result != address_of(local_8)) gt_core_holder_reset(game, result, local_8);
             gt_core_holder_destroy(game, &local_8);
             const u32 text = local_4;
             if (text - 0xCu != kEmptyString) {
-                if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-                    func_08B8542C(game, text - 0xCu);
+                if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+                    String_free_block(game, text - 0xCu);
                 }
             }
         }
@@ -113,8 +113,8 @@ GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 targe
         object->fE8 = parsed;
         const u32 text = local_10;
         if (text - 0xCu != kEmptyString) {
-            if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-                func_08B8542C(game, text - 0xCu);
+            if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+                String_free_block(game, text - 0xCu);
             }
         }
     }

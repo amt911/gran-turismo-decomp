@@ -64,12 +64,12 @@ GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<u32> self)) {
     GT_LOCAL(u32, local_24, 0x24u);
     GT_LOCAL(u32, local_28, 0x28u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
-    func_08A69B3C(game, &local_0, text_08CB2E2C);
-    const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
+    Symbol_from_text(game, &local_0, text_08CB2E2C);
+    const Ptr<Object_08A7D4E4> block = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, block, &local_0.f0);
     local_4 = block;
-    func_08A76AB4(game, self, address_of(local_4));
-    func_08A69D68(game, &local_0.f0);
+    Holder_copy(game, self, address_of(local_4));
+    Symbol_release(game, &local_0.f0);
     const auto object_of_self = [&]() {
         const Ptr<Object_08A8220C> object = *self;
         if (object == 0u) gt_core_null_object_check(game);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08AA72CCu, func_08AA72CC, Void, (Game &game, u32 kind, Ptr<u32> ho
                                       : (low >> shift) | (shift == 0u ? 0u : high << (32u - shift));
         put8(game, frame.at(index), byte);
     }
-    func_08BEED1C(game, destination, frame.at(0u), size);
+    String_append_text(game, destination, frame.at(0u), size);
 }
 
 // No arguments: tail-calls 0x08AA8E00(1, 0xFFFF).

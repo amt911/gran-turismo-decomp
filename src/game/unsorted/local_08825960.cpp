@@ -153,7 +153,7 @@ GT_FUNCTION(0x08826FB8u, MRaceOperator_getAccountDriverParameter, Void, (Game &g
         func_0884F674(game, &local_4, parameter);
         move_holder(game, result, address_of(local_4));
     } else {
-        func_08A76AA0(game, address_of(local_0));
+        Holder_make_empty(game, address_of(local_0));
         move_holder(game, result, address_of(local_0));
     }
 }

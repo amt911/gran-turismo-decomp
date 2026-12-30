@@ -21,7 +21,7 @@ GT_FUNCTION(0x08AAFBB8u, func_08AAFBB8, Word, (Game &game, Ptr<Object_08AAFBB8> 
     u32 field_value = arg & 0xFFFFu;
     {
         GT_FRAME(0x10u);
-        func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+        SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
     if (Field::Half == Field::Half) {
         self->f14 = static_cast<u16>(field_value);
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08AB133Cu, func_08AB133C, Word, (Game &game, Ptr<Object_08AB133C> 
     u32 field_value = arg & 0xFFu;
     {
         GT_FRAME(0x10u);
-        func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+        SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
     if (Field::Byte == Field::Half) {
         put16(game, self + 0x14u, static_cast<u16>(field_value));

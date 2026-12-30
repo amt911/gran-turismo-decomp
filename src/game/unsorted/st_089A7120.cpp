@@ -98,10 +98,10 @@ GT_FUNCTION(0x089ACBB4u, func_089ACBB4, Word, (Game &game, u32 object, Ptr<Objec
             if (second_set) { text = text_08CA5128; off = 1u; }
             else { text = text_08CA511C; off = 2u; }
         }
-        func_08B85EB8(game, object, text, frame.at(off));
+        String_from_text(game, object, text, frame.at(off));
         return object;
     }
-    func_08B85EB8(game, object, table_08C8C74C, frame.at(0u));
+    String_from_text(game, object, table_08C8C74C, frame.at(0u));
     return object;
 }
 

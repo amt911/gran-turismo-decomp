@@ -32,8 +32,8 @@ u32 release_record_then(Game &game, u32 owner, u32 argument_value, Frame &frame,
     const u32 self = result - 0xCu;
     put(game, frame.at(0x4u), methods_08CCD990);
     if (self != object) {
-        const s32 status = static_cast<s32>(func_08B60804(game, result - 0x4u, 0xFFFFFFFFu));
-        if (status <= 0) func_08B8542C(game, self);
+        const s32 status = static_cast<s32>(exchange_and_add(game, result - 0x4u, 0xFFFFFFFFu));
+        if (status <= 0) String_free_block(game, self);
     }
     return call_address(game, final_target, {owner, record}).v0;
 }

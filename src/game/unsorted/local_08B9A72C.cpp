@@ -30,9 +30,9 @@ struct StaticForward {
 template <typename Initialise>
 void run_once(Game &game, u32 guard, Initialise initialise) {
     if (s8_at(game, guard) != 0u) return;
-    if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
+    if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
     initialise();
-    func_08B64494(game, guard);
+    cxa_guard_release(game, guard);
 }
 bool initialise_statics_and_forward(Game &game, const StaticChain &chain, u32 object, StaticForward &forward) {
     GT_FRAME(0x20u);

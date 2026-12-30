@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A75AE0u, func_08A75AE0, Void, (Game &game, Ptr<Object_08A75AE0> 
     GT_FRAME(0x20u);
     func_08C24F04(game, object->f0, object->f4);
     const u32 begin = object->f0;
-    if (begin != 0u) func_08A5BC54(game, begin);
+    if (begin != 0u) free_memory(game, begin);
 }
 
 // For each of the `count` words at `list`: 0x08ADF670(word, flag, value), with the same float for every call.

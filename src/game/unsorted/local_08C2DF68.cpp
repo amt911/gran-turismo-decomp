@@ -16,7 +16,7 @@ namespace {
 bool release_string(Game &game, u32 text, u32 empty, u32 free_function, u32 scratch) {
     const u32 block = text - 0xCu;
     if (block == empty) return false;
-    if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0)
+    if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
         call_address(game, free_function, {block, scratch});
     return true;
 }

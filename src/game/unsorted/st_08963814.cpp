@@ -68,7 +68,7 @@ GT_FUNCTION(0x089659E0u, func_089659E0, Word, (Game &game, Ptr<Object_08965984> 
 // (object): a non-null object tail-calls 0x08A5BC54(object, 0x34, 4); a null one returns.
 GT_FUNCTION(0x08965B78u, func_08965B78, Void, (Game &game, u32 object)) {
     if (object == 0u) return;
-    func_08A5BC54(game, object);
+    free_memory(game, object);
 }
 
 // (object; f12 = value): clamps value below 0 to 0, f0 = the float at object+0x78 read before the store; when value differs

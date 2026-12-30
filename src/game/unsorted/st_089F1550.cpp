@@ -69,7 +69,7 @@ GT_FUNCTION(0x089F1550u, func_089F1550, Void, (Game &game, Ptr<Object_089F1550> 
     const Ptr<Object_089F1550_list> list = address_of(owner->f20);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 0u);
-    func_08A76AA0(game, address_of(scratch));
+    Holder_make_empty(game, address_of(scratch));
     const u32 first = owner->f20.f0;
     const Ptr<u32> end = list->f4;
     const u32 size = static_cast<u32>(signed_of(end - first) >> 2);
@@ -149,7 +149,7 @@ GT_FUNCTION(0x089F2028u, func_089F2028, Void, (Game &game, Ptr<Object_089E1C90> 
             colour[channel] = top * rest_t + t * bottom;
         }
         for (u32 channel = 0u; channel < 4u; ++channel) put_float(game, blended + channel * 4u, colour[channel]);
-        func_089641C4(game, colours + i * 16u, blended);
+        Vector4_assign(game, colours + i * 16u, blended);
     }
     draw(colours);
 }
@@ -160,7 +160,7 @@ GT_FUNCTION(0x089F4360u, func_089F4360, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, text_08CA8158, frame.at(1u));
+    String_from_text(game, text, text_08CA8158, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));
 
@@ -232,7 +232,7 @@ GT_FUNCTION(0x089F7298u, func_089F7298, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x70u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, text_08CA83EC, frame.at(1u));
+    String_from_text(game, text, text_08CA83EC, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));
 

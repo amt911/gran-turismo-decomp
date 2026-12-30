@@ -32,13 +32,13 @@ static u32 construct_owner_holder_r236(Game &game, u32 self, u32 owner) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
-    func_08A76ACC(game, self);
+    SlotObject_construct(game, self);
     put(game, self, methods_08CB7730);
     func_08A52A98(game, self + 0x14u, owner);
     const u32 object = word(game, owner);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, object, 0x120u, {object}).v0;
-    const u32 block = func_08A5BC20(game, 0x18u, 4u);
+    const u32 block = allocate_memory(game, 0x18u, 4u);
     func_08A56018(game, block, 0u, answer, 0u, 0u);
     local_0.f0 = block;
     result = gt_core_holder_copy_2(game, self + 0x18u, &local_0);
@@ -60,15 +60,15 @@ GT_FUNCTION(0x08A535A4u, func_08A535A4, Void, (Game &game, Ptr<Object_0881B068> 
     GT_LOCAL(Object_08A5BAB8, handle, 0x14u);
     func_08A52A98(game, &value.f0, third);
     if (signed_of(count) >= 0) {
-        const Ptr<Object_08A56884> block = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> block = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, block, &value.f0, count);
         local_8 = block;
-        func_08A52AB0(game, address_of(local_C), address_of(local_8));
+        Holder_copy_6(game, address_of(local_C), address_of(local_8));
         if (address_of(value) != address_of(local_C))
             gt_core_holder_reset(game, &value, local_C);
         gt_core_holder_destroy(game, &local_C);
     }
-    const Ptr<Object_08C1D0C8> node = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08C1D0C8> node = allocate_memory(game, 0x18u, 4u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(node));
     node->f0 = methods_08CD1F48;
     func_08A52A98(game, address_of(node->fC), &value.f0);
@@ -111,11 +111,11 @@ GT_FUNCTION(0x08A535A4u, func_08A535A4, Void, (Game &game, Ptr<Object_0881B068> 
             GT_LOCAL(u32, inserted, 0x1Cu);
             GT_LOCAL(u32, text, 0x20u);
             gt_core_holder_copy_2(game, &empty, &g_08CF6ED8);
-            func_08A6972C(game, &inserted, key);
+            Symbol_copy(game, &inserted, key);
             func_08A590CC(game, address_of(text), address_of(empty));
             result = func_08C1D530(game, map, lower, address_of(inserted));
             gt_core_holder_destroy(game, &text);
-            func_08A69D68(game, &inserted);
+            Symbol_release(game, &inserted);
             gt_core_holder_destroy(game, &empty.f0);
         }
         const Ptr<u32> slot = result + 0x14u;
@@ -155,11 +155,11 @@ GT_FUNCTION(0x08A63B5Cu, func_08A63B5C, Void, (Game &game, Ptr<Object_08A629FC> 
     gt_core_holder_destroy(game, address_of(self->f4C));
     func_08C1FBC4(game, self->f24.f0, vector->f4);
     const u32 data = self->f24.f0;
-    if (data != 0u) func_08A5BC54(game, data);
+    if (data != 0u) free_memory(game, data);
     const u32 weak = self->f1C;
     if (weak != 0u) gt_core_object_release_weak(game, weak);
-    func_08A780B0(game, pointer_cast<Object_0881C378>(self));
-    func_08A5BC54(game, self);
+    SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
+    free_memory(game, self);
 }
 
 // Builds a description string in a local stream: fixed labels, 0x08A5D454(object) and the word at +4 of the object at
@@ -179,12 +179,12 @@ GT_FUNCTION(0x08A7531Cu, func_08A7531C, Word, (Game &game, Ptr<Object_08A7531C> 
     stream = func_08AABA8C(game, stream, field);
     func_08AABA8C(game, stream, text_08CB0D78);
     const Ptr<u32> finished = func_08AAB540(game, &local);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(out), finished);
+    String_copy(game, pointer_cast<Object_08B88F44>(out), finished);
     const u32 header = local;
     const u32 inner = header - 0xCu;
     if (inner != &g_08D74FD0) {
-        if (signed_of(func_08B60804(game, header - 4u, 0xFFFFFFFFu)) <= 0)
-            func_08B8542C(game, inner);
+        if (signed_of(exchange_and_add(game, header - 4u, 0xFFFFFFFFu)) <= 0)
+            String_free_block(game, inner);
     }
     return out;
 }

@@ -89,7 +89,7 @@ u32 register_module(Game &game, u32 phase, u32 argument_value, u32 object, u32 k
         if (phase == 1u) {
             result = 0xFFFFu;
             if (argument_value == 0xFFFFu) {
-                result = func_08A92114(game, object, klass, size, first, second, third);
+                result = ClassRecord_enlist(game, object, klass, size, first, second, third);
                 target = finish;
             }
         } else if (phase == 0u) {
@@ -104,8 +104,8 @@ u32 register_module(Game &game, u32 phase, u32 argument_value, u32 object, u32 k
 void drop_buffer_reference(Game &game, u32 buffer, u32 frame_slot) {
     const u32 body = buffer - 0xCu;
     if (body == &g_08D74FD0) return;
-    const u32 references = func_08B60804(game, buffer - 4u, 0xFFFFFFFFu);
-    if (static_cast<s32>(references) <= 0) func_08B8542C(game, body);
+    const u32 references = exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(references) <= 0) String_free_block(game, body);
 }
 
 // `a0 == 1 && a1 == 0xFFFF` registers the module (0x08A92114 with its table) and tail calls 0x0897D534 with the second argument set;
@@ -119,7 +119,7 @@ u32 register_module_once(Game &game, u32 phase, u32 argument_value, u32 object, 
         if (phase == 1u) {
             result = 0xFFFFu;
             if (argument_value == 0xFFFFu) {  // bne v1, v0 with v0 = 0xFFFF (0x0898DB00 / 0x089BE9BC)
-                result = func_08A92114(game, object, klass, size, first, second, third);
+                result = ClassRecord_enlist(game, object, klass, size, first, second, third);
                 jump_on = true;
             }
         }
@@ -161,12 +161,12 @@ void destroy_members_then_free(Game &game, u32 self, u32 vtable) {
         if (owns != 0u) {
             for (const u32 offset : {0x8u, 0x14u, 0x1Cu, 0x24u}) {
                 const u32 member = word(game, self + offset);
-                if (member != 0u) func_08B61FC0(game, member);
+                if (member != 0u) operator_delete_array(game, member);
             }
         }
         func_08B5C280(game, self);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // `result = make(frame +0x10, a1, &{a2, a3}, a3)` builds sixteen words in a scratch which are copied to a0 (v0 = a0): three groups of
@@ -331,7 +331,7 @@ GT_FUNCTION(0x08AAE874u, func_08AAE874, Word, (Game &game, Ptr<Object_08AAE250> 
     const u32 buffer = self->f18;
     self->f0 = methods_08CD55E8;
     drop_buffer_reference(game, buffer, frame.at(0u));
-    func_08A69D68(game, address_of(self->f10));
+    Symbol_release(game, address_of(self->f10));
     const Ptr<Object_08AAE5F0> owned = self->fC;
     if (owned != 0u) gt_core_object_release_weak(game, owned);
     return func_08A5BB5C(game, address_of(self->f0));
@@ -342,7 +342,7 @@ GT_FUNCTION(0x08AAE904u, func_08AAE904, Word, (Game &game, Ptr<Object_08AAE250> 
     const u32 buffer = self->f18;
     self->f0 = methods_08CD55E8;
     drop_buffer_reference(game, buffer, frame.at(0u));
-    func_08A69D68(game, address_of(self->f10));
+    Symbol_release(game, address_of(self->f10));
     const Ptr<Object_08AAE5F0> owned = self->fC;
     if (owned != 0u) gt_core_object_release_weak(game, owned);
     return func_08A5BB5C(game, address_of(self->f0));

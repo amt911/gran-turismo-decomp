@@ -62,13 +62,13 @@ GT_FUNCTION(0x0881C89Cu, func_0881C89C, Void, (Game &game, Ptr<Object_0881C89C> 
             if (!any) continue;
             func_08930EBC(game, record->f0, 0u, &local_10, &local_14);
             const u32 text = func_0892C8B8(game, local_14.f0);
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text_slot), text, frame.at(1u));
-            func_08A6D2D4(game, &key_slot, &text_slot);
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&text_slot), text, frame.at(1u));
+            StringObject_make(game, &key_slot, &text_slot);
             // ~std::string of the key text.
             const u32 chars = text_slot;
             if (chars - 0xCu != kEmptyStringRep) {
-                const s32 old = static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu));
-                if (old <= 0) (void)func_08B8542C(game, chars - 0xCu);
+                const s32 old = static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu));
+                if (old <= 0) (void)String_free_block(game, chars - 0xCu);
             }
             Ptr<Object_0881C89C_object> object = holder_object(game, self, kHolderText);
             Ptr<Object_0881C89C_table_of> table_of = object->f0;

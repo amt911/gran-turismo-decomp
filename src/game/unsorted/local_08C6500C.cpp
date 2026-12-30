@@ -36,7 +36,7 @@ static void store_last_675(Game &game, u32 slot, u32 character, u32 grown) {
 static void release_string_675(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_08D77498) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08C74884(game, header);
 }
 
@@ -63,12 +63,12 @@ GT_FUNCTION(0x08C6500Cu, func_08C6500C, DoubleWord, (Game &game, Ptr<Object_08C5
     put8(game, frame.at(0x24u), failed);
     const u32 ctype_value = func_08B64C80(game, locale);
     put(game, frame.at(0x48u), ctype_value);
-    const u32 index = func_08B5C2B0(game, &g_08D77490);
+    const u32 index = LocaleId_index_of(game, &g_08D77490);
     const Ptr<Object_08C6500C_ios_loaded> ios_loaded = word(game, frame.at(0x4Cu));
     const Ptr<Object_08C6500C_cache_slot> cache_slot = ios_loaded->f6C->fC + index * 4u;
     Ptr<Object_08C6500C_punct> punct = cache_slot->f0;
     if (punct == 0u) {  // build the money punctuation cache and install it
-        const Ptr<Object_08C5905C> made = func_08B62344(game, 0x44u);
+        const Ptr<Object_08C5905C> made = operator_new(game, 0x44u);
         made->f0 = methods_08CDBAC8;
         made->f4 = 0u;
         made->f8 = 0u;

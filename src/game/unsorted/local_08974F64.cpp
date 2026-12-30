@@ -19,9 +19,9 @@ void release_cell(Game &game, u32 data, u32 flag) {
     constexpr u32 kEmptyCell = &g_08D74FD0;
       // the delay slot of the empty-cell branch
     if (data - 0xCu == kEmptyCell) return;
-    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
       // the delay slot of the positive-answer branch
-    if (static_cast<s32>(references) <= 0) (void)func_08B8542C(game, data - 0xCu);
+    if (static_cast<s32>(references) <= 0) (void)String_free_block(game, data - 0xCu);
 }
 
 // --- string-map name registrars (nine functions) -----------------------------------------------------------------
@@ -38,8 +38,8 @@ void register_names(Game &game, u32 self, u32 base, u32 first_function) {
     u32 node = call_address(game, first_function, {0u}).v0;
     if (node == 0u) return;  // v0 = the list call's answer, 0
     for (;;) {
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), word(game, node), frame.at(2u));
-        func_08B88F44(game, frame.at(0x10u), &local_4);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), word(game, node), frame.at(2u));
+        String_copy(game, frame.at(0x10u), &local_4);
         put(game, frame.at(0x14u), node);  // the pair's second word, the delay slot of the insert
         func_08BE9D90(game, self, frame.at(0x10u));
         release_cell(game, word(game, frame.at(0x10u)), frame.at(1u));

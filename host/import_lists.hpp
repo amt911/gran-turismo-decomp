@@ -66,7 +66,7 @@ inline const std::unordered_map<std::uint32_t, std::uint8_t> &recordable_nids() 
         {0xB6D61D02u, 0x01u},  // sceKernelFreePartitionMemory(uid): table erase
         {0xD6DA4BA1u, 0x0Du},  // sceKernelCreateSema(name, -, initial, max): new table entry, no switch
         {0x55C20A00u, 0x07u},  // sceKernelCreateEventFlag(name, attr, pattern): new table entry, no switch
-        // NOT sceKernelCreateMutex (0xB7D098C6): its table entry is part of the replay state (owner, count), so recording it made func_08B6441C mismatch with "kernel state the import changes differs" (full gate f1).
+        // NOT sceKernelCreateMutex (0xB7D098C6): its table entry is part of the replay state (owner, count), so recording it made cxa_guard_acquire mismatch with "kernel state the import changes differs" (full gate f1).
         {0xCA04A2B9u, 0x0Fu},  // sceKernelRegisterSubIntrHandler(intr, sub, handler, arg): table insert, the handler is not called
         {0xFB8E22ECu, 0x03u},  // sceKernelEnableSubIntr(intr, sub): flag in the table
         {0xD61E6961u, 0x03u},  // sceKernelReleaseSubIntrHandler(intr, sub): table erase

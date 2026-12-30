@@ -168,7 +168,7 @@ GT_FUNCTION(0x08A75ED8u, func_08A75ED8, Void, (Game &game, Ptr<Object_08A75ED8> 
         const u32 capacity = range->f8;
         if (end != capacity) {
             if (end != 0u) {
-                func_08A6972C(game, end, begin);
+                Symbol_copy(game, end, begin);
                 end = range->f4;
             }
             end += 4u;

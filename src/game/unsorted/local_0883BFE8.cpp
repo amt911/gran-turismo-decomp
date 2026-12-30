@@ -102,8 +102,8 @@ GT_FUNCTION(0x089EFA48u, func_089EFA48, Word, (Game &game, Ptr<Object_089EDA30> 
         const u32 data = word(game, self + strings[index]);
         const u32 storage = data - 0xCu;
         if (storage == &g_08D74FD0) continue;
-        const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(references) <= 0) func_08B8542C(game, storage);
+        const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(references) <= 0) String_free_block(game, storage);
     }
     return func_089E2430(game, pointer_cast<Object_08966878>(self));
 }
@@ -132,10 +132,10 @@ GT_FUNCTION(0x08B10A7Cu, func_08B10A7C, Void, (Game &game, Ptr<Object_08B10A7C> 
         }
     }
     const Ptr<Object_08ACD404_1> slot = address_of(keyed->f4);
-    func_08B34888(game, slot);
+    RecursiveLock_acquire(game, slot);
     put(game, keyed + 0xA4u, 2u);
     func_08B1FC10(game, pointer_cast<Object_08B1FC10>(list), pointer_cast<Object_0886B5A4>(node), keyed + 0x3Cu);
-    func_08B34B24(game, slot);
+    RecursiveLock_release(game, slot);
     frame.close();
     func_08B28C74(game, self + 0x64u);
 }

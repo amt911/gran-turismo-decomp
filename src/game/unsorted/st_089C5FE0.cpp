@@ -66,7 +66,7 @@ GT_FUNCTION(0x089C7CD4u, func_089C7CD4, Void, (Game &game, Ptr<Object_089C72A0> 
         value = argument_ptr->f0;
         if (value == 0u) gt_core_null_object_check(game);
         const u32 printed = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(value));
-        func_08B85EB8(game, line, printed, frame.at(0x3u));
+        String_from_text(game, line, printed, frame.at(0x3u));
         const u32 owner = word_slot;
         if (owner == 0u) gt_core_null_object_check(game);
         call_virtual(game, owner, 0x108u, {owner, line});
@@ -81,19 +81,19 @@ GT_FUNCTION(0x089C7CD4u, func_089C7CD4, Void, (Game &game, Ptr<Object_089C72A0> 
         gt_core_holder_destroy(game, &output);
         const Ptr<Object_08808D54> keep = word_slot;
         GT_LOCAL(u32, tail, 4u);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&tail), table_08C8CC2C, frame.at(0x2u));
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&tail), table_08C8CC2C, frame.at(0x2u));
         func_089C79F0(game, object, 0x21u, keep, &tail);
         const u32 tail_data = tail;
         const u32 tail_header = tail_data - 0xCu;
         if (tail_header != &g_08D74FD0) {
-            const u32 left = func_08B60804(game, tail_data - 0x4u, 0xFFFFFFFFu);
-            if (signed_of(left) <= 0) func_08B8542C(game, tail_header);
+            const u32 left = exchange_and_add(game, tail_data - 0x4u, 0xFFFFFFFFu);
+            if (signed_of(left) <= 0) String_free_block(game, tail_header);
         }
         const u32 line_data = word(game, line);
         const u32 line_header = line_data - 0xCu;
         if (line_header != &g_08D74FD0) {
-            const u32 left = func_08B60804(game, line_data - 0x4u, 0xFFFFFFFFu);
-            if (signed_of(left) <= 0) func_08B8542C(game, line_header);
+            const u32 left = exchange_and_add(game, line_data - 0x4u, 0xFFFFFFFFu);
+            if (signed_of(left) <= 0) String_free_block(game, line_header);
         }
     }
     gt_core_holder_destroy(game, &word_slot);
@@ -108,13 +108,13 @@ GT_FUNCTION(0x089C970Cu, func_089C970C, Word, (Game &game, Ptr<Object_089C970C> 
     gt_libc_page_heap_heap_lock(game, &g_08CF4E98);
     const u32 index = func_08B49634(game, g_08D69524->f0);
     gt_libc_snprintf(game, address_of(buffer), 0x80u, text_08CA6664, u32(*first), index, u32(*second));
-    func_08B85EB8(game, frame.at(4u), &buffer, frame.at(1u));
+    String_from_text(game, frame.at(4u), &buffer, frame.at(1u));
     const Ptr<Object_08C00EB8_result> node = func_08C00EB8(game, address_of(self->f48), frame.at(4u));
     const u32 text = word(game, frame.at(4u));
     const u32 owned = text - 0xCu;
     if (owned != &g_08D74FD0) {
-        const s32 verdict = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (verdict <= 0) func_08B8542C(game, owned);
+        const s32 verdict = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (verdict <= 0) String_free_block(game, owned);
     }
     u32 flag = 0u;
     if (node != self + 0x4Cu) {
@@ -161,8 +161,8 @@ GT_FUNCTION(0x089CC068u, func_089CC068, Word, (Game &game, Ptr<Object_089CBF70> 
     const u32 pointer = word(game, frame.at(0x4u));
     const u32 block = pointer - 0xCu;
     if (block != &g_08D74FD0) {
-        const s32 left = signed_of(func_08B60804(game, pointer - 0x4u, 0xFFFFFFFFu));
-        if (left <= 0) func_08B8542C(game, block);
+        const s32 left = signed_of(exchange_and_add(game, pointer - 0x4u, 0xFFFFFFFFu));
+        if (left <= 0) String_free_block(game, block);
     }
     return result;
 }
@@ -176,8 +176,8 @@ GT_FUNCTION(0x089CC4C0u, func_089CC4C0, Word, (Game &game, Ptr<Object_089CBF70> 
         const Ptr<Object_0897783C_object> data = *address;
         const u32 header = data - 0xCu;
         if (header == &g_08D74FD0) return;
-        const u32 count = func_08B60804(game, data - 0x4u, 0xFFFFFFFFu);
-        if (signed_of(count) <= 0) func_08B8542C(game, header);
+        const u32 count = exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu);
+        if (signed_of(count) <= 0) String_free_block(game, header);
     };
     drop_string(self + 0x14u, frame.at(0x2u));
     drop_string(self + 0x10u, frame.at(0x1u));

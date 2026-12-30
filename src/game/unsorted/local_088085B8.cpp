@@ -44,7 +44,7 @@ GT_FUNCTION(0x088085B8u, func_088085B8, Word, (Game &game, u32 self, Ptr<Object_
     GT_LOCAL(u32, local_0, 0u);
     const u64 value = func_08931014(game, source->f0);
     adhoc_new_long_object(game, &local_0, source, static_cast<u32>(value), static_cast<u32>(value >> 32));
-    func_08A76ABC(game, self, &local_0);
+    Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return self;
 }
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08808640u, func_08808640, Word, (Game &game, u32 self, Ptr<Object_
     GT_LOCAL(u32, local_0, 0u);
     const u64 value = func_08930170(game, source->f0);
     adhoc_new_long_object(game, &local_0, source, static_cast<u32>(value), static_cast<u32>(value >> 32));
-    func_08A76ABC(game, self, &local_0);
+    Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return self;
 }

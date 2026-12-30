@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AAD678u, func_08AAD678, Void, (Game &game, Ptr<Object_08AACE40> 
     self->f68.f4.f4.f0 = 0u;
     self->f68.f4.f8.f0 = address_of(self->f68.f4);
     self->f68.f4.f10.f4 = 0u;
-    func_08B28DCC(game, self + 0x84u);
+    LightMutex_create(game, self + 0x84u);
     frame.close();
     func_08AACE40(game, self, 1u);
 }
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B1B074u, func_08B1B074, Void, (Game &game, Ptr<Object_08B1B000> 
     const u32 remainHigh = highLength - high - borrow;
     if (static_cast<s32>(remainHigh) > 0 || (remainHigh == 0u && remainLow != 0u)) {
         frame.close();
-        func_08B2E2B8(game, remainLow);
+        sleep_microseconds(game, remainLow);
         return;
     }
 }

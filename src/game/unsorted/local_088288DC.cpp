@@ -43,9 +43,9 @@ GT_FUNCTION(0x0882897Cu, MRaceOperator_representative_slot_id, Word, (Game &game
     return guarded_value(game, target, source, guard, 0x0885C0DCu);
 }
 
-// func_08B7C830(dst, src, count): strncpy-like copy; writes `count` bytes and returns dst in v0.
+// libc_strncpy(dst, src, count): strncpy-like copy; writes `count` bytes and returns dst in v0.
 // The high word v1 is dst + count except when the aligned zero fill ends on a single byte, where it is dst + count - 1.
-GT_FUNCTION(0x08B7C830u, func_08B7C830, DoubleWord, (Game &game, Ptr<u8> dst, Ptr<u8> src, u32 count)) {
+GT_FUNCTION(0x08B7C830u, libc_strncpy, DoubleWord, (Game &game, Ptr<u8> dst, Ptr<u8> src, u32 count)) {
     const u32 full = count - (count & 3u);
     bool ended = false;
     u32 zero_at = count;

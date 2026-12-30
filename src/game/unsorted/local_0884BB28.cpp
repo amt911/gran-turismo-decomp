@@ -57,12 +57,12 @@ GT_FUNCTION(0x088AF1D0u, func_088AF1D0, Void, (Game &game, Ptr<Object_088AF0F8> 
     const Ptr<Object_088ABCA8_1> first_block = self->fC;
     self->f4 = 0u;
     if (first_block != 0u) {
-        func_08B61FC0(game, first_block);
+        operator_delete_array(game, first_block);
         self->fC = 0u;
     }
     const Ptr<u32> second_block = self->f8;
     if (second_block != 0u) {
-        func_08B61FC0(game, second_block);
+        operator_delete_array(game, second_block);
         self->f8 = 0u;
     }
     const Ptr<Object_088AB42C> array = self->f10;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x088AF1D0u, func_088AF1D0, Void, (Game &game, Ptr<Object_088AF0F8> 
             if (self->f10 == element) break;
         }
     }
-    func_08B61FC0(game, element - 4u);
+    operator_delete_array(game, element - 4u);
     self->f10 = 0u;
 }
 
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08920470u, func_08920470, Word, (Game &game, Ptr<Object_08920470> 
 GT_FUNCTION(0x08A629FCu, func_08A629FC, Void, (Game &game, Ptr<Object_08A629FC> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C22DDC> sub = address_of(self->f24);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CCB980;
     self->f14 = 0u;
     self->f18 = 0u;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A629FCu, func_08A629FC, Void, (Game &game, Ptr<Object_08A629FC> 
     self->f40 = 0u;
     self->f44 = 0u;
     self->f48 = 0u;
-    func_08A76AA0(game, self + 0x4Cu);
+    Holder_make_empty(game, self + 0x4Cu);
     self->f50 = 0u;
     gt_core_holder_copy_2(game, self + 0x54u, &g_08CF6ED8);
     put8(game, self + 0x58u, g_08CFF20C);

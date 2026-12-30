@@ -104,19 +104,19 @@ GT_FUNCTION(0x08804220u, func_08804220, Word, (Game &game, u32 size, u32 block))
     }
 
     put(game, thread_block(game) + 4u, reent);  // the running thread's control block
-    func_08B77B1C(game, 0x08C7A7DCu);           // atexit(destructors)
+    libc_atexit(game, 0x08C7A7DCu);           // atexit(destructors)
     call_address(game, 0x08804000u, {});
 
     const u32 init_hook = 0u;  // weak symbols, absent in this file
     const u32 fini_hook = 0u;
     if (init_hook != 0u && fini_hook != 0u) {
-        func_08B77B1C(game, fini_hook);
+        libc_atexit(game, fini_hook);
         call_address(game, 0x08804000u, {});
     }
     for (;;) {
         const u32 status = func_08804628(game, argc, argv);
         func_08B77D5C(game, status);  // exit: does not return
-        func_08B77B1C(game, later_argument(game, 0u));  // passes on what exit left in the first argument register
+        libc_atexit(game, later_argument(game, 0u));  // passes on what exit left in the first argument register
         call_address(game, 0x08804000u, {});
     }
 }
@@ -314,7 +314,7 @@ GT_FUNCTION(0x08805238u, func_08805238, Void, (Game &game)) {
     Ptr<u32> source = table_08CDC5C8;
     Ptr<u32> next = pointer_cast<u32>(text_08CDC5B8);
     for (Ptr<Object_08805238_text> text = g_08CDC5B4; text != 0u; text = *next, ++next) {
-        func_08B7C830(game, address_of(text->f0), *source, 0x40u);
+        libc_strncpy(game, address_of(text->f0), *source, 0x40u);
         ++source;
         if (static_cast<s32>(gt_libc_strlen(game, text)) < 0x16) continue;
         if (text->f13 != 0x58u || text->f14 != 0x58u) continue;
@@ -345,13 +345,13 @@ GT_FUNCTION(0x08805444u, func_08805444, Void, (Game &game, u32 self)) {
     const Ptr<Object_08805444_holder> holder = func_08A9BD30(game, manager);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), self, frame.at(0x1u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), self, frame.at(0x1u));
     func_08A7C194(game, object, address_of(local_4));
     const u32 text = local_4;
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0) {
-        const u32 references = func_08B60804(game, text - 0x4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(references) <= 0) func_08B8542C(game, header);
+        const u32 references = exchange_and_add(game, text - 0x4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(references) <= 0) String_free_block(game, header);
     }
 }
 
@@ -384,7 +384,7 @@ GT_FUNCTION(0x088056A4u, func_088056A4, Void, (Game &game)) {
 }
 
 // 0x08805774: func_08AB7754(a0..a3) runs under a 0x10 frame, then the table word 0x08D6950C and the pointer word 0x08D69524
-// go to func_08B49414 as a0 / a1 (tail call).
+// go to UnitSystem_set_unit_system_by_language as a0 / a1 (tail call).
 GT_FUNCTION(0x08805774u, func_08805774, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
@@ -487,7 +487,7 @@ GT_FUNCTION(0x08805D60u, func_08805D60, Void, (Game &game, Ptr<Object_08805D60> 
 }
 
 GT_FUNCTION(0x08805EF4u, func_08805EF4, Void, (Game &game, u32 ptr)) {
-    func_08B64654(game, ptr);
+    operator_delete(game, ptr);
 }
 
 // Fills a temporary 66 KiB block and turns it into a string assigned to the destination.
@@ -496,7 +496,7 @@ GT_FUNCTION(0x08805EFCu, adhoc_init_0032F8_CreateGameRecordObject, Void, (Game &
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const Ptr<Object_08805D9C> block = static_cast<u32>(func_08B62344(game, 0x10488u));
+    const Ptr<Object_08805D9C> block = static_cast<u32>(operator_new(game, 0x10488u));
     gt_libc_memset(game, address_of(block->f0), 0u, 0x10488u);
     func_08805D9C(game, block);
     local_4 = g_08CE28E4;
@@ -532,15 +532,15 @@ GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 ou
     const Ptr<Object_0880602C_unit_table> unit_table = unit->f0;
     const u32 make = unit_table->f9C;
     low_word_before(game, unit_table);
-    func_08A69B3C(game, &name, text_08C97DE4);
-    const Ptr<Object_08A695FC> block = func_08A5BC20(game, 0x18u, 4u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(block));
+    Symbol_from_text(game, &name, text_08C97DE4);
+    const Ptr<Object_08A695FC> block = allocate_memory(game, 0x18u, 4u);
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
     block->f0 = pointer_cast<u8>(methods_08CB6B88);
     low_word_before(game, methods_08CB6B88);
-    func_08A6972C(game, address_of(block->f14), &name.f0);
+    Symbol_copy(game, address_of(block->f14), &name.f0);
     pointer = block;
-    func_08A76AB4(game, &wrapper, address_of(pointer));
-    func_08A69D68(game, &name.f0);
+    Holder_copy(game, &wrapper, address_of(pointer));
+    Symbol_release(game, &name.f0);
     call_address(game, make, {address_of(made_holder), unit, address_of(wrapper)});
     const Ptr<Object_0880602C_made> made = made_holder;
     if (made == 0u) gt_core_null_object_check(game);
@@ -558,7 +558,7 @@ GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 ou
 
 // --- 180-byte group ---------------------------------------------------------------------------------------
 // 0x088062D0 (a0 = a pointer to the object pointer): three method registrations func_08B87108(holder, name,
-// handler) with the holder re-read (and reported through func_08A5BB7C(0x08C97DCC) when null) before each; the
+// handler) with the holder re-read (and reported through gt_core_null_object_check(0x08C97DCC) when null) before each; the
 // third is a tail call.
 GT_FUNCTION(0x088062D0u, func_088062D0, Void, (Game &game, Ptr<Object_088062D0> self)) {
     Ptr<Object_08808D54> object = 0u;
@@ -695,16 +695,16 @@ GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 de
     const Ptr<Object_08806FA0_target> target = wrapped;
     checked(target, text_08C97DD8);
     const u32 method = target->f0->f9C;
-    func_08A69B3C(game, &local_0, text_08C97E48);
-    const Ptr<Object_08A695FC> object = func_08A5BC20(game, 0x18u, 4u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    Symbol_from_text(game, &local_0, text_08C97E48);
+    const Ptr<Object_08A695FC> object = allocate_memory(game, 0x18u, 4u);
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = pointer_cast<u8>(methods_08CB6B88);
     GT_LOCAL(u32, pair_value, 8u);
-    func_08A6972C(game, address_of(object->f14), &local_0.f0);
+    Symbol_copy(game, address_of(object->f14), &local_0.f0);
     local_4 = object;
-    func_08A76AB4(game, &pair_value, address_of(local_4));
+    Holder_copy(game, &pair_value, address_of(local_4));
     GT_LOCAL(u32, result, 0x10u);
-    func_08A69D68(game, &local_0.f0);
+    Symbol_release(game, &local_0.f0);
     call_pointer(game, method, {address_of(result), target, address_of(pair_value)});
     const Ptr<Object_08806FA0_produced> produced = result;
     checked(produced, text_08C97DA8);
@@ -737,14 +737,14 @@ GT_FUNCTION(0x0880714Cu, adhoc_init_0022D0_getBoardDA, Void, (Game &game, u32 ta
     const Ptr<Object_0880714C_owner> owner = source;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 method = owner->f0->f9C;
-    func_08A69B3C(game, &value, text_08C97E54);
-    const Ptr<Object_08A695FC> block = func_08A5BC20(game, 0x18u, 4u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(block));
+    Symbol_from_text(game, &value, text_08C97E54);
+    const Ptr<Object_08A695FC> block = allocate_memory(game, 0x18u, 4u);
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
     block->f0 = pointer_cast<u8>(methods_08CB6B88);
-    func_08A6972C(game, address_of(block->f14), &value.f0);
+    Symbol_copy(game, address_of(block->f14), &value.f0);
     holder = block;
-    func_08A76AB4(game, &wrapper, address_of(holder));
-    func_08A69D68(game, &value.f0);
+    Holder_copy(game, &wrapper, address_of(holder));
+    Symbol_release(game, &value.f0);
     call_pointer(game, method, {address_of(result), owner, address_of(wrapper)});
     object = result;
     if (object == 0u) gt_core_null_object_check(game);

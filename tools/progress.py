@@ -102,6 +102,14 @@ def load_scripted(path: Path) -> dict[int, str]:
     return scripted
 
 
+def names_in(src: Path) -> dict[int, str]:
+    """ELF vaddr -> name of the functions under `src` that are not called func_ADDRESS."""
+    from tools.signature_header import definitions
+
+    found = {address: d.name for path in sorted(src.rglob("*.cpp")) for address, d in definitions(path.read_text()).items()}
+    return {address - LOAD_BASE: name for address, name in found.items() if name != f"func_{address:08X}"}
+
+
 def import_stub_entries(functions: Iterable[int], elf: bytes) -> set[int]:
     """ELF vaddrs of the functions that lie in `.sceStub.text` (Sony import stubs, never decompilation targets)."""
     from tools.import_stubs import stub_range  # imported here: tools.import_stubs imports this module
@@ -112,7 +120,8 @@ def import_stub_entries(functions: Iterable[int], elf: bytes) -> set[int]:
 
 def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
            proven: Mapping[int, str] | None = None, imports: Collection[int] = (),
-           fuzzed: Mapping[int, str] | None = None, scripted: Mapping[int, str] | None = None) -> list[str]:
+           fuzzed: Mapping[int, str] | None = None, scripted: Mapping[int, str] | None = None,
+           names: Collection[int] | None = None, kinds: Mapping[int, str] | None = None) -> list[str]:
     stubs = set(imports) & set(functions)
     functions = {entry: size for entry, size in functions.items() if entry not in stubs}
     total_bytes = sum(functions.values())
@@ -133,6 +142,10 @@ def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
         lines.append(f"verified by fuzzing: {sum(1 for entry in fuzzed if entry in done)} (not proofs)")
     if scripted is not None:  # config/scripted.txt: verified only through scripted imports (weaker than a plain synthetic case)
         lines.append(f"verified through scripted imports: {sum(1 for entry in scripted if entry in done)} (weaker tier)")
+    if names is not None:  # `kinds`: of the ones that config/names.tsv gives. A name of ours says what the code does, not what the authors called it
+        known = [(kinds or {}).get(entry, "") for entry in names if entry in functions]
+        lines.append(f"with a name: {len(known)} / {len(functions)} ({100.0 * len(known) / max(1, len(functions)):.1f} %): {known.count('game')} of the game, "
+                     f"{known.count('library')} of a public library, {known.count('ours')} ours, {known.count('')} of the tables from before")
     if stubs:
         lines.append(f"imports: {len(stubs)} Sony import stubs (.sceStub.text), not decompilation targets")
     for entry in sorted(set(decompiled) - set(functions)):
@@ -151,6 +164,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--proven", type=Path, default=Path("config/proven.txt"))
     parser.add_argument("--fuzzed", type=Path, default=Path("config/fuzzed.txt"))
     parser.add_argument("--scripted", type=Path, default=Path("config/scripted.txt"))
+    parser.add_argument("--names", type=Path, default=Path("config/names.tsv"))
     parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
     args = parser.parse_args(argv)
     if not args.functions.is_file():
@@ -160,13 +174,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     proven = load_proven(args.proven) if args.proven.is_file() else None
     fuzzed = load_proven(args.fuzzed) if args.fuzzed.is_file() else None  # same line format
     scripted = load_scripted(args.scripted) if args.scripted.is_file() else None
+    kinds = {}
+    if args.names.is_file():
+        from tools.names import read_table
+
+        kinds = {address - LOAD_BASE: name.kind for address, name in read_table(args.names.read_text()).items()}
     functions = load_functions(args.functions)
     imports: set[int] = set()
     if args.elf.is_file():
         imports = import_stub_entries(functions, args.elf.read_bytes())
     else:
         print(f"{args.elf} not found: import stubs counted as functions (tools.extract)", file=sys.stderr)
-    for line in report(functions, decompiled_functions(args.src), proven, imports, fuzzed, scripted):
+    for line in report(functions, decompiled_functions(args.src), proven, imports, fuzzed, scripted, names_in(args.src), kinds):
         print(line)
     return 0
 

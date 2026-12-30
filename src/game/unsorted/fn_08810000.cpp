@@ -273,8 +273,8 @@ GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> 
 }
 
 // func_08811D30(a0, a1, count, pair): nothing when count < 2. Otherwise o = the word of a value object func_0880F0C0
-// fills (func_08A5BB7C(0x08C986F4) when 0) gives r = o->+0xE8; the virtual slot 0x3C of pair->+0 and pair->+4
-// (func_08A5BB7C(0x08C986DC) when an object is 0) give x and y; func_08811684(r, r->+0x54, x, t, t, 0) when x and
+// fills (gt_core_null_object_check(0x08C986F4) when 0) gives r = o->+0xE8; the virtual slot 0x3C of pair->+0 and pair->+4
+// (gt_core_null_object_check(0x08C986DC) when an object is 0) give x and y; func_08811684(r, r->+0x54, x, t, t, 0) when x and
 // func_08811684(r, r->+0x58, y, t + 0x40, t + 0x60, 1) when y, with t = r->+0x23C.
 GT_FUNCTION(0x08811D30u, func_08811D30, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08811D30_3> pair)) {
     if (signed_of(count) < 2) return;
@@ -341,7 +341,7 @@ GT_FUNCTION(0x08812A8Cu, func_08812A8C, Void, (Game &game, Ptr<Object_08812A8C> 
     else if (key == 0x52u) selected = 0xCu;
     else if (key == 0x44u) selected = 0xAu;
     else selected = key - 0x30u;
-    func_089641C4(game, colour, self->f23C + 0x20u);
+    Vector4_assign(game, colour, self->f23C + 0x20u);
     put_float(game, colour + 0xCu, flag != 0u ? 1.0f : 0.5f);
     glyph(list->f0, selected, 2u);
     func_089DB204(game, window, 3u, colour);

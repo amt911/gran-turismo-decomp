@@ -103,8 +103,8 @@ GT_FUNCTION(0x08B96B54u, func_08B96B54, Void, (Game &game, Ptr<Object_08871614_1
     const u32 data = word(game, string);
     const u32 rep = data - 0xCu;
     low_word_before(game, data_08D75298);
-    if (rep != data_08D75298 && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B93554(game, rep);
+    if (rep != data_08D75298 && signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        free_memory_3(game, rep);
     }
 }
 

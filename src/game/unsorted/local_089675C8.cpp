@@ -58,10 +58,10 @@ GT_FUNCTION(0x089675C8u, func_089675C8, Word, (Game &game, u32 mode, u32 key)) {
             if (key != kKey) {
                 return kKey;
             }
-            func_08B28DCC(game, &g_08CF3F40);
-            func_08B28DCC(game, &g_08CF3F18);
-            func_08B28DCC(game, &g_08CF3EF0);
-            func_08A92114(game, &g_08CF3A64, text_08CA24BC, 0xF0u, 0x08965B9Cu, 0x0896D650u, 0x08965BC0u);
+            LightMutex_create(game, &g_08CF3F40);
+            LightMutex_create(game, &g_08CF3F18);
+            LightMutex_create(game, &g_08CF3EF0);
+            ClassRecord_enlist(game, &g_08CF3A64, text_08CA24BC, 0xF0u, 0x08965B9Cu, 0x0896D650u, 0x08965BC0u);
             u32 result = func_0897D534(game, kRegistry, text_08CA24BC, 0x0896C068u, 0x0896BA78u);
             for (u32 index = 0u; index < kEntryCount; ++index) {
                 const Ptr<Object_089675C8_source> source = kFirstPair - 8u * index;
@@ -75,10 +75,10 @@ GT_FUNCTION(0x089675C8u, func_089675C8, Word, (Game &game, u32 mode, u32 key)) {
         if (mode != 0u || key != kKey) {
             return kKey;
         }
-        func_08B28DC4(game, &g_08CF3EF0);
-        func_08B28DC4(game, &g_08CF3F18);
+        LightMutex_delete_mutex(game, &g_08CF3EF0);
+        LightMutex_delete_mutex(game, &g_08CF3F18);
     }
-    return func_08B28DC4(game, &g_08CF3F40);
+    return LightMutex_delete_mutex(game, &g_08CF3F40);
 }
 
 } // namespace gt::game

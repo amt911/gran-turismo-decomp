@@ -57,8 +57,8 @@ GT_FUNCTION(0x08872548u, func_08872548, Word, (Game &game, Ptr<Object_08872548> 
 // Resets the object: its parts at +8, +0x30 and +0x460, the state fields around +0x2598 and the 0x400 bytes at +0x5C.
 GT_FUNCTION(0x08AC6704u, func_08AC6704, Word, (Game &game, Ptr<Object_08AC6704> object)) {
     GT_FRAME(0x10u);
-    func_08B28DCC(game, address_of(object->f8));
-    func_08B28D34(game, address_of(object->f8.f28));
+    LightMutex_create(game, address_of(object->f8));
+    RecursiveLock_reset(game, address_of(object->f8.f28));
     func_08AC646C(game, address_of(object->f460));
     object->f25B1 = 0u;
     object->f25B2 = 0u;

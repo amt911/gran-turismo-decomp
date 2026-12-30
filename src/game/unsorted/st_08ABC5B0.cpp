@@ -88,7 +88,7 @@ GT_FUNCTION(0x08ABF30Cu, func_08ABF30C, Void, (Game &game, Ptr<Object_08869CCC_1
         for (u32 column = 0u; column < 4u; ++column) put(game, table + 0x10u * row + 4u * column, 0u);
     }
     const Ptr<Object_08ACD7F4_1> tail = address_of(table->f100);
-    func_08B28DCC(game, tail);
+    LightMutex_create(game, tail);
     func_08ABF694(game, self + 0x144u);
     self->f1C.f100.f28.f10 = 0u;
     gt_libc_page_heap_heap_lock(game, tail);

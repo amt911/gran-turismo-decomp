@@ -67,9 +67,9 @@ GT_FUNCTION(0x0888C0B8u, func_0888C0B8, Word, (Game &game, Ptr<Object_0888B1F8> 
 // Looks up `key` with tag 0, then tag 0x26; on a found pair hands it to func_08935B10 and returns its result, else 0.
 GT_FUNCTION(0x08935B88u, func_08935B88, Word, (Game &game, u32 target, Ptr<Object_08838DA8_1> key)) {
     GT_FRAME(0x10u);
-    u64 found = func_089364AC(game, func_089363FC(game), key, 0u);
+    u64 found = func_089364AC(game, SpecDB_instance(game), key, 0u);
     if (found == ~u64{0}) {
-        found = func_089364AC(game, func_089363FC(game), key, 0x26u);
+        found = func_089364AC(game, SpecDB_instance(game), key, 0x26u);
         if (found == ~u64{0}) return 0u;
     }
     return func_08935B10(game, target, key, static_cast<u32>(found), static_cast<u32>(found >> 32));

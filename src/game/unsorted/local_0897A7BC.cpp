@@ -36,8 +36,8 @@ void drop_string_reference(Game &game, Frame &frame, u32 data) {
     constexpr u32 kEmptyStreamText = &g_08D74FD0;
     const u32 representation = data - 0xCu;
     if (representation == kEmptyStreamText) return;
-    const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-    if (remaining <= 0) func_08B8542C(game, representation);
+    const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+    if (remaining <= 0) String_free_block(game, representation);
 }
 
 struct MemberString {
@@ -104,21 +104,21 @@ u32 guard_static_pair(Game &game, const StaticPair &p) {
         put(game, record, 0u);
     };
     if (flag_clear(p.first_flag)) {
-        if (static_cast<u32>(func_08B6441C(game, p.first_flag)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, p.first_flag)) != 0u) {
             if (flag_clear(p.shared_flag)) {
-                if (static_cast<u32>(func_08B6441C(game, p.shared_flag)) != 0u) {
+                if (static_cast<u32>(cxa_guard_acquire(game, p.shared_flag)) != 0u) {
                     build_record(p.shared_record, p.shared_vtable);
-                    func_08B64494(game, p.shared_flag);
+                    cxa_guard_release(game, p.shared_flag);
                 }
             }
             put(game, p.second_record + 0xCu, p.shared_record);
-            func_08B64494(game, p.first_flag);
+            cxa_guard_release(game, p.first_flag);
         }
     }
     if (flag_clear(p.second_flag)) {
-        if (static_cast<u32>(func_08B6441C(game, p.second_flag)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, p.second_flag)) != 0u) {
             build_record(p.second_record, p.second_vtable);
-            func_08B64494(game, p.second_flag);
+            cxa_guard_release(game, p.second_flag);
         }
     }
     return p.second_record;
@@ -171,25 +171,25 @@ GT_FUNCTION(0x08BA706Cu, func_08BA706C, Word, (Game &game)) {
 GT_FUNCTION(0x08C44A58u, func_08C44A58, Word, (Game &game)) {
     GT_FRAME(0x10u);
     if (sext(g_08D74FA8->f0, 8u) == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
             if (sext(g_08D74FC8->f0, 8u) == 0u) {
-                if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+                if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
                     g_08D772A4 = data_08CD7988;
                     g_08D772A0 = data_08D772A8;
                     g_08D7729C = 0u;
-                    func_08B64494(game, &g_08D74FC8);
+                    cxa_guard_release(game, &g_08D74FC8);
                 }
             }
             g_08D772B8 = &g_08D7729C;
-            func_08B64494(game, &g_08D74FA8);
+            cxa_guard_release(game, &g_08D74FA8);
         }
     }
     if (sext(g_08D74FA0->f0, 8u) == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
             g_08D772B4 = data_08CD7988;
             g_08D772B0 = &g_08D772B8;
             g_08D772AC = 0u;
-            func_08B64494(game, &g_08D74FA0);
+            cxa_guard_release(game, &g_08D74FA0);
         }
     }
     return &g_08D772AC;

@@ -96,15 +96,15 @@ u32 getter_then_setter_value(Game &game, u32 self, u32 target_holder, u32 third,
     return call_address(game, setter, {setter_object, converted}).v0;
 }
 
-// static_object_record(): the accessor of a function-local static of 52 bytes. While its guard byte is 0 and func_08B6441C(guard) lets this caller
+// static_object_record(): the accessor of a function-local static of 52 bytes. While its guard byte is 0 and cxa_guard_acquire(guard) lets this caller
 // build it, the object is made (+0 = its class pointer, +8 = a static pointer, every other field of +4 .. +48 that the builder touches cleared),
-// func_08B64494(guard) releases the guard. v0 = the object.
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): func_08B6441C answering 0 (another caller is building
+// cxa_guard_release(guard) releases the guard. v0 = the object.
+// Branches the routes do not take (checked against the asm by hand, reading the branch targets): cxa_guard_acquire answering 0 (another caller is building
 // it: the beqz after the call lands on the epilogue, whose delay slot a0 = guard is dead there, and v0 = the object is set at the epilogue itself).
 u32 static_object_record_u32(Game &game, u32 guard, u32 object, u32 pointer, u32 class_pointer) {
     {
         GT_FRAME(0x10u);
-        if (s8_at(game, guard) == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        if (s8_at(game, guard) == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             put(game, object + 8u, pointer);
             put(game, object + 4u, 0u);
             put(game, object + 12u, 0u);
@@ -116,7 +116,7 @@ u32 static_object_record_u32(Game &game, u32 guard, u32 object, u32 pointer, u32
             put(game, object + 44u, 0u);
             put(game, object, class_pointer);
             put(game, object + 48u, 0u);
-            (void)func_08B64494(game, guard);
+            (void)cxa_guard_release(game, guard);
         }
     }
     return object;

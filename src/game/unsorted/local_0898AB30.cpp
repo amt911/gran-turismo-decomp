@@ -21,7 +21,7 @@ void release_string(Game &game, u32 slot) {
     const u32 text = word(game, slot);
     const u32 header = text - 0xCu;
     if (header == &g_08D74FD0) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // Sets the text of the script's current object from the string held by `holder` (the default string when the holder is empty).
@@ -43,7 +43,7 @@ void pass_text(Game &game, Frame &frame, u32 script, u32 holder, void (*setter)(
     } else {
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x4u);
-        func_08B85EB8(game, text, table_08C8C0C4, frame.at(0x2u));
+        String_from_text(game, text, table_08C8C0C4, frame.at(0x2u));
         setter(game, object, text);
         release_string(game, text);
     }
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0898AB30u, func_0898AB30, Word, (Game &game, u32 destination, u32 
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = func_089893DC(game, object);
         const u32 made = frame.at(0xCu);
-        func_08A6D2D4(game, made, value);
+        StringObject_make(game, made, value);
         if (destination != made) gt_core_holder_reset(game, destination, word(game, made));
         gt_core_holder_destroy(game, made);
         return gt_core_holder_destroy(game, work);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0898ACF0u, func_0898ACF0, Void, (Game &game, u32 result, u32 scrip
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<u32> value = func_08989414(game, object);
         const u32 made = frame.at(0xCu);
-        func_08A6D2D4(game, made, value);
+        StringObject_make(game, made, value);
         if (result != made) gt_core_holder_reset(game, result, word(game, made));
         gt_core_holder_destroy(game, made);
         gt_core_holder_destroy(game, work);

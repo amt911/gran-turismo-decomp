@@ -30,7 +30,7 @@ GT_FUNCTION(0x089F2CB8u, MFrameImageFace_getTRImagePath, Word, (Game &game, u32 
         const u32 out = destination;
         const u32 object = produce(game, 0x089F2518u, frame.at(4u), text_08CA8158);
         const u32 value = func_089F1754(game, object);
-        func_08A6D2D4(game, frame.at(0u), value);
+        StringObject_make(game, frame.at(0u), value);
         {
             u32 temporary = frame.at(0u);
             u32 object_address = frame.at(4u);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x089F2D40u, MFrameImageFace_getBLImagePath, Word, (Game &game, u32 
         const u32 out = destination;
         const u32 object = produce(game, 0x089F2518u, frame.at(4u), text_08CA8158);
         const u32 value = func_089F175C(game, object);
-        func_08A6D2D4(game, frame.at(0u), value);
+        StringObject_make(game, frame.at(0u), value);
         {
             u32 temporary = frame.at(0u);
             u32 object_address = frame.at(4u);

@@ -34,8 +34,8 @@ void make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 
     const u32 fourth_first = word(game, fourth);
     const u32 third_second = word(game, third + 4u);
     const u32 fourth_second = word(game, fourth + 4u);
-    func_08A69B3C(game, temporary, text);
-    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
+    Symbol_from_text(game, temporary, text);
+    const u32 object = allocate_memory(game, 0x2Cu, 4u);
     func_08A98220(game, object, temporary);
                // lui a2 (relocated): a2 keeps this value from here on
               // v0 = s3 on every path before the finishing call
@@ -47,7 +47,7 @@ void make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 
     put(game, object + 0x1Cu, third_first);
     put(game, object + 0x28u, fourth_second);
     put(game, object + 0x24u, fourth_first);  // the delay slot of the finishing call
-    func_08A69D68(game, temporary);  // a1 = a2[0] (0x8C4) on every path
+    Symbol_release(game, temporary);  // a1 = a2[0] (0x8C4) on every path
     local_0 = object;  // the delay slot of the next call
     func_08A5D414(game, &slot.f0, address_of(local_0));
     const u32 self_reloaded = word(game, frame.at(0x10u));  // lw a0, 0x10(sp) in the delay slot

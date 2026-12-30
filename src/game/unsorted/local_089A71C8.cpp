@@ -25,9 +25,9 @@ void release_member(Game &game, u32 member) {
 
 // Builds a short-lived text from `name` at `text`, hands it with the field at `field` to the writer, and destroys it.
 void log_field(Game &game, u32 writer, u32 field, u32 name, u32 text) {
-    func_08A69B3C(game, text, name);
+    Symbol_from_text(game, text, name);
     func_08A7BFD0(game, writer, field, text);
-    func_08A69D68(game, text);
+    Symbol_release(game, text);
 }
 
 } // namespace

@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B12490u, func_08B12490, Word, (Game &game, u32 construct, u32 pr
     GT_FRAME(0x10u);
     if (construct == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
-        func_08B28DCC(game, &g_08D477F0);
+        LightMutex_create(game, &g_08D477F0);
         func_08C4C9DC(game, pointer_cast<Object_08C4C920>(&g_08D477D4), data_08D47554, 0x280u, 0x14u);
         func_08B84C34(game, &g_08D47540, text_08CB4B60, table_08D47500);
         frame.close();
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B12490u, func_08B12490, Word, (Game &game, u32 construct, u32 pr
     func_08B84D5C(game, &g_08D47540);
     func_08C4C920(game, pointer_cast<Object_08C4C920>(&g_08D477D4));
     frame.close();
-    return func_08B28DC4(game, &g_08D477F0);
+    return LightMutex_delete_mutex(game, &g_08D477F0);
 }
 
 // Closes the thread handle at self+0xC (nothing when negative) under the heap lock, allocating the 0x4C00 block at self+0x964C

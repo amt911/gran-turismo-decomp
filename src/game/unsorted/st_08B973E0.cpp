@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B989A8u, func_08B989A8, Void, (Game &game, Ptr<Object_08B97610> 
         release_block(game, self->f14);
         release_block(game, self->fC);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Builds a 0x68-byte object from two shared handles stored at self+0 and self+4: allocates an inner 0x2C-byte object,
@@ -52,11 +52,11 @@ GT_FUNCTION(0x08B99268u, func_08B99268, Void, (Game &game, Ptr<Object_08B99268> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_C, 0xCu);
-    const Ptr<Object_08B975B8> inner = static_cast<u32>(func_08B62344(game, 0x2Cu));
+    const Ptr<Object_08B975B8> inner = static_cast<u32>(operator_new(game, 0x2Cu));
     func_088B11D4(game, pointer_cast<Object_088AFB34>(inner));
     inner->f0 = pointer_cast<Object_08B97794_answer>(methods_08CBFBC8);
     put(game, frame.at(8u), inner);
-    const Ptr<Object_08B97794> first = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08B97794> first = static_cast<u32>(operator_new(game, 0x10u));
     first->f0 = methods_08CBFBE0;
     first->f4 = 1u;
     first->f8 = 1u;
@@ -68,10 +68,10 @@ GT_FUNCTION(0x08B99268u, func_08B99268, Void, (Game &game, Ptr<Object_08B99268> 
     put(game, frame.at(0x14u), holder);
     put(game, frame.at(0x10u), pointer);
     retain_block(game, holder);
-    const Ptr<Object_088B0418> second = static_cast<u32>(func_08B62344(game, 0x68u));
+    const Ptr<Object_088B0418> second = static_cast<u32>(operator_new(game, 0x68u));
     func_088B0418(game, second, frame.at(0x10u), frame.at(8u));
     local_0 = second;
-    const Ptr<Object_08B97770> third = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08B97770> third = static_cast<u32>(operator_new(game, 0x10u));
     third->f4 = 1u;
     third->fC = second;
     third->f0 = methods_08CBFBF8;
@@ -95,14 +95,14 @@ GT_FUNCTION(0x08B99618u, func_08B99618, Void, (Game &game, Ptr<Object_088759BC> 
         release_block(game, self->f14);
         release_block(game, self->fC);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Allocates a 0x14-byte object (0x08B62344) with vtable 0x08CC0DF8, copies words +8, +4, +0xC and the byte at +0x10 of
 // `source` into it and returns it.
 GT_FUNCTION(0x08B9EB34u, func_08B9EB34, Word, (Game &game, Ptr<Object_08B9C6A8> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B9C6A8> object = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08B9C6A8> object = static_cast<u32>(operator_new(game, 0x14u));
     object->f0 = methods_08CC0DF8;
     const u32 word8 = source->f8;
     const u32 word4 = source->f4;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08B9EB34u, func_08B9EB34, Word, (Game &game, Ptr<Object_08B9C6A8> 
 // into it and returns it.
 GT_FUNCTION(0x08B9EC60u, func_08B9EC60, Word, (Game &game, Ptr<Object_08B9C518> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B9C518> object = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08B9C518> object = static_cast<u32>(operator_new(game, 0x14u));
     object->f0 = methods_08CC0C28;
     const u32 word10 = source->f10;
     const u32 word4 = source->f4;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08B9EFE8u, func_08B9EFE8, Word, (Game &game, u32, Ptr<Object_08B9E
     Ptr<Object_08B9C6A8> old = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08B9C6A8> object = static_cast<u32>(func_08B62344(game, 0x14u)); result = object;
+        const Ptr<Object_08B9C6A8> object = static_cast<u32>(operator_new(game, 0x14u)); result = object;
         object->f0 = methods_08CC0DF8;
         const u32 first = source->f0;
         const u32 second = source->f4;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08B9F138u, func_08B9F138, Word, (Game &game, u32, Ptr<Object_08B9F
     Ptr<Object_08B9C518> old = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08B9C518> object = static_cast<u32>(func_08B62344(game, 0x14u)); result = object;
+        const Ptr<Object_08B9C518> object = static_cast<u32>(operator_new(game, 0x14u)); result = object;
         object->f0 = methods_08CC0C28;
         const u32 first = source->f0;
         const u32 second = source->f4;

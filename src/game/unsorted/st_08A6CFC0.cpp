@@ -104,7 +104,7 @@ static u32 invoke_with_text_097(Game &game, u32 out, u32 value, u32 mode, u32 ar
     GT_FRAME(0x40u);
     if (mode != 3u) return 3u;
     GT_LOCAL(u32, copy, 8u);
-    func_08A76ABC(game, address_of(copy), args);
+    Holder_copy_3(game, address_of(copy), args);
     const u32 key_object = word(game, args + 4u);
     if (key_object == 0u) gt_core_null_object_check(game);
     const u32 key = call_virtual(game, key_object, 0x3Cu, {key_object}).v0;
@@ -113,7 +113,7 @@ static u32 invoke_with_text_097(Game &game, u32 out, u32 value, u32 mode, u32 ar
     const u32 source = call_virtual(game, source_object, 0x3Cu, {source_object}).v0;
     u32 made = 0u;
     if (source != 0u) {
-        const u32 text = static_cast<u32>(func_08B6461C(game, source));
+        const u32 text = static_cast<u32>(operator_new_array(game, source));
         GT_LOCAL(u32, holder, 4u);
         func_08A71E70(game, &holder, value);
         const u32 maker = holder;
@@ -125,7 +125,7 @@ static u32 invoke_with_text_097(Game &game, u32 out, u32 value, u32 mode, u32 ar
         const u32 table = word(game, target);
         low_word_before(game, table);
         call_address(game, word(game, table + 0xE0u), {target, key, text, made});
-        if (text != 0u) func_08B61FC0(game, text);
+        if (text != 0u) operator_delete_array(game, text);
     }
     GT_LOCAL(u32, result, 0u);
     adhoc_new_integer_object(game, address_of(result), made);
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08A6DF48u, adhoc_init_26B010_at, Void, (Game &game, u32 out, Ptr<O
         release_string_097(game.rt, game.ctx, data, frame.at(0u));
     }
     GT_LOCAL(u32, nothing, 4u);
-    func_08A76AA0(game, address_of(nothing));
+    Holder_make_empty(game, address_of(nothing));
     if (out != address_of(nothing)) gt_core_holder_reset(game, out, nothing);
     gt_core_holder_destroy(game, &nothing);
 }
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Pt
             func_08B8A03C(game, vector, end, item);
         } else {
             if (end != 0u) {
-                func_08A76ABC(game, end, item);
+                Holder_copy_3(game, end, item);
                 end = vector->f4;
             }
             vector->f4 = end + 4u;
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08A70820u, func_08A70820, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 name = frame.at(4u);
     const u32 method = table->f108;
-    func_08B85EB8(game, name, text_08CB0964, frame.at(1u));
+    String_from_text(game, name, text_08CB0964, frame.at(1u));
     call_address(game, method, {self, name});
     release_string_097(game.rt, game.ctx, word(game, name), frame.at(0u));
     const Ptr<Object_08808D54> created = func_08A76A94(game);

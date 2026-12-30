@@ -244,8 +244,8 @@ GT_FUNCTION(0x089F01F4u, func_089F01F4, Void, (Game &game, Ptr<Object_089EDA30> 
     bits(self->f234) = field_234;
     self->f230 = field_230;
     self->f22C = field_22C;
-    func_08B855E0(game, self + 0x238u, source + 0x238u);
-    func_08B855E0(game, address_of(self->f23C), source + 0x23Cu);
+    String_assign(game, self + 0x238u, source + 0x238u);
+    String_assign(game, address_of(self->f23C), source + 0x23Cu);
     const u32 field_248 = word(game, source + 0x248u);
     const u32 field_24C = word(game, source + 0x24Cu);
     const u32 field_250 = word(game, source + 0x250u);
@@ -295,16 +295,16 @@ GT_FUNCTION(0x089F12C4u, func_089F12C4, Void, (Game &game, Ptr<Object_089F0C90> 
     const u32 bytes = count * 4u;
     func_089FD978(game, pointer_cast<Object_089FD978>(self));
     self->f0 = methods_08CBA5F8;
-    func_08A76ABC(game, self + 0x1Cu, parent);
+    Holder_copy_3(game, self + 0x1Cu, parent);
     self->f20 = 0u;
     vector->f4 = 0u;
     vector->f8 = 0u;
-    const u32 block = func_08A5BC20(game, bytes, 4u);
+    const u32 block = allocate_memory(game, bytes, 4u);
     vector->f8 = block + bytes;
     self->f20 = block;
     vector->f4 = block;
     GT_LOCAL(u32, holder, 4u);
-    func_08A76AA0(game, address_of(holder));
+    Holder_make_empty(game, address_of(holder));
     func_08B85AF4(game, block, count, &holder);
     gt_core_holder_destroy(game, &holder);
     u32 begin = self->f20;
@@ -325,7 +325,7 @@ GT_FUNCTION(0x089F12C4u, func_089F12C4, Void, (Game &game, Ptr<Object_089F0C90> 
 // 0x089FDAB0 with a0.
 GT_FUNCTION(0x089F14D0u, func_089F14D0, Word, (Game &game, u32 owner, u32 parent, u32 count, Ptr<u32> source)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_089F0C90> object = func_08A5BC20(game, 0x2Cu, 4u);
+    const Ptr<Object_089F0C90> object = allocate_memory(game, 0x2Cu, 4u);
     func_089F12C4(game, object, parent, count, source);
     const u32 slot = frame.at(0u);
     put(game, slot, object);

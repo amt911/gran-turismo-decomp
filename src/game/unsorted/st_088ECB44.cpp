@@ -114,13 +114,13 @@ GT_FUNCTION(0x088EF034u, func_088EF034, Void, (Game &game, Ptr<Object_088EEF20> 
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
         const Ptr<Object_088EEF20_block> second = self->f4;
-        if (second != 0u) func_08B61FC0(game, second);
+        if (second != 0u) operator_delete_array(game, second);
         const Ptr<Object_08BB86E4> first = self->f0;
         self->f4 = 0u;
         if (first != 0u) call_virtual(game, first, 4u, {first});
         gt_libc_page_heap_heap_unlock(game, lock);
     }
-    func_08B28DC4(game, lock);
+    LightMutex_delete_mutex(game, lock);
 }
 
 // Initialises the object: calls 0x08B083E4(self), sets the vtable word at +0 to 0x08CC3A38, clears word +0x38 and byte +0x280,

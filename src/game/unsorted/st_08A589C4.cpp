@@ -31,7 +31,7 @@ GT_FUNCTION(0x08A589C4u, func_08A589C4, Word, (Game &game)) {
 GT_FUNCTION(0x08A58BB8u, func_08A58BB8, Word, (Game &game, Ptr<Object_08A58910> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     func_08A77C54(game, self->f4, address_of(local_0), table_08CF6FE0, 0u, 0u);
     const u32 body = local_0;
     if (body == 0u) {

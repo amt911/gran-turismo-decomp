@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AA2AB8u, func_08AA2AB8, Word, (Game &game, Ptr<Object_08AA2AB8> 
     return call_pointer(game, method, {holder}).v0;
 }
 
-// func_08C2822C(this) -> whether the record this[2] has a nonzero word at +0x50 (a null record calls func_08A5BB7C first).
+// func_08C2822C(this) -> whether the record this[2] has a nonzero word at +0x50 (a null record calls gt_core_null_object_check first).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a zero word at +0x50 (v0 = 0), and a null record (the assert call, then the load goes on).
 GT_FUNCTION(0x08C2822Cu, func_08C2822C, Word, (Game &game, Ptr<Object_08C2822C> self)) {
     const Ptr<Object_08C2822C_record> record = checked_holder(game, self->f8, text_08CB14E0);

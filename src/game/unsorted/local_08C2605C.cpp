@@ -17,9 +17,9 @@ namespace {
 // siblings and their children. `owner` only goes on to the recursion; `recurse` is the function of the family itself.
 u32 clone_nodes(Game &game, u32 owner, u32 node, u32 parent, u32 (*recurse)(Game &, u32, u32, u32), u32 (*copy_second)(Game &, u32, u32)) {
     GT_FRAME(0x20u);
-    const u32 created = func_08A5BC20(game, 0x18u, 4u);
+    const u32 created = allocate_memory(game, 0x18u, 4u);
     if (created + 0x10u != 0u) {
-        func_08A6972C(game, created + 0x10u, node + 0x10u);
+        Symbol_copy(game, created + 0x10u, node + 0x10u);
         copy_second(game, created + 0x14u, node + 0x14u);
     }
     put(game, created + 0xCu, 0u);
@@ -32,9 +32,9 @@ u32 clone_nodes(Game &game, u32 owner, u32 node, u32 parent, u32 (*recurse)(Game
     u32 next = word(game, node + 8u);
     u32 previous = created;
     while (next != 0u) {
-        const u32 copy = func_08A5BC20(game, 0x18u, 4u);
+        const u32 copy = allocate_memory(game, 0x18u, 4u);
         if (copy + 0x10u != 0u) {
-            func_08A6972C(game, copy + 0x10u, next + 0x10u);
+            Symbol_copy(game, copy + 0x10u, next + 0x10u);
             copy_second(game, copy + 0x14u, next + 0x14u);
         }
         put(game, copy + 0xCu, 0u);
@@ -55,7 +55,7 @@ u32 clone_nodes(Game &game, u32 owner, u32 node, u32 parent, u32 (*recurse)(Game
 
 // Copies the node list at `node` (and its subtrees) under `parent`; returns the first copy.
 GT_FUNCTION(0x08C2605Cu, func_08C2605C, Word, (Game &game, Ptr<Object_089BA6E8_2> owner, u32 node, Ptr<Object_08B5F174> parent)) {
-    return clone_nodes(game, owner, node, parent, with_words<func_08C2605C>, with_words<func_08A76ABC>);
+    return clone_nodes(game, owner, node, parent, with_words<func_08C2605C>, with_words<Holder_copy_3>);
 }
 
 // Copies the node list at `node` (and its subtrees) under `parent`; returns the first copy.

@@ -30,15 +30,15 @@ using namespace structured;
 
 namespace {
 
-// Holder apply (58 instructions): func_08A22050(&h) fills the holder h with the engine object o; null-checked with func_08A5BB7C(message 0x08CAAA84), then h is released. items = a3 holds
+// Holder apply (58 instructions): func_08A22050(&h) fills the holder h with the engine object o; null-checked with gt_core_null_object_check(message 0x08CAAA84), then h is released. items = a3 holds
 // `count` (a2) object pointers; when count > 0 the first one (null-checked, message 0x08CAAA48) answers a virtual call (vtable slot 0x54, a float), and
 // apply(o + 0x14, that float) is the result (the function leaves through the epilogue with v0 as apply returns it). Otherwise apply_empty(o + 0x14) gives
-// the float, func_08A87EEC(&r, float) fills a second holder r, which is assigned to the caller's holder a0 (func_08A5BAD8, unless a0 is the frame's own
+// the float, adhoc_new_float_object(&r, float) fills a second holder r, which is assigned to the caller's holder a0 (gt_core_holder_reset, unless a0 is the frame's own
 // slot) and released. v0 = the last callee's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null object from func_08A22050 (the bnez falls into the report call, whose delay slot loads a0 = the message; the code goes on with a null object:
 // apply targets 0x14), a null first item (the same with message 0x08CAAA48, then the vtable is read through the null pointer), and the whole count <= 0 path
-// (the blez lands on the `jal apply_empty`, a0 = object + 0x14 set in its own delay slot): the float it returns goes to func_08A87EEC(&r, f12), r is assigned
-// to a0 with func_08A5BAD8(a0, r) unless a0 is the frame slot itself (the `beq` lands on the release, a0 = &r from its delay slot), and r is released; v0 is
+// (the blez lands on the `jal apply_empty`, a0 = object + 0x14 set in its own delay slot): the float it returns goes to adhoc_new_float_object(&r, f12), r is assigned
+// to a0 with gt_core_holder_reset(a0, r) unless a0 is the frame slot itself (the `beq` lands on the release, a0 = &r from its delay slot), and r is released; v0 is
 // the release's. The routes only compare count > 0.
 u32 holder_apply(Game &game, u32 out, u32 source, u32 count, u32 items, u32 apply, u32 apply_empty) {
     GT_FRAME(0x30u);
@@ -65,10 +65,10 @@ u32 holder_apply(Game &game, u32 out, u32 source, u32 count, u32 items, u32 appl
 }
 
 // Guarded static object with a size (40 instructions): `static T x(source, 0); x.size = N;` inside a function. If the guard byte is 0 and
-// func_08B6441C(guard) lets this caller build it, object != 0: constructor(object, source, 0), object[4] (+0x10) = size, object[0] = vtable (stored before
-// the next call runs), registrar() (the accessor of another function-local static; it reads no argument); then the tail call func_08B64494(guard).
+// cxa_guard_acquire(guard) lets this caller build it, object != 0: constructor(object, source, 0), object[4] (+0x10) = size, object[0] = vtable (stored before
+// the next call runs), registrar() (the accessor of another function-local static; it reads no argument); then the tail call cxa_guard_release(guard).
 // v0 is hi(guard) when the guard byte is already set, 0 when the acquire fails, else whatever the release leaves.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object being already built (the guard byte set: the `lb` + `bnez` lands on the epilogue with v0 = hi(guard)), func_08B6441C answering 0 (the
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object being already built (the guard byte set: the `lb` + `bnez` lands on the epilogue with v0 = hi(guard)), cxa_guard_acquire answering 0 (the
 // beqz lands on the epilogue with v0 = 0; its delay slot only sets s0) and the null object (the beqz at the call lands on `move a0, guard` and the same tail
 // call, skipping the construction; its delay slot only sets a2 = 0; the objects are constants above the load base, so it cannot happen).
 void guarded_static_sized(Game &game, u32 guard, u32 object, u32 source, u32 constructor, u32 size, u32 vtable, u32 registrar) {
@@ -77,7 +77,7 @@ void guarded_static_sized(Game &game, u32 guard, u32 object, u32 source, u32 con
         if (s8_at(game, guard) != 0) {
             return;
         }
-        if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) {
             return;
         }
         if (object != 0u) {
@@ -87,7 +87,7 @@ void guarded_static_sized(Game &game, u32 guard, u32 object, u32 source, u32 con
             (void)call_address(game, registrar, {});
         }
     }
-    func_08B64494(game, guard);
+    cxa_guard_release(game, guard);
 }
 
 // Counted assign (35 instructions): a0 = the holder to copy from (its word 0 is the shared counter block, or null), a1 = the destination (null: nothing
@@ -122,7 +122,7 @@ void counted_assign(Game &game, u32 source, u32 dest, u32 value) {
 }
 
 // Tree lower bound (40 instructions): a0 = the tree (header at +4, root at +8), a1 = the address of the key's character pointer (the string's length is
-// the word before its characters). Each node holds its key pointer at +0x10, left child +8, right child +0xC. With order = func_08B36170(node key, key,
+// the word before its characters). Each node holds its key pointer at +0x10, left child +8, right child +0xC. With order = gt_libc_memcmp(node key, key,
 // min(lengths)) (the length difference when it is 0): order < 0 goes right, else the node is the candidate and the walk goes left. v0 = the candidate
 // (the header when no node qualifies or the tree is empty).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): none the gate missed (every branch outcome was taken: the empty tree, both directions, ties on the length).

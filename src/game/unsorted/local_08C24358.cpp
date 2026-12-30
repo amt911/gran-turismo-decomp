@@ -25,7 +25,7 @@ void new_registered_object(Game &game, u32 holder, u32 argument_value, u32 first
     const u32 first_low = word(game, first_pair);
     const u32 second_high = word(game, second_pair + 4u);
     const u32 first_high = word(game, first_pair + 4u);
-    const u32 object = func_08A5BC20(game, 0x24u, 4u);
+    const u32 object = allocate_memory(game, 0x24u, 4u);
     func_08A80214(game, object, argument_value);
     put(game, object, vtable);
     put(game, object + 0x18u, first_high);

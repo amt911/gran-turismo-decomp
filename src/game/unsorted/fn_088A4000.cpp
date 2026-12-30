@@ -494,7 +494,7 @@ GT_FUNCTION(0x088A4F94u, func_088A4F94, Word, (Game &game, Ptr<Object_088A4F94> 
 }
 
 // func_088A53E4(this): destructor — vtable 0x08CC2BD0, the three 384-byte members at +0x38 destroyed
-// (func_08932448, last first), then func_08B64654(this).
+// (func_08932448, last first), then operator_delete(this).
 GT_FUNCTION(0x088A53E4u, func_088A53E4, Void, (Game &game, Ptr<Object_088A532C> self)) {
     self->f0 = methods_08CC2BD0;
     if (self + 56u != 0u) {
@@ -504,7 +504,7 @@ GT_FUNCTION(0x088A53E4u, func_088A53E4, Void, (Game &game, Ptr<Object_088A532C> 
             func_08932448(game);
         }
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x088A5740u, func_088A5740, Word, (Game &)) {
@@ -611,11 +611,11 @@ GT_FUNCTION(0x088A5CC0u, func_088A5CC0, Void, (Game &game, Ptr<Object_088A5CC0> 
     func_08944AAC(game, address_of(holder->f4C8->f690), out_first, out_second, out_third, out_fourth, out_fifth);
 }
 
-// func_088A5CD8 / CarParameter::end_info(this): func_08B64654 releases the object +0x4C4 / +0x4C8 of the object +0x0 (the second only
+// func_088A5CD8 / CarParameter::end_info(this): operator_delete releases the object +0x4C4 / +0x4C8 of the object +0x0 (the second only
 // when the byte +0x4CC is 0), and the member is cleared.
 GT_FUNCTION(0x088A5CD8u, func_088A5CD8, Void, (Game &game, Ptr<Object_088A5CD8> self)) {
     GT_FRAME(0x10u);
-    (void)func_08B64654(game, self->f0->f4C4);
+    (void)operator_delete(game, self->f0->f4C4);
     self->f0->f4C4 = 0u;
 }
 
@@ -814,7 +814,7 @@ GT_FUNCTION(0x088A7308u, func_088A7308, Word, (Game &game, Ptr<Object_08866510_3
 
 GT_FUNCTION(0x088A7398u, func_088A7398, Word, (Game &game, Ptr<Object_088A532C> argument_value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088A5450> block = static_cast<u32>(func_08B62344(game, 0x4D8u));
+    const Ptr<Object_088A5450> block = static_cast<u32>(operator_new(game, 0x4D8u));
     func_088A7310(game, block);
     func_088A5450(game, block, pointer_cast<Object_088A5450_1>(argument_value));
     return block;
@@ -825,7 +825,7 @@ GT_FUNCTION(0x088A746Cu, CarParameter_quality_flag, Word, (Game &game, Ptr<Objec
     return __builtin_bswap32(word(game, value + 48u));
 }
 
-// When the byte at +0x4CC of the object is set, it is cleared and func_088A5A0C runs on this. Then the child at +4 (if
+// When the byte at +0x4CC of the object is set, it is cleared and CarParameter_end_info runs on this. Then the child at +4 (if
 // any) is released through its vtable slot 0 with the word at +0 as argument, and both words are cleared.
 GT_FUNCTION(0x088A75A0u, func_088A75A0, Word, (Game &game, Ptr<Object_088A75A0> self)) {
     GT_FRAME(0x10u);
@@ -870,15 +870,15 @@ GT_FUNCTION(0x088A7A74u, func_088A7A74, Word, (Game &game, Ptr<Object_0881AFA0_1
         allocated->f0 = methods_08CC2BE8;
         object = allocated;
     } else {
-        const Ptr<Object_088A5450> allocated = static_cast<u32>(func_08B62344(game, 0x4D8u));
+        const Ptr<Object_088A5450> allocated = static_cast<u32>(operator_new(game, 0x4D8u));
         func_088A7310(game, allocated);
         object = allocated;
     }
     out->f0[0u].f0 = object;
     if (g_08D75F28->f0 == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D75F28))) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75F28))) != 0u) {
             g_08D75F30 = methods_08CC2C00;
-            func_08B64494(game, &g_08D75F28);
+            cxa_guard_release(game, &g_08D75F28);
         }
     }
     out->f4 = pointer_cast<Object_08BAE120>(&g_08D75F30);
@@ -887,7 +887,7 @@ GT_FUNCTION(0x088A7A74u, func_088A7A74, Word, (Game &game, Ptr<Object_0881AFA0_1
 }
 
 // func_088A7B3C(holder *out, const handle *source, bool pooled): out = a new 1240-byte race object (pooled:
-// func_08B2B3EC, func_088A73E4, vtable 0x08CC2BE8; else func_08B62344 / func_088A7310) with the shared
+// func_08B2B3EC, func_088A73E4, vtable 0x08CC2BE8; else operator_new / func_088A7310) with the shared
 // static 0x08D75F30 (vtable 0x08CC2C00), then func_088A5450(it, the source's object).
 GT_FUNCTION(0x088A7B3Cu, func_088A7B3C, Void, (Game &game, Ptr<Object_0881AFA0_1> out, Ptr<Object_08857B24_1> source, u32 pooled)) {
     constexpr Ptr<u8> kGuard = pointer_cast<u8>(&g_08D75F28);
@@ -900,13 +900,13 @@ GT_FUNCTION(0x088A7B3Cu, func_088A7B3C, Void, (Game &game, Ptr<Object_0881AFA0_1
             (void)func_088A73E4(game, object);
             Ptr<Object_088A5450>(object)->f0 = methods_08CC2BE8;
         } else {
-            object = static_cast<u32>(func_08B62344(game, 1240u));
+            object = static_cast<u32>(operator_new(game, 1240u));
             (void)func_088A7310(game, object);
         }
         out->f0[0u].f0 = object;
-        if (*kGuard == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(kGuard))) != 0u) {
+        if (*kGuard == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(kGuard))) != 0u) {
             put(game, kStatic, methods_08CC2C00);
-            (void)func_08B64494(game, pointer_cast<Object_08B64494>(kGuard));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(kGuard));
         }
     }
     const Ptr<Object_088A5450> object = out->f0[0u].f0;

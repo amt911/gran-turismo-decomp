@@ -34,28 +34,28 @@ u32 object_call(Game &game, u32 self, u32 item, u32 value, u32 literal) {
     GT_LOCAL(u32, second, 0x20u);
     GT_LOCAL(Object_08A5BAD8, array, 0x24u);
     const u32 array_end = frame.at(0x30u);
-    (void)func_08A76AA0(game, address_of(first));
-    func_08A69B3C(game, &local_18, literal);
+    (void)Holder_make_empty(game, address_of(first));
+    Symbol_from_text(game, &local_18, literal);
     (void)func_08A7BFD0(game, self, address_of(first), address_of(local_18));
-    func_08A69D68(game, &local_18.f0);
+    Symbol_release(game, &local_18.f0);
     if (first == 0u) {
         (void)gt_core_holder_destroy(game, &first);
         return 0u;
     }
-    (void)func_08A76AA0(game, address_of(second));
-    (void)func_08A76AA0(game, address_of(array));
-    (void)func_08A76AA0(game, address_of(local_28));
-    (void)func_08A76AA0(game, address_of(local_2C));
+    (void)Holder_make_empty(game, address_of(second));
+    (void)Holder_make_empty(game, address_of(array));
+    (void)Holder_make_empty(game, address_of(local_28));
+    (void)Holder_make_empty(game, address_of(local_2C));
     local_10 = item;
-    (void)func_08A76AAC(game, address_of(local_14), address_of(local_10));
+    (void)Holder_copy_2(game, address_of(local_14), address_of(local_10));
     if (address_of(array) != address_of(local_14)) (void)gt_core_holder_reset(game, &array, local_14);
     (void)gt_core_holder_destroy(game, &local_14);
     local_8 = value;
-    (void)func_08A76AAC(game, address_of(local_C), address_of(local_8));
+    (void)Holder_copy_2(game, address_of(local_C), address_of(local_8));
     if (address_of(local_28) != address_of(local_C)) (void)gt_core_holder_reset(game, &local_28, local_C);
     (void)gt_core_holder_destroy(game, &local_C);
     local_0 = self;
-    (void)func_08A76AAC(game, address_of(local_4), address_of(local_0));
+    (void)Holder_copy_2(game, address_of(local_4), address_of(local_0));
     if (address_of(local_2C) != address_of(local_4)) (void)gt_core_holder_reset(game, &local_2C, local_4);
     (void)gt_core_holder_destroy(game, &local_4);
     const u32 object = first;

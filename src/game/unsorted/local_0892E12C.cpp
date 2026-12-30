@@ -14,7 +14,7 @@ namespace {
 // Reads the block whose 64-bit position is the pair of words at `position` into `into`. The second argument is the padding
 // register before the 64-bit pair.
 void load_block(Game &game, u32 position, u32 into) {
-    const u32 reader = func_089363FC(game);
+    const u32 reader = SpecDB_instance(game);
     func_08936584(game, reader, 0u, word(game, position), word(game, position + 4u), into);
 }
 

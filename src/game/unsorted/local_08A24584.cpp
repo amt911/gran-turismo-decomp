@@ -31,8 +31,8 @@ void send_record_field(Game &game, const Frame &frame, u32 node_slot, u32 empty,
     const u32 node = word(game, node_slot);
     check_record_pointer(game, node);
     const u32 handler = word(game, word(game, node) + 0xA0u);
-    func_08B85EB8(game, frame.at(name_slot), name, frame.at(name_scratch));
-    func_08A6D2D4(game, frame.at(converted_slot), frame.at(name_slot));
+    String_from_text(game, frame.at(name_slot), name, frame.at(name_scratch));
+    StringObject_make(game, frame.at(converted_slot), frame.at(name_slot));
     const u32 value = is_word ? word(game, value_address) : static_cast<u32>(s16_at(game, value_address));
     adhoc_new_integer_object(game, frame.at(value_slot), value);
     call_pointer(game, handler, {node, frame.at(converted_slot), frame.at(value_slot)});
@@ -41,7 +41,7 @@ void send_record_field(Game &game, const Frame &frame, u32 node_slot, u32 empty,
     const u32 data = word(game, frame.at(name_slot));
     const u32 rep = data - 0xCu;
     if (rep == empty) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
 }
 
 // Appends the object held at `item_slot` to the vector at +0x14 of `owner`, then destroys the holder.
@@ -53,7 +53,7 @@ void push_record_node(Game &game, u32 owner, u32 item_slot) {
         func_08B8A03C(game, vector, word(game, owner + 0x18u), item_slot);
     } else {
         if (finish != 0u) {
-            func_08A76ABC(game, finish, item_slot);
+            Holder_copy_3(game, finish, item_slot);
             finish = word(game, vector + 4u);
         }
         put(game, vector + 4u, finish + 4u);

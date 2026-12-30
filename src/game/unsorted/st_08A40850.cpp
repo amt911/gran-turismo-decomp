@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A424A0u, func_08A424A0, Void, (Game &game, u32 owner, u32 source
     GT_LOCAL(Object_08A42370, built, 0xCu);
     func_08A42370(game, &built, entry, &text, 0u);
     GT_LOCAL(u32, target, 0x10u);
-    func_08A6D2D4(game, &target, &built.f0);
+    StringObject_make(game, &target, &built.f0);
     const u32 value = target;
     if (owner != address_of(target)) gt_core_holder_reset(game, owner, value);
     gt_core_holder_destroy(game, &target);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A44704u, func_08A44704, Word, (Game &game)) {
 GT_FUNCTION(0x08A44710u, func_08A44710, Void, (Game &game, Ptr<Object_08A44710> buffer, Ptr<u8> src)) {
     const Ptr<u8> data = buffer->f14;
     if (data == 0u) return;
-    func_08B7C830(game, data, src, buffer->f18 - 1u);
+    libc_strncpy(game, data, src, buffer->f18 - 1u);
 }
 
 } // namespace gt::game

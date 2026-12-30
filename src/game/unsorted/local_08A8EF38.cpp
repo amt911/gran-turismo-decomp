@@ -23,8 +23,8 @@ namespace {
 void release_string(Game &game, u32 field) {
     const u32 body = word(game, field) - 0xCu;
     if (body == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, word(game, field) - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, body);
+    if (static_cast<s32>(exchange_and_add(game, word(game, field) - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, body);
 }
 
 // Builds the event {value, kind, text, extra} at stack+0x80, pairs it with the key at stack+0x1C and inserts the pair in a map.
@@ -33,7 +33,7 @@ u32 emit_event(Game &game, u32 stack, u32 self, u32 kind, u32 value, bool nested
     put(game, stack + 0x80u, value);
     put(game, stack + 0x84u, kind);
     const u32 extra = word(game, self + 0x78u);
-    func_08B88F44(game, stack + 0x88u, self + 0x74u);
+    String_copy(game, stack + 0x88u, self + 0x74u);
     const u32 map = nested ? word(game, word(game, self + 0x58u) + 8u) : word(game, self + 0x50u);
     put(game, stack + 0x8Cu, extra);
     func_08C2BB2C(game, stack + pair_offset, stack + 0x1Cu, stack + 0x80u);
@@ -45,32 +45,32 @@ u32 emit_event(Game &game, u32 stack, u32 self, u32 kind, u32 value, bool nested
     put8(game, stack + slot_offset + 4u, added & 0xFFu);
     put(game, stack + 0x150u, position);
     release_string(game, stack + pair_offset + 0xCu);
-    func_08A69D68(game, stack + pair_offset);
+    Symbol_release(game, stack + pair_offset);
     release_string(game, stack + 0x88u);
     return value;
 }
 
 // Appends an element {copy of the key, value, holder} to the vector at object+0x24.
 void push_element(Game &game, u32 stack, u32 object, u32 value, u32 empty_offset, u32 copy_offset, u32 value_offset, u32 holder_offset) {
-    func_08A76AA0(game, stack + empty_offset);
-    func_08A6972C(game, stack + copy_offset, stack + 0x1Cu);
+    Holder_make_empty(game, stack + empty_offset);
+    Symbol_copy(game, stack + copy_offset, stack + 0x1Cu);
     put(game, stack + value_offset, value);
-    func_08A76ABC(game, stack + holder_offset, stack + empty_offset);
+    Holder_copy_3(game, stack + holder_offset, stack + empty_offset);
     const u32 vector = object + 0x24u;
     u32 end = word(game, vector + 4u);
     if (end == word(game, vector + 8u)) {
         func_08C2B7F0(game, vector, word(game, object + 0x28u), stack + copy_offset);
     } else {
         if (end != 0u) {
-            func_08A6972C(game, end, stack + copy_offset);
+            Symbol_copy(game, end, stack + copy_offset);
             put(game, end + 4u, word(game, stack + value_offset));
-            func_08A76ABC(game, end + 8u, stack + holder_offset);
+            Holder_copy_3(game, end + 8u, stack + holder_offset);
             end = word(game, vector + 4u);
         }
         put(game, vector + 4u, end + 0xCu);
     }
     gt_core_holder_destroy(game, stack + holder_offset);
-    func_08A69D68(game, stack + copy_offset);
+    Symbol_release(game, stack + copy_offset);
     gt_core_holder_destroy(game, stack + empty_offset);
 }
 
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A8EF38u, func_08A8EF38, Word, (Game &game, Ptr<Object_08A192D4_1
             result = emit_event(game, stack, self, 8u, value, true, pair_offset, slot_offset);
         }
     }
-    func_08A69D68(game, &key);
+    Symbol_release(game, &key);
     return result;
 }
 

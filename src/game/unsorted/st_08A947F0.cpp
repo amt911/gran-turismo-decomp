@@ -121,18 +121,18 @@ GT_FUNCTION(0x08AA9D84u, func_08AA9D84, Void, (Game &game, Ptr<Object_08AA8F38> 
     };
     for (const Registration &entry : registrations) {
         const u32 slot = frame.at(entry.slot);
-        func_08B85EB8(game, slot, word(game, entry.string_global), frame.at(entry.byte));
+        String_from_text(game, slot, word(game, entry.string_global), frame.at(entry.byte));
         const Ptr<Object_08AA9D84_value_slot> value_slot = func_08C338D4(game, map_object, slot);
-        const Ptr<Object_08AA9D84_node> node = static_cast<u32>(func_08B62344(game, 8u));
+        const Ptr<Object_08AA9D84_node> node = static_cast<u32>(operator_new(game, 8u));
         node->f0 = entry.vtable;
         node->f4 = 0u;
         value_slot->f0 = node;
         const u32 text = word(game, slot);
         const u32 representation = text - 0xCu;
         if (representation != &g_08D74FD0) {
-            const s32 remaining = static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
+            const s32 remaining = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
             // the release gets its own stack byte, 0xB below the constructor's
-            if (remaining <= 0) func_08B8542C(game, representation);
+            if (remaining <= 0) String_free_block(game, representation);
         }
     }
 }

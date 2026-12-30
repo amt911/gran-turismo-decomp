@@ -18,7 +18,7 @@ u32 alloc_node(Game &game) {
     constexpr u32 kNodeSize = 0x1Cu; return static_cast<u32>(gt_libc_malloc(game, kNodeSize)); }
 
 u32 alloc_buffer(Game &game, u32 size) {
-    return static_cast<u32>(func_08B6461C(game, size));
+    return static_cast<u32>(operator_new_array(game, size));
 }
 
 void copy_bytes(Runtime &rt, u32 block, u32 source, s32 length) {
@@ -90,10 +90,10 @@ void push_piece(Game &game, u32 header, u32 source, u32 lo, u32 hi, u32 mask) {
     }
     push_node_copy(game, header, lo, hi, length, second);
     if (mask != 0u) {
-        if (second != 0u) func_08B61FC0(game, second);
-        if (first != 0u) func_08B61FC0(game, first);
+        if (second != 0u) operator_delete_array(game, second);
+        if (first != 0u) operator_delete_array(game, first);
     } else if (first != 0u) {
-        func_08B61FC0(game, first);
+        operator_delete_array(game, first);
     }
 }
 

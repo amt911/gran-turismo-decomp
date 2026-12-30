@@ -23,13 +23,13 @@ inline void append_copy(Game &game, u32 self, u32 copy_cell, u32 source_cell) {
     const u32 container = word(game, self);
     if (container == 0u) gt_core_null_object_check(game);
     const u32 vector = container + 0x14u;
-    func_08A6D2D4(game, copy_cell, source_cell);
+    StringObject_make(game, copy_cell, source_cell);
     const u32 end = word(game, vector + 4u);
     const u32 capacity = word(game, vector + 8u);
     if (end == capacity) {
         func_08B8A03C(game, vector, word(game, container + 0x18u), copy_cell);
     } else {
-        if (end != 0u) func_08A76ABC(game, end, copy_cell);
+        if (end != 0u) Holder_copy_3(game, end, copy_cell);
         put(game, vector + 4u, word(game, vector + 4u) + 4u);
     }
 }
@@ -37,8 +37,8 @@ inline void append_copy(Game &game, u32 self, u32 copy_cell, u32 source_cell) {
 // Drops a reference to the string whose characters start at `data` (header 0xC bytes before); the shared empty one is left alone.
 inline void release_cell(Game &game, u32 data) {
     if (data - 0xCu == &g_08D74FD0) return;
-    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-    if (static_cast<s32>(references) <= 0) func_08B8542C(game, data - 0xCu);
+    const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(references) <= 0) String_free_block(game, data - 0xCu);
 }
 
 } // namespace
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A6F4D8u, func_08A6F4D8, Void, (Game &game, Ptr<u32> self, Ptr<Ob
     }
     GT_LOCAL(u32, rest, 0xCu);
     GT_LOCAL(u32, copy, 4u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&rest), pointer_cast<u8>(start), frame.at(2u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&rest), pointer_cast<u8>(start), frame.at(2u));
     append_copy(game, self, address_of(copy), address_of(rest));
     gt_core_holder_destroy(game, &copy);
     release_cell(game, rest);

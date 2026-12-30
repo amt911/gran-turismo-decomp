@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C78744u, func_08C78744, Void, (Game &game, Ptr<Object_08C553B0> 
         object->fB0.f0 = methods_08CDB088;
         func_08B6543C(game, object + 0xB0u);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // setbuf(buffer = a0, area = a1, size = a2): only while no file is open. Records the area and its size, or size 1 for (0, 0).

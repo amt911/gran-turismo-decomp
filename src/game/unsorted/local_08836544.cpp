@@ -22,12 +22,12 @@ GT_FUNCTION(0x08836544u, func_08836544, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 name_string = frame.at(4u);
     const u32 base_setup = self->f0->f108;
-    func_08B85EB8(game, name_string, text_08C9B7B8, frame.at(1u));
+    String_from_text(game, name_string, text_08C9B7B8, frame.at(1u));
     call_pointer(game, base_setup, {self, name_string});
     const u32 data = word(game, name_string);
     const u32 rep = data - 12u;
     if (rep != &g_08D74FD0) {
-        if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, rep);
+        if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
     }
     const Ptr<Object_08808D54> held = func_08A76A94(game);
     if (held != 0u) gt_core_object_retain_weak(game, held);
@@ -64,12 +64,12 @@ GT_FUNCTION(0x08A22E38u, func_08A22E38, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 name_string = frame.at(4u);
     const u32 base_setup = self->f0->f108;
-    func_08B85EB8(game, name_string, text_08CAAA84, frame.at(1u));
+    String_from_text(game, name_string, text_08CAAA84, frame.at(1u));
     call_pointer(game, base_setup, {self, name_string});
     const u32 data = word(game, name_string);
     const u32 rep = data - 12u;
     if (rep != &g_08D74FD0) {
-        if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, rep);
+        if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
     }
     const Ptr<Object_08808D54> held = func_08A76A94(game);
     if (held != 0u) gt_core_object_retain_weak(game, held);

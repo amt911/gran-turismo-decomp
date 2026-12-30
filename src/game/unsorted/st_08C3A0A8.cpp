@@ -73,11 +73,11 @@ GT_FUNCTION(0x08C3BDF8u, func_08C3BDF8, Void, (Game &game, Ptr<Object_08AB70A4> 
     const u32 list_end = list->f4;
     func_08C351DC(game, list->f0, list_end, frame.at(0u));
     const Ptr<u32> begin = list->f0;
-    if (begin != 0u) func_08A5BC54(game, begin);
+    if (begin != 0u) free_memory(game, begin);
     self->f0 = methods_08CD5E30;
     gt_core_holder_destroy(game, address_of(self->fC));
     func_08A5BB5C(game, address_of(self->f0));
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Destructor of the object at a0: drops its reference on the string at +0x14 (unless it is the shared empty one), then
@@ -88,13 +88,13 @@ GT_FUNCTION(0x08C3BE94u, func_08C3BE94, Void, (Game &game, Ptr<Object_08AB6F7C_1
     const u32 header = text - 0xCu;
     self->f0 = methods_08CD5E58;
     if (header != &g_08D74FD0) {
-        const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, header);
+        const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, header);
     }
     self->f0 = methods_08CD5E30;
     gt_core_holder_destroy(game, address_of(self->fC));
     func_08A5BB5C(game, address_of(self->f0));
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Destructor of the object at a0 that keeps its memory: drops its reference on the string at +0x14 (unless it is the shared
@@ -105,8 +105,8 @@ GT_FUNCTION(0x08C3BFB8u, func_08C3BFB8, Word, (Game &game, Ptr<Object_08AB6F7C_1
     const u32 header = text - 0xCu;
     self->f0 = methods_08CD5E58;
     if (header != &g_08D74FD0) {
-        const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, header);
+        const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, header);
     }
     self->f0 = methods_08CD5E30;
     gt_core_holder_destroy(game, address_of(self->fC));
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08C3F524u, func_08C3F524, Void, (Game &game, Ptr<Object_08869D1C_1
     const Ptr<u32> storage = self->f4;
     if (storage != 0u) gt_libc_free(game, storage);
     self->f0 = methods_08CD7118;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

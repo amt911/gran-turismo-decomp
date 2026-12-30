@@ -54,7 +54,7 @@ static void construct_063(Game &game, u32 self, u32 a1, u32 object, u32 params, 
         put(game, self, methods_08CBCAB0);
         put(game, self + 0x20u, object);
         if (object != 0u) gt_core_object_retain_weak(game, object);
-        func_08A76AA0(game, self + 0x24u);
+        Holder_make_empty(game, self + 0x24u);
         func_08A983E8(game, self + 0x28u, source);
     }
     func_0899C2CC(game, self, params);
@@ -117,7 +117,7 @@ static u32 float_property_063(Game &game, u32 out, u32 source, u32 mode, u32 obj
 GT_FUNCTION(0x0899A540u, func_0899A540, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, frame.at(4u), text_08CA4598, frame.at(1u));
+    String_from_text(game, frame.at(4u), text_08CA4598, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
     release_string_063(game.rt, game.ctx, name, frame.at(0u));
@@ -157,7 +157,7 @@ GT_FUNCTION(0x0899C2CCu, func_0899C2CC, Void, (Game &game, u32 self, u32 source)
     if (target != 0u) {
         func_08A69654(game, &local_0, source);
         func_08A7BFD0(game, target, self + 0x24u, address_of(local_0));
-        func_08A69D68(game, &local_0.f0);
+        Symbol_release(game, &local_0.f0);
     }
 }
 
@@ -165,7 +165,7 @@ GT_FUNCTION(0x0899C2CCu, func_0899C2CC, Void, (Game &game, u32 self, u32 source)
 GT_FUNCTION(0x0899C558u, func_0899C558, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, frame.at(4u), text_08CA482C, frame.at(1u));
+    String_from_text(game, frame.at(4u), text_08CA482C, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
     release_string_063(game.rt, game.ctx, name, frame.at(0u));

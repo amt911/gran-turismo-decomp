@@ -24,9 +24,9 @@ namespace {
 void release_string(Game &game, u32 pointer, u32 second) {
     const u32 control = pointer - 0xCu;
     if (control == &g_08D74FD0) return;
-    const u32 code = func_08B60804(game, pointer - 4u, 0xFFFFFFFFu);
+    const u32 code = exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(code) > 0) return;
-    func_08B8542C(game, control);
+    String_free_block(game, control);
 }
 
 } // namespace
@@ -38,9 +38,9 @@ GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<Object_089C72A0> 
     GT_LOCAL(u32, local_2C, 0x2Cu);
     GT_LOCAL(u32, key, 0xCu);
     const Ptr<u8> first_item = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(tree));
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&key), argument_value);
+    String_copy(game, pointer_cast<Object_08B88F44>(&key), argument_value);
     const u32 answer = gt_libc_strlen(game, first_item);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&key), first_item, answer);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(&key), first_item, answer);
     if (func_089C72A0(game, self, address_of(key)) == 0u) {
         const u32 holder = frame.at(0x10u);
         func_089BAC14(game, holder);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<Object_089C72A0> 
                 local_2C = flags;
                 const Ptr<Object_0896BF44> member = self->f14.f4.f10.f4;
                 func_089BAC2C(game, address_of(local), holder);
-                func_08B88F44(game, frame.at(0x40u), &key);
+                String_copy(game, frame.at(0x40u), &key);
                 put(game, frame.at(0x44u), local_2C);
                 func_089BAC2C(game, frame.at(0x48u), address_of(local));
                 const u64 written = func_08C011A0(game, member, frame.at(0x40u));
@@ -72,7 +72,7 @@ GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<Object_089C72A0> 
                 put(game, frame.at(0x24u), flags);
                 const Ptr<Object_0896BF44> member = address_of(self->f14);
                 func_089BAC2C(game, address_of(local), holder);
-                func_08B88F44(game, frame.at(0x34u), &key);
+                String_copy(game, frame.at(0x34u), &key);
                 put(game, frame.at(0x38u), word(game, frame.at(0x24u)));
                 func_089BAC2C(game, frame.at(0x3Cu), address_of(local));
                 const u64 written = func_08C011A0(game, member, frame.at(0x34u));
@@ -87,7 +87,7 @@ GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<Object_089C72A0> 
         }
         gt_core_holder_destroy(game, holder);
     }
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&key), text_08CA65F0, 2u);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(&key), text_08CA65F0, 2u);
     Ptr<Object_089B8804> node = tree->f44;
     while (node != 0u) {
         Ptr<Object_08808D54> child = node->fC;

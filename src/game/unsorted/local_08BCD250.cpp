@@ -33,13 +33,13 @@ GT_FUNCTION(0x08BCD250u, func_08BCD250, Void, (Game &game, Ptr<Object_08BCCDE4> 
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_08BBD564_answer>(methods_08CC4310);
     Ptr<Object_08BCCDE4_owner> inner = self->f4;
-    func_08B34888(game, address_of(inner->f0));
+    RecursiveLock_acquire(game, address_of(inner->f0));
     if (inner->f0.f2C.f0 != 0u && u8_at(game, inner + 0x30u) == 0u) {
         put8(game, inner + 0x30u, 1u);
         func_08B34B2C(game, address_of(inner->f0));
         put8(game, inner + 0x30u, 0u);
     }
-    func_08B34B24(game, address_of(inner->f0));
+    RecursiveLock_release(game, address_of(inner->f0));
     func_08BBC0A0(game, address_of(self->f540));
     release_refcounted(game, self->f53C);
     const u32 owned = self->f52C;
@@ -59,9 +59,9 @@ GT_FUNCTION(0x08BCD250u, func_08BCD250, Void, (Game &game, Ptr<Object_08BCCDE4> 
     release_refcounted(game, self->fC);
     // (the object at +4 is only loaded again below, not released)
     inner = self->f4;
-    func_08B34888(game, address_of(inner->f0));
+    RecursiveLock_acquire(game, address_of(inner->f0));
     if (inner->f0.f2C.f0 == 0u) {
-        func_08B34B24(game, address_of(inner->f0));
+        RecursiveLock_release(game, address_of(inner->f0));
         const Ptr<Object_08BCCDE4_block> owner = inner->f0.f2C.f8.f4;
         if (owner != 0u) {
             call_virtual(game, owner, 0u, {owner, inner->f0.f2C.f8.f0});
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08BCD250u, func_08BCD250, Void, (Game &game, Ptr<Object_08BCCDE4> 
             inner->f0.f2C.f8.f0 = 0u;
         }
         func_08B28BE0(game);
-        func_08B64654(game, inner);
+        operator_delete(game, inner);
     } else {
         inner->f0.f2C.f0 -= 1u;
         u32 first = 0u;
@@ -84,12 +84,12 @@ GT_FUNCTION(0x08BCD250u, func_08BCD250, Void, (Game &game, Ptr<Object_08BCCDE4> 
             }
             if (u8_at(game, inner + 0x30u) != 0u) func_08B34C1C(game, address_of(inner->f0));
         }
-        func_08B34B24(game, address_of(inner->f0));
+        RecursiveLock_release(game, address_of(inner->f0));
         if (first != 0u) call_virtual(game, first, 8u, {first});
         if (second != 0u) call_virtual(game, second, 0u, {second, first});
     }
     frame.close();
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

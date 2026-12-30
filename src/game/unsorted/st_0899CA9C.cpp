@@ -115,10 +115,10 @@ GT_FUNCTION(0x0899D908u, func_0899D908, Void, (Game &game, Ptr<Object_0899D044> 
     self->f158 = 0u;
     self->f15C = 0u;
 
-    func_08A76AA0(game, self + 0x160u);
-    func_08A76AA0(game, self + 0x164u);
-    func_08A76AA0(game, self + 0x168u);
-    func_08A76AA0(game, self + 0x16Cu);
+    Holder_make_empty(game, self + 0x160u);
+    Holder_make_empty(game, self + 0x164u);
+    Holder_make_empty(game, self + 0x168u);
+    Holder_make_empty(game, self + 0x16Cu);
 
     local_4 = 256.0f;
     local_0 = 24.0f;
@@ -261,7 +261,7 @@ GT_FUNCTION(0x089A5DD0u, func_089A5DD0, Word, (Game &game, Ptr<Object_08968668> 
     self->f38 = methods_08CBAF78;
     self->f120 = 0u;
     self->f124 = 0u;
-    func_08B85EB8(game, self + 0x128u, text_08CA4F10, frame.at(0u));
+    String_from_text(game, self + 0x128u, text_08CA4F10, frame.at(0u));
 
     u32 mode = with_bit_field(word(game, self + 0x138u), 0u, 0u, 4u) | 0x10u;
     mode = with_bit_field(mode, 0u, 5u, 2u);

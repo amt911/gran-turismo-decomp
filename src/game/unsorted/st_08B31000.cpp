@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B31000u, func_08B31000, Word, (Game &game, Ptr<Object_08B2F44C> 
     put(game, frame.at(0x11Cu), word(game, object + 0xA4u));
     put(game, frame.at(0x114u), length);
     put(game, frame.at(0x118u), word(game, object + 0xA0u));
-    func_08B7C830(game, frame.at(0x128u), address_of(object->f1C), 0x80u);
+    libc_strncpy(game, frame.at(0x128u), address_of(object->f1C), 0x80u);
     const u64 stamp = func_08B2E05C(game);
     const u32 stamp_low = static_cast<u32>(stamp);
     const u32 stamp_high = static_cast<u32>(stamp >> 32);

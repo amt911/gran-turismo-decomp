@@ -128,7 +128,7 @@ GT_FUNCTION(0x08B1E998u, func_08B1E998, Word, (Game &game, Ptr<Object_08B1E998> 
     {
         GT_FRAME(0x10u);
         const u32 inner = self->f8;
-        if (inner != 0u) func_08B61FC0(game, inner);
+        if (inner != 0u) operator_delete_array(game, inner);
         object = self->f0;
     }
     if (object == 0u) {

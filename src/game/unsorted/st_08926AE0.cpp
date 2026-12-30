@@ -269,15 +269,15 @@ GT_FUNCTION(0x0892BE4Cu, func_0892BE4C, Void, (Game &game, Ptr<Object_0892B974> 
     GT_FRAME(0x20u);
     func_08B225FC(game, pointer_cast<Object_08B21A98>(object));
     object->f0 = methods_08CC6740;
-    const Ptr<Object_0892BB9C_record> state = static_cast<u32>(func_08B62344(game, 0x9Cu));
+    const Ptr<Object_0892BB9C_record> state = static_cast<u32>(operator_new(game, 0x9Cu));
     func_0892991C(game, address_of(state->f4));
     func_0892B758(game, address_of(state->f78));
     state->f90.f0 = 0u;
     state->f90.f4 = 0u;
     object->f260.f0 = state;
-    if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         *shared = methods_08CC6768;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     const Ptr<Object_0892BB9C_record> block = object->f260.f0;
     object->f260.f4 = shared;
@@ -292,9 +292,9 @@ GT_FUNCTION(0x0892BE4Cu, func_0892BE4C, Void, (Game &game, Ptr<Object_0892B974> 
 // 0x08CF297C, copies it rearranged into a2 and answers 1; otherwise 0.
 GT_FUNCTION(0x08930338u, func_08930338, Word, (Game &game, u32 name_low, u32 name_high, Ptr<Object_08930338_2> out)) {
     GT_FRAME(0x70u);
-    u32 list = func_089363FC(game);
+    u32 list = SpecDB_instance(game);
     const u32 found = func_0893656C(game, list, 0u, name_low, name_high);
-    list = func_089363FC(game);
+    list = SpecDB_instance(game);
     const u32 key = func_08936578(game, list, 0u, name_low, name_high);
     if (found != 0u || func_08938CB4(game, g_08CF297C, key, frame.at(0u)) == 0u) {
         return 0u;
@@ -315,30 +315,30 @@ GT_FUNCTION(0x08930338u, func_08930338, Word, (Game &game, u32 name_low, u32 nam
 GT_FUNCTION(0x08930918u, func_08930918, Word, (Game &game, Ptr<Object_08838DA8_1> object)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_0880D054_2, local_18, 0x18u);
-    Ptr<Object_089364AC> list = func_089363FC(game);
+    Ptr<Object_089364AC> list = SpecDB_instance(game);
     u64 id = func_089364AC(game, list, object, 0u);
     u32 low = static_cast<u32>(id);
     u32 high = static_cast<u32>(id >> 32);
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-        list = func_089363FC(game);
+        list = SpecDB_instance(game);
         id = func_089364AC(game, list, object, 0x26u);
         low = static_cast<u32>(id);
         high = static_cast<u32>(id >> 32);
         if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
             return 0u;
         }
-        list = func_089363FC(game);
+        list = SpecDB_instance(game);
         if (func_089368DC(game, list, 0u, low, high) == 0u) {
             return 0u;
         }
-        list = func_089363FC(game);
+        list = SpecDB_instance(game);
         func_08936584(game, list, 0u, low, high, frame.at(0u));
         low = word(game, frame.at(0u));
         high = word(game, frame.at(4u));
     }
-    list = func_089363FC(game);
+    list = SpecDB_instance(game);
     func_08936584(game, list, 0u, low, high, &local_18);
-    list = func_089363FC(game);
+    list = SpecDB_instance(game);
     return func_089365F8(game, list, 0u, low, high);
 }
 
@@ -351,12 +351,12 @@ GT_FUNCTION(0x089310A0u, func_089310A0, Word, (Game &game, u32 object, u32 index
         if (count < 0 || signed_of(index) >= count) {
             return 0xFFFFFFFFu;
         }
-        const Ptr<Object_089366EC> list = func_089363FC(game);
+        const Ptr<Object_089366EC> list = SpecDB_instance(game);
         const Ptr<Object_089310A0_record> record = func_089366EC(game, list, object);
         const Ptr<Object_089310A0_table> table = record->f4;
         const Ptr<Object_089310A0_strings> strings = address_of(table->f10[table->f4]);
         const u32 offset = word(game, table + index * 8u + 0x10u);
-        func_08B7C830(game, buffer, address_of(strings->f2[offset]), size);
+        libc_strncpy(game, buffer, address_of(strings->f2[offset]), size);
         put8(game, buffer + size - 1u, 0u);
     }
     return gt_libc_strlen(game, buffer);
@@ -365,7 +365,7 @@ GT_FUNCTION(0x089310A0u, func_089310A0, Word, (Game &game, u32 object, u32 index
 // Gets the 64-bit id of a1 (0x089364AC, mode 0x23) and answers what 0x08931D70(a0, -1, id) says; 0 when there is no id.
 GT_FUNCTION(0x08931E54u, func_08931E54, Word, (Game &game, Ptr<Object_08838DA8> object, Ptr<Object_08838DA8_1> name)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089364AC> list = func_089363FC(game);
+    const Ptr<Object_089364AC> list = SpecDB_instance(game);
     const u64 id = func_089364AC(game, list, name, 0x23u);
     const u32 low = static_cast<u32>(id);
     const u32 high = static_cast<u32>(id >> 32);
@@ -381,11 +381,11 @@ GT_FUNCTION(0x08933FB8u, func_08933FB8, Word, (Game &game, Ptr<Object_0892C9F0> 
     GT_FRAME(0x30u);
     const u32 low = word(game, object + 0xD8u);
     const u32 high = word(game, object + 0xDCu);
-    Ptr<Object_089364AC> list = func_089363FC(game);
+    Ptr<Object_089364AC> list = SpecDB_instance(game);
     if (func_089368DC(game, list, 0u, low, high) == 0u) {
         return 0u;
     }
-    list = func_089363FC(game);
+    list = SpecDB_instance(game);
     func_08936584(game, list, 0u, low, high, frame.at(0u));
     const u32 first_bytes[4] = {7u, 0xDu, 0x12u, 0x18u};
     const u32 second_bytes[4] = {4u, 0xAu, 0xFu, 0x15u};

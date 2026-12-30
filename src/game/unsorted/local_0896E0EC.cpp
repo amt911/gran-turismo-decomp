@@ -35,7 +35,7 @@ u32 vector_property_t4065(Game &game, u32 out, u32 receiver, u32 mode, u32 sourc
         if (object == 0u) gt_core_null_object_check(game);
         visible.set(4u, address_of(array_ref));
         read(game, values, object);
-        func_08A98C1C(game, &array_ref, 4u);
+        ArrayObject_make(game, &array_ref, 4u);
         for (u32 i = 0u; i < 4u; ++i) {
             const u32 array = array_ref;
             const float value = float_at(game, values + i * 4u);

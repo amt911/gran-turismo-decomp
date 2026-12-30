@@ -37,14 +37,14 @@ GT_FUNCTION(0x08C4C6A4u, func_08C4C6A4, Void, (Game &game, Ptr<u32>, Ptr<Object_
         for (const u32 offset : {0x104u, 0x108u, 0x10Cu}) {
             const u32 handle = word(game, object + offset);
             if (handle == 0u) continue;
-            func_08B64654(game, handle);
+            operator_delete(game, handle);
             put(game, object + offset, 0u);
         }
         func_08B44818(game, address_of(object->f9770));
         func_08B2FF20(game, address_of(object->f120));
         func_08B088AC(game, address_of(object->f100));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Reinitialises the object at a0: stores the 0x08CD93D8 vtable, calls 0x08C4F124(+8, +0xC, sp), frees +8 with guest::free
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C5068Cu, func_08C5068C, Void, (Game &game, Ptr<Object_08C5068C> 
             if (count == 0u) call_virtual(game, owner, 4u, {owner});
         }
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Sets the vtable 0x08CDA8F8 on the object at a0; when its +4 owner is set, drops the owner's count at +4 by one and, if
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08C506E8u, func_08C506E8, Void, (Game &game, Ptr<Object_08C5060C> 
             if (count == 0u) call_virtual(game, owner, 4u, {owner});
         }
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Sets the vtable 0x08CDA8F8 on the object at a0; when its +4 owner is set, drops the owner's count at +4 by one and, if
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08C50C70u, func_08C50C70, Void, (Game &game, Ptr<Object_08B39804> 
             if (count == 0u) call_virtual(game, owner, 4u, {owner});
         }
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Stores the vtable 0x08CDA8F8 at a0; when the +4 owner of a0 is set, decrements the owner's count at +4 and, if it reaches
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08C50D4Cu, func_08C50D4C, Void, (Game &game, Ptr<Object_08C5068C> 
             if (count == 0u) call_virtual(game, owner, 4u, {owner});
         }
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

@@ -80,7 +80,7 @@ GT_FUNCTION(0x08C64D48u, func_08C64D48, DoubleWord, (Game &game, Ptr<Object_08C5
     const u32 header = text - 0xCu;
     put(game, stack.at(8u), low);
     put(game, stack.at(0xCu), high);
-    if (header != empty_header && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, header);
+    if (header != empty_header && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, header);
     const u32 result_low = word(game, stack.at(8u));
     return pair(result_low, word(game, stack.at(0xCu)));
 }
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08C65F04u, func_08C65F04, DoubleWord, (Game &game, Ptr<Object_08C5
         const u32 header = data - 0xCu;
         low_word_before(game, &g_08D77498);
         if (header != &g_08D77498) {
-            if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+            if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
                 func_08C74884(game, header);
             }
         }
@@ -177,12 +177,12 @@ GT_FUNCTION(0x08C67404u, func_08C67404, DoubleWord, (Game &game, Ptr<Object_08C5
     put(game, base + 0x14u, stream);
     put(game, base + 0x10u, failed);
 
-    const u32 index = func_08B5C2B0(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_08D77484);
     const Ptr<Object_08C67404_slot> slot = format->f6C.f0->fC + index * 4u;
     Ptr<Object_08C67404_cache> cache = slot->f0;
     if (cache == 0u) {
         const Ptr<Object_08B64C80> locale = address_of(format->f6C);
-        const Ptr<Object_08C595BC> created = static_cast<u32>(func_08B62344(game, 0x68u));
+        const Ptr<Object_08C595BC> created = static_cast<u32>(operator_new(game, 0x68u));
         created->f0 = methods_08CDBAD8;
         created->f4 = 0u;
         created->f8 = 0u;

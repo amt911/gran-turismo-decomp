@@ -47,7 +47,7 @@ GT_FUNCTION(0x08A53814u, STStructure_define, Void, (Game &game, u32, u32 self, u
         const u32 count = call_virtual(game, count_object, natives::kToInt, {count_object}).v0;
         func_08A535A4(game, structure, symbol, &type, count, 0u);
     }
-    func_08A69D68(game, symbol);
+    Symbol_release(game, symbol);
     gt_core_holder_destroy(game, structure_holder);
     gt_core_holder_destroy(game, &type);
 }

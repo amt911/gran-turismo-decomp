@@ -43,13 +43,13 @@ void destroy_then_delete_2b1c(Game &game, u32 self) {
     local_0 = kept_s0;
     put(game, self, methods_08CC4310);
     u32 inner = word(game, self + 4u);
-    func_08B34888(game, inner);
+    RecursiveLock_acquire(game, inner);
     if (word(game, inner + 0x2Cu) != 0u && u8_at(game, inner + 0x30u) == 0u) {
         put8(game, inner + 0x30u, 1u);
         func_08B34B2C(game, inner);
         put8(game, inner + 0x30u, 0u);
     }
-    func_08B34B24(game, inner);
+    RecursiveLock_release(game, inner);
     func_08BBC0A0(game, self + 0x540u);
     release_refcounted(game, word(game, self + 0x53Cu));
     const u32 owned = word(game, self + 0x52Cu);
@@ -69,9 +69,9 @@ void destroy_then_delete_2b1c(Game &game, u32 self) {
     release_refcounted(game, word(game, self + 0x0Cu));
     // (the object at +4 is only loaded again below, not released)
     inner = word(game, self + 4u);
-    func_08B34888(game, inner);
+    RecursiveLock_acquire(game, inner);
     if (word(game, inner + 0x2Cu) == 0u) {
-        func_08B34B24(game, inner);
+        RecursiveLock_release(game, inner);
         const u32 owner = word(game, inner + 0x38u);
         if (owner != 0u) {
             call_virtual(game, owner, 0u, {owner, word(game, inner + 0x34u)});
@@ -79,7 +79,7 @@ void destroy_then_delete_2b1c(Game &game, u32 self) {
             put(game, inner + 0x34u, 0u);
         }
         func_08B28BE0(game);
-        func_08B64654(game, inner);
+        operator_delete(game, inner);
     } else {
         put(game, inner + 0x2Cu, word(game, inner + 0x2Cu) - 1u);
         u32 first = 0u;
@@ -94,12 +94,12 @@ void destroy_then_delete_2b1c(Game &game, u32 self) {
             }
             if (u8_at(game, inner + 0x30u) != 0u) func_08B34C1C(game, inner);
         }
-        func_08B34B24(game, inner);
+        RecursiveLock_release(game, inner);
         if (first != 0u) call_virtual(game, first, 8u, {first});
         if (second != 0u) call_virtual(game, second, 0u, {second, first});
     }
     frame.close();
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace

@@ -58,7 +58,7 @@ GT_FUNCTION(0x08C75840u, func_08C75840, Void, (Game &game, Ptr<Object_08C75840> 
     const Ptr<Object_0880D054_2> block = func_08C74458(game, data - 0xCu, frame.at(0u), wanted - length);
     const Ptr<Object_08C75840_header> header = string->f0 - 0xCu;
     if (header != &g_08D77498) {
-        if (signed_of(func_08B60804(game, address_of(header->f8), 0xFFFFFFFFu)) <= 0) {
+        if (signed_of(exchange_and_add(game, address_of(header->f8), 0xFFFFFFFFu)) <= 0) {
             func_08C74884(game, header);
         }
     }

@@ -31,8 +31,8 @@ void release_string(Game &game, u32 slot) {
     const u32 text = word(game, slot);
     const u32 rep = text - 0xCu;
     if (rep == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, rep);
 }
 // The object a holder points to; a null one is reported first.
 u32 checked_object(Game &game, u32 holder) {

@@ -101,7 +101,7 @@ GT_FUNCTION(0x0888F558u, func_0888F558, Void, (Game &game, u32 stream_in, Ptr<Ob
     out->f18 = 0u;
     out->f1C = 0u;
     const Ptr<u8> name = func_08936410(game);
-    func_08B7C830(game, address_of(out->f20), name, 0x40u);
+    libc_strncpy(game, address_of(out->f20), name, 0x40u);
     {
         const Ptr<Object_0888F558_object> object = get(0x44u);
         const u32 end = big_endian(object->f4);

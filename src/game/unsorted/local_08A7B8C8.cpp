@@ -41,8 +41,8 @@ void release_string(Game &game, u32 slot, u32 scratch) {
     if (block == &g_08D74FD0) {
         return;
     }
-    if (signed_of(func_08B60804(game, pointer - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, block);
+    if (signed_of(exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, block);
 }
 
 void walk_children(Game &game, u32 self, u32 visitor, const Frame &frame, const ChildWalk &k) {

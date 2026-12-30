@@ -44,7 +44,7 @@ u32 row_update(Game &game, Lookup lookup, u32 offset, u32 holder, u32 key, u32 m
     const u32 from = text + 0x20u;
     const u32 to = row + offset;
     if (from != to) {
-        func_089641C4(game, to, from);
+        Vector4_assign(game, to, from);
         put(game, to + 0x10u, word(game, from + 0x10u));
     }
     gt_core_holder_destroy(game, &found);

@@ -35,6 +35,14 @@ class Definition:
     parameters: tuple[tuple[str, str], ...]  # type and name, without the Game
 
 
+def with_marked(text: str, mark: str, block: str) -> str:
+    """The text with the block in place of the lines that carry the mark: where the first one was, or at the end. Each table keeps its place in
+    config/symbol_addrs.txt, so writing one of them does not move the lines of another."""
+    lines = text.splitlines(keepends=True)
+    first = next((i for i, line in enumerate(lines) if mark in line), len(lines))
+    return "".join(lines[:first]) + block + "".join(line for line in lines[first:] if mark not in line)
+
+
 def parameters(text: str) -> tuple[tuple[str, str], ...]:
     """Type and name of each one. One without a name, which the body does not use, gets that of its register: a0.., f0.."""
     first, *rest = (" ".join(p.split()) for p in text.strip("()").split(","))

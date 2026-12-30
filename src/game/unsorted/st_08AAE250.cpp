@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AB3034u, func_08AB3034, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 method = table->f108;  // read before the formatting call
-    func_08B85EB8(game, text, text_08CB3BD8, frame.at(1u));
+    String_from_text(game, text, text_08CB3BD8, frame.at(1u));
     call_address(game, method, {self, text});
     release_string_r23(game.rt, game.ctx, word(game, text), frame.at(0u));
     const Ptr<Object_08808D54> handle = func_08A70C44(game);
@@ -144,11 +144,11 @@ GT_FUNCTION(0x08ABA6A4u, func_08ABA6A4, Word, (Game &game, u32 selector, u32 val
             func_08C3C230(game, &g_08CFFA70, text_08CB432C, 4u);
             func_08C3C1B4(game, pointer_cast<Object_08C3C1B4>(&g_08CFFA54));
         }
-        return func_08B28DCC(game, &g_08CFFA2C);
+        return LightMutex_create(game, &g_08CFFA2C);
     }
     {
         GT_FRAME(0x10u);
-        func_08B28DC4(game, &g_08CFFA2C);
+        LightMutex_delete_mutex(game, &g_08CFFA2C);
         func_08C3C274(game, pointer_cast<Object_08C3C1B4>(&g_08CFFA54));
     }
     return func_08C3C284(game, &g_08CFFA70);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08ABA6A4u, func_08ABA6A4, Word, (Game &game, u32 selector, u32 val
 // address at 0x08CFFB24.
 GT_FUNCTION(0x08ABDCBCu, func_08ABDCBC, Void, (Game &game, Ptr<u8> self)) {
     GT_FRAME(0x10u);
-    func_08B7C830(game, table_08CFFB2C, self, 0x10u);
+    libc_strncpy(game, table_08CFFB2C, self, 0x10u);
     g_08CFFB24 = table_08CFFB2C;
 }
 

@@ -91,10 +91,10 @@ GT_FUNCTION(0x089C8B14u, func_089C8B14, Word, (Game &game, Ptr<Object_089C8B14> 
     } else {
         const u32 found = word(game, frame.at(0x30u));
         func_08C00AD4(game, pointer_cast<Object_08A44424>(&local_4), found, word(game, frame.at(0x20u)), frame.at(2u));
-        func_08B855E0(game, frame.at(8u), &local_4);
+        String_assign(game, frame.at(8u), &local_4);
         release_text_778(game.rt, game.ctx, local_4, frame.at(1u));
         gt_libc_free(game, found);
-        func_08B88F44(game, pointer_cast<Object_08B88F44>(result), frame.at(8u));
+        String_copy(game, pointer_cast<Object_08B88F44>(result), frame.at(8u));
     }
     release_text_778(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(0u));
     return result;

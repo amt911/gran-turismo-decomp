@@ -24,7 +24,7 @@ void destroy_node_owner(Game &game, u32 object) {
         func_08B1A174(game, node);
         release_block(game, word(game, node + 0x14u));
         func_08B34DA0(game);
-        func_08B64654(game, node);
+        operator_delete(game, node);
     }
     func_08B34DA0(game);
     func_08B34DA0(game);

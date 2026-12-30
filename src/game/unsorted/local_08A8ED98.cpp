@@ -40,8 +40,8 @@ void teardown_chain(Game &game, u32 self) {
     const u32 list = word(game, self + 0x74u);
     const u32 node = list - 0xCu;
     if (node != &g_08D74FD0) {
-        const u32 r = func_08B60804(game, list - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(r) <= 0) func_08B8542C(game, node);
+        const u32 r = exchange_and_add(game, list - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(r) <= 0) String_free_block(game, node);
     }
 
     func_08C2AB00(game, self + 0x6Cu);
@@ -55,7 +55,7 @@ void teardown_chain(Game &game, u32 self) {
     const u32 last = word(game, self + 0x4Cu);
     if (first_after != 0u) {
         const u32 bytes = static_cast<u32>(static_cast<s32>(last - first_after) >> 2) << 2;  // a0 is re-read after the call
-        func_08A5BC54(game, first_after);
+        free_memory(game, first_after);
     }
     func_08C2B458(game, self + 0x3Cu);
     func_08C2B458(game, self + 0x34u);
@@ -70,10 +70,10 @@ void teardown_chain(Game &game, u32 self) {
     const u32 head_first = word(game, self + 0x14u);
     if (head_first != 0u) {
         const u32 bytes = static_cast<u32>(static_cast<s32>(word(game, self + 0x1Cu) - head_first) >> 2) << 2;
-        func_08A5BC54(game, head_first);
+        free_memory(game, head_first);
     }
-    func_08A780B0(game, self);
-    func_08A5BC54(game, self);
+    SlotObject_destroy(game, self);
+    free_memory(game, self);
 }
 
 } // namespace

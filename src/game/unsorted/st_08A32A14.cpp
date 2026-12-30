@@ -109,10 +109,10 @@ GT_FUNCTION(0x08A34788u, func_08A34788, Word, (Game &game, u32 holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    const Ptr<Object_08A34280> object = func_08A5BC20(game, 0x24u, 4u);
+    const Ptr<Object_08A34280> object = allocate_memory(game, 0x24u, 4u);
     func_08A342CC(game, object);
     local_0 = object;
-    func_08A76AB4(game, &temporary, address_of(local_0));
+    Holder_copy(game, &temporary, address_of(local_0));
     if (holder != address_of(temporary)) gt_core_holder_reset(game, holder, temporary);
     return gt_core_holder_destroy(game, &temporary);
 }
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A34BACu, func_08A34BAC, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
     const u32 set_text = table->f108;
-    func_08B85EB8(game, &text, text_08CACE80, frame.at(1u));
+    String_from_text(game, &text, text_08CACE80, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});
     release_text_363(game.rt, game.ctx, address_of(text), frame.at(0u));
     install_handle_363(game.rt, game.ctx, object);
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08A3533Cu, func_08A3533C, Void, (Game &game, Ptr<Object_08A3533C> 
 // Constructor of the object in argument 0: base part, table 0x08CCE588, two members at +0x14 / +0x18, one at +0x1C, then 0 and 1.0.
 GT_FUNCTION(0x08A35594u, func_08A35594, Void, (Game &game, Ptr<Object_08A34DBC> object)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     const Ptr<u32> first_member = address_of(object->f14);
     object->f0 = methods_08CCE588;
     func_08A3AB20(game, first_member);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08A37258u, func_08A37258, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
     const u32 set_text = table->f108;
-    func_08B85EB8(game, &text, text_08CAD0CC, frame.at(1u));
+    String_from_text(game, &text, text_08CAD0CC, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});
     release_text_363(game.rt, game.ctx, address_of(text), frame.at(0u));
     install_handle_363(game.rt, game.ctx, object);

@@ -51,15 +51,15 @@ u32 release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base)
     if (rep == empty) {
         return empty;  // the original compares the rep with v0 = the empty rep, which a Word caller returns (synthetic cases)
     }
-    if (signed_of((result = func_08B60804(game, text - 4u, 0xFFFFFFFFu))) > 0) return result;
+    if (signed_of((result = exchange_and_add(game, text - 4u, 0xFFFFFFFFu))) > 0) return result;
     return call_address(game, release, {rep, frame_base}).v0;
 }
 
-// The shared body of func_0883C988 / func_0883CCC8 (target, count, args): nothing when count <= 0. A frame record
+// The shared body of MSpecDB_getCarCatalogPsRpm / MSpecDB_getCarCatalogTqRpm (target, count, args): nothing when count <= 0. A frame record
 // (func_0893600C; ended by func_08932448) is filled by func_08935B10(record, .., func_0883B848(args) as 64 bits); its name
 // `getter`(record) becomes the text: the 4 bytes at 0x08C9C45C when the name is 0x08C9C460, otherwise the name formatted
-// by func_08B3767C into a 0x80-byte buffer with 0x08C9C478, or with 0x08C9C470 and func_08B48CFC(0x08D6950C) when count is
-// 1 or args->+4's virtual slot 0x3C is nonzero (func_08A5BB7C(0x08C9BD48) for a null object); func_08A6D2D4(temp,
+// by gt_libc_snprintf into a 0x80-byte buffer with 0x08C9C478, or with 0x08C9C470 and UnitSystem_get_unit_of_rpm(0x08D6950C) when count is
+// 1 or args->+4's virtual slot 0x3C is nonzero (gt_core_null_object_check(0x08C9BD48) for a null object); StringObject_make(temp,
 // &string) of it builds a value object that goes to target.
 void record_name(Game &game, u32 target, u32 count, u32 args, u32 getter) {
     if (signed_of(count) <= 0) return;
@@ -89,8 +89,8 @@ void record_name(Game &game, u32 target, u32 count, u32 args, u32 getter) {
     }
     GT_LOCAL(Object_08B85EB8, text, 4u);
     GT_LOCAL(u32, temporary, 8u);
-    func_08B85EB8(game, &text, buffer, frame.at(1u));
-    func_08A6D2D4(game, &temporary, pointer_cast<u32>(&text));
+    String_from_text(game, &text, buffer, frame.at(1u));
+    StringObject_make(game, &temporary, pointer_cast<u32>(&text));
     {
         if (target != address_of(temporary)) gt_core_holder_reset(game, target, temporary);
         gt_core_holder_destroy(game, &temporary);
@@ -101,32 +101,32 @@ void record_name(Game &game, u32 target, u32 count, u32 args, u32 getter) {
 
 } // namespace
 
-// func_0883C988(target, count, args): record_name with func_0893628C.
+// MSpecDB_getCarCatalogPsRpm(target, count, args): record_name with func_0893628C.
 GT_FUNCTION(0x0883C988u, MSpecDB_getCarCatalogPsRpm, Void, (Game &game, u32 target, u32 count, u32 args)) {
     record_name(game, target, count, args, 0x0893628Cu);
 }
 
-// func_0883CCC8(target, count, args): record_name with func_089362D8.
+// MSpecDB_getCarCatalogTqRpm(target, count, args): record_name with func_089362D8.
 GT_FUNCTION(0x0883CCC8u, MSpecDB_getCarCatalogTqRpm, Void, (Game &game, u32 target, u32 count, u32 args)) {
     record_name(game, target, count, args, 0x089362D8u);
 }
 
-// func_08877B68(self): a tokenizer over a string at frame +0x14 (func_08AB85F0) gives a name (func_08AB856C) and then float
+// func_08877B68(self): a tokenizer over a string at frame +0x14 (Tokenizer_start) gives a name (Tokenizer_next_word) and then float
 // tokens (func_08B77BF4 to double, func_08B71EC8 to float) collected in a frame vector<float> (inline, or func_08B9A5C4
 // when full). When the tokenizer counted at least 2 tokens, func_0887CCA8(func_0886AFA8(self->+0) + 4, count, floats,
-// name) takes them. The vector is destroyed (func_08B9A574) and freed (func_08B35254), and the string released.
+// name) takes them. The vector is destroyed (func_08B9A574) and freed (gt_libc_free), and the string released.
 GT_FUNCTION(0x08877B68u, func_08877B68, Void, (Game &game, Ptr<Object_08877B68> self, u32 text)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_088755E4_2, tokens, 0x14u);
     const u32 floats = frame.at(8u);
     GT_LOCAL(Object_08B9A5C4_2, scratch, 4u);
-    func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&tokens), text);
-    const Ptr<s8> name = func_08AB856C(game, &tokens);
+    Tokenizer_start(game, pointer_cast<Object_08AB85F0>(&tokens), text);
+    const Ptr<s8> name = Tokenizer_next_word(game, &tokens);
     put(game, floats, 0u);
     put(game, floats + 4u, 0u);
     put(game, floats + 8u, 0u);
     for (;;) {
-        const Ptr<u8> token = func_08AB856C(game, &tokens);
+        const Ptr<u8> token = Tokenizer_next_word(game, &tokens);
         if (token == 0u || static_cast<u32>(static_cast<s32>(static_cast<s8>(*token))) == 0u) break;
         const u64 both = func_08B77BF4(game, token);
         const u32 low = static_cast<u32>(both);
@@ -157,15 +157,15 @@ GT_FUNCTION(0x08877B68u, func_08877B68, Void, (Game &game, Ptr<Object_08877B68> 
 
 // func_0897F1D8(self, text): under the lock at 0x08CF4100 the string self->+0x1E4 + 8 is replaced by text (cleared through
 // a swap with an empty temporary, func_08BEEF60, when text is empty; otherwise assigned by func_08B8A4C0(.., text,
-// strlen)), comparing old and new (func_08B36170 over the shorter length, then the length difference); func_0897E2E0(self)
-// runs after the unlock when they differ. The old copy (func_08B88F44) is released.
+// strlen)), comparing old and new (gt_libc_memcmp over the shorter length, then the length difference); func_0897E2E0(self)
+// runs after the unlock when they differ. The old copy (String_copy) is released.
 GT_FUNCTION(0x0897F1D8u, func_0897F1D8, Void, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_0897F1D8_1> holder)) {
     constexpr u32 kLockWord = &g_08CF4100;
     constexpr u32 kEmpty = &g_08D74FD0;
     GT_FRAME(0x40u);
     const u32 old = frame.at(8u);
     gt_libc_page_heap_heap_lock(game, kLockWord);
-    func_08B88F44(game, old, self->f1E4 + 8u);
+    String_copy(game, old, self->f1E4 + 8u);
     const Ptr<u8> text = holder->f0;
     if (word(game, text - 0xCu) == 0u) {
         const u32 empty = frame.at(4u);
@@ -194,7 +194,7 @@ GT_FUNCTION(0x0897F1D8u, func_0897F1D8, Void, (Game &game, Ptr<Object_0897E2E0> 
 // func_089C9024(self, key, value): under the lock 0x08CF4E98, formats "key / func_08B49634(0x08D69524) / value" with the
 // pattern 0x08CA6664 and walks the string-keyed tree self+0x48 for the first node whose key contains it
 // (func_08C008DC(key, text, -1, length) != -1). That node's value object gets func_089F0AFC, and the node is unlinked
-// (func_08B5F444), its value and key released, freed (func_08A5BC54(node, 0x18, 4)) and the count self+0x5C lowered.
+// (func_08B5F444), its value and key released, freed (free_memory(node, 0x18, 4)) and the count self+0x5C lowered.
 GT_FUNCTION(0x089C9024u, func_089C9024, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<u32> key, Ptr<u32> value)) {
     GT_FRAME(0xB0u);
     const Ptr<Object_089C9024_tree> tree = self + 0x48u;
@@ -205,7 +205,7 @@ GT_FUNCTION(0x089C9024u, func_089C9024, Void, (Game &game, Ptr<Object_0881B068> 
     const u32 stamp = func_08B49634(game, g_08D69524->f0);
     gt_libc_snprintf(game, address_of(text), 0x80u, text_08CA6664, u32(*key), stamp, u32(*value));
     for (Ptr<Object_08B5F174> node = tree->fC; node != header;) {
-        func_08B88F44(game, pointer_cast<Object_08B88F44>(&name), node + 0x10u);
+        String_copy(game, pointer_cast<Object_08B88F44>(&name), node + 0x10u);
         const u32 length = gt_libc_strlen(game, address_of(text));
         if (func_08C008DC(game, &name, &text, 0xFFFFFFFFu, length) == 0xFFFFFFFFu) {
             node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
@@ -220,7 +220,7 @@ GT_FUNCTION(0x089C9024u, func_089C9024, Void, (Game &game, Ptr<Object_0881B068> 
         const Ptr<Object_089C9024_removed> removed = func_08B5F444(game, node, header);
         gt_core_holder_destroy(game, address_of(removed->f14));
         release_string(game, removed + 0x10u, &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
-        func_08A5BC54(game, removed);
+        free_memory(game, removed);
         tree->f14 -= 1u;
         gt_core_holder_destroy(game, &name.f0);
         break;
@@ -254,8 +254,8 @@ GT_FUNCTION(0x089EF570u, func_089EF570, Void, (Game &game, u32 target, u32 secon
     const u32 name = func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF586C), record->f230);
     GT_LOCAL(Object_08B85EB8, text, 8u);
     GT_LOCAL(u32, temporary, 0xCu);
-    func_08B85EB8(game, &text, name, frame.at(2u));
-    func_08A6D2D4(game, &temporary, pointer_cast<u32>(&text));
+    String_from_text(game, &text, name, frame.at(2u));
+    StringObject_make(game, &temporary, pointer_cast<u32>(&text));
     {
         if (target != address_of(temporary)) gt_core_holder_reset(game, target, temporary);
         gt_core_holder_destroy(game, &temporary);
@@ -265,9 +265,9 @@ GT_FUNCTION(0x089EF570u, func_089EF570, Void, (Game &game, u32 target, u32 secon
 }
 
 // func_089EF70C(target, a1, count, args): a script property of the record r, the word of the value object func_089EE140
-// fills (func_08A5BB7C(0x08CA7EB4) when 0; destroyed after): with count > 0, r->+0x22C = func_08B20A54(0x08CF5874, the
-// string args->+0's virtual slot 0xC fills, -1) (func_08A5BB7C(0x08CA7E0C) first for a null object; the string is
-// released after); otherwise func_08A6D2D4(temp, &string of func_08B20968(0x08CF5874, r->+0x22C)) builds a value object
+// fills (gt_core_null_object_check(0x08CA7EB4) when 0; destroyed after): with count > 0, r->+0x22C = func_08B20A54(0x08CF5874, the
+// string args->+0's virtual slot 0xC fills, -1) (gt_core_null_object_check(0x08CA7E0C) first for a null object; the string is
+// released after); otherwise StringObject_make(temp, &string of func_08B20968(0x08CF5874, r->+0x22C)) builds a value object
 // that goes to target.
 GT_FUNCTION(0x089EF70Cu, func_089EF70C, Void, (Game &game, u32 target, u32 second, u32 count, Ptr<Object_089EF70C_3> args)) {
     GT_FRAME(0x40u);
@@ -294,8 +294,8 @@ GT_FUNCTION(0x089EF70Cu, func_089EF70C, Void, (Game &game, u32 target, u32 secon
     const u32 name = func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF5874), record->f22C);
     GT_LOCAL(Object_08B85EB8, text, 8u);
     GT_LOCAL(u32, temporary, 0xCu);
-    func_08B85EB8(game, &text, name, frame.at(2u));
-    func_08A6D2D4(game, &temporary, pointer_cast<u32>(&text));
+    String_from_text(game, &text, name, frame.at(2u));
+    StringObject_make(game, &temporary, pointer_cast<u32>(&text));
     {
         if (target != address_of(temporary)) gt_core_holder_reset(game, target, temporary);
         gt_core_holder_destroy(game, &temporary);
@@ -306,8 +306,8 @@ GT_FUNCTION(0x089EF70Cu, func_089EF70C, Void, (Game &game, u32 target, u32 secon
 
 // func_08B8634C(self, position, removed, inserted): the libstdc++ copy-on-write string _M_mutate: the gap at position
 // changes from `removed` to `inserted` bytes. When the new length exceeds the capacity or the rep is shared, a new rep
-// (func_08B8543C(length, capacity, frame)) gets the head and the tail copied (one byte inline, else func_08B79A88), the old
-// rep is released and replaces it; otherwise the tail moves in place (one byte inline, else func_08B79BAC). The rep's
+// (func_08B8543C(length, capacity, frame)) gets the head and the tail copied (one byte inline, else gt_libc_memcpy), the old
+// rep is released and replaces it; otherwise the tail moves in place (one byte inline, else gt_libc_memmove). The rep's
 // count becomes 0, its length the new one, and a terminator is written.
 GT_FUNCTION(0x08B8634Cu, func_08B8634C, Word, (Game &game, Ptr<Object_08B8634C> self, u32 position, u32 removed, u32 inserted)) {
     GT_FRAME(0x30u);

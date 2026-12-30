@@ -195,7 +195,7 @@ GT_FUNCTION(0x088E8184u, func_088E8184, Void, (Game &game, Ptr<Object_088E8184> 
         u32 busy = object->f11;
         holder = object->fC;
         while (busy != 0u) {
-            func_08B2E2B8(game, 0x3E8u);
+            sleep_microseconds(game, 0x3E8u);
             busy = object->f11;
         }
         object->f2D8 = 0xFFFFFFFFu;
@@ -265,8 +265,8 @@ GT_FUNCTION(0x088E90F0u, func_088E90F0, Void, (Game &game, Ptr<Object_088E90F0> 
     object->f2A0 = 0xFFu;
     object->f2A1 = 0u;
     object->f2A2 = 0u;
-    const Ptr<Object_088E90F0_block> block = static_cast<u32>(func_08B62344(game, 0x3Cu));
-    func_08B28D34(game, address_of(block->f0));
+    const Ptr<Object_088E90F0_block> block = static_cast<u32>(operator_new(game, 0x3Cu));
+    RecursiveLock_reset(game, address_of(block->f0));
     block->f0.f2C.f0 = 0u;
     put8(game, block + 0x30u, 0u);
     block->f0.f2C.f8.f0 = 0u;

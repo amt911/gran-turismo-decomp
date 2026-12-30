@@ -36,8 +36,8 @@ inline void release_string(Game &game, u32 text) {
     constexpr u32 kHead = 0xCu;  // length, capacity, count, then the characters
     constexpr u32 kEmpty = &g_08D74FD0;
     if (text - kHead == kEmpty) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, text - kHead);
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, text - kHead);
 }
 
 // *out = the object that `made` holds, and `made` lets go of it.
@@ -65,7 +65,7 @@ inline void return_long(Game &game, u32 out, u32 made, u32 low, u32 high) {
 }
 // From a std::string, which stays as it is.
 inline void return_string(Game &game, u32 out, u32 made, u32 string) {
-    func_08A6D2D4(game, made, string);
+    StringObject_make(game, made, string);
     hand_back(game, out, made);
 }
 

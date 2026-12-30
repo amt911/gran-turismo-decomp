@@ -19,7 +19,7 @@ using namespace structured;
 static void drop_reference_875(Game &game, u32 object, u32 offset) {
     const u32 count = word(game, object + offset) - 1u;
     put(game, object + offset, count);
-    if (count == 0xFFFFFFFFu) func_08B64654(game, object);
+    if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 // Runs 0x0886A804 on the object (second argument) and hands it to 0x08B64654; does nothing for a null object.
@@ -29,7 +29,7 @@ GT_FUNCTION(0x08B939A8u, func_08B939A8, Void, (Game &game, Ptr<u32>, Ptr<Object_
         GT_FRAME(0x10u);
         func_0886A804(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Copies the words (floats) of [first, last) to `to`, skipping the store while `to` is null. Returns the end of the destination.
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B9AE20u, func_08B9AE20, Void, (Game &game, Ptr<Object_0887CA00> 
         func_0887C8E8(game, address_of(object->f4));
         object->f0 = methods_08CD7118;
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Drops a reference of the object (second argument) counted at +0x3FC; the last one sends it to 0x08B64654.

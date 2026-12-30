@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C2DE90u, func_08C2DE90, Void, (Game &game, Ptr<Object_08C2DE50> 
         gt_core_holder_destroy(game, address_of(self->f4));
         self->f0 = methods_08CBE7C8;
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Destroys a circular list whose head is a0 (the last node points back at the head): every node but the head is
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C2F9A4u, func_08C2F9A4, Void, (Game &game, Ptr<Object_08C2F9A4> 
     Ptr<Object_08A9CEFC_end> node = head->f0;
     while (node != head) {
         const Ptr<Object_08A9CEFC_end> next = node->f0;
-        func_08A5BC54(game, node);
+        free_memory(game, node);
         node = next;
     }
 }
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08C30E0Cu, func_08C30E0C, Void, (Game &game, u32 entry, u32 count,
     u32 index = 0u;
     do {
         ++index;
-        if (entry != 0u) func_08B88F44(game, entry, argument_value);
+        if (entry != 0u) String_copy(game, entry, argument_value);
         entry += 4u;
     } while (count != index);
 }

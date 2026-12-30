@@ -70,7 +70,7 @@ using namespace st_08BC3CE8_r549;
 // and destroys the old holder through vtable slot 4 (tail call); returns the new holder when there was none.
 GT_FUNCTION(0x08BC3CE8u, func_08BC3CE8, Word, (Game &game, u32, Ptr<Object_08BC3CE8_1> slot, Ptr<Object_08BC3CE8_2> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BBE560> object = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08BBE560> object = static_cast<u32>(operator_new(game, 0x14u));
     object->f0 = pointer_cast<Object_08BC3CE8_vtable>(methods_08CC4D00);
     const u32 first = source->f0;
     const u32 second = source->f4;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08BC3CE8u, func_08BC3CE8, Word, (Game &game, u32, Ptr<Object_08BC3
 // and destroys the old holder through vtable slot 4 (tail call); returns the new holder when there was none.
 GT_FUNCTION(0x08BC3F18u, func_08BC3F18, Word, (Game &game, u32, Ptr<Object_08BC3F18_1> slot, Ptr<Object_08BC3F18_2> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BBE628> object = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08BBE628> object = static_cast<u32>(operator_new(game, 0x14u));
     object->f0 = pointer_cast<Object_08BC3F18_vtable>(methods_08CC4458);
     const u32 first = source->f0;
     const u32 second = source->f4;
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08BD837Cu, func_08BD837C, Void, (Game &game, Ptr<Object_08BD837C> 
         out->f4 = 0u;
         return;
     }
-    func_08B34888(game, address_of(pair->f0->f6C));
+    RecursiveLock_acquire(game, address_of(pair->f0->f6C));
     const Ptr<Object_08BBEA18> node = func_08BD5D54(game, pair->f0, key);
     const Ptr<Object_08BBD3B4> manager = pair->f0;
     const Ptr<Object_08ACD404_1> lock = address_of(manager->f6C);
@@ -138,9 +138,9 @@ GT_FUNCTION(0x08BD837Cu, func_08BD837C, Void, (Game &game, Ptr<Object_08BD837C> 
         func_08BBCFA0(game, pair);
         return;
     }
-    func_08B34888(game, lock);
+    RecursiveLock_acquire(game, lock);
     const Ptr<Object_08909D98> handle = func_08B2CB18(game, address_of(manager->f8), 0x10u, pool_argument);
-    func_08B34B24(game, lock);
+    RecursiveLock_release(game, lock);
     if (handle == 0u) {
         out->f0 = 0u;
         out->f4 = 0u;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08BD837Cu, func_08BD837C, Void, (Game &game, Ptr<Object_08BD837C> 
         count_up(game, block + 4u);
         count_up(game, block + 4u);
     }
-    const Ptr<Object_08BD6718> created = static_cast<u32>(func_08B62344(game, 0x18u));
+    const Ptr<Object_08BD6718> created = static_cast<u32>(operator_new(game, 0x18u));
     created->f4 = 1u;
     created->f0 = methods_08CC55E0;
     created->f8 = 1u;

@@ -458,13 +458,13 @@ void release_shared_members(Game &game, u32 self) {
         put(game, self, methods_08CC6850);
         if (holder != 0u) release_holder(game, holder);
         put(game, self, methods_08CC6838);
-        func_08B28DC4(game, self + 0x18u);
+        LightMutex_delete_mutex(game, self + 0x18u);
         holder = word(game, self + 0x10u);
         if (holder != 0u) release_holder(game, holder);
         holder = word(game, self + 8u);
         if (holder != 0u) release_holder(game, holder);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace

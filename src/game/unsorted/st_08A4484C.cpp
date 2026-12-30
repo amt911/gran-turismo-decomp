@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A4ABE4u, pdistd_GetFileStatus, Void, (Game &game, u32 output, s3
     move_into_entry_091(game.rt, game.ctx, zero_entry, zero_holder);
 
     GT_LOCAL(u32, holder, 4u);
-    func_08A76ABC(game, address_of(holder), &table);
+    Holder_copy_3(game, address_of(holder), &table);
     if (output != address_of(holder)) gt_core_holder_reset(game, output, holder);
     gt_core_holder_destroy(game, &holder);
     gt_core_holder_destroy(game, &table);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 cou
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, copy + offset, word(game, filled + offset));
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, descriptor + offset, word(game, copy + offset));
     GT_LOCAL(Object_08A5BAD8, name, 0x20u);
-    func_08A76AAC(game, address_of(name), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(name), &g_08CF6ED8);
     if (word(game, descriptor) == 0u) {
         GT_LOCAL(u32, temporary, 0x28u);
         func_08A44D9C(game, &temporary, word(game, descriptor + 0x20u), word(game, descriptor + 0x10u), 1u);
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 cou
     move_into_entry_091(game.rt, game.ctx, zero_entry, zero_holder);
 
     GT_LOCAL(u32, holder, 4u);
-    func_08A76ABC(game, address_of(holder), &table);
+    Holder_copy_3(game, address_of(holder), &table);
     if (output != address_of(holder)) gt_core_holder_reset(game, output, holder);
     gt_core_holder_destroy(game, &holder);
     gt_core_holder_destroy(game, &table);

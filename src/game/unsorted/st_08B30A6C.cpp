@@ -141,7 +141,7 @@ GT_FUNCTION(0x08B379E0u, func_08B379E0, Void, (Game &game, Ptr<Object_08B376F4> 
                         owner->f4 = uses;
                         if (uses == 0u) call_virtual(game, owner, 4u, {owner});
                     }
-                    func_08B64654(game, node);
+                    operator_delete(game, node);
                     node = next;
                 } while (node != 0u);
                 count = signed_of(table->f8);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08B379E0u, func_08B379E0, Void, (Game &game, Ptr<Object_08B376F4> 
             ++index;
         } while (index < count);
     }
-    if (buckets != 0u) func_08B61FC0(game, buckets);
+    if (buckets != 0u) operator_delete_array(game, buckets);
     table->fC = 0u;
     table->f4 = 0u;
     table->f8 = 0u;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08B3846Cu, func_08B3846C, Void, (Game &game, Ptr<Object_08B37B34> 
                         owner->f4 = uses;
                         if (uses == 0u) call_virtual(game, owner, 4u, {owner});
                     }
-                    func_08B64654(game, node);
+                    operator_delete(game, node);
                     node = next;
                 } while (node != 0u);
                 count = signed_of(self->f10);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08B3846Cu, func_08B3846C, Void, (Game &game, Ptr<Object_08B37B34> 
             ++index;
         } while (index < count);
     }
-    if (entries != 0u) func_08B61FC0(game, entries);
+    if (entries != 0u) operator_delete_array(game, entries);
     self->f10 = 0u;
     self->f4 = 0u;
 }

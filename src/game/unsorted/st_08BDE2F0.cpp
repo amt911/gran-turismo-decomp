@@ -62,14 +62,14 @@ GT_FUNCTION(0x08BEB7BCu, func_08BEB7BC, Void, (Game &game, Ptr<Object_08BEB7BC> 
     }
     low_word_before(game, (second_member & 1u) != 0u ? second_target.address : 0u);
     const Ptr<u32> result = call_address(game, second_function, {second_target, second_member, answer}).v0;
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&local_4), result);
+    String_copy(game, pointer_cast<Object_08B88F44>(&local_4), result);
     func_08BE9EEC(game, address_of(local_8), &local_4);
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 text = local_4;
     if (text - 0xCu != &g_08D74FD0) {
-        const u32 count = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
-        if (signed_of(count) <= 0) func_08B8542C(game, text - 0xCu);
+        const u32 count = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
+        if (signed_of(count) <= 0) String_free_block(game, text - 0xCu);
     }
 }
 

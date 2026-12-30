@@ -23,13 +23,13 @@ namespace {
 u32 chained_lookup(Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 spill) {
     u32 result = data_08C8B264;
     GT_FRAME(0x20u);
-    const u32 first = func_089363FC(game);
+    const u32 first = SpecDB_instance(game);
     const u64 second = func_08932558(game, self);
     const u32 third = func_08936578(game, first, a1, static_cast<u32>(second), static_cast<u32>(second >> 32));
-    const u32 fourth = func_089363FC(game);
+    const u32 fourth = SpecDB_instance(game);
     const u32 fifth = func_08936544(game, fourth, third, 0x27u, frame.at(0));
     if (fifth != 0u) {
-        const u32 sixth = func_089363FC(game);
+        const u32 sixth = SpecDB_instance(game);
         result = func_08937D90(game, word(game, sixth + 0x1F0u), word(game, frame.at(spill)));
     }
     return result;

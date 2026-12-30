@@ -46,14 +46,14 @@ GT_FUNCTION(0x08BFF7B8u, func_08BFF7B8, Void, (Game &game, Ptr<Object_08BFF7B8> 
     const u32 second_callee = (second_adjust & 1u) != 0u ? word(game, second_target->f0 + second_function) : second_function;
     low_word_before(game, (second_adjust & 1u) != 0u ? second_target.address : 0u);
     const Ptr<u32> result = call_address(game, second_callee, {second_target, second_adjust, answer}).v0;
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&local_4), result);
+    String_copy(game, pointer_cast<Object_08B88F44>(&local_4), result);
     func_08BE9EEC(game, address_of(local_8), &local_4);
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 block = local_4;
     if (block - 0xCu != &g_08D74FD0) {
-        const u32 count = func_08B60804(game, block - 4u, 0xFFFFFFFFu);
-        if (signed_of(count) <= 0) func_08B8542C(game, block - 0xCu);
+        const u32 count = exchange_and_add(game, block - 4u, 0xFFFFFFFFu);
+        if (signed_of(count) <= 0) String_free_block(game, block - 0xCu);
     }
 }
 
@@ -81,8 +81,8 @@ GT_FUNCTION(0x08C08F7Cu, func_08C08F7C, Void, (Game &game, Ptr<Object_08C08F7C> 
     gt_core_holder_destroy(game, &local_8);
     const u32 block = local_4;
     if (block - 0xCu != &g_08D74FD0) {
-        const u32 count = func_08B60804(game, block - 4u, 0xFFFFFFFFu);
-        if (signed_of(count) <= 0) func_08B8542C(game, block - 0xCu);
+        const u32 count = exchange_and_add(game, block - 4u, 0xFFFFFFFFu);
+        if (signed_of(count) <= 0) String_free_block(game, block - 0xCu);
     }
 }
 
@@ -121,15 +121,15 @@ GT_FUNCTION(0x08C0C0E4u, func_08C0C0E4, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     GT_LOCAL(Object_08A69B3C, local_8, 8u);
-    func_08A69B3C(game, &local_8, text);
-    const Ptr<Object_08BEB08C> node = func_08A5BC20(game, 0x24u, 4u);
+    Symbol_from_text(game, &local_8, text);
+    const Ptr<Object_08BEB08C> node = allocate_memory(game, 0x24u, 4u);
     func_08A98220(game, address_of(node->f0), address_of(local_8));
     node->f0 = methods_08CCFC48;
     node->f18 = second;
     node->f14 = first;
     node->f20 = fourth;
     node->f1C = third;
-    func_08A69D68(game, &local_8.f0);
+    Symbol_release(game, &local_8.f0);
     local_0 = node;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
     func_08A7C5C8(game, destination, &local_4);

@@ -66,8 +66,8 @@ GT_FUNCTION(0x089DBCE8u, func_089DBCE8, Word, (Game &game, Ptr<Object_0880E024_1
     const u32 text = self->f134;
     const u32 header = text - 0xCu;
     // The shared empty string is left alone.
-    if (header != &g_08D74FD0 && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, header);
+    if (header != &g_08D74FD0 && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
     for (u32 cursor = self + 0x128u; cursor != self + 0x110u; cursor -= 0xCu) {
         func_08C06684(game, Ptr<Object_089E8408_current>(cursor)->f0[0u], Ptr<Object_089E8408_current>(cursor)->f0[1u]);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x089DCD6Cu, func_089DCD6C, Void, (Game &game, Ptr<Object_089DCD6C> 
         const u32 active_now = bit_field(self->f140, 9u, 1u);
         const u32 element_offset = index * 0x10u;
         const u32 data = self->f11C[active_now].f0[0u];
-        func_089641C4(game, data + element_offset, source + index * 0x10u);
+        Vector4_assign(game, data + element_offset, source + index * 0x10u);
     }
 }
 

@@ -88,10 +88,10 @@ GT_FUNCTION(0x08934090u, func_08934090, Word, (Game &game, Ptr<Object_0892C9F0> 
     SavedAndReloaded saved(runtime, context, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
     const u32 key_low = word(game, self + 0xE0u);
     const u32 key_high = word(game, self + 0xE4u);
-    const Ptr<Object_089364AC> holder = func_089363FC(game);
+    const Ptr<Object_089364AC> holder = SpecDB_instance(game);
     u32 answer = 0u;
     if (func_089368DC(game, holder, 0u, key_low, key_high) != 0u) {
-        const Ptr<Object_089364AC> again = func_089363FC(game);
+        const Ptr<Object_089364AC> again = SpecDB_instance(game);
         func_08936584(game, again, 0u, key_low, key_high, frame.at(0u));
         const u32 first = u8_at(game, frame.at(7u));
         const u32 second = u8_at(game, frame.at(8u));
@@ -109,10 +109,10 @@ GT_FUNCTION(0x08934120u, func_08934120, Word, (Game &game, Ptr<Object_08934120> 
     SavedAndReloaded saved(runtime, context, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
     const u32 key_low = self->f68;
     const u32 key_high = self->f6C;
-    const Ptr<Object_089364AC> holder = func_089363FC(game);
+    const Ptr<Object_089364AC> holder = SpecDB_instance(game);
     u32 answer = 0u;
     if (func_089368DC(game, holder, 0u, key_low, key_high) != 0u) {
-        const Ptr<Object_089364AC> again = func_089363FC(game);
+        const Ptr<Object_089364AC> again = SpecDB_instance(game);
         func_08936584(game, again, 0u, key_low, key_high, frame.at(0u));
         self->f155 = u8_at(game, frame.at(0x25u));
         answer = 1u;

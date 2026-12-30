@@ -17,8 +17,8 @@ namespace {
 void release_counted_map(Game &game, u32 text, u32 slot) {
     const u32 header = text - 0xCu;
     if (header == data_08D75298) return;
-    const s32 count = static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-    if (count <= 0) func_08B93554(game, header);
+    const s32 count = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+    if (count <= 0) free_memory_3(game, header);
 }
 
 } // namespace

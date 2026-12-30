@@ -49,19 +49,19 @@ GT_FUNCTION(0x08C3308Cu, func_08C3308C, Word, (Game &game, u32, Ptr<Object_08AA8
             name_string.f0 = kEmptyStringChars;
             if (reader == 0u) gt_core_null_object_check(game);
             func_08C313B4(game, reader, &name_string);
-            func_08A76AA0(game, value_ref);
+            Holder_make_empty(game, value_ref);
             func_08C32AD4(game, source, value_ref);
             const Ptr<Object_08C3308C_container> container = container_ref;
             if (container == 0u) gt_core_null_object_check(game);
             const u32 slot_target = container->f0->fA0;
             func_08A69654(game, &key_ref, address_of(name_string));
-            const Ptr<Object_08C3308C_name_object> name_object = func_08A5BC20(game, 0x18u, 4u);
-            func_08A76ACC(game, pointer_cast<Object_08A76ACC>(name_object));
+            const Ptr<Object_08C3308C_name_object> name_object = allocate_memory(game, 0x18u, 4u);
+            SlotObject_construct(game, pointer_cast<Object_08A76ACC>(name_object));
             name_object->f0 = kNameObjectVtable;
-            func_08A6972C(game, address_of(name_object->f14), &key_ref.f0);
+            Symbol_copy(game, address_of(name_object->f14), &key_ref.f0);
             object_slot = name_object;
-            func_08A76AB4(game, &holder_ref, address_of(object_slot));
-            func_08A69D68(game, &key_ref.f0);
+            Holder_copy(game, &holder_ref, address_of(object_slot));
+            Symbol_release(game, &key_ref.f0);
             call_pointer(game, slot_target, {container, address_of(holder_ref), value_ref});
             gt_core_holder_destroy(game, &holder_ref);
             gt_core_holder_destroy(game, value_ref);
@@ -70,8 +70,8 @@ GT_FUNCTION(0x08C3308Cu, func_08C3308C, Word, (Game &game, u32, Ptr<Object_08AA8
             const u32 chars = name_string.f0;
             const u32 rep = chars - 0xCu;
             if (rep != kEmptyStringRep) {
-                const u32 remaining = func_08B60804(game, chars - 4u, 0xFFFFFFFFu);
-                if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, rep);
+                const u32 remaining = exchange_and_add(game, chars - 4u, 0xFFFFFFFFu);
+                if (static_cast<s32>(remaining) <= 0) String_free_block(game, rep);
             }
         } while (index < count_slot.f0);
     }

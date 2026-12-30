@@ -78,7 +78,7 @@ GT_FUNCTION(0x0898B0E0u, MTextFace_getTextSize, Word, (Game &game, Ptr<Object_08
     if (record == 0u) gt_core_null_object_check(game);
     const float second = record->f1F0;
     const float first = record->f1EC;
-    func_08A98C1C(game, &made, 2u);
+    ArrayObject_make(game, &made, 2u);
     if (output != address_of(made)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(output), made);
     gt_core_holder_destroy(game, &made);
 

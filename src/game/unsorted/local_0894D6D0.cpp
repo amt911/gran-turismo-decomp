@@ -41,7 +41,7 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
     const u32 text = word(game, slot);
     const u32 rep = text - 0xCu;
     if (rep == empty) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     call_address(game, release, {rep, frame_base});
 }
 
@@ -121,11 +121,11 @@ GT_FUNCTION(0x0894D6D0u, func_0894D6D0, Void, (Game &game, Ptr<World> self, u32 
     }
 }
 
-// func_089AECEC(a0, a1, mode, pair): mode 1 or 2 only (else v0 = 2 and nothing). A value object `result` in the frame
-// (func_089C9C34; func_08A5BB7C(0x08CA518C) when its word is 0). Mode 1: a string from func_08B85EB8 into a frame slot,
-// then the virtual slot 0xC of *pair (func_08A5BB7C(0x08CA50BC) for null) fills a second string; func_089C9024(result's
+// MRenderContext_unloadGpb(a0, a1, mode, pair): mode 1 or 2 only (else v0 = 2 and nothing). A value object `result` in the frame
+// (func_089C9C34; gt_core_null_object_check(0x08CA518C) when its word is 0). Mode 1: a string from String_from_text into a frame slot,
+// then the virtual slot 0xC of *pair (gt_core_null_object_check(0x08CA50BC) for null) fills a second string; func_089C9024(result's
 // word, first, second). Mode 2: slot 0xC of *pair and of pair->+4 fill two strings, same func_089C9024. The strings are
-// released (empty rep 0x08D74FD0, free func_08B8542C), last the value object is destroyed.
+// released (empty rep 0x08D74FD0, free String_free_block), last the value object is destroyed.
 GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, u32 mode, Ptr<Object_089AECEC_3> pair)) {
     GT_FRAME(0x40u);
     const auto checked = [&](u32 object) {
@@ -137,7 +137,7 @@ GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, 
         const Ptr<Object_0881B068> result_word = result;
         if (result_word == 0u) gt_core_null_object_check(game);
         GT_LOCAL(Object_08B85EB8, first, 0x18u);
-        func_08B85EB8(game, &first, table_08C8C74C, frame.at(4u));
+        String_from_text(game, &first, table_08C8C74C, frame.at(4u));
         const u32 object = pair->f0;
         checked(object);
         GT_LOCAL(u32, second, 0x14u);
@@ -172,9 +172,9 @@ GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, 
 // as the empty rep 0x08D74FD0) gets every character appended (reserve func_08B864EC(string, length + 1) when the capacity is
 // too small or the string shared); letters, digits and '_' as they are, any other character (a backslash first for ') marks
 // the name as needing quotes, as does a first character that is neither a letter nor '_'. Without the mark the result is
-// func_08B88F44(result, copy) of the working string (assigned with func_08B855E0 to a second one); with it the second
-// string is quote (0x08CB04CC) + func_08B89054(working) + quote (func_08BEED1C, 1 character each). Strings released (free
-// func_08B8542C); returns result.
+// String_copy(result, copy) of the working string (assigned with String_assign to a second one); with it the second
+// string is quote (0x08CB04CC) + func_08B89054(working) + quote (String_append_text, 1 character each). Strings released (free
+// String_free_block); returns result.
 GT_FUNCTION(0x08A6A40Cu, func_08A6A40C, Void, (Game &game, u32 result, Ptr<Object_08A6A40C_1> source)) {
     GT_FRAME(0x40u);
     constexpr u32 kEmpty = &g_08D74FD0;
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A6A40Cu, func_08A6A40C, Void, (Game &game, u32 result, Ptr<Objec
     working = kEmpty + 0xCu;
     u32 character = static_cast<u32>(static_cast<s32>(static_cast<s8>(*Ptr<u8>{text})));
     if (character == 0u) {
-        func_08B88F44(game, result, &working);
+        String_copy(game, result, &working);
         release_string(game, address_of(working), kEmpty, kFree, frame.at(0u));
         return;
     }
@@ -225,29 +225,29 @@ GT_FUNCTION(0x08A6A40Cu, func_08A6A40C, Void, (Game &game, u32 result, Ptr<Objec
     }
     second = kEmpty + 0xCu;
     if (quoted) {
-        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&second), table_08CB04CC, 1u);
+        String_append_text(game, pointer_cast<Object_08BEED1C>(&second), table_08CB04CC, 1u);
         func_08B89054(game, pointer_cast<Object_08B89054>(&second), pointer_cast<Object_08B89054_1>(&working));
-        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&second), table_08CB04CC, 1u);
+        String_append_text(game, pointer_cast<Object_08BEED1C>(&second), table_08CB04CC, 1u);
     } else {
-        func_08B855E0(game, &second, &working);
+        String_assign(game, &second, &working);
     }
-    func_08B88F44(game, result, &second);
+    String_copy(game, result, &second);
     release_string(game, address_of(second), kEmpty, kFree, frame.at(1u));
     release_string(game, address_of(working), kEmpty, kFree, frame.at(0u));
 }
 
-// func_08A7F5FC(self, table, key): func_08A6972C(self, key); nothing more when *self is the value in word 0x08CF6FDC.
+// func_08A7F5FC(self, table, key): Symbol_copy(self, key); nothing more when *self is the value in word 0x08CF6FDC.
 // Otherwise a value object in the frame (func_08A5D438) is filled by func_08A7D5FC(table, object, self); when its word is
-// set the name string made from *self + 4 (func_08B88F44) loses its trailing digits (func_08B8D96C substring, assigned
-// with func_08B855E0) and then, for counters 0, 1, 2..: func_08A69654(copy, name), func_08A6A23C(self, copy),
-// func_08A69D68(copy), func_08A7D5FC again; while the object's word is set the name is rebuilt as prefix + the counter
-// formatted by func_08B3767C (template 0x08CB14A4, 0x20-byte buffer; func_08B35F60 length, func_08BEED1C append) and
-// assigned. Strings released (empty rep 0x08D74FD0, free func_08B8542C), the object destroyed; returns self.
+// set the name string made from *self + 4 (String_copy) loses its trailing digits (func_08B8D96C substring, assigned
+// with String_assign) and then, for counters 0, 1, 2..: func_08A69654(copy, name), func_08A6A23C(self, copy),
+// Symbol_release(copy), func_08A7D5FC again; while the object's word is set the name is rebuilt as prefix + the counter
+// formatted by gt_libc_snprintf (template 0x08CB14A4, 0x20-byte buffer; gt_libc_strlen length, String_append_text append) and
+// assigned. Strings released (empty rep 0x08D74FD0, free String_free_block), the object destroyed; returns self.
 GT_FUNCTION(0x08A7F5FCu, func_08A7F5FC, Void, (Game &game, Ptr<u32> self, Ptr<Object_08808D54> table, Ptr<u32> key)) {
     GT_FRAME(0x80u);
     constexpr u32 kEmpty = &g_08D74FD0;
     constexpr u32 kFree = 0x08B8542Cu;
-    func_08A6972C(game, self, key);
+    Symbol_copy(game, self, key);
     if (*self != g_08CF6FDC) {
         GT_LOCAL(u32, object, 0xCu);
         GT_LOCAL(Object_08B8D8B4_1, name, 0x10u);
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08A7F5FCu, func_08A7F5FC, Void, (Game &game, Ptr<u32> self, Ptr<Ob
         func_08A5D438(game, &object);
         func_08A7D5FC(game, table, address_of(object), address_of(*self));
         if (object != 0u) {
-            func_08B88F44(game, pointer_cast<Object_08B88F44>(&name), *self + 4u);
+            String_copy(game, pointer_cast<Object_08B88F44>(&name), *self + 4u);
             const s32 last = signed_of(word(game, name.f0 - 0xCu)) - 1;
             s32 cut = last;
             if (last >= 0) {
@@ -271,21 +271,21 @@ GT_FUNCTION(0x08A7F5FCu, func_08A7F5FC, Void, (Game &game, Ptr<u32> self, Ptr<Ob
                 }
             }
             func_08B8D96C(game, &prefix, &name, 0u, static_cast<u32>(cut + 1));
-            func_08B855E0(game, &name.f0, &prefix.f0);
+            String_assign(game, &name.f0, &prefix.f0);
             GT_LOCAL(Object_08A69654, copy, 8u);
             GT_LOCAL(Object_08B88F44, built, 4u);
             GT_LOCAL(u8, buffer, 0x18u);
             for (u32 counter = 0u;; ++counter) {
                 func_08A69654(game, &copy, address_of(name));
                 func_08A6A23C(game, self, pointer_cast<Object_08A6A23C_1>(&copy));
-                func_08A69D68(game, &copy.f0);
+                Symbol_release(game, &copy.f0);
                 func_08A7D5FC(game, table, address_of(object), address_of(*self));
                 if (object == 0u) break;
                 gt_libc_snprintf(game, address_of(buffer), 0x20u, text_08CB14A4, counter);
-                func_08B88F44(game, &built, &prefix.f0);
+                String_copy(game, &built, &prefix.f0);
                 const u32 length = gt_libc_strlen(game, address_of(buffer));
-                func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&built), &buffer, length);
-                func_08B855E0(game, &name.f0, pointer_cast<u32>(&built));
+                String_append_text(game, pointer_cast<Object_08BEED1C>(&built), &buffer, length);
+                String_assign(game, &name.f0, pointer_cast<u32>(&built));
                 release_string(game, address_of(built), kEmpty, kFree, frame.at(2u));
             }
             release_string(game, address_of(prefix), kEmpty, kFree, frame.at(1u));
@@ -296,20 +296,20 @@ GT_FUNCTION(0x08A7F5FCu, func_08A7F5FC, Void, (Game &game, Ptr<u32> self, Ptr<Ob
 }
 
 // func_08C30F28(vector, position, count, value): the libstdc++ vector<string>::_M_fill_insert (elements are 4-byte string
-// pointers; vector = {begin, end, capacity}). Nothing for count 0. With room: a frame copy of *value (func_08B88F44);
+// pointers; vector = {begin, end, capacity}). Nothing for count 0. With room: a frame copy of *value (String_copy);
 // when more elements follow the position than count, the last `count` are copied up (func_08C30DAC), the earlier ones
-// moved backward by string assignment (func_08B855E0) and the gap filled with the copy (func_08C30ED8); otherwise the
+// moved backward by string assignment (String_assign) and the gap filled with the copy (func_08C30ED8); otherwise the
 // surplus copies of the value are made at the end (func_08C30E0C), the tail copied after them (func_08C30E74) and the
-// old gap filled; the copy is released last. Full: the length is checked (func_08B5ADDC(0x08CB2F1C) beyond 0x3FFFFFFF
-// elements), a block of size + max(size, count) elements allocated (func_08A5BC20), the front copied (func_08C30A6C), count
+// old gap filled; the copy is released last. Full: the length is checked (throw_length_error(0x08CB2F1C) beyond 0x3FFFFFFF
+// elements), a block of size + max(size, count) elements allocated (allocate_memory), the front copied (func_08C30A6C), count
 // copies of the value made (func_08C30D44), the rest copied (func_08C30A6C), the old range destroyed (func_08C2FBF8) and
-// freed (func_08A5BC54), the vector updated; v0 = block + bytes.
+// freed (free_memory), the vector updated; v0 = block + bytes.
 GT_FUNCTION(0x08C30F28u, func_08C30F28, Void, (Game &game, Ptr<Object_08C30F28> vector, Ptr<u32> position, u32 count, Ptr<u32> value)) {
     GT_FRAME(0x40u);
     if (count == 0u) return;
     if (static_cast<u32>(signed_of(vector->f8 - vector->f4) >> 2) >= count) {
         GT_LOCAL(Object_08B88F44, copy, 8u);
-        func_08B88F44(game, &copy, value);
+        String_copy(game, &copy, value);
         const Ptr<u32> end = vector->f4;
         u32 after = static_cast<u32>(signed_of(end - position) >> 2);
         if (count < after) {
@@ -322,7 +322,7 @@ GT_FUNCTION(0x08C30F28u, func_08C30F28, Void, (Game &game, Ptr<Object_08C30F28> 
                 u32 target = end - 4u;
                 for (u32 moved = 1u;; ++moved) {
                     source -= 4u;
-                    func_08B855E0(game, target, source);
+                    String_assign(game, target, source);
                     if (moved == after) break;
                     target -= 4u;
                 }
@@ -341,18 +341,18 @@ GT_FUNCTION(0x08C30F28u, func_08C30F28, Void, (Game &game, Ptr<Object_08C30F28> 
         return;
     }
     const u32 size = static_cast<u32>(signed_of(vector->f4 - vector->f0) >> 2);
-    if (0x3FFFFFFFu - size < count) func_08B5ADDC(game, text_08CB2F1C);
+    if (0x3FFFFFFFu - size < count) throw_length_error(game, text_08CB2F1C);
     const u32 bigger = size < count ? count : size;
     const u32 grown = size + bigger;
     const u32 bytes = grown < size ? 0xFFFFFFFCu : grown << 2;
-    const Ptr<Object_08AA6178_1> block = func_08A5BC20(game, bytes, 4u);
+    const Ptr<Object_08AA6178_1> block = allocate_memory(game, bytes, 4u);
     const u32 middle = func_08C30A6C(game, vector->f0, position, block);
     func_08C30D44(game, middle, count, value);
     const Ptr<u32> finish = func_08C30A6C(game, position, vector->f4, middle + count * 4u);
     func_08C2FBF8(game, address_of(vector->f0->f0), vector->f4);
     const Ptr<Object_08AA6178_1> begin = vector->f0;
     if (begin != 0u) {
-        func_08A5BC54(game, begin);
+        free_memory(game, begin);
     }
     vector->f8 = block + bytes;
     vector->f4 = finish;

@@ -40,9 +40,9 @@ GT_FUNCTION(0x089939D4u, func_089939D4, Void, (Game &game, Ptr<Object_089939D4> 
     object->f138 = 0u;
     object->f13C = 0u;
     object->f140 = 0u;
-    func_08A69B3C(game, &first_name, text_08CA4140);
-    func_08A69B3C(game, &second_name, text_08CA4148);
-    func_08A69B3C(game, &third_name, text_08CA4154);
+    Symbol_from_text(game, &first_name, text_08CA4140);
+    Symbol_from_text(game, &second_name, text_08CA4148);
+    Symbol_from_text(game, &third_name, text_08CA4154);
     Ptr<Object_08808D54> entry = object->fF4;
     visible.set(0u, entry);
     for (; entry != 0u; entry = func_08968A38(game, entry), visible.set(0u, entry)) {
@@ -77,9 +77,9 @@ GT_FUNCTION(0x089939D4u, func_089939D4, Void, (Game &game, Ptr<Object_089939D4> 
             func_089663BC(game, chosen, 1u);
         }
     }
-    func_08A69D68(game, &third_name.f0);
-    func_08A69D68(game, &second_name.f0);
-    func_08A69D68(game, &first_name.f0);
+    Symbol_release(game, &third_name.f0);
+    Symbol_release(game, &second_name.f0);
+    Symbol_release(game, &first_name.f0);
 }
 
 // With a target (+0x130), sets the two scroll bars' windows from the sizes of the object and target and the target's
@@ -151,7 +151,7 @@ GT_FUNCTION(0x089E67FCu, func_089E67FC, Word, (Game &game, Ptr<Object_0899AFCC> 
     visible.set(0u, header);
     self->f38 = methods_08CC9608;
     if (header != &g_08D74FD0) {
-        if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+        if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     }
     gt_core_holder_destroy(game, self + 0x190u);
     gt_core_holder_destroy(game, address_of(self->f18C));
@@ -165,7 +165,7 @@ GT_FUNCTION(0x089E67FCu, func_089E67FC, Word, (Game &game, Ptr<Object_0899AFCC> 
             visible.set(0u, cursor);
             func_08C02614(game, Ptr<Object_089E67FC_cursor>(cursor)->f0, Ptr<Object_089E67FC_cursor>(cursor)->f4, frame.at(0u));
             const u32 data = Ptr<Object_089E67FC_cursor>(cursor)->f0;
-            if (data != 0u) func_08A5BC54(game, data);
+            if (data != 0u) free_memory(game, data);
         }
         visible.set(0u, arrays - 0xCu);  // the exit branch's delay slot steps once more
     }

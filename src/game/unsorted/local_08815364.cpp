@@ -39,12 +39,12 @@ void set_enabled(Game &game, u32 object) {
 }
 // Makes a string from `source` at `text`, looks it up under `object` through the holder at `holder` and returns the handle found.
 u32 build_handle(Game &game, u32 object, u32 text, u32 holder, u32 source) {
-    func_08A69B3C(game, text, source);
+    Symbol_from_text(game, text, source);
     func_08969160(game, holder);
     func_08A7BFD0(game, object, holder, text);
     const u32 handle = word(game, holder);
     gt_core_holder_destroy(game, holder);
-    func_08A69D68(game, text);
+    Symbol_release(game, text);
     return handle;
 }
 // Calls virtual function +0x1B0 on every node of the list linked at +0x54.
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08815364u, func_08815364, Void, (Game &game, Ptr<Object_08815364> 
             const u32 panel = shown->f90;
             call_virtual(game, panel, 0x1B0u, {panel});
             if (self->f2D8 != 0u) {
-                func_08A98C1C(game, &local_20, 2u);
+                ArrayObject_make(game, &local_20, 2u);
                 const u32 first_slot = word(game, local_20 + 0x14u);
                 adhoc_new_integer_object(game, address_of(local_10), 0u);
                 if (first_slot != address_of(local_10)) gt_core_holder_reset(game, first_slot, local_10);

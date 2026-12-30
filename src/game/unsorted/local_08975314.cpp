@@ -25,7 +25,7 @@ namespace {
 void release_string(Game &game, u32 data) {
     const u32 block = data - 0xCu;
     if (block == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, block);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, block);
 }
 
 // Compares two strings as the original's inlined compare does: zero when equal. The two lengths are left in the frame.
@@ -46,15 +46,15 @@ void scan_block(Game &game, u32 self, u32 stream, u32 first, u32 second) {
     const u32 copy_a = frame.at(0x14u);
     const u32 copy_b = frame.at(0x10u);
     const u32 cell = frame.at(0x20u);
-    func_08B88F44(game, copy_a, self + 4u);
-    func_08B85EB8(game, frame.at(0xCu), first, frame.at(6u));
+    String_copy(game, copy_a, self + 4u);
+    String_from_text(game, frame.at(0xCu), first, frame.at(6u));
     const u32 literal = word(game, frame.at(0xCu));
     const u32 difference = compare_strings(game, word(game, copy_a), literal, frame.at(0x1Cu), frame.at(0x18u));
     release_string(game, literal);
     bool equal = true;
     if (difference != 0u) {
-        func_08B88F44(game, copy_b, self + 4u);
-        func_08B85EB8(game, frame.at(8u), second, frame.at(4u));
+        String_copy(game, copy_b, self + 4u);
+        String_from_text(game, frame.at(8u), second, frame.at(4u));
         const u32 other = word(game, frame.at(8u));
         const u32 difference_other = compare_strings(game, word(game, copy_b), other, frame.at(0x18u), frame.at(0x1Cu));
         release_string(game, other);

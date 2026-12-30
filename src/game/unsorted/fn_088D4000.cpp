@@ -74,7 +74,7 @@ GT_FUNCTION(0x088D4014u, func_088D4014, Void, (Game &game, Ptr<Object_088D4014> 
     record.f20 = 1u;
 }
 
-// func_088D414C(out, obj, a2, a3 = kind): a default value d = sp + 0xFC and the 0x24-byte record sp + 0xD8 are made (func_088D2F9C(out, obj, a2, a3), func_088D2F9C(d, obj, a2, a3), r = func_088D3E98(sp + 0xD8, obj, a2, func_088D4FA8(obj[0] + 4)), func_088D2FC8(d, r) copies it into d). With t = the word 0x08CDD244 + 24 * kind and
+// func_088D414C(out, obj, a2, a3 = kind): a default value d = sp + 0xFC and the 0x24-byte record sp + 0xD8 are made (func_088D2F9C(out, obj, a2, a3), func_088D2F9C(d, obj, a2, a3), r = func_088D3E98(sp + 0xD8, obj, a2, RaceParameter_rolling_player_grid(obj[0] + 4)), func_088D2FC8(d, r) copies it into d). With t = the word 0x08CDD244 + 24 * kind and
 // m = (kind == 7 ? 0 : a2): t = 0: func_088D3424(sp + 0xB4, obj, 0, m); 1: func_088D3424(sp + 0x90, obj, 1, m); 2 and 3: func_088D3DA0(sp + 0x6C or sp + 0x48, obj, a2 (m), kind); 4: func_088D3D10(sp + 0x24, obj); 5: func_088D4014(sp, obj, m); the built record is copied into out by func_088D2FC8(out, record). If the byte out[0x20] is still 0, d is copied into out. v0 = out.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x088D414Cu, func_088D414C, Void, (Game &game, Ptr<Object_088D2FC8> out, Ptr<Object_088D2A74> obj, u32 arg2, u32 kind)) {
@@ -647,7 +647,7 @@ GT_FUNCTION(0x088D5968u, RaceParameter_set_class_id, Word, (Game &game, Ptr<Obje
     return result;
 }
 
-// func_088D5948 with other constants:
+// RaceParameter_set_time_to_finish with other constants:
 GT_FUNCTION(0x088D5978u, func_088D5978, Word, (Game &game, Ptr<Object_088D5978> self, u32 value)) {
     const Ptr<Object_088D5978_result> result = self->f0;
     const u32 swapped_value = __builtin_bswap32(value);
@@ -842,12 +842,12 @@ GT_FUNCTION(0x088D65DCu, func_088D65DC, Void, (Game &game, Ptr<Object_08861CB0_1
     {
         GT_FRAME(0x10u);
         {
-            const Ptr<Object_088D5AA8_result> object = static_cast<u32>(func_08B62344(game, 280u));
+            const Ptr<Object_088D5AA8_result> object = static_cast<u32>(operator_new(game, 280u));
             (void)func_088EF524(game, address_of(object->f82));
             out->f0 = object;
-            if (g_08D75FD8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D75FD8))) != 0u) {
+            if (g_08D75FD8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75FD8))) != 0u) {
                 g_08D75FE0 = methods_08CC36F8;
-                (void)func_08B64494(game, &g_08D75FD8);
+                (void)cxa_guard_release(game, &g_08D75FD8);
             }
             out->f4 = pointer_cast<Object_08BB8500>(&g_08D75FE0);
         }

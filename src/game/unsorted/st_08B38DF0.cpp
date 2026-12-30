@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B38DF0u, func_08B38DF0, Void, (Game &game, Ptr<Object_08B38C00> 
         }
         object->f0 = pointer_cast<Object_08B38C00_0>(methods_08CD9428);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Builds `object` from `source` with 0x08B3DF80(object, source, 2, 1), then runs the hook at 0x08D694F0, if set, with

@@ -104,13 +104,13 @@ GT_FUNCTION(0x088982C4u, func_088982C4, Void, (Game &game, Ptr<Object_08865F04_2
     (void)func_088F946C(game, pointer_cast<u32>(self));
     self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);
     for (const u32 offset : {48u, 52u, 56u, 60u, 64u}) put(game, self + offset, 0u);
-    const Ptr<Object_08898FF8> first = static_cast<u32>(func_08B62344(game, 16u));
+    const Ptr<Object_08898FF8> first = static_cast<u32>(operator_new(game, 16u));
     first->f0 = pointer_cast<Object_088983DC_table>(methods_08CC2220);
     first->fC = self;
     first->f4 = 0u;
     first->f8 = 0u;
     put(game, self + 48u, first);
-    const Ptr<Object_088C4D5C> second = static_cast<u32>(func_08B62344(game, 20u));
+    const Ptr<Object_088C4D5C> second = static_cast<u32>(operator_new(game, 20u));
     second->f0 = pointer_cast<Object_088983DC_table_v2>(methods_08CC32D0);
     second->f4 = methods_08CC3300;
     second->f8 = methods_08CC3318;
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08898E64u, func_08898E64, Void, (Game &game, Ptr<Object_08898E64> 
         func_088978B4(game, address_of(self->f20));
         self->f0 = methods_08CC3E60;
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08898EA8u, func_08898EA8, Word, (Game &)) {

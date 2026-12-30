@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AD6950u, func_08AD6950, Void, (Game &game, Ptr<Object_08AD6950> 
         GT_FRAME(0x10u);
         for (const u32 offset : {0x94u, 0x84u, 0x74u, 0x64u, 0x54u, 0x44u, 0x34u}) {
             const u32 child = word(game, object + offset);
-            if (child != 0u) func_08B64654(game, child);
+            if (child != 0u) operator_delete(game, child);
         }
     }
     func_08AD690C(game, address_of(object->f8));
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AD6A08u, func_08AD6A08, Word, (Game &game, Ptr<Object_08AD6A08> 
         GT_FRAME(0x10u);
         for (const u32 offset : {0x94u, 0x84u, 0x74u, 0x64u, 0x54u, 0x44u, 0x34u}) {
             const u32 child = word(game, object + offset);
-            if (child != 0u) func_08B64654(game, child);
+            if (child != 0u) operator_delete(game, child);
         }
     }
     return func_08AD690C(game, address_of(object->f8));

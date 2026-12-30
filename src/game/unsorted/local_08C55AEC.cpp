@@ -61,7 +61,7 @@ u32 stream_sentry(Game &game, u32 stream, u32 size, u32 third, u32 fourth, u32 f
     local_3C = eighth_word;
     if (first == 0xFFFFFFFFu && second == first) {
         const u32 flags_base = stream + word(game, word(game, stream) - 0xCu);
-        func_08C54CFC(game, flags_base, word(game, flags_base + 0x14u) | 4u);
+        Ios_clear(game, flags_base, word(game, flags_base + 0x14u) | 4u);
     }
     return stream;
 }

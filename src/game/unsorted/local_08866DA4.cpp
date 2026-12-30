@@ -263,7 +263,7 @@ GT_FUNCTION(0x08A013D8u, func_08A013D8, Void, (Game &game, Ptr<Object_08A013D8> 
     func_0896E9F4(game, pointer_cast<Object_08808D54>(self), source);
     if (source == 0u) return;
     put(game, self + 272u, (word(game, self + 272u) & ~1u) | (source->fF0.f20 & 1u));
-    func_08B855E0(game, address_of(self->f104), source + 260u);
+    String_assign(game, address_of(self->f104), source + 260u);
     u32 flags = word(game, self + 272u);
     for (u32 bit = 1u; bit < 4u; ++bit) {
         flags = (flags & ~(1u << bit)) | (((source->fF0.f20 >> bit) & 1u) << bit);

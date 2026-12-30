@@ -27,8 +27,8 @@ namespace {
 void release_string(Game &game, u32 data, u32 allocator) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     if (data - 0xCu == kEmptyStringRep) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, data - 0xCu);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, data - 0xCu);
     }
 }
 
@@ -41,8 +41,8 @@ GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, Ptr<Object_089C3E4C> 
     GT_FRAME(0x70u);
     const u32 name_at = frame.at(8u);
     const u32 literal_at = frame.at(4u);
-    func_08B88F44(game, name_at, address_of(self->f4));
-    func_08B85EB8(game, literal_at, text_08CA62FC, frame.at(3u));
+    String_copy(game, name_at, address_of(self->f4));
+    String_from_text(game, literal_at, text_08CA62FC, frame.at(3u));
     u32 name = word(game, name_at);
     const Ptr<Object_08838DA8_1> literal = word(game, literal_at);
     const u32 name_length = word(game, name - 0xCu);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x089C9F24u, func_089C9F24, Word, (Game &game, Ptr<Object_089C4FD4> 
         if (object == 0u) gt_core_null_object_check(game);
         return object;
     };
-    func_08B85EB8(game, frame.at(4u), text_08CA6680, frame.at(2u));
+    String_from_text(game, frame.at(4u), text_08CA6680, frame.at(2u));
     func_089C8818(game, address_of(local_8), source, frame.at(4u));
     release_string(game, word(game, frame.at(4u)), frame.at(1u));
     func_08B2E05C(game);

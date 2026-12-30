@@ -43,8 +43,8 @@ GT_FUNCTION(0x08850958u, adhoc_init_04B808_getGearRatioTuningRange, Word, (Game 
 
     GT_LOCAL(u32, low_array, 0xCu);
     GT_LOCAL(u32, high_array, 0x10u);
-    func_08A98C1C(game, &low_array, 12u);
-    func_08A98C1C(game, &high_array, 12u);
+    ArrayObject_make(game, &low_array, 12u);
+    ArrayObject_make(game, &high_array, 12u);
     GT_LOCAL(u32, box_low, 4u);
     GT_LOCAL(u32, box_high, 0u);
     for (u32 index = 0u; index < 11u; ++index) {
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08850958u, adhoc_init_04B808_getGearRatioTuningRange, Word, (Game 
     }
 
     GT_LOCAL(u32, pair_value, 0x14u);
-    func_08A98C1C(game, &pair_value, 2u);
+    ArrayObject_make(game, &pair_value, 2u);
     const u32 elements = word(game, pair_value + 0x14u);
     if (elements != address_of(low_array)) gt_core_holder_reset(game, elements, low_array);
     {

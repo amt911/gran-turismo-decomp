@@ -45,14 +45,14 @@ GT_FUNCTION(0x08A4C2ACu, pdistd_EncodeBase64, Void, (Game &game, u32 destination
     const u32 written = func_08C1C8F0(game, frame.at(0x2u), buffer, text, length);
     if (static_cast<s32>(written) >= 0) {
         buffer[written] = 0u;
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), buffer, frame.at(0x1u));
-        func_08A6D2D4(game, &local_8, &local_4);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), buffer, frame.at(0x1u));
+        StringObject_make(game, &local_8, &local_4);
         if (destination != address_of(local_8)) gt_core_holder_reset(game, destination, local_8);
         gt_core_holder_destroy(game, &local_8);
         const u32 data = local_4;
         if (data - 0xCu != &g_08D74FD0) {  // not the shared empty header
-            if (static_cast<s32>(func_08B60804(game, data - 0x4u, 0xFFFFFFFFu)) <= 0)
-                func_08B8542C(game, data - 0xCu);
+            if (static_cast<s32>(exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu)) <= 0)
+                String_free_block(game, data - 0xCu);
         }
         *buffer = 0x21u;
         buffer[1u] = 0u;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A4C538u, pdistd_CheckRights, Word, (Game &game, u32 self)) {
     return gt_core_holder_destroy(game, &temporary);
 }
 
-// func_08A4C76C(target): the 64-bit result of func_08B2E05C() goes to func_08A83160(temp, a1, low, high); the value object
+// pdistd_GetSystemTimeMicroSecond(target): the 64-bit result of func_08B2E05C() goes to func_08A83160(temp, a1, low, high); the value object
 // goes to target.
 GT_FUNCTION(0x08A4C76Cu, pdistd_GetSystemTimeMicroSecond, Word, (Game &game, u32 target)) {
     GT_FRAME(0x20u);
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A4D0E8u, func_08A4D0E8, Void, (Game &game, Ptr<Object_08A4CDD8> 
         registers.set(1, length);
         registers.set(3, length);
         const Ptr<u8> buffer = buffers.alloca_bytes(length + 1u, 0x1Eu, 4);
-        func_08B7C830(game, buffer, text, length + 1u);
+        libc_strncpy(game, buffer, text, length + 1u);
         printer->f28 = 0.0f;
         buffer[length] = 0u;
         text += length + 1u;
@@ -325,9 +325,9 @@ GT_FUNCTION(0x08A4D420u, func_08A4D420, Void, (Game &game, Ptr<Object_08A4CD1C> 
 }
 
 // func_08A4D57C(dest = a0, text = a1): scans a zero-terminated string for '*' items. dest[0x20] / dest[0x24] start as 1.0f; each '*' is followed by a number (func_08A4CD7C(p, &n, p, 100) parses it into a stack word, default 100) and optionally ',' and a second number
-// (default: the first); the two numbers times 0.01f (cvt.s.w then mul.s) become dest[0x20] and dest[0x24]; the scan goes on after the last number. Afterwards the text up to the first '*' (copied by func_08B79A88 into the stack buffer sp+8 and terminated there) goes to
+// (default: the first); the two numbers times 0.01f (cvt.s.w then mul.s) become dest[0x20] and dest[0x24]; the scan goes on after the last number. Afterwards the text up to the first '*' (copied by gt_libc_memcpy into the stack buffer sp+8 and terminated there) goes to
 // func_08A4CDD8(dest, buffer); text with no '*' goes to it whole; a prefix of 0x3F or more bytes is dropped and v0 = 0. a1 == 0 returns at once with v0 untouched.
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand): a1 == 0; EVERY '*' path (the loop only ever saw text without '*': `c != '*'` was never false, so the number parsing, the ',' pair, the 0.01f scale stores, the prefix copy through func_08B79A88 and the 0x3F-byte limit never ran) -
+// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand): a1 == 0; EVERY '*' path (the loop only ever saw text without '*': `c != '*'` was never false, so the number parsing, the ',' pair, the 0.01f scale stores, the prefix copy through gt_libc_memcpy and the 0x3F-byte limit never ran) -
 // weakest proof of the batch. The only compared path is: dest[0x20] = dest[0x24] = 1.0f, scan to the terminator, func_08A4CDD8(dest, text).
 GT_FUNCTION(0x08A4D57Cu, func_08A4D57C, Void, (Game &game, Ptr<Object_08A4CDD8> dest, Ptr<Object_08A4D57C_1> text)) {
     if (text == 0u) return;
@@ -495,7 +495,7 @@ GT_FUNCTION(0x08A4DF38u, func_08A4DF38, Void, (Game &game, Ptr<Object_08A4DE78> 
         GT_FRAME(0x10u);
         gt_libc_sink_destroy(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // word(self) read before 0x08B1AC1C and again after it; the difference goes to *out (v1), v0 the callee's.
@@ -555,7 +555,7 @@ GT_FUNCTION(0x08A4F6ECu, func_08A4F6EC, Void, (Game &game, Ptr<Object_08A4F6EC> 
     {
         GT_FRAME(0x10u);
         const u32 first = self->fC;
-        if (first != 0u) func_08B61FC0(game, first);
+        if (first != 0u) operator_delete_array(game, first);
         next = self->f8;
     }
     if (next != 0u) gt_libc_free(game, next);
@@ -711,7 +711,7 @@ GT_FUNCTION(0x08A4FF28u, func_08A4FF28, Word, (Game &game, u32, u32 query, Ptr<u
         *status = 0x80460005u;
         return 0u;
     }
-    const Ptr<Object_08A4FF28_result> node = static_cast<u32>(func_08B62344(game, 0xCu));
+    const Ptr<Object_08A4FF28_result> node = static_cast<u32>(operator_new(game, 0xCu));
     node->f0 = 0u;
     node->f8 = 0u;
     node->f4 = 0u;

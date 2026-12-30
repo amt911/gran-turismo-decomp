@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C55D88u, func_08C55D88, Void, (Game &game, Ptr<Object_08C55664> 
         self->f4 = 0u;
         func_08B6543C(game, self + 8u);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Format-string scanner over [t1, t2): plain characters go to the stream of the {stream, failed} state at a1; each '%'

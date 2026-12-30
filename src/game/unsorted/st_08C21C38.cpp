@@ -117,8 +117,8 @@ GT_FUNCTION(0x08C26328u, func_08C26328, Word, (Game &game, u32 self, u32, Ptr<u3
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_08A76ABC(game, address_of(local_4), pointer_cast<u32>(names));
-    func_08A76ABC(game, address_of(local_0), address_of(names->f4));
+    Holder_copy_3(game, address_of(local_4), pointer_cast<u32>(names));
+    Holder_copy_3(game, address_of(local_0), address_of(names->f4));
     const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
     const Method_443 method = bound_method_443(game, self + 0x1Cu, value);
     call_pointer(game, method.function, {method.object, address_of(local_4), address_of(local_0)});
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08C26414u, func_08C26414, Word, (Game &game, u32 self, u32, Ptr<u3
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 converted = func_08AA2920(game, names);
-    func_08A76ABC(game, address_of(local_0), address_of(names->f4));
+    Holder_copy_3(game, address_of(local_0), address_of(names->f4));
     const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
     const Method_443 method = bound_method_443(game, self + 0x1Cu, value);
     call_pointer(game, method.function, {method.object, converted, address_of(local_0)});
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08C281ACu, func_08C281AC, Void, (Game &game, Ptr<Object_08C27D08> 
         self->f0 = methods_08CD1F30;
         gt_core_holder_destroy(game, address_of(self->f4));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Runs the getter of self (a0) on the object at *a2, then the method at self+0x1C on its answer with a temporary string made
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08C282B0u, func_08C282B0, Word, (Game &game, Ptr<Object_08C28218> 
 GT_FUNCTION(0x08C283A8u, func_08C283A8, Word, (Game &game, Ptr<Object_08C2822C> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     const Ptr<Object_08A61584> object = self->f8;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A640EC(game, object, address_of(local_0));

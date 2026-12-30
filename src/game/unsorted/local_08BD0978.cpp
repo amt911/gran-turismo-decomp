@@ -25,7 +25,7 @@ void insert_into_sorted_list(Game &game, u32 vtable, u32 list_holder, u32 key_so
     const u32 first_owner = word(game, list_holder);
     const u32 adjustment = word(game, description + 4u);
     if (first_owner == 0u) return;
-    func_08B34888(game, first_owner + 0x6Cu);
+    RecursiveLock_acquire(game, first_owner + 0x6Cu);
     const u32 owner = word(game, list_holder);
     const u32 sentinel = owner + 0x98u;
     u32 node = word(game, sentinel);
@@ -49,7 +49,7 @@ void insert_into_sorted_list(Game &game, u32 vtable, u32 list_holder, u32 key_so
     }
     if (current != sentinel) {
         if (u8_at(game, current + 0x14u) != 0u) {
-            const u32 item = static_cast<u32>(func_08B62344(game, 0x14u));
+            const u32 item = static_cast<u32>(operator_new(game, 0x14u));
             put(game, item, vtable);
             const u32 list = current + 0x18u;
             put(game, item + 8u, object);

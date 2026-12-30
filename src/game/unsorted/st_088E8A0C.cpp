@@ -53,7 +53,7 @@ GT_FUNCTION(0x088EC28Cu, func_088EC28C, Word, (Game &game, u32 index, Ptr<u8> fi
     const Ptr<Object_088EC28C_object> object = block->f5A8[index];
     if (object != 0u) {
         gt_libc_memset(game, first, 0u, count);
-        func_08B7C830(game, first, address_of(object->fB), count < 0x11u ? count - 1u : 0x10u);
+        libc_strncpy(game, first, address_of(object->fB), count < 0x11u ? count - 1u : 0x10u);
     }
     frame.close();
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, region));
@@ -87,25 +87,25 @@ GT_FUNCTION(0x088ED12Cu, func_088ED12C, Word, (Game &game, Ptr<Object_088ED078> 
         GT_FRAME(0x10u);
         const Ptr<Object_088EEF20> first = pointer_cast<Object_088EEF20>(self->fEC.f28.fC);
         self->f0 = methods_08CC3970;
-        if (first != 0u) func_08B61FC0(game, first);
+        if (first != 0u) operator_delete_array(game, first);
         const Ptr<Object_088EEF20> second = self->f544;
-        if (second != 0u) func_08B61FC0(game, second);
+        if (second != 0u) operator_delete_array(game, second);
         const Ptr<Object_088EEF20> first_owned = pointer_cast<Object_088EEF20>(self->fEC.f28.f4);
         if (first_owned != 0u) {
             func_088EF034(game, first_owned);
-            func_08B64654(game, first_owned);
+            operator_delete(game, first_owned);
         }
         const Ptr<Object_088EEF20> listener = pointer_cast<Object_088EEF20>(self->fEC.f28.f0);
         if (listener != 0u) call_virtual(game, listener, 4u, {listener});
         const Ptr<Object_088EEF20> second_owned = self->f28[3u].fC;
         if (second_owned != 0u) {
             func_088EF428(game);
-            func_08B64654(game, second_owned);
+            operator_delete(game, second_owned);
         }
-        func_08B28DC4(game, self + 0x1C8u);
-        func_08B28DC4(game, self + 0xECu);
+        LightMutex_delete_mutex(game, self + 0x1C8u);
+        LightMutex_delete_mutex(game, self + 0xECu);
     }
-    return func_08B28DC4(game, self + 0xC4u);
+    return LightMutex_delete_mutex(game, self + 0xC4u);
 }
 
 } // namespace gt::game

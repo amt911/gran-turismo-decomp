@@ -120,7 +120,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
     put(game, frame.at(0x18u), 0u);
     put(game, frame.at(0x1Cu), static_cast<u32>(bytes));
     if (bytes > 0) {
-        const u32 buffer = static_cast<u32>(func_08B6461C(game, static_cast<u32>(bytes)));
+        const u32 buffer = static_cast<u32>(operator_new_array(game, static_cast<u32>(bytes)));
         put(game, frame.at(0x18u), buffer);
         zero_bytes(game, buffer, bytes);
     }
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
             put8(game, frame.at(0x28u), kind);
             put(game, frame.at(0x2Cu), 0u);
             put(game, frame.at(0x30u), static_cast<u32>(length));
-            const u32 text_copy = static_cast<u32>(func_08B6461C(game, static_cast<u32>(length)));
+            const u32 text_copy = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
             put(game, frame.at(0x2Cu), text_copy);
             copy_bytes(game, text_copy, text->f0, length);
 
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                 local_8[1] = pair_value->f8;
                 push_pair(game, found->f1C + 8u, address_of(local_8[0]));
             } else {
-                const Ptr<Object_08C4F1B4> object = static_cast<u32>(func_08B62344(game, 0x18u));
+                const Ptr<Object_08C4F1B4> object = static_cast<u32>(operator_new(game, 0x18u));
                 object->f0 = pointer_cast<Object_08C4F1B4_0>(methods_08CD93D8);
                 object->f4 = 0u;
                 put(game, object + 8u, 0u);
@@ -217,17 +217,17 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                     put8(game, frame.at(0x34u), kind);
                     put(game, frame.at(0x38u), 0u);
                     put(game, frame.at(0x3Cu), static_cast<u32>(key_length));
-                    const u32 key_copy = static_cast<u32>(func_08B6461C(game, static_cast<u32>(key_length)));
+                    const u32 key_copy = static_cast<u32>(operator_new_array(game, static_cast<u32>(key_length)));
                     put(game, frame.at(0x38u), key_copy);
                     copy_bytes(game, key_copy, text_copy, key_length);
                     put(game, frame.at(0x40u), 0u);
                     const u32 inserted =
                         func_08C518D4(game, frame.at(0x44u), hint, frame.at(0x34u));
-                    if (word(game, frame.at(0x38u)) != 0u) func_08B61FC0(game, word(game, frame.at(0x38u)));
+                    if (word(game, frame.at(0x38u)) != 0u) operator_delete_array(game, word(game, frame.at(0x38u)));
                     put(game, inserted + 0x1Cu, object);
                 }
             }
-            if (word(game, frame.at(0x2Cu)) != 0u) func_08B61FC0(game, word(game, frame.at(0x2Cu)));
+            if (word(game, frame.at(0x2Cu)) != 0u) operator_delete_array(game, word(game, frame.at(0x2Cu)));
         }
 
         // The map in order: one 16-byte node per key, linked at the entry's +0xC and holding the entry's index.
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
             const u32 default_word = g_08CB6180;
             const u32 default_temp = g_08CB617C;
             for (;;) {
-                const Ptr<Object_08B3D4B8_object> object = static_cast<u32>(func_08B62344(game, 0x10u));
+                const Ptr<Object_08B3D4B8_object> object = static_cast<u32>(operator_new(game, 0x10u));
                 const Ptr<Object_08B3D4B8_held> value = tree_node->f1C;
                 object->f8 = 0u;
                 object->fC = 0u;
@@ -260,7 +260,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                 put(game, frame.at(0x2Cu), static_cast<u32>(length));
                 u32 key_copy = 0u;
                 if (length > 0) {
-                    key_copy = static_cast<u32>(func_08B6461C(game, static_cast<u32>(length)));
+                    key_copy = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
                     put(game, frame.at(0x28u), key_copy);
                     copy_bytes(game, key_copy, key_text->f0, length);
                 }
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                 const Ptr<Object_08B3D4B8_at_> at = entries->f0 + offset;
                 object->fC = at->fC;
                 at->fC = object;
-                if (key_copy != 0u) func_08B61FC0(game, key_copy);
+                if (key_copy != 0u) operator_delete_array(game, key_copy);
                 tree_node = func_08B5F100(game, pointer_cast<Object_08B5F100>(tree_node));
                 if (tree_node == frame.at(0x48u)) break;
             }
@@ -312,7 +312,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                         }
                         if (same) or_bit(game, probe->f8.f0, static_cast<s32>(item->f8));
                     }
-                    const Ptr<Object_08C5060C> node = static_cast<u32>(func_08B62344(game, 0x14u));
+                    const Ptr<Object_08C5060C> node = static_cast<u32>(operator_new(game, 0x14u));
                     node->f0 = methods_08CDA8F8;
                     node->f4 = object;
                     if (object != 0u) object->f4 += 1u;
@@ -321,7 +321,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                     node->f8.f0 = 0u;
                     node->f8.f4 = static_cast<u32>(chain_bytes);
                     if (chain_bytes > 0) {
-                        const u32 bitset = static_cast<u32>(func_08B6461C(game, static_cast<u32>(chain_bytes)));
+                        const u32 bitset = static_cast<u32>(operator_new_array(game, static_cast<u32>(chain_bytes)));
                         node->f8.f0 = bitset;
                         zero_bytes(game, bitset, chain_bytes);
                     }
@@ -333,7 +333,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
             // The chain backwards: one 16-byte node per collected object, linked at the entry's +0xC as well.
             const u32 chain_default = g_08CB6180;
             for (Ptr<Object_08C5060C> item = chain; item != 0u; item = item->f10) {
-                const Ptr<Object_08B3D4B8_object_v2> object = static_cast<u32>(func_08B62344(game, 0x10u));
+                const Ptr<Object_08B3D4B8_object_v2> object = static_cast<u32>(operator_new(game, 0x10u));
                 object->f4 = 0u;
                 object->f8 = 0u;
                 object->fC = 0u;
@@ -354,7 +354,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
         func_08C512F4(game, frame.at(0x44u), word(game, frame.at(0x4Cu)));
         func_08C52288(game, frame.at(0x20u));
     }
-    if (word(game, frame.at(0x18u)) != 0u) func_08B61FC0(game, word(game, frame.at(0x18u)));
+    if (word(game, frame.at(0x18u)) != 0u) operator_delete_array(game, word(game, frame.at(0x18u)));
     return word(game, frame.at(0x64u));
 }
 

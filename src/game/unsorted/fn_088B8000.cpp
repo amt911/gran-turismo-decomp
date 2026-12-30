@@ -223,7 +223,7 @@ GT_FUNCTION(0x088B859Cu, func_088B859C, Void, (Game &game, Ptr<Object_088B6C1C_2
 }
 
 // func_088BA424(cursor, source, size) -> the cursor advanced by size after copying size bytes to it: 1, 2,
-// 4 and 8 bytes byte by byte (little-endian), any other size with func_08B79A88.
+// 4 and 8 bytes byte by byte (little-endian), any other size with gt_libc_memcpy.
 GT_FUNCTION(0x088BA424u, func_088BA424, Void, (Game &game, Ptr<Object_088BA424> cursor, Ptr<Object_088BA424_1> source, u32 size)) {
     const Ptr<Object_088BA424_at_> at = cursor->f0;
     const auto put_word = [&](Ptr<u8> to, u32 value) {
@@ -502,9 +502,9 @@ GT_FUNCTION(0x088BB914u, func_088BB914, Float, (Game &game, float first, float s
     float difference = first - second;
     if (g_08CE3058->f0 == 0u) {
         GT_FRAME(0x20u);
-        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08CE3058))) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08CE3058))) != 0u) {
             bits(g_08CE30A4) = 0x4031C71Du;
-            (void)func_08B64494(game, &g_08CE3058);
+            (void)cxa_guard_release(game, &g_08CE3058);
         }
     }
     const float limit = g_08CE30A4;

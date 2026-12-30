@@ -58,7 +58,7 @@ u32 find_keyed_entry(Game &game, u32 base, u32 count, u32 key, u32 search_contex
 
 } // namespace
 
-// builds `count` elements of 4 bytes at `dest`, each one from `source`, with func_08A76ABC
+// builds `count` elements of 4 bytes at `dest`, each one from `source`, with Holder_copy_3
 GT_FUNCTION(0x08B85A28u, func_08B85A28, Void, (Game &game, u32 dest, u32 count, u32 source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x08A76ABCu, 4u);
@@ -100,13 +100,13 @@ GT_FUNCTION(0x08C1251Cu, func_08C1251C, Void, (Game &game, u32 dest, u32 count, 
     construct_copies(game, dest, count, source, 0x089FA280u, 0x10u);
 }
 
-// builds `count` elements of 4 bytes at `dest`, each one from `source`, with func_08A6972C
+// builds `count` elements of 4 bytes at `dest`, each one from `source`, with Symbol_copy
 GT_FUNCTION(0x08C25104u, func_08C25104, Void, (Game &game, u32 dest, u32 count, u32 source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x08A6972Cu, 4u);
 }
 
-// builds `count` elements of 4 bytes at `dest`, each one from `source`, with func_08B88F44
+// builds `count` elements of 4 bytes at `dest`, each one from `source`, with String_copy
 GT_FUNCTION(0x08C30D44u, func_08C30D44, Void, (Game &game, u32 dest, u32 count, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x08B88F44u, 4u);

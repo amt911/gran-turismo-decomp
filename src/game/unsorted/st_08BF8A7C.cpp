@@ -65,7 +65,7 @@ GT_FUNCTION(0x08BF8B64u, func_08BF8B64, Void, (Game &game, Ptr<Object_08BF8B64> 
     while (node != sentinel) {
         const Ptr<Object_08BF8B64> next = node->f0;
         gt_core_holder_destroy(game, address_of(node->f8));
-        func_08A5BC54(game, node);
+        free_memory(game, node);
         node = next;
     }
 }
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08BF913Cu, func_08BF913C, Void, (Game &game, Ptr<Object_08BF913C> 
     while (node != 0u) {
         func_08BF913C(game, tree, node->fC);
         const Ptr<Object_08BF913C_1> next = node->f8;
-        func_08A5BC54(game, node);
+        free_memory(game, node);
         node = next;
     }
 }
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08BF981Cu, func_08BF981C, Word, (Game &game, Ptr<Object_08BF981C> 
     GT_FRAME(0x20u);
     u32 left = 1u;
     if (force_left == 0u && position != header) left = *source < position->f10 ? 1u : 0u;
-    const Ptr<Object_08B5F2B8_1> node = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08B5F2B8_1> node = allocate_memory(game, 0x18u, 4u);
     if (node + 0x10u != 0u) copy_pair_440(game, source, node + 0x10u);
     func_08B5F2B8(game, left, node, pointer_cast<Object_08B5F2B8_1>(position), header);
     const u32 size = self->f14 + 1u;
@@ -223,8 +223,8 @@ GT_FUNCTION(0x08BFEDA4u, func_08BFEDA4, Void, (Game &game, Ptr<Object_08BFEDA4> 
         func_08BFEDA4(game, tree, node->fC);
         const Ptr<Object_08BFEDA4_1> next = node->f8;
         gt_core_holder_destroy(game, node + 0x14u);
-        func_08A69D68(game, address_of(node->f10));
-        func_08A5BC54(game, node);
+        Symbol_release(game, address_of(node->f10));
+        free_memory(game, node);
         node = next;
     }
 }
@@ -236,10 +236,10 @@ GT_FUNCTION(0x08C013ACu, func_08C013AC, Word, (Game &game, Ptr<Object_08C013AC> 
     GT_FRAME(0x20u);
     u32 left = 1u;
     if (force_left == 0u && position != header) left = source->f0 < position->f10 ? 1u : 0u;
-    const Ptr<Object_08C013AC_result> node = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08C013AC_result> node = allocate_memory(game, 0x18u, 4u);
     if (node + 0x10u != 0u) {
         node->f10 = source->f0;
-        func_08B88F44(game, node + 0x14u, address_of(source->f4));
+        String_copy(game, node + 0x14u, address_of(source->f4));
     }
     func_08B5F2B8(game, left, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(position), header);
     const u32 size = self->f14 + 1u;

@@ -56,7 +56,7 @@ GT_FUNCTION(0x088D8918u, func_088D8918, Word, (Game &game, Ptr<Object_08865F04_2
     if (!fire) {
         // Wait one frame at a time; 08B1A844 answering non-zero ends the wait early.
         while (func_08B1A844(game) == 0u) {
-            func_08B2E2B8(game, 0x2710u);
+            sleep_microseconds(game, 0x2710u);
             const u32 deadline_high = word(game, self + 0x704u);
             const u32 now_high = self->f94;
             const u32 deadline_low = word(game, self + 0x700u);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A17818u, func_08A17818, Void, (Game &game)) {
         list = func_08A17698(game);
         const Ptr<Object_08A17818_holder> node = list->f0;
         if (node + 8u != &g_08CF6244) {
-            func_08B855E0(game, &g_08CF6244, address_of(node->f8));
+            String_assign(game, &g_08CF6244, address_of(node->f8));
             if (node + 0xCu != &g_08CF6248) {
                 const u32 incoming = node->fC;
                 if (incoming != 0u) gt_core_object_retain_weak(game, incoming);
@@ -117,12 +117,12 @@ GT_FUNCTION(0x08A17818u, func_08A17818, Void, (Game &game)) {
         const u32 stored = holder->fC;
         if (stored != 0u) gt_core_object_release_weak(game, stored);
         const u32 value = holder->f8;
-        if (value - 0xCu != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, value - 0x4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, value - 0xCu);
+        if (value - 0xCu != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, value - 0x4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, value - 0xCu);
         }
-        func_08A5BC54(game, holder);
+        free_memory(game, holder);
         const u32 previous = g_08CF6244;
-        const Ptr<Object_08C18CE4> allocated = static_cast<u32>(func_08B62344(game, 0x130u));
+        const Ptr<Object_08C18CE4> allocated = static_cast<u32>(operator_new(game, 0x130u));
         func_08B0DBF8(game, pointer_cast<Object_08B0DBF8>(allocated));
         allocated->f0 = methods_08CD05C0;
         if (func_08B0EA48(game, allocated, previous) != 0u) {

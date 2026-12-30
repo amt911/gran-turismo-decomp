@@ -239,7 +239,7 @@ GT_FUNCTION(0x08B395ACu, func_08B395AC, Void, (Game &game, Ptr<Object_08B395AC> 
     if (other != 0u) {
         const u32 kind = other->f8;
         if (kind != 5u) {
-            const Ptr<Object_08B38C00> fresh = static_cast<u32>(func_08B62344(game, 0x24u));
+            const Ptr<Object_08B38C00> fresh = static_cast<u32>(operator_new(game, 0x24u));
             func_08B38C78(game, fresh, 1u, pointer_cast<Object_08B38C78_2>(holder), pointer_cast<Object_08B38C78_3>(source));
             put(game, frame.at(0u), first_vtable);
             put(game, frame.at(4u), fresh);

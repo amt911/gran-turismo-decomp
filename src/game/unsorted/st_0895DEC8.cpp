@@ -216,21 +216,21 @@ GT_FUNCTION(0x0896275Cu, func_0896275C, Void, (Game &game, Ptr<Object_088D8B20_1
     {
         GT_FRAME(0x10u);
         if (self->f0 != 0u) {
-            func_08B34888(game, address_of(self->f0->f6C));
+            RecursiveLock_acquire(game, address_of(self->f0->f6C));
             const Ptr<Object_08863348_first_data> object = self->f0;
             const Ptr<Object_088D8B20_previous> block = self->f4.f0;
             self->f0 = 0u;
             self->f4.f0 = 0u;
-            func_08B34B24(game, address_of(object->f6C));
+            RecursiveLock_release(game, address_of(object->f6C));
             release_block(game, block);
         }
         if (self->f8 == 0u) return;
-        func_08B34888(game, address_of(self->f8->f40));
+        RecursiveLock_acquire(game, address_of(self->f8->f40));
         const Ptr<Object_088D8B20_middle> object = self->f8;
         const Ptr<Object_088D8B20_previous> block = self->fC.f0;
         self->f8 = 0u;
         self->fC.f0 = 0u;
-        func_08B34B24(game, address_of(object->f40));
+        RecursiveLock_release(game, address_of(object->f40));
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;

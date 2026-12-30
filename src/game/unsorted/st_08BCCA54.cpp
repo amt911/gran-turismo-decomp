@@ -183,12 +183,12 @@ GT_FUNCTION(0x08BD5F20u, func_08BD5F20, Void, (Game &game, Ptr<Object_08BBCFA0> 
     const u32 function_field = callback->f0;
     const u32 selector = callback->f4;
     if (head != 0u) {
-        func_08B34888(game, address_of(head->f6C));
+        RecursiveLock_acquire(game, address_of(head->f6C));
         const Ptr<Object_08BBEA18> node = func_08BD5D54(game, slot->f0, key);
         const Ptr<Object_08BBEA18> sentinel = slot->f0 + 0x98u;
         if (sentinel != node) {
             if (node->f14 != 0u) {
-                const Ptr<Object_08BD6054> entry = static_cast<u32>(func_08B62344(game, 0x14u));
+                const Ptr<Object_08BD6054> entry = static_cast<u32>(operator_new(game, 0x14u));
                 const Ptr<Object_08BBD1B8> list = address_of(node->f18);
                 entry->f0 = methods_08CC55F8;
                 entry->f8 = receiver;

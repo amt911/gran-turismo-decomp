@@ -59,7 +59,7 @@ GT_FUNCTION(0x0883E6B0u, MSpecDB_getCourseCodeList, Word, (Game &game, u32 targe
     GT_LOCAL(u32, list, 4u);
     GT_LOCAL(Object_08838DA8_1, name, 8u);
     const s32 count = signed_of(func_08931098(game));
-    func_08A98C1C(game, &list, static_cast<u32>(count));
+    ArrayObject_make(game, &list, static_cast<u32>(count));
     for (s32 index = 0; index < count; ++index) {
         if (signed_of(func_089311B4(game, static_cast<u32>(index), address_of(name), 0x40u)) < 0) continue;
         const u64 value = func_08931014(game, &name);
@@ -185,13 +185,13 @@ GT_FUNCTION(0x0883FF50u, MSpecDB_getMakerLabelList, Word, (Game &game, u32 targe
     GT_LOCAL(u32, list, 0x10u);
     count = 0u;
     const Ptr<Object_0883FF50_records> records = SpecDB_get_maker_size(game, &count);
-    func_08A98C1C(game, &list, count);
+    ArrayObject_make(game, &list, count);
     for (u32 index = 0u; index < count; ++index) {
         const u32 text = func_0892C880(game, records[index].f0);
         const Ptr<Object_0883FF50_entries> entries = list;
         if (entries == 0u) gt_core_null_object_check(game);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&name), text, allocator);
-        func_08A6D2D4(game, &item, &name);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&name), text, allocator);
+        StringObject_make(game, &item, &name);
         const u32 entry = entries->f14 + index * 4u;
         if (entry != address_of(item)) gt_core_holder_reset(game, entry, item);
         gt_core_holder_destroy(game, &item);
@@ -215,14 +215,14 @@ GT_FUNCTION(0x088400B4u, MSpecDB_getMakerLabelListPair, Word, (Game &game, u32 t
     GT_LOCAL(u32, pair, 0x18u);
     count = 0u;
     const Ptr<Object_088400B4_record> records = SpecDB_get_maker_size(game, &count);
-    func_08A98C1C(game, &list, count);
+    ArrayObject_make(game, &list, count);
     for (u32 index = 0u; index < count; ++index) {
         const Ptr<Object_088400B4_record> record = records + index * 8u;
         const u32 text = func_0892C880(game, record->f0);
-        func_08A98C1C(game, &pair, 2u);
+        ArrayObject_make(game, &pair, 2u);
         const u32 first = word(game, pair + 0x14u);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&name), text, allocator);
-        func_08A6D2D4(game, &string_item, &name);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&name), text, allocator);
+        StringObject_make(game, &string_item, &name);
         if (first != address_of(string_item)) gt_core_holder_reset(game, first, string_item);
         gt_core_holder_destroy(game, &string_item);
         release_string_013(game.rt, game.ctx, name, scratch);

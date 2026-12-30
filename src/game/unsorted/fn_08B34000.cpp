@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B344D8u, func_08B344D8, Word, (Game &game, u32 mutex)) {
     return platform::delete_lw_mutex(game, mutex);
 }
 
-// func_08B344EC(m) -> the nesting count: a recursive lock built on func_08B344E0 (heap_lock) with the owner (func_08B2E0B0()) in +0x20
+// func_08B344EC(m) -> the nesting count: a recursive lock built on gt_libc_page_heap_heap_lock (heap_lock) with the owner (func_08B2E0B0()) in +0x20
 // and the count in +0x24; the owner is set when the count becomes 1.
 // Branches the routes do not take (checked against the asm by hand): a nested lock (count != 1: the owner is not stored).
 GT_FUNCTION(0x08B344ECu, func_08B344EC, Word, (Game &game, Ptr<Object_08B344EC> m)) {
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B3453Cu, func_08B3453C, Word, (Game &game, u32 mutex)) {
     return is_error ? 0u : 1u;
 }
 
-// func_08B34584(m): the matching unlock: count - 1 stored, func_08B3457C (heap_unlock) on m, and func_08B2E0A4(owner) (tail call) when it reaches 0.
+// func_08B34584(m): the matching unlock: count - 1 stored, gt_libc_page_heap_heap_unlock (heap_unlock) on m, and func_08B2E0A4(owner) (tail call) when it reaches 0.
 // Branches the routes do not take (checked against the asm by hand): a nested unlock (count != 0: returns without the tail call).
 GT_FUNCTION(0x08B34584u, func_08B34584, Word, (Game &game, Ptr<Object_08B34584> m)) {
     u32 result = 0u;
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08B34880u, func_08B34880, Void, (Game &game, Ptr<Object_08ACD404_1
 }
 
 // tail_a1_zero rows
-GT_FUNCTION(0x08B34888u, func_08B34888, Void, (Game &game, Ptr<Object_08ACD404_1> lock)) {
+GT_FUNCTION(0x08B34888u, RecursiveLock_acquire, Void, (Game &game, Ptr<Object_08ACD404_1> lock)) {
     func_08B34748(game, lock, 0u);
 }
 
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08B34B1Cu, func_08B34B1C, Word, (Game &game, Ptr<Object_08ACD404_1
     return static_cast<u32>(func_08B349C4(game, self, 1u));
 }
 
-GT_FUNCTION(0x08B34B24u, func_08B34B24, DoubleWord, (Game &game, Ptr<Object_08ACD404_1> self)) {
+GT_FUNCTION(0x08B34B24u, RecursiveLock_release, DoubleWord, (Game &game, Ptr<Object_08ACD404_1> self)) {
     return func_08B349C4(game, self, 0u);
 }
 
@@ -566,7 +566,7 @@ GT_FUNCTION(0x08B362C8u, func_08B362C8, Word, (Game &game, Ptr<Object_08B362A4> 
 
 GT_FUNCTION(0x08B362D8u, func_08B362D8, Void, (Game &game, Ptr<Object_08B362A4> self)) {
     self->f0 = methods_08CDA878;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08B362E8u, func_08B362E8, Word, (Game &, Ptr<Object_08B362A4>, Ptr<Object_08B362A4>, u32 returned_value)) {
@@ -607,7 +607,7 @@ GT_FUNCTION(0x08B37374u, func_08B37374, Void, (Game &game, Ptr<Object_08B372D4> 
         GT_FRAME(0x10u);
         gt_libc_sink_destroy(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // 0x08B3744C: base constructor, then a2 at +0x24, the vtable at +0 and a1 at +0x20; v0 = the vtable.
@@ -636,7 +636,7 @@ GT_FUNCTION(0x08B3750Cu, func_08B3750C, Void, (Game &game, Ptr<Object_08B3744C> 
         GT_FRAME(0x10u);
         gt_libc_sink_destroy(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08B376F4u, func_08B376F4, Word, (Game &game, Ptr<Object_08B376F4> self)) {
@@ -717,7 +717,7 @@ GT_FUNCTION(0x08B37AE0u, func_08B37AE0, Void, (Game &game, Ptr<Object_08B376F4> 
         GT_FRAME(0x10u);
         func_08B379E0(game, self);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08B37B14u, func_08B37B14, Void, (Game &game, Ptr<Object_08B376F4> self)) {
@@ -778,7 +778,7 @@ GT_FUNCTION(0x08B37E30u, func_08B37E30, Word, (Game &game, Ptr<Object_08B37B34> 
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), key_length);
     if (static_cast<s32>(key_length) > 0) {
-        const u32 copy = static_cast<u32>(func_08B6461C(game, key_length));
+        const u32 copy = static_cast<u32>(operator_new_array(game, key_length));
         put(game, frame.at(0u), copy);
         if (static_cast<s32>(word(game, frame.at(4u))) > 0) {
             u32 k = 0;
@@ -802,7 +802,7 @@ GT_FUNCTION(0x08B37E30u, func_08B37E30, Word, (Game &game, Ptr<Object_08B37B34> 
             end->f0 = 0u;
             end->f4 = length;
             if (static_cast<s32>(length) > 0) {
-                const u32 block = static_cast<u32>(func_08B6461C(game, length));
+                const u32 block = static_cast<u32>(operator_new_array(game, length));
                 end->f0 = block;
                 if (static_cast<s32>(end->f4) > 0) {
                     u32 k = 0;
@@ -826,7 +826,7 @@ GT_FUNCTION(0x08B37E30u, func_08B37E30, Word, (Game &game, Ptr<Object_08B37B34> 
         header->f4 = pointer_cast<Object_08C50744_1>(end);
     }
     const u32 temp = word(game, frame.at(0u));
-    if (temp != 0u) func_08B61FC0(game, temp);
+    if (temp != 0u) operator_delete_array(game, temp);
     const Ptr<Object_08C50744> new_begin = header->f0;
     const Ptr<Object_08C5086C_1> new_end = pointer_cast<Object_08C5086C_1>(header->f4);
     return static_cast<u32>(static_cast<s32>(new_end - new_begin) >> 4) - 1u;

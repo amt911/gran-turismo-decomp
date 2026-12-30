@@ -159,7 +159,7 @@ void func_08B5ACDC(Runtime &rt, AllegrexContext &ctx) {
     throw_call(frame, ctx, kThrow, 0x08B5AD4Cu, {exception, data_08CDAD98, 0x08C53D38u});
 }
 
-void func_08B5ADDC(Runtime &rt, AllegrexContext &ctx) {
+void throw_length_error(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     put(rt, frame.at(0x10u), ctx.gpr[16]);
     put(rt, frame.at(0x14u), ctx.gpr[17]);
@@ -309,7 +309,7 @@ GT_DECOMP(0x08B5AA30u, gt::game::synth_throw::func_08B5AA30, gt::ReturnKind::Voi
 GT_DECOMP(0x08B5AADCu, gt::game::synth_throw::func_08B5AADC, gt::ReturnKind::Void);
 GT_DECOMP(0x08B5ABDCu, gt::game::synth_throw::func_08B5ABDC, gt::ReturnKind::Void);
 GT_DECOMP(0x08B5ACDCu, gt::game::synth_throw::func_08B5ACDC, gt::ReturnKind::Void);
-GT_DECOMP(0x08B5ADDCu, gt::game::synth_throw::func_08B5ADDC, gt::ReturnKind::Void);
+GT_DECOMP(0x08B5ADDCu, gt::game::synth_throw::throw_length_error, gt::ReturnKind::Void);
 GT_DECOMP(0x08B5AEDCu, gt::game::synth_throw::func_08B5AEDC, gt::ReturnKind::Void);
 GT_DECOMP(0x08B5AFDCu, gt::game::synth_throw::func_08B5AFDC, gt::ReturnKind::Void);
 GT_DECOMP(0x08B5B0DCu, gt::game::synth_throw::func_08B5B0DC, gt::ReturnKind::Void);

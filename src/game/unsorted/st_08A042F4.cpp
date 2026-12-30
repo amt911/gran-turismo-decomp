@@ -67,10 +67,10 @@ static u32 forward_to_target_577(Game &game, u32 self, u32 source, u32 target, u
 // Allocates 0x40 bytes, constructs an object there from `source`, and hands a pointer to that pointer to 0x08A76AB4 with `out`.
 GT_FUNCTION(0x08A042F4u, func_08A042F4, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A03BB8_1> source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A03ABC> object = func_08A5BC20(game, 0x40u, 4u);
+    const Ptr<Object_08A03ABC> object = allocate_memory(game, 0x40u, 4u);
     func_08A03BB8(game, object, source);
     put(game, frame.at(0u), object);
-    func_08A76AB4(game, out, frame.at(0u));
+    Holder_copy(game, out, frame.at(0u));
 }
 
 // Address of the field at +0x40 of the current 96-byte element of `object`.
@@ -113,11 +113,11 @@ GT_FUNCTION(0x08A08A38u, func_08A08A38, Word, (Game &game, Ptr<Object_089E1F4C> 
 
     func_08BEEA84(game, object->fF4.f0, object->fF4.f4);
     const u32 second = object->fF4.f0;
-    if (second != 0u) func_08A5BC54(game, second);
+    if (second != 0u) free_memory(game, second);
 
     func_08BEEA84(game, object->fE8.f0, object->fE8.f4);
     const u32 first = object->fE8.f0;
-    if (first != 0u) func_08A5BC54(game, first);
+    if (first != 0u) free_memory(game, first);
 
     return func_0896BC0C(game, pointer_cast<Object_0896BABC>(object));
 }
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08A0D51Cu, func_08A0D51C, Word, (Game &game, Ptr<Object_08976D14> 
 // Constructor of `object`: base 0x08A76ACC, its vtable, 1.0 at +0x18 and zeros at +0x14, +0x1C and +0x1D.
 GT_FUNCTION(0x08A0E888u, func_08A0E888, Word, (Game &game, Ptr<Object_08A0E888> object)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CC6BD0;
     object->f18 = 1.0f;
     object->f1D = 0u;

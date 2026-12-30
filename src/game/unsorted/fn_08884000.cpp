@@ -88,7 +88,7 @@ GT_FUNCTION(0x08884720u, func_08884720, Word, (Game &game, Ptr<Object_0886AAA4_1
 
 GT_FUNCTION(0x08884740u, func_08884740, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CBF428;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08884750u, func_08884750, Void, (Game &)) {
@@ -488,18 +488,18 @@ GT_FUNCTION(0x08886A60u, func_08886A60, Void, (Game &game, Ptr<Object_0886AAA4_1
     GT_FRAME(0x10u);
     func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
     self->f0 = pointer_cast<Object_0886AAA4_table>(methods_08CC16E8);
-    const Ptr<Object_088737EC> block = static_cast<u32>(func_08B62344(game, 0x320u));
+    const Ptr<Object_088737EC> block = static_cast<u32>(operator_new(game, 0x320u));
     func_08886814(game, block);
     self->fC = pointer_cast<Object_08880D70>(block);
 }
 
-// func_08886AB0 (a0 = object): func_0887E1E0(object) sets the base vtable, 0x08CC16E8 replaces it, func_08B62344(0x320)
+// func_08886AB0 (a0 = object): func_0887E1E0(object) sets the base vtable, 0x08CC16E8 replaces it, operator_new(0x320)
 // allocates an 0x320-byte sub-object initialised by func_08886814, and it is kept at +0xC; v0 is that call's.
 GT_FUNCTION(0x08886AB0u, func_08886AB0, Word, (Game &game, Ptr<Object_0886AAA4_1> self)) {
     GT_FRAME(0x10u);
     func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
     self->f0 = pointer_cast<Object_0886AAA4_table>(methods_08CC16E8);
-    const Ptr<Object_088737EC> block = static_cast<u32>(func_08B62344(game, 0x320u));
+    const Ptr<Object_088737EC> block = static_cast<u32>(operator_new(game, 0x320u));
     const u32 result = func_08886814(game, block);
     self->fC = pointer_cast<Object_08880D70>(block);
     return result;

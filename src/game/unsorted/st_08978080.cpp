@@ -180,7 +180,7 @@ GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> 
     const float first = float_of(local_8.f0);
     const float second = float_of(local_C.f0);
     const u32 entry = table_08CDE768[direction];
-    const Ptr<Object_089D549C> block = func_08A5BC20(game, 0x40u, 4u);
+    const Ptr<Object_089D549C> block = allocate_memory(game, 0x40u, 4u);
     func_089D6378(game, pointer_cast<Object_089D5B74>(block), asked, record_object, entry, offset, 0u, first, second);
     block->f0 = methods_08CC9758;
     block->f3C = 0u;
@@ -196,7 +196,7 @@ GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> 
 // Constructor: base constructor on a0, its own vtable, and a copy of the 3x3 block of words in a1 to +0x14.
 GT_FUNCTION(0x0897D930u, func_0897D930, Word, (Game &game, Ptr<Object_0897D76C> self, u32 source)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CB8E48;
     for (u32 column = 0u; column < 3u; ++column) {
         for (u32 row = 0u; row < 3u; ++row) {
@@ -211,13 +211,13 @@ GT_FUNCTION(0x0897D930u, func_0897D930, Word, (Game &game, Ptr<Object_0897D76C> 
 GT_FUNCTION(0x0897F134u, func_0897F134, Void, (Game &game, u32 self, Ptr<Object_0897E2E0> owner)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, &g_08CF4100);
-    func_08B88F44(game, frame.at(4u), owner->f1E4 + 8u);
-    func_08B85EB8(game, self, word(game, frame.at(4u)), frame.at(1u));
+    String_copy(game, frame.at(4u), owner->f1E4 + 8u);
+    String_from_text(game, self, word(game, frame.at(4u)), frame.at(1u));
     const u32 data = word(game, frame.at(4u));
     const u32 representation = data - 0xCu;
     if (representation != &g_08D74FD0) {
-        const s32 previous = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-        if (previous <= 0) func_08B8542C(game, representation);
+        const s32 previous = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+        if (previous <= 0) String_free_block(game, representation);
     }
     gt_libc_page_heap_heap_unlock(game, &g_08CF4100);
 }
@@ -239,11 +239,11 @@ GT_FUNCTION(0x08986058u, func_08986058, Void, (Game &game, Ptr<Object_08970758_1
     const u32 representation = data - 0xCu;
     self->f0 = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
     if (representation != &g_08D74FD0) {
-        const s32 previous = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-        if (previous <= 0) func_08B8542C(game, representation);
+        const s32 previous = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+        if (previous <= 0) String_free_block(game, representation);
     }
     func_089ECC78(game, pointer_cast<Object_089EC798>(self));
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Hands the member +0x1E0 of a0 (null-checked) to 0x089CC068.
@@ -262,7 +262,7 @@ GT_FUNCTION(0x089899A8u, func_089899A8, Void, (Game &game, Ptr<Object_089899A8> 
     const Ptr<Object_089899A8_member> member = address_of(self->f100);
     GT_FRAME(0x10u);
     if (source != member) {
-        func_089641C4(game, member, source);
+        Vector4_assign(game, member, source);
         member->f10 = source->f10;
     }
 }

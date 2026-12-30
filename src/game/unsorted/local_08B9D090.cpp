@@ -20,13 +20,13 @@ using namespace structured;
 namespace {
 
 // Initialises one static pair: when the guard byte is zero and the object can be acquired, fills the object's
-// fields and lists and calls func_08B64494; returns the object in v0 and the last high word in v1.
+// fields and lists and calls cxa_guard_release; returns the object in v0 and the last high word in v1.
 u64 static_pair(Game &game, u32 guard, u32 object, u32 inner, u32 outer) {
     GT_FRAME(0x10u);
     const u32 flag = static_cast<u32>(s8_at(game, guard));
     u32 high = 0x08D70000u;
     if (flag == 0u) {
-        const u64 acquired = func_08B6441C(game, guard);
+        const u64 acquired = cxa_guard_acquire(game, guard);
         high = static_cast<u32>(acquired >> 32);
         if (static_cast<u32>(acquired) != 0u) {
             const u32 first_list = object + 0xCu;
@@ -44,7 +44,7 @@ u64 static_pair(Game &game, u32 guard, u32 object, u32 inner, u32 outer) {
                 put(game, object, outer);
                 put(game, object + 0x30u, 0u);
             }
-            (void)func_08B64494(game, guard);
+            (void)cxa_guard_release(game, guard);
             high = second_list;  // v1 still holds it
         }
     }

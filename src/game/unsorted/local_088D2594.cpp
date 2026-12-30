@@ -132,7 +132,7 @@ u32 assign_string(Game &game, u32 self, u32 source) {
         }
         const u32 old_representation = old_data - 0xCu;
         if (old_representation != kEmpty) {
-            const u32 remaining = func_08B60804(game, old_data - 4u, 0xFFFFFFFFu);
+            const u32 remaining = exchange_and_add(game, old_data - 4u, 0xFFFFFFFFu);
             if (static_cast<s32>(remaining) <= 0) func_08C74884(game, old_representation);
         }
         put(game, self, new_data);

@@ -164,11 +164,11 @@ GT_FUNCTION(0x08AB4EE8u, func_08AB4EE8, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = self->f0->f108;  // read before the first call
-    func_08B85EB8(game, text, text_08CB3E70, frame.at(1u));
+    String_from_text(game, text, text_08CB3E70, frame.at(1u));
     call_pointer(game, method, {self, text});
     const u32 data = word(game, frame.at(4u));
-    if (data - 0xCu != &g_08D74FD0 && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, data - 0xCu);
+    if (data - 0xCu != &g_08D74FD0 && signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, data - 0xCu);
     }
     const Ptr<Object_08808D54> handle = func_08A76A94(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);

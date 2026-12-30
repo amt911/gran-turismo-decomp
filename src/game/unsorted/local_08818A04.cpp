@@ -38,11 +38,11 @@ namespace {
 static void open_script_object(Game &game, Frame &frame, u32 object, u32 text) {
     const u32 slot = frame.at(4u);
     const u32 take_name = word(game, word(game, object) + 0x108u);
-    func_08B85EB8(game, slot, text, frame.at(1u));
+    String_from_text(game, slot, text, frame.at(1u));
     call_address(game, take_name, {object, slot});
     const u32 data = word(game, slot);
-    if (data - 0xCu != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, data - 0xCu);
+    if (data - 0xCu != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, data - 0xCu);
     }
     const u32 handle = func_08A76A94(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);

@@ -32,10 +32,10 @@ GT_FUNCTION(0x08C333A0u, func_08C333A0, Word, (Game &game, Ptr<Object_08C333A0> 
         const s32 order = signed_of(compared != 0u ? compared : holder_length - node_length);
         if (order >= 0) left = false;
     }
-    const Ptr<Object_08C333A0_result> made = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08C333A0_result> made = allocate_memory(game, 0x18u, 4u);
     const Ptr<Object_08C333A0_part> part = address_of(made->f10);
     if (part != 0u) {
-        func_08B88F44(game, pointer_cast<Object_08B88F44>(part), address_of(holder->f0));
+        String_copy(game, pointer_cast<Object_08B88F44>(part), address_of(holder->f0));
         part->f4 = holder->f4;
     }
     func_08B5F2B8(game, left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), head);

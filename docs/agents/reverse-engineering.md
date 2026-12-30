@@ -104,3 +104,12 @@ Not installed yet. Use: `PPSSPPHeadless --debugger=<port>` (websocket debugger, 
 GUI with "Allow remote debugger". Feed it the user's ISO from `game_files/`, never a copy inside the
 repo. A PPSSPP instance is an exclusive resource (one agent per instance/port). Details of runtime
 checks: [runtime verification](runtime-verification.md).
+
+### Giving a function a name (`config/names.tsv`)
+
+One line for each: address, name, class (`-` for none), kind and evidence. Three kinds, always counted apart: `game` (a text or a table of the program says it), `library`
+(its source is public: libstdc++, newlib) and `ours` (what its code does, in our words). Then `.venv/bin/python -m tools.names --write` puts the name in every source that
+defines, calls or mentions it, and `--check` says whether the table and the sources agree. Never rename by hand. After a conflict: take main's sources and run `--write`.
+`.venv/bin/python -m tools.same_code --base COMMIT` has to say `same` for every function afterwards; run it once with all the files, it shares the work out by itself.
+A name that comes from what a function does is read twice, and the function is called when there is a doubt: comparing instructions says nothing about a name (FINDINGS, `08B52A48`).
+

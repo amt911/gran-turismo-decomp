@@ -253,7 +253,7 @@ GT_FUNCTION(0x0894CEB8u, func_0894CEB8, Void, (Game &game, Ptr<World> self)) {
         GT_FRAME(0x10u);
         func_0894CE2C(game, pointer_cast<Object_0894CE2C>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_0894CF40(this, i) -> &this->array4[i] (stride 0x2100); func_088C50C4: stride 0x40.

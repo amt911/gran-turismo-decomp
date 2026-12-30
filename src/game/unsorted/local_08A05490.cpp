@@ -20,7 +20,7 @@ u32 assign_records(Game &game, u32 self, u32 source, u32 member) {
         const u32 slot = word(game, self + 0xA8u) + offset + member;
         offset += 0x60u;
         if (source != slot) {
-            func_089641C4(game, slot, source);
+            Vector4_assign(game, slot, source);
             put(game, slot + 0x10u, word(game, source + 0x10u));
         }
     }

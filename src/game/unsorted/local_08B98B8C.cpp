@@ -43,7 +43,7 @@ void destroy_object(Game &game, u32 self, u32 first_vtable, u32 release, bool cl
     }
     if (!member_tail) {
         frame.close();
-        func_08B64654(game, self);
+        operator_delete(game, self);
     }
 }
 

@@ -34,7 +34,7 @@ GT_FUNCTION(0x0896D65Cu, func_0896D65C, Void, (Game &game, u32 object)) {
     GT_FRAME(0x20u);
     const u32 self = object + 0x24u;
     GT_LOCAL(u32, slot, 0u);
-    func_08A76AAC(game, address_of(slot), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(slot), &g_08CF6ED8);
     if (self != address_of(slot)) gt_core_holder_reset(game, self, slot);
     gt_core_holder_destroy(game, &slot);
 }
@@ -67,7 +67,7 @@ GT_FUNCTION(0x0896DBC4u, func_0896DBC4, Void, (Game &game, u32 out, Ptr<Object_0
     const Ptr<Object_0896DBC4_object> object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     local_4 = object->f90;
-    (void)func_08A76AAC(game, address_of(local_8), address_of(local_4));
+    (void)Holder_copy_2(game, address_of(local_8), address_of(local_4));
     if (out != address_of(local_8)) (void)gt_core_holder_reset(game, out, local_8);
     (void)gt_core_holder_destroy(game, &local_8);
     gt_core_holder_destroy(game, &local_0);
@@ -77,10 +77,10 @@ GT_FUNCTION(0x0896DBC4u, func_0896DBC4, Void, (Game &game, u32 out, Ptr<Object_0
 // func_0896E9F4(self, other): the copy-assignment self = other after func_089BD1E0(self). Nothing more when other is 0. Copies
 // the 16 bytes at +0x70 (unless same), runs func_089B8BA0(self + 0x84), then for every node of other's chain (+0x90, next at +0x54)
 // func_08A77444(frame, node), func_08A0FD80(frame +4, frame) and func_089B8C6C(self + 0x84, frame word +4, self->+0x90),
-// destroying both frame objects; the ten floats at +0xA4..+0xC8; func_08B855E0(self + 0xCC, other + 0xCC); the bit fields of
+// destroying both frame objects; the ten floats at +0xA4..+0xC8; String_assign(self + 0xCC, other + 0xCC); the bit fields of
 // the word at +0xE0 one at a time (bits 0-14, 16, 17, 18-20, 21-22, 23, 24, 25) and of +0xE4 (bits 0-1 copied, bit 2 set, bits
 // 3-4 cleared); when bit 17 is set and other has a block at +0xD0 it is copied to self's (created by func_08968FE4 when
-// missing; func_08A5BAD8 for the value object at +0x24); the floats +0xD4..+0xDC; func_0896890C(self); finally the 0x32 bytes at
+// missing; gt_core_holder_reset for the value object at +0x24); the floats +0xD4..+0xDC; func_0896890C(self); finally the 0x32 bytes at
 // the +0x80 blocks when both exist.
 GT_FUNCTION(0x0896E9F4u, func_0896E9F4, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_0896E9F4_1> other)) {
     GT_FRAME(0x30u);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x0896E9F4u, func_0896E9F4, Void, (Game &game, Ptr<Object_08808D54> 
         node = node->f54;
     }
     for (u32 offset = 0xA4u; offset <= 0xC8u; offset += 4u) put(game, self + offset, word(game, other + offset));
-    func_08B855E0(game, address_of(self->fCC), address_of(other->fCC));
+    String_assign(game, address_of(self->fCC), address_of(other->fCC));
     u32 flags = insert(self->fE0, other->fE0, 0u, 4u);
     self->fE0 = flags;
     static constexpr unsigned kFields[][2] = {{4u, 4u}, {8u, 4u}, {12u, 1u}, {13u, 1u}, {14u, 1u}};
@@ -218,23 +218,23 @@ GT_FUNCTION(0x0896F7C4u, func_0896F7C4, Word, (Game &game, Ptr<Object_0896F7C4> 
     const u32 array_end = frame.at(0x24u);
     GT_LOCAL(u32, value_slot, 0u);
     GT_LOCAL(u32, value_holder, 4u);
-    func_08A76AA0(game, address_of(made));
-    func_08A69B3C(game, &name, text_08CA2B28);
+    Holder_make_empty(game, address_of(made));
+    Symbol_from_text(game, &name, text_08CA2B28);
     func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(made), address_of(name));
-    func_08A69D68(game, &name.f0);
+    Symbol_release(game, &name.f0);
     if (made == 0u) {
         self->fE0 &= ~0x08000000u;
         gt_core_holder_destroy(game, &made);
         return 1u;
     }
-    func_08A76AA0(game, address_of(output));
-    for (u32 element = array; element != array_end; element += 4u) func_08A76AA0(game, element);
+    Holder_make_empty(game, address_of(output));
+    for (u32 element = array; element != array_end; element += 4u) Holder_make_empty(game, element);
     item_slot = item;
-    func_08A76AAC(game, address_of(item_holder), address_of(item_slot));
+    Holder_copy_2(game, address_of(item_holder), address_of(item_slot));
     gt_core_holder_reset(game, array, item_holder);
     gt_core_holder_destroy(game, &item_holder);
     value_slot = value;
-    func_08A76AAC(game, address_of(value_holder), address_of(value_slot));
+    Holder_copy_2(game, address_of(value_holder), address_of(value_slot));
     gt_core_holder_reset(game, array + 4u, value_holder);
     gt_core_holder_destroy(game, &value_holder);
     const u32 object = made;

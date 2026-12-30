@@ -45,14 +45,14 @@ u32 register_component(Game &game, u32 object, Frame &frame, const ComponentSite
     u32 answer = 0u;
     const u32 handle = frame.at(4u);
     const u32 hook = word(game, word(game, object) + 0x108u);
-    func_08B85EB8(game, handle, site.name, frame.at(1u));
+    String_from_text(game, handle, site.name, frame.at(1u));
     call_address(game, hook, {object, handle});
 
     const u32 record = word(game, handle);
     const u32 entry = record - 0xCu;
     if (entry != &g_08D74FD0) {
-        const u32 status = func_08B60804(game, record - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(status) <= 0) func_08B8542C(game, entry);
+        const u32 status = exchange_and_add(game, record - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(status) <= 0) String_free_block(game, entry);
     }
 
     {

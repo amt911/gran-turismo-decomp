@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B515FCu, func_08B515FC, Void, (Game &game, Ptr<Object_08B51508> 
     self->f0 = methods_08CDAC58;
     const u32 first = func_08B51508(game, self, second);
     self->f14 = first;
-    const Ptr<Object_08B51EE8> block = static_cast<u32>(func_08B62344(game, 0x28u));
+    const Ptr<Object_08B51EE8> block = static_cast<u32>(operator_new(game, 0x28u));
     func_08B52238(game, block, pointer_cast<Object_08B52208_1>(second), third, first);
     self->fC20 = block;
     self->fC = 0u;

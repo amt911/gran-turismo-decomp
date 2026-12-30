@@ -214,13 +214,13 @@ GT_FUNCTION(0x088A79ACu, func_088A79AC, Void, (Game &game, Ptr<Object_0881AFA0_1
             func_088A73E4(game, parameter);
             Ptr<Object_088A5450>(parameter)->f0 = methods_08CC2BE8;
         } else {
-            parameter = static_cast<u32>(func_08B62344(game, 0x4D8u));
+            parameter = static_cast<u32>(operator_new(game, 0x4D8u));
             func_088A7310(game, parameter);
         }
         out->f0[0u].f0 = parameter;
-        if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             shared->f0 = methods_08CC2C00;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
         out->f4 = shared;
     }

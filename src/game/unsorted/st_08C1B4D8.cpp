@@ -33,7 +33,7 @@ GT_FUNCTION(0x08C1EC60u, func_08C1EC60, Void, (Game &game, u32 tree, Ptr<Object_
     while (node != 0u) {
         func_08C1EC60(game, tree, node->fC);
         const Ptr<Object_08C1EC60_1> next = node->f8;
-        func_08A5BC54(game, node);
+        free_memory(game, node);
         node = next;
     }
 }
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C1B4D8u, func_08C1B4D8, Word, (Game &game, Ptr<Object_08C1B4A0> 
         func_08C1B474(game, address_of(object->f0));
         object->f0 = methods_08CD1E60;
     }
-    return func_08B28DCC(game, address_of(object->f110));
+    return LightMutex_create(game, address_of(object->f110));
 }
 
 // Takes the bounds of a range from 0x08C1B7AC and 0x08C1BC9C (object, key), counts the steps between them and passes the range to
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08C1ED4Cu, func_08C1ED4C, Word, (Game &game, Ptr<Object_08C1ED4C> 
     GT_FRAME(0x20u);
     bool left = true;
     if (force_left == 0u && parent != header) left = signed_of(source->f0) < parent->f10;
-    const Ptr<Object_08C1ED4C_result> node = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08C1ED4C_result> node = allocate_memory(game, 0x18u, 4u);
     if (node + 0x10u != 0u) {
         const u32 high = source->f4;
         const u32 low = source->f0;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08C1F510u, func_08C1F510, Void, (Game &game, Ptr<Object_08C1F510> 
     Ptr<Object_08C1F510_next> next = node->f0;
     for (;;) {
         gt_core_holder_destroy(game, address_of(node->f8));
-        func_08A5BC54(game, node);
+        free_memory(game, node);
         node = next;
         if (node == list) break;
         next = node->f0;
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08C203C8u, func_08C203C8, Void, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32, first, 0u);
     GT_LOCAL(u32, second, 4u);
     GT_LOCAL(Object_08A7C5C8_1, third, 8u);
-    func_08A76ABC(game, address_of(first), source);
+    Holder_copy_3(game, address_of(first), source);
     func_08BF7C60(game, address_of(second), &first);
     func_08A758BC(game, address_of(third), context, object, address_of(second));
     func_08A7C5C8(game, object, &third);

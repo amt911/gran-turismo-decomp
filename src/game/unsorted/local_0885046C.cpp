@@ -157,8 +157,8 @@ GT_FUNCTION(0x08C2CC88u, func_08C2CC88, Void, (Game &game, Ptr<Object_08C2C8EC> 
     const u32 text = word(game, output_pointer);
     registers.set(0u, text - 0xCu);
     if (text - 0xCu != &g_08D74FD0) {
-        if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, text - 0xCu);
+        if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, text - 0xCu);
         }
     }
 }

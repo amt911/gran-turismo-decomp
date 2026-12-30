@@ -185,7 +185,7 @@ GT_FUNCTION(0x088EAC34u, func_088EAC34, Word, (Game &game, Ptr<Object_088EAA34> 
     put(game, frame.at(0u), item);
     const u32 head = func_08B089F8(game, pointer_cast<Object_08B089F8>(source));
     put8(game, frame.at(4u), head);
-    func_08B7C830(game, &local_5, table_08C89F2C, 0x20u);
+    libc_strncpy(game, &local_5, table_08C89F2C, 0x20u);
     const u32 size = func_088D4808(game);
     const Ptr<u8> payload = func_08B08AC0(game, object->fA8);
     gt_libc_memcpy(game, frame.at(0x25u), payload, size);
@@ -370,7 +370,7 @@ GT_FUNCTION(0x088EC42Cu, func_088EC42C, Void, (Game &game, Ptr<Object_088EC42C> 
     put8(game, frame.at(0x32u), 0xFFu);
     const u32 session = func_08B0979C(game);
     const Ptr<u8> text = func_08B09974(game, session);
-    func_08B7C830(game, frame.at(0x33u), text, 0x11u);
+    libc_strncpy(game, frame.at(0x33u), text, 0x11u);
     func_08B09F98(game, &local_0);
     func_08B09528(game);
     const u32 value_60 = func_08B09530(game, &local_0);

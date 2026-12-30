@@ -58,21 +58,21 @@ GT_FUNCTION(0x0883E3E0u, MSpecDB_getCourseLabelList, Word, (Game &game, u32 obje
     GT_LOCAL(u32, entries, 8u);
     GT_LOCAL(u8, buffer, 0x10u);
     const u32 count = func_08931098(game);
-    func_08A98C1C(game, &handle, count);
+    ArrayObject_make(game, &handle, count);
     if (static_cast<s32>(count) > 0) {
         for (u32 index = 0u;; ++index) {
             if (static_cast<s32>(func_089311B4(game, index, address_of(buffer), 0x40u)) >= 0) {
                 const Ptr<Object_0883E3E0_target> target = handle;
                 if (target == 0u) gt_core_null_object_check(game);
-                func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&item), &buffer, frame.at(0x1u));
-                func_08A6D2D4(game, &entries, &item);
+                String_from_text(game, pointer_cast<Object_08B85EB8>(&item), &buffer, frame.at(0x1u));
+                StringObject_make(game, &entries, &item);
                 const u32 entry = target->f14 + (index << 2);
                 if (entry != address_of(entries)) gt_core_holder_reset(game, entry, entries);
                 gt_core_holder_destroy(game, &entries);
                 const u32 block = item;
                 const u32 base = block - 0xCu;
-                if (base != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, block - 0x4u, 0xFFFFFFFFu)) <= 0)
-                    func_08B8542C(game, base);
+                if (base != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, block - 0x4u, 0xFFFFFFFFu)) <= 0)
+                    String_free_block(game, base);
             }
             if (count == index + 1u) break;
         }
@@ -126,16 +126,16 @@ GT_FUNCTION(0x0883F9A8u, MSpecDB_getCarLabelList, Word, (Game &game, u32 object)
             const Ptr<Object_0883F9A8_entry> entry = cell12;
             if (static_cast<s32>(result) >= 0) {
                 if (entry == 0u) gt_core_null_object_check(game);
-                func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&cell4), &cell16, cell1);
+                String_from_text(game, pointer_cast<Object_08B85EB8>(&cell4), &cell16, cell1);
                 const Ptr<Object_08B8A03C> slot = address_of(entry->f14);
-                func_08A6D2D4(game, &cell8, &cell4);
+                StringObject_make(game, &cell8, &cell4);
                 const Ptr<Object_08B859C4_1> cur = slot->f4;
                 if (cur == slot->f8) {
                     func_08B8A03C(game, slot, entry->f14.f4, &cell8);
                 } else {
                     Ptr<Object_08B859C4_1> next = cur;
                     if (cur != 0u) {
-                        func_08A76ABC(game, cur, &cell8);
+                        Holder_copy_3(game, cur, &cell8);
                         next = slot->f4;
                     }
                     slot->f4 = next + 4u;
@@ -144,8 +144,8 @@ GT_FUNCTION(0x0883F9A8u, MSpecDB_getCarLabelList, Word, (Game &game, u32 object)
                 const u32 value = cell4;
                 const u32 header = value - 0xCu;
                 if (header != &g_08D74FD0) {
-                    const u32 n = func_08B60804(game, value - 4u, 0xFFFFFFFFu);
-                    if (static_cast<s32>(n) <= 0) func_08B8542C(game, header);
+                    const u32 n = exchange_and_add(game, value - 4u, 0xFFFFFFFFu);
+                    if (static_cast<s32>(n) <= 0) String_free_block(game, header);
                 }
             }
             index += 1u;

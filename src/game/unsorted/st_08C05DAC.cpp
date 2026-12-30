@@ -70,8 +70,8 @@ GT_FUNCTION(0x08C05DACu, func_08C05DAC, Void, (Game &game, Ptr<Object_08C04620> 
     if (header == &g_08D74FD0) {  // the shared empty string is not counted
         return;
     }
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, header);
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -117,10 +117,10 @@ GT_FUNCTION(0x08C1FC90u, func_08C1FC90, Word, (Game &game, Ptr<Object_08A61C58_1
     }
 
     u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2) * 0xAAAAAAABu;
-    if (size == 0x15555555u) size = static_cast<u32>(func_08B5ADDC(game, text_08CB026C));
+    if (size == 0x15555555u) size = static_cast<u32>(throw_length_error(game, text_08CB026C));
     const u32 capacity = size == 0u ? 1u : size * 2u;
     const u32 bytes = size != 0u && capacity < size ? 0xFFFFFFFCu : capacity * 12u;
-    const Ptr<Object_08C1FC40> storage = func_08A5BC20(game, bytes, 4u);
+    const Ptr<Object_08C1FC40> storage = allocate_memory(game, bytes, 4u);
     const Ptr<Object_08C1FC90_slot> slot = func_08C1FC50(game, vector->f0, position, storage);
     if (slot != 0u) {
         const u32 third = value->f8;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08C1FC90u, func_08C1FC90, Word, (Game &game, Ptr<Object_08A61C58_1
     const Ptr<Object_08C1FC40> new_end = func_08C1FC50(game, position, vector->f4, address_of(slot->fC));
     func_08C1FC40(game, vector->f0, vector->f4);
     const Ptr<Object_08C1FC40> begin = vector->f0;
-    if (begin != 0u) func_08A5BC54(game, begin);
+    if (begin != 0u) free_memory(game, begin);
     vector->f8 = storage + bytes;
     vector->f4 = new_end;
     vector->f0 = storage;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08C28418u, func_08C28418, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 range_first = range->f0;
     const u32 pair_first = pair->f0;
     const u32 pair_second = pair->f4;
-    const Ptr<Object_08C28218> object = func_08A5BC20(game, 0x24u, 4u);
+    const Ptr<Object_08C28218> object = allocate_memory(game, 0x24u, 4u);
     func_08A80214(game, address_of(object->f0), owner);
     object->f0 = methods_08CD4180;
     object->f18 = range_second;

@@ -20,7 +20,7 @@ namespace {
 void release_rep(Game &game, u32 data, u32 empty_rep, u32 allocator) {
     const u32 rep = data - 0xCu;
     if (rep == empty_rep) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, rep);
 }
 
 } // namespace

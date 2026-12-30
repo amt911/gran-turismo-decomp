@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B2FA04u, func_08B2FA04, Void, (Game &game, Ptr<Object_08B2F44C> 
             put8(game, slot + 0xDu, last_byte);
             const s32 status = platform::net_adhocctl_get_name_by_addr(game, record, address_of(local_0));
             if (status >= 0) {
-                func_08B7C830(game, address_of(self->f9D0[index].f0), &local_0, 0x80u);
+                libc_strncpy(game, address_of(self->f9D0[index].f0), &local_0, 0x80u);
             }
             break;
         }
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B2FF20u, func_08B2FF20, Word, (Game &game, Ptr<Object_08B2F1EC> 
         func_08B35238(game, 0u);
         gt_libc_page_heap_heap_unlock(game, lock);
     }
-    return func_08B28DC4(game, self + 0x8FCu);
+    return LightMutex_delete_mutex(game, self + 0x8FCu);
 }
 
 // Object constructor: same init as 0x08B2FF20 (vtable 0x08CDA720, clear 0x08D69160, lock, init self+0x964C and 0,
@@ -91,9 +91,9 @@ GT_FUNCTION(0x08B2FF8Cu, func_08B2FF8C, Void, (Game &game, Ptr<Object_08B2F1EC> 
         func_08B2F1B4(game, address_of(self->f964C));
         func_08B35238(game, 0u);
         gt_libc_page_heap_heap_unlock(game, lock);
-        func_08B28DC4(game, self + 0x8FCu);
+        LightMutex_delete_mutex(game, self + 0x8FCu);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Sets up the object (a0) with the pool (a1) unless its byte +4 is already set (then returns 1). When every setup step

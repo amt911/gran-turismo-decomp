@@ -102,10 +102,10 @@ GT_FUNCTION(0x08963418u, func_08963418, Void, (Game &game, Ptr<Object_08963418> 
     if (first_id != 0u) {
         const u32 text = func_08B2B4D8(game, 0x80u, first_id);
         func_08BE43E4(game, frame.at(0u), text, 0x08B35254u);
-        const Ptr<Object_08BE45C4> object = static_cast<u32>(func_08B62344(game, 0xA0u));
+        const Ptr<Object_08BE45C4> object = static_cast<u32>(operator_new(game, 0xA0u));
         func_08BE45C4(game, object, frame.at(0u), first_id);
         put(game, frame.at(0x18u), object);
-        const Ptr<Object_08BE41B0> block = static_cast<u32>(func_08B62344(game, 0x10u));
+        const Ptr<Object_08BE41B0> block = static_cast<u32>(operator_new(game, 0x10u));
         block->f4 = 1u;
         block->fC = object;
         block->f0 = methods_08CC6928;

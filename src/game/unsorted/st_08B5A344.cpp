@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> 
     object->f8 = count;
     object->fC = 0u;
     object->f10 = 0u;
-    const Ptr<u32> first_array = static_cast<u32>(func_08B6461C(game, count * 4u));
+    const Ptr<u32> first_array = static_cast<u32>(operator_new_array(game, count * 4u));
     count = object->f8;
     object->f4 = first_array;
     if (count != 0u) {
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> 
         } while (index < count);
     }
 
-    const Ptr<u32> second_array = static_cast<u32>(func_08B6461C(game, count * 4u));
+    const Ptr<u32> second_array = static_cast<u32>(operator_new_array(game, count * 4u));
     count = object->f8;
     object->fC = second_array;
     if (count != 0u) {
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> 
         } while (index < count);
     }
 
-    const u32 strings = static_cast<u32>(func_08B6461C(game, 0x18u));
+    const u32 strings = static_cast<u32>(operator_new_array(game, 0x18u));
     u32 result = strings;
     object->f10 = strings;
     for (u32 offset = 0u; offset != 0x18u; offset += 4u) put(game, strings + offset, 0u);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> 
         }
         const u32 size = gt_libc_strlen(game, text) + 1u;
         const Ptr<Object_08B5CFFC_slot> slot = object->f10 + offset;
-        const u32 copy = static_cast<u32>(func_08B6461C(game, size));
+        const u32 copy = static_cast<u32>(operator_new_array(game, size));
         const u32 copies = object->f10;
         const u32 texts = source->f10;
         slot->f0 = copy;

@@ -107,12 +107,12 @@ GT_FUNCTION(0x08BEEB08u, func_08BEEB08, Void, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     GT_LOCAL(Object_08A69B3C, record, 8u);
-    func_08A69B3C(game, &record, text);
-    const Ptr<Object_08BEEA94> object = func_08A5BC20(game, 0x18u, 4u);
+    Symbol_from_text(game, &record, text);
+    const Ptr<Object_08BEEA94> object = allocate_memory(game, 0x18u, 4u);
     func_08A98220(game, address_of(object->f0), address_of(record));
     object->f0 = methods_08CCE118;
     object->f14 = value;
-    func_08A69D68(game, &record.f0);
+    Symbol_release(game, &record.f0);
     local_0 = object;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
     func_08A7C5C8(game, owner, &local_4);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08BEFC38u, func_08BEFC38, Void, (Game &game, Ptr<Object_089868A8_1
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
     GT_FRAME(0x20u);
     const u32 length = word(game, string->f0 - 0xCu);
-    if (0x3FFFFFFCu - (length - erase) < count) func_08B5ADDC(game, text_08CA3938);  // length error
+    if (0x3FFFFFFCu - (length - erase) < count) throw_length_error(game, text_08CA3938);  // length error
     func_08B8634C(game, pointer_cast<Object_08B8634C>(string), position, erase, count);
     if (count != 0u) {
         const Ptr<u8> destination = string->f0 + position;
@@ -265,7 +265,7 @@ GT_FUNCTION(0x08BF6B98u, func_08BF6B98, Void, (Game &game, Ptr<Object_08BF6B98> 
     const Ptr<u32> value = call_pointer(game, second.function, {second.object, second_delta, part}).v0;
     GT_LOCAL(Object_08B88F44, text, 4u);
     GT_LOCAL(u32, converted, 8u);
-    func_08B88F44(game, &text, value);
+    String_copy(game, &text, value);
     func_08BE9EEC(game, address_of(converted), pointer_cast<u32>(&text));
     if (out != address_of(converted)) gt_core_holder_reset(game, out, converted);
     gt_core_holder_destroy(game, &converted);

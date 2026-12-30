@@ -67,7 +67,7 @@ GT_FUNCTION(0x0888EE48u, func_0888EE48, Word, (Game &game, Ptr<Object_0888EA68> 
     if (static_cast<s32>(count) <= 0) {
         self->f184 = 0u;
     } else {
-        const Ptr<Object_0888EA68_block> records = static_cast<u32>(func_08B6461C(game, count << 5u));
+        const Ptr<Object_0888EA68_block> records = static_cast<u32>(operator_new_array(game, count << 5u));
         self->f184 = records;
         const u32 base = __builtin_bswap32(self->fF4);
         for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(self->f180); ++index) {
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0888EE48u, func_0888EE48, Word, (Game &game, Ptr<Object_0888EA68> 
     func_08890418(game, frame.at(0u), address_of(self->f198));
     for (u32 slot = 0u; slot != 4u; ++slot) {
         if (func_0888FF7C(game, frame.at(0u), slot) == 0u) continue;
-        const Ptr<Object_0881AFA0_1> registered = static_cast<u32>(func_08B62344(game, 8u));
+        const Ptr<Object_0881AFA0_1> registered = static_cast<u32>(operator_new(game, 8u));
         func_088A79AC(game, registered, 0u);
         self->f1A0[slot].f0 = registered;
         func_088902EC(game, frame.at(0u), slot, registered);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x0888EE48u, func_0888EE48, Word, (Game &game, Ptr<Object_0888EA68> 
         }
         for (u32 part = 0u; part != 2u; ++part) {
             if (func_08890004(game, frame.at(0u), slot, part) == 0u) continue;
-            const Ptr<Object_08866510_4> block = static_cast<u32>(func_08B62344(game, 0x30u));
+            const Ptr<Object_08866510_4> block = static_cast<u32>(operator_new(game, 0x30u));
             func_08897B8C(game, block);
             put(game, self + 0x1B0u + slot * 8u + part * 4u, block);
             func_08890330(game, frame.at(0u), slot, part, block);
@@ -109,13 +109,13 @@ GT_FUNCTION(0x08A2E8CCu, func_08A2E8CC, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 make = table->f108;  // the slot, read before the call (its delay slot)
-    func_08B85EB8(game, frame.at(4u), text_08CAC3BC, frame.at(1u));
+    String_from_text(game, frame.at(4u), text_08CAC3BC, frame.at(1u));
     call_pointer(game, make, {self, frame.at(4u)});
     const u32 made = word(game, frame.at(4u));
     if (made - 0xCu != &g_08D74FD0) {
         // Not the static block: 0x08B60804 says whether the payload may be freed (a count); 0 when it may.
-        if (static_cast<s32>(func_08B60804(game, made - 4u, 0xFFFFFFFFu)) <= 0)
-            func_08B8542C(game, made - 0xCu);
+        if (static_cast<s32>(exchange_and_add(game, made - 4u, 0xFFFFFFFFu)) <= 0)
+            String_free_block(game, made - 0xCu);
     }
     const Ptr<Object_08808D54> holder = func_08A76A94(game);
     if (holder != 0u) gt_core_object_retain_weak(game, holder);

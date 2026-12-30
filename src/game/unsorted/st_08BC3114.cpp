@@ -61,7 +61,7 @@ using namespace st_08BC3114;
 // Clones the object in a0: allocates 0x4B0 bytes, sets the vtable 0x08CC43E8 and copies the 0x4AC bytes after it. Returns the copy.
 GT_FUNCTION(0x08BC3114u, func_08BC3114, Word, (Game &game, Ptr<Object_08BBE1A4> original)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BBE1A4> object = static_cast<u32>(func_08B62344(game, 0x4B0u));
+    const Ptr<Object_08BBE1A4> object = static_cast<u32>(operator_new(game, 0x4B0u));
     object->f0 = methods_08CC43E8;
     copy_blocks_881(game, object + 4u, original + 4u, 0x4A0u);
     const u32 third = original->f4AC;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08BC3114u, func_08BC3114, Word, (Game &game, Ptr<Object_08BBE1A4> 
 // Clones the object in a0: allocates 0x2C bytes, sets the vtable 0x08CC4590 and copies the 0x28 bytes after it. Returns the copy.
 GT_FUNCTION(0x08BC3250u, func_08BC3250, Word, (Game &game, Ptr<Object_08BBE498> original)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BBE498> object = static_cast<u32>(func_08B62344(game, 0x2Cu));
+    const Ptr<Object_08BBE498> object = static_cast<u32>(operator_new(game, 0x2Cu));
     object->f0 = pointer_cast<Object_08BC3E48_table>(methods_08CC4590);
     copy_blocks_881(game, object + 4u, original + 4u, 0x20u);
     const u32 second = original->f28;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08BC3250u, func_08BC3250, Word, (Game &game, Ptr<Object_08BBE498> 
 // Clones the object in a0: allocates 0x10 bytes, sets the vtable 0x08CC5190 and copies the words at +8 and +0xC.
 GT_FUNCTION(0x08BC3328u, func_08BC3328, Word, (Game &game, Ptr<Object_08BBD9D4> original)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BBD9D4> object = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08BBD9D4> object = static_cast<u32>(operator_new(game, 0x10u));
     object->f0 = methods_08CC5190;
     const u32 field_8 = original->f8;
     const u32 field_C = original->fC;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08BC3328u, func_08BC3328, Word, (Game &game, Ptr<Object_08BBD9D4> 
 // Clones the object in a0: allocates 0x10 bytes, sets the vtable 0x08CC5148 and copies the words at +8 and +0xC.
 GT_FUNCTION(0x08BC336Cu, func_08BC336C, Word, (Game &game, Ptr<Object_08BBE0DC> original)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BBE0DC> object = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08BBE0DC> object = static_cast<u32>(operator_new(game, 0x10u));
     object->f0 = methods_08CC5148;
     const u32 field_8 = original->f8;
     const u32 field_C = original->fC;
@@ -114,12 +114,12 @@ GT_FUNCTION(0x08BC336Cu, func_08BC336C, Word, (Game &game, Ptr<Object_08BBE0DC> 
 // 0x08B8E380 then links the two. Returns out.
 GT_FUNCTION(0x08BC7744u, func_08BC7744, Void, (Game &game, Ptr<Object_08BC7744> out, Ptr<Object_08BBCFA0> value, Ptr<Object_088B0AA0> source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08BC1DFC> object = static_cast<u32>(func_08B62344(game, 0xCu));
+    const Ptr<Object_08BC1DFC> object = static_cast<u32>(operator_new(game, 0xCu));
     object->f4 = value;
     object->f0 = pointer_cast<Object_08BBD540_table>(methods_08CC5270);
     object->f8 = source->f0;
     out->f0 = object;
-    const Ptr<Object_08BBD540> block = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08BBD540> block = static_cast<u32>(operator_new(game, 0x10u));
     block->f4 = 1u;
     block->fC = object;
     block->f0 = methods_08CC52A0;

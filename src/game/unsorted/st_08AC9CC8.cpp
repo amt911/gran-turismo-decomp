@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AC9CC8u, func_08AC9CC8, Word, (Game &game, Ptr<Object_08AC9294> 
 
         u32 total = 0u;
         for (s32 index = 0; index < signed_of(count); ++index) {
-            const Ptr<Object_08AD5358> object = static_cast<u32>(func_08B62344(game, 0x14u));
+            const Ptr<Object_08AD5358> object = static_cast<u32>(operator_new(game, 0x14u));
             func_08AD5590(game, object);
             objects->f0->f0[index] = object;
             gt_libc_sprintf(game, address_of(path), kFormat, prefix, u32(list[index]));
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08AC9CC8u, func_08AC9CC8, Word, (Game &game, Ptr<Object_08AC9294> 
         }
     } else {
         entry = func_08AC9A68(game, name);
-        const Ptr<Object_08AD5358> object = static_cast<u32>(func_08B62344(game, 0x14u));
+        const Ptr<Object_08AD5358> object = static_cast<u32>(operator_new(game, 0x14u));
         func_08AD5590(game, object);
         if (func_08AD5460(game, object, name) == 0u) {
             if (object != 0u) call_virtual(game, object, 4u, {object});

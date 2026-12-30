@@ -63,33 +63,33 @@ GT_FUNCTION(0x08B081F0u, func_08B081F0, Void, (Game &game, Ptr<Object_08B081F0> 
 
 GT_FUNCTION(0x08B08340u, func_08B08340, Word, (Game &game, Ptr<Object_088A10B4> self)) {
     self->f0 = pointer_cast<Object_088A0EB4>(methods_08CD79E0);
-    return func_08B28DC4(game, self + 4u);
+    return LightMutex_delete_mutex(game, self + 4u);
 }
 
 GT_FUNCTION(0x08B08354u, func_08B08354, Word, (Game &game, Ptr<Object_088A10B4> self)) {
     self->f0 = pointer_cast<Object_088A0EB4>(methods_08CD79E0);
-    return func_08B28DC4(game, self + 4u);
+    return LightMutex_delete_mutex(game, self + 4u);
 }
 
 GT_FUNCTION(0x08B08368u, func_08B08368, Void, (Game &game, Ptr<Object_088A10B4> self)) {
     self->f0 = pointer_cast<Object_088A0EB4>(methods_08CD79E0);
     {
         GT_FRAME(0x10u);
-        func_08B28DC4(game, self + 0x4u);
+        LightMutex_delete_mutex(game, self + 0x4u);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08B083A0u, func_08B083A0, Void, (Game &)) {
 }
 
-// func_08B083E4(this): constructor — vtable 0x08CD79E0, the lock +0x4 (func_08B28DCC), then
+// func_08B083E4(this): constructor — vtable 0x08CD79E0, the lock +0x4 (LightMutex_create), then
 // func_08C4C3E0(+0x2C, this).
 GT_FUNCTION(0x08B083E4u, func_08B083E4, Void, (Game &game, Ptr<Object_088A10B4> self)) {
     self->f0 = pointer_cast<Object_088A0EB4>(methods_08CD79E0);
     {
         GT_FRAME(0x10u);
-        (void)func_08B28DCC(game, address_of(self->f4));
+        (void)LightMutex_create(game, address_of(self->f4));
     }
     func_08C4C3E0(game, self + 44u, self);
 }
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08B08430u, func_08B08430, Word, (Game &game, Ptr<Object_08B08420> 
 
 GT_FUNCTION(0x08B08440u, func_08B08440, Void, (Game &game, Ptr<Object_08B08420> self)) {
     self->f0 = methods_08CD79F8;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_08B08840 with other constants:
@@ -323,7 +323,7 @@ GT_FUNCTION(0x08B091DCu, func_08B091DC, Void, (Game &game, Ptr<Object_08B091DC> 
     if (object == 0u) return;
     func_08B09290(game);
     frame.close();
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 GT_FUNCTION(0x08B09264u, func_08B09264, Void, (Game &game, Ptr<Object_088D4768_1> self)) {
@@ -513,7 +513,7 @@ GT_FUNCTION(0x08B09738u, func_08B09738, Void, (Game &game, Ptr<Object_08B09738> 
     self->f0 = 0u;
     const Ptr<Object_08ACD7F4_1> subobject = address_of(self->f48);
     answer->f4 = 0u;
-    func_08B28DCC(game, subobject);
+    LightMutex_create(game, subobject);
 }
 
 // func_08B09738 with other constants:
@@ -522,7 +522,7 @@ GT_FUNCTION(0x08B0974Cu, func_08B0974C, Word, (Game &game, Ptr<Object_08B0974C> 
     self->f0 = 0u;
     const Ptr<Object_08ACD7F4_1> subobject = address_of(self->f48);
     answer->f4 = 0u;
-    return func_08B28DCC(game, subobject);
+    return LightMutex_create(game, subobject);
 }
 
 GT_FUNCTION(0x08B09760u, func_08B09760, Void, (Game &game)) {
@@ -791,7 +791,7 @@ GT_FUNCTION(0x08B0A458u, func_08B0A458, Word, (Game &game, Ptr<Object_08B0980C> 
             if (call_pointer(game, held->f0->f18, {held}).v0 == kind) result = held;
         } else {
             const Ptr<Object_08B0A458_owner> owner = self->f0;
-            const Ptr<Object_08B08450> created = static_cast<u32>(func_08B62344(game, (0x2u << 16) | 0xCE0u));
+            const Ptr<Object_08B08450> created = static_cast<u32>(operator_new(game, (0x2u << 16) | 0xCE0u));
             func_08B451A0(game, created);
             owner->f110 = created;
             result = self->f0->f110;
@@ -904,7 +904,7 @@ GT_FUNCTION(0x08B0ABB8u, func_08B0ABB8, Word, (Game &game)) {
     return func_08B0ABAC(game);
 }
 
-// func_08B0ABC0(_, a, b): under the lock 0x08D473E8 (func_08B344E0 / func_08B3457C): 0x08D47348 = a, 0x08D47344 = b.
+// func_08B0ABC0(_, a, b): under the lock 0x08D473E8 (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock): 0x08D47348 = a, 0x08D47344 = b.
 GT_FUNCTION(0x08B0ABC0u, func_08B0ABC0, Void, (Game &game, u32, u32 a, u32 b)) {
     {
         GT_FRAME(0x10u);
@@ -915,12 +915,12 @@ GT_FUNCTION(0x08B0ABC0u, func_08B0ABC0, Void, (Game &game, u32, u32 a, u32 b)) {
     gt_libc_page_heap_heap_unlock(game, &g_08D473E8);
 }
 
-// func_08B0ACDC(holder): a manager object m = func_08B62344(0x2A450) is built: m[0] = 0, m[0xB4..0xC0] = 0, func_08B09F98(m + 0xD4), func_08B08B1C(m + 0x100), the words m[0x104..0x118] and the bytes m[0x11C], m[0x11D] = 0, func_08B2F31C(m + 0x120), func_08B451A0(m + 0x9770); the bytes m[4..0x17] are cleared, func_08B36018(m + 0x18, 0, 0x18) and func_08B36018(m + 0x30, 0, 0x80);
-// m[0xCC] = 0x1E, m[0xC8] = m[0xC4] = 0x3C, m[0xD0] = 0x5A, m[0x110] = m + 0x9770, the bytes m[0xB0..0xB2] = 0; holder[0] = m. The guarded static at D_08D77340 (func_08B6441C / func_08B64494; first time: D_08D77348 = D_08CD7B20) is read into holder[4] = D_08D77348; D_08D473BC takes `holder` when it was zero. v0 = the new D_08D473BC.
+// func_08B0ACDC(holder): a manager object m = operator_new(0x2A450) is built: m[0] = 0, m[0xB4..0xC0] = 0, func_08B09F98(m + 0xD4), func_08B08B1C(m + 0x100), the words m[0x104..0x118] and the bytes m[0x11C], m[0x11D] = 0, func_08B2F31C(m + 0x120), func_08B451A0(m + 0x9770); the bytes m[4..0x17] are cleared, gt_libc_memset(m + 0x18, 0, 0x18) and gt_libc_memset(m + 0x30, 0, 0x80);
+// m[0xCC] = 0x1E, m[0xC8] = m[0xC4] = 0x3C, m[0xD0] = 0x5A, m[0x110] = m + 0x9770, the bytes m[0xB0..0xB2] = 0; holder[0] = m. The guarded static at D_08D77340 (cxa_guard_acquire / cxa_guard_release; first time: D_08D77348 = D_08CD7B20) is read into holder[4] = D_08D77348; D_08D473BC takes `holder` when it was zero. v0 = the new D_08D473BC.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (byte_u(rt, guard) == 0u)`; `if (call_set(rt, ctx, 0x08B6441Cu, {guard}) != 0u)`; `if (current == 0u) current = holder;`
 GT_FUNCTION(0x08B0ACDCu, func_08B0ACDC, Void, (Game &game, Ptr<Object_08B0ACDC> holder)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08B0ACDC_manager> manager = static_cast<u32>(func_08B62344(game, 0x2A450u));
+    const Ptr<Object_08B0ACDC_manager> manager = static_cast<u32>(operator_new(game, 0x2A450u));
     const Ptr<Object_08B08450> tail = address_of(manager->f9770);
     manager->f0 = 0u;
     manager->fB4 = 0u;
@@ -956,9 +956,9 @@ GT_FUNCTION(0x08B0ACDCu, func_08B0ACDC, Void, (Game &game, Ptr<Object_08B0ACDC> 
     constexpr Ptr<u8> guard = table_08D77340;
     constexpr Ptr<u32> instance = table_08D77348;
     if (*guard == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {
             *instance = methods_08CD7B20;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
     }
     holder->f4 = instance;
@@ -970,7 +970,7 @@ GT_FUNCTION(0x08B0ACDCu, func_08B0ACDC, Void, (Game &game, Ptr<Object_08B0ACDC> 
 // Constructs an object of 0x9770+ bytes behind a static guard, fills the 0x30 table and returns the head of the registry.
 GT_FUNCTION(0x08B0AE94u, func_08B0AE94, Word, (Game &game, Ptr<Object_08B0AE94> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08B0AE94_obj> obj = static_cast<u32>(func_08B62344(game, 0x2A450u));
+    const Ptr<Object_08B0AE94_obj> obj = static_cast<u32>(operator_new(game, 0x2A450u));
     const Ptr<Object_08B08450> subobject = address_of(obj->f9770);
     obj->f0 = 0u;
     obj->fB4 = 0u;
@@ -1005,9 +1005,9 @@ GT_FUNCTION(0x08B0AE94u, func_08B0AE94, Word, (Game &game, Ptr<Object_08B0AE94> 
 
     const Ptr<u8> guard = table_08D77340;
     const Ptr<u32> slot = table_08D77348;
-    if (*guard == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
+    if (*guard == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {
         *slot = methods_08CD7B20;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     out->f4 = slot;
 

@@ -20,15 +20,15 @@ namespace {
 void release_text(Game &game, u32 data) {
     const u32 header = data - 12u;
     if (header == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 // If the name of the property object (self + 4) is the keyword at 0x08CA3960, reads from the parser and, for a number (257),
 // hands the target (word at self + 12) and the token's text to `apply`.
 template <class Apply>
 void keyword_property(Game &game, u32 self, u32 parser, Apply apply) {
     GT_FRAME(0x40u);
-    func_08B88F44(game, frame.at(8u), self + 4u);
-    func_08B85EB8(game, frame.at(4u), text_08CA3960, frame.at(3u));
+    String_copy(game, frame.at(8u), self + 4u);
+    String_from_text(game, frame.at(4u), text_08CA3960, frame.at(3u));
     u32 mine = word(game, frame.at(8u));
     const u32 theirs = word(game, frame.at(4u));
     const u32 mine_length = word(game, mine - 12u);

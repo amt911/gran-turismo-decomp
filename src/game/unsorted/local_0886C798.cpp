@@ -59,8 +59,8 @@ GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> 
     const u32 characters = buffer.f0;
     const u32 header = characters - 0xCu;
     if (header != data_08D75298) {
-        const s32 status = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
-        if (status <= 0) func_08B93554(game, header);
+        const s32 status = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
+        if (status <= 0) free_memory_3(game, header);
     }
 }
 

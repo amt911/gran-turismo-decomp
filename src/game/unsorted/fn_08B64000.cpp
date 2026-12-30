@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B64104u, func_08B64104, Word, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08B64114u, func_08B64114, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDC070;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08B64124u, func_08B64124, Word, (Game &game, Ptr<u32> self)) {
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B64144u, func_08B64144, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         func_08B640F4(game, self);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_088CE8A4 with other constants:
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B641D0u, func_08B641D0, Word, (Game &game)) {
     g_08D721B8 = node;
     u32 head = g_08CE1F30;
     if (head == 0u) {
-        func_08B77B1C(game, 0x08B64188u);
+        libc_atexit(game, 0x08B64188u);
         head = g_08CE1F30;
     }
     g_08CE1F30 = &g_08D721B8;
@@ -109,11 +109,11 @@ GT_FUNCTION(0x08B64374u, func_08B64374, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         func_08B640F4(game, self);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
-// func_08B64494(this): the byte +1 decremented, the byte +0 = 1, then func_08B64344 (tail call).
-GT_FUNCTION(0x08B64494u, func_08B64494, DoubleWord, (Game &game, Ptr<Object_08B64494> self)) {
+// cxa_guard_release(this): the byte +1 decremented, the byte +0 = 1, then func_08B64344 (tail call).
+GT_FUNCTION(0x08B64494u, cxa_guard_release, DoubleWord, (Game &game, Ptr<Object_08B64494> self)) {
     self->f1 = static_cast<u8>(self->f1 - 1u);
     self->f0 = 1u;
     return func_08B64344(game);
@@ -150,21 +150,21 @@ GT_FUNCTION(0x08B645F4u, func_08B645F4, Word, (Game &game, u32 value)) {
     return result;
 }
 
-// func_08B64604(p): func_08B35254(p) (the free) unless p is null (tail call).
+// func_08B64604(p): gt_libc_free(p) (the free) unless p is null (tail call).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null pointer (returns).
 GT_FUNCTION(0x08B64604u, func_08B64604, Void, (Game &game, u32 ptr)) {
     if (ptr == 0u) return;
     gt_libc_free(game, ptr);
 }
 
-GT_FUNCTION(0x08B6461Cu, func_08B6461C, Word, (Game &game, u32 byte_count)) {
+GT_FUNCTION(0x08B6461Cu, operator_new_array, Word, (Game &game, u32 byte_count)) {
     GT_FRAME(0x10u);
-    return func_08B62344(game, byte_count);
+    return operator_new(game, byte_count);
 }
 
-// func_08B64654(p): func_08B35254(p) (the free) unless p is null (tail call).
+// operator_delete(p): gt_libc_free(p) (the free) unless p is null (tail call).
 // Branches the routes do not take (checked against the asm by hand): a null pointer (returns).
-GT_FUNCTION(0x08B64654u, func_08B64654, Void, (Game &game, u32 ptr)) {
+GT_FUNCTION(0x08B64654u, operator_delete, Void, (Game &game, u32 ptr)) {
     if (ptr == 0u) return;
     gt_libc_free(game, ptr);
 }
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08B646D8u, func_08B646D8, Void, (Game &game, Ptr<Object_08B646D8> 
         self->f0 = methods_08CDB768;
         func_08B5C280(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Empty function: returns at once.
@@ -332,7 +332,7 @@ GT_FUNCTION(0x08B649D4u, func_08B649D4, Word, (Game &game, Ptr<Object_08B5FE68> 
         break;
     }
     if (widened) stream->f4 = 0x7FFFFFFFu;
-    if (current == 0xFFFFFFFFu) (void)func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
+    if (current == 0xFFFFFFFFu) (void)Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
     return stream;
 }
 
@@ -381,7 +381,7 @@ GT_FUNCTION(0x08B64FC4u, func_08B64FC4, Word, (Game &game, Ptr<Object_08B64CD0> 
         const u32 flag = self->fC;
         if (flag != 0u) {
             const u32 member = self->f18;
-            if (member != 0u) func_08B61FC0(game, member);
+            if (member != 0u) operator_delete_array(game, member);
         }
     }
     return func_08B5C280(game, address_of(self->f0));
@@ -395,7 +395,7 @@ GT_FUNCTION(0x08B65038u, func_08B65038, Word, (Game &game, Ptr<Object_08B64CD0> 
         const u32 flag = self->fC;
         if (flag != 0u) {
             const u32 member = self->f18;
-            if (member != 0u) func_08B61FC0(game, member);
+            if (member != 0u) operator_delete_array(game, member);
         }
     }
     return func_08B5C280(game, address_of(self->f0));
@@ -427,7 +427,7 @@ GT_FUNCTION(0x08B6543Cu, func_08B6543C, Void, (Game &game, Ptr<Object_08B6534C> 
             func_08B653DC(game, self);
             const Ptr<Object_08B6543C_member> member = self->f68;
             if (member != self + 0x24u) {
-                if (member != 0u) func_08B61FC0(game, member);
+                if (member != 0u) operator_delete_array(game, member);
                 self->f68 = 0u;
             }
         }
@@ -444,7 +444,7 @@ GT_FUNCTION(0x08B654BCu, func_08B654BC, Void, (Game &game, Ptr<Object_08B6534C> 
             func_08B653DC(game, self);
             const Ptr<Object_08B6543C_member> member = self->f68;
             if (member != self + 0x24u) {
-                if (member != 0u) func_08B61FC0(game, member);
+                if (member != 0u) operator_delete_array(game, member);
                 self->f68 = 0u;
             }
         }

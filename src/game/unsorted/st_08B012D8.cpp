@@ -166,7 +166,7 @@ GT_FUNCTION(0x08B02938u, func_08B02938, Word, (Game &game, Ptr<Object_08AFD994_1
 // its item), divided by the count at +0x104; 1.0 when the count is 0.
 GT_FUNCTION(0x08B0E4B8u, func_08B0E4B8, Float, (Game &game, Ptr<Object_08B0E4B8> object)) {
     GT_FRAME(0x20u);
-    func_08B34888(game, address_of(object->f4));
+    RecursiveLock_acquire(game, address_of(object->f4));
     const float raw = object->f108;
       // f0 holds the unconverted integer when the first item is asked: an empty method hands it back
     float total = static_cast<float>(signed_of(bits_of(raw)));
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08B0E4B8u, func_08B0E4B8, Float, (Game &game, Ptr<Object_08B0E4B8>
     float ratio = 1.0f;
     const s32 count = object->f104;
     if (count != 0) ratio = total / static_cast<float>(count);
-    func_08B34B24(game, address_of(object->f4));
+    RecursiveLock_release(game, address_of(object->f4));
     return ratio;
 }
 

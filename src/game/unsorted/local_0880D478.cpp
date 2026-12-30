@@ -48,7 +48,7 @@ GT_FUNCTION(0x0880D478u, func_0880D478, Word, (Game &game, Ptr<Object_0880B9D0> 
         func_0896B0E4(game, pointer_cast<Object_08808D54>(self), value);
         const u32 source = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
         visible.set(0u, source);
-        const Ptr<Object_0880B5E8> block = func_08B62344(game, 0x210u);
+        const Ptr<Object_0880B5E8> block = operator_new(game, 0x210u);
         visible.set(1u, block);
         func_0880BF70(game, block, source);
         const Ptr<Object_0880B5E8> current = pointer_cast<Object_0880B5E8>(self->fE8.f0);
@@ -62,9 +62,9 @@ GT_FUNCTION(0x0880D478u, func_0880D478, Word, (Game &game, Ptr<Object_0880B9D0> 
             }
             self->fE8.f0 = pointer_cast<Object_0880C020>(block);
             visible.set(1u, &g_08D750F8);
-            if (g_08D750F8 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D750F8)) != 0u) {
+            if (g_08D750F8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D750F8)) != 0u) {
                 g_08D75100 = methods_08CBCD90;
-                func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D750F8));
+                cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D750F8));
             }
             self->fE8.f4 = &g_08D75100;
         }

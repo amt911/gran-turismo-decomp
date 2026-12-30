@@ -25,7 +25,7 @@ s32 trunc_w_s(float value) {
 void drop_string_reference(Game &game, Frame &frame, u32 data, u32 empty_text, u32 destroy) {
     const u32 representation = data - 0xCu;
     if (representation == empty_text) return;
-    const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+    const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
     if (remaining <= 0) call_address(game, destroy, {representation, frame.at(0u)});
 }
 

@@ -57,7 +57,7 @@ GT_FUNCTION(0x08913570u, func_08913570, Void, (Game &game, Ptr<Object_08911594_1
     release(game, self->f0.f28.f18);
     release(game, self->f0.f28.f10);
     frame.close();
-    func_08B28DC4(game, self);
+    LightMutex_delete_mutex(game, self);
 }
 
 } // namespace gt::game

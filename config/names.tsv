@@ -1,0 +1,51 @@
+# What each function is called (tools/names.py). Class `-`: none. Kinds: game, library, ours.
+# address	name	class	kind	evidence
+089363FC	instance	SpecDB	ours	gives 08CF298C, the object of 940 bytes with the tables where the numbers of SpecDB_extract_table_number are looked up
+089641C4	assign	Vector4	ours	copies 16 bytes with the vector unit unless both are the same one
+08969190	copy_7	Holder	ours	calls 089BAC44, which calls Holder::copy_5, with nothing else
+08A52AB0	copy_6	Holder	ours	calls Holder::copy_5 with nothing else
+08A5BB84	free_memory_2	-	ours	the same body as free_memory
+08A5BC14	allocate_memory_16	-	ours	memalign(16, size), tried again until there is a block
+08A5BC20	allocate_memory	-	ours	memalign(alignment, size), at least 4, 8 or 16 by the size, tried again until there is a block
+08A5BC54	free_memory	-	ours	free of the C library, with nothing else
+08A6972C	copy	Symbol	ours	the same entry of the table of texts, with one user more
+08A69B3C	from_text	Symbol	ours	looks the text up in the table of texts at 08CFF060, which adds it when it is new; 0 for an empty one
+08A69D68	release	Symbol	ours	one user less of the entry that Symbol::from_text gives; the last one deletes it
+08A6D2D4	make	StringObject	ours	a new object of 24 bytes with a copy of the string, counted by the holder that it gets
+08A76AA0	make_empty	Holder	ours	copies the holder at 08CF6ED8, which holds nothing
+08A76AAC	copy_2	Holder	ours	the same body as Holder::copy, another instance of the template
+08A76AB4	copy	Holder	ours	gt_core_holder_copy_2 with nothing else: the pointer is copied and the object counts one user more
+08A76ABC	copy_3	Holder	ours	gt_core_holder_copy, the same as Holder::copy
+08A76AC4	copy_4	Holder	ours	gt_core_holder_copy, the same as Holder::copy
+08A76ACC	construct	SlotObject	ours	methods 08CD3C58 and no slots yet: +0xC and +0x10 at zero
+08A780B0	destroy	SlotObject	ours	gives back the tree at +0x10, whose nodes have a Symbol and a Holder, and calls the destructor of its base
+08A7C0D8	copy_5	Holder	ours	calls Holder::copy with nothing else
+08A92114	enlist	ClassRecord	ours	fills a record and puts it first in the list at 08CFF610; 190 classes are registered by their name through it
+08A98C1C	make	ArrayObject	ours	a new object of 36 bytes with a block of `count` holders that hold nothing, counted by the holder that it gets
+08AB856C	next_word	Tokenizer	ours	the next word of the text, or an empty one at the end; 08AB8430 finds it
+08AB85F0	start	Tokenizer	ours	a string of its own with the text, the cursor at its start, no words read, and the blanks skipped
+08B28D34	reset	RecursiveLock	ours	nobody has the lock and nobody waits: the owner at -1 and the rest at zero, on the block that acquire and release use
+08B28DC4	delete_mutex	LightMutex	ours	sceKernelDeleteLwMutex
+08B28DCC	create	LightMutex	ours	sceKernelCreateLwMutex on the block that it gets, with two words of its own at zero
+08B2E2B8	sleep_microseconds	-	ours	sceKernelDelayThread
+08B34888	acquire	RecursiveLock	ours	takes the lock, or one level more when the thread has it; waits in its queue when another does
+08B34B24	release	RecursiveLock	ours	one level less of the lock; at zero it wakes the ones that wait
+08B5ADDC	throw_length_error	-	library	libstdc++ __throw_length_error: String::append_text calls it with its name when there is no room
+08B5C2B0	index_of	LocaleId	library	libstdc++ locale::id::_M_id: numbered the first time with a counter, and gives the number less one
+08B60804	exchange_and_add	-	library	libstdc++ __exchange_and_add: adds with the interrupts off and gives what was there before
+08B61FC0	operator_delete_array	-	library	libstdc++ operator delete[]: calls operator delete
+08B62344	operator_new	-	library	libstdc++ operator new(size): the callers build an object in what it gives
+08B6441C	cxa_guard_acquire	-	library	libstdc++ __cxa_guard_acquire: 1 when the static variable has to be built, with the lock taken
+08B64494	cxa_guard_release	-	library	libstdc++ __cxa_guard_release: marks the static variable as built and leaves the lock
+08B6461C	operator_new_array	-	library	libstdc++ operator new[]: calls operator new
+08B64654	operator_delete	-	library	libstdc++ operator delete(void *): gives the block back when there is one
+08B77B1C	libc_atexit	-	library	newlib atexit: blocks of 32 functions in the _reent record at +0x148
+08B7C830	libc_strncpy	-	library	newlib strncpy: at most count bytes, and zeros after the end
+08B8542C	free_block	String	ours	gives back the block of a string: 08B855E0 passes it to string_assign for that
+08B855E0	assign	String	library	libstdc++ basic_string::assign(const basic_string &)
+08B85EB8	from_text	String	library	libstdc++ basic_string(const char *, const allocator &)
+08B88F44	copy	String	library	libstdc++ basic_string(const basic_string &): shares the characters and counts one more
+08B93554	free_memory_3	-	ours	the same body as free_memory
+08BE9B60	erase_subtree	StringTree	library	libstdc++ _Rb_tree::_M_erase for a set of strings: the right side by itself, the string, the node, and on to the left
+08BEED1C	append_text	String	library	libstdc++ basic_string::append(const char *, count): its text at 08CA3454 is 'basic_string::append'
+08C54CFC	clear	Ios	library	libstdc++ basic_ios::clear(state): its text at 08CB57D0 is 'basic_ios::clear'

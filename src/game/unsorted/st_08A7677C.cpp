@@ -29,13 +29,13 @@ GT_FUNCTION(0x08A80D88u, func_08A80D88, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08C28510_2, local_10, 0x10u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, text_08CB1574, frame.at(1u));
+    String_from_text(game, text, text_08CB1574, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 data = word(game, frame.at(4u));
     const u32 header = data - 0xCu;
     if (header != &g_08D74FD0) {
-        if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, header);
+        if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, header);
         }
     }
     const Ptr<Object_08808D54> handle = func_08A76A94(game);

@@ -110,10 +110,10 @@ GT_FUNCTION(0x089272F4u, func_089272F4, Void, (Game &game, Ptr<Object_08927278>)
     func_08925BA4(game);
 }
 
-// func_089364AC(func_089363FC(), object, 34).
+// func_089364AC(SpecDB_instance(), object, 34).
 GT_FUNCTION(0x08931014u, func_08931014, DoubleWord, (Game &game, Ptr<Object_08838DA8_1> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089364AC> found = func_089363FC(game);
+    const Ptr<Object_089364AC> found = SpecDB_instance(game);
     frame.close();
     return func_089364AC(game, found, object, 34u);
 }
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A2DDE4u, func_08A2DDE4, Void, (Game &game, u32 object)) {
     const u32 pending = g_08CF6648;
     if (pending != 0u && g_08CF664C != 0u) {
         func_08B097AC(game, pending);
-        func_08B64654(game, pending);
+        operator_delete(game, pending);
         g_08CF6648 = 0u;
         g_08CF664C = 0u;
     }

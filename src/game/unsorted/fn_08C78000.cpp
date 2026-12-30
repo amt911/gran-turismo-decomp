@@ -30,7 +30,7 @@ GT_FUNCTION(0x08C78278u, func_08C78278, Word, (Game &game, Ptr<Object_08C78278> 
         if (answer != 0u) return returned;
     }
     const Ptr<Object_08C78278_base> base = object + word(game, object->f0 - 0xCu);
-    return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 4u);
+    return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 4u);
 }
 
 // 0x08C782C4 (a0 = object): 0x08C78130(a0 + 4); a non-zero answer is the result, otherwise the object's subobject
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08C782C4u, func_08C782C4, Word, (Game &game, Ptr<u32> self)) {
     if (found != 0u) return found;
     const Ptr<Object_08C782C4_whole> whole = self + word(game, *self - 0xCu);
     frame.close();
-    return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(whole), whole->f14 | 4u);
+    return Ios_clear(game, pointer_cast<Object_08C54CFC>(whole), whole->f14 | 4u);
 }
 
 // Forwards to the base at this + 0x8 (see forward_to_base).
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08C78310u, func_08C78310, Word, (Game &game, Ptr<Object_08C78310> 
         if (answer != 0u) return returned;
     }
     const Ptr<Object_08C78310_base> base = object + word(game, object->f0 - 0xCu);
-    return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 4u);
+    return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 4u);
 }
 
 // opens the buffer in `self->f4` with `mode` and 0x10u added; the virtual base gets 0 on success, else its f14 with bit 4 added
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08C78574u, func_08C78574, Word, (Game &game, Ptr<Object_08C78574> 
             const u32 vtable = self->f0;
             const Ptr<Object_08C78574_object> base = self + word(game, vtable - 0xCu);
             frame.close();
-            return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), opened ? 0u : (base->f14 | 4u));
+            return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), opened ? 0u : (base->f14 | 4u));
         }
     }
 }
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08C785D8u, func_08C785D8, Word, (Game &game, Ptr<Object_08C785D8> 
             const u32 vtable = self->f0;
             const Ptr<Object_08C785D8_object> base = self + word(game, vtable - 0xCu);
             frame.close();
-            return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), opened ? 0u : (base->f14 | 4u));
+            return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), opened ? 0u : (base->f14 | 4u));
         }
     }
 }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08C7863Cu, func_08C7863C, Void, (Game &game, Ptr<Object_08C7863C> 
         self->f0 = methods_08CDBDF0;
         func_08B5D34C(game, address_of(self->f1C));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // 0x08C786B4: destructor-shaped — puts 0x08CDC298 at *a0, runs 0x08C78130(a0), releases a0+0x24, replaces the word with
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08C78E68u, func_08C78E68, Word, (Game &game, Ptr<Object_08C76AFC> 
     GT_FRAME(0x60u);
     Ptr<Object_08C76B7C_current> element = 0u;
     const auto lookup = [&](bool &found) -> u32 {
-        const u32 index = func_08B5C2B0(game, &g_08D721C8);
+        const u32 index = LocaleId_index_of(game, &g_08D721C8);
         const Ptr<Object_08C78E68_table> table = source->f0;
         found = false;
         if (index >= table->f8) return 0u;
@@ -373,7 +373,7 @@ GT_FUNCTION(0x08C798FCu, func_08C798FC, Void, (Game &game, Ptr<Object_08C79828> 
     self->fAC.f0 = methods_08CDB088;
     func_08B6543C(game, address_of(self->fAC));
     frame.close();
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // 0x08C799C4(self, source): makes self a copy of source: self->+0 = source->+0, and the two member object slots are
@@ -424,7 +424,7 @@ GT_FUNCTION(0x08C79FA4u, func_08C79FA4, Void, (Game &game, Ptr<Object_08C79A90> 
     self->fA8.f0 = methods_08CDB088;
     func_08B6543C(game, address_of(self->fA8));
     frame.close();
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // 0x08C7A064 (a0 = the destination, a1 = the source record): copy-constructor with vtable-relative field offsets - the four
@@ -543,9 +543,9 @@ GT_FUNCTION(0x08C7A274u, func_08C7A274, Word, (Game &game, Ptr<Object_08C7A274> 
     const Ptr<Object_08C7A274_base> base = self + word(game, v0_base - 0xCu);
     if (r == 0u) {
         const u32 flags = base->f14 | 4u;
-        return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), flags);
+        return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), flags);
     } else {
-        return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), 0u);
+        return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), 0u);
     }
 }
 

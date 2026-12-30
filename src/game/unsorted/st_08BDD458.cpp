@@ -118,7 +118,7 @@ GT_FUNCTION(0x08BDD558u, func_08BDD558, Void, (Game &game, Ptr<Object_08920E78_1
         destroy_arrays_660(game.rt, game.ctx, object);
         func_08925F98(game, pointer_cast<Object_08925F98>(object));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Walks the 16-byte records of [first, end): passes words +4 and +8 to 0x08BDD7D8, then frees the block at +4 if there is one.
@@ -136,11 +136,11 @@ GT_FUNCTION(0x08BE0128u, func_08BE0128, Void, (Game &game, Ptr<Object_08961468> 
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CC6838;
-        func_08B28DC4(game, object + 0x18u);
+        LightMutex_delete_mutex(game, object + 0x18u);
         release_block(game, object->f10);
         release_block(game, object->f8);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Deleting destructor of `object` (a0): runs the pointer-to-member at +0xC/+0x10 on the sub-object at +8, then hands the object to 0x08B64654.
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08BE0724u, func_08BE0724, Void, (Game &game, Ptr<Object_08BE06B0> 
         call_pointer(game, method, {target, adjustment});
         object->f0 = methods_08CC52E0;
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 } // namespace gt::game

@@ -33,12 +33,12 @@ inline u32 register_table_b(Game &game, u32 self, u32 text, u32 begin, u32 end, 
     GT_LOCAL(u32, block_slot, 4u);
     GT_LOCAL(u32, temporary, 8u);
     GT_LOCAL(u32, registrar, 0xCu);
-    func_08A69B3C(game, &holder, text);
-    const u32 block = func_08A5BC20(game, 0x38u, 4u);
+    Symbol_from_text(game, &holder, text);
+    const u32 block = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, block, &holder.f0);
     block_slot = block;
-    (void)func_08A76AB4(game, &registrar, address_of(block_slot));
-    func_08A69D68(game, &holder.f0);
+    (void)Holder_copy(game, &registrar, address_of(block_slot));
+    Symbol_release(game, &holder.f0);
     u32 cursor = begin;
     u32 object = registrar;
     do {

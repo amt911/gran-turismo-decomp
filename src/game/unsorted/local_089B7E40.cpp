@@ -29,8 +29,8 @@ void drop_string_reference(Game &game, Frame &frame, u32 data) {
     constexpr u32 kEmptyStreamText = &g_08D74FD0;
     const u32 representation = data - 0xCu;
     if (representation == kEmptyStreamText) return;
-    const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-    if (remaining <= 0) func_08B8542C(game, representation);
+    const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+    if (remaining <= 0) String_free_block(game, representation);
 }
 
 enum class StepKind { Callback, SameThird, ZeroThird, Third, SetS0, Record };
@@ -51,7 +51,7 @@ u32 register_script_object(Game &game, u32 self, u32 frame_bytes, u32 text, cons
     const u32 slot = frame.at(4u);
     answer = word(game, self);
     name_method = word(game, answer + 0x108u);
-    func_08B85EB8(game, slot, text, frame.at(1u));
+    String_from_text(game, slot, text, frame.at(1u));
     call_address(game, name_method, {self, slot});
     drop_string_reference(game, frame, word(game, slot));
     const u32 handle = func_08A76A94(game);
@@ -197,7 +197,7 @@ void read_property_pair(Game &game, u32 out, u32 argument_value, u32 count, u32 
     if (static_cast<s32>(count) <= 0) return;
     GT_LOCAL(u32, result_slot, 0xCu);
     GT_LOCAL(u32, object_slot, 0x10u);
-    func_08A98C1C(game, &result_slot, 2u);
+    ArrayObject_make(game, &result_slot, 2u);
     func_08A94DA0(game, &object_slot, holder);
     u32 object = object_slot;
     if (object == 0u) gt_core_null_object_check(game);

@@ -96,7 +96,7 @@ GT_FUNCTION(0x08C55490u, func_08C55490, Void, (Game &game, Ptr<Object_08C550E4> 
         self->fC.f0 = methods_08CDB088;
         func_08B6543C(game, address_of(self->fC));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Guarded call on the object in argument 0: the method at +0x18 of its base's member at +0x78. Returns 0 when it answers
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08C565F4u, func_08C565F4, Word, (Game &game, Ptr<u32> object)) {
         return 0u;
     }
     const Ptr<Object_08C565F4_state_base> state_base = object + word(game, *object - 0xCu);
-    func_08C54CFC(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | 1u);
+    Ios_clear(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | 1u);
     return 0xFFFFFFFFu;
 }
 
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08C575B8u, func_08C575B8, Word, (Game &game, Ptr<u32> object, Ptr<
     }
     if (failed) {
         const Ptr<Object_08C575B8_state_base> state_base = word(game, *object - 0xCu) + object;
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | 4u);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | 4u);
     }
     return object;
 }

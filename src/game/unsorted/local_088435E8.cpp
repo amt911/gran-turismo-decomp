@@ -109,7 +109,7 @@ u32 build_chain(Game &game, u32 object, u32 first_arg, u32 second_arg, u32 flag_
     }
     const u32 count = answer + 1u;
     {
-        const u32 result = static_cast<u32>(func_08B6461C(game, count));
+        const u32 result = static_cast<u32>(operator_new_array(game, count));
         answer_2 = result;
     }
     const u32 slot = answer_2;

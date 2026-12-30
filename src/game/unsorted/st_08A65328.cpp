@@ -25,7 +25,7 @@ GT_FUNCTION(0x08A65328u, func_08A65328, Word, (Game &game, Ptr<Object_08A62518> 
         put8(game, self + 4u, 7u);
         self->f0 = methods_08CD29A8;
         self->f4 &= 0xFFu;
-        func_08A6972C(game, address_of(self->f8), source);
+        Symbol_copy(game, address_of(self->f8), source);
         func_08A75D04(game, self + 0xCu, extra);
     }
     return func_08A5D438(game, address_of(self->f18));
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A6538Cu, func_08A6538C, Void, (Game &game, Ptr<Object_08A62518> 
         put8(game, self + 4u, 7u);
         self->f0 = methods_08CD29A8;
         self->f4 &= 0xFFu;
-        func_08A6972C(game, address_of(self->f8), source);
+        Symbol_copy(game, address_of(self->f8), source);
         func_08A75D04(game, self + 0xCu, extra);
     }
     func_08A5D438(game, address_of(self->f18));
@@ -52,9 +52,9 @@ GT_FUNCTION(0x08A656F8u, func_08A656F8, Word, (Game &game, Ptr<Object_08A625E8> 
         self->f0 = methods_08CD2A48;
         self->f4 &= 0xFFu;
         func_08A75D04(game, address_of(self->f8), second_argument);
-        func_08A6972C(game, self + 0x14u, first);
+        Symbol_copy(game, self + 0x14u, first);
     }
-    return func_08A6972C(game, self + 0x18u, second);
+    return Symbol_copy(game, self + 0x18u, second);
 }
 
 // Constructor: class byte 0xB at +4, vtable 0x08CD2A48 at +0, sets +8 (with a1) and +0x14 (with a2), tail-calls 0x08A6972C(self + 0x18, a3).
@@ -65,9 +65,9 @@ GT_FUNCTION(0x08A6576Cu, func_08A6576C, Void, (Game &game, Ptr<Object_08A625E8> 
         self->f0 = methods_08CD2A48;
         self->f4 &= 0xFFu;
         func_08A75D04(game, address_of(self->f8), second_argument);
-        func_08A6972C(game, self + 0x14u, first);
+        Symbol_copy(game, self + 0x14u, first);
     }
-    func_08A6972C(game, self + 0x18u, second);
+    Symbol_copy(game, self + 0x18u, second);
 }
 
 // Once-initialised object: if flag 0x08CFF260 is clear and 0x08B6441C succeeds, builds 0x08CFF298 via 0x08A660EC,
@@ -76,10 +76,10 @@ GT_FUNCTION(0x08A66110u, func_08A66110, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<s8> once_flag = table_08CFF260;
     const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF298);
-    if (*once_flag == 0 && static_cast<u32>(func_08B6441C(game, once_flag)) != 0u) {
+    if (*once_flag == 0 && static_cast<u32>(cxa_guard_acquire(game, once_flag)) != 0u) {
         func_08A660EC(game, object);
-        func_08B64494(game, pointer_cast<Object_08B64494>(once_flag));
-        func_08B77B1C(game, 0x08A6619Cu);
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(once_flag));
+        libc_atexit(game, 0x08A6619Cu);
     }
     return object;
 }
@@ -90,10 +90,10 @@ GT_FUNCTION(0x08A66204u, func_08A66204, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<s8> once_flag = table_08CFF258;
     const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF2A0);
-    if (*once_flag == 0 && static_cast<u32>(func_08B6441C(game, once_flag)) != 0u) {
+    if (*once_flag == 0 && static_cast<u32>(cxa_guard_acquire(game, once_flag)) != 0u) {
         func_08A661E0(game, object);
-        func_08B64494(game, pointer_cast<Object_08B64494>(once_flag));
-        func_08B77B1C(game, 0x08A66290u);
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(once_flag));
+        libc_atexit(game, 0x08A66290u);
     }
     return object;
 }
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A67074u, func_08A67074, Word, (Game &game, Ptr<Object_08A67074> 
 // Allocates a 0x10-byte block with 0x08A5BC14, initialises it with 0x08A68700(block, a1, a0, a1) and returns the block.
 GT_FUNCTION(0x08A6872Cu, func_08A6872C, Word, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A61978> block = func_08A5BC14(game, 0x10u);
+    const Ptr<Object_08A61978> block = allocate_memory_16(game, 0x10u);
     func_08A68700(game, block, second, first, second);
     return block;
 }
@@ -136,10 +136,10 @@ GT_FUNCTION(0x08A68C3Cu, func_08A68C3C, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<s8> once_flag = table_08CFF210;
     const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF2E8);
-    if (*once_flag == 0 && static_cast<u32>(func_08B6441C(game, once_flag)) != 0u) {
+    if (*once_flag == 0 && static_cast<u32>(cxa_guard_acquire(game, once_flag)) != 0u) {
         func_08A68C18(game, object);
-        func_08B64494(game, pointer_cast<Object_08B64494>(once_flag));
-        func_08B77B1C(game, 0x08A68CC8u);
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(once_flag));
+        libc_atexit(game, 0x08A68CC8u);
     }
     return object;
 }

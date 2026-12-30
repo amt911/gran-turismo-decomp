@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B958E8u, func_08B958E8, Void, (Game &game, Ptr<u32>, Ptr<Object_
     func_08AF484C(game, address_of(object->f90));
     func_0886FCA4(game, object + 0x64u);
     func_088733F4(game, object);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Reverse character search: (pointer to a text pointer, character, start position). Returns the last index at or before
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08B9A5C4u, func_08B9A5C4, Void, (Game &game, Ptr<Object_08B9A5C4> 
         return;
     }
     const u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
-    if (size == 0x3FFFFFFFu) func_08B5ADDC(game, text_08CA0058);
+    if (size == 0x3FFFFFFFu) throw_length_error(game, text_08CA0058);
     u32 bytes = 4u;  // one element for an empty vector
     if (size != 0u) {
         const u32 count = size * 2u;
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08B9E3B8u, func_08B9E3B8, Void, (Game &game)) {
         if (*guard != 0) {
             return;
         }
-        if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
+        if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
         const u32 field_30 = static_cast<u32>(func_08B9E208(game));
         const Ptr<Object_08B9E3B8_object> object = static_cast<u32>(func_08B9BCB8(game));
         const u32 field_2C = func_08B9BDE0(game);
@@ -200,13 +200,13 @@ GT_FUNCTION(0x08B9E3B8u, func_08B9E3B8, Void, (Game &game)) {
         const u32 instance = static_cast<u32>(func_08B9BCB8(game));
         func_08B18DFC(game, instance);
     }
-    func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+    cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
 }
 
 // Builds the object a0 from a new 0x20-byte block of default settings (1.0, 0.9, 1000.0, 1.0, 200.0). Returns a0.
 GT_FUNCTION(0x08BA23ECu, func_08BA23EC, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08BA23EC_block> block = static_cast<u32>(func_08B62344(game, 0x20u));
+    const Ptr<Object_08BA23EC_block> block = static_cast<u32>(operator_new(game, 0x20u));
     func_08BA2360(game);
     block->f0 = 1.0f;
     func_08BA22D4(game);
@@ -251,21 +251,21 @@ GT_FUNCTION(0x08BA3718u, func_08BA3718, Void, (Game &game, Ptr<Object_08BA3718> 
         if (*guard != 0) {
             return;
         }
-        if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
+        if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
         const Ptr<Object_08B9B1D4> object = &g_08D75DC0;
         func_08BA1A10(game, object, text_08CA02E4, 0x3Cu);
         object->f10 = 8u;
         object->f0 = methods_08CC0B80;
         func_08B9E328(game);
     }
-    func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+    cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
 }
 
 // Builds the object a0 from a new 0x3F0-byte block of default settings, constructing each member of the block in turn.
 // Returns a0.
 GT_FUNCTION(0x08BA388Cu, func_08BA388C, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08BA388C_block> block = static_cast<u32>(func_08B62344(game, 0x3F0u));
+    const Ptr<Object_08BA388C_block> block = static_cast<u32>(operator_new(game, 0x3F0u));
     func_08BA0210(game);
     func_08BA0140(game);
     func_08BA1C34(game);

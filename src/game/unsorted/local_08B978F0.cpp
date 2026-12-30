@@ -36,7 +36,7 @@ void teardown_members(Game &game, u32 object, u32 table) {
             const u32 text = word(game, cursor);
             const u32 header = text - 0xCu;
             if (header == sentinel) continue;
-            if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, header);
+            if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, header);
         } while (cursor != tail);
     }
     put(game, object, methods_08CBFB70);
@@ -48,7 +48,7 @@ void teardown_members(Game &game, u32 object, u32 table) {
 GT_FUNCTION(0x08B978F0u, func_08B978F0, Void, (Game &game, Ptr<Object_08B974A0> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CBFB30);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Destructor of `object` with the table 0x08CBFB30; no base destructor, returns the final table.
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B97A30u, func_08B97A30, Word, (Game &game, Ptr<Object_08B974A0> 
 GT_FUNCTION(0x08B97B68u, func_08B97B68, Void, (Game &game, Ptr<Object_08B974F4> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CBFC50);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Destructor of `object` with the table 0x08CBFC50; no base destructor, returns the final table.
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B982C8u, func_08B982C8, Word, (Game &game, Ptr<Object_08B97374> 
 GT_FUNCTION(0x08B98400u, func_08B98400, Void, (Game &game, Ptr<Object_08B97374> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CBFC50);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Destructor of `object` with the table 0x08CBFB30; no base destructor, returns the final table.
@@ -97,14 +97,14 @@ GT_FUNCTION(0x08B98540u, func_08B98540, Word, (Game &game, Ptr<Object_08B973D0> 
 GT_FUNCTION(0x08B98678u, func_08B98678, Void, (Game &game, Ptr<Object_08B973D0> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CBFB30);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Destructor of `object` with the table 0x08CBFD38, then the base destructor.
 GT_FUNCTION(0x08B99AF4u, func_08B99AF4, Void, (Game &game, Ptr<Object_08B9953C> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CBFD38);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Destructor of `object` with the table 0x08CBFD38; no base destructor, returns the final table.
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08BA3C74u, func_08BA3C74, Word, (Game &game, Ptr<Object_08BA3B84> 
 GT_FUNCTION(0x08BA3DACu, func_08BA3DAC, Void, (Game &game, Ptr<Object_08BA3B84> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CC0F88);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Destructor of `object` with the table 0x08CC1800; no base destructor, returns the final table.
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08BA6678u, func_08BA6678, Word, (Game &game, Ptr<Object_08BA60DC> 
 GT_FUNCTION(0x08BA67B0u, func_08BA67B0, Void, (Game &game, Ptr<Object_08BA60DC> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CC1800);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Destructor of `object` with the table 0x08CC1800; no base destructor, returns the final table.
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08BA716Cu, func_08BA716C, Word, (Game &game, Ptr<Object_08AF8590> 
 GT_FUNCTION(0x08BA72A4u, func_08BA72A4, Void, (Game &game, Ptr<Object_08AF8590> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CC1800);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 } // namespace gt::game

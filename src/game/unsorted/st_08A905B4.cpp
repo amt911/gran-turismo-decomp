@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A95680u, func_08A95680, Word, (Game &game, Ptr<Object_08A94498> 
         self->f0 = pointer_cast<Object_08A93794_answer>(methods_08CBE0E0);
         if (data != 0u) gt_libc_free(game, data);
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Calls 0x08A957C4 on the global object at 0x08CFF664.

@@ -23,10 +23,10 @@ u32 append_with_member(Game &game, u32 self, u32 condition, u32 other, u32 sourc
     if (condition == 0u && other != owner) {
         flag = word(game, source) < word(game, other + 0x10u) ? 1u : 0u;
     }
-    const u32 result = func_08A5BC20(game, 0x18u, 4u);
+    const u32 result = allocate_memory(game, 0x18u, 4u);
     const u32 node = result + 0x10u;
     if (node != 0u) {
-        func_08A6972C(game, node, source);
+        Symbol_copy(game, node, source);
         call_address(game, member, {result + 0x14u, source + 4u});
     }
     func_08B5F2B8(game, flag, result, other, owner);

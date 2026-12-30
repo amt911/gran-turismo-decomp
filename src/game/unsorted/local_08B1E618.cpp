@@ -22,7 +22,7 @@ void release(Game &game, u32 string, u32 scratch) {
     const u32 data = word(game, string);
     const u32 rep = data - 0xCu;
     if (rep == kEmptyRep) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08C74884(game, rep);
 }
 
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08B1E618u, func_08B1E618, Word, (Game &game, u32 key, Ptr<u8> valu
             const u32 node = func_08B5F444(game, found, kEnd);
             release(game, node + 0x14u, frame.at(2u));
             release(game, node + 0x10u, frame.at(1u));
-            func_08B64654(game, node);
+            operator_delete(game, node);
             put(game, kTable + 0x14u, word(game, kTable + 0x14u) - 1u);
         }
         release(game, address_of(key_string), frame.at(0u));

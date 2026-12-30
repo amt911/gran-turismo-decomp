@@ -77,7 +77,7 @@ GT_FUNCTION(0x088362ACu, func_088362AC, Word, (Game &game, u32 result, u32, s32 
         values->f18 = fourth;
         return gt_core_holder_destroy(game, &holder);
     }
-    func_08A98C1C(game, &holder, 4u);
+    ArrayObject_make(game, &holder, 4u);
     const auto assign = [&](u32 target, Ptr<u32> temporary) {
         if (target != temporary) gt_core_holder_reset(game, target, *temporary);
         gt_core_holder_destroy(game, temporary);
@@ -141,15 +141,15 @@ GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, 
         if (func_08935C2C(game, record) != maker) continue;
         const Ptr<Object_0883FD7C_entries> entries = list;
         if (entries == 0u) gt_core_null_object_check(game);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&name), pointer_cast<u8>(&label), allocator);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&name), pointer_cast<u8>(&label), allocator);
         const Ptr<Object_08B8A03C> vector = address_of(entries->f14);
-        func_08A6D2D4(game, &item, &name);
+        StringObject_make(game, &item, &name);
         Ptr<Object_08B859C4_1> end = vector->f4;
         if (end == vector->f8) {
             func_08B8A03C(game, vector, entries->f14.f4, &item);
         } else {
             if (end != 0u) {
-                func_08A76ABC(game, end, &item);
+                Holder_copy_3(game, end, &item);
                 end = vector->f4;
             }
             vector->f4 = end + 4u;

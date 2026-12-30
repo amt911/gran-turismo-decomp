@@ -52,7 +52,7 @@ void release_text(Game &game, u32 slot, u32 empty, void (*destroy)(Game &, u32))
     const u32 data = word(game, slot);
     const u32 header = data - 0xCu;
     if (header == empty) return;
-    if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
     destroy(game, header);
 }
 
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> 
             }
             release_text(game, address_of(wide), &g_08D77498, func_08C74884);
         }
-        release_text(game, address_of(text), data_08D75298, func_08B93554);
+        release_text(game, address_of(text), data_08D75298, free_memory_3);
         return;
     }
     case 4u: {

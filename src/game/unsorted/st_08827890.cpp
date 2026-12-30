@@ -74,7 +74,7 @@ GT_FUNCTION(0x08827890u, MRaceOperator_getSlotCarParameter, Void, (Game &game, u
     const u32 name = call_virtual(game, source, 0x3Cu, {source}).v0;
     const u32 index = func_0885C2C0(game, operation, name);
     if (index == 0xFFFFFFFFu) {
-        func_08A76AA0(game, frame.at(0u));
+        Holder_make_empty(game, frame.at(0u));
         move_holder_008(game.rt, game.ctx, output, frame.at(0u));
         return;
     }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x088279A4u, MRaceOperator_getSlotFixedCarParameter, Void, (Game &ga
     const u32 name = call_virtual(game, source, 0x3Cu, {source}).v0;
     const u32 index = func_0885C2C0(game, operation, name);
     if (index == 0xFFFFFFFFu) {
-        func_08A76AA0(game, frame.at(0u));
+        Holder_make_empty(game, frame.at(0u));
         move_holder_008(game.rt, game.ctx, output, frame.at(0u));
         return;
     }
@@ -110,11 +110,11 @@ GT_FUNCTION(0x08829370u, func_08829370, Word, (Game &game, u32 build, u32 priori
     if (build == 1u && priority == 0xFFFFu) {
         {
             GT_FRAME(0x10u);
-            func_08B28DCC(game, &g_08CE2B64);
+            LightMutex_create(game, &g_08CE2B64);
         }
         g_08CE2B60 = 0u;
         g_08CE2B5C = 0u;
-        return func_08A92114(game, &g_08CE2B40, text_08C9A29C, 0x20u, 0x088292DCu, 0x0882D3D8u, 0x08829300u);
+        return ClassRecord_enlist(game, &g_08CE2B40, text_08C9A29C, 0x20u, 0x088292DCu, 0x0882D3D8u, 0x08829300u);
     }
     if (build == 0u && priority == 0xFFFFu) {
         {
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08829370u, func_08829370, Word, (Game &game, u32 build, u32 priori
             const u32 second = g_08CE2B60;
             if (second != 0u) gt_core_object_release_weak(game, second);
         }
-        return func_08B28DC4(game, &g_08CE2B64);
+        return LightMutex_delete_mutex(game, &g_08CE2B64);
     }
     return 0xFFFFu;
 }

@@ -21,8 +21,8 @@ void release_counted(Game &game, u32 text, u32 slot) {
     constexpr u32 kEmptyString = &g_08D74FD0;
     const u32 header = text - 0xCu;
     if (header == kEmptyString) return;
-    const s32 count = static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-    if (count <= 0) func_08B8542C(game, header);
+    const s32 count = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+    if (count <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -39,11 +39,11 @@ GT_FUNCTION(0x089CA288u, func_089CA288, Void, (Game &game, Ptr<Object_089C4FD4> 
     GT_LOCAL(u32, handle_slot, 0x10u);
     func_089C8818(game, address_of(text), a2, a3);
     func_08A69654(game, &local_4, address_of(text));
-    const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
+    const Ptr<Object_08A7D4E4> block = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, block, &local_4.f0);
     local_8 = block;
-    func_08A76AB4(game, &handle_slot, address_of(local_8));
-    func_08A69D68(game, &local_4.f0);
+    Holder_copy(game, &handle_slot, address_of(local_8));
+    Symbol_release(game, &local_4.f0);
     func_089C843C(game, self);
     if (func_089C9CE4(game, &text, pointer_cast<Object_089C9CE4_1>(holder)) != 0u) {
         Ptr<Object_08808D54> handle = handle_slot;

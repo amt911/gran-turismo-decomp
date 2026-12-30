@@ -124,8 +124,8 @@ GT_FUNCTION(0x08877354u, func_08877354, Void, (Game &game, Ptr<Object_088756F0> 
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
-    func_08AB85F0(game, &local_4, text);
-    const Ptr<u8> key = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&local_4));
+    Tokenizer_start(game, &local_4, text);
+    const Ptr<u8> key = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&local_4));
     const u64 pair = func_08B77BF4(game, key);
     const float value = func_08B71EC8(game, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
     if (signed_of(local_4.f8) > 0) {

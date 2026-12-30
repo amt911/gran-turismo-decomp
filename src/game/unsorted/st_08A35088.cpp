@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A357FCu, func_08A357FC, Word, (Game &game, Ptr<Object_08A34DBC> 
         gt_core_holder_destroy(game, self + 0x18u);
         gt_core_holder_destroy(game, address_of(self->f14));
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Destructor of `self`, identical to 08A357FC: vtable 0x08CCE588, base destructor 0x08A35114, the holders at +0x1C,
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A35848u, func_08A35848, Word, (Game &game, Ptr<Object_08A34DBC> 
         gt_core_holder_destroy(game, self + 0x18u);
         gt_core_holder_destroy(game, address_of(self->f14));
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // (holder, owner, left, right): looks up the entry for word(left)/word(right) in owner + 0x14 with 0x08B488BC and
@@ -81,9 +81,9 @@ GT_FUNCTION(0x08A3713Cu, func_08A3713C, Void, (Game &game, u32 holder, Ptr<Objec
     GT_FRAME(0x20u);
     const u32 entry = func_08B488BC(game, address_of(owner->f14), left->f0, right->f0);
     if (entry != 0u) {
-        func_08B85EB8(game, holder, entry, frame.at(0x1u));
+        String_from_text(game, holder, entry, frame.at(0x1u));
     } else {
-        func_08B85EB8(game, holder, right->f0, frame.at(0u));
+        String_from_text(game, holder, right->f0, frame.at(0u));
     }
 }
 
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A3713Cu, func_08A3713C, Void, (Game &game, u32 holder, Ptr<Objec
 // +0x40, the remaining fields are cleared and the 32 words from +0x50 are zeroed. v0 ends at the last word written.
 GT_FUNCTION(0x08A38A70u, func_08A38A70, Void, (Game &game, Ptr<Object_08A38A70> self)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CCB088;
     self->f18 = 1.0f;
     self->f14 = 0u;

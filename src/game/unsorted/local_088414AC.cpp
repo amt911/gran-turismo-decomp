@@ -22,7 +22,7 @@ namespace {
 
 void release_wide_string(Game &game, u32 data, u32 empty_cell, u32 flag_slot, u32 destroy) {
     if (data - 0xCu == empty_cell) return;
-    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
     if (signed_of(references) > 0) return;
     call_address(game, destroy, {data - 0xCu, flag_slot});
 }
@@ -54,7 +54,7 @@ GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 ou
     GT_LOCAL(u32, element, 0xCu);
     u32 used = 0u;
     const u32 entries = SpecDB_get_car_label_count(game);
-    func_08A98C1C(game, &list, entries);
+    ArrayObject_make(game, &list, entries);
     if (signed_of(entries) > 0) {
         u32 index = 0u;
         do {
@@ -70,8 +70,8 @@ GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 ou
             object = list;
             if (found == 0u) {
                 if (object == 0u) (void)gt_core_null_object_check(game);
-                func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_8), pointer_cast<u8>(&name), frame.at(2u));
-                func_08A6D2D4(game, &element, &local_8);
+                String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), pointer_cast<u8>(&name), frame.at(2u));
+                StringObject_make(game, &element, &local_8);
                 const u32 destination = Ptr<Object_088414AC_object>(object)->f14 + used * 4u;
                 if (destination != address_of(element)) (void)gt_core_holder_reset(game, destination, element);
                 gt_core_holder_destroy(game, &element);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 ou
     if (object == 0u) (void)gt_core_null_object_check(game);
     GT_LOCAL(u32, spare, 4u);
     const Ptr<Object_088414AC_vector> vector = address_of(Ptr<Object_088414AC_object_v2>(object)->f14);
-    func_08A76AA0(game, address_of(spare));
+    Holder_make_empty(game, address_of(spare));
     const u32 size = static_cast<u32>(signed_of(vector->f4 - Ptr<Object_088414AC_object_v2>(object)->f14.f0) >> 2);
     const u32 first = Ptr<Object_088414AC_object_v2>(object)->f14.f0;
     if (used < size) {

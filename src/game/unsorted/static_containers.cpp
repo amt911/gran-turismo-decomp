@@ -17,18 +17,18 @@ using namespace structured;
 namespace {
 
 // The container: words +4 and +8 are clear, +0xC and +0x10 point at its header (+4), +0x14 is the number of elements. While the byte `guard` is 0,
-// func_08B6441C(guard) says whether this caller is the one to build it, and func_08B64494(guard) lets the others go on.
+// cxa_guard_acquire(guard) says whether this caller is the one to build it, and cxa_guard_release(guard) lets the others go on.
 u32 empty_container(Game &game, u32 guard, u32 container, u32 destructor) {
     GT_FRAME(0x10u);
-    if (u8_at(game, guard) == 0u && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (u8_at(game, guard) == 0u && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         const u32 header = container + 4u;
         put(game, container + 0x10u, header);
         put(game, container + 0x14u, 0u);
         put(game, header, 0u);
         put(game, container + 8u, 0u);
         put(game, container + 0xCu, header);
-        func_08B64494(game, guard);
-        func_08B77B1C(game, destructor);
+        cxa_guard_release(game, guard);
+        libc_atexit(game, destructor);
     }
     return container;
 }

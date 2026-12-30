@@ -72,13 +72,13 @@ GT_FUNCTION(0x08AC6D2Cu, func_08AC6D2C, Word, (Game &game)) {
 // 1/limit when limit (f12) is above 1/64, else 64.0; then unlocks self+8.
 GT_FUNCTION(0x08AC75F8u, func_08AC75F8, Void, (Game &game, Ptr<Object_08AC69F4> self, float limit)) {
     GT_FRAME(0x20u);
-    func_08B34888(game, address_of(self->f8));
+    RecursiveLock_acquire(game, address_of(self->f8));
     const float scale = (float_of(0x3C800000u) < limit) ? 1.0f / limit : 64.0f;
     put(game, self + 0x558u, 0u);
     put_float(game, self + 0x55Cu, scale);
     put(game, self + 0x560u, 0u);
     frame.close();
-    func_08B34B24(game, address_of(self->f8));
+    RecursiveLock_release(game, address_of(self->f8));
 }
 
 // If a1 (v0) is non-zero, tail-calls 0x08AC766C(a1, low byte of a2).

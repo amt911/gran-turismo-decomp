@@ -112,7 +112,7 @@ GT_FUNCTION(0x08B1E484u, func_08B1E484, Word, (Game &game, u32 construct, u32 pr
             if (priority != 0xFFFFu) {
                 return 0xFFFFu;
             }
-            func_08B28DCC(game, &g_08D68B00);
+            LightMutex_create(game, &g_08D68B00);
             const u32 table = pointer_cast<Object_08B1E14C_table>(&g_08D68AEC);
             object->f10 = table;
             object->f14 = 0u;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08B1E484u, func_08B1E484, Word, (Game &game, u32 construct, u32 pr
         }
         func_08C4E874(game, object, object->f8);
     }
-    return func_08B28DC4(game, &g_08D68B00);
+    return LightMutex_delete_mutex(game, &g_08D68B00);
 }
 
 // Restarts the object (argument 0): notifies the old target, rebuilds it with 0x08B38568 (argument 1 passed on) under a
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08B1EB50u, func_08B1EB50, Word, (Game &game, Ptr<Object_08B1EB50> 
     const Ptr<Object_08B376F4> old_target = object->f0;
     if (old_target != 0u) call_virtual(game, old_target, 4u, {old_target, setting});
     const Ptr<Object_08B1EB50_old_table> old_table = object->f8;
-    if (old_table != 0u) func_08B61FC0(game, old_table);
+    if (old_table != 0u) operator_delete_array(game, old_table);
     object->f4 = 1u;
     object->f8 = 0u;
     put(game, frame.at(4u), object);
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08B1EB50u, func_08B1EB50, Word, (Game &game, Ptr<Object_08B1EB50> 
     object->f0 = target;
     if (target != 0u) {
         const u32 count = object->f4;
-        const Ptr<Object_08B1EB50_old_table> table = static_cast<u32>(func_08B6461C(game, count * 8u));
+        const Ptr<Object_08B1EB50_old_table> table = static_cast<u32>(operator_new_array(game, count * 8u));
         for (u32 i = 0u; i != count; ++i) {
             table[i].f0 = 0xFFFFFFFFu;
             table[i].f4 = 0xFFFFFFFFu;
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08B212D8u, func_08B212D8, Word, (Game &game, u32 construct, u32 pr
 GT_FUNCTION(0x08B21B8Cu, func_08B21B8C, Void, (Game &game, Ptr<Object_0892B9DC> object)) {
     GT_FRAME(0x10u);
     object->f0 = methods_08CD9538;
-    func_08B28DCC(game, address_of(object->f4));
+    LightMutex_create(game, address_of(object->f4));
     object->f4.f28.f0 = 0u;
     object->f4.f28.f4 = 0u;
     func_08C4FB18(game, object + 0x34u, object);

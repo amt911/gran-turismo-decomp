@@ -820,7 +820,7 @@ GT_FUNCTION(0x08929A58u, func_08929A58, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         func_08929DE0(game, self);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_08B79788 with other constants:
@@ -916,7 +916,7 @@ GT_FUNCTION(0x08929CB0u, func_08929CB0, Word, (Game &game, Ptr<Object_08929C50> 
 
 GT_FUNCTION(0x08929CC0u, func_08929CC0, Void, (Game &game, Ptr<Object_08929C50> self)) {
     self->f0 = pointer_cast<Object_08929C50_0>(methods_08CC62F8);
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08929CD0u, func_08929CD0, Word, (Game &game, Ptr<Object_08929C50> self, u32 name, u32 source, Ptr<Object_08929CD0_3> record)) {
@@ -954,7 +954,7 @@ GT_FUNCTION(0x08929DF0u, func_08929DF0, Word, (Game &game, Ptr<u32> table_08CF29
 
 GT_FUNCTION(0x08929E00u, func_08929E00, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CC6318;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08929E10u, func_08929E10, Word, (Game &)) {
@@ -1550,7 +1550,7 @@ GT_FUNCTION(0x0892B4B0u, func_0892B4B0, Void, (Game &game, u32 dst, u32 src)) {
     }
 }
 
-// func_0892B538(a, b) -> whether the 32 bytes at a and b are equal (func_08B36170(a, b, 32) == 0).
+// func_0892B538(a, b) -> whether the 32 bytes at a and b are equal (gt_libc_memcmp(a, b, 32) == 0).
 GT_FUNCTION(0x0892B538u, func_0892B538, Word, (Game &game, Ptr<Object_08838DA8_1> source, Ptr<Object_08838DA8_1> buffer)) {
     GT_FRAME(0x10u);
     return gt_libc_memcmp(game, source, buffer, 32u) == 0u ? 1u : 0u;

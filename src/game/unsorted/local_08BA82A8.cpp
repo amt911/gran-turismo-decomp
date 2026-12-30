@@ -44,7 +44,7 @@ void insert_vector(Game &game, u32 vector, u32 position, u32 count, u32 value, c
         const u32 base = word(game, vector);
         const u32 size = static_cast<u32>(signed_of((end - base)) >> 3);
         put(game, frame.at(8u), size);
-        if (0x1FFFFFFFu - size < count) func_08B5ADDC(game, ops.message);
+        if (0x1FFFFFFFu - size < count) throw_length_error(game, ops.message);
         const u32 grow = size < count ? count : size;
         const u32 total = size + grow;
         u32 bytes = 0xFFFFFFF8u;

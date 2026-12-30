@@ -30,7 +30,7 @@ GT_FUNCTION(0x089A1298u, func_089A1298, Word, (Game &game, Ptr<Object_089A0710> 
     object->f38 = methods_08CCB5DC;
     func_08BE5C0C(game, pointer_cast<Object_08BE5C0C>(object->fA8.f0), object->fA8.f4, frame.at(0u));
     const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(object->fA8.f0);
-    if (begin != 0u) func_08A5BC54(game, begin);
+    if (begin != 0u) free_memory(game, begin);
     return func_089D8D30(game, pointer_cast<Object_089D83B8>(object));
 }
 
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08ADD114u, func_08ADD114, DoubleWord, (Game &game, u32 a, u32 b, u
 GT_FUNCTION(0x08B22204u, func_08B22204, Word, (Game &game, Ptr<Object_0892B9DC> self, Ptr<Object_08B22204_1> first, Ptr<Object_0892B9DC_1> second)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD9538;
-    func_08B28DCC(game, address_of(self->f4));
+    LightMutex_create(game, address_of(self->f4));
     self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);
     self->f4.f28.f4 = pointer_cast<Object_08B34748_answer>(second);
     func_08C4FB18(game, self + 0x34u, self);

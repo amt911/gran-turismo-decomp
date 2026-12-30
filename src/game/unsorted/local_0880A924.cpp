@@ -48,13 +48,13 @@ u32 named_member_refresh(Game &game, u32 self, u32 name, u32 (*getter)(Game &), 
     GT_FRAME(0x20u);
     const u32 string = frame.at(4u);
     const u32 method = word(game, word(game, self) + 0x108u);
-    func_08B85EB8(game, string, name, frame.at(1u));
+    String_from_text(game, string, name, frame.at(1u));
     call_address(game, method, {self, string});
     const u32 chars = word(game, string);
     const u32 rep = chars - 12u;
     if (rep != &g_08D74FD0) {  // not the shared empty string
-        const u32 old_count = func_08B60804(game, chars - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(old_count) <= 0) func_08B8542C(game, rep);
+        const u32 old_count = exchange_and_add(game, chars - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(old_count) <= 0) String_free_block(game, rep);
     }
     const u32 object = getter(game);
     if (object != 0u) gt_core_object_retain_weak(game, object);

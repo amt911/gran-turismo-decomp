@@ -38,13 +38,13 @@ GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, Ptr<Object_0889DD64> 
     if (control != 0u) increment(game, control + 4u);
     const Ptr<Object_0889E258_owner> owner = self->f24;  // read after the first raise: the count word may alias it
     if (control != 0u) increment(game, control + 4u);
-    func_08B34888(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->f0));
     if (owner->f0.f2C.f0 == 0u) {
         func_0889DE18(game, self);
     } else {
         const Ptr<Object_0889E258_slot> slot = owner + 0x34u;
         if (control != 0u) increment(game, control + 4u);
-        const Ptr<Object_08BAD540> node = static_cast<u32>(func_08B62344(game, 0x10u));
+        const Ptr<Object_08BAD540> node = static_cast<u32>(operator_new(game, 0x10u));
         node->f0 = methods_08CC2530;
         node->f4 = self;
         node->f8 = raw;
@@ -61,9 +61,9 @@ GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, Ptr<Object_0889DD64> 
             slot->f0 = node;
             const Ptr<s8> guard = table_08D75F08;
             if (*guard == 0) {
-                if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+                if (static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
                     g_08D75F10 = methods_08CC2560;
-                    func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+                    cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
                 }
             }
             slot->f4 = pointer_cast<Object_0889E258_held>(&g_08D75F10);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, Ptr<Object_0889DD64> 
             }
         }
     }
-    func_08B34B24(game, address_of(owner->f0));
+    RecursiveLock_release(game, address_of(owner->f0));
     if (control == 0u) return;
     if (decrement(game, control + 4u) == 1u) {
         const Ptr<Object_0889E258_second> vtable = control->f0;

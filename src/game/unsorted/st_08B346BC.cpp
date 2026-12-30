@@ -242,7 +242,7 @@ GT_FUNCTION(0x08B37B44u, func_08B37B44, Word, (Game &game, Ptr<Object_08B37B44> 
 // object, with a use added, the value (argument 2) and the old head.
 GT_FUNCTION(0x08B380C4u, func_08B380C4, Void, (Game &game, Ptr<Object_08B37B34> map, u32 bucket, u32 value, Ptr<Object_08B380C4_3> handle)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C5060C> node = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08C5060C> node = static_cast<u32>(operator_new(game, 0x10u));
     const Ptr<Object_08B37C24_table> buckets = map->f4;
     const Ptr<Object_08B380C4_object> object = handle->f4;
     const Ptr<Object_08B37C24_table> slot = buckets + bucket * 4u;
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08B396D4u, func_08B396D4, Void, (Game &game, Ptr<Object_08B395AC_2
         token->f0 = next_token;
         func_08B396D4(game, rest, context, token);
         if (word(game, rest + 4u) != 0u) {
-            const Ptr<Object_08B38C00> value = static_cast<u32>(func_08B62344(game, 0x24u));
+            const Ptr<Object_08B38C00> value = static_cast<u32>(operator_new(game, 0x24u));
             func_08B38C78(game, value, 2u, pointer_cast<Object_08B38C78_2>(result), rest);
             const u32 joined = frame.at(0u);
             put(game, joined, methods_08CDA8F8);
@@ -301,7 +301,7 @@ GT_FUNCTION(0x08B3A1C4u, func_08B3A1C4, Void, (Game &game, Ptr<Object_08B395AC_2
         put(game, first, methods_08CDA908);
         put(game, second + 4u, 0u);
         put(game, second, methods_08CDA908);
-        const Ptr<Object_08B38C00> value = static_cast<u32>(func_08B62344(game, 0x24u));
+        const Ptr<Object_08B38C00> value = static_cast<u32>(operator_new(game, 0x24u));
         func_08B38C78(game, value, 5u, first, second);
         const u32 wrapper = frame.at(0x20u);
         put(game, wrapper, methods_08CDA8F8);

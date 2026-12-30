@@ -147,7 +147,7 @@ GT_FUNCTION(0x08BE1AD4u, func_08BE1AD4, Word, (Game &game, Ptr<Object_08BE0828_2
     if (first != 0u) release_block(game, first);
     const u32 text = object->f50.f0;
     if (text - 0xCu != data_08D75298) {
-        if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, text - 0xCu);
+        if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, text - 0xCu);
     }
     const u32 offsets[4] = {0x4Cu, 0x44u, 0x3Cu, 0x2Cu};
     for (const u32 offset : offsets) {
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08BE1DA4u, func_08BE1DA4, Void, (Game &game, Ptr<Object_08BE0828_2
     release_block(game, self->f68);
     const u32 text = self->f50.f0;
     if (text - 0xCu != data_08D75298) {
-        if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, text - 0xCu);
+        if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, text - 0xCu);
     }
     release_block(game, self->f4C);
     release_block(game, self->f44);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08BE1DA4u, func_08BE1DA4, Void, (Game &game, Ptr<Object_08BE0828_2
     const u32 weak = self->f24;
     if (weak != 0u && count_down(game, weak + 8u)) call_virtual(game, weak, 0xCu, {weak});
     self->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC3000);
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Calls the function pointer at +0x10 with the word at +0xC.
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08BE3BC0u, func_08BE3BC0, Word, (Game &game, Ptr<Object_08BE3BC0> 
 // (the node's list head at +0, and the record's owner at +0x10). v0 is the record, or 0 when the allocation failed.
 GT_FUNCTION(0x08BE3BD0u, func_08BE3BD0, Word, (Game &game, Ptr<Object_08BE3BD0>, Ptr<Object_08BE3BD0_1> node, u32 amount)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BE3BD0_1> record = static_cast<u32>(func_08B62344(game, 0x1Cu));
+    const Ptr<Object_08BE3BD0_1> record = static_cast<u32>(operator_new(game, 0x1Cu));
     if (record != 0u) {
         record->f18 = amount;
         record->f14 = node->f14;

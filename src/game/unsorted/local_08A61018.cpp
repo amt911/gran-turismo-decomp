@@ -27,7 +27,7 @@ GT_FUNCTION(0x08A61018u, func_08A61018, Void, (Game &game, u32 result, Ptr<Objec
     GT_LOCAL(Object_08A61E3C_1, local_0, 0u);
     const Ptr<Object_089613A8> sentinel = address_of(list->f18);
     const u32 slot = list + 0x14u;
-    func_08A76AA0(game, result);
+    Holder_make_empty(game, result);
     Ptr<Object_08A61018_node> node = pointer_cast<Object_08A61018_node>(sentinel->f0);
     while (node != sentinel) {
         if (slot != node + 8u) {
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08A61018u, func_08A61018, Void, (Game &game, u32 result, Ptr<Objec
         }
         func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
         gt_core_holder_destroy(game, address_of(node->f8));
-        func_08A5BC54(game, node);
+        free_memory(game, node);
         const Ptr<Object_08A61584> state = func_08A63F1C(game, current_object(game, list), 0u);
         if (state == 1u) {
             const Ptr<Object_08A61018_text> text = func_08A6158C(game, current_object(game, list));
@@ -45,11 +45,11 @@ GT_FUNCTION(0x08A61018u, func_08A61018, Void, (Game &game, u32 result, Ptr<Objec
             const Ptr<Object_08A615C4_result> text = func_08A615C4(game, current_object(game, list));
             if (result != text) gt_core_holder_reset(game, result, text->f0);
         } else if (state == 2u) {
-            const u32 fresh = func_08A5BC20(game, 0xCu, 4u);
+            const u32 fresh = allocate_memory(game, 0xCu, 4u);
             if (fresh + 8u != 0u) func_08A61BD0(game, fresh + 8u, slot);
             func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_08A61018_fresh>(fresh)), sentinel);
             const Ptr<Object_08A61584> object = current_object(game, list);
-            func_08A76AA0(game, address_of(local_0));
+            Holder_make_empty(game, address_of(local_0));
             func_08A61E3C(game, object, &local_0);
             gt_core_holder_destroy(game, &local_0.f0);
         }

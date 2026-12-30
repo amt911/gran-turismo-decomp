@@ -33,8 +33,8 @@ void make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 
     const u32 third_second = word(game, third + 4u);
     const u32 fourth_first = word(game, fourth);
     const u32 fourth_second = word(game, fourth + 4u);
-    func_08A69B3C(game, temp, text);
-    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
+    Symbol_from_text(game, temp, text);
+    const u32 object = allocate_memory(game, 0x2Cu, 4u);
     func_08A98220(game, object, temp);
     put(game, object, vtable);
     put(game, object + 0x14u, first);
@@ -47,7 +47,7 @@ void make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 
       // a2 = the lui half of 0x08B867AC
     ;  // v1 = a2 + 0x27AC
            // v0 = s3 on every path of the branch
-    func_08A69D68(game, temp);
+    Symbol_release(game, temp);
     local_0 = object;
     func_08A5D414(game, &slot.f0, address_of(local_0));
     func_08A7C5C8(game, word(game, frame.at(0x10u)), &slot);

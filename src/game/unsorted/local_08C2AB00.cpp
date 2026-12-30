@@ -20,7 +20,7 @@ void clear_circular_list(Game &game, u32 sentinel) {
     for (;;) {
         saved_next = word(game, node);
         const u32 next = saved_next;
-        func_08A5BC54(game, node);
+        free_memory(game, node);
         node = next;
         if (sentinel == next) break;
     }

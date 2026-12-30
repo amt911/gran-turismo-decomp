@@ -61,7 +61,7 @@ GT_FUNCTION(0x08937BB8u, func_08937BB8, Void, (Game &game, Ptr<Object_08937B28> 
         self->f0 = pointer_cast<Object_08937B28_0>(methods_08CC67C8);
         if (member != 0u) func_08938E48(game, member);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Sets the vtable 0x08CC67D8 at self, destroys the object at self+4 when present, then tail-calls 0x08B64654(self).
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08937E78u, func_08937E78, Void, (Game &game, Ptr<Object_08937DE8> 
         self->f0 = methods_08CC67D8;
         if (member != 0u) func_08938E48(game, member);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Sets the vtable 0x08CC67E8 at self, initialises the member at self+0x28, clears the fields at +4 and +0xC..+0x24 and
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08938F88u, func_08938F88, Void, (Game &game, Ptr<Object_08938E50> 
         func_08938F50(game, self);
         func_0893A068(game, address_of(self->fA0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // self (a0), index (a1): when the info word at self+4 has kind 1 at +8, returns the second word of entry index in the

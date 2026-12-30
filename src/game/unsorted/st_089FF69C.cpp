@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A0255Cu, func_08A0255C, Word, (Game &game, u32 string, u32 sourc
     const Ptr<Object_08A00B0C> object = target;
     if (object == 0u) gt_core_null_object_check(game);
     value = func_08A00B0C(game, object);
-    func_08A76AAC(game, address_of(text), address_of(value));
+    Holder_copy_2(game, address_of(text), address_of(value));
     if (string != address_of(text)) gt_core_holder_reset(game, string, text);
     gt_core_holder_destroy(game, &text);
     return gt_core_holder_destroy(game, &target);
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08A0268Cu, func_08A0268C, Word, (Game &game, Ptr<Object_08A02110> 
     }
     const u32 length = word(game, incoming - 0xCu);
     if (length != 0u) {
-        func_08B855E0(game, string, source);
+        String_assign(game, string, source);
     } else {
         const u32 empty_block = &g_08D74FD0;
         const u32 previous = frame.at(4u);
@@ -224,8 +224,8 @@ GT_FUNCTION(0x08A0268Cu, func_08A0268C, Word, (Game &game, Ptr<Object_08A02110> 
         func_08BEEF60(game, previous, string);
         const u32 text = word(game, previous);
         const u32 block = text - 0xCu;
-        if (block != empty_block && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, block);
+        if (block != empty_block && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, block);
         }
     }
     return func_08A02110(game, self, 1u);

@@ -110,15 +110,15 @@ GT_FUNCTION(0x0887C0A8u, func_0887C0A8, Word, (Game &game, Ptr<Object_0887C0A8> 
 GT_FUNCTION(0x0897B364u, func_0897B364, Word, (Game &game, Ptr<Object_08977674> self, u32 argument_value)) {
     GT_FRAME(0x10u);
 
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     const Ptr<Object_08BEDD64> link = address_of(self->f18);
     const Ptr<Object_08978950_bits> slot = self + 0x74u;
     self->f0 = pointer_cast<Object_08977674_0>(methods_08CBB740);
     self->f18.f0 = pointer_cast<Object_08BEDD64_next>(link);
     self->f14 = argument_value;
     link->f4 = link;
-    func_08B28DCC(game, address_of(self->f20));
-    func_08B28D34(game, address_of(self->f20.f28));
+    LightMutex_create(game, address_of(self->f20));
+    RecursiveLock_reset(game, address_of(self->f20.f28));
     slot->f4 = 0u;
     slot->f0 = 0u;
     self->f20.f28.f2C.f8.f0 = 0u;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x0897B364u, func_0897B364, Word, (Game &game, Ptr<Object_08977674> 
     self->f18C.f4 = address_of(self->f18C);
     self->f194 = 0u;
     self->f198 = 0u;
-    for (u32 i = 0u; i < 4u; ++i) func_08A76AA0(game, self + 0x19Cu + 4u * i);
+    for (u32 i = 0u; i < 4u; ++i) Holder_make_empty(game, self + 0x19Cu + 4u * i);
     put_float(game, self + 0x1D4u, 1.0f);
     self->f1AC = 0u;
     self->f1B0 = 0u;

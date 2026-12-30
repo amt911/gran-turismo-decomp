@@ -147,10 +147,10 @@ GT_FUNCTION(0x08BE9C90u, func_08BE9C90, Word, (Game &game, Ptr<Object_08BE9C90> 
         if (compared != 0u) order = signed_of(compared);
         if (order >= 0) mark = 0u;
     }
-    const Ptr<Object_08BE9C90_result> made = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08BE9C90_result> made = allocate_memory(game, 0x18u, 4u);
     const Ptr<Object_08BE9C90_part> part = address_of(made->f10);
     if (part != 0u) {
-        func_08B88F44(game, pointer_cast<Object_08B88F44>(part), address_of(text_holder->f0));
+        String_copy(game, pointer_cast<Object_08B88F44>(part), address_of(text_holder->f0));
         part->f4 = text_holder->f4;
     }
     func_08B5F2B8(game, mark, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), list_end);
@@ -257,10 +257,10 @@ GT_FUNCTION(0x08C0DDF8u, func_08C0DDF8, Word, (Game &game, Ptr<Object_08C0DDF8> 
         if (compared != 0u) order = compared;
         if (signed_of(order) >= 0) before = 0u;
     }
-    const Ptr<Object_08C0DDF8_result> node = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08C0DDF8_result> node = allocate_memory(game, 0x18u, 4u);
     const Ptr<Object_08C0DDF8_part> part = address_of(node->f10);
     if (part != 0u) {
-        func_08B88F44(game, pointer_cast<Object_08B88F44>(part), address_of(holder->f0));
+        String_copy(game, pointer_cast<Object_08B88F44>(part), address_of(holder->f0));
         part->f4 = holder->f4;
     }
     func_08B5F2B8(game, before, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(position), link);

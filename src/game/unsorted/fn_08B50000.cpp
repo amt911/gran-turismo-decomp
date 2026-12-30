@@ -307,7 +307,7 @@ GT_FUNCTION(0x08B5156Cu, func_08B5156C, Word, (Game &game, Ptr<Object_08B51508> 
     self->f0 = methods_08CDAC58;
     const u32 table = func_08B51508(game, self, first);
     self->f14 = table;
-    const Ptr<Object_08B51EE8> node = static_cast<u32>(func_08B62344(game, 0x28u));
+    const Ptr<Object_08B51EE8> node = static_cast<u32>(operator_new(game, 0x28u));
     const u32 result = func_08B52238(game, node, pointer_cast<Object_08B52208_1>(first), second, table);
     self->fC20 = node;
     self->fC = 0u;
@@ -325,7 +325,7 @@ GT_FUNCTION(0x08B516F4u, func_08B516F4, Void, (Game &game, Ptr<Object_08B51508> 
         GT_FRAME(0x10u);
         call_slot(game, child, 4u, {child});
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // 0x08B51774: reads tokens until a closing '>' (0x3E), recursing at each '<' (0x3C).
@@ -568,7 +568,7 @@ GT_FUNCTION(0x08B52284u, func_08B52284, Word, (Game &game, Ptr<Object_08B51EE8> 
 GT_FUNCTION(0x08B522A0u, func_08B522A0, Void, (Game &game, Ptr<Object_08B51EE8> self)) {
     self->f4 = methods_08CDAC78;
     self->f0 = pointer_cast<Object_08B5168C_table>(methods_08CDAC68);
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

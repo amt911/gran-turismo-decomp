@@ -36,13 +36,13 @@ GT_FUNCTION(0x08AB6654u, func_08AB6654, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x70u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, text_08CB40B4, frame.at(1u));
+    String_from_text(game, text, text_08CB40B4, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 data = word(game, text);
     const u32 representation = data - 0xCu;
     if (representation != &g_08D74FD0) {
-        const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-        if (remaining <= 0) func_08B8542C(game, representation);
+        const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) String_free_block(game, representation);
     }
     const Ptr<Object_08808D54> handle = func_08A70C44(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);

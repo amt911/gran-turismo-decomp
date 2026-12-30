@@ -165,7 +165,7 @@ GT_FUNCTION(0x08993F6Cu, func_08993F6C, Void, (Game &game, Ptr<Object_08993DEC> 
         if (member != 0u) gt_core_object_release_weak(game, member);
         func_08A0DD40(game, pointer_cast<Object_089A2528>(object));
     }
-    func_08A5BC54(game, object);
+    free_memory(game, object);
 }
 
 // Sets up the object: passes the string at 0x08CA4160 to its virtual +0x108, replaces the weak member +0x38 with a new

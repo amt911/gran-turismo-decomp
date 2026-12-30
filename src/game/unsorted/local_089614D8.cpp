@@ -41,7 +41,7 @@ GT_FUNCTION(0x089614D8u, func_089614D8, Word, (Game &game, Ptr<Object_089614D8> 
     GT_FRAME(0x20u);
     const u32 mutex = self + 0x18u;
     gt_libc_page_heap_heap_lock(game, mutex);
-    u32 carried_value = 1u;  // func_08B344E0 sets $carried_value = 1 / $a2 = 0 itself before the jump to the lock import
+    u32 carried_value = 1u;  // gt_libc_page_heap_heap_lock sets $carried_value = 1 / $a2 = 0 itself before the jump to the lock import
     const u32 current = self->fC;
     const Ptr<Object_089614D8_dropped> next = self->f10;
     const Ptr<Object_089614D8_dropped> published = self->f8;

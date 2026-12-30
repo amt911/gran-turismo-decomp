@@ -21,9 +21,9 @@ u32 destroy_handles(Game &game, u32 self, bool base) {
     auto release = [&](u32 data) {
         const u32 header = data - 0xCu;
         if (header == empty) return;
-        const u32 left = func_08B60804(game, data - 0x4u, 0xFFFFFFFFu);
+        const u32 left = exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu);
         if (static_cast<s32>(left) > 0) return;
-        func_08B93554(game, header);
+        free_memory_3(game, header);
     };
     put(game, self + 0x0u, methods_08CBFCF8);
     release(word(game, self + 0x30u));
@@ -48,7 +48,7 @@ u32 destroy_handles(Game &game, u32 self, bool base) {
         at = slot;
     }
     put(game, self + 0x0u, methods_08CBFB70);
-    if (base) func_08B64654(game, self);
+    if (base) operator_delete(game, self);
     return methods_08CBFB70;
 }
 

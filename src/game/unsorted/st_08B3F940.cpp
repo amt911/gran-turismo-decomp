@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B40860u, func_08B40860, Word, (Game &game, Ptr<Object_08B40148> 
     u32 pending = g_08D69500;
     while (pending != 0u) {
         func_08B40148(game, self);
-        func_08B2E2B8(game, 0x3E80u);
+        sleep_microseconds(game, 0x3E80u);
         pending = g_08D69500;
     }
     return pending;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B48748u, func_08B48748, Void, (Game &game, Ptr<Object_08B47C50> 
         self->fC.f0 = methods_08CDAC48;
         func_08B1FD74(game, address_of(self->fC));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // When byte self[4] is set and the object self[0] is non-null, guest::free(object) runs; then byte self[4] and

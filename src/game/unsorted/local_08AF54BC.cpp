@@ -119,7 +119,7 @@ GT_FUNCTION(0x08C58450u, func_08C58450, Word, (Game &game, Ptr<Object_08C58450> 
     }
     if (errors != 0u) {
         const Ptr<Object_08C58450_state_base> state_base = stream + word(game, stream->f0 - 0xCu);
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | errors);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | errors);
     }
     return stream;
 }

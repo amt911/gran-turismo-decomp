@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A1E4B4u, func_08A1E4B4, Word, (Game &game, u32 first, u32 out, u
     GT_FRAME(0x90u);
     put(game, frame.at(0x5Cu), first);
     const u32 holder = frame.at(0x18u);
-    func_08A98C1C(game, holder, 2u);
+    ArrayObject_make(game, holder, 2u);
     if (count < 4) {
         GT_LOCAL(u32, status, 4u);
           // the `count < 4` test
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A1E4B4u, func_08A1E4B4, Word, (Game &game, u32 first, u32 out, u
         if (array != 0u) {
             // Copy every element's string into a block of 20-byte entries, ended by an empty one.
             const s32 length = signed_of(call_virtual(game, array, 0x7Cu, {array}).v0);
-            names = static_cast<u32>(func_08B6461C(game, (static_cast<u32>(length) + 1u) * 20u));
+            names = static_cast<u32>(operator_new_array(game, (static_cast<u32>(length) + 1u) * 20u));
             GT_LOCAL(u32, element_holder, 0x10u);
             GT_LOCAL(u32, text_slot, 0x2Cu);
             for (s32 i = 0; i < length; ++i) {
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A1E4B4u, func_08A1E4B4, Word, (Game &game, u32 first, u32 out, u
                 if (element == 0u) gt_core_null_object_check(game);
                 call_virtual(game, element, 0xCu, {address_of(text_slot), element});
                 gt_core_holder_destroy(game, &element_holder);
-                func_08B7C830(game, address_of(names[i].f0), text_slot, 0x14u);
+                libc_strncpy(game, address_of(names[i].f0), text_slot, 0x14u);
                 release_string_r2162(game.rt, game.ctx, text_slot, frame.at(3u));
             }
             names[length].f0 = 0u;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08A1E4B4u, func_08A1E4B4, Word, (Game &game, u32 first, u32 out, u
     GT_LOCAL(u32, second_out, 0x28u);
     second_out = 0u;
     const u32 main_value = func_08A1CECC(game, word(game, frame.at(0x54u)), word(game, frame.at(0x5Cu)), record, names, address_of(second_out), word(game, frame.at(0x50u)));
-    func_08B64654(game, names);
+    operator_delete(game, names);
 
     // The result holder has a pair: the returned value and the one left at sp+0x28.
     u32 table = word(game, holder);

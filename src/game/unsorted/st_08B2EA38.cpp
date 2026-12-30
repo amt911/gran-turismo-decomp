@@ -22,7 +22,7 @@ using namespace structured;
 // 0x08B28BE0. Returns 0xFFFF.
 GT_FUNCTION(0x08B2EA38u, func_08B2EA38, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08B28D34(game, &g_08D690C4);
+        if (priority == 0xFFFFu) RecursiveLock_reset(game, &g_08D690C4);
     } else if (phase == 0u && priority == 0xFFFFu) {
         func_08B28BE0(game);
     }

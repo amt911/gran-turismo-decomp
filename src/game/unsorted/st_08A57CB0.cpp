@@ -69,12 +69,12 @@ GT_FUNCTION(0x08A58E68u, func_08A58E68, Word, (Game &game, Ptr<Object_08A58DEC>,
 // the argument passed in a frame slot) and clears +0xC and +0x10. Returns the new object.
 GT_FUNCTION(0x08A5A764u, func_08A5A764, Word, (Game &game, Ptr<Object_08A56884>, u32 size_arg)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C1E594> object = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08C1E594> object = static_cast<u32>(operator_new(game, 0x14u));
     object->f0 = methods_08CD1F30;
-    func_08A76AA0(game, object + 4u);
+    Holder_make_empty(game, object + 4u);
     object->f0 = methods_08CD22B8;
     put(game, frame.at(0u), size_arg);
-    func_08A76AAC(game, object + 8u, frame.at(0u));
+    Holder_copy_2(game, object + 8u, frame.at(0u));
     put8(game, object + 0xCu, 0u);
     put(game, object + 0x10u, 0u);
     return object;

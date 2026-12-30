@@ -16,9 +16,9 @@ namespace {
 
 // --- the two map inserts ------------------------------------------------------------------------------------
 // a0 = the map, a1 = a holder whose first word is the tree. The key is `key_function(map, 0)`. With no tree, zero is
-// released on the map (func_08A5BAD8) and the answer is 1. With a tree, the key is looked up (func_08A76F20): found ->
-// the holder's tree is released and the answer is 1; not found -> func_08A76AA0 puts a new node in the frame's first
-// word, released when non-zero, the temporary is destroyed (func_08A5B9EC), and the answer is 1 when a node came
+// released on the map (gt_core_holder_reset) and the answer is 1. With a tree, the key is looked up (gt_game_isInstanceOf): found ->
+// the holder's tree is released and the answer is 1; not found -> Holder_make_empty puts a new node in the frame's first
+// word, released when non-zero, the temporary is destroyed (gt_core_holder_destroy), and the answer is 1 when a node came
 // back, else 0.
 u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
     GT_FRAME(0x30u);
@@ -35,7 +35,7 @@ u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
         return inserted;
     }
     inserted = 0u;  // the delay slot of the call below
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     const u32 node = local_0;
     if (node != 0u) {
         inserted = 1u;  // the delay slot of the call below
@@ -47,9 +47,9 @@ u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
 
 // --- the two map inserts ------------------------------------------------------------------------------------
 // a0 = the map, a1 = a holder whose first word is the tree. The key is `key_function(map, 0)`. With no tree, zero is
-// released on the map (func_08A5BAD8) and the answer is 1. With a tree, the key is looked up (func_08A76F20): found ->
-// the holder's tree is released and the answer is 1; not found -> func_08A76AA0 puts a new node in the frame's first
-// word, released when non-zero, the temporary is destroyed (func_08A5B9EC), and the answer is 1 when a node came
+// released on the map (gt_core_holder_reset) and the answer is 1. With a tree, the key is looked up (gt_game_isInstanceOf): found ->
+// the holder's tree is released and the answer is 1; not found -> Holder_make_empty puts a new node in the frame's first
+// word, released when non-zero, the temporary is destroyed (gt_core_holder_destroy), and the answer is 1 when a node came
 // back, else 0.
 void map_insert_void(Game &game, u32 map, u32 holder, u32 key_function) {
     GT_FRAME(0x30u);
@@ -67,7 +67,7 @@ void map_insert_void(Game &game, u32 map, u32 holder, u32 key_function) {
         return;
     }
     inserted = 0u;  // the delay slot of the call below
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     const u32 node = local_0;
     if (node != 0u) {
         inserted = 1u;  // the delay slot of the call below

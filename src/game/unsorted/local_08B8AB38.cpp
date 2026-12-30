@@ -42,13 +42,13 @@ void fill_insert_grow(Game &game, const FillInsertRow &row, u32 shift, Frame &fr
     const u32 end = word(game, vector + 4u);
     const u32 size = static_cast<u32>(signed_of(end - word(game, vector)) >> shift);
     put(game, frame.at(8u), size);
-    if ((0xFFFFFFFFu >> shift) - size < count) func_08B5ADDC(game, row.message);
+    if ((0xFFFFFFFFu >> shift) - size < count) throw_length_error(game, row.message);
     const u32 sum = size + (size < count ? count : size);
     const bool overflow = sum < size;
     u32 bytes = overflow ? 0u - (1u << shift) : sum << shift;
     u32 block = 0u;
     if (!row.plain) {
-        block = func_08A5BC20(game, bytes, 4u);
+        block = allocate_memory(game, bytes, 4u);
     } else {
         if (!overflow && sum == 0u) bytes = 0u;
         if (overflow || sum != 0u) block = static_cast<u32>(gt_libc_malloc(game, bytes));
@@ -63,7 +63,7 @@ void fill_insert_grow(Game &game, const FillInsertRow &row, u32 shift, Frame &fr
         if (row.plain) {
             gt_libc_free(game, old_begin);
         } else {
-            func_08A5BC54(game, old_begin);
+            free_memory(game, old_begin);
         }
     }
     put(game, vector + 8u, block + bytes);

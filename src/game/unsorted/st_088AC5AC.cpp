@@ -97,22 +97,22 @@ GT_FUNCTION(0x088B3FC4u, func_088B3FC4, Void, (Game &game, Ptr<Object_088B3D38> 
     self->f10 = 0u;
     put8(game, self + 0x12u, 0u);
     put8(game, self + 0x13u, 0u);
-    if (old_data != 0u) func_08B61FC0(game, old_data);
+    if (old_data != 0u) operator_delete_array(game, old_data);
     self->f4 = 0u;
     self->f0 = 0u;
     if (count != 0u) {
         self->f4 = count;
-        const Ptr<s8> data = static_cast<u32>(func_08B6461C(game, count));
+        const Ptr<s8> data = static_cast<u32>(operator_new_array(game, count));
         self->f0 = data;
     }
     const Ptr<Object_0880D054_2> old_bits = self->f8.f0;
-    if (old_bits != 0u) func_08B61FC0(game, old_bits);
+    if (old_bits != 0u) operator_delete_array(game, old_bits);
     const u32 size = ((count + 0x1Fu) >> 5) * 4u;
     bits->f4 = 0u;
     self->f8.f0 = 0u;
     if (count != 0u) {
         bits->f4 = count;
-        const Ptr<Object_0880D054_2> data = static_cast<u32>(func_08B6461C(game, size));
+        const Ptr<Object_0880D054_2> data = static_cast<u32>(operator_new_array(game, size));
         self->f8.f0 = data;
     }
 }
@@ -139,7 +139,7 @@ GT_FUNCTION(0x088B4178u, func_088B4178, Void, (Game &game, Ptr<Object_088B3D38> 
         if (total != 0u) {
             put(game, frame.at(0xCu), total);
             put(game, frame.at(8u), 0u);
-            const Ptr<Object_088BA534_1> buffer = static_cast<u32>(func_08B6461C(game, ((total + 0x1Fu) >> 5) * 4u));
+            const Ptr<Object_088BA534_1> buffer = static_cast<u32>(operator_new_array(game, ((total + 0x1Fu) >> 5) * 4u));
             const u32 bit_count = word(game, frame.at(0xCu));
             put(game, frame.at(8u), buffer);
             const u32 size = ((bit_count + 0x1Fu) >> 5) * 4u;
@@ -153,7 +153,7 @@ GT_FUNCTION(0x088B4178u, func_088B4178, Void, (Game &game, Ptr<Object_088B3D38> 
                 gt_libc_memcpy(game, own_data, word(game, frame.at(8u)), copy_size);
             }
             const u32 loaded = word(game, frame.at(8u));
-            if (loaded != 0u) func_08B61FC0(game, loaded);
+            if (loaded != 0u) operator_delete_array(game, loaded);
             put(game, frame.at(8u), 0u);
             put(game, frame.at(0xCu), 0u);
         }
@@ -283,7 +283,7 @@ GT_FUNCTION(0x088B5414u, func_088B5414, Word, (Game &game, u32 construct, u32 pr
         if (next_low != construct || next_high != 0u) return methods_08CC3288;
         const Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
         if (*guard != 0) return 0x08D70000u;
-        if ((result = static_cast<u32>(func_08B6441C(game, guard))) == 0u) return result;
+        if ((result = static_cast<u32>(cxa_guard_acquire(game, guard))) == 0u) return result;
         const Ptr<Object_088B5414_object> object = pointer_cast<Object_088B5414_object>(&g_08D75F5C);
         const u32 list = &g_08D75F68;
         object->f18 = 0x1001u;
@@ -296,9 +296,9 @@ GT_FUNCTION(0x088B5414u, func_088B5414, Word, (Game &game, u32 construct, u32 pr
         object->f20 = 0u;
         object->f24 = 0u;
         object->f0 = 0u;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
-    return func_08B77B1C(game, 0x088B4E94u);
+    return libc_atexit(game, 0x088B4E94u);
 }
 
 // True when 0x088B67DC(a, b, record) hits any of the table's 0x48-byte records (from +0xA4, count at +0x188) other than

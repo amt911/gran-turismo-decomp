@@ -47,9 +47,9 @@ GT_FUNCTION(0x08B653DCu, func_08B653DC, Void, (Game &game, Ptr<Object_08B6534C> 
     GT_FRAME(0x10u);
     Ptr<Object_08B6534C_node> node = owner->f18;
     while (node != 0u) {
-        if (func_08B60804(game, address_of(node->fC), 0xFFFFFFFFu) != 0u) break;
+        if (exchange_and_add(game, address_of(node->fC), 0xFFFFFFFFu) != 0u) break;
         const Ptr<Object_08B6534C_node> next = node->f0;
-        func_08B64654(game, node);
+        operator_delete(game, node);
         node = next;
     }
     owner->f18 = 0u;
@@ -66,19 +66,19 @@ GT_FUNCTION(0x08B6553Cu, func_08B6553C, Void, (Game &game, Ptr<Object_08B6534C> 
         func_08B653DC(game, object);
         const Ptr<Object_08B6543C_member> pointer = object->f68;
         if (pointer != object + 0x24u) {
-            if (pointer != 0u) func_08B61FC0(game, pointer);
+            if (pointer != 0u) operator_delete_array(game, pointer);
             object->f68 = 0u;
         }
         func_08B5D34C(game, address_of(object->f6C));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Allocates a 0x10-byte node and links it at the head of the list at a0+0x18; a1 and a2 are stored at +4 and +8.
 GT_FUNCTION(0x08B65608u, func_08B65608, Word, (Game &game, Ptr<Object_08B65608> list, u32 field_4, u32 field_8)) {
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const Ptr<Object_08B65608_result> node = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08B65608_result> node = static_cast<u32>(operator_new(game, 0x10u));
     const Ptr<Object_08B65608_result> head = list->f18;
     node->f4 = field_4;
     node->f0 = head;

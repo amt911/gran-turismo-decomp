@@ -233,8 +233,8 @@ GT_FUNCTION(0x08B7E8D0u, func_08B7E8D0, Void, (Game &)) {
 }
 
 // func_08B7EE5C (a0 = self): sizes the buffer of self's list. When self[0x30] is not the inline buffer (self + 0x40) the list moves to a new buffer
-// of 2 x count bytes (count = self[0x34]): func_08B796C4 gives the base, func_08B35EB8 allocates, func_08B79A88 copies count bytes to buffer + count,
-// and self gets the new buffer, its start and its size. Otherwise a 0x400-byte buffer comes from func_08B35DAC and the three bytes at self + 0x40..0x42
+// of 2 x count bytes (count = self[0x34]): func_08B796C4 gives the base, func_08B35EB8 allocates, gt_libc_memcpy copies count bytes to buffer + count,
+// and self gets the new buffer, its start and its size. Otherwise a 0x400-byte buffer comes from gt_libc_malloc_r and the three bytes at self + 0x40..0x42
 // are copied to its 0x3FD..0x3FF, last first. Answers 0, or -1 when the allocation fails.
 GT_FUNCTION(0x08B7EE5Cu, func_08B7EE5C, Word, (Game &game, Ptr<Object_08B6197C_1> self)) {
     GT_FRAME(0x20u);

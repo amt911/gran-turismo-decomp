@@ -23,7 +23,7 @@ GT_FUNCTION(0x08A772E4u, func_08A772E4, Word, (Game &game, u32 self, Ptr<u32> in
     u32 result = 0u;
     if (first != 0u) {
         local_0 = self;
-        func_08A76AAC(game, address_of(second), address_of(local_0));
+        Holder_copy_2(game, address_of(second), address_of(local_0));
         const u32 object = first;
         result = 1u;
         if (object == 0u) gt_core_null_object_check(game);
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08A776F8u, func_08A776F8, Word, (Game &game, u32 self, u32 output,
     u32 result = 0u;
     if (first != 0u) {
         local_0 = self;
-        func_08A76AAC(game, address_of(second), address_of(local_0));
+        Holder_copy_2(game, address_of(second), address_of(local_0));
         const u32 object = first;
         result = 1u;
         if (object == 0u) gt_core_null_object_check(game);

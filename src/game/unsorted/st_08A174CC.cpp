@@ -61,13 +61,13 @@ GT_FUNCTION(0x08A174CCu, func_08A174CC, Void, (Game &game, u32 command, u32 valu
         }
         put(game, kSlot + 4u, 0u);
         put(game, kSlot, kTable + 0xCu);
-        func_08B28DCC(game, &g_08CF6250);
+        LightMutex_create(game, &g_08CF6250);
         return;
     }
     if (command != 0u || value != 0xFFFFu) {
         return;
     }
-    func_08B28DC4(game, &g_08CF6250);
+    LightMutex_delete_mutex(game, &g_08CF6250);
     const u32 pending = word(game, kSlot + 4u);
     if (pending != 0u) {
         gt_core_object_release_weak(game, pending);
@@ -75,8 +75,8 @@ GT_FUNCTION(0x08A174CCu, func_08A174CC, Void, (Game &game, u32 command, u32 valu
     const u32 inner = word(game, kSlot);
     const u32 owner = inner - 0xCu;
     if (owner != kTable) {
-        const s32 uses_left = signed_of(func_08B60804(game, inner - 4u, 0xFFFFFFFFu));
-        if (uses_left <= 0) func_08B8542C(game, owner);
+        const s32 uses_left = signed_of(exchange_and_add(game, inner - 4u, 0xFFFFFFFFu));
+        if (uses_left <= 0) String_free_block(game, owner);
     }
 }
 

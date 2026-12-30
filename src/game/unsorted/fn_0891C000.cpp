@@ -74,7 +74,7 @@ GT_FUNCTION(0x0891C428u, func_0891C428, Void, (Game &game, Ptr<Object_0891A6BC> 
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = static_cast<u32>(func_08B62344(game, 240u));
+        object = static_cast<u32>(operator_new(game, 240u));
         (void)func_0891C35C(game, object);
     }
     self->f1F8 = object;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x0891C480u, func_0891C480, Void, (Game &game, Ptr<Object_0891A6BC> 
     GT_FRAME(0x10u);
     func_08926D60(game, address_of(self->f0));
     self->f0 = methods_08CC5C48;
-    const Ptr<Object_0891A698> block = static_cast<u32>(func_08B62344(game, 0xF0u));
+    const Ptr<Object_0891A698> block = static_cast<u32>(operator_new(game, 0xF0u));
     func_0891C35C(game, block);
     self->f1F8 = block;
     self->f1FC = 0u;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x0891C480u, func_0891C480, Void, (Game &game, Ptr<Object_0891A6BC> 
 }
 
 // func_0891C4D8 / func_0891C428(this): func_08926D60(this), vtable 0x08CC5BF0 / 0x08CC5C48, +0x1F8 = a new 240-byte object
-// (func_08B62344) constructed by func_0891C35C; the second also +0x1FC = 0 and func_0891A6BC(this) (tail call).
+// (operator_new) constructed by func_0891C35C; the second also +0x1FC = 0 and func_0891A6BC(this) (tail call).
 GT_FUNCTION(0x0891C4D8u, func_0891C4D8, Void, (Game &game, Ptr<Object_0891A568> self)) {
     {
         GT_FRAME(0x10u);
@@ -105,18 +105,18 @@ GT_FUNCTION(0x0891C4D8u, func_0891C4D8, Void, (Game &game, Ptr<Object_0891A568> 
     }
     self->f0 = methods_08CC5BF0;
     GT_FRAME(0x10u);
-    const Ptr<Object_0891A698> object = static_cast<u32>(func_08B62344(game, 240u));
+    const Ptr<Object_0891A698> object = static_cast<u32>(operator_new(game, 240u));
     (void)func_0891C35C(game, object);
     self->f1F8 = object;
 }
 
-// func_0891C528 (a0 = object): func_08926D60(object) touches the base vtable, 0x08CC5BF0 replaces it, func_08B62344(0xF0)
+// func_0891C528 (a0 = object): func_08926D60(object) touches the base vtable, 0x08CC5BF0 replaces it, operator_new(0xF0)
 // allocates the member initialised by func_0891C35C and kept at +0x1F8; v0 is that call's.
 GT_FUNCTION(0x0891C528u, func_0891C528, Word, (Game &game, Ptr<Object_0891A568> self)) {
     GT_FRAME(0x10u);
     func_08926D60(game, address_of(self->f0));
     self->f0 = methods_08CC5BF0;
-    const Ptr<Object_0891A698> block = static_cast<u32>(func_08B62344(game, 0xF0u));
+    const Ptr<Object_0891A698> block = static_cast<u32>(operator_new(game, 0xF0u));
     const u32 result = func_0891C35C(game, block);
     self->f1F8 = block;
     return result;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x0891C598u, func_0891C598, Void, (Game &game, Ptr<Object_0891C578> 
         GT_FRAME(0x10u);
         func_08925FF8(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x0891C5CCu, func_0891C5CC, Void, (Game &)) {
@@ -179,7 +179,7 @@ GT_FUNCTION(0x0891C6C0u, func_0891C6C0, Void, (Game &game, Ptr<Object_0891C6A0> 
         GT_FRAME(0x10u);
         func_08925FF8(game, pointer_cast<u32>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_0891C6F4(this) -> 1 when func_089273B4(the object at +0x1E0) holds, else the word at 0x08C8A87C.

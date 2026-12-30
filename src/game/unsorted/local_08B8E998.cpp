@@ -22,7 +22,7 @@ u32 vector_reserve(Game &game, u32 self, u32 count, u32 length_message, Move mov
     GT_FRAME(0x30u);
     u32 vector = self;
     if (0x1FFFFFFFu < count) {
-        func_08B5ADDC(game, length_message);
+        throw_length_error(game, length_message);
         vector = length_message; // the original goes on with a0 as the call left it
     }
     const u32 begin = word(game, vector);

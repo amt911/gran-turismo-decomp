@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AAE700u, func_08AAE700, Word, (Game &game, Ptr<Object_08AAE250> 
     if (source->f14 != 0x7u) {
         local_4 = source;
         func_08AAE20C(game, &copy, address_of(local_4));
-        const Ptr<Object_08AB7190> node = func_08A5BC20(game, 0x14u, 4u);
+        const Ptr<Object_08AB7190> node = allocate_memory(game, 0x14u, 4u);
         func_08A5B828(game, pointer_cast<Object_08A5B828>(node));
         node->f0 = methods_08CD5E30;
         func_08AAE214(game, address_of(node->fC), &copy);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08AAF720u, func_08AAF720, Word, (Game &game, Ptr<Object_08AAF720> 
     const u32 sixth = func_08AAB8F0(game, fifth, described->f18);
     func_08AABA8C(game, sixth, table_08CB3A5C);
     const Ptr<u32> assembled = func_08AAB540(game, &message);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(output), assembled);
+    String_copy(game, pointer_cast<Object_08B88F44>(output), assembled);
     drop_block_384(game.rt, game.ctx, address_of(message), frame.at(0x0u));
     return output;
 }

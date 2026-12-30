@@ -32,23 +32,23 @@ u32 destroy_with_members(Game &game, u32 self) {
     func_08BEEE28(game, self + 0x1E4u);
     u32 block = word(game, self + 0x1E0u);
     if (block - 0xCu != empty) {
-        if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, block - 0xCu);
+        if (static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, block - 0xCu);
         }
     }
     put(game, self + 0xF0u, methods_08CCE158);
     func_08BEEA84(game, word(game, self + 0x1D4u), word(game, self + 0x1D8u));
     if (word(game, self + 0x1D4u) != 0u) {
-        func_08A5BC54(game, word(game, self + 0x1D4u));
+        free_memory(game, word(game, self + 0x1D4u));
     }
     func_08BEEA84(game, word(game, self + 0x1BCu), word(game, self + 0x1C0u));
     if (word(game, self + 0x1BCu) != 0u) {
-        func_08A5BC54(game, word(game, self + 0x1BCu));
+        free_memory(game, word(game, self + 0x1BCu));
     }
     block = word(game, self + 0x120u);
     if (block - 0xCu != empty) {
-        if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, block - 0xCu);
+        if (static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, block - 0xCu);
         }
     }
     func_0897D548(game, self + 0xF0u);

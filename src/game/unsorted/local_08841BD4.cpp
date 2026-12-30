@@ -61,9 +61,9 @@ GT_FUNCTION(0x08C2B458u, func_08C2B458, Void, (Game &game, Ptr<Object_08C2B458> 
         const Ptr<Object_08C2B458_next> next = node->f0;
         func_08C2AA40(game, node->fC, node->f10);
         const u32 begin = node->fC;
-        if (begin != 0u) func_08A5BC54(game, begin);
-        func_08A69D68(game, address_of(node->f8));
-        func_08A5BC54(game, node);
+        if (begin != 0u) free_memory(game, begin);
+        Symbol_release(game, address_of(node->f8));
+        free_memory(game, node);
         node = next;
     }
 }
