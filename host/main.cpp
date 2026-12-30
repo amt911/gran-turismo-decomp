@@ -7,12 +7,13 @@
 #include "pad_record.hpp"
 #include "diff_harness.hpp"
 #include "direct_call.hpp"
-#include "fiber.hpp"
 #include "frontend.hpp"
 #include "game_window.hpp"
 #include "import_lists.hpp"
 #include "lcs_profile.hpp"
 #include "platform/modules.hpp"
+#include "platform/scheduler.hpp"
+#include "platform/turns.hpp"
 #include "probes.hpp"
 #include "psprecomp/common.hpp"
 #include "psprecomp/elf32.hpp"
@@ -49,7 +50,6 @@ constexpr std::uint32_t kLoadBase = 0x08804000u;  // measured in PPSSPP, docs/FA
 struct Options {
     std::filesystem::path game_root = "extracted/iso";
     std::filesystem::path elf = "extracted/EBOOT.elf";
-    std::uint64_t max_dispatches = std::numeric_limits<std::uint64_t>::max();
     double max_seconds = 0.0;
     std::filesystem::path trace;  // import-call trace for tools/trace_compare.py; empty = off
     std::uint64_t trace_limit = 200'000u;  // lines written; later calls are only counted
@@ -88,7 +88,6 @@ Options parse_options(int argc, char **argv) {
         const bool has_value = i + 1 < argc;
         if (arg == "--game" && has_value) options.game_root = argv[++i];
         else if (arg == "--elf" && has_value) options.elf = argv[++i];
-        else if (arg == "--max-dispatches" && has_value) options.max_dispatches = std::strtoull(argv[++i], nullptr, 0);
         else if (arg == "--max-seconds" && has_value) options.max_seconds = std::strtod(argv[++i], nullptr);
         else if (arg == "--trace" && has_value) options.trace = argv[++i];
         else if (arg == "--trace-limit" && has_value) options.trace_limit = std::strtoull(argv[++i], nullptr, 0);
@@ -160,7 +159,7 @@ int main(int argc, char **argv) {
         psprecomp::Runtime runtime(window->ram(), window->video());
         // The local variables of the decompiled functions are in the threads' own stacks: where the game's addresses reach, and known to GuestMemory.
         runtime.memory().give(gt::GameWindow::kStacks, window->stacks());
-        gt::fiber::stacks_from(window->stacks());
+        gt::turns::stacks_from(window->stacks());
 #else
         if (options.decomp == gt::DecompMode::Diff && options.memory_mb != 32u) throw std::runtime_error("--decomp diff compares with the PSP's own memory: not with --memory");
         psprecomp::Runtime runtime(options.memory_mb * 1024u * 1024u);
@@ -233,7 +232,7 @@ int main(int argc, char **argv) {
 
         const std::uint32_t entry = elf.runtime_entry(kLoadBase);
         std::cout << "Running from entry " << psprecomp::hex32(entry) << "\n" << std::flush;
-        runtime.run(entry, options.max_dispatches);
+        gt::threads::run_threads(runtime, entry);
         lcs::ge_worker_shutdown();
         if (runtime.stopped()) {
             std::cout << "Runtime stopped: " << runtime.stop_reason() << "\n";

@@ -1,9 +1,8 @@
 // The threads of the game and what they wait for: what the console knows of each one. The answers that only look at it or change it are in threads.cpp.
-// Who runs, and when, is decided in gt_kernel.cpp, and so are the answers that can give the turn to another thread: they keep the registers of who waits.
+// Who runs, and when, is decided in scheduler.cpp; the answers that can give the turn to another thread are in waits.cpp.
 #pragma once
 
 #include "gt/memory.hpp"
-#include "psprecomp/runtime.hpp"
 
 #include <cstdint>
 #include <deque>
@@ -14,6 +13,9 @@
 namespace gt::threads {
 
 enum class ThreadState { Created, Ready, Running, Sleeping, Delayed, Completed, IoDeferred };
+
+// What the console has called on a thread.
+enum class Handler { None, News, Film, Drawing, Vblank };
 
 struct ThreadRecord {
     std::string name;
@@ -27,16 +29,18 @@ struct ThreadRecord {
     ThreadState state{ThreadState::Created};
     u32 exit_status{};
     bool externally_suspended{};
-    psprecomp::AllegrexContext suspended_context{};
+    u32 answer{};           // what its wait gives it when it goes on
+    std::string waits_for;  // the reason of its last wait
+    bool asleep{};          // it waits for sceKernelWakeupThread, and for nothing else
+    Handler handler{Handler::None};
     u32 wakeup_count{};
     std::uint64_t delay_until_us{};
     std::uint64_t delay_sequence{};
 };
 
-struct ThreadContinuation {
+struct ReadyThread {
     s32 uid{};
-    psprecomp::AllegrexContext context{};
-    std::uint64_t ready_sequence{};
+    std::uint64_t sequence{};  // of those with the same priority, the lowest goes first
 };
 
 struct FreeThreadStack {
@@ -51,8 +55,8 @@ struct ThreadTable {
     std::uint64_t next_ready_sequence{1u};
     std::uint64_t next_delay_sequence{1u};
     std::unordered_map<s32, ThreadRecord> threads;
-    std::vector<ThreadContinuation> continuations;  // those that can run
-    std::unordered_map<s32, std::vector<ThreadContinuation>> thread_end_waiters;
+    std::vector<ReadyThread> ready;
+    std::unordered_map<s32, std::vector<s32>> thread_end_waiters;
     std::vector<FreeThreadStack> free_stacks;
 };
 
@@ -73,7 +77,6 @@ struct CallbackTable {
 
 struct SemaphoreWaiter {
     s32 uid{};
-    psprecomp::AllegrexContext context{};
     s32 requested{};
 };
 
@@ -91,7 +94,6 @@ struct SemaphoreTable {
 
 struct EventFlagWaiter {
     s32 uid{};
-    psprecomp::AllegrexContext context{};
     u32 requested{};
     u32 mode{};
     u32 output_address{};
@@ -112,7 +114,6 @@ struct EventFlagTable {
 
 struct MutexWaiter {
     s32 uid{};
-    psprecomp::AllegrexContext context{};
     s32 count{};
 };
 
@@ -157,6 +158,9 @@ void lay_stack(const ThreadRecord &thread, s32 uid);
 
 // A thread that will not run again: it waits for nothing, and its stack and its callbacks are free.
 void forget_thread(s32 uid);
+
+void wake_who_waits_for_the_end_of(s32 uid, u32 answer);
+void set_event_flag_bits(EventFlagRecord &flag, u32 bits);  // who waited for them is ready
 
 // The game has asked for the disc: the callback that it made for that hears that it is ready, now or when it is made.
 void disc_ready();

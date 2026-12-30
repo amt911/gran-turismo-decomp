@@ -1,12 +1,12 @@
 #include "guest_call.hpp"
 
 #include "direct_call.hpp"
-#include "fiber.hpp"
 #include "kernel_isolation.hpp"
 
 #include "psprecomp/common.hpp"
 
 #include <string>
+#include <utility>
 
 namespace gt {
 namespace {
@@ -14,7 +14,23 @@ namespace {
 constexpr std::uint64_t kMaxSteps = 50'000'000u;
 constexpr unsigned kArgumentRegisters[] = {4u, 5u, 6u, 7u, 8u, 9u, 10u, 11u};
 
+struct Inside {
+    CallPlace before = call_place;
+    explicit Inside(psprecomp::AllegrexContext &registers) { call_place = {&registers, before.depth + 1u}; }
+    ~Inside() { call_place = before; }
+    Inside(const Inside &) = delete;
+    Inside &operator=(const Inside &) = delete;
+};
+
 } // namespace
+
+CallPlace call_place;
+bool call_counted = false;
+
+void count_call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    if (std::exchange(call_counted, false)) return;
+    (void)rt.dispatch_boundary(ctx);
+}
 
 GuestResult call_guest_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &caller, std::uint32_t address,
                             std::span<const std::uint32_t> arguments, std::span<const float> float_arguments) {
@@ -27,35 +43,32 @@ GuestResult call_guest_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
     for (const float argument : float_arguments) {
         if (next_float <= 19u) ctx.fpr[next_float++] = argument;
     }
-    const std::uint32_t sentinel = fiber::on_fiber() ? fiber::return_address() : kCallReturnSentinel;
+    const Inside inside(ctx);
+    const std::uint32_t depth = call_place.depth;
+    const std::uint32_t sentinel = kernel_isolated() ? kCallReturnSentinel : kCallReturns + 4u * depth;
     ctx.gpr[31] = sentinel;
     ctx.pc = address;
-    std::uint64_t generation = psprecomp::runtime_thread_switch_generation();
     for (std::uint64_t step = 0; ctx.pc != sentinel; ++step) {
         if (rt.stopped()) throw GuestStopped{};
-        // As the dispatcher: a callee that blocked resumes at its return address, inside a generated unit.
-        const auto function = rt.dispatch_function_at(ctx.pc);
+        if (const std::uint32_t from = ctx.pc - kCallReturns; from < 4u * depth) throw JumpedOut{from / 4u, ctx};
+        if (ctx.pc == 0u && step != 0u && sentinel != kCallReturnSentinel) throw JumpedOut{0u, ctx};  // a thread's own function returns to 0
+        // As the dispatcher: a function may go on in the middle of a generated unit.
+        const auto function = depth < kMostCalls ? rt.dispatch_function_at(ctx.pc) : nullptr;
         if (function == nullptr || step >= kMaxSteps) {
             rt.stop("call_guest(" + psprecomp::hex32(address) + "): no function at " + psprecomp::hex32(ctx.pc) +
                     " or no return");
             return {};
         }
-        function(rt, ctx);
+        try {
+            function(rt, ctx);
+        } catch (const JumpedOut &jump) {
+            if (jump.depth != depth) throw;
+            ctx = jump.registers;
+        }
         ctx.gpr[0] = 0u;
         if (kernel_isolation_broken()) return {};  // a harness case gave up; its result is discarded
         if (rt.stopped()) return {};  // the callee stopped the runtime: this call ends, the next one throws
-        // Back here: a thread switch inside the callee is over. Suspending again would only cost a dispatch more than a direct call.
-        if (ctx.pc == sentinel && fiber::on_fiber()) generation = psprecomp::runtime_thread_switch_generation();
-        (void)rt.dispatch_boundary(ctx);  // as the dispatcher: time advances, a poll lets other threads run
-        if (!psprecomp::runtime_thread_switch_generation_matches(generation)) {
-            if (!fiber::on_fiber()) {
-                rt.stop("call_guest(" + psprecomp::hex32(address) +
-                        "): the callee switched PSP threads outside a fiber (harness diff run?)");
-                return {};
-            }
-            fiber::suspend(ctx);  // back when this thread returns to `sentinel`
-            generation = psprecomp::runtime_thread_switch_generation();
-        }
+        count_call(rt, ctx);
     }
     // The callee's VFPU state reaches the caller: no calling convention saves the VFPU, and GT's graphics library
     // leaves matrices there for later calls (a decompiled caller lost them before, unseen until the harness

@@ -5,6 +5,7 @@
 #include "platform/answers.hpp"
 #include "platform/console.hpp"
 #include "platform/saved_games.hpp"
+#include "platform/scheduler.hpp"
 #include "psprecomp/common.hpp"
 #include "saves_folder.hpp"
 
@@ -242,7 +243,11 @@ s32 host::read(s32 file, u32 data, s32 bytes) {
     if ((place == state.places.end() && open == state.files.end()) || !memory().contains(data, size)) return kNotOpen;
     std::uint8_t *const target = memory().raw_pointer(data, size);
     if (target == nullptr) return kNotOpen;
-    if (place != state.places.end()) return static_cast<s32>(read_place(place->second, {target, size}));
+    if (place != state.places.end()) {
+        const u32 count = read_place(place->second, {target, size});
+        if (count != 0u) threads::give_turn_while_reading();
+        return static_cast<s32>(count);
+    }
 
     std::fstream &stream = open->second.stream;
     stream.clear();

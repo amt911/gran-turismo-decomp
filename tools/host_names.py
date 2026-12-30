@@ -24,26 +24,6 @@ from tools.platform_table import AREAS, TABLE, WIDE, Import, read_table
 HEADER = Path("host/platform/answers.hpp")
 ADAPTERS = Path("host/platform/by_number.cpp")
 ABSENT = Path("host/absent_answers.cpp")
-# What does more than its answer. The answer is a function like the others; what goes around it is written by hand.
-BY_HAND = {"read": "after a read of the disc it gives the turn to another thread (gt_kernel.cpp)"}
-# What gives the turn to another thread before it answers: it is not a function that returns.
-WAITS = {
-    "ctrl_read_buffer_positive": "waits for the next picture (gt_kernel.cpp)",
-    "power_set_clock_frequency": "takes 150 ms (gt_kernel.cpp)",
-    "utility_load_module": "takes 25 ms (gt_kernel.cpp)",
-    "display_wait_vblank": "waits for the next picture (gt_kernel.cpp)",
-    "display_wait_vblank_start_cb": "waits for the next picture (gt_kernel.cpp)",
-    "mpeg_ringbuffer_put": "a function of the game brings the packets (gt_kernel.cpp)",
-    "audio_output_blocking": "waits until the buffer begins to sound (gt_kernel.cpp)",
-    "audio_output_panned_blocking": "waits until the buffer begins to sound (gt_kernel.cpp)",
-    "audio_output2_output_blocking": "waits as long as the buffer sounds (gt_kernel.cpp)",
-    **dict.fromkeys(
-        ("unlock_lw_mutex", "lock_lw_mutex", "lock_lw_mutex_cb", "lock_mutex", "unlock_mutex", "wait_semaphore", "signal_semaphore", "delete_semaphore",
-         "wait_event_flag", "set_event_flag", "delete_event_flag", "start_thread", "exit_thread", "exit_delete_thread", "terminate_delete_thread",
-         "wait_thread_end", "suspend_thread", "resume_thread", "change_thread_priority", "sleep_thread", "sleep_thread_cb", "wakeup_thread", "delay_thread",
-         "check_callback"),
-        "another thread may go on, with the registers that it had (gt_kernel.cpp)"),
-}
 _FROM = {"s32": "number", "u32": "word", "s64": "wide", "u64": "wide_bits"}
 _WIDTH = 160
 
@@ -94,13 +74,12 @@ def answers_header(table: Mapping[int, Import], chosen: Collection[str] = tuple(
             "namespace gt::host {\n\nusing s64 = std::int64_t;\nusing u64 = std::uint64_t;\n\n" + "\n".join(areas) + "\n}  // namespace gt::host\n")
 
 
-def by_number(table: Mapping[int, Import], chosen: Collection[str], by_hand: Mapping[str, str], elsewhere: Mapping[str, str] = MappingProxyType({})) -> str:
-    """`by_hand`: the answer is a function and what takes its arguments is written by hand. `elsewhere`: it is not even a function."""
+def by_number(table: Mapping[int, Import], chosen: Collection[str], elsewhere: Mapping[str, str] = MappingProxyType({})) -> str:
+    """`elsewhere`: what is not a function of the host, and why."""
     mine = [i for _, i in sorted(table.items()) if i.area in chosen]
-    where = {**by_hand, **elsewhere}
-    if unknown := where.keys() - {i.cxx for i in mine}:
+    if unknown := elsewhere.keys() - {i.cxx for i in mine}:
         raise ValueError(f"no function called {', '.join(sorted(unknown))} in these areas")
-    lines = "".join(f"    // {_called(i)}: {where[i.cxx]}\n" if i.cxx in where else adapter(i) for i in mine)
+    lines = "".join(f"    // {_called(i)}: {elsewhere[i.cxx]}\n" if i.cxx in elsewhere else adapter(i) for i in mine)
     return ("// The host's answers for who calls by library and number: the arguments come from the registers and the result goes back to them.\n"
             "// Generated from config/platform.tsv (tools/host_names.py).\n"
             '#include "platform/by_number.hpp"\n\n#include "platform/answers.hpp"\n\n'
@@ -117,12 +96,12 @@ def by_number(table: Mapping[int, Import], chosen: Collection[str], by_hand: Map
 def not_functions(table: Mapping[int, Import]) -> dict[str, str]:
     """What the host does not answer with a function that returns, and why."""
     absent = answered(ABSENT.read_text())
-    return {**WAITS, **{i.cxx: f"this host does not have it ({ABSENT.name})" for i in table.values() if (i.library, i.number) in absent}}
+    return {i.cxx: f"this host does not have it ({ABSENT.name})" for i in table.values() if (i.library, i.number) in absent}
 
 
 def by_name(table: Mapping[int, Import]) -> set[str]:
     """The names of the answers that the game's code can call without the registers (tools/platform_names.py)."""
-    return {i.cxx for i in table.values() if i.arguments is not None} - not_functions(table).keys() - BY_HAND.keys()
+    return {i.cxx for i in table.values() if i.arguments is not None} - not_functions(table).keys()
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -134,7 +113,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     table = read_table(TABLE.read_text())
     elsewhere = not_functions(table)
     wrong = 0
-    for path, text in ((HEADER, answers_header(table, elsewhere=elsewhere)), (ADAPTERS, by_number(table, AREAS, BY_HAND, elsewhere))):
+    for path, text in ((HEADER, answers_header(table, elsewhere=elsewhere)), (ADAPTERS, by_number(table, AREAS, elsewhere))):
         if args.write:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)

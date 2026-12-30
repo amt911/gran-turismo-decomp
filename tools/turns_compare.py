@@ -3,7 +3,7 @@
 Usage: .venv/bin/python -m tools.turns_compare BEFORE.log AFTER.log [--shorter-by N]
 
 Each log is what a run with GT_SCHED_LOG=1 wrote: a line for each change of thread, with who had the turn, who has it now, why, its priority and
-the virtual time. The address where the thread goes on is left out: it is of the host, not of the game. A run that is stopped by its clock and not by its
+the virtual time. The address where the thread goes on, which the runs before December 30 of 2026 wrote too, is left out. A run that is stopped by its clock and not by its
 script may end some turns before the other one: `--shorter-by` says how many. Exit 0 when they are the same, 1 when not, 2 when a log has no turns.
 """
 
@@ -15,7 +15,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-_TURN = re.compile(r"\[sched\] (.*\)) pc=\S+ (prio=\d+ t=\d+)$")
+_TURN = re.compile(r"\[sched\] (.*\))(?: pc=\S+)? (prio=\d+ t=\d+)$")
 _BEFORE = 3  # turns shown before the one that is not the same
 
 

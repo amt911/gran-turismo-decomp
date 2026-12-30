@@ -7,27 +7,56 @@
 #include <cstdint>
 #include <exception>
 #include <initializer_list>
+#include <span>
 
 namespace gt {
 
-// The ra call_guest gives a callee that does not run on a fiber: never a guest code address.
+// The ra call_guest gives a callee in a case of the harness: never a guest code address.
 constexpr std::uint32_t kCallReturnSentinel = 0x0BADC0D8u;
+// Outside a case each call that is inside another one has its own, so that the game's longjmp finds the call that it goes back to.
+constexpr std::uint32_t kCallReturns = 0x0BAE0000u, kMostCalls = 0x4000u;
+
+// Where the thread that runs is in its calls. Who gives the turn to another thread keeps it (platform/scheduler.cpp).
+struct CallPlace {
+    psprecomp::AllegrexContext *registers{};  // of the innermost call by address
+    std::uint32_t depth{};                    // how many of those are inside each other
+};
+extern CallPlace call_place;
+
+// After each call: the console's clock goes on, and a thread that goes before this one may run.
+void count_call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx);
+extern bool call_counted;  // the next one is counted already
 
 // Runs the guest function at `address` as a nested call and returns its v0. Arguments go in
 // a0-a3, t0-t3 (EABI); the callee's stack frame goes below the caller's sp. Everything else starts
 // from `caller` and is discarded afterwards: the decompiled caller keeps its own state in C++.
 //
-// When the callee blocks (switches PSP threads), the caller's fiber is suspended and resumed once
-// its thread returns (host/fiber.hpp). Outside a fiber — the harness's isolated diff runs, tests —
-// a switch stops the runtime with an explanation instead.
+// A callee that waits for another thread has simply not returned yet: each thread has its own C++ stack
+// (host/platform/turns.hpp).
 std::uint32_t call_guest(psprecomp::Runtime &rt, psprecomp::AllegrexContext &caller, std::uint32_t address,
                          std::initializer_list<std::uint32_t> arguments);
 
 // Thrown by call_guest when the runtime is already stopped. Answering 0 would leave a decompiled loop that waits
 // for a callee's progress spinning forever, with the stop reason never printed; instead the decompiled code unwinds
-// to the dispatcher's entry (the decomp trampoline, or the fiber), which returns and lets the dispatcher end the run.
+// to the decomp trampoline or to the loop of its thread, which ends the run.
 struct GuestStopped : std::exception {
     const char *what() const noexcept override { return "call_guest on a stopped runtime"; }
+};
+
+// A decompiled function at its address, for who runs the game by addresses. One that ends as a jump to another function left that address in pc.
+inline void run_decompiled(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, void (*function)(psprecomp::Runtime &, psprecomp::AllegrexContext &),
+                           std::uint32_t address) {
+    const std::uint32_t return_address = ctx.gpr[31];
+    ctx.pc = address;
+    function(rt, ctx);
+    ctx.gpr[0] = 0u;
+    if (ctx.pc == address) ctx.pc = return_address;
+}
+
+// Thrown when the game's longjmp went over the calls that are inside the one at `depth`, and that one returned: they are over. 0 is the thread's own function.
+struct JumpedOut {
+    std::uint32_t depth;
+    psprecomp::AllegrexContext registers;
 };
 
 // The same for callees with float arguments ($f12, $f13, ...) and a float result ($f0).

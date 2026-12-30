@@ -61,3 +61,10 @@ def test_a_run_that_was_cut_in_the_middle_of_a_line(logs):
 def test_two_logs_without_turns_say_nothing(logs, capsys):
     assert main(logs("[boot]\n", "[boot]\n")) == 2
     assert "GT_SCHED_LOG" in capsys.readouterr().err
+
+
+def test_a_log_without_the_address_is_compared_with_one_that_has_it(tmp_path):
+    before, after = tmp_path / "before.log", tmp_path / "after.log"
+    before.write_text("[sched] main -> gfx (1->2, delay) pc=0x08801234 prio=32 t=5\n")
+    after.write_text("[sched] main -> gfx (1->2, delay) prio=32 t=5\n")
+    assert main([str(before), str(after)]) == 0

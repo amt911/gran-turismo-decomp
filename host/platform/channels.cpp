@@ -1,6 +1,7 @@
 // The console's eight channels of sound and its main output. Codes: PPSSPP v1.20.4, Core/HLE/ErrorCodes.h.
 #include "platform/answers.hpp"
 #include "platform/console.hpp"
+#include "platform/scheduler.hpp"
 #include "platform/sound.hpp"
 
 #include "audio_dump.hpp"
@@ -126,6 +127,13 @@ s32 host::audio_output_panned(s32 channel, u32 left, u32 right, u32 buffer) {
     if (trouble(channel) == 0 && at(channel).left() != 0u) return kBusy;
     return send_to_channel(channel, left, right, buffer).answer;
 }
+
+// The same, and it waits until the channel has room again.
+s32 host::audio_output_panned_blocking(s32 channel, u32 left, u32 right, u32 buffer) {
+    const Sent sent = send_to_channel(channel, left, right, buffer);
+    return sent.answer < 0 ? sent.answer : static_cast<s32>(threads::pause(static_cast<u32>(sent.wait), static_cast<u32>(sent.answer)));
+}
+s32 host::audio_output_blocking(s32 channel, u32 volume, u32 buffer) { return audio_output_panned_blocking(channel, volume, volume, buffer); }
 
 s32 host::audio_output2_reserve(s32 samples) {
     main_output = static_cast<u32>(samples);

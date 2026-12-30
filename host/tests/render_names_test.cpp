@@ -381,7 +381,7 @@ void the_commands(psprecomp::Runtime &rt) {
         const std::string name = one.name;
         seen.insert(name);
         std::vector<u32> words;
-        check(on_a_fiber(rt, [&](Game &game) {
+        check(runs(rt, [&](Game &game) {
             fresh(game);
             one.run(game);
             render::send_pending(game);
@@ -404,7 +404,7 @@ void the_numbers(psprecomp::Runtime &rt) {
     for (const NumbersCase &one : numbers_cases()) {
         seen.insert(one.name);
         bool right = false;
-        check(on_a_fiber(rt, [&](Game &game) { fresh(game), right = one.right(game); }), "the thread is back at its caller " + rt.stop_reason());
+        check(runs(rt, [&](Game &game) { fresh(game), right = one.right(game); }), "the thread is back at its caller " + rt.stop_reason());
         std::string left;
         for (const float number : read(kOut)) left += ' ' + std::to_string(number);
         check(right, std::string(one.name) + " leaves other numbers:" + left);
@@ -426,7 +426,7 @@ void the_hook(psprecomp::Runtime &rt) {
     constexpr u32 kSetScissor = 0x08B58978u;
     const auto left = [&rt] {
         u32 x = 0u;
-        check(on_a_fiber(rt, [&](Game &game) { fresh(game), render::set_scissor(game, 1u, 2u, 3u, 4u), x = render_state->scissor_x; }), "the thread is back at its caller " + rt.stop_reason());
+        check(runs(rt, [&](Game &game) { fresh(game), render::set_scissor(game, 1u, 2u, 3u, 4u), x = render_state->scissor_x; }), "the thread is back at its caller " + rt.stop_reason());
         return x;
     };
     check(left() == 1u && heard == 0, "without a hook the function is called directly");
@@ -446,12 +446,11 @@ int main() {
     const gt::GameWindow window;
     psprecomp::Runtime rt(window.ram(), window.video());
     rt.memory().give(gt::GameWindow::kStacks, window.stacks());
-    gt::fiber::stacks_from(window.stacks());
+    gt::turns::stacks_from(window.stacks());
 #else
     psprecomp::Runtime rt;
 #endif
     gt::use_memory(rt.memory());
-    psprecomp::set_runtime_thread_identity(1, "A");
     for (const auto &one : gt::decompiled_functions()) {
         rt.register_function(one.address, &installed, one.name);
         gt::allow_direct_calls(one.address);

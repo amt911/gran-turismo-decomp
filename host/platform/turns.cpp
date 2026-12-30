@@ -15,7 +15,7 @@
 namespace gt::turns {
 namespace {
 
-constexpr std::size_t kStackBytes = 2u * 1024u * 1024u, kPlacedBytes = 1024u * 1024u, kPage = 4096u;  // a page at the low end cannot be touched: too deep a call faults at once
+constexpr std::size_t kStackBytes = 8u * 1024u * 1024u, kPlacedBytes = 1024u * 1024u, kPage = 4096u;  // a page at the low end cannot be touched: too deep a call faults at once
 
 struct Stack {
     char *low{};

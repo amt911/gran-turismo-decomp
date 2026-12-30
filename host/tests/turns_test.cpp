@@ -157,7 +157,7 @@ int main(int count, char **words) {
     stacks_are_used_again();
     started_again_with_the_same_number();
     what_is_thrown_comes_out();
-    depth(placed ? 1100u : 2200u);
+    depth(placed ? 1100u : 8400u);
     if (failures == 0) std::printf("ok\n");
     return failures == 0 ? 0 : 1;
 }

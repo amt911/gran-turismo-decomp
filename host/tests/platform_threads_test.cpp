@@ -3,6 +3,7 @@
 #include "platform/threads.hpp"
 #include "platform/answers.hpp"
 #include "platform/by_number.hpp"
+#include "platform/turns.hpp"
 #include "platform/user_memory.hpp"
 #include "platform_stand_in.hpp"
 
@@ -108,16 +109,16 @@ void a_threads_state() {
 
 void a_threads_end() {
     start();
-    ended.clear();
     const s32 first = a_thread(), second = a_thread(), third = a_thread();
+    for (const s32 thread : {second, third}) gt::turns::start(thread, [] {});
     check(thread_table.lowest_stack == kHigh - 0x3000u, "how far down the stacks have come");
     const s32 semaphore = host::create_semaphore(text("sema"), 0u, 1, 2, 0u), flag = host::create_event_flag(text("flag"), 0x200u, 5u, 0u);
     thread_table.current_uid = second;
     const s32 callback = host::create_callback(text("hears"), 0x08804100u, 7u), other = [&] { thread_table.current_uid = first; return host::create_callback(kText, 0u, 0u); }();
     semaphore_table.semaphores.at(semaphore).waiters = {{.uid = second}, {.uid = first}};
     event_flag_table.flags.at(flag).waiters = {{.uid = second}};
-    thread_table.thread_end_waiters[first] = {{.uid = second}};
-    thread_table.thread_end_waiters[third] = {{.uid = second}, {.uid = first}};
+    thread_table.thread_end_waiters[first] = {second};
+    thread_table.thread_end_waiters[third] = {second, first};
     check(host::delete_thread(0) == kNotAsleep && host::delete_thread(first) == kNotAsleep && host::delete_thread(99) == kNoThread, "neither who asks nor one that there is not");
     for (const ThreadState state : {ThreadState::Ready, ThreadState::Running, ThreadState::Sleeping, ThreadState::Delayed}) {
         thread_table.threads.at(second).state = state;
@@ -125,14 +126,15 @@ void a_threads_end() {
     }
     thread_table.threads.at(second).state = ThreadState::Completed;
     const u32 bottom = thread_table.threads.at(second).stack_bottom;
-    check(host::delete_thread(second) == 0 && host::delete_thread(second) == kNoThread && ended == std::vector<s32>{second}, "one that has ended");
+    check(host::delete_thread(second) == 0 && host::delete_thread(second) == kNoThread && !gt::turns::has(second) && gt::turns::has(third), "one that has ended");
     check(semaphore_table.semaphores.at(semaphore).waiters.size() == 1u && event_flag_table.flags.at(flag).waiters.empty(), "it waits for nothing any more");
     check(!thread_table.thread_end_waiters.contains(first) && thread_table.thread_end_waiters.at(third).size() == 1u, "nor for another to end");
     check(!callback_table.callbacks.contains(callback) && callback_table.callbacks.contains(other), "and its callbacks go with it");
     check(thread_table.free_stacks.size() == 1u && a_thread(0x800) == 4 && thread_table.threads.at(4).stack_bottom == bottom + 0x800u, "its stack is used again, from the high part");
     check(a_thread(0x800) == 5 && thread_table.threads.at(5).stack_bottom == bottom && thread_table.free_stacks.empty(), "until none is left");
+    gt::turns::start(5, [] {});
     isolated = true;
-    check(host::delete_thread(5) == 0 && ended.size() == 1u, "in a case of the harness its fibers stay: the threads are put back afterwards");
+    check(host::delete_thread(5) == 0 && gt::turns::has(5), "in a case of the harness its stack stays: the threads are put back afterwards");
     isolated = false;
     check(host::delete_thread(4) == 0 && thread_table.free_stacks.size() == 1u && host::delete_thread(third) == 0 && thread_table.free_stacks.empty(), "pieces that touch are one");
     check(host::user_memory().high == kHigh - 0x1000u && host::delete_thread(3) == kNoThread, "and at the end of the free memory they go back to it");

@@ -2,8 +2,8 @@
 #include "diff_harness.hpp"
 
 #include "direct_call.hpp"
-#include "fiber.hpp"
 #include "guest_call.hpp"
+#include "platform/turns.hpp"
 #include "import_replay.hpp"
 #include "terminal_stop.hpp"
 #include "type_notes.hpp"
@@ -717,12 +717,7 @@ bool run_original_isolated(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
 
 // Runs the decompiled function. Returns to ra unless it ended with gt::tail_call, in which case
 // ctx.pc is the tail target and the guest code there returns to ra by itself.
-void run_decompiled(Entry &entry, psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.pc = entry.info.address;
-    entry.info.fn(rt, ctx);
-    ctx.gpr[0] = 0u;
-    if (ctx.pc == entry.info.address) ctx.pc = ctx.gpr[31];
-}
+void run_decompiled(Entry &entry, psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { gt::run_decompiled(rt, ctx, entry.info.fn, entry.info.address); }
 
 // One case: the original and the decompiled function from the same state. A function of its own, never inlined: its contexts and lists take 7 KB of stack, and
 // the trampoline is on it once for each call that goes through a pointer. A hundred of them in a row, which the game does, was all a megabyte holds.
@@ -1054,7 +1049,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     static const bool notes = type_notes::enabled();
     if (notes) type_notes::note(rt.memory(), entry.info.address, argument_registers(ctx));
     if (g_mode == DecompMode::On) {
-        fiber::run(rt, ctx, entry.info.fn, entry.info.address);  // may block: see host/fiber.hpp
+        run_decompiled(entry, rt, ctx);
         return;
     }
     if (g_in_case) {
@@ -1064,13 +1059,9 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
         if (std::find(g_nested_ran.begin(), g_nested_ran.end(), &entry) == g_nested_ran.end())
             g_nested_ran.push_back(&entry);
-        // As run_decompiled: a function ending in tail_call leaves ctx.pc at its target, which the dispatcher
+        // A function ending in tail_call leaves ctx.pc at its target, which the dispatcher
         // that called this trampoline (run_to_sentinel or call_guest; chained calls check ctx.pc) runs next.
-        const std::uint32_t return_address = ctx.gpr[31];
-        ctx.pc = entry.info.address;
-        entry.info.fn(rt, ctx);
-        ctx.gpr[0] = 0u;
-        if (ctx.pc == entry.info.address) ctx.pc = return_address;
+        run_decompiled(entry, rt, ctx);
         return;
     }
     if (g_synth_mode && !g_synthetic_call) {  // synthetic runs compare only the cases run_synthetic_cases makes
@@ -1771,9 +1762,8 @@ int decomp_report() {
     if (g_mode == DecompMode::Off) return 0;
     int status = 0;
     if (g_mode == DecompMode::On)
-        std::cerr << "[decomp] fibers: " << fiber::created() << " created, " << fiber::in_use() << " waiting now, " << fiber::suspensions()
-                  << " suspensions (a decompiled call waited for its PSP thread), deepest stack "
-                  << fiber::max_stack_used() / 1024u << " KiB\n";
+        std::cerr << "[decomp] threads: " << turns::stacks() << " stacks, " << turns::turns_given() << " turns given, deepest stack "
+                  << turns::deepest_stack() / 1024u << " KiB\n";
     for (const auto &[address, entry] : g_entries) {
         std::cerr << "[decomp] " << entry.info.name << " @" << psprecomp::hex32(address);
         if (g_mode == DecompMode::On) {

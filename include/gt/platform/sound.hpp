@@ -169,6 +169,7 @@ inline s32 audio_output2_reserve(Game &game, s32 samples) {
 
 // sceAudioOutput2OutputBlocking
 inline s32 audio_output2_output_blocking(Game &game, u32 volume, u32 buffer) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::audio_output2_output_blocking, &host::audio_output2_output_blocking, volume, buffer);
     return signed_of(call_address(game, stub::audio_output2_output_blocking, {volume, buffer}).v0);
 }
 
@@ -180,11 +181,14 @@ inline s32 audio_output2_release(Game &game) {
 
 // sceAudioOutputBlocking
 inline s32 audio_output_blocking(Game &game, s32 channel, u32 volume, u32 buffer) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::audio_output_blocking, &host::audio_output_blocking, channel, volume, buffer);
     return signed_of(call_address(game, stub::audio_output_blocking, {static_cast<u32>(channel), volume, buffer}).v0);
 }
 
 // sceAudioOutputPannedBlocking
 inline s32 audio_output_panned_blocking(Game &game, s32 channel, u32 left, u32 right, u32 buffer) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::audio_output_panned_blocking, &host::audio_output_panned_blocking, channel, left,
+        right, buffer);
     return signed_of(call_address(game, stub::audio_output_panned_blocking, {static_cast<u32>(channel), left, right, buffer}).v0);
 }
 

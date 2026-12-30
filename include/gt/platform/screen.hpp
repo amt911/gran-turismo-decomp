@@ -35,10 +35,16 @@ inline s32 display_set_frame_buf(Game &game, u32 buffer, s32 buffer_width, s32 f
 }
 
 // sceDisplayWaitVblank
-inline s32 display_wait_vblank(Game &game) { return signed_of(call_address(game, stub::display_wait_vblank, {}).v0); }
+inline s32 display_wait_vblank(Game &game) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::display_wait_vblank, &host::display_wait_vblank);
+    return signed_of(call_address(game, stub::display_wait_vblank, {}).v0);
+}
 
 // sceDisplayWaitVblankStartCB
-inline s32 display_wait_vblank_start_cb(Game &game) { return signed_of(call_address(game, stub::display_wait_vblank_start_cb, {}).v0); }
+inline s32 display_wait_vblank_start_cb(Game &game) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::display_wait_vblank_start_cb, &host::display_wait_vblank_start_cb);
+    return signed_of(call_address(game, stub::display_wait_vblank_start_cb, {}).v0);
+}
 
 // sceGeListSync
 inline s32 ge_list_sync(Game &game, u32 list, u32 mode) {

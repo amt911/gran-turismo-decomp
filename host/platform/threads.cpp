@@ -1,9 +1,12 @@
 #include "platform/threads.hpp"
 
-#include "fiber.hpp"
+#include "platform/turns.hpp"
+
 #include "kernel_isolation.hpp"
 #include "platform/answers.hpp"
 #include "platform/console.hpp"
+#include "platform/thread_errors.hpp"
+#include "platform/turns.hpp"
 #include "platform/user_memory.hpp"
 #include "thread_stack.hpp"
 
@@ -25,21 +28,6 @@ std::unordered_map<std::uint64_t, threads::SubInterruptRecord> threads::sub_inte
 namespace {
 
 using namespace threads;
-
-// PPSSPP v1.20.4, Core/HLE/ErrorCodes.h
-constexpr s32 kWrongInterrupt = static_cast<s32>(0x80020064u);
-constexpr s32 kInterruptTaken = static_cast<s32>(0x80020067u);
-constexpr s32 kNoInterrupt = static_cast<s32>(0x80020068u);
-constexpr s32 kNoRoom = static_cast<s32>(0x80020190u);
-constexpr s32 kSmallStack = static_cast<s32>(0x80020194u);
-constexpr s32 kNoThread = static_cast<s32>(0x80020198u);
-constexpr s32 kNoCallback = static_cast<s32>(0x800201A1u);
-constexpr s32 kNotStopped = static_cast<s32>(0x800201A4u);
-constexpr s32 kWrongCount = static_cast<s32>(0x800201B0u);
-constexpr s32 kNoMutex = static_cast<s32>(0x800201C3u);
-constexpr s32 kMutexTaken = static_cast<s32>(0x800201C4u);
-constexpr s32 kWrongSize = static_cast<s32>(0x800200D2u);
-constexpr s32 kWrongAddress = static_cast<s32>(0x800200D3u);
 
 constexpr u32 kLightMutexBytes = 32u;
 constexpr u32 kInterrupts = 67u;
@@ -132,12 +120,11 @@ void threads::forget_thread(s32 uid) {
     const auto mine = [uid](const auto &waiter) { return waiter.uid == uid; };
     for (auto &[number, semaphore] : semaphore_table.semaphores) std::erase_if(semaphore.waiters, mine);
     for (auto &[number, flag] : event_flag_table.flags) std::erase_if(flag.waiters, mine);
-    for (auto &[number, waiters] : thread_table.thread_end_waiters) std::erase_if(waiters, mine);
+    for (auto &[number, waiters] : thread_table.thread_end_waiters) std::erase(waiters, uid);
     std::erase_if(thread_table.thread_end_waiters, [](const auto &entry) { return entry.second.empty(); });
     std::erase_if(callback_table.callbacks, [uid](const auto &entry) { return entry.second.owner_uid == uid; });
     give_stack_back(thread_table.threads.at(uid));
-    // Nobody comes back to its fibers. Not in a case of the harness, which puts the threads back afterwards.
-    if (!kernel_isolated()) fiber::thread_ended(uid);
+    if (!kernel_isolated()) turns::forget(uid);  // a case of the harness puts the threads back afterwards
     thread_table.threads.erase(uid);
 }
 
@@ -242,7 +229,7 @@ s32 host::create_semaphore(u32 name, u32, s32 count, s32 max_count, u32) {
 s32 host::create_event_flag(u32 name, u32 attributes, u32 bits, u32) {
     const s32 number = event_flag_table.next_uid++;
     EventFlagRecord flag{.name = name_or(name, "event_flag"), .attributes = attributes, .initial_pattern = bits, .current_pattern = bits, .waiters = {}};
-    if (flag.name == "UmdStreamEventFlag") flag.current_pattern |= 1u;  // the thread that reads the disc starts awake (gt_kernel.cpp wakes it now and then)
+    if (flag.name == "UmdStreamEventFlag") flag.current_pattern |= 1u;  // the thread that reads the disc starts awake (scheduler.cpp wakes it now and then)
     event_flag_table.flags.emplace(number, std::move(flag));
     return number;
 }

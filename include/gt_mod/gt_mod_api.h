@@ -73,7 +73,7 @@ typedef struct GtCarState {
 
 /* v2. A vblank tick: runs once per game vblank on whichever guest thread reaches the vblank wait first (not a fixed "main" thread).
  * Guest threads are scheduled cooperatively on one OS thread, so no other guest thread runs during the tick; but one that is parked
- * (at a thread-switch point, an HLE call) may be in the MIDDLE of a function, a decompiled one included (its fiber is suspended
+ * (at a thread-switch point, an HLE call) may be in the MIDDLE of a function, a decompiled one included (its C++ stack waits
  * there), and the GE worker is a real OS thread that keeps reading guest memory. Only here may a mod use `call_guest`. */
 typedef void (*GtVblankFn)(GtModCtx *ctx);
 /* v2. Menu row on the F9 MODS page. `label` writes the row text (NUL-terminated, at most capacity-1 chars) and `activate` is

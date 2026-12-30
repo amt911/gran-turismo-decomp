@@ -64,6 +64,7 @@ inline s32 ioctl(Game &game, s32 file, u32 command, u32 in, s32 in_bytes, u32 ou
 
 // sceIoRead
 inline s32 read(Game &game, s32 file, u32 data, s32 bytes) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::read, &host::read, file, data, bytes);
     return signed_of(call_address(game, stub::read, {static_cast<u32>(file), data, static_cast<u32>(bytes)}).v0);
 }
 

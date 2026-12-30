@@ -55,7 +55,8 @@
 #include "platform/sound.hpp"
 #include "platform/threads.hpp"
 #include "platform/user_memory.hpp"
-#include "fiber.hpp"
+#include "guest_call.hpp"
+#include "platform/scheduler.hpp"
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
 #include "ge_trace.hpp"
@@ -106,552 +107,9 @@ namespace lcs {
 using namespace gt::threads;
 namespace {
 
-enum class AsyncReturnKind {
-    UserCallback,
-    MpegRingbuffer,
-    GeFinishThenDelay,
-    SubInterrupt,
-};
-
-struct AsyncReturnFrame {
-    psprecomp::AllegrexContext resume{};
-    std::int32_t callback_uid{};
-    AsyncReturnKind kind{AsyncReturnKind::UserCallback};
-    std::uint32_t ring{};
-    std::uint32_t delay_us{};
-    bool vblank_wait{};
-    std::uint32_t sub_number{};  // SubInterrupt: the handler that is running
-};
-
-struct PendingGeCallback {
-    std::int32_t callback_uid{};
-    std::uint32_t function{};
-    std::uint32_t finish_argument{};
-    std::uint32_t user_argument{};
-};
-
-constexpr std::uint32_t kVblankInterrupt = 30u;
-
-// GT: the enabled VBlank sub-handler with the lowest sub number >= `first` (the PSP runs every
-// enabled one, in order). LCS used only sub 15; GT's PGL counter lives in sub 0 (handler
-// 0x08B5A330 increments the frame counter its render thread waits on).
-const SubInterruptRecord *next_vblank_sub_interrupt(std::uint32_t first, std::uint32_t &sub_number) {
-    for (std::uint32_t sub = first; sub < 32u; ++sub) {
-        const auto found = sub_interrupts.find(sub_interrupt_key(kVblankInterrupt, sub));
-        if (found != sub_interrupts.end() && found->second.enabled && found->second.handler != 0u) {
-            sub_number = sub;
-            return &found->second;
-        }
-    }
-    return nullptr;
-}
-
 gt::host::Picture shown{.width = 512u};  // the last one that the game gave
 std::uint64_t display_vblank_index{};
-constexpr std::uint64_t kVblankPeriodUs = 16683u;
-
-std::unordered_map<std::int32_t, std::vector<AsyncReturnFrame>> async_return_frames;
-std::unordered_map<std::int32_t, std::deque<PendingGeCallback>> pending_ge_callbacks;
-
-std::uint64_t virtual_time_us{};
-
-std::uint64_t umd_stream_flag_last_rearm_us{};
-
 constexpr std::uint32_t kGameRenderWidthAddress = 0x08B5698Cu;
-
-void set_success(psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0u); }
-
-void enqueue_continuation(std::int32_t uid, const psprecomp::AllegrexContext &context) {
-    auto thread = thread_table.threads.find(uid);
-    if (thread != thread_table.threads.end()) {
-        thread->second.state = ThreadState::Ready;
-        thread->second.suspended_context = context;
-        if (thread->second.externally_suspended) {
-            thread_table.continuations.erase(
-                std::remove_if(thread_table.continuations.begin(), thread_table.continuations.end(),
-                               [uid](const ThreadContinuation &item) { return item.uid == uid; }),
-                thread_table.continuations.end());
-            return;
-        }
-    }
-    const auto existing = std::find_if(
-        thread_table.continuations.begin(), thread_table.continuations.end(),
-        [uid](const ThreadContinuation &item) { return item.uid == uid; });
-    if (existing != thread_table.continuations.end()) {
-        existing->context = context;
-    } else {
-        thread_table.continuations.push_back(
-            ThreadContinuation{uid, context, thread_table.next_ready_sequence++});
-    }
-}
-
-bool activate_next_thread(psprecomp::AllegrexContext &ctx, const char *reason);
-bool event_flag_matches(const EventFlagRecord &flag, std::uint32_t requested, std::uint32_t mode);
-void consume_event_flag(EventFlagRecord &flag, std::uint32_t requested, std::uint32_t mode);
-
-void maybe_rearm_umd_stream_flag() {
-    constexpr std::uint64_t kRearmIntervalUs = 5000u;
-    if (virtual_time_us - umd_stream_flag_last_rearm_us < kRearmIntervalUs) return;
-    for (auto &[uid, flag] : event_flag_table.flags) {
-        if (flag.name != "UmdStreamEventFlag") continue;
-        umd_stream_flag_last_rearm_us = virtual_time_us;
-        if ((flag.current_pattern & 0x1u) != 0u) return;
-        flag.current_pattern |= 0x1u;
-        auto waiter = flag.waiters.begin();
-        while (waiter != flag.waiters.end()) {
-            if (!event_flag_matches(flag, waiter->requested, waiter->mode)) {
-                ++waiter;
-                continue;
-            }
-            consume_event_flag(flag, waiter->requested, waiter->mode);
-            waiter->context.set_gpr(2, 0u);
-            enqueue_continuation(waiter->uid, waiter->context);
-            waiter = flag.waiters.erase(waiter);
-        }
-        flag.current_pattern &= ~0x1u;
-        return;
-    }
-}
-
-auto best_ready_thread() {
-    return std::min_element(
-        thread_table.continuations.begin(), thread_table.continuations.end(),
-        [](const ThreadContinuation &left, const ThreadContinuation &right) {
-            const std::uint32_t left_priority = thread_priority(left.uid);
-            const std::uint32_t right_priority = thread_priority(right.uid);
-            if (left_priority != right_priority) return left_priority < right_priority;
-            return left.ready_sequence < right.ready_sequence;
-        });
-}
-
-bool preempt_if_higher_priority(psprecomp::AllegrexContext &ctx, const char *reason) {
-    const auto current = thread_table.threads.find(thread_table.current_uid);
-    if (current == thread_table.threads.end() || current->second.state != ThreadState::Running) return false;
-    const auto best = best_ready_thread();
-    if (best == thread_table.continuations.end() ||
-        thread_priority(best->uid) >= thread_priority(thread_table.current_uid)) {
-        return false;
-    }
-
-    const std::int32_t caller_uid = thread_table.current_uid;
-    psprecomp::AllegrexContext caller = ctx;
-    caller.pc = ctx.gpr[31];
-    enqueue_continuation(caller_uid, caller);
-    return activate_next_thread(ctx, reason);
-}
-
-void promote_expired_delays() {
-    struct ExpiredDelay {
-        std::int32_t uid{};
-        std::uint64_t deadline{};
-        std::uint64_t sequence{};
-    };
-    std::vector<ExpiredDelay> expired;
-    expired.reserve(thread_table.threads.size());
-    for (const auto &[uid, thread] : thread_table.threads) {
-        if (thread.state == ThreadState::Delayed && thread.delay_until_us <= virtual_time_us)
-            expired.push_back(ExpiredDelay{uid, thread.delay_until_us, thread.delay_sequence});
-    }
-
-    std::sort(expired.begin(), expired.end(), [](const ExpiredDelay &left, const ExpiredDelay &right) {
-        if (left.deadline != right.deadline) return left.deadline < right.deadline;
-        if (left.sequence != right.sequence) return left.sequence < right.sequence;
-        return left.uid < right.uid;
-    });
-    for (const ExpiredDelay &item : expired) {
-        const auto thread = thread_table.threads.find(item.uid);
-        if (thread != thread_table.threads.end()) enqueue_continuation(item.uid, thread->second.suspended_context);
-    }
-}
-
-bool activate_next_thread(psprecomp::AllegrexContext &ctx, const char *reason) {
-    maybe_rearm_umd_stream_flag();
-    promote_expired_delays();
-    thread_table.continuations.erase(
-        std::remove_if(thread_table.continuations.begin(), thread_table.continuations.end(),
-                       [](const ThreadContinuation &item) {
-                           const auto thread = thread_table.threads.find(item.uid);
-                           return thread == thread_table.threads.end() || thread->second.externally_suspended;
-                       }),
-        thread_table.continuations.end());
-    if (thread_table.continuations.empty()) {
-        std::uint64_t earliest = UINT64_MAX;
-        for (const auto &[uid, thread] : thread_table.threads) {
-            (void)uid;
-            if (thread.state == ThreadState::Delayed)
-                earliest = std::min(earliest, thread.delay_until_us);
-        }
-        if (earliest != UINT64_MAX) {
-
-            virtual_time_us = std::max(virtual_time_us, earliest);
-            promote_expired_delays();
-        }
-    }
-    if (thread_table.continuations.empty()) return false;
-
-    const auto selected = best_ready_thread();
-    ThreadContinuation continuation = *selected;
-    thread_table.continuations.erase(selected);
-    // GT_SCHED_LOG=1: one line per thread switch on stderr, in the shape of PPSSPP's
-    // "Context switch: A -> B (... reason)" lines, to compare scheduling order (docs/FINDINGS.md).
-    static const bool sched_log = std::getenv("GT_SCHED_LOG") != nullptr;
-    if (sched_log) {
-        const auto name_of = [](std::int32_t uid) {
-            const auto t = thread_table.threads.find(uid);
-            return t == thread_table.threads.end() ? std::string("?") : t->second.name;
-        };
-        std::cerr << "[sched] " << name_of(thread_table.current_uid) << " -> " << name_of(continuation.uid)
-                  << " (" << thread_table.current_uid << "->" << continuation.uid << ", "
-                  << (reason != nullptr ? reason : "") << ") pc=" << psprecomp::hex32(continuation.context.pc)
-                  << " prio=" << thread_priority(continuation.uid) << " t=" << virtual_time_us << "\n";
-    }
-    thread_table.current_uid = continuation.uid;
-    if (auto thread = thread_table.threads.find(continuation.uid); thread != thread_table.threads.end()) {
-        thread->second.state = ThreadState::Running;
-        psprecomp::set_runtime_thread_identity(continuation.uid, thread->second.name);
-    }
-    ctx = continuation.context;
-    return true;
-}
-
-psprecomp::AllegrexContext make_wait_context(const psprecomp::AllegrexContext &ctx) {
-    psprecomp::AllegrexContext suspended = ctx;
-    suspended.set_gpr(2, 0u);
-    suspended.pc = ctx.gpr[31];
-    return suspended;
-}
-
-void check_wall_clock_limit(psprecomp::Runtime &runtime, std::uint64_t sample_mask);
-
-bool delay_current_thread(psprecomp::Runtime &runtime, psprecomp::AllegrexContext &ctx,
-                          std::uint32_t delay_microseconds, std::uint32_t return_value = 0u) {
-    check_wall_clock_limit(runtime, 0xFFu);
-    auto current = thread_table.threads.find(thread_table.current_uid);
-    if (current == thread_table.threads.end()) {
-        ctx.set_gpr(2, 0x80020198u);
-        return false;
-    }
-    psprecomp::AllegrexContext suspended = make_wait_context(ctx);
-    suspended.set_gpr(2, return_value);
-    current->second.state = ThreadState::Delayed;
-    current->second.suspended_context = suspended;
-    current->second.delay_until_us = virtual_time_us + delay_microseconds;
-    current->second.delay_sequence = thread_table.next_delay_sequence++;
-    if (!activate_next_thread(ctx, "delay")) {
-        runtime.stop("PSP scheduler deadlock while delaying thread");
-        return false;
-    }
-    return true;
-}
-
-bool suspend_current_thread(psprecomp::Runtime &runtime, psprecomp::AllegrexContext &ctx,
-                            const psprecomp::AllegrexContext &suspended,
-                            const std::string &reason) {
-    if (auto current = thread_table.threads.find(thread_table.current_uid);
-        current != thread_table.threads.end()) {
-        current->second.state = ThreadState::Sleeping;
-        current->second.suspended_context = suspended;
-    }
-    if (!activate_next_thread(ctx, reason.c_str())) {
-        runtime.stop("PSP scheduler deadlock while waiting for " + reason);
-        return false;
-    }
-    return true;
-}
-
-bool sleep_current_thread(psprecomp::Runtime &runtime, psprecomp::AllegrexContext &ctx) {
-    auto current = thread_table.threads.find(thread_table.current_uid);
-    if (current == thread_table.threads.end()) {
-        ctx.set_gpr(2, 0x80020198u);
-        return false;
-    }
-    if (current->second.wakeup_count != 0u) {
-        --current->second.wakeup_count;
-        set_success(ctx);
-        return true;
-    }
-    const psprecomp::AllegrexContext suspended = make_wait_context(ctx);
-    current->second.state = ThreadState::Sleeping;
-    current->second.suspended_context = suspended;
-    if (!activate_next_thread(ctx, "sleep")) {
-        runtime.stop("PSP scheduler deadlock: every thread is sleeping");
-        return false;
-    }
-    return true;
-}
-
-std::uint32_t wake_thread(std::int32_t uid) {
-    const auto found = thread_table.threads.find(uid);
-    if (found == thread_table.threads.end()) return 0x80020198u;
-    ThreadRecord &thread = found->second;
-    if (thread.state == ThreadState::Completed || thread.state == ThreadState::Created)
-        return 0x800201A2u;
-    if (thread.state == ThreadState::Sleeping) {
-        enqueue_continuation(uid, thread.suspended_context);
-    } else {
-        ++thread.wakeup_count;
-    }
-    return 0u;
-}
-
-void wake_thread_end_waiters(std::int32_t completed_uid, std::uint32_t result = 0u) {
-    const auto found = thread_table.thread_end_waiters.find(completed_uid);
-    if (found == thread_table.thread_end_waiters.end()) return;
-    for (auto &waiter : found->second) {
-        waiter.context.set_gpr(2, result);
-        enqueue_continuation(waiter.uid, waiter.context);
-    }
-    thread_table.thread_end_waiters.erase(found);
-}
-
-void complete_current_thread(psprecomp::Runtime &runtime, psprecomp::AllegrexContext &ctx) {
-    const std::int32_t completed_uid = thread_table.current_uid;
-    if (auto current = thread_table.threads.find(completed_uid); current != thread_table.threads.end())
-        current->second.state = ThreadState::Completed;
-    thread_table.continuations.erase(
-        std::remove_if(thread_table.continuations.begin(), thread_table.continuations.end(),
-                       [completed_uid](const ThreadContinuation &item) { return item.uid == completed_uid; }),
-        thread_table.continuations.end());
-    async_return_frames.erase(completed_uid);
-    wake_thread_end_waiters(completed_uid);
-    if (!activate_next_thread(ctx, "thread-complete")) {
-        ctx.set_gpr(2, 0u);
-        runtime.stop("All PSP threads completed");
-    }
-}
-
-void lcs_module_thread_return(psprecomp::Runtime &runtime, psprecomp::AllegrexContext &ctx) {
-    complete_current_thread(runtime, ctx);
-}
-
-bool dispatch_vblank_interrupt(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
-                               std::uint32_t delay_us);
-bool dispatch_vblank_interrupt_if_due(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
-                                      std::uint32_t delay_us);
-
-void lcs_callback_return(psprecomp::Runtime &runtime, psprecomp::AllegrexContext &ctx) {
-    const std::int32_t uid = thread_table.current_uid;
-    const auto found = async_return_frames.find(uid);
-    if (found == async_return_frames.end() || found->second.empty()) {
-        runtime.stop("PSP callback return without a saved thread context");
-        return;
-    }
-    const AsyncReturnFrame frame = found->second.back();
-    found->second.pop_back();
-    if (found->second.empty()) async_return_frames.erase(found);
-
-    if (frame.kind == AsyncReturnKind::GeFinishThenDelay) {
-        ctx = frame.resume;
-        // At most once per vblank, like every other wait: see the vblank wait below.
-        if (dispatch_vblank_interrupt_if_due(runtime, ctx, frame.delay_us)) return;
-        (void)delay_current_thread(runtime, ctx, frame.delay_us);
-        return;
-    }
-    if (frame.kind == AsyncReturnKind::SubInterrupt) {
-        std::uint32_t next_sub = 0u;
-        if (const SubInterruptRecord *next = next_vblank_sub_interrupt(frame.sub_number + 1u, next_sub)) {
-            AsyncReturnFrame chained = frame;
-            chained.sub_number = next_sub;
-            async_return_frames[uid].push_back(chained);
-            ctx.set_gpr(4, next_sub);
-            ctx.set_gpr(5, next->argument);
-            ctx.set_gpr(31, 0x00000004u);
-            ctx.pc = next->handler;
-            return;
-        }
-        ctx = frame.resume;
-        return;
-    }
-    if (frame.kind == AsyncReturnKind::MpegRingbuffer) {
-        const auto produced = static_cast<std::int32_t>(ctx.gpr[2]);
-        gt::host::packets_brought(frame.ring, produced);
-        ctx = frame.resume;
-        ctx.set_gpr(2, static_cast<std::uint32_t>(std::max(0, produced)));
-        return;
-    }
-    ctx = frame.resume;
-}
-
-bool deliver_pending_ge_callback(psprecomp::AllegrexContext &ctx, std::uint32_t delay_us,
-                                 bool vblank_wait = false) {
-    const auto pending = pending_ge_callbacks.find(thread_table.current_uid);
-    if (pending == pending_ge_callbacks.end() || pending->second.empty()) return false;
-    auto &frames = async_return_frames[thread_table.current_uid];
-    if (!frames.empty()) return false;
-    const PendingGeCallback callback = pending->second.front();
-    pending->second.pop_front();
-    AsyncReturnFrame frame{};
-    frame.resume = ctx;
-    frame.callback_uid = callback.callback_uid;
-    frame.kind = AsyncReturnKind::GeFinishThenDelay;
-    frame.delay_us = delay_us;
-    frame.vblank_wait = vblank_wait;
-    frames.push_back(frame);
-    ctx.set_gpr(4, callback.finish_argument);
-    ctx.set_gpr(5, callback.user_argument);
-    ctx.set_gpr(31, 0x00000004u);
-    ctx.pc = callback.function;
-    return true;
-}
-
-std::optional<std::uint64_t> g_vblank_dispatched_index;  // the last vblank whose handler run is scheduled
-
-bool in_vblank_interrupt() {
-    const auto found = async_return_frames.find(thread_table.current_uid);
-    return found != async_return_frames.end() && !found->second.empty() &&
-           found->second.back().kind == AsyncReturnKind::SubInterrupt;
-}
-
-bool dispatch_vblank_interrupt(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
-                               std::uint32_t delay_us) {
-    std::uint32_t sub_number = 0u;
-    const SubInterruptRecord *interrupt = next_vblank_sub_interrupt(0u, sub_number);
-    if (interrupt == nullptr) return false;
-    const auto current = thread_table.threads.find(thread_table.current_uid);
-    if (current == thread_table.threads.end()) return false;
-    auto &frames = async_return_frames[thread_table.current_uid];
-    if (!frames.empty()) return false;
-
-    AsyncReturnFrame frame{};
-    frame.resume = make_wait_context(ctx);
-    frame.kind = AsyncReturnKind::SubInterrupt;
-    frame.sub_number = sub_number;
-    frames.push_back(frame);
-
-    psprecomp::AllegrexContext handler = ctx;
-    handler.set_gpr(4, sub_number);
-    handler.set_gpr(5, interrupt->argument);
-    handler.set_gpr(31, 0x00000004u);
-    handler.pc = interrupt->handler;
-    current->second.state = ThreadState::Delayed;
-    current->second.suspended_context = handler;
-    current->second.delay_until_us = virtual_time_us + delay_us;
-    current->second.delay_sequence = thread_table.next_delay_sequence++;
-    g_vblank_dispatched_index = (virtual_time_us + delay_us) / kVblankPeriodUs;
-    if (!activate_next_thread(ctx, "vblank-interrupt"))
-        rt.stop("PSP scheduler deadlock while waiting for the VBlank interrupt");
-    return true;
-}
-
-// GT's vblank sub-interrupt handler runs once per vblank, on the first wait that wakes at it: a wait that ends at the
-// next vblank boundary not yet dispatched. A longer delay (sceKernelDelayThread of several vblanks) does not take the
-// handler with it, or every vblank before its wake-up would go without one (the frame counter stops, FINDINGS
-// 2026-10-22).
-bool dispatch_vblank_interrupt_if_due(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
-                                      std::uint32_t delay_us) {
-    const std::uint64_t wake_index = (virtual_time_us + delay_us) / kVblankPeriodUs;
-    if (wake_index != virtual_time_us / kVblankPeriodUs + 1u) return false;
-    if (g_vblank_dispatched_index && wake_index <= *g_vblank_dispatched_index) return false;
-    return dispatch_vblank_interrupt(rt, ctx, delay_us);
-}
-
-bool try_dispatch_pending_callback(psprecomp::AllegrexContext &ctx) {
-    auto pending = std::find_if(callback_table.callbacks.begin(), callback_table.callbacks.end(),
-        [](const auto &item) {
-            return item.second.owner_uid == thread_table.current_uid &&
-                item.second.notify_count != 0u && item.second.function != 0u;
-        });
-    if (pending == callback_table.callbacks.end()) return false;
-
-    CallbackRecord &callback = pending->second;
-    const std::uint32_t count = callback.notify_count;
-    const std::uint32_t argument = callback.notify_argument;
-    callback.notify_count = 0u;
-
-    psprecomp::AllegrexContext resume = ctx;
-    resume.pc = ctx.gpr[31];
-    resume.set_gpr(2, 1u);
-    auto &frames = async_return_frames[thread_table.current_uid];
-    if (!frames.empty()) return false;
-    frames.push_back(AsyncReturnFrame{resume, pending->first});
-    ctx.set_gpr(4, count);
-    ctx.set_gpr(5, argument);
-    ctx.set_gpr(6, callback.common);
-    ctx.set_gpr(31, 0x00000004u);
-    ctx.pc = callback.function;
-    return true;
-}
-
-bool event_flag_matches(const EventFlagRecord &flag, std::uint32_t requested, std::uint32_t mode) {
-    if ((mode & 1u) != 0u) return (flag.current_pattern & requested) != 0u;
-    return (flag.current_pattern & requested) == requested;
-}
-
-void consume_event_flag(EventFlagRecord &flag, std::uint32_t requested, std::uint32_t mode) {
-    if ((mode & 0x20u) != 0u) flag.current_pattern &= ~requested;
-    if ((mode & 0x10u) != 0u) flag.current_pattern = 0u;
-}
-
-struct DeferredIoResume {
-    std::int32_t handoff_uid{};
-    std::uint32_t handoff_pc{};
-    std::uint32_t release_pc{};
-};
-
-std::unordered_map<std::int32_t, DeferredIoResume> deferred_io_resumes;
-
-void lcs_post_dispatch_hook(psprecomp::Runtime &, psprecomp::AllegrexContext &,
-                            std::uint32_t dispatch_pc, std::int32_t dispatch_thread_uid);
-
-void refresh_lcs_post_dispatch_hook() {
-    psprecomp::set_runtime_post_dispatch_hook(
-        deferred_io_resumes.empty() ? nullptr : &lcs_post_dispatch_hook);
-}
-
-void lcs_post_dispatch_hook(psprecomp::Runtime &, psprecomp::AllegrexContext &,
-                            std::uint32_t dispatch_pc, std::int32_t dispatch_thread_uid) {
-    if (deferred_io_resumes.empty()) return;
-    std::vector<std::int32_t> completed;
-    for (const auto &[worker_uid, barrier] : deferred_io_resumes) {
-        if (dispatch_thread_uid == barrier.handoff_uid && dispatch_pc == barrier.release_pc)
-            completed.push_back(worker_uid);
-    }
-    if (completed.empty()) return;
-    for (const std::int32_t worker_uid : completed) {
-        const auto worker = thread_table.threads.find(worker_uid);
-        if (worker != thread_table.threads.end() &&
-            worker->second.state == ThreadState::IoDeferred) {
-            enqueue_continuation(worker_uid, worker->second.suspended_context);
-        }
-        deferred_io_resumes.erase(worker_uid);
-    }
-    refresh_lcs_post_dispatch_hook();
-}
-
-bool defer_current_thread_for_io_handoff(psprecomp::AllegrexContext &ctx,
-                                         std::uint32_t return_value) {
-    const std::int32_t worker_uid = thread_table.current_uid;
-    const auto worker = thread_table.threads.find(worker_uid);
-    if (worker == thread_table.threads.end()) {
-        ctx.set_gpr(2, return_value);
-        return false;
-    }
-    if (best_ready_thread() == thread_table.continuations.end()) {
-        ctx.set_gpr(2, return_value);
-        return false;
-    }
-
-    psprecomp::AllegrexContext suspended = make_wait_context(ctx);
-    suspended.set_gpr(2, return_value);
-    worker->second.state = ThreadState::IoDeferred;
-    worker->second.suspended_context = suspended;
-
-    if (!activate_next_thread(ctx, "io-handoff")) {
-        worker->second.state = ThreadState::Running;
-        ctx = suspended;
-        return false;
-    }
-
-    deferred_io_resumes[worker_uid] =
-        DeferredIoResume{thread_table.current_uid, ctx.pc, ctx.pc};
-    refresh_lcs_post_dispatch_hook();
-    return true;
-}
-
-std::uint64_t starvation_tick_microseconds = 1u;
-
-double wall_clock_limit_seconds = 0.0;
-std::chrono::steady_clock::time_point wall_clock_start;
 
 // GT_PERF_LOG: every 5 s of wall time, how many guest vblanks ran, how many were skipped to catch up
 // with real time, how many frames were presented or dropped, and where the vblank thread waited.
@@ -1201,41 +659,9 @@ void present_frame(psprecomp::Runtime &rt, const PresentRequest &request) {
     }
 }
 
-void check_wall_clock_limit(psprecomp::Runtime &runtime, std::uint64_t sample_mask) {
-    if (wall_clock_limit_seconds <= 0.0 || runtime.stopped()) return;
-    static std::uint64_t wall_clock_samples = 0u;
-    if ((++wall_clock_samples & sample_mask) != 0u) return;
-    const std::chrono::duration<double> elapsed =
-        std::chrono::steady_clock::now() - wall_clock_start;
-    if (elapsed.count() < wall_clock_limit_seconds) return;
-    runtime.stop("Wall-clock limit reached at " + psprecomp::hex32(runtime.cpu().pc));
 }
 
-void lcs_starvation_tick(psprecomp::Runtime &starvation_runtime, psprecomp::AllegrexContext &ctx) {
-    // Inside an isolated harness case time stands still and nothing is preempted: the tick would
-    // wake sleepers and switch threads behind the case's back (docs/FINDINGS.md).
-    if (gt::kernel_isolated()) return;
-    virtual_time_us += starvation_tick_microseconds;
-    promote_expired_delays();
-
-    check_wall_clock_limit(starvation_runtime, 0xFFFu);
-
-    const auto current = thread_table.threads.find(thread_table.current_uid);
-    if (current == thread_table.threads.end() || current->second.state != ThreadState::Running) return;
-    const auto best = best_ready_thread();
-    if (best == thread_table.continuations.end()) return;
-    if (thread_priority(best->uid) >= thread_priority(thread_table.current_uid)) return;
-
-    enqueue_continuation(thread_table.current_uid, ctx);
-    (void)activate_next_thread(ctx, "timer-preempt");
-}
-
-}
-
-void set_wall_clock_limit(double seconds) {
-    wall_clock_limit_seconds = seconds;
-    wall_clock_start = std::chrono::steady_clock::now();
-}
+void set_wall_clock_limit(double seconds) { stop_after(seconds); }
 
 void ge_worker_shutdown() {
     ge_worker_stop();
@@ -1249,150 +675,6 @@ void ge_worker_shutdown() {
 namespace {
 
 void install_gt_additions(psprecomp::Runtime &runtime) {
-    // --- ThreadManForUser ---
-    runtime.register_hle("ThreadManForUser", 0xB011B11Fu,  // sceKernelLockMutex(uid, count, timeout)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto it = mutexes.find(static_cast<std::int32_t>(ctx.gpr[4]));
-            const auto count = static_cast<std::int32_t>(ctx.gpr[5]);
-            if (it == mutexes.end() || count <= 0) { ctx.set_gpr(2, 0x800201C3u); return; }
-            MutexRecord &mutex = it->second;
-            if (mutex.count == 0) { mutex.owner = thread_table.current_uid; mutex.count = count; set_success(ctx); return; }
-            if (mutex.owner == thread_table.current_uid && (mutex.attributes & kMutexRecursive) != 0u) {
-                mutex.count += count; set_success(ctx); return;
-            }
-            if (gt::kernel_isolated()) { gt::break_kernel_isolation(); return; }  // would wait
-            const psprecomp::AllegrexContext suspended = make_wait_context(ctx);
-            mutex.waiters.push_back(MutexWaiter{thread_table.current_uid, suspended, count});
-            (void)suspend_current_thread(rt, ctx, suspended, "mutex " + mutex.name);
-        });
-    runtime.register_hle("ThreadManForUser", 0x6B30100Fu,  // sceKernelUnlockMutex(uid, count)
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto it = mutexes.find(static_cast<std::int32_t>(ctx.gpr[4]));
-            const auto count = static_cast<std::int32_t>(ctx.gpr[5]);
-            if (it == mutexes.end() || count <= 0) { ctx.set_gpr(2, 0x800201C3u); return; }
-            MutexRecord &mutex = it->second;
-            if (mutex.owner != thread_table.current_uid || mutex.count < count) { ctx.set_gpr(2, 0x800201C7u); return; }
-            if (gt::kernel_isolated() && mutex.count == count && !mutex.waiters.empty()) {
-                gt::break_kernel_isolation();  // would wake a waiter
-                return;
-            }
-            mutex.count -= count;
-            if (mutex.count == 0) {
-                mutex.owner = -1;
-                if (!mutex.waiters.empty()) {
-                    MutexWaiter next = std::move(mutex.waiters.front());
-                    mutex.waiters.pop_front();
-                    mutex.owner = next.uid;
-                    mutex.count = next.count;
-                    next.context.set_gpr(2, 0u);
-                    enqueue_continuation(next.uid, next.context);
-                }
-            }
-            set_success(ctx);
-            if (!gt::kernel_isolated()) (void)preempt_if_higher_priority(ctx, "mutex-unlock");
-        });
-
-    // --- Kernel_Library: lightweight mutexes and interrupt masking (user-mode on hardware) ---
-    auto lwmutex_lock = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-        const std::uint32_t work = ctx.gpr[4];
-        const auto count = static_cast<std::int32_t>(ctx.gpr[5]);
-        if (gt::host::try_lock_lw_mutex(work, count) == 0) { set_success(ctx); return; }
-        if (gt::kernel_isolated()) {  // would queue and switch
-            static char text[96];
-            std::snprintf(text, sizeof text, "LwMutex contention, work 0x%08X ra=0x%08X", work, ctx.gpr[31]);
-            gt::break_kernel_isolation(text);
-            return;
-        }
-        const psprecomp::AllegrexContext suspended = make_wait_context(ctx);
-        light_mutex_waiters[work].push_back(MutexWaiter{thread_table.current_uid, suspended, count});
-        rt.memory().store32(work + 12u, rt.memory().load32(work + 12u) + 1u);
-        (void)suspend_current_thread(rt, ctx, suspended, "lwmutex");
-    };
-    runtime.register_hle("Kernel_Library", 0xBEA46419u, lwmutex_lock);  // sceKernelLockLwMutex
-    runtime.register_hle("Kernel_Library", 0x1FC64E09u, lwmutex_lock);  // sceKernelLockLwMutexCB
-    runtime.register_hle("Kernel_Library", 0x15B6446Bu,  // sceKernelUnlockLwMutex(work, count)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t work = ctx.gpr[4];
-            const auto count = static_cast<std::int32_t>(ctx.gpr[5]);
-            const auto held = static_cast<std::int32_t>(rt.memory().load32(work + 0u));
-            if (held < count) { ctx.set_gpr(2, 0x800201C7u); return; }
-            if (gt::kernel_isolated() && held - count == 0) {
-                const auto waiting = light_mutex_waiters.find(work);
-                if (waiting != light_mutex_waiters.end() && !waiting->second.empty()) {
-                    gt::break_kernel_isolation();  // would wake a waiter
-                    return;
-                }
-            }
-            rt.memory().store32(work + 0u, static_cast<std::uint32_t>(held - count));
-            if (held - count == 0) {
-                rt.memory().store32(work + 4u, 0u);
-                auto waiters = light_mutex_waiters.find(work);
-                if (waiters != light_mutex_waiters.end() && !waiters->second.empty()) {
-                    MutexWaiter next = std::move(waiters->second.front());
-                    waiters->second.pop_front();
-                    rt.memory().store32(work + 0u, static_cast<std::uint32_t>(next.count));
-                    rt.memory().store32(work + 4u, static_cast<std::uint32_t>(next.uid));
-                    rt.memory().store32(work + 12u, rt.memory().load32(work + 12u) - 1u);
-                    next.context.set_gpr(2, 0u);
-                    enqueue_continuation(next.uid, next.context);
-                }
-            }
-            set_success(ctx);
-            if (!gt::kernel_isolated()) (void)preempt_if_higher_priority(ctx, "lwmutex-unlock");
-        });
-
-    // --- sceGe_user / sceAudio / power / misc ---
-    runtime.register_hle("sceAudio", 0x2D53F36Eu,  // sceAudioOutput2OutputBlocking(vol, buf): blocks one buffer
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            // GT's whole mix (SAS) goes out here: 16-bit stereo at 44.1 kHz. Sent to the host's
-            // output as channel 7 (GT reserves no normal channels), queued back to back in guest time.
-            constexpr std::uint32_t kOutput2Channel = 7u;
-            static std::uint64_t next_start_us = 0u;
-            const std::uint32_t reserved = gt::host::main_output_samples();
-            const std::uint32_t samples = reserved != 0u ? reserved : 0x200u;
-            const std::uint32_t volume = ctx.gpr[4];
-            const std::uint32_t buffer = ctx.gpr[5];
-            const std::uint64_t duration_us = static_cast<std::uint64_t>(samples) * 1'000'000u / 44'100u;
-            const std::uint64_t start_us = std::max(next_start_us, virtual_time_us);
-            if (next_start_us != 0u && virtual_time_us > next_start_us + 1'450u) {  // > 64 frames: the mixer resets the channel
-                const std::uint64_t gap = virtual_time_us - next_start_us;
-                ++perf_audio_late;
-                perf_audio_gap_us += gap;
-                perf_audio_gap_max_us = std::max(perf_audio_gap_max_us, gap);
-            }
-            next_start_us = start_us + duration_us;
-            const std::size_t count = static_cast<std::size_t>(samples) * 2u;
-            if (buffer != 0u && rt.memory().contains(buffer, count * sizeof(std::int16_t))) {
-                std::vector<std::int16_t> pcm(count);
-                for (std::size_t index = 0; index < count; ++index)
-                    pcm[index] = static_cast<std::int16_t>(rt.memory().load16(buffer + static_cast<std::uint32_t>(index * 2u)));
-                gt::audio_dump(kOutput2Channel, pcm, true, 44'100u);
-                perf_audio_frames += samples;
-                const bool sounding = std::any_of(pcm.begin(), pcm.end(), [](std::int16_t s) { return s != 0; });
-                if (!sounding && perf_audio_was_sounding) ++perf_audio_pending_silent;  // a silence that started after sound
-                else if (!sounding && perf_audio_pending_silent != 0u) ++perf_audio_pending_silent;
-                if (sounding && perf_audio_pending_silent != 0u && perf_audio_pending_silent <= 40u) {  // sound came back within ~0.5 s: a cut
-                    perf_audio_silent += perf_audio_pending_silent;
-                    ++perf_audio_silent_runs;
-                }
-                if (sounding) perf_audio_pending_silent = 0u;
-                perf_audio_was_sounding = sounding;
-                audio_output_submit(pcm, samples, true, volume, volume, 44'100u, kOutput2Channel, start_us,
-                                    virtual_time_us);
-            }
-            (void)delay_current_thread(rt, ctx, static_cast<std::uint32_t>(duration_us), samples);
-        });
-    runtime.register_hle("scePower", 0xEBD177D6u,  // scePowerSetClockFrequency(pll, cpu, bus)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            // PPSSPP's trace: the caller sleeps ~150 ms (idle thread runs) and then continues.
-            (void)delay_current_thread(rt, ctx, 150'000u, 0u);
-        });
-    runtime.register_hle("sceUtility", 0x2A2B3DE0u,  // sceUtilityLoadModule(id)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            // PPSSPP trace: every load suspends the caller ~25,000 us ("woke from hle delay"), so
-            // other threads (vblank waiters) run first. Returning at once reorders the boot.
-            (void)delay_current_thread(rt, ctx, 25'000u, 0u);
-        });
     gt::absent::install(runtime);
     gt::host::register_by_number(runtime);
 }
@@ -1412,7 +694,7 @@ gt::host::Drawn draw(std::uint32_t list) {
         const GeListPrescan scan = prescan_ge_list(rt.memory(), list);
         return {scan.finished, scan.finish_argument};
     };
-    if (in_vblank_interrupt()) return read();
+    if (in_vblank_handler()) return read();
     cap_frame_rate(list);
     ge_worker_wait_idle(0);
     lcs_menu_enqueue();
@@ -1431,6 +713,120 @@ gt::host::Drawn draw(std::uint32_t list) {
     const gt::host::Drawn drawn = read();
     ge_worker_submit([&rt, list, picture, vblank = display_vblank_index, skipped = skip] { execute_ge_list_frame(rt, list, vblank, picture.get(), skipped); });
     return drawn;
+}
+
+void wait_for_vblank() {
+    auto &rt = gt::host::console();
+    ++display_vblank_index;
+    check_time_limit(0x40u);
+    PresentRequest request{};
+    request.vblank = display_vblank_index;
+    request.flips = g_display_flips.load(std::memory_order_acquire);
+    request.display_buffer = shown.at;
+    request.display_stride = shown.width;
+    request.pixel_format = shown.format;
+    request.display_width = gt::host::screen_size().width;
+    request.display_height = gt::host::screen_size().height;
+    if (rt.memory().contains(kGameRenderWidthAddress, 8u)) {
+        request.game_width = rt.memory().load32(kGameRenderWidthAddress);
+        request.game_height = rt.memory().load32(kGameRenderWidthAddress + 4u);
+    }
+    const bool perf = perf_log_enabled();
+    if (perf) ++perf_log.vblanks;
+    // GT waits for vblank from two threads, so this runs twice per vblank. The PSP latches the frame
+    // buffer once per vblank: present only on the first wait of each guest vblank period, or a flip
+    // between the two waits reaches the window a few ms after the previous frame (uneven pacing).
+    static std::uint64_t presented_period = ~std::uint64_t{0};
+    const std::uint64_t period = virtual_time_us / kVblankPeriodUs;
+    const bool new_period = period != presented_period;
+    if (perf && new_period) {  // a new image since the last vblank: how long the previous one stayed
+        static std::uint64_t last_flips = 0u, last_change = 0u;
+        if (const std::uint64_t flips = g_display_flips.load(std::memory_order_acquire); flips != last_flips) {
+            if (last_change != 0u) {
+                const std::uint64_t held = period - last_change;
+                ++perf_log.held[held >= 4u ? 3u : (held == 0u ? 0u : held - 1u)];
+            }
+            ++perf_log.images;
+            last_flips = flips;
+            last_change = period;
+        }
+    }
+    presented_period = period;
+    if (gt::FrameLog *log = gt::frame_log()) {  // GT_FRAME_LOG: every vblank wait, tag 1 = the period's first
+        const std::int64_t now_us = gt::frame_log_now_us();
+        log->add_span({'B', now_us, now_us, thread_table.current_uid * 2 + (new_period ? 1 : 0)});
+    }
+    // Wait for the vblank in real time first, then present: the window gets frames at the vblank
+    // instant, not whenever the game thread got here (which varies with the frame's CPU work).
+    audio_output_advance(virtual_time_us);
+    const auto sleep_begin = std::chrono::steady_clock::now();
+    const std::uint32_t skipped = throttle_vblank_to_real_time();
+    g_skip_frame = skip_next_frame();
+    if (gt::FrameLog *log = gt::frame_log(); log != nullptr && g_vblank_lag_valid)  // GT_FRAME_LOG: the first wait of each vblank
+        log->add_vblank({gt::frame_log_now_us(), display_vblank_index, virtual_time_us, g_vblank_lag_us,
+                         static_cast<std::int64_t>(milliseconds_since(sleep_begin) * 1000.0), skipped, g_skip_frame});
+    if (g_vblank_lag_valid) {  // GT_FRAME_LOG: the first wait of each vblank, which measures the lag
+        if (gt::FrameLog *log = gt::frame_log()) {
+            const std::int64_t now_us = gt::frame_log_now_us();
+            log->add_vblank({now_us, display_vblank_index, virtual_time_us, g_vblank_lag_us,
+                             static_cast<std::int64_t>(milliseconds_since(sleep_begin) * 1000.0), skipped, g_host_late});
+        }
+    }
+    if (perf) {
+        perf_log.sleep_ms += milliseconds_since(sleep_begin);
+        perf_log.skipped += skipped;
+        perf_log_tick();
+    }
+    if (skipped != 0u) {
+        virtual_time_us += static_cast<std::uint64_t>(skipped) * kVblankPeriodUs;
+        display_vblank_index += skipped;
+    }
+    if (!new_period) {
+        // same vblank as the previous wait: the window already shows what this vblank latched
+    } else if (!ge_async_enabled()) {
+        const auto begin = std::chrono::steady_clock::now();
+        present_frame(rt, request);
+        if (perf) note_present(begin);
+    } else if (ge_worker.pending_presents.load() == 0u) {
+        ge_worker.pending_presents.fetch_add(1u);
+        ge_worker_submit([&rt, request, perf] {
+            const auto begin = std::chrono::steady_clock::now();
+            present_frame(rt, request);
+            if (perf) note_present(begin);
+            ge_worker.pending_presents.fetch_sub(1u);
+        });
+    } else if (perf) {
+        ++perf_log.dropped;
+    }
+
+    const auto pump_begin = std::chrono::steady_clock::now();
+    if (static bool once = false; !once && std::getenv("GT_LOG_PUMP_THREAD") != nullptr) {  // which thread pumps SDL events (docs/FACTS.md)
+        once = true;
+        std::fprintf(stderr, "[pump] display_window_pump runs on tid %ld\n", static_cast<long>(::syscall(SYS_gettid)));
+    }
+    display_window_pump();
+    if (perf) {
+        const double pump = milliseconds_since(pump_begin);
+        perf_log.pump_ms += pump;
+        perf_log.pump_max_ms = std::max(perf_log.pump_max_ms, pump);
+    }
+    gt::pad_script_note_virtual_time(virtual_time_us);
+    gt::pad_script_tick(rt);
+    if (const gt::VblankTickFn tick = gt::vblank_tick()) {  // once per game vblank (two threads wait for each): the mod API v2 tick
+        static std::uint64_t ticked_vblank = ~std::uint64_t{0};
+        if (display_vblank_index != ticked_vblank) {
+            ticked_vblank = display_vblank_index;
+            tick(rt, *gt::call_place.registers, display_vblank_index);
+        }
+    }
+    if (display_window_closed()) {
+        ge_worker_wait_idle();
+        rt.stop("Display window closed");
+        return;
+    }
+    const std::uint32_t vblank_delay = static_cast<std::uint32_t>(
+        (virtual_time_us / kVblankPeriodUs + 1u) * kVblankPeriodUs - virtual_time_us);
+    pause_and_hear(vblank_delay);
 }
 
 } // namespace
@@ -1464,15 +860,12 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     gt::host::start_sound();
     gt::host::start_files(disc_ready);
     ge_worker_stop();
-    pending_ge_callbacks.clear();
     gt::host::start_films();
     gt::host::start_fonts();
     shown = {.width = 512u};
     gt::host::start_screen();
     display_vblank_index = 0u;
-    async_return_frames.clear();
     virtual_time_us = 0u;
-    g_vblank_dispatched_index.reset();
     lcs_install_lang(runtime);
 
     {
@@ -1481,725 +874,109 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
         if (interval_text != nullptr && *interval_text != '\0') {
             interval = std::strtoull(interval_text, nullptr, 0);
         }
-        starvation_tick_microseconds = std::max<std::uint64_t>(1u, interval / 4u);
-        psprecomp::set_runtime_starvation_hook(
-            interval == 0u ? nullptr : &lcs_starvation_tick, interval);
+        set_tick(interval);
     }
-    runtime.register_function(0x00000000u, &lcs_module_thread_return, "psp_thread_return");
-    runtime.register_function(0x00000004u, &lcs_callback_return, "psp_callback_return");
-
-    runtime.register_hle("ThreadManForUser", 0xF475845Du,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            const auto it = thread_table.threads.find(uid);
-            if (it == thread_table.threads.end()) {
-                ctx.set_gpr(2, 0x80020198u);
-                return;
-            }
-            ThreadRecord &thread = it->second;
-            if (thread.state != ThreadState::Created) {
-                ctx.set_gpr(2, 0x800201A4u);
-                return;
-            }
-            // In a diff-harness case a start must not switch threads (then it is recordable): refuse it when
-            // the new thread outranks the caller (host/kernel_isolation.hpp).
-            if (gt::kernel_isolated() && thread.priority < thread_priority(thread_table.current_uid)) {
-                gt::break_kernel_isolation("start would preempt");
-                return;
-            }
-
-            const std::uint32_t arg_size = ctx.gpr[5];
-            const std::uint32_t arg_ptr = ctx.gpr[6];
-            std::uint32_t sp = thread.kernel_context;
-
-            psprecomp::AllegrexContext next{};
-            if (arg_ptr != 0u && arg_size != 0u) {
-                const std::uint32_t aligned_args = (arg_size + 0xFu) & ~0xFu;
-                if (sp < thread.stack_bottom + aligned_args + 64u ||
-                    !rt.memory().contains(arg_ptr, arg_size)) {
-                    ctx.set_gpr(2, 0x800200D3u);
-                    return;
-                }
-                sp -= aligned_args;
-                std::vector<std::uint8_t> arguments(arg_size);
-                rt.memory().copy_out(arg_ptr, arguments);
-                rt.memory().copy_in(sp, arguments);
-                next.set_gpr(4, arg_size);
-                next.set_gpr(5, sp);
-            } else {
-                next.set_gpr(4, 0u);
-                next.set_gpr(5, 0u);
-            }
-
-            sp -= 64u;
-            next.set_gpr(26, thread.kernel_context);
-            next.set_gpr(28, ctx.gpr[28]);
-            next.set_gpr(29, sp);
-            next.set_gpr(30, sp);
-            next.set_gpr(31, 0u);
-            next.pc = thread.entry;
-            enqueue_continuation(uid, next);
-
-            const std::int32_t caller_uid = thread_table.current_uid;
-            const std::uint32_t caller_priority = thread_priority(caller_uid);
-
-            if (thread.priority < caller_priority) {
-                psprecomp::AllegrexContext caller = ctx;
-                caller.set_gpr(2, 0u);
-                caller.pc = ctx.gpr[31];
-                enqueue_continuation(caller_uid, caller);
-                (void)activate_next_thread(ctx, "thread-control");
-            } else {
-                set_success(ctx);
-            }
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x809CE29Bu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::int32_t uid = thread_table.current_uid;
-            complete_current_thread(rt, ctx);
-            if (uid == 0 || uid == thread_table.current_uid) return;
-            if (!thread_table.threads.contains(uid)) return;
-            async_return_frames.erase(uid);
-            forget_thread(uid);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x383F7BCCu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const std::int32_t uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            if (uid == 0 || uid == thread_table.current_uid) {
-                ctx.set_gpr(2, 0x80020197u);
-                return;
-            }
-            const auto found = thread_table.threads.find(uid);
-            if (found == thread_table.threads.end()) {
-                ctx.set_gpr(2, 0x80020198u);
-                return;
-            }
-            const bool was_active = found->second.state != ThreadState::Created &&
-                                    found->second.state != ThreadState::Completed;
-            thread_table.continuations.erase(
-                std::remove_if(thread_table.continuations.begin(), thread_table.continuations.end(),
-                    [uid](const ThreadContinuation &item) { return item.uid == uid; }),
-                thread_table.continuations.end());
-            async_return_frames.erase(uid);
-            if (was_active) wake_thread_end_waiters(uid, 0x800201ACu);
-            else wake_thread_end_waiters(uid, 0u);
-            forget_thread(uid);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x9944F31Fu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const std::int32_t uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            if (uid == 0 || uid == thread_table.current_uid) {
-                ctx.set_gpr(2, 0x80020197u);
-                return;
-            }
-            const auto found = thread_table.threads.find(uid);
-            if (found == thread_table.threads.end()) {
-                ctx.set_gpr(2, 0x80020198u);
-                return;
-            }
-            ThreadRecord &thread = found->second;
-            if (thread.state == ThreadState::Completed || thread.state == ThreadState::Created) {
-                ctx.set_gpr(2, 0x800201A2u);
-                return;
-            }
-            if (thread.externally_suspended) {
-                ctx.set_gpr(2, 0x800201A3u);
-                return;
-            }
-
-            thread.externally_suspended = true;
-            const auto continuation = std::find_if(
-                thread_table.continuations.begin(), thread_table.continuations.end(),
-                [uid](const ThreadContinuation &item) { return item.uid == uid; });
-            if (continuation != thread_table.continuations.end()) {
-                thread.suspended_context = continuation->context;
-                thread.state = ThreadState::Ready;
-                thread_table.continuations.erase(continuation);
-            }
-            set_success(ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x75156E8Fu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const std::int32_t uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            if (uid == 0 || uid == thread_table.current_uid) {
-                ctx.set_gpr(2, 0x80020197u);
-                return;
-            }
-            const auto found = thread_table.threads.find(uid);
-            if (found == thread_table.threads.end()) {
-                ctx.set_gpr(2, 0x80020198u);
-                return;
-            }
-            ThreadRecord &thread = found->second;
-            if (!thread.externally_suspended) {
-                ctx.set_gpr(2, 0x800201A5u);
-                return;
-            }
-            thread.externally_suspended = false;
-            if (thread.state == ThreadState::Ready)
-                enqueue_continuation(uid, thread.suspended_context);
-            set_success(ctx);
-            (void)preempt_if_higher_priority(ctx, "thread-resume");
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x71BC9871u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            std::int32_t uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            if (uid == 0)
-                uid = thread_table.current_uid;
-
-            std::uint32_t priority = ctx.gpr[5];
-            if (priority == 0u)
-                priority = thread_priority(thread_table.current_uid);
-
-            const auto found = thread_table.threads.find(uid);
-            if (found == thread_table.threads.end()) {
-                ctx.set_gpr(2, 0x80020198u);
-                return;
-            }
-            ThreadRecord &thread = found->second;
-            if (thread.state == ThreadState::Created || thread.state == ThreadState::Completed) {
-                ctx.set_gpr(2, 0x800201A2u);
-                return;
-            }
-            if (priority < 0x08u || priority > 0x77u) {
-                ctx.set_gpr(2, 0x80020193u);
-                return;
-            }
-
-            const std::uint32_t previous_priority = thread.priority;
-            thread.priority = priority;
-
-            const auto best = best_ready_thread();
-            const std::uint32_t current_priority = thread_priority(thread_table.current_uid);
-            if (best != thread_table.continuations.end() &&
-                thread_priority(best->uid) < current_priority) {
-                if (gt::kernel_isolated()) {  // would switch threads inside a harness case
-                    thread.priority = previous_priority;
-                    gt::break_kernel_isolation();
-                    return;
-                }
-                const std::int32_t caller_uid = thread_table.current_uid;
-                psprecomp::AllegrexContext caller = ctx;
-                caller.set_gpr(2, 0u);
-                caller.pc = ctx.gpr[31];
-                enqueue_continuation(caller_uid, caller);
-                (void)activate_next_thread(ctx, "thread-control");
-                return;
-            }
-            set_success(ctx);
-        });
-
-    auto sleep_thread = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-        // In a diff-harness case only a sleep that a pending wakeup satisfies at once is allowed (no
-        // thread switch, recordable); anything else would switch: refuse it (host/kernel_isolation.hpp).
-        if (gt::kernel_isolated()) {
-            const auto current = thread_table.threads.find(thread_table.current_uid);
-            if (current == thread_table.threads.end() || current->second.wakeup_count == 0u) {
-                gt::break_kernel_isolation("sleep would block");
-                return;
-            }
-        }
-        (void)sleep_current_thread(rt, ctx);
-    };
-    runtime.register_hle("ThreadManForUser", 0x9ACE131Eu, sleep_thread);
-    runtime.register_hle("ThreadManForUser", 0x82826F70u, sleep_thread);
-    runtime.register_hle("ThreadManForUser", 0xD59EAD2Fu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            // In a diff-harness case the wakeup must not switch threads (then it is recordable): refuse
-            // it when the woken thread, or one already ready, outranks the caller (host/kernel_isolation.hpp).
-            if (gt::kernel_isolated()) {
-                const auto current = thread_table.threads.find(thread_table.current_uid);
-                const auto target = thread_table.threads.find(uid);
-                std::uint32_t best = 0xFFFFFFFFu;
-                if (const auto ready = best_ready_thread(); ready != thread_table.continuations.end())
-                    best = thread_priority(ready->uid);
-                if (target != thread_table.threads.end() && target->second.state == ThreadState::Sleeping)
-                    best = std::min(best, thread_priority(uid));
-                if (current != thread_table.threads.end() && current->second.state == ThreadState::Running &&
-                    best < thread_priority(thread_table.current_uid)) {
-                    gt::break_kernel_isolation("wakeup would preempt");
-                    return;
-                }
-                ctx.set_gpr(2, wake_thread(uid));
-                return;
-            }
-            const std::uint32_t result = wake_thread(uid);
-            ctx.set_gpr(2, result);
-            if (result == 0u) (void)preempt_if_higher_priority(ctx, "thread-wakeup");
-        });
-
-    runtime.register_hle("ThreadManForUser", 0xAA73C935u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            if (auto current = thread_table.threads.find(thread_table.current_uid);
-                current != thread_table.threads.end()) {
-                current->second.exit_status = ctx.gpr[4];
-            }
-            complete_current_thread(rt, ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x278C0DF5u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            const auto it = thread_table.threads.find(uid);
-            if (uid <= 0 || it == thread_table.threads.end()) {
-                ctx.set_gpr(2, 0x80020198u);
-                return;
-            }
-            if (it->second.state == ThreadState::Completed) {
-                set_success(ctx);
-                return;
-            }
-            psprecomp::AllegrexContext waiter = ctx;
-            waiter.set_gpr(2, 0u);
-            waiter.pc = ctx.gpr[31];
-            thread_table.thread_end_waiters[uid].push_back({thread_table.current_uid, waiter});
-            if (auto current = thread_table.threads.find(thread_table.current_uid);
-                current != thread_table.threads.end()) {
-                current->second.state = ThreadState::Sleeping;
-                current->second.suspended_context = waiter;
-            }
-            if (!activate_next_thread(ctx, "kernel-wait")) {
-                rt.stop("PSP thread wait deadlock on uid " + std::to_string(uid));
-            }
-        });
-
-    auto delay_thread = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-        if (deliver_pending_ge_callback(ctx, ctx.gpr[4])) return;
-        if (dispatch_vblank_interrupt_if_due(rt, ctx, ctx.gpr[4])) return;
-        (void)delay_current_thread(rt, ctx, ctx.gpr[4]);
-    };
-    runtime.register_hle("ThreadManForUser", 0xCEADEB47u, delay_thread);
-
-    runtime.register_hle("ThreadManForUser", 0x349D6D6Cu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            virtual_time_us += 25u;
-            promote_expired_delays();
-
-            if (!try_dispatch_pending_callback(ctx)) {
-                set_success(ctx);
-                (void)preempt_if_higher_priority(ctx, "check-callback");
-            }
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x28B6489Cu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            const auto found = semaphore_table.semaphores.find(uid);
-            if (found == semaphore_table.semaphores.end()) {
-                ctx.set_gpr(2, 0x80020199u);
-                return;
-            }
-            for (auto &waiter : found->second.waiters) {
-                waiter.context.set_gpr(2, 0x800201A7u);
-                enqueue_continuation(waiter.uid, waiter.context);
-            }
-            semaphore_table.semaphores.erase(found);
-            set_success(ctx);
-            (void)preempt_if_higher_priority(ctx, "semaphore-delete");
-        });
-    runtime.register_hle("ThreadManForUser", 0x3F53E640u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            const auto amount = static_cast<std::int32_t>(ctx.gpr[5]);
-            const auto it = semaphore_table.semaphores.find(uid);
-            if (it == semaphore_table.semaphores.end() || amount <= 0 ||
-                static_cast<std::int64_t>(it->second.count) + amount > it->second.maximum) {
-                ctx.set_gpr(2, 0x80020199u);
-                return;
-            }
-            SemaphoreRecord &semaphore = it->second;
-            // In a diff-harness case a signal must not switch threads (then it is recordable): refuse it when it
-            // would satisfy a waiter, or when a ready thread outranks the caller (host/kernel_isolation.hpp).
-            if (gt::kernel_isolated()) {
-                const std::int64_t available = static_cast<std::int64_t>(semaphore.count) + amount;
-                const bool wakes_waiter = std::any_of(semaphore.waiters.begin(), semaphore.waiters.end(),
-                    [&](const SemaphoreWaiter &waiter) { return available >= waiter.requested; });
-                const auto ready = best_ready_thread();
-                const auto current = thread_table.threads.find(thread_table.current_uid);
-                const bool outranked = ready != thread_table.continuations.end() && current != thread_table.threads.end() &&
-                    current->second.state == ThreadState::Running &&
-                    thread_priority(ready->uid) < thread_priority(thread_table.current_uid);
-                if (wakes_waiter || outranked) {
-                    gt::break_kernel_isolation("semaphore signal would wake or preempt");
-                    return;
-                }
-            }
-            semaphore.count += amount;
-            auto waiter = semaphore.waiters.begin();
-            while (waiter != semaphore.waiters.end()) {
-                if (semaphore.count >= waiter->requested) {
-                    semaphore.count -= waiter->requested;
-                    waiter->context.set_gpr(2, 0u);
-                    enqueue_continuation(waiter->uid, waiter->context);
-                    waiter = semaphore.waiters.erase(waiter);
-                } else {
-                    ++waiter;
-                }
-            }
-            set_success(ctx);
-            (void)preempt_if_higher_priority(ctx, "semaphore-signal");
-        });
-    auto semaphore_wait = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-        const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-        const auto amount = static_cast<std::int32_t>(ctx.gpr[5]);
-        const auto it = semaphore_table.semaphores.find(uid);
-        if (it == semaphore_table.semaphores.end() || amount <= 0 || amount > it->second.maximum) {
-            ctx.set_gpr(2, 0x80020199u);
-            return;
-        }
-        if (it->second.count >= amount) {
-            it->second.count -= amount;
-            set_success(ctx);
-            return;
-        }
-        // In a diff-harness case only a wait the count satisfies at once is allowed (no thread switch,
-        // recordable); a wait that would block is refused (host/kernel_isolation.hpp).
-        if (gt::kernel_isolated()) {
-            gt::break_kernel_isolation("semaphore wait would block");
-            return;
-        }
-        const psprecomp::AllegrexContext suspended = make_wait_context(ctx);
-        it->second.waiters.push_back(SemaphoreWaiter{thread_table.current_uid, suspended, amount});
-        (void)suspend_current_thread(rt, ctx, suspended, "semaphore " + std::to_string(uid));
-    };
-    runtime.register_hle("ThreadManForUser", 0x4E3A1105u, semaphore_wait);
-
-    runtime.register_hle("ThreadManForUser", 0xEF9E4C70u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            const auto found = event_flag_table.flags.find(uid);
-            if (found == event_flag_table.flags.end()) {
-                ctx.set_gpr(2, 0x8002019Au);
-                return;
-            }
-            for (auto &waiter : found->second.waiters) {
-                waiter.context.set_gpr(2, 0x800201A7u);
-                enqueue_continuation(waiter.uid, waiter.context);
-            }
-            event_flag_table.flags.erase(found);
-            set_success(ctx);
-            (void)preempt_if_higher_priority(ctx, "event-flag-delete");
-        });
-    runtime.register_hle("ThreadManForUser", 0x1FB15A32u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const auto it = event_flag_table.flags.find(static_cast<std::int32_t>(ctx.gpr[4]));
-            if (it == event_flag_table.flags.end()) {
-                ctx.set_gpr(2, 0x8002019Au);
-                return;
-            }
-            EventFlagRecord &flag = it->second;
-            // In a diff-harness case a set must not switch threads (then it is recordable): refuse it when the new
-            // pattern would satisfy a waiter, or when a ready thread outranks the caller (host/kernel_isolation.hpp).
-            if (gt::kernel_isolated()) {
-                const std::uint32_t before = flag.current_pattern;
-                flag.current_pattern |= ctx.gpr[5];
-                const bool wakes_waiter = std::any_of(flag.waiters.begin(), flag.waiters.end(),
-                    [&](const EventFlagWaiter &waiter) { return event_flag_matches(flag, waiter.requested, waiter.mode); });
-                flag.current_pattern = before;
-                const auto ready = best_ready_thread();
-                const auto current = thread_table.threads.find(thread_table.current_uid);
-                const bool outranked = ready != thread_table.continuations.end() && current != thread_table.threads.end() &&
-                    current->second.state == ThreadState::Running &&
-                    thread_priority(ready->uid) < thread_priority(thread_table.current_uid);
-                if (wakes_waiter || outranked) {
-                    gt::break_kernel_isolation("event flag set would wake or preempt");
-                    return;
-                }
-            }
-            flag.current_pattern |= ctx.gpr[5];
-            auto waiter = flag.waiters.begin();
-            while (waiter != flag.waiters.end()) {
-                if (!event_flag_matches(flag, waiter->requested, waiter->mode)) {
-                    ++waiter;
-                    continue;
-                }
-                if (waiter->output_address != 0u && rt.memory().contains(waiter->output_address, 4u))
-                    rt.memory().store32(waiter->output_address, flag.current_pattern);
-                consume_event_flag(flag, waiter->requested, waiter->mode);
-                waiter->context.set_gpr(2, 0u);
-                enqueue_continuation(waiter->uid, waiter->context);
-                waiter = flag.waiters.erase(waiter);
-            }
-            set_success(ctx);
-            (void)preempt_if_higher_priority(ctx, "event-flag-set");
-        });
-    auto event_flag_wait = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-        const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-        const auto it = event_flag_table.flags.find(uid);
-        if (it == event_flag_table.flags.end()) {
-            ctx.set_gpr(2, 0x8002019Au);
-            return;
-        }
-        const std::uint32_t requested = ctx.gpr[5];
-        const std::uint32_t mode = ctx.gpr[6];
-        if (requested == 0u || (mode & ~0x31u) != 0u) {
-            ctx.set_gpr(2, 0x800201B1u);
-            return;
-        }
-        if (event_flag_matches(it->second, requested, mode)) {
-            if (ctx.gpr[7] != 0u && rt.memory().contains(ctx.gpr[7], 4u))
-                rt.memory().store32(ctx.gpr[7], it->second.current_pattern);
-            consume_event_flag(it->second, requested, mode);
-            set_success(ctx);
-            return;
-        }
-        // In a diff-harness case only a wait the pattern satisfies at once is allowed (no thread switch, recordable).
-        if (gt::kernel_isolated()) {
-            gt::break_kernel_isolation("event flag wait would block");
-            return;
-        }
-        const psprecomp::AllegrexContext suspended = make_wait_context(ctx);
-        it->second.waiters.push_back(EventFlagWaiter{
-            thread_table.current_uid, suspended, requested, mode, ctx.gpr[7]});
-        (void)suspend_current_thread(rt, ctx, suspended, "event flag " + std::to_string(uid));
-    };
-    runtime.register_hle("ThreadManForUser", 0x402FCF22u, event_flag_wait);
-
-    // sceIoRead. A read of the disc by its place gives the turn to another thread, as the console does while its drive works.
-    runtime.register_hle("IoFileMgrForUser", 0x6A638D83u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto file = static_cast<std::int32_t>(ctx.gpr[4]);
-            const std::int32_t count = gt::host::read(file, ctx.gpr[5], static_cast<std::int32_t>(ctx.gpr[6]));
-            if (count > 0 && gt::host::is_disc_place(file)) (void)defer_current_thread_for_io_handoff(ctx, static_cast<std::uint32_t>(count));
-            else ctx.set_gpr(2, static_cast<std::uint32_t>(count));
-        });
-
-    runtime.register_hle("sceCtrl", 0x1F803938u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            // GT_SYNTH: GT_SYNTH_AFTER vblanks (default 300) after the pad script is done, this thread's pad read runs the
-            // synthetic cases on a copy of its context, then the run ends (diff_harness.hpp).
-            if (gt::synthetic_mode()) {
-                static const std::uint64_t after = [] {
-                    const char *text = std::getenv("GT_SYNTH_AFTER");
-                    return text != nullptr ? std::strtoull(text, nullptr, 10) : 300ull;
-                }();
-                const std::uint64_t done = gt::pad_script_done_vblank();
-                if (done != 0u && gt::pad_script_vblanks() >= done + after && !rt.stopped()) {
-                    const char *seed = std::getenv("GT_SYNTH_SEED");
-                    gt::run_synthetic_cases(rt, ctx, seed != nullptr ? std::strtoull(seed, nullptr, 10) : 1ull);
-                    rt.stop("Synthetic cases done");
-                    ctx.set_gpr(2, 0u);
-                    return;
-                }
-            }
-            const HostInputState host = display_window_input();
-            std::uint32_t buttons = host.buttons | gt::scripted_buttons();  // + GT_PAD
-            std::uint8_t analog_x = host.analog_x, analog_y = host.analog_y;
-            if (std::uint8_t sx = 0u, sy = 0u; gt::scripted_analog(sx, sy)) {  // a GT_PAD ANALOG item wins while held
-                analog_x = sx;
-                analog_y = sy;
-            }
-            if (const gt::PadFilterFn filter = gt::pad_filter()) filter(display_vblank_index, buttons, analog_x, analog_y);  // gt_play: the pad menu
-            gt::pad_record_pad(gt::pad_script_vblanks(), buttons, analog_x, analog_y);  // GT_PAD_RECORD: what the game reads
-            const std::int32_t written = gt::host::write_buttons(ctx.gpr[4], ctx.gpr[5], {buttons, analog_x, analog_y});
-            if (written <= 0) {
-                ctx.set_gpr(2, static_cast<std::uint32_t>(written));
-                return;
-            }
-            const auto count = static_cast<std::uint32_t>(written);
-            // GT: the pad is sampled once per vblank; a second read by the same thread inside one
-            // sample period blocks until the next sample (PPSSPP: "ctrl buffer waited"). Without this
-            // a GT thread polls in a tight loop and starves every other thread. The period must be the
-            // kernel's vblank period (59.94 Hz), not 1/60 s, or samples arrive before the vblank.
-            constexpr std::uint64_t kSamplePeriodUs = kVblankPeriodUs;
-            static std::unordered_map<std::int32_t, std::uint64_t> last_period;
-            const std::uint64_t period = virtual_time_us / kSamplePeriodUs;
-            auto [seen, fresh] = last_period.try_emplace(thread_table.current_uid, period);
-            if (!fresh && seen->second >= period) {
-                seen->second = period + 1u;
-                // +1 us: the sample is delivered right after the vblank, so threads waiting on the
-                // vblank itself resume first (PPSSPP: "entered vblank" before "ctrl buffers updated").
-                const auto wait_us = static_cast<std::uint32_t>((period + 1u) * kSamplePeriodUs - virtual_time_us + 1u);
-                (void)delay_current_thread(rt, ctx, wait_us, count);
-                return;
-            }
-            seen->second = period;
-            ctx.set_gpr(2, count);
-        });
-
-    auto wait_vblank = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-        ++display_vblank_index;
-        check_wall_clock_limit(rt, 0x3Fu);
-        PresentRequest request{};
-        request.vblank = display_vblank_index;
-        request.flips = g_display_flips.load(std::memory_order_acquire);
-        request.display_buffer = shown.at;
-        request.display_stride = shown.width;
-        request.pixel_format = shown.format;
-        request.display_width = gt::host::screen_size().width;
-        request.display_height = gt::host::screen_size().height;
-        if (rt.memory().contains(kGameRenderWidthAddress, 8u)) {
-            request.game_width = rt.memory().load32(kGameRenderWidthAddress);
-            request.game_height = rt.memory().load32(kGameRenderWidthAddress + 4u);
-        }
-        const bool perf = perf_log_enabled();
-        if (perf) ++perf_log.vblanks;
-        // GT waits for vblank from two threads, so this runs twice per vblank. The PSP latches the frame
-        // buffer once per vblank: present only on the first wait of each guest vblank period, or a flip
-        // between the two waits reaches the window a few ms after the previous frame (uneven pacing).
-        static std::uint64_t presented_period = ~std::uint64_t{0};
-        const std::uint64_t period = virtual_time_us / kVblankPeriodUs;
-        const bool new_period = period != presented_period;
-        if (perf && new_period) {  // a new image since the last vblank: how long the previous one stayed
-            static std::uint64_t last_flips = 0u, last_change = 0u;
-            if (const std::uint64_t flips = g_display_flips.load(std::memory_order_acquire); flips != last_flips) {
-                if (last_change != 0u) {
-                    const std::uint64_t held = period - last_change;
-                    ++perf_log.held[held >= 4u ? 3u : (held == 0u ? 0u : held - 1u)];
-                }
-                ++perf_log.images;
-                last_flips = flips;
-                last_change = period;
-            }
-        }
-        presented_period = period;
-        if (gt::FrameLog *log = gt::frame_log()) {  // GT_FRAME_LOG: every vblank wait, tag 1 = the period's first
-            const std::int64_t now_us = gt::frame_log_now_us();
-            log->add_span({'B', now_us, now_us, thread_table.current_uid * 2 + (new_period ? 1 : 0)});
-        }
-        // Wait for the vblank in real time first, then present: the window gets frames at the vblank
-        // instant, not whenever the game thread got here (which varies with the frame's CPU work).
-        audio_output_advance(virtual_time_us);
-        const auto sleep_begin = std::chrono::steady_clock::now();
-        const std::uint32_t skipped = throttle_vblank_to_real_time();
-        g_skip_frame = skip_next_frame();
-        if (gt::FrameLog *log = gt::frame_log(); log != nullptr && g_vblank_lag_valid)  // GT_FRAME_LOG: the first wait of each vblank
-            log->add_vblank({gt::frame_log_now_us(), display_vblank_index, virtual_time_us, g_vblank_lag_us,
-                             static_cast<std::int64_t>(milliseconds_since(sleep_begin) * 1000.0), skipped, g_skip_frame});
-        if (g_vblank_lag_valid) {  // GT_FRAME_LOG: the first wait of each vblank, which measures the lag
-            if (gt::FrameLog *log = gt::frame_log()) {
-                const std::int64_t now_us = gt::frame_log_now_us();
-                log->add_vblank({now_us, display_vblank_index, virtual_time_us, g_vblank_lag_us,
-                                 static_cast<std::int64_t>(milliseconds_since(sleep_begin) * 1000.0), skipped, g_host_late});
-            }
-        }
-        if (perf) {
-            perf_log.sleep_ms += milliseconds_since(sleep_begin);
-            perf_log.skipped += skipped;
-            perf_log_tick();
-        }
-        if (skipped != 0u) {
-            virtual_time_us += static_cast<std::uint64_t>(skipped) * kVblankPeriodUs;
-            display_vblank_index += skipped;
-        }
-        if (!new_period) {
-            // same vblank as the previous wait: the window already shows what this vblank latched
-        } else if (!ge_async_enabled()) {
-            const auto begin = std::chrono::steady_clock::now();
-            present_frame(rt, request);
-            if (perf) note_present(begin);
-        } else if (ge_worker.pending_presents.load() == 0u) {
-            ge_worker.pending_presents.fetch_add(1u);
-            ge_worker_submit([&rt, request, perf] {
-                const auto begin = std::chrono::steady_clock::now();
-                present_frame(rt, request);
-                if (perf) note_present(begin);
-                ge_worker.pending_presents.fetch_sub(1u);
-            });
-        } else if (perf) {
-            ++perf_log.dropped;
-        }
-
-        const auto pump_begin = std::chrono::steady_clock::now();
-        if (static bool once = false; !once && std::getenv("GT_LOG_PUMP_THREAD") != nullptr) {  // which thread pumps SDL events (docs/FACTS.md)
-            once = true;
-            std::fprintf(stderr, "[pump] display_window_pump runs on tid %ld\n", static_cast<long>(::syscall(SYS_gettid)));
-        }
-        display_window_pump();
-        if (perf) {
-            const double pump = milliseconds_since(pump_begin);
-            perf_log.pump_ms += pump;
-            perf_log.pump_max_ms = std::max(perf_log.pump_max_ms, pump);
-        }
-        gt::pad_script_note_virtual_time(virtual_time_us);
-        gt::pad_script_tick(rt);
-        if (const gt::VblankTickFn tick = gt::vblank_tick()) {  // once per game vblank (two threads wait for each): the mod API v2 tick
-            static std::uint64_t ticked_vblank = ~std::uint64_t{0};
-            if (display_vblank_index != ticked_vblank) {
-                ticked_vblank = display_vblank_index;
-                tick(rt, ctx, display_vblank_index);
-            }
-        }
-        if (display_window_closed()) {
-            ge_worker_wait_idle();
-            rt.stop("Display window closed");
-            return;
-        }
-        const std::uint32_t vblank_delay = static_cast<std::uint32_t>(
-            (virtual_time_us / kVblankPeriodUs + 1u) * kVblankPeriodUs - virtual_time_us);
-        if (deliver_pending_ge_callback(ctx, vblank_delay, true)) return;
-        // GT's vblank sub-interrupt handler (0x08B5A330) runs once per vblank, as on the PSP: two threads wait for each
-        // vblank, and running it on both waits advanced its frame counter (0x08D6CE20) ~1.7x too fast, so the render
-        // thread drew ~80 frames per second for a 60 Hz screen (FINDINGS 2026-10-22).
-        if (dispatch_vblank_interrupt_if_due(rt, ctx, vblank_delay)) return;
-        (void)delay_current_thread(rt, ctx, vblank_delay);
-    };
-    runtime.register_hle("sceDisplay", 0x36CDFADEu, wait_vblank);  // sceDisplayWaitVblank
-    runtime.register_hle("sceDisplay", 0x46F186C3u, wait_vblank);  // sceDisplayWaitVblankStartCB
     install_gt_additions(runtime);  // GT imports the LCS profile lacks (see block above install_profile)
 
-    // sceAudioOutputBlocking(channel, volume, buffer) and sceAudioOutputPannedBlocking(channel, left, right, buffer)
-    const auto send_and_wait = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t right, std::uint32_t buffer) {
-        const auto sent = gt::host::send_to_channel(static_cast<std::int32_t>(ctx.gpr[4]), ctx.gpr[5], right, buffer);
-        if (sent.answer < 0) ctx.set_gpr(2, static_cast<std::uint32_t>(sent.answer));
-        else (void)delay_current_thread(rt, ctx, static_cast<std::uint32_t>(sent.wait), static_cast<std::uint32_t>(sent.answer));
-    };
-    runtime.register_hle("sceAudio", 0x136CAF51u,
-        [send_and_wait](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { send_and_wait(rt, ctx, ctx.gpr[5], ctx.gpr[6]); });
-    runtime.register_hle("sceAudio", 0x13F592BCu,
-        [send_and_wait](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { send_and_wait(rt, ctx, ctx.gpr[6], ctx.gpr[7]); });
-
-    // sceMpegRingbufferPut: the game's own function brings the packets, and its answer is this one's (AsyncReturnKind::MpegRingbuffer).
-    runtime.register_hle("sceMpeg", 0xB240A59Eu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t ring = ctx.gpr[4];
-            const auto room = gt::host::room_in_ring(ring, static_cast<std::int32_t>(ctx.gpr[5]), static_cast<std::int32_t>(ctx.gpr[6]));
-            if (room.packets == 0) {
-                ctx.set_gpr(2, static_cast<std::uint32_t>(room.answer));
-                return;
-            }
-            auto &frames = async_return_frames[thread_table.current_uid];
-            if (!frames.empty()) {
-                ctx.set_gpr(2, 0u);
-                return;
-            }
-            psprecomp::AllegrexContext resume = ctx;
-            resume.pc = ctx.gpr[31];
-            resume.set_gpr(2, 0u);
-            frames.push_back(AsyncReturnFrame{resume, 0, AsyncReturnKind::MpegRingbuffer, ring});
-            ctx.set_gpr(4, room.data);
-            ctx.set_gpr(5, static_cast<std::uint32_t>(room.packets));
-            ctx.set_gpr(6, room.argument);
-            ctx.set_gpr(31, 0x00000004u);
-            ctx.pc = room.function;
-        });
 }
 
 }
 
 namespace gt {
+using namespace lcs;
+using namespace threads;
+
+// It waits as long as the sound lasts.
+s32 host::audio_output2_output_blocking(u32 volume, u32 buffer) {
+    // GT's whole mix (SAS) goes out here: 16-bit stereo at 44.1 kHz. Sent to the host's
+    // output as channel 7 (GT reserves no normal channels), queued back to back in guest time.
+    constexpr std::uint32_t kOutput2Channel = 7u;
+    static std::uint64_t next_start_us = 0u;
+    const std::uint32_t reserved = gt::host::main_output_samples();
+    const std::uint32_t samples = reserved != 0u ? reserved : 0x200u;
+    const std::uint64_t duration_us = static_cast<std::uint64_t>(samples) * 1'000'000u / 44'100u;
+    const std::uint64_t start_us = std::max(next_start_us, virtual_time_us);
+    if (next_start_us != 0u && virtual_time_us > next_start_us + 1'450u) {  // > 64 frames: the mixer resets the channel
+        const std::uint64_t gap = virtual_time_us - next_start_us;
+        ++perf_audio_late;
+        perf_audio_gap_us += gap;
+        perf_audio_gap_max_us = std::max(perf_audio_gap_max_us, gap);
+    }
+    next_start_us = start_us + duration_us;
+    const std::size_t count = static_cast<std::size_t>(samples) * 2u;
+    if (buffer != 0u && memory().contains(buffer, count * sizeof(std::int16_t))) {
+        std::vector<std::int16_t> pcm(count);
+        for (std::size_t index = 0; index < count; ++index)
+            pcm[index] = static_cast<std::int16_t>(memory().load16(buffer + static_cast<std::uint32_t>(index * 2u)));
+        gt::audio_dump(kOutput2Channel, pcm, true, 44'100u);
+        perf_audio_frames += samples;
+        const bool sounding = std::any_of(pcm.begin(), pcm.end(), [](std::int16_t s) { return s != 0; });
+        if (!sounding && perf_audio_was_sounding) ++perf_audio_pending_silent;  // a silence that started after sound
+        else if (!sounding && perf_audio_pending_silent != 0u) ++perf_audio_pending_silent;
+        if (sounding && perf_audio_pending_silent != 0u && perf_audio_pending_silent <= 40u) {  // sound came back within ~0.5 s: a cut
+            perf_audio_silent += perf_audio_pending_silent;
+            ++perf_audio_silent_runs;
+        }
+        if (sounding) perf_audio_pending_silent = 0u;
+        perf_audio_was_sounding = sounding;
+        audio_output_submit(pcm, samples, true, volume, volume, 44'100u, kOutput2Channel, start_us,
+                            virtual_time_us);
+    }
+    return static_cast<s32>(pause(static_cast<u32>(duration_us), samples));
+}
+
+s32 host::ctrl_read_buffer_positive(u32 data, u32 count) {
+    auto &rt = console();
+    // GT_SYNTH: GT_SYNTH_AFTER vblanks (default 300) after the pad script is done, this thread's pad read runs the
+    // synthetic cases on a copy of its context, then the run ends (diff_harness.hpp).
+    if (gt::synthetic_mode()) {
+        static const std::uint64_t after = [] {
+            const char *text = std::getenv("GT_SYNTH_AFTER");
+            return text != nullptr ? std::strtoull(text, nullptr, 10) : 300ull;
+        }();
+        const std::uint64_t done = gt::pad_script_done_vblank();
+        if (done != 0u && gt::pad_script_vblanks() >= done + after && !rt.stopped()) {
+            const char *seed = std::getenv("GT_SYNTH_SEED");
+            run_synthetic_cases(rt, *call_place.registers, seed != nullptr ? std::strtoull(seed, nullptr, 10) : 1ull);
+            rt.stop("Synthetic cases done");
+            return 0;
+        }
+    }
+    const HostInputState host = display_window_input();
+    std::uint32_t buttons = host.buttons | gt::scripted_buttons();  // + GT_PAD
+    std::uint8_t analog_x = host.analog_x, analog_y = host.analog_y;
+    if (std::uint8_t sx = 0u, sy = 0u; gt::scripted_analog(sx, sy)) {  // a GT_PAD ANALOG item wins while held
+        analog_x = sx;
+        analog_y = sy;
+    }
+    if (const gt::PadFilterFn filter = gt::pad_filter()) filter(display_vblank_index, buttons, analog_x, analog_y);  // gt_play: the pad menu
+    gt::pad_record_pad(gt::pad_script_vblanks(), buttons, analog_x, analog_y);  // GT_PAD_RECORD: what the game reads
+    const std::int32_t written = write_buttons(data, count, {buttons, analog_x, analog_y});
+    if (written <= 0) return written;
+    // GT: the pad is sampled once per vblank; a second read by the same thread inside one
+    // sample period blocks until the next sample (PPSSPP: "ctrl buffer waited"). Without this
+    // a GT thread polls in a tight loop and starves every other thread. The period must be the
+    // kernel's vblank period (59.94 Hz), not 1/60 s, or samples arrive before the vblank.
+    constexpr std::uint64_t kSamplePeriodUs = kVblankPeriodUs;
+    static std::unordered_map<std::int32_t, std::uint64_t> last_period;
+    const std::uint64_t period = virtual_time_us / kSamplePeriodUs;
+    auto [seen, fresh] = last_period.try_emplace(thread_table.current_uid, period);
+    if (!fresh && seen->second >= period) {
+        seen->second = period + 1u;
+        // +1 us: the sample is delivered right after the vblank, so threads waiting on the
+        // vblank itself resume first (PPSSPP: "entered vblank" before "ctrl buffers updated").
+        const auto wait_us = static_cast<std::uint32_t>((period + 1u) * kSamplePeriodUs - virtual_time_us + 1u);
+        return static_cast<s32>(pause(wait_us, static_cast<u32>(written)));
+    }
+    seen->second = period;
+    return written;
+}
+
+s32 host::display_wait_vblank() {
+    wait_for_vblank();
+    return 0;
+}
+s32 host::display_wait_vblank_start_cb() { return display_wait_vblank(); }
 
 KernelReplayState save_kernel_replay_state() {
     KernelReplayState state;
@@ -2244,13 +1021,11 @@ void restore_kernel_replay_state(const KernelReplayState &state) {
 
 namespace gt {
 void wait_for_ge_idle() { lcs::ge_worker_wait_idle(); }
-std::uint64_t host::microseconds() { return lcs::virtual_time_us; }
+std::uint64_t host::microseconds() { return threads::virtual_time_us; }
 void host::show(const Picture &picture) { lcs::show(picture); }
 host::Drawn host::draw(u32 list) { return lcs::draw(list); }
 void host::wait_until_drawn(int why) { lcs::ge_worker_wait_idle(why); }
-void host::call_when_drawn(s32 callback, u32 function, u32 number, u32 argument) {
-    lcs::pending_ge_callbacks[threads::thread_table.current_uid].push_back({callback, function, number, argument});
-}
+void host::call_when_drawn(s32, u32 function, u32 number, u32 argument) { threads::call_after_drawing(function, number, argument); }
 
 std::vector<std::pair<std::uint32_t, std::uint32_t>> kernel_thread_stacks() {
     std::vector<std::pair<std::uint32_t, std::uint32_t>> stacks;
@@ -2269,11 +1044,10 @@ void kernel_thread_report() {
     static const char *const kStates[] = {"created", "ready", "running", "sleeping", "delayed", "completed", "io-deferred"};
     const auto &table = threads::thread_table;
     std::fprintf(stderr, "[threads] current %d, virtual time %llu us\n", table.current_uid,
-                 static_cast<unsigned long long>(lcs::virtual_time_us));
+                 static_cast<unsigned long long>(threads::virtual_time_us));
     for (const auto &[uid, thread] : table.threads) {
-        const auto &ctx = thread.suspended_context;
-        std::fprintf(stderr, "[threads]   %d %-24s %-11s pc %08X ra %08X wakeups %u delay_until %llu%s\n", uid,
-                     thread.name.c_str(), kStates[static_cast<int>(thread.state)], ctx.pc, ctx.gpr[31],
+        std::fprintf(stderr, "[threads]   %d %-24s %-11s waits for %-20s wakeups %u delay_until %llu%s\n", uid,
+                     thread.name.c_str(), kStates[static_cast<int>(thread.state)], thread.waits_for.c_str(),
                      thread.wakeup_count, static_cast<unsigned long long>(thread.delay_until_us),
                      thread.externally_suspended ? " suspended" : "");
     }
