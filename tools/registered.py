@@ -14,10 +14,12 @@ from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from tools.classes import CLASS_OF_A_RECORD, ENLIST, GET_CLASS, Program, load_program
+from tools.classes import CLASS_OF_A_RECORD, ENLIST, GET_CLASS, GLOBALS, Program, load_program, starts_of_tables
+from tools.classes import TABLE as CLASSES, read_table as read_classes
 from tools.names import TABLE, Name, read_table, table_text
 from tools.signature_header import SYMBOLS
 
+PLACES = Path("config/class_places.tsv")
 METHOD, ATTRIBUTE = "method", "attribute"
 # register(owner, name, handler, ...): each keeps the handler under that name for the scripts
 REGISTRARS = {0x08B87108: METHOD, 0x08B86FB0: METHOD, 0x08B878E8: ATTRIBUTE, 0x08B8D51C: ATTRIBUTE}
@@ -100,6 +102,48 @@ def roles(records: Iterable[tuple[int, str, int, int, int, int]], given: Mapping
     return [n for n in out if many[n.address] == 1]
 
 
+def read_places(text: str) -> dict[tuple[str, int], tuple[str, str]]:
+    """Base class and place -> word and evidence."""
+    out: dict[tuple[str, int], tuple[str, str]] = {}
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line or line.startswith("#"):
+            continue
+        columns = line.split("\t")
+        if len(columns) != 4 or not all(columns) or int(columns[1], 16) % 4:
+            raise ValueError(f"line {number}: base, place, word and evidence")
+        base, place, word, evidence = columns
+        if (base, int(place, 16)) in out:
+            raise ValueError(f"line {number}: {base} {place} is there already")
+        out[base, int(place, 16)] = word, evidence
+    return out
+
+
+def place_names(places: Mapping[tuple[str, int], tuple[str, str]], tables: Mapping[str, Mapping[int, int]], parents: Mapping[str, str], others: Collection[int]) -> list[Name]:
+    """`tables`: class -> place -> method. A method that a child inherits has the name of the class it comes from."""
+    def above(name: str) -> list[str]:
+        out = [name]
+        while (name := parents.get(name, "-")) != "-":
+            out.append(name)
+        return out
+
+    met: dict[int, set[tuple[str, int]]] = defaultdict(set)  # method -> its own classes, and the places
+    for name, methods in tables.items():
+        for place, method in methods.items():
+            highest = name
+            for one in above(name)[1:]:
+                if tables.get(one, {}).get(place) != method:
+                    break
+                highest = one
+            met[method].add((highest, place))
+    out = []
+    for method, where in sorted(met.items()):
+        ((owner, place), *more) = where
+        meaning = next((places[base, place] for base in above(owner) if (base, place) in places), None)
+        if not more and meaning and method not in others:
+            out.append(Name(method, meaning[0], owner, "ours", f"place {place:02X} of the method table: {meaning[1]}"))
+    return out
+
+
 def of_the_game(program: Program, others: Mapping[int, str]) -> tuple[list[Name], list[tuple[int, str]]]:  # pragma: no cover - the real program, in the test of the table
     records = []
     for function in program.functions:
@@ -127,7 +171,15 @@ def of_the_game(program: Program, others: Mapping[int, str]) -> tuple[list[Name]
     filled = parts(program, known, {h.by for h in found} - set(known)) | filled
     names, left = lines(found, filled, others)
     taken = {n.address for n in names} | set(others)
-    return names + [n for n in roles(records, one(given), one(methods), others) if n.address not in taken], left
+    names += [n for n in roles(records, one(given), one(methods), others) if n.address not in taken]
+    classes = read_classes(CLASSES.read_text())
+    starts = sorted({*starts_of_tables(GLOBALS.read_text()), *classes})
+    tables = {}
+    for table, a_class in classes.items():
+        end = next((start for start in starts if start > table), table + 0x1000)
+        tables[a_class.name] = {at - table: program.pointers[at] for at in range(table, end, 4) if at in program.pointers}
+    taken = {n.address for n in names} | set(others)
+    return names + place_names(read_places(PLACES.read_text()), tables, {c.name: c.parent for c in classes.values()}, taken), left
 
 
 def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over the whole game

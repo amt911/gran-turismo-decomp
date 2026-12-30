@@ -4,7 +4,7 @@ import pytest
 
 from tools.classes import Program
 from tools.names import Name
-from tools.registered import ATTRIBUTE, METHOD, REGISTRARS, handlers, lines, parts, roles
+from tools.registered import ATTRIBUTE, METHOD, REGISTRARS, handlers, lines, parts, place_names, read_places, roles
 
 CODE = 0x08804000
 ADDS_ATTRIBUTE, ADDS_METHOD = (next(a for a, kind in REGISTRARS.items() if kind == wanted) for wanted in (ATTRIBUTE, METHOD))
@@ -128,3 +128,32 @@ def test_the_roles_of_a_class():
         (10, "enlist_class", "mWidget", "ours"), (11, "make_class", "mWidget", "ours"), (12, "fill_class", "mWidget", "ours"),
         (13, "forget_class", "mWidget", "ours"), (14, "the_class", "mWidget", "ours"), (15, "get_class", "mWidget", "ours")]
     assert roles([record], {}, {}, {11: "x"})[1].address == 12
+
+
+def test_a_place_means_the_same_in_every_class_below_the_base():
+    text = "# x\nhObject\t0\tdestroy\tputs the table back\nhObject\t8\tlength\tcounts\n"
+    tables = {"hObject": {0: 1, 4: 2, 8: 3}, "mWidget": {0: 4, 4: 5, 8: 3}, "Other": {0: 6}}
+    parents = {"hObject": "-", "mWidget": "hObject", "Other": "-"}
+    names = place_names(read_places(text), tables, parents, {})
+    assert [(n.address, n.symbol, n.kind) for n in names] == [(1, "hObject::destroy", "ours"), (3, "hObject::length", "ours"), (4, "mWidget::destroy", "ours")]
+    assert names[2].evidence == "place 00 of the method table: puts the table back"
+    assert [n.address for n in place_names(read_places(text), tables, parents, {1: "x"})] == [3, 4]
+
+
+def test_a_function_in_two_places_or_of_two_children_has_no_name():
+    places = read_places("hObject\t0\tdestroy\tx\nhObject\t4\tlength\ty\n")
+    parents = {"hObject": "-", "mA": "hObject", "mB": "hObject"}
+    assert place_names(places, {"mA": {0: 1, 4: 1}}, parents, {}) == []
+    assert place_names(places, {"hObject": {0: 9}, "mA": {0: 1}, "mB": {0: 1}}, parents, {})[0].address == 9
+    assert len(place_names(places, {"hObject": {0: 9}, "mA": {0: 1}, "mB": {0: 1}}, parents, {})) == 1
+
+
+@pytest.mark.parametrize("line", ["hObject\t0\tdestroy", "hObject\t3\tdestroy\tx", "hObject\t0\tdestroy\t"])
+def test_a_bad_line_of_the_places_is_refused(line):
+    with pytest.raises(ValueError, match="line 1"):
+        read_places(line + "\n")
+
+
+def test_the_same_place_twice_is_refused():
+    with pytest.raises(ValueError, match="line 2"):
+        read_places("hObject\t0\tdestroy\tx\nhObject\t0\tlength\tx\n")
