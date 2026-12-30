@@ -16,6 +16,7 @@ import argparse
 import re
 import struct
 import sys
+import tempfile
 from collections import Counter, defaultdict
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -270,8 +271,10 @@ def lines_by_hand(classes: Mapping[int, GameClass], whose: Mapping[int, str], ty
             of_a_class[highest].append(struct_name)
     lines = []
     for name, structs in sorted(of_a_class.items()):
-        first, *others = sorted(structs, key=lambda one: (-len(receive[one]), one))
-        lines.append(f"class\t{receive[first][0]:08X}.0\t{name}\t{named[name].size:#x}\tthe class of the table {named[name].table:08X} (config/classes.tsv)")
+        others = sorted(structs, key=lambda one: (-len(receive[one]), one))
+        if name not in types.classes:
+            first = others.pop(0)
+            lines.append(f"class\t{receive[first][0]:08X}.0\t{name}\t{named[name].size:#x}\tthe class of the table {named[name].table:08X} (config/classes.tsv)")
         left += [f"{one}: another struct of {name} ({len(receive[one])} methods)" for one in others]
     return lines, left
 
@@ -315,9 +318,12 @@ def name_structs(program: Program, table: Mapping[int, GameClass], elf: Path) ->
     before = load_types(TYPES)
     lines, left = lines_by_hand(table, classes_of_functions(program, table, sources, GLOBALS.read_text()), before)
     now = [line for line in BY_HAND.read_text().splitlines() if line.startswith("class\t")]
-    BY_HAND.write_text(with_lines(BY_HAND.read_text(), sorted({*now, *lines}, key=lambda line: line.split("\t")[2])))
-    after = compute(BY_HAND, Rodata.from_elf(elf.read_bytes()))
+    by_hand = with_lines(BY_HAND.read_text(), sorted({*now, *lines}, key=lambda line: line.split("\t")[2]))
+    with tempfile.TemporaryDirectory() as folder:  # nothing is written before all is known to be right
+        (trial := Path(folder) / BY_HAND.name).write_text(by_hand)
+        after = compute(trial, Rodata.from_elf(elf.read_bytes()))
     changes = renamed(before, after, {line.split("\t")[2] for line in lines})
+    BY_HAND.write_text(by_hand)
     TYPES.write_text(write_table(after))
     for path in [*paths, GLOBALS]:
         if (new := rename(old := path.read_text(), changes)) != old:

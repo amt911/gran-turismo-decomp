@@ -196,6 +196,11 @@ def test_one_that_has_a_name_already_or_is_no_struct_stays():
     assert lines_by_hand(SIZED, {0x70: "mNode", 0x71: "mNode"}, known({"Car": {0: "u32"}}, {0x70: "Car", 0x71: "u32"})) == ([], [])
 
 
+def test_a_class_that_has_its_struct_gets_no_other_one():
+    types = known({"mNode": {0: "u32"}, "Object_2": {0: "u32"}}, {0x70: "mNode", 0x71: "Object_2"})
+    assert lines_by_hand(SIZED, {0x70: "mNode", 0x71: "mNode"}, types) == ([], ["Object_2: another struct of mNode (1 methods)"])
+
+
 def test_the_lines_of_before_go_and_the_others_stay():
     text = "# comment\nname\t08940000.0\tCar\twhy\nclass\t08940100.0\tmOld\t0x10\twhy\n"
     assert with_lines(text, ["class\t08940200.0\tmNew\t0x10\twhy"]) == "# comment\nname\t08940000.0\tCar\twhy\nclass\t08940200.0\tmNew\t0x10\twhy\n"

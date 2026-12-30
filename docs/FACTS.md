@@ -914,3 +914,11 @@ callee behind a pointer is taken to read).
   (`host/utility_dialog.cpp`). The game asks for the message in `08ACC2BC` / `08ACC504` and for the network in `08ACBACC`.
 - The game's program, as `sceKernelQueryModuleInfo` gives it: 2 parts, 0x47723C bytes of code, 0x66036 of data, 0x95F0C of variables that start at 0.
   *(measured: `own_module_tests extracted/EBOOT.elf`)*
+
+## How the game registers the classes of its scripts (2026-12-30)
+
+- `ClassRecord_enlist` (`08A92114`) gets a record, the name of the class as text, the bytes of an object, and three functions (one makes the class, one fills it, one ends it). It is called 199 times, once for each class.
+  *(verified: read from the program by `tools.classes`; `config/classes.tsv` has them all)*
+- The class is kept 0x14 bytes after its record. The place `0x24` of the method table (`get_class`) gives it, and each class has one table. The function that fills a class asks for the one of its parent; only `hObject` has none.
+  *(verified: the 198 parents are the ones that the running game has in memory at +0x38 of each class)*
+- The bytes are the size of the whole object. *(verified: in the 136 classes whose allocation is in the code, the same number is asked for)*

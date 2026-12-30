@@ -105,6 +105,11 @@ GUI with "Allow remote debugger". Feed it the user's ISO from `game_files/`, nev
 repo. A PPSSPP instance is an exclusive resource (one agent per instance/port). Details of runtime
 checks: [runtime verification](runtime-verification.md).
 
+### Whose is this function (`config/classes.tsv`)
+
+The game names 199 classes itself (`mWidget`, `hString`), with their method table, parent and size. `tools.classes --check` reads them from the program again; `--structs` gives their structs the name and lists the
+ones that fit no class. A struct that a parent and its child share is on that list on purpose: do not name it after one of them.
+
 ### Giving a function a name (`config/names.tsv`)
 
 One line for each: address, name, class (`-` for none), kind and evidence. Three kinds, always counted apart: `game` (a text or a table of the program says it), `library`

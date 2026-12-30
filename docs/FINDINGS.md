@@ -5002,3 +5002,13 @@ The first explanation was another one, and also true: the hash of a texture that
 differed, not fewer. Rule: an explanation is tried by taking its cause away; if the difference stays, there is another one.
 
 Found: 2026-12-29 · tools/patches/lcs-recomp/0078-no-gaps-in-what-is-compared.patch, host/draw_log.hpp
+
+## Some destructors put only the table of the parent (2026-12-30)
+
+A destructor puts its own method table in the object and then the one of its parent. In 38 of them the original compiler took the first write out, because nothing reads it, so the code alone says that they are of the
+parent (`mFocusLeaveEvent` looked like `mCrossingEvent`). Trust the method table that has the function, and say nothing of one that is in no table and could be of either (`tools.classes.joined`).
+
+## `same_code` said that 14 functions had changed, and only a name had (2026-12-30)
+
+All 14 had a lambda or a `static constexpr` table inside. Clang puts the parameters of the function in the symbols of those pieces, so `Ptr<Object_X>` → `Ptr<mWidget>` changed the symbol, and a `$` in the one of a lambda cut it before it was
+read. Both are read now. When something that cannot change the code comes out as `different`, look at what those functions have in common before you look at the code.

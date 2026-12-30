@@ -64,9 +64,12 @@ reach the structs through `config/types_by_hand.tsv` (`name`, `join`), which `to
 **Interfaces:** `hand_lines(classes, owners, types) -> tuple[list[str], list[str]]`: the lines for `types_by_hand.tsv`, and the contradictions. `renamed(before: Types, after: Types) -> dict[str, str]`: old name of a
 struct to the new one, by the parameters that use it.
 
-- [ ] Pilot with `mPaintingBooth`, `mRaceDisplayFace` and their parent `mWidget`: headers, sources, clang, `tools.same_code`. What it teaches goes into this plan before the rest.
-- [ ] Tests: a join with agreeing fields; a contradiction (3); a change that nobody asked for (4); twice is once (5).
-- [ ] The other classes, parents first. `tools.same_code` over all the sources that changed. Commit.
+- [x] The line by hand is `class OBJECT NAME BYTES`. The pilot showed that a `name` line changed 33 other fields, because the structs are worked out in the order of their names; a `class` line keeps the place of the old name,
+  and nothing else changes.
+- [x] Tests: a contradiction (3); a change that nobody asked for (4).
+- [x] 176 classes have their struct: the one that most of their methods receive. 12,433 functions compared, all `same`. (14 came out `different` first: an error of `tools.same_code`, corrected with a test.)
+- [ ] Left for a pull request of its own, and listed by `tools.classes --structs`: 32 structs that a parent and a child share or that are bigger than the class, and about 80 that one single method of a class has for itself. Nearly
+  all of these differ in the first field (`u32` or a pointer to the table), so joining them changes the sources and not only names.
 
 ## Task 4: the end
 
