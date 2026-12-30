@@ -234,7 +234,7 @@ GT_FUNCTION(0x08A065A0u, mColorInterpolator_construct, Void, (Game &game, Ptr<mC
 // Sets flag 4 of self +0x1A0, and clears it again if any entry of the list at +0x10C has a level (+0xC) below 1.
 GT_FUNCTION(0x08A06ED8u, update_all_levels_full_flag, Word, (Game &game, Ptr<mColorFace> self)) {
     Ptr<Object_08A06ED8_result> result = 0u;
-    const Ptr<Object_089F9B34> list = address_of(self->f10C);
+    const Ptr<Object_089F9B34> list = address_of(self->face_color);
     GT_FRAME(0x30u);
     const Ptr<Object_08A06ED8_result> flags = self->f1A0 | 4u;
     self->f1A0 = flags;
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08A06ED8u, update_all_levels_full_flag, Word, (Game &game, Ptr<mCo
 // entry when `index` is negative; then updates the flag (0x08A06ED8).
 GT_FUNCTION(0x08A074C0u, mColorFace_set_entry_level, Word, (Game &game, Ptr<mColorFace> self, s32 index, float level)) {
     {
-        const Ptr<Object_089F9B34> list = address_of(self->f10C);
+        const Ptr<Object_089F9B34> list = address_of(self->face_color);
         GT_FRAME(0x30u);
         const s32 count = signed_of(func_089FA8A0(game, pointer_cast<Object_089FA8A0>(list)));
         if (index >= 0) {
@@ -332,7 +332,7 @@ GT_FUNCTION(0x08A085B0u, mColorFace_blend_func, Word, (Game &game, u32 result, u
 // entry when `index` is negative; then updates the flag (0x08A06ED8).
 GT_FUNCTION(0x08A086B0u, set_color_3, Word, (Game &game, Ptr<mColorFace> self, Ptr<Object_08A086B0_1> value, s32 index)) {
     {
-        const Ptr<Object_089F9B34> list = address_of(self->f10C);
+        const Ptr<Object_089F9B34> list = address_of(self->face_color);
         GT_FRAME(0x20u);
         const s32 count = signed_of(func_089FA8A0(game, pointer_cast<Object_089FA8A0>(list)));
         if (index >= 0) {

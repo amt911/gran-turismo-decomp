@@ -288,11 +288,11 @@ GT_FUNCTION(0x08BFD414u, func_08BFD414, Word, (Game &game, Ptr<Object_08BFD400> 
 }
 
 GT_FUNCTION(0x08BFD420u, mProgressFace_get_raw_mode, Word, (Game &game, Ptr<Object_08BFD420> self)) {
-    return self->f230;
+    return self->raw_mode;
 }
 
 GT_FUNCTION(0x08BFD428u, mProgressFace_set_raw_mode, Void, (Game &game, Ptr<Object_08BFD428> self, u32 value)) {
-    self->f230 = value;
+    self->raw_mode = value;
 }
 
 GT_FUNCTION(0x08BFD430u, mProgressFace_get_progress, Word, (Game &, u32 self)) {
@@ -892,35 +892,35 @@ GT_FUNCTION(0x08BFFD78u, func_08BFFD78, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BFFD80u, mMoveActor_get_ratio, Float, (Game &game, Ptr<mMoveActor> self)) {
-    return self->fC4;
+    return self->ratio;
 }
 
 GT_FUNCTION(0x08BFFD88u, mMoveActor_set_ratio, Void, (Game &game, Ptr<Object_08BFFD88> self, float value)) {
-    self->fC4 = std::bit_cast<u32>(value);
+    self->ratio = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08BFFD90u, mMoveActor_get_repeat, Word, (Game &game, Ptr<mMoveActor> self)) {
-    return self->fC9;
+    return self->repeat;
 }
 
 GT_FUNCTION(0x08BFFD98u, mMoveActor_set_repeat, Void, (Game &game, Ptr<mMoveActor> self, u32 value)) {
-    self->fC9 = value;
+    self->repeat = value;
 }
 
 GT_FUNCTION(0x08BFFDA0u, mMoveActor_get_linear, Word, (Game &game, Ptr<mMoveActor> self)) {
-    return self->fCA;
+    return self->linear;
 }
 
 GT_FUNCTION(0x08BFFDA8u, mMoveActor_set_linear, Void, (Game &game, Ptr<mMoveActor> self, u32 value)) {
-    self->fCA = value;
+    self->linear = value;
 }
 
 GT_FUNCTION(0x08BFFDB0u, mMoveActor_get_flip, Word, (Game &game, Ptr<mMoveActor> self)) {
-    return self->fCB;
+    return self->flip;
 }
 
 GT_FUNCTION(0x08BFFDB8u, mMoveActor_set_flip, Void, (Game &game, Ptr<mMoveActor> self, u32 value)) {
-    self->fCB = value;
+    self->flip = value;
 }
 
 GT_FUNCTION(0x08BFFDC0u, func_08BFFDC0, Word, (Game &game, Ptr<Object_08BFFDC0> node)) {

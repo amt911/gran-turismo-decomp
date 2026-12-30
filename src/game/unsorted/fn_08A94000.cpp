@@ -120,8 +120,8 @@ GT_FUNCTION(0x08A94498u, hByteData_construct_2, Word, (Game &game, Ptr<hByteData
         self->f0 = pointer_cast<Object_08A93794_answer>(methods_08CBE0E0);
         self->f14 = 0u;
         self->f18 = count;
-        self->f1C = count;
-        self->f20 = pointer;
+        self->size = count;
+        self->align = pointer;
         if (count == 0u) {
             return methods_08CBE0E0;
         }
@@ -141,14 +141,14 @@ GT_FUNCTION(0x08A948A8u, hByteData_set_size, Word, (Game &game, Ptr<hByteData> s
         GT_FRAME(0x10u);
         (void)(result = resize_buffer(game, self, n));
     }
-    self->f1C = n;
+    self->size = n;
     return result;
 }
 
 // mBlob_byte_address with other constants:
 GT_FUNCTION(0x08A94928u, hByteData_byte_address, Word, (Game &game, Ptr<hByteData> self, u32 index)) {
     u32 address = 0u;
-    if (index < self->f1C) address = self->f14 + index;
+    if (index < self->size) address = self->f14 + index;
     return address;
 }
 
@@ -163,15 +163,15 @@ GT_FUNCTION(0x08A94948u, hByteData_copy_bytes, Void, (Game &game, Ptr<hByteData>
             buffer->f18 = needed;
             if (needed != 0u) {
                 const Ptr<Object_0880D054_2> old = buffer->f14;
-                const Ptr<Object_0880D054_2> storage = static_cast<u32>(gt_libc_memalign(game, buffer->f20, needed));
+                const Ptr<Object_0880D054_2> storage = static_cast<u32>(gt_libc_memalign(game, buffer->align, needed));
                 buffer->f14 = storage;
                 if (old != 0u) {
                     u32 size = buffer->f18;
-                    if (const u32 used = buffer->f1C; !(size < used)) size = used;
+                    if (const u32 used = buffer->size; !(size < used)) size = used;
                     (void)gt_libc_memcpy(game, storage, address_of(old->f0[0u]), size);
                     (void)gt_libc_free(game, old);
                 }
-                buffer->f1C = buffer->f18;
+                buffer->size = buffer->f18;
             }
         }
         if (data == 0u || length == 0u) return;
@@ -183,15 +183,15 @@ GT_FUNCTION(0x08A94948u, hByteData_copy_bytes, Void, (Game &game, Ptr<hByteData>
 // they fit. Buffer: +0x14 bytes, +0x18 capacity, +0x1C size.
 GT_FUNCTION(0x08A94A28u, append_bytes, Void, (Game &game, Ptr<hByteData> buffer, Ptr<u8> data, u32 length)) {
     GT_FRAME(0x10u);
-    const u32 needed = buffer->f1C + length;
+    const u32 needed = buffer->size + length;
     u32 capacity = buffer->f18;
     if (capacity < needed) {
         if (capacity == 0u) capacity = 1u;
         while (capacity < needed) capacity <<= 1;
         (void)resize_buffer(game, buffer, capacity);
     }
-    (void)gt_libc_memcpy(game, buffer->f14 + buffer->f1C, data, length);
-    buffer->f1C = length + buffer->f1C;
+    (void)gt_libc_memcpy(game, buffer->f14 + buffer->size, data, length);
+    buffer->size = length + buffer->size;
 }
 
 GT_FUNCTION(0x08A94AC8u, hByteData_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {

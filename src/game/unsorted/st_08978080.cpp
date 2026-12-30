@@ -259,7 +259,7 @@ GT_FUNCTION(0x089893A4u, count_text_characters, Word, (Game &game, Ptr<Object_08
 
 // Assigns a1 to the member at self + 0x100: 0x089641C4 and then the word at +0x10, unless a1 is that member itself.
 GT_FUNCTION(0x089899A8u, mTextFace_set_text_color, Void, (Game &game, Ptr<Object_089899A8> self, Ptr<Object_089899A8_1> source)) {
-    const Ptr<Object_089899A8_member> member = address_of(self->f100);
+    const Ptr<Object_089899A8_member> member = address_of(self->text_color);
     GT_FRAME(0x10u);
     if (source != member) {
         Vector4_assign(game, member, source);

@@ -194,16 +194,16 @@ GT_FUNCTION(0x089E8964u, mIconBox_construct_2, Void, (Game &game, Ptr<mIconBox> 
         self->f0 = methods_08CC93B0;
         const u32 flags = (self->f150 | 1u) & ~0x1Eu;
         self->f38 = methods_08CC9608;
-        self->f134 = float_of(0x3E4CCCCDu);
+        self->interpolate_ratio = float_of(0x3E4CCCCDu);
         self->f150 = flags;
-        self->f12C[1u] = 1u;
-        self->f13C = float_of(0x3F800000u);
-        self->f144 = float_of(0x3F000000u);
-        self->f12C[0u] = 1u;
-        self->f138 = float_of(0x3F800000u);
-        self->f140 = float_of(0x3F000000u);
-        self->f148 = 0u;
-        self->f14C = 0u;
+        self->step_min[1u] = 1u;
+        self->v_magnify = float_of(0x3F800000u);
+        self->y_scroll_point = float_of(0x3F000000u);
+        self->step_min[0u] = 1u;
+        self->h_magnify = float_of(0x3F800000u);
+        self->x_scroll_point = float_of(0x3F000000u);
+        self->x_alignment = 0u;
+        self->y_alignment = 0u;
         self->f154 = 0u;
         self->f158 = 0u;
         func_08969188(game, address_of(self->f15C), &g_08CF6ED8);
@@ -305,10 +305,10 @@ GT_FUNCTION(0x089EB580u, mIconBox_key_pressed, Word, (Game &game, Ptr<mIconBox> 
     const bool vertical = up || down;
     // the step of one axis: +0x12C, or +0x130 for a held key that already moved 10 or more from `stored`
     const auto step = [&](bool axis, u32 stored, u32 position) {
-        if (!axis) return u32(self->f12C[0u]);
+        if (!axis) return u32(self->step_min[0u]);
         if (!held) put(game, self + stored, call_address(game, position, {self}).v0);
         const s32 start = signed_of(word(game, self + stored));
-        if (start < 0) return u32(self->f12C[0u]);
+        if (start < 0) return u32(self->step_min[0u]);
         const s32 moved = signed_of(call_address(game, position, {self}).v0) - start;
         const s32 distance = std::max(moved, static_cast<s32>(0u - static_cast<u32>(moved)));
         return word(game, self + (distance < 10 ? 0x12Cu : 0x130u));

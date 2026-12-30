@@ -723,11 +723,11 @@ GT_FUNCTION(0x08C0EF28u, func_08C0EF28, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08C0EF30u, mCompositeActor_get_loop_count, Word, (Game &game, Ptr<mCompositeActor> self)) {
-    return self->f94;
+    return self->loop_count;
 }
 
 GT_FUNCTION(0x08C0EF38u, mCompositeActor_set_loop_count, Void, (Game &game, Ptr<mCompositeActor> self, u32 value)) {
-    self->f94 = value;
+    self->loop_count = value;
 }
 
 GT_FUNCTION(0x08C0EF40u, func_08C0EF40, Word, (Game &game, Ptr<Object_08C0ECAC> node)) {

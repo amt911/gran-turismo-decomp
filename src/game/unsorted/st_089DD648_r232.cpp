@@ -101,8 +101,8 @@ GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> s
                 target->f118 = 1u;
                 target->f11C = self->f138;
             }
-            const float offset_x = self->f1B0;
-            const float offset_y = self->f1B4;
+            const float offset_x = self->shadow_dx;
+            const float offset_y = self->shadow_dy;
             call_virtual(game, target, 0x110u, {target, 0u});
             const u32 holder = func_089A8B20(game, target);
             translate_matrix(game, holder, offset_x, offset_y);

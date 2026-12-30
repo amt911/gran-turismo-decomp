@@ -304,27 +304,27 @@ GT_FUNCTION(0x08BE8CFCu, mWidget_set_tooltip, Word, (Game &game, Ptr<mWidget> se
 }
 
 GT_FUNCTION(0x08BE8D10u, mWidget_get_cursor_align_x, Float, (Game &game, Ptr<mWidget> self)) {
-    return self->fD4;
+    return self->cursor_align_x;
 }
 
 GT_FUNCTION(0x08BE8D18u, mWidget_set_cursor_align_x, Void, (Game &game, Ptr<Object_08BE8D18> self, float value)) {
-    self->fD4 = std::bit_cast<u32>(value);
+    self->cursor_align_x = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08BE8D20u, mWidget_get_cursor_align_y, Float, (Game &game, Ptr<mWidget> self)) {
-    return self->fD8;
+    return self->cursor_align_y;
 }
 
 GT_FUNCTION(0x08BE8D28u, mWidget_set_cursor_align_y, Void, (Game &game, Ptr<Object_08BE8D28> self, float value)) {
-    self->fD8 = std::bit_cast<u32>(value);
+    self->cursor_align_y = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08BE8D30u, mWidget_get_cursor_angle, Float, (Game &game, Ptr<mWidget> self)) {
-    return self->fDC;
+    return self->cursor_angle;
 }
 
 GT_FUNCTION(0x08BE8D38u, mWidget_set_cursor_angle, Void, (Game &game, Ptr<Object_08BE8D38> self, float value)) {
-    self->fDC = std::bit_cast<u32>(value);
+    self->cursor_angle = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08BE8D40u, mWidget_get_tooltip_key, Word, (Game &, u32 self)) {

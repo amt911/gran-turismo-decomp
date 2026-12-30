@@ -334,11 +334,11 @@ GT_FUNCTION(0x08C1D0D4u, func_08C1D0D4, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C1D0DCu, stStructure_get_archive_byte_data, Word, (Game &game, Ptr<Object_08C1D0DC> self)) {
-    return self->f58;
+    return self->archive_byte_data;
 }
 
 GT_FUNCTION(0x08C1D0E4u, stStructure_set_archive_byte_data, Void, (Game &game, Ptr<Object_08C1D0E4> self, u32 value)) {
-    self->f58 = value;
+    self->archive_byte_data = value;
 }
 
 GT_FUNCTION(0x08C1D0ECu, func_08C1D0EC, Word, (Game &)) {
@@ -736,11 +736,11 @@ GT_FUNCTION(0x08C1E4BCu, hByte_get_class, Word, (Game &game, Ptr<hByte> self)) {
 }
 
 GT_FUNCTION(0x08C1E4D8u, stArray_get_archive_byte_data, Word, (Game &game, Ptr<stArray> self)) {
-    return self->f40;
+    return self->archive_byte_data;
 }
 
 GT_FUNCTION(0x08C1E4E0u, stArray_set_archive_byte_data, Void, (Game &game, Ptr<stArray> self, u32 value)) {
-    self->f40 = value;
+    self->archive_byte_data = value;
 }
 
 GT_FUNCTION(0x08C1E4E8u, func_08C1E4E8, Word, (Game &)) {

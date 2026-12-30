@@ -32,7 +32,7 @@ GT_FUNCTION(0x08C01EDCu, fill_byte_range_2, Void, (Game &game, Ptr<u8> dest, u32
 
 // Copies the word at src+0x10 into the sub-object at self+0x1C0 after 0x089641C4(sub) when the two differ; self is the outer object.
 GT_FUNCTION(0x08C0810Cu, mImageFace_set_tex_env_color, Void, (Game &game, Ptr<Object_08C0810C> self, Ptr<Object_08C0810C_1> src)) {
-    const Ptr<Object_08C0810C_sub> sub = address_of(self->f1C0);
+    const Ptr<Object_08C0810C_sub> sub = address_of(self->tex_env_color);
     GT_FRAME(0x10u);
     if (src != sub) {
         Vector4_assign(game, sub, src);

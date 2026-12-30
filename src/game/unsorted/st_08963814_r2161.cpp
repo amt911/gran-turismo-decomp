@@ -79,7 +79,7 @@ GT_FUNCTION(0x089E02C4u, draw_image, Void, (Game &game, Ptr<Object_089BE884> set
     Vector4_assign(game, object + 0x160u, settings + 0x1C0u);
     object->f170 = settings->f1E0;
     object->f11C = source;
-    object->f174 = settings->f1E4;
+    object->f174 = settings->tex_blur_y;
     draw_rectangles_in_columns(game, object, &local_0, &local_10);
     clear_state_fields(game, object);
     call_virtual(game, object, 0x114u, {object});

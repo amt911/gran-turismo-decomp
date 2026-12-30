@@ -1029,7 +1029,7 @@ GT_FUNCTION(0x08AAF838u, hVoid_construct, Void, (Game &game, Ptr<hVoid> self, Pt
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CD3150;
     String_copy(game, self + 0x14u, source);
-    self->f18 = value;
+    self->line = value;
 }
 
 // New objects (x, y) handed to a wrapper: assign_new_void_object (28 bytes, hVoid_construct, Holder_copy),
@@ -1061,7 +1061,7 @@ GT_FUNCTION(0x08AAF970u, hVoid_construct_2, Word, (Game &game, Ptr<hVoid> self, 
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CD3150;
     const u32 result = String_copy(game, self + 0x14u, other);
-    self->f18 = value;
+    self->line = value;
     return result;
 }
 

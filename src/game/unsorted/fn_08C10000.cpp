@@ -58,7 +58,7 @@ GT_FUNCTION(0x08C100F8u, mColorObject_get_h, Float, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08C10100u, mColorObject_set_h, Word, (Game &game, Ptr<Object_08C10100> self, float replacement)) {
-    return set_hue(game, address_of(self->f20), replacement);
+    return set_hue(game, address_of(self->r), replacement);
 }
 
 GT_FUNCTION(0x08C10108u, mColorObject_get_s, Float, (Game &game, u32 self)) {
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08C10108u, mColorObject_get_s, Float, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08C10110u, mColorObject_set_s, Word, (Game &game, Ptr<Object_08C10110> self, float replacement)) {
-    return set_saturation(game, address_of(self->f20), replacement);
+    return set_saturation(game, address_of(self->r), replacement);
 }
 
 GT_FUNCTION(0x08C10118u, mColorObject_get_v, Float, (Game &game, u32 self)) {
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08C10118u, mColorObject_get_v, Float, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08C10120u, mColorObject_set_v, Word, (Game &game, Ptr<Object_08C10120> self, float replacement)) {
-    return set_brightness_value(game, address_of(self->f20), replacement);
+    return set_brightness_value(game, address_of(self->r), replacement);
 }
 
 GT_FUNCTION(0x08C10134u, func_08C10134, Word, (Game &)) {
@@ -94,23 +94,23 @@ GT_FUNCTION(0x08C10154u, func_08C10154, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C101F4u, mColorObject_get_r, Float, (Game &game, Ptr<Object_08C101F4> self)) {
-    return self->f20;
+    return self->r;
 }
 
 GT_FUNCTION(0x08C101FCu, mColorObject_get_g, Float, (Game &game, Ptr<Object_08C101FC> self)) {
-    return self->f24;
+    return self->g;
 }
 
 GT_FUNCTION(0x08C10204u, mColorObject_get_b, Float, (Game &game, Ptr<Object_08C10204> self)) {
-    return self->f28;
+    return self->b;
 }
 
 GT_FUNCTION(0x08C1020Cu, mColorObject_get_a, Float, (Game &game, Ptr<Object_08C1020C> self)) {
-    return self->f2C;
+    return self->a;
 }
 
 GT_FUNCTION(0x08C10214u, mColorObject_set_a, Word, (Game &game, Ptr<Object_08C10214> self, float value)) {
-    const Ptr<Object_08C10214_member> member = address_of(self->f20);
+    const Ptr<Object_08C10214_member> member = address_of(self->r);
     member->f10 = 0xFFFFFFFFu;
     member->fC = value;
     return 0xFFFFFFFFu;
@@ -119,19 +119,19 @@ GT_FUNCTION(0x08C10214u, mColorObject_set_a, Word, (Game &game, Ptr<Object_08C10
 // Resets the index to -1 and stores the float argument.
 GT_FUNCTION(0x08C10228u, mColorObject_set_r, Word, (Game &game, Ptr<Object_08C10228> self, float value)) {
     self->f30 = 0xFFFFFFFFu;
-    self->f20 = value;
+    self->r = value;
     return 0xFFFFFFFFu;
 }
 
 GT_FUNCTION(0x08C10238u, mColorObject_set_g, Word, (Game &game, Ptr<Object_08C10238> self, float value)) {
-    const Ptr<Object_08C10238_member> member = address_of(self->f20);
+    const Ptr<Object_08C10238_member> member = address_of(self->r);
     member->f10 = 0xFFFFFFFFu;
     member->f4 = value;
     return 0xFFFFFFFFu;
 }
 
 GT_FUNCTION(0x08C1024Cu, mColorObject_set_b, Word, (Game &game, Ptr<Object_08C1024C> self, float value)) {
-    const Ptr<Object_08C1024C_member> member = address_of(self->f20);
+    const Ptr<Object_08C1024C_member> member = address_of(self->r);
     member->f10 = 0xFFFFFFFFu;
     member->f8 = value;
     return 0xFFFFFFFFu;
@@ -575,7 +575,7 @@ GT_FUNCTION(0x08C121C0u, func_08C121C0, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08C1227Cu, mColorFace_get_emission_alpha, Float, (Game &game, Ptr<Object_08C1227C> self)) {
-    return self->f13C;
+    return self->emission_alpha;
 }
 
 GT_FUNCTION(0x08C12284u, func_08C12284, Void, (Game &game, u32 at, Ptr<Object_08BF0C9C_1> last)) {

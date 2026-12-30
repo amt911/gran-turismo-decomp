@@ -149,7 +149,7 @@ GT_FUNCTION(0x08992008u, func_08992008, Word, (Game &game, Ptr<mSequenceActor> o
     const bool use_head = call_virtual(game, object, 0x1A4u, {object}).v0 != 0u;
     const Ptr<Object_08991E44_result> chosen = use_head ? Ptr<Object_08991E44_result>(object->f78.fC) : Ptr<Object_08991E44_result>(object->f78.f10);
     object->f9C = chosen;
-    const u32 value = object->f94;
+    const u32 value = object->loop_count;
     object->fA0 = value;
     return value;
 }

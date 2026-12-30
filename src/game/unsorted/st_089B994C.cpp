@@ -89,7 +89,7 @@ GT_FUNCTION(0x089BB87Cu, mNode_construct_returning_flags, Word, (Game &game, Ptr
     self->f4C = 0u;
     self->f50 = 0u;
     self->f54 = 0u;
-    get_global_reference(game, address_of(self->f58));
+    get_global_reference(game, address_of(self->alias_name));
     self->f5C = 0u;
     const u32 flags = self->f60 & ~((1u << 10) - 1u);
     self->f60 = flags;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x089BBB3Cu, mNode_destroy, Word, (Game &game, Ptr<mNode> self)) {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
         self->f38 = methods_08CB90F4;
-        Symbol_release(game, address_of(self->f58));
+        Symbol_release(game, address_of(self->alias_name));
         const u32 first = self->f40;
         if (first != 0u) gt_core_object_release_weak(game, first);
         const Ptr<Object_089BBB3C_second> second = self->f3C;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x089BBBB0u, mNode_destroy_and_free, Void, (Game &game, Ptr<mNode> s
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
         self->f38 = methods_08CB90F4;
-        Symbol_release(game, address_of(self->f58));
+        Symbol_release(game, address_of(self->alias_name));
         const u32 first = self->f40;
         if (first != 0u) gt_core_object_release_weak(game, first);
         const Ptr<Object_089BBB3C_second> second = self->f3C;

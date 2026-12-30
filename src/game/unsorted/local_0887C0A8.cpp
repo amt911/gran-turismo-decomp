@@ -175,9 +175,9 @@ GT_FUNCTION(0x0897B364u, mUpdateContext_construct_2, Word, (Game &game, Ptr<mUpd
     self->f1E0.f10 = 0xFFFFFFFFu;
     self->f200 = 0u;
     self->f201 = 0u;
-    self->f202 = 0u;
-    self->f203 = 0u;
-    self->f204 = 0u;
+    self->zoom_for_SD = 0u;
+    self->is_SD = 0u;
+    self->is_4x3 = 0u;
     return 0xFFFFFFFFu;
 }
 

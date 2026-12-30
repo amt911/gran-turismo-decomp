@@ -458,11 +458,11 @@ GT_FUNCTION(0x08BF5A64u, mRootWindow_get_navigate_sound, Word, (Game &, u32 self
 }
 
 GT_FUNCTION(0x08BF5A6Cu, mRootWindow_get_display_priority, Word, (Game &game, Ptr<Object_08BF5A6C> self)) {
-    return self->f134;
+    return self->display_priority;
 }
 
 GT_FUNCTION(0x08BF5A74u, mRootWindow_set_display_priority, Void, (Game &game, Ptr<Object_08BF5A74> self, u32 value)) {
-    self->f134 = value;
+    self->display_priority = value;
 }
 
 // Bit field of the word at self+0x138.
@@ -620,7 +620,7 @@ GT_FUNCTION(0x08BF6554u, Class_08CCE838_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08BF6590u, mRootWindow_set_navigate_sound, Word, (Game &game, Ptr<Object_08BF6590> self, Ptr<u32> a1)) {
-    return String_assign(game, address_of(self->f128), a1);
+    return String_assign(game, address_of(self->navigate_sound), a1);
 }
 
 GT_FUNCTION(0x08BF6DC0u, func_08BF6DC0, Word, (Game &game)) {

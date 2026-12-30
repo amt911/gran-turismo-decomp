@@ -213,7 +213,7 @@ GT_FUNCTION(0x089E50C0u, mIconBox_copy_from, Void, (Game &game, Ptr<mIconBox> se
     if (source == 0u) return;
     u32 values[9];
     for (u32 index = 0u; index < 9u; ++index) values[index] = word(game, source + 0x12Cu + index * 4u);
-    for (u32 index = 0u; index < 9u; ++index) self->f12C[index] = values[index];
+    for (u32 index = 0u; index < 9u; ++index) self->step_min[index] = values[index];
     u32 bit = source->fF0.f60;
     u32 flags = (self->f150 & ~1u) | (bit & 1u);
     self->f150 = flags;

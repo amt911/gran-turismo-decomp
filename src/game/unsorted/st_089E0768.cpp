@@ -142,7 +142,7 @@ GT_FUNCTION(0x089E0768u, draw_textured_quad_2, Void,
     sprite->f152 = bit_field(object->f1B0, 9u, 1u);
     Vector4_assign(game, sprite + 0x160u, object + 0x1C0u);
     sprite->f170 = object->f1E0;
-    const float field_1E4 = object->f1E4;
+    const float field_1E4 = object->tex_blur_y;
     sprite->f11C = texture;
     sprite->f174 = field_1E4;
 

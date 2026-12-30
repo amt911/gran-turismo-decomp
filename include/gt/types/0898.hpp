@@ -602,12 +602,12 @@ GT_STRUCT(Object_08988F2C, 0x0) {
 
 GT_STRUCT(Object_08988F34, 0x13c) {
     GT_STRUCT_BEGIN(Object_08988F34, 0x13c)
-    GT_MEMBER(float, f138, 0x138);
+    GT_MEMBER(float, shadow_distance, 0x138);
 };
 
 GT_STRUCT(Object_08988F3C, 0x13c) {
     GT_STRUCT_BEGIN(Object_08988F3C, 0x13c)
-    GT_MEMBER(u32, f138, 0x138);
+    GT_MEMBER(u32, shadow_distance, 0x138);
 };
 
 GT_STRUCT(Object_08988F44_answer, 0x184) {
@@ -703,7 +703,7 @@ GT_STRUCT(Object_089899A8_member, 0x14) {
 
 GT_STRUCT(Object_089899A8, 0x114) {
     GT_STRUCT_BEGIN(Object_089899A8, 0x114)
-    GT_MEMBER(Object_089899A8_member, f100, 0x100);
+    GT_MEMBER(Object_089899A8_member, text_color, 0x100);
 };
 
 GT_STRUCT(Object_089899A8_1, 0x14) {
@@ -896,7 +896,7 @@ GT_STRUCT(Object_0898CF64, 0x1e4) {
 
 GT_STRUCT(Object_0898D328, 0x1e8) {
     GT_STRUCT_BEGIN(Object_0898D328, 0x1e8)
-    GT_MEMBER(u32, f1E4, 0x1e4);
+    GT_MEMBER(u32, blend, 0x1e4);
 };
 
 GT_STRUCT(Object_0898D910_2, 0x2c) {

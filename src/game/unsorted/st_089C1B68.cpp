@@ -129,11 +129,11 @@ GT_FUNCTION(0x089C1B68u, mMoveActor_copy_from, Word, (Game &game, Ptr<mMoveActor
     const u32 flag_c9 = source->fC9;
     const u32 flag_ca = source->fCA;
     object->fC0 = 1.0f;
-    bits(object->fC4) = field_c4;
+    bits(object->ratio) = field_c4;
     object->fC8 = flag_c8;
-    object->fC9 = flag_c9;
-    object->fCA = flag_ca;
-    object->fCB = flag_cb;
+    object->repeat = flag_c9;
+    object->linear = flag_ca;
+    object->flip = flag_cb;
 
     object->fD0.w = -1.0f;
     object->fD0.x = 0.0f;

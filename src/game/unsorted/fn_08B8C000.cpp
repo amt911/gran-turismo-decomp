@@ -111,19 +111,19 @@ GT_FUNCTION(0x08B8C400u, func_08B8C400, Void, (Game &game, Ptr<u32> self)) {
 }
 
 GT_FUNCTION(0x08B8C42Cu, mRaceFadeActor_set_speed, Void, (Game &game, Ptr<Object_08B8C42C> self, float value)) {
-    self->f84 = std::bit_cast<u32>(value);
+    self->speed = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08B8C434u, mRaceFadeActor_get_speed, Float, (Game &game, Ptr<mRaceFadeActor> self)) {
-    return self->f84;
+    return self->speed;
 }
 
 GT_FUNCTION(0x08B8C43Cu, mRaceFadeActor_set_continuous, Void, (Game &game, Ptr<mRaceFadeActor> self, u32 value)) {
-    self->f80 = value;
+    self->continuous = value;
 }
 
 GT_FUNCTION(0x08B8C444u, mRaceFadeActor_get_continuous, Word, (Game &game, Ptr<mRaceFadeActor> self)) {
-    return self->f80;
+    return self->continuous;
 }
 
 GT_FUNCTION(0x08B8C44Cu, func_08B8C44C, Word, (Game &)) {

@@ -513,11 +513,11 @@ GT_FUNCTION(0x089C1C94u, mMoveActor_construct_2, Word, (Game &game, Ptr<mMoveAct
     self->fB0.z = 0.0f;
     self->fB0.w = 0.0f;
     self->fC0 = 1.0f;
-    self->fC4 = std::bit_cast<float>(0x3E99999Au);
-    self->fCB = 1u;
+    self->ratio = std::bit_cast<float>(0x3E99999Au);
+    self->flip = 1u;
     self->fC8 = 0u;
-    self->fC9 = 0u;
-    self->fCA = 0u;
+    self->repeat = 0u;
+    self->linear = 0u;
     self->fCC = 0.0f;
     self->fD0.w = -1.0f;
     self->fD0.y = 0.0f;
@@ -552,11 +552,11 @@ GT_FUNCTION(0x089C1D64u, mMoveActor_construct, Void, (Game &game, Ptr<mMoveActor
     block3->y = 0.0f;
     self->fA0 = 1.0f;
     self->fC0 = 1.0f;
-    self->fC4 = std::bit_cast<float>(0x3E99999Au);
+    self->ratio = std::bit_cast<float>(0x3E99999Au);
     self->fC8 = 0u;
-    self->fC9 = 0u;
-    self->fCA = 0u;
-    self->fCB = 1u;
+    self->repeat = 0u;
+    self->linear = 0u;
+    self->flip = 1u;
     block3->w = -1.0f;
     block3->z = -1.0f;
 }

@@ -211,7 +211,7 @@ GT_FUNCTION(0x089B0EACu, mRenderContext_construct, Void, (Game &game, Ptr<Object
     for (const u32 offset : {0x40u, 0x44u, 0x48u, 0x4Cu, 0x50u, 0x54u, 0x58u}) put(game, self + offset, 0u);
     self->f64 = 0u;  // the delay slot of the jal
     mRootTransition_new_object_for_2(game, address_of(self->f68), 0u);
-    self->f70 = 5u;
+    self->event_mask = 5u;
     put8(game, self + 0x6Eu, 1u);
     put8(game, self + 0x6Cu, 0u);
     put8(game, self + 0x6Du, 0u);
@@ -249,15 +249,15 @@ GT_FUNCTION(0x089B0EACu, mRenderContext_construct, Void, (Game &game, Ptr<Object
     self->f108 = 0u;
     self->f10C = 0u;
     self->f124 = 2u;
-    self->fF8 = 1u;
-    self->fF9 = 1u;
+    self->follow_cursor_x = 1u;
+    self->follow_cursor_y = 1u;
     self->f120 = 1u;
     self->fEC = 0u;
     self->fF0 = 0u;
     self->fF4 = 0u;
     self->fFA = 0u;
     self->fFB = 0u;
-    self->fFC = 0u;
+    self->cursor_visible = 0u;
     self->fFD = 0u;
     self->f114 = 0u;
     self->f118 = 0u;
@@ -312,7 +312,7 @@ GT_FUNCTION(0x089B1124u, mRenderContext_construct_2, Word, (Game &game, Ptr<Obje
     self->f64 = 0u;
     mRootTransition_new_object_for_2(game, address_of(self->f68), 0u);
 
-    self->f70 = 5u;
+    self->event_mask = 5u;
     put8(game, self + 0x6Eu, 1u);
     put8(game, self + 0x6Cu, 0u);
     put8(game, self + 0x6Du, 0u);
@@ -356,15 +356,15 @@ GT_FUNCTION(0x089B1124u, mRenderContext_construct_2, Word, (Game &game, Ptr<Obje
     self->f108 = 0u;
     self->f10C = 0u;
     self->f124 = 2u;
-    self->fF8 = 1u;
-    self->fF9 = 1u;
+    self->follow_cursor_x = 1u;
+    self->follow_cursor_y = 1u;
     self->f120 = 1u;
     self->fEC = 0u;
     self->fF0 = 0u;
     self->fF4 = 0u;
     self->fFA = 0u;
     self->fFB = 0u;
-    self->fFC = 0u;
+    self->cursor_visible = 0u;
     self->fFD = 0u;
     self->f114 = 0u;
     self->f118 = 0u;

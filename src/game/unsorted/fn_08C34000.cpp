@@ -482,11 +482,11 @@ GT_FUNCTION(0x08C36358u, sort_record_heap, Void, (Game &game, Ptr<Object_08C35F3
 }
 
 GT_FUNCTION(0x08C36B9Cu, hVoid_get_line, Word, (Game &game, Ptr<hVoid> self)) {
-    return self->f18;
+    return self->line;
 }
 
 GT_FUNCTION(0x08C36BA4u, hVoid_set_line, Void, (Game &game, Ptr<hVoid> self, u32 value)) {
-    self->f18 = value;
+    self->line = value;
 }
 
 GT_FUNCTION(0x08C36BACu, func_08C36BAC, Word, (Game &)) {

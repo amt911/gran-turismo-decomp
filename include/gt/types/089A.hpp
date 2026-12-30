@@ -662,9 +662,9 @@ GT_STRUCT(Object_089A8CA8, 0x190) {
     GT_MEMBER(u32, f64, 0x64);
     GT_MEMBER(u32, f68, 0x68);
     GT_MEMBER(u8, f6C, 0x6c);
-    GT_MEMBER(u8, f6D, 0x6d);
-    GT_MEMBER(u8, f6E, 0x6e);
-    GT_MEMBER(u32, f70, 0x70);
+    GT_MEMBER(u8, pause, 0x6d);
+    GT_MEMBER(u8, enable, 0x6e);
+    GT_MEMBER(u32, event_mask, 0x70);
     GT_MEMBER(u32, f74, 0x74);
     GT_MEMBER(u32, fA0, 0xa0);
     GT_MEMBER(u32, fA4, 0xa4);
@@ -680,11 +680,11 @@ GT_STRUCT(Object_089A8CA8, 0x190) {
     GT_MEMBER(u32, fEC, 0xec);
     GT_MEMBER(u32, fF0, 0xf0);
     GT_MEMBER(u32, fF4, 0xf4);
-    GT_MEMBER(u8, fF8, 0xf8);
-    GT_MEMBER(u8, fF9, 0xf9);
+    GT_MEMBER(u8, follow_cursor_x, 0xf8);
+    GT_MEMBER(u8, follow_cursor_y, 0xf9);
     GT_MEMBER(u8, fFA, 0xfa);
     GT_MEMBER(u8, fFB, 0xfb);
-    GT_MEMBER(u8, fFC, 0xfc);
+    GT_MEMBER(u8, cursor_visible, 0xfc);
     GT_MEMBER(u8, fFD, 0xfd);
     GT_MEMBER(u32, f108, 0x108);
     GT_MEMBER(u32, f10C, 0x10c);
@@ -1084,12 +1084,12 @@ GT_STRUCT(mBox, 0x120) {
 
 GT_STRUCT(mRenderContext, 0x180) {
     GT_STRUCT_BEGIN(mRenderContext, 0x180)
-    GT_MEMBER(u8, f6D, 0x6d);
-    GT_MEMBER(u8, f6E, 0x6e);
-    GT_MEMBER(u32, f70, 0x70);
+    GT_MEMBER(u8, pause, 0x6d);
+    GT_MEMBER(u8, enable, 0x6e);
+    GT_MEMBER(u32, event_mask, 0x70);
     GT_MEMBER(u32, fBC, 0xbc);
-    GT_MEMBER(u8, fF8, 0xf8);
-    GT_MEMBER(u8, fF9, 0xf9);
+    GT_MEMBER(u8, follow_cursor_x, 0xf8);
+    GT_MEMBER(u8, follow_cursor_y, 0xf9);
     GT_MEMBER(u32, f108, 0x108);
     GT_MEMBER(u32, f10C, 0x10c);
     GT_MEMBER(u8, f120, 0x120);
@@ -1107,10 +1107,10 @@ GT_STRUCT(mRootTransition, 0x3c) {
     GT_MEMBER(u32, f1C, 0x1c);
     GT_MEMBER(Ptr<Object_089A71C8_first>, f20, 0x20);
     GT_MEMBER(u32, f24, 0x24);
-    GT_MEMBER(u32, f28, 0x28);
-    GT_MEMBER(Ptr<Object_089A696C_2C>, f2C, 0x2c);
-    GT_MEMBER(u32, f30, 0x30);
-    GT_MEMBER(u32, f34, 0x34);
+    GT_MEMBER(u32, on_page_out_start, 0x28);
+    GT_MEMBER(Ptr<Object_089A696C_2C>, on_page_out_end, 0x2c);
+    GT_MEMBER(u32, on_page_in_start, 0x30);
+    GT_MEMBER(u32, on_page_in_end, 0x34);
     GT_MEMBER(u32, f38, 0x38);
 };
 

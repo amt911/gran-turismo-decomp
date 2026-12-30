@@ -106,7 +106,7 @@ GT_FUNCTION(0x089D9B88u, mInterpolator_set_time, Word, (Game &game, Ptr<Object_0
 
 // Stores the float f0 at a0 + 0x13C, then tail calls update_value_is_one_flag(a0).
 GT_FUNCTION(0x08A07614u, mColorFace_set_emission_alpha, Word, (Game &game, Ptr<Object_08A075E4> object, float value)) {
-    object->f130.fC = value;
+    object->emission_color.fC = value;
     return update_value_is_one_flag(game, object);
 }
 

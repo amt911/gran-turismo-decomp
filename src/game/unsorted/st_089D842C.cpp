@@ -151,7 +151,7 @@ GT_FUNCTION(0x089DE7D4u, mImageShape_construct, Void, (Game &game, Ptr<mImageSha
         entry->f8[0u] = 0u;
     }
     constexpr u32 kEmptyString = &g_08D74FDC;
-    object->f134 = kEmptyString;
+    object->image_path = kEmptyString;
     func_089E4BB8(game, object + 0x138u);
     func_089E4BB8(game, object + 0x13Cu);
 
@@ -178,9 +178,9 @@ GT_FUNCTION(0x089DE7D4u, mImageShape_construct, Void, (Game &game, Ptr<mImageSha
     third->f4 = 0u;
     third->f8 = 0u;
     object->f1B8 = 0u;
-    object->f1B0 = 0.0f;
+    object->shadow_dx = 0.0f;
     object->f1BC = 0u;
-    object->f1B4 = 0.0f;
+    object->shadow_dy = 0.0f;
 }
 
 // Texture-cell rectangle of a sprite sheet: clamps the column (+0x20A, count +0x208) and row (+0x20B, count +0x209), writes

@@ -19,7 +19,7 @@ using namespace structured;
 // Sets bit 4 of the word at self+0x1A0 to whether the floats at self+0x16C and self+0x18C are both 1.0f.
 // Returns the updated word.
 GT_FUNCTION(0x08A0761Cu, update_both_values_one_flag, Word, (Game &game, Ptr<Object_08A0761C> self)) {
-    const bool both = self->f160.fC == 1.0f && self->f180.fC == 1.0f;
+    const bool both = self->umbra_color.fC == 1.0f && self->penumbra_color.fC == 1.0f;
     const u32 flags = with_bit_field(self->f1A0, both ? 1u : 0u, 4u, 1u);
     self->f1A0 = flags;
     return flags;

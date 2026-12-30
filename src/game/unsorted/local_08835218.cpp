@@ -28,7 +28,7 @@ GT_FUNCTION(0x08835218u, mRaceFadeActor_advance, Word, (Game &game, Ptr<mRaceFad
     if (source == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885F068> channel = func_088294D0(game, source);
     const u32 mode = u8_at(game, effect + 0x81u);
-    const float time = effect->f84;
+    const float time = effect->speed;
     func_0885F068(game, channel, mode, time);
     const float progress = func_0885F07C(game, channel);
     const Ptr<Object_08808D54> target = effect->f78;

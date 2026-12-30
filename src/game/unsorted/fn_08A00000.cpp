@@ -650,7 +650,7 @@ GT_FUNCTION(0x08A02A24u, mComposite_construct, Void, (Game &game, Ptr<mComposite
         self->f0 = methods_08CB9A00;
         self->f38 = methods_08CB9C58;
         Class_08CCEF10_construct_2(game, address_of(self->fE8), pointer_cast<Object_08808D54>(self));
-        self->f104 = &g_08D74FDC;
+        self->mask_path = &g_08D74FDC;
         func_089E4C14(game, address_of(self->f108), &g_08CF6ED8);
         func_089E4C14(game, self + 0x10Cu, &g_08CF6ED8);
         const u32 flags = self->f110;
@@ -687,7 +687,7 @@ GT_FUNCTION(0x08A02B98u, mComposite_construct_2, Void, (Game &game, Ptr<mComposi
     self->f0 = methods_08CB9A00;
     self->f38 = methods_08CB9C58;
     (void)Class_08CCEF10_construct_2(game, address_of(self->fE8), pointer_cast<Object_08808D54>(self));
-    self->f104 = kEmptyString;
+    self->mask_path = kEmptyString;
     (void)func_089E4C14(game, address_of(self->f108), kLookupTable);
     (void)func_089E4C14(game, self + 0x10Cu, kLookupTable);
     put(game, self + 0x114u, 0u);
@@ -944,11 +944,11 @@ GT_FUNCTION(0x08A03B64u, mColorObject_construct, Void, (Game &game, Ptr<mColorOb
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBBE10;
-    const Ptr<Object_08A0ADE8> grid = address_of(self->f20);
+    const Ptr<Object_08A0ADE8> grid = address_of(self->r);
     grid->fC = float_of(0x3F800000u);
     grid->f8 = float_of(0x3F800000u);
     grid->f4 = float_of(0x3F800000u);
-    self->f20.f0 = float_of(0x3F800000u);
+    self->r.f0 = float_of(0x3F800000u);
     grid->f10 = 0xFFFFFFFFu;
 }
 

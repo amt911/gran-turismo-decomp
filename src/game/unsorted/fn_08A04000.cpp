@@ -739,7 +739,7 @@ GT_FUNCTION(0x08A06ED0u, func_08A06ED0, Word, (Game &game, Ptr<Object_08A06ED0> 
 GT_FUNCTION(0x08A06F7Cu, mColorFace_set_face_color, Word, (Game &game, Ptr<mColorFace> self, Ptr<Object_089F7BD4_1> source)) {
     {
         GT_FRAME(0x10u);
-        (void)func_089FB570(game, address_of(self->f10C), source);
+        (void)func_089FB570(game, address_of(self->face_color), source);
     }
     return update_all_levels_full_flag(game, self);
 }
@@ -809,7 +809,7 @@ GT_FUNCTION(0x08A0758Cu, mColorFace_get_clamped_element_level, Float, (Game &gam
 GT_FUNCTION(0x08A07660u, mColorFace_set_penumbra_color, Word, (Game &game, Ptr<Object_08A0761C> self, Ptr<Object_08A07660_1> source)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A07660_target> target = address_of(self->f180);
+        const Ptr<Object_08A07660_target> target = address_of(self->penumbra_color);
         if (target != source) {
             Vector4_assign(game, target, source);
             target->f10 = source->f10;

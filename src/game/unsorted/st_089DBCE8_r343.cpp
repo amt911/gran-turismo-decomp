@@ -63,7 +63,7 @@ GT_FUNCTION(0x089DBCE8u, mImageShape_destroy, Word, (Game &game, Ptr<mImageShape
     self->f38 = methods_08CBC970;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
-    const u32 text = self->f134;
+    const u32 text = self->image_path;
     const u32 header = text - 0xCu;
     // The shared empty string is left alone.
     if (header != &g_08D74FD0 && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {

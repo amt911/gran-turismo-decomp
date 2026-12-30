@@ -434,7 +434,7 @@ GT_FUNCTION(0x089E20D0u, mImageFace_construct_2, Void, (Game &game, Ptr<mImageFa
     self->f1B0 = ((flags & ~0x38u) | 70u) & ~0x380u;
     self->f1A4 = kEmptyString;
     self->f1A8 = kEmptyString;
-    self->f1C0 = 0u;
+    self->tex_env_color = 0u;
     self->f1D0 = 0xFFFFFFFFu;
     self->f1CC = 1.0f;
     for (const u32 at : {452u, 456u, 480u, 484u}) put(game, self + at, 0u);

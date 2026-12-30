@@ -135,6 +135,12 @@ says when it read that one (`a second one chose it among three`) and how sure th
 **They say what the code does, and not that the game calls it so.** A name with a doubt is changed in the table. Left out: what the model called a guess, a name without a class that more than three functions
 would have, and the constructors and destructors of nobody knows what.
 
+### The fields that the game itself names (`tools/field_names.py`)
+
+A function that the game registers as the one that loads, reads or writes an attribute says which field it is, when the value comes from one field of the object or goes there: `self->scale_x`. The tool writes
+`field` lines in `config/types_by_hand.tsv`, with the functions that say it, for the structs of the class and of its children (`tools.classes --join` joins the structs of a class first). A flag inside a
+word, a field of a part, and a value that is looked up on the way (`operation_type_name` keeps a number) give no name. `--write` also changes the sources, where the compiler misses the old name.
+
 ### Giving a function a name (`config/names.tsv`)
 
 One line for each: address, name, class (`-` for none), kind and evidence. Three kinds, always counted apart: `game` (a text or a table of the program says it), `library`

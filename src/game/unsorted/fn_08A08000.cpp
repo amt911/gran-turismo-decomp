@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A087ACu, MColorFace_setColor, Void, (Game &game, u32, u32 color_
 GT_FUNCTION(0x08A0888Cu, mColorFace_set_emission_color, Word, (Game &game, Ptr<Object_08A075E4> self, Ptr<Object_08A0888C_1> source)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A0888C_target> target = address_of(self->f130);
+        const Ptr<Object_08A0888C_target> target = address_of(self->emission_color);
         if (target != source) {
             Vector4_assign(game, target, source);
             target->f10 = source->f10;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A0888Cu, mColorFace_set_emission_color, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x08A088E0u, mColorFace_set_umbra_color, Word, (Game &game, Ptr<Object_08A0761C> self, Ptr<Object_08A088E0_1> source)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A088E0_target> target = address_of(self->f160);
+        const Ptr<Object_08A088E0_target> target = address_of(self->umbra_color);
         if (target != source) {
             Vector4_assign(game, target, source);
             target->f10 = source->f10;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A08C20u, mColorFace_construct_2, Void, (Game &game, Ptr<Object_0
         self->f0 = methods_08CBC288;
         self->f38 = methods_08CBC4C0;
         for (const u32 at : {240u, 236u, 252u, 248u, 232u, 244u, 256u, 264u, 260u}) put(game, self + at, 0u);
-        (void)construct_with_default_record_2(game, address_of(self->f10C));
+        (void)construct_with_default_record_2(game, address_of(self->face_color));
     }
     const u32 one = std::bit_cast<u32>(1.0f);
     const u32 half = std::bit_cast<u32>(0.5f);
@@ -552,7 +552,7 @@ GT_FUNCTION(0x08A09F84u, mColorFace_copy_from, Void, (Game &game, Ptr<Object_089
         (void)assign_float_vector(game, address_of(self->fF4), other + 244u);
         (void)assign_vector_4(game, address_of(self->f100), other + 256u);
     }
-    (void)func_089FB570(game, address_of(self->f10C), other + 268u);
+    (void)func_089FB570(game, address_of(self->face_color), other + 268u);
     const auto copy_block = [&](u32 at) {
         if (self == other) return;
         (void)Vector4_assign(game, self + at, other + at);

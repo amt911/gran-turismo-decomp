@@ -144,7 +144,7 @@ GT_FUNCTION(0x0899B7F8u, mScrollArea_load_inner_pad_bottom, Word, (Game &game, P
     put(game, frame.at(8u), methods_08CCD990);
     release_string_063(game.rt, game.ctx, name, frame.at(0u));
     const u32 result = static_cast<u32>(s16_at(game, frame.at(4u)));
-    self->f126 = result;
+    self->inner_pad_bottom = result;
     return result;
 }
 

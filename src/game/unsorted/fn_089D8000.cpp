@@ -84,7 +84,7 @@ GT_FUNCTION(0x089D8410u, mInterpolator_get_end_delay, Float, (Game &game, Ptr<Ob
 }
 
 GT_FUNCTION(0x089D846Cu, mInterpolator_set_use_sync_timer, Void, (Game &game, Ptr<Object_089D846C> self, u32 value)) {
-    self->f8D = value;
+    self->use_sync_timer = value;
 }
 
 // Registers the two classes and seven members when phase is 1 and magic is 0xFFFF; otherwise returns 1 or 0xFFFF.
@@ -118,15 +118,15 @@ GT_FUNCTION(0x089D84E8u, mInterpolator_enlist_class, Word, (Game &game, u32 phas
 // mInterpolator_update_total_length(this): +0x9C = +0x84 + +0x88 plus, for each of the virtual +0x1C8 parts, the three floats
 // +0xC..+0x14 of virtual +0x1D4(i); then virtual +0x19C.
 GT_FUNCTION(0x089D8738u, mInterpolator_update_total_length, Void, (Game &game, Ptr<Object_089D8738> self)) {
-    self->f9C = self->f84 + self->f88;
+    self->total_time = self->f84 + self->f88;
     {
         GT_FRAME(0x20u);
         const auto count = static_cast<s32>(call_pointer(game, self->f0->f1C8, {self}).v0);
         for (s32 i = 0; i < count; ++i) {
-            const float total = self->f9C;
+            const float total = self->total_time;
             const Ptr<Object_089D8738_part> part = call_pointer(game, self->f0->f1D4, {self, static_cast<u32>(i)}).v0;
             const float sum = part->fC + part->f10 + part->f14;
-            self->f9C = total + sum;
+            self->total_time = total + sum;
         }
     }
     call_slot(game, self, 0x19Cu, {self});
@@ -174,7 +174,7 @@ GT_FUNCTION(0x089D8974u, mInterpolator_copy_from, Void, (Game &game, Ptr<mInterp
         GT_FRAME(0x10u);
         mActor_copy_from(game, pointer_cast<mActor>(self), other);
         if (other == 0u) return;
-        (void)String_assign(game, address_of(self->f78), address_of(other->f78));
+        (void)String_assign(game, address_of(self->attribute_name), address_of(other->f78));
     }
     put8(game, self + 0x8Du, other->f8D);
     for (u32 offset = 0x7Cu; offset < 0x8Cu; offset += 4u) put(game, self + offset, word(game, other + offset));
@@ -231,7 +231,7 @@ GT_FUNCTION(0x089D8C20u, mInterpolator_destroy_and_free, Void, (Game &game, Ptr<
     self->f0 = methods_08CBCDE0;
     self->f38 = methods_08CBCFCC;
     {
-        const u32 block = self->f78;
+        const u32 block = self->attribute_name;
         const u32 inner = block - 0xCu;
         if (inner != &g_08D74FD0) {
             const u32 reference = exchange_and_add(game, block - 4u, 0xFFFFFFFFu);
@@ -248,10 +248,10 @@ GT_FUNCTION(0x089D8DB0u, mInterpolator_construct, Word, (Game &game, Ptr<mInterp
     mActor_construct(game, pointer_cast<mActor>(self));
     self->f0 = methods_08CBCDE0;
     self->f38 = methods_08CBCFCC;
-    self->f78 = &g_08D74FDC;
+    self->attribute_name = &g_08D74FDC;
     put(game, self + 0xA4u, 0u);
     self->f7C = 0u;
-    self->f80 = 0u;
+    self->loop_count = 0u;
     put(game, self + 0x84u, 0u);
     put(game, self + 0x88u, 0u);
     put8(game, self + 0x8Cu, 0u);
@@ -274,7 +274,7 @@ GT_FUNCTION(0x089D8E2Cu, mInterpolator_construct_2, Void, (Game &game, Ptr<mInte
     }
     self->f0 = methods_08CBCDE0;
     self->f38 = methods_08CBCFCC;
-    self->f78 = kEmptyString;
+    self->attribute_name = kEmptyString;
     put(game, self + 0xA4u, 0u);
     for (u32 offset = 0x7Cu; offset < 0x8Cu; offset += 4u) put(game, self + offset, 0u);
     put8(game, self + 0x8Cu, 0u);
@@ -842,7 +842,7 @@ GT_FUNCTION(0x089DBB68u, mImageShape_destroy_and_free, Void, (Game &game, Ptr<mI
     self->f38 = methods_08CBC970;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
-    const u32 data = self->f134;
+    const u32 data = self->image_path;
     if (data - 0xCu != &g_08D74FD0) {
         if (s32(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, data - 0xCu);
     }

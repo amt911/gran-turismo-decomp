@@ -157,8 +157,8 @@ GT_FUNCTION(0x089D4968u, mListBox_load_magnify_ratio, Void, (Game &game, Ptr<Obj
         }
     }
     const float value = local_4;
-    self->f138 = value;
-    self->f13C = value;
+    self->h_magnify = value;
+    self->v_magnify = value;
 }
 
 // Advances the position self+0xA0 toward the wanted position (a1): getter 0x089A8DFC or float(self+0x90) + 0x089A8E8C when byte

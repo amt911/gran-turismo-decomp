@@ -66,19 +66,19 @@ GT_FUNCTION(0x08C0453Cu, mInterpolator_get_attribute_name, Word, (Game &, u32 se
 }
 
 GT_FUNCTION(0x08C04544u, mInterpolator_get_loop_count, Word, (Game &game, Ptr<mInterpolator> self)) {
-    return self->f80;
+    return self->loop_count;
 }
 
 GT_FUNCTION(0x08C0454Cu, mInterpolator_set_loop_count, Void, (Game &game, Ptr<mInterpolator> self, u32 value)) {
-    self->f80 = value;
+    self->loop_count = value;
 }
 
 GT_FUNCTION(0x08C04554u, mInterpolator_get_use_sync_timer, Word, (Game &game, Ptr<Object_08C04554> self)) {
-    return self->f8D;
+    return self->use_sync_timer;
 }
 
 GT_FUNCTION(0x08C0455Cu, mInterpolator_get_total_time, Float, (Game &game, Ptr<Object_08C0455C> self)) {
-    return self->f9C;
+    return self->total_time;
 }
 
 GT_FUNCTION(0x08C04564u, mInterpolator_get_time, Float, (Game &game, Ptr<Object_08C04564> self)) {
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08C04564u, mInterpolator_get_time, Float, (Game &game, Ptr<Object_
 // Difference of the floats at +0x9C and +0x90.
 GT_FUNCTION(0x08C0456Cu, mInterpolator_get_ramain_time, Float, (Game &game, Ptr<Object_08C0456C> self)) {
     const float low = self->f90;
-    const float high = self->f9C;
+    const float high = self->total_time;
     return high - low;
 }
 
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08C04640u, func_08C04640, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C046E0u, mInterpolator_set_attribute_name, Word, (Game &game, Ptr<mInterpolator> self, Ptr<u32> a1)) {
-    return String_assign(game, address_of(self->f78), a1);
+    return String_assign(game, address_of(self->attribute_name), a1);
 }
 
 GT_FUNCTION(0x08C046E8u, get_first_two_words, DoubleWord, (Game &game, Ptr<Object_08C046E8> self)) {
@@ -400,19 +400,19 @@ GT_FUNCTION(0x08C06404u, mImageShape_set_has_shadow, Word, (Game &game, Ptr<mIma
 }
 
 GT_FUNCTION(0x08C06418u, mImageShape_get_shadow_dx, Float, (Game &game, Ptr<mImageShape> self)) {
-    return self->f1B0;
+    return self->shadow_dx;
 }
 
 GT_FUNCTION(0x08C06420u, mImageShape_set_shadow_dx, Void, (Game &game, Ptr<Object_08C06420> self, float value)) {
-    self->f1B0 = std::bit_cast<u32>(value);
+    self->shadow_dx = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C06428u, mImageShape_get_shadow_dy, Float, (Game &game, Ptr<mImageShape> self)) {
-    return self->f1B4;
+    return self->shadow_dy;
 }
 
 GT_FUNCTION(0x08C06430u, mImageShape_set_shadow_dy, Void, (Game &game, Ptr<Object_08C06430> self, float value)) {
-    self->f1B4 = std::bit_cast<u32>(value);
+    self->shadow_dy = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C06438u, func_08C06438, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
@@ -632,11 +632,11 @@ GT_FUNCTION(0x08C07FD0u, mImageFace_set_tex_blur_x, Void, (Game &game, Ptr<mImag
 }
 
 GT_FUNCTION(0x08C07FD8u, mImageFace_get_tex_blur_y, Float, (Game &game, Ptr<Object_08C07FD8> self)) {
-    return self->f1E4;
+    return self->tex_blur_y;
 }
 
 GT_FUNCTION(0x08C07FE0u, mImageFace_set_tex_blur_y, Void, (Game &game, Ptr<mImageFace> self, float value)) {
-    self->f1E4 = std::bit_cast<u32>(value);
+    self->tex_blur_y = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C07FE8u, func_08C07FE8, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {

@@ -42,11 +42,11 @@ GT_FUNCTION(0x089F61A0u, mFadeActor_construct, Void, (Game &game, Ptr<mFadeActor
     object->f78 = 0u;
     object->f7C = 0.0f;
     object->f84 = 0.0f;
-    object->f8C = 0.0f;
-    object->f90 = 0.0f;
-    object->f94 = 0.0f;
+    object->slope = 0.0f;
+    object->src_over = 0.0f;
+    object->dest_over = 0.0f;
     object->f98 = 0u;
-    object->f99 = 0u;
+    object->repeat = 0u;
 }
 
 // Sets up the vector in a0 with a 0x20-byte block: 0x08BE6028 fills one element from four 1.0 floats and the word -1.
@@ -145,7 +145,7 @@ GT_FUNCTION(0x089FF1C0u, mCompositeActor_construct_2, Word, (Game &game, Ptr<mCo
     object->f0 = methods_08CC73A8;
     object->f38 = methods_08CC7588;
     Class_08CCEF10_construct_2(game, address_of(object->f78), pointer_cast<Object_08808D54>(object));
-    object->f94 = 1u;
+    object->loop_count = 1u;
     object->f98 = 0u;
     return 1u;
 }
@@ -207,11 +207,11 @@ GT_FUNCTION(0x08A03D58u, mColorObject_construct_3, Word, (Game &game, Ptr<mColor
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CBBE10;
-    object->f20.fC = 1.0f;
-    object->f20.f8 = 1.0f;
-    object->f20.f4 = 1.0f;
-    object->f20.f0 = 1.0f;
-    object->f20.f10 = 0xFFFFFFFFu;
+    object->r.fC = 1.0f;
+    object->r.f8 = 1.0f;
+    object->r.f4 = 1.0f;
+    object->r.f0 = 1.0f;
+    object->r.f10 = 0xFFFFFFFFu;
     return 0xFFFFFFFFu;
 }
 

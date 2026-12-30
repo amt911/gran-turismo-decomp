@@ -160,12 +160,12 @@ GT_FUNCTION(0x0899A984u, mScrollArea_construct_2, Word, (Game &game, Ptr<mScroll
     mScrollable_construct_2(game, pointer_cast<mScrollable>(self));
     self->f0 = methods_08CC9138;
     self->f38 = methods_08CC9390;
-    self->f12A = 0u;
-    self->f120 = 0u;
-    self->f122 = 0u;
-    self->f124 = 0u;
-    self->f126 = 0u;
-    self->f128 = 0u;
+    self->v_scacing = 0u;
+    self->inner_pad_left = 0u;
+    self->inner_pad_right = 0u;
+    self->inner_pad_top = 0u;
+    self->inner_pad_bottom = 0u;
+    self->h_scacing = 0u;
     return methods_08CC9138;
 }
 

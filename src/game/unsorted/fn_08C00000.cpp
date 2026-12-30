@@ -341,70 +341,70 @@ GT_FUNCTION(0x08C02274u, func_08C02274, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C0227Cu, mListBox_get_step_min, Word, (Game &game, Ptr<Object_08C0227C> self)) {
-    return self->f12C;
+    return self->step_min;
 }
 
 GT_FUNCTION(0x08C02284u, mListBox_set_step_min, Void, (Game &game, Ptr<Object_08C02284> self, u32 value)) {
-    self->f12C = value;
+    self->step_min = value;
 }
 
 GT_FUNCTION(0x08C0228Cu, mListBox_get_step_max, Word, (Game &game, Ptr<Object_08C0228C> self)) {
-    return self->f130;
+    return self->step_max;
 }
 
 GT_FUNCTION(0x08C02294u, mListBox_set_step_max, Void, (Game &game, Ptr<Object_08C02294> self, u32 value)) {
-    self->f130 = value;
+    self->step_max = value;
 }
 
 GT_FUNCTION(0x08C0229Cu, mListBox_get_interpolate_ratio, Float, (Game &game, Ptr<Object_08C0229C> self)) {
-    return self->f134;
+    return self->interpolate_ratio;
 }
 
 GT_FUNCTION(0x08C022A4u, mListBox_set_interpolate_ratio, Void, (Game &game, Ptr<Object_08C022A4> self, float value)) {
-    self->f134 = std::bit_cast<u32>(value);
+    self->interpolate_ratio = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C022ACu, mListBox_get_h_magnify, Float, (Game &game, Ptr<Object_08C022AC> self)) {
-    return self->f138;
+    return self->h_magnify;
 }
 
 GT_FUNCTION(0x08C022B4u, mListBox_set_h_magnify, Void, (Game &game, Ptr<Object_08C022B4> self, float value)) {
-    self->f138 = std::bit_cast<u32>(value);
+    self->h_magnify = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C022BCu, mListBox_get_v_magnify, Float, (Game &game, Ptr<Object_08C022BC> self)) {
-    return self->f13C;
+    return self->v_magnify;
 }
 
 GT_FUNCTION(0x08C022C4u, mListBox_set_v_magnify, Void, (Game &game, Ptr<Object_08C022C4> self, float value)) {
-    self->f13C = std::bit_cast<u32>(value);
+    self->v_magnify = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C022CCu, mListBox_get_scroll_point, Float, (Game &game, Ptr<Object_08C022CC> self)) {
-    return self->f140;
+    return self->scroll_point;
 }
 
 // mWidget_set_opacity with other constants:
 GT_FUNCTION(0x08C022D4u, mListBox_set_scroll_point, Void, (Game &game, Ptr<Object_08C022D4> self, float x)) {
     if (x < 0.0f) x = 0.0f;
     else if (1.0f < x) x = 1.0f;
-    self->f140 = std::bit_cast<u32>(x);
+    self->scroll_point = std::bit_cast<u32>(x);
 }
 
 GT_FUNCTION(0x08C02310u, mListBox_get_x_alignment, Float, (Game &game, Ptr<Object_08C02310> self)) {
-    return self->f144;
+    return self->x_alignment;
 }
 
 GT_FUNCTION(0x08C02318u, mListBox_set_x_alignment, Void, (Game &game, Ptr<Object_08C02318> self, float value)) {
-    self->f144 = std::bit_cast<u32>(value);
+    self->x_alignment = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C02320u, mListBox_get_y_alignment, Float, (Game &game, Ptr<Object_08C02320> self)) {
-    return self->f148;
+    return self->y_alignment;
 }
 
 GT_FUNCTION(0x08C02328u, mListBox_set_y_alignment, Void, (Game &game, Ptr<Object_08C02328> self, float value)) {
-    self->f148 = std::bit_cast<u32>(value);
+    self->y_alignment = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C02330u, mListBox_get_focus_active, Word, (Game &game, Ptr<Object_08C02330> self)) {
@@ -481,11 +481,11 @@ GT_FUNCTION(0x08C023DCu, mListBox_set_linear_interpolate, Word, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08C023F0u, mListBox_get_drag_index, Word, (Game &game, Ptr<Object_08C023F0> self)) {
-    return self->f1A0;
+    return self->drag_index;
 }
 
 GT_FUNCTION(0x08C023F8u, mListBox_set_drag_index, Void, (Game &game, Ptr<Object_08C023F8> self, u32 value)) {
-    self->f1A0 = value;
+    self->drag_index = value;
 }
 
 GT_FUNCTION(0x08C02400u, func_08C02400, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {

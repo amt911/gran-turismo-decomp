@@ -158,27 +158,27 @@ GT_FUNCTION(0x08BDB0C4u, func_08BDB0C4, Word, (Game &game, Ptr<Object_08BDAFB4> 
 }
 
 GT_FUNCTION(0x08BF340Cu, mScrollArea_get_inner_pad_left, Word, (Game &game, Ptr<mScrollArea> self)) {
-    return sext(self->f120, 16u);
+    return sext(self->inner_pad_left, 16u);
 }
 
 GT_FUNCTION(0x08BF341Cu, mScrollArea_get_inner_pad_right, Word, (Game &game, Ptr<mScrollArea> self)) {
-    return sext(self->f122, 16u);
+    return sext(self->inner_pad_right, 16u);
 }
 
 GT_FUNCTION(0x08BF342Cu, mScrollArea_get_inner_pad_top, Word, (Game &game, Ptr<mScrollArea> self)) {
-    return sext(self->f124, 16u);
+    return sext(self->inner_pad_top, 16u);
 }
 
 GT_FUNCTION(0x08BF343Cu, mScrollArea_get_inner_pad_bottom, Word, (Game &game, Ptr<mScrollArea> self)) {
-    return sext(self->f126, 16u);
+    return sext(self->inner_pad_bottom, 16u);
 }
 
 GT_FUNCTION(0x08BF344Cu, mScrollArea_get_h_scacing, Word, (Game &game, Ptr<mScrollArea> self)) {
-    return sext(self->f128, 16u);
+    return sext(self->h_scacing, 16u);
 }
 
 GT_FUNCTION(0x08BF345Cu, mScrollArea_get_v_scacing, Word, (Game &game, Ptr<mScrollArea> self)) {
-    return sext(self->f12A, 16u);
+    return sext(self->v_scacing, 16u);
 }
 
 GT_FUNCTION(0x08C1ADA0u, func_08C1ADA0, Word, (Game &game, Ptr<Object_08C1ADA0> self)) {

@@ -236,7 +236,7 @@ GT_FUNCTION(0x089D64B8u, mKeyEvent_register_members, Word, (Game &game, Ptr<Obje
 // one) and runs the base destructor 0x08A101F8.
 GT_FUNCTION(0x089D8CB0u, mInterpolator_destroy, Word, (Game &game, Ptr<mInterpolator> object)) {
     GT_FRAME(0x20u);
-    const u32 data = object->f78;
+    const u32 data = object->attribute_name;
     object->f0 = methods_08CBCDE0;
     const u32 header = data - 0xCu;
     object->f38 = methods_08CBCFCC;
@@ -274,14 +274,14 @@ GT_FUNCTION(0x089DB454u, reload_image_from_name, Word, (Game &game, Ptr<mImageSh
     GT_FRAME(0x30u);
     gt_libc_page_heap_heap_lock(game, &g_08CF5428);
     if (force != 0u || object->f13C == 0u) {
-        const u32 text = object->f134;
+        const u32 text = object->image_path;
         const u32 length = word(game, text - 0xCu);
         const Ptr<u32> target = object + 0x13Cu;
         if (length != 0u) {
             GT_LOCAL(u32, built, 4u);
             const Ptr<Object_089A41A8> made = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(object));
             const u32 flags = word(game, object + 0x140u);
-            get_or_create_value_object(game, &built, made, address_of(object->f134), bit_field(flags, 2u, 1u), bit_field(flags, 1u, 1u), flags & 1u);
+            get_or_create_value_object(game, &built, made, address_of(object->image_path), bit_field(flags, 2u, 1u), bit_field(flags, 1u, 1u), flags & 1u);
             if (target != address_of(built)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(target), built);
             gt_core_holder_destroy(game, &built);
         } else {

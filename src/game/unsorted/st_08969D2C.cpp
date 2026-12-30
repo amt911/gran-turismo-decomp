@@ -113,27 +113,27 @@ GT_FUNCTION(0x0896A35Cu, get_rectangle_by_mode, Word, (Game &game, Ptr<Object_08
     const u32 mode = func_08965BD4(game, pointer_cast<Object_08808D54>(node));
     if (mode == 2u) {
         result = 3u;
-        if (x != 0u) *x = node->f70;
-        if (y != 0u) *y = node->f74;
-        if (width != 0u) *width = node->f78;
-        if (height != 0u) *height = node->f7C;
+        if (x != 0u) *x = node->x;
+        if (y != 0u) *y = node->y;
+        if (width != 0u) *width = node->width;
+        if (height != 0u) *height = node->height;
     } else if (mode == 3u) {
         bits(local_0) = 0u;
         bits(local_4) = 0u;
         const u32 parent = func_08965BE0(game, node); result = parent;
         if (parent != 0u) result = get_screen_box(game, parent, &local_0, &local_4, 0u, 0u);
-        if (x != 0u) *x = node->f70 - local_0;
-        if (y != 0u) *y = node->f74 - local_4;
-        if (width != 0u) *width = node->f78;
-        if (height != 0u) *height = node->f7C;
+        if (x != 0u) *x = node->x - local_0;
+        if (y != 0u) *y = node->y - local_4;
+        if (width != 0u) *width = node->width;
+        if (height != 0u) *height = node->height;
     } else if (mode == 1u) {
         const u32 parent = func_08965BE0(game, node); result = parent;
         if (parent == 0u) return result;
         result = get_rectangle_by_mode(game, parent, 0u, 0u, &local_4, &local_0);
-        if (x != 0u) *x = psp_mul(node->f70, local_4);
-        if (y != 0u) *y = psp_mul(node->f74, local_0);
-        if (width != 0u) *width = psp_mul(node->f78, local_4);
-        if (height != 0u) *height = psp_mul(node->f7C, local_0);
+        if (x != 0u) *x = psp_mul(node->x, local_4);
+        if (y != 0u) *y = psp_mul(node->y, local_0);
+        if (width != 0u) *width = psp_mul(node->width, local_4);
+        if (height != 0u) *height = psp_mul(node->height, local_0);
     } else {
         return 1u;
     }

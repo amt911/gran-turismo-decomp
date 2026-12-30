@@ -159,7 +159,7 @@ GT_FUNCTION(0x08835550u, mRaceFadeActor_construct, Void, (Game &game, Ptr<mRaceF
     object->f38 = methods_08CBDFB4;
     object->f78 = 0u;
     func_08829680(game, address_of(object->f7C), &g_08CF6ED8);
-    object->f84 = 4.0f;
+    object->speed = 4.0f;
     put8(game, object + 0x80u, 0u);
     put8(game, object + 0x81u, 0u);
 }

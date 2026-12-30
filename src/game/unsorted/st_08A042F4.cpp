@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A08A38u, mColorFace_destroy, Word, (Game &game, Ptr<Object_089E1
     GT_FRAME(0x20u);
     object->f0 = methods_08CBC288;
     object->f38 = methods_08CBC4C0;
-    destroy_range_and_free(game, address_of(object->f10C));
+    destroy_range_and_free(game, address_of(object->face_color));
 
     func_08C12060(game, object->f100.f0, object->f100.f4);
     const u32 buffer = object->f100.f0;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A08D14u, mColorFace_construct, Void, (Game &game, Ptr<Object_089
     object->f100.f0 = 0u;
     object->f100.f8 = 0u;
     object->f100.f4 = 0u;
-    construct_with_default_record_2(game, address_of(object->f10C));
+    construct_with_default_record_2(game, address_of(object->face_color));
 
     put(game, object + 0x11Cu, 0u);
     put(game, object + 0x120u, 0u);
@@ -150,12 +150,12 @@ GT_FUNCTION(0x08A08D14u, mColorFace_construct, Void, (Game &game, Ptr<Object_089
     object->f150 = 0u;
     object->f154 = 0u;
     object->f158 = 0u;
-    object->f160 = 0.5f;
+    object->umbra_color = 0.5f;
     object->f168 = 0.5f;
     object->f16C = 1.0f;
     object->f170 = 0xFFFFFFFFu;
     object->f164 = 0.5f;
-    object->f180 = 0u;
+    object->penumbra_color = 0u;
     object->f190 = 0xFFFFFFFFu;
     object->f184 = 0u;
     object->f188 = 0u;

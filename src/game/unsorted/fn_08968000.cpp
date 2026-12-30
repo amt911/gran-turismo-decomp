@@ -30,7 +30,7 @@ using namespace structured;
 // mWidget_set_rotate with other constants:
 GT_FUNCTION(0x08968544u, mWidget_set_center_x, Word, (Game &game, Ptr<Object_08968544> self, float value)) {
     const u32 flags = self->fE0 | 0x100000u;
-    self->fA4 = std::bit_cast<u32>(value);
+    self->center_x = std::bit_cast<u32>(value);
     self->fE0 = flags;
     return flags;
 }
@@ -38,28 +38,28 @@ GT_FUNCTION(0x08968544u, mWidget_set_center_x, Word, (Game &game, Ptr<Object_089
 // mWidget_set_center_y / mWidget_set_rotate(this, x): stores x at +0xA8 / +0xC4 and sets bit 20 of +0xE0.
 GT_FUNCTION(0x0896855Cu, mWidget_set_center_y, Word, (Game &game, Ptr<Object_0896855C> self, float value)) {
     const u32 flags = self->fE0 | 0x100000u;
-    self->fA8 = std::bit_cast<u32>(value);
+    self->center_y = std::bit_cast<u32>(value);
     self->fE0 = flags;
     return flags;
 }
 
 GT_FUNCTION(0x08968574u, mWidget_set_skew_x, Word, (Game &game, Ptr<mWidget> self, float value)) {
     const u32 flags = self->fE0 | 0x100000u;
-    self->fAC = std::bit_cast<u32>(value);
+    self->skew_x = std::bit_cast<u32>(value);
     self->fE0 = flags;
     return flags;
 }
 
 GT_FUNCTION(0x0896858Cu, mWidget_set_skew_y, Word, (Game &game, Ptr<mWidget> self, float value)) {
     const u32 flags = self->fE0 | 0x100000u;
-    self->fB0 = std::bit_cast<u32>(value);
+    self->skew_y = std::bit_cast<u32>(value);
     self->fE0 = flags;
     return flags;
 }
 
 GT_FUNCTION(0x089685A4u, mWidget_set_scale_x, Word, (Game &game, Ptr<Object_089685A4> self, float value)) {
     const u32 flags = self->fE0 | 0x100000u;
-    self->fB4 = std::bit_cast<u32>(value);
+    self->scale_x = std::bit_cast<u32>(value);
     self->fE0 = flags;
     return flags;
 }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x089685BCu, mWidget_set_scale_y, Word, (Game &game, Ptr<Object_0880
 
 GT_FUNCTION(0x089685D4u, mWidget_set_translate_x, Word, (Game &game, Ptr<mWidget> self, float value)) {
     const u32 flags = self->fE0 | 0x100000u;
-    self->fBC = std::bit_cast<u32>(value);
+    self->translate_x = std::bit_cast<u32>(value);
     self->fE0 = flags;
     return flags;
 }
@@ -87,23 +87,23 @@ GT_FUNCTION(0x089685ECu, mWidget_set_translate_y, Word, (Game &game, Ptr<mWidget
 }
 
 GT_FUNCTION(0x08968604u, mWidget_get_center_x, Float, (Game &game, Ptr<mWidget> self)) {
-    return self->fA4;
+    return self->center_x;
 }
 
 GT_FUNCTION(0x0896860Cu, mWidget_get_center_y, Float, (Game &game, Ptr<mWidget> self)) {
-    return self->fA8;
+    return self->center_y;
 }
 
 GT_FUNCTION(0x08968614u, mWidget_get_skew_x, Float, (Game &game, Ptr<Object_08968614> self)) {
-    return self->fAC;
+    return self->skew_x;
 }
 
 GT_FUNCTION(0x0896861Cu, mWidget_get_skew_y, Float, (Game &game, Ptr<Object_0896861C> self)) {
-    return self->fB0;
+    return self->skew_y;
 }
 
 GT_FUNCTION(0x08968624u, mWidget_get_scale_x, Float, (Game &game, Ptr<mWidget> self)) {
-    return self->fB4;
+    return self->scale_x;
 }
 
 GT_FUNCTION(0x0896862Cu, mWidget_get_scale_y, Float, (Game &game, Ptr<Object_08808D54> self)) {
@@ -112,14 +112,14 @@ GT_FUNCTION(0x0896862Cu, mWidget_get_scale_y, Float, (Game &game, Ptr<Object_088
 
 // mWidget_set_scale with other constants:
 GT_FUNCTION(0x08968634u, mWidget_set_translate, Void, (Game &game, Ptr<mWidget> self, Ptr<Object_08968634_1> v)) {
-    self->fBC = v->f0;
+    self->translate_x = v->f0;
     const u32 flags = self->fE0 | 0x100000u;
     self->fE0 = flags;
     self->fC0 = v->f4;
 }
 
 GT_FUNCTION(0x08968658u, mWidget_get_translate_x, Float, (Game &game, Ptr<Object_08968658> self)) {
-    return self->fBC;
+    return self->translate_x;
 }
 
 GT_FUNCTION(0x08968660u, mWidget_get_translate_y, Float, (Game &game, Ptr<Object_08968660> self)) {
@@ -364,27 +364,27 @@ GT_FUNCTION(0x08968E70u, find_unflagged_ancestor, Word, (Game &game, Ptr<Object_
 
 // mWidget_set_center(this, const float v[2]): +0xA4 = v[0], +0xA8 = v[1], setting bit 20 of +0xE0.
 GT_FUNCTION(0x08968ED8u, mWidget_set_center, Word, (Game &game, Ptr<Object_08968ED8> self, Ptr<Object_08968ED8_1> object)) {
-    self->fA4 = object->f0;
+    self->center_x = object->f0;
     const u32 flags = self->fE0 | 0x100000u;
     const u32 second = object->f4;
     self->fE0 = flags;
-    self->fA8 = second;
+    self->center_y = second;
     return 0x100000u;
 }
 
 GT_FUNCTION(0x08968EFCu, mWidget_set_skew, Void, (Game &game, Ptr<mWidget> self, Ptr<Object_08968EFC_1> v)) {
-    self->fAC = v->f0;
+    self->skew_x = v->f0;
     const u32 flags = self->fE0 | 0x100000u;
     self->fE0 = flags;
-    self->fB0 = v->f4;
+    self->skew_y = v->f4;
 }
 
 // mWidget_set_scale(this, const float v[2]): +0xB4/+0xB8 = v and flag 0x100000 set (+0xE0).
 GT_FUNCTION(0x08968F20u, mWidget_set_scale, Void, (Game &game, Ptr<Object_08968ED8> self, Ptr<Object_08968F20_1> v)) {
-    self->fB4 = v->f0;
+    self->scale_x = v->f0;
     const u32 flags = self->fE0 | 0x100000u;
     self->fE0 = flags;
-    self->fB8 = v->f4;
+    self->scale_y = v->f4;
 }
 
 // Copies the vector object points at through +0xD0, or writes (0, 0, 0, 1).
@@ -738,7 +738,7 @@ GT_FUNCTION(0x0896B1F0u, mWidget_set_offset, Word, (Game &game, Ptr<Object_0896B
     const float b = vector->f0;
     const float c = local_4;
     const float ba = b * a;
-    self->fBC = ba;
+    self->translate_x = ba;
     const float d = vector->f4;
     const u32 value = self->fE0 | 0x100000u;
     self->fE0 = value;
@@ -792,7 +792,7 @@ GT_FUNCTION(0x0896B9CCu, mWidget_set_offset_x, Void, (Game &game, Ptr<mWidget> s
     const float scaled_value = hot::psp_mul(local_0, x);
     const u32 value = self->fE0 | 0x100000u;
     self->fE0 = value;
-    self->fBC = std::bit_cast<u32>(scaled_value);
+    self->translate_x = std::bit_cast<u32>(scaled_value);
 }
 
 // Calls 08BE9B60 on the global object at 08D76A34 with the word at a0+8.
@@ -822,7 +822,7 @@ GT_FUNCTION(0x0896BABCu, mWidget_destroy_and_free, Void, (Game &game, Ptr<mWidge
     self->f38 = methods_08CB9530;
     free_if_not_null(game, self->f80);
     func_08968F98(game, self->fD0);
-    const u32 holder = self->fCC;
+    const u32 holder = self->tooltip_key;
     const u32 tail = holder - 0xCu;
     if (tail != &g_08D74FD0) {
         const u32 code = exchange_and_add(game, holder - 4u, 0xFFFFFFFFu);
@@ -843,7 +843,7 @@ GT_FUNCTION(0x0896BB6Cu, mWidget_destroy, Word, (Game &game, Ptr<mWidget> self))
     self->f38 = methods_08CB9530;
     free_if_not_null(game, self->f80);
     func_08968F98(game, self->fD0);
-    const u32 table = self->fCC;
+    const u32 table = self->tooltip_key;
     const u32 first = table - 0xCu;
     if (first != &g_08D74FD0) {
         const u32 status = exchange_and_add(game, table - 4u, 0xFFFFFFFFu);
@@ -864,10 +864,10 @@ GT_FUNCTION(0x0896BDF8u, mWidget_construct_2, Void, (Game &game, Ptr<mWidget> se
     (void)mNode_construct(game, pointer_cast<mNode>(self));
     self->f0 = methods_08CB92F8;
     self->f38 = methods_08CB9530;
-    self->f7C = 128.0f;
-    self->f78 = 128.0f;
-    self->f74 = 0u;
-    self->f70 = 0u;
+    self->height = 128.0f;
+    self->width = 128.0f;
+    self->y = 0u;
+    self->x = 0u;
     self->f80 = 0u;
     (void)Class_08CCEF10_construct_2(game, address_of(self->f84), pointer_cast<Object_08808D54>(self));
     (void)func_0897D9C0(game, address_of(self->fA0), kNullValue);
@@ -877,19 +877,19 @@ GT_FUNCTION(0x0896BDF8u, mWidget_construct_2, Void, (Game &game, Ptr<mWidget> se
     flags = ((flags & ~0x800000u) | 0x1000000u) & ~0x2000000u;
     flags |= 0x04000000u | 0x08000000u | 0x10000000u | 0x20000000u | 0x40000000u | 0x80000000u;
     self->fE4 &= ~0x1FFu;
-    self->fC8 = 1.0f;
-    self->fCC = kEmptyString;
-    self->fD8 = 0.5f;
-    self->fDC = -22.5f;
+    self->opacity = 1.0f;
+    self->tooltip_key = kEmptyString;
+    self->cursor_align_y = 0.5f;
+    self->cursor_angle = -22.5f;
     self->fE0 = flags;
-    self->fA4 = 0.5f;
-    self->fA8 = 0.5f;
+    self->center_x = 0.5f;
+    self->center_y = 0.5f;
     put(game, self + 172u, 0u);
-    self->fB0 = 0u;
-    self->fB4 = 1.0f;
-    self->fB8 = 1.0f;
+    self->skew_y = 0u;
+    self->scale_x = 1.0f;
+    self->scale_y = 1.0f;
     for (const u32 at : {188u, 192u, 196u, 208u}) put(game, self + at, 0u);
-    self->fD4 = 0.5f;
+    self->cursor_align_x = 0.5f;
 }
 
 } // namespace gt::game

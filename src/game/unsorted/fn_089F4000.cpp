@@ -520,11 +520,11 @@ GT_FUNCTION(0x089F6128u, mFadeActor_construct_2, Word, (Game &game, Ptr<mFadeAct
     self->f78 = 0u;
     self->f7C = 0.0f;
     self->f84 = 0.0f;
-    self->f8C = 0.0f;
-    self->f90 = 0.0f;
-    self->f94 = 0.0f;
+    self->slope = 0.0f;
+    self->src_over = 0.0f;
+    self->dest_over = 0.0f;
     self->f98 = 0u;
-    self->f99 = 0u;
+    self->repeat = 0u;
     return methods_08CC7E40;
 }
 
@@ -582,13 +582,13 @@ GT_FUNCTION(0x089F633Cu, mFadeActor_copy_from, Void, (Game &game, Ptr<mFadeActor
     const u32 word_90 = source->f90;
     const u32 word_94 = source->f94;
     const u32 byte_98 = source->f98;
-    self->f99 = byte_99;
+    self->repeat = byte_99;
     bits(self->f80) = word_80;
     bits(self->f84) = word_84;
     bits(self->f88) = word_88;
-    bits(self->f8C) = word_8C;
-    bits(self->f90) = word_90;
-    bits(self->f94) = word_94;
+    bits(self->slope) = word_8C;
+    bits(self->src_over) = word_90;
+    bits(self->dest_over) = word_94;
     self->f98 = byte_98;
     self->f78 = 0;
     self->f7C = 0.0f;
@@ -616,12 +616,12 @@ GT_FUNCTION(0x089F6670u, mFadeActor_compute_aim_point, Float, (Game &game, Ptr<m
     if (reversed == 0u) {
         const float value = self->f84;
         const bool below = self->f80 < value;
-        const float margin = std::fabs(float(self->f90));
+        const float margin = std::fabs(float(self->src_over));
         aim = below ? value + margin : value - margin;
     } else {
         const float value = self->f80;
         const bool below = value < self->f84;
-        const float margin = std::fabs(float(self->f94));
+        const float margin = std::fabs(float(self->dest_over));
         aim = below ? value - margin : value + margin;
     }
     self->f7C = aim;
@@ -635,12 +635,12 @@ GT_FUNCTION(0x089F66DCu, mFadeActor_compute_swapped_aim_point, Float, (Game &gam
     if (reversed != 0u) {
         const float value = self->f84;
         const bool below = self->f80 < value;
-        const float margin = std::fabs(float(self->f90));
+        const float margin = std::fabs(float(self->src_over));
         aim = below ? value + margin : value - margin;
     } else {
         const float value = self->f80;
         const bool below = value < self->f84;
-        const float margin = std::fabs(float(self->f94));
+        const float margin = std::fabs(float(self->dest_over));
         aim = below ? value - margin : value + margin;
     }
     self->f7C = aim;
@@ -671,17 +671,17 @@ GT_FUNCTION(0x089F6748u, mFadeActor_advance, Word, (Game &game, Ptr<mFadeActor> 
     if (reversing != 0u) {
         if (start < end) {
             signed_step = step;
-            limit = end + std::fabs(float(self->f94));
+            limit = end + std::fabs(float(self->dest_over));
         } else {
             signed_step = -step;
-            limit = end - std::fabs(float(self->f94));
+            limit = end - std::fabs(float(self->dest_over));
         }
     } else if (start < end) {
         signed_step = -step;
-        limit = start - std::fabs(float(self->f90));
+        limit = start - std::fabs(float(self->src_over));
     } else {
         signed_step = step;
-        limit = start + std::fabs(float(self->f90));
+        limit = start + std::fabs(float(self->src_over));
     }
     const u32 flags = self->f60;
     float position = self->f7C;
@@ -694,7 +694,7 @@ GT_FUNCTION(0x089F6748u, mFadeActor_advance, Word, (Game &game, Ptr<mFadeActor> 
     if (passed) {
         self->f7C = limit;
         finished = 1u;
-        if (self->f99 != 0u) {
+        if (self->repeat != 0u) {
             self->f98 = reversing ^ 1u;
             finished = 0u;
         }
@@ -708,7 +708,7 @@ GT_FUNCTION(0x089F6748u, mFadeActor_advance, Word, (Game &game, Ptr<mFadeActor> 
         if (!(value < hi)) value = hi;
         return value;
     };
-    const float offset = self->f8C;
+    const float offset = self->slope;
     if (offset == 0.0f || self->f9C == 0u) {
         mWidget_set_opacity(game, self->f78, clamp(self->f7C));
     } else {
@@ -719,7 +719,7 @@ GT_FUNCTION(0x089F6748u, mFadeActor_advance, Word, (Game &game, Ptr<mFadeActor> 
         };
         const bool plus = signed_step < 0.0f;
         invoke(0u, self->f7C);
-        const auto shifted = [&]() { return plus ? self->f7C + std::fabs(float(self->f8C)) : self->f7C - std::fabs(float(self->f8C)); };
+        const auto shifted = [&]() { return plus ? self->f7C + std::fabs(float(self->slope)) : self->f7C - std::fabs(float(self->slope)); };
         invoke(1u, shifted());  // re-read after each call, like the asm
         invoke(2u, shifted());
         invoke(3u, self->f7C);

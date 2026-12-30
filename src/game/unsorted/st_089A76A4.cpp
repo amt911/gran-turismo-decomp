@@ -165,7 +165,7 @@ GT_FUNCTION(0x089A7A38u, func_089A7A38, Void, (Game &game, Ptr<mRootTransition> 
     GT_LOCAL(u32, holder, 0x10u);
     mRootTransition_get_page_out(game, address_of(holder), object);
     notify_held_066(game.rt, game.ctx, address_of(holder));
-    if (object->f28 != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x28u);
+    if (object->on_page_out_start != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x28u);
     set_first_state(game, object, 0u);
     set_second_state(game, object, 0u);
     gt_core_holder_destroy(game, &holder);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x089A7F7Cu, func_089A7F7C, Void, (Game &game, Ptr<mRootTransition> 
     GT_LOCAL(u32, holder, 0x10u);
     mRootTransition_get_page_in(game, address_of(holder), object);
     notify_held_066(game.rt, game.ctx, address_of(holder));
-    if (object->f30 != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x30u);
+    if (object->on_page_in_start != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x30u);
     set_first_state(game, object, 2u);
     set_second_state(game, object, 0u);
     gt_core_holder_destroy(game, &holder);

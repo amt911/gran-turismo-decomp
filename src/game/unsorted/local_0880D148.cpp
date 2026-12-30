@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A028F4u, mComposite_destroy, Word, (Game &game, Ptr<mComposite> 
     self->f38 = methods_08CB9C58;
     gt_core_holder_destroy(game, self + 0x10Cu);
     gt_core_holder_destroy(game, address_of(self->f108));
-    release_cell(game, self->f104, frame.at(0u), kEmptyStringRep, kStringRepDestroy);
+    release_cell(game, self->mask_path, frame.at(0u), kEmptyStringRep, kStringRepDestroy);
     Class_08CCEF10_destroy(game, address_of(self->fE8));
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }

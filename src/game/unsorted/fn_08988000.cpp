@@ -62,11 +62,11 @@ GT_FUNCTION(0x08988F2Cu, mTextFace_get_text_color, Word, (Game &, u32 self)) {
 }
 
 GT_FUNCTION(0x08988F34u, mTextFace_get_shadow_distance, Float, (Game &game, Ptr<Object_08988F34> self)) {
-    return self->f138;
+    return self->shadow_distance;
 }
 
 GT_FUNCTION(0x08988F3Cu, mTextFace_set_shadow_distance, Void, (Game &game, Ptr<Object_08988F3C> self, float value)) {
-    self->f138 = std::bit_cast<u32>(value);
+    self->shadow_distance = std::bit_cast<u32>(value);
 }
 
 // mTextFace_draw_text(this, x): x's virtual +0x110 (x, +0x1E4), apply_object_draw_settings(this + 0xF0, x),

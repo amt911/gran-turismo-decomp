@@ -77,7 +77,7 @@ GT_FUNCTION(0x0896B97Cu, mWidget_get_offset_x, Float, (Game &game, Ptr<Object_08
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, &local_0, 0u);
     const float total = local_0;
     float ratio = 0.0f;
-    if (0.0f < total) ratio = object->fBC / total;
+    if (0.0f < total) ratio = object->translate_x / total;
     return ratio;
 }
 

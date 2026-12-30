@@ -690,7 +690,7 @@ GT_FUNCTION(0x089962B8u, mScrollClip_set_scroll_mode_name, Word, (Game &game, Pt
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
     set_entries_and_count_2(game, &local_0, data_08C8C1C4);
-    self->f120 = (result = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), p->f0, 0u));
+    self->scroll_mode = (result = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), p->f0, 0u));
     return result;
 }
 
@@ -699,7 +699,7 @@ GT_FUNCTION(0x08996354u, mScrollClip_set_follow_path_position, Word, (Game &game
     constexpr u32 lock = &g_08CF4598;
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, lock);
-    self->f178 = value;
+    self->follow_path_position = value;
     frame.close();
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
 }

@@ -402,7 +402,7 @@ GT_FUNCTION(0x089DDA80u, mImageShape_copy_from, Void, (Game &game, Ptr<mImageSha
         if (b != b_other) (void)assign_float_pair_vector(game, b, b_other);
         if (c != c_other) (void)assign_vec4_vector(game, c, c_other);
     }
-    String_assign(game, address_of(self->f134), other + 0x134u);
+    String_assign(game, address_of(self->image_path), other + 0x134u);
     u32 flags = (word(game, self + 0x140u) & ~0x7Fu) | (bits(other->fF0.f50) & 0x7Fu);
     put(game, self + 0x140u, flags);
     Ptr<Object_08A0B050> member = address_of(self->f150);
@@ -429,8 +429,8 @@ GT_FUNCTION(0x089DDA80u, mImageShape_copy_from, Void, (Game &game, Ptr<mImageSha
     const u32 f1 = other->fF0.fC4;
     const u32 f0 = other->fF0.fC0;
     self->f1B8 = 0u;
-    bits(self->f1B0) = f0;
-    bits(self->f1B4) = f1;
+    bits(self->shadow_dx) = f0;
+    bits(self->shadow_dy) = f1;
     self->f1BC = 0u;
 }
 
@@ -655,7 +655,7 @@ GT_FUNCTION(0x089DE688u, mImageShape_construct_2, Word, (Game &game, Ptr<mImageS
         at->f0[1u] = 0u;
         at->f8[0u] = 0u;
     }
-    self->f134 = &g_08D74FDC;
+    self->image_path = &g_08D74FDC;
     func_089E4BB8(game, self + 0x138u);
     func_089E4BB8(game, self + 0x13Cu);
     // ins v0, zero, 2, 11: clear bits 2..12 of the word at +0x140, after or-ing 3 into it.
@@ -678,9 +678,9 @@ GT_FUNCTION(0x089DE688u, mImageShape_construct_2, Word, (Game &game, Ptr<mImageS
     bits(self->f190.fC) = kOneFloat;
     self->f190.f10 = 0xFFFFFFFFu;
     self->f1B8 = 0u;
-    self->f1B0 = 0.0f;
+    self->shadow_dx = 0.0f;
     self->f1BC = 0u;
-    self->f1B4 = 0.0f;
+    self->shadow_dy = 0.0f;
     return flags;
 }
 

@@ -37,13 +37,13 @@ GT_FUNCTION(0x08A947F0u, resize_buffer, Word, (Game &game, Ptr<hByteData> self, 
     } else {
         end = self->f18;
         if (value != end) {
-            const u32 limit = self->f20;
+            const u32 limit = self->align;
             const Ptr<Object_0880D054_2> old = self->f14;
             self->f18 = value;
             const Ptr<Object_0880D054_2> buffer = static_cast<u32>(gt_libc_memalign(game, limit, value));
             self->f14 = buffer;
             if (old != 0u) {
-                const u32 cap = self->f1C;
+                const u32 cap = self->size;
                 const u32 count = self->f18;
                 gt_libc_memcpy(game, buffer, address_of(old->f0[0u]), count < cap ? count : cap);
                 gt_libc_free(game, old);
@@ -51,8 +51,8 @@ GT_FUNCTION(0x08A947F0u, resize_buffer, Word, (Game &game, Ptr<hByteData> self, 
             end = self->f18;
         }
     }
-    const u32 smaller = end < self->f1C ? 1u : 0u;
-    if (smaller != 0u) self->f1C = end;
+    const u32 smaller = end < self->size ? 1u : 0u;
+    if (smaller != 0u) self->size = end;
     return smaller;
 }
 

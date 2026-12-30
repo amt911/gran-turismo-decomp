@@ -2325,7 +2325,7 @@ GT_FUNCTION(0x0896BC0Cu, mWidget_destroy_2, Word, (Game &game, Ptr<mWidget> self
         (void)free_if_not_null(game, self->f80);
         (void)func_08968F98(game, self->fD0);
     }
-    release_string(game, self->fCC);
+    release_string(game, self->tooltip_key);
     GT_FRAME(0x20u);
     (void)gt_core_holder_destroy(game, address_of(self->fA0));
     (void)Class_08CCEF10_destroy(game, address_of(self->f84));
@@ -2561,44 +2561,44 @@ GT_FUNCTION(0x08972CC0u, mWidget_load_pack_alignment_x, Void, (Game &game, Ptr<O
 }
 
 GT_FUNCTION(0x08972D78u, mWidget_load_opacity, Void, (Game &game, Ptr<Object_08972D78> self, Ptr<Object_08970758_1> visitor)) {
-    self->fC8 = read_property(game, visitor, methods_08CCD9F0, false);
+    self->opacity = read_property(game, visitor, methods_08CCD9F0, false);
 }
 
 GT_FUNCTION(0x08972FB4u, mWidget_load_height, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
-    self->f7C = read_property(game, visitor, methods_08CCD9F0, false);
+    self->height = read_property(game, visitor, methods_08CCD9F0, false);
     GT_FRAME(0x30u);
     func_08966040(game, pointer_cast<Object_08966040>(self), 0u);
 }
 
 // Float properties stored then refreshed (func_08966040(this, 0)): mWidget_load_width (+0x78), mWidget_load_height (+0x7C).
 GT_FUNCTION(0x08973074u, mWidget_load_width, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
-    self->f78 = read_property(game, visitor, methods_08CCD9F0, false);
+    self->width = read_property(game, visitor, methods_08CCD9F0, false);
     GT_FRAME(0x30u);
     func_08966040(game, pointer_cast<Object_08966040>(self), 0u);
 }
 
 GT_FUNCTION(0x08973134u, mWidget_load_y, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
-    self->f74 = read_property(game, visitor, methods_08CCD9F0, false);
+    self->y = read_property(game, visitor, methods_08CCD9F0, false);
     GT_FRAME(0x30u);
     (void)func_08966040(game, pointer_cast<Object_08966040>(self), 0u);
 }
 
 GT_FUNCTION(0x089731F4u, mWidget_load_x, Void, (Game &game, Ptr<mWidget> self, u32 visitor)) {
-    self->f70 = read_property(game, visitor, methods_08CCD9F0, false);
+    self->x = read_property(game, visitor, methods_08CCD9F0, false);
     GT_FRAME(0x30u);
     (void)func_08966040(game, pointer_cast<Object_08966040>(self), 0u);
 }
 
 GT_FUNCTION(0x089732B4u, mWidget_load_cursor_angle, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
-    self->fDC = read_property(game, visitor, methods_08CCD9F0, false);
+    self->cursor_angle = read_property(game, visitor, methods_08CCD9F0, false);
 }
 
 GT_FUNCTION(0x08973368u, mWidget_load_cursor_align_y, Void, (Game &game, Ptr<Object_08973368> self, Ptr<Object_08970758_1> visitor)) {
-    self->fD8 = read_property(game, visitor, methods_08CCD9F0, false);
+    self->cursor_align_y = read_property(game, visitor, methods_08CCD9F0, false);
 }
 
 GT_FUNCTION(0x0897341Cu, mWidget_load_cursor_align_x, Void, (Game &game, Ptr<Object_0897341C> self, Ptr<Object_08970758_1> visitor)) {
-    self->fD4 = read_property(game, visitor, methods_08CCD9F0, false);
+    self->cursor_align_x = read_property(game, visitor, methods_08CCD9F0, false);
 }
 
 // float[4] property readers (read_vec4_then): mWidget_load_navigate_source (set_transform_first_part), mWidget_load_navigate_target (set_transform_second_part).
@@ -3632,7 +3632,7 @@ GT_FUNCTION(0x089BD1E0u, mNode_copy_from, Void, (Game &game, Ptr<mNode> self, Pt
     if (const u32 old = self->f40; old != 0u) (void)gt_core_object_release_weak(game, old);
     self->f40 = 0u;
     self->f4C = 0u;
-    (void)assign_reference_2(game, address_of(self->f58), address_of(source->f58));
+    (void)assign_reference_2(game, address_of(self->alias_name), address_of(source->f58));
     u32 flags = self->f60;
     flags = (flags & ~4u) | (((source->f58.f8 >> 2) & 1u) << 2);
     self->f60 = flags;
@@ -4350,7 +4350,7 @@ GT_FUNCTION(0x08A0284Cu, mComposite_destroy_and_free, Void, (Game &game, Ptr<mCo
     GT_FRAME(0x20u);
     (void)gt_core_holder_destroy(game, self + 0x10Cu);
     (void)gt_core_holder_destroy(game, address_of(self->f108));
-    release_string(game, self->f104);
+    release_string(game, self->mask_path);
     (void)Class_08CCEF10_destroy(game, address_of(self->fE8));
     (void)mWidget_destroy_2(game, pointer_cast<mWidget>(self));
     free_memory(game, self);
@@ -4366,7 +4366,7 @@ GT_FUNCTION(0x08A0298Cu, mComposite_destroy_2, Word, (Game &game, Ptr<mComposite
         (void)gt_core_holder_destroy(game, self + 0x10Cu);
         (void)gt_core_holder_destroy(game, address_of(self->f108));
     }
-    release_string(game, self->f104);
+    release_string(game, self->mask_path);
     GT_FRAME(0x20u);
     (void)Class_08CCEF10_destroy(game, address_of(self->fE8));
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));

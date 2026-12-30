@@ -517,7 +517,7 @@ GT_FUNCTION(0x089AE3C4u, mRenderContext_destroy_and_free, Void, (Game &game, Ptr
 // mRenderContext_reset_render_state(this): +0x70 = 5, +0x108 = 0, +0x10C = 0, byte +0x120 = 1, func_08BFB8DC(+0x18 / +0x24 / +0x30,
 // 10), then the virtual +0x160 of the object at +0xBC (this) when there is one (tail call).
 GT_FUNCTION(0x089AF890u, mRenderContext_reset_render_state, Void, (Game &game, Ptr<mRenderContext> self)) {
-    self->f70 = 5u;
+    self->event_mask = 5u;
     self->f108 = 0u;
     self->f10C = 0u;
     self->f120 = 1u;

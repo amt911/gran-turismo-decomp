@@ -1491,7 +1491,7 @@ GT_STRUCT(hVoid, 0x1c) {
     GT_MEMBER(u32, f0, 0x0);
     GT_MEMBER(u32, fC, 0xc);
     GT_MEMBER(u32, f14, 0x14);
-    GT_MEMBER(u32, f18, 0x18);
+    GT_MEMBER(u32, line, 0x18);
 };
 
 GT_STRUCT(stBool, 0x38) {

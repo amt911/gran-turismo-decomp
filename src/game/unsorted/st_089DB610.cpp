@@ -25,7 +25,7 @@ using namespace structured;
 GT_FUNCTION(0x089DB610u, mImageShape_set_image_path, Word, (Game &game, Ptr<mImageShape> self, Ptr<u32> arg, u32, u32, u32, u32, u32, u32)) {
     constexpr u32 kSentinel = &g_08D74FD0;
     GT_FRAME(0x30u);
-    const Ptr<u32> cell = address_of(self->f134);
+    const Ptr<u32> cell = address_of(self->image_path);
     const Ptr<Object_08838DA8_1> left = *arg;
     const Ptr<Object_08838DA8_1> right = *cell;
     const u32 left_size = word(game, left - 0xCu);

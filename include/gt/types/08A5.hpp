@@ -2426,7 +2426,7 @@ GT_STRUCT(stArray, 0x44) {
     GT_MEMBER(u32, fC, 0xc);
     GT_MEMBER(u32, f38, 0x38);
     GT_MEMBER(u32, f3C, 0x3c);
-    GT_MEMBER(u8, f40, 0x40);
+    GT_MEMBER(u8, archive_byte_data, 0x40);
 };
 
 GT_STRUCT(stByte, 0x38) {

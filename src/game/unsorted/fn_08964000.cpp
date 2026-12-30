@@ -414,56 +414,56 @@ GT_FUNCTION(0x08965DF8u, edit_two_flag_fields, Void, (Game &game, Ptr<mWidget> o
 // (-22.5, 1.0, 1.0). v0 keeps the table entry address (+4*selector, 0 out of range).
 GT_FUNCTION(0x08965ED4u, set_three_floats_by_selector, Word, (Game &game, Ptr<mWidget> object, u32 selector)) {
     if (selector >= 9u) {
-        object->fDC = -22.5f;
-        object->fD8 = 1.0f;
-        object->fD4 = 1.0f;
+        object->cursor_angle = -22.5f;
+        object->cursor_align_y = 1.0f;
+        object->cursor_align_x = 1.0f;
         return 0u;
     }
     switch (selector) {
     case 0u:
-        object->fDC = 45.0f;
-        object->fD8 = 0.5f;
-        object->fD4 = 0.0f;
+        object->cursor_angle = 45.0f;
+        object->cursor_align_y = 0.5f;
+        object->cursor_align_x = 0.0f;
         break;
     case 1u:
-        object->fDC = 22.5f;
-        object->fD8 = 1.0f;
-        object->fD4 = 0.0f;
+        object->cursor_angle = 22.5f;
+        object->cursor_align_y = 1.0f;
+        object->cursor_align_x = 0.0f;
         break;
     case 2u:
-        object->fD4 = 0.5f;
-        object->fD8 = 1.0f;
-        object->fDC = 0.0f;
+        object->cursor_align_x = 0.5f;
+        object->cursor_align_y = 1.0f;
+        object->cursor_angle = 0.0f;
         break;
     case 4u:
-        object->fDC = -45.0f;
-        object->fD4 = 1.0f;
-        object->fD8 = 0.5f;
+        object->cursor_angle = -45.0f;
+        object->cursor_align_x = 1.0f;
+        object->cursor_align_y = 0.5f;
         break;
     case 5u:
-        object->fDC = -45.0f;
-        object->fD4 = 1.0f;
-        object->fD8 = 0.0f;
+        object->cursor_angle = -45.0f;
+        object->cursor_align_x = 1.0f;
+        object->cursor_align_y = 0.0f;
         break;
     case 6u:
-        object->fDC = 45.0f;
-        object->fD4 = 0.5f;
-        object->fD8 = 0.0f;
+        object->cursor_angle = 45.0f;
+        object->cursor_align_x = 0.5f;
+        object->cursor_align_y = 0.0f;
         break;
     case 7u:
-        object->fDC = 45.0f;
-        object->fD4 = 0.0f;
-        object->fD8 = 0.0f;
+        object->cursor_angle = 45.0f;
+        object->cursor_align_x = 0.0f;
+        object->cursor_align_y = 0.0f;
         break;
     case 8u:
-        object->fDC = -22.5f;
-        object->fD8 = 0.5f;
-        object->fD4 = 0.5f;
+        object->cursor_angle = -22.5f;
+        object->cursor_align_y = 0.5f;
+        object->cursor_align_x = 0.5f;
         break;
     default:  // 3 and the table's own out-of-range entry
-        object->fDC = -22.5f;
-        object->fD8 = 1.0f;
-        object->fD4 = 1.0f;
+        object->cursor_angle = -22.5f;
+        object->cursor_align_y = 1.0f;
+        object->cursor_align_x = 1.0f;
         break;
     }
     return methods_08C8B5E0 + 4u * selector;
@@ -976,12 +976,12 @@ GT_FUNCTION(0x08967500u, mWidget_get_scale, Word, (Game &, u32 self)) {
 }
 
 GT_FUNCTION(0x08967508u, mWidget_get_rotate, Float, (Game &game, Ptr<Object_08967508> self)) {
-    return self->fC4;
+    return self->rotate;
 }
 
 GT_FUNCTION(0x08967510u, mWidget_set_rotate, Word, (Game &game, Ptr<mWidget> self, float value)) {
     const u32 flags = self->fE0 | 0x100000u;
-    self->fC4 = std::bit_cast<u32>(value);
+    self->rotate = std::bit_cast<u32>(value);
     self->fE0 = flags;
     return flags;
 }

@@ -28,7 +28,7 @@ GT_STRUCT(Object_089F059C, 0x254) {
 
 GT_STRUCT(Object_089F0650, 0x250) {
     GT_STRUCT_BEGIN(Object_089F0650, 0x250)
-    GT_MEMBER(u32, f24C, 0x24c);
+    GT_MEMBER(u32, head_ratio, 0x24c);
 };
 
 GT_STRUCT(Object_089F07B8, 0x238) {
@@ -38,7 +38,7 @@ GT_STRUCT(Object_089F07B8, 0x238) {
 
 GT_STRUCT(Object_089F0920, 0x258) {
     GT_STRUCT_BEGIN(Object_089F0920, 0x258)
-    GT_MEMBER(u32, f254, 0x254);
+    GT_MEMBER(u32, tail_ratio, 0x254);
 };
 
 GT_STRUCT(Object_089F09F4, 0x18) {
@@ -1171,7 +1171,7 @@ GT_STRUCT(mCompositeActor, 0x9c) {
     GT_MEMBER(u32, fC, 0xc);
     GT_MEMBER(u32, f38, 0x38);
     GT_MEMBER(Object_089B8804, f78, 0x78);
-    GT_MEMBER(u32, f94, 0x94);
+    GT_MEMBER(u32, loop_count, 0x94);
     GT_MEMBER(u8, f98, 0x98);
 };
 
@@ -1233,11 +1233,11 @@ GT_STRUCT(mFadeActor, 0xa0) {
     GT_MEMBER(float, f80, 0x80);
     GT_MEMBER(float, f84, 0x84);
     GT_MEMBER(float, f88, 0x88);
-    GT_MEMBER(float, f8C, 0x8c);
-    GT_MEMBER(float, f90, 0x90);
-    GT_MEMBER(float, f94, 0x94);
+    GT_MEMBER(float, slope, 0x8c);
+    GT_MEMBER(float, src_over, 0x90);
+    GT_MEMBER(float, dest_over, 0x94);
     GT_MEMBER(u8, f98, 0x98);
-    GT_MEMBER(u8, f99, 0x99);
+    GT_MEMBER(u8, repeat, 0x99);
     GT_MEMBER(Ptr<Object_08808D54>, f9C, 0x9c);
 };
 

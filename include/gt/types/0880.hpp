@@ -1369,14 +1369,14 @@ GT_STRUCT(mImageShape, 0x1c0) {
     GT_MEMBER(u32, fE0, 0xe0);
     GT_MEMBER(u32, fE8, 0xe8);
     GT_MEMBER(Object_08A75DB8[6], fEC, 0xec);
-    GT_MEMBER(u32, f134, 0x134);
+    GT_MEMBER(u32, image_path, 0x134);
     GT_MEMBER(u32, f138, 0x138);
     GT_MEMBER(u32, f13C, 0x13c);
     GT_MEMBER(u32, f140, 0x140);
     GT_MEMBER(Object_08A0B050, f150, 0x150);
     GT_MEMBER(Object_089DE7D4_third, f190, 0x190);
-    GT_MEMBER(float, f1B0, 0x1b0);
-    GT_MEMBER(float, f1B4, 0x1b4);
+    GT_MEMBER(float, shadow_dx, 0x1b0);
+    GT_MEMBER(float, shadow_dy, 0x1b4);
     GT_MEMBER(u32, f1B8, 0x1b8);
     GT_MEMBER(u32, f1BC, 0x1bc);
 };

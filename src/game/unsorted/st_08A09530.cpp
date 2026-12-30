@@ -159,7 +159,7 @@ GT_FUNCTION(0x08A09530u, set_color_grid_enabled, Void, (Game &game, Ptr<mImageFa
     }
     destroy_range_and_free(game, element);
     for (s32 i = 0; i < count; ++i) {
-        func_089FB570(game, elements->f0[0u] + static_cast<u32>(i) * 16u, address_of(self->f10C));
+        func_089FB570(game, elements->f0[0u] + static_cast<u32>(i) * 16u, address_of(self->face_color));
     }
 }
 

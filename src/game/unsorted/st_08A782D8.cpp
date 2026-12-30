@@ -122,8 +122,8 @@ GT_FUNCTION(0x08A94564u, hByteData_construct, Void, (Game &game, Ptr<hByteData> 
         record->f0 = pointer_cast<Object_08A93794_answer>(methods_08CBE0E0);
         record->f14 = 0u;
         record->f18 = size;
-        record->f1C = size;
-        record->f20 = extra;
+        record->size = size;
+        record->align = extra;
         if (size == 0u) return;
         buffer = static_cast<u32>(gt_libc_memalign(game, extra, size));
         record->f14 = buffer;

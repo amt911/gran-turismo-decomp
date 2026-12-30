@@ -56,8 +56,8 @@ The 477 functions with `u32 self`: the parameter gets the type, and `word(game, 
 ## Task 4: the words of the game
 
 **Files:** create `tools/field_names.py`, `tools/tests/test_field_names.py`. It writes `field` lines with the function that says it as the reason.
-- [ ] Tests: the review focus above, one by one.
-- [ ] Over the game; the sources, `same_code`, the tool tests, a sample read by hand.
+- [x] Tests: the review focus above, one by one. The word is decided for the class, and every struct of the class and of its children that has that place gets it.
+- [x] 117 attributes with a place, 210 fields; 4 places with two words are left. Over the game; the sources, `same_code`, the tool tests, a sample read by hand.
 
 ## Task 5: the rest by a model
 

@@ -70,13 +70,13 @@ GT_FUNCTION(0x089E2210u, mImageFace_construct, Void, (Game &game, Ptr<mImageFace
     self->f1B0 = flags;
     self->f1A4 = shared;
     self->f1A8 = shared;
-    self->f1C0 = 0u;
+    self->tex_env_color = 0u;
     self->f1D0 = 0xFFFFFFFFu;
     self->f1CC = 1.0f;
     self->f1C4 = 0u;
     self->f1C8 = 0u;
     self->f1E0 = 0u;
-    self->f1E4 = 0u;
+    self->tex_blur_y = 0u;
     self->f209 = 1u;
     self->f208 = 1u;
     self->f20A = 0u;

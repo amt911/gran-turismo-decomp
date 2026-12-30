@@ -870,17 +870,17 @@ GT_STRUCT(Object_08BE8C18_table, 0x3c) {
 
 GT_STRUCT(Object_08BE8D18, 0xd8) {
     GT_STRUCT_BEGIN(Object_08BE8D18, 0xd8)
-    GT_MEMBER(u32, fD4, 0xd4);
+    GT_MEMBER(u32, cursor_align_x, 0xd4);
 };
 
 GT_STRUCT(Object_08BE8D28, 0xdc) {
     GT_STRUCT_BEGIN(Object_08BE8D28, 0xdc)
-    GT_MEMBER(u32, fD8, 0xd8);
+    GT_MEMBER(u32, cursor_align_y, 0xd8);
 };
 
 GT_STRUCT(Object_08BE8D38, 0xe0) {
     GT_STRUCT_BEGIN(Object_08BE8D38, 0xe0)
-    GT_MEMBER(u32, fDC, 0xdc);
+    GT_MEMBER(u32, cursor_angle, 0xdc);
 };
 
 GT_STRUCT(Object_08BE8DE8, 0x10) {

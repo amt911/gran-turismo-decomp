@@ -39,7 +39,7 @@ GT_FUNCTION(0x089DBE58u, mImageShape_destroy_2, Word, (Game &game, Ptr<mImageSha
     self->f38 = methods_08CBC970;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
-    const u32 chars = self->f134;
+    const u32 chars = self->image_path;
     const u32 rep = chars - 0xCu;
     if (rep != kEmptyStringRep) {
         if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) <= 0)

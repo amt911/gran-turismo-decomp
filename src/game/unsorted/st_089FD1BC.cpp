@@ -181,7 +181,7 @@ GT_FUNCTION(0x08A02110u, reload_object_from_name, Word, (Game &game, Ptr<Object_
     gt_libc_page_heap_heap_lock(game, lock);
     if (force != 0u || self->f108 == 0u) {
         const u32 held = self + 0x108u;
-        const Ptr<u32> source = address_of(self->f104);
+        const Ptr<u32> source = address_of(self->mask_path);
         if (word(game, *source - 0xCu) != 0u) {
             GT_LOCAL(u32, made_holder, 4u);
             const Ptr<Object_089A41A8> made = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08A03354u, mComposite_load_mask_path, Void, (Game &game, Ptr<Objec
     GT_LOCAL(u32, format_slot, 8u);
     const u32 sink = frame.at(0xCu);
     const u32 empty_text = &g_08D74FDC;
-    const Ptr<u32> target = address_of(self->f104);
+    const Ptr<u32> target = address_of(self->mask_path);
     const Ptr<Object_08A03354_vtable> vtable = object->f0;
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), empty_text);

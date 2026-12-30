@@ -855,7 +855,7 @@ GT_STRUCT(Object_08B8BC08_record, 0x18) {
 
 GT_STRUCT(Object_08B8C42C, 0x88) {
     GT_STRUCT_BEGIN(Object_08B8C42C, 0x88)
-    GT_MEMBER(u32, f84, 0x84);
+    GT_MEMBER(u32, speed, 0x84);
 };
 
 GT_STRUCT(Object_08B8C4A8, 0x2c) {

@@ -1001,7 +1001,7 @@ GT_FUNCTION(0x089FF16Cu, mCompositeActor_construct, Void, (Game &game, Ptr<mComp
         self->f38 = methods_08CC7588;
         (void)Class_08CCEF10_construct_2(game, address_of(self->f78), pointer_cast<Object_08808D54>(self));
     }
-    self->f94 = 1u;
+    self->loop_count = 1u;
     self->f98 = 0u;
 }
 

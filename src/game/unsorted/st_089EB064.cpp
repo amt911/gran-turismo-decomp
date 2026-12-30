@@ -243,7 +243,7 @@ GT_FUNCTION(0x089F01F4u, mGraphFace_copy_from, Void, (Game &game, Ptr<mGraphFace
     const u32 field_22C = word(game, source + 0x22Cu);
     bits(self->f234) = field_234;
     self->f230 = field_230;
-    self->f22C = field_22C;
+    self->graph_type = field_22C;
     String_assign(game, self + 0x238u, source + 0x238u);
     String_assign(game, address_of(self->f23C), source + 0x23Cu);
     const u32 field_248 = word(game, source + 0x248u);

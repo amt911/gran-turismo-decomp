@@ -70,13 +70,13 @@ GT_FUNCTION(0x089A81C4u, finish_and_reset, Void, (Game &game, Ptr<mRootTransitio
     set_second_state(game, self, 2u);
 
     if (state == 0u) {
-        if (self->f2C != 0u) notify(game, frame, self, arg, 0x2Cu);
-        if (self->f30 != 0u) notify(game, frame, self, arg, 0x30u);
+        if (self->on_page_out_end != 0u) notify(game, frame, self, arg, 0x2Cu);
+        if (self->on_page_in_start != 0u) notify(game, frame, self, arg, 0x30u);
     } else if (state == 1u) {
-        if (flag == 0u && self->f2C != 0u) notify(game, frame, self, arg, 0x2Cu);
-        if (self->f30 != 0u) notify(game, frame, self, arg, 0x30u);
+        if (flag == 0u && self->on_page_out_end != 0u) notify(game, frame, self, arg, 0x2Cu);
+        if (self->on_page_in_start != 0u) notify(game, frame, self, arg, 0x30u);
     }
-    if (self->f34 != 0u) notify(game, frame, self, arg, 0x34u);
+    if (self->on_page_in_end != 0u) notify(game, frame, self, arg, 0x34u);
 
     gt_libc_page_heap_heap_lock(game, kMutex);
     finish_member(game, self, 0x20u);

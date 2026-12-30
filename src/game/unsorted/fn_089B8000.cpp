@@ -1041,7 +1041,7 @@ GT_FUNCTION(0x089BAC80u, forward_shared_manager_object, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089BACA0u, mNode_get_alias_name, Word, (Game &game, Ptr<Object_089BACA0> self)) {
-    return self->f58 + static_cast<std::uint32_t>(4);
+    return self->alias_name + static_cast<std::uint32_t>(4);
 }
 
 // mNode_set_name(this, name): a lookup of `name` (a string cell: its length is the word at data - 0xC) in the registry s4 = this[0x4C]. With an empty name or a null registry: sp = set_interned_name(sp, name), func_08A7BCC8(this, sp), Symbol_release(sp) and done. Otherwise p = func_08A7BCC0(this, name), the pair of holders sp + 0x1C = Symbol_copy(_, p) and
@@ -1297,7 +1297,7 @@ GT_FUNCTION(0x089BB804u, mNode_construct, Void, (Game &game, Ptr<mNode> self)) {
     self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
     self->f38 = methods_08CB90F4;
     for (u32 offset = 0x3Cu; offset <= 0x54u; offset += 4u) put(game, self + offset, 0u);
-    (void)get_global_reference(game, address_of(self->f58));
+    (void)get_global_reference(game, address_of(self->alias_name));
     self->f5C = 0u;
     const u32 answer = self->f60 & ~0x3FFu;
     self->f60 = answer;
@@ -1364,7 +1364,7 @@ GT_FUNCTION(0x089BBAC8u, mNode_destroy_2, Word, (Game &game, Ptr<mNode> self)) {
     self->f38 = methods_08CB90F4;
     {
         GT_FRAME(0x10u);
-        (void)Symbol_release(game, address_of(self->f58));
+        (void)Symbol_release(game, address_of(self->alias_name));
         for (const u32 member : {0x40u, 0x3Cu})
             if (const u32 object = word(game, self + member); object != 0u) (void)gt_core_object_release_weak(game, object);
         func_0897D548(game, address_of(self->f38));

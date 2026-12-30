@@ -276,75 +276,75 @@ GT_FUNCTION(0x08C09520u, is_virtual_result_nonzero, Word, (Game &game, Ptr<Objec
 }
 
 GT_FUNCTION(0x08C09548u, mIconBox_get_step_min, Word, (Game &game, Ptr<Object_08C09548> self)) {
-    return self->f12C;
+    return self->step_min;
 }
 
 GT_FUNCTION(0x08C09550u, mIconBox_set_step_min, Void, (Game &game, Ptr<Object_08C09550> self, u32 value)) {
-    self->f12C = value;
+    self->step_min = value;
 }
 
 GT_FUNCTION(0x08C09558u, mIconBox_get_step_max, Word, (Game &game, Ptr<Object_08C09558> self)) {
-    return self->f130;
+    return self->step_max;
 }
 
 GT_FUNCTION(0x08C09560u, mIconBox_set_step_max, Void, (Game &game, Ptr<Object_08C09560> self, u32 value)) {
-    self->f130 = value;
+    self->step_max = value;
 }
 
 GT_FUNCTION(0x08C09568u, mIconBox_get_interpolate_ratio, Float, (Game &game, Ptr<mIconBox> self)) {
-    return self->f134;
+    return self->interpolate_ratio;
 }
 
 GT_FUNCTION(0x08C09570u, mIconBox_set_interpolate_ratio, Void, (Game &game, Ptr<Object_08C09570> self, float value)) {
-    self->f134 = std::bit_cast<u32>(value);
+    self->interpolate_ratio = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C09578u, mIconBox_get_h_magnify, Float, (Game &game, Ptr<mIconBox> self)) {
-    return self->f138;
+    return self->h_magnify;
 }
 
 GT_FUNCTION(0x08C09580u, mIconBox_set_h_magnify, Void, (Game &game, Ptr<Object_08C09580> self, float value)) {
-    self->f138 = std::bit_cast<u32>(value);
+    self->h_magnify = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C09588u, mIconBox_get_v_magnify, Float, (Game &game, Ptr<mIconBox> self)) {
-    return self->f13C;
+    return self->v_magnify;
 }
 
 GT_FUNCTION(0x08C09590u, mIconBox_set_v_magnify, Void, (Game &game, Ptr<Object_08C09590> self, float value)) {
-    self->f13C = std::bit_cast<u32>(value);
+    self->v_magnify = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C09598u, mIconBox_get_x_scroll_point, Float, (Game &game, Ptr<mIconBox> self)) {
-    return self->f140;
+    return self->x_scroll_point;
 }
 
 GT_FUNCTION(0x08C095A0u, mIconBox_set_x_scroll_point, Void, (Game &game, Ptr<Object_08C095A0> self, float value)) {
-    self->f140 = std::bit_cast<u32>(value);
+    self->x_scroll_point = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C095A8u, mIconBox_get_y_scroll_point, Float, (Game &game, Ptr<mIconBox> self)) {
-    return self->f144;
+    return self->y_scroll_point;
 }
 
 GT_FUNCTION(0x08C095B0u, mIconBox_set_y_scroll_point, Void, (Game &game, Ptr<Object_08C095B0> self, float value)) {
-    self->f144 = std::bit_cast<u32>(value);
+    self->y_scroll_point = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C095B8u, mIconBox_get_x_alignment, Float, (Game &game, Ptr<Object_08C095B8> self)) {
-    return self->f148;
+    return self->x_alignment;
 }
 
 GT_FUNCTION(0x08C095C0u, mIconBox_set_x_alignment, Void, (Game &game, Ptr<mIconBox> self, float value)) {
-    self->f148 = std::bit_cast<u32>(value);
+    self->x_alignment = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C095C8u, mIconBox_get_y_alignment, Float, (Game &game, Ptr<Object_08C095C8> self)) {
-    return self->f14C;
+    return self->y_alignment;
 }
 
 GT_FUNCTION(0x08C095D0u, mIconBox_set_y_alignment, Void, (Game &game, Ptr<mIconBox> self, float value)) {
-    self->f14C = std::bit_cast<u32>(value);
+    self->y_alignment = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C095D8u, mIconBox_get_focus_active, Word, (Game &game, Ptr<mIconBox> self)) {
@@ -391,15 +391,15 @@ GT_FUNCTION(0x08C09644u, mIconBox_set_adjust_scale, Word, (Game &game, Ptr<mIcon
 }
 
 GT_FUNCTION(0x08C09658u, mIconBox_get_focus_index, Word, (Game &game, Ptr<Object_08C09658> self)) {
-    return self->f19C;
+    return self->focus_index;
 }
 
 GT_FUNCTION(0x08C09660u, mIconBox_get_drag_index, Word, (Game &game, Ptr<Object_08C09660> self)) {
-    return self->f1A4;
+    return self->drag_index;
 }
 
 GT_FUNCTION(0x08C09668u, mIconBox_set_drag_index, Void, (Game &game, Ptr<Object_08C09668> self, u32 value)) {
-    self->f1A4 = value;
+    self->drag_index = value;
 }
 
 GT_FUNCTION(0x08C09670u, func_08C09670, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
@@ -1044,35 +1044,35 @@ GT_FUNCTION(0x08C0B50Cu, func_08C0B50C, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C0B514u, mFadeActor_get_slope, Float, (Game &game, Ptr<mFadeActor> self)) {
-    return self->f8C;
+    return self->slope;
 }
 
 GT_FUNCTION(0x08C0B51Cu, mFadeActor_set_slope, Void, (Game &game, Ptr<Object_08C0B51C> self, float value)) {
-    self->f8C = std::bit_cast<u32>(value);
+    self->slope = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C0B524u, mFadeActor_get_src_over, Float, (Game &game, Ptr<mFadeActor> self)) {
-    return self->f90;
+    return self->src_over;
 }
 
 GT_FUNCTION(0x08C0B52Cu, mFadeActor_set_src_over, Void, (Game &game, Ptr<Object_08C0B52C> self, float value)) {
-    self->f90 = std::bit_cast<u32>(value);
+    self->src_over = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C0B534u, mFadeActor_get_dest_over, Float, (Game &game, Ptr<mFadeActor> self)) {
-    return self->f94;
+    return self->dest_over;
 }
 
 GT_FUNCTION(0x08C0B53Cu, mFadeActor_set_dest_over, Void, (Game &game, Ptr<Object_08C0B53C> self, float value)) {
-    self->f94 = std::bit_cast<u32>(value);
+    self->dest_over = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C0B544u, mFadeActor_get_repeat, Word, (Game &game, Ptr<mFadeActor> self)) {
-    return self->f99;
+    return self->repeat;
 }
 
 GT_FUNCTION(0x08C0B54Cu, mFadeActor_set_repeat, Void, (Game &game, Ptr<mFadeActor> self, u32 value)) {
-    self->f99 = value;
+    self->repeat = value;
 }
 
 // Sets both floats at a0+0x90 and a0+0x94.

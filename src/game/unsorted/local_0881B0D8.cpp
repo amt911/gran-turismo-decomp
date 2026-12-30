@@ -543,11 +543,11 @@ GT_FUNCTION(0x0897B108u, mUpdateContext_construct, Void, (Game &game, Ptr<mUpdat
     tail_fields->f4 = 0u;
     tail_fields->f8 = 0u;
     tail_fields->fC = 0u;
-    self->f204 = 0u;
+    self->is_4x3 = 0u;
     self->f200 = 0u;
     self->f201 = 0u;
-    self->f202 = 0u;
-    self->f203 = 0u;
+    self->zoom_for_SD = 0u;
+    self->is_SD = 0u;
 }
 
 // push_record_to_queue(self): the push of one value into a ring buffer, under the LwMutex at self + 4 (gt_libc_page_heap_heap_lock locks, gt_libc_page_heap_heap_unlock unlocks). With the buffer

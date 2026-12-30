@@ -27,11 +27,11 @@ GT_FUNCTION(0x08969B98u, get_screen_box, Word, (Game &game, Ptr<Object_08965BE0>
         bits(local_C) = 0u;
         const u32 parent = func_08965BE0(game, layout); result = parent;
         if (parent != 0u) result = get_screen_box(game, parent, &local_8, &local_C, 0u, 0u);
-        if (x != 0u) *x = layout->f70 + local_8;
-        if (y != 0u) *y = layout->f74 + local_C;
+        if (x != 0u) *x = layout->x + local_8;
+        if (y != 0u) *y = layout->y + local_C;
     } else if (mode == 3u) {
-        if (x != 0u) *x = layout->f70;
-        if (y != 0u) *y = layout->f74;
+        if (x != 0u) *x = layout->x;
+        if (y != 0u) *y = layout->y;
         result = 1u;
     } else if (mode == 1u) {
         const u32 parent = func_08965BE0(game, layout); result = parent;
@@ -41,16 +41,16 @@ GT_FUNCTION(0x08969B98u, get_screen_box, Word, (Game &game, Ptr<Object_08965BE0>
         const float py = local_4;
         const float pw = local_C;
         const float ph = local_8;
-        if (x != 0u) *x = psp_mul(layout->f70, pw) + px;
-        if (y != 0u) *y = psp_mul(layout->f74, ph) + py;
-        if (w != 0u) *w = psp_mul(layout->f78, pw);
-        if (h != 0u) *h = psp_mul(layout->f7C, ph);
+        if (x != 0u) *x = psp_mul(layout->x, pw) + px;
+        if (y != 0u) *y = psp_mul(layout->y, ph) + py;
+        if (w != 0u) *w = psp_mul(layout->width, pw);
+        if (h != 0u) *h = psp_mul(layout->height, ph);
         return result;
     } else {
         return 1u;
     }
-    if (w != 0u) *w = layout->f78;
-    if (h != 0u) *h = layout->f7C;
+    if (w != 0u) *w = layout->width;
+    if (h != 0u) *h = layout->height;
     return result;
 }
 

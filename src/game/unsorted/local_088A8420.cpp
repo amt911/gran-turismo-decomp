@@ -59,7 +59,7 @@ GT_FUNCTION(0x088A8420u, release_loaded_model, Word, (Game &game, Ptr<Object_088
 
 // Releases the string at +0x78, sets the vtables +0 and +0x38, then calls mActor_destroy_2(self).
 GT_FUNCTION(0x089D8D30u, mInterpolator_destroy_2, Word, (Game &game, Ptr<mInterpolator> self)) {
-    const u32 text = self->f78;
+    const u32 text = self->attribute_name;
     self->f0 = methods_08CBCDE0;
     self->f38 = methods_08CBCFCC;
     GT_FRAME(0x20u);

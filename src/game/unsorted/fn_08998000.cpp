@@ -961,7 +961,7 @@ GT_FUNCTION(0x0899BBCCu, mScriptWatcher_construct_2, Word, (Game &game, Ptr<mScr
     self->f2C.f8[0u] = 0u;
     Holder_make_empty(game, self + 0x38u);
     const u32 result = func_08A61BC0(game, self + 0x3Cu, &g_08CF6ED8);
-    self->f40 = 0u;
+    self->count = 0u;
     return result;
 }
 
@@ -976,7 +976,7 @@ GT_FUNCTION(0x0899BC2Cu, mScriptWatcher_construct, Void, (Game &game, Ptr<mScrip
     tail->f0[1u] = 0u;
     Holder_make_empty(game, object + 0x38u);
     func_08A61BC0(game, object + 0x3Cu, &g_08CF6ED8);
-    object->f40 = 0u;
+    object->count = 0u;
 }
 
 GT_FUNCTION(0x0899BC8Cu, mScriptWatcher_new_object, Void, (Game &game, u32 out)) {

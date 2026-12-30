@@ -1306,7 +1306,7 @@ GT_FUNCTION(0x08B89C3Cu, hByteData_has_bytes, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B89C44u, hByteData_byte_count, Word, (Game &game, Ptr<hByteData> self)) {
-    return self->f1C;
+    return self->size;
 }
 
 GT_FUNCTION(0x08B89C4Cu, func_08B89C4C, Word, (Game &game)) {
@@ -1388,7 +1388,7 @@ GT_FUNCTION(0x08B89D7Cu, hUInt_assign_object, Word, (Game &game, Ptr<hUInt> self
 }
 
 GT_FUNCTION(0x08B89DFCu, hByteData_length, Word, (Game &game, Ptr<hByteData> self)) {
-    return self->f1C;
+    return self->size;
 }
 
 // 0x08B89E04

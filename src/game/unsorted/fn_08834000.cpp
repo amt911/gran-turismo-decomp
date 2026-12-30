@@ -151,7 +151,7 @@ GT_FUNCTION(0x088354ECu, mRaceFadeActor_construct_2, Word, (Game &game, Ptr<mRac
     self->f38 = methods_08CBDFB4;
     self->f78 = 0u;
     const u32 result = func_08829680(game, address_of(self->f7C), &g_08CF6ED8);
-    self->f84 = 4.0f;
+    self->speed = 4.0f;
     put8(game, self + 0x80u, 0u);
     put8(game, self + 0x81u, 0u);
     return result;

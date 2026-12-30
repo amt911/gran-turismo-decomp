@@ -517,7 +517,7 @@ GT_FUNCTION(0x08991EC4u, mSequenceActor_advance, Word, (Game &game, Ptr<mSequenc
             return 0u;
         }
     }
-    if (const u32 limit = self->f94; limit != 0u) {
+    if (const u32 limit = self->loop_count; limit != 0u) {
         const u32 count = self->fA0 + 1u;
         self->fA0 = count;
         if (!(count < limit)) {

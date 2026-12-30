@@ -152,15 +152,15 @@ GT_FUNCTION(0x08C2C8B8u, func_08C2C8B8, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C2C8C0u, hByteData_get_size, Word, (Game &game, Ptr<hByteData> self)) {
-    return self->f1C;
+    return self->size;
 }
 
 GT_FUNCTION(0x08C2C8C8u, hByteData_get_align, Word, (Game &game, Ptr<hByteData> self)) {
-    return self->f20;
+    return self->align;
 }
 
 GT_FUNCTION(0x08C2C8D0u, hByteData_set_align, Void, (Game &game, Ptr<hByteData> self, u32 value)) {
-    self->f20 = value;
+    self->align = value;
 }
 
 GT_FUNCTION(0x08C2C8D8u, func_08C2C8D8, Word, (Game &)) {

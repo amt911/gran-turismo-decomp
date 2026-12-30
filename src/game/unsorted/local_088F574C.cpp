@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A08B2Cu, mColorFace_destroy_2, Word, (Game &game, Ptr<Object_089
     self->f0 = methods_08CBC288;
     self->f38 = methods_08CBC4C0;
     GT_FRAME(0x20u);
-    destroy_range_and_free(game, address_of(self->f10C));
+    destroy_range_and_free(game, address_of(self->face_color));
     func_08C12060(game, self->f100.f0, self->f100.f4);
     if (const u32 data = self->f100.f0; data != 0u) gt_libc_free(game, data);
     for (const u32 vector : {244u, 232u}) {

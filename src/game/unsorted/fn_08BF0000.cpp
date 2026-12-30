@@ -243,27 +243,27 @@ GT_FUNCTION(0x08BF0B18u, func_08BF0B18, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08BF0B20u, mScrollClip_get_interpolate_ratio, Float, (Game &game, Ptr<Object_08BF0B20> self)) {
-    return self->f124;
+    return self->interpolate_ratio;
 }
 
 GT_FUNCTION(0x08BF0B28u, mScrollClip_set_interpolate_ratio, Void, (Game &game, Ptr<Object_08BF0B28> self, float value)) {
-    self->f124 = std::bit_cast<u32>(value);
+    self->interpolate_ratio = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08BF0B30u, mScrollClip_get_interpolate_unit, Float, (Game &game, Ptr<Object_08BF0B30> self)) {
-    return self->f128;
+    return self->interpolate_unit;
 }
 
 GT_FUNCTION(0x08BF0B38u, mScrollClip_set_interpolate_unit, Void, (Game &game, Ptr<Object_08BF0B38> self, float value)) {
-    self->f128 = std::bit_cast<u32>(value);
+    self->interpolate_unit = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08BF0B40u, mScrollClip_get_scroll_mode, Word, (Game &game, Ptr<Object_08BF0B40> self)) {
-    return self->f120;
+    return self->scroll_mode;
 }
 
 GT_FUNCTION(0x08BF0B48u, mScrollClip_set_scroll_mode, Void, (Game &game, Ptr<Object_08BF0B48> self, u32 value)) {
-    self->f120 = value;
+    self->scroll_mode = value;
 }
 
 GT_FUNCTION(0x08BF0B50u, mScrollClip_get_edge_scroll_x, Word, (Game &game, Ptr<Object_08BF0B50> self)) {
@@ -279,35 +279,35 @@ GT_FUNCTION(0x08BF0B5Cu, mScrollClip_set_edge_scroll_x, Word, (Game &game, Ptr<O
 }
 
 GT_FUNCTION(0x08BF0B70u, mScrollClip_get_manual_target_x, Float, (Game &game, Ptr<Object_08BF0B70> self)) {
-    return self->f134;
+    return self->manual_target_x;
 }
 
 GT_FUNCTION(0x08BF0B78u, mScrollClip_get_manual_target_y, Float, (Game &game, Ptr<Object_08BF0B78> self)) {
-    return self->f138;
+    return self->manual_target_y;
 }
 
 GT_FUNCTION(0x08BF0B80u, mScrollClip_get_manual_target_w, Float, (Game &game, Ptr<Object_08BF0B80> self)) {
-    return self->f13C;
+    return self->manual_target_w;
 }
 
 GT_FUNCTION(0x08BF0B88u, mScrollClip_get_manual_target_h, Float, (Game &game, Ptr<Object_08BF0B88> self)) {
-    return self->f140;
+    return self->manual_target_h;
 }
 
 GT_FUNCTION(0x08BF0B90u, mScrollClip_set_manual_target_x, Void, (Game &game, Ptr<Object_08BF0B90> self, float value)) {
-    self->f134 = std::bit_cast<u32>(value);
+    self->manual_target_x = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08BF0B98u, mScrollClip_set_manual_target_y, Void, (Game &game, Ptr<Object_08BF0B98> self, float value)) {
-    self->f138 = std::bit_cast<u32>(value);
+    self->manual_target_y = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08BF0BA0u, mScrollClip_set_manual_target_w, Void, (Game &game, Ptr<Object_08BF0BA0> self, float value)) {
-    self->f13C = std::bit_cast<u32>(value);
+    self->manual_target_w = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08BF0BA8u, mScrollClip_set_manual_target_h, Void, (Game &game, Ptr<Object_08BF0BA8> self, float value)) {
-    self->f140 = std::bit_cast<u32>(value);
+    self->manual_target_h = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08BF0BB0u, func_08BF0BB0, Word, (Game &game, Ptr<Object_08BF0BB0> node)) {
@@ -763,27 +763,27 @@ GT_FUNCTION(0x08BF3404u, func_08BF3404, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08BF3414u, mScrollArea_set_inner_pad_left, Void, (Game &game, Ptr<mScrollArea> self, u32 value)) {
-    self->f120 = static_cast<u16>(value);
+    self->inner_pad_left = static_cast<u16>(value);
 }
 
 GT_FUNCTION(0x08BF3424u, mScrollArea_set_inner_pad_right, Void, (Game &game, Ptr<mScrollArea> self, u32 value)) {
-    self->f122 = static_cast<u16>(value);
+    self->inner_pad_right = static_cast<u16>(value);
 }
 
 GT_FUNCTION(0x08BF3434u, mScrollArea_set_inner_pad_top, Void, (Game &game, Ptr<mScrollArea> self, u32 value)) {
-    self->f124 = static_cast<u16>(value);
+    self->inner_pad_top = static_cast<u16>(value);
 }
 
 GT_FUNCTION(0x08BF3444u, mScrollArea_set_inner_pad_bottom, Void, (Game &game, Ptr<mScrollArea> self, u32 value)) {
-    self->f126 = static_cast<u16>(value);
+    self->inner_pad_bottom = static_cast<u16>(value);
 }
 
 GT_FUNCTION(0x08BF3454u, mScrollArea_set_h_scacing, Void, (Game &game, Ptr<mScrollArea> self, u32 value)) {
-    self->f128 = static_cast<u16>(value);
+    self->h_scacing = static_cast<u16>(value);
 }
 
 GT_FUNCTION(0x08BF3464u, mScrollArea_set_v_scacing, Void, (Game &game, Ptr<mScrollArea> self, u32 value)) {
-    self->f12A = static_cast<u16>(value);
+    self->v_scacing = static_cast<u16>(value);
 }
 
 GT_FUNCTION(0x08BF346Cu, func_08BF346C, Word, (Game &game, Ptr<Object_08BF346C> node)) {
@@ -898,11 +898,11 @@ GT_FUNCTION(0x08BF3A74u, Class_08CCE498_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08BF3AE8u, mScriptWatcher_get_count, Word, (Game &game, Ptr<mScriptWatcher> self)) {
-    return self->f40;
+    return self->count;
 }
 
 GT_FUNCTION(0x08BF3AF0u, mScriptWatcher_set_count, Void, (Game &game, Ptr<mScriptWatcher> self, u32 value)) {
-    self->f40 = value;
+    self->count = value;
 }
 
 GT_FUNCTION(0x08BF3AF8u, func_08BF3AF8, Word, (Game &)) {

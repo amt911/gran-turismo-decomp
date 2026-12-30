@@ -949,7 +949,7 @@ GT_FUNCTION(0x089EFC90u, mGraphFace_construct_2, Word, (Game &game, Ptr<mGraphFa
     self->f0 = methods_08CBF080;
     self->f38 = methods_08CBF2BC;
     self->f234 = 2.0f;
-    self->f22C = 1u;
+    self->graph_type = 1u;
     self->f23C = &g_08D74FDC;
     self->f238[0u] = &g_08D74FDC;
     self->f230 = 0u;
