@@ -103,8 +103,8 @@ GT_FUNCTION(0x089F52B4u, func_089F52B4, Word, (Game &)) {
     return 0u;
 }
 
-// func_089F52BC(out, x): out = func_089E4C0C of a new 36-byte Class_08CCFB80_construct(x).
-GT_FUNCTION(0x089F52BCu, func_089F52BC, Void, (Game &game, Ptr<u32> out, Ptr<Object_089A41A8> x)) {
+// Class_08CCFB80_new_object_for(out, x): out = func_089E4C0C of a new 36-byte Class_08CCFB80_construct(x).
+GT_FUNCTION(0x089F52BCu, Class_08CCFB80_new_object_for, Void, (Game &game, Ptr<u32> out, Ptr<Object_089A41A8> x)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089F51E4> object = allocate_memory(game, 36u, 4u);
     (void)Class_08CCFB80_construct(game, object, x);

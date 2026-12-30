@@ -444,7 +444,7 @@ GT_DECLARE(0x08BBB14Cu, Class_08CC3F68_get_group_entry_count, Word, (Game &game,
 GT_DECLARE(0x08BBB178u, func_08BBB178, Void, (Game &game, Ptr<Object_08BBA6AC> vector, Ptr<Object_08BBA69C_1> position, u32 count, Ptr<u32> value), (game, vector, position, count, value))
 GT_DECLARE(0x08BBB450u, Class_08CC3FBC_destroy_and_delete, Void, (Game &game, u32 interior_pointer), (game, interior_pointer))
 GT_DECLARE(0x08BBB540u, Class_08CC3FBC_destroy, Word, (Game &game, u32 interior_pointer), (game, interior_pointer))
-GT_DECLARE(0x08BBB628u, func_08BBB628, Word, (Game &game, u32 self), (game, self))
+GT_DECLARE(0x08BBB628u, Class_08CC3FD8_destroy_from_part, Word, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x08BBB630u, Class_08CC3FD8_destroy, Word, (Game &game, Ptr<Object_08BBB630> self), (game, self))
 GT_DECLARE(0x08BBB64Cu, func_08BBB64C, Void, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x08BBB654u, Class_08CC3FD8_destroy_and_delete, Void, (Game &game, Ptr<Object_08BBB630> self), (game, self))

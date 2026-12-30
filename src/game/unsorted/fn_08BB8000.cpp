@@ -1575,7 +1575,7 @@ GT_FUNCTION(0x08BBB540u, Class_08CC3FBC_destroy, Word, (Game &game, u32 interior
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08BBB628u, func_08BBB628, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BBB628u, Class_08CC3FD8_destroy_from_part, Word, (Game &game, u32 self)) {
     return Class_08CC3FD8_destroy(game, self - 0x4u);
 }
 

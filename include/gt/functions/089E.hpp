@@ -111,7 +111,7 @@ GT_DECLARE(0x089E4C0Cu, func_089E4C0C, Word, (Game &game, u32 target, u32 source
 GT_DECLARE(0x089E4C14u, func_089E4C14, Word, (Game &game, Ptr<u32> target, u32 source), (game, target, source))
 GT_DECLARE(0x089E4C1Cu, func_089E4C1C, Word, (Game &game, u32 target, u32 source), (game, target, source))
 GT_DECLARE(0x089E4C24u, func_089E4C24, Void, (Game &game, u32 target, u32 source), (game, target, source))
-GT_DECLARE(0x089E4C2Cu, func_089E4C2C, Void, (Game &game, u32 self, u32 owner), (game, self, owner))
+GT_DECLARE(0x089E4C2Cu, Class_08CD03E0_new_object_for, Void, (Game &game, u32 self, u32 owner), (game, self, owner))
 GT_DECLARE(0x089E4C8Cu, func_089E4C8C, Word, (Game &game, u32 target), (game, target))
 GT_DECLARE(0x089E4C98u, func_089E4C98, Word, (Game &game, Ptr<Object_089E4AEC> self), (game, self))
 GT_DECLARE(0x089E4CA8u, Class_08CCF8B0_destroy, Word, (Game &game, Ptr<Object_089E4AEC> self), (game, self))

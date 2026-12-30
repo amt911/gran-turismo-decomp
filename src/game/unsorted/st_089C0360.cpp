@@ -145,7 +145,7 @@ GT_FUNCTION(0x089C4DE0u, load_object_from_data_block, Void, (Game &game, Ptr<Obj
     } else {
         gt_libc_memcpy(game, buffer, data, size);
     }
-    func_089E4C2C(game, holder, 0u);
+    Class_08CD03E0_new_object_for(game, holder, 0u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x1Cu, {object, buffer, size, 1u});

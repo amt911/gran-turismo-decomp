@@ -458,7 +458,7 @@ GT_FUNCTION(0x08A55DA0u, Class_08CD20C0_set_record_member, Void, (Game &game, Pt
     gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A55E14u, func_08A55E14, Void, (Game &game, u32 self, u32 key)) {
+GT_FUNCTION(0x08A55E14u, Class_08CD20C0_new_object_for, Void, (Game &game, u32 self, u32 key)) {
     const u32 x = false ? static_cast<u32>(static_cast<s32>(static_cast<s8>(key))) : key;
     GT_FRAME(0x20u);
     const Ptr<u32> object = allocate_memory(game, 20u, 4u);

@@ -7060,6 +7060,7 @@
 089E4AEC	construct	Class_08CCF8B0	ours	Runs base constructor, sets vtable, unit scales, zero sizes (read by a model; sure)
 089E4B34	construct_2	Class_08CCF8B0	ours	Runs base constructor, sets vtable, unit scales, zero sizes (read by a model; sure)
 089E4B7C	destroy_and_free	Class_08CCF8B0	ours	place 04 of the method table 08CCF8B0, which it puts in the object first, and then it frees the object
+089E4C2C	new_object_for	Class_08CD03E0	ours	new_object, with one more value received; it calls 08A12534, and has the shape of 0881A664
 089E4CA8	destroy	Class_08CCF8B0	ours	place 00 of the method table 08CCF8B0, which it puts in the object first
 089E4CB8	build_and_assign_object	-	ours	Builds a 40-byte object and assigns it to the owner (read by a model, a second one chose it among three; likely)
 089E4D18	the_class	mIconBox	ours	gives the word 08CF564C, where the class is kept
@@ -7245,7 +7246,9 @@
 089F09F4	construct	Class_08CCFA50	ours	Constructs the base, sets the vtable, and constructs a member (read by a model; sure)
 089F0A28	construct_2	Class_08CCFA50	ours	Constructs the base, sets the vtable, and constructs a member (read by a model; sure)
 089F0A5C	destroy_and_free	Class_08CCFA50	ours	place 04 of the method table 08CCFA50, which it puts in the object first, and then it frees the object
+089F0AA4	new_object	Class_08CCFA50	ours	memory for an object, its constructor, and a holder for it; it calls 089F0A28, and has the shape of 0880A414
 089F0B0C	contains_key	-	ours	Asks whether the member container has an entry for the key (read by a model; sure)
+089F0B30	new_object_2	Class_08CCFA50	ours	memory for an object, its constructor, and a holder for it; it calls 089F0A28, and has the shape of 0880A414
 089F0BB8	destroy	Class_08CCFA50	ours	place 00 of the method table 08CCFA50, which it puts in the object first
 089F0BF0	the_class	mFunctionEvent	ours	gives the word 08CF58C0, where the class is kept
 089F0BFC	make_class	mFunctionEvent	ours	the first function in the record 08CF58AC of the class, by ClassRecord_enlist
@@ -7305,7 +7308,9 @@
 089F51E4	construct	Class_08CCFB80	ours	Constructor: builds base, sets vtable, copies one word from source (read by a model; sure)
 089F5230	init_size_from_texture	Class_08CCFB80	ours	Copies texture width and height, sets both scales to one (read by a model, a second one chose it among three; likely)
 089F528C	call_held_object_method	Class_08CCFB80	ours	Calls a virtual method on the held object, returning its result (read by a model, a second one chose it among three; sure)
+089F52BC	new_object_for	Class_08CCFB80	ours	new_object, with one more value received; it calls 089F51E4, and has the shape of 0881A664
 089F531C	construct_variant	-	ours	Same construction as its sibling, returning the vtable address (read by a model; likely)
+089F5380	new_object_for_2	Class_08CCFB80	ours	new_object, with one more value received; it calls 089F51E4, and has the shape of 0881A664
 089F53F0	destroy	Class_08CCFB80	ours	place 00 of the method table 08CCFB80, which it puts in the object first
 089F5400	destroy_and_free	Class_08CCFB80	ours	place 04 of the method table 08CCFB80, which it puts in the object first, and then it frees the object
 089F543C	the_class	mFocusLeaveEvent	ours	gives the word 08CF59AC, where the class is kept
@@ -9240,7 +9245,9 @@
 08A55D40	construct	Class_08CD20C0	ours	Runs the base constructor and installs the vtable (read by a model; sure)
 08A55D70	construct_2	Class_08CD20C0	ours	Runs the base constructor and installs the vtable (read by a model; sure)
 08A55DA0	set_record_member	Class_08CD20C0	ours	Sets a member, keyed from self, on the record held by x (read by a model; likely)
+08A55E14	new_object_for	Class_08CD20C0	ours	new_object, with one more value received; it calls 08A55D70, and has the shape of 0881A664
 08A55E94	get_record_member	Class_08CD20C0	ours	Gets a member, keyed from self, from a record into the output (read by a model; likely)
+08A55F30	new_object_for_2	Class_08CD20C0	ours	new_object, with one more value received; it calls 08A55D70, and has the shape of 0881A664
 08A55FA0	destroy	Class_08CD20C0	ours	place 00 of the method table 08CD20C0, which it puts in the object first
 08A55FB0	destroy_and_free	Class_08CD20C0	ours	place 04 of the method table 08CD20C0, which it puts in the object first, and then it frees the object
 08A55FEC	the_class	stRecord	ours	gives the word 08CF6E24, where the class is kept
@@ -16416,6 +16423,7 @@
 08B90024	assign_shared_entry_vector	-	ours	Copy-assigns a vector of shared-pointer entries (read by a model; sure)
 08B9045C	uninitialized_copy_shared_entries_3	-	ours	Copies a range of 16-byte shared-pointer entries to new memory (read by a model; sure)
 08B907C4	clear_eleven_words_2	-	ours	Zeroes eleven consecutive words (read by a model; sure)
+08B90E48	destroy_from_part	Class_08CBF5E8	ours	destroy, for who knows the object by a part inside it; it calls 08B90E50, and has the shape of 08BFD308
 08B90E50	destroy	Class_08CBF5E8	ours	Destructor releasing members, buffers and sub-objects (read by a model; sure)
 08B91AF0	destroy_and_delete	Class_08CBF5E8	ours	Deleting destructor: tears down members, then frees the object (read by a model; sure)
 08B92790	sift_up_heap	-	ours	Pushes a float-keyed, tagged record up a max-heap (read by a model; sure)
@@ -16739,9 +16747,11 @@
 08BA56EC	destroy	Class_08CC1488	ours	place 00 of the method table 08CC1488, which it puts in the object first
 08BA5748	destroy_and_free	Class_08CC1488	ours	place 04 of the method table 08CC1488, which it puts in the object first, and then it frees the object
 08BA57B4	set_vtable_pointers	Class_08CC14D8	ours	Sets the object's two vtable pointers (read by a model; sure)
+08BA57D0	destroy_and_free_from_part	Class_08CC14D8	ours	destroy_and_free, for who knows the object by a part inside it; it calls 08BA57D8, and has the shape of 08BFD308
 08BA57D8	destroy_and_free	Class_08CC14D8	ours	Resets both vtables, then frees the object (read by a model; likely)
 08BA57F4	init_static_type_info	-	ours	Builds guarded type-information style static objects once (read by a model; likely)
 08BA58F4	set_vtable_pointers_2	Class_08CC14D8	ours	Sets the object's two vtable pointers (read by a model; sure)
+08BA5910	destroy_and_free_from_part_2	Class_08CC14D8	ours	destroy_and_free, for who knows the object by a part inside it; it calls 08BA5918, and has the shape of 08BFD308
 08BA5918	destroy_and_free_2	Class_08CC14D8	ours	Resets both vtables, then frees the object (read by a model; likely)
 08BA5954	init_static_type_info_2	-	ours	Builds guarded type-information style static objects once (read by a model; likely)
 08BA5A54	initialize_static_tables_2	-	ours	Sets up six guarded static tables once (read by a model; sure)
@@ -17093,6 +17103,7 @@
 08BBB14C	get_group_entry_count	Class_08CC3F68	ours	Returns the number of 32-byte elements in the current group (read by a model; likely)
 08BBB450	destroy_and_delete	Class_08CC3FBC	ours	Destroys the three member ranges and base, then frees the object (read by a model; sure)
 08BBB540	destroy	Class_08CC3FBC	ours	Destroys the three member ranges and the base (read by a model; sure)
+08BBB628	destroy_from_part	Class_08CC3FD8	ours	destroy, for who knows the object by a part inside it; it calls 08BBB630, and has the shape of 08BFD308
 08BBB630	destroy	Class_08CC3FD8	ours	Resets method tables and destroys the base (read by a model; likely)
 08BBB654	destroy_and_delete	Class_08CC3FD8	ours	Destroys the base and frees the object (read by a model; sure)
 08BBB6C8	release_object	Class_08CC40E0	ours	Calls the object's second virtual method if it isn't null (read by a model; likely)
@@ -17592,6 +17603,7 @@
 08BDD660	destroy	Class_08CC6130	ours	place 00 of the method table 08CC6130, which it puts in the object first
 08BDD670	destroy_and_free	Class_08CC6130	ours	place 04 of the method table 08CC6130, which it puts in the object first, and then it frees the object
 08BDD760	set_vtables	Class_08CC6200	ours	Writes three vtables into the object and returns one (read by a model; sure)
+08BDD788	destroy_from_part	Class_08CC6200	ours	destroy, for who knows the object by a part inside it; it calls 08BDD790, and has the shape of 08BFD308
 08BDD790	destroy	Class_08CC6200	ours	Adjustor thunk: resets three vtables and deletes the object (read by a model; likely)
 08BDD7D8	destroy_records	-	ours	Destroys a range of records, freeing their two buffers (read by a model; sure)
 08BDD878	destroy_vector_range	-	ours	Destroys and frees the vector held by each record in range (read by a model; sure)

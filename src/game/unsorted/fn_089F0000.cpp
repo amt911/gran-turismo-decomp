@@ -85,7 +85,7 @@ GT_FUNCTION(0x089F0A5Cu, Class_08CCFA50_destroy_and_free, Void, (Game &game, Ptr
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x089F0AA4u, func_089F0AA4, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x089F0AA4u, Class_08CCFA50_new_object, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
     const Ptr<Object_089F09F4> object = allocate_memory(game, 0x28u, 0x4u);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089F0B28u, func_089F0B28, Word, (Game &game, u32 self, u32 key)) {
     return get_entry_size(game, self + 12u, key);
 }
 
-GT_FUNCTION(0x089F0B30u, func_089F0B30, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x089F0B30u, Class_08CCFA50_new_object_2, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
     const Ptr<Object_089F09F4> object = allocate_memory(game, 0x28u, 0x4u);

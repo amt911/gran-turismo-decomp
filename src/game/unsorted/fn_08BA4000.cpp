@@ -688,7 +688,7 @@ GT_FUNCTION(0x08BA57ACu, func_08BA57AC, Word, (Game &game, u32 self)) {
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08BA57D0u, func_08BA57D0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BA57D0u, Class_08CC14D8_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     Class_08CC14D8_destroy_and_free(game, self - 0x4u);
 }
 
@@ -727,11 +727,11 @@ GT_FUNCTION(0x08BA58ECu, func_08BA58EC, Word, (Game &game, u32 self)) {
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08BA5910u, func_08BA5910, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BA5910u, Class_08CC14D8_destroy_and_free_from_part_2, Void, (Game &game, u32 self)) {
     Class_08CC14D8_destroy_and_free_2(game, self - 0x4u);
 }
 
-// func_08BA57D0 with other constants:
+// Class_08CC14D8_destroy_and_free_from_part with other constants:
 GT_FUNCTION(0x08BA5918u, Class_08CC14D8_destroy_and_free_2, Void, (Game &game, Ptr<Object_0886FA90> self)) {
     self->f0 = methods_08CBF428;
     self->f4 = methods_08CC16A0;

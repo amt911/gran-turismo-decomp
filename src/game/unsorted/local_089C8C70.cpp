@@ -46,7 +46,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
     release_string(game, sp(0x10u), sp(2u));
 
     if (header == found) {
-        func_089F0AA4(game, sp(0x14u));
+        Class_08CCFA50_new_object(game, sp(0x14u));
         const u32 object = word(game, sp(0x14u));
         if (object == 0u) (void)gt_core_null_object_check(game);
         func_089F0AF4(game, object, sp(0x28u));
@@ -68,7 +68,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
             existing = order >= 0;
         }
         if (!existing) {
-            func_089F0AA4(game, sp(8u));
+            Class_08CCFA50_new_object(game, sp(8u));
             String_copy(game, sp(0x20u), sp(0xCu));
             func_089F09EC(game, sp(0x24u), sp(8u));
             const u32 inserted = func_08C0195C(game, map, point, sp(0x20u));

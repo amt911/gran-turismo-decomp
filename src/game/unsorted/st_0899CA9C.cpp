@@ -226,7 +226,7 @@ GT_FUNCTION(0x089A5614u, load_and_cache_by_key, Word, (Game &game, Ptr<Object_08
     if (found != 0u) return found;
 
     GT_LOCAL(Object_089A54A0_2, holder, 0u);
-    func_089E4C2C(game, address_of(holder), self);
+    Class_08CD03E0_new_object_for(game, address_of(holder), self);
     const u32 object = holder.f0;
     if (object == 0u) gt_core_null_object_check(game);
     if (call_virtual(game, object, 0x18u, {object, target}).v0 != 0u) assign_value_by_key(game, self, target, &holder);

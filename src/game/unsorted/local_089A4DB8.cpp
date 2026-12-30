@@ -60,7 +60,7 @@ GT_FUNCTION(0x089A4DB8u, load_localized_resource, Void, (Game &game, Ptr<Object_
 
     GT_LOCAL(u32, loaded, 4u);
     const Ptr<u32> member = address_of(self->f150);
-    func_089F0AA4(game, address_of(loaded));
+    Class_08CCFA50_new_object(game, address_of(loaded));
     if (member != address_of(loaded)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), loaded);
     gt_core_holder_destroy(game, &loaded);
     const Ptr<Object_089F0AF4> resource = self->f150;

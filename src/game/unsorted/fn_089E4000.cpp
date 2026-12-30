@@ -100,7 +100,7 @@ GT_FUNCTION(0x089E4C24u, func_089E4C24, Void, (Game &game, u32 target, u32 sourc
     func_089FE2E8(game, target, source);
 }
 
-GT_FUNCTION(0x089E4C2Cu, func_089E4C2C, Void, (Game &game, u32 self, u32 owner)) {
+GT_FUNCTION(0x089E4C2Cu, Class_08CD03E0_new_object_for, Void, (Game &game, u32 self, u32 owner)) {
     const u32 x = false ? static_cast<u32>(static_cast<s32>(static_cast<s8>(owner))) : owner;
     GT_FRAME(0x20u);
     const Ptr<Object_089E4AEC> object = allocate_memory(game, 40u, 4u);

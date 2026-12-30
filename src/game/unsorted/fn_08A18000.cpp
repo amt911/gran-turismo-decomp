@@ -154,8 +154,8 @@ GT_FUNCTION(0x08A18EB8u, Class_08CD0618_construct, Void, (Game &game, Ptr<Object
 }
 
 // New objects handed to a wrapper: wrap_in_new_object (24 bytes, Class_08CD0618_construct, func_08A5D40C), StringObject_make
-// (24, hString_construct, Holder_copy), func_08A55E14 (20, Class_08CD20C0_construct_2, func_08A7263C), store_new_byte_holder
-// (24, hByte_construct with a signed byte, Holder_copy), func_089E4C2C (40, Class_08CD03E0_construct_2,
+// (24, hString_construct, Holder_copy), Class_08CD20C0_new_object_for (20, Class_08CD20C0_construct_2, func_08A7263C), store_new_byte_holder
+// (24, hByte_construct with a signed byte, Holder_copy), Class_08CD03E0_new_object_for (40, Class_08CD03E0_construct_2,
 // func_089FE2D8), ArrayObject_make (36, hArray_construct_2, Holder_copy), hFileStream_new_object_for (328, hFileStream_construct,
 // func_08A71E10), hIterator_new_object_for_2 (24, hIterator_construct, Holder_copy).
 GT_FUNCTION(0x08A18F14u, wrap_in_new_object, Void, (Game &game, u32 self, Ptr<Object_08808D54> wrapped_object)) {

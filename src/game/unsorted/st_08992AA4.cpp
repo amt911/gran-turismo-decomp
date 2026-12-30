@@ -62,10 +62,10 @@ GT_FUNCTION(0x089A50A0u, get_or_create_value_object, Void, (Game &game, Ptr<u32>
     u32 temporary;
     if (comparison == 0u) {
         temporary = frame.at(0x10u);
-        func_089F52BC(game, temporary, owner);
+        Class_08CCFB80_new_object_for(game, temporary, owner);
     } else {
         temporary = frame.at(0xCu);
-        func_089E4C2C(game, temporary, owner);
+        Class_08CD03E0_new_object_for(game, temporary, owner);
     }
     if (out != temporary) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), word(game, temporary));
     gt_core_holder_destroy(game, temporary);

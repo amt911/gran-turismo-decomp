@@ -718,7 +718,7 @@ GT_FUNCTION(0x08A53134u, stStructure_get_value_by_key, Word, (Game &game, Ptr<st
     if (self + 0x3Cu == found) {
         return func_08A7D708(game, self, out, key);
     }
-    func_08A55E14(game, address_of(local_0), key);
+    Class_08CD20C0_new_object_for(game, address_of(local_0), key);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
