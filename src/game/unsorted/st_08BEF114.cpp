@@ -86,13 +86,13 @@ GT_FUNCTION(0x08BEF228u, Class_08CCE158_destroy_and_free, Void, (Game &game, Ptr
 
 // Builds a local block with 0x0896418C, sets its +0x10 from the holder's +0x10 and hands it to 0x08A044D4 for the object.
 // Returns the object.
-GT_FUNCTION(0x08BEFE64u, func_08BEFE64, Void, (Game &game, u32 object, Ptr<Object_08BEFE64_1> holder)) {
+GT_FUNCTION(0x08BEFE64u, make_color_object, Void, (Game &game, u32 object, Ptr<Object_08BEFE64_1> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A03BB8_1, local_0, 0u);
-    func_0896418C(game, address_of(local_0), holder);
+    copy_vec4_over_default_2(game, address_of(local_0), holder);
     const u32 field_10 = holder->f10;
     local_0.f10 = field_10;
-    func_08A044D4(game, object, &local_0);
+    create_color_object(game, object, &local_0);
 }
 
 // Frees a binary tree of 0x18-byte nodes (tree, node): recurses into the child at +0xC, drops the weak holder at +0x14 and
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08BF738Cu, func_08BF738C, Void, (Game &game, Ptr<Object_08BF738C> 
 }
 
 // Greatest common divisor of the two arguments (Euclid, signed remainder).
-GT_FUNCTION(0x08BF8BD4u, func_08BF8BD4, Word, (Game &, s32 value, s32 divisor)) {
+GT_FUNCTION(0x08BF8BD4u, compute_gcd, Word, (Game &, s32 value, s32 divisor)) {
     while (divisor != 0) {
         const s32 rest = remainder(value, divisor);
         value = divisor;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08BF8BD4u, func_08BF8BD4, Word, (Game &, s32 value, s32 divisor)) 
 }
 
 // Writes the word at source into count consecutive words from destination (a null slot is skipped).
-GT_FUNCTION(0x08BF8D94u, func_08BF8D94, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08BF8D94_2> source)) {
+GT_FUNCTION(0x08BF8D94u, fill_n_words, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08BF8D94_2> source)) {
     for (u32 index = 0u; index != count; ++index, ++destination) {
         if (destination != 0u) {
             const u32 value = source->f0;
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08BF8DE8u, func_08BF8DE8, Void, (Game &game, Ptr<u32> value, u32 l
 }
 
 // Fills the words of [first, last) with the word at source.
-GT_FUNCTION(0x08BF8E18u, func_08BF8E18, Void, (Game &game, Ptr<u32> first, u32 last, Ptr<Object_08BF8E18_2> object)) {
+GT_FUNCTION(0x08BF8E18u, fill_word_range_2, Void, (Game &game, Ptr<u32> first, u32 last, Ptr<Object_08BF8E18_2> object)) {
     const u32 value = object->f0;
     if (last == first) return;
     for (Ptr<u32> slot = first; slot != last; ++slot) *slot = value;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08BF8E3Cu, func_08BF8E3C, Void, (Game &game, Ptr<u32> value, u32 l
 }
 
 // Writes the word at source into count consecutive words from destination (a null slot is skipped).
-GT_FUNCTION(0x08BF9218u, func_08BF9218, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08BF9218_2> source)) {
+GT_FUNCTION(0x08BF9218u, fill_n_words_2, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08BF9218_2> source)) {
     for (u32 index = 0u; index != count; ++index, ++destination) {
         if (destination != 0u) {
             const u32 value = source->f0;
@@ -166,11 +166,11 @@ GT_FUNCTION(0x08BF9218u, func_08BF9218, Void, (Game &game, Ptr<u32> destination,
 
 // Allocates room for up to `requested` 8-byte elements (capped at 0x0FFFFFFF), halving the count while the allocation
 // fails. Returns the block and the count it holds, or 0 and 0.
-GT_FUNCTION(0x08BF9270u, func_08BF9270, DoubleWord, (Game &game, s32 requested)) {
+GT_FUNCTION(0x08BF9270u, allocate_temporary_buffer, DoubleWord, (Game &game, s32 requested)) {
     GT_FRAME(0x30u);
     s32 count = requested > 0x0FFFFFFF ? 0x0FFFFFFF : requested;
     while (count > 0) {
-        const u32 block = func_08B644BC(game, static_cast<u32>(count) * 8u);
+        const u32 block = allocate_with_new_handler(game, static_cast<u32>(count) * 8u);
         if (block != 0u) {
             return pair(block, static_cast<u32>(count));
         }

@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A74084u, func_08A74084, Word, (Game &game, Ptr<Object_08A74084> 
 }
 
 // Operator: whether the boxed argument is below the signed byte member at +0x14 of self (signed), as a bool object in `holder`.
-GT_FUNCTION(0x08A967C0u, func_08A967C0, Word, (Game &game, Ptr<Object_08A967C0> self, u32 holder, u32, u32 argument)) {
+GT_FUNCTION(0x08A967C0u, is_greater_than_argument, Word, (Game &game, Ptr<Object_08A967C0> self, u32 holder, u32, u32 argument)) {
     const u32 field = static_cast<u32>(self->f14);
     return boxed_binary(game, holder, field, argument, 0x34u, value_signed_below, adhoc_new_bool_object);
 }

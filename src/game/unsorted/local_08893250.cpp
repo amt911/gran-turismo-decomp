@@ -190,20 +190,20 @@ GT_FUNCTION(0x08C46D6Cu, func_08C46D6C, Word, (Game &game, Ptr<Object_08AFD524> 
 }
 
 GT_FUNCTION(0x08C728BCu, func_08C728BC, Word, (Game &game, u32 self, u32 a1)) {
-    return func_08C72614(game, self, sext(a1, 8u));
+    return insert_character_2(game, self, sext(a1, 8u));
 }
 
 GT_FUNCTION(0x08C728C4u, func_08C728C4, Word, (Game &game, u32 self, u32 a1)) {
-    return func_08C72614(game, self, sext(a1, 8u));
+    return insert_character_2(game, self, sext(a1, 8u));
 }
 
 // func_08AB5508 with other constants:
 GT_FUNCTION(0x08C73828u, func_08C73828, Word, (Game &game, Ptr<Object_08C737D0> object, u32 byte, u32 position)) {
-    return func_08C737D0(game, object, sext(byte, 8u), position);
+    return find_last_character(game, object, sext(byte, 8u), position);
 }
 
 GT_FUNCTION(0x08C73A90u, func_08C73A90, Word, (Game &game, Ptr<Object_08C73A28> holder, u32 character, u32 offset)) {
-    return func_08C73A28(game, holder, sext(character, 8u), offset);
+    return find_character_2(game, holder, sext(character, 8u), offset);
 }
 
 } // namespace gt::game

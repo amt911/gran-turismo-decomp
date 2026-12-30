@@ -14,7 +14,7 @@ using namespace structured;
 // Resets the fields of self and, for each item below the count from 0x088D9F80(owner) that
 // 0x088DCD28(owner, index) returns, configures its virtuals (+0x50, +0x74, +0x5C or +0x60, and 0x088E7A04 for index >= 2). v0 ends as the
 // comparison `index < count` that leaves the loop.
-GT_FUNCTION(0x088E7ABCu, func_088E7ABC, Void, (Game &game, Ptr<Object_088E7790> self)) {
+GT_FUNCTION(0x088E7ABCu, reset_and_configure_entries, Void, (Game &game, Ptr<Object_088E7790> self)) {
     const u32 fill = 0x481907FFu;
     GT_FRAME(0x10u);
     self->f14 = 0u;
@@ -31,7 +31,7 @@ GT_FUNCTION(0x088E7ABCu, func_088E7ABC, Void, (Game &game, Ptr<Object_088E7790> 
         if (!(static_cast<s32>(index) < static_cast<s32>(count))) {
             return;
         }
-        const u32 node = func_088DCD28(game, self->f0, index);
+        const u32 node = get_entry_vehicle(game, self->f0, index);
         if (node != 0u) {
             if (static_cast<s32>(index) < 2) {
                 call_virtual(game, node, 0x50u, {node, 0u});
@@ -41,7 +41,7 @@ GT_FUNCTION(0x088E7ABCu, func_088E7ABC, Void, (Game &game, Ptr<Object_088E7790> 
                 call_virtual(game, node, 0x50u, {node, 1u});
                 call_virtual(game, node, 0x74u, {node, 0u});
                 call_virtual(game, node, 0x60u, {node});
-                func_088E7A04(game, self, index);
+                place_entry_at_start_pose(game, self, index);
             }
         }
         ++index;

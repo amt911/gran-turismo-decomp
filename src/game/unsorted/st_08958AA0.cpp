@@ -21,51 +21,51 @@ namespace gt::game {
 using namespace structured;
 
 // Returns 1.0, or the float at +0x778 of the object held at +8 of the argument when 0x08958904 answers non-zero for it.
-GT_FUNCTION(0x08958AA0u, func_08958AA0, Float, (Game &game, Ptr<Car> object)) {
+GT_FUNCTION(0x08958AA0u, get_feedback_scale, Float, (Game &game, Ptr<Car> object)) {
     GT_FRAME(0x10u);
     float value = 1.0f;
-    if (func_08958904(game, object) != 0u) value = object->state->f778.f0;
+    if (is_feedback_flag_set(game, object) != 0u) value = object->state->f778.f0;
     return value;
 }
 
 // For each of the object's (+8) elements with data whose kind byte is 4: asks the handler at +0x1C (virtual +0xC) to fill a
 // buffer, passes it to 0x08959C9C when it does, and runs 0x0895A2F8 on the entry.
-GT_FUNCTION(0x08958F20u, func_08958F20, Void, (Game &game, Ptr<World> object)) {
+GT_FUNCTION(0x08958F20u, update_recorded_pose_entries, Void, (Game &game, Ptr<World> object)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08959C9C_1, local_0, 0u);
     const s32 count = signed_of(object->f8);
     for (s32 index = 0; index < count; ++index) {
         const Ptr<Object_08BDFFB0> element = func_0894CF40(game, object, static_cast<u32>(index));
         if (element->f8 == 0u) continue;
-        const Ptr<Car> entry = func_0894CFF8(game, object, static_cast<u32>(index));
+        const Ptr<Car> entry = get_entry_member_2010(game, object, static_cast<u32>(index));
         const Ptr<CarState> data = entry->state;
         if (data->f3 != 4) continue;
         const Ptr<Object_088A11F8> handler = object->f1C;
         if (handler != 0u &&
             call_virtual(game, handler, 0xCu, {handler, static_cast<u32>(index), address_of(local_0)}).v0 != 0u) {
             const u32 value = func_08958D40(game, object);
-            func_08959C9C(game, entry, &local_0, value);
+            record_entry_event(game, entry, &local_0, value);
         }
         const u32 value = func_08958D40(game, object);
-        func_0895A2F8(game, entry, value);
+        follow_recorded_pose_samples(game, entry, value);
     }
 }
 
 // For each of the object's (+8) elements with data whose kind byte is not 4: builds a buffer from the entry with 0x0895A0D8
 // and hands it to the handler at +0x1C (virtual +8) with the element's index.
-GT_FUNCTION(0x089590A4u, func_089590A4, Void, (Game &game, Ptr<World> object)) {
+GT_FUNCTION(0x089590A4u, send_all_state_records, Void, (Game &game, Ptr<World> object)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_0895A0D8_1, local_0, 0u);
     const s32 count = signed_of(object->f8);
     for (s32 index = 0; index < count; ++index) {
         const Ptr<Object_08BDFFB0> element = func_0894CF40(game, object, static_cast<u32>(index));
         if (element->f8 == 0u) continue;
-        const Ptr<Car> entry = func_0894CFF8(game, object, static_cast<u32>(index));
+        const Ptr<Car> entry = get_entry_member_2010(game, object, static_cast<u32>(index));
         const s32 kind = entry->state->f3;
         if (kind == 4) continue;
-        func_08959B58(game, entry);
+        step_entry_damped_values(game, entry);
         const u32 value = func_08958D40(game, object);
-        func_0895A0D8(game, entry, &local_0, value);
+        pack_car_state_record(game, entry, &local_0, value);
         const Ptr<Object_088A11F8> handler = object->f1C;
         if (handler != 0u) {
             const Ptr<Object_089590A4_table> table = handler->f0;
@@ -77,10 +77,10 @@ GT_FUNCTION(0x089590A4u, func_089590A4, Void, (Game &game, Ptr<World> object)) {
 
 // Averages of the totals at +0xAC..+0xC8 of the block from 0x08959180, over three times its count (+0xA4), into the six
 // pointers a2, a3, t0-t3; the last pair covers one sample less and is zero below 2. Returns whether the count is non-zero.
-GT_FUNCTION(0x089591A0u, func_089591A0, Word,
+GT_FUNCTION(0x089591A0u, get_entry_averages, Word,
             (Game &game, Ptr<World> self, u32 index, Ptr<u32> first_out, Ptr<u32> second_out, Ptr<u32> third_out, Ptr<u32> fourth_out, Ptr<u32> fifth_out, Ptr<u32> sixth_out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_089593B8> block = func_08959180(game, self, index);
+    const Ptr<Object_089593B8> block = get_indexed_entry_block(game, self, index);
     const u32 count = block->fA4;
     const u32 samples = count * 3u;
     u32 found = 0u;
@@ -102,16 +102,16 @@ GT_FUNCTION(0x089591A0u, func_089591A0, Word,
 }
 
 // When the word at +0x9C of the block from 0x08959180 is still -1, sets it to what 0x08958D40 returns for the object.
-GT_FUNCTION(0x0895936Cu, func_0895936C, Void, (Game &game, Ptr<World> object, u32 index)) {
+GT_FUNCTION(0x0895936Cu, set_entry_value_if_unset, Void, (Game &game, Ptr<World> object, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0895936C_block> block = func_08959180(game, object, index);
+    const Ptr<Object_0895936C_block> block = get_indexed_entry_block(game, object, index);
     const u32 current = block->f9C;
     if (current == 0xFFFFFFFFu) block->f9C = func_08958D40(game, object);
 }
 
 // Adjusts the value in f12 for the car data at +8 of the object: when the gap (+0x18 - +0x48) exceeds the limit and the
 // weighted sum is positive, subtracts a share of it (five times as much if the settings byte +0x77 is set).
-GT_FUNCTION(0x089599F0u, func_089599F0, Float, (Game &game, Ptr<Car> object, float total)) {
+GT_FUNCTION(0x089599F0u, reduce_by_velocity_projection, Float, (Game &game, Ptr<Car> object, float total)) {
     GT_FRAME(0x20u);
     const Ptr<CarState> state = object->state;
     const Ptr<CarRecord> limits = object->record;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x089599F0u, func_089599F0, Float, (Game &game, Ptr<Car> object, flo
                           psp_mul(state->velocity.f0[2u], weight);
         if (0.0f < sum) {
             float scaled = psp_mul(weight, sum);
-            const Ptr<Object_089599F0_settings> settings = func_08959180(game, object->world, state->f0[0u]);
+            const Ptr<Object_089599F0_settings> settings = get_indexed_entry_block(game, object->world, state->f0[0u]);
             const u32 boosted = settings->f77;
             const float rate = g_08CF3540;
             if (boosted != 0u) scaled = psp_mul(scaled, 5.0f);
@@ -135,12 +135,12 @@ GT_FUNCTION(0x089599F0u, func_089599F0, Float, (Game &game, Ptr<Car> object, flo
 
 // Sets the coefficient at +0xA8 of each of the object's four elements (from 0x08955300): 1 - load * factor, or a table
 // entry below 1 when the element's flag +0xED is set. Returns 1 if any coefficient was reduced that way.
-GT_FUNCTION(0x0895EB5Cu, func_0895EB5C, Word, (Game &game, Ptr<Car> object)) {
+GT_FUNCTION(0x0895EB5Cu, update_surface_coefficients, Word, (Game &game, Ptr<Car> object)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0893D188_surfaces> table = object->world + 0xE4u;
     u32 found = 0u;
     for (u32 slot = 0u; slot != 4u; ++slot) {
-        const Ptr<Object_0895EB5C_element> element = func_08955300(game, object, slot);
+        const Ptr<Object_0895EB5C_element> element = get_indexed_state_member(game, object, slot);
         float coefficient = 1.0f;
         if (element->fED != 0u) {
             const float entry = table->f74[element->fE9];
@@ -162,7 +162,7 @@ GT_FUNCTION(0x0895EB5Cu, func_0895EB5C, Word, (Game &game, Ptr<Car> object)) {
 
 // Fills the parameter block a0 with floats and bytes converted from the raw tables at 0x08CDE508; selector_argument is a selector (-1
 // acts as 0), and with selector 3 row 5 of the 24-row tables is replaced by row 15.
-GT_FUNCTION(0x0895FA54u, func_0895FA54, Void, (Game &game, Ptr<Object_0895FA54> params, u32 selector_argument)) {
+GT_FUNCTION(0x0895FA54u, convert_raw_parameter_tables, Void, (Game &game, Ptr<Object_0895FA54> params, u32 selector_argument)) {
     const u32 selector = selector_argument == 0xFFFFFFFFu ? 0u : selector_argument;
     GT_FRAME(0x10u);
     const Ptr<Object_0895FA54_table> table = pointer_cast<Object_0895FA54_table>(&g_08CDE508);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x0895FA54u, func_0895FA54, Void, (Game &game, Ptr<Object_0895FA54> 
         params->fC[i] = static_cast<float>(u8_at(game, source - 8u) * 2u) * float_of(0x3E8E38E4u);
         params->f2C[i] = static_cast<float>(*source) * float_of(0x3A83126Fu);
     }
-    func_08946734(game, address_of(params->f0), gears, address_of(params->fC[0u]), address_of(params->f2C[0u]));
+    check_three_conditions_and_clear(game, address_of(params->f0), gears, address_of(params->fC[0u]), address_of(params->f2C[0u]));
 
     float factor = 1.0f;
     const u32 bonus = table->f34;
@@ -220,7 +220,7 @@ GT_FUNCTION(0x0895FA54u, func_0895FA54, Void, (Game &game, Ptr<Object_0895FA54> 
 }
 
 // True when 0x08961474 answers non-zero for the object or its byte at +0x48 is set.
-GT_FUNCTION(0x089614A8u, func_089614A8, Word, (Game &game, Ptr<Object_0896147C> object)) {
+GT_FUNCTION(0x089614A8u, Class_08CC6850_is_answer_or_flag_set, Word, (Game &game, Ptr<Object_0896147C> object)) {
     GT_FRAME(0x10u);
     const u32 answer = func_08961474(game, pointer_cast<Object_08961468>(object));
     const u32 flag = object->f48;

@@ -18,13 +18,13 @@ using namespace structured;
 
 // Commits the four records of the owner at *self into the unused one of its two blocks and makes that block current.
 // Takes the object pointer self; returns the value the last helper leaves in v0.
-GT_FUNCTION(0x08861FD0u, func_08861FD0, Word, (Game &game, Ptr<Object_0885E41C> self)) {
+GT_FUNCTION(0x08861FD0u, commit_session_entries, Word, (Game &game, Ptr<Object_0885E41C> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0885DDD8> owner = self->f0;
     u32 carried = 0u;
     if (owner->f3FDB != 0u) {
         carried = owner->f3FD9;
-        func_08861CB0(game, self, address_of(owner->f5AC->f4[0u]), owner->f3FD8, carried, owner->f3FDA, 1u);
+        start_session(game, self, address_of(owner->f5AC->f4[0u]), owner->f3FD8, carried, owner->f3FDA, 1u);
     }
     for (u32 i = 0u; i < 8u; ++i) owner->f3E98[i].f0 = 0xFFu;
     const u32 side = owner->f3E78 ^ 1u;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08861FD0u, func_08861FD0, Word, (Game &game, Ptr<Object_0885E41C> 
             key_low = record->f30;
             key_high = record->f34;
         }
-        func_0888A9B8(game, block, i, address_of(record->f6), carried, key_low, key_high, 1u);
+        initialize_entry(game, block, i, address_of(record->f6), carried, key_low, key_high, 1u);
         put_unaligned(game, target + 8u, unaligned_word(game, record));
         const u32 first = record->f38;
         const u32 second = record->f3C;

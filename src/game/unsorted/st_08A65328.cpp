@@ -19,7 +19,7 @@ namespace gt::game {
 using namespace structured;
 
 // Constructor: writes the class byte 7 at +4, the vtable 0x08CD29A8 at +0, sets up +8 and +0xC (with a2), then tail-calls 0x08A5D438(self + 0x18).
-GT_FUNCTION(0x08A65328u, func_08A65328, Word, (Game &game, Ptr<Object_08A62518> self, Ptr<u32> source, u32 extra)) {
+GT_FUNCTION(0x08A65328u, Class_08CD29A8_construct, Word, (Game &game, Ptr<Object_08A62518> self, Ptr<u32> source, u32 extra)) {
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 7u);
@@ -32,7 +32,7 @@ GT_FUNCTION(0x08A65328u, func_08A65328, Word, (Game &game, Ptr<Object_08A62518> 
 }
 
 // Constructor: writes the class byte 7 at +4, the vtable 0x08CD29A8 at +0, sets up +8 and +0xC (with a2), then tail-calls 0x08A5D438(self + 0x18).
-GT_FUNCTION(0x08A6538Cu, func_08A6538C, Void, (Game &game, Ptr<Object_08A62518> self, Ptr<u32> source, u32 extra)) {
+GT_FUNCTION(0x08A6538Cu, Class_08CD29A8_construct_2, Void, (Game &game, Ptr<Object_08A62518> self, Ptr<u32> source, u32 extra)) {
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 7u);
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08A6538Cu, func_08A6538C, Void, (Game &game, Ptr<Object_08A62518> 
 }
 
 // Constructor: class byte 0xB at +4, vtable 0x08CD2A48 at +0, sets +8 (with a1) and +0x14 (with a2), tail-calls 0x08A6972C(self + 0x18, a3).
-GT_FUNCTION(0x08A656F8u, func_08A656F8, Word, (Game &game, Ptr<Object_08A625E8> self, u32 second_argument, Ptr<u32> first, Ptr<u32> second)) {
+GT_FUNCTION(0x08A656F8u, Class_08CD2A48_construct, Word, (Game &game, Ptr<Object_08A625E8> self, u32 second_argument, Ptr<u32> first, Ptr<u32> second)) {
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 0xBu);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A656F8u, func_08A656F8, Word, (Game &game, Ptr<Object_08A625E8> 
 }
 
 // Constructor: class byte 0xB at +4, vtable 0x08CD2A48 at +0, sets +8 (with a1) and +0x14 (with a2), tail-calls 0x08A6972C(self + 0x18, a3).
-GT_FUNCTION(0x08A6576Cu, func_08A6576C, Void, (Game &game, Ptr<Object_08A625E8> self, u32 second_argument, Ptr<u32> first, Ptr<u32> second)) {
+GT_FUNCTION(0x08A6576Cu, Class_08CD2A48_construct_2, Void, (Game &game, Ptr<Object_08A625E8> self, u32 second_argument, Ptr<u32> first, Ptr<u32> second)) {
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 0xBu);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A66110u, func_08A66110, Word, (Game &game)) {
     const Ptr<s8> once_flag = table_08CFF260;
     const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF298);
     if (*once_flag == 0 && static_cast<u32>(cxa_guard_acquire(game, once_flag)) != 0u) {
-        func_08A660EC(game, object);
+        Class_08CD2C28_construct_2(game, object);
         cxa_guard_release(game, pointer_cast<Object_08B64494>(once_flag));
         libc_atexit(game, 0x08A6619Cu);
     }
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A66204u, func_08A66204, Word, (Game &game)) {
     const Ptr<s8> once_flag = table_08CFF258;
     const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF2A0);
     if (*once_flag == 0 && static_cast<u32>(cxa_guard_acquire(game, once_flag)) != 0u) {
-        func_08A661E0(game, object);
+        Class_08CD2C50_construct_2(game, object);
         cxa_guard_release(game, pointer_cast<Object_08B64494>(once_flag));
         libc_atexit(game, 0x08A66290u);
     }
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A66204u, func_08A66204, Word, (Game &game)) {
 }
 
 // Constructor of self: class byte 0x24 at +4 (rest of word cleared), vtable 0x08CD2E30 at +0, member +8 constructed by 0x08A75D04, +0x14 cleared.
-GT_FUNCTION(0x08A66DB8u, func_08A66DB8, Word, (Game &game, Ptr<Object_08A66D6C> self, u32 src)) {
+GT_FUNCTION(0x08A66DB8u, Class_08CD2E30_construct_2, Word, (Game &game, Ptr<Object_08A66D6C> self, u32 src)) {
     GT_FRAME(0x10u);
     put8(game, self + 4u, 0x24u);
     const u32 flags = self->f4 & 0xFFu;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08A66DB8u, func_08A66DB8, Word, (Game &game, Ptr<Object_08A66D6C> 
 }
 
 // Constructor of self: class byte 0x26 at +4 (rest of word cleared), vtable 0x08CD2E80 at +0, member +8 constructed by 0x08A75D04, +0x14 cleared.
-GT_FUNCTION(0x08A67074u, func_08A67074, Word, (Game &game, Ptr<Object_08A67074> self, u32 src)) {
+GT_FUNCTION(0x08A67074u, Class_08CD2E80_construct, Word, (Game &game, Ptr<Object_08A67074> self, u32 src)) {
     GT_FRAME(0x10u);
     put8(game, self + 4u, 0x26u);
     const u32 flags = self->f4 & 0xFFu;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A67074u, func_08A67074, Word, (Game &game, Ptr<Object_08A67074> 
 GT_FUNCTION(0x08A6872Cu, func_08A6872C, Word, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A61978> block = allocate_memory_16(game, 0x10u);
-    func_08A68700(game, block, second, first, second);
+    Class_08CD3410_construct_2(game, block, second, first, second);
     return block;
 }
 
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A68C3Cu, func_08A68C3C, Word, (Game &game)) {
     const Ptr<s8> once_flag = table_08CFF210;
     const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF2E8);
     if (*once_flag == 0 && static_cast<u32>(cxa_guard_acquire(game, once_flag)) != 0u) {
-        func_08A68C18(game, object);
+        Class_08CD3610_construct_2(game, object);
         cxa_guard_release(game, pointer_cast<Object_08B64494>(once_flag));
         libc_atexit(game, 0x08A68CC8u);
     }
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A68C3Cu, func_08A68C3C, Word, (Game &game)) {
 }
 
 // Calls the virtual at vtable+0x108(self, arg, word(arg - 0xC)) where arg = word(object), then tail-calls 0x08A68D78(self, 0xA).
-GT_FUNCTION(0x08A68E00u, func_08A68E00, Void, (Game &game, Ptr<Object_08A68D78> self, Ptr<Object_08A68E00_1> object)) {
+GT_FUNCTION(0x08A68E00u, write_line, Void, (Game &game, Ptr<Object_08A68D78> self, Ptr<Object_08A68E00_1> object)) {
     {
         GT_FRAME(0x10u);
         const u32 arg = object->f0;

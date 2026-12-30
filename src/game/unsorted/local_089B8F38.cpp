@@ -33,13 +33,13 @@ void release_counted(Game &game, u32 pointer, u32 marker) {
 // 0x08B34584(0x08CF4C2C) releases the lock, 0x08A7DE18(this's word +4, 0x08A7BCC0(holder)) registers, 0x08A5B970(holder)
 // and 0x08A7BDB0(node) run, a local description (0x08B85EB8(&local, 0x08A7BDB0(node), &marker)) is handed to
 // word(0x08A7BDB0(node) + 0x108), the local's block is released and this's word +4 gets virtual +0x188(node).
-GT_FUNCTION(0x089B8F38u, func_089B8F38, Void, (Game &game, Ptr<Object_089B8F38> self, Ptr<Object_08808D54> node, Ptr<Object_08808D54> holder)) {
+GT_FUNCTION(0x089B8F38u, replace_node, Void, (Game &game, Ptr<Object_089B8F38> self, Ptr<Object_08808D54> node, Ptr<Object_08808D54> holder)) {
     GT_FRAME(0x30u);
     gt_core_object_retain(game, node);
     if (node->f48 != 0u) func_089B8BAC(game, pointer_cast<Object_089B8804>(node->f48), node);
     const Ptr<Object_08808D54> manager = self->f4;
     call_pointer(game, manager->f0->f18C, {manager, holder});
-    func_08B344EC(game, &g_08CF4C2C);
+    lock_recursive_mutex(game, &g_08CF4C2C);
     const Ptr<Object_08808D54> next = holder->f50;
     const Ptr<Object_08808D54> previous = holder->f54;  // the asm tests this before the stores below
     if (next != 0u) {
@@ -57,11 +57,11 @@ GT_FUNCTION(0x089B8F38u, func_089B8F38, Void, (Game &game, Ptr<Object_089B8F38> 
     const Ptr<Object_08808D54> holder_next = holder->f50;
     node->f54 = holder_previous;
     node->f50 = holder_next;
-    func_089BA6CC(game, node, self);
+    set_reference_and_cached_word(game, node, self);
     holder->f50 = 0u;
     holder->f54 = 0u;
-    func_089BA6CC(game, holder, 0u);
-    func_08B34584(game, pointer_cast<Object_08B34584>(&g_08CF4C2C));
+    set_reference_and_cached_word(game, holder, 0u);
+    unlock_mutex_2(game, pointer_cast<Object_08B34584>(&g_08CF4C2C));
     const Ptr<Object_08808D54> object = self->f4;
     const u32 described = func_08A7BCC0(game, holder);
     func_08A7DE18(game, object, described);

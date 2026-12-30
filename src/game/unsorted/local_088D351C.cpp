@@ -28,7 +28,7 @@ void copy_vector(Game &game, u32 destination, u32 source) {
 
 // Sweeps the segment from -> to against the edges of the track list found under its middle. For the first edge crossed it
 // fills result: hit point (+0), side push (+0x18), distance (+0x24), fraction of the sweep (+0x28) and the hit flag (+0x2C).
-GT_FUNCTION(0x088D351Cu, func_088D351C, Void, (Game &game, Ptr<Object_088D351C> result, Ptr<Object_088C9544_1> holder, Ptr<Object_088D351C_2> from, Ptr<Object_088D351C_3> to)) {
+GT_FUNCTION(0x088D351Cu, sweep_against_track_edges, Void, (Game &game, Ptr<Object_088D351C> result, Ptr<Object_088C9544_1> holder, Ptr<Object_088D351C_2> from, Ptr<Object_088D351C_3> to)) {
     const Ptr<Vector3> side = address_of(result->fC);
     GT_FRAME(0x110u);
     const u32 relative = frame.at(0u);    // 2D: edge start - from
@@ -56,14 +56,14 @@ GT_FUNCTION(0x088D351Cu, func_088D351C, Void, (Game &game, Ptr<Object_088D351C> 
     copy_vector(game, address_of(sum), from);
     put(game, query + 4u, 0xFFFFFFFFu);
     put(game, query, 0u);
-    func_08B4AA34(game, &sum, &sum, address_of(to->f0));
+    add_vector3(game, &sum, &sum, address_of(to->f0));
     copy_vector(game, address_of(middle), address_of(sum));
-    func_08B4A5E8(game, &middle.x, 0.5f);
+    scale_vector3(game, &middle.x, 0.5f);
     middle.y = middle.y + 2.0f;
     const Ptr<Object_08898918_1> ground_owner = func_088DB5C4(game, holder->f0);
-    if (func_088FAB84(game, ground_owner, ground, &middle) == 0u) return;
+    if (cast_down_to_floor(game, ground_owner, ground, &middle) == 0u) return;
     const Ptr<Object_088FAD1C_1> list_owner = func_088DB5C4(game, holder->f0);
-    func_088FAD1C(game, found, list_owner, query);
+    get_entry_index_range_2(game, found, list_owner, query);
     Ptr<s16> cursor = word(game, found + 4u);
     const Ptr<Object_088D351C_vertices> vertices = word(game, found);
     const u32 end = word(game, found + 8u);
@@ -84,12 +84,12 @@ GT_FUNCTION(0x088D351Cu, func_088D351C, Void, (Game &game, Ptr<Object_088D351C> 
         sweep[1] = to->f8 - from->f8;
         put_float(game, edge, float_at(game, next) - vertices->f0[index].f0);
         put_float(game, edge + 4u, float_at(game, next + 8u) - vertices->f0[index].f8);
-        const float denominator = func_08B4ABEC(game, pointer_cast<Object_088AB868_2>(&sweep[0]), edge);
+        const float denominator = cross_vector2(game, pointer_cast<Object_088AB868_2>(&sweep[0]), edge);
         if (denominator == 0.0f) continue;
         put_float(game, relative, vertices->f0[index].f0 - from->f0);
         put_float(game, relative + 4u, vertices->f0[index].f8 - from->f8);
-        const float along_sweep = func_08B4ABEC(game, relative, pointer_cast<Object_088AB868_2>(&sweep[0]));
-        const float along_edge = func_08B4ABEC(game, relative, edge);
+        const float along_sweep = cross_vector2(game, relative, pointer_cast<Object_088AB868_2>(&sweep[0]));
+        const float along_edge = cross_vector2(game, relative, edge);
         const float fraction = along_edge / denominator;
         if (fraction <= 0.0f) continue;
         const float across = along_sweep / denominator;
@@ -99,28 +99,28 @@ GT_FUNCTION(0x088D351Cu, func_088D351C, Void, (Game &game, Ptr<Object_088D351C> 
 
         result->f2C = 1u;
         copy_vector(game, address_of(offset), to);
-        func_08B4AA68(game, &offset, &offset, address_of(from->f0));
+        subtract_vector3(game, &offset, &offset, address_of(from->f0));
         copy_vector(game, result, address_of(offset));
-        func_08B4A5E8(game, address_of(result->f0.x), fraction);
+        scale_vector3(game, address_of(result->f0.x), fraction);
         result->f28 = fraction;
-        const float length = std::sqrt(func_08B4A720(game, address_of(result->f0)));
+        const float length = std::sqrt(get_squared_length_vector3(game, address_of(result->f0)));
         result->f24 = length;
-        func_08B4AA34(game, address_of(result->f0.x), address_of(result->f0.x), address_of(from->f0));
+        add_vector3(game, address_of(result->f0.x), address_of(result->f0.x), address_of(from->f0));
 
         const float edge_z = float_at(game, edge + 4u);
         const float edge_x = float_at(game, edge);
         side->y = 0.0f;
         side->z = edge_x;
         side->x = -edge_z;
-        const float side_length = std::sqrt(func_08B4A720(game, side));
-        func_08B4A5E8(game, address_of(side->x), 1.0f / side_length);
+        const float side_length = std::sqrt(get_squared_length_vector3(game, side));
+        scale_vector3(game, address_of(side->x), 1.0f / side_length);
         copy_vector(game, normal, side);
-        func_08B4A560(game, &sweep[0], fraction - 1.0f);
+        scale_vector2(game, &sweep[0], fraction - 1.0f);
 
         const float dot_x = psp_mul(float_at(game, normal), sweep[0]);
         const float dot_z = psp_mul(float_at(game, normal + 8u), sweep[1]);
         copy_vector(game, address_of(projected[0]), side);
-        func_08B4A5E8(game, &projected[0], dot_x + dot_z);
+        scale_vector3(game, &projected[0], dot_x + dot_z);
         const float x = projected[0];
         const float y = projected[1];
         const float z = projected[2];

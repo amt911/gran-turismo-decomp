@@ -20,11 +20,11 @@ using namespace structured;
 
 namespace {
 
-// Constructs the object at self: runs func_08965984, installs the vtable 0x08CCA250 and stores the float pair at +0x24 / +0x28.
+// Constructs the object at self: runs mWidgetEvent_construct, installs the vtable 0x08CCA250 and stores the float pair at +0x24 / +0x28.
 u32 construct_float_pair(Game &game, u32 self, u32 arg, u32 value, float x, float y) {
     {
         GT_FRAME(0x20u);
-        func_08965984(game, self, arg, value);
+        mWidgetEvent_construct(game, self, arg, value);
     }
     constexpr u32 table = methods_08CCA250;
     put_float(game, self + 0x28u, y);
@@ -46,13 +46,13 @@ u32 assign_built(Game &game, u32 self, Build build) {
 
 } // namespace
 
-// Adds the 64-bit result of func_08B6F37C(seconds * 60) to the 64-bit counter at self+0x108 (low) / +0x10C (high).
-GT_FUNCTION(0x089A8920u, func_089A8920, Void, (Game &game, Ptr<Object_089A8920> self, float seconds)) {
+// Adds the 64-bit result of convert_float_to_uint64(seconds * 60) to the 64-bit counter at self+0x108 (low) / +0x10C (high).
+GT_FUNCTION(0x089A8920u, add_seconds_as_ticks, Void, (Game &game, Ptr<Object_089A8920> self, float seconds)) {
     const float scaled = psp_mul(seconds, 60.0f);
     u64 amount = 0u;
     {
         GT_FRAME(0x10u);
-        amount = func_08B6F37C(game, scaled);
+        amount = convert_float_to_uint64(game, scaled);
     }
     const u32 low = self->f108;
     const u32 high = self->f10C;

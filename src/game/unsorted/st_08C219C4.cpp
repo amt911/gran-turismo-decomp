@@ -24,7 +24,7 @@ using namespace structured;
 // Calls two members of the class of `self` through computed-offset descriptors: the offset at self+0x18 (low bit = virtual
 // slot at self+0x14) selects the first member on *holder, the offset at self+0x20 (slot at self+0x1C) selects the second on the
 // first result, into frame temporaries; copies the temporary at frame+4 into `destination` when different, then destroys both.
-GT_FUNCTION(0x08C29CA4u, func_08C29CA4, Word, (Game &game, Ptr<Object_08C29CA4> self, u32 destination, Ptr<Object_08C29CA4_2> holder)) {
+GT_FUNCTION(0x08C29CA4u, Class_08CD4228_get_value_via_member_chain, Word, (Game &game, Ptr<Object_08C29CA4> self, u32 destination, Ptr<Object_08C29CA4_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08C29CA4u, func_08C29CA4, Word, (Game &game, Ptr<Object_08C29CA4> 
     const u32 second_member = self->f1C;
     const u32 second_function = (second_adjust & 1u) != 0u ? word(game, second_target->f0 + second_member) : second_member;
     call_pointer(game, second_function, {address_of(local_0), second_target});
-    func_08BF7C60(game, address_of(local_4), &local_0);
+    copy_holder_via_temporary(game, address_of(local_4), &local_0);
     if (destination != address_of(local_4)) gt_core_holder_reset(game, destination, local_4);
     gt_core_holder_destroy(game, &local_4);
     return gt_core_holder_destroy(game, &local_0);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08C29CA4u, func_08C29CA4, Word, (Game &game, Ptr<Object_08C29CA4> 
 
 // Vector append of *value: if `position` is the end and there is room, 0x08A76ABC copies the element in place;
 // otherwise 0x08B8A03C grows. Returns the address of the element at index (position - begin) / 4.
-GT_FUNCTION(0x08C2F2E4u, func_08C2F2E4, Void, (Game &game, Ptr<Object_08B8A03C> self, Ptr<Object_08B859C4_1> position, Ptr<u32> value)) {
+GT_FUNCTION(0x08C2F2E4u, insert_holder, Void, (Game &game, Ptr<Object_08B8A03C> self, Ptr<Object_08B859C4_1> position, Ptr<u32> value)) {
     GT_FRAME(0x10u);
     Ptr<Object_08B859C4_1> end = self->f4;
     const u32 capacity_end = self->f8;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08C2F2E4u, func_08C2F2E4, Void, (Game &game, Ptr<Object_08B8A03C> 
         }
         self->f4 = end + 4u;
     } else {
-        func_08B8A03C(game, self, position, value);
+        insert_into_holder_vector(game, self, position, value);
     }
 }
 
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08C33AE8u, func_08C33AE8, DoubleWord, (Game &game, Ptr<Object_08C3
         result = func_08C339E8(game, tree, 0u, parent, holder);
         inserted = 1u;
     } else {
-        if (below) result = func_08B5F174(game, parent);
+        if (below) result = get_previous_tree_node(game, parent);
         const Ptr<Object_08838DA8_1> key = holder->f0;
         const Ptr<Object_08838DA8_1> node_key = result->f10.f0;
         const u32 node_size = word(game, node_key - 0xCu);

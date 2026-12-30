@@ -36,10 +36,10 @@ u32 keyed_node(Game &game, u32 self, u32 key, u32 offset) {
 } // namespace
 
 // Constructor: stores the table 0x08CC67E8, builds the member at +0x28 and clears the fields (+8 is -1). Returns -1.
-GT_FUNCTION(0x089384F8u, func_089384F8, Word, (Game &game, Ptr<Object_089382B0> self)) {
+GT_FUNCTION(0x089384F8u, Class_08CC67E8_construct, Word, (Game &game, Ptr<Object_089382B0> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC67E8;
-    func_08939FA4(game, address_of(self->f28));
+    Class_08CC6808_construct_2(game, address_of(self->f28));
     self->f8 = 0xFFFFFFFFu;
     self->f24 = 0u;
     self->f4 = 0u;
@@ -47,47 +47,47 @@ GT_FUNCTION(0x089384F8u, func_089384F8, Word, (Game &game, Ptr<Object_089382B0> 
     return 0xFFFFFFFFu;
 }
 
-// Blends the records of `index` (+0x48 of func_089551B0's, +0xCC of func_08955300's) by the progress of func_089559C4 plus `offset`,
-// and hands the owner's +0x520 and the blend to func_08960FD4 of the object at +0xC.
-GT_FUNCTION(0x08956650u, func_08956650, Float, (Game &game, Ptr<Car> self, u32 index, float offset)) {
+// Blends the records of `index` (+0x48 of func_089551B0's, +0xCC of get_indexed_state_member's) by the progress of func_089559C4 plus `offset`,
+// and hands the owner's +0x520 and the blend to get_row_value_minus of the object at +0xC.
+GT_FUNCTION(0x08956650u, get_interpolated_row_value, Float, (Game &game, Ptr<Car> self, u32 index, float offset)) {
     GT_FRAME(0x20u);
     const float progress = func_089559C4(game, self) + offset;
     const Ptr<CarRecord> target = self->record;
     const Ptr<Object_08956650_record> record = func_089551B0(game, self);
     const float far_value = record->f48[index];
-    const float near_value = Ptr<Object_08956650_given>(func_08955300(game, self, index))->fCC;
+    const float near_value = Ptr<Object_08956650_given>(get_indexed_state_member(game, self, index))->fCC;
     const float near_part = psp_mul(near_value, 1.0f - progress);
     const float blended = psp_mul(progress, far_value) + near_part;
     const float owner_value = self->state->f520;
     frame.close();
-    return func_08960FD4(game, target, index, owner_value, blended);
+    return get_row_value_minus(game, target, index, owner_value, blended);
 }
 
 // The node at +0x144 of `self`, read under the lock 0x08CF442C.
-GT_FUNCTION(0x0899360Cu, func_0899360C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0899360Cu, get_node, Word, (Game &game, u32 self)) {
     return keyed_node(game, self, &g_08CF442C, 0x144u);
 }
 
 // The node at +0x138 of `self`, read under the lock 0x08CF45FC.
-GT_FUNCTION(0x08999970u, func_08999970, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08999970u, get_held_object_locked, Word, (Game &game, u32 self)) {
     return keyed_node(game, self, &g_08CF45FC, 0x138u);
 }
 
 // std::string-style append of `count` copies of `character`: `self`->+0 is the data pointer, the word at -0xC of it its capacity.
 // A count over 0x3FFFFFFC raises the length error; an exact fit does nothing.
-GT_FUNCTION(0x08B99E48u, func_08B99E48, Void, (Game &game, Ptr<u32> self, u32 count, u32 character)) {
+GT_FUNCTION(0x08B99E48u, resize_with_character, Void, (Game &game, Ptr<u32> self, u32 count, u32 character)) {
     GT_FRAME(0x10u);
     const u32 capacity = word(game, *self - 0xCu);
     if (count > 0x3FFFFFFCu) throw_length_error(game, text_08C9FFE4);
     if (capacity < count) {
         const u32 signed_character = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
         frame.close();
-        func_08B99D6C(game, self, count - capacity, signed_character);
+        append_repeated_char_2(game, self, count - capacity, signed_character);
         return;
     }
     if (capacity > count) {
         frame.close();
-        func_08B943A0(game, pointer_cast<Object_08B943A0>(self), count, capacity - count, 0u);
+        resize_string_gap(game, pointer_cast<Object_08B943A0>(self), count, capacity - count, 0u);
     }
 }
 

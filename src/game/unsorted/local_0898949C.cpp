@@ -42,13 +42,13 @@ GT_FUNCTION(0x0898949Cu, func_0898949C, Void, (Game &game, u32 self, Ptr<u32> se
     func_089CBFD4(game, member, second);
 }
 
-GT_FUNCTION(0x08A352F4u, func_08A352F4, Void, (Game &game, u32 created, u32 second)) {
+GT_FUNCTION(0x08A352F4u, set_stream_paused, Void, (Game &game, u32 created, u32 second)) {
     u32 member;
     {
         GT_FRAME(0x10u);
         member = member_or_complain(game, created, 0x18u, text_08CACEC8);
     }
-    func_08A3A4A0(game, member, second & 0xFFu);
+    set_paused_2(game, member, second & 0xFFu);
 }
 
 // 0x08A97A6C(slot, half(self + 0x14) == 0) fills the frame slot; then out is rebuilt from the slot (unless it is the
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A73C9Cu, func_08A73C9C, Word, (Game &game, Ptr<Object_08A73C9C> 
 
 // 0x08A85B1C(slot, half(self + 0x14)) fills the frame slot; then out is rebuilt from the slot (unless it is the
 // slot) and the slot released.
-GT_FUNCTION(0x08A73CE4u, func_08A73CE4, Word, (Game &game, Ptr<Object_08A73CE4> self, u32 out)) {
+GT_FUNCTION(0x08A73CE4u, get_integer_value, Word, (Game &game, Ptr<Object_08A73CE4> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 value = sext(self->f14, 16u);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A74104u, func_08A74104, Word, (Game &game, Ptr<Object_08A74104> 
     return gt_core_holder_destroy(game, &slot);
 }
 
-GT_FUNCTION(0x08AA9480u, func_08AA9480, Void, (Game &game, u32 self, u32 second)) {
+GT_FUNCTION(0x08AA9480u, forward_byte_to_held, Void, (Game &game, u32 self, u32 second)) {
     u32 member;
     {
         GT_FRAME(0x10u);

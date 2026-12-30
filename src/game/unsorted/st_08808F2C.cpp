@@ -51,7 +51,7 @@ using namespace st_08808F2C;
 // second entry, selects its child list by the third, collects the children (after an optional callback at t0) that the
 // fourth entry's +0x9C method yields, attaches them to a holder (+0xA0, when the flag byte flag_word is 0) and a sink (+0x88),
 // and returns destination.
-GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08808F2C_2> array, u32 flag_word, u32 callback)) {
+GT_FUNCTION(0x08808F2Cu, load_map_and_array_from_xml, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08808F2C_2> array, u32 flag_word, u32 callback)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x90u);
     GT_LOCAL(u32, local_4, 4u);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
     const u32 first = array->f0;
     if (first == 0u) gt_core_null_object_check(game);
     call_virtual(game, first, 0xCu, {address_of(local_24), first});
-    func_08808690(game, address_of(local_28), &local_24);
+    get_xml_file_text(game, address_of(local_28), &local_24);
     const u32 text = local_24.f0;
     if (text - 0xCu != &g_08D74FD0) {
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
         gt_core_holder_destroy(game, &local_28);
         return;
     }
-    func_08A41258(game, address_of(local_34), local_30.f0, 0u);
+    get_item_or_default(game, address_of(local_34), local_30.f0, 0u);
     Holder_copy_3(game, address_of(local_38), array + 8u);
     const u32 selector = local_34.f0;
     if (selector == 0u) gt_core_null_object_check(game);
@@ -137,12 +137,12 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
         for (u32 index = 0u; index != total; ++index) {
             const Ptr<Object_08A40BF8> source = local_30.f0;
             if (source == 0u) gt_core_null_object_check(game);
-            func_08A41258(game, address_of(local_14), source, index);
+            get_item_or_default(game, address_of(local_14), source, index);
             gt_core_holder_reset(game, &local_34, local_14);
             gt_core_holder_destroy(game, &local_14);
             const Ptr<mDomNode> entry = local_34.f0;
             if (entry == 0u) gt_core_null_object_check(game);
-            func_08A419E0(game, pointer_cast<Object_08A419E0>(&local_48), entry);
+            build_attribute_map(game, pointer_cast<Object_08A419E0>(&local_48), entry);
             const u32 child_source = local_48;
             if (child_source == 0u) gt_core_null_object_check(game);
             call_virtual(game, child_source, 0x9Cu, {address_of(local_4C[0]), child_source, address_of(list_node)});
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
     const u32 begin = sink->f14.f0;
     const u32 size = static_cast<u32>(signed_of(vector->f4 - begin) >> 2);
     if (attached < size) {
-        func_08B85798(game, pointer_cast<Object_089E8408_current>(vector), begin + attached * 4u, sink->f14.f4);
+        erase_holder_range(game, pointer_cast<Object_089E8408_current>(vector), begin + attached * 4u, sink->f14.f4);
     } else {
         func_08B85F30(game, pointer_cast<Object_089E8408_current>(vector), sink->f14.f4, attached - size, &local_4);
     }
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
     if (local_4C[2] != 0u) {
         Holder_copy_3(game, local_4C[1], &local_44);
     } else {
-        func_08808948(game, address_of(local_8), address_of(local_40), address_of(local_44));
+        create_object_for_owner(game, address_of(local_8), address_of(local_40), address_of(local_44));
         Holder_copy_3(game, local_4C[1], &local_8);
         gt_core_holder_destroy(game, &local_8);
     }
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
 GT_FUNCTION(0x088094DCu, adhoc_init_0049D4_loadCarArray, Word, (Game &game, u32 self, u32 count, Ptr<Object_08808F2C_2> array)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local, 0u);
-    func_08808F2C(game, address_of(local), count, array, 1u, 0x08808640u);
+    load_map_and_array_from_xml(game, address_of(local), count, array, 1u, 0x08808640u);
     if (self != address_of(local)) gt_core_holder_reset(game, self, local);
     return gt_core_holder_destroy(game, &local);
 }
@@ -216,7 +216,7 @@ GT_FUNCTION(0x088094DCu, adhoc_init_0049D4_loadCarArray, Word, (Game &game, u32 
 GT_FUNCTION(0x08809528u, adhoc_init_0049D4_loadCourseMap, Word, (Game &game, u32 self, u32 count, Ptr<Object_08808F2C_2> array)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local, 0u);
-    func_08808F2C(game, address_of(local), count, array, 0u, 0x088085B8u);
+    load_map_and_array_from_xml(game, address_of(local), count, array, 0u, 0x088085B8u);
     if (self != address_of(local)) gt_core_holder_reset(game, self, local);
     return gt_core_holder_destroy(game, &local);
 }
@@ -254,7 +254,7 @@ GT_FUNCTION(0x0880AEC4u, mSpectatorDisplayFace_destroy, Word, (Game &game, Ptr<m
             self->fE8.f0 = 0u;
         }
     }
-    return func_0896BC0C(game, pointer_cast<mWidget>(self));
+    return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
 // Frees the object at `self`: stores the vtables 0x08CBA3A0 and 0x08CBA5D8, releases the member at +0xEC through its
@@ -271,7 +271,7 @@ GT_FUNCTION(0x0880AF30u, mSpectatorDisplayFace_destroy_and_free, Void, (Game &ga
             self->fE8.f4 = 0u;
             self->fE8.f0 = 0u;
         }
-        func_0896BC0C(game, pointer_cast<mWidget>(self));
+        mWidget_destroy_2(game, pointer_cast<mWidget>(self));
     }
     free_memory(game, self);
 }
@@ -284,7 +284,7 @@ GT_FUNCTION(0x0880B678u, mSceneFace_enlist_class, Word, (Game &game, u32 mode, u
         GT_FRAME(0x10u);
         if (mode == 1u) {
             if (flag != 0xFFFFu) return 0xFFFFu;
-            func_08B88BA0(game, &g_08CE2998, text_08C98420, 0u);
+            Class_08CBCD30_construct(game, &g_08CE2998, text_08C98420, 0u);
             tail = 0x08A92114u;
         } else if (mode == 0u) {
             if (flag != 0xFFFFu) return 0xFFFFu;

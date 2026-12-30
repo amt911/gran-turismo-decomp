@@ -29,7 +29,7 @@ bool last_bit_set(Runtime &rt, u32 bitset, s32 count) {
 
 } // namespace
 
-GT_FUNCTION(0x0897B800u, func_0897B800, Void, (Game &game, Ptr<Object_089771F4> self)) {
+GT_FUNCTION(0x0897B800u, dispatch_queued_events, Void, (Game &game, Ptr<Object_089771F4> self)) {
     GT_FRAME(0x40u);
     const Ptr<Object_089613A8> list_a = self + 0x184u;
     const Ptr<Object_089613A8> list_b = self + 0x18Cu;
@@ -52,11 +52,11 @@ GT_FUNCTION(0x0897B800u, func_0897B800, Void, (Game &game, Ptr<Object_089771F4> 
             {
                 const u32 node = allocate_memory(game, 0x0Cu, 4u);
                 if (node + 8u != 0u) func_08973DB0(game, node + 8u, &ref);
-                func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_0897B800_node>(node)), list_b);
+                ListNode_hook(game, pointer_cast<Object_089613A8>(Ptr<Object_0897B800_node>(node)), list_b);
             }
             Ptr<Object_08973C2C> object = ref;
             if (object == 0u) gt_core_null_object_check(game);
-            if (func_08973C2C(game, object) != 0u) {
+            if (is_period_elapsed(game, object) != 0u) {
                 for (;;) {
                     object = ref;
                     if (object == 0u) gt_core_null_object_check(game);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0897B800u, func_0897B800, Void, (Game &game, Ptr<Object_089771F4> 
                 {
                     const u32 node = allocate_memory(game, 0x0Cu, 4u);
                     if (node + 8u != 0u) func_08973DB0(game, node + 8u, &ref);
-                    func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_0897B800_node_v3>(node)), local);
+                    ListNode_hook(game, pointer_cast<Object_089613A8>(Ptr<Object_0897B800_node_v3>(node)), local);
                 }
             }
             if (last_bit_set(game, bits->f8.f0, static_cast<s32>(bits->fC.f0)) &&
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0897B800u, func_0897B800, Void, (Game &game, Ptr<Object_089771F4> 
         if (object->f14 == 0u) {
             const u32 node = allocate_memory(game, 0x0Cu, 4u);
             if (node + 8u != 0u) func_08973DB0(game, node + 8u, holder);
-            func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_0897B800_node_v5>(node)), list_a);
+            ListNode_hook(game, pointer_cast<Object_089613A8>(Ptr<Object_0897B800_node_v5>(node)), list_a);
         }
     }
     // v0 = the local list's first node (0x0897BA70), or the sentinel the walk ends on (delay slot at 0x0897BAE0): the

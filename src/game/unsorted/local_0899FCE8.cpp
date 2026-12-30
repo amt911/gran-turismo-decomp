@@ -114,7 +114,7 @@ void construct_records(Game &game, u32 dest, u32 count, u32 source) {
     do {
         ++done;
         if (dest != 0u) {
-            func_08B9432C(game, dest, source);
+            copy_construct_string(game, dest, source);
             const u32 second = word(game, source + 4u);
             const u32 third = word(game, source + 8u);
             const u32 fourth = word(game, source + 0xCu);
@@ -195,11 +195,11 @@ GT_FUNCTION(0x089E6FA0u, MIconBox_leaveDragMode, Word, (Game &game, u32, u32 key
     return fill_pair_and_receive(game, key, count, extra, 0x089E5E50u, 0x089AB370u, text_08CA7A10, 0x089E6EECu);
 }
 
-GT_FUNCTION(0x08ADE328u, func_08ADE328, Word, (Game &game, Ptr<u32> out, u32 wanted, u32 use_half)) {
+GT_FUNCTION(0x08ADE328u, collect_matching_nodes, Word, (Game &game, Ptr<u32> out, u32 wanted, u32 use_half)) {
     return collect_matching(game, out, wanted, use_half, 0x12u);
 }
 
-GT_FUNCTION(0x08ADE4ACu, func_08ADE4AC, Word, (Game &game, Ptr<u32> out, u32 wanted, u32 use_half)) {
+GT_FUNCTION(0x08ADE4ACu, collect_matching_nodes_2, Word, (Game &game, Ptr<u32> out, u32 wanted, u32 use_half)) {
     return collect_matching(game, out, wanted, use_half, 0x20u);
 }
 

@@ -14,7 +14,7 @@ using namespace structured;
 
 // Compares two 4-float vectors (a0, a1); if any component differs, runs 0x089C1EAC (with the float argument) on each
 // component pair; the last call is a tail call after the frame is closed.
-GT_FUNCTION(0x089C1F00u, func_089C1F00, Void, (Game &game, Ptr<Vector4> left, Ptr<Vector4> right, float amount)) {
+GT_FUNCTION(0x089C1F00u, approach_vector_by_fraction, Void, (Game &game, Ptr<Vector4> left, Ptr<Vector4> right, float amount)) {
     {
         GT_FRAME(0x20u);
         if (left->x == right->x &&
@@ -23,16 +23,16 @@ GT_FUNCTION(0x089C1F00u, func_089C1F00, Void, (Game &game, Ptr<Vector4> left, Pt
             left->w == right->w) {
             return;
         }
-        func_089C1EAC(game, address_of(left->x), address_of(right->x), amount);
-        func_089C1EAC(game, address_of(left->y), address_of(right->y), amount);
-        func_089C1EAC(game, address_of(left->z), address_of(right->z), amount);
+        approach_value_by_fraction(game, address_of(left->x), address_of(right->x), amount);
+        approach_value_by_fraction(game, address_of(left->y), address_of(right->y), amount);
+        approach_value_by_fraction(game, address_of(left->z), address_of(right->z), amount);
     }
-    func_089C1EAC(game, address_of(left->w), address_of(right->w), amount);  // f12 still holds `amount`
+    approach_value_by_fraction(game, address_of(left->w), address_of(right->w), amount);  // f12 still holds `amount`
 }
 
 // Stores float f12 into the entry self->vtable[0x1D4](self, index) + 0x1C; with the byte at self+0x8C set the index counts
 // from the end: count(self) - index - 1. Leaves the entry in v0.
-GT_FUNCTION(0x089D8474u, func_089D8474, Word, (Game &game, Ptr<Object_089D8474> self, u32 index, float value)) {
+GT_FUNCTION(0x089D8474u, set_part_last_float, Word, (Game &game, Ptr<Object_089D8474> self, u32 index, float value)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089D8474_vtable> vtable = self->f0;
     const u32 reversed = self->f8C;

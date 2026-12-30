@@ -26,7 +26,7 @@ using namespace structured;
 
 // Under the global lock, takes over the pending index of `self` (+0x19C into +0x1A0), then, for a non-negative index, updates its entry
 // and notifies the listeners at +0x188 (code 2) and, if the index changed, +0x18C (code 3). `value` is the word handed to them.
-GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<mIconBox> self, u32 value)) {
+GT_FUNCTION(0x089EB244u, commit_selection_and_notify, Void, (Game &game, Ptr<mIconBox> self, u32 value)) {
     constexpr u32 kLock = &g_08CF575C;
     GT_FRAME(0x70u);
     const u32 base = frame.at(0u);
@@ -42,10 +42,10 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<mIconBox> self, u
     gt_libc_page_heap_heap_unlock(game, kLock);
     if (static_cast<s32>(index) < 0) return;
     func_08A983D8(game, key, &g_08CF6ED8);
-    if (func_089E7700(game, pointer_cast<Object_089699D8>(self), index) == 0u) {
-        func_089E75AC(game, pointer_cast<Object_089699D8>(self), index, 1u);
-        func_089E7020(game, pointer_cast<Object_089699D8>(self), index, 0u);
-        if (func_089E7520(game, pointer_cast<Object_089699D8>(self), index) != 0u && func_089E7340(game, pointer_cast<Object_089699D8>(self), index) != 0u) {
+    if (is_item_visible(game, pointer_cast<Object_089699D8>(self), index) == 0u) {
+        set_item_visible(game, pointer_cast<Object_089699D8>(self), index, 1u);
+        set_item_short_value(game, pointer_cast<Object_089699D8>(self), index, 0u);
+        if (has_item_flag_bit17(game, pointer_cast<Object_089699D8>(self), index) != 0u && has_item_flag_bit18(game, pointer_cast<Object_089699D8>(self), index) != 0u) {
             ArrayObject_make(game, base + 0x1Cu, 1u);
             gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(key), word(game, base + 0x1Cu));
             gt_core_holder_destroy(game, base + 0x1Cu);

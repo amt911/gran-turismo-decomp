@@ -27,17 +27,17 @@ u32 node_of(Game &game, u32 slot) {
 
 } // namespace
 
-GT_FUNCTION(0x089CF330u, func_089CF330, Void, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key, Ptr<Object_08809BB0_1> value, Ptr<u32> holder)) {
+GT_FUNCTION(0x089CF330u, set_item_widget_2, Void, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key, Ptr<Object_08809BB0_1> value, Ptr<u32> holder)) {
     constexpr u32 kMutex = &g_08CF5134;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A5BAD8, result, 0u);
     GT_LOCAL(u32, temporary, 4u);
 
-    if (func_089CE09C(game, self, key) == 0u) {
+    if (is_item_index_valid_locked(game, self, key) == 0u) {
         return;
     }
     gt_libc_page_heap_heap_lock(game, kMutex);
-    const Ptr<Object_089CF330_found> found = func_089CE1F4(game, self, key);
+    const Ptr<Object_089CF330_found> found = get_active_array_element(game, self, key);
     if (*holder == found->fC) {
         gt_libc_page_heap_heap_unlock(game, kMutex);
         return;
@@ -46,13 +46,13 @@ GT_FUNCTION(0x089CF330u, func_089CF330, Void, (Game &game, Ptr<Object_0896E9F4_1
     if (*holder != 0u) {
         func_08969178(game, address_of(temporary), holder);
         Ptr<Object_08808D54> node = node_of(game, address_of(temporary));
-        func_089BA6CC(game, node, self + 0xE8u);
+        set_reference_and_cached_word(game, node, self + 0xE8u);
         node = node_of(game, address_of(temporary));
-        const u32 first = func_089CF134(game, self, key);
-        func_089687D8(game, node, first);
+        const u32 first = get_record_flag_bit19_locked(game, self, key);
+        set_low_flag_bits_on_chain(game, node, first);
         node = node_of(game, address_of(temporary));
-        const u32 second = func_089CF084(game, self, key);
-        func_08968850(game, node, second);
+        const u32 second = get_record_flag_bit20_locked(game, self, key);
+        set_flag_bit_three_on_chain(game, node, second);
         node = node_of(game, address_of(temporary));
         node->f60 |= 8u;
         if (value != 0u) {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x089CF330u, func_089CF330, Void, (Game &game, Ptr<Object_0896E9F4_1
 
     func_08969188(game, &result.f0, &g_08CF6ED8);
     gt_libc_page_heap_heap_lock(game, kMutex);
-    const Ptr<Object_089CF330_element> element = address_of(Ptr<Object_089CF330_given>(func_089CE1F4(game, self, key))->fC);
+    const Ptr<Object_089CF330_element> element = address_of(Ptr<Object_089CF330_given>(get_active_array_element(game, self, key))->fC);
     if (address_of(result) != element) gt_core_holder_reset(game, &result, element->f0);
     if (holder != element) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(element), *holder);
     if (key == self->fF0.fA8) self->fF0.fCC.f4 = 1u;
@@ -72,11 +72,11 @@ GT_FUNCTION(0x089CF330u, func_089CF330, Void, (Game &game, Ptr<Object_0896E9F4_1
     Ptr<Object_08808D54> node = result.f0;
     if (node != 0u) {
         if (value != 0u) {
-            func_089BA4D8(game, node, value);
+            handle_object_and_grandparent(game, node, value);
             node = result.f0;
         }
         if (node == 0u) gt_core_null_object_check(game);
-        func_089BA6CC(game, node, 0u);
+        set_reference_and_cached_word(game, node, 0u);
     }
     gt_core_holder_destroy(game, &result.f0);
 }

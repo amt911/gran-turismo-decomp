@@ -45,18 +45,18 @@ u32 string_from_key(Game &game, u32 source, u32 out, u32 lookup, u32 make) {
 
 } // namespace
 
-GT_FUNCTION(0x08C32350u, func_08C32350, Word, (Game &game, Ptr<Object_08C313CC>, u32 source, Ptr<Object_08C32350_2> out)) {
+GT_FUNCTION(0x08C32350u, Class_08CD54A8_make_string_from_key, Word, (Game &game, Ptr<Object_08C313CC>, u32 source, Ptr<Object_08C32350_2> out)) {
     return string_from_key(game, source, out, 0x08C319D8u, 0x08BF3BD0u);
 }
 
-GT_FUNCTION(0x08C325E0u, func_08C325E0, Word, (Game &game, Ptr<Object_08C313FC>, u32 source, Ptr<Object_08C32350_2> out)) {
+GT_FUNCTION(0x08C325E0u, Class_08CD5428_format_key_as_string, Word, (Game &game, Ptr<Object_08C313FC>, u32 source, Ptr<Object_08C32350_2> out)) {
     return string_from_key(game, source, out, 0x08C31A58u, 0x08BE9040u);
 }
 
 // A key string (empty, then func_08C32AAC(source, &key)); with no object *a2, *a2 gets StringObject_make(&local, &key) (kAssign
 // unless a2 is the local); with one, its virtual slot 0xF4(object, &string) gets StringObject_make(&string, &key). The key
 // is released.
-GT_FUNCTION(0x08C33268u, func_08C33268, Void, (Game &game, Ptr<Object_08C33268>, Ptr<Object_08AA95E8_1> source, Ptr<Object_08C33268_2> out)) {
+GT_FUNCTION(0x08C33268u, Class_08CD5548_read_string_value, Void, (Game &game, Ptr<Object_08C33268>, Ptr<Object_08AA95E8_1> source, Ptr<Object_08C33268_2> out)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, key, 0xCu);

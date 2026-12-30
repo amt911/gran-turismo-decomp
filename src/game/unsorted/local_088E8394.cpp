@@ -89,7 +89,7 @@ void run_component_handler(Game &game, u32 self, u32 handler, u32 offset) {
     Holder_copy_2(game, address_of(local_8), address_of(local_4));
     if (list != address_of(local_8)) gt_core_holder_reset(game, list, local_8);
     gt_core_holder_destroy(game, &local_8);
-    func_0899C97C(game, address_of(local_0), handler, self, self + offset, address_of(owner_slot));
+    add_new_script_event_2(game, address_of(local_0), handler, self, self + offset, address_of(owner_slot));
     func_089A9324(game, handler, &local_0);
     gt_core_holder_destroy(game, &local_0);
     gt_core_holder_destroy(game, &owner_slot);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x088E8394u, func_088E8394, Word, (Game &game, Ptr<Object_088E7E94> 
     const Ptr<Object_088E82AC_mirror> link = pointer_cast<Object_088E82AC_mirror>(self->f2E4);
     const u32 kind = self->f4;
     if (link != 0u && kind != 3u && sext(link->f0, 8) != 0xFFFFFFFFu && sext(link->f37, 8) != 0u) {
-        const Ptr<Object_088E8394_answer> answer = func_088E7EA0(game, self);
+        const Ptr<Object_088E8394_answer> answer = get_sum_if_set(game, self);
         const Ptr<Object_088E8394_answer> object = answer;
         if (object != 0u && sext(object->f5, 8) != 0u) {
             const u32 expected = link->f14;
@@ -156,11 +156,11 @@ GT_FUNCTION(0x08991794u, mSyncTimer_register_members, Word, (Game &game, Ptr<Obj
     return replace_member_object(game, self, text_08CA3FBC, 0x08A76A94u);
 }
 
-GT_FUNCTION(0x0899F764u, func_0899F764, Void, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> handler)) {
+GT_FUNCTION(0x0899F764u, run_first_component_handler, Void, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> handler)) {
     run_component_handler(game, self, handler, 0x168u);
 }
 
-GT_FUNCTION(0x0899F82Cu, func_0899F82C, Void, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> handler)) {
+GT_FUNCTION(0x0899F82Cu, run_second_component_handler, Void, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> handler)) {
     run_component_handler(game, self, handler, 0x16Cu);
 }
 
@@ -191,11 +191,11 @@ GT_FUNCTION(0x089FEE9Cu, mCrossingEvent_register_members, Word, (Game &game, Ptr
 }
 
 // 0x08A0E0F4: apply_stream_value_twice (above) with the two calls 0x08A0D4F8 and 0x08A0D024.
-GT_FUNCTION(0x08A0E0F4u, func_08A0E0F4, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x08A0E0F4u, apply_stream_value_twice_2, Word, (Game &game, u32 self, u32 stream)) {
     return apply_stream_value_twice(game, self, stream, 0x08A0D4F8u, 0x08A0D024u);
 }
 
-GT_FUNCTION(0x08A0E1BCu, func_08A0E1BC, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x08A0E1BCu, apply_stream_value_twice_3, Word, (Game &game, u32 self, u32 stream)) {
     return apply_stream_value_twice(game, self, stream, 0x08A0D4B0u, 0x08A0D4D4u);
 }
 

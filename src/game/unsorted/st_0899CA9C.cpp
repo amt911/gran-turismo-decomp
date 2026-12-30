@@ -58,7 +58,7 @@ using namespace st_0899CA9C;
 
 // Destructor of `self`: resets its vtable, destroys the holders at +0x28 and +0x24, releases the object at +0x20 and
 // ends in 0x089BA380.
-GT_FUNCTION(0x0899CA9Cu, func_0899CA9C, Word, (Game &game, Ptr<mScriptEvent> self)) {
+GT_FUNCTION(0x0899CA9Cu, mScriptEvent_destroy_2, Word, (Game &game, Ptr<mScriptEvent> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBCAB0;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x0899CA9Cu, func_0899CA9C, Word, (Game &game, Ptr<mScriptEvent> sel
 }
 
 // Tells whether `code` (a1) belongs to a small set of character codes; which set depends on the answer of 0x0899D3CC.
-GT_FUNCTION(0x0899D48Cu, func_0899D48C, Word, (Game &game, Ptr<mScaleBar> self, u32 code)) {
+GT_FUNCTION(0x0899D48Cu, is_right_or_down_key, Word, (Game &game, Ptr<mScaleBar> self, u32 code)) {
     GT_FRAME(0x10u);
     const u32 mode = func_0899D3CC(game, self);
     bool listed;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x0899D908u, mScaleBar_construct, Void, (Game &game, Ptr<mScaleBar> 
 
     local_4 = 256.0f;
     local_0 = 24.0f;
-    func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
+    set_bounds_2(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
 
     const u32 state = self->fE0 | 0x20000u;
     const u32 options = self->f110 & ~1u;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0899D908u, mScaleBar_construct, Void, (Game &game, Ptr<mScaleBar> 
 
 // Returns the float at +0x24 of a 40-byte entry of the table at self+0xA8. The entry is the one numbered self+0xA4,
 // counted from the end (the count comes from the virtual at +0x1C8) when the byte at self+0x8C is set.
-GT_FUNCTION(0x089A0B28u, func_089A0B28, Float, (Game &game, Ptr<mScalarInterpolator> self)) {
+GT_FUNCTION(0x089A0B28u, get_current_second_value, Float, (Game &game, Ptr<mScalarInterpolator> self)) {
     GT_FRAME(0x10u);
     u32 index;
     if (self->f8C != 0u) {
@@ -147,7 +147,7 @@ GT_FUNCTION(0x089A0B28u, func_089A0B28, Float, (Game &game, Ptr<mScalarInterpola
 
 // Returns the float at +0x20 of a 40-byte entry of the table at self+0xA8. The entry is the one numbered self+0xA4,
 // counted from the end (the count comes from the virtual at +0x1C8) when the byte at self+0x8C is set.
-GT_FUNCTION(0x089A0DB4u, func_089A0DB4, Float, (Game &game, Ptr<mScalarInterpolator> self)) {
+GT_FUNCTION(0x089A0DB4u, get_current_first_value, Float, (Game &game, Ptr<mScalarInterpolator> self)) {
     GT_FRAME(0x10u);
     u32 index;
     if (self->f8C != 0u) {
@@ -162,14 +162,14 @@ GT_FUNCTION(0x089A0DB4u, func_089A0DB4, Float, (Game &game, Ptr<mScalarInterpola
 
 // For an `index` below the count of `self` (virtual +0x1C8), passes that 40-byte entry of the list at self+0xA8 to
 // 0x08BF5450. Otherwise builds a new entry on the stack and appends it to the list (0x08BF5120 when it is full).
-GT_FUNCTION(0x089A2074u, func_089A2074, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
+GT_FUNCTION(0x089A2074u, mScalarInterpolator_insert_element_after_index, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08BE5A78> list = address_of(self->fA8);
     if (signed_of(index) >= 0 && signed_of(index) < signed_of(call_virtual(game, self, 0x1C8u, {self}).v0)) {
         const u32 entry = list->f0 + index * 40u;
         return func_08BF5450(game, list, entry + 0x28u, entry);
     }
-    func_089D76A8(game, frame.at(0u));
+    Class_08CCF440_construct_2(game, frame.at(0u));
     const Ptr<Object_089A0774> cursor = pointer_cast<Object_089A0774>(list->f4);
     const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(list->f8);
     put(game, frame.at(0u), methods_08CCE6E0);
@@ -191,16 +191,16 @@ GT_FUNCTION(0x089A2074u, func_089A2074, Word, (Game &game, Ptr<mScalarInterpolat
 
 // Empties the list at self+0x13C, hands a two-word object {0x08CCE7C0, self} to the virtual at +0x134 and, when
 // 0x089A3130 answers zero, calls 0x089A3868(self, 1, 0, 0).
-GT_FUNCTION(0x089A4070u, func_089A4070, Void, (Game &game, Ptr<Object_08968668> self)) {
+GT_FUNCTION(0x089A4070u, build_default_focus_list, Void, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08BF5ADC> list = address_of(self->f13C);
-    func_08BF5ADC(game, list);
+    free_list_nodes(game, list);
     list->f4 = list;
     put(game, frame.at(0u), methods_08CCE7C0);
     self->f13C.f0 = list;
     put(game, frame.at(4u), self);
     call_virtual(game, self, 0x134u, {self, frame.at(0u)});
-    if (func_089A3130(game, self) == 0u) func_089A3868(game, self, 1u, 0.0f, 0.0f);
+    if (get_focused_widget(game, self) == 0u) move_focus_in_direction(game, self, 1u, 0.0f, 0.0f);
 }
 
 // Looks `key` (a2) up in the container at self+0x16C. Returns 0 when it is not there; else 1, after storing the found
@@ -215,21 +215,21 @@ GT_FUNCTION(0x089A4284u, func_089A4284, Word, (Game &game, Ptr<Object_089A41A8> 
 
 // When the flags at self+0x138 allow it (skip byte zero, both option bytes non-zero, 0x089A4250 zero), makes a holder for `self`,
 // offers `target` to its virtual +0x18 and, if accepted, runs 0x089A54A0. Early exits on the flags and bytes return 1.
-GT_FUNCTION(0x089A5614u, func_089A5614, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> target, u32 skip_word, u32 first_word, u32 second_word)) {
+GT_FUNCTION(0x089A5614u, load_and_cache_by_key, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> target, u32 skip_word, u32 first_word, u32 second_word)) {
     const u32 skip = skip_word & 0xFFu;
     const u32 first_option = first_word & 0xFFu;
     const u32 second_option = second_word & 0xFFu;
     GT_FRAME(0x20u);
     if ((self->f138 & 5u) != 1u) return 1u;
     if (skip != 0u || first_option == 0u || second_option == 0u) return 1u;
-    const u32 found = func_089A4250(game, self, target);
+    const u32 found = has_key_2(game, self, target);
     if (found != 0u) return found;
 
     GT_LOCAL(Object_089A54A0_2, holder, 0u);
     func_089E4C2C(game, address_of(holder), self);
     const u32 object = holder.f0;
     if (object == 0u) gt_core_null_object_check(game);
-    if (call_virtual(game, object, 0x18u, {object, target}).v0 != 0u) func_089A54A0(game, self, target, &holder);
+    if (call_virtual(game, object, 0x18u, {object, target}).v0 != 0u) assign_value_by_key(game, self, target, &holder);
     return gt_core_holder_destroy(game, &holder.f0);
 }
 
@@ -244,17 +244,17 @@ GT_FUNCTION(0x089A5AB0u, mRootWindow_destroy, Word, (Game &game, Ptr<Object_0896
     gt_core_holder_destroy(game, address_of(self->f150));
     const Ptr<Object_08808D54> held = self->f144;
     if (held != 0u) gt_core_object_release_weak(game, held);
-    func_08BF5ADC(game, address_of(self->f13C));
+    free_list_nodes(game, address_of(self->f13C));
       // upper half of the empty string's address
     release_string_567(game.rt, game.ctx, self->f130, frame.at(2u));
     release_string_567(game.rt, game.ctx, self->f12C, frame.at(1u));
     release_string_567(game.rt, game.ctx, self->f128, frame.at(0u));
-    return func_089A29E4(game, pointer_cast<mSBox>(self));
+    return mSBox_destroy_2(game, pointer_cast<mSBox>(self));
 }
 
 // Constructor of `self` on top of 0x089A2528: vtables, name string, flags, two empty strings, the member at +0x150 and
 // the two empty containers at +0x154 and +0x16C. Returns the flags word at +0x60 with bit 3 set.
-GT_FUNCTION(0x089A5DD0u, func_089A5DD0, Word, (Game &game, Ptr<Object_08968668> self)) {
+GT_FUNCTION(0x089A5DD0u, mRootWindow_construct_2, Word, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x20u);
     func_089A2528(game, pointer_cast<mBox>(self));
     self->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
@@ -295,7 +295,7 @@ GT_FUNCTION(0x089A5DD0u, func_089A5DD0, Word, (Game &game, Ptr<Object_08968668> 
     other_tree->f8 = 0u;
     other_tree->fC = other_header;
     self->f110 |= 1u;
-    func_0896A824(game, pointer_cast<Object_08808D54>(self), 0u);
+    Class_08C8B5E0_set_layout_and_flag_bits(game, pointer_cast<Object_08808D54>(self), 0u);
 
     const u32 result = self->f60 | 8u;
     self->f60 = result;

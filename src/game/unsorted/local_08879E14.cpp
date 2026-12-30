@@ -33,17 +33,17 @@ void read_record(Game &game, u32 owner, u32 data, void (*attach)(Game &, u32, u3
     Tokenizer_start(game, pointer_cast<Object_08AB85F0>(&reader), data);
     const u32 name_index = Tokenizer_next_word(game, &reader);
     const u32 kind = Tokenizer_next_word(game, &reader);
-    const u32 first = func_088755B4(game, owner, Tokenizer_next_word(game, &reader));
-    const u32 second = func_08875584(game, owner, Tokenizer_next_word(game, &reader));
+    const u32 first = parse_text_or_one(game, owner, Tokenizer_next_word(game, &reader));
+    const u32 second = parse_text_or_zero(game, owner, Tokenizer_next_word(game, &reader));
     const u32 flag = Tokenizer_next_word(game, &reader);
     if (static_cast<s32>(reader.f8) > 0) {
         const u32 list = word(game, owner);
         const u32 object = static_cast<u32>(operator_new(game, 0x7Cu));
         func_0887FFBC(game, object, kind, list);
-        func_08875418(game, owner, object, first, second, flag);
+        configure_child_from_options(game, owner, object, first, second, flag);
         func_0886C798(game, &local_4, word(game, owner), name_index);
         attach(game, object, local_4.f0);
-        func_0886ADEC(game, object, 1u);
+        apply_member_parts(game, object, 1u);
         func_0886B2E8(game, word(game, owner), object);
         release_string(game, address_of(local_4));
     }
@@ -52,14 +52,14 @@ void read_record(Game &game, u32 owner, u32 data, void (*attach)(Game &, u32, u3
 
 } // namespace
 
-// Reads a record from `data` for `owner`; the new object is attached with func_0887F7C8.
-GT_FUNCTION(0x08879E14u, func_08879E14, Void, (Game &game, u32 owner, u32 data)) {
-    read_record(game, owner, data, with_words<func_0887F7C8>);
+// Reads a record from `data` for `owner`; the new object is attached with set_member_source_from_text.
+GT_FUNCTION(0x08879E14u, read_record_with_source_setter, Void, (Game &game, u32 owner, u32 data)) {
+    read_record(game, owner, data, with_words<set_member_source_from_text>);
 }
 
-// Reads a record from `data` for `owner`; func_0887F870 takes only the new object.
-GT_FUNCTION(0x0887A0D8u, func_0887A0D8, Void, (Game &game, u32 owner, u32 data)) {
-    read_record(game, owner, data, [](Game &inner, u32 object, u32) { func_0887F870(inner, object); });
+// Reads a record from `data` for `owner`; call_global_helper takes only the new object.
+GT_FUNCTION(0x0887A0D8u, read_record_and_call_helper, Void, (Game &game, u32 owner, u32 data)) {
+    read_record(game, owner, data, [](Game &inner, u32 object, u32) { call_global_helper(inner, object); });
 }
 
 } // namespace gt::game

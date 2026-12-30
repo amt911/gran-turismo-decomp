@@ -24,10 +24,10 @@ using namespace structured;
 
 // Under the heap lock of the object in *holder, asks it for up to four entries (virtual +0x50) and returns 1 when enough of
 // them count (all of them if arg 1 is set, else those with byte +7) and their byte +0xA matches the first one's; 1 also if the gate fails.
-GT_FUNCTION(0x088E672Cu, func_088E672C, Word, (Game &game, Ptr<Object_088DE24C_2> holder, u32 count_all_flag)) {
+GT_FUNCTION(0x088E672Cu, do_entries_match_first, Word, (Game &game, Ptr<Object_088DE24C_2> holder, u32 count_all_flag)) {
     const bool count_all = (count_all_flag & 0xFFu) != 0u;
     GT_FRAME(0x20u);
-    if (func_088E511C(game, pointer_cast<u32>(holder)) == 0u) {
+    if (is_match_id_confirmed_2(game, pointer_cast<u32>(holder)) == 0u) {
         return 1u;
     }
     gt_libc_page_heap_heap_lock(game, holder->f0 + 0xECu);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x088E672Cu, func_088E672C, Word, (Game &game, Ptr<Object_088DE24C_2
 
 // Sets the selection (signed byte +0x52E of the object in *holder) to value: under the heap lock, the current record
 // (virtual +0x50 with -1) gets value at byte +9 as well. Does nothing when the selection already equals value.
-GT_FUNCTION(0x088E6A14u, func_088E6A14, Void, (Game &game, Ptr<Object_088DE24C_2> holder, u32 value)) {
+GT_FUNCTION(0x088E6A14u, set_selection, Void, (Game &game, Ptr<Object_088DE24C_2> holder, u32 value)) {
     u32 lock;
     {
         GT_FRAME(0x10u);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x088E6A14u, func_088E6A14, Void, (Game &game, Ptr<Object_088DE24C_2
 
 // Stores the bytes arg 1 at object+0x2A1 and arg 2 at object+0x2A0; when the child at +0x2E4 exists and word +0x1C is zero,
 // copies them to the child's bytes +0x3E and +0x3D.
-GT_FUNCTION(0x088E7EDCu, func_088E7EDC, Void, (Game &game, Ptr<Object_088E7EDC> object, u32 second, u32 first)) {
+GT_FUNCTION(0x088E7EDCu, set_mirrored_byte_pair, Void, (Game &game, Ptr<Object_088E7EDC> object, u32 second, u32 first)) {
     const Ptr<Object_088E7EDC_child> child = object->f2E4;
     object->f2A1 = second;
     object->f2A0 = first;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x088E7EDCu, func_088E7EDC, Void, (Game &game, Ptr<Object_088E7EDC> 
 
 // Insertion sort of the 16-bit index table at object+0x138: the indices select 0x2F8-byte entries at object+0xC0, and
 // 0x088E9258(entry, arg 1, previous entry, previous index) says when two neighbours swap. The count comes from 0x088D9F80.
-GT_FUNCTION(0x088E9520u, func_088E9520, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 context)) {
+GT_FUNCTION(0x088E9520u, sort_entry_indices, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 context)) {
     GT_FRAME(0x20u);
     for (s32 sorted = 1; sorted < signed_of(func_088D9F80(game, object)); ++sorted) {
         if (sorted <= 0) continue;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x088E9520u, func_088E9520, Void, (Game &game, Ptr<Object_08865F04_2
             const u32 previous = u16_at(game, cell - 2u);
             const u32 current = *cell;
             const Ptr<Object_088D9B9C_table> entries = object->fC0;
-            if (func_088E9258(game, address_of(entries->f0[current]), context, address_of(entries->f0[previous])) != 0u) {
+            if (compare_by_sort_key(game, address_of(entries->f0[current]), context, address_of(entries->f0[previous])) != 0u) {
                 const Ptr<u16> swap_cell = word(game, object + 0x138u) + offset;
                 const u32 left = u16_at(game, swap_cell - 2u);
                 const u32 right = *swap_cell;
@@ -123,35 +123,35 @@ GT_FUNCTION(0x088E9520u, func_088E9520, Void, (Game &game, Ptr<Object_08865F04_2
 
 // Resets both 16-bit index tables (object+0x138 and +0x140) to 0, 1, 2, ..., clears word +0x144, runs 0x088E9614, then tells
 // every entry (0x088DA788 of its index) its position through 0x088D0924.
-GT_FUNCTION(0x088E96F4u, func_088E96F4, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
+GT_FUNCTION(0x088E96F4u, reset_entry_order, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     GT_FRAME(0x10u);
     for (s32 index = 0; index < signed_of(func_088D9F80(game, object)); ++index) {
         put16(game, word(game, object + 0x138u) + index * 2u, static_cast<u32>(index));
         put16(game, word(game, object + 0x140u) + index * 2u, static_cast<u32>(index));
     }
     put(game, object + 0x144u, 0u);
-    func_088E9614(game, object);
+    sort_and_assign_entry_order(game, object);
     for (s32 index = 0; index < signed_of(func_088D9F80(game, object)); ++index) {
         const u32 entry_index = u16_at(game, word(game, object + 0x138u) + index * 2u);
-        const Ptr<Object_088D0924> entry = func_088DA788(game, object, entry_index);
+        const Ptr<Object_088D0924> entry = get_slot_subobject(game, object, entry_index);
         func_088D0924(game, entry, static_cast<u32>(index));
     }
 }
 
 // Picks a start index (online: around the middle of the list; else the first index 0x088DB2C8 accepts), then for every
 // active entry of kind 1 that 0x088E85E8 accepts calls 0x088E9838(object, start, index).
-GT_FUNCTION(0x088E9A6Cu, func_088E9A6C, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
+GT_FUNCTION(0x088E9A6Cu, update_boost_ratios, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     GT_FRAME(0x20u);
     u32 start;
     if (RaceParameter_online_on(game, object + 4u) != 0u) {
         const s32 middle = signed_of(func_088D9F80(game, object)) / 2 - 1;
-        start = func_088DA170(game, object, static_cast<u32>(middle > 0 ? middle : 0));
+        start = get_id_at_position(game, object, static_cast<u32>(middle > 0 ? middle : 0));
     } else {
         for (s32 index = 0;; ++index) {
             if (!(index < signed_of(func_088D9F80(game, object)))) {
                 return;
             }
-            if (func_088DB2C8(game, object, static_cast<u32>(index)) != 0u) {
+            if (is_mask_bit_set_2(game, object, static_cast<u32>(index)) != 0u) {
                 start = static_cast<u32>(index);
                 break;
             }
@@ -163,15 +163,15 @@ GT_FUNCTION(0x088E9A6Cu, func_088E9A6C, Void, (Game &game, Ptr<Object_08865F04_2
     for (s32 index = 0; index < signed_of(func_088D9F80(game, object)); ++index) {
         const Ptr<Object_088E7E94> entry = address_of(object->fC0->f0[index]);
         if (entry->fC == 0u || entry->f4 != 1u) continue;
-        if (func_088E85E8(game, entry) != 0u) {
-            func_088E9838(game, object, start, static_cast<u32>(index));
+        if (is_effective_flag_set(game, entry) != 0u) {
+            update_boost_ratio(game, object, start, static_cast<u32>(index));
         }
     }
 }
 
 // Builds a 0x234-byte request on the stack (name, payload, kind, sender) and hands it with the flag (arg 1) to the
 // manager's virtual +0x28; when accepted, clears the words +0x560..+0x574 and returns 1, else 0.
-GT_FUNCTION(0x088EAC34u, func_088EAC34, Word, (Game &game, Ptr<Object_088EAA34> object, u32 flag_word)) {
+GT_FUNCTION(0x088EAC34u, Class_08CC3800_send_request, Word, (Game &game, Ptr<Object_088EAA34> object, u32 flag_word)) {
     GT_FRAME(0x260u);
     GT_LOCAL(u8, local_5, 5u);
     const Ptr<Object_08B08450> gate_manager = object->f538;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x088EAC34u, func_088EAC34, Word, (Game &game, Ptr<Object_088EAA34> 
 
 // Under the heap lock: the current record (virtual +0x50 with -1) takes the manager's value at +0x1C and two flags saying
 // whether its nonzero bytes among +0..+3 reach bytes +8 / +9; the four slots at +0x5A8 give the object's bytes +0x5B8 / +0x5B9.
-GT_FUNCTION(0x088EB530u, func_088EB530, Void, (Game &game, Ptr<Object_088EB530> object)) {
+GT_FUNCTION(0x088EB530u, update_record_ready_flags, Void, (Game &game, Ptr<Object_088EB530> object)) {
     const u32 lock = object + 0xECu;
     {
         GT_FRAME(0x10u);
@@ -253,7 +253,7 @@ GT_FUNCTION(0x088EB530u, func_088EB530, Void, (Game &game, Ptr<Object_088EB530> 
 
 // Once (byte +0x588): fetches four values from the manager at +0x538 into +0x578..+0x584, then registers up to two records
 // built on the stack (global 0x08CE9C54, and words +0x590 / +0x594). Returns 1.
-GT_FUNCTION(0x088EBD38u, func_088EBD38, Word, (Game &game, Ptr<Object_088EB088> object)) {
+GT_FUNCTION(0x088EBD38u, Class_08CC38B8_register_entries_once, Word, (Game &game, Ptr<Object_088EB088> object)) {
     GT_FRAME(0x30u);
     if (object->f588 == 0u) {
         Ptr<Object_08B08450> manager = object->f538;
@@ -300,11 +300,11 @@ GT_FUNCTION(0x088EBD38u, func_088EBD38, Word, (Game &game, Ptr<Object_088EB088> 
 
 // Polls the manager at +0x538 (flag = arg 1). While virtual +0xA8 is 0 it counts polls at +0x560: past 60 * index it reports
 // error 0x1F. Returns 0 (failed or waiting on +0x38), 1 (still waiting) or 2 (done, poll count cleared).
-GT_FUNCTION(0x088EBEB8u, func_088EBEB8, Word, (Game &game, Ptr<Object_088EB088> object, u32 flag_word)) {
+GT_FUNCTION(0x088EBEB8u, Class_08CC38B8_poll_manager_with_timeout, Word, (Game &game, Ptr<Object_088EB088> object, u32 flag_word)) {
     GT_FRAME(0x10u);
     const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08B099A4> session = func_08B0979C(game);
-    const u32 index = func_08B099A4(game, session, 0u);
+    const u32 index = get_timeout(game, session, 0u);
     Ptr<Object_08B08450> manager = object->f538;
     const u32 limit = index * 60u;
     if (call_virtual(game, manager, 0xA8u, {manager}).v0 == 0u) {
@@ -340,13 +340,13 @@ GT_FUNCTION(0x088EBEB8u, func_088EBEB8, Word, (Game &game, Ptr<Object_088EB088> 
 
 // Releases slot `index` of the object (arg 2): 0x08B0A340 gets the record at +0x5A8 (name +0xB, word +0x38), then under the
 // heap lock the id at +0x598 becomes -1 and the record pointer null.
-GT_FUNCTION(0x088EC3C4u, func_088EC3C4, Word, (Game &game, u32 index, u32, Ptr<Object_088EC3C4_2> object)) {
+GT_FUNCTION(0x088EC3C4u, release_slot_4, Word, (Game &game, u32 index, u32, Ptr<Object_088EC3C4_2> object)) {
     const u32 lock = object + 0xECu;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B09DE4> session = func_08B0979C(game);
         const Ptr<Object_088EC3C4_record> record = object->f5A8[index];
-        func_08B0A340(game, session, record + 0xBu, record->f38);
+        clear_flag_and_send_event(game, session, record + 0xBu, record->f38);
         gt_libc_page_heap_heap_lock(game, lock);
         object->f598[index] = 0xFFFFFFFFu;
         object->f5A8[index] = 0u;
@@ -356,7 +356,7 @@ GT_FUNCTION(0x088EC3C4u, func_088EC3C4, Word, (Game &game, u32 index, u32, Ptr<O
 
 // Creates a session entry: fills a description on the stack (virtual +0x18 pair, names), asks the manager at +0x538 for a new
 // id (virtual +0x68), its slot (+0x90) and its record (+0x70), and stores them at +0x598 / +0x5A8 under the heap lock.
-GT_FUNCTION(0x088EC42Cu, func_088EC42C, Void, (Game &game, Ptr<Object_088EC42C> object)) {
+GT_FUNCTION(0x088EC42Cu, create_session_entry, Void, (Game &game, Ptr<Object_088EC42C> object)) {
     GT_FRAME(0x90u);
     GT_LOCAL(Object_088D4768_1, local_0, 0u);
     const u32 options = frame.at(0x28u);

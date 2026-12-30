@@ -62,11 +62,11 @@ u32 construct_with_lookup(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08C77004u, func_08C77004, Word, (Game &game, Ptr<Object_08C53F94> self)) {
+GT_FUNCTION(0x08C77004u, construct_with_lookup_2, Word, (Game &game, Ptr<Object_08C53F94> self)) {
     return construct_with_lookup(game, self);
 }
 
-GT_FUNCTION(0x08C771D4u, func_08C771D4, Word, (Game &game, Ptr<Object_08C53F94> self)) {
+GT_FUNCTION(0x08C771D4u, construct_with_lookup_3, Word, (Game &game, Ptr<Object_08C53F94> self)) {
     return construct_with_lookup(game, self);
 }
 

@@ -25,7 +25,7 @@ void release_text(Game &game, u32 text) {
 } // namespace
 
 // Calls the virtual at +0xA0 of *object_slot with a temporary holder built from the text `name` and with `extra`, then releases both.
-GT_FUNCTION(0x08A6BCB0u, func_08A6BCB0, Void, (Game &game, Ptr<Object_08A6BCB0> object_slot, u32 name, u32 extra)) {
+GT_FUNCTION(0x08A6BCB0u, call_method_with_name_and_value, Void, (Game &game, Ptr<Object_08A6BCB0> object_slot, u32 name, u32 extra)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, holder, 8u);

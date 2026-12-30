@@ -16,15 +16,15 @@ using namespace structured;
 
 // Unsigned 64-bit division, libgcc's udivmoddi4 shape (normalising through the leading-zero table at 0x08C966C8, two 16-bit quotient digits per word).
 // A zero divisor takes its `d0 = 1 / d0` step, which the Allegrex divu answers with 0xFFFFFFFF, so the dividend is then divided by 0xFFFFFFFF.
-GT_FUNCTION(0x08B702B4u, func_08B702B4, DoubleWord, (Game &, u32 dividend_low, u32 dividend_high, u32 divisor_low, u32 divisor_high)) {
+GT_FUNCTION(0x08B702B4u, divide_unsigned_int64, DoubleWord, (Game &, u32 dividend_low, u32 dividend_high, u32 divisor_low, u32 divisor_high)) {
     const u64 dividend = (u64{dividend_high} << 32) | dividend_low;
     const u64 divisor = (u64{divisor_high} << 32) | divisor_low;
     const u64 quotient = dividend / (divisor != 0u ? divisor : 0xFFFFFFFFu);
     return pair(static_cast<u32>(quotient), static_cast<u32>(quotient >> 32));
 }
 
-// func_08B708C4: u64 remainder of two numbers given as low and high words; returns the low word, then the high one.
-GT_FUNCTION(0x08B708C4u, func_08B708C4, DoubleWord, (Game &game, u32 dividend_low, u32 dividend_high, u32 divisor_low, u32 divisor_high)) {
+// modulo_unsigned_int64: u64 remainder of two numbers given as low and high words; returns the low word, then the high one.
+GT_FUNCTION(0x08B708C4u, modulo_unsigned_int64, DoubleWord, (Game &game, u32 dividend_low, u32 dividend_high, u32 divisor_low, u32 divisor_high)) {
     GT_FRAME(0x10u);
     const u64 dividend = (static_cast<u64>(dividend_high) << 32) | dividend_low;
     const u64 divisor = (static_cast<u64>(divisor_high) << 32) | divisor_low;
@@ -32,26 +32,26 @@ GT_FUNCTION(0x08B708C4u, func_08B708C4, DoubleWord, (Game &game, u32 dividend_lo
     return pair(static_cast<u32>(remainder), static_cast<u32>(remainder >> 32));
 }
 
-// func_08B71F2C(&input, &parts) fills four words from the float `value` (kept on the stack); func_08B71E98 gets the first three, 0, and the fourth shifted
+// unpack_float(&input, &parts) fills four words from the float `value` (kept on the stack); pack_double_from_fields gets the first three, 0, and the fourth shifted
 // left by 30 and right by 2.
 // Returns its 64-bit result (callers read the high word).
-GT_FUNCTION(0x08B70F28u, func_08B70F28, DoubleWord, (Game &game, float value)) {
+GT_FUNCTION(0x08B70F28u, float_to_double, DoubleWord, (Game &game, float value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B71F2C, input, 0u);
     GT_LOCAL(Object_08B71F2C_1, parts, 4u);
     input.f0 = std::bit_cast<u32>(value);
-    (void)func_08B71F2C(game, &input, &parts);
+    (void)unpack_float(game, &input, &parts);
     const u32 fourth = parts.fC;
     const u32 first = parts.f0;
     const u32 second = parts.f4;
     const u32 third = parts.f8;
-    const u64 packed = func_08B71E98(game, first, second, third, 0u, fourth << 30, fourth >> 2);
+    const u64 packed = pack_double_from_fields(game, first, second, third, 0u, fourth << 30, fourth >> 2);
     return pair(static_cast<u32>(packed), static_cast<u32>(packed >> 32));
 }
 
-// libgcc's soft-float double multiply. The two doubles (low and high words) are unpacked by func_08B72314 into {class, sign,
+// libgcc's soft-float double multiply. The two doubles (low and high words) are unpacked by unpack_double into {class, sign,
 // exponent, fraction} records; special classes are packed back at once, else the 64 x 64-bit product is normalised, rounded and packed.
-GT_FUNCTION(0x08B71394u, func_08B71394, DoubleWord, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
+GT_FUNCTION(0x08B71394u, multiply_doubles, DoubleWord, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08B72314, local_0, 0u);
     GT_LOCAL(Object_08B72314, local_8, 8u);
@@ -62,23 +62,23 @@ GT_FUNCTION(0x08B71394u, func_08B71394, DoubleWord, (Game &game, u32 first_low, 
     local_0.f4 = first_high;
     local_8.f0 = second_low;
     local_8.f4 = second_high;
-    func_08B72314(game, &local_0, pointer_cast<Object_08B72314_1>(&a));
-    func_08B72314(game, &local_8, pointer_cast<Object_08B72314_1>(&b));
+    unpack_double(game, &local_0, pointer_cast<Object_08B72314_1>(&a));
+    unpack_double(game, &local_8, pointer_cast<Object_08B72314_1>(&b));
     const u32 class_a = a.f0;
     const u32 class_b = b.f0;
     // The returned record takes the sign "the signs differ".
     const auto sign_of_product = [&](Ptr<Object_08B70F70> record) {
         record->f4 = a.f4 != b.f4 ? 1u : 0u;
-        return func_08B72030(game, record);
+        return pack_double(game, record);
     };
     if (class_a < 2u) return sign_of_product(&a);
     if (class_b < 2u) return sign_of_product(&b);
     if (class_a == 4u) {
-        if (class_b == 2u) return func_08B72030(game, &g_08C966B0);
+        if (class_b == 2u) return pack_double(game, &g_08C966B0);
         return sign_of_product(&a);
     }
     if (class_b == 4u) {
-        if (class_a == 2u) return func_08B72030(game, &g_08C966B0);
+        if (class_a == 2u) return pack_double(game, &g_08C966B0);
         return sign_of_product(&b);
     }
     if (class_a == 2u) return sign_of_product(&a);
@@ -166,16 +166,16 @@ GT_FUNCTION(0x08B71394u, func_08B71394, DoubleWord, (Game &game, u32 first_low, 
     result.f10 = high_low;
     result.f14 = high_high;
     result.f0 = 3u;
-    return func_08B72030(game, &result);
+    return pack_double(game, &result);
 }
 
-// func_08B71720(a, b, c, d): the soft-float divide on two unpacked values: the four argument words go to frame +0..+0xC,
-// func_08B72314(frame, x) and func_08B72314(frame + 8, y) unpack them into 0x18-byte records at +0x10 (x) / +0x28 (y)
-// {class, sign, exponent, -, low, high}; the packed result is made by func_08B72030(record). Class below 2 returns that
+// divide_doubles(a, b, c, d): the soft-float divide on two unpacked values: the four argument words go to frame +0..+0xC,
+// unpack_double(frame, x) and unpack_double(frame + 8, y) unpack them into 0x18-byte records at +0x10 (x) / +0x28 (y)
+// {class, sign, exponent, -, low, high}; the packed result is made by pack_double(record). Class below 2 returns that
 // operand; class 4 / 2 of x gives x (or the constant at 0x08C966B0 when y has the same class); y of class 4 gives a zero
 // record; y of class 2 turns x into class 4. Otherwise the signs are xored, the exponents subtracted and the 64-bit
 // mantissas divided by 0x3C shift-and-subtract steps, with the round-to-even fix on the low byte (0x80) at the end.
-GT_FUNCTION(0x08B71720u, func_08B71720, DoubleWord, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
+GT_FUNCTION(0x08B71720u, divide_doubles, DoubleWord, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B72314, local_0, 0u);
     GT_LOCAL(Object_08B72314, local_8, 8u);
@@ -185,30 +185,30 @@ GT_FUNCTION(0x08B71720u, func_08B71720, DoubleWord, (Game &game, u32 first_low, 
     local_0.f4 = first_high;
     local_8.f0 = second_low;
     local_8.f4 = second_high;
-    func_08B72314(game, &local_0, pointer_cast<Object_08B72314_1>(&x));
-    func_08B72314(game, &local_8, pointer_cast<Object_08B72314_1>(&y));
+    unpack_double(game, &local_0, pointer_cast<Object_08B72314_1>(&x));
+    unpack_double(game, &local_8, pointer_cast<Object_08B72314_1>(&y));
     const u32 x_class = x.f0;
     if (x_class < 2u) {
-        return func_08B72030(game, &x);
+        return pack_double(game, &x);
     }
     const u32 y_class = y.f0;
     if (y_class < 2u) {
-        return func_08B72030(game, &y);
+        return pack_double(game, &y);
     }
     x.f4 = x.f4 ^ y.f4;
     if (x_class == 4u || x_class == 2u) {
-        if (y_class != x_class) return func_08B72030(game, &x);
-        else return func_08B72030(game, &g_08C966B0);
+        if (y_class != x_class) return pack_double(game, &x);
+        else return pack_double(game, &g_08C966B0);
     }
     if (y_class == 4u) {
         x.f10 = 0u;
         x.f14 = 0u;
         x.f8 = 0u;
-        return func_08B72030(game, &x);
+        return pack_double(game, &x);
     }
     if (y_class == 2u) {
         x.f0 = 4u;
-        return func_08B72030(game, &x);
+        return pack_double(game, &x);
     }
     u32 exponent = x.f8 - y.f8;
     u32 high = x.f14;
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08B71720u, func_08B71720, DoubleWord, (Game &game, u32 first_low, 
     }
     x.f10 = quotient_low;
     x.f14 = quotient_high;
-    return func_08B72030(game, &x);
+    return pack_double(game, &x);
 }
 
 // compares two soft-float doubles, each given as low and high words; 1 when either one is a NaN
@@ -273,10 +273,10 @@ GT_FUNCTION(0x08B71980u, func_08B71980, Word, (Game &game, u32 first_low, u32 fi
     local_0.f4 = first_high;
     local_8.f0 = second_low;
     local_8.f4 = second_high;
-    func_08B72314(game, &local_0, &first);
-    func_08B72314(game, &local_8, &second);
+    unpack_double(game, &local_0, &first);
+    unpack_double(game, &local_8, &second);
     u32 answer = 1u;
-    if (first.f0 >= 2u && second.f0 >= 2u) answer = func_08B72440(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
+    if (first.f0 >= 2u && second.f0 >= 2u) answer = compare_unpacked_numbers(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
     return answer;
 }
 
@@ -291,10 +291,10 @@ GT_FUNCTION(0x08B71A08u, func_08B71A08, Word, (Game &game, u32 first_low, u32 fi
     local_0.f4 = first_high;
     local_8.f0 = second_low;
     local_8.f4 = second_high;
-    func_08B72314(game, &local_0, &first);
-    func_08B72314(game, &local_8, &second);
+    unpack_double(game, &local_0, &first);
+    unpack_double(game, &local_8, &second);
     u32 answer = 1u;
-    if (first.f0 >= 2u && second.f0 >= 2u) answer = func_08B72440(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
+    if (first.f0 >= 2u && second.f0 >= 2u) answer = compare_unpacked_numbers(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
     return answer;
 }
 
@@ -309,10 +309,10 @@ GT_FUNCTION(0x08B71BD0u, func_08B71BD0, Word, (Game &game, u32 first_low, u32 fi
     local_0.f4 = first_high;
     local_8.f0 = second_low;
     local_8.f4 = second_high;
-    func_08B72314(game, &local_0, &first);
-    func_08B72314(game, &local_8, &second);
+    unpack_double(game, &local_0, &first);
+    unpack_double(game, &local_8, &second);
     u32 answer = 1u;
-    if (first.f0 >= 2u && second.f0 >= 2u) answer = func_08B72440(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
+    if (first.f0 >= 2u && second.f0 >= 2u) answer = compare_unpacked_numbers(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
     return answer;
 }
 
@@ -327,23 +327,23 @@ GT_FUNCTION(0x08B71C58u, func_08B71C58, Word, (Game &game, Ptr<u32> first_low, u
     local_0.f4 = first_high;
     local_8.f0 = second_low;
     local_8.f4 = second_high;
-    func_08B72314(game, &local_0, &first);
-    func_08B72314(game, &local_8, &second);
+    unpack_double(game, &local_0, &first);
+    unpack_double(game, &local_8, &second);
     u32 answer = 1u;
-    if (first.f0 >= 2u && second.f0 >= 2u) answer = func_08B72440(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
+    if (first.f0 >= 2u && second.f0 >= 2u) answer = compare_unpacked_numbers(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
     return answer;
 }
 
-// func_08B71EC8(double_low, double_high): func_08B72314 unpacks the two words into a record, and func_08B72004(class, sign, exponent, mantissa)
+// double_to_float(double_low, double_high): unpack_double unpacks the two words into a record, and pack_float_from_fields(class, sign, exponent, mantissa)
 // packs it as a float; the lowest bit of the mantissa says whether any of the low 30 bits of the record's low word was set. The float comes back
-// in $f0 (func_08B72564 ends every path with `mtc1 $a2, $f0`), so callers (func_08B71EC8(func_08B77BF4(text)) in hot_batch_94) read f0, not v0.
-GT_FUNCTION(0x08B71EC8u, func_08B71EC8, Float, (Game &game, u32 double_low, u32 double_high)) {
+// in $f0 (pack_float ends every path with `mtc1 $a2, $f0`), so callers (double_to_float(func_08B77BF4(text)) in hot_batch_94) read f0, not v0.
+GT_FUNCTION(0x08B71EC8u, double_to_float, Float, (Game &game, u32 double_low, u32 double_high)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B72314, local_0, 0u);
     GT_LOCAL(Object_08B72314_1, local_8, 8u);
     local_0.f0 = double_low;
     local_0.f4 = double_high;
-    (void)func_08B72314(game, &local_0, &local_8);
+    (void)unpack_double(game, &local_0, &local_8);
     const u32 mantissa_low = local_8.f10;
     const u32 mantissa_high = local_8.f14;
     const u32 value_class = local_8.f0;
@@ -352,14 +352,14 @@ GT_FUNCTION(0x08B71EC8u, func_08B71EC8, Float, (Game &game, u32 double_low, u32 
     // the mantissa cut to one word, with any bit dropped kept in the lowest one
     const u32 sticky = (mantissa_low & 0x3FFFFFFFu) != 0u ? 1u : 0u;
     const u32 mantissa = sticky | ((mantissa_high << 2) | (mantissa_low >> 30));
-    const float packed = func_08B72004(game, value_class, sign, exponent, mantissa);
+    const float packed = pack_float_from_fields(game, value_class, sign, exponent, mantissa);
     return packed;
 }
 
 // 0x08B72314 (a0 = a double split into two little-endian words, a1 = the 0x18-byte unpacking): the sign goes to +0x4, a
 // kind code to +0x0 (2 zero, 3 normal, 4 infinity, 1 a signalling NaN, 0 a quiet NaN), the exponent to +0x8 and the 53-bit
 // mantissa to +0x10/+0x14; a denormal is shifted left until its top bit is set, one exponent step per shift.
-GT_FUNCTION(0x08B72314u, func_08B72314, Void, (Game &game, Ptr<Object_08B72314> source, Ptr<Object_08B72314_1> destination)) {
+GT_FUNCTION(0x08B72314u, unpack_double, Void, (Game &game, Ptr<Object_08B72314> source, Ptr<Object_08B72314_1> destination)) {
     const u32 low = source->f0;
     const u32 high = source->f4;
     const u32 exponent = (high >> 20) & 0x7FFu;
@@ -420,7 +420,7 @@ GT_FUNCTION(0x08B726FCu, func_08B726FC, Word, (Game &game, Ptr<Object_08B63574_1
 // 0x08B72704 (code_word = code, a1 = argument): dispatch on the low byte / 0x70 group; 0 for 0xFF, 0x50 and
 // the 0 / 0x10 groups, a tail call for 0x20 / 0x40 / 0x30, and a 0x08B77B04 tick before the 0x60 /
 // 0x70 default (which tail-calls 0x08B726FC).
-GT_FUNCTION(0x08B72704u, func_08B72704, Word, (Game &game, u32 code_word, Ptr<Object_08B63574_1> argument_value)) {
+GT_FUNCTION(0x08B72704u, get_encoded_value_base_2, Word, (Game &game, u32 code_word, Ptr<Object_08B63574_1> argument_value)) {
     GT_FRAME(0x10u);
     const u32 code = code_word & 0xFFu;
     if (code == 0xFFu) { return 0u;  }
@@ -440,7 +440,7 @@ GT_FUNCTION(0x08B72704u, func_08B72704, Word, (Game &game, u32 code_word, Ptr<Ob
     return func_08B726FC(game, argument_value);
 }
 
-GT_FUNCTION(0x08B727D8u, func_08B727D8, Word, (Game &game, u32 source, Ptr<Object_08B727D8_1> object)) {
+GT_FUNCTION(0x08B727D8u, read_signed_varint_2, Word, (Game &game, u32 source, Ptr<Object_08B727D8_1> object)) {
     u32 value = 0u;
     u32 shift = 0u;
     u32 byte;
@@ -475,16 +475,16 @@ GT_FUNCTION(0x08B72A24u, func_08B72A24, Word, (Game &game, Ptr<Object_08B72A24> 
 
 // 0x08B72A2C: 0x08B7721C(self - 1, &out) fills the word at sp + 8; the function returns 0 when that call returned 0
 // and the filled word otherwise (the asm's `movz v1, zero, v0`).
-GT_FUNCTION(0x08B72A2Cu, func_08B72A2C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B72A2Cu, find_enclosing_function, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    const u32 found = func_08B7721C(game, self - 1u, frame.at(0x0u));
+    const u32 found = find_frame_record(game, self - 1u, frame.at(0x0u));
     const u32 out = word(game, frame.at(0x8u));
     return found == 0u ? 0u : out;
 }
 
 // 0x08B72A58: no arguments. The 306 byte stores (one `sb` per byte, the value 4 loaded once into v0) fill the global block
 // 0x08D72BB4 .. 0x08D72CE5 with 4; the last delay slot store is the final instruction, so v0 = 4 on the only exit.
-GT_FUNCTION(0x08B72A58u, func_08B72A58, Void, (Game &game)) {
+GT_FUNCTION(0x08B72A58u, fill_table_with_fours, Void, (Game &game)) {
     const u32 value = 4u;
     for (u32 i = 0; i < 306u; ++i) {
         table_08D72BB4[i] = static_cast<u8>(value);
@@ -493,7 +493,7 @@ GT_FUNCTION(0x08B72A58u, func_08B72A58, Void, (Game &game)) {
 
 // Command parser: clears the 0x9C8-byte `out`, takes record (index - 1) of `self`, reads the varints after its text, runs the
 // L / R / P command loop and applies the result. Returns 0, or 3 / 5 on the early outs.
-GT_FUNCTION(0x08B7394Cu, func_08B7394C, Word, (Game &game, Ptr<Object_08B63574_1> self, Ptr<Object_08B73410_3> out)) {
+GT_FUNCTION(0x08B7394Cu, build_frame_state, Word, (Game &game, Ptr<Object_08B63574_1> self, Ptr<Object_08B73410_3> out)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     gt_libc_memset(game, pointer_cast<u8>(out), 0u, 0x9C8u);
@@ -501,7 +501,7 @@ GT_FUNCTION(0x08B7394Cu, func_08B7394C, Word, (Game &game, Ptr<Object_08B63574_1
     self->f4E4 = 0u;
     self->f4D4 = 0u;
     if (index == 0u) return 5u;
-    const Ptr<Object_08B7394C_record> record = func_08B7721C(game, index - 1u, address_of(self->f4D8));
+    const Ptr<Object_08B7394C_record> record = find_frame_record(game, index - 1u, address_of(self->f4D8));
     if (record == 0u) return 5u;
     const Ptr<Object_08B7394C_base> base = (record + 4u) - record->f4;
     out->f9AC = self->f4E0;
@@ -514,14 +514,14 @@ GT_FUNCTION(0x08B7394Cu, func_08B7394C, Word, (Game &game, Ptr<Object_08B63574_1
     } else {
         ++scan;
     }
-    const Ptr<u8> after_first = func_08B727A4(game, scan, out + 0x9B8u);
-    const Ptr<Object_08B7394C_second> second = func_08B727D8(game, after_first, address_of(out->f9B4));
+    const Ptr<u8> after_first = read_unsigned_varint_2(game, scan, out + 0x9B8u);
+    const Ptr<Object_08B7394C_second> second = read_signed_varint_2(game, after_first, address_of(out->f9B4));
     u32 data;
     if (base->f8 == 1u) {
         out->f9BC = second->f0;
         data = second + 1u;
     } else {
-        data = func_08B727A4(game, address_of(second->f0), out + 0x9BCu);
+        data = read_unsigned_varint_2(game, address_of(second->f0), out + 0x9BCu);
     }
     out->f9C1 = 0xFFu;
     // The command loop: a leading 'z' reads a varint and sets the fallback position; L / R store one byte; P applies a
@@ -529,7 +529,7 @@ GT_FUNCTION(0x08B7394Cu, func_08B7394C, Word, (Game &game, Ptr<Object_08B63574_1
     Ptr<u8> fallback = 0u;
     u32 command = *cursor;
     if (command == 0x7Au) {  // 'z'
-        data = func_08B727A4(game, data, address_of(local_0));
+        data = read_unsigned_varint_2(game, data, address_of(local_0));
         out->f9C2 = 1u;
         ++cursor;
         const u32 amount = local_0;
@@ -550,8 +550,8 @@ GT_FUNCTION(0x08B7394Cu, func_08B7394C, Word, (Game &game, Ptr<Object_08B63574_1
         } else if (command == 0x50u) {  // 'P'
             const u32 code = *Ptr<u8>{data};
             ++cursor;
-            const u32 handler = func_08B72704(game, code, self);
-            data = func_08B72830(game, code, handler, address_of(Ptr<u8>{data}[1u]), out + 0x9B0u);
+            const u32 handler = get_encoded_value_base_2(game, code, self);
+            data = read_encoded_value_2(game, code, handler, address_of(Ptr<u8>{data}[1u]), out + 0x9B0u);
             command = *cursor;
         } else {
             data = fallback;
@@ -560,7 +560,7 @@ GT_FUNCTION(0x08B7394Cu, func_08B7394C, Word, (Game &game, Ptr<Object_08B63574_1
     }
     if (fallback != 0u) data = fallback;
     if (data == 0u) return 3u;
-    func_08B73410(game, pointer_cast<Object_08B73410>(Ptr<u8>(data)), base->f0 + base + 4u, self, out);
+    run_timed_bytecode(game, pointer_cast<Object_08B73410>(Ptr<u8>(data)), base->f0 + base + 4u, self, out);
     // The mode byte chooses the length of the block at record + 8.
     const u32 mode = out->f9C0;
     u32 size;
@@ -578,21 +578,21 @@ GT_FUNCTION(0x08B7394Cu, func_08B7394C, Word, (Game &game, Ptr<Object_08B63574_1
     Ptr<u8> position = record + 8u + size;
     u32 jump = 0u;
     if (out->f9C2 != 0u) {
-        position = func_08B727A4(game, position, address_of(local_0));
+        position = read_unsigned_varint_2(game, position, address_of(local_0));
         jump = position + local_0;
     }
     const u32 selector = out->f9C1;
     if (selector != 0xFFu) {
-        const u32 handler = func_08B72704(game, selector, self);
-        position = func_08B72830(game, selector, handler, position, self + 0x4D4u);
+        const u32 handler = get_encoded_value_base_2(game, selector, self);
+        position = read_encoded_value_2(game, selector, handler, position, self + 0x4D4u);
     }
-    func_08B73410(game, jump != 0u ? Ptr<Object_08B73410>(jump) : pointer_cast<Object_08B73410>(position), record->f0 + record + 4u, self, out);
+    run_timed_bytecode(game, jump != 0u ? Ptr<Object_08B73410>(jump) : pointer_cast<Object_08B73410>(position), record->f0 + record + 4u, self, out);
     return 0u;
 }
 
 // The script engine's bytecode evaluator: runs the program [program, end) on a stack of 64 words that starts holding `initial`;
 // `table` holds the records an operand names (type byte 4 at 0x08D72BB4: the record's first word is its value). Returns the stack's top.
-GT_FUNCTION(0x08B73ED0u, func_08B73ED0, Word, (Game &game, Ptr<Object_08B73D9C> program, Ptr<Object_08B73D9C_1> end, Ptr<u32> table, u32 initial)) {
+GT_FUNCTION(0x08B73ED0u, evaluate_bytecode, Word, (Game &game, Ptr<Object_08B73D9C> program, Ptr<Object_08B73D9C_1> end, Ptr<u32> table, u32 initial)) {
     Frame frame(game, 0x140u);
     Ptr<Object_08B73D9C> pc = program;
     s32 depth = 1;
@@ -657,11 +657,11 @@ GT_FUNCTION(0x08B73ED0u, func_08B73ED0, Word, (Game &game, Ptr<Object_08B73D9C> 
             next = pc + 9u;
             break;
         case 0x10u /* PushVarint */:  // 0x08B740F8: an unsigned varint, which is also the next cursor
-            next = func_08B727A4(game, pc + 1u, value_address);
+            next = read_unsigned_varint_2(game, pc + 1u, value_address);
             value = word(game, value_address);
             break;
         case 0x11u /* PushSignedVarint */:  // 0x08B740DC: a signed varint, which is also the next cursor
-            next = func_08B727D8(game, pc + 1u, parse_d);
+            next = read_signed_varint_2(game, pc + 1u, parse_d);
             value = word(game, parse_d);
             break;
         case 0x12u /* Dup */:  // 0x08B7416C: duplicate the top
@@ -716,7 +716,7 @@ GT_FUNCTION(0x08B73ED0u, func_08B73ED0, Word, (Game &game, Ptr<Object_08B73D9C> 
         case 0x23u /* AddVarint */: {  // 0x08B74478: the top plus the unsigned varint after the opcode
             if (depth - 1 < 0) { invalid = true; break; }
             --depth;
-            next = func_08B727A4(game, pc + 1u, parse_b);
+            next = read_unsigned_varint_2(game, pc + 1u, parse_b);
             value = word(game, stack_at(depth)) + word(game, parse_b);
             break;
         }
@@ -831,13 +831,13 @@ GT_FUNCTION(0x08B73ED0u, func_08B73ED0, Word, (Game &game, Ptr<Object_08B73D9C> 
             break;
         }
         case 0x90u /* Record */: {  // 0x08B74184: record[an unsigned varint].first
-            next = func_08B727A4(game, pc + 1u, parse_a);
+            next = read_unsigned_varint_2(game, pc + 1u, parse_a);
             if (!record(static_cast<s32>(word(game, parse_a)), value)) invalid = true;
             break;
         }
         case 0x92u /* RecordPlus */: {  // 0x08B7406C: record[an unsigned varint].first + the signed varint after it
-            next = func_08B727A4(game, pc + 1u, parse_a);
-            const Ptr<Object_08B73D9C> second = func_08B727D8(game, next, parse_c);
+            next = read_unsigned_varint_2(game, pc + 1u, parse_a);
+            const Ptr<Object_08B73D9C> second = read_signed_varint_2(game, next, parse_c);
             if (!record(static_cast<s32>(word(game, parse_a)), value)) {
                 invalid = true;
                 break;
@@ -876,7 +876,7 @@ GT_FUNCTION(0x08B73ED0u, func_08B73ED0, Word, (Game &game, Ptr<Object_08B73D9C> 
             } else if (opcode >= 0x50u && opcode <= 0x6Fu) {  // 0x08B741F8
                 if (!record(static_cast<s32>(opcode - 0x50u), value)) invalid = true;
             } else if (opcode >= 0x70u && opcode <= 0x8Fu) {  // 0x08B741D0
-                next = func_08B727D8(game, pc + 1u, parse_c);
+                next = read_signed_varint_2(game, pc + 1u, parse_c);
                 if (!record(static_cast<s32>(opcode - 0x70u), value)) {
                     invalid = true;
                 } else {

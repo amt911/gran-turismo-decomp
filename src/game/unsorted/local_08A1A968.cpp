@@ -34,13 +34,13 @@ GT_FUNCTION(0x08A1A968u, func_08A1A968, Void, (Game &game, Ptr<Object_08A1A8C0> 
 }
 
 // Destructor: sets the vtable, destroys the holders at +0x1C and +0x18, then the base.
-GT_FUNCTION(0x08A8A650u, func_08A8A650, Word, (Game &game, Ptr<hElementVariable> self)) {
+GT_FUNCTION(0x08A8A650u, hElementVariable_destroy_2, Word, (Game &game, Ptr<hElementVariable> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD3438;
     gt_core_holder_destroy(game, self + 0x1Cu);
     gt_core_holder_destroy(game, address_of(self->f18));
     frame.close();
-    return func_08A5D354(game, pointer_cast<hVariable>(self));
+    return hVariable_destroy_2(game, pointer_cast<hVariable>(self));
 }
 
 // Destructor: sets the vtable, destroys the member at +4, then releases through func_08C4C3E0 with the part at +0x2C.
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08B24158u, func_08B24158, Word, (Game &game, Ptr<Object_08B240C0> 
     return func_08B24A0C(game, address_of(self->f0));
 }
 
-// Copies the 0x60-byte elements [first, last) to `destination`, with vtable 0x08CCFF88 and the two sub-blocks copied through func_0896418C.
+// Copies the 0x60-byte elements [first, last) to `destination`, with vtable 0x08CCFF88 and the two sub-blocks copied through copy_vec4_over_default_2.
 GT_FUNCTION(0x08C10EE8u, func_08C10EE8, Void, (Game &game, Ptr<Object_08C10EE8> first, Ptr<Object_089F7908> last, Ptr<Object_08C10EE8_2> destination)) {
     GT_FRAME(0x30u);
     for (u32 element = first; element != last; element += 0x60u, ++destination) {
@@ -72,9 +72,9 @@ GT_FUNCTION(0x08C10EE8u, func_08C10EE8, Void, (Game &game, Ptr<Object_08C10EE8> 
         for (u32 i = 0u; i < 7u; ++i) fields[i] = word(game, element + 4u + 4u * i);
         for (u32 i = 0u; i < 7u; ++i) destination->f0[0u].f4[i] = fields[i];
         destination->f0[0u].f0 = methods_08CCFF88;
-        func_0896418C(game, destination + 0x20u, element + 0x20u);
+        copy_vec4_over_default_2(game, destination + 0x20u, element + 0x20u);
         destination->f0[0u].f30 = word(game, element + 0x30u);
-        func_0896418C(game, destination + 0x40u, element + 0x40u);
+        copy_vec4_over_default_2(game, destination + 0x40u, element + 0x40u);
         destination->f0[0u].f50 = word(game, element + 0x50u);
     }
 }

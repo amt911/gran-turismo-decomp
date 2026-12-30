@@ -26,7 +26,7 @@ GT_FUNCTION(0x0897454Cu, mVectorInterpolator_enlist_at_start, Word, (Game &game)
 }
 
 // Copies the two floats at `source` to +0x20/+0x24 of every 0x30-byte row (table at object+0xA8); the row count is virtual +0x1C8. Returns 0.
-GT_FUNCTION(0x08974618u, func_08974618, Word, (Game &game, Ptr<Object_08974618> object, Ptr<Object_08974618_1> source)) {
+GT_FUNCTION(0x08974618u, set_all_start_values, Word, (Game &game, Ptr<Object_08974618> object, Ptr<Object_08974618_1> source)) {
     GT_FRAME(0x20u);
     for (s32 index = 0; index < signed_of(call_virtual(game, object, 0x1C8u, {object}).v0); ++index) {
         const Ptr<Object_08974618_row> row = object->fA8 + static_cast<u32>(index) * 0x30u;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08974618u, func_08974618, Word, (Game &game, Ptr<Object_08974618> 
 }
 
 // Copies the two floats at `source` to +0x28/+0x2C of every 0x30-byte row (table at object+0xA8); the row count is virtual +0x1C8. Returns 0.
-GT_FUNCTION(0x08974698u, func_08974698, Word, (Game &game, Ptr<Object_08974698> object, Ptr<Object_08974698_1> source)) {
+GT_FUNCTION(0x08974698u, set_all_end_values, Word, (Game &game, Ptr<Object_08974698> object, Ptr<Object_08974698_1> source)) {
     GT_FRAME(0x20u);
     for (s32 index = 0; index < signed_of(call_virtual(game, object, 0x1C8u, {object}).v0); ++index) {
         const Ptr<Object_08974698_row> row = object->fA8 + static_cast<u32>(index) * 0x30u;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08974698u, func_08974698, Word, (Game &game, Ptr<Object_08974698> 
 }
 
 // Passes the object to 0x089D7D14 unless the word at +0x14 of what 0x08BECDA4 returns is set.
-GT_FUNCTION(0x089751CCu, func_089751CC, Word, (Game &game, Ptr<Object_0897434C> object)) {
+GT_FUNCTION(0x089751CCu, Class_08CCDE00_forward_unless_container_flag_set, Word, (Game &game, Ptr<Object_0897434C> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089751CC_state> state = func_08BECDA4(game);
@@ -83,12 +83,12 @@ GT_FUNCTION(0x089771E8u, mVBox_fill_class, Word, (Game &game)) {
 }
 
 // Returns float `column` of row `row` (0x58 bytes per row) of the table at object+0x94.
-GT_FUNCTION(0x089771F4u, func_089771F4, Float, (Game &game, Ptr<Object_089771F4> object, u32 row, u32 column)) {
+GT_FUNCTION(0x089771F4u, get_current_value, Float, (Game &game, Ptr<Object_089771F4> object, u32 row, u32 column)) {
     return float_at(game, object + row * 0x58u + column * 4u + 0x94u);
 }
 
 // Returns float `column` of row `row` (0x58 bytes per row) of the table at object+0xEC.
-GT_FUNCTION(0x08977290u, func_08977290, Float, (Game &game, u32 object, u32 row, u32 column)) {
+GT_FUNCTION(0x08977290u, get_previous_value, Float, (Game &game, u32 object, u32 row, u32 column)) {
     return float_at(game, object + row * 0x58u + column * 4u + 0xECu);
 }
 

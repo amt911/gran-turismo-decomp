@@ -26,11 +26,11 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
         const u32 object = word(game, node);
         if (object != 0u && call_virtual(game, object, 0xF8u, {object}).v0 != 0u) return node;
         const u32 registry = word(game, owner + 0x3Cu);  // read before the next call
-        func_08A759E0(game, frame.at(0x20u), header, 0u);
+        copy_symbol_at_index(game, frame.at(0x20u), header, 0u);
         Holder_make_empty(game, frame.at(0x1Cu));
         Holder_make_empty(game, frame.at(0x18u));
         func_08A84910(game, frame.at(0x24u), frame.at(0x20u), frame.at(0x1Cu), frame.at(0x18u));
-        const u32 built = func_08A729A4(game, registry, key, frame.at(0x24u));
+        const u32 built = set_frame_item(game, registry, key, frame.at(0x24u));
         gt_core_holder_destroy(game, frame.at(0x24u));
         gt_core_holder_destroy(game, frame.at(0x18u));
         gt_core_holder_destroy(game, frame.at(0x1Cu));
@@ -56,12 +56,12 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
         const u32 builder = word(game, source);
         if (builder == 0u) gt_core_null_object_check(game);
         const u32 first_method = word(game, word(game, builder) + 0x18u);
-        func_08A759E0(game, frame.at(0x14u), header, 0u);
+        copy_symbol_at_index(game, frame.at(0x14u), header, 0u);
         call_pointer(game, first_method, {builder, cursor, frame.at(0x14u)});
         Symbol_release(game, frame.at(0x14u));
         const u32 first = word(game, cursor);
         if (first != 0u && call_virtual(game, first, 0x18u, {first}).v0 != 0u) {
-            put(game, frame.at(0x40u), func_08A759BC(game, header));
+            put(game, frame.at(0x40u), get_item_count_minus_one(game, header));
             Holder_copy(game, next, &g_08CF6ED8);
             Holder_make_empty(game, name);
             u32 current = word(game, cursor);
@@ -77,7 +77,7 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
                     const u32 child = word(game, next);
                     if (child == 0u) gt_core_null_object_check(game);
                     const u32 child_method = word(game, word(game, child) + 0x10Cu);
-                    func_08A759E0(game, frame.at(0xCu), header, index);
+                    copy_symbol_at_index(game, frame.at(0xCu), header, index);
                     call_pointer(game, child_method, {child, cursor, frame.at(0xCu)});
                     Symbol_release(game, frame.at(0xCu));
                     current = word(game, cursor);
@@ -93,13 +93,13 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
     }
     if (word(game, result) == 0u) {
         const u32 head = func_08A61624(game, owner);
-        func_08A7DA34(game, frame.at(8u), head, result, header);
+        evaluate_path_in_scope_chain(game, frame.at(8u), head, result, header);
         gt_core_holder_destroy(game, frame.at(8u));
     }
     registry = word(game, owner + 0x3Cu);
-    func_08A75A14(game, frame.at(0u), header);
-    func_08A7B0E8(game, frame.at(4u), frame.at(0u), source, result);
-    const u32 last = func_08A72BD8(game, registry, key, frame.at(4u));
+    copy_last_symbol(game, frame.at(0u), header);
+    create_module_variable(game, frame.at(4u), frame.at(0u), source, result);
+    const u32 last = set_item_2(game, registry, key, frame.at(4u));
     gt_core_holder_destroy(game, frame.at(4u));
     Symbol_release(game, frame.at(0u));
     gt_core_holder_destroy(game, source);
@@ -110,7 +110,7 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
 } // namespace
 
 // Finds or builds the node for the key of `self`, calls its virtual slot 0xC0 with a temporary and registers the temporary with `owner`.
-GT_FUNCTION(0x08C20B4Cu, func_08C20B4C, Word, (Game &game, Ptr<Object_08A67074> self, Ptr<Object_08A61584> owner)) {
+GT_FUNCTION(0x08C20B4Cu, Class_08CD2E80_push_node_value, Word, (Game &game, Ptr<Object_08A67074> self, Ptr<Object_08A61584> owner)) {
     Frame frame(game, 0x80u);
     const Ptr<Object_08C20B4C_node> node = find_or_build_node(game, frame, self, owner, 0x2Cu);
     const u32 temporary = frame.at(0x28u);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08C20B4Cu, func_08C20B4C, Word, (Game &game, Ptr<Object_08A67074> 
 }
 
 // Finds or builds the node for the key of `self` and registers it with `owner`.
-GT_FUNCTION(0x08C23E60u, func_08C23E60, Word, (Game &game, Ptr<Object_08A66D6C> self, Ptr<Object_08A61584> owner)) {
+GT_FUNCTION(0x08C23E60u, Class_08CD2E30_push_found_node, Word, (Game &game, Ptr<Object_08A66D6C> self, Ptr<Object_08A61584> owner)) {
     Frame frame(game, 0x80u);
     const u32 node = find_or_build_node(game, frame, self, owner, 0x28u);
     return func_08A61584(game, owner, node);

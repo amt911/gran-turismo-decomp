@@ -56,7 +56,7 @@ GT_FUNCTION(0x089D31C0u, mListBox_register_members, Word, (Game &game, Ptr<Objec
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, linked);
-    func_08B8850C(game, object, &g_08CF6F14, 0x089D0BA0u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x089D0BA0u);
 
     add_with_pairs(game, func_08C03728, object, text_08CA6A64, frame.at(0x1A0u), method_08C8CF98);
 
@@ -66,28 +66,28 @@ GT_FUNCTION(0x089D31C0u, mListBox_register_members, Word, (Game &game, Ptr<Objec
     add_with_pairs(game, func_08C03728, object, text_08CA6A84, frame.at(0x188u), method_08C8CF80);
     add_with_pairs(game, func_08C03728, object, text_08CA67CC, frame.at(0x178u), method_08C8CF70);
     add_with_pairs(game, func_08C03728, object, text_08CA67D8, frame.at(0x168u), method_08C8CF60);
-    add_with_pairs(game, func_08C0305C, object, text_08CA67E4, frame.at(0x158u), method_08C8CF50);
-    add_with_pairs(game, func_08C0305C, object, text_08CA67F8, frame.at(0x148u), method_08C8CF40);
-    add_with_pairs(game, func_08C0305C, object, text_08CA6804, frame.at(0x138u), method_08C8CF30);
+    add_with_pairs(game, register_member_binding_2, object, text_08CA67E4, frame.at(0x158u), method_08C8CF50);
+    add_with_pairs(game, register_member_binding_2, object, text_08CA67F8, frame.at(0x148u), method_08C8CF40);
+    add_with_pairs(game, register_member_binding_2, object, text_08CA6804, frame.at(0x138u), method_08C8CF30);
     add_with_pairs(game, func_08C031D8, object, text_08CA6838, frame.at(0x128u), method_08C8CF20);
     add_with_pairs(game, func_08C031D8, object, text_08CA6848, frame.at(0x118u), method_08C8CF10);
     add_with_pairs(game, func_08C031D8, object, text_08CA6850, frame.at(0x108u), method_08C8CF00);
     add_with_pairs(game, func_08C031D8, object, text_08CA686C, frame.at(0xF8u), method_08C8CEF0);
     add_with_pairs(game, func_08C031D8, object, text_08CA687C, frame.at(0xE8u), method_08C8CEE0);
 
-    func_08B878E8(game, object, text_08CA6890, 0x089D0BE0u, 0x089D0BE0u);
+    register_attribute(game, object, text_08CA6890, 0x089D0BE0u, 0x089D0BE0u);
 
     add_with_pairs(game, func_08C031D8, object, text_08CA6858, frame.at(0xD8u), method_08C8CED0);
-    add_with_pairs(game, func_08C0305C, object, text_08CA6810, frame.at(0xC8u), method_08C8CEC0);
-    add_with_pairs(game, func_08C0305C, object, text_08CA6820, frame.at(0xB8u), method_08C8CEB0);
-    add_with_pairs(game, func_08C0305C, object, text_08CA682C, frame.at(0xA8u), method_08C8CEA0);
+    add_with_pairs(game, register_member_binding_2, object, text_08CA6810, frame.at(0xC8u), method_08C8CEC0);
+    add_with_pairs(game, register_member_binding_2, object, text_08CA6820, frame.at(0xB8u), method_08C8CEB0);
+    add_with_pairs(game, register_member_binding_2, object, text_08CA682C, frame.at(0xA8u), method_08C8CEA0);
     copy_pair(game, frame.at(0x98u), method_08C8CE90);
     copy_pair(game, frame.at(0x90u), method_08C8CE88);
-    func_08C02EE0(game, object, text_08CA68A4, frame.at(0x98u), frame.at(0x90u));
+    register_member_binding(game, object, text_08CA68A4, frame.at(0x98u), frame.at(0x90u));
 
-    func_08B878E8(game, object, text_08CA6A90, 0x089D2EC4u, 0x089D2EC4u);
-    func_08B878E8(game, object, text_08CA6AA0, 0x089D2FCCu, 0x089D2FCCu);
-    func_08B878E8(game, object, text_08CA6AB0, 0x089D30D4u, 0x089D30D4u);
+    register_attribute(game, object, text_08CA6A90, 0x089D2EC4u, 0x089D2EC4u);
+    register_attribute(game, object, text_08CA6AA0, 0x089D2FCCu, 0x089D2FCCu);
+    register_attribute(game, object, text_08CA6AB0, 0x089D30D4u, 0x089D30D4u);
 
     static constexpr u32 handlers[][2] = {
         {text_08CA6AC0, 0x089D0D4Cu}, {text_08CA6ACC, 0x089D0E28u}, {text_08CA6AD8, 0x089CDD40u}, {text_08CA6AE8, 0x089D0F04u},
@@ -97,27 +97,27 @@ GT_FUNCTION(0x089D31C0u, mListBox_register_members, Word, (Game &game, Ptr<Objec
         {text_08CA6BC8, 0x089CE750u}, {text_08CA6BD8, 0x089D1514u}, {text_08CA6BEC, 0x089CE5C4u}, {text_08CA6C00, 0x089CFDA0u},
         {text_08CA6C10, 0x089CF2B0u},
     };
-    for (const auto &entry : handlers) func_08B87108(game, object, entry[0], entry[1]);
+    for (const auto &entry : handlers) register_native_method(game, object, entry[0], entry[1]);
 
     copy_pair(game, address_of(local_88), method_08C8CE80);
     func_08C034DC(game, object, text_08CA6C20, &local_88);
 
-    func_08B878E8(game, object, text_08CA68B4, 0x089D15E0u, 0x089D15E0u);
+    register_attribute(game, object, text_08CA68B4, 0x089D15E0u, 0x089D15E0u);
 
-    add_with_pairs(game, func_08C0305C, object, text_08CA68C4, frame.at(0x80u), method_08C8CE78);
-    add_with_pairs(game, func_08C0305C, object, text_08CA68D0, frame.at(0x70u), method_08C8CE68);
-    add_with_pairs(game, func_08C0305C, object, text_08CA68DC, frame.at(0x60u), method_08C8CE58);
-    add_with_pairs(game, func_08C0305C, object, text_08CA68EC, frame.at(0x50u), method_08C8CE48);
-    add_with_pairs(game, func_08C0305C, object, text_08CA6C2C, frame.at(0x40u), method_08C8CE38);
+    add_with_pairs(game, register_member_binding_2, object, text_08CA68C4, frame.at(0x80u), method_08C8CE78);
+    add_with_pairs(game, register_member_binding_2, object, text_08CA68D0, frame.at(0x70u), method_08C8CE68);
+    add_with_pairs(game, register_member_binding_2, object, text_08CA68DC, frame.at(0x60u), method_08C8CE58);
+    add_with_pairs(game, register_member_binding_2, object, text_08CA68EC, frame.at(0x50u), method_08C8CE48);
+    add_with_pairs(game, register_member_binding_2, object, text_08CA6C2C, frame.at(0x40u), method_08C8CE38);
     add_with_pairs(game, func_08C031D8, object, text_08CA68FC, frame.at(0x30u), method_08C8CE28);
-    add_with_pairs(game, func_08C0305C, object, text_08CA690C, frame.at(0x20u), method_08C8CE18);
+    add_with_pairs(game, register_member_binding_2, object, text_08CA690C, frame.at(0x20u), method_08C8CE18);
 
-    func_08B878E8(game, object, text_08CA6C34, 0x089D2FCCu, 0x089D2FCCu);
-    func_08B878E8(game, object, text_08CA6C48, 0x089D30D4u, 0x089D30D4u);
+    register_attribute(game, object, text_08CA6C34, 0x089D2FCCu, 0x089D2FCCu);
+    register_attribute(game, object, text_08CA6C48, 0x089D30D4u, 0x089D30D4u);
 
     copy_pair(game, frame.at(0x10u), method_08C8CE08);
     copy_pair(game, frame.at(0x8u), method_08C8CE00);
-    return func_08C02EE0(game, object, text_08CA68A4, frame.at(0x10u), frame.at(0x8u));
+    return register_member_binding(game, object, text_08CA68A4, frame.at(0x10u), frame.at(0x8u));
 }
 
 } // namespace gt::game

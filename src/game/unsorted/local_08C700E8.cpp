@@ -18,7 +18,7 @@ u32 destroy_sentry(Game &game, u32 sentry) {
     const u32 offset = word(game, word(game, stream) - 0xCu);
     const u32 unit_buffered = word(game, stream + offset + 0xCu) & 0x2000u;
     if (unit_buffered == 0u) return 0u;
-    const u32 failed = func_08B62318(game);
+    const u32 failed = has_uncaught_exception(game);
     if (failed != 0u) return failed;
     stream = word(game, sentry + 4u);
     u32 ios = stream + word(game, word(game, stream) - 0xCu);
@@ -36,12 +36,12 @@ u32 destroy_sentry(Game &game, u32 sentry) {
 } // namespace
 
 // Destructor of the stream sentry: flushes a unit-buffered stream and marks it bad when the flush fails.
-GT_FUNCTION(0x08C700E8u, func_08C700E8, Word, (Game &game, u32 sentry)) {
+GT_FUNCTION(0x08C700E8u, destroy_stream_sentry, Word, (Game &game, u32 sentry)) {
     return destroy_sentry(game, sentry);
 }
 
 // Destructor of the stream sentry (another copy of 0x08C700E8).
-GT_FUNCTION(0x08C70190u, func_08C70190, Word, (Game &game, u32 sentry)) {
+GT_FUNCTION(0x08C70190u, destroy_stream_sentry_2, Word, (Game &game, u32 sentry)) {
     return destroy_sentry(game, sentry);
 }
 

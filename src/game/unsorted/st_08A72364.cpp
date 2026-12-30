@@ -13,13 +13,13 @@ using namespace structured;
 
 // Fills a result (a0, a1, output at a2) with 0x08A77148 into sp+4; when it holds an object, 0x08A76AAC copies it to sp+8,
 // its virtual slot 0x20 is called with (a2, sp+8), and both temporaries are destroyed. Returns 1 when the body ran, else 0.
-GT_FUNCTION(0x08A772E4u, func_08A772E4, Word, (Game &game, u32 self, Ptr<u32> input, u32 output)) {
+GT_FUNCTION(0x08A772E4u, resolve_member_and_invoke, Word, (Game &game, u32 self, Ptr<u32> input, u32 output)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);
     func_08A5D438(game, &first);
-    func_08A77148(game, self, pointer_cast<Object_08A77148_1>(&first), input);
+    resolve_member_chain(game, self, pointer_cast<Object_08A77148_1>(&first), input);
     u32 result = 0u;
     if (first != 0u) {
         local_0 = self;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A776F8u, func_08A776F8, Word, (Game &game, u32 self, u32 output,
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);
     func_08A5D438(game, &first);
-    func_08A77148(game, self, pointer_cast<Object_08A77148_1>(&first), input);
+    resolve_member_chain(game, self, pointer_cast<Object_08A77148_1>(&first), input);
     u32 result = 0u;
     if (first != 0u) {
         local_0 = self;

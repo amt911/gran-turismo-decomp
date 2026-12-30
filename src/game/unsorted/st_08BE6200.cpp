@@ -31,7 +31,7 @@ using namespace st_08BE6200;
 
 // Copies the object at `source` into the field at `object + 0x140`: runs 0x089641C4 on the destination
 // first and copies the word at +0x10 when the source differs from the destination.
-GT_FUNCTION(0x08BE6200u, func_08BE6200, Void, (Game &game, Ptr<mTextBoxFace> self, Ptr<Object_08BE6200_1> source)) {
+GT_FUNCTION(0x08BE6200u, mTextBoxFace_set_vector_and_word, Void, (Game &game, Ptr<mTextBoxFace> self, Ptr<Object_08BE6200_1> source)) {
     const Ptr<Object_08BE5CA4_member> slot = address_of(self->f140);
     GT_FRAME(0x10u);
     if (source != slot) {
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08BE73DCu, mKeyEvent_destroy, Word, (Game &game, Ptr<mKeyEvent> ob
         object->f0 = methods_08CC9628;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
-    return func_08965A3C(game, pointer_cast<Object_08965984>(object));
+    return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(object));
 }
 
 // Deleting destructor: vtable 0x08CCBA90, destroys the members at +0x3C and +0x38, the vector at +0x2C (elements via
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08BE8B34u, mKeyPressEvent_destroy, Word, (Game &game, Ptr<mKeyPres
         object->f0 = methods_08CC9628;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
-    return func_08965A3C(game, pointer_cast<Object_08965984>(object));
+    return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(object));
 }
 
 // Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
@@ -85,35 +85,35 @@ GT_FUNCTION(0x08BE8BCCu, mKeyReleaseEvent_destroy, Word, (Game &game, Ptr<mKeyRe
         object->f0 = methods_08CC9628;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
-    return func_08965A3C(game, pointer_cast<Object_08965984>(object));
+    return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(object));
 }
 
 // Stores the float argument f12 in a stack slot and calls 0x08966E24(self, 0, &slot).
-GT_FUNCTION(0x08BE8E4Cu, func_08BE8E4C, Word, (Game &game, Ptr<Object_08808D54> self, float value)) {
+GT_FUNCTION(0x08BE8E4Cu, Class_08C8B5E0_set_height, Word, (Game &game, Ptr<Object_08808D54> self, float value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     local_0 = value;
-    return func_08966E24(game, self, 0u, &local_0);
+    return set_size_2(game, self, 0u, &local_0);
 }
 
 // Calls 0x0896A860(object, 0, &slot) and returns the float it left in the slot.
-GT_FUNCTION(0x08BE93A4u, func_08BE93A4, Float, (Game &game, Ptr<Object_08965BE0> object)) {
+GT_FUNCTION(0x08BE93A4u, Class_08C8B5E0_get_height, Float, (Game &game, Ptr<Object_08965BE0> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
-    func_0896A860(game, object, 0u, &local_0);
+    get_size(game, object, 0u, &local_0);
     return local_0;
 }
 
 // Calls 0x0896A860(object, &slot, 0) and returns the float it left in the slot.
-GT_FUNCTION(0x08BE93C8u, func_08BE93C8, Float, (Game &game, Ptr<Object_08965BE0> object)) {
+GT_FUNCTION(0x08BE93C8u, Class_08C8B5E0_get_width, Float, (Game &game, Ptr<Object_08965BE0> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
-    func_0896A860(game, object, &local_0, 0u);
+    get_size(game, object, &local_0, 0u);
     return local_0;
 }
 
 // Fills the float array [first, end) with the float at *source; v0 = the final `first`.
-GT_FUNCTION(0x08BEF068u, func_08BEF068, Void, (Game &game, Ptr<float> first, u32 end, Ptr<float> source)) {
+GT_FUNCTION(0x08BEF068u, fill_float_range, Void, (Game &game, Ptr<float> first, u32 end, Ptr<float> source)) {
     const float value = *source;
     if (end == first) return;
     do {

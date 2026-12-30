@@ -77,7 +77,7 @@ u32 divide_field_by_virtual(Game &game, u32 self, u32 out, u32 pointer, u32 guar
 GT_FUNCTION(0x0887EA84u, func_0887EA84, Void, (Game &game, Ptr<Object_0887E8F0> self, Ptr<u8> name, u32 index)) {
     {
         GT_FRAME(0x20u);
-        func_0886AD04(game, pointer_cast<Object_08854CAC>(self), name, index);
+        Class_08CBF710_construct_2(game, pointer_cast<Object_08854CAC>(self), name, index);
         self->f0 = methods_08CC10C8;
         const Ptr<Object_0886AAA4_1> obj = static_cast<u32>(operator_new(game, 0x14u));
         func_08881248(game, pointer_cast<Object_08880468>(obj));
@@ -85,7 +85,7 @@ GT_FUNCTION(0x0887EA84u, func_0887EA84, Void, (Game &game, Ptr<Object_0887E8F0> 
         build_static_once(game, &g_08D75DE8, &g_08D75DF0, methods_08CC1100);
         self->f74 = pointer_cast<Object_08BA458C>(&g_08D75DF0);
     }
-    func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), self->f70);
+    attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), self->f70);
 }
 
 // 0x088844E0: builds the sub-object at +0xC of a0, then the function-local static at 0x08D75E40; tail call with 0.
@@ -100,11 +100,11 @@ GT_FUNCTION(0x088844E0u, func_088844E0, Word, (Game &game, Ptr<Object_08881A4C> 
         build_static_once(game, &g_08D75E38, &g_08D75E40, methods_08CC14C0);
         self->f10 = pointer_cast<Object_08882928_helper>(&g_08D75E40);
     }
-    return func_088824F8(game, pointer_cast<Object_088824F8>(self), 0u);
+    return set_four_override_values(game, pointer_cast<Object_088824F8>(self), 0u);
 }
 
 // 0x08A5FE6C: unsigned word field over the virtual slot +0x4C; quotient to 0x08A5FA8C.
-GT_FUNCTION(0x08A5FE6Cu, func_08A5FE6C, Word, (Game &game, Ptr<Object_08A5FE6C> self, u32 out, u32, Ptr<Object_08A5FE6C_3> pointer)) {
+GT_FUNCTION(0x08A5FE6Cu, divide_value, Word, (Game &game, Ptr<Object_08A5FE6C> self, u32 out, u32, Ptr<Object_08A5FE6C_3> pointer)) {
     return divide_field_by_virtual(game, self, out, pointer, text_08CB00F8, 0x4Cu, Field::Word, false, false, 0x08A5FA8Cu);
 }
 

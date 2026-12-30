@@ -16,7 +16,7 @@ using namespace structured;
 
 // Rebuilds the object's eight box corners (0x44-byte elements at +0x60) and edge records (0x28 bytes at +0x280) from the
 // values at +0x41C..+0x428, stores the largest corner distance at +0x3C4, then continues in 0x088AB45C. Argument: the object.
-GT_FUNCTION(0x088AD76Cu, func_088AD76C, Void, (Game &game, Ptr<Object_088AB45C> object)) {
+GT_FUNCTION(0x088AD76Cu, rebuild_box_corners, Void, (Game &game, Ptr<Object_088AB45C> object)) {
     {
         GT_FRAME(0x40u);
         const float a = object->f41C;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x088AD76Cu, func_088AD76C, Void, (Game &game, Ptr<Object_088AB45C> 
             object->f60[index].f4.fC = y;
             object->f60[index].f4.f8 = x;
             const float length_squared = func_08B4A708(game, element + 0x0Cu);
-            func_08B4A560(game, address_of(object->f60[index].f4.f8), 1.0f / std::sqrt(length_squared));
+            scale_vector2(game, address_of(object->f60[index].f4.f8), 1.0f / std::sqrt(length_squared));
             put(game, element + 0x44u, 0xFFFFFFFFu);
             object->f60[index].f4.f20 = 0.0f;
             object->f60[index].f38 = 0u;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x088AD76Cu, func_088AD76C, Void, (Game &game, Ptr<Object_088AB45C> 
             record->f14.f0 = dy;
             record->f14.f4 = -dx;
             const float edge_squared = func_08B4A708(game, address_of(record->f14));
-            func_08B4A560(game, address_of(record->f14.f0), 1.0f / std::sqrt(edge_squared));
+            scale_vector2(game, address_of(record->f14.f0), 1.0f / std::sqrt(edge_squared));
             const float cross = psp_mul(-record->f14.f0, object->f60[index].f4.f0) -
                                 psp_mul(record->f14.f4, object->f60[index].f4.f4);
             record->f14.f8 = cross;
@@ -78,12 +78,12 @@ GT_FUNCTION(0x088AD76Cu, func_088AD76C, Void, (Game &game, Ptr<Object_088AB45C> 
         object->f438 = 0u;
         object->f3C4 = std::sqrt(largest);
     }
-    func_088AB45C(game, object);
+    reset_contact_state(game, object);
 }
 
 // Scales the source vector at word(a1) into self: +0x4C = 0.5 * (+8), +0x50 = 0.9 * (+0xC), +0x54 = (+0),
 // +0x58 = 0.5 * (+8), +0x5C = 0.1 * (+0xC), +0x60 = (+4). Then tail-calls 0x088B5534(self, a1).
-GT_FUNCTION(0x088B55ECu, func_088B55EC, Void, (Game &game, Ptr<Object_088B5534> self, Ptr<Object_088B5534_1> source_slot)) {
+GT_FUNCTION(0x088B55ECu, set_dimensions_from_car_record, Void, (Game &game, Ptr<Object_088B5534> self, Ptr<Object_088B5534_1> source_slot)) {
     const Ptr<CarRecord> source = source_slot->f0;
     self->f4C = source->width * 0.5f;
     self->f50 = source->height * 0.9f;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x088B55ECu, func_088B55EC, Void, (Game &game, Ptr<Object_088B5534> 
     self->f58 = source->width * 0.5f;
     self->f5C = source->height * 0.1f;
     self->f60 = source->f4;
-    func_088B5534(game, self, source_slot);
+    copy_transformed_source_floats(game, self, source_slot);
 }
 
 } // namespace gt::game

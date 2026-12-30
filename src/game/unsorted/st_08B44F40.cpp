@@ -13,7 +13,7 @@ using namespace structured;
 
 // Dispatches the record at word(object + 0x10) for self: unless the entry from 0x08B47B28 belongs to another owner (virtual +0x90),
 // calls the handler for the record's id +0x14. Then, with virtual +0xA0 nonzero and the entry live, finishes through 0x08B42A90 or 0x08B411D4.
-GT_FUNCTION(0x08B456D0u, func_08B456D0, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B456D0_1> object)) {
+GT_FUNCTION(0x08B456D0u, dispatch_message, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B456D0_1> object)) {
     u32 result = 0u;
     Ptr<Object_08B47B28> record = 0u;
     Ptr<Object_08B456D0_entry> entry = 0u;
@@ -75,14 +75,14 @@ GT_FUNCTION(0x08B456D0u, func_08B456D0, Word, (Game &game, Ptr<Object_08B08450> 
         entry->f0 = 0u;
     }
     if (next != 0xFFFFFFFFu) {
-        return func_08B411D4(game, self, next, record->f14, entry, record->f0, 1u);
+        return send_to_entry_by_key(game, self, next, record->f14, entry, record->f0, 1u);
     }
-    return func_08B42A90(game, self, record->f14, address_of(entry->f0), record->f0, 0u, 1u, record->f8, record->fC);
+    return send_command_to_entries(game, self, record->f14, address_of(entry->f0), record->f0, 0u, 1u, record->f8, record->fC);
 }
 
 // owner holds a function at +4 and its value at +8; a1/a2/a3 fill a block in the frame (a3 as a halfword at +8). With a function and a
 // non-zero halfword: builds a buffer (0x08B47AB8, 0x08B47C00), calls the function with the block and the value, then 0x08B47ACC.
-GT_FUNCTION(0x08B47F3Cu, func_08B47F3C, Void, (Game &game, Ptr<Object_08B47F3C> owner, u32 argument1, u32 argument2, u32 argument3)) {
+GT_FUNCTION(0x08B47F3Cu, invoke_callback_with_buffer, Void, (Game &game, Ptr<Object_08B47F3C> owner, u32 argument1, u32 argument2, u32 argument3)) {
     GT_FRAME(0x560u);
     const u32 function = owner->f4;
     if (function == 0u) return;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B47F3Cu, func_08B47F3C, Void, (Game &game, Ptr<Object_08B47F3C> 
     if ((argument3 & 0xFFFFu) == 0u) return;
     func_08B47AB8(game, &buffer.f0[0]);
     const u32 length = u16_at(game, frame.at(8u));
-    if (func_08B47C00(game, &buffer, word(game, frame.at(4u)), length) != 0u) {
+    if (load_from_bytes(game, &buffer, word(game, frame.at(4u)), length) != 0u) {
         const u32 value = owner->f8;
         const u32 target = owner->f4;
         put(game, frame.at(0x10u), address_of(buffer));

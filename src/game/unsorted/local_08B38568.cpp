@@ -28,7 +28,7 @@ void string_push_back(Game &game, u32 out, u32 character) {
     u32 size = word(game, data - 0xCu);
     const u32 grown = size + 1u;
     if (word(game, data - 0x8u) < grown || signed_of(word(game, data - 4u)) > 0) {
-        func_08C75840(game, out, grown);
+        reserve_string_capacity_2(game, out, grown);
         data = word(game, out);
         size = word(game, data - 0xCu);
     }
@@ -51,7 +51,7 @@ void vector_push_pair(Game &game, u32 vector, u32 first, u32 second, u32 scratch
     put(game, scratch + 4u, second);
     const u32 end = word(game, vector + 4u);
     if (end == word(game, vector + 8u)) {
-        func_08C4F48C(game, vector, end, scratch);
+        insert_into_vector(game, vector, end, scratch);
         return;
     }
     if (end != 0u) {
@@ -86,7 +86,7 @@ void acquire_slot(Runtime &rt, u32 slot) {
 // releases sp+4, and the 0x10-byte result is allocated: +0xC = 08B3D4B8(object), +8 = the entry count of the
 // object+0x14 list (16 bytes each), +4 = 8-byte records (word = the entry's +0xC, byte +4 = the entry's +8, the
 // entry's +9 cleared). Both temporaries are released through their vtable 0x08CDA8F8 and v0 = the result.
-GT_FUNCTION(0x08B38568u, func_08B38568, Word, (Game &game, Ptr<Object_08B37B34> self, Ptr<u8> source)) {
+GT_FUNCTION(0x08B38568u, build_tables_from_source, Word, (Game &game, Ptr<Object_08B37B34> self, Ptr<u8> source)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -100,14 +100,14 @@ GT_FUNCTION(0x08B38568u, func_08B38568, Word, (Game &game, Ptr<Object_08B37B34> 
     local_20 = 0u;
     func_08B39804(game, frame.at(0x8u), frame.at(0x10u), pointer_cast<Object_08B39804_2>(source));
     if (local_C == 0u) {
-        func_08B3A3D0(game, text_08CB5568);
+        forward_variadic_arguments(game, text_08CB5568);
         put(game, frame.at(0x8u), methods_08CDA8F8);
         release_slot(game, address_of(local_C));
         put(game, frame.at(0x1Cu), methods_08CDA8F8);
         release_slot(game, address_of(local_20));
         return 0u;
     }
-    const u32 words = func_08B37B44(game, frame.at(0x8u)) + 2u;
+    const u32 words = get_node_list_size(game, frame.at(0x8u)) + 2u;
     self->f4 = static_cast<u32>(operator_new_array(game, words << 2));
     if (static_cast<s32>(words) > 0) {
         for (u32 index = 0u; index < words; ++index) self->f4[index].f0 = 0u;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B38568u, func_08B38568, Word, (Game &game, Ptr<Object_08B37B34> 
     self->f8 = func_08B37B34(game, self);
     const u32 second = func_08B37B34(game, self);
     self->fC = second;
-    func_08B38160(game, self, frame.at(0x8u), self->f8, second);
+    build_state_graph(game, self, frame.at(0x8u), self->f8, second);
 
     local_0 = methods_08CDA908;
     local_4 = 0u;  // 088B38654: the first temporary's pointer is emptied
@@ -126,9 +126,9 @@ GT_FUNCTION(0x08B38568u, func_08B38568, Word, (Game &game, Ptr<Object_08B37B34> 
     release_slot(game, address_of(local_4));
 
     const u32 result = func_08B3D4B8(game, self);
-    func_08B3846C(game, self);
+    clear_entries_2(game, self);
     const Ptr<Object_08B376F4> made = static_cast<u32>(operator_new(game, 0x10u));
-    func_08B37710(game, made);
+    Class_08CDA8D8_construct_2(game, made);
     const Ptr<Object_08C5086C> list = address_of(self->f14);
     made->fC = result;
     made->f8 = static_cast<u32>(static_cast<s32>(list->f4 - list->f0) >> 4);
@@ -161,10 +161,10 @@ GT_FUNCTION(0x08B38568u, func_08B38568, Word, (Game &game, Ptr<Object_08B37B34> 
 // {previous, previous}; '-' followed by ']' pushes {previous, previous} and {0x2D, 0x2D} and ends the parse; '-' followed
 // by anything else pushes {previous, token} and reads on. A ']' token ends the parse, end of text errors through the
 // result's slot 4. Success releases the owner at text state +0x10, stores the result at +0x10 and returns 0 (v0 = v1 = 0).
-GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, Ptr<Object_08B388FC> text)) {
+GT_FUNCTION(0x08B38E74u, parse_character_class, Word, (Game &game, Ptr<Object_08B388FC> text)) {
     GT_FRAME(0x40u);
 
-    u32 previous = func_08B38938(game, text);
+    u32 previous = get_next_escaped_char(game, text);
     if (previous == 0xFFFFFFFFu) {
         {
             const u32 answer = func_08B388D4(game, text_08CB55B0);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, Ptr<Object_08B388FC> 
     u32 flag = 1u;  // s3: 1 unless the text starts with '^'
     if (previous == 0x5Eu) {
         flag = 0u;
-        previous = func_08B38938(game, text);
+        previous = get_next_escaped_char(game, text);
         if (previous == 0xFFFFFFFFu) {
             {
                 const u32 answer = func_08B388D4(game, text_08CB55B0);
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, Ptr<Object_08B388FC> 
         }
     }
     for (;;) {
-        u32 current = func_08B38938(game, text);
+        u32 current = get_next_escaped_char(game, text);
         if (current == 0xFFFFFFFFu) {  // 08B39090
             call_own_slot(game, made, 0x4u);
             {
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, Ptr<Object_08B388FC> 
         if (current != 0x2Du) {  // not '-'
             vector_push_pair(game, vector, previous, previous, frame.at(0x0u));
         } else {
-            const u32 after = func_08B38938(game, text);
+            const u32 after = get_next_escaped_char(game, text);
             if (after == 0xFFFFFFFFu) {  // 08B390B4, through the result's slot 4
                 call_own_slot(game, made, 0x4u);
                 {
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, Ptr<Object_08B388FC> 
                 break;  // 08B38FD0 / 08B38FE0 go straight to the success path 08B390DC
             }
             vector_push_pair(game, vector, previous, after, frame.at(0x8u));
-            current = func_08B38938(game, text);  // 08B39024
+            current = get_next_escaped_char(game, text);  // 08B39024
         }
         if (current == 0x5Du) break;
         if (current == 0xFFFFFFFFu) {
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, Ptr<Object_08B388FC> 
 // *(0x08C95ED8). A null first name appends a single '*' at the current size instead; a zero second name appends the
 // first name alone; the loop compares the table's adjacent names and, when all five pairs match, appends the first
 // name alone too. Every append is 0x08C75AF8(out, text, length) after 0x08B35F60(text). v0 = out on every path.
-GT_FUNCTION(0x08B5C4B0u, func_08B5C4B0, Word, (Game &game, Ptr<Object_08B5C4B0> out, Ptr<Object_08B5C4B0_1> record)) {
+GT_FUNCTION(0x08B5C4B0u, build_name_value_string, Word, (Game &game, Ptr<Object_08B5C4B0> out, Ptr<Object_08B5C4B0_1> record)) {
     GT_FRAME(0x30u);
 
     const Ptr<Object_08B5C4B0_descriptor> descriptor = record->f0;
@@ -287,10 +287,10 @@ GT_FUNCTION(0x08B5C4B0u, func_08B5C4B0, Word, (Game &game, Ptr<Object_08B5C4B0> 
     }
     if (!differing) {
         const u32 length = gt_libc_strlen(game, first);
-        func_08C74DD8(game, pointer_cast<u32>(out), first, length);
+        assign_characters(game, pointer_cast<u32>(out), first, length);
         return out;
     }
-    func_08C75840(game, pointer_cast<Object_08C75840>(out), 0x80u);
+    reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(out), 0x80u);
     const Ptr<Object_08B5C4B0_static_names> static_names = g_08C95ED8;
     {
         const u32 name = static_names->f0;

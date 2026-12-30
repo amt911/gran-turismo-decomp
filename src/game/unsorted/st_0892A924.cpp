@@ -43,11 +43,11 @@ using namespace st_0892A924;
 
 // Tail call to 0x08B20BA0 with the fourth argument as the first.
 GT_FUNCTION(0x0892A924u, func_0892A924, Word, (Game &game, Ptr<Object_08929C50>, Ptr<Object_08929C50>, Ptr<Object_08929C50>, Ptr<u16> header)) {
-    return func_08B20BA0(game, header);
+    return initialize_halfword_header(game, header);
 }
 
 // (size + 4) / 8 capped at 0x1000; 0 for a negative size.
-GT_FUNCTION(0x0892A958u, func_0892A958, Word, (Game &, s32 size)) {
+GT_FUNCTION(0x0892A958u, get_capped_eighth_count, Word, (Game &, s32 size)) {
     s32 count = 0;
     if (size >= 0) {
         count = signed_of(static_cast<u32>(size) + 4u) >> 3;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x0892A958u, func_0892A958, Word, (Game &, s32 size)) {
 }
 
 // Classifies a value: 0 below 8, 1 from 8 to 15, -1 from 16 on.
-GT_FUNCTION(0x0892B240u, func_0892B240, Word, (Game &, u32 value)) {
+GT_FUNCTION(0x0892B240u, classify_value_range, Word, (Game &, u32 value)) {
     if (value < 8u) {
         return 0u;
     } else if (value - 8u < 8u) {
@@ -69,7 +69,7 @@ GT_FUNCTION(0x0892B240u, func_0892B240, Word, (Game &, u32 value)) {
 
 // Unless the kind (+0x98) of the object's record (+0x260) is negative: clears the record's halfwords +0x5E / +0x60 when the
 // kind's flag is clear, calls 0x08B21A4C(object, record) and points object +0x6C at record + 0x40.
-GT_FUNCTION(0x0892BB9Cu, func_0892BB9C, Void, (Game &game, Ptr<Object_0892B974> object)) {
+GT_FUNCTION(0x0892BB9Cu, Class_08CC6740_flush_record_pending_item, Void, (Game &game, Ptr<Object_0892B974> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0892BB9C_record> record = object->f260.f0;
     const s32 kind = signed_of(record->f98);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x0892BB9Cu, func_0892BB9C, Void, (Game &game, Ptr<Object_0892B974> 
         record->f5E = 0u;
         put16(game, object->f260.f0 + 0x60u, 0u);
     }
-    func_08B21A4C(game, pointer_cast<Object_08B21A4C>(object));
+    flush_pending_item(game, pointer_cast<Object_08B21A4C>(object));
     object->f40.f2C = object->f260.f0 + 0x40u;
 }
 
@@ -105,11 +105,11 @@ GT_FUNCTION(0x0892C8B8u, func_0892C8B8, Word, (Game &game, u32 key)) {
 
 // Tail call to 0x0892C974(1, 0xFFFF).
 GT_FUNCTION(0x0892C9E4u, func_0892C9E4, Word, (Game &game)) {
-    return func_0892C974(game, 1u, 0xFFFFu);
+    return init_static_entry_lists(game, 1u, 0xFFFFu);
 }
 
 // Constructs the object: class table 0x08CC6798, +8 and +0xC set to -1, +0x10 and +0x14 cleared.
-GT_FUNCTION(0x0892F7F8u, func_0892F7F8, Word, (Game &game, Ptr<Object_0892C4B8_1> object)) {
+GT_FUNCTION(0x0892F7F8u, Class_08CC6798_construct, Word, (Game &game, Ptr<Object_0892C4B8_1> object)) {
     object->f0 = pointer_cast<Object_088A5748_table>(methods_08CC6798);
     object->f8 = 0xFFFFFFFFu;
     object->fC = 0xFFFFFFFFu;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x0892F7F8u, func_0892F7F8, Word, (Game &game, Ptr<Object_0892C4B8_1
 }
 
 // Constructs the object: class table 0x08CC6798, +8 and +0xC set to -1, +0x10 and +0x14 cleared.
-GT_FUNCTION(0x0892F820u, func_0892F820, Void, (Game &game, Ptr<Object_0892C4B8_1> object)) {
+GT_FUNCTION(0x0892F820u, Class_08CC6798_construct_2, Void, (Game &game, Ptr<Object_0892C4B8_1> object)) {
     object->f0 = pointer_cast<Object_088A5748_table>(methods_08CC6798);
     object->f8 = 0xFFFFFFFFu;
     object->fC = 0xFFFFFFFFu;
@@ -128,7 +128,7 @@ GT_FUNCTION(0x0892F820u, func_0892F820, Void, (Game &game, Ptr<Object_0892C4B8_1
 }
 
 // True when the object's pair at +8 / +0xC equals the 64-bit key in pair / key_high.
-GT_FUNCTION(0x0892F848u, func_0892F848, Word, (Game &game, Ptr<Object_0892C4B8_1> object, u32, u32 pair, u32 key_high)) {
+GT_FUNCTION(0x0892F848u, is_key_equal, Word, (Game &game, Ptr<Object_0892C4B8_1> object, u32, u32 pair, u32 key_high)) {
     const bool equal = object->f8 == pair && object->fC == key_high;
     return equal ? 1u : 0u;
 }

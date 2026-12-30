@@ -48,7 +48,7 @@ GT_FUNCTION(0x08853DF8u, mCarParameter_RearBrakeBalanceLevel, Word, (Game &game,
         return result.v0;
     }
     const u32 entry = looked_up_018(game, address_of(local_4), key);
-    const Ptr<Object_08853DF8_block_v2> block = func_088A65E8(game, entry);
+    const Ptr<Object_08853DF8_block_v2> block = get_selected_parameter_block(game, entry);
     adhoc_new_integer_object(game, address_of(local_0), block->f162);
     return hand_over_018(game, output, address_of(local_0));
 }
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08853EFCu, mCarParameter_ABSCorneringControlLevel, Word, (Game &ga
         return result.v0;
     }
     const u32 entry = looked_up_018(game, address_of(local_4), key);
-    const Ptr<Object_08853EFC_block_v2> block = func_088A65E8(game, entry);
+    const Ptr<Object_08853EFC_block_v2> block = get_selected_parameter_block(game, entry);
     adhoc_new_integer_object(game, address_of(local_0), block->f163);
     return hand_over_018(game, output, address_of(local_0));
 }

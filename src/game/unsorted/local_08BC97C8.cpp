@@ -40,7 +40,7 @@ u32 release_holder(Game &game, u32 self, u32 vtable) {
                 put(game, holder + 0x34u, 0u);
                 put(game, holder + 0x38u, 0u);
             }
-            if (u8_at(game, holder + 0x30u) != 0u) func_08B34C1C(game, holder);
+            if (u8_at(game, holder + 0x30u) != 0u) pulse_first_waiter(game, holder);
         }
         RecursiveLock_release(game, holder);
         if (first != 0u) call_pointer(game, word(game, word(game, first) + 8u), {first});

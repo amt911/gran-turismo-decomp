@@ -21,7 +21,7 @@ u32 call_keeping_results(Game &game, u32 target, std::initializer_list<u32> argu
 // Walks a tree of axis splits along a segment (origin + t * direction, t in [tmin, tmax]) with an explicit stack of
 // 0x2C-byte entries at sp+0x38: tmin, tmax, node, leaf index, level, 6-float box (3 lows, 3 highs). v0 = 1 as soon as
 // a leaf's callee answers non-zero, else 0.
-GT_FUNCTION(0x08904530u, func_08904530, Word, (Game &game, Ptr<Object_08904530> self, u32 user, Ptr<Object_08904530_2> box, Ptr<Object_08904530_3> ray)) {
+GT_FUNCTION(0x08904530u, intersect_segment_with_tree, Word, (Game &game, Ptr<Object_08904530> self, u32 user, Ptr<Object_08904530_2> box, Ptr<Object_08904530_3> ray)) {
     GT_FRAME(0x600u);
     const u32 sp = frame.at(0u);
 

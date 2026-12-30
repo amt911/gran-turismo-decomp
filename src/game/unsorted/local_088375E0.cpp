@@ -62,7 +62,7 @@ GT_FUNCTION(0x08837738u, MController_setFFBassist, Void, (Game &game, u32, u32 c
 }
 
 // Walks the list of names that starts at func_08BF3334(0) and looks each one up in the tree of `self`.
-GT_FUNCTION(0x0899A660u, func_0899A660, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x0899A660u, register_listed_names_2, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     GT_FRAME(0x50u);
     func_08A0DF1C(game, self);
     for (Ptr<Object_0899A660_node> node = func_08BF3334(game, 0u); node != 0u; node = node->fC) {

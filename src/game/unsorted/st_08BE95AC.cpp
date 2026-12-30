@@ -12,16 +12,16 @@ using namespace structured;
 
 // Takes the float argument (f12) and the value 0x0896A35C writes to the frame, as value = out * -0.5 + f12, then calls
 // 0x0896A9C4 on self (a0) with the frame slot holding value. Arguments: self in a0, a float in f12.
-GT_FUNCTION(0x08BE95ACu, func_08BE95AC, Void, (Game &game, u32 self, float input)) {
+GT_FUNCTION(0x08BE95ACu, set_center_y, Void, (Game &game, u32 self, float input)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, out, 0u);
     GT_LOCAL(float, value, 0x10u);
     value = input;
-    func_0896A35C(game, self, 0u, 0u, 0u, &out);
+    get_rectangle_by_mode(game, self, 0u, 0u, 0u, &out);
     const float scaled = out * -0.5f;
     const float result = scaled + value;
     value = result;
-    func_0896A9C4(game, self, 0u, &value, 0u, 0u);
+    set_bounds_2(game, self, 0u, &value, 0u, 0u);
 }
 
 } // namespace gt::game

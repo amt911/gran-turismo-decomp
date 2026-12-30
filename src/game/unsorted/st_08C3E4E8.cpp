@@ -22,7 +22,7 @@ using namespace st_08C3E4E8;
 
 // out (a0) = in (a2) * matrix (a1), 3x3 floats. When out is in, all three components are computed before storing and v0 is
 // left with the bits of out.x; otherwise each component is stored before the next one reads in and matrix again.
-GT_FUNCTION(0x08C468E4u, func_08C468E4, Void, (Game &game, Ptr<Object_08BAE2B0> out, Ptr<Object_08C468E4_1> matrix, Ptr<Vector3> in)) {
+GT_FUNCTION(0x08C468E4u, transform_vector3, Void, (Game &game, Ptr<Object_08BAE2B0> out, Ptr<Object_08C468E4_1> matrix, Ptr<Vector3> in)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);

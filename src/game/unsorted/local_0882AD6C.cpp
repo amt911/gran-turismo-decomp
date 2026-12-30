@@ -129,19 +129,19 @@ GT_FUNCTION(0x08B956D8u, func_08B956D8, Word, (Game &game, Ptr<u8> begin, u32 en
     return make_counted_string(game, begin, end, data_08D75298, 0x08B93B20u, &g_08CBF760);
 }
 
-GT_FUNCTION(0x08BEEC3Cu, func_08BEEC3C, Word, (Game &game, Ptr<u8> begin, u32 end)) {
+GT_FUNCTION(0x08BEEC3Cu, make_string_from_range, Word, (Game &game, Ptr<u8> begin, u32 end)) {
     return make_counted_string(game, begin, end, &g_08D74FD0, 0x08B8543Cu, &g_08CB7430);
 }
 
-GT_FUNCTION(0x08C0E1ACu, func_08C0E1AC, Void, (Game &game, Ptr<Object_08C0DCF0> inserted, u32 count, Ptr<Object_08C0E1AC_2> range)) {
+GT_FUNCTION(0x08C0E1ACu, fill_construct_blocks, Void, (Game &game, Ptr<Object_08C0DCF0> inserted, u32 count, Ptr<Object_08C0E1AC_2> range)) {
     build_blocks(game, inserted, count, range);
 }
 
-GT_FUNCTION(0x08C0E30Cu, func_08C0E30C, Void, (Game &game, Ptr<Object_08C0DCF0> end, u32 count, u32 range)) {
+GT_FUNCTION(0x08C0E30Cu, fill_construct_blocks_2, Void, (Game &game, Ptr<Object_08C0DCF0> end, u32 count, u32 range)) {
     build_blocks(game, end, count, range);
 }
 
-GT_FUNCTION(0x08C39C2Cu, func_08C39C2C, DoubleWord, (Game &game, Ptr<Object_08AB5F5C> self)) {
+GT_FUNCTION(0x08C39C2Cu, read_int64, DoubleWord, (Game &game, Ptr<Object_08AB5F5C> self)) {
     return read_eight_bytes(game, self);
 }
 

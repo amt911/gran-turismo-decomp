@@ -66,23 +66,23 @@ using namespace st_08ADE5A4;
 
 // Per-frame update of the listed entries by dt (f12): advances their timed fades, latches the pending state bytes, then runs
 // the callbacks of each active entry's table (+0x90) according to its state and flag bits.
-GT_FUNCTION(0x08ADE5A4u, func_08ADE5A4, Void, (Game &game, float dt)) {
+GT_FUNCTION(0x08ADE5A4u, update_active_entries_2, Void, (Game &game, float dt)) {
     Frame frame(game, 0x50u);
     const FrameRegisters_r496 saved(game.rt, game.ctx, frame,
                                     {{30u, 0x2Cu}, {31u, 0x30u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {22u, 0x28u}, {18u, 0x18u},
                                      {17u, 0x14u}, {16u, 0x10u}},
                                     {{21u, 0x44u}, {20u, 0x40u}});
-    func_08AEB808(game);
+    call_enter_hook(game);
     Frame list(game, (g_08D4069C * 4u + 0xFu) & ~0xFu);
     const u32 entries = list.at(0u);
-    const s32 count = signed_of(func_08ADE268(game, entries));
-    func_08AEB82C(game);
+    const s32 count = signed_of(copy_chain_to_array_2(game, entries));
+    call_leave_hook(game);
 
     for (s32 i = 0; i < count; ++i) {
         const Ptr<Object_08ADDF88> entry = word(game, entries + static_cast<u32>(i) * 4u);
         if (entry->f34 <= 0.0f) continue;
         if (entry->fE9 <= 0 && (entry->f8A[2u].f1 & 4u) != 0u) continue;
-        func_08AEB808(game);
+        call_enter_hook(game);
         const float elapsed = entry->f30 + dt;
         const float duration = entry->f34;
         entry->f30 = elapsed;
@@ -98,13 +98,13 @@ GT_FUNCTION(0x08ADE5A4u, func_08ADE5A4, Void, (Game &game, float dt)) {
         const u32 step = static_cast<u32>(gt::trunc_word(progress));
         entry->f2A = start + step;
         func_08ADDF88(game, entry, 0u);
-        func_08AEB82C(game);
+        call_leave_hook(game);
     }
 
-    func_08AEB808(game);
+    call_enter_hook(game);
     for (s32 i = 0; i < count; ++i) {
         const Ptr<Object_08ADE5A4_entry> entry = word(game, entries + static_cast<u32>(i) * 4u);
-        func_08AD8DB4(game, address_of(entry->f70), address_of(entry->f56));
+        copy_common_masked_fields(game, address_of(entry->f70), address_of(entry->f56));
         const u32 state = entry->f8C;
         const u32 field_F8 = entry->fF8;
         const u32 flags = entry->f8D;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08ADE5A4u, func_08ADE5A4, Void, (Game &game, float dt)) {
         entry->f56 = 0u;
         entry->f8C = 0u;
     }
-    func_08AEB82C(game);
+    call_leave_hook(game);
 
     for (s32 i = 0; i < count; ++i) {
         const Ptr<Object_08ADDF88> entry = word(game, entries + static_cast<u32>(i) * 4u);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08ADE5A4u, func_08ADE5A4, Void, (Game &game, float dt)) {
             if (callback != 0u) call_pointer(game, callback, {entry});
         }
         if ((state & 2u) != 0u) {
-            func_08ADE0E4(game, entry, bit_field(flags, 4, 1));
+            destroy_node_2(game, entry, bit_field(flags, 4, 1));
             continue;
         }
         if ((state & 8u) != 0u) {
@@ -141,16 +141,16 @@ GT_FUNCTION(0x08ADE5A4u, func_08ADE5A4, Void, (Game &game, float dt)) {
             if (callback != 0u) call_pointer(game, callback, {entry, bit_field(flags, 2, 1)});
         }
         const s32 field_EA = entry->fEA;
-        if (field_EA >= 0 && func_08ADE52C(game, entry, dt) != 0u) {
+        if (field_EA >= 0 && add_on_flag_rise(game, entry, dt) != 0u) {
             const u32 callback = entry->f90->f14;
             if (callback != 0u) call_pointer(game, callback, {entry, static_cast<u32>(entry->fE8)});
-            func_08AEB808(game);
+            call_enter_hook(game);
             const s32 field_E8 = entry->fE8;
             if (field_E8 != 0) {
                 const u32 cleared = entry->fC & ~0x42u;
                 entry->fC = cleared;
             }
-            func_08AEB82C(game);
+            call_leave_hook(game);
         }
         const u32 update = entry->f90->f8;
         if (update != 0u) {
@@ -161,17 +161,17 @@ GT_FUNCTION(0x08ADE5A4u, func_08ADE5A4, Void, (Game &game, float dt)) {
 
 // Steps the listed active entries by dt (f12): runs their table's +0xC callback, counts ticks and time, and advances the
 // state byte +0xE9 or releases the entry through 0x08ADE0E4.
-GT_FUNCTION(0x08ADE8C4u, func_08ADE8C4, Void, (Game &game, float dt)) {
+GT_FUNCTION(0x08ADE8C4u, update_active_entries, Void, (Game &game, float dt)) {
     Frame frame(game, 0x40u);
     const FrameRegisters_r496 saved(game.rt, game.ctx, frame,
                                     {{30u, 0x20u}, {31u, 0x24u}, {17u, 0x14u}, {16u, 0x10u}, {19u, 0x1Cu}, {18u, 0x18u}},
                                     {{20u, 0x30u}});
-    func_08AEB808(game);
+    call_enter_hook(game);
     constexpr Ptr<Object_08ADE8C4_table> table = pointer_cast<Object_08ADE8C4_table>(&g_08D40674);
     Frame list(game, (table->f28 * 4u + 0xFu) & ~0xFu);
     const u32 entries = list.at(0u);
-    const s32 count = signed_of(func_08ADE268(game, entries));
-    func_08AEB82C(game);
+    const s32 count = signed_of(copy_chain_to_array_2(game, entries));
+    call_leave_hook(game);
 
     for (s32 i = 0; i < count; ++i) {
         const Ptr<Object_08ADDF88> entry = word(game, entries + static_cast<u32>(i) * 4u);
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08ADE8C4u, func_08ADE8C4, Void, (Game &game, float dt)) {
             if (ticks < limit) entry->fF0 += dt;
         }
         if ((flags & 0x10u) != 0u && (entry->f11 & 1u) == 0u) {
-            func_08ADE0E4(game, entry, 0u);
+            destroy_node_2(game, entry, 0u);
             continue;
         }
         const u32 stage = u8(entry->fE9);
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08ADE8C4u, func_08ADE8C4, Void, (Game &game, float dt)) {
             entry->fE9 = stage + 1u;
             entry->fFC = 0.0f;
         } else {
-            func_08ADE0E4(game, entry, 0u);
+            destroy_node_2(game, entry, 0u);
             continue;
         }
         entry->f3C[2u].f0 = 0u;
@@ -214,22 +214,22 @@ GT_FUNCTION(0x08ADE8C4u, func_08ADE8C4, Void, (Game &game, float dt)) {
 }
 
 // Lists the entries matching a0 through 0x08ADE3A8 into a stack array and passes it to 0x08ADFD8C with a1.
-GT_FUNCTION(0x08ADFEA0u, func_08ADFEA0, Void, (Game &game, Ptr<s8> key, u32 value)) {
+GT_FUNCTION(0x08ADFEA0u, set_flag_by_name, Void, (Game &game, Ptr<s8> key, u32 value)) {
     Frame frame(game, 0x20u);
     const FrameRegisters_r496 saved(game.rt, game.ctx, frame, {{30u, 0x18u}, {31u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
-    func_08AEB808(game);
+    call_enter_hook(game);
     Frame list(game, (g_08D4069C * 4u + 0xFu) & ~0xFu);
     const u32 entries = list.at(0u);
-    const u32 count = func_08ADE3A8(game, entries, key, 0u);
-    func_08AEB82C(game);
-    func_08ADFD8C(game, entries, count, value);
+    const u32 count = collect_nodes_matching_name(game, entries, key, 0u);
+    call_leave_hook(game);
+    set_flag_on_all_nodes(game, entries, count, value);
 }
 
 // (object, x, y): looks up the record for object; when its flag +0xC has 0x80, scales x and y by 0x16A2 / 4096, clamps each
 // to -0x1000..0x1000 and stores them at +0x40 (x) and +0x42 (y).
-GT_FUNCTION(0x08AEDB60u, func_08AEDB60, Void, (Game &game, u32 object, u32 input_x, u32 input_y)) {
+GT_FUNCTION(0x08AEDB60u, set_record_xy, Void, (Game &game, u32 object, u32 input_x, u32 input_y)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AEDA20_result> record = func_08AEDA20(game, object, text_08C92358);
+    const Ptr<Object_08AEDA20_result> record = get_available_record(game, object, text_08C92358);
     if (record == 0u) return;
     s32 x = signed_of(input_x);
     s32 y = signed_of(input_y);

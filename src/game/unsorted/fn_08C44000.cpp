@@ -85,7 +85,7 @@ GT_FUNCTION(0x08C445A8u, func_08C445A8, Word, (Game &, Ptr<Object_08AFA88C> obje
 }
 
 GT_FUNCTION(0x08C445B0u, func_08C445B0, Void, (Game &game, u32 self, Ptr<Object_08AFA974_1> record)) {
-    func_08AFA974(game, self + 0xFFFFFF2Cu, record);
+    Class_08CD78F8_describe_textured_picture(game, self + 0xFFFFFF2Cu, record);
 }
 
 // Function-local static: built on first use.
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08C4462Cu, func_08C4462C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C446A0u, func_08C446A0, Word, (Game &game, u32 self, Ptr<Object_08AFABF4_1> out)) {
-    return func_08AFABF4(game, self + 0xFFFFFFD8u, out);
+    return Class_08CD7738_describe_picture(game, self + 0xFFFFFFD8u, out);
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08C44784u, func_08C44784, Word, (Game &game)) {
 }
 
 // Builds two type-information style static objects once, the first one's base before it.
-GT_FUNCTION(0x08C4478Cu, func_08C4478C, Word, (Game &game)) {
+GT_FUNCTION(0x08C4478Cu, get_linked_type_info, Word, (Game &game)) {
     GT_FRAME(0x10u);
     if (g_08D74FA8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
         if (g_08D74FC8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08C44900u, func_08C44900, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C44B50u, func_08C44B50, Word, (Game &game)) {
-    return func_08C44A58(game);
+    return get_linked_type_info_2(game);
 }
 
 GT_FUNCTION(0x08C44E58u, func_08C44E58, Word, (Game &game)) {
@@ -803,20 +803,20 @@ GT_FUNCTION(0x08C46048u, func_08C46048, DoubleWord, (Game &, u32 low, u32 high))
     return pair(low, high);
 }
 
-GT_FUNCTION(0x08C4605Cu, func_08C4605C, Word, (Game &game, Ptr<Vector3> self)) {
+GT_FUNCTION(0x08C4605Cu, is_vector_nonzero, Word, (Game &game, Ptr<Vector3> self)) {
     const float zero = 0.0f;
     float component = self->x;
     if (component == zero) { component = self->y;  if (!(component == zero)) return 1u; else { component = self->z; return component == zero ? 0u : 1u; } }
     return 1u;
 }
 
-GT_FUNCTION(0x08C460A8u, func_08C460A8, Word, (Game &game, Ptr<Vector3> self)) {
+GT_FUNCTION(0x08C460A8u, is_nonzero, Word, (Game &game, Ptr<Vector3> self)) {
     GT_FRAME(0x10u);
-    return func_08C4605C(game, self);
+    return is_vector_nonzero(game, self);
 }
 
-// func_08C460C4(vector) -> sqrt of func_08BBBEC4(vector, vector) (f0).
-GT_FUNCTION(0x08C460C4u, func_08C460C4, Float, (Game &game, Ptr<Object_08C460C4> vector)) {
+// get_vector_length(vector) -> sqrt of func_08BBBEC4(vector, vector) (f0).
+GT_FUNCTION(0x08C460C4u, get_vector_length, Float, (Game &game, Ptr<Object_08C460C4> vector)) {
     GT_FRAME(0x10u);
     const float answer = func_08BBBEC4(game, address_of(vector->f0), address_of(vector->f0));
     return std::sqrt(answer);
@@ -825,7 +825,7 @@ GT_FUNCTION(0x08C460C4u, func_08C460C4, Float, (Game &game, Ptr<Object_08C460C4>
 // The 3x3 rotation matrix of the quaternion q = {x, y, z, w}, rows written to `out`. Plain float adds, subtracts and multiplies in the order of the
 // original.
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08C460E4u, func_08C460E4, Void, (Game &game, Ptr<Object_08C460E4> out, Ptr<Vector4> q)) {
+GT_FUNCTION(0x08C460E4u, convert_quaternion_to_matrix3_2, Void, (Game &game, Ptr<Object_08C460E4> out, Ptr<Vector4> q)) {
     const float z = q->z, y = q->y, x = q->x, w = q->w;
     const float z2 = z + z, y2 = y + y, x2 = x + x;
     const float zz2 = hot::psp_mul(z, z2), yy2 = hot::psp_mul(y, y2), xx2 = hot::psp_mul(x, x2);
@@ -850,7 +850,7 @@ GT_FUNCTION(0x08C460E4u, func_08C460E4, Void, (Game &game, Ptr<Object_08C460E4> 
 
 // The 4x4 matrix of the quaternion {x, y, z, w} with `translation` in the last row, written to `out`; the fourth column is 0, 0, 0, 1.
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08C46184u, func_08C46184, Void, (Game &game, Ptr<Object_08C46184> out, Ptr<Vector4> quaternion, Ptr<Vector3> translation)) {
+GT_FUNCTION(0x08C46184u, build_transform_matrix, Void, (Game &game, Ptr<Object_08C46184> out, Ptr<Vector4> quaternion, Ptr<Vector3> translation)) {
     const float qz = quaternion->z, qy = quaternion->y, qx = quaternion->x, qw = quaternion->w;
     const float z2 = qz + qz, y2 = qy + qy, x2 = qx + qx;
     const float xx2 = hot::psp_mul(qx, x2), yy2 = hot::psp_mul(qy, y2), zz2 = hot::psp_mul(qz, z2);
@@ -883,7 +883,7 @@ GT_FUNCTION(0x08C46184u, func_08C46184, Void, (Game &game, Ptr<Object_08C46184> 
 }
 
 // out->xyz = v->xyz turned by the quaternion q (x, y, z, w); the fourth word of v is copied over
-GT_FUNCTION(0x08C4624Cu, func_08C4624C, Void, (Game &game, Ptr<Object_08C4624C> out, Ptr<Vector4> q, Ptr<Object_08C4624C_2> v)) {
+GT_FUNCTION(0x08C4624Cu, rotate_vector_by_quaternion_2, Void, (Game &game, Ptr<Object_08C4624C> out, Ptr<Vector4> q, Ptr<Object_08C4624C_2> v)) {
     const float qz = q->z, qy = q->y, qx = q->x, qw = q->w;
     const float zz = hot::psp_mul(qz, qz), yy = hot::psp_mul(qy, qy), xx = hot::psp_mul(qx, qx);
     const float zw = hot::psp_mul(qz, qw), xw = hot::psp_mul(qx, qw), xy = hot::psp_mul(qx, qy);
@@ -924,7 +924,7 @@ GT_FUNCTION(0x08C4624Cu, func_08C4624C, Void, (Game &game, Ptr<Object_08C4624C> 
 }
 
 // Dot product of two 4-float vectors at a0 and a1: f0 = ((x0*y0 + x1*y1) + x2*y2) + x3*y3, summed in that order.
-GT_FUNCTION(0x08C46324u, func_08C46324, Float, (Game &game, Ptr<Vector4> a, Ptr<Vector4> b)) {
+GT_FUNCTION(0x08C46324u, compute_dot_product4, Float, (Game &game, Ptr<Vector4> a, Ptr<Vector4> b)) {
     const float p0 = hot::psp_mul(a->x, b->x);
     const float p1 = hot::psp_mul(a->y, b->y);
     const float p2 = hot::psp_mul(a->z, b->z);
@@ -933,11 +933,11 @@ GT_FUNCTION(0x08C46324u, func_08C46324, Float, (Game &game, Ptr<Vector4> a, Ptr<
 }
 
 GT_FUNCTION(0x08C46364u, func_08C46364, Float, (Game &game, Ptr<Vector4> a0, Ptr<Vector4> a1)) {
-    return func_08C46324(game, a0, a1);
+    return compute_dot_product4(game, a0, a1);
 }
 
 // The inverse of a 3x3 matrix (m0..m8 row-major), as its adjugate times 1 / determinant; a determinant of exactly 0 leaves the output untouched.
-GT_FUNCTION(0x08C4636Cu, func_08C4636C, Void, (Game &game, Ptr<Object_08C4636C> out, Ptr<Object_08C4636C_1> in)) {
+GT_FUNCTION(0x08C4636Cu, invert_matrix3, Void, (Game &game, Ptr<Object_08C4636C> out, Ptr<Object_08C4636C_1> in)) {
     const float m6 = in->f18;
     const float m3 = in->fC;
     const float m4 = in->f10;
@@ -980,7 +980,7 @@ GT_FUNCTION(0x08C4636Cu, func_08C4636C, Void, (Game &game, Ptr<Object_08C4636C> 
 }
 
 GT_FUNCTION(0x08C464ACu, func_08C464AC, Void, (Game &game, Ptr<Object_08C4636C> out, Ptr<Object_08C4636C_1> in)) {
-    func_08C4636C(game, out, in);
+    invert_matrix3(game, out, in);
 }
 
 // func_08C464B4: a plain jump to 0x08C464AC.
@@ -989,7 +989,7 @@ GT_FUNCTION(0x08C464B4u, func_08C464B4, Void, (Game &game, Ptr<Object_08C4636C> 
 }
 
 // Adds the three floats of `b` to `a`: a[i] += b[i] (a[0] first, then a[1], then a[2]).
-GT_FUNCTION(0x08C46508u, func_08C46508, Void, (Game &game, Ptr<Object_08BAE2B0> a, Ptr<Vector3> b)) {
+GT_FUNCTION(0x08C46508u, add_to_vector3, Void, (Game &game, Ptr<Object_08BAE2B0> a, Ptr<Vector3> b)) {
     const float step_x = b->x;
     const float x = a->f0;
     const float y = a->f4;
@@ -1002,7 +1002,7 @@ GT_FUNCTION(0x08C46508u, func_08C46508, Void, (Game &game, Ptr<Object_08BAE2B0> 
 }
 
 // The larger of `first` and `second`, component by component, for three floats
-GT_FUNCTION(0x08C4653Cu, func_08C4653C, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
+GT_FUNCTION(0x08C4653Cu, get_componentwise_max, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
     for (u32 i = 0; i < 3u; ++i) {
         const float left = first[i];
         const float right = second[i];
@@ -1010,8 +1010,8 @@ GT_FUNCTION(0x08C4653Cu, func_08C4653C, Void, (Game &game, Ptr<float> out, Ptr<f
     }
 }
 
-// func_08C46594: out[i] = first[i] < second[i] ? first[i] : second[i]; func_08C4653C: out[i] = second[i] < first[i] ? first[i] : second[i].
-GT_FUNCTION(0x08C46594u, func_08C46594, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
+// get_componentwise_min: out[i] = first[i] < second[i] ? first[i] : second[i]; get_componentwise_max: out[i] = second[i] < first[i] ? first[i] : second[i].
+GT_FUNCTION(0x08C46594u, get_componentwise_min, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
     for (u32 i = 0; i < 3u; ++i) {
         const float left = first[i];
         const float right = second[i];
@@ -1020,29 +1020,29 @@ GT_FUNCTION(0x08C46594u, func_08C46594, Void, (Game &game, Ptr<float> out, Ptr<f
 }
 
 // `first` minus `second`, component by component, for four floats
-GT_FUNCTION(0x08C46658u, func_08C46658, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
+GT_FUNCTION(0x08C46658u, subtract_vector4_2, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
     for (u32 i = 0; i < 4u; ++i) out[i] = first[i] - second[i];
 }
 
 // out = first + second, four components
-GT_FUNCTION(0x08C4669Cu, func_08C4669C, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
+GT_FUNCTION(0x08C4669Cu, add_vector4_2, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
     for (u32 i = 0; i < 4u; ++i) out[i] = first[i] + second[i];
 }
 
 // out[i] = *scale * vector[i], four components
-GT_FUNCTION(0x08C466E0u, func_08C466E0, Void, (Game &game, Ptr<float> out, Ptr<float> scale, Ptr<float> vector)) {
+GT_FUNCTION(0x08C466E0u, scale_vector4_2, Void, (Game &game, Ptr<float> out, Ptr<float> scale, Ptr<float> vector)) {
     const float factor = *scale;
     for (u32 i = 0; i < 4u; ++i) out[i] = hot::psp_mul(factor, vector[i]);
 }
 
 // out[i] = *scale * vector[i], three components
-GT_FUNCTION(0x08C46718u, func_08C46718, Void, (Game &game, Ptr<float> out, Ptr<float> scale, Ptr<float> vector)) {
+GT_FUNCTION(0x08C46718u, scale_vector3_2, Void, (Game &game, Ptr<float> out, Ptr<float> scale, Ptr<float> vector)) {
     const float factor = *scale;
     for (u32 i = 0; i < 3u; ++i) out[i] = hot::psp_mul(factor, vector[i]);
 }
 
 // 0x08C46744: scales the four floats at a1 by the float at factor's address into a0; f0 keeps the last factor read.
-GT_FUNCTION(0x08C46744u, func_08C46744, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector4> in, Ptr<float> factor)) {
+GT_FUNCTION(0x08C46744u, multiply_vector4_by_scalar, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector4> in, Ptr<float> factor)) {
     const float scale = *factor;
     float scaled_component = hot::psp_mul(scale, in->x);
     out->x = scaled_component;
@@ -1055,34 +1055,34 @@ GT_FUNCTION(0x08C46744u, func_08C46744, Void, (Game &game, Ptr<Vector4> out, Ptr
     out->w = scaled_w;
 }
 
-// func_08C4677C(this, q): n = sqrt(func_08C46364(q)) (a float); the frame holds 1 / n and func_08C46744(this, q, &frame) ends the function. v0 / v1 / f0 are
+// normalize_vector4(this, q): n = sqrt(func_08C46364(q)) (a float); the frame holds 1 / n and multiply_vector4_by_scalar(this, q, &frame) ends the function. v0 / v1 / f0 are
 // that call's.
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08C4677Cu, func_08C4677C, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector4> other)) {
+GT_FUNCTION(0x08C4677Cu, normalize_vector4, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector4> other)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     const float length = func_08C46364(game, other, other);
     const float root = std::sqrt(length);
     local_0 = 1.0f / root;
-    func_08C46744(game, self, other, &local_0);
+    multiply_vector4_by_scalar(game, self, other, &local_0);
 }
 
 GT_FUNCTION(0x08C467D4u, func_08C467D4, Word, (Game &, Ptr<Vector4> first)) {
     return first;
 }
 
-// func_08C467DC(this, other): when this == other the result matrix is built in a temporary (func_08C464BC(&temp, other), nine words) and copied over this
-// (four words at a time, then the last one); otherwise func_08C464BC(this, other) writes it directly. v0 / leftover_word are the callee's when the arguments differ;
+// set_transposed(this, other): when this == other the result matrix is built in a temporary (transpose_matrix3(&temp, other), nine words) and copied over this
+// (four words at a time, then the last one); otherwise transpose_matrix3(this, other) writes it directly. v0 / leftover_word are the callee's when the arguments differ;
 // when they are the same v0 = the last word copied and leftover_word = the sixth word of the temporary.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): this == other, the whole temporary-and-copy path (the `bne` falls through into the call with a0 = sp
 // from its delay slot; the loop copies four words per round for two rounds, then the ninth word). The routes only call it with two different matrices.
-GT_FUNCTION(0x08C467DCu, func_08C467DC, Void, (Game &game, Ptr<Object_08C467DC> self, Ptr<float> other)) {
+GT_FUNCTION(0x08C467DCu, set_transposed, Void, (Game &game, Ptr<Object_08C467DC> self, Ptr<float> other)) {
     GT_FRAME(0x40u);
     if (self != other) {
-        func_08C464BC(game, address_of(self->f0), other);
+        transpose_matrix3(game, address_of(self->f0), other);
         return;
     }
-    func_08C464BC(game, frame.at(0u), other);
+    transpose_matrix3(game, frame.at(0u), other);
     u32 source = frame.at(0u);
     Ptr<Object_08C467DC> destination = self;
     do {
@@ -1102,11 +1102,11 @@ GT_FUNCTION(0x08C467DCu, func_08C467DC, Void, (Game &game, Ptr<Object_08C467DC> 
     bits(destination->f0) = last;
 }
 
-// func_08C46854(out, list, it) -> out (a leaf): steps the iterator past it->+0xC: the list's count (+4) goes down; the
+// erase_list_node(out, list, it) -> out (a leaf): steps the iterator past it->+0xC: the list's count (+4) goes down; the
 // next index n is the signed halfword at it->+8->+6. With a node c = it->+0xC, c->+6 = n, and when n is -1 the list's
 // +2 becomes c's index (from list->+8->+0, 8-byte nodes); without one the list's +0 = n, and its +2 = n when n is -1.
 // out = {+4: it->+4, +8: the node at index n (0 when n < 0), +0xC: c}.
-GT_FUNCTION(0x08C46854u, func_08C46854, Void, (Game &game, Ptr<Object_08C46854> out, Ptr<Object_08C46854_1> list, Ptr<Object_08C46854_2> it)) {
+GT_FUNCTION(0x08C46854u, erase_list_node, Void, (Game &game, Ptr<Object_08C46854> out, Ptr<Object_08C46854_1> list, Ptr<Object_08C46854_2> it)) {
     const u32 next = static_cast<u32>(static_cast<s32>(static_cast<s16>((it->f8->f6))));
     const Ptr<Object_08C46854_current> current = it->fC;
     list->f4 -= 1u;
@@ -1124,11 +1124,11 @@ GT_FUNCTION(0x08C46854u, func_08C46854, Void, (Game &game, Ptr<Object_08C46854> 
     out->f8 = node;
 }
 
-// func_08C46CB0(out, list, it) -> out (a leaf): func_08C46854's iterator step for 0x54-byte nodes linked at +0x52: the
+// erase_large_list_node(out, list, it) -> out (a leaf): erase_list_node's iterator step for 0x54-byte nodes linked at +0x52: the
 // list's count (+4) goes down; n = it->+8->+0x52; with a node c = it->+0xC, c->+0x52 = n and when n is -1 the list's +2
 // becomes c's index ((c - list->+8->+0) / 4, divided exactly by 21 as the low word of the multiply by 0x3CF3CF3D); without
 // one the list's +0 = n, and its +2 = n when n is -1. out = {+4: it->+4, +8: node n (0 when n < 0), +0xC: c}.
-GT_FUNCTION(0x08C46CB0u, func_08C46CB0, Void, (Game &game, Ptr<Object_08C46CB0> out, Ptr<Object_08C46CB0_1> list, Ptr<Object_08C46CB0_2> it)) {
+GT_FUNCTION(0x08C46CB0u, erase_large_list_node, Void, (Game &game, Ptr<Object_08C46CB0> out, Ptr<Object_08C46CB0_1> list, Ptr<Object_08C46CB0_2> it)) {
     const u32 next = static_cast<u32>(static_cast<s32>(static_cast<s16>((it->f8->f52))));
     const Ptr<Object_08C46CB0_current> current = it->fC;
     list->f4 -= 1u;
@@ -1173,7 +1173,7 @@ GT_FUNCTION(0x08C47024u, func_08C47024, Void, (Game &, Ptr<Object_08B014BC_1> cu
     while (cursor != last) ++cursor;
 }
 
-GT_FUNCTION(0x08C47034u, func_08C47034, Word, (Game &game, Ptr<Object_08C46F94_1> begin, Ptr<Object_08C46F94_1> end, Ptr<Object_08B014BC_1> dest)) {
+GT_FUNCTION(0x08C47034u, copy_large_records, Word, (Game &game, Ptr<Object_08C46F94_1> begin, Ptr<Object_08C46F94_1> end, Ptr<Object_08B014BC_1> dest)) {
     // Copies the records of [begin, end) to `dest` — 0x54 bytes each, written as five groups of four words and the
     // word at +0x50 — skipping the stores while `dest` is null; returns the destination after the last record.
     for (u32 source = begin; source != end; source += 0x54u, ++dest) {
@@ -1198,7 +1198,7 @@ GT_FUNCTION(0x08C470A4u, func_08C470A4, Void, (Game &, Ptr<Object_08C470A4> curs
 }
 
 // Copies the 6-byte records from a0 up to a1 to the destination a2 (skipped when it is null), both advancing; v0 is the destination's end.
-GT_FUNCTION(0x08C470B4u, func_08C470B4, Word, (Game &game, Ptr<Object_08C470B4> source, u32 end, Ptr<Object_08C470A4> destination)) {
+GT_FUNCTION(0x08C470B4u, copy_six_byte_records, Word, (Game &game, Ptr<Object_08C470B4> source, u32 end, Ptr<Object_08C470A4> destination)) {
     if (source != end) {
         do {
             const Ptr<Object_08C470B4> next = source + 6u;
@@ -1223,7 +1223,7 @@ GT_FUNCTION(0x08C470F4u, func_08C470F4, Void, (Game &, Ptr<Object_08C470F4> curs
 
 // Copies the 8-byte records from value up to a1 to a2, four halfwords each; with a null destination the record is skipped but the
 // destination still advances. v0 is the destination after the last record.
-GT_FUNCTION(0x08C47104u, func_08C47104, Word, (Game &game, Ptr<Object_08C470F4> value, u32 end, Ptr<Object_08C470F4> destination)) {
+GT_FUNCTION(0x08C47104u, copy_eight_byte_records_2, Word, (Game &game, Ptr<Object_08C470F4> value, u32 end, Ptr<Object_08C470F4> destination)) {
     for (Ptr<Object_08C470F4> source = value; source != end; ++source) {
         if (destination != 0u) {
             const u16 h0 = source->f0;
@@ -1246,7 +1246,7 @@ GT_FUNCTION(0x08C47104u, func_08C47104, Word, (Game &game, Ptr<Object_08C470F4> 
 // element over the end, shifts the tail right and stores the element; without, it reallocates at twice the count
 // (or 1) and copies through 08C470B4 / 08C470A4. v0 is the value's first word in place, the new capacity in the
 // grow path.
-GT_FUNCTION(0x08C47728u, func_08C47728, Void, (Game &game, Ptr<Object_08C47728> self, Ptr<Object_08C47728_1> position, Ptr<Object_08C47728_2> value)) {
+GT_FUNCTION(0x08C47728u, insert_six_byte_element, Void, (Game &game, Ptr<Object_08C47728> self, Ptr<Object_08C47728_1> position, Ptr<Object_08C47728_2> value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u16, local_8, 8u);
@@ -1262,13 +1262,13 @@ GT_FUNCTION(0x08C47728u, func_08C47728, Void, (Game &game, Ptr<Object_08C47728> 
             bytes = length < count ? 0xFFFFFFFCu : 6u * length;  // the overflow arm allocates 0xFFFFFFFC
         }
         const Ptr<Object_08C470A4> buffer = static_cast<u32>(gt_libc_malloc(game, bytes));
-        const Ptr<Object_08C47728_middle> middle = func_08C470B4(game, pointer_cast<Object_08C470B4>(self->f0), position, buffer);
+        const Ptr<Object_08C47728_middle> middle = copy_six_byte_records(game, pointer_cast<Object_08C470B4>(self->f0), position, buffer);
         if (middle != 0u) {
             middle->f4 = value->f4;
             middle->f0 = u16_at(game, value);
             middle->f2 = u16_at(game, value + 2u);
         }
-        const Ptr<Object_08C47728_end> new_end = func_08C470B4(game, pointer_cast<Object_08C470B4>(position), self->f4, address_of(middle->f6));
+        const Ptr<Object_08C47728_end> new_end = copy_six_byte_records(game, pointer_cast<Object_08C470B4>(position), self->f4, address_of(middle->f6));
         func_08C470A4(game, self->f0, self->f4);
         if (self->f0 != 0u) gt_libc_free(game, self->f0);
         self->f8 = buffer + bytes;
@@ -1304,11 +1304,11 @@ GT_FUNCTION(0x08C47728u, func_08C47728, Void, (Game &game, Ptr<Object_08C47728> 
     position->f4 = local_8;
 }
 
-// func_08C47DFC(out, state, args) -> out, after: state[1] (count) decremented; v = the halfword at args[2] + 4 is recorded (as state's halfword +0
+// erase_small_list_node(out, state, args) -> out, after: state[1] (count) decremented; v = the halfword at args[2] + 4 is recorded (as state's halfword +0
 // and, when v is -1, +2 when args[3] is null; else in the halfword args[3] + 4 and, when v is -1, the index (args[3] - *state[2]) / 6 in state's
 // halfword +2); out = {+4: args[1], +8: *state[2] + 6 v (0 when v is negative), +12: args[3]}.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): args[3] set (the halfword args[3] + 4 and, for v == -1, the index (args[3] - *state[2]) / 6).
-GT_FUNCTION(0x08C47DFCu, func_08C47DFC, Void, (Game &game, Ptr<Object_08C47DFC> out, Ptr<Object_08C47DFC_1> state, Ptr<Object_08C47DFC_2> args)) {
+GT_FUNCTION(0x08C47DFCu, erase_small_list_node, Void, (Game &game, Ptr<Object_08C47DFC> out, Ptr<Object_08C47DFC_1> state, Ptr<Object_08C47DFC_2> args)) {
     const Ptr<Object_08C47DFC_source> source = args->f8;
     const u32 count = state->f4;
     const Ptr<Object_08C47DFC_end> end = args->fC;

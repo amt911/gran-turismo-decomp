@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, Pt
         return;
     }
     GT_LOCAL(u32, base_holder, 0u);
-    func_08A6C410(game, &base_holder, source);
+    convert_to_string(game, &base_holder, source);
     const Ptr<Object_08A6C228> base = base_holder;
     if (base == 0u) gt_core_null_object_check(game);
     const u32 object = operand->f0;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, Pt
 }
 
 // Into the holder `out`: the word at self+0x14 plus virtual +0x3C of the object in `operand`.
-GT_FUNCTION(0x08A85D78u, func_08A85D78, Void, (Game &game, Ptr<Object_08A85D78> self, u32 out, u32, Ptr<Object_08A85D78_3> operand)) {
+GT_FUNCTION(0x08A85D78u, add_values, Void, (Game &game, Ptr<Object_08A85D78> self, u32 out, u32, Ptr<Object_08A85D78_3> operand)) {
     GT_FRAME(0x20u);
     const u32 object = operand->f0;
     const u32 own = self->f14;

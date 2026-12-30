@@ -68,8 +68,8 @@ GT_FUNCTION(0x089F5228u, func_089F5228, Word, (Game &)) {
     return 1u;
 }
 
-// func_089F5230(this) -> 1: the texture size (func_08AFAA04's +0x18 / +0x1C) as halves +0x12 / +0x14, scales 1.
-GT_FUNCTION(0x089F5230u, func_089F5230, Word, (Game &game, Ptr<Object_089F51E4> self)) {
+// Class_08CCFB80_init_size_from_texture(this) -> 1: the texture size (func_08AFAA04's +0x18 / +0x1C) as halves +0x12 / +0x14, scales 1.
+GT_FUNCTION(0x089F5230u, Class_08CCFB80_init_size_from_texture, Word, (Game &game, Ptr<Object_089F51E4> self)) {
     u32 texture;
     {
         GT_FRAME(0x10u);
@@ -91,7 +91,7 @@ GT_FUNCTION(0x089F527Cu, func_089F527C, Word, (Game &game, Ptr<Object_089F51E4>,
 }
 
 // func_088EB6C4 with other constants:
-GT_FUNCTION(0x089F528Cu, func_089F528C, Word, (Game &game, Ptr<Object_089F51E4> self)) {
+GT_FUNCTION(0x089F528Cu, Class_08CCFB80_call_held_object_method, Word, (Game &game, Ptr<Object_089F51E4> self)) {
     GT_FRAME(0x10u);
     {
         Ptr<Object_089F528C_object> object = self->f20;
@@ -103,11 +103,11 @@ GT_FUNCTION(0x089F52B4u, func_089F52B4, Word, (Game &)) {
     return 0u;
 }
 
-// func_089F52BC(out, x): out = func_089E4C0C of a new 36-byte func_089F51E4(x).
+// func_089F52BC(out, x): out = func_089E4C0C of a new 36-byte Class_08CCFB80_construct(x).
 GT_FUNCTION(0x089F52BCu, func_089F52BC, Void, (Game &game, Ptr<u32> out, Ptr<Object_089A41A8> x)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089F51E4> object = allocate_memory(game, 36u, 4u);
-    (void)func_089F51E4(game, object, x);
+    (void)Class_08CCFB80_construct(game, object, x);
     put(game, frame.at(0u), object);
     func_089E4C0C(game, out, frame.at(0u));
 }
@@ -154,7 +154,7 @@ GT_FUNCTION(0x089F543Cu, mFocusLeaveEvent_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089F5448u, mFocusLeaveEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF59AC = result;
     return result;
 }
@@ -168,8 +168,8 @@ GT_FUNCTION(0x089F5478u, mFocusLeaveEvent_holder_class, Word, (Game &game)) {
     return mFocusLeaveEvent_the_class(game);
 }
 
-// func_089D4CE4 with other constants:
-GT_FUNCTION(0x089F5480u, func_089F5480, Word, (Game &game, Ptr<mFocusLeaveEvent> self, u32 a1, Ptr<Object_089F5480_2> object)) {
+// mLeaveEvent_dispatch_to_target with other constants:
+GT_FUNCTION(0x089F5480u, mFocusLeaveEvent_dispatch_to_target, Word, (Game &game, Ptr<mFocusLeaveEvent> self, u32 a1, Ptr<Object_089F5480_2> object)) {
     if (object == 0u) {
         return 0u;
     }
@@ -246,21 +246,21 @@ GT_FUNCTION(0x089F58ACu, mFocusLeaveEvent_destroy_and_free, Void, (Game &game, P
 }
 
 // 0x089F58E8: 0x08965984(a0) then the vtable 0x08CC8158 at +0.
-GT_FUNCTION(0x089F58E8u, func_089F58E8, Word, (Game &game, Ptr<mFocusLeaveEvent> self, u32 x, u32 value)) {
+GT_FUNCTION(0x089F58E8u, mFocusLeaveEvent_construct_2, Word, (Game &game, Ptr<mFocusLeaveEvent> self, u32 x, u32 value)) {
     GT_FRAME(0x10u);
-    func_08965984(game, pointer_cast<Object_08965984>(self), x, value);
+    mWidgetEvent_construct(game, pointer_cast<Object_08965984>(self), x, value);
     self->f0 = methods_08CC8158;
     return methods_08CC8158;
 }
 
 GT_FUNCTION(0x089F5918u, mFocusLeaveEvent_construct, Void, (Game &game, Ptr<mFocusLeaveEvent> self, u32 x, u32 value)) {
     GT_FRAME(0x10u);
-    func_08965984(game, pointer_cast<Object_08965984>(self), x, value);
+    mWidgetEvent_construct(game, pointer_cast<Object_08965984>(self), x, value);
     self->f0 = methods_08CC8158;
 }
 
-// func_089F5948: wrap_new2 (36 bytes, mFocusLeaveEvent_construct, func_089FF120).
-GT_FUNCTION(0x089F5948u, func_089F5948, Void, (Game &game, u32 self, Ptr<Object_08809BB0_1> x, Ptr<Object_089F5948_2> y)) {
+// send_focus_leave_event: wrap_new2 (36 bytes, mFocusLeaveEvent_construct, func_089FF120).
+GT_FUNCTION(0x089F5948u, send_focus_leave_event, Void, (Game &game, u32 self, Ptr<Object_08809BB0_1> x, Ptr<Object_089F5948_2> y)) {
     GT_FRAME(0x30u);
     const Ptr<mFocusLeaveEvent> object = allocate_memory(game, 36u, 4u);
     (void)mFocusLeaveEvent_construct(game, object, x, y);
@@ -269,17 +269,17 @@ GT_FUNCTION(0x089F5948u, func_089F5948, Void, (Game &game, u32 self, Ptr<Object_
 }
 
 // 0x089F5948(slot, 0, 0) into a slot at sp + 0; then 0x08A5BAD8(self, word(slot)) unless self is the slot, then 0x08A5B9EC(slot).
-GT_FUNCTION(0x089F59B8u, func_089F59B8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089F59B8u, send_focus_leave_into_holder, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    func_089F5948(game, address_of(slot), 0u, 0u);
+    send_focus_leave_event(game, address_of(slot), 0u, 0u);
     if (self != address_of(slot)) gt_core_holder_reset(game, self, slot);
     return gt_core_holder_destroy(game, &slot);
 }
 
 // 0x089F5A00 (a0 = this, a1, a2): a 0x24-byte record is allocated by 0x08A5BC20(0x24, 4), built by 0x089F5918(record, a1,
 // a2), stored on the stack and handed to 0x089FF120(this, sp).
-GT_FUNCTION(0x089F5A00u, func_089F5A00, Word, (Game &game, u32 self, u32 second, u32 third)) {
+GT_FUNCTION(0x089F5A00u, send_focus_leave_event_2, Word, (Game &game, u32 self, u32 second, u32 third)) {
     GT_FRAME(0x30u);
     const Ptr<mFocusLeaveEvent> record = allocate_memory(game, 0x24u, 4u);
     mFocusLeaveEvent_construct(game, record, second, third);
@@ -289,12 +289,12 @@ GT_FUNCTION(0x089F5A00u, func_089F5A00, Word, (Game &game, u32 self, u32 second,
 
 GT_FUNCTION(0x089F5A70u, func_089F5A70, Word, (Game &game, Ptr<mCrossingEvent> self)) {
     self->f0 = methods_08CC75A8;
-    return func_08965A3C(game, pointer_cast<Object_08965984>(self));
+    return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x089F5A80u, mFocusLeaveEvent_destroy, Word, (Game &game, Ptr<mFocusLeaveEvent> self)) {
     self->f0 = methods_08CC75A8;
-    return func_08965A3C(game, pointer_cast<Object_08965984>(self));
+    return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x089F5A90u, mFocusEnterEvent_the_class, Word, (Game &game)) {
@@ -303,7 +303,7 @@ GT_FUNCTION(0x089F5A90u, mFocusEnterEvent_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089F5A9Cu, mFocusEnterEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF59C8 = result;
     return result;
 }
@@ -317,7 +317,7 @@ GT_FUNCTION(0x089F5ACCu, mFocusEnterEvent_holder_class, Word, (Game &game)) {
     return mFocusEnterEvent_the_class(game);
 }
 
-GT_FUNCTION(0x089F5AD4u, func_089F5AD4, Word, (Game &game, Ptr<mFocusEnterEvent> self, u32 a1, Ptr<Object_089F5AD4_2> object)) {
+GT_FUNCTION(0x089F5AD4u, mFocusEnterEvent_dispatch_to_target, Word, (Game &game, Ptr<mFocusEnterEvent> self, u32 a1, Ptr<Object_089F5AD4_2> object)) {
     if (object == 0u) {
         return 0u;
     }
@@ -379,9 +379,9 @@ GT_FUNCTION(0x089F5C74u, mFocusEnterEvent_holder_from, Void, (Game &game, u32 ou
     mFocusEnterEvent_take_or_empty(game, out, source);
 }
 
-// func_089F5CB4(_, _, n, holder): with n == 2, the object mFocusEnterEvent_holder_from gives takes the holder's context
+// set_context_and_widget(_, _, n, holder): with n == 2, the object mFocusEnterEvent_holder_from gives takes the holder's context
 // (mRenderContext_holder_from, at +0x1C) and its retained value (mWidget_holder_from of +0x4, at +0x20, the old one released).
-GT_FUNCTION(0x089F5CB4u, func_089F5CB4, Void, (Game &game, u32, u32 source, u32 argument_count, Ptr<Object_089F5CB4_3> holder)) {
+GT_FUNCTION(0x089F5CB4u, set_context_and_widget, Void, (Game &game, u32, u32 source, u32 argument_count, Ptr<Object_089F5CB4_3> holder)) {
     if (argument_count != 2u) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
@@ -438,21 +438,21 @@ GT_FUNCTION(0x089F5F00u, mFocusEnterEvent_destroy_and_free, Void, (Game &game, P
 }
 
 // 0x089F5F3C: 0x08965984(a0) then the vtable 0x08CC8028 at +0 (the sibling of 0x089F58E8).
-GT_FUNCTION(0x089F5F3Cu, func_089F5F3C, Word, (Game &game, Ptr<mFocusEnterEvent> self, u32 x, u32 value)) {
+GT_FUNCTION(0x089F5F3Cu, mFocusEnterEvent_construct_2, Word, (Game &game, Ptr<mFocusEnterEvent> self, u32 x, u32 value)) {
     GT_FRAME(0x10u);
-    func_08965984(game, pointer_cast<Object_08965984>(self), x, value);
+    mWidgetEvent_construct(game, pointer_cast<Object_08965984>(self), x, value);
     self->f0 = methods_08CC8028;
     return methods_08CC8028;
 }
 
 GT_FUNCTION(0x089F5F6Cu, mFocusEnterEvent_construct, Void, (Game &game, Ptr<mFocusEnterEvent> self, u32 x, u32 value)) {
     GT_FRAME(0x10u);
-    func_08965984(game, pointer_cast<Object_08965984>(self), x, value);
+    mWidgetEvent_construct(game, pointer_cast<Object_08965984>(self), x, value);
     self->f0 = methods_08CC8028;
 }
 
-// func_089F5F9C: wrap_new2 (36 bytes, mFocusEnterEvent_construct, func_089FF120).
-GT_FUNCTION(0x089F5F9Cu, func_089F5F9C, Void, (Game &game, u32 self, Ptr<Object_08809BB0_1> x, Ptr<Object_08808D54> y)) {
+// send_focus_enter_event: wrap_new2 (36 bytes, mFocusEnterEvent_construct, func_089FF120).
+GT_FUNCTION(0x089F5F9Cu, send_focus_enter_event, Void, (Game &game, u32 self, Ptr<Object_08809BB0_1> x, Ptr<Object_08808D54> y)) {
     GT_FRAME(0x30u);
     const Ptr<mFocusEnterEvent> object = allocate_memory(game, 36u, 4u);
     (void)mFocusEnterEvent_construct(game, object, x, y);
@@ -460,17 +460,17 @@ GT_FUNCTION(0x089F5F9Cu, func_089F5F9C, Void, (Game &game, u32 self, Ptr<Object_
     func_089FF120(game, self, frame.at(0u));
 }
 
-// func_089F600C(holder *out): out = func_089F5F9C(0, 0).
-GT_FUNCTION(0x089F600Cu, func_089F600C, Void, (Game &game, u32 out)) {
+// send_focus_enter_into_holder(holder *out): out = send_focus_enter_event(0, 0).
+GT_FUNCTION(0x089F600Cu, send_focus_enter_into_holder, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    (void)func_089F5F9C(game, address_of(local_0), 0u, 0u);
+    (void)send_focus_enter_event(game, address_of(local_0), 0u, 0u);
     if (out != address_of(local_0)) (void)gt_core_holder_reset(game, out, local_0);
     gt_core_holder_destroy(game, &local_0);
 }
 
 // 0x089F6054: the same shape as 0x089F5A00 with the builder 0x089F5F6C.
-GT_FUNCTION(0x089F6054u, func_089F6054, Word, (Game &game, u32 self, u32 second, u32 third)) {
+GT_FUNCTION(0x089F6054u, send_focus_enter_event_2, Word, (Game &game, u32 self, u32 second, u32 third)) {
     GT_FRAME(0x30u);
     const Ptr<mFocusEnterEvent> record = allocate_memory(game, 0x24u, 4u);
     mFocusEnterEvent_construct(game, record, second, third);
@@ -480,12 +480,12 @@ GT_FUNCTION(0x089F6054u, func_089F6054, Word, (Game &game, u32 self, u32 second,
 
 GT_FUNCTION(0x089F60C4u, func_089F60C4, Word, (Game &game, Ptr<mCrossingEvent> self)) {
     self->f0 = methods_08CC75A8;
-    return func_08965A3C(game, pointer_cast<Object_08965984>(self));
+    return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x089F60D4u, mFocusEnterEvent_destroy, Word, (Game &game, Ptr<mFocusEnterEvent> self)) {
     self->f0 = methods_08CC75A8;
-    return func_08965A3C(game, pointer_cast<Object_08965984>(self));
+    return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x089F60E4u, mFadeActor_the_class, Word, (Game &game)) {
@@ -498,7 +498,7 @@ GT_FUNCTION(0x089F60F0u, mFadeActor_holder_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089F60F8u, mFadeActor_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF59F4 = result;
     return result;
 }
@@ -509,9 +509,9 @@ GT_FUNCTION(0x089F611Cu, mFadeActor_forget_class, Word, (Game &game)) {
 }
 
 // 0x089F6128 (a0 = this): the vtables, the 1.0 / 2.0 floats at +0x80 / +0x88, the zeroed fields. v0 = 0x08CC7E40.
-GT_FUNCTION(0x089F6128u, func_089F6128, Word, (Game &game, Ptr<mFadeActor> self)) {
+GT_FUNCTION(0x089F6128u, mFadeActor_construct_2, Word, (Game &game, Ptr<mFadeActor> self)) {
     GT_FRAME(0x10u);
-    func_08A0FDD8(game, pointer_cast<mActor>(self));
+    mActor_construct(game, pointer_cast<mActor>(self));
     self->f0 = pointer_cast<Object_089F6270_table>(methods_08CC7E40);
     self->f38 = methods_08CC800C;
     self->f80 = 1.0f;
@@ -529,16 +529,16 @@ GT_FUNCTION(0x089F6128u, func_089F6128, Word, (Game &game, Ptr<mFadeActor> self)
 }
 
 GT_FUNCTION(0x089F6268u, func_089F6268, Word, (Game &game, Ptr<mFadeActor> self, u32 style)) {
-    return func_08A0FEC8(game, pointer_cast<Object_08A0FEC8>(self), style);
+    return mActor_set_style(game, pointer_cast<Object_08A0FEC8>(self), style);
 }
 
-GT_FUNCTION(0x089F6270u, func_089F6270, Word, (Game &game, Ptr<mFadeActor> self)) {
+GT_FUNCTION(0x089F6270u, mFadeActor_refresh_item_from_first_child, Word, (Game &game, Ptr<mFadeActor> self)) {
     // When flag 0x200 is set, refreshes the object through its virtuals.
     GT_FRAME(0x10);
     const u32 flag = self->f60 & 0x200;
     if (flag == 0) return flag;
-    const Ptr<Object_08808D54> value = func_08A0F8C8(game, pointer_cast<Object_08A0F8C8>(self));
-    func_089F6218(game, self, value);
+    const Ptr<Object_08808D54> value = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
+    set_item(game, self, value);
     Ptr<Object_089F6270_table> table = self->f0;
     call_pointer(game, table->f1A8, {self, 0});
     table = self->f0;
@@ -601,7 +601,7 @@ GT_FUNCTION(0x089F6624u, func_089F6624, Void, (Game &game, Ptr<Object_089F6624> 
 }
 
 // Distance of the value from zero over the range (1.0 when the range is not positive), stored at +0x88.
-GT_FUNCTION(0x089F663Cu, func_089F663C, Float, (Game &game, Ptr<Object_089F663C> self, float range)) {
+GT_FUNCTION(0x089F663Cu, compute_distance_ratio, Float, (Game &game, Ptr<Object_089F663C> self, float range)) {
     const float value = self->f84;
     if (range <= 0.0f) range = 1.0f;
     const float ratio = std::fabs(value - float(self->f80)) / range;
@@ -610,7 +610,7 @@ GT_FUNCTION(0x089F663Cu, func_089F663C, Float, (Game &game, Ptr<Object_089F663C>
 }
 
 // Aim point at +0x7C: the current side's value offset towards the other by the margin.
-GT_FUNCTION(0x089F6670u, func_089F6670, Float, (Game &game, Ptr<mFadeActor> self)) {
+GT_FUNCTION(0x089F6670u, mFadeActor_compute_aim_point, Float, (Game &game, Ptr<mFadeActor> self)) {
     const u32 reversed = self->f98;
     float aim;
     if (reversed == 0u) {
@@ -629,7 +629,7 @@ GT_FUNCTION(0x089F6670u, func_089F6670, Float, (Game &game, Ptr<mFadeActor> self
 }
 
 // Aim point at +0x7C, with the two sides swapped.
-GT_FUNCTION(0x089F66DCu, func_089F66DC, Float, (Game &game, Ptr<mFadeActor> self)) {
+GT_FUNCTION(0x089F66DCu, mFadeActor_compute_swapped_aim_point, Float, (Game &game, Ptr<mFadeActor> self)) {
     const u32 reversed = self->f98;
     float aim;
     if (reversed != 0u) {
@@ -655,7 +655,7 @@ GT_FUNCTION(0x089F66DCu, func_089F66DC, Float, (Game &game, Ptr<mFadeActor> self
 // self[0x7C] < limit; else limit < self[0x7C]) self[0x7C] = limit and the result is 1, but when the byte self[0x99] is set, self[0x98] ^= 1 and
 // the result is 0; otherwise the result is 0. Without bit 0x40000 nothing more happens and the result is 1.
 // With it, the clamp range [min(start, end), max(start, end)] is used on the value (not above the minimum gives the minimum, then not below the
-// maximum gives the maximum): when self[0x8C] is 0.0f or self[0x9C] is null func_08967538(self[0x78], clamp(self[0x7C])) runs; otherwise the
+// maximum gives the maximum): when self[0x8C] is 0.0f or self[0x9C] is null Class_08C8B5E0_set_opacity(self[0x78], clamp(self[0x7C])) runs; otherwise the
 // virtual slot 0x1B8 of o = self[0x9C] runs with (o, 0; clamp(v)), (o, 1; clamp(v +- |self[0x8C]|)), (o, 2; the same, both re-read from memory),
 // (o, 3; clamp(self[0x7C] re-read)) where v = self[0x7C] and the sign is + when the signed step is negative.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and
@@ -710,7 +710,7 @@ GT_FUNCTION(0x089F6748u, mFadeActor_advance, Word, (Game &game, Ptr<mFadeActor> 
     };
     const float offset = self->f8C;
     if (offset == 0.0f || self->f9C == 0u) {
-        func_08967538(game, self->f78, clamp(self->f7C));
+        Class_08C8B5E0_set_opacity(game, self->f78, clamp(self->f7C));
     } else {
         const auto invoke = [&](u32 index, float value) {
             const Ptr<Object_08808D54> object = self->f9C;
@@ -781,7 +781,7 @@ GT_FUNCTION(0x089F6C2Cu, func_089F6C2C, Word, (Game &game, u32 target, u32 sourc
 }
 
 // With a positive argument count, builds a widget, reads up to two numbers and applies them to it.
-GT_FUNCTION(0x089F6C34u, func_089F6C34, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_089F6C34_3> arguments)) {
+GT_FUNCTION(0x089F6C34u, set_item_from_arguments, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_089F6C34_3> arguments)) {
     GT_FRAME(0x40u);
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 0u);
@@ -806,7 +806,7 @@ GT_FUNCTION(0x089F6C34u, func_089F6C34, Void, (Game &game, u32, u32 source, s32 
     }
     u32 widget = holder;
     if (widget == 0u) gt_core_null_object_check(game);
-    func_089F6218(game, widget, text);
+    set_item(game, widget, text);
     widget = holder;
     if (widget == 0u) gt_core_null_object_check(game);
     Ptr<Object_089F6C34_widget>(widget)->f80 = first;
@@ -893,7 +893,7 @@ GT_FUNCTION(0x089F7860u, mFaceColorInterpolator_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089F786Cu, mFaceColorInterpolator_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF5AB0 = result;
     return result;
 }
@@ -908,9 +908,9 @@ GT_FUNCTION(0x089F789Cu, mFaceColorInterpolator_holder_class, Word, (Game &game)
 }
 
 // func_08B11A70 with other constants:
-GT_FUNCTION(0x089F78A4u, func_089F78A4, Word, (Game &game, Ptr<mFaceColorInterpolator> self)) {
+GT_FUNCTION(0x089F78A4u, mFaceColorInterpolator_release_references, Word, (Game &game, Ptr<mFaceColorInterpolator> self)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A105B8(game, pointer_cast<Object_08A105B8>(self));
+    const u32 result = mActor_release_references(game, pointer_cast<Object_08A105B8>(self));
     self->fB4 = 0u;
     return result;
 }
@@ -932,7 +932,7 @@ GT_FUNCTION(0x089F78CCu, mFaceColorInterpolator_call_member, Word, (Game &game, 
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
-GT_FUNCTION(0x089F7908u, func_089F7908, Word, (Game &game, Ptr<Object_089F7908> self, Ptr<Object_089F7908_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089F7908u, Class_08CCFC90_call_member_pointer, Word, (Game &game, Ptr<Object_089F7908> self, Ptr<Object_089F7908_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089F7908_object> object = self + adjustment;
@@ -988,18 +988,18 @@ GT_FUNCTION(0x089F7944u, mFaceColorInterpolator_enlist_class, Word, (Game &game,
     return func_08C0C368(game, &g_08CF5AB8, text_08CA84D8, &local_0);
 }
 
-GT_FUNCTION(0x089F7B14u, func_089F7B14, Void, (Game &game, Ptr<mFaceColorInterpolator> self, u32 style)) {
+GT_FUNCTION(0x089F7B14u, mFaceColorInterpolator_set_style_and_load_value, Void, (Game &game, Ptr<mFaceColorInterpolator> self, u32 style)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_089E8408_current, local_8, 8u);
-    func_08A0FEC8(game, pointer_cast<Object_08A0FEC8>(self), style);
+    mActor_set_style(game, pointer_cast<Object_08A0FEC8>(self), style);
     func_08A5D438(game, &local_4);
-    const Ptr<Object_089F7B14_object> object = func_08A0F8C8(game, pointer_cast<Object_08A0F8C8>(self));
+    const Ptr<Object_089F7B14_object> object = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
     const Ptr<Object_089F7B14_table> table = object->f0;
     const Ptr<Object_08808D54> made = call_pointer(game, table->f24, {object}).v0;
     func_08A76724(game, &local_8, self + 0x78u);
-    func_08A7DA34(game, &local_0, made, &local_4, address_of(local_8));
+    evaluate_path_in_scope_chain(game, &local_0, made, &local_4, address_of(local_8));
     gt_core_holder_destroy(game, &local_0);
     func_08A75A88(game, &local_8.f0[0]);
     const Ptr<Object_089F7B14_result> result = local_4;
@@ -1047,29 +1047,29 @@ GT_FUNCTION(0x089F7EF4u, func_089F7EF4, Word, (Game &game, u32 target, u32 sourc
     return func_089D8A60(game, target, source);
 }
 
-// func_089F7F64(self): blends the keyframes of an animation. self[0xB4] == 0 returns 0; func_089DA5C0(self, sp) == 0 (the blend factor t is the float at sp[0])
-// returns 0. The object at sp + 4 is filled by the slot 0x38 of self[0xB4]'s vtable (slot(sp + 4, self[0xB4], func_08A0F8C8(self)));
-// first = func_089F7EFC(self), second = func_089F7CB4(self).
-// With func_089FA8A0(first) == 1 and func_089FA8A0(second) == 1 (a single track): func_089FB168(sp + 4, 1), (1 - t) * P + t * Q for the four floats of
+// mFaceColorInterpolator_apply_blended_colors(self): blends the keyframes of an animation. self[0xB4] == 0 returns 0; get_eased_part_fraction(self, sp) == 0 (the blend factor t is the float at sp[0])
+// returns 0. The object at sp + 4 is filled by the slot 0x38 of self[0xB4]'s vtable (slot(sp + 4, self[0xB4], query_first_unflagged_object(self)));
+// first = get_record_third_quarter(self), second = get_record_fourth_quarter(self).
+// With func_089FA8A0(first) == 1 and func_089FA8A0(second) == 1 (a single track): resize_entries(sp + 4, 1), (1 - t) * P + t * Q for the four floats of
 // func_089F9B54(first, 0) = P and func_089F9B54(second, 0) = Q go to sp[0x20..0x2C], sp[0x30] = -1 and by the mode self[0x7C] (== 1: add into /
-// 2: multiply into / 0: copy to) func_089F9B34(sp + 4, 0). Otherwise (func_089FA8A0(sp + 4) == 4 skips the func_089FB168(sp + 4, 4)) the same for each of
+// 2: multiply into / 0: copy to) func_089F9B34(sp + 4, 0). Otherwise (func_089FA8A0(sp + 4) == 4 skips the resize_entries(sp + 4, 4)) the same for each of
 // the four tracks i = 0..3 with (1 - t) * P_i + Q_i (Q is not scaled by t there, as the original does).
-// The vtable slot 0x3C of self[0xB4] is then called with (self[0xB4], func_08A0F8C8(self), sp + 4) and func_089F9B74(sp + 4) ends it.
-GT_FUNCTION(0x089F7F64u, func_089F7F64, Void, (Game &game, Ptr<mFaceColorInterpolator> self)) {
+// The vtable slot 0x3C of self[0xB4] is then called with (self[0xB4], query_first_unflagged_object(self), sp + 4) and destroy_range_and_free(sp + 4) ends it.
+GT_FUNCTION(0x089F7F64u, mFaceColorInterpolator_apply_blended_colors, Void, (Game &game, Ptr<mFaceColorInterpolator> self)) {
     GT_FRAME(0x70u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
     const Ptr<Object_089F7F64_answer> answer = self->fB4;
     if (answer == 0u) return;
-    if (func_089DA5C0(game, pointer_cast<Object_089D83F4>(self), at(0u)) == 0u) return;
+    if (get_eased_part_fraction(game, pointer_cast<Object_089D83F4>(self), at(0u)) == 0u) return;
     Ptr<Object_089F7F64_answer> animation = self->fB4;
     const Ptr<Object_089F9B34> output = at(4u);
     {
         const u32 slot = animation->f0->f38;
-        const u32 arg = func_08A0F8C8(game, pointer_cast<Object_08A0F8C8>(self));
+        const u32 arg = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
         call_address(game, slot, {output, animation, arg});
     }
-    const u32 first = func_089F7EFC(game, self);
-    const u32 second = func_089F7CB4(game, self);
+    const u32 first = get_record_third_quarter(game, self);
+    const u32 second = get_record_fourth_quarter(game, self);
     const u32 first_tracks = func_089FA8A0(game, first);
     // destination op= sp[0x20..0x2C]: add (mode 1) or multiply (mode 2) the four floats of destination.
     const auto combine = [&](u32 destination, bool add) {
@@ -1086,7 +1086,7 @@ GT_FUNCTION(0x089F7F64u, func_089F7F64, Void, (Game &game, Ptr<mFaceColorInterpo
         single = (second_tracks == first_tracks);
     }
     if (single) {
-        func_089FB168(game, output, 1u);
+        resize_entries(game, output, 1u);
         const Ptr<Vector4> p = func_089F9B54(game, first, 0u);
         const float keep = 1.0f - float_at(game, at(0u));
         const float p_w = p->w, p_x = p->x, p_z = p->z, p_y = p->y;
@@ -1120,7 +1120,7 @@ GT_FUNCTION(0x089F7F64u, func_089F7F64, Void, (Game &game, Ptr<mFaceColorInterpo
         }
     } else {
         const u32 output_tracks = func_089FA8A0(game, pointer_cast<Object_089FA8A0>(output));
-        if (output_tracks != 4u) (void)func_089FB168(game, output, 4u);
+        if (output_tracks != 4u) (void)resize_entries(game, output, 4u);
         const u32 blended = at(0x20u);
         for (u32 track = 0u; track != 4u; ++track) {
             const Ptr<Vector4> p = func_089F9B54(game, first, track);
@@ -1158,10 +1158,10 @@ GT_FUNCTION(0x089F7F64u, func_089F7F64, Void, (Game &game, Ptr<mFaceColorInterpo
     animation = self->fB4;
     {
         const u32 slot = animation->f0->f3C;
-        const u32 arg = func_08A0F8C8(game, pointer_cast<Object_08A0F8C8>(self));
+        const u32 arg = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
         call_address(game, slot, {animation, arg, output});
     }
-    func_089F9B74(game, output);
+    destroy_range_and_free(game, output);
 }
 
 } // namespace gt::game

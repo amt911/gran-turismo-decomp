@@ -25,7 +25,7 @@ s32 trunc_s(float value) {
 // --- 0x0895077C ------------------------------------------------------------------------------------------------------
 // a0 = A (a state record), a1 = B (the output record), a2 = C (a settings record, only +0xCE is read). Fills B from A: the
 // gear/wheel table at B+0x58.., the spring/damper values at B+0xA8.., and the clamps at B+0x10/+0x34/+0x38/+0x48.
-GT_FUNCTION(0x0895077Cu, func_0895077C, Void, (Game &game, Ptr<Object_0893C2C0> A, Ptr<Object_0893EB08> B, Ptr<Object_0895077C_2> C)) {
+GT_FUNCTION(0x0895077Cu, build_drivetrain_parameters, Void, (Game &game, Ptr<Object_0893C2C0> A, Ptr<Object_0893EB08> B, Ptr<Object_0895077C_2> C)) {
     GT_FRAME(0x50u);
     const u32 sp = frame.at(0);
     const float k_gravity = float_of(0x411CCCCDu);  // 9.8
@@ -33,15 +33,15 @@ GT_FUNCTION(0x0895077Cu, func_0895077C, Void, (Game &game, Ptr<Object_0893C2C0> 
     const float k_tenth = float_of(0x3DCCCCCDu);     // 0.1
     const float k_milli = float_of(0x3A83126Fu);     // 0.001
 
-    func_089515C4(game, A, address_of(B->f0), address_of(B->f1), address_of(B->f2), address_of(B->f3), address_of(B->f8), address_of(B->fC));
+    classify_drivetrain(game, A, address_of(B->f0), address_of(B->f1), address_of(B->f2), address_of(B->f3), address_of(B->f8), address_of(B->fC));
     B->f16 = A->f12C;
     B->f17 = A->f12D;
-    func_089443BC(game, B + 0x16u, B + 0x17u);
+    clamp_byte_pair_to_step(game, B + 0x16u, B + 0x17u);
     for (u32 i = 0; i < 2u; ++i) {
-        const u32 value = func_0895064C(game, static_cast<u32>(A->f168[i]));
+        const u32 value = find_byte_in_table(game, static_cast<u32>(A->f168[i]));
         B->f14[i] = value;
     }
-    func_08950714(game, B->f0, sp);
+    set_flags_by_kind(game, B->f0, sp);
     for (u32 i = 0; i < 2u; ++i) {
         if (u8_at(game, sp + i) == 0u) {
             if (B->f14[i] != 0u) B->f14[i] = 0u;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0895077Cu, func_0895077C, Void, (Game &game, Ptr<Object_0893C2C0> 
     if (rebuild) {
         const u32 argument_value = flag_157 == 0xFFu ? 0xFFu : flag_157 * 10u;
         for (u32 i = 0; i < 10u; ++i) A->f138[i] = 0xFFFFu;
-        func_089494D4(game, A, argument_value, A + 0x138u, 0u);
+        build_gear_ratio_table(game, A, argument_value, A + 0x138u, 0u);
         value_155 = A->f155;
     }
     B->f10 = value_155;
@@ -178,9 +178,9 @@ GT_FUNCTION(0x0895077Cu, func_0895077C, Void, (Game &game, Ptr<Object_0893C2C0> 
         }
     }
 
-    // The two axle records: func_089514A4 fills B+0xA8/+0xB8/+0xC0 (+4 each), the reciprocal goes to B+0xB0.
+    // The two axle records: compute_entry_dimensions fills B+0xA8/+0xB8/+0xC0 (+4 each), the reciprocal goes to B+0xB0.
     for (u32 i = 0; i < 2u; ++i) {
-        func_089514A4(game, A, i, address_of(B->fA8[i]), address_of(B->fB8[i]), address_of(B->fC0[i]));
+        compute_entry_dimensions(game, A, i, address_of(B->fA8[i]), address_of(B->fB8[i]), address_of(B->fC0[i]));
         const float spring = B->fA8[i];
         if (!(spring == 0.0f)) B->fB0[i] = 1.0f / spring;
     }
@@ -267,7 +267,7 @@ GT_FUNCTION(0x0895077Cu, func_0895077C, Void, (Game &game, Ptr<Object_0893C2C0> 
             }
         }
     }
-    func_0893EB08(game, B);
+    classify_value_into_band(game, B);
     if (A->f1 == 5u) {
         B->f12 = 4u;
     }

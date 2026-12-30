@@ -81,7 +81,7 @@ GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 o
         const u32 code_low = both.v0;
         const u32 code_high = both.v1;
         const s32 count = signed_of(func_08930458(game, code_low, code_high));
-        const Ptr<Object_0881E0AC_entries> entries = func_0881A840(game, word(game, frame.at(0x24u)), 0u, code_low, code_high);
+        const Ptr<Object_0881E0AC_entries> entries = get_car_record(game, word(game, frame.at(0x24u)), 0u, code_low, code_high);
         bool added = false;
         for (s32 position = 0; position < count; ++position) {
             const u32 flags = entries->f2[position] & 0xFu;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 o
             const Ptr<Object_08B8A03C> list_entries = address_of(list->f14);
             const Ptr<Object_08B859C4_1> finish = list_entries->f4;
             if (finish == list_entries->f8) {
-                func_08B8A03C(game, list_entries, finish, &item);
+                insert_into_holder_vector(game, list_entries, finish, &item);
             } else if (finish != 0u) {
                 Holder_copy_3(game, finish, &item);
                 list_entries->f4 = list_entries->f4 + 4u;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 o
         const Ptr<Object_08B8A03C> list_entries = address_of(list->f14);
         const Ptr<Object_08B859C4_1> finish = list_entries->f4;
         if (finish == list_entries->f8) {
-            func_08B8A03C(game, list_entries, finish, &empty_item);
+            insert_into_holder_vector(game, list_entries, finish, &empty_item);
         } else if (finish != 0u) {
             Holder_copy_3(game, finish, &empty_item);
             list_entries->f4 = list_entries->f4 + 4u;
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
 
     // The object is 0 when the count is too small; otherwise it is read back from the frame, like the strings and the value.
     const u32 object_argument = too_few ? 0u : word(game, frame.at(0x30u));
-    const u32 built = func_0885CBCC(game, owner, first_string, second_string, object_argument, word(game, frame.at(0x34u)), extras);
+    const u32 built = add_reservation(game, owner, first_string, second_string, object_argument, word(game, frame.at(0x34u)), extras);
     GT_LOCAL(u32, made, 8u);
     adhoc_new_integer_object(game, address_of(made), built);
     const u32 target = word(game, frame.at(0x38u));

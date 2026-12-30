@@ -42,7 +42,7 @@ GT_FUNCTION(0x0884308Cu, mReplayInfo_spec_datadir, Void, (Game &game, u32 out, u
 
 // Finds the node with the signed key at `key` in the tree of `self` (root at +8, leftmost at +0xC), creating it when absent.
 // Returns the node, and in the high word the frame word whose low byte says whether it was created.
-GT_FUNCTION(0x08B94DF8u, func_08B94DF8, DoubleWord, (Game &game, Ptr<Object_08B93AB0> self, Ptr<s32> key)) {
+GT_FUNCTION(0x08B94DF8u, find_or_insert_by_key, DoubleWord, (Game &game, Ptr<Object_08B93AB0> self, Ptr<s32> key)) {
     GT_FRAME(0x30u);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f4.f4.f0);
     Ptr<Object_08B5F174> parent = address_of(self->f4);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08B94DF8u, func_08B94DF8, DoubleWord, (Game &game, Ptr<Object_08B9
         if (parent == self->f4.f8.f0) {
             create = true;
         } else {
-            candidate = func_08B5F174(game, parent);
+            candidate = get_previous_tree_node(game, parent);
         }
     }
     if (!create) create = signed_of(candidate->f10.f0) < *key;

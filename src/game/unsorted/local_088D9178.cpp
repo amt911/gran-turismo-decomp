@@ -43,19 +43,19 @@ void assign_block(Game &game, u32 slot, u32 value) {
 
 } // namespace
 
-// func_088D9178(object = a0, flag = a1): when the object's deadline word pair (+0x708 low, +0x70C high) is zero, the
+// take_entries_after_deadline(object = a0, flag = a1): when the object's deadline word pair (+0x708 low, +0x70C high) is zero, the
 // byte at +0x10 of the four 0x2F8-byte cells hanging off +0xC0 is cleared, the deadline becomes func_088D9C24(+0x90,
 // +0x94) — that helper answers a2 + 5 with the carry added to a3 — and a zero flag returns 0 right away. The current
 // time (+0x90 / +0x94) is then compared with the deadline (signed high word first): behind it the function either
 // waits (fresh deadline) or answers 0 (deadline that was already there). The wait polls func_08B1A844 (its result
 // never read as an argument) and yields through sleep_microseconds(0x2710) until the deadline is reached.
-// The collection: the three words at +0x65C, +0x660, +0x664 are cleared and given to func_08B8FE44, the emptied list
-// head func_08B90024(object + 0x65C, stack + 0x10) is drained into the seven-word temporary at stack + 0x10, whose
+// The collection: the three words at +0x65C, +0x660, +0x664 are cleared and given to destroy_shared_entry_range_2, the emptied list
+// head assign_shared_entry_vector(object + 0x65C, stack + 0x10) is drained into the seven-word temporary at stack + 0x10, whose
 // words +0x1C / +0x20 / +0x24 / +0x28 are then swapped into the object: +0x668 (plain store), the shared pointer at
 // +0x66C, +0x670 (plain store) and the shared pointer at +0x674. The temporary's two blocks are released, the list at
-// stack + 0x10 is given back to func_08B8FE44 / gt_libc_free, the deadline pair is cleared and v0 = 1.
+// stack + 0x10 is given back to destroy_shared_entry_range_2 / gt_libc_free, the deadline pair is cleared and v0 = 1.
 // The path where the list head is the stack temporary itself (object + 0x65C == stack + 0x10) skips the collection.
-GT_FUNCTION(0x088D9178u, func_088D9178, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 argument1)) {
+GT_FUNCTION(0x088D9178u, take_entries_after_deadline, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 argument1)) {
     const u32 flag = argument1 & 0xFFu;
     GT_FRAME(0x50u);
     u32 deadline_lo = word(game, object + 0x708u);
@@ -121,10 +121,10 @@ GT_FUNCTION(0x088D9178u, func_088D9178, Word, (Game &game, Ptr<Object_08865F04_2
         put(game, frame.at(0xCu), third);
         put(game, frame.at(4u), first);
         put(game, frame.at(8u), second);
-        func_08B8FE44(game, first, second, frame.at(1u));
+        destroy_shared_entry_range_2(game, first, second, frame.at(1u));
         const u32 previous = word(game, frame.at(4u));
         if (previous != 0u) (void)gt_libc_free(game, previous);
-        func_08B90024(game, pointer_cast<Object_088D8F8C_1>(head), frame.at(0x10u));
+        assign_shared_entry_vector(game, pointer_cast<Object_088D8F8C_1>(head), frame.at(0x10u));
         put(game, object + 0x668u, word(game, frame.at(0x1Cu)));
         assign_block(game, object + 0x66Cu, word(game, frame.at(0x20u)));
         put(game, object + 0x668u + 8u, word(game, frame.at(0x24u)));
@@ -133,7 +133,7 @@ GT_FUNCTION(0x088D9178u, func_088D9178, Word, (Game &game, Ptr<Object_08865F04_2
     }
     own_release_block(game, temporary_block);
     own_release_block(game, word(game, frame.at(0x20u)));
-    func_08B8FE44(game, word(game, frame.at(0x10u)), word(game, frame.at(0x14u)), frame.at(0u));
+    destroy_shared_entry_range_2(game, word(game, frame.at(0x10u)), word(game, frame.at(0x14u)), frame.at(0u));
     const u32 temporary = word(game, frame.at(0x10u));
     if (temporary != 0u) (void)gt_libc_free(game, temporary);
     put(game, object + 0x708u, 0u);

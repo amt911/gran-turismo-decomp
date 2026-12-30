@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A38A20u, mRandom_fill_class, Word, (Game &game)) {
 
 // Returns a float from the fields of the object in a0: 1.0 when field+0x18 <= field+0x14, otherwise
 // (field+0x20 + field+0x1C - field+0x14) / (field+0x18 - field+0x14).
-GT_FUNCTION(0x08A38BE0u, func_08A38BE0, Float, (Game &game, Ptr<Object_08A38BE0> object)) {
+GT_FUNCTION(0x08A38BE0u, get_progress_ratio, Float, (Game &game, Ptr<Object_08A38BE0> object)) {
     const float base = object->f14;
     const float span = object->f18;
     float result = 1.0f;
@@ -70,10 +70,10 @@ GT_FUNCTION(0x08A38BE0u, func_08A38BE0, Float, (Game &game, Ptr<Object_08A38BE0>
 // Computes 0x08A38BE0(object) (nudging by 0x3A83126F when it equals the stored value at object+0xD4,
 // otherwise storing it), then calls 0x08B29034(object+0x24, clamped value, scale) with scale 0x3E99999A
 // (0.3), 0x3C23D70A (0.01) when value < 1.0, or the value clamped to 1.0; returns the float at object+0x2C.
-GT_FUNCTION(0x08A38C1Cu, func_08A38C1C, Float, (Game &game, Ptr<Object_08A38BE0> object)) {
+GT_FUNCTION(0x08A38C1Cu, update_displayed_progress, Float, (Game &game, Ptr<Object_08A38BE0> object)) {
     {
         GT_FRAME(0x10u);
-        const float computed = func_08A38BE0(game, object);
+        const float computed = get_progress_ratio(game, object);
         float value = computed;
         if (computed == object->fD4) {
             value = computed + float_of(0x3A83126Fu);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A38C1Cu, func_08A38C1C, Float, (Game &game, Ptr<Object_08A38BE0>
         } else if (value < 1.0f) {
             scale = float_of(0x3C23D70Au);
         }
-        func_08B29034(game, address_of(object->f24), shown, scale);
+        blend_value_toward_target(game, address_of(object->f24), shown, scale);
     }
     return object->f24.f8;
 }

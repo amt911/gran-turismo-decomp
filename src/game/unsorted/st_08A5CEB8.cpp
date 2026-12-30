@@ -25,10 +25,10 @@ using namespace structured;
 
 // When 0x08A5BBD4 accepts the arguments, 0x08A5CD48 builds a temporary string from them, 0x08B097A4 consumes its text and
 // the string's reference is released. self is a0; a1-a3 and t0 are passed on.
-GT_FUNCTION(0x08A5CEB8u, func_08A5CEB8, Void, (Game &game, u32 self, u32 second, u32 third, u32 fourth, Ptr<u32> fifth)) {
+GT_FUNCTION(0x08A5CEB8u, emit_formatted_message, Void, (Game &game, u32 self, u32 second, u32 third, u32 fourth, Ptr<u32> fifth)) {
     GT_FRAME(0x30u);
     if (func_08A5BBD4(game) == 0u) return;
-    func_08A5CD48(game, frame.at(4u), self, second, third, fourth, fifth);
+    format_message_with_trace(game, frame.at(4u), self, second, third, fourth, fifth);
     func_08B097A4(game, word(game, frame.at(4u)), 1u);
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A5D544u, Class_08CD2578_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08A5D888u, func_08A5D888, Word, (Game &game, Ptr<Object_08A5B8B0> self, Ptr<Object_08A5D888_1> other)) {
     GT_FRAME(0x10u);
     if (self != other) {
-        func_08A781D4(game, self, other);
+        assign_tree(game, self, other);
         const u32 low = other->f14.f4;
         const u32 high = word(game, other + 0x1Cu);
         self->f14.f4 = low;
@@ -68,12 +68,12 @@ GT_FUNCTION(0x08A5D888u, func_08A5D888, Word, (Game &game, Ptr<Object_08A5B8B0> 
 }
 
 // Calls 0x08A76AB4(out, 0x08CF6ED8), then tail-calls 0x08A5DC48(out, source).
-GT_FUNCTION(0x08A5DCF8u, func_08A5DCF8, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A5DCF8u, convert_value_to_ulong, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, out, &g_08CF6ED8);
     }
-    func_08A5DC48(game, out, source);
+    convert_to_ulong(game, out, source);
 }
 
 // Asks the object held at *holder (a2) for a 64-bit value (virtual +0x50), boxes it in a temporary and copies that into
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08A5DF58u, hULong_converted, Word, (Game &game, Ptr<hULong> out, u
 }
 
 // Stores into the holder (a1) a new boolean object that says whether the 64-bit value at +0x18 of object (a0) is zero.
-GT_FUNCTION(0x08A5EA7Cu, func_08A5EA7C, Word, (Game &game, Ptr<Object_08A5EA7C> object, u32 holder)) {
+GT_FUNCTION(0x08A5EA7Cu, is_value_zero, Word, (Game &game, Ptr<Object_08A5EA7C> object, u32 holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 high = object->f1C;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A5EA7Cu, func_08A5EA7C, Word, (Game &game, Ptr<Object_08A5EA7C> 
 }
 
 // Pre-decrement of the 64-bit counter at +0x18 of object (a0): the holder (a1) gets a new long object with the new value.
-GT_FUNCTION(0x08A5EBCCu, func_08A5EBCC, Word, (Game &game, Ptr<Object_08A5EBCC> object, u32 holder)) {
+GT_FUNCTION(0x08A5EBCCu, pre_decrement_value, Word, (Game &game, Ptr<Object_08A5EBCC> object, u32 holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 low = object->f18;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A5EBCCu, func_08A5EBCC, Word, (Game &game, Ptr<Object_08A5EBCC> 
 }
 
 // Post-decrement of the 64-bit counter at +0x18 of object (a0): the holder (a1) gets a new long object with the old value.
-GT_FUNCTION(0x08A5EC90u, func_08A5EC90, Word, (Game &game, Ptr<Object_08A5EC90> object, u32 holder)) {
+GT_FUNCTION(0x08A5EC90u, post_decrement_value, Word, (Game &game, Ptr<Object_08A5EC90> object, u32 holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 low = object->f18;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A5EC90u, func_08A5EC90, Word, (Game &game, Ptr<Object_08A5EC90> 
 }
 
 // The holder (a1) gets a new long object with the bitwise NOT of the 64-bit value at +0x18 of object (a0).
-GT_FUNCTION(0x08A5F054u, func_08A5F054, Word, (Game &game, Ptr<Object_08A5F054> object, u32 holder)) {
+GT_FUNCTION(0x08A5F054u, bitwise_not_value, Word, (Game &game, Ptr<Object_08A5F054> object, u32 holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 low = object->f18;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08A5F054u, func_08A5F054, Word, (Game &game, Ptr<Object_08A5F054> 
 
 // Reset of self: 0x08A77FF8 on the base, the holder at +0x14 gets what 0x08A61BC0 makes from 0x08CF6ED8, and the list at
 // +0x18 is cleared and linked back to itself.
-GT_FUNCTION(0x08A60E5Cu, func_08A60E5C, Void, (Game &game, Ptr<hThreadGroup> self)) {
+GT_FUNCTION(0x08A60E5Cu, hThreadGroup_reset, Void, (Game &game, Ptr<hThreadGroup> self)) {
     const Ptr<u32> holder = address_of(self->f14);
     const Ptr<Object_08C1F510> list = self + 0x18u;
     GT_FRAME(0x20u);

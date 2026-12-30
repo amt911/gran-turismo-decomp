@@ -89,8 +89,8 @@ GT_FUNCTION(0x0883C4B4u, MSpecDB_getCarColorRGB, Void, (Game &game, u32 out, s32
     const u32 object = source->f4;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, object, 0x3Cu, {object}).v0;
-    func_08932748(game, &context, answer);
-    const u32 colour = func_08935F64(game, pointer_cast<Object_08935F44>(&context)) | 0xFF000000u;
+    set_color_index(game, &context, answer);
+    const u32 colour = get_selected_color_rgb(game, pointer_cast<Object_08935F44>(&context)) | 0xFF000000u;
     put_float(game, record, 1.0f);
     put(game, record + 0x10u, 0xFFFFFFFFu);
     put_float(game, record + 0xCu, 1.0f);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x0883C7ECu, MSpecDB_getCarCatalogPs, Void, (Game &game, u32 out, s3
     const u32 context = frame.at(0x90u);
     const u32 buffer = frame.at(0xCu);
     open_context_012(game.rt, game.ctx, context, args);
-    const u32 value = func_08932988(game, context);
+    const u32 value = get_catalog_power(game, context);
     if (value == 0u) {
         const u32 second = g_08C9C461;
         const u32 first = g_08C9C460;
@@ -141,11 +141,11 @@ GT_FUNCTION(0x0883CB34u, MSpecDB_getCarCatalogTq, Void, (Game &game, u32 out, s3
     const u32 context = frame.at(0x90u);
     const u32 buffer = frame.at(0xCu);
     open_context_012(game.rt, game.ctx, context, args);
-    const u32 value = func_089329E0(game, context);
+    const u32 value = get_catalog_torque(game, context);
     if (value == 0u) {
         put_unaligned(game, buffer, unaligned_word(game, table_08C9C45C));
     } else {
-        func_08ABE514(game, value, 0u, 2u, buffer, 0x80u);
+        format_decimal_number_32(game, value, 0u, 2u, buffer, 0x80u);
         if (argc != 1) {
             const u32 object = args->f4;
             if (object == 0u) gt_core_null_object_check(game);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x0883D494u, MSpecDB_getCarCatalogDisplacement, Void, (Game &game, u
     const u32 context = frame.at(0x90u);
     const u32 buffer = frame.at(0xCu);
     open_context_012(game.rt, game.ctx, context, args);
-    const Ptr<u8> text = func_08936324(game, context);
+    const Ptr<u8> text = get_displacement_text(game, context);
     if (gt_libc_strcmp(game, text, &g_08C9C460) == 0u) {
         put_unaligned(game, buffer, unaligned_word(game, table_08C9C45C));
     } else {
@@ -175,7 +175,7 @@ GT_FUNCTION(0x0883D494u, MSpecDB_getCarCatalogDisplacement, Void, (Game &game, u
             const u32 object = args->f4;
             if (object == 0u) gt_core_null_object_check(game);
             if (call_virtual(game, object, 0x3Cu, {object}).v0 == 0u) {
-                const u32 separator = func_08B7CA4C(game, pointer_cast<s8>(text), pointer_cast<s8>(text_08C9C48C));
+                const u32 separator = find_substring(game, pointer_cast<s8>(text), pointer_cast<s8>(text_08C9C48C));
                 if (separator != 0u) {
                     const u32 length = separator - text;
                     libc_strncpy(game, buffer, text, length);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x0883D800u, MSpecDB_getCarCountry, Void, (Game &game, u32 out, s32 
     if (count <= 0) return;
     GT_LOCAL(u32, string, 4u);
     GT_LOCAL(u32, holder, 8u);
-    const u64 car = func_0883B848(game, source);
+    const u64 car = get_code_from_value(game, source);
     const u32 country = SpecDB_get_car_country(game, static_cast<u32>(car), static_cast<u32>(car >> 32));
     const u32 name = func_0892C964(game, country);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&string), name, frame.at(1u));
@@ -221,7 +221,7 @@ GT_FUNCTION(0x0883DB94u, MSpecDB_getIndexByCarCode, Void, (Game &game, u32 out, 
     const GuestResult both = call_virtual(game, object, 0x50u, {object});
     const u32 low = both.v0;
     const u32 high = both.v1;
-    func_0892FFE0(game, low, high, &buffer, 0x100u);
+    copy_string_by_ids(game, low, high, &buffer, 0x100u);
     const u32 number = func_089301B8(game, pointer_cast<Object_08838DA8_1>(&buffer));
     adhoc_new_integer_object(game, holder, number);
     move_holder_012(game.rt, game.ctx, out, holder);
@@ -240,7 +240,7 @@ GT_FUNCTION(0x0883E058u, MSpecDB_TunerCodeToLabel, Void, (Game &game, u32 out, s
     call_virtual(game, object, 0xCu, {address_of(string), object});
     const u32 chars = word(game, prefix);
     const u32 length = gt_libc_strlen(game, chars);
-    if (func_08B8D750(game, &string, chars, 0u, length) != 0u) {
+    if (find_substring_2(game, &string, chars, 0u, length) != 0u) {
         GT_LOCAL(u32, holder, 4u);
         StringObject_make(game, &holder, &string.f0);
         move_holder_012(game.rt, game.ctx, out, address_of(holder));
@@ -251,7 +251,7 @@ GT_FUNCTION(0x0883E058u, MSpecDB_TunerCodeToLabel, Void, (Game &game, u32 out, s
         const u32 string_text = string.f0;
         const u32 prefix_length = word(game, prefix_text - 0xCu);
         if (word(game, string_text - 0xCu) < prefix_length) func_08B5AEDC(game, text_08C9C4B0);
-        func_08B8D96C(game, &rest, pointer_cast<Object_08B8D8B4_1>(&string), prefix_length, 0xFFFFFFFFu);
+        construct_substring(game, &rest, pointer_cast<Object_08B8D8B4_1>(&string), prefix_length, 0xFFFFFFFFu);
         StringObject_make(game, &holder, &rest.f0);
         move_holder_012(game.rt, game.ctx, out, address_of(holder));
         const u32 rest_text = rest.f0;
@@ -274,14 +274,14 @@ GT_FUNCTION(0x0883E228u, MSpecDB_TunerLabelToCode, Void, (Game &game, u32 out, s
     call_virtual(game, object, 0xCu, {address_of(string), object});
     const u32 chars = prefix;
     const u32 length = gt_libc_strlen(game, chars);
-    if (func_08B8D750(game, &string, chars, 0u, length) == 0u) {
+    if (find_substring_2(game, &string, chars, 0u, length) == 0u) {
         GT_LOCAL(u32, holder, 4u);
         StringObject_make(game, &holder, &string.f0);
         move_holder_012(game.rt, game.ctx, out, address_of(holder));
     } else {
         GT_LOCAL(u32, joined, 8u);
         GT_LOCAL(u32, holder, 0xCu);
-        func_08B89124(game, address_of(joined), &prefix, &string.f0);
+        concatenate_strings(game, address_of(joined), &prefix, &string.f0);
         StringObject_make(game, &holder, &joined);
         move_holder_012(game.rt, game.ctx, out, address_of(holder));
         const u32 joined_text = joined;

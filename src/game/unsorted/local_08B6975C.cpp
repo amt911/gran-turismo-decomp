@@ -23,15 +23,15 @@ void put_dbl(Game &game, u32 address, Dbl value) {
     put(game, address + 4u, value.hi);
 }
 Dbl dbl_const(Game &game, u32 address) { return {word(game, address), word(game, address + 4u)}; }
-Dbl dbl_sub(Game &game, Dbl a, Dbl b) { return split_double(func_08B712B0(game, a.lo, a.hi, b.lo, b.hi)); }
-Dbl dbl_add(Game &game, Dbl a, Dbl b) { return split_double(func_08B71328(game, a.lo, a.hi, b.lo, b.hi)); }
-Dbl dbl_mul(Game &game, Dbl a, Dbl b) { return split_double(func_08B71394(game, a.lo, a.hi, b.lo, b.hi)); }
+Dbl dbl_sub(Game &game, Dbl a, Dbl b) { return split_double(subtract_doubles(game, a.lo, a.hi, b.lo, b.hi)); }
+Dbl dbl_add(Game &game, Dbl a, Dbl b) { return split_double(double_add(game, a.lo, a.hi, b.lo, b.hi)); }
+Dbl dbl_mul(Game &game, Dbl a, Dbl b) { return split_double(multiply_doubles(game, a.lo, a.hi, b.lo, b.hi)); }
 s32 exponent_of(u32 high) { return static_cast<s32>((high << 1) >> 21); }
 
 } // namespace
 
 // Reduces a double (low, high) modulo pi/2 into out (16 bytes) and returns the quadrant.
-GT_FUNCTION(0x08B6975Cu, func_08B6975C, Word, (Game &game, u32 low, u32 high, Ptr<Object_08B6975C_2> out)) {
+GT_FUNCTION(0x08B6975Cu, reduce_angle_modulo_half_pi, Word, (Game &game, u32 low, u32 high, Ptr<Object_08B6975C_2> out)) {
     const Dbl x{low, high};
     const s32 sign_word = static_cast<s32>(high);
     const u32 ix = (high << 1) >> 1;
@@ -86,9 +86,9 @@ GT_FUNCTION(0x08B6975Cu, func_08B6975C, Word, (Game &game, u32 low, u32 high, Pt
         const Dbl magnitude = split_double(func_08B6E268(game, x.lo, x.hi));
         const Dbl scaled = dbl_mul(game, magnitude, dbl_const(game, data_08CB67E8));
         const Dbl rounded = dbl_add(game, scaled, dbl_const(game, data_08CB67F0));
-        const u32 whole = func_08B71DC8(game, rounded.lo, rounded.hi);
+        const u32 whole = convert_double_to_int(game, rounded.lo, rounded.hi);
         put(game, frame.at(0x2Cu), whole);
-        const Dbl count = split_double(func_08B71CE0(game, whole));
+        const Dbl count = split_double(convert_int_to_double(game, whole));
         put_dbl(game, frame.at(0x30u), count);
         const Dbl piece = dbl_mul(game, Dbl{word(game, frame.at(0x30u)), word(game, frame.at(0x34u))}, dbl_const(game, data_08CB67F8));
         Dbl remainder = dbl_add(game, magnitude, piece);
@@ -154,8 +154,8 @@ GT_FUNCTION(0x08B6975Cu, func_08B6975C, Word, (Game &game, u32 low, u32 high, Pt
         Dbl value{x.lo, ix - (static_cast<u32>(exponent) << 20)};
         put(game, frame.at(0x28u), static_cast<u32>(exponent));
         for (u32 index = 0u; index != 2u; ++index) {
-            const u32 whole = func_08B71DC8(game, value.lo, value.hi);
-            const Dbl chunk = split_double(func_08B71CE0(game, whole));
+            const u32 whole = convert_double_to_int(game, value.lo, value.hi);
+            const Dbl chunk = split_double(convert_int_to_double(game, whole));
             put(game, frame.at(index * 8u), chunk.lo);
             put(game, frame.at(index * 8u + 4u), chunk.hi);
             const Dbl rest = dbl_sub(game, value, chunk);
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08B6975Cu, func_08B6975C, Word, (Game &game, u32 low, u32 high, Pt
             if (zero_test != 0u) break;
             terms -= 1u;
         }
-        const u32 result = func_08B6C518(game, frame.at(0u), out, word(game, frame.at(0x28u)), terms, 2u, data_08C96078);
+        const u32 result = reduce_large_double_angle(game, frame.at(0u), out, word(game, frame.at(0x28u)), terms, 2u, data_08C96078);
         put(game, frame.at(0x2Cu), result);
         if (sign_word < 0) {
             const u32 out8 = out->f8;

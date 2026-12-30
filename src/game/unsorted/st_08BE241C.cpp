@@ -72,7 +72,7 @@ GT_FUNCTION(0x08BE241Cu, Class_08CC6868_destroy_and_free, Void, (Game &game, Ptr
 
 // Takes a node of at least `size` bytes (rounded up to `alignment`) with an aligned start from the list at list+4,
 // splitting it with 0x08BE3BD0 as needed, and moves it to the list at list+8. Returns the node, or 0.
-GT_FUNCTION(0x08BE3C80u, func_08BE3C80, Word, (Game &game, Ptr<Object_08BE3BD0> list, u32 requested_size, u32 mode)) {
+GT_FUNCTION(0x08BE3C80u, allocate_aligned_block, Word, (Game &game, Ptr<Object_08BE3BD0> list, u32 requested_size, u32 mode)) {
     const u32 alignment_mask = mode - 1u;
     const u32 size = (alignment_mask + requested_size) & ~alignment_mask;
     GT_FRAME(0x20u);
@@ -83,11 +83,11 @@ GT_FUNCTION(0x08BE3C80u, func_08BE3C80, Word, (Game &game, Ptr<Object_08BE3BD0> 
         const u32 padding = ((alignment_mask + start) & ~alignment_mask) - start;
         if (capacity < size + padding) continue;
         if (padding != 0u) {
-            if (func_08BE3BD0(game, list, node, padding) == 0u) break;
+            if (split_off_block(game, list, node, padding) == 0u) break;
             capacity = node->f18;
         }
         if (size != capacity) {
-            node = func_08BE3BD0(game, list, node, size);
+            node = split_off_block(game, list, node, size);
             if (node == 0u) break;
         }
         const Ptr<Object_08BE3BD0_1> previous = node->f4;
@@ -111,13 +111,13 @@ GT_FUNCTION(0x08BE3C80u, func_08BE3C80, Word, (Game &game, Ptr<Object_08BE3BD0> 
 }
 
 // Destroys and frees the record at object+0xC, if any: its three members, then the shared block at record+4.
-GT_FUNCTION(0x08BE46A8u, func_08BE46A8, Void, (Game &game, Ptr<Object_08BE41B0> object)) {
+GT_FUNCTION(0x08BE46A8u, Class_08CC6928_destroy_owned_record, Void, (Game &game, Ptr<Object_08BE41B0> object)) {
     u32 record;
     {
         GT_FRAME(0x10u);
         record = object->fC;
         if (record == 0u) return;
-        func_08BE427C(game, record + 0x98u);
+        clear_node_list(game, record + 0x98u);
         func_08B28BE0(game);
         Class_08CDA710_destroy(game, address_of(Ptr<Object_08BE45C4>(record)->f8));
         release_block(game, Ptr<Object_08BE45C4>(record)->f4);
@@ -185,13 +185,13 @@ GT_FUNCTION(0x08BE72E0u, mButtonReleaseEvent_destroy_and_free, Void, (Game &game
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CC6CE0;
-        func_08965A3C(game, pointer_cast<Object_08965984>(object));
+        mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(object));
     }
     free_memory(game, object);
 }
 
 // Forwards to virtual slot 0x38 of the object as (object, a1, data, count - 1, data + 4), from a2 = count, a3 = data.
-GT_FUNCTION(0x08BE8C18u, func_08BE8C18, Word, (Game &game, Ptr<Object_08BE8C18> object, u32 a1, u32 count, u32 data)) {
+GT_FUNCTION(0x08BE8C18u, forward_split_arguments, Word, (Game &game, Ptr<Object_08BE8C18> object, u32 a1, u32 count, u32 data)) {
     const Ptr<Object_08BE8C18_table> table = object->f0;
     const u32 target = table->f38;
     low_word_before(game, table);
@@ -199,18 +199,18 @@ GT_FUNCTION(0x08BE8C18u, func_08BE8C18, Word, (Game &game, Ptr<Object_08BE8C18> 
 }
 
 // Passes a stack copy of the two floats at `source` to 0x089762F4 for the object. Returns the object.
-GT_FUNCTION(0x08BE90D8u, func_08BE90D8, Void, (Game &game, u32 object, Ptr<Object_08BE90D8_1> source)) {
+GT_FUNCTION(0x08BE90D8u, make_float_pair_object, Void, (Game &game, u32 object, Ptr<Object_08BE90D8_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089762F4_1, local_0, 0u);
     const u32 x = source->f0;
     const u32 y = source->f4;
     bits(local_0.f4) = y;
     bits(local_0.f0) = x;
-    func_089762F4(game, object, &local_0);
+    make_float_pair_array(game, object, &local_0);
 }
 
 // Calls 0x08969D2C with pointers to stack copies of the two floats at a1 (first, then second).
-GT_FUNCTION(0x08BE9188u, func_08BE9188, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_08BE9188_1> source)) {
+GT_FUNCTION(0x08BE9188u, Class_08C8B5E0_set_rectangle_position, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_08BE9188_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -218,23 +218,23 @@ GT_FUNCTION(0x08BE9188u, func_08BE9188, Void, (Game &game, Ptr<Object_08808D54> 
     const u32 y = source->f4;
     bits(local_4) = x;
     bits(local_0) = y;
-    func_08969D2C(game, object, &local_4, &local_0, 0u, 0u);
+    set_rectangle_from_screen_coords(game, object, &local_4, &local_0, 0u, 0u);
 }
 
 // Calls 0x08969D2C with only its second pointer set, to a stack copy of the float argument.
-GT_FUNCTION(0x08BE91C0u, func_08BE91C0, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
+GT_FUNCTION(0x08BE91C0u, set_rectangle_y, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     bits(local_0) = bits_of(value);
-    func_08969D2C(game, object, 0u, &local_0, 0u, 0u);
+    set_rectangle_from_screen_coords(game, object, 0u, &local_0, 0u, 0u);
 }
 
 // Calls 0x08969D2C with only its first pointer set, to a stack copy of the float argument.
-GT_FUNCTION(0x08BE91ECu, func_08BE91EC, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
+GT_FUNCTION(0x08BE91ECu, set_rectangle_x, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     bits(local_0) = bits_of(value);
-    func_08969D2C(game, object, &local_0, 0u, 0u, 0u);
+    set_rectangle_from_screen_coords(game, object, &local_0, 0u, 0u, 0u);
 }
 
 } // namespace gt::game

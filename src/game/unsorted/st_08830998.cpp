@@ -90,12 +90,12 @@ GT_FUNCTION(0x08830A78u, MOrganizer_getCurrentGameWorld, Word, (Game &game, u32 
     const Ptr<Object_08B0980C> root = func_08B0979C(game);
     const Ptr<Object_08830A78_record> record = func_08B0980C(game, root);
     const u32 size = func_08B089D4(game);
-    const Ptr<Object_0880D054_2> buffer = func_08B2B5E0(game, size);
+    const Ptr<Object_0880D054_2> buffer = allocate_with_retry(game, size);
     gt_libc_memset(game, address_of(buffer->f0[0u]), 0u, size);
     const Ptr<u8> data = record->f0;
     if (data != 0u) {
         gt_libc_memcpy(game, buffer, data, size);
-        func_08A44D9C(game, &result_holder, buffer, size, 1u);
+        create_blob_holder_2(game, &result_holder, buffer, size, 1u);
         if (destination != address_of(result_holder)) gt_core_holder_reset(game, destination, result_holder);
         return gt_core_holder_destroy(game, &result_holder);
     } else {
@@ -122,7 +122,7 @@ GT_FUNCTION(0x088313DCu, MOrganizer_getFastestLapTime, Void, (Game &game, u32 de
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 key = call_virtual(game, object, 0x3Cu, {object}).v0;
-    const Ptr<Object_088313DC_entry> entry = func_088DF13C(game, target, key);
+    const Ptr<Object_088313DC_entry> entry = get_entry_data(game, target, key);
     adhoc_new_integer_object(game, address_of(made_holder), entry->f7C);
     if (destination != address_of(made_holder)) gt_core_holder_reset(game, destination, made_holder);
     gt_core_holder_destroy(game, &made_holder);
@@ -176,16 +176,16 @@ GT_FUNCTION(0x088344F4u, MOrganizer_isGettingPilotInVehicle, Void, (Game &game, 
     const u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 chosen = call_virtual(game, object, 0x3Cu, {object}).v0;
-    const u32 value = func_088D6958(game, target, chosen);
+    const u32 value = get_getting_pilot_flag(game, target, chosen);
     adhoc_new_bool_object(game, address_of(made_holder), value);
     if (destination != address_of(made_holder)) gt_core_holder_reset(game, destination, made_holder);
     gt_core_holder_destroy(game, &made_holder);
 }
 
 // Runs 0x08A105B8 on the object a0, then clears its word at +0x78 if bit 0x200 of the flags at +0x60 is set.
-GT_FUNCTION(0x08835300u, func_08835300, Word, (Game &game, Ptr<mRaceFadeActor> object)) {
+GT_FUNCTION(0x08835300u, mRaceFadeActor_release_references_and_clear, Word, (Game &game, Ptr<mRaceFadeActor> object)) {
     GT_FRAME(0x10u);
-    func_08A105B8(game, pointer_cast<Object_08A105B8>(object));
+    mActor_release_references(game, pointer_cast<Object_08A105B8>(object));
     const u32 flag = object->f60 & 0x200u;
     if (flag != 0u) object->f78 = 0u;
     return flag;
@@ -206,7 +206,7 @@ GT_FUNCTION(0x0883976Cu, MRaceSpec_getAllowedCarList, Word, (Game &game, u32 des
     const Ptr<Object_08930F8C> key = func_08838DC4(game, handle);
     gt_core_holder_destroy(game, &handle_holder);
     hArray_new_object(game, &list_holder);
-    if (func_08930F8C(game, key, ids) != 0u) {
+    if (can_load_entry_resource(game, key, ids) != 0u) {
         for (Ptr<Object_0883976C_id> id = ids; id != ids_end; ++id) {
             const u32 low = id->f0;
             const u32 high = id->f4;
@@ -217,7 +217,7 @@ GT_FUNCTION(0x0883976Cu, MRaceSpec_getAllowedCarList, Word, (Game &game, u32 des
             adhoc_new_long_object(game, &item_holder, 0u, low, high);
             Ptr<Object_08B859C4_1> end = elements->f4;
             if (end == elements->f8) {
-                func_08B8A03C(game, elements, end, &item_holder);
+                insert_into_holder_vector(game, elements, end, &item_holder);
             } else {
                 if (end != 0u) {
                     Holder_copy_3(game, end, &item_holder);
@@ -233,11 +233,11 @@ GT_FUNCTION(0x0883976Cu, MRaceSpec_getAllowedCarList, Word, (Game &game, u32 des
 }
 
 // Asks 0x0883B6D4 for a pair of words about count / slot and passes the first one to 0x0892C880.
-GT_FUNCTION(0x0883B820u, func_0883B820, Word, (Game &game, u32 count, u32 slot)) {
+GT_FUNCTION(0x0883B820u, get_maker_for_slot, Word, (Game &game, u32 count, u32 slot)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0883B6D4_2, local_0, 0u);
     GT_LOCAL(Object_0883B6D4_3, local_4, 4u);
-    func_0883B6D4(game, count, slot, &local_0, &local_4);
+    get_byte_pair_by_value(game, count, slot, &local_0, &local_4);
     return func_0892C880(game, local_0.f0);
 }
 
@@ -249,9 +249,9 @@ GT_FUNCTION(0x0883C758u, MSpecDB_canShowCatalogPs, Void, (Game &game, u32 destin
     GT_LOCAL(u32, made_holder, 0u);
     GT_LOCAL(Object_0892C9F0, query, 8u);
     func_0893600C(game, &query);
-    const u64 key = func_0883B848(game, args);
-    func_08935B10(game, address_of(query), 0u, static_cast<u32>(key), static_cast<u32>(key >> 32));
-    const u32 found = func_08932988(game, pointer_cast<Object_08932988>(&query));
+    const u64 key = get_code_from_value(game, args);
+    dispatch_by_lookup_key(game, address_of(query), 0u, static_cast<u32>(key), static_cast<u32>(key >> 32));
+    const u32 found = get_catalog_power(game, pointer_cast<Object_08932988>(&query));
     adhoc_new_integer_object(game, address_of(made_holder), found != 0u ? 1u : 0u);
     if (destination != address_of(made_holder)) gt_core_holder_reset(game, destination, made_holder);
     gt_core_holder_destroy(game, &made_holder);
@@ -268,9 +268,9 @@ GT_FUNCTION(0x0883D648u, MSpecDB_getCarModelCode, Void, (Game &game, u32 destina
     GT_LOCAL(u32, made_holder, 8u);
     GT_LOCAL(Object_0892C9F0, query, 0x10u);
     func_0893600C(game, &query);
-    const u64 key = func_0883B848(game, args);
-    func_08935B10(game, address_of(query), 0u, static_cast<u32>(key), static_cast<u32>(key >> 32));
-    const u32 characters = func_08936184(game, &query);
+    const u64 key = get_code_from_value(game, args);
+    dispatch_by_lookup_key(game, address_of(query), 0u, static_cast<u32>(key), static_cast<u32>(key >> 32));
+    const u32 characters = get_selected_model_code(game, &query);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), characters, frame.at(1u));
     StringObject_make(game, &made_holder, &text);
     if (destination != address_of(made_holder)) gt_core_holder_reset(game, destination, made_holder);
@@ -287,12 +287,12 @@ GT_FUNCTION(0x0883D73Cu, MSpecDB_getCarVariationFlag, Void, (Game &game, u32 des
     GT_LOCAL(u32, made_holder, 0u);
     GT_LOCAL(Object_0892C9F0, query, 8u);
     func_0893600C(game, &query);
-    const u64 key = func_0883B848(game, pointer_cast<Object_0883B848>(args));
-    func_08935B10(game, address_of(query), 0u, static_cast<u32>(key), static_cast<u32>(key >> 32));
+    const u64 key = get_code_from_value(game, pointer_cast<Object_0883B848>(args));
+    dispatch_by_lookup_key(game, address_of(query), 0u, static_cast<u32>(key), static_cast<u32>(key >> 32));
     const u32 object = args->f4;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 member = call_virtual(game, object, 0x3Cu, {object}).v0;
-    const u32 value = func_08935EC4(game, address_of(query), member);
+    const u32 value = find_entry_by_flag_mask(game, address_of(query), member);
     adhoc_new_integer_object(game, address_of(made_holder), value);
     if (destination != address_of(made_holder)) gt_core_holder_reset(game, destination, made_holder);
     gt_core_holder_destroy(game, &made_holder);
@@ -323,7 +323,7 @@ GT_FUNCTION(0x0883E9A8u, MSpecDB_getRaceCode, Void, (Game &game, u32 destination
         GT_LOCAL(u32, made_holder, 4u);
         const u32 text = frame.at(0xCu);
         call_virtual(game, object, 0xCu, {text, object});
-        const u64 number = func_08930308(game, word(game, text));
+        const u64 number = find_race_code(game, word(game, text));
         adhoc_new_long_object(game, &made_holder, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
         if (destination != address_of(made_holder)) gt_core_holder_reset(game, destination, made_holder);
         gt_core_holder_destroy(game, &made_holder);

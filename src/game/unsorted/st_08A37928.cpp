@@ -80,24 +80,24 @@ GT_FUNCTION(0x08A37928u, mRecorder_destroy_and_free, Void, (Game &game, Ptr<mRec
 GT_FUNCTION(0x08A37998u, mRecorder_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     open_screen_364(game.rt, game.ctx, frame, self, text_08CAD1C4);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08A37C7Cu);
-    func_08B87108(game, self, text_08CAD1D0, 0x08A37634u);
-    func_08B87108(game, self, text_08CAD1D8, 0x08A3763Cu);
-    func_08B87108(game, self, text_08CAD1E0, 0x08A37644u);
-    return func_08B87108(game, self, text_08CAD1E8, 0x08A3764Cu);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A37C7Cu);
+    register_native_method(game, self, text_08CAD1D0, 0x08A37634u);
+    register_native_method(game, self, text_08CAD1D8, 0x08A3763Cu);
+    register_native_method(game, self, text_08CAD1E0, 0x08A37644u);
+    return register_native_method(game, self, text_08CAD1E8, 0x08A3764Cu);
 }
 
 // Passes the result of 0x08A37DD0(0), by address, to 0x08A76AB4 on `self`.
-GT_FUNCTION(0x08A37E90u, func_08A37E90, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08A37E90u, copy_shared_instance, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), func_08A37DD0(game, 0u));
+    put(game, frame.at(0u), get_or_reset_shared_instance(game, 0u));
     Holder_copy(game, self, frame.at(0u));
 }
 
 // Passes the result of 0x08A37DD0(0), by address, to 0x08A76AB4 on `self`.
-GT_FUNCTION(0x08A37EE8u, func_08A37EE8, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08A37EE8u, assign_shared_instance, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), func_08A37DD0(game, 0u));
+    put(game, frame.at(0u), get_or_reset_shared_instance(game, 0u));
     return Holder_copy(game, self, frame.at(0u));
 }
 
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A380F0u, mRandom_destroy, Word, (Game &game, Ptr<mRandom> self))
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD16E0;
-        func_08A37DD0(game, 1u);
+        get_or_reset_shared_instance(game, 1u);
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
@@ -116,19 +116,19 @@ GT_FUNCTION(0x08A38128u, mRandom_destroy_and_free, Void, (Game &game, Ptr<mRando
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD16E0;
-        func_08A37DD0(game, 1u);
+        get_or_reset_shared_instance(game, 1u);
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
     free_memory(game, self);
 }
 
 // Stores two floats at +0x14 / +0x18, runs 0x08A38D28(self, 0) and keeps the float of 0x08A38BE0(self) at +0x2C.
-GT_FUNCTION(0x08A38F98u, func_08A38F98, Void, (Game &game, Ptr<Object_08A38BE0> self, float from, float second)) {
+GT_FUNCTION(0x08A38F98u, set_range, Void, (Game &game, Ptr<Object_08A38BE0> self, float from, float second)) {
     GT_FRAME(0x10u);
     self->f14 = from;
     self->f18 = second;
-    func_08A38D28(game, self, 0.0f);
-    self->f24.f8 = func_08A38BE0(game, self);
+    update_progress_time_estimate(game, self, 0.0f);
+    self->f24.f8 = get_progress_ratio(game, self);
 }
 
 // (out string, -, count, source pointer): for a positive count hands the source's virtual +0x54 float to 0x08A38D28 on
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A395B4u, mProgress_value, Word, (Game &game, u32 out, u32 object
         const u32 getter = object->f0->f54;
         low_word_before(game, getter);
         const float value = call_pointer(game, getter, {object}).f0;
-        func_08A38D28(game, target, value);
+        update_progress_time_estimate(game, target, value);
         return gt_core_holder_destroy(game, &holder);
     }
     GT_LOCAL(u32, holder, 0u);
@@ -164,48 +164,48 @@ GT_FUNCTION(0x08A395B4u, mProgress_value, Word, (Game &game, u32 out, u32 object
 GT_FUNCTION(0x08A3972Cu, mProgress_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     open_screen_364(game.rt, game.ctx, frame, self, text_08CAD378);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08A3948Cu);
-    func_08B87108(game, self, text_08CAD3C8, 0x08A392C8u);
-    func_08B878E8(game, self, text_08CAD3D4, 0x08A394CCu, 0x08A394CCu);
-    func_08B878E8(game, self, text_08CAD3DC, 0x08A395B4u, 0x08A395B4u);
-    func_08B87108(game, self, text_08CAD3E4, 0x08A3927Cu);
-    func_08B87108(game, self, text_08CAD3F0, 0x08A396A4u);
-    return func_08B87108(game, self, text_08CAD400, 0x08A39230u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A3948Cu);
+    register_native_method(game, self, text_08CAD3C8, 0x08A392C8u);
+    register_attribute(game, self, text_08CAD3D4, 0x08A394CCu, 0x08A394CCu);
+    register_attribute(game, self, text_08CAD3DC, 0x08A395B4u, 0x08A395B4u);
+    register_native_method(game, self, text_08CAD3E4, 0x08A3927Cu);
+    register_native_method(game, self, text_08CAD3F0, 0x08A396A4u);
+    return register_native_method(game, self, text_08CAD400, 0x08A39230u);
 }
 
 // Sets up the screen `self`: opens it with the name at 0x08CAD480, then registers its handlers.
 GT_FUNCTION(0x08A39FA4u, mPipe_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     open_screen_364(game.rt, game.ctx, frame, self, text_08CAD480);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08A39D6Cu);
-    func_08B87108(game, self, text_08CAD4B4, 0x08A39C4Cu);
-    func_08B87108(game, self, text_08CAD4BC, 0x08A3A1F8u);
-    func_08B87108(game, self, text_08CAD4C0, 0x08A3A0F0u);
-    return func_08B87108(game, self, text_08CAD4C4, 0x08A39B70u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A39D6Cu);
+    register_native_method(game, self, text_08CAD4B4, 0x08A39C4Cu);
+    register_native_method(game, self, text_08CAD4BC, 0x08A3A1F8u);
+    register_native_method(game, self, text_08CAD4C0, 0x08A3A0F0u);
+    return register_native_method(game, self, text_08CAD4C4, 0x08A39B70u);
 }
 
 // (self, flag): stores the flag byte at +0x2C and, if there is an object at +0x18, passes the flag on to it.
-GT_FUNCTION(0x08A3A4A0u, func_08A3A4A0, Void, (Game &game, Ptr<Object_08A3A4A0> self, u32 flag_word)) {
+GT_FUNCTION(0x08A3A4A0u, set_paused_2, Void, (Game &game, Ptr<Object_08A3A4A0> self, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08ABCBEC> object = self->f18;
     self->f2C = flag;
-    if (object != 0u) func_08ABCBEC(game, object, flag);
+    if (object != 0u) forward_flag_to_object(game, object, flag);
 }
 
 // (self, a, b, flag byte, scale): if +0x14 is set, updates the float at +0x28 through 0x08A3A4CC, then starts with it
 // (0x08ABC9D0, when above zero) or without it (0x08ABC990); the result goes to +0x18 and is returned.
-GT_FUNCTION(0x08A3A5BCu, func_08A3A5BC, Void, (Game &game, Ptr<mMusic> self, u32 first, u32 second, u32 raw_flag, float scale)) {
+GT_FUNCTION(0x08A3A5BCu, start_playback_with_params, Void, (Game &game, Ptr<mMusic> self, u32 first, u32 second, u32 raw_flag, float scale)) {
     const u32 flag = raw_flag & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<Object_08ABC92C> source = self->f14;
     if (source == 0u) return;
-    func_08A3A4CC(game, self, self->f28);
+    stop_playback_2(game, self, self->f28);
     const float value = self->f28;
     u32 result;
     if (0.0f < value) {
-        result = func_08ABC9D0(game, pointer_cast<Object_08ABC9D0>(self->f14), first, second, flag, value, scale);
+        result = forward_values_flag_and_floats(game, pointer_cast<Object_08ABC9D0>(self->f14), first, second, flag, value, scale);
     } else {
-        result = func_08ABC990(game, pointer_cast<Object_08ABC990>(self->f14), first, second, flag, scale);
+        result = forward_values_flag_and_scale(game, pointer_cast<Object_08ABC990>(self->f14), first, second, flag, scale);
     }
     self->f18 = result;
 }

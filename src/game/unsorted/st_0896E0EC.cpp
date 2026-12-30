@@ -125,7 +125,7 @@ using namespace st_0896E0EC;
 
 // Sends the event named at 0x08CA2B20 to the object (a0) with the values a1 and a2, when its two enable bits are set.
 // Returns the handler's result, or 1.
-GT_FUNCTION(0x0896F5ACu, func_0896F5AC, Word, (Game &game, Ptr<Object_0896F5AC> object, u32 first, u32 second)) {
+GT_FUNCTION(0x0896F5ACu, mWidget_send_event_if_enabled, Word, (Game &game, Ptr<Object_0896F5AC> object, u32 first, u32 second)) {
     Frame frame(game, 0x50u);
     if ((object->f60 & 4u) == 0u || (object->fE0 & 0x04000000u) == 0u) {
         return 1u;
@@ -138,9 +138,9 @@ GT_FUNCTION(0x0896F5ACu, func_0896F5AC, Word, (Game &game, Ptr<Object_0896F5AC> 
 GT_FUNCTION(0x0897006Cu, func_0897006C, Word, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_08809BB0_1> child, u32 sender)) {
     Frame frame(game, 0x50u);
     if (call_virtual(game, sender, 0x118u, {sender}).v0 == object && child != 0u) {
-        const Ptr<Object_08968668> found = func_089AAC8C(game, child);
-        if (found != 0u) func_089A4CBC(game, found);
-        func_08968B9C(game, child, object);
+        const Ptr<Object_08968668> found = find_topmost_flagged_element(game, child);
+        if (found != 0u) update_tooltip_label(game, found);
+        visit_tree_attachments_first(game, child, object);
     }
     if ((object->f60 & 4u) == 0u || (object->fE0 & 0x10000000u) == 0u) {
         return 0u;

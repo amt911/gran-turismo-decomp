@@ -44,17 +44,17 @@ void keyword_property(Game &game, u32 self, u32 parser, u32 keyword, u32 token, 
     if (order != 0u) return;
     const u32 text = frame.at(20u);
     put(game, text, kEmptyString);
-    func_08987A74(game, parser, text);
-    if (func_08987A74(game, parser, text) == token) apply(word(game, self + 12u), text);
-    func_0898682C(game, parser, 1u);
+    read_and_store_token(game, parser, text);
+    if (read_and_store_token(game, parser, text) == token) apply(word(game, self + 12u), text);
+    skip_brace_block(game, parser, 1u);
     release_string(game, word(game, text));
 }
 
 } // namespace
 
-// func_08988D50(this, parser): keyword_property for the keyword 0x08CA3968: a string (258) becomes the
+// Class_08CCD9D8_parse_text_property(this, parser): keyword_property for the keyword 0x08CA3968: a string (258) becomes the
 // target's (+0xC) text.
-GT_FUNCTION(0x08988D50u, func_08988D50, Void, (Game &game, Ptr<Object_08988D50> self, Ptr<Object_08970758_1> parser)) {
+GT_FUNCTION(0x08988D50u, Class_08CCD9D8_parse_text_property, Void, (Game &game, Ptr<Object_08988D50> self, Ptr<Object_08970758_1> parser)) {
     keyword_property(game, self, parser, text_08CA3968, 258u, [&](u32 target, u32 text) {
         String_assign(game, target, text);
     });

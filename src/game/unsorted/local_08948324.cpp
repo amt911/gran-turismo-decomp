@@ -72,7 +72,7 @@ void apply_band(Sides &sides, float half, float blend, Band which) {
 } // namespace
 
 // 0x08948324 (a0 = object): per-frame update; a1 is not read. Returns the accessor's answer in v0, as the original leaves it.
-GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
+GT_FUNCTION(0x08948324u, update_front_wheel_torques, Void, (Game &game, Ptr<Car> object)) {
     GT_FRAME(0x60u);
     const Ptr<CarState> state = object->state;
     const Ptr<Object_0893EB08> unit = address_of(object->record->f270);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
     const u32 mode = static_cast<u8>(static_cast<u8>(state->f5F9));
     state->f5F4 = 0.0f;
     const float target = mode == 3u ? float(state->throttle) : float(state->f534);
-    const float rate = func_08949128(game, object, target);
+    const float rate = apply_limiter_with_hysteresis(game, object, target);
     const float facing = static_cast<float>(static_cast<s16>(static_cast<u16>(u16(state->f58E))));
     float blend = g_08CF2EF4;
     float side = hot::psp_mul(rate, facing);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
     } else if (blend < -kOne) {
         blend = -kOne;
     }
-    const float curvature = func_08947BA4(game, object);
+    const float curvature = get_normalized_value_in_range(game, object);
     const float eased = curvature + hot::psp_mul(kOne - curvature, g_08CF2EF0);
     if (eased < blend) blend = eased;
 
@@ -110,17 +110,17 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
     const float dead_zone = std::bit_cast<float>(0x3E8E38E4u);
     bool inside[2] = {false, false};
     for (u32 i = 0u; i < 2u; ++i) {
-        const Ptr<Object_08948324_side_state> side_state = func_08955300(game, object, i);
+        const Ptr<Object_08948324_side_state> side_state = get_indexed_state_member(game, object, i);
         float sideways = side_state->f34;
         if (sideways < 0.0f) sideways = -sideways;
         inside[i] = sideways < dead_zone;  // a NaN is not inside
-        const Ptr<Object_08948324_same> same = func_08955300(game, object, i);
+        const Ptr<Object_08948324_same> same = get_indexed_state_member(game, object, i);
         const float limit = g_08CF2EEC;
         float slip = same->f98;
         if (slip < 0.0f) slip = -slip;
         float scaled = hot::psp_mul(hot::psp_mul(sideways, slip), drag);
         if (limit < scaled) scaled = limit;
-        func_08947C74(game, object, hot::psp_mul(scaled, scale));
+        add_to_level_capped(game, object, hot::psp_mul(scaled, scale));
     }
 
     const float spin = hot::psp_mul(unit->fA8[0u], std::bit_cast<float>(0x40C90FDBu));
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
     if (0.0f < blend) {
         // 0x08948560: blend above zero.
         const float bound = hot::psp_mul(g_08CF2EE8, g_08CF2EE4);
-        const float pressed = func_089481FC(game, object);
+        const float pressed = get_limited_lateral_acceleration(game, object);
         float position = hot::psp_mul(pressed, g_08CF2EE0);
         const float released = func_089564D8(game, object);
         position = position - hot::psp_mul(released, g_08CF2EDC);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
         // 0x089486C8: the lower clamp is -bound, the upper one bound (`f23` = bound).
         for (u32 i = 0u; i < 2u; ++i) {
             if (!inside[i]) {
-                const Ptr<Object_08948324_side_state_v2> side_state = func_08955300(game, object, i);
+                const Ptr<Object_08948324_side_state_v2> side_state = get_indexed_state_member(game, object, i);
                 const float ratio = side_state->f34;
                 const float factor = hot::psp_mul(distance, g_08CF2EA8) / ratio;
                 float scaled = hot::psp_mul(sides.value[i], factor);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
         }
         const float total = hot::psp_mul(scale, sides.sum[0] + sides.sum[1]);
         if (0.0f < total) {
-            const float shrink = func_08947C04(game, object, total) / total;
+            const float shrink = draw_from_stored_level(game, object, total) / total;
             sides.value[1] = hot::psp_mul(shrink, sides.value[1]);
             sides.sum[0] = hot::psp_mul(sides.sum[0], shrink);
             sides.value[0] = hot::psp_mul(shrink, sides.value[0]);
@@ -179,17 +179,17 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
             sides.value[0] = -sides.value[0];
             sides.value[1] = -sides.value[1];
         }
-        const Ptr<Object_08948324_first> first = func_08955300(game, object, 0u);
+        const Ptr<Object_08948324_first> first = get_indexed_state_member(game, object, 0u);
         const float first_sum = first->f9C + sides.value[0];
         first->f9C = first_sum;  // before the second call
-        const Ptr<Object_08948324_second> second = func_08955300(game, object, 1u);
+        const Ptr<Object_08948324_second> second = get_indexed_state_member(game, object, 1u);
         second->f9C += sides.value[1];
         return;  // v0 = `second`
     }
 
     // 0x08948894: blend at or below zero.
     const float bound = hot::psp_mul(g_08CF2EE8, g_08CF2ED4);
-    const float pressed = func_089481FC(game, object);
+    const float pressed = get_limited_lateral_acceleration(game, object);
     float position = hot::psp_mul(pressed, g_08CF2ED0);
     const float released = func_089564D8(game, object);
     position = position - hot::psp_mul(released, g_08CF2ECC);
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
     for (u32 i = 0u; i < 2u; ++i) {
         float value = sides.value[i];
         if (!inside[i]) {
-            const Ptr<Object_08948324_side_state_v3> side_state = func_08955300(game, object, i);
+            const Ptr<Object_08948324_side_state_v3> side_state = get_indexed_state_member(game, object, i);
             const float ratio = side_state->f34;
             float scaled = hot::psp_mul(value, hot::psp_mul(distance, g_08CF2EA8) / ratio);
             if (ratio < 0.0f) scaled = -scaled;
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
             }
         }
         if (static_cast<u8>(static_cast<u8>(state->f5F8)) == 0u) value = -value;
-        const Ptr<Object_08948324_side_state_v4> side_state = func_08955300(game, object, i);
+        const Ptr<Object_08948324_side_state_v4> side_state = get_indexed_state_member(game, object, i);
         side_state->f9C = value + side_state->f9C;
     }
 }

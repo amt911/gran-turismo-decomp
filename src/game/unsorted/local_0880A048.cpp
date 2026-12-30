@@ -84,7 +84,7 @@ GT_FUNCTION(0x0880BDC8u, mSceneFace_destroy, Word, (Game &game, Ptr<mSceneFace> 
     return store_vtables_and_release(game, self, 0xE8u, methods_08CBA148, methods_08CBA380, 0x0896BC0Cu);
 }
 
-GT_FUNCTION(0x089DA768u, func_089DA768, Float, (Game &game, Ptr<Object_089DA768> self, u32 index)) {
+GT_FUNCTION(0x089DA768u, get_part_fourth_float, Float, (Game &game, Ptr<Object_089DA768> self, u32 index)) {
     return lookup_float(game, self, index, 0x18u);
 }
 

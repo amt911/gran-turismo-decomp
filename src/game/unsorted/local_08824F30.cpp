@@ -49,7 +49,7 @@ GT_FUNCTION(0x08824F30u, mRaceOperator_holder_from_2, Word, (Game &game, Ptr<u32
 
 // When a1 >= 0 and 0x088D9F80 answers above a1 (signed) and the word at a0 + 0x14C is nonzero, tail-calls
 // 0x088F8D58(that word, a1); otherwise returns 0.
-GT_FUNCTION(0x088DA5F4u, func_088DA5F4, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 limit)) {
+GT_FUNCTION(0x088DA5F4u, find_selected_object_in_range, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 limit)) {
     GT_FRAME(0x10u);
     if (signed_of(limit) < 0) return 0u;
     const u32 result = func_088D9F80(game, self);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x088DA5F4u, func_088DA5F4, Word, (Game &game, Ptr<Object_08865F04_2
         const Ptr<Object_08865F04_2> target = word(game, self + 0x14Cu);
         if (target != 0u) {
             frame.close();
-            return func_088F8D58(game, target, limit);
+            return get_selected_slot_object(game, target, limit);
         }
     }
     return 0u;
@@ -65,20 +65,20 @@ GT_FUNCTION(0x088DA5F4u, func_088DA5F4, Word, (Game &game, Ptr<Object_08865F04_2
 
 // Calls 0x08A005C0(self, value); if value equals self->+0x120 it calls 0x0896A824(value, 1), 0x089663BC(self->+0x120, 1)
 // and tail-calls 0x089662F8(self->+0x120, 1); otherwise returns self->+0x120.
-GT_FUNCTION(0x0899261Cu, func_0899261C, Word, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_0899261C_1> value)) {
+GT_FUNCTION(0x0899261Cu, mScrolledWindow_request_child_layout, Word, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_0899261C_1> value)) {
     GT_FRAME(0x10u);
-    func_08A005C0(game, self, value);
+    mComposite_request_child_layout(game, self, value);
     const Ptr<Object_08808D54> current = self->f120;
     if (value != current) return current;
-    func_0896A824(game, pointer_cast<Object_08808D54>(value), 1u);
-    func_089663BC(game, self->f120, 1u);
+    Class_08C8B5E0_set_layout_and_flag_bits(game, pointer_cast<Object_08808D54>(value), 1u);
+    Class_08C8B5E0_set_guarded_bit_pair(game, self->f120, 1u);
     frame.close();
-    return func_089662F8(game, self->f120, 1u);
+    return Class_08C8B5E0_set_flag_bits_seven_nine(game, self->f120, 1u);
 }
 
 // The point (s, t) of a 2D quad, written to a0: by s (f12) along the edges from corner 0 to 1 and from corner 3 to 2,
 // then by t (f13) between those two points. a1 = the four corners, x and y each.
-GT_FUNCTION(0x089A900Cu, func_089A900C, Void, (Game &game, u32 result, u32 corners, float s, float t)) {
+GT_FUNCTION(0x089A900Cu, interpolate_quad_point_2d, Void, (Game &game, u32 result, u32 corners, float s, float t)) {
     vfpu::move_to(game.ctx, bits_of(s), 0x03u);
     vfpu::load_scalar(game.rt, game.ctx, 0x01u, corners);
     vfpu::load_scalar(game.rt, game.ctx, 0x21u, corners + 4u);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089A900Cu, func_089A900C, Void, (Game &game, u32 result, u32 corne
 
 // Walks the box list at self+0x3C..0x40 back to its last 16-byte entry. When that box has a positive
 // x extent and then a positive y extent, copies it to dest (four floats, when dest is not the box itself) and returns 1; else 0.
-GT_FUNCTION(0x08A15534u, func_08A15534, Word, (Game &game, Ptr<Object_08A15534> self, Ptr<Vector4> dest)) {
+GT_FUNCTION(0x08A15534u, get_last_nonempty_box, Word, (Game &game, Ptr<Object_08A15534> self, Ptr<Vector4> dest)) {
     const Ptr<Object_08C15F9C> first = self->f3C.f0;
     const u32 last = self->f3C.f4;
     const Ptr<Vector4> box = last - 0x10u;
@@ -123,12 +123,12 @@ GT_FUNCTION(0x08A15534u, func_08A15534, Word, (Game &game, Ptr<Object_08A15534> 
 
 // Looks up 0x08ADB278(a0, 0x08C90EA4); while a1 is set and the found record's word +0x198 stays positive, calls
 // 0x08AD96D8(a0, 0.0f) repeatedly.
-GT_FUNCTION(0x08ADC27Cu, func_08ADC27C, Void, (Game &game, u32 object, u32 nonzero)) {
+GT_FUNCTION(0x08ADC27Cu, update_while_record_busy, Void, (Game &game, u32 object, u32 nonzero)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADC27C_found> found = func_08ADB278(game, object, text_08C90EA4);
+    const Ptr<Object_08ADC27C_found> found = get_live_record(game, object, text_08C90EA4);
     if (found == 0u) return;
     while (nonzero != 0u && static_cast<s32>(found->f198) > 0) {
-        func_08AD96D8(game, 0.0f);
+        apply_changes_and_update_submodules(game, 0.0f);
     }
 }
 

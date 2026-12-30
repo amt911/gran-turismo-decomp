@@ -15,7 +15,7 @@ using namespace structured;
 
 // Updates the owner's two 0x50-byte records at +0x128 / +0x178 (halfword and mode at +0/+2, 64-bit key at +8/+0xC, 16-word
 // payload t1 at +0x10) from (a1, a2, a3, t0, t1); t0 = -1 does nothing. The tail call unlocks the mutex at owner+0x1C8.
-GT_FUNCTION(0x088E4C28u, func_088E4C28, Void, (Game &game, Ptr<Object_088DE24C_2> owner_holder, u32 half, u32 low, u32 high, u32 mode, Ptr<u32> payload)) {
+GT_FUNCTION(0x088E4C28u, submit_best_record, Void, (Game &game, Ptr<Object_088DE24C_2> owner_holder, u32 half, u32 low, u32 high, u32 mode, Ptr<u32> payload)) {
     Frame frame(game, 0x20u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
 
@@ -69,10 +69,10 @@ GT_FUNCTION(0x088E4C28u, func_088E4C28, Void, (Game &game, Ptr<Object_088DE24C_2
 
 // Sends the state of the object at word(a0) (records at +0x548, +0x54C, +0x550) to the command channel at +0xAC through
 // 0x088EF438 / 0x088EF430, with a1 as a final signed value, and flushes it with 0x088EF440.
-GT_FUNCTION(0x088E6E14u, func_088E6E14, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 value)) {
+GT_FUNCTION(0x088E6E14u, send_state_to_channel, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 value)) {
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    func_088E6D90(game, self, 0xFFFFFFFFu);
+    get_record_double_word(game, self, 0xFFFFFFFFu);
     func_088EF438(game);
     const u32 manager = func_08B0979C(game);
     func_08B09974(game, manager);

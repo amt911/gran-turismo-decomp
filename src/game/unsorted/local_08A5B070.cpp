@@ -19,7 +19,7 @@ u32 object_of(Game &game, u32 reference, u32 name) {
 
 } // namespace
 
-GT_FUNCTION(0x08A5B070u, func_08A5B070, Word, (Game &game, Ptr<stArray> source, Ptr<Object_08A5B070_1> destination, Ptr<u32> argument_value)) {
+GT_FUNCTION(0x08A5B070u, stArray_assign_from_value, Word, (Game &game, Ptr<stArray> source, Ptr<Object_08A5B070_1> destination, Ptr<u32> argument_value)) {
     u32 result = 0u;
     constexpr u32 kArgumentName = text_08CAFB14;
     constexpr u32 kBufferName = text_08CAFB04;

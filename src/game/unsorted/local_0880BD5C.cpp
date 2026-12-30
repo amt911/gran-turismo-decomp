@@ -55,19 +55,19 @@ void report_holder(Game &game, u32 out, u32 object_holder, u32 slot, Report repo
 
 } // namespace
 
-GT_FUNCTION(0x0880BD5Cu, func_0880BD5C, Word, (Game &game, Ptr<Object_0880BD5C> self)) {
+GT_FUNCTION(0x0880BD5Cu, mSceneFace_destroy_2, Word, (Game &game, Ptr<Object_0880BD5C> self)) {
     return release_held_then_base(game, self, methods_08CBA148, 0xE8u, methods_08CBA380, 0x0896BC0Cu);
 }
 
 // 0x08AA22BC (a0 = out, holder = a holder): slot 0x54 of the holder's object answers a float, reported through
 // 0x08A87EEC and handed to out by 0x08A76ABC; v0 = out.
-GT_FUNCTION(0x08AA22BCu, func_08AA22BC, Void, (Game &game, u32 out, u32 holder)) {
+GT_FUNCTION(0x08AA22BCu, assign_float_from_holder, Void, (Game &game, u32 out, u32 holder)) {
     report_holder(game, out, holder, 0x54u, Report::Float, text_08CB2B50, 0x08A76ABCu);
 }
 
 // 0x08AA2494 (a0 = out, holder = a holder): slot 0x3C answers a word, reported through 0x08A85B1C and handed to out by
 // 0x08A76ABC; v0 = out.
-GT_FUNCTION(0x08AA2494u, func_08AA2494, Void, (Game &game, u32 out, Ptr<Object_08A85890_1> holder)) {
+GT_FUNCTION(0x08AA2494u, assign_integer_from_holder, Void, (Game &game, u32 out, Ptr<Object_08A85890_1> holder)) {
     report_holder(game, out, holder, 0x3Cu, Report::Word, text_08CB2B50, 0x08A76ABCu);
 }
 

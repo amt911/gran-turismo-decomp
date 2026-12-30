@@ -36,7 +36,7 @@ using namespace st_08AE4994;
 
 // Walks the global list for nodes with the object's type and offers each of their children, with `value`, to 0x08AE8684.
 // Returns 1 as soon as one child accepts it, 0 otherwise. a0 = object, a1 = value.
-GT_FUNCTION(0x08AE4994u, func_08AE4994, Word, (Game &game, Ptr<Object_08AE3678> object, u32 value)) {
+GT_FUNCTION(0x08AE4994u, has_voice_with_key, Word, (Game &game, Ptr<Object_08AE3678> object, u32 value)) {
     GT_FRAME(0x20u);
     const u32 head = g_08D40938;
     const s32 type = object->f10->f10->f12;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08AE4994u, func_08AE4994, Word, (Game &game, Ptr<Object_08AE3678> 
         if (node->f10->f12 != type) continue;
         for (Ptr<Object_08AE4994_child> child = node_or_end_112(game, node->f18); child != 0u;
              child = node_or_end_112(game, child->f4)) {
-            if ((func_08AE8684(game, static_cast<u32>(child->f1A), value) & 1u) != 0u) {
+            if ((find_key_status(game, static_cast<u32>(child->f1A), value) & 1u) != 0u) {
                 return 1u;
             }
         }
@@ -54,19 +54,19 @@ GT_FUNCTION(0x08AE4994u, func_08AE4994, Word, (Game &game, Ptr<Object_08AE3678> 
 
 // Gets a value from 0x08AE4A7C and sends the object (a0) the three-word block {2, value, 1} when a3 is non-zero,
 // {4, value, 0} otherwise.
-GT_FUNCTION(0x08AE4AFCu, func_08AE4AFC, Void, (Game &game, Ptr<Object_08AE3158> object, Ptr<Object_08AE3678> message, u32 a2, u32 enabled)) {
+GT_FUNCTION(0x08AE4AFCu, send_value_to_owner_voices, Void, (Game &game, Ptr<Object_08AE3158> object, Ptr<Object_08AE3678> message, u32 a2, u32 enabled)) {
     GT_FRAME(0x30u);
     const u32 value = func_08AE4A7C(game, object, message, a2);
     const u32 type = enabled != 0u ? 2u : 4u;
     put(game, frame.at(0u), type);
     put(game, frame.at(4u), value);
     put(game, frame.at(8u), enabled != 0u ? 1u : 0u);
-    func_08AE39C4(game, object, frame.at(0u));
+    send_command_8_to_owner_voices(game, object, frame.at(0u));
 }
 
 // Sends a note command for one channel of the object (a1): a2 = channel, a3 = payload, dropped when the second query is 0.
 // A channel set in the mask at +0x58 with no payload sends nothing; one set in +0x56 sends a 0xA marker first.
-GT_FUNCTION(0x08AE577Cu, func_08AE577C, Void, (Game &game, u32, Ptr<Object_08AE3678> object, u32 channel, u32 payload)) {
+GT_FUNCTION(0x08AE577Cu, send_channel_note_command, Void, (Game &game, u32, Ptr<Object_08AE3678> object, u32 channel, u32 payload)) {
     GT_FRAME(0x60u);
     const u32 first = call_pointer(game, object->f34, {object, object, channel, payload}).v0;
     const u32 second = call_pointer(game, object->f34, {object}).v0;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08AE577Cu, func_08AE577C, Void, (Game &game, u32, Ptr<Object_08AE3
     if (((u32(object->f56) >> (channel & 31u)) & 1u) != 0u) {
         put(game, frame.at(0u), 0xAu);
         put(game, frame.at(4u), channel);
-        func_08AE85E8(game, static_cast<u32>(object->f1A), frame.at(0u));
+        dispatch_record_message(game, static_cast<u32>(object->f1A), frame.at(0u));
     }
     const u32 packed = (channel << 24) | first;
     const u32 opcode = payload != 0u ? 5u : 6u;
@@ -90,11 +90,11 @@ GT_FUNCTION(0x08AE577Cu, func_08AE577C, Void, (Game &game, u32, Ptr<Object_08AE3
         put(game, frame.at(8u), 0u);
     }
     put(game, frame.at(4u), packed);
-    func_08AE85E8(game, static_cast<u32>(object->f1A), frame.at(0u));
+    dispatch_record_message(game, static_cast<u32>(object->f1A), frame.at(0u));
 }
 
 // Queries the object (a0) twice through its method at +0x34 and sends it the command {0xD, a1, 5, second answer}.
-GT_FUNCTION(0x08AE5BFCu, func_08AE5BFC, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value)) {
+GT_FUNCTION(0x08AE5BFCu, send_command_13_mode_5, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value)) {
     GT_FRAME(0x50u);
     call_pointer(game, object->f34, {object, value});
     const u32 answer = call_pointer(game, object->f34, {object}).v0;
@@ -103,13 +103,13 @@ GT_FUNCTION(0x08AE5BFCu, func_08AE5BFC, Void, (Game &game, Ptr<Object_08AE3678> 
     put(game, frame.at(4u), value);
     put(game, frame.at(8u), 5u);
     put(game, frame.at(0xCu), answer);
-    func_08AE85E8(game, id, frame.at(0u));
+    dispatch_record_message(game, id, frame.at(0u));
 }
 
 // Reads one event from the stream (a0, read function at +0x34): tag, 7-bit-group length and up to 256 data bytes.
 // Tag 0x2F sets the end flag (+0x55) and returns 1; tag 0x51 stores the 3-byte tempo / the half at +0x3E at +0x50 and
 // returns the tempo; other tags return the first data byte.
-GT_FUNCTION(0x08AE5C60u, func_08AE5C60, Void, (Game &game, Ptr<Object_08AE3678> stream, u32 operand)) {
+GT_FUNCTION(0x08AE5C60u, read_stream_event, Void, (Game &game, Ptr<Object_08AE3678> stream, u32 operand)) {
     GT_FRAME(0x120u);
     const u32 tag = call_pointer(game, stream->f34, {stream, operand}).v0;
     u32 length = 0u;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08AE5C60u, func_08AE5C60, Void, (Game &game, Ptr<Object_08AE3678> 
 
 // Stops the voices of the matching groups in the chain at a0+0x1C. a1 = query {kind, key, release}: the group's word +8
 // (shifted by 24 unless kind is 6) must equal key; with release set each voice is also freed and its slot set to -1.
-GT_FUNCTION(0x08AE7E28u, func_08AE7E28, Word, (Game &game, Ptr<Object_08AE7E28> self, Ptr<Object_08AE7E28_1> query, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE7E28u, stop_matching_group_voices, Word, (Game &game, Ptr<Object_08AE7E28> self, Ptr<Object_08AE7E28_1> query, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x20u);
     Ptr<Object_08AE7E28_candidate> candidate = self->f1C;
     const u32 shift = query->f0 == 6u ? 0u : 0x18u;
@@ -149,9 +149,9 @@ GT_FUNCTION(0x08AE7E28u, func_08AE7E28, Word, (Game &game, Ptr<Object_08AE7E28> 
                 const Ptr<s16> slot = address_of(node->f38[i]);
                 const s32 voice = *slot;
                 if (voice < 0) continue;
-                func_08AEF874(game, static_cast<u32>(voice), 2u, 0u, 0u);
+                dispatch_channel_event(game, static_cast<u32>(voice), 2u, 0u, 0u);
                 if (release != 0u) {
-                    func_08AEF1A8(game, static_cast<u32>(*slot));
+                    clear_entry_flag(game, static_cast<u32>(*slot));
                     *slot = 0xFFFFu;
                 }
             }
@@ -164,15 +164,15 @@ GT_FUNCTION(0x08AE7E28u, func_08AE7E28, Word, (Game &game, Ptr<Object_08AE7E28> 
 
 // Sends a 32-bit value (from 0x08ADC094 for the object's kind and record+8) as two halves to every voice of the groups
 // whose word +8 equals record+4. a0 = object, a1 = record. Bracketed by 0x08ADC1CC / 0x08ADC230.
-GT_FUNCTION(0x08AE8204u, func_08AE8204, Word, (Game &game, Ptr<Object_08AE8204> self, Ptr<Object_08AE8204_1> record)) {
+GT_FUNCTION(0x08AE8204u, send_value_to_group_voices, Word, (Game &game, Ptr<Object_08AE8204> self, Ptr<Object_08AE8204_1> record)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     const u32 span = record->f8;
     const u32 group = record->f4;
     const u32 kind = static_cast<u32>(self->f10->f12);
-    if ((result = func_08ADC1CC(game, kind)) == 0u) return result;
+    if ((result = try_add_record_reference(game, kind)) == 0u) return result;
     const u32 handle =
-        func_08ADC094(game, static_cast<u32>(self->f10->f12), span);
+        get_table_word_2(game, static_cast<u32>(self->f10->f12), span);
     u32 candidate = self->f1C;
     Ptr<Object_08AE8204_node> node = node_or_end_112(game, candidate);
     while (node != 0u) {
@@ -180,19 +180,19 @@ GT_FUNCTION(0x08AE8204u, func_08AE8204, Word, (Game &game, Ptr<Object_08AE8204> 
             for (s32 i = 0; i < node->f36; ++i) {
                 const s32 voice = node->f38[i];
                 if (voice >= 0) {
-                    func_08AEF874(game, static_cast<u32>(voice), 7u, handle >> 16, handle & 0xFFFFu);
+                    dispatch_channel_event(game, static_cast<u32>(voice), 7u, handle >> 16, handle & 0xFFFFu);
                 }
             }
         }
         candidate = node->f4;
         node = node_or_end_112(game, candidate);
     }
-    return func_08ADC230(game, kind);
+    return release_record_reference(game, kind);
 }
 
 // Sets or clears flag 4 of the word at a0+0xC according to the word at a1+4; when that changes it, sends command 6 with
 // that word to every voice of the groups chained at a0+0x1C.
-GT_FUNCTION(0x08AE850Cu, func_08AE850C, Word, (Game &game, Ptr<Object_08AE850C> object, Ptr<Object_08AE850C_1> record, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE850Cu, set_flag_and_notify_voices_2, Word, (Game &game, Ptr<Object_08AE850C> object, Ptr<Object_08AE850C_1> record, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08AEDBF8_1> enabled = record->f4;
     const u32 old_flags = object->fC;
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08AE850Cu, func_08AE850C, Word, (Game &game, Ptr<Object_08AE850C> 
     while (node != 0u) {
         for (s32 i = 0; i < node->f36; ++i) {
             const s32 voice = node->f38[i];
-            if (voice >= 0) func_08AEF874(game, static_cast<u32>(voice), 6u, enabled, 0u);
+            if (voice >= 0) dispatch_channel_event(game, static_cast<u32>(voice), 6u, enabled, 0u);
         }
         candidate = node->f4;
         node = node_or_end_112(game, candidate);
@@ -217,9 +217,9 @@ GT_FUNCTION(0x08AE850Cu, func_08AE850C, Word, (Game &game, Ptr<Object_08AE850C> 
 // Formats into a local buffer with 0x08AEA178(a0, ...) and stores through a1 (if not null) the value of that text:
 // a3 when empty, 0x08B77BFC(text) when it is only signs, dots and class-4 characters, else 0x08AEA0F0(a2, text, a3).
 // Returns what 0x08AEA178 returned.
-GT_FUNCTION(0x08AEA27Cu, func_08AEA27C, Word, (Game &game, Ptr<s8> source, Ptr<Object_08AEA27C_1> out, Ptr<u32> table, u32 fallback)) {
+GT_FUNCTION(0x08AEA27Cu, parse_number_or_name, Word, (Game &game, Ptr<s8> source, Ptr<Object_08AEA27C_1> out, Ptr<u32> table, u32 fallback)) {
     GT_FRAME(0x40u);
-    const u32 length = func_08AEA178(game, source, frame.at(0u), 0x20u, table_08C91D1C);
+    const u32 length = copy_token_or_default(game, source, frame.at(0u), 0x20u, table_08C91D1C);
     u32 byte = u8_at(game, frame.at(0u));
     if (byte == 0u) {
         if (out != 0u) out->f0 = fallback;
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08AEA27Cu, func_08AEA27C, Word, (Game &game, Ptr<s8> source, Ptr<O
         ++cursor;
         if ((letter_class & 4u) == 0u && letter != '-' && letter != '+' && letter != '.') {
             if (out != 0u) {
-                const u32 parsed = func_08AEA0F0(game, table, frame.at(0u), fallback);
+                const u32 parsed = find_string_index(game, table, frame.at(0u), fallback);
                 out->f0 = parsed;
             }
             return length;
@@ -248,10 +248,10 @@ GT_FUNCTION(0x08AEA27Cu, func_08AEA27C, Word, (Game &game, Ptr<s8> source, Ptr<O
 
 // Takes a slot from platform::atrac_get_atrac_id for the object (a0) by its code at +0x30 (0x1000 or 0x1001) while that code's count is
 // below its limit, stores it at +0x34 and counts it under the semaphore. Returns 1 if it did, else 0.
-GT_FUNCTION(0x08AEC6F8u, func_08AEC6F8, Word, (Game &game, Ptr<Object_08AEC6F8> self)) {
+GT_FUNCTION(0x08AEC6F8u, acquire_atrac_id, Word, (Game &game, Ptr<Object_08AEC6F8> self)) {
     const Ptr<Object_08AEC6F8_pool> pool = pointer_cast<Object_08AEC6F8_pool>(&g_08D41AD0);
     GT_FRAME(0x10u);
-    func_08AEC800(game, self);
+    release_atrac_id_2(game, self);
     const s32 code = self->f30;
     bool available = false;
     if (code == 0x1000) {
@@ -280,7 +280,7 @@ GT_FUNCTION(0x08AEC6F8u, func_08AEC6F8, Word, (Game &game, Ptr<Object_08AEC6F8> 
 
 // Consumes a1 words of the ring buffer a0: adds a1 to the 64-bit total at +0x60A8, advances the position at +0x2094 by
 // a1 * 4 modulo the size at +0x2098 and, under the semaphore at +0x1C, takes a1 * 4 off the fill count at +0x209C.
-GT_FUNCTION(0x08AED010u, func_08AED010, Void, (Game &game, Ptr<Object_08AECF9C> self, u32 amount)) {
+GT_FUNCTION(0x08AED010u, consume_ring_words, Void, (Game &game, Ptr<Object_08AECF9C> self, u32 amount)) {
     GT_FRAME(0x10u);
     const u32 bytes = amount * 4u;
     const u32 position = self->f2094 + bytes;

@@ -36,7 +36,7 @@ u32 build_entry(Game &game, u32 out, u32 key, u32 seed, u32 temporary, u32 resul
 
 // Lookup-or-create of the entry for `key` in `map`, stored in the holder `out`. The key word at 0x08CF6F08 builds from the
 // node at map+0x38 directly; the one at 0x08CF6F14 is never created.
-GT_FUNCTION(0x08A92588u, func_08A92588, Word, (Game &game, Ptr<Object_089675A0> map, Ptr<Object_08A92588_1> out, Ptr<u32> key)) {
+GT_FUNCTION(0x08A92588u, hClass_find_or_create_entry, Word, (Game &game, Ptr<Object_089675A0> map, Ptr<Object_08A92588_1> out, Ptr<u32> key)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_8, 8u);
@@ -64,24 +64,24 @@ GT_FUNCTION(0x08A92588u, func_08A92588, Word, (Game &game, Ptr<Object_089675A0> 
         local_0 = node;
         build_entry(game, out, key, address_of(local_0), frame.at(4u), address_of(local_8));
     }
-    return func_08A7BEBC(game, pointer_cast<Object_08808D54>(map), key, out);
+    return store_cache_entry_locked(game, pointer_cast<Object_08808D54>(map), key, out);
 }
 
 // Tears down the arena unless it is the main one: frees its chains, tables and buffers, runs its callback and frees the data
 // of the flagged records, then ends in 0x08B7ADCC on the record chain.
-GT_FUNCTION(0x08B7AE14u, func_08B7AE14, Void, (Game &game, Ptr<Object_08B35E30> arena)) {
+GT_FUNCTION(0x08B7AE14u, destroy_arena, Void, (Game &game, Ptr<Object_08B35E30> arena)) {
     GT_FRAME(0x20u);
     if (g_08CE0E60 == arena) return;
     const Ptr<Object_08B7AE14_block> block = arena->f40;
     if (block != 0u) {
         block->f4 = arena->f44;
         block->f8 = 1u << (arena->f44 & 31u);
-        func_08B82318(game, arena, pointer_cast<Object_08B82318_1>(block));
+        free_block_2(game, arena, pointer_cast<Object_08B82318_1>(block));
     }
     Ptr<Object_08B81630_1> node = arena->f48;
     while (node != 0u) {
         const Ptr<Object_08B81630_1> next = node->f0;
-        func_08B82318(game, arena, pointer_cast<Object_08B82318_1>(node));
+        free_block_2(game, arena, pointer_cast<Object_08B82318_1>(node));
         node = next;
     }
     Ptr<Object_08B7AE14_table> table = arena->f4C;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08B7AE14u, func_08B7AE14, Void, (Game &game, Ptr<Object_08B35E30> 
     const u32 head = arena->f25C.f0;
     if (head == 0u) return;
     frame.close();
-    func_08B7ADCC(game, arena, head);
+    apply_to_chain_in_reverse(game, arena, head);
 }
 
 } // namespace gt::game

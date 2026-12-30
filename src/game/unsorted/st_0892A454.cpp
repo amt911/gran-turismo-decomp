@@ -14,7 +14,7 @@ using namespace structured;
 
 // When self+0xB0 and self+0xB4 are both -1 returns -1; otherwise fills a stack record from that pair through
 // 0x089363FC and 0x08936584 and returns the record's byte at +2.
-GT_FUNCTION(0x089333A0u, func_089333A0, Word, (Game &game, Ptr<Object_089333A0> self)) {
+GT_FUNCTION(0x089333A0u, get_record_third_byte, Word, (Game &game, Ptr<Object_089333A0> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0880D054_2, local_0, 0u);
     const u32 field_b0 = self->fB0;
@@ -24,13 +24,13 @@ GT_FUNCTION(0x089333A0u, func_089333A0, Word, (Game &game, Ptr<Object_089333A0> 
     const Ptr<Object_089364AC> handle = SpecDB_instance(game);
     const u32 low = self->fB0;  // both read again after the call
     const u32 high = self->fB4;
-    func_08936584(game, handle, 0u, low, high, &local_0);
+    load_record_by_key(game, handle, 0u, low, high, &local_0);
     return local_0.f0[2];
 }
 
 // Fills the object a0 from the records of the 64-bit id (a2, a3) and of the id that first record names. Answers 0 when a
 // lookup fails or one of the pairs at +0x18..+0x60 is all ones, else whether 0x0892ED70 accepts the object.
-GT_FUNCTION(0x08935640u, func_08935640, Word, (Game &game, Ptr<Object_0892C9F0> object, u32, u32 id_low, u32 id_high)) {
+GT_FUNCTION(0x08935640u, load_setup_from_car_id, Word, (Game &game, Ptr<Object_0892C9F0> object, u32, u32 id_low, u32 id_high)) {
     // {offset in the object, offset in the second record}, in the order they are stored.
     static constexpr u32 kFields[][2] = {
         {0x1Cu, 0x04u}, {0x20u, 0x08u}, {0x24u, 0x0Cu}, {0x28u, 0x28u}, {0x2Cu, 0x2Cu}, {0x30u, 0x58u},
@@ -53,21 +53,21 @@ GT_FUNCTION(0x08935640u, func_08935640, Word, (Game &game, Ptr<Object_0892C9F0> 
     put(game, saved_high, id_high);
 
     const Ptr<Object_089364AC> holder = SpecDB_instance(game);
-    if (func_089368DC(game, holder, 0u, word(game, saved_low), word(game, saved_high)) == 0u) {
+    if (has_key_for_ids(game, holder, 0u, word(game, saved_low), word(game, saved_high)) == 0u) {
         return 0u;
     }
     const Ptr<Object_089364AC> second_holder = SpecDB_instance(game);
-    func_08936584(game, second_holder, 0u, word(game, saved_low), word(game, saved_high), first_record);
+    load_record_by_key(game, second_holder, 0u, word(game, saved_low), word(game, saved_high), first_record);
     if (word(game, first_record + 8u) == 0xFFFFFFFFu && word(game, first_record + 0xCu) == 0xFFFFFFFFu) {
         return 0u;
     }
     const Ptr<Object_089364AC> third_holder = SpecDB_instance(game);
-    if (func_089368DC(game, third_holder, 0u, word(game, first_record + 8u), word(game, first_record + 0xCu)) == 0u) {
+    if (has_key_for_ids(game, third_holder, 0u, word(game, first_record + 8u), word(game, first_record + 0xCu)) == 0u) {
         return 0u;
     }
     const Ptr<Object_089364AC> fourth_holder = SpecDB_instance(game);
-    func_08936584(game, fourth_holder, 0u, word(game, first_record + 8u), word(game, first_record + 0xCu), second_record);
-    func_089322CC(game, object);
+    load_record_by_key(game, fourth_holder, 0u, word(game, first_record + 8u), word(game, first_record + 0xCu), second_record);
+    reset_car_setup(game, object);
 
     // The original stages these pairs of the second record in its frame, where the later calls still see them.
     static constexpr u32 kStaged[] = {0x38u, 0x30u, 0x70u, 0x78u, 0x80u};
@@ -98,10 +98,10 @@ GT_FUNCTION(0x08935640u, func_08935640, Word, (Game &game, Ptr<Object_0892C9F0> 
     put8(game, object + 0x10u, 0u);
     u32 accepted;
     if (extra_low != 0xFFFFFFFFu || extra_high != 0xFFFFFFFFu) {
-        func_089354CC(game, object, 0u, extra_low, extra_high);
-        accepted = func_0892ED70(game, object);
+        load_record_into_settings(game, object, 0u, extra_low, extra_high);
+        accepted = load_gear_ratios(game, object);
     } else {
-        accepted = func_0892ED70(game, object);
+        accepted = load_gear_ratios(game, object);
     }
     return accepted != 0u ? 1u : 0u;
 }

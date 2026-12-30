@@ -16,13 +16,13 @@ using namespace structured;
 
 // istream::ignore(stream, count, delimiter): skips up to `count` characters of the stream buffer, consuming the delimiter.
 // A count of 0x7FFFFFFF means no limit; a delimiter of -1 goes to the overload at 0x08B649D4. Returns the stream.
-GT_FUNCTION(0x08B5FE68u, func_08B5FE68, Word, (Game &game, Ptr<Object_08B5FE68> stream, u32 count_argument, u32 delimiter)) {
+GT_FUNCTION(0x08B5FE68u, ignore_until_delimiter, Word, (Game &game, Ptr<Object_08B5FE68> stream, u32 count_argument, u32 delimiter)) {
     constexpr u32 kEof = 0xFFFFFFFFu;
     constexpr u32 kNoLimit = 0x7FFFFFFFu;
     const s32 limit = signed_of(count_argument);
     GT_FRAME(0x30u);
     if (delimiter == kEof) {
-        const u32 answer = func_08B649D4(game, stream, count_argument);
+        const u32 answer = ignore_characters(game, stream, count_argument);
         return answer;
     }
     stream->f4 = 0u;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B5FE68u, func_08B5FE68, Word, (Game &game, Ptr<Object_08B5FE68> 
                 gcount = stream->f4;
                 continue;
             }
-            const u32 found = func_08B79998(game, address_of(start->f0), delimiter_byte, chunk);
+            const u32 found = find_byte_in_memory(game, address_of(start->f0), delimiter_byte, chunk);
             const Ptr<Object_08B5FE68_next> window = buffer->f8;
             if (found != 0u) chunk = found - window;
             gcount = stream->f4 + chunk;
@@ -107,13 +107,13 @@ GT_FUNCTION(0x08B5FE68u, func_08B5FE68, Word, (Game &game, Ptr<Object_08B5FE68> 
 }
 
 // Calls 0x08B61664 on the object, then, with its own frame closed, 0x08B61484 on the result with the buffer and count.
-GT_FUNCTION(0x08B617A8u, func_08B617A8, Word, (Game &game, Ptr<Object_08B61674> object, u32 buffer, u32 count)) {
+GT_FUNCTION(0x08B617A8u, write_to_stream_3, Word, (Game &game, Ptr<Object_08B61674> object, u32 buffer, u32 count)) {
     u32 stream;
     {
         GT_FRAME(0x10u);
         stream = func_08B61664(game, pointer_cast<Object_08B61664>(object));
     }
-    return func_08B61484(game, stream, buffer, count);
+    return write_all_bytes(game, stream, buffer, count);
 }
 
 } // namespace gt::game

@@ -31,7 +31,7 @@ void copy_record(Game &game, u32 destination, u32 source) {
 } // namespace
 
 // Builds the per-id race state, event records and list descriptors for a course; arguments are the owner, course, id list and count.
-GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_08861CB0_1> course, Ptr<u16> ids, u32 count_argument)) {
+GT_FUNCTION(0x0888DD84u, Class_08CC1B78_update_race_states, Word, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_08861CB0_1> course, Ptr<u16> ids, u32 count_argument)) {
     GT_FRAME(0x2E0u);
     GT_LOCAL(Object_088D1D90, local_0, 0u);
     GT_LOCAL(Object_0888B24C_3, local_C, 0xCu);
@@ -51,23 +51,23 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> 
     Ptr<u16> cursor = ids;
     for (s32 done = 0; done != count; ++done, ++cursor) {
         const u32 id = *cursor;
-        const Ptr<u8> record = func_088DA788(game, world(), id);
+        const Ptr<u8> record = get_slot_subobject(game, world(), id);
         copy_record(game, record_copy, record);
         Ptr<Object_0888A878> element = 0u;   // s2
 
-        const bool early = func_088DD0E4(game, world(), id) != 0u ||
-                           func_088DC858(game, world(), id) != 0u;
+        const bool early = is_entry_value_below_minus_one(game, world(), id) != 0u ||
+                           get_entry_control_type(game, world(), id) != 0u;
         if (!early) {
             local_0.f4 = copy_word(0x70u);
             local_0.f8 = copy_word(0x14u);
             local_0.f0 = id;
-            const u32 lookup = func_088D2774(game, word(game, frame.at(0x290u)), &local_0);
+            const u32 lookup = get_extra_input_step(game, word(game, frame.at(0x290u)), &local_0);
             put(game, frame.at(0xF0u), lookup);   // the delay slot of the state test: always stored
             if (self->f1C == 1u)
-                func_088D2808(game, word(game, frame.at(0x290u)), world(), pointer_cast<Object_088D2808_2>(&local_0), copy_word(0x7Cu));
+                store_entry_with_sector_values(game, word(game, frame.at(0x290u)), world(), pointer_cast<Object_088D2808_2>(&local_0), copy_word(0x7Cu));
 
             if (self->f34 != 0u && static_cast<s32>(copy_word(0x14u)) >= 2) {
-                const u32 driver = func_088DCD28(game, world(), id);
+                const u32 driver = get_entry_vehicle(game, world(), id);
                 const float scale = call_virtual(game, driver, 0x1Cu, {driver}).f0;
                 const Ptr<Object_08861538_1> base = self->f34;
                 const Ptr<Object_0888A878> slot = address_of(base->fD78[id]);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> 
                 slot->f24 = 0u;
                 slot->f20 = copy_word(0x78u);
                 const u32 position = copy_word(0x30u);
-                const u32 sample = func_088D09A8(game, record_copy, position);
+                const u32 sample = get_entry_difference(game, record_copy, position);
                 const float scaled = psp_mul(scale, float_of(0x40666666u));
                 const u32 quantised = static_cast<u32>(static_cast<s32>(static_cast<s16>(truncated_word(scaled))));
                 const u32 flag = element->f11;
@@ -99,9 +99,9 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> 
                         write_back = stored != (below ? 1u : 0u);
                     }
                 }
-                if (write_back) func_0888A878(game, element, slot);
-                func_0888AF70(game, self->f34, slot);
-                func_0888AD94(game, self->f34, id, slot);
+                if (write_back) copy_record_2(game, element, slot);
+                insert_into_ranked_list(game, self->f34, slot);
+                merge_record_into_slot(game, self->f34, id, slot);
 
                 const Ptr<Object_0888B88C_uses> third = address_of(self->f34->f1560[id]);
                 const s32 value = static_cast<s16>(copy_word(0x14u) + u32(third->f2) - 1u);
@@ -109,17 +109,17 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> 
                 const s32 remainder = (value - 1) % 100;
                 third->f1C[remainder] = slot->f20;
 
-                const Ptr<Object_088D0590> target = func_088DA7F0(game, world(), id);
+                const Ptr<Object_088D0590> target = get_slot_tail_subobject(game, world(), id);
                 func_088D0580(game, pointer_cast<u32>(target), copy_word(0x30u), scale);
-                if (func_088D09E8(game, record_copy) != 0u) func_088D0590(game, target);
-                func_088D0674(game, target);
+                if (has_matching_valid_time(game, record_copy) != 0u) copy_floats_and_transfer_record(game, target);
+                transfer_and_reset_record(game, target);
             }
         }
 
         // the end-of-entry checks
-        const u32 answer = func_088DCEAC(game, world(), id);
+        const u32 answer = get_entry_object_value(game, world(), id);
         if (answer != func_088D4FC0(game, course)) continue;
-        if (func_088DC858(game, world(), id) != 0u) continue;
+        if (get_entry_control_type(game, world(), id) != 0u) continue;
         local_C.f0 = 0u;
         local_C.f4 = 0u;
         local_14.f0 = 0u;
@@ -128,7 +128,7 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> 
         bool checked = false;
         u32 armed = 0u;
         if (enabled == 1u) {
-            checked = func_088DB2C8(game, world(), id) != 0u;
+            checked = is_mask_bit_set_2(game, world(), id) != 0u;
             const Ptr<u8> current_scene = word(game, frame.at(0x290u));
             armed = *current_scene;
             if (checked && armed == 0u) {
@@ -143,28 +143,28 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> 
         if (static_cast<s32>(copy_word(0x14u)) < 2) {
             element = 0x481907FFu;
         } else {
-            element = func_088DF160(game, world(), id);
+            element = get_entry_data_word(game, world(), id);
             if (RaceParameter_race_type(game, course) != 0u) {
-                if (func_088DF324(game, world(), id, 0u) != 0x481907FFu) {
-                    const u32 first = func_088DF160(game, world(), id);
-                    const u32 difference = first - func_088DF324(game, world(), id, 0u);
+                if (get_best_lap_time(game, world(), id, 0u) != 0x481907FFu) {
+                    const u32 first = get_entry_data_word(game, world(), id);
+                    const u32 difference = first - get_best_lap_time(game, world(), id, 0u);
                     local_C.f0 = difference;
                     if (difference == 0u) {
                         const Ptr<Object_0888DD84_current_scene_v2> current_scene = word(game, frame.at(0x290u));
                         if (id == current_scene->f22C && static_cast<s32>(current_scene->f300) >= 0) {
-                            const u32 again = func_088DF160(game, world(), id);
+                            const u32 again = get_entry_data_word(game, world(), id);
                             local_C.f0 = again - word(game, word(game, frame.at(0x290u)) + 0x2FCu);
                         }
                     }
                 }
             } else {
                 if (word(game, frame.at(0xF0u)) != 0u) {
-                    const u64 result = func_0888CAFC(game, self, id, 1u, 0u);
+                    const u64 result = get_entry_differences(game, self, id, 1u, 0u);
                     local_C.f0 = static_cast<u32>(result);
                     local_C.f4 = static_cast<u32>(result >> 32);
                 }
-                if (func_088DA1C8(game, world(), id) == 1u) {
-                    const u64 result = func_0888CAFC(game, self, id, 1u, 1u);
+                if (find_position_of_id(game, world(), id) == 1u) {
+                    const u64 result = get_entry_differences(game, self, id, 1u, 1u);
                     local_14.f0 = static_cast<u32>(result);
                     local_14.f4 = static_cast<u32>(result >> 32);
                 }
@@ -173,10 +173,10 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> 
         if (self->f1C == 2u) continue;
         if (func_08917898(game, manager()) == 1u) continue;
         for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(func_08917840(game, manager())); ++index) {
-            if (func_08918438(game, manager(), id, static_cast<s32>(index)) != 0u)
-                func_0888B24C(game, self, index, element, &local_C);
-            if (func_08918438(game, manager(), word(game, word(game, frame.at(0x290u)) + 0x20Cu), static_cast<s32>(index)) != 0u)
-                func_0888B24C(game, self, index, 0u, &local_14);
+            if (is_value_matching(game, manager(), id, static_cast<s32>(index)) != 0u)
+                post_message_eighteen(game, self, index, element, &local_C);
+            if (is_value_matching(game, manager(), word(game, word(game, frame.at(0x290u)) + 0x20Cu), static_cast<s32>(index)) != 0u)
+                post_message_eighteen(game, self, index, 0u, &local_14);
         }
     }
 
@@ -187,14 +187,14 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> 
         const u32 id = *cursor;
         put(game, frame.at(0x20u), 0xCu);
         put(game, frame.at(0x28u), id);
-        const Ptr<Object_0888DD84_first_v2> first = func_088DA788(game, world(), id);
+        const Ptr<Object_0888DD84_first_v2> first = get_slot_subobject(game, world(), id);
         put(game, frame.at(0x2Cu), first->f74);
-        const Ptr<Object_0888DD84_second> second = func_088DA788(game, world(), id);
+        const Ptr<Object_0888DD84_second> second = get_slot_subobject(game, world(), id);
         put(game, frame.at(0x30u), second->f14);
         ++cursor;
-        const Ptr<Object_0888DD84_third> third = func_088DA788(game, world(), id);
+        const Ptr<Object_0888DD84_third> third = get_slot_subobject(game, world(), id);
         put8(game, frame.at(0x34u), third->f199 != 0u ? 1u : 0u);
-        last = func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0x20u));
+        last = invoke_object_callback(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0x20u));
     }
     return last;
 }

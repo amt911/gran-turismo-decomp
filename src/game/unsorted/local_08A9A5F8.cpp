@@ -25,9 +25,9 @@ using namespace structured;
 
 // Initialises an object from a source range: base constructor, vtable, buffer sized from the source range, then copies the
 // range through 0x08C2DC4C and stores its end, clearing the byte at +0x20.
-GT_FUNCTION(0x08A9A5F8u, func_08A9A5F8, Word, (Game &game, Ptr<hArray> self, Ptr<Object_08A5D7F0_1> source)) {
+GT_FUNCTION(0x08A9A5F8u, hArray_construct_7, Word, (Game &game, Ptr<hArray> self, Ptr<Object_08A5D7F0_1> source)) {
     GT_FRAME(0x30u);
-    func_08A782D8(game, pointer_cast<Object_0881C378>(self), source);
+    hObject_construct_2(game, pointer_cast<Object_0881C378>(self), source);
     self->f0 = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
     const u32 size = (source->f18 - source->f14) & ~3u;
     self->f14.f0[0u] = 0u;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A9A5F8u, func_08A9A5F8, Word, (Game &game, Ptr<hArray> self, Ptr
 
 // Drains queue number `index` (+0 entries of 0x10 bytes, +4 count, +0xC head): sends each entry's four words through 0x08AD98F0,
 // then, under the lock, drops it and advances the head modulo the capacity; returns the last head (or the count if empty).
-GT_FUNCTION(0x08AD9958u, func_08AD9958, Word, (Game &game, u32 index)) {
+GT_FUNCTION(0x08AD9958u, drain_queue, Word, (Game &game, u32 index)) {
     constexpr Ptr<Object_08AD9958_manager> manager = pointer_cast<Object_08AD9958_manager>(&g_08D405D0);
     GT_FRAME(0x10u);
     const Ptr<Object_08AD9958_queue> queue = manager->f18 + index * 16u;
@@ -57,8 +57,8 @@ GT_FUNCTION(0x08AD9958u, func_08AD9958, Word, (Game &game, u32 index)) {
     while (count > 0) {
         const u32 head = queue->fC;
         const Ptr<Object_08AD9958_entry> entry = queue->f0 + head * 16u;
-        func_08AD98F0(game, entry->f0, entry->f4, entry->f8, entry->fC);
-        func_08AEB808(game);
+        call_if_entry_enabled(game, entry->f0, entry->f4, entry->f8, entry->fC);
+        call_enter_hook(game);
         const s32 next = signed_of(queue->fC + 1u);
         const s32 capacity = manager->f1C;
         if (capacity == 0) {
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AD9958u, func_08AD9958, Word, (Game &game, u32 index)) {
         const u32 new_head = static_cast<u32>(remainder(next, capacity));
         queue->fC = new_head;
         result = new_head;
-        func_08AEB82C(game);
+        call_leave_hook(game);
         count = signed_of(queue->f4);
     }
     return result;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08AD9958u, func_08AD9958, Word, (Game &game, u32 index)) {
 // (pool, ...description arguments incl. three on the stack): builds the description at frame+0x10 with 0x08B0029C, adds an
 // item for it to the pool's list with 0x08B02938 (taking the list's first entry with 0x08AFD748 when non-empty), and returns
 // the item's index among the 240-byte items, or -1 when none was added.
-GT_FUNCTION(0x08B03BD0u, func_08B03BD0, Word, (Game &game, Ptr<Object_088A386C_1> pool, Ptr<Object_088A82F8_2> rec, Ptr<Vector3> pair, Ptr<Vector4> quad, Ptr<Vector3> trip, Ptr<Vector3> trip_b, u32 six, u32 seven)) {
+GT_FUNCTION(0x08B03BD0u, add_item_and_get_index, Word, (Game &game, Ptr<Object_088A386C_1> pool, Ptr<Object_088A82F8_2> rec, Ptr<Vector3> pair, Ptr<Vector4> quad, Ptr<Vector3> trip, Ptr<Vector3> trip_b, u32 six, u32 seven)) {
     Frame frame(game, 0x110u);
     const Ptr<Object_08AFD994_1> list = pool->f0;
     const u32 extra0 = u8_at(game, frame.at(0x110u));
@@ -87,13 +87,13 @@ GT_FUNCTION(0x08B03BD0u, func_08B03BD0, Word, (Game &game, Ptr<Object_088A386C_1
     put(game, frame.at(0u), extra0);
     put(game, frame.at(4u), extra1);
     put(game, frame.at(8u), extra2);
-    func_08B0029C(game, frame.at(0x10u), rec, pair, quad, trip, trip_b, six & 0xFFu, seven & 0xFFu);
-    const Ptr<Object_08AFD67C> item = func_08B02938(game, list, frame.at(0x10u));
+    initialize_state(game, frame.at(0x10u), rec, pair, quad, trip, trip_b, six & 0xFFu, seven & 0xFFu);
+    const Ptr<Object_08AFD67C> item = add_record(game, list, frame.at(0x10u));
     if (item == 0u) return 0xFFFFFFFFu;
     Ptr<Object_08AFD994_1> owner = pool->f0;
     const Ptr<Object_08B03BD0_first> first = owner->f0.f38;
     if (first != owner->f0.f3C) {
-        func_08AFD748(game, item, first->f0);
+        update_downward_query(game, item, first->f0);
         owner = pool->f0;
     }
     const Ptr<Object_08AFD524> base = pointer_cast<Object_08AFD524>(owner->f0.f0);

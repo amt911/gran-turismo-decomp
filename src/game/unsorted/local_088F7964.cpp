@@ -24,7 +24,7 @@ s32 trunc_w_s(float value) {
 } // namespace
 
 // HSV (hue in degrees, saturation, value) to RGB.
-GT_FUNCTION(0x088F7964u, func_088F7964, Void, (Game &game, Ptr<Vector3> rgb, Ptr<Vector3> hsv)) {
+GT_FUNCTION(0x088F7964u, convert_hsv_to_rgb, Void, (Game &game, Ptr<Vector3> rgb, Ptr<Vector3> hsv)) {
     const float saturation = hsv->y;
     const float value = hsv->z;
     const float hue = hsv->x;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x088F7964u, func_088F7964, Void, (Game &game, Ptr<Vector3> rgb, Ptr
 }
 
 // Quaternion (x, y, z, w) to three Euler angles.
-GT_FUNCTION(0x08C52548u, func_08C52548, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<float> first, Ptr<float> second, Ptr<float> third)) {
+GT_FUNCTION(0x08C52548u, convert_quaternion_to_euler_xyz, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<float> first, Ptr<float> second, Ptr<float> third)) {
     GT_FRAME(0x30u);
     const float w = quaternion->w;
     const float y = quaternion->y;

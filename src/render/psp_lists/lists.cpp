@@ -30,10 +30,10 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-// func_08B58D08(address, format, width, height): from now on the chip draws into this picture. Its five commands go to the list; the picture is kept in the
+// set_draw_picture(address, format, width, height): from now on the chip draws into this picture. Its five commands go to the list; the picture is kept in the
 // state with its middle and the place of the screen that depends on it, the region of the scissor becomes pending, and it ends with the tail call
-// func_08B589A0(state, flags). v0 = width_command = 0x08CB0000 (the `lui`s of the constants).
-GT_FUNCTION(0x08B58D08u, func_08B58D08, Void, (Game &game, u32 picture, u32 picture_format, u32 picture_width, u32 picture_height)) {
+// update_viewport_transform(state, flags). v0 = width_command = 0x08CB0000 (the `lui`s of the constants).
+GT_FUNCTION(0x08B58D08u, set_draw_picture, Void, (Game &game, u32 picture, u32 picture_format, u32 picture_width, u32 picture_height)) {
     const u32 signed_width = static_cast<u32>(static_cast<s32>(static_cast<s16>(picture_width)));
     const u32 signed_height = static_cast<u32>(static_cast<s32>(static_cast<s16>(picture_height)));
     u32 width_command = render::command(Command::PictureWidth, (picture >> 24) << 16);
@@ -68,16 +68,16 @@ GT_FUNCTION(0x08B58D08u, func_08B58D08, Void, (Game &game, u32 picture, u32 pict
     render_state->f15C = f1;
     render_state->view_x = 0u;
     render_state->view_y = 0u;
-    func_08B589A0(game, &render_state);
+    update_viewport_transform(game, &render_state);
 }
 
 GT_FUNCTION(0x08B58E1Cu, PspLists_drawn_picture, Word, (Game &game)) {
     return render_state->picture;
 }
 
-// func_08B58E28(shown, shown_format, shown_width, shown_height): records shown / shown_format / (shown_width + 63) & ~63 / shown_height in the state (+0x80 / +0x84 / halfwords +0x98, +0x94 = shown_width, +0x96 = shown_height) and tail
+// set_shown_picture(shown, shown_format, shown_width, shown_height): records shown / shown_format / (shown_width + 63) & ~63 / shown_height in the state (+0x80 / +0x84 / halfwords +0x98, +0x94 = shown_width, +0x96 = shown_height) and tail
 // calls the import func_08C7AC08(shown, rounded, shown_format, changed) where changed is 0 only when shown_format and the rounded shown_width equal the previous +0x84 / +0x98.
-GT_FUNCTION(0x08B58E28u, func_08B58E28, Void, (Game &game, u32 shown, u32 shown_format, u32 shown_width, u32 shown_height)) {
+GT_FUNCTION(0x08B58E28u, set_shown_picture, Void, (Game &game, u32 shown, u32 shown_format, u32 shown_width, u32 shown_height)) {
     const u32 rounded = (shown_width + 0x3Fu) & ~0x3Fu;
     u32 changed = 1u;
     if (render_state->shown_format == shown_format && rounded == render_state->shown_row) changed = 0u;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B58E84u, PspLists_send_list, Void, (Game &game, Ptr<render::Open
     state->sent_list = list_id;
 }
 
-// PspLists_end_list: closes the graphics library's display list. func_08B59ED0(0x08D6DE70), then at the state block
+// PspLists_end_list: closes the graphics library's display list. free_kept_pieces(0x08D6DE70), then at the state block
 // (0x08D6CE00): +0x2D4 = +0x2D0; the GE commands FINISH (0x0F) and END (0x0C) are written at the write pointer, which moves
 // past them; +0x2D0 = the next entry of the list it points to ((+0x2D0)->+4), and when there is one, its +0xC
 // object gets the two words that point the GE at the new write pointer (0x10 with the high byte, 0x08 with the low 24
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08B58E84u, PspLists_send_list, Void, (Game &game, Ptr<render::Open
 GT_FUNCTION(0x08B58EE4u, PspLists_end_list, Void, (Game &game)) {
     u32 answer = 0u;
     GT_FRAME(0x10u);
-    func_08B59ED0(game, address_of(render_state->video_blocks));
+    free_kept_pieces(game, address_of(render_state->video_blocks));
     const Ptr<render::State> state = &render_state;
     state->ended_list = state->open_list;
     const Ptr<render::List> next = render::write(state, render::command(Command::Finish), render::command(Command::End)) + 8u;
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08B590D0u, PspLists_wait_for_list, Void, (Game &game)) {
 // object (a0), mask (a1): clears the mask's bits in word(object + 0x6C); for each bit that was set, from the highest down,
 // calls the handler word at 0x08CE0E50 - 4 * (leading zeros of the rest) with (object, handler). Returns the leading-zero
 // count of the last bits (32 after the last bit); nothing to clear leaves v0 untouched.
-GT_FUNCTION(0x08B59118u, func_08B59118, Void, (Game &game, Ptr<render::State> object, u32 mask)) {
+GT_FUNCTION(0x08B59118u, run_pending_handlers, Void, (Game &game, Ptr<render::State> object, u32 mask)) {
     const auto clz = [](u32 x) { return x == 0u ? 32u : static_cast<u32>(__builtin_clz(x)); };
     GT_FRAME(0x10u);
     const u32 flags = object->pending;
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08B59118u, func_08B59118, Void, (Game &game, Ptr<render::State> ob
 
 // object (a0), tag (a1), src (a2): writes tag << 24 at the display-list pointer (object + 0x5C), then four 16-byte rows
 // from src, each word >> 8 with (tag + 1) << 24 in the top byte; stores the advanced pointer back.
-GT_FUNCTION(0x08B59194u, func_08B59194, Void, (Game &game, Ptr<render::State> object, u32 tag, Ptr<render::Matrix> matrix)) {
+GT_FUNCTION(0x08B59194u, write_full_matrix_commands, Void, (Game &game, Ptr<render::State> object, u32 tag, Ptr<render::Matrix> matrix)) {
     render::Output out(object);
     out.add(render::command(Command(tag)));
     for (u32 i = 0u; i < 4u; ++i) {
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08B59194u, func_08B59194, Void, (Game &game, Ptr<render::State> ob
 
 // Writes a1 << 24 at the buffer pointer of the object at a0 (word +0x5C), then copies four 16-byte records from a2 into it as
 // 12-byte records, each word shifted right 8 and ORed with (a1 + 1) << 24; stores the new pointer back at +0x5C. v0 = the last first word.
-GT_FUNCTION(0x08B59210u, func_08B59210, Word, (Game &game, Ptr<render::State> self, u32 a1, Ptr<render::Matrix> matrix)) {
+GT_FUNCTION(0x08B59210u, write_three_row_matrix_commands, Word, (Game &game, Ptr<render::State> self, u32 a1, Ptr<render::Matrix> matrix)) {
     render::Output out(self);
     out.add(render::command(Command(a1)));
     u32 first = 0u;
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08B59210u, func_08B59210, Word, (Game &game, Ptr<render::State> se
 }
 
 // Writes a three-word GE texture-function command group into the list at +0x5C.
-GT_FUNCTION(0x08B5927Cu, func_08B5927C, Word, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B5927Cu, write_blend_commands, Word, (Game &game, Ptr<render::State> self)) {
     const u32 first = self->blend_source;
     const u32 second = self->blend_target;
     const u32 third = self->blend_operation;
@@ -281,14 +281,14 @@ GT_FUNCTION(0x08B5927Cu, func_08B5927C, Word, (Game &game, Ptr<render::State> se
 }
 
 // Appends GE command 0x53 (low 3 bits of +0x23C when enabled) to the list at +0x5C.
-GT_FUNCTION(0x08B59334u, func_08B59334, Word, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B59334u, write_material_from_vertex, Word, (Game &game, Ptr<render::State> self)) {
     u32 material = 0u;
     if (self->material_from_vertex_on != 0u) material = self->material_from_vertex;
     return render::write(self, render::command(Command::MaterialFromVertex, material & 7u));
 }
 
 // Appends the GE command 0x9B with the face culling bit to the display list.
-GT_FUNCTION(0x08B59360u, func_08B59360, Word, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B59360u, write_front_face, Word, (Game &game, Ptr<render::State> self)) {
     u32 face = self->front_face;
     const u32 flip = self->culled_side;
     if (flip == 1u) face ^= 1u;
@@ -297,7 +297,7 @@ GT_FUNCTION(0x08B59360u, func_08B59360, Word, (Game &game, Ptr<render::State> se
 }
 
 // Appends one display-list word (0x50000000 | bit 0 of +0x4C) at the cursor +0x5C.
-GT_FUNCTION(0x08B59394u, func_08B59394, Word, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B59394u, write_smooth_shading, Word, (Game &game, Ptr<render::State> self)) {
     const u32 flags = self->smooth_shading;
     const u32 command = render::command(Command::SmoothShading, flags & 1u);
     render::write(self, command);
@@ -305,7 +305,7 @@ GT_FUNCTION(0x08B59394u, func_08B59394, Word, (Game &game, Ptr<render::State> se
 }
 
 // Appends the four buffer-setting GE commands to the display list at +0x5C.
-GT_FUNCTION(0x08B593B4u, func_08B593B4, Word, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B593B4u, write_depth_range_commands, Word, (Game &game, Ptr<render::State> self)) {
     const u32 second = bits(self->screen_centre_z);
     const u32 first = bits(self->screen_scale_z);
     const u32 width = self->depth_lowest;
@@ -315,7 +315,7 @@ GT_FUNCTION(0x08B593B4u, func_08B593B4, Word, (Game &game, Ptr<render::State> se
 }
 
 // Appends four GE commands (0x42..0x46) built from the object's values to the list at +0x5C.
-GT_FUNCTION(0x08B5940Cu, func_08B5940C, Word, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B5940Cu, write_viewport_commands, Word, (Game &game, Ptr<render::State> self)) {
     const u32 second = bits(self->screen_scale_y);
     const u32 first = bits(self->screen_scale_x);
     const u32 third = bits(self->screen_centre_x);
@@ -325,16 +325,16 @@ GT_FUNCTION(0x08B5940Cu, func_08B5940C, Word, (Game &game, Ptr<render::State> se
 }
 
 // Sets fields of the graphics state and hands it to the update routine.
-GT_FUNCTION(0x08B5946Cu, func_08B5946C, Void, (Game &game)) {
+GT_FUNCTION(0x08B5946Cu, resend_all_state, Void, (Game &game)) {
     const u32 flags = render_state->matrices.unsent | 0x7u;
     render_state->pending = Pending::All;
     render_state->switches_forced = 0x0003FFFFu;
     render_state->matrices.unsent = static_cast<u16>(flags);
-    func_08B59118(game, &render_state, Pending::All);
+    run_pending_handlers(game, &render_state, Pending::All);
 }
 
 // Clears the graphics library's pending bits and re-sends three commands.
-GT_FUNCTION(0x08B594A0u, func_08B594A0, Word, (Game &game)) {
+GT_FUNCTION(0x08B594A0u, send_all_matrices, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
         const Ptr<render::State> state = &render_state;
@@ -343,30 +343,30 @@ GT_FUNCTION(0x08B594A0u, func_08B594A0, Word, (Game &game)) {
         const Ptr<render::Matrix> first = state->matrices.world;
         state->matrices.unsent = static_cast<u16>(dirty);
         state->pending = flags;
-        func_08B59210(game, state, 0x3Au, first);
-        func_08B59194(game, state, 0x3Eu, state->matrices.projection);
+        write_three_row_matrix_commands(game, state, 0x3Au, first);
+        write_full_matrix_commands(game, state, 0x3Eu, state->matrices.projection);
     }
-    return func_08B59210(game, &render_state, 0x40u, render_state->matrices.texture);
+    return write_three_row_matrix_commands(game, &render_state, 0x40u, render_state->matrices.texture);
 }
 
-// func_08B59508(this): the halfword this[0xFF8] holds three request bits; the low three bits are cleared first (the store comes before the calls), then bit 0 runs
-// func_08B59210(this, 0x3A, this[0xFE0]), bit 1 func_08B59194(this, 0x3E, this[0xFE4]) and bit 2 the tail call func_08B59210(this, 0x40, this[0xFE8]).
+// send_unsent_matrices(this): the halfword this[0xFF8] holds three request bits; the low three bits are cleared first (the store comes before the calls), then bit 0 runs
+// write_three_row_matrix_commands(this, 0x3A, this[0xFE0]), bit 1 write_full_matrix_commands(this, 0x3E, this[0xFE4]) and bit 2 the tail call write_three_row_matrix_commands(this, 0x40, this[0xFE8]).
 // v0 = (flags & 4) | 0 and v1 = 0 as the instructions leave them.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): bit 0 clear (the `beqz` skips the first call); bits 1 and 2 are taken and not taken.
-GT_FUNCTION(0x08B59508u, func_08B59508, Word, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B59508u, send_unsent_matrices, Word, (Game &game, Ptr<render::State> self)) {
     {
         GT_FRAME(0x20u);
         const Ptr<render::Matrices> block = address_of(self->matrices);
         const u32 flags = block->unsent;
         block->unsent = static_cast<u16>(flags & ~7u);
-        if ((flags & 1u) != 0u) (void)func_08B59210(game, self, 0x3Au, block->world);
-        if ((flags & 2u) != 0u) (void)func_08B59194(game, self, 0x3Eu, block->projection);
+        if ((flags & 1u) != 0u) (void)write_three_row_matrix_commands(game, self, 0x3Au, block->world);
+        if ((flags & 2u) != 0u) (void)write_full_matrix_commands(game, self, 0x3Eu, block->projection);
         if ((flags & 4u) == 0u) return flags & 4u;
     }
-    return func_08B59210(game, self, 0x40u, self->matrices.texture);
+    return write_three_row_matrix_commands(game, self, 0x40u, self->matrices.texture);
 }
 
-GT_FUNCTION(0x08B595C8u, func_08B595C8, Word, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B595C8u, write_screen_offset, Word, (Game &game, Ptr<render::State> self)) {
     // Writes the two scissor/offset commands for the clamped, scaled view origin to the display list.
     const float e = self->f160;
     const float d = self->f150;
@@ -391,7 +391,7 @@ GT_FUNCTION(0x08B595C8u, func_08B595C8, Word, (Game &game, Ptr<render::State> se
 }
 
 // Writes the GE scissor command pair: the intersection of two rectangles with the screen size.
-GT_FUNCTION(0x08B5965Cu, func_08B5965C, Word, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B5965Cu, write_scissor, Word, (Game &game, Ptr<render::State> self)) {
     s32 left = self->view_x;
     s32 top = self->view_y;
     const s32 width = self->view_width;
@@ -429,7 +429,7 @@ GT_FUNCTION(0x08B5965Cu, func_08B5965C, Word, (Game &game, Ptr<render::State> se
     return start;
 }
 
-GT_FUNCTION(0x08B59728u, func_08B59728, Word, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B59728u, emit_changed_switches, Word, (Game &game, Ptr<render::State> self)) {
     // Encodes each pending bit of the object's state into a word of the output stream and marks it sent.
     u32 current = self->switches & 0x3FFFFu;
     const u32 sent = self->switches_sent;
@@ -462,7 +462,7 @@ GT_FUNCTION(0x08B59728u, func_08B59728, Word, (Game &game, Ptr<render::State> se
     return packed;
 }
 
-GT_FUNCTION(0x08B597B4u, func_08B597B4, Void, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B597B4u, emit_texture_commands, Void, (Game &game, Ptr<render::State> self)) {
     // Appends each command of the texture that has changed and that somebody has given; the palette's only when the format (4-7) has one.
     const u32 pending = self->texture_changed;
     const u32 enabled = self->texture_given;
@@ -488,16 +488,16 @@ GT_FUNCTION(0x08B597B4u, func_08B597B4, Void, (Game &game, Ptr<render::State> se
     out.end();
 }
 
-// PspLists_send_pending(): the flag word +0x6C of the state; when nonzero, func_08B59118(state, flags) (tail call).
+// PspLists_send_pending(): the flag word +0x6C of the state; when nonzero, run_pending_handlers(state, flags) (tail call).
 GT_FUNCTION(0x08B59838u, PspLists_send_pending, Void, (Game &game)) {
     const u32 flags = render_state->pending;
     if (flags == 0u) return;
-    func_08B59118(game, &render_state, flags);
+    run_pending_handlers(game, &render_state, flags);
 }
 
 // Writes to the display list at self+0x5C the commands of the four 0x28-byte light slots at self+0x190 that are enabled
 // (+0x32) and changed (+0x33, cleared): position words, color words when +0x30 is set, and a type word.
-GT_FUNCTION(0x08B5985Cu, func_08B5985C, Word, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B5985Cu, emit_light_commands, Word, (Game &game, Ptr<render::State> self)) {
     render::Output out(self);
     for (u32 index = 0u; index < 4u; ++index) {
         const Ptr<render::Light> light = address_of(self->lights[index]);

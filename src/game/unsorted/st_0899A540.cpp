@@ -50,14 +50,14 @@ using namespace st_0899A540;
 static void construct_063(Game &game, u32 self, u32 a1, u32 object, u32 params, u32 source) {
     {
         GT_FRAME(0x20u);
-        func_089B9EA4(game, self, a1);
+        mNodeEvent_construct(game, self, a1);
         put(game, self, methods_08CBCAB0);
         put(game, self + 0x20u, object);
         if (object != 0u) gt_core_object_retain_weak(game, object);
         Holder_make_empty(game, self + 0x24u);
         func_08A983E8(game, self + 0x28u, source);
     }
-    func_0899C2CC(game, self, params);
+    fetch_named_value_from_target(game, self, params);
 }
 
 // Reads a number from the temporary that 0x0899DD60 builds (or from the virtual +0x54 of *objects when count > 0) and
@@ -126,9 +126,9 @@ GT_FUNCTION(0x0899A540u, mScrollBox_register_members, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, made);
-    func_08B8850C(game, self, &g_08CF6F14, 0x0899A3B0u);
-    func_08B87108(game, self, text_08CA45D0, 0x08999FC0u);
-    return func_08B878E8(game, self, text_08CA45E0, 0x08999B74u, 0x08999B74u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x0899A3B0u);
+    register_native_method(game, self, text_08CA45D0, 0x08999FC0u);
+    return register_attribute(game, self, text_08CA45E0, 0x08999B74u, 0x08999B74u);
 }
 
 // Has the virtual +8 of `item` fill a descriptor on the stack and stores the halfword it receives at self+0x126.
@@ -150,12 +150,12 @@ GT_FUNCTION(0x0899B7F8u, func_0899B7F8, Word, (Game &game, Ptr<Object_0899B7F8> 
 
 // (self, source): if the virtual +0x114 returns an object, builds a temporary from `source`, applies it to that object
 // with the member at self+0x24, and destroys the temporary.
-GT_FUNCTION(0x0899C2CCu, func_0899C2CC, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x0899C2CCu, fetch_named_value_from_target, Void, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69654, local_0, 0u);
     const u32 target = call_virtual(game, self, 0x114u, {self, source}).v0;
     if (target != 0u) {
-        func_08A69654(game, &local_0, source);
+        set_interned_name(game, &local_0, source);
         func_08A7BFD0(game, target, self + 0x24u, address_of(local_0));
         Symbol_release(game, &local_0.f0);
     }
@@ -174,8 +174,8 @@ GT_FUNCTION(0x0899C558u, mScriptEvent_register_members, Word, (Game &game, Ptr<O
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, made);
-    func_08B8850C(game, self, &g_08CF6F14, 0x0899CD50u);
-    return func_08B8A004(game, self, table_08CF6F24, 0x0899CE20u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x0899CD50u);
+    return register_value_member_with_pair(game, self, table_08CF6F24, 0x0899CE20u);
 }
 
 // Constructor (self, a1, object, params, source), identical to 0x0899C6E0; ends in 0x0899C2CC(self, params).
@@ -190,7 +190,7 @@ GT_FUNCTION(0x0899C6E0u, mScriptEvent_construct, Void, (Game &game, Ptr<mScriptE
 
 // Script method (-, -, argc, argv), needs 3 arguments: sets a unit's value (+0x1C), its weakly held object (+0x20) and the
 // setting built from argv[2]; a fourth argument is applied through 0x0899C2B0.
-GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 receiver, s32 count, Ptr<Object_0899CE20_3> values)) {
+GT_FUNCTION(0x0899CE20u, set_unit_from_script_args, Word, (Game &game, u32, u32 receiver, s32 count, Ptr<Object_0899CE20_3> values)) {
     if (count < 3) {
         return 1u;
     }
@@ -226,7 +226,7 @@ GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 receiver, s3
     const u32 source = values->f8;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {address_of(local_8), source});
-    func_0899C2CC(game, target, address_of(local_8));
+    fetch_named_value_from_target(game, target, address_of(local_8));
     const u32 name = local_8;
     release_string_063(game.rt, game.ctx, name, frame.at(0u));
 
@@ -234,7 +234,7 @@ GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 receiver, s3
     if (count >= 4) {
         if (last == 0u) gt_core_null_object_check(game);
         hArray_holder_from(game, &local_4.f0, address_of(values->fC));
-        func_0899C2B0(game, last, &local_4);
+        assign_held_reference_3(game, last, &local_4);
         gt_core_holder_destroy(game, &local_4.f0);
     }
     gt_core_holder_destroy(game, &local_14);

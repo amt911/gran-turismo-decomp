@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A1FA54u, MAX_LAPTIME1000_GetDateTimeStringShort, Void, (Game &ga
         low = call_virtual(game, object, 0x3Cu, {object}).v0;
         high = static_cast<u32>(signed_of(low) >> 31);
     }
-    func_08ABE778(game, low, high, &local_C, 0x80u);
+    format_short_date_time(game, low, high, &local_C, 0x80u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), &local_C, frame.at(1u));
     StringObject_make(game, &local_8, &local_4);
     if (result != address_of(local_8)) gt_core_holder_reset(game, result, local_8);
@@ -123,14 +123,14 @@ GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destina
 }
 
 // Tail call to 0x08A3A4CC with the member at +0x1C of `self` and a float of 0, after checking the member is not null.
-GT_FUNCTION(0x08A35088u, func_08A35088, Void, (Game &game, Ptr<mSound> self)) {
+GT_FUNCTION(0x08A35088u, stop_music_immediately, Void, (Game &game, Ptr<mSound> self)) {
     Ptr<mMusic> member = 0u;
     {
         GT_FRAME(0x10u);
         member = self->f1C;
         if (member == 0u) gt_core_null_object_check(game);
     }
-    func_08A3A4CC(game, member, 0.0f);
+    stop_playback_2(game, member, 0.0f);
 }
 
 // (-, name, count, holder): looks `name` up into a temporary; with a positive count passes the value found and the text of the
@@ -152,21 +152,21 @@ GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 coun
             gt_core_null_object_check(game);
             text = word(game, frame.at(0x10u));
         }
-        func_08A35160(game, found, text);
+        load_music_source(game, found, text);
         gt_core_holder_destroy(game, &local_8);
         release_text_r344(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(0u));
     } else {
         mSound_holder_from_2(game, &local_4, name);
         const Ptr<mSound> found = local_4;
         if (found == 0u) gt_core_null_object_check(game);
-        func_08A35160(game, found, text_08CAD024);
+        load_music_source(game, found, text_08CAD024);
         gt_core_holder_destroy(game, &local_4);
     }
     return gt_core_holder_destroy(game, &local_C);
 }
 
 // (flag): a non-zero low byte clears the global 0x08CF6750; zero creates the 0x9DC-byte object held there if missing. Returns the global.
-GT_FUNCTION(0x08A37DD0u, func_08A37DD0, Word, (Game &game, u32 flag_word)) {
+GT_FUNCTION(0x08A37DD0u, get_or_reset_shared_instance, Word, (Game &game, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     if (flag != 0u) {

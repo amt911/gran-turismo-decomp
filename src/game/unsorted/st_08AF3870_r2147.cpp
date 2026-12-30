@@ -48,7 +48,7 @@ using namespace st_08AF3870_r2147;
 // Camera fitting for a point cloud (self, camera, count, points, transform): computes the camera matrix and projection,
 // then four passes aim the view at the points' centre and solve a shift and a scale per axis. Writes view at self+0x60,
 // projection at self+0x20.
-GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, Ptr<Object_08AF3300> self, u32 camera, s32 count, u32 points, u32 transform)) {
+GT_FUNCTION(0x08AF3870u, fit_view_and_projection_to_points, Void, (Game &game, Ptr<Object_08AF3300> self, u32 camera, s32 count, u32 points, u32 transform)) {
     GT_FRAME(0x240u);
     GT_LOCAL(float, local_10, 0x10u);
     GT_LOCAL(float, local_1C, 0x1Cu);
@@ -93,10 +93,10 @@ GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, Ptr<Object_08AF3300> 
     u32 point = count > 0 ? word(game, points_slot) : 0u;
     for (s32 index = 0; index < count; ++index, point += 12u) {
         copy_vector_r2147(game, scales, point);
-        func_08B4ACE0(game, shifts, word(game, transform_slot), scales);
-        func_08B4AA34(game, &centre.x, &centre.x, shifts);
+        transform_point_by_matrix4(game, shifts, word(game, transform_slot), scales);
+        add_vector3(game, &centre.x, &centre.x, shifts);
     }
-    func_08B4A610(game, &centre, static_cast<float>(count));
+    divide_vector3_by_scalar(game, &centre, static_cast<float>(count));
 
     for (u32 pass = 0u; pass < 4u; ++pass) {
           // left by the two delay loops below
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, Ptr<Object_08AF3300> 
         u32 cursor = count > 0 ? word(game, points_slot) : 0u;
         for (s32 index = 0; index < count; ++index, cursor += 12u) {
             copy_vector_r2147(game, frame.at(0x94u), cursor);
-            func_08B4ACE0(game, frame.at(0xA0u), view_transform, frame.at(0x94u));
+            transform_point_by_matrix4(game, frame.at(0xA0u), view_transform, frame.at(0x94u));
             // Track the points with the lowest and highest projected coordinate per axis; the records at extents+0x10.. and
             // extents+0x28.. walk in steps of 12 bytes, one record per axis updated.
             Ptr<Vector3> low_record = extents + 0x10u;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, Ptr<Object_08AF3300> 
             const float inverse_y = 1.0f / fitted_y;
             projection.f0 = inverse_x;
             projection.f14 = inverse_y;
-            const float shift = func_08AF3270(game, fitted_y, window_low, window_high, lower, upper);
+            const float shift = compute_tangent_of_difference(game, fitted_y, window_low, window_high, lower, upper);
             put_float(game, shifts + 4u, shift);
         } else {
             const float inverse_y = 1.0f / scale_y;
@@ -187,36 +187,36 @@ GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, Ptr<Object_08AF3300> 
             const float upper = float_at(game, extents + 8u);
             projection.f14 = inverse_y;
             projection.f0 = inverse_x;
-            const float shift = func_08AF3270(game, fitted_x, window_low, window_high, lower, upper);
+            const float shift = compute_tangent_of_difference(game, fitted_x, window_low, window_high, lower, upper);
             put_float(game, shifts, shift);
         }
 
         bits(local_4C.x) = bits(centre.x);
         bits(local_4C.z) = bits(centre.z);
         bits(local_4C.y) = bits(centre.y);
-        func_08B4AA68(game, &local_4C.x, &local_4C.x, eye);
-        const float distance = std::sqrt(func_08B4A720(game, &local_4C));
+        subtract_vector3(game, &local_4C.x, &local_4C.x, eye);
+        const float distance = std::sqrt(get_squared_length_vector3(game, &local_4C));
 
         copy_column_r2147(game, address_of(local_28), view);
-        func_08B4A5E8(game, &local_28, distance);
+        scale_vector3(game, &local_28, distance);
         const float shift_x = float_at(game, shifts);
         copy_vector_r2147(game, address_of(local_34), address_of(local_28));
-        func_08B4A5E8(game, &local_34, shift_x);
+        scale_vector3(game, &local_34, shift_x);
 
         copy_column_r2147(game, address_of(local_10), view + 4u);
-        func_08B4A5E8(game, &local_10, distance);
+        scale_vector3(game, &local_10, distance);
         const float shift_y = float_at(game, shifts + 4u);
         copy_vector_r2147(game, address_of(local_1C), address_of(local_10));
-        func_08B4A5E8(game, &local_1C, shift_y);
+        scale_vector3(game, &local_1C, shift_y);
 
         copy_vector_r2147(game, address_of(local_40), address_of(local_34));
-        func_08B4AA34(game, &local_40, &local_40, &local_1C);
-        func_08B4AA68(game, &centre.x, &centre.x, &local_40);
+        add_vector3(game, &local_40, &local_40, &local_1C);
+        subtract_vector3(game, &centre.x, &centre.x, &local_40);
     }
 
       // the delay slot of the pass loop's branch
     look_at_r2147(game.rt, game.ctx, self + 0x60u, eye, address_of(centre), address_of(up[0]), stack);
-    func_08B4E734(game, self + 0x20u, address_of(projection));
+    copy_matrix4_vfpu(game, self + 0x20u, address_of(projection));
 }
 
 } // namespace gt::game

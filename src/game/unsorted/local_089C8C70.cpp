@@ -39,7 +39,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
     const u32 header = self + 0x4Cu;
 
     gt_libc_page_heap_heap_lock(game, kLockAddress);
-    const u32 language = func_08B49634(game, word(game, kLanguageIndex));
+    const u32 language = get_language_code(game, word(game, kLanguageIndex));
     gt_libc_snprintf(game, sp(0x28u), 0x80u, kKeyFormat, word(game, first), language, word(game, third));
     String_from_text(game, sp(0x10u), sp(0x28u), sp(4u));
     const u32 found = func_08C00DB4(game, map, sp(0x10u));
@@ -86,7 +86,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
 
 } // namespace
 
-GT_FUNCTION(0x089C8C70u, func_089C8C70, Void, (Game &game, Ptr<Object_089C8C70> self, Ptr<u32> first, Ptr<u32> third)) {
+GT_FUNCTION(0x089C8C70u, lookup_or_create_entry, Void, (Game &game, Ptr<Object_089C8C70> self, Ptr<u32> first, Ptr<u32> third)) {
     lookup_or_create(game, self, first, third);
 }
 

@@ -61,27 +61,27 @@ void make_heap_8(Game &game, u32 first, u32 end, u32 sift) {
 
 } // namespace
 
-GT_FUNCTION(0x088AB254u, func_088AB254, Void, (Game &game, Ptr<Object_088AA698> out)) {
+GT_FUNCTION(0x088AB254u, create_shared_instance, Void, (Game &game, Ptr<Object_088AA698> out)) {
     new_with_static(game, out, 0x2E0u, 0x088AB1F0u, table_08D75F38, methods_08CC2EA8);
 }
 
-GT_FUNCTION(0x08AC42FCu, func_08AC42FC, Void, (Game &game, Ptr<Object_08AC3308> out)) {
+GT_FUNCTION(0x08AC42FCu, create_static_instance, Void, (Game &game, Ptr<Object_08AC3308> out)) {
     new_with_static(game, out, 0xDACu, 0x08AC41F4u, &g_08D77198, methods_08CD6660);
 }
 
-GT_FUNCTION(0x08ACC220u, func_08ACC220, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x08ACC220u, make_object_static_pair_3, Void, (Game &game, u32 out)) {
     new_with_static(game, out, 0xD4u, 0x08ACB73Cu, data_08D77240, methods_08CD6A70);
 }
 
-GT_FUNCTION(0x08ACCAB4u, func_08ACCAB4, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x08ACCAB4u, create_dialog_state, Void, (Game &game, u32 out)) {
     new_with_static(game, out, 0x35Cu, 0x08ACC2BCu, data_08D77250, methods_08CD6AF8);
 }
 
-GT_FUNCTION(0x08B929A0u, func_08B929A0, Void, (Game &game, Ptr<Object_08B929A0> first, Ptr<Object_08B929A0_1> end)) {
+GT_FUNCTION(0x08B929A0u, make_heap, Void, (Game &game, Ptr<Object_08B929A0> first, Ptr<Object_08B929A0_1> end)) {
     make_heap_8(game, first, end, 0x08B92850u);
 }
 
-GT_FUNCTION(0x08C3E840u, func_08C3E840, Void, (Game &game, Ptr<Object_08C3E840> first, Ptr<Object_08C3E840_1> end)) {
+GT_FUNCTION(0x08C3E840u, make_float_key_heap, Void, (Game &game, Ptr<Object_08C3E840> first, Ptr<Object_08C3E840_1> end)) {
     make_heap_8(game, first, end, 0x08C3E6F0u);
 }
 

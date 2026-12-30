@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A2E840u, mPDINetwork_destroy_and_free, Void, (Game &game, Ptr<mP
         if (owner != 0u) {
             const u32 owned = g_08CF664C;
             if (owned != 0u) {
-                func_08B097AC(game, owner);
+                release_member_and_clear_current(game, owner);
                 operator_delete(game, owner);
                 g_08CF6648 = 0u;
                 g_08CF664C = 0u;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
     jobs->f14 = 0x08B0A1F0u;
     jobs->f18 = service;
     const Ptr<Object_08B2F44C> job = func_08B09A04(game, service);
-    const u32 started = func_08B30284(game, job, request);
+    const u32 started = start_adhoc_matching(game, job, request);
 
     const u32 final_mode = word(game, frame.at(0xCu));
     if (final_mode != 0u) {
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
 }
 
 // Passes the singleton at 0x08D77154 (built on the first call) to 0x08A76AB4 together with the output argument.
-GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<u32> out)) {
+GT_FUNCTION(0x08A30A18u, get_pdi_network_instance, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (g_08D77154 == 0u) {
@@ -161,10 +161,10 @@ GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<u32> out)) {
         mPDINetwork_construct(game, created);
         g_08D77154 = created;
         gt_core_object_retain(game, created);
-        func_08A9DD14(game, address_of(local_0));
+        acquire_initialized_instance(game, address_of(local_0));
         const Ptr<Object_08A9BACC> pointer = local_0;
         if (pointer == 0u) gt_core_null_object_check(game);
-        func_08A9BACC(game, pointer, 0x08C1A988u);
+        append_node_locked(game, pointer, 0x08C1A988u);
         gt_core_holder_destroy(game, &local_0);
     }
     const u32 singleton = g_08D77154;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<u32> out)) {
 GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 self)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(u8, buffer, 0x14u);
-    if (func_08B31B3C(game, &g_08D69170, address_of(buffer), 0x80u) != 0u) {
+    if (Class_08CDA730_get_ip_address(game, &g_08D69170, address_of(buffer), 0x80u) != 0u) {
         GT_LOCAL(u32, text, 0xCu);
         GT_LOCAL(u32, holder, 0x10u);
         String_from_text(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(3u));
@@ -228,12 +228,12 @@ GT_FUNCTION(0x08A31B54u, mHttp3_register_members, Word, (Game &game, Ptr<Object_
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, handle);
 
-    func_08B8850C(game, self, &g_08CF6F14, 0x08A31A88u);
-    func_08B86FB0(game, self, text_08CACA4C, 0x08A31AC8u);
-    func_08B86FB0(game, self, text_08CACA54, 0x08A31AC8u);
-    func_08B86FB0(game, self, text_08CACA58, 0x08A31B0Cu);
-    func_08B86FB0(game, self, text_08CACA68, 0x08A31B0Cu);
-    return func_08B86FB0(game, self, text_08CACA78, 0x08A31AC8u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A31A88u);
+    register_named_method(game, self, text_08CACA4C, 0x08A31AC8u);
+    register_named_method(game, self, text_08CACA54, 0x08A31AC8u);
+    register_named_method(game, self, text_08CACA58, 0x08A31B0Cu);
+    register_named_method(game, self, text_08CACA68, 0x08A31B0Cu);
+    return register_named_method(game, self, text_08CACA78, 0x08A31AC8u);
 }
 
 } // namespace gt::game

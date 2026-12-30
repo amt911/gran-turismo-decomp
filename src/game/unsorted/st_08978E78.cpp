@@ -53,7 +53,7 @@ using namespace st_08978E78;
 
 // Script accessor of the float at +0x170 of the object 0x08978000 finds. a0 = result holder, a2 = argument count: 0 returns the
 // value in a new float object, 1 sets it from the script value whose holder a3 points at.
-GT_FUNCTION(0x08978E78u, func_08978E78, Word, (Game &game, u32 result, u32 source, u32 count, Ptr<Object_08978E78_3> arguments)) {
+GT_FUNCTION(0x08978E78u, access_float_attribute, Word, (Game &game, u32 result, u32 source, u32 count, Ptr<Object_08978E78_3> arguments)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, lookup, 4u);
     if (count == 0u) {
@@ -99,7 +99,7 @@ GT_FUNCTION(0x0897A8BCu, MUpdateContext_existGpbBinary, Void, (Game &game, u32 r
     low_word_before(game, table);
     call_address(game, table->fC, {address_of(text), value});
 
-    const u32 answer = func_089C677C(game, target, &text);
+    const u32 answer = has_key_in_entries(game, target, &text);
     GT_LOCAL(u32, holder, 0xCu);
     adhoc_new_integer_object(game, address_of(holder), answer);
     const u32 created = holder;
@@ -180,7 +180,7 @@ GT_FUNCTION(0x0897AFF0u, MUpdateContext_getPadDeviceName, Word, (Game &game, u32
 
 // Resets a timer of the object in a0: +0x238 gets a duration chosen by the mode at 0x08D69524, scaled by half the float at +0x200.
 // Also clears +0x205 and +0x234, and sets the byte at +0x206 to 20 when the state at +0x1EC is 3.
-GT_FUNCTION(0x0897E2E0u, func_0897E2E0, Word, (Game &game, Ptr<mToolTipFace> self)) {
+GT_FUNCTION(0x0897E2E0u, reset_timer, Word, (Game &game, Ptr<mToolTipFace> self)) {
     put8(game, self + 0x205u, 0u);
     float duration;
     switch (s32_at(game, &g_08D69524)) {
@@ -220,7 +220,7 @@ GT_FUNCTION(0x0897E594u, mToolTipFace_enlist_class, Word, (Game &game, u32 const
             const u32 pair_low = method_08C8BF18[0u];
             local_0.f0 = pair_low;
             local_0.f4 = pair_high;
-            return func_08BEEA60(game, &g_08CF40F0, text_08CA33C8, &local_0);
+            return initialize_free_list_node(game, &g_08CF40F0, text_08CA33C8, &local_0);
         }
         if (construct != 0u) {
             return 1u;

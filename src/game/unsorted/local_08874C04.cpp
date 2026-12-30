@@ -49,7 +49,7 @@ void release(Game &game, u32 control) {
 } // namespace
 
 // ---- 0x08874C04 ----
-GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> self, Ptr<Object_0886AF24> loader, Ptr<u8> path)) {
+GT_FUNCTION(0x08874C04u, set_source_from_spec_2, Word, (Game &game, Ptr<Object_08874C04> self, Ptr<Object_0886AF24> loader, Ptr<u8> path)) {
     constexpr u32 kEmptyText = data_08D75298;
     GT_FRAME(0x240u);
     GT_LOCAL(u32[2], holder, 0u);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> 
         control->fC = object;
         control->f8 = 1u;
         holder[1] = control;
-        func_08B8E380(game, address_of(holder[1]), object, object);
+        ignore_variadic_arguments(game, address_of(holder[1]), object, object);
 
         const Ptr<Object_08874C04_entry> new_object = holder[0];
         const Ptr<Object_08874C04_entry> old_object = member->f0;
@@ -148,21 +148,21 @@ GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> 
     if (extra != 0u) {
         put8(game, file + 0x24u, 2u);
         const u32 length_extra = gt_libc_strlen(game, extra);
-        func_08B945C4(game, address_of(file->fC), extra, length_extra);
+        assign_chars_2(game, address_of(file->fC), extra, length_extra);
         const u32 length_name = gt_libc_strlen(game, name);
-        func_08B945C4(game, file + 0x10u, name, length_name);
+        assign_chars_2(game, file + 0x10u, name, length_name);
     } else {
         put8(game, file + 0x24u, 1u);
         const u32 length_name = gt_libc_strlen(game, name);
-        func_08B945C4(game, address_of(file->fC), name, length_name);
+        assign_chars_2(game, address_of(file->fC), name, length_name);
     }
-    func_08B99268(game, member);
-    func_0886BC14(game, loader);
+    create_object_from_member_handles(game, member);
+    increment_held_first_counter(game, loader);
     return 1u;
 }
 
 // ---- 0x088D81C4 ----
-GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> self)) {
+GT_FUNCTION(0x088D81C4u, run_course_load_loop, Word, (Game &game, Ptr<Object_088D81C4> self)) {
     GT_FRAME(0x110u);
     GT_LOCAL(u32[2], pair_frame, 0u);
     const u32 path = frame.at(8u);
@@ -172,14 +172,14 @@ GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> 
     const Ptr<Object_088D81C4_pair_member> pair_member = address_of(self->f6B4);
 
     for (;;) {
-        func_08B28C44(game, address_of(self->f6CC));
+        wait_for_signal_locked(game, address_of(self->f6CC));
         if (self->f14 != 0u && u8_at(game, self + 0x6F8u) == 0u) {
             put8(game, path + 0u, 'c');
             put8(game, path + 1u, 'r');
             put8(game, path + 3u, '/');
             put8(game, path + 2u, 's');
-            func_088D5FDC(game, name, path + 4u, 0x3Cu);
-            func_08B0EC60(game, found, path);
+            format_database_string(game, name, path + 4u, 0x3Cu);
+            get_file_status(game, found, path);
             for (u32 k = 0u; k < 0x3Cu; k += 4u) put(game, stat + k, word(game, found + k));
 
             const u32 status = word(game, stat);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> 
                 if (holder != 0u) {
                     const Ptr<Object_08ACD404_1> mutex = address_of(holder->f6C);
                     RecursiveLock_acquire(game, mutex);
-                    value = func_08B2CB18(game, address_of(holder->f8), wanted, 0x80u);
+                    value = allocate_aligned_block_3(game, address_of(holder->f8), wanted, 0x80u);
                     RecursiveLock_release(game, mutex);
                     const Ptr<Object_088AFBA4_owner_v2> control = source->f4;
                     const Ptr<Object_08BBD3B4> object = source->f0;
@@ -219,13 +219,13 @@ GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> 
                     if (pair_frame[1] == 0u) {
                         const Ptr<Object_08ACD404_1> mutex2 = address_of(object->f6C);
                         RecursiveLock_acquire(game, mutex2);
-                        func_08B2CE7C(game, address_of(object->f8), value);
-                        const u32 used = func_08B2D1A8(game, address_of(object->f8));
-                        if (used == object->f68) func_08B34CA0(game, mutex2);
+                        free_block_3(game, address_of(object->f8), value);
+                        const u32 used = get_largest_free_block_size(game, address_of(object->f8));
+                        if (used == object->f68) move_pending_nodes_to_list(game, mutex2);
                         RecursiveLock_release(game, mutex2);
                     }
                     release(game, control);
-                    func_08B8E380(game, address_of(pair_frame[1]), value, value);
+                    ignore_variadic_arguments(game, address_of(pair_frame[1]), value, value);
                     release(game, control);
                 } else {
                     pair_frame[0] = 0u;
@@ -242,20 +242,20 @@ GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> 
                     pair_member->f4 = next_control;
                 }
                 release(game, pair_frame[1]);
-                func_088FE08C(game, self->f18, path, pair_member->f0, wanted);
+                load_and_relocate_file(game, self->f18, path, pair_member->f0, wanted);
             }
 
-            func_088D6048(game, name, path, 0x40u);
+            format_database_string_alternate(game, name, path, 0x40u);
             const Ptr<Object_088DE24C_2> extra = self->f640;
             if (extra != 0u) {
-                func_088E6A9C(game, extra, path, self->f6C0, self->f6C4);
+                set_current_record_words(game, extra, path, self->f6C0, self->f6C4);
             }
             const Ptr<Object_088D81C4_screen> screen = self->f130;
             const u32 low = self->f6C0;
             const u32 high = self->f6C4;
             screen->f20 = low;
             screen->f24 = high;
-            func_088FF228(game, self->f14, path);
+            load_resources_by_name(game, self->f14, path);
         }
         const u32 quit = u8_at(game, self + 0x6F8u);
         if (quit != 0u) return quit;

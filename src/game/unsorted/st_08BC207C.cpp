@@ -53,12 +53,12 @@ static u32 cast_handle_144(Game &game, u32 handle, u32 guard, u32 wanted) {
 
 // Tears down the holder at this + 0xC (its buffer at +0x118 and shared block at +0x114), then removes it from the record
 // at this + 0x10 under the record's lock at +0x6C and passes the record on to 0x08BBEA18. a0 = this.
-GT_FUNCTION(0x08BC207Cu, func_08BC207C, Void, (Game &game, Ptr<Object_08BC207C> self)) {
+GT_FUNCTION(0x08BC207Cu, Class_08CC5258_destroy_held_object, Void, (Game &game, Ptr<Object_08BC207C> self)) {
     GT_FRAME(0x30u);
     const Ptr<Object_089059D4> holder = self->fC;
     const u32 flag = holder->fC8[4u].f8;
-    if (flag != 0u) func_08905A94(game, holder, 0u);
-    func_08BC0750(game, holder->f118, holder->f11C, frame.at(0u));
+    if (flag != 0u) release_members_and_buffers(game, holder, 0u);
+    release_handle_range(game, holder->f118, holder->f11C, frame.at(0u));
     const u32 buffer = holder->f118;
     if (buffer != 0u) gt_libc_free(game, buffer);
     release_block(game, holder->fC8[4u].fC);
@@ -66,11 +66,11 @@ GT_FUNCTION(0x08BC207Cu, func_08BC207C, Void, (Game &game, Ptr<Object_08BC207C> 
     const Ptr<Object_08ACD404_1> lock = address_of(record->f6C);
     const Ptr<Object_08B2C2E0> list = address_of(record->f8);
     RecursiveLock_acquire(game, lock);
-    func_08B2CE7C(game, list, holder);
-    const u32 probe = func_08B2D1A8(game, list);
-    if (probe == record->f68) func_08B34CA0(game, lock);
+    free_block_3(game, list, holder);
+    const u32 probe = get_largest_free_block_size(game, list);
+    if (probe == record->f68) move_pending_nodes_to_list(game, lock);
     RecursiveLock_release(game, lock);
-    func_08BBEA18(game, self->f10 + 0x98u);
+    prune_unused_entries(game, self->f10 + 0x98u);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D763D0, else 0.

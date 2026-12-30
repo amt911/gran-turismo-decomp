@@ -59,7 +59,7 @@ GT_FUNCTION(0x0895DCB8u, func_0895DCB8, Word, (Game &game, Ptr<Car> self, u32 in
 // 0x0895DD1C: reads the halfword at +0x2A6 of entry index (index * 2 past the word at a0 + 0xC). When the float at +8 of the word at
 // a0 + 0x14 is 1.0 that halfword is the result. Otherwise the result is trunc(that float * the halfword as a float, a negative
 // halfword folded as (h >> 1 | h & 1) doubled, as the asm does).
-GT_FUNCTION(0x0895DD1Cu, func_0895DD1C, Word, (Game &game, Ptr<Car> self, u32 index)) {
+GT_FUNCTION(0x0895DD1Cu, get_scaled_gear_value_a, Word, (Game &game, Ptr<Car> self, u32 index)) {
     const float scale = self->f14->f8;
     const u32 entry = (index << 1) + self->record;
     const u32 half = u16_at(game, entry + 0x2A6u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x0895DD1Cu, func_0895DD1C, Word, (Game &game, Ptr<Car> self, u32 in
     return result;
 }
 
-GT_FUNCTION(0x08B20C48u, func_08B20C48, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B20C48u, find_first_accepting, Word, (Game &game, u32 a0)) {
     GT_FRAME(0x10u);
     return first_accepting(game, a0);
 }

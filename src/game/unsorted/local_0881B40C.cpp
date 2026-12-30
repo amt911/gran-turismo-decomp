@@ -75,10 +75,10 @@ u32 checked_object(Game &game, u32 handle) {
 
 } // namespace
 
-GT_FUNCTION(0x0881B40Cu, func_0881B40C, Word, (Game &game, Ptr<Object_0881A774> self, Ptr<Object_0881B40C_1> source)) {
+GT_FUNCTION(0x0881B40Cu, deserialize_from_buffer, Word, (Game &game, Ptr<Object_0881A774> self, Ptr<Object_0881B40C_1> source)) {
     GT_FRAME(0x10u);
-    func_0881A774(game, self);
-    func_0881A7AC(game, self, source->f0);
+    free_member_buffer(game, self);
+    initialize_entry_table(game, self, source->f0);
     copy_blocks(game, self, source, 0x30u);
 
     const Ptr<Object_0881B40C_first> first = address_of(source->f30);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x0881B40Cu, func_0881B40C, Word, (Game &game, Ptr<Object_0881A774> 
     return result;
 }
 
-GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> self)) {
+GT_FUNCTION(0x088223A4u, define_structure_with_seven_members, Word, (Game &game, Ptr<Object_088223A4> self)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(Object_08A69B3C, local_38, 0x38u);
     GT_LOCAL(u32, local_78, 0x78u);
@@ -121,34 +121,34 @@ GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> 
         Symbol_from_text(game, frame.at(spec.name_slot), spec.name_text);
         const Ptr<Object_08A52660> widget = allocate_memory(game, spec.size, 4u);
         Symbol_from_text(game, frame.at(spec.temp_slot), spec.temp_text);
-        func_08A52660(game, widget, frame.at(spec.temp_slot));
+        stType_construct_5(game, widget, frame.at(spec.temp_slot));
         Symbol_release(game, frame.at(spec.temp_slot));
         widget->f0 = spec.vtable;
         if (item == 0u) widget->f38 = 0x10u;
         put(game, frame.at(spec.pointer_slot), widget);
         Holder_copy_6(game, frame.at(spec.handle_slot), frame.at(spec.pointer_slot));
-        func_08A535A4(game, parent, frame.at(spec.name_slot), frame.at(spec.handle_slot), spec.a3, spec.t0);
+        define_member(game, parent, frame.at(spec.name_slot), frame.at(spec.handle_slot), spec.a3, spec.t0);
         gt_core_holder_destroy(game, frame.at(spec.handle_slot));
         Symbol_release(game, frame.at(spec.name_slot));
     }
 
     const Ptr<Object_08808D54> target = self->f0;
     if (target == 0u) (void)gt_core_null_object_check(game);
-    func_08A7CE50(game, target, pointer_cast<Object_08A7CE50_1>(&local_78));
+    define_holder_by_name(game, target, pointer_cast<Object_08A7CE50_1>(&local_78));
     const u32 built = local_78;
     g_08CE2B18 = built;
     return gt_core_holder_destroy(game, &local_78);
 }
 
-GT_FUNCTION(0x089645C4u, func_089645C4, Word, (Game &game, Ptr<Object_089645C4> handle)) {
+GT_FUNCTION(0x089645C4u, register_methods_and_classes, Word, (Game &game, Ptr<Object_089645C4> handle)) {
     constexpr u32 kGuardFlag = &g_08CF3900;
     constexpr u32 kTypeTable = &g_08CF3908;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A7CE50_1, local_0, 0u);
     Ptr<Object_08808D54> object = checked_object(game, handle);
-    func_08B86FB0(game, object, text_08CA2358, 0x0896428Cu);
+    register_named_method(game, object, text_08CA2358, 0x0896428Cu);
     object = checked_object(game, handle);
-    func_08B86FB0(game, object, text_08CA2368, 0x08964294u);
+    register_named_method(game, object, text_08CA2368, 0x08964294u);
 
     static constexpr u32 kFirstMethods[3][2] = {
         {text_08CA2378, 0x0896429Cu}, {text_08CA2380, 0x0896432Cu}, {text_08CA238C, 0x089643BCu}};
@@ -157,9 +157,9 @@ GT_FUNCTION(0x089645C4u, func_089645C4, Word, (Game &game, Ptr<Object_089645C4> 
         func_08BE6098(game, object, method[0], method[1], method[1]);
     }
     object = checked_object(game, handle);
-    func_08BE6154(game, object, text_08CA239C, 0u, 0x08964B48u);
+    register_method(game, object, text_08CA239C, 0u, 0x08964B48u);
     object = checked_object(game, handle);
-    func_08BE6154(game, object, text_08CA23AC, 0u, 0x08964B48u);
+    register_method(game, object, text_08CA23AC, 0u, 0x08964B48u);
     static constexpr u32 kLastMethods[3][2] = {
         {text_08CA23BC, 0x0896444Cu}, {text_08CA23CC, 0x089644E4u}, {text_08CA23E0, 0x0896457Cu}};
     for (const auto &method : kLastMethods) {
@@ -191,19 +191,19 @@ GT_FUNCTION(0x089645C4u, func_089645C4, Word, (Game &game, Ptr<Object_089645C4> 
         do {
             following = entry;
             object = checked_object(game, handle);
-            func_08A7CC30(game, object, *entry);
+            define_object_by_name(game, object, *entry);
             ++entry;
         } while (word(game, following + 4u) != 0u);
     }
     object = checked_object(game, handle);
     Ptr<Object_08808D54> extra = mUpdateContextPSP_the_class(game);
-    func_08A7CC30(game, object, extra);
+    define_object_by_name(game, object, extra);
     object = checked_object(game, handle);
     extra = mRenderContextPSP_the_class(game);
-    func_08A7CC30(game, object, extra);
+    define_object_by_name(game, object, extra);
     object = checked_object(game, handle);
-    func_08991490(game, pointer_cast<u32>(&local_0));
-    func_08A7CE50(game, object, &local_0);
+    construct_and_register_methods(game, pointer_cast<u32>(&local_0));
+    define_holder_by_name(game, object, &local_0);
     return gt_core_holder_destroy(game, pointer_cast<u32>(&local_0));
 }
 

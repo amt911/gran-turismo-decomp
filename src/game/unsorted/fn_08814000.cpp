@@ -27,7 +27,7 @@ namespace gt::game {
 using namespace structured;
 
 // Computes the view's scale and offset terms from a record and stores them in the global transform.
-GT_FUNCTION(0x088171E4u, func_088171E4, Void, (Game &game, u32 source)) {
+GT_FUNCTION(0x088171E4u, set_minimap_transform, Void, (Game &game, u32 source)) {
     GT_FRAME(0x130u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x088171E4u, func_088171E4, Void, (Game &game, u32 source)) {
     const float a = float_at(game, frame.at(0x60u));
     const float b = float_at(game, frame.at(0x64u));
     const float scale = float_at(game, frame.at(0x68u));
-    func_08B67C24(game, &local_0, &local_4, angle);
+    compute_sine_and_cosine(game, &local_0, &local_4, angle);
     const float sine = local_0;
     const float cosine = local_4;
     const float half_height = hot::psp_mul(height, 0.5f);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x088173A4u, func_088173A4, Void, (Game &)) {
 
 // --- 0x088175B8 (a0 = a host object): builds the table of 17 subsystem handles at 0x08CE2A38 once, registers each with the host and
 // runs the host's per-subsystem set-up calls ---------------------------------------------------------------------------------------------
-GT_FUNCTION(0x088175B8u, func_088175B8, Word, (Game &game, Ptr<Object_088175B8> host)) {
+GT_FUNCTION(0x088175B8u, register_subsystems, Word, (Game &game, Ptr<Object_088175B8> host)) {
     constexpr u32 kGuard = &g_08CE2A30;
     constexpr u32 kTable = &g_08CE2A38;
     constexpr u32 kBuilders[] = {0x0884D394u, 0x088586B4u, 0x08854634u, 0x0884C458u, 0x088292D0u, 0x0882462Cu,
@@ -127,37 +127,37 @@ GT_FUNCTION(0x088175B8u, func_088175B8, Word, (Game &game, Ptr<Object_088175B8> 
             const Ptr<Object_08808D54> object = host->f0;
             previous = cursor;
             if (object == 0u) gt_core_null_object_check(game);
-            func_08A7CC30(game, object, *cursor);
+            define_object_by_name(game, object, *cursor);
             ++cursor;
         } while (word(game, previous + 4u) != 0u);
     }
     Ptr<Object_08808D54> object = host->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    func_0883A4D8(game, &local_8);
-    func_08A7CE50(game, object, pointer_cast<Object_08A7CE50_1>(&local_8));
+    define_spec_db_class(game, &local_8);
+    define_holder_by_name(game, object, pointer_cast<Object_08A7CE50_1>(&local_8));
     gt_core_holder_destroy(game, pointer_cast<u32>(&local_8));
     for (const u32 setup : kSetups) call_address(game, setup, {host});
 
     object = host->f0;
     if (object == 0u) gt_core_null_object_check(game);
     adhoc_new_integer_object(game, address_of(local_4), 4u);
-    func_08B86E98(game, object, text_08C98C80, &local_4);
+    call_named_method_with_argument(game, object, text_08C98C80, &local_4);
     gt_core_holder_destroy(game, &local_4);
     object = host->f0;
     if (object == 0u) gt_core_null_object_check(game);
     adhoc_new_integer_object(game, address_of(local_0), 2u);
-    func_08B86E98(game, object, text_08C98C8C, &local_0);
+    call_named_method_with_argument(game, object, text_08C98C8C, &local_0);
     gt_core_holder_destroy(game, &local_0);
-    func_088213BC(game, host);
-    func_0881FDEC(game, host);
-    return func_08820C98(game, host);
+    register_five_methods(game, host);
+    register_module_class(game, host);
+    return register_two_methods(game, host);
 }
 
 GT_FUNCTION(0x08817918u, mCalendar_the_class, Word, (Game &game)) {
     return g_08CE2A94;
 }
 
-GT_FUNCTION(0x08817960u, func_08817960, Word, (Game &game, Ptr<u32> value)) {
+GT_FUNCTION(0x08817960u, store_queried_value, Word, (Game &game, Ptr<u32> value)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     {
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08817A0Cu, Calendar_incDate, Word, (Game &game, Ptr<Object_08817A0
 
 GT_FUNCTION(0x08817A1Cu, mCalendar_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CE2A94 = result;
     return result;
 }
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08817DC8u, func_08817DC8, Word, (Game &game, Ptr<Object_08817DC8> 
     return self->f14;
 }
 
-GT_FUNCTION(0x08817DD0u, func_08817DD0, Word, (Game &game, Ptr<Object_08817DD0> owner, u32 index)) {
+GT_FUNCTION(0x08817DD0u, get_record_at_index, Word, (Game &game, Ptr<Object_08817DD0> owner, u32 index)) {
     const Ptr<Object_08817DD0_base> base = address_of(owner->f4);
     if (static_cast<s32>(index) < 0) return 0u;
     if (!(static_cast<s32>(index) < static_cast<s32>(base->fC))) {
@@ -240,14 +240,14 @@ GT_FUNCTION(0x08817E3Cu, func_08817E3C, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_4(game, target, source);
 }
 
-// func_0881C240 with other constants:
-GT_FUNCTION(0x08817E44u, func_08817E44, Word, (Game &game, Ptr<mCalendar> self, Ptr<Object_08817DC8> x)) {
+// mCarCollection_serialize_to_new_holder with other constants:
+GT_FUNCTION(0x08817E44u, mCalendar_make_unrolled_record_array, Word, (Game &game, Ptr<mCalendar> self, Ptr<Object_08817DC8> x)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08817B10> value = func_08817DC8(game, x);
     const u32 size = func_08817B08(game);
-    (void)func_08A950D0(game, address_of(local_0), 0u, size, 16u);
-    (void)func_08817B10(game, value, word(game, local_0 + 20u));
+    (void)make_holder_from_source(game, address_of(local_0), 0u, size, 16u);
+    (void)unroll_record_ring(game, value, word(game, local_0 + 20u));
     (void)Holder_copy_3(game, self, &local_0);
     (void)gt_core_holder_destroy(game, &local_0);
     return self;

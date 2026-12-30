@@ -182,9 +182,9 @@ u32 fill_insert_grow(Game &game, const Frame &frame, u32 vector, u32 position, u
 
 } // namespace
 
-// func_0881B0D8(self, dest): the packed copy of a record with a table: 0x30 bytes of self, then gt_libc_memcpy(dest + 0x30, self[0x30], n * 34) with n = self[0], then 0x190 bytes from self + 0x34 and 0x190 from self + 0x1C4 right behind the table (dest + 0x30 + n * 34), and for the 30 eight-byte entries from self + 0x354
+// serialize_record(self, dest): the packed copy of a record with a table: 0x30 bytes of self, then gt_libc_memcpy(dest + 0x30, self[0x30], n * 34) with n = self[0], then 0x190 bytes from self + 0x34 and 0x190 from self + 0x1C4 right behind the table (dest + 0x30 + n * 34), and for the 30 eight-byte entries from self + 0x354
 // func_088A6F74(entry, cursor) with the cursor starting behind the second block and each call's answer the next cursor. v0 = the last answer.
-GT_FUNCTION(0x0881B0D8u, func_0881B0D8, Void, (Game &game, Ptr<Object_0881AA44> self, Ptr<Object_0881B0D8_1> dest)) {
+GT_FUNCTION(0x0881B0D8u, serialize_record, Void, (Game &game, Ptr<Object_0881AA44> self, Ptr<Object_0881B0D8_1> dest)) {
     GT_FRAME(0x10u);
     copy_blocks(game, dest, self, 0x30u);
     const u32 count = self->f0;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x0881B0D8u, func_0881B0D8, Void, (Game &game, Ptr<Object_0881AA44> 
 }
 
 // A constructor that builds its object on the heap. self[0] = 0x08CBF748; the new object of operator_new(0x338) is initialised by
-// func_08B93A70; its [0xC], [0x28], [0x2C], [0x30] (byte), [0x34], [0x44] = 0 around func_0887D080(+0x38) and func_0890B2F4(+0x60); the
+// Class_08CBF758_construct; its [0xC], [0x28], [0x2C], [0x30] (byte), [0x34], [0x44] = 0 around func_0887D080(+0x38) and create_default_settings_2(+0x60); the
 // fields 0x68-0x84 are zeroed and func_0887DE44(+0x88, self) runs; [0xF8] takes 0x08CC6838 and then 0x08CC6850 around the zeroed fields
 // 0xEC-0x108 and LightMutex_create(+0x110); the float block at 0x138-0x17C (1.0f at 0x148, 0x160, 0x164, the pair copied to 0x16C-0x178 and the
 // low three bits of [0x17C] cleared) and sixteen zero words from 0x184; the three lists at 0x1C4 / 0x1DC / 0x1F4 (self-pointing heads);
@@ -210,7 +210,7 @@ GT_FUNCTION(0x0886CE44u, func_0886CE44, Void, (Game &game, Ptr<Object_0886AF24> 
     GT_FRAME(0x20u);
     self->f0 = methods_08CBF748;
     const Ptr<Object_08B93A2C> object = static_cast<u32>(operator_new(game, 0x338u));
-    func_08B93A70(game, object);
+    Class_08CBF758_construct(game, object);
     const Ptr<Object_0890AFC0> part_60 = address_of(object->f60);
     object->fC = 0u;
     object->f28 = 0u;
@@ -219,7 +219,7 @@ GT_FUNCTION(0x0886CE44u, func_0886CE44, Void, (Game &game, Ptr<Object_0886AF24> 
     object->f34 = 0u;
     func_0887D080(game, address_of(object->f38));
     object->f44 = 0u;
-    func_0890B2F4(game, part_60);
+    create_default_settings_2(game, part_60);
     object->f68 = 0u;
     object->f6C = 0u;
     object->f70 = 0u;
@@ -318,7 +318,7 @@ GT_FUNCTION(0x0886CE44u, func_0886CE44, Void, (Game &game, Ptr<Object_0886AF24> 
 // source + 0xC, 0x40 from source + 0xCC (the 0x40 from source + 0x10C are skipped), 0xC0 from source + 0x14C, three words from
 // source + 0x20C, one from source + 0x218, three from source + 0x220 and four from source + 0x304, each run packed right behind the previous
 // one. The copies are word-wise when both addresses are aligned and byte-wise otherwise (the same bytes).
-GT_FUNCTION(0x088D2320u, func_088D2320, Void, (Game &game, Ptr<Object_088D2320> source, Ptr<Object_088D2320_1> dest)) {
+GT_FUNCTION(0x088D2320u, pack_record, Void, (Game &game, Ptr<Object_088D2320> source, Ptr<Object_088D2320_1> dest)) {
     dest->f0 = source->f0;
     const u32 dest_1 = dest + 1u;
     const Ptr<Object_088D2320_t1> dest_9 = dest + 9u;
@@ -451,13 +451,13 @@ GT_FUNCTION(0x088D671Cu, func_088D671C, Void, (Game &game, Ptr<Object_08861CB0_1
     }
 }
 
-// func_0897B108(self, owner): a constructor. SlotObject_construct(self); self[0] = D_08CBB740 (0x08CBB740), self[0x14] = owner and the list head self[0x18] /
+// mUpdateContext_construct(self, owner): a constructor. SlotObject_construct(self); self[0] = D_08CBB740 (0x08CBB740), self[0x14] = owner and the list head self[0x18] /
 // self[0x1C] point at self + 0x18; LightMutex_create(self + 0x20), RecursiveLock_reset(self + 0x48); the fields at 0x74-0x90 are zeroed; 0x58 bytes from
 // D_08C8BEAC go to self + 0x94 and 0x58 from D_08C8BE54 to self + 0xEC; words and halfwords from D_08C8BE40-D_08C8BE50 fill 0x14A-0x158; the defaults 10
 // (0x168), 300 (0x16C), 1.0f (0x170), 20 (halfword 0x174), 6 (halfword 0x176), 0x00FFFFFF (0x17C); two more list heads at self + 0x184 and self + 0x18C;
 // four Holder_make_empty members at self + 0x19C..0x1A8; the floats 1.0f at 0x1BC, 0x1C4, 0x1D0 and 0x1D4, self[0x1F0] = -1 and the other fields up to 0x204
 // zero.
-GT_FUNCTION(0x0897B108u, func_0897B108, Void, (Game &game, Ptr<mUpdateContext> self, u32 owner)) {
+GT_FUNCTION(0x0897B108u, mUpdateContext_construct, Void, (Game &game, Ptr<mUpdateContext> self, u32 owner)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     const u32 one = 0x3F800000u;
@@ -550,20 +550,20 @@ GT_FUNCTION(0x0897B108u, func_0897B108, Void, (Game &game, Ptr<mUpdateContext> s
     self->f203 = 0u;
 }
 
-// func_08B22694(self): the push of one value into a ring buffer, under the LwMutex at self + 4 (gt_libc_page_heap_heap_lock locks, gt_libc_page_heap_heap_unlock unlocks). With the buffer
-// q = self + 0x40: a full queue (q[0x18] == q[0xC]) is grown first (func_08B24A60(q, 1)); the slot q[0x10] + q[4] * q[0x14] receives the value: with self[0x2C]
+// push_record_to_queue(self): the push of one value into a ring buffer, under the LwMutex at self + 4 (gt_libc_page_heap_heap_lock locks, gt_libc_page_heap_heap_unlock unlocks). With the buffer
+// q = self + 0x40: a full queue (q[0x18] == q[0xC]) is grown first (advance_read_position(q, 1)); the slot q[0x10] + q[4] * q[0x14] receives the value: with self[0x2C]
 // non-zero its virtual slot 8 (given a 0xED-byte buffer at sp + 0xF0 and self[0x2C]) builds it and the 0xED bytes are copied to the slot (through sp: dead
-// stack); otherwise func_08B215B8(slot, 0, 0, 0, 0) builds the default value. Then func_08B21C74(slot), func_08B24A8C(q, 1), and when self[0x64] is zero:
+// stack); otherwise build_packet(slot, 0, 0, 0, 0) builds the default value. Then cache_data_pointers(slot), advance_write_position(q, 1), and when self[0x64] is zero:
 // self[0x5C] = the slot when self[0x60] is D_08D68B7C (0x08D68B7C), else the old self[0x60]; self[0x60] = the slot and self[0x68] = 1. The result is the unlock
 // call's answer.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included):
 // `if (source != 0u) {`; `if (word(rt, self + 0x64u) == 0u) {`
-GT_FUNCTION(0x08B22694u, func_08B22694, Word, (Game &game, Ptr<Object_0892B974> self)) {
+GT_FUNCTION(0x08B22694u, push_record_to_queue, Word, (Game &game, Ptr<Object_0892B974> self)) {
     GT_FRAME(0x200u);
     const u32 mutex = self + 4u;
     const Ptr<Object_08B242AC> queue = address_of(self->f40);
     gt_libc_page_heap_heap_lock(game, mutex);
-    if (queue->f18 == queue->fC) (void)func_08B24A60(game, queue, 1u);
+    if (queue->f18 == queue->fC) (void)advance_read_position(game, queue, 1u);
     const u32 base = queue->f10;
     const Ptr<Object_08B21C74> slot = base + queue->f4 * queue->f14;
     const u32 source = self->f2C;
@@ -572,10 +572,10 @@ GT_FUNCTION(0x08B22694u, func_08B22694, Word, (Game &game, Ptr<Object_0892B974> 
         call_slot(game, source, 8u, {buffer, source});
         copy_bytes(game, slot, buffer, 0xEDu);
     } else {
-        func_08B215B8(game, pointer_cast<Object_08B215B8>(slot), 0u, 0u, 0u, 0u);
+        build_packet(game, pointer_cast<Object_08B215B8>(slot), 0u, 0u, 0u, 0u);
     }
-    func_08B21C74(game, slot);
-    func_08B24A8C(game, queue, 1u);
+    cache_data_pointers(game, slot);
+    advance_write_position(game, queue, 1u);
     if (self->f40.f24 == 0u) {
         Ptr<Object_08B21C74> previous = self->f40.f20;
         const u32 difference = previous ^ &g_08D68B7C;
@@ -587,20 +587,20 @@ GT_FUNCTION(0x08B22694u, func_08B22694, Word, (Game &game, Ptr<Object_0892B974> 
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, mutex));
 }
 
-// func_08B32B5C(dest, object): the answer of a virtual call is returned by value. With object[4] == 0, func_08B215B8(dest, 0, 0, 0, 0) builds the default value. Otherwise o = object[4]: the virtual slot 8 of o (a0 = a 0xED-byte buffer at sp + 0x1E0, a1 = o) fills the buffer, the 0xED bytes are copied to sp + 0xEE (halfword-wise: the address is 2 mod 4), func_08B22E94(sp + 0x2D0, sp + 0xEE, object[8]) converts them
+// Class_08CDA820_get_packet_with_toggled_kind(dest, object): the answer of a virtual call is returned by value. With object[4] == 0, build_packet(dest, 0, 0, 0, 0) builds the default value. Otherwise o = object[4]: the virtual slot 8 of o (a0 = a 0xED-byte buffer at sp + 0x1E0, a1 = o) fills the buffer, the 0xED bytes are copied to sp + 0xEE (halfword-wise: the address is 2 mod 4), build_remapped_packet(sp + 0x2D0, sp + 0xEE, object[8]) converts them
 // into a second buffer and its 0xED bytes become *dest (the copy through sp is dead stack). On both paths the halfword at dest + 2 becomes 0x48 when it was zero and 0 otherwise (movn). v0 = dest.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (inner == 0u) {`; `put16(rt, dest + 2u, half_u(rt, dest + 2u) != 0u ? 0u : 0x48u);`
-GT_FUNCTION(0x08B32B5Cu, func_08B32B5C, Word, (Game &game, Ptr<Object_08B32A98> dest, Ptr<Object_08B32B5C_1> object)) {
+GT_FUNCTION(0x08B32B5Cu, Class_08CDA820_get_packet_with_toggled_kind, Word, (Game &game, Ptr<Object_08B32A98> dest, Ptr<Object_08B32B5C_1> object)) {
     GT_FRAME(0x3D0u);
     GT_LOCAL(Object_08B218A4, local_EE, 0xEEu);
     const Ptr<Object_08B32B5C_inner> inner = object->f4;
     if (inner == 0u) {
-        func_08B215B8(game, pointer_cast<Object_08B215B8>(dest), 0u, 0u, 0u, 0u);
+        build_packet(game, pointer_cast<Object_08B215B8>(dest), 0u, 0u, 0u, 0u);
     } else {
         const u32 buffer = frame.at(0x1E0u);
         call_pointer(game, inner->f0->f8, {buffer, inner});
         copy_bytes(game, address_of(local_EE), buffer, 0xEDu);
-        func_08B22E94(game, frame.at(0x2D0u), &local_EE, object->f8);
+        build_remapped_packet(game, frame.at(0x2D0u), &local_EE, object->f8);
         copy_bytes(game, dest, frame.at(0x2D0u), 0xEDu);
     }
     put16(game, dest + 2u, u16_at(game, dest + 2u) != 0u ? 0u : 0x48u);
@@ -702,11 +702,11 @@ GT_FUNCTION(0x08BACF7Cu, func_08BACF7C, Void, (Game &game, Ptr<Object_088737EC> 
     func_08B4E648(game, self + 0x8A0u);
 }
 
-// func_08BD5870(self, source): a constructor from a counted pointer. self[0] = D_08CC5488 (0x08CC5488); self[4] / self[8] = source[0] / source[4] (a non-zero source[4] gets its counter at +4 incremented), self[0xC] / self[0x10] = source[8] / source[0xC] (counted the same way), self[0x14] / self[0x18] = 0; then the sub-objects of self are built from five-word values made by func_089099F4(&v, 0)
-// (each value copied through a second five-word temporary): func_08BD3F30(self + 0x1C, 0, -1, sp + 7, &copy, 0), func_08BD3650(self + 0x48 / 0x64 / 0x80, 0, -1, sp + 6 / 5 / 4, -1, 0), func_08BD3F30(self + 0x9C, ..., sp + 3, ...), func_08BD3650(self + 0xC8, ..., sp + 2), func_08BD3F30(self + 0xE4, ..., sp + 1, ...) and func_08BD3F30(self + 0x110, ..., sp, ...);
+// Class_08CC5488_construct(self, source): a constructor from a counted pointer. self[0] = D_08CC5488 (0x08CC5488); self[4] / self[8] = source[0] / source[4] (a non-zero source[4] gets its counter at +4 incremented), self[0xC] / self[0x10] = source[8] / source[0xC] (counted the same way), self[0x14] / self[0x18] = 0; then the sub-objects of self are built from five-word values made by func_089099F4(&v, 0)
+// (each value copied through a second five-word temporary): Class_08CC54E0_construct(self + 0x1C, 0, -1, sp + 7, &copy, 0), Class_08CC54A8_construct(self + 0x48 / 0x64 / 0x80, 0, -1, sp + 6 / 5 / 4, -1, 0), Class_08CC54E0_construct(self + 0x9C, ..., sp + 3, ...), Class_08CC54A8_construct(self + 0xC8, ..., sp + 2), Class_08CC54E0_construct(self + 0xE4, ..., sp + 1, ...) and Class_08CC54E0_construct(self + 0x110, ..., sp, ...);
 // self[0x158] (byte) and the seven words self[0x13C..0x154] = 0. v0 = the last call's answer.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (counted_a != 0u) increment_counter(rt, counted_a + 4u);`; `if (counted_b != 0u) increment_counter(rt, counted_b + 4u);`
-GT_FUNCTION(0x08BD5870u, func_08BD5870, Void, (Game &game, Ptr<Object_08BD2D60> self, Ptr<Object_08BD5870_1> source)) {
+GT_FUNCTION(0x08BD5870u, Class_08CC5488_construct, Void, (Game &game, Ptr<Object_08BD2D60> self, Ptr<Object_08BD5870_1> source)) {
     GT_FRAME(0xD0u);
     self->f0 = methods_08CC5488;
     self->f4 = source->f0;
@@ -732,24 +732,24 @@ GT_FUNCTION(0x08BD5870u, func_08BD5870, Void, (Game &game, Ptr<Object_08BD2D60> 
         put(game, frame.at(copy + 8u), w2);
         put(game, frame.at(copy + 0xCu), w3);
         put(game, frame.at(copy + 0x10u), w4);
-        func_08BD3F30(game, target, 0u, 0xFFFFFFFFu, frame.at(tag), frame.at(copy), 0u);
+        Class_08CC54E0_construct(game, target, 0u, 0xFFFFFFFFu, frame.at(tag), frame.at(copy), 0u);
     };
     build(0x94u, 0x44u, address_of(self->f1C), 7u);
-    func_08BD3650(game, address_of(self->f48), 0u, 0xFFFFFFFFu, frame.at(6u), 0xFFFFFFFFu, 0u);
-    func_08BD3650(game, address_of(self->f64), 0u, 0xFFFFFFFFu, frame.at(5u), 0xFFFFFFFFu, 0u);
-    func_08BD3650(game, address_of(self->f80), 0u, 0xFFFFFFFFu, frame.at(4u), 0xFFFFFFFFu, 0u);
+    Class_08CC54A8_construct(game, address_of(self->f48), 0u, 0xFFFFFFFFu, frame.at(6u), 0xFFFFFFFFu, 0u);
+    Class_08CC54A8_construct(game, address_of(self->f64), 0u, 0xFFFFFFFFu, frame.at(5u), 0xFFFFFFFFu, 0u);
+    Class_08CC54A8_construct(game, address_of(self->f80), 0u, 0xFFFFFFFFu, frame.at(4u), 0xFFFFFFFFu, 0u);
     build(0x80u, 0x30u, address_of(self->f9C), 3u);
-    func_08BD3650(game, address_of(self->fC8), 0u, 0xFFFFFFFFu, frame.at(2u), 0xFFFFFFFFu, 0u);
+    Class_08CC54A8_construct(game, address_of(self->fC8), 0u, 0xFFFFFFFFu, frame.at(2u), 0xFFFFFFFFu, 0u);
     build(0x6Cu, 0x1Cu, address_of(self->fE4), 1u);
     build(0x58u, 8u, address_of(self->f110), 0u);
     self->f158 = 0u;
     for (u32 offset = 0x13Cu; offset != 0x158u; offset += 4u) put(game, self + offset, 0u);
 }
 
-// func_08BF1768(vector, position, count, value): func_08C4BB10 for 8-byte elements (two floats copied with lwc1 / swc1, the temporary at sp + 0xC, the count at sp + 0x20): move_tail func_08BF0C9C, fill_uninit func_08BF0E04, copy_uninit func_08BF0DCC, fill func_08BF0DA0, the element move loop copies two words per element.
-// Without room fill_insert_grow runs with the aligned allocator gt_libc_memalign(0x10, bytes), limit 0x1FFFFFFF, message D_08CA43C8, copy func_08BF114C, fill func_08BF111C and destroy func_08BF0BF0.
+// fill_insert_float_pairs(vector, position, count, value): insert_four_byte_copies for 8-byte elements (two floats copied with lwc1 / swc1, the temporary at sp + 0xC, the count at sp + 0x20): move_tail func_08BF0C9C, fill_uninit fill_n_float_pairs, copy_uninit func_08BF0DCC, fill fill_float_pairs, the element move loop copies two words per element.
+// Without room fill_insert_grow runs with the aligned allocator gt_libc_memalign(0x10, bytes), limit 0x1FFFFFFF, message D_08CA43C8, copy func_08BF114C, fill fill_n_float_pairs_2 and destroy func_08BF0BF0.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (count == 0u) return;`; `if (room < count) {`; `const u32 temp = frame.at(0xCu);`; `if (count < tail) {`; `if (signed_of(moves) > 0) {`; `for (u32 i = 0u; i != moves; ++i, source -= 8u, dest -= 8u) {`
-GT_FUNCTION(0x08BF1768u, func_08BF1768, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BF0DA0> position, u32 count, Ptr<Object_08BF1768_3> value)) {
+GT_FUNCTION(0x08BF1768u, fill_insert_float_pairs, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BF0DA0> position, u32 count, Ptr<Object_08BF1768_3> value)) {
     Frame frame(game, 0x50u);
     put(game, frame.at(0x20u), count);  // the delay slot of the beqz
     if (count == 0u) return;
@@ -782,21 +782,21 @@ GT_FUNCTION(0x08BF1768u, func_08BF1768, Void, (Game &game, Ptr<Object_089E8408_c
                 Ptr<Object_08BF1768_dest>(dest)->f4 = high;
             }
         }
-        func_08BF0DA0(game, position, position + step, temp);
+        fill_float_pairs(game, position, position + step, temp);
     } else {
-        func_08BF0E04(game, pointer_cast<Object_08BF0E04>(end), count - tail, temp);
+        fill_n_float_pairs(game, pointer_cast<Object_08BF0E04>(end), count - tail, temp);
         const Ptr<Object_08BF0C9C_1> grown = vector->f0[1u] + ((count - tail) << 3);
         vector->f0[1u] = grown;
         func_08BF0DCC(game, position, end, pointer_cast<Object_08BF0DCC_2>(grown));
         vector->f0[1u] += (tail << 3);
-        func_08BF0DA0(game, position, end, temp);
+        fill_float_pairs(game, position, end, temp);
     }
 }
 
-// func_08C0E3B8(vector, position, count, value): func_08C4BB10 for 32-byte elements: the temporary at sp + 0x10 is built by func_0896418C(&temp, value) and takes the word value[0x10] at sp + 0x20; the count is at sp + 0x30; move_tail func_08C0D9E0, fill_uninit func_08BE6028, copy_uninit func_08C0D968, fill func_08C0DB4C; the element move is Vector4_assign(dest, source) (unless they are the same address) plus the word at +0x10.
-// Without room fill_insert_grow runs with the aligned allocator gt_libc_memalign(0x10, bytes), limit 0x07FFFFFF, message D_08CA8644, copy func_08C0D880, fill func_08C0D8F8 and destroy func_08BE5888.
+// fill_insert_elements_2(vector, position, count, value): insert_four_byte_copies for 32-byte elements: the temporary at sp + 0x10 is built by copy_vec4_over_default_2(&temp, value) and takes the word value[0x10] at sp + 0x20; the count is at sp + 0x30; move_tail func_08C0D9E0, fill_uninit func_08BE6028, copy_uninit func_08C0D968, fill func_08C0DB4C; the element move is Vector4_assign(dest, source) (unless they are the same address) plus the word at +0x10.
+// Without room fill_insert_grow runs with the aligned allocator gt_libc_memalign(0x10, bytes), limit 0x07FFFFFF, message D_08CA8644, copy func_08C0D880, fill construct_items_from_source and destroy func_08BE5888.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (room < count) {`; `const u32 temp = frame.at(0x10u);`; `if (count < tail) {`; `if (signed_of(moves) > 0) {`; `for (u32 i = 0u; i != moves; ++i, word_source -= 0x20u, word_dest -= 0x20u) {`; `if (dest != source) {`
-GT_FUNCTION(0x08C0E3B8u, func_08C0E3B8, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BE6028> position, u32 count, Ptr<Object_08C0E3B8_3> value)) {
+GT_FUNCTION(0x08C0E3B8u, fill_insert_elements_2, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BE6028> position, u32 count, Ptr<Object_08C0E3B8_3> value)) {
     Frame frame(game, 0x70u);
     put(game, frame.at(0x30u), count);  // the delay slot of the beqz
     if (count == 0u) return;
@@ -808,7 +808,7 @@ GT_FUNCTION(0x08C0E3B8u, func_08C0E3B8, Void, (Game &game, Ptr<Object_089E8408_c
         return;
     }
     const u32 temp = frame.at(0x10u);
-    func_0896418C(game, temp, value);
+    copy_vec4_over_default_2(game, temp, value);
     const Ptr<Object_08BF0C9C_1> current_end = vector->f0[1u];
     put(game, frame.at(0x20u), value->f10);
     const u32 tail = static_cast<u32>(signed_of(current_end - position) >> 5);
@@ -844,11 +844,11 @@ GT_FUNCTION(0x08C0E3B8u, func_08C0E3B8, Void, (Game &game, Ptr<Object_089E8408_c
     }
 }
 
-// func_08C16984(self, position, value): the insertion of one 16-byte element (four floats) before `position` in a vector {begin, end, capacity}. With room (end != capacity): a non-null end gets a copy of the last element, the end grows by 0x10, `value` is copied to sp + 4, the elements from `position` up to the old last one are moved up one place from the back
+// insert_element_into_vector(self, position, value): the insertion of one 16-byte element (four floats) before `position` in a vector {begin, end, capacity}. With room (end != capacity): a non-null end gets a copy of the last element, the end grows by 0x10, `value` is copied to sp + 4, the elements from `position` up to the old last one are moved up one place from the back
 // (v elements, copy_backward) and position takes the copy (unless position is the temporary itself). v0 = sp + 4. Without room: size = (end - begin) >> 4 (0x0FFFFFFF calls throw_length_error(D_08CA9B68)), bytes = 0x10 for an empty vector, size * 0x20 otherwise (0xFFFFFFF0 when the doubling overflowed), block = allocate_memory(bytes, 4),
-// e = func_08C16084(begin, position, block, sp + 2), a non-null e gets the value, last = func_08C16084(position, end, e + 0x10, sp + 1), func_08C16074(begin, end, sp) destroys the old elements, a non-null old block is freed with free_memory(begin, ((capacity - begin) >> 4) << 4, 4) and the vector becomes {block, last, block + bytes}; v0 = block + bytes.
+// e = copy_block_range_2(begin, position, block, sp + 2), a non-null e gets the value, last = copy_block_range_2(position, end, e + 0x10, sp + 1), func_08C16074(begin, end, sp) destroys the old elements, a non-null old block is freed with free_memory(begin, ((capacity - begin) >> 4) << 4, 4) and the vector becomes {block, last, block + bytes}; v0 = block + bytes.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (end == word(rt, self + 8u)) {`; `if (size == 0x0FFFFFFFu) (void)call_set(rt, ctx, 0x08B5ADDCu, {0x08CA9B68u});`; `bytes = doubled < size ? 0xFFFFFFF0u : doubled << 4;`; `if (e != 0u) copy16(rt, e, value);`; `if (end != 0u) copy16(rt, end, end - 0x10u);`; `if (signed_of(moved) > 0) {`; `for (u32 done = 0u; done != moved; ++done, source -= 0x10u, dest -= 0x10u) copy16(rt, dest`; `if (position != temp) copy16(rt, position, temp);`
-GT_FUNCTION(0x08C16984u, func_08C16984, Void, (Game &game, Ptr<Object_08C16984> self, Ptr<Object_08C15F9C> position, Ptr<Vector4> value)) {
+GT_FUNCTION(0x08C16984u, insert_element_into_vector, Void, (Game &game, Ptr<Object_08C16984> self, Ptr<Object_08C15F9C> position, Ptr<Vector4> value)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08C15F9C> end = self->f4;
     if (end == self->f8) {
@@ -861,9 +861,9 @@ GT_FUNCTION(0x08C16984u, func_08C16984, Void, (Game &game, Ptr<Object_08C16984> 
             bytes = doubled < size ? 0xFFFFFFF0u : doubled << 4;
         }
         const Ptr<Object_08C15F9C> block = allocate_memory(game, bytes, 4u);
-        const Ptr<Object_08C16984_e> e = func_08C16084(game, self->f0, position, block);
+        const Ptr<Object_08C16984_e> e = copy_block_range_2(game, self->f0, position, block);
         if (e != 0u) copy16(game, e, value);
-        const Ptr<Object_08C15F9C> last = func_08C16084(game, position, self->f4, address_of(e->f10));
+        const Ptr<Object_08C15F9C> last = copy_block_range_2(game, position, self->f4, address_of(e->f10));
         func_08C16074(game, self->f0, self->f4);
         const Ptr<Object_08C15F9C> old_begin = self->f0;
         if (old_begin != 0u) (void)free_memory(game, old_begin);
@@ -888,11 +888,11 @@ GT_FUNCTION(0x08C16984u, func_08C16984, Void, (Game &game, Ptr<Object_08C16984> 
     if (position != temp) copy16(game, position, temp);
 }
 
-// func_08C4BB10(vector, position, count, value): the insertion of `count` copies of the 4-byte element *value (read with lwl / lwr) before `position`, for a vector {begin, end, capacity} of elements that the original moves halfword-wise. Nothing happens for count == 0 (v0 untouched). With room (capacity - end >= count elements) the value is copied to sp + 8 and, with
-// tail = (end - position) >> 2: count < tail moves the last `count` elements up with func_08C4AD60(end - 4 * count, end, end, sp + 6), grows the end, copies the elements between `position` and the old end up by `count` places from the back (two halfwords each) and fills [position, position + 4 * count) with func_08C4B014; otherwise func_08C4ADF0(end, count - tail, &temp, sp + 5) fills past the end,
-// the end grows by (count - tail) * 4, func_08C4B040(position, end, new end, sp + 4) copies the tail, the end grows by tail * 4 and func_08C4B014(position, end, &temp) fills. v0 = the last call's answer. Without room fill_insert_grow does it (plain allocator gt_libc_malloc, limit 0x3FFFFFFF, message D_08CB4AFC).
+// insert_four_byte_copies(vector, position, count, value): the insertion of `count` copies of the 4-byte element *value (read with lwl / lwr) before `position`, for a vector {begin, end, capacity} of elements that the original moves halfword-wise. Nothing happens for count == 0 (v0 untouched). With room (capacity - end >= count elements) the value is copied to sp + 8 and, with
+// tail = (end - position) >> 2: count < tail moves the last `count` elements up with func_08C4AD60(end - 4 * count, end, end, sp + 6), grows the end, copies the elements between `position` and the old end up by `count` places from the back (two halfwords each) and fills [position, position + 4 * count) with fill_halfword_pair_range; otherwise fill_halfword_pairs(end, count - tail, &temp, sp + 5) fills past the end,
+// the end grows by (count - tail) * 4, func_08C4B040(position, end, new end, sp + 4) copies the tail, the end grows by tail * 4 and fill_halfword_pair_range(position, end, &temp) fills. v0 = the last call's answer. Without room fill_insert_grow does it (plain allocator gt_libc_malloc, limit 0x3FFFFFFF, message D_08CB4AFC).
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (count == 0u) return;`; `if (room < count) {`; `const u32 temp = frame.at(8u);`; `if (count < tail) {`; `if (signed_of(moves) > 0) {`; `for (u32 i = 0u; i != moves; ++i) {`
-GT_FUNCTION(0x08C4BB10u, func_08C4BB10, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08C4B014> position, u32 count, Ptr<Object_08C4BB10_3> value)) {
+GT_FUNCTION(0x08C4BB10u, insert_four_byte_copies, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08C4B014> position, u32 count, Ptr<Object_08C4BB10_3> value)) {
     Frame frame(game, 0x40u);
     put(game, frame.at(0x10u), count);  // the delay slot of the beqz
     if (count == 0u) return;
@@ -925,15 +925,15 @@ GT_FUNCTION(0x08C4BB10u, func_08C4BB10, Void, (Game &game, Ptr<Object_089E8408_c
                 put16(game, dest + 2u, high);
             }
         }
-        func_08C4B014(game, position, position + step, temp);
+        fill_halfword_pair_range(game, position, position + step, temp);
     } else {
-        func_08C4ADF0(game, pointer_cast<Object_08C4ADF0>(end), count - tail, temp);
+        fill_halfword_pairs(game, pointer_cast<Object_08C4ADF0>(end), count - tail, temp);
         const Ptr<Object_08BF0C9C_1> grown = vector->f0[1u] + ((count - tail) << 2);
         vector->f0[1u] = grown;
         func_08C4B040(game, pointer_cast<Object_08C4B040>(position), end, pointer_cast<Object_08C4B040>(grown));
         vector->f0[1u] += (tail << 2);
           // the lw v1, 4(s1) the original makes last on this path
-        func_08C4B014(game, position, end, temp);
+        fill_halfword_pair_range(game, position, end, temp);
     }
 }
 

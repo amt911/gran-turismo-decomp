@@ -42,13 +42,13 @@ GT_FUNCTION(0x08962A20u, func_08962A20, Word, (Game &game, Ptr<Object_08962918> 
 
 // Initialiser: stores 1.0f, `count` and `kind` in the header at `self`, allocates count * 8 bytes (begin/end/limit at +0x34/+0x38/+0x3C),
 // then fills six sub-records at +0x40..+0x90.
-GT_FUNCTION(0x08AD71F8u, func_08AD71F8, Word, (Game &game, Ptr<Object_08AD71F8> self, u32 count, u32 kind)) {
+GT_FUNCTION(0x08AD71F8u, initialize_voice_pool_2, Word, (Game &game, Ptr<Object_08AD71F8> self, u32 count, u32 kind)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08C3E19C_2, local_8, 8u);
     self->f6 = kind;
     self->f0 = 0x3F800000u;
     self->f4 = count;
-    func_08AD6854(game, address_of(self->f8), 0x38u, count);
+    create_element_pool_2(game, address_of(self->f8), 0x38u, count);
     self->f34 = 0u;
     self->f38 = 0u;
     self->f3C = 0u;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AD71F8u, func_08AD71F8, Word, (Game &game, Ptr<Object_08AD71F8> 
 
 // Pushes a request of seven words (and a zero eighth) into the ring of 32-byte entries of the global at 0x08D41AD0, under two semaphores,
 // then advances the write index, counts it and signals.
-GT_FUNCTION(0x08AEED10u, func_08AEED10, Void, (Game &game, u32 first, u32 second, Ptr<u8> third, u32 fourth, u32 fifth, Ptr<Object_0880D054_2> sixth, u32 seventh)) {
+GT_FUNCTION(0x08AEED10u, push_queue_request, Void, (Game &game, u32 first, u32 second, Ptr<u8> third, u32 fourth, u32 fifth, Ptr<Object_0880D054_2> sixth, u32 seventh)) {
     constexpr Ptr<Object_08AEED10_queue> queue = pointer_cast<Object_08AEED10_queue>(&g_08D41AD0);
     GT_FRAME(0x30u);
     platform::wait_semaphore(game, queue->f4F4, 1, 0u);

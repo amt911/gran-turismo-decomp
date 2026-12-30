@@ -52,7 +52,7 @@ void owner_release(Game &game, u32 self, u32 vtable) {
                     put(game, object + 0x34u, 0u);
                     put(game, object + 0x38u, 0u);
                 }
-                if (u8_at(game, object + 0x30u) != 0u) func_08B34C1C(game, object);
+                if (u8_at(game, object + 0x30u) != 0u) pulse_first_waiter(game, object);
             }
             RecursiveLock_release(game, object);
             if (first != 0u) call_virtual(game, first, 8u, {first});

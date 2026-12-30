@@ -17,7 +17,7 @@ GT_FUNCTION(0x088A5748u, func_088A5748, Void, (Game &game, Ptr<Object_088A5450> 
     GT_FRAME(0x10u);
     const Ptr<Object_0892C4B8_1> object = self->f4C0;
     if (object == 0u) return;
-    func_0892FBE0(game, object);
+    release_and_reset(game, object);
     const Ptr<Object_0892C4B8_1> current = self->f4C0;
     if (current != 0u) {
         const Ptr<Object_088A5748_table> table = current->f0;

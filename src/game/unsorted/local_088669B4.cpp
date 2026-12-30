@@ -42,12 +42,12 @@ namespace {
 
 u32 store_word_and_call_08909628(Game &game, u32 object, u32 offset, u32 value) {
     put(game, object + offset, value);
-    return func_08909628(game, object);
+    return reset_state_by_kind(game, object);
 }
 
 void store_float_and_call_08A238A8(Game &game, u32 object, u32 offset, float value) {
     put_float(game, object + offset, value);
-    func_08A238A8(game, object);
+    apply_voice_settings(game, object);
 }
 
 namespace vfpu {} // namespace vfpu
@@ -55,7 +55,7 @@ namespace vfpu {} // namespace vfpu
 } // namespace
 
 // Stores the five float arguments at 0x08CE2DF4 (f0..f4 at +0, +4, +8, +0xC, +0x10).
-GT_FUNCTION(0x088669B4u, func_088669B4, Void, (Game &game, float first, float second, float third, float fourth, float fifth)) {
+GT_FUNCTION(0x088669B4u, set_five_floats, Void, (Game &game, float first, float second, float third, float fourth, float fifth)) {
     g_08CE2E04 = fifth;
     g_08CE2DF4 = first;
     g_08CE2DF8 = second;
@@ -82,91 +82,91 @@ GT_FUNCTION(0x088E43A8u, func_088E43A8, DoubleWord, (Game &game, Ptr<Object_088D
     return pair(result.v0, result.v1);
 }
 
-// Stores a1 at a0 + 0xC, then tail calls func_08909628(a0).
+// Stores a1 at a0 + 0xC, then tail calls reset_state_by_kind(a0).
 GT_FUNCTION(0x089097E0u, func_089097E0, Word, (Game &game, Ptr<Object_08909628> object, u32 value)) {
     return store_word_and_call_08909628(game, object, 12u, value);
 }
 
-// Stores a1 at a0 + 0x10, then tail calls func_08909628(a0).
+// Stores a1 at a0 + 0x10, then tail calls reset_state_by_kind(a0).
 GT_FUNCTION(0x089097E8u, func_089097E8, Word, (Game &game, Ptr<Object_08909628> object, u32 value)) {
     return store_word_and_call_08909628(game, object, 16u, value);
 }
 
-// Stores a1 at a0 + 0x184, then tail calls func_089C4810(a0, a1).
+// Stores a1 at a0 + 0x184, then tail calls set_blend_mode(a0, a1).
 GT_FUNCTION(0x089C48ACu, func_089C48AC, Word, (Game &game, Ptr<Object_08809BB0_1> object, u32 value)) {
     object->f178.fC = value;
-    return func_089C4810(game, object, value);
+    return set_blend_mode(game, object, value);
 }
 
-// Stores the float f0 at a0 + 0x90, then tail calls func_089D9A84(a0).
+// Stores the float f0 at a0 + 0x90, then tail calls find_part_at_position(a0).
 GT_FUNCTION(0x089D9B88u, func_089D9B88, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
     object->f90 = value;
-    return func_089D9A84(game, object);
+    return find_part_at_position(game, object);
 }
 
-// Stores the float f0 at a0 + 0x13C, then tail calls func_08A075E4(a0).
+// Stores the float f0 at a0 + 0x13C, then tail calls update_value_is_one_flag(a0).
 GT_FUNCTION(0x08A07614u, func_08A07614, Word, (Game &game, Ptr<Object_08A075E4> object, float value)) {
     object->f130.fC = value;
-    return func_08A075E4(game, object);
+    return update_value_is_one_flag(game, object);
 }
 
-// Stores the float f0 at a0 + 0x74, then tail calls func_08A238A8(a0).
+// Stores the float f0 at a0 + 0x74, then tail calls apply_voice_settings(a0).
 GT_FUNCTION(0x08A23944u, func_08A23944, Void, (Game &game, Ptr<Object_08A23838> object, float value)) {
     store_float_and_call_08A238A8(game, object, 0x74u, value);
 }
 
-// Stores the float f0 at a0 + 0x80, then tail calls func_08A238A8(a0).
+// Stores the float f0 at a0 + 0x80, then tail calls apply_voice_settings(a0).
 GT_FUNCTION(0x08A2394Cu, func_08A2394C, Void, (Game &game, Ptr<Object_08A23838> object, float value)) {
     store_float_and_call_08A238A8(game, object, 0x80u, value);
 }
 
-// Stores the float f0 at a0 + 0x78, then tail calls func_08A238A8(a0).
+// Stores the float f0 at a0 + 0x78, then tail calls apply_voice_settings(a0).
 GT_FUNCTION(0x08A23954u, func_08A23954, Void, (Game &game, Ptr<Object_08A23838> object, float value)) {
     store_float_and_call_08A238A8(game, object, 0x78u, value);
 }
 
-// Stores the float f0 at a0 + 0x84, then tail calls func_08A238A8(a0).
+// Stores the float f0 at a0 + 0x84, then tail calls apply_voice_settings(a0).
 GT_FUNCTION(0x08A2395Cu, func_08A2395C, Void, (Game &game, Ptr<Object_08A23838> object, float value)) {
     store_float_and_call_08A238A8(game, object, 0x84u, value);
 }
 
-// Stores the float f0 at a0 + 0x7C, then tail calls func_08A238A8(a0).
+// Stores the float f0 at a0 + 0x7C, then tail calls apply_voice_settings(a0).
 GT_FUNCTION(0x08A23964u, func_08A23964, Void, (Game &game, Ptr<Object_08A23838> object, float value)) {
     store_float_and_call_08A238A8(game, object, 0x7Cu, value);
 }
 
-// Stores the float f0 at a0 + 0x88, then tail calls func_08A238A8(a0).
+// Stores the float f0 at a0 + 0x88, then tail calls apply_voice_settings(a0).
 GT_FUNCTION(0x08A2396Cu, func_08A2396C, Void, (Game &game, Ptr<Object_08A23838> object, float value)) {
     store_float_and_call_08A238A8(game, object, 0x88u, value);
 }
 
-// Stores the float f0 at a0 + 0x70, then tail calls func_08A238A8(a0).
+// Stores the float f0 at a0 + 0x70, then tail calls apply_voice_settings(a0).
 GT_FUNCTION(0x08A23974u, func_08A23974, Void, (Game &game, Ptr<Object_08A23838> object, float value)) {
     store_float_and_call_08A238A8(game, object, 0x70u, value);
 }
 
-// Stores a1 at a0 + 8, then tail calls func_08AC223C(a0).
+// Stores a1 at a0 + 8, then tail calls dispatch_list_entries_once(a0).
 GT_FUNCTION(0x08AC22ECu, func_08AC22EC, Void, (Game &game, Ptr<Object_08AC2204> object, Ptr<Object_08AC14E8_1> value)) {
     object->f8[0u] = value;
-    func_08AC223C(game, object);
+    dispatch_list_entries_once(game, object);
 }
 
-// Loads the float at a0 + 0x14, scales f1 and f2 by it, and tail calls func_08AD78C8(a0, f0, f1, f2).
+// Loads the float at a0 + 0x14, scales f1 and f2 by it, and tail calls set_bandpass_from_band_edges(a0, f0, f1, f2).
 GT_FUNCTION(0x08AD791Cu, func_08AD791C, Void, (Game &game, Ptr<Object_08AD77F0> object, float first, float second, float third)) {
     const float scale = object->f14;
-    func_08AD78C8(game, object, first, psp_mul(scale, second), psp_mul(scale, third));
+    set_bandpass_from_band_edges(game, object, first, psp_mul(scale, second), psp_mul(scale, third));
 }
 
 // Empty loop counting to the halfword at a0 + 0x2A; returns v0 = count + 1 (0 for count 0) and v1 = count.
-GT_FUNCTION(0x08AF86BCu, func_08AF86BC, DoubleWord, (Game &game, Ptr<Object_08AF86BC> object)) {
+GT_FUNCTION(0x08AF86BCu, count_to_halfword, DoubleWord, (Game &game, Ptr<Object_08AF86BC> object)) {
     const u32 count = object->f2A;
     return pair(count == 0u ? 0u : count + 1u, count);
 }
 
-// Forwards to func_08C4D4EC(a0, f0) on a 0x10-byte frame and returns its word result.
-GT_FUNCTION(0x08B19E4Cu, func_08B19E4C, Word, (Game &game, Ptr<Object_08B19E4C> object, float value)) {
+// Forwards to store_float_by_type(a0, f0) on a 0x10-byte frame and returns its word result.
+GT_FUNCTION(0x08B19E4Cu, store_float_value, Word, (Game &game, Ptr<Object_08B19E4C> object, float value)) {
     GT_FRAME(0x10u);
-    return func_08C4D4EC(game, object, value);
+    return store_float_by_type(game, object, value);
 }
 
 // Tail jump to platform::get_system_time_wide with no arguments; returns its low and high result words.
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08B64344u, func_08B64344, DoubleWord, (Game &game)) {
 }
 
 // Calls platform::libc_clock on a 0x10-byte frame and returns its low and high result words.
-GT_FUNCTION(0x08B77A90u, func_08B77A90, DoubleWord, (Game &game)) {
+GT_FUNCTION(0x08B77A90u, get_clock, DoubleWord, (Game &game)) {
     GT_FRAME(0x10u);
     const GuestResult result = call_address(game, platform::stub::libc_clock, {});
     return pair(result.v0, result.v1);

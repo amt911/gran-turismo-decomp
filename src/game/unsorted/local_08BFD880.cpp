@@ -36,15 +36,15 @@ void pair_call_b(Game &game, u32 self, u32 name, u32 second, u32 third, u32 pair
 } // namespace
 
 // func_XXXXXXXX (pair call B: the same with a3's pair as well.)
-GT_FUNCTION(0x08BFD880u, func_08BFD880, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA57DC, u32 second, u32 third)) {
+GT_FUNCTION(0x08BFD880u, register_member, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA57DC, u32 second, u32 third)) {
     pair_call_b(game, object, text_08CA57DC, second, third, method_08C8C948, 0x08BFD760u);
 }
 
-GT_FUNCTION(0x08BFF0CCu, func_08BFF0CC, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA5C70, u32 second, u32 third)) {
+GT_FUNCTION(0x08BFF0CCu, register_member_2, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA5C70, u32 second, u32 third)) {
     pair_call_b(game, object, text_08CA5C70, second, third, method_08C8CA90, 0x08BFEFACu);
 }
 
-GT_FUNCTION(0x08C001A4u, func_08C001A4, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA6114, u32 second, u32 third)) {
+GT_FUNCTION(0x08C001A4u, register_void_member_3, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA6114, u32 second, u32 third)) {
     pair_call_b(game, object, text_08CA6114, second, third, method_08C8CB84, 0x08C00084u);
 }
 
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08C12794u, func_08C12794, Void, (Game &game, Ptr<Object_08808D54> 
     pair_call_b(game, object, name, second, third, method_08C8DE80, 0x08C12674u);
 }
 
-GT_FUNCTION(0x08C12910u, func_08C12910, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA9174, u32 second, u32 third)) {
+GT_FUNCTION(0x08C12910u, register_holder_member, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA9174, u32 second, u32 third)) {
     pair_call_b(game, object, text_08CA9174, second, third, method_08C8DE88, 0x08C127F0u);
 }
 

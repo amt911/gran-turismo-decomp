@@ -27,7 +27,7 @@ void release_shared(Game &game, u32 block) {
 
 } // namespace
 
-GT_FUNCTION(0x08BA86F4u, func_08BA86F4, Void, (Game &game, Ptr<Object_08BA7D2C> vector, Ptr<Object_08BA76B8_1> position, u32 count, Ptr<Object_08BA7F34_2> value)) {
+GT_FUNCTION(0x08BA86F4u, insert_n_shared_pairs, Void, (Game &game, Ptr<Object_08BA7D2C> vector, Ptr<Object_08BA76B8_1> position, u32 count, Ptr<Object_08BA7F34_2> value)) {
     GT_FRAME(0x60u);
     put(game, frame.at(0x20u), count);
     if (count == 0u) return;  // v0 is untouched, as the original leaves it
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08BA86F4u, func_08BA86F4, Void, (Game &game, Ptr<Object_08BA7D2C> 
         func_08BA7E94(game, end, count - after, element);
         const Ptr<Object_08BA76B8_1> new_end = vector->f4 + ((word(game, frame.at(0x20u)) - after) << 3);
         vector->f4 = new_end;
-        func_08BA7EE4(game, position, end, pointer_cast<Object_08BA7EE4_2>(new_end));
+        copy_shared_pairs(game, position, end, pointer_cast<Object_08BA7EE4_2>(new_end));
         vector->f4 = vector->f4 + (after << 3);
           // what the fill of an empty range leaves
         func_08BA7880(game, position, end, element);

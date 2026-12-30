@@ -24,11 +24,11 @@ using namespace structured;
 
 // Decides whether `object` (a0) is active: 0 when the first probe is 0 or the second returns 3, else 0 when the third
 // returns 2, otherwise 1.
-GT_FUNCTION(0x089A7120u, func_089A7120, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089A7120u, is_active, Word, (Game &game, u32 object)) {
     GT_FRAME(0x10u);
     if (func_089A70D4(game, object) != 0u) {
-        if (func_089A6EA4(game, object) != 3u) {
-            if (func_089A6F38(game, object) != 2u) {
+        if (get_first_state(game, object) != 3u) {
+            if (get_second_state(game, object) != 2u) {
                 return 1u;
             }
         }
@@ -56,13 +56,13 @@ GT_FUNCTION(0x089AB5D8u, MRenderContext_finish, Void, (Game &game, u32, u32 sour
     mRenderContext_holder_from(game, &local_0, source);
     const Ptr<Object_089AB5D8_handle> handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
-    func_0897BB68(game, handle->f14);
+    reset_event_state(game, handle->f14);
     gt_core_holder_destroy(game, &local_0);
 }
 
 // Draws a quad through virtual slot 0x10C of `object` with four corners built in the frame from its position and size,
 // and the texture list 0x08C8CC14.
-GT_FUNCTION(0x089AC0A0u, func_089AC0A0, Word, (Game &game, u32 object, float left, float top, float width, float height)) {
+GT_FUNCTION(0x089AC0A0u, draw_textured_quad, Word, (Game &game, u32 object, float left, float top, float width, float height)) {
     GT_FRAME(0x30u);
     const float right = left + width;
     const float bottom = top + height;
@@ -116,14 +116,14 @@ GT_FUNCTION(0x089AFE00u, MRenderContext_closePage, Word, (Game &game, u32, u32 s
     mRenderContext_holder_from(game, &local_0, source);
     const Ptr<Object_08809BB0_1> handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
-    func_089AFC78(game, handle, local_4);
+    close_page(game, handle, local_4);
     gt_core_holder_destroy(game, &local_0);
     return gt_core_holder_destroy(game, &local_4);
 }
 
 // Replaces `object`'s (a0) pointer at +0x40 with `value` (a1) under the lock 0x08CF4ACC: retains value (0x08A5BA08), releases
 // the old one (0x08A5B930), stores it, announces it (0x089AFE84) and tail-calls the unlock 0x08B3457C.
-GT_FUNCTION(0x089B0044u, func_089B0044, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_08808D54> value)) {
+GT_FUNCTION(0x089B0044u, replace_held_object_2, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_08808D54> value)) {
     constexpr u32 kLock = data_08CF4ACC;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kLock);

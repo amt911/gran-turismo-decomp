@@ -94,7 +94,7 @@ static void add_bound_item_149(Game &game, u32 self, u32 text, u32 pair, u32 thi
     const u32 fourth_second = word(game, fourth + 4u);
     Symbol_from_text(game, name, text);
     const u32 item = allocate_memory(game, 0x2Cu, 4u);
-    func_08A98220(game, item, name);
+    Class_08CD4730_construct(game, item, name);
     put(game, item, vtable);
     put(game, item + 0x18u, adjust);
     put(game, item + 0x14u, function);
@@ -105,7 +105,7 @@ static void add_bound_item_149(Game &game, u32 self, u32 text, u32 pair, u32 thi
     Symbol_release(game, name);
     local_0 = item;
     func_08A5D414(game, &holder.f0, address_of(local_0));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), &holder);
+    call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &holder);
     gt_core_holder_destroy(game, &holder.f0);
 }
 
@@ -136,12 +136,12 @@ GT_FUNCTION(0x08BE7CD8u, func_08BE7CD8, Void, (Game &game, u32 source, Ptr<Objec
 }
 
 // Runs the two member function pointers of a0 in a chain, starting on the object a1; returns the second one's result.
-GT_FUNCTION(0x08BE8FA0u, func_08BE8FA0, Word, (Game &game, Ptr<Object_08BE8FA0> self, u32 base)) {
+GT_FUNCTION(0x08BE8FA0u, Class_08CCDA50_call_member_function_chain, Word, (Game &game, Ptr<Object_08BE8FA0> self, u32 base)) {
     return call_member_chain_149(game, self, base);
 }
 
 // Copies to a0 the four-word vector returned by virtual 0xFC of the object pointed to by a1. Returns a0.
-GT_FUNCTION(0x08BE9114u, func_08BE9114, Void, (Game &game, Ptr<Object_08BE9114> out, Ptr<Object_08BE9114_1> holder)) {
+GT_FUNCTION(0x08BE9114u, get_object_vector, Void, (Game &game, Ptr<Object_08BE9114> out, Ptr<Object_08BE9114_1> holder)) {
     GT_FRAME(0x10u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08BE9114u, func_08BE9114, Void, (Game &game, Ptr<Object_08BE9114> 
 }
 
 // Wraps the four-word vector a1 in a new object, puts that in a second new object and hands it to a0. Returns a0.
-GT_FUNCTION(0x08BE9708u, func_08BE9708, Void, (Game &game, u32 out, Ptr<Object_08BE9708_1> vector)) {
+GT_FUNCTION(0x08BE9708u, make_vector4_object, Void, (Game &game, u32 out, Ptr<Object_08BE9708_1> vector)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
     GT_LOCAL(u32, local_8, 8u);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08BE9708u, func_08BE9708, Void, (Game &game, u32 out, Ptr<Object_0
     const u32 z = vector->f8;
 
     const Ptr<Object_08BE8E70> value = allocate_memory(game, 0x20u, 4u);
-    func_08A5B828(game, pointer_cast<Object_08A5B828>(value));
+    Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(value));
     value->f0 = methods_08CCDDB0;
     value->f1C = w;
     value->f14 = y;
@@ -202,10 +202,10 @@ GT_FUNCTION(0x08BEA53Cu, func_08BEA53C, Void, (Game &game, u32 self, u32 text, u
 
 // Formats a value into the string a1: two scales come from the source t0, the first member pointer of a0 is run on the
 // object pointed to by a2, the second on its answer with the scales, and that result is turned into text.
-GT_FUNCTION(0x08BEAE1Cu, func_08BEAE1C, Word, (Game &game, Ptr<Object_08BEAE1C> self, u32 output, Ptr<Object_08BEAE1C_2> holder, u32, u32 source)) {
+GT_FUNCTION(0x08BEAE1Cu, Class_08CCDD68_assign_bool_from_getters, Word, (Game &game, Ptr<Object_08BEAE1C> self, u32 output, Ptr<Object_08BEAE1C_2> holder, u32, u32 source)) {
     GT_FRAME(0x40u);
-    const float first_scale = func_08AA2898(game, source);
-    const float second_scale = func_08AA2898(game, source + 4u);
+    const float first_scale = get_held_float(game, source);
+    const float second_scale = get_held_float(game, source + 4u);
     const u32 member = self->f18;
     const u32 base = holder->f0;
     const u32 adjust = self->f14;
@@ -227,19 +227,19 @@ GT_FUNCTION(0x08BEAE1Cu, func_08BEAE1C, Word, (Game &game, Ptr<Object_08BEAE1C> 
     }
     const u32 result = call_pointer(game, next_target, {next_object, answer}, {first_scale, second_scale}).v0;
     GT_LOCAL(u32, text, 0u);
-    func_08B8C564(game, address_of(text), result);
+    assign_bool_value(game, address_of(text), result);
     if (output != address_of(text)) gt_core_holder_reset(game, output, text);
     return gt_core_holder_destroy(game, &text);
 }
 
 // Runs the two member function pointers of a0 in a chain, starting on the object a1; returns the second one's result.
-GT_FUNCTION(0x08BEB3F0u, func_08BEB3F0, Word, (Game &game, Ptr<Object_08BE8FA0> self, u32 base)) {
+GT_FUNCTION(0x08BEB3F0u, Class_08CCDC90_call_member_chain, Word, (Game &game, Ptr<Object_08BE8FA0> self, u32 base)) {
     return call_member_chain_149(game, self, base);
 }
 
 // Runs the two member function pointers of a1 ({adjust, member} at +0x14 and +0x1C) in a chain from the object a2; the
 // second one writes into a0, which is returned.
-GT_FUNCTION(0x08BEBCB8u, func_08BEBCB8, Word, (Game &game, u32 out, Ptr<Object_08BEBCB8_1> pointers, u32 base)) {
+GT_FUNCTION(0x08BEBCB8u, Class_08CCDB28_call_member_chain_into, Word, (Game &game, u32 out, Ptr<Object_08BEBCB8_1> pointers, u32 base)) {
     GT_FRAME(0x10u);
     const u32 member = pointers->f18;
     const Ptr<Object_08BEBCB8_object> object = base + static_cast<u32>(signed_of(member) >> 1);

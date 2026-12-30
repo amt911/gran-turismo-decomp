@@ -47,7 +47,7 @@ using namespace st_08BC09EC;
 // value is stored at position the same way; the frame element's block is released last. Full: capacity doubles (at least 1,
 // at most 0x1FFFFFFF; 0x08B5ADDC(0x08CA0DDC) throws past that), 0x08B35DA0 allocates, 0x08BC099C copies the prefix and the
 // suffix around the retained value, 0x08BC08E4 destroys and guest::free frees the old range, begin/end/capacity update.
-GT_FUNCTION(0x08BC09ECu, func_08BC09EC, Void, (Game &game, Ptr<Object_08BC09EC> vector, Ptr<Object_08BC08E4_1> position, Ptr<Object_08BC09EC_2> value)) {
+GT_FUNCTION(0x08BC09ECu, insert_shared_pair, Void, (Game &game, Ptr<Object_08BC09EC> vector, Ptr<Object_08BC08E4_1> position, Ptr<Object_08BC09EC_2> value)) {
     GT_FRAME(0x50u);
     const Ptr<Object_08BC08E4_1> end = vector->f4;
     if (end != vector->f8) {
@@ -109,15 +109,15 @@ GT_FUNCTION(0x08BC09ECu, func_08BC09EC, Void, (Game &game, Ptr<Object_08BC09EC> 
         bytes = slots << 3;
         block = static_cast<u32>(gt_libc_malloc(game, bytes));
     }
-    const Ptr<Object_08BC09EC_front> front = func_08BC099C(game, pointer_cast<Object_08BC099C>(vector->f0), position, block);
+    const Ptr<Object_08BC09EC_front> front = copy_counted_pairs_2(game, pointer_cast<Object_08BC099C>(vector->f0), position, block);
     if (front != 0u) {
         front->f0 = value->f0;
         const u32 copied = value->f4;
         front->f4 = copied;
         retain_block(game, copied);
     }
-    const Ptr<Object_08BC08E4_1> last = func_08BC099C(game, pointer_cast<Object_08BC099C>(position), vector->f4, address_of(front->f8));
-    func_08BC08E4(game, vector->f0, vector->f4, frame.at(0u));
+    const Ptr<Object_08BC08E4_1> last = copy_counted_pairs_2(game, pointer_cast<Object_08BC099C>(position), vector->f4, address_of(front->f8));
+    release_handle_range_2(game, vector->f0, vector->f4, frame.at(0u));
     const Ptr<Object_08BC08E4> old_begin = vector->f0;
     if (old_begin != 0u) gt_libc_free(game, old_begin);
     vector->f8 = block + bytes;

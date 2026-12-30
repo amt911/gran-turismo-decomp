@@ -41,7 +41,7 @@ u32 assign_built(Game &game, u32 self, void (*build)(Game &, u32, u32), u32 valu
 } // namespace
 
 // Releases the child object and resets the three queues and the bit set of the object.
-GT_FUNCTION(0x088B1A90u, func_088B1A90, Word, (Game &game, Ptr<Object_088B16E0> self)) {
+GT_FUNCTION(0x088B1A90u, release_child_and_reset, Word, (Game &game, Ptr<Object_088B16E0> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08BB0C78_2, local_0, 0u);
     const Ptr<Object_088B1A90_child> child = word(game, self + 0x330u);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x088B1A90u, func_088B1A90, Word, (Game &game, Ptr<Object_088B16E0> 
     put(game, frame.at(0x4u), 0x088B4638u);
     put(game, frame.at(0x8u), 0u);
     low_word_before(game, 0x088B4638u);
-    const u64 end = func_08BB0D40(game, items, items + (count << 10u), frame.at(0x4u));
+    const u64 end = call_method_on_each_block(game, items, items + (count << 10u), frame.at(0x4u));
     const u32 low = static_cast<u32>(end);
     const u32 high = static_cast<u32>(end >> 32u);
     const u32 pointer_count = self->f2E4.f4;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x088B1A90u, func_088B1A90, Word, (Game &game, Ptr<Object_088B16E0> 
 
 // Builds on the stack an identity matrix with the position of `source` in its last row and gives it to the camera at
 // object + 0x10, then passes it source[4], source[3] and source[5].
-GT_FUNCTION(0x08922DF4u, func_08922DF4, Word, (Game &game, Ptr<Object_08922DF4> object, Ptr<Object_08922DF4_1> source)) {
+GT_FUNCTION(0x08922DF4u, set_camera_from_pose, Word, (Game &game, Ptr<Object_08922DF4> object, Ptr<Object_08922DF4_1> source)) {
     GT_FRAME(0x50u);
     const u32 camera = object + 0x10u;
     const u32 matrix = frame.at(0u);
@@ -107,9 +107,9 @@ GT_FUNCTION(0x08922DF4u, func_08922DF4, Word, (Game &game, Ptr<Object_08922DF4> 
     put(game, matrix + 0x1Cu, 0u);
     put(game, matrix + 0x2Cu, 0u);
     func_08B4E9D4(game, camera, matrix);
-    func_08B4F3B0(game, camera, source->f10);
-    func_08B4F2E4(game, camera, source->fC);
-    return func_08B4F47C(game, camera, source->f14);
+    rotate_about_y(game, camera, source->f10);
+    rotate_about_x(game, camera, source->fC);
+    return rotate_about_z(game, camera, source->f14);
 }
 
 // Assigns to `self` the value built from the member at +0x14 of `source`; returns `self`.
@@ -123,12 +123,12 @@ GT_FUNCTION(0x08A97B40u, hBool_copy_of_value, Word, (Game &game, Ptr<hBool> self
 }
 
 // Assigns to `self` a boolean object built from the low byte of `value`.
-GT_FUNCTION(0x08AA20B0u, func_08AA20B0, Void, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x08AA20B0u, assign_bool_object, Void, (Game &game, u32 self, u32 value)) {
     assign_built(game, self, adhoc_new_bool_object, value & 0xFFu);
 }
 
 // Returns a pair of words: from a table for index < 0x18, otherwise the pair of the globals advanced `index` times.
-GT_FUNCTION(0x08B821A4u, func_08B821A4, DoubleWord, (Game &game, u32 index)) {
+GT_FUNCTION(0x08B821A4u, get_power_of_ten, DoubleWord, (Game &game, u32 index)) {
     GT_FRAME(0x20u);
     if (static_cast<s32>(index) < 0x18) {
         const Ptr<Object_08B821A4_entry> entry = data_08C97640 + (index << 3u);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08B821A4u, func_08B821A4, DoubleWord, (Game &game, u32 index)) {
     const u32 key_low = g_08CB69A0;
     const u32 key_high = g_08CB69A4;
     for (u32 i = 0u; i != index; ++i) {
-        const u64 next = func_08B71394(game, low, high, key_low, key_high);
+        const u64 next = multiply_doubles(game, low, high, key_low, key_high);
         low = static_cast<u32>(next);
         high = static_cast<u32>(next >> 32u);
     }

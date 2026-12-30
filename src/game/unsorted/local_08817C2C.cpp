@@ -21,11 +21,11 @@ void put_byte(Runtime &rt, u32 address, u8 value) {
 // 0x08817C2C: 0x08817988(this, source) and 0x08817960(this) prepare it, the source's word 0 goes to this's, and its word +4
 // is a signed count. For each of 100 indices below that count the 0x94-byte record at source + 8 + index * 0x94 is copied to
 // the local, and to this + 0x14 + word(this + 8) * 0x94; then 0x08B89DD4(this + 4, 1) runs. v0 = source + 8 + 0x94 * 100.
-GT_FUNCTION(0x08817C2Cu, func_08817C2C, Word, (Game &game, Ptr<Object_08817C2C> self, Ptr<Object_08817C2C_1> source)) {
+GT_FUNCTION(0x08817C2Cu, load_records_from_array, Word, (Game &game, Ptr<Object_08817C2C> self, Ptr<Object_08817C2C_1> source)) {
     GT_FRAME(0xC0u);
     const u32 local = frame.at(4u);
     func_08817988(game, pointer_cast<Object_08817988>(self));
-    func_08817960(game, address_of(self->f0));
+    store_queried_value(game, address_of(self->f0));
     self->f0 = source->f0;
     const s32 count = static_cast<s32>(source->f4);
     const u32 entries = source + 8u;
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08817C2Cu, func_08817C2C, Word, (Game &game, Ptr<Object_08817C2C> 
             }
             const u32 target = self + 4u + self->f4.f4 * 0x94u + 0x10u;
             for (u32 byte = 0u; byte < 0x94u; ++byte) put_byte(game, target + byte, static_cast<u8>(u8_at(game, (local + byte))));
-            func_08B89DD4(game, address_of(self->f4), 1u);
+            add_ring_entries(game, address_of(self->f4), 1u);
         }
     }
     return entries + 0x94u * 0x64u;

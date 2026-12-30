@@ -15,10 +15,10 @@ using namespace structured;
 
 // Draws particle a1 of system a0 as a rotated quad: colour from 0x088F3084, corners from the rotation 0x08B580F0 gives
 // for the record's angle, texture coordinates chosen by the top bits of the record's byte +2.
-GT_FUNCTION(0x088F3140u, func_088F3140, Void, (Game &game, Ptr<Object_088F2BA8> system, Ptr<Vector4> particle)) {
+GT_FUNCTION(0x088F3140u, draw_particle, Void, (Game &game, Ptr<Object_088F2BA8> system, Ptr<Vector4> particle)) {
     GT_FRAME(0x60u);
     const Ptr<Object_088F2D38_row> record = address_of(system->f4->f0[bits(particle->w)]);
-    const u32 colour = func_088F3084(game, system, pointer_cast<Object_088F3084_1>(particle));
+    const u32 colour = compute_particle_colour(game, system, pointer_cast<Object_088F3084_1>(particle));
     const float angle = record->f14;
     const u32 frame_index = u8_at(game, record + 2u) >> 6;
     GT_LOCAL(float, low_slot, 0u);
@@ -45,7 +45,7 @@ GT_FUNCTION(0x088F3140u, func_088F3140, Void, (Game &game, Ptr<Object_088F2BA8> 
     put_float(game, corners + 0x24u, x - difference);
     put_float(game, corners + 0x28u, y - sum);
     put_float(game, corners + 0x2Cu, z);
-    func_088F2F90(game, system, corners, data_08C8A2A0 + frame_index * 32u, colour, colour, 4u);
+    draw_colored_vertices(game, system, corners, data_08C8A2A0 + frame_index * 32u, colour, colour, 4u);
 }
 
 } // namespace gt::game

@@ -33,10 +33,10 @@ void assign_holder(Game &game, u32 holder, u32 source) {
     put(game, frame.at(0xCu), capacity);
     put(game, frame.at(4u), begin);
     put(game, frame.at(8u), end);
-    func_08B8FE44(game, begin, end, frame.at(0u));
+    destroy_shared_entry_range_2(game, begin, end, frame.at(0u));
     const u32 buffer = word(game, frame.at(4u));
     if (buffer != 0u) gt_libc_free(game, buffer);
-    func_08B90024(game, holder, source);
+    assign_shared_entry_vector(game, holder, source);
     const u32 word_c = word(game, source + 0xCu);
     const u32 current_first = word(game, holder + 0x10u);
     put(game, holder + 0xCu, word_c);
@@ -52,12 +52,12 @@ void assign_holder(Game &game, u32 holder, u32 source) {
 } // namespace
 
 // Copy-assigns the holder at +0x65C of the object from source.
-GT_FUNCTION(0x088D8F8Cu, func_088D8F8C, Void, (Game &game, Ptr<Object_08865F04_2> object, Ptr<Object_088D8F8C_1> source)) {
+GT_FUNCTION(0x088D8F8Cu, assign_holder_2, Void, (Game &game, Ptr<Object_08865F04_2> object, Ptr<Object_088D8F8C_1> source)) {
     assign_holder(game, object + 0x65Cu, source);
 }
 
 // Copy-assigns the holder from source.
-GT_FUNCTION(0x08B9A958u, func_08B9A958, Void, (Game &game, Ptr<Object_08B9A958> holder, Ptr<Object_088D8F8C_1> source)) {
+GT_FUNCTION(0x08B9A958u, copy_assign_holder, Void, (Game &game, Ptr<Object_08B9A958> holder, Ptr<Object_088D8F8C_1> source)) {
     assign_holder(game, holder, source);
 }
 

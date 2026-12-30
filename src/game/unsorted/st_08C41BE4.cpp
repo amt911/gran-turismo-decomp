@@ -67,7 +67,7 @@ using namespace st_08C41BE4;
 
 // Runs 0x08C4130C(object), then for each of the `count` words of *array calls 0x08C412A4(object, slot) and
 // 0x08AF98C0(word, object). Does nothing more when *array is null.
-GT_FUNCTION(0x08C41BE4u, func_08C41BE4, Void, (Game &game, Ptr<Object_08AF7460_1> object, Ptr<Object_08C4130C_1> array, u32 count)) {
+GT_FUNCTION(0x08C41BE4u, advance_and_process_pointed_words, Void, (Game &game, Ptr<Object_08AF7460_1> object, Ptr<Object_08C4130C_1> array, u32 count)) {
     GT_FRAME(0x20u);
     func_08C4130C(game, object, array);
     if (array->f0 == 0u) return;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08C44884u, func_08C44884, Word, (Game &game)) {
 }
 
 // Erases the 16-bit item at `at` from the array whose end pointer is array+4, moving the items after it down. Returns `at`.
-GT_FUNCTION(0x08C46DDCu, func_08C46DDC, Void, (Game &game, Ptr<Object_089AFA10_2> value, Ptr<Object_08C46DDC_1> erase_position)) {
+GT_FUNCTION(0x08C46DDCu, erase_halfword_at, Void, (Game &game, Ptr<Object_089AFA10_2> value, Ptr<Object_08C46DDC_1> erase_position)) {
     const Ptr<Object_089AFA10_2> array = value;
     const Ptr<Object_08C46DDC_1> at = erase_position;
     GT_FRAME(0x10u);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08C46DDCu, func_08C46DDC, Void, (Game &game, Ptr<Object_089AFA10_2
 
 // Sorts the 16-bit values [first, last) with the two-word comparator: 0x08C49038 sorts up to the first 16, then
 // 0x08C48FC4 inserts each of the others.
-GT_FUNCTION(0x08C49140u, func_08C49140, Void, (Game &game, Ptr<Object_08C49038> first, Ptr<Object_08C46E38_1> last, Ptr<Object_08C49140_2> comparator)) {
+GT_FUNCTION(0x08C49140u, final_insertion_sort_indices, Void, (Game &game, Ptr<Object_08C49038> first, Ptr<Object_08C46E38_1> last, Ptr<Object_08C49140_2> comparator)) {
     GT_FRAME(0x20u);
     const bool short_range = (signed_of(last - first) >> 1) < 0x11;
     const u32 comparator_second = comparator->f4;
@@ -116,23 +116,23 @@ GT_FUNCTION(0x08C49140u, func_08C49140, Void, (Game &game, Ptr<Object_08C49038> 
     put(game, frame.at(0xCu), comparator_second);
     put(game, frame.at(8u), comparator_first);
     if (short_range) {
-        func_08C49038(game, first, last, frame.at(8u));
+        insertion_sort_indices_by_key(game, first, last, frame.at(8u));
         return;
     }
     u32 cursor = first + 0x20u;
-    func_08C49038(game, first, cursor, frame.at(8u));
+    insertion_sort_indices_by_key(game, first, cursor, frame.at(8u));
     const u32 second_again = word(game, frame.at(0xCu));
     put(game, frame.at(0u), comparator_first);
     put(game, frame.at(4u), second_again);
     while (cursor != last) {
         const Ptr<Object_08C46E38_1> current = cursor;
         cursor += 2u;
-        func_08C48FC4(game, pointer_cast<u16>(current), static_cast<u32>(s16_at(game, current)), frame.at(0u));
+        insert_index_sorted_by_key(game, pointer_cast<u16>(current), static_cast<u32>(s16_at(game, current)), frame.at(0u));
     }
 }
 
 // Fills `count` consecutive 0x18-byte records starting at `dest` with a copy of the one at `source`; a null slot is skipped.
-GT_FUNCTION(0x08C4AEACu, func_08C4AEAC, Void, (Game &game, u32 slot, u32 value, Ptr<u32> copy)) {
+GT_FUNCTION(0x08C4AEACu, fill_24_byte_records, Void, (Game &game, u32 slot, u32 value, Ptr<u32> copy)) {
     const u32 count = value;
     const Ptr<u32> source = copy;
     for (u32 done = 0u; done != count; ++done, slot += 0x18u) {
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08C4AEACu, func_08C4AEAC, Void, (Game &game, u32 slot, u32 value, 
 
 // Erases [dest, source) from the array of 16-bit pairs whose end pointer is array+4: copies the pairs from `source` down to
 // `dest`, calls 0x08C4B164 on what is left over and moves the end back. Returns `dest`.
-GT_FUNCTION(0x08C4B174u, func_08C4B174, Void, (Game &game, Ptr<Object_089E8408_current> array, Ptr<Object_08C4B164> dest, Ptr<Object_08C4B014> source)) {
+GT_FUNCTION(0x08C4B174u, erase_halfword_pairs, Void, (Game &game, Ptr<Object_089E8408_current> array, Ptr<Object_08C4B164> dest, Ptr<Object_08C4B014> source)) {
     GT_FRAME(0x20u);
     const s32 pairs = signed_of(array->f0[1u] - source) >> 2;
     Ptr<Object_08C4B164> out = dest;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08C4F1B4u, Class_08CD93D8_destroy_and_free, Void, (Game &game, Ptr
 
 // Inserts a copy of `source` before `position` in the vector (begin, end, capacity) of 0x10-byte elements
 // {text bytes +0, length +4, flags +8 / +9, word +0xC}; a full vector moves to a block of twice the elements.
-GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> header, Ptr<Object_08C5086C_1> insert_position, Ptr<Object_08C5086C_2> source_element)) {
+GT_FUNCTION(0x08C5086Cu, insert_text_record, Void, (Game &game, Ptr<Object_08C5086C> header, Ptr<Object_08C5086C_1> insert_position, Ptr<Object_08C5086C_2> source_element)) {
     const Ptr<Object_08C5086C> vector = header;
     const Ptr<Object_08C5086C_1> position = insert_position;
     const Ptr<Object_08C5086C_2> source = source_element;
@@ -206,15 +206,15 @@ GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> 
             size = doubled < elements ? 0xFFFFFFF0u : doubled * 0x10u;
         }
         const Ptr<Object_08C50744> block = static_cast<u32>(gt_libc_malloc(game, size));
-        const Ptr<Object_08C5086C_inserted> inserted = func_08C50794(game, vector->f0, position, block);
+        const Ptr<Object_08C5086C_inserted> inserted = uninitialized_copy_records_2(game, vector->f0, position, block);
         if (inserted != 0u) {
             inserted->f4 = 0u;
             assign_text_447(game.rt, game.ctx, inserted, source);
             copy_fields_447(game, inserted, source);
         }
         const u32 new_end =
-            func_08C50794(game, pointer_cast<Object_08C50744>(position), vector->f4, address_of(inserted->f10));
-        func_08C50744(game, vector->f0, vector->f4);
+            uninitialized_copy_records_2(game, pointer_cast<Object_08C50744>(position), vector->f4, address_of(inserted->f10));
+        delete_record_arrays(game, vector->f0, vector->f4);
         const Ptr<Object_08C50744> old_block = vector->f0;
         if (old_block != 0u) gt_libc_free(game, old_block);
         vector->f8 = block + size;
@@ -273,7 +273,7 @@ GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> 
 
 // Destructor, the same as 0x08C4F1B4: clears the contents, frees the block at +8, sets the base vtable and hands the object
 // to 0x08B64654.
-GT_FUNCTION(0x08C50E40u, func_08C50E40, Void, (Game &game, Ptr<Object_08C50E40> object)) {
+GT_FUNCTION(0x08C50E40u, Class_08CDA938_destroy_and_free, Void, (Game &game, Ptr<Object_08C50E40> object)) {
     GT_FRAME(0x20u);
     const u32 block = object->f8.f0;
     const Ptr<Object_08C4F48C_1> field_0c = pointer_cast<Object_08C4F48C_1>(object->f8.f4);

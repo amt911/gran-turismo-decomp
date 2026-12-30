@@ -86,15 +86,15 @@ u32 read_record_argument(Game &game, u32 code_word, u32 base, u32 start, u32 out
 
 } // namespace
 
-GT_FUNCTION(0x08B636A0u, func_08B636A0, Word, (Game &game, u32 code_word, u32 base, Ptr<u8> start, u32 out)) {
+GT_FUNCTION(0x08B636A0u, read_encoded_value, Word, (Game &game, u32 code_word, u32 base, Ptr<u8> start, u32 out)) {
     return read_record_argument(game, code_word, base, start, out, 0x08B63614u, 0x08B63648u);
 }
 
-GT_FUNCTION(0x08B72830u, func_08B72830, Word, (Game &game, u32 code_word, u32 base, Ptr<u8> start, u32 out)) {
+GT_FUNCTION(0x08B72830u, read_encoded_value_2, Word, (Game &game, u32 code_word, u32 base, Ptr<u8> start, u32 out)) {
     return read_record_argument(game, code_word, base, start, out, 0x08B727A4u, 0x08B727D8u);
 }
 
-GT_FUNCTION(0x08B75DA0u, func_08B75DA0, Word, (Game &game, u32 code_word, u32 base, Ptr<u8> start, u32 out)) {
+GT_FUNCTION(0x08B75DA0u, read_encoded_value_3, Word, (Game &game, u32 code_word, u32 base, Ptr<u8> start, u32 out)) {
     return read_record_argument(game, code_word, base, start, out, 0x08B75D14u, 0x08B75D48u);
 }
 

@@ -14,7 +14,7 @@ GT_FUNCTION(0x08C6B8ACu, NumGet_do_get_unsigned_short, Word, (Game &game, Ptr<Ob
     put(game, sp + 0x14u, first->f4);
     put(game, sp + 8u, second->f0);
     put(game, sp + 0xCu, second->f4);
-    return static_cast<u32>(func_08C6AC7C(game, self, sp + 0x10u, sp + 8u, io, error, value));
+    return static_cast<u32>(extract_unsigned_short(game, self, sp + 0x10u, sp + 8u, io, error, value));
 }
 
 } // namespace gt::game

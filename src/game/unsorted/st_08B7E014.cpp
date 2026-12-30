@@ -19,7 +19,7 @@ using namespace structured;
 // Multiplies the count words of the growable array `record` (count +0x10, capacity +8, data +0x14) by `multiplier` with a
 // carry `carry` through the 16-bit halves; a nonzero final carry is appended (growing via 0x08B82260 / memcpy / 0x08B82318).
 // `owner` is the allocator object. Returns the array (its new block after a growth).
-GT_FUNCTION(0x08B81378u, func_08B81378, Word, (Game &game, Ptr<Object_08B35E30> owner, Ptr<Object_08B81378_1> record, u32 multiplier, u32 carry)) {
+GT_FUNCTION(0x08B81378u, multiply_add_big_integer, Word, (Game &game, Ptr<Object_08B35E30> owner, Ptr<Object_08B81378_1> record, u32 multiplier, u32 carry)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0x14u}, {16u, 0x0u}});
     const u32 count = record->f10;
@@ -40,9 +40,9 @@ GT_FUNCTION(0x08B81378u, func_08B81378, Word, (Game &game, Ptr<Object_08B35E30> 
     } while (more);
     if (carry != 0u) {
         if (!(static_cast<s32>(count) < static_cast<s32>(record->f8))) {
-            const Ptr<Object_08B81378_1> block = func_08B82260(game, owner, record->f4 + 1u);
+            const Ptr<Object_08B81378_1> block = allocate_block_of_class(game, owner, record->f4 + 1u);
             gt_libc_memcpy(game, address_of(block->fC), address_of(record->fC.f0[0u]), record->f10 * 4u + 8u);
-            func_08B82318(game, owner, pointer_cast<Object_08B82318_1>(record));
+            free_block_2(game, owner, pointer_cast<Object_08B82318_1>(record));
             record = block;
         }
         record->f14[count] = carry;
@@ -52,12 +52,12 @@ GT_FUNCTION(0x08B81378u, func_08B81378, Word, (Game &game, Ptr<Object_08B35E30> 
 }
 
 // In state 3: resets eight entries, frees the handle and moves to state 1; answers 0 on success, 0x80440004 otherwise.
-GT_FUNCTION(0x08B826A0u, func_08B826A0, Word, (Game &game)) {
+GT_FUNCTION(0x08B826A0u, shut_down_channel_thread, Word, (Game &game)) {
     GT_FRAME(0x20u);
     if (g_08D72E4C != 3u) {
         return 0x80440004u;
     }
-    for (u32 index = 0u; index < 8u; ++index) func_08B82DD4(game, index);
+    for (u32 index = 0u; index < 8u; ++index) stop_channel(game, index);
     const u32 handle = g_08D740E8;
     g_08D72E50 = 1u;
     platform::set_event_flag(game, handle, 1u);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B826A0u, func_08B826A0, Word, (Game &game)) {
 
 // Stores an 8-entry record (index 0..7, 0x40 bytes each, table 0x08D73CD4) from two pointers (or one shared handle when
 // flags & 0x400) and flags; answers a 0x8044000x status on failure, 0 after writing the record.
-GT_FUNCTION(0x08B82764u, func_08B82764, Word, (Game &game, u32 index, u32 first, u32 second, u32 flags)) {
+GT_FUNCTION(0x08B82764u, set_channel_data, Word, (Game &game, u32 index, u32 first, u32 second, u32 flags)) {
     GT_FRAME(0x20u);
     if (index >= 8u) {
         return 0x80440005u;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B82764u, func_08B82764, Word, (Game &game, u32 index, u32 first,
         return 0x80440007u;
     }
     // The callee gets the failed range test (0) and the status prefix left in the second and third argument registers.
-    if (func_08B82B28(game, index) != 0u) {
+    if (is_channel_playing(game, index) != 0u) {
         return 0x80440009u;
     }
     const bool shared = (flags & 0x400u) != 0u;

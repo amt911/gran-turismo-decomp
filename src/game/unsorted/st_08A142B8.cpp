@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A14650u, MMenuGameObjectManager_pauseRender, Word, (Game &game, 
     mMenuGameObjectManager_holder_from(game, address_of(local_0), value_arg);
     const Ptr<Object_08A14374> value = local_0;
     if (value == 0u) gt_core_null_object_check(game);
-    func_08A14374(game, value, flag);
+    update_value_unless_cleared(game, value, flag);
     return gt_core_holder_destroy(game, &local_0);
 }
 
@@ -57,30 +57,30 @@ GT_FUNCTION(0x08A14B08u, mMenuGameObjectManager_fill_class, Word, (Game &game)) 
 
 // Dispatches on the mode at +0 of self: 0 calls 0x08A15800(self, a1, a2, 0), 1 or 2 calls 0x08A15BA8(self, a1, a2, 1); any
 // other mode returns 0 (a3 = the mode < 3 test, 0 or 1).
-GT_FUNCTION(0x08A15D54u, func_08A15D54, Word, (Game &game, Ptr<Object_08A15534> self, Ptr<Object_08A15800_1> arg1, Ptr<Object_08A15800_1> arg2)) {
+GT_FUNCTION(0x08A15D54u, compare_entries_by_mode, Word, (Game &game, Ptr<Object_08A15534> self, Ptr<Object_08A15800_1> arg1, Ptr<Object_08A15800_1> arg2)) {
     const s32 mode = signed_of(bits(self->f0.x));
     if (mode != 0 && (mode < 0 || mode >= 3)) {
         return 0u;
     }
     GT_FRAME(0x10u);
-    if (mode == 0) return func_08A15800(game, self, arg1, arg2, 0u);
-    else return func_08A15BA8(game, self, arg1, arg2);
+    if (mode == 0) return is_ordered_before(game, self, arg1, arg2, 0u);
+    else return is_entry_before(game, self, arg1, arg2);
 }
 
 // Tail call to 0x08A174CC with a0 = 0 and a1 = 0xFFFF.
 GT_FUNCTION(0x08A1759Cu, func_08A1759C, Void, (Game &game)) {
-    func_08A174CC(game, 0u, 0xFFFFu);
+    init_or_destroy_globals(game, 0u, 0xFFFFu);
 }
 
 // Tail call to 0x08A174CC with a0 = 1 and a1 = 0xFFFF.
 GT_FUNCTION(0x08A175A8u, func_08A175A8, Void, (Game &game)) {
-    func_08A174CC(game, 1u, 0xFFFFu);
+    init_or_destroy_globals(game, 1u, 0xFFFFu);
 }
 
 // Under the lock 0x08CF6250: when the registered key 0x08CF6248 equals key, the object 0x08CF6240 (if non-null) gets virtual
 // slot 0xC with 1; otherwise the list from 0x08A17698 is walked for the first node whose +0xC equals key and 0x08C18DDC(list,
 // node) is called for it. The lock is released by a tail call to 0x08B3457C.
-GT_FUNCTION(0x08A17A28u, func_08A17A28, Void, (Game &game, u32 key)) {
+GT_FUNCTION(0x08A17A28u, cancel_entry_by_key, Void, (Game &game, u32 key)) {
     constexpr u32 lock = &g_08CF6250;
     {
         GT_FRAME(0x10u);
@@ -89,15 +89,15 @@ GT_FUNCTION(0x08A17A28u, func_08A17A28, Void, (Game &game, u32 key)) {
             const u32 object = g_08CF6240;
             if (object != 0u) call_virtual(game, object, 0xCu, {object, 1u});
         } else {
-            const Ptr<u32> list = func_08A17698(game);
+            const Ptr<u32> list = get_static_ring(game);
             if (*list != list) {
-                const Ptr<Object_08A17A28_second> second = func_08A17698(game);
+                const Ptr<Object_08A17A28_second> second = get_static_ring(game);
                 Ptr<Object_08C18DDC_1> node = second->f0;
-                const u32 head = func_08A17698(game);
+                const u32 head = get_static_ring(game);
                 while (node != head) {
                     if (node->fC == key) {
-                        const u32 holder = func_08A17698(game);
-                        func_08C18DDC(game, holder, node);
+                        const u32 holder = get_static_ring(game);
+                        destroy_and_free_node_2(game, holder, node);
                         break;
                     }
                     node = node->f0;

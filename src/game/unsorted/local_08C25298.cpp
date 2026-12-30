@@ -27,7 +27,7 @@ u32 copy_elements(Game &game, u32 begin, u32 end, u32 destination, u32 stride, u
 
 } // namespace
 
-GT_FUNCTION(0x08C25298u, func_08C25298, Word, (Game &game, Ptr<u32> begin, Ptr<u32> end, Ptr<u32> destination)) {
+GT_FUNCTION(0x08C25298u, copy_symbol_elements, Word, (Game &game, Ptr<u32> begin, Ptr<u32> end, Ptr<u32> destination)) {
     return copy_elements(game, begin, end, destination, 4u, 0x08A6972Cu);
 }
 

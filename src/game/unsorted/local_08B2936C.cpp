@@ -18,7 +18,7 @@ u32 rotr(u32 value, unsigned amount) {
 // 0x08B2936C (a0 = 16 input words, a1 = 64 output bytes): the Salsa20 core. The state is the input; ten double rounds (column round,
 // then row round; rotations 7, 9, 13, 18 as rotr 25, 23, 19, 14) run on it, then each output word is state + input, stored as four bytes
 // little-endian, the input word read again at that moment. v0 = sp + 0x40 of the original's frame (the loop's last address).
-GT_FUNCTION(0x08B2936Cu, func_08B2936C, Void, (Game &game, Ptr<u32> input, u32 output)) {
+GT_FUNCTION(0x08B2936Cu, compute_salsa20_block, Void, (Game &game, Ptr<u32> input, u32 output)) {
     GT_FRAME(0xA0u);
     u32 x[16];
     for (u32 i = 0; i < 16u; ++i) x[i] = input[i];

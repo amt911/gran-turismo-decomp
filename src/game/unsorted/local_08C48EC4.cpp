@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C48EC4u, func_08C48EC4, Void, (Game &game, Ptr<Object_08C48CDC> 
                   // the multiply constant the asm leaves in v0
                 member_index = entry_index(game, self, two);
             }
-            func_08C46DAC(game, member_slot, member_index, self);
+            forward_with_short_argument(game, member_slot, member_index, self);
             slot = member->fC;
         }
         const u32 at = self->f8;
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08C48EC4u, func_08C48EC4, Void, (Game &game, Ptr<Object_08C48CDC> 
             index = entry_index(game, self, at);
         }
     }
-    func_08C46DAC(game, slot, index, self, self);
+    forward_with_short_argument(game, slot, index, self, self);
 }
 
 } // namespace gt::game

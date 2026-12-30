@@ -22,7 +22,7 @@ u32 own_call(Game &game, u32 target, std::initializer_list<u32> arguments = {}) 
 // row at self + 0x38 + plane * 1000 + (old self[2]) * 0x14C onto the one at (old self[0]) * 0x14C, and finally copies the
 // 0x26D0-byte block at self + 0xFD8 + (old self[2]) * 0x26D0 onto the one at (old self[0]) * 0x26D0. Ends with a tail call
 // of 0x08B34584(self + 4).
-GT_FUNCTION(0x088934C4u, func_088934C4, Word, (Game &game, Ptr<Object_088934C4> self)) {
+GT_FUNCTION(0x088934C4u, swap_and_copy_buffers, Word, (Game &game, Ptr<Object_088934C4> self)) {
     GT_FRAME(0x10u);
     (void)own_call(game, 0x08B344ECu, {self + 4u});
     const u32 old_first = u8(self->f0);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088934C4u, func_088934C4, Word, (Game &game, Ptr<Object_088934C4> 
         }
     }
     frame.close();
-    return func_08B34584(game, address_of(self->f4));
+    return unlock_mutex_2(game, address_of(self->f4));
 }
 
 } // namespace gt::game

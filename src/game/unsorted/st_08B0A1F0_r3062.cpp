@@ -13,7 +13,7 @@ using namespace structured;
 
 // Handles an owner record (argument 0, kind at +4) for argument 1. Kind 1 runs 0x08B08D30 on the text at +0x14 if the key at +0x10
 // matches; kind 2 posts through 0x08B30660. A match, a successful post or any other kind then sends a 0x20-byte record to 0x08B09538.
-GT_FUNCTION(0x08B0A1F0u, func_08B0A1F0, Word, (Game &game, Ptr<Object_08B0A1F0> owner, Ptr<Object_08B0980C> arg)) {
+GT_FUNCTION(0x08B0A1F0u, handle_owner_record, Word, (Game &game, Ptr<Object_08B0A1F0> owner, Ptr<Object_08B0980C> arg)) {
     u32 result = 0u;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B0A1F0u, func_08B0A1F0, Word, (Game &game, Ptr<Object_08B0A1F0> 
         local_0 = 0u;
         local_4 = 0u;
         // The second argument register is not set here: it stays as the last callee left it.
-        func_08B30660(game, service, arg, field_8, field_c, address_of(value->f0), key, 1u, 1u);
+        send_matching_data(game, service, arg, field_8, field_c, address_of(value->f0), key, 1u, 1u);
     }
     put(game, frame.at(0x20u), 0xFFFFFFFFu);
     put(game, frame.at(0x24u), owner);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B0A1F0u, func_08B0A1F0, Word, (Game &game, Ptr<Object_08B0A1F0> 
     put(game, frame.at(0x1Cu), 0xFFFFFFFFu);
     put(game, frame.at(0x28u), 0u);
     put(game, frame.at(0x2Cu), 0u);
-    return func_08B09538(game, frame.at(0x10u));
+    return invoke_global_handler(game, frame.at(0x10u));
 }
 
 } // namespace gt::game

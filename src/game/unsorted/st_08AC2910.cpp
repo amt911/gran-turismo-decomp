@@ -15,18 +15,18 @@ using namespace structured;
 
 // Stores the byte value at *out, calls 0x08AC287C(owner, out); when that returns 0, calls 0x08AC2894(owner) and stores its
 // byte at *out. Returns 1 when the second call ran, else 0.
-GT_FUNCTION(0x08AC2910u, func_08AC2910, Void, (Game &game, u32 owner, Ptr<u8> out, u32 value)) {
+GT_FUNCTION(0x08AC2910u, store_value_with_fallback, Void, (Game &game, u32 owner, Ptr<u8> out, u32 value)) {
     GT_FRAME(0x10u);
     *out = value;
     if (func_08AC287C(game, owner) == 0u) {
-        const u32 answer = func_08AC2894(game, owner);
+        const u32 answer = has_nonzero_target_word(game, owner);
         *out = answer;
     }
 }
 
 // Stores the halfword value at *out, calls 0x08AC287C(owner, out); when that returns 1, calls 0x08AC28B8(owner, 0) and
 // stores the halfword at *out. Returns 1 when the second call ran, else 0.
-GT_FUNCTION(0x08AC29DCu, func_08AC29DC, Word, (Game &game, u32 owner, Ptr<u16> out, u32 value)) {
+GT_FUNCTION(0x08AC29DCu, read_halfword_or_default, Word, (Game &game, u32 owner, Ptr<u16> out, u32 value)) {
     GT_FRAME(0x10u);
     *out = value;
     if (func_08AC287C(game, owner) == 1u) {
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AC29DCu, func_08AC29DC, Word, (Game &game, u32 owner, Ptr<u16> o
 
 // Stores the float f12 at *out, calls 0x08AC287C(owner, out); when that returns 3, calls 0x08AC28E8(owner, 0) and stores
 // its float result at *out. Returns 1 when the second call ran, else 0.
-GT_FUNCTION(0x08AC2A34u, func_08AC2A34, Word, (Game &game, u32 owner, Ptr<float> out, float value)) {
+GT_FUNCTION(0x08AC2A34u, read_float_or_default, Word, (Game &game, u32 owner, Ptr<float> out, float value)) {
     GT_FRAME(0x10u);
     *out = value;
     if (func_08AC287C(game, owner) == 3u) {
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08AC2A34u, func_08AC2A34, Word, (Game &game, u32 owner, Ptr<float>
 }
 
 // Calls slot 0x5C of the singleton object's vtable with (singleton, argument). Returns 0 when the singleton word is null.
-GT_FUNCTION(0x08AC2BACu, func_08AC2BAC, Void, (Game &game, u32 value)) {
+GT_FUNCTION(0x08AC2BACu, call_global_virtual_with_value, Void, (Game &game, u32 value)) {
     const Ptr<Object_08AC2BAC_instance> instance = g_08CFFCA0;
     if (instance == 0u) return;
     const Ptr<Object_08AC2BAC_table> table = instance->f0;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08AC2BACu, func_08AC2BAC, Void, (Game &game, u32 value)) {
 }
 
 // Initialises the 12-byte header at object (words -1, -1, 0) and tail-calls guest::memset(object + 12, 0, 0x180).
-GT_FUNCTION(0x08AC2C94u, func_08AC2C94, Word, (Game &game, Ptr<Object_08AC2C94> object)) {
+GT_FUNCTION(0x08AC2C94u, reset_header_and_clear_body, Word, (Game &game, Ptr<Object_08AC2C94> object)) {
     object->f0 = 0xFFFFFFFFu;
     object->f4 = 0xFFFFFFFFu;
     object->f8 = 0u;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08AC2C94u, func_08AC2C94, Word, (Game &game, Ptr<Object_08AC2C94> 
 }
 
 // Initialises the 12-byte header at object (words -1, -1, 0) and tail-calls guest::memset(object + 12, 0, 0x180).
-GT_FUNCTION(0x08AC2CB8u, func_08AC2CB8, Void, (Game &game, Ptr<Object_08AC2CB8> object)) {
+GT_FUNCTION(0x08AC2CB8u, reset_header_and_clear_body_alt, Void, (Game &game, Ptr<Object_08AC2CB8> object)) {
     object->f0 = 0xFFFFFFFFu;
     object->f4 = 0xFFFFFFFFu;
     object->f8 = 0u;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08AC2CB8u, func_08AC2CB8, Void, (Game &game, Ptr<Object_08AC2CB8> 
 
 // Takes the s32 handle at *holder: a negative one is returned unchanged; otherwise it is cleared to -1 and
 // platform::dclose(handle) is tail-called.
-GT_FUNCTION(0x08AC2CDCu, func_08AC2CDC, Word, (Game &game, Ptr<Object_08AC2CDC> holder)) {
+GT_FUNCTION(0x08AC2CDCu, close_directory_handle, Word, (Game &game, Ptr<Object_08AC2CDC> holder)) {
     const u32 handle = holder->f0;
     if (signed_of(holder->f0) < 0) return handle;
     holder->f0 = 0xFFFFFFFFu;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08AC2CDCu, func_08AC2CDC, Word, (Game &game, Ptr<Object_08AC2CDC> 
 }
 
 // When holder+4 is null returns it; otherwise tail-calls slot 0x34 of holder[0]'s vtable with (holder[0], holder[4]).
-GT_FUNCTION(0x08AC2F90u, func_08AC2F90, Void, (Game &game, Ptr<Object_08AC2F90> holder, float f0)) {
+GT_FUNCTION(0x08AC2F90u, set_handle_float, Void, (Game &game, Ptr<Object_08AC2F90> holder, float f0)) {
     const u32 child = holder->f4;
     if (child == 0u) return;
     const Ptr<Object_08AC2F90_object> object = holder->f0;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08AC2F90u, func_08AC2F90, Void, (Game &game, Ptr<Object_08AC2F90> 
 
 // Copies the 0x120-byte block at base + 0xC94 to destination when length >= 0x118, word-wise when both are aligned, else
 // byte-wise. Returns 1 when copied, else 0.
-GT_FUNCTION(0x08AC3490u, func_08AC3490, Word, (Game &game, Ptr<Object_08AC3490> base, Ptr<Object_08AC3490_1> destination, u32 length)) {
+GT_FUNCTION(0x08AC3490u, copy_block_if_fits, Word, (Game &game, Ptr<Object_08AC3490> base, Ptr<Object_08AC3490_1> destination, u32 length)) {
     if (signed_of(length) < 0x118) {
         return 0u;
     }

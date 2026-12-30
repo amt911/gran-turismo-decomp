@@ -132,11 +132,11 @@ GT_FUNCTION(0x08B85F30u, func_08B85F30, Void, (Game &game, Ptr<Object_089E8408_c
     static const FillInsertRow row{
         [](Game &game, u32 copy, u32 value) { Holder_copy_3(game, copy, value); },
         func_08B856F4,
-        with_words<func_08B85B5C>,
-        with_words<func_08B85AF4>,
-        func_08B85A90,
+        with_words<fill_holder_range>,
+        with_words<fill_with_holder_copies>,
+        copy_construct_holder_range,
         with_words<func_08B859C4>,
-        func_08B85A28,
+        construct_holder_copies,
         with_words<func_08B856B0>,
         [](Game &game, u32 copy) { gt_core_holder_destroy(game, copy); },
         assign_holder,
@@ -145,15 +145,15 @@ GT_FUNCTION(0x08B85F30u, func_08B85F30, Void, (Game &game, Ptr<Object_089E8408_c
 }
 
 // vector fill-insert for elements of 4 bytes: `count` copies of the element at `value` go before `position`.
-GT_FUNCTION(0x08C02A4Cu, func_08C02A4C, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BF0C9C_1> position, u32 count, u32 value)) {
+GT_FUNCTION(0x08C02A4Cu, fill_insert_holders, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BF0C9C_1> position, u32 count, u32 value)) {
     static const FillInsertRow row{
         func_08A1A718,
         func_08C02658,
-        with_words<func_08C02894>,
-        func_08C0282C,
+        with_words<fill_holder_range_2>,
+        construct_n_copies_2,
         func_08C027C8,
         func_08C026FC,
-        func_08C02760,
+        construct_n_copies,
         with_words<func_08C02614>,
         [](Game &game, u32 copy) { gt_core_holder_destroy(game, copy); },
         assign_holder,
@@ -162,15 +162,15 @@ GT_FUNCTION(0x08C02A4Cu, func_08C02A4C, Void, (Game &game, Ptr<Object_089E8408_c
 }
 
 // vector fill-insert for elements of 16 bytes: `count` copies of the element at `value` go before `position`.
-GT_FUNCTION(0x08C0729Cu, func_08C0729C, Void, (Game &game, Ptr<Object_089E8408_current> vector, u32 position, u32 count, u32 value)) {
+GT_FUNCTION(0x08C0729Cu, fill_insert_vec4, Void, (Game &game, Ptr<Object_089E8408_current> vector, u32 position, u32 count, u32 value)) {
     static const FillInsertRow row{
-        func_0896418C,
-        func_08C06694,
-        func_08C06634,
-        func_08C068C0,
-        func_08C0685C,
-        func_08C06790,
-        func_08C067F4,
+        copy_vec4_over_default_2,
+        copy_construct_vec4_range,
+        fill_vector4_range,
+        construct_vector4_copies_2,
+        copy_construct_vec4_range_3,
+        copy_vector4_range,
+        construct_vector4_copies,
         [](Game &game, u32 first, u32 last, u32) { func_08C06684(game, first, last); },
         nullptr,
         [](Game &game, u32 to, u32 from) { Vector4_assign(game, to, from); },
@@ -183,31 +183,31 @@ GT_FUNCTION(0x08C12BDCu, func_08C12BDC, Void, (Game &game, Ptr<Object_089E8408_c
     static const FillInsertRow row{
         with_words<func_089FA280>,
         with_words<func_08C124BC>,
-        with_words<func_08C1222C>,
-        func_08C1251C,
+        with_words<fill_element_range>,
+        construct_element_copies_2,
         with_words<func_08C12458>,
         func_08C1238C,
-        func_08C123F0,
+        construct_element_copies,
         [](Game &game, u32 first, u32 last, u32) { func_08C12060(game, first, last); },
-        with_words<func_089F9B74>,
+        with_words<destroy_range_and_free>,
         [](Game &game, u32 to, u32 from) { func_089FB570(game, to, from); },
         text_08CA9108, 4u, 0x10u, 0x50u, 0x20u, 0xCu, 0x8u};
     fill_insert(game, row, vector, position, count, value);
 }
 
 // vector fill-insert for elements of 4 bytes: `count` copies of the element at `value` go before `position`.
-GT_FUNCTION(0x08C254A8u, func_08C254A8, Void, (Game &game, Ptr<Object_089E8408_current> vector, u32 position, u32 count, Ptr<u32> value)) {
+GT_FUNCTION(0x08C254A8u, insert_symbol_copies, Void, (Game &game, Ptr<Object_089E8408_current> vector, u32 position, u32 count, Ptr<u32> value)) {
     static const FillInsertRow row{
         [](Game &game, u32 copy, u32 value) { Symbol_copy(game, copy, value); },
-        with_words<func_08C25238>,
-        with_words<func_08C24F48>,
-        with_words<func_08C251D0>,
-        with_words<func_08C2516C>,
-        with_words<func_08C25298>,
-        func_08C25104,
-        [](Game &game, u32 first, u32 last, u32) { func_08C24F04(game, first, last); },
+        with_words<copy_construct_symbols_2>,
+        with_words<assign_reference_to_range>,
+        with_words<fill_construct_symbols_2>,
+        with_words<copy_construct_symbols>,
+        with_words<copy_symbol_elements>,
+        fill_construct_symbols,
+        [](Game &game, u32 first, u32 last, u32) { release_symbol_range(game, first, last); },
         with_words<Symbol_release>,
-        [](Game &game, u32 to, u32 from) { func_08A6A23C(game, to, from); },
+        [](Game &game, u32 to, u32 from) { assign_reference_2(game, to, from); },
         text_08CB0DD4, 2u, 0x0u, 0x40u, 0x10u, 0x8u, 0xCu};
     fill_insert(game, row, vector, position, count, value);
 }

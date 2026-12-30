@@ -22,7 +22,7 @@ static void set_setting_bits_r01(Game &game, u32 settings, u32 value, unsigned p
 } // namespace
 
 // Fills a settings record (settings) from the virtual getters of a source object (source).
-GT_FUNCTION(0x088CD73Cu, func_088CD73C, Void, (Game &game, Ptr<Object_0888A2A8> settings, Ptr<Object_08867D0C_1> source)) {
+GT_FUNCTION(0x088CD73Cu, fill_settings_from_source, Void, (Game &game, Ptr<Object_0888A2A8> settings, Ptr<Object_08867D0C_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

@@ -62,7 +62,7 @@ GT_FUNCTION(0x089ADD40u, mRenderContext_time_after_last_input, Void, (Game &game
     GT_LOCAL(u32, holder, 4u);
     if (mode == 0u) {
         const Ptr<Object_089ADD40_object> object = fetch_object_066(game, address_of(holder), source);
-        const float value = func_089775D8(game, object->f14);
+        const float value = get_time_after_last_input(game, object->f14);
         adhoc_new_float_object(game, address_of(result), value);
         return_value_066(game, slot, address_of(result), address_of(holder));
     } else if (signed_of(mode) > 0) {
@@ -72,7 +72,7 @@ GT_FUNCTION(0x089ADD40u, mRenderContext_time_after_last_input, Void, (Game &game
         // The check's f0 stays for a method that sets none.
         if (item == 0u) float_before(game, call_address(game, 0x08A5BB7Cu, {text_08CA50BC}).f0);
         const float value = call_virtual(game, item, 0x54u, {item}).f0;
-        func_08977610(game, info, value);
+        set_time_after_last_input(game, info, value);
         gt_core_holder_destroy(game, &holder);
     }
 }

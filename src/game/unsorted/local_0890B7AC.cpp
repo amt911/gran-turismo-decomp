@@ -54,8 +54,8 @@ GT_FUNCTION(0x08C64BB4u, MoneyGet_do_get_long_double, DoubleWord, (Game &game, P
     local_14.f0 = second_stream;
     local_8[0] = table_08D774A4;
     const u64 converted = (wide & 0xFFu) != 0u
-        ? func_08C637BC(game, self, frame.at(0x1Cu), pointer_cast<Object_08C637BC_2>(&local_14), format, flags, address_of(local_8[0]))
-        : func_08C61C54(game, self, frame.at(0x1Cu), &local_14, format, flags, address_of(local_8[0]));
+        ? extract_money_amount_2(game, self, frame.at(0x1Cu), pointer_cast<Object_08C637BC_2>(&local_14), format, flags, address_of(local_8[0]))
+        : extract_money_amount(game, self, frame.at(0x1Cu), &local_14, format, flags, address_of(local_8[0]));
     const u32 low = static_cast<u32>(converted);
     const u32 high = static_cast<u32>(converted >> 32);
     put(game, frame.at(0x1Cu), low);
@@ -63,8 +63,8 @@ GT_FUNCTION(0x08C64BB4u, MoneyGet_do_get_long_double, DoubleWord, (Game &game, P
     put(game, frame.at(0x30u), low);
     put(game, frame.at(0x34u), high);
     const u32 text = local_8[0];
-    local_4 = func_08B5C230(game);
-    func_08B61A80(game, text, out, flags);
+    local_4 = get_or_init_global_word(game);
+    scan_long_double_c_locale(game, text, out, flags);
     const u32 stream = word(game, frame.at(0x1Cu));
     const u32 position = word(game, frame.at(0x20u));
     local_8[1] = stream;

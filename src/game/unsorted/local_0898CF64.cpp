@@ -62,7 +62,7 @@ GT_FUNCTION(0x0898D070u, func_0898D070, Void, (Game &game, Ptr<Object_0898CF64> 
     read_string_into_member(game, self, visitor, 0x089CBFD4u);
 }
 
-// func_0898D21C(this, visitor): a string property handed to func_089CC2C4.
+// func_0898D21C(this, visitor): a string property handed to set_string_locked_2.
 GT_FUNCTION(0x0898D21Cu, func_0898D21C, Void, (Game &game, Ptr<Object_0898CF64> self, u32 visitor)) {
     read_string_into_member(game, self, visitor, 0x089CC2C4u);
 }

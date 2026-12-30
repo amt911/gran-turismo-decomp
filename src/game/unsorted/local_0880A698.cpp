@@ -191,7 +191,7 @@ GT_FUNCTION(0x08A9B8FCu, hAny_take_or_empty, Word, (Game &game, Ptr<u32> out, u3
 // the compare's answer is not re-read where the branch was taken.
 GT_FUNCTION(0x08AE074Cu, func_08AE074C, Word, (Game &game, u32 index, u32, u32, u32, u32, u32, u32, u32, float input)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, index, text_08C91180);
+    const Ptr<Object_08ADDF88> object = get_available_entry(game, index, text_08C91180);
     if (object == 0u) return object;
     const float upper = g_08CB60B0;
     float value = 0.0f;
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08AE074Cu, func_08AE074C, Word, (Game &game, u32 index, u32, u32, 
     }
     const float scaled = hot::psp_mul(value, g_08CB60B4);
     const u32 count = static_cast<u32>(trunc_w_s(scaled));
-    return func_08AD8CB0(game, address_of(object->f3C[0u].f0), 0xAu, count);
+    return set_sound_parameter(game, address_of(object->f3C[0u].f0), 0xAu, count);
 }
 
 } // namespace gt::game

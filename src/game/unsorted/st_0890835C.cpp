@@ -13,7 +13,7 @@ namespace gt::game {
 using namespace structured;
 
 // Segment (a2) against `count` (t0) triangles of mesh a1; writes the closest crossing into hit a0. Returns 1 if found.
-GT_FUNCTION(0x0890835Cu, func_0890835C, Word, (Game &game, Ptr<float> hit, Ptr<Object_08900DE8> mesh, Ptr<float> segment, Ptr<u32> indices, s32 count, float min_distance, float max_distance)) {
+GT_FUNCTION(0x0890835Cu, intersect_segment_with_triangles, Word, (Game &game, Ptr<float> hit, Ptr<Object_08900DE8> mesh, Ptr<float> segment, Ptr<u32> indices, s32 count, float min_distance, float max_distance)) {
     GT_FRAME(0x30u);
     const float epsilon = float_of(0x358637BDu);
     const float near_limit = min_distance - epsilon;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x0890835Cu, func_0890835C, Word, (Game &game, Ptr<float> hit, Ptr<O
 }
 
 // Forwards (self, argument) to 0x08AF12A4 with the pointers at self +4, +8 and +0xC that are non-null; the last is a tail call.
-GT_FUNCTION(0x08909928u, func_08909928, Void, (Game &game, Ptr<Object_088FC45C_1> self, u32 value)) {
+GT_FUNCTION(0x08909928u, forward_argument_to_children, Void, (Game &game, Ptr<Object_088FC45C_1> self, u32 value)) {
     GT_FRAME(0x10u);
     func_08AF12A4(game, self->f4, value);
     const Ptr<Object_08885F78_1> second = self->f8;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08909928u, func_08909928, Void, (Game &game, Ptr<Object_088FC45C_1
 }
 
 // answer = 0x08AF26F0(source[0], source); tail call 0x08909AF0(self, answer).
-GT_FUNCTION(0x08909B30u, func_08909B30, Void, (Game &game, Ptr<Object_089099A0> self, Ptr<Object_08909B30_1> source)) {
+GT_FUNCTION(0x08909B30u, convert_and_forward_field, Void, (Game &game, Ptr<Object_089099A0> self, Ptr<Object_08909B30_1> source)) {
     GT_FRAME(0x10u);
     const Ptr<Vector3> answer = func_08AF26F0(game, source->f0);
     frame.close();

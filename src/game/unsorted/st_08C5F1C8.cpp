@@ -53,7 +53,7 @@ using namespace st_08C5F1C8;
 
 // Writes a padded number: a0 = stream state, fill_byte = fill char, a2 = destination, a3 = digits, t0 = total width, t1 = digit
 // count, t2 = adjust flag. With flags 0x20 the fill goes after the digits, else before; with 0x10 a sign or "0x" stays first.
-GT_FUNCTION(0x08C5F3E4u, func_08C5F3E4, Word, (Game &game, Ptr<Object_08B659B4> state, u32 fill_byte, Ptr<u8> destination, Ptr<u8> source, u32 width, u32 length, u32 internal_word)) {
+GT_FUNCTION(0x08C5F3E4u, write_padded_number, Word, (Game &game, Ptr<Object_08B659B4> state, u32 fill_byte, Ptr<u8> destination, Ptr<u8> source, u32 width, u32 length, u32 internal_word)) {
     const u32 fill = static_cast<u32>(static_cast<s8>(fill_byte));
     const u32 internal = internal_word & 0xFFu;
     const u32 padding = width - length;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08C5F3E4u, func_08C5F3E4, Word, (Game &game, Ptr<Object_08B659B4> 
     }
     u32 prefix = 0u;  // characters of the source already written in front of the fill
     if (adjust == 0x10u && internal != 0u) {
-        const Ptr<Object_08C5F3E4_facet> facet = func_08B64C80(game, address_of(state->f6C));
+        const Ptr<Object_08C5F3E4_facet> facet = get_entry_for_locale_id(game, address_of(state->f6C));
         // The narrow character `code` in the facet's encoding, building the table first.
         const auto convert = [&](u32 code) -> s32 {
             build_code_table_450(game.rt, game.ctx, facet, frame.at(0u), frame.at(0x100u));
@@ -118,20 +118,20 @@ GT_FUNCTION(0x08C6EDBCu, NumGet_do_get_unsigned_long_long, Word, (Game &game, Pt
     first_copy.f0 = first_low;
     second_copy.f4 = second_high;
     second_copy.f0 = second_low;
-    return static_cast<u32>(func_08C6E08C(game, object, &first_copy, &second_copy, host, first_extra, second_extra));
+    return static_cast<u32>(extract_unsigned_long_long(game, object, &first_copy, &second_copy, host, first_extra, second_extra));
 }
 
 // Forwards to 0x08B79618(data, 1, item_count, the word at owner+0x20).
 GT_FUNCTION(0x08C6F4CCu, StdioSyncFilebuf_xsputn, Word, (Game &game, Ptr<Object_08C6F458> owner, u32 data, u32 item_count)) {
     const Ptr<Object_08B6197C_1> stream = owner->f20;
-    return func_08B79618(game, data, 1u, item_count, stream);
+    return write_stream_blocks(game, data, 1u, item_count, stream);
 }
 
 // Calls 0x08B79698 on the word at a0+0x20 and keeps the result at a0+0x24.
 GT_FUNCTION(0x08C6F530u, StdioSyncFilebuf_uflow, Word, (Game &game, Ptr<Object_08C6F458> object)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    object->f24 = (result = func_08B79698(game, object->f20));
+    object->f24 = (result = get_stream_char(game, object->f20));
     return result;
 }
 
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08C6F564u, StdioSyncFilebuf_seekpos, Word, (Game &game, Ptr<Object
 }
 
 // Flushes the stream at a0: when its buffer's virtual +0x18 returns -1 the stream is marked bad. Returns the stream.
-GT_FUNCTION(0x08C70238u, func_08C70238, Word, (Game &game, u32 stream)) {
+GT_FUNCTION(0x08C70238u, flush_stream, Word, (Game &game, u32 stream)) {
     GT_FRAME(0x10u);
     const u32 buffer = word(game, ios_of_450(game, stream) + 0x78u);
     if (buffer != 0u) {
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08C70238u, func_08C70238, Word, (Game &game, u32 stream)) {
 GT_FUNCTION(0x08C708E8u, func_08C708E8, Word, (Game &game, Ptr<Object_08C6FF80> object, u32 value)) {
     const Ptr<Object_08B6534C> member = address_of(object->f4);
     GT_FRAME(0x10u);
-    func_08B65660(game, member);
+    IosBase_construct(game, member);
     object->f4.f0 = methods_08CDBDA8;
     member->f74 = 0u;
     object->f0 = methods_08CDBD94;
@@ -173,15 +173,15 @@ GT_FUNCTION(0x08C708E8u, func_08C708E8, Word, (Game &game, Ptr<Object_08C6FF80> 
     member->f7C = 0u;
     member->f80 = 0u;
     member->f84 = 0u;
-    return func_08C54A7C(game, pointer_cast<Object_08B658FC>(member), value);
+    return Ios_init(game, pointer_cast<Object_08B658FC>(member), value);
 }
 
 // Gets a 64-bit value from 0x08B70F28(a0) and hands it to 0x08C717C8(a0, value).
-GT_FUNCTION(0x08C71A4Cu, func_08C71A4C, Word, (Game &game, u32 object, float f0)) {
+GT_FUNCTION(0x08C71A4Cu, forward_float_as_double, Word, (Game &game, u32 object, float f0)) {
     u64 value;
     {
         GT_FRAME(0x10u);
-        value = func_08B70F28(game, f0);
+        value = float_to_double(game, f0);
     }
     return func_08C717C8(game, object, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
 }

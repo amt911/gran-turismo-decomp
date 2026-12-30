@@ -68,7 +68,7 @@ static u32 copy_bytes_152(Game &game, u32 source, u32 last, u32 destination) {
 
 // Two chained bound members: a1 = the binding, a2 = the object of the first; the second gets a0 as its object argument
 // (likely a result slot) and the adjusted result of the first. Returns a0.
-GT_FUNCTION(0x08BFC3C0u, func_08BFC3C0, Word, (Game &game, u32 output, Ptr<Object_08BFC3C0_1> binding, u32 target)) {
+GT_FUNCTION(0x08BFC3C0u, Class_08CCEC00_call_chained_members, Word, (Game &game, u32 output, Ptr<Object_08BFC3C0_1> binding, u32 target)) {
     GT_FRAME(0x10u);
     const s32 adjustment = binding->f18;
     const u32 object = target + static_cast<u32>(adjustment >> 1);
@@ -83,13 +83,13 @@ GT_FUNCTION(0x08BFC3C0u, func_08BFC3C0, Word, (Game &game, u32 output, Ptr<Objec
 }
 
 // Two chained bound member calls: a0 = the binding with both member pointers, a1 = the object of the first one.
-GT_FUNCTION(0x08BFDB48u, func_08BFDB48, Word, (Game &game, Ptr<Object_08BFDB48> binding, u32 target)) {
+GT_FUNCTION(0x08BFDB48u, Class_08CCEE38_call_chained_members, Word, (Game &game, Ptr<Object_08BFDB48> binding, u32 target)) {
     return call_chain_152(game, binding, target);
 }
 
 // a0 = binding (members at +0x14 and +0x24), a1 = where the target object is stored, a2 = source of a temporary. The
 // first member gives the object of the second, which is called with the temporary that 0x08BF7BE0 builds from a2.
-GT_FUNCTION(0x08BFDD50u, func_08BFDD50, Word, (Game &game, Ptr<Object_08BFDD50> binding, Ptr<Object_08BFDD50_1> target_reference, u32 source)) {
+GT_FUNCTION(0x08BFDD50u, Class_08CCEDF0_call_member_chain_with_holder, Word, (Game &game, Ptr<Object_08BFDD50> binding, Ptr<Object_08BFDD50_1> target_reference, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const s32 adjustment = binding->f18;
@@ -108,23 +108,23 @@ GT_FUNCTION(0x08BFDD50u, func_08BFDD50, Word, (Game &game, Ptr<Object_08BFDD50> 
     } else {
         next_code = binding->f24;
     }
-    func_08BF7BE0(game, address_of(local_0), source);
+    copy_holder_2(game, address_of(local_0), source);
     call_address(game, next_code, {next_object, address_of(local_0)});
     return gt_core_holder_destroy(game, &local_0);
 }
 
 // Two chained bound member calls: a0 = the binding with both member pointers, a1 = the object of the first one.
-GT_FUNCTION(0x08BFF240u, func_08BFF240, Word, (Game &game, Ptr<Object_08BFDB48> binding, u32 target)) {
+GT_FUNCTION(0x08BFF240u, Class_08CCEFB0_call_chained_members, Word, (Game &game, Ptr<Object_08BFDB48> binding, u32 target)) {
     return call_chain_152(game, binding, target);
 }
 
 // Two chained bound member calls: a0 = the binding with both member pointers, a1 = the object of the first one.
-GT_FUNCTION(0x08BFF454u, func_08BFF454, Word, (Game &game, Ptr<Object_08BFDB48> binding, u32 target)) {
+GT_FUNCTION(0x08BFF454u, Class_08CCEF68_call_chained_members, Word, (Game &game, Ptr<Object_08BFDB48> binding, u32 target)) {
     return call_chain_152(game, binding, target);
 }
 
 // Two chained bound member calls: a0 = the binding with both member pointers, a1 = the object of the first one.
-GT_FUNCTION(0x08C00420u, func_08C00420, Word, (Game &game, Ptr<Object_08BFDB48> binding, u32 target)) {
+GT_FUNCTION(0x08C00420u, Class_08CCF0C8_call_chained_members, Word, (Game &game, Ptr<Object_08BFDB48> binding, u32 target)) {
     return call_chain_152(game, binding, target);
 }
 
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08C01800u, func_08C01800, DoubleWord, (Game &game, Ptr<Object_08BF
     }
     bool insert = below && parent == tree->f4.f8.f0;
     if (!insert) {
-        if (below) node = func_08B5F174(game, parent);
+        if (below) node = get_previous_tree_node(game, parent);
         const Ptr<Object_08838DA8_1> node_key = node->f10.f0;
         const Ptr<Object_08838DA8_1> key = key_holder->f0;
         const u32 node_size = word(game, node_key - 0xCu);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08C01800u, func_08C01800, DoubleWord, (Game &game, Ptr<Object_08BF
         const u32 difference = compare != 0u ? compare : node_size - key_size;
         insert = signed_of(difference) < 0;
     }
-    if (insert) node = func_08C016FC(game, tree, 0u, parent, key_holder);
+    if (insert) node = insert_node_at(game, tree, 0u, parent, key_holder);
     put8(game, frame.at(0xCu), insert ? 1u : 0u);
     return pair(node, word(game, frame.at(0xCu)));
 }
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08C01F20u, func_08C01F20, Void, (Game &game, Ptr<u8> source, u32 l
 }
 
 // Assigns the holder at a2 to every 4-byte holder in [a0, a1), skipping a2 itself.
-GT_FUNCTION(0x08C02894u, func_08C02894, Void, (Game &game, u32 cursor, u32 last, Ptr<Object_08C02894_2> value)) {
+GT_FUNCTION(0x08C02894u, fill_holder_range_2, Void, (Game &game, u32 cursor, u32 last, Ptr<Object_08C02894_2> value)) {
     GT_FRAME(0x10u);
     if (cursor == last) return;
     do {
@@ -192,12 +192,12 @@ GT_FUNCTION(0x08C02894u, func_08C02894, Void, (Game &game, u32 cursor, u32 last,
 }
 
 // Two chained bound member calls: a0 = the binding with both member pointers, a1 = the object of the first one.
-GT_FUNCTION(0x08C03F58u, func_08C03F58, Word, (Game &game, Ptr<Object_08BFDB48> binding, u32 target)) {
+GT_FUNCTION(0x08C03F58u, Class_08CCF368_call_chained_members, Word, (Game &game, Ptr<Object_08BFDB48> binding, u32 target)) {
     return call_chain_152(game, binding, target);
 }
 
 // Two chained bound member calls: a0 = the binding with both member pointers, a1 = the object of the first one.
-GT_FUNCTION(0x08C05C88u, func_08C05C88, Word, (Game &game, Ptr<Object_08BFDB48> binding, u32 target)) {
+GT_FUNCTION(0x08C05C88u, Class_08CCF4F0_call_chained_members, Word, (Game &game, Ptr<Object_08BFDB48> binding, u32 target)) {
     return call_chain_152(game, binding, target);
 }
 

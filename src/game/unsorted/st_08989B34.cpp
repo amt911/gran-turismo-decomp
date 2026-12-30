@@ -119,7 +119,7 @@ GT_FUNCTION(0x0898B218u, mTextFace_adjust_scale, Word, (Game &game, u32 destinat
     const u32 source = holder->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, source, 0x3Cu, {source}).v0;
-    func_089892EC(game, record, value != 0u ? 1u : 0u);
+    set_mode_byte(game, record, value != 0u ? 1u : 0u);
     return gt_core_holder_destroy(game, &work);
 }
 

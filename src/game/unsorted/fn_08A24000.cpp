@@ -28,7 +28,7 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08A24008u, func_08A24008, Word, (Game &game, u32 value, Ptr<Object_08A24008_1> object)) {
+GT_FUNCTION(0x08A24008u, Class_08C8E464_get_first_string, Word, (Game &game, u32 value, Ptr<Object_08A24008_1> object)) {
     GT_FRAME(0x10u);
     {
         const u32 self = value;
@@ -44,13 +44,13 @@ GT_FUNCTION(0x08A242F8u, MEngineSound_unloadPreset, Void, (Game &game, u32 outpu
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    func_08A6C410(game, &local_C, values);
-    const Ptr<Object_08ABBB20> formatter = func_08ABB9E8(game, 0u);
+    convert_to_string(game, &local_C, values);
+    const Ptr<Object_08ABBB20> formatter = query_listeners_by_name(game, 0u);
     const Ptr<Object_08A242F8_source> source = local_C;
     if (source == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A242F8_table> table = source->f0;
     call_pointer(game, table->fC, {address_of(local_8), source});
-    const u32 result = func_08ABBB20(game, formatter, local_8);
+    const u32 result = forward_query_to_object(game, formatter, local_8);
     const u32 text = local_8;
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0) {
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A24B0Cu, MEngineSound_getEngineToneInfo, Word, (Game &game, u32 
 
 GT_FUNCTION(0x08A24B9Cu, func_08A24B9C, Void, (Game &game, Ptr<Object_08A237A8> self)) {
     GT_FRAME(0x20u);
-    func_08A237A8(game, self);
+    free_buffer_3(game, self);
     const auto release = [&](Ptr<Object_08A24B9C_address_release> address, u32 stack_slot) {
         const u32 data = address->f0;
         const u32 representation = data - 0xCu;
@@ -274,7 +274,7 @@ GT_FUNCTION(0x08A26548u, MUnit_GetUnitOfVelocity, Void, (Game &game, u32 destina
     }
 }
 
-GT_FUNCTION(0x08A26B98u, func_08A26B98, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08A26B98u, register_script_method, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     (void)Symbol_from_text(game, &local_0, text_08CAB304);
@@ -285,7 +285,7 @@ GT_FUNCTION(0x08A26B98u, func_08A26B98, Void, (Game &game, Ptr<u32> self)) {
     (void)Symbol_release(game, &local_0.f0);
     const Ptr<Object_08A8220C> target = *self;
     if (target == 0u) (void)gt_core_null_object_check(game);
-    (void)func_08B86FB0(game, pointer_cast<Object_08808D54>(target), text_08CAB314, 0x08A26C38u);
+    (void)register_named_method(game, pointer_cast<Object_08808D54>(target), text_08CAB314, 0x08A26C38u);
 }
 
 // Calls 08B28DCC on self, then clears its fields: words at +0x28, +0x30, +0x34, bytes at +0x2C and +0x2D.
@@ -321,9 +321,9 @@ GT_FUNCTION(0x08A26DB0u, func_08A26DB0, Word, (Game &game, Ptr<Object_08A26DB0> 
     put(game, frame.at(0xC), self);
     put(game, frame.at(0x8), 0x08A270A4u);
     local_0[0] = 0;
-    const u32 first = func_08B2E314(game, 1, 0);
+    const u32 first = get_ranged_priority(game, 1, 0);
     const u32 second = func_08B2E134(game, first);
-    self->f28 = (result = func_08B1B92C(game, frame.at(0x8), address_of(local_0[0]), second, 0));
+    self->f28 = (result = create_tagged_thread_record(game, frame.at(0x8), address_of(local_0[0]), second, 0));
     return result;
 }
 
@@ -334,15 +334,15 @@ GT_FUNCTION(0x08A26E28u, MSystemPatch_startInstall, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A26E98u, MSystemPatch_begin, Word, (Game &game)) {
-    return func_08B0D90C(game);
+    return begin_all_patches(game);
 }
 
 GT_FUNCTION(0x08A26EA0u, MSystemPatch_end, Word, (Game &game)) {
-    return func_08B0D8C0(game);
+    return end_all_items_2(game);
 }
 
 GT_FUNCTION(0x08A26EA8u, MSystemPatch_clear, Word, (Game &game)) {
-    return func_08B0D874(game);
+    return clear_all_items_2(game);
 }
 
 // MSystemPatch_startInstall with other constants:
@@ -384,10 +384,10 @@ GT_FUNCTION(0x08A26F3Cu, func_08A26F3C, Word, (Game &game, Ptr<Object_08A26ED8> 
     const bool running = self->f2C != 0u;
     s32 result = 0;
     if (running) {
-        result = -static_cast<s32>(func_08B0D4B8(game));
+        result = -static_cast<s32>(find_first_nonzero_answer(game));
         if (result == 0) result = self->f2D != 0u ? 0 : -2;
     } else if (!keep) {
-        const float value = func_08B0D678(game);
+        const float value = get_item_sum_ratio(game);
         const float scaled = value * 100.0f * 10000.0f;
         const s32 stored = static_cast<s32>(truncated_word(scaled));
         self->f34 = static_cast<u32>(stored < 0xF423F ? stored : 0xF423F);
@@ -396,7 +396,7 @@ GT_FUNCTION(0x08A26F3Cu, func_08A26F3C, Word, (Game &game, Ptr<Object_08A26ED8> 
 
     if (self->f28 != 0u) {
         if (keep) {
-            (void)func_08B0D828(game);
+            (void)call_method_on_all_items_3(game);
             (void)func_08A26ED8(game, self);
         } else if (running) {
             (void)func_08A26ED8(game, self);
@@ -406,7 +406,7 @@ GT_FUNCTION(0x08A26F3Cu, func_08A26F3C, Word, (Game &game, Ptr<Object_08A26ED8> 
 }
 
 GT_FUNCTION(0x08A270A4u, func_08A270A4, Word, (Game &game, Ptr<Object_08A2703C> object)) {
-    return func_08A2703C(game, object);
+    return run_callback_and_record_result(game, object);
 }
 
 GT_FUNCTION(0x08A2741Cu, MSystemPatch_existPatch, Word, (Game &game, u32 value)) {
@@ -423,7 +423,7 @@ GT_FUNCTION(0x08A2741Cu, MSystemPatch_existPatch, Word, (Game &game, u32 value))
 GT_FUNCTION(0x08A27460u, MSystemPatch_installedPatch, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 value = func_08B0DA60(game);
+    const u32 value = are_all_patches_installed(game);
     adhoc_new_bool_object(game, address_of(local_0), value);
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -432,7 +432,7 @@ GT_FUNCTION(0x08A27460u, MSystemPatch_installedPatch, Word, (Game &game, u32 sel
 GT_FUNCTION(0x08A274A8u, MSystemPatch_freeKBSize, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 value = func_08B0D790(game);
+    const u32 value = sum_freeable_pages(game);
     adhoc_new_integer_object(game, address_of(local_0), value);
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -441,7 +441,7 @@ GT_FUNCTION(0x08A274A8u, MSystemPatch_freeKBSize, Word, (Game &game, u32 self)) 
 GT_FUNCTION(0x08A274F0u, MSystemPatch_needKBSize, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 value = func_08B0D510(game);
+    const u32 value = sum_needed_pages(game);
     adhoc_new_integer_object(game, address_of(local_0), value);
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -450,15 +450,15 @@ GT_FUNCTION(0x08A274F0u, MSystemPatch_needKBSize, Word, (Game &game, u32 self)) 
 GT_FUNCTION(0x08A277C0u, MSystemPatch_postProcess, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
-    const u32 value = func_08B0D958(game);
+    const u32 value = post_process_all_patches(game);
     adhoc_new_bool_object(game, address_of(temporary), value);
     if (self != address_of(temporary)) gt_core_holder_reset(game, self, temporary);
     return gt_core_holder_destroy(game, &temporary);
 }
 
 // Makes the product information script class for `holder`: the name symbol, a 0x38-byte object built from it and handed to the
-// holder, then its 32 methods registered through func_08B86FB0 (an empty holder is reported first).
-GT_FUNCTION(0x08A278B0u, func_08A278B0, Void, (Game &game, Ptr<u32> holder)) {
+// holder, then its 32 methods registered through register_named_method (an empty holder is reported first).
+GT_FUNCTION(0x08A278B0u, register_product_info_methods, Void, (Game &game, Ptr<u32> holder)) {
     static constexpr u32 methods[][2] = {
         {text_08CAB594, 0x08A29408u}, {text_08CAB5B0, 0x08A29338u}, {text_08CAB5CC, 0x08A29268u},
         {text_08CAB5E8, 0x08A29190u}, {text_08CAB604, 0x08A290B8u}, {text_08CAB620, 0x08A29010u},
@@ -483,14 +483,14 @@ GT_FUNCTION(0x08A278B0u, func_08A278B0, Void, (Game &game, Ptr<u32> holder)) {
     for (const auto &method : methods) {
         const Ptr<Object_08A8220C> target = *holder;
         if (target == 0u) gt_core_null_object_check(game);
-        func_08B86FB0(game, pointer_cast<Object_08808D54>(target), method[0], method[1]);
+        register_named_method(game, pointer_cast<Object_08808D54>(target), method[0], method[1]);
     }
 }
 
 GT_FUNCTION(0x08A27F68u, MProductInformation_GetSVNRevision, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
-    const u32 value = func_08ABD79C(game);
+    const u32 value = get_svn_revision(game);
     adhoc_new_integer_object(game, address_of(temporary), value);
     if (self != address_of(temporary)) gt_core_holder_reset(game, self, temporary);
     return gt_core_holder_destroy(game, &temporary);

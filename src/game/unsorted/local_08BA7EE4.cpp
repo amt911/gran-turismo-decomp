@@ -47,11 +47,11 @@ void copy_counted_pairs_void(Game &game, u32 source, u32 last, u32 target) {
 
 } // namespace
 
-GT_FUNCTION(0x08BA7EE4u, func_08BA7EE4, Void, (Game &game, Ptr<Object_08BA76B8_1> source, Ptr<Object_08BA76B8_1> last, Ptr<Object_08BA7EE4_2> target)) {
+GT_FUNCTION(0x08BA7EE4u, copy_shared_pairs, Void, (Game &game, Ptr<Object_08BA76B8_1> source, Ptr<Object_08BA76B8_1> last, Ptr<Object_08BA7EE4_2> target)) {
     copy_counted_pairs_void(game, source, last, target);
 }
 
-GT_FUNCTION(0x08BC099Cu, func_08BC099C, Word, (Game &game, Ptr<Object_08BC099C> source, Ptr<Object_08BC08E4_1> last, Ptr<Object_08BC08E4> target)) {
+GT_FUNCTION(0x08BC099Cu, copy_counted_pairs_2, Word, (Game &game, Ptr<Object_08BC099C> source, Ptr<Object_08BC08E4_1> last, Ptr<Object_08BC08E4> target)) {
     return copy_counted_pairs(game, source, last, target);
 }
 

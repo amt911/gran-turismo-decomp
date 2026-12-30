@@ -36,30 +36,30 @@ GT_FUNCTION(0x08A7C550u, func_08A7C550, Word, (Game &game, u32, Ptr<Object_08A7C
 }
 
 // Builds a temporary smart pointer with 0x08A91A38 (name, value), passes it to 0x08A7C5C8 of `self` (a0) and destroys it.
-GT_FUNCTION(0x08A7CB20u, func_08A7CB20, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 value)) {
+GT_FUNCTION(0x08A7CB20u, define_named_value, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A7C5C8_1, slot, 0u);
     func_08A91A38(game, &slot.f0, name, value);
-    func_08A7C5C8(game, self, &slot);
+    call_method_with_resolved_value(game, self, &slot);
     gt_core_holder_destroy(game, &slot.f0);
 }
 
 // Gets a value from the object at *holder (a1) with 0x08A7BCC0, wraps it in a temporary smart pointer (0x08A91A38), passes
 // that to 0x08A7C5C8 of `self` (a0) and destroys it.
-GT_FUNCTION(0x08A7CCB8u, func_08A7CCB8, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08A7CCB8_1> holder)) {
+GT_FUNCTION(0x08A7CCB8u, define_held_by_name, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08A7CCB8_1> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A7C5C8_1, slot, 0u);
     const Ptr<Object_08808D54> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = func_08A7BCC0(game, object);
     func_08A91A38(game, &slot.f0, value, holder);
-    func_08A7C5C8(game, self, &slot);
+    call_method_with_resolved_value(game, self, &slot);
     gt_core_holder_destroy(game, &slot.f0);
 }
 
 // Allocates a 0x38-byte element, initialises it from 0x08CF6FDC, wraps it in a temporary smart pointer and stores that
 // into the smart pointer `self` (a0).
-GT_FUNCTION(0x08A7FCD0u, func_08A7FCD0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A7FCD0u, create_module, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, element_slot, 0u);
     GT_LOCAL(u32, temporary, 4u);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A80608u, hMethodObject_construct_2, Void, (Game &game, Ptr<hMeth
 
 // Destructor of `self` (a0): sets vtable 0x08CB8798, destroys the members at +0x30 and +0x2C, releases the one at +0x14
 // (0x08C28648) and tail-calls 0x08A780B0.
-GT_FUNCTION(0x08A8123Cu, func_08A8123C, Word, (Game &game, Ptr<Object_08A80F84> self)) {
+GT_FUNCTION(0x08A8123Cu, hMap_destroy_2, Word, (Game &game, Ptr<Object_08A80F84> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08A80F84_0>(methods_08CB8798);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A8123Cu, func_08A8123C, Word, (Game &game, Ptr<Object_08A80F84> 
 
 // Makes a boolean object that is true when the words at +0x18 and +0x1C of `object` (a0) are both zero, and stores it into
 // the smart pointer `result` (a1).
-GT_FUNCTION(0x08A83C20u, func_08A83C20, Word, (Game &game, Ptr<Object_08A83C20> object, u32 result)) {
+GT_FUNCTION(0x08A83C20u, is_zero_2, Word, (Game &game, Ptr<Object_08A83C20> object, u32 result)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 high = object->f1C;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A83C20u, func_08A83C20, Word, (Game &game, Ptr<Object_08A83C20> 
 
 // Decrements the 64-bit count at +0x18 of `object` (a0), has 0x08A83160 build a value for the new count and stores it into
 // the smart pointer `result` (a1).
-GT_FUNCTION(0x08A83D70u, func_08A83D70, Word, (Game &game, Ptr<Object_08A83D70> object, u32 result)) {
+GT_FUNCTION(0x08A83D70u, pre_decrement_long, Word, (Game &game, Ptr<Object_08A83D70> object, u32 result)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 low = object->f18;
@@ -130,13 +130,13 @@ GT_FUNCTION(0x08A83D70u, func_08A83D70, Word, (Game &game, Ptr<Object_08A83D70> 
     const u32 next_high = carry + (high - 1u);
     object->f18 = next_low;
     object->f1C = next_high;
-    func_08A83160(game, &slot, carry, next_low, next_high);
+    new_long_holder_from_words(game, &slot, carry, next_low, next_high);
     if (result != address_of(slot)) gt_core_holder_reset(game, result, slot);
     return gt_core_holder_destroy(game, &slot);
 }
 
 // As 0x08A83D70, but 0x08A83160 gets the count from before the decrement.
-GT_FUNCTION(0x08A83E34u, func_08A83E34, Word, (Game &game, Ptr<Object_08A83E34> object, u32 result)) {
+GT_FUNCTION(0x08A83E34u, post_decrement_long, Word, (Game &game, Ptr<Object_08A83E34> object, u32 result)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 low = object->f18;
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A83E34u, func_08A83E34, Word, (Game &game, Ptr<Object_08A83E34> 
     const u32 carry = next_low < low ? 1u : 0u;
     object->f18 = next_low;
     object->f1C = carry + (high - 1u);
-    func_08A83160(game, &slot, carry, low, high);
+    new_long_holder_from_words(game, &slot, carry, low, high);
     if (result != address_of(slot)) gt_core_holder_reset(game, result, slot);
     return gt_core_holder_destroy(game, &slot);
 }
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08A83E34u, func_08A83E34, Word, (Game &game, Ptr<Object_08A83E34> 
 GT_FUNCTION(0x08A845C8u, hLocalVariable_construct, Void, (Game &game, Ptr<hLocalVariable> self, u32 base_argument, Ptr<u32> first, Ptr<u32> second)) {
     {
         GT_FRAME(0x10u);
-        func_08A5CFB8(game, pointer_cast<hVariable>(self), base_argument);
+        hVariable_construct(game, pointer_cast<hVariable>(self), base_argument);
         self->f0 = methods_08CD2648;
         Holder_copy_3(game, self + 0x18u, first);
     }
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08A845C8u, hLocalVariable_construct, Void, (Game &game, Ptr<hLocal
 
 // Asks the object at self+0x14 (virtual +8); if it answers non-zero, calls its virtual +0xC and then tail-calls the
 // virtual +0xC0 of `self` (a0) with a1.
-GT_FUNCTION(0x08A853D0u, func_08A853D0, Word, (Game &game, Ptr<hIterator> self, u32 value)) {
+GT_FUNCTION(0x08A853D0u, hIterator_read_next_value, Word, (Game &game, Ptr<hIterator> self, u32 value)) {
     u32 result = 0u;
     u32 target = 0u;
     {

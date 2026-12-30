@@ -21,11 +21,11 @@ u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
 
 // 0x08A0F800 (a0 = self, a1 = holder): 0x08B20920(frame, 0x08C8E004); v0 = 0x08B20A54(frame, *holder, 0);
 // self+0x60 gets v0's low four bits inserted at bit 24.
-GT_FUNCTION(0x08A0F800u, func_08A0F800, Word, (Game &game, Ptr<Object_08A0F800> self, Ptr<Object_08A0F800_1> holder)) {
+GT_FUNCTION(0x08A0F800u, Class_08C8E0D0_set_high_field_by_name, Word, (Game &game, Ptr<Object_08A0F800> self, Ptr<Object_08A0F800_1> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
-    func_08B20920(game, &local_0, data_08C8E004);
-    const u32 value = func_08B20A54(game, pointer_cast<Object_08B209C4>(&local_0), holder->f0, 0u);
+    set_entries_and_count_2(game, &local_0, data_08C8E004);
+    const u32 value = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), holder->f0, 0u);
     self->f60 = insert_bits(self->f60, value, 24u, 4u);
     return value;
 }

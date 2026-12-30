@@ -34,7 +34,7 @@ void release_text(Game &game, u32 data) {
 } // namespace
 
 // Walks the list of names (nodes: text at +0, next at +0xC) and inserts each into the tree `tree`.
-GT_FUNCTION(0x08975088u, func_08975088, Void, (Game &game, Ptr<Object_0896BF44> tree)) {
+GT_FUNCTION(0x08975088u, insert_listed_names_into_tree, Void, (Game &game, Ptr<Object_0896BF44> tree)) {
     GT_FRAME(0x50u);
     func_089D7BE0(game, tree);
     for (Ptr<Object_08975088_node> node = func_08BEC8E8(game, 0u); node != 0u; node = node->fC) {
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08BE2D10u, Class_08CC6910_destroy, Word, (Game &game, Ptr<Object_0
                 object->f0.f2C.f8.f0 = 0u;
                 object->f0.f2C.f8.f4 = 0u;
             }
-            if (u8_at(game, object + 0x30u) != 0u) func_08B34C1C(game, address_of(object->f0));
+            if (u8_at(game, object + 0x30u) != 0u) pulse_first_waiter(game, address_of(object->f0));
         }
         RecursiveLock_release(game, address_of(object->f0));
         if (pending != 0u) call_virtual(game, pending, 8u, {pending});

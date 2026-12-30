@@ -22,7 +22,7 @@ u32 call_pair(Game &game, u32 target, u32 *high, std::initializer_list<u32> argu
 // 0x08B6E290 (a0 = low word, a1 = high word of a double): rounds it away from zero. A value whose fraction bits are
 // all zero returns unchanged, an exponent of 0x7FF (inf/NaN) returns x + x, and |x| < 0.5 gives 0, -0.0 or -1.0.
 // v0:v1 = the result.
-GT_FUNCTION(0x08B6E290u, func_08B6E290, DoubleWord, (Game &game, u32 low, u32 high)) {
+GT_FUNCTION(0x08B6E290u, compute_floor, DoubleWord, (Game &game, u32 low, u32 high)) {
     const u32 exponent = ((high >> 20u) & ((1u << 11u) - 1u));
     const s32 unbiased = static_cast<s32>(exponent) - 0x3FF;
     GT_FRAME(0x30u);
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B6E290u, func_08B6E290, DoubleWord, (Game &game, u32 low, u32 hi
             // |x| < 0.5: only the sign of x + 0.5 decides.
             u32 sum_high;
             const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high, {low, high, g_08CB68D8, g_08CB68DC});
-            if (static_cast<s32>(func_08B71A90(game, sum_low, sum_high, 0u, 0u)) > 0) {
+            if (static_cast<s32>(compare_doubles(game, sum_low, sum_high, 0u, 0u)) > 0) {
                 if (static_cast<s32>(high) >= 0) {
                     result_low = 0u;
                     result_high = 0u;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B6E290u, func_08B6E290, DoubleWord, (Game &game, u32 low, u32 hi
             if (((mask & high) | low) != 0u) {
                 u32 sum_high;
                 const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high, {low, high, g_08CB68D8, g_08CB68DC});
-                if (static_cast<s32>(func_08B71A90(game, sum_low, sum_high, 0u, 0u)) > 0) {
+                if (static_cast<s32>(compare_doubles(game, sum_low, sum_high, 0u, 0u)) > 0) {
                     if (static_cast<s32>(high) < 0) {
                         result_high = (high + (0x00100000u >> static_cast<u32>(unbiased))) & ~mask;
                     } else {
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B6E290u, func_08B6E290, DoubleWord, (Game &game, u32 low, u32 hi
         if ((mask & low) != 0u) {
             u32 sum_high;
             const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high, {low, high, g_08CB68D8, g_08CB68DC});
-            if (static_cast<s32>(func_08B71A90(game, sum_low, sum_high, 0u, 0u)) > 0) {
+            if (static_cast<s32>(compare_doubles(game, sum_low, sum_high, 0u, 0u)) > 0) {
                 if (static_cast<s32>(high) < 0) {
                     if (unbiased == 0x14) {
                         result_high = high + 1u;

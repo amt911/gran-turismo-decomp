@@ -39,7 +39,7 @@ using namespace st_08AB0788;
 // Sets the holder `target` (a1) to an integer object holding the value that 0x08B67720 gives for the float of the
 // unsigned halfword at holder+0x14 and the signed virtual +0x48 of the object at *other (null fails through
 // 0x08A5BB7C with 0x08CB3A78). Returns the holder's last v0 (the release count).
-GT_FUNCTION(0x08AB0788u, func_08AB0788, Word, (Game &game, Ptr<Object_08AB0788> holder, u32 target, u32, Ptr<Object_08AB0788_3> other)) {
+GT_FUNCTION(0x08AB0788u, raise_halfword_to_power, Word, (Game &game, Ptr<Object_08AB0788> holder, u32 target, u32, Ptr<Object_08AB0788_3> other)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, slot, 0u);
     const float number = static_cast<float>(holder->f14);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08AB0788u, func_08AB0788, Word, (Game &game, Ptr<Object_08AB0788> 
     const Ptr<Object_08AB0788_table> table = object->f0;
     const u32 method = table->f48;
     const u32 scaled = call_pointer(game, method, {object}).v0;
-    const float answer = func_08B67720(game, number, static_cast<float>(signed_of(scaled)));
+    const float answer = raise_to_power_checked(game, number, static_cast<float>(signed_of(scaled)));
     adhoc_new_integer_object(game, address_of(slot), static_cast<u32>(gt::trunc_word(answer)));
     if (target != address_of(slot)) gt_core_holder_reset(game, target, slot);
     return gt_core_holder_destroy(game, &slot);
@@ -74,17 +74,17 @@ GT_FUNCTION(0x08AB4248u, hRegexp_register_members, Word, (Game &game, Ptr<Object
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, &g_08CF6F14, 0x08AB4910u);
-    func_08B8A004(game, object, table_08CF6F24, 0x08AB45B4u);
-    func_08B87108(game, object, text_08CB3DB0, 0x08AB44C0u);
-    func_08B8A004(game, object, table_08CF6F34, 0x08AB44C0u);
-    func_08B87108(game, object, text_08CB3DB8, 0x08AB43B4u);
-    return func_08B8D51C(game, object, text_08CB3DC0, 0x08AB4000u, 0u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x08AB4910u);
+    register_value_member_with_pair(game, object, table_08CF6F24, 0x08AB45B4u);
+    register_native_method(game, object, text_08CB3DB0, 0x08AB44C0u);
+    register_value_member_with_pair(game, object, table_08CF6F34, 0x08AB44C0u);
+    register_native_method(game, object, text_08CB3DB8, 0x08AB43B4u);
+    return register_attribute_with_one_handler(game, object, text_08CB3DC0, 0x08AB4000u, 0u);
 }
 
 // object: if object and *object are set, calls the virtual slot +0x1C of *object with it and returns its answer;
 // returns 0 when null. The frame stays open during the call and closes before the return.
-GT_FUNCTION(0x08ABBB20u, func_08ABBB20, Word, (Game &game, Ptr<Object_08ABBB20> object, u32 a1)) {
+GT_FUNCTION(0x08ABBB20u, forward_query_to_object, Word, (Game &game, Ptr<Object_08ABBB20> object, u32 a1)) {
     GT_FRAME(0x10u);
     if (object == 0u) {
         return 0u;

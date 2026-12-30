@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A0CFC4u, mBox_construct, Void, (Game &game, Ptr<mBox> self)) {
     {
         Frame frame(game, 0x10u);
         Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        func_08A02B98(game, pointer_cast<mComposite>(self));
+        mComposite_construct_2(game, pointer_cast<mComposite>(self));
     }
     self->f0 = methods_08CBA830;
     self->f38 = methods_08CBAA88;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A0CFC4u, mBox_construct, Void, (Game &game, Ptr<mBox> self)) {
     self->f11A = 0u;
     self->f11C = 0u;
     self->f11E = 0u;
-    func_0896A824(game, pointer_cast<Object_08808D54>(self), 1u);
+    Class_08C8B5E0_set_layout_and_flag_bits(game, pointer_cast<Object_08808D54>(self), 1u);
 }
 
 // Tail call to 0x08A0D214 with a0 = 1, a1 = 0xFFFF; takes no arguments.
@@ -52,10 +52,10 @@ GT_FUNCTION(0x08A0D4A4u, mBox_enlist_at_start, Word, (Game &game)) {
 
 // Constructor of self (a0): stores vtable 0x08CBAA88 at +0x38 and vtable 0x08CBA830 at +0, then tail calls
 // 0x08A0298C(self).
-GT_FUNCTION(0x08A0DD40u, func_08A0DD40, Word, (Game &game, Ptr<mBox> self)) {
+GT_FUNCTION(0x08A0DD40u, mBox_destroy_2, Word, (Game &game, Ptr<mBox> self)) {
     self->f38 = methods_08CBAA88;
     self->f0 = methods_08CBA830;
-    return func_08A0298C(game, pointer_cast<mComposite>(self));
+    return mComposite_destroy_2(game, pointer_cast<mComposite>(self));
 }
 
 // Constructor of self (a0), same as 0x08A0DD40: vtable 0x08CBAA88 at +0x38, vtable 0x08CBA830 at +0, tail call
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A0DD40u, func_08A0DD40, Word, (Game &game, Ptr<mBox> self)) {
 GT_FUNCTION(0x08A0DD5Cu, mBox_destroy, Word, (Game &game, Ptr<mBox> self)) {
     self->f38 = methods_08CBAA88;
     self->f0 = methods_08CBA830;
-    return func_08A0298C(game, pointer_cast<mComposite>(self));
+    return mComposite_destroy_2(game, pointer_cast<mComposite>(self));
 }
 
 // Tail call to 0x08A0DDC0 with a0 = the word at 0x08CF6058; no arguments of its own.

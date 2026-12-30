@@ -120,8 +120,8 @@ GT_FUNCTION(0x0899C0C4u, mScriptWatcher_register_members, Word, (Game &game, Ptr
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, &g_08CF6F14, 0x0899BCDCu);
-    func_08B8A004(game, object, table_08CF6F24, 0x0899BD6Cu);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x0899BCDCu);
+    register_value_member_with_pair(game, object, table_08CF6F24, 0x0899BD6Cu);
     const u32 first_high = g_08C8C450;
     const u32 second_high = g_08C8C448;
     const u32 first_low = method_08C8C44C[0u];
@@ -136,14 +136,14 @@ GT_FUNCTION(0x0899C0C4u, mScriptWatcher_register_members, Word, (Game &game, Ptr
 }
 
 // Stores into the holder `out` the object 0x0899C764 builds from the text at 0x08C8C454.
-GT_FUNCTION(0x0899CD50u, func_0899CD50, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x0899CD50u, create_script_event_3, Void, (Game &game, u32 out)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B85EB8, text, 8u);
     GT_LOCAL(u32, name, 4u);
     GT_LOCAL(u32, result, 0xCu);
     String_from_text(game, &text, table_08C8C454, frame.at(1u));
     hArray_new_object(game, &name);
-    func_0899C764(game, address_of(result), 0u, 0u, address_of(text), address_of(name));
+    add_new_script_event(game, address_of(result), 0u, 0u, address_of(text), address_of(name));
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
     gt_core_holder_destroy(game, &name);
@@ -152,15 +152,15 @@ GT_FUNCTION(0x0899CD50u, func_0899CD50, Void, (Game &game, u32 out)) {
 
 // When 0x0899D3D8 or else 0x0899D48C accepts the item at event + 0x28, runs 0x0899D108 with the float at self + 0x120.
 // Then always goes on to 0x0896EFAC(self, arg1, event).
-GT_FUNCTION(0x0899D540u, func_0899D540, Word, (Game &game, Ptr<mScaleBar> self, u32 arg1, Ptr<Object_0899D540_2> event)) {
+GT_FUNCTION(0x0899D540u, mScaleBar_handle_arrow_key_event, Word, (Game &game, Ptr<mScaleBar> self, u32 arg1, Ptr<Object_0899D540_2> event)) {
     {
         GT_FRAME(0x20u);
         const u32 item = event->f28;
-        if (func_0899D3D8(game, self, item) != 0u || func_0899D48C(game, self, item) != 0u) {
+        if (is_left_or_up_key(game, self, item) != 0u || is_right_or_down_key(game, self, item) != 0u) {
             func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
         }
     }
-    return func_0896EFAC(game, pointer_cast<Object_0896ED94>(self), arg1, event);
+    return mWidget_dispatch_top_bit_event(game, pointer_cast<Object_0896ED94>(self), arg1, event);
 }
 
 // Property accessor of bit 3 of the word at +0x13C of the object 0x0899DD60 finds: mode 0 stores it into the holder `out`
@@ -210,22 +210,22 @@ GT_FUNCTION(0x0899F5CCu, mScaleBar_cancel, Void, (Game &game, u32 out, u32 sourc
 GT_FUNCTION(0x0899FD68u, func_0899FD68, Void, (Game &game, Ptr<Object_0899D06C> self, Ptr<Object_08809BB0_1> other)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, found, 8u);
-    func_08A36C3C(game, address_of(found));
+    get_shared_instance(game, address_of(found));
     const Ptr<Object_08A34DA8> object = found;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A34DA8(game, object, text_08CA4A14);
     gt_core_holder_destroy(game, &found);
     u32 flags = self->f13C;
     if ((flags & 0x10u) != 0u) {
-        func_0899D06C(game, self, self->f150);
-        func_0899D0D0(game, self, self->f120);
+        set_clamped_value(game, self, self->f150);
+        set_clamped_position(game, self, self->f120);
         func_0899D108(game, self, self->f120);
         flags = self->f13C;
     }
     const u32 cleared = with_bit_field(flags, 0u, 3, 1);
     self->f13C = cleared;
-    func_089AF5E8(game, other, bit_field(cleared, 2, 1));
-    func_089AB114(game, other, 0u);
+    set_flag_and_refresh_corner(game, other, bit_field(cleared, 2, 1));
+    set_selected_object(game, other, 0u);
     const Ptr<Object_0899FD68_has_listener> has_listener = self->f164;
     if (has_listener == 0u) return;
 
@@ -251,7 +251,7 @@ GT_FUNCTION(0x0899FD68u, func_0899FD68, Void, (Game &game, Ptr<Object_0899D06C> 
 
 // Asks the value `source` (virtual +8) to fill a record on the frame, frees the record's string and calls
 // 0x0899D5C0(self, the flag the callee wrote is zero).
-GT_FUNCTION(0x089A0610u, func_089A0610, Word, (Game &game, Ptr<Object_0899D5C0> self, Ptr<Object_089A0610_1> source)) {
+GT_FUNCTION(0x089A0610u, read_inverted_flag_property_2, Word, (Game &game, Ptr<Object_0899D5C0> self, Ptr<Object_089A0610_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, flag, 4u);
     const u32 record = frame.at(8u);

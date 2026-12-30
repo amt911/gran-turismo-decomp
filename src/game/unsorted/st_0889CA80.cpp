@@ -39,7 +39,7 @@ using namespace structured;
 using namespace st_0889CA80;
 
 // Locks the heap, clears word +0x30 of the object held at self, and unlocks the heap in a tail call.
-GT_FUNCTION(0x0889D910u, func_0889D910, Word, (Game &game, Ptr<Object_0889D910> self)) {
+GT_FUNCTION(0x0889D910u, clear_entries_locked, Word, (Game &game, Ptr<Object_0889D910> self)) {
     const Ptr<Object_0889D910_object> object = self->f0;
     {
         GT_FRAME(0x10u);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x0889D910u, func_0889D910, Word, (Game &game, Ptr<Object_0889D910> 
 }
 
 // When a0 holds a helper pointer at +4, calls its first virtual (helper, value at +0) and clears both fields.
-GT_FUNCTION(0x0889D940u, func_0889D940, Void, (Game &game, Ptr<Object_0889D940> self)) {
+GT_FUNCTION(0x0889D940u, release_through_helper, Void, (Game &game, Ptr<Object_0889D940> self)) {
     GT_FRAME(0x10u);
     const u32 helper = self->f4;
     if (helper == 0u) return;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x0889D940u, func_0889D940, Void, (Game &game, Ptr<Object_0889D940> 
 }
 
 // Configures the view at self + 0x30 (mode, byte flag, c), then tail-calls 0x0891570C(view, *a, object).
-GT_FUNCTION(0x0889DC3Cu, func_0889DC3C, Word, (Game &game, Ptr<Object_0889DB2C> self, Ptr<Object_0889DC3C_1> a, u32 object, u32 flag_word, u32 b_word, u32 mode, u32 c)) {
+GT_FUNCTION(0x0889DC3Cu, Class_08CC2420_configure_view_and_forward, Word, (Game &game, Ptr<Object_0889DB2C> self, Ptr<Object_0889DC3C_1> a, u32 object, u32 flag_word, u32 b_word, u32 mode, u32 c)) {
     const u32 flag = flag_word & 0xFFu;
     const u32 b = b_word & 0xFFu;
     const Ptr<Object_0891126C> view = address_of(self->f30);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0889DC3Cu, func_0889DC3C, Word, (Game &game, Ptr<Object_0889DB2C> 
 
 // Forwards to 0x0889DC3C on the member at self + 4, with the byte arguments masked.
 GT_FUNCTION(0x0889DDA4u, func_0889DDA4, Word, (Game &game, Ptr<Object_0889DD7C> self, Ptr<Object_0889DC3C_1> first, u32 object, u32 first_byte, u32 second_byte, u32 mode, u32 last)) {
-    return func_0889DC3C(game, address_of(self->f4), first, object, first_byte & 0xFFu, second_byte & 0xFFu, mode, last);
+    return Class_08CC2420_configure_view_and_forward(game, address_of(self->f4), first, object, first_byte & 0xFFu, second_byte & 0xFFu, mode, last);
 }
 
 // Forwards to 0x0889E01C on the member at self + 4, with the fifth argument cut to a byte.
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0889E24Cu, func_0889E24C, Void, (Game &game, Ptr<Object_0889DD7C> 
 
 // index, flag, value, buffer, size: picks the format string for `index` (0-10, else null), with 0x72 / 0x66 as the
 // extra argument for indices 8 and 9, and tail-calls 0x08B3767C(buffer, size, text, value, extra).
-GT_FUNCTION(0x088A0DD4u, func_088A0DD4, Void, (Game &game, u32 index, u32 flag, u32 value, u32 buffer, u32 size)) {
+GT_FUNCTION(0x088A0DD4u, format_value_by_index, Void, (Game &game, u32 index, u32 flag, u32 value, u32 buffer, u32 size)) {
     static constexpr u32 kStrings[11] = {text_08CA08DC, text_08CA08E8, text_08CA08F8, text_08CA0908, text_08CA091C, text_08CA092C,
                                          text_08CA0938, text_08CA0948, text_08CA0958, text_08CA096C, text_08CA08CC};
     u32 text = 0u;

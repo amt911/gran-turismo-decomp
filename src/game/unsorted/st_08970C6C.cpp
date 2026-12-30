@@ -71,7 +71,7 @@ static u32 load_text_341(Game &game, u32 object, u32 reader, u32 kind) {
     const u32 text = word(game, frame.at(0xCu));
     put(game, frame.at(8u), methods_08CCD990);
     release_string_341(game.rt, game.ctx, text, frame.at(0u));
-    func_08965DF8(game, object, kind, local_4);
+    edit_two_flag_fields(game, object, kind, local_4);
     const u32 flags = word(game, object + 0xE4u) | 0x20u;
     put(game, object + 0xE4u, flags);
     return flags;
@@ -96,22 +96,22 @@ static u32 load_flag_341(Game &game, u32 object, u32 reader, unsigned position) 
 }
 
 // Reads a string from the reader (second argument) and passes it to 0x08965DF8 of the object (first) as kind 8.
-GT_FUNCTION(0x08970C6Cu, func_08970C6C, Word, (Game &game, Ptr<Object_08965DF8> object, u32 reader)) {
+GT_FUNCTION(0x08970C6Cu, Class_08C8B5E0_load_text_kind_eight, Word, (Game &game, Ptr<Object_08965DF8> object, u32 reader)) {
     return load_text_341(game, object, reader, 8u);
 }
 
 // Reads a string from the reader (second argument) and passes it to 0x08965DF8 of the object (first) as kind 4.
-GT_FUNCTION(0x08970D58u, func_08970D58, Word, (Game &game, Ptr<Object_08965DF8> object, u32 reader)) {
+GT_FUNCTION(0x08970D58u, Class_08C8B5E0_load_text_kind_four, Word, (Game &game, Ptr<Object_08965DF8> object, u32 reader)) {
     return load_text_341(game, object, reader, 4u);
 }
 
 // Reads a boolean from the reader (second argument) into bit 18 of the object's word at +0xE0.
-GT_FUNCTION(0x089729F4u, func_089729F4, Word, (Game &game, Ptr<Object_089729F4> object, u32 reader)) {
+GT_FUNCTION(0x089729F4u, Class_08C8B5E0_read_flag_bit_18, Word, (Game &game, Ptr<Object_089729F4> object, u32 reader)) {
     return load_flag_341(game, object, reader, 18u);
 }
 
 // Has the reader (second argument) fill a temporary string through its virtual +8 and drops it again.
-GT_FUNCTION(0x08972B68u, func_08972B68, Void, (Game &game, u32, Ptr<Object_08972B68_1> reader)) {
+GT_FUNCTION(0x08972B68u, Class_08C8B5E0_read_and_discard_string, Void, (Game &game, u32, Ptr<Object_08972B68_1> reader)) {
     GT_FRAME(0x30u);
     const u32 vtable = reader->f0;
     put(game, frame.at(0xCu), &g_08D74FDC);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08972B68u, func_08972B68, Void, (Game &game, u32, Ptr<Object_08972
 
 // Has the reader (second argument) fill a four-word value through its virtual +8 and gives it to 0x08969064 of the owner
 // (first argument).
-GT_FUNCTION(0x089735A0u, func_089735A0, Word, (Game &game, Ptr<Object_08969064> owner, u32 reader)) {
+GT_FUNCTION(0x089735A0u, Class_08C8B5E0_read_and_set_transform_second_part, Word, (Game &game, Ptr<Object_08969064> owner, u32 reader)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08969064_1, value, 4u);
     put(game, frame.at(0x18u), &g_08D74FDC);
@@ -141,11 +141,11 @@ GT_FUNCTION(0x089735A0u, func_089735A0, Word, (Game &game, Ptr<Object_08969064> 
     const u32 text = word(game, frame.at(0x18u));
     put(game, frame.at(0x14u), methods_08CCD990);
     release_string_341(game.rt, game.ctx, text, frame.at(0u));
-    return func_08969064(game, owner, &value);
+    return set_transform_second_part(game, owner, &value);
 }
 
 // Reads a boolean from the reader (second argument) into bit 19 of the object's word at +0xE0.
-GT_FUNCTION(0x089739ECu, func_089739EC, Word, (Game &game, Ptr<Object_089729F4> object, u32 reader)) {
+GT_FUNCTION(0x089739ECu, Class_08C8B5E0_read_flag_bit_19, Word, (Game &game, Ptr<Object_089729F4> object, u32 reader)) {
     return load_flag_341(game, object, reader, 19u);
 }
 
@@ -164,14 +164,14 @@ GT_FUNCTION(0x08974180u, mWatcher_register_members, Word, (Game &game, Ptr<Objec
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, current);
-    func_08B87108(game, self, text_08CA2C40, 0x08974058u);
-    func_08B87108(game, self, text_08CA2C48, 0x08974004u);
-    return func_08B878E8(game, self, text_08CA2C50, 0x089740A4u, 0x08973F38u);
+    register_native_method(game, self, text_08CA2C40, 0x08974058u);
+    register_native_method(game, self, text_08CA2C48, 0x08974004u);
+    return register_attribute(game, self, text_08CA2C50, 0x089740A4u, 0x08973F38u);
 }
 
 // Advances halfword counter `index` (at +0x156) unless it is 0, going back to the start (+0x174) once it reaches start +
 // span (+0x176). Returns whether the counter was at the start.
-GT_FUNCTION(0x0897756Cu, func_0897756C, Word, (Game &game, Ptr<Object_089771F4> self, u32 index)) {
+GT_FUNCTION(0x0897756Cu, advance_repeat_counter, Word, (Game &game, Ptr<Object_089771F4> self, u32 index)) {
     const Ptr<u16> counter = address_of(self->f156[index]);
     const u32 count = *counter;
     u32 at_start = 0u;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x0897837Cu, MUpdateContext_vibratePad, Word, (Game &game, u32, u32 
 
 // Makes sure the object's bit vector (+0x74) has room for 32 more bits by moving it to a new one-word block, then creates
 // the handle at +0x180 (virtual +0x110), configures it and clears the byte at +0x1B4.
-GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<mUpdateContext> self)) {
+GT_FUNCTION(0x08978950u, mUpdateContext_create_and_configure_handle, Word, (Game &game, Ptr<mUpdateContext> self)) {
     const Ptr<Object_08978950_bits> bits = self + 0x74u;  // begin, +4 its bit, +8 finish, +0xC its bit, +0x10 end of storage
     GT_FRAME(0x30u);
     GT_LOCAL(Object_089A94B8_1, local_0, 0u);

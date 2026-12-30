@@ -85,7 +85,7 @@ GT_FUNCTION(0x08996DF4u, MScrollClip_getTargetPosition, Word, (Game &game, Ptr<O
     mScrollClip_holder_from(game, address_of(holder), source);
     const Ptr<Object_089699D8> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_089966DC(game, object, values, &local_14, &local_18);
+    compute_target_scroll_position(game, object, values, &local_14, &local_18);
 
     GT_LOCAL(u32, replacement, 8u);
     gt_core_holder_destroy(game, &holder);
@@ -135,29 +135,29 @@ GT_FUNCTION(0x08996F6Cu, mScrollClip_on_follow_path_end, Word, (Game &game, u32 
     Holder_copy_3(game, address_of(converted), value);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08996F50(game, object, &converted);
+    assign_held_reference(game, object, &converted);
     gt_core_holder_destroy(game, &converted.f0);
     return gt_core_holder_destroy(game, &holder);
 }
 
 // Picks the node held at self+0x154 and runs 0x089966DC(self, node, first, second) on it; returns 1 if it ran, else 0.
 // When 0x08969330 says so, the node is first replaced by the first one of the list that 0x08968C84 accepts.
-GT_FUNCTION(0x08997C1Cu, func_08997C1C, Word, (Game &game, Ptr<Object_089699D8> self, Ptr<float> first, Ptr<float> second)) {
+GT_FUNCTION(0x08997C1Cu, compute_focused_scroll_position, Word, (Game &game, Ptr<Object_089699D8> self, Ptr<float> first, Ptr<float> second)) {
     GT_FRAME(0x20u);
-    if (func_08969330(game, pointer_cast<Object_08969330>(self)) == 0u) {
+    if (get_flag_bit_one_locked(game, pointer_cast<Object_08969330>(self)) == 0u) {
         const Ptr<Object_08808D54> head = self->f150.f4;
         if (head == 0u || head->f4 == 0u) {
             return 0u;
         }
-        func_089966DC(game, self, head, first, second);
+        compute_target_scroll_position(game, self, head, first, second);
         return 1u;
     }
-    const Ptr<Object_08968668> list = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
+    const Ptr<Object_08968668> list = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
     if (list == 0u) {
         return 0u;
     }
-    Ptr<Object_08808D54> node = func_089A3130(game, list);
-    while (node != 0u && func_08968C84(game, node) == 0u) {
+    Ptr<Object_08808D54> node = get_focused_widget(game, list);
+    while (node != 0u && is_nibble_matched_and_flagged(game, node) == 0u) {
         node = func_08965CE0(game, node);
     }
     if (node == 0u) {
@@ -167,15 +167,15 @@ GT_FUNCTION(0x08997C1Cu, func_08997C1C, Word, (Game &game, Ptr<Object_089699D8> 
     const Ptr<Object_08808D54> old = self->f150.f4;
     if (old != 0u) gt_core_object_release_weak(game, old);
     self->f150.f4 = node;
-    func_089966DC(game, self, node, first, second);
+    compute_target_scroll_position(game, self, node, first, second);
     return 1u;
 }
 
 // Resets the object: releases the node at +0x154, frees the two vectors at +0x158 and +0x164, resets the flags at +0x12C
 // and the value at +0x178, and replaces the holders at +0x180 and +0x184 with ones made from 0x08CF6ED8.
-GT_FUNCTION(0x08998B70u, func_08998B70, Word, (Game &game, Ptr<Object_089699D8> self, u32 a1)) {
+GT_FUNCTION(0x08998B70u, mScrollClip_reset_contents, Word, (Game &game, Ptr<Object_089699D8> self, u32 a1)) {
     GT_FRAME(0x40u);
-    func_08994B6C(game, self, a1);
+    mScrollable_reset_tree_and_holders(game, self, a1);
     const Ptr<Object_08808D54> node = self->f150.f4;
     if (node != 0u) gt_core_object_release_weak(game, node);
     self->f150.f4 = 0u;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08998B70u, func_08998B70, Word, (Game &game, Ptr<Object_089699D8> 
     gt_core_holder_destroy(game, &first_holder);
 
     const Ptr<Object_089D83F4> target = self->f184;
-    if (target != 0u) func_089D87E0(game, target, self->f188);
+    if (target != 0u) set_total_length(game, target, self->f188);
 
     GT_LOCAL(u32, second_holder, 4u);
     func_089D8A68(game, address_of(second_holder), &g_08CF6ED8);
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08998B70u, func_08998B70, Word, (Game &game, Ptr<Object_089699D8> 
 
 // Sorts the nodes of the owner's list (from +0xF4, skipping `skip`) into its five slots +0x124..+0x134 by their key
 // name, then applies a freshly built value to the node at +0x124 and to the owner.
-GT_FUNCTION(0x08999CB4u, func_08999CB4, Void, (Game &game, Ptr<mScrollBox> self, u32 skip)) {
+GT_FUNCTION(0x08999CB4u, bind_scroll_box_children, Void, (Game &game, Ptr<mScrollBox> self, u32 skip)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A69B3C, name_a, 4u);
     GT_LOCAL(Object_08A69B3C, name_b, 8u);
@@ -268,8 +268,8 @@ GT_FUNCTION(0x08999CB4u, func_08999CB4, Void, (Game &game, Ptr<mScrollBox> self,
     if (target != 0u) {
         mAdjustment_new_object_2(game, &temporary);
         const u32 built = temporary;
-        func_089952F4(game, self->f124, built);
-        func_08999898(game, self, temporary);
+        set_oriented_adjustment(game, self->f124, built);
+        set_weak_held_object(game, self, temporary);
         gt_core_holder_destroy(game, &temporary);
     }
     Symbol_release(game, &name_d.f0);

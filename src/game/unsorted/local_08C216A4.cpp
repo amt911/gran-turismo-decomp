@@ -47,7 +47,7 @@ u32 flag_convert(Game &game, u32 descriptor, u32 target, bool full_when_set, u32
     if (object == 0u) gt_core_null_object_check(game);
     const bool set = call_virtual(game, object, 0x30u, {object}).v0 != 0u;
     if (set == full_when_set) {
-        func_08A61DD4(game, target, word(game, descriptor + 8u));
+        set_cursor_to_index(game, target, word(game, descriptor + 8u));
         adhoc_new_integer_object(game, address_of(local_4), full_argument);
         func_08A61584(game, target, &local_4);
         return gt_core_holder_destroy(game, &local_4.f0);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08C216A4u, func_08C216A4, Word, (Game &game, Ptr<Object_08A616BC> 
     return flag_convert(game, descriptor, target, false, 0u, 1u);
 }
 
-GT_FUNCTION(0x08C24FDCu, func_08C24FDC, Void, (Game &game, Ptr<Object_08C24FDC> vector, u32 destination, u32 source)) {
+GT_FUNCTION(0x08C24FDCu, erase_symbol_range, Void, (Game &game, Ptr<Object_08C24FDC> vector, u32 destination, u32 source)) {
     vector_move_down(game, vector, destination, source, 0x08A6A23Cu, 0x08C24F98u);
 }
 

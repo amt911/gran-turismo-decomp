@@ -20,7 +20,7 @@ using namespace structured;
 
 // Per-frame update of a row object (a0) for the two-word kind descriptor a1, with flag byte flag_word: advances the row at +0x90 and,
 // for ordinary kinds, appends a 16-byte entry to the list at +0x98. Returns 1 only when that entry did not fit and the mode is not 0x200.
-GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> self, Ptr<Object_08A4EE1C_1> info, u32 flag_word)) {
+GT_FUNCTION(0x08A4EE1Cu, layout_next_character, Word, (Game &game, Ptr<Object_08A4CDD8> self, Ptr<Object_08A4EE1C_1> info, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
             func_08A4EE08(game, self, flag);
         } else {
             const float step = psp_mul(psp_mul(self->f68 + 14.0f, self->f24), 0.5f);
-            func_08A4CF24(game, self, step);
+            advance_y_position(game, self, step);
         }
         return 0u;
     }
@@ -48,8 +48,8 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
         }
         const float advance = kind == 0x20u && (mode & 0x400u) != 0u ? 5.6f : 14.0f;
         const float step = psp_mul(advance + extra_width, self->f20);
-        if (func_08A4CEDC(game, pointer_cast<Object_08A4CEDC>(self), step) != 0u) {
-            func_08A4E6F4(game, self, 0u, flag);
+        if (advance_x_and_check_fit(game, pointer_cast<Object_08A4CEDC>(self), step) != 0u) {
+            update_and_draw_sprites(game, self, 0u, flag);
         } else {
             func_08A4EE08(game, self, flag);
         }
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
     if (kind == 0xB6u || kind == 0xA0u) {
         const float advance = (self->f58 & 0x400u) != 0u ? 5.6f : 14.0f;
         const float step = psp_mul(advance + extra_width, self->f20);
-        if (func_08A4CEDC(game, pointer_cast<Object_08A4CEDC>(self), step) == 0u) func_08A4E6F4(game, self, 1u, flag);
+        if (advance_x_and_check_fit(game, pointer_cast<Object_08A4CEDC>(self), step) == 0u) update_and_draw_sprites(game, self, 1u, flag);
         return 0u;
     }
 
@@ -67,17 +67,17 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
     const Ptr<Object_08A4EE1C_row> row = address_of(self->f90);
     if ((self->f58 & 0x300u) == 0x200u && row->f0 != 0u) {
         bool reset = false;
-        if (func_08C1CCD0(game, table_08CDF4A8, table_08CDF4F0, address_of(row->f0)) == 0u && row->f4 != 0u) {
-            reset = func_08C1CCD0(game, table_08CDF4A8, table_08CDF4F0, address_of(info->f0)) != 0u || info->f4 == 0u;
+        if (contains_halfword(game, table_08CDF4A8, table_08CDF4F0, address_of(row->f0)) == 0u && row->f4 != 0u) {
+            reset = contains_halfword(game, table_08CDF4A8, table_08CDF4F0, address_of(info->f0)) != 0u || info->f4 == 0u;
         } else {
-            const u32 found = func_08C1CCD0(game, table_08CDF4A8, table_08CDF4F0, address_of(info->f0));
+            const u32 found = contains_halfword(game, table_08CDF4A8, table_08CDF4F0, address_of(info->f0));
             if (found == 0u && info->f4 != 0u) {
                 self->fA0 = 0.0f;
             } else {
-                reset = func_08C1CCD0(game, table_08CDF4F0, &g_08CDF56C, address_of(row->f0)) != 0u;
+                reset = contains_halfword(game, table_08CDF4F0, &g_08CDF56C, address_of(row->f0)) != 0u;
             }
         }
-        if (reset) func_08A4E6F4(game, self, 0u, flag);
+        if (reset) update_and_draw_sprites(game, self, 0u, flag);
     }
 
     // The glyph metrics: offset along the row, offset across it, and the two widths.
@@ -88,12 +88,12 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
     if (info->f4 == 2u && self->fA4 != 0u) {
         across = 13.6f;
         along = 0.7f;
-        const Ptr<Object_08A4EE1C_record> record = func_08A4DC8C(game, self->fA4, info->f0);
+        const Ptr<Object_08A4EE1C_record> record = find_record_by_key(game, self->fA4, info->f0);
         advance = static_cast<float>(record->f6) * 0.7f;
         width = advance;
     } else {
         const Ptr<Object_08A50288> font = self->f78;
-        func_08A50634(game, font, pointer_cast<Object_08A50634_1>(info), &local_0, &local_4);
+        get_size_bytes(game, font, pointer_cast<Object_08A50634_1>(info), &local_0, &local_4);
         const Ptr<Object_08A4EE1C_record_v2> record = func_08A50288(game, font, info);
         const float scale = 14.0f / static_cast<float>(s32_at(game, address_of(local_4)));
         const float record_advance = psp_mul(static_cast<float>(record->f4), 0.015625f);
@@ -121,19 +121,19 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
     const float step = psp_mul(cell, scale_x);
     const float next_x = step + self->f28;
     if (limit <= next_x && (mode & 0x300u) == 0x200u) {
-        if (func_08C1CCD0(game, table_08CDF4A8, table_08CDF4F0, address_of(info->f0)) != 0u) {
+        if (contains_halfword(game, table_08CDF4A8, table_08CDF4F0, address_of(info->f0)) != 0u) {
             func_08A4EE08(game, self, flag);
         } else {
             local_4.f0 = self->f70;
-            if (func_08C1CD74(game, table_08CDF4F0, &g_08CDF56C, &local_4.f0) != 0u) {
-                func_08A4E6F4(game, self, 1u, flag);
+            if (contains_word(game, table_08CDF4F0, &g_08CDF56C, &local_4.f0) != 0u) {
+                update_and_draw_sprites(game, self, 1u, flag);
             }
         }
     }
 
     s32 count = signed_of(self->f9C);
     if (count >= 0x100) {
-        func_08A4E6F4(game, self, 0u, flag);
+        update_and_draw_sprites(game, self, 0u, flag);
         count = signed_of(self->f9C);
     }
     const float x = self->f28 + psp_mul(along, self->f20);
@@ -144,17 +144,17 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
     entry->f4 = self->f2C - psp_mul(across, scale_y);
     entry->f8 = unaligned_word(game, info);
     entry->fC = info->f4;
-    if (func_08A4CEDC(game, pointer_cast<Object_08A4CEDC>(self), step) != 0u) {
+    if (advance_x_and_check_fit(game, pointer_cast<Object_08A4CEDC>(self), step) != 0u) {
         return 0u;
     }
-    func_08A4E6F4(game, self, 1u, flag);
+    update_and_draw_sprites(game, self, 1u, flag);
     return (self->f58 & 0x300u) != 0x200u ? 1u : 0u;
 }
 
 // When the 4-byte range `range` (begin +0, end +4, capacity +8) holds exactly one element, appends a second one:
 // tail-calls 0x08C25730(range, end, begin) at capacity, else calls 0x08A6972C on the old element if end is set and
 // advances end. v0 is the count when it is not one.
-GT_FUNCTION(0x08A75ED8u, func_08A75ED8, Void, (Game &game, Ptr<Object_08A75ED8> range)) {
+GT_FUNCTION(0x08A75ED8u, duplicate_single_symbol, Void, (Game &game, Ptr<Object_08A75ED8> range)) {
     const Ptr<u32> begin = range->f0;
     Ptr<u32> tail_end = 0u;
     {
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08A75ED8u, func_08A75ED8, Void, (Game &game, Ptr<Object_08A75ED8> 
         }
         tail_end = end;
     }
-    func_08C25730(game, range, tail_end, begin);
+    insert_symbol_at(game, range, tail_end, begin);
 }
 
 } // namespace gt::game

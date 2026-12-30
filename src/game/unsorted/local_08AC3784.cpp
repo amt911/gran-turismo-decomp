@@ -22,7 +22,7 @@ void release_member(Game &game, u32 self) {
 } // namespace
 
 // ---- 0x08AC3784: byte-identical body to 0x08AC32C4. ----
-GT_FUNCTION(0x08AC3784u, func_08AC3784, Void, (Game &game, Ptr<Object_08AC3784> self)) {
+GT_FUNCTION(0x08AC3784u, release_member_alt, Void, (Game &game, Ptr<Object_08AC3784> self)) {
     GT_FRAME(0x10u);
     release_member(game, self);
 }

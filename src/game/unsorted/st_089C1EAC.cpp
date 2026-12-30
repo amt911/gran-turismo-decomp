@@ -49,7 +49,7 @@ using namespace structured;
 using namespace st_089C1EAC;
 
 // Moves the float at a0 toward the float at a1 by the fraction f12, and snaps it to the target when closer than 0.01.
-GT_FUNCTION(0x089C1EACu, func_089C1EAC, Void, (Game &game, Ptr<float> value_address, Ptr<float> target_address, float fraction)) {
+GT_FUNCTION(0x089C1EACu, approach_value_by_fraction, Void, (Game &game, Ptr<float> value_address, Ptr<float> target_address, float fraction)) {
     const float target = *target_address;
     const float current = *value_address;
     if (current == target) return;
@@ -60,10 +60,10 @@ GT_FUNCTION(0x089C1EACu, func_089C1EAC, Void, (Game &game, Ptr<float> value_addr
 }
 
 // As 0x089C3CF0 with the offsets swapped: adds factor * (self[0xC], self[0x10]) to (self[0], self[4]); angle_degrees = factor * y.
-GT_FUNCTION(0x089C3D4Cu, func_089C3D4C, Void, (Game &game, Ptr<Object_089C3CF0> self, float angle_degrees)) {
+GT_FUNCTION(0x089C3D4Cu, shear_first_axis_by_angle, Void, (Game &game, Ptr<Object_089C3CF0> self, float angle_degrees)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const float scale = func_08B49F68(game, mul_ordered_r290(angle_degrees, float_of(0x3C8EFA35u)));
+    const float scale = compute_tangent(game, mul_ordered_r290(angle_degrees, float_of(0x3C8EFA35u)));
     const float x = self->fC;
     const float y = self->f10;
     const float vx = self->f0;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x089C3D4Cu, func_089C3D4C, Void, (Game &game, Ptr<Object_089C3CF0> 
 
 // Destructor part: stores the vtable 0x08CCD338, calls the first entry of the table held at this+0x240 (unless that member
 // is the inline one at this+0x4D0), destroys this+0x208, then tail-calls 0x08978B04(this).
-GT_FUNCTION(0x089C69FCu, func_089C69FC, Word, (Game &game, Ptr<Object_089771F4> self)) {
+GT_FUNCTION(0x089C69FCu, mUpdateContextPSP_destroy_2, Word, (Game &game, Ptr<Object_089771F4> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08977320_table>(methods_08CCD338);
@@ -94,11 +94,11 @@ GT_FUNCTION(0x089C69FCu, func_089C69FC, Word, (Game &game, Ptr<Object_089771F4> 
 // Copies a 0xEC-byte record filled by 0x08B32FDC from the frame into a second stack buffer, then formats it with the
 // virtual +0x10 of the global object 0x08D691B4 and the returned formatter, and hands the text (or the empty string
 // 0x08C8CC2C) to 0x08B85EB8(object, text, buf). Returns `object`.
-GT_FUNCTION(0x089C6BD8u, func_089C6BD8, Word, (Game &game, Ptr<Object_089771F4> object)) {
+GT_FUNCTION(0x089C6BD8u, mUpdateContextPSP_format_id_string, Word, (Game &game, Ptr<Object_089771F4> object)) {
     GT_FRAME(0x210u);
     u32 from = frame.at(0x110u);
     const u32 source_end = frame.at(0x1F8u);
-    func_08B32FDC(game, from, &g_08D691B4);
+    Class_08CDA840_build_id_request_packet(game, from, &g_08D691B4);
     u32 to = frame.at(0x22u);
     u32 last = 0u;
     do {
@@ -127,12 +127,12 @@ GT_FUNCTION(0x089C6BD8u, func_089C6BD8, Word, (Game &game, Ptr<Object_089771F4> 
 
 // (slot, name, record): resizes the slot's vector of 32-byte elements to one, copies the record into its first element
 // and inserts (name, slot) into the registry's tree.
-GT_FUNCTION(0x089FAFD4u, func_089FAFD4, Void, (Game &game, u32 slot, Ptr<u32> name, Ptr<Object_089FAFD4_2> record)) {
+GT_FUNCTION(0x089FAFD4u, register_named_entry, Void, (Game &game, u32 slot, Ptr<u32> name, Ptr<Object_089FAFD4_2> record)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u8, local_8, 8u);
     const u32 offset = slot * 12u;
-    const Ptr<Object_089E8408_current> elements = Ptr<Object_08C0E874>(func_089F9BFC(game))->f0 + offset;
+    const Ptr<Object_089E8408_current> elements = Ptr<Object_08C0E874>(get_static_three_words(game))->f0 + offset;
     put(game, frame.at(0x30u), 0xFFFFFFFFu);
     put_float(game, frame.at(0x20u), 1.0f);
     put_float(game, frame.at(0x2Cu), 1.0f);
@@ -144,21 +144,21 @@ GT_FUNCTION(0x089FAFD4u, func_089FAFD4, Void, (Game &game, u32 slot, Ptr<u32> na
     if (count >= 2u) {
         func_08C0DBBC(game, pointer_cast<Object_08C0DBBC>(elements), address_of(begin->f20), end);
     } else {
-        func_08C0E3B8(game, elements, end, 1u - count, frame.at(0x20u));
+        fill_insert_elements_2(game, elements, end, 1u - count, frame.at(0x20u));
     }
-    const Ptr<Object_08C0DCF0> table = Ptr<Object_08C0E874>(func_089F9BFC(game))->f0;
+    const Ptr<Object_08C0DCF0> table = Ptr<Object_08C0E874>(get_static_three_words(game))->f0;
     const Ptr<Object_089FAFD4_element> element = word(game, table + offset);
-    func_0896418C(game, frame.at(0x40u), record);
+    copy_vec4_over_default_2(game, frame.at(0x40u), record);
     const u32 extra = record->f10;
     put(game, frame.at(0x50u), extra);
     if (element != frame.at(0x40u)) {
         Vector4_assign(game, element, frame.at(0x40u));
         element->f10 = word(game, frame.at(0x50u));
     }
-    const Ptr<Object_0896BF44> tree = func_089F9E54(game);
+    const Ptr<Object_0896BF44> tree = get_static_tree(game);
     String_copy(game, frame.at(0xCu), name);
     put(game, frame.at(0x10u), slot);
-    const u64 both = func_08C0DEF8(game, tree, frame.at(0xCu));
+    const u64 both = insert_string_key_2(game, tree, frame.at(0xCu));
     const u32 node = static_cast<u32>(both);
     const u32 inserted = static_cast<u32>(both >> 32);
     const u32 text = word(game, frame.at(0xCu));

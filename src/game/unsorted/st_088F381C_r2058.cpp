@@ -22,7 +22,7 @@ using namespace st_088F381C_r2058;
 
 // Binary search over the 0x28-byte entries of the table at word(self + 0x58) (keys at +0x24 relative to the first key,
 // f12 the key shifted by +0x14 when negative): returns the last index whose key is below f12, or 0 when fewer than two.
-GT_FUNCTION(0x08900F94u, func_08900F94, Word, (Game &game, Ptr<Object_08900DE8> self, float x)) {
+GT_FUNCTION(0x08900F94u, find_key_index_before, Word, (Game &game, Ptr<Object_08900DE8> self, float x)) {
     const Ptr<Object_08900F94_table> table = self->f58;
     const float first_key = table->f24;
     x -= first_key;
@@ -50,22 +50,22 @@ GT_FUNCTION(0x08900F94u, func_08900F94, Word, (Game &game, Ptr<Object_08900DE8> 
 
 // Adds a1 to the byte-swapped word at object + 4 and stores the byte-swapped sum back; tail-calls 0890815C(sum, a1) with
 // the object left in v0.
-GT_FUNCTION(0x08907634u, func_08907634, Void, (Game &game, Ptr<Object_08907634> object, u32 amount)) {
+GT_FUNCTION(0x08907634u, add_offset_and_relocate, Void, (Game &game, Ptr<Object_08907634> object, u32 amount)) {
     const Ptr<Object_0890815C> sum = __builtin_bswap32(object->f4) + amount;
     object->f4 = __builtin_bswap32(sum);
-    func_0890815C(game, sum);
+    relocate_resource(game, sum);
 }
 
 // Walks the node list at path+0x98 of a path object (a1) with a stack of 24-byte records in the frame, starting from
 // the two parameters 0x08908260 writes at sp+0 and sp+4 (path+0x20, the control array a2). Each leaf asks 0x0890835C;
 // an accepted one stores its offset at out+0x34 (a0) and returns 1; 0 when the list is exhausted.
-GT_FUNCTION(0x08908A14u, func_08908A14, Word, (Game &game, Ptr<Object_088D2D10_1> out, Ptr<Object_08900DE8> path, Ptr<float> control)) {
+GT_FUNCTION(0x08908A14u, intersect_ray_with_tree_2, Word, (Game &game, Ptr<Object_088D2D10_1> out, Ptr<Object_08900DE8> path, Ptr<float> control)) {
     GT_FRAME(0x4F0u);
     GT_LOCAL(float, local_4, 4u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{21u, 0x4D4u}, {22u, 0x4D8u}, {20u, 0x4D0u}, {31u, 0x4DCu}, {19u, 0x4CCu}, {18u, 0x4C8u},
                        {17u, 0x4C4u}, {16u, 0x4C0u}});
-    const u32 answer = func_08908260(game, address_of(path->f20), control, frame.at(0u), &local_4);
+    const u32 answer = intersect_ray_with_box(game, address_of(path->f20), control, frame.at(0u), &local_4);
     if (answer == 0u) {
         return 0u;
     }
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08908A14u, func_08908A14, Word, (Game &game, Ptr<Object_088D2D10_1
         const u32 count = flags & 3u;
         if (count == 0u) {
             (void)(record(parent));
-            const u32 answer_2 = func_0890835C(game, address_of(out->f0), path, control, address_of(node->f8), flags >> 2, float_at(game, record(parent) + 0x10u), float_at(game, record(level) + 0x10u));
+            const u32 answer_2 = intersect_segment_with_triangles(game, address_of(out->f0), path, control, address_of(node->f8), flags >> 2, float_at(game, record(parent) + 0x10u), float_at(game, record(level) + 0x10u));
             if (answer_2 != 0u) {
                 out->f34 = node - path;
                 return 1u;

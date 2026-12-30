@@ -63,18 +63,18 @@ static u32 access_property_082(Game &game, u32 result, u32 source, u32 mode, u32
         if (object == 0u) gt_core_null_object_check(game);
         const u32 property = call_address(game, getter, {object, 0u}).v0;
         GT_LOCAL(Object_08BEFE64_1, copy, 0x10u);
-        func_0896418C(game, address_of(copy), property);
+        copy_vec4_over_default_2(game, address_of(copy), property);
         const u32 field_10 = word(game, property + 0x10u);
         GT_LOCAL(u32, made, 8u);
         copy.f10 = field_10;
-        func_08BEFE64(game, address_of(made), &copy);
+        make_color_object(game, address_of(made), &copy);
         if (result != address_of(made)) gt_core_holder_reset(game, result, made);
         gt_core_holder_destroy(game, &made);
         return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(float, converted, 0x30u);
-    func_08BEFE08(game, &converted, value);
+    read_color_from_array(game, &converted, value);
     GT_LOCAL(u32, holder, 0u);
     mColorInterpolator_holder_from(game, address_of(holder), source);
     const u32 object = holder;
@@ -139,9 +139,9 @@ GT_FUNCTION(0x08A04704u, mColorObject_color_index, Word, (Game &game, u32 result
         if (object == 0u) gt_core_null_object_check(game);
         const u32 answer = call_virtual(game, object, 0x3Cu, {object}).v0;
         GT_LOCAL(u32, text, 4u);
-        func_089F9ED4(game, &text, answer);
+        construct_name_from_key(game, &text, answer);
         GT_LOCAL(Object_08A0B050, produced, 0x10u);
-        func_08A0B0CC(game, &produced, address_of(text));
+        construct_from_key(game, &produced, address_of(text));
         const Ptr<Object_08A04704_target> target = address_of(owner->f20);
         if (target != address_of(produced)) {
             Vector4_assign(game, target, address_of(produced));
@@ -175,9 +175,9 @@ GT_FUNCTION(0x08A06244u, mColorInterpolator_register_members, Word, (Game &game,
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, parent);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08A066F0u);
-    func_08B878E8(game, self, text_08CA8E2C, 0x08A05528u, 0x08A05528u);
-    u32 result = func_08B878E8(game, self, text_08CA8E38, 0x08A056D8u, 0x08A056D8u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A066F0u);
+    register_attribute(game, self, text_08CA8E2C, 0x08A05528u, 0x08A05528u);
+    u32 result = register_attribute(game, self, text_08CA8E38, 0x08A056D8u, 0x08A056D8u);
     struct Member {
         u32 declare;
         u32 label;
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08A065A0u, mColorInterpolator_construct, Void, (Game &game, Ptr<mC
     GT_FRAME(0x90u);
     GT_LOCAL(Object_089D76A8, temporary, 0x10u);
     constexpr u32 temporary_table = methods_08CCFF88;
-    func_089D8E2C(game, pointer_cast<mInterpolator>(self));
+    mInterpolator_construct_2(game, pointer_cast<mInterpolator>(self));
     self->f0 = pointer_cast<Object_08A04C14_0>(methods_08CC71A0);
     self->f38 = methods_08CC738C;
     block->f0 = 0u;
@@ -217,13 +217,13 @@ GT_FUNCTION(0x08A065A0u, mColorInterpolator_construct, Void, (Game &game, Ptr<mC
     block->f0 = pointer_cast<Object_08BE7730>(buffer);
     block->f4 = pointer_cast<Object_08BE7730_1>(buffer);
     block->f8 = buffer;
-    func_089D76A8(game, &temporary);
+    Class_08CCF440_construct_2(game, &temporary);
     temporary.f0[0].f50 = 0xFFFFFFFFu;
     temporary.f0[0].f30 = 0xFFFFFFFFu;
     temporary.f0[0].f40 = 1.0f;
     temporary.f0[0].f0 = temporary_table;
     for (const u32 offset : {0x3Cu, 0x38u, 0x34u, 0x30u, 0x5Cu, 0x58u, 0x54u}) put_float(game, frame.at(offset), 1.0f);
-    func_08BE78E8(game, pointer_cast<Object_08BE78E8>(buffer), 0u, pointer_cast<Object_08BE78E8_2>(&temporary));
+    construct_element_copies_3(game, pointer_cast<Object_08BE78E8>(buffer), 0u, pointer_cast<Object_08BE78E8_2>(&temporary));
     temporary.f0[0].f0 = temporary_table;
     func_089D6684(game, &temporary.f0[0].f0);
     const Ptr<Object_08C10EE8_2> begin = pointer_cast<Object_08C10EE8_2>(block->f0);
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08A065A0u, mColorInterpolator_construct, Void, (Game &game, Ptr<mC
 }
 
 // Sets flag 4 of self +0x1A0, and clears it again if any entry of the list at +0x10C has a level (+0xC) below 1.
-GT_FUNCTION(0x08A06ED8u, func_08A06ED8, Word, (Game &game, Ptr<mColorFace> self)) {
+GT_FUNCTION(0x08A06ED8u, update_all_levels_full_flag, Word, (Game &game, Ptr<mColorFace> self)) {
     Ptr<Object_08A06ED8_result> result = 0u;
     const Ptr<Object_089F9B34> list = address_of(self->f10C);
     GT_FRAME(0x30u);
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08A06ED8u, func_08A06ED8, Word, (Game &game, Ptr<mColorFace> self)
 
 // Sets the level f12 (+0xC, with -1 at +0x10) of entry `index` (clamped to the last) of the list at self +0x10C, or of every
 // entry when `index` is negative; then updates the flag (0x08A06ED8).
-GT_FUNCTION(0x08A074C0u, func_08A074C0, Word, (Game &game, Ptr<mColorFace> self, s32 index, float level)) {
+GT_FUNCTION(0x08A074C0u, mColorFace_set_entry_level, Word, (Game &game, Ptr<mColorFace> self, s32 index, float level)) {
     {
         const Ptr<Object_089F9B34> list = address_of(self->f10C);
         GT_FRAME(0x30u);
@@ -272,7 +272,7 @@ GT_FUNCTION(0x08A074C0u, func_08A074C0, Word, (Game &game, Ptr<mColorFace> self,
             }
         }
     }
-    return func_08A06ED8(game, self);
+    return update_all_levels_full_flag(game, self);
 }
 
 // Script call (-, source, count, arguments): calls virtual +0x1B8 of the object behind `source` with the integer of
@@ -330,7 +330,7 @@ GT_FUNCTION(0x08A085B0u, mColorFace_blend_func, Word, (Game &game, u32 result, u
 
 // Copies the 0x14-byte value at `value` into entry `index` (clamped to the last) of the list at self +0x10C, or into every
 // entry when `index` is negative; then updates the flag (0x08A06ED8).
-GT_FUNCTION(0x08A086B0u, func_08A086B0, Word, (Game &game, Ptr<mColorFace> self, Ptr<Object_08A086B0_1> value, s32 index)) {
+GT_FUNCTION(0x08A086B0u, set_color_3, Word, (Game &game, Ptr<mColorFace> self, Ptr<Object_08A086B0_1> value, s32 index)) {
     {
         const Ptr<Object_089F9B34> list = address_of(self->f10C);
         GT_FRAME(0x20u);
@@ -352,7 +352,7 @@ GT_FUNCTION(0x08A086B0u, func_08A086B0, Word, (Game &game, Ptr<mColorFace> self,
             }
         }
     }
-    return func_08A06ED8(game, self);
+    return update_all_levels_full_flag(game, self);
 }
 
 } // namespace gt::game

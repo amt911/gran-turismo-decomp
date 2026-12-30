@@ -47,7 +47,7 @@ using namespace st_08A4DD6C_zr456;
 
 // Turns the offsets at self+8 and self+0xC into pointers, then gives the record at self+8 to 0x08AF771C (record, 0)
 // and tail-calls 0x08AF7B0C (record, -1).
-GT_FUNCTION(0x08A4DD6Cu, func_08A4DD6C, Void, (Game &game, Ptr<Object_08A4DD6C> self)) {
+GT_FUNCTION(0x08A4DD6Cu, relocate_and_place_textures, Void, (Game &game, Ptr<Object_08A4DD6C> self)) {
     Ptr<Object_0890153C> record = 0u;
     {
         GT_FRAME(0x10u);
@@ -55,9 +55,9 @@ GT_FUNCTION(0x08A4DD6Cu, func_08A4DD6C, Void, (Game &game, Ptr<Object_08A4DD6C> 
         record = self + self->f8;
         self->fC = end;
         self->f8 = record;
-        func_08AF771C(game, record, 0u);
+        relocate_track_block(game, record, 0u);
     }
-    func_08AF7B0C(game, record, 0xFFFFFFFFu);
+    place_all_textures(game, record, 0xFFFFFFFFu);
 }
 
 // Subtracts 1.0 from the float at self+0x14 and gives the old value to 0x08A87EEC, which fills a stack slot; releases arg1
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A88948u, func_08A88948, Word, (Game &game, Ptr<Object_08A88948> 
 // Object at `self`, key `key`, code `code`. Code 7 hands the tree at +0x50 to 0x08C2BE98. Otherwise, for codes 0,1,2,4,5,6
 // when the flag byte at +8 of the +0x70 object is set, syncs the entry of `key` in the tree at +0x20. Then looks `key` up
 // in the tree at +0x50: when absent, inserts a change record; when present, acts on its kind (jump table 0x08C8F73C).
-GT_FUNCTION(0x08A8FA4Cu, func_08A8FA4C, Void, (Game &game, Ptr<Object_08A192D4_1> self, Ptr<u32> key, u32 code)) {
+GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192D4_1> self, Ptr<u32> key, u32 code)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A8FA4Cu, func_08A8FA4C, Void, (Game &game, Ptr<Object_08A192D4_1
                 }
                 if (code != current->f14) {
                     if (entry == 0u) gt_core_null_object_check(game);
-                    func_08AAECB0(game, &local_24, entry);
+                    build_qualified_identifier(game, &local_24, entry);
                     entry = iterator;
                     if (entry == 0u) {
                         gt_core_null_object_check(game);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A8FA4Cu, func_08A8FA4C, Void, (Game &game, Ptr<Object_08A192D4_1
                 changed->f1C = label;
             } else {
                 if (entry == 0u) gt_core_null_object_check(game);
-                func_08AAECB0(game, &local_10, entry);
+                build_qualified_identifier(game, &local_10, entry);
                 entry = iterator;
                 if (entry == 0u) {
                     gt_core_null_object_check(game);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A8FA4Cu, func_08A8FA4C, Void, (Game &game, Ptr<Object_08A192D4_1
     }
     const Ptr<Object_08A8FA4C_node> node = func_08C2AFBC(game, pointer_cast<Object_08C2AFBC>(self->f50), key);
     if (self->f50 + 4u == node) {
-        const u32 made = code == 3u ? func_08A8C424(game, self) : func_08A8C384(game, self);
+        const u32 made = code == 3u ? take_next_stamp(game, self) : take_next_counter_value(game, self);
         const u32 label = self->f78;
         put(game, frame.at(0x24u), made);
         put(game, frame.at(0x28u), code);
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08A8FA4Cu, func_08A8FA4C, Void, (Game &game, Ptr<Object_08A192D4_1
             put(game, frame.at(0x50u), record_code);
             String_copy(game, frame.at(0x54u), &local_2C[0]);
             put(game, frame.at(0x58u), local_2C[1]);
-            const u64 inserted = func_08C2BC8C(game, owner, frame.at(0x48u));
+            const u64 inserted = insert_unique_unsigned_key(game, owner, frame.at(0x48u));
             put(game, frame.at(0x64u), static_cast<u32>(inserted >> 32));
             const u32 data = word(game, frame.at(0x54u));
             local_1C = static_cast<u32>(inserted);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A8FA4Cu, func_08A8FA4C, Void, (Game &game, Ptr<Object_08A192D4_1
             put(game, frame.at(0x3Cu), record_code);
             String_copy(game, frame.at(0x40u), &local_2C[0]);
             put(game, frame.at(0x44u), local_2C[1]);
-            const u64 inserted = func_08C2BC8C(game, owner, frame.at(0x34u));
+            const u64 inserted = insert_unique_unsigned_key(game, owner, frame.at(0x34u));
             put(game, frame.at(0x64u), static_cast<u32>(inserted >> 32));
             const u32 data = word(game, frame.at(0x40u));
             local_14 = static_cast<u32>(inserted);

@@ -57,7 +57,7 @@ using namespace st_08903B30;
 // a0 = mesh, a1 = hit record (output), a2/a3 = segment ends, t0 = cell index: tests the segment against the triangles
 // of collision cell mesh+0x7C[t0], keeps the nearest crossing and fills the hit record (+0x0..+0x34). Returns 1 on a
 // hit, 0 otherwise.
-GT_FUNCTION(0x08903B30u, func_08903B30, Word, (Game &game, Ptr<Object_08903350> mesh, Ptr<Object_088D2D10_1> hit, Ptr<Vector3> from, Ptr<Vector3> to, u32 cell_index)) {
+GT_FUNCTION(0x08903B30u, intersect_segment_with_cell_2, Word, (Game &game, Ptr<Object_08903350> mesh, Ptr<Object_088D2D10_1> hit, Ptr<Vector3> from, Ptr<Vector3> to, u32 cell_index)) {
     struct Vec {
         float x, y, z;
     };
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08903B30u, func_08903B30, Word, (Game &game, Ptr<Object_08903350> 
 
 // a0 = result (float[3]), a1 = point, a2/a3/t0/t1 = four vertices (12-byte xyz triples): point-in-quad test with two
 // barycentric parameters at out[0]/out[1] and the point's height difference at out[2]. Returns 1 when inside, 0 otherwise.
-GT_FUNCTION(0x08905594u, func_08905594, Word, (Game &game, Ptr<Vector3> out, Ptr<Object_08905000_2> point, Ptr<Object_08905594_2> first, Ptr<Object_08905594_2> second, Ptr<Vector3> third, Ptr<Vector3> fourth)) {
+GT_FUNCTION(0x08905594u, locate_point_in_quad, Word, (Game &game, Ptr<Vector3> out, Ptr<Object_08905000_2> point, Ptr<Object_08905594_2> first, Ptr<Object_08905594_2> second, Ptr<Vector3> third, Ptr<Vector3> fourth)) {
     GT_FRAME(0x10u);
     const float ax = first->f0, ay = first->f4, az = first->f8;
     const float bx = second->f0, by = second->f4, bz = second->f8;
@@ -259,15 +259,15 @@ GT_FUNCTION(0x08905594u, func_08905594, Word, (Game &game, Ptr<Vector3> out, Ptr
 
 // a0 = object, a1 = argument passed on: hands the words at +4, +8, +0xC and +0x10 to 0x08905F30(pointer, a1) in turn
 // and tail-calls it with the word at +0x14.
-GT_FUNCTION(0x08905F54u, func_08905F54, Void, (Game &game, Ptr<Object_08905EB4> object, u32 arg)) {
+GT_FUNCTION(0x08905F54u, visit_all_inner_objects, Void, (Game &game, Ptr<Object_08905EB4> object, u32 arg)) {
     {
         GT_FRAME(0x10u);
-        func_08905F30(game, object->f4, arg);
-        func_08905F30(game, object->f8, arg);
-        func_08905F30(game, object->fC, arg);
-        func_08905F30(game, object->f10, arg);
+        visit_inner_entries(game, object->f4, arg);
+        visit_inner_entries(game, object->f8, arg);
+        visit_inner_entries(game, object->fC, arg);
+        visit_inner_entries(game, object->f10, arg);
         frame.close();
-        func_08905F30(game, object->f14, arg);
+        visit_inner_entries(game, object->f14, arg);
     }
 }
 

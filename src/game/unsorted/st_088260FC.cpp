@@ -73,7 +73,7 @@ GT_FUNCTION(0x088260FCu, MRaceOperator_pushSeriesCourseCode, Void, (Game &game, 
     const GuestResult both = call_virtual(game, object, 0x50u, {object});
     const u32 low = both.v0;
     const u32 high = both.v1;
-    const u32 answer = func_0885C848(game, inner, 0u, low, high);
+    const u32 answer = push_series_course_code(game, inner, 0u, low, high);
     adhoc_new_bool_object(game, frame.at(0u), answer);
     hand_over_303(game.rt, game.ctx, destination, frame.at(0u));
 }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08826628u, MRaceOperator_getAccountCarParameter, Void, (Game &game
     const u32 key = call_virtual(game, object, 0x3Cu, {object}).v0;
     const Ptr<Object_08857B24_1> parameter = RaceOperator_get_account_car_parameter(game, inner, key);
     if (parameter == 0u) return;
-    func_08857EE4(game, address_of(local_0), parameter, 0u);
+    make_car_parameter_holder(game, address_of(local_0), parameter, 0u);
     hand_over_303(game.rt, game.ctx, destination, address_of(local_0));
 }
 
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08826B80u, MRaceOperator_getAccountFixedCarParameter, Void, (Game 
     const u32 object = checked_303(game.rt, game.ctx, *holder, text_08C99B24);
     const u32 key = call_virtual(game, object, 0x3Cu, {object}).v0;
     const Ptr<Object_08857B24_1> parameter = RaceOperator_get_account_fixed_car_parameter(game, inner, key);
-    func_08857EE4(game, address_of(local_0), parameter, 0u);
+    make_car_parameter_holder(game, address_of(local_0), parameter, 0u);
     hand_over_303(game.rt, game.ctx, destination, address_of(local_0));
 }
 
@@ -148,12 +148,12 @@ GT_FUNCTION(0x0882B460u, MOrganizer_setApplicationTimeLimitNoStopAtPause, Void, 
 
 // Fills the record (argument 0) from three keys (arguments 1-3) through a temporary string and value holder, then drops the
 // string's reference, freeing it on the last one; the shared empty string is left alone.
-GT_FUNCTION(0x0882D4BCu, func_0882D4BC, Void, (Game &game, Ptr<Object_08809BB0_1> record, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x0882D4BCu, post_script_event, Void, (Game &game, Ptr<Object_08809BB0_1> record, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     GT_LOCAL(u32, value, 8u);
     String_from_text(game, text, second, frame.at(1u));
-    func_0899C764(game, address_of(value), record, first, text, third);
+    add_new_script_event(game, address_of(value), record, first, text, third);
     func_089A9324(game, record, &value);
     gt_core_holder_destroy(game, &value);
     const u32 data = word(game, text);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x0882DE9Cu, MOrganizer_dropRequest, Void, (Game &game, u32 destinat
     const Ptr<Object_08865F04_2> target = func_0885EDF8(game, found);
     const u32 object = checked_303(game.rt, game.ctx, *holder, text_08C9A2B4);
     const u32 chosen = call_virtual(game, object, 0x3Cu, {object}).v0;
-    func_088D76EC(game, target, chosen);
+    drop_slot_request(game, target, chosen);
     adhoc_new_integer_object(game, frame.at(0u), 0u);
     hand_over_303(game.rt, game.ctx, destination, frame.at(0u));
 }
@@ -218,7 +218,7 @@ GT_FUNCTION(0x0882F97Cu, MOrganizer_startRaceRequest, Word, (Game &game, u32 des
     const Ptr<Object_0881B068> value = checked_303(game.rt, game.ctx, temporary, text_08C9A2F8);
     const Ptr<Object_0881B068> found = func_088294D0(game, value);
     const Ptr<Object_08865F04_2> target = func_0885EDF8(game, found);
-    const u32 answer = func_088D7794(game, target, index);
+    const u32 answer = schedule_race_start(game, target, index);
     adhoc_new_bool_object(game, result, answer);
     hand_over_303(game.rt, game.ctx, destination, result);
     return gt_core_holder_destroy(game, &temporary);

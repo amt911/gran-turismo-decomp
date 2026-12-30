@@ -21,7 +21,7 @@ u32 call_virtual_at(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 } // namespace
 
 // 0x089FD794(self): destructor of a list holder at self + 4. Stores the vtable 0x08CCFD88 at +0; from the first node
-// self->+0x10 it runs each node's virtual slot 4 (a node at +0x14 of the previous one) and steps with func_08B5F100
+// self->+0x10 it runs each node's virtual slot 4 (a node at +0x14 of the previous one) and steps with tree_increment
 // until self + 8; then func_08BF913C(self + 4, word(self + 0xC)) and a tail jump to operator_delete(self).
 GT_FUNCTION(0x089FD794u, Class_08CCFD88_destroy_and_free, Void, (Game &game, Ptr<Object_089FD794> self)) {
     {
@@ -33,7 +33,7 @@ GT_FUNCTION(0x089FD794u, Class_08CCFD88_destroy_and_free, Void, (Game &game, Ptr
             u32 extra = node->f14;
             for (;;) {
                 if (extra != 0u) call_virtual_at(game, extra, 4u, {extra});
-                node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
+                node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
                 if (node == end) break;
                 extra = node->f14;
             }

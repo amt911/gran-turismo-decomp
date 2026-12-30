@@ -17,9 +17,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// Draws the list item index of self with a state chosen from forced (low byte of a2) and object, calls func_0894D9D0 with
-// record (t0) passed as the extra argument, then calls func_088A24D0 and tail-calls func_088A258C.
-GT_FUNCTION(0x088A25A8u, func_088A25A8, Word, (Game &game, Ptr<Object_08891080_2> self, u32 index, u32 forced, Ptr<Object_088A25A8_3> object, u32 first, u32 second)) {
+// Draws the list item index of self with a state chosen from forced (low byte of a2) and object, calls set_entry_type with
+// record (t0) passed as the extra argument, then calls relink_entry_pair and tail-calls set_record_value.
+GT_FUNCTION(0x088A25A8u, Class_08CC2800_update_list_item_entry, Word, (Game &game, Ptr<Object_08891080_2> self, u32 index, u32 forced, Ptr<Object_088A25A8_3> object, u32 first, u32 second)) {
     GT_FRAME(0x20u);
     const u32 forced_byte = forced & 0xFFu;
     u32 state = 0u;
@@ -33,17 +33,17 @@ GT_FUNCTION(0x088A25A8u, func_088A25A8, Word, (Game &game, Ptr<Object_08891080_2
     }
     const s32 kind = self->f10[index];
     const Ptr<Object_088A6068_1> record = self->f4C + static_cast<u32>(kind) * 0x690u;
-    const u32 drawn = func_0894D9D0(game, self->f54, index, state, extra, record);
+    const u32 drawn = set_entry_type(game, self->f54, index, state, extra, record);
     if (self->f18 == 0u) return drawn;
-    const Ptr<u8> updated = func_088A24D0(game, self->f3C, index, first);
+    const Ptr<u8> updated = relink_entry_pair(game, self->f3C, index, first);
     if (second == 0u) return updated;
     frame.close();
-    return func_088A258C(game, self->f3C, first, second);
+    return set_record_value(game, self->f3C, first, second);
 }
 
 // Fills out[0..3] (two shared pointers, owner, request) from the request {size, name}: allocates size bytes under
-// owner into out[0..1] (func_08BE476C), and when name != 0 creates the named text record into out[2..3] (func_08BE449C).
-GT_FUNCTION(0x08963814u, func_08963814, Void, (Game &game, Ptr<Object_08963814> out, u32 owner, Ptr<Object_08963814_2> request)) {
+// owner into out[0..1] (make_shared_pool_object), and when name != 0 creates the named text record into out[2..3] (make_shared_object).
+GT_FUNCTION(0x08963814u, allocate_buffer_and_named_record, Void, (Game &game, Ptr<Object_08963814> out, u32 owner, Ptr<Object_08963814_2> request)) {
     constexpr u32 kControlVtable = methods_08CC2FA8;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08963814u, func_08963814, Void, (Game &game, Ptr<Object_08963814> 
     out->fC = 0u;
     if (size != 0u) {
         const Ptr<Object_08BE476C_1> pool = func_089624EC(game, owner);
-        func_08BE476C(game, frame.at(0x10u), pool, size, 0x80u);
+        make_shared_pool_object(game, frame.at(0x10u), pool, size, 0x80u);
         const u32 pointer = word(game, frame.at(0x10u));
         const u32 holder = word(game, frame.at(0x14u));
         out->f0 = pointer;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08963814u, func_08963814, Void, (Game &game, Ptr<Object_08963814> 
         local_0 = 0u;
         local_4 = 0u;
     } else {
-        const u32 text = func_089625E0(game, owner_base, name, 0x80u);
+        const u32 text = get_block_word(game, owner_base, name, 0x80u);
         const Ptr<Object_089625E0> base = holder->f0;
         const u32 weak = holder->f4;
         retain_block(game, weak);
@@ -91,13 +91,13 @@ GT_FUNCTION(0x08963814u, func_08963814, Void, (Game &game, Ptr<Object_08963814> 
         retain_block(game, weak);
         local_4 = block;
         release_block(game, weak);
-        if (local_4 == 0u) func_0896264C(game, base, text);
+        if (local_4 == 0u) free_block_4(game, base, text);
         release_block(game, weak);
-        func_08B8E380(game, address_of(local_4), text, text);
+        ignore_variadic_arguments(game, address_of(local_4), text, text);
         release_block(game, weak);
     }
     const Ptr<Object_089625E0> record_base = holder->f0;
-    func_08BE449C(game, frame.at(0x08u), address_of(local_0), name, record_base == 0u ? 0u : record_base + 8u);
+    make_shared_object(game, frame.at(0x08u), address_of(local_0), name, record_base == 0u ? 0u : record_base + 8u);
     release_block(game, local_4);
     const u32 created_holder = word(game, frame.at(0x0Cu));
     out->f8 = word(game, frame.at(0x08u));

@@ -31,7 +31,7 @@ void copy_blocks(Runtime &rt, u32 source, u32 target) {
 } // namespace
 
 // Opens two resources named by templates on the stack, then builds the two objects that use them.
-GT_FUNCTION(0x08A50400u, func_08A50400, Void, (Game &game, Ptr<Object_08A50400> self)) {
+GT_FUNCTION(0x08A50400u, initialize_fonts, Void, (Game &game, Ptr<Object_08A50400> self)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, error, 0u);
     const u32 first_request = frame.at(0x04u);
@@ -69,21 +69,21 @@ GT_FUNCTION(0x08A50400u, func_08A50400, Void, (Game &game, Ptr<Object_08A50400> 
     if (status != 0u) {
         return;
     }
-    func_08A4F4D8(game);
+    compute_range_start_offsets(game);
     u32 object = static_cast<u32>(operator_new(game, 0x14u));
     func_08A4FD08(game, object, text_08CAF384);
     self->f8 = pointer_cast<Object_08A4FC60>(Ptr<Object_08A4F76C>(object));
     if (object != 0u) {
-        if (func_08A4FB80(game, object, self->f0, 0u) != 0u) {
+        if (load_font_metrics(game, object, self->f0, 0u) != 0u) {
             const Ptr<Object_08A4F76C> target = pointer_cast<Object_08A4F76C>(self->f8);
             const u32 handle = self->f0;
-            func_08A4FA18(game, target, handle, 0u);
+            build_glyph_cache(game, target, handle, 0u);
         }
     }
     object = static_cast<u32>(operator_new(game, 0x60u));
     func_08A50EC0(game, object);
     self->fC = object;
-    if (object != 0u) func_08A511E0(game, object, self->f4);
+    if (object != 0u) open_font_and_start_worker(game, object, self->f4);
 }
 
 } // namespace gt::game

@@ -68,7 +68,7 @@ using namespace st_08AFED50;
 // Advances the object's motion state by `angle` (f12): returns early when the float at self->[0xD8]+0x60 is zero, otherwise
 // writes the position to out_position (a2) and a normalised orientation built from four quaternion stages into
 // out_quaternion (a1).
-GT_FUNCTION(0x08AFED50u, func_08AFED50, Void, (Game &game, Ptr<Object_08AFD67C> self, Ptr<Object_08AFD67C> out_quaternion, Ptr<float> out_position, float angle)) {
+GT_FUNCTION(0x08AFED50u, integrate_motion_step, Void, (Game &game, Ptr<Object_08AFD67C> self, Ptr<Object_08AFD67C> out_quaternion, Ptr<float> out_position, float angle)) {
     GT_FRAME(0x260u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -124,8 +124,8 @@ GT_FUNCTION(0x08AFED50u, func_08AFED50, Void, (Game &game, Ptr<Object_08AFD67C> 
     local_D0[3] = rel_high;
     put(game, frame.at(0x200u), rel_low);
     put(game, frame.at(0x204u), rel_high);
-    func_08C46718(game, &local_170.x, address_of(rel_high->f0), rel_high->f4);
-    func_08BAE2FC(game, out_position, local_D0[2], &local_170.x);
+    scale_vector3_2(game, &local_170.x, address_of(rel_high->f0), rel_high->f4);
+    add_vector3_2(game, out_position, local_D0[2], &local_170.x);
 
     const float dx = self->f50;
     const float dy = self->f54;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08AFED50u, func_08AFED50, Void, (Game &game, Ptr<Object_08AFD67C> 
     const u32 first_object = first_high->f0;
     const u32 first_data = first_high->f4;
     quaternion_product_r10(game, address_of(local_170), first_object, first_data);
-    func_08C466E0(game, &local_F0, frame.at(0xC8u), &local_170.x);
+    scale_vector4_2(game, &local_F0, frame.at(0xC8u), &local_170.x);
     const u64 scaled1_result = func_08C45EF0(game, address_of(local_F0), half_angle);
 
     const u64 scaled1 = static_cast<u64>(static_cast<u32>(scaled1_result >> 32)) << 32 | static_cast<u32>(scaled1_result);
@@ -165,16 +165,16 @@ GT_FUNCTION(0x08AFED50u, func_08AFED50, Void, (Game &game, Ptr<Object_08AFD67C> 
     put(game, frame.at(0x204u), static_cast<u32>(step1 >> 32));
     const Ptr<Object_08AFED50_made1> made1 = func_08C45DD8(game, address_of(local_B8[0]));
     local_C = made1;
-    func_08C466E0(game, &local_160.x, address_of(made1->f4->f0), made1->f4->f4);
-    func_08C4669C(game, &local_170.x, made1->f0, &local_160.x);
-    func_08C4677C(game, &local_100, &local_170);
-    func_08AFE3F8(game, self, frame.at(0x1D0u), pointer_cast<Object_08AFD67C>(&local_100));
+    scale_vector4_2(game, &local_160.x, address_of(made1->f4->f0), made1->f4->f4);
+    add_vector4_2(game, &local_170.x, made1->f0, &local_160.x);
+    normalize_vector4(game, &local_100, &local_170);
+    compute_combined_rotation_matrix(game, self, frame.at(0x1D0u), pointer_cast<Object_08AFD67C>(&local_100));
     const u64 sum1 = func_08C45E2C(game, frame.at(0x1D0u), self + 0x44u);
     put(game, frame.at(0x200u), static_cast<u32>(sum1));
     put(game, frame.at(0x204u), static_cast<u32>(sum1 >> 32));
     put(game, frame.at(0xA8u), static_cast<u32>(sum1));
     put(game, frame.at(0xACu), static_cast<u32>(sum1 >> 32));
-    func_08C468E4(game, pointer_cast<Object_08BAE2B0>(&local_170), static_cast<u32>(sum1), static_cast<u32>(sum1 >> 32));
+    transform_vector3(game, pointer_cast<Object_08BAE2B0>(&local_170), static_cast<u32>(sum1), static_cast<u32>(sum1 >> 32));
 
     put_float(game, frame.at(0xE0u), local_170.x);
     put_float(game, frame.at(0xE4u), local_170.y);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08AFED50u, func_08AFED50, Void, (Game &game, Ptr<Object_08AFD67C> 
     put(game, frame.at(0x204u), static_cast<u32>(second >> 32));
     const Ptr<Object_08AFED50_second_high> second_high = static_cast<u32>(second >> 32);
     quaternion_product_r10(game, address_of(local_160), second_high->f0, second_high->f4);
-    func_08C466E0(game, &local_110, frame.at(0xA0u), &local_160.x);
+    scale_vector4_2(game, &local_110, frame.at(0xA0u), &local_160.x);
     const u64 scaled2_result = func_08C45EF0(game, address_of(local_110), half_angle);
 
     const u64 scaled2 = static_cast<u64>(static_cast<u32>(scaled2_result >> 32)) << 32 | static_cast<u32>(scaled2_result);
@@ -208,16 +208,16 @@ GT_FUNCTION(0x08AFED50u, func_08AFED50, Void, (Game &game, Ptr<Object_08AFD67C> 
     put(game, frame.at(0x204u), static_cast<u32>(step2 >> 32));
     const Ptr<Object_08AFED50_made2> made2 = func_08C45DD8(game, address_of(local_90[0]));
     local_8 = made2;
-    func_08C466E0(game, &local_170.x, address_of(made2->f4->f0), made2->f4->f4);
-    func_08C4669C(game, &local_160.x, made2->f0, &local_170.x);
-    func_08C4677C(game, &local_120, &local_160);
-    func_08AFE3F8(game, self, frame.at(0x1D0u), pointer_cast<Object_08AFD67C>(&local_120));
+    scale_vector4_2(game, &local_170.x, address_of(made2->f4->f0), made2->f4->f4);
+    add_vector4_2(game, &local_160.x, made2->f0, &local_170.x);
+    normalize_vector4(game, &local_120, &local_160);
+    compute_combined_rotation_matrix(game, self, frame.at(0x1D0u), pointer_cast<Object_08AFD67C>(&local_120));
     const u64 sum2 = func_08C45E2C(game, frame.at(0x1D0u), self + 0x44u);
     put(game, frame.at(0x200u), static_cast<u32>(sum2));
     put(game, frame.at(0x204u), static_cast<u32>(sum2 >> 32));
     put(game, frame.at(0x80u), static_cast<u32>(sum2));
     put(game, frame.at(0x84u), static_cast<u32>(sum2 >> 32));
-    func_08C468E4(game, pointer_cast<Object_08BAE2B0>(&local_170), static_cast<u32>(sum2), static_cast<u32>(sum2 >> 32));
+    transform_vector3(game, pointer_cast<Object_08BAE2B0>(&local_170), static_cast<u32>(sum2), static_cast<u32>(sum2 >> 32));
 
     put_float(game, frame.at(0xE0u), local_170.x);
     put_float(game, frame.at(0xE4u), local_170.y);
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08AFED50u, func_08AFED50, Void, (Game &game, Ptr<Object_08AFD67C> 
     put(game, frame.at(0x204u), static_cast<u32>(third >> 32));
     const Ptr<Object_08AFED50_third_high> third_high = static_cast<u32>(third >> 32);
     quaternion_product_r10(game, address_of(local_170), third_high->f0, third_high->f4);
-    func_08C466E0(game, &local_130, frame.at(0x78u), &local_170.x);
+    scale_vector4_2(game, &local_130, frame.at(0x78u), &local_170.x);
     const u64 scaled3_result = func_08C45EF0(game, address_of(local_130), angle);
 
     const u64 scaled3 = static_cast<u64>(static_cast<u32>(scaled3_result >> 32)) << 32 | static_cast<u32>(scaled3_result);
@@ -251,16 +251,16 @@ GT_FUNCTION(0x08AFED50u, func_08AFED50, Void, (Game &game, Ptr<Object_08AFD67C> 
     put(game, frame.at(0x204u), static_cast<u32>(step3 >> 32));
     const Ptr<Object_08AFED50_made3> made3 = func_08C45DD8(game, address_of(local_68[0]));
     local_4 = made3;
-    func_08C466E0(game, &local_160.x, address_of(made3->f4->f0), made3->f4->f4);
-    func_08C4669C(game, &local_170.x, made3->f0, &local_160.x);
-    func_08C4677C(game, &local_140, &local_170);
-    func_08AFE3F8(game, self, frame.at(0x1D0u), pointer_cast<Object_08AFD67C>(&local_140));
+    scale_vector4_2(game, &local_160.x, address_of(made3->f4->f0), made3->f4->f4);
+    add_vector4_2(game, &local_170.x, made3->f0, &local_160.x);
+    normalize_vector4(game, &local_140, &local_170);
+    compute_combined_rotation_matrix(game, self, frame.at(0x1D0u), pointer_cast<Object_08AFD67C>(&local_140));
     const u64 sum3 = func_08C45E2C(game, frame.at(0x1D0u), self + 0x44u);
     put(game, frame.at(0x200u), static_cast<u32>(sum3));
     put(game, frame.at(0x204u), static_cast<u32>(sum3 >> 32));
     put(game, frame.at(0x58u), static_cast<u32>(sum3));
     put(game, frame.at(0x5Cu), static_cast<u32>(sum3 >> 32));
-    func_08C468E4(game, pointer_cast<Object_08BAE2B0>(&local_170), static_cast<u32>(sum3), static_cast<u32>(sum3 >> 32));
+    transform_vector3(game, pointer_cast<Object_08BAE2B0>(&local_170), static_cast<u32>(sum3), static_cast<u32>(sum3 >> 32));
 
     put_float(game, frame.at(0xE0u), local_170.x);
     put_float(game, frame.at(0xE4u), local_170.y);
@@ -279,7 +279,7 @@ GT_FUNCTION(0x08AFED50u, func_08AFED50, Void, (Game &game, Ptr<Object_08AFD67C> 
     put(game, frame.at(0x204u), static_cast<u32>(fourth >> 32));
     const Ptr<Object_08AFED50_fourth_high> fourth_high = static_cast<u32>(fourth >> 32);
     quaternion_product_r10(game, address_of(local_160), fourth_high->f0, fourth_high->f4);
-    func_08C466E0(game, &local_150, frame.at(0x50u), &local_160.x);
+    scale_vector4_2(game, &local_150, frame.at(0x50u), &local_160.x);
     const u64 scaled4_result = func_08C45EF0(game, address_of(local_110), 2.0f);
 
     const u64 scaled4 = static_cast<u64>(static_cast<u32>(scaled4_result >> 32)) << 32 | static_cast<u32>(scaled4_result);
@@ -328,14 +328,14 @@ GT_FUNCTION(0x08AFED50u, func_08AFED50, Void, (Game &game, Ptr<Object_08AFD67C> 
     const Ptr<Object_08AFED50_level2> level2 = level1->f4;
     const Ptr<Object_08AFED50_level3> level3 = level2->f0;
     const Ptr<Object_08AFED50_level4> level4 = level3->f0;
-    func_08C466E0(game, &local_1C0, address_of(level4->f4->f0), level4->f4->f4);
-    func_08C4669C(game, &local_1A0, level4->f0, &local_1C0);
-    func_08C466E0(game, &local_1B0, address_of(level3->f4->f0), level3->f4->f4);
-    func_08C4669C(game, &local_190, &local_1A0, &local_1B0);
-    func_08C4669C(game, &local_180, &local_190, level2->f4);
-    func_08C466E0(game, &local_170.x, address_of(level1->f0), &local_180);
-    func_08C4669C(game, &local_160.x, made->f0, &local_170.x);
-    func_08C4677C(game, word(game, frame.at(0x210u)), &local_160);
+    scale_vector4_2(game, &local_1C0, address_of(level4->f4->f0), level4->f4->f4);
+    add_vector4_2(game, &local_1A0, level4->f0, &local_1C0);
+    scale_vector4_2(game, &local_1B0, address_of(level3->f4->f0), level3->f4->f4);
+    add_vector4_2(game, &local_190, &local_1A0, &local_1B0);
+    add_vector4_2(game, &local_180, &local_190, level2->f4);
+    scale_vector4_2(game, &local_170.x, address_of(level1->f0), &local_180);
+    add_vector4_2(game, &local_160.x, made->f0, &local_170.x);
+    normalize_vector4(game, word(game, frame.at(0x210u)), &local_160);
 }
 
 } // namespace gt::game

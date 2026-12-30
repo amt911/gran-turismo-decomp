@@ -29,7 +29,7 @@ void destroy_with_members(Game &game, u32 self) {
     put(game, self + 0x38u, methods_08CCCCF4);
     gt_core_holder_destroy(game, self + 0x1F8u);
     gt_core_holder_destroy(game, self + 0x1F4u);
-    func_08BEEE28(game, self + 0x1E4u);
+    clear_string_list(game, self + 0x1E4u);
     u32 block = word(game, self + 0x1E0u);
     if (block - 0xCu != empty) {
         if (static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -52,7 +52,7 @@ void destroy_with_members(Game &game, u32 self) {
         }
     }
     func_0897D548(game, self + 0xF0u);
-    func_0896BC0C(game, self);
+    mWidget_destroy_2(game, self);
 }
 
 } // namespace

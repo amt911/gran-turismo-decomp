@@ -15,7 +15,7 @@ namespace {
 // (leftmost node at tree + 0xC, root at tree + 8); a node's key pointer is at +0x10, children at +8 (left) / +0xC
 // (right); a counted string's length is the word at data - 0xC. The descent compares key against node (0x08B36170 on
 // the shorter length, else the length difference); a negative order goes left. On a miss the predecessor (the last node
-// when it did not go left, otherwise func_08B5F174(leftmost/candidate)) is compared once more; order >= 0 means the key
+// when it did not go left, otherwise get_previous_tree_node(leftmost/candidate)) is compared once more; order >= 0 means the key
 // exists (v1 = 0, v0 = that node), a negative one inserts (v1 = 1, v0 = the new node). v1 is the word at sp + 0xC whose
 // low byte is the flag, exactly as the original stores a byte and reloads the word.
 u64 rb_find_insert(Game &game, u32 tree, u32 key, u32 insert) {
@@ -48,7 +48,7 @@ u64 rb_find_insert(Game &game, u32 tree, u32 key, u32 insert) {
         if (predecessor == word(game, tree + 0xCu)) {
             insert_now = true;
         } else {
-            node = func_08B5F174(game, predecessor);
+            node = get_previous_tree_node(game, predecessor);
         }
     }
     if (!insert_now) {

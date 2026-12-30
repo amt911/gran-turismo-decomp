@@ -40,17 +40,17 @@ void halfword_outputs(Game &game, u32 object, u32 offset, u32 out0, u32 out1, u3
 } // namespace
 
 // Copies the four signed halfwords at object + 0x120 to the outputs that are not null.
-GT_FUNCTION(0x0899A9E4u, func_0899A9E4, Void, (Game &game, Ptr<Object_089699D8> object, u32 out0, u32 out1, u32 out2, u32 out3)) {
+GT_FUNCTION(0x0899A9E4u, get_four_halfwords, Void, (Game &game, Ptr<Object_089699D8> object, u32 out0, u32 out1, u32 out2, u32 out3)) {
     halfword_outputs(game, object, 0x120u, out0, out1, out2, out3);
 }
 
 // Changes the byte at self + 0x8C to flag (low 8 bits) and moves the value of func_089D9B88 to match; returns the byte if unchanged.
-GT_FUNCTION(0x089D9DA4u, func_089D9DA4, Word, (Game &game, Ptr<Object_089D83F4> self, u32 flag)) {
+GT_FUNCTION(0x089D9DA4u, mInterpolator_set_reversed, Word, (Game &game, Ptr<Object_089D83F4> self, u32 flag)) {
     const u32 wanted = flag & 0xFFu;
     GT_FRAME(0x20u);
     const u32 current = self->f8C;
     if (current == wanted) return current;
-    const float a = func_089D83F4(game, self);
+    const float a = get_selected_float(game, self);
     const float b = func_089D8410(game, self);
     float value = self->f9C;
     const float sum = a + b;
@@ -65,12 +65,12 @@ GT_FUNCTION(0x089D9DA4u, func_089D9DA4, Word, (Game &game, Ptr<Object_089D83F4> 
 }
 
 // Copies the four signed halfwords at object + 0x118 to the outputs that are not null.
-GT_FUNCTION(0x08A0D048u, func_08A0D048, Void, (Game &game, u32 object, u32 out0, u32 out1, u32 out2, u32 out3)) {
+GT_FUNCTION(0x08A0D048u, get_rectangle, Void, (Game &game, u32 object, u32 out0, u32 out1, u32 out2, u32 out3)) {
     halfword_outputs(game, object, 0x118u, out0, out1, out2, out3);
 }
 
 // Constructor of the object at self: sets its table and members; ends in func_08C22DDC on the member at +0x24.
-GT_FUNCTION(0x08A62B98u, func_08A62B98, Word, (Game &game, Ptr<hThread> self)) {
+GT_FUNCTION(0x08A62B98u, hThread_construct_2, Word, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CCB980;
@@ -78,14 +78,14 @@ GT_FUNCTION(0x08A62B98u, func_08A62B98, Word, (Game &game, Ptr<hThread> self)) {
     self->f14 = 0u;
     self->f18 = 0u;
     self->f1C = 0u;
-    self->f20 = func_08A5CB28(game);
+    self->f20 = get_current_thread_object(game);
     member->f4 = 0u;
     member->f8 = 0u;
     self->f24.f0 = 0u;
     self->f30 = 0u;
     self->f34 = 0u;
     self->f38 = 0u;
-    self->f3C = func_08A72818(game, 0u, 0u, 0u, 1u);
+    self->f3C = create_with_groups(game, 0u, 0u, 0u, 1u);
     self->f40 = 0u;
     self->f44 = 0u;
     self->f48 = 0u;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A62B98u, func_08A62B98, Word, (Game &game, Ptr<hThread> self)) {
 }
 
 // Returns the count at self->0x30->0x30->0x18 and stores it plus one there, reporting null links on the way.
-GT_FUNCTION(0x08A8C384u, func_08A8C384, Word, (Game &game, Ptr<Object_08A192D4_1> self)) {
+GT_FUNCTION(0x08A8C384u, take_next_counter_value, Word, (Game &game, Ptr<Object_08A192D4_1> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A8C384_first> first = self->f30;
     report_if_null(game, first);

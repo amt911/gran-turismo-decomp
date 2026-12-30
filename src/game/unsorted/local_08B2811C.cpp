@@ -17,14 +17,14 @@ void copy_bytes(Game &game, u32 compressor, u32 input, s32 count) {
     do {
         const u32 value = u8_at(game, input + static_cast<u32>(index));
         ++index;
-        func_08B272D4(game, compressor, value);
+        insert_window_byte(game, compressor, value);
     } while (count != index);
 }
 
 // Emits the byte at `input` as a literal. Returns 1, or -1 when the output refused it.
 u32 emit_literal(Game &game, u32 compressor, u32 input, u32 first) {
-    if (func_08B273A0(game, compressor, first) == 0u) return 0xFFFFFFFFu;
-    func_08B2740C(game, compressor, u8_at(game, input));
+    if (append_halfword(game, compressor, first) == 0u) return 0xFFFFFFFFu;
+    count_literal_symbol(game, compressor, u8_at(game, input));
     copy_bytes(game, compressor, input, 1);
     return 1u;
 }
@@ -33,7 +33,7 @@ u32 emit_literal(Game &game, u32 compressor, u32 input, u32 first) {
 
 // One LZ77 step of `compressor` on `input` with `available` bytes: emits a literal or a length/distance pair.
 // Returns the number of input bytes covered, or -1 when the output refused a push.
-GT_FUNCTION(0x08B2811Cu, func_08B2811C, Word, (Game &game, Ptr<Object_08B272A0> compressor, Ptr<u8> input, u32 available)) {
+GT_FUNCTION(0x08B2811Cu, compress_lz77_step, Word, (Game &game, Ptr<Object_08B272A0> compressor, Ptr<u8> input, u32 available)) {
     GT_FRAME(0x20u);
     const u32 first = *input;
     if (signed_of(available) < 3) return emit_literal(game, compressor, input, first);
@@ -90,11 +90,11 @@ GT_FUNCTION(0x08B2811Cu, func_08B2811C, Word, (Game &game, Ptr<Object_08B272A0> 
     const u32 length_class = u8_at(game, data_08C93800 + static_cast<u32>(best) - 3u);
     const u32 symbol = length_class + 0x101u;
     const u32 length_bits = table_08C937C0[length_class];
-    if (func_08B273A0(game, compressor, symbol) == 0u) return 0xFFFFFFFFu;
-    func_08B2740C(game, compressor, symbol);
+    if (append_halfword(game, compressor, symbol) == 0u) return 0xFFFFFFFFu;
+    count_literal_symbol(game, compressor, symbol);
     if (length_bits != 0u) {
         const u32 extra = ((1u << (length_bits & 31u)) - 1u) & (static_cast<u32>(best) - 3u);
-        if (func_08B273A0(game, compressor, extra) == 0u) return 0xFFFFFFFFu;
+        if (append_halfword(game, compressor, extra) == 0u) return 0xFFFFFFFFu;
     }
 
     // Binary search of the distance in the table of range starts, then the distance symbol and its extra bits.
@@ -115,11 +115,11 @@ GT_FUNCTION(0x08B2811Cu, func_08B2811C, Word, (Game &game, Ptr<Object_08B272A0> 
     }
     const u32 distance_class = static_cast<u32>(middle) & 0xFFu;
     const u32 distance_bits = table_08C937E0[distance_class];
-    if (func_08B273A0(game, compressor, distance_class) == 0u) return 0xFFFFFFFFu;
-    func_08B27428(game, compressor, distance_class);
+    if (append_halfword(game, compressor, distance_class) == 0u) return 0xFFFFFFFFu;
+    count_distance_code(game, compressor, distance_class);
     if (distance_bits != 0u) {
         const u32 extra = ((1u << (distance_bits & 31u)) - 1u) & (distance - 1u);
-        if (func_08B273A0(game, compressor, extra) == 0u) return 0xFFFFFFFFu;
+        if (append_halfword(game, compressor, extra) == 0u) return 0xFFFFFFFFu;
     }
     copy_bytes(game, compressor, input, best);
     return static_cast<u32>(best);

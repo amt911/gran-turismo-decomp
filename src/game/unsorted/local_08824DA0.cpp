@@ -53,23 +53,23 @@ GT_FUNCTION(0x08824DA0u, MRaceOperator_setReplayMode, Void, (Game &game, u32, u3
 
 // Passes three sums of floats of the object at self+0xC, each converted by 0x08B70F28, to 0x08B96B54 on the output under
 // the keys 0x08C9F858, 0x08C9F868 and 0x08C9F878.
-GT_FUNCTION(0x08871614u, func_08871614, Void, (Game &game, Ptr<Object_08871338> self, Ptr<Object_08871614_1> output)) {
+GT_FUNCTION(0x08871614u, Class_08CBF9A0_append_three_float_sums, Void, (Game &game, Ptr<Object_08871338> self, Ptr<Object_08871614_1> output)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088713A4_bound_holder> source = self->fC;
     const float x = source->f4.f18 + source->f4.f0;
     const float y = source->f28.f18 + source->f28.f0;
     const float z = source->f4C.f0 + source->f4C.f18;
-    const u64 first = func_08B70F28(game, x);
-    func_08B96B54(game, output, text_08C9F858, static_cast<u32>(first), static_cast<u32>(first >> 32));
-    const u64 second = func_08B70F28(game, y);
-    func_08B96B54(game, output, text_08C9F868, static_cast<u32>(second), static_cast<u32>(second >> 32));
-    const u64 third = func_08B70F28(game, z);
+    const u64 first = float_to_double(game, x);
+    append_formatted_string_2(game, output, text_08C9F858, static_cast<u32>(first), static_cast<u32>(first >> 32));
+    const u64 second = float_to_double(game, y);
+    append_formatted_string_2(game, output, text_08C9F868, static_cast<u32>(second), static_cast<u32>(second >> 32));
+    const u64 third = float_to_double(game, z);
     frame.close();
-    func_08B96B54(game, output, text_08C9F878, static_cast<u32>(third), static_cast<u32>(third >> 32));
+    append_formatted_string_2(game, output, text_08C9F878, static_cast<u32>(third), static_cast<u32>(third >> 32));
 }
 
 // Clears the pointer pair at +0x14 of the object held by `self` and releases the control block that was at +0x18.
-GT_FUNCTION(0x089069ACu, func_089069AC, Word, (Game &game, Ptr<Object_089069AC> self)) {
+GT_FUNCTION(0x089069ACu, release_shared_pointer_2, Word, (Game &game, Ptr<Object_089069AC> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089069AC_result> inner = self->f0;
     const Ptr<Object_089069AC_block> block = inner->f18;

@@ -45,16 +45,16 @@ using namespace st_088DDB6C;
 
 // Releases car slot `index` (argument 1) of the race object (argument 0); with the flag (argument 2, low byte) the world
 // and the session are told too. Returns 1 when done, 0 when the object or the slot refuses.
-GT_FUNCTION(0x088DEDE0u, func_088DEDE0, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index, u32 notify_word)) {
+GT_FUNCTION(0x088DEDE0u, release_car_slot, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index, u32 notify_word)) {
     const u32 notify = notify_word & 0xFFu;
     GT_FRAME(0x30u);
-    if (func_088DE24C(game, object, 0u, 0u) == 0u) {
+    if (acquire_lock_and_set_object(game, object, 0u, 0u) == 0u) {
         return 0u;
     }
     const Ptr<Object_088E7E94> slot = address_of(object->fC0->f0[index]);
     u32 state = slot->f4;
     if (state == 1u) {
-        if (func_088DE3F0(game, object, index) == 0u) {
+        if (remove_running_entry(game, object, index) == 0u) {
             func_088D9BBC(game, object, 0u, 0u);
             return 0u;
         }
@@ -75,23 +75,23 @@ GT_FUNCTION(0x088DEDE0u, func_088DEDE0, Word, (Game &game, Ptr<Object_08865F04_2
         if (notify != 0u && object->f5E8.f28.f2C.f4 != 0u) {
             const Ptr<Object_08891080_2> world = word(game, object + 0x148u);
             call_virtual(game, world, 0x2Cu, {world, index});
-            func_088E5FE4(game, object->f5E8.f28.f2C.f4, address_of(slot->f2E4->f0));
+            queue_byte_record(game, object->f5E8.f28.f2C.f4, address_of(slot->f2E4->f0));
         }
-        func_088E8184(game, pointer_cast<Object_088E8184>(slot));
+        reset_and_release_owner(game, pointer_cast<Object_088E8184>(slot));
     }
     func_088D9BBC(game, object, 0u, 0u);
     return 1u;
 }
 
 // Clears the four bytes at +0x4AC and the byte at +0x52B of the object held by argument 0; returns that object.
-GT_FUNCTION(0x088E4380u, func_088E4380, Void, (Game &game, Ptr<Object_088DE24C_2> holder)) {
+GT_FUNCTION(0x088E4380u, clear_slot_present_flags, Void, (Game &game, Ptr<Object_088DE24C_2> holder)) {
     for (u32 index = 0u; index != 4u; ++index) holder->f0->f4AC[index] = 0u;
     const Ptr<Object_088EB410> object = holder->f0;
     object->f52B = 0u;
 }
 
 // 1 when the virtual at +0x34 of the object held by argument 0 answers nonzero and its byte +0x525 is set, else 0.
-GT_FUNCTION(0x088E494Cu, func_088E494C, Word, (Game &game, Ptr<Object_088E494C> holder)) {
+GT_FUNCTION(0x088E494Cu, is_query_true_and_flagged, Word, (Game &game, Ptr<Object_088E494C> holder)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088E494C_object> object = holder->f0;
     const bool answered = call_virtual(game, object, 0x34u, {object}).v0 != 0u;
@@ -100,21 +100,21 @@ GT_FUNCTION(0x088E494Cu, func_088E494C, Word, (Game &game, Ptr<Object_088E494C> 
 }
 
 // 0 only when the object held by argument 0 has byte +0x554 clear and byte +0x525 set, else 1.
-GT_FUNCTION(0x088E4A30u, func_088E4A30, Word, (Game &game, Ptr<Object_088DE24C_2> self)) {
+GT_FUNCTION(0x088E4A30u, is_override_set_or_unflagged, Word, (Game &game, Ptr<Object_088DE24C_2> self)) {
     const Ptr<Object_088EB410> object = self->f0;
     const bool result = object->f554 != 0u || object->f525 == 0u;
     return result ? 1u : 0u;
 }
 
 // Address of record `index` (argument 1, 0x90 bytes each) in the table at +0x218 of the object held by argument 0.
-GT_FUNCTION(0x088E4C08u, func_088E4C08, Word, (Game &game, Ptr<Object_088DE24C_2> self, u32 index)) {
+GT_FUNCTION(0x088E4C08u, get_table_record, Word, (Game &game, Ptr<Object_088DE24C_2> self, u32 index)) {
     const Ptr<Object_088EB410> object = self->f0;
     return object + index * 0x90u + 0x218u;
 }
 
 // Copies the state held by the +0x114 block of the object (holder in argument 0) into argument 1 (may be null), as its
 // +0x548 / +0x54C line allows; argument 2 is the byte written when the two agree.
-GT_FUNCTION(0x088E5454u, func_088E5454, Void, (Game &game, Ptr<Object_088E5454> holder, Ptr<Object_088DC180> out, Ptr<Object_08898FF8> mode)) {
+GT_FUNCTION(0x088E5454u, copy_shared_state, Void, (Game &game, Ptr<Object_088E5454> holder, Ptr<Object_088DC180> out, Ptr<Object_08898FF8> mode)) {
     GT_FRAME(0x20u);
     if (out == 0u) return;
     const Ptr<Object_088E5454_object> owner = holder->f0;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x088E5454u, func_088E5454, Void, (Game &game, Ptr<Object_088E5454> 
         out->f0[0u].f0 = line;
         out->f10 = moved;
         out->f0[0u].f1 = mode;
-        func_088EF2C4(game, holder->f0->f114, out);
+        stage_pending_entries(game, holder->f0->f114, out);
         holder->f0->f514 = 1u;
         finish_state_737(game.rt, game.ctx, holder, out, holder->f0);
         return;
@@ -221,7 +221,7 @@ GT_FUNCTION(0x088E5454u, func_088E5454, Void, (Game &game, Ptr<Object_088E5454> 
 
 // Whether the object held by argument 0 is busy: from its +0x534, the +0x548 / +0x54C line, the count at +0x550,
 // then 0x08B08A58 on +0xA8 and, failing that, the byte at +0x524.
-GT_FUNCTION(0x088E5B9Cu, func_088E5B9C, Word, (Game &game, Ptr<Object_088DE24C_2> holder)) {
+GT_FUNCTION(0x088E5B9Cu, is_busy_2, Word, (Game &game, Ptr<Object_088DE24C_2> holder)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088EB410> object = holder->f0;
     u32 result = 0u;

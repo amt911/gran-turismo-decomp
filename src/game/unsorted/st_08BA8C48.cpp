@@ -45,7 +45,7 @@ using namespace st_08BA8C48;
 
 // Locked lookup of the string `key` in the circular list at +0x98 of *holder: result = {flag byte, object, control
 // block} with a new reference; a missing key gets a node inserted and flagged. Returns `result`.
-GT_FUNCTION(0x08BC17C8u, func_08BC17C8, Void, (Game &game, Ptr<Object_08BC17C8> result, Ptr<Object_08BBCFA0> holder, Ptr<Object_088B0AA0> key)) {
+GT_FUNCTION(0x08BC17C8u, find_or_create_shared_entry, Void, (Game &game, Ptr<Object_08BC17C8> result, Ptr<Object_08BBCFA0> holder, Ptr<Object_088B0AA0> key)) {
     GT_FRAME(0x80u);
     const Ptr<Object_08BBD3B4> owner = holder->f0;
     if (owner == 0u) {
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08BC17C8u, func_08BC17C8, Void, (Game &game, Ptr<Object_08BC17C8> 
         put(game, value + 0x10u, 0u);
         put(game, value + 0x14u, 0u);
         put(game, value + 0x18u, 0u);
-        const Ptr<Object_08BBE958_result> inserted = func_08BBE958(game, sentinel, sentinel, value);
+        const Ptr<Object_08BBE958_result> inserted = create_and_insert_node(game, sentinel, sentinel, value);
 
         // The temporary's list is popped node by node, each destroyed through its virtual slot 4.
         const u32 list = frame.at(0x2Cu);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08BC17C8u, func_08BC17C8, Void, (Game &game, Ptr<Object_08BC17C8> 
             const Ptr<Object_08BC17C8_entry> next = entry->f4;
             put(game, pair, entry);
             put(game, pair + 4u, previous);
-            func_08BBD1B8(game, list, pair);
+            unlink_list_node(game, list, pair);
             call_virtual(game, entry, 4u, {entry});
             previous = entry;
             entry = next;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08BC17C8u, func_08BC17C8, Void, (Game &game, Ptr<Object_08BC17C8> 
         retain_block(game, shared);
         release_block(game, shared);
     }
-    func_08BBCFA0(game, holder);
+    release_held_lock(game, holder);
 }
 
 } // namespace gt::game

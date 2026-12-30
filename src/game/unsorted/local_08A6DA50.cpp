@@ -60,13 +60,13 @@ GT_FUNCTION(0x08A6DD60u, func_08A6DD60, Void, (Game &game, Ptr<Object_08A6DA50> 
     compare_member_string(game, object, result, passed_on, member_pointer, false);
 }
 
-// Reentrant strtok: the next token of text (null: go on from the saved position), with the state at +0x5C of func_08B796C4()'s block.
+// Reentrant strtok: the next token of text (null: go on from the saved position), with the state at +0x5C of libc_reent()'s block.
 // The original jumps into 08B7DCE4 with "skip leading delimiters" set; its code runs as part of this function.
-GT_FUNCTION(0x08B7DCA4u, func_08B7DCA4, Word, (Game &game, Ptr<Object_08B7DCA4> text, u32 delimiters)) {
+GT_FUNCTION(0x08B7DCA4u, get_next_token_2, Word, (Game &game, Ptr<Object_08B7DCA4> text, u32 delimiters)) {
     u32 state;
     {
         GT_FRAME(0x10u);
-        state = func_08B796C4(game) + 0x5Cu;
+        state = libc_reent(game) + 0x5Cu;
     }
     Ptr<Object_08B7DCA4> token = text;
     if (token == 0u) {

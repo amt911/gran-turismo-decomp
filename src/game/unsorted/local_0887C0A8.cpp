@@ -39,17 +39,17 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 bytes) {
 // deltas are squared / 60, clamped to 0.25 and signed into +0x10 / +0x14. The second delta (i = 1: +0x3C - +0x34) is
 // v0; the sign comes from `movz v0, -1, t0` — -1 for i = 0, +1 for i = 1 (the old draft had it the other way, hence
 // v0 = -60 where the original answers 60).
-GT_FUNCTION(0x0887C0A8u, func_0887C0A8, Word, (Game &game, Ptr<Object_0887C0A8> self, Ptr<Object_0887C0A8_1> owner)) {
+GT_FUNCTION(0x0887C0A8u, update_input_state, Word, (Game &game, Ptr<Object_0887C0A8> self, Ptr<Object_0887C0A8_1> owner)) {
     GT_FRAME(0x10u);
 
     const u32 table = owner->f60->fF0;
-    const u32 first = func_08B21590(game, table, 0u);
+    const u32 first = get_signed_entry(game, table, 0u);
     self->f8 = call_result(game, 0x0887BF80u, {first, 0x7Fu, 0x7Fu, 0x28u}).f0;
-    const u32 second = func_08B21590(game, table, 1u);
+    const u32 second = get_signed_entry(game, table, 1u);
     self->fC = call_result(game, 0x0887BF80u, {second, 0x7Fu, 0x7Fu, 0x28u}).f0;
 
     const u32 previous = self->f18;
-    const u32 flags = func_08B214D8(game, owner->f60->fF4, 0u);
+    const u32 flags = get_bit_set_word(game, owner->f60->fF4, 0u);
     const u32 changed = previous ^ flags;
     const u32 shared = flags & changed;
     self->f20 = changed & ~flags;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x0887C0A8u, func_0887C0A8, Word, (Game &game, Ptr<Object_0887C0A8> 
 // initialisers at +0x19C..+0x1A8 and blocks of zeroed / 1.0f fields. v0 ends as the 0xFFFFFFFF stored at +0x1F0. The
 // mask stored at +0x17C is 0x00FFFFFF (`lui 0xFF; ori 0xFFFF`), not 0xFFFFFFFF: the gate's byte at +0x17F was FF where
 // the original had 0.
-GT_FUNCTION(0x0897B364u, func_0897B364, Word, (Game &game, Ptr<mUpdateContext> self, u32 argument_value)) {
+GT_FUNCTION(0x0897B364u, mUpdateContext_construct_2, Word, (Game &game, Ptr<mUpdateContext> self, u32 argument_value)) {
     GT_FRAME(0x10u);
 
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));

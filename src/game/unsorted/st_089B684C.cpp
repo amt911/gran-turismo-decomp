@@ -31,7 +31,7 @@ using namespace structured;
 
 // With an object at self+0x134: builds three strings (empty, one made from `value`, one from the integer self+0x138)
 // and passes them to the object's virtual +0xCC.
-GT_FUNCTION(0x089B6E88u, func_089B6E88, Void, (Game &game, Ptr<Object_0896F9DC> self, u32 value)) {
+GT_FUNCTION(0x089B6E88u, call_handler_with_value_and_index, Void, (Game &game, Ptr<Object_0896F9DC> self, u32 value)) {
     GT_FRAME(0x40u);
     const Ptr<Object_089B6E88_object> present = self->f134;
     if (present == 0u) return;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x089B6E88u, func_089B6E88, Void, (Game &game, Ptr<Object_0896F9DC> 
 }
 
 // Walks `index` links from the list head (+0xC, next at +0x54) and tail-calls 0x089B8C6C(self, value, node); node is 0 when there is none.
-GT_FUNCTION(0x089B8EE4u, func_089B8EE4, Void, (Game &game, Ptr<Object_089B8EE4> self, s32 index, Ptr<Object_08808D54> value)) {
+GT_FUNCTION(0x089B8EE4u, insert_child_at_index, Void, (Game &game, Ptr<Object_089B8EE4> self, s32 index, Ptr<Object_08808D54> value)) {
     Ptr<Object_08808D54> node = 0u;
     if (index >= 0) {
         node = self->fC;
@@ -82,12 +82,12 @@ GT_FUNCTION(0x089B8EE4u, func_089B8EE4, Void, (Game &game, Ptr<Object_089B8EE4> 
             }
         }
     }
-    func_089B8C6C(game, pointer_cast<Object_089B8804>(self), value, node);
+    insert_child_before(game, pointer_cast<Object_089B8804>(self), value, node);
 }
 
 // Resizes one of the object's two vectors of float pairs (+0xEC / +0xF8, picked by +0x140) to the count of the holder's object
 // (virtual +0x7C) and fills it from the elements (virtual +0x84, numbers through +0x54). A zero count frees the vector.
-GT_FUNCTION(0x089DEBD4u, func_089DEBD4, Void, (Game &game, Ptr<Object_089DCE68> self, Ptr<Object_089DCE68_1> holder)) {
+GT_FUNCTION(0x089DEBD4u, set_vertices_from_list, Void, (Game &game, Ptr<Object_089DCE68> self, Ptr<Object_089DCE68_1> holder)) {
     GT_FRAME(0x70u);
     const u32 holder_slot = frame.at(0x30u);
     put(game, holder_slot, holder);
@@ -124,9 +124,9 @@ GT_FUNCTION(0x089DEBD4u, func_089DEBD4, Void, (Game &game, Ptr<Object_089DCE68> 
     const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 3);
     if (count < size) {
-        func_08BF1080(game, vector, begin + count * 8u, pointer_cast<Object_08BF1080_2>(end));
+        erase_float_pairs(game, vector, begin + count * 8u, pointer_cast<Object_08BF1080_2>(end));
     } else {
-        func_08BF1768(game, vector, pointer_cast<Object_08BF0DA0>(end), count - size, frame.at(0x10u));
+        fill_insert_float_pairs(game, vector, pointer_cast<Object_08BF0DA0>(end), count - size, frame.at(0x10u));
     }
 
     GT_LOCAL(u32, number_slot, 4u);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x089DEBD4u, func_089DEBD4, Void, (Game &game, Ptr<Object_089DCE68> 
 
 // An index below the object's count (virtual +0x1C8) inserts a copy of the 96-byte record at that index of the vector at +0xA8;
 // otherwise a default record (built on the frame by 0x089D76A8) is appended to the vector and then destroyed.
-GT_FUNCTION(0x08A06780u, func_08A06780, Word, (Game &game, Ptr<mColorInterpolator> owner, s32 index)) {
+GT_FUNCTION(0x08A06780u, mColorInterpolator_insert_color_record, Word, (Game &game, Ptr<mColorInterpolator> owner, s32 index)) {
     GT_FRAME(0x80u);
     const Ptr<Object_08BE6244> vector = address_of(owner->fA8);
     if (index >= 0) {
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A06780u, func_08A06780, Word, (Game &game, Ptr<mColorInterpolato
     }
     GT_LOCAL(u32[8], record, 0u);
     const u32 table = pointer_cast<Object_089DEBD4_table>(methods_08CCFF88);
-    func_089D76A8(game, pointer_cast<Object_089D76A8>(&record[0]));
+    Class_08CCF440_construct_2(game, pointer_cast<Object_089D76A8>(&record[0]));
     Ptr<Object_08C10EE8_2> end = pointer_cast<Object_08C10EE8_2>(vector->f4);
     const Ptr<Object_08C10EE8_2> capacity = vector->f8;
     put_float(game, frame.at(0x40u), 1.0f);
@@ -223,10 +223,10 @@ GT_FUNCTION(0x08A06780u, func_08A06780, Word, (Game &game, Ptr<mColorInterpolato
             end->f0[0u].f4[5u] = field_18;
             end->f0[0u].f4[6u] = field_1C;
             end->f0[0u].f0 = table;
-            func_0896418C(game, end + 0x20u, frame.at(0x20u));
+            copy_vec4_over_default_2(game, end + 0x20u, frame.at(0x20u));
             const u32 handle = word(game, frame.at(0x30u));
             end->f0[0u].f30 = handle;
-            func_0896418C(game, end + 0x40u, frame.at(0x40u));
+            copy_vec4_over_default_2(game, end + 0x40u, frame.at(0x40u));
             const u32 last_handle = word(game, frame.at(0x50u));
             end->f0[0u].f50 = last_handle;
             end = pointer_cast<Object_08C10EE8_2>(vector->f4);

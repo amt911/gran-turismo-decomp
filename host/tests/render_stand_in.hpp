@@ -124,7 +124,7 @@ s32 ge_set_callback(u32) { return {}; }
 s32 ge_unset_callback(u32) { return {}; }
 }  // namespace gt::host
 namespace gt::game {
-GT_FUNCTION(0x08B84B5Cu, func_08B84B5C, Word, (Game &, u32, u32, u32)) { return 0u; }
+GT_FUNCTION(0x08B84B5Cu, set_sub_interrupt_handler, Word, (Game &, u32, u32, u32)) { return 0u; }
 GT_FUNCTION(0x08C53CC4u, func_08C53CC4, Void, (Game &, u32, Ptr<Object_08B531B4>)) {}
 GT_FUNCTION(0x08C53CDCu, func_08C53CDC, Void, (Game &, u32, Ptr<Object_08C53CDC_1>)) {}
 GT_FUNCTION(0x08B79A88u, gt_libc_memcpy, Word, (Game &game, Ptr<Object_0880D054_2> dest, Ptr<u8> from, u32 count)) {

@@ -89,7 +89,7 @@ u32 take_number(Game &game, u32 text_slot, u32 store_slot = 0u) {
 }
 
 void parse_one(Game &game, u32 flag, s32 type, u32 counter_address, u32 out) {
-    func_08AA6E38(game, flag != 0u ? 1u : 0u, static_cast<u32>(type), counter_address, out);
+    append_value_by_format(game, flag != 0u ? 1u : 0u, static_cast<u32>(type), counter_address, out);
 }
 
 void parse_until_limit(Game &game, u32 flag, s32 type, u32 counter_address, u32 limit, u32 out) {
@@ -103,10 +103,10 @@ void append_value(Game &game, u32 out, u32 counter_address, u32 limit, u32 eleme
     const u32 holder = word(game, out);
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 vector = holder + 0x14u;
-    func_08AA6CBC(game, element, flag, counter_address, limit, width);
+    copy_bytes_to_new_buffer(game, element, flag, counter_address, limit, width);
     u32 slot = word(game, vector + 4u);
     if (slot == word(game, vector + 8u)) {
-        func_08B8A03C(game, vector, word(game, holder + 0x18u), element);
+        insert_into_holder_vector(game, vector, word(game, holder + 0x18u), element);
     } else {
         if (slot != 0u) Holder_copy_3(game, slot, element);
         slot = word(game, vector + 4u);
@@ -145,7 +145,7 @@ void parse_text(Game &game, Frame &frame, u32 out, u32 cursor_slot, u32 counts_s
                 letter = read_after_blanks(game, cursor);
             }
 
-            if (func_08B7BA50(game, kTypeCharacters, static_cast<u32>(letter)) != 0u) {
+            if (find_char_in_string(game, kTypeCharacters, static_cast<u32>(letter)) != 0u) {
                 s32 following = read_after_blanks(game, cursor);
                 u32 next = static_cast<u32>(following);
                 if (following != 0x2A) {
@@ -234,7 +234,7 @@ void parse_text(Game &game, Frame &frame, u32 out, u32 cursor_slot, u32 counts_s
 } // namespace
 
 // Parses the text at the slots through a holder, filling the object's list up to its limit.
-GT_FUNCTION(0x08AA8168u, func_08AA8168, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A94FEC_2> cursor_slot, Ptr<Object_08AA8168_2> counts_slot)) {
+GT_FUNCTION(0x08AA8168u, parse_text_into_list, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A94FEC_2> cursor_slot, Ptr<Object_08AA8168_2> counts_slot)) {
     Frame frame(game, 0x60u);
     parse_text(game, frame, out, cursor_slot, counts_slot);
 }

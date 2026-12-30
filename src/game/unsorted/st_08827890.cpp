@@ -80,7 +80,7 @@ GT_FUNCTION(0x08827890u, MRaceOperator_getSlotCarParameter, Void, (Game &game, u
     }
     const Ptr<Object_08857B24_1> found = RaceOperator_get_account_car_parameter(game, operation, index);
     if (found == 0u) return;
-    func_08857EE4(game, address_of(local_4), found, 0u);
+    make_car_parameter_holder(game, address_of(local_4), found, 0u);
     move_holder_008(game.rt, game.ctx, output, address_of(local_4));
 }
 
@@ -100,7 +100,7 @@ GT_FUNCTION(0x088279A4u, MRaceOperator_getSlotFixedCarParameter, Void, (Game &ga
         return;
     }
     const Ptr<Object_08857B24_1> found = RaceOperator_get_account_fixed_car_parameter(game, operation, index);
-    func_08857EE4(game, address_of(local_4), found, 0u);
+    make_car_parameter_holder(game, address_of(local_4), found, 0u);
     move_holder_008(game.rt, game.ctx, output, address_of(local_4));
 }
 
@@ -137,9 +137,9 @@ GT_FUNCTION(0x08829CC4u, MOrganizer_setEventCallback, Void, (Game &game, u32, u3
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);
     mRenderContext_holder_from(game, &first, pointer_cast<Object_089AB2C4_1>(arguments));
-    func_08829598(game, first);
+    set_first_event_callback_2(game, first);
     mWidget_holder_from(game, address_of(second), address_of(arguments->f4));
-    func_08829604(game, second);
+    set_second_event_callback_2(game, second);
     const u32 handle = current_handle_008(game.rt, game.ctx, frame.at(0u), context);
     func_0885E758(game, handle, 0x08831648u, 0u);
     gt_core_holder_destroy(game, &second);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x0882A84Cu, MOrganizer_applyReplayBufferToCarAsGhost, Void, (Game &
     const u32 second = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
     object = checked_object_008(game.rt, game.ctx, array + 4u, text_08C9A2B4);
     const u32 third = call_virtual(game, object, 0xD8u, {object}).v0;
-    func_0885E68C(game, handle, first, second, third);
+    load_replay_from_buffer(game, handle, first, second, third);
 }
 
 // With a count (a2) of at least 3: passes to 0x08860FF8 the handle of context a1, the values (virtual +0x3C) of the first two
@@ -176,7 +176,7 @@ GT_FUNCTION(0x0882AB54u, MOrganizer_copyDriverParameter, Void, (Game &game, u32,
     const u32 first = call_virtual(game, object, 0x3Cu, {object}).v0;
     object = checked_object_008(game.rt, game.ctx, array + 4u, text_08C9A2B4);
     const u32 second = call_virtual(game, object, 0x3Cu, {object}).v0;
-    func_08860FF8(game, handle, first, second, third);
+    set_entry_driver_parameter_2(game, handle, first, second, third);
 }
 
 // With a count (a2) of at least 3: passes to 0x0885F6EC the handle of context a1 and the values of the three objects in the
@@ -191,7 +191,7 @@ GT_FUNCTION(0x0882AC68u, MOrganizer_setPitMode, Void, (Game &game, u32, u32 cont
     const u32 second = call_virtual(game, object, 0x30u, {object}).v0;
     object = checked_object_008(game.rt, game.ctx, array + 8u, text_08C9A2B4);
     const u32 third = call_virtual(game, object, 0x30u, {object}).v0;
-    func_0885F6EC(game, handle, first, second, third);
+    notify_slot_selected_object(game, handle, first, second, third);
 }
 
 // With a count (a2) of at least 3: passes to 0x0885E6F8 the handle of context a1 and the values (virtual +0x30) of the three

@@ -54,7 +54,7 @@ u32 destroy_entry_array(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08ABEF54u, func_08ABEF54, Word, (Game &game, Ptr<Object_08869CCC_1> self)) {
+GT_FUNCTION(0x08ABEF54u, Class_08CD6390_destroy, Word, (Game &game, Ptr<Object_08869CCC_1> self)) {
     return destroy_entry_array(game, self);
 }
 

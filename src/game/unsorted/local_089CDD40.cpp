@@ -65,17 +65,17 @@ void keep_lowered(Kept &frame) {
 
 // MListBox.setItemTemplate(template): see set_item_template; `count` must be 2.
 GT_FUNCTION(0x089CDD40u, MListBox_setItemTemplate, Void, (Game &game, u32 source, u32, u32 count, u32 arguments)) {
-    set_item_template(game, source, count, arguments, text_08CA69B8, [](Game &inner, u32 out, u32) { mListBox_holder_from(inner, out, later_argument(inner, 1u)); }, with_words<func_089CDC0C>);
+    set_item_template(game, source, count, arguments, text_08CA69B8, [](Game &inner, u32 out, u32) { mListBox_holder_from(inner, out, later_argument(inner, 1u)); }, with_words<set_attached_object_from_key_2>);
 }
 
 // MIconBox.setItemTemplate(template): see set_item_template; `count` must be 2.
 GT_FUNCTION(0x089E6160u, MIconBox_setItemTemplate, Void, (Game &game, u32 source, u32, u32 count, u32 arguments)) {
-    set_item_template(game, source, count, arguments, text_08CA7A10, [](Game &inner, u32 out, u32) { mIconBox_holder_from_2(inner, out, later_argument(inner, 1u)); }, with_words<func_089E6050>);
+    set_item_template(game, source, count, arguments, text_08CA7A10, [](Game &inner, u32 out, u32) { mIconBox_holder_from_2(inner, out, later_argument(inner, 1u)); }, with_words<set_attached_object_from_key>);
 }
 
 // Logs a message: (buffer, path, four format values). Formats the header with the text after the path's first '/' (the whole path
 // if there is none), expands it with the values at sp+0x820 and hands the result to 0x08AD8464.
-GT_FUNCTION(0x08AD83B8u, func_08AD83B8, Word, (Game &game, u32 buffer, Ptr<u8> path, u32 first, u32 second)) {
+GT_FUNCTION(0x08AD83B8u, log_formatted_message, Word, (Game &game, u32 buffer, Ptr<u8> path, u32 first, u32 second)) {
     const u32 value_a = later_argument(game, 4u);
     const u32 value_b = later_argument(game, 5u);
     const u32 extra_a = later_argument(game, 6u);
@@ -86,17 +86,17 @@ GT_FUNCTION(0x08AD83B8u, func_08AD83B8, Word, (Game &game, u32 buffer, Ptr<u8> p
     local_820[1] = value_b;
     local_820[2] = extra_a;
     local_820[3] = extra_b;
-    const Ptr<Object_08AD83B8_slash> slash = func_08B7C9E4(game, path, 0x2Fu);
+    const Ptr<Object_08AD83B8_slash> slash = find_last_char_3(game, path, 0x2Fu);
     const Ptr<u8> name = slash != 0u ? address_of(slash->f1) : path;
     gt_libc_sprintf(game, frame.at(0u), text_08C9084C, buffer, name, first, second);
     gt_libc_vsprintf(game, frame.at(0x400u), frame.at(0u), address_of(local_820[0]));
     // The logger is variadic and saves these registers: what the earlier calls left in them is passed on.
-    return func_08AD8464(game, frame.at(0x400u), frame.at(0u), address_of(local_820[0]), name, first, second, extra_a, extra_b);
+    return print_formatted_message(game, frame.at(0x400u), frame.at(0u), address_of(local_820[0]), name, first, second, extra_a, extra_b);
 }
 
 // Lists the entries of `object` in a stack buffer (0x08ADE3A8) and hands them to 0x08AE0F64 with the amount, clamped to
 // [-0x80, 0x80] and converted, and the float scale.
-GT_FUNCTION(0x08AE1280u, func_08AE1280, Void, (Game &game, Ptr<s8> object, u32 amount, float scale)) {
+GT_FUNCTION(0x08AE1280u, set_levels_by_name, Void, (Game &game, Ptr<s8> object, u32 amount, float scale)) {
     GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x1Cu}, {31u, 0x20u}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
     const SavedFloats floats(game, frame, 0x30u, 1u);
@@ -104,23 +104,23 @@ GT_FUNCTION(0x08AE1280u, func_08AE1280, Void, (Game &game, Ptr<s8> object, u32 a
     visible.set(8u, frame.at(0u));
     visible.set(1u, amount);
     visible.set(0u, object);
-    func_08AEB808(game);
+    call_enter_hook(game);
     VariableFrame room(game, 0u);
     const Ptr<u32> entries = room.alloca_bytes(g_08D4069C * 4u, 0xFu, 4u);
-    const u32 count = func_08ADE3A8(game, entries, object, 0u);
+    const u32 count = collect_nodes_matching_name(game, entries, object, 0u);
     visible.set(2u, count);
-    func_08AEB82C(game);
+    call_leave_hook(game);
     const s32 wanted = static_cast<s32>(amount);
     const s32 clamped = wanted < -0x80 ? -0x80 : (wanted < 0x80 ? wanted : 0x80);
     visible.set(0u, entries);
     const u32 level = func_08ADFC5C(game, static_cast<u32>(clamped));
-    func_08AE0F64(game, entries, static_cast<s32>(count), level, scale);
+    set_levels_over_time(game, entries, static_cast<s32>(count), level, scale);
 }
 
 // Compares a substring of the string `lstr` points to (from lpos, at most lmax bytes) with one of the string
 // `rstr` points to: memcmp of the common part, else the difference of the two lengths. An offset past the end calls
 // 0x08B5AEDC and runs on into 0x08C74110 with sp still lowered, as the original does.
-GT_FUNCTION(0x08C74068u, func_08C74068, Word, (Game &game, Ptr<Object_08C74068> lstr, u32 lpos, u32 lmax, Ptr<Object_08C74068_3> rstr, u32 rpos, u32 rmax)) {
+GT_FUNCTION(0x08C74068u, compare_substrings, Word, (Game &game, Ptr<Object_08C74068> lstr, u32 lpos, u32 lmax, Ptr<Object_08C74068_3> rstr, u32 rpos, u32 rmax)) {
     const u32 left = lstr->f0;
     Frame frame(game, 0x20u);
     const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});

@@ -26,7 +26,7 @@ void release_holder(Game &game, u32 holder) {
 
 } // namespace
 
-GT_FUNCTION(0x08887520u, func_08887520, Void, (Game &game, Ptr<Object_08887520> holder)) {
+GT_FUNCTION(0x08887520u, release_held_reference, Void, (Game &game, Ptr<Object_08887520> holder)) {
     GT_FRAME(0x10u);
     release_holder(game, holder);
 }

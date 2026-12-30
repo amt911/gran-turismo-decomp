@@ -60,10 +60,10 @@ using namespace structured;
 using namespace st_0896B750;
 
 // Calls 0x0896A35C(object, 0, 0, 0, &out) and stores out times the float argument at object+0xC0; sets flag bit 20 at +0xE0.
-GT_FUNCTION(0x0896B750u, func_0896B750, Word, (Game &game, Ptr<Object_0896B750> object, float factor)) {
+GT_FUNCTION(0x0896B750u, Class_08C8B5E0_set_relative_translation_y, Word, (Game &game, Ptr<Object_0896B750> object, float factor)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, &local_0);
+    get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, &local_0);
     const float scaled = psp_mul(local_0, factor);
     object->fE0 |= 0x00100000u;
     object->fC0 = scaled;
@@ -71,10 +71,10 @@ GT_FUNCTION(0x0896B750u, func_0896B750, Word, (Game &game, Ptr<Object_0896B750> 
 }
 
 // Gets a total from 0x0896A35C(object, 0, 0, &total, 0) and returns object+0xBC divided by it, or 0 unless it is positive.
-GT_FUNCTION(0x0896B97Cu, func_0896B97C, Float, (Game &game, Ptr<Object_0896B97C> object)) {
+GT_FUNCTION(0x0896B97Cu, Class_08C8B5E0_get_width_fraction, Float, (Game &game, Ptr<Object_0896B97C> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, &local_0, 0u);
+    get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, &local_0, 0u);
     const float total = local_0;
     float ratio = 0.0f;
     if (0.0f < total) ratio = object->fBC / total;
@@ -82,21 +82,21 @@ GT_FUNCTION(0x0896B97Cu, func_0896B97C, Float, (Game &game, Ptr<Object_0896B97C>
 }
 
 // Reads a byte from the stream (argument 1) and hands it to 0x0896A824 for the object (argument 0).
-GT_FUNCTION(0x08972420u, func_08972420, Void, (Game &game, u32 object, u32 stream)) {
+GT_FUNCTION(0x08972420u, Class_08C8B5E0_read_layout_and_flag_bits, Void, (Game &game, u32 object, u32 stream)) {
     Frame frame(game, 0x30u);
     const u32 value = read_stream_byte_563(game.rt, game.ctx, frame, stream);
-    func_0896A824(game, object, value);
+    Class_08C8B5E0_set_layout_and_flag_bits(game, object, value);
 }
 
 // Reads a byte from the stream (argument 1) and hands it to 0x08965DDC for the object (argument 0).
-GT_FUNCTION(0x08972AB0u, func_08972AB0, Word, (Game &game, Ptr<Object_08808D54> object, u32 stream)) {
+GT_FUNCTION(0x08972AB0u, Class_08C8B5E0_read_and_set_low_flag_bits, Word, (Game &game, Ptr<Object_08808D54> object, u32 stream)) {
     Frame frame(game, 0x30u);
     const u32 value = read_stream_byte_563(game.rt, game.ctx, frame, stream);
-    return func_08965DDC(game, object, value);
+    return set_low_flag_bits_2(game, object, value);
 }
 
 // Constructor: runs the base 0x08A76ACC on the object, sets its vtable, clears +0x18/+0x20/+0x24 and sets the byte +0x14.
-GT_FUNCTION(0x08973BE0u, func_08973BE0, Word, (Game &game, Ptr<mWatcher> object)) {
+GT_FUNCTION(0x08973BE0u, mWatcher_construct_2, Word, (Game &game, Ptr<mWatcher> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CBA718;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08974718u, func_08974718, Word, (Game &game, Ptr<mVectorInterpolat
 
 // Address of +0x20 in a 48-byte entry of the table at object+0xA8: entry +0xA4, counted from the end (virtual +0x1C8
 // gives the count) when the byte +0x8C is set.
-GT_FUNCTION(0x089749A4u, func_089749A4, Word, (Game &game, Ptr<mVectorInterpolator> object)) {
+GT_FUNCTION(0x089749A4u, get_current_start_value, Word, (Game &game, Ptr<mVectorInterpolator> object)) {
     GT_FRAME(0x10u);
     u32 index;
     if (object->f8C != 0u) {
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08974E9Cu, mVectorInterpolator_destroy, Word, (Game &game, Ptr<mVe
     func_08BE5BC0(game, pointer_cast<Object_08BE5BC0>(first), second, frame.at(0u));
     const Ptr<Object_08BE5A78_1> block = pointer_cast<Object_08BE5A78_1>(object->fA8.f0);
     if (block != 0u) gt_libc_free(game, block);
-    return func_089D8D30(game, pointer_cast<mInterpolator>(object));
+    return mInterpolator_destroy_2(game, pointer_cast<mInterpolator>(object));
 }
 
 // Passes the second argument on to the callback at object+0x1AC, when one is set.

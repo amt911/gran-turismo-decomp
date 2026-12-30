@@ -23,7 +23,7 @@ using namespace structured;
 
 // Counts the cells of the table's rows (second argument: result array or 0) that pass the two name filters (third and
 // fourth arguments); with a result, an entry is made for each such cell and the array of them is assigned to it.
-GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> table, u32 result, u32 want_named_word, u32 exclude_named_word)) {
+GT_FUNCTION(0x0881F5CCu, list_filtered_cars, Word, (Game &game, Ptr<Object_0881F5CC> table, u32 result, u32 want_named_word, u32 exclude_named_word)) {
     const u32 want_named = want_named_word & 0xFFu;
     const bool exclude_named = (exclude_named_word & 0xFFu) != 0u;
     GT_FRAME(0x60u);
@@ -51,14 +51,14 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> 
                 const u32 id = row_at->f0;
                 bool pass = true;
                 if (word(game, frame.at(0x24u)) != 0u) {
-                    const u32 name = func_0892C7C8(game, id, 0u);
-                    const u32 first_match = func_08937A60(game, text_08C98F20, name);
-                    const u32 second_match = func_08937A60(game, text_08C99284, name);
+                    const u32 name = get_record_byte_by_key(game, id, 0u);
+                    const u32 first_match = is_named_flag_set(game, text_08C98F20, name);
+                    const u32 second_match = is_named_flag_set(game, text_08C99284, name);
                     pass = first_match != 0u && second_match == 0u;
                 }
                 if (exclude_named) {
-                    const u32 name = func_0892C7C8(game, id, 0u);
-                    if (func_08937A60(game, text_08C98F20, name) != 0u) continue;
+                    const u32 name = get_record_byte_by_key(game, id, 0u);
+                    if (is_named_flag_set(game, text_08C98F20, name) != 0u) continue;
                 } else if (!pass) {
                     continue;
                 }
@@ -75,7 +75,7 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> 
                         const Ptr<Object_08B8A03C> entries = address_of(holder->f14);
                         const Ptr<Object_08B859C4_1> finish = entries->f4;
                         if (finish == entries->f8) {
-                            func_08B8A03C(game, entries, finish, entry);
+                            insert_into_holder_vector(game, entries, finish, entry);
                         } else if (finish != 0u) {
                             Holder_copy_3(game, finish, entry);
                             entries->f4 = entries->f4 + 4u;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> 
         const u32 size = static_cast<u32>(signed_of(finish - begin) >> 2);
         const u32 wanted = local_18;
         if (wanted < size) {
-            func_08B85798(game, pointer_cast<Object_089E8408_current>(entries), begin + wanted * 4u, finish);
+            erase_holder_range(game, pointer_cast<Object_089E8408_current>(entries), begin + wanted * 4u, finish);
         } else {
             func_08B85F30(game, pointer_cast<Object_089E8408_current>(entries), finish, wanted - size, &filler);
         }

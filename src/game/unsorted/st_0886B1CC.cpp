@@ -70,7 +70,7 @@ static void destroy_node_309(Game &game, u32 node, u32 own_vtable) {
 
 // (object, -, source): when the source's tag is 0x45534947, reads three values out of it through streams and hands them to
 // 0x0886B1AC(object, second, first, third). Returns 1 when the tag matched, else 0.
-GT_FUNCTION(0x0886B1CCu, func_0886B1CC, Word, (Game &game, Ptr<Object_0886AF24> object, u32, u32 source)) {
+GT_FUNCTION(0x0886B1CCu, handle_tagged_message, Word, (Game &game, Ptr<Object_0886AF24> object, u32, u32 source)) {
     GT_FRAME(0x30u);
     if (func_08AC2690(game, source) != 0x45534947u) {
         return 0u;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x0886B1CCu, func_0886B1CC, Word, (Game &game, Ptr<Object_0886AF24> 
 
 // Under the lock, advances the ring of four 12-byte queues at 0x08CE2E58 (index at +0x30): empties the next queue, calling
 // slot 4 of each node's object, then stores the new index and unlocks.
-GT_FUNCTION(0x0886B600u, func_0886B600, Void, (Game &game)) {
+GT_FUNCTION(0x0886B600u, flush_next_deferred_queue, Void, (Game &game)) {
     const u32 lock = &g_08CE2E30;
     const Ptr<Object_0886B600_queues> queues = pointer_cast<Object_0886B600_queues>(&g_08CE2E58);
     {
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0886B600u, func_0886B600, Void, (Game &game)) {
         const Ptr<Object_0886B600_queue> queue = address_of(queues->f0[next]);
         for (Ptr<Object_0886B600_node> node = queue->f4; node != 0u; node = queue->f4) {
             const u32 object = node->f0;
-            func_08B1FC48(game, pointer_cast<Object_08B1FC48>(queue), pointer_cast<Object_08B1FC48_1>(node));
+            remove_node(game, pointer_cast<Object_08B1FC48>(queue), pointer_cast<Object_08B1FC48_1>(node));
             if (object != 0u) call_virtual(game, object, 4u, {object});
         }
         const s32 index = signed_of(queues->f30 + 1u) % 4;
@@ -121,9 +121,9 @@ GT_FUNCTION(0x0886BC7Cu, func_0886BC7C, Word, (Game &game, Ptr<Object_0886B1A0> 
         count = signed_of(func_0886B2E0(game, pointer_cast<Object_0886B2E0>(object)));
         if (count > 0) {
             for (s32 index = 0; index != count; ++index) {
-                const u32 item = func_0886BC5C(game, pointer_cast<Object_0886BC5C>(object), static_cast<u32>(index));
+                const u32 item = get_node_value_at_index_2(game, pointer_cast<Object_0886BC5C>(object), static_cast<u32>(index));
                 if (item == 0u) continue;
-                const u32 part = func_0886A9A0(game, item, 5u);
+                const u32 part = get_child(game, item, 5u);
                 if (part != 0u) func_0886F89C(game);
             }
         }
@@ -137,7 +137,7 @@ GT_FUNCTION(0x0886BC7Cu, func_0886BC7C, Word, (Game &game, Ptr<Object_0886B1A0> 
 
 // (list owner, name): walks the list at owner[1][1] (node: object, -, next) and removes with 0x0886AB7C every object, or, when a
 // name is given, only those whose name (virtual +0xC) 0x08B7B8C4 reports equal (answer 0). Returns 0.
-GT_FUNCTION(0x0886BF44u, func_0886BF44, Void, (Game &game, Ptr<Object_0886AF24> owner, Ptr<u8> name)) {
+GT_FUNCTION(0x0886BF44u, remove_objects_by_name, Void, (Game &game, Ptr<Object_0886AF24> owner, Ptr<u8> name)) {
     GT_FRAME(0x10u);
     Ptr<Object_0886BF44_next> node = pointer_cast<Object_0886BF44_next>(owner->f4->f4);
     while (node != 0u) {
@@ -146,36 +146,36 @@ GT_FUNCTION(0x0886BF44u, func_0886BF44, Void, (Game &game, Ptr<Object_0886AF24> 
         bool remove = true;
         if (name != 0u) {
             const Ptr<u8> own_name = call_virtual(game, object, 0xCu, {object}).v0;
-            remove = static_cast<u32>(func_08B7B8C4(game, own_name, name)) == 0u;
+            remove = static_cast<u32>(libc_strcasecmp(game, own_name, name)) == 0u;
         }
-        if (remove) func_0886AB7C(game, object);
+        if (remove) shut_down_2(game, object);
         node = next;
     }
 }
 
 // (object, a1, node): unless 0x0886B1CC handles the node, applies it by tag: 'LITD' / 'LITS' / 'LITV' / 'LITA' read a selector and
 // three floats and pass them on for the data after 0x0886AFA8's answer; 'ANIM' runs on the object's part 5.
-GT_FUNCTION(0x0886E0E0u, func_0886E0E0, Void, (Game &game, Ptr<Object_0886DE00> object, u32 context, u32 node)) {
+GT_FUNCTION(0x0886E0E0u, Class_08CBF770_apply_tagged_chunk, Void, (Game &game, Ptr<Object_0886DE00> object, u32 context, u32 node)) {
     GT_FRAME(0xB0u);
-    if (func_0886B1CC(game, object->f1C, context, node) != 0u) return;
+    if (handle_tagged_message(game, object->f1C, context, node) != 0u) return;
     const u32 target = func_0886AFA8(game, pointer_cast<Object_0886AFA8>(object->f1C)) + 4u;
     put(game, frame.at(0x4Cu), 0u);
     const u32 tag = func_08AC2690(game, node);
     const u32 values = frame.at(0x40u);
     if (tag == 0x4C495444u) {  // LITD
-        if (read_children_309(game.rt, game.ctx, node, frame.at(0x1Cu), values) == 0u) func_0887CAA0(game, target, values);
+        if (read_children_309(game.rt, game.ctx, node, frame.at(0x1Cu), values) == 0u) set_second_four_floats(game, target, values);
     } else if (tag > 0x4C495444u) {
         if (tag == 0x4C495453u) {  // LITS
-            if (read_children_309(game.rt, game.ctx, node, frame.at(0x2Cu), values) == 0u) func_0887CAC8(game, target, values);
+            if (read_children_309(game.rt, game.ctx, node, frame.at(0x2Cu), values) == 0u) set_third_four_words(game, target, values);
         } else if (tag == 0x4C495456u) {  // LITV
             if (read_children_309(game.rt, game.ctx, node, frame.at(0x3Cu), values) == 0u) {
-                func_0887CA78(game, target, values);
+                copy_three_words_to_member(game, target, values);
             } else {
                 func_0887C930(game);
             }
         }
     } else if (tag == 0x414E494Du) {  // ANIM
-        const u32 part = func_0886A9A0(game, pointer_cast<Object_0886A9A0>(object), 5u);
+        const u32 part = get_child(game, pointer_cast<Object_0886A9A0>(object), 5u);
         if (part == 0u) return;
         GT_LOCAL(u32, settings, 0x50u);
         const u32 flags = with_bit_field(settings, 2u, 5u, 3u);
@@ -189,12 +189,12 @@ GT_FUNCTION(0x0886E0E0u, func_0886E0E0, Void, (Game &game, Ptr<Object_0886DE00> 
 
 // (owner, flag, object): after 0x0886A8B8, unless the flag is set, drops the child at owner[0x70][0x78] and, given an object, puts
 // the one its virtual +0x18 makes there and binds it to the owner.
-GT_FUNCTION(0x0886E9FCu, func_0886E9FC, Word, (Game &game, Ptr<Object_0886E980> owner, u32 flag, u32 object)) {
+GT_FUNCTION(0x0886E9FCu, Class_08CBF7D8_set_value_and_replace_child, Word, (Game &game, Ptr<Object_0886E980> owner, u32 flag, u32 object)) {
     u32 bound;
     u32 vtable;
     {
         GT_FRAME(0x10u);
-        Ptr<Object_08872150> result = func_0886A8B8(game, pointer_cast<Object_0886A8B8>(owner), flag, object);
+        Ptr<Object_08872150> result = set_value_and_notify_children(game, pointer_cast<Object_0886A8B8>(owner), flag, object);
         if (flag != 0u) return result;
         const Ptr<Object_08872150> old_child = owner->f70->f78;
         result = old_child;
@@ -214,7 +214,7 @@ GT_FUNCTION(0x0886E9FCu, func_0886E9FC, Word, (Game &game, Ptr<Object_0886E980> 
             return holder;
         }
         const u32 attach = word(game, bits(child->f0.x) + 8u);
-        const u32 argument_12 = func_0887BD94(game, 0x12u);
+        const u32 argument_12 = get_offset_table_value(game, 0x12u);
         call_pointer(game, attach, {child, argument_12});
         const Ptr<Object_08872150> attached = owner->f70->f78;
         call_virtual(game, attached, 0x14u, {attached, owner});

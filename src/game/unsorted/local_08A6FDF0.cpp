@@ -65,7 +65,7 @@ u32 escape_string(Game &game, u32 out, u32 object, const EscapeStrings &strings)
 
 } // namespace
 
-GT_FUNCTION(0x08A6FDF0u, func_08A6FDF0, Word, (Game &game, Ptr<hString> out, u32 object)) {
+GT_FUNCTION(0x08A6FDF0u, hString_escape_string, Word, (Game &game, Ptr<hString> out, u32 object)) {
     return escape_string(game, out, object, {data_08CB08BC, {text_08CB08C0, text_08CB08C4, text_08CB08D4, text_08CB08CC, text_08CB08D8, text_08CB08C8, text_08CB08D0}, text_08CB08DC});
 }
 

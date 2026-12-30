@@ -28,14 +28,14 @@ using namespace st_08AED688;
 
 // Reads `length` bytes at `offset` of the file in *handle_slot into `buffer`, retrying (and reopening the file `path` when the drive
 // allows it) until all of it arrives or *stop turns non-zero.
-GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, Ptr<Object_08838DA8_1> path, Ptr<Object_08AEE934_1> handle_slot, Ptr<u32> offset, u32 buffer, u32 length, Ptr<Object_08AEE6E0> stop)) {
+GT_FUNCTION(0x08AEE934u, read_file_with_retry_2, Void, (Game &game, Ptr<Object_08838DA8_1> path, Ptr<Object_08AEE934_1> handle_slot, Ptr<u32> offset, u32 buffer, u32 length, Ptr<Object_08AEE6E0> stop)) {
     GT_FRAME(0x40u);
     const bool has_data = signed_of(length) > 0;
     if (stop->f0 != 0u) return;
     put(game, frame.at(4u), has_data ? 1u : 0u);
     for (;;) {
-        if (func_08AEE5A0(game, path) != 0u) {
-            const u32 answer = func_08AEE608(game);
+        if (matches_six_byte_prefix(game, path) != 0u) {
+            const u32 answer = wait_for_disc_ready(game);
             if (answer == 0u) return;
         }
         const u32 handle = handle_slot->f0;
@@ -62,23 +62,23 @@ GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, Ptr<Object_08838DA8_1
         }
         if (moved == length) return;
         if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xC28u, text_08C92524, path, moved);
+            log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0xC28u, text_08C92524, path, moved);
         }
         bool reopened = false;
         if (signed_of(moved) < 0) {
-            if (func_08AEE5C8(game, path) != 0u) {
+            if (matches_four_byte_prefix(game, path) != 0u) {
                 func_08AEE8C0(game, path, handle_slot->f0);
                 platform::delay_thread(game, 10000u);
                 const u32 old_handle = handle_slot->f0;
                 handle_slot->f0 = 0xFFFFFFFFu;
-                func_08AEE744(game, path, address_of(handle_slot->f0), frame.at(0u), stop);
+                open_file_with_retry(game, path, address_of(handle_slot->f0), frame.at(0u), stop);
                 if ((g_08CDFB3C->f0 & 4u) != 0u) {
-                    func_08AD8464(game, text_08C92510, old_handle, u32(handle_slot->f0));
+                    print_formatted_message(game, text_08C92510, old_handle, u32(handle_slot->f0));
                 }
                 reopened = true;
             }
         }
-        if (!reopened) func_08AEE6E0(game, stop);
+        if (!reopened) wait_for_nonzero_word(game, stop);
         const u32 stop_now = stop->f0;
         if (stop_now != 0u) return;
     }
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, Ptr<Object_08838DA8_1
 // allocates the block kept at 0x08D42010, the two list heads at 0x08D42018/0x08D42028 are initialised and filled by
 // 0x08AD8C18, and the handles from platform::create_semaphore / platform::create_event_flag go to 0x08D42008/0x08D4200C. Returns 1, or on any failure
 // calls 0x08AEFF5C (after logging through 0x08AD83B8 when bit 0 of 0x08CDFB3C is set) and returns 0.
-GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, Ptr<s8> cursor)) {
+GT_FUNCTION(0x08AEFE28u, initialize_channels, Word, (Game &game, Ptr<s8> cursor)) {
     constexpr u32 kCount = &g_08D42014;
     constexpr u32 kBlock = &g_08D42010;
     constexpr u32 kFirstHandle = &g_08D42008;
@@ -97,11 +97,11 @@ GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, Ptr<s8> cursor)) {
     constexpr u32 kSecondHead = &g_08D42028;
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    func_08AD8960(game, cursor, text_08C925D4, kCount, 2u);
-    const u32 block = func_08AD84B4(game, word(game, kCount) * 0x40u, 1u);
+    get_string_or_default_3(game, cursor, text_08C925D4, kCount, 2u);
+    const u32 block = allocate_aligned_block_2(game, word(game, kCount) * 0x40u, 1u);
     put(game, kBlock, block);
     if (block == 0u) {
-        func_08AEFF5C(game);
+        shut_down_channels(game);
         return 0u;
     }
     const u32 count = word(game, kCount);
@@ -113,19 +113,19 @@ GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, Ptr<s8> cursor)) {
     put(game, kFirstHead + 0xCu, 0u);
     put(game, kSecondHead + 4u, kSecondHead);
     put(game, kFirstHead, kFirstHead);
-    func_08AD8C18(game, kSecondHead, block, count, 0x40u);
+    append_nodes_to_list(game, kSecondHead, block, count, 0x40u);
     const s32 first = platform::create_semaphore(game, text_08C925E4, 0u, 1, 1, 0u);
     put(game, kFirstHandle, first);
     if (first < 0) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u) func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xF3Bu, text_08C925FC);
-        func_08AEFF5C(game);
+        if ((g_08CDFB3C->f0 & 1u) != 0u) log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0xF3Bu, text_08C925FC);
+        shut_down_channels(game);
         return 0u;
     }
     const s32 second = platform::create_event_flag(game, text_08C925F0, 0x200u, 0u, 0u);
     put(game, kSecondHandle, second);
     if (second < 0) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u) func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xF3Bu, text_08C925FC);
-        func_08AEFF5C(game);
+        if ((g_08CDFB3C->f0 & 1u) != 0u) log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0xF3Bu, text_08C925FC);
+        shut_down_channels(game);
         return 0u;
     }
     return 1u;

@@ -46,7 +46,7 @@ u32 ptmf_chain(Game &game, u32 self, u32 base, u32 flag_word, u32 first, u32 sec
 
 // guarded_init() with the member's guard, instance, factory and table: once (the guard byte clear and
 // cxa_guard_acquire(&guard) granting it): o = instance(), o->+8 = table, o->+0x2C = factory(), o->+0x30 = 0,
-// func_08B18DFC(instance()), then cxa_guard_release(&guard) (tail call).
+// append_to_global_list(instance()), then cxa_guard_release(&guard) (tail call).
 void guarded_init(Game &game, u32 guard, u32 instance, u32 factory, u32 table) {
     u32 guard_value = 0u;
     GT_FRAME(0x10u);
@@ -60,7 +60,7 @@ void guarded_init(Game &game, u32 guard, u32 instance, u32 factory, u32 table) {
     put(game, object + 0x2Cu, made);
     put(game, object + 0x30u, 0u);
     const u32 again = call_address(game, instance, {}).v0;
-    func_08B18DFC(game, again);
+    append_to_global_list(game, again);
     frame.close();
     cxa_guard_release(game, guard);
 }
@@ -68,7 +68,7 @@ void guarded_init(Game &game, u32 guard, u32 instance, u32 factory, u32 table) {
 } // namespace
 
 // Batch 154 rows (tools.family_rows).
-GT_FUNCTION(0x08B8CC60u, func_08B8CC60, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08B8CC60u, Class_08CBE9C8_call_chained_member_functions_2, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
@@ -133,63 +133,63 @@ GT_FUNCTION(0x08BC61BCu, func_08BC61BC, Void, (Game &game)) {
 }
 
 // Templates of their families (pending members; the other members are the batch 154 rows below).
-GT_FUNCTION(0x08BEB47Cu, func_08BEB47C, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08BEB47Cu, Class_08CCDC90_call_member_chain_with_flag, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08BEE1E4u, func_08BEE1E4, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08BEE1E4u, Class_08CCE0B0_call_member_chain_2, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08BF2BC0u, func_08BF2BC0, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08BF2BC0u, Class_08CCE330_call_member_chain_with_flag, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08BF40F0u, func_08BF40F0, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08BF40F0u, Class_08CCE698_call_member_chain, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08BF67ACu, func_08BF67AC, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08BF67ACu, Class_08CCE880_call_member_pointer_chain, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08BFC02Cu, func_08BFC02C, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08BFC02Cu, Class_08CCEC90_call_member_chain_2, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08BFDBD4u, func_08BFDBD4, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08BFDBD4u, Class_08CCEE38_call_chained_members_2, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08BFF4E0u, func_08BFF4E0, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08BFF4E0u, Class_08CCEF68_call_chained_members_2, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08C004ACu, func_08C004AC, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08C004ACu, Class_08CCF0C8_run_member_pointer_chain, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08C03FE4u, func_08C03FE4, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08C03FE4u, Class_08CCF368_call_member_chain_with_flag, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08C05D14u, func_08C05D14, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08C05D14u, Class_08CCF4F0_call_member_pointer_chain, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08C07AB8u, func_08C07AB8, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08C07AB8u, Class_08CCF6A0_call_member_pointer_chain, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08C0A5A8u, func_08C0A5A8, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08C0A5A8u, Class_08CCF958_call_member_chain_with_flag, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08C0BD68u, func_08C0BD68, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08C0BD68u, Class_08CCFC00_call_member_chain_with_flag, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08C15454u, func_08C15454, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
+GT_FUNCTION(0x08C15454u, Class_08CD0350_call_chained_member_pointers, Word, (Game &game, u32 self, u32 base, u32 flag_word)) {
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 

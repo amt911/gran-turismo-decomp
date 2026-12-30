@@ -100,7 +100,7 @@ using namespace st_08C6F458;
 // Has 0x08B78850 fill the buffer a1 (limit word at a0+0x20, a2 passed on); keeps the last byte written at a0+0x24 (-1 if none). Returns the count.
 GT_FUNCTION(0x08C6F458u, StdioSyncFilebuf_xsgetn, Word, (Game &game, Ptr<Object_08C6F458> self, u32 buffer, u32 a2)) {
     GT_FRAME(0x10u);
-    const u32 count = func_08B78850(game, buffer, 1u, a2, self->f20);
+    const u32 count = read_stream_blocks(game, buffer, 1u, a2, self->f20);
     if (signed_of(count) > 0) {
         self->f24 = u8_at(game, buffer + count - 1u);
     } else {
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08C72FC4u, Streambuf_uflow, Word, (Game &game, Ptr<Object_08C72FC4
 }
 
 // Skips one byte of the stream buffer a0 (cursor +8, end +0xC; virtual +0x28 when empty) and peeks the next (virtual +0x24 when empty).
-GT_FUNCTION(0x08C733ECu, func_08C733EC, Word, (Game &game, Ptr<Object_08C733EC> self)) {
+GT_FUNCTION(0x08C733ECu, advance_and_peek_byte, Word, (Game &game, Ptr<Object_08C733EC> self)) {
     u32 underflow = 0u;
     {
         GT_FRAME(0x10u);

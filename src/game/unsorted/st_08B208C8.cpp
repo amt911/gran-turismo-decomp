@@ -17,7 +17,7 @@ namespace gt::game {
 using namespace structured;
 
 // Counts the entries of an 8-byte-stride list: the word at +4 of each entry, up to the first that is zero.
-GT_FUNCTION(0x08B208C8u, func_08B208C8, Word, (Game &game, Ptr<Object_08B208C8> value)) {
+GT_FUNCTION(0x08B208C8u, count_entries_until_null, Word, (Game &game, Ptr<Object_08B208C8> value)) {
     u32 count = 0u;
     for (Ptr<Object_08B208C8> entry = value; entry->f4 != 0u; ++entry) ++count;
     return count;
@@ -44,34 +44,34 @@ GT_FUNCTION(0x08B209C4u, func_08B209C4, Void, (Game &game, Ptr<Object_08B209C4> 
 
 // Calls 0x08B212D8 with (1u, 0xFFFF).
 GT_FUNCTION(0x08B21394u, func_08B21394, Word, (Game &game)) {
-    return func_08B212D8(game, 1u, 0xFFFFu);
+    return construct_or_destroy_static_objects(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08B212D8 with (0u, 0xFFFF).
 GT_FUNCTION(0x08B213A0u, func_08B213A0, Word, (Game &game)) {
-    return func_08B212D8(game, 0u, 0xFFFFu);
+    return construct_or_destroy_static_objects(game, 0u, 0xFFFFu);
 }
 
 // Calls 0x08B21B10 with (1u, 0xFFFF).
 GT_FUNCTION(0x08B21B74u, func_08B21B74, Word, (Game &game)) {
-    return func_08B21B10(game, 1u, 0xFFFFu);
+    return construct_or_destroy_default_packet(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08B21B10 with (0u, 0xFFFF).
 GT_FUNCTION(0x08B21B80u, func_08B21B80, Word, (Game &game)) {
-    return func_08B21B10(game, 0u, 0xFFFFu);
+    return construct_or_destroy_default_packet(game, 0u, 0xFFFFu);
 }
 
 // a0 is an object, a1 is passed to 0x08B21410. False unless bit 0 of the half at +2 of (a0+0x60)+0xF4 is set; then
 // compares the low bytes 0x08B21410 gives for that block and for (a0+0x5C)+0xF4: true when first & (first ^ second).
-GT_FUNCTION(0x08B2213Cu, func_08B2213C, Word, (Game &game, Ptr<Object_08865F04_1> object, u32 key)) {
+GT_FUNCTION(0x08B2213Cu, is_bit_in_second_only, Word, (Game &game, Ptr<Object_08865F04_1> object, u32 key)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B2213C_block> block = object->f60->fF4;
     bool result = false;
     if ((block->f2 & 1u) != 0u) {
-        const u32 first = func_08B21410(game, pointer_cast<Object_08B21410>(block), key) & 0xFFu;
+        const u32 first = is_bit_set_2(game, pointer_cast<Object_08B21410>(block), key) & 0xFFu;
         const u32 other = object->f5C->fF4;
-        const u32 second = func_08B21410(game, other, key) & 0xFFu;
+        const u32 second = is_bit_set_2(game, other, key) & 0xFFu;
         result = (first & (first ^ second)) != 0u;
     }
     return result ? 1u : 0u;
@@ -92,19 +92,19 @@ GT_FUNCTION(0x08B23D68u, Class_08CD95E0_destroy, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CD95E0;
-        func_08B1FA64(game, &g_08D68C8C, object + 0x2Cu);
+        remove_node_locked(game, &g_08D68C8C, object + 0x2Cu);
     }
     return LightMutex_delete_mutex(game, object + 4u);
 }
 
 // Calls 0x08B23F3C with (0u, 0xFFFF).
 GT_FUNCTION(0x08B23F88u, func_08B23F88, Word, (Game &game)) {
-    return func_08B23F3C(game, 0u, 0xFFFFu);
+    return construct_or_destroy_static_list_2(game, 0u, 0xFFFFu);
 }
 
 // Calls 0x08B23F3C with (1u, 0xFFFF).
 GT_FUNCTION(0x08B23F94u, func_08B23F94, Word, (Game &game)) {
-    return func_08B23F3C(game, 1u, 0xFFFFu);
+    return construct_or_destroy_static_list_2(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

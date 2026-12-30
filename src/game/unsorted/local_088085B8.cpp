@@ -39,7 +39,7 @@ u32 send_value_636(Game &game, u32 handle, u32 value) {
 } // namespace
 
 // Builds a temporary from the 64-bit value of *a1, makes the a0 result from it and releases it.
-GT_FUNCTION(0x088085B8u, func_088085B8, Word, (Game &game, u32 self, Ptr<Object_088085B8_1> source)) {
+GT_FUNCTION(0x088085B8u, make_long_object_2, Word, (Game &game, u32 self, Ptr<Object_088085B8_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u64 value = func_08931014(game, source->f0);
@@ -49,11 +49,11 @@ GT_FUNCTION(0x088085B8u, func_088085B8, Word, (Game &game, u32 self, Ptr<Object_
     return self;
 }
 
-// func_088085B8 with other constants:
-GT_FUNCTION(0x08808640u, func_08808640, Word, (Game &game, u32 self, Ptr<Object_08808640_1> source)) {
+// make_long_object_2 with other constants:
+GT_FUNCTION(0x08808640u, make_long_from_name, Word, (Game &game, u32 self, Ptr<Object_08808640_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u64 value = func_08930170(game, source->f0);
+    const u64 value = find_value_with_fallback(game, source->f0);
     adhoc_new_long_object(game, &local_0, source, static_cast<u32>(value), static_cast<u32>(value >> 32));
     Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -81,58 +81,58 @@ GT_FUNCTION(0x0884BA94u, MRaceParameter_getHashCode, Word, (Game &game, u32 dest
 
 // Element of the array at word(self + entry) with index word(self + 0x178) << 2 (entry = self + 12 * count + 0x160),
 // after 0x089CE170: word(word(entry) + (result << 2)).
-GT_FUNCTION(0x089CE1F4u, func_089CE1F4, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 index)) {
+GT_FUNCTION(0x089CE1F4u, get_active_array_element, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 index)) {
     GT_FRAME(0x10u);
     const u32 count = self->fF0.f88;
     const Ptr<Object_089CE1F4_entry> entry = self + ((count << 4) - (count << 2) + 0x160u);
     low_word_before(game, count << 2);
-    const u32 result = func_089CE170(game, self, static_cast<s32>(index));
+    const u32 result = normalize_entry_index(game, self, static_cast<s32>(index));
     const Ptr<Object_089CE1F4_table> table = entry->f0 + (result << 2);
     return table->f0;
 }
 
 // Same as 089CE1F4 (a second registration of the same body).
-GT_FUNCTION(0x089CEFE8u, func_089CEFE8, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 index)) {
+GT_FUNCTION(0x089CEFE8u, get_active_array_element_copy, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 index)) {
     GT_FRAME(0x10u);
     const u32 count = self->fF0.f88;
     const Ptr<Object_089CEFE8_entry> entry = self + ((count << 4) - (count << 2) + 0x160u);
     low_word_before(game, count << 2);
-    const u32 result = func_089CE170(game, self, static_cast<s32>(index));
+    const u32 result = normalize_entry_index(game, self, static_cast<s32>(index));
     const Ptr<Object_089CEFE8_table> table = entry->f0 + (result << 2);
     return table->f0;
 }
 
 // Clears the object's byte at +0xAC and its words +4..+0x28, resets it through 0x08B08450, and returns 1.
-GT_FUNCTION(0x08B084A8u, func_08B084A8, Word, (Game &game, Ptr<Object_08B08450> self)) {
+GT_FUNCTION(0x08B084A8u, reset_and_clear_handlers, Word, (Game &game, Ptr<Object_08B08450> self)) {
     GT_FRAME(0x10u);
     self->fAC = 0u;
     for (u32 offset = 4u; offset < 0x2Cu; offset += 4u) put(game, self + offset, 0u);
-    func_08B08450(game, self);
+    clear_all_handlers(game, self);
     return 1u;
 }
 
 // Sends the value 1 to the handle a0 (request 0x03416102); a failure sets the state 0x08D68CF8 to 7.
-GT_FUNCTION(0x08B2D78Cu, func_08B2D78C, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x08B2D78Cu, send_value_one, Word, (Game &game, u32 handle)) {
     return send_value_636(game, handle, 1u);
 }
 
 // Sends the value 2 to the handle a0 (request 0x03416102); a failure sets the state 0x08D68CF8 to 7.
-GT_FUNCTION(0x08B2D7D8u, func_08B2D7D8, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x08B2D7D8u, send_value_two, Word, (Game &game, u32 handle)) {
     return send_value_636(game, handle, 2u);
 }
 
 // Looks up the source object's key in the self list and applies handler to the matching entry; returns 1 on match, 0 otherwise.
-GT_FUNCTION(0x08B40F28u, func_08B40F28, Word, (Game &game, Ptr<Object_08B40F28> self, Ptr<Object_08B3E788> handler)) {
+GT_FUNCTION(0x08B40F28u, copy_record_matching_key, Word, (Game &game, Ptr<Object_08B40F28> self, Ptr<Object_08B3E788> handler)) {
     GT_FRAME(0x20u);
     const u32 source = self->fB0;
     const GuestResult key = call_virtual(game, source, 0x3Cu, {source});
     const u32 key_low = key.v0;
     const u32 key_high = key.v1;
-    Ptr<Object_08B40F28_node> node = func_08B3F360(game, address_of(self->f8DC));
+    Ptr<Object_08B40F28_node> node = get_first_occupied_head(game, address_of(self->f8DC));
     while (node != 0u) {
         const Ptr<Object_08B40F28_entry> entry = node->f0;
         if (entry->f38 == key_low && entry->f3C == key_high) {
-            func_08B3E7FC(game, handler, pointer_cast<Object_08B3E7FC_1>(entry));
+            copy_record_fields(game, handler, pointer_cast<Object_08B3E7FC_1>(entry));
             return 1u;
         }
         node = node->f8;

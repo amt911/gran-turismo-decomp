@@ -23,7 +23,7 @@ float psp_div(float a, float b) {
 
 } // namespace
 
-GT_FUNCTION(0x08B07ACCu, func_08B07ACC, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<Object_08AFD994_1> record, Ptr<s16> list, float scale_divisor)) {
+GT_FUNCTION(0x08B07ACCu, build_and_solve_constraints, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<Object_08AFD994_1> record, Ptr<s16> list, float scale_divisor)) {
     float saved_float_high = 0.0f;
     float saved_float_low = 0.0f;
     GT_FRAME(0xF0u);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B07ACCu, func_08B07ACC, Void, (Game &game, Ptr<Object_089AFA10_2
         if (first_child >= 0) {
             entry->fE2 &= ~4u;
             const u32 magic = ((static_cast<u32>(signed_of((entry - record->f0.f0)) >> 4)) * 0xEEEEEEEFu);
-            u32 writer = func_08B05788(game, self, entry, magic);
+            u32 writer = get_or_assign_index(game, self, entry, magic);
             Ptr<Object_08C49B00_1> node = bits(record->f0.f44) + (static_cast<u32>(first_child) << 3);
             {
                 const u32 stale = local_20;  // read before anything of this function writes it
@@ -128,18 +128,18 @@ GT_FUNCTION(0x08B07ACCu, func_08B07ACC, Void, (Game &game, Ptr<Object_089AFA10_2
                     u32 result;
                     if (target >= 0) {
                         const Ptr<Object_08AFD524> item = record->f0.f0 + static_cast<u32>(target) * 0xF0u;
-                        const u32 previous = func_08B05788(game, self, item, static_cast<u32>(target));
+                        const u32 previous = get_or_assign_index(game, self, item, static_cast<u32>(target));
                         if (kind == 4u) {
-                            result = func_08B06C10(game, accumulator, element_base, element, entry, item, writer, previous, step, self->f54);
+                            result = build_two_body_axis_constraints(game, accumulator, element_base, element, entry, item, writer, previous, step, self->f54);
                         } else if (kind == 5u) {
-                            result = func_08B07048(game, accumulator, element_base, element, entry, item, writer, previous, step, self->f54);
+                            result = append_shape_constraint_records(game, accumulator, element_base, element, entry, item, writer, previous, step, self->f54);
                         } else {
-                            result = func_08B07630(game, accumulator, element_base, element, entry, item, writer, previous, self->f3C, step, self->f50);
+                            result = build_two_body_constraints(game, accumulator, element_base, element, entry, item, writer, previous, self->f3C, step, self->f50);
                         }
                     } else if (kind == 4u) {
-                        result = func_08B063FC(game, accumulator, element_base, element, entry, writer, step, self->f54);
+                        result = build_one_body_axis_constraints(game, accumulator, element_base, element, entry, writer, step, self->f54);
                     } else {
-                        result = func_08B066B8(game, accumulator, element_base, element, entry, writer, self->f3C, step, self->f50);
+                        result = build_one_body_constraints(game, accumulator, element_base, element, entry, writer, self->f3C, step, self->f50);
                     }
                     exported->f2 = result;
                     exported->f0 = ((static_cast<u32>(signed_of((element - record->f60.f0)) >> 2)) * 0x3CF3CF3Du);
@@ -150,14 +150,14 @@ GT_FUNCTION(0x08B07ACCu, func_08B07ACC, Void, (Game &game, Ptr<Object_089AFA10_2
                     self->f3C = static_cast<u32>(accumulated);
                     if (!(accumulated < limit) ||
                         !(signed_of(self->f34) < signed_of(self->f30))) {
-                        func_08B05D24(game, self, record, scale);
+                        solve_and_apply_constraints(game, self, record, scale);
                         element_base = self->fC;
                         exported = self->f18;
                         self->f34 = 0u;
                         self->f38 = 0u;
                         self->f3C = 0u;
                         accumulator = self->f0;
-                        writer = func_08B05788(game, self, entry, magic);
+                        writer = get_or_assign_index(game, self, entry, magic);
                     }
                     const s32 next_element = s16_at(game, element + 0x52u);
                     element = next_element < 0 ? 0u : record->f60.f0 + static_cast<u32>(next_element) * 84u;
@@ -167,10 +167,10 @@ GT_FUNCTION(0x08B07ACCu, func_08B07ACC, Void, (Game &game, Ptr<Object_089AFA10_2
             }
         }
         put(game, frame.at(0x6Cu), entry);  // the delay slot's store, before the call
-        const u32 next = static_cast<u32>(static_cast<s32>(static_cast<s16>(func_08C46D74(game, entry, frame.at(0x60u), self))));
+        const u32 next = static_cast<u32>(static_cast<s32>(static_cast<s16>(forward_variadic_call(game, entry, frame.at(0x60u), self))));
         entry = signed_of(next) < 0 ? 0u : record->f0.f0 + next * 0xF0u;
     }
-    func_08B05D24(game, self, record, scale);
+    solve_and_apply_constraints(game, self, record, scale);
 }
 
 } // namespace gt::game

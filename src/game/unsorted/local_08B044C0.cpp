@@ -20,7 +20,7 @@ u32 entry_at(Runtime &rt, u32 container, s32 index) {
 
 } // namespace
 
-GT_FUNCTION(0x08B044C0u, func_08B044C0, Void, (Game &game, Ptr<Object_08AFD994_1> self, float dt)) {
+GT_FUNCTION(0x08B044C0u, step_body_simulation, Void, (Game &game, Ptr<Object_08AFD994_1> self, float dt)) {
     const Ptr<Object_08C48120_1> view = self + 0x1Cu;
     GT_FRAME(0x80u);
 
@@ -31,21 +31,21 @@ GT_FUNCTION(0x08B044C0u, func_08B044C0, Void, (Game &game, Ptr<Object_08AFD994_1
     while (entry != 0u) {
         const u32 flags = Ptr<Object_08AFF62C>(entry)->fE2;
         if ((flags & 0x4u) == 0u && (flags & 0x80u) == 0u && (flags & 0x100u) == 0u)
-            func_08AFF62C(game, entry, self + 0xB4u, dt);
+            integrate_forces(game, entry, self + 0xB4u, dt);
         entry = entry_at(game, container, Ptr<Object_08AFF62C>(entry)->fE8);
     }
 
-    func_08B04000(game, self);
-    func_08B03F10(game, self, dt);
+    update_element_collisions(game, self);
+    solve_record_chain_constraints(game, self, dt);
 
     container = view->f8;
     entry = entry_at(game, container, view->f0);
     while (entry != 0u) {
         const u32 flags = Ptr<Object_08AFD67C>(entry)->fE2;
         if ((flags & 0x4u) == 0u && (flags & 0x80u) == 0u) {
-            func_08B00220(game, entry, dt);
+            advance_motion_step(game, entry, dt);
             const Ptr<Object_08B03BD0_first> first = self->f0.f38;
-            if (first != self->f0.f3C) (void)func_08AFD748(game, entry, first->f0);
+            if (first != self->f0.f3C) (void)update_downward_query(game, entry, first->f0);
         }
         entry = entry_at(game, container, Ptr<Object_08AFD67C>(entry)->fE8);
     }

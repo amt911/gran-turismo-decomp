@@ -43,7 +43,7 @@ void move_temporary(Game &game, u32 target, u32 temporary) {
 // Runs a binary operation of kind holder->+0->+8 on the operands arg->+0 and arg->+4, writing to out; mode selects the form.
 // The method is looked up in the operand's table chain. Without both operands, kinds 4 / 0xD give a boolean (== / !=).
 // Returns 1 when something was done, else 0.
-GT_FUNCTION(0x08A7858Cu, func_08A7858C, Word, (Game &game, u32 out, Ptr<u32> holder, u32 mode, Ptr<Object_08A7858C_3> arg)) {
+GT_FUNCTION(0x08A7858Cu, apply_binary_operator, Word, (Game &game, u32 out, Ptr<u32> holder, u32 mode, Ptr<Object_08A7858C_3> arg)) {
     GT_FRAME(0x50u);
     const u32 kind = word(game, *holder + 8u);
     if (mode == 1u) {

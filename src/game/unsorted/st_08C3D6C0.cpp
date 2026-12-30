@@ -83,23 +83,23 @@ static u32 run_entry_670(Game &game, u32 object, u32 second, u32 index, u32 owne
 }
 
 // Virtual call (+0x18) on the object in a1, if any.
-GT_FUNCTION(0x08C3D6C0u, func_08C3D6C0, Void, (Game &game, Ptr<u32>, u32 object)) {
+GT_FUNCTION(0x08C3D6C0u, Class_08CD69E8_call_object_virtual_method, Void, (Game &game, Ptr<u32>, u32 object)) {
     call_method_18_670(game, object);
 }
 
 // Virtual call (+0x18) on the object in a1, if any.
-GT_FUNCTION(0x08C3D878u, func_08C3D878, Void, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08C3D878u, Class_08CD6A70_call_object_virtual_method, Void, (Game &game, u32, u32 object)) {
     call_method_18_670(game, object);
 }
 
 // Virtual call (+0x18) on the object in a1, if any.
-GT_FUNCTION(0x08C3D9C8u, func_08C3D9C8, Void, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08C3D9C8u, Class_08CD6AF8_call_object_virtual_method, Void, (Game &game, u32, u32 object)) {
     call_method_18_670(game, object);
 }
 
 // Takes the first free slot of the pool in a0 (124-byte slots from +0xC) and links it at the head of the used list.
 // Returns the slot, or 0 when no slot is free.
-GT_FUNCTION(0x08C3DB68u, func_08C3DB68, Word, (Game &game, Ptr<Object_08C3DB68> pool)) {
+GT_FUNCTION(0x08C3DB68u, allocate_slot, Word, (Game &game, Ptr<Object_08C3DB68> pool)) {
     const s32 index = pool->f4;
     if (index < 0) {
         return 0u;
@@ -121,18 +121,18 @@ GT_FUNCTION(0x08C3DB68u, func_08C3DB68, Word, (Game &game, Ptr<Object_08C3DB68> 
 }
 
 // Constructor of the object in a0: the base 0x08B1E334(object, key, a2 byte), its own vtable, +0x14 = 0, then 0x08B1E1C0.
-GT_FUNCTION(0x08C3DF3Cu, func_08C3DF3C, Void, (Game &game, Ptr<Object_08C1A21C> object, u32 key, u32 a2)) {
+GT_FUNCTION(0x08C3DF3Cu, Class_08CD1D88_construct_2, Void, (Game &game, Ptr<Object_08C1A21C> object, u32 key, u32 a2)) {
     {
         GT_FRAME(0x10u);
-        func_08B1E334(game, pointer_cast<Object_08B1E11C>(object), key, a2 & 0xFFu);
+        Class_08CD9370_construct_4(game, pointer_cast<Object_08B1E11C>(object), key, a2 & 0xFFu);
         object->f0 = methods_08CD1D88;
         object->f14 = 0u;
     }
-    func_08B1E1C0(game, object);
+    apply_item_if_enabled(game, object);
 }
 
 // Heap push over 8-byte (unsigned low, signed high) keys at a0: sifts the value t0:t1 up from hole a1, not above a2.
-GT_FUNCTION(0x08C3E2A0u, func_08C3E2A0, Void, (Game &game, Ptr<Object_08AD6A00> first, s32 hole, s32 top, u32, u32 low, s32 high)) {
+GT_FUNCTION(0x08C3E2A0u, push_heap_wide_key, Void, (Game &game, Ptr<Object_08AD6A00> first, s32 hole, s32 top, u32, u32 low, s32 high)) {
     s32 parent = signed_of(static_cast<u32>(hole) - 1u) / 2;
     while (top < hole) {
         const Ptr<Object_08AD6A00> from = first + static_cast<u32>(parent) * 8u;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08C3F7A8u, Class_08CD70F8_destroy, Word, (Game &game, Ptr<Object_0
 
 // Runs 0x08C3FC14 over the half records of 8 bytes at a0, with a3 and a2 in a stack block. Returns its answer, or 0 when a0
 // is null or the answer is the end of the records.
-GT_FUNCTION(0x08C3FD78u, func_08C3FD78, Word, (Game &game, u32 first, u32 half, u32 field_4, u32 field_0)) {
+GT_FUNCTION(0x08C3FD78u, find_record_by_two_words, Word, (Game &game, u32 first, u32 half, u32 field_4, u32 field_0)) {
     Ptr<Object_08C3FC14_result> result = 0u;
     const u32 end = first + half * 8u;
     GT_FRAME(0x20u);
@@ -176,13 +176,13 @@ GT_FUNCTION(0x08C3FD78u, func_08C3FD78, Word, (Game &game, u32 first, u32 half, 
     }
     local_0.f4 = field_4;
     local_0.f0 = field_0;
-    if ((result = func_08C3FC14(game, first, end, &local_0)) == end) return 0u;
+    if ((result = find_by_word_at_offset(game, first, end, &local_0)) == end) return 0u;
     return result;
 }
 
 // Decodes one command of the byte stream whose cursor is at *t0: results go to the two words at a1, object a3 gives the case
 // table (+0xC) and a provider (+4), t1 is a mode. Returns 0 at the end of the stream, else 1.
-GT_FUNCTION(0x08C41D90u, func_08C41D90, Word, (Game &game, Ptr<Object_08AF9CB0>, Ptr<Object_08C41D90_1> out, u32 context, Ptr<Object_08AF9CB0_3> object, Ptr<Object_08AF9CB0_1> cursor, u32 mode)) {
+GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08AF9CB0>, Ptr<Object_08C41D90_1> out, u32 context, Ptr<Object_08AF9CB0_3> object, Ptr<Object_08AF9CB0_1> cursor, u32 mode)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08C41D90_pair_skip_pair> start = cursor->f0;
     const Ptr<s32> table = object->fC;
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08C41D90u, func_08C41D90, Word, (Game &game, Ptr<Object_08AF9CB0>,
             index = signed_of(call_virtual(game, provider, 0x18u, {provider}, {ratio}).v0);
             position = cursor->f0;
         } else {
-            index = signed_of(func_08AF826C(game, ratio));
+            index = signed_of(get_threshold_band(game, ratio));
         }
         const s32 count = static_cast<s32>(u8_at(game, position));
         if (index >= count) index = count - 1;
@@ -343,12 +343,12 @@ GT_FUNCTION(0x08C41D90u, func_08C41D90, Word, (Game &game, Ptr<Object_08AF9CB0>,
 }
 
 // Runs 0x08C426A0 on entry a2 of the object in a0 until it answers 0, if the entry has a handle and passes its check.
-GT_FUNCTION(0x08C436F4u, func_08C436F4, Word, (Game &game, Ptr<Object_088853F0_1> object, u32 second, u32 index, Ptr<Object_08AF7FF8_1> owner, u32 extra)) {
+GT_FUNCTION(0x08C436F4u, run_entry_until_done, Word, (Game &game, Ptr<Object_088853F0_1> object, u32 second, u32 index, Ptr<Object_08AF7FF8_1> owner, u32 extra)) {
     return run_entry_670(game, object, second, index, owner, extra, 0x08C426A0u);
 }
 
 // Runs 0x08C437F8 on entry a2 of the object in a0 until it answers 0, if the entry has a handle and passes its check.
-GT_FUNCTION(0x08C44434u, func_08C44434, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 second, u32 index, Ptr<Object_08AF7FF8_1> owner, u32 extra)) {
+GT_FUNCTION(0x08C44434u, run_entry_until_done_2, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 second, u32 index, Ptr<Object_08AF7FF8_1> owner, u32 extra)) {
     run_entry_670(game, object, second, index, owner, extra, 0x08C437F8u);
 }
 

@@ -53,7 +53,7 @@ static u32 create_object_300(Game &game, u32 owner, u32 first, u32 second) {
 
 // Runs the static constructor list (cursor at 0x08CDC504) once, then registers 0x08C7C430 with 0x08B76A84 and sets
 // the done flag at 0x08CE1400.
-GT_FUNCTION(0x08804028u, func_08804028, Word, (Game &game)) {
+GT_FUNCTION(0x08804028u, run_static_constructors_once, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 done = g_08CE1400;
     if (done != 0u) {
@@ -75,10 +75,10 @@ GT_FUNCTION(0x08804028u, func_08804028, Word, (Game &game)) {
 
 // Static initialiser dispatch: for priority 0xFFFF, phase 1 goes to 0x08B2AFE0 and phase 0 to 0x08B2B020, both with
 // the table at 0x08CE141C.
-GT_FUNCTION(0x0880451Cu, func_0880451C, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x0880451Cu, run_static_init_or_destroy, Word, (Game &game, u32 phase, u32 priority)) {
     if (priority != 0xFFFFu) return 0xFFFFu;
     if (phase == 1u) {
-        return func_08B2AFE0(game, table_08CE141C);
+        return Class_08CDA690_construct_2(game, table_08CE141C);
     } else if (phase == 0u) {
         return Class_08CDA690_destroy(game, table_08CE141C);
     }
@@ -87,10 +87,10 @@ GT_FUNCTION(0x0880451Cu, func_0880451C, Word, (Game &game, u32 phase, u32 priori
 
 // Static initialiser dispatch: for priority 0xFFFF, phase 1 goes to 0x08ACFA08 and phase 0 to 0x08ACFCF8, both with
 // the table at 0x08CE1F38.
-GT_FUNCTION(0x08805034u, func_08805034, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08805034u, initialize_or_destroy_static_object, Word, (Game &game, u32 phase, u32 priority)) {
     if (priority != 0xFFFFu) return 0xFFFFu;
     if (phase == 1u) {
-        return func_08ACFA08(game, &g_08CE1F38);
+        return Class_08CD6B38_construct_2(game, &g_08CE1F38);
     } else if (phase == 0u) {
         return Class_08CD6B38_destroy(game, &g_08CE1F38);
     }
@@ -99,12 +99,12 @@ GT_FUNCTION(0x08805034u, func_08805034, Word, (Game &game, u32 phase, u32 priori
 
 // Static initialiser dispatch (phase, priority 0xFFFF): phase 1 builds the objects around 0x08CE27F4 and registers
 // 0x08805238, phase 0 goes to 0x08AD09EC.
-GT_FUNCTION(0x08805320u, func_08805320, Void, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08805320u, initialize_or_destroy_static_objects, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
         if (priority != 0xFFFFu) return;
         {
             GT_FRAME(0x10u);
-            func_08AD09AC(game, &g_08CE27F4);
+            Class_08CD6BF8_construct_2(game, &g_08CE27F4);
             func_08AC2B20(game, data_08CE27F0, &g_08CE27F4, data_08CDC5AC);
         }
         func_08AC2B64(game, &g_08CE27E8, 0x08805238u, 0u);
@@ -140,12 +140,12 @@ GT_FUNCTION(0x08806558u, adhoc_init_0021D8_setRank, Void, (Game &game, u32, u32 
 
 // (result, a1 = pointer to text): builds a 60-byte value from the text; if its copy starts with a nonzero word,
 // assigns the string 0x08CF6ED8 to result, else assigns what 0x08A32350 produces. Returns result.
-GT_FUNCTION(0x08808690u, func_08808690, Void, (Game &game, u32 result, Ptr<Object_08808690_1> text_slot)) {
+GT_FUNCTION(0x08808690u, get_xml_file_text, Void, (Game &game, u32 result, Ptr<Object_08808690_1> text_slot)) {
     GT_FRAME(0xA0u);
     const u32 built = frame.at(0x50u);
     const u32 copy = frame.at(8u);
     GT_LOCAL(u32, holder, 0u);
-    func_08B10204(game, built, text_slot->f0, 1u);
+    request_file_with_zero_pair_2(game, built, text_slot->f0, 1u);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, copy + offset, word(game, built + offset));
     if (word(game, copy) != 0u) {
         func_08A40C14(game, result, &g_08CF6ED8);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08808690u, func_08808690, Void, (Game &game, u32 result, Ptr<Objec
         gt_core_null_object_check(game);
         item = word(game, frame.at(0x28u));
     }
-    func_08A32350(game, source, item, word(game, frame.at(0x18u)));
+    parse_document_with_callbacks(game, source, item, word(game, frame.at(0x18u)));
     gt_libc_free(game, item);
     const Ptr<Object_08808690_published> published = holder;
     if (published == 0u) gt_core_null_object_check(game);
@@ -167,12 +167,12 @@ GT_FUNCTION(0x08808690u, func_08808690, Void, (Game &game, u32 result, Ptr<Objec
 }
 
 // (owner, first, second): creates an object with the two members and hands it to the owner.
-GT_FUNCTION(0x08808948u, func_08808948, Void, (Game &game, u32 owner, u32 first, u32 second)) {
+GT_FUNCTION(0x08808948u, create_object_for_owner, Void, (Game &game, u32 owner, u32 first, u32 second)) {
     create_object_300(game, owner, first, second);
 }
 
 // (owner, first, second): creates an object with the two members and hands it to the owner.
-GT_FUNCTION(0x08808CC8u, func_08808CC8, Word, (Game &game, u32 owner, u32 first, u32 second)) {
+GT_FUNCTION(0x08808CC8u, create_object_for_owner_2, Word, (Game &game, u32 owner, u32 first, u32 second)) {
     return create_object_300(game, owner, first, second);
 }
 
@@ -193,18 +193,18 @@ GT_FUNCTION(0x0880AFACu, mSpectatorDisplayFace_register_members, Word, (Game &ga
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, object);
-    func_08B8850C(game, self, &g_08CF6F14, 0x0880B53Cu);
-    func_08B87108(game, self, text_08C9839C, 0x0880AD64u);
-    func_08B87108(game, self, text_08C983A4, 0x0880B2D8u);
-    func_08B87108(game, self, text_08C983AC, 0x0880AE0Cu);
-    return func_08B87108(game, self, text_08C983B0, 0x0880B0F8u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x0880B53Cu);
+    register_native_method(game, self, text_08C9839C, 0x0880AD64u);
+    register_native_method(game, self, text_08C983A4, 0x0880B2D8u);
+    register_native_method(game, self, text_08C983AC, 0x0880AE0Cu);
+    return register_native_method(game, self, text_08C983B0, 0x0880B0F8u);
 }
 
 // Constructs self: vtables, a zeroed 28-byte block at +0xE8 and at +0xEC the global at 0x08D75000, which is set up
 // when 0x08B6441C answers non-zero for the guard byte at 0x08D74FF8.
 GT_FUNCTION(0x0880B41Cu, mSpectatorDisplayFace_construct, Void, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     GT_FRAME(0x10u);
-    func_0896BDF8(game, pointer_cast<mWidget>(self));
+    mWidget_construct_2(game, pointer_cast<mWidget>(self));
     self->f0 = methods_08CBA3A0;
     self->f38 = methods_08CBA5D8;
     const Ptr<Object_0880B41C_block> block = static_cast<u32>(operator_new(game, 0x1Cu));
@@ -223,10 +223,10 @@ GT_FUNCTION(0x0880B41Cu, mSpectatorDisplayFace_construct, Void, (Game &game, Ptr
 }
 
 // (self, value): runs 0x0886923C and 0x088692E8 on the member at +0x30, then stores value at +0x200.
-GT_FUNCTION(0x0880B5E8u, func_0880B5E8, Word, (Game &game, Ptr<Object_0880B5E8> self, u32 value)) {
+GT_FUNCTION(0x0880B5E8u, set_up_children_and_store_value, Word, (Game &game, Ptr<Object_0880B5E8> self, u32 value)) {
     GT_FRAME(0x10u);
     func_0886923C(game);
-    const u32 result = func_088692E8(game, self + 0x30u);
+    const u32 result = set_up_child_objects(game, self + 0x30u);
     self->f200 = value;
     return result;
 }

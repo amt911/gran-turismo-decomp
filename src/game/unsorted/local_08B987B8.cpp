@@ -44,7 +44,7 @@ u32 destroy_reference_members(Game &game, u32 object, u32 vtable) {
 } // namespace
 
 // Destructor of the reference members of `object`, with table 0x08CC2F78.
-GT_FUNCTION(0x08B987B8u, func_08B987B8, Word, (Game &game, Ptr<Object_08B97610> object)) {
+GT_FUNCTION(0x08B987B8u, Class_08CBFCA8_destroy, Word, (Game &game, Ptr<Object_08B97610> object)) {
     return destroy_reference_members(game, object, methods_08CC2F78);
 }
 

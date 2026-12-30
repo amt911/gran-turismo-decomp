@@ -72,7 +72,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
         (void)ask(0x10u, sp(0x2Cu));
         u32 data = word(game, sp(0x2Cu));
         if (static_cast<s32>(word(game, data - 4u)) >= 0) {
-            func_08C75524(game, sp(0x2Cu));
+            mark_string_unshareable_2(game, sp(0x2Cu));
             data = word(game, sp(0x2Cu));
         }
         const bool positive = s8_at(game, data) > 0;
@@ -99,7 +99,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
 
     // The second facet (key 0x08D721D4) and its cache state at +0x1C; the table its global at 0x08CE0E18 points to.
     const u32 global = g_08CE0E18;
-    const u32 cache = func_08B64C80(game, source);
+    const u32 cache = get_entry_for_locale_id(game, source);
     const u32 state = static_cast<u32>(s8_at(game, cache + 0x1Cu));
     if (state == 1u) {
         return gt_libc_memcpy(game, self + 0x38u, global, 0xBu);
@@ -124,7 +124,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
 
 } // namespace
 
-GT_FUNCTION(0x08C614E4u, func_08C614E4, Word, (Game &game, Ptr<Object_08C58EBC> self, Ptr<Object_08B64C80> source)) {
+GT_FUNCTION(0x08C614E4u, fill_from_locale, Word, (Game &game, Ptr<Object_08C58EBC> self, Ptr<Object_08B64C80> source)) {
     return locale_fill(game, self, source, &g_08D77494);
 }
 

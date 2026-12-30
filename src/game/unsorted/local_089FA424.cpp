@@ -35,21 +35,21 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
 
 } // namespace
 
-// func_089FA424(self, holder) -> self.
+// construct_from_color_values(self, holder) -> self.
 // holder's word is the source object (checked against 0x08CA8610 by gt_core_null_object_check). Its virtual slot 0x84 fills the
 // temporary at frame+0x14 with an element, and that element's slot 0x78 is asked for a count; the temporary is
 // destroyed (gt_core_holder_destroy). With a count of 0 the four floats at frame+0x60 (started as 1.0, word +0x10 = -1) come
 // from elements 0..3 of the same source: slot 0x84 into frame+0x10, the element's slot 0x3C gives a value, 0 below zero
-// becomes 0.0, 0x100 and above 255.0, and that over 255.0 is the float; then func_089F9D80(self, frame + 0x60).
+// becomes 0.0, 0x100 and above 255.0, and that over 255.0 is the float; then construct_from_single_record(self, frame + 0x60).
 // Otherwise an 0x80-byte area from gt_libc_memalign(0x10, 0x80) (frame+0x60 begin, +0x64 end, +0x68 capacity) is set up by
 // func_08BE6028(area, 4, frame+0x20 {1.0, 1.0, 1.0, 1.0, -1}, frame+2) and four 0x20-byte records are filled from
 // elements 0..3 of the source (slot 0x84, then the element's slot 0x7C decides): 1 copies the element's slot 0xC string
-// (a value object built by func_08A0B0CC(frame+0x40, string), assigned by Vector4_assign(record, value), record+0x10 = the
+// (a value object built by construct_from_key(frame+0x40, string), assigned by Vector4_assign(record, value), record+0x10 = the
 // value's word +0x10, the string released like a copy-on-write string, the element's temporary destroyed); 4 fills the
 // record's four floats like the single vector above. The record loop's temporary is destroyed after each record. Then
-// func_089FA398(self, frame + 0x60), func_08BE5888(area begin, area end, frame + 0), and the area freed
+// construct_from_record_range_2(self, frame + 0x60), func_08BE5888(area begin, area end, frame + 0), and the area freed
 // (gt_libc_free) when non-zero.
-GT_FUNCTION(0x089FA424u, func_089FA424, Void, (Game &game, Ptr<Object_089F9D80> self, Ptr<Object_089FA424_1> holder)) {
+GT_FUNCTION(0x089FA424u, construct_from_color_values, Void, (Game &game, Ptr<Object_089F9D80> self, Ptr<Object_089FA424_1> holder)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x089FA424u, func_089FA424, Void, (Game &game, Ptr<Object_089F9D80> 
             put_float(game, frame.at(0x60u) + i * 4u, factor);
             gt_core_holder_destroy(game, &local_10.f0);
         }
-        func_089F9D80(game, self, frame.at(0x60u));
+        construct_from_single_record(game, self, frame.at(0x60u));
         return;
     }
     put(game, frame.at(0x60u), 0u);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x089FA424u, func_089FA424, Void, (Game &game, Ptr<Object_089F9D80> 
             const u32 text = local_8;
             check(text);
             call_virtual(game, text, 0xCu, {address_of(local_C), text});  // a1 = the object, as for every slot call here
-            func_08A0B0CC(game, frame.at(0x40u), address_of(local_C));
+            construct_from_key(game, frame.at(0x40u), address_of(local_C));
             if (record != frame.at(0x40u)) {
                 Vector4_assign(game, record, frame.at(0x40u));
                 record->f10 = word(game, frame.at(0x50u));
@@ -144,7 +144,7 @@ GT_FUNCTION(0x089FA424u, func_089FA424, Void, (Game &game, Ptr<Object_089F9D80> 
         }
         gt_core_holder_destroy(game, &local_18.f0);
     }
-    func_089FA398(game, self, frame.at(0x60u));
+    construct_from_record_range_2(game, self, frame.at(0x60u));
     func_08BE5888(game, word(game, frame.at(0x60u)), word(game, frame.at(0x64u)));
     const u32 storage = word(game, frame.at(0x60u));
     if (storage != 0u) gt_libc_free(game, storage);

@@ -116,7 +116,7 @@ static u32 publish_object_083(Game &game, u32 object, u32 key, u32 member_offset
         Holder_copy_2(game, address_of(object_handle), address_of(local_4));
         if (destination != address_of(object_handle)) gt_core_holder_reset(game, destination, object_handle);
         gt_core_holder_destroy(game, &object_handle);
-        func_0899C97C(game, address_of(local_0), key, object, object + field_offset, address_of(entry_handle));
+        add_new_script_event_2(game, address_of(local_0), key, object, object + field_offset, address_of(entry_handle));
         func_089A9324(game, key, &local_0);
         gt_core_holder_destroy(game, &local_0);
         gt_core_holder_destroy(game, &entry_handle);
@@ -126,7 +126,7 @@ static u32 publish_object_083(Game &game, u32 object, u32 key, u32 member_offset
 
 // Stores `enabled` in bit 5 of the flags at self+0x1A0; when set and the vector at self+0x100 is empty, resizes it to one
 // 16-byte element per cell of the grid (bounds at +0xE8..+0xF8, step 4) and initialises each element from self+0x10C.
-GT_FUNCTION(0x08A09530u, func_08A09530, Void, (Game &game, Ptr<mImageFace> self, u32 enabled_word)) {
+GT_FUNCTION(0x08A09530u, set_color_grid_enabled, Void, (Game &game, Ptr<mImageFace> self, u32 enabled_word)) {
     const u32 enabled = enabled_word & 0xFFu;
     GT_FRAME(0x30u);
     const u32 flags = with_bit_field(self->f1A0, enabled, 5u, 1u);
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08A09530u, func_08A09530, Void, (Game &game, Ptr<mImageFace> self,
     const s32 rows = (signed_of(max_y - min_y) >> 2) + 1;
     const s32 count = signed_of(static_cast<u32>(columns) * static_cast<u32>(rows));
     const u32 element = frame.at(0u);
-    func_089FA09C(game, element);
+    construct_with_default_record_2(game, element);
     const Ptr<Object_08BF0C9C_1> end = elements->f0[1u];
     const Ptr<Object_089F9B34> begin = elements->f0[0u];
     const s32 size = signed_of(end - begin) >> 4;
@@ -157,42 +157,42 @@ GT_FUNCTION(0x08A09530u, func_08A09530, Void, (Game &game, Ptr<mImageFace> self,
     } else {
         func_08C12BDC(game, elements, end, static_cast<u32>(count - size), element);
     }
-    func_089F9B74(game, element);
+    destroy_range_and_free(game, element);
     for (s32 i = 0; i < count; ++i) {
         func_089FB570(game, elements->f0[0u] + static_cast<u32>(i) * 16u, address_of(self->f10C));
     }
 }
 
 // Has `stream` (a1) fill the member at self+0x130, then calls 0x08A075E4 on self (a0).
-GT_FUNCTION(0x08A0A4ECu, func_08A0A4EC, Word, (Game &game, Ptr<Object_08A075E4> self, Ptr<u32> stream)) {
+GT_FUNCTION(0x08A0A4ECu, read_value_2, Word, (Game &game, Ptr<Object_08A075E4> self, Ptr<u32> stream)) {
     GT_FRAME(0x30u);
     read_record_083(game.rt, game.ctx, stream, frame.at(4u), frame.at(0u), methods_08CCE190, self + 0x130u, self + 0x130u, *stream);
-    return func_08A075E4(game, self);
+    return update_value_is_one_flag(game, self);
 }
 
 // Has `stream` (a1) fill the member at self+0x180, then calls 0x08A0761C on self (a0).
-GT_FUNCTION(0x08A0A5A0u, func_08A0A5A0, Word, (Game &game, Ptr<Object_08A0761C> self, Ptr<u32> stream)) {
+GT_FUNCTION(0x08A0A5A0u, read_second_value, Word, (Game &game, Ptr<Object_08A0761C> self, Ptr<u32> stream)) {
     GT_FRAME(0x30u);
     read_record_083(game.rt, game.ctx, stream, frame.at(4u), frame.at(0u), methods_08CCE190, self + 0x180u, self + 0x180u, *stream);
-    return func_08A0761C(game, self);
+    return update_both_values_one_flag(game, self);
 }
 
 // Passes the result of 0x0896422C for `color` to 0x08B2A034, which gets the three output pointers.
-GT_FUNCTION(0x08A0AD9Cu, func_08A0AD9C, Void, (Game &game, u32 color, Ptr<float> hue_out, Ptr<float> saturation_out, Ptr<float> value_out)) {
+GT_FUNCTION(0x08A0AD9Cu, convert_color_to_hsv, Void, (Game &game, u32 color, Ptr<float> hue_out, Ptr<float> saturation_out, Ptr<float> value_out)) {
     const Ptr<float> hue = hue_out;
     const Ptr<float> saturation = saturation_out;
     const Ptr<float> value = value_out;
     u32 converted = 0u;
     {
         GT_FRAME(0x10u);
-        converted = func_0896422C(game, color);
+        converted = pack_color(game, color);
     }
-    func_08B2A034(game, converted, hue, saturation, value);
+    convert_packed_color_to_hsv(game, converted, hue, saturation, value);
 }
 
 // When mode (a2) is 2, reads a target object from args (a3), stores a value in its +0x1C and replaces the weak
 // reference in its +0x20.
-GT_FUNCTION(0x08A0BC44u, func_08A0BC44, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_08A0BC44_3> args)) {
+GT_FUNCTION(0x08A0BC44u, initialize_from_arguments, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_08A0BC44_3> args)) {
     GT_FRAME(0x30u);
     if (mode != 2u) {
         return 2u;
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08A102D8u, mActor_destroy_and_free, Void, (Game &game, Ptr<mActor>
         gt_core_holder_destroy(game, self + 0x6Cu);
         gt_core_holder_destroy(game, self + 0x68u);
         gt_core_holder_destroy(game, address_of(self->f64));
-        func_089BBAC8(game, pointer_cast<mNode>(self));
+        mNode_destroy_2(game, pointer_cast<mNode>(self));
     }
     free_memory(game, self);
 }

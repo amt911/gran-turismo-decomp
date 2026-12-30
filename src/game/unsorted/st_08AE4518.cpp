@@ -16,7 +16,7 @@ using namespace structured;
 
 // Sends a 4/9-word message (kind 4, the seven values, with the signed half at the target of the word at object+0x24 after
 // the first one) to 0x08AE85E8, which receives the signed half at object+0x1A.
-GT_FUNCTION(0x08AE4518u, func_08AE4518, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value1, u32 value2, u32 value3, u32 value4, u32 value5, u32 value6, u32 value7)) {
+GT_FUNCTION(0x08AE4518u, send_type_4_message, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value1, u32 value2, u32 value3, u32 value4, u32 value5, u32 value6, u32 value7)) {
     GT_FRAME(0x50u);
     const u32 message = frame.at(0u);
     put(game, message, 0x4u);
@@ -29,12 +29,12 @@ GT_FUNCTION(0x08AE4518u, func_08AE4518, Void, (Game &game, Ptr<Object_08AE3678> 
     put(game, message + 0x18u, value5);
     put(game, message + 0x1Cu, value6);
     put(game, message + 0x20u, value7);
-    func_08AE85E8(game, static_cast<u32>(object->f1A), message);
+    dispatch_record_message(game, static_cast<u32>(object->f1A), message);
 }
 
 // When `flag` is zero, forwards to 0x08AE4814 with the arguments after `flag` and the stack words moved up by one place;
 // otherwise does nothing.
-GT_FUNCTION(0x08AE493Cu, func_08AE493C, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value, u32 flag, u32 second, u32 level, u32 amount_a, u32 amount_b, u32 mode)) {
+GT_FUNCTION(0x08AE493Cu, send_parameter_message_if_unflagged, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value, u32 flag, u32 second, u32 level, u32 amount_a, u32 amount_b, u32 mode)) {
     Frame frame(game, 0x20u);
     const u32 offset = word(game, frame.at(0x20u));
     if (flag != 0u) {
@@ -46,11 +46,11 @@ GT_FUNCTION(0x08AE493Cu, func_08AE493C, Void, (Game &game, Ptr<Object_08AE3678> 
     put(game, frame.at(0u), stacked_second);
     put(game, frame.at(0x4u), stacked_third);
     put(game, frame.at(0x8u), stacked_fourth);
-    func_08AE4814(game, object, value, second, level, amount_a, amount_b, mode, offset);
+    send_packed_parameter_message(game, object, value, second, level, amount_a, amount_b, mode, offset);
 }
 
 // Calls the object's +0x34 handler and sends {0xD, a1, 1, answer} to 0x08AE85E8 with the signed half at object+0x1A.
-GT_FUNCTION(0x08AE5B50u, func_08AE5B50, Void, (Game &game, Ptr<Object_08AE3678> object, u32 index)) {
+GT_FUNCTION(0x08AE5B50u, send_command_13_mode_1, Void, (Game &game, Ptr<Object_08AE3678> object, u32 index)) {
     GT_FRAME(0x50u);
     const u32 answer = call_pointer(game, object->f34, {object}).v0;
     const u32 block = frame.at(0u);
@@ -58,11 +58,11 @@ GT_FUNCTION(0x08AE5B50u, func_08AE5B50, Void, (Game &game, Ptr<Object_08AE3678> 
     put(game, block + 0x4u, index);
     put(game, block + 0x8u, 1u);
     put(game, block + 0xCu, answer);
-    func_08AE85E8(game, static_cast<u32>(object->f1A), block);
+    dispatch_record_message(game, static_cast<u32>(object->f1A), block);
 }
 
 // Calls the object's +0x34 handler twice; returns the second answer.
-GT_FUNCTION(0x08AE5BA8u, func_08AE5BA8, Void, (Game &game, Ptr<Object_08AE3678> object, u32 operand)) {
+GT_FUNCTION(0x08AE5BA8u, call_handler_twice, Void, (Game &game, Ptr<Object_08AE3678> object, u32 operand)) {
     GT_FRAME(0x10u);
     call_pointer(game, object->f34, {object, operand});
     call_pointer(game, object->f34, {object});
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AE5BA8u, func_08AE5BA8, Void, (Game &game, Ptr<Object_08AE3678> 
 
 // Looks up record a0 (160-byte records, table pointer at 0x08D40978+0x24, count at +0x28) whose +0xC has bit 0 set;
 // answers the record, or 0 (first reporting through 0x08AD83B8 when a1 is non-null and 0x08CDFB3C bit 1 is set).
-GT_FUNCTION(0x08AE655Cu, func_08AE655C, Word, (Game &game, s32 index, u32 reporter)) {
+GT_FUNCTION(0x08AE655Cu, get_active_record_2, Word, (Game &game, s32 index, u32 reporter)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AE655C_table> table = pointer_cast<Object_08AE655C_table>(&g_08D40978);
     if (index >= 0) {
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08AE655Cu, func_08AE655C, Word, (Game &game, s32 index, u32 report
         }
     }
     if (reporter != 0u && (g_08CDFB3C->f0 & 2u) != 0u) {
-        func_08AD83B8(game, g_08CDFB44, text_08C91908, 0x17Cu, text_08C91914);
+        log_formatted_message(game, g_08CDFB44, text_08C91908, 0x17Cu, text_08C91914);
     }
     return 0u;
 }
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AE655Cu, func_08AE655C, Word, (Game &game, s32 index, u32 report
 // Reads the words at +4..+0x20 of the source record, runs 0x08AE753C on the object with the +4 word (shift 0) and 0x08ADC1CC
 // on the +8 word; when that answers nonzero, 0x08AE7618 runs with the words (the +0xC one less 0x3E8) and a nonzero answer
 // gets the +0x10 word stored at +0x40, then 0x08ADC230 runs on the +8 word. Returns the last call's answer.
-GT_FUNCTION(0x08AE7CD8u, func_08AE7CD8, Word, (Game &game, Ptr<Object_08AE753C> object, Ptr<Object_08AE7CD8_1> source)) {
+GT_FUNCTION(0x08AE7CD8u, start_voice_group_from_offset_record, Word, (Game &game, Ptr<Object_08AE753C> object, Ptr<Object_08AE7CD8_1> source)) {
     GT_FRAME(0x30u);
     const u32 key = source->f4;
     const u32 kind = source->f8;
@@ -101,12 +101,12 @@ GT_FUNCTION(0x08AE7CD8u, func_08AE7CD8, Word, (Game &game, Ptr<Object_08AE753C> 
     const u32 count = source->f18;
     const u32 second = source->f1C;
     const u32 third = source->f20;
-    func_08AE753C(game, object, key, 0u);
-    const u32 answer = func_08ADC1CC(game, kind);
+    release_matching_voice_groups(game, object, key, 0u);
+    const u32 answer = try_add_record_reference(game, kind);
     if (answer != 0u) {
-        const Ptr<Object_08AE740C> result = func_08AE7618(game, object, key, kind, mode_code - 0x3E8u, first, count, second, third);
+        const Ptr<Object_08AE740C> result = create_voice_group_from_record(game, object, key, kind, mode_code - 0x3E8u, first, count, second, third);
         if (result != 0u) result->f40 = stored;
-        return func_08ADC230(game, kind);
+        return release_record_reference(game, kind);
     }
     return answer;
 }

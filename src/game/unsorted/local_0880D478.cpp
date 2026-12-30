@@ -38,19 +38,19 @@ void variadic_block_init(Game &game, u32 out, u32 second, u64 (*initializer)(Gam
 
 // Creates the 0x210-byte object for `self` and makes it the current one (+0xE8, with its holder at +0xEC), dropping the
 // old one, then passes the current one and `value` to 0x0880B5E8.
-GT_FUNCTION(0x0880D478u, func_0880D478, Word, (Game &game, Ptr<mSceneFace> self, u32 value)) {
+GT_FUNCTION(0x0880D478u, mSceneFace_replace_current_object, Word, (Game &game, Ptr<mSceneFace> self, u32 value)) {
     {
         GT_FRAME(0x20u);
         // 0x0880BF70 leads to a callee that keeps its callers' s-registers: they hold here what the original keeps in them.
         VisibleRegisters visible(game);
         visible.set(2u, self);
         visible.set(3u, value);
-        func_0896B0E4(game, pointer_cast<Object_08808D54>(self), value);
-        const u32 source = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
+        mWidget_set_owner_value_and_mark_dirty(game, pointer_cast<Object_08808D54>(self), value);
+        const u32 source = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
         visible.set(0u, source);
         const Ptr<Object_0880B5E8> block = operator_new(game, 0x210u);
         visible.set(1u, block);
-        func_0880BF70(game, block, source);
+        construct_with_source(game, block, source);
         const Ptr<Object_0880B5E8> current = pointer_cast<Object_0880B5E8>(self->fE8.f0);
         visible.set(0u, self + 0xE8u);
         if (block != current) {
@@ -69,22 +69,22 @@ GT_FUNCTION(0x0880D478u, func_0880D478, Word, (Game &game, Ptr<mSceneFace> self,
             self->fE8.f4 = &g_08D75100;
         }
     }
-    return func_0880B5E8(game, pointer_cast<Object_0880B5E8>(self->fE8.f0), value);
+    return set_up_children_and_store_value(game, pointer_cast<Object_0880B5E8>(self->fE8.f0), value);
 }
 
 // Builds a three-word block at `out` out of the initializer 0x08BC50AC's v0 and `second`.
-GT_FUNCTION(0x08BC5178u, func_08BC5178, Void, (Game &game, u32 out, u32 second)) {
-    variadic_block_init(game, out, second, func_08BC50AC);
+GT_FUNCTION(0x08BC5178u, init_block_with_static_pair, Void, (Game &game, u32 out, u32 second)) {
+    variadic_block_init(game, out, second, get_static_pair_object);
 }
 
 // The same with the initializer 0x08BC6018.
-GT_FUNCTION(0x08BC60E4u, func_08BC60E4, Void, (Game &game, u32 out, u32 second)) {
+GT_FUNCTION(0x08BC60E4u, init_block_with_static_pair_2, Void, (Game &game, u32 out, u32 second)) {
     variadic_block_init(game, out, second, func_08BC6018);
 }
 
 // Appends up to count characters of the string *other, from position on, to the string *string and returns string. A position past
 // the end of the other throws (0x08B5AEDC); a too-small or shared buffer is grown first through 0x08C75840.
-GT_FUNCTION(0x08C75C94u, func_08C75C94, Word, (Game &game, Ptr<Object_08C75C94> string, Ptr<Object_08C75C94_1> other, u32 position, u32 count)) {
+GT_FUNCTION(0x08C75C94u, append_substring, Word, (Game &game, Ptr<Object_08C75C94> string, Ptr<Object_08C75C94_1> other, u32 position, u32 count)) {
     // Both built in place: the throw path has no epilogue, so there sp stays lowered and the s-registers keep their values.
     alignas(VisibleRegisters) unsigned char storage[sizeof(VisibleRegisters)];
     VisibleRegisters &registers = *::new (storage) VisibleRegisters(game);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08C75C94u, func_08C75C94, Word, (Game &game, Ptr<Object_08C75C94> 
     const u32 new_length = copied + word(game, data - 0xCu);
     registers.set(2u, new_length);
     if (word(game, data - 8u) < new_length || s32_at(game, data - 4u) > 0) {
-        func_08C75840(game, pointer_cast<Object_08C75840>(string), new_length);
+        reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(string), new_length);
         source = other->f0;
         data = string->f0;
     }

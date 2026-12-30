@@ -47,7 +47,7 @@ using namespace st_08C57324;
 
 // Stream read of one byte into *destination: +4 of the stream says whether one was read; end of input and a failed read
 // are OR-ed into the state word of the base object. Returns the stream.
-GT_FUNCTION(0x08C57324u, func_08C57324, Word, (Game &game, Ptr<Object_08C57324> stream, Ptr<u8> destination)) {
+GT_FUNCTION(0x08C57324u, read_character_2, Word, (Game &game, Ptr<Object_08C57324> stream, Ptr<u8> destination)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
     stream->f4 = 0u;
@@ -80,12 +80,12 @@ GT_FUNCTION(0x08C57324u, func_08C57324, Word, (Game &game, Ptr<Object_08C57324> 
 
 // Skips the white space (class bit 3 of the locale table) at the front of a stream; reaching the end sets state bit 1.
 // Returns the stream.
-GT_FUNCTION(0x08C58700u, func_08C58700, Word, (Game &game, Ptr<u32> stream)) {
+GT_FUNCTION(0x08C58700u, skip_whitespace, Word, (Game &game, Ptr<u32> stream)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B5C450, local_0, 0u);
-    func_08B5C450(game, &local_0, stream + word(game, *stream - 0xCu) + 0x6Cu);
-    const Ptr<Object_08C58700_classes> classes = func_08B64C80(game, pointer_cast<Object_08B64C80>(&local_0));
-    func_08B5D34C(game, &local_0);
+    copy_shared_reference(game, &local_0, stream + word(game, *stream - 0xCu) + 0x6Cu);
+    const Ptr<Object_08C58700_classes> classes = get_entry_for_locale_id(game, pointer_cast<Object_08B64C80>(&local_0));
+    release_reference_3(game, &local_0);
     const Ptr<Object_08C58700_reader> reader = word(game, stream + word(game, *stream - 0xCu) + 0x78u);
     u32 character = peek_byte_673(game.rt, game.ctx, reader);
     if (character != 0xFFFFFFFFu) {
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08C5A5E4u, func_08C5A5E4, Word, (Game &game, Ptr<Object_08C5A5E4> 
 
 // Writes the digits of the 64-bit number (a2 low, a3 high) backwards from `end` (a0), at least one; t0 is the digit
 // table and t1 the format flags (octal, hexadecimal with 0x4000 choosing the second alphabet, else decimal). Returns the length.
-GT_FUNCTION(0x08C5B850u, func_08C5B850, Word, (Game &game, u32 end, u32, u32 low, u32 high, Ptr<u8> table, u32 flags)) {
+GT_FUNCTION(0x08C5B850u, write_uint64_digits_backwards, Word, (Game &game, u32 end, u32, u32 low, u32 high, Ptr<u8> table, u32 flags)) {
     GT_FRAME(0x20u);
     const u32 base_flags = flags & 0x4Au;
     u32 cursor = end;
@@ -197,9 +197,9 @@ GT_FUNCTION(0x08C5B850u, func_08C5B850, Word, (Game &game, u32 end, u32, u32 low
         } while ((low | high) != 0u);
     } else {
         do {
-            const u32 last_digit = static_cast<u32>(func_08B708C4(game, low, high, 10u, 0u));
+            const u32 last_digit = static_cast<u32>(modulo_unsigned_int64(game, low, high, 10u, 0u));
             put8(game, --cursor, table[last_digit + 4u]);
-            const u64 rest = func_08B702B4(game, low, high, 10u, 0u);
+            const u64 rest = divide_unsigned_int64(game, low, high, 10u, 0u);
             low = static_cast<u32>(rest);
             high = static_cast<u32>(rest >> 32);
         } while ((low | high) != 0u);

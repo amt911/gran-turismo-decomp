@@ -36,7 +36,7 @@ GT_FUNCTION(0x08C676F0u, NumPut_do_put_pointer, DoubleWord, (Game &game, Ptr<Obj
     format->fC = (old & 0xFFFFBFA5u) | 0x208u;
     put(game, frame.at(0x10u), first);
     put8(game, frame.at(0x14u), extra);
-    const u64 both = func_08C67404(game, value_slot, frame.at(0x10u), format, fill, value);
+    const u64 both = put_formatted_unsigned_integer(game, value_slot, frame.at(0x10u), format, fill, value);
     const u32 result = static_cast<u32>(both);
     const u32 at_end = static_cast<u32>(both >> 32);
     put(game, frame.at(0x24u), at_end);

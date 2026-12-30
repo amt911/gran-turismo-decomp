@@ -25,7 +25,7 @@ static void copy_sub_object_355(Game &game, u32 target, u32 source) {
 } // namespace
 
 // Refreshes `self`: asks the object at +0x40 about its four entries, updates its 4x2 cells and hands its type-1 attributes to that object.
-GT_FUNCTION(0x08898AB4u, func_08898AB4, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x08898AB4u, Class_08CC20A8_refresh_slot_entries, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x20u);
     Ptr<Object_08898AB4_result> result = func_088B1330(game);
     if (result != 0u) {
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08898AB4u, func_08898AB4, Word, (Game &game, Ptr<Object_08865F04_2
             const Ptr<Object_08898AB4_result> accepted = call_virtual(game, object, 0x1Cu, {object, i}).v0;
             result = accepted;
             if (accepted != 0u) {
-                result = func_08898744(game, word(game, self + 0x34u), word(game, self + 0x40u), i);
+                result = pass_entry_record_to_object(game, word(game, self + 0x34u), word(game, self + 0x40u), i);
             }
         }
     }
@@ -42,27 +42,27 @@ GT_FUNCTION(0x08898AB4u, func_08898AB4, Word, (Game &game, Ptr<Object_08865F04_2
     call_virtual(game, object, 0x18u, {object});
     for (u32 row = 0u; row < 4u; ++row) {
         for (u32 column = 0u; column < 2u; ++column) {
-            const u32 cell = func_088F8CC0(game, self, row, column);
+            const u32 cell = get_slot_object(game, self, row, column);
             if (cell != 0u) func_08898EB0(game);
         }
     }
     for (u32 index = 0u; index < 4u; ++index) {
-        const Ptr<Object_08898AB4_result> entry = func_088F8D58(game, self, index);
+        const Ptr<Object_08898AB4_result> entry = get_selected_slot_object(game, self, index);
         result = entry;
         if (entry == 0u) continue;
         const Ptr<Object_0885C1D0_3> handler = address_of(entry->f20);
         result = CarDriverParameter_type(game, handler);
         if (result != 1u) continue;
-        const u32 found = func_0889854C(game, self, index);
+        const u32 found = is_key_result_one(game, self, index);
         const Ptr<Object_088984E4> receiver = word(game, self + 0x40u);
         const Ptr<Object_088984E4_2> attribute = func_088970E0(game, handler);
-        result = func_088984E4(game, receiver, index, attribute, found);
+        result = apply_expanded_byte_groups(game, receiver, index, attribute, found);
     }
     return result;
 }
 
 // Copies `source` into record `index` at object+0xA8, propagating to the previous record in state 1 or the next one in state 0.
-GT_FUNCTION(0x08A05FA4u, func_08A05FA4, Word, (Game &game, Ptr<Object_08A05FA4> object, u32 index, Ptr<Object_08A05FA4_2> source)) {
+GT_FUNCTION(0x08A05FA4u, set_first_color, Word, (Game &game, Ptr<Object_08A05FA4> object, u32 index, Ptr<Object_08A05FA4_2> source)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A05FA4_vector> vector = address_of(object->fA8);
     const u32 offset = index * 96u;

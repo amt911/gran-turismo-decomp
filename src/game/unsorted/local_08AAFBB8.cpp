@@ -17,7 +17,7 @@ enum class Field { Half, Byte };
 
 } // namespace
 
-GT_FUNCTION(0x08AAFBB8u, func_08AAFBB8, Word, (Game &game, Ptr<hUShort> self, u32 arg)) {
+GT_FUNCTION(0x08AAFBB8u, hUShort_construct_2, Word, (Game &game, Ptr<hUShort> self, u32 arg)) {
     u32 field_value = arg & 0xFFFFu;
     {
         GT_FRAME(0x10u);
@@ -32,7 +32,7 @@ GT_FUNCTION(0x08AAFBB8u, func_08AAFBB8, Word, (Game &game, Ptr<hUShort> self, u3
     return methods_08CD3838;
 }
 
-GT_FUNCTION(0x08AB133Cu, func_08AB133C, Word, (Game &game, Ptr<hUByte> self, u32 arg)) {
+GT_FUNCTION(0x08AB133Cu, hUByte_construct_2, Word, (Game &game, Ptr<hUByte> self, u32 arg)) {
     u32 field_value = arg & 0xFFu;
     {
         GT_FRAME(0x10u);

@@ -50,9 +50,9 @@ u32 ptmf_function(Runtime &rt, u32 object, u32 pointer, u32 adjust) {
 
 } // namespace
 
-// func_08B499B8(x): sin(x) for a float x: |x| reduced modulo 2 pi (trunc(|x| / 2 pi) periods subtracted), folded to |.. - pi| - pi/2 and the polynomial above. Result in angle (f12 = the reduced angle).
+// compute_sine(x): sin(x) for a float x: |x| reduced modulo 2 pi (trunc(|x| / 2 pi) periods subtracted), folded to |.. - pi| - pi/2 and the polynomial above. Result in angle (f12 = the reduced angle).
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08B499B8u, func_08B499B8, Float, (Game &, float angle)) {
+GT_FUNCTION(0x08B499B8u, compute_sine, Float, (Game &, float angle)) {
     float x = std::bit_cast<float>(std::bit_cast<u32>((angle)) & 0x7FFFFFFFu);
     const float scaled = hot::psp_mul(x, float_of(0x3E22F983u));
     const u32 periods = truncated_word(scaled);
@@ -63,9 +63,9 @@ GT_FUNCTION(0x08B499B8u, func_08B499B8, Float, (Game &, float angle)) {
     return sine_polynomial(x);
 }
 
-// func_08B49CC8(x): cos(x): the same reduction of |x - pi/2|. Result in angle (f12 = the reduced angle).
+// compute_cosine(x): cos(x): the same reduction of |x - pi/2|. Result in angle (f12 = the reduced angle).
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08B49CC8u, func_08B49CC8, Float, (Game &, float angle)) {
+GT_FUNCTION(0x08B49CC8u, compute_cosine, Float, (Game &, float angle)) {
     const float half_pi = float_of(0x3FC90FDBu);
     float x = std::bit_cast<float>(std::bit_cast<u32>((angle - half_pi)) & 0x7FFFFFFFu);
     const float scaled = hot::psp_mul(x, float_of(0x3E22F983u));
@@ -77,10 +77,10 @@ GT_FUNCTION(0x08B49CC8u, func_08B49CC8, Float, (Game &, float angle)) {
     return sine_polynomial(x);
 }
 
-// func_08C137D4(out, descriptor, object): r1 = the pointer to member function {descriptor[5], descriptor[6]} called on `object` (a0 = object + adjust >> 1, a1 = the function word); r2 = the pointer to member function
+// Class_08CD0080_get_through_member_chain(out, descriptor, object): r1 = the pointer to member function {descriptor[5], descriptor[6]} called on `object` (a0 = object + adjust >> 1, a1 = the function word); r2 = the pointer to member function
 // {descriptor[7], descriptor[8]} called on r1 (a0 = r1 + adjust >> 1, a1 = r1); func_089FA280(out, r2). v0 = out.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): both virtual forms (adjust bit 0: the `bnez` / `beqz` land on the vtable loads, *(*receiver + word)).
-GT_FUNCTION(0x08C137D4u, func_08C137D4, Word, (Game &game, Ptr<Object_089F9B34> out, Ptr<Object_08C137D4_1> descriptor, u32 object)) {
+GT_FUNCTION(0x08C137D4u, Class_08CD0080_get_through_member_chain, Word, (Game &game, Ptr<Object_089F9B34> out, Ptr<Object_08C137D4_1> descriptor, u32 object)) {
     GT_FRAME(0x10u);
     const u32 adjust = descriptor->f18;
     const Ptr<Object_08C137D4_receiver> receiver = object + static_cast<u32>((static_cast<s32>(adjust) >> 1));
@@ -93,10 +93,10 @@ GT_FUNCTION(0x08C137D4u, func_08C137D4, Word, (Game &game, Ptr<Object_089F9B34> 
     return out;
 }
 
-// func_08C21118(this, object): s = a string built from object[5] (the C string at that pointer; a null pointer uses the string at 0x08CB02B4) by String_from_text(&s, text, &frame + 1); a holder h is filled by
-// func_08AAF890(&h, &s, object[6]), handed over with func_08A61584(object, &h) and released; s loses its reference (as in Class_08CD36C0_destroy_and_free). v0 = the last call's, or 0x08D74FD0 when s is the shared empty string.
+// Class_08CD3260_push_new_void_object(this, object): s = a string built from object[5] (the C string at that pointer; a null pointer uses the string at 0x08CB02B4) by String_from_text(&s, text, &frame + 1); a holder h is filled by
+// assign_new_void_object(&h, &s, object[6]), handed over with func_08A61584(object, &h) and released; s loses its reference (as in Class_08CD36C0_destroy_and_free). v0 = the last call's, or 0x08D74FD0 when s is the shared empty string.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null text pointer (the default string) and the shared empty string.
-GT_FUNCTION(0x08C21118u, func_08C21118, Void, (Game &game, u32, Ptr<Object_08A61584> object)) {
+GT_FUNCTION(0x08C21118u, Class_08CD3260_push_new_void_object, Void, (Game &game, u32, Ptr<Object_08A61584> object)) {
     constexpr u32 kStringEmpty = &g_08D74FD0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08C21118u, func_08C21118, Void, (Game &game, u32, Ptr<Object_08A61
     u32 text = object->f14;
     if (text == 0u) text = text_08CB02B4;
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), text, frame.at(1u));
-    func_08AAF890(game, &local_8.f0, address_of(local_4), object->f18);
+    assign_new_void_object(game, &local_8.f0, address_of(local_4), object->f18);
     func_08A61584(game, object, &local_8);
     gt_core_holder_destroy(game, &local_8.f0);
     release_string(game, local_4, frame.at(0u), kStringEmpty);

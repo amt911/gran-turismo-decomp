@@ -45,24 +45,24 @@ void parse_member(Game &game, u32 self, u32 source, Parse parse) {
     release_text(game, name);
     if (difference != 0u) return;
     put(game, frame.at(0x14u), &g_08D74FDC);
-    func_08987A74(game, source, frame.at(0x14u));
-    if (func_08987A74(game, source, frame.at(0x14u)) == 0x101u) {
+    read_and_store_token(game, source, frame.at(0x14u));
+    if (read_and_store_token(game, source, frame.at(0x14u)) == 0x101u) {
         const u32 target = word(game, self + 0xCu);
         parse(target, word(game, frame.at(0x14u)));
     }
-    func_0898682C(game, source, 1);
+    skip_brace_block(game, source, 1);
     release_text(game, word(game, frame.at(0x14u)));
 }
 
 } // namespace
 
 // Parses a byte member: `self` describes the member (name at +4, destination pointer at +0xC), `source` is the input.
-GT_FUNCTION(0x08987DC0u, func_08987DC0, Void, (Game &game, u32 self, Ptr<Object_08970758_1> source)) {
-    parse_member(game, self, source, [&game](u32 target, u32 text) { put8(game, target, func_08985D14(game, text)); });
+GT_FUNCTION(0x08987DC0u, parse_byte_member, Void, (Game &game, u32 self, Ptr<Object_08970758_1> source)) {
+    parse_member(game, self, source, [&game](u32 target, u32 text) { put8(game, target, parse_signed_byte(game, text)); });
 }
 
 // Parses a 64-bit member (converter 08985DBC); `self` and `source` as for the byte member.
-GT_FUNCTION(0x08988708u, func_08988708, Void, (Game &game, u32 self, Ptr<Object_08970758_1> source)) {
+GT_FUNCTION(0x08988708u, parse_int64_member, Void, (Game &game, u32 self, Ptr<Object_08970758_1> source)) {
     parse_member(game, self, source, [&game](u32 target, u32 text) {
         const u64 value = func_08985DBC(game, text);
         put(game, target, static_cast<u32>(value));

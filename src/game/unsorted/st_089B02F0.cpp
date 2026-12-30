@@ -25,22 +25,22 @@ using namespace structured;
 
 // Update of the object in a0 with f12 stored at +0x110: under lock 0x08CF4A7C applies a pending change (byte +0x3C), then
 // runs 0x089A8978 on the elements of the list at +0x24 (unless byte +0x6D) and refreshes the holder if its value changed.
-GT_FUNCTION(0x089B02F0u, func_089B02F0, Word, (Game &game, Ptr<Object_08809BB0_1> self, float value)) {
+GT_FUNCTION(0x089B02F0u, mRenderContext_update, Word, (Game &game, Ptr<Object_08809BB0_1> self, float value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     self->f110 = value;
-    if (func_08B3453C(game, data_08CF4A7C) != 0u) {
+    if (try_lock_mutex(game, data_08CF4A7C) != 0u) {
         if (self->f18.f24 != 0u) {
             self->f18.f24 = 0u;
-            const Ptr<Object_08968668> before = func_089AAC8C(game, self);
+            const Ptr<Object_08968668> before = find_topmost_flagged_element(game, self);
             gt_libc_page_heap_heap_lock(game, data_08CF4A54);
-            func_08BFBB38(game, self + 0x24u, address_of(self->f18));
+            assign_word_vector(game, self + 0x24u, address_of(self->f18));
             gt_libc_page_heap_heap_unlock(game, data_08CF4A54);
-            const Ptr<Object_08968668> after = func_089AAC8C(game, self);
+            const Ptr<Object_08968668> after = find_topmost_flagged_element(game, self);
             if (before != after) {
                 const Ptr<Object_089771F4> owner = self->f14;
                 const u32 shared = mKeyEvent_the_class(game);
-                func_0897BB18(game, owner, shared);
+                destroy_nodes_of_class_locked(game, owner, shared);
                 owner->f1B0 = 0u;
                 const u32 bits = self->f70;
                 if ((bits & 1u) != 0u) func_08977390(game, owner, 0u);
@@ -51,14 +51,14 @@ GT_FUNCTION(0x089B02F0u, func_089B02F0, Word, (Game &game, Ptr<Object_08809BB0_1
                     self->fF9 = inverted;
                     const u32 mode = after->f120;
                     if (mode == 1u) {
-                        func_089AF5E8(game, self, 0u);
+                        set_flag_and_refresh_corner(game, self, 0u);
                     } else if (mode == 2u) {
-                        func_089AF5E8(game, self, 1u);
+                        set_flag_and_refresh_corner(game, self, 1u);
                     }
                 }
                 func_089AFF3C(game, self, 0u);
-                func_089B0284(game, self, 0u);
-                func_089B00BC(game, self);
+                set_grabbed_widget(game, self, 0u);
+                update_focus_and_notify(game, self);
             }
         }
         gt_libc_page_heap_heap_unlock(game, data_08CF4A7C);
@@ -70,19 +70,19 @@ GT_FUNCTION(0x089B02F0u, func_089B02F0, Word, (Game &game, Ptr<Object_08809BB0_1
             func_089A8978(game, self, *cursor);
         }
     }
-    const u32 found = func_089AB0C8(game, self);
+    const u32 found = get_selected_object(game, self);
     if (found != 0u) {
-        const u32 expected = func_089BD4DC(game, found);
-        const Ptr<Object_08968668> current = func_089AAC8C(game, self);
+        const u32 expected = resolve_cached_live_target(game, found);
+        const Ptr<Object_08968668> current = find_topmost_flagged_element(game, self);
         if (expected != current) {
             const Ptr<Object_089771F4> owner = self->f14;
-            func_08A0BE48(game, address_of(local_0), self, found);
-            func_0897783C(game, owner, &local_0);
+            send_new_event(game, address_of(local_0), self, found);
+            push_event(game, owner, &local_0);
             gt_core_holder_destroy(game, &local_0);
-            func_089AB114(game, self, 0u);
+            set_selected_object(game, self, 0u);
         }
     }
-    return func_089AB274(game, self);
+    return advance_transition_locked(game, self);
 }
 
 // Tail call of 0x089B25B4 on the global object at 0x08CF49D4.
@@ -91,14 +91,14 @@ GT_FUNCTION(0x089B2E88u, mRenderContext_fill_class, Word, (Game &game)) {
 }
 
 // 0x089B30F8 fills a zeroed four-float block from a1 (also given the output a0); the block is then copied to a0.
-GT_FUNCTION(0x089B3190u, func_089B3190, Void, (Game &game, Ptr<Vector4> out, u32 source)) {
+GT_FUNCTION(0x089B3190u, get_transformed_box, Void, (Game &game, Ptr<Vector4> out, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local_0, 0u);
     bits(local_0.x) = 0u;
     bits(local_0.y) = 0u;
     bits(local_0.z) = 0u;
     bits(local_0.w) = 0u;
-    func_089B30F8(game, &local_0, source, out);
+    transform_box(game, &local_0, source, out);
     if (out == address_of(local_0)) return;
     const float first = local_0.x;
     const float last = local_0.w;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x089B5134u, mParallelActor_enlist_at_start, Word, (Game &game)) {
 }
 
 // For each node of the list at a0+0x84 (link +0x54): virtual +0x19C, then +0x1B4 if bit 19 of a0+0x60 is set, else +0x1B0.
-GT_FUNCTION(0x089B527Cu, func_089B527C, Void, (Game &game, Ptr<Object_089B5008> self)) {
+GT_FUNCTION(0x089B527Cu, dispatch_children_by_flag, Void, (Game &game, Ptr<Object_089B5008> self)) {
     GT_FRAME(0x10u);
     Ptr<Object_089B5098_child> node = self->f84;
     if (node == 0u) return;

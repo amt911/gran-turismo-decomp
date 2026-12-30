@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B5A344u, PspLists_start_library, Void, (Game &game)) {
     platform::create_lw_mutex(game, state, text_08CB5774, 0x300u, 0, 0u);
     state->vblanks = 0u;
     state->vblank_handler = 0u;
-    func_08B84B5C(game, 0u, 0x08B5A330u, state);
+    set_sub_interrupt_handler(game, 0u, 0x08B5A330u, state);
 
     // Two (function, argument) pairs on the stack.
     put(game, frame.at(0x8u), 0x08B5A314u);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B5A344u, PspLists_start_library, Void, (Game &game)) {
     put(game, frame.at(0x0u), 0x08B5A2F8u);
     const u32 field_30 = platform::ge_set_callback(game, frame.at(0x0u));
     state->callback = field_30;
-    func_08B56B70(game, address_of(render_state->matrices));
+    initialize_matrix_state(game, address_of(render_state->matrices));
 
     const s32 bytes = signed_of(state->video_memory_bytes);
     const u32 base = state->video_memory;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B5A4FCu, PspLists_stop_library, Word, (Game &game)) {
     GT_FRAME(0x10u);
     platform::delete_lw_mutex(game, state);
     platform::ge_unset_callback(game, state->callback);
-    result = func_08B84B5C(game, state->vblank_handler, 0u, 0u);
+    result = set_sub_interrupt_handler(game, state->vblank_handler, 0u, 0u);
     g_08D6E0F0 = 0u;
     return result;
 }

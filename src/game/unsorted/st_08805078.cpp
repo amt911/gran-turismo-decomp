@@ -44,57 +44,57 @@ using namespace st_08805078;
 
 // Takes no arguments: forwards to 0x08805034 with (1, 0xFFFF) and returns its result.
 GT_FUNCTION(0x08805078u, func_08805078, Word, (Game &game)) {
-    return func_08805034(game, 1u, 0xFFFFu);
+    return initialize_or_destroy_static_object(game, 1u, 0xFFFFu);
 }
 
 // Takes no arguments: forwards to 0x08805034 with (0, 0xFFFF) and returns its result.
 GT_FUNCTION(0x08805084u, func_08805084, Word, (Game &game)) {
-    return func_08805034(game, 0u, 0xFFFFu);
+    return initialize_or_destroy_static_object(game, 0u, 0xFFFFu);
 }
 
 // Takes no arguments: forwards to 0x08805090 with (1, 0xFFFF) and returns its result.
 GT_FUNCTION(0x0880516Cu, func_0880516C, Word, (Game &game)) {
-    return func_08805090(game, 1u, 0xFFFFu);
+    return construct_or_destroy_globals(game, 1u, 0xFFFFu);
 }
 
 // Takes no arguments: forwards to 0x08805090 with (0, 0xFFFF) and returns its result.
 GT_FUNCTION(0x08805178u, func_08805178, Word, (Game &game)) {
-    return func_08805090(game, 0u, 0xFFFFu);
+    return construct_or_destroy_globals(game, 0u, 0xFFFFu);
 }
 
 // Takes no arguments: forwards to 0x08805184 with (1, 0xFFFF) and returns its result.
 GT_FUNCTION(0x08805220u, func_08805220, Word, (Game &game)) {
-    return func_08805184(game, 1u, 0xFFFFu);
+    return construct_or_destroy_two_globals(game, 1u, 0xFFFFu);
 }
 
 // Takes no arguments: forwards to 0x08805320 with (1, 0xFFFF) and returns its result.
 GT_FUNCTION(0x088053BCu, func_088053BC, Void, (Game &game)) {
-    func_08805320(game, 1u, 0xFFFFu);
+    initialize_or_destroy_static_objects(game, 1u, 0xFFFFu);
 }
 
 // Takes no arguments: forwards to 0x08805320 with (0, 0xFFFF) and returns its result.
 GT_FUNCTION(0x088053C8u, func_088053C8, Void, (Game &game)) {
-    func_08805320(game, 0u, 0xFFFFu);
+    initialize_or_destroy_static_objects(game, 0u, 0xFFFFu);
 }
 
 // Takes no arguments: forwards to 0x088053D4 with (1, 0xFFFF) and returns its result.
 GT_FUNCTION(0x0880542Cu, func_0880542C, Word, (Game &game)) {
-    return func_088053D4(game, 1u, 0xFFFFu);
+    return construct_or_destroy_global(game, 1u, 0xFFFFu);
 }
 
 // Takes no arguments: forwards to 0x088053D4 with (0, 0xFFFF) and returns its result.
 GT_FUNCTION(0x08805438u, func_08805438, Word, (Game &game)) {
-    return func_088053D4(game, 0u, 0xFFFFu);
+    return construct_or_destroy_global(game, 0u, 0xFFFFu);
 }
 
 // Takes no arguments: forwards to 0x08805510 with (1, 0xFFFF) and returns its result.
 GT_FUNCTION(0x08805560u, func_08805560, Word, (Game &game)) {
-    return func_08805510(game, 1u, 0xFFFFu);
+    return init_or_destroy_global_holder(game, 1u, 0xFFFFu);
 }
 
 // Takes no arguments: forwards to 0x08805510 with (0, 0xFFFF) and returns its result.
 GT_FUNCTION(0x0880556Cu, func_0880556C, Word, (Game &game)) {
-    return func_08805510(game, 0u, 0xFFFFu);
+    return init_or_destroy_global_holder(game, 0u, 0xFFFFu);
 }
 
 } // namespace gt::game

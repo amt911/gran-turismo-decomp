@@ -70,7 +70,7 @@ void target_setting_void(Game &game, u32 out, u32 source, u32 n, u32 holder, con
 
 // getter_then_setter_value(this, target_holder, a2): the getter = this[20] / this[24] is called on *target_holder (a0 = the adjusted object, target_holder = *target_holder, a2 = this[20],
 // a3 = this[24]); the setter (this[SETTER] / this[SETTER + 4], its object and, for a virtual one, its vtable slot looked up now) is chosen
-// from the getter's result; the value is convert(a2) (func_08B8C590 and the thunks func_08BE9068 / func_08BF3BF8, each a smart-pointer virtual of a2); then the setter is
+// from the getter's result; the value is convert(a2) (get_bool_value and the thunks func_08BE9068 / func_08BF3BF8, each a smart-pointer virtual of a2); then the setter is
 // tail called with (object, value). Branches the routes do not take (checked against the asm by hand): the virtual flag of the getter or of the setter
 // (member_function). `setter_tagged_offset` is the offset of the setter's tagged word in this member (40 in all of these), its function
 // field is 4 before it.
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08BC3FE4u, func_08BC3FE4, Word, (Game &game)) {
 }
 
 // func_XXXXXXXX (getter, then setter with the value): see getter_then_setter_value.
-GT_FUNCTION(0x08BF23A8u, func_08BF23A8, Word, (Game &game, Ptr<Object_08BF23A8> self, u32 target_holder, u32 third)) {
+GT_FUNCTION(0x08BF23A8u, Class_08CCE450_copy_value_via_accessors, Word, (Game &game, Ptr<Object_08BF23A8> self, u32 target_holder, u32 third)) {
     return getter_then_setter_value(game, self, target_holder, third, 40u, 0x08BE9068u);
 }
 
@@ -246,11 +246,11 @@ GT_FUNCTION(0x08C00DB4u, func_08C00DB4, Word, (Game &game, Ptr<Object_0896BF44> 
     return map_find(game, self, key);
 }
 
-GT_FUNCTION(0x08C03E9Cu, func_08C03E9C, Word, (Game &game, Ptr<Object_08BF23A8> self, u32 target_holder, u32 third)) {
+GT_FUNCTION(0x08C03E9Cu, Class_08CCF368_call_getter_then_setter_2, Word, (Game &game, Ptr<Object_08BF23A8> self, u32 target_holder, u32 third)) {
     return getter_then_setter_value(game, self, target_holder, third, 40u, 0x08B8C590u);
 }
 
-GT_FUNCTION(0x08C0A70Cu, func_08C0A70C, Word, (Game &game, Ptr<Object_08BF23A8> self, u32 target_holder, u32 third)) {
+GT_FUNCTION(0x08C0A70Cu, Class_08CCF910_call_getter_then_setter, Word, (Game &game, Ptr<Object_08BF23A8> self, u32 target_holder, u32 third)) {
     return getter_then_setter_value(game, self, target_holder, third, 40u, 0x08BE9068u);
 }
 
@@ -259,11 +259,11 @@ GT_FUNCTION(0x08C1B954u, func_08C1B954, Word, (Game &game, u32 self, u32 key)) {
 }
 
 // func_XXXXXXXX (getter, then setter with arguments): see getter_then_setter_args.
-GT_FUNCTION(0x08C29904u, func_08C29904, Word, (Game &game, Ptr<Object_08C29904> self, u32 first, Ptr<Object_08C29904_2> target_holder, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08C29904u, Class_08CD41E0_call_getter_then_setter, Word, (Game &game, Ptr<Object_08C29904> self, u32 first, Ptr<Object_08C29904_2> target_holder, u32 third, u32 fourth)) {
     return getter_then_setter_args(game, self, first, target_holder, third, fourth);
 }
 
-GT_FUNCTION(0x08C2CF48u, func_08C2CF48, Word, (Game &game, Ptr<Object_08BF23A8> self, u32 target_holder, u32 third)) {
+GT_FUNCTION(0x08C2CF48u, Class_08CD4418_call_getter_then_setter, Word, (Game &game, Ptr<Object_08BF23A8> self, u32 target_holder, u32 third)) {
     return getter_then_setter_value(game, self, target_holder, third, 40u, 0x08BF3BF8u);
 }
 

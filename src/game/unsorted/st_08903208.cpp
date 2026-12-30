@@ -18,7 +18,7 @@ using namespace structured;
 
 // With the object's words +0x8C and +0x90 set: query the inner object at +0x20 with (value, source) and, on a hit, run 0x08901DB8 into destination.
 // Otherwise copy the two 12-byte vectors value and source to the stack and hand them to 0x08908A14(destination, object, vectors).
-GT_FUNCTION(0x08903208u, func_08903208, Word, (Game &game, Ptr<Object_08900DE8> object, Ptr<Object_088D2D10_1> destination, Ptr<u8> value, Ptr<Object_088FAB04_3> source)) {
+GT_FUNCTION(0x08903208u, intersect_line, Word, (Game &game, Ptr<Object_08900DE8> object, Ptr<Object_088D2D10_1> destination, Ptr<u8> value, Ptr<Object_088FAB04_3> source)) {
     u32 result = 0u;
     GT_FRAME(0x50u);
     GT_LOCAL(float, local_18, 0x18u);
@@ -29,35 +29,35 @@ GT_FUNCTION(0x08903208u, func_08903208, Word, (Game &game, Ptr<Object_08900DE8> 
             const Ptr<float> inner = address_of(object->f20);
             GT_LOCAL(Object_088FB728_1, near_point, 0u);
             GT_LOCAL(Vector3, far_point, 0xCu);
-            if ((result = func_088FB728(game, inner, &near_point, &far_point, pointer_cast<Object_088FB728_3>(value), address_of(source->f0))) != 0u) {
+            if ((result = clip_line_to_box(game, inner, &near_point, &far_point, pointer_cast<Object_088FB728_3>(value), address_of(source->f0))) != 0u) {
                 const u32 top_level = object->f94 - 1u;
-                return func_08901DB8(game, object, destination, inner, &near_point.f0.x, &far_point.x, 0u, top_level, 0u);
+                return intersect_segment_with_tree_2(game, object, destination, inner, &near_point.f0.x, &far_point.x, 0u, top_level, 0u);
             }
             return result;
         }
     }
     gt_libc_memmove(game, pointer_cast<u8>(&local_18), value, 0xCu);
     gt_libc_memmove(game, &local_24, pointer_cast<u8>(source), 0xCu);
-    return func_08908A14(game, destination, object, &local_18);
+    return intersect_ray_with_tree_2(game, destination, object, &local_18);
 }
 
 // Prepares a query over the inner object at self+0x20 (0x088FB8F8) and, when it succeeds, walks the tree with 0x089041C8.
 // Arguments: self, the walk's argument, and two values for the preparation. Returns the walk's result, else 0.
-GT_FUNCTION(0x08904970u, func_08904970, Word, (Game &game, Ptr<Object_08903350> self, Ptr<Object_088D2D10_1> query, Ptr<u8> third, Ptr<u8> fourth)) {
+GT_FUNCTION(0x08904970u, intersect_segment_2, Word, (Game &game, Ptr<Object_08903350> self, Ptr<Object_088D2D10_1> query, Ptr<u8> third, Ptr<u8> fourth)) {
     GT_FRAME(0x40u);
     const Ptr<float> inner = address_of(self->f20);
     GT_LOCAL(Object_088FB8F8_1, near_point, 0u);
     GT_LOCAL(Object_088FB8F8_2, far_point, 0xCu);
     u32 result = 0u;
-    if (func_088FB8F8(game, inner, &near_point, &far_point, third, fourth) != 0u) {
+    if (copy_and_clip_segment(game, inner, &near_point, &far_point, third, fourth) != 0u) {
         const u32 top_level = self->f4C - 1u;
-        result = func_089041C8(game, self, query, inner, &near_point.f0, &far_point.f0, 0u, top_level, 0u);
+        result = intersect_segment_with_tree_3(game, self, query, inner, &near_point.f0, &far_point.f0, 0u, top_level, 0u);
     }
     return result;
 }
 
 // Releases the members of the object (+4..+0x18 with 0x08BD2D48, +0x50 and +0x54 with 0x08BD2C50), then hands +0x84, if set, to 0x08AF75A0.
-GT_FUNCTION(0x08905A18u, func_08905A18, Void, (Game &game, Ptr<Object_08905A18> object)) {
+GT_FUNCTION(0x08905A18u, release_members_3, Void, (Game &game, Ptr<Object_08905A18> object)) {
     Ptr<Object_0890153C> component = 0u;
     {
         GT_FRAME(0x10u);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08905A18u, func_08905A18, Void, (Game &game, Ptr<Object_08905A18> 
 
 // With a component (word +0x84 of the block at +0x48) the work goes to 0x08AF7CB8. Otherwise 0x08AF7C8C runs for up to four slots
 // of the block at +0xA8 (count = word +0xC / word +0x10).
-GT_FUNCTION(0x08905AE4u, func_08905AE4, Void, (Game &game, Ptr<Object_08905AE4> object)) {
+GT_FUNCTION(0x08905AE4u, set_up_sprites, Void, (Game &game, Ptr<Object_08905AE4> object)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08905AE4_holder> holder = object->f48;
     const u32 component = holder->f84;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08905AE4u, func_08905AE4, Void, (Game &game, Ptr<Object_08905AE4> 
     do {
         const u32 slot = block + static_cast<u32>(signed_of(offset) / 2);
         const u32 entry = block != 0u ? slot + 0x80u : 0u;
-        func_08AF7C8C(game, index, entry, per_slot, per_slot, 8u);
+        set_sprite_entry(game, index, entry, per_slot, per_slot, 8u);
         ++index;
         offset += step;
     } while (index != static_cast<u32>(slots));
@@ -120,53 +120,53 @@ GT_FUNCTION(0x08905BE0u, func_08905BE0, Void, (Game &game, Ptr<Object_08905BE0> 
         func_08BD2BD8(game, address_of(self->f4[2u]), distance);
         func_08BD2BD8(game, address_of(self->f4[3u]), distance);
         func_08BD2BD8(game, address_of(self->f4[4u]), distance);
-        func_08BD2C68(game, self + 0x18u, distance);
+        relocate_pointer_by_delta(game, self + 0x18u, distance);
         func_08BD2BF0(game, self + 0x4Cu, distance);
-        func_08BD2C94(game, self + 0x64u, distance);
-        func_08BD2C94(game, self + 0x68u, distance);
-        func_08BD2CB8(game, self + 0x58u, distance);
+        relocate_resource_pointer(game, self + 0x64u, distance);
+        relocate_resource_pointer(game, self + 0x68u, distance);
+        offset_nonzero_word(game, self + 0x58u, distance);
         func_08BD2C08(game, self + 0x40u, distance);
-        for (u32 offset = 0x28u; offset <= 0x3Cu; offset += 4u) func_08BD2CDC(game, self + offset, distance);
-        func_08BD2D00(game, self + 0x74u, distance);
+        for (u32 offset = 0x28u; offset <= 0x3Cu; offset += 4u) relocate_block_pointer(game, self + offset, distance);
+        relocate_object_pointer(game, self + 0x74u, distance);
         func_08BD2BD8(game, address_of(self->f4[29u]), distance);
         func_08BD2C20(game, address_of(self->f7C), distance);
-        func_08BD2D24(game, address_of(self->f80), distance);
+        relocate_table_pointer(game, address_of(self->f80), distance);
     }
     func_08BD2C38(game, address_of(self->f84), distance);
 }
 
 // Runs 0x08905E90(child, flag, value) on each of the five children at +4..+0x14.
-GT_FUNCTION(0x08905EB4u, func_08905EB4, Void, (Game &game, Ptr<Object_08905EB4> self, u32 flag, float value)) {
+GT_FUNCTION(0x08905EB4u, advance_child_entries, Void, (Game &game, Ptr<Object_08905EB4> self, u32 flag, float value)) {
     {
         GT_FRAME(0x20u);
-        for (u32 offset = 4u; offset <= 0x10u; offset += 4u) func_08905E90(game, word(game, self + offset), flag, value);
+        for (u32 offset = 4u; offset <= 0x10u; offset += 4u) advance_inner_entries(game, word(game, self + offset), flag, value);
     }
     // The original jumps here with its frame closed.
-    func_08905E90(game, self->f14, flag, value);
+    advance_inner_entries(game, self->f14, flag, value);
 }
 
 // Applies 100.0 and then minus `value` to the object's children, each step bracketed by 0x08905FD8 / 0x08905F54.
 GT_FUNCTION(0x08906038u, func_08906038, Void, (Game &game, Ptr<Object_08905EB4> self, float value)) {
     {
         GT_FRAME(0x20u);
-        func_08905FD8(game, self, 1u);
-        func_08905EB4(game, self, 1u, 100.0f);
-        func_08905F54(game, self, 1u);
-        func_08905EB4(game, self, 1u, -value);
+        reset_child_records(game, self, 1u);
+        advance_child_entries(game, self, 1u, 100.0f);
+        visit_all_inner_objects(game, self, 1u);
+        advance_child_entries(game, self, 1u, -value);
     }
-    func_08905F54(game, self, 1u);
+    visit_all_inner_objects(game, self, 1u);
 }
 
 // For a non-null object, tail-calls 0x08AF8214 with the first word of the record at +0x68, the record and 0.
-GT_FUNCTION(0x089061D8u, func_089061D8, Void, (Game &game, Ptr<Object_089061D8> object)) {
+GT_FUNCTION(0x089061D8u, run_record_handlers, Void, (Game &game, Ptr<Object_089061D8> object)) {
     if (object == 0u) return;
     const Ptr<Object_08AF7FF8_1> record = object->f68;
-    func_08AF8214(game, record->f0, record, 0u);
+    run_entry_handlers_and_scripts(game, record->f0, record, 0u);
 }
 
 // Index, relative to the start 0x08907D64 gives, of the last 48-byte entry (table at +0x30, float key at +0x10) whose key is not
 // above f12, by binary search over the count from 0x08907D5C; -1 if f12 is below the first entry or the count is not positive.
-GT_FUNCTION(0x08907D6Cu, func_08907D6C, Word, (Game &game, Ptr<Object_08907D5C> self, u32 context, float key)) {
+GT_FUNCTION(0x08907D6Cu, find_entry_index_by_key, Word, (Game &game, Ptr<Object_08907D5C> self, u32 context, float key)) {
     GT_FRAME(0x30u);
     const u32 start = func_08907D64(game);
     const Ptr<Object_08907D6C_table> table = self->f30;
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08907D6Cu, func_08907D6C, Word, (Game &game, Ptr<Object_08907D5C> 
 
 // Relocates a resource tagged "REP4" (word +4 holds its old address): moves its pointers and each 0x7C-byte entry (+0x20 count,
 // +0x24 array), then leaves in +0x18 the largest entry float at +8 (at least 0).
-GT_FUNCTION(0x0890815Cu, func_0890815C, Void, (Game &game, Ptr<Object_0890815C> object)) {
+GT_FUNCTION(0x0890815Cu, relocate_resource, Void, (Game &game, Ptr<Object_0890815C> object)) {
     constexpr u32 kTag = 0x34504552u;
     GT_FRAME(0x20u);
     if (object->f0 != kTag) {
@@ -230,11 +230,11 @@ GT_FUNCTION(0x0890815Cu, func_0890815C, Void, (Game &game, Ptr<Object_0890815C> 
 }
 
 // Sets the word at +8 to the object's own address and tail-calls 0x08BD5C88(distance moved, object+0x14, word +0x10).
-GT_FUNCTION(0x08908F54u, func_08908F54, Void, (Game &game, Ptr<Object_08908F54> object)) {
+GT_FUNCTION(0x08908F54u, relocate_table_entries, Void, (Game &game, Ptr<Object_08908F54> object)) {
     const Ptr<Object_08908F54> old_address = object->f8;
     const u32 field_10 = object->f10;
     object->f8 = object;
-    func_08BD5C88(game, object - old_address, address_of(object->f14), field_10);
+    apply_to_table_entries(game, object - old_address, address_of(object->f14), field_10);
 }
 
 } // namespace gt::game

@@ -32,7 +32,7 @@ void release_string_r2277(Game &game, u32 data) {
 
 // The map's node for `key`, inserting one if there is none. Nodes are ordered by the hash at +0x14, then by the string at +0x10.
 u32 map_node_r2277(Game &game, u32 map, u32 end_slot, u32 key, u32 hash_slot, u32 copy_slot, u32 length_slot, u32 node_length_slot) {
-    const u32 found = func_08C34770(game, map, key);
+    const u32 found = find_lower_bound_by_key(game, map, key);
     bool insert = found == word(game, end_slot);
     if (!insert) {
         const u32 hash = word(game, hash_slot);
@@ -66,7 +66,7 @@ u32 map_node_r2277(Game &game, u32 map, u32 end_slot, u32 key, u32 hash_slot, u3
 // (self, mode): mode 0 empties the slot self[record.index] of every record in the table at 0x08CDF80C and drops the node
 // at +0x80. Any other mode creates a node per record, plus one for the string at 0x08CB3374 kept at +0x80, and files
 // each in the map at +0x68 (the end marker is self+0x6C).
-GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, Ptr<Object_08AACE40> self, u32 mode)) {
+GT_FUNCTION(0x08AACE40u, register_or_release_records, Void, (Game &game, Ptr<Object_08AACE40> self, u32 mode)) {
     constexpr u32 kRecordTable = data_08CDF80C;
     GT_FRAME(0xB0u);
     GT_LOCAL(u32, local_14, 0x14u);
@@ -85,15 +85,15 @@ GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, Ptr<Object_08AACE40> 
             u32 record = kRecordTable;
             for (;;) {
                 const u32 slot = self + word(game, record) * 4u;
-                func_08A69798(game, &holder, 0u);
-                func_08A6A23C(game, slot, pointer_cast<Object_08A6A23C_1>(&holder));
+                set_and_retain_node(game, &holder, 0u);
+                assign_reference_2(game, slot, pointer_cast<Object_08A6A23C_1>(&holder));
                 Symbol_release(game, pointer_cast<u32>(&holder));
                 const u32 next_name = word(game, record + 0x10u);
                 record += 0xCu;
                 if (next_name == 0u) break;
             }
         }
-        func_08A69D3C(game, self->f68.f4.f10.f4);
+        release_name_reference(game, self->f68.f4.f10.f4);
         return;
     }
 
@@ -115,8 +115,8 @@ GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, Ptr<Object_08AACE40> 
             created->f8 = record_index;
             release_string_r2277(game, local_28);
             const u32 slot = self + word(game, record) * 4u;
-            func_08A69798(game, &holder, created);
-            func_08A6A23C(game, slot, pointer_cast<Object_08A6A23C_1>(&holder));
+            set_and_retain_node(game, &holder, created);
+            assign_reference_2(game, slot, pointer_cast<Object_08A6A23C_1>(&holder));
             Symbol_release(game, pointer_cast<u32>(&holder));
 
             String_from_text(game, pointer_cast<Object_08B85EB8>(&local_20), word(game, record + 4u), frame.at(0xEu));
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, Ptr<Object_08AACE40> 
     const u32 extra_name = local_18;
     self->f68.f4.f10.f4 = extra;
     release_string_r2277(game, extra_name);
-    func_08A69638(game, self->f68.f4.f10.f4);
+    increment_reference_count(game, self->f68.f4.f10.f4);
 
     const u32 extra_key = frame.at(0x34u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_14), text_08CB3374, frame.at(0xBu));

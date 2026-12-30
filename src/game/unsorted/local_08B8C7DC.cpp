@@ -55,11 +55,11 @@ void pair_call_b_void(Game &game, u32 self, u32 name, u32 second, u32 third, u32
 } // namespace
 
 // func_XXXXXXXX (pair call B: the same with a3's pair as well.)
-GT_FUNCTION(0x08B8C7DCu, func_08B8C7DC, Word, (Game &game, Ptr<Object_08808D54> destination, u32 text_08C9B5F4, u32 second, u32 third)) {
+GT_FUNCTION(0x08B8C7DCu, register_paired_member, Word, (Game &game, Ptr<Object_08808D54> destination, u32 text_08C9B5F4, u32 second, u32 third)) {
     return pair_call_b(game, destination, text_08C9B5F4, second, third, method_08C880AC, 0x08B8C6BCu);
 }
 
-GT_FUNCTION(0x08B8C958u, func_08B8C958, Void, (Game &game, Ptr<Object_08808D54> destination, u32 text_08C9B5EC, u32 second, u32 third)) {
+GT_FUNCTION(0x08B8C958u, register_paired_member_2, Void, (Game &game, Ptr<Object_08808D54> destination, u32 text_08C9B5EC, u32 second, u32 third)) {
     pair_call_b_void(game, destination, text_08C9B5EC, second, third, method_08C880B4, 0x08B8C838u);
 }
 
@@ -67,11 +67,11 @@ GT_FUNCTION(0x08BEA4E0u, func_08BEA4E0, Void, (Game &game, u32 self, u32 name, u
     pair_call_b_void(game, self, name, second, third, method_08C8B89C, 0x08BEA3C0u);
 }
 
-GT_FUNCTION(0x08BF0064u, func_08BF0064, Void, (Game &game, u32 self, u32 name, u32 second, u32 third)) {
+GT_FUNCTION(0x08BF0064u, register_void_member_pair, Void, (Game &game, u32 self, u32 name, u32 second, u32 third)) {
     pair_call_b_void(game, self, name, second, third, method_08C8C118, 0x08BEFF44u);
 }
 
-GT_FUNCTION(0x08BF01E0u, func_08BF01E0, Void, (Game &game, u32 self, u32 name, u32 second, u32 third)) {
+GT_FUNCTION(0x08BF01E0u, register_void_member_pair_2, Void, (Game &game, u32 self, u32 name, u32 second, u32 third)) {
     pair_call_b_void(game, self, name, second, third, method_08C8C120, 0x08BF00C0u);
 }
 
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08BFB4E0u, func_08BFB4E0, Void, (Game &game, u32 self, u32 name, u
     pair_call_b_void(game, self, name, second, third, method_08C8C7B0, 0x08BFB3C0u);
 }
 
-GT_FUNCTION(0x08BFD704u, func_08BFD704, Void, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CA57E8, u32 second, u32 third)) {
+GT_FUNCTION(0x08BFD704u, register_void_member, Void, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CA57E8, u32 second, u32 third)) {
     pair_call_b_void(game, destination, text_08CA57E8, second, third, method_08C8C940, 0x08BFD5E4u);
 }
 

@@ -36,7 +36,7 @@ inline u32 hint_insert(Game &game, u32 find, u32 insert, u32 self, u32 position,
     const u32 position_key = word(game, position + 0x10u);
     if (key < position_key) {
         if (position == word(game, self + 0xCu)) return do_insert(position, position);
-        const u32 before = func_08B5F174(game, position);
+        const u32 before = get_previous_tree_node(game, position);
         const u32 current_key = word(game, value);
         if (word(game, before + 0x10u) < current_key) {
             if (word(game, before + 0xCu) != 0u) return do_insert(position, position);
@@ -46,7 +46,7 @@ inline u32 hint_insert(Game &game, u32 find, u32 insert, u32 self, u32 position,
     }
     if (position_key < key) {
         if (word(game, self + 0x10u) == position) return do_insert(0u, position);
-        const u32 after = func_08B5F100(game, position);
+        const u32 after = tree_increment(game, position);
         const u32 after_key = word(game, after + 0x10u);
         const u32 current_key = word(game, value);
         if (current_key < after_key) {

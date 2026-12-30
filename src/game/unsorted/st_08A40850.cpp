@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A40940u, mGameInputAnalog_fill_class, Word, (Game &game)) {
 
 // Calls 0x08A40B58 with the fixed arguments (1, 0xFFFF).
 GT_FUNCTION(0x08A40BECu, func_08A40BEC, Word, (Game &game)) {
-    return func_08A40B58(game, 1u, 0xFFFFu);
+    return enlist_two_class_records(game, 1u, 0xFFFFu);
 }
 
 // Forwards the object held in the global at 0x08CF6878 to 0x08A42028.
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A42364u, mDomNodeList_fill_class, Word, (Game &game)) {
 
 // For a positive count (argument 2): builds a text from the object in *object_slot (argument 3) through its virtual +0xC,
 // and stores the holder that 0x08A6D2D4 makes from it in the owner (argument 0). The temporaries are released.
-GT_FUNCTION(0x08A424A0u, func_08A424A0, Void, (Game &game, u32 owner, u32 source, s32 count, Ptr<Object_08A424A0_3> object_slot)) {
+GT_FUNCTION(0x08A424A0u, store_items_as_xml_string, Void, (Game &game, u32 owner, u32 source, s32 count, Ptr<Object_08A424A0_3> object_slot)) {
     GT_FRAME(0x40u);
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 8u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A424A0u, func_08A424A0, Void, (Game &game, u32 owner, u32 source
     GT_LOCAL(u32, text, 4u);
     call_virtual(game, object, 0xCu, {address_of(text), object});
     GT_LOCAL(Object_08A42370, built, 0xCu);
-    func_08A42370(game, &built, entry, &text, 0u);
+    serialize_items_to_xml(game, &built, entry, &text, 0u);
     GT_LOCAL(u32, target, 0x10u);
     StringObject_make(game, &target, &built.f0);
     const u32 value = target;
@@ -106,9 +106,9 @@ GT_FUNCTION(0x08A44614u, mBlob_copy_bytes, Word, (Game &game, Ptr<mBlob> buffer,
         const u32 needed = offset + length;
         const bool grow = buffer->f18 < needed;
         if (grow) {
-            const Ptr<Object_0880D054_2> new_data = func_08B2B5E0(game, needed);
+            const Ptr<Object_0880D054_2> new_data = allocate_with_retry(game, needed);
             gt_libc_memcpy(game, new_data, address_of(buffer->f14->f0[0u]), buffer->f18);
-            func_08A44598(game, buffer, new_data, length, 1u);
+            replace_buffer(game, buffer, new_data, length, 1u);
         }
     }
     return gt_libc_memcpy(game, buffer->f14 + offset, source, length);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08A44704u, mBlob_enlist_at_start, Word, (Game &game)) {
 
 // For a buffer (argument 0) with data at +0x14, hands the data, argument 1 and the size at +0x18 less one to 0x08B7C830.
 // Without data it returns 0.
-GT_FUNCTION(0x08A44710u, func_08A44710, Void, (Game &game, Ptr<Object_08A44710> buffer, Ptr<u8> src)) {
+GT_FUNCTION(0x08A44710u, copy_string_into_buffer, Void, (Game &game, Ptr<Object_08A44710> buffer, Ptr<u8> src)) {
     const Ptr<u8> data = buffer->f14;
     if (data == 0u) return;
     libc_strncpy(game, data, src, buffer->f18 - 1u);

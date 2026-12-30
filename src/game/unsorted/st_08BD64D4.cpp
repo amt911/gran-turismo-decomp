@@ -153,7 +153,7 @@ GT_FUNCTION(0x08BD64D4u, Class_08CC5648_destroy, Word, (Game &game, Ptr<Object_0
                     state->f0.f2C.f8.f4 = 0u;
                 }
                 const u32 flag = u8_at(game, state + 0x30u);
-                if (flag != 0u) func_08B34C1C(game, address_of(state->f0));
+                if (flag != 0u) pulse_first_waiter(game, address_of(state->f0));
             }
             RecursiveLock_release(game, address_of(state->f0));
             if (object != 0u) call_virtual(game, object, 8u, {object});
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08BD64D4u, Class_08CC5648_destroy, Word, (Game &game, Ptr<Object_0
 
 // Builds in a0 a pair {created object, shared wrapper} from the source pair a1 {object, shared block}; a2 and a3 go to the
 // creator 0x089625E0. An empty source gives an empty pair. Returns a0.
-GT_FUNCTION(0x08BD75B4u, func_08BD75B4, Void, (Game &game, Ptr<Object_08BD75B4> destination, Ptr<Object_08BD75B4_1> source, u32 extra, u32 option)) {
+GT_FUNCTION(0x08BD75B4u, make_shared_from_source, Void, (Game &game, Ptr<Object_08BD75B4> destination, Ptr<Object_08BD75B4_1> source, u32 extra, u32 option)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089625E0> object = source->f0;
     if (object == 0u) {
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08BD75B4u, func_08BD75B4, Void, (Game &game, Ptr<Object_08BD75B4> 
         destination->f4.f0 = 0u;
         return;
     }
-    const u32 created = func_089625E0(game, object, extra, option);
+    const u32 created = get_block_word(game, object, extra, option);
     const u32 shared = source->f4;
     const Ptr<Object_089625E0> held = source->f0;
     retain_block(game, shared);
@@ -194,14 +194,14 @@ GT_FUNCTION(0x08BD75B4u, func_08BD75B4, Void, (Game &game, Ptr<Object_08BD75B4> 
     slot->f0 = wrapper;
     release_block(game, shared);
     const Ptr<Object_08BAED0C> stored = slot->f0;
-    if (stored == 0u) func_0896264C(game, held, created);
+    if (stored == 0u) free_block_4(game, held, created);
     release_block(game, shared);
-    func_08B8E380(game, slot, created, created);
+    ignore_variadic_arguments(game, slot, created, created);
     release_block(game, shared);
 }
 
 // Insertion sort of the 8-byte pairs in [a0, a1), ordered by the string their first word points to. comparator is a comparator byte.
-GT_FUNCTION(0x08BDA574u, func_08BDA574, Void, (Game &game, Ptr<Object_08BDA574> first, Ptr<Object_08BDA4F0> last, Ptr<Object_08BDA574> comparator)) {
+GT_FUNCTION(0x08BDA574u, insertion_sort_pairs_by_string, Void, (Game &game, Ptr<Object_08BDA574> first, Ptr<Object_08BDA4F0> last, Ptr<Object_08BDA574> comparator)) {
     GT_FRAME(0x40u);
     put8(game, frame.at(0x10u), comparator);
     if (first == last) return;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08BDA574u, func_08BDA574, Void, (Game &game, Ptr<Object_08BDA574> 
         if (signed_of(gt_libc_strcmp(game, key, head)) >= 0) {
             put(game, frame.at(4u), value);
             put(game, frame.at(0u), key);
-            func_08BDA4F0(game, element, frame.at(0u), element);
+            insert_pair_in_order(game, element, frame.at(0u), element);
         } else {
             // Smaller than the first pair: shift the whole sorted run up and put it in front.
             const u32 distance = element - first;
@@ -234,17 +234,17 @@ GT_FUNCTION(0x08BDA574u, func_08BDA574, Void, (Game &game, Ptr<Object_08BDA574> 
 }
 
 // Insertion sort of the 8-byte pairs in [a0, a1): the first 16 by 0x08BDA574, each later one inserted by 0x08BDA4F0.
-GT_FUNCTION(0x08BDA64Cu, func_08BDA64C, Void, (Game &game, Ptr<Object_08BDA574> first, Ptr<Object_08BDA4F0> last, Ptr<Object_08BDA574> comparator)) {
+GT_FUNCTION(0x08BDA64Cu, insertion_sort_pairs, Void, (Game &game, Ptr<Object_08BDA574> first, Ptr<Object_08BDA4F0> last, Ptr<Object_08BDA574> comparator)) {
     if (signed_of(last - first) < 0x88) {
         {
             GT_FRAME(0x20u);
         }
-        func_08BDA574(game, first, last, comparator);
+        insertion_sort_pairs_by_string(game, first, last, comparator);
         return;
     }
     GT_FRAME(0x20u);
     u32 next = first + 0x80u;
-    func_08BDA574(game, first, next, comparator);
+    insertion_sort_pairs_by_string(game, first, next, comparator);
     while (next != last) {
         const Ptr<Object_08BDA4F0> element = next;
         const Ptr<u8> low = element->f0;
@@ -252,13 +252,13 @@ GT_FUNCTION(0x08BDA64Cu, func_08BDA64C, Void, (Game &game, Ptr<Object_08BDA574> 
         next += 8u;
         put(game, frame.at(0u), low);
         put(game, frame.at(4u), high);
-        func_08BDA4F0(game, element, frame.at(0u), next);
+        insert_pair_in_order(game, element, frame.at(0u), next);
     }
 }
 
 // Heap push: moves the hole at index a1 of the pair heap a0 up while its parent's string sorts before the new one (not above
 // index a2), then stores the pair at a3 there. t0 is a comparator byte.
-GT_FUNCTION(0x08BDA784u, func_08BDA784, Void, (Game &game, Ptr<Object_08BDA784> base, s32 hole, s32 top, Ptr<Object_08BDA784_3> pair, Ptr<Object_08BDA784> node)) {
+GT_FUNCTION(0x08BDA784u, push_heap_by_string, Void, (Game &game, Ptr<Object_08BDA784> base, s32 hole, s32 top, Ptr<Object_08BDA784_3> pair, Ptr<Object_08BDA784> node)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u8, local_0, 0u);
     const u32 before = static_cast<u32>(hole) - 1u;

@@ -49,23 +49,23 @@ using namespace st_089CE3CC;
 
 // Under the lock, if 089CE170 accepts the current index (+0x198), hands the cell of every other index in [+0x1B0, +0x1B4]
 // to 08A01B7C (a0 = object, a1 = the target passed on), and the current one's last.
-GT_FUNCTION(0x089CE3CCu, func_089CE3CC, Word, (Game &game, Ptr<Object_0896E9F4_1> object, Ptr<Object_08809BB0_1> target)) {
+GT_FUNCTION(0x089CE3CCu, mListBox_draw_visible_items, Word, (Game &game, Ptr<Object_0896E9F4_1> object, Ptr<Object_08809BB0_1> target)) {
     u32 result = 0u;
     constexpr u32 lock = &g_08CF5134;
     {
         GT_FRAME(0x20u);
-        func_08A01C30(game, pointer_cast<Object_08A01C30>(object), target);
-        if ((result = func_08968C38(game, pointer_cast<Object_08968C38>(object))) == 0u) return result;
+        mComposite_apply_to_each_child(game, pointer_cast<Object_08A01C30>(object), target);
+        if ((result = test_flag_nibble_match(game, pointer_cast<Object_08968C38>(object))) == 0u) return result;
         gt_libc_page_heap_heap_lock(game, lock);
         s32 current = signed_of(object->fF0.fA8);
-        if (signed_of(func_089CE170(game, object, static_cast<u32>(current))) >= 0) {
+        if (signed_of(normalize_entry_index(game, object, static_cast<u32>(current))) >= 0) {
             s32 low = signed_of(object->fF0.fC0);
             s32 high = signed_of(object->fF0.fC4);
             if (high >= low) {
                 s32 index = low;
                 do {
                     if (index != current) {
-                        const Ptr<Object_08965BE0> cell = func_089CE23C(game, object, static_cast<u32>(index));
+                        const Ptr<Object_08965BE0> cell = apply_record_to_target_2(game, object, static_cast<u32>(index));
                         if (cell != 0u) func_08A01B7C(game, pointer_cast<Object_08965BE0>(object), target, cell);
                         current = signed_of(object->fF0.fA8);
                         high = signed_of(object->fF0.fC4);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x089CE3CCu, func_089CE3CC, Word, (Game &game, Ptr<Object_0896E9F4_1
             }
             if (current < low || high < current) {
             } else {
-                const Ptr<Object_08965BE0> cell = func_089CE23C(game, object, static_cast<u32>(current));
+                const Ptr<Object_08965BE0> cell = apply_record_to_target_2(game, object, static_cast<u32>(current));
                 if (cell != 0u) func_08A01B7C(game, pointer_cast<Object_08965BE0>(object), target, cell);
             }
         }
@@ -86,20 +86,20 @@ GT_FUNCTION(0x089CE3CCu, func_089CE3CC, Word, (Game &game, Ptr<Object_0896E9F4_1
 
 // Changes the object's current index (+0x198) to a1, clamped to the count of 089CE0F8 unless flag 4 of +0x14C is set, and
 // marks +0x1C0. 089CE694 is run for the old and the new index when 089CE03C accepts it and +0x1A0 is negative.
-GT_FUNCTION(0x089CE820u, func_089CE820, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 requested)) {
+GT_FUNCTION(0x089CE820u, set_current_item_index, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 requested)) {
     u32 flags = 0u;
     u32 index = 0u;
     {
         GT_FRAME(0x10u);
         const u32 previous = object->fF0.fA8;
-        if (func_089CE03C(game, object, previous) != 0u) {
+        if (is_item_index_valid(game, object, previous) != 0u) {
             const u32 pending = object->fF0.fB0;
-            if (signed_of(pending) < 0) func_089CE694(game, object, previous, 0u);
+            if (signed_of(pending) < 0) set_item_flag_bit19_2(game, object, previous, 0u);
         }
         flags = object->fF0.f5C;
         object->fF0.fA8 = requested;
         if ((flags & 4u) == 0u) {
-            const u32 count = func_089CE0F8(game, object);
+            const u32 count = count_entries_with_extra(game, object);
             if (signed_of(requested) < 0) {
                 if (signed_of(count) > 0) object->fF0.fA8 = 0u;
             } else if (signed_of(requested) >= signed_of(count)) {
@@ -108,39 +108,39 @@ GT_FUNCTION(0x089CE820u, func_089CE820, Void, (Game &game, Ptr<Object_0896E9F4_1
         }
         index = object->fF0.fA8;
         object->fF0.fCC.f4 = 1u;
-        if (func_089CE03C(game, object, index) == 0u) return;
+        if (is_item_index_valid(game, object, index) == 0u) return;
         const u32 pending = object->fF0.fB0;
         if (signed_of(pending) >= 0) return;
     }
-    func_089CE694(game, object, index, flags & 1u);
+    set_item_flag_bit19_2(game, object, index, flags & 1u);
 }
 
 // Fills the holder a0 (returned) with the text held for the pair (a1, a2); if it stays empty and the flag a3 is set, builds
 // the text from a1 and passes it to 089CF330.
-GT_FUNCTION(0x089CF584u, func_089CF584, Void, (Game &game, Ptr<u32> object, Ptr<Object_0896E9F4_1> first, u32 second, Ptr<Object_08809BB0_1> flag)) {
+GT_FUNCTION(0x089CF584u, get_or_create_item_widget_2, Void, (Game &game, Ptr<u32> object, Ptr<Object_0896E9F4_1> first, u32 second, Ptr<Object_08809BB0_1> flag)) {
     constexpr u32 lock = &g_08CF5134;
     GT_FRAME(0x30u);
-    const u32 made = func_089CE09C(game, first, second);
+    const u32 made = is_item_index_valid_locked(game, first, second);
     func_08969188(game, object, &g_08CF6ED8);
     if (made != 0u) {
         gt_libc_page_heap_heap_lock(game, lock);
-        const Ptr<Object_089CF584_entry> entry = func_089CE1F4(game, first, second);
+        const Ptr<Object_089CF584_entry> entry = get_active_array_element(game, first, second);
         if (object != entry + 0xCu) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(object), entry->fC);
         gt_libc_page_heap_heap_unlock(game, lock);
         if (flag != 0u && *object == 0u) {
             GT_LOCAL(u32, source, 0u);
-            func_089CD49C(game, address_of(source), first);
+            copy_member_under_lock(game, address_of(source), first);
             const u32 node = source;
             GT_LOCAL(Object_0880B184_2, name, 4u);
             if (node == 0u) gt_core_null_object_check(game);
-            func_08A77444(game, pointer_cast<Object_08A77444>(&name), node);
+            clone_object(game, pointer_cast<Object_08A77444>(&name), node);
             GT_LOCAL(u32, built, 8u);
             mWidget_holder_from(game, address_of(built), &name);
             if (object != address_of(built)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(object), built);
             gt_core_holder_destroy(game, &built);
             gt_core_holder_destroy(game, &name.f0);
             gt_core_holder_destroy(game, &source);
-            func_089CF330(game, first, second, flag, object);
+            set_item_widget_2(game, first, second, flag, object);
         }
     }
 }
@@ -156,7 +156,7 @@ GT_FUNCTION(0x089D0BE0u, mListBox_magnify_type_name, Word, (Game &game, u32 out,
         GT_LOCAL(u32, string, 8u);
         if (object == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, text, 0xCu);
-        func_089CD884(game, &string, object);
+        construct_name_from_flag(game, &string, object);
         StringObject_make(game, &text, &string);
         if (out != address_of(text)) gt_core_holder_reset(game, out, text);
         gt_core_holder_destroy(game, &text);
@@ -168,7 +168,7 @@ GT_FUNCTION(0x089D0BE0u, mListBox_magnify_type_name, Word, (Game &game, u32 out,
         if (writer == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, string, 4u);
         call_virtual(game, writer, 0xCu, {address_of(string), writer});
-        func_089CD344(game, object, address_of(string));
+        set_magnify_type_from_name(game, object, address_of(string));
         release_string_072(game.rt, game.ctx, string, frame.at(0x0u));
     }
     return gt_core_holder_destroy(game, &holder);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x089D30D4u, mListBox_focus_notify, Word, (Game &game, u32 out, u32 
         const Ptr<Object_089CC934_1> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, value, 0u);
-        func_089CC934(game, address_of(value), object);
+        get_focus_notify(game, address_of(value), object);
         if (out != address_of(value)) gt_core_holder_reset(game, out, value);
         gt_core_holder_destroy(game, &value);
         return gt_core_holder_destroy(game, &holder);
@@ -195,7 +195,7 @@ GT_FUNCTION(0x089D30D4u, mListBox_focus_notify, Word, (Game &game, u32 out, u32 
     Holder_copy_3(game, address_of(value), source);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_089D30B8(game, object, &value);
+    set_focus_notify(game, object, &value);
     gt_core_holder_destroy(game, &value.f0);
     return gt_core_holder_destroy(game, &holder);
 }

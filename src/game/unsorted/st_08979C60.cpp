@@ -51,7 +51,7 @@ using namespace st_08979C60;
 
 // When the flag at self + 0x198 is set, calls virtual +0xCC of each non-null object of the four at +0x19C
 // with (name, 1, value), where value is taken from the view 0x08977260 gives.
-GT_FUNCTION(0x08979C60u, func_08979C60, Void, (Game &game, Ptr<Object_089771F4> self)) {
+GT_FUNCTION(0x08979C60u, invoke_tick_callbacks, Void, (Game &game, Ptr<Object_089771F4> self)) {
     GT_FRAME(0x30u);
     const u32 enabled = self->f198;
     if (enabled == 0u) return;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08979C60u, func_08979C60, Void, (Game &game, Ptr<Object_089771F4> 
 
 // List owner, index: an index below the count (virtual +0x1C8) erases that 40-byte element of the list at +0xA8.
 // Any other index appends a new item, built on the stack, at the end of the list.
-GT_FUNCTION(0x089A1F58u, func_089A1F58, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
+GT_FUNCTION(0x089A1F58u, mScalarInterpolator_insert_element_at_index, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08BE5A78> list = address_of(self->fA8);
     if (signed_of(index) >= 0) {
@@ -89,7 +89,7 @@ GT_FUNCTION(0x089A1F58u, func_089A1F58, Word, (Game &game, Ptr<mScalarInterpolat
         }
     }
     GT_LOCAL(u32[10], item, 0u);
-    func_089D76A8(game, pointer_cast<Object_089D76A8>(&item[0]));
+    Class_08CCF440_construct_2(game, pointer_cast<Object_089D76A8>(&item[0]));
     const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(list->f4);
     const Ptr<Object_089A0774> capacity = pointer_cast<Object_089A0774>(list->f8);
     item[0] = methods_08CCE6E0;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x089A1F58u, func_089A1F58, Word, (Game &game, Ptr<mScalarInterpolat
 
 // Stores the shared value *value_at (weak reference) under the string key in the map at owner + 0x154, inserting
 // the key if it is missing. A key that already holds a live value is left alone.
-GT_FUNCTION(0x089A4EFCu, func_089A4EFC, Void, (Game &game, Ptr<Object_089A41A8> owner, Ptr<u32> key, Ptr<u32> value_at)) {
+GT_FUNCTION(0x089A4EFCu, insert_weak_ref_if_expired, Void, (Game &game, Ptr<Object_089A41A8> owner, Ptr<u32> key, Ptr<u32> value_at)) {
     GT_FRAME(0x40u);
     const Ptr<Object_0897783C_object> offered = *value_at;
     if (offered == 0u) return;
@@ -195,9 +195,9 @@ GT_FUNCTION(0x089AFE84u, func_089AFE84, Void, (Game &game, Ptr<Object_08809BB0_1
         self->f18.f38 = 0u;
         return;
     }
-    const u32 wanted = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(source));
-    if (func_089AAC8C(game, self) != wanted) return;
-    const Ptr<Object_08808D54> found = func_089A95D0(game, source);
+    const u32 wanted = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(source));
+    if (find_topmost_flagged_element(game, self) != wanted) return;
+    const Ptr<Object_08808D54> found = find_flagged_descendant(game, source);
     if (found != 0u) gt_core_object_retain_weak(game, found);
     const Ptr<Object_08808D54> held = self->f18.f38;
     if (held != 0u) gt_core_object_release_weak(game, held);
@@ -206,12 +206,12 @@ GT_FUNCTION(0x089AFE84u, func_089AFE84, Void, (Game &game, Ptr<Object_08809BB0_1
 
 // Under the lock at 0x08CF4A04 (nothing if it is not taken): takes two handles of the owner. A handle is live when its
 // +4 is set; if the live ones differ, the first is reported, 0x089B0044 gets the second, and the second is reported.
-GT_FUNCTION(0x089B00BCu, func_089B00BC, Void, (Game &game, Ptr<Object_08809BB0_1> owner)) {
+GT_FUNCTION(0x089B00BCu, update_focus_and_notify, Void, (Game &game, Ptr<Object_08809BB0_1> owner)) {
     GT_FRAME(0x30u);
-    if (func_08B3453C(game, data_08CF4A04) == 0u) return;
-    const Ptr<Object_089F5948_2> first = func_089AA48C(game, pointer_cast<Object_089AA48C>(owner));
+    if (try_lock_mutex(game, data_08CF4A04) == 0u) return;
+    const Ptr<Object_089F5948_2> first = get_first_live_link(game, pointer_cast<Object_089AA48C>(owner));
     if (first != 0u) gt_core_object_retain_weak(game, first);
-    const Ptr<Object_08808D54> second = func_089AB068(game, owner);
+    const Ptr<Object_08808D54> second = get_focused_widget_locked(game, owner);
     if (second != 0u) gt_core_object_retain_weak(game, second);
 
     const Ptr<Object_089F5948_2> live_first = first != 0u && first->f4 != 0u ? first : nullptr;
@@ -220,17 +220,17 @@ GT_FUNCTION(0x089B00BCu, func_089B00BC, Void, (Game &game, Ptr<Object_08809BB0_1
         if (first != 0u && first->f4 != 0u) {
             const Ptr<Object_089771F4> listener = owner->f14;
             GT_LOCAL(u32, event, 4u);
-            func_089F5948(game, address_of(event), owner, first);
-            func_0897783C(game, listener, &event);
+            send_focus_leave_event(game, address_of(event), owner, first);
+            push_event(game, listener, &event);
             gt_core_holder_destroy(game, &event);
         }
         const Ptr<Object_08808D54> current = second != 0u && second->f4 != 0u ? second : nullptr;
-        func_089B0044(game, owner, current);
+        replace_held_object_2(game, owner, current);
         if (second != 0u && second->f4 != 0u) {
             const Ptr<Object_089771F4> listener = owner->f14;
             GT_LOCAL(u32, event, 0u);
-            func_089F5F9C(game, address_of(event), owner, second);
-            func_0897783C(game, listener, &event);
+            send_focus_enter_event(game, address_of(event), owner, second);
+            push_event(game, listener, &event);
             gt_core_holder_destroy(game, &event);
         }
     }

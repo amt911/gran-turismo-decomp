@@ -50,15 +50,15 @@ GT_FUNCTION(0x08C76A38u, func_08C76A38, Word, (Game &game, Ptr<u32> out, Ptr<u8>
 
 // (stream): when 0x08B61534(stream + 0x24) is set, reloads the stream and resets its cursor and positions.
 // Returns the stream if 0x08C76B7C and 0x08B61674 both answered non-zero, else 0.
-GT_FUNCTION(0x08C78130u, func_08C78130, Word, (Game &game, Ptr<Object_08C76AFC> stream)) {
+GT_FUNCTION(0x08C78130u, close_file_stream, Word, (Game &game, Ptr<Object_08C76AFC> stream)) {
     GT_FRAME(0x10u);
     if (func_08B61534(game, stream + 0x24u) == 0u) {
         return 0u;
     }
-    const bool failed = func_08C76B7C(game, stream) == 0u;
+    const bool failed = terminate_output(game, stream) == 0u;
     stream->f2C = 0u;
     stream->f8C = 0u;
-    func_08C76AFC(game, stream);
+    free_buffers_2(game, stream);
     const u32 data = stream->f78;
     u32 state[6];
     for (u32 i = 0u; i < 6u; ++i) state[i] = stream->f30[i];
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08C789F4u, Filebuf_seekoff, Word, (Game &game, Ptr<u32> result, Pt
             for (u32 i = 0u; i < 6u; ++i) put(game, frame.at(i * 4u), state[i]);
         }
     }
-    func_08C77B74(game, frame.at(0x20u), stream, static_cast<u32>(position), static_cast<u32>(position >> 32), mode, frame.at(0u));
+    seek_to_position(game, frame.at(0x20u), stream, static_cast<u32>(position), static_cast<u32>(position >> 32), mode, frame.at(0u));
     u32 answer[8];
     for (u32 i = 0u; i < 8u; ++i) answer[i] = word(game, frame.at(0x20u + i * 4u));
     result[1u] = answer[1];
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08C78CC0u, Filebuf_seekpos, Word, (Game &game, Ptr<u32> result, Pt
     }
     if (stream->f8C != 0u) rotate_cursor_453(game, stream);
     for (u32 i = 0u; i < 6u; ++i) put(game, frame.at(i * 4u), word(game, frame.at(0x20u + i * 4u)));
-    func_08C77B74(game, frame.at(0x40u), stream, words[0], words[1], 0u, frame.at(0u));
+    seek_to_position(game, frame.at(0x40u), stream, words[0], words[1], 0u, frame.at(0u));
     u32 answer[8];
     for (u32 i = 0u; i < 8u; ++i) answer[i] = word(game, frame.at(0x40u + i * 4u));
     result[1u] = answer[1];
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08C79A90u, func_08C79A90, Word, (Game &game, Ptr<Object_08C79A90> 
     const Ptr<Object_08C7863C> base = address_of(object->f4);
     const Ptr<Object_08C79A90_table> table = &g_08CDC358;
     GT_FRAME(0x20u);
-    func_08B65660(game, member);
+    IosBase_construct(game, member);
     const u32 base_vtable = table->f4;
     member->f74 = 0u;
     const u32 field_offset = word(game, base_vtable - 0xCu);
@@ -174,8 +174,8 @@ GT_FUNCTION(0x08C79A90u, func_08C79A90, Word, (Game &game, Ptr<Object_08C79A90> 
     member->f7C = 0u;
     member->f80 = 0u;
     member->f84 = 0u;
-    func_08C771D4(game, pointer_cast<Object_08C53F94>(base));
-    return func_08C54A7C(game, pointer_cast<Object_08B658FC>(member), base);
+    construct_with_lookup_3(game, pointer_cast<Object_08C53F94>(base));
+    return Ios_init(game, pointer_cast<Object_08B658FC>(member), base);
 }
 
 } // namespace gt::game

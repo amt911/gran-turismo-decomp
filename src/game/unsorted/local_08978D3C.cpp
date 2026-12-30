@@ -32,7 +32,7 @@ FlagBit last_flag(Runtime &rt, u32 manager) {
 
 } // namespace
 
-GT_FUNCTION(0x08978D3Cu, func_08978D3C, Void, (Game &game, Ptr<Object_08978D3C> manager, u32 cls)) {
+GT_FUNCTION(0x08978D3Cu, dispatch_to_class_instances, Void, (Game &game, Ptr<Object_08978D3C> manager, u32 cls)) {
     constexpr u32 kRunSlot = 0x108u;
     GT_FRAME(0x30u);
     const u32 mutex = manager + 0x20u;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08978D3Cu, func_08978D3C, Void, (Game &game, Ptr<Object_08978D3C> 
     put(game, list + 4u, list);
 
     gt_libc_page_heap_heap_lock(game, mutex);
-    func_08BEDF34(game, address_of(manager->f18), cls, list);
+    move_instances_of_class(game, address_of(manager->f18), cls, list);
     gt_libc_page_heap_heap_unlock(game, mutex);
 
     for (Ptr<Object_08978D3C_node> node = word(game, list); node != list; node = node->f0) {

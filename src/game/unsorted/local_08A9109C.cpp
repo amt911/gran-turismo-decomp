@@ -32,18 +32,18 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
 
 } // namespace
 
-// func_08A9109C(function, stream): loads a script function from a bytecode stream (version at stream+0x28; the code
+// load_from_stream(function, stream): loads a script function from a bytecode stream (version at stream+0x28; the code
 // object is function+0x30, gt_core_null_object_check("...") when null). Version < 8: the code gets that version (+0x34) and its name
-// (+0x28, func_08AA69A0), and the parameters (12-byte entries at function+0x18: name, index, value) are read as names
+// (+0x28, read_versioned_string), and the parameters (12-byte entries at function+0x18: name, index, value) are read as names
 // only (index = position), their count at code+0xC. Version >= 8: a flag byte (+0x38), the real version (+0x34, also
 // stream+0x28 until the end), the name (from v9 a stream string when +0x38 is set, before v9 a C string), from v12
 // the varargs flag (+0x39), the parameters with their indices, the captures (function+0x24) the same way, then
 // code+0xC. Before v11 code+0x14 / +0x10 are read and +0x18 copies +0x14; from v11 +0x10 / +0x14 / +0x18. Then
-// func_08A90888(function), the instruction count (vector code+0x1C reserved, func_08C2BFA0) and each instruction: an
-// opcode (with a 32-bit line in a 5-byte header when +0x38 is set), func_08AADB10(opcode) makes it, slot 8 takes the
-// line, slot 0x18 reads its operands and func_08A907CC(function, instruction) appends it. The stream's version is
+// reset_code_and_release_owner(function), the instruction count (vector code+0x1C reserved, func_08C2BFA0) and each instruction: an
+// opcode (with a 32-bit line in a 5-byte header when +0x38 is set), create_value_by_selector(opcode) makes it, slot 8 takes the
+// line, slot 0x18 reads its operands and append_entry_get_index(function, instruction) appends it. The stream's version is
 // restored and the scratch string released.
-GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<hCode> function, Ptr<Object_08A616DC_1> stream)) {
+GT_FUNCTION(0x08A9109Cu, load_from_stream, Void, (Game &game, Ptr<hCode> function, Ptr<Object_08A616DC_1> stream)) {
     GT_FRAME(0x100u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
     constexpr u32 kEmpty = &g_08D74FD0;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<hCode> function, 
     };
     const auto read_u32 = [&](Ptr<Object_08AA6404_1> to) { (void)func_08AA6404(game, stream, to); };
     const auto read_u8 = [&] { return func_08AA64DC(game, stream); };
-    const auto read_string = [&](Ptr<u32> to) { (void)func_08AA69A0(game, stream, to); };
+    const auto read_string = [&](Ptr<u32> to) { (void)read_versioned_string(game, stream, to); };
     const u32 original_version = stream->f28;
     put(game, sp(0x1Cu), kEmpty + 0xCu);
     // resize the vector at `list` (12-byte entries) to `count` entries, new ones copied from a {"", -1, nil} template
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<hCode> function, 
         if (count < size) {
             func_08C2C1FC(game, list, begin + count * 12u, pointer_cast<u32>(list->f4));
         } else {
-            func_08C2C56C(game, list, pointer_cast<u32>(list->f4), count - size, sp(name));
+            insert_record_copies_3(game, list, pointer_cast<u32>(list->f4), count - size, sp(name));
         }
         gt_core_holder_destroy(game, sp(name + 8u));
         Symbol_release(game, sp(name));
@@ -80,8 +80,8 @@ GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<hCode> function, 
         for (s32 i = 0; i < signed_of(word(game, sp(0x20u))); ++i) {
             read_string(sp(0x1Cu));
             const Ptr<u32> entry = list->f0 + static_cast<u32>(i) * 12u;
-            func_08A69654(game, sp(symbol), sp(0x1Cu));
-            func_08A6A23C(game, entry, sp(symbol));
+            set_interned_name(game, sp(symbol), sp(0x1Cu));
+            assign_reference_2(game, entry, sp(symbol));
             Symbol_release(game, sp(symbol));
             if (indexed) read_u32(sp(0x24u));
             list->f0[i].f4 = indexed ? word(game, sp(0x24u)) : static_cast<u32>(i);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<hCode> function, 
             } else {
                 const Ptr<Object_08A9109C_target> target = pointer_cast<Object_08A9109C_target>(code());
                 const u32 length = gt_libc_strlen(game, sp(0x4Cu));
-                func_08B8A4C0(game, address_of(target->f28), sp(0x4Cu), length);
+                assign_chars(game, address_of(target->f28), sp(0x4Cu), length);
             }
         }
         if (signed_of(word(game, code() + 0x34u)) >= 12) {
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<hCode> function, 
         read_u32(code() + 0x18u);
     }
     read_u32(sp(0x20u));
-    func_08A90888(game, function);
+    reset_code_and_release_owner(game, function);
     func_08C2BFA0(game, code() + 0x1Cu, word(game, sp(0x20u)));
     for (s32 i = 0; i < signed_of(word(game, sp(0x20u))); ++i) {
         u32 line = 0u;
@@ -150,10 +150,10 @@ GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<hCode> function, 
         } else {
             opcode = read_u8();
         }
-        const Ptr<Object_08A63714> instruction = func_08AADB10(game, opcode);
+        const Ptr<Object_08A63714> instruction = create_value_by_selector(game, opcode);
         call_pointer(game, instruction->f0->f8, {instruction, line});
         call_pointer(game, instruction->f0->f18, {instruction, stream});
-        func_08A907CC(game, function, instruction);
+        append_entry_get_index(game, function, instruction);
     }
     stream->f28 = original_version;
     if (word(game, sp(0x1Cu)) - 0xCu == kEmpty) {}  // the asm's v0 when nothing is released

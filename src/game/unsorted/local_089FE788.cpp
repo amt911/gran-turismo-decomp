@@ -61,10 +61,10 @@ u32 construct_with_shared_registry(Game &game, u32 self) {
         put(game, self, methods_08CD0418);
         func_08ACF184(game, g_08CFFAAC, 0u);
         put8(game, self + 0x41u, 1u);
-        func_08A1371C(game, self);
-        func_08B28C74(game, sub);
+        update_by_state_locked(game, self);
+        signal_waiter_locked(game, sub);
         func_08B1B99C(game, word(game, self + 0x3Cu));
-        func_08A12AE0(game, self);
+        free_buffer(game, self);
         Class_08CD6B28_destroy(game, self + 0x240u);
         func_08B28BE0(game);
         Class_08CD0658_destroy(game, self + 0x178u);

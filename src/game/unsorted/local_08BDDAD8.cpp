@@ -33,12 +33,12 @@ void copy_pairs_and_trim(Game &game, u32 object, u32 destination, u32 source_sta
 } // namespace
 
 // Copies the source a2 into a1 two bytes at a time and trims the length at a0 (see copy_pairs_and_trim), callee 0x08B8CF98.
-GT_FUNCTION(0x08BDDAD8u, func_08BDDAD8, Void, (Game &game, u32 object, u32 destination, u32 source)) {
+GT_FUNCTION(0x08BDDAD8u, copy_pairs_and_trim_2, Void, (Game &game, u32 object, u32 destination, u32 source)) {
     copy_pairs_and_trim(game, object, destination, source, 0x08B8CF98u);
 }
 
 // As 0x08BDDAD8, callee 0x08B8CFE0.
-GT_FUNCTION(0x08BDDBA0u, func_08BDDBA0, Void, (Game &game, Ptr<Object_0892A2C0> object, u32 destination, Ptr<Object_08BDDBA0_2> source)) {
+GT_FUNCTION(0x08BDDBA0u, copy_pairs_and_trim_3, Void, (Game &game, Ptr<Object_0892A2C0> object, u32 destination, Ptr<Object_08BDDBA0_2> source)) {
     copy_pairs_and_trim(game, object, destination, source, 0x08B8CFE0u);
 }
 

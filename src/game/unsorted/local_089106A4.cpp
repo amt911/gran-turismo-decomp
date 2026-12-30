@@ -24,7 +24,7 @@ u32 sext(u32 value, unsigned bits) {
 
 // 0x089106A4: fills five rows of 24 floats, 0x60 bytes apart from 0x08CE9FA8 (row r reads the signed bytes from 0x08CDD81C + 0x18 r). An entry is 0
 // when its byte is below -99 (v0 then 1), else 0x08B84954(byte * 0.05 * 2.302585) and that call's f0 (v0 is the callee's).
-GT_FUNCTION(0x089106A4u, func_089106A4, Void, (Game &game)) {
+GT_FUNCTION(0x089106A4u, build_decibel_gain_tables, Void, (Game &game)) {
     GT_FRAME(0x40u);
     const float byte_scale = std::bit_cast<float>(0x3D4CCCCDu);
     const float natural_log_ten = std::bit_cast<float>(0x40135D8Eu);
@@ -39,7 +39,7 @@ GT_FUNCTION(0x089106A4u, func_089106A4, Void, (Game &game)) {
                 const float byte_float = static_cast<float>(value);
                 const float scaled_byte = byte_float * byte_scale;
                 const float exponent = scaled_byte * natural_log_ten;
-                answer = func_08B84954(game, exponent);
+                answer = compute_exponential(game, exponent);
             }
             *entry = answer;
             ++entry;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x089106A4u, func_089106A4, Void, (Game &game)) {
 // its byte at +0xD8 a mode. Below the step a mode 1 row answers level * (level * [row + 0xF4]); mode 0 answers [row + 0xE4] - ((level - limit) * ((level -
 // limit) * [row + 0xF4])); mode 2 answers ([row + 0xE4] * level) / limit; any other mode 0.0. From the step to three steps the answer is [row + 0xE4] +
 // (((level - limit) * ((level - limit) * [row + 0xF4])) * -0.25); beyond that it is 0.0.
-GT_FUNCTION(0x0894C07Cu, func_0894C07C, Float, (Game &game, Ptr<Object_0894BFA0> self, u32 raw_level, u32 index)) {
+GT_FUNCTION(0x0894C07Cu, evaluate_piecewise_curve, Float, (Game &game, Ptr<Object_0894BFA0> self, u32 raw_level, u32 index)) {
     const u32 level = sext(raw_level, 16);
     const u32 limit = sext(self->fD4[index], 16);
     const float scaled = static_cast<float>(static_cast<s32>(level));

@@ -31,8 +31,8 @@ void construct(Game &game, u32 self, u32 owner) {
     const auto b = [&](u32 offset, u32 value) { put8(game, self + offset, value); };
 
     w(0x0u, owner);
-    func_088D65DC(game, self + 0x4u);
-    func_088D65DC(game, self + 0xCu);
+    Class_08CC36F8_construct(game, self + 0x4u);
+    Class_08CC36F8_construct(game, self + 0xCu);
     w(0x30u, 3u);
     w(0x80u, 0u);
     w(0x88u, 0u);
@@ -63,7 +63,7 @@ void construct(Game &game, u32 self, u32 owner) {
                              0x148u, 0x14Cu, 0x150u})
         w(offset, 0u);
     w(0x154u, 0u);
-    func_08AD04AC(game, self + 0x158u);
+    set_default_settings_3(game, self + 0x158u);
     w(0x5E0u, methods_08CC4160);
     b(0x58Cu, 1u);
     w(0x5D8u, methods_08CC4140);
@@ -75,7 +75,7 @@ void construct(Game &game, u32 self, u32 owner) {
 
     // The 0x314-byte member (0x088D29B0) at +0x610.
     const u32 member = static_cast<u32>(operator_new(game, 0x314u));
-    func_088D29B0(game, member);
+    reset_all_time_entries_v2(game, member);
     w(0x610u, member);
 
     // The function-local static at 0x08D75FF0 (guard byte 0x08D75FE8): its vtable word is set once.
@@ -121,7 +121,7 @@ void construct(Game &game, u32 self, u32 owner) {
     const u32 items_block = static_cast<u32>(operator_new_array(game, 0xBE8u));
     const u32 items = items_block + 8u;
     put(game, items_block + 4u, 4u);
-    for (u32 index = 0; index < 4u; ++index) (void)func_088E90F0(game, items + index * 0x2F8u);
+    for (u32 index = 0; index < 4u; ++index) (void)Class_08CC3778_construct(game, items + index * 0x2F8u);
     w(0xC0u, items);
 
     const u32 block = static_cast<u32>(operator_new_array(game, 0x10u));
@@ -157,7 +157,7 @@ void construct(Game &game, u32 self, u32 owner) {
     w(0x62Cu, make(game, 0x15Cu, 0x088CEE6Cu));
     {
         const u32 object = static_cast<u32>(operator_new(game, 0x80u));
-        func_088E7730(game, object);
+        fill_default_words(game, object);
         w(0x634u, object);
     }
     const u32 buffer = static_cast<u32>(operator_new_array(game, 0x340u));
@@ -173,14 +173,14 @@ void construct(Game &game, u32 self, u32 owner) {
         put(game, word(game, self + 0x780u) + index * 8u, 0xFFFFFFFFu);
     }
 
-    const u32 answer = func_08B2E314(game, 2u, 0u);
+    const u32 answer = get_ranged_priority(game, 2u, 0u);
     const u32 handle = func_08B2E134(game, answer);
     put(game, frame.at(0x4u), 0x3000u);
     put(game, frame.at(0x0u), 0u);
-    func_08B19F10(game, self + 0x718u, frame.at(0u), handle);
-    const u32 singleton = func_088E3FB8(game);
+    create_thread_record_once(game, self + 0x718u, frame.at(0u), handle);
+    const u32 singleton = create_object_pair_wrapper(game);
     w(0x63Cu, singleton);
-    func_088E537C(game, singleton, owner);
+    create_and_setup_member(game, singleton, owner);
 }
 
 } // namespace

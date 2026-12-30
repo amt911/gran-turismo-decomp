@@ -57,17 +57,17 @@ void finish_member(Game &game, u32 self, u32 member) {
 
 } // namespace
 
-GT_FUNCTION(0x089A81C4u, func_089A81C4, Void, (Game &game, Ptr<mRootTransition> self, Ptr<Object_08809BB0_1> arg)) {
+GT_FUNCTION(0x089A81C4u, finish_and_reset, Void, (Game &game, Ptr<mRootTransition> self, Ptr<Object_08809BB0_1> arg)) {
     constexpr u32 kMutex = data_08CF4994;
     constexpr u32 kEmptyRefGlobal = &g_08CF6ED8;
     Frame frame(game, 0xA0u);
 
-    const Ptr<Object_089A81C4_target> target = func_089A717C(game, self);
+    const Ptr<Object_089A81C4_target> target = get_held_object(game, self);
     if (target == 0u) return;  // v0 = 0
-    const u32 state = func_089A6EA4(game, self);
-    const u32 flag = func_089A6F38(game, self);
-    func_089A6EF0(game, self, 3u);
-    func_089A6F84(game, self, 2u);
+    const u32 state = get_first_state(game, self);
+    const u32 flag = get_second_state(game, self);
+    set_first_state(game, self, 3u);
+    set_second_state(game, self, 2u);
 
     if (state == 0u) {
         if (self->f2C != 0u) notify(game, frame, self, arg, 0x2Cu);

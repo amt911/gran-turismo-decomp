@@ -77,7 +77,7 @@ using namespace st_088CA2BC_r2179;
 // Measures every candidate pair of object (+0x1C0 byte pairs, count in bits 25-29 of +0x1FC) against the two
 // position sources and keeps the nearest one. a1 = target object, t0 = distance output, t1 = vector output,
 // t2 = other float output. v0 = chosen pair index or -1.
-GT_FUNCTION(0x08B036F8u, func_08B036F8, Word,
+GT_FUNCTION(0x08B036F8u, find_nearest_segment_pair, Word,
             (Game &game, Ptr<Object_08B036F8> object, u32 target_object, u32 source_a, Ptr<Object_08B036F8_3> source_b, u32 distance_out, u32 vector_out, u32 other_out)) {
     GT_FRAME(0x100u);
     GT_LOCAL(u32, local_0, 0u);
@@ -115,8 +115,8 @@ GT_FUNCTION(0x08B036F8u, func_08B036F8, Word,
             local_24[5] = static_cast<u32>(sums >> 32);
             put(game, frame.at(0x90u), static_cast<u32>(sums));
             put(game, frame.at(0x94u), static_cast<u32>(sums >> 32));
-            func_08BAC428(game, &first_vec.f0.f0, static_cast<u32>(sums), static_cast<u32>(sums >> 32));
-            func_08B03448(game, point_a, &first_vec, source_a, address_of(source_b->f0), &local_4, frame.at(0x08u));
+            subtract_vectors(game, &first_vec.f0.f0, static_cast<u32>(sums), static_cast<u32>(sums >> 32));
+            compute_closest_segment_parameters(game, point_a, &first_vec, source_a, address_of(source_b->f0), &local_4, frame.at(0x08u));
             const u64 part_a = func_08C45EA8(game, address_of(first_vec), local_4);
             local_24[0] = static_cast<u32>(part_a);
             local_24[1] = static_cast<u32>(part_a >> 32);
@@ -127,8 +127,8 @@ GT_FUNCTION(0x08B036F8u, func_08B036F8, Word,
             local_24[2] = static_cast<u32>(shape_a);
             put(game, frame.at(0x90u), static_cast<u32>(shape_a));
             put(game, frame.at(0x94u), static_cast<u32>(shape_a >> 32));
-            func_08BBBECC(game, scratch, word(game, static_cast<u32>(shape_a >> 32)), static_cast<u32>(shape_a >> 32) + 4u);
-            func_08BAE2FC(game, &local_54, local_24[2], scratch);
+            scale_vector(game, scratch, word(game, static_cast<u32>(shape_a >> 32)), static_cast<u32>(shape_a >> 32) + 4u);
+            add_vector3_2(game, &local_54, local_24[2], scratch);
             const u64 part_b = func_08C45EA8(game, source_b, float_at(game, frame.at(0x08u)));
             local_14[0] = static_cast<u32>(part_b);
             local_14[1] = static_cast<u32>(part_b >> 32);
@@ -139,14 +139,14 @@ GT_FUNCTION(0x08B036F8u, func_08B036F8, Word,
             local_14[2] = static_cast<u32>(shape_b);
             put(game, frame.at(0x90u), static_cast<u32>(shape_b));
             put(game, frame.at(0x94u), static_cast<u32>(shape_b >> 32));
-            func_08BBBECC(game, scratch, word(game, static_cast<u32>(shape_b >> 32)), static_cast<u32>(shape_b >> 32) + 4u);
-            func_08BAE2FC(game, &local_60, local_14[2], scratch);
+            scale_vector(game, scratch, word(game, static_cast<u32>(shape_b >> 32)), static_cast<u32>(shape_b >> 32) + 4u);
+            add_vector3_2(game, &local_60, local_14[2], scratch);
             const u64 joined = func_08BAC270(game, address_of(local_54), address_of(local_60));
             put(game, frame.at(0x0Cu), static_cast<u32>(joined));
             put(game, frame.at(0x10u), static_cast<u32>(joined >> 32));
             put(game, frame.at(0x90u), static_cast<u32>(joined));
             put(game, frame.at(0x94u), static_cast<u32>(joined >> 32));
-            func_08BAC428(game, &measured.f0, static_cast<u32>(joined), static_cast<u32>(joined >> 32));
+            subtract_vectors(game, &measured.f0, static_cast<u32>(joined), static_cast<u32>(joined >> 32));
             const float near = func_08BBBEC4(game, word(game, frame.at(0xA4u)), &measured);
             if (!(near <= 0.0f)) {
                 const float candidate = func_08BBBEC4(game, &measured, &measured);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08B036F8u, func_08B036F8, Word,
     if (vector_target != 0u) {
         const Ptr<Vector3> built = func_08BBBE8C(game, address_of(local_3C[0]));
         local_0 = built;
-        func_08BBBEF8(game, local_AC, built);
+        normalize_vector(game, local_AC, built);
         other_target = local_B0;
     }
     if (other_target != 0u) *other_target = best_other;
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08B036F8u, func_08B036F8, Word,
 
 // Copies structure a1 into a0: scalar fields, the part at +0x10 via 0x08B09298, the word +0x40, 0xA0 bytes from +0x44,
 // 0xC0 bytes from +0xE4 and the word +0x1A8; returns that last word.
-GT_FUNCTION(0x08B08B60u, func_08B08B60, Void, (Game &game, Ptr<Object_08B08B60> destination, Ptr<Object_0885E194_2> source)) {
+GT_FUNCTION(0x08B08B60u, copy_game_information, Void, (Game &game, Ptr<Object_08B08B60> destination, Ptr<Object_0885E194_2> source)) {
     GT_FRAME(0x10u);
     const u32 byte_8 = source->f8;
     const u32 word_0 = source->f0;
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08B08B60u, func_08B08B60, Void, (Game &game, Ptr<Object_08B08B60> 
     destination->f3A = byte_3a;
     destination->f1A4 = half_1a4;
     destination->f3C = half_3c;
-    func_08B09298(game, destination + 0x10u, source + 0x10u);
+    copy_ten_words(game, destination + 0x10u, source + 0x10u);
     destination->f40 = source->f40;
     copy_blocks_r2179(game, destination + 0x44u, source + 0x44u, 0xA0u);
     copy_blocks_r2179(game, destination + 0xE4u, source + 0xE4u, 0xC0u);

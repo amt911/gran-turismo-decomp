@@ -47,8 +47,8 @@ u32 ptmf_call_float(Game &game, u32 self, u32 holder, u32 argument, u32 adjust_o
 } // namespace
 
 // Table row flag check: the words at self+4..+0x1C, the byte at self+0x24 and the word at self+0xE8 must be set, then
-// func_088D9CCC must answer 0 and func_088DAA84 non-zero; the (row, column) key selects entries at table+row*84+4.
-// A valid key returns early; otherwise func_088F12C0 counts 8-byte entries and func_088EFD54 receives each one.
+// is_busy must answer 0 and func_088DAA84 non-zero; the (row, column) key selects entries at table+row*84+4.
+// A valid key returns early; otherwise clear_elements counts 8-byte entries and func_088EFD54 receives each one.
 GT_FUNCTION(0x088F024Cu, func_088F024C, Void, (Game &game, Ptr<Object_088DB5CC_1> self, Ptr<Object_088F024C_1> key)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08865F04_2> handle = self->f4.f0;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x088F024Cu, func_088F024C, Void, (Game &game, Ptr<Object_088DB5CC_1
     if (fields->f18 == 0u) return;
     if (self->f24.f0 == 0u) return;
     if (self->fE8 == 0u) return;
-    if (func_088D9CCC(game, handle) != 0u) return;
+    if (is_busy(game, handle) != 0u) return;
     if (func_088DAA84(game, handle) == 0u) return;
     const Ptr<Object_088EFA1C_pairs> table = word(game, self + 0xCCu);
     const s32 row = static_cast<s32>(key->f0);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x088F024Cu, func_088F024C, Void, (Game &game, Ptr<Object_088DB5CC_1
     const u32 row_bytes = static_cast<u32>(row) * 12u;
     const u32 row_offset = (row_bytes << 3) - row_bytes;
     const Ptr<Object_088F1268> table_base = table->f0;
-    const u32 count = func_088F12C0(game, table_base + row_offset, static_cast<u32>(row), static_cast<u32>(flag), address_of(self->f4), key);
+    const u32 count = clear_elements(game, table_base + row_offset, static_cast<u32>(row), static_cast<u32>(flag), address_of(self->f4), key);
     if (count == 0u) return;
     for (u32 index = 0u; index < count; ++index) {
         const Ptr<Object_088F1268> base = word(game, word(game, self + 0xCCu));
@@ -87,17 +87,17 @@ GT_FUNCTION(0x088F024Cu, func_088F024C, Void, (Game &game, Ptr<Object_088DB5CC_1
 }
 
 // Member-function-pointer call on self with holder and argument, then a float tail call (see ptmf_call_float).
-GT_FUNCTION(0x08BEB08Cu, func_08BEB08C, Word, (Game &game, Ptr<Object_08BEB08C> self, u32 holder, u32 argument)) {
+GT_FUNCTION(0x08BEB08Cu, Class_08CCDCD8_call_member_returning_float, Word, (Game &game, Ptr<Object_08BEB08C> self, u32 holder, u32 argument)) {
     return ptmf_call_float(game, self, holder, argument, 0x28u, 0x24u);
 }
 
 // Member-function-pointer call on self with holder and argument, then a float tail call (see ptmf_call_float).
-GT_FUNCTION(0x08C03BF4u, func_08C03BF4, Word, (Game &game, Ptr<Object_08BEB08C> self, u32 holder, u32 argument)) {
+GT_FUNCTION(0x08C03BF4u, Class_08CCF3B0_call_member_then_float, Word, (Game &game, Ptr<Object_08BEB08C> self, u32 holder, u32 argument)) {
     return ptmf_call_float(game, self, holder, argument, 0x28u, 0x24u);
 }
 
 // Member-function-pointer call on self with holder and argument, then a float tail call (see ptmf_call_float).
-GT_FUNCTION(0x08C0BA00u, func_08C0BA00, Word, (Game &game, Ptr<Object_08BEB08C> self, u32 holder, u32 argument)) {
+GT_FUNCTION(0x08C0BA00u, Class_08CCFC48_call_member_then_float, Word, (Game &game, Ptr<Object_08BEB08C> self, u32 holder, u32 argument)) {
     return ptmf_call_float(game, self, holder, argument, 0x20u, 0x1Cu);
 }
 

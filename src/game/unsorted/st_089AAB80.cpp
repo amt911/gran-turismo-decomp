@@ -51,7 +51,7 @@ using namespace st_089AAB80;
 
 // Builds a transform (0x089A8B20(self, a1, count)), dropping its offset path unless it is the identity. Fills a block of count 0x1C-byte
 // records from the pairs at t0 and a3 (a3's moved by the transform), submits it and returns 0x08B55588(a1, count).
-GT_FUNCTION(0x089C5148u, func_089C5148, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 argument1, u32 count_in, Ptr<Object_089C5148_3> first_pairs, Ptr<Object_089C5148_4> second_pairs)) {
+GT_FUNCTION(0x089C5148u, draw_transformed_textured_vertices, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 argument1, u32 count_in, Ptr<Object_089C5148_3> first_pairs, Ptr<Object_089C5148_4> second_pairs)) {
     GT_FRAME(0x70u);
     put(game, frame.at(0x1Cu), argument1);
     put(game, frame.at(0x20u), count_in);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x089C5148u, func_089C5148, Void, (Game &game, Ptr<Object_08809BB0_1
                 put_float(game, frame.at(4u), add_r2064(first_pairs[index].f4, offset_source->f1C));
             } else {
                 put(game, frame.at(0x30u), block);
-                func_08B4AD64(game, frame.at(0u), word(game, frame.at(0x14u)), first_pairs + 8u * index);
+                transform_point2_copy(game, frame.at(0u), word(game, frame.at(0x14u)), first_pairs + 8u * index);
                 block = word(game, frame.at(0x30u));
             }
             const u32 next = word(game, frame.at(0x10u)) + 1u;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x089C5148u, func_089C5148, Void, (Game &game, Ptr<Object_08809BB0_1
 
 // Eases from f13 towards f12: when bit 0x20 at object+0x14C is set and the gap is within |f14|, by |f14| * f15, snapping to f12 once
 // that close. Otherwise by the gap times f15, returning f12 when that step is under 0x3C23D70A.
-GT_FUNCTION(0x089CD7ECu, func_089CD7EC, Float, (Game &game, Ptr<Object_0896E9F4_1> object, float target, float previous, float ease_range, float factor)) {
+GT_FUNCTION(0x089CD7ECu, ease_toward_target, Float, (Game &game, Ptr<Object_0896E9F4_1> object, float target, float previous, float ease_range, float factor)) {
     const float limit = std::fabs(ease_range);
     const u32 flag = object->fF0.f5C & 0x20u;
     const float gap = target - previous;

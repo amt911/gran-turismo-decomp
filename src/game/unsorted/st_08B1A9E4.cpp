@@ -19,7 +19,7 @@ using namespace structured;
 // Shutdown walk: under the heap lock sets the shutdown flag 0x08D689E0, reads and sets the walked flag 0x08D68A2F,
 // then unless the walk was already done calls the +8 hook of every entry in the list at 0x08D773DC with its +0xC
 // argument, and finally tail-calls the finalizer at 0x08D68A28 when there is one. v0 ends as the finalizer address.
-GT_FUNCTION(0x08B1A9E4u, func_08B1A9E4, Void, (Game &game)) {
+GT_FUNCTION(0x08B1A9E4u, run_shutdown_callbacks, Void, (Game &game)) {
     constexpr u32 kShutdownLock = &g_08D689E4;
     constexpr u32 kShutdownFlag = &g_08D689E0;
     constexpr u32 kWalkedFlag = &g_08D68A2F;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B1A9E4u, func_08B1A9E4, Void, (Game &game)) {
 }
 
 // Initialises the 16-byte node at `node`: the rank at +4 is set to `rank`, the links/fields to -1 or 0.
-GT_FUNCTION(0x08B26C84u, func_08B26C84, Void, (Game &game, Ptr<Object_08B26C84> node, u32 rank)) {
+GT_FUNCTION(0x08B26C84u, init_tree_node, Void, (Game &game, Ptr<Object_08B26C84> node, u32 rank)) {
     node->f4 = rank;
     node->fA = 0xFFFFu;
     node->fE = 0u;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B26C84u, func_08B26C84, Void, (Game &game, Ptr<Object_08B26C84> 
 
 // Clears the object: words +0x4, +0x8, +0xC and the 16 words from +0x10 to +0x4C, then +0x54 = -1 and +0x50 = 0.
 // Returns -1.
-GT_FUNCTION(0x08B2C2E0u, func_08B2C2E0, Word, (Game &game, Ptr<Object_08B2C2E0> self)) {
+GT_FUNCTION(0x08B2C2E0u, clear_all_fields, Word, (Game &game, Ptr<Object_08B2C2E0> self)) {
     self->f4 = 0u;
     self->f8 = 0u;
     self->fC = 0u;

@@ -78,13 +78,13 @@ GT_FUNCTION(0x089B4E2Cu, mProgressFace_register_members, Word, (Game &game, Ptr<
 
     copy_pair_068(game, frame.at(0x20u), method_08C8C968);
     copy_pair_068(game, frame.at(0x18u), method_08C8C960);
-    func_08BFD880(game, object, text_08CA57DC, frame.at(0x20u), frame.at(0x18u));
+    register_member(game, object, text_08CA57DC, frame.at(0x20u), frame.at(0x18u));
 
     copy_pair_068(game, frame.at(0x10u), method_08C8C958);
     copy_pair_068(game, frame.at(8u), method_08C8C950);
-    func_08BFD704(game, object, text_08CA57E8, frame.at(0x10u), frame.at(8u));
+    register_void_member(game, object, text_08CA57E8, frame.at(0x10u), frame.at(8u));
 
-    return func_08B878E8(game, object, text_08CA57F4, 0x089B4838u, 0x089B4838u);
+    return register_attribute(game, object, text_08CA57F4, 0x089B4838u, 0x089B4838u);
 }
 
 // Static registration: only for (1, 0xFFFF). Registers two classes and two constant pairs; other arguments do nothing.
@@ -108,49 +108,49 @@ GT_FUNCTION(0x089B5A3Cu, mOptionMenu_enlist_class, Word, (Game &game, u32 initia
 
 // Runs 0x089687D8(child, 0) on every child of the object at +0x124 whose flag 0x1000 is clear, then
 // 0x089687D8(extra, 1) on `extra` when there is one.
-GT_FUNCTION(0x089B5C4Cu, func_089B5C4C, Void, (Game &game, Ptr<Object_0896F9DC> object, Ptr<Object_08808D54> extra)) {
+GT_FUNCTION(0x089B5C4Cu, set_children_low_flags, Void, (Game &game, Ptr<Object_0896F9DC> object, Ptr<Object_08808D54> extra)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08808D54> owner = object->f124;
         if (owner != 0u) {
             for (Ptr<Object_08808D54> child = owner->fE8.fC; child != 0u; child = func_08968A38(game, child)) {
                 const u32 excluded = child->fE0 & 0x1000u;
-                if (excluded == 0u) func_089687D8(game, child, 0u);
+                if (excluded == 0u) set_low_flag_bits_on_chain(game, child, 0u);
             }
         }
     }
-    if (extra != 0u) func_089687D8(game, extra, 1u);
+    if (extra != 0u) set_low_flag_bits_on_chain(game, extra, 1u);
 }
 
 // Fetches a held object, calls 0x08A34DA8 on it with a constant name, drops it and runs 0x089B601C(self, value).
-GT_FUNCTION(0x089B6244u, func_089B6244, Void, (Game &game, Ptr<Object_0896F9DC> self, Ptr<Object_08809BB0_1> value)) {
+GT_FUNCTION(0x089B6244u, call_named_and_focus_item, Void, (Game &game, Ptr<Object_0896F9DC> self, Ptr<Object_08809BB0_1> value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A36C3C(game, address_of(local_0));
+    get_shared_instance(game, address_of(local_0));
     const Ptr<Object_08A34DA8> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A34DA8(game, object, text_08CA5918);
     gt_core_holder_destroy(game, &local_0);
-    func_089B601C(game, self, value);
+    focus_current_item(game, self, value);
 }
 
 // Refreshes `object` in one or two directions, asks its virtual +0x19C and, if that says so, recurses over its children.
-GT_FUNCTION(0x089B6344u, func_089B6344, Void, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089B6344u, reset_flagged_sizes_recursive, Void, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
-    if (func_08966434(game, object) != 0u) {
+    if (Class_08C8B5E0_has_flag_bits_six_eight(game, object) != 0u) {
         bits(local_0) = 0u;
-        func_08966E24(game, object, &local_0, 0u);
-        func_08966CF0(game, pointer_cast<Object_08965BE0>(object), 0.0f, -1.0f);
+        set_size_2(game, object, &local_0, 0u);
+        set_second_float_pair(game, pointer_cast<Object_08965BE0>(object), 0.0f, -1.0f);
     }
-    if (func_08966370(game, object) != 0u) {
+    if (Class_08C8B5E0_has_flag_bits_seven_nine(game, object) != 0u) {
         bits(local_0) = 0u;
-        func_08966E24(game, object, 0u, &local_0);
-        func_08966CF0(game, pointer_cast<Object_08965BE0>(object), -1.0f, 0.0f);
+        set_size_2(game, object, 0u, &local_0);
+        set_second_float_pair(game, pointer_cast<Object_08965BE0>(object), -1.0f, 0.0f);
     }
     if (call_virtual(game, object, 0x19Cu, {object}).v0 == 0u) return;
     for (Ptr<Object_08808D54> child = object->fE8.fC; child != 0u; child = func_08968A38(game, child)) {
-        func_089B6344(game, child);
+        reset_flagged_sizes_recursive(game, child);
     }
 }
 
@@ -167,20 +167,20 @@ GT_FUNCTION(0x089B6408u, mOptionMenu_key_pressed, Word, (Game &game, Ptr<Object_
     if (mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), input, event) == 0u) {
         const u32 key = event->f28;
         if (key == 0xFF52u || key == 0xFF97u) {
-            func_089B5E70(game, self, 0xFFFFFFFFu);
+            move_cursor_and_scroll(game, self, 0xFFFFFFFFu);
         } else if (key == 0xFF54u || key == 0xFF99u) {
-            func_089B5E70(game, self, 1u);
+            move_cursor_and_scroll(game, self, 1u);
         }
     }
     const u32 current = word(game, self + 0x138u);
-    if (selection != current) func_089B6244(game, self, input);
+    if (selection != current) call_named_and_focus_item(game, self, input);
 
-    const Ptr<Object_08968668> target = func_089AAC8C(game, input);
+    const Ptr<Object_08968668> target = find_topmost_flagged_element(game, input);
     if (target != 0u) {
         const u32 key = event->f28;
         if (key == 0xFF0Du || key == 0xFF1Bu) {
             const u32 build = key == 0xFF0Du ? 0x08A11BF0u : 0x08A0BE48u;
-            const u32 value = func_089A3130(game, target);
+            const u32 value = get_focused_widget(game, target);
             call_pointer(game, build, {address_of(local_0), input, value});
             const u32 object = local_0;
             if (object == 0u) gt_core_null_object_check(game);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x089B6408u, mOptionMenu_key_pressed, Word, (Game &game, Ptr<Object_
 }
 
 // Calls virtual +8 of `item` with a small request block on the stack; the byte it writes goes to self+0x15A.
-GT_FUNCTION(0x089B7230u, func_089B7230, Word, (Game &game, Ptr<Object_089B7230> self, Ptr<Object_089B7230_1> item)) {
+GT_FUNCTION(0x089B7230u, query_item_byte_flag, Word, (Game &game, Ptr<Object_089B7230> self, Ptr<Object_089B7230_1> item)) {
     GT_FRAME(0x30u);
     const Ptr<Object_089B7230_table> table = item->f0;
     put(game, frame.at(8u), &g_08D74FDC);
@@ -210,12 +210,12 @@ GT_FUNCTION(0x089B7230u, func_089B7230, Word, (Game &game, Ptr<Object_089B7230> 
 
 // Lays out the children of the object at self+0x124 one after another (skipping flag 0x1000), spaced by that
 // object's integer +0x128. f0 gets the total extent.
-GT_FUNCTION(0x089B7378u, func_089B7378, Float, (Game &game, Ptr<Object_0896F9DC> self)) {
+GT_FUNCTION(0x089B7378u, lay_out_children_in_sequence, Float, (Game &game, Ptr<Object_0896F9DC> self)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(float, position, 0x10u);
-    func_08A0D048(game, self->f124, 0u, 0u, frame.at(8u), frame.at(0xCu));
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &position, 0u);
+    get_rectangle(game, self->f124, 0u, 0u, frame.at(8u), frame.at(0xCu));
+    get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &position, 0u);
     const Ptr<Object_08808D54> owner = self->f124;
     const float start = position;
     float total = static_cast<float>(s32_at(game, frame.at(8u)));
@@ -223,12 +223,12 @@ GT_FUNCTION(0x089B7378u, func_089B7378, Float, (Game &game, Ptr<Object_0896F9DC>
     for (Ptr<Object_08808D54> child = owner->fE8.fC; child != 0u; child = func_08968A38(game, child)) {
         const u32 excluded = child->fE0 & 0x1000u;
         if (excluded != 0u) continue;
-        func_0896A824(game, child, 1u);
-        func_089663BC(game, child, 1u);
+        Class_08C8B5E0_set_layout_and_flag_bits(game, child, 1u);
+        Class_08C8B5E0_set_guarded_bit_pair(game, child, 1u);
         position = start;
-        func_0896A9C4(game, child, 0u, 0u, &position, 0u);
+        set_bounds_2(game, child, 0u, 0u, &position, 0u);
         position = start;
-        func_08966E24(game, child, &position, 0u);
+        set_size_2(game, child, &position, 0u);
 
         if ((self->fE0 & 0x800000u) != 0u) {
             const u32 flags = child->fE0;
@@ -243,8 +243,8 @@ GT_FUNCTION(0x089B7378u, func_089B7378, Float, (Game &game, Ptr<Object_0896F9DC>
 
         if (placed > 0) total += static_cast<float>(self->f124->f128);
         position = total;
-        func_0896A9C4(game, child, 0u, &position, 0u, 0u);
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(child), 0u, 0u, 0u, &position);
+        set_bounds_2(game, child, 0u, &position, 0u, 0u);
+        get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(child), 0u, 0u, 0u, &position);
         total += position;
         ++placed;
     }

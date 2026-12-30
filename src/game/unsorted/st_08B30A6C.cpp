@@ -20,7 +20,7 @@ using namespace structured;
 // Default message handler (self, selector, first record, second = length, third = payload): under the lock at self+0x8FC
 // builds a message block on the stack, treats the id 11 short message and passes the block to the callback at self+0x14.
 // Commands 12 and 13 instead clear the matching entry of the table at self+0x95B8 and skip the callback.
-GT_FUNCTION(0x08B30A6Cu, func_08B30A6C, Word, (Game &game, Ptr<Object_08B2F44C> self, u32 selector, Ptr<Object_08B2F5D0_1> first, u32 second, Ptr<Object_08B30A6C_4> third)) {
+GT_FUNCTION(0x08B30A6Cu, handle_matching_message, Word, (Game &game, Ptr<Object_08B2F44C> self, u32 selector, Ptr<Object_08B2F5D0_1> first, u32 second, Ptr<Object_08B30A6C_4> third)) {
     GT_FRAME(0x200u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B30A6Cu, func_08B30A6C, Word, (Game &game, Ptr<Object_08B2F44C> 
         put8(game, message + 0xCu, first->f4);
         put8(game, message + 0xDu, first->f5);
     }
-    const u32 id = func_08B2F774(game, self, selector);
+    const u32 id = sanitize_selector(game, self, selector);
     put(game, message, id);
     put(game, message + 0x10u, second);
     put(game, message + 0x14u, third);
@@ -61,11 +61,11 @@ GT_FUNCTION(0x08B30A6Cu, func_08B30A6C, Word, (Game &game, Ptr<Object_08B2F44C> 
         if ((low | high) != 0u && self->f5 != 0u) {
             if (word(game, self + 0xA0u) != low || word(game, self + 0xA4u) != high) {
                 if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-                    func_08B308FC(game, self, data, size, type, 1u, 1u);
+                    send_data_to_entries(game, self, data, size, type, 1u, 1u);
                 } else {
                     local_0 = 1u;
                     local_4 = 0u;
-                    func_08B30660(game, self, data, low, high, data, size, type, 1u);
+                    send_matching_data(game, self, data, low, high, data, size, type, 1u);
                 }
             }
         }
@@ -83,11 +83,11 @@ GT_FUNCTION(0x08B30A6Cu, func_08B30A6C, Word, (Game &game, Ptr<Object_08B2F44C> 
             const u32 header_high = word(game, message + 0xCu);
             put(game, request + 8u, header_low);
             put(game, request + 0xCu, header_high);
-            func_08B2F950(game, self, request);
+            update_entry_data(game, self, request);
             break;
         }
         case 1u:
-            func_08B2FAD0(game, self, word(game, message + 0x14u), word(game, message + 0x10u));
+            store_received_entry_table(game, self, word(game, message + 0x14u), word(game, message + 0x10u));
             break;
         case 2u:
             if (self->f5 == 0u) {
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B30A6Cu, func_08B30A6C, Word, (Game &game, Ptr<Object_08B2F44C> 
 
 // Clears the hash table (a0: bucket array at +4, count at +8): every chained node gets the tag 0x08CDA8F8, drops its
 // owner (+4, virtual +4 at zero) and is freed; then the bucket array is freed and +4/+8/+0xC are zeroed.
-GT_FUNCTION(0x08B379E0u, func_08B379E0, Void, (Game &game, Ptr<Object_08B376F4> table)) {
+GT_FUNCTION(0x08B379E0u, clear_hash_table, Void, (Game &game, Ptr<Object_08B376F4> table)) {
     GT_FRAME(0x20u);
     s32 count = signed_of(table->f8);
     Ptr<Object_08B379E0_buckets> buckets = table->f4;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08B379E0u, func_08B379E0, Void, (Game &game, Ptr<Object_08B376F4> 
 
 // Empties the entry array (a0: array at +4, count at +0x10): every chained node gets the tag 0x08CDA8F8, drops its
 // owner (+4, virtual +4 at zero) and is freed; then the array is freed and +0x10/+4 are zeroed.
-GT_FUNCTION(0x08B3846Cu, func_08B3846C, Void, (Game &game, Ptr<Object_08B37B34> self)) {
+GT_FUNCTION(0x08B3846Cu, clear_entries_2, Void, (Game &game, Ptr<Object_08B37B34> self)) {
     GT_FRAME(0x20u);
     s32 count = signed_of(self->f10);
     Ptr<Object_08B37C24_table> entries = self->f4;

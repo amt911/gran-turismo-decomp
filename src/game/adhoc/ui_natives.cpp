@@ -98,7 +98,7 @@ GT_FUNCTION(0x089A358Cu, MRootWindow_setFocus, Void, (Game &game, u32, Ptr<Objec
     local_0 = *argv;
     func_08969188(game, &widget, address_of(local_0));
     const Ptr<Object_08968668> window = checked(game, root);
-    func_089A301C(game, window, widget);
+    set_focused_widget(game, window, widget);
     gt_core_holder_destroy(game, &widget);
     gt_core_holder_destroy(game, &root);
 }
@@ -109,7 +109,7 @@ GT_FUNCTION(0x089BBE38u, MNode_doCopy, Void, (Game &game, u32 result, u32 self, 
     GT_LOCAL(u32, node, 0u);
     GT_LOCAL(u32, copy, 4u);
     mNode_holder_from(game, address_of(node), self);
-    func_089BB6C0(game, pointer_cast<Object_089BB6C0>(&copy), checked(game, node), first, second);
+    copy_node_3(game, pointer_cast<Object_089BB6C0>(&copy), checked(game, node), first, second);
     if (result != address_of(copy)) gt_core_holder_reset(game, result, copy);
     gt_core_holder_destroy(game, &copy);
     gt_core_holder_destroy(game, &node);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x089AB54Cu, MRenderContext_pushEvent, Void, (Game &game, u32, u32 s
     mRenderContext_holder_from(game, &context, self);
     const Ptr<Object_089771F4> events = Ptr<Object_089AB54C_given>(checked(game, context))->f14;
     mEvent_holder_from(game, &event, argv);
-    func_0897783C(game, events, &event);
+    push_event(game, events, &event);
     gt_core_holder_destroy(game, &event);
     gt_core_holder_destroy(game, &context);
 }
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08989890u, MTextFace_adjustScale, Void, (Game &game, u32, u32 self
 
 // MToolTipFace.remove().
 GT_FUNCTION(0x0897E994u, MToolTipFace_remove, Void, (Game &game, u32, u32 self)) {
-    object_call(game, self, mToolTipFace_holder_from, with_words<func_0897E3D0>);
+    object_call(game, self, mToolTipFace_holder_from, with_words<notify_live_target_with_null>);
 }
 
 // MListBox.getItemCount() -> the number of items; nothing happens when called with arguments.
@@ -201,7 +201,7 @@ GT_FUNCTION(0x089D0F04u, MListBox_getItemCount, Void, (Game &game, u32 result, u
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 4u);
     mListBox_holder_from(game, address_of(holder), self);
-    const u32 count = func_089CDFF0(game, checked(game, holder));
+    const u32 count = count_elements_locked(game, checked(game, holder));
     return_integer(game, result, frame.at(0x0u), count);
     gt_core_holder_destroy(game, &holder);
 }
@@ -213,7 +213,7 @@ GT_FUNCTION(0x089A3F54u, MRootWindow_getFocusedWidget, Void, (Game &game, u32 re
     GT_LOCAL(u32, value, 4u);
     GT_LOCAL(u32, root, 8u);
     mRootWindow_holder_from(game, address_of(root), self);
-    raw = func_089A3130(game, checked(game, root));
+    raw = get_focused_widget(game, checked(game, root));
     func_08969188(game, &value, address_of(raw));
     if (result != address_of(value)) gt_core_holder_reset(game, result, value);
     gt_core_holder_destroy(game, &value);
@@ -249,7 +249,7 @@ GT_FUNCTION(0x089B6CE8u, MOptionMenu_getItem, Void, (Game &game, u32 result, u32
         const Ptr<Object_0896F9DC> menu = checked(game, holder);
         const u32 index = to_int(game, checked(game, argv->f0));
         GT_LOCAL(u32, item, 0xCu);
-        func_089B5DB4(game, &item, menu, index);
+        get_child_holder_at(game, &item, menu, index);
         hand_back(game, result, address_of(item));
         gt_core_holder_destroy(game, &holder);
         return;
@@ -258,7 +258,7 @@ GT_FUNCTION(0x089B6CE8u, MOptionMenu_getItem, Void, (Game &game, u32 result, u32
     mOptionMenu_holder_from_2(game, address_of(holder), self);
     const Ptr<Object_0896F9DC> menu = checked(game, holder);
     GT_LOCAL(u32, item, 4u);
-    func_089B5E18(game, &item, menu);
+    get_current_item(game, &item, menu);
     hand_back(game, result, address_of(item));
     gt_core_holder_destroy(game, &holder);
 }
@@ -278,7 +278,7 @@ GT_FUNCTION(0x089B7FD8u, MOptionMenu_setIndex, Void, (Game &game, u32, u32 self,
     mOptionMenu_holder_from_2(game, address_of(menu), self);
     const Ptr<Object_0896F9DC> object = checked(game, menu);
     const u32 index = to_int(game, checked(game, argv->f4));
-    func_089B7C80(game, object, context, index);
+    set_index_and_notify(game, object, context, index);
     gt_core_holder_destroy(game, &menu);
 }
 
@@ -288,7 +288,7 @@ GT_FUNCTION(0x089E98B4u, MIconBox_getItemCount, Void, (Game &game, u32 result, u
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 4u);
     mIconBox_holder_from_2(game, address_of(holder), self);
-    const u32 count = func_089E6B00(game, checked(game, holder));
+    const u32 count = get_item_count(game, checked(game, holder));
     return_integer(game, result, frame.at(0x0u), count);
     gt_core_holder_destroy(game, &holder);
 }
@@ -301,7 +301,7 @@ GT_FUNCTION(0x089E9AC8u, MIconBox_getItemVisible, Void, (Game &game, u32 result,
     mIconBox_holder_from_2(game, address_of(holder), self);
     const u32 box = checked(game, holder);
     const u32 index = to_int(game, checked(game, argv->f0));
-    const u32 visible = func_089E7700(game, box, index);
+    const u32 visible = is_item_visible(game, box, index);
     return_bool(game, result, frame.at(0x0u), visible);
     gt_core_holder_destroy(game, &holder);
 }
@@ -316,7 +316,7 @@ GT_FUNCTION(0x08A0235Cu, MComposite_getChild, Void, (Game &game, u32 result, u32
     const u32 index = to_int(game, checked(game, argv->f0));
     GT_LOCAL(u32, raw, 0u);
     GT_LOCAL(u32, child, 4u);
-    raw = func_08A00BF4(game, composite, index);
+    raw = get_child_at_index_2(game, composite, index);
     func_08969188(game, &child, address_of(raw));
     hand_back(game, result, address_of(child));
     gt_core_holder_destroy(game, &holder);
@@ -375,12 +375,12 @@ GT_FUNCTION(0x089BB440u, MNode_doInitialize, Void, (Game &game, u32, u32 self, u
 
 // MListBox.getItemWidget(index[, template]) -> the item's widget.
 GT_FUNCTION(0x089D0F94u, MListBox_getItemWidget, Void, (Game &game, u32 result, u32 self, u32 argc, u32 argv)) {
-    get_item_widget(game, result, self, argc, argv, with_words<mListBox_holder_from>, with_words<func_089CF584>);
+    get_item_widget(game, result, self, argc, argv, with_words<mListBox_holder_from>, with_words<get_or_create_item_widget_2>);
 }
 
 // MIconBox.getItemWidget(index[, template]) -> the item's widget.
 GT_FUNCTION(0x089E9944u, MIconBox_getItemWidget, Void, (Game &game, u32 result, u32 self, u32 argc, u32 argv)) {
-    get_item_widget(game, result, self, argc, argv, mIconBox_holder_from_2, with_words<func_089E7AF4>);
+    get_item_widget(game, result, self, argc, argv, mIconBox_holder_from_2, with_words<get_or_create_item_widget>);
 }
 
 // MIconBox.setItemCount(columns, rows), with exactly two arguments.
@@ -392,7 +392,7 @@ GT_FUNCTION(0x089E8894u, MIconBox_setItemCount, Void, (Game &game, u32, u32 self
     const Ptr<mIconBox> box = checked(game, holder);
     const u32 columns = to_int(game, checked(game, argv->f0));
     const u32 rows = to_int(game, checked(game, argv->f4));
-    func_089E8848(game, box, columns, rows);
+    set_item_count(game, box, columns, rows);
     gt_core_holder_destroy(game, &holder);
 }
 
@@ -405,7 +405,7 @@ GT_FUNCTION(0x089AE57Cu, MRenderContext_getCommonPage, Void, (Game &game, u32 re
     to_string(game, checked(game, argv->f0), name);
     mRenderContext_holder_from(game, &context, self);
     const Ptr<Object_089ABB0C> object = checked(game, context);
-    const u32 page = func_089ABB0C(game, object, word(game, name));
+    const u32 page = find_style_by_name(game, object, word(game, name));
     gt_core_holder_destroy(game, &context);
     if (page != 0u) {
         GT_LOCAL(u32, raw, 4u);
@@ -423,7 +423,7 @@ GT_FUNCTION(0x089AB3ECu, MRenderContext_filterKeyEvent, Void, (Game &game, u32, 
     GT_LOCAL(u32, context, 0u);
     mRenderContext_holder_from(game, &context, self);
     const Ptr<Object_089771F4> events = Ptr<Object_089AB3EC_given>(checked(game, context))->f14;
-    func_0897BB18(game, events, mKeyEvent_the_class(game));
+    destroy_nodes_of_class_locked(game, events, mKeyEvent_the_class(game));
     gt_core_holder_destroy(game, &context);
 }
 
@@ -472,7 +472,7 @@ GT_FUNCTION(0x089BD080u, MNode_getNodePath, Void, (Game &game, u32 result, u32 s
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, path, 8u);
     mNode_holder_from(game, address_of(holder), self);
-    func_089BCE20(game, &path, checked(game, holder), 0u, kNodePathSeparator);
+    build_node_path(game, &path, checked(game, holder), 0u, kNodePathSeparator);
     return_string(game, result, address_of(local_C), address_of(path));
     release_string(game, path);
     gt_core_holder_destroy(game, &holder);
@@ -494,7 +494,7 @@ GT_FUNCTION(0x089E3334u, MImageFace_getImagePath, Void, (Game &game, u32 result,
         const u32 value = checked(game, argv->f0);
         GT_LOCAL(u32, path, 4u);
         to_string(game, value, address_of(path));
-        func_089E3200(game, pointer_cast<Object_089E3200>(Ptr<Object_089DFA28>(face)), &path);
+        set_image_path(game, pointer_cast<Object_089E3200>(Ptr<Object_089DFA28>(face)), &path);
         release_string(game, path);
     }
     gt_core_holder_destroy(game, &holder);
@@ -532,7 +532,7 @@ GT_FUNCTION(0x089E7A00u, MIconBox_setItemWidget, Void, (Game &game, u32, u32 sel
     func_08969188(game, &widget, address_of(local_0));
     const Ptr<Object_089699D8> icon_box = checked(game, box);
     const u32 index = to_int(game, checked(game, argv->f0));
-    func_089E778C(game, icon_box, index, context, &widget);
+    set_item_widget(game, icon_box, index, context, &widget);
     gt_core_holder_destroy(game, &widget);
     gt_core_holder_destroy(game, &context);
     gt_core_holder_destroy(game, &box);

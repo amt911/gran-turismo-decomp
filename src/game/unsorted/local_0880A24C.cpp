@@ -53,11 +53,11 @@ struct HalfAngles {
 HalfAngles half_angles(Game &game, float angle, float second, float third, Frame &frame) {
     const float half = 0.5f;
     const float half_angle = angle * half;
-    func_08B498AC(game, frame.at(0u), frame.at(4u), half_angle);
+    compute_sine_cosine(game, frame.at(0u), frame.at(4u), half_angle);
     const float half_second = second * half;
-    func_08B498AC(game, frame.at(8u), frame.at(0xCu), half_second);
+    compute_sine_cosine(game, frame.at(8u), frame.at(0xCu), half_second);
     const float half_third = third * half;
-    func_08B498AC(game, frame.at(0x10u), frame.at(0x14u), half_third);
+    compute_sine_cosine(game, frame.at(0x10u), frame.at(0x14u), half_third);
     return {float_at(game, frame.at(0u)), float_at(game, frame.at(4u)), float_at(game, frame.at(8u)), float_at(game, frame.at(0xCu)),
             float_at(game, frame.at(0x10u)), float_at(game, frame.at(0x14u))};
 }
@@ -92,7 +92,7 @@ u32 construct_with_member(Game &game, u32 self) {
     GT_FRAME(0x20u);
     constexpr u32 kGuard = &g_08D74FE0;
     constexpr u32 kRecord = &g_08D74FE8;
-    func_08A02B98(game, self);
+    mComposite_construct_2(game, self);
     put(game, self, methods_08CB9C78);
     put(game, self + 0x38u, methods_08CB9ED0);
     const u32 member = static_cast<u32>(operator_new(game, 0x1Cu));
@@ -123,7 +123,7 @@ void construct_with_member_void(Game &game, u32 self) {
     GT_FRAME(0x20u);
     constexpr u32 kGuard = &g_08D74FE0;
     constexpr u32 kRecord = &g_08D74FE8;
-    func_08A02B98(game, self);
+    mComposite_construct_2(game, self);
     put(game, self, methods_08CB9C78);
     put(game, self + 0x38u, methods_08CB9ED0);
     const u32 member = static_cast<u32>(operator_new(game, 0x1Cu));
@@ -172,11 +172,11 @@ void set_flag_and_text(Game &game, u32 self, u32 on_word, u32 text) {
     if (has_text) {
         const u32 length = gt_libc_strlen(game, text);
         text_member = text_member + (0x108u);
-        func_08B945C4(game, text_member, text, length);
+        assign_chars_2(game, text_member, text, length);
     } else {
         const u32 member = word(game, self + 0x5Cu) + 0x108u;
         put(game, frame.at(4u), kEmpty + 0xCu);
-        func_08B958A8(game, frame.at(4u), member);
+        swap_string_data(game, frame.at(4u), member);
         drop_string(game, frame, word(game, frame.at(4u)), kEmpty, 0x08B93554u);
     }
 }
@@ -268,7 +268,7 @@ void fill_table_entries(Game &game, u32 self, u32 argument_value) {
         if (count < 0x101u) {
             put(game, slot + 4u, entry_size);
             if (entry != 0u) {
-                func_088F587C(game, entry, argument_value, round);
+                fill_record_from_car(game, entry, argument_value, round);
                 if (threshold < float_at(game, entry + 0x2Cu)) {
                     const u32 current = word(game, self + 4u);
                     const u32 now = word(game, current + 0x404u);
@@ -300,12 +300,12 @@ u32 update_pair(Game &game, u32 self, u32 context, u32 first, u32 second) {
         if (same) return 1u;
     }
     const u32 object = SpecDB_instance(game);
-    const bool valid = func_089368DC(game, object, context, first, second) != 0u;
+    const bool valid = has_key_for_ids(game, object, context, first, second) != 0u;
     if (!valid) return 0u;
-    func_08931B58(game, self);
+    reset_ids_and_release(game, self);
     const u32 target = SpecDB_instance(game);
     const u32 stored = word(game, self + 4u);
-    func_08936584(game, target, context, first, second, stored);
+    load_record_by_key(game, target, context, first, second, stored);
     const u32 current = word(game, self + 4u);
     put(game, self + 8u, first);
     put(game, self + 0xCu, second);
@@ -315,7 +315,7 @@ u32 update_pair(Game &game, u32 self, u32 context, u32 first, u32 second) {
         const bool both = stored_second == 0xFFFFFFFFu;
         if (both) return 1u;
     }
-    return func_08931CA0(game, self, context, stored_first, stored_second) != 0u ? 1u : 0u;
+    return set_ids_if_key_exists(game, self, context, stored_first, stored_second) != 0u ? 1u : 0u;
 }
 
 // 0x089CF9D4: walks backwards from the index kept at +0x198 over the entries the flags at +0x14C allow (bit 2 skips the check, bit 1 allows
@@ -338,15 +338,15 @@ u32 step_back_entries(Game &game, u32 self, u32 limit) {
                         index = 0u;
                         break;
                     }
-                    index = func_089CE124(game, self) - 1u;
+                    index = count_entries_locked(game, self) - 1u;
                 }
                 current = word(game, self + 0x198u);
                 const bool same = index == current;
                 if (same) return 0u;
             }
-            const u32 accepted = func_089CF084(game, self, index);
+            const u32 accepted = get_record_flag_bit20_locked(game, self, index);
             if (accepted != 0u) {
-                const u32 confirmed = func_089CF978(game, self, index);
+                const u32 confirmed = get_record_flag_bit17_locked(game, self, index);
                 if (confirmed == 0u) {
                     flags = word(game, self + 0x14Cu);
                     continue;
@@ -363,7 +363,7 @@ u32 step_back_entries(Game &game, u32 self, u32 limit) {
     if (index == current) {
         return 0u;
     } else {
-        func_089CE914(game, self, index);
+        set_current_item_index_locked(game, self, index);
         return 1u;
     }
 }
@@ -382,7 +382,7 @@ void tear_down_static(Game &game) {
     if (object != 0u) {
         put(game, kPointer, 0u);
         put(game, frame.at(4u), &g_08D74FDC);
-        func_08BEEF60(game, frame.at(4u), kText);
+        swap_strings(game, frame.at(4u), kText);
         drop_string(game, frame, word(game, frame.at(4u)), &g_08D74FD0, 0x08B8542Cu);
         const u32 handle = word(game, kText + 4u);
         if (handle != 0u) gt_core_object_release_weak(game, handle);
@@ -410,16 +410,16 @@ u32 open_object(Game &game, u32 context, u32 object) {
             code = 0x80001000u;
         } else {
             func_08ACA460(game, object);
-            const u32 step = func_08AD3F40(game);
-            code = func_08ACA754(game, context, step, &local_0);
+            const u32 step = get_cached_default_string(game);
+            code = parse_hex_key(game, context, step, &local_0);
             if (static_cast<s32>(code) >= 0) {
                 const s32 handle = platform::np_drm_set_licensee_key(game, address_of(local_0));
                 if (handle < 0) {
-                    code = func_08ACA144(game, handle);
+                    code = translate_error_code(game, handle);
                 } else {
                     const u32 registered = func_08B3412C(game);
                     put(game, object + 4u, registered);
-                    code = func_08ACAC0C(game, object + 8u);
+                    code = list_object_matching_files(game, object + 8u);
                     if (static_cast<s32>(code) >= 0) func_08ACA3C8(game, object + 0x22Cu, object + 8u);
                 }
             }
@@ -457,11 +457,11 @@ u32 destroy_node(Game &game, u32 self, u32 flag) {
         if (answer_4 != 0u) call_pointer(game, answer_4, {self});
     }
     const u32 next_a0 = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x12u)))));
-    if (static_cast<s32>(next_a0) >= 0) func_08ADC230(game, next_a0);
+    if (static_cast<s32>(next_a0) >= 0) release_record_reference(game, next_a0);
     const u32 next_a0_2 = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x22u)))));
-    if (static_cast<s32>(next_a0_2) >= 0) func_08ADA528(game, next_a0_2);
+    if (static_cast<s32>(next_a0_2) >= 0) release_entry_reference(game, next_a0_2);
     put(game, self + 0xCu, 0u);
-    func_08AEB808(game);
+    call_enter_hook(game);
     const u32 next = word(game, self);
     constexpr u32 kSentinel = &g_08D40688;
     if (next != self) {
@@ -480,7 +480,7 @@ u32 destroy_node(Game &game, u32 self, u32 flag) {
     answer_6 = word(game, self + 4u);
     put(game, self, head);
     put(game, answer_6, self);
-    return func_08AEB82C(game);
+    return call_leave_hook(game);
 }
 
 // 0x08BB191C: sift-up of a heap of word pointers (a0 = array, a1 = the hole index, a2 = the root index, a3 = the value, t0 = the compare
@@ -568,20 +568,20 @@ GT_FUNCTION(0x08843978u, MRaceBuildParameter_deepCopy, Void, (Game &game, u32, u
     copy_block(game, destination_holder, count, holder);
 }
 
-GT_FUNCTION(0x088730B0u, func_088730B0, Void, (Game &game, Ptr<Object_08872150> self, u32 on_word, u32 text)) {
+GT_FUNCTION(0x088730B0u, set_flag_and_text_2, Void, (Game &game, Ptr<Object_08872150> self, u32 on_word, u32 text)) {
     set_flag_and_text(game, self, on_word, text);
 }
 
-GT_FUNCTION(0x08891194u, func_08891194, Void, (Game &game, Ptr<Object_08891194> self)) {
+GT_FUNCTION(0x08891194u, init_entry_record_2, Void, (Game &game, Ptr<Object_08891194> self)) {
     init_entry_record_void(game, self);
 }
 
-// func_08891194 with other constants:
-GT_FUNCTION(0x088912D4u, func_088912D4, Word, (Game &game, Ptr<Object_088912D4> self)) {
+// init_entry_record_2 with other constants:
+GT_FUNCTION(0x088912D4u, init_entry_record_3, Word, (Game &game, Ptr<Object_088912D4> self)) {
     return init_entry_record(game, self);
 }
 
-GT_FUNCTION(0x088F4AB8u, func_088F4AB8, Void, (Game &game, Ptr<Object_088F4AB8> self, Ptr<Car> argument_value)) {
+GT_FUNCTION(0x088F4AB8u, fill_table_entries_2, Void, (Game &game, Ptr<Object_088F4AB8> self, Ptr<Car> argument_value)) {
     fill_table_entries(game, self, argument_value);
 }
 
@@ -589,31 +589,31 @@ GT_FUNCTION(0x08931D70u, func_08931D70, Word, (Game &game, Ptr<Object_08838DA8> 
     return update_pair(game, self, context, first, second);
 }
 
-GT_FUNCTION(0x089CF9D4u, func_089CF9D4, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 limit)) {
+GT_FUNCTION(0x089CF9D4u, step_back_entries_2, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 limit)) {
     return step_back_entries(game, self, limit);
 }
 
-GT_FUNCTION(0x08A175B4u, func_08A175B4, Void, (Game &game)) {
+GT_FUNCTION(0x08A175B4u, tear_down_static_objects, Void, (Game &game)) {
     tear_down_static(game);
 }
 
-GT_FUNCTION(0x08ACAC58u, func_08ACAC58, Word, (Game &game, u32 context, Ptr<Object_08ACA460> object)) {
+GT_FUNCTION(0x08ACAC58u, open_object_2, Word, (Game &game, u32 context, Ptr<Object_08ACA460> object)) {
     return open_object(game, context, object);
 }
 
-GT_FUNCTION(0x08ADE0E4u, func_08ADE0E4, Word, (Game &game, Ptr<Object_08ADDF88> self, u32 flag)) {
+GT_FUNCTION(0x08ADE0E4u, destroy_node_2, Word, (Game &game, Ptr<Object_08ADDF88> self, u32 flag)) {
     return destroy_node(game, self, flag);
 }
 
-GT_FUNCTION(0x08B4CA94u, func_08B4CA94, Void, (Game &game, Ptr<Vector4> out, float angle_x, float angle_y, float angle_z)) {
+GT_FUNCTION(0x08B4CA94u, compose_three_angles_ttff, Void, (Game &game, Ptr<Vector4> out, float angle_x, float angle_y, float angle_z)) {
     compose_angles(game, out, angle_x, angle_y, angle_z, true, true, false, false);
 }
 
-GT_FUNCTION(0x08B4CD24u, func_08B4CD24, Void, (Game &game, Ptr<Vector4> out, float angle_x, float angle_y, float angle_z)) {
+GT_FUNCTION(0x08B4CD24u, compose_three_angles_tftf, Void, (Game &game, Ptr<Vector4> out, float angle_x, float angle_y, float angle_z)) {
     compose_angles(game, out, angle_x, angle_y, angle_z, true, false, true, false);
 }
 
-GT_FUNCTION(0x08BB191Cu, func_08BB191C, Void, (Game &game, Ptr<Object_08BB191C> array, u32 hole_start, u32 root, u32 value, u32 compare)) {
+GT_FUNCTION(0x08BB191Cu, sift_up_heap_2, Void, (Game &game, Ptr<Object_08BB191C> array, u32 hole_start, u32 root, u32 value, u32 compare)) {
     heap_sift_up(game, array, hole_start, root, value, compare);
 }
 

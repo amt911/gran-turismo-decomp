@@ -42,7 +42,7 @@ u32 call_member_float(Game &game, u32 self, u32 target, u32 holder_slot) {
     }
     high_word_before(game, high);
     const float value = call_pointer(game, getter, {receiver, resolved}).f0;
-    func_08B8C5AC(game, address_of(local_0), value);
+    assign_float_value(game, address_of(local_0), value);
     if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -50,92 +50,92 @@ u32 call_member_float(Game &game, u32 self, u32 target, u32 holder_slot) {
 } // namespace
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08B8CCF8u, func_08B8CCF8, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08B8CCF8u, Class_08CBE938_set_float_from_member, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08BEAFC0u, func_08BEAFC0, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08BEAFC0u, Class_08CCDCD8_set_float_from_member, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08BF06B8u, func_08BF06B8, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08BF06B8u, Class_08CCE258_set_holder_from_member_float, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08BF2584u, func_08BF2584, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08BF2584u, Class_08CCE408_set_holder_from_member_float, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08BFBD4Cu, func_08BFBD4C, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08BFBD4Cu, Class_08CCECD8_set_holder_from_member_float, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08BFC4F8u, func_08BFC4F8, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08BFC4F8u, Class_08CCEBB8_set_holder_from_member_float, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08C00544u, func_08C00544, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08C00544u, Class_08CCF080_set_holder_from_member_float, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08C03B28u, func_08C03B28, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08C03B28u, Class_08CCF3B0_set_holder_from_member_float, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08C05858u, func_08C05858, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08C05858u, Class_08CCF538_set_holder_from_member_float, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08C075FCu, func_08C075FC, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08C075FCu, Class_08CCF6E8_get_member_float, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08C0888Cu, func_08C0888C, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08C0888Cu, Class_08CCF868_get_member_float, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08C0A0ECu, func_08C0A0EC, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08C0A0ECu, Class_08CCF9A0_set_holder_from_member_float, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08C0BE00u, func_08C0BE00, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08C0BE00u, Class_08CCFBB8_set_holder_from_member_float, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08C10424u, func_08C10424, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08C10424u, Class_08CCFF40_set_float_from_member, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08C10578u, func_08C10578, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08C10578u, Class_08CCFEF8_set_float_from_member, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08C13380u, func_08C13380, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08C13380u, Class_08CD0110_set_float_from_member, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08C14168u, func_08C14168, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08C14168u, Class_08CD01A0_set_float_from_member, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 
 // Sets the holder `target` to the float that the member pointers of `self` give for the object in `holder_slot`.
-GT_FUNCTION(0x08C3A274u, func_08C3A274, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
+GT_FUNCTION(0x08C3A274u, Class_08CD5D58_set_float_from_member, Word, (Game &game, Ptr<Object_08B8CCF8> self, u32 target, u32 holder_slot)) {
     return call_member_float(game, self, target, holder_slot);
 }
 

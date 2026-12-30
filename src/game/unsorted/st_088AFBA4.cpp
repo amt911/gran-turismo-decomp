@@ -47,7 +47,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
         const Ptr<u32> first = call_virtual(game, first_interface, 0x1Cu, {first_interface}).v0;
         const u32 count_interface = self->f38;
         const u32 count = call_virtual(game, count_interface, 0x18u, {count_interface}).v0;
-        if (func_08AC03E0(game, self, first, count, 0u) == 0u) {
+        if (read_into_buffer(game, self, first, count, 0u) == 0u) {
             return 3u;
         }
     }
@@ -66,13 +66,13 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
         local_10.f0 = program_base == 0u ? 0u : program_base + 0x100u;
         local_10.f4 = stack_base == 0u ? 0u : stack_base + 0x80u;
         const Ptr<Object_08AC0248_1> holder = pointer_cast<Object_08AC0248_1>(self->f48.f0);  // read before the call below
-        func_08963418(game, frame.at(0x18u), &local_10);
+        construct_shared_object_pair(game, frame.at(0x18u), &local_10);
         const u32 slot_value = word(game, frame.at(0x18u));
         holder->f4.f18 = slot_value;
         func_08BAEF98(game, holder + 0x20u, frame.at(0x1Cu));
         holder->f4.f20 = word(game, frame.at(0x20u));
         func_08BAEF98(game, holder + 0x28u, &local_24);
-        func_08B8ED98(game, frame.at(0x18u));
+        release_shared_blocks_2(game, frame.at(0x18u));
         self->f58.f4 = self->f48.f0 + 0x1Cu;
     }
     {
@@ -89,7 +89,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             const Ptr<Object_08909FC8> program = self->f40;  // read before the lock call, which may change it
             const Ptr<Object_08ACD404_1> payload_lock = address_of(payload->f6C);
             RecursiveLock_acquire(game, payload_lock);
-            const u32 copied = func_08B2CB18(game, address_of(payload->f8), program, 0x80u);
+            const u32 copied = allocate_aligned_block_3(game, address_of(payload->f8), program, 0x80u);
             RecursiveLock_release(game, payload_lock);
             const Ptr<Object_088AFBA4_owner_v2> owner = resolved->f4;
             const Ptr<Object_08BBD3B4> parent = resolved->f0;
@@ -110,13 +110,13 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             if (node == 0u) {
                 const Ptr<Object_08ACD404_1> parent_lock = address_of(parent->f6C);
                 RecursiveLock_acquire(game, parent_lock);
-                func_08B2CE7C(game, address_of(parent->f8), copied);
-                const u32 cache = func_08B2D1A8(game, address_of(parent->f8));
-                if (cache == parent->f68) func_08B34CA0(game, parent_lock);
+                free_block_3(game, address_of(parent->f8), copied);
+                const u32 cache = get_largest_free_block_size(game, address_of(parent->f8));
+                if (cache == parent->f68) move_pending_nodes_to_list(game, parent_lock);
                 RecursiveLock_release(game, parent_lock);
             }
             release_block(game, owner);
-            func_08B8E380(game, address_of(local_C), copied, copied);
+            ignore_variadic_arguments(game, address_of(local_C), copied, copied);
             release_block(game, owner);
             slot->f0 = word(game, frame.at(0x08u));
             func_08BAEF98(game, address_of(slot->f4), &local_C);
@@ -139,7 +139,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
     const u32 limit = call_virtual(game, limit_interface, 0x24u, {limit_interface}).v0;
     const u32 end_position_interface = self->f38;
     const u32 end_position = call_virtual(game, end_position_interface, 0x18u, {end_position_interface}).v0;
-    if (func_08AC03E0(game, self, base + base_position, limit - end_position, 0u) == 0u) {
+    if (read_into_buffer(game, self, base + base_position, limit - end_position, 0u) == 0u) {
         return 3u;
     }
     if (self->f44 == 0u) {
@@ -156,7 +156,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             func_08BAEF98(game, address_of(slot2->f4), frame.at(0x04u));
         } else {
             const u32 stack = self->f44;
-            const u32 copied = func_089625E0(game, payload2, stack, 0x80u);
+            const u32 copied = get_block_word(game, payload2, stack, 0x80u);
             const u32 owner = resolved2->f4;
             const Ptr<Object_089625E0> parent = resolved2->f0;
             local_0 = copied;
@@ -173,9 +173,9 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             retain_block(game, owner);
             put(game, frame.at(0x04u), node);
             release_block(game, owner);
-            if (node == 0u) func_0896264C(game, parent, copied);
+            if (node == 0u) free_block_4(game, parent, copied);
             release_block(game, owner);
-            func_08B8E380(game, frame.at(0x04u), copied, copied);
+            ignore_variadic_arguments(game, frame.at(0x04u), copied, copied);
             release_block(game, owner);
             slot2->f0 = local_0;
             func_08BAEF98(game, address_of(slot2->f4), frame.at(0x04u));
@@ -188,7 +188,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
     }
     const u32 span_interface = self->f38;
     const u32 span = call_virtual(game, span_interface, 0x28u, {span_interface}).v0;
-    if (func_08AC03E0(game, self, second_object, span, 1u) == 0u) {
+    if (read_into_buffer(game, self, second_object, span, 1u) == 0u) {
         return 3u;
     }
     return 1u;

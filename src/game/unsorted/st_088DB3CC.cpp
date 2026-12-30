@@ -18,7 +18,7 @@ using namespace structured;
 
 // Resets entry a1's two row words (at a0 + a1 * 8) and lets 0x088E7F14 claim something for its car; if the claim is not -1 and the
 // second count of a0 is below the first, the claim's flag byte is set to -1, then 0x088E7EBC runs on the car with -1.
-GT_FUNCTION(0x088DB3CCu, func_088DB3CC, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
+GT_FUNCTION(0x088DB3CCu, release_slot_entry, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
     Ptr<Object_088E7E94> car = 0u;
     {
         GT_FRAME(0x20u);
@@ -35,12 +35,12 @@ GT_FUNCTION(0x088DB3CCu, func_088DB3CC, Void, (Game &game, Ptr<Object_08865F04_2
             flags->f50 = 0xFFFFFFFFu;
         }
     }
-    func_088E7EBC(game, car, 0xFFFFFFFFu);
+    set_mirrored_index(game, car, 0xFFFFFFFFu);
 }
 
 // Hands driver a0 (its first byte is the car index) over to owner a2: sets the car up from the parameters at a1 and records them in
 // the driver's slot under the owner's lock. With no driver or index -1 it goes to the owner's callback at +0x118 instead.
-GT_FUNCTION(0x088DB990u, func_088DB990, Word, (Game &game, Ptr<Object_088DB990> driver, Ptr<Object_088DB990_1> params, Ptr<Object_088DB990_2> owner)) {
+GT_FUNCTION(0x088DB990u, assign_car_to_driver, Word, (Game &game, Ptr<Object_088DB990> driver, Ptr<Object_088DB990_1> params, Ptr<Object_088DB990_2> owner)) {
     if (driver == 0u) {
         return call_address(game, owner->f118, {0xFFFFFFFFu, params, owner}).v0;
     }
@@ -92,12 +92,12 @@ GT_FUNCTION(0x088DB990u, func_088DB990, Word, (Game &game, Ptr<Object_088DB990> 
         slot->f2C = 0u;
         gt_libc_page_heap_heap_unlock(game, lock);
     }
-    return func_088E8A84(game, car, 0u);
+    return set_owner(game, car, 0u);
 }
 
 // Moves entry a1 of the byte table at a0 to place a2: unless it is there already, entry a3 (-1: a1 itself) takes over its
 // occupant byte at +0x54, swapping with the previous occupant, and a2 is stored at +0x58.
-GT_FUNCTION(0x088DC180u, func_088DC180, Void, (Game &game, Ptr<Object_088DC180> table, u32 index, u32 place, u32 entry)) {
+GT_FUNCTION(0x088DC180u, move_entry_to_place, Void, (Game &game, Ptr<Object_088DC180> table, u32 index, u32 place, u32 entry)) {
     const Ptr<Object_088DC180_row> row = index + table;
     const s32 current = row->f58;
     if (entry == 0xFFFFFFFFu) entry = index;
@@ -114,18 +114,18 @@ GT_FUNCTION(0x088DC180u, func_088DC180, Void, (Game &game, Ptr<Object_088DC180> 
 
 // Asks 0x088DC858 about entry a0 of object a1; when it answers nonzero, 0x088E4DFC fills stack buffers from the object's +0x640
 // and 0x088D2594 passes them to its +0x618. Marks byte +0x28 of the object.
-GT_FUNCTION(0x088DCF58u, func_088DCF58, Word, (Game &game, u32 index, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DCF58u, init_entries_from_best_record, Word, (Game &game, u32 index, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_088E4DFC_2, local_8, 8u);
     GT_LOCAL(Object_088D2594_2, local_10, 0x10u);
-    const u32 wanted = func_088DC858(game, self, index);
+    const u32 wanted = get_entry_control_type(game, self, index);
     if (wanted != 0u) {
         const Ptr<Object_088DE24C_2> source = self->f5E8.f28.f2C.f4;
         const Ptr<Object_088D1858_2> target = pointer_cast<Object_088D1858_2>(self->f5E8.f28.f8);
-        func_088E4DFC(game, source, &local_0, &local_8, &local_4, &local_10.f0[0]);
-        func_088D2594(game, target, local_8.f0, &local_10);
+        copy_best_record(game, source, &local_0, &local_8, &local_4, &local_10.f0[0]);
+        init_entry_table_2(game, target, local_8.f0, &local_10);
     }
     put8(game, self + 0x28u, 1u);
     return 1u;
@@ -133,24 +133,24 @@ GT_FUNCTION(0x088DCF58u, func_088DCF58, Word, (Game &game, u32 index, Ptr<Object
 
 // Runs 0x088DD144 on every entry of race a0 (kind from 0x088D636C, visible unless its car says otherwise), then goes to
 // 0x088E96F4.
-GT_FUNCTION(0x088DD7D8u, func_088DD7D8, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DD7D8u, set_up_all_race_entries, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     u32 index = 0u;
     {
         GT_FRAME(0x20u);
         for (; signed_of(index) < signed_of(func_088D9F80(game, self)); ++index) {
             const u32 kind = func_088D636C(game, address_of(self->f4[0u]), index);
-            const u32 hidden = func_088E85E8(game, address_of(self->fC0->f0[index]));
-            func_088DD144(game, self, index, kind, hidden, 0u);
+            const u32 hidden = is_effective_flag_set(game, address_of(self->fC0->f0[index]));
+            set_up_race_entry(game, self, index, kind, hidden, 0u);
         }
           // the failed `index < count` test
     }
-    func_088E96F4(game, self);
+    reset_entry_order(game, self);
 }
 
 // Takes the next free car of race a0, searching round from the slot at +0xC4: returns its index, or -1 when every one is refused.
-GT_FUNCTION(0x088DE5F4u, func_088DE5F4, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DE5F4u, claim_next_free_car, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x20u);
-    func_088DE24C(game, self, 1u, 0u);
+    acquire_lock_and_set_object(game, self, 1u, 0u);
     const s32 count = signed_of(func_088D9F80(game, self));
     u32 found = 0xFFFFFFFFu;
     if (count > 0) {
@@ -160,11 +160,11 @@ GT_FUNCTION(0x088DE5F4u, func_088DE5F4, Word, (Game &game, Ptr<Object_08865F04_2
             const s32 slot = signed_of(static_cast<u32>(step) + cursor) % count;
             ++step;
             const Ptr<Object_088E7E94> car = address_of(cars->f0[slot]);
-            if (func_088E7F6C(game, car) != 0u) continue;
+            if (has_state_other_than_three(game, car) != 0u) continue;
             const Ptr<Object_088DE24C_2> source = self->f5E8.f28.f2C.f4;
-            if (source != 0u && func_088E4B48(game, source, static_cast<u32>(slot)) != 0u) continue;
-            func_088E8A84(game, car, 0u);
-            func_088E7F1C(game, car);
+            if (source != 0u && has_entry_at_index(game, source, static_cast<u32>(slot)) != 0u) continue;
+            set_owner(game, car, 0u);
+            enter_state_three(game, car);
             self->fC4 = static_cast<u32>((slot + 1) % count);
             found = static_cast<u32>(slot);
             break;
@@ -176,16 +176,16 @@ GT_FUNCTION(0x088DE5F4u, func_088DE5F4, Word, (Game &game, Ptr<Object_08865F04_2
 
 // Restarts race a0: every car with byte +0x2B4 set that 0x088E85E8 accepts gets the race's 64-bit value at +0x90 converted into
 // +0x2D0, then the attached objects are told and bytes +0x21 and +0x1E cleared.
-GT_FUNCTION(0x088DE740u, func_088DE740, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DE740u, stop_race_and_stamp_times, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x20u);
-    func_088D6FD4(game, self, 0u, 0u, 0xFFFFFFFFu);
+    schedule_delayed_deadline(game, self, 0u, 0u, 0xFFFFFFFFu);
     u32 offset = 0u;
     for (s32 index = 0; index < signed_of(func_088D9F80(game, self)); ++index) {
         const Ptr<Object_088E7E94> car = offset + self->fC0;
-        func_088DE24C(game, self, 1u, 0u);
+        acquire_lock_and_set_object(game, self, 1u, 0u);
         const u32 pending = car->f2B4;
         offset += 0x2F8u;
-        if (pending != 0u && func_088E85E8(game, car) != 0u) {
+        if (pending != 0u && is_effective_flag_set(game, car) != 0u) {
             car->f2C8 = 1u;
             const u32 low = self->f90;
             const u32 high = self->f94;
@@ -199,7 +199,7 @@ GT_FUNCTION(0x088DE740u, func_088DE740, Void, (Game &game, Ptr<Object_08865F04_2
       // the failed `index < count` test
     const Ptr<Object_088DC48C_holder> held = self->f594;
     if (held != 0u) func_088E7690(game);
-    func_088DC1B8(game, self, 3u);
+    set_state_byte(game, self, 3u);
     const Ptr<Object_08891080_2> view = word(game, self + 0x148u);
     call_virtual(game, view, 0x6Cu, {view});
     const Ptr<Object_08865F04_2> board = word(game, self + 0x14Cu);

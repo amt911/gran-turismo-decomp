@@ -14,7 +14,7 @@ using namespace structured;
 
 // Table of 8-byte entries: inline storage at self+0x24, capacity at self+0x64, pointer at self+0x68.
 // Returns the address of entry `index`; 0x7FFFFFFF picks the spare entry at self+0x1C or +0x20 by the low byte of flag.
-GT_FUNCTION(0x08B65728u, func_08B65728, Word, (Game &game, Ptr<Object_08B65728> self, u32 index, u32 flag)) {
+GT_FUNCTION(0x08B65728u, get_or_grow_word_slot, Word, (Game &game, Ptr<Object_08B65728> self, u32 index, u32 flag)) {
     const u32 flag_byte = flag & 0xFFu;
     const Ptr<Object_08B65728_inline_table> inline_table = address_of(self->f24);
     Frame frame(game, 0x20u);
@@ -27,20 +27,20 @@ GT_FUNCTION(0x08B65728u, func_08B65728, Word, (Game &game, Ptr<Object_08B65728> 
             self->f14 = state;
             if (thrown != 0u) {
                 func_08B5AA30(game, text_08CB5BA8);
-                func_08B62198(game, text_08CB5BA8);
+                begin_catch(game, text_08CB5BA8);
                 const u32 state2 = self->f14 | 1u;
                 const u32 thrown2 = state2 & self->f10;
                 self->f14 = state2;
                 if (thrown2 != 0u) {
                     func_08B5AA30(game, text_08CB5B7C);
-                    func_08B62260(game);
+                    end_catch(game);
                     const u64 result = func_08B75710(game, text_08CB5B7C);
-                    func_08B658FC(game, pointer_cast<Object_08B658FC>(text_08CB5B7C));
+                    initialize_format_state(game, pointer_cast<Object_08B658FC>(text_08CB5B7C));
                     return static_cast<u32>(result);
                 }
                 if (flag_byte != 0u) self->f20 = 0u;
                 else self->f1C = 0u;
-                func_08B62260(game);
+                end_catch(game);
                 return self + 0x1Cu;
             }
             if (flag_byte != 0u) self->f20 = 0u;
@@ -75,15 +75,15 @@ GT_FUNCTION(0x08B65728u, func_08B65728, Word, (Game &game, Ptr<Object_08B65728> 
 }
 
 // ldexp / scalbn on the soft-float library: (low:high = a double x, n = exponent). Returns the 64-bit result in v0:v1.
-GT_FUNCTION(0x08B6E74Cu, func_08B6E74C, DoubleWord, (Game &game, u32 low, u32 high, u32 n)) {
+GT_FUNCTION(0x08B6E74Cu, scale_double_by_exponent, DoubleWord, (Game &game, u32 low, u32 high, u32 n)) {
     GT_FRAME(0x10u);
     const auto multiply = [&](u32 a_low, u32 a_high, u32 b_low, u32 b_high) {
-        const u64 product = func_08B71394(game, a_low, a_high, b_low, b_high);
+        const u64 product = multiply_doubles(game, a_low, a_high, b_low, b_high);
         low = static_cast<u32>(product);
         high = static_cast<u32>(product >> 32);
     };
     const auto scaled = [&](u32 c_low, u32 c_high) -> u64 {
-        const u64 signed_c = func_08B6EE10(game, c_low, c_high, low, high);
+        const u64 signed_c = copy_sign_double(game, c_low, c_high, low, high);
         multiply(static_cast<u32>(signed_c), static_cast<u32>(signed_c >> 32), c_low, c_high);
         return pair(low, high);
     };
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B6E74Cu, func_08B6E74C, DoubleWord, (Game &game, u32 low, u32 hi
         }
     }
     if (exponent == 0x7FF) {
-        return func_08B71328(game, low, high, low, high);
+        return double_add(game, low, high, low, high);
     }
     exponent += signed_of(n);
     if (!(exponent < 2047)) {

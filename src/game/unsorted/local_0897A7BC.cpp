@@ -159,16 +159,16 @@ GT_FUNCTION(0x08B981C8u, func_08B981C8, Word, (Game &game)) {
     return guard_static_pair(game, {data_08D750B8, data_08D750B0, &g_08D750F0, &g_08D752A8, data_08CBF670, data_08D753D4, data_08CBFCD0});
 }
 
-GT_FUNCTION(0x08BA5D8Cu, func_08BA5D8C, Word, (Game &game)) {
+GT_FUNCTION(0x08BA5D8Cu, initialize_static_pair, Word, (Game &game)) {
     return guard_static_pair(game, {data_08D750D8, data_08D750D0, &g_08D750F0, &g_08D752A8, data_08CBF670, data_08D75DD4, data_08CC0FD8});
 }
 
-GT_FUNCTION(0x08BA706Cu, func_08BA706C, Word, (Game &game)) {
+GT_FUNCTION(0x08BA706Cu, initialize_static_pair_2, Word, (Game &game)) {
     return guard_static_pair(game, {data_08D750E8, data_08D750E0, &g_08D750F0, &g_08D752A8, data_08CBF670, data_08D75E58, data_08CC1850});
 }
 
 // Two guarded one-time initialisers: each tests a flag byte, calls 0x08B6441C when it is zero, and on success writes a 3-word record and calls 0x08B64494. Returns 0x08D772AC.
-GT_FUNCTION(0x08C44A58u, func_08C44A58, Word, (Game &game)) {
+GT_FUNCTION(0x08C44A58u, get_linked_type_info_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     if (sext(g_08D74FA8->f0, 8u) == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {

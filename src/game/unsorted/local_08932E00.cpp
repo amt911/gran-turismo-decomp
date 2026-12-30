@@ -16,7 +16,7 @@ u32 cached_byte(Game &game, u32 self, u32 key, u32 out, bool signed_result, u32 
     const u32 container = SpecDB_instance(game);
     const u32 low = word(game, self + key);
     const u32 high = word(game, self + key + 4u);
-    func_08936584(game, container, 0u, low, high, frame.at(0u));
+    load_record_by_key(game, container, 0u, low, high, frame.at(0u));
     if (signed_result) return static_cast<u32>(s8_at(game, frame.at(out)));
     return u8_at(game, frame.at(out));
 }
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08932E60u, func_08932E60, Word, (Game &game, u32 self)) {
 }
 
 // Reads the signed cached byte at offset 0x1A of field pair 0x48 of self.
-GT_FUNCTION(0x08932EC0u, func_08932EC0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08932EC0u, get_cached_signed_byte, Word, (Game &game, u32 self)) {
     return cached_byte(game, self, 0x48u, 0x1Au, true, 0xB0u);
 }
 

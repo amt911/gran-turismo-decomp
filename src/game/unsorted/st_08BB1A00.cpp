@@ -69,7 +69,7 @@ using namespace st_08BB1A00;
 
 // Sift-down of a binary heap of words at `base`: the larger child moves up into the hole until the bottom, then 0x08BB191C
 // sifts `value` up from there. `compare(a, b)` non-zero picks b, the left child.
-GT_FUNCTION(0x08BB1A00u, func_08BB1A00, Void, (Game &game, Ptr<u32> base, u32 top, u32 length, u32 value, u32 compare)) {
+GT_FUNCTION(0x08BB1A00u, sift_down_heap_2, Void, (Game &game, Ptr<u32> base, u32 top, u32 length, u32 value, u32 compare)) {
     u32 hole = top;
     {
         GT_FRAME(0x30u);
@@ -89,12 +89,12 @@ GT_FUNCTION(0x08BB1A00u, func_08BB1A00, Void, (Game &game, Ptr<u32> base, u32 to
             hole = child - 1u;
         }
     }
-    func_08BB191C(game, pointer_cast<Object_08BB191C>(base), hole, top, value, compare);
+    sift_up_heap_2(game, pointer_cast<Object_08BB191C>(base), hole, top, value, compare);
 }
 
 // for_each over an array [first, last) of intrusive pointers: `function` gets a counted copy of each, which is dropped
 // afterwards. Returns `function`.
-GT_FUNCTION(0x08BB27BCu, func_08BB27BC, Void, (Game &game, Ptr<u32> value, Ptr<u32> range_end, u32 callback)) {
+GT_FUNCTION(0x08BB27BCu, for_each_counted_pointer, Void, (Game &game, Ptr<u32> value, Ptr<u32> range_end, u32 callback)) {
     const Ptr<u32> first = value;
     const Ptr<u32> last = range_end;
     const u32 function = callback;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08BB27BCu, func_08BB27BC, Void, (Game &game, Ptr<u32> value, Ptr<u
 
 // for_each over the nodes [first, last) of a container stepped by 0x08B5F16C: `function` gets a counted copy of the
 // intrusive pointer at node +0x10, which is dropped afterwards. Returns `function`.
-GT_FUNCTION(0x08BB295Cu, func_08BB295C, Void, (Game &game, Ptr<Object_08BB295C> value, Ptr<Object_08BB295C> header, u32 callback)) {
+GT_FUNCTION(0x08BB295Cu, for_each_node_pointer, Void, (Game &game, Ptr<Object_08BB295C> value, Ptr<Object_08BB295C> header, u32 callback)) {
     const Ptr<Object_08BB295C> first = value;
     const Ptr<Object_08BB295C> last = header;
     const u32 function = callback;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08BBA8C0u, func_08BBA8C0, Void, (Game &game, Ptr<Object_08BBA8C0> 
 }
 
 // Copies the 0x20-byte slots [first, last) to `destination` (a null slot is skipped). Returns the end of the copy.
-GT_FUNCTION(0x08BBAF0Cu, func_08BBAF0C, Void, (Game &game, Ptr<Object_08BBA69C_1> position, Ptr<Object_08BBA69C_1> finish, u32 destination)) {
+GT_FUNCTION(0x08BBAF0Cu, copy_slot_range, Void, (Game &game, Ptr<Object_08BBA69C_1> position, Ptr<Object_08BBA69C_1> finish, u32 destination)) {
     const Ptr<Object_08BBA69C_1> first = position;
     const Ptr<Object_08BBA69C_1> last = finish;
     for (Ptr<Object_08BBA69C_1> source = first; source != last; ++source) {
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08BBAF0Cu, func_08BBAF0C, Void, (Game &game, Ptr<Object_08BBA69C_1
 
 // Builds a string of `length` copies of the byte `fill` in a new node from 0x08B93B20 (+0 length, +8 zeroed, +0xC the
 // characters). Returns the characters; a zero length gives the shared empty string.
-GT_FUNCTION(0x08BBD2DCu, func_08BBD2DC, Word, (Game &game, u32 length, u32 signed_byte)) {
+GT_FUNCTION(0x08BBD2DCu, create_filled_string, Word, (Game &game, u32 length, u32 signed_byte)) {
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(signed_byte)));
     GT_FRAME(0x20u);
     Ptr<u8> characters = pointer_cast<u8>(table_08D752A4);
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08BBD5F8u, Class_08CC52D0_destroy, Word, (Game &game, Ptr<Object_0
 
 // Unless self is busy (+4 object's +0x2C zero and 0x08906398 true) or `name` differs from the string at 0x08CA0DBC, runs
 // `object`'s virtual +0xC. Returns 1 when it ran, 0 otherwise.
-GT_FUNCTION(0x08BBD828u, func_08BBD828, Word, (Game &game, Ptr<Object_08BBD828> self, Ptr<u8> name, u32 object)) {
+GT_FUNCTION(0x08BBD828u, Class_08C8A120_invoke_if_name_matches, Word, (Game &game, Ptr<Object_08BBD828> self, Ptr<u8> name, u32 object)) {
     GT_FRAME(0x10u);
     if (self->f4->f2C == 0u && func_08906398(game, address_of(self->f34)) != 0u) {
         return 0u;

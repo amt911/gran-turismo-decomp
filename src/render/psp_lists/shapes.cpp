@@ -260,7 +260,7 @@ GT_FUNCTION(0x08B53D2Cu, PspLists_draw_coloured_points, Void, (Game &game, u32 s
 
 // Writes a3's two coordinates per vertex and a colour into a new block of a1 vertices of the display list and appends
 // its draw commands: a0 the primitive, a1 the matrix, a2 the vertex count, t0 optional source colours.
-GT_FUNCTION(0x08B53EFCu, func_08B53EFC, Void, (Game &game, u32 primitive, u32 matrix, u32 count, u32 coordinates, u32 colours, float value)) {
+GT_FUNCTION(0x08B53EFCu, draw_transformed_2d_vertices, Void, (Game &game, u32 primitive, u32 matrix, u32 count, u32 coordinates, u32 colours, float value)) {
     if (count == 0u) return;
     const Ptr<render::State> state = &render_state;
     u32 vertices;

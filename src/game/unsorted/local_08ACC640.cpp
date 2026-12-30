@@ -13,7 +13,7 @@ namespace {
 u32 run_while_flag_and_take(Game &game, u32 self) {
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, self + 0x60u);
-    while (u8_at(game, self + 0x8Du) != 0u) func_08B34B2C(game, self + 0x60u);
+    while (u8_at(game, self + 0x8Du) != 0u) wait_releasing_lock(game, self + 0x60u);
     const u32 vtable = word(game, self);
     call_pointer(game, word(game, vtable + 0x20u), {self});
     const u32 result = word(game, self + 0x90u);
@@ -23,7 +23,7 @@ u32 run_while_flag_and_take(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08ACC640u, func_08ACC640, Word, (Game &game, Ptr<Object_08ACB30C> self)) {
+GT_FUNCTION(0x08ACC640u, run_while_flagged_and_take, Word, (Game &game, Ptr<Object_08ACB30C> self)) {
     return run_while_flag_and_take(game, self);
 }
 

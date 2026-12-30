@@ -28,7 +28,7 @@ float unsigned_to_float(u32 value) {
 } // namespace
 
 // Writes the tagged value of `object` (type tag at +0, data pointer at +4) as a float to `out`; 1 if converted, 0 otherwise.
-GT_FUNCTION(0x08C4DC48u, func_08C4DC48, Word, (Game &game, Ptr<Object_08B19EA0> object, Ptr<float> out)) {
+GT_FUNCTION(0x08C4DC48u, get_as_float, Word, (Game &game, Ptr<Object_08B19EA0> object, Ptr<float> out)) {
     GT_FRAME(0x10u);
     u32 tag = object->f0;
     if (tag == static_cast<u32>(func_08B9DDB0(game))) {
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08C4DC48u, func_08C4DC48, Word, (Game &game, Ptr<Object_08B19EA0> 
         if (value != 0u) {
             const u32 low = bits(value->f0);
             const u32 high = value->f4;
-            return store_converted(game, out, func_08B71EC8(game, low, high));
+            return store_converted(game, out, double_to_float(game, low, high));
         }
     }
     tag = object->f0;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08C4DC48u, func_08C4DC48, Word, (Game &game, Ptr<Object_08B19EA0> 
         if (value != 0u) {
             const u32 low = bits(value->f0);
             const u32 high = value->f4;
-            return store_converted(game, out, func_08B6EF68(game, low, high));
+            return store_converted(game, out, convert_int64_to_float(game, low, high));
         }
     }
     tag = object->f0;
@@ -89,12 +89,12 @@ GT_FUNCTION(0x08C4DC48u, func_08C4DC48, Word, (Game &game, Ptr<Object_08B19EA0> 
         if (value != 0u) {
             const u32 low = bits(value->f0);
             const u32 high = value->f4;
-            if (static_cast<s32>(func_08B6EE4C(game, low, high, 0u, 0u)) > 0) {
-                return store_converted(game, out, func_08B6EF68(game, low, high));
+            if (static_cast<s32>(compare_signed_int64(game, low, high, 0u, 0u)) > 0) {
+                return store_converted(game, out, convert_int64_to_float(game, low, high));
             }
             // Halved with the low bit kept, converted, then doubled back.
             const u32 halved_low = (low >> 1) | (high << 31);
-            const float half = func_08B6EF68(game, (low & 1u) | halved_low, high >> 1);
+            const float half = convert_int64_to_float(game, (low & 1u) | halved_low, high >> 1);
             return store_converted(game, out, half + half);
         }
     }

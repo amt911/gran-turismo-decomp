@@ -59,23 +59,23 @@ using namespace st_0885FAA4;
 
 // Applies record `index` of `self` if 0x08866510 flags it; `selection` -1 also uses the record's word +0x24.
 // Returns 1 when it was applied, else 0.
-GT_FUNCTION(0x0885FAA4u, func_0885FAA4, Word, (Game &game, Ptr<Object_0885DDD8> self, u32 index, u32 selection)) {
+GT_FUNCTION(0x0885FAA4u, set_up_entry_from_record, Word, (Game &game, Ptr<Object_0885DDD8> self, u32 index, u32 selection)) {
     GT_FRAME(0xD0u);
     GT_LOCAL(Object_08866510_2, local_8, 8u);
     GT_LOCAL(Object_0881AFA0_1, header, 0u);
     GT_LOCAL(Object_0885C1D0_3, entries, 0x40u);
     const Ptr<Object_0885F938_entry> record = address_of(self->f4120[index]);
-    func_088A79AC(game, &header, 0u);
+    create_car_parameter(game, &header, 0u);
     construct_entries_020(game.rt, game.ctx, address_of(entries));
-    func_08866510(game, record->f44, record->f48, &local_8, pointer_cast<Object_08866510_3>(&header), pointer_cast<Object_08866510_4>(&entries));
+    load_parameters_from_record_2(game, record->f44, record->f48, &local_8, pointer_cast<Object_08866510_3>(&header), pointer_cast<Object_08866510_4>(&entries));
     u32 applied = 0u;
     if (local_8.f9 != 0) {
-        const u32 found = func_088DCD28(game, self->f5AC, index);
+        const u32 found = get_entry_vehicle(game, self->f5AC, index);
         const u32 limit = selection == 0xFFFFFFFFu ? u32(record->f24) : 0xFFFFFFFFu;
-        func_0885F938(game, self, index, &entries, found, limit, record->f1B, record->f18);
+        create_slot_drivers(game, self, index, &entries, found, limit, record->f1B, record->f18);
         if (selection == 0xFFFFFFFFu) {
             const u32 value = record->f24;
-            const Ptr<Object_0885FAA4_object> object = func_088F8CC0(game, self->f5B4, index, value);
+            const Ptr<Object_0885FAA4_object> object = get_slot_object(game, self->f5B4, index, value);
             call_virtual(game, object, 0x10u, {object, 0u});
             call_virtual(game, object, 0x1Cu, {object, 0u});
             object->fB = 0u;
@@ -86,94 +86,94 @@ GT_FUNCTION(0x0885FAA4u, func_0885FAA4, Word, (Game &game, Ptr<Object_0885DDD8> 
         func_088F8A84(game, list, index, record->f24);
     }
     destroy_entries_020(game.rt, game.ctx, address_of(entries));
-    func_088A7548(game, &header);
+    release_info_and_object(game, &header);
     return applied;
 }
 
 // Looks up car `index` of the owner at *self, deep-copies it into `source` when given, then rebuilds record `index`
 // with its word +0x24 cleared.
-GT_FUNCTION(0x0885FF1Cu, func_0885FF1C, Void, (Game &game, Ptr<Object_0885FF1C> self, u32 index, Ptr<Object_0881AFA0_1> source)) {
+GT_FUNCTION(0x0885FF1Cu, rebuild_entry_from_record, Void, (Game &game, Ptr<Object_0885FF1C> self, u32 index, Ptr<Object_0881AFA0_1> source)) {
     GT_FRAME(0xC0u);
-    const Ptr<Object_0885FF1C_found> found = func_088DCD28(game, self->f0->f5AC, index);
+    const Ptr<Object_0885FF1C_found> found = get_entry_vehicle(game, self->f0->f5AC, index);
     if (found == 0u) return;
     if (source != 0u) CarParameter_deep_copy(game, source, address_of(found->f8));
     GT_LOCAL(Object_0881AFA0_1, header, 0u);
     GT_LOCAL(Object_088661B8_5, entries, 0x40u);
-    func_088D6ECC(game, self->f0->f5AC, index);
+    stamp_entry_end_time(game, self->f0->f5AC, index);
     const Ptr<Object_0885FF1C_record> record = address_of(self->f0->f4120[index]);
     record->f24 = 0u;
-    func_088A79AC(game, &header, 0u);
+    create_car_parameter(game, &header, 0u);
     construct_entries_020(game.rt, game.ctx, address_of(entries));
     const u32 request = frame.at(8u);
-    func_08866510(game, record->f44, record->f48, request, pointer_cast<Object_08866510_3>(&header), pointer_cast<Object_08866510_4>(&entries));
+    load_parameters_from_record_2(game, record->f44, record->f48, request, pointer_cast<Object_08866510_3>(&header), pointer_cast<Object_08866510_4>(&entries));
     put(game, frame.at(0xCu), 1u);
     put8(game, frame.at(0x12u), 0u);
     put8(game, frame.at(0x13u), 0u);
     const u32 key_high = record->f48;
-    func_088661B8(game, address_of(record->f44->f0), key_high, request, pointer_cast<Object_088661B8_3>(&header), 0u, &entries);
+    build_driver_parameters_from_record(game, address_of(record->f44->f0), key_high, request, pointer_cast<Object_088661B8_3>(&header), 0u, &entries);
     destroy_entries_020(game.rt, game.ctx, address_of(entries));
-    func_088A7548(game, &header);
+    release_info_and_object(game, &header);
 }
 
 // Loads record `index` of the table at *table_pointer and passes its entry `slot` to 0x08898570.
-GT_FUNCTION(0x08860B3Cu, func_08860B3C, Word, (Game &game, u32 index, u32 slot, Ptr<Object_08860B3C_2> table_pointer)) {
+GT_FUNCTION(0x08860B3Cu, apply_entry_driver_parameter, Word, (Game &game, u32 index, u32 slot, Ptr<Object_08860B3C_2> table_pointer)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(Object_08866510_2, local_8, 8u);
     GT_LOCAL(Object_0881AFA0_1, header, 0u);
     const u32 entries = frame.at(0x40u);
     const Ptr<Object_08860B3C_table> table = table_pointer->f0;
     const Ptr<Object_08860B3C_record> record = address_of(table->f4120[index]);
-    func_088A79AC(game, &header, 0u);
+    create_car_parameter(game, &header, 0u);
     construct_entries_020(game.rt, game.ctx, entries);
     const u32 key_high = record->f48;
-    func_08866510(game, record->f44, key_high, &local_8, pointer_cast<Object_08866510_3>(&header), entries);
-    func_08898570(game, table->f5B4, index, slot, entries + slot * 0x30u);
+    load_parameters_from_record_2(game, record->f44, key_high, &local_8, pointer_cast<Object_08866510_3>(&header), entries);
+    set_slot_driver_parameter(game, table->f5B4, index, slot, entries + slot * 0x30u);
     destroy_entries_020(game.rt, game.ctx, entries);
-    return func_088A7548(game, &header);
+    return release_info_and_object(game, &header);
 }
 
 // Stores `value` in an entry of record `index`: entry `slot`, or a new one when `slot` is not below the entry count.
 // Unless the record's byte +0x18 is set, its car also goes through 0x0885D868.
-GT_FUNCTION(0x08860FF8u, func_08860FF8, Void, (Game &game, Ptr<Object_08860FF8> self, u32 index, s32 slot, Ptr<Object_0885C1D0_3> value)) {
+GT_FUNCTION(0x08860FF8u, set_entry_driver_parameter_2, Void, (Game &game, Ptr<Object_08860FF8> self, u32 index, s32 slot, Ptr<Object_0885C1D0_3> value)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(Object_0881AFA0_1, header, 0u);
     const u32 request = frame.at(8u);
     const u32 entries = frame.at(0x40u);
     const Ptr<Object_08860FF8_record> record = address_of(self->f0->f4120[index]);
-    func_088A79AC(game, &header, 0u);
+    create_car_parameter(game, &header, 0u);
     construct_entries_020(game.rt, game.ctx, entries);
-    func_08866510(game, record->f44, record->f48, request, pointer_cast<Object_08866510_3>(&header), entries);
+    load_parameters_from_record_2(game, record->f44, record->f48, request, pointer_cast<Object_08866510_3>(&header), entries);
     const s32 count = s8_at(game, frame.at(0x12u));
     if (slot >= count) {
         put8(game, frame.at(0x12u), static_cast<u32>(count + 1));
         slot = count;
     }
-    func_08897470(game, entries + static_cast<u32>(slot) * 0x30u, value);
+    assign_from(game, entries + static_cast<u32>(slot) * 0x30u, value);
     if (record->f18 == 0u) {
         const Ptr<Object_08860FF8_owner> owner = self->f0;
         const s32 car_index = record->f1E;
         const Ptr<Object_08860FF8_holder> holder = owner->f3F50;
         const Ptr<Object_0885D868> car = holder->f0 + static_cast<u32>(car_index) * 392u;
-        func_0885D868(game, car, static_cast<u32>(slot), value);
+        set_row_cell(game, car, static_cast<u32>(slot), value);
     }
     put8(game, frame.at(0x11u), 1u);
     const u32 key_high = record->f48;
     const Ptr<Object_08866510> key_low = record->f44;
     const u32 entry_count = static_cast<u32>(s8_at(game, frame.at(0x12u)));
-    func_088661B8(game, address_of(key_low->f0), key_high, request, pointer_cast<Object_088661B8_3>(&header), entry_count, entries);
+    build_driver_parameters_from_record(game, address_of(key_low->f0), key_high, request, pointer_cast<Object_088661B8_3>(&header), entry_count, entries);
     destroy_entries_020(game.rt, game.ctx, entries);
-    func_088A7548(game, &header);
+    release_info_and_object(game, &header);
 }
 
 // Sets the owner's two names, opens a state (with `options` if given), records the manager's count and byte, and opens
 // a session; on success installs the callbacks. Returns the session.
-GT_FUNCTION(0x088619A8u, func_088619A8, Word, (Game &game, Ptr<Object_088619A8> self, Ptr<Object_0885BE70_1> title, u32 first_name, u32 second_name, Ptr<Object_08844478_1> options)) {
+GT_FUNCTION(0x088619A8u, join_race_session, Word, (Game &game, Ptr<Object_088619A8> self, Ptr<Object_0885BE70_1> title, u32 first_name, u32 second_name, Ptr<Object_08844478_1> options)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(Object_088D43A8, state, 0u);
-    func_08894098(game, address_of(self->f0->f3F88), first_name);
-    func_08893C40(game, address_of(self->f0->f3F90), second_name);
-    func_088D441C(game, &state);
-    if (options != 0u) func_088D44BC(game, address_of(state), options);
+    copy_block_contents(game, address_of(self->f0->f3F88), first_name);
+    copy_array_contents(game, address_of(self->f0->f3F90), second_name);
+    reset_records_and_fields(game, &state);
+    if (options != 0u) copy_record_block(game, address_of(state), options);
     const Ptr<Object_08B0980C> instance = func_08B0979C(game);
     const Ptr<Object_08B08A0C> manager = func_08B0980C(game, instance);
     if (signed_of(func_08B08A0C(game, manager, 0u)) > 0) {
@@ -183,43 +183,43 @@ GT_FUNCTION(0x088619A8u, func_088619A8, Word, (Game &game, Ptr<Object_088619A8> 
     const Ptr<Object_088618E8> owner = self->f0;
     state.f80 = flag;
     func_088618E8(game, owner, 0u);
-    if (title != 0u) func_088D4824(game, address_of(self->f0->f5AC->f4[0u]), title);
-    const u32 session = func_088DFA68(game, self->f0->f5AC, pointer_cast<Object_088D46B8>(&state), 1u);
+    if (title != 0u) copy_race_parameter(game, address_of(self->f0->f5AC->f4[0u]), title);
+    const u32 session = join_race_with_key(game, self->f0->f5AC, pointer_cast<Object_088D46B8>(&state), 1u);
     if (session != 0u) install_callbacks_020(game.rt, game.ctx, self);
-    func_088D435C(game, address_of(state));
+    destroy_element_array(game, address_of(state));
     return session;
 }
 
 // Sets the owner's two names, then asks 0x088DFB68 for a state; when non-zero installs the callbacks. Returns it.
-GT_FUNCTION(0x08861B20u, func_08861B20, Word, (Game &game, Ptr<Object_0885E430> self, Ptr<Object_0885BE70_1> title, u32 first_name, u32 second_name, u32 options)) {
+GT_FUNCTION(0x08861B20u, set_up_race_session, Word, (Game &game, Ptr<Object_0885E430> self, Ptr<Object_0885BE70_1> title, u32 first_name, u32 second_name, u32 options)) {
     GT_FRAME(0x20u);
-    func_08894098(game, address_of(self->f0->f3F88), first_name);
-    func_08893C40(game, address_of(self->f0->f3F90), second_name);
+    copy_block_contents(game, address_of(self->f0->f3F88), first_name);
+    copy_array_contents(game, address_of(self->f0->f3F90), second_name);
     const Ptr<Object_088618E8> owner = self->f0;
-    const u32 found = func_088D6310(game, title);
+    const u32 found = has_ghost_or_race_type_two(game, title);
     func_088618E8(game, owner, found);
-    const u32 session = func_088DFB68(game, self->f0->f5AC, title, options, 0u, 1u);
+    const u32 session = set_up_race_from_parameter(game, self->f0->f5AC, title, options, 0u, 1u);
     if (session != 0u) install_callbacks_020(game.rt, game.ctx, self);
     return session;
 }
 
 // Builds the request for car `slot` of the owner at *self and submits it; the car's word +0x4C becomes 2, or 3 when the
 // submission fails.
-GT_FUNCTION(0x08862150u, func_08862150, Word, (Game &game, Ptr<Object_0885E430> self, u32 slot)) {
+GT_FUNCTION(0x08862150u, submit_driver_request, Word, (Game &game, Ptr<Object_0885E430> self, u32 slot)) {
     GT_FRAME(0x60u);
     const u32 request = frame.at(0u);
     const Ptr<Object_088618E8> owner = self->f0;
     const Ptr<Object_08862150_holder> holder = owner->f3F50;
     const Ptr<Object_0885D4CC> cars = holder->f0;
     const Ptr<Object_0885D4CC> car = cars + slot * 392u;
-    const Ptr<u8> found = func_08866434(game, address_of(owner->f401C), slot);
-    const u32 kind = func_0885D5B0(game, car);
+    const Ptr<u8> found = claim_buffer_slot(game, address_of(owner->f401C), slot);
+    const u32 kind = count_flagged_entries(game, car);
     put(game, request, slot);
     const u32 flag = car->f15;
     put8(game, frame.at(0xAu), kind);
     put(game, frame.at(4u), flag != 0u ? 1u : 0u);
-    func_08866654(game, request, address_of(car->f4));
-    func_088666B4(game, request, address_of(car->f0));
+    set_name_2(game, request, address_of(car->f4));
+    set_four_char_code(game, request, address_of(car->f0));
     put8(game, frame.at(0xBu), car->f28);
     const u32 key_low = car->f38;
     const u32 key_high = car->f3C;
@@ -236,10 +236,10 @@ GT_FUNCTION(0x08862150u, func_08862150, Word, (Game &game, Ptr<Object_0885E430> 
     }
     const Ptr<Object_088661B8_3> extent = func_0885D54C(game, car);
     car->f4C = 2u;
-    const u32 queue = func_08866174(game);
-    func_088661B8(game, found, queue, request, extent, kind, address_of(car->f58[0u]));
+    const u32 queue = get_total_buffer_size(game);
+    build_driver_parameters_from_record(game, found, queue, request, extent, kind, address_of(car->f58[0u]));
     const Ptr<Object_08865F04_2> settings = self->f0->f5AC;
-    const u32 sender = func_08866174(game);
+    const u32 sender = get_total_buffer_size(game);
     const u32 sent = func_088DEA1C(game, settings, found, sender, 0u);
     if (sent == 0u) car->f4C = 3u;
     return sent;
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08862150u, func_08862150, Word, (Game &game, Ptr<Object_0885E430> 
 
 // Waits, up to 900 times, until no car of the owner at *self is pending. Returns 1 then, and 0 on a car in state 3,
 // on a timeout, when 0x08B1A844 answers non-zero, or when online with the settings' byte +0x5BC clear.
-GT_FUNCTION(0x088622CCu, func_088622CC, Word, (Game &game, Ptr<Object_0885E430> self)) {
+GT_FUNCTION(0x088622CCu, wait_until_cars_ready, Word, (Game &game, Ptr<Object_0885E430> self)) {
     GT_FRAME(0x30u);
     for (u32 retries = 900u; retries != 0u; --retries) {
         if (func_08B1A844(game) != 0u) break;
@@ -266,7 +266,7 @@ GT_FUNCTION(0x088622CCu, func_088622CC, Word, (Game &game, Ptr<Object_0885E430> 
             const u32 state = car->f4C;
             if (state == 1u) {
                 if (table->f10 == 0xFFFFFFFFu) {
-                    if (func_0885D4CC(game, car) != 0u) {
+                    if (get_target_parameter(game, car) != 0u) {
                         const Ptr<Object_08862150_holder> target = self->f0->f3F50;
                         target->f10 = car->f1C;
                     }

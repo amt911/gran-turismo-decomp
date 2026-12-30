@@ -60,7 +60,7 @@ using namespace st_089C8680;
 
 // Sets the string of entry `key` (entry_key) to `value` (a2) in the map of the object's (a0) block at +0x2C, inserting an entry
 // with an empty string first when the key is missing.
-GT_FUNCTION(0x089C8680u, func_089C8680, Void, (Game &game, Ptr<Object_089C8680> self, u32 entry_key, Ptr<u32> value)) {
+GT_FUNCTION(0x089C8680u, set_string_by_key, Void, (Game &game, Ptr<Object_089C8680> self, u32 entry_key, Ptr<u32> value)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x089C8680u, func_089C8680, Void, (Game &game, Ptr<Object_089C8680> 
 
 // Builds into `out` (a0) from the strings *first (a1) and *second (a2): a copy of first is replaced by second when first
 // is shorter or does not end with second. Returns out.
-GT_FUNCTION(0x089C8818u, func_089C8818, Void, (Game &game, u32 out, Ptr<u32> first, Ptr<Object_089C8818_2> second)) {
+GT_FUNCTION(0x089C8818u, build_full_path_with_suffix, Void, (Game &game, u32 out, Ptr<u32> first, Ptr<Object_089C8818_2> second)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08B8D96C, local_8, 8u);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x089C8818u, func_089C8818, Void, (Game &game, u32 out, Ptr<u32> fir
     if (first_length >= second_length) {
         const u32 start = static_cast<u32>(first_length - second_length);
         if (word(game, *first - 0xCu) < start) func_08B5AEDC(game, text_08CA663C);
-        func_08B8D96C(game, &local_8, pointer_cast<Object_08B8D8B4_1>(first), start, static_cast<u32>(second_length));
+        construct_substring(game, &local_8, pointer_cast<Object_08B8D8B4_1>(first), start, static_cast<u32>(second_length));
         const Ptr<Object_08838DA8_1> second_text = second->f0;
         const Ptr<Object_08838DA8_1> tail_text = local_8.f0;
         const u32 length = word(game, second_text - 0xCu);
@@ -113,13 +113,13 @@ GT_FUNCTION(0x089C8818u, func_089C8818, Void, (Game &game, u32 out, Ptr<u32> fir
         release_string_071(game.rt, game.ctx, tail_text, frame.at(0x2u));
     }
     if (replace) func_08B89054(game, pointer_cast<Object_08B89054>(&result), pointer_cast<Object_08B89054_1>(second));
-    if (func_08AA43CC(game, &result) == 0u) {
-        const Ptr<u32> source = func_08A5CC40(game);
-        func_08B89124(game, address_of(local_4), source, &result);
+    if (is_absolute_path(game, &result) == 0u) {
+        const Ptr<u32> source = get_thread_object_data(game);
+        concatenate_strings(game, address_of(local_4), source, &result);
         String_assign(game, &result, &local_4);
         release_string_071(game.rt, game.ctx, local_4, frame.at(0x1u));
     }
-    func_08AA58D4(game, out, &result);
+    normalize_path_string(game, out, &result);
     release_string_071(game.rt, game.ctx, result, frame.at(0u));
 }
 
@@ -142,7 +142,7 @@ GT_FUNCTION(0x089C8EE0u, MManager_loadGpb, Word, (Game &game, u32, u32 source, u
     if (second == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, second_string, 4u);
     call_virtual(game, second, 0xCu, {address_of(second_string), second});
-    func_089C8C70(game, handle, &first_string, &second_string);
+    lookup_or_create_entry(game, handle, &first_string, &second_string);
     const u32 second_text = second_string;
       // the upper half of the empty header's address
     release_string_071(game.rt, game.ctx, second_text, frame.at(0x1u));
@@ -203,7 +203,7 @@ GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> ob
     put(game, object + 0x7Cu, last_default);
     for (u32 i = 0u; i < 7u; ++i) put(game, object + 0x60u + i * 4u, values[i]);
 
-    Ptr<Object_089C99DC_node> node = func_0897D4AC(game, 0u);
+    Ptr<Object_089C99DC_node> node = push_global_list_entry(game, 0u);
     if (node == 0u) return;
     // 0x0897D4AC leaves its guard's address in a0, which the first initialiser receives.
     call_pointer(game, node->f4, {&g_08CF4098});
@@ -233,7 +233,7 @@ GT_FUNCTION(0x089CA118u, MManager_loadProject, Word, (Game &game, u32 destinatio
         if (object == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, name, 4u);
         call_virtual(game, object, 0xCu, {address_of(name), object});
-        func_089C9F24(game, handle, &made, address_of(name), count);
+        load_project_from_file(game, handle, &made, address_of(name), count);
         const u32 name_text = name;
         release_string_071(game.rt, game.ctx, name_text, frame.at(0u));
         if (destination != address_of(made)) gt_core_holder_reset(game, destination, made.f0);
@@ -248,7 +248,7 @@ GT_FUNCTION(0x089CC0E0u, func_089CC0E0, Void, (Game &game, Ptr<Object_089CBF70> 
     GT_FRAME(0x30u);
     constexpr u32 character_lengths = table_08C9316C;
     *destination = 0u;
-    func_089CC040(game, frame.at(0x4u), source);
+    copy_string_locked(game, frame.at(0x4u), source);
     const Ptr<u8> text = word(game, frame.at(0x4u));
     const s32 length = s32_at(game, text - 0xCu);
 
@@ -280,7 +280,7 @@ GT_FUNCTION(0x089CC0E0u, func_089CC0E0, Void, (Game &game, Ptr<Object_089CBF70> 
 
 // Under the heap lock, takes the smart pointer at object+0x154 (a0) and empties it, detaches `listener` (a1) from it,
 // attaches the one in `next` (a2) and `listener` to that, then stores `next` in the object.
-GT_FUNCTION(0x089CDA4Cu, func_089CDA4C, Void, (Game &game, Ptr<Object_0896E9F4_1> object, Ptr<Object_08809BB0_1> listener, Ptr<u32> next)) {
+GT_FUNCTION(0x089CDA4Cu, replace_attached_object_2, Void, (Game &game, Ptr<Object_0896E9F4_1> object, Ptr<Object_08809BB0_1> listener, Ptr<u32> next)) {
     GT_FRAME(0x40u);
     constexpr u32 empty_holder = &g_08CF6ED8;
     constexpr u32 mutex = &g_08CF5134;
@@ -300,18 +300,18 @@ GT_FUNCTION(0x089CDA4Cu, func_089CDA4C, Void, (Game &game, Ptr<Object_0896E9F4_1
     Ptr<Object_08808D54> old_object = previous.f0;
     if (old_object != 0u) {
         if (listener != 0u) {
-            func_089BA4D8(game, old_object, listener);
+            handle_object_and_grandparent(game, old_object, listener);
             old_object = previous.f0;
         }
         if (old_object == 0u) gt_core_null_object_check(game);
-        func_089BA6CC(game, old_object, 0u);
+        set_reference_and_cached_word(game, old_object, 0u);
     }
     if (*next != 0u) {
         GT_LOCAL(u32, added, 8u);
         func_08969178(game, address_of(added), next);
         Ptr<Object_08808D54> new_object = added;
         if (new_object == 0u) gt_core_null_object_check(game);
-        func_089BA6CC(game, new_object, object + 0xE8u);
+        set_reference_and_cached_word(game, new_object, object + 0xE8u);
         new_object = added;
         if (listener != 0u) {
             if (new_object == 0u) gt_core_null_object_check(game);

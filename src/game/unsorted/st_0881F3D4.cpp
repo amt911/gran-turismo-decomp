@@ -99,7 +99,7 @@ GT_FUNCTION(0x0882736Cu, MRaceOperator_setOtherSlotDriverParameter, Void, (Game 
     const Ptr<Object_0885C1D0_3> third = func_0884D3D8(game, third_object);
     gt_core_holder_destroy(game, &third_holder);
 
-    const u32 answer = func_0885C250(game, owner, first, second, third);
+    const u32 answer = set_other_slot_driver_parameter(game, owner, first, second, third);
     GT_LOCAL(u32, made, 0u);
     adhoc_new_bool_object(game, address_of(made), answer);
     const u32 made_object = made;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08827B98u, MRaceOperator_setSlotDriverParameter, Void, (Game &game
         if (third_object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0885C1D0_3> third = func_0884D3D8(game, third_object);
         gt_core_holder_destroy(game, &third_holder);
-        func_0885C1D0(game, pointer_cast<Object_0885C1D0>(owner), found, second, third);
+        set_driver_parameter(game, pointer_cast<Object_0885C1D0>(owner), found, second, third);
     }
 
     GT_LOCAL(u32, made, 0u);

@@ -65,7 +65,7 @@ u32 count_values_in_nodes(Game &game, u32 target, u32 node) {
             const u32 owner = node + 4u - back;
             u32 code = type_code & 0xFFu;
             if (previous_owner != owner) {
-                type_code = func_08B75F68(game, owner);
+                type_code = get_augmentation_encoding(game, owner);
                 code = type_code & 0xFFu;
                 selector = func_08B75EDC(game, code, target);
                 const u32 flags = word(game, target + 0x10u);
@@ -76,8 +76,8 @@ u32 count_values_in_nodes(Game &game, u32 target, u32 node) {
                     put(game, target + 0x10u, flags | 4u);
                 }
             }
-            func_08B75DA0(game, code, selector, node + 8u, address_of(local_0));
-            const u32 width = func_08B75C8C(game, code);
+            read_encoded_value_3(game, code, selector, node + 8u, address_of(local_0));
+            const u32 width = get_encoded_value_size(game, code);
             next_back_distance = width;
             u32 mask = 0xFFFFFFFFu;
             if (width < 4u) mask = (1u << ((width << 3) & 31u)) - 1u;
@@ -121,11 +121,11 @@ u32 make_request_record(Game &game, u32 owner, u32 request, u32 flag_word, float
     } else {
         return 0u;
     }
-    const u32 record = func_08ABAD70(game);
+    const u32 record = allocate_pooled_node(game);
     if (record == 0u) {
         return 0u;
     }
-    const u32 target = func_08AB9EF0(game, format);
+    const u32 target = find_first_accepting_object(game, format);
     if (target != 0u) {
         const u32 value = func_08AD354C(game);
         gt_libc_snprintf(game, frame.at(0u), 0x400u, text_08CB435C, value, word(game, request + 8u));
@@ -138,7 +138,7 @@ u32 make_request_record(Game &game, u32 owner, u32 request, u32 flag_word, float
             return record;
         }
     }
-    func_08ABA914(game, record);
+    release_pooled_node(game, record);
     return 0u;
 }
 
@@ -154,19 +154,19 @@ u32 insert_default_record(Game &game, u32 self, s32 index) {
         const s32 count = static_cast<s32>(call_pointer(game, word(game, word(game, self) + 0x1C8u), {self}).v0);
         if (index < count) {
             const u32 element = word(game, vector) + (static_cast<u32>(index) << 6);
-            return func_08C0D458(game, vector, element, element);
+            return insert_record_at_3(game, vector, element, element);
         }
     }
     constexpr u32 kVtable = methods_08CCFC90;
     const u32 first_member = frame.at(0x20u);
     const u32 second_member = frame.at(0x30u);
-    func_089D76A8(game, pointer_cast<Object_089D76A8>(&local_0[0]));
+    Class_08CCF440_construct_2(game, pointer_cast<Object_089D76A8>(&local_0[0]));
     local_0[0] = kVtable;
-    func_089FA09C(game, first_member);
-    func_089FA09C(game, second_member);
+    construct_with_default_record_2(game, first_member);
+    construct_with_default_record_2(game, second_member);
     u32 end = word(game, vector + 4u);
     if (end == word(game, vector + 8u)) {
-        func_08C0D100(game, vector, end, pointer_cast<Object_08BE5988>(&local_0[0]));
+        insert_record(game, vector, end, pointer_cast<Object_08BE5988>(&local_0[0]));
     } else {
         if (end != 0u) {
             put(game, end + 0xCu, local_0[3]);
@@ -185,8 +185,8 @@ u32 insert_default_record(Game &game, u32 self, s32 index) {
         put(game, vector + 4u, end);
     }
     local_0[0] = kVtable;
-    func_089F9B74(game, second_member);
-    func_089F9B74(game, first_member);
+    destroy_range_and_free(game, second_member);
+    destroy_range_and_free(game, first_member);
     return func_089D6684(game, &local_0[0]);
 }
 
@@ -272,10 +272,10 @@ u32 close_stream(Game &game, u32 stream) {
     if (stream == 0u) {
         return 0u;
     }
-    const u32 context = func_08B796C4(game);
+    const u32 context = libc_reent(game);
     if (word(game, context + 0x38u) == 0u) {
-        const u32 again = func_08B796C4(game);
-        func_08B78430(game, again);
+        const u32 again = libc_reent(game);
+        initialize_standard_streams(game, again);
     }
     const u32 flags = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (stream + 0xCu)))));
     if (flags == 0u) {
@@ -283,7 +283,7 @@ u32 close_stream(Game &game, u32 stream) {
     }
     u32 result = 0u;
     if ((flags & 8u) != 0u) {
-        result = func_08B7807C(game, stream);
+        result = flush_stream_2(game, stream);
     }
     const u32 close_function = word(game, stream + 0x2Cu);
     if (close_function != 0u) {
@@ -294,7 +294,7 @@ u32 close_stream(Game &game, u32 stream) {
     }
     const u32 now = u16_at(game, stream + 0xCu);
     if ((now & 0x80u) != 0u) {
-        const u32 owner = func_08B796C4(game);
+        const u32 owner = libc_reent(game);
         func_08B354A4(game, owner, word(game, stream + 0x10u));
         put(game, stream + 0x10u, 0u);
     }
@@ -303,14 +303,14 @@ u32 close_stream(Game &game, u32 stream) {
         if (pushed_back == stream + 0x40u) {
             put(game, stream + 0x30u, 0u);
         } else {
-            const u32 owner = func_08B796C4(game);
+            const u32 owner = libc_reent(game);
             func_08B354A4(game, owner, word(game, stream + 0x30u));
             put(game, stream + 0x30u, 0u);
         }
     }
     const u32 second = word(game, stream + 0x44u);
     if (second != 0u) {
-        const u32 owner = func_08B796C4(game);
+        const u32 owner = libc_reent(game);
         func_08B354A4(game, owner, second);
         put(game, stream + 0x44u, 0u);
     }
@@ -333,7 +333,7 @@ void mix_block(Game &game, u32 block, u32 data, u32 key, u32 round_flag_word, fl
     GT_LOCAL(Object_08B1EDE8, workspace, 8u);
     const u32 seed = gt_game_crc32(game, 0u, words, data);
     put(game, block + 4u, wsbw(seed ^ key));
-    const u32 random = wsbw(func_08B1ECC8(game));
+    const u32 random = wsbw(get_time_mixed_random(game));
     const u32 swapped = (((random & 0xFFu) << 24) | ((random & 0xFF00u) << 8) | ((random & 0xFF0000u) >> 8) | ((random & 0xFF000000u) >> 24));
     put(game, block, random);
     local_0[1] = random;
@@ -343,13 +343,13 @@ void mix_block(Game &game, u32 block, u32 data, u32 key, u32 round_flag_word, fl
     local_0[0] = (((tail_word & 0xFFu) << 24) | ((tail_word & 0xFF00u) << 8) | ((tail_word & 0xFF0000u) >> 8) | ((tail_word & 0xFF000000u) >> 24)) ^ (((head & 0xFFu) << 24) | ((head & 0xFF00u) << 8) | ((head & 0xFF0000u) >> 8) | ((head & 0xFF000000u) >> 24));
     local_0[1] = head;
     const u32 inner = block + 4u;
-    func_08C4FF60(game, words, data, &workspace, address_of(local_0[0]));
-    func_08B2A370(game, inner, data + 4u, inner, 4u, first);
+    decrypt_bytes_xor_then_subtract(game, words, data, &workspace, address_of(local_0[0]));
+    swap_ranges_at_scaled_offset(game, inner, data + 4u, inner, 4u, first);
     if (round_flag != 0u) {
         func_08B1EDE0(game, address_of(workspace), key ^ wsbw(word(game, block)));
-        func_08B2A3EC(game, inner, data + 4u, &workspace, 0u, 0u);
+        shuffle_elements_3(game, inner, data + 4u, &workspace, 0u, 0u);
     }
-    func_08B2A370(game, block, data + 8u, block, 4u, second);
+    swap_ranges_at_scaled_offset(game, block, data + 8u, block, 4u, second);
 }
 
 // 0x08AE8D50: applies the event a1 to the slots of the object a0 (a signed-byte count at +0x36, halfword ids from +0x38): the strength s = the halfword +0x4C, scaled by
@@ -366,7 +366,7 @@ void apply_event_to_slots(Game &game, u32 object, u32 event) {
         strength = scale(strength, static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (event + 0x12u))))));
     }
     if ((flags & 0x800u) != 0u) {
-        const u32 factor = func_08AD986C(game, static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (event + 0x16u))))));
+        const u32 factor = compute_fixed_point_sine(game, static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (event + 0x16u))))));
         strength = scale(strength, factor);
     }
     u32 adjustment = 0u;
@@ -380,7 +380,7 @@ void apply_event_to_slots(Game &game, u32 object, u32 event) {
         count_byte = u8_at(game, object + 0x36u);
     } else {
         const u32 range = static_cast<s32>(adjustment) < 0 ? static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (object + 0x52u))))) : static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (object + 0x53u)))));
-        const u32 factor = func_08AD986C(game, scale(range << 7, adjustment));
+        const u32 factor = compute_fixed_point_sine(game, scale(range << 7, adjustment));
         strength = scale(strength, factor);
         count_byte = u8_at(game, object + 0x36u);
     }
@@ -393,7 +393,7 @@ void apply_event_to_slots(Game &game, u32 object, u32 event) {
         ++index;
         cursor += 2u;
         if (static_cast<s32>(id) >= 0) {
-            func_08AEF874(game, id, 5u, strength, 0u);
+            dispatch_channel_event(game, id, 5u, strength, 0u);
             count_byte = u8_at(game, object + 0x36u);
         }
         slots = static_cast<s8>(count_byte);
@@ -411,7 +411,7 @@ void construct_with_strings(Game &game, u32 self) {
     bool tail = false;
     {
         GT_FRAME(0x10u);
-        func_08994FD4(game, self);
+        mScrollRange_construct(game, self);
         const u32 flags = (word(game, self + 0x14Cu) | 1u) & ~0x7Eu;
         put(game, self, methods_08CC9D60);
         put(game, self + 0x38u, methods_08CC9FB8);
@@ -452,7 +452,7 @@ void construct_with_strings(Game &game, u32 self) {
         put8(game, self + 0x1C4u, 0u);
         tail = true;
     }
-    if (tail) func_089689C8(game, self, 1u);
+    if (tail) Class_08C8B5E0_set_flag_bit_one_2(game, self, 1u);
 }
 
 bool decrement_reaches_zero(Game &game, u32 address) {
@@ -579,8 +579,8 @@ u32 store_scaled_values(Game &game, u32 self, u32 flag) {
     value_b = scale(value_b, gain, 12);
     value_a = scale(value_a, gain, 12);
     if (flag != 0u) {
-        func_08AD8CB0(game, marks, 2u, value_a);
-        return func_08AD8CB0(game, marks, 3u, value_b);
+        set_sound_parameter(game, marks, 2u, value_a);
+        return set_sound_parameter(game, marks, 3u, value_b);
     }
     const u32 value_a_low = value_a;
     u32 low;
@@ -657,8 +657,8 @@ void build_basis_vector(Game &game, u32 first, u32 second, u32 result) {
     put(game, frame.at(0x40u), pair_low);
     const u32 vector_record = func_08C4ACC0(game, pair_value);
     put(game, record, vector_record);
-    func_08BAE2B0(game, product, word(game, vector_record), word(game, vector_record + 4u));
-    func_08BBBEF8(game, second, product);
+    compute_cross_product(game, product, word(game, vector_record), word(game, vector_record + 4u));
+    normalize_vector(game, second, product);
     const u64 both_2 = func_08BAE264(game, first, second);
     const u32 low = static_cast<u32>(both_2);
     const u32 high = static_cast<u32>(both_2 >> 32);
@@ -666,7 +666,7 @@ void build_basis_vector(Game &game, u32 first, u32 second, u32 result) {
     put(game, frame.at(0x44u), high);
     put(game, frame.at(8u), low);
     put(game, frame.at(0xCu), high);
-    func_08BAE2B0(game, result, low, high);
+    compute_cross_product(game, result, low, high);
 }
 
 // 0x0881D18C: for an index a2 of 2 or more (else v0 = 1): the checked handle 0x0881BD98 fills at sp + 8 (null reports 0x08C98F48) gives an owner (0x0881B068) and 0x0881BF5C(owner, a2, a3,
@@ -684,7 +684,7 @@ u32 format_indexed_entry(Game &game, u32 destination, u32 source, u32 index, u32
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 owner = func_0881B068(game, handle);
     gt_core_holder_destroy(game, &handle_slot);
-    const u32 entry = func_0881BF5C(game, owner, index, array, &local_10, &local_C);
+    const u32 entry = parse_car_argument(game, owner, index, array, &local_10, &local_C);
     const u32 first = local_10.f0;
     const u32 second = local_10.f4;
     if (first == 0xFFFFFFFFu && second == 0xFFFFFFFFu) {
@@ -709,7 +709,7 @@ GT_FUNCTION(0x0881D18Cu, MCarCollection_getFlg, Word, (Game &game, u32 destinati
     return format_indexed_entry(game, destination, source, index, array);
 }
 
-GT_FUNCTION(0x08887678u, func_08887678, Void, (Game &game, Ptr<Object_08887678> container, u32 argument_value, Ptr<Object_08887678_2> source)) {
+GT_FUNCTION(0x08887678u, notify_container_entries_2, Void, (Game &game, Ptr<Object_08887678> container, u32 argument_value, Ptr<Object_08887678_2> source)) {
     notify_container_entries(game, container, argument_value, source);
 }
 
@@ -721,7 +721,7 @@ GT_FUNCTION(0x088B70DCu, func_088B70DC, Void, (Game &game, Ptr<Object_088B5DA4> 
     range_through_polygon_by_side(game, object, index, flag, point);
 }
 
-GT_FUNCTION(0x088EDEB4u, func_088EDEB4, Word, (Game &game, Ptr<Object_088ECF3C> self)) {
+GT_FUNCTION(0x088EDEB4u, send_pending_packets_2, Word, (Game &game, Ptr<Object_088ECF3C> self)) {
     return send_pending_packets(game, self);
 }
 
@@ -729,11 +729,11 @@ GT_FUNCTION(0x089D0704u, mListBox_construct, Void, (Game &game, Ptr<Object_0896E
     construct_with_strings(game, self);
 }
 
-GT_FUNCTION(0x089F9860u, func_089F9860, Word, (Game &game, Ptr<mFaceColorInterpolator> self, s32 index)) {
+GT_FUNCTION(0x089F9860u, mFaceColorInterpolator_insert_default_record, Word, (Game &game, Ptr<mFaceColorInterpolator> self, s32 index)) {
     return insert_default_record(game, self, index);
 }
 
-GT_FUNCTION(0x08ABADE0u, func_08ABADE0, Word, (Game &game, Ptr<Object_08ABA43C> owner, Ptr<Object_08ABADE0_1> request, u32 flag_word, float first, float second)) {
+GT_FUNCTION(0x08ABADE0u, make_request_record_2, Word, (Game &game, Ptr<Object_08ABA43C> owner, Ptr<Object_08ABADE0_1> request, u32 flag_word, float first, float second)) {
     return make_request_record(game, owner, request, flag_word, first, second);
 }
 
@@ -747,23 +747,23 @@ GT_FUNCTION(0x08ADDF88u, func_08ADDF88, Word, (Game &game, Ptr<Object_08ADDF88> 
     return store_scaled_values(game, self, flag);
 }
 
-GT_FUNCTION(0x08AE8D50u, func_08AE8D50, Void, (Game &game, Ptr<Object_08AE8D50> object, Ptr<Object_08AE8D50_1> event)) {
+GT_FUNCTION(0x08AE8D50u, apply_event_to_slots_2, Void, (Game &game, Ptr<Object_08AE8D50> object, Ptr<Object_08AE8D50_1> event)) {
     apply_event_to_slots(game, object, event);
 }
 
-GT_FUNCTION(0x08B0562Cu, func_08B0562C, Void, (Game &game, Ptr<Object_08B0562C> first, u32 second, u32 result)) {
+GT_FUNCTION(0x08B0562Cu, build_basis_vector_2, Void, (Game &game, Ptr<Object_08B0562C> first, u32 second, u32 result)) {
     build_basis_vector(game, first, second, result);
 }
 
-GT_FUNCTION(0x08B2A438u, func_08B2A438, Void, (Game &game, Ptr<Object_08B2A438> block, u32 data, u32 key, u32 round_flag_word, float first, float second)) {
+GT_FUNCTION(0x08B2A438u, mix_data_block, Void, (Game &game, Ptr<Object_08B2A438> block, u32 data, u32 key, u32 round_flag_word, float first, float second)) {
     mix_block(game, block, data, key, round_flag_word, first, second);
 }
 
-GT_FUNCTION(0x08B7634Cu, func_08B7634C, Word, (Game &game, Ptr<Object_08B76150> target, Ptr<Object_08B7634C_1> node)) {
+GT_FUNCTION(0x08B7634Cu, count_values_in_nodes_2, Word, (Game &game, Ptr<Object_08B76150> target, Ptr<Object_08B7634C_1> node)) {
     return count_values_in_nodes(game, target, node);
 }
 
-GT_FUNCTION(0x08B77E28u, func_08B77E28, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
+GT_FUNCTION(0x08B77E28u, close_stream_2, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
     return close_stream(game, stream);
 }
 

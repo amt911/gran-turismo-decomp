@@ -67,7 +67,7 @@ using namespace st_08BE2F7C;
 
 // Update step of an object (a0): after the virtual at +0xC, the state at +4 (0, 0xA1, 0xB3 or 0xCD) selects the work.
 // A shared copy of the object is held on the stack meanwhile and released at the end.
-GT_FUNCTION(0x08BE2F7Cu, func_08BE2F7C, Void, (Game &game, Ptr<Object_08AC032C> self)) {
+GT_FUNCTION(0x08BE2F7Cu, Class_08C8B3B8_update_load_state, Void, (Game &game, Ptr<Object_08AC032C> self)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08B93CD8, local_8, 8u);
     GT_LOCAL(Object_08B93CD8, local_C, 0xCu);
@@ -86,27 +86,27 @@ GT_FUNCTION(0x08BE2F7Cu, func_08BE2F7C, Void, (Game &game, Ptr<Object_08AC032C> 
         } else {
             self->f54.f14 = owner->fB8;
             const Ptr<Object_08BC728C_1> found = func_089624EC(game, self + 0x40u);
-            func_08B93CD8(game, &local_10, pointer_cast<u8>(self->f54.f0), frame.at(6u));
-            func_08BC728C(game, &local_20, found, pointer_cast<Object_08BC728C_2>(&local_10), self->f54.f14, self->f54.f10);
+            String_construct_characters(game, &local_10, pointer_cast<u8>(self->f54.f0), frame.at(6u));
+            replace_named_entry_block(game, &local_20, found, pointer_cast<Object_08BC728C_2>(&local_10), self->f54.f14, self->f54.f10);
             take_pair_884(game.rt, game.ctx, self + 0x78u, address_of(local_20));
             release_string_884(game.rt, game.ctx, local_10.f0, frame.at(2u));
             self->f4 = 0xB3u;
-            func_08AC0448(game, self, self->f78, self->f54.f14, copy);
+            start_request_2(game, self, self->f78, self->f54.f14, copy);
         }
     } else if (signed_of(state) < 0xA2) {
         if (state != 0u) {
         } else {
             const Ptr<Object_08BBCFA0> made = func_089624EC(game, self + 0x40u);
-            func_08B93CD8(game, &local_14, pointer_cast<u8>(self->f54.f0), frame.at(7u));
-            func_08BC17C8(game, frame.at(0x44u), made, pointer_cast<Object_088B0AA0>(&local_14));
+            String_construct_characters(game, &local_14, pointer_cast<u8>(self->f54.f0), frame.at(7u));
+            find_or_create_shared_entry(game, frame.at(0x44u), made, pointer_cast<Object_088B0AA0>(&local_14));
             put8(game, self + 0x6Cu, u8_at(game, frame.at(0x44u)));
             take_pair_884(game.rt, game.ctx, self + 0x70u, frame.at(0x48u));
             release_string_884(game.rt, game.ctx, local_14.f0, frame.at(3u));
             if (u8_at(game, self + 0x6Cu) != 0u) {
                 const Ptr<Object_08BBCFA0> found = func_089624EC(game, self + 0x40u);
-                func_08BC7744(game, &local_28, found, address_of(self->f54));
+                make_shared_pointer(game, &local_28, found, address_of(self->f54));
                 take_pair_884(game.rt, game.ctx, self + 0x80u, address_of(local_28));
-                func_08AC04B4(game, self, 0u, self->f50, 1u, 0u);
+                start_keyed_request(game, self, 0u, self->f50, 1u, 0u);
                 self->f4 = 0xA1u;
                 call_virtual(game, self, 0xCu, {self, copy});
                 const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->f8);
@@ -120,10 +120,10 @@ GT_FUNCTION(0x08BE2F7Cu, func_08BE2F7C, Void, (Game &game, Ptr<Object_08AC032C> 
                     call_virtual(game, self, 0xCu, {self, copy});
                     self->f4 = 0xCDu;
                     const Ptr<Object_08BBCFA0> found = func_089624EC(game, self + 0x40u);
-                    func_08B93CD8(game, &local_C, pointer_cast<u8>(self->f54.f0), frame.at(5u));
+                    String_construct_characters(game, &local_C, pointer_cast<u8>(self->f54.f0), frame.at(5u));
                     local_18[0] = 0x08BE2F7Cu;
                     local_18[1] = 0u;
-                    func_08BE191C(game, found, address_of(local_C), address_of(local_18[0]), self);
+                    add_listener_or_call_2(game, found, address_of(local_C), address_of(local_18[0]), self);
                     release_string_884(game.rt, game.ctx, local_C.f0, frame.at(1u));
                 }
             }
@@ -144,8 +144,8 @@ GT_FUNCTION(0x08BE2F7Cu, func_08BE2F7C, Void, (Game &game, Ptr<Object_08AC032C> 
         }
     } else if (state == 0xCDu) {
         const Ptr<Object_08BBCFA0> made = func_089624EC(game, self + 0x40u);
-        func_08B93CD8(game, &local_8, pointer_cast<u8>(self->f54.f0), frame.at(4u));
-        func_08BC17C8(game, frame.at(0x38u), made, pointer_cast<Object_088B0AA0>(&local_8));
+        String_construct_characters(game, &local_8, pointer_cast<u8>(self->f54.f0), frame.at(4u));
+        find_or_create_shared_entry(game, frame.at(0x38u), made, pointer_cast<Object_088B0AA0>(&local_8));
         put8(game, self + 0x6Cu, u8_at(game, frame.at(0x38u)));
         take_pair_884(game.rt, game.ctx, self + 0x70u, frame.at(0x3Cu));
         release_string_884(game.rt, game.ctx, local_8.f0, frame.at(0u));
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08BE2F7Cu, func_08BE2F7C, Void, (Game &game, Ptr<Object_08AC032C> 
 
 // Allocates a 0x1C-byte node holding x (a1) and y (a2) and, under the lock at list+0xC, puts it at the head of the
 // list (a0). Returns 1, or 0 when the allocation fails.
-GT_FUNCTION(0x08BE3F0Cu, func_08BE3F0C, Void, (Game &game, Ptr<Object_08BE3F0C> list, u32 x, u32 y)) {
+GT_FUNCTION(0x08BE3F0Cu, add_free_block, Void, (Game &game, Ptr<Object_08BE3F0C> list, u32 x, u32 y)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(list->fC);
     const Ptr<Object_08BE3F0C_head> node = static_cast<u32>(operator_new(game, 0x1Cu));
@@ -183,19 +183,19 @@ GT_FUNCTION(0x08BE3F0Cu, func_08BE3F0C, Void, (Game &game, Ptr<Object_08BE3F0C> 
 }
 
 // Empties the list at a0 (head and +8), sets up its lock at +0xC and pushes the first node (a1, a2) with 0x08BE3F0C.
-GT_FUNCTION(0x08BE3FB4u, func_08BE3FB4, Void, (Game &game, Ptr<Object_08BE3F0C> list, u32 x, u32 y)) {
+GT_FUNCTION(0x08BE3FB4u, initialize_block_lists, Void, (Game &game, Ptr<Object_08BE3F0C> list, u32 x, u32 y)) {
     {
         GT_FRAME(0x10u);
         list->f4 = 0u;
         list->f8 = 0u;
         LightMutex_create(game, address_of(list->fC));
     }
-    func_08BE3F0C(game, list, x, y);
+    add_free_block(game, list, x, y);
 }
 
 // Sets the shared pointer at a0 to the object a1: a new 0x14-byte control block (both counts 1, a1, a2), then
 // 0x08B8E380 on the pair.
-GT_FUNCTION(0x08BE43E4u, func_08BE43E4, Void, (Game &game, Ptr<Object_08BE43E4> pair, u32 object, u32 extra)) {
+GT_FUNCTION(0x08BE43E4u, construct_shared_pointer, Void, (Game &game, Ptr<Object_08BE43E4> pair, u32 object, u32 extra)) {
     {
         GT_FRAME(0x10u);
         pair->f0 = object;
@@ -207,11 +207,11 @@ GT_FUNCTION(0x08BE43E4u, func_08BE43E4, Void, (Game &game, Ptr<Object_08BE43E4> 
         block->fC = object;
         pair->f4 = block;
     }
-    func_08B8E380(game, pair + 4u, object, object, 1u);
+    ignore_variadic_arguments(game, pair + 4u, object, object, 1u);
 }
 
 // Assigns the source (a1) to the member at owner+0x100 (0x089641C4, then the word at +0x10), unless it is that member.
-GT_FUNCTION(0x08BE571Cu, func_08BE571C, Void, (Game &game, Ptr<mToolTipFace> owner, Ptr<Object_08BE571C_1> source)) {
+GT_FUNCTION(0x08BE571Cu, mToolTipFace_set_vector_and_word, Void, (Game &game, Ptr<mToolTipFace> owner, Ptr<Object_08BE571C_1> source)) {
     const Ptr<Object_08BE571C_member> member = owner + 0x100u;
     GT_FRAME(0x10u);
     if (source == member) return;

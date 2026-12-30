@@ -29,9 +29,9 @@ namespace {
 // Converts a signed index to a soft double and, when negative, scales it by the double whose high word is given.
 u64 convert_scaled(Game &game, s32 index, u32 multiplier_high) {
     GT_FRAME(0x10u);
-    const u64 value = func_08B71CE0(game, static_cast<u32>(index));
+    const u64 value = convert_int_to_double(game, static_cast<u32>(index));
     if (index < 0) {
-        return func_08B71328(game, static_cast<u32>(value), static_cast<u32>(value >> 32), 0u, multiplier_high);
+        return double_add(game, static_cast<u32>(value), static_cast<u32>(value >> 32), 0u, multiplier_high);
     }
     return value;
 }
@@ -39,14 +39,14 @@ u64 convert_scaled(Game &game, s32 index, u32 multiplier_high) {
 } // namespace
 
 // func_088A6C78() * 30 + 0x320.
-GT_FUNCTION(0x0881AA18u, func_0881AA18, Word, (Game &game)) {
+GT_FUNCTION(0x0881AA18u, compute_scaled_count_size, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 value = func_088A6C78(game);
     return (value << 5) - (value << 1) + 0x320u;
 }
 
 // Looks up the object through func_08927120(source, x, y), then tail-calls its virtual +0x38 with the object and both floats.
-GT_FUNCTION(0x08927B84u, func_08927B84, Word, (Game &game, Ptr<Object_0891FC34_3> source, float x, float y)) {
+GT_FUNCTION(0x08927B84u, forward_two_floats_to_object, Word, (Game &game, Ptr<Object_0891FC34_3> source, float x, float y)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08927B84_object> object = func_08927120(game, source);
     const u32 target = object->f0->f38;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08927B84u, func_08927B84, Word, (Game &game, Ptr<Object_0891FC34_3
 }
 
 // Transforms (x, y, 1) by the 3x3 matrix at m (rows m, m+0xC, m+0x18) and stores the first two lanes at m+0x18 / m+0x1C.
-GT_FUNCTION(0x089C3DA8u, func_089C3DA8, Void, (Game &game, u32 matrix, float x, float y)) {
+GT_FUNCTION(0x089C3DA8u, translate_matrix, Void, (Game &game, u32 matrix, float x, float y)) {
     GT_FRAME(0x10u);
     GT_LOCAL(float, local_0, 0u);
     local_0 = x;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x089C3DA8u, func_089C3DA8, Void, (Game &game, u32 matrix, float x, 
 
 // Variadic forwarder: spills the six trailing argument registers, records that va_list at self + 0x24 and calls the virtual
 // function at +0x20 with the arguments unchanged.
-GT_FUNCTION(0x08A9E224u, func_08A9E224, Word, (Game &game, Ptr<Object_08A9E224> self, u32 first, u32 second, u32 third, u32 fourth,
+GT_FUNCTION(0x08A9E224u, call_with_variadic_arguments, Word, (Game &game, Ptr<Object_08A9E224> self, u32 first, u32 second, u32 third, u32 fourth,
                                                u32 fifth, u32 sixth, u32 seventh)) {
     GT_SHARED_FRAME(0x30u);
     const Ptr<Object_08A9E224_table> table = self->f0;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08AA2854u, func_08AA2854, DoubleWord, (Game &game, Ptr<Object_08AA
 }
 
 // Tail-calls the virtual +0x50 of the object held at *holder with the object; v1 starts as the table.
-GT_FUNCTION(0x08AA28DCu, func_08AA28DC, DoubleWord, (Game &game, Ptr<Object_08AA28DC> holder)) {
+GT_FUNCTION(0x08AA28DCu, get_held_long, DoubleWord, (Game &game, Ptr<Object_08AA28DC> holder)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AA28DC_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08AB1504u, hUByte_to_double, DoubleWord, (Game &game, Ptr<hUByte> 
 }
 
 // Constructor: sets up self with 0x08C3C654(self, base), then stores second at +0xC and third at +0x10.
-GT_FUNCTION(0x08ABFD8Cu, func_08ABFD8C, Void, (Game &game, Ptr<Object_0886B5A4> self, u32 base, u32 second, u32 third)) {
+GT_FUNCTION(0x08ABFD8Cu, construct_with_two_values, Void, (Game &game, Ptr<Object_0886B5A4> self, u32 base, u32 second, u32 third)) {
     GT_FRAME(0x10u);
     func_08C3C654(game, self, base);
     self->fC[1u] = third;
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08ABFD8Cu, func_08ABFD8C, Void, (Game &game, Ptr<Object_0886B5A4> 
 
 // (word(a0 + 0x2094) + a1) / word(a0 + 0x2098), with the remainder subtracted from the divisor and the result clamped to
 // word(a0 + 0x209C) - a1; 0 when the divisor is 0.
-GT_FUNCTION(0x08AECFA4u, func_08AECFA4, Word, (Game &game, Ptr<Object_08AECF9C> self, u32 offset)) {
+GT_FUNCTION(0x08AECFA4u, get_contiguous_readable_size, Word, (Game &game, Ptr<Object_08AECF9C> self, u32 offset)) {
     const u32 divisor = self->f2098;
     if (divisor == 0u) return 0u;
     const u32 numerator = self->f2094 + offset;

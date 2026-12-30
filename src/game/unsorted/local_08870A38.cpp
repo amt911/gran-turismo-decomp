@@ -40,14 +40,14 @@ void set_named_position(Game &game, u32 self, u32 name, float value, u32 flag_of
     put8(game, data + flag_offset, 1u);
     put_float(game, data + 0x9Cu + 0xCu * axis, value);
     const u32 length = gt_libc_strlen(game, name);
-    func_08B945C4(game, data + 0xA0u + 0xCu * axis, name, length);
+    assign_chars_2(game, data + 0xA0u + 0xCu * axis, name, length);
 }
 
 } // namespace
 
 // Applies one text line to a settings object, by the line's four-character key: PLCK, DIRE, DIRY or POSX / POSY / POSZ.
 // Returns 1 for a known key, 0 otherwise.
-GT_FUNCTION(0x08870A38u, func_08870A38, Word, (Game &game, Ptr<Object_0886AAA4_1> self, u32, u32 text)) {
+GT_FUNCTION(0x08870A38u, apply_setting_line, Word, (Game &game, Ptr<Object_0886AAA4_1> self, u32, u32 text)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(Object_08AC2894, local_0, 0u);
     GT_LOCAL(Object_08AC2894, local_10, 0x10u);
@@ -59,37 +59,37 @@ GT_FUNCTION(0x08870A38u, func_08870A38, Word, (Game &game, Ptr<Object_0886AAA4_1
     if (key == 0x504C434Bu) {
         // PLCK
         func_08AC2730(game, address_of(local_10), text, 0u);
-        const u32 present = func_08AC2894(game, &local_10);
+        const u32 present = has_nonzero_target_word(game, &local_10);
         func_08AC26DC(game);
         if (present == 0u) {
-            func_088708E8(game, self, 0u, 0u, 0u, 0u);
+            set_name_and_transform(game, self, 0u, 0u, 0u, 0u);
             return 1u;
         }
         const Ptr<u8> handle = read_token_string(game, frame.at(0xCu), text, 1u);
         if (handle == 0u || *handle == 0u) {
-            func_088708E8(game, self, handle, 0u, 0u, 0u);
+            set_name_and_transform(game, self, handle, 0u, 0u, 0u);
             return 1u;
         }
         Ptr<Vector3> position = 0u;
         const Ptr<u8> position_text = read_token_string(game, frame.at(0x8u), text, 2u);
         if (position_text != 0u && *position_text != 0u) {
-            func_0886C92C(game, frame.at(0x60u), pointer_cast<s8>(position_text));
+            parse_comma_separated_floats(game, frame.at(0x60u), pointer_cast<s8>(position_text));
             for (u32 i = 0u; i < 4u; ++i) put_float(game, frame.at(0x70u) + 4u * i, float_at(game, frame.at(0x60u) + 4u * i));
             position = frame.at(0x70u);
         }
         Ptr<Vector3> rotation = 0u;
         const Ptr<u8> rotation_text = read_token_string(game, frame.at(0x4u), text, 3u);
         if (rotation_text != 0u && *rotation_text != 0u) {
-            func_0886C92C(game, frame.at(0x40u), pointer_cast<s8>(rotation_text));
+            parse_comma_separated_floats(game, frame.at(0x40u), pointer_cast<s8>(rotation_text));
             for (u32 i = 0u; i < 4u; ++i) put_float(game, frame.at(0x50u) + 4u * i, float_at(game, frame.at(0x40u) + 4u * i));
-            func_08B4A6A0(game, frame.at(0x50u), float_of(0x3C8EFA35u));  // degrees to radians
+            scale_vector4(game, frame.at(0x50u), float_of(0x3C8EFA35u));  // degrees to radians
             for (u32 i = 0u; i < 4u; ++i) put_float(game, frame.at(0x80u) + 4u * i, float_at(game, frame.at(0x50u) + 4u * i));
             rotation = frame.at(0x80u);
         }
         func_08AC2730(game, address_of(local_0), text, 4u);
-        const u32 flag = func_08AC2894(game, &local_0);
+        const u32 flag = has_nonzero_target_word(game, &local_0);
         func_08AC26DC(game);
-        func_088708E8(game, self, handle, flag, position, rotation);
+        set_name_and_transform(game, self, handle, flag, position, rotation);
     } else if (key == 0x44495245u) {
         // DIRE
         const float x = read_position_value(game, frame.at(0x24u), text);
@@ -99,17 +99,17 @@ GT_FUNCTION(0x08870A38u, func_08870A38, Word, (Game &game, Ptr<Object_0886AAA4_1
         func_08AC2730(game, address_of(local_1C), text, 2u);
         const float z = func_08AC28E8(game, &local_1C);
         func_08AC26DC(game);
-        func_0887051C(game, pointer_cast<Object_0887051C>(self), x, y, z);
+        set_rotation_from_angles(game, pointer_cast<Object_0887051C>(self), x, y, z);
     } else if (key == 0x44495259u) {
         // DIRY
         func_08AC2730(game, address_of(local_3C), text, 0u);
-        const u32 present = func_08AC2894(game, &local_3C);
+        const u32 present = has_nonzero_target_word(game, &local_3C);
         func_08AC26DC(game);
         func_08AC2730(game, address_of(local_14), text, 1u);
         const float value = func_08AC28E8(game, &local_14);
         func_08AC26DC(game);
         if (present != 0u) put_float(game, self->fC + 0x84u, value);
-        else func_0887051C(game, pointer_cast<Object_0887051C>(self), 0.0f, value, 0.0f);
+        else set_rotation_from_angles(game, pointer_cast<Object_0887051C>(self), 0.0f, value, 0.0f);
     } else if (key == 0x504F5359u) {
         // POSY
         const float value = read_position_value(game, frame.at(0x34u), text);

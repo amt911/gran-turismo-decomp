@@ -21,7 +21,7 @@ using namespace structured;
 
 // Tail-calls 0x089D7300 with (1, 0xFFFF).
 GT_FUNCTION(0x089D7524u, func_089D7524, Word, (Game &game)) {
-    return func_089D7300(game, 0x1u, 0xFFFFu);
+    return initialize_static_tables_3(game, 0x1u, 0xFFFFu);
 }
 
 // Calls 0x08C044BC on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x0897D66C with self.
@@ -94,7 +94,7 @@ GT_FUNCTION(0x089DB14Cu, func_089DB14C, Word, (Game &game, Ptr<Object_089DB14C> 
 }
 
 // Copies the word at src+0x10 into self+0x190+0x10 after 0x089641C4(self+0x190), unless src is already self+0x190.
-GT_FUNCTION(0x089DB588u, func_089DB588, Void, (Game &game, Ptr<Object_089DB588> owner, Ptr<Object_089DB588_1> source)) {
+GT_FUNCTION(0x089DB588u, set_outline_color, Void, (Game &game, Ptr<Object_089DB588> owner, Ptr<Object_089DB588_1> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089DB588_member> member = address_of(owner->f190);
     if (member != source) {
@@ -104,7 +104,7 @@ GT_FUNCTION(0x089DB588u, func_089DB588, Void, (Game &game, Ptr<Object_089DB588> 
 }
 
 // Copies the word at other+0x10 into self+0x150+0x10 after 0x089641C4(self+0x150), unless other is already self+0x150.
-GT_FUNCTION(0x089DB5CCu, func_089DB5CC, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_08811684_3> other)) {
+GT_FUNCTION(0x089DB5CCu, set_color_2, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_08811684_3> other)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A0B050> member = address_of(self->f150);
     if (member != other) {

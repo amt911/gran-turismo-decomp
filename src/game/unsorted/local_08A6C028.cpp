@@ -16,11 +16,11 @@ namespace {
 
 u32 query_slot(Game &game, u32 self, u32 slot) {
     put(game, slot, 0u);
-    return func_08A9FCD8(game, word(game, self + 0x14u), slot);
+    return parse_unsigned_with_radix(game, word(game, self + 0x14u), slot);
 }
 
 u32 query_member(Game &game, u32 self, u32 a1) {
-    return func_08B7E4CC(game, word(game, self + 0x14u), 0u, a1);
+    return parse_unsigned_current_thread(game, word(game, self + 0x14u), 0u, a1);
 }
 
 s32 trunc_w_s(float value) {
@@ -59,25 +59,25 @@ GT_FUNCTION(0x08A6C0E8u, hString_to_uint16, Word, (Game &game, Ptr<hString> self
     return raw & 0xFFFFu;
 }
 
-GT_FUNCTION(0x08A6C188u, func_08A6C188, Word, (Game &game, Ptr<Object_08A6C188> self, u32 argument)) {
+GT_FUNCTION(0x08A6C188u, query_member_as_s8, Word, (Game &game, Ptr<Object_08A6C188> self, u32 argument)) {
     GT_FRAME(0x10u);
     const u32 answer = query_member(game, self, argument);
     return static_cast<u32>(static_cast<s32>(static_cast<s8>(answer)));
 }
 
-GT_FUNCTION(0x08A6C1B0u, func_08A6C1B0, Word, (Game &game, Ptr<Object_08A6C188> self, u32 a1)) {
+GT_FUNCTION(0x08A6C1B0u, query_member_as_u8, Word, (Game &game, Ptr<Object_08A6C188> self, u32 a1)) {
     GT_FRAME(0x10u);
     const u32 raw = query_member(game, self, a1);
     return raw & 0xFFu;
 }
 
-GT_FUNCTION(0x08A6C1D8u, func_08A6C1D8, Word, (Game &game, Ptr<Object_08A6C188> self, u32 a1)) {
+GT_FUNCTION(0x08A6C1D8u, query_member_as_s16, Word, (Game &game, Ptr<Object_08A6C188> self, u32 a1)) {
     GT_FRAME(0x10u);
     const u32 raw = query_member(game, self, a1);
     return static_cast<u32>(static_cast<s32>(static_cast<s16>(raw)));
 }
 
-GT_FUNCTION(0x08A6C200u, func_08A6C200, Word, (Game &game, Ptr<Object_08A6C188> self, u32 a1)) {
+GT_FUNCTION(0x08A6C200u, query_member_as_u16, Word, (Game &game, Ptr<Object_08A6C188> self, u32 a1)) {
     GT_FRAME(0x10u);
     const u32 raw = query_member(game, self, a1);
     return raw & 0xFFFFu;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08A6C200u, func_08A6C200, Word, (Game &game, Ptr<Object_08A6C188> 
 
 // Stores in entry `index` of `self` (16 bytes each, from 0x90): at +0xC the low byte of `enabled`, at +0x18
 // the `scale` and at +0x10 the `level` cut to a whole number. Then goes on as 0x08AD44B4.
-GT_FUNCTION(0x08AD45C4u, func_08AD45C4, Word, (Game &game, Ptr<Object_08AD44B4> self, u32 index, u32 enabled, float level, float scale)) {
+GT_FUNCTION(0x08AD45C4u, set_entry_parameters, Word, (Game &game, Ptr<Object_08AD44B4> self, u32 index, u32 enabled, float level, float scale)) {
     const Ptr<Object_08AD45C4_entry> entry = self + ((index << 4) + 0x90u);
     const Ptr<Object_08AD45C4_pair_value> pair_value = address_of(entry->fC);
     const u32 whole_level = static_cast<u32>(trunc_w_s(level));
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08AD45C4u, func_08AD45C4, Word, (Game &game, Ptr<Object_08AD44B4> 
     entry->fC.f0 = enabled_byte;
     bits(pair_value->fC) = bits_of(scale);
     pair_value->f4 = whole_level;
-    return func_08AD44B4(game, self);
+    return refresh_cached_record_state(game, self);
 }
 
 } // namespace gt::game

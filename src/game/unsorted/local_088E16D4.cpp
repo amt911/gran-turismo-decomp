@@ -33,7 +33,7 @@ u32 call_with_constant_pair(Game &game, u32 table, u32 copy, u32 object, u32 nam
 
 // Looks up entry a1 in the table at self+0xC0 (760-byte records), checks it, and returns a 64-bit difference of a
 // product and a callee's 64-bit result, or -1 on every failure exit.
-GT_FUNCTION(0x088E16D4u, func_088E16D4, DoubleWord, (Game &game, Ptr<Object_08865F04_2> self, u32 entry_index)) {
+GT_FUNCTION(0x088E16D4u, get_remaining_time, DoubleWord, (Game &game, Ptr<Object_08865F04_2> self, u32 entry_index)) {
     const s32 index = static_cast<s32>(entry_index);
     GT_FRAME(0x20u);
     if (index < 0) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
@@ -43,13 +43,13 @@ GT_FUNCTION(0x088E16D4u, func_088E16D4, DoubleWord, (Game &game, Ptr<Object_0886
     const Ptr<Object_088E7E94> entry = address_of(self->fC0->f0[index]);
     if (entry->fC == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     if (static_cast<s32>(entry->f4) != 1) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
-    if (func_088E85E8(game, entry) == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    if (is_effective_flag_set(game, entry) == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     const u32 scale = func_088D5D34(game, address_of(self->f4[0u]));
     if (static_cast<s32>(scale) < 0) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
-    const u64 position_pair = func_088D9C70(game, self);
+    const u64 position_pair = get_time_milliseconds(game, self);
     const u32 position = static_cast<u32>(position_pair);
     const u32 position_hi = static_cast<u32>(position_pair >> 32);
-    const u64 part = func_088E855C(game, entry, static_cast<u32>(index), position, position_hi);
+    const u64 part = get_elapsed_since_stamp(game, entry, static_cast<u32>(index), position, position_hi);
     const u32 lo_part = static_cast<u32>(part);
     const u32 hi_part = static_cast<u32>(part >> 32);
     if (static_cast<s32>(hi_part) < 0) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);

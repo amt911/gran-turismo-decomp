@@ -22,9 +22,9 @@ u32 euler_quaternion(Game &game, u32 out, float angle_x, float angle_y, float an
     GT_LOCAL(float, local_C, 0xCu);
     GT_LOCAL(float, local_10, 0x10u);
     GT_LOCAL(float, local_14, 0x14u);
-    func_08B498AC(game, address_of(local_0), &local_4, half_x);
-    func_08B498AC(game, address_of(local_8), &local_C, psp_mul(angle_y, half));
-    const u32 left = func_08B498AC(game, address_of(local_10), &local_14, psp_mul(angle_z, half));
+    compute_sine_cosine(game, address_of(local_0), &local_4, half_x);
+    compute_sine_cosine(game, address_of(local_8), &local_C, psp_mul(angle_y, half));
+    const u32 left = compute_sine_cosine(game, address_of(local_10), &local_14, psp_mul(angle_z, half));
     const float sin_y = local_8;
     const float sin_x = local_0;
     const float cos_y = local_C;
@@ -57,12 +57,12 @@ u32 euler_quaternion(Game &game, u32 out, float angle_x, float angle_y, float an
 } // namespace
 
 // Euler angles to quaternion at out (y sum added, w sum subtracted). Only the bits of a NaN may differ from the original.
-GT_FUNCTION(0x08B4C804u, func_08B4C804, Word, (Game &game, u32 out, float angle_x, float angle_y, float angle_z)) {
+GT_FUNCTION(0x08B4C804u, quaternion_from_euler_add_y, Word, (Game &game, u32 out, float angle_x, float angle_y, float angle_z)) {
     return euler_quaternion<false, true>(game, out, angle_x, angle_y, angle_z);
 }
 
 // Euler angles to quaternion at out (y sum subtracted, w sum added). Only the bits of a NaN may differ from the original.
-GT_FUNCTION(0x08B4CBDCu, func_08B4CBDC, Void, (Game &game, u32 out, float angle_x, float angle_y, float angle_z)) {
+GT_FUNCTION(0x08B4CBDCu, quaternion_from_euler_add_w, Void, (Game &game, u32 out, float angle_x, float angle_y, float angle_z)) {
     euler_quaternion<true, false>(game, out, angle_x, angle_y, angle_z);
 }
 

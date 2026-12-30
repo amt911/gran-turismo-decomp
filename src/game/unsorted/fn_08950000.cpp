@@ -19,7 +19,7 @@ namespace gt::game {
 using namespace structured;
 
 // The pair at +0x750 of the car state moves towards +0x534 / +0x538: a linear interpolation by the factors at 0x08CDE09C / 0x08CDE098.
-GT_FUNCTION(0x089503E0u, func_089503E0, Void, (Game &game, Ptr<Car> car)) {
+GT_FUNCTION(0x089503E0u, smooth_pedal_inputs, Void, (Game &game, Ptr<Car> car)) {
     const Ptr<CarState> state = car->state;
     const float first_weight = g_08CDE09C;
     const float second_weight = g_08CDE098;
@@ -30,7 +30,7 @@ GT_FUNCTION(0x089503E0u, func_089503E0, Void, (Game &game, Ptr<Car> car)) {
 }
 
 // Remaps the two bytes at +0x168 through an 8-entry table.
-GT_FUNCTION(0x089506D8u, func_089506D8, Void, (Game &game, Ptr<Object_089506D8> self)) {
+GT_FUNCTION(0x089506D8u, remap_two_bytes, Void, (Game &game, Ptr<Object_089506D8> self)) {
     for (u32 i = 0; i != 0x2u; ++i) {
         u32 value = self->f168[i];
         if (value < 0x8u) value = table_08CDE0A0[value];
@@ -43,42 +43,42 @@ GT_FUNCTION(0x08950770u, func_08950770, Word, (Game &game, Ptr<Object_0893EB08> 
 }
 
 // 0x08951280 (in = dst, out = src): three helpers on two 0x110-byte stack blocks, then 0x089511BC on the second with a2 = out.
-GT_FUNCTION(0x08951280u, func_08951280, Void, (Game &game, Ptr<Object_0893C2C0> in, Ptr<Object_089511BC_2> out)) {
+GT_FUNCTION(0x08951280u, build_gear_table_from_parameters, Void, (Game &game, Ptr<Object_0893C2C0> in, Ptr<Object_089511BC_2> out)) {
     GT_FRAME(0x230u);
     GT_LOCAL(Object_0894BFA0, first, 0x110u);
     GT_LOCAL(Object_0893EB08, second, 0x20u);
     func_08958324(game, frame.at(0));
-    func_0894C460(game, &first, in, 0u, 0u);
-    func_0895077C(game, in, &second, pointer_cast<Object_0895077C_2>(&first));
-    func_089511BC(game, pointer_cast<Object_089511BC>(&second), pointer_cast<Object_089511BC_1>(&first), out);
+    build_engine_curve(game, &first, in, 0u, 0u);
+    build_drivetrain_parameters(game, in, &second, pointer_cast<Object_0895077C_2>(&first));
+    build_gear_table(game, pointer_cast<Object_089511BC>(&second), pointer_cast<Object_089511BC_1>(&first), out);
 }
 
-// func_08951304(a0, a1, a2 = out, a3): a frame of 0x240 bytes holds two scratch objects (sp + 0 initialised by
-// func_08958324, sp + 0x20 and sp + 0x110): func_08958324(sp); func_0894C460(sp + 0x110, a0, 0, 0);
-// func_0895077C(a0, sp + 0x20, sp + 0x110, 0); func_0894CA04(sp + 0x110, a2, a3 or sp when a3 is zero);
-// func_089511BC(sp + 0x20, sp + 0x110, a1); then the float at *a2 gets func_08947A30(sp + 0x20) added (f0) and the
+// build_power_and_gear_info(a0, a1, a2 = out, a3): a frame of 0x240 bytes holds two scratch objects (sp + 0 initialised by
+// func_08958324, sp + 0x20 and sp + 0x110): func_08958324(sp); build_engine_curve(sp + 0x110, a0, 0, 0);
+// build_drivetrain_parameters(a0, sp + 0x20, sp + 0x110, 0); build_power_torque_summary(sp + 0x110, a2, a3 or sp when a3 is zero);
+// build_gear_table(sp + 0x20, sp + 0x110, a1); then the float at *a2 gets get_value_by_type(sp + 0x20) added (f0) and the
 // sum is stored back; v0 = the sum truncated toward zero.
 // Branches the routes do not take (checked against the asm by hand): a3 != 0 (the caller's own pointer instead of
 // the frame).
-GT_FUNCTION(0x08951304u, func_08951304, Void, (Game &game, Ptr<Object_0893C2C0> in, Ptr<Object_089511BC_2> out, Ptr<Object_08948D04_1> result, u32 extra)) {
+GT_FUNCTION(0x08951304u, build_power_and_gear_info, Void, (Game &game, Ptr<Object_0893C2C0> in, Ptr<Object_089511BC_2> out, Ptr<Object_08948D04_1> result, u32 extra)) {
     GT_FRAME(0x240);
     const u32 extra_or_frame = extra != 0u ? extra : frame.at(0u);
     GT_LOCAL(Object_0893EB08, second_scratch, 0x20u);
     GT_LOCAL(Object_0894BFA0, first_scratch, 0x110u);
     func_08958324(game, frame.at(0u));
-    func_0894C460(game, &first_scratch, in, 0u, 0u);
-    func_0895077C(game, in, &second_scratch, pointer_cast<Object_0895077C_2>(&first_scratch));
-    func_0894CA04(game, &first_scratch, result, extra_or_frame);
-    func_089511BC(game, pointer_cast<Object_089511BC>(&second_scratch), pointer_cast<Object_089511BC_1>(&first_scratch), out);
+    build_engine_curve(game, &first_scratch, in, 0u, 0u);
+    build_drivetrain_parameters(game, in, &second_scratch, pointer_cast<Object_0895077C_2>(&first_scratch));
+    build_power_torque_summary(game, &first_scratch, result, extra_or_frame);
+    build_gear_table(game, pointer_cast<Object_089511BC>(&second_scratch), pointer_cast<Object_089511BC_1>(&first_scratch), out);
     const float before = result->f0;
-    const float added = func_08947A30(game, &second_scratch);
+    const float added = get_value_by_type(game, &second_scratch);
     result->f0 = before + added;
 }
 
 // 0x089513D8: two steps over four byte tables (0x08CDE0DC, 0x08CDE0D8, 0x08CDE0D4 and 0x08CDE0D0, one byte each): each byte divided
 // by 100 as a float goes to one of four float arrays (0x08CDE0C0, 0x08CDE0B8, 0x08CDE0B0 and 0x08CDE0A8, 4-byte steps). Ends with v0 = the
 // end sentinel 0x08CDE0DE, v1 = the last array pointer and f0 = the last value written.
-GT_FUNCTION(0x089513D8u, func_089513D8, Void, (Game &game)) {
+GT_FUNCTION(0x089513D8u, load_percentage_tables, Void, (Game &game)) {
     const float hundred = std::bit_cast<float>(0x42C80000u);
     const u32 end = data_08CDE0DE;
     Ptr<u8> source_a = table_08CDE0DC;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x089513D8u, func_089513D8, Void, (Game &game)) {
 // thousandths (10 when 0), times the percentage byte +0x1E4 when it is neither 0 nor 100; *t0 = that * byte +0x1CC * 0.05,
 // less half the signed byte +0x1E2 in units of 0.0254 when it is not 0 (bounded so the sum keeps 0.0254, and the result
 // at least 0.0127); *a2, returned, = byte +0x1CA * 0.0254 * 0.05 plus *t0 before that adjustment.
-GT_FUNCTION(0x089514A4u, func_089514A4, Void, (Game &game, Ptr<Object_0893C2C0> table_base, u32 entry_index, Ptr<float> total_out, Ptr<float> base_out, Ptr<float> part_out)) {
+GT_FUNCTION(0x089514A4u, compute_entry_dimensions, Void, (Game &game, Ptr<Object_0893C2C0> table_base, u32 entry_index, Ptr<float> total_out, Ptr<float> base_out, Ptr<float> part_out)) {
     const Ptr<Object_089514A4_entry> entry = entry_index + table_base;
     const float inch = std::bit_cast<float>(0x3CD013A9u), twentieth = std::bit_cast<float>(0x3D4CCCCDu);
     const u32 steps = entry->f1C8 * 5u;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08951904u, func_08951904, Void, (Game &game, Ptr<Object_08951904> 
 }
 
 // 0x08951914 (self = object): the halfword at +0 gets 1 through 0x089518F4, then a tail call of 0x08951904 sets the one at +2.
-GT_FUNCTION(0x08951914u, func_08951914, Void, (Game &game, Ptr<u16> self)) {
+GT_FUNCTION(0x08951914u, set_both_halfwords, Void, (Game &game, Ptr<u16> self)) {
     GT_FRAME(0x10u);
     func_089518F4(game, self, 1u);
     frame.close();
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08951914u, func_08951914, Void, (Game &game, Ptr<u16> self)) {
 //                      +0x28 value when byte 0x2A is zero and 1.0f when it is 100 or more.
 // v0 is the byte 0x2A of the last pass (0 when that pass's byte 0x28 or 0x2A was zero), v1 the last "below 100" test
 // (1 unless that byte 0x2A was 100 or more). No frame and no callee.
-GT_FUNCTION(0x08951944u, func_08951944, Void, (Game &game, Ptr<Object_08951944> out, Ptr<Object_08951944_1> in)) {
+GT_FUNCTION(0x08951944u, decode_parameter_block, Void, (Game &game, Ptr<Object_08951944> out, Ptr<Object_08951944_1> in)) {
     const float kOne = std::bit_cast<float>(0x3F800000u);              // 1.0f
     const float kHundredth = std::bit_cast<float>(0x3C23D70Au);        // 0.01f, the asm's own rounding
     const float kTenth = std::bit_cast<float>(0x3DCCCCCDu);            // 0.1f
@@ -305,7 +305,7 @@ GT_FUNCTION(0x08951944u, func_08951944, Void, (Game &game, Ptr<Object_08951944> 
 // 0x08951F24: rebuilds a block of tunable globals from the byte configuration at 0x08CDE230; no argument register is read.
 // Six factors (100 / (byte * 120), each capped at 1.0) go to the six-float table at 0x08CDE10C, then a set of
 // percentage/degree conversions from the same block, two tables filled through 0x08951944 and four tacho/pedal helpers.
-GT_FUNCTION(0x08951F24u, func_08951F24, Void, (Game &game)) {
+GT_FUNCTION(0x08951F24u, rebuild_tuning_globals, Void, (Game &game)) {
     GT_FRAME(0x20u);
     constexpr u32 kConfig = data_08CDE230;
     constexpr u32 kFactors = data_08CDE10C;
@@ -350,9 +350,9 @@ GT_FUNCTION(0x08951F24u, func_08951F24, Void, (Game &game)) {
     g_08CF2F90 = static_cast<float>(g_08CDE68C) * tenth;
     g_08CF2F88 = static_cast<float>(g_08CDE689) * tenth;
     g_08CF2F8C = static_cast<float>(g_08CDE688) * tenth;
-    func_08951944(game, &g_08CF323C, &g_08CDE24C);
-    func_08951944(game, &g_08CF312C, &g_08CDE2A0);
-    func_08951944(game, &g_08CF301C, &g_08CDE2F4);
+    decode_parameter_block(game, &g_08CF323C, &g_08CDE24C);
+    decode_parameter_block(game, &g_08CF312C, &g_08CDE2A0);
+    decode_parameter_block(game, &g_08CF301C, &g_08CDE2F4);
 
     g_08CDE12C = static_cast<float>(u8_at(game, kConfig + 0x1D0u)) * degrees;
     g_08CDE128 = static_cast<float>(u8_at(game, kConfig + 0x1D1u)) * degrees;
@@ -369,11 +369,11 @@ GT_FUNCTION(0x08951F24u, func_08951F24, Void, (Game &game)) {
 
     g_08CF2F94 = static_cast<float>(u8_at(game, kConfig + 0x1DDu)) * float_of(0x393702D3u);
     g_08CF2F98 = static_cast<u8>(u8_at(game, kConfig + 0x1DCu));
-    func_08960A48(game, &g_08CF2FDC, u8_at(game, kConfig + 0x0Eu), u8_at(game, kConfig + 0x0Fu));
-    func_08960A48(game, &g_08CF2FCC, u8_at(game, kConfig + 0x10u), u8_at(game, kConfig + 0x11u));
-    func_08960A48(game, &g_08CF2FBC, u8_at(game, kConfig + 0x12u), u8_at(game, kConfig + 0x13u));
-    func_08960A48(game, &g_08CF2FAC, u8_at(game, kConfig + 0x1E0u), u8_at(game, kConfig + 0x1E1u));
-    func_08960A48(game, &g_08CF2F9C, u8_at(game, kConfig + 0x1E4u), u8_at(game, kConfig + 0x1E5u));
+    set_one_pole_filter(game, &g_08CF2FDC, u8_at(game, kConfig + 0x0Eu), u8_at(game, kConfig + 0x0Fu));
+    set_one_pole_filter(game, &g_08CF2FCC, u8_at(game, kConfig + 0x10u), u8_at(game, kConfig + 0x11u));
+    set_one_pole_filter(game, &g_08CF2FBC, u8_at(game, kConfig + 0x12u), u8_at(game, kConfig + 0x13u));
+    set_one_pole_filter(game, &g_08CF2FAC, u8_at(game, kConfig + 0x1E0u), u8_at(game, kConfig + 0x1E1u));
+    set_one_pole_filter(game, &g_08CF2F9C, u8_at(game, kConfig + 0x1E4u), u8_at(game, kConfig + 0x1E5u));
 }
 
 // func_089588F0 with other constants:

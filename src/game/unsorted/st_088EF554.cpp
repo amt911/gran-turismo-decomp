@@ -68,7 +68,7 @@ using namespace st_088EF554;
 
 // Sets the byte at object+0x92, then for field `index` (below 0x33) and a non-negative `value`: clamps the value to the
 // limits at 0x08C89F6C[index] and stores it in that field, as a byte or a big-endian halfword (jump table 0x08C8A120).
-GT_FUNCTION(0x088EF554u, func_088EF554, Void, (Game &game, Ptr<Object_088EF554> object, u32 index, s32 value)) {
+GT_FUNCTION(0x088EF554u, set_clamped_field, Void, (Game &game, Ptr<Object_088EF554> object, u32 index, s32 value)) {
     object->f92 = 1u;
     if (index >= 0x33u) {
         return;
@@ -140,7 +140,7 @@ GT_FUNCTION(0x088EF554u, func_088EF554, Void, (Game &game, Ptr<Object_088EF554> 
 }
 
 // Size of a block: the two sizes from 0x088F0FF8 and 0x088F0ED8 plus 0x18, rounded down to 16.
-GT_FUNCTION(0x088EF8C4u, func_088EF8C4, Word, (Game &game)) {
+GT_FUNCTION(0x088EF8C4u, compute_block_size, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 first = func_088F0FF8(game);
     const u32 second = func_088F0ED8(game);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x088EF93Cu, Class_08CC3A50_destroy_and_free, Void, (Game &game, Ptr
 
 // Removes entry `index` of the list at object+0xDC: 0x08BB8A64 erases it, the freed last slot gets -1, the flag byte
 // of the index is cleared and 0x088EFC00 is told. An index outside the list does nothing.
-GT_FUNCTION(0x088EFC74u, func_088EFC74, Void, (Game &game, Ptr<Object_088DB5CC_1> object, u32 index)) {
+GT_FUNCTION(0x088EFC74u, Class_08CC3A50_remove_list_entry, Void, (Game &game, Ptr<Object_088DB5CC_1> object, u32 index)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08BB8A38_3, index_slot, 0u);
     index_slot.f0 = index;
@@ -166,14 +166,14 @@ GT_FUNCTION(0x088EFC74u, func_088EFC74, Void, (Game &game, Ptr<Object_088DB5CC_1
     if (signed_of(index) >= signed_of(object->fE0)) {
         return;
     }
-    const Ptr<u16> last = func_08BB8A64(game, object->fDC, object->fE4, &index_slot);
+    const Ptr<u16> last = remove_halfwords_equal_to(game, object->fDC, object->fE4, &index_slot);
     object->fE4 = last;
     const u32 length = object->fE0;
     const Ptr<u16> end = address_of(object->fDC[length]);
     if (last != end) *last = 0xFFFFFFFFu;
     const Ptr<u8> flag = word(game, object + 0xD4u) + index_slot.f0;
     *flag = 0u;
-    func_088EFC00(game, object, index_slot.f0);
+    update_flag_bit(game, object, index_slot.f0);
 }
 
 // Destructor of `object` without the base step: releases its members.
@@ -185,7 +185,7 @@ GT_FUNCTION(0x088F0AD8u, Class_08CC3A50_destroy, Word, (Game &game, Ptr<Object_0
 
 // Asks the holder at source+8 (virtual +0x20, argument a2) for a child and returns the child's virtual +0x20 with a3;
 // no child gives 0.
-GT_FUNCTION(0x088F1110u, func_088F1110, Float, (Game &game, u32, Ptr<Object_088F1110_1> source, u32 key, u32 extra)) {
+GT_FUNCTION(0x088F1110u, get_child_float_value, Float, (Game &game, u32, Ptr<Object_088F1110_1> source, u32 key, u32 extra)) {
     u32 child = 0u;
     {
         GT_FRAME(0x10u);
@@ -211,7 +211,7 @@ GT_FUNCTION(0x088F1BB8u, func_088F1BB8, Void, (Game &game, Ptr<Object_088F1B60> 
         slot->f404 = 0u;
     }
     object->f840 = 0x12345678u;
-    func_088F5AFC(game, address_of(object->f844));
+    Class_08CC3E50_construct(game, address_of(object->f844));
     object->f9C8 = 0xFFFFFFFFu;
     object->f9CC = 0u;
     object->f9B8 = 0u;
@@ -220,7 +220,7 @@ GT_FUNCTION(0x088F1BB8u, func_088F1BB8, Void, (Game &game, Ptr<Object_088F1B60> 
 }
 
 // Destructor of `object`: frees the buffer at +4, runs 0x08AF20E8 and continues in 0x08B64654.
-GT_FUNCTION(0x088F2BA8u, func_088F2BA8, Void, (Game &game, Ptr<Object_088F2BA8> object)) {
+GT_FUNCTION(0x088F2BA8u, Class_08CC3C58_destroy, Void, (Game &game, Ptr<Object_088F2BA8> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088F2BA8_buffer> buffer = object->f4;
@@ -233,7 +233,7 @@ GT_FUNCTION(0x088F2BA8u, func_088F2BA8, Void, (Game &game, Ptr<Object_088F2BA8> 
 
 // Initialises `object`: vtable, flags, cleared 0x164 bytes at +0x2C, a 0x40-byte block aligned to 0x4000 (as the
 // arguments of 0x08B2B4D8 suggest) at +4, two floats; continues in 0x088F2BE8.
-GT_FUNCTION(0x088F2C60u, func_088F2C60, Void, (Game &game, Ptr<Object_088F2BA8> object)) {
+GT_FUNCTION(0x088F2C60u, Class_08CC3C58_construct, Void, (Game &game, Ptr<Object_088F2BA8> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CC3C58;
@@ -243,18 +243,18 @@ GT_FUNCTION(0x088F2C60u, func_088F2C60, Void, (Game &game, Ptr<Object_088F2BA8> 
         object->f195 = 0u;
         object->f197 = 0u;
         gt_libc_memset(game, object + 0x2Cu, 0u, 0x164u);
-        const Ptr<Object_088F2BA8_buffer> block = func_08B2B4D8(game, 0x40u, 0x4000u);
+        const Ptr<Object_088F2BA8_buffer> block = allocate_aligned_with_retry(game, 0x40u, 0x4000u);
         object->f4 = block;
         object->f19C = 4.0f;
         object->f1A0 = 1.0f;
         object->f24 = 0u;
     }
-    func_088F2BE8(game, object);
+    reset_particle_pool(game, object);
 }
 
 // Builds `count` (t1) vertices of 24 bytes in a new block from the pairs at a2 and the vectors at a1, coloured a3 for
 // the first two and t0 for the rest, submits the block and ends in 0x08B55588(4, count).
-GT_FUNCTION(0x088F2F90u, func_088F2F90, Void, (Game &game, Ptr<Object_088F2BA8>, u32 vector, Ptr<Object_088F2F90_2> pair, u32 early_colour, u32 late_colour, s32 count)) {
+GT_FUNCTION(0x088F2F90u, draw_colored_vertices, Void, (Game &game, Ptr<Object_088F2BA8>, u32 vector, Ptr<Object_088F2F90_2> pair, u32 early_colour, u32 late_colour, s32 count)) {
     {
         GT_FRAME(0x20u);
         const Ptr<Object_088F2F90_block> block = render::take_vertices(game, static_cast<u32>(count) * 24u);
@@ -281,7 +281,7 @@ GT_FUNCTION(0x088F2F90u, func_088F2F90, Void, (Game &game, Ptr<Object_088F2BA8>,
 
 // Colour of the particle described by a1 in the system a0: the record's RGB word with an alpha computed from its size,
 // its type's factor, the depth at a1+8 and the system's fade settings, saturated to 0xFF.
-GT_FUNCTION(0x088F3084u, func_088F3084, Word, (Game &game, Ptr<Object_088F2BA8> system, Ptr<Object_088F3084_1> particle)) {
+GT_FUNCTION(0x088F3084u, compute_particle_colour, Word, (Game &game, Ptr<Object_088F2BA8> system, Ptr<Object_088F3084_1> particle)) {
     const Ptr<Object_088F2D38_row> record = address_of(system->f4->f0[particle->fC]);
     const float depth = particle->f8;
     const u32 kind = u8_at(game, record + 3u);

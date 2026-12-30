@@ -22,7 +22,7 @@ using namespace structured;
 
 // (self, unused, list, counter, voices, skip): per-item voice weights of a sound mixer update; moves each voice float toward
 // the item's clamped weight, bumps *voices and starts new voices (0x088DA588/0x08892F74/0x08892FE4/0x088A3BD0) while they last.
-GT_FUNCTION(0x088676F0u, func_088676F0, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<u32>, Ptr<Object_088676F0_2> list, Ptr<Object_088676F0_3> counter, Ptr<Object_088676F0_4> voices, u32 skip)) {
+GT_FUNCTION(0x088676F0u, update_voice_weights, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<u32>, Ptr<Object_088676F0_2> list, Ptr<Object_088676F0_3> counter, Ptr<Object_088676F0_4> voices, u32 skip)) {
     GT_FRAME(0xD0u);
     GT_LOCAL(Object_088A3BD0_1, local_0, 0u);
     put(game, frame.at(0x84u), voices);
@@ -53,18 +53,18 @@ GT_FUNCTION(0x088676F0u, func_088676F0, Void, (Game &game, Ptr<Object_0885DD70> 
         if (level <= 0.0f) continue;
         if (signed_of(counter->f0) >= 6) continue;
         if (remaining >= 5) continue;
-        const u32 object = func_088DA588(game, self->f5AC, payload);
+        const u32 object = get_slot_selected_object(game, self->f5AC, payload);
         if (object == 0u) continue;
         const u32 slot = counter->f0;
         base->f22C4[slot] = self->f4260[payload];
         base->f22F4[slot] = payload;
         const u32 opening = call_virtual(game, object, 0x50u, {object}).v0;
-        func_08892F74(game, base, counter->f0, opening);
+        set_long_text(game, base, counter->f0, opening);
         const u32 closing = call_virtual(game, object, 0x54u, {object}).v0;
-        func_08892FE4(game, base, counter->f0, closing);
-        const Ptr<Object_088A3BD0> record = func_088DCD28(game, self->f5AC, payload);
+        set_short_text(game, base, counter->f0, closing);
+        const Ptr<Object_088A3BD0> record = get_entry_vehicle(game, self->f5AC, payload);
         if (record != 0u && payload != skip) {
-            func_088A3BD0(game, record, &local_0, frame.at(0x40u));
+            get_car_state_values(game, record, &local_0, frame.at(0x40u));
             const u32 index = counter->f0;
             base->f2644[index] = local_0.f18;
             base->f265C[index] = local_0.f1C;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088742C8u, Class_08CBFA98_destroy, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     self->f0 = methods_08CBFA98;
-    func_088740A8(game, self->fC);
+    clear_record_holders(game, self->fC);
     const u32 object = self->f10;
     if (object != 0u) {
         call_virtual(game, object, 0u, {object, self->fC});

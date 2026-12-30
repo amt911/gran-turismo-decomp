@@ -10,7 +10,7 @@ namespace gt::game {
 using namespace structured;
 
 // Float helper on the four float arguments f12-f15: returns (1 - f13) + (1 - f13) * (1 - (1 - f12)(1 - f15)) * f14.
-GT_FUNCTION(0x0890010Cu, func_0890010C, Float, (Game &, float x, float y, float z, float w)) {
+GT_FUNCTION(0x0890010Cu, combine_four_factors, Float, (Game &, float x, float y, float z, float w)) {
     const float inv_w = 1.0f - w;
     const float inv_x = 1.0f - x;
     const float inv_y = 1.0f - y;

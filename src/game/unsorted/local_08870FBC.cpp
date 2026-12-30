@@ -60,7 +60,7 @@ GT_FUNCTION(0x08870FBCu, func_08870FBC, Word, (Game &game, Ptr<Object_0886FA90> 
 
 // Calls func_0890EFC0, then drops a reference on the object at +4; when the counts reach zero it calls the
 // dispose method (+8) and tail-calls destroy (+0xC) through the vtable.
-GT_FUNCTION(0x0890F078u, func_0890F078, Void, (Game &game, Ptr<Object_0890F078> self)) {
+GT_FUNCTION(0x0890F078u, release_held_and_shared_object, Void, (Game &game, Ptr<Object_0890F078> self)) {
     GT_FRAME(0x10u);
     func_0890EFC0(game, pointer_cast<Object_0890EFC0>(self));
     const Ptr<Object_0890F078_object> object = self->f4;
@@ -74,17 +74,17 @@ GT_FUNCTION(0x0890F078u, func_0890F078, Void, (Game &game, Ptr<Object_0890F078> 
 }
 
 // Owner query: vtable slot 0x50 of this + 0x264.
-GT_FUNCTION(0x089BF1B0u, func_089BF1B0, DoubleWord, (Game &game, Ptr<Object_089BF1B0> self)) {
+GT_FUNCTION(0x089BF1B0u, get_start_pts, DoubleWord, (Game &game, Ptr<Object_089BF1B0> self)) {
     return owner_slot_query(game, self, 0x50u);
 }
 
 // Owner query: vtable slot 0x54 of this + 0x264.
-GT_FUNCTION(0x089BF228u, func_089BF228, DoubleWord, (Game &game, Ptr<Object_089BF1B0> self)) {
+GT_FUNCTION(0x089BF228u, get_end_pts, DoubleWord, (Game &game, Ptr<Object_089BF1B0> self)) {
     return owner_slot_query(game, self, 0x54u);
 }
 
 // Owner query: vtable slot 0x58 of this + 0x264.
-GT_FUNCTION(0x089BF2A0u, func_089BF2A0, DoubleWord, (Game &game, Ptr<Object_089BF1B0> self)) {
+GT_FUNCTION(0x089BF2A0u, get_current_pts, DoubleWord, (Game &game, Ptr<Object_089BF1B0> self)) {
     return owner_slot_query(game, self, 0x58u);
 }
 

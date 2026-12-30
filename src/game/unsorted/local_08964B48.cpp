@@ -38,26 +38,26 @@ float unit_channel(s32 value) {
 
 } // namespace
 
-// func_08964B48(a0 unused, mode = a1, holder = a2): `mode` other than 1 returns 1 at once. Otherwise the object at
+// load_named_color_entries(a0 unused, mode = a1, holder = a2): `mode` other than 1 returns 1 at once. Otherwise the object at
 // holder[0] (a null one is reported through gt_core_null_object_check(0x08CA230C) and then read anyway, as the original) answers
-// its virtual slot 0x7C, a count that func_089FB3A4 is handed; a count of zero or less ends the function with that
+// its virtual slot 0x7C, a count that resize_vector_and_clear_tree is handed; a count of zero or less ends the function with that
 // call's answer. For each index 0..count-1: slot 0x84 (sp+0x38, object, index) makes a counted pointer to a child, its
 // slot 0x84 (sp+0x34, child, 0) a grandchild whose slot 0x0C (sp+0x3C, grandchild) makes the per-index object that is
 // kept, the sp+0x34 temporary is released and slot 0x84 (sp+0x30, child, 1) plus slot 0x78 of that answer pick the way
 // the per-index payload is filled:
 //   - slot 0x78 answers 0: four channel reads (slot 0x84 at sp+0x2C/0x28/0x24/0x20 with indices 1..4, each object
 //     answering slot 0x3C, scaled by 1/255) go to the frame at sp+0x90 and, with a -1 word at sp+0xA0,
-//     func_089FAFD4(index, sp+0x3C, sp+0x90) stores them;
+//     register_named_entry(index, sp+0x3C, sp+0x90) stores them;
 //   - otherwise a 4 x 0x20-byte block is built (gt_libc_memalign(0x10, 0x80) filled by func_08BE6028 with the value at
 //     sp+0x50 = four 1.0 floats and -1) and for each of the four indices 1..4 a grandchild (slot 0x84 at sp+0x40,
-//     sp+0x4, sp+0x8, sp+0xC) is asked: slot 0x78 zero copies the sp+0x70 structure built by func_08A0B0CC from the
+//     sp+0x4, sp+0x8, sp+0xC) is asked: slot 0x78 zero copies the sp+0x70 structure built by construct_from_key from the
 //     sp+0x18 temporary (its +0x10 word comes from sp+0x80) into the element with Vector4_assign, otherwise the four
 //     slot-0x3C channel values are scaled into the element's floats; the temporary at sp+0x40 is released each time.
-//     Then func_089FB48C(index, sp+0x3C, sp+0x90), func_08BE5888(begin, end, sp+1) and gt_libc_free(begin) end it.
+//     Then register_named_entries_2(index, sp+0x3C, sp+0x90), func_08BE5888(begin, end, sp+1) and gt_libc_free(begin) end it.
 // Each index ends with the release of the sp+0x3C object and gt_core_holder_destroy(sp+0x38); v0 = a2 when the count is used up.
 // Branches the compared routes may not take (checked against the asm by hand): the null reports, the count == 0 exit
 // and the slot-0x78-zero payload branch.
-GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, Ptr<Object_08964B48_2> holder)) {
+GT_FUNCTION(0x08964B48u, load_named_color_entries, Word, (Game &game, u32, u32 mode, Ptr<Object_08964B48_2> holder)) {
     GT_FRAME(0x100u);
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_18, 0x18u);
@@ -77,12 +77,12 @@ GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, Ptr<Ob
     u32 object = holder->f0;
     if (object == 0u) report();
     const u32 count = own_call_virtual(game, object, 0x7Cu, {object});
-    const Ptr<Object_08B5F174> prepared = func_089FB3A4(game, count);
+    const Ptr<Object_08B5F174> prepared = resize_vector_and_clear_tree(game, count);
     if (static_cast<s32>(count) <= 0) {
         return prepared;
     }
     GT_LOCAL(u32, kept, 0x3Cu);   // sp + 0x3C: the per-index object
-    const u32 shaped = frame.at(0x70u); // sp + 0x70: the structure func_08A0B0CC fills
+    const u32 shaped = frame.at(0x70u); // sp + 0x70: the structure construct_from_key fills
     // One channel: a counted pointer at sp+`slot` to child `index`, whose slot 0x3C is scaled and stored at `dest`
     // (the store sits in the release's delay slot).
     const auto channel = [&](u32 slot, u32 index_of_child, Ptr<float> dest) {
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, Ptr<Ob
             channel(0x28u, 2u, &local_94);
             channel(0x24u, 3u, &local_98);
             channel(0x20u, 4u, frame.at(0x9Cu));
-            func_089FAFD4(game, index, &kept, pointer_cast<Object_089FAFD4_2>(&local_90));
+            register_named_entry(game, index, &kept, pointer_cast<Object_089FAFD4_2>(&local_90));
         } else {
             bits(local_90) = 0u;
             u32 step = 0u;    // s3
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, Ptr<Ob
                     leaf = local_14;
                     if (leaf == 0u) report();
                     (void)own_call_virtual(game, leaf, 0x0Cu, {address_of(local_18), leaf});
-                    func_08A0B0CC(game, shaped, address_of(local_18));
+                    construct_from_key(game, shaped, address_of(local_18));
                     if (base != shaped) {
                         Vector4_assign(game, base, shaped);
                         base->f10 = word(game, frame.at(0x80u));
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, Ptr<Ob
                 if (step == 4u) break;
                 offset += 0x20u;  // the delay slot of the loop's bne
             }
-            func_089FB48C(game, index, &kept, address_of(local_90));
+            register_named_entries_2(game, index, &kept, address_of(local_90));
             func_08BE5888(game, bits(local_90), bits(local_94));
             const u32 spare = bits(local_90);
             if (spare != 0u) (void)gt_libc_free(game, spare);

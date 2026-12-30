@@ -147,9 +147,9 @@ GT_FUNCTION(0x08AD0700u, func_08AD0700, Void, (Game &game, Ptr<Object_08AD0700> 
     Class_08CD7B80_destroy(game, address_of(self->f248));
 }
 
-// func_08BDAF18(a0, this): nothing when this is null; else (for a set holder this[1]) vtable[0](holder, this[0]) and both words cleared, then operator delete(this) (tail call).
+// Class_08CC56D8_release_holder_and_delete(a0, this): nothing when this is null; else (for a set holder this[1]) vtable[0](holder, this[0]) and both words cleared, then operator delete(this) (tail call).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null this (returns, v0 untouched), a null holder (the call and both clears are skipped, then operator delete(this)); the routes always pass a set holder.
-GT_FUNCTION(0x08BDAF18u, func_08BDAF18, Void, (Game &game, u32, Ptr<Object_08BDAF18_1> self)) {
+GT_FUNCTION(0x08BDAF18u, Class_08CC56D8_release_holder_and_delete, Void, (Game &game, u32, Ptr<Object_08BDAF18_1> self)) {
     if (self == 0u) return;
     const u32 holder = self->f4;
     if (holder != 0u) {

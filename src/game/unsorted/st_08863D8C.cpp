@@ -49,7 +49,7 @@ using namespace structured;
 using namespace st_08863D8C;
 
 // Stores the four words at self+4..+0x10 and resets the flags.
-GT_FUNCTION(0x08865F04u, func_08865F04, Void, (Game &game, Ptr<Object_08865F04> self, Ptr<Object_08865F04_1> first, Ptr<Object_08865F04_2> second, Ptr<Object_08865F04_2> third, Ptr<Object_08865F04_4> fourth)) {
+GT_FUNCTION(0x08865F04u, set_members_and_reset_flags, Void, (Game &game, Ptr<Object_08865F04> self, Ptr<Object_08865F04_1> first, Ptr<Object_08865F04_2> second, Ptr<Object_08865F04_2> third, Ptr<Object_08865F04_4> fourth)) {
     self->f4 = first;
     self->f8 = second;
     self->fC = third;
@@ -63,25 +63,25 @@ GT_FUNCTION(0x08865F04u, func_08865F04, Void, (Game &game, Ptr<Object_08865F04> 
 
 // (out, size, record, source, n, outputs): clears `out`, then under the lock 0x08CE2DCC resolves it in `record`, takes
 // the source's value and refines it twice through the outputs (the first n are 48 bytes apart) or a local holder.
-GT_FUNCTION(0x088661B8u, func_088661B8, Void, (Game &game, Ptr<u8> out, u32 size, Ptr<Object_088661B8_2> record, Ptr<Object_088661B8_3> source, s32 count, Ptr<Object_088661B8_5> outputs)) {
+GT_FUNCTION(0x088661B8u, build_driver_parameters_from_record, Void, (Game &game, Ptr<u8> out, u32 size, Ptr<Object_088661B8_2> record, Ptr<Object_088661B8_3> source, s32 count, Ptr<Object_088661B8_5> outputs)) {
     constexpr u32 kLock = &g_08CE2DCC;
     GT_FRAME(0x50u);
     gt_libc_memset(game, out, 0u, size);
     gt_libc_page_heap_heap_lock(game, kLock);
     func_088666E8(game);
-    const Ptr<u8> resolved = func_08866830(game, record, pointer_cast<Object_08866830_1>(out));
+    const Ptr<u8> resolved = serialize_record_2(game, record, pointer_cast<Object_08866830_1>(out));
     Ptr<Object_088975D0_1> value = func_088A6AB4(game, source, resolved);
-    func_08897B8C(game, frame.at(0u));
+    Class_08CC1FF0_construct(game, frame.at(0u));
     CarDriverParameter_set_type(game, frame.at(0u), 0xFFFFFFFFu);
     for (s32 i = 0; i < 2; ++i, ++outputs) {
-        value = func_088975D0(game, i < count ? outputs.address : frame.at(0u), value);
+        value = copy_record_out(game, i < count ? outputs.address : frame.at(0u), value);
     }
     gt_libc_page_heap_heap_unlock(game, kLock);
     func_088978B4(game, frame.at(0u));
 }
 
 // Writes five floats of the table at 0x08CE2DF4 through the five pointers.
-GT_FUNCTION(0x08866980u, func_08866980, Void, (Game &game, u32, Ptr<float> out_first, Ptr<float> out_second, Ptr<float> out_third, Ptr<float> out_fourth, Ptr<float> out_fifth)) {
+GT_FUNCTION(0x08866980u, get_five_floats, Void, (Game &game, u32, Ptr<float> out_first, Ptr<float> out_second, Ptr<float> out_third, Ptr<float> out_fourth, Ptr<float> out_fifth)) {
     const float first = g_08CE2DF4;
     *out_first = first;
     const float second = g_08CE2DF8;
@@ -99,9 +99,9 @@ GT_FUNCTION(0x08866FA8u, func_08866FA8, Void, (Game &game)) {
 }
 
 // Calls 0x08867150 with the first word of `holder` as its object.
-GT_FUNCTION(0x0886724Cu, func_0886724C, Word, (Game &game, Ptr<Object_0886724C> holder, u32 index, Ptr<Vector3> source, Ptr<Object_08867150_3> screen, Ptr<float> depth)) {
+GT_FUNCTION(0x0886724Cu, project_point_to_screen_2, Word, (Game &game, Ptr<Object_0886724C> holder, u32 index, Ptr<Vector3> source, Ptr<Object_08867150_3> screen, Ptr<float> depth)) {
     GT_FRAME(0x10u);
-    return func_08867150(game, holder->f0, index, source, screen, depth);
+    return project_point_to_screen(game, holder->f0, index, source, screen, depth);
 }
 
 } // namespace gt::game

@@ -41,37 +41,37 @@ using namespace st_08862A90;
 
 // Checks every item of the owner's group against the holder found for it in the table at word(owner)+0x5AC.
 // Argument 0 is the owner; returns 1 when the counts agree and every item is accepted, else 0.
-GT_FUNCTION(0x08862A90u, func_08862A90, Word, (Game &game, Ptr<Object_08862A90> owner)) {
+GT_FUNCTION(0x08862A90u, is_replay_matching_entries, Word, (Game &game, Ptr<Object_08862A90> owner)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08862A90_base> base = owner->f0;
     const Ptr<Object_08891534> group = address_of(base->f3F80);
     const Ptr<Object_08865F04_2> table = base->f5AC;
-    if (func_08891608(game, pointer_cast<Object_08891608>(group)) == 0u || func_08891544(game, group) == 0u) {
+    if (has_valid_replay_header_2(game, pointer_cast<Object_08891608>(group)) == 0u || attach_held_replay_buffer(game, group) == 0u) {
         return 0u;
     }
     const u32 source = func_088915C8(game, pointer_cast<Object_088915C8>(group));
     GT_LOCAL(Object_08861CB0_1, scratch, 0u);
-    func_088D65DC(game, &scratch);
-    func_08890478(game, source, &scratch);
+    Class_08CC36F8_construct(game, &scratch);
+    read_header_front_part(game, source, &scratch);
     u32 result = 0u;
-    if (func_088D6114(game, address_of(table->f4[0u]), pointer_cast<Object_088D6114_1>(&scratch)) != 0u) {
+    if (is_same_course(game, address_of(table->f4[0u]), pointer_cast<Object_088D6114_1>(&scratch)) != 0u) {
         const u32 raw = Ptr<Object_08862A90_given>(func_088915D4(game, group))->fD8;
         const u32 count = __builtin_bswap32(raw);
-        if (count == func_088DD870(game, table)) {
+        if (count == count_valid_type_one_entries(game, table)) {
             if (signed_of(count) <= 0) {
                 result = 1u;
             } else {
                 GT_LOCAL(Object_0881AFA0_1, item, 8u);
                 u32 index = 0u;
                 for (;;) {
-                    func_088A79AC(game, &item, 0u);
-                    func_088902EC(game, source, index, &item);
+                    create_car_parameter(game, &item, 0u);
+                    send_entry_value_by_id(game, source, index, &item);
                     const Ptr<Object_088909BC_result> entry = func_088909BC(game, source, index);
                     const u32 key = __builtin_bswap32(entry->f0);
                     ++index;
-                    const Ptr<Object_088A41CC> holder = func_088DCD90(game, table, key);
-                    const bool accepted = holder != 0u && func_088A41CC(game, holder, address_of(item)) != 0u;
-                    func_088A7548(game, &item);
+                    const Ptr<Object_088A41CC> holder = get_entry_vehicle_2(game, table, key);
+                    const bool accepted = holder != 0u && has_same_car_code_2(game, holder, address_of(item)) != 0u;
+                    release_info_and_object(game, &item);
                     if (!accepted) break;
                     if (count == index) {
                         result = 1u;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08862A90u, func_08862A90, Word, (Game &game, Ptr<Object_08862A90> 
             }
         }
     }
-    func_088D5CF0(game, &scratch);
+    release_owned_object(game, &scratch);
     return result;
 }
 
@@ -90,10 +90,10 @@ GT_FUNCTION(0x08862A90u, func_08862A90, Word, (Game &game, Ptr<Object_08862A90> 
 GT_FUNCTION(0x08864AC8u, func_08864AC8, Word, (Game &game, Ptr<Object_0885E4AC> object, u32 first, u32 last)) {
     GT_FRAME(0x10u);
     u32 result = 0u;
-    if (func_08891124(game, first) != 0u) {
-        func_08864A74(game, object);
+    if (is_replay_data_valid(game, first) != 0u) {
+        tear_down_state(game, object);
         func_08891C54(game, address_of(object->f0->f3F80), last);
-        if (func_08891798(game, address_of(object->f0->f3F80), first, last) != 0u) {
+        if (copy_in_held_replay_data(game, address_of(object->f0->f3F80), first, last) != 0u) {
             result = 1u;
         } else {
             func_088916C0(game, address_of(object->f0->f3F80));
@@ -104,15 +104,15 @@ GT_FUNCTION(0x08864AC8u, func_08864AC8, Word, (Game &game, Ptr<Object_0885E4AC> 
 
 // Lays out a menu screen from five sizes (arguments 1-5, a zero one takes the default of the table at word(self)), with
 // the row count of the group (at least 3). Returns 1, or 0 when the group is not ready.
-GT_FUNCTION(0x08865A04u, func_08865A04, Void,
+GT_FUNCTION(0x08865A04u, lay_out_replay_menu, Void,
             (Game &game, Ptr<Object_0885E498> self, u32 bottom, u32 row_height, u32 field_6c_value, u32 field_70_value, u32 field_74_value)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08891534> group = address_of(self->f0->f3F80);
-    if (func_08891608(game, pointer_cast<Object_08891608>(group)) == 0u || func_08891544(game, group) == 0u) {
+    if (has_valid_replay_header_2(game, pointer_cast<Object_08891608>(group)) == 0u || attach_held_replay_buffer(game, group) == 0u) {
         return;
     }
     const u32 source = func_088915C8(game, pointer_cast<Object_088915C8>(group));
-    s32 rows = signed_of(func_0888FDE4(game, source));
+    s32 rows = signed_of(get_entry_count(game, source));
     if (rows < 3) rows = 3;
     const u32 count = static_cast<u32>(rows);
     const Ptr<Object_08863348> table = self->f0;
@@ -129,9 +129,9 @@ GT_FUNCTION(0x08865A04u, func_08865A04, Void,
     const u32 extra = step * count;
     const u32 rest = field_78 - extra;
     const u32 top = bottom - height;
-    func_088646E4(game, self, count, height, field_6c_value, extra, field_80);
-    func_088659D0(game, self, count, field_70_value, field_84);
-    func_088635CC(game, self, top, rest);
+    split_buffers_and_assign_holder(game, self, count, height, field_6c_value, extra, field_80);
+    carve_buffers_and_share_members(game, self, count, field_70_value, field_84);
+    create_shared_objects_and_copy(game, self, top, rest);
     func_088638A8(game, self, field_74_value);
     const Ptr<Object_08863348> owner = self->f0;
     func_088D88A8(game, owner->f5AC, top, height, field_6c_value, field_70_value, field_74_value, count);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08865A04u, func_08865A04, Void,
 
 // Lays out a list of `count` rows (argument 1); zero sizes (arguments 2-6) take the defaults of the table at word(self).
 // A negative argument 7 is returned; otherwise it goes on to 0x0885E498(self, argument 7).
-GT_FUNCTION(0x08865B98u, func_08865B98, Void,
+GT_FUNCTION(0x08865B98u, lay_out_list_screen, Void,
             (Game &game, Ptr<Object_0885E498> self, u32 count, u32 bottom, u32 row_height, u32 field_6c_value, u32 field_70_value, u32 field_74_value, u32 selection)) {
     u32 kept = 0u;
     {
@@ -161,9 +161,9 @@ GT_FUNCTION(0x08865B98u, func_08865B98, Void,
         const u32 extra = step * count;
         const u32 top = bottom - height;
         const u32 rest = field_78 - extra;
-        func_088646E4(game, self, count, height, field_6c_value, extra, field_80);
-        func_088659D0(game, self, count, field_70_value, field_84);
-        func_088635CC(game, self, top, rest);
+        split_buffers_and_assign_holder(game, self, count, height, field_6c_value, extra, field_80);
+        carve_buffers_and_share_members(game, self, count, field_70_value, field_84);
+        create_shared_objects_and_copy(game, self, top, rest);
         func_088638A8(game, self, field_74_value);
         const Ptr<Object_08863348> owner = self->f0;
         func_088D88A8(game, owner->f5AC, top, height, field_6c_value, field_70_value, field_74_value, count);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08866CD0u, func_08866CD0, Word, (Game &game, Ptr<Object_0885DD70> 
         return 0u;
     }
     const Ptr<Object_0888E77C_2> entry = owner->f5C8;
-    const u32 handle = func_088FC1B4(game, pointer_cast<Object_088FC1B4>(player));
+    const u32 handle = get_accepted_record_member(game, pointer_cast<Object_088FC1B4>(player));
     put(game, frame.at(0xCu), handle);
     const Ptr<Object_08867DE8_2> record = address_of(entry->f1C);
     put(game, frame.at(0u), self + 0x44A0u);
@@ -198,14 +198,14 @@ GT_FUNCTION(0x08866CD0u, func_08866CD0, Word, (Game &game, Ptr<Object_0885DD70> 
     put8(game, frame.at(0x24u), 0u);
     put8(game, frame.at(0x25u), 0u);
     const float level = func_088936C0(game, address_of(self->f600));
-    func_088FC13C(game, player, level);
+    apply_value_to_accepted_record(game, player, level);
     func_08889F64(game, address_of(self->f4584), frame.at(0u), slot);
-    return func_08916EFC(game, self + 0x45DCu, frame.at(0u), slot, record);
+    return update_cached_nodes(game, self + 0x45DCu, frame.at(0u), slot, record);
 }
 
 // Projects the 3-float point at argument 2 with the index-th matrices of `self`. Stores its depth at argument 4 (if set)
 // and its screen position (0..1) at argument 3; returns 0 and a zero position when the depth is negative, else 1.
-GT_FUNCTION(0x08867150u, func_08867150, Word, (Game &game, u32 self, u32 index, Ptr<Vector3> source, Ptr<Object_08867150_3> screen, Ptr<float> depth)) {
+GT_FUNCTION(0x08867150u, project_point_to_screen, Word, (Game &game, u32 self, u32 index, Ptr<Vector3> source, Ptr<Object_08867150_3> screen, Ptr<float> depth)) {
     GT_FRAME(0x40u);
     const u32 point = frame.at(0u);
     const u32 middle = frame.at(0x10u);
@@ -217,8 +217,8 @@ GT_FUNCTION(0x08867150u, func_08867150, Word, (Game &game, u32 self, u32 index, 
     put_float(game, point + 4u, source_y);
     put_float(game, point + 8u, source_z);
     put_float(game, point + 0xCu, 1.0f);
-    func_08B4A774(game, middle, self + (offset + 0x4390u), point);
-    func_08B4A774(game, point, self + (offset + 0x4290u), middle);
+    transform_vector4_by_matrix(game, middle, self + (offset + 0x4390u), point);
+    transform_vector4_by_matrix(game, point, self + (offset + 0x4290u), middle);
     const float z = float_at(game, point + 8u);
     const float w = float_at(game, point + 0xCu);
     const float x = float_at(game, point);
@@ -238,13 +238,13 @@ GT_FUNCTION(0x08867150u, func_08867150, Word, (Game &game, u32 self, u32 index, 
 
 // Creates the two objects of `owner` (+0x1BC and +0x1C0, 0x100 passed to 0x08ABF3CC) and starts them through their
 // virtuals +0xC and +0x30.
-GT_FUNCTION(0x08869254u, func_08869254, Void, (Game &game, Ptr<Object_08869254> owner)) {
+GT_FUNCTION(0x08869254u, create_and_start_child_objects, Void, (Game &game, Ptr<Object_08869254> owner)) {
     Ptr<Object_08869CCC_1> last = 0u;
     u32 target = 0u;
     {
         GT_FRAME(0x10u);
-        owner->f1BC = func_08ABF3CC(game, text_08C9F618, 0x100u);
-        const Ptr<Object_08869CCC_1> created = func_08ABF3CC(game, text_08C9F628, 0x100u);
+        owner->f1BC = create_instance(game, text_08C9F618, 0x100u);
+        const Ptr<Object_08869CCC_1> created = create_instance(game, text_08C9F628, 0x100u);
         const Ptr<Object_08869CCC_1> first = owner->f1BC;
         owner->f1C0 = created;
         call_virtual(game, first, 0xCu, {first, first});
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08869254u, func_08869254, Void, (Game &game, Ptr<Object_08869254> 
 
 // Per-frame update of a menu object (argument 0, float argument = time step): updates its parts and the child at +0x1BC
 // (virtuals +0x30, +0x20, and +0x14 under the heap lock), then goes on to 0x088B0520(self+0x28).
-GT_FUNCTION(0x08869444u, func_08869444, Void, (Game &game, Ptr<Object_08869254> self, float step)) {
+GT_FUNCTION(0x08869444u, update_menu, Void, (Game &game, Ptr<Object_08869254> self, float step)) {
     {
         GT_FRAME(0x20u);
         const Ptr<Object_08869D1C_1> name = address_of(self->f1A0);
@@ -281,12 +281,12 @@ GT_FUNCTION(0x08869444u, func_08869444, Void, (Game &game, Ptr<Object_08869254> 
         child = self->f1BC;
         call_virtual(game, child, 0x30u, {child, 0u});
     }
-    func_088B0520(game, address_of(self->f28));
+    purge_unlinked_entries(game, address_of(self->f28));
 }
 
 // Builds a 0x34-byte description from 0x08AFAA04(self), hands a copy of it to the part at self+0x90 and calls the
 // virtuals of the two objects in its first two words.
-GT_FUNCTION(0x0886968Cu, func_0886968C, Void, (Game &game, Ptr<Object_08869254> self)) {
+GT_FUNCTION(0x0886968Cu, render_menu_view, Void, (Game &game, Ptr<Object_08869254> self)) {
     GT_FRAME(0x90u);
     const u32 source = func_08AFAA04(game);
     const u32 built = frame.at(0x40u);
@@ -309,26 +309,26 @@ GT_FUNCTION(0x0886968Cu, func_0886968C, Void, (Game &game, Ptr<Object_08869254> 
     part->fE0 = 0u;
     func_08869514(game, self);
     const u32 skip = self->f1C4;
-    if (skip == 0u) func_08AF12D0(game, part->f20.f0, 0u, 1u, 1u);
-    func_0890B92C(game, part, copy, 0u);
+    if (skip == 0u) set_three_bytes(game, part->f20.f0, 0u, 1u, 1u);
+    render_view(game, part, copy, 0u);
     const u32 first = word(game, copy);
     call_virtual(game, first, 0x18u, {first});
     const u32 second = word(game, copy + 4u);
     if (second != 0u) call_virtual(game, second, 0x1Cu, {second});
-    func_0886B600(game);
+    flush_next_deferred_queue(game);
 }
 
 // Under the heap lock of `self`, looks up (argument 1, argument 2) in the list at self+0x1B0 and passes the float
 // argument to 0x0887051C of the object behind member 4 of the entry.
-GT_FUNCTION(0x08869BB4u, func_08869BB4, Void, (Game &game, Ptr<Object_08869BB4> self, Ptr<u8> key, Ptr<u8> value, float amount)) {
+GT_FUNCTION(0x08869BB4u, set_entry_rotation_by_key, Void, (Game &game, Ptr<Object_08869BB4> self, Ptr<u8> key, Ptr<u8> value, float amount)) {
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, self);
         const u32 found = func_0886A020(game, address_of(self->f1B0), key, value);
         if (found != 0u) {
-            const u32 member = func_0886A9A0(game, found, 4u);
-            const u32 object = func_08B93734(game, member);
-            if (object != 0u) func_0887051C(game, object, 0.0f, amount, 0.0f);
+            const u32 member = get_child(game, found, 4u);
+            const u32 object = cast_to_static_type_2(game, member);
+            if (object != 0u) set_rotation_from_angles(game, object, 0.0f, amount, 0.0f);
         }
     }
     gt_libc_page_heap_heap_unlock(game, self);

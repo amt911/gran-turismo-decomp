@@ -27,13 +27,13 @@ namespace {
 u32 post_message(Game &game, u32 self, u32 message, u32 id) {
     put(game, message, id);
     low_word_before(game, id);
-    return func_088936A4(game, word(game, self + 0x18u), message);
+    return invoke_object_callback(game, word(game, self + 0x18u), message);
 }
 
 } // namespace
 
 // Sends message 0xF to the object at self+0x18: word +8 = first, word +0xC = second.
-GT_FUNCTION(0x0888B640u, func_0888B640, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second)) {
+GT_FUNCTION(0x0888B640u, Class_08CC1B78_post_message_15, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second)) {
     GT_FRAME(0xB0u);
     put(game, frame.at(8u), first);
     put(game, frame.at(0xCu), second);
@@ -41,7 +41,7 @@ GT_FUNCTION(0x0888B640u, func_0888B640, Word, (Game &game, Ptr<Object_0888B1F8> 
 }
 
 // Sends message 0x17 to the object at self+0x18: word +0x10 = first, +8 = second, +0xC = third.
-GT_FUNCTION(0x0888B828u, func_0888B828, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x0888B828u, Class_08CC1B78_post_message_23, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second, u32 third)) {
     GT_FRAME(0xB0u);
     put(game, frame.at(0x10u), first);
     put(game, frame.at(8u), second);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x0888B828u, func_0888B828, Word, (Game &game, Ptr<Object_0888B1F8> 
 }
 
 // Sends message 0x16 to the object at self+0x18: word +8 = first, word +0xC = second.
-GT_FUNCTION(0x0888BAC0u, func_0888BAC0, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second)) {
+GT_FUNCTION(0x0888BAC0u, Class_08CC1B78_post_message_22, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second)) {
     GT_FRAME(0xB0u);
     put(game, frame.at(8u), first);
     put(game, frame.at(0xCu), second);
@@ -58,21 +58,21 @@ GT_FUNCTION(0x0888BAC0u, func_0888BAC0, Word, (Game &game, Ptr<Object_0888B1F8> 
 }
 
 // Sends message 0x20 to the object at self+0x18: word +8 = value.
-GT_FUNCTION(0x0888C0B8u, func_0888C0B8, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 value)) {
+GT_FUNCTION(0x0888C0B8u, Class_08CC1B78_post_message_32, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 value)) {
     GT_FRAME(0xB0u);
     put(game, frame.at(8u), value);
     return post_message(game, self, frame.at(0u), 0x20u);
 }
 
-// Looks up `key` with tag 0, then tag 0x26; on a found pair hands it to func_08935B10 and returns its result, else 0.
-GT_FUNCTION(0x08935B88u, func_08935B88, Word, (Game &game, u32 target, Ptr<Object_08838DA8_1> key)) {
+// Looks up `key` with tag 0, then tag 0x26; on a found pair hands it to dispatch_by_lookup_key and returns its result, else 0.
+GT_FUNCTION(0x08935B88u, find_key_and_dispatch, Word, (Game &game, u32 target, Ptr<Object_08838DA8_1> key)) {
     GT_FRAME(0x10u);
-    u64 found = func_089364AC(game, SpecDB_instance(game), key, 0u);
+    u64 found = find_value_in_slot(game, SpecDB_instance(game), key, 0u);
     if (found == ~u64{0}) {
-        found = func_089364AC(game, SpecDB_instance(game), key, 0x26u);
+        found = find_value_in_slot(game, SpecDB_instance(game), key, 0x26u);
         if (found == ~u64{0}) return 0u;
     }
-    return func_08935B10(game, target, key, static_cast<u32>(found), static_cast<u32>(found >> 32));
+    return dispatch_by_lookup_key(game, target, key, static_cast<u32>(found), static_cast<u32>(found >> 32));
 }
 
 // Builds a temporary object from `source`; the 64-bit answer of 0x08B1B668 for it becomes a new value that the holder `target` takes.
@@ -83,23 +83,23 @@ GT_FUNCTION(0x08A33BD4u, MTime_getBySecond, Word, (Game &game, u32 target, u32 s
     mTime_holder_from(game, &temporary, source);
     const Ptr<Object_08A33BD4_object> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
-    const u64 answer = func_08B1B668(game, address_of(object->f14));
+    const u64 answer = get_total_seconds(game, address_of(object->f14));
     // a1 is passed on as the destructor of the temporary left it.
     const u32 leftover = call_address(game, 0x08A5B9ECu, {address_of(temporary)}).a1;
-    func_08A83160(game, &value, leftover, static_cast<u32>(answer), static_cast<u32>(answer >> 32));
+    new_long_holder_from_words(game, &value, leftover, static_cast<u32>(answer), static_cast<u32>(answer >> 32));
     if (target != address_of(value)) gt_core_holder_reset(game, target, value);
     return gt_core_holder_destroy(game, &value);
 }
 
 // Stores in the holder `target` a new integer object: the signed byte at source+0x14 combined by 0x08B67720 with the number
 // that virtual +0x34 of the object *object_slot returns, truncated.
-GT_FUNCTION(0x08A9661Cu, func_08A9661C, Word, (Game &game, Ptr<Object_08A9661C> source, u32 target, u32, Ptr<Object_08A9661C_3> object_slot)) {
+GT_FUNCTION(0x08A9661Cu, raise_byte_to_power, Word, (Game &game, Ptr<Object_08A9661C> source, u32 target, u32, Ptr<Object_08A9661C_3> object_slot)) {
     GT_FRAME(0x30u);
     const float number = static_cast<float>(source->f14);
     const u32 object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const s32 factor = signed_of(call_virtual(game, object, 0x34u, {object}).v0);
-    const float answer = func_08B67720(game, number, static_cast<float>(factor));
+    const float answer = raise_to_power_checked(game, number, static_cast<float>(factor));
     GT_LOCAL(u32, value, 0u);
     adhoc_new_integer_object(game, address_of(value), truncated_word(answer));
     if (target != address_of(value)) gt_core_holder_reset(game, target, value);
@@ -107,11 +107,11 @@ GT_FUNCTION(0x08A9661Cu, func_08A9661C, Word, (Game &game, Ptr<Object_08A9661C> 
 }
 
 // Marks `item` (bit 0x4000 of +0xE2) and puts its index in `list` at the head of `link`, counting it; returns `link`.
-// An item already marked goes to func_08B02FA4 instead.
-GT_FUNCTION(0x08B02FD4u, func_08B02FD4, Word, (Game &game, Ptr<Object_08AFD994_1> list, Ptr<Object_08B02F64_4> link, Ptr<Object_08AFD524> other, Ptr<Object_08AFD524> item)) {
+// An item already marked goes to merge_chains_of_two_objects instead.
+GT_FUNCTION(0x08B02FD4u, add_item_to_chain, Word, (Game &game, Ptr<Object_08AFD994_1> list, Ptr<Object_08B02F64_4> link, Ptr<Object_08AFD524> other, Ptr<Object_08AFD524> item)) {
     if (link == 0u) return link;
     const u32 flags = item->fE2;
-    if ((flags & 0x4000u) != 0u) return func_08B02FA4(game, list, other, item, item, link, flags | 0x4000u, other, list);
+    if ((flags & 0x4000u) != 0u) return merge_chains_of_two_objects(game, list, other, item, item, link, flags | 0x4000u, other, list);
     const u32 inherited = other->fEA;
     item->fE2 = flags | 0x4000u;
     item->fEA = inherited;

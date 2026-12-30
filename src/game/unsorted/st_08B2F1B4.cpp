@@ -28,7 +28,7 @@ using namespace structured;
 using namespace st_08B2F1B4;
 
 // Passes the value at +0 of the object to platform::free_memory_block when it is positive, then clears it.
-GT_FUNCTION(0x08B2F1B4u, func_08B2F1B4, Void, (Game &game, Ptr<Object_08B2F1B4> object)) {
+GT_FUNCTION(0x08B2F1B4u, free_memory_block_2, Void, (Game &game, Ptr<Object_08B2F1B4> object)) {
     GT_FRAME(0x10u);
     const u32 count = object->f0;
     if (signed_of(count) > 0) {
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B2F1B4u, func_08B2F1B4, Void, (Game &game, Ptr<Object_08B2F1B4> 
 }
 
 // Constructor of the object in a0: vtable, cleared fields and tables, a 0x4C00 block at +0x964C. It becomes the global at 0x08D69160.
-GT_FUNCTION(0x08B2F31Cu, func_08B2F31C, Void, (Game &game, Ptr<Object_08B2F1EC> self)) {
+GT_FUNCTION(0x08B2F31Cu, Class_08CDA720_construct_2, Void, (Game &game, Ptr<Object_08B2F1EC> self)) {
     GT_FRAME(0x10u);
     const u32 high_fields = self + 0x10000u;
     self->f0 = methods_08CDA720;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B2F31Cu, func_08B2F31C, Void, (Game &game, Ptr<Object_08B2F1EC> 
     self->f12A8 = 0xFFFFFFFFu;
     put(game, high_fields - 0x69C8u, 0xFFFFFFFFu);
     put8(game, high_fields - 0x69B8u, 0u);
-    const u32 block = func_08B2F17C(game, 0x4C00u, 0u);
+    const u32 block = allocate_memory_block(game, 0x4C00u, 0u);
     put(game, high_fields - 0x69B4u, block);
     gt_libc_memset(game, address_of(self->f1C), 0u, 0x80u);
     gt_libc_memset(game, address_of(self->fB0), 0u, 0x848u);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B2F468u, func_08B2F468, Void, (Game &game, Ptr<Object_08B2F44C> 
     gt_libc_memset(game, self + 0x928u, 0u, 0x980u);
     gt_libc_memset(game, self + 0x12B8u, 0u, 0x8300u);
     gt_libc_memset(game, self + 0x95B8u, 0u, 0x80u);
-    func_08B2F44C(game, self);
+    reset_matching_key(game, self);
     const Ptr<Object_08B2F44C_base> high_fields = address_of(self->f10000);
     put8(game, high_fields - 0x69B8u, 0u);
     put(game, high_fields - 0x69C0u, 0u);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B2F468u, func_08B2F468, Void, (Game &game, Ptr<Object_08B2F44C> 
 }
 
 // Sets the entry count (a1) of the object in a0: 1 to 5 clears the table at +0xB0 and stores it. Returns 0 for 6 or more, else 1.
-GT_FUNCTION(0x08B2F550u, func_08B2F550, Word, (Game &game, Ptr<Object_08B2F44C> self, u32 count)) {
+GT_FUNCTION(0x08B2F550u, set_entry_count, Word, (Game &game, Ptr<Object_08B2F44C> self, u32 count)) {
     GT_FRAME(0x10u);
     if (signed_of(count) <= 0) {
         return 1u;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08B2F550u, func_08B2F550, Word, (Game &game, Ptr<Object_08B2F44C> 
 
 // Lists the keys of the source of object a0 into the 0x98-byte records at a1 (at most a2); wants_names_word asks for names, t0 drops keys
 // missing from the object's 16-entry table. Returns the number of records, or -1 on failure or when the limit is reached.
-GT_FUNCTION(0x08B2FC48u, func_08B2FC48, Word, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2FC48_1> records, u32 limit, u32 wants_names_word, u32 only_known_word)) {
+GT_FUNCTION(0x08B2FC48u, get_member_list, Word, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2FC48_1> records, u32 limit, u32 wants_names_word, u32 only_known_word)) {
     const u32 wants_names = wants_names_word & 0xFFu;
     const u32 only_known = only_known_word & 0xFFu;
     GT_FRAME(0x180u);
@@ -180,15 +180,15 @@ GT_FUNCTION(0x08B2FEB4u, func_08B2FEB4, Word, (Game &game, Ptr<Object_08B2F1EC> 
         g_08D69160 = 0u;
         const u32 heap = func_08B35214(game);
         gt_libc_page_heap_heap_lock(game, heap);
-        func_08B2F1B4(game, address_of(self->f964C));
-        func_08B35238(game, 0u);
+        free_memory_block_2(game, address_of(self->f964C));
+        clear_reserved_region(game, 0u);
         gt_libc_page_heap_heap_unlock(game, heap);
     }
     return LightMutex_delete_mutex(game, self + 0x8FCu);
 }
 
 // Passes the value at +0 of the object to platform::free_memory_block when it is positive, then clears it.
-GT_FUNCTION(0x08B31918u, func_08B31918, Void, (Game &game, Ptr<Object_08B31918> object)) {
+GT_FUNCTION(0x08B31918u, free_memory_block_3, Void, (Game &game, Ptr<Object_08B31918> object)) {
     GT_FRAME(0x10u);
     const u32 count = object->f0;
     if (signed_of(count) > 0) {
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08B31918u, func_08B31918, Void, (Game &game, Ptr<Object_08B31918> 
 
 // When the virtuals +0x64 and +0x10 of the object (a0) both agree, fetches 16 bytes with platform::net_apctl_get_info(8) and copies them to a1
 // if the size in a2 is at least 16. Returns 1 when copied, else 0.
-GT_FUNCTION(0x08B31B3Cu, func_08B31B3C, Word, (Game &game, Ptr<Object_08B31950> object, u32 destination, u32 size)) {
+GT_FUNCTION(0x08B31B3Cu, Class_08CDA730_get_ip_address, Word, (Game &game, Ptr<Object_08B31950> object, u32 destination, u32 size)) {
     GT_FRAME(0x90u);
     if (call_virtual(game, object, 0x64u, {object, destination, size}).v0 == 0u ||
         call_virtual(game, object, 0x10u, {object}).v0 == 0u ||
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08B31B3Cu, func_08B31B3C, Word, (Game &game, Ptr<Object_08B31950> 
 
 // When the virtuals +0x64 and +0x10 of the object (a0) both agree, selector a1 (1 or 2) fetches block 0xB or 0xC with
 // platform::net_apctl_get_info and copies its 16 bytes to a2. Returns 1 when copied, else 0.
-GT_FUNCTION(0x08B31E80u, func_08B31E80, Word, (Game &game, Ptr<Object_08B31950> object, u32 selector, u32 destination)) {
+GT_FUNCTION(0x08B31E80u, Class_08CDA730_get_dns_address, Word, (Game &game, Ptr<Object_08B31950> object, u32 selector, u32 destination)) {
     GT_FRAME(0x90u);
     if (call_virtual(game, object, 0x64u, {object, selector, destination}).v0 == 0u ||
         call_virtual(game, object, 0x10u, {object, selector, 0u}).v0 == 0u ||
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08B31E80u, func_08B31E80, Word, (Game &game, Ptr<Object_08B31950> 
 }
 
 // Runs platform::net_init once, remembered in the byte at 0x08D6916C. Returns 1 when done (now or before), 0 when the call failed.
-GT_FUNCTION(0x08B321C8u, func_08B321C8, Word, (Game &game)) {
+GT_FUNCTION(0x08B321C8u, init_network_once, Word, (Game &game)) {
     GT_FRAME(0x10u);
     if (g_08D6916C == 0u) {
         if (platform::net_init(game, 0x40000u, 0x11u, 0u, 0x11u, 0u) < 0) {
@@ -245,15 +245,15 @@ GT_FUNCTION(0x08B321C8u, func_08B321C8, Word, (Game &game)) {
 
 // Unless the byte at 0x08D6916C is already set, runs 0x08B321C8(a0) between calls on the globals at 0x08D69124 and
 // 0x08D69110. Returns 1 when set or successful, else 0.
-GT_FUNCTION(0x08B32228u, func_08B32228, Word, (Game &game, Ptr<Object_08B31950> value)) {
+GT_FUNCTION(0x08B32228u, Class_08CDA730_initialize_network_once, Word, (Game &game, Ptr<Object_08B31950> value)) {
     GT_FRAME(0x10u);
     if (g_08D6916C != 0u) return 1u;
-    func_08B2EEB8(game, &g_08D69124);
-    if (func_08B321C8(game) != 0u) {
-        func_08B2EEB8(game, &g_08D69110);
+    step_module_load(game, &g_08D69124);
+    if (init_network_once(game) != 0u) {
+        step_module_load(game, &g_08D69110);
         return 1u;
     }
-    func_08B2EE2C(game, &g_08D69124);
+    unload_module_2(game, &g_08D69124);
     return 0u;
 }
 

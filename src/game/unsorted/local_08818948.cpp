@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32
 // through 0x08AB9194 / 0x08AB9194 / 0x08AB9118.
 GT_FUNCTION(0x08A24C50u, func_08A24C50, Void, (Game &game, Ptr<Object_08A237A8> self)) {
     GT_FRAME(0x20u);
-    func_08A237A8(game, self);
+    free_buffer_3(game, self);
     own_release_block(game, self->f68.f0, frame.at(1u));
     own_release_block(game, self->f64.f0, frame.at(0u));
     Class_08CD5F28_destroy(game, address_of(self->f34));
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A96560u, func_08A96560, Word, (Game &game, Ptr<Object_08A737EC> 
 // 0x08A9FDA0 (a0 = object, a1 = an optional argument): a null argument comes from the word at +4 of the holder at
 // 0x08CF6FDC; 0x08B85EB8(sp + 4, argument, sp + 1) builds a record, 0x08A6D2D4(sp + 8, sp + 4) copies it,
 // 0x08A76ABC(a0, sp + 8) assigns it, 0x08A5B9EC(sp + 8) releases it and the block at sp + 4 is released. v0 = a0.
-GT_FUNCTION(0x08A9FDA0u, func_08A9FDA0, Word, (Game &game, u32 self, u32 argument_value)) {
+GT_FUNCTION(0x08A9FDA0u, assign_string_or_default_2, Word, (Game &game, u32 self, u32 argument_value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

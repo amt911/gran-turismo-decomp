@@ -16,7 +16,7 @@ GT_FUNCTION(0x08B56FD0u, func_08B56FD0, Void, (Game &)) {
 
 // 0x08B56FD8 (a0 = a 4x4 float matrix, with the rows at +0, +4 ... +0x2C): copies twelve of its floats into a frame
 // block with the constant at 0x08CB61C0 and three zeroed words, then calls 0x08B566BC with that block and a1..a3.
-GT_FUNCTION(0x08B56FD8u, func_08B56FD8, Word, (Game &game, Ptr<Object_08B56FD8> mat)) {
+GT_FUNCTION(0x08B56FD8u, multiply_transposed_matrix, Word, (Game &game, Ptr<Object_08B56FD8> mat)) {
     GT_FRAME(0x50u);
     const u32 sp = frame.at(0);
     const float m00 = mat->f0;

@@ -14,19 +14,19 @@ namespace gt::game {
 using namespace structured;
 
 // Updates the counter block of this+0x182C: when func_08B1A844() is non-zero the counter this[0x1858] is cleared and
-// func_08B34CA0 runs; otherwise a non-zero counter is decremented and func_08B34C1C runs. Then tail-calls RecursiveLock_release(block).
-GT_FUNCTION(0x08B18088u, func_08B18088, Word, (Game &game, Ptr<Object_08B18088> self)) {
+// move_pending_nodes_to_list runs; otherwise a non-zero counter is decremented and pulse_first_waiter runs. Then tail-calls RecursiveLock_release(block).
+GT_FUNCTION(0x08B18088u, update_counter_and_wake_waiters, Word, (Game &game, Ptr<Object_08B18088> self)) {
     const Ptr<Object_08ACD404_1> block = address_of(self->f182C);
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, block);
     if (func_08B1A844(game) != 0u) {
         self->f182C.f2C.f0 = 0u;
-        func_08B34CA0(game, block);
+        move_pending_nodes_to_list(game, block);
     } else {
         const u32 count = self->f182C.f2C.f0;
         if (count != 0u) {
             self->f182C.f2C.f0 = count - 1u;
-            func_08B34C1C(game, block);
+            pulse_first_waiter(game, block);
         }
     }
     frame.close();
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B18088u, func_08B18088, Word, (Game &game, Ptr<Object_08B18088> 
 
 // Maps a status code (signed) to a class: 4 for 0x80020321; 0xA for 0x80020193, 0x80020320, 0x80020323 or 0x80020324;
 // 2 for 0x80020325; 0x15 otherwise. a1 is left as 0x80020000, and v0 and v1 both hold the class.
-GT_FUNCTION(0x08B1830Cu, func_08B1830C, Word, (Game &, u32 code)) {
+GT_FUNCTION(0x08B1830Cu, classify_status_code, Word, (Game &, u32 code)) {
     u32 result = 0x15u;
     if (code == 0x80020321u) {
         result = 4u;
@@ -51,23 +51,23 @@ GT_FUNCTION(0x08B1830Cu, func_08B1830C, Word, (Game &, u32 code)) {
     return result;
 }
 
-// Tail-calls func_08B187E4 with (1, 0xFFFF).
+// Tail-calls init_or_destroy_static_array with (1, 0xFFFF).
 GT_FUNCTION(0x08B18898u, func_08B18898, Word, (Game &game)) {
-    return func_08B187E4(game, 1u, 0xFFFFu);
+    return init_or_destroy_static_array(game, 1u, 0xFFFFu);
 }
 
-// Tail-calls func_08B187E4 with (0, 0xFFFF).
+// Tail-calls init_or_destroy_static_array with (0, 0xFFFF).
 GT_FUNCTION(0x08B188A4u, func_08B188A4, Word, (Game &game)) {
-    return func_08B187E4(game, 0u, 0xFFFFu);
+    return init_or_destroy_static_array(game, 0u, 0xFFFFu);
 }
 
-// Tail-calls func_08B188D4 with (1, 0xFFFF).
+// Tail-calls register_name_tables with (1, 0xFFFF).
 GT_FUNCTION(0x08B18998u, func_08B18998, Void, (Game &game)) {
-    func_08B188D4(game, 1u, 0xFFFFu);
+    register_name_tables(game, 1u, 0xFFFFu);
 }
 
 // Parses the signed decimal digits in [start, end) into a number: value = value * 10 + (digit - '0') for each byte.
-GT_FUNCTION(0x08B18B98u, func_08B18B98, Word, (Game &game, Ptr<s8> start, Ptr<Object_08B18B98_1> end)) {
+GT_FUNCTION(0x08B18B98u, parse_decimal_digits, Word, (Game &game, Ptr<s8> start, Ptr<Object_08B18B98_1> end)) {
     u32 value = 0u;
     for (u32 cursor = start; cursor != end; ++cursor) {
         value = value * 10u + static_cast<u32>(*Ptr<s8>{cursor}) - 0x30u;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08B18DC4u, func_08B18DC4, Void, (Game &game, Ptr<Object_08B18DC4> 
 }
 
 // Appends node (next at +0) to the global list at 0x08D688EC and returns the new count in v0.
-GT_FUNCTION(0x08B18E40u, func_08B18E40, Void, (Game &game, Ptr<Object_08B18E40> node)) {
+GT_FUNCTION(0x08B18E40u, append_to_global_list_2, Void, (Game &game, Ptr<Object_08B18E40> node)) {
     const Ptr<Object_08B18E40_list> list = &g_08D688EC;
     const Ptr<Object_08B18E40> tail = list->f4;
     list->f4 = node;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B18E40u, func_08B18E40, Void, (Game &game, Ptr<Object_08B18E40> 
 }
 
 // Walks the list at 0x08D688FC (next at +4) and returns the first node whose virtual +0x14 returns key, or 0.
-GT_FUNCTION(0x08B18F18u, func_08B18F18, Word, (Game &game, u32 key)) {
+GT_FUNCTION(0x08B18F18u, find_node_by_id, Word, (Game &game, u32 key)) {
     GT_FRAME(0x10u);
     for (Ptr<Object_08B19244_1> node = g_08D688FC->f0; node != 0u; node = node->f4) {
         const u32 id = call_virtual(game, node, 0x14u, {node}).v0;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B18F18u, func_08B18F18, Word, (Game &game, u32 key)) {
 
 // Walks the list at 0x08D688FC (next at +4, payload at +8) and returns the first node whose payload compares equal to key
 // (guest::strcmp returns 0), or 0 when the list ends.
-GT_FUNCTION(0x08B18FA8u, func_08B18FA8, Word, (Game &game, Ptr<u8> key)) {
+GT_FUNCTION(0x08B18FA8u, find_node_by_name, Word, (Game &game, Ptr<u8> key)) {
     GT_FRAME(0x10u);
     for (Ptr<Object_08B18FA8_result> node = g_08D688FC->f0; node != 0u; node = node->f4) {
         if (gt_libc_strcmp(game, node->f8, key) == 0u) {
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B18FA8u, func_08B18FA8, Word, (Game &game, Ptr<u8> key)) {
 }
 
 // Calls func_08B19354 on the pointer stored at *slot and returns its result when non-zero, otherwise 0.
-GT_FUNCTION(0x08B1935Cu, func_08B1935C, Word, (Game &game, Ptr<Object_08B1935C> slot, Ptr<u8> name)) {
+GT_FUNCTION(0x08B1935Cu, find_in_held_scope, Word, (Game &game, Ptr<Object_08B1935C> slot, Ptr<u8> name)) {
     Ptr<Object_08B1928C_result> result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_08B1928C> object = slot->f0;
@@ -135,9 +135,9 @@ GT_FUNCTION(0x08B1935Cu, func_08B1935C, Word, (Game &game, Ptr<Object_08B1935C> 
     return 0u;
 }
 
-// Tail-calls func_08B19A8C with (1, 0xFFFF).
+// Tail-calls register_static_objects with (1, 0xFFFF).
 GT_FUNCTION(0x08B19DBCu, func_08B19DBC, Word, (Game &game)) {
-    return func_08B19A8C(game, 1u, 0xFFFFu);
+    return register_static_objects(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

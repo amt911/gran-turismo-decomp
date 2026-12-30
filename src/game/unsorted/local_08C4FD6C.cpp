@@ -23,7 +23,7 @@ static u32 scaled_count(float scale, u32 count) {
 
 // Walks the ring (object, count, source, visitor, bounds {limit, span}): positions at or past `limit` are moved up
 // by `span` for both the index and the value passed to visitor(object, position, target).
-GT_FUNCTION(0x08C4FD6Cu, func_08C4FD6C, Void, (Game &game, Ptr<u8> object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor, Ptr<Object_08C4FD6C_4> bounds)) {
+GT_FUNCTION(0x08C4FD6Cu, shuffle_ring_elements, Void, (Game &game, Ptr<u8> object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor, Ptr<Object_08C4FD6C_4> bounds)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08C4FD6Cu, func_08C4FD6C, Void, (Game &game, Ptr<u8> object, u32 c
     u32 wrapped_index = rounds + span;
     for (u32 round = 0u; round != rounds; ++round) {
         const u32 position = index < limit ? index : wrapped_index;
-        const float scale = func_08B1EF70(game, source);
+        const float scale = get_random_unit_float(game, source);
         const u32 chosen = scaled_count(scale, index + 1u);
         wrapped_index -= 1u;
         index -= 1u;

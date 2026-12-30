@@ -16,7 +16,7 @@ namespace {
 // Quad from (x0, y0) to (x1, y1): textured with the four texture coordinates at `uv`, or flat when `uv` is zero.
 static void draw_layout_quad(Game &game, u32 self, u32 uv, float x0, float y0, float x1, float y1) {
     if (uv != 0u) {
-        func_08A50CF4(game, self, x0, y0, x1, y1, float_at(game, uv + 0xCu), float_at(game, uv + 8u), float_at(game, uv + 4u),
+        draw_sprite_quad_3(game, self, x0, y0, x1, y1, float_at(game, uv + 0xCu), float_at(game, uv + 8u), float_at(game, uv + 4u),
                       float_at(game, uv));
     } else {
         func_08A50EA8(game, self, x0, y0, x1, y1);
@@ -75,7 +75,7 @@ static void draw_layout_entry(Game &game, u32 self, u32 uv, u32 slots, float x0,
 
 // The sprite-list update of the layout object at self: scroll / draw are masked flag bytes, +0x58's 0x300 field picks the
 // scroll handling, and the entries at +0x98 (count at +0x9C) are drawn with a scroll offset carried in +0x28 / +0x2C.
-GT_FUNCTION(0x08A4E6F4u, func_08A4E6F4, Void, (Game &game, Ptr<Object_08A4CDD8> self, u32 scroll, u32 draw)) {
+GT_FUNCTION(0x08A4E6F4u, update_and_draw_sprites, Void, (Game &game, Ptr<Object_08A4CDD8> self, u32 scroll, u32 draw)) {
     constexpr float texel_scale = 0.6363636f;
     const u32 scroll_flag = scroll & 0xFFu;
     const u32 draw_flag = draw & 0xFFu;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A4E6F4u, func_08A4E6F4, Void, (Game &game, Ptr<Object_08A4CDD8> 
                 const float line = self->f68 + 14.0f;
                 const float scale_y = self->f24;
                 self->f28 = 0.0f;
-                func_08A4CF24(game, self, psp_mul(line, scale_y));
+                advance_y_position(game, self, psp_mul(line, scale_y));
             }
         }
     } else {
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A4E6F4u, func_08A4E6F4, Void, (Game &game, Ptr<Object_08A4CDD8> 
                 const u32 kind = entry->fC;
                 put16(game, frame.at(0xCu), kind);
                 if (kind == 2u && self->fA4 != 0u) {
-                    const Ptr<Object_08A4E6F4_info> info = func_08A4DC8C(game, self->fA4, u16_at(game, frame.at(0x8u)));
+                    const Ptr<Object_08A4E6F4_info> info = find_record_by_key(game, self->fA4, u16_at(game, frame.at(0x8u)));
                     const Ptr<Object_08A4E6F4_placed> placed = self->f98 + offset;  // read again after the call
                     const float centre_x = shift_x + placed->f0;
                     const float centre_y = shift_y + placed->f4;
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A4E6F4u, func_08A4E6F4, Void, (Game &game, Ptr<Object_08A4CDD8> 
                         draw_layout_entry(game, self, frame.at(0x10u), frame.at(0x48u), centre_x, centre_y, far_x, far_y);
                     }
                 } else {
-                    func_08A50634(game, sprite_table, frame.at(0x8u), &local_0, &local_4);
+                    get_size_bytes(game, sprite_table, frame.at(0x8u), &local_0, &local_4);
                     const Ptr<Object_08A4E6F4_placed_v2> placed = self->f98 + offset;
                     const float centre_x = shift_x + placed->f0;
                     const float centre_y = shift_y + placed->f4;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08A4E6F4u, func_08A4E6F4, Void, (Game &game, Ptr<Object_08A4CDD8> 
                     const float far_x = centre_x + extent_x;
                     const float far_y = centre_y + psp_mul(self->f24, 14.0f);
                     if (in_view(centre_x, centre_y, far_x, far_y)) {
-                        func_08A50AC0(game, self, sprite_table, frame.at(0x8u));
+                        update_glyph_palettes(game, self, sprite_table, frame.at(0x8u));
                         draw_layout_entry(game, self, 0u, frame.at(0x38u), centre_x, centre_y, far_x, far_y);
                     }
                 }

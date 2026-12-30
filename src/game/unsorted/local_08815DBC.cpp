@@ -29,7 +29,7 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, Ptr<Object_0880DBCC> s, Ptr<Object_0880F6B0_1> p)) {
+GT_FUNCTION(0x08815DBCu, update_race_display, Void, (Game &game, Ptr<Object_0880DBCC> s, Ptr<Object_0880F6B0_1> p)) {
     constexpr u32 kNameThrottleZero = text_08C98778;
     constexpr u32 kNameThrottleSet = text_08C98C48;
     constexpr u32 kLookupName = text_08C98878;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, Ptr<Object_0880DBCC> 
 
     // The throttle.
     for (u32 offset = 0xD0u; offset <= 0xD8u; offset += 4u) {
-        func_08810010(game, s, word(game, s + offset), p->f8C);
+        update_number_digits(game, s, word(game, s + offset), p->f8C);
     }
     const s32 throttle = static_cast<s32>(p->f8C);
     const s32 difference = static_cast<s32>(s->f26C - static_cast<u32>(throttle));
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, Ptr<Object_0880DBCC> 
         s->f26C = p->f8C;
         if (static_cast<s32>(p->fA8) > 0) {
             const u32 name = p->f8C == 0u ? kNameThrottleZero : kNameThrottleSet;
-            func_08ABC4C4(game, name, 0x7FFFFFFFu, 0.0f, 1.0f, float(s->f2D4));
+            play_sound_by_key(game, name, 0x7FFFFFFFu, 0.0f, 1.0f, float(s->f2D4));
         }
     }
 
@@ -90,13 +90,13 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, Ptr<Object_0880DBCC> 
         if (target <= 0) {
             s->f274 = static_cast<u32>(target);
         } else {
-            for (s32 index = 0; index != target; ++index) func_0880DC94(game, s, static_cast<u32>(index));
+            for (s32 index = 0; index != target; ++index) hide_indexed_widget_group(game, s, static_cast<u32>(index));
             s->f274 = static_cast<u32>(target);
         }
     } else if (target < current && target < 10) {
         s32 index = 9;
         do {
-            func_0880DBCC(game, s, static_cast<u32>(index % 10));
+            show_indexed_widget_pair(game, s, static_cast<u32>(index % 10));
             --index;
         } while (index >= target);
         s->f274 = static_cast<u32>(target);
@@ -110,17 +110,17 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, Ptr<Object_0880DBCC> 
     const u32 level = p->f110;
     const Ptr<Object_08815DBC_layer_b> layer_b = pointer_cast<Object_08815DBC_layer_b>(s->f23C);
     if (mode_flag != 0 && static_cast<s32>(level) <= 0) {
-        func_08812198(game, s, s->f60, 0xFFFFFFFFu, pointer_cast<Object_08811684_3>(layer_b));
+        draw_number_digits(game, s, s->f60, 0xFFFFFFFFu, pointer_cast<Object_08811684_3>(layer_b));
     } else if (clipped) {
-        func_08812198(game, s, s->f60, static_cast<u32>(flag_a), s->f23C + 0x60u);
+        draw_number_digits(game, s, s->f60, static_cast<u32>(flag_a), s->f23C + 0x60u);
     } else {
-        func_08812198(game, s, s->f60, static_cast<u32>(flag_a), s->f23C);
+        draw_number_digits(game, s, s->f60, static_cast<u32>(flag_a), s->f23C);
     }
     const u32 second = p->f9C;
     if (static_cast<s32>(second) > 0) {
-        func_08812198(game, s, s->f5C, second, s->f23C + 0x60u);
+        draw_number_digits(game, s, s->f5C, second, s->f23C + 0x60u);
     } else {
-        func_08812198(game, s, s->f5C, second, s->f23C);
+        draw_number_digits(game, s, s->f5C, second, s->f23C);
     }
 
     const u32 flag_byte = p->f108;
@@ -132,16 +132,16 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, Ptr<Object_0880DBCC> 
             s->fD = static_cast<u8>(flag_byte);
             return;
         }
-        func_088103DC(game, s, s->f8C, static_cast<u32>(new_level), 0u, 1u);
+        update_count_and_limit_digits(game, s, s->f8C, static_cast<u32>(new_level), 0u, 1u);
         const u32 previous = s->f2A0;
         s->f2A4 = previous;
-        func_08810FAC(game, s, s->f6C, previous, p->f9C, p->f110, 2u);
+        draw_number_and_count(game, s, s->f6C, previous, p->f9C, p->f110, 2u);
         const u32 older = s->f29C;
         s->f2A0 = older;
-        func_08810FAC(game, s, s->f68, older, p->f9C, p->f110, 1u);
+        draw_number_and_count(game, s, s->f68, older, p->f9C, p->f110, 1u);
         const u32 newest = p->f98;
         s->f29C = newest;
-        func_08810FAC(game, s, s->f64, newest, p->f9C, p->f110, 0u);
+        draw_number_and_count(game, s, s->f64, newest, p->f9C, p->f110, 0u);
         const u32 dictionary = s->f88;
         s->f20 += p->f98;
         GT_LOCAL(Object_08A69B3C, name_ref, 0u);
@@ -154,12 +154,12 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, Ptr<Object_0880DBCC> 
         Symbol_release(game, &name_ref.f0);
         if (found != 0u) {
             if (static_cast<s32>(p->f110) > 0)
-                func_08812198(game, s, found, s->f20, s->f23C);
+                draw_number_digits(game, s, found, s->f20, s->f23C);
             else
-                func_08812198(game, s, found, 0xFFFFFFFFu, s->f23C);
+                draw_number_digits(game, s, found, 0xFFFFFFFFu, s->f23C);
         }
     } else {
-        func_088103DC(game, s, s->f90, p->fA4, p->fA0, 0u);
+        update_count_and_limit_digits(game, s, s->f90, p->fA4, p->fA0, 0u);
         const s32 stored_level = s->fC;
         const s32 new_level = static_cast<s32>(p->f110);
         if (stored_level == new_level) {
@@ -170,9 +170,9 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, Ptr<Object_0880DBCC> 
                 return;
             }
         }
-        func_08810FAC(game, s, s->f6C, 0u, 0u, 0u, 2u);
-        func_08810FAC(game, s, s->f68, 0u, 0u, 0u, 1u);
-        func_08810FAC(game, s, s->f64, 0u, 0u, 0u, 0u);
+        draw_number_and_count(game, s, s->f6C, 0u, 0u, 0u, 2u);
+        draw_number_and_count(game, s, s->f68, 0u, 0u, 0u, 1u);
+        draw_number_and_count(game, s, s->f64, 0u, 0u, 0u, 0u);
     }
     s->fC = static_cast<u8>(p->f110);
     s->fD = static_cast<u8>(p->f108);

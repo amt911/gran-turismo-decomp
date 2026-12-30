@@ -99,7 +99,7 @@ GT_FUNCTION(0x0880B720u, mSceneFace_enlist_at_end, Word, (Game &game)) {
 }
 
 // Calls 0x088693C4 on the member at object+0x30 with the low byte of `flag`, holding the object's lock (at its start).
-GT_FUNCTION(0x0880BBF4u, func_0880BBF4, Void, (Game &game, Ptr<Object_0880BBF4> object, u32 flag_word)) {
+GT_FUNCTION(0x0880BBF4u, set_clear_color_buffer, Void, (Game &game, Ptr<Object_0880BBF4> object, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x10u);

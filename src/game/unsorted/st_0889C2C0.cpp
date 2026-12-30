@@ -28,7 +28,7 @@ using namespace structured;
 // Builds a 0xBA0-byte object into the shared pointer at out, from host, block_a, block_b, a flag byte and user, then
 // creates its named sub-objects (kinds 4/5, 6/7, 10 and, if host's virtual +0xFC says so, 3).
 // When the control block cannot be allocated, the new object is destroyed first.
-GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, Ptr<Object_08899E34> out, u32 host, Ptr<Object_0889C2C0_2> block_a, Ptr<Object_0889C2C0_2> block_b, u32 option, Ptr<Object_0889C2C0_5> user)) {
+GT_FUNCTION(0x0889C2C0u, create_object_and_load_resources, Void, (Game &game, Ptr<Object_08899E34> out, u32 host, Ptr<Object_0889C2C0_2> block_a, Ptr<Object_0889C2C0_2> block_b, u32 option, Ptr<Object_0889C2C0_5> user)) {
     const u32 flag = option & 0xFFu;
     GT_FRAME(0x80u);
     GT_LOCAL(Object_0890A78C_5, local_4, 4u);
@@ -64,51 +64,51 @@ GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, Ptr<Object_08899E34> 
         func_08BAC238(game, object->f8E0.f0, object->f8E0.f4);
         const u32 memory = object->f8E0.f0;
         if (memory != 0u) gt_libc_free(game, memory);
-        func_08909D98(game, address_of(object->f60));
+        release_resources_2(game, address_of(object->f60));
         release_block(game, word(game, object + 0x5Cu));
         for (u32 entry_offset = 0x48u; entry_offset >= 0x38u; entry_offset -= 0x10u) {
-            func_08909D98(game, object + entry_offset);
+            release_resources_2(game, object + entry_offset);
         }
-        func_08909D98(game, address_of(object->f28));
+        release_resources_2(game, address_of(object->f28));
         for (const u32 offset : {0x24u, 0x1Cu, 0x14u, 0xCu, 4u}) release_block(game, word(game, object + offset));
         operator_delete(game, object);
     }
-    func_08B8E380(game, out + 4u, object, object);
+    ignore_variadic_arguments(game, out + 4u, object, object);
 
     const u32 name_owner = call_virtual(game, host, 0x104u, {host}).v0;
-    func_088A0DD4(game, flag == 0u ? 4u : 5u, 0u, name_owner, address_of(buffer), 0x20u);
+    format_value_by_index(game, flag == 0u ? 4u : 5u, 0u, name_owner, address_of(buffer), 0x20u);
     Ptr<Object_088737EC> made = out->f0;
     Ptr<Object_08BACAE8> block = out->f4;
     put(game, frame.at(0x1Cu), made);
     put(game, frame.at(0x20u), block);
     retain_block(game, block);
-    func_0890A188(game, made + 0x20u, block_a, address_of(buffer), text_08CA08BC, 0u, user, frame.at(0x1Cu));
+    start_cached_resource_load(game, made + 0x20u, block_a, address_of(buffer), text_08CA08BC, 0u, user, frame.at(0x1Cu));
     release_block(game, word(game, frame.at(0x20u)));
 
-    func_088A0DD4(game, flag == 0u ? 6u : 7u, 0u, name_owner, address_of(buffer), 0x20u);
+    format_value_by_index(game, flag == 0u ? 6u : 7u, 0u, name_owner, address_of(buffer), 0x20u);
     made = out->f0;
     block = out->f4;
     local_14.f0 = made;
     local_14.f4 = block;
     retain_block(game, block);
-    func_0890A78C(game, made + 0x28u, block_a, address_of(buffer), 0u, user, &local_14);
+    start_resource_load(game, made + 0x28u, block_a, address_of(buffer), 0u, user, &local_14);
     release_block(game, local_14.f4);
 
-    func_088A0DD4(game, 0xAu, 0u, name_owner, address_of(buffer), 0x20u);
+    format_value_by_index(game, 0xAu, 0u, name_owner, address_of(buffer), 0x20u);
     const u32 target = out->f0 + 0x58u;
     local_C.f0 = 0u;
     local_C.f4 = 0u;
-    func_08BAC9EC(game, target, block_a, address_of(buffer), text_08CA08C4, user, 0x08BAC228u, 0x10u, &local_C);
+    queue_load_job_with_callback(game, target, block_a, address_of(buffer), text_08CA08C4, user, 0x08BAC228u, 0x10u, &local_C);
     release_block(game, local_C.f4);
 
     if (call_virtual(game, host, 0xFCu, {host}).v0 == 0u) return;
-    func_088A0DD4(game, 3u, 0u, name_owner, address_of(buffer), 0x20u);
+    format_value_by_index(game, 3u, 0u, name_owner, address_of(buffer), 0x20u);
     made = out->f0;
     block = out->f4;
     local_4.f4 = block;
     local_4.f0 = made;
     retain_block(game, block);
-    func_0890A78C(game, made + 0x60u, block_b, address_of(buffer), 0u, user, &local_4);
+    start_resource_load(game, made + 0x60u, block_b, address_of(buffer), 0u, user, &local_4);
     release_block(game, local_4.f4);
 }
 

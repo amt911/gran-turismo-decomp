@@ -17,7 +17,7 @@ namespace {
 
 // --- two stack-built pieces handed to a setter (2 addresses) -------------------------------------------------
 // a0 = the output holder. `first(a0 = sp)` and mGameInputButton_new_object_2(a0 = sp+4) build two handles (each checked against an
-// "empty" string), then func_08B21858 copies what the second holds (+0x14) from the first's name (+0x18), the
+// "empty" string), then copy_sized_data_2 copies what the second holds (+0x14) from the first's name (+0x18), the
 // output is released when it is not sp+4, and both temporaries are destroyed. v0 = the last destruction's answer.
 u32 frame_pair_assign(Game &game, u32 out, u32 source, u32 first_maker, u32 first_text) {
     GT_FRAME(0x30u);
@@ -30,7 +30,7 @@ u32 frame_pair_assign(Game &game, u32 out, u32 source, u32 first_maker, u32 firs
     const u32 second = second_cell;
     if (second == 0u) gt_core_null_object_check(game);
     const u32 name = func_08B21C64(game, first + 0x18u);
-    func_08B21858(game, second + 0x14u, name);
+    copy_sized_data_2(game, second + 0x14u, name);
     if (out != address_of(second_cell)) gt_core_holder_reset(game, out, second_cell);
     gt_core_holder_destroy(game, &second_cell);
     return gt_core_holder_destroy(game, &first_cell);

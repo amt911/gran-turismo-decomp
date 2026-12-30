@@ -50,17 +50,17 @@ using namespace structured;
 // 0x08BBFF7C: j 0x08BBFE68; addiu a0, a0, 0x98
 // 0x08C501D8: j 0x08C50034; nop
 GT_FUNCTION(0x08C501D8u, func_08C501D8, Void, (Game &game, u32 object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor)) {
-    func_08C50034(game, object, count, source, visitor);
+    unshuffle_elements(game, object, count, source, visitor);
 }
 
 GT_FUNCTION(0x08C503D4u, func_08C503D4, Void, (Game &game, Ptr<u32> cursor, u32 count, Ptr<Object_08C503AC_2> third)) {
     func_08C503AC(game, cursor, count, third);
 }
 
-// func_08B2E7DC with other constants:
-GT_FUNCTION(0x08C503DCu, func_08C503DC, Word, (Game &game, Ptr<Object_08C503DC> info, Ptr<Object_08C503DC_1> params, u32 priority_level)) {
+// create_thread_record with other constants:
+GT_FUNCTION(0x08C503DCu, create_thread_record_2, Word, (Game &game, Ptr<Object_08C503DC> info, Ptr<Object_08C503DC_1> params, u32 priority_level)) {
     GT_FRAME(0xB0u);
-    const u32 priority = func_08B2E2C0(game, priority_level);
+    const u32 priority = clamp_priority_level(game, priority_level);
     u32 stack = 5120u;
     const u32 requested = params->f4;
     if (requested != 0u) stack = ((requested + 15u) & ~15u) + 1024u;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08C503DCu, func_08C503DC, Word, (Game &game, Ptr<Object_08C503DC> 
     for (;;) {
         thread = platform::create_thread(game, frame.at(0u), 0x08B2E620u, priority, stack, 0u, 0u);
         if (thread != 0xFFFFFFFFu) break;
-        (void)func_08B2E064(game);
+        (void)delay_briefly(game);
     }
     (void)gt_libc_memset(game, frame.at(32u), 0u, 108u);
     put(game, frame.at(32u), 108u);
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08C50604u, func_08C50604, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08C5060Cu, func_08C5060C, Word, (Game &game, Ptr<Object_08C5060C> self)) {
+GT_FUNCTION(0x08C5060Cu, Class_08CDA8E8_destroy, Word, (Game &game, Ptr<Object_08C5060C> self)) {
     // Destructor of a reference-counted holder.
     const Ptr<Object_08B380C4_object> shared = self->f4;
     self->f0 = methods_08CDA8F8;
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08C5060Cu, func_08C5060C, Word, (Game &game, Ptr<Object_08C5060C> 
 // +8 its signed length). Per node: the flag byte at +0x10 decides against the marker, then the signed length at +0x18
 // against the key's; only equal lengths compare bytes (node +0x14 vs the key's pointer) and a shorter node key goes right.
 // Returns the node (or a0+4 when the walk goes right off the tree / the tree is empty).
-GT_FUNCTION(0x08C50F00u, func_08C50F00, Word, (Game &game, Ptr<Object_08C50F00> base, Ptr<Object_08C50F00_1> argument_value)) {
+GT_FUNCTION(0x08C50F00u, find_lower_bound_node_3, Word, (Game &game, Ptr<Object_08C50F00> base, Ptr<Object_08C50F00_1> argument_value)) {
     const Ptr<Object_08B5F174> root = pointer_cast<Object_08B5F174>(base->f4.f4.f0);
     const Ptr<Object_08B5F174> head = address_of(base->f4);
     if (root == 0u) {
@@ -397,7 +397,7 @@ GT_FUNCTION(0x08C51058u, func_08C51058, Word, (Game &game, Ptr<Object_08C51058> 
 }
 
 // Inserts or finds the string `key` in the ordered tree rooted at `tree`; returns the node in v0 and a byte flag in v1.
-GT_FUNCTION(0x08C515B4u, func_08C515B4, DoubleWord, (Game &game, Ptr<Object_08C51360> tree, Ptr<Object_08C51360_3> key)) {
+GT_FUNCTION(0x08C515B4u, find_or_insert_string_key_2, DoubleWord, (Game &game, Ptr<Object_08C51360> tree, Ptr<Object_08C51360_3> key)) {
     GT_FRAME(0x30u);
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
@@ -407,7 +407,7 @@ GT_FUNCTION(0x08C515B4u, func_08C515B4, DoubleWord, (Game &game, Ptr<Object_08C5
         return pair(result, word(game, frame.at(4u)));
     };
     const auto insert = [&]() -> u64 {
-        const Ptr<Object_08B5F174> added = func_08C51360(game, tree, 0u, parent, key);
+        const Ptr<Object_08B5F174> added = insert_node_at_2(game, tree, 0u, parent, key);
         return finish(added, 1u);
     };
 
@@ -458,7 +458,7 @@ GT_FUNCTION(0x08C515B4u, func_08C515B4, DoubleWord, (Game &game, Ptr<Object_08C5
 
     if (went_left) {
         if (parent == tree->f4.f8.f0) return insert();
-        node = func_08B5F174(game, parent);
+        node = get_previous_tree_node(game, parent);
     }
 
     const Ptr<Object_08C515B4_value> value = node + 0x10u;
@@ -487,7 +487,7 @@ GT_FUNCTION(0x08C515B4u, func_08C515B4, DoubleWord, (Game &game, Ptr<Object_08C5
     return finish(node, 0u);
 }
 
-GT_FUNCTION(0x08C5201Cu, func_08C5201C, Word, (Game &game, Ptr<Object_089613A8>, Ptr<Object_08C5201C_1> object)) {
+GT_FUNCTION(0x08C5201Cu, destroy_node_and_get_next, Word, (Game &game, Ptr<Object_089613A8>, Ptr<Object_08C5201C_1> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C5201C_1> first = object->f0;
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
@@ -636,13 +636,13 @@ GT_FUNCTION(0x08C52430u, Class_08CDAC38_destroy_and_free, Void, (Game &game, Ptr
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08C52464u, func_08C52464, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08C52464u, Class_08CDAC48_construct, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x10u);
     func_08B1FD44(game, pointer_cast<Object_08B1FD44>(self));
     *self = methods_08CDAC48;
 }
 
-GT_FUNCTION(0x08C52494u, func_08C52494, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08C52494u, Class_08CDAC38_construct, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x10u);
     func_08B1FD44(game, pointer_cast<Object_08B1FD44>(self));
     *self = methods_08CDAC38;
@@ -652,14 +652,14 @@ GT_FUNCTION(0x08C524C4u, func_08C524C4, Void, (Game &game, Ptr<Object_0886B5A4> 
     func_08B1FD24(game, self, pointer_cast<Object_08B1FD24_1>(value));
 }
 
-GT_FUNCTION(0x08C524CCu, func_08C524CC, Float, (Game &game, Ptr<Object_08B4F548_1> self)) {
+GT_FUNCTION(0x08C524CCu, get_absolute_value, Float, (Game &game, Ptr<Object_08B4F548_1> self)) {
     float magnitude = self->f8;
     if (magnitude <= (0.0f)) magnitude = std::bit_cast<float>(bits_of(magnitude) ^ 0x80000000u);
     return magnitude;
 }
 
-// func_08C524EC(object) -> the float at +0x8, negated when it is <= 0.
-GT_FUNCTION(0x08C524ECu, func_08C524EC, Float, (Game &game, Ptr<Object_08C524EC> self)) {
+// get_absolute_value_2(object) -> the float at +0x8, negated when it is <= 0.
+GT_FUNCTION(0x08C524ECu, get_absolute_value_2, Float, (Game &game, Ptr<Object_08C524EC> self)) {
     float value = self->f8;
     if (value <= 0.0f) value = -value;
     return value;
@@ -667,105 +667,105 @@ GT_FUNCTION(0x08C524ECu, func_08C524EC, Float, (Game &game, Ptr<Object_08C524EC>
 
 // a3 = 08C5250C(f[+4]), then 08B499B8 on it. A zero result sets a1 = 0 and a2 = 08B4A430(f[+0x18], f[+0x20]); otherwise
 // a1 = 08B4A430(-f[+0x1C], f[+0x10]) and a2 = 08B4A430(-f[+8], f[+0]). The record is at a0.
-GT_FUNCTION(0x08C52670u, func_08C52670, Void, (Game &game, Ptr<Object_08B4F548_1> record, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> magnitude_out)) {
+GT_FUNCTION(0x08C52670u, get_euler_yzx_from_mat3, Void, (Game &game, Ptr<Object_08B4F548_1> record, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> magnitude_out)) {
     GT_FRAME(0x20u);
     const float next_f0 = record->f4;
-    const float magnitude = func_08C5250C(game, next_f0);
+    const float magnitude = compute_clamped_arcsine(game, next_f0);
     *magnitude_out = magnitude;
-    const float answer_2 = func_08B499B8(game, magnitude);
+    const float answer_2 = compute_sine(game, magnitude);
     const float zero = 0.0f;
     if (answer_2 == zero) {
         *first_out = zero;
         const float fallback_x = record->f20;
         const float fallback_y = record->f18;
-        const float answer_3 = func_08B4A430(game, fallback_y, fallback_x);
+        const float answer_3 = compute_arctangent2(game, fallback_y, fallback_x);
         *second_out = answer_3;
     } else {
         const float element_at_1c = record->f1C;
         const float first_x = record->f10;
         const float first_y = -element_at_1c;
-        const float answer_4 = func_08B4A430(game, first_y, first_x);
+        const float answer_4 = compute_arctangent2(game, first_y, first_x);
         *first_out = answer_4;
         const float next_f0_6 = record->f8;
         const float second_x = record->f0;
         const float second_y = -next_f0_6;
-        const float answer_5 = func_08B4A430(game, second_y, second_x);
+        const float answer_5 = compute_arctangent2(game, second_y, second_x);
         *second_out = answer_5;
     }
 }
 
 // a2 = 08C5250C(-f[+8]), then 08B499B8 on it. A zero result sets a1 = 0 and a3 = 08B4A430(-f[+0xC], f[+0x10]); otherwise
 // a1 = 08B4A430(f[+0x14], f[+0x20]) and a3 = 08B4A430(f[+0], f[+4]). The record is at a0.
-GT_FUNCTION(0x08C52718u, func_08C52718, Void, (Game &game, Ptr<Object_08B4F548_1> record, Ptr<float> zero_out, Ptr<float> angle_out, Ptr<float> other_out)) {
+GT_FUNCTION(0x08C52718u, get_euler_zyx_from_mat3, Void, (Game &game, Ptr<Object_08B4F548_1> record, Ptr<float> zero_out, Ptr<float> angle_out, Ptr<float> other_out)) {
     GT_FRAME(0x20u);
     const float next_f0 = record->f8;
     const float negated_element = -next_f0;
-    const float angle = func_08C5250C(game, negated_element);
+    const float angle = compute_clamped_arcsine(game, negated_element);
     *angle_out = angle;
-    const float answer_2 = func_08B499B8(game, angle);
+    const float answer_2 = compute_sine(game, angle);
     const float zero = 0.0f;
     if (answer_2 == zero) {
         *zero_out = zero;
         const float element_at_c = record->fC;
         const float fallback_x = record->f10;
         const float fallback_y = -element_at_c;
-        const float answer_3 = func_08B4A430(game, fallback_y, fallback_x);
+        const float answer_3 = compute_arctangent2(game, fallback_y, fallback_x);
         *other_out = answer_3;
     } else {
         const float zero_out_y = record->f14;
         const float zero_out_x = record->f20;
-        const float answer_4 = func_08B4A430(game, zero_out_y, zero_out_x);
+        const float answer_4 = compute_arctangent2(game, zero_out_y, zero_out_x);
         *zero_out = answer_4;
         const float other_x = record->f0;
         const float other_y = record->f4;
-        const float answer_5 = func_08B4A430(game, other_y, other_x);
+        const float answer_5 = compute_arctangent2(game, other_y, other_x);
         *other_out = answer_5;
     }
 }
 
-// func_08C527C0(m, out_b, out_c, out_a): like func_08C52868 with the angle taken from m[1]: *out_a = a = func_08C5250C(m[1]) (the fourth argument); s = sin(a) (func_08B499B8);
-// with s == 0 the second argument gets 0 and *out_c = atan2(m[8], m[10]) (func_08B4A430); otherwise *out_b = atan2(-m[9], m[5]) and *out_c = atan2(-m[2], m[0]). v0 = the last call's.
+// get_euler_yzx_from_mat4(m, out_b, out_c, out_a): like get_euler_zyx_from_mat4 with the angle taken from m[1]: *out_a = a = compute_clamped_arcsine(m[1]) (the fourth argument); s = sin(a) (compute_sine);
+// with s == 0 the second argument gets 0 and *out_c = atan2(m[8], m[10]) (compute_arctangent2); otherwise *out_b = atan2(-m[9], m[5]) and *out_c = atan2(-m[2], m[0]). v0 = the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the sine being 0 (the `bc1tl` takes its delay-slot store of 0.0 and jumps to the single atan2 of the +0x20 / +0x28 pair).
-GT_FUNCTION(0x08C527C0u, func_08C527C0, Void, (Game &game, Ptr<Object_08B4F8C4_1> matrix, Ptr<float> out_b, Ptr<float> out_c, Ptr<float> out_a)) {
+GT_FUNCTION(0x08C527C0u, get_euler_yzx_from_mat4, Void, (Game &game, Ptr<Object_08B4F8C4_1> matrix, Ptr<float> out_b, Ptr<float> out_c, Ptr<float> out_a)) {
     GT_FRAME(0x20u);
-    const float a = func_08C5250C(game, matrix->f4);
+    const float a = compute_clamped_arcsine(game, matrix->f4);
     *out_a = a;
-    const float s = func_08B499B8(game, a);
+    const float s = compute_sine(game, a);
     if (s == 0.0f) {
         *out_b = 0.0f;
-        const float c = func_08B4A430(game, matrix->f20, matrix->f28);
+        const float c = compute_arctangent2(game, matrix->f20, matrix->f28);
         *out_c = c;
     } else {
-        const float b = func_08B4A430(game, -matrix->f24, matrix->f14);
+        const float b = compute_arctangent2(game, -matrix->f24, matrix->f14);
         *out_b = b;
-        const float c = func_08B4A430(game, -matrix->f8, matrix->f0);
+        const float c = compute_arctangent2(game, -matrix->f8, matrix->f0);
         *out_c = c;
     }
 }
 
-// func_08C52868(m, out_a, out_b, out_c): the Euler angles of the matrix m: *out_a = a = func_08C5250C(-m[2]) (a float) and s = sin(a) (func_08B499B8); when s is 0 *out_b = 0 and *out_c =
-// atan2(-m[4], m[5]) (func_08B4A430); otherwise *out_b = atan2(m[6], m[10]) and *out_c = atan2(m[1], m[0]). v0 = the last call's.
+// get_euler_zyx_from_mat4(m, out_a, out_b, out_c): the Euler angles of the matrix m: *out_a = a = compute_clamped_arcsine(-m[2]) (a float) and s = sin(a) (compute_sine); when s is 0 *out_b = 0 and *out_c =
+// atan2(-m[4], m[5]) (compute_arctangent2); otherwise *out_b = atan2(m[6], m[10]) and *out_c = atan2(m[1], m[0]). v0 = the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the sine being 0 (the `bc1tl` takes its delay-slot store of 0.0 and jumps to the single atan2 of the +0x10 / +0x14 pair).
-GT_FUNCTION(0x08C52868u, func_08C52868, Void, (Game &game, Ptr<Object_08B4F8C4_1> matrix, Ptr<float> out_b, Ptr<float> out_a, Ptr<float> out_c)) {
+GT_FUNCTION(0x08C52868u, get_euler_zyx_from_mat4, Void, (Game &game, Ptr<Object_08B4F8C4_1> matrix, Ptr<float> out_b, Ptr<float> out_a, Ptr<float> out_c)) {
     GT_FRAME(0x20u);
-    const float a = func_08C5250C(game, -matrix->f8);
+    const float a = compute_clamped_arcsine(game, -matrix->f8);
     *out_a = a;
-    const float s = func_08B499B8(game, a);
+    const float s = compute_sine(game, a);
     if (s == 0.0f) {
         *out_b = 0.0f;
-        const float c = func_08B4A430(game, -matrix->f10, matrix->f14);
+        const float c = compute_arctangent2(game, -matrix->f10, matrix->f14);
         *out_c = c;
     } else {
-        const float b = func_08B4A430(game, matrix->f18, matrix->f28);
+        const float b = compute_arctangent2(game, matrix->f18, matrix->f28);
         *out_b = b;
-        const float c = func_08B4A430(game, matrix->f4, matrix->f0);
+        const float c = compute_arctangent2(game, matrix->f4, matrix->f0);
         *out_c = c;
     }
 }
 
 // 0x08C52910 (a0 = quaternion x, y, z, w; a1, a2, a3 = outputs): *a2 = 0x08C5250C(-2 (xz - yw)); when 0x08B499B8(*a2) is zero *a1 = 0 and
 // *a3 = 0x08B4A430(-(xy - zw), 0.5 - z^2 - x^2); else *a1 = 0x08B4A430(xw + yz, 0.5 - x^2 - y^2) and *a3 = 0x08B4A430(xy + zw, 0.5 - y^2 - z^2).
-GT_FUNCTION(0x08C52910u, func_08C52910, Void, (Game &game, Ptr<Vector4> source, Ptr<float> out3, Ptr<float> out1, Ptr<float> out2)) {
+GT_FUNCTION(0x08C52910u, get_euler_zyx_from_quaternion, Void, (Game &game, Ptr<Vector4> source, Ptr<float> out3, Ptr<float> out1, Ptr<float> out2)) {
     GT_FRAME(0x30u);
     const float x = source->x;
     const float y = source->y;
@@ -783,26 +783,26 @@ GT_FUNCTION(0x08C52910u, func_08C52910, Void, (Game &game, Ptr<Vector4> source, 
     const float yz = hot::psp_mul(y, z);
     const float zw = hot::psp_mul(z, w);
     const float half = 0.5f;
-    const float first = func_08C5250C(game, scaled);
+    const float first = compute_clamped_arcsine(game, scaled);
     *out1 = first;
-    const float probe = func_08B499B8(game, first);
+    const float probe = compute_sine(game, first);
     if (probe == 0.0f) {
         *out3 = 0.0f;
         const float a = half - zz;
         const float b = xy - zw;
         const float c = a - xx;
-        const float result = func_08B4A430(game, -b, c);
+        const float result = compute_arctangent2(game, -b, c);
         *out2 = result;
     } else {
         const float sum = xw + yz;
         float c = half - xx;
         c = c - yy;
-        const float middle = func_08B4A430(game, sum, c);
+        const float middle = compute_arctangent2(game, sum, c);
         *out3 = middle;
         float d = half - yy;
         const float sum2 = xy + zw;
         d = d - zz;
-        const float last = func_08B4A430(game, sum2, d);
+        const float last = compute_arctangent2(game, sum2, d);
         *out2 = last;
     }
 }
@@ -810,19 +810,19 @@ GT_FUNCTION(0x08C52910u, func_08C52910, Void, (Game &game, Ptr<Vector4> source, 
 // 0x08C52EE4 (a0 = vector floats, a1 = out3, a2 = out1, a3 = out2): angles from a direction: out1 = 0x08C5250C(f[+0x20]); with
 // 0x08B499B8(out1) zero, out2 = 0 and out3 = 0x08B4A430(f[+0x18], f[+0x14]); else out2 = 0x08B4A430(-f[+0x10], f[+0]) and
 // out3 = 0x08B4A430(-f[+0x24], f[+0x28]).
-GT_FUNCTION(0x08C52EE4u, func_08C52EE4, Void, (Game &game, Ptr<Object_08B50938> source, Ptr<float> out3, Ptr<float> out1, Ptr<float> out2)) {
+GT_FUNCTION(0x08C52EE4u, get_euler_xyz_from_mat4, Void, (Game &game, Ptr<Object_08B50938> source, Ptr<float> out3, Ptr<float> out1, Ptr<float> out2)) {
     GT_FRAME(0x20u);
-    const float angle = func_08C5250C(game, source->f20);
+    const float angle = compute_clamped_arcsine(game, source->f20);
     *out1 = angle;
-    const float probe = func_08B499B8(game, angle);
+    const float probe = compute_sine(game, angle);
     if (probe == 0.0f) {
         *out2 = 0.0f;
-        const float last = func_08B4A430(game, source->f18, source->f14);
+        const float last = compute_arctangent2(game, source->f18, source->f14);
         *out3 = last;
     } else {
-        const float middle = func_08B4A430(game, -source->f10, source->f0);
+        const float middle = compute_arctangent2(game, -source->f10, source->f0);
         *out2 = middle;
-        const float last = func_08B4A430(game, -source->f24, source->f28);
+        const float last = compute_arctangent2(game, -source->f24, source->f28);
         *out3 = last;
     }
 }
@@ -830,7 +830,7 @@ GT_FUNCTION(0x08C52EE4u, func_08C52EE4, Void, (Game &game, Ptr<Object_08B50938> 
 // ---- 0x08C5355C: solve the 2x2 system `matrix` (4 floats, row-major) against the 2 floats of `rhs`, writing the answer to the 2 words
 // at `answer`. Partial pivoting: the larger |column entry| is swapped into place (the matrix, the pair on the stack and the
 // right-hand side move together); a zero pivot returns 0, a solved system 1. ----
-GT_FUNCTION(0x08C5355Cu, func_08C5355C, Word, (Game &game, Ptr<Vector4> matrix, u32 answer, Ptr<Object_08B50978_2> rhs)) {
+GT_FUNCTION(0x08C5355Cu, solve_linear_system_2x2, Word, (Game &game, Ptr<Vector4> matrix, u32 answer, Ptr<Object_08B50978_2> rhs)) {
     GT_FRAME(0x70u);
     const u32 m = frame.at(8u);   // the four matrix floats
     const u32 v = frame.at(0u);   // the two right-hand-side floats
@@ -892,7 +892,7 @@ GT_FUNCTION(0x08C5355Cu, func_08C5355C, Word, (Game &game, Ptr<Vector4> matrix, 
             u32 distance = first_below;
             for (u32 index = next; index != 2u; ++index, distance += 4u) {
                 const float factor = -float_at(game, m + row_offset + distance) / pivot;
-                func_08B4D1BC(game, m, index, step, factor);
+                add_scaled_matrix2_column(game, m, index, step, factor);
                 const float pivot_rhs = float_at(game, v + rhs_offset);
                 const Ptr<float> slot = v + (index << 2);
                 *slot += hot::psp_mul(factor, pivot_rhs);
@@ -937,136 +937,136 @@ GT_FUNCTION(0x08C5355Cu, func_08C5355C, Word, (Game &game, Ptr<Vector4> matrix, 
 
 // 0x08C5380C (a0 = the object, a1 / a2 / a3 = three float outputs): input at +0x14; at a non-zero angle the outputs
 // are 0x08B4A430(-+0x08, +0x20) and 0x08B4A430(-+0x0C, +0x10); at zero, 0x08B4A430(+0x04, +0x00). Nothing writes v0.
-GT_FUNCTION(0x08C5380Cu, func_08C5380C, Void, (Game &game, Ptr<Object_08B509A4> self, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> third_out)) {
+GT_FUNCTION(0x08C5380Cu, get_euler_zxy_from_mat3, Void, (Game &game, Ptr<Object_08B509A4> self, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> third_out)) {
     GT_FRAME(0x20u);
-    const float clamped = func_08C5250C(game, self->f14);
+    const float clamped = compute_clamped_arcsine(game, self->f14);
     *first_out = clamped;
-    const float angle = func_08B499B8(game, clamped);
+    const float angle = compute_sine(game, clamped);
     if (angle == 0.0f) {
         *second_out = 0.0f;
-        const float product = func_08B4A430(game, self->f4, self->f0);
+        const float product = compute_arctangent2(game, self->f4, self->f0);
         *third_out = product;
         return;
     }
-    const float a = func_08B4A430(game, -self->f8, self->f20);
+    const float a = compute_arctangent2(game, -self->f8, self->f20);
     *second_out = a;
-    const float b = func_08B4A430(game, -self->fC, self->f10);
+    const float b = compute_arctangent2(game, -self->fC, self->f10);
     *third_out = b;
 }
 
 // 0x08C538B4 (a0 = the object, a1 = the object again as the third output, a2 = the second output, a3 = the first):
 // input at -+0x0C; at a non-zero angle the outputs are 0x08B4A430(+0x18, +0x00) and 0x08B4A430(+0x14, +0x10); at
 // zero, 0x08B4A430(-+0x1C, +0x20). Nothing writes v0.
-GT_FUNCTION(0x08C538B4u, func_08C538B4, Void, (Game &game, Ptr<Object_08B509AC> self, Ptr<float> third_out, Ptr<float> second_out, Ptr<float> first_out)) {
+GT_FUNCTION(0x08C538B4u, get_euler_xzy_from_mat3, Void, (Game &game, Ptr<Object_08B509AC> self, Ptr<float> third_out, Ptr<float> second_out, Ptr<float> first_out)) {
     GT_FRAME(0x20u);
-    const float clamped = func_08C5250C(game, -self->fC);
+    const float clamped = compute_clamped_arcsine(game, -self->fC);
     *first_out = clamped;
-    const float angle = func_08B499B8(game, clamped);
+    const float angle = compute_sine(game, clamped);
     if (angle == 0.0f) {
         *second_out = 0.0f;
-        const float product = func_08B4A430(game, -self->f1C, self->f20);
+        const float product = compute_arctangent2(game, -self->f1C, self->f20);
         *third_out = product;
         return;
     }
-    const float a = func_08B4A430(game, self->f18, self->f0);
+    const float a = compute_arctangent2(game, self->f18, self->f0);
     *second_out = a;
-    const float b = func_08B4A430(game, self->f14, self->f10);
+    const float b = compute_arctangent2(game, self->f14, self->f10);
     *third_out = b;
 }
 
 // 0x08C5395C (a0 = the object, a1 = the first output, a2 = the third output, a3 = the second output): input at
 // -+0x1C; at a non-zero angle the outputs are 0x08B4A430(+0x04, +0x10) and 0x08B4A430(+0x18, +0x20); at zero,
 // 0x08B4A430(-+0x08, +0x00). Nothing writes v0.
-GT_FUNCTION(0x08C5395Cu, func_08C5395C, Void, (Game &game, Ptr<Object_08B509B4> self, Ptr<float> first_out, Ptr<float> third_out, Ptr<float> second_out)) {
+GT_FUNCTION(0x08C5395Cu, get_euler_yxz_from_mat3, Void, (Game &game, Ptr<Object_08B509B4> self, Ptr<float> first_out, Ptr<float> third_out, Ptr<float> second_out)) {
     GT_FRAME(0x20u);
-    const float clamped = func_08C5250C(game, -self->f1C);
+    const float clamped = compute_clamped_arcsine(game, -self->f1C);
     *first_out = clamped;
-    const float angle = func_08B499B8(game, clamped);
+    const float angle = compute_sine(game, clamped);
     if (angle == 0.0f) {
         *second_out = 0.0f;
-        const float product = func_08B4A430(game, -self->f8, self->f0);
+        const float product = compute_arctangent2(game, -self->f8, self->f0);
         *third_out = product;
         return;
     }
-    const float a = func_08B4A430(game, self->f4, self->f10);
+    const float a = compute_arctangent2(game, self->f4, self->f10);
     *second_out = a;
-    const float b = func_08B4A430(game, self->f18, self->f20);
+    const float b = compute_arctangent2(game, self->f18, self->f20);
     *third_out = b;
 }
 
 // 0x08C53A04 (a0 = the parameter block, a1/a2/a3 = float outputs): a2 takes the clamped value, a3 the second angle
 // on the non-zero path, and a1 the final angle on both paths. f0 = the last 0x08B4A430 result.
-GT_FUNCTION(0x08C53A04u, func_08C53A04, Void, (Game &game, Ptr<Object_08B509BC> params, Ptr<float> out_final, Ptr<float> out_first, Ptr<float> out_zeroed)) {
+GT_FUNCTION(0x08C53A04u, get_euler_xyz_from_mat3, Void, (Game &game, Ptr<Object_08B509BC> params, Ptr<float> out_final, Ptr<float> out_first, Ptr<float> out_zeroed)) {
     GT_FRAME(0x20u);
-    const float clamped = func_08C5250C(game, params->f18);
+    const float clamped = compute_clamped_arcsine(game, params->f18);
     *out_first = clamped;  // stored in the second call's delay slot, i.e. before it runs
-    const float completed = func_08B499B8(game, clamped);
+    const float completed = compute_sine(game, clamped);
     if (completed == 0.0f) {
         *out_zeroed = 0.0f;  // the likely branch's delay slot
-        const float answer = func_08B4A430(game, params->f14, params->f10);
+        const float answer = compute_arctangent2(game, params->f14, params->f10);
         *out_final = answer;
         return;
     }
-    const float answer_2 = func_08B4A430(game, -params->fC, params->f0);
+    const float answer_2 = compute_arctangent2(game, -params->fC, params->f0);
     *out_zeroed = answer_2;
-    const float answer_3 = func_08B4A430(game, -params->f1C, params->f20);
+    const float answer_3 = compute_arctangent2(game, -params->f1C, params->f20);
     *out_final = answer_3;  // the `j` to the epilogue's delay slot
 }
 
 // 0x08C53AAC (a0 = the parameter block, a1/a2/a3 = float outputs): a1 takes the clamped value, a2 the second angle on
 // the non-zero path, and a3 the final angle on both paths.
-GT_FUNCTION(0x08C53AACu, func_08C53AAC, Void, (Game &game, Ptr<Object_08B509D4> params, Ptr<float> out_first, Ptr<float> out_second, Ptr<float> out_final)) {
+GT_FUNCTION(0x08C53AACu, get_euler_zxy_from_mat4, Void, (Game &game, Ptr<Object_08B509D4> params, Ptr<float> out_first, Ptr<float> out_second, Ptr<float> out_final)) {
     GT_FRAME(0x20u);
-    const float clamped = func_08C5250C(game, params->f18);
+    const float clamped = compute_clamped_arcsine(game, params->f18);
     *out_first = clamped;
-    const float completed = func_08B499B8(game, clamped);
+    const float completed = compute_sine(game, clamped);
     if (completed == 0.0f) {
         *out_second = 0.0f;
-        const float answer = func_08B4A430(game, params->f4, params->f0);
+        const float answer = compute_arctangent2(game, params->f4, params->f0);
         *out_final = answer;
         return;
     }
-    const float answer_2 = func_08B4A430(game, -params->f8, params->f28);
+    const float answer_2 = compute_arctangent2(game, -params->f8, params->f28);
     *out_second = answer_2;
-    const float answer_3 = func_08B4A430(game, -params->f10, params->f14);
+    const float answer_3 = compute_arctangent2(game, -params->f10, params->f14);
     *out_final = answer_3;
 }
 
 // 0x08C53B54 (a0 = the parameter block, a1/a2/a3 = float outputs): a3 takes the clamped value (negated before the
 // first call), a2 the second angle on the non-zero path, and a1 the final angle on both paths.
-GT_FUNCTION(0x08C53B54u, func_08C53B54, Void, (Game &game, Ptr<Object_08B509DC> params, Ptr<float> out_final, Ptr<float> out_second, Ptr<float> out_first)) {
+GT_FUNCTION(0x08C53B54u, get_euler_xzy_from_mat4, Void, (Game &game, Ptr<Object_08B509DC> params, Ptr<float> out_final, Ptr<float> out_second, Ptr<float> out_first)) {
     GT_FRAME(0x20u);
-    const float clamped = func_08C5250C(game, -params->f10);
+    const float clamped = compute_clamped_arcsine(game, -params->f10);
     *out_first = clamped;
-    const float completed = func_08B499B8(game, clamped);
+    const float completed = compute_sine(game, clamped);
     if (completed == 0.0f) {
         *out_second = 0.0f;
-        const float answer = func_08B4A430(game, -params->f24, params->f28);
+        const float answer = compute_arctangent2(game, -params->f24, params->f28);
         *out_final = answer;
         return;
     }
-    const float answer_2 = func_08B4A430(game, params->f20, params->f0);
+    const float answer_2 = compute_arctangent2(game, params->f20, params->f0);
     *out_second = answer_2;
-    const float answer_3 = func_08B4A430(game, params->f18, params->f14);
+    const float answer_3 = compute_arctangent2(game, params->f18, params->f14);
     *out_final = answer_3;
 }
 
 // 0x08C53BFC (a0 = the parameter block, a1/a2/a3 = float outputs): a1 takes the clamped value (negated before the
 // first call), a3 the second angle on the non-zero path, and a2 the final angle on both paths.
-GT_FUNCTION(0x08C53BFCu, func_08C53BFC, Void, (Game &game, Ptr<Object_08B509E4> params, Ptr<float> out_first, Ptr<float> out_final, Ptr<float> out_second)) {
+GT_FUNCTION(0x08C53BFCu, get_euler_yxz_from_mat4, Void, (Game &game, Ptr<Object_08B509E4> params, Ptr<float> out_first, Ptr<float> out_final, Ptr<float> out_second)) {
     GT_FRAME(0x20u);
-    const float clamped = func_08C5250C(game, -params->f24);
+    const float clamped = compute_clamped_arcsine(game, -params->f24);
     *out_first = clamped;
-    const float completed = func_08B499B8(game, clamped);
+    const float completed = compute_sine(game, clamped);
     if (completed == 0.0f) {
         *out_second = 0.0f;
-        const float answer = func_08B4A430(game, -params->f8, params->f0);
+        const float answer = compute_arctangent2(game, -params->f8, params->f0);
         *out_final = answer;
         return;
     }
-    const float answer_2 = func_08B4A430(game, params->f4, params->f14);
+    const float answer_2 = compute_arctangent2(game, params->f4, params->f14);
     *out_second = answer_2;
-    const float answer_3 = func_08B4A430(game, params->f20, params->f28);
+    const float answer_3 = compute_arctangent2(game, params->f20, params->f28);
     *out_final = answer_3;
 }
 
@@ -1199,11 +1199,11 @@ GT_FUNCTION(0x08C53F94u, StdioFilebuf_destroy_and_free, Void, (Game &game, Ptr<O
         GT_FRAME(0x10u);
         self->f0 = methods_08CDC298;
         {
-            func_08C78130(game, pointer_cast<Object_08C76AFC>(self));
+            close_file_stream(game, pointer_cast<Object_08C76AFC>(self));
         }
         func_08B61708(game, address_of(self->f24));
         self->f0 = methods_08CDBDF0;
-        func_08B5D34C(game, address_of(self->f1C));
+        release_reference_3(game, address_of(self->f1C));
     }
     operator_delete(game, self);
 }

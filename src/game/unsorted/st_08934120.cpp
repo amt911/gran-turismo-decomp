@@ -14,36 +14,36 @@ using namespace structured;
 
 // Reads the record selected by the key at object+0x40 / +0x44 into a frame via 0x08936584 and checks its byte +0x23:
 // 0 or 2 answers 1, any other value 0.
-GT_FUNCTION(0x08934480u, func_08934480, Word, (Game &game, Ptr<Object_08934480> self)) {
+GT_FUNCTION(0x08934480u, is_record_flag_zero_or_two, Word, (Game &game, Ptr<Object_08934480> self)) {
     GT_FRAME(0x40u);
     const Ptr<Object_089364AC> reader = SpecDB_instance(game);
-    func_08936584(game, reader, 0u, self->f40, self->f44, frame.at(0u));
+    load_record_by_key(game, reader, 0u, self->f40, self->f44, frame.at(0u));
     const u32 flag = u8_at(game, frame.at(0x23u));
     return (flag == 0u || flag == 2u) ? 1u : 0u;
 }
 
 // Loads the record selected by (a2, a3) through 0x08936584 into self (a0), copies the frame record into self, runs
 // 0x08934238(self), clears self+0x10 and answers 1 when 0x0892ED70(self) answers nonzero, else 0.
-GT_FUNCTION(0x08935098u, func_08935098, Word, (Game &game, Ptr<Object_0892C9F0> self, u32 context, u32 first, u32 second)) {
+GT_FUNCTION(0x08935098u, load_setup_from_table_key, Word, (Game &game, Ptr<Object_0892C9F0> self, u32 context, u32 first, u32 second)) {
     GT_FRAME(0x150u);
     put(game, frame.at(0xF0u), first);
     put(game, frame.at(0xF4u), second);
     const Ptr<Object_089364AC> reader = SpecDB_instance(game);
-    if (func_089368DC(game, reader, context, word(game, frame.at(0xF0u)), word(game, frame.at(0xF4u))) == 0u) {
+    if (has_key_for_ids(game, reader, context, word(game, frame.at(0xF0u)), word(game, frame.at(0xF4u))) == 0u) {
         return 0u;
     }
     const Ptr<Object_089364AC> header_reader = SpecDB_instance(game);
-    func_08936584(game, header_reader, context, word(game, frame.at(0xF0u)), word(game, frame.at(0xF4u)), frame.at(0u));
+    load_record_by_key(game, header_reader, context, word(game, frame.at(0xF0u)), word(game, frame.at(0xF4u)), frame.at(0u));
     if (word(game, frame.at(0u)) == 0xFFFFFFFFu && word(game, frame.at(4u)) == 0xFFFFFFFFu) {
         return 0u;
     }
     const Ptr<Object_089364AC> record_reader = SpecDB_instance(game);
-    if (func_089368DC(game, record_reader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u))) == 0u) {
+    if (has_key_for_ids(game, record_reader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u))) == 0u) {
         return 0u;
     }
     const Ptr<Object_089364AC> loader = SpecDB_instance(game);
-    func_08936584(game, loader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u)), frame.at(0x20u));
-    func_089322CC(game, self);
+    load_record_by_key(game, loader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u)), frame.at(0x20u));
+    reset_car_setup(game, self);
 
     const u32 w20 = word(game, frame.at(0x20u));
     const u32 w24 = word(game, frame.at(0x24u));
@@ -150,16 +150,16 @@ GT_FUNCTION(0x08935098u, func_08935098, Word, (Game &game, Ptr<Object_0892C9F0> 
     }
     func_08934238(game, self);
     put8(game, self + 0x10u, 0u);
-    const u32 answer = func_0892ED70(game, self) != 0u ? 1u : 0u;
+    const u32 answer = load_gear_ratios(game, self) != 0u ? 1u : 0u;
     return answer;
 }
 
 // Loads a 0x28-byte record for (a0, a1, a2, a3) via 0x089363FC / 0x08936584 and copies its fields into the object at
 // a0; then 0x089324B4(object) and, when it answers nonzero, stores the frame's first 16-bit word at object+0x156.
-GT_FUNCTION(0x089354CCu, func_089354CC, Void, (Game &game, Ptr<Object_0892C9F0> object, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x089354CCu, load_record_into_settings, Void, (Game &game, Ptr<Object_0892C9F0> object, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x50u);
     const Ptr<Object_089364AC> reader = SpecDB_instance(game);
-    if (func_08936584(game, reader, first, second, third, frame.at(0u)) != 0u) {
+    if (load_record_by_key(game, reader, first, second, third, frame.at(0u)) != 0u) {
         put16(game, object + 0x120u, u16_at(game, frame.at(0x2u)));
         put8(game, object + 0x122u, u8_at(game, frame.at(0x14u)));
         put8(game, object + 0x148u, u8_at(game, frame.at(0xEu)));
@@ -190,19 +190,19 @@ GT_FUNCTION(0x089354CCu, func_089354CC, Void, (Game &game, Ptr<Object_0892C9F0> 
         put8(game, object + 0x13Bu, u16_at(game, frame.at(0xAu)));
         put8(game, object + 0x14Eu, u8_at(game, frame.at(0x24u)));
         put8(game, object + 0x14Fu, u8_at(game, frame.at(0x23u)));
-        if (func_089324B4(game, object) != 0u) put16(game, object + 0x156u, u16_at(game, frame.at(0u)));
+        if (has_primary_id(game, object) != 0u) put16(game, object + 0x156u, u16_at(game, frame.at(0u)));
     }
 }
 
 // Reads the record selected by the key at object+0x30 / +0x34 into a frame and passes its word +0xC to 0x08937D90
 // along with [reader + 0x1EC].
-GT_FUNCTION(0x08936370u, func_08936370, Word, (Game &game, Ptr<Object_08936370> self)) {
+GT_FUNCTION(0x08936370u, get_record_fourth_string, Word, (Game &game, Ptr<Object_08936370> self)) {
     GT_FRAME(0x90u);
     const Ptr<Object_089364AC> reader = SpecDB_instance(game);
-    func_08936584(game, reader, 0u, self->f30, self->f34, frame.at(0u));
+    load_record_by_key(game, reader, 0u, self->f30, self->f34, frame.at(0u));
     const Ptr<Object_08936370_again> again = SpecDB_instance(game);
     const Ptr<Object_08937B28> target = again->f1EC;
-    return func_08937D90(game, target, word(game, frame.at(0xCu)));
+    return get_string_by_index(game, target, word(game, frame.at(0xCu)));
 }
 
 } // namespace gt::game

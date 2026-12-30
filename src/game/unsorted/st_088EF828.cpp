@@ -32,7 +32,7 @@ using namespace st_088EF828;
 
 // Copies the 0x90-byte halfword table at 0x08CDD650 to a0 (16-byte word blocks when both are 4-aligned, else 8-byte
 // halfword blocks), then writes the halfword just past the table at a0 + 0x90 and returns it.
-GT_FUNCTION(0x088EF828u, func_088EF828, Word, (Game &game, u32 dst)) {
+GT_FUNCTION(0x088EF828u, copy_default_table, Word, (Game &game, u32 dst)) {
     const Ptr<Object_088EF828_in> table = &g_08CDD650;
     const Ptr<u16> end = address_of(table->f90);
     u32 out = dst;
@@ -57,9 +57,9 @@ GT_FUNCTION(0x088EF828u, func_088EF828, Word, (Game &game, u32 dst)) {
 }
 
 // Forwards to 0x088DA6A8, with only the low byte of the last argument.
-GT_FUNCTION(0x088F0F24u, func_088F0F24, Void, (Game &game, Ptr<Object_088F0EF4>, Ptr<Object_08865F04_2> object, u32 index, u32 value, u32 flag)) {
+GT_FUNCTION(0x088F0F24u, forward_to_listener_3, Void, (Game &game, Ptr<Object_088F0EF4>, Ptr<Object_08865F04_2> object, u32 index, u32 value, u32 flag)) {
     GT_FRAME(0x10u);
-    func_088DA6A8(game, object, index, value, flag & 0xFFu);
+    forward_to_listener(game, object, index, value, flag & 0xFFu);
 }
 
 // a0 = object: installs the vtable 0x08CC3B48, calls 0x088F1C98(object), destroys the held member at +0xC through its
@@ -69,7 +69,7 @@ GT_FUNCTION(0x088F1CC0u, Class_08CC3B48_destroy_and_free, Void, (Game &game, Ptr
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         self->f0 = methods_08CC3B48;
-        func_088F1C98(game, pointer_cast<Object_088F1C98>(self));
+        release_array_if_active(game, pointer_cast<Object_088F1C98>(self));
         const u32 held = self->fC;
         if (held != 0u) {
             call_virtual(game, held, 0u, {held, self->f8.f0});
@@ -87,7 +87,7 @@ GT_FUNCTION(0x088F200Cu, func_088F200C, Word, (Game &game, Ptr<Object_088F200C> 
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     self->f0 = methods_08CC3B48;
-    func_088F1C98(game, pointer_cast<Object_088F1C98>(self));
+    release_array_if_active(game, pointer_cast<Object_088F1C98>(self));
     const u32 held = self->fC;
     if (held != 0u) {
         call_virtual(game, held, 0u, {held, self->f8});
@@ -100,7 +100,7 @@ GT_FUNCTION(0x088F200Cu, func_088F200C, Word, (Game &game, Ptr<Object_088F200C> 
 
 // a1 = record: rotates its six floats at +0x18..+0x2C back by two, then tail-calls 0x088F2F90(owner, a1, 0x08C8A2A0 +
 // (index << 5), a2, a2, 4) with index as the new table base.
-GT_FUNCTION(0x088F3254u, func_088F3254, Void, (Game &game, Ptr<Object_088F2BA8> owner, Ptr<Object_088F2F90_1> record, u32 material, u32 index)) {
+GT_FUNCTION(0x088F3254u, rotate_corners_and_draw, Void, (Game &game, Ptr<Object_088F2BA8> owner, Ptr<Object_088F2F90_1> record, u32 material, u32 index)) {
     const Ptr<Object_088F2F90_2> table = data_08C8A2A0 + (index << 5);
     const float at_18 = record->f18;
     const float at_1c = record->f1C;
@@ -114,15 +114,15 @@ GT_FUNCTION(0x088F3254u, func_088F3254, Void, (Game &game, Ptr<Object_088F2BA8> 
     record->f20 = at_2c;
     record->f24 = at_18;
     record->f28 = at_1c;
-    func_088F2F90(game, owner, record, table, material, material, 4u);
+    draw_colored_vertices(game, owner, record, table, material, material, 4u);
 }
 
 // (a0, a1, a2, a3, t0): calls 0x088F4AB8(a0, a1, a2, a3, t0), then tail-calls 0x088F4C70(a0, a1, a2, t0).
-GT_FUNCTION(0x088F553Cu, func_088F553C, Void, (Game &game, Ptr<Object_088F4AB8> self, Ptr<Car> first, Ptr<Object_088A4218> second, u32 third, Ptr<Object_088AA698> fourth)) {
+GT_FUNCTION(0x088F553Cu, Class_08CC3DF0_fill_table_entries_and_continue, Void, (Game &game, Ptr<Object_088F4AB8> self, Ptr<Car> first, Ptr<Object_088A4218> second, u32 third, Ptr<Object_088AA698> fourth)) {
     {
         GT_FRAME(0x20u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-        func_088F4AB8(game, self, first);
+        fill_table_entries_2(game, self, first);
     }
     func_088F4C70(game, self, first, second, fourth);
 }
@@ -155,7 +155,7 @@ GT_FUNCTION(0x088F5670u, func_088F5670, Void, (Game &game, Ptr<Object_088F5670> 
         }
         out->f4 = holder;
     }
-    func_088F574C(game);
+    init_suspension_records(game);
 }
 
 } // namespace gt::game

@@ -81,7 +81,7 @@ static u32 construct_holder_150(Game &game, u32 holder, u32 text, u32 first_pair
     const u32 third_high = word(game, third_pair + 4u);
     Symbol_from_text(game, name, text);
     const u32 object = allocate_memory(game, 0x2Cu, 4u);
-    func_08A98220(game, object, name);
+    Class_08CD4730_construct(game, object, name);
     put(game, object, vtable);
     put(game, object + 0x18u, first_high);
     put(game, object + 0x14u, first_low);
@@ -92,17 +92,17 @@ static u32 construct_holder_150(Game &game, u32 holder, u32 text, u32 first_pair
     Symbol_release(game, name);
     object_slot = object;
     func_08A5D414(game, &handle.f0, address_of(object_slot));
-    func_08A7C5C8(game, word(game, holder_slot), &handle);
+    call_method_with_resolved_value(game, word(game, holder_slot), &handle);
     return gt_core_holder_destroy(game, &handle.f0);
 }
 
 // Calls the two bound member functions of a0 in turn: the first on a1, the second on the first one's result.
-GT_FUNCTION(0x08BEE158u, func_08BEE158, Word, (Game &game, Ptr<Object_08BEE158> object, u32 base)) {
+GT_FUNCTION(0x08BEE158u, Class_08CCE0B0_call_member_chain, Word, (Game &game, Ptr<Object_08BEE158> object, u32 base)) {
     return call_member_chain_150(game, object, base);
 }
 
 // Vector erase of 0x24-byte elements: moves [a2, end of vector a0) down to a1, destroys the leftover tail and lowers the end. Returns a1.
-GT_FUNCTION(0x08BF0CD0u, func_08BF0CD0, Void, (Game &game, Ptr<Object_08BF0CD0> vector, u32 destination, u32 source)) {
+GT_FUNCTION(0x08BF0CD0u, erase_elements, Void, (Game &game, Ptr<Object_08BF0CD0> vector, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
     // (end - source) / 0x24 by the inverse of 9
     const s32 count = signed_of(static_cast<u32>(signed_of(vector->f4 - source) >> 2) * 0x38E38E39u);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08BF0CD0u, func_08BF0CD0, Void, (Game &game, Ptr<Object_08BF0CD0> 
 }
 
 // Fills the 0x24-byte elements of [a0, a1) with copies of the element at a2.
-GT_FUNCTION(0x08BF0E34u, func_08BF0E34, Void, (Game &game, u32 element, u32 last, u32 value)) {
+GT_FUNCTION(0x08BF0E34u, fill_elements, Void, (Game &game, u32 element, u32 last, u32 value)) {
     if (element == last) return;
     do {
         copy_element_150(game, element, value);
@@ -125,19 +125,19 @@ GT_FUNCTION(0x08BF0E34u, func_08BF0E34, Void, (Game &game, u32 element, u32 last
 }
 
 // Copies the 0x24-byte elements of [value, a1) to a2 (a null destination slot is skipped). Returns the end of the destination.
-GT_FUNCTION(0x08BF0F5Cu, func_08BF0F5C, Void, (Game &game, u32 value, u32 last, u32 destination)) {
+GT_FUNCTION(0x08BF0F5Cu, copy_elements_2, Void, (Game &game, u32 value, u32 last, u32 destination)) {
     for (u32 element = value; element != last; element += 0x24u, destination += 0x24u) {
         if (destination != 0u) copy_element_150(game, destination, element);
     }
 }
 
 // Calls the two bound member functions of a0 in turn: the first on a1, the second on the first one's result.
-GT_FUNCTION(0x08BF2B34u, func_08BF2B34, Word, (Game &game, Ptr<Object_08BEE158> object, u32 base)) {
+GT_FUNCTION(0x08BF2B34u, Class_08CCE330_call_member_chain, Word, (Game &game, Ptr<Object_08BEE158> object, u32 base)) {
     return call_member_chain_150(game, object, base);
 }
 
 // Calls the two bound member functions of a1: the first on a2, the second on its result with a0 as argument. Returns a0.
-GT_FUNCTION(0x08BF2E78u, func_08BF2E78, Word, (Game &game, u32 output, Ptr<Object_08BF2E78_1> object, u32 base)) {
+GT_FUNCTION(0x08BF2E78u, Class_08CCE2E8_get_chained_member_result, Word, (Game &game, u32 output, Ptr<Object_08BF2E78_1> object, u32 base)) {
     GT_FRAME(0x10u);
     const u32 delta = object->f18;
     const Ptr<Object_08BF2E78_self> self = base + static_cast<u32>(signed_of(delta) >> 1);
@@ -154,18 +154,18 @@ GT_FUNCTION(0x08BF2E78u, func_08BF2E78, Word, (Game &game, u32 output, Ptr<Objec
 }
 
 // Holder constructor (a0) for the object with vtable 0x08CCE4B0; a1 = text, a2 / a3 / t0 = word pairs.
-GT_FUNCTION(0x08BF3848u, func_08BF3848, Word, (Game &game, u32 holder, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
+GT_FUNCTION(0x08BF3848u, Class_08CCE4B0_construct, Word, (Game &game, u32 holder, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
     return construct_holder_150(game, holder, text, first_pair, second_pair, third_pair, methods_08CCE4B0);
 }
 
 // Calls the two bound member functions of a0 in turn: the first on a1, the second on the first one's result.
-GT_FUNCTION(0x08BF428Cu, func_08BF428C, Word, (Game &game, Ptr<Object_08BEE158> object, u32 base)) {
+GT_FUNCTION(0x08BF428Cu, Class_08CCE698_call_member_chain_2, Word, (Game &game, Ptr<Object_08BEE158> object, u32 base)) {
     return call_member_chain_150(game, object, base);
 }
 
 // a0 = object with two bound member functions, a2 = pointer to a word, t0 = a pair of values read by 0x08AA2A30 / 0x08AA2898.
 // Calls the first member on *a2, then the second on its result with the first value and the float.
-GT_FUNCTION(0x08BF48E4u, func_08BF48E4, Word, (Game &game, Ptr<Object_08BF48E4> object, u32, Ptr<Object_08BF48E4_2> source, u32, u32 values)) {
+GT_FUNCTION(0x08BF48E4u, Class_08CCE778_invoke_chained_methods, Word, (Game &game, Ptr<Object_08BF48E4> object, u32, Ptr<Object_08BF48E4_2> source, u32, u32 values)) {
     u32 made;
     u32 self;
     u32 target;
@@ -173,8 +173,8 @@ GT_FUNCTION(0x08BF48E4u, func_08BF48E4, Word, (Game &game, Ptr<Object_08BF48E4> 
     float amount;
     {
         GT_FRAME(0x30u);
-        made = func_08AA2A30(game, values);
-        amount = func_08AA2898(game, values + 4u);
+        made = get_held_integer(game, values);
+        amount = get_held_float(game, values + 4u);
         const u32 delta = object->f18;
         const u32 base = source->f0;
         const u32 pointer = object->f14;
@@ -203,18 +203,18 @@ GT_FUNCTION(0x08BF48E4u, func_08BF48E4, Word, (Game &game, Ptr<Object_08BF48E4> 
 }
 
 // Holder constructor (a0) for the object with vtable 0x08CCE838; a1 = text, a2 / a3 / t0 = word pairs.
-GT_FUNCTION(0x08BF5E6Cu, func_08BF5E6C, Void, (Game &game, u32 holder, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
+GT_FUNCTION(0x08BF5E6Cu, Class_08CCE838_construct, Void, (Game &game, u32 holder, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
     construct_holder_150(game, holder, text, first_pair, second_pair, third_pair, methods_08CCE838);
 }
 
 // Holder constructor (a0) for the object with vtable 0x08CCE7F0; a1 = text, a2 / a3 / t0 = word pairs.
-GT_FUNCTION(0x08BF5FE8u, func_08BF5FE8, Void, (Game &game, u32 holder, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
+GT_FUNCTION(0x08BF5FE8u, Class_08CCE7F0_construct, Void, (Game &game, u32 holder, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
     construct_holder_150(game, holder, text, first_pair, second_pair, third_pair, methods_08CCE7F0);
 }
 
 // a0 = invoker with two bound member functions, object = pointer to a word, a2 = value. Calls the first on *object, then tail calls the
 // second on that result with what 0x08B8C590 makes of the value.
-GT_FUNCTION(0x08BF6664u, func_08BF6664, Word, (Game &game, Ptr<Object_08BF6664> invoker, Ptr<Object_08BF6664_1> object, u32 value)) {
+GT_FUNCTION(0x08BF6664u, Class_08CCE880_set_bound_bool, Word, (Game &game, Ptr<Object_08BF6664> invoker, Ptr<Object_08BF6664_1> object, u32 value)) {
     u32 self;
     u32 target;
     u32 converted;
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08BF6664u, func_08BF6664, Word, (Game &game, Ptr<Object_08BF6664> 
         } else {
             target = invoker->f24;
         }
-        converted = func_08B8C590(game, value);
+        converted = get_bool_value(game, value);
     }
     low_word_before(game, converted);
     return call_address(game, target, {self, converted}).v0;

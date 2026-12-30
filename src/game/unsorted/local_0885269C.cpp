@@ -57,7 +57,7 @@ u32 attribute_accessor_keeping_a1(Game &game, u32 text, u32 source, u32 count, u
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08854678(game, owner);
     gt_core_holder_destroy(game, &handle);
-    const u32 object = func_088A65E8(game, converted);
+    const u32 object = get_selected_parameter_block(game, converted);
     GT_LOCAL(u32, appended, 0u);
     adhoc_new_integer_object(game, address_of(appended), load_field(game, object + field, kind));
     const u32 line = appended;

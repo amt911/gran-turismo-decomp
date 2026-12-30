@@ -54,7 +54,7 @@ void move_elements(Game &game, u32 vector, u32 destination, u32 source, u32 elem
 // a0 = an allocator: rebuilds the free list from its bucket array (+0x44, count at +0x48, eight bytes per bucket),
 // coalescing adjacent blocks whose payload word has bit 0 set, and leaves the tail at +0x38 and the break at +0x3C.
 // v0 keeps the last (block size & ~3) the walk computed, or (count << 3) when no bucket had an entry.
-GT_FUNCTION(0x08B2BB74u, func_08B2BB74, Void, (Game &game, Ptr<Object_08B2B918> self)) {
+GT_FUNCTION(0x08B2BB74u, rebuild_free_list, Void, (Game &game, Ptr<Object_08B2B918> self)) {
     GT_FRAME(0x20u);
     own_call(game, 0x08B2BB10u, {self});
     const u32 count = self->f0.f28.f20;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B2BB74u, func_08B2BB74, Void, (Game &game, Ptr<Object_08B2B918> 
     self->f0.f28.f14 = pointer_cast<Object_08B34748_answer>(cursor);
 }
 
-GT_FUNCTION(0x08BDEE7Cu, func_08BDEE7C, Void, (Game &game, Ptr<Object_0892A454> vector, Ptr<Object_08BDE18C_2> destination, u32 source)) {
+GT_FUNCTION(0x08BDEE7Cu, erase_records, Void, (Game &game, Ptr<Object_0892A454> vector, Ptr<Object_08BDE18C_2> destination, u32 source)) {
     move_elements(game, vector, destination, source, 0x1Cu, -1227133513, 0x08BDDCC8u);
 }
 

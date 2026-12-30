@@ -32,7 +32,7 @@ u32 source_at(Game &game, u32 source, u32 offset, u32 index) {
 
 } // namespace
 
-GT_FUNCTION(0x088877DCu, func_088877DC, Void, (Game &game, Ptr<Object_088870B8> container, Ptr<Object_088877DC_1> table_owner, Ptr<Object_088877DC_2> source)) {
+GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Object_088870B8> container, Ptr<Object_088877DC_1> table_owner, Ptr<Object_088877DC_2> source)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32[2], local_8, 8u);
     u32 count = 0u;      // s6
@@ -48,18 +48,18 @@ GT_FUNCTION(0x088877DCu, func_088877DC, Void, (Game &game, Ptr<Object_088870B8> 
                 (static_cast<s32>(container->f8.f4) - static_cast<s32>(container->f8.f0)) >> 3;
             if (static_cast<u32>(count) < static_cast<u32>(available)) {
                 // Room enough: keep the first `count` elements and destroy the rest in place.
-                func_08BA7B0C(game, address_of(container->f8), container->f8.f0 + count * 8u, pointer_cast<Object_08BA7B0C_2>(container->f8.f4));
+                erase_ref_counted_range(game, address_of(container->f8), container->f8.f0 + count * 8u, pointer_cast<Object_08BA7B0C_2>(container->f8.f4));
             } else {
                 // Not enough: 0x08BA82A8 rebuilds the array, leaving its old pair at the frame for 0x088875CC.
-                func_08BA82A8(game, address_of(container->f8), pointer_cast<Object_08BA7B0C_2>(container->f8.f4), count - static_cast<u32>(available), frame.at(0u));
+                insert_vector_copies(game, address_of(container->f8), pointer_cast<Object_08BA7B0C_2>(container->f8.f4), count - static_cast<u32>(available), frame.at(0u));
             }
-            func_088875CC(game, frame.at(0u));
+            release_object_and_block(game, frame.at(0u));
             sized = true;
         }
     }
     if (!sized) {
         // No source or no records: destroy every element and drop the "once" object.
-        func_08BA7B0C(game, address_of(container->f8), pointer_cast<Object_08BA7AC8>(container->f8.f0), pointer_cast<Object_08BA7B0C_2>(container->f8.f4));
+        erase_ref_counted_range(game, address_of(container->f8), pointer_cast<Object_08BA7AC8>(container->f8.f0), pointer_cast<Object_08BA7B0C_2>(container->f8.f4));
         const Ptr<Object_088877DC_block> block = container->f1C.f0;
         container->f18 = 0u;
         container->f1C.f0 = 0u;

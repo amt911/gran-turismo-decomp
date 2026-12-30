@@ -56,9 +56,9 @@ GT_FUNCTION(0x0884B478u, mRaceParameter_slow_car_boost_params, Word, (Game &game
 
     const u32 record = cast_self_record(game, address_of(local_18), self_ref);
     for (u32 index = 0u; index < 2u; ++index) {
-        values[3u * index] = func_088D4E4C(game, record, index);
-        values[3u * index + 1u] = func_088D4EC8(game, record, index);
-        values[3u * index + 2u] = func_088D4F2C(game, record, index);
+        values[3u * index] = get_first_boost_byte(game, record, index);
+        values[3u * index + 1u] = get_second_boost_byte(game, record, index);
+        values[3u * index + 2u] = get_third_boost_byte(game, record, index);
     }
     ArrayObject_make(game, &table_ref, 6u);
     for (u32 index = 0u; index < 6u; ++index) {

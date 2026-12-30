@@ -46,9 +46,9 @@ GT_FUNCTION(0x0885BE34u, RaceOperator_set_replay_mode, Void, (Game &game, Ptr<Ob
 // Initializes the operator at self (a0): calls 0x088627F4(self->4), 0x08B2E2B8(300000), sets the vtable +0x10 word to -1,
 // then scans indices below the limit from 0x0885EC1C(self->4) with 0x0885E4DC(self->4, index) until one answers nonzero, and
 // stores that index at vtable +0x10. Returns 1.
-GT_FUNCTION(0x0885BF5Cu, func_0885BF5C, Word, (Game &game, Ptr<Object_0885BF5C> self)) {
+GT_FUNCTION(0x0885BF5Cu, set_up_replay_race, Word, (Game &game, Ptr<Object_0885BF5C> self)) {
     GT_FRAME(0x10u);
-    func_088627F4(game, self->f4);
+    set_up_race_from_replay(game, self->f4);
     sleep_microseconds(game, 0x000493E0u);
     self->f0->f10 = 0xFFFFFFFFu;
     u32 index = 0u;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x0885BF5Cu, func_0885BF5C, Word, (Game &game, Ptr<Object_0885BF5C> 
 
 // Walks the records (0x188 bytes each) of the table at *(*owner (a0)); for each with a nonzero byte at +0x16 and a word at
 // +0x1C other than -1, calls 0x0885EC98(owner->4, field). Returns 0 when there were records, the count otherwise.
-GT_FUNCTION(0x0885C2C8u, func_0885C2C8, Word, (Game &game, Ptr<Object_0885C2C8> owner)) {
+GT_FUNCTION(0x0885C2C8u, gather_all_allowed_actions, Word, (Game &game, Ptr<Object_0885C2C8> owner)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0885C2C8_table> table = owner->f0;
     const s32 count = static_cast<s32>(table->f4);
@@ -78,13 +78,13 @@ GT_FUNCTION(0x0885C2C8u, func_0885C2C8, Word, (Game &game, Ptr<Object_0885C2C8> 
         if (record->f16 == 0u) continue;
         const u32 field = record->f1C;
         if (field == 0xFFFFFFFFu) continue;
-        func_0885EC98(game, owner->f4, field);
+        gather_entry_allowed_actions(game, owner->f4, field);
     }
     return 0u;
 }
 
 // Decrements the +0x30 word of *object (member) when it is positive; returns the old value.
-GT_FUNCTION(0x0885C88Cu, func_0885C88C, Word, (Game &game, Ptr<Object_0885C88C> member)) {
+GT_FUNCTION(0x0885C88Cu, pop_series_course_code, Word, (Game &game, Ptr<Object_0885C88C> member)) {
     const Ptr<Object_0885C88C_object> object = member->f0;
     const u32 value = object->f30;
     if (static_cast<s32>(value) > 0) object->f30 = value - 1u;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x0885C88Cu, func_0885C88C, Word, (Game &game, Ptr<Object_0885C88C> 
 
 // When the byte at +0x16 of self (a0) is set, tail-calls guest::deep_copy(self + 0x120, self + 0x50); returns the byte
 // (+0x16, a1 = self + 0x50) when it is clear.
-GT_FUNCTION(0x0885D52Cu, func_0885D52C, Void, (Game &game, Ptr<Object_0885D52C> self)) {
+GT_FUNCTION(0x0885D52Cu, copy_parameter_if_present, Void, (Game &game, Ptr<Object_0885D52C> self)) {
     const u32 flag = self->f16;
     if (flag == 0u) {
         return;

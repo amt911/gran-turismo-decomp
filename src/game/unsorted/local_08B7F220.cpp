@@ -86,8 +86,8 @@ private:
     s32 cnt() { return static_cast<s32>(word(game_, stream_ + 4u)); }
     void set_ptr(u32 v) { put(game_, stream_, v); }
     void set_cnt(s32 v) { put(game_, stream_ + 4u, static_cast<u32>(v)); }
-    bool refill() { return func_08B7B0CC(game_, stream_) != 0u; }  // true = end of input
-    void unget(s32 c) { func_08B7EF8C(game_, static_cast<u32>(c), stream_); }
+    bool refill() { return refill_read_buffer(game_, stream_) != 0u; }  // true = end of input
+    void unget(s32 c) { push_back_character_3(game_, static_cast<u32>(c), stream_); }
     u32 input_failure() {
         if (count() == 0u) set_count(0xFFFFFFFFu);
         return count();
@@ -180,7 +180,7 @@ private:
                 case 'S': flags_ |= 1u; [[fallthrough]];
                 case 's': klass_ = 2u; done = true; break;
                 case '[':
-                    fmt_ = func_08B7F148(game_, ccl_, fmt_);
+                    fmt_ = build_scanset_table(game_, ccl_, fmt_);
                     flags_ |= 0x40u;
                     klass_ = 1u;
                     done = true;
@@ -280,7 +280,7 @@ private:
             }
         }
         const u32 dest = word(game_, ap_);
-        const u32 got = func_08B78850(game_, dest, 1u, width_, stream_);
+        const u32 got = read_stream_blocks(game_, dest, 1u, width_, stream_);
         if (got == 0u) return ScanFlow::InputFailure;
         nread_ = got + start_;
         ap_ += 4u;
@@ -308,7 +308,7 @@ private:
                 put8(game_, buf_ + n, byte);
                 n += 1u;
                 gt_libc_memset(game_, mbs_, 0u, 8u);
-                const u32 nconv = func_08B80874(game_, locale(), dest, buf_, n, mbs_);
+                const u32 nconv = store_wide_char_checked(game_, locale(), dest, buf_, n, mbs_);
                 if (nconv == 0xFFFFFFFFu) return ScanFlow::InputFailure;
                 if (nconv == 0u && !suppress) put16(game_, dest, 0);
                 if (nconv != 0xFFFFFFFEu) {
@@ -445,11 +445,11 @@ private:
             set_ptr(p + 1u);
             n += 1u;
             gt_libc_memset(game_, mbs_, 0u, 8u);
-            const u32 nconv = func_08B80874(game_, locale(), wide_dest(), buf_, n, mbs_);
+            const u32 nconv = store_wide_char_checked(game_, locale(), wide_dest(), buf_, n, mbs_);
             if (nconv == 0xFFFFFFFFu) return ScanFlow::InputFailure;
             if (nconv == 0u) put16(game_, wide_dest(), 0);
             if (nconv != 0xFFFFFFFEu) {
-                const bool space = func_08B807D4(game_, u16_at(game_, wide_dest())) != 0u;
+                const bool space = is_space_2(game_, u16_at(game_, wide_dest())) != 0u;
                 width_ -= 1u;
                 if (space) {  // push the bytes of that character back
                     for (u32 i = 0; i < n; ++i) unget(s8_at(game_, buf_ + n - 1u - i));
@@ -563,8 +563,8 @@ private:
         } else if (f & 1u) {
             put(game_, dest, value);
         } else if (f & 2u) {
-            const u64 wide = conversion_function() == kStrtoul ? func_08B7E564(game_, locale(), buf_, 0u, base())
-                                                               : func_08B7E014(game_, locale(), buf_, 0u, base());
+            const u64 wide = conversion_function() == kStrtoul ? parse_unsigned_int64(game_, locale(), buf_, 0u, base())
+                                                               : parse_signed_int64(game_, locale(), buf_, 0u, base());
             const u32 target = word(game_, ap_);
             put(game_, target, static_cast<u32>(wide));
             put(game_, target + 4u, static_cast<u32>(wide >> 32));
@@ -687,7 +687,7 @@ private:
                 write_exponent = true;
             }
         } else if (adjust != 0u) {
-            const u32 parsed = func_08B7DD9C(game_, locale(), exponent_at() + 1u, 0u, 10u);
+            const u32 parsed = parse_signed_integer(game_, locale(), exponent_at() + 1u, 0u, 10u);
             exponent = static_cast<s32>(parsed - adjust);
             write_exponent = true;
         }
@@ -696,7 +696,7 @@ private:
             set_exponent_at(at);
             gt_libc_sprintf(game_, at, kExponentFormat, static_cast<u32>(exponent));
         }
-        const u64 number = func_08B7CABC(game_, locale(), buf_, 0u);
+        const u64 number = parse_double(game_, locale(), buf_, 0u);
         const u32 low = static_cast<u32>(number);
         const u32 high = static_cast<u32>(number >> 32);
         const u32 dest = word(game_, ap_);
@@ -704,7 +704,7 @@ private:
             put(game_, dest, low);
             put(game_, dest + 4u, high);
         } else {
-            const float narrow = func_08B71EC8(game_, low, high);
+            const float narrow = double_to_float(game_, low, high);
             put(game_, dest, bits_of(narrow));
         }
         ap_ += 4u;
@@ -716,7 +716,7 @@ private:
 } // namespace
 
 // scanf core over a stream {next byte +0, bytes left +4}: reads by `format`, stores through the argument list; items assigned, or -1.
-GT_FUNCTION(0x08B7F220u, func_08B7F220, Word, (Game &game, u32 locale, u32 stream, u32 format, u32 arguments)) {
+GT_FUNCTION(0x08B7F220u, scan_formatted, Word, (Game &game, u32 locale, u32 stream, u32 format, u32 arguments)) {
     Frame frame(game, 0x2D0u);
     GuestScanner scanner(game, frame, locale, stream, format, arguments);
     return scanner.run();

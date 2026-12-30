@@ -45,13 +45,13 @@ GT_FUNCTION(0x08869148u, func_08869148, Void, (Game &game, Ptr<Object_08869148> 
 
 // (self): 0x08869CCC(self, 0), 0x08869CE8(self, 0), then the block at word(self + 4) + 0x4238 is initialised
 // (0x0886BFC0, 0x0886BF44) and stepped four times (0x0886B600).
-GT_FUNCTION(0x08869D70u, func_08869D70, Void, (Game &game, Ptr<Object_08869C6C> self)) {
+GT_FUNCTION(0x08869D70u, reset_children_and_flush_queues, Void, (Game &game, Ptr<Object_08869C6C> self)) {
     GT_FRAME(0x10u);
-    func_08869CCC(game, pointer_cast<Object_08869CCC>(self), 0u);
-    func_08869CE8(game, pointer_cast<Object_08869CCC>(self), 0u);
-    func_0886BFC0(game, self->f4 + 0x4238u);
-    func_0886BF44(game, self->f4 + 0x4238u, 0u);
-    for (u32 remaining = 4u; remaining != 0u; --remaining) (void)func_0886B600(game);
+    set_first_child_and_notify(game, pointer_cast<Object_08869CCC>(self), 0u);
+    set_second_child_and_notify(game, pointer_cast<Object_08869CCC>(self), 0u);
+    remove_named_objects_and_set_state(game, self->f4 + 0x4238u);
+    remove_objects_by_name(game, self->f4 + 0x4238u, 0u);
+    for (u32 remaining = 4u; remaining != 0u; --remaining) (void)flush_next_deferred_queue(game);
 }
 
 // (self): stores the vtable word 0x08CBF680; a non-null helper at +8 gets its vtable's first method called with
@@ -81,7 +81,7 @@ GT_FUNCTION(0x0886A348u, func_0886A348, Word, (Game &game, Ptr<Object_08869C6C> 
 }
 
 // (self, object): tail-calls the object's virtual at +0x20 with (object, self + 0x64); v0 is the vtable when object is null.
-GT_FUNCTION(0x0886A9E0u, func_0886A9E0, Void, (Game &game, u32 self, Ptr<Object_0886A9E0_1> object)) {
+GT_FUNCTION(0x0886A9E0u, pass_member_to_object, Void, (Game &game, u32 self, Ptr<Object_0886A9E0_1> object)) {
     if (object == 0u) return;
     const Ptr<Object_0886A9E0_table> table = object->f0;
     const u32 target = table->f20;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x0886B1ACu, func_0886B1AC, Void, (Game &game, Ptr<Object_0886AF24> 
 }
 
 // (self): under guest::heap_lock(0x08CE2E30) calls 0x08B1FBEC(0x08CE2E58 + 12 * word(0x08CE2E88), self), then unlocks.
-GT_FUNCTION(0x0886B5A4u, func_0886B5A4, Void, (Game &game, Ptr<Object_0886B5A4> self)) {
+GT_FUNCTION(0x0886B5A4u, queue_for_deferred_release, Void, (Game &game, Ptr<Object_0886B5A4> self)) {
     constexpr u32 kRecord = &g_08CE2E30;
     {
         GT_FRAME(0x10u);

@@ -13,7 +13,7 @@ using namespace structured;
 
 // Initializes the table object (a0) with a1 rows and a2 columns: fills the per-index cells (+0x988 / +0xA08, 0x20 bytes each) through
 // 0x08ABE178 and copies the indexed rows (+0x18 / +0x28 words, relative to the first) and the text blocks through 0x08ABE090.
-GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> self, u32 rows, u32 columns)) {
+GT_FUNCTION(0x08892C28u, format_report_times, Void, (Game &game, Ptr<Object_08892C28> self, u32 rows, u32 columns)) {
     constexpr u32 kFill = 0x481907FFu;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
@@ -29,8 +29,8 @@ GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> 
         u32 low = self + 0x988u;
         u32 high = self + 0xA08u;
         do {
-            func_08ABE178(game, kFill, low, 0x20u);
-            func_08ABE178(game, kFill, high, 0x20u);
+            format_signed_time(game, kFill, low, 0x20u);
+            format_signed_time(game, kFill, high, 0x20u);
             ++index;
             low += 0x20u;
             high += 0x20u;
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> 
     if (self->f6 > 0) {
         const u32 first_slot = static_cast<u32>(self->f560);
         const u32 base = self->f28[first_slot];
-        func_08ABE178(game, kFill, first_slot * 0x20u + self + 0xA08u, 0x20u);
+        format_signed_time(game, kFill, first_slot * 0x20u + self + 0xA08u, 0x20u);
         if (self->f6 >= 2) {
             s32 index = 1;
             u32 cursor = self;
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> 
                 const u32 slot = static_cast<u32>(s16_at(game, cursor + 0x562u));
                 u32 value = self->f28[slot];
                 if (value != kFill) value -= base;
-                func_08ABE178(game, value, slot * 0x20u + self + 0xA08u, 0x20u);
+                format_signed_time(game, value, slot * 0x20u + self + 0xA08u, 0x20u);
                 ++index;
                 cursor += 2u;
             } while (index < self->f6);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> 
     if (self->f4 > 0) {
         const u32 first_slot = static_cast<u32>(self->f558);
         const u32 base = self->f18[first_slot];
-        func_08ABE178(game, kFill, first_slot * 0x20u + self + 0x988u, 0x20u);
+        format_signed_time(game, kFill, first_slot * 0x20u + self + 0x988u, 0x20u);
         if (self->f4 >= 2) {
             s32 index = 1;
             u32 cursor = self;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> 
                 const u32 slot = static_cast<u32>(s16_at(game, cursor + 0x55Au));
                 u32 value = self->f18[slot];
                 if (value != kFill) value -= base;
-                func_08ABE178(game, value, slot * 0x20u + self + 0x988u, 0x20u);
+                format_signed_time(game, value, slot * 0x20u + self + 0x988u, 0x20u);
                 ++index;
                 cursor += 2u;
             } while (index < self->f4);
@@ -89,11 +89,11 @@ GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> 
         if (head == kFill) {
             self->f788[cell] = 0u;
         } else {
-            func_08ABE090(game, head, address_of(self->f788[cell]), 0x20u);
+            format_time(game, head, address_of(self->f788[cell]), 0x20u);
         }
-        func_08ABE090(game, word(game, row_word + 0x28u), cell + self + 0x808u, 0x20u);
-        func_08ABE090(game, word(game, row_word + 0x38u), cell + self + 0x888u, 0x20u);
-        func_08ABE090(game, word(game, row_word + 0x48u), cell + self + 0x908u, 0x20u);
+        format_time(game, word(game, row_word + 0x28u), cell + self + 0x808u, 0x20u);
+        format_time(game, word(game, row_word + 0x38u), cell + self + 0x888u, 0x20u);
+        format_time(game, word(game, row_word + 0x48u), cell + self + 0x908u, 0x20u);
         if (s32_at(game, frame.at(8u)) > 0) {
             u32 source = names + 8u;
             u32 first = first_block + 0x1288u;
@@ -101,9 +101,9 @@ GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> 
             u32 third = self + row * 0x200u + 0xA88u;
             u32 column = 0u;
             do {
-                func_08ABE090(game, word(game, source), first, 0x20u);
-                func_08ABE090(game, word(game, source + 0x200u), second, 0x20u);
-                func_08ABE090(game, word(game, source + 0x100u), third, 0x20u);
+                format_time(game, word(game, source), first, 0x20u);
+                format_time(game, word(game, source + 0x200u), second, 0x20u);
+                format_time(game, word(game, source + 0x100u), third, 0x20u);
                 ++column;
                 first += 0x20u;
                 second += 0x20u;

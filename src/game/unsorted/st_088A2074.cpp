@@ -26,7 +26,7 @@ using namespace structured;
 
 // Selects the object at self+0x44: with x != 0 one built by 0x088AFAF0 (flag self+0x40 = 1) that receives x, else a bare one
 // with vtable 0x08CC2F00. It is then handed to the sinks at self+0x54 and self+0x50; y goes to 0x0894D094.
-GT_FUNCTION(0x088A2074u, func_088A2074, Word, (Game &game, Ptr<Object_08891080_2> self, u32 x, u32 y)) {
+GT_FUNCTION(0x088A2074u, Class_08CC2800_set_optional_source_object, Word, (Game &game, Ptr<Object_08891080_2> self, u32 x, u32 y)) {
     GT_FRAME(0x20u);
     // The object being replaced is told to go (virtual slot 4).
     const auto drop_old = [&]() {
@@ -54,7 +54,7 @@ GT_FUNCTION(0x088A2074u, func_088A2074, Word, (Game &game, Ptr<Object_08891080_2
     self->f54->f14 = self->f44;
     const Ptr<Object_088AF0F8> link = self->f50;
     self->f54->f18 = link;
-    func_0894D094(game, self->f54, self->f18, y, 1u);
+    initialize_world_entries(game, self->f54, self->f18, y, 1u);
     const Ptr<Object_088AF0F8> target = self->f50;
     if (target == 0u) return target;
     target->f14 = x;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x088A2074u, func_088A2074, Word, (Game &game, Ptr<Object_08891080_2
 
 // Sets the capacity of self to `count` and allocates each of its arrays and helper objects that is still missing.
 // Returns the object at self+0x54.
-GT_FUNCTION(0x088A2CD4u, func_088A2CD4, Void, (Game &game, Ptr<Object_08891080_2> self, u32 count)) {
+GT_FUNCTION(0x088A2CD4u, allocate_slot_arrays, Void, (Game &game, Ptr<Object_08891080_2> self, u32 count)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088A6068_1> records = self->f4C;
     self->f14 = count;
@@ -112,22 +112,22 @@ GT_FUNCTION(0x088A2CD4u, func_088A2CD4, Void, (Game &game, Ptr<Object_08891080_2
     }
     if (self->f50 == 0u) {
         const Ptr<Object_088AF0F8> created = static_cast<u32>(operator_new(game, 0x24u));
-        func_088AFA88(game, created);
+        Class_08CC2F18_construct_2(game, created);
         self->f50 = created;
         call_virtual(game, created, 8u, {created, self->f14});
         func_088AF2A4(game, self->f50, 0x088A1444u, self);
     }
     if (self->f3C == 0u) {
         const Ptr<Object_088A11F8> created = static_cast<u32>(operator_new(game, 0x10u));
-        func_088A2BF8(game, created, self->f14);
+        Class_08CC27E8_construct_2(game, created, self->f14);
         self->f3C = created;
     }
     if (self->f54 == 0u) {
         const Ptr<World> created = static_cast<u32>(operator_new(game, 0x3ECu));
-        func_0894CCC4(game, created);
+        Class_08CC6818_construct(game, created);
         const u32 capacity = self->f14;
         self->f54 = created;
-        func_0894CD28(game, created, capacity);
+        create_element_array(game, created, capacity);
         const Ptr<Object_088A11F8> field_3C = self->f3C;
         self->f54->f1C = field_3C;
     }
@@ -141,24 +141,24 @@ GT_FUNCTION(0x088A386Cu, func_088A386C, Void, (Game &game, Ptr<Object_088A3654> 
     if (flag == 0u) return;
     const Ptr<Object_088AA698> part = object + 0x270u;
     const Ptr<Object_088A7C14> other_part = object + 0x318u;
-    func_08955290(game, object->f18, &local_0);
+    get_negated_swizzled_vector(game, object->f18, &local_0);
     const float x = func_08955260(game, object->f18);
     const float y = func_08955284(game, object->f18);
     const float z = func_0895526C(game, object->f18);
     const float w = func_08955284(game, object->f18);
     func_088AAAE0(game, part, address_of(local_0), x, y, z, w);
-    func_088A8420(game, pointer_cast<Object_088A8420>(other_part));
-    const u32 state = func_088AA758(game, part);
+    release_loaded_model(game, pointer_cast<Object_088A8420>(other_part));
+    const u32 state = get_other_nested_word(game, part);
     func_088A7C14(game, other_part, flag, state);
-    if (func_088A3844(game, object) == 0u) {
+    if (is_car_state_flag_set(game, object) == 0u) {
         const Ptr<Object_088A82F8_2> result = func_088AA744(game, part);
-        func_088A82F8(game, other_part, address_of(object->f20), result, value);
+        spawn_body_from_source_pose(game, other_part, address_of(object->f20), result, value);
     }
 }
 
 // Reads the state of the object at self+0x18 into `floats_out` (12 floats) and `words_out` (11 words), either may be null.
 // Returns 1 (also in v1) when there is an object, else 0.
-GT_FUNCTION(0x088A3BD0u, func_088A3BD0, Void, (Game &game, Ptr<Object_088A3BD0> self, Ptr<Object_088A3BD0_1> floats_out, Ptr<Object_088A3BD0_2> words_out)) {
+GT_FUNCTION(0x088A3BD0u, get_car_state_values, Void, (Game &game, Ptr<Object_088A3BD0> self, Ptr<Object_088A3BD0_1> floats_out, Ptr<Object_088A3BD0_2> words_out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0893C320_1, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -168,9 +168,9 @@ GT_FUNCTION(0x088A3BD0u, func_088A3BD0, Void, (Game &game, Ptr<Object_088A3BD0> 
     if (source == 0u) {
         return;
     }
-    func_0893C320(game, source, &local_0, &local_4, &local_8, &local_C);
+    get_scaled_record_values(game, source, &local_0, &local_4, &local_8, &local_C);
     if (floats_out != 0u) {
-        const s32 head = signed_of(func_08949E8C(game, self->f18));
+        const s32 head = signed_of(get_truncated_value_with_jitter(game, self->f18));
         const s32 third = s32_at(game, address_of(local_C));
         const s32 second = s32_at(game, address_of(local_8));
         floats_out->f0 = static_cast<float>(head);
@@ -183,8 +183,8 @@ GT_FUNCTION(0x088A3BD0u, func_088A3BD0, Void, (Game &game, Ptr<Object_088A3BD0> 
         floats_out->f14 = func_0895596C(game, self->f18);
         floats_out->f18 = func_08955960(game, self->f18);
         floats_out->f1C = func_08955978(game, self->f18);
-        floats_out->f20 = func_089558C8(game, self->f18, 0u);
-        floats_out->f24 = func_089559D0(game, self->f18, 0.0f);
+        floats_out->f20 = get_input_value(game, self->f18, 0u);
+        floats_out->f24 = blend_fourth_progress_value(game, self->f18, 0.0f);
         floats_out->f28 = func_089564FC(game, self->f18);
         floats_out->f2C = func_08955984(game, self->f18);
     }
@@ -207,10 +207,10 @@ GT_FUNCTION(0x088A3BD0u, func_088A3BD0, Void, (Game &game, Ptr<Object_088A3BD0> 
 GT_FUNCTION(0x088A5160u, Class_08CC29A8_destroy, Word, (Game &game, Ptr<Object_088A3654> self)) {
     GT_FRAME(0x30u);
     self->f0[0u] = methods_08CC29A8;
-    func_088A3750(game, self);
+    Class_08CC29A8_reset_and_detach_car(game, self);
     self->f20.f190.f0.fC8[40u] = float_of(methods_08CC2C30);
     self->f20.f190.f0.fC8[41u] = float_of(methods_08CC2C4C);
-    func_088A8420(game, self + 0x318u);
+    release_loaded_model(game, self + 0x318u);
     func_08BAE078(game, word(game, self + 0x338u), word(game, self + 0x33Cu));
     const u32 buffer = word(game, self + 0x338u);
     if (buffer != 0u) gt_libc_free(game, buffer);
@@ -239,14 +239,14 @@ GT_FUNCTION(0x088A5160u, Class_08CC29A8_destroy, Word, (Game &game, Ptr<Object_0
     self->f20.f0 = pointer_cast<Object_08899D84_0>(methods_08CBF428);
     self->f20.f4 = methods_08CC16A0;
     self->f10 = methods_08CC2AD8;
-    func_088A7548(game, address_of(self->f8));
+    release_info_and_object(game, address_of(self->f8));
     self->f0[0u] = methods_08CC2AE8;
     return methods_08CC2AE8;
 }
 
 // Copies the record at `source` into `destination` (the three 0x180-byte rows at +0x38 through 0x08932450).
 // Returns the word at +0x4D0.
-GT_FUNCTION(0x088A5450u, func_088A5450, Word, (Game &game, Ptr<Object_088A5450> destination, Ptr<Object_088A5450_1> source)) {
+GT_FUNCTION(0x088A5450u, copy_from_3, Word, (Game &game, Ptr<Object_088A5450> destination, Ptr<Object_088A5450_1> source)) {
     GT_FRAME(0x20u);
     const u32 field_04 = source->f4;
     u32 head[4];
@@ -255,7 +255,7 @@ GT_FUNCTION(0x088A5450u, func_088A5450, Word, (Game &game, Ptr<Object_088A5450> 
     for (u32 i = 0u; i < 4u; ++i) destination->f4.f4[i] = head[i];
     for (u32 row = 0u; row < 3u; ++row) {
         const u32 offset = 0x38u + row * 0x180u;
-        func_08932450(game, destination + offset, source + offset);
+        copy_record_bytes(game, destination + offset, source + offset);
     }
     u32 words[8];
     for (u32 i = 0u; i < 8u; ++i) words[i] = source->fC[i];
@@ -281,7 +281,7 @@ GT_FUNCTION(0x088A5450u, func_088A5450, Word, (Game &game, Ptr<Object_088A5450> 
 
 // Clears the 12 entries of three halfword columns at `table`, then fills it from the data of `object`: the count, a float
 // column scaled by 3.6 and two halfword columns. Returns count + 1 when that is not positive, else 0.
-GT_FUNCTION(0x088A5C18u, func_088A5C18, Void, (Game &game, Ptr<Object_088A5C18> object, Ptr<Object_088A5C18_1> table)) {
+GT_FUNCTION(0x088A5C18u, get_gear_ratio_info, Void, (Game &game, Ptr<Object_088A5C18> object, Ptr<Object_088A5C18_1> table)) {
     const Ptr<Object_088A5C18_data> data = address_of(object->f0->f4C8->f1C30);
     for (u32 i = 0u; i < 12u; ++i) {
         table->f4[i] = 0u;

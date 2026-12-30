@@ -139,31 +139,31 @@ GT_FUNCTION(0x088404F4u, MSpecDB_getTunerLabelListPair, Word, (Game &game, u32 o
 GT_FUNCTION(0x08840A0Cu, MSpecDB_getCourseLayoutCount, Void, (Game &game, u32 destination, s32 count, u32 value)) {
     GT_FRAME(0x230u);
     if (count <= 0) return;
-    const u64 key = func_0883B950(game, value);
-    const u32 number = func_089312DC(game, static_cast<u32>(key), static_cast<u32>(key >> 32));
+    const u64 key = get_int64_value(game, value);
+    const u32 number = get_database_string_for_key(game, static_cast<u32>(key), static_cast<u32>(key >> 32));
     const u32 small = frame.at(0x88u);
     const u32 text = frame.at(0xC8u);
     const u32 first = frame.at(0x108u);
     const u32 second = frame.at(0x148u);
     gt_libc_snprintf(game, small, 0x40u, text_08C9C478, number);
     gt_libc_sprintf(game, text, text_08C9C4EC, small);
-    func_08B0CE58(game, first);
-    func_08B0CE58(game, second);
+    reset_fields_and_records(game, first);
+    reset_fields_and_records(game, second);
     const u32 first_built = frame.at(0x190u);
     const u32 first_copy = frame.at(0x48u);
-    func_08B0EC60(game, first_built, text);
+    get_file_status(game, first_built, text);
     copy_record_014(game, first_built, first_copy);
     copy_record_014(game, first_copy, first);
     u32 result = 0u;
     if (word(game, first) == 0u) {
         const u32 second_built = frame.at(0x1D0u);
         const u32 second_copy = frame.at(0x8u);
-        func_08B10204(game, second_built, text, 1u);
+        request_file_with_zero_pair_2(game, second_built, text, 1u);
         copy_record_014(game, second_built, second_copy);
         copy_record_014(game, second_copy, second);
         if (word(game, second) == 0u) {
             const Ptr<Object_088FDA54> data = word(game, second + 0x20u);
-            func_088FDDF8(game, data);
+            rebase_big_endian_object_2(game, data);
             result = func_088FDA54(game, data);
             gt_libc_free(game, data);
         }
@@ -197,9 +197,9 @@ GT_FUNCTION(0x08840D84u, MSpecDB_getTunerCarLabelCount, Void, (Game &game, u32 o
             const s32 found = signed_of(func_0893119C(game, index, address_of(key), 0x40u));
             ++index;
             if (found >= 0) {
-                const u64 id = func_08930170(game, &key);
+                const u64 id = find_value_with_fallback(game, &key);
                 adhoc_new_long_object(game, &value, 0u, static_cast<u32>(id), static_cast<u32>(id >> 32));
-                const Ptr<u8> label = func_0883B7F8(game, 1u, address_of(value));
+                const Ptr<u8> label = get_tuner_for_slot(game, 1u, address_of(value));
                 if (gt_libc_strcmp(game, name, label) == 0u) ++matches;
                 gt_core_holder_destroy(game, &value);
             }
@@ -236,7 +236,7 @@ GT_FUNCTION(0x088423B8u, MReplayInfo_getCarParameter, Void, (Game &game, u32 out
         second_value = call_virtual(game, second, 0x30u, {second}).v0;
     }
     if (combined == 0u) return;
-    func_08857EE4(game, address_of(holder), combined, second_value);
+    make_car_parameter_holder(game, address_of(holder), combined, second_value);
     if (output != address_of(holder)) gt_core_holder_reset(game, output, holder);
     gt_core_holder_destroy(game, &holder);
 }
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08843BD0u, MRaceBuildParameter_addClientCandidate, Void, (Game &ga
     u32 flag = 0u;
     if (found == 0u) {
         answer = frame.at(0xCu);
-    } else if (func_08B096DC(game, pointer_cast<Object_08838DA8_1>(data), pointer_cast<Object_08838DA8_1>(&table)) != 0u) {
+    } else if (is_equal_to_3(game, pointer_cast<Object_08838DA8_1>(data), pointer_cast<Object_08838DA8_1>(&table)) != 0u) {
         answer = frame.at(8u);
     } else {
         GT_LOCAL(u32, source, 4u);
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08843BD0u, MRaceBuildParameter_addClientCandidate, Void, (Game &ga
         const Ptr<Object_08843404> entry = source;
         if (entry == 0u) gt_core_null_object_check(game);
         const Ptr<Object_088D45D8> target = func_08843404(game, entry);
-        func_088D45D8(game, target, data);
+        add_candidate_to_ring(game, target, data);
         gt_core_holder_destroy(game, &source);
         answer = frame.at(0u);
         flag = 1u;

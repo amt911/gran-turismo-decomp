@@ -64,12 +64,12 @@ void scan_block(Game &game, u32 self, u32 stream, u32 first, u32 second) {
     release_string(game, word(game, copy_a));
     if (!equal) return;
     put(game, cell, &g_08D74FDC);
-    func_08987A74(game, stream, cell);
+    read_and_store_token(game, stream, cell);
     while (true) {
-        const u32 item = func_08987A74(game, stream, cell);
+        const u32 item = read_and_store_token(game, stream, cell);
         if (item == 0xFFFFFFFFu || item == 0x7Du) break;
         const u32 owner = word(game, self + 0xCu);
-        if (call_virtual(game, owner, 8u, {owner, stream, cell}).v0 == 0u) func_0898682C(game, stream, 0);
+        if (call_virtual(game, owner, 8u, {owner, stream, cell}).v0 == 0u) skip_brace_block(game, stream, 0);
     }
     release_string(game, word(game, cell));
 }
@@ -77,22 +77,22 @@ void scan_block(Game &game, u32 self, u32 stream, u32 first, u32 second) {
 } // namespace
 
 // Reads the block of `stream` for `self` when its name is one of the two literals of this class.
-GT_FUNCTION(0x08975314u, func_08975314, Void, (Game &game, u32 self, Ptr<Object_08970758_1> stream)) {
+GT_FUNCTION(0x08975314u, Class_08CCDE38_read_named_block, Void, (Game &game, u32 self, Ptr<Object_08970758_1> stream)) {
     scan_block(game, self, stream, text_08CA2CE0, text_08CA2D58);
 }
 
 // Reads the block of `stream` for `self` when its name is one of the two literals of this class.
-GT_FUNCTION(0x089A16CCu, func_089A16CC, Void, (Game &game, Ptr<Object_089A16CC> self, Ptr<Object_08970758_1> stream)) {
+GT_FUNCTION(0x089A16CCu, Class_08CCE718_read_named_block, Void, (Game &game, Ptr<Object_089A16CC> self, Ptr<Object_08970758_1> stream)) {
     scan_block(game, self, stream, text_08CA4A7C, text_08CA4AF4);
 }
 
 // Reads the block of `stream` for `self` when its name is one of the two literals of this class.
-GT_FUNCTION(0x089F8B2Cu, func_089F8B2C, Void, (Game &game, u32 self, Ptr<Object_08970758_1> stream)) {
+GT_FUNCTION(0x089F8B2Cu, Class_08CCFCE0_read_matching_block, Void, (Game &game, u32 self, Ptr<Object_08970758_1> stream)) {
     scan_block(game, self, stream, text_08CA84EC, text_08CA856C);
 }
 
 // Reads the block of `stream` for `self` when its name is one of the two literals of this class.
-GT_FUNCTION(0x08A05D3Cu, func_08A05D3C, Void, (Game &game, u32 self, Ptr<Object_08970758_1> stream)) {
+GT_FUNCTION(0x08A05D3Cu, Class_08CCFFC0_read_named_block, Void, (Game &game, u32 self, Ptr<Object_08970758_1> stream)) {
     scan_block(game, self, stream, text_08CA8E4C, text_08CA8EC4);
 }
 

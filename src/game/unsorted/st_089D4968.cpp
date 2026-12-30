@@ -42,24 +42,24 @@ GT_FUNCTION(0x089D5970u, mKeyPressEvent_register_members, Word, (Game &game, Ptr
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, found);
-    func_08B8850C(game, self, &g_08CF6F14, 0x089D5A90u);
-    func_08B8A004(game, self, table_08CF6F24, 0x089D58D0u);
-    return func_08B8D51C(game, self, text_08CA6DC0, 0x089D57ECu, 0u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x089D5A90u);
+    register_value_member_with_pair(game, self, table_08CF6F24, 0x089D58D0u);
+    return register_attribute_with_one_handler(game, self, text_08CA6DC0, 0x089D57ECu, 0u);
 }
 
 // Builds the formatter 0x08C8D174 on the frame slot and parses word(a1) into self+0x7C (08B20920 / 08B20A54).
-GT_FUNCTION(0x089D86E8u, func_089D86E8, Word, (Game &game, Ptr<Object_089D86E8> self, Ptr<Object_089D86E8_1> holder)) {
+GT_FUNCTION(0x089D86E8u, set_field_from_name, Word, (Game &game, Ptr<Object_089D86E8> self, Ptr<Object_089D86E8_1> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
-    func_08B20920(game, &local_0, data_08C8D174);
-    const u32 parsed = func_08B20A54(game, pointer_cast<Object_08B209C4>(&local_0), holder->f0, 0u);
+    set_entries_and_count_2(game, &local_0, data_08C8D174);
+    const u32 parsed = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), holder->f0, 0u);
     self->f7C = parsed;
     return parsed;
 }
 
 // Stores float f12 into the entry self->vtable[0x1D4](self, index) + 0x18; with the byte at self+0x8C set the index counts
 // from the end: count(self) - index - 1. Leaves the entry in v0.
-GT_FUNCTION(0x089DA210u, func_089DA210, Word, (Game &game, Ptr<Object_089DA210> self, u32 index, float value)) {
+GT_FUNCTION(0x089DA210u, set_part_fourth_float, Word, (Game &game, Ptr<Object_089DA210> self, u32 index, float value)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089DA210_vtable> vtable = self->f0;
     const u32 reversed = self->f8C;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x089DC10Cu, mImageShape_prim_mode, Word, (Game &game, u32 result, u
     GT_LOCAL(Object_08B20920, local_1C, 0x1Cu);
     mImageShape_holder_from(game, address_of(local_C), target_handle);
     if (mode == 0u) {
-        func_08B20920(game, &local_1C, data_08CDEAB8);
+        set_entries_and_count_2(game, &local_1C, data_08CDEAB8);
         const Ptr<Object_089DC10C_object> object = local_C;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&local_1C), object->fE8);
@@ -108,8 +108,8 @@ GT_FUNCTION(0x089DC10Cu, mImageShape_prim_mode, Word, (Game &game, u32 result, u
         call_virtual(game, source, 0xCu, {address_of(local_10), source});
         const Ptr<Object_089DC10C_object_v2> object = local_C;
         if (object == 0u) gt_core_null_object_check(game);
-        func_08B20920(game, &local_14, data_08CDEAB8);
-        const u32 parsed = func_08B20A54(game, pointer_cast<Object_08B209C4>(&local_14), local_10, g_08C8CC04);
+        set_entries_and_count_2(game, &local_14, data_08CDEAB8);
+        const u32 parsed = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_14), local_10, g_08C8CC04);
         object->fE8 = parsed;
         const u32 text = local_10;
         if (text - 0xCu != kEmptyString) {
@@ -131,13 +131,13 @@ GT_FUNCTION(0x089DF050u, mImageShape_vertex, Word, (Game &game, u32 out, u32 sou
     if (mode == 0u) {
         const Ptr<Object_089DDCC4_1> object = object_slot;
         if (object == 0u) gt_core_null_object_check(game);
-        func_089DDCC4(game, address_of(local_0), object);
+        get_vertices_as_array(game, address_of(local_0), object);
         if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
         gt_core_holder_destroy(game, &local_0);
     } else if (mode == 1u) {
         const Ptr<Object_089DCE68> object = object_slot;
         if (object == 0u) gt_core_null_object_check(game);
-        func_089DEBD4(game, object, arg);
+        set_vertices_from_list(game, object, arg);
     }
     return gt_core_holder_destroy(game, &object_slot);
 }

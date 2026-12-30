@@ -32,7 +32,7 @@ u32 set_vtable_then_child(Game &game, u32 object, u32 vtable) {
 
 } // namespace
 
-// Builds the text in the frame, scales by the result of func_08B71EC8, notifies the child at +0xC found for self when the frame
+// Builds the text in the frame, scales by the result of double_to_float, notifies the child at +0xC found for self when the frame
 // count is positive, and drops the string reference; `parent` is passed on to Tokenizer_start.
 GT_FUNCTION(0x08877290u, func_08877290, Void, (Game &game, Ptr<Object_088756F0> self, u32 parent)) {
     GT_FRAME(0x40u);
@@ -40,10 +40,10 @@ GT_FUNCTION(0x08877290u, func_08877290, Void, (Game &game, Ptr<Object_088756F0> 
     Tokenizer_start(game, &text, parent);
     const Ptr<u8> value = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     const u64 wide = func_08B77BF4(game, value);
-    const float scale = func_08B71EC8(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32));
+    const float scale = double_to_float(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32));
     const s32 count = static_cast<s32>(text.f8);
     if (count > 0) {
-        const Ptr<Object_08877290_found> found = func_088757B0(game, self, text_08CA0074);
+        const Ptr<Object_08877290_found> found = find_named_child_two(game, self, text_08CA0074);
         if (found != 0u) func_08AF4468(game, address_of(found->fC), scale);
     }
     const u32 data = text.f0;

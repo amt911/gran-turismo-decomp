@@ -79,23 +79,23 @@ static void assign_weak_r515(Game &game, u32 source, u32 target, u32 value) {
 }
 
 // Weak pointer assignment: a0 = where the source block is read, a1 = destination {value, block} (may be null), a2 = value.
-GT_FUNCTION(0x08BBD79Cu, func_08BBD79C, Void, (Game &game, u32 source, u32 target, u32 value)) {
+GT_FUNCTION(0x08BBD79Cu, assign_weak_pointer, Void, (Game &game, u32 source, u32 target, u32 value)) {
     assign_weak_r515(game, source, target, value);
 }
 
 // Weak pointer assignment: a0 = where the source block is read, a1 = destination {value, block} (may be null), a2 = value.
-GT_FUNCTION(0x08BD668Cu, func_08BD668C, Void, (Game &game, u32 source, u32 target, Ptr<Object_08BD668C_2> value)) {
+GT_FUNCTION(0x08BD668Cu, assign_weak_pointer_2, Void, (Game &game, u32 source, u32 target, Ptr<Object_08BD668C_2> value)) {
     assign_weak_r515(game, source, target, value);
 }
 
 // Weak pointer assignment: a0 = where the source block is read, a1 = destination {value, block} (may be null), a2 = value.
-GT_FUNCTION(0x08BE079Cu, func_08BE079C, Void, (Game &game, u32 source, u32 target, Ptr<Object_08BE079C_2> value)) {
+GT_FUNCTION(0x08BE079Cu, assign_weak_pointer_3, Void, (Game &game, u32 source, u32 target, Ptr<Object_08BE079C_2> value)) {
     assign_weak_r515(game, source, target, value);
 }
 
 // Calls the member function at +0x14/+0x18 of a0 on *a1, then tail-calls the one at +0x24/+0x28 on its result with the float
 // that 0x08B8C5D4 returns for a2.
-GT_FUNCTION(0x08BF2650u, func_08BF2650, Word, (Game &game, Ptr<Object_08BF2650> object, Ptr<Object_08BF2650_1> holder, u32 argument2)) {
+GT_FUNCTION(0x08BF2650u, Class_08CCE408_call_member_chain_with_float, Word, (Game &game, Ptr<Object_08BF2650> object, Ptr<Object_08BF2650_1> holder, u32 argument2)) {
     Ptr<Object_08BF2650_target> target = 0u;
     u32 function = 0u;
     float value = 0.0f;

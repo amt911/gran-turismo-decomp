@@ -21,7 +21,7 @@ u32 indexed_entry(Game &game, u32 entries, u32 a1, u32 entry_value, u32 worker) 
     u32 result = 0u;
     if (index != 0xFFu) {
         put(game, entry + 0xCu, entry_value);
-        func_08B59B7C(game, entries, entries + 0x204u, 3u, index);
+        push_piece_back(game, entries, entries + 0x204u, 3u, index);
         result = word(game, entry + 8u);
     }
     return result;
@@ -34,18 +34,18 @@ s32 max_of(s32 a, s32 b) {
 } // namespace
 
 GT_FUNCTION(0x08B59AC8u, PspLists_take_video_memory, Word, (Game &game, u32 bytes)) {
-    return func_08B5A270(game, address_of(render_state->video_blocks), static_cast<u32>(static_cast<s32>(bytes + 8191u) >> 13));
+    return allocate_video_memory(game, address_of(render_state->video_blocks), static_cast<u32>(static_cast<s32>(bytes + 8191u) >> 13));
 }
 
-// PspLists_give_video_memory(x): func_08B59F6C(block2, x); PspLists_take_video_memory(n): func_08B5A270(block2, (n + 8191) >> 13).
+// PspLists_give_video_memory(x): free_given_piece(block2, x); PspLists_take_video_memory(n): allocate_video_memory(block2, (n + 8191) >> 13).
 GT_FUNCTION(0x08B59ADCu, PspLists_give_video_memory, Word, (Game &game, u32 address)) {
-    return func_08B59F6C(game, address_of(render_state->video_blocks), address);
+    return free_given_piece(game, address_of(render_state->video_blocks), address);
 }
 
 // Size of the global block in units of 8 KiB, shifted up.
-GT_FUNCTION(0x08B59AECu, func_08B59AEC, Word, (Game &game)) {
+GT_FUNCTION(0x08B59AECu, get_largest_free_video_bytes, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 count = func_08B59F44(game, address_of(render_state->video_blocks));
+    const u32 count = free_pieces_and_get_largest(game, address_of(render_state->video_blocks));
     return count << 13;
 }
 
@@ -57,16 +57,16 @@ GT_FUNCTION(0x08B59B18u, func_08B59B18, Word, (Game &game, u32 bytes)) {
 }
 
 GT_FUNCTION(0x08B59B20u, func_08B59B20, Word, (Game &game)) {
-    return func_08B59ED0(game, address_of(render_state->video_blocks));
+    return free_kept_pieces(game, address_of(render_state->video_blocks));
 }
 
 GT_FUNCTION(0x08B59B2Cu, func_08B59B2C, Word, (Game &game)) {
-    return func_08B59ED0(game, address_of(render_state->video_blocks));
+    return free_kept_pieces(game, address_of(render_state->video_blocks));
 }
 
 // Pushes entry `index` to the front of the doubly linked list `ends` (byte 0 head, byte 1 tail, 0xFF none) of 16-byte
 // entries (+0 value, +2 previous, +3 next). Returns the entry.
-GT_FUNCTION(0x08B59B38u, func_08B59B38, Void, (Game &game, Ptr<render::VideoMemory> entries, Ptr<render::PieceList> ends, u32 value, u32 index)) {
+GT_FUNCTION(0x08B59B38u, push_piece_front, Void, (Game &game, Ptr<render::VideoMemory> entries, Ptr<render::PieceList> ends, u32 value, u32 index)) {
     const u32 head = ends->first;
     if (head == 0xFFu) ends->last = index;
     else entries->pieces[head].before = index;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B59B38u, func_08B59B38, Void, (Game &game, Ptr<render::VideoMemo
 
 // Appends entry `index` to the back of the doubly linked list `ends` (byte 0 head, byte 1 tail, 0xFF none) of 16-byte
 // entries (+0 value, +2 previous, +3 next). Returns the entry.
-GT_FUNCTION(0x08B59B7Cu, func_08B59B7C, Void, (Game &game, Ptr<render::VideoMemory> entries, Ptr<render::PieceList> ends, u32 value, u32 index)) {
+GT_FUNCTION(0x08B59B7Cu, push_piece_back, Void, (Game &game, Ptr<render::VideoMemory> entries, Ptr<render::PieceList> ends, u32 value, u32 index)) {
     const u32 tail = ends->last;
     if (tail == 0xFFu) ends->first = index;
     else entries->pieces[tail].after = index;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B59B7Cu, func_08B59B7C, Void, (Game &game, Ptr<render::VideoMemo
 // The record r = a0 + 16*index holds two link bytes, first = r[2] and second = r[3] (0xFF = none). second goes to a1 (+0) when
 // first is 0xFF, else to +3 of record `first`; first goes to a1+1 when second is 0xFF, else to +2 of record `second`; then
 // r[0] = 0. v0 = r, v1 = second << 4.
-GT_FUNCTION(0x08B59BC0u, func_08B59BC0, Void, (Game &game, Ptr<render::VideoMemory> table, Ptr<render::PieceList> out, u32 index)) {
+GT_FUNCTION(0x08B59BC0u, unlink_piece, Void, (Game &game, Ptr<render::VideoMemory> table, Ptr<render::PieceList> out, u32 index)) {
     const Ptr<render::VideoPiece> record = address_of(table->pieces[index]);
     const u32 first = record->before;
     const u32 second = record->after;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08B59BC0u, func_08B59BC0, Void, (Game &game, Ptr<render::VideoMemo
 
 // object (a0): clears the 30 16-byte slots from the object (byte +0x13 = 2..0x1F, byte +0x10 = 0), then sets the fixed
 // bytes and halfwords from the words at +0x20C and +0x210.
-GT_FUNCTION(0x08B59C14u, func_08B59C14, Void, (Game &game, Ptr<render::VideoMemory> object)) {
+GT_FUNCTION(0x08B59C14u, reset_pieces, Void, (Game &game, Ptr<render::VideoMemory> object)) {
     for (u32 index = 1u; index < 31u; ++index) {
         object->pieces[index].after = index + 1u;
         object->pieces[index].use = 0u;
@@ -135,16 +135,16 @@ GT_FUNCTION(0x08B59C14u, func_08B59C14, Void, (Game &game, Ptr<render::VideoMemo
 GT_FUNCTION(0x08B59C90u, func_08B59C90, Void, (Game &game, Ptr<render::VideoMemory> memory, u32 start, u32 blocks)) {
     memory->blocks = blocks;
     memory->start = start;
-    func_08B59C14(game, memory);
+    reset_pieces(game, memory);
 }
 
 GT_FUNCTION(0x08B59C9Cu, func_08B59C9C, Void, (Game &)) {
 }
 
-// func_08B59CA4 (200 bytes): walks the 16-byte record chain at +0x0..+0x205 of the object (a0) for key a1.
+// find_piece_place_by_key (200 bytes): walks the 16-byte record chain at +0x0..+0x205 of the object (a0) for key a1.
 // Returns the record's word at +8 when found at the current index or after the chain; else 0.
 // When the match is a different index than the current one, two helpers reconcile it first.
-GT_FUNCTION(0x08B59CA4u, func_08B59CA4, Word, (Game &game, Ptr<render::VideoMemory> base, u32 key)) {
+GT_FUNCTION(0x08B59CA4u, find_piece_place_by_key, Word, (Game &game, Ptr<render::VideoMemory> base, u32 key)) {
     GT_FRAME(0x20u);
     const u32 cur = base->kept.last;
     if (cur == 0xFFu) {
@@ -167,15 +167,15 @@ GT_FUNCTION(0x08B59CA4u, func_08B59CA4, Word, (Game &game, Ptr<render::VideoMemo
         return base->pieces[index].place;
     }
     const Ptr<render::PieceList> list = address_of(base->kept);
-    func_08B59BC0(game, base, list, index);
-    func_08B59B7C(game, base, list, 3u, index);
+    unlink_piece(game, base, list, index);
+    push_piece_back(game, base, list, 3u, index);
     return base->pieces[index].place;
 }
 
 // 0x08B59D6C (a0 = table, a1 = record index; 16-byte records at table + 16 * index: byte +4 = next index, +5 = previous index, 0xFF = none;
 // the list head index at table + 0x206, a 16-bit maximum at table + 0x208): moves record a1 to the head, adds its 16-bit count (+6) into its
 // neighbour's, calls 0x08B59BC0 or 0x08B59B7C where the asm does, and v0 = the larger of the table maximum and the moved neighbour's count.
-GT_FUNCTION(0x08B59D6Cu, func_08B59D6C, Word, (Game &game, Ptr<render::VideoMemory> self, u32 k)) {
+GT_FUNCTION(0x08B59D6Cu, free_and_merge_piece, Word, (Game &game, Ptr<render::VideoMemory> self, u32 k)) {
     GT_FRAME(0x20u);
     u32 index = k;
     const Ptr<render::VideoPiece> record = address_of(self->pieces[k]);
@@ -201,14 +201,14 @@ GT_FUNCTION(0x08B59D6Cu, func_08B59D6C, Word, (Game &game, Ptr<render::VideoMemo
             other->place = piece->place;
             other->next = next;
             if (next != 0xFFu) self->pieces[next].previous = previous;
-            if (piece->use == 1u) func_08B59BC0(game, self, address_of(self->free), index);
+            if (piece->use == 1u) unlink_piece(game, self, address_of(self->free), index);
             piece->after = self->unused;
             self->unused = index;
             index = previous;
         }
     }
     const Ptr<render::VideoPiece> piece = address_of(self->pieces[index]);
-    if (piece->use != 1u) func_08B59B7C(game, self, address_of(self->free), 1u, index);
+    if (piece->use != 1u) push_piece_back(game, self, address_of(self->free), 1u, index);
     const u32 current = self->largest;
     const u32 here = piece->blocks;
     const u32 largest = current > here ? current : here;
@@ -218,30 +218,30 @@ GT_FUNCTION(0x08B59D6Cu, func_08B59D6C, Word, (Game &game, Ptr<render::VideoMemo
 
 // object (a0): while the byte at object + 0x204 is not 0xFF, runs 0x08B59BC0(object, &byte, byte) then 0x08B59D6C(object, byte)
 // and re-reads the byte. Returns 0xFF when the loop never runs, else the last call's v0.
-GT_FUNCTION(0x08B59ED0u, func_08B59ED0, Word, (Game &game, Ptr<render::VideoMemory> object)) {
+GT_FUNCTION(0x08B59ED0u, free_kept_pieces, Word, (Game &game, Ptr<render::VideoMemory> object)) {
     u32 result = 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<render::PieceList> kept = address_of(object->kept);
     u32 index = kept->first;
     while (index != 0xFFu) {
-        func_08B59BC0(game, object, kept, index);
-        result = func_08B59D6C(game, object, index);
+        unlink_piece(game, object, kept, index);
+        result = free_and_merge_piece(game, object, index);
         index = kept->first;
     }
     return result;
 }
 
-GT_FUNCTION(0x08B59F44u, func_08B59F44, Word, (Game &game, Ptr<render::VideoMemory> self)) {
+GT_FUNCTION(0x08B59F44u, free_pieces_and_get_largest, Word, (Game &game, Ptr<render::VideoMemory> self)) {
     GT_FRAME(0x10u);
-    func_08B59ED0(game, self);
+    free_kept_pieces(game, self);
     return self->largest;
 }
 
 // 0x08B59F6C (a0 = a table, a1 = the wanted word): a hash probe. The index at +0x202 (0xFF ends it) picks a
 // 0x10-byte slot; its word at +8 is compared with the wanted one and the next index is the slot's byte at +3. A match
-// runs func_08B59BC0(a0, +0x202, index) and func_08B59D6C(a0, index), and answers 1; no match (or a null wanted
+// runs unlink_piece(a0, +0x202, index) and free_and_merge_piece(a0, index), and answers 1; no match (or a null wanted
 // word) answers 0.
-GT_FUNCTION(0x08B59F6Cu, func_08B59F6C, Word, (Game &game, Ptr<render::VideoMemory> self, u32 wanted)) {
+GT_FUNCTION(0x08B59F6Cu, free_given_piece, Word, (Game &game, Ptr<render::VideoMemory> self, u32 wanted)) {
     GT_FRAME(0x10u);
     if (wanted == 0u) {
         return 1u;
@@ -250,8 +250,8 @@ GT_FUNCTION(0x08B59F6Cu, func_08B59F6C, Word, (Game &game, Ptr<render::VideoMemo
     while (index != 0xFFu) {
         const Ptr<render::VideoPiece> slot = address_of(self->pieces[index]);
         if (slot->place == wanted) {
-            func_08B59BC0(game, self, address_of(self->given), index);
-            func_08B59D6C(game, self, index);
+            unlink_piece(game, self, address_of(self->given), index);
+            free_and_merge_piece(game, self, index);
             return 1u;
         }
         index = slot->after;
@@ -260,7 +260,7 @@ GT_FUNCTION(0x08B59F6Cu, func_08B59F6C, Word, (Game &game, Ptr<render::VideoMemo
 }
 
 // ---- 0x08B5A018 ----
-GT_FUNCTION(0x08B5A018u, func_08B5A018, Word, (Game &game, Ptr<render::VideoMemory> self, u32 wanted)) {
+GT_FUNCTION(0x08B5A018u, allocate_blocks_2, Word, (Game &game, Ptr<render::VideoMemory> self, u32 wanted)) {
     GT_FRAME(0x20u);
     u32 index;
     if (static_cast<s32>(u32(self->largest)) < static_cast<s32>(wanted)) {
@@ -269,8 +269,8 @@ GT_FUNCTION(0x08B5A018u, func_08B5A018, Word, (Game &game, Ptr<render::VideoMemo
             return 0xFFu;
         }
         for (;;) {
-            func_08B59BC0(game, self, address_of(self->kept), index);
-            func_08B59D6C(game, self, index);
+            unlink_piece(game, self, address_of(self->kept), index);
+            free_and_merge_piece(game, self, index);
             if (!(static_cast<s32>(u32(self->largest)) < static_cast<s32>(wanted))) break;
             index = self->kept.first;
             if (index == 0xFFu) {
@@ -305,7 +305,7 @@ GT_FUNCTION(0x08B5A018u, func_08B5A018, Word, (Game &game, Ptr<render::VideoMemo
     self->largest = static_cast<u32>(longest);
 
     if (wanted == entry->blocks) {
-        func_08B59BC0(game, self, address_of(self->free), index);
+        unlink_piece(game, self, address_of(self->free), index);
         return index;
     }
     const s32 free_index = static_cast<s8>(self->unused);
@@ -337,12 +337,12 @@ GT_FUNCTION(0x08B5A204u, func_08B5A204, Word, (Game &game, Ptr<render::VideoMemo
 
 // Looks up the slot of value wanted in the table a0; unless it is 0xFF, prepares that record and returns its word at
 // table + slot * 16 + 8. Returns 0 for slot 0xFF.
-GT_FUNCTION(0x08B5A270u, func_08B5A270, Word, (Game &game, Ptr<render::VideoMemory> table, u32 wanted)) {
+GT_FUNCTION(0x08B5A270u, allocate_video_memory, Word, (Game &game, Ptr<render::VideoMemory> table, u32 wanted)) {
     GT_FRAME(0x10u);
-    const u32 slot = func_08B5A018(game, table, wanted);
+    const u32 slot = allocate_blocks_2(game, table, wanted);
     u32 result = 0u;
     if (slot != 0xFFu) {
-        func_08B59B38(game, table, address_of(table->given), 2u, slot);
+        push_piece_front(game, table, address_of(table->given), 2u, slot);
         result = table->pieces[slot].place;
     }
     return result;
@@ -360,13 +360,13 @@ GT_FUNCTION(0x08B5A2E8u, PspLists_unlock, Word, (Game &game)) {
 }
 
 // If the callback at object + 0x12E0 is set, tail-calls it with the same a0 and object = a2.
-GT_FUNCTION(0x08B5A2F8u, func_08B5A2F8, Void, (Game &game, u32 a0, Ptr<Object_08B5A2F8_1> object, u32 a2)) {
+GT_FUNCTION(0x08B5A2F8u, call_first_callback, Void, (Game &game, u32 a0, Ptr<Object_08B5A2F8_1> object, u32 a2)) {
     const u32 callback = object->f12E0;
     if (callback != 0u) call_address(game, callback, {a0, a2, a2});
 }
 
 // If the callback at object + 0x12E4 is set, tail-calls it with the same a0 and object = a2.
-GT_FUNCTION(0x08B5A314u, func_08B5A314, Void, (Game &game, u32 a0, Ptr<Object_08B5A314_1> object, u32 a2)) {
+GT_FUNCTION(0x08B5A314u, call_second_callback, Void, (Game &game, u32 a0, Ptr<Object_08B5A314_1> object, u32 a2)) {
     const u32 callback = object->f12E4;
     if (callback != 0u) call_address(game, callback, {a0, a2, a2});
 }

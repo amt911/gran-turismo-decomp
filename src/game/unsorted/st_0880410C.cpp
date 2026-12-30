@@ -15,7 +15,7 @@ using namespace structured;
 
 // Creates and starts a thread: sizes the module's memory, builds the thread (entry 0x08804220, name 0x08C87C78,
 // stack size/priority/attributes from 0x08CDC59C/0x08CDC598/0x08CDC594) and starts it with the two arguments a0, a1.
-GT_FUNCTION(0x0880410Cu, func_0880410C, Word, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x0880410Cu, create_and_start_thread, Word, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x20u);
     platform::set_compiled_sdk_version(game, 0x05050010);
     platform::set_compiler_version(game, 0x00030306);

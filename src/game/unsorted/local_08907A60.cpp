@@ -36,7 +36,7 @@ void put_unaligned_word(Runtime &rt, u32 address, u32 value) {
 } // namespace
 
 // Span of whole steps between the two positions, less one, times the step.
-GT_FUNCTION(0x08907A60u, func_08907A60, Float, (Game &game, Ptr<Object_08907A60> self)) {
+GT_FUNCTION(0x08907A60u, get_inner_step_span, Float, (Game &game, Ptr<Object_08907A60> self)) {
     const Ptr<Object_08907A60_origin> origin = self->f24;
     const float step = self->f14;
     const float end = self->f18;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A87930u, hFloat_to_uint32, Word, (Game &game, Ptr<hFloat> self))
 }
 
 // When the flag is clear, stores the float as an unsigned halfword at +0x34.
-GT_FUNCTION(0x08AD6144u, func_08AD6144, Void, (Game &game, Ptr<Object_08AD6144> self, u32 skip_flag, float value)) {
+GT_FUNCTION(0x08AD6144u, Class_08CD6F28_set_halfword_from_float, Void, (Game &game, Ptr<Object_08AD6144> self, u32 skip_flag, float value)) {
     if (skip_flag != 0u) return;
     u32 number = 0u;
     if (2147483648.0f <= value) {
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08AD6144u, func_08AD6144, Void, (Game &game, Ptr<Object_08AD6144> 
 }
 
 // Copies a 13-byte record that need not be aligned.
-GT_FUNCTION(0x08B9B224u, func_08B9B224, Word, (Game &game, u32, Ptr<Object_08B9B224_1> out, Ptr<Object_08B9B224_2> source)) {
+GT_FUNCTION(0x08B9B224u, Class_08CC0DC8_copy_13_byte_record, Word, (Game &game, u32, Ptr<Object_08B9B224_1> out, Ptr<Object_08B9B224_2> source)) {
     const u32 first = own_unaligned_word(game, source);
     const u32 second = own_unaligned_word(game, source + 0x4u);
     const u32 third = own_unaligned_word(game, source + 0x8u);
@@ -93,8 +93,8 @@ GT_FUNCTION(0x08B9B224u, func_08B9B224, Word, (Game &game, u32, Ptr<Object_08B9B
     return last;
 }
 
-// func_08B9B224 with other constants:
-GT_FUNCTION(0x08BBC5ACu, func_08BBC5AC, Word, (Game &game, u32, Ptr<Object_08BBC5AC_1> out, Ptr<Object_08BBC5AC_2> source)) {
+// Class_08CC0DC8_copy_13_byte_record with other constants:
+GT_FUNCTION(0x08BBC5ACu, Class_08CC4CD0_copy_13_byte_record, Word, (Game &game, u32, Ptr<Object_08BBC5AC_1> out, Ptr<Object_08BBC5AC_2> source)) {
     const u32 first = own_unaligned_word(game, source);
     const u32 second = own_unaligned_word(game, source + 0x4u);
     const u32 third = own_unaligned_word(game, source + 0x8u);

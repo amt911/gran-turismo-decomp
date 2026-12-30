@@ -32,7 +32,7 @@ void vector_move_down(Game &game, u32 vector, u32 destination, u32 source, u32 c
 
 } // namespace
 
-GT_FUNCTION(0x08C311E0u, func_08C311E0, Void, (Game &game, Ptr<Object_08C30F28> vector, u32 destination, u32 source)) {
+GT_FUNCTION(0x08C311E0u, erase_string_range, Void, (Game &game, Ptr<Object_08C30F28> vector, u32 destination, u32 source)) {
     vector_move_down(game, vector, destination, source, 0x08B855E0u, 0x08C309E8u);
 }
 

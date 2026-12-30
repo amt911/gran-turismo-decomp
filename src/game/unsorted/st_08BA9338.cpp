@@ -81,31 +81,31 @@ GT_FUNCTION(0x08BAABC8u, func_08BAABC8, Void, (Game &game, Ptr<Object_08BAABC8> 
 }
 
 // Adds the result of 0x08894D88 to the signed byte at a1.
-GT_FUNCTION(0x08BABCBCu, func_08BABCBC, Void, (Game &game, Ptr<Object_08894B70> self, Ptr<s8> target)) {
+GT_FUNCTION(0x08BABCBCu, add_packed_value_to_byte, Void, (Game &game, Ptr<Object_08894B70> self, Ptr<s8> target)) {
     GT_FRAME(0x10u);
     const s32 value = *target;
-    const u32 amount = func_08894D88(game, self);
+    const u32 amount = read_packed_halfword(game, self);
     *target = static_cast<u32>(value) + amount;
 }
 
 // Adds the result of 0x08894D88 to the signed byte at a1 (same code as 0x08BABCBC).
-GT_FUNCTION(0x08BABCF4u, func_08BABCF4, Void, (Game &game, Ptr<Object_08894B70> self, Ptr<s8> target)) {
+GT_FUNCTION(0x08BABCF4u, add_packed_value_to_byte_2, Void, (Game &game, Ptr<Object_08894B70> self, Ptr<s8> target)) {
     GT_FRAME(0x10u);
     const s32 value = *target;
-    const u32 amount = func_08894D88(game, self);
+    const u32 amount = read_packed_halfword(game, self);
     *target = static_cast<u32>(value) + amount;
 }
 
 // Calls 0x08961EF0 with the arguments rotated, the callback 0x0889B6B0 and, on the stack, a copy of the shared pointer in
 // `pair`; the copy is released afterwards.
-GT_FUNCTION(0x08BAC9ECu, func_08BAC9EC, Void, (Game &game, u32 target, Ptr<Object_0889C2C0_2> source, u32 name, u32 first_value, u32 second_value, u32 third_value, u32 fourth_value, Ptr<Object_08BAC9EC_7> pair)) {
+GT_FUNCTION(0x08BAC9ECu, queue_load_job_with_callback, Void, (Game &game, u32 target, Ptr<Object_0889C2C0_2> source, u32 name, u32 first_value, u32 second_value, u32 third_value, u32 fourth_value, Ptr<Object_08BAC9EC_7> pair)) {
     Frame frame(game, 0x30u);
     const u32 block = pair->f4;
     put(game, frame.at(0x10u), pair->f0);
     put(game, frame.at(0x14u), block);
     retain_block(game, block);
     put(game, frame.at(0u), frame.at(0x10u));
-    func_08961EF0(game, source, name, first_value, second_value, 0x0889B6B0u, target, third_value, fourth_value);
+    queue_load_job(game, source, name, first_value, second_value, 0x0889B6B0u, target, third_value, fourth_value);
     release_block(game, word(game, frame.at(0x14u)));
 }
 
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08BAE598u, Class_08CC2CB8_destroy, Void, (Game &game, Ptr<Object_0
 
 // Runs the member function stored at +0x28..+0x34 of a0 while holding the shared block at +0x2C; then, unless the flags (and
 // a1's word at +0xA8) say otherwise, shuts down the object at +8.
-GT_FUNCTION(0x08BAF270u, func_08BAF270, Void, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BAF270_1> state)) {
+GT_FUNCTION(0x08BAF270u, run_callback_and_shut_down, Void, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BAF270_1> state)) {
     Ptr<Object_08BAF064_block> keeper = 0u;
     {
         GT_FRAME(0x10u);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08BAF270u, func_08BAF270, Void, (Game &game, Ptr<Object_088AFBA4> 
         if ((state->fA8 != 0u || self->fD == 0u) && self->fE == 0u) {
             const Ptr<Object_08AC0248_1> object = self->f8;
             call_virtual(game, object, 0xCu, {object, 0u});
-            func_08AC05F4(game, self);
+            clear_child_four_words(game, self);
             self->f8 = 0u;
         }
 
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08BAF270u, func_08BAF270, Void, (Game &game, Ptr<Object_088AFBA4> 
 
 // Runs the member function stored at +0x28..+0x34 of a0 while holding the shared block at +0x2C. Returns the word the call
 // left at +0x1C (cleared before it).
-GT_FUNCTION(0x08BAF588u, func_08BAF588, Word, (Game &game, Ptr<Object_08BAF588> self)) {
+GT_FUNCTION(0x08BAF588u, invoke_method_and_get_result, Word, (Game &game, Ptr<Object_08BAF588> self)) {
     GT_FRAME(0x10u);
     const u32 keeper = self->f2C;
     retain_block(game, keeper);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08BAF588u, func_08BAF588, Word, (Game &game, Ptr<Object_08BAF588> 
 
 // Inserts a node for *value (a3: string, then a counted pointer) into the tree at a0, next to `position` (a2); a1 forces
 // the left side, else the strings decide. Returns the new node.
-GT_FUNCTION(0x08BAF828u, func_08BAF828, Word, (Game &game, Ptr<Object_08BAF828> tree, u32 force_left, Ptr<Object_08BAF828_2> position, Ptr<Object_08BAF828_3> value)) {
+GT_FUNCTION(0x08BAF828u, insert_tree_node_by_string_2, Word, (Game &game, Ptr<Object_08BAF828> tree, u32 force_left, Ptr<Object_08BAF828_2> position, Ptr<Object_08BAF828_3> value)) {
     GT_FRAME(0x30u);
     const u32 header = tree + 4u;
     u32 insert_left = 1u;
@@ -210,14 +210,14 @@ GT_FUNCTION(0x08BAF828u, func_08BAF828, Word, (Game &game, Ptr<Object_08BAF828> 
     const Ptr<Object_08BAF828_result> node = static_cast<u32>(gt_libc_malloc(game, 0x1Cu));
     const Ptr<Object_088B0AA0> entry = address_of(node->f10);
     if (entry != 0u) {
-        func_08B9432C(game, entry, address_of(value->f0));
+        copy_construct_string(game, entry, address_of(value->f0));
         const u32 block = value->f0.f8;
         const u32 pointer = value->f0.f4;
         node->f10.f8 = block;
         node->f10.f4 = pointer;
         if (block != 0u) count_up(game, block + 8u);
     }
-    func_08B5F2B8(game, insert_left, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(position), header);
+    tree_insert_and_rebalance(game, insert_left, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(position), header);
     tree->f14 += 1u;
     return node;
 }

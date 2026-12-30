@@ -70,7 +70,7 @@ void unload_gpb(Game &game, u32 source, u32 mode, u32 objects, u32 pair_ctor, u3
         const u32 object = word(game, objects);
         if (object == 0u) (void)gt_core_null_object_check(game);
         call_pointer(game, word(game, word(game, object) + 0xCu), {address_of(result), object});
-        func_089C9024(game, first, pointer_cast<u32>(&holder), &result);
+        remove_entry_by_key_parts(game, first, pointer_cast<u32>(&holder), &result);
         release_string(game, address_of(result), frame.at(3u));
         release_string(game, address_of(holder), frame.at(2u));
     } else if (mode == 2u) {
@@ -86,7 +86,7 @@ void unload_gpb(Game &game, u32 source, u32 mode, u32 objects, u32 pair_ctor, u3
         const u32 second = word(game, objects + 4u);
         if (second == 0u) (void)gt_core_null_object_check(game);
         call_pointer(game, word(game, word(game, second) + 0xCu), {address_of(second_holder), second});
-        func_089C9024(game, pair_word, &first_holder, &second_holder);
+        remove_entry_by_key_parts(game, pair_word, &first_holder, &second_holder);
         release_string(game, address_of(second_holder), frame.at(1u));
         release_string(game, address_of(first_holder), frame.at(0u));
     } else {
@@ -121,7 +121,7 @@ GT_FUNCTION(0x089C9238u, MManager_unloadGpb, Void, (Game &game, u32, u32 source,
 // The fallback: a default is made at sp + 4 (0x089BAC3C(sp + 4, 0x08CF6ED8)), assigned to the out-parameter
 // (0x08A5BAD8(a1, word(sp + 4)) unless a1 IS sp + 4) and destroyed, and the result becomes 0. At the end the iterator at sp + 0xC
 // is destroyed (the delay slot of the jump to the epilogue sets s0 = sp + 4, unused afterwards) and v0 is the result.
-GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, Ptr<u32> container, Ptr<Object_089C9CE4_1> out)) {
+GT_FUNCTION(0x089C9CE4u, load_object_from_file, Word, (Game &game, Ptr<u32> container, Ptr<Object_089C9CE4_1> out)) {
     GT_FRAME(0x1090u);
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32[3], local_14, 0x14u);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, Ptr<u32> container, P
     const Ptr<Object_08A8917C> it = iterator;
     if (it == 0u) (void)gt_core_null_object_check(game);
     if (func_08A8917C(game, it, container, 1u) != 0u) {
-        func_08985F2C(game, record, pointer_cast<Object_08985EE8_1>(&iterator));
+        Class_08CCE1A8_construct_2(game, record, pointer_cast<Object_08985EE8_1>(&iterator));
         local_14[1] = 0xFFFFFFFFu;
         local_10 = methods_08CCED90;
         local_14[0] = &g_08D74FDC;  // `addiu v1, s7, 0xC`
@@ -144,12 +144,12 @@ GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, Ptr<u32> container, P
         release_string(game, address_of(local_14[0]), frame.at(1u));
         if (out->f0 != 0u) {
             if (u8_at(game, frame.at(0x4Cu)) != 0u) {
-                func_08AA46C4(game, address_of(local_10), container);
+                remove_file_extension(game, address_of(local_10), container);
                 GT_LOCAL(u32, key, 8u);
                 func_089C9C34(game, address_of(key));
                 const Ptr<Object_089C8680> made = key;
                 if (made == 0u) (void)gt_core_null_object_check(game);
-                func_089C8680(game, made, out->f0, &local_10);
+                set_string_by_key(game, made, out->f0, &local_10);
                 gt_core_holder_destroy(game, &key);
                 release_string(game, address_of(local_10), frame.at(0u));
             }
@@ -187,11 +187,11 @@ GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, Ptr<u32> container, P
 // 0xC-byte block (0x08A5BC20) whose +8 is a copy of the key (0x08B88F44) and whose head goes to 0x08B5C078(block, word(a3)). The
 // hint holder is destroyed and the temporary too, and the key holder at sp + 8 is released at the end.
 // v0 is the last callee's on every path (call_keep keeps it), which is why the registration below asks for Word.
-GT_FUNCTION(0x08A7ED20u, func_08A7ED20, Void, (Game &game, Ptr<Object_08808D54> self, u32 value_argument, Ptr<Object_089BA6E8_2> second_argument, Ptr<Object_08A7ED20_3> node_pointer)) {
+GT_FUNCTION(0x08A7ED20u, hModule_insert_entries_from_head_node, Void, (Game &game, Ptr<Object_08808D54> self, u32 value_argument, Ptr<Object_089BA6E8_2> second_argument, Ptr<Object_08A7ED20_3> node_pointer)) {
     GT_FRAME(0x50u);
     const Ptr<Object_089613A8> node = node_pointer->f0;
     if (node == node_pointer) {  // the empty map's node is the pointer itself
-        func_08A7D1F8(game, self, second_argument);
+        insert_entries_under_lock(game, self, second_argument);
         return;
     }
     GT_LOCAL(Object_08B88F44, key, 8u);
@@ -199,8 +199,8 @@ GT_FUNCTION(0x08A7ED20u, func_08A7ED20, Void, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08A69654, pair_value, 4u);
     String_copy(game, &key, address_of(node->f8));
     func_08A5D438(game, &temporary);
-    func_08A69654(game, &pair_value, address_of(key));
-    func_08A7D5FC(game, self, address_of(temporary), &pair_value.f0);
+    set_interned_name(game, &pair_value, address_of(key));
+    find_value_through_cache(game, self, address_of(temporary), &pair_value.f0);
     Symbol_release(game, &pair_value.f0);
     if (temporary != 0u) {
         GT_LOCAL(u32, holder, 0x10u);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08A7ED20u, func_08A7ED20, Void, (Game &game, Ptr<Object_08808D54> 
             const Ptr<Object_089613A8> payload = node_pointer->f0;
             const u32 block = allocate_memory(game, 0xCu, 4u);
             if (block + 8u != 0u) (void)String_copy(game, block + 8u, pointer_cast<u32>(&key));
-            func_08B5C078(game, block, payload);
+            ListNode_hook(game, block, payload);
         }
         gt_core_holder_destroy(game, &holder);
     }

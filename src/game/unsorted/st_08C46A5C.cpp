@@ -24,7 +24,7 @@ using namespace structured;
 // Releases the members of the object at a1: the handles at +0xB8, +0xBC, +0xC0 and +0xB4 through their virtual slot +4, the
 // ones at +0x104, +0x108, +0x10C through 0x08B64654, then 0x08B44818(+0x9770), 0x08B2FF20(+0x120), 0x08B088AC(+0x100), and
 // finishes by tail-calling 0x08B64654(object). A null object returns untouched.
-GT_FUNCTION(0x08C4C6A4u, func_08C4C6A4, Void, (Game &game, Ptr<u32>, Ptr<Object_08C4C6A4_1> object)) {
+GT_FUNCTION(0x08C4C6A4u, Class_08CD7B20_destroy, Void, (Game &game, Ptr<u32>, Ptr<Object_08C4C6A4_1> object)) {
     {
         GT_FRAME(0x10u);
         if (object == 0u) return;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08C4C6A4u, func_08C4C6A4, Void, (Game &game, Ptr<u32>, Ptr<Object_
         }
         Class_08CDA9A0_destroy(game, address_of(object->f9770));
         Class_08CDA720_destroy(game, address_of(object->f120));
-        func_08B088AC(game, address_of(object->f100));
+        delete_held_object(game, address_of(object->f100));
     }
     operator_delete(game, object);
 }
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08C5068Cu, Class_08CDA8F8_destroy_and_free, Void, (Game &game, Ptr
 
 // Sets the vtable 0x08CDA8F8 on the object at a0; when its +4 owner is set, drops the owner's count at +4 by one and, if
 // that reaches zero, calls the owner's virtual slot +4. Tail-calls 0x08B64654(a0).
-GT_FUNCTION(0x08C506E8u, func_08C506E8, Void, (Game &game, Ptr<Object_08C5060C> self)) {
+GT_FUNCTION(0x08C506E8u, Class_08CDA8E8_destroy_and_free, Void, (Game &game, Ptr<Object_08C5060C> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B380C4_object> owner = self->f4;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08C506E8u, func_08C506E8, Void, (Game &game, Ptr<Object_08C5060C> 
 
 // Sets the vtable 0x08CDA8F8 on the object at a0; when its +4 owner is set, drops the owner's count at +4 by one and, if
 // that reaches zero, calls the owner's virtual slot +4. Tail-calls 0x08B64654(a0).
-GT_FUNCTION(0x08C50C70u, func_08C50C70, Void, (Game &game, Ptr<Object_08B39804> self)) {
+GT_FUNCTION(0x08C50C70u, Class_08CDA908_destroy_and_free, Void, (Game &game, Ptr<Object_08B39804> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B38C00> owner = self->f4;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08C50C70u, func_08C50C70, Void, (Game &game, Ptr<Object_08B39804> 
 
 // Stores the vtable 0x08CDA8F8 at a0; when the +4 owner of a0 is set, decrements the owner's count at +4 and, if it reaches
 // zero, tail-calls the owner's virtual slot +4 with the owner. v0 = 0x08CDA8F8 or the new count.
-GT_FUNCTION(0x08C50CCCu, func_08C50CCC, Word, (Game &game, Ptr<Object_08B39804> self)) {
+GT_FUNCTION(0x08C50CCCu, Class_08CDA908_destroy, Word, (Game &game, Ptr<Object_08B39804> self)) {
     const Ptr<Object_08B38C00> owner = self->f4;
     self->f0 = methods_08CDA8F8;
     if (owner == 0u) return methods_08CDA8F8;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C50CCCu, func_08C50CCC, Word, (Game &game, Ptr<Object_08B39804> 
 
 // Stores the vtable 0x08CDA8F8 at a0; when the +4 owner of a0 is set, decrements the owner's count at +4 and, if it reaches
 // zero, tail-calls the owner's virtual slot +4 with the owner. v0 = 0x08CDA8F8 or the new count.
-GT_FUNCTION(0x08C50D0Cu, func_08C50D0C, Word, (Game &game, Ptr<Object_08C5068C> self)) {
+GT_FUNCTION(0x08C50D0Cu, Class_08CDA908_destroy_2, Word, (Game &game, Ptr<Object_08C5068C> self)) {
     const Ptr<Object_08B379E0_owner> owner = self->f4;
     self->f0 = methods_08CDA8F8;
     if (owner == 0u) return methods_08CDA8F8;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08C50D0Cu, func_08C50D0C, Word, (Game &game, Ptr<Object_08C5068C> 
 
 // Sets the vtable 0x08CDA8F8 on the object at a0; when its +4 owner is set, drops the owner's count at +4 by one and, if
 // that reaches zero, calls the owner's virtual slot +4. Tail-calls 0x08B64654(a0).
-GT_FUNCTION(0x08C50D4Cu, func_08C50D4C, Void, (Game &game, Ptr<Object_08C5068C> self)) {
+GT_FUNCTION(0x08C50D4Cu, Class_08CDA908_destroy_and_free_2, Void, (Game &game, Ptr<Object_08C5068C> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B379E0_owner> owner = self->f4;

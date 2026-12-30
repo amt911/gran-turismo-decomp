@@ -20,8 +20,8 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_0890F878(this): the record takes its start values (flags, 1.0 floats, 0xDEADBEEF at +0x80 / +0x84, the rest cleared).
-GT_FUNCTION(0x0890F878u, func_0890F878, Word, (Game &game, Ptr<Object_0890F878> self)) {
+// init_record_defaults(this): the record takes its start values (flags, 1.0 floats, 0xDEADBEEF at +0x80 / +0x84, the rest cleared).
+GT_FUNCTION(0x0890F878u, init_record_defaults, Word, (Game &game, Ptr<Object_0890F878> self)) {
     self->f2 = 1u;
     self->f29 = 0xFFu;
     self->f1 = 1u;
@@ -47,9 +47,9 @@ GT_FUNCTION(0x0890F878u, func_0890F878, Word, (Game &game, Ptr<Object_0890F878> 
     return self + 0x88u;
 }
 
-// func_089214F0(this, a, b, flag): base func_08925FE4(this, a), vtable 0x08CC6000, +0x8 = b, the members +0xC..+0x27
+// Class_08CC6000_construct_2(this, a, b, flag): base func_08925FE4(this, a), vtable 0x08CC6000, +0x8 = b, the members +0xC..+0x27
 // and +0x1C..+0x2B cleared, byte +0x35 = flag, +0x2C = 5.0, +0x30 = 50.0, byte +0x34 = 0.
-GT_FUNCTION(0x089214F0u, func_089214F0, Word, (Game &game, Ptr<Object_08920468> self, u32 baseArg, Ptr<Object_0891FC34_3> b, u32 flag)) {
+GT_FUNCTION(0x089214F0u, Class_08CC6000_construct_2, Word, (Game &game, Ptr<Object_08920468> self, u32 baseArg, Ptr<Object_0891FC34_3> b, u32 flag)) {
     GT_FRAME(0x10u);
     func_08925FE4(game, pointer_cast<Object_08925FE4>(self), baseArg);
     self->f0 = methods_08CC6000;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x089214F0u, func_089214F0, Word, (Game &game, Ptr<Object_08920468> 
 // Initializes the object's 26 sub-records, links its list head at +0x6C..+0x80, builds +0x84 and sets mode 1 via 08AACE40.
 GT_FUNCTION(0x08AAD678u, func_08AAD678, Void, (Game &game, Ptr<Object_08AACE40> self)) {
     GT_FRAME(0x20u);
-    for (u32 i = 0u; i < 26u; ++i) func_08A696E4(game, self + 4u * i);
+    for (u32 i = 0u; i < 26u; ++i) get_global_reference(game, self + 4u * i);
     self->f68.f4.fC.f0 = address_of(self->f68.f4);
     self->f68.f4.f10.f0 = 0u;
     self->f68.f4.f0 = 0u;
@@ -74,16 +74,16 @@ GT_FUNCTION(0x08AAD678u, func_08AAD678, Void, (Game &game, Ptr<Object_08AACE40> 
     self->f68.f4.f10.f4 = 0u;
     LightMutex_create(game, self + 0x84u);
     frame.close();
-    func_08AACE40(game, self, 1u);
+    register_or_release_records(game, self, 1u);
 }
 
 // 0x08B1B074: when the two fields at +0x28/+0x2C are both zero the function returns v0 unchanged; else it subtracts the
 // callee's result from the length and tail-calls 0x08B2E2B8 when the remainder is positive (or zero with length left).
-GT_FUNCTION(0x08B1B074u, func_08B1B074, Void, (Game &game, Ptr<Object_08B1B000> self, u32, u32 lowLength, u32 highLength)) {
+GT_FUNCTION(0x08B1B074u, sleep_for_remaining_time, Void, (Game &game, Ptr<Object_08B1B000> self, u32, u32 lowLength, u32 highLength)) {
     GT_FRAME(0x10u);
     const u32 field2C = self->f2C;
     if ((self->f28 | field2C) == 0u) return;
-    const u64 result = func_08B1B000(game, self);
+    const u64 result = get_elapsed_time(game, self);
     const u32 low = static_cast<u32>(result);
     const u32 high = static_cast<u32>(result >> 32);
     const u32 remainLow = lowLength - low;

@@ -30,7 +30,7 @@ u32 sext(u32 value, unsigned bits) {
 // 0x08B42D80 (a0 = the object, a1 = the key): 0x08B344E0 on the object's +0x12C, then the key is looked up in the table at +0x454 (flags at
 // +0x400, keys at +0x200, entries at +0x000 of the table's word list, +0x480 the count); a found entry whose key matches a record gets 0x08B42D10
 // after its slot 0x90 agrees, and 0x08B3457C releases the +0x12C. Returns 1 when the record was handled, else 0.
-GT_FUNCTION(0x08B42D80u, func_08B42D80, Word, (Game &game, Ptr<Object_08B08450> self, u32 key)) {
+GT_FUNCTION(0x08B42D80u, Class_08CDA9A0_send_command_if_owned, Word, (Game &game, Ptr<Object_08B08450> self, u32 key)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
     gt_libc_page_heap_heap_lock(game, lock);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B42D80u, func_08B42D80, Word, (Game &game, Ptr<Object_08B08450> 
             const u32 wanted = sext(record->f16, 16);
             const u32 method = vtable->f90;
             if (wanted == call_pointer(game, method, {self}).v0) {
-                func_08B42D10(game, self, sext(record->f0, 16));
+                send_halfword_command(game, self, sext(record->f0, 16));
                 handled = 1u;
             }
         }
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B42D80u, func_08B42D80, Word, (Game &game, Ptr<Object_08B08450> 
 // 0x08B543B4 must answer nonzero (else the function ends). The slot 0x48 of the owner is called (or the word at +0x40's halfword +0x10 is
 // taken); 0x08884B1C gives a value stored at +0xC of the owner's +4, and each of the count entries at +0 is released with 0x08884D6C,
 // 0x08884BD8 and 0x08AFA170 when it reports nonzero. Ends with a tail call to 0x08B56940.
-GT_FUNCTION(0x08BA637Cu, func_08BA637C, Word, (Game &game, Ptr<Object_08BA61DC> owner, u32 id)) {
+GT_FUNCTION(0x08BA637Cu, Class_08CC1710_apply_tracks_to_flagged_entries, Word, (Game &game, Ptr<Object_08BA61DC> owner, u32 id)) {
     {
         GT_FRAME(0x20u);
         const Ptr<Object_08BA637C_slot> slot = address_of(owner->f8);
@@ -92,15 +92,15 @@ GT_FUNCTION(0x08BA637Cu, func_08BA637C, Word, (Game &game, Ptr<Object_08BA61DC> 
                 const Ptr<Object_088853F0_1> info = list->f38.f8[0u];
                 if (info != 0u) count = info->f10;
             }
-            const u32 value = func_08884B1C(game, id);
+            const u32 value = get_valid_state_code(game, id);
             const Ptr<Object_08BA637C_context> context = address_of(slot->f4);
             context->fC = value;
             if (count != 0u) {
                 u32 index = 0u;
                 do {
-                    if (func_08884D6C(game, slot->f0, index) != 0u) {
-                        func_08884BD8(game, context->f0, index);
-                        func_08AFA170(game, context->f4, index, context->f8, context->fC);
+                    if (is_flag_set(game, slot->f0, index) != 0u) {
+                        update_held_object_value(game, context->f0, index);
+                        run_one_or_all_track_entries(game, context->f4, index, context->f8, context->fC);
                     }
                     ++index;
                 } while (count != index);

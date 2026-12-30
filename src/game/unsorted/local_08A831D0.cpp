@@ -29,7 +29,7 @@ u32 query_cell_into(Game &game, u32 out, u32 second, u32 cell, u32 slot, u32 con
     if (convert == 0x08A5DEE8u) {
         adhoc_new_long_object(game, &local_0, answer.a1, answer.v0, answer.v1);
     } else {
-        func_08A83160(game, &local_0, answer.a1, answer.v0, answer.v1);
+        new_long_holder_from_words(game, &local_0, answer.a1, answer.v0, answer.v1);
     }
     Holder_copy_3(game, out, &local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08AA23A8u, func_08AA23A8, Void, (Game &game, u32 out, u32 cell)) {
 }
 
 // Frame loop of the object: while +0x25B3 is set, runs the pass at +0x30 and waits while +0x25B1 stays clear.
-GT_FUNCTION(0x08AC50DCu, func_08AC50DC, Word, (Game &game, Ptr<Object_08AC4B78> self)) {
+GT_FUNCTION(0x08AC50DCu, run_stream_playback_loop, Word, (Game &game, Ptr<Object_08AC4B78> self)) {
     const Ptr<Object_08ACD404_1> stream = address_of(self->f30);
     const Ptr<Object_08B242AC> list = address_of(self->f25C0);
     GT_FRAME(0x20u);
@@ -72,17 +72,17 @@ GT_FUNCTION(0x08AC50DCu, func_08AC50DC, Word, (Game &game, Ptr<Object_08AC4B78> 
                 float value = psp_mul(self->f2598, self->f259C);
                 value = psp_mul(value, self->f25A0);
                 value = psp_mul(value, self->f25A4);
-                func_08AF0A74(game, self->f25C0.f20, value, value);
-                func_08AF0B78(game, self->f25C0.f20, amount, 0x1000u, 1u);
+                set_channel_volumes_from_floats(game, self->f25C0.f20, value, value);
+                write_to_channel_ring(game, self->f25C0.f20, amount, 0x1000u, 1u);
                 RecursiveLock_acquire(game, stream);
-                func_08B24A60(game, list, 1u);
+                advance_read_position(game, list, 1u);
                 if (u8_at(game, self + 0x25DCu) != 0u) {
                     put8(game, self + 0x25DCu, 0u);
-                    func_08B34C1C(game, stream);
+                    pulse_first_waiter(game, stream);
                 }
                 RecursiveLock_release(game, stream);
-                func_08AC4B78(game, self, float_of(0x3CBE37C6u));
-                func_08AC508C(game, self, 0x400u);
+                update_fade_level(game, self, float_of(0x3CBE37C6u));
+                add_to_counter_locked(game, self, 0x400u);
                 if (self->f25B3 == 0u) break;
                 if (self->f25B1 != 0u) break;
             }

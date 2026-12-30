@@ -37,7 +37,7 @@ using namespace st_08A87BD4;
 
 // Makes a float holder from the float at self + 0x14 into a stack slot (0x08A87EEC), copies it to a1 (0x08A5BAD8)
 // when a1 is not the slot, and releases the slot.
-GT_FUNCTION(0x08A887F4u, func_08A887F4, Word, (Game &game, Ptr<Object_08A887F4> self, u32 out)) {
+GT_FUNCTION(0x08A887F4u, make_float_copy, Word, (Game &game, Ptr<Object_08A887F4> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     adhoc_new_float_object(game, address_of(local_0), self->f14);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A887F4u, func_08A887F4, Word, (Game &game, Ptr<Object_08A887F4> 
 
 // Calls the object's virtual slot 0x120 with a1, then 0x08B0C5C0(self + 0x20, 0, a1, 0); when bit 0 of word(self+0x18)
 // is set, clears the words at self + 0x13C and self + 0x140.
-GT_FUNCTION(0x08A88F54u, func_08A88F54, Word, (Game &game, Ptr<Object_08A88C48> self, u32 arg)) {
+GT_FUNCTION(0x08A88F54u, hFileStream_seek_and_reset_buffer, Word, (Game &game, Ptr<Object_08A88C48> self, u32 arg)) {
     GT_FRAME(0x10u);
     call_virtual(game, self, 0x120u, {self, arg});
     const u32 result = static_cast<u32>(func_08B0C5C0(game, address_of(self->f20), 0u, arg, 0u));
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A88F54u, func_08A88F54, Word, (Game &game, Ptr<Object_08A88C48> 
 // self = a0, out = a1. The child at self + 0x18 (null is reported to 0x08A5BB7C) runs its virtual +0x70(frame, child,
 // self + 0x1C) filling a stack holder; the holder is copied into out when out is not that slot (0x08A5BAD8), then
 // destroyed (0x08A5B9EC).
-GT_FUNCTION(0x08A8A464u, func_08A8A464, Word, (Game &game, Ptr<hElementVariable> self, u32 out)) {
+GT_FUNCTION(0x08A8A464u, hElementVariable_get_element_value, Word, (Game &game, Ptr<hElementVariable> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A8A464_child> child = self->f18;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A8A9DCu, hDouble_to_bool, Word, (Game &game, Ptr<hDouble> self))
     const s32 first_answer = static_cast<s32>(func_08B71C58(game, first, second, 0u, 0xBCB00000u));
     u32 answer = 1u;
     if (first_answer > 0) {
-        const s32 second_answer = static_cast<s32>(func_08B71B30(game, first, second, 0u, 0x3CB00000u));
+        const s32 second_answer = static_cast<s32>(compare_doubles_2(game, first, second, 0u, 0x3CB00000u));
         answer = second_answer < 0 ? 0u : 1u;
     }
     return answer;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A8B098u, func_08A8B098, Void, (Game &game, Ptr<u32> self, u32, u
 GT_FUNCTION(0x08A8BB2Cu, func_08A8BB2C, Word, (Game &game, Ptr<Object_08A8BB2C> self, u32 other)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u64 pair = func_08B71328(game, self->f18, self->f1C, 0u, 0x3FF00000u);
+    const u64 pair = double_add(game, self->f18, self->f1C, 0u, 0x3FF00000u);
     const u32 lo = static_cast<u32>(pair);
     const u32 hi = static_cast<u32>(pair >> 32);
     self->f18 = lo;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08A8BB2Cu, func_08A8BB2C, Word, (Game &game, Ptr<Object_08A8BB2C> 
 GT_FUNCTION(0x08A8BB9Cu, func_08A8BB9C, Word, (Game &game, Ptr<Object_08A8BB9C> self, u32 other)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u64 pair = func_08B712B0(game, self->f18, self->f1C, 0u, 0x3FF00000u);
+    const u64 pair = subtract_doubles(game, self->f18, self->f1C, 0u, 0x3FF00000u);
     const u32 lo = static_cast<u32>(pair);
     const u32 hi = static_cast<u32>(pair >> 32);
     self->f18 = lo;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A8BB9Cu, func_08A8BB9C, Word, (Game &game, Ptr<Object_08A8BB9C> 
 
 // a0 = self, a1 = out. node = word(out) (null reported to 0x08A5BB7C(0x08CB1C98)); 0x08B855E0(node + 0x10, self + 0x74)
 // runs and node + 0x14 gets the word at self + 0x78; v0 is the call's answer.
-GT_FUNCTION(0x08A8C104u, func_08A8C104, Word, (Game &game, Ptr<Object_08A8C104> self, Ptr<Object_08A8C104_1> out)) {
+GT_FUNCTION(0x08A8C104u, copy_string_and_word, Word, (Game &game, Ptr<Object_08A8C104> self, Ptr<Object_08A8C104_1> out)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A8C104_node> node = out->f0;
     if (node == 0u) gt_core_null_object_check(game);

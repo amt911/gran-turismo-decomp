@@ -40,7 +40,7 @@ GT_FUNCTION(0x08C40088u, func_08C40088, Word, (Game &game, Ptr<Object_08C40088> 
 }
 
 // func_XXXXXXXX (relocation loop): see relocation_loop (relocate, element, stride).
-GT_FUNCTION(0x08C403CCu, func_08C403CC, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C40364_1> slot, u32 count)) {
+GT_FUNCTION(0x08C403CCu, rebase_counter_record_array, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C40364_1> slot, u32 count)) {
     // v0 goes through every call: some `0x08AF7460u` routines are empty (0x08AFCE4C) and hand it back as it came.
     func_08C40364(game, delta, slot);
     const u32 first = slot->f0;
@@ -50,13 +50,13 @@ GT_FUNCTION(0x08C403CCu, func_08C403CC, Void, (Game &game, Ptr<Object_08AF7460_1
         do {
             const u32 base = index == 0u ? first : u32(slot->f0);
             ++index;
-            func_08AF7460(game, base + offset, delta);
+            rebase_and_advance_counter(game, base + offset, delta);
             offset += 152u;
         } while (count != index);
     }
 }
 
-GT_FUNCTION(0x08C404C4u, func_08C404C4, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C4022C_1> slot, u32 count)) {
+GT_FUNCTION(0x08C404C4u, rebase_flag_record_array, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C4022C_1> slot, u32 count)) {
     // v0 goes through every call: some `0x08AF7618u` routines are empty (0x08AFCE4C) and hand it back as it came.
     func_08C4022C(game, delta, slot);
     const u32 first = slot->f0;
@@ -66,13 +66,13 @@ GT_FUNCTION(0x08C404C4u, func_08C404C4, Void, (Game &game, Ptr<Object_08AF7460_1
         do {
             const u32 base = index == 0u ? first : u32(slot->f0);
             ++index;
-            func_08AF7618(game, base + offset, delta);
+            rebase_and_clear_flag(game, base + offset, delta);
             offset += 12u;
         } while (count != index);
     }
 }
 
-GT_FUNCTION(0x08C40724u, func_08C40724, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C4015C_1> slot, u32 count)) {
+GT_FUNCTION(0x08C40724u, rebase_entry_array, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C4015C_1> slot, u32 count)) {
     // v0 goes through every call: some `0x08AF76F8u` routines are empty (0x08AFCE4C) and hand it back as it came.
     func_08C4015C(game, delta, slot);
     const u32 first = slot->f0;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08C40724u, func_08C40724, Void, (Game &game, Ptr<Object_08AF7460_1
 }
 
 // Copies 0xC-byte records from a2 into [a0, a1); v0 = the source's first word (constant across the copy).
-GT_FUNCTION(0x08C40904u, func_08C40904, Void, (Game &game, u32 dst, u32 end, Ptr<Object_08C40904_2> src)) {
+GT_FUNCTION(0x08C40904u, fill_twelve_byte_records, Void, (Game &game, u32 dst, u32 end, Ptr<Object_08C40904_2> src)) {
     if (dst == end) return;
     const u32 first = src->f0;
     for (;;) {
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08C40904u, func_08C40904, Void, (Game &game, u32 dst, u32 end, Ptr
 }
 
 // 0x08C40938: the first pointer in [first, last) whose target has the halfword `wanted` at +4.
-GT_FUNCTION(0x08C40938u, func_08C40938, Word, (Game &game, Ptr<u32> first, Ptr<u32> last, u32 wanted)) {
+GT_FUNCTION(0x08C40938u, find_by_halfword_id, Word, (Game &game, Ptr<u32> first, Ptr<u32> last, u32 wanted)) {
     const s32 blocks = static_cast<s32>(last - first) >> 4;
     Ptr<u32> cursor = first;
     for (s32 block = 0; block < blocks; ++block) {
@@ -119,10 +119,10 @@ GT_FUNCTION(0x08C40938u, func_08C40938, Word, (Game &game, Ptr<u32> first, Ptr<u
     return last;
 }
 
-// func_08C40EBC(a0, array, count): func_08C40E54(a0) runs; with *array zero v0 = 0. Otherwise func_08C40DEC(a0, *array + 4 * i) is called for i = 0 .. count - 1 (the pointer is read again
+// clamp_array_and_words(a0, array, count): func_08C40E54(a0) runs; with *array zero v0 = 0. Otherwise func_08C40DEC(a0, *array + 4 * i) is called for i = 0 .. count - 1 (the pointer is read again
 // after each call). v0 as the last call leaves it.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): everything past the first test: every compared case has *array == 0 (v0 = 0, the `bnez` not taken). The loop func_08C40DEC(a0, *array + 4 * i) is read from the asm only (an empty count returns the array pointer; the pointer is reloaded by the `bnel` delay slot only when the loop goes on, so the last iteration's v0 is the call's answer).
-GT_FUNCTION(0x08C40EBCu, func_08C40EBC, Void, (Game &game, Ptr<Object_08AF7460_1> first, Ptr<Object_08C40E54_1> array, u32 count)) {
+GT_FUNCTION(0x08C40EBCu, clamp_array_and_words, Void, (Game &game, Ptr<Object_08AF7460_1> first, Ptr<Object_08C40E54_1> array, u32 count)) {
     GT_FRAME(0x20u);
     func_08C40E54(game, first, array);
     u32 base = array->f0;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08C40EBCu, func_08C40EBC, Void, (Game &game, Ptr<Object_08AF7460_1
     }
 }
 
-GT_FUNCTION(0x08C41144u, func_08C41144, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C410DC_1> slot, u32 count)) {
+GT_FUNCTION(0x08C41144u, clamp_array_and_entries, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C410DC_1> slot, u32 count)) {
     // v0 goes through every call: some `0x08AF8840u` routines are empty (0x08AFCE4C) and hand it back as it came.
     func_08C410DC(game, delta, slot);
     const u32 first = slot->f0;
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08C41144u, func_08C41144, Void, (Game &game, Ptr<Object_08AF7460_1
     }
 }
 
-GT_FUNCTION(0x08C41514u, func_08C41514, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C414AC_1> slot, u32 count)) {
+GT_FUNCTION(0x08C41514u, clamp_array_and_walk_entries, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C414AC_1> slot, u32 count)) {
     // v0 goes through every call: some `0x08AFCE4Cu` routines are empty (0x08AFCE4C) and hand it back as it came.
     func_08C414AC(game, delta, slot);
     const u32 first = slot->f0;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08C41514u, func_08C41514, Void, (Game &game, Ptr<Object_08AF7460_1
     }
 }
 
-GT_FUNCTION(0x08C416DCu, func_08C416DC, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C41674_1> slot, u32 count)) {
+GT_FUNCTION(0x08C416DCu, advance_array_and_walk_entries, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C41674_1> slot, u32 count)) {
     // v0 goes through every call: some `0x08AFCE84u` routines are empty (0x08AFCE4C) and hand it back as it came.
     func_08C41674(game, delta, slot);
     const u32 first = slot->f0;
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08C416DCu, func_08C416DC, Void, (Game &game, Ptr<Object_08AF7460_1
     }
 }
 
-GT_FUNCTION(0x08C418A4u, func_08C418A4, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C4160C_1> slot, u32 count)) {
+GT_FUNCTION(0x08C418A4u, rebase_clamped_record_array, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C4160C_1> slot, u32 count)) {
     // v0 goes through every call: some `0x08AF9744u` routines are empty (0x08AFCE4C) and hand it back as it came.
     func_08C4160C(game, delta, slot);
     const u32 first = slot->f0;
@@ -191,13 +191,13 @@ GT_FUNCTION(0x08C418A4u, func_08C418A4, Void, (Game &game, Ptr<Object_08AF7460_1
         do {
             const u32 base = index == 0u ? first : u32(slot->f0);
             ++index;
-            func_08AF9744(game, base + offset, delta);
+            clamp_two_step_values(game, base + offset, delta);
             offset += 48u;
         } while (count != index);
     }
 }
 
-GT_FUNCTION(0x08C41A6Cu, func_08C41A6C, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C415A4_1> slot, u32 count)) {
+GT_FUNCTION(0x08C41A6Cu, relocate_entry_array, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C415A4_1> slot, u32 count)) {
     // v0 goes through every call: some `0x08AF9818u` routines are empty (0x08AFCE4C) and hand it back as it came.
     func_08C415A4(game, delta, slot);
     const u32 first = slot->f0;
@@ -207,13 +207,13 @@ GT_FUNCTION(0x08C41A6Cu, func_08C41A6C, Void, (Game &game, Ptr<Object_08AF7460_1
         do {
             const u32 base = index == 0u ? first : u32(slot->f0);
             ++index;
-            func_08AF9818(game, base + offset, delta);
+            relocate_members(game, base + offset, delta);
             offset += 48u;
         } while (count != index);
     }
 }
 
-GT_FUNCTION(0x08C41D00u, func_08C41D00, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C41374_1> slot, u32 count)) {
+GT_FUNCTION(0x08C41D00u, advance_array_and_entries, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C41374_1> slot, u32 count)) {
     // v0 goes through every call: some `0x08AF98E0u` routines are empty (0x08AFCE4C) and hand it back as it came.
     func_08C41374(game, delta, slot);
     const u32 first = slot->f0;
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08C41D00u, func_08C41D00, Void, (Game &game, Ptr<Object_08AF7460_1
 
 // Binary search over the pointer table from `first` to `end` (4 bytes an entry, the halfword at +4 of each entry is the key): returns
 // the first entry whose key is not below the wanted word (signed compare). `spare` is stored at byte 0 of the frame.
-GT_FUNCTION(0x08C422ACu, func_08C422AC, Word, (Game &game, Ptr<Object_08C422AC> first, Ptr<u32> end, Ptr<u32> wanted, u32 spare)) {
+GT_FUNCTION(0x08C422ACu, find_lower_bound_by_halfword_2, Word, (Game &game, Ptr<Object_08C422AC> first, Ptr<u32> end, Ptr<u32> wanted, u32 spare)) {
     const u32 length = end - first;
     GT_FRAME(0x10u);
     GT_LOCAL(u8, stored_byte, 0u);

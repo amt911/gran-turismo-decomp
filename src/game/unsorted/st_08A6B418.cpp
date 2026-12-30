@@ -52,7 +52,7 @@ using namespace st_08A6B418;
 GT_FUNCTION(0x08A6B418u, hStringStream_destroy_and_free, Void, (Game &game, Ptr<hStringStream> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD2338;
-    func_08A6AFBC(game, self);
+    clear_buffer(game, self);
     const u32 link = self->f1C;
     const u32 node = link - 0xCu;
     if (node != &g_08D74FD0) {
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A6B418u, hStringStream_destroy_and_free, Void, (Game &game, Ptr<
 
 // Builds a temporary string and holder from `name` (a1) and calls the virtual +0x98 method of *this (a0) with the
 // holder; destroys the holder and releases the string; v0 = the method's result.
-GT_FUNCTION(0x08A6BE64u, func_08A6BE64, Word, (Game &game, Ptr<Object_08A6BE64> self, u32 name)) {
+GT_FUNCTION(0x08A6BE64u, call_method_with_name, Word, (Game &game, Ptr<Object_08A6BE64> self, u32 name)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, holder, 8u);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A6C620u, hString_size, Void, (Game &game, u32 self, Ptr<u32> sou
     GT_LOCAL(u32, handle_holder, 0u);
     GT_LOCAL(u32, object_holder, 4u);
     if (flag != 0u) return;
-    func_08A6C410(game, &handle_holder, source);
+    convert_to_string(game, &handle_holder, source);
     const Ptr<Object_08A6BFCC> handle = handle_holder;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 value = func_08A6BFCC(game, handle);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A6DE64u, func_08A6DE64, Word, (Game &game, u32, Ptr<u32> handle_
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, handle_holder, 8u);
     if (mode != 1u) return 1u;
-    func_08A6C410(game, &handle_holder, handle_source);
+    convert_to_string(game, &handle_holder, handle_source);
     const Ptr<Object_08A6C5C8> handle = handle_holder;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A6DE64_source> source = holder->f0;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08A709CCu, hStreamWriter_destroy, Word, (Game &game, Ptr<hStreamWr
 
 // Calls virtual +0x11C on the object at self+0x14 when set, resets that slot to 0x08A71E18(sp, 0x08CF6ED8) and drops the
 // temporary, then calls 0x08C24A70(self+0x18, word, word+4).
-GT_FUNCTION(0x08A71214u, func_08A71214, Word, (Game &game, Ptr<Object_08A71214> self)) {
+GT_FUNCTION(0x08A71214u, hStreamReader_close_and_clear_buffer, Word, (Game &game, Ptr<Object_08A71214> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A71214_slot> slot = address_of(self->f14);
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A71214u, func_08A71214, Word, (Game &game, Ptr<Object_08A71214> 
     func_08A71E18(game, &local_0, &g_08CF6ED8);
     if (slot != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), local_0);
     gt_core_holder_destroy(game, &local_0);
-    return func_08C24A70(game, address_of(self->f18), self->f18.f0, self->f18.f4);
+    return erase_byte_range_2(game, address_of(self->f18), self->f18.f0, self->f18.f4);
 }
 
 // Two-mode assignment like 08A7051C but with holder lookup 0x08A70F28 and assert name 0x08CB0A14: mode 0 releases the
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08A71294u, hStreamReader_stream, Word, (Game &game, u32 target, u3
 GT_FUNCTION(0x08A7161Cu, hStreamReader_destroy_and_free, Void, (Game &game, Ptr<hStreamReader> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CCD748;
-    func_08C249F8(game, self->f18, self->f1C);
+    destroy_byte_range(game, self->f18, self->f1C);
     const u32 first = self->f18;
     if (first != 0u) free_memory(game, first);
     gt_core_holder_destroy(game, address_of(self->f14));

@@ -11,7 +11,7 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_08B7C598(first, second, count): a bounded case-insensitive compare of two byte strings through the table at 0x08C96BD9 (bit 0 = upper case;
+// compare_prefix_ignoring_case(first, second, count): a bounded case-insensitive compare of two byte strings through the table at 0x08C96BD9 (bit 0 = upper case;
 // the first pass indexes it with the SIGN-extended byte, the last with the zero-extended one): at most count bytes; stops at the first pair whose
 // lowered
 // (signed) values differ, at the byte count - 1, or when the byte of first is zero or the byte of second is zero; returns lowered(last byte of first)
@@ -19,7 +19,7 @@ using namespace structured;
 // Branches the routes do not take (checked against the asm by hand): count == 0, the exit at the last of count bytes, the exits on a zero byte of
 // either string, and the upper-case adjustment (+0x20): every compared case ended at the first pair whose lowered bytes differ and with no upper-case
 // letter in the (sign-extended) first pass.
-GT_FUNCTION(0x08B7C598u, func_08B7C598, Word, (Game &game, u32 first, u32 second, u32 count)) {
+GT_FUNCTION(0x08B7C598u, compare_prefix_ignoring_case, Word, (Game &game, u32 first, u32 second, u32 count)) {
     const u32 case_table = table_08C96BD9;
     if (count == 0u) {
         return 0u;
@@ -40,10 +40,10 @@ GT_FUNCTION(0x08B7C598u, func_08B7C598, Word, (Game &game, u32 first, u32 second
     return lower(first_byte) - lower(second_byte);
 }
 
-// func_08B7C6BC(a = a0, b = a1, count = a2): strncmp. The first position where the bytes differ gives the difference of the unsigned bytes (a - b); two equal zero bytes, or `count` equal bytes, give 0. (The original compares a word at a time when both pointers are aligned and falls back to this byte loop at the first word that differs;
+// compare_string_prefix(a = a0, b = a1, count = a2): strncmp. The first position where the bytes differ gives the difference of the unsigned bytes (a - b); two equal zero bytes, or `count` equal bytes, give 0. (The original compares a word at a time when both pointers are aligned and falls back to this byte loop at the first word that differs;
 // a word that holds a zero byte and is equal in both returns 0 as well.) Reads stay inside `count`.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (x == 0u) break;`.
-GT_FUNCTION(0x08B7C6BCu, func_08B7C6BC, Word, (Game &game, Ptr<u8> a, Ptr<u8> b, u32 count)) {
+GT_FUNCTION(0x08B7C6BCu, compare_string_prefix, Word, (Game &game, Ptr<u8> a, Ptr<u8> b, u32 count)) {
     u32 result = 0u;
     for (u32 i = 0u; i != count; ++i) {
         const u32 x = a[i];
@@ -57,9 +57,9 @@ GT_FUNCTION(0x08B7C6BCu, func_08B7C6BC, Word, (Game &game, Ptr<u8> a, Ptr<u8> b,
     return result;
 }
 
-// func_08B7CA4C(hay, needle) -> the first place of hay where the string needle occurs (strstr): hay itself for an empty needle, 0 for none.
+// find_substring(hay, needle) -> the first place of hay where the string needle occurs (strstr): hay itself for an empty needle, 0 for none.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): an empty needle, and a needle of two or more characters (the comparison loop after the first character; its mismatch resumes the scan).
-GT_FUNCTION(0x08B7CA4Cu, func_08B7CA4C, Word, (Game &game, Ptr<s8> hay, Ptr<s8> needle)) {
+GT_FUNCTION(0x08B7CA4Cu, find_substring, Word, (Game &game, Ptr<s8> hay, Ptr<s8> needle)) {
     const s8 first = *needle;
     if (first == 0) {
         return hay;
@@ -77,61 +77,61 @@ GT_FUNCTION(0x08B7CA4Cu, func_08B7CA4C, Word, (Game &game, Ptr<s8> hay, Ptr<s8> 
     return 0u;
 }
 
-GT_FUNCTION(0x08B7DC1Cu, func_08B7DC1C, DoubleWord, (Game &game, Ptr<u8> a, u32 b)) {
+GT_FUNCTION(0x08B7DC1Cu, parse_double_current_thread, DoubleWord, (Game &game, Ptr<u8> a, u32 b)) {
     u32 thread;
-    { GT_FRAME(0x10u); thread = func_08B796C4(game); }
-    return func_08B7CABC(game, thread, a, b);
+    { GT_FRAME(0x10u); thread = libc_reent(game); }
+    return parse_double(game, thread, a, b);
 }
 
 // 0x08B7DC58 (a0, a1): 0x08B796C4(a0, a1), then 0x08B7CABC(value, a0, a1), whose v0 and v1 are handed to 0x08B71EC8.
-GT_FUNCTION(0x08B7DC58u, func_08B7DC58, Float, (Game &game, Ptr<u8> self, u32 argument_value)) {
+GT_FUNCTION(0x08B7DC58u, parse_float, Float, (Game &game, Ptr<u8> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08B35E30> answer = func_08B796C4(game);
-        const u64 both = func_08B7CABC(game, answer, self, argument_value);
-        return func_08B71EC8(game, static_cast<u32>(both), static_cast<u32>(both >> 32));
+        const Ptr<Object_08B35E30> answer = libc_reent(game);
+        const u64 both = parse_double(game, answer, self, argument_value);
+        return double_to_float(game, static_cast<u32>(both), static_cast<u32>(both >> 32));
     }
 }
 
-// func_08B7DF7C(a, b, c) / func_08B7DC1C(a, b) / func_08B7E4CC(a, b, c): func_08B796C4() (it looks like the current thread record) is put in front and
-// func_08B7DD9C / func_08B7CABC / func_08B7E314 is called with it (tail call).
-GT_FUNCTION(0x08B7DF7Cu, func_08B7DF7C, Word, (Game &game, Ptr<s8> a, Ptr<u32> b, u32 c)) {
+// parse_signed_current_thread(a, b, c) / parse_double_current_thread(a, b) / parse_unsigned_current_thread(a, b, c): libc_reent() (it looks like the current thread record) is put in front and
+// parse_signed_integer / parse_double / parse_unsigned_integer is called with it (tail call).
+GT_FUNCTION(0x08B7DF7Cu, parse_signed_current_thread, Word, (Game &game, Ptr<s8> a, Ptr<u32> b, u32 c)) {
     u32 thread;
-    { GT_FRAME(0x10u); thread = func_08B796C4(game); }
-    return func_08B7DD9C(game, thread, a, b, c);
+    { GT_FRAME(0x10u); thread = libc_reent(game); }
+    return parse_signed_integer(game, thread, a, b, c);
 }
 
 // 0x08B7DFC8 (a0, a1, a2): the same shape as 0x08B78E7C, with 0x08B796C4(a0, a1, a2) feeding the tail call to
 // 0x08B7E014(value, a0, a1, a2).
-GT_FUNCTION(0x08B7DFC8u, func_08B7DFC8, DoubleWord, (Game &game, Ptr<s8> self, u32 second, u32 third)) {
+GT_FUNCTION(0x08B7DFC8u, parse_int64, DoubleWord, (Game &game, Ptr<s8> self, u32 second, u32 third)) {
     u32 value = 0u;
     {
         GT_FRAME(0x10u);
-        value = func_08B796C4(game);
+        value = libc_reent(game);
     }
-    return func_08B7E014(game, value, self, second, third);
+    return parse_signed_int64(game, value, self, second, third);
 }
 
-GT_FUNCTION(0x08B7E4CCu, func_08B7E4CC, Word, (Game &game, Ptr<s8> a, Ptr<u32> b, u32 c)) {
+GT_FUNCTION(0x08B7E4CCu, parse_unsigned_current_thread, Word, (Game &game, Ptr<s8> a, Ptr<u32> b, u32 c)) {
     u32 thread;
-    { GT_FRAME(0x10u); thread = func_08B796C4(game); }
-    return func_08B7E314(game, thread, a, b, c);
+    { GT_FRAME(0x10u); thread = libc_reent(game); }
+    return parse_unsigned_integer(game, thread, a, b, c);
 }
 
-// func_08B7E518(text, end_out, base): a tail call of func_08B7E564(func_08B796C4(), text, end_out, base).
+// parse_uint64(text, end_out, base): a tail call of parse_unsigned_int64(libc_reent(), text, end_out, base).
 // Branches the routes do not take: none (a straight line).
-GT_FUNCTION(0x08B7E518u, func_08B7E518, DoubleWord, (Game &game, Ptr<s8> text, Ptr<u32> end_out, u32 base)) {
+GT_FUNCTION(0x08B7E518u, parse_uint64, DoubleWord, (Game &game, Ptr<s8> text, Ptr<u32> end_out, u32 base)) {
     u32 errno_out;
     {
         GT_FRAME(0x10u);
-        errno_out = func_08B796C4(game);
+        errno_out = libc_reent(game);
     }
-    return func_08B7E564(game, errno_out, text, end_out, base);
+    return parse_unsigned_int64(game, errno_out, text, end_out, base);
 }
 
 // strtoull(errno_out, text, end_out, base): the number, negated after a '-'; on overflow it is all ones and
 // *errno_out = 0x22. end_out (if not null) gets the position after the last digit, or text when there was none.
-GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, Ptr<s8> text, Ptr<u32> end_out, u32 base)) {
+GT_FUNCTION(0x08B7E564u, parse_unsigned_int64, DoubleWord, (Game &game, u32 errno_out, Ptr<s8> text, Ptr<u32> end_out, u32 base)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -165,10 +165,10 @@ GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, 
     const u32 base_high = static_cast<u32>(signed_of(base) >> 31);
 
     // The largest number that can still take another digit, and the largest digit it can take.
-    const u64 cutoff = func_08B702B4(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, base_high);
+    const u64 cutoff = divide_unsigned_int64(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, base_high);
     const u32 cutoff_low = static_cast<u32>(cutoff);
     const u32 cutoff_high = static_cast<u32>(cutoff >> 32);
-    const u32 last_digit = static_cast<u32>(func_08B708C4(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, base_high));
+    const u32 last_digit = static_cast<u32>(modulo_unsigned_int64(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, base_high));
 
     u64 number = 0u;
     s32 status = 0;  // 0: no digit, 1: a number, -1: overflow
@@ -214,15 +214,15 @@ GT_FUNCTION(0x08B7E88Cu, func_08B7E88C, Word, (Game &game, u32 code, u32 value, 
 }
 
 GT_FUNCTION(0x08B7E894u, func_08B7E894, Word, (Game &game, u32 handle, u32 buffer, u32 size)) {
-    return func_08B7780C(game, handle, buffer, size);
+    return read_file_2(game, handle, buffer, size);
 }
 
 GT_FUNCTION(0x08B7E89Cu, func_08B7E89C, Word, (Game &game, u32 handle, u32 buffer, u32 size)) {
-    return func_08B778B0(game, handle, buffer, size);
+    return write_file_2(game, handle, buffer, size);
 }
 
-// func_08B7E8A4(i) -> i + 32 when bit 0 of the byte at 0x08C96BD9 + i is set, else i.
-GT_FUNCTION(0x08B7E8A4u, func_08B7E8A4, Word, (Game &game, u32 index)) {
+// to_lower_case(i) -> i + 32 when bit 0 of the byte at 0x08C96BD9 + i is set, else i.
+GT_FUNCTION(0x08B7E8A4u, to_lower_case, Word, (Game &game, u32 index)) {
     return (table_08C96BD9[index] & 1u) != 0u ? index + 32u : index;
 }
 
@@ -232,15 +232,15 @@ GT_FUNCTION(0x08B7E8C8u, func_08B7E8C8, Void, (Game &)) {
 GT_FUNCTION(0x08B7E8D0u, func_08B7E8D0, Void, (Game &)) {
 }
 
-// func_08B7EE5C (a0 = self): sizes the buffer of self's list. When self[0x30] is not the inline buffer (self + 0x40) the list moves to a new buffer
-// of 2 x count bytes (count = self[0x34]): func_08B796C4 gives the base, func_08B35EB8 allocates, gt_libc_memcpy copies count bytes to buffer + count,
+// grow_pushback_buffer (a0 = self): sizes the buffer of self's list. When self[0x30] is not the inline buffer (self + 0x40) the list moves to a new buffer
+// of 2 x count bytes (count = self[0x34]): libc_reent gives the base, func_08B35EB8 allocates, gt_libc_memcpy copies count bytes to buffer + count,
 // and self gets the new buffer, its start and its size. Otherwise a 0x400-byte buffer comes from gt_libc_malloc_r and the three bytes at self + 0x40..0x42
 // are copied to its 0x3FD..0x3FF, last first. Answers 0, or -1 when the allocation fails.
-GT_FUNCTION(0x08B7EE5Cu, func_08B7EE5C, Word, (Game &game, Ptr<Object_08B6197C_1> self)) {
+GT_FUNCTION(0x08B7EE5Cu, grow_pushback_buffer, Word, (Game &game, Ptr<Object_08B6197C_1> self)) {
     GT_FRAME(0x20u);
     if (self->f30 != self + 0x40u) {
         const u32 count = self->f34;
-        const u32 first = func_08B796C4(game);
+        const u32 first = libc_reent(game);
         const Ptr<Object_08B789A4_base_release_ungetc> buffer = func_08B35EB8(game, first, address_of(self->f30->f0[0u]), count * 2u);
         if (buffer == 0u) {
             return 0xFFFFFFFFu;
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08B7EE5Cu, func_08B7EE5C, Word, (Game &game, Ptr<Object_08B6197C_1
         self->f30 = buffer;
         return 0u;
     }
-    const u32 first = func_08B796C4(game);
+    const u32 first = libc_reent(game);
     const Ptr<Object_08B789A4_base_release_ungetc> buffer = gt_libc_malloc_r(game, first, 0x400u);
     if (buffer == 0u) {
         return 0xFFFFFFFFu;
@@ -276,7 +276,7 @@ GT_FUNCTION(0x08B7EE5Cu, func_08B7EE5C, Word, (Game &game, Ptr<Object_08B6197C_1
 // resource helper on the +0x70 block returns a negative handle; otherwise it takes a node from the object's
 // virtual allocator at vtable + 0xA0, stores the handle at its head, initialises the node's +4 block with the
 // handle and the 16-bit value, sets the node's +0x30/+0x32 flags, registers it and answers its +0 link.
-GT_FUNCTION(0x08B7F148u, func_08B7F148, Word, (Game &game, Ptr<u8> table, Ptr<Object_08B7F148_1> pattern)) {
+GT_FUNCTION(0x08B7F148u, build_scanset_table, Word, (Game &game, Ptr<u8> table, Ptr<Object_08B7F148_1> pattern)) {
     u32 current = static_cast<u32>(pattern->f0);
     Ptr<Object_08B7F148_result> cursor = pattern + 1u;
     u32 inverted = 0u;

@@ -28,18 +28,18 @@ GT_FUNCTION(0x08A01B7Cu, func_08A01B7C, Void, (Game &game, Ptr<Object_08965BE0> 
     VisibleRegisters visible(game);
     visible.set(0u, child);
     visible.set(1u, value);
-    if (func_08965CE8(game, object) == 0u || func_08966168(game, child) == 0u) {
-        if (func_08965CE8(game, child) != 0u && func_08968C38(game, pointer_cast<Object_08968C38>(child)) != 0u) {
-            func_0896B7AC(game, child, &local_0, &local_4);
+    if (Class_08C8B5E0_is_check_passed_and_flagged(game, object) == 0u || func_08966168(game, child) == 0u) {
+        if (Class_08C8B5E0_is_check_passed_and_flagged(game, child) != 0u && test_flag_nibble_match(game, pointer_cast<Object_08968C38>(child)) != 0u) {
+            get_size_2(game, child, &local_0, &local_4);
             const float x = local_0;
             const float y = local_4;
             local_C = x;
             local_8 = y;
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(child), 0u, 0u, &local_C, &local_8);
+            set_bounds_2(game, pointer_cast<Object_08808D54>(child), 0u, 0u, &local_C, &local_8);
         }
     }
     func_08968CCC(game, pointer_cast<Object_08808D54>(child), value);
-    func_0896A8F8(game, child);
+    update_block_size(game, child);
 }
 
 // Looks `name` up among the entries listed by 0x08ADB39C (into a stack array): returns word +8 of the first entry whose name
@@ -50,10 +50,10 @@ GT_FUNCTION(0x08ADBD84u, func_08ADBD84, Word, (Game &game, Ptr<u8> name)) {
     const SavedAndReloaded saved(game, slots, {{30u, 0x24u}, {31u, 0x28u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
     slots.close();
     VariableFrame frame(game, 0x30u);
-    func_08AEB808(game);
+    call_enter_hook(game);
     const Ptr<u32> entries = frame.alloca_bytes(g_08D40630 * 4u, 0xFu, 4);
-    const s32 total = signed_of(func_08ADB39C(game, entries));
-    func_08AEB82C(game);
+    const s32 total = signed_of(copy_chain_to_array(game, entries));
+    call_leave_hook(game);
     for (s32 index = 0; index < total; ++index) {
         const Ptr<Object_08ADBD84_entry> entry = entries[index];
         const Ptr<u8> entry_name = entry->f18;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08ADBD84u, func_08ADBD84, Word, (Game &game, Ptr<u8> name)) {
 
 // Exit with `status`: runs the handlers of the list at reent+0x148, last to first (with status and their word when their bit
 // is set in the block's mask at +0x108), then calls 0x08B77654(status) and, should that return, 0x08B77E28.
-GT_FUNCTION(0x08B77D5Cu, func_08B77D5C, Word, (Game &game, u32 status)) {
+GT_FUNCTION(0x08B77D5Cu, exit_with_handlers, Word, (Game &game, u32 status)) {
     // The handlers and the closing calls can see the s-registers. The original has no epilogue (it never returns), so they
     // keep their last values: the object is built in place and deliberately never destroyed, which would restore them.
     alignas(VisibleRegisters) unsigned char storage[sizeof(VisibleRegisters)];
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B77D5Cu, func_08B77D5C, Word, (Game &game, u32 status)) {
     alignas(Frame) unsigned char frame_storage[sizeof(Frame)];
     ::new (frame_storage) Frame(game, 0x30u);  // left open for the same reason
     registers.set(7, status);
-    const Ptr<Object_08B77D5C_reent> reent = func_08B79E68(game);
+    const Ptr<Object_08B77D5C_reent> reent = get_current_thread_data(game);
     Ptr<Object_08B77D5C_block> block = reent->f148;
     registers.set(4, block);
     if (block != 0u) registers.set(8, 1u);
@@ -125,10 +125,10 @@ GT_FUNCTION(0x08B77D5Cu, func_08B77D5C, Word, (Game &game, u32 status)) {
         const SavedAndReloaded return_address(game, scratch, {{31u, 0u}});
         put(game, scratch.at(0u), 0x08B77E28u);
     }
-    func_08B77654(game, status);
+    exit_thread_and_unload_module(game, status);
     // The original falls into 0x08B77E28 with whatever the call left in a0.
     const Ptr<Object_08B6197C_1> stream = later_argument(game, 0u);
-    return func_08B77E28(game, stream);
+    return close_stream_2(game, stream);
 }
 
 } // namespace gt::game

@@ -33,7 +33,7 @@ u32 owner_target(Game &game, u32 owner, u32 text) {
 } // namespace
 
 // (count at +0x40 minus start at +0x38) / 59.94 as a float, truncated toward zero; -1 when the count is 0.
-GT_FUNCTION(0x088DADB4u, func_088DADB4, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DADB4u, get_elapsed_seconds, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     const Ptr<Object_0889867C_1> count = word(game, self + 0x40u);
     GT_FRAME(0x10u);
     if (count == 0u) return 0xFFFFFFFFu;
@@ -41,12 +41,12 @@ GT_FUNCTION(0x088DADB4u, func_088DADB4, Word, (Game &game, Ptr<Object_08865F04_2
     const u32 span = count - start;
     const float frame_span = static_cast<float>(static_cast<s32>(span));
     const float seconds = frame_span / std::bit_cast<float>(0x426FC28Fu);
-    const float answer = func_08B661E8(game, seconds);
+    const float answer = ceil_float_2(game, seconds);
     const u32 whole = static_cast<u32>(trunc_w_s(answer));
     return whole;
 }
 
-GT_FUNCTION(0x08A58FC8u, func_08A58FC8, Void, (Game &game, Ptr<stObject>, Ptr<Object_08A54104_1> owner)) {
+GT_FUNCTION(0x08A58FC8u, stObject_clear_owner_target, Void, (Game &game, Ptr<stObject>, Ptr<Object_08A54104_1> owner)) {
     GT_FRAME(0x10u);
     *Ptr<u32>{owner_target(game, owner, text_08CAF864)} = 0u;
 }

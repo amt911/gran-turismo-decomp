@@ -45,7 +45,7 @@ u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 a
 
 } // namespace
 
-GT_FUNCTION(0x08A5E9CCu, func_08A5E9CC, Word, (Game &game, Ptr<Object_08A5E9CC> pair_value, u32 out, u32, Ptr<Object_08A5E9CC_3> holder_ref)) {
+GT_FUNCTION(0x08A5E9CCu, compare_greater, Word, (Game &game, Ptr<Object_08A5E9CC> pair_value, u32 out, u32, Ptr<Object_08A5E9CC_3> holder_ref)) {
     return pair_compare_emit(game, pair_value, out, holder_ref, text_08CB0080, 0x50u, PairOrder::UnsignedLess, true);
 }
 

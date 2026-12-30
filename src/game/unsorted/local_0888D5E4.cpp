@@ -25,35 +25,35 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x0888D5E4u, func_0888D5E4, Void, (Game &game, Ptr<Object_0888B1F8> manager, u32 holder, Ptr<u16> ids, s32 total)) {
+GT_FUNCTION(0x0888D5E4u, Class_08CC1B78_add_speed_scaled_values, Void, (Game &game, Ptr<Object_0888B1F8> manager, u32 holder, Ptr<u16> ids, s32 total)) {
     GT_FRAME(0x60u);
     if (total <= 0) return;
 
     for (s32 index = 0; index != total; ++index, ++ids) {
         const u32 id = *ids;
-        const Ptr<Object_0888C228_1> record = func_088DA788(game, manager->f4, id);
+        const Ptr<Object_0888C228_1> record = get_slot_subobject(game, manager->f4, id);
         const float measured = record->f0;
         const Ptr<u32> block = func_0889414C(game, manager->fC);
         if (*block != 1u) continue;
 
-        const float low = static_cast<float>(static_cast<s32>(func_088D6218(game, holder, 0u)));
-        const float high = static_cast<float>(static_cast<s32>(func_088D6218(game, holder, 1u)));
-        const u32 entry = func_088DCD28(game, manager->f4, id);
+        const float low = static_cast<float>(static_cast<s32>(get_big_endian_table_value(game, holder, 0u)));
+        const float high = static_cast<float>(static_cast<s32>(get_big_endian_table_value(game, holder, 1u)));
+        const u32 entry = get_entry_vehicle(game, manager->f4, id);
         const s32 samples = static_cast<s32>(call_virtual(game, entry, 0x8Cu, {entry}).v0);
         if (samples > 0) {
             put(game, frame.at(0x10u), 1u);
             for (s32 sample = 0; sample != samples; ++sample) {
-                const u32 object = func_088DCD28(game, manager->f4, id);
+                const u32 object = get_entry_vehicle(game, manager->f4, id);
                 call_virtual(game, object, 0xA0u, {object, frame.at(0u), static_cast<u32>(sample)});
                 const float value =
-                    func_088D2C8C(game, pointer_cast<Object_088D2C8C>(manager->f4->f5E8.f28.fC), frame.at(0u), measured);
+                    get_clamped_track_position(game, pointer_cast<Object_088D2C8C>(manager->f4->f5E8.f28.fC), frame.at(0u), measured);
                 if (value < low) put(game, frame.at(0x10u), 0u);
                 if (high < value) put(game, frame.at(0x10u), 0u);
             }
             if (word(game, frame.at(0x10u)) == 0u) continue;
         }
 
-        const u32 object = func_088DCD28(game, manager->f4, id);
+        const u32 object = get_entry_vehicle(game, manager->f4, id);
         call_virtual(game, object, 0x24u, {frame.at(0u), object});
         const float x = float_at(game, frame.at(0u));
         const float y = float_at(game, frame.at(4u));
@@ -61,9 +61,9 @@ GT_FUNCTION(0x0888D5E4u, func_0888D5E4, Void, (Game &game, Ptr<Object_0888B1F8> 
         const float length = std::sqrt(x * x + y * y + z * z);
         const s32 scaled = trunc_w_s(length / std::bit_cast<float>(0x3E8E38E4u) * std::bit_cast<float>(0x42480000u));
         u32 sum = record->f74;
-        const u32 second = func_088DB2C8(game, manager->f4, id);
+        const u32 second = is_mask_bit_set_2(game, manager->f4, id);
         sum += static_cast<u32>(scaled);
-        func_0888C228(game, manager, record, sum, second);
+        set_value_and_update_table(game, manager, record, sum, second);
         put8(game, manager->f4->f5E8.f28.f8, 0u);
         func_0888D088(game, manager, holder, id, sum, 0u);
     }

@@ -23,7 +23,7 @@ using namespace st_08C7359C;
 // Searches the string a0 points to (length at -0xC) for the range [offset, offset + size) via
 // 0x08B8D5D8(base + offset, end, value, size + value); returns the found address minus base, or -1 when the length is too
 // small or the result is the end with size non-zero.
-GT_FUNCTION(0x08C735D0u, func_08C735D0, Word, (Game &game, Ptr<Object_08C735D0> slot, u32 value, u32 offset, u32 size)) {
+GT_FUNCTION(0x08C735D0u, find_substring_3, Word, (Game &game, Ptr<Object_08C735D0> slot, u32 value, u32 offset, u32 size)) {
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const u32 base = slot->f0;
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08C735D0u, func_08C735D0, Word, (Game &game, Ptr<Object_08C735D0> 
     if (length < wanted) {
         return 0xFFFFFFFFu;
     }
-    const u32 found = func_08B8D5D8(game, base + offset, end, value, size + value, 0x08B8D5C4u);
+    const u32 found = search_subsequence(game, base + offset, end, value, size + value, 0x08B8D5C4u);
     if (found == end && size != 0u) {
         return 0xFFFFFFFFu;
     }

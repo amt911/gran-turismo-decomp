@@ -14,7 +14,7 @@ using namespace structured;
 // The libm acosf, branch for branch: |x| == 1 answers 0 or pi, |x| > 1 the guest's (x - x) / (x - x), |x| > 0.49999997
 // the square-root form (0x08B6C020) with a Newton correction over the root's truncated mantissa, and |x| > 0x23000000
 // the direct polynomial in x * x; smaller magnitudes answer pi / 2 from 0x08CB62CC. Every constant is a table word.
-GT_FUNCTION(0x08B6A1ACu, func_08B6A1AC, Float, (Game &game, float x)) {
+GT_FUNCTION(0x08B6A1ACu, compute_arccosine_2, Float, (Game &game, float x)) {
     GT_FRAME(0x20u);
     const u32 bits = std::bit_cast<u32>(x);
     // `ins v1, zero, 31, 1`: the magnitude, with the sign bit cleared.
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B6A1ACu, func_08B6A1AC, Float, (Game &game, float x)) {
         } else {
             t = (x + one) * half;
         }
-        const float root = func_08B6C020(game, t);
+        const float root = compute_square_root(game, t);
         float p = t * c1;
         p = p + c2;
         p = t * p;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08B6A1ACu, func_08B6A1AC, Float, (Game &game, float x)) {
     return g_08CB6300 - rest;
 }
 
-GT_FUNCTION(0x08B6AD94u, func_08B6AD94, Float, (Game &game, float x, float y)) {
+GT_FUNCTION(0x08B6AD94u, compute_float_remainder_2, Float, (Game &game, float x, float y)) {
     constexpr u32 kSignedZeros = data_08C96218;
     const u32 x_bits = bits_of(x);
     const u32 sign = x_bits & 0x80000000u;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08B6AD94u, func_08B6AD94, Float, (Game &game, float x, float y)) {
 // within 15 of 2^23) takes the R = f*f*(0.5 - f/3) form, everything else s = f/(2 + f) with the Lg1..Lg7 polynomial
 // at 0x08CB63C4..0x08CB63F4. The 0xFFCF5C30 / 0x35C288 pair built from the mantissa picks the hfsq form or the
 // R form of the correction. Result in $f0 (bits compared), as after each `div.s` / mul.s (psp_mul).
-GT_FUNCTION(0x08B6AF7Cu, func_08B6AF7C, Float, (Game &game, float x)) {
+GT_FUNCTION(0x08B6AF7Cu, compute_natural_log, Float, (Game &game, float x)) {
     const u32 bits = bits_of(x);
     if ((bits << 1) == 0u) {  // `ins v0, zero, 31, 1` of the raw word: +-0 answers -two25 / 0.0f
         return g_08CB63B8 / 0.0f;

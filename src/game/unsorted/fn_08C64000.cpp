@@ -41,11 +41,11 @@ GT_FUNCTION(0x08C64D48u, MoneyGet_do_get_text, DoubleWord, (Game &game, Ptr<Obje
     put(game, second_copy + 4u, second_high);
     put(game, second_copy, second_low);
 
-    const Ptr<Object_08C64D48_cache> cache = func_08B64C80(game, address_of(context->f6C));
+    const Ptr<Object_08C64D48_cache> cache = get_entry_for_locale_id(game, address_of(context->f6C));
     constexpr u32 empty_header = &g_08D77498;
     put(game, text_slot, empty_header + 0xCu);
-    const u64 answer = (flag & 0xFFu) != 0u ? func_08C637BC(game, self, first_copy, second_copy, context, scratch, text_slot)
-                                            : func_08C61C54(game, self, first_copy, second_copy, context, scratch, text_slot);
+    const u64 answer = (flag & 0xFFu) != 0u ? extract_money_amount_2(game, self, first_copy, second_copy, context, scratch, text_slot)
+                                            : extract_money_amount(game, self, first_copy, second_copy, context, scratch, text_slot);
     put(game, stack.at(0x20u), static_cast<u32>(answer));
     put(game, stack.at(0x24u), static_cast<u32>(answer >> 32));
     put(game, stack.at(0x130u), static_cast<u32>(answer));
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08C64D48u, MoneyGet_do_get_text, DoubleWord, (Game &game, Ptr<Obje
             }
             call_virtual(game, cache, 0x1Cu, {cache, text, word(game, stack.at(0x140u)), block});
         }
-        func_08C74DD8(game, word(game, stack.at(0x144u)), address_of(block->f0[0u]), length);
+        assign_characters(game, word(game, stack.at(0x144u)), address_of(block->f0[0u]), length);
         text = word(game, text_slot);
     }
 
@@ -103,16 +103,16 @@ GT_FUNCTION(0x08C65F04u, MoneyPut_do_put_long_double, DoubleWord, (Game &game, P
     put(game, base + 0x18u, iterator_buffer);
     put(game, base + 0x140u, fill_byte);
     const Ptr<Object_08B5C450> locale = base + 8u;
-    func_08B5C450(game, locale, address_of(ios->f6C));
-    const Ptr<Object_08C65F04_ctype> ctype = func_08B64C80(game, pointer_cast<Object_08B64C80>(locale));
+    copy_shared_reference(game, locale, address_of(ios->f6C));
+    const Ptr<Object_08C65F04_ctype> ctype = get_entry_for_locale_id(game, pointer_cast<Object_08B64C80>(locale));
     {
         Frame printed_frame(game, 0x150u);
         const u32 printed = printed_frame.at(0u);
-        const u32 c_locale = func_08B5C230(game);
+        const u32 c_locale = get_or_init_global_word(game);
         put(game, base + 4u, c_locale);
         // a3 is not set for this call: it goes as the previous callee left it.
         const u32 leftover_argument = later_argument(game, 3u);
-        const u32 length = func_08C6F354(game, printed, 0u, text_08CB5810, leftover_argument, value_low, value_high, base + 4u, 0u);
+        const u32 length = format_in_c_locale_2(game, printed, 0u, text_08CB5810, leftover_argument, value_low, value_high, base + 4u, 0u);
         put(game, base + 0x134u, length);
         put(game, base + 0x130u, printed + length);
         Frame wide_frame(game, 0x150u);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08C65F04u, MoneyPut_do_put_long_double, DoubleWord, (Game &game, P
             call_virtual(game, ctype, 0x1Cu, {ctype, printed, word(game, base + 0x130u), wide});
         }
         const Ptr<Object_08C65F04_digits_string> digits_string = base + 0xCu;
-        func_08C749D0(game, address_of(digits_string->f0), wide, word(game, base + 0x134u), base + 1u);
+        construct_string_from_buffer_2(game, address_of(digits_string->f0), wide, word(game, base + 0x134u), base + 1u);
         const u32 put_money = word(game, base + 0x13Cu) != 0u ? 0x08C6500Cu : 0x08C65724u;
         const GuestResult written = call_address(game, put_money, {word(game, base + 0x138u), base + 0x18u, ios,
                                                   word(game, base + 0x140u), digits_string});
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08C65F04u, MoneyPut_do_put_long_double, DoubleWord, (Game &game, P
                 func_08C74884(game, header);
             }
         }
-        func_08B5D34C(game, locale);
+        release_reference_3(game, locale);
         return pair(word(game, base + 0x10u), word(game, base + 0x14u));
     }
 }
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08C65F04u, MoneyPut_do_put_long_double, DoubleWord, (Game &game, P
 // Writes an integer to a stream buffer. self is a word handed to the formatters, iterator is {stream, u8 failed},
 // format is the format state (+8 width, +0xC flags, +0x6C locale), fill is the fill character, value is the number.
 // The locale's cache (created on first use) gives the digits; buffers are carved out of the stack below the frame.
-GT_FUNCTION(0x08C67404u, func_08C67404, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, Ptr<Object_08C67404_1> iterator, Ptr<Object_08B659B4> format, u32 fill_char, u32 value)) {
+GT_FUNCTION(0x08C67404u, put_formatted_unsigned_integer, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, Ptr<Object_08C67404_1> iterator, Ptr<Object_08B659B4> format, u32 fill_char, u32 value)) {
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill_char)));
     Frame frame(game, 0x70u);
     const u32 base = frame.at(0u);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08C67404u, func_08C67404, DoubleWord, (Game &game, Ptr<Object_08C5
         created->f25 = 0u;
         created->f64 = 0u;
         func_08C661C4(game, created, locale);
-        func_08B5C2F8(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(created), index);
+        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(created), index);
         cache = slot->f0;
     }
 
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08C67404u, func_08C67404, DoubleWord, (Game &game, Ptr<Object_08C5
     };
 
     return with_stack(0x30u, [&](u32 stack) -> u64 {
-        const u32 length = func_08C5B784(game, stack + 0x14u, number, pointer_cast<Object_08C5B784_2>(atoms), flags);
+        const u32 length = format_integer_backwards(game, stack + 0x14u, number, pointer_cast<Object_08C5B784_2>(atoms), flags);
         const u32 grouped = cache->f10;
         Ptr<u8> text = stack - length + 0x14u;
         put(game, base, length);
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08C67404u, func_08C67404, DoubleWord, (Game &game, Ptr<Object_08C5
                 const u32 first = word(game, base + 0x18u);
                 const u32 pad = word(game, base + 0x1Cu);
                 return with_stack((width + 0x1Eu) & ~15u, [&](u32 padded_stack) -> u64 {
-                    func_08C5F858(game, first, pad, width, format, padded_stack, output_text, base);
+                    write_padded_number_set_length(game, first, pad, width, format, padded_stack, output_text, base);
                     const u32 padded_size = word(game, base);
                     output_text = padded_stack;
                     return write_result(padded_stack, padded_size);
@@ -275,7 +275,7 @@ GT_FUNCTION(0x08C67404u, func_08C67404, DoubleWord, (Game &game, Ptr<Object_08C5
                 const u32 groups_size = cache->fC;
                 const Ptr<Object_08B659B4> word_self = word(game, base + 0x18u);
                 const Ptr<u8> output = grouped_stack + 2u;
-                func_08C59E34(game, word_self, groups, groups_size, separator, format, output, text, base);
+                group_digits_and_get_length(game, word_self, groups, groups_size, separator, format, output, text, base);
                 return finish(grouped_stack, output);
             });
         }

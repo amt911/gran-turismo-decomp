@@ -80,7 +80,7 @@ static u32 construct_object_064(Game &game, u32 self) {
     const u32 record = self + 0xA8u;
     const u32 name = methods_08CCE6E0;
     GT_FRAME(0x50u);
-    func_089D8E2C(game, self);
+    mInterpolator_construct_2(game, self);
     put(game, self, methods_08CCB3F0);
     put(game, self + 0x38u, methods_08CCB5DC);
     put(game, record, 0u);
@@ -90,7 +90,7 @@ static u32 construct_object_064(Game &game, u32 self) {
     put(game, record, block);
     put(game, record + 4u, block);
     put(game, record + 8u, block);
-    func_089D76A8(game, frame.at(4u));
+    Class_08CCF440_construct_2(game, frame.at(4u));
     put(game, frame.at(4u), name);
     put(game, frame.at(0x24u), 0u);
     put(game, frame.at(0x28u), 0u);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x0899FED4u, mScaleBar_key_pressed, Word, (Game &game, Ptr<mScaleBar
             return 1u;
         }
     }
-    if (func_0899D3D8(game, self, key) != 0u || func_0899D48C(game, self, key) != 0u) {
+    if (is_left_or_up_key(game, self, key) != 0u || is_right_or_down_key(game, self, key) != 0u) {
         if (event->f3C == 0u) {
             func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
         }
@@ -222,19 +222,19 @@ GT_FUNCTION(0x0899FED4u, mScaleBar_key_pressed, Word, (Game &game, Ptr<mScaleBar
     }
     const float ratio = span / length;
     u32 moved = 0u;
-    if (func_0899D3D8(game, self, key) != 0u) {
+    if (is_left_or_up_key(game, self, key) != 0u) {
         const float step = psp_mul(ratio, self->f138);
-        moved = func_0899D214(game, pointer_cast<Object_0899D214>(self), self->f134 + step);
+        moved = decrease_value_snapped(game, pointer_cast<Object_0899D214>(self), self->f134 + step);
         flags = self->f13C;
-    } else if (func_0899D48C(game, self, key) != 0u) {
+    } else if (is_right_or_down_key(game, self, key) != 0u) {
         const float step = psp_mul(ratio, self->f138);
-        moved = func_0899D174(game, pointer_cast<Object_0899D174>(self), self->f134 + step);
+        moved = increase_value_snapped(game, pointer_cast<Object_0899D174>(self), self->f134 + step);
         flags = self->f13C;
     }
     if (moved == 0u) {
         return bit_field(flags, 3u, 1u);
     }
-    func_08A36C3C(game, address_of(local_0));
+    get_shared_instance(game, address_of(local_0));
     const Ptr<Object_08A34DA8> player = local_0;
     if (player == 0u) gt_core_null_object_check(game);
     func_08A34DA8(game, player, text_08CA4A1C);
@@ -243,7 +243,7 @@ GT_FUNCTION(0x0899FED4u, mScaleBar_key_pressed, Word, (Game &game, Ptr<mScaleBar
 }
 
 // Reads the float at self+0x128 from the stream in a1 and copies it to self+0x130.
-GT_FUNCTION(0x089A01F8u, func_089A01F8, Void, (Game &game, Ptr<Object_089A01F8> self, Ptr<Object_089A01F8_1> stream)) {
+GT_FUNCTION(0x089A01F8u, read_float_and_copy, Void, (Game &game, Ptr<Object_089A01F8> self, Ptr<Object_089A01F8_1> stream)) {
     GT_FRAME(0x30u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(4u), methods_08CCD9F0, self + 0x128u);
@@ -253,7 +253,7 @@ GT_FUNCTION(0x089A01F8u, func_089A01F8, Void, (Game &game, Ptr<Object_089A01F8> 
 }
 
 // Reads the float at self+0x124 from the stream in a1 and copies it to self+0x12C.
-GT_FUNCTION(0x089A02ACu, func_089A02AC, Void, (Game &game, Ptr<Object_089A02AC> self, Ptr<Object_089A02AC_1> stream)) {
+GT_FUNCTION(0x089A02ACu, read_float_and_copy_2, Void, (Game &game, Ptr<Object_089A02AC> self, Ptr<Object_089A02AC_1> stream)) {
     GT_FRAME(0x30u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(4u), methods_08CCD9F0, self + 0x124u);
@@ -283,19 +283,19 @@ GT_FUNCTION(0x089A1DA4u, mScalarInterpolator_construct, Void, (Game &game, Ptr<m
 }
 
 // Reads a float from the stream in a1 and gives it to 0x089A0AB4 for the object in a0.
-GT_FUNCTION(0x089A2234u, func_089A2234, Word, (Game &game, Ptr<Object_089A0AB4> self, Ptr<Object_089A2234_1> stream)) {
+GT_FUNCTION(0x089A2234u, read_all_second_values, Word, (Game &game, Ptr<Object_089A0AB4> self, Ptr<Object_089A2234_1> stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_4, 4u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(8u), methods_08CCD9F0, address_of(local_4));
     call_virtual(game, stream, 8u, {stream, frame.at(8u), table});
     release_reader_064(game.rt, game.ctx, frame.at(8u), frame.at(0u));
-    return func_089A0AB4(game, self, local_4);
+    return set_all_second_values(game, self, local_4);
 }
 
 // Event handler (self, a1, event): after 0x0896F1BC declines, event kinds 1 and 2 build an action and run it (virtual
 // +0x108). Returns the first handler's result, or 2 when the action reports success, else 0.
-GT_FUNCTION(0x089A3744u, func_089A3744, Word, (Game &game, Ptr<Object_08968668> self, u32 context, Ptr<Object_0896F1BC_2> event)) {
+GT_FUNCTION(0x089A3744u, mRootWindow_handle_event, Word, (Game &game, Ptr<Object_08968668> self, u32 context, Ptr<Object_0896F1BC_2> event)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 handled = func_0896F1BC(game, self, context, event);
@@ -306,7 +306,7 @@ GT_FUNCTION(0x089A3744u, func_089A3744, Word, (Game &game, Ptr<Object_08968668> 
     if (kind != 1u && kind != 2u) {
         return 0u;
     }
-    const Ptr<Object_08968668> found = func_089A3130(game, self);
+    const Ptr<Object_08968668> found = get_focused_widget(game, self);
     const Ptr<Object_08968668> target = found != 0u ? found : self;
     call_pointer(game, kind == 1u ? 0x08A11BF0u : 0x08A0BE48u, {address_of(local_0), context, target});
     const u32 action = local_0;

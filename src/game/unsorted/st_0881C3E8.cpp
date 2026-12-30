@@ -49,7 +49,7 @@ static u32 construct_record_owner_004(Game &game, u32 object) {
     put(game, record + 0x30u, 0u);
     u32 slot = record + 0x354u;
     for (s32 count = 30; count != 0; --count) {
-        func_088A79AC(game, slot, 0u);
+        create_car_parameter(game, slot, 0u);
         slot += 8u;
     }
     for (u32 offset = 0u; offset < 0x30u; offset += 4u) put(game, record + offset, 0u);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x0881CDC4u, MCarCollection_addCar, Void, (Game &game, u32 out, u32 
 
     GT_LOCAL(Object_0881BF5C_3, id, 0x10u);
     GT_LOCAL(Object_0881BF5C_4, extra, 0xCu);
-    func_0881BF5C(game, address_of(owner->f0), count, source, &id, &extra);
+    parse_car_argument(game, address_of(owner->f0), count, source, &id, &extra);
     const u32 low = id.f0;
     const u32 high = id.f4;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
@@ -101,8 +101,8 @@ GT_FUNCTION(0x0881CDC4u, MCarCollection_addCar, Void, (Game &game, u32 out, u32 
         hand_over_holder_004(game.rt, game.ctx, out, holder);
         return;
     }
-    const u32 found = func_0881B758(game, owner, 0u, low, high, extra.f0);
-    func_0881AC84(game, owner, 0u, id.f0, id.f4, extra.f0);
+    const u32 found = add_owned_car(game, owner, 0u, low, high, extra.f0);
+    insert_added_car_entry(game, owner, 0u, id.f0, id.f4, extra.f0);
     const u32 holder = frame.at(0u);
     adhoc_new_bool_object(game, holder, found);
     hand_over_holder_004(game.rt, game.ctx, out, holder);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x0881CEF4u, MCarCollection_removeCar, Void, (Game &game, u32 out, u
 
     GT_LOCAL(Object_0881BF5C_3, id, 0x10u);
     GT_LOCAL(Object_0881BF5C_4, extra, 0xCu);
-    func_0881BF5C(game, address_of(owner->f0), count, source, &id, &extra);
+    parse_car_argument(game, address_of(owner->f0), count, source, &id, &extra);
     const u32 low = id.f0;
     const Ptr<Object_0881A880> high = id.f4;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
@@ -131,7 +131,7 @@ GT_FUNCTION(0x0881CEF4u, MCarCollection_removeCar, Void, (Game &game, u32 out, u
         hand_over_holder_004(game.rt, game.ctx, out, holder);
         return;
     }
-    const u32 found = func_0881B9B4(game, owner, 0u, low, high, extra.f0);
+    const u32 found = remove_owned_car(game, owner, 0u, low, high, extra.f0);
     const u32 holder = frame.at(0u);
     adhoc_new_bool_object(game, holder, found);
     hand_over_holder_004(game.rt, game.ctx, out, holder);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x0881D004u, MCarCollection_rideCar, Void, (Game &game, u32 out, u32
 
     GT_LOCAL(Object_0881BF5C_3, id, 0x18u);
     GT_LOCAL(Object_0881BF5C_4, extra, 0x10u);
-    func_0881BF5C(game, pointer_cast<s32>(owner), count, source, &id, &extra);
+    parse_car_argument(game, pointer_cast<s32>(owner), count, source, &id, &extra);
     const u32 low = id.f0;
     const u32 high = id.f4;
     u32 holder;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x0881D004u, MCarCollection_rideCar, Void, (Game &game, u32 out, u32
         owner->f0[0u].fC = value;
         adhoc_new_bool_object(game, holder, 0u);
     } else {
-        const u32 verdict = func_0881A8C0(game, owner, 0u, low, high, extra.f0);
+        const u32 verdict = get_color_owned_count(game, owner, 0u, low, high, extra.f0);
         const u32 new_low = id.f0;
         if (signed_of(verdict) > 0) {
             const u32 new_high = id.f4;
@@ -171,7 +171,7 @@ GT_FUNCTION(0x0881D004u, MCarCollection_rideCar, Void, (Game &game, u32 out, u32
             owner->f14 = new_high;
             const u32 value = extra.f0;
             owner->f0[0u].fC = value;
-            func_0881AC68(game, owner, value, id.f0, id.f4, extra.f0);
+            insert_ridden_car_entry(game, owner, value, id.f0, id.f4, extra.f0);
             holder = frame.at(0u);
             adhoc_new_bool_object(game, holder, 1u);
         } else {

@@ -58,13 +58,13 @@ void pair_visit(Game &game, u32 object, u32 table, void (*middle)(Game &, u32, u
 // For mode 2 only: visits the two records of `table` with 0x08AA51E0 as the middle call and stores the result in `object`.
 GT_FUNCTION(0x08AA53C4u, adhoc_init_2A0468_GetAbsolute, Void, (Game &game, u32 object, u32 mode, u32 table)) {
     if (mode != 2u) return;
-    pair_visit(game, object, table, with_words<func_08AA51E0>);
+    pair_visit(game, object, table, with_words<resolve_relative_path>);
 }
 
 // For mode 2 only: as 0x08AA53C4, with 0x08AA553C as the middle call.
 GT_FUNCTION(0x08AA575Cu, adhoc_init_2A0468_GetRelative, Void, (Game &game, u32 object, u32 mode, u32 table)) {
     if (mode != 2u) return;
-    pair_visit(game, object, table, with_words<func_08AA553C>);
+    pair_visit(game, object, table, with_words<make_relative_path>);
 }
 
 } // namespace gt::game

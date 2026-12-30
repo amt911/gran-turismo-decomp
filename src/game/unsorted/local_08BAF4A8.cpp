@@ -64,7 +64,7 @@ GT_FUNCTION(0x08BD6CA4u, Class_08CC55A8_destroy, Word, (Game &game, Ptr<Object_0
     return release_held_members(game, object, methods_08CC55A8);
 }
 
-GT_FUNCTION(0x08BD6D84u, func_08BD6D84, Word, (Game &game, Ptr<Object_08BD0B30> object)) {
+GT_FUNCTION(0x08BD6D84u, release_held_members_2, Word, (Game &game, Ptr<Object_08BD0B30> object)) {
     return release_held_members(game, object, methods_08CC55A8);
 }
 

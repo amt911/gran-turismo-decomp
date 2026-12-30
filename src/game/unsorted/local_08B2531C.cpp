@@ -79,7 +79,7 @@ struct Stream {
 } // namespace
 
 // Decodes a compressed block from the stream at `self` using the two Huffman tables, writing literals and copies to the output.
-GT_FUNCTION(0x08B2531Cu, func_08B2531C, Word, (Game &game, Ptr<Object_08B24DA4> self, Ptr<Object_08B24DF8> first_table, Ptr<Object_08B2531C_2> second_table)) {
+GT_FUNCTION(0x08B2531Cu, inflate_huffman_block, Word, (Game &game, Ptr<Object_08B24DA4> self, Ptr<Object_08B24DF8> first_table, Ptr<Object_08B2531C_2> second_table)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

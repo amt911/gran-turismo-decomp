@@ -29,7 +29,7 @@ void tune(Game &game, u32 field, float first, float second, float third) {
 
 // 0x08911FAC (a0 = state object, a1 = owner/context, a2 = source object with a vtable).
 // v0 is 0x08B3457C's answer on both exits.
-GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1> self, Ptr<Object_08911D88> context, u32 source)) {
+GT_FUNCTION(0x08911FACu, initialize_from_source_object, Void, (Game &game, Ptr<Object_08911594_1> self, Ptr<Object_08911D88> context, u32 source)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(Vector3, local_0, 0u);
     gt_libc_page_heap_heap_lock(game, self);
@@ -102,9 +102,9 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1
         local_0.y = max4;
         local_0.z = max5;
         put8(game, self + 0x30u, 1u);  // 0x08912240: sb v0 (1) at +0x30
-        const float dot = func_08B4A720(game, &local_0);
+        const float dot = get_squared_length_vector3(game, &local_0);
         const float inverse_length = 1.0f / std::sqrt(dot);
-        func_08B4A5E8(game, &local_0.x, inverse_length);
+        scale_vector3(game, &local_0.x, inverse_length);
         self->f7D8 = local_0.x;
         self->f7DC = local_0.y;
         self->f7E0 = local_0.z;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1
     self->f138.f10 = 0.7f;
     self->f150.f10 = 0.7f;
     self->f168.f10 = 0.7f;
-    func_08911ED8(game, context, self + 0xD4u, self + 0x44u);
+    fill_pointer_and_call_slot_three(game, context, self + 0xD4u, self + 0x44u);
     tune(game, self + 0xD4u, 0.5f, 180.0f, 270.0f);
     if (self->f0.f28.fAC != 0u) call_virtual(game, self->f0.f28.fAC, 0x2Cu, {self->f0.f28.fAC}, {2.0f});
 
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1
     if (levels > 0) {
         u32 slot = self + 0xD0u;
         for (u32 i = 0u; i < static_cast<u32>(levels); ++i, slot += 8u) {
-            func_08911ED8(game, context, slot + 0xCu, self + 0x68u);
+            fill_pointer_and_call_slot_three(game, context, slot + 0xCu, self + 0x68u);
             const u32 object = word(game, slot + 0xCu);
             if (object != 0u) {
                 call_virtual(game, object, 0x18u, {object}, {0.31f});
@@ -152,41 +152,41 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1
     const Ptr<Object_08911FAC_scale_entry> scale_entry = data_08CF1B10 + 8u * static_cast<u32>(scale_index);
     put_float(game, self + 0x114u, scale_entry->f0);
     put_float(game, self + 0x118u, scale_entry->f4);
-    func_08911ED8(game, context, self + 0xE4u, self + 0x8Cu);
+    fill_pointer_and_call_slot_three(game, context, self + 0xE4u, self + 0x8Cu);
     if (self->f0.f28.fBC != 0u)
         call_virtual(game, self->f0.f28.fBC, 0x2Cu, {self->f0.f28.fBC}, {0.5f});
 
     // 0x08912480: a curve factor from the source's 0xF0 answer.
     const float curve_source = call_virtual(game, source, 0xF0u, {source}).f0;
     const float scaled = curve_source * 0.02f;
-    const float curve = func_08B847A8(game, scaled);
+    const float curve = compute_log2(game, scaled);
     const float squared = scaled * scaled;  // the jal's delay slot
-    const float shaped = func_08B84954(game, (curve * 0.3f) * 2.3025851f);
+    const float shaped = compute_exponential(game, (curve * 0.3f) * 2.3025851f);
     self->f7B0 = shaped / hot::psp_mul(squared, float_at(game, frame.at(0x34u)));  // mul.s: inf * 0 is the PSP's 0x7FC00000
 
     // 0x089124F0 / 0x08912550 / 0x089125C0 / 0x08912630: four sub-objects and their slot tuning.
     {
         Ptr<Object_08911D88_1> field = self + 0xECu;
-        func_08911F48(game, context, field, text_08CA19E8);
+        fill_pointer_and_call_slot_two(game, context, field, text_08CA19E8);
     }
     tune(game, self + 0xECu, 0.5f, 90.0f, 270.0f);
     {
         Ptr<Object_08911D88_1> field = self + 0xF4u;
-        func_08911F48(game, context, field, text_08CA19F0);
+        fill_pointer_and_call_slot_two(game, context, field, text_08CA19F0);
     }
     tune(game, self + 0xF4u, 0.5f, 90.0f, 270.0f);
     {
         Ptr<Object_08911D88_1> field = self + 0xFCu;
-        func_08911F48(game, context, field, text_08CA19FC);
+        fill_pointer_and_call_slot_two(game, context, field, text_08CA19FC);
     }
     tune(game, self + 0xFCu, 0.5f, 90.0f, 270.0f);
     {
         Ptr<Object_08911D88_1> field = self + 0x104u;
-        func_08911F48(game, context, field, text_08CA1A04);
+        fill_pointer_and_call_slot_two(game, context, field, text_08CA1A04);
     }
     tune(game, self + 0x104u, 0.31f, 135.0f, 225.0f);
     // 0x089126A4: one more sub-object (self + 0x10C), created and not tuned (the draft missed this call).
-    func_08911D88(game, context, self + 0x10Cu);
+    fill_empty_shared_pointer(game, context, self + 0x10Cu);
 
     // 0x089126AC: four passes over the 0x40-byte groups at self + 0x800, each with three sub-objects
     // created by 0x08911D88 and tuned (the middle one without a null check, as in the asm).
@@ -199,8 +199,8 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1
         Ptr<Object_08911D88_1> high = self + 0x830u;
         do {
             put(game, owner + 0x838u, 0u);
-            func_08911D88(game, context, high);
-            func_08911D88(game, context, low + 8u);
+            fill_empty_shared_pointer(game, context, high);
+            fill_empty_shared_pointer(game, context, low + 8u);
             const u32 first = word(game, group - 0x18u);
             ++pass;
             ++high;
@@ -212,13 +212,13 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1
                 call_virtual(game, word(game, group - 0x18u), 0x20u, {word(game, group - 0x18u)}, {180.0f});
                 call_virtual(game, word(game, group - 0x18u), 0x2Cu, {word(game, group - 0x18u)}, {0.25f});
             }
-            func_08911D88(game, context, middle + 8u);
+            fill_empty_shared_pointer(game, context, middle + 8u);
             call_virtual(game, word(game, group - 8u), 0x18u, {word(game, group - 8u)}, {0.31f});
             call_virtual(game, word(game, group - 8u), 0x1Cu, {word(game, group - 8u)}, {45.0f});
             call_virtual(game, word(game, group - 8u), 0x20u, {word(game, group - 8u)}, {180.0f});
             call_virtual(game, word(game, group - 8u), 0x2Cu, {word(game, group - 8u)}, {1.0f});
             middle += 0x40u;
-            func_08911D88(game, context, group + 8u);
+            fill_empty_shared_pointer(game, context, group + 8u);
             call_virtual(game, word(game, group + 8u), 0x18u, {word(game, group + 8u)}, {0.31f});
             call_virtual(game, word(game, group + 8u), 0x1Cu, {word(game, group + 8u)}, {90.0f});
             call_virtual(game, word(game, group + 8u), 0x20u, {word(game, group + 8u)}, {180.0f});

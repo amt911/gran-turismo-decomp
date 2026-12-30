@@ -15,11 +15,11 @@ using namespace structured;
 
 namespace {
 
-// Asks `object` two queries in turn (func_0886A950 with the key at 0x08C9FF6C, then func_0886A9A0 with 2); 0 when any step gives nothing.
+// Asks `object` two queries in turn (func_0886A950 with the key at 0x08C9FF6C, then get_child with 2); 0 when any step gives nothing.
 u32 query_twice(Game &game, u32 object) {
     if (object == 0u) return 0u;
     if (func_0886A950(game, object, text_08C9FF6C) == 0u) return 0u;
-    return func_0886A9A0(game, object, 2u);
+    return get_child(game, object, 2u);
 }
 // Sum and FPU product where, of two NaNs, the first operand's is the result, as in the original (the host compiler may swap them).
 float add_in_order(float first, float second) { return std::isnan(first) ? first + first : first + second; }
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088753A0u, func_088753A0, Void, (Game &game, u32, u32 object, u32 
 }
 
 // Queries `object` twice and, when both answer, passes the second answer and `extra` to func_088852B4.
-GT_FUNCTION(0x088758FCu, func_088758FC, Void, (Game &game, Ptr<Object_088758FC>, u32 object, u32 extra)) {
+GT_FUNCTION(0x088758FCu, forward_queried_object, Void, (Game &game, Ptr<Object_088758FC>, u32 object, u32 extra)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0886AAA4_1> found = query_twice(game, object);
     if (found == 0u) return;
@@ -67,32 +67,32 @@ GT_FUNCTION(0x088758FCu, func_088758FC, Void, (Game &game, Ptr<Object_088758FC>,
 }
 
 // Component z of the blend between the key block's two vectors (+0x0 and +0x1C) for `self`, shifted by `bias`.
-GT_FUNCTION(0x0895601Cu, func_0895601C, Float, (Game &game, Ptr<Car> self, float bias)) {
+GT_FUNCTION(0x0895601Cu, blend_key_vector_z, Float, (Game &game, Ptr<Car> self, float bias)) {
     return blend_within_keys(game, self, bias, 0x24u, 0x8u);
 }
 
 // Component y of the blend between the key block's two vectors (+0x0 and +0x1C) for `self`, shifted by `bias`.
-GT_FUNCTION(0x08956098u, func_08956098, Float, (Game &game, Ptr<Car> self, float bias)) {
+GT_FUNCTION(0x08956098u, blend_key_vector_y, Float, (Game &game, Ptr<Car> self, float bias)) {
     return blend_within_keys(game, self, bias, 0x20u, 0x4u);
 }
 
 // Component x of the blend between the key block's two vectors (+0x0 and +0x1C) for `self`, shifted by `bias`.
-GT_FUNCTION(0x08956184u, func_08956184, Float, (Game &game, Ptr<Car> self, float bias)) {
+GT_FUNCTION(0x08956184u, blend_key_vector_x, Float, (Game &game, Ptr<Car> self, float bias)) {
     return blend_within_keys(game, self, bias, 0x1Cu, 0x0u);
 }
 
 // Component x of the blend from the base vector in the object at self+0x8 (+0x6FC) to the key block's +0x34.
-GT_FUNCTION(0x08956200u, func_08956200, Float, (Game &game, Ptr<Car> self, float bias)) {
+GT_FUNCTION(0x08956200u, blend_base_vector_x, Float, (Game &game, Ptr<Car> self, float bias)) {
     return blend_from_object(game, self, bias, 0x34u, 0x6FCu);
 }
 
 // Component y of the blend from the base vector in the object at self+0x8 (+0x700) to the key block's +0x38.
-GT_FUNCTION(0x08956268u, func_08956268, Float, (Game &game, Ptr<Car> self, float bias)) {
+GT_FUNCTION(0x08956268u, blend_base_vector_y, Float, (Game &game, Ptr<Car> self, float bias)) {
     return blend_from_object(game, self, bias, 0x38u, 0x700u);
 }
 
 // Component z of the blend from the base vector in the object at self+0x8 (+0x704) to the key block's +0x3C.
-GT_FUNCTION(0x089562D0u, func_089562D0, Float, (Game &game, Ptr<Car> self, float bias)) {
+GT_FUNCTION(0x089562D0u, blend_base_vector_z, Float, (Game &game, Ptr<Car> self, float bias)) {
     return blend_from_object(game, self, bias, 0x3Cu, 0x704u);
 }
 

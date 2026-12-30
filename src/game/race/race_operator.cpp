@@ -94,13 +94,13 @@ GT_FUNCTION(0x0885BBD8u, RaceOperator_personal_id, DoubleWord, (Game &game, Ptr<
 }
 
 // get_target_slot(handle, n) -> the index of the n-th slot (from 0) of the data (slots, count) that
-// func_0885D4CC accepts, or -1.
+// get_target_parameter accepts, or -1.
 GT_FUNCTION(0x0885BBF0u, RaceOperator_get_target_slot, Word, (Game &game, Ptr<Object_0885BBF0> handle, u32 number)) {
     GT_FRAME(0x20u);
     u32 remaining = number;
     for (s32 index = 0; index < handle->f0->f4; ++index) {
         const Ptr<Object_0885D4CC> slot = slot_address(game, handle, static_cast<u32>(index));
-        if (func_0885D4CC(game, slot) == 0u) continue;
+        if (get_target_parameter(game, slot) == 0u) continue;
         if (--remaining == 0xFFFFFFFFu) return static_cast<u32>(index);
     }
     return 0xFFFFFFFFu;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x0885BC90u, RaceOperator_set_with_ghost, Void, (Game &game, Ptr<Obj
     handle->f0->f18 = value;
 }
 
-// build_race(handle) -> func_08861B20(the word +0x4, the data's +0x7C, +0x80, +0x84, and +0x88 when the byte +0x19
+// build_race(handle) -> set_up_race_session(the word +0x4, the data's +0x7C, +0x80, +0x84, and +0x88 when the byte +0x19
 // is set), under the lock handle + 8.
 GT_FUNCTION(0x0885BD3Cu, RaceOperator_build_race, Word, (Game &game, Ptr<Object_0885BD3C> handle)) {
     GT_FRAME(0x10u);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x0885BD3Cu, RaceOperator_build_race, Word, (Game &game, Ptr<Object_
     const Ptr<Object_0885BD3C_data> data = handle->f0;
     const u32 extra = data->f19 == 0u ? 0u : u32(data->f88);
     const Ptr<Object_0885E430> organizer = handle->f4;
-    const u32 result = func_08861B20(game, organizer, data->f7C, data->f80, data->f84, extra);
+    const u32 result = set_up_race_session(game, organizer, data->f7C, data->f80, data->f84, extra);
     gt_libc_page_heap_heap_unlock(game, handle + 8u);
     return result;
 }
@@ -130,21 +130,21 @@ GT_FUNCTION(0x0885BE14u, RaceOperator_is_online, Word, (Game &game, Ptr<Object_0
     return RaceParameter_online_on(game, handle->f0->f7C);
 }
 
-// set_race_parameter(handle, index): func_088D4824(the member +0x7C of the data, index) unless index is 0
+// set_race_parameter(handle, index): copy_race_parameter(the member +0x7C of the data, index) unless index is 0
 // (the attribute handler MRaceOperator_race_parameter passes 0 or the race parameter's index from 0x08846E50).
 GT_FUNCTION(0x0885BE70u, RaceOperator_set_race_parameter, Void, (Game &game, Ptr<Object_0885BE70> handle, Ptr<Object_0885BE70_1> index)) {
     if (index == 0u) return;
-    func_088D4824(game, handle->f0->f7C, index);
+    copy_race_parameter(game, handle->f0->f7C, index);
 }
 
-// set_game_condition(handle, x): func_08894098(the member +0x80 of the data, x).
+// set_game_condition(handle, x): copy_block_contents(the member +0x80 of the data, x).
 GT_FUNCTION(0x0885BE98u, RaceOperator_set_game_condition, Void, (Game &game, Ptr<Object_0885BE98> handle, u32 value)) {
-    func_08894098(game, handle->f0->f80, value);
+    copy_block_contents(game, handle->f0->f80, value);
 }
 
-// set_gadget_condition(handle, x): func_08893C40(the member +0x84 of the data, x).
+// set_gadget_condition(handle, x): copy_array_contents(the member +0x84 of the data, x).
 GT_FUNCTION(0x0885BEBCu, RaceOperator_set_gadget_condition, Void, (Game &game, Ptr<Object_0885BEBC> handle, u32 value)) {
-    func_08893C40(game, handle->f0->f84, value);
+    copy_array_contents(game, handle->f0->f84, value);
 }
 
 // get_account_car_parameter(handle, i): func_0885D54C(slot i).
@@ -157,9 +157,9 @@ GT_FUNCTION(0x0885C1ACu, RaceOperator_get_account_fixed_car_parameter, Word, (Ga
     return func_0885D55C(game, slot_address(game, handle, index));
 }
 
-// get_account_driver_parameter(handle, i, x): func_0885D56C(slot i, x).
+// get_account_driver_parameter(handle, i, x): get_account_driver_parameter_2(slot i, x).
 GT_FUNCTION(0x0885C228u, RaceOperator_get_account_driver_parameter, Word, (Game &game, u32 handle, u32 index, u32 driver)) {
-    return func_0885D56C(game, slot_address(game, handle, index), static_cast<s32>(driver));
+    return get_account_driver_parameter_2(game, slot_address(game, handle, index), static_cast<s32>(driver));
 }
 
 // is_theater(handle) -> the byte +0x17 of the data.
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08826968u, MRaceOperator_getTargetCarParameter, Void, (Game &game,
     const Ptr<Object_08857B24_1> car = RaceOperator_get_account_car_parameter(game, engine, slot);
     if (car == 0u) return;
     GT_LOCAL(u32, made, 0u);
-    func_08857EE4(game, address_of(made), car, 0u);
+    make_car_parameter_holder(game, address_of(made), car, 0u);
     hand_back(game, out, address_of(made));
 }
 

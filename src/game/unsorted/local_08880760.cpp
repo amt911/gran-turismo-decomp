@@ -28,7 +28,7 @@ namespace gt::game {
 using namespace structured;
 
 // Starts the request once: stores the 64-bit handle at +0x28 and, unless it is -1, marks the object busy and tells the owner.
-GT_FUNCTION(0x08880760u, func_08880760, Void, (Game &game, Ptr<Object_088737EC> object, Ptr<Object_0886AF24> owner, Ptr<Object_08838DA8_1> request)) {
+GT_FUNCTION(0x08880760u, start_request_once, Void, (Game &game, Ptr<Object_088737EC> object, Ptr<Object_0886AF24> owner, Ptr<Object_08838DA8_1> request)) {
     GT_FRAME(0x10u);
     if (object->f0 != 0u) return;
     const u64 handle = func_08931014(game, request);
@@ -37,12 +37,12 @@ GT_FUNCTION(0x08880760u, func_08880760, Void, (Game &game, Ptr<Object_088737EC> 
     const u32 stored = bits(object->f28.f0);
     if (stored == 0xFFFFFFFFu && object->f28.f4 == stored) return;
     object->f0 = 6u;
-    func_0886BC14(game, owner);
+    increment_held_first_counter(game, owner);
     bits(object->f38.f0) = bits(object->f38.f0) | 2u;
 }
 
 // Creates a 0x3C-byte object, wraps it in a holder and assigns that to the holder at `out`.
-GT_FUNCTION(0x089D53BCu, func_089D53BC, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x089D53BCu, create_key_release_event, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -56,11 +56,11 @@ GT_FUNCTION(0x089D53BCu, func_089D53BC, Word, (Game &game, u32 out)) {
 }
 
 // Destructor: sets the class table, runs the base teardown, releases the holders at +0x34 and +0x30, then ends in SlotObject_destroy.
-GT_FUNCTION(0x08A3AE60u, func_08A3AE60, Word, (Game &game, Ptr<mMusic> object)) {
+GT_FUNCTION(0x08A3AE60u, mMusic_destroy_2, Word, (Game &game, Ptr<mMusic> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CBB9A0;
-        func_08A3A6FC(game, object);
+        unload_source(game, object);
         gt_core_holder_destroy(game, object + 0x34u);
         gt_core_holder_destroy(game, address_of(object->f30));
     }
@@ -68,11 +68,11 @@ GT_FUNCTION(0x08A3AE60u, func_08A3AE60, Word, (Game &game, Ptr<mMusic> object)) 
 }
 
 // Destructor: sets the class table, runs the base teardown, releases the holders at +0x20 and +0x1C, then ends in func_08A72308.
-GT_FUNCTION(0x08A9425Cu, func_08A9425C, Word, (Game &game, Ptr<hByteStream> object)) {
+GT_FUNCTION(0x08A9425Cu, hByteStream_destroy_2, Word, (Game &game, Ptr<hByteStream> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
-        func_08A93704(game, object);
+        reset_stream_state(game, object);
         gt_core_holder_destroy(game, object + 0x20u);
         gt_core_holder_destroy(game, address_of(object->f1C));
     }
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B0C844u, func_08B0C844, Word, (Game &game, Ptr<Object_08AC0290_1
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CD7B80;
-        func_08B0C778(game, object);
+        close_and_release_file(game, object);
         Class_08CD7C38_destroy(game, address_of(object->f20));
     }
     return func_08B0C1D8(game, pointer_cast<Object_08B0C1D8>(object));
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B447D4u, func_08B447D4, Word, (Game &game, Ptr<Object_08B08450> 
     {
         GT_FRAME(0x10u);
         object->f0 = pointer_cast<Object_088EAB7C_vtable>(methods_08CDA9A0);
-        func_08B404C8(game, object);
+        release_held_members_3(game, object);
         LightMutex_delete_mutex(game, object + 0x12Cu);
         Class_08CDA710_destroy(game, address_of(object->fCC));
     }

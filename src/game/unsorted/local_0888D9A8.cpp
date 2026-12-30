@@ -15,9 +15,9 @@ using namespace structured;
 
 // Applies one request to its entry of the table: patches a copy of the entry's state, updates the entry's object and stores the copy back.
 // Words of the request, of the object and of the stack block are read where the original reads them, again after calls.
-GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 race_handle, Ptr<Object_0888D9A8_2> request)) {
+GT_FUNCTION(0x0888D9A8u, Class_08CC1B78_apply_entry_record_update, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 race_handle, Ptr<Object_0888D9A8_2> request)) {
     GT_FRAME(0x100u);
-    // The saved registers' slots: a count of more than 22 in the block runs into them, here and in func_0888AD94, which copies them to the table.
+    // The saved registers' slots: a count of more than 22 in the block runs into them, here and in merge_record_into_slot, which copies them to the table.
     const SavedAndReloaded saved(game, frame, {{16u, 0xD0u}, {17u, 0xD4u}, {18u, 0xD8u}, {19u, 0xDCu}, {20u, 0xE0u},
                                                {21u, 0xE4u}, {22u, 0xE8u}, {23u, 0xECu}, {30u, 0xF0u}, {31u, 0xF4u}});
     // 0x0888DD40: every path ends here; a set byte at +5 of the request gives the last call's result, a clear one gives 0.
@@ -32,7 +32,7 @@ GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> 
     const Ptr<Object_0888D9A8_buffer> buffer = base + 0x10u;
     const u32 index = static_cast<u32>(static_cast<s16>(static_cast<u16>(request->f0)));
     // 0x0888D9F4: the entry's state comes into the stack block.
-    func_0888A878(game, address_of(buffer->f0), address_of(table->fD78[index]));
+    copy_record_2(game, address_of(buffer->f0), address_of(table->fD78[index]));
     // 0x0888DA20: patch the block: a flag byte, the request's halfword, a count of one and the request count byte.
     const u32 request_count = static_cast<u32>(static_cast<s8>(static_cast<u8>(request->f4)));
     const s32 new_flag = static_cast<s8>(static_cast<u8>(request->f5));
@@ -64,7 +64,7 @@ GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> 
         buffer->f0.f68[i] = static_cast<u32>(static_cast<s16>(static_cast<u16>(request->f50[i])));
     }
     // 0x0888DAB4: the entry's id object, then the request's word at +0x70.
-    const Ptr<Object_0888C228_1> moved = func_088DA788(game, self->f4, index);
+    const Ptr<Object_0888C228_1> moved = get_slot_subobject(game, self->f4, index);
     u32 request_word = request->f70;
     if (fresh != 0u) {
         // 0x0888DAE8: the stored pair decides whether the request is written back (the table's byte at +0x1C35
@@ -92,8 +92,8 @@ GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> 
             }
         }
         if (replace) {
-            func_0888A878(game, entry, address_of(buffer->f0));
-            func_0888AF70(game, self->f34, address_of(buffer->f0));
+            copy_record_2(game, entry, address_of(buffer->f0));
+            insert_into_ranked_list(game, self->f34, address_of(buffer->f0));
         }
         // 0x0888DB48: the argument block (index and word read again from the request), then the moved entry's update (its +0x38
         // takes the first answer). Byte and word of the request are read again after it, and the holder after the write-back.
@@ -104,10 +104,10 @@ GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> 
         put(game, base, index_after);
         put(game, base + 4u, request_word);
         put(game, base + 8u, count_after);
-        moved->f38 = func_088D2774(game, pointer_cast<Object_088D1858_2>(holder->f5E8.f28.f8), base);
+        moved->f38 = get_extra_input_step(game, pointer_cast<Object_088D1858_2>(holder->f5E8.f28.f8), base);
         const u32 word_after = request->f70;
         const u32 byte_after = static_cast<u32>(static_cast<s8>(static_cast<u8>(request->f4)));
-        func_088D0934(game, moved, byte_after, word_after);
+        record_sample_and_best_delta(game, moved, byte_after, word_after);
         func_088D097C(game, moved, request->f8);
         const u32 last_word = request->f70;
         moved->f194 = last_word;
@@ -127,16 +127,16 @@ GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> 
         put(game, base + 8u, count_after);
         put(game, base, index);
         const u32 byte_at_call = static_cast<u32>(static_cast<s8>(static_cast<u8>(request->f4)));
-        moved->f38 = func_088D26B4(game, pointer_cast<Object_088D1858_2>(holder->f5E8.f28.f8), base, byte_at_call);
+        moved->f38 = get_input_edge_state(game, pointer_cast<Object_088D1858_2>(holder->f5E8.f28.f8), base, byte_at_call);
         const u32 byte_after = static_cast<u32>(static_cast<s8>(static_cast<u8>(request->f4)));
-        func_088D0934(game, moved, byte_after, request->f70);
+        record_sample_and_best_delta(game, moved, byte_after, request->f70);
     }
     // 0x0888DC58: the block goes back, then the two id lookups must agree before the last step.
-    func_0888A878(game, address_of(self->f34->fD78[index]), address_of(buffer->f0));
-    func_0888AD94(game, self->f34, index, address_of(buffer->f0));
+    copy_record_2(game, address_of(self->f34->fD78[index]), address_of(buffer->f0));
+    merge_record_into_slot(game, self->f34, index, address_of(buffer->f0));
     if (RaceParameter_race_type(game, race_handle) != 0u) return finish();
-    if (func_088DA1C8(game, self->f4, index) != 1u) return finish();
-    const u64 both = func_0888CAFC(game, self, index, fresh, 1u);
+    if (find_position_of_id(game, self->f4, index) != 1u) return finish();
+    const u64 both = get_entry_differences(game, self, index, fresh, 1u);
     const u32 first = static_cast<u32>(both);
     const u32 second = static_cast<u32>(both >> 32);  // the call's high word, stored in the block
     put(game, base, first);
@@ -151,9 +151,9 @@ GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> 
         const u32 slot_index = moved->f2C;
         selected = word(game, self->f4->f5E8.f28.f8 + slot_index * 12u);
     }
-    if (func_08918438(game, self->f8, selected, 0u) == 0u) return finish();
+    if (is_value_matching(game, self->f8, selected, 0u) == 0u) return finish();
     if (word(game, base + 4u) != 0u) return finish();  // read again from the block after the call
-    func_0888B24C(game, self, 0u, 0u, base);
+    post_message_eighteen(game, self, 0u, 0u, base);
     return finish();
 }
 

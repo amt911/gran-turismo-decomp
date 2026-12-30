@@ -50,7 +50,7 @@ u32 call_member_and_release(Game &game, u32 self, u32 other) {
     if (!skip) {
         const u32 object = word(game, self + 8u);
         call_virtual(game, object, 0xCu, {object, 0u});
-        result = func_08AC05F4(game, self);
+        result = clear_child_four_words(game, self);
         put(game, self + 8u, 0u);
     }
     if (counted == 0u) return result;
@@ -67,17 +67,17 @@ u32 call_member_and_release(Game &game, u32 self, u32 other) {
 } // namespace
 
 // Runs the pending member call of `self` for `other` and releases what it held.
-GT_FUNCTION(0x08BD3924u, func_08BD3924, Word, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BD3924_1> other)) {
+GT_FUNCTION(0x08BD3924u, run_pending_member_call, Word, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BD3924_1> other)) {
     return call_member_and_release(game, self, other);
 }
 
 // Runs the pending member call of `self` for `other` and releases what it held.
-GT_FUNCTION(0x08BE0AC0u, func_08BE0AC0, Word, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BD3924_1> other)) {
+GT_FUNCTION(0x08BE0AC0u, run_pending_member_call_2, Word, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BD3924_1> other)) {
     return call_member_and_release(game, self, other);
 }
 
 // Runs the pending member call of `self` for `other` and releases what it held.
-GT_FUNCTION(0x08BE10C4u, func_08BE10C4, Word, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BD3924_1> other)) {
+GT_FUNCTION(0x08BE10C4u, run_pending_member_call_3, Word, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BD3924_1> other)) {
     return call_member_and_release(game, self, other);
 }
 

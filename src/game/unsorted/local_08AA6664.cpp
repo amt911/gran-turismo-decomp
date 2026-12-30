@@ -63,8 +63,8 @@ u64 call_with_record(Game &game, u32 object, u32 record, u32 slot, u32 count, u3
 } // namespace
 
 // 0x08AA6664 (self = argument 0, key = argument 1): looks the key up through func_08C0DA48; on the header's branch it inserts
-// through func_08C0DEF8 and releases the string, otherwise it reads the found node's +0x14; then func_08AA5E90 runs. Returns self.
-GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, Ptr<Object_08AA5D2C> self, Ptr<u32> key, u32, u32, u32, u32, u32, u32)) {
+// through insert_string_key_2 and releases the string, otherwise it reads the found node's +0x14; then write_variable_length_integer_2 runs. Returns self.
+GT_FUNCTION(0x08AA6664u, write_string_index, Word, (Game &game, Ptr<Object_08AA5D2C> self, Ptr<u32> key, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u8, local_8, 8u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, Ptr<Object_08AA5D2C> 
         value = member->f4.f10.f0;
         String_copy(game, slot, key);
         put(game, frame.at(0x10u), value);
-        const u64 inserted = func_08C0DEF8(game, member, slot);
+        const u64 inserted = insert_string_key_2(game, member, slot);
         const u32 low = static_cast<u32>(inserted);
         const u32 high = static_cast<u32>(inserted >> 32);
         const u32 field = word(game, slot);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, Ptr<Object_08AA5D2C> 
     } else {
         value = found->f14;
     }
-    func_08AA5E90(game, self, value);
+    write_variable_length_integer_2(game, self, value);
     return self;
 }
 

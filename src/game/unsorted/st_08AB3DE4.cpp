@@ -37,7 +37,7 @@ GT_FUNCTION(0x08AB4FE0u, hNumeric_fill_class, Word, (Game &game)) {
 
 // Tail-calls 0x08C37B00(object, (s16)value).
 GT_FUNCTION(0x08AB5510u, func_08AB5510, Word, (Game &game, Ptr<Object_08AB5510> object, u32 value)) {
-    return func_08C37B00(game, object, static_cast<u32>(static_cast<s32>(static_cast<s16>(value))));
+    return write_int16(game, object, static_cast<u32>(static_cast<s32>(static_cast<s16>(value))));
 }
 
 // Tail-calls 0x08AB5558 with a0 = 1 and a1 = 0xFFFF; no arguments read.
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08AB6958u, hBinaryReader_fill_class, Word, (Game &game)) {
 
 // String scanner (leaf): the cursor at *(self+4) is advanced past blanks; returns 0x3B at NUL, 0x20 at ';', 9 at ' ',
 // 0xA at '\t', 0xD at '\n' (cursor not advanced), 0xD at '\r' (advanced). A null cursor returns with v0 unchanged.
-GT_FUNCTION(0x08AB83CCu, func_08AB83CC, Void, (Game &game, Ptr<Object_088755E4_2> self)) {
+GT_FUNCTION(0x08AB83CCu, skip_to_delimiter, Void, (Game &game, Ptr<Object_088755E4_2> self)) {
     u32 cursor = self->f4;
     if (cursor == 0u) return;
     s32 ch = s8_at(game, cursor);
@@ -81,17 +81,17 @@ GT_FUNCTION(0x08AB83CCu, func_08AB83CC, Void, (Game &game, Ptr<Object_088755E4_2
 
 // Calls 0x08B93CD8(self, a1, sp), clears *(self+8), sets *(self+4) to *self (refreshing *self through 0x08BAFF30 when
 // *(v1-4) >= 0), then calls 0x08AB836C(self).
-GT_FUNCTION(0x08AB859Cu, func_08AB859C, Void, (Game &game, Ptr<Object_08AB859C> self, u32 arg1)) {
+GT_FUNCTION(0x08AB859Cu, set_source_text, Void, (Game &game, Ptr<Object_08AB859C> self, u32 arg1)) {
     GT_FRAME(0x20u);
-    func_08B93CD8(game, pointer_cast<Object_08B93CD8>(self), arg1, frame.at(0u));
+    String_construct_characters(game, pointer_cast<Object_08B93CD8>(self), arg1, frame.at(0u));
     self->f8 = 0u;
     u32 object = self->f0;
     if (s32_at(game, object - 4u) >= 0) {
-        func_08BAFF30(game, pointer_cast<Object_08BAFF30>(self));
+        make_string_unshareable(game, pointer_cast<Object_08BAFF30>(self));
         object = self->f0;
     }
     self->f4 = object;
-    func_08AB836C(game, pointer_cast<Object_08AB836C>(self));
+    skip_blank_characters(game, pointer_cast<Object_08AB836C>(self));
 }
 
 } // namespace gt::game

@@ -75,7 +75,7 @@ using namespace st_0890A78C_r2171;
 // allocates and fills the object from a0 (+0x40), a1 (four words at +0x44, counted ones at +4/+0xC retained),
 // a2 (builds +0x54 through 0x08B93CD8), flag flag_word (+0x64 through 0x0890AD68) and t0 (holder whose word is the control
 // block), then builds a 0x14-byte holder for the object and releases the block's extra counts; v0: last call.
-GT_FUNCTION(0x0890A78Cu, func_0890A78C, Void, (Game &game, u32 at_40, Ptr<Object_0889C2C0_2> source, u32 built_from, u32 flag_word, Ptr<Object_0889C2C0_5> holder_slot, Ptr<Object_0890A78C_5> pair)) {
+GT_FUNCTION(0x0890A78Cu, start_resource_load, Void, (Game &game, u32 at_40, Ptr<Object_0889C2C0_2> source, u32 built_from, u32 flag_word, Ptr<Object_0889C2C0_5> holder_slot, Ptr<Object_0890A78C_5> pair)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_8, 8u);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x0890A78Cu, func_0890A78C, Void, (Game &game, u32 at_40, Ptr<Object
     retain_block(game, body);
 
     const Ptr<Object_08BD668C_2> object = static_cast<u32>(operator_new(game, 0x14Cu));
-    func_08AC0640(game, pointer_cast<Object_08AC0640>(object));
+    Class_08CC3000_construct_2(game, pointer_cast<Object_08AC0640>(object));
     object->f30 = 0x08BD7974u;
     object->f0 = pointer_cast<Object_08BD5ED8_table>(methods_08CC5608);
     object->f38 = pair_block;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x0890A78Cu, func_0890A78C, Void, (Game &game, u32 at_40, Ptr<Object
     const Ptr<Object_08873ADC_node> second_counted = source->fC;
     fields->fC = second_counted;
     retain_block(game, second_counted);
-    func_08B93CD8(game, address_of(object->f54), built_from, frame.at(0u));
+    String_construct_characters(game, address_of(object->f54), built_from, frame.at(0u));
     object->f64 = 0u;
     object->f68.f0 = 0u;
     object->f13C = 0u;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x0890A78Cu, func_0890A78C, Void, (Game &game, u32 at_40, Ptr<Object
     object->f144 = 0u;
     object->f148 = 0u;
     if (flag != 0u) {
-        const Ptr<Object_0890AD68> built = func_0890AD68(game, address_of(object->f58), address_of(object->f68), object->f54.f0);
+        const Ptr<Object_0890AD68> built = open_entry_by_key(game, address_of(object->f58), address_of(object->f68), object->f54.f0);
         object->f64 = built;
     }
 
@@ -151,8 +151,8 @@ GT_FUNCTION(0x0890A78Cu, func_0890A78C, Void, (Game &game, u32 at_40, Ptr<Object
     RecursiveLock_acquire(game, address_of(block->f0));
     drop_extra_r2171(game.rt, game.ctx, block);
 
-    func_08BD668C(game, address_of(local_8), object + 0x20u, object);
-    func_08BD7974(game, word(game, frame.at(4u)));
+    assign_weak_pointer_2(game, address_of(local_8), object + 0x20u, object);
+    Class_08C8A120_step_resource_load(game, word(game, frame.at(4u)));
     release_block(game, local_8);
 
     RecursiveLock_acquire(game, address_of(block->f0));

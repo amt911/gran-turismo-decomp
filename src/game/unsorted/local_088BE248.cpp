@@ -58,7 +58,7 @@ void assign_reference(Game &game, u32 slot, u32 control) {
 
 // A clamped steering-like value from the wheel set (object +4 -> pair of objects at +0/+4), the input's floats (+0, +4, +8, +0xC) and local-static
 // limits; the result is clamped to +-the float at +0x78 of the first object of the pair. Stores a 0..1 ratio through `out` when it saturates.
-GT_FUNCTION(0x088BE248u, func_088BE248, Float, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Vector4> input, Ptr<float> out)) {
+GT_FUNCTION(0x088BE248u, compute_steering_angle, Float, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Vector4> input, Ptr<float> out)) {
     GT_FRAME(0x60u);
     const u32 stack = frame.at(0u);
     init_static_float(game, data_08CE3070, &g_08CE30B8, 0x3F490FDBu);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x088BE248u, func_088BE248, Float, (Game &game, Ptr<Object_088BBA00_
                 if (i >= 2u) continue;
                 const Ptr<Object_088BC31C_scale_object> second = pair->f4;
                 const u32 kind = u8_at(game, second + stride_280(i) + 0x159u);
-                const Ptr<Object_088BE248_r> entry = func_0894268C(game, pair->f0, i, kind);
+                const Ptr<Object_088BE248_r> entry = get_slot_by_row_and_column(game, pair->f0, i, kind);
                 ++entries;
                 average_fB8 = average_fB8 + entry->fB8;
             }
@@ -115,11 +115,11 @@ GT_FUNCTION(0x088BE248u, func_088BE248, Float, (Game &game, Ptr<Object_088BBA00_
                 const float input_x = input->x, input_y = input->y;
                 const float second_squared = hot::psp_mul(second_x, second_x) + hot::psp_mul(second_y, second_y);
                 const float input_squared = hot::psp_mul(input_x, input_x) + hot::psp_mul(input_y, input_y);
-                const float second_length = func_08B49D7C(game, second_squared);
+                const float second_length = sqrt_or_zero(game, second_squared);
                 const Ptr<Object_088BC31C_scale_object> after_length = pair->f4;
                 float minus_sine;
                 if (second_length < float_of(0x3FB1C71Du)) {
-                    func_08B498AC(game, stack + 8u, stack + 0xCu, after_length->f704);
+                    compute_sine_cosine(game, stack + 8u, stack + 0xCu, after_length->f704);
                     const float sine = float_at(game, stack + 8u);
                     const float cosine = float_at(game, stack + 0xCu);
                     minus_sine = -sine;
@@ -128,8 +128,8 @@ GT_FUNCTION(0x088BE248u, func_088BE248, Float, (Game &game, Ptr<Object_088BBA00_
                 } else {
                     const float minus_x = -after_length->f6CC;
                     const float y = after_length->f6D0;
-                    const float angle = func_08B4A430(game, minus_x, y);
-                    func_08B498AC(game, stack, stack + 4u, angle);
+                    const float angle = compute_arctangent2(game, minus_x, y);
+                    compute_sine_cosine(game, stack, stack + 4u, angle);
                     minus_sine = -float_at(game, stack);
                     put_float(game, stack, minus_sine);
                 }
@@ -230,7 +230,7 @@ GT_FUNCTION(0x088BE248u, func_088BE248, Float, (Game &game, Ptr<Object_088BBA00_
 // 0x08B8F81C (a0 = vector of 16-byte records {raw, shared, raw, shared}, a1 = position, a2 = record): insert one record at
 // the position. With room left the tail moves up one record (copy-assign, shifting from the end) and the new record is
 // assigned in; when full a new buffer of twice the size is allocated and the ranges copied around the new record.
-GT_FUNCTION(0x08B8F81Cu, func_08B8F81C, Void, (Game &game, Ptr<Object_08B8F81C> vector, Ptr<Object_08B8F81C_1> position, Ptr<Object_08B8F81C_2> value)) {
+GT_FUNCTION(0x08B8F81Cu, insert_shared_record, Void, (Game &game, Ptr<Object_08B8F81C> vector, Ptr<Object_08B8F81C_1> position, Ptr<Object_08B8F81C_2> value)) {
     constexpr u32 kMaxRecords = (0x0FFFu << 16) | 0xFFFFu;
     GT_FRAME(0x60u);
     const u32 sp = frame.at(0u);
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08B8F81Cu, func_08B8F81C, Void, (Game &game, Ptr<Object_08B8F81C> 
             bytes = capacity << 4;
             buffer = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
-        Ptr<Object_08B8F81C_first> first = func_08B8F7A0(game, vector->f0, position, buffer);
+        Ptr<Object_08B8F81C_first> first = uninitialized_copy_shared_entries(game, vector->f0, position, buffer);
         if (first != 0u) {
             first->f0 = value->f0;
             const u32 shared_a = value->f4;
@@ -267,9 +267,9 @@ GT_FUNCTION(0x08B8F81Cu, func_08B8F81C, Void, (Game &game, Ptr<Object_08B8F81C> 
             first->fC = shared_b;
             add_reference(game, shared_b);
         }
-        const Ptr<Object_08B8F81C_end> tail_end = func_08B8F7A0(game, position, vector->f4, address_of(first->f10));
+        const Ptr<Object_08B8F81C_end> tail_end = uninitialized_copy_shared_entries(game, position, vector->f4, address_of(first->f10));
         const Ptr<Object_08B8F680> old_begin = vector->f0;
-        func_08B8F680(game, old_begin, vector->f4, sp);
+        destroy_shared_entry_range(game, old_begin, vector->f4, sp);
         if (vector->f0 != 0u) gt_libc_free(game, vector->f0);
         vector->f8 = buffer + bytes;
         vector->f4 = tail_end;

@@ -109,7 +109,7 @@ constexpr u32 kDistBase = data_08CE0B5C;
 
 // Decodes the compressed stream described by the object's reader fields, building and using Huffman tables.
 // Returns 1 after a final block is flushed successfully, or 0 on failure.
-GT_FUNCTION(0x08B25968u, func_08B25968, Word, (Game &game, Ptr<Object_08B24DA4> self)) {
+GT_FUNCTION(0x08B25968u, inflate_compressed_stream, Word, (Game &game, Ptr<Object_08B24DA4> self)) {
     GT_FRAME(0x1A0u);
     const u32 sp = frame.at(0u);
     auto set8 = [&](Ptr<u8> a, u32 v) { *a = v; };
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08B25968u, func_08B25968, Word, (Game &game, Ptr<Object_08B24DA4> 
             for (u32 i = hclen; i < 19u; ++i) set8(sp + u8_at(game, kOrderTable + i), 0u);
             Ptr<Object_08B24DF8> table = self->f24;
             r.spill();
-            const s32 used = static_cast<s32>(func_08B24DF8(game, table, 0x600u, sp, 0x13u, 7u, 0u, 0u));
+            const s32 used = static_cast<s32>(build_huffman_table(game, table, 0x600u, sp, 0x13u, 7u, 0u, 0u));
             r.explicit_regs = true;
             if (used < 0) { failed = true; break; }
             const Ptr<u8> lens = sp + 0x1Eu;
@@ -272,13 +272,13 @@ GT_FUNCTION(0x08B25968u, func_08B25968, Word, (Game &game, Ptr<Object_08B24DA4> 
             if (failed) break;
             table = self->f24;
             r.spill();
-            const s32 lit_used = static_cast<s32>(func_08B24DF8(game, table, 0x600u, lens, hlit, 9u, kLengthBase, 0x101u));
+            const s32 lit_used = static_cast<s32>(build_huffman_table(game, table, 0x600u, lens, hlit, 9u, kLengthBase, 0x101u));
             if (lit_used < 0) { failed = true; break; }
             const Ptr<Object_08B24DF8_entry> dist_table = address_of(table->f0[lit_used]);
             const s32 dist_used = static_cast<s32>(
-                func_08B24DF8(game, pointer_cast<Object_08B24DF8>(dist_table), 0x600u - static_cast<u32>(lit_used), address_of(lens[hlit]), hdist, 6u, kDistBase, 0u));
+                build_huffman_table(game, pointer_cast<Object_08B24DF8>(dist_table), 0x600u - static_cast<u32>(lit_used), address_of(lens[hlit]), hdist, 6u, kDistBase, 0u));
             if (dist_used < 0) { failed = true; break; }
-            if (func_08B2531C(game, self, table, pointer_cast<Object_08B2531C_2>(dist_table)) == 0u) { failed = true; break; }
+            if (inflate_huffman_block(game, self, table, pointer_cast<Object_08B2531C_2>(dist_table)) == 0u) { failed = true; break; }
             r.reload();
         } else if (kind == 0u) {
             r.drop_regs(static_cast<u32>(r.count) & 7u, [&](u32 old_count, u32 new_count, u32 old_buf, u32) {
@@ -322,11 +322,11 @@ GT_FUNCTION(0x08B25968u, func_08B25968, Word, (Game &game, Ptr<Object_08B24DA4> 
             for (u32 q = sp; q < sp + 0x1Eu; ++q) set8(q, 5u);
             const Ptr<Object_08B24DF8> table = self->f24;
             r.spill();
-            const u32 used = func_08B24DF8(game, table, 0x600u, sp + 0x1Eu, 0x120u, 9u, kLengthBase, 0x101u);
+            const u32 used = build_huffman_table(game, table, 0x600u, sp + 0x1Eu, 0x120u, 9u, kLengthBase, 0x101u);
             r.explicit_regs = true;
             const Ptr<Object_08B24DF8_entry> dist_table = address_of(table->f0[used]);
-            func_08B24DF8(game, pointer_cast<Object_08B24DF8>(dist_table), 0x600u - used, sp, 0x1Eu, 5u, kDistBase, 0u);
-            if (func_08B2531C(game, self, table, pointer_cast<Object_08B2531C_2>(dist_table)) == 0u) { failed = true; break; }
+            build_huffman_table(game, pointer_cast<Object_08B24DF8>(dist_table), 0x600u - used, sp, 0x1Eu, 5u, kDistBase, 0u);
+            if (inflate_huffman_block(game, self, table, pointer_cast<Object_08B2531C_2>(dist_table)) == 0u) { failed = true; break; }
             r.reload();
         } else {
             failed = true;

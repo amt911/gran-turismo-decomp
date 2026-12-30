@@ -163,7 +163,7 @@ GT_FUNCTION(0x08993F6Cu, mScrollbar_destroy_and_free, Void, (Game &game, Ptr<mSc
         object->f0 = methods_08CC89D0;
         object->f38 = methods_08CC8C28;
         if (member != 0u) gt_core_object_release_weak(game, member);
-        func_08A0DD40(game, pointer_cast<mBox>(object));
+        mBox_destroy_2(game, pointer_cast<mBox>(object));
     }
     free_memory(game, object);
 }
@@ -175,12 +175,12 @@ GT_FUNCTION(0x08993FCCu, mScrollbar_register_members, Word, (Game &game, Ptr<Obj
     apply_string_344(game.rt, game.ctx, frame, object, text_08CA4160);
     const u32 created = mBox_the_class(game);
     replace_weak_member_344(game.rt, game.ctx, object, created);
-    return func_08B878E8(game, object, text_08CA416C, 0x08993CACu, 0x08993CACu);
+    return register_attribute(game, object, text_08CA416C, 0x08993CACu, 0x08993CACu);
 }
 
 // Destructor: restores the class vtables, destroys the smart pointers at +0x11C and +0x118 and tail-calls the base
 // destructor 0x08A0298C.
-GT_FUNCTION(0x08994D78u, func_08994D78, Word, (Game &game, Ptr<mScrollable> object)) {
+GT_FUNCTION(0x08994D78u, mScrollable_destroy_2, Word, (Game &game, Ptr<mScrollable> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CC8EC0;
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08994D78u, func_08994D78, Word, (Game &game, Ptr<mScrollable> obje
         gt_core_holder_destroy(game, object + 0x11Cu);
         gt_core_holder_destroy(game, address_of(object->f118));
     }
-    return func_08A0298C(game, pointer_cast<mComposite>(object));
+    return mComposite_destroy_2(game, pointer_cast<mComposite>(object));
 }
 
 // Sets up the object: passes the string at 0x08CA41DC to its virtual +0x108, replaces the weak member +0x38 with a new
@@ -198,9 +198,9 @@ GT_FUNCTION(0x08994E6Cu, mScrollable_register_members, Word, (Game &game, Ptr<Ob
     apply_string_344(game.rt, game.ctx, frame, object, text_08CA41DC);
     const u32 created = mComposite_the_class(game);
     replace_weak_member_344(game.rt, game.ctx, object, created);
-    func_08B8850C(game, object, &g_08CF6F14, 0x08994B2Cu);
-    func_08B878E8(game, object, text_08CA41E8, 0x08994C80u, 0x08994C80u);
-    return func_08B878E8(game, object, text_08CA41F8, 0x08994994u, 0x08994994u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x08994B2Cu);
+    register_attribute(game, object, text_08CA41E8, 0x08994C80u, 0x08994C80u);
+    return register_attribute(game, object, text_08CA41F8, 0x08994994u, 0x08994994u);
 }
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x128.
@@ -209,7 +209,7 @@ GT_FUNCTION(0x089954A0u, mScrollRange_spacing, Word, (Game &game, u32 out, u32 r
 }
 
 // Returns the float at +0x178 of the object, read while holding the lock at 0x08CF4598.
-GT_FUNCTION(0x08996308u, func_08996308, Float, (Game &game, Ptr<Object_089699D8> object)) {
+GT_FUNCTION(0x08996308u, get_locked_float, Float, (Game &game, Ptr<Object_089699D8> object)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, &g_08CF4598);
     const float value = object->f178;

@@ -32,12 +32,12 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_089E4F44(self, unused, event): if func_0896EFAC(self) is non-zero returns it; else reads the key at event+0x28 and for
+// mIconBox_handle_direction_key(self, unused, event): if mWidget_dispatch_top_bit_event(self) is non-zero returns it; else reads the key at event+0x28 and for
 // the keys 0xFEE4-0xFEE7/0xFF51/0xFF53/0xFF96/0xFF98 stores self[0x1AC] = func_089E4EA0(self), and for
 // 0xFEE4-0xFEE7/0xFF52/0xFF54/0xFF97/0xFF99 stores self[0x1B0] = func_089E4EC8(self); returns 1 if either was stored, else 0.
-GT_FUNCTION(0x089E4F44u, func_089E4F44, Word, (Game &game, Ptr<mIconBox> self, u32 item, Ptr<Object_089E4F44_2> event)) {
+GT_FUNCTION(0x089E4F44u, mIconBox_handle_direction_key, Word, (Game &game, Ptr<mIconBox> self, u32 item, Ptr<Object_089E4F44_2> event)) {
     GT_FRAME(0x10u);
-    const u32 busy = func_0896EFAC(game, pointer_cast<Object_0896ED94>(self), item, event);
+    const u32 busy = mWidget_dispatch_top_bit_event(game, pointer_cast<Object_0896ED94>(self), item, event);
     if (busy != 0u) {
         return busy;
     }
@@ -72,14 +72,14 @@ GT_FUNCTION(0x089E4F44u, func_089E4F44, Word, (Game &game, Ptr<mIconBox> self, u
     return stored;
 }
 
-// func_089E56D4(self): calls func_0896A35C(self, 0, 0, out, 0) to fill the float out, then returns out minus the integer
+// get_width_minus_margins(self): calls get_rectangle_by_mode(self, 0, 0, out, 0) to fill the float out, then returns out minus the integer
 // sum of the two signed halves at self+0x120 and self+0x122 (v0 = the sum, v1 = the +0x122 half).
-GT_FUNCTION(0x089E56D4u, func_089E56D4, Float, (Game &game, Ptr<Object_089699D8> self)) {
+GT_FUNCTION(0x089E56D4u, get_width_minus_margins, Float, (Game &game, Ptr<Object_089699D8> self)) {
     float out = 0.0f;
     {
         GT_FRAME(0x20u);
         GT_LOCAL(float, local_0, 0u);
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_0, 0u);
+        get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_0, 0u);
         out = local_0;
     }
     const s32 hi = s16_at(game, self + 0x122u);
@@ -89,12 +89,12 @@ GT_FUNCTION(0x089E56D4u, func_089E56D4, Float, (Game &game, Ptr<Object_089699D8>
     return out - whole;
 }
 
-// func_089E6520(self): constructor body: func_08A02218(self); resets the fields at 0x19C..0x1D4 (handles -1, flags 0);
-// m = func_089BD4DC(self); if m, String_assign(self+0x1E0, m+0x128); then three string lookups with
+// mIconBox_set_owner_and_reload_object(self): constructor body: mComposite_set_owner_and_reload_object(self); resets the fields at 0x19C..0x1D4 (handles -1, flags 0);
+// m = resolve_cached_live_target(self); if m, String_assign(self+0x1E0, m+0x128); then three string lookups with
 // Symbol_from_text(tmp, name), func_08A7BFD0(self, self+0x184/0x188/0x18C, tmp), Symbol_release(tmp).
-GT_FUNCTION(0x089E6520u, func_089E6520, Void, (Game &game, Ptr<mIconBox> self, u32 a1)) {
+GT_FUNCTION(0x089E6520u, mIconBox_set_owner_and_reload_object, Void, (Game &game, Ptr<mIconBox> self, u32 a1)) {
     GT_FRAME(0x20u);
-    func_08A02218(game, pointer_cast<Object_08A02110>(self), a1);
+    mComposite_set_owner_and_reload_object(game, pointer_cast<Object_08A02110>(self), a1);
     self->f1D4 = 0xFFFFFFFFu;
     put(game, self + 0x19Cu, 0xFFFFFFFFu);
     put(game, self + 0x1A0u, 0xFFFFFFFFu);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x089E6520u, func_089E6520, Void, (Game &game, Ptr<mIconBox> self, u
     self->f1C0 = 0u;
     self->f1C4 = 0xFFFFFFFFu;
     self->f1D0 = 0u;
-    const Ptr<Object_089E6520_source> source = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
+    const Ptr<Object_089E6520_source> source = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
     if (source != 0u) String_assign(game, address_of(self->f1E0), address_of(source->f128));
     static constexpr u32 kNames[3] = {text_08CA7A1C, text_08CA7A2C, text_08CA7A3C};
     static constexpr u32 kFields[3] = {0x184u, 0x188u, 0x18Cu};
@@ -149,45 +149,45 @@ GT_FUNCTION(0x089E68F8u, mIconBox_destroy, Word, (Game &game, Ptr<mIconBox> self
     return func_0899AFCC(game, self);
 }
 
-// func_089E8340(self, index_word, row): index = func_089E4DE0(self, index_word, row); if index is in [0, func_089E6B00(self)) returns the
-// float at func_089E5A1C(self, index)+0x1C, otherwise self[0x164].
-GT_FUNCTION(0x089E8340u, func_089E8340, Float, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row)) {
+// get_cell_gap_y(self, index_word, row): index = get_cell_index(self, index_word, row); if index is in [0, get_item_count(self)) returns the
+// float at get_current_array_element_2(self, index)+0x1C, otherwise self[0x164].
+GT_FUNCTION(0x089E8340u, get_cell_gap_y, Float, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row)) {
     GT_FRAME(0x10u);
-    const s32 index = static_cast<s32>(func_089E4DE0(game, pointer_cast<mIconBox>(self), index_word, row));
+    const s32 index = static_cast<s32>(get_cell_index(game, pointer_cast<mIconBox>(self), index_word, row));
     if (index < 0) {
         return self->f150.f14;
     }
-    const s32 count = static_cast<s32>(func_089E6B00(game, self));
+    const s32 count = static_cast<s32>(get_item_count(game, self));
     if (index >= count) {
         return self->f150.f14;
     }
-    const Ptr<Object_089E8340_entry> entry = func_089E5A1C(game, self, static_cast<u32>(index));
+    const Ptr<Object_089E8340_entry> entry = get_current_array_element_2(game, self, static_cast<u32>(index));
     return entry->f1C;
 }
 
-// func_089E83A4(self, index_word, row): index = func_089E4DE0(self, index_word, row); if index is in [0, func_089E6B00(self)) returns the
-// float at func_089E5A1C(self, index)+0x18, otherwise self[0x160].
-GT_FUNCTION(0x089E83A4u, func_089E83A4, Float, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row)) {
+// get_cell_gap_x(self, index_word, row): index = get_cell_index(self, index_word, row); if index is in [0, get_item_count(self)) returns the
+// float at get_current_array_element_2(self, index)+0x18, otherwise self[0x160].
+GT_FUNCTION(0x089E83A4u, get_cell_gap_x, Float, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row)) {
     GT_FRAME(0x10u);
-    const s32 index = static_cast<s32>(func_089E4DE0(game, pointer_cast<mIconBox>(self), index_word, row));
+    const s32 index = static_cast<s32>(get_cell_index(game, pointer_cast<mIconBox>(self), index_word, row));
     if (index < 0) {
         return self->f150.f8[0u].f8;
     }
-    const s32 count = static_cast<s32>(func_089E6B00(game, self));
+    const s32 count = static_cast<s32>(get_item_count(game, self));
     if (index >= count) {
         return self->f150.f8[0u].f8;
     }
-    const Ptr<Object_089E83A4_entry> entry = func_089E5A1C(game, self, static_cast<u32>(index));
+    const Ptr<Object_089E83A4_entry> entry = get_current_array_element_2(game, self, static_cast<u32>(index));
     return entry->f18;
 }
 
-// mIconBox_construct(self): constructor: builds the base func_0899A930(self), sets vtables +0/+0x38, initialises the fields
+// mIconBox_construct(self): constructor: builds the base mScrollArea_construct(self), sets vtables +0/+0x38, initialises the fields
 // 0x12C..0x158 (scales 1.0/0.5/0.2, sizes 16.0, handles -1), builds the members at +0x15C and +0x190 with 0x08CF6ED8 and
-// the holders +0x184..+0x18C, then tail-calls func_089689C8(self, 1).
+// the holders +0x184..+0x18C, then tail-calls Class_08C8B5E0_set_flag_bit_one_2(self, 1).
 GT_FUNCTION(0x089E8ADCu, mIconBox_construct, Void, (Game &game, Ptr<mIconBox> self)) {
     {
         GT_FRAME(0x10u);
-        func_0899A930(game, pointer_cast<mScrollArea>(self));
+        mScrollArea_construct(game, pointer_cast<mScrollArea>(self));
         const u32 flags = (self->f150 | 0x1u) & ~0x1Eu;
         self->f0 = methods_08CC93B0;
         self->f38 = methods_08CC9608;
@@ -234,14 +234,14 @@ GT_FUNCTION(0x089E8ADCu, mIconBox_construct, Void, (Game &game, Ptr<mIconBox> se
         self->f1D8 = 0u;
         self->f1DC = 0u;
     }
-    func_089689C8(game, pointer_cast<Object_08808D54>(self), 1u);
+    Class_08C8B5E0_set_flag_bit_one_2(game, pointer_cast<Object_08808D54>(self), 1u);
 }
 
-// func_089ED504(self): calls the base func_089FE458(self, 0), then sets the vtable words at +0x38 (0x08CC89B0) and +0
+// mHBox_construct_2(self): calls the base mDBox_construct(self, 0), then sets the vtable words at +0x38 (0x08CC89B0) and +0
 // (0x08CC8758).
-GT_FUNCTION(0x089ED504u, func_089ED504, Word, (Game &game, Ptr<mHBox> self)) {
+GT_FUNCTION(0x089ED504u, mHBox_construct_2, Word, (Game &game, Ptr<mHBox> self)) {
     GT_FRAME(0x10u);
-    func_089FE458(game, pointer_cast<mDBox>(self), 0u);
+    mDBox_construct(game, pointer_cast<mDBox>(self), 0u);
     self->f38 = methods_08CC89B0;
     self->f0 = methods_08CC8758;
     return methods_08CC89B0;
@@ -249,7 +249,7 @@ GT_FUNCTION(0x089ED504u, func_089ED504, Word, (Game &game, Ptr<mHBox> self)) {
 
 // mGraphFace_destroy_and_free(self): sets vtables 0x08CBF080/+0 and 0x08CBF2BC/+0x38; destroys holders +0x244 and +0x240; releases the
 // strings at +0x23C and +0x238 (shared empty body 0x08D74FD0 is skipped; count exchange_and_add(body-4, -1) <= 0 frees with
-// String_free_block(body, scratch)); func_089E2430(self); then free_memory(self, 0xE70, 4).
+// String_free_block(body, scratch)); mImageFace_destroy_2(self); then free_memory(self, 0xE70, 4).
 GT_FUNCTION(0x089EF8A8u, mGraphFace_destroy_and_free, Void, (Game &game, Ptr<mGraphFace> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CBF080;
@@ -266,7 +266,7 @@ GT_FUNCTION(0x089EF8A8u, mGraphFace_destroy_and_free, Void, (Game &game, Ptr<mGr
         const u32 count = exchange_and_add(game, second - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, second - 0xCu);
     }
-    func_089E2430(game, pointer_cast<mImageFace>(self));
+    mImageFace_destroy_2(game, pointer_cast<mImageFace>(self));
     free_memory(game, self);
 }
 
@@ -285,12 +285,12 @@ GT_FUNCTION(0x089F0054u, func_089F0054, Void, (Game &game, Ptr<Object_089F0054> 
     object->f60 = flags;
 }
 
-// mFrameImageFace_construct(object): constructor: func_089E20D0(object); sets vtables 0x08CC8288/+0 and 0x08CC84C4/+0x38; fills the
+// mFrameImageFace_construct(object): constructor: mImageFace_construct_2(object); sets vtables 0x08CC8288/+0 and 0x08CC84C4/+0x38; fills the
 // words +0x22C..+0x248 with 0x08D74FDC; func_089E4C14(object+off, 0x08CF6ED8) for off 0x24C..0x268; +0x26C and +0x270 get
 // 16.0f, +0x274 gets 0.
 GT_FUNCTION(0x089F3B58u, mFrameImageFace_construct, Void, (Game &game, Ptr<Object_089E1C90> object)) {
     GT_FRAME(0x10u);
-    func_089E20D0(game, pointer_cast<mImageFace>(object));
+    mImageFace_construct_2(game, pointer_cast<mImageFace>(object));
     object->f0 = pointer_cast<Object_089F177C_table>(methods_08CC8288);
     object->f38 = methods_08CC84C4;
     for (u32 off = 0x22Cu; off <= 0x248u; off += 4u) put(game, object + off, &g_08D74FDC);
@@ -302,11 +302,11 @@ GT_FUNCTION(0x089F3B58u, mFrameImageFace_construct, Void, (Game &game, Ptr<Objec
     put_float(game, object + 0x26Cu, 16.0f);
 }
 
-// func_089F531C(self, source): calls the base func_089E4AEC(self), sets vtable 0x08CCFB80 at +0 and copies the word at
+// construct_variant(self, source): calls the base Class_08CCF8B0_construct(self), sets vtable 0x08CCFB80 at +0 and copies the word at
 // source+0x14C to self+0x20.
-GT_FUNCTION(0x089F531Cu, func_089F531C, Word, (Game &game, Ptr<Object_089F51E4> self, Ptr<Object_089F531C_1> source)) {
+GT_FUNCTION(0x089F531Cu, construct_variant, Word, (Game &game, Ptr<Object_089F51E4> self, Ptr<Object_089F531C_1> source)) {
     GT_FRAME(0x10u);
-    func_089E4AEC(game, pointer_cast<Object_089E4AEC>(self), source);
+    Class_08CCF8B0_construct(game, pointer_cast<Object_089E4AEC>(self), source);
     self->f0 = methods_08CCFB80;
     self->f20 = source->f14C;
     return methods_08CCFB80;

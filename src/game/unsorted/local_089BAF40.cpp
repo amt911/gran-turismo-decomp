@@ -68,7 +68,7 @@ u32 insert_with_hint(Game &game, u32 tree, u32 hint, u32 key, u32 insert_unique,
         if (word(game, tree + 0x10u) == hint) {
             return call_address(game, insert_at, {tree, 0u, hint, key}).v0;
         }
-        const u32 next = func_08B5F100(game, hint);
+        const u32 next = tree_increment(game, hint);
         if (key_compare(game, key_data, word(game, next + 0x10u)) >= 0) {
             return call_address(game, insert_unique, {tree, key}).v0;
         }
@@ -84,7 +84,7 @@ u32 insert_with_hint(Game &game, u32 tree, u32 hint, u32 key, u32 insert_unique,
     if (hint == word(game, tree + 0xCu)) {
         return call_address(game, insert_at, {tree, hint, hint, key}).v0;
     }
-    const u32 previous = func_08B5F174(game, hint);
+    const u32 previous = get_previous_tree_node(game, hint);
     if (key_compare(game, word(game, previous + 0x10u), key_data) >= 0) {
         return call_address(game, insert_unique, {tree, key}).v0;
     }
@@ -113,12 +113,12 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
     GT_FRAME(0x60u);
     if (word(game, word(game, argument_value) - 0xCu) == 0u) {
         GT_LOCAL(u32, temporary, 0x10u);
-        func_08A696E4(game, &temporary);
-        func_08A6A23C(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&temporary));
+        get_global_reference(game, &temporary);
+        assign_reference_2(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&temporary));
         Symbol_release(game, &temporary);
         return;
     }
-    const u32 search = func_08A7BDBC(game, self);
+    const u32 search = get_live_attached_object(game, self);
     if (search == 0u) return;  // v0 = 0, as the search left it
     GT_LOCAL(Object_08A7E6E0_2, key, 0x14u);
     GT_LOCAL(u32, stored, 0x18u);
@@ -126,28 +126,28 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
     GT_LOCAL(u32, probe, 0x20u);
     func_08A5D438(game, &key.f0);
     const u32 name = func_08A7BCC0(game, self);
-    func_08A7D5FC(game, search, address_of(key), name);
+    find_value_through_cache(game, search, address_of(key), name);
     if (key.f0 == 0u) {
         gt_core_holder_destroy(game, &key.f0);
         return;
     }
-    const u32 cache = func_089BA9B4(game, self);
+    const u32 cache = find_flagged_ancestor(game, self);
     if (cache == 0u) {
         GT_LOCAL(Object_08A6A23C_1, temporary, 0u);
-        func_08A69654(game, pointer_cast<Object_08A69654>(&temporary), argument_value);
-        func_08A6A23C(game, self + 0x58u, &temporary);
+        set_interned_name(game, pointer_cast<Object_08A69654>(&temporary), argument_value);
+        assign_reference_2(game, self + 0x58u, &temporary);
         Symbol_release(game, pointer_cast<u32>(&temporary));
         gt_core_holder_destroy(game, &key.f0);
         return;
     }
     Symbol_copy(game, &stored, self + 0x58u);
-    func_08A69654(game, &wanted, argument_value);
+    set_interned_name(game, &wanted, argument_value);
     func_08A5D438(game, &probe);
-    func_08A7D5FC(game, cache, address_of(probe), &stored);
+    find_value_through_cache(game, cache, address_of(probe), &stored);
     if (probe == 0u) {
         if (stored != wanted.f0)
-            func_08A6A23C(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&wanted));
-        func_08A7E6E0(game, cache, self + 0x58u, &key);
+            assign_reference_2(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&wanted));
+        set_entry_value(game, cache, self + 0x58u, &key);
     } else {
         GT_LOCAL(u32, value, 0x24u);
         GT_LOCAL(u32, slot, 0xCu);
@@ -160,18 +160,18 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
         gt_core_holder_destroy(game, &slot);
         if (value != self) {
             GT_LOCAL(u32, inserted, 4u);
-            func_08A7F5FC(game, &inserted, cache, &wanted.f0);
-            func_08A6A23C(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&inserted));
+            make_unique_name(game, &inserted, cache, &wanted.f0);
+            assign_reference_2(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&inserted));
             Symbol_release(game, &inserted);
-            func_08A7E6E0(game, cache, self + 0x58u, &key);
+            set_entry_value(game, cache, self + 0x58u, &key);
         } else if (stored != wanted.f0) {
             GT_LOCAL(u32, inserted, 8u);
             gt_core_object_retain(game, self);
             func_08A7DE18(game, cache, address_of(stored));
-            func_08A7F5FC(game, &inserted, cache, &wanted.f0);
-            func_08A6A23C(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&inserted));
+            make_unique_name(game, &inserted, cache, &wanted.f0);
+            assign_reference_2(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&inserted));
             Symbol_release(game, &inserted);
-            func_08A7E6E0(game, cache, self + 0x58u, &key);
+            set_entry_value(game, cache, self + 0x58u, &key);
             gt_core_object_release(game, self);
         }
         gt_core_holder_destroy(game, &value);
@@ -256,9 +256,9 @@ u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 p
     put(game, frame.at(0x50u), status.v0);
     put(game, frame.at(0x54u), status.v1);
     put(game, frame.at(0x5Cu), first);
-    func_08B47AE8(game, message, second, third);
+    set_payload(game, message, second, third);
     local_0 = 0u;
-    if (func_08B464E0(game, self, peer) != 0u) {
+    if (get_item_byte_by_key(game, self, peer) != 0u) {
         func_08B3FA98(game, frame.at(4u));
         if (func_08B47708(game, self, peer, 0u, frame.at(4u)) == 0u) {
             result = 0u;
@@ -354,7 +354,7 @@ u32 push_range_node(Game &game, const Frame &frame, u32 self) {
     put(game, frame.at(4u), 0u);
     const u32 begin = word(game, node + 0xCu);
     if (begin == word(game, node + 0x10u)) {
-        result = func_08C4F48C(game, node + 8u, begin, frame.at(0u));
+        result = insert_into_vector(game, node + 8u, begin, frame.at(0u));
     } else {
         if (begin != 0u) {
             put(game, begin + 4u, 0u);
@@ -378,7 +378,7 @@ u32 push_range_node(Game &game, const Frame &frame, u32 self) {
 
 u32 token_dispatch(Game &game, u32 self) {
     Frame frame(game, 0x20u);
-    s32 token = static_cast<s32>(func_08B38938(game, self));
+    s32 token = static_cast<s32>(get_next_escaped_char(game, self));
     u32 result = 0u;  // what v1 becomes on every path (v0 = v1 at the epilogue)
     switch (token) {
     case 0x24:  // '$': the token stream is at its end, else a value reference
@@ -418,10 +418,10 @@ u32 token_dispatch(Game &game, u32 self) {
         break;
     case 0x3F: result = 8u; break;   // '?'
     case 0x5B:                       // '[': the sub-parser
-        result = func_08B38E74(game, self);
+        result = parse_character_class(game, self);
         break;
     case 0x5C:                       // '\': the next token is taken and becomes the leaf's value
-        token = static_cast<s32>(func_08B38938(game, self));
+        token = static_cast<s32>(get_next_escaped_char(game, self));
         if (token == -1) {
             result = 0xDu;
             break;
@@ -536,7 +536,7 @@ u32 buffered_read(Game &game, u32 self, u32 destination, u32 size) {
             if (limit < 0x400u) limit = 0x400u;
             put(game, frame.at(0xCu), self + 0x134u);
             put(game, frame.at(0x10u), limit);
-            const s32 got = signed_of(func_08B0C650(game, self + 8u, frame.at(0xCu)));
+            const s32 got = signed_of(forward_value_with_flag(game, self + 8u, frame.at(0xCu)));
             if (got < 0) return static_cast<u32>(got);
             const u32 read = static_cast<u32>(got);
             const u32 read_hi = (position + read < position ? 1u : 0u) + static_cast<u32>(static_cast<s32>(read) >> 31);
@@ -568,7 +568,7 @@ u32 buffered_read(Game &game, u32 self, u32 destination, u32 size) {
 
 } // namespace
 
-GT_FUNCTION(0x089BAF40u, func_089BAF40, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u32> argument_value)) {
+GT_FUNCTION(0x089BAF40u, lookup_in_scene, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u32> argument_value)) {
     scene_lookup(game, self, argument_value);
 }
 
@@ -577,20 +577,20 @@ GT_FUNCTION(0x089DC808u, mImageShape_shadow_color, Word, (Game &game, u32 out, u
 }
 
 // reads `size` bytes into `destination` through the window that `self` keeps
-GT_FUNCTION(0x08AC48D0u, func_08AC48D0, Word, (Game &game, Ptr<Object_08AC43FC> self, u32 destination, u32 size)) {
+GT_FUNCTION(0x08AC48D0u, Class_08CD6690_read_buffered, Word, (Game &game, Ptr<Object_08AC43FC> self, u32 destination, u32 size)) {
     return buffered_read(game, self, destination, size);
 }
 
-GT_FUNCTION(0x08B39148u, func_08B39148, Word, (Game &game, Ptr<Object_08B388FC> self)) {
+GT_FUNCTION(0x08B39148u, dispatch_token, Word, (Game &game, Ptr<Object_08B388FC> self)) {
     return token_dispatch(game, self);
 }
 
-GT_FUNCTION(0x08B477D4u, func_08B477D4, Word, (Game &game, Ptr<Object_08B46270> self, u32 first, Ptr<u8> second, u32 third, u32 peer, u32 mode)) {
+GT_FUNCTION(0x08B477D4u, Class_08CDAAB8_reply_exchange, Word, (Game &game, Ptr<Object_08B46270> self, u32 first, Ptr<u8> second, u32 third, u32 peer, u32 mode)) {
     return reply_exchange(game, self, first, second, third, peer, mode);
 }
 
 // inserts `key` into `tree`, trying the place at `hint` first
-GT_FUNCTION(0x08BAFA9Cu, func_08BAFA9C, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 key)) {
+GT_FUNCTION(0x08BAFA9Cu, insert_key_with_hint, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 key)) {
     GT_FRAME(0x60u);
     return insert_with_hint(game, tree, hint, key, 0x08BAF940u, 0x08BAF828u);
 }
@@ -614,12 +614,12 @@ GT_FUNCTION(0x08C4ECB0u, func_08C4ECB0, Word, (Game &game, Ptr<Object_0896BF44> 
 // 0x10 + 0x10c + 4r) and the right-hand side at sp; the pivot search swaps rows in every column, the elimination
 // factors the rows below the pivot, and the back substitution divides by the diagonal. v0 = 1 when it solved, 0 at
 // a zero pivot.
-GT_FUNCTION(0x08C52F8Cu, func_08C52F8C, Word, (Game &game, u32 matrix, Ptr<float> out, Ptr<float> rhs)) {
+GT_FUNCTION(0x08C52F8Cu, solve_linear_system_4x4, Word, (Game &game, u32 matrix, Ptr<float> out, Ptr<float> rhs)) {
     GT_FRAME(0xB0u);
     const u32 columns = frame.at(0x10u);
     const u32 solution = frame.at(0u);
     put(game, frame.at(0x50u), out);
-    func_08B4E734(game, columns, matrix);
+    copy_matrix4_vfpu(game, columns, matrix);
     for (u32 row = 0u; row < 4u; ++row) put_float(game, solution + 4u * row, rhs[row]);
     for (u32 column = 0u; column < 4u; ++column) {
         const bool rows_below = column + 1u < 4u;

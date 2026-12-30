@@ -62,31 +62,31 @@ GT_FUNCTION(0x0881888Cu, MCalendar_dayToGameDay, Word, (Game &game, u32 out, s32
     return counted_range(game, out, count, holder_ref, false);
 }
 
-GT_FUNCTION(0x088777E4u, func_088777E4, Void, (Game &game, Ptr<Object_088756F0> factory, u32 text)) {
+GT_FUNCTION(0x088777E4u, set_child_flag_and_text_command, Void, (Game &game, Ptr<Object_088756F0> factory, u32 text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, slot, 4u);
     Tokenizer_start(game, &slot, text);
     const Ptr<u8> first_key = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&slot));
-    const u32 created = func_088755B4(game, factory, first_key);
+    const u32 created = parse_text_or_one(game, factory, first_key);
     const u32 second_key = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&slot));
-    const Ptr<Object_08872150> found = func_088757B0(game, factory, text_08CA0074);
-    if (found != 0u) func_088730B0(game, found, created, second_key);
+    const Ptr<Object_08872150> found = find_named_child_two(game, factory, text_08CA0074);
+    if (found != 0u) set_flag_and_text_2(game, found, created, second_key);
     release_cell(game, slot.f0, frame.at(0u), data_08D75298, 0x08B93554u);
 }
 
 // 0x088798D0 (a0 = a factory): the same temporary, 0x088756F0(factory, 0, key) and, when it answers, the found object's
 // virtual at +0x1C; then the same release. v0 is 0x08D75298 on the untouched path.
-GT_FUNCTION(0x088798D0u, func_088798D0, Void, (Game &game, Ptr<Object_088756F0> factory, u32 text)) {
+GT_FUNCTION(0x088798D0u, call_method_on_named_item, Void, (Game &game, Ptr<Object_088756F0> factory, u32 text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, slot, 4u);
     Tokenizer_start(game, &slot, text);
     const Ptr<u8> key = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&slot));
-    const u32 found = func_088756F0(game, factory, 0u, key);
+    const u32 found = find_by_name_and_qualifier(game, factory, 0u, key);
     if (found != 0u) call_virtual(game, found, 0x1Cu, {found});
     release_cell(game, slot.f0, frame.at(0u), data_08D75298, 0x08B93554u);
 }
 
-GT_FUNCTION(0x08AB1E50u, func_08AB1E50, Word, (Game &game, Ptr<Object_08AB1E50> self, u32 out, u32, Ptr<Object_08AB1E50_3> object)) {
+GT_FUNCTION(0x08AB1E50u, modulo_value_3, Word, (Game &game, Ptr<Object_08AB1E50> self, u32 out, u32, Ptr<Object_08AB1E50_3> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     u32 holder = object->f0;

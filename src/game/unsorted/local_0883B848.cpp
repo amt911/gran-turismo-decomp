@@ -34,9 +34,9 @@ void forward_member_call(Game &game, u32 out, u32 source, u32 extra, u32 slot) {
 
 } // namespace
 
-// A 64-bit id of the object held at `holder`: of its name (virtual +0xC, func_08930170) when the object is of the class
+// A 64-bit id of the object held at `holder`: of its name (virtual +0xC, find_value_with_fallback) when the object is of the class
 // hString_the_class names, else what its virtual +0x50 gives.
-GT_FUNCTION(0x0883B848u, func_0883B848, DoubleWord, (Game &game, Ptr<Object_0883B848> holder)) {
+GT_FUNCTION(0x0883B848u, get_code_from_value, DoubleWord, (Game &game, Ptr<Object_0883B848> holder)) {
     GT_FRAME(0x20u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x0883B848u, func_0883B848, DoubleWord, (Game &game, Ptr<Object_0883
         return pair(result.v0, result.v1);
     }
     call_virtual(game, held, 0xCu, {frame.at(4u), held});
-    const u64 id = func_08930170(game, word(game, frame.at(4u)));
+    const u64 id = find_value_with_fallback(game, word(game, frame.at(4u)));
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A56504u, func_08A56504, Word, (Game &game, Ptr<Object_08A54104_1
 }
 
 // Forwards to slot 0x130 of the member of `source` with (out, member, source, extra).
-GT_FUNCTION(0x08A56784u, func_08A56784, Void, (Game &game, Ptr<Object_08A54104_1> out, Ptr<Object_08A56504_1> source, u32 extra)) {
+GT_FUNCTION(0x08A56784u, get_element, Void, (Game &game, Ptr<Object_08A54104_1> out, Ptr<Object_08A56504_1> source, u32 extra)) {
     forward_member_call(game, out, source, extra, 0x130u);
 }
 
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A56784u, func_08A56784, Void, (Game &game, Ptr<Object_08A54104_1
 GT_FUNCTION(0x08A9DEE4u, Class_08CD48C0_destroy, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD48C0;
-    func_08A9DCB0(game, 1u);
+    get_or_forget_instance(game, 1u);
     gt_core_holder_destroy(game, self + 0x78u);
     gt_core_holder_destroy(game, self + 0x74u);
     LightMutex_delete_mutex(game, self + 0x4Cu);
@@ -85,9 +85,9 @@ GT_FUNCTION(0x08A9DEE4u, Class_08CD48C0_destroy, Word, (Game &game, Ptr<Object_0
     gt_core_holder_destroy(game, self + 0x3Cu);
     gt_core_holder_destroy(game, self + 0x38u);
     gt_core_holder_destroy(game, address_of(self->f34));
-    func_08C2F9F0(game, self + 0x2Cu);
-    func_08C2F9A4(game, address_of(self->f24));
-    func_08C301B0(game, address_of(self->fC), self->fC.f8);
+    destroy_list_nodes(game, self + 0x2Cu);
+    free_list_nodes_3(game, address_of(self->f24));
+    destroy_string_subtree(game, address_of(self->fC), self->fC.f8);
     return func_08A5BB5C(game, address_of(self->f0));
 }
 

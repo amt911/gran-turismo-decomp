@@ -71,7 +71,7 @@ GT_FUNCTION(0x088477A0u, MRaceParameter_setEventV, Void, (Game &game, u32, u32, 
 
 // Asks the source at +0x40 of the record at a0+0xC for an object and tail-calls its virtual +0x10 with a2; 0.0 when
 // there is no source or object.
-GT_FUNCTION(0x08899410u, func_08899410, Float, (Game &game, Ptr<Object_08898FF8> self, u32 a1, u32 value)) {
+GT_FUNCTION(0x08899410u, Class_08CC2220_get_child_float, Float, (Game &game, Ptr<Object_08898FF8> self, u32 a1, u32 value)) {
     Ptr<Object_08899410_object> object = 0u;
     {
         GT_FRAME(0x10u);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08899410u, func_08899410, Float, (Game &game, Ptr<Object_08898FF8>
 }
 
 // Releases the shared-pointer block at self+4: virtual +8 on the last use, then tail-calls virtual +0xC on the last weak use.
-GT_FUNCTION(0x0889B624u, func_0889B624, Void, (Game &game, Ptr<Object_0889B624> self)) {
+GT_FUNCTION(0x0889B624u, release_shared_block, Void, (Game &game, Ptr<Object_0889B624> self)) {
     Ptr<Object_0889B624_block> block = 0u;
     {
         GT_FRAME(0x10u);

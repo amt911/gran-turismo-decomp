@@ -35,88 +35,88 @@ void register_object(Game &game, u32 object, u32 text, u32 a2, u32 vtable, u32 r
 } // namespace
 
 // Templates of their families (pending members; the other members are the batch 157 rows below).
-GT_FUNCTION(0x08B9F91Cu, func_08B9F91C, Void, (Game &game, Ptr<Object_08B9B0B4> object, u32 text_08CA016C, u32 a2)) {
+GT_FUNCTION(0x08B9F91Cu, Class_08CC0ED0_construct, Void, (Game &game, Ptr<Object_08B9B0B4> object, u32 text_08CA016C, u32 a2)) {
     register_object(game, object, text_08CA016C, a2, methods_08CC0ED0, 0x08B9D090u);
 }
 
 // Batch 157 rows (tools.family_rows).
-GT_FUNCTION(0x08B9FA0Cu, func_08B9FA0C, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B9FA0Cu, Class_08CC0F20_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0F20, 0x08B9BCB8u);
 }
 
-GT_FUNCTION(0x08B9FAFCu, func_08B9FAFC, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B9FAFCu, Class_08CC0E10_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0E10, 0x08B9D090u);
 }
 
-GT_FUNCTION(0x08B9FBECu, func_08B9FBEC, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B9FBECu, Class_08CC0D50_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0D50, 0x08B9D2BCu);
 }
 
-GT_FUNCTION(0x08B9FE00u, func_08B9FE00, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B9FE00u, Class_08CC0C40_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0C40, 0x08B9D4E8u);
 }
 
-GT_FUNCTION(0x08B9FF6Cu, func_08B9FF6C, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B9FF6Cu, Class_08CC0810_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0810, 0x08B9D714u);
 }
 
-GT_FUNCTION(0x08B9FFD0u, func_08B9FFD0, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B9FFD0u, Class_08CC0610_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0610, 0x08B9D958u);
 }
 
-GT_FUNCTION(0x08BA0034u, func_08BA0034, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA0034u, Class_08CC0320_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0320, 0x08B9DB84u);
 }
 
-GT_FUNCTION(0x08BA0098u, func_08BA0098, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA0098u, Class_08CC0218_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0218, 0x08B9E208u);
 }
 
-GT_FUNCTION(0x08BA00FCu, func_08BA00FC, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA00FCu, Class_08CC0158_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0158, 0x08B9E47Cu);
 }
 
-GT_FUNCTION(0x08BA01CCu, func_08BA01CC, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA01CCu, Class_08CC0070_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0070, 0x08B9E6A8u);
 }
 
-GT_FUNCTION(0x08BA1454u, func_08BA1454, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA1454u, Class_08CC0728_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0728, 0x08B9D958u);
 }
 
-GT_FUNCTION(0x08BA1544u, func_08BA1544, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA1544u, Class_08CC06D8_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC06D8, 0x08B9D958u);
 }
 
-GT_FUNCTION(0x08BA1634u, func_08BA1634, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA1634u, Class_08CC0688_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0688, 0x08B9D958u);
 }
 
-GT_FUNCTION(0x08BA1920u, func_08BA1920, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA1920u, Class_08CC0CB8_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0CB8, 0x08B9E208u);
 }
 
-GT_FUNCTION(0x08BA1A10u, func_08BA1A10, Void, (Game &game, Ptr<Object_08B9B1D4> object, u32 text_08CA02E4, u32 a2)) {
+GT_FUNCTION(0x08BA1A10u, Class_08CC0BA8_construct, Void, (Game &game, Ptr<Object_08B9B1D4> object, u32 text_08CA02E4, u32 a2)) {
     register_object(game, object, text_08CA02E4, a2, methods_08CC0BA8, 0x08B9E208u);
 }
 
-GT_FUNCTION(0x08BA1A74u, func_08BA1A74, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA1A74u, Class_08CC0778_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0778, 0x08B9E208u);
 }
 
-GT_FUNCTION(0x08BA1B64u, func_08BA1B64, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA1B64u, Class_08CC0578_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0578, 0x08B9E208u);
 }
 
-GT_FUNCTION(0x08BA1DE0u, func_08BA1DE0, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA1DE0u, Class_08CC0528_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0528, 0x08B9DB84u);
 }
 
-GT_FUNCTION(0x08BA1ED0u, func_08BA1ED0, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA1ED0u, Class_08CC04D8_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC04D8, 0x08B9DB84u);
 }
 
-GT_FUNCTION(0x08BA1FC0u, func_08BA1FC0, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA1FC0u, Class_08CC0488_construct, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, methods_08CC0488, 0x08B9DB84u);
 }
 

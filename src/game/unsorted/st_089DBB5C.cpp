@@ -58,7 +58,7 @@ GT_FUNCTION(0x089E0080u, mImageFace_enlist_at_end, Word, (Game &game)) {
 // default fields; returns 1.
 GT_FUNCTION(0x089E2210u, mImageFace_construct, Void, (Game &game, Ptr<mImageFace> self)) {
     GT_FRAME(0x10u);
-    func_08A08C20(game, pointer_cast<Object_089E1F4C>(self));
+    mColorFace_construct_2(game, pointer_cast<Object_089E1F4C>(self));
     self->f0 = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
     u32 flags = self->f1B0;
     flags = with_bit_field(flags, 0u, 3u, 3u);
@@ -110,14 +110,14 @@ GT_FUNCTION(0x089E5560u, mIconBox_enlist_at_end, Word, (Game &game)) {
 }
 
 // Returns the word at index a1 of the pointer array chosen by the count at self + 0x180 (entries of 12 bytes at +0x168).
-GT_FUNCTION(0x089E5814u, func_089E5814, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
+GT_FUNCTION(0x089E5814u, get_current_array_element, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     const u32 slot = self->f180;
     const Ptr<u32> array = word(game, self + slot * 12u + 0x168u);
     return array[index];
 }
 
 // Returns the word at index a1 of the pointer array chosen by the count at self + 0x180 (entries of 12 bytes at +0x168).
-GT_FUNCTION(0x089E5A1Cu, func_089E5A1C, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
+GT_FUNCTION(0x089E5A1Cu, get_current_array_element_2, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     const u32 slot = self->f180;
     const Ptr<u32> array = word(game, self + slot * 12u + 0x168u);
     return array[index];

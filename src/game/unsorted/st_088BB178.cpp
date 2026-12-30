@@ -33,7 +33,7 @@ using namespace st_088BB178;
 // Builds a generated record at `out` from `base`+`offset` (two default-100 percentages), `record2` (level byte and a
 // letter byte) and `record3` (+0xC word); `block` holds the gates at +0xE/+0xF, the two 0x089468C0 handles at +0x228/+0x234
 // and the bytes +8/+0xA/+0xB copied to out. Returns base->+0xA (v0) and base->+0xB (v1).
-GT_FUNCTION(0x088BB178u, func_088BB178, Void, (Game &game, Ptr<Object_088BB178> out, Ptr<Object_088B2B4C_2> base, Ptr<Object_088BB178_2> record2, Ptr<Object_088B5534_1> record3, Ptr<Object_088BA628> block, u32 offset)) {
+GT_FUNCTION(0x088BB178u, build_adjusted_parameters, Void, (Game &game, Ptr<Object_088BB178> out, Ptr<Object_088B2B4C_2> base, Ptr<Object_088BB178_2> record2, Ptr<Object_088B5534_1> record3, Ptr<Object_088BA628> block, u32 offset)) {
     GT_FRAME(0x30u);
     const Ptr<Object_088BB178_pair> pair = base + offset;
     u32 first = pair->f0;
@@ -65,9 +65,9 @@ GT_FUNCTION(0x088BB178u, func_088BB178, Void, (Game &game, Ptr<Object_088BB178> 
     out->f97 = percent;
     if (percent != 0u) {
         const float share = static_cast<float>(static_cast<s32>((percent - 1u) & 0xFFu)) / 100.0f;
-        const float scaled_first = func_089468C0(game, address_of(block->f228), share);
+        const float scaled_first = evaluate_curve_by_bisection(game, address_of(block->f228), share);
         first = static_cast<u32>(gt::trunc_word(static_cast<float>(static_cast<s32>(first)) * scaled_first));
-        const float scaled_second = func_089468C0(game, address_of(block->f234), share);
+        const float scaled_second = evaluate_curve_by_bisection(game, address_of(block->f234), share);
         second = static_cast<u32>(gt::trunc_word(static_cast<float>(static_cast<s32>(second)) * scaled_second));
     }
     if (first != 100u) out->f4 = psp_mul(static_cast<float>(static_cast<s32>(first)), scale);
@@ -89,10 +89,10 @@ GT_FUNCTION(0x088BB178u, func_088BB178, Void, (Game &game, Ptr<Object_088BB178> 
 
 // Runs 0x088BAE08(self, record, aux, mode) and 0x088BB3F8(self, list), then, when 0x08949A08(list->+0) is nonzero, scales the
 // float at self+8 by 0.95.
-GT_FUNCTION(0x088BB44Cu, func_088BB44C, Void, (Game &game, Ptr<Object_088BB178> self, Ptr<u8> record, Ptr<Object_088B5534_1> list, Ptr<Object_088BA628> aux, u32 mode)) {
+GT_FUNCTION(0x088BB44Cu, decode_and_adjust_parameters, Void, (Game &game, Ptr<Object_088BB178> self, Ptr<u8> record, Ptr<Object_088B5534_1> list, Ptr<Object_088BA628> aux, u32 mode)) {
     GT_FRAME(0x10u);
-    func_088BAE08(game, pointer_cast<Object_088BAE08>(self), record, aux, mode);
-    func_088BB3F8(game, self, list);
+    decode_record_parameters(game, pointer_cast<Object_088BAE08>(self), record, aux, mode);
+    compute_car_record_ratios(game, self, list);
     if (func_08949A08(game, list->f0) != 0u) {
         self->f8 = psp_mul(self->f8, float_of(0x3F733333u));
     }
@@ -100,14 +100,14 @@ GT_FUNCTION(0x088BB44Cu, func_088BB44C, Void, (Game &game, Ptr<Object_088BB178> 
 
 // Looks up `object` with 0x088BBC40; when found, copies the entry's float at +0x14 (from 0x088BBC70(object, 1)) into
 // `out` if non-null, and returns f0 = the float at word(object+0x24)+0x1C with v0 = that word. Otherwise f0 = 0.
-GT_FUNCTION(0x088BBCF8u, func_088BBCF8, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBC40> object, Ptr<float> out)) {
+GT_FUNCTION(0x088BBCF8u, Class_08CC3288_get_threshold_and_record_value, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBC40> object, Ptr<float> out)) {
     GT_FRAME(0x10u);
-    const u32 found = func_088BBC40(game, object);
+    const u32 found = query_object_with_entry_byte(game, object);
     if (found == 0u) {
         return 0.0f;
     }
     if (out != 0u) {
-        const Ptr<Object_088BBCF8_entry> entry = func_088BBC70(game, object, 1u);
+        const Ptr<Object_088BBCF8_entry> entry = skip_records_repeatedly(game, object, 1u);
         *out = entry->f14;
     }
     const Ptr<Object_088BBC70_inner> holder = object->f24;
@@ -116,13 +116,13 @@ GT_FUNCTION(0x088BBCF8u, func_088BBCF8, Float, (Game &game, Ptr<u32>, Ptr<Object
 
 // Looks up `key` with 0x088BBC40; when found, 0x088BBDB8(key) answers an object and f0 = its float at +0x14,
 // otherwise f0 = 0.
-GT_FUNCTION(0x088BBE0Cu, func_088BBE0C, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBC40> key)) {
+GT_FUNCTION(0x088BBE0Cu, Class_08CC3288_get_next_record_value, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBC40> key)) {
     GT_FRAME(0x10u);
-    const u32 found = func_088BBC40(game, key);
+    const u32 found = query_object_with_entry_byte(game, key);
     if (found == 0u) {
         return 0.0f;
     }
-    const Ptr<Object_088BBE0C_object> object = func_088BBDB8(game, key);
+    const Ptr<Object_088BBE0C_object> object = find_next_unmarked_record(game, key);
     return object->f14;
 }
 

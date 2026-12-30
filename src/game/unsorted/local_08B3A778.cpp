@@ -59,7 +59,7 @@ u32 push_node_fields(Game &game, u32 header, u32 base) {
                            static_cast<s32>(word(game, node + 0x18u)));
         }
     }
-    return func_08B5C078(game, node, header);
+    return ListNode_hook(game, node, header);
 }
 
 u32 push_node_copy(Game &game, u32 header, u32 lo, u32 hi, u32 length, u32 block) {
@@ -76,7 +76,7 @@ u32 push_node_copy(Game &game, u32 header, u32 lo, u32 hi, u32 length, u32 block
                 copy_bytes(game, word(game, node + 0x14u), block, static_cast<s32>(word(game, node + 0x18u)));
         }
     }
-    return func_08B5C078(game, node, header);
+    return ListNode_hook(game, node, header);
 }
 
 void push_piece(Game &game, u32 header, u32 source, u32 lo, u32 hi, u32 mask) {
@@ -153,7 +153,7 @@ void merge_node(Game &game, u32 dest_node, u32 source, u32 h8, u32 h18, u32 h20)
 // 0x08B3A778 (a0 = destination list header, a1 = a node's +8 view): merges a1's range into a0's sorted list while
 // coalescing overlaps, accumulating the split parts in the scratch list at the frame's +8 and merging that into a0 at the
 // end.
-GT_FUNCTION(0x08B3A778u, func_08B3A778, Void, (Game &game, Ptr<Object_089613A8> destination, Ptr<Object_08B3A778_1> entry)) {
+GT_FUNCTION(0x08B3A778u, merge_range_into_list, Void, (Game &game, Ptr<Object_089613A8> destination, Ptr<Object_08B3A778_1> entry)) {
     GT_FRAME(0x90u);
 
     const u32 list_a = frame.at(0x00u);    // the accumulator: copies of the merged ranges (header is its own marker)
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08B3A778u, func_08B3A778, Void, (Game &game, Ptr<Object_089613A8> 
     push_node_fields(game, list_a, entry);
 
     if (destination->f0 == destination) {  // 0x08B3A84C: an empty destination still releases the copy
-        func_08C52288(game, list_a);
+        free_circular_list(game, list_a);
         return;
     }
     put(game, result, result);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08B3A778u, func_08B3A778, Void, (Game &game, Ptr<Object_089613A8> 
 
             // --- 0x08B3B83C: the accumulator advances (`lw v1,0x0(v1)` of the cursor, stored back at 0x30($sp)).
             func_08C52070(game, list_b, temp_b);
-            func_08C52288(game, temp_b);
+            free_circular_list(game, temp_b);
             source = source->f0;
             put(game, cursor_slot, source);
         }
@@ -206,10 +206,10 @@ GT_FUNCTION(0x08B3A778u, func_08B3A778, Void, (Game &game, Ptr<Object_089613A8> 
         func_08C52070(game, list_a, temp_a);
         if (word(game, list_b) != list_b) {
                                             Ptr<Object_089613A8> first = word(game, list_b);
-                                            func_08B5C018(game, result, first, list_b);
+                                            splice_list_range(game, result, first, list_b);
                                         }
-        func_08C52288(game, temp_a);
-        func_08C52288(game, list_b);
+        free_circular_list(game, temp_a);
+        free_circular_list(game, list_b);
 
         // --- 0x08B3B880: the next destination node (`lw v1,0x0(v1)` of 0x34($sp), compared with the header).
         dest_node = dest_node->f0.f0;
@@ -219,8 +219,8 @@ GT_FUNCTION(0x08B3A778u, func_08B3A778, Void, (Game &game, Ptr<Object_089613A8> 
 
     // --- 0x08B3B894: hand the result back and release the scratch lists.
     func_08C52070(game, destination, result);
-    func_08C52288(game, result);
-    func_08C52288(game, list_a);
+    free_circular_list(game, result);
+    free_circular_list(game, list_a);
 }
 
 } // namespace gt::game

@@ -52,7 +52,7 @@ void owner_release_b(Game &game, u32 self, u32 vtable) {
                 put(game, object + 0x38u, 0u);
             }
             const u32 flag = u8_at(game, object + 0x30u);
-            if (flag != 0u) func_08B34C1C(game, object);
+            if (flag != 0u) pulse_first_waiter(game, object);
         }
         RecursiveLock_release(game, object);
         if (first != 0u) {

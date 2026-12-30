@@ -80,14 +80,14 @@ u64 script_native(Game &game, const NativeShape &shape, u32 context, u32 input, 
         return pair(word(game, slot_value), word(game, slot_other));
     }
 
-    func_08B64C80(game, object + 0x6Cu);
+    get_entry_for_locale_id(game, object + 0x6Cu);
     const u32 descriptor = word(game, entry + 8u);
     for (u32 i = 0u; i < shape.count; ++i) put(game, table + 4u * i, word(game, descriptor + shape.first_table + 4u * i));
     put(game, frame.at(0x18u), input_byte);
     put(game, frame.at(0x14u), input_stream);
     put(game, frame.at(0x10u), limit_byte);
     put(game, frame.at(0x0Cu), limit_stream);
-    const u64 parsed = func_08C5C4B4(game, context, frame.at(0x14u), frame.at(0x0Cu), frame.at(0u), table, shape.count, object, flags);
+    const u64 parsed = match_input_name(game, context, frame.at(0x14u), frame.at(0x0Cu), frame.at(0u), table, shape.count, object, flags);
     u32 stream = static_cast<u32>(parsed);
     const u32 parsed_byte = static_cast<u32>(parsed >> 32);
     const u32 flags_now = word(game, flags);

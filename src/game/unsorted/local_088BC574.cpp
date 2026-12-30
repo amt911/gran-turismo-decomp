@@ -18,7 +18,7 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x088BC574u, func_088BC574, Void, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Object_088BC574_1> from, Ptr<Object_088BC574_2> out, float scale)) {
+GT_FUNCTION(0x088BC574u, apply_lateral_steering_offset, Void, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Object_088BC574_1> from, Ptr<Object_088BC574_2> out, float scale)) {
     GT_FRAME(0x40u);
     const Ptr<Object_088BB57C> state = self->f24;
     const u32 mode = state->f10;
@@ -27,10 +27,10 @@ GT_FUNCTION(0x088BC574u, func_088BC574, Void, (Game &game, Ptr<Object_088BBA00_1
     float source_first = source->f20;
     float source_second = source->f24;
     const bool narrow = source_first < source_second;
-    const float turn = func_088BB63C(game, state, narrow ? -0.5f : -1.0f, narrow ? 1.0f : 0.5f);
+    const float turn = lerp_by_second_random_value(game, state, narrow ? -0.5f : -1.0f, narrow ? 1.0f : 0.5f);
     const float scaled_turn = hot::psp_mul(turn, scale);
     const float limit_low = state->f98 - 5.0f;
-    const float bounded = func_088BB63C(game, state, -30.0f, 30.0f);
+    const float bounded = lerp_by_second_random_value(game, state, -30.0f, 30.0f);
     const s32 index = trunc_w_s(bounded) + 0x78;
     const float step_gain = float_at(game, self->f4.f4 + 0x4F4u);
     const float limit = state->f9C;

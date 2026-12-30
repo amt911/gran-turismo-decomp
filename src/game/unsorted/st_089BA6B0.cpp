@@ -28,7 +28,7 @@ using namespace structured;
 
 // Links `node` (a1) into the list headed by object+0x44 (a0): node->next = old head, old head->prev = node when non-null,
 // head = node. v0 = the old head.
-GT_FUNCTION(0x089BA6B0u, func_089BA6B0, Word, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_089B8804> node)) {
+GT_FUNCTION(0x089BA6B0u, push_node_to_front, Word, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_089B8804> node)) {
     const Ptr<Object_089B8804> head = object->f44;
     node->f18 = head;
     if (head != 0u) head->f14 = node;
@@ -51,12 +51,12 @@ GT_FUNCTION(0x089BAF28u, func_089BAF28, Word, (Game &game, Ptr<Object_08808D54> 
 // Maintains a map (a2) of nodes keyed by the text the model at self+0x3C names (a0 self, a1 context, a2 map, a3 list):
 // with the list empty it inserts or replaces the model's entry; otherwise it compares the head's text against the literal
 // and, when equal, calls the model's virtual +0x100 and appends a new node to the list.
-GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> self, u32 context, Ptr<Object_089BA6E8_2> map, Ptr<Object_089BC7E4_3> list)) {
+GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr<Object_08808D54> self, u32 context, Ptr<Object_089BA6E8_2> map, Ptr<Object_089BC7E4_3> list)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
-    func_08A7F3D0(game, self, context, map, pointer_cast<Object_08A76E94_3>(list));
+    hModule_dispatch_head_node_insert(game, self, context, map, pointer_cast<Object_08A76E94_3>(list));
     const Ptr<Object_089BC7E4_first> first = list->f0;
     if (first == list) {
         Ptr<Object_089BC7E4_model> model = self->f3C;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_089BC7E4_first> position = list->f0;
     const u32 node = allocate_memory(game, 0x0Cu, 4u);
     if (node + 8u != 0u) String_copy(game, node + 8u, &added);
-    func_08B5C078(game, node, address_of(position->f0));
+    ListNode_hook(game, node, address_of(position->f0));
     const u32 added_string = added;
     const u32 added_block = added_string - 0xCu;
     if (added_block == &g_08D74FD0) return;
@@ -151,7 +151,7 @@ GT_FUNCTION(0x089BE7E4u, mNode_fill_class, Word, (Game &game)) {
 // Stores value (a1) at object+0x2A8 and tail-calls 0x08B7BB6C(object+0x268, a2).
 GT_FUNCTION(0x089BE874u, func_089BE874, Void, (Game &game, Ptr<Object_089BE874> object, u32 value, u32 next)) {
     object->f2A8 = value;
-    func_08B7BB6C(game, object + 0x268u, next);
+    libc_strcpy(game, object + 0x268u, next);
 }
 
 // Tail call 0x089BE978(1, 0xFFFF).

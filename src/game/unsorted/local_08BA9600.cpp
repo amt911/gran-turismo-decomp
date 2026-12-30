@@ -49,7 +49,7 @@ GT_FUNCTION(0x08BA9600u, func_08BA9600, Void, (Game &game, Ptr<Object_08BA8D90_1
 
 // Inserts into the stream table at slot 0x24: builds a small key at frame[0], finds the object's stream state,
 // calls the virtual insert method, and on success updates the state flags. Arguments are the object and a value.
-GT_FUNCTION(0x08C57A68u, func_08C57A68, Word, (Game &game, Ptr<Object_08C57A68> self, u32 argument)) {
+GT_FUNCTION(0x08C57A68u, extract_number_from_stream, Word, (Game &game, Ptr<Object_08C57A68> self, u32 argument)) {
     Frame frame(game, 0x40u);
     func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(self), 0u);
     if (u8_at(game, frame.at(0u)) == 0u) return self;
@@ -59,13 +59,13 @@ GT_FUNCTION(0x08C57A68u, func_08C57A68, Word, (Game &game, Ptr<Object_08C57A68> 
     const Ptr<Object_08C57A68_object> object = base->f84;
     if (object == 0u) {
         func_08B5A9FC(game);
-        func_08B62198(game, 0u);
+        begin_catch(game, 0u);
         const Ptr<Object_08C57A68_state> state = self + word(game, self->f0 - 0xCu);
         const u32 flags = state->f14 | 1u;
         const u32 low = state->f10 & 1u;
         state->f14 = flags;
         if (low == 0u) {
-            func_08B62260(game);
+            end_catch(game);
             const u32 flag = word(game, frame.at(4u));
             if (flag == 0u) return self;
             const Ptr<Object_08C57A68_adjusted> adjusted = self + word(game, self->f0 - 0xCu);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08C57A68u, func_08C57A68, Word, (Game &game, Ptr<Object_08C57A68> 
             return self;
         }
         func_08B6250C(game);
-        func_08B62260(game);
+        end_catch(game);
         return static_cast<u32>(func_08B75710(game, state));
     }
     put(game, frame.at(0x18u), base->f78);

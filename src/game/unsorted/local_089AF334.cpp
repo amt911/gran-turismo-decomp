@@ -34,7 +34,7 @@ using namespace structured;
 
 // When the object's +0xC0 source is nonzero, compares the string at the pointer argument with four literals and updates
 // the pair at +0xF0/+0xF4 (toggling byte +0xFB) when it changed.
-GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_089AF334_1> string_pointer)) {
+GT_FUNCTION(0x089AF334u, set_corner_by_name, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_089AF334_1> string_pointer)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_089DFAAC_1, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, Ptr<Object_08809BB0_1
 
 // Mode 1 with value 0xFFFF registers two callback sets and eight entries, returning the last registration call's result;
 // other modes/values return 1 or 0xFFFF.
-GT_FUNCTION(0x089D7300u, func_089D7300, Word, (Game &game, u32 mode, u32 value)) {
+GT_FUNCTION(0x089D7300u, initialize_static_tables_3, Word, (Game &game, u32 mode, u32 value)) {
     if (mode != 1u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0x50u);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A0D214u, mBox_enlist_class, Word, (Game &game, u32 mode, u32 val
 
 // Walks the list (two virtual dispatch modes) and forwards each item's values to the list's virtual methods; releases
 // temporaries with the holder destroy call.
-GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, Ptr<Object_08A77D80> list, Ptr<Object_08A77D80_1> item_pointer)) {
+GT_FUNCTION(0x08A77D80u, hObject_assign_elements_from, Word, (Game &game, Ptr<Object_08A77D80> list, Ptr<Object_08A77D80_1> item_pointer)) {
     GT_FRAME(0x50u);
     const auto require = [&](u32 pointer, u32 message) {
         if (pointer == 0u) gt_core_null_object_check(game);

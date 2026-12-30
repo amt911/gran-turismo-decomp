@@ -16,7 +16,7 @@ using namespace structured;
 
 // Heap push (sift up) of (float key, signed tag) pairs: from index `hole` towards `top`, parents smaller than *value move
 // down, then *value is stored. Arguments: base, hole, top, value.
-GT_FUNCTION(0x08B92790u, func_08B92790, Void, (Game &game, Ptr<Object_08B92790> base, s32 hole, s32 top, Ptr<Object_08B92790_3> source)) {
+GT_FUNCTION(0x08B92790u, sift_up_heap, Void, (Game &game, Ptr<Object_08B92790> base, s32 hole, s32 top, Ptr<Object_08B92790_3> source)) {
     const u32 below = static_cast<u32>(hole) - 1u;
     const u32 rounded = below + (below >> 31);
     s32 parent = signed_of(rounded) >> 1;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B92790u, func_08B92790, Void, (Game &game, Ptr<Object_08B92790> 
 
 // Heap adjust of (float key, signed tag) pairs: the hole at index `start` sinks through the larger children of the `length`
 // entries, then 0x08B92790 pushes *value up from there. Arguments: base, start, length, value.
-GT_FUNCTION(0x08B92850u, func_08B92850, Void, (Game &game, Ptr<Object_08B92790> base, u32 start, s32 length, Ptr<Object_08B92850_3> source)) {
+GT_FUNCTION(0x08B92850u, adjust_float_tag_heap, Void, (Game &game, Ptr<Object_08B92790> base, u32 start, s32 length, Ptr<Object_08B92850_3> source)) {
     GT_FRAME(0x20u);
     const u32 value_tag = source->f4;
     const float value_key = source->f0;
@@ -87,16 +87,16 @@ GT_FUNCTION(0x08B92850u, func_08B92850, Void, (Game &game, Ptr<Object_08B92790> 
         bits(base[hole].f0) = moved_key;
         hole = last;
     }
-    func_08B92790(game, base, hole, start, frame.at(0u));
+    sift_up_heap(game, base, hole, start, frame.at(0u));
 }
 
 // Partial sort of (float key, signed tag) pairs: makes a heap of [first, middle), lets every smaller pair of [middle, last)
 // replace the top, then tail calls 0x08B92DB0 on the heap. Arguments: first, middle, last.
-GT_FUNCTION(0x08B92E58u, func_08B92E58, Void, (Game &game, Ptr<Object_08B929A0> first, Ptr<Object_08B929A0_1> middle, Ptr<Object_08B929A0_1> last)) {
+GT_FUNCTION(0x08B92E58u, partial_sort_float_tag_pairs, Void, (Game &game, Ptr<Object_08B929A0> first, Ptr<Object_08B929A0_1> middle, Ptr<Object_08B929A0_1> last)) {
     {
         GT_FRAME(0x30u);
         GT_LOCAL(Object_08B92850_3, local_0, 0u);
-        func_08B929A0(game, first, middle);
+        make_heap(game, first, middle);
         if (middle < last) {
             const u32 count = static_cast<u32>(signed_of(middle - first) >> 3);
             for (Ptr<Object_08B929A0_1> cursor = middle; cursor < last; ++cursor) {
@@ -111,17 +111,17 @@ GT_FUNCTION(0x08B92E58u, func_08B92E58, Void, (Game &game, Ptr<Object_08B929A0> 
                 const u32 top_high = first->f4;
                 bits(cursor->f0) = top_low;
                 cursor->f4 = top_high;
-                func_08B92850(game, pointer_cast<Object_08B92790>(first), 0u, count, &local_0);
+                adjust_float_tag_heap(game, pointer_cast<Object_08B92790>(first), 0u, count, &local_0);
             }
         }
     }
       // the failed `cursor < last` test
-    func_08B92DB0(game, first, middle);
+    sort_float_tag_heap(game, first, middle);
 }
 
 // Copy-on-write string (length, capacity, references before the characters): resizes the gap of `old_count` characters at
 // `position` to `new_count`, in a new block if it does not fit or is shared. Returns the new end of the characters.
-GT_FUNCTION(0x08B943A0u, func_08B943A0, Void, (Game &game, Ptr<Object_08B943A0> self, u32 position, u32 old_count, u32 new_count)) {
+GT_FUNCTION(0x08B943A0u, resize_string_gap, Void, (Game &game, Ptr<Object_08B943A0> self, u32 position, u32 old_count, u32 new_count)) {
     GT_FRAME(0x30u);
     Ptr<Object_0880D054_2> data = self->f0;
     const u32 length = word(game, data - 0xCu);

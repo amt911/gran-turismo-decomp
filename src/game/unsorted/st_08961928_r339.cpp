@@ -79,7 +79,7 @@ using namespace st_08961928_r339;
 // Builds a 0x6C-byte node (class 0x08CC68D0) from the four-word record at `source`, wires it into the control block of
 // `holder`, registers a 0x14-byte counted wrapper around it, then releases the temporary holders. a0 = source, a1..a3 = three
 // words, t0 = holder pointer, t1 = a word, t2 = pair of body and control block.
-GT_FUNCTION(0x08961928u, func_08961928, Void, (Game &game, Ptr<Object_088D8B20_1> source, u32 arg1, u32 arg2, u32 arg3, Ptr<Object_0889C2C0_5> holder, u32 arg5, Ptr<Object_08961928_6> pair)) {
+GT_FUNCTION(0x08961928u, create_and_step_load_task, Void, (Game &game, Ptr<Object_088D8B20_1> source, u32 arg1, u32 arg2, u32 arg3, Ptr<Object_0889C2C0_5> holder, u32 arg5, Ptr<Object_08961928_6> pair)) {
     const u32 body = pair->f4;
     const u32 block = pair->f0;
     GT_FRAME(0x40u);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08961928u, func_08961928, Void, (Game &game, Ptr<Object_088D8B20_1
                                       {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x34u}});
     retain_block(game, body);
     const Ptr<Object_08BE0828_2> self = static_cast<u32>(operator_new(game, 0x6Cu));
-    func_08AC0640(game, pointer_cast<Object_08AC0640>(self));
+    Class_08CC3000_construct_2(game, pointer_cast<Object_08AC0640>(self));
     self->f30 = 0x08BE27C4u;
     self->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
     self->f38 = block;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08961928u, func_08961928, Void, (Game &game, Ptr<Object_088D8B20_1
     const Ptr<Object_088D8B20_previous> fourth_source = source->fC.f0;
     self->f4C = fourth_source;
     retain_block(game, fourth_source);
-    func_08B93CD8(game, address_of(self->f50), arg1, frame.at(0u));
+    String_construct_characters(game, address_of(self->f50), arg1, frame.at(0u));
     self->f54 = arg2;
     self->f58 = arg3;
     self->f5C = arg5;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08961928u, func_08961928, Void, (Game &game, Ptr<Object_088D8B20_1
     if (local_8 == 0u) call_virtual(game, self, 4u, {self});
     drop_control_reference_r339(game.rt, game.ctx, control, true, self);
     func_08BE0828(game, address_of(local_8), self + 0x20u, self);
-    func_08BE27C4(game, word(game, frame.at(4u)));
+    Class_08C8B3B8_step_load_task(game, word(game, frame.at(4u)));
     release_block(game, local_8);
     drop_control_reference_r339(game.rt, game.ctx, control, false, 0u);
     release_block(game, body);

@@ -47,7 +47,7 @@ u32 current_entry_024(Game &game, u32 table) {
 
 // If the object or its current entry at +0x14 is busy, calls 0x08AF7CB8. Otherwise passes to 0x08AF7C8C up to four square
 // slices of the buffer (the object's, or the one of the entry at +0xC), or four empty ones when there is nothing to show.
-GT_FUNCTION(0x088738FCu, func_088738FC, Word, (Game &game, Ptr<Object_088738FC> self)) {
+GT_FUNCTION(0x088738FCu, update_sprite_slices, Word, (Game &game, Ptr<Object_088738FC> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -84,13 +84,13 @@ GT_FUNCTION(0x088738FCu, func_088738FC, Word, (Game &game, Ptr<Object_088738FC> 
             if (index >= count) break;
             const s32 area = signed_of(size * row);
             row += size;
-            func_08AF7C8C(game, static_cast<u32>(index), buffer + static_cast<u32>(area / 2), size, size, 8u);
+            set_sprite_entry(game, static_cast<u32>(index), buffer + static_cast<u32>(area / 2), size, size, 8u);
         }
         return 0u;
     }
     u32 last = 0u;
     for (u32 index = 0u; index < 4u; ++index) {
-        last = func_08AF7C8C(game, index, 0u, 0u, 0u, 8u);
+        last = set_sprite_entry(game, index, 0u, 0u, 0u, 8u);
     }
     return last;
 }

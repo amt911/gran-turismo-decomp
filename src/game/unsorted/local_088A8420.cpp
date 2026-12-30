@@ -29,7 +29,7 @@ namespace gt::game {
 using namespace structured;
 
 // Releases the loaded model's buffers, slot and +0x8; returns 0 when nothing is loaded.
-GT_FUNCTION(0x088A8420u, func_088A8420, Word, (Game &game, Ptr<Object_088A8420> self)) {
+GT_FUNCTION(0x088A8420u, release_loaded_model, Word, (Game &game, Ptr<Object_088A8420> self)) {
     if (self->f8 == 0u) return 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
@@ -57,8 +57,8 @@ GT_FUNCTION(0x088A8420u, func_088A8420, Word, (Game &game, Ptr<Object_088A8420> 
     return static_cast<u32>(slot);
 }
 
-// Releases the string at +0x78, sets the vtables +0 and +0x38, then calls func_08A101F8(self).
-GT_FUNCTION(0x089D8D30u, func_089D8D30, Word, (Game &game, Ptr<mInterpolator> self)) {
+// Releases the string at +0x78, sets the vtables +0 and +0x38, then calls mActor_destroy_2(self).
+GT_FUNCTION(0x089D8D30u, mInterpolator_destroy_2, Word, (Game &game, Ptr<mInterpolator> self)) {
     const u32 text = self->f78;
     self->f0 = methods_08CBCDE0;
     self->f38 = methods_08CBCFCC;
@@ -66,11 +66,11 @@ GT_FUNCTION(0x089D8D30u, func_089D8D30, Word, (Game &game, Ptr<mInterpolator> se
     const u32 rep = text - 12u;
     if (rep != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
         String_free_block(game, rep);
-    return func_08A101F8(game, pointer_cast<mActor>(self));
+    return mActor_destroy_2(game, pointer_cast<mActor>(self));
 }
 
 // Initializes the header fields of self and constructs two 16-byte entries at +4 and +0x14.
-GT_FUNCTION(0x08AD7D5Cu, func_08AD7D5C, Word, (Game &game, Ptr<Object_08AD7CC0> self)) {
+GT_FUNCTION(0x08AD7D5Cu, Class_08CD6FC8_construct_2, Word, (Game &game, Ptr<Object_08AD7CC0> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD6FC8;
     self->f2C = 0xC8u;
@@ -90,10 +90,10 @@ GT_FUNCTION(0x08AD7D5Cu, func_08AD7D5C, Word, (Game &game, Ptr<Object_08AD7CC0> 
     return result;
 }
 
-// Calls func_08B0CDC8(self), then initializes the object's vtable and fields; returns 0x08D4F8A8.
-GT_FUNCTION(0x08B15C30u, func_08B15C30, Word, (Game &game, Ptr<Object_08B15934> self)) {
+// Calls Class_08CD7B68_construct_3(self), then initializes the object's vtable and fields; returns 0x08D4F8A8.
+GT_FUNCTION(0x08B15C30u, Class_08CD9070_construct_3, Word, (Game &game, Ptr<Object_08B15934> self)) {
     GT_FRAME(0x10u);
-    func_08B0CDC8(game, pointer_cast<Object_08B0C23C>(self));
+    Class_08CD7B68_construct_3(game, pointer_cast<Object_08B0C23C>(self));
     self->f18 = 0x08B15FC0u;
     self->f0 = methods_08CD9070;
     self->f34 = &g_08D4F8A8;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08B15C30u, func_08B15C30, Word, (Game &game, Ptr<Object_08B15934> 
 }
 
 // Moves a reference from *source_slot into *out, releasing the previous reference through its vtable.
-GT_FUNCTION(0x08BC1240u, func_08BC1240, Word, (Game &game, u32, Ptr<Object_08BC1240_1> out, Ptr<Object_08BC1240_2> source_slot)) {
+GT_FUNCTION(0x08BC1240u, Class_08CC4EA8_assign_cloned_reference_2, Word, (Game &game, u32, Ptr<Object_08BC1240_1> out, Ptr<Object_08BC1240_2> source_slot)) {
     const u32 source = source_slot->f0;
     GT_FRAME(0x10u);
     u32 value = 0u;

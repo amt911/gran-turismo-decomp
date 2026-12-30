@@ -49,31 +49,31 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08ADC764;
 
-// Creates a pool object from (kind, id, key, owner, flags, node): resolves its node record (func_08ADC348 when none is
+// Creates a pool object from (kind, id, key, owner, flags, node): resolves its node record (find_attribute_data when none is
 // given), the size index and selector, checks the duplicate limit, takes a free node from the pool family, fills it
 // in, links it into 0x08D40678 and returns the node's block size; -1 when the pool has none, -2 for an invalid kind
-// (func_08ADC1CC says so) and -3 over the duplicate limit.
-GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32 key, u32 owner, u32 flags, Ptr<u8> node_arg)) {
+// (try_add_record_reference says so) and -3 over the duplicate limit.
+GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id, u32 key, u32 owner, u32 flags, Ptr<u8> node_arg)) {
     constexpr u32 kPool = &g_08D40674;
     GT_FRAME(0x60u);
     // The owner lives in its stack slot and is read from there each time: a callee may overwrite it.
     const u32 owner_slot = frame.at(0x20u);
     put(game, owner_slot, owner);
     if ((kind - 3u) >= 2u) {
-        if (func_08ADC1CC(game, id) == 0u) {
+        if (try_add_record_reference(game, id) == 0u) {
             if ((g_08CDFB3C->f0 & 1u) != 0u) {
-                func_08AD83B8(game, g_08CDFB40->f0, text_08C90FE4, 0x316u, text_08C9106C, id);
+                log_formatted_message(game, g_08CDFB40->f0, text_08C90FE4, 0x316u, text_08C9106C, id);
             }
             return 0xFFFFFFFEu;
         }
     }
-    if (node_arg == 0u) node_arg = func_08ADC348(game, id, kind, key, word(game, owner_slot));
-    func_08ADD8D8(game, id, node_arg, frame.at(0u));
+    if (node_arg == 0u) node_arg = find_attribute_data(game, id, kind, key, word(game, owner_slot));
+    decode_named_entry_strings(game, id, node_arg, frame.at(0u));
     s32 index = signed_of((flags >> 16) & 0xFFu) - 1;
     if (index < 0) {
         bool resolved = false;
         if (signed_of(id) >= 0) {
-            index = signed_of(func_08ADCD54(game, id));
+            index = signed_of(get_record_halfword_2(game, id));
             resolved = index >= 0;
         }
         if (!resolved && (word(game, frame.at(0u)) & 2u) != 0u) index = signed_of(word(game, frame.at(8u)));
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32
     }
     const u32 selector = (info & 8u) != 0u ? word(game, frame.at(0x10u)) : 0u;
     if ((info & 4u) != 0u) {
-        func_08AEB808(game);
+        call_enter_hook(game);
         u32 count = 0u;
         if (signed_of(selector) >= 0x80) {
             for (Ptr<Object_08ADEBA0_walk> walk = live_node_r2115(game, g_08D4067C); walk != 0u;
@@ -104,14 +104,14 @@ GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32
                     ++count;
             }
         }
-        func_08AEB82C(game);
+        call_leave_hook(game);
         put(game, frame.at(0x24u), 0xFFFFFFFDu);
         if (signed_of(count) >= s32_at(game, frame.at(0xCu))) {
-            if (signed_of(id) >= 0) func_08ADC230(game, id);
+            if (signed_of(id) >= 0) release_record_reference(game, id);
             return word(game, frame.at(0x24u));
         }
     }
-    func_08AEB808(game);
+    call_enter_hook(game);
     const Ptr<Object_08ADEBA0_limits> limits = kPool + 0x134u + index_value * 8u;
     const u32 low = limits->f0;
     const u32 high = limits->f4;
@@ -129,13 +129,13 @@ GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32
             }
         }
     }
-    func_08AEB82C(game);
+    call_leave_hook(game);
     if (found == 0u) {
         if ((g_08CDFB3C->f0 & 2u) != 0u) {
-            func_08AD83B8(game, g_08CDFB44, text_08C90FE4, 0x39Du, text_08C9104C, id, key, word(game, owner_slot));
+            log_formatted_message(game, g_08CDFB44, text_08C90FE4, 0x39Du, text_08C9104C, id, key, word(game, owner_slot));
         }
         put(game, frame.at(0x24u), 0xFFFFFFFFu);
-        if (signed_of(id) >= 0) func_08ADC230(game, id);
+        if (signed_of(id) >= 0) release_record_reference(game, id);
         return word(game, frame.at(0x24u));
     }
     found->fC = 1u;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32
         found->f8A[i].f0 = 0u;
         found->f8A[i].f1 = 0u;
     }
-    const Ptr<u16> ids = signed_of(id) >= 0 ? Ptr<u16>(func_08ADBD58(game, id)) : nullptr;
+    const Ptr<u16> ids = signed_of(id) >= 0 ? Ptr<u16>(get_record_slot_values(game, id)) : nullptr;
     for (u32 i = 0u; i != 4u; ++i) {
         found->fA8[i] = ids != 0u ? u32(ids[i]) : 0xFFFFu;
     }
@@ -184,23 +184,23 @@ GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32
     found->fEC = 0u;
     found->fF0 = 0.0f;
     if ((found->f8A[0u].f1 & 1u) != 1u) {
-        func_08AEB808(game);
+        call_enter_hook(game);
         found->f8A[0u].f0 = u8(found->f8A[0u].f0) | 1u;
         found->f8A[0u].f1 |= 1u;
-        func_08AEB82C(game);
+        call_leave_hook(game);
     }
     if (word(game, kPool + 0x2B4u) != 0u && signed_of(id) >= 0) {
         const Ptr<u8> sub = found->f94;
         if (sub == 0u || s8(*sub) == 0) {
             found->f28 = 0x80u;
         } else {
-            found->f28 = func_08ADD800(game, id, sub);
+            found->f28 = find_byte_value_by_name(game, id, sub);
         }
     } else {
         found->f28 = 0x80u;
     }
     func_08ADDF88(game, found, 1u);
-    func_08AEB808(game);
+    call_enter_hook(game);
     unlink_node_r2115(game, found);
     // link at the front of the list at 0x08D40678
     {
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32
         found->f0 = head;
         found->f4->f0 = found;
     }
-    func_08AEB82C(game);
+    call_leave_hook(game);
     return found->f8;
 }
 

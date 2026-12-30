@@ -32,7 +32,7 @@ static void close_voices(Game &game) {
                     platform::delete_semaphore(game, word(game, record + 0x18u));
             }
         }
-        func_08AD85C8(game, word(game, kBlock + 0x478u));
+        call_hook_if_non_null(game, word(game, kBlock + 0x478u));
     }
     if (s32_at(game, kBlock + 0x474u) >= 0) platform::delete_semaphore(game, word(game, kBlock + 0x474u));
 }
@@ -41,7 +41,7 @@ static void close_voices(Game &game) {
 
 // Opens a session (count, first, second), allocates `count` 0x60B0-byte voice records at 0x08D41AD0 + 0x478 and, for each,
 // creates its two semaphores and its worker thread (0x08AED0AC) and starts it. Sets +0x464 to 1 and returns 1, or 0 on failure.
-GT_FUNCTION(0x08AEC8C0u, func_08AEC8C0, Word, (Game &game, u32 count, u32 first, u32 second)) {
+GT_FUNCTION(0x08AEC8C0u, open_voices, Word, (Game &game, u32 count, u32 first, u32 second)) {
     constexpr u32 kBlock = &g_08D41AD0;
     constexpr u32 kRecordSize = 0x60B0u;
     GT_FRAME(0x40u);
@@ -50,16 +50,16 @@ GT_FUNCTION(0x08AEC8C0u, func_08AEC8C0, Word, (Game &game, u32 count, u32 first,
         const s32 opened = platform::atrac_reinit(game, first, second);
         if (opened < 0) {
             if ((g_08CDFB3C->f0 & 1u) != 0u)
-                func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0x704u, text_08C92228, opened, first, second);
+                log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0x704u, text_08C92228, opened, first, second);
             close_voices(game);
             return 0u;
         }
-        if ((g_08CDFB3C->f0 & 4u) != 0u) func_08AD8464(game, text_08C9210C, first, second);
+        if ((g_08CDFB3C->f0 & 4u) != 0u) print_formatted_message(game, text_08C9210C, first, second);
     }
     put(game, kBlock + 0x480u, first);
     put(game, kBlock + 0x484u, second);
     put(game, kBlock + 0x47Cu, count);
-    const u32 table = func_08AD84B4(game, count * kRecordSize, 1u);
+    const u32 table = allocate_aligned_block_2(game, count * kRecordSize, 1u);
     put(game, kBlock + 0x478u, table);
     if (table == 0u) {
         close_voices(game);
@@ -69,14 +69,14 @@ GT_FUNCTION(0x08AEC8C0u, func_08AEC8C0, Word, (Game &game, u32 count, u32 first,
     put(game, kBlock + 0x474u, block_sema);
     if (block_sema < 0) {
         if ((g_08CDFB3C->f0 & 1u) != 0u)
-            func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0x71Du, text_08C92208);
+            log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0x71Du, text_08C92208);
         close_voices(game);
         return 0u;
     }
     const u32 slot = frame.at(0u);
     // Logs the failure of one voice, releases what it had created and closes the session.
     const auto fail = [&](bool logged, u32 line, u32 message) {
-        if (logged) func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, line, message);
+        if (logged) log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, line, message);
         if (s32_at(game, word(game, slot) + 0x14u) >= 0)
             platform::delete_thread(game, word(game, word(game, slot) + 0x14u));
         if (s32_at(game, word(game, slot) + 0x1Cu) >= 0)

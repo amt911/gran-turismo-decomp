@@ -41,7 +41,7 @@ void assign_records(Game &game, u32 list, u32 begin, u32 end, u32 destination) {
 
 // Builds a new 0x34-byte node from the object's member at +8, copies the two record lists of it (at +0x24 and +0x18) into the
 // target's arrays, and registers a derived 0x1C-byte holder with the target.
-GT_FUNCTION(0x08C23B9Cu, func_08C23B9C, Word, (Game &game, Ptr<Object_08A61EDC> self, Ptr<Object_08A61584> target)) {
+GT_FUNCTION(0x08C23B9Cu, Class_08CD2EF8_make_method_object, Word, (Game &game, Ptr<Object_08A61EDC> self, Ptr<Object_08A61584> target)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

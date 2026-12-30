@@ -106,11 +106,11 @@ void pool_setup(Game &game) {
 
 u32 return_to_class(Game &game, u32 key, u32 item, u32 key_slot) {
     u32 result = 0u;
-    const u32 context = func_08BB1F48(game); result = context;
+    const u32 context = get_size_class_pools(game); result = context;
     put(game, key_slot, key);
     u32 record = word(game, context + 0x34u);
     if (record == 0u || word(game, record + 0x10u) != key) {
-        const u32 found = func_08BB1D0C(game, word(game, context + 0x24u), word(game, context + 0x28u), key_slot, 0x08BB1B40u); result = found;
+        const u32 found = find_upper_bound(game, word(game, context + 0x24u), word(game, context + 0x28u), key_slot, 0x08BB1B40u); result = found;
         record = word(game, found);
         put(game, context + 0x34u, record);
     }
@@ -129,7 +129,7 @@ u32 return_to_class(Game &game, u32 key, u32 item, u32 key_slot) {
 // against 0x08C9C948) whose func_08844634 result is kept; record->+4's virtual slot 0x3C goes to a byte at frame +0x18 while
 // hArray_holder_from(temp1, record + 8) builds a value object; its +0x14 table gives three floats (virtual slot 0x54 of entries
 // 0..2, each checked) to frame +0xC / +0x10 / +0x14; hArray_holder_from(temp2, record + 0xC) and the same four slot-0x54 floats
-// of temp2's table go to frame +0x1C..+0x28; func_08893D4C(kept, record->+0's slot 0x3C, frame + 0xC) takes them. Both
+// of temp2's table go to frame +0x1C..+0x28; set_element_at(kept, record->+0's slot 0x3C, frame + 0xC) takes them. Both
 // value objects are destroyed.
 GT_FUNCTION(0x08844924u, MGadgetCondition_setUnit, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08844924_3> record)) {
     GT_FRAME(0x60u);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08844924u, MGadgetCondition_setUnit, Void, (Game &game, u32, u32 a
     }
     const u32 selector = checked(game, record->f0, text_08C9C908);
     const u32 slot = call_virtual(game, selector, 0x3Cu, {selector}).v0;
-    func_08893D4C(game, kept, slot, floats);
+    set_element_at(game, kept, slot, floats);
     gt_core_holder_destroy(game, &third);
     gt_core_holder_destroy(game, &second);
 }
@@ -227,14 +227,14 @@ GT_FUNCTION(0x08845CB0u, mGameCondition_achieve_condition, Word, (Game &game, u3
     return gt_core_holder_destroy(game, &temp10);
 }
 
-// func_08A993B4(self, list, a2, holder): holder->+0's virtual slot 0x78 decides (objects checked against 0x08CB2328).
+// concatenate_or_append(self, list, a2, holder): holder->+0's virtual slot 0x78 decides (objects checked against 0x08CB2328).
 // Non-zero: n = self's slot 0x7C and m = holder->+0's slot 0x7C; ArrayObject_make(temp, n + m) sizes the list value (assigned to
 // `list`, temp destroyed); for each i < n the list->+0 object's slot 0x88(obj, i, temp') runs with temp' built by
 // self's slot 0x84(temp', self, i), temp' destroyed; then for each i < m (when m was non-zero) the same with the holder
 // object building (slot 0x84(temp', holder obj, i)) and the list object's slot 0x88(obj, n + i, temp'). Zero: n =
 // self's slot 0x7C, ArrayObject_make(temp, n + 1) sizes the list, the first loop runs over n, and the list object's slot
 // 0x88(obj, n, holder) ends it.
-GT_FUNCTION(0x08A993B4u, func_08A993B4, Word, (Game &game, u32 self, Ptr<Object_08A993B4_1> list, u32, Ptr<Object_08A993B4_3> holder)) {
+GT_FUNCTION(0x08A993B4u, concatenate_or_append, Word, (Game &game, u32 self, Ptr<Object_08A993B4_1> list, u32, Ptr<Object_08A993B4_3> holder)) {
     constexpr u32 message = text_08CB2328;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_20, 0x20u);
@@ -300,7 +300,7 @@ GT_FUNCTION(0x08A993B4u, func_08A993B4, Word, (Game &game, u32 self, Ptr<Object_
 
 // func_08BB2CFC(tree, node): the recursive teardown of a binary tree's nodes: the right subtree (node->+0xC) first by
 // recursion, then the payload node->+0x10 (use count at +0x10 lowered; on zero its chain word +0xC goes back to the size
-// class 4 pool, func_08BB1FF0(payload) runs with +0xC cleared, and the payload itself goes to the size class 0x14 pool);
+// class 4 pool, release_node_chain(payload) runs with +0xC cleared, and the payload itself goes to the size class 0x14 pool);
 // the node's own block (node - 8) is freed into the pool ring (set up on first use); the left subtree (node->+8) loops.
 GT_FUNCTION(0x08BB2CFCu, func_08BB2CFC, Void, (Game &game, Ptr<Object_08BB2CFC> tree, Ptr<Object_08BB2CFC_1> node)) {
     GT_FRAME(0x40u);
@@ -316,7 +316,7 @@ GT_FUNCTION(0x08BB2CFCu, func_08BB2CFC, Void, (Game &game, Ptr<Object_08BB2CFC> 
                 const u32 chain = payload->fC;
                 return_to_class(game, 4u, chain, frame.at(0u));
                 payload->fC = 0u;
-                func_08BB1FF0(game, pointer_cast<Object_08BB1FF0>(payload));
+                release_node_chain(game, pointer_cast<Object_08BB1FF0>(payload));
                 return_to_class(game, 0x14u, payload, frame.at(0u));
             }
         }
@@ -327,14 +327,14 @@ GT_FUNCTION(0x08BB2CFCu, func_08BB2CFC, Void, (Game &game, Ptr<Object_08BB2CFC> 
     }
 }
 
-// func_08C23158(self, holder): value objects a = frame +0x10, b = +0x14 and c = +0x18 are built (Holder_make_empty, func_08A5D438,
+// Class_08CD29A8_open_or_define_class(self, holder): value objects a = frame +0x10, b = +0x14 and c = +0x18 are built (Holder_make_empty, func_08A5D438,
 // Holder_copy_5(c, 0x08CF6ED8)); the object o = func_08A61624(holder)'s virtual slot 0x10C runs with (o, b, self + 8). When
-// func_08A5D50C(b) is zero, a record is made: d = Holder_copy_5(0x08CF6ED8); func_08A7DBB0(o, a, self + 0xC); and when
+// is_held_object_alive(b) is zero, a record is made: d = Holder_copy_5(0x08CF6ED8); evaluate_scoped_path_into_output(o, a, self + 0xC); and when
 // hClass_take_if_class(d, a) is non-zero, two value objects (+0x20 / +0x24) are built, a string from String_from_text(self->+8->+4)
-// is assigned to the first, the string released, hClass_the_class() and func_08A77C54(that, c, 0x08CF6FE0, 2, first) run,
-// func_08A7CE50(o, c) and the two objects destroyed. Else (b set) o's virtual slot 0x1C(o, a, temp) runs (o checked
-// against 0x08CB028C) and hClass_take_if_class(c, a). Last func_08A62C54(holder, c->+0) and a, b, c destroyed.
-GT_FUNCTION(0x08C23158u, func_08C23158, Word, (Game &game, Ptr<Object_08A62518> self, Ptr<Object_08A61584> holder)) {
+// is assigned to the first, the string released, hClass_the_class() and call_attribute_method(that, c, 0x08CF6FE0, 2, first) run,
+// define_holder_by_name(o, c) and the two objects destroyed. Else (b set) o's virtual slot 0x1C(o, a, temp) runs (o checked
+// against 0x08CB028C) and hClass_take_if_class(c, a). Last push_scope_and_run(holder, c->+0) and a, b, c destroyed.
+GT_FUNCTION(0x08C23158u, Class_08CD29A8_open_or_define_class, Word, (Game &game, Ptr<Object_08A62518> self, Ptr<Object_08A61584> holder)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08A922DC_1, a, 0x10u);
     GT_LOCAL(u32, b, 0x14u);
@@ -346,7 +346,7 @@ GT_FUNCTION(0x08C23158u, func_08C23158, Word, (Game &game, Ptr<Object_08A62518> 
     const Ptr<Object_0880FA20_table> inner = object->f0;
     const u32 answer = word(game, inner + 0x10Cu);
     call_pointer(game, answer, {object, address_of(b), self + 8u});
-    if (func_08A5D50C(game, &b) != 0u) {
+    if (is_held_object_alive(game, &b) != 0u) {
         const Ptr<Object_08C23158_target> target = checked(game, b, text_08CB028C);
         GT_LOCAL(u32, temporary, 4u);
         const Ptr<Object_08C23158_vtable> vtable = target->f0;
@@ -359,7 +359,7 @@ GT_FUNCTION(0x08C23158u, func_08C23158, Word, (Game &game, Ptr<Object_08A62518> 
         GT_LOCAL(u32, record, 0x1Cu);
         const u32 pair = frame.at(0x20u);
         Holder_copy_5(game, &record, &g_08CF6ED8);
-        func_08A7DBB0(game, object, address_of(a), self + 0xCu);
+        evaluate_scoped_path_into_output(game, object, address_of(a), self + 0xCu);
         if (hClass_take_if_class(game, address_of(record), &a) != 0u) {
             Holder_make_empty(game, pair);
             Holder_make_empty(game, pair + 4u);
@@ -373,14 +373,14 @@ GT_FUNCTION(0x08C23158u, func_08C23158, Word, (Game &game, Ptr<Object_08A62518> 
             release_string(game, address_of(text), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
             if (pair + 4u != address_of(record)) gt_core_holder_reset(game, pair + 4u, record);
             const u32 found = hClass_the_class(game);
-            func_08A77C54(game, found, address_of(c), table_08CF6FE0, 2u, pair);
-            func_08A7CE50(game, object, pointer_cast<Object_08A7CE50_1>(&c));
+            call_attribute_method(game, found, address_of(c), table_08CF6FE0, 2u, pair);
+            define_holder_by_name(game, object, pointer_cast<Object_08A7CE50_1>(&c));
             gt_core_holder_destroy(game, pair + 4u);
             gt_core_holder_destroy(game, pair);
         }
         gt_core_holder_destroy(game, &record);
     }
-    func_08A62C54(game, holder, c);
+    push_scope_and_run(game, holder, c);
     gt_core_holder_destroy(game, &c);
     gt_core_holder_destroy(game, &b);
     return gt_core_holder_destroy(game, &a.f0);

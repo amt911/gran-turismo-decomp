@@ -16,7 +16,7 @@ using namespace structured;
 
 // Allocates 0x1C bytes (0x08AF1060); on success fills them with vtable 0x08CC1710, the pointer at *owner (a0) at
 // +4/+8/+0xC, its words +0x40/+0x44 at +0x10/+0x14 and the count 1 at +0x18. Returns the block (or 0).
-GT_FUNCTION(0x08BA6614u, func_08BA6614, Word, (Game &game, Ptr<Object_08BA6614> owner)) {
+GT_FUNCTION(0x08BA6614u, create_owner_record, Word, (Game &game, Ptr<Object_08BA6614> owner)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BA61DC> block = func_08AF1060(game, 0x1Cu);
     if (block != 0u) {

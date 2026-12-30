@@ -89,7 +89,7 @@ void destroy_chain_08BD_void(Game &game, u32 self, bool trailing) {
     release_holder(game, word(game, self + 0x50u));
     release_holder(game, word(game, self + 0x48u));
     release_holder(game, word(game, self + 0x3Cu));
-    func_08BD6D84(game, self);
+    release_held_members_2(game, self);
     if (trailing) operator_delete(game, self);
 }
 
@@ -101,7 +101,7 @@ void destroy_chain_08BD_void(Game &game, u32 self, bool trailing) {
 // 0x08BAC238 over the pair at 0x8E0/0x8E4 and frees 0x8E0, destroys the blocks at 0x60, 0x48, 0x38, 0x28 with 0x08909D98,
 // releases the holders at 0x5C, 0x24, 0x1C, 0x14, 0x0C and 0x04, and ends in 0x08B64654(sub). v0 = that last result; a null
 // sub-object returns without touching v0.
-GT_FUNCTION(0x08BACB64u, func_08BACB64, Void, (Game &game, Ptr<Object_08BACAE8> self)) {
+GT_FUNCTION(0x08BACB64u, Class_08CC23B8_destroy_sub_object, Void, (Game &game, Ptr<Object_08BACAE8> self)) {
     const Ptr<Object_088737EC> sub = self->fC;
     if (sub == 0u) return;
     GT_FRAME(0x20u);
@@ -124,13 +124,13 @@ GT_FUNCTION(0x08BACB64u, func_08BACB64, Void, (Game &game, Ptr<Object_08BACAE8> 
     func_08BAC238(game, sub->f8E0.f0, sub->f8E0.f4);
     const u32 table = sub->f8E0.f0;
     if (table != 0u) gt_libc_free(game, table);
-    func_08909D98(game, address_of(sub->f60));
+    release_resources_2(game, address_of(sub->f60));
     release_holder(game, word(game, sub + 0x5Cu));
     for (u32 block = sub + 0x48u;; block -= 0x10u) {
-        func_08909D98(game, block);
+        release_resources_2(game, block);
         if (block == sub + 0x38u) break;
     }
-    func_08909D98(game, address_of(sub->f28));
+    release_resources_2(game, address_of(sub->f28));
     release_holder(game, sub->f24);
     release_holder(game, word(game, sub + 0x1Cu));
     release_holder(game, sub->f14.f0);

@@ -52,7 +52,7 @@ GT_FUNCTION(0x0886F2DCu, func_0886F2DC, Void, (Game &game, Ptr<Object_0886E980> 
         func_08AC2730(game, address_of(slot12), key, 0u);
         const Ptr<u8> path = func_08AC2900(game, &slot12);
         func_08AC26DC(game);
-        const u32 other = static_cast<u32>(func_08B7B8C4(game, path, text_08C9F7B0));
+        const u32 other = static_cast<u32>(libc_strcasecmp(game, path, text_08C9F7B0));
         if (other == 0u) {
             func_08AC2730(game, address_of(slot8), key, 2u);
             slot16.f0 = slot8;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x0886F2DCu, func_0886F2DC, Void, (Game &game, Ptr<Object_0886E980> 
 // object at self+0x94 into a stack array and for each calls 0x08890C5C and 0x08890B20 with its index and hands the
 // entry with both answers to 0x08896040; then virtual +0x1C on that object, sets byte self+0xA0 and calls 0x088910B8.
 // Returns 1 (0 when word(self) is clear).
-GT_FUNCTION(0x08891F04u, func_08891F04, Void, (Game &game, Ptr<Object_088910E4> self)) {
+GT_FUNCTION(0x08891F04u, start_replay_recording, Void, (Game &game, Ptr<Object_088910E4> self)) {
     GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
          {21u, 0x24u}, {22u, 0x28u}, {30u, 0x2Cu}, {31u, 0x30u}});
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08891F04u, func_08891F04, Void, (Game &game, Ptr<Object_088910E4> 
     func_0888F53C(game, address_of(self->f8), self->f0, self->f4);
     const Ptr<Object_0888F53C> stream = address_of(self->f8);
     const u32 last = self->f10 != 0u ? 0u : 0xFFFFFFFFu;
-    func_0888FBF8(game, stream, self->f8C, self->f90, self->f94, self->f98, self->f9C, count, last);
+    write_replay_data_without_flag(game, stream, self->f8C, self->f90, self->f94, self->f98, self->f9C, count, last);
     {
         VariableFrame array(game, 0u);
         const Ptr<u32> entries = array.alloca_bytes(count * 4u, 0x1Eu, 4u);
@@ -100,9 +100,9 @@ GT_FUNCTION(0x08891F04u, func_08891F04, Void, (Game &game, Ptr<Object_088910E4> 
             for (u32 index = 0u; index != count; ++index) {
                 const Ptr<Object_08896040> entry = entries[index];
                 visible.set(1u, entry);
-                const Ptr<Object_08894B60> first = func_08890C5C(game, pointer_cast<u32>(stream), index);
+                const Ptr<Object_08894B60> first = get_secondary_entry_data(game, pointer_cast<u32>(stream), index);
                 visible.set(0u, first);
-                const u32 second = func_08890B20(game, pointer_cast<u32>(stream), index);
+                const u32 second = get_secondary_entry_word(game, pointer_cast<u32>(stream), index);
                 visible.set(4u, index + 1u);
                 func_08896040(game, entry, first, second);
             }

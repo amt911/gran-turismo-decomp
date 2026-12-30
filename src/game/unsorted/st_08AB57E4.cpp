@@ -60,10 +60,10 @@ GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 outp
     hBinaryReader_holder_from(game, address_of(local), source);
     const u32 holder = local;
     if (holder == 0u) gt_core_null_object_check(game);
-    const u32 value = static_cast<u32>(func_08AB5EFC(game, holder));
+    const u32 value = static_cast<u32>(read_int8_2(game, holder));
     local_2 = value;
     gt_core_holder_destroy(game, &local);
-    func_08C00AD4(game, pointer_cast<mBlob>(&record), &local_2, 1u, frame.at(1u));
+    create_chars_from_bytes(game, pointer_cast<mBlob>(&record), &local_2, 1u, frame.at(1u));
     StringObject_make(game, &text, &record);
     if (output != address_of(text)) gt_core_holder_reset(game, output, text);
     gt_core_holder_destroy(game, &text);
@@ -80,31 +80,31 @@ GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 outp
 // negative; self+4 takes the (reloaded) word at self and 0x08AB836C(self) ends it (v0 = its answer).
 GT_FUNCTION(0x08AB85F0u, Tokenizer_start, Void, (Game &game, Ptr<Object_08AB85F0> self, u32 text)) {
     GT_FRAME(0x20u);
-    func_08B93CD8(game, pointer_cast<Object_08B93CD8>(self), text, frame.at(0u));
+    String_construct_characters(game, pointer_cast<Object_08B93CD8>(self), text, frame.at(0u));
     u32 head = self->f0;
     self->f8 = 0u;
     const s32 count = s32_at(game, head - 4u);
     if (count >= 0) {
-        func_08BAFF30(game, pointer_cast<Object_08BAFF30>(self));
+        make_string_unshareable(game, pointer_cast<Object_08BAFF30>(self));
         head = self->f0;
     }
     self->f4 = head;
-    func_08AB836C(game, pointer_cast<Object_08AB836C>(self));
+    skip_blank_characters(game, pointer_cast<Object_08AB836C>(self));
 }
 
 // (text, a1): 0x08AD3C38(text) gives a value that is handed to the tail-called 0x08AD3CB0(value, a1).
-GT_FUNCTION(0x08ABA410u, func_08ABA410, Word, (Game &game, Ptr<u8> text, u32 argument_1)) {
+GT_FUNCTION(0x08ABA410u, get_record_by_name, Word, (Game &game, Ptr<u8> text, u32 argument_1)) {
     u32 value;
     {
         GT_FRAME(0x10u);
-        value = func_08AD3C38(game, text);
+        value = find_global_entry_by_string(game, text);
     }
-    return func_08AD3CB0(game, value, argument_1);
+    return get_record_from_global_table(game, value, argument_1);
 }
 
 // (self, record, value, flag; f12/f13 = floats): when word(record+4) is zero, 0x08AD3BA4(value, f12, f13) gives a value
 // that is tail-called into 0x08ABADE0(self, value, flag & 0xFF, f12, f13); otherwise v0 = 0.
-GT_FUNCTION(0x08ABAF40u, func_08ABAF40, Word,
+GT_FUNCTION(0x08ABAF40u, Class_08CD6018_make_request_by_key, Word,
             (Game &game, Ptr<Object_08ABA43C> self, Ptr<Object_08ABAF40_1> record, Ptr<u8> value, u32 flag_word, float first_float, float second_float)) {
     Ptr<Object_08ABADE0_1> answer = 0u;
     const u32 flag = flag_word & 0xFFu;
@@ -113,21 +113,21 @@ GT_FUNCTION(0x08ABAF40u, func_08ABAF40, Word,
         if (record->f4 != 0u) {
             return 0u;
         }
-        answer = func_08AD3BA4(game, value);
+        answer = find_global_record_by_key(game, value);
     }
-    return func_08ABADE0(game, self, answer, flag, first_float, second_float);
+    return make_request_record_2(game, self, answer, flag, first_float, second_float);
 }
 
 // (self, a1, a2, index, flags; f12/f13 = floats): 0x08AD3C5C(a2, a1, f12, f13) gives a table with a count at +0x10; a
 // negative index is taken modulo the count (unsigned), the element's +0x14 word goes through 0x08AD3B5C and the result
 // is tail-called into 0x08ABADE0(self, converted, flags & 0xFF, index). Returns 0 when the table, count or index is bad.
-GT_FUNCTION(0x08ABAFCCu, func_08ABAFCC, Word,
+GT_FUNCTION(0x08ABAFCCu, Class_08CD6018_request_table_entry_by_name, Word,
             (Game &game, Ptr<Object_08ABA43C> self, u32 argument_1, Ptr<u8> argument_2, u32 index, u32 flags_word, float first_float, float second_float)) {
     Ptr<Object_08ABADE0_1> answer = 0u;
     const u32 flags = flags_word & 0xFFu;
     {
         GT_FRAME(0x30u);
-        const Ptr<Object_08ABAFCC_found> found = func_08AD3C5C(game, argument_2);
+        const Ptr<Object_08ABAFCC_found> found = find_global_table_by_name(game, argument_2);
         if (found == 0u) {
             return 0u;
         }
@@ -139,15 +139,15 @@ GT_FUNCTION(0x08ABAFCCu, func_08ABAFCC, Word,
         if (static_cast<s32>(index) >= 0) {
             position = index;
         } else {
-            position = func_08B1ECC8(game) % count;
+            position = get_time_mixed_random(game) % count;
         }
         if (position >= count) {
             return 0u;
         }
         const u32 inner = found->f14[position];
-        answer = func_08AD3B5C(game, inner);
+        answer = get_global_record_by_index(game, inner);
     }
-    return func_08ABADE0(game, self, answer, flags, first_float, second_float);
+    return make_request_record_2(game, self, answer, flags, first_float, second_float);
 }
 
 } // namespace gt::game

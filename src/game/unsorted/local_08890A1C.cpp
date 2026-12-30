@@ -18,7 +18,7 @@ u32 bswap32(u32 v) {
 
 // 0x08890A1C: looks up a word-swapped field through the table at +0xDC of the record `self` holds; the result is that value
 // plus (minor_index << 4). The branches add the object's own word at +0 when the record's first table entry is zero.
-GT_FUNCTION(0x08890A1Cu, func_08890A1C, Word, (Game &game, Ptr<u32> self, u32 major_index, u32 minor_index)) {
+GT_FUNCTION(0x08890A1Cu, get_entry_item_address, Word, (Game &game, Ptr<u32> self, u32 major_index, u32 minor_index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08890A1C_r> record = func_0888F548(game, pointer_cast<Object_0888F53C>(self));
     const u32 first_marker = bswap32(record->f4);

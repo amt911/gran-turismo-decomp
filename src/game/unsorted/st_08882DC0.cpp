@@ -19,7 +19,7 @@ using namespace structured;
 // Draws the widget at self+0xB84 (self = a0) with the graphics context (a1): clips to a centred box at the top of the
 // viewport, lets the widget draw itself through virtual slot 0, restores the state and draws the box edges.
 // Leaves v0 = 0 when the widget is missing.
-GT_FUNCTION(0x0889973Cu, func_0889973C, Word, (Game &game, Ptr<Object_0889973C> self, Ptr<Object_0889973C_1> graphics)) {
+GT_FUNCTION(0x0889973Cu, draw_widget_in_top_box, Word, (Game &game, Ptr<Object_0889973C> self, Ptr<Object_0889973C_1> graphics)) {
     if (self->fB84 == 0u) {
         return 0u;
     }
@@ -72,7 +72,7 @@ GT_FUNCTION(0x0889973Cu, func_0889973C, Word, (Game &game, Ptr<Object_0889973C> 
     render::set_size_scale(game, 1.0f);
     render::set_viewport(game, viewport[0], viewport[1], viewport[2], viewport[3]);
     render::set_scissor(game, viewport[0], viewport[1], viewport[2], viewport[3]);
-    func_08AFBF3C(game);
+    disable_render_states(game);
     render::disable(game, 2u);
     render::set_colour_from(game, 0.0f, 0.0f, 0.0f, 1.0f);
     render::fill_rectangle(game, left, bottom, left, y);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x0889973Cu, func_0889973C, Word, (Game &game, Ptr<Object_0889973C> 
     func_08AF2930(game, graphics, first_state);
     func_08AF284C(game, graphics, second_state);
     func_08AF2858(game, graphics, word(game, frame.at(0x90u)));
-    return func_08AF2864(game, pointer_cast<Object_08AF2864>(graphics));
+    return call_both_sources(game, pointer_cast<Object_08AF2864>(graphics));
 }
 
 } // namespace gt::game

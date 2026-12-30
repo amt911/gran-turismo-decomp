@@ -23,14 +23,14 @@ using namespace st_08908A14;
 
 // Releases the object a0: when its word at +8 is set, calls 0x08AF8AB0(word, 0); releases the shared block at +0xC;
 // releases the shared block at +4, then tail-calls its slot 0xC when the weak count reaches zero.
-GT_FUNCTION(0x08909D98u, func_08909D98, Void, (Game &game, Ptr<Object_08909D98> self)) {
+GT_FUNCTION(0x08909D98u, release_resources_2, Void, (Game &game, Ptr<Object_08909D98> self)) {
     u32 block;
     u32 target = 0u;
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
         const Ptr<Object_088853F0_1> word_8 = self->f8[0u];
-        if (word_8 != 0u) func_08AF8AB0(game, word_8);
+        if (word_8 != 0u) release_loaded_resources(game, word_8);
         block = bits(self->fC);
         if (block != 0u) release_block(game, block);
         block = self->f4;

@@ -70,8 +70,8 @@ GT_FUNCTION(0x08ACF5DCu, Class_08CD6B38_destroy_and_free, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
 
     self->f0 = kVtable;
-    func_08B1BFAC(game, self + 0x5F8u);
-    func_08B1BFAC(game, self + 0x528u);
+    delete_both_mutexes_2(game, self + 0x5F8u);
+    delete_both_mutexes_2(game, self + 0x528u);
     Class_08CD77F0_destroy(game, self + 0x44Cu);
 
     const Ptr<Object_08AFA5C0> first_array = self + 0x2A4u;

@@ -14,7 +14,7 @@ using namespace structured;
 
 namespace {
 
-// Shared body of func_08BEB8D8, func_08BFC2B4 and func_08BF6CB4: their asm is the same; only the addresses of
+// Shared body of Class_08CCDB70_call_adjusted_member, Class_08CCEC00_call_adjusted_member and Class_08CCE7F0_call_adjusted_member: their asm is the same; only the addresses of
 // internal labels differ. A call through a pointer-to-member: bit 0 of the flags word selects a vtable slot.
 void adjusted_member_call(Game &game, u32 self, u32 object_holder, u32 out) {
     GT_FRAME(0x30u);
@@ -33,7 +33,7 @@ void adjusted_member_call(Game &game, u32 self, u32 object_holder, u32 out) {
     const u32 shifted28 = static_cast<u32>(static_cast<s32>(field28) >> 1);
     const u32 target_function = (field28 & 1u) ? word(game, word(game, result + shifted28) + field24) : field24;
 
-    func_08BE9070(game, tmp, out);
+    get_string_value(game, tmp, out);
     call_address(game, target_function, {result + shifted28, tmp});
 
     const u32 string_data = word(game, tmp);
@@ -50,16 +50,16 @@ void adjusted_member_call(Game &game, u32 self, u32 object_holder, u32 out) {
 
 } // namespace
 
-GT_FUNCTION(0x08BEB8D8u, func_08BEB8D8, Void, (Game &game, Ptr<Object_08BEB8D8> self, u32 object_holder, u32 out)) {
+GT_FUNCTION(0x08BEB8D8u, Class_08CCDB70_call_adjusted_member, Void, (Game &game, Ptr<Object_08BEB8D8> self, u32 object_holder, u32 out)) {
     adjusted_member_call(game, self, object_holder, out);
 }
 
-// func_08BEB8D8 with other constants:
-GT_FUNCTION(0x08BFF6ACu, func_08BFF6AC, Void, (Game &game, Ptr<Object_08BEB8D8> self, u32 object_holder, u32 out)) {
+// Class_08CCDB70_call_adjusted_member with other constants:
+GT_FUNCTION(0x08BFF6ACu, Class_08CCEF20_call_adjusted_member, Void, (Game &game, Ptr<Object_08BEB8D8> self, u32 object_holder, u32 out)) {
     adjusted_member_call(game, self, object_holder, out);
 }
 
-GT_FUNCTION(0x08C0FB78u, func_08C0FB78, Void, (Game &game, Ptr<Object_08BEB8D8> self, u32 object_holder, u32 out)) {
+GT_FUNCTION(0x08C0FB78u, Class_08CCFE20_call_adjusted_member, Void, (Game &game, Ptr<Object_08BEB8D8> self, u32 object_holder, u32 out)) {
     adjusted_member_call(game, self, object_holder, out);
 }
 

@@ -72,7 +72,7 @@ GT_FUNCTION(0x0897BFECu, MUpdateContext_enterEventLoop, Word, (Game &game, u32, 
         const u32 target = holder->f0->fC4;
         const Ptr<Object_089788A8> inner = local;
         if (inner == 0u) gt_core_null_object_check(game);
-        const u32 text = func_089788A8(game, inner);
+        const u32 text = get_bit_count(game, inner);
         const GuestResult created = call_address(game, 0x08A85B1Cu, {address_of(local_0), text});
         low_word_before(game, created.v0);
         high_word_before(game, created.v1);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0897BFECu, MUpdateContext_enterEventLoop, Word, (Game &game, u32, 
     }
     const Ptr<Object_089771F4> inner = local;
     if (inner == 0u) gt_core_null_object_check(game);
-    func_0897BC08(game, inner);
+    run_nested_event_loop(game, inner);
     return gt_core_holder_destroy(game, &local);
 }
 
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08AB6E80u, adhoc_init_2B2AD0_GetFileSize, Void, (Game &game, u32 s
     if (source == 0u) gt_core_null_object_check(game);
     const GuestResult inner = call_virtual(game, source, 0xCu, {address_of(local_4), source});
     const GuestResult middle = call_address(game, 0x08AB6A50u, {address_of(local_4), inner.a1});
-    func_08A83160(game, &local_8, middle.a1, middle.v0, middle.v1);
+    new_long_holder_from_words(game, &local_8, middle.a1, middle.v0, middle.v1);
     if (self != address_of(local_8)) gt_core_holder_reset(game, self, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 temporary = local_4;

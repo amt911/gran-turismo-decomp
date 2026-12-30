@@ -57,7 +57,7 @@ GT_FUNCTION(0x0883BFE8u, MSpecDB_getCarCodeByIndex, Word, (Game &game, u32 out, 
     if (object == 0u) gt_core_null_object_check(game);
     const u32 source = call_virtual(game, object, 0x4Cu, {object}).v0;
     func_0893119C(game, source, buffer, 0x100u);
-    const u64 number = func_08930170(game, buffer);
+    const u64 number = find_value_with_fallback(game, buffer);
     adhoc_new_long_object(game, &holder, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
     return move_holder(game, out, address_of(holder));
 }
@@ -65,14 +65,14 @@ GT_FUNCTION(0x0883BFE8u, MSpecDB_getCarCodeByIndex, Word, (Game &game, u32 out, 
 // 0x0897BB68 (a0 = the object): set byte +0x88 = 1, run the object through 0x08977260, 0x089B17B8, 0x089FD934,
 // 0x0897BB18 and 0x0897851C, then clear the bitmap range [object->+0x74:bit at +0x78, object->+0x7C:bit at +0x80),
 // rewriting each word per bit; return 1 << the final bit index.
-GT_FUNCTION(0x0897BB68u, func_0897BB68, Word, (Game &game, Ptr<Object_089771F4> self)) {
+GT_FUNCTION(0x0897BB68u, reset_event_state, Word, (Game &game, Ptr<Object_089771F4> self)) {
     GT_FRAME(0x10u);
     put8(game, self + 0x88u, 1u);
     const Ptr<Object_08809BB0_1> first = func_08977260(game, pointer_cast<Object_08977260>(self));
-    func_089B17B8(game, first);
+    clear_widget_references(game, first);
     const u32 out = mEvent_the_class(game);
-    func_0897BB18(game, self, out);
-    func_0897851C(game, self);
+    destroy_nodes_of_class_locked(game, self, out);
+    reset_two_holder_lists(game, self);
     Ptr<Object_0897876C_end_word> pointer = self->f48.f2C.f0;
     u32 bit = self->f48.f2C.f4;
     const Ptr<Object_0897876C_end_word> end = self->f48.f2C.f8.f0;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x0897BB68u, func_0897BB68, Word, (Game &game, Ptr<Object_089771F4> 
 
 // 0x089EFA48 (a0 = object): stores the two vtables, destroys the members at +0x244 and +0x240, releases the strings at
 // +0x23C and +0x238 when they are not the shared empty representation 0x08D74FD0, and returns 0x089E2430(object)'s answer.
-GT_FUNCTION(0x089EFA48u, func_089EFA48, Word, (Game &game, Ptr<mGraphFace> self)) {
+GT_FUNCTION(0x089EFA48u, mGraphFace_destroy_2, Word, (Game &game, Ptr<mGraphFace> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CBF080;
     self->f38 = methods_08CBF2BC;
@@ -105,12 +105,12 @@ GT_FUNCTION(0x089EFA48u, func_089EFA48, Word, (Game &game, Ptr<mGraphFace> self)
         const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) String_free_block(game, storage);
     }
-    return func_089E2430(game, pointer_cast<mImageFace>(self));
+    return mImageFace_destroy_2(game, pointer_cast<mImageFace>(self));
 }
 
 // 0x08B10A7C (a0 = a tree owner, a1 = the keyed object): walks the list at a0+0x58 while the key at a1+0xF0/+0xF4 sorts
 // after a node's signed range, then resets a1+4, sets its +0xA4 word to 2, inserts it, reads it back and tail-calls 0x08B28C74(a0+0x64).
-GT_FUNCTION(0x08B10A7Cu, func_08B10A7C, Void, (Game &game, Ptr<Object_08B10A7C> self, Ptr<Object_08AC0248_1> keyed)) {
+GT_FUNCTION(0x08B10A7Cu, insert_by_key_and_signal, Void, (Game &game, Ptr<Object_08B10A7C> self, Ptr<Object_08AC0248_1> keyed)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08B10A7C_list> list = self + 0x58u;
     const u32 key_low = word(game, keyed + 0xF0u);
@@ -134,10 +134,10 @@ GT_FUNCTION(0x08B10A7Cu, func_08B10A7C, Void, (Game &game, Ptr<Object_08B10A7C> 
     const Ptr<Object_08ACD404_1> slot = address_of(keyed->f4);
     RecursiveLock_acquire(game, slot);
     put(game, keyed + 0xA4u, 2u);
-    func_08B1FC10(game, pointer_cast<Object_08B1FC10>(list), pointer_cast<Object_0886B5A4>(node), keyed + 0x3Cu);
+    insert_node_before_2(game, pointer_cast<Object_08B1FC10>(list), pointer_cast<Object_0886B5A4>(node), keyed + 0x3Cu);
     RecursiveLock_release(game, slot);
     frame.close();
-    func_08B28C74(game, self + 0x64u);
+    signal_waiter_locked(game, self + 0x64u);
 }
 
 } // namespace gt::game

@@ -15,7 +15,7 @@ using namespace structured;
 
 // Maps the 64-bit value (a2:a3) into the range of the record (a0) built from its words +0x20/+0x24/+0x28 (flags t0: 0x10 is
 // 0..ceiling, 0x20 the full range): clamps to the ceiling, or wraps by the signed byte at +0xA via 0x08B6FBA4 or by steps.
-GT_FUNCTION(0x08ADCF48u, func_08ADCF48, Word, (Game &game, Ptr<Object_08ADCF48> record, u32, u32 value_lo, u32 value_hi, u32 flags)) {
+GT_FUNCTION(0x08ADCF48u, clamp_or_wrap_value, Word, (Game &game, Ptr<Object_08ADCF48> record, u32, u32 value_lo, u32 value_hi, u32 flags)) {
     GT_FRAME(0x10u);
     const u32 ceiling = record->f20;
     u32 base = record->f24;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08ADCF48u, func_08ADCF48, Word, (Game &game, Ptr<Object_08ADCF48> 
         const u32 borrow = value_lo < base ? 1u : 0u;
         const u32 difference_hi = value_hi - static_cast<u32>(signed_of(base) >> 31) - borrow;
         // t0-t3 still hold the step count, the limit and the value here.
-        const u32 rem = static_cast<u32>(func_08B6FBA4(game, difference_lo, difference_hi, length, static_cast<u32>(signed_of(length) >> 31)));
+        const u32 rem = static_cast<u32>(modulo_signed_int64(game, difference_lo, difference_hi, length, static_cast<u32>(signed_of(length) >> 31)));
         return base + rem;
     };
     const auto unrolled = [&](s32 count) -> u32 {
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08ADCF48u, func_08ADCF48, Word, (Game &game, Ptr<Object_08ADCF48> 
 // Handles input action a1 on the object a0: queries the object's +0x34 handler twice and dispatches the first answer,
 // writing one of the object's bit fields or calling 0x08AE85E8 / 0x08AE3678 / 0x08AE3708.
 // Returns 1, or 0 when 0x08AE3708 reports no change.
-GT_FUNCTION(0x08AE5878u, func_08AE5878, Word, (Game &game, Ptr<Object_08AE3678> object, u32 index)) {
+GT_FUNCTION(0x08AE5878u, handle_control_change, Word, (Game &game, Ptr<Object_08AE3678> object, u32 index)) {
     GT_FRAME(0x60u);
     const u32 handler = object->f34;
     const u32 first = call_pointer(game, handler, {object}).v0;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08AE5878u, func_08AE5878, Word, (Game &game, Ptr<Object_08AE3678> 
         const Ptr<Object_08AE3708_current_entry> holder = object->f10;
         const Ptr<Object_08AE3708_slots> node = holder->f10;
         const u32 packed = ((index | 0xB0u) << 16) | (first << 8) | second;
-        func_08AE0CD8(game, node->f8, packed);
+        push_entry_queue_item(game, node->f8, packed);
     }
     if (!(first < 0x80u)) {
         return 1u;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08AE5878u, func_08AE5878, Word, (Game &game, Ptr<Object_08AE3678> 
         put(game, frame.at(0x4u), index);
         put(game, frame.at(0x8u), extra);
         put(game, frame.at(0xCu), second);
-        func_08AE85E8(game, id, frame.at(0u));
+        dispatch_record_message(game, id, frame.at(0u));
         break;
     }
     case 6:
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08AE5878u, func_08AE5878, Word, (Game &game, Ptr<Object_08AE3678> 
                 put(game, frame.at(0u), 7u);
                 put(game, frame.at(0x4u), index);
                 put(game, frame.at(0x8u), 0u);
-                func_08AE85E8(game, id, frame.at(0u));
+                dispatch_record_message(game, id, frame.at(0u));
             }
             object->f58 &= ~bit;
         } else {
@@ -134,9 +134,9 @@ GT_FUNCTION(0x08AE5878u, func_08AE5878, Word, (Game &game, Ptr<Object_08AE3678> 
         if (second == 0x16u) {
             const Ptr<Object_08AE3708_current_entry> holder = object->f10;
             const Ptr<Object_08AE3708_slots> node = holder->f10;
-            func_08AE0CD8(game, node->f8, *input);
+            push_entry_queue_item(game, node->f8, *input);
         } else if (signed_of(second) < 0x17) {
-            if (second == 0x14u) func_08AE3678(game, object, *input);
+            if (second == 0x14u) push_loop_point(game, object, *input);
         } else if (second == 0x1Eu) {
             changed = func_08AE3708(game, object) != 0u;
         }
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08AE5878u, func_08AE5878, Word, (Game &game, Ptr<Object_08AE3678> 
         put(game, frame.at(0u), code);
         put(game, frame.at(0x4u), index);
         if (first == 123) put(game, frame.at(0x8u), 0u);  // the other two leave the word as it is
-        func_08AE85E8(game, id, frame.at(0u));
+        dispatch_record_message(game, id, frame.at(0u));
         break;
     }
     case 126:

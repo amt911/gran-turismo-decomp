@@ -78,7 +78,7 @@ u32 make_record_14(Game &game, u32 pair) {
     put(game, object + 0xCu, 0u);
     put(game, object + 4u, 0u);
     put(game, object + 8u, 0u);
-    func_08BDB33C(game, pair, object);
+    make_shared_box(game, pair, object);
     return object;
 }
 
@@ -98,9 +98,9 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     GT_LOCAL(Object_08AF188C_1, local_A8, 0xA8u);
     GT_LOCAL(Object_08AF188C_1, local_B8, 0xB8u);
     GT_LOCAL(Object_08AF188C_1, local_C8, 0xC8u);
-    // 0x0890BD3C: this[0] = an 8-byte holder whose record func_08AF2ECC builds.
+    // 0x0890BD3C: this[0] = an 8-byte holder whose record Class_08CD7138_construct_2 builds.
     const Ptr<Object_08AF1068_1> holder = allocate(game, 8u);
-    func_08AF2ECC(game, holder, 0u, 0u);
+    Class_08CD7138_construct_2(game, holder, 0u, 0u);
     self->f0 = holder;
 
     // 0x0890BD7C: this[4] = the static 0x08D769F0 behind the guard byte 0x08D769E8 (vtable 0x08CC56D8).
@@ -147,41 +147,41 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     func_08AF11A0(game, self->f10, text_08CA1744);
 
     // 0x0890BF40: a 0x24-byte record registered in this[0x10] (mask 0x20, value 0, flags 1/1) through two temporary
-    // shared_ptrs: +0xC0 carries the record with box 0x08CC5738 (func_08BDB484) and +0xC8 its counted copy.
+    // shared_ptrs: +0xC0 carries the record with box 0x08CC5738 (make_shared_box_3) and +0xC8 its counted copy.
     const Ptr<Object_08AF11A0> container10 = self->f10;
     const Ptr<Object_08AF2238> record6 = make_record_24(game);
-    func_08BDB484(game, frame.at(0xC0u), record6);
-    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_C8), frame.at(0xC0u));
-    func_08AF188C(game, container10, &local_C8, 0x20u, 0u, 1u, 1u);
+    make_shared_box_3(game, frame.at(0xC0u), record6);
+    copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_C8), frame.at(0xC0u));
+    append_pool_record(game, container10, &local_C8, 0x20u, 0u, 1u, 1u);
     release_box(game, local_C8.f4);
     release_box(game, word(game, frame.at(0xC4u)));
 
-    // 0x0890C084: a 0x18-byte record (func_08BDB2F4, vtable 0x08CD70E0) registered in this[0x10] (mask 8, value 0,
+    // 0x0890C084: a 0x18-byte record (Class_08CD70E0_construct, vtable 0x08CD70E0) registered in this[0x10] (mask 8, value 0,
     // flags 1/1); box 0x08CC5780 at +0xB0, copy at +0xB8.
     const Ptr<Object_08AF23FC> record7 = allocate(game, 0x18u);
-    func_08BDB2F4(game, record7, 0u, 0u);
-    func_08BDB3C0(game, frame.at(0xB0u), record7);
-    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_B8), frame.at(0xB0u));
-    func_08AF188C(game, container10, &local_B8, 8u, 0u, 1u, 1u);
+    Class_08CD70E0_construct(game, record7, 0u, 0u);
+    make_shared_box_2(game, frame.at(0xB0u), record7);
+    copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_B8), frame.at(0xB0u));
+    append_pool_record(game, container10, &local_B8, 8u, 0u, 1u, 1u);
     release_box(game, local_B8.f4);
     release_box(game, word(game, frame.at(0xB4u)));
     // 0x0890C1AC: the holder's bytes +0x311..+0x313 cleared, then func_08AF11A0 on this[0x20] with 0x08CA174C.
-    func_08AF12B0(game, container10, 0u);
+    fill_three_bytes(game, container10, 0u);
     func_08AF11A0(game, self->f20.f0, text_08CA174C);
 
     // 0x0890C1D0: another 0x24-byte record, this time in this[0x20] (mask 0x20, value 0, flags 1/1); box 0x08CC5738
     // at +0xA0, copy at +0xA8.
     const Ptr<Object_08AF11A0> container20 = self->f20.f0;
     const Ptr<Object_08AF2238> record8 = make_record_24(game);
-    func_08BDB484(game, frame.at(0xA0u), record8);
-    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_A8), frame.at(0xA0u));
-    func_08AF188C(game, container20, &local_A8, 0x20u, 0u, 1u, 1u);
+    make_shared_box_3(game, frame.at(0xA0u), record8);
+    copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_A8), frame.at(0xA0u));
+    append_pool_record(game, container20, &local_A8, 0x20u, 0u, 1u, 1u);
     release_box(game, local_A8.f4);
     release_box(game, word(game, frame.at(0xA4u)));
 
     // 0x0890C31C: a 0x28-byte record with vtable 0x08CD7068 (1.0 at +0x1C, 25.0 at +0x20, byte +0x24 = 0) in
     // this[0x20] (mask 0x20000, value 1, flags 1/1). Its box 0x08CC5750 is built by hand: pair +0x90, box +0x94,
-    // the varargs hook func_08B8E380, the counted copy at +0x98.
+    // the varargs hook ignore_variadic_arguments, the counted copy at +0x98.
     const Ptr<Object_08AF219C> record9 = allocate(game, 0x28u);
     record9->fC = 0u;
     record9->f8 = 0u;
@@ -195,9 +195,9 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     record9->f4 = 0u;
     put(game, frame.at(0x90u), record9);
     local_94 = make_box(game, methods_08CC5750, record9);
-    func_08B8E380(game, address_of(local_94), record9, record9, 1u);
-    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_98), frame.at(0x90u));
-    func_08AF188C(game, container20, &local_98, 0x20000u, 1u, 1u, 1u);
+    ignore_variadic_arguments(game, address_of(local_94), record9, record9, 1u);
+    copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_98), frame.at(0x90u));
+    append_pool_record(game, container20, &local_98, 0x20000u, 1u, 1u, 1u);
     release_box(game, local_98.f4);
     release_box(game, local_94);
 
@@ -217,29 +217,29 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     record10->f15 = 0u;
     put(game, frame.at(0x80u), record10);
     local_84 = make_box(game, methods_08CC5750, record10);
-    func_08B8E380(game, address_of(local_84), record10, record10, 1u);
-    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_88), frame.at(0x80u));
-    func_08AF188C(game, container20, &local_88, 0x40000u, 2u, 0u, 0u);
+    ignore_variadic_arguments(game, address_of(local_84), record10, record10, 1u);
+    copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_88), frame.at(0x80u));
+    append_pool_record(game, container20, &local_88, 0x40000u, 2u, 0u, 0u);
     release_box(game, local_88.f4);
     release_box(game, local_84);
 
-    // 0x0890C63C: a 0x18-byte record (func_08BDB2F4 with both bytes zero) through func_08AF1B78 in this[0x20]
+    // 0x0890C63C: a 0x18-byte record (Class_08CD70E0_construct with both bytes zero) through append_shared_pool_record in this[0x20]
     // (mask 0x800, flags 1/1); box 0x08CC5780 at +0x70, copy at +0x78.
     const Ptr<Object_08AF23FC> record11 = allocate(game, 0x18u);
-    func_08BDB2F4(game, record11, 0u, 0u);
-    func_08BDB3C0(game, frame.at(0x70u), record11);
-    func_08BDB2C0(game, frame.at(0x78u), frame.at(0x70u));
-    func_08AF1B78(game, container20, frame.at(0x78u), 0x800u, 1u, 1u);
+    Class_08CD70E0_construct(game, record11, 0u, 0u);
+    make_shared_box_2(game, frame.at(0x70u), record11);
+    copy_counted_pointer(game, frame.at(0x78u), frame.at(0x70u));
+    append_shared_pool_record(game, container20, frame.at(0x78u), 0x800u, 1u, 1u);
     release_box(game, word(game, frame.at(0x7Cu)));
     release_box(game, word(game, frame.at(0x74u)));
 
-    // 0x0890C764: the same 0x18-byte record through func_08AF188C (mask 8, value 1, flags 1/1); box at +0x60,
+    // 0x0890C764: the same 0x18-byte record through append_pool_record (mask 8, value 1, flags 1/1); box at +0x60,
     // copy at +0x68.
     const Ptr<Object_08AF23FC> record12 = allocate(game, 0x18u);
-    func_08BDB2F4(game, record12, 0u, 0u);
-    func_08BDB3C0(game, frame.at(0x60u), record12);
-    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_68), frame.at(0x60u));
-    func_08AF188C(game, container20, &local_68, 8u, 1u, 1u, 1u);
+    Class_08CD70E0_construct(game, record12, 0u, 0u);
+    make_shared_box_2(game, frame.at(0x60u), record12);
+    copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_68), frame.at(0x60u));
+    append_pool_record(game, container20, &local_68, 8u, 1u, 1u, 1u);
     release_box(game, local_68.f4);
     release_box(game, word(game, frame.at(0x64u)));
 
@@ -256,57 +256,57 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     record13->f15 = 0u;
     put(game, frame.at(0x50u), record13);
     local_54 = make_box(game, methods_08CC5768, record13);
-    func_08B8E380(game, address_of(local_54), record13, record13, 1u);
-    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_58), frame.at(0x50u));
-    func_08AF188C(game, container20, &local_58, 1u, 2u, 0u, 0u);
+    ignore_variadic_arguments(game, address_of(local_54), record13, record13, 1u);
+    copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_58), frame.at(0x50u));
+    append_pool_record(game, container20, &local_58, 1u, 2u, 0u, 0u);
     release_box(game, local_58.f4);
     release_box(game, local_54);
 
-    // 0x0890CA18: a 0x18-byte record (func_08BDB2F4 with bytes +0x14/+0x15 = 1) through func_08AF1B78 (mask 0x10,
+    // 0x0890CA18: a 0x18-byte record (Class_08CD70E0_construct with bytes +0x14/+0x15 = 1) through append_shared_pool_record (mask 0x10,
     // flags 0/0); box at +0x40, copy at +0x48.
     const Ptr<Object_08AF23FC> record14 = allocate(game, 0x18u);
-    func_08BDB2F4(game, record14, 1u, 1u);
-    func_08BDB3C0(game, frame.at(0x40u), record14);
-    func_08BDB2C0(game, frame.at(0x48u), frame.at(0x40u));
-    func_08AF1B78(game, container20, frame.at(0x48u), 0x10u, 0u, 0u);
+    Class_08CD70E0_construct(game, record14, 1u, 1u);
+    make_shared_box_2(game, frame.at(0x40u), record14);
+    copy_counted_pointer(game, frame.at(0x48u), frame.at(0x40u));
+    append_shared_pool_record(game, container20, frame.at(0x48u), 0x10u, 0u, 0u);
     release_box(game, word(game, frame.at(0x4Cu)));
     release_box(game, word(game, frame.at(0x44u)));
 
     // 0x0890CB40: a 0x14-byte record with vtable 0x08CD70B0 in this[0x20] (mask 0x10000, value 0, flags 1/1);
-    // its box 0x08CC5798 (func_08BDB33C) at +0x30, copy at +0x38.
+    // its box 0x08CC5798 (make_shared_box) at +0x30, copy at +0x38.
     const Ptr<Object_08AF23C0> record15 = make_record_14(game, frame.at(0x30u));
-    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_38), frame.at(0x30u));
-    func_08AF188C(game, container20, &local_38, 0x10000u, 0u, 1u, 1u);
+    copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_38), frame.at(0x30u));
+    append_pool_record(game, container20, &local_38, 0x10000u, 0u, 1u, 1u);
     release_box(game, local_38.f4);
     release_box(game, word(game, frame.at(0x34u)));
 
-    // 0x0890CC70: the same 0x14-byte record through func_08AF1B78 (mask 0x400, flags 0/0); box at +0x20, copy at
-    // +0x28. Then func_08AF12D0(this[0x20], 0, 1, 1).
+    // 0x0890CC70: the same 0x14-byte record through append_shared_pool_record (mask 0x400, flags 0/0); box at +0x20, copy at
+    // +0x28. Then set_three_bytes(this[0x20], 0, 1, 1).
     const Ptr<Object_08AF23C0> record16 = make_record_14(game, frame.at(0x20u));
-    func_08BDB2C0(game, frame.at(0x28u), frame.at(0x20u));
-    func_08AF1B78(game, container20, frame.at(0x28u), 0x400u, 0u, 0u);
+    copy_counted_pointer(game, frame.at(0x28u), frame.at(0x20u));
+    append_shared_pool_record(game, container20, frame.at(0x28u), 0x400u, 0u, 0u);
     release_box(game, word(game, frame.at(0x2Cu)));
     release_box(game, word(game, frame.at(0x24u)));
-    func_08AF12D0(game, container20, 0u, 1u, 1u);
+    set_three_bytes(game, container20, 0u, 1u, 1u);
 
-    // 0x0890CDAC: the same 0x14-byte record through func_08AF1B78 (mask 0x2000, flags 0/0); box at +0x10, copy at
+    // 0x0890CDAC: the same 0x14-byte record through append_shared_pool_record (mask 0x2000, flags 0/0); box at +0x10, copy at
     // +0x18. Then func_08AF11A0 on this[0x28] with 0x08CA1754.
     const Ptr<Object_08AF23C0> record17 = make_record_14(game, frame.at(0x10u));
-    func_08BDB2C0(game, frame.at(0x18u), frame.at(0x10u));
-    func_08AF1B78(game, container20, frame.at(0x18u), 0x2000u, 0u, 0u);
+    copy_counted_pointer(game, frame.at(0x18u), frame.at(0x10u));
+    append_shared_pool_record(game, container20, frame.at(0x18u), 0x2000u, 0u, 0u);
     release_box(game, word(game, frame.at(0x1Cu)));
     release_box(game, word(game, frame.at(0x14u)));
     func_08AF11A0(game, self->f28, text_08CA1754);
 
-    // 0x0890CEE8: the same 0x14-byte record through func_08AF1B78 (mask 0x2000, flags 0/0) in this[0x28]; box at
+    // 0x0890CEE8: the same 0x14-byte record through append_shared_pool_record (mask 0x2000, flags 0/0) in this[0x28]; box at
     // the frame base +0x0, copy at +0x8. Then the holder's bytes cleared and the final pass func_0890B5A0(this).
     const Ptr<Object_08AF11A0> container28 = self->f28;
     const Ptr<Object_08AF23C0> record18 = make_record_14(game, frame.at(0x0u));
-    func_08BDB2C0(game, frame.at(0x8u), frame.at(0x0u));
-    func_08AF1B78(game, container28, frame.at(0x8u), 0x2000u, 0u, 0u);
+    copy_counted_pointer(game, frame.at(0x8u), frame.at(0x0u));
+    append_shared_pool_record(game, container28, frame.at(0x8u), 0x2000u, 0u, 0u);
     release_box(game, word(game, frame.at(0xCu)));
     release_box(game, word(game, frame.at(0x4u)));
-    func_08AF12B0(game, container28, 0u);
+    fill_three_bytes(game, container28, 0u);
     func_0890B5A0(game, self);
 }
 

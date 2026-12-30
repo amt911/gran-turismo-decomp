@@ -193,7 +193,7 @@ GT_FUNCTION(0x08B8D028u, func_08B8D028, Void, (Game &game, Ptr<Object_08B8D028> 
     insert_aux_void(game, vec, position, value, InsertAux{2u, 1u, 0x7FFFFFFFu, text_08C9BA58, 0x08B8CFF0u, 0x08B8CFE0u});
 }
 
-GT_FUNCTION(0x08C4F48Cu, func_08C4F48C, Word, (Game &game, Ptr<Object_08C4F48C> vec, Ptr<Object_08C4F48C_1> position, Ptr<Object_08C4F48C_2> value)) {
+GT_FUNCTION(0x08C4F48Cu, insert_into_vector, Word, (Game &game, Ptr<Object_08C4F48C> vec, Ptr<Object_08C4F48C_1> position, Ptr<Object_08C4F48C_2> value)) {
     return insert_aux(game, vec, position, value, InsertAux{8u, 3u, 0x1FFFFFFFu, text_08CB539C, 0x08C4F17Cu, 0x08C4F16Cu});
 }
 

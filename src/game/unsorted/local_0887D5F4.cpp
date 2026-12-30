@@ -18,7 +18,7 @@ using namespace structured;
 // (`jr $t9`). Returns the last value left in v0.
 GT_FUNCTION(0x0887D5F4u, func_0887D5F4, Word, (Game &game, Ptr<Object_0887D38C> self)) {
     GT_FRAME(0x10u);
-    u32 result = func_0887D3BC(game, self);
+    u32 result = release_shared_blocks(game, self);
     const Ptr<Object_08BA3C2C> first = pointer_cast<Object_08BA3C2C>(self->f58.f4);
     if (first != 0u) {
         if (count_down(game, first + 4u)) {
@@ -46,10 +46,10 @@ GT_FUNCTION(0x0887D5F4u, func_0887D5F4, Word, (Game &game, Ptr<Object_0887D38C> 
 
 // 0x08909EB0 (a0 = this): the object at +8 is passed to 0x08AF8AB0(object, 0) when nonzero, the holder at +0xC is
 // released and the holder at +4 released with its last virtual left as the tail call.
-GT_FUNCTION(0x08909EB0u, func_08909EB0, Void, (Game &game, Ptr<Object_08909EB0> self)) {
+GT_FUNCTION(0x08909EB0u, release_resources_3, Void, (Game &game, Ptr<Object_08909EB0> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088853F0_1> extra = self->f8;
-    if (extra != 0u) func_08AF8AB0(game, extra);
+    if (extra != 0u) release_loaded_resources(game, extra);
     const u32 first = self->fC;
     if (first != 0u) release_block(game, first);
     const Ptr<Object_08909EB0_second> second = self->f4;

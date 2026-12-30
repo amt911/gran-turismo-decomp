@@ -28,10 +28,10 @@ void put_slot(Runtime &rt, const GuestFrame &frame, u32 offset, float value) {
 // resulting axis at +0x40C..+0x414 and +0x418; then, when the pointer at +0x3FC is set, it turns yaw/pitch/roll
 // into a matrix at sp+0xBC and writes the position at +0x400..+0x408. f0 returns the square root of 0x08B4A708's
 // measurement. The scratch floats live in the frame at the offsets the original uses.
-GT_FUNCTION(0x088AE77Cu, func_088AE77C, Float, (Game &game, Ptr<Object_088AB42C> self)) {
+GT_FUNCTION(0x088AE77Cu, update_motion_state, Float, (Game &game, Ptr<Object_088AB42C> self)) {
     Frame frame(game, 0x150u);
     const Ptr<Object_088AB868_2> self_3c = address_of(self->f3C);
-    func_08B67C24(game, frame.at(0u), frame.at(4u), self->f4.f10);  // a1 = sp+4 (the cosine out), set at 0x088AE784
+    compute_sine_and_cosine(game, frame.at(0u), frame.at(4u), self->f4.f10);  // a1 = sp+4 (the cosine out), set at 0x088AE784
     const float base_0 = float_at(game, frame.at(0u));
     const float base_1 = float_at(game, frame.at(4u));
     put_slot(game, frame, 0x60u, base_0);
@@ -45,18 +45,18 @@ GT_FUNCTION(0x088AE77Cu, func_088AE77C, Float, (Game &game, Ptr<Object_088AB42C>
     func_08B4D0C8(game, frame.at(0x5Cu));
     const u32 index = bits(self->f3E0.f8);
     const Ptr<Object_088AE77C_record_40> record_40 = self + (index << 5) + (index << 3);  // index * 40
-    func_088AB868(game, frame.at(0x30u), frame.at(0x4Cu), address_of(record_40->f284));
+    multiply_matrix2_by_perpendicular(game, frame.at(0x30u), frame.at(0x4Cu), address_of(record_40->f284));
     put_slot(game, frame, 0x10u, float_at(game, frame.at(0x30u)));
     put_slot(game, frame, 0x14u, float_at(game, frame.at(0x34u)));
-    func_08B4A560(game, frame.at(0x10u), self->f3C.fC);
+    scale_vector2(game, frame.at(0x10u), self->f3C.fC);
     put_slot(game, frame, 0x18u, self->f3C.f0);
     put_slot(game, frame, 0x1Cu, self->f3C.f4);
-    func_08B4AC30(game, frame.at(0x18u), frame.at(0x18u), frame.at(0x10u));
+    subtract_vector2(game, frame.at(0x18u), frame.at(0x18u), frame.at(0x10u));
     put_slot(game, frame, 0x28u, float_at(game, frame.at(0x18u)));
     put_slot(game, frame, 0x2Cu, float_at(game, frame.at(0x1Cu)));
-    func_088AD4C4(game, self, frame.at(0x20u), frame.at(0x4Cu), frame.at(0x28u));
-    func_088ACA78(game, self, frame.at(0x20u), frame.at(0x28u), frame.at(0x40u));
-    func_08B4AD90(game, frame.at(0x38u), frame.at(0x5Cu), frame.at(0x20u));
+    compute_single_body_impulse(game, self, frame.at(0x20u), frame.at(0x4Cu), frame.at(0x28u));
+    compute_capped_projection_direction(game, self, frame.at(0x20u), frame.at(0x28u), frame.at(0x40u));
+    multiply_matrix2_by_vector_copy(game, frame.at(0x38u), frame.at(0x5Cu), frame.at(0x20u));
     put_slot(game, frame, 0x24u, float_at(game, frame.at(0x24u)) + float_at(game, frame.at(0x44u)));
     put_slot(game, frame, 0x20u, float_at(game, frame.at(0x20u)) + float_at(game, frame.at(0x40u)));
     func_088AD340(game, self);
@@ -71,8 +71,8 @@ GT_FUNCTION(0x088AE77Cu, func_088AE77C, Float, (Game &game, Ptr<Object_088AB42C>
     const float rate = self->f42C;
     put_slot(game, frame, 0x8u, float_at(game, frame.at(0x20u)));
     put_slot(game, frame, 0xCu, float_at(game, frame.at(0x24u)));
-    func_08B4A560(game, frame.at(0x8u), 1.0f / rate);  // asm 0x088AE964: div.s f12, 1.0, f12 (f12 = 1 / rate)
-    func_08B4AC0C(game, address_of(self_3c->f0), address_of(self_3c->f0), frame.at(0x8u));
+    scale_vector2(game, frame.at(0x8u), 1.0f / rate);  // asm 0x088AE964: div.s f12, 1.0, f12 (f12 = 1 / rate)
+    add_vector2(game, address_of(self_3c->f0), address_of(self_3c->f0), frame.at(0x8u));
     const float before = self->f3C.f8;
     const float updated = before + hot::psp_mul(float_at(game, frame.at(0x48u)), 1.0f / self->f42C);
     self->f3C.f8 = updated;
@@ -88,22 +88,22 @@ GT_FUNCTION(0x088AE77Cu, func_088AE77C, Float, (Game &game, Ptr<Object_088AB42C>
     put_slot(game, frame, 0x74u, -axis_x);
     put_slot(game, frame, 0x78u, 0.0f);
     func_08B4E648(game, frame.at(0xD0u));
-    const float angle_1 = func_08956408(game, bits(self->f3E0.f1C), 0.0f);
-    func_08B4F3B0(game, frame.at(0xD0u), angle_1);
+    const float angle_1 = blend_base_z_by_progress(game, bits(self->f3E0.f1C), 0.0f);
+    rotate_about_y(game, frame.at(0xD0u), angle_1);
     const float angle_2 = func_08956338(game, bits(self->f3E0.f1C), 0.0f);
-    func_08B4F2E4(game, frame.at(0xD0u), angle_2);
-    const float angle_3 = func_089563A0(game, bits(self->f3E0.f1C), 0.0f);
-    func_08B4F47C(game, frame.at(0xD0u), -angle_3);
+    rotate_about_x(game, frame.at(0xD0u), angle_2);
+    const float angle_3 = blend_owner_third_value_by_progress(game, bits(self->f3E0.f1C), 0.0f);
+    rotate_about_z(game, frame.at(0xD0u), -angle_3);
     func_08B4E724(game, frame.at(0xD0u), frame.at(0xD0u));
     put_slot(game, frame, 0x7Cu, float_at(game, frame.at(0xD4u)));
     put_slot(game, frame, 0x80u, float_at(game, frame.at(0xE4u)));
     put_slot(game, frame, 0x84u, float_at(game, frame.at(0xF4u)));
     put_slot(game, frame, 0x88u, float_at(game, frame.at(0x104u)));
-    func_08B4A82C(game, frame.at(0xBCu), frame.at(0x6Cu), frame.at(0x7Cu));
+    cross_vector3(game, frame.at(0xBCu), frame.at(0x6Cu), frame.at(0x7Cu));
     put_slot(game, frame, 0x8Cu, float_at(game, frame.at(0xBCu)));
     put_slot(game, frame, 0x90u, float_at(game, frame.at(0xC0u)));
     put_slot(game, frame, 0x94u, float_at(game, frame.at(0xC4u)));
-    func_08B4A82C(game, frame.at(0xBCu), frame.at(0x7Cu), frame.at(0x8Cu));
+    cross_vector3(game, frame.at(0xBCu), frame.at(0x7Cu), frame.at(0x8Cu));
     // The original keeps self + 0x40C in a register and stores at +0, +4 and +8 of it.
     put_float(game, self + 0x40Cu, float_at(game, frame.at(0xBCu)));
     self->f414 = float_at(game, frame.at(0xC4u));
@@ -112,19 +112,19 @@ GT_FUNCTION(0x088AE77Cu, func_088AE77C, Float, (Game &game, Ptr<Object_088AB42C>
     put_slot(game, frame, 0xA0u, float_at(game, frame.at(0xC0u)));
     put_slot(game, frame, 0x9Cu, float_at(game, frame.at(0xBCu)));
     put_slot(game, frame, 0xA8u, 0.0f);
-    const float probe = func_08B4ABCC(game, frame.at(0x20u), frame.at(0x20u));
+    const float probe = dot_vector2(game, frame.at(0x20u), frame.at(0x20u));
     self->f418 = probe;
     put_slot(game, frame, 0xB0u, self->f3C.f8);
     put_slot(game, frame, 0xACu, 0.0f);
     put_slot(game, frame, 0xB4u, 0.0f);
     put_slot(game, frame, 0xB8u, 0.0f);
-    const float measured = func_08B4A7EC(game, frame.at(0x9Cu), frame.at(0xACu));
+    const float measured = dot_vector4(game, frame.at(0x9Cu), frame.at(0xACu));
     const float speed = self->f3C.f8;
     if (0.0f < speed && measured < 0.0f) self->f3C.f8 = speed + hot::psp_mul(measured, speed);
     const u32 index_advance = bits(self->f3E0.f8);
     const Ptr<Object_088AE77C_record_advance> record_advance = self + (index_advance << 5) + (index_advance << 3);  // index * 40
     const float advance_base = self->f3C.fC;
-    const float advance = func_08B4ABEC(game, address_of(record_advance->f284), frame.at(0x38u));
+    const float advance = cross_vector2(game, address_of(record_advance->f284), frame.at(0x38u));
     self->f3C.fC = advance_base + hot::psp_mul(advance, 1.0f / self->f430);
     if (bits(self->f3E0.f1C) != 0u) {
         const u32 index_entry = bits(self->f3E0.f8);
@@ -134,10 +134,10 @@ GT_FUNCTION(0x088AE77Cu, func_088AE77C, Float, (Game &game, Ptr<Object_088AB42C>
         put_slot(game, frame, 0x70u, 0.0f);
         put_slot(game, frame, 0x6Cu, entry_1);
         put_slot(game, frame, 0x74u, -entry_0);
-        const float yaw = func_08956200(game, bits(self->f3E0.f1C), 0.0f);
-        const float pitch = func_089562D0(game, bits(self->f3E0.f1C), 0.0f);
-        const float roll = func_08956268(game, bits(self->f3E0.f1C), 0.0f);
-        func_08B4CBDC(game, frame.at(0xBCu), yaw, pitch, -roll);
+        const float yaw = blend_base_vector_x(game, bits(self->f3E0.f1C), 0.0f);
+        const float pitch = blend_base_vector_z(game, bits(self->f3E0.f1C), 0.0f);
+        const float roll = blend_base_vector_y(game, bits(self->f3E0.f1C), 0.0f);
+        quaternion_from_euler_add_w(game, frame.at(0xBCu), yaw, pitch, -roll);
         func_08B4BAA8(game, frame.at(0xBCu), frame.at(0x6Cu));
         const float x = float_at(game, frame.at(0x6Cu)) + self->f18.f4;
         self->f3E0.f20 = x;

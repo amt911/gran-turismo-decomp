@@ -34,7 +34,7 @@ bool jump_too_far(u32 current, u32 reference) {
 
 } // namespace
 
-GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 now)) {
+GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Car> object, u32 now)) {
     constexpr u32 kPoseA = 0x28u;
     constexpr u32 kPoseB = 0x5Cu;
     GT_FRAME(0xF0u);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
 
     // 0x0895A340: the first record and the two fields the state machine compares.
     Ptr<CarState> state = object->state;
-    Ptr<Object_089593B8> record = func_08959180(game, object->world, state->f0[0u]);
+    Ptr<Object_089593B8> record = get_indexed_entry_block(game, object->world, state->f0[0u]);
     const Ptr<Object_0895A0D8_1> first_sample = address_of(record->f4);
     const Ptr<Object_08959704_2> second_sample = address_of(record->f3C);
 
@@ -73,7 +73,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         if (record->f74 == 0u) {
             return;
         }
-        func_0895A0D8(game, object, first_sample, now);
+        pack_car_state_record(game, object, first_sample, now);
         record->f74 = 0u;
     }
 
@@ -97,7 +97,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
     // 0x0895A440: sample the pose track at the first record and clamp the time since the second record.
     s32 elapsed_ticks;
     {
-        func_08959704(game, state, frame.at(kPoseA), pointer_cast<Object_08959704_2>(first_sample), now - first_sample->f0);
+        extrapolate_motion_from_sample(game, state, frame.at(kPoseA), pointer_cast<Object_08959704_2>(first_sample), now - first_sample->f0);
         const u32 cap_count = u8_at(game, kTable + 2u);
         const u32 kind = u8_at(game, kTable + 4u);
         const s32 since_second = static_cast<s32>(now - record->f38);
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             if (blend) {
                 // 0x0895A544: sample the second record's pose and blend the two by the time passed (0.5 or 1.0
                 // added for the two marked kinds, as 0x0895A5AC does).
-                func_08959704(game, state, frame.at(kPoseB), second_sample, now - second_sample->f0);
+                extrapolate_motion_from_sample(game, state, frame.at(kPoseB), second_sample, now - second_sample->f0);
                 float weight_a = static_cast<float>(elapsed_ticks) / static_cast<float>(50 * static_cast<s32>(u8_at(game, kTable + 5u)));
                 local_8 = weight_a;
                 const u32 blend_kind = u8_at(game, kTable + 4u);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
                               float_at(game, frame.at(kPoseB + 0x18u)) * weight_b);
                 put_float(game, frame.at(kPoseA + 0x14u), float_at(game, frame.at(kPoseA + 0x14u)) * weight_a +
                               float_at(game, frame.at(kPoseB + 0x14u)) * weight_b);
-                const float blended_angle = func_0893C6A8(game, &local_8, frame.at(kPoseA + 0x10u), &local_4, frame.at(kPoseB + 0x10u));
+                const float blended_angle = blend_two_angles(game, &local_8, frame.at(kPoseA + 0x10u), &local_4, frame.at(kPoseB + 0x10u));
                 put_float(game, frame.at(kPoseA + 0x10u), blended_angle);
                 put_float(game, frame.at(kPoseA + 0x1Cu), float_at(game, frame.at(kPoseA + 0x1Cu)) * local_8 +
                               float_at(game, frame.at(kPoseB + 0x1Cu)) * local_4);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
 
     // 0x0895A678: the record the state now points at.
     state = object->state;
-    record = func_08959180(game, object->world, state->f0[0u]);
+    record = get_indexed_entry_block(game, object->world, state->f0[0u]);
     const u32 used_before = record->f75;
     const u32 stop_index = record->f9C;
     record->f75 = 1u;
@@ -183,12 +183,12 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             const float z = state->position[2u];
             const u32 first = state->f690;
             const u32 second = state->f694;
-            func_0894106C(game, object, next_state, first, second, 0u, float_at(game, frame.at(kPoseA + 8u)), float_at(game, frame.at(kPoseA + 0xCu)), z,
+            place_at_pose(game, object, next_state, first, second, 0u, float_at(game, frame.at(kPoseA + 8u)), float_at(game, frame.at(kPoseA + 0xCu)), z,
                           float_at(game, frame.at(kPoseA + 0x10u)));
             const Ptr<Object_0895A2F8_entry> entry = func_0893C780(game, object, 0u);
             const float x = float_at(game, frame.at(kPoseA + 8u));
             if (entry->f2C != 0u) {
-                func_0894106C(game, object, 0u, first, second, 0u, x, float_at(game, frame.at(kPoseA + 0xCu)), 100.0f + z,
+                place_at_pose(game, object, 0u, first, second, 0u, x, float_at(game, frame.at(kPoseA + 0xCu)), 100.0f + z,
                               float_at(game, frame.at(kPoseA + 0x10u)));
             }
             // 0x0895A744: the sampled velocity, and the vertical part that keeps it on the plane whose normal is f64.
@@ -202,8 +202,8 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             copy_pose = 1u;
             pose_valid = true;
             state->f6F8 = float_at(game, frame.at(kPoseA + 0x1Cu));
-            func_089567C0(game, object);
-            func_08956B20(game, object);
+            save_interpolation_snapshot(game, object);
+            advance_and_wrap_angles(game, object);
         }
     }
 
@@ -228,9 +228,9 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             command = shifted < wanted ? wanted : shifted;
         }
         state->f520 = command;
-        state->f518 = func_08952550(game, command);
+        state->f518 = scale_and_clamp_unit(game, command);
     }
-    func_0894E9C0(game, object);
+    update_wheel_angles(game, object);
 
     // 0x0895A8EC: two totals, one for each pair of wheels.
     put(game, frame.at(0x10u), 0u);
@@ -240,9 +240,9 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         const float speed = state->speed;
         const float speed_squared = speed * speed;
         for (u32 i = 0; i < 4u; ++i) {
-            const Ptr<Object_0895A2F8_lane> wheel = func_08955300(game, object, i);
+            const Ptr<Object_0895A2F8_lane> wheel = get_indexed_state_member(game, object, i);
             const u32 column = wheel->fE9;
-            const Ptr<float> factor = func_0894268C(game, car, i, column);
+            const Ptr<float> factor = get_slot_by_row_and_column(game, car, i, column);
             const u32 offset = (i >> 1) << 2;
             const Ptr<Object_0895A2F8_base> base = offset + car;
             const float per_speed_squared = base->f1404;
@@ -262,7 +262,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
     float target_x = 0.0f;
     float target_y = 0.0f;
     if (!pose_valid) {
-        func_08B498AC(game, address_of(local_8), frame.at(0xCu), float_at(game, frame.at(kPoseA + 0x10u)));
+        compute_sine_cosine(game, address_of(local_8), frame.at(0xCu), float_at(game, frame.at(kPoseA + 0x10u)));
         const float cosine = float_at(game, frame.at(0xCu));
         const float sine = local_8;
         const float velocity_x = float_at(game, frame.at(kPoseA + 0x14u));
@@ -311,11 +311,11 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         const float y = state->position[1u];
         const float dx = target_x - x;
         const float dy = target_y - y;
-        const float state_distance = func_08B49D7C(game, dx * dx + dy * dy);
+        const float state_distance = sqrt_or_zero(game, dx * dx + dy * dy);
         const Ptr<Object_0895A0D8_1> sample = address_of(record->f4);
         const float ex = target_y - sample->f8[1u];
         const float ey = target_x - sample->f8[0u];
-        const float sample_distance = func_08B49D7C(game, ey * ey + ex * ex);
+        const float sample_distance = sqrt_or_zero(game, ey * ey + ex * ex);
 
         // 0x0895AB10: unless some time has passed, or the target is close to the state or no farther from it than
         // from the sample, the pose comes from the sample directly. The second argument of the two 0x0894106C
@@ -328,10 +328,10 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             const u32 second = state->f694;
             put(game, frame.at(0x90u), first);
             put(game, frame.at(0x94u), second);
-            func_0894106C(game, object, selector, first, second, 0u, sample->f8[0u], sample->f8[1u], z, sample->f10);
+            place_at_pose(game, object, selector, first, second, 0u, sample->f8[0u], sample->f8[1u], z, sample->f10);
             const Ptr<Object_0895A2F8_entry_v3> entry = func_0893C780(game, object, 0u);
             if (entry->f2C != 0u) {
-                func_0894106C(game, object, 0u, first, second, 0u, sample->f8[0u], sample->f8[1u], 100.0f + z, sample->f10);
+                place_at_pose(game, object, 0u, first, second, 0u, sample->f8[0u], sample->f8[1u], 100.0f + z, sample->f10);
             }
             // 0x0895ABC0: the same velocity update as 0x0895A744, with the sample's own float +0x1C.
             const float normal_z = state->f64.f0[2u];
@@ -341,8 +341,8 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             const float scaled = normal_z * along_normal;
             state->f6F8 = sample->f1C;
             if (0.5f <= normal_z) state->velocity.f0[2u] = -scaled / (normal_z * normal_z);
-            func_089567C0(game, object);
-            func_08956B20(game, object);
+            save_interpolation_snapshot(game, object);
+            advance_and_wrap_angles(game, object);
         }
 
         // 0x0895AC38: once enough time has passed, the target angle is chosen again.
@@ -360,13 +360,13 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
                 const u32 method = holder->f0->f14;
                 const u32 answered = call_pointer(game, method, {holder, state->f0[0u], frame.at(kPoseB), frame.at(0x20u), frame.at(0xCu)}).v0;
                 if (answered != 0u) {
-                    const float direction = func_08B4A430(game, -float_at(game, frame.at(0x20u)), float_at(game, frame.at(0x24u)));
+                    const float direction = compute_arctangent2(game, -float_at(game, frame.at(0x20u)), float_at(game, frame.at(0x24u)));
                     local_8 = direction;
-                    float difference = func_0893C60C(game, &local_8, address_of(state->euler[2u]));
+                    float difference = get_angle_difference(game, &local_8, address_of(state->euler[2u]));
                     if (difference < 0.0f) difference = -difference;
                     if (kHalfPi3 < difference) {
                         put_float(game, frame.at(0u), local_8 + kPi);
-                        const float wrapped = func_0893C54C(game, frame.at(0u));
+                        const float wrapped = normalize_angle_2(game, frame.at(0u));
                         local_8 = wrapped;
                     }
                     local_4 = local_8;
@@ -382,7 +382,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         state->velocity.f0[0u] = float_at(game, frame.at(kPoseA + 0x14u));
         state->velocity.f0[1u] = float_at(game, frame.at(kPoseA + 0x18u));
     } else {
-        const float angle_error = func_0893C60C(game, &local_4, address_of(state->euler[2u]));
+        const float angle_error = get_angle_difference(game, &local_4, address_of(state->euler[2u]));
         const float angle_gain = float_at(game, kGain1 + 0x14u);
         const float yaw_rate = state->f6F8;
         float yaw_accel = angle_error * angle_gain - float_at(game, kGain2 + 0x14u) * yaw_rate;
@@ -398,7 +398,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         if (past_stop != 0u) turning = 0.0f;
 
         state->f6F8 = yaw_rate + yaw_accel * kRate;
-        func_08B498AC(game, address_of(local_8), frame.at(0xCu), state->euler[2u]);
+        compute_sine_cosine(game, address_of(local_8), frame.at(0xCu), state->euler[2u]);
         const float velocity_x = state->velocity.f0[0u];
         const float velocity_y = state->velocity.f0[1u];
         const float cosine = float_at(game, frame.at(0xCu));
@@ -410,7 +410,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         float side_offset = dx * cosine + dy * sine;
         const float ahead_offset = dx * neg_sine + dy * cosine;
         const float twice_side = side_offset + side_offset;
-        const float distance = func_08B49D7C(game, twice_side * twice_side + ahead_offset * ahead_offset);
+        const float distance = sqrt_or_zero(game, twice_side * twice_side + ahead_offset * ahead_offset);
         const float side_speed = cosine * velocity_x + sine * velocity_y;
         const float ahead_speed = neg_sine * velocity_x + cosine * velocity_y;
 
@@ -503,7 +503,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         state->f5F9 != 1u) {
         // 0x0895B1C0: the gear comes from the block's own speed.
         state->f58E = shown;
-        func_08949DE0(game, object, 1u);
+        update_smoothed_engine_speed(game, object, 1u);
         const float angular_speed = state->f594 * kPiOver30;
         state->f590 = angular_speed;
         state->f58E = static_cast<u32>(trunc_word(angular_speed * 60.0f / kTwoPi));
@@ -518,11 +518,11 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             state->f590 = angular_speed;
         }
         state->f58E = static_cast<u32>(trunc_word(angular_speed * 60.0f / kTwoPi));
-        func_08949DE0(game, object, 0u);
+        update_smoothed_engine_speed(game, object, 0u);
     }
 
     // 0x0895B294: the pitch, the two vertical speeds and the four wheel records.
-    func_089491A0(game, object, state->f534);
+    update_smoothed_gauge(game, object, state->f534);
     const s32 wanted_byte = static_cast<s32>(static_cast<s8>((u8_at(game, frame.at(0x5Au)))));
     const float offset = state->f5AC;
     float offset_speed = state->f5B0;
@@ -533,7 +533,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
     put_float(game, frame.at(0x24u), static_cast<float>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(kPoseA + 0x2Eu)))))) * kGravity);
     const float quarter_load = car->f68 * float_at(game, frame.at(kPoseA + 0x24u)) * 0.5f * 0.5f;
     for (u32 i = 0; i < 4u; ++i) {
-        const u32 wheel = func_08955300(game, object, i);
+        const u32 wheel = get_indexed_state_member(game, object, i);
         const u32 slot = frame.at(0x20u) + ((i >> 1) << 2);
         Ptr<Object_0895A2F8_wheel>(wheel)->f8C = 0u;
         Ptr<Object_0895A2F8_wheel>(wheel)->f80 = quarter_load;

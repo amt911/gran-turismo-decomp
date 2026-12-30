@@ -42,7 +42,7 @@ GT_FUNCTION(0x089D4CA0u, mLeaveEvent_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089D4CACu, mLeaveEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF5170 = result;
     return result;
 }
@@ -57,7 +57,7 @@ GT_FUNCTION(0x089D4CDCu, mLeaveEvent_holder_class, Word, (Game &game)) {
 }
 
 // Virtual +0x1E8 of the object in a2, with a0 passed as the third argument; 0 for none.
-GT_FUNCTION(0x089D4CE4u, func_089D4CE4, Word, (Game &game, Ptr<mLeaveEvent> self, u32 a1, Ptr<Object_089D4CE4_2> object)) {
+GT_FUNCTION(0x089D4CE4u, mLeaveEvent_dispatch_to_target, Word, (Game &game, Ptr<mLeaveEvent> self, u32 a1, Ptr<Object_089D4CE4_2> object)) {
     if (object == 0u) {
         return 0u;
     }
@@ -125,7 +125,7 @@ GT_FUNCTION(0x089D4FF8u, mKeyReleaseEvent_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089D5004u, mKeyReleaseEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF518C = result;
     return result;
 }
@@ -200,7 +200,7 @@ GT_FUNCTION(0x089D5458u, mKeyPressEvent_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089D5464u, mKeyPressEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF51A8 = result;
     return result;
 }
@@ -301,11 +301,11 @@ GT_FUNCTION(0x089D58C8u, func_089D58C8, Word, (Game &game, u32 target, u32 sourc
     return func_089D5E8C(game, target, source);
 }
 
-GT_FUNCTION(0x089D58D0u, func_089D58D0, Void, (Game &game, u32 a0, u32 first, u32 kind, Ptr<Object_089D58D0_3> source)) {
+GT_FUNCTION(0x089D58D0u, make_key_press_event, Void, (Game &game, u32 a0, u32 first, u32 kind, Ptr<Object_089D58D0_3> source)) {
     // For kind 7, stores whether the source's query answers non-zero into the object just made.
     if (kind != 7u) return;
     GT_FRAME(0x20u);
-    func_089D5E94(game, a0, first, 6u, source);
+    fill_key_event(game, a0, first, 6u, source);
     GT_LOCAL(u32, holder, 0u);
     mKeyPressEvent_holder_from(game, address_of(holder), first);
     const Ptr<Object_089D58D0_made> made = holder;
@@ -317,7 +317,7 @@ GT_FUNCTION(0x089D58D0u, func_089D58D0, Void, (Game &game, u32 a0, u32 first, u3
     gt_core_holder_destroy(game, &holder);
 }
 
-GT_FUNCTION(0x089D5A90u, func_089D5A90, Void, (Game &game, u32 result)) {
+GT_FUNCTION(0x089D5A90u, create_key_press_event, Void, (Game &game, u32 result)) {
     // Creates a 0x40-byte object and assigns it to the shared pointer in a0.
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -338,7 +338,7 @@ GT_FUNCTION(0x089D5B30u, mKeyEvent_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089D5B3Cu, mKeyEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF51C4 = result;
     return result;
 }
@@ -356,7 +356,7 @@ GT_FUNCTION(0x089D5B74u, func_089D5B74, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x089D5B7Cu, func_089D5B7C, Void, (Game &game, Ptr<Object_089D5B7C> self, u32 replacement)) {
+GT_FUNCTION(0x089D5B7Cu, set_weak_reference_2, Void, (Game &game, Ptr<Object_089D5B7C> self, u32 replacement)) {
     GT_FRAME(0x10u);
     if (replacement != 0u) gt_core_object_retain_weak(game, replacement);
     const u32 previous = self->f24;
@@ -364,13 +364,13 @@ GT_FUNCTION(0x089D5B7Cu, func_089D5B7C, Void, (Game &game, Ptr<Object_089D5B7C> 
     self->f24 = replacement;
 }
 
-// func_089D5BD0(this) -> func_089A3130(o) or else o, for the live object o at +0x24; 0 without one.
-GT_FUNCTION(0x089D5BD0u, func_089D5BD0, Word, (Game &game, Ptr<Object_089D5BD0> self)) {
+// mKeyEvent_get_focused_widget_or_self(this) -> get_focused_widget(o) or else o, for the live object o at +0x24; 0 without one.
+GT_FUNCTION(0x089D5BD0u, mKeyEvent_get_focused_widget_or_self, Word, (Game &game, Ptr<Object_089D5BD0> self)) {
     const Ptr<Object_08968668> object = self->f24;
     Ptr<Object_08968668> result = 0u;
     if (object != 0u && object->f4 != 0u) {
         GT_FRAME(0x10u);
-        const Ptr<Object_08968668> found = func_089A3130(game, object);
+        const Ptr<Object_08968668> found = get_focused_widget(game, object);
         result = found != 0u ? found : object;
     }
     return result;
@@ -388,7 +388,7 @@ GT_FUNCTION(0x089D5C34u, mKeyEvent_enlist_class, Word, (Game &game, u32 phase, u
 }
 
 // Hands two values of this object to the target at +0x1C.
-GT_FUNCTION(0x089D5C90u, func_089D5C90, Void, (Game &game, Ptr<Object_089D5C90> self)) {
+GT_FUNCTION(0x089D5C90u, mKeyEvent_pass_event_classes_to_target, Void, (Game &game, Ptr<Object_089D5C90> self)) {
     Ptr<Object_089A930C> target = 0u;
     u32 value = 0u;
     {
@@ -459,7 +459,7 @@ GT_FUNCTION(0x089D5E8Cu, func_089D5E8C, Word, (Game &game, u32 target, u32 sourc
 // and destroys the temporaries and context. Parameters: source (passed on to the context builder), opcode (must be 6,
 // else returns 6), values (the four objects and the words copied at +0 and +4); the leading unused argument is unnamed.
 // Returns the last release's word.
-GT_FUNCTION(0x089D5E94u, func_089D5E94, Word, (Game &game, u32, u32 source, u32 opcode, Ptr<Object_089D58D0_3> values)) {
+GT_FUNCTION(0x089D5E94u, fill_key_event, Word, (Game &game, u32, u32 source, u32 opcode, Ptr<Object_089D58D0_3> values)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, context, 0u);
     GT_LOCAL(u32, first, 4u);
@@ -473,7 +473,7 @@ GT_FUNCTION(0x089D5E94u, func_089D5E94, Word, (Game &game, u32, u32 source, u32 
     Ptr<Object_089D5E94_owner>(owner)->f1C = first;
     owner = context;
     if (owner == 0u) gt_core_null_object_check(game);
-    func_089D5B7C(game, owner, second);
+    set_weak_reference_2(game, owner, second);
 
     struct Field { u32 source, slot, target; bool is_float; };
     static constexpr Field fields[] = {
@@ -539,7 +539,7 @@ GT_FUNCTION(0x089D6284u, mKeyEvent_state, Word, (Game &game, u32 target, u32 rec
     return gt_core_holder_destroy(game, &source);
 }
 
-GT_FUNCTION(0x089D6614u, func_089D6614, Word, (Game &game, Ptr<u32> self, Ptr<Object_089D6614_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089D6614u, Class_08CCF440_invoke_member_function_pointer, Word, (Game &game, Ptr<u32> self, Ptr<Object_089D6614_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089D6614_object> object = self + adjustment;
@@ -556,8 +556,8 @@ GT_FUNCTION(0x089D6614u, func_089D6614, Word, (Game &game, Ptr<u32> self, Ptr<Ob
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
-// func_089D76A8 with other constants:
-GT_FUNCTION(0x089D6650u, func_089D6650, Word, (Game &game, Ptr<Object_089D6650> self)) {
+// Class_08CCF440_construct_2 with other constants:
+GT_FUNCTION(0x089D6650u, Class_08CCF440_construct, Word, (Game &game, Ptr<Object_089D6650> self)) {
     constexpr u32 kVtableF440 = methods_08CCF440;
     self->f0 = kVtableF440;
     self->f14 = std::bit_cast<u32>(1.0f);
@@ -585,7 +585,7 @@ GT_FUNCTION(0x089D66A4u, Class_08CCF440_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Easing curve: back, with overshoot f15.
-GT_FUNCTION(0x089D66D8u, func_089D66D8, Float, (Game &, float t, float offset, float half_change, float overshoot)) {
+GT_FUNCTION(0x089D66D8u, ease_in_back, Float, (Game &, float t, float offset, float half_change, float overshoot)) {
     const float factor = overshoot + 1.0f;
     const float square = hot::psp_mul(t, t);
     const float term = hot::psp_mul(t, factor) - overshoot;
@@ -593,7 +593,7 @@ GT_FUNCTION(0x089D66D8u, func_089D66D8, Float, (Game &, float t, float offset, f
 }
 
 // Back ease out: ((t-1)^2 * ((overshoot+1)(t-1) + overshoot) + 1) * change + start.
-GT_FUNCTION(0x089D6700u, func_089D6700, Float, (Game &, float time, float start, float change, float overshoot)) {
+GT_FUNCTION(0x089D6700u, ease_out_back, Float, (Game &, float time, float start, float change, float overshoot)) {
     const float one = std::bit_cast<float>(0x3F800000u);
     const float t = time - one;
     const float slope = overshoot + one;
@@ -604,7 +604,7 @@ GT_FUNCTION(0x089D6700u, func_089D6700, Float, (Game &, float time, float start,
 }
 
 // Back ease in and out: two cubic pieces over twice the time, scaled by half the change and offset by the base.
-GT_FUNCTION(0x089D6730u, func_089D6730, Float, (Game &, float t, float base, float change, float overshoot)) {
+GT_FUNCTION(0x089D6730u, ease_in_out_back, Float, (Game &, float t, float base, float change, float overshoot)) {
     const float time = t + t;
     const float half = hot::psp_mul(change, 0.5f);
     const float wide_overshoot = hot::psp_mul(overshoot, std::bit_cast<float>(0x3FC33333u));  // times 1.525
@@ -621,21 +621,21 @@ GT_FUNCTION(0x089D6730u, func_089D6730, Float, (Game &, float t, float base, flo
 }
 
 // Splits a doubled parameter at one half and goes on to the curve of that half.
-GT_FUNCTION(0x089D67C0u, func_089D67C0, Float, (Game &game, float t, float start, float change, float overshoot)) {
+GT_FUNCTION(0x089D67C0u, ease_out_in_back, Float, (Game &game, float t, float start, float change, float overshoot)) {
     static_cast<void>(game.rt);
     const float twice = t + t;
     const float half_change = hot::psp_mul(change, std::bit_cast<float>(0x3F000000u));
     const bool first_half = t < std::bit_cast<float>(0x3F000000u);
     if (first_half) {
-        return func_089D6700(game, twice, start, half_change, overshoot);
+        return ease_out_back(game, twice, start, half_change, overshoot);
     }
     const float second_time = twice - std::bit_cast<float>(0x3F800000u);
     const float middle = half_change + start;
-    return func_089D66D8(game, second_time, middle, half_change, overshoot);
+    return ease_in_back(game, second_time, middle, half_change, overshoot);
 }
 
 // Bounce ease-out: base + range * curve(t).
-GT_FUNCTION(0x089D6804u, func_089D6804, Float, (Game &, float t, float base, float range)) {
+GT_FUNCTION(0x089D6804u, ease_out_bounce, Float, (Game &, float t, float base, float range)) {
     const auto f = [](u32 bits) { return std::bit_cast<float>(bits); };
     float curve;
     if (t < f(0x3EBA2E8Cu)) {
@@ -658,39 +658,39 @@ GT_FUNCTION(0x089D6804u, func_089D6804, Float, (Game &, float t, float base, flo
 }
 
 // (f14 - curve(1 - f12, 0, f14)) + f13, the curve at 0x089D6804.
-GT_FUNCTION(0x089D68FCu, func_089D68FC, Float, (Game &game, float time, float offset, float height)) {
+GT_FUNCTION(0x089D68FCu, ease_in_bounce, Float, (Game &game, float time, float offset, float height)) {
     const float flipped = 1.0f - time;
     GT_FRAME(0x20u);
-    const float result = func_089D6804(game, flipped, 0.0f, height);
+    const float result = ease_out_bounce(game, flipped, 0.0f, height);
     return (height - result) + offset;
 }
 
-GT_FUNCTION(0x089D6944u, func_089D6944, Float, (Game &game, float time, float base, float target)) {
+GT_FUNCTION(0x089D6944u, ease_in_out_bounce, Float, (Game &game, float time, float base, float target)) {
     // Piecewise curve of f12 (split at 0.5) from f13 towards f14, using two helper curves.
     const float doubled = time + time;
     GT_FRAME(0x20u);
     if (time < 0.5f) {
-        const float inner = func_089D68FC(game, doubled, 0.0f, target);
+        const float inner = ease_in_bounce(game, doubled, 0.0f, target);
         return base + hot::psp_mul(inner, 0.5f);
     }
-    const float inner = func_089D6804(game, doubled - 1.0f, 0.0f, target);
+    const float inner = ease_out_bounce(game, doubled - 1.0f, 0.0f, target);
     const float first = hot::psp_mul(inner, 0.5f);
     const float second = hot::psp_mul(target, 0.5f);
     return first + second + base;
 }
 
-// func_089D67C0 with other constants:
-GT_FUNCTION(0x089D69D0u, func_089D69D0, Float, (Game &game, float t, float base, float change)) {
+// ease_out_in_back with other constants:
+GT_FUNCTION(0x089D69D0u, ease_out_in_bounce, Float, (Game &game, float t, float base, float change)) {
     static_cast<void>(game.rt);
     const float twice = t + t;
     const float scaled = hot::psp_mul(change, std::bit_cast<float>(0x3F000000u));
     const bool low = t < std::bit_cast<float>(0x3F000000u);
     if (low) {
-        return func_089D6804(game, twice, base, scaled);
+        return ease_out_bounce(game, twice, base, scaled);
     }
     const float second_time = twice - std::bit_cast<float>(0x3F800000u);
     const float middle = scaled + base;
-    return func_089D68FC(game, second_time, middle, scaled);
+    return ease_in_bounce(game, second_time, middle, scaled);
 }
 
 // f12 * (f12 * (f14 * f12)) + f13.
@@ -701,7 +701,7 @@ GT_FUNCTION(0x089D6A14u, func_089D6A14, Float, (Game &game, float x, float start
 }
 
 // Cubic ease out: ((t-1)^3 + 1) * change + start.
-GT_FUNCTION(0x089D6A28u, func_089D6A28, Float, (Game &, float time, float start, float change)) {
+GT_FUNCTION(0x089D6A28u, ease_out_cubic, Float, (Game &, float time, float start, float change)) {
     const float t = time - 1.0f;
     const float t_squared = hot::psp_mul(t, t);
     const float eased = hot::psp_mul(t, t_squared) + 1.0f;
@@ -709,7 +709,7 @@ GT_FUNCTION(0x089D6A28u, func_089D6A28, Float, (Game &, float time, float start,
 }
 
 // Cubic ease in / out of 2 * f12, from f13 with amplitude f14.
-GT_FUNCTION(0x089D6A4Cu, func_089D6A4C, Float, (Game &, float progress, float start, float amplitude)) {
+GT_FUNCTION(0x089D6A4Cu, ease_in_out_cubic, Float, (Game &, float progress, float start, float amplitude)) {
     const float time = progress + progress;
     const float half = hot::psp_mul(amplitude, 0.5f);
     const float back = time - 2.0f;
@@ -720,13 +720,13 @@ GT_FUNCTION(0x089D6A4Cu, func_089D6A4C, Float, (Game &, float progress, float st
     return hot::psp_mul(half, hot::psp_mul(back, square) + 2.0f) + start;
 }
 
-GT_FUNCTION(0x089D6AA4u, func_089D6AA4, Float, (Game &game, float t, float start, float amplitude)) {
+GT_FUNCTION(0x089D6AA4u, ease_out_in_cubic, Float, (Game &game, float t, float start, float amplitude)) {
     static_cast<void>(game.rt);
     const float twice = t + t;
     const float scaled = hot::psp_mul(amplitude, std::bit_cast<float>(0x3F000000u));
     const bool low = t < std::bit_cast<float>(0x3F000000u);
     if (low) {
-        return func_089D6A28(game, twice, start, scaled);
+        return ease_out_cubic(game, twice, start, scaled);
     }
     const float shifted_time = twice - std::bit_cast<float>(0x3F800000u);
     const float midpoint_value = scaled + start;
@@ -734,7 +734,7 @@ GT_FUNCTION(0x089D6AA4u, func_089D6AA4, Float, (Game &game, float t, float start
 }
 
 // Offsets a value by a sine wave: the phase comes from t, with a rising and a falling half-period; returns the new value.
-GT_FUNCTION(0x089D6AE8u, func_089D6AE8, Float, (Game &game, float t, float value, float low, float limit, float ratio)) {
+GT_FUNCTION(0x089D6AE8u, ease_in_out_elastic, Float, (Game &game, float t, float value, float low, float limit, float ratio)) {
     GT_FRAME(0x30u);
     if (!(t == 0.0f)) {
         float doubled = t + t;
@@ -750,24 +750,24 @@ GT_FUNCTION(0x089D6AE8u, func_089D6AE8, Float, (Game &game, float t, float value
                 const float circle = std::bit_cast<float>(0x40C90FDBu);
                 const float scale = ratio / circle;
                 const float quotient = low / limit;
-                const float angle = func_08B66E88(game, quotient);
+                const float angle = compute_arcsine_checked(game, quotient);
                 ramp = hot::psp_mul(scale, angle);
             }
             const float one = 1.0f;
             const float circle = std::bit_cast<float>(0x40C90FDBu);
             if (doubled < one) {
                 const float phase = doubled - one;
-                const float power = func_08B67720(game, 2.0f, hot::psp_mul(phase, 10.0f));
+                const float power = raise_to_power_checked(game, 2.0f, hot::psp_mul(phase, 10.0f));
                 const float shifted = phase - ramp;
                 const float scaled = hot::psp_mul(limit, power);
-                const float wave = func_08B66524(game, hot::psp_mul(shifted, circle) / ratio);
+                const float wave = compute_sine_2(game, hot::psp_mul(shifted, circle) / ratio);
                 value = value + hot::psp_mul(hot::psp_mul(scaled, wave), -0.5f);
             } else {
                 doubled = doubled - one;
-                const float power = func_08B67720(game, 2.0f, hot::psp_mul(doubled, -10.0f));
+                const float power = raise_to_power_checked(game, 2.0f, hot::psp_mul(doubled, -10.0f));
                 const float shifted = doubled - ramp;
                 const float scaled = hot::psp_mul(limit, power);
-                const float wave = func_08B66524(game, hot::psp_mul(shifted, circle) / ratio);
+                const float wave = compute_sine_2(game, hot::psp_mul(shifted, circle) / ratio);
                 value = value + (hot::psp_mul(hot::psp_mul(scaled, wave), 0.5f) + low);
             }
         }
@@ -776,28 +776,28 @@ GT_FUNCTION(0x089D6AE8u, func_089D6AE8, Float, (Game &game, float t, float value
 }
 
 // Exponential ease-in: base + range * 2^(10 (x - 1)), base at x == 0.
-GT_FUNCTION(0x089D6CA4u, func_089D6CA4, Float, (Game &game, float x, float result, float range)) {
+GT_FUNCTION(0x089D6CA4u, ease_in_exponential, Float, (Game &game, float x, float result, float range)) {
     GT_FRAME(0x20u);
     if (!(x == 0.0f)) {
-        const float power = func_08B67720(game, 2.0f, hot::psp_mul(x - 1.0f, 10.0f));
+        const float power = raise_to_power_checked(game, 2.0f, hot::psp_mul(x - 1.0f, 10.0f));
         result = result + hot::psp_mul(power, range);
     }
     return result;
 }
 
-GT_FUNCTION(0x089D6D14u, func_089D6D14, Float, (Game &game, float time, float start, float change)) {
+GT_FUNCTION(0x089D6D14u, ease_out_exponential, Float, (Game &game, float time, float start, float change)) {
     // Exponential ease-out from f13 by f14 at time f12.
     GT_FRAME(0x20);
     if (time == 1.0f) {
         return change + start;
     } else {
-        const float power = func_08B67720(game, 2.0f, hot::psp_mul(time, -10.0f));
+        const float power = raise_to_power_checked(game, 2.0f, hot::psp_mul(time, -10.0f));
         return hot::psp_mul(1.0f - power, change) + start;
     }
 }
 
 // Easing curve: base plus an exponential in-out step of height delta over t in [0, 1].
-GT_FUNCTION(0x089D6D8Cu, func_089D6D8C, Float, (Game &game, float t, float base, float delta)) {
+GT_FUNCTION(0x089D6D8Cu, ease_in_out_exponential, Float, (Game &game, float t, float base, float delta)) {
     GT_FRAME(0x20u);
     float result = base;
     if (t == 0.0f) {
@@ -810,27 +810,27 @@ GT_FUNCTION(0x089D6D8Cu, func_089D6D8C, Float, (Game &game, float t, float base,
         const float shifted = doubled - 1.0f;
         const float half = hot::psp_mul(delta, 0.5f);
         if (doubled < 1.0f) {
-            const float power = func_08B67720(game, 2.0f, hot::psp_mul(shifted, 10.0f));
+            const float power = raise_to_power_checked(game, 2.0f, hot::psp_mul(shifted, 10.0f));
             result = base + hot::psp_mul(half, power);
         } else {
-            const float power = func_08B67720(game, 2.0f, hot::psp_mul(shifted, -10.0f));
+            const float power = raise_to_power_checked(game, 2.0f, hot::psp_mul(shifted, -10.0f));
             result = base + hot::psp_mul(half, 2.0f - power);
         }
     }
     return result;
 }
 
-GT_FUNCTION(0x089D6E58u, func_089D6E58, Float, (Game &game, float t, float start, float amplitude)) {
+GT_FUNCTION(0x089D6E58u, ease_out_in_exponential, Float, (Game &game, float t, float start, float amplitude)) {
     static_cast<void>(game.rt);
     const float twice = t + t;
     const float scaled = hot::psp_mul(amplitude, std::bit_cast<float>(0x3F000000u));
     const bool low = t < std::bit_cast<float>(0x3F000000u);
     if (low) {
-        return func_089D6D14(game, twice, start, scaled);
+        return ease_out_exponential(game, twice, start, scaled);
     }
     const float shifted_time = twice - std::bit_cast<float>(0x3F800000u);
     const float midpoint_value = scaled + start;
-    return func_089D6CA4(game, shifted_time, midpoint_value, scaled);
+    return ease_in_exponential(game, shifted_time, midpoint_value, scaled);
 }
 
 // f14 * f12 * f12 + f13.
@@ -840,14 +840,14 @@ GT_FUNCTION(0x089D6E9Cu, func_089D6E9C, Float, (Game &, float x, float start, fl
 }
 
 // -f14 * f12 * (f12 - 2) + f13: a quadratic ease.
-GT_FUNCTION(0x089D6EACu, func_089D6EAC, Float, (Game &, float t, float base, float scaled)) {
+GT_FUNCTION(0x089D6EACu, ease_out_quadratic, Float, (Game &, float t, float base, float scaled)) {
     const float change = -scaled;
     const float rest = t - 2.0f;
     return hot::psp_mul(hot::psp_mul(change, t), rest) + base;
 }
 
 // Easing curve in two halves (quadratic).
-GT_FUNCTION(0x089D6ECCu, func_089D6ECC, Float, (Game &, float progress, float base, float range)) {
+GT_FUNCTION(0x089D6ECCu, ease_in_out_quadratic, Float, (Game &, float progress, float base, float range)) {
     const float t = progress + progress;
     const float shifted = t - 1.0f;
     if (t < 1.0f) {
@@ -860,13 +860,13 @@ GT_FUNCTION(0x089D6ECCu, func_089D6ECC, Float, (Game &, float progress, float ba
     }
 }
 
-GT_FUNCTION(0x089D6F2Cu, func_089D6F2C, Float, (Game &game, float t, float base, float change)) {
+GT_FUNCTION(0x089D6F2Cu, ease_out_in_quadratic, Float, (Game &game, float t, float base, float change)) {
     static_cast<void>(game.rt);
     const float twice = t + t;
     const float scaled = hot::psp_mul(change, std::bit_cast<float>(0x3F000000u));
     const bool low = t < std::bit_cast<float>(0x3F000000u);
     if (low) {
-        return func_089D6EAC(game, twice, base, scaled);
+        return ease_out_quadratic(game, twice, base, scaled);
     }
     const float second_time = twice - std::bit_cast<float>(0x3F800000u);
     const float middle = scaled + base;
@@ -874,7 +874,7 @@ GT_FUNCTION(0x089D6F2Cu, func_089D6F2C, Float, (Game &game, float t, float base,
 }
 
 // Easing curve: quartic out.
-GT_FUNCTION(0x089D6F88u, func_089D6F88, Float, (Game &, float time, float start, float change)) {
+GT_FUNCTION(0x089D6F88u, ease_out_quartic, Float, (Game &, float time, float start, float change)) {
     const float t = time - 1.0f;
     const float t_squared = hot::psp_mul(t, t);
     const float t_cubed = hot::psp_mul(t, t_squared);
@@ -883,7 +883,7 @@ GT_FUNCTION(0x089D6F88u, func_089D6F88, Float, (Game &, float time, float start,
 }
 
 // Easing curve in two halves (quartic).
-GT_FUNCTION(0x089D6FB0u, func_089D6FB0, Float, (Game &, float progress, float base, float range)) {
+GT_FUNCTION(0x089D6FB0u, ease_in_out_quartic, Float, (Game &, float progress, float base, float range)) {
     const float t = progress + progress;
     const float shifted = t - 2.0f;
     if (t < 1.0f) {
@@ -897,13 +897,13 @@ GT_FUNCTION(0x089D6FB0u, func_089D6FB0, Float, (Game &, float progress, float ba
     }
 }
 
-GT_FUNCTION(0x089D701Cu, func_089D701C, Float, (Game &game, float t, float start, float amplitude)) {
+GT_FUNCTION(0x089D701Cu, ease_out_in_quartic, Float, (Game &game, float t, float start, float amplitude)) {
     static_cast<void>(game.rt);
     const float twice = t + t;
     const float scaled = hot::psp_mul(amplitude, std::bit_cast<float>(0x3F000000u));
     const bool low = t < std::bit_cast<float>(0x3F000000u);
     if (low) {
-        return func_089D6F88(game, twice, start, scaled);
+        return ease_out_quartic(game, twice, start, scaled);
     }
     const float shifted_time = twice - std::bit_cast<float>(0x3F800000u);
     const float midpoint_value = scaled + start;
@@ -911,7 +911,7 @@ GT_FUNCTION(0x089D701Cu, func_089D701C, Float, (Game &game, float t, float start
 }
 
 // Quintic ease out: ((t-1)^5 + 1) * change + start.
-GT_FUNCTION(0x089D707Cu, func_089D707C, Float, (Game &, float time, float start, float change)) {
+GT_FUNCTION(0x089D707Cu, ease_out_quintic, Float, (Game &, float time, float start, float change)) {
     const float one = std::bit_cast<float>(0x3F800000u);
     const float t = time - one;
     const float t_squared = hot::psp_mul(t, t);
@@ -922,7 +922,7 @@ GT_FUNCTION(0x089D707Cu, func_089D707C, Float, (Game &, float time, float start,
 }
 
 // Easing curve in two halves (quintic).
-GT_FUNCTION(0x089D70A8u, func_089D70A8, Float, (Game &, float progress, float base, float range)) {
+GT_FUNCTION(0x089D70A8u, ease_in_out_quintic, Float, (Game &, float progress, float base, float range)) {
     const float t = progress + progress;
     const float half = hot::psp_mul(range, 0.5f);
     const float shifted = t - 2.0f;
@@ -938,55 +938,55 @@ GT_FUNCTION(0x089D70A8u, func_089D70A8, Float, (Game &, float progress, float ba
     }
 }
 
-GT_FUNCTION(0x089D7110u, func_089D7110, Float, (Game &game, float t, float start, float amplitude)) {
+GT_FUNCTION(0x089D7110u, ease_out_in_quintic, Float, (Game &game, float t, float start, float amplitude)) {
     static_cast<void>(game.rt);
     const float twice = t + t;
     const float scaled = hot::psp_mul(amplitude, std::bit_cast<float>(0x3F000000u));
     const bool low = t < std::bit_cast<float>(0x3F000000u);
     if (low) {
-        return func_089D707C(game, twice, start, scaled);
+        return ease_out_quintic(game, twice, start, scaled);
     }
     const float shifted_time = twice - std::bit_cast<float>(0x3F800000u);
     const float midpoint_value = scaled + start;
-    return func_089D7060(game, shifted_time, midpoint_value, scaled);
+    return ease_in_quintic(game, shifted_time, midpoint_value, scaled);
 }
 
 // Sine ease: f14 - f14 * f(f12 * pi / 2) + f13.
-GT_FUNCTION(0x089D7154u, func_089D7154, Float, (Game &game, float progress, float start, float amplitude)) {
+GT_FUNCTION(0x089D7154u, ease_in_sine, Float, (Game &game, float progress, float start, float amplitude)) {
     const float angle = hot::psp_mul(progress, std::bit_cast<float>(0x3FC90FDBu));
     GT_FRAME(0x20u);
-    const float result = func_08B662C4(game, angle);
+    const float result = compute_cosine_2(game, angle);
     return (amplitude + hot::psp_mul(-amplitude, result)) + start;
 }
 
 // f(f12 * pi/2) * f14 + f13, f at 0x08B66524.
-GT_FUNCTION(0x089D71ACu, func_089D71AC, Float, (Game &game, float twice, float offset, float height)) {
+GT_FUNCTION(0x089D71ACu, ease_out_sine, Float, (Game &game, float twice, float offset, float height)) {
     const float angle = hot::psp_mul(twice, std::bit_cast<float>(0x3FC90FDBu));
     GT_FRAME(0x20u);
-    const float result = func_08B66524(game, angle);
+    const float result = compute_sine_2(game, angle);
     return hot::psp_mul(result, height) + offset;
 }
 
 // Cosine ease: f13 - f14 / 2 * (f(f12 * pi) - 1).
-GT_FUNCTION(0x089D71F4u, func_089D71F4, Float, (Game &game, float progress, float start, float amplitude)) {
+GT_FUNCTION(0x089D71F4u, ease_in_out_sine, Float, (Game &game, float progress, float start, float amplitude)) {
     const float angle = hot::psp_mul(progress, std::bit_cast<float>(0x40490FDBu));
     const float scale = hot::psp_mul(amplitude, -0.5f);
     GT_FRAME(0x20u);
-    const float result = func_08B662C4(game, angle);
+    const float result = compute_cosine_2(game, angle);
     return hot::psp_mul(scale, result - 1.0f) + start;
 }
 
-GT_FUNCTION(0x089D7250u, func_089D7250, Float, (Game &game, float t, float offset, float amplitude)) {
+GT_FUNCTION(0x089D7250u, ease_out_in_sine, Float, (Game &game, float t, float offset, float amplitude)) {
     static_cast<void>(game.rt);
     const float twice = t + t;
     const float scaled = hot::psp_mul(amplitude, std::bit_cast<float>(0x3F000000u));
     const bool low = t < std::bit_cast<float>(0x3F000000u);
     if (low) {
-        return func_089D71AC(game, twice, offset, scaled);
+        return ease_out_sine(game, twice, offset, scaled);
     }
     const float shifted_time = twice - std::bit_cast<float>(0x3F800000u);
     const float midpoint_value = scaled + offset;
-    return func_089D7154(game, shifted_time, midpoint_value, scaled);
+    return ease_in_sine(game, shifted_time, midpoint_value, scaled);
 }
 
 // 0x089D7294: virtual dispatch. The index at +4 selects a handler from the 12-byte-stride table at 0x08CDE8CC
@@ -994,7 +994,7 @@ GT_FUNCTION(0x089D7250u, func_089D7250, Float, (Game &game, float t, float offse
 // f15 = self->[0x18], f16 = self->[0x1C].
 // 0x089D7294: virtual dispatch. The index at self + 4 selects a 12-byte entry of the table at 0x08CDE8CC; its handler is
 // tail-called with a0 = self, a1 = the entry, f13 = 0, f14 = 1, f15 = self->[0x18] and f16 = self->[0x1C].
-GT_FUNCTION(0x089D7294u, func_089D7294, Float, (Game &game, Ptr<Object_089D7294> self, float f0_given)) {
+GT_FUNCTION(0x089D7294u, evaluate_selected_easing, Float, (Game &game, Ptr<Object_089D7294> self, float f0_given)) {
     const Ptr<Object_089D7294_entry> table = pointer_cast<Object_089D7294_entry>(method_08CDE8CC);
     const Ptr<Object_089D7294_entry> entry = table + self->f4 * 12u;
     const u32 handler = entry->f0;
@@ -1008,7 +1008,7 @@ GT_FUNCTION(0x089D7294u, func_089D7294, Float, (Game &game, Ptr<Object_089D7294>
 
 // 0x089D72D0: records a1 and copies the two floats of table entry 0x08CDE8CC + a1 * 0xC into a0 + 0x18 / +0x1C;
 // v0 = the table base 0x08CDE8CC.
-GT_FUNCTION(0x089D72D0u, func_089D72D0, Word, (Game &game, Ptr<Object_089D72D0> self, u32 index)) {
+GT_FUNCTION(0x089D72D0u, set_easing_type, Word, (Game &game, Ptr<Object_089D72D0> self, u32 index)) {
     const Ptr<Object_089D72D0_entry> entry = method_08CDE8CC + index * 0xCu;
     self->f18 = entry->f4;
     self->f4 = index;
@@ -1016,16 +1016,16 @@ GT_FUNCTION(0x089D72D0u, func_089D72D0, Word, (Game &game, Ptr<Object_089D72D0> 
     return method_08CDE8CC;
 }
 
-GT_FUNCTION(0x089D7530u, func_089D7530, Word, (Game &game, Ptr<Object_089D7530> self, Ptr<Object_089D7530_1> source)) {
+GT_FUNCTION(0x089D7530u, set_value_from_name_2, Word, (Game &game, Ptr<Object_089D7530> self, Ptr<Object_089D7530_1> source)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, text, 0u);
-    func_08B20920(game, &text, data_08C8CFD8);
-    self->f8 = (result = func_08B20A54(game, pointer_cast<Object_08B209C4>(&text), source->f0, 0u));
+    set_entries_and_count_2(game, &text, data_08C8CFD8);
+    self->f8 = (result = get_value_or_default(game, pointer_cast<Object_08B209C4>(&text), source->f0, 0u));
     return result;
 }
 
-GT_FUNCTION(0x089D76A8u, func_089D76A8, Void, (Game &game, Ptr<Object_089D76A8> self)) {
+GT_FUNCTION(0x089D76A8u, Class_08CCF440_construct_2, Void, (Game &game, Ptr<Object_089D76A8> self)) {
     constexpr u32 kVtableF440 = methods_08CCF440;
     self->f0[0u].f0 = kVtableF440;
     self->f0[0u].f14 = 1.0f;
@@ -1033,7 +1033,7 @@ GT_FUNCTION(0x089D76A8u, func_089D76A8, Void, (Game &game, Ptr<Object_089D76A8> 
 }
 
 // Eases f12 with two cubic segments split at f16, blended with the identity by the signed weight f15.
-GT_FUNCTION(0x089D76DCu, func_089D76DC, Float, (Game &, float x, float, float, float weight, float split)) {
+GT_FUNCTION(0x089D76DCu, apply_weighted_cubic_ease, Float, (Game &, float x, float, float, float weight, float split)) {
     if (!(weight == 0.0f && split == 0.0f)) {
         bool blend = false;
         float eased = 0.0f;
@@ -1089,33 +1089,33 @@ GT_FUNCTION(0x089D76DCu, func_089D76DC, Float, (Game &, float x, float, float, f
 }
 
 // Easing curve: circular in.
-GT_FUNCTION(0x089D7824u, func_089D7824, Float, (Game &, float t, float start, float scaled)) {
+GT_FUNCTION(0x089D7824u, ease_in_circular, Float, (Game &, float t, float start, float scaled)) {
     const float root = std::sqrt(1.0f - hot::psp_mul(t, t));
     return start - hot::psp_mul(scaled, root - 1.0f);
 }
 
 // Easing curve: circular out.
-GT_FUNCTION(0x089D7848u, func_089D7848, Float, (Game &, float time, float start, float change)) {
+GT_FUNCTION(0x089D7848u, ease_out_circular, Float, (Game &, float time, float start, float change)) {
     const float t = time - 1.0f;
     const float height = std::sqrt(1.0f - hot::psp_mul(t, t));
     return hot::psp_mul(height, change) + start;
 }
 
-GT_FUNCTION(0x089D786Cu, func_089D786C, Float, (Game &game, float t, float start, float amplitude)) {
+GT_FUNCTION(0x089D786Cu, ease_out_in_circular, Float, (Game &game, float t, float start, float amplitude)) {
     static_cast<void>(game.rt);
     const float twice = t + t;
     const float scaled = hot::psp_mul(amplitude, std::bit_cast<float>(0x3F000000u));
     const bool low = t < std::bit_cast<float>(0x3F000000u);
     if (low) {
-        return func_089D7848(game, twice, start, scaled);
+        return ease_out_circular(game, twice, start, scaled);
     }
     const float shifted_time = twice - std::bit_cast<float>(0x3F800000u);
     const float midpoint_value = scaled + start;
-    return func_089D7824(game, shifted_time, midpoint_value, scaled);
+    return ease_in_circular(game, shifted_time, midpoint_value, scaled);
 }
 
 // Easing curve in two halves (circular).
-GT_FUNCTION(0x089D78B0u, func_089D78B0, Float, (Game &, float progress, float base, float range)) {
+GT_FUNCTION(0x089D78B0u, ease_in_out_circular, Float, (Game &, float progress, float base, float range)) {
     const float t = progress + progress;
     const float shifted = t - 2.0f;
     if (t < 1.0f) {
@@ -1128,7 +1128,7 @@ GT_FUNCTION(0x089D78B0u, func_089D78B0, Float, (Game &, float progress, float ba
 }
 
 // Elastic ease-in: (t, b, c, amplitude, period).
-GT_FUNCTION(0x089D7920u, func_089D7920, Float, (Game &game, float t, float base, float change, float amplitude, float period)) {
+GT_FUNCTION(0x089D7920u, ease_in_elastic, Float, (Game &game, float t, float base, float change, float amplitude, float period)) {
     GT_FRAME(0x30u);
     if (t == 0.0f) {
         return base;
@@ -1144,22 +1144,22 @@ GT_FUNCTION(0x089D7920u, func_089D7920, Float, (Game &game, float t, float base,
     } else {
         const float ratio = change / amplitude;
         const float turn = period / std::bit_cast<float>(0x40C90FDBu);
-        const float angle = func_08B66E88(game, ratio);
+        const float angle = compute_arcsine_checked(game, ratio);
         shift = hot::psp_mul(turn, angle);
     }
     const float previous = t - 1.0f;
     const float exponent = hot::psp_mul(previous, 10.0f);
     const float offset = previous - shift;
-    const float power = func_08B67720(game, 2.0f, exponent);
+    const float power = raise_to_power_checked(game, 2.0f, exponent);
     const float scaled = hot::psp_mul(amplitude, power);
     const float phase = hot::psp_mul(offset, std::bit_cast<float>(0xC0C90FDBu)) / period;
-    const float wave = func_08B66524(game, phase);
+    const float wave = compute_sine_2(game, phase);
     base = base + hot::psp_mul(scaled, wave);
     return base;
 }
 
 // Elastic ease-out: (t, b, c, amplitude, period).
-GT_FUNCTION(0x089D7A60u, func_089D7A60, Float, (Game &game, float t, float base, float change, float amplitude, float period)) {
+GT_FUNCTION(0x089D7A60u, ease_out_elastic, Float, (Game &game, float t, float base, float change, float amplitude, float period)) {
     GT_FRAME(0x30u);
     if (t == 0.0f) {
         return base;
@@ -1175,30 +1175,30 @@ GT_FUNCTION(0x089D7A60u, func_089D7A60, Float, (Game &game, float t, float base,
     } else {
         const float ratio = change / amplitude;
         const float turn = period / std::bit_cast<float>(0x40C90FDBu);
-        const float angle = func_08B66E88(game, ratio);
+        const float angle = compute_arcsine_checked(game, ratio);
         shift = hot::psp_mul(turn, angle);
     }
-    const float power = func_08B67720(game, 2.0f, hot::psp_mul(t, -10.0f));
+    const float power = raise_to_power_checked(game, 2.0f, hot::psp_mul(t, -10.0f));
     const float offset = t - shift;
     const float scaled = hot::psp_mul(amplitude, power);
     const float phase = hot::psp_mul(offset, std::bit_cast<float>(0x40C90FDBu)) / period;
-    const float wave = func_08B66524(game, phase);
+    const float wave = compute_sine_2(game, phase);
     base = base + (hot::psp_mul(scaled, wave) + change);
     return base;
 }
 
 // Splits a doubled parameter at one half and goes on to the curve of that half.
-GT_FUNCTION(0x089D7B9Cu, func_089D7B9C, Float, (Game &game, float t, float start, float change, float amplitude, float period)) {
+GT_FUNCTION(0x089D7B9Cu, ease_out_in_elastic, Float, (Game &game, float t, float start, float change, float amplitude, float period)) {
     static_cast<void>(game.rt);
     const float twice = t + t;
     const float half_change = hot::psp_mul(change, std::bit_cast<float>(0x3F000000u));
     const bool first_half = t < std::bit_cast<float>(0x3F000000u);
     if (first_half) {
-        return func_089D7A60(game, twice, start, half_change, amplitude, period);
+        return ease_out_elastic(game, twice, start, half_change, amplitude, period);
     }
     const float second_time = twice - std::bit_cast<float>(0x3F800000u);
     const float middle = half_change + start;
-    return func_089D7920(game, second_time, middle, half_change, amplitude, period);
+    return ease_in_elastic(game, second_time, middle, half_change, amplitude, period);
 }
 
 GT_FUNCTION(0x089D7D04u, func_089D7D04, Void, (Game &game)) {

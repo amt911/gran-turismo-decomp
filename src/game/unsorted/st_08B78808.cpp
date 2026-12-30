@@ -29,7 +29,7 @@ using namespace structured;
 using namespace st_08B78808;
 
 // Measures the string in argument 0, keeps {string, length, {&string, 1, length}} on the stack and runs 0x08B79074(argument 1, &record).
-GT_FUNCTION(0x08B78808u, func_08B78808, Void, (Game &game, u32 text, Ptr<Object_08B6197C_1> destination)) {
+GT_FUNCTION(0x08B78808u, write_string_to_stream_2, Void, (Game &game, u32 text, Ptr<Object_08B6197C_1> destination)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_0, 0u);
     local_0[0] = text;
@@ -38,20 +38,20 @@ GT_FUNCTION(0x08B78808u, func_08B78808, Void, (Game &game, u32 text, Ptr<Object_
     put(game, frame.at(8u), address_of(local_0[0]));
     put(game, frame.at(0xCu), 1u);
     put(game, frame.at(0x10u), length);
-    func_08B79074(game, destination, frame.at(8u));
+    write_vectors_to_stream(game, destination, frame.at(8u));
 }
 
 // fseeko of the C library: (reent, FILE, offset, whence). Moves inside the read buffer when it can, otherwise seeks the file
 // (block-aligned for optimized streams). Returns 0, or -1 with errno in the reent.
-GT_FUNCTION(0x08B789A4u, func_08B789A4, Word, (Game &game, Ptr<u32> reent, Ptr<Object_08B6197C_1> file, u32 offset, u32 whence)) {
+GT_FUNCTION(0x08B789A4u, seek_stream_reentrant, Word, (Game &game, Ptr<u32> reent, Ptr<Object_08B6197C_1> file, u32 offset, u32 whence)) {
     GT_FRAME(0x70u);
 
-    if (Ptr<Object_08B789A4_given>(func_08B796C4(game))->f38 == 0u) {
-        const Ptr<Object_08B35E30> current = func_08B796C4(game);
-        func_08B78430(game, current);
+    if (Ptr<Object_08B789A4_given>(libc_reent(game))->f38 == 0u) {
+        const Ptr<Object_08B35E30> current = libc_reent(game);
+        initialize_standard_streams(game, current);
     }
     const u32 mode = file->fC;
-    if ((mode & 0x100u) != 0u && (mode & 8u) != 0u) func_08B7807C(game, file);
+    if ((mode & 0x100u) != 0u && (mode & 8u) != 0u) flush_stream_2(game, file);
     const u32 seek = file->f28;
     if (seek == 0u) {
         *reent = 0x1Du;
@@ -65,14 +65,14 @@ GT_FUNCTION(0x08B789A4u, func_08B789A4, Word, (Game &game, Ptr<u32> reent, Ptr<O
             file->f30 = 0u;
             return false;
         }
-        const u32 current = func_08B796C4(game);
+        const u32 current = libc_reent(game);
         func_08B354A4(game, current, file->f30);
         file->f30 = 0u;
         return true;
     };
     // Flushes, seeks with the caller's offset and whence, and empties the read buffer.
     const auto flush_and_seek = [&]() -> u32 {
-        if (func_08B7807C(game, file) != 0u) return 0xFFFFFFFFu;
+        if (flush_stream_2(game, file) != 0u) return 0xFFFFFFFFu;
         if (call_address(game, seek, {file->f1C, offset, whence}).v0 == 0xFFFFFFFFu) return 0xFFFFFFFFu;
         release_ungetc(file->f30);
         const u32 flags = file->fC;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B789A4u, func_08B789A4, Word, (Game &game, Ptr<u32> reent, Ptr<O
     u32 position = 0u;
     bool have_position = false;
     if (whence == 1u) {
-        func_08B7807C(game, file);
+        flush_stream_2(game, file);
         u32 flags = file->fC;
         if ((flags & 0x1000u) != 0u) {
             position = file->f40.f10;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08B789A4u, func_08B789A4, Word, (Game &game, Ptr<u32> reent, Ptr<O
         return 0xFFFFFFFFu;
     }
 
-    if (file->f10 == 0u) func_08B797F0(game, file);
+    if (file->f10 == 0u) allocate_stream_buffer(game, file);
     u32 flags = file->fC;
     if ((flags & 0x81Au) != 0u) {
         return flush_and_seek();
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B789A4u, func_08B789A4, Word, (Game &game, Ptr<u32> reent, Ptr<O
         if (seek == 0x08B7B804u) {
             const s32 handle = file->fE;
             if (handle >= 0) {
-                const u32 failed = func_08B78EC8(game, pointer_cast<Object_08B78EC8>(reent), static_cast<u32>(handle), frame.at(0u));
+                const u32 failed = call_and_store_error(game, pointer_cast<Object_08B78EC8>(reent), static_cast<u32>(handle), frame.at(0u));
                 flags = file->fC;
                 regular = failed == 0u && (word(game, frame.at(4u)) & 0xF000u) == 0x8000u;
             }
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08B789A4u, func_08B789A4, Word, (Game &game, Ptr<u32> reent, Ptr<O
     u32 target = offset;
     if (whence != 0u) {
         const s32 handle = file->fE;
-        if (func_08B78EC8(game, pointer_cast<Object_08B78EC8>(reent), static_cast<u32>(handle), frame.at(0u)) != 0u) {
+        if (call_and_store_error(game, pointer_cast<Object_08B78EC8>(reent), static_cast<u32>(handle), frame.at(0u)) != 0u) {
             return flush_and_seek();
         }
         const u32 size = word(game, frame.at(0x10u));
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08B789A4u, func_08B789A4, Word, (Game &game, Ptr<u32> reent, Ptr<O
     if (remaining == 0u) {
         return 0u;
     }
-    if (func_08B7B0CC(game, file) != 0u) {
+    if (refill_read_buffer(game, file) != 0u) {
         return flush_and_seek();
     }
     const u32 filled = file->f4;
@@ -223,11 +223,11 @@ GT_FUNCTION(0x08B789A4u, func_08B789A4, Word, (Game &game, Ptr<u32> reent, Ptr<O
 }
 
 // getc on a {next byte, count left} stream: returns the next byte, or goes to 0x08B7B298 when the count runs out.
-GT_FUNCTION(0x08B79698u, func_08B79698, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
+GT_FUNCTION(0x08B79698u, get_stream_char, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
     const u32 left = stream->f4 - 1u;
     stream->f4 = left;
     if (signed_of(left) < 0) {
-        return func_08B7B298(game, stream);
+        return read_stream_byte(game, stream);
     }
     const Ptr<Object_08B7B3C0_1> next = stream->f0;
     const u32 value = next->f0[0u];
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08B79698u, func_08B79698, Word, (Game &game, Ptr<Object_08B6197C_1
 }
 
 // memchr: (start, byte, count) returns the address of the first matching byte, or 0.
-GT_FUNCTION(0x08B79998u, func_08B79998, Word, (Game &game, Ptr<u8> start, u32 wanted_word, u32 count)) {
+GT_FUNCTION(0x08B79998u, find_byte_in_memory, Word, (Game &game, Ptr<u8> start, u32 wanted_word, u32 count)) {
     const u32 wanted = wanted_word & 0xFFu;
     for (u32 i = 0u; i < count; ++i) {
         if (start[i] == wanted) {
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08B79998u, func_08B79998, Word, (Game &game, Ptr<u8> start, u32 wa
 
 // Removes the key at object+0x37C from the chain of 32-bucket tables at 0x08D72D1C, between platform::cpu_suspend_intr and platform::cpu_resume_intr (lock and
 // unlock by their shape). Returns the key, or -1 when no table holds it.
-GT_FUNCTION(0x08B7A0A8u, func_08B7A0A8, Word, (Game &game, Ptr<Object_08B35E30> object)) {
+GT_FUNCTION(0x08B7A0A8u, remove_thread_record, Word, (Game &game, Ptr<Object_08B35E30> object)) {
     GT_FRAME(0x10u);
     u32 key = object->f37C;
     const u32 owner = platform::cpu_suspend_intr(game);
@@ -273,22 +273,22 @@ GT_FUNCTION(0x08B7A0A8u, func_08B7A0A8, Word, (Game &game, Ptr<Object_08B35E30> 
 }
 
 // Goes on to 0x08B7807C (flush) when both bits 0 and 3 of the halfword at stream+0xC are set; otherwise returns 0.
-GT_FUNCTION(0x08B7B0A8u, func_08B7B0A8, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
+GT_FUNCTION(0x08B7B0A8u, flush_if_line_buffered, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
     const u32 bits = stream->fC & 9u;
-    if (bits == 9u) return func_08B7807C(game, stream);
+    if (bits == 9u) return flush_stream_2(game, stream);
     return 0u;
 }
 
 // strrchr: the last occurrence of the character in the string, found with repeated 0x08B7BA50 (strchr), or 0.
-GT_FUNCTION(0x08B7C9E4u, func_08B7C9E4, Word, (Game &game, Ptr<u8> string, u32 character)) {
+GT_FUNCTION(0x08B7C9E4u, find_last_char_3, Word, (Game &game, Ptr<u8> string, u32 character)) {
     if (character == 0u) {
-        return func_08B7BA50(game, string, character);
+        return find_char_in_string(game, string, character);
     }
     GT_FRAME(0x10u);
     Ptr<u8> position = string;
     Ptr<Object_08B7C9E4_found> last = 0u;
     while (true) {
-        const Ptr<Object_08B7C9E4_found> found = func_08B7BA50(game, position, character);
+        const Ptr<Object_08B7C9E4_found> found = find_char_in_string(game, position, character);
         if (found == 0u) break;
         last = found;
         position = address_of(found->f1);
@@ -298,7 +298,7 @@ GT_FUNCTION(0x08B7C9E4u, func_08B7C9E4, Word, (Game &game, Ptr<u8> string, u32 c
 
 // strlcpy-like: (destination, source, room) copies up to `room` bytes, stopping after the terminator. Returns the source length
 // (the bytes after the first one are counted even when they do not fit).
-GT_FUNCTION(0x08B7E820u, func_08B7E820, Word, (Game &game, u32 destination, u32 source, u32 room)) {
+GT_FUNCTION(0x08B7E820u, copy_string_bounded_2, Word, (Game &game, u32 destination, u32 source, u32 room)) {
     u32 length = 0u;
     u32 byte = *Ptr<u8>{source};
     if (room != 0u) {
@@ -326,19 +326,19 @@ GT_FUNCTION(0x08B7E820u, func_08B7E820, Word, (Game &game, u32 destination, u32 
 }
 
 // Calls 0x08B80668(a0, a1, scratch) with a stack buffer as the third argument.
-GT_FUNCTION(0x08B807B8u, func_08B807B8, Word, (Game &game, u32 first, Ptr<u8> second)) {
+GT_FUNCTION(0x08B807B8u, get_environment_value, Word, (Game &game, u32 first, Ptr<u8> second)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    return func_08B80668(game, first, second, &local_0);
+    return find_environment_value(game, first, second, &local_0);
 }
 
 // isspace-like: bit 3 of the character class table at 0x08C96BD9 for a character below 0x100, else 0.
-GT_FUNCTION(0x08B807D4u, func_08B807D4, Word, (Game &game, u32 character)) {
+GT_FUNCTION(0x08B807D4u, is_space_2, Word, (Game &game, u32 character)) {
     return character < 0x100u ? table_08C96BD9[character] & 8u : 0u;
 }
 
 // Pushes the block in argument 1 onto the free list of its size class (block+4) in the arena's table at +0x4C.
-GT_FUNCTION(0x08B82318u, func_08B82318, Void, (Game &game, Ptr<Object_08B35E30> arena, Ptr<Object_08B82318_1> block)) {
+GT_FUNCTION(0x08B82318u, free_block_2, Void, (Game &game, Ptr<Object_08B35E30> arena, Ptr<Object_08B82318_1> block)) {
     if (block == 0u) return;
     const u32 size_class = block->f4;
     const Ptr<Object_08B7AE14_table> slot = arena->f4C + size_class * 4u;

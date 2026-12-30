@@ -56,8 +56,8 @@ void visit_string(Game &game, u32 visitor, u32 text, u32 descriptor, bool vtable
 
 } // namespace
 
-// func_089859B8: a string property into the name +0x30, flag +0xC4 set.
-GT_FUNCTION(0x089859B8u, func_089859B8, Void, (Game &game, Ptr<Object_089859B8> self, u32 visitor)) {
+// read_name_property: a string property into the name +0x30, flag +0xC4 set.
+GT_FUNCTION(0x089859B8u, read_name_property, Void, (Game &game, Ptr<Object_089859B8> self, u32 visitor)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 4u);
     visit_string(game, visitor, address_of(text), frame.at(8u));
@@ -66,40 +66,40 @@ GT_FUNCTION(0x089859B8u, func_089859B8, Void, (Game &game, Ptr<Object_089859B8> 
     release_string(game, text);
 }
 
-// func_089A5F94(this, visitor): a string property looked up (func_08B20A54) in a table built from
-// 0x08C8C55C (func_08B20920); the result goes to +0x120.
-GT_FUNCTION(0x089A5F94u, func_089A5F94, Void, (Game &game, Ptr<Object_089A5F94> self, u32 visitor)) {
+// read_value_from_name(this, visitor): a string property looked up (get_value_or_default) in a table built from
+// 0x08C8C55C (set_entries_and_count_2); the result goes to +0x120.
+GT_FUNCTION(0x089A5F94u, read_value_from_name, Void, (Game &game, Ptr<Object_089A5F94> self, u32 visitor)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08B20920, local_8, 8u);
     visit_string(game, visitor, address_of(local_4), frame.at(16u), true);
-    func_08B20920(game, &local_8, data_08C8C55C);
-    const u32 found = func_08B20A54(game, pointer_cast<Object_08B209C4>(&local_8), local_4, 0u);
+    set_entries_and_count_2(game, &local_8, data_08C8C55C);
+    const u32 found = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_8), local_4, 0u);
     self->f120 = found;
     release_string(game, local_4);
 }
 
-// func_089BDF98(this, visitor): a string property made a value (func_08A69654) stored at +0x58
-// (func_08A6A23C).
-GT_FUNCTION(0x089BDF98u, func_089BDF98, Void, (Game &game, Ptr<Object_089BDF98> self, u32 visitor)) {
+// read_interned_name_property(this, visitor): a string property made a value (set_interned_name) stored at +0x58
+// (assign_reference_2).
+GT_FUNCTION(0x089BDF98u, read_interned_name_property, Void, (Game &game, Ptr<Object_089BDF98> self, u32 visitor)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08A69654, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     visit_string(game, visitor, address_of(local_8), frame.at(12u));
-    func_08A69654(game, &local_4, address_of(local_8));
-    func_08A6A23C(game, address_of(self->f58), pointer_cast<Object_08A6A23C_1>(&local_4));
+    set_interned_name(game, &local_4, address_of(local_8));
+    assign_reference_2(game, address_of(self->f58), pointer_cast<Object_08A6A23C_1>(&local_4));
     Symbol_release(game, &local_4.f0);
     release_string(game, local_8);
 }
 
-// func_089F4E00(this, visitor): a string property (visit_string) made a path (func_089ECF44) and handed to
+// visit_string_path_property(this, visitor): a string property (visit_string) made a path (copy_string_2) and handed to
 // func_089F2F68(this, &path).
-GT_FUNCTION(0x089F4E00u, func_089F4E00, Void, (Game &game, Ptr<Object_089F2F68> self, u32 visitor)) {
+GT_FUNCTION(0x089F4E00u, visit_string_path_property, Void, (Game &game, Ptr<Object_089F2F68> self, u32 visitor)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     visit_string(game, visitor, address_of(local_8), frame.at(12u));
-    func_089ECF44(game, address_of(local_4), visitor, &local_8);
+    copy_string_2(game, address_of(local_4), visitor, &local_8);
     func_089F2F68(game, self, &local_4);
     release_string(game, local_4);
     release_string(game, local_8);

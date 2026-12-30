@@ -60,7 +60,7 @@ inline float ordered_mul_right(float left, float right) {
 // Copies the source's 0x34 bytes into the state, then integrates it for min(count, 300 * table byte) steps in chunks of
 // (steps + 25) / 50: velocities at +8 / +0xC step along +0x14 / +0x18 scaled by the chunk rate, position at +0x10 advances by
 // rate * (+0x1C); until the chunk index passes `segment` the block rotates by its heading via two 0x08B498AC evaluations.
-GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, Ptr<CarState> object, Ptr<Object_08959704_1> state, Ptr<Object_08959704_2> source, u32 count_word)) {
+GT_FUNCTION(0x08959704u, extrapolate_motion_from_sample, Void, (Game &game, Ptr<CarState> object, Ptr<Object_08959704_1> state, Ptr<Object_08959704_2> source, u32 count_word)) {
     GT_FRAME(0x50u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, Ptr<CarState> object,
     state->f30 = source->f30;
     if (count <= 0) return;
     // The sine/cosine pair of the source's heading (+0x10): this call writes it to (sp+4, sp).
-    func_08B498AC(game, address_of(local_4), &local_0, source->f10);
+    compute_sine_cosine(game, address_of(local_4), &local_0, source->f10);
     const s32 budget = static_cast<s32>(g_08CDE1F6) * 300;
     s32 steps = count;
     if (budget > 0) steps = std::min(count, budget);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, Ptr<CarState> object,
         if (!(segments < index)) {
             const float speed_x = state->f20;
             const float speed_y = state->f24;
-            func_08B498AC(game, address_of(local_0), &local_4, position);
+            compute_sine_cosine(game, address_of(local_0), &local_4, position);
             const float s = local_0;
             const float c = local_4;
             const float back = std::bit_cast<float>(std::bit_cast<u32>(s) ^ 0x80000000u);

@@ -83,7 +83,7 @@ using namespace st_08C3EBD8;
 
 // Inserts the 8-byte element *value before `position` in the vector {begin, end, capacity end} of 8-byte elements,
 // doubling the storage when it is full.
-GT_FUNCTION(0x08C3EBD8u, func_08C3EBD8, Word, (Game &game, Ptr<Object_08AF10C4> vector, Ptr<Object_08C3EB40_1> position, Ptr<Object_08C3EBD8_2> value)) {
+GT_FUNCTION(0x08C3EBD8u, insert_eight_byte_element, Word, (Game &game, Ptr<Object_08AF10C4> vector, Ptr<Object_08C3EB40_1> position, Ptr<Object_08C3EBD8_2> value)) {
     GT_FRAME(0x30u);
     Ptr<Object_08C3EB40_1> end = pointer_cast<Object_08C3EB40_1>(vector->f4);
     if (end != vector->f8) {
@@ -128,14 +128,14 @@ GT_FUNCTION(0x08C3EBD8u, func_08C3EBD8, Word, (Game &game, Ptr<Object_08AF10C4> 
         block = static_cast<u32>(gt_libc_malloc(game, bytes));
         old_begin = pointer_cast<Object_08BD319C>(vector->f0);
     }
-    const Ptr<Object_08C3EBD8_slot> slot = func_08C3EB40(game, old_begin, position, block);
+    const Ptr<Object_08C3EBD8_slot> slot = copy_eight_byte_elements(game, old_begin, position, block);
     if (slot != 0u) {
         const u32 high = value->f4;
         const u32 low = value->f0;
         slot->f4 = high;
         slot->f0 = low;
     }
-    const Ptr<Object_08C3EB40_1> new_end = func_08C3EB40(game, pointer_cast<Object_08BD319C>(position), pointer_cast<Object_08C3EB40_1>(vector->f4),
+    const Ptr<Object_08C3EB40_1> new_end = copy_eight_byte_elements(game, pointer_cast<Object_08BD319C>(position), pointer_cast<Object_08C3EB40_1>(vector->f4),
         address_of(slot->f8));
     func_08BD319C(game, pointer_cast<Object_08BD319C>(vector->f0), vector->f4);
     const Ptr<Object_08BD319C> stale = pointer_cast<Object_08BD319C>(vector->f0);
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08C3EBD8u, func_08C3EBD8, Word, (Game &game, Ptr<Object_08AF10C4> 
 
 // Lower bound of the string *key in the sorted range [first, end) of pointers to records that start with a name pointer.
 // The fourth argument is only kept in the frame.
-GT_FUNCTION(0x08C40A80u, func_08C40A80, Word, (Game &game, Ptr<Object_08C40A80> first, Ptr<u32> end, Ptr<Object_08C40A80_2> key_address, u32 flag)) {
+GT_FUNCTION(0x08C40A80u, lower_bound_by_name, Word, (Game &game, Ptr<Object_08C40A80> first, Ptr<u32> end, Ptr<Object_08C40A80_2> key_address, u32 flag)) {
     s32 count = signed_of(end - first) >> 2;
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08C40A80u, func_08C40A80, Word, (Game &game, Ptr<Object_08C40A80> 
 
 // Equal range of the string *key in the sorted 8-byte entries [first, end) (name pointer first): returns the lower bound
 // (v0) and the upper bound (v1). The fourth argument is only kept in the frame.
-GT_FUNCTION(0x08C42424u, func_08C42424, DoubleWord, (Game &game, Ptr<Object_08C42398> first, Ptr<Object_08C4230C_1> end, Ptr<Object_08C4230C_2> key_address, u32 flag)) {
+GT_FUNCTION(0x08C42424u, find_string_equal_range, DoubleWord, (Game &game, Ptr<Object_08C42398> first, Ptr<Object_08C4230C_1> end, Ptr<Object_08C4230C_2> key_address, u32 flag)) {
     s32 count = signed_of(end - first) >> 3;
     GT_FRAME(0x50u);
     GT_LOCAL(u8, local_10, 0x10u);
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08C42424u, func_08C42424, DoubleWord, (Game &game, Ptr<Object_08C4
                 count = half;
             } else {
                 const u32 lower = func_08C42398(game, first, middle, key_address, name);
-                const u32 upper = func_08C4230C(game, middle + 8u, address_of(first->f0[count]), key_address, lower);
+                const u32 upper = find_upper_bound_by_string_3(game, middle + 8u, address_of(first->f0[count]), key_address, lower);
                 return pair(lower, upper);
             }
         } while (count > 0);
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08C42424u, func_08C42424, DoubleWord, (Game &game, Ptr<Object_08C4
 
 // Insertion sort of the s16 record indices in [first, end) by ascending float key; `order` is {key column, pointer to the
 // record table pointer}.
-GT_FUNCTION(0x08C49038u, func_08C49038, Void, (Game &game, Ptr<Object_08C49038> first, Ptr<Object_08C46E38_1> end, Ptr<Object_08C49038_2> order)) {
+GT_FUNCTION(0x08C49038u, insertion_sort_indices_by_key, Void, (Game &game, Ptr<Object_08C49038> first, Ptr<Object_08C46E38_1> end, Ptr<Object_08C49038_2> order)) {
     GT_FRAME(0x40u);
     const u32 column = order->f0;
     const Ptr<Object_08C49038_table> table = order->f4;
@@ -224,14 +224,14 @@ GT_FUNCTION(0x08C49038u, func_08C49038, Void, (Game &game, Ptr<Object_08C49038> 
             ++cursor;
             put(game, frame.at(0u), column);
             put(game, frame.at(4u), table);
-            func_08C48FC4(game, hole, static_cast<u32>(index), frame.at(0u));
+            insert_index_sorted_by_key(game, hole, static_cast<u32>(index), frame.at(0u));
         }
     } while (end != cursor);
 }
 
 // Sifts the s16 record index `value` up the max-heap at `first`, from `hole` towards `top`; `order` (fifth argument) is
 // {key column, pointer to the record table pointer}.
-GT_FUNCTION(0x08C4929Cu, func_08C4929C, Void, (Game &game, Ptr<s16> first, s32 hole, s32 top, u32 value_word, Ptr<Object_08C4929C_4> order)) {
+GT_FUNCTION(0x08C4929Cu, push_heap_index, Void, (Game &game, Ptr<s16> first, s32 hole, s32 top, u32 value_word, Ptr<Object_08C4929C_4> order)) {
     const s32 value = static_cast<s16>(value_word);
     s32 parent = signed_of(static_cast<u32>(hole) - 1u) / 2;
     const u32 column = order->f0;

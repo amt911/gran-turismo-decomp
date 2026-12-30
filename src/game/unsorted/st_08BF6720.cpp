@@ -44,13 +44,13 @@ static u32 call_bound_chain_151(Game &game, u32 binding, u32 base) {
 }
 
 // Chains two bound member calls: binding (a0) holds two member pointers, the first applied to the object at a1, the second to its result.
-GT_FUNCTION(0x08BF6720u, func_08BF6720, Word, (Game &game, Ptr<Object_08BF6720> binding, u32 base)) {
+GT_FUNCTION(0x08BF6720u, Class_08CCE880_call_bound_member_chain, Word, (Game &game, Ptr<Object_08BF6720> binding, u32 base)) {
     return call_bound_chain_151(game, binding, base);
 }
 
 // Inserts `value` (a3) into the container (a0) next to `iterator` (a2); a1 forces the flag given to the linker, otherwise the string
 // comparison with the iterator's key decides it. Returns the new node.
-GT_FUNCTION(0x08BF6E48u, func_08BF6E48, Word, (Game &game, Ptr<Object_08BF6E48> container, u32 flag, Ptr<Object_08BF6E48_2> iterator, Ptr<Object_08BF6E48_3> value)) {
+GT_FUNCTION(0x08BF6E48u, insert_tree_node_by_string, Word, (Game &game, Ptr<Object_08BF6E48> container, u32 flag, Ptr<Object_08BF6E48_2> iterator, Ptr<Object_08BF6E48_3> value)) {
     GT_FRAME(0x30u);
     const u32 header = container + 4u;
     u32 before = 1u;
@@ -73,14 +73,14 @@ GT_FUNCTION(0x08BF6E48u, func_08BF6E48, Word, (Game &game, Ptr<Object_08BF6E48> 
         entry->f4 = counted;
         if (counted != 0u) gt_core_object_retain_weak(game, counted);
     }
-    func_08B5F2B8(game, before, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(iterator), header);
+    tree_insert_and_rebalance(game, before, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(iterator), header);
     container->f14 += 1u;
     return node;
 }
 
 // Two bound member calls: the getter at binding (a1) + 0x14 on the object at a2, then the method at binding + 0x1C on its result,
 // which fills `out` (a0). Returns out.
-GT_FUNCTION(0x08BF8920u, func_08BF8920, Word, (Game &game, u32 out, Ptr<Object_08BF8920_1> binding, u32 base)) {
+GT_FUNCTION(0x08BF8920u, Class_08CCE8C8_call_chain_into_output, Word, (Game &game, u32 out, Ptr<Object_08BF8920_1> binding, u32 base)) {
     GT_FRAME(0x10u);
     const s32 first_adjust = binding->f18;
     const Ptr<Object_08BF8920_first_self> first_self = base + static_cast<u32>(first_adjust >> 1);
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08BF8920u, func_08BF8920, Word, (Game &game, u32 out, Ptr<Object_0
 }
 
 // Calls the member pointer at a0 + 4 (function) / a0 + 8 (adjustment and virtual flag) on the object at a1, passing a2.
-GT_FUNCTION(0x08BF8D48u, func_08BF8D48, Word, (Game &game, Ptr<Object_08BF8D48> binding, u32 base, u32 value)) {
+GT_FUNCTION(0x08BF8D48u, Class_08CCED78_call_bound_member, Word, (Game &game, Ptr<Object_08BF8D48> binding, u32 base, u32 value)) {
     GT_FRAME(0x10u);
     const s32 adjust = signed_of(binding->f8);
     const Ptr<Object_08BF8D48_self> self = base + static_cast<u32>(adjust >> 1);
@@ -118,21 +118,21 @@ GT_FUNCTION(0x08BF8D48u, func_08BF8D48, Word, (Game &game, Ptr<Object_08BF8D48> 
 }
 
 // Runs 0x08BF8ECC over consecutive runs of a2 8-byte records in [a0, a1); the last, shorter run is a tail call.
-GT_FUNCTION(0x08BF8FC0u, func_08BF8FC0, Void, (Game &game, Ptr<Object_08BF8FC0> run, Ptr<Object_08BF8FC0_1> last, s32 step)) {
+GT_FUNCTION(0x08BF8FC0u, insertion_sort_runs, Void, (Game &game, Ptr<Object_08BF8FC0> run, Ptr<Object_08BF8FC0_1> last, s32 step)) {
     {
         GT_FRAME(0x20u);
         while ((signed_of(last - run) >> 3) >= step) {
             const Ptr<Object_08BF8FC0> next = run + static_cast<u32>(step) * 8u;
-            func_08BF8ECC(game, pointer_cast<Object_08BF8ECC>(run), next);
+            insertion_sort_by_key(game, pointer_cast<Object_08BF8ECC>(run), next);
             run = next;
         }
     }
-    func_08BF8ECC(game, pointer_cast<Object_08BF8ECC>(run), last);
+    insertion_sort_by_key(game, pointer_cast<Object_08BF8ECC>(run), last);
 }
 
 // Merges the sorted runs [a0, a1) and [a2, a3) of 8-byte entries {element, order} into t0, by the element's key at +0x134 and then
 // by order. Returns the end of the output.
-GT_FUNCTION(0x08BF93C8u, func_08BF93C8, Word, (Game &game, Ptr<Object_08BF93C8> first, Ptr<Object_08BF93C8_1> first_end, Ptr<Object_08BF93C8_1> second, Ptr<Object_08BF8FC0_1> second_end, Ptr<Object_08BF93C8_4> out)) {
+GT_FUNCTION(0x08BF93C8u, merge_sorted_runs, Word, (Game &game, Ptr<Object_08BF93C8> first, Ptr<Object_08BF93C8_1> first_end, Ptr<Object_08BF93C8_1> second, Ptr<Object_08BF8FC0_1> second_end, Ptr<Object_08BF93C8_4> out)) {
     if (first != first_end && second != second_end) {
         do {
             const Ptr<Object_08BF93C8_second_element> second_element = second->f0;
@@ -177,64 +177,64 @@ GT_FUNCTION(0x08BF93C8u, func_08BF93C8, Word, (Game &game, Ptr<Object_08BF93C8> 
 }
 
 // Merge sort of the 8-byte entries in [a0, a1) with the buffer a2: runs of 7 are sorted first, then merged back and forth.
-GT_FUNCTION(0x08BFA07Cu, func_08BFA07C, Void, (Game &game, Ptr<Object_08BF8FC0> first, Ptr<Object_08BF8FC0_1> last, Ptr<Object_08BF93C8_4> buffer)) {
+GT_FUNCTION(0x08BFA07Cu, merge_sort_with_buffer, Void, (Game &game, Ptr<Object_08BF8FC0> first, Ptr<Object_08BF8FC0_1> last, Ptr<Object_08BF93C8_4> buffer)) {
     GT_FRAME(0x20u);
     const s32 count = signed_of(last - first) >> 3;
     const Ptr<Object_08BF9C34_1> buffer_end = address_of(buffer->f0[count]);
-    func_08BF8FC0(game, first, last, 7u);
+    insertion_sort_runs(game, first, last, 7u);
     if (count < 8) {
         return;
     }
     u32 step = 7u;
     do {
-        func_08BF94D8(game, first, last, buffer, step);
+        merge_sorted_run_pass(game, first, last, buffer, step);
         const u32 doubled = step << 1;
         step <<= 2;
-        func_08BF9FAC(game, buffer, buffer_end, pointer_cast<Object_08BF9ECC_4>(first), doubled);
+        run_merge_sort_pass(game, buffer, buffer_end, pointer_cast<Object_08BF9ECC_4>(first), doubled);
     } while (signed_of(step) < count);
 }
 
 // Stable sort of the 8-byte entries in [a0, a1) with the buffer a2 of a3 entries: each half is sorted (recursively while it does not
 // fit the buffer) and the two are merged by 0x08BFA3E0.
-GT_FUNCTION(0x08BFA640u, func_08BFA640, Void, (Game &game, Ptr<Object_08BF8FC0_1> first, Ptr<Object_08BF8FC0_1> last, Ptr<Object_08BF93C8_4> buffer, u32 limit)) {
+GT_FUNCTION(0x08BFA640u, stable_sort_with_buffer, Void, (Game &game, Ptr<Object_08BF8FC0_1> first, Ptr<Object_08BF8FC0_1> last, Ptr<Object_08BF93C8_4> buffer, u32 limit)) {
     const s32 half = ((signed_of(last - first) >> 3) + 1) / 2;
     const Ptr<Object_08BF8FC0_1> middle = first + static_cast<u32>(half) * 8u;
     {
         GT_FRAME(0x20u);
         if (signed_of(limit) < half) {
-            func_08BFA640(game, first, middle, buffer, limit);
-            func_08BFA640(game, middle, last, buffer, limit);
+            stable_sort_with_buffer(game, first, middle, buffer, limit);
+            stable_sort_with_buffer(game, middle, last, buffer, limit);
         } else {
-            func_08BFA07C(game, pointer_cast<Object_08BF8FC0>(first), middle, buffer);
-            func_08BFA07C(game, pointer_cast<Object_08BF8FC0>(middle), last, buffer);
+            merge_sort_with_buffer(game, pointer_cast<Object_08BF8FC0>(first), middle, buffer);
+            merge_sort_with_buffer(game, pointer_cast<Object_08BF8FC0>(middle), last, buffer);
         }
     }
     const u32 left = static_cast<u32>(signed_of(middle - first) >> 3);
     const u32 right = static_cast<u32>(signed_of(last - middle) >> 3);
-    func_08BFA3E0(game, first, middle, last, left, right, buffer, limit);
+    merge_adjacent_runs_adaptive(game, first, middle, last, left, right, buffer, limit);
 }
 
 // In-place stable sort of the 8-byte entries in [a0, a1): short ranges go to 0x08BF8ECC, longer ones are halved, sorted and merged.
-GT_FUNCTION(0x08BFA8F8u, func_08BFA8F8, Void, (Game &game, Ptr<Object_08BF8FC0_1> first, Ptr<Object_08BF8FC0_1> last)) {
+GT_FUNCTION(0x08BFA8F8u, stable_sort_in_place, Void, (Game &game, Ptr<Object_08BF8FC0_1> first, Ptr<Object_08BF8FC0_1> last)) {
     const s32 bytes = signed_of(last - first);
     const u32 half_bytes = static_cast<u32>(bytes >> 4) * 8u;
     const Ptr<Object_08BF8FC0_1> middle = first + half_bytes;
     if ((bytes >> 3) < 15) {
-        func_08BF8ECC(game, pointer_cast<Object_08BF8ECC>(first), last);
+        insertion_sort_by_key(game, pointer_cast<Object_08BF8ECC>(first), last);
         return;
     }
     {
         GT_FRAME(0x10u);
-        func_08BFA8F8(game, first, middle);
-        func_08BFA8F8(game, middle, last);
+        stable_sort_in_place(game, first, middle);
+        stable_sort_in_place(game, middle, last);
     }
     const u32 left = static_cast<u32>(signed_of(middle - first) >> 3);
     const u32 right = static_cast<u32>(signed_of(last - middle) >> 3);
-    func_08BFA724(game, first, middle, last, left, right);
+    merge_without_buffer(game, first, middle, last, left, right);
 }
 
 // Chains two bound member calls: binding (a0) holds two member pointers, the first applied to the object at a1, the second to its result.
-GT_FUNCTION(0x08BFBFA0u, func_08BFBFA0, Word, (Game &game, Ptr<Object_08BF6720> binding, u32 base)) {
+GT_FUNCTION(0x08BFBFA0u, Class_08CCEC90_call_member_chain, Word, (Game &game, Ptr<Object_08BF6720> binding, u32 base)) {
     return call_bound_chain_151(game, binding, base);
 }
 

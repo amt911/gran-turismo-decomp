@@ -27,9 +27,9 @@ GT_FUNCTION(0x0894020Cu, func_0894020C, Void, (Game &game, Ptr<Car> self, float 
     func_089401FC(game, self);
 }
 
-GT_FUNCTION(0x08940BA8u, func_08940BA8, Void, (Game &game, Ptr<Car> self)) {
+GT_FUNCTION(0x08940BA8u, reset_wheel_records, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x10u);
-    for (u32 index = 0u; index != 4u; ++index) func_08940A98(game, self, index);
+    for (u32 index = 0u; index != 4u; ++index) reset_wheel_record(game, self, index);
 }
 
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     const Ptr<CarState> main = self->state;      // s0
     const Ptr<CarRecord> other = self->record;   // s3
     for (u32 lane = 0; lane < 4u; ++lane) {
-        const Ptr<Object_0893BB3C_wheel> record = func_08955300(game, self, lane);
+        const Ptr<Object_0893BB3C_wheel> record = get_indexed_state_member(game, self, lane);
         record->f7C = 0.0f;
         record->f28 = 0u;
         record->f70 = 0.0f;
@@ -81,8 +81,8 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     main->f528 = -turn;
     main->f524 = 0.0f;
     main->f52C = turn;
-    func_089588BC(game, self);
-    func_0895BABC(game, self);
+    enable_feedback_for_kind_six(game, self);
+    clear_feedback_record(game, self);
     main->f732 = 0xFFu;
     main->f760 = 0.0f;
     main->f75C = 0.0f;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     main->brake = 0.0f;
     main->f53C = 0.0f;
     for (u32 lane = 0; lane < 4u; ++lane) {
-        const Ptr<Object_08940BF8_record> record = func_08955300(game, self, lane);
+        const Ptr<Object_08940BF8_record> record = get_indexed_state_member(game, self, lane);
         record->f84 = 0u;
     }
     main->f50A = 0u;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     main->f738 = 0.0f;
     main->f73C = 0.0f;
     const Ptr<Object_08949AC4> holder = func_08949AF4(game, self);
-    func_08949AC4(game, holder);
+    clear_state_bytes(game, holder);
     main->f735 = 0x7Fu;
     main->f500 = 0u;
     main->f502 = 0u;
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     main->f734 = 0x7Fu;
     main->f736 = 0u;
     for (u32 lane = 0; lane < 4u; ++lane) {
-        const Ptr<Object_0893BB3C_wheel> record = func_08955300(game, self, lane);
+        const Ptr<Object_0893BB3C_wheel> record = get_indexed_state_member(game, self, lane);
         record->f108 = 0.0f;
         record->f20 = 0u;
         record->f4C = 0.0f;
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     main->f6A4 = 0.0f;
     main->f6AC = 0.0f;
     for (u32 lane = 0; lane < 4u; ++lane) {
-        const Ptr<Object_08940BF8_record_v2> record = func_08955300(game, self, lane);
+        const Ptr<Object_08940BF8_record_v2> record = get_indexed_state_member(game, self, lane);
         record->fA0 = 0u;
     }
     main->f564 = 1.0f;
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     main->f74E = 0u;
     main->f74B = 0u;
     main->f698 = 0.0f;
-    func_0895F41C(game, self);
+    reset_position_history(game, self);
     const Ptr<Object_0894CFD8_result> block = self->f14;
     for (u32 i = 0; i < 2u; ++i) block->f0[i] = 0u;
     for (u32 i = 0; i < 3u; ++i) block->f14.f0[i] = 0u;
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
 
 // Scales four floats in place: the a0 and a2 words by f13, the a1 and a3 words by f12, updating f13
 // and f12 to the products.
-GT_FUNCTION(0x08941750u, func_08941750, Void, (Game &game, Ptr<float> a, Ptr<float> b, Ptr<float> c, Ptr<float> d, float factor, float scale)) {
+GT_FUNCTION(0x08941750u, scale_two_float_pairs, Void, (Game &game, Ptr<float> a, Ptr<float> b, Ptr<float> c, Ptr<float> d, float factor, float scale)) {
     float operand_value = hot::psp_mul(*a, scale);
     bits(*a) = bits_of(operand_value);
     float product_value = *c;
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08941750u, func_08941750, Void, (Game &game, Ptr<float> a, Ptr<flo
 // records at 0x08CDE659 are converted to floats into four arrays of 4-byte floats: byte +0 times 0.01 at 0x08CF2A40, byte +4 times
 // 0.01 at 0x08CF2A30, byte +2 divided by 100 at 0x08CF2A38 and byte +6 divided by 100 at 0x08CF2A28. Leaves v0 and v1 (and f0 the last
 // value written) as the original does.
-GT_FUNCTION(0x089418ACu, func_089418AC, Void, (Game &game)) {
+GT_FUNCTION(0x089418ACu, load_byte_table_as_floats, Void, (Game &game)) {
     const u32 enabled = g_08CDE656 != 0u ? 1u : 0u;
     g_08CF2A48 = enabled;
     if (enabled == 0u) {
@@ -283,7 +283,7 @@ GT_FUNCTION(0x089418ACu, func_089418AC, Void, (Game &game)) {
 
 // Fills the section output from the packed record, the percentage byte, the mode and the config object; scale_in is a
 // scale. Writes the height, two vector pairs and the scalar parameters.
-GT_FUNCTION(0x089419D8u, func_089419D8, Void, (Game &game, Ptr<Object_0893D6A4> output, Ptr<Object_08941978_1> record, u32 percentage_arg, u32 mode_arg, u32 config, float scale_in)) {
+GT_FUNCTION(0x089419D8u, unpack_axle_suspension_params, Void, (Game &game, Ptr<Object_0893D6A4> output, Ptr<Object_08941978_1> record, u32 percentage_arg, u32 mode_arg, u32 config, float scale_in)) {
     const u32 percentage = percentage_arg & 0xFFu;
     const s32 mode = signed_of(mode_arg);
     GT_FRAME(0x70u);
@@ -302,13 +302,13 @@ GT_FUNCTION(0x089419D8u, func_089419D8, Void, (Game &game, Ptr<Object_0893D6A4> 
     const float factor = psp_mul(static_cast<float>(static_cast<s32>(percentage)), 0.01f);
     const s32 first_angle = record->f12;
     if ((mode == 1 || mode == 3) && first_angle > 0) {
-        func_0895EDD8(game, &local_28, &local_2C, scale_in, factor, static_cast<float>(first_angle) / 100.0f);
+        compute_angle_and_ratio(game, &local_28, &local_2C, scale_in, factor, static_cast<float>(first_angle) / 100.0f);
         output->f10[1u] = local_2C;
     } else {
         const float other = static_cast<float>(record->f10);
         output->f10[1u] = psp_mul(factor, psp_mul(factor, other * 980.0f));
     }
-    const float scale = func_089416B8(game, percentage);
+    const float scale = get_inverse_percentage(game, percentage);
     const bool spline = mode == 1 || mode == 2;
     bool vectors_from_floats = false;
     if (spline) {
@@ -316,7 +316,7 @@ GT_FUNCTION(0x089419D8u, func_089419D8, Void, (Game &game, Ptr<Object_0893D6A4> 
         if (high > 0) {
             const s32 second_angle = record->f16;
             if (second_angle > 0) {
-                func_0895EE04(game, &local_10, &local_14, &local_18, &local_1C, &local_20, &local_24, scale_in, output->f10[1u], factor, static_cast<float>(high) / 100.0f, static_cast<float>(second_angle) / 100.0f);
+                compute_root_scaled_coefficients(game, &local_10, &local_14, &local_18, &local_1C, &local_20, &local_24, scale_in, output->f10[1u], factor, static_cast<float>(high) / 100.0f, static_cast<float>(second_angle) / 100.0f);
                 local_0 = local_20;
                 local_4 = local_24;
                 local_8 = local_10;
@@ -326,16 +326,16 @@ GT_FUNCTION(0x089419D8u, func_089419D8, Void, (Game &game, Ptr<Object_0893D6A4> 
         }
     }
     if (!vectors_from_floats) {
-        func_089416D4(game, &local_0, &local_8, &local_4, &local_C, record->f4, record->f5, record->f6, record->f7);
+        convert_four_bytes_to_floats(game, &local_0, &local_8, &local_4, &local_C, record->f4, record->f5, record->f6, record->f7);
     }
-    func_08941750(game, &local_0, &local_8, &local_4, &local_C, factor, scale);
+    scale_two_float_pairs(game, &local_0, &local_8, &local_4, &local_C, factor, scale);
     if (g_08CDE655 != 0u) {
         output->f18 = local_0;
         output->f1C = local_8;
         output->f20 = local_4;
         output->f24 = local_C;
     } else {
-        func_08941784(game, address_of(output->f18), address_of(output->f1C), address_of(output->f20), local_0, local_8, local_4, local_C);
+        solve_curve_coefficients(game, address_of(output->f18), address_of(output->f1C), address_of(output->f20), local_0, local_8, local_4, local_C);
     }
     if (vectors_from_floats) {
         local_0 = local_20;
@@ -343,16 +343,16 @@ GT_FUNCTION(0x089419D8u, func_089419D8, Void, (Game &game, Ptr<Object_0893D6A4> 
         local_8 = local_14;
         local_C = local_1C;
     } else {
-        func_089416D4(game, &local_0, &local_8, &local_4, &local_C, record->f8, record->f9, record->fA, record->fB);
+        convert_four_bytes_to_floats(game, &local_0, &local_8, &local_4, &local_C, record->f8, record->f9, record->fA, record->fB);
     }
-    func_08941750(game, &local_0, &local_8, &local_4, &local_C, factor, scale);
+    scale_two_float_pairs(game, &local_0, &local_8, &local_4, &local_C, factor, scale);
     if (g_08CDE655 != 0u) {
         output->f28 = local_0;
         output->f2C = local_8;
         output->f30 = local_4;
         output->f34 = local_C;
     } else {
-        func_08941784(game, address_of(output->f28), address_of(output->f2C), address_of(output->f30), local_0, local_8, local_4, local_C);
+        solve_curve_coefficients(game, address_of(output->f28), address_of(output->f2C), address_of(output->f30), local_0, local_8, local_4, local_C);
     }
     output->f38 = 0.0f;
     output->f50 = 0.0f;
@@ -363,9 +363,9 @@ GT_FUNCTION(0x089419D8u, func_089419D8, Void, (Game &game, Ptr<Object_0893D6A4> 
     output->f48 = psp_mul(psp_mul(static_cast<float>(record->fD), 10.0f), 9.8f);
 }
 
-// func_0894268C(this, row, column) -> &this->slots[table[row / 2][column]] (slots of 0x268 bytes at
+// get_slot_by_row_and_column(this, row, column) -> &this->slots[table[row / 2][column]] (slots of 0x268 bytes at
 // +0x4A8; the byte table, rows of 0x18, at +0x1318).
-GT_FUNCTION(0x0894268Cu, func_0894268C, Word, (Game &game, Ptr<CarRecord> self, u32 a1, u32 column)) {
+GT_FUNCTION(0x0894268Cu, get_slot_by_row_and_column, Word, (Game &game, Ptr<CarRecord> self, u32 a1, u32 column)) {
     const auto row = static_cast<u32>(static_cast<s32>(a1) >> 1);
     const u32 slot = u8_at(game, self + row * 0x18u + column + 0x1318u);
     return self + slot * 0x268u + 0x4A8u;

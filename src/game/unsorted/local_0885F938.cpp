@@ -19,7 +19,7 @@ using namespace structured;
 
 // For the object `self` and `index`, goes through two 0x30-byte records from `records`: sets the model identity from 0x088D698C, and for each
 // record whose type is not -1 sets its flags (negative count, first_flag) and passes it to 0x0885DF24. Ends in 0x088F8A84 with the count.
-GT_FUNCTION(0x0885F938u, func_0885F938, Void, (Game &game, Ptr<Object_0885DDD8> self, u32 index, Ptr<Object_0885C1D0_3> records, u32 value, u32 count_input, u32 first, u32 second)) {
+GT_FUNCTION(0x0885F938u, create_slot_drivers, Void, (Game &game, Ptr<Object_0885DDD8> self, u32 index, Ptr<Object_0885C1D0_3> records, u32 value, u32 count_input, u32 first, u32 second)) {
     const u32 first_flag = first & 0xFFu;
     const u32 second_flag = second & 0xFFu;
     const u32 negative = signed_of(count_input) < 0 ? 1u : 0u;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x0885F938u, func_0885F938, Void, (Game &game, Ptr<Object_0885DDD8> 
                 const s32 selection = s8_at(game, entry + 4u);
                 u32 flag = second_flag;
                 if (selection != -1) flag = self->f4120[selection].f18;
-                func_0885DF24(game, self, index, local_4, record, i, flag);
+                create_slot_driver(game, self, index, local_4, record, i, flag);
             }
             ++entry;
             ++record;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0885F938u, func_0885F938, Void, (Game &game, Ptr<Object_0885DDD8> 
 
 // When self +0x58 is set: stops what runs, then for each of the two entries (self +0x10 and +0x34) whose byte +0xD is set creates a handle
 // (kept at self +0x5C / +0x60) and starts it with the entry's word +4. Ends in 0x08A238A8(self).
-GT_FUNCTION(0x08A23ABCu, func_08A23ABC, Void, (Game &game, Ptr<Object_08A23838> self)) {
+GT_FUNCTION(0x08A23ABCu, restart_voices, Void, (Game &game, Ptr<Object_08A23838> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     {
@@ -74,17 +74,17 @@ GT_FUNCTION(0x08A23ABCu, func_08A23ABC, Void, (Game &game, Ptr<Object_08A23838> 
         const Ptr<Object_08ABBB60> holder = self->f58;
         visible.set(0u, self);
         if (holder == 0u) return;
-        func_08A23838(game, self);
+        delete_held_objects(game, self);
         func_08AC0B5C(game);
         if (first->fD != 0u) {
-            const u32 handle = func_08ABB550(game, pointer_cast<Object_08ABB550>(self->f58));
+            const u32 handle = query_held_object(game, pointer_cast<Object_08ABB550>(self->f58));
             self->f5C = handle;
             func_08ABB61C(game, handle, first->f4);
             func_08ABB7B8(game, self->f5C, 0u, 3u);
             func_08ABB64C(game, self->f5C);
         }
         if (second->fD != 0u) {
-            const u32 handle = func_08ABB550(game, pointer_cast<Object_08ABB550>(self->f58));
+            const u32 handle = query_held_object(game, pointer_cast<Object_08ABB550>(self->f58));
             self->f60 = handle;
             func_08ABB61C(game, handle, second->f4);
             func_08ABB7B8(game, self->f60, 0u, 3u);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A23ABCu, func_08A23ABC, Void, (Game &game, Ptr<Object_08A23838> 
         }
     }
     frame.close();
-    func_08A238A8(game, self);
+    apply_voice_settings(game, self);
 }
 
 } // namespace gt::game

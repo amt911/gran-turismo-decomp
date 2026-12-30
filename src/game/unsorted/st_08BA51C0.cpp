@@ -69,7 +69,7 @@ static u32 copy_construct_pairs_140(Game &game, u32 value, u32 end, u32 destinat
 
 // Takes [a1, a2) out of the buffer object a0 (end pointer at +4): moves the tail down over it, hands the leftover tail to
 // 0x08B9A584 and drops the end pointer by the range size rounded down to words. Returns a1.
-GT_FUNCTION(0x08BA51C0u, func_08BA51C0, Void, (Game &game, Ptr<Object_08BA51C0> buffer, Ptr<u8> begin, Ptr<u8> end)) {
+GT_FUNCTION(0x08BA51C0u, erase_range, Void, (Game &game, Ptr<Object_08BA51C0> buffer, Ptr<u8> begin, Ptr<u8> end)) {
     GT_FRAME(0x30u);
     const u32 removed = (end - begin) & ~3u;
     const u32 tail_size = buffer->f4 - end;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08BA51C0u, func_08BA51C0, Void, (Game &game, Ptr<Object_08BA51C0> 
 
 // a0 = object, a1 = out (three floats). Builds a position (x, y, z, 1) from the member at +8 (through 0x088854DC) or from the
 // block of the member at +0x10, runs 0x08B4A774 on it and copies x, y, z to a1.
-GT_FUNCTION(0x08BA61DCu, func_08BA61DC, Void, (Game &game, Ptr<Object_08BA61DC> self, Ptr<Object_08BA61DC_1> out)) {
+GT_FUNCTION(0x08BA61DCu, Class_08CC1710_get_transformed_position, Void, (Game &game, Ptr<Object_08BA61DC> self, Ptr<Object_08BA61DC_1> out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_088854DC_1, local_0, 0u);
     const u32 one = bits_of(1.0f);
@@ -91,8 +91,8 @@ GT_FUNCTION(0x08BA61DCu, func_08BA61DC, Void, (Game &game, Ptr<Object_08BA61DC> 
         local_0.f0 = 0u;
         local_0.f4 = 0u;
         local_0.f8 = 0u;
-        func_088854DC(game, object, &local_0, 0u);
-        func_08B4A774(game, address_of(local_0), self->f8.f0, address_of(local_0));
+        copy_listed_entry_words(game, object, &local_0, 0u);
+        transform_vector4_by_matrix(game, address_of(local_0), self->f8.f0, address_of(local_0));
     } else {
         const Ptr<Object_088853F0_1> source = self->f8.f4.f4;
         const Ptr<Object_088737EC> transform = self->f8.f4.f0;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08BA61DCu, func_08BA61DC, Void, (Game &game, Ptr<Object_08BA61DC> 
         local_0.f0 = x;
         local_0.f4 = y;
         local_0.fC = one;
-        func_08B4A774(game, address_of(local_0), transform, address_of(local_0));
+        transform_vector4_by_matrix(game, address_of(local_0), transform, address_of(local_0));
     }
     const u32 y = local_0.f4;
     const u32 z = local_0.f8;
@@ -116,11 +116,11 @@ GT_FUNCTION(0x08BA61DCu, func_08BA61DC, Void, (Game &game, Ptr<Object_08BA61DC> 
 
 // a0 = object, a1 = argument for 0x08884B1C. When the member at +8 answers 0x08884D6C, rebuilds the members and registers
 // them again (unless 0x08B543B4 refuses the entries at +8's +0x9C), then ends in 0x08B56940.
-GT_FUNCTION(0x08BA6544u, func_08BA6544, Word, (Game &game, Ptr<Object_08BA60BC> self, u32 extra)) {
+GT_FUNCTION(0x08BA6544u, Class_08CC1748_apply_tracks_to_entry, Word, (Game &game, Ptr<Object_08BA60BC> self, u32 extra)) {
     u32 result = 0u;
     {
         GT_FRAME(0x20u);
-        if ((result = func_08884D6C(game, self->f8, self->f1C)) == 0u) return result;
+        if ((result = is_flag_set(game, self->f8, self->f1C)) == 0u) return result;
         render::push_matrix(game);
         render::multiply_matrix(game, self->f8);
         const Ptr<Object_088737EC> table = self->f8;
@@ -129,11 +129,11 @@ GT_FUNCTION(0x08BA6544u, func_08BA6544, Word, (Game &game, Ptr<Object_08BA60BC> 
         bool accepted = true;
         if (count > 0) accepted = render::any_point_visible(game, static_cast<u32>(count), entries) != 0u;
         if (accepted) {
-            const u32 created = count > 0 ? func_08884B1C(game, extra) : func_08884B1C(game, extra);
+            const u32 created = count > 0 ? get_valid_state_code(game, extra) : get_valid_state_code(game, extra);
             self->f18 = created;
             const u32 reference = self->f1C;
-            func_08884BD8(game, self->fC, reference);
-            func_08AFA170(game, self->f10, reference, self->f14, self->f18);
+            update_held_object_value(game, self->fC, reference);
+            run_one_or_all_track_entries(game, self->f10, reference, self->f14, self->f18);
         }
     }
     return render::pop_matrix(game);

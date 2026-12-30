@@ -64,7 +64,7 @@ GT_FUNCTION(0x088292D0u, mOrganizer_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x088292DCu, mOrganizer_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CE2B54 = result;
     return result;
 }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08829320u, MOrganizer_clearNetworkGameInformation, Word, (Game &ga
     const Ptr<Object_08B0980C> object = func_08B0979C(game);
     const Ptr<Object_08B08AE0> prepared = func_08B0980C(game, object);
     frame.close();
-    return func_08B08AE0(game, prepared);
+    return clear_network_game_information(game, prepared);
 }
 
 GT_FUNCTION(0x08829348u, func_08829348, Void, (Game &game, u32 ptr)) {
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08829458u, func_08829458, Word, (Game &game, u32 self)) {
     return self;
 }
 
-GT_FUNCTION(0x08829490u, func_08829490, Void, (Game &game, u32 text)) {
+GT_FUNCTION(0x08829490u, create_personal_status, Void, (Game &game, u32 text)) {
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x088294D0u, func_088294D0, Word, (Game &game, Ptr<Object_0881B068> 
     return self->f0[1u].f4;
 }
 
-GT_FUNCTION(0x08829598u, func_08829598, Void, (Game &game, u32 event_callback)) {
+GT_FUNCTION(0x08829598u, set_first_event_callback_2, Void, (Game &game, u32 event_callback)) {
     {
         GT_FRAME(0x10u);
         {
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08829598u, func_08829598, Void, (Game &game, u32 event_callback)) 
     gt_libc_page_heap_heap_unlock(game, &g_08CE2B64);
 }
 
-GT_FUNCTION(0x08829604u, func_08829604, Void, (Game &game, u32 event_callback)) {
+GT_FUNCTION(0x08829604u, set_second_event_callback_2, Void, (Game &game, u32 event_callback)) {
     {
         GT_FRAME(0x10u);
         {
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08829D98u, MOrganizer_clearCourseGadget, Word, (Game &game, u32, u
     const Ptr<Object_0881B068> found = func_088294D0(game, object);
     gt_core_holder_destroy(game, &local_0);
     const Ptr<Object_08865F04_2> answer = func_0885EDF8(game, found);
-    return func_088E0C50(game, answer);
+    return release_all_entries_locked(game, answer);
 }
 
 GT_FUNCTION(0x08829DF8u, MOrganizer_killAllGhosts, Word, (Game &game, u32, u32 source)) {
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08829DF8u, MOrganizer_killAllGhosts, Word, (Game &game, u32, u32 s
     const u32 found = func_088294D0(game, object);
     gt_core_holder_destroy(game, &local_0);
     const Ptr<Object_08891574> answer = func_0885EE70(game, found);
-    return func_08891574(game, answer);
+    return reset_ghost_data(game, answer);
 }
 
 // 0x08829E58: the same scope and lookup, action 0x0885F46C.
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08829E58u, MOrganizer_endSession, Word, (Game &game, u32, u32 sour
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885F46C> value = func_088294D0(game, object);
     gt_core_holder_destroy(game, &local_0);
-    return func_0885F46C(game, value);
+    return finish_race_and_wait(game, value);
 }
 
 // 0x08829EB0: action 0x0885EBB0.
@@ -315,7 +315,7 @@ GT_FUNCTION(0x08829FB8u, MOrganizer_startTrackDay, Word, (Game &game, u32, u32 s
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885F444> value = func_088294D0(game, object);
     gt_core_holder_destroy(game, &local_0);
-    return func_0885F444(game, value);
+    return set_two_flags(game, value);
 }
 
 // 0x0882A010: action 0x0885EA48.
@@ -339,7 +339,7 @@ GT_FUNCTION(0x0882A068u, MOrganizer_exitCourse, Void, (Game &game, u32, u32 sour
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E940> value = func_088294D0(game, object);
     gt_core_holder_destroy(game, &local_0);
-    func_0885E940(game, value);
+    reset_on_course_exit(game, value);
 }
 
 // 0x0882A118: action 0x0885E8DC.
@@ -351,7 +351,7 @@ GT_FUNCTION(0x0882A118u, MOrganizer_loadCarSync, Word, (Game &game, u32, u32 sou
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E8DC> value = func_088294D0(game, object);
     gt_core_holder_destroy(game, &local_0);
-    return func_0885E8DC(game, value);
+    return wait_until_slots_loaded(game, value);
 }
 
 // 0x0882A170: action 0x0885E878.
@@ -363,7 +363,7 @@ GT_FUNCTION(0x0882A170u, MOrganizer_loadCourseSync, Word, (Game &game, u32, u32 
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E878> value = func_088294D0(game, object);
     gt_core_holder_destroy(game, &local_0);
-    return func_0885E878(game, value);
+    return wait_until_course_enterable(game, value);
 }
 
 GT_FUNCTION(0x0882A1C8u, MOrganizer_requestLoadingCourse, Word, (Game &game, u32, u32 source)) {
@@ -386,7 +386,7 @@ GT_FUNCTION(0x0882A220u, MOrganizer_buildRaceCompleteSync, Word, (Game &game, u3
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E7DC> value = func_088294D0(game, object);
     gt_core_holder_destroy(game, &local_0);
-    return func_0885E7DC(game, value);
+    return wait_until_ready(game, value);
 }
 
 GT_FUNCTION(0x0882A278u, MOrganizer_resetForceCamera, Word, (Game &game, u32, u32 source)) {
@@ -398,7 +398,7 @@ GT_FUNCTION(0x0882A278u, MOrganizer_resetForceCamera, Word, (Game &game, u32, u3
     const Ptr<Object_0885E710> found = func_088294D0(game, object);
     gt_core_holder_destroy(game, &local_0);
     const Ptr<Object_08917E90> answer = func_0885E710(game, found);
-    return func_08917E90(game, answer);
+    return initialize_entries_and_clear_flag(game, answer);
 }
 
 GT_FUNCTION(0x0882A2D8u, MOrganizer_setForceCamera, Void, (Game &game, u32, u32 source, u32 argument_count)) {
@@ -553,7 +553,7 @@ GT_FUNCTION(0x0882B698u, MOrganizer_entryRaceRequest, Void, (Game &game, u32, u3
         const Ptr<Object_0881B068> converted = func_088294D0(game, source);
         const Ptr<Object_08865F04_2> value = func_0885EDF8(game, converted);
         gt_core_holder_destroy(game, &text);
-        func_088D6C00(game, value, result);
+        enter_car_into_race(game, value, result);
     }
 }
 

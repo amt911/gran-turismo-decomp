@@ -114,7 +114,7 @@ constexpr InsertOps kInsert82A8{0x08BA8164u, 0x08BA7770u, 0x08BA8024u, 0x08BA807
 
 } // namespace
 
-GT_FUNCTION(0x08BA82A8u, func_08BA82A8, Void, (Game &game, Ptr<Object_08B8EA8C> vector, Ptr<Object_08BA7B0C_2> position, u32 count, Ptr<Object_08BA82A8_3> value)) {
+GT_FUNCTION(0x08BA82A8u, insert_vector_copies, Void, (Game &game, Ptr<Object_08B8EA8C> vector, Ptr<Object_08BA7B0C_2> position, u32 count, Ptr<Object_08BA82A8_3> value)) {
     insert_vector(game, vector, position, count, value, kInsert82A8);
 }
 

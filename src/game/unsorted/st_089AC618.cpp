@@ -27,7 +27,7 @@ using namespace structured;
 // Emits a grid of vertices through 0x089AC2A8(emitter, record, vertices + 16 * k, descriptor; x, y): `columns` and `rows` are
 // float arrays (begin at +0, end at +4). Each row (y * rows[r], then a closing row at y) runs over each column (x * columns[j],
 // then a closing column at x), updating the record on the stack before each call.
-GT_FUNCTION(0x089ACCA0u, func_089ACCA0, Void,
+GT_FUNCTION(0x089ACCA0u, draw_gradient_quad_grid, Void,
             (Game &game, Ptr<Object_08809BB0_1> emitter, Ptr<Object_089ACCA0_1> columns, Ptr<Object_089ACCA0_1> rows, Ptr<Object_089ACCA0_3> vertices, u32 descriptor, float x, float y)) {
     GT_FRAME(0x60u);
     const u32 record = frame.at(0u);
@@ -47,13 +47,13 @@ GT_FUNCTION(0x089ACCA0u, func_089ACCA0, Void,
                 const Ptr<Object_08984824_answer> values = columns->f0;
                 const u32 base = vertices->f0;
                 put_float(game, record + 8u, psp_mul(x, values->f0[column]));
-                func_089AC2A8(game, emitter, record, base + (first_vertex + column) * 16u, descriptor, x, y);
+                draw_gradient_quad(game, emitter, record, base + (first_vertex + column) * 16u, descriptor, x, y);
                 put_float(game, record, float_at(game, record + 8u));
             }
         }
         const u32 base = vertices->f0;
         put_float(game, record + 8u, x);
-        func_089AC2A8(game, emitter, record, base + (column + first_vertex) * 16u, descriptor, x, y);
+        draw_gradient_quad(game, emitter, record, base + (column + first_vertex) * 16u, descriptor, x, y);
     };
     u32 row = 0u;
     if (row_count > 0) {
@@ -75,7 +75,7 @@ GT_FUNCTION(0x089ACCA0u, func_089ACCA0, Void,
 
 // Builds and installs self's fields +0xB8, +0xBC and +0xC0 from guest factories, then calls 0x089AF5E8(self, 1) and
 // 0x08BFA998(self + 0x12C, 10); the temporaries are destroyed in turn. v0 is the last destroy's.
-GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089AF6A0u, mRenderContext_create_root_window_widgets, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, a, 0x14u);
     GT_LOCAL(u32, t, 0xCu);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, Ptr<Object_08809BB0_1
     const Ptr<Object_089C5D04_1> handle = a;
     if (handle == 0u) gt_core_null_object_check(game);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&t), text_08CA51DC, frame.at(1u));
-    func_089C5D04(game, &r, handle, address_of(t));
+    get_project_value_by_name(game, &r, handle, address_of(t));
     if (field_b8 != address_of(r)) gt_core_holder_reset(game, field_b8, r);
     gt_core_holder_destroy(game, &r);
     {
@@ -125,7 +125,7 @@ GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, Ptr<Object_08809BB0_1
         self->fC0 = source->fF4;
     }
 
-    func_089AF5E8(game, self, 1u);
+    set_flag_and_refresh_corner(game, self, 1u);
     func_08BFA998(game, address_of(self->f12C), 0xAu);
     gt_core_holder_destroy(game, &c);
     gt_core_holder_destroy(game, &b);

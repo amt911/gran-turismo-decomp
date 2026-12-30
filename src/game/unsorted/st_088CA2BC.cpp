@@ -62,7 +62,7 @@ using namespace st_088CA2BC;
 
 // (self, value): scales the float argument by 1/1000 then by 1/0.0167 and adds the increment at +0x154 into +0xCC
 // and, multiplied by the scaled rate, into +0xD4.
-GT_FUNCTION(0x088CF2E0u, func_088CF2E0, Void, (Game &game, Ptr<Object_088CEA34> self, float scaled)) {
+GT_FUNCTION(0x088CF2E0u, accumulate_weighted_increment, Void, (Game &game, Ptr<Object_088CEA34> self, float scaled)) {
     scaled = scaled / float_of(0x447A0000u);
     const float increment = self->f154;
     const float first = self->fCC;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088CF2E0u, func_088CF2E0, Void, (Game &game, Ptr<Object_088CEA34> 
 
 // (self, destination): size = 0x088D4800(self); when size > 0x82 memset(destination, 0, size); copies 0x60 bytes, then
 // (after re-reading *(self)) 0x20 bytes and two bytes from *(self) to destination; v0 = destination + size.
-GT_FUNCTION(0x088D53FCu, func_088D53FC, Word, (Game &game, Ptr<Object_088D53FC> self, Ptr<Object_088D53FC_1> destination)) {
+GT_FUNCTION(0x088D53FCu, write_front_part_to_buffer, Word, (Game &game, Ptr<Object_088D53FC> self, Ptr<Object_088D53FC_1> destination)) {
     GT_FRAME(0x10u);
     const u32 size = func_088D4800(game);
     if (signed_of(size - 0x82u) > 0) gt_libc_memset(game, address_of(destination->f0), 0u, size);

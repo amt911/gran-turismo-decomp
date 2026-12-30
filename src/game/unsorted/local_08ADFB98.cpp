@@ -26,47 +26,47 @@ static u32 alloc_entry_list(Game &game, VariableFrame &list) {
 } // namespace
 
 // Lists entries through 0x08ADE2B4 (mode 1) into a stack array and passes it to 0x08ADF794 with the value and the float.
-GT_FUNCTION(0x08ADFB98u, func_08ADFB98, Void, (Game &game, u32 value, float amount)) {
+GT_FUNCTION(0x08ADFB98u, stop_unflagged_entries, Void, (Game &game, u32 value, float amount)) {
     GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x18u}, {31u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
     const SavedFloats floats(game, frame, 0x20u, 1u);
-    func_08AEB808(game);
+    call_enter_hook(game);
     VariableFrame list(game, 0u);
     const Ptr<u32> entries = alloc_entry_list(game, list);
-    const u32 count = func_08ADE2B4(game, entries, 1u);
-    func_08AEB82C(game);
-    func_08ADF794(game, entries, count, value, amount);
+    const u32 count = collect_unflagged_nodes(game, entries, 1u);
+    call_leave_hook(game);
+    stop_listed_entries(game, entries, count, value, amount);
 }
 
 // Sets the level of every entry matching the key: the level is clamped to +-0x80, converted by 0x08ADFC5C and applied over the duration.
-GT_FUNCTION(0x08AE10E8u, func_08AE10E8, Void, (Game &game, u32 key, u32 requested_level, float duration)) {
+GT_FUNCTION(0x08AE10E8u, set_levels_by_key, Void, (Game &game, u32 key, u32 requested_level, float duration)) {
     s32 level = signed_of(requested_level);
     GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x1Cu}, {31u, 0x20u}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
     const SavedFloats floats(game, frame, 0x30u, 1u);
-    func_08AEB808(game);
+    call_enter_hook(game);
     VariableFrame list(game, 0u);
     const Ptr<u32> entries = alloc_entry_list(game, list);
-    const u32 count = func_08ADE328(game, entries, key, 0u);
-    func_08AEB82C(game);
+    const u32 count = collect_matching_nodes(game, entries, key, 0u);
+    call_leave_hook(game);
     if (level < -0x80) {
         level = -0x80;
     } else if (level > 0x80) {
         level = 0x80;
     }
     const u32 converted = func_08ADFC5C(game, static_cast<u32>(level));
-    func_08AE0F64(game, entries, signed_of(count), converted, duration);
+    set_levels_over_time(game, entries, signed_of(count), converted, duration);
 }
 
 // Sets the two levels (clamped to [-0x1000, 0x1000]) of a category (< 0x20) and, when they change, calls 0x08ADDF88 on every
 // listed object of that category. A bad category is reported when the debug flag is set.
-GT_FUNCTION(0x08AE22E8u, func_08AE22E8, Void, (Game &game, u32 category, u32 first_level, u32 second_level)) {
+GT_FUNCTION(0x08AE22E8u, set_category_levels, Void, (Game &game, u32 category, u32 first_level, u32 second_level)) {
     s32 first = signed_of(first_level);
     s32 second = signed_of(second_level);
     GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x1Cu}, {18u, 0x18u}, {31u, 0x20u}, {17u, 0x14u}, {16u, 0x10u}});
     if (category >= 0x20u) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u) func_08AD83B8(game, g_08CDFB40->f0, text_08C90FE4, 0xCF5u, text_08C9140C, category);
+        if ((g_08CDFB3C->f0 & 1u) != 0u) log_formatted_message(game, g_08CDFB40->f0, text_08C90FE4, 0xCF5u, text_08C9140C, category);
         return;
     }
     first = first < -0x1000 ? -0x1000 : (first < 0x1000 ? first : 0x1000);
@@ -75,11 +75,11 @@ GT_FUNCTION(0x08AE22E8u, func_08AE22E8, Void, (Game &game, u32 category, u32 fir
     if (settings->f34[category].f0 == static_cast<u32>(first) && settings->f34[category].f4 == static_cast<u32>(second)) return;
     settings->f34[category].f4 = static_cast<u32>(second);
     settings->f34[category].f0 = static_cast<u32>(first);
-    func_08AEB808(game);
+    call_enter_hook(game);
     VariableFrame list(game, 0u);
     const Ptr<u32> objects = list.alloca_bytes(settings->f28 * 4u, 0xFu, 4u);
-    const s32 count = signed_of(func_08ADE268(game, objects));
-    func_08AEB82C(game);
+    const s32 count = signed_of(copy_chain_to_array_2(game, objects));
+    call_leave_hook(game);
     if (count <= 0) return;
     Ptr<u32> slot = objects;
     s32 remaining = count;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08AE22E8u, func_08AE22E8, Void, (Game &game, u32 category, u32 fir
 
 // Partial sort of the 8-byte pairs: heaps [first, middle), swaps into it every later pair up to last that orders before the top,
 // then sorts the heap with 0x08C3E450. 0x08C3E380 sifts one pair down; the first sift gets the incoming fourth register.
-GT_FUNCTION(0x08C3E4E8u, func_08C3E4E8, Void, (Game &game, Ptr<Object_08AD6A00> first, Ptr<Object_08AD6A00_1> middle, Ptr<Object_08AD6A00> last)) {
+GT_FUNCTION(0x08C3E4E8u, partial_sort_wide_keys, Void, (Game &game, Ptr<Object_08AD6A00> first, Ptr<Object_08AD6A00_1> middle, Ptr<Object_08AD6A00> last)) {
     const u32 spare = later_argument(game, 3);
     {
         GT_FRAME(0x30u);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08C3E4E8u, func_08C3E4E8, Void, (Game &game, Ptr<Object_08AD6A00> 
             for (s32 index = last_parent; index >= 0; --index) {
                 const u32 low = cursor->f0;
                 const u32 high = cursor->f4;
-                func_08C3E380(game, first, static_cast<u32>(index), count, spare, low, high);
+                sift_down_heap_wide_key(game, first, static_cast<u32>(index), count, spare, low, high);
                 --cursor;
             }
         }
@@ -120,11 +120,11 @@ GT_FUNCTION(0x08C3E4E8u, func_08C3E4E8, Void, (Game &game, Ptr<Object_08AD6A00> 
                 const u32 value_high = cursor->f4;
                 cursor->f0 = top_low;
                 cursor->f4 = top_word;
-                func_08C3E380(game, first, 0u, count, static_cast<u32>(high), low, value_high);
+                sift_down_heap_wide_key(game, first, 0u, count, static_cast<u32>(high), low, value_high);
             }
         }
     }
-    func_08C3E450(game, first, middle);
+    sort_heap_wide_key(game, first, middle);
 }
 
 } // namespace gt::game

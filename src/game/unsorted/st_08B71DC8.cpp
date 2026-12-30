@@ -51,12 +51,12 @@ using namespace st_08B71DC8;
 
 // Converts the double (low, high) to a 32-bit integer, saturating. 0x08B72314 unpacks it into class, sign, exponent and
 // a 64-bit mantissa; classes below 3 and negative exponents give 0.
-GT_FUNCTION(0x08B71DC8u, func_08B71DC8, Word, (Game &game, u32 low, u32 high)) {
+GT_FUNCTION(0x08B71DC8u, convert_double_to_int, Word, (Game &game, u32 low, u32 high)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B72314, local_0, 0u);
     local_0.f0 = low;
     local_0.f4 = high;
-    func_08B72314(game, &local_0, frame.at(8u));
+    unpack_double(game, &local_0, frame.at(8u));
     const u32 kind = word(game, frame.at(8u));
     if (kind == 2u || kind < 2u) {
         return 0u;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B71DC8u, func_08B71DC8, Word, (Game &game, u32 low, u32 high)) {
 
 // Unpacks the float at `source` into `out`: +0 class (0 NaN with bit 20 set, 1 NaN without it, 2 zero, 3 finite,
 // 4 infinity), +4 sign, +8 unbiased exponent, +0xC mantissa (denormals are normalised).
-GT_FUNCTION(0x08B71F2Cu, func_08B71F2C, Void, (Game &game, Ptr<Object_08B71F2C> source, Ptr<Object_08B71F2C_1> out)) {
+GT_FUNCTION(0x08B71F2Cu, unpack_float, Void, (Game &game, Ptr<Object_08B71F2C> source, Ptr<Object_08B71F2C_1> out)) {
     const u32 bits = source->f0;
     out->f4 = bits >> 31;
     const u32 exponent_field = bit_field(bits, 23u, 8u);
@@ -124,13 +124,13 @@ GT_FUNCTION(0x08B71F2Cu, func_08B71F2C, Void, (Game &game, Ptr<Object_08B71F2C> 
 
 // Compares the keys that 0x08B75DA0 reads from two entries (`left` + 8, `right` + 8) under the sequence selected by
 // bits 3-10 of self+0x10: 1 when the right key is below the left one, -1 when above, 0 when equal.
-GT_FUNCTION(0x08B760A8u, func_08B760A8, Word, (Game &game, Ptr<Object_08B760A8> self, Ptr<Object_08B760A8_1> left, Ptr<Object_08B760A8_2> right)) {
+GT_FUNCTION(0x08B760A8u, compare_entry_keys_2, Word, (Game &game, Ptr<Object_08B760A8> self, Ptr<Object_08B760A8_1> left, Ptr<Object_08B760A8_2> right)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const u32 column = func_08B75EDC(game, bit_field(self->f10, 3u, 8u), self);
-    func_08B75DA0(game, bit_field(self->f10, 3u, 8u), column, address_of(left->f8), address_of(local_0));
-    func_08B75DA0(game, bit_field(self->f10, 3u, 8u), column, address_of(right->f8), address_of(local_4));
+    read_encoded_value_3(game, bit_field(self->f10, 3u, 8u), column, address_of(left->f8), address_of(local_0));
+    read_encoded_value_3(game, bit_field(self->f10, 3u, 8u), column, address_of(right->f8), address_of(local_4));
     const u32 left_key = local_0;
     const u32 right_key = local_4;
     if (right_key < left_key) {
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08B77524u, func_08B77524, Word, (Game &game, u32 code, u32 value, 
 GT_FUNCTION(0x08B77B1Cu, libc_atexit, Word, (Game &game, u32 value)) {
     GT_FRAME(0x20u);
     u32 interrupts = platform::cpu_suspend_intr(game);
-    const Ptr<Object_08B77B1C_record> record = func_08B79E68(game);
+    const Ptr<Object_08B77B1C_record> record = get_current_thread_data(game);
     Ptr<Object_08B77B1C_block> block = record->f148;
     if (block == 0u) {
         block = address_of(record->f14C);
@@ -204,14 +204,14 @@ GT_FUNCTION(0x08B77B1Cu, libc_atexit, Word, (Game &game, u32 value)) {
 
 // Makes a record for `object`: 0x08B785BC(object, name, &flags) gives its index and 0x08B784B0 the record, which gets
 // the index (bit 8 when flag 8 is set), `id` and four method pointers. Returns the record or 0.
-GT_FUNCTION(0x08B77F84u, func_08B77F84, Word, (Game &game, Ptr<u32> object, u32 id, Ptr<Object_08B77F84_2> name)) {
+GT_FUNCTION(0x08B77F84u, open_stream_on_descriptor, Word, (Game &game, Ptr<u32> object, u32 id, Ptr<Object_08B77F84_2> name)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 index = func_08B785BC(game, object, name, &local_0);
+    const u32 index = parse_open_mode(game, object, name, &local_0);
     if (index == 0u) {
         return 0u;
     }
-    const Ptr<Object_08B6197C_1> record = func_08B784B0(game, object);
+    const Ptr<Object_08B6197C_1> record = allocate_stream_record(game, object);
     if (record == 0u) {
         return 0u;
     }
@@ -229,18 +229,18 @@ GT_FUNCTION(0x08B77F84u, func_08B77F84, Word, (Game &game, Ptr<u32> object, u32 
 
 // Opens an entry of `object`: flags from 0x08B785BC, an entry from 0x08B784B0, a handle from 0x08B7A2C8 (mode 0x1B6);
 // flag 0x100 also runs 0x08B789A4. Returns the entry, or 0 when any step fails.
-GT_FUNCTION(0x08B7865Cu, func_08B7865C, Word, (Game &game, Ptr<Object_08B7865C> object, u32 path, Ptr<Object_08B77F84_2> name)) {
+GT_FUNCTION(0x08B7865Cu, open_file_stream, Word, (Game &game, Ptr<Object_08B7865C> object, u32 path, Ptr<Object_08B77F84_2> name)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 flags = func_08B785BC(game, address_of(object->f0), name, &local_0);
+    const u32 flags = parse_open_mode(game, address_of(object->f0), name, &local_0);
     if (flags == 0u) {
         return 0u;
     }
-    const Ptr<Object_08B6197C_1> entry = func_08B784B0(game, address_of(object->f0));
+    const Ptr<Object_08B6197C_1> entry = allocate_stream_record(game, address_of(object->f0));
     if (entry == 0u) {
         return 0u;
     }
-    const u32 handle = func_08B7A2C8(game, object, path, local_0, 0x1B6u);
+    const u32 handle = open_file_storing_errno(game, object, path, local_0, 0x1B6u);
     if (signed_of(handle) < 0) {
         entry->fC = 0u;
         return 0u;
@@ -252,7 +252,7 @@ GT_FUNCTION(0x08B7865Cu, func_08B7865C, Word, (Game &game, Ptr<Object_08B7865C> 
     entry->f2C = 0x08B7B898u;
     entry->fC = flags;
     entry->f1C = entry;
-    if ((flags & 0x100u) != 0u) func_08B789A4(game, address_of(object->f0), entry, 0u, 2u);
+    if ((flags & 0x100u) != 0u) seek_stream_reentrant(game, address_of(object->f0), entry, 0u, 2u);
     return entry;
 }
 

@@ -4,25 +4,25 @@
 // output and the generated code were reading aids only). Their classes aren't known yet, so they keep their addresses as names.
 //
 // Read one by one:
-//  - display-list writers over the state at 0x08D6CE00 (write pointer +0x5C, flags +0x6C): render::copy_palettes, render::set_texture_option, func_08B58C9C, render::set_texture
+//  - display-list writers over the state at 0x08D6CE00 (write pointer +0x5C, flags +0x6C): render::copy_palettes, render::set_texture_option, set_depth_buffer, render::set_texture
 //    and render::set_ambient_from;
-//  - float helpers: func_08B4AD64 (a pair through func_08B4AD10), render::set_fog_colour / render::set_mesh_ambient_low (a float handed to the VFPU loader func_08B57E40),
-//    func_08B67C24 (func_08B66524 / func_08B662C4 of an angle), func_08B49F3C (pi/2 minus func_08B49D98), func_08B4BA68, func_08AF432C and its caller
-//    func_08872484;
-//  - func_08B71EC8 and func_08B70F28 (unpack a value through a helper and hand the words, with sticky bits folded into a3 / t0 / t1, to the next one);
-//  - func_08B34C1C (moves a node between two lists between the interrupt-suspend and -resume stubs), func_08B89124, func_089CBFE4, func_08A7BFD0
-//    (virtual calls through a temporary) and func_089444F8 (table lookups).
+//  - float helpers: transform_point2_copy (a pair through transform_point2_by_matrix3), render::set_fog_colour / render::set_mesh_ambient_low (a float handed to the VFPU loader pack_colour_from_floats),
+//    compute_sine_and_cosine (compute_sine_2 / compute_cosine_2 of an angle), compute_arccosine (pi/2 minus compute_arcsine), rotate_vector3, Class_08CD72C0_build_look_at_from_fields and its caller
+//    Class_08CBFA00_build_view_matrix;
+//  - double_to_float and float_to_double (unpack a value through a helper and hand the words, with sticky bits folded into a3 / t0 / t1, to the next one);
+//  - pulse_first_waiter (moves a node between two lists between the interrupt-suspend and -resume stubs), concatenate_strings, make_string_locked, func_08A7BFD0
+//    (virtual calls through a temporary) and get_balance_and_limits (table lookups).
 //
 // Families (one member read in full by hand, the others compared with it word by word: `tools.family_members` prints no `!!` line; each member's
 // constants were decoded from its own relocated words and `--check` re-reads every row of this file against them):
 //  - "init handle with an index" (18 instructions, the 16-instruction family of batches 66 / 73 plus a3): 10 functions, all with the initialiser func_08B9DE60;
 //  - "pair call D" (19 instructions): the static pair, a2's pair, a worker call; 9 functions;
-//  - "relocation loop" (36 instructions): three of its members are called by hot_leaves' func_08AF771C; 9 functions;
+//  - "relocation loop" (36 instructions): three of its members are called by hot_leaves' relocate_track_block; 9 functions;
 //  - "handle wrapper" (21 instructions): a variadic maker returns the payload stored in a handle; 6 functions (func_08B9DE60 is the maker the init handles use);
 //  - "guarded static object, constructor without a size" (35 instructions; batch 70's shape): 8 functions.
 //
-// Written but not registered (the gate could not compare them: the original reaches an import the harness does not replay, or blocks): func_08AD96A0,
-// func_08AEB908, func_08AEB930, func_08B0C650, func_08B33A24, render::show_picture, func_08B58E28, render::send_list, render::wait_for_list, func_08B83C84 and func_08B84270.
+// Written but not registered (the gate could not compare them: the original reaches an import the harness does not replay, or blocks): update_submodules_2,
+// wait_semaphore_if_present, signal_semaphore_if_present, forward_value_with_flag, close_handle_with_retry, render::show_picture, set_shown_picture, render::send_list, render::wait_for_list, render_sas_output_with_mix and get_voice_end_flags.
 //
 // Every call_guest / tail_call passes the argument registers the original sets before the jal (a0-a3, t0-t3): the ones it leaves alone keep
 // the caller's value, which call_guest copies from ctx. Where the original ends with a tail call to an import stub, v0 is set as the original leaves it
@@ -49,8 +49,8 @@ using namespace gt::game::hot;
 // ---- the graphics library's display-list writers ---------------------------------------------------------------------------------------
 // (its state is render::State, gt/render/state.hpp; the commands, gt/render/commands.hpp)
 
-// func_08B0C650(a0, a1): n = func_08B0C43C(a0, a1); -1 when n is 0, else a tail call to n->vtable[0x84 / 4](n, a0, a1, 1).
-void func_08B0C650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+// forward_value_with_flag(a0, a1): n = func_08B0C43C(a0, a1); -1 when n is 0, else a tail call to n->vtable[0x84 / 4](n, a0, a1, 1).
+void forward_value_with_flag(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t a0 = ctx.gpr[4], a1 = ctx.gpr[5];
     const std::uint32_t object = call_guest(rt, ctx, 0x08B0C43Cu, {a0, a1});
     if (object == 0u) {
@@ -112,10 +112,10 @@ void guarded_static_plain(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 #define HOT76(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_76::name, gt::ReturnKind::kind)
 // HOT76(0x08B590D0u, render::wait_for_list, Word);  // not comparable: import stub platform::ge_draw_sync (sceGe_user::0xB287BD61) (99 cases)
 // HOT76(0x08B58E84u, render::send_list, Word);  // not comparable: import stub platform::ge_draw_sync (sceGe_user::0xB287BD61) (99 cases)
-// HOT76(0x08B0C650u, func_08B0C650, Word);  // not comparable: kernel isolation (LwMutex contention) in func_08B0C43C (69 cases)
+// HOT76(0x08B0C650u, forward_value_with_flag, Word);  // not comparable: kernel isolation (LwMutex contention) in func_08B0C43C (69 cases)
 
 // Batch 140 (2026-10-25): the rows above, verified by synthetic cases; a commented registration had no comparable
 // synthetic case (every one faulted in the original), so its row runs as the recompiled original.
-// HOT76(0x08BC4DDCu, func_08BC4DDC, Word);  // compared equal but the synthetic sabotage was not detected: not verified
-// HOT76(0x08BC5178u, func_08BC5178, Word);  // compared equal but the synthetic sabotage was not detected: not verified
-// HOT76(0x08BC60E4u, func_08BC60E4, Word);  // compared equal but the synthetic sabotage was not detected: not verified
+// HOT76(0x08BC4DDCu, construct_with_static_record, Word);  // compared equal but the synthetic sabotage was not detected: not verified
+// HOT76(0x08BC5178u, init_block_with_static_pair, Word);  // compared equal but the synthetic sabotage was not detected: not verified
+// HOT76(0x08BC60E4u, init_block_with_static_pair_2, Word);  // compared equal but the synthetic sabotage was not detected: not verified

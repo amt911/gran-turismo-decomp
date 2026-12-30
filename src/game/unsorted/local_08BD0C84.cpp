@@ -44,8 +44,8 @@ void step(Game &game, u32 self, u32 event) { call_virtual(game, self, 0xCu, {sel
 // Looks a name up and keeps {found, object, block} at +0x7C, +0x80, +0x84.
 void lookup_name(Game &game, const Frame &frame, u32 self, u32 name_address, u32 text, u32 allocator, u32 result) {
     const u32 pair = key_pair(game, self);
-    func_08B93CD8(game, frame.at(text), word(game, name_address), frame.at(allocator));
-    func_08BC17C8(game, frame.at(result), pair, frame.at(text));
+    String_construct_characters(game, frame.at(text), word(game, name_address), frame.at(allocator));
+    find_or_create_shared_entry(game, frame.at(result), pair, frame.at(text));
     put8(game, self + 0x7Cu, u8_at(game, frame.at(result)));
     const u32 object = word(game, frame.at(result) + 4u);
     u32 block = word(game, frame.at(result) + 8u);
@@ -118,10 +118,10 @@ void wait_for_name(Game &game, const Frame &frame, u32 self, u32 state, u32 text
     step(game, self, frame.at(0x7Cu));
     put(game, self + 4u, state);
     const u32 pair = key_pair(game, self);
-    func_08B93CD8(game, frame.at(text), word(game, kNameA), frame.at(allocator));
+    String_construct_characters(game, frame.at(text), word(game, kNameA), frame.at(allocator));
     put(game, frame.at(request), kStateMethod);
     put(game, frame.at(request + 4u), 0u);
-    func_08BD0978(game, pair, frame.at(text), frame.at(request), self);
+    add_listener_or_call(game, pair, frame.at(text), frame.at(request), self);
     free_string(game, frame.at(text), frame.at(allocator_end));
 }
 
@@ -139,11 +139,11 @@ void look_up_second(Game &game, const Frame &frame, u32 self) {
         return;
     }
     const u32 pair = func_089624EC(game, word(game, self + 0x38u) + 0x10u);
-    func_08BC7744(game, frame.at(0x54u), pair, kNameB);
+    make_shared_pointer(game, frame.at(0x54u), pair, kNameB);
     put(game, self + 0x9Cu, word(game, frame.at(0x54u)));
     func_08BAEF98(game, self + 0xA0u, frame.at(0x58u));
     release_block(game, word(game, frame.at(0x58u)));
-    func_08AC04B4(game, self, 0u, self + 0x5Cu, 1u, 0u);
+    start_keyed_request(game, self, 0u, self + 0x5Cu, 1u, 0u);
     put(game, self + 4u, 0xBCu);
     step(game, self, frame.at(0x7Cu));
     const u32 owner = word(game, self + 8u);
@@ -163,18 +163,18 @@ void after_assign(Game &game, const Frame &frame, u32 self) {
 // State 0, name A found: builds the shared object and goes to state 0x69.
 void start_request(Game &game, const Frame &frame, u32 self) {
     const u32 pair = func_089624EC(game, word(game, self + 0x38u) + 0x10u);
-    func_08BC7744(game, frame.at(0x74u), pair, kNameA);
+    make_shared_pointer(game, frame.at(0x74u), pair, kNameA);
     put(game, self + 0x9Cu, word(game, frame.at(0x74u)));
     func_08BAEF98(game, self + 0xA0u, frame.at(0x78u));
     release_block(game, word(game, frame.at(0x78u)));
     const u32 second_pair = key_pair(game, self);
-    func_08B93CD8(game, frame.at(0x2Cu), word(game, kNameA), frame.at(0xFu));
-    func_08BC7948(game, frame.at(0x6Cu), second_pair, frame.at(0x2Cu), frame.at(0xEu), 0x10u);
+    String_construct_characters(game, frame.at(0x2Cu), word(game, kNameA), frame.at(0xFu));
+    replace_named_entry_object(game, frame.at(0x6Cu), second_pair, frame.at(0x2Cu), frame.at(0xEu), 0x10u);
     put(game, self + 0x88u, word(game, frame.at(0x6Cu)));
     func_08BAEF98(game, self + 0x8Cu, frame.at(0x70u));
     release_block(game, word(game, frame.at(0x70u)));
     free_string(game, frame.at(0x2Cu), frame.at(6u));
-    func_08AC032C(game, self, self + 0x3Cu, word(game, self + 0x88u), 0x110u);
+    create_record_and_notify(game, self, self + 0x3Cu, word(game, self + 0x88u), 0x110u);
     put(game, self + 4u, 0x69u);
     call_address(game, 0x08AC0388u, {self, frame.at(0x7Cu)});
 }
@@ -193,7 +193,7 @@ void wrap_made(Game &game, const Frame &frame, u32 slot, u32 table, u32 made, u3
     release_block(game, block);
     if (word(game, frame.at(slot)) == 0u) call_address(game, on_null, {holder, made});
     release_block(game, block);
-    func_08B8E380(game, frame.at(slot), made, made);
+    ignore_variadic_arguments(game, frame.at(slot), made, made);
     release_block(game, block);
 }
 
@@ -208,7 +208,7 @@ void serve_single(Game &game, const Frame &frame, u32 self, u32 request) {
         put(game, frame.at(0x84u), 0u);
         put(game, frame.at(0x88u), 0u);
     } else {
-        const u32 made = func_089625E0(game, object, kind, size);
+        const u32 made = get_block_word(game, object, kind, size);
         const u32 block = word(game, pair + 4u);
         const u32 holder = word(game, pair);
         retain_block(game, block);
@@ -222,7 +222,7 @@ void serve_single(Game &game, const Frame &frame, u32 self, u32 request) {
     const u32 vector = current + 0x118u;
     const u32 end = word(game, vector + 4u);
     if (end == word(game, vector + 8u)) {
-        func_08BC09EC(game, vector, word(game, current + 0x11Cu), frame.at(0x84u));
+        insert_shared_pair(game, vector, word(game, current + 0x11Cu), frame.at(0x84u));
     } else {
         u32 cursor = end;
         if (cursor != 0u) {
@@ -235,7 +235,7 @@ void serve_single(Game &game, const Frame &frame, u32 self, u32 request) {
         }
         put(game, vector + 4u, cursor + 8u);
     }
-    func_08AC0584(game, self, word(game, word(game, request + 0x14u) + 8u), 1u);
+    read_member_sized_data(game, self, word(game, word(game, request + 0x14u) + 8u), 1u);
     release_block(game, word(game, frame.at(0x88u)));
     step(game, self, frame.at(0x7Cu));
 }
@@ -251,7 +251,7 @@ void serve_other(Game &game, const Frame &frame, u32 self, u32 request) {
     if (holder != 0u) {
         const u32 lock = holder + 0x6Cu;
         RecursiveLock_acquire(game, lock);
-        const u32 made = func_08B2CB18(game, holder + 8u, size, 0x80u);
+        const u32 made = allocate_aligned_block_3(game, holder + 8u, size, 0x80u);
         RecursiveLock_release(game, lock);
         const u32 block = word(game, pair + 4u);
         holder = word(game, pair);
@@ -271,7 +271,7 @@ void serve_other(Game &game, const Frame &frame, u32 self, u32 request) {
     release_block(game, word(game, frame.at(0x68u)));
     const u32 spec = word(game, request + 0x14u);
     put(game, spec + 8u, word(game, word(game, self + 0x88u) + 0x110u));
-    func_08AC0584(game, self, word(game, word(game, request + 0x14u) + 8u), 0u);
+    read_member_sized_data(game, self, word(game, word(game, request + 0x14u) + 8u), 0u);
     step(game, self, frame.at(0x7Cu));
 }
 
@@ -298,7 +298,7 @@ void state_request(Game &game, const Frame &frame, u32 self) {
     if (request == 0u) {
         const u32 owner = word(game, self + 8u);
         if (word(game, owner + 0xA8u) != 0u) return;
-        func_08905D18(game, word(game, self + 0x88u));
+        relocate_resource_and_swap_dxt1(game, word(game, self + 0x88u));
         func_089061D0(game, word(game, self + 0x88u));
         const u32 block = word(game, self + 0xA0u);
         put(game, self + 0x9Cu, 0u);
@@ -342,8 +342,8 @@ void state_resolved(Game &game, const Frame &frame, u32 self) {
     if (word(game, owner + 0xA8u) != 0u) return;
     put(game, self + 0x90u, word(game, owner + 0xB8u));
     const u32 pair = key_pair(game, self);
-    func_08B93CD8(game, frame.at(0x1Cu), word(game, kNameB), frame.at(0xAu));
-    func_08BC728C(game, frame.at(0x44u), pair, frame.at(0x1Cu), word(game, self + 0x90u), 0x80u);
+    String_construct_characters(game, frame.at(0x1Cu), word(game, kNameB), frame.at(0xAu));
+    replace_named_entry_block(game, frame.at(0x44u), pair, frame.at(0x1Cu), word(game, self + 0x90u), 0x80u);
     const u32 block = word(game, frame.at(0x48u));
     const u32 object = word(game, frame.at(0x44u));
     put(game, frame.at(0x50u), block);
@@ -355,7 +355,7 @@ void state_resolved(Game &game, const Frame &frame, u32 self) {
     release_block(game, word(game, frame.at(0x48u)));
     free_string(game, frame.at(0x1Cu), frame.at(2u));
     put(game, self + 4u, 0xCDu);
-    func_08AC0448(game, self, word(game, self + 0x94u), word(game, self + 0x90u), frame.at(0x7Cu));
+    start_request_2(game, self, word(game, self + 0x94u), word(game, self + 0x90u), frame.at(0x7Cu));
 }
 
 // State 0xCD: finishes and publishes.
@@ -373,7 +373,7 @@ void state_finish(Game &game, u32 self) {
 } // namespace
 
 // One pass of a state machine (state word at +4) that looks names up and passes shared pointers on. self is the object.
-GT_FUNCTION(0x08BD0C84u, func_08BD0C84, Void, (Game &game, Ptr<Object_08AC032C> self)) {
+GT_FUNCTION(0x08BD0C84u, Class_08C8A120_advance_state_machine, Void, (Game &game, Ptr<Object_08AC032C> self)) {
     Frame frame(game, 0xF0u);
     func_08BD0310(game, frame.at(0x7Cu), self);  // the shared pointer to the current event
     step(game, self, 0u);

@@ -53,7 +53,7 @@ bool probe_record(Game &game, u32 obj, u32 sp, s32 atrac_id) {
 
 } // namespace
 
-GT_FUNCTION(0x08AC6FE0u, func_08AC6FE0, Word, (Game &game, Ptr<Object_08AC6FE0> obj, u32 arg1, u32 arg2)) {
+GT_FUNCTION(0x08AC6FE0u, set_atrac_data, Word, (Game &game, Ptr<Object_08AC6FE0> obj, u32 arg1, u32 arg2)) {
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
     gt_libc_page_heap_heap_lock(game, obj);

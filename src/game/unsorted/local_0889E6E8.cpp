@@ -23,7 +23,7 @@ u32 destroy_with_shared_members(Game &game, u32 self) {
         put(game, self + 0x34u, 0u);
         put(game, self + 0x30u, 0u);
     }
-    func_0889A4F0(game, self + 0x28u);
+    release_shared_pointer(game, self + 0x28u);
     const u32 object = word(game, self + 0x24u);
     RecursiveLock_acquire(game, object);
     if (word(game, object + 0x2Cu) == 0u) {
@@ -48,7 +48,7 @@ u32 destroy_with_shared_members(Game &game, u32 self) {
                 put(game, object + 0x34u, 0u);
                 put(game, object + 0x38u, 0u);
             }
-            if (u8_at(game, object + 0x30u) != 0u) func_08B34C1C(game, object);
+            if (u8_at(game, object + 0x30u) != 0u) pulse_first_waiter(game, object);
         }
         RecursiveLock_release(game, object);
         if (first != 0u) call_virtual(game, first, 8u, {first});

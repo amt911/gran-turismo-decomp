@@ -27,12 +27,12 @@ using namespace st_0888D8B4;
 // For each of the count halfword keys, when the entry from 0x088DA788(self->+4, key) has byte +0x26 clear, the
 // value from 0x0889417C(self->+0xC, key) has bit 1 set and 0x088DB2C8(self->+4, key) finds it, clears byte
 // +0x618 of *(self->+4) and runs virtual slot 0x70 with (self, second, &key, 1, 0, 0).
-GT_FUNCTION(0x0888D8B4u, func_0888D8B4, Void, (Game &game, Ptr<Object_0888B1F8> self, u32 second, Ptr<u16> keys, u32 count)) {
+GT_FUNCTION(0x0888D8B4u, Class_08CC1B78_dispatch_flagged_idle_entries, Void, (Game &game, Ptr<Object_0888B1F8> self, u32 second, Ptr<u16> keys, u32 count)) {
     if (signed_of(count) <= 0) return;
     GT_FRAME(0x30u);
     for (u32 index = 0u; index != count; ++index) {
         const u32 key = keys[index];
-        const Ptr<Object_0888D8B4_entry> entry = func_088DA788(game, self->f4, key);
+        const Ptr<Object_0888D8B4_entry> entry = get_slot_subobject(game, self->f4, key);
         const Ptr<u32> flags = func_0889417C(game, self->fC);
         const u32 busy = entry->f26;
         if (busy != 0u) {
@@ -40,7 +40,7 @@ GT_FUNCTION(0x0888D8B4u, func_0888D8B4, Void, (Game &game, Ptr<Object_0888B1F8> 
         }
         const u32 wanted = *flags & 2u;
         if (wanted == 0u) continue;
-        const u32 found = func_088DB2C8(game, self->f4, key);
+        const u32 found = is_mask_bit_set_2(game, self->f4, key);
         if (found == 0u) continue;
         put16(game, frame.at(0u), key);
         put8(game, self->f4->f5E8.f28.f8, 0u);

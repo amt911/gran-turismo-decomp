@@ -20,7 +20,7 @@ using namespace structured;
 // When word(self + 0x10) equals wanted (a1): sets self+0x14 = 0xB4, calls 0x08917E80(owner->+0x5C8, 0xB, 2, 0) and
 // 0x088DA788(owner, word(self + 0x10)), records a delta in a table and tail-calls the virtual +0x78 of word(self + 8)
 // with (a1 = index, a2 = delta, a3 = 0). Else returns word(self + 0x10).
-GT_FUNCTION(0x088E77D0u, func_088E77D0, Void, (Game &game, Ptr<Object_088E7790> self, u32 wanted, u32 index)) {
+GT_FUNCTION(0x088E77D0u, record_delta_at_key, Void, (Game &game, Ptr<Object_088E7790> self, u32 wanted, u32 index)) {
     u32 next;
     u32 difference;
     {
@@ -31,7 +31,7 @@ GT_FUNCTION(0x088E77D0u, func_088E77D0, Void, (Game &game, Ptr<Object_088E7790> 
         self->f14 = 0xB4u;
         const Ptr<Object_08865F04_2> owner = self->f0;
         func_08917E80(game, pointer_cast<Object_08917E80>(owner->f5C8), 0xBu, 2u, 0u);
-        const Ptr<Object_088E77D0_found> found = func_088DA788(game, self->f0, self->f10);
+        const Ptr<Object_088E77D0_found> found = get_slot_subobject(game, self->f0, self->f10);
         const u32 slot_index = self->f1C;
         const u32 mark = found->f74;
         difference = mark - self->f24;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x088E77D0u, func_088E77D0, Void, (Game &game, Ptr<Object_088E7790> 
 }
 
 // Increments the signed counter at self+0x53C modulo 32; returns the new value.
-GT_FUNCTION(0x088ECAA4u, func_088ECAA4, Void, (Game &game, Ptr<Object_088EC56C_2> self)) {
+GT_FUNCTION(0x088ECAA4u, advance_current_index, Void, (Game &game, Ptr<Object_088EC56C_2> self)) {
     const s32 next = signed_of(self->f53C) + 1;
     const u32 count = static_cast<u32>(next % 32);
     self->f53C = count;

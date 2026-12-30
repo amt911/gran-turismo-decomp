@@ -53,7 +53,7 @@ static u32 destroy_with_singleton_582(Game &game, u32 object) {
         if (singleton != 0u) {
             const u32 flag = g_08CF664C;
             if (flag != 0u) {
-                func_08B097AC(game, singleton);
+                release_member_and_clear_current(game, singleton);
                 operator_delete(game, singleton);
                 g_08CF6648 = 0u;
                 g_08CF664C = 0u;
@@ -68,8 +68,8 @@ static u32 destroy_with_singleton_582(Game &game, u32 object) {
 GT_FUNCTION(0x08A24DACu, func_08A24DAC, Word, (Game &game, Ptr<Object_08A24D04> object)) {
     GT_FRAME(0x10u);
     func_08AB9270(game, object);
-    func_08AB9284(game, address_of(object->f10));
-    func_08AB9284(game, address_of(object->f34));
+    Class_08CD5F28_construct(game, address_of(object->f10));
+    Class_08CD5F28_construct(game, address_of(object->f34));
     object->f68 = &g_08D74FDC;
     object->f88 = 1.0f;
     object->f58 = 0u;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A24DACu, func_08A24DAC, Word, (Game &game, Ptr<Object_08A24D04> 
     object->f7C = 1.0f;
     object->f80 = 1.0f;
     object->f84 = 0u;
-    const u32 member = func_08ABB9E8(game, 0u);
+    const u32 member = query_listeners_by_name(game, 0u);
     object->f58 = member;
     object->f10.f10 = object;
     object->f34.f10 = object;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A26D30u, func_08A26D30, Word, (Game &game, Ptr<Object_08A26D30> 
 
 // Runs the callback at object+0x30 (if any), then under the object's lock records its answer at +0x2D, arms the
 // time at +0x34 when the answer is nonzero and marks +0x2C.
-GT_FUNCTION(0x08A2703Cu, func_08A2703C, Word, (Game &game, Ptr<Object_08A2703C> object)) {
+GT_FUNCTION(0x08A2703Cu, run_callback_and_record_result, Word, (Game &game, Ptr<Object_08A2703C> object)) {
     {
         GT_FRAME(0x10u);
         const u32 callback = object->f30;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A2703Cu, func_08A2703C, Word, (Game &game, Ptr<Object_08A2703C> 
 }
 
 // One-time setup of the static entry at 0x08CF65B0, guarded by the byte at 0x08CF65A8; returns the entry.
-GT_FUNCTION(0x08A2C248u, func_08A2C248, Word, (Game &game)) {
+GT_FUNCTION(0x08A2C248u, get_static_entry_2, Word, (Game &game)) {
     const Ptr<s8> guard = table_08CF65A8;
     const u32 entry = &g_08CF65B0;
     GT_FRAME(0x10u);
@@ -141,14 +141,14 @@ GT_FUNCTION(0x08A2D338u, mPDINetworkUserId_holder_from_2, Void, (Game &game, Ptr
 }
 
 // Constructor of the object (vtable 0x08CBE590) that also creates the singleton at 0x08CF6648 the first time.
-GT_FUNCTION(0x08A2DE64u, func_08A2DE64, Word, (Game &game, Ptr<mPDINetwork> object)) {
+GT_FUNCTION(0x08A2DE64u, mPDINetwork_construct_2, Word, (Game &game, Ptr<mPDINetwork> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CBE590;
     const u32 existing = g_08CF6648;
     if (existing == 0u) {
         const Ptr<Object_08B0ACDC> singleton = static_cast<u32>(operator_new(game, 8u));
-        func_08B0ACDC(game, singleton);
+        create_and_register_manager(game, singleton);
         g_08CF6648 = singleton;
         g_08CF664C = 1u;
         return 0x08CF0000u;

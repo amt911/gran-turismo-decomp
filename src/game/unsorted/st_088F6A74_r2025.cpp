@@ -11,7 +11,7 @@ namespace gt::game {
 using namespace structured;
 
 // Divides `vec` by 1 + coefficient * step * its length (not when that is zero), then takes step * fall from its y.
-GT_FUNCTION(0x088F6A74u, func_088F6A74, Void, (Game &game, Ptr<Vector3> vec, float coefficient, float fall, float step)) {
+GT_FUNCTION(0x088F6A74u, apply_drag_and_fall, Void, (Game &game, Ptr<Vector3> vec, float coefficient, float fall, float step)) {
     const float y = vec->y;
     const float x = vec->x;
     const float z = vec->z;

@@ -64,7 +64,7 @@ u32 median3(Game &game, u32 compare_at, u32 x, u32 y, u32 z) {
 
 } // namespace
 
-GT_FUNCTION(0x08B7A3BCu, func_08B7A3BC, Void, (Game &game, u32 base, u32 count, u32 size, u32 compare_at)) {
+GT_FUNCTION(0x08B7A3BCu, quick_sort, Void, (Game &game, u32 base, u32 count, u32 size, u32 compare_at)) {
     GT_FRAME(0x60u);
     for (;;) {
         // SWAPINIT. The original re-tests only `size` when it jumps back here (base stays 4-aligned then, `size` times
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08B7A3BCu, func_08B7A3BC, Void, (Game &game, u32 base, u32 count, 
         u32 rest = scan_low - first_equal;
         if (rest > size) {
             // The original `jal`s itself; on a case the dispatcher runs whichever version is registered.
-            if (size != 0u) (void)func_08B7A3BC(game, base, rest / size, size, compare_at);
+            if (size != 0u) (void)quick_sort(game, base, rest / size, size, compare_at);
         }
         rest = last_equal - scan_high;
         if (rest > size) {

@@ -42,7 +42,7 @@ u32 destroy_object_with_members(Game &game, u32 self) {
         if (static_cast<s32>(exchange_and_add(game, value - 0x4u, 0xFFFFFFFFu)) > 0) continue;
         String_free_block(game, object);
     }
-    return func_089E2430(game, self);
+    return mImageFace_destroy_2(game, self);
 }
 
 float own_call_float(Game &game, u32 target, std::initializer_list<u32> arguments, std::initializer_list<float> floats = {}) {
@@ -57,7 +57,7 @@ float own_call_float(Game &game, u32 target, std::initializer_list<u32> argument
 // Three loops over the four wheels (0x08955300 and 0x089554A8 answer each wheel's two records) accumulate a weighted
 // slip, a per-wheel weight and a drive slip, and the trackers at +0x6A4, +0x6B4 and +0x6C4 of the target are moved.
 // v0 = the last call's result (the asm never writes it).
-GT_FUNCTION(0x0894AC4Cu, func_0894AC4C, Void, (Game &game, Ptr<Car> self)) {
+GT_FUNCTION(0x0894AC4Cu, integrate_drive_speed, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x30u);
     const Ptr<CarState> target = self->state;
     const Ptr<CarRecord> table = self->record;
@@ -66,8 +66,8 @@ GT_FUNCTION(0x0894AC4Cu, func_0894AC4C, Void, (Game &game, Ptr<Car> self)) {
     // Weighted slip over the four wheels.
     float slip = 0.0f;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const Ptr<Object_0894AC4C_first> first = func_08955300(game, self, wheel);
-        const Ptr<Object_0894AC4C_second> second = func_089554A8(game, self, wheel);
+        const Ptr<Object_0894AC4C_first> first = get_indexed_state_member(game, self, wheel);
+        const Ptr<Object_0894AC4C_second> second = get_indexed_member(game, self, wheel);
         const float product = hot::psp_mul(second->f4, first->f88);
         const float sum = slip + product;
         slip = sum - first->f48;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0894AC4Cu, func_0894AC4C, Void, (Game &game, Ptr<Car> self)) {
     // Per-wheel weight of the four wheels.
     float weight = 0.0f;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const Ptr<Object_0894AC4C_record> record = func_08955300(game, self, wheel);
+        const Ptr<Object_0894AC4C_record> record = get_indexed_state_member(game, self, wheel);
         if (record->f53 == 0u) {
             weight = weight + table->f270.fE8[wheel >> 1];
         }
@@ -96,8 +96,8 @@ GT_FUNCTION(0x0894AC4Cu, func_0894AC4C, Void, (Game &game, Ptr<Car> self)) {
     // Drive slip over the four wheels.
     float drive_slip = 0.0f;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const Ptr<Object_0894AC4C_first_v2> first = func_08955300(game, self, wheel);
-        const Ptr<Object_0894AC4C_second_v2> second = func_089554A8(game, self, wheel);
+        const Ptr<Object_0894AC4C_first_v2> first = get_indexed_state_member(game, self, wheel);
+        const Ptr<Object_0894AC4C_second_v2> second = get_indexed_member(game, self, wheel);
         const float with_grip = hot::psp_mul(second->f4, first->f8C);
         const float against_grip = hot::psp_mul(second->f0, first->f74);
         const float sum = drive_slip + with_grip;
@@ -128,7 +128,7 @@ GT_FUNCTION(0x089F3F30u, mFrameImageFace_destroy, Word, (Game &game, Ptr<Object_
 // 08B5420C's answer, the global float at 0x08CE0A1C and the ratio at 0x08D4726C (a ratio above 0.99 short-circuits
 // the band to 1), the band is clamped to [0, 1], and the answer is floor(band * (count - 1)) plus a half-step carried
 // through the global at 0x08CE0A18 and clamped to [0, 1]. Answers in $f0; v0 is never written.
-GT_FUNCTION(0x08AF8CACu, func_08AF8CAC, Float, (Game &game, Ptr<Object_08AF8CAC> self)) {
+GT_FUNCTION(0x08AF8CACu, compute_band_position, Float, (Game &game, Ptr<Object_08AF8CAC> self)) {
     GT_FRAME(0x50u);
     s32 count = static_cast<s32>(self->f12);
     const s32 limit = static_cast<s32>(g_08CE0A04);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08AF8CACu, func_08AF8CAC, Float, (Game &game, Ptr<Object_08AF8CAC>
 // +0x6C and a second one in the top ten bits), clamps what is left of the span to the element's limit at +0x68 (or
 // to the symmetric limit of the neighbour the low twelve bits name), stores it at +0x60 and hands the remaining span
 // to 08B057F0 for the element and, unless the top index is 0x3FF, its +0x18 sub-object. v0 is never written.
-GT_FUNCTION(0x08B05B1Cu, func_08B05B1C, Void, (Game &game, Ptr<Object_089AFA10_2> self)) {
+GT_FUNCTION(0x08B05B1Cu, solve_constraint_impulses, Void, (Game &game, Ptr<Object_089AFA10_2> self)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08B00E90_base> base = pointer_cast<Object_08B00E90_base>(self->f0);
     const u32 count = self->f3C;
@@ -209,10 +209,10 @@ GT_FUNCTION(0x08B05B1Cu, func_08B05B1C, Void, (Game &game, Ptr<Object_089AFA10_2
         }
         element->f0[0u].f60 = value;
         const float remaining = value - first;
-        func_08B057F0(game, entry, pointer_cast<Object_08B057F0_1>(element), remaining);
+        add_scaled_vector_pair(game, entry, pointer_cast<Object_08B057F0_1>(element), remaining);
         if (has_second) {
             const u32 second = flags >> 22;
-            func_08B057F0(game, table + ((second << 5) - (second << 3)), element + 0x18u, remaining);
+            add_scaled_vector_pair(game, table + ((second << 5) - (second << 3)), element + 0x18u, remaining);
         }
     }
 }

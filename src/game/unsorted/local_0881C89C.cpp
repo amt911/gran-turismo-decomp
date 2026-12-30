@@ -28,7 +28,7 @@ u32 holder_object(Game &game, u32 holder, u32 text) {
 
 } // namespace
 
-GT_FUNCTION(0x0881C89Cu, func_0881C89C, Void, (Game &game, Ptr<Object_0881C89C> self, Ptr<Object_0881C89C_1> table, u32 count_once)) {
+GT_FUNCTION(0x0881C89Cu, count_cars_per_maker, Void, (Game &game, Ptr<Object_0881C89C> self, Ptr<Object_0881C89C_1> table, u32 count_once)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kHolderText = text_08C99200;
     constexpr u32 kValueText = text_08C98EFC;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x0881C89Cu, func_0881C89C, Void, (Game &game, Ptr<Object_0881C89C> 
                 }
             }
             if (!any) continue;
-            func_08930EBC(game, record->f0, 0u, &local_10, &local_14);
+            get_car_record_byte_pair(game, record->f0, 0u, &local_10, &local_14);
             const u32 text = func_0892C8B8(game, local_14.f0);
             String_from_text(game, pointer_cast<Object_08B85EB8>(&text_slot), text, frame.at(1u));
             StringObject_make(game, &key_slot, &text_slot);

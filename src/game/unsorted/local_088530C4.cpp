@@ -39,7 +39,7 @@ u32 attribute_accessor_keep_a1(Game &game, u32 text, u32 source, u32 count, u32 
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 middle = func_08854678(game, owner);
     gt_core_holder_destroy(game, &handle);
-    const u32 storage = func_088A65E8(game, middle);
+    const u32 storage = get_selected_parameter_block(game, middle);
     const u32 value = u16_at(game, storage + field);
     adhoc_new_integer_object(game, address_of(local_0), value);
     const u32 sp_word = local_0;  // lw source, 0(sp) sits in the beq delay slot: always executed

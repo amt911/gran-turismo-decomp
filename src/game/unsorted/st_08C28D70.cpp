@@ -67,7 +67,7 @@ GT_FUNCTION(0x08C2DE90u, Class_08CD48A8_destroy_and_free, Void, (Game &game, Ptr
 
 // Destroys a circular list whose head is a0 (the last node points back at the head): every node but the head is
 // released with 0x08A5BC54(node, 0xC, 4), reading the next node before the call.
-GT_FUNCTION(0x08C2F9A4u, func_08C2F9A4, Void, (Game &game, Ptr<Object_08C2F9A4> head)) {
+GT_FUNCTION(0x08C2F9A4u, free_list_nodes_3, Void, (Game &game, Ptr<Object_08C2F9A4> head)) {
     GT_FRAME(0x10u);
     Ptr<Object_08A9CEFC_end> node = head->f0;
     while (node != head) {
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08C2F9A4u, func_08C2F9A4, Void, (Game &game, Ptr<Object_08C2F9A4> 
 
 // Divides the 64-bit value out[4]:out[0] by d = hi:lo (a3:a2) in steps of 4d, 4d, 2d and d: writes the remainder
 // back to out[0] and out[4] and returns the quotient (v0) and the high word of the remainder (v1).
-GT_FUNCTION(0x08C3029Cu, func_08C3029C, Word, (Game &game, Ptr<Object_08C3029C> out, u32, u32 lo, u32 hi)) {
+GT_FUNCTION(0x08C3029Cu, divide_u64_small_quotient, Word, (Game &game, Ptr<Object_08C3029C> out, u32, u32 lo, u32 hi)) {
     const u64 d = (static_cast<u64>(hi) << 32) | lo;
     const u64 d4 = d << 2;
     const u64 d2 = d << 1;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08C3029Cu, func_08C3029C, Word, (Game &game, Ptr<Object_08C3029C> 
 
 // For count (a1) entries 4 bytes apart starting at address (a0), calls 0x08B88F44(entry, argument a2) for each non-null
 // entry; a zero count returns at once.
-GT_FUNCTION(0x08C30E0Cu, func_08C30E0C, Void, (Game &game, u32 entry, u32 count, Ptr<u32> argument_value)) {
+GT_FUNCTION(0x08C30E0Cu, fill_construct_strings, Void, (Game &game, u32 entry, u32 count, Ptr<u32> argument_value)) {
     GT_FRAME(0x20u);
     if (count == 0u) return;
     u32 index = 0u;
@@ -122,12 +122,12 @@ GT_FUNCTION(0x08C30E0Cu, func_08C30E0C, Void, (Game &game, u32 entry, u32 count,
 
 // Tail jump to 0x08AA195C(self, sign-extended low byte of a1).
 GT_FUNCTION(0x08C31304u, func_08C31304, Void, (Game &game, Ptr<Object_08AA195C> self, u32 value)) {
-    func_08AA195C(game, self, static_cast<u32>(static_cast<s32>(static_cast<s8>(value))));
+    write_int8(game, self, static_cast<u32>(static_cast<s32>(static_cast<s8>(value))));
 }
 
 // Tail jump to 0x08AA19DC(self, sign-extended low halfword of a1).
 GT_FUNCTION(0x08C3131Cu, func_08C3131C, Void, (Game &game, u32 self, u32 value)) {
-    func_08AA19DC(game, self, static_cast<u32>(static_cast<s32>(static_cast<s16>(value))));
+    write_int16_big_endian(game, self, static_cast<u32>(static_cast<s32>(static_cast<s16>(value))));
 }
 
 } // namespace gt::game

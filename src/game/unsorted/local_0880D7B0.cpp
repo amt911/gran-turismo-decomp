@@ -105,47 +105,47 @@ GT_FUNCTION(0x0880D7B0u, mPaintingBooth_take_or_empty, Word, (Game &game, u32 ou
     return convert_string(game, output, input, 0x0880D668u);
 }
 
-GT_FUNCTION(0x08818430u, func_08818430, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08818430u, mCalendar_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CBE1F0, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x0881C2B8u, func_0881C2B8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0881C2B8u, mCarCollection_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CBE450, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x0883903Cu, func_0883903C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0883903Cu, mRaceSpec_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CBDAB8, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x088419A0u, func_088419A0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088419A0u, mReplayInfo_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CBD9A8, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08843AA0u, func_08843AA0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08843AA0u, mRaceBuildParameter_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CBD898, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08844B58u, func_08844B58, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08844B58u, mGadgetCondition_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CBD788, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08847A08u, func_08847A08, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08847A08u, mRaceParameter_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CBD568, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x0884DBE4u, func_0884DBE4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0884DBE4u, mCarDriverParameter_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CBD018, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08854D84u, func_08854D84, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08854D84u, mCarParameter_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CBD238, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08858994u, func_08858994, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08858994u, mCarObject_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CBD128, 0x14u, 0x08A780B0u);
 }
 
-// func_08818430 with other constants:
+// mCalendar_destroy_2 with other constants:
 GT_FUNCTION(0x08869C6Cu, Class_08CBF680_destroy_and_free, Void, (Game &game, Ptr<Object_08869C6C> self)) {
     release_member_then_tail_void(game, self, methods_08CBF680, 0x4u, 0x08B64654u);
 }
@@ -234,11 +234,11 @@ GT_FUNCTION(0x08A0C648u, mButtonPressEvent_take_or_empty, Word, (Game &game, u32
     return convert_string(game, output, input, 0x08A0C4F8u);
 }
 
-GT_FUNCTION(0x08A1B5F0u, func_08A1B5F0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A1B5F0u, mVoucher_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CD0C48, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08A1D5F8u, func_08A1D5F8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A1D5F8u, mSaveDataUtilPSP_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CD0A28, 0x14u, 0x08A780B0u);
 }
 
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08A2A238u, mGameObjectManager_take_or_empty, Word, (Game &game, Pt
     return convert_string(game, output, input, 0x08A2A14Cu);
 }
 
-GT_FUNCTION(0x08A2D4E0u, func_08A2D4E0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A2D4E0u, mPDINetworkUserId_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CBE6A0, 0x14u, 0x08A780B0u);
 }
 
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08A3171Cu, mHttp3_take_or_empty, Word, (Game &game, Ptr<u32> outpu
     return convert_string(game, output, input, 0x08A315FCu);
 }
 
-GT_FUNCTION(0x08A31958u, func_08A31958, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A31958u, mHttp3_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CD14C0, 0x14u, 0x08A780B0u);
 }
 
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08A376D0u, mRecorder_take_or_empty, Word, (Game &game, Ptr<u32> ou
     return convert_string(game, output, input, 0x08A3762Cu);
 }
 
-GT_FUNCTION(0x08A37868u, func_08A37868, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A37868u, mRecorder_destroy_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CD17F0, 0x14u, 0x08A780B0u);
 }
 

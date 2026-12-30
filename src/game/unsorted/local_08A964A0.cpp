@@ -72,11 +72,11 @@ u32 divide_through(Game &game, u32 self, u32 out, u32 arguments, u32 vtable_offs
 
 } // namespace
 
-GT_FUNCTION(0x08A964A0u, func_08A964A0, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+GT_FUNCTION(0x08A964A0u, divide_by_argument, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
     return divide_through(game, self, out, arguments, 0x34u, text_08CB21E8, Field::SignedByte, true, true, 0x08A85B1Cu);
 }
 
-GT_FUNCTION(0x08AB06CCu, func_08AB06CC, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+GT_FUNCTION(0x08AB06CCu, modulo_value_2, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
     return divide_through(game, self, out, arguments, 0x48u, text_08CB3A78, Field::UnsignedHalf, false, false, 0x08A85B1Cu);
 }
 

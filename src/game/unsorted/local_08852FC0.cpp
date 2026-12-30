@@ -57,7 +57,7 @@ GT_FUNCTION(0x08852FC0u, mCarParameter_Gear1st, Word, (Game &game, u32 text, Ptr
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
     gt_core_holder_destroy(game, &handle);
-    const u32 value = Ptr<Object_08852FC0_given_v2>(func_088A65E8(game, container))->f10A;
+    const u32 value = Ptr<Object_08852FC0_given_v2>(get_selected_parameter_block(game, container))->f10A;
     GT_LOCAL(u32, temporary, 0u);
     adhoc_new_integer_object(game, address_of(temporary), value);
     if (text != address_of(temporary)) gt_core_holder_reset(game, text, temporary);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x089CC59Cu, func_089CC59C, Word, (Game &game, Ptr<Object_089CBF70> 
 
 // Calls the member function pointer at `member` on the object mEngineSound_holder_from answers from `source` (it fills a
 // string) and assigns the string to `destination`.
-GT_FUNCTION(0x08C19A58u, func_08C19A58, Word, (Game &game, u32 destination, u32 source, u32, u32, Ptr<Object_08C19A58_4> member)) {
+GT_FUNCTION(0x08C19A58u, assign_member_string_result, Word, (Game &game, u32 destination, u32 source, u32, u32, Ptr<Object_08C19A58_4> member)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, built, 8u);

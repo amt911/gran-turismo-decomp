@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A2B890u, MSystemUtility_getAdHocScanState, Word, (Game &game, u3
 
 // Builds a 0x38-byte block and hands it to 0x08A76AB4 for the object at a0, then registers what that holds with 0x08B86FB0.
 // Returns a0.
-GT_FUNCTION(0x08A2D068u, func_08A2D068, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08A2D068u, register_script_method_2, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, name, 0u);
     Symbol_from_text(game, &name, text_08CAC248);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A2D068u, func_08A2D068, Void, (Game &game, Ptr<u32> self)) {
     // The pointer read here is passed on even when it is null, as the original does.
     const Ptr<Object_08A8220C> object = *self;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08B86FB0(game, pointer_cast<Object_08808D54>(object), text_08CAC260, 0x08A4C9A4u);
+    register_named_method(game, pointer_cast<Object_08808D54>(object), text_08CAC260, 0x08A4C9A4u);
 }
 
 // Destructor of the object at a0: releases its member (+0x14, owner at +0x18), runs 0x08A780B0 and frees the 0x1C bytes.
@@ -106,11 +106,11 @@ GT_FUNCTION(0x08A2D610u, mPDINetworkUserId_register_members, Word, (Game &game, 
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, &g_08CF6F14, 0x08A2DAE8u);
-    func_08B8A004(game, object, table_08CF6F24, 0x08A2D154u);
-    func_08B87108(game, object, text_08CAC2E8, 0x08A2D378u);
-    func_08B87108(game, object, text_08CAC2F4, 0x08A2D434u);
-    return func_08B878E8(game, object, text_08CAC2FC, 0x08A2D840u, 0x08A2D764u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A2DAE8u);
+    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A2D154u);
+    register_native_method(game, object, text_08CAC2E8, 0x08A2D378u);
+    register_native_method(game, object, text_08CAC2F4, 0x08A2D434u);
+    return register_attribute(game, object, text_08CAC2FC, 0x08A2D840u, 0x08A2D764u);
 }
 
 // With at least 2 arguments (a2 = count, a3 = array of objects), passes the values of the first two to 0x08B0997C.
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A2E264u, MPDINetwork_setTimeoutSecond, Void, (Game &game, u32, u
         first = value_of_361(game.rt, game.ctx, object);
         second = value_of_361(game.rt, game.ctx, arguments->f4);
     }
-    func_08B0997C(game, receiver, first, second);
+    set_timeout(game, receiver, first, second);
 }
 
 // Calls 0x08B093C8 with the value of the object at *a3 when the count in a2 is exactly 1, else with 0.
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A2E39Cu, MPDINetwork_finalizeCommunicator, Word, (Game &game, u3
             value = value_of_361(game.rt, game.ctx, *arguments);
         }
     }
-    return func_08B0A79C(game, g_08CF6648, value);
+    return finalize_communicator(game, g_08CF6648, value);
 }
 
 // With arguments (a2 = count, a3 = array of objects), passes the first value to 0x08B092E4; with exactly 2, also the second

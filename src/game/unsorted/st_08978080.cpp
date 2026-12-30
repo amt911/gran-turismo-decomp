@@ -81,7 +81,7 @@ GT_FUNCTION(0x08978080u, MUpdateContext_Sync, Word, (Game &game, u32, s32 count,
 
 // Initialiser of the object in a0: empties its list at +0x18 under the lock at +0x20, sets the default fields, calls
 // virtual +0x194 of the object 0x08977260 answers and two more set-up functions. Returns 1.
-GT_FUNCTION(0x08979B08u, func_08979B08, Word, (Game &game, Ptr<Object_089771F4> self)) {
+GT_FUNCTION(0x08979B08u, mUpdateContext_initialize, Word, (Game &game, Ptr<Object_089771F4> self)) {
     GT_FRAME(0x10u);
     const u32 lock = self + 0x20u;
     const Ptr<Object_089FD5AC> list = address_of(self->f18);
@@ -129,8 +129,8 @@ GT_FUNCTION(0x08979B08u, func_08979B08, Word, (Game &game, Ptr<Object_089771F4> 
 
     const u32 object = func_08977260(game, pointer_cast<Object_08977260>(self));
     call_virtual(game, object, 0x194u, {object});
-    func_0897851C(game, self);
-    func_0897999C(game, self);
+    reset_two_holder_lists(game, self);
+    clear_tick_callbacks(game, self);
     self->f198 = 1u;
     self->f1AC = 0u;
     return 1u;
@@ -138,13 +138,13 @@ GT_FUNCTION(0x08979B08u, func_08979B08, Word, (Game &game, Ptr<Object_089771F4> 
 
 // Direction input (a3 = x, t0 = y) on the record at a1 + a0, for the object in a2: picks one of 4 or 8 sectors, and once the
 // counter at +0x148 reaches 10 creates an object for that sector and hands it to 0x0897783C(a0, holder). Returns 1 then, else 0.
-GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> origin, u32 offset, Ptr<Object_08809BB0_1> asked, s32 input_x, s32 input_y)) {
+GT_FUNCTION(0x0897C460u, push_held_direction_key_event, Word, (Game &game, Ptr<Object_089771F4> origin, u32 offset, Ptr<Object_08809BB0_1> asked, s32 input_x, s32 input_y)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_089AA95C_1, local_8, 8u);
     GT_LOCAL(Object_089AA95C_2, local_C, 0xCu);
-    const Ptr<Object_08968668> record_object = func_089AAC8C(game, asked);
+    const Ptr<Object_08968668> record_object = find_topmost_flagged_element(game, asked);
     if (record_object == 0u) {
         return 0u;
     }
@@ -160,7 +160,7 @@ GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> 
     const s32 sectors = eight_way ? 8 : 4;
     const s32 step = eight_way ? 1 : 2;
     const float step_value = static_cast<float>(step);
-    const float angle = func_08B66FBC(game, unit_y, unit_x);
+    const float angle = compute_arctangent2_checked(game, unit_y, unit_x);
     const float degrees = angle * 180.0f / 3.14159274101257324f;
     const s32 sector = gt::trunc_word((degrees + 180.0f + step_value * 22.5f) / (step_value * 45.0f));
     u32 direction = 0u;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> 
         return 0u;
     }
 
-    func_089AA95C(game, asked, &local_8, &local_C);
+    get_locked_float_pair(game, asked, &local_8, &local_C);
     const float first = float_of(local_8.f0);
     const float second = float_of(local_C.f0);
     const u32 entry = table_08CDE768[direction];
@@ -186,7 +186,7 @@ GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> 
     block->f3C = 0u;
     local_0 = block;
     func_089D5E8C(game, address_of(local_4), address_of(local_0));
-    func_0897783C(game, origin, &local_4);
+    push_event(game, origin, &local_4);
     gt_core_holder_destroy(game, &local_4);
     record->f148 = 0u;
     record->f149 = direction;
@@ -194,7 +194,7 @@ GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> 
 }
 
 // Constructor: base constructor on a0, its own vtable, and a copy of the 3x3 block of words in a1 to +0x14.
-GT_FUNCTION(0x0897D930u, func_0897D930, Word, (Game &game, Ptr<mTransform> self, u32 source)) {
+GT_FUNCTION(0x0897D930u, mTransform_construct_3, Word, (Game &game, Ptr<mTransform> self, u32 source)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CB8E48;
@@ -208,7 +208,7 @@ GT_FUNCTION(0x0897D930u, func_0897D930, Word, (Game &game, Ptr<mTransform> self,
 }
 
 // Under the lock 0x08CF4100, assigns to a0 the string made from the owner a1 and releases the temporary string. Returns a0.
-GT_FUNCTION(0x0897F134u, func_0897F134, Void, (Game &game, u32 self, Ptr<mToolTipFace> owner)) {
+GT_FUNCTION(0x0897F134u, get_text_locked, Void, (Game &game, u32 self, Ptr<mToolTipFace> owner)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, &g_08CF4100);
     String_copy(game, frame.at(4u), owner->f1E4 + 8u);
@@ -223,9 +223,9 @@ GT_FUNCTION(0x0897F134u, func_0897F134, Void, (Game &game, u32 self, Ptr<mToolTi
 }
 
 // Constructor of a0: base constructor 0x089ECAE0, its vtable, an empty string at +0x30 and zero at +0x34.
-GT_FUNCTION(0x08985EE8u, func_08985EE8, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_08985EE8_1> holder)) {
+GT_FUNCTION(0x08985EE8u, Class_08CCE1A8_construct, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_08985EE8_1> holder)) {
     GT_FRAME(0x10u);
-    func_089ECAE0(game, pointer_cast<Object_089EC798>(self), holder);
+    Class_08CCFA30_construct(game, pointer_cast<Object_089EC798>(self), holder);
     self->f0 = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
     self->f30 = &g_08D74FDC;
     self->f34 = 0u;
@@ -247,18 +247,18 @@ GT_FUNCTION(0x08986058u, Class_08CCE1A8_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Hands the member +0x1E0 of a0 (null-checked) to 0x089CC068.
-GT_FUNCTION(0x089893A4u, func_089893A4, Word, (Game &game, Ptr<Object_089893A4> self)) {
+GT_FUNCTION(0x089893A4u, count_text_characters, Word, (Game &game, Ptr<Object_089893A4> self)) {
     u32 member;
     {
         GT_FRAME(0x10u);
         member = self->f1E0;
         if (member == 0u) gt_core_null_object_check(game);
     }
-    return func_089CC068(game, member);
+    return count_locked_string_characters(game, member);
 }
 
 // Assigns a1 to the member at self + 0x100: 0x089641C4 and then the word at +0x10, unless a1 is that member itself.
-GT_FUNCTION(0x089899A8u, func_089899A8, Void, (Game &game, Ptr<Object_089899A8> self, Ptr<Object_089899A8_1> source)) {
+GT_FUNCTION(0x089899A8u, assign_vector_and_word, Void, (Game &game, Ptr<Object_089899A8> self, Ptr<Object_089899A8_1> source)) {
     const Ptr<Object_089899A8_member> member = address_of(self->f100);
     GT_FRAME(0x10u);
     if (source != member) {

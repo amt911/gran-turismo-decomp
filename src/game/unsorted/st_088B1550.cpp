@@ -18,7 +18,7 @@ using namespace structured;
 
 // Hands the two words at record+0 and record+4 to object's virtual 0x30, each with a 4-byte descriptor built from the flag bytes
 // at record+0x14 (bit 0x10 added when record+0xC is 0) and record+0x15. A null object does nothing.
-GT_FUNCTION(0x088B1550u, func_088B1550, Word, (Game &game, Ptr<Object_088B1550> object, Ptr<Object_088B1550_1> record)) {
+GT_FUNCTION(0x088B1550u, send_two_flag_messages, Word, (Game &game, Ptr<Object_088B1550> object, Ptr<Object_088B1550_1> record)) {
     GT_FRAME(0x40u);
     const u32 first = frame.at(0u);
     const u32 second = frame.at(0xCu);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x088B1550u, func_088B1550, Word, (Game &game, Ptr<Object_088B1550> 
 }
 
 // Maps a kind to a class: 2 gives 2, 1 and 3 give 1, anything else 0.
-GT_FUNCTION(0x088B16A4u, func_088B16A4, Word, (Game &, u32 kind)) {
+GT_FUNCTION(0x088B16A4u, get_class_of_kind, Word, (Game &, u32 kind)) {
     u32 result = 0u;
     switch (kind) {
     case 2u:
@@ -67,7 +67,7 @@ GT_FUNCTION(0x088B18C0u, func_088B18C0, Word, (Game &game, Ptr<Object_088B16E0> 
 }
 
 // Asks other (virtual 0x24) for a record and passes its word +0x20, object+4 and 0x4000 on to 0x08AF1DE0.
-GT_FUNCTION(0x088B18D8u, func_088B18D8, Void, (Game &game, u32 object, u32 other)) {
+GT_FUNCTION(0x088B18D8u, forward_record_word, Void, (Game &game, u32 object, u32 other)) {
     if (other == 0u) return;
     u32 record;
     {
@@ -157,7 +157,7 @@ GT_FUNCTION(0x088B1C94u, func_088B1C94, Word, (Game &game, Ptr<Object_088B1C94> 
 
 // When the byte at object+0x328 is set: builds the 48-bit random state from the seed at +0x2FC (srand48 layout, times the 64-bit
 // factor at +0x300 when it is not 0) into +0x308, then resets +0x310 and runs 0x08BB0C98 over the range at +0x2E4..+0x2EC.
-GT_FUNCTION(0x088B2238u, func_088B2238, Word, (Game &game, Ptr<Object_088B16E0> object)) {
+GT_FUNCTION(0x088B2238u, reseed_and_reset_items, Word, (Game &game, Ptr<Object_088B16E0> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB0C98_2, local_0, 0u);
     const u32 armed = u8_at(game, object + 0x328u);
@@ -172,27 +172,27 @@ GT_FUNCTION(0x088B2238u, func_088B2238, Word, (Game &game, Ptr<Object_088B16E0> 
     u32 high = upper;
     put8(game, object + 0x329u, 2u);
     if ((factor_low | factor_high) != 0u) {
-        const u64 product = func_08B708C4(game, low, upper, factor_low, factor_high);
+        const u64 product = modulo_unsigned_int64(game, low, upper, factor_low, factor_high);
         low = static_cast<u32>(product);
         high = static_cast<u32>(product >> 32);
     }
     object->f308 = low;
     object->f30C = high;
-    func_088B4080(game, address_of(object->f310), 1u);
+    reset_buffer_if_dirty(game, address_of(object->f310), 1u);
     const Ptr<Object_08BB0C98_1> end = object->f2EC;
     const Ptr<Object_08BB0C98_1> begin = object->f2E4.f0;
     local_0.f0 = 0x088B4938u;
     local_0.f4 = 0u;
-    return static_cast<u32>(func_08BB0C98(game, address_of(begin->f0[0u]), end, &local_0));
+    return static_cast<u32>(call_method_on_each_2(game, address_of(begin->f0[0u]), end, &local_0));
 }
 
 // 0x088B3C40 with (1, 0xFFFF).
 GT_FUNCTION(0x088B3D14u, func_088B3D14, Word, (Game &game)) {
-    return func_088B3C40(game, 1u, 0xFFFFu);
+    return init_global_list_once(game, 1u, 0xFFFFu);
 }
 
 // Forwards to virtual 0x20 of the member object at +0x38, with (member, object+4, value, object).
-GT_FUNCTION(0x088B43A8u, func_088B43A8, Word, (Game &game, Ptr<Object_088B4398> object, u32 value)) {
+GT_FUNCTION(0x088B43A8u, Class_08CC31B8_forward_value_to_member, Word, (Game &game, Ptr<Object_088B4398> object, u32 value)) {
     const Ptr<Object_088B43A8_member> member = object->f38;
     const Ptr<Object_088B43A8_table> table = member->f0;
     const u32 target = table->f20;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x088B43A8u, func_088B43A8, Word, (Game &game, Ptr<Object_088B4398> 
 }
 
 // Forwards to virtual 0x1C of the member object at +0x38, with (member, object+4, value, object).
-GT_FUNCTION(0x088B43C8u, func_088B43C8, Word, (Game &game, Ptr<Object_088B4398> object, u32 value)) {
+GT_FUNCTION(0x088B43C8u, Class_08CC31B8_forward_value_to_member_alternate, Word, (Game &game, Ptr<Object_088B4398> object, u32 value)) {
     const Ptr<Object_088B43A8_member> member = object->f38;
     const Ptr<Object_088B43A8_table> table = member->f0;
     const u32 target = table->f1C;
@@ -219,7 +219,7 @@ GT_FUNCTION(0x088B5528u, func_088B5528, Word, (Game &game)) {
 
 // Entry for a record {row, count}: rows of 72 bytes start at table+0xA4 and entry count-1 (8 bytes each) is returned; a count
 // of 0 takes the row's word +0x40. Row 0xFF gives table+0x88, or table+0x90 when the record's halfword is 0x1FF.
-GT_FUNCTION(0x088B66E8u, func_088B66E8, Word, (Game &game, Ptr<Object_088B5DA4> table, Ptr<Object_088B66E8_1> record)) {
+GT_FUNCTION(0x088B66E8u, get_preceding_row_entry, Word, (Game &game, Ptr<Object_088B5DA4> table, Ptr<Object_088B66E8_1> record)) {
     const u32 row_index = u8_at(game, record);
     if (row_index == 0xFFu) {
         return record->f0 != 0x1FFu ? table + 0x88u : table + 0x90u;

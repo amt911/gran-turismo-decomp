@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A93B7Cu, hByteStream_take_or_empty, Void, (Game &game, u32 map, 
     map_insert(game, map, holder, 0x08A93690u);
 }
 
-GT_FUNCTION(0x08B854DCu, func_08B854DC, Word, (Game &game, Ptr<Object_08B854DC> self, u32 value, u32 offset)) {
+GT_FUNCTION(0x08B854DCu, assign_substring, Word, (Game &game, Ptr<Object_08B854DC> self, u32 value, u32 offset)) {
     return string_assign(game, self, value, offset, 0x08B8543Cu, &g_08CB7430);
 }
 
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08B94288u, func_08B94288, Word, (Game &game, Ptr<Object_08B854DC> 
     return string_assign(game, self, value, offset, 0x08B93B20u, &g_08CBF760);
 }
 
-GT_FUNCTION(0x08C3253Cu, func_08C3253C, Word, (Game &game, Ptr<Object_08C313F4>, u32 argument_value, Ptr<Object_08C3253C_2> holder)) {
+GT_FUNCTION(0x08C3253Cu, Class_08CD5448_erase_keyed_entry, Word, (Game &game, Ptr<Object_08C313F4>, u32 argument_value, Ptr<Object_08C3253C_2> holder)) {
     return map_erase(game, argument_value, holder, 0x08C31954u, 0x08C3150Cu);
 }
 

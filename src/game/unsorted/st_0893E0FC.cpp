@@ -41,7 +41,7 @@ using namespace st_0893E0FC;
 
 // One step of the body motion of a car (argument 0; constants at car+8, state at car+0xC): the wheels' load changes, the pitch and roll
 // rates from springs and dampers, the body angles and orientation, then the heave velocity and, with per-wheel loads, the wheels' +0x54.
-GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, Ptr<Car> car)) {
+GT_FUNCTION(0x0893E0FCu, update_body_motion, Void, (Game &game, Ptr<Car> car)) {
     GT_FRAME(0x90u);
     constexpr Ptr<Object_0893E0FC_settings> settings = pointer_cast<Object_0893E0FC_settings>(&g_08CDE508);
     const u32 force = frame.at(0x00u);      // three floats
@@ -49,7 +49,7 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, Ptr<Car> car)) {
     const u32 vector = frame.at(0x1Cu);     // the two axle sums, later a push axis
     const u32 loads_flag = frame.at(0x30u);
     const auto store = [&](Ptr<float> address, float value) { *address = value; };
-    const auto wheel_of = [&](u32 index) { return func_08955300(game, car, index); };
+    const auto wheel_of = [&](u32 index) { return get_indexed_state_member(game, car, index); };
     // +0xE0 of the wheel, dropped when the wheel's +0x54 is zero; the original asks for the wheel twice.
     const auto damper_of = [&](u32 index) {
         const Ptr<Object_0893E0FC_first> first = wheel_of(index);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, Ptr<Car> car)) {
     float pitch_sum = 0.0f;
     for (u32 index = 0u; index < 4u; ++index) {
         const Ptr<Object_0893E0FC_wheel> wheel = wheel_of(index);
-        const Ptr<Object_0893E0FC_contact> contact = func_089554A8(game, car, index);
+        const Ptr<Object_0893E0FC_contact> contact = get_indexed_member(game, car, index);
         const float change = mul_first_r3212(sub_r3212(mul_second_r3212(contact->f4, add_first_r3212(wheel->f88, wheel->f8C)),
             wheel->f48), axles->f270.fA8[index >> 1]);
         pitch_sum = add_second_r3212(pitch_sum, mul_first_r3212(change, axles->f160[index >> 1]));
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, Ptr<Car> car)) {
         }
         const float moment = sub_r3212(mul_first_r3212(float_at(game, vector), state->f150), mul_first_r3212(float_at(game, vector + 4u), state->f154));
         float pitch = add_second_r3212(constants->f6F0, mul_second_r3212(dt, add_first_r3212(moment, pitch_sum)));
-        if (constants->f3 == 4) pitch = func_08959AC0(game, car, pitch);
+        if (constants->f3 == 4) pitch = ease_pitch_input(game, car, pitch);
         const float pitch_limit = float_of(0x3FC90FDBu);
         if (pitch_limit < pitch) {
             pitch = pitch_limit;
@@ -142,11 +142,11 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, Ptr<Car> car)) {
         } else if (roll < -roll_limit) {
             roll = -roll_limit;
         }
-        if (body->f3 == 4) roll = func_08959B0C(game, car, roll);
+        if (body->f3 == 4) roll = ease_roll_input(game, car, roll);
         store(address_of(body->roll_rate), roll);
     }
 
-    func_08946598(game, car);
+    update_euler_angle_rates(game, car);
     const float pitched = add_first_r3212(constants->euler[0u], mul_first_r3212(dt, constants->f6E4));
     const float rolled = add_first_r3212(constants->euler[1u], mul_first_r3212(dt, constants->f6E8));
     store(address_of(constants->euler[0u]), pitched);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, Ptr<Car> car)) {
         }
     }
     const Ptr<Object_0893C3E4_2> up = constants + 0x34u;
-    func_0893C3E4(game, address_of(constants->forward), address_of(constants->right), up, address_of(constants->euler[0u]), address_of(constants->euler[1u]), address_of(constants->euler[2u]));
+    compute_rotation_axes(game, address_of(constants->forward), address_of(constants->right), up, address_of(constants->euler[0u]), address_of(constants->euler[1u]), address_of(constants->euler[2u]));
 
     const u32 extra_lift = settings->f186;
     const u32 push_mode = settings->f160;
@@ -257,7 +257,7 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, Ptr<Car> car)) {
         store(constants + 0x6CCu + offset, speed);
     }
     if (constants->f3 == 4) {
-        store(address_of(constants->velocity.f0[2u]), func_089599F0(game, car, constants->velocity.f0[2u]));
+        store(address_of(constants->velocity.f0[2u]), reduce_by_velocity_projection(game, car, constants->velocity.f0[2u]));
     }
     store(address_of(constants->f6BC), vertical);
 

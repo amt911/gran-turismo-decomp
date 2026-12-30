@@ -12,7 +12,7 @@ using namespace structured;
 
 // Inverts the 4x4 matrix `m`, given row by row; the second half of it is on the caller's stack. The 16 inverse entries go to
 // the eight `out` pointers and to the eight pointers on the stack. Returns nothing; a determinant of 0 leaves the outputs untouched.
-GT_FUNCTION(0x08B50EFCu, func_08B50EFC, Void, (Game &game, Ptr<float> out_00, Ptr<float> out_01, Ptr<float> out_02, Ptr<float> out_03, Ptr<float> out_10, Ptr<float> out_11, Ptr<float> out_12, Ptr<float> out_13, float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13)) {
+GT_FUNCTION(0x08B50EFCu, invert_4x4_matrix, Void, (Game &game, Ptr<float> out_00, Ptr<float> out_01, Ptr<float> out_02, Ptr<float> out_03, Ptr<float> out_10, Ptr<float> out_11, Ptr<float> out_12, Ptr<float> out_13, float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13)) {
     Frame frame(game, 0x80u);
     const float m20 = float_at(game, frame.at(0xA0u));
     const float m21 = float_at(game, frame.at(0xA4u));

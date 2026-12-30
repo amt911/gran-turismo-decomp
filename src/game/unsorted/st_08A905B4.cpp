@@ -43,7 +43,7 @@ using namespace st_08A905B4;
 
 // Walks the owner's table (owner at self+0x30, table at owner+0x1C) downward from entry `steps`: stops at the first node whose
 // key (+4) >> 8 is not 0, or after `steps` steps, and returns that value.
-GT_FUNCTION(0x08A905B4u, func_08A905B4, Word, (Game &game, Ptr<Object_08A905B4> self, u32 steps)) {
+GT_FUNCTION(0x08A905B4u, find_nonzero_key_backward, Word, (Game &game, Ptr<Object_08A905B4> self, u32 steps)) {
     GT_FRAME(0x20u);
     u32 offset = steps * 4u;
     u32 count = 0u;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A907C0u, hCode_fill_class, Word, (Game &game)) {
 }
 
 // Assigns the pointer held at self+0x14 to the holder `destination`, unless that is the same holder.
-GT_FUNCTION(0x08A91914u, func_08A91914, Word, (Game &game, Ptr<Object_08A91914> self, u32 destination)) {
+GT_FUNCTION(0x08A91914u, Class_08CD43D8_copy_held_pointer_to, Word, (Game &game, Ptr<Object_08A91914> self, u32 destination)) {
     const Ptr<u32> source = address_of(self->f14);
     if (source != destination) return gt_core_holder_reset(game, destination, *source);
     return source;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A94448u, hByteStream_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A94758u, func_08A94758, Word, (Game &game, Ptr<Object_08A94758> self, Ptr<Object_08A5D888_1> other)) {
     GT_FRAME(0x10u);
     if (self != other) {
-        func_08A781D4(game, pointer_cast<Object_08A5B8B0>(self), other);
+        assign_tree(game, pointer_cast<Object_08A5B8B0>(self), other);
         const Ptr<Object_0880D054_2> old_data = self->f14;
         if (old_data != 0u) gt_libc_free(game, old_data);
         const u32 size = word(game, other + 0x1Cu);

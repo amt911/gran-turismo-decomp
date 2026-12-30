@@ -34,20 +34,20 @@ GT_FUNCTION(0x08962980u, func_08962980, Word, (Game &game, Ptr<Object_08962980> 
     return call_address(game, destroy, {block}).v0;
 }
 
-// When the word at object+0x34 is set, calls func_08B05B1C on the object `count` times (count = word at object+0x40),
-// then ends in func_08B058A0(object, other, scale).
-GT_FUNCTION(0x08B05D24u, func_08B05D24, Void, (Game &game, Ptr<Object_089AFA10_2> object, Ptr<Object_08AFD994_1> other, float scale)) {
+// When the word at object+0x34 is set, calls solve_constraint_impulses on the object `count` times (count = word at object+0x40),
+// then ends in apply_impulses_and_store_values(object, other, scale).
+GT_FUNCTION(0x08B05D24u, solve_and_apply_constraints, Void, (Game &game, Ptr<Object_089AFA10_2> object, Ptr<Object_08AFD994_1> other, float scale)) {
     GT_FRAME(0x20u);
     if (object->f34 == 0u) return;
     if (signed_of(object->f40) > 0) {
         s32 done = 0;
         do {
-            func_08B05B1C(game, object);
+            solve_constraint_impulses(game, object);
             done += 1;
         } while (done < signed_of(object->f40));
     }
     frame.close();
-    func_08B058A0(game, object, other, scale);
+    apply_impulses_and_store_values(game, object, other, scale);
 }
 
 // Finds the node of the tree whose signed key (word at node+0x10) equals the word at key_address; returns the end node

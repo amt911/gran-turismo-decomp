@@ -42,7 +42,7 @@ GT_FUNCTION(0x08882DC0u, Class_08CC1460_destroy, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_088737EC> first = self->fC;
     const Ptr<Object_0886AF24> second = self->f8;
     self->f0 = methods_08CC1460;
-    func_08882854(game, first, second);
+    release_block_and_handle(game, first, second);
     const Ptr<Object_08882928_helper> object = self->f10;
     if (object != 0u) {
         call_virtual(game, object, 0u, {object, self->fC});
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08882DC0u, Class_08CC1460_destroy, Word, (Game &game, Ptr<Object_0
 // Builds a 0x13 record in the frame with a 64-bit tick count (low, high) and the millisecond duration (milliseconds /
 // 1000.0f), passes it to 0x088D9C70(self+4, low, high, milliseconds, extra), converts the ticks to seconds through
 // 0x08B6EF68 (halving first when 0x08B6EE4C says they are not positive) and posts it to 0x088936A4(word(self+0x18)).
-GT_FUNCTION(0x0888B980u, func_0888B980, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 low, u32 high, s32 milliseconds, u32 extra)) {
+GT_FUNCTION(0x0888B980u, Class_08CC1B78_post_message_nineteen, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 low, u32 high, s32 milliseconds, u32 extra)) {
     GT_FRAME(0xB0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xA0u}, {17u, 0xA4u}, {18u, 0xA8u}, {31u, 0xACu}});
     const float length = static_cast<float>(milliseconds) / 1000.0f;
@@ -66,27 +66,27 @@ GT_FUNCTION(0x0888B980u, func_0888B980, Word, (Game &game, Ptr<Object_0888B1F8> 
     put(game, frame.at(8u), low);
     put(game, frame.at(0u), 0x13u);
     put_float(game, frame.at(0x14u), length);
-    const u64 count = func_088D9C70(game, source);
+    const u64 count = get_time_milliseconds(game, source);
     float ticks;
-    if (static_cast<s32>(func_08B6EE4C(game, static_cast<u32>(count), static_cast<u32>(count >> 32), 0u, 0u)) > 0) {
-        ticks = func_08B6EF68(game, static_cast<u32>(count), static_cast<u32>(count >> 32));
+    if (static_cast<s32>(compare_signed_int64(game, static_cast<u32>(count), static_cast<u32>(count >> 32), 0u, 0u)) > 0) {
+        ticks = convert_int64_to_float(game, static_cast<u32>(count), static_cast<u32>(count >> 32));
     } else {
         // Unsigned 64-bit to float: convert half (keeping the low bit for rounding) and double it.
         const u32 shifted = static_cast<u32>(count) >> 1 | static_cast<u32>(count >> 32) << 31;
         const u32 half_high = static_cast<u32>(count >> 32) >> 1;
         const u32 low_bit = static_cast<u32>(count) & 1u;
-        const float half = func_08B6EF68(game, low_bit | shifted, half_high);
+        const float half = convert_int64_to_float(game, low_bit | shifted, half_high);
         ticks = half + half;
     }
     const float seconds = ticks / 1000.0f;
     const Ptr<Object_08865F04_4> sink = self->f18;
     put_float(game, frame.at(0x18u), seconds);
-    return func_088936A4(game, pointer_cast<Object_088936A4>(sink), frame.at(0u));
+    return invoke_object_callback(game, pointer_cast<Object_088936A4>(sink), frame.at(0u));
 }
 
 // Per-frame pass over the list self[0x58][0x10] (a0 = self, flag_word = flag byte): virtual 0xA8 of self[0xB04] fills four 0x10-byte entries;
 // when some entry's first float is above 0, links a stack record into self[0xB88][0x68] and draws each element whose entry is lit.
-GT_FUNCTION(0x0889B810u, func_0889B810, Void, (Game &game, Ptr<Object_0889B810> self, u32 flag_word)) {
+GT_FUNCTION(0x0889B810u, draw_lit_list_elements, Void, (Game &game, Ptr<Object_0889B810> self, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0xA0u);
     const Ptr<Object_0889B810_holder> holder = self->f58;
@@ -128,9 +128,9 @@ GT_FUNCTION(0x0889B810u, func_0889B810, Void, (Game &game, Ptr<Object_0889B810> 
         const Ptr<Object_0889B810_element> element = list->f3C + offset;
         render::push_matrix(game);
         render::translate(game, element->f0, element->f4, element->f8);
-        const float raw = func_08B66D54(game, element->f10);
+        const float raw = compute_arccosine_checked(game, element->f10);
         const float angle = psp_mul(raw, 180.0f) / float_of(0x40490FDBu) - 90.0f;
-        const float other = func_08B66FBC(game, element->fC, element->f14);
+        const float other = compute_arctangent2_checked(game, element->fC, element->f14);
         render::rotate_y(game, psp_mul(other, 180.0f) / float_of(0x40490FDBu));
         float scale;
         if (word(game, frame.at(0x50u)) == 0u) {
@@ -145,7 +145,7 @@ GT_FUNCTION(0x0889B810u, func_0889B810, Void, (Game &game, Ptr<Object_0889B810> 
         put_float(game, record + 8u, height);
         owner->f1C = height;
         render::disable(game, 0x6Du);
-        func_08AFA170(game, self->fB88, flag_slot->fB8C, 0u, 0u);
+        run_one_or_all_track_entries(game, self->fB88, flag_slot->fB8C, 0u, 0u);
         render::enable(game, 0x6Du);
         render::pop_matrix(game);
         count = list->f38;

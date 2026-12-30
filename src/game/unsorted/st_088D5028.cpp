@@ -50,7 +50,7 @@ using namespace st_088D5028;
 
 // (self) -> float: 0 unless self->+0x14 is set and the byte at self+0x1E is non-zero; then 0x088FE518(inner), and when
 // that is non-zero its result is tail-called into 0x088FB028 (otherwise 0 in f0 and v0).
-GT_FUNCTION(0x088DA460u, func_088DA460, Float, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DA460u, get_course_length, Float, (Game &game, Ptr<Object_08865F04_2> self)) {
     const Ptr<Object_088CEF14_4> inner = word(game, self + 0x14u);
     if (inner == 0u) return 0.0f;
     if (u8_at(game, self + 0x1Eu) == 0u) {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x088DA460u, func_088DA460, Float, (Game &game, Ptr<Object_08865F04_
     if (object == 0u) {
         return 0.0f;
     }
-    return func_088FB028(game, object);
+    return get_first_header_float(game, object);
 }
 
 } // namespace gt::game

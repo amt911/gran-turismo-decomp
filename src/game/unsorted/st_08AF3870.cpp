@@ -52,10 +52,10 @@ using namespace st_08AF3870;
 
 // Fills the result (a0): 0x08AF56D8(sp, source + 0x40, offsets + 0xC, source[+0xC]) gives four floats copied to
 // +0..+0xC; the three floats at offsets go to +0x10..+0x18 and the byte at +0x1C is cleared.
-GT_FUNCTION(0x08AF5CE4u, func_08AF5CE4, Void, (Game &game, Ptr<Object_08AF5CE4> result, Ptr<Object_08AF5CE4_1> source, Ptr<Object_08AF5CE4_2> offsets)) {
+GT_FUNCTION(0x08AF5CE4u, build_rotation_and_offset, Void, (Game &game, Ptr<Object_08AF5CE4> result, Ptr<Object_08AF5CE4_1> source, Ptr<Object_08AF5CE4_2> offsets)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local_0, 0u);
-    func_08AF56D8(game, &local_0, address_of(source->f40), address_of(offsets->fC), source->fC);
+    rotate_vector_by_order(game, &local_0, address_of(source->f40), address_of(offsets->fC), source->fC);
     const float w = local_0.x;
     const float x = local_0.y;
     const float y = local_0.z;

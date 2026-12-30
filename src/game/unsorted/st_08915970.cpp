@@ -28,16 +28,16 @@ using namespace st_08915970;
 
 // Runs 0x089164E8(object, object + 0x60, float at object + 0x18), then copies object + 0x18 into object + 0xA0; returns
 // that float in f0.
-GT_FUNCTION(0x089167B4u, func_089167B4, Void, (Game &game, Ptr<Object_089164E8> self)) {
+GT_FUNCTION(0x089167B4u, rebuild_oriented_quads, Void, (Game &game, Ptr<Object_089164E8> self)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    func_089164E8(game, self, address_of(self->f60), self->f18);
+    build_oriented_quads(game, self, address_of(self->f60), self->f18);
     const float value = self->f18;
     self->fA0 = value;
 }
 
 // Returns 0.0f; when the holder's object (word at self + 4) is set, tail-calls its virtual at vtable + 0x48 with the object.
-GT_FUNCTION(0x0891768Cu, func_0891768C, Float, (Game &game, Ptr<Object_0886CBE8_1> self)) {
+GT_FUNCTION(0x0891768Cu, Class_08CC58A8_get_inner_float_or_zero, Float, (Game &game, Ptr<Object_0886CBE8_1> self)) {
     const Ptr<Object_089175C0_inner> object = bits(self->f4);
     if (object == 0u) return 0.0f;
     float_before(game, 0.0f);
@@ -46,7 +46,7 @@ GT_FUNCTION(0x0891768Cu, func_0891768C, Float, (Game &game, Ptr<Object_0886CBE8_
 
 // Fills the three floats at a0 from the holder's object (word at a1 + 4) through its virtual at vtable + 0x58, which
 // writes them to the stack buffer passed as a1 (a2 forwarded); zeroes them when there is no object. Returns a0.
-GT_FUNCTION(0x089176ECu, func_089176EC, Word, (Game &game, Ptr<Object_0886CBE8_1> destination, Ptr<Object_089176EC_1> holder)) {
+GT_FUNCTION(0x089176ECu, Class_08CC58A8_get_inner_vector_or_zero, Word, (Game &game, Ptr<Object_0886CBE8_1> destination, Ptr<Object_089176EC_1> holder)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 object = holder->f4;
@@ -67,10 +67,10 @@ GT_FUNCTION(0x089176ECu, func_089176EC, Word, (Game &game, Ptr<Object_0886CBE8_1
 }
 
 // Calls 0x08928194(a0, word at a1 + a2 * 4 + 8); returns a0.
-GT_FUNCTION(0x08917F78u, func_08917F78, Void, (Game &game, Ptr<Object_08917F78> self, Ptr<Object_08917F78_1> table, u32 index)) {
+GT_FUNCTION(0x08917F78u, get_indexed_three_floats, Void, (Game &game, Ptr<Object_08917F78> self, Ptr<Object_08917F78_1> table, u32 index)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    func_08928194(game, self, table->f8[index]);
+    get_three_floats(game, self, table->f8[index]);
 }
 
 // Tears the object at a0 down: vtable 0x08CC58E0, and when the sub-object at +8 is set, resets its vtables and slots and
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08918B48u, func_08918B48, Word, (Game &game, Ptr<Object_08918B40> 
 
 // Calls 0x08926384(part, 0.0f) on the object's parts at +0x20C, +0x268, +0x2C4, +0x2F0, +0x31C, +0x348 and +0x374, then
 // tail-calls it, with 0.0f too, on the part at +0x3A0.
-GT_FUNCTION(0x08918BB8u, func_08918BB8, Void, (Game &game, Ptr<Object_08918B40> object)) {
+GT_FUNCTION(0x08918BB8u, reset_eight_filters, Void, (Game &game, Ptr<Object_08918B40> object)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
@@ -190,10 +190,10 @@ GT_FUNCTION(0x08918BB8u, func_08918BB8, Void, (Game &game, Ptr<Object_08918B40> 
 }
 
 // Calls 0x08918C84(object, word at +0x1FC, float at +0x40C), then adds 1.0f to the float at +0x40C; returns it in f0.
-GT_FUNCTION(0x08918F70u, func_08918F70, Float, (Game &game, Ptr<Object_08918F70> self)) {
+GT_FUNCTION(0x08918F70u, find_entry_and_advance_position, Float, (Game &game, Ptr<Object_08918F70> self)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    func_08918C84(game, self, self->f1FC, self->f40C);
+    find_entry_containing_position(game, self, self->f1FC, self->f40C);
     const float step = self->f40C + 1.0f;
     self->f40C = step;
     return step;

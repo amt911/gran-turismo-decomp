@@ -26,9 +26,9 @@ using namespace structured;
 
 // Copy-constructs the map `self` from `source`: base init, vtable and +0xC, then (when source has a header node) a new
 // 0x240-byte header node with a copy of the tree under source's root and its leftmost / rightmost links and +0x14.
-GT_FUNCTION(0x08A782D8u, func_08A782D8, Void, (Game &game, Ptr<Object_0881C378> self, Ptr<Object_08A5D7F0_1> source)) {
+GT_FUNCTION(0x08A782D8u, hObject_construct_2, Void, (Game &game, Ptr<Object_0881C378> self, Ptr<Object_08A5D7F0_1> source)) {
     GT_FRAME(0x10u);
-    func_08A5B860(game, self);
+    Class_08CD2318_construct_3(game, self);
     self->f10 = 0u;
     const Ptr<Object_089BA6E8_2> field_c = source->fC;
     const Ptr<Object_08A782D8_header> source_header = source->f10;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08A782D8u, func_08A782D8, Void, (Game &game, Ptr<Object_0881C378> 
     node->f4.f8 = pointer_cast<Object_08B93AE8_result>(links);
     node->f4.fC = pointer_cast<Object_08B93AE8_result>(links);
     if (subtree != 0u) {
-        const Ptr<Object_08B5F174> copy = func_08C2605C(game, node, subtree, links);
+        const Ptr<Object_08B5F174> copy = clone_subtree(game, node, subtree, links);
         node->f4.f4 = copy;
         Ptr<Object_08B5F174> left = copy;
         for (Ptr<Object_08B5F174> next = left->f8.f0; next != 0u; next = left->f8.f0) left = next;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A782D8u, func_08A782D8, Void, (Game &game, Ptr<Object_0881C378> 
 
 // Subtracts the 64-bit value the object *ptr's vtable +0x40 returns from self[0x1C]:self[0x18], writes the difference into
 // the holder `out` through 0x08A83160 (and the frame temporary), then drops the temporary.
-GT_FUNCTION(0x08A83474u, func_08A83474, Word, (Game &game, Ptr<Object_08A83474> self, u32 out, u32, Ptr<Object_08A83474_3> ptr)) {
+GT_FUNCTION(0x08A83474u, subtract_long, Word, (Game &game, Ptr<Object_08A83474> self, u32 out, u32, Ptr<Object_08A83474_3> ptr)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 object = ptr->f0;
@@ -74,14 +74,14 @@ GT_FUNCTION(0x08A83474u, func_08A83474, Word, (Game &game, Ptr<Object_08A83474> 
     const u32 diff_lo = low - result_lo;
     const u32 borrow = low < diff_lo ? 1u : 0u;
     const u32 diff_hi = high - result_hi - borrow;
-    func_08A83160(game, &local_0, out, diff_lo, diff_hi);
+    new_long_holder_from_words(game, &local_0, out, diff_lo, diff_hi);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
 
 // ORs the 64-bit value of *ptr's vtable +0x50 with self[0x1C]:self[0x18], passes the two words to 0x08A83160 over the
 // frame temporary, then resets the holder `out` and drops the temporary.
-GT_FUNCTION(0x08A83F28u, func_08A83F28, Word, (Game &game, Ptr<Object_08A83F28> self, u32 out, u32, Ptr<Object_08A83F28_3> ptr)) {
+GT_FUNCTION(0x08A83F28u, bitwise_or_long, Word, (Game &game, Ptr<Object_08A83F28> self, u32 out, u32, Ptr<Object_08A83F28_3> ptr)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 object = ptr->f0;
@@ -91,14 +91,14 @@ GT_FUNCTION(0x08A83F28u, func_08A83F28, Word, (Game &game, Ptr<Object_08A83F28> 
     const GuestResult both = call_virtual(game, object, 0x50u, {object});
     const u32 result_lo = both.v0;
     const u32 result_hi = both.v1;
-    func_08A83160(game, &local_0, out, low_mask | result_lo, high_mask | result_hi);
+    new_long_holder_from_words(game, &local_0, out, low_mask | result_lo, high_mask | result_hi);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
 
 // Pops the last element of the array at self+0x14 (end pointer at self+0x18): unless that slot is the one at self+0x20,
 // the latter is reset to the popped value; the end pointer steps back and the popped slot is destroyed by tail call.
-GT_FUNCTION(0x08A8C174u, func_08A8C174, Void, (Game &game, Ptr<Object_08A192D4_1> self)) {
+GT_FUNCTION(0x08A8C174u, pop_back_2, Void, (Game &game, Ptr<Object_08A192D4_1> self)) {
     const Ptr<Object_08AAE4E4_1> member = address_of(self->f14);
     const Ptr<Object_08A8D308_2> current = address_of(self->f20);
     Ptr<u32> end = 0u;

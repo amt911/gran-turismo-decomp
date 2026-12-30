@@ -22,7 +22,7 @@ using namespace structured;
 
 // istream::getline: reads into `buffer` (a1) at most `size` (a2) bytes until `delimiter` (adjusted), end of file or a full
 // buffer, then terminates the string, sets the stream's flags through 0x08C54CFC and returns the stream (a0).
-GT_FUNCTION(0x08B5FB4Cu, func_08B5FB4C, Word, (Game &game, Ptr<Object_08B5FB4C> self, Ptr<u8> buffer_first, s32 size, u32 adjusted)) {
+GT_FUNCTION(0x08B5FB4Cu, get_line, Word, (Game &game, Ptr<Object_08B5FB4C> self, Ptr<u8> buffer_first, s32 size, u32 adjusted)) {
     const u32 delimiter = adjusted & 0xFFu;
     const u32 delimiter_arg = static_cast<u32>(static_cast<s32>(static_cast<s8>(adjusted)));
     GT_FRAME(0x30u);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B5FB4Cu, func_08B5FB4C, Word, (Game &game, Ptr<Object_08B5FB4C> 
                     }
                     continue;
                 }
-                const u32 found = func_08B79998(game, address_of(gptr->f0), delimiter_arg, take);
+                const u32 found = find_byte_in_memory(game, address_of(gptr->f0), delimiter_arg, take);
                 u32 copied = take;
                 if (found != 0u) copied = found - streambuf->f8;
                 gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(buffer), address_of(streambuf->f8->f0), copied);
@@ -141,12 +141,12 @@ GT_FUNCTION(0x08B5FB4Cu, func_08B5FB4C, Word, (Game &game, Ptr<Object_08B5FB4C> 
 
 // Tail call to 0x08B7E820, without the first argument.
 GT_FUNCTION(0x08B60890u, func_08B60890, Word, (Game &game, u32, Ptr<u8> destination, Ptr<u8> source, u32 room)) {
-    return func_08B7E820(game, destination, source, room);
+    return copy_string_bounded_2(game, destination, source, room);
 }
 
 // Size of the stream (a0) according to the mode word read by 0x08B7E884: when that call succeeds and the mode is
 // 0x8000, the distance 0x08B7E88C reports is subtracted from the stream size; otherwise 0.
-GT_FUNCTION(0x08B61A08u, func_08B61A08, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B61A08u, get_remaining_file_size, Word, (Game &game, u32 self)) {
     GT_FRAME(0x50u);
     const u32 handle = func_08B61664(game, self);
     const u32 failed = func_08B7E884(game, handle, frame.at(0u));
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08B61A08u, func_08B61A08, Word, (Game &game, u32 self)) {
 
 // Starts the library once (through platform::cpu_suspend_intr and the counter byte at 0x08D721B1, polling platform::delay_thread until the flag
 // at 0x08D721B0 is set), clamps the signed word at 0x08CE0E04 to 0, and returns 0x08CE0000.
-GT_FUNCTION(0x08B62038u, func_08B62038, Word, (Game &game)) {
+GT_FUNCTION(0x08B62038u, initialize_library_once, Word, (Game &game)) {
     GT_FRAME(0x10u);
     if (g_08D721B0 == 0) {
         const u32 handle = platform::cpu_suspend_intr(game);
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08B6283Cu, ClassTypeInfo_do_dyncast, Word, (Game &game, Ptr<Object
 
 // __dynamic_cast: asks the object's typeinfo virtual +0x1C to fill a search record, then accepts or refuses the found
 // pointer from the record's result words (falling back on the hint or the source type's virtual +0x20).
-GT_FUNCTION(0x08B62CD4u, func_08B62CD4, Word, (Game &game, Ptr<Object_08B62CD4> object, u32 target, Ptr<Object_08B62CD4_2> source, u32 hint)) {
+GT_FUNCTION(0x08B62CD4u, dynamic_cast_object, Word, (Game &game, Ptr<Object_08B62CD4> object, u32 target, Ptr<Object_08B62CD4_2> source, u32 hint)) {
     Frame frame(game, 0x40u);
     const u32 vtable = object->f0;
     const Ptr<Object_08B62CD4_info> info = word(game, vtable - 4u);
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08B62CD4u, func_08B62CD4, Word, (Game &game, Ptr<Object_08B62CD4> 
 
 // Initializes the object at a0: vtable, flags, the two 0x100-byte tables at +0x1D and +0x11D cleared, and the handle
 // a1 (or 0x08B64CC0() when a1 is 0) stored at +0x18.
-GT_FUNCTION(0x08B64CD0u, func_08B64CD0, Void, (Game &game, Ptr<Object_08B64CD0> self, u32 handle_in, u32 flag_word, u32 option_flag)) {
+GT_FUNCTION(0x08B64CD0u, Ctype_construct, Void, (Game &game, Ptr<Object_08B64CD0> self, u32 handle_in, u32 flag_word, u32 option_flag)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     const u32 enabled = (handle_in != 0u && flag != 0u) ? 1u : 0u;
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08B64CD0u, func_08B64CD0, Void, (Game &game, Ptr<Object_08B64CD0> 
 
 // Walks the list at a0 + 0x18 (nodes: +0 next, +4 function, +8 argument): each node's function runs with
 // (a1, a0, its argument) until the end of the list.
-GT_FUNCTION(0x08B6534Cu, func_08B6534C, Void, (Game &game, Ptr<Object_08B6534C> self, u32 value)) {
+GT_FUNCTION(0x08B6534Cu, invoke_event_callbacks, Void, (Game &game, Ptr<Object_08B6534C> self, u32 value)) {
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     for (Ptr<Object_08B6534C_node> node = self->f18; node != 0u; node = node->f0) {

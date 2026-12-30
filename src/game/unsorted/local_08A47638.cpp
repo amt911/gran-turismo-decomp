@@ -100,7 +100,7 @@ constexpr u32 kBufferSlot = 0x248u;
 // operator[] of the original does.
 void unshare(Game &game, u32 string) {
     const u32 data = word(game, string);
-    if (signed_of(word(game, data - 4u)) >= 0) func_08B88FF8(game, string);
+    if (signed_of(word(game, data - 4u)) >= 0) String_leak_hard(game, string);
 }
 
 // ~std::string: drop the rep's count and destroy it with the last reference (the shared empty rep is never counted).
@@ -160,23 +160,23 @@ float number_to_float(Game &game, const Frame &frame, u32 text, u32 allocator, u
 
 // (double)value + 0.5 -> int: the rounding the "%d" handlers use.
 u32 rounded_int(Game &game, float value) {
-    const u64 wide = func_08B70F28(game, value);
-    const u64 sum = func_08B71328(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32), 0u, kDoubleHalfHigh);
-    return func_08B71DC8(game, static_cast<u32>(sum), static_cast<u32>(sum >> 32));
+    const u64 wide = float_to_double(game, value);
+    const u64 sum = double_add(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32), 0u, kDoubleHalfHigh);
+    return convert_double_to_int(game, static_cast<u32>(sum), static_cast<u32>(sum >> 32));
 }
 void print_number(Game &game, const Frame &frame, u32 number) {
     call_address(game, kSnprintf, {frame.at(kBufferSlot), 0x40u, kTextPercentD, number});
 }
 // A "%.1f" / "%.2f" of a float: the double goes in t0:t1.
 void print_decimal(Game &game, const Frame &frame, u32 format, float value) {
-    const u64 wide = func_08B70F28(game, value);
+    const u64 wide = float_to_double(game, value);
     call_address(game, kSnprintf, {frame.at(kBufferSlot), 0x40u, format, 0u, static_cast<u32>(wide), static_cast<u32>(wide >> 32)});
 }
 // converted = normalize(std::string(buffer)) + " ", through three temporary strings.
 void store_decimal(Game &game, const Frame &frame, u32 characters, u32 allocator, u32 normalized, u32 joined) {
     make_c_string(game, frame, frame.at(characters), frame.at(kBufferSlot), allocator);
-    func_08A473D0(game, frame.at(normalized), frame.at(characters));
-    func_08B89124(game, frame.at(joined), frame.at(normalized), frame.at(kSpaceSlot));
+    copy_with_decimal_comma(game, frame.at(normalized), frame.at(characters));
+    concatenate_strings(game, frame.at(joined), frame.at(normalized), frame.at(kSpaceSlot));
     String_assign(game, frame.at(kConvertedSlot), frame.at(joined));
     release_string(game, frame.at(joined));
     release_string(game, frame.at(normalized));
@@ -205,12 +205,12 @@ void finish_conversion(Game &game, const Frame &frame, u32 marker) {
         const u32 opened = frame.at(0x90u);
         const u32 with_value = frame.at(0x94u);
         const u32 closed = frame.at(0x98u);
-        func_08A473D0(game, number, frame.at(kNumberSlot));
-        func_08B89124(game, with_space, number, frame.at(kSpaceSlot));
-        func_08B89124(game, with_unit, with_space, frame.at(kUnitSlot));
+        copy_with_decimal_comma(game, number, frame.at(kNumberSlot));
+        concatenate_strings(game, with_space, number, frame.at(kSpaceSlot));
+        concatenate_strings(game, with_unit, with_space, frame.at(kUnitSlot));
         String_copy(game, opened, with_unit);
         String_append_text(game, opened, kTextOpen, 1u);
-        func_08B89124(game, with_value, opened, frame.at(kConvertedSlot));
+        concatenate_strings(game, with_value, opened, frame.at(kConvertedSlot));
         String_copy(game, closed, with_value);
         String_append_text(game, closed, kTextClose, 1u);
         String_assign(game, frame.at(kConvertedSlot), closed);
@@ -240,7 +240,7 @@ void convert_ps(Game &game, const Frame &frame) {
     release_string(game, text);
     print_number(game, frame, number);
     make_c_string(game, frame, frame.at(0x204u), frame.at(kBufferSlot), 0x7Bu);
-    func_08B89124(game, frame.at(0x208u), frame.at(0x204u), frame.at(kSpaceSlot));
+    concatenate_strings(game, frame.at(0x208u), frame.at(0x204u), frame.at(kSpaceSlot));
     String_assign(game, frame.at(kConvertedSlot), frame.at(0x208u));
     release_string(game, frame.at(0x208u));
     release_string(game, frame.at(0x204u));
@@ -252,8 +252,8 @@ void convert_ps(Game &game, const Frame &frame) {
 void convert_torque(Game &game, const Frame &frame) {
     const u32 unit_text = UnitSystem_get_unit_of_torque(game, kUnitSettings);
     if (same_text(game, unit_text, kTextKgfm)) {
-        func_08A473D0(game, frame.at(0x1F8u), frame.at(kNumberSlot));
-        func_08B89124(game, frame.at(0x1FCu), frame.at(0x1F8u), frame.at(kSpaceSlot));
+        copy_with_decimal_comma(game, frame.at(0x1F8u), frame.at(kNumberSlot));
+        concatenate_strings(game, frame.at(0x1FCu), frame.at(0x1F8u), frame.at(kSpaceSlot));
         const u32 shown = UnitSystem_get_unit_of_torque(game, kUnitSettings);
         String_copy(game, frame.at(0x200u), frame.at(0x1FCu));  // 08A47D78: a1 = s2 (the number + space), not the unit text
         append_c_string(game, frame.at(0x200u), shown);
@@ -278,18 +278,18 @@ void convert_torque(Game &game, const Frame &frame) {
 
 // km/L and km/l (0x08A47FFC): fuel consumption, "%.1f".
 void convert_fuel(Game &game, const Frame &frame) {
-    const bool unit_matches = same_text(game, func_08B48D68(game, kUnitSettings), kTextKmL);
+    const bool unit_matches = same_text(game, get_fuel_unit_text(game, kUnitSettings), kTextKmL);
     u32 marker = word(game, frame.at(kMarkerSlot));  // lw s3 after the strcmp, then movz on its result
     if (unit_matches) marker = 0u;
     const u32 text = frame.at(0x1DCu);
     const u32 holder = frame.at(0x1E0u);
     const float raw = number_to_float(game, frame, 0x1DCu, 0x78u, 0x1E0u);
-    const float value = func_08B48FA0(game, kUnitSettings, raw);
+    const float value = convert_fuel_value(game, kUnitSettings, raw);
     gt_core_holder_destroy(game, holder);
     release_string(game, text);
     print_decimal(game, frame, kTextPercent1f, value);
     store_decimal(game, frame, 0x1D0u, 0x77u, 0x1D4u, 0x1D8u);
-    append_c_string(game, frame.at(kConvertedSlot), func_08B48D68(game, kUnitSettings));
+    append_c_string(game, frame.at(kConvertedSlot), get_fuel_unit_text(game, kUnitSettings));
     finish_conversion(game, frame, marker);
 }
 
@@ -333,9 +333,9 @@ void convert_per_kilogram(Game &game, const Frame &frame, bool scale, float fact
 void convert_power_weight(Game &game, const Frame &frame) {
     const u32 power = UnitSystem_get_unit_of_power(game, kUnitSettings);
     if (same_text(game, power, kTextPs)) {
-        func_08A473D0(game, frame.at(0x1B0u), frame.at(kNumberSlot));
-        func_08B89124(game, frame.at(0x1B4u), frame.at(0x1B0u), frame.at(kSpaceSlot));
-        func_08B89124(game, frame.at(0x1B8u), frame.at(0x1B4u), frame.at(kUnitSlot));
+        copy_with_decimal_comma(game, frame.at(0x1B0u), frame.at(kNumberSlot));
+        concatenate_strings(game, frame.at(0x1B4u), frame.at(0x1B0u), frame.at(kSpaceSlot));
+        concatenate_strings(game, frame.at(0x1B8u), frame.at(0x1B4u), frame.at(kUnitSlot));
         String_assign(game, frame.at(kConvertedSlot), frame.at(0x1B8u));
         release_string(game, frame.at(0x1B8u));
         release_string(game, frame.at(0x1B4u));
@@ -363,8 +363,8 @@ void convert_power_weight(Game &game, const Frame &frame) {
         convert_per_kilogram(game, frame, false, 1.0f, kTextPfPerKg, 5u, 0x144u, 0x6Au, 0x148u, 0x138u, 0x69u,
                              0x13Cu, 0x140u);
     } else {
-        func_08B89124(game, frame.at(0xA0u), frame.at(kNumberSlot), frame.at(kSpaceSlot));
-        func_08B89124(game, frame.at(0xA4u), frame.at(0xA0u), frame.at(kUnitSlot));
+        concatenate_strings(game, frame.at(0xA0u), frame.at(kNumberSlot), frame.at(kSpaceSlot));
+        concatenate_strings(game, frame.at(0xA4u), frame.at(0xA0u), frame.at(kUnitSlot));
         String_assign(game, frame.at(kConvertedSlot), frame.at(0xA4u));
         release_string(game, frame.at(0xA4u));
         release_string(game, frame.at(0xA0u));
@@ -377,7 +377,7 @@ void convert_power_weight(Game &game, const Frame &frame) {
 // rpm and RPM (0x08A49080): the number itself when the display shows rpm, otherwise rounded whole.
 void convert_rpm(Game &game, const Frame &frame) {
     if (same_text(game, UnitSystem_get_unit_of_rpm(game, kUnitSettings), kTextRpm)) {
-        func_08B89124(game, frame.at(0x128u), frame.at(kNumberSlot), frame.at(kSpaceSlot));
+        concatenate_strings(game, frame.at(0x128u), frame.at(kNumberSlot), frame.at(kSpaceSlot));
         const u32 shown = UnitSystem_get_unit_of_rpm(game, kUnitSettings);
         String_copy(game, frame.at(0x12Cu), frame.at(0x128u));  // a1 = the concat result, as at 08A47D78
         append_c_string(game, frame.at(0x12Cu), shown);
@@ -395,7 +395,7 @@ void convert_rpm(Game &game, const Frame &frame) {
     gt_core_holder_destroy(game, holder);
     release_string(game, text);
     make_c_string(game, frame, frame.at(0x118u), frame.at(kBufferSlot), 0x67u);
-    func_08B89124(game, frame.at(0x11Cu), frame.at(0x118u), frame.at(kSpaceSlot));
+    concatenate_strings(game, frame.at(0x11Cu), frame.at(0x118u), frame.at(kSpaceSlot));
     String_assign(game, frame.at(kConvertedSlot), frame.at(0x11Cu));
     release_string(game, frame.at(0x11Cu));
     release_string(game, frame.at(0x118u));
@@ -412,7 +412,7 @@ void convert_kilometre(Game &game, const Frame &frame) {
     const u32 holder = frame.at(0x114u);
     const float raw = number_to_float(game, frame, 0x110u, 0x66u, 0x114u);
     const float metres = psp_mul(raw, kThousand);
-    const float value = func_08B49150(game, kUnitSettings, metres);
+    const float value = convert_metres_to_distance_unit(game, kUnitSettings, metres);
     gt_core_holder_destroy(game, holder);
     release_string(game, text);
     print_decimal(game, frame, kTextPercent1f, value);
@@ -424,8 +424,8 @@ void convert_kilometre(Game &game, const Frame &frame) {
 // m and M (0x08A494DC): metres, "%.1f" when the display distance is feet.
 void convert_metre(Game &game, const Frame &frame) {
     if (same_text(game, func_08B48E44(game, kUnitSettings), kTextM)) {
-        func_08A473D0(game, frame.at(0xF8u), frame.at(kNumberSlot));
-        func_08B89124(game, frame.at(0xFCu), frame.at(0xF8u), frame.at(kSpaceSlot));
+        copy_with_decimal_comma(game, frame.at(0xF8u), frame.at(kNumberSlot));
+        concatenate_strings(game, frame.at(0xFCu), frame.at(0xF8u), frame.at(kSpaceSlot));
         const u32 shown = func_08B48E44(game, kUnitSettings);
         String_copy(game, frame.at(0x100u), frame.at(0xFCu));
         append_c_string(game, frame.at(0x100u), shown);
@@ -451,7 +451,7 @@ void convert_metre(Game &game, const Frame &frame) {
 // cm and CM (0x08A497B4): the tag text when the display distance is not feet, inches otherwise.
 void convert_centimetre(Game &game, const Frame &frame) {
     if (!same_text(game, func_08B48E44(game, kUnitSettings), kTextFt)) {
-        func_08B89124(game, frame.at(0xC8u), frame.at(kNumberSlot), frame.at(kSpaceSlot));
+        concatenate_strings(game, frame.at(0xC8u), frame.at(kNumberSlot), frame.at(kSpaceSlot));
         String_copy(game, frame.at(0xCCu), frame.at(0xC8u));
         String_append_text(game, frame.at(0xCCu), kTextCm, 2u);
         String_assign(game, frame.at(kConvertedSlot), frame.at(0xCCu));
@@ -475,8 +475,8 @@ void convert_centimetre(Game &game, const Frame &frame) {
 // mm and MM (0x08A49A28): the normalized tag text when the display distance is not feet, inches otherwise.
 void convert_millimetre(Game &game, const Frame &frame) {
     if (!same_text(game, func_08B48E44(game, kUnitSettings), kTextFt)) {
-        func_08A473D0(game, frame.at(0xA8u), frame.at(kNumberSlot));
-        func_08B89124(game, frame.at(0xACu), frame.at(0xA8u), frame.at(kSpaceSlot));
+        copy_with_decimal_comma(game, frame.at(0xA8u), frame.at(kNumberSlot));
+        concatenate_strings(game, frame.at(0xACu), frame.at(0xA8u), frame.at(kSpaceSlot));
         String_copy(game, frame.at(0xB0u), frame.at(0xACu));
         String_append_text(game, frame.at(0xB0u), kTextMm, 2u);
         String_assign(game, frame.at(kConvertedSlot), frame.at(0xB0u));
@@ -500,9 +500,9 @@ void convert_millimetre(Game &game, const Frame &frame) {
 
 // Any other unit text: number + " " + the unit text, no conversion (0x08A4A24C).
 void convert_default(Game &game, const Frame &frame) {
-    func_08A473D0(game, frame.at(0x9Cu), frame.at(kNumberSlot));
-    func_08B89124(game, frame.at(0xA0u), frame.at(0x9Cu), frame.at(kSpaceSlot));
-    func_08B89124(game, frame.at(0xA4u), frame.at(0xA0u), frame.at(kUnitSlot));
+    copy_with_decimal_comma(game, frame.at(0x9Cu), frame.at(kNumberSlot));
+    concatenate_strings(game, frame.at(0xA0u), frame.at(0x9Cu), frame.at(kSpaceSlot));
+    concatenate_strings(game, frame.at(0xA4u), frame.at(0xA0u), frame.at(kUnitSlot));
     String_assign(game, frame.at(kConvertedSlot), frame.at(0xA4u));
     release_string(game, frame.at(0xA4u));
     release_string(game, frame.at(0xA0u));
@@ -611,14 +611,14 @@ GT_FUNCTION(0x08A47638u, adhoc_init_243388_TextConv, Void, (Game &game, u32 resu
 
     Ptr<u8> position = 0u;
     while (position < word(game, word(game, input) - 0xCu)) {
-        const Ptr<Object_08A47638_less> less = func_08C1C89C(game, input, 0x3Cu, position);
-        const Ptr<Object_08A47638_greater> greater = func_08C1C89C(game, input, 0x3Eu, address_of(less->f0));
+        const Ptr<Object_08A47638_less> less = find_character(game, input, 0x3Cu, position);
+        const Ptr<Object_08A47638_greater> greater = find_character(game, input, 0x3Eu, address_of(less->f0));
         if (less == kNpos || greater == kNpos) {
             // No tag: the rest of the text, then the result is built.
             const u32 rest_length = word(game, word(game, input) - 0xCu);
             if (rest_length < position) func_08B5AEDC(game, kTextSubstrWhat);
             const u32 rest = frame.at(0x228u);
-            func_08B8D96C(game, rest, input, position, rest_length - position);
+            construct_substring(game, rest, input, position, rest_length - position);
             func_08B89054(game, output, rest);
             release_string(game, rest);
             break;
@@ -627,7 +627,7 @@ GT_FUNCTION(0x08A47638u, adhoc_init_243388_TextConv, Void, (Game &game, u32 resu
         const u32 before_length = word(game, word(game, input) - 0xCu);
         if (before_length < position) func_08B5AEDC(game, kTextSubstrWhat);
         const u32 before = frame.at(0x224u);
-        func_08B8D96C(game, before, input, position, less - position);
+        construct_substring(game, before, input, position, less - position);
         func_08B89054(game, output, before);
         release_string(game, before);
         // The tag body inside the brackets.
@@ -635,7 +635,7 @@ GT_FUNCTION(0x08A47638u, adhoc_init_243388_TextConv, Void, (Game &game, u32 resu
         const u32 inner_length = word(game, word(game, input) - 0xCu);
         if (inner_length < after_less) func_08B5AEDC(game, kTextSubstrWhat);
         const u32 inner = frame.at(0x220u);
-        func_08B8D96C(game, inner, input, after_less, greater - less - 1u);
+        construct_substring(game, inner, input, after_less, greater - less - 1u);
         make_c_string(game, frame, frame.at(kTagSlot), word(game, inner), 0x82u);
         release_string(game, inner);
         put(game, frame.at(kNumberSlot), kEmptyStringChars);

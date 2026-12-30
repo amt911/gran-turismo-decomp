@@ -54,7 +54,7 @@ using namespace st_08BF9F3C;
 // visit(object, count, source, visitor): fills a temporary table of count - 1 halfwords from the source, calls
 // visitor(object, index, table[index - 1]) for index 1 .. count - 1, releases the table and returns what the last
 // call left in v0.
-GT_FUNCTION(0x08C50034u, func_08C50034, Void, (Game &game, u32 object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor)) {
+GT_FUNCTION(0x08C50034u, unshuffle_elements, Void, (Game &game, u32 object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor)) {
     GT_FRAME(0x40u);
     const u32 size = count - 1u;
     put(game, frame.at(4u), 0u);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C50034u, func_08C50034, Void, (Game &game, u32 object, u32 count
         u32 remaining = size * 2u - 2u;
         for (u32 index = 0u; index != size; ++index) {
             const Ptr<u16> slot = remaining + word(game, frame.at(4u));
-            const float scale = func_08B1EF70(game, source);
+            const float scale = get_random_unit_float(game, source);
             remaining -= 2u;
             const float product = psp_mul(scale, unsigned_to_float_zr469(factor));
             --factor;

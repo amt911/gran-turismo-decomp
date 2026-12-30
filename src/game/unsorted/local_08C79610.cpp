@@ -44,12 +44,12 @@ GT_FUNCTION(0x08C79610u, func_08C79610, Word, (Game &game, Ptr<Object_08C79610> 
     GT_FRAME(0x20u);
     const Ptr<Object_08B6534C> part = address_of(object->fAC);
     const u32 buffer = object + 8u;
-    func_08B65660(game, part);
+    IosBase_construct(game, part);
     construct_stream_tables_213(game, object, part, &g_08CDC2F8, methods_08CDC314, methods_08CDC328);
     object->f4 = 0u;
-    func_08C771D4(game, buffer);
-    func_08C54A7C(game, pointer_cast<Object_08B658FC>(part), buffer);
-    const bool opened = func_08C7835C(game, buffer, name, mode | 8u) != 0u;
+    construct_with_lookup_3(game, buffer);
+    Ios_init(game, pointer_cast<Object_08B658FC>(part), buffer);
+    const bool opened = open_file_buffer(game, buffer, name, mode | 8u) != 0u;
     return set_open_state_213(game, object, opened);
 }
 
@@ -58,11 +58,11 @@ GT_FUNCTION(0x08C79CD0u, func_08C79CD0, Word, (Game &game, Ptr<Object_08C79CD0> 
     GT_FRAME(0x20u);
     const Ptr<Object_08B6534C> part = address_of(object->fA8);
     const u32 buffer = object + 4u;
-    func_08B65660(game, part);
+    IosBase_construct(game, part);
     construct_stream_tables_213(game, object, part, &g_08CDC358, methods_08CDC374, methods_08CDC388);
-    func_08C771D4(game, buffer);
-    func_08C54A7C(game, pointer_cast<Object_08B658FC>(part), buffer);
-    const bool opened = func_08C7835C(game, buffer, name, mode | 0x10u) != 0u;
+    construct_with_lookup_3(game, buffer);
+    Ios_init(game, pointer_cast<Object_08B658FC>(part), buffer);
+    const bool opened = open_file_buffer(game, buffer, name, mode | 0x10u) != 0u;
     return set_open_state_213(game, object, opened);
 }
 

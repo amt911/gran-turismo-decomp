@@ -35,7 +35,7 @@ using namespace st_088C38AC;
 
 // Leaf comparing two float records a (a0) and b (a1): measures the offset between them and its projections on a's axes and
 // raises 2-bit "seen" fields of the halfword at object+0x48; v0 is a+0x34, a+0x40, a field or that halfword.
-GT_FUNCTION(0x088C38ACu, func_088C38AC, Void, (Game &game, Ptr<Object_088B7F74_1> a, Ptr<Object_088B7F74_1> b, Ptr<Object_088C38AC_2> object)) {
+GT_FUNCTION(0x088C38ACu, flag_nearby_car_sectors, Void, (Game &game, Ptr<Object_088B7F74_1> a, Ptr<Object_088B7F74_1> b, Ptr<Object_088C38AC_2> object)) {
     const Ptr<u16> flags = address_of(object->f48);
     const float dx = b->f28.f0 - a->f28.f0;
     const float dy = b->f28.f4 - a->f28.f4;

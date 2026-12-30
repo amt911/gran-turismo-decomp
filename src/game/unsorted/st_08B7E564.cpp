@@ -15,14 +15,14 @@ using namespace structured;
 
 // Calls 0x08B80948(self, a1, name, a3), with the default name at 0x08C97584 (a1 = 0, a3 = 1) when name is null.
 // An answer of -1 stores 0 at out (t0) and the error code 0x8A at self; returns the answer.
-GT_FUNCTION(0x08B80874u, func_08B80874, Word, (Game &game, Ptr<u32> self, Ptr<u16> second, Ptr<u8> name, u32 fourth, Ptr<u32> out)) {
+GT_FUNCTION(0x08B80874u, store_wide_char_checked, Word, (Game &game, Ptr<u32> self, Ptr<u16> second, Ptr<u8> name, u32 fourth, Ptr<u32> out)) {
     GT_FRAME(0x10u);
     if (name == 0u) {
         name = table_08C97584;
         second = 0u;
         fourth = 1u;
     }
-    const u32 answer = func_08B80948(game, self, second, name, fourth);
+    const u32 answer = store_wide_char_2(game, self, second, name, fourth);
     if (answer == 0xFFFFFFFFu) {
         *out = 0u;
         *self = 0x8Au;
@@ -32,7 +32,7 @@ GT_FUNCTION(0x08B80874u, func_08B80874, Word, (Game &game, Ptr<u32> self, Ptr<u1
 
 // Turns the two daylight-saving rules at 0x08CE11FC into times of `year` (nothing below 1970, returns 0; else 1).
 // A rule is type 'J' (Julian day without February 29), 'D' (day of the year) or month / week / weekday.
-GT_FUNCTION(0x08B80990u, func_08B80990, Word, (Game &game, s32 year)) {
+GT_FUNCTION(0x08B80990u, compute_daylight_saving_times, Word, (Game &game, s32 year)) {
     if (year < 1970) {
         return 0u;
     }
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B80990u, func_08B80990, Word, (Game &game, s32 year)) {
 
 // Big number shift left (context, source, bits): returns a new number (words from +0x14, count at +0x10) and releases source
 // through 0x08B82318.
-GT_FUNCTION(0x08B819B4u, func_08B819B4, Word, (Game &game, Ptr<Object_08B35E30> context, Ptr<Object_08B81630_1> source, u32 bits)) {
+GT_FUNCTION(0x08B819B4u, shift_big_integer_left, Word, (Game &game, Ptr<Object_08B35E30> context, Ptr<Object_08B81630_1> source, u32 bits)) {
     GT_FRAME(0x20u);
 
     const s32 zero_words = signed_of(bits) >> 5;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B819B4u, func_08B819B4, Word, (Game &game, Ptr<Object_08B35E30> 
         capacity <<= 1;
         ++size_class;
     }
-    const Ptr<Object_08B81630_1> result = func_08B82260(game, context, size_class);
+    const Ptr<Object_08B81630_1> result = allocate_block_of_class(game, context, size_class);
 
     u32 to = result + 0x14u;
     for (s32 index = 0; index < zero_words; ++index) {
@@ -131,18 +131,18 @@ GT_FUNCTION(0x08B819B4u, func_08B819B4, Word, (Game &game, Ptr<Object_08B35E30> 
         if (carry != 0u) ++needed;
     }
     result->f10 = needed - 1u;
-    func_08B82318(game, context, pointer_cast<Object_08B82318_1>(source));
+    free_block_2(game, context, pointer_cast<Object_08B82318_1>(source));
     return result;
 }
 
 // Big number difference (context, left, right): returns a new number |left - right| with the sign (1 = negative) at +0xC.
 // Words are subtracted in 16-bit halves; 0x08B81B0C compares the two.
-GT_FUNCTION(0x08B81B70u, func_08B81B70, Word, (Game &game, Ptr<Object_08B35E30> context, Ptr<Object_08B81630_1> larger, Ptr<Object_08B81630_1> smaller)) {
+GT_FUNCTION(0x08B81B70u, subtract_big_integers, Word, (Game &game, Ptr<Object_08B35E30> context, Ptr<Object_08B81630_1> larger, Ptr<Object_08B81630_1> smaller)) {
     GT_FRAME(0x20u);
 
-    const s32 order = signed_of(func_08B81B0C(game, larger, smaller));
+    const s32 order = signed_of(compare_big_integers(game, larger, smaller));
     if (order == 0) {
-        const Ptr<Object_08B81B70_zero> zero = func_08B82260(game, context, 0u);
+        const Ptr<Object_08B81B70_zero> zero = allocate_block_of_class(game, context, 0u);
         zero->f10 = 1u;
         zero->f14 = 0u;
         return zero;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08B81B70u, func_08B81B70, Word, (Game &game, Ptr<Object_08B35E30> 
         larger = swapped;
         negative = 1u;
     }
-    const Ptr<Object_08B81B70_result_v2> result = func_08B82260(game, context, larger->f4);
+    const Ptr<Object_08B81B70_result_v2> result = allocate_block_of_class(game, context, larger->f4);
 
     u32 count = larger->f10;
     const u32 smaller_count = smaller->f10;

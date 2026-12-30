@@ -37,7 +37,7 @@ void copy_block(Runtime &rt, u32 source, u32 target) {
 
 } // namespace
 
-GT_FUNCTION(0x088EFA1Cu, func_088EFA1C, Word, (Game &game, Ptr<Object_088DB5CC_1> self, u32, u32 block)) {
+GT_FUNCTION(0x088EFA1Cu, Class_08CC3A50_initialize_from_block, Word, (Game &game, Ptr<Object_088DB5CC_1> self, u32, u32 block)) {
     constexpr u32 kDefaultBlock = &g_08CDD650;
     constexpr u32 kRecordFunctor = 0x088F12E0u;
     constexpr u32 kPairFunctor = 0x088F0F08u;

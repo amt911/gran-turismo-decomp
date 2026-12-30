@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A61018u, func_08A61018, Void, (Game &game, u32 result, Ptr<Objec
         func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
         gt_core_holder_destroy(game, address_of(node->f8));
         free_memory(game, node);
-        const Ptr<Object_08A61584> state = func_08A63F1C(game, current_object(game, list), 0u);
+        const Ptr<Object_08A61584> state = run_as_current_until_depth(game, current_object(game, list), 0u);
         if (state == 1u) {
             const Ptr<Object_08A61018_text> text = func_08A6158C(game, current_object(game, list));
             if (result != text) gt_core_holder_reset(game, result, text->f0);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08A61018u, func_08A61018, Void, (Game &game, u32 result, Ptr<Objec
         } else if (state == 2u) {
             const u32 fresh = allocate_memory(game, 0xCu, 4u);
             if (fresh + 8u != 0u) func_08A61BD0(game, fresh + 8u, slot);
-            func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_08A61018_fresh>(fresh)), sentinel);
+            ListNode_hook(game, pointer_cast<Object_089613A8>(Ptr<Object_08A61018_fresh>(fresh)), sentinel);
             const Ptr<Object_08A61584> object = current_object(game, list);
             Holder_make_empty(game, address_of(local_0));
             func_08A61E3C(game, object, &local_0);

@@ -39,20 +39,20 @@ u32 tree_lower_bound(Game &game, u32 tree, u32 key_pointer) {
 
 } // namespace
 
-// Puts the vtable in the object, calls func_08A37DD0(1) and ends in SlotObject_destroy(object).
-GT_FUNCTION(0x08A380B8u, func_08A380B8, Word, (Game &game, Ptr<mRandom> object)) {
+// Puts the vtable in the object, calls get_or_reset_shared_instance(1) and ends in SlotObject_destroy(object).
+GT_FUNCTION(0x08A380B8u, mRandom_destroy_2, Word, (Game &game, Ptr<mRandom> object)) {
     GT_FRAME(0x10u);
     object->f0 = methods_08CD16E0;
-    func_08A37DD0(game, 1u);
+    get_or_reset_shared_instance(game, 1u);
     frame.close();
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
 }
 
 // Looks up entry `index`; when found, clamps the level by the floats at 0x08CB60B8 / BC, scales it by the one at 0x08CB60C0,
-// truncates it and calls func_08AE0EB0 with the given duration.
-GT_FUNCTION(0x08AE1044u, func_08AE1044, Word, (Game &game, u32 index, u32, u32, u32, u32, u32, u32, u32, float level, float duration)) {
+// truncates it and calls set_level_over_time with the given duration.
+GT_FUNCTION(0x08AE1044u, set_float_level_over_time, Word, (Game &game, u32 index, u32, u32, u32, u32, u32, u32, u32, float level, float duration)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, static_cast<s32>(index), text_08C912F0);
+    const Ptr<Object_08ADDF88> found = get_available_entry(game, static_cast<s32>(index), text_08C912F0);
     if (found == 0u) return 0u;
     const float low = g_08CB60B8;
     float clamped = low;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08AE1044u, func_08AE1044, Word, (Game &game, u32 index, u32, u32, 
         else if (level < low) clamped = level;
     }
     const float scaled = psp_mul(clamped, g_08CB60C0);
-    return func_08AE0EB0(game, found, static_cast<s32>(truncated_word(scaled)), 0u, duration);
+    return set_level_over_time(game, found, static_cast<s32>(truncated_word(scaled)), 0u, duration);
 }
 
 // The first node of the tree whose key is not below *key_pointer, or end().

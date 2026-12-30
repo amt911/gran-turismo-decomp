@@ -17,8 +17,8 @@ namespace gt::game {
 using namespace structured;
 
 // Resets a camera rig: the base at +0x10 (func_08B4E648), three vectors cleared, fov 38, near 0.1, far 8000, the timings
-// 50 / 1100 / 250, 5500 and 10, the vectors handed to func_08926008.
-GT_FUNCTION(0x08926C2Cu, func_08926C2C, Word, (Game &game, Ptr<Object_08926C2C> self)) {
+// 50 / 1100 / 250, 5500 and 10, the vectors handed to reset_state_and_entries.
+GT_FUNCTION(0x08926C2Cu, reset_camera_rig, Word, (Game &game, Ptr<Object_08926C2C> self)) {
     GT_FRAME(0x10u);
     func_08B4E648(game, self + 16u);
     for (u32 at = 80u; at <= 124u; at += 4u) put(game, self + at, 0u);
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08926C2Cu, func_08926C2C, Word, (Game &game, Ptr<Object_08926C2C> 
     put_float(game, self + 156u, 5500.0f);
     put_float(game, self + 168u, 10.0f);
     for (const u32 at : {152u, 160u, 164u, 172u, 176u, 188u, 180u, 184u}) put(game, self + at, 0u);
-    func_08926008(game, address_of(self->f10));
+    reset_state_and_entries(game, address_of(self->f10));
     for (const u32 at : {484u, 496u, 488u, 492u, 500u}) put(game, self + at, 0u);
     return self + 484u;
 }

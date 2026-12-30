@@ -75,7 +75,7 @@ u32 vector_assign(Game &game, u32 self, u32 other, const VecAssign &k) {
 
 } // namespace
 
-GT_FUNCTION(0x08C4F79Cu, func_08C4F79C, Word, (Game &game, Ptr<Object_08C4F79C> self, Ptr<Object_08C4F79C_1> other)) {
+GT_FUNCTION(0x08C4F79Cu, assign_vector_2, Word, (Game &game, Ptr<Object_08C4F79C> self, Ptr<Object_08C4F79C_1> other)) {
     return vector_assign(game, self, other, VecAssign{8u, 3u, 0x08C4F134u, 0x08C4F124u, 0x08C4F16Cu});
 }
 

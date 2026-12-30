@@ -31,7 +31,7 @@ void copy_3c(Runtime &rt, u32 destination, u32 source) {
 // 0x088941A0 (self = a holder of the source, a1 = the destination): 0x24 bytes copied (sixteen-byte turns and the last
 // word; swl / swr when either side is misaligned, the same bytes either way), then v0 = destination + 0x08894020's
 // answer with (self, a1) the last block's third and fourth words and (a2) the end of the destination.
-GT_FUNCTION(0x088941A0u, func_088941A0, Word, (Game &game, Ptr<Object_088941A0> self, u32 destination)) {
+GT_FUNCTION(0x088941A0u, write_block_to_buffer, Word, (Game &game, Ptr<Object_088941A0> self, u32 destination)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088941A0_from> source = self->f0;
     const u32 end = source + 0x20u;
@@ -57,34 +57,34 @@ GT_FUNCTION(0x088941A0u, func_088941A0, Word, (Game &game, Ptr<Object_088941A0> 
 // sp+0xC0 through 0x08B10170 and its 0x3C bytes reach sp+0x80 through sp+0x40, else 0x08B10204 fills sp+0x100 and its
 // bytes reach sp+0x80 through sp plus out+4 = sp+0xA0. Out then takes sp+0xA0 (or 0 when sp+0x90 / +0x94 are both
 // zero) and, when non-zero, goes to 0x088FDFE0; v0 = what out holds.
-GT_FUNCTION(0x088FE08Cu, func_088FE08C, Void, (Game &game, Ptr<Object_088FE08C> out, u32 source, u32 pair_member, u32 wanted)) {
+GT_FUNCTION(0x088FE08Cu, load_and_relocate_file, Void, (Game &game, Ptr<Object_088FE08C> out, u32 source, u32 pair_member, u32 wanted)) {
     GT_FRAME(0x160u);
     const u32 sp = frame.at(0u);
-    func_08B0CE58(game, sp + 0x80u);
-    func_088FDF98(game, pointer_cast<Object_088FDF98>(out));
+    reset_fields_and_records(game, sp + 0x80u);
+    free_held_block(game, pointer_cast<Object_088FDF98>(out));
     if (pair_member != 0u) {
         func_08B10170(game, sp + 0xC0u, source, pair_member, wanted, 1u);
         copy_3c(game, sp + 0x40u, sp + 0xC0u);
         copy_3c(game, sp + 0x80u, sp + 0x40u);
     } else {
-        func_08B10204(game, sp + 0x100u, source, 1u);
+        request_file_with_zero_pair_2(game, sp + 0x100u, source, 1u);
         copy_3c(game, sp, sp + 0x100u);
         copy_3c(game, sp + 0x80u, sp);
         out->f4 = word(game, sp + 0xA0u);
     }
     if ((word(game, sp + 0x90u) | word(game, sp + 0x94u)) == 0u) out->f0 = 0u;
     else out->f0 = word(game, sp + 0xA0u);
-    if (out->f0 != 0u) func_088FDFE0(game, out->f0);
+    if (out->f0 != 0u) relocate_node_pointers(game, out->f0);
 }
 
 // 0x08AD5460 (a0 = the object, a1 = the source): 0x08AD5394(a0, a1), the temporary at sp+0x40 filled by 0x08B10204,
 // its 0x3C bytes copied to sp; when the first word is zero the object takes +0xC = 1, +8 = sp+0x10 and +4 = sp+0x20
 // and v0 = 1, else v0 = 0.
-GT_FUNCTION(0x08AD5460u, func_08AD5460, Word, (Game &game, Ptr<Object_08AD5358> self, Ptr<u8> source)) {
+GT_FUNCTION(0x08AD5460u, load_from_file, Word, (Game &game, Ptr<Object_08AD5358> self, Ptr<u8> source)) {
     GT_FRAME(0x90u);
     const u32 temporary = frame.at(0x40u);
-    func_08AD5394(game, self);
-    func_08B10204(game, temporary, source, 1u);
+    release_record_and_free_buffer(game, self);
+    request_file_with_zero_pair_2(game, temporary, source, 1u);
     copy_3c(game, frame.at(0u), temporary);
     if (word(game, frame.at(0u)) != 0u) {
         return 0u;
@@ -98,14 +98,14 @@ GT_FUNCTION(0x08AD5460u, func_08AD5460, Word, (Game &game, Ptr<Object_08AD5358> 
 // 0x08B0EC60 (a0 = the object to build, a1 = a target buffer): 0x08B0CE58 constructs in a0, the temporary is filled
 // for a1 and 0x08B0EA48 takes the block; its 0x3C-byte payload (+0xA8) goes into a0 (the register the original copies
 // into), then the block and the temporary are released; v0 = a0.
-GT_FUNCTION(0x08B0EC60u, func_08B0EC60, Void, (Game &game, u32 self, u32 target)) {
+GT_FUNCTION(0x08B0EC60u, get_file_status, Void, (Game &game, u32 self, u32 target)) {
     GT_FRAME(0x110u);
-    func_08B0CE58(game, self);
-    func_08B0E0CC(game, frame.at(0u));
+    reset_fields_and_records(game, self);
+    Class_08CD7C38_construct_2(game, frame.at(0u));
     const Ptr<Object_08AC0248_1> block = func_08B0EA48(game, frame.at(0u), target);
     if (block != 0u) {
         put(game, block + 0x7Cu, 4u);
-        func_08B0DE3C(game, block);
+        call_slots_8_and_10(game, block);
         copy_3c(game, self, block + 0xA8u);
         func_08B0EA58(game, block);
     }

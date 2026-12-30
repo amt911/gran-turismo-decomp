@@ -23,8 +23,8 @@ namespace {
 u32 destroy_body(Game &game, u32 self, bool delete_inner) {
     GT_FRAME(0x20u);
     put(game, self, methods_08CBF748);
-    func_0886BF44(game, self, 0u);
-    for (u32 round = 0u; round != 4u; ++round) func_0886B600(game);
+    remove_objects_by_name(game, self, 0u);
+    for (u32 round = 0u; round != 4u; ++round) flush_next_deferred_queue(game);
     const u32 inner = word(game, self + 4u);
     if (inner == 0u) return 0u;
     for (u32 slot = 0u; slot != 3u; ++slot) {
@@ -62,7 +62,7 @@ u32 destroy_body(Game &game, u32 self, bool delete_inner) {
 } // namespace
 
 // Destroys the object at self and, when it has a subobject, frees that subobject too.
-GT_FUNCTION(0x0886D5A0u, func_0886D5A0, Void, (Game &game, Ptr<Object_0886AF24> self)) {
+GT_FUNCTION(0x0886D5A0u, destroy_and_free_subobject, Void, (Game &game, Ptr<Object_0886AF24> self)) {
     const Ptr<Object_08B93A2C> inner = destroy_body(game, self, false);
     if (inner != 0u) return operator_delete(game, inner);
 }

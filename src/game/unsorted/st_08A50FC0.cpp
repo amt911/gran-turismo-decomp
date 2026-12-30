@@ -15,11 +15,11 @@ using namespace structured;
 
 // Forwards to 0x08A50F70 with index 0 and priority 0xFFFF (the static ctor/dtor of one script binding).
 GT_FUNCTION(0x08A50FC0u, func_08A50FC0, Word, (Game &game)) {
-    return func_08A50F70(game, 0u, 0xFFFFu);
+    return create_or_delete_mutex(game, 0u, 0xFFFFu);
 }
 
 // Destroys the object at self: takes the heap mutex, releases the two holders at self+0 and self+4, then unlocks.
-GT_FUNCTION(0x08A50FCCu, func_08A50FCC, Word, (Game &game, Ptr<Object_08A50FCC> self)) {
+GT_FUNCTION(0x08A50FCCu, flush_held_fonts, Word, (Game &game, Ptr<Object_08A50FCC> self)) {
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, &g_08CF6D34);

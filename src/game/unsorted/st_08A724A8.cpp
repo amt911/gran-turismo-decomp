@@ -26,7 +26,7 @@ GT_FUNCTION(0x08A73040u, hShort_enlist_at_start, Word, (Game &game)) {
 
 // Stores into the smart pointer `target` a new integer object made from the holder's (a0) halfword at +0x14 scaled by
 // the object at *a3 (virtual slot 0x38) through 0x08B67720; f20 (the number) is spilled at sp+0x20 and restored into f0 at the end.
-GT_FUNCTION(0x08A738A8u, func_08A738A8, Word, (Game &game, Ptr<Object_08A738A8> holder, u32 target, u32, Ptr<Object_08A738A8_3> other)) {
+GT_FUNCTION(0x08A738A8u, raise_short_to_power, Word, (Game &game, Ptr<Object_08A738A8> holder, u32 target, u32, Ptr<Object_08A738A8_3> other)) {
     GT_FRAME(0x30u);
     const float number = static_cast<float>(holder->f14);
     put_float(game, frame.at(0x20u), number);
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08A738A8u, func_08A738A8, Word, (Game &game, Ptr<Object_08A738A8> 
     if (object == 0u) gt_core_null_object_check(game);
     const u32 method = call_virtual(game, object, 0x38u, {object}).v0;
     const float scaled = static_cast<float>(signed_of(method));
-    const float answer = func_08B67720(game, number, scaled);
+    const float answer = raise_to_power_checked(game, number, scaled);
     adhoc_new_integer_object(game, frame.at(0u), static_cast<u32>(gt::trunc_word(answer)));
     if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
     const u32 result = gt_core_holder_destroy(game, frame.at(0u));

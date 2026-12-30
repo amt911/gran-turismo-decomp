@@ -39,7 +39,7 @@ static u32 construct_owner_holder_r236(Game &game, u32 self, u32 owner) {
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, object, 0x120u, {object}).v0;
     const u32 block = allocate_memory(game, 0x18u, 4u);
-    func_08A56018(game, block, 0u, answer, 0u, 0u);
+    Class_08CD2100_construct(game, block, 0u, answer, 0u, 0u);
     local_0.f0 = block;
     result = gt_core_holder_copy_2(game, self + 0x18u, &local_0);
     put(game, self + 0x1Cu, 0u);
@@ -49,7 +49,7 @@ static u32 construct_owner_holder_r236(Game &game, u32 self, u32 owner) {
 // Returns *(self+0x54) unchanged when it is not negative. Otherwise builds a value from
 // (key, third, count, extra), wraps it in a 0x18-byte node (vtable 0x08CD1F48) and inserts it into
 // the map at self+0x38 under `key`, or copies its payload into the entry already there.
-GT_FUNCTION(0x08A535A4u, func_08A535A4, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<u32> key, Ptr<u32> third, u32 count, u32 extra)) {
+GT_FUNCTION(0x08A535A4u, define_member, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<u32> key, Ptr<u32> third, u32 count, u32 extra)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08A5BAB8_1, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A535A4u, func_08A535A4, Void, (Game &game, Ptr<Object_0881B068> 
         gt_core_holder_destroy(game, &local_C);
     }
     const Ptr<Object_08C1D0C8> node = allocate_memory(game, 0x18u, 4u);
-    func_08A5B828(game, pointer_cast<Object_08A5B828>(node));
+    Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(node));
     node->f0 = methods_08CD1F48;
     func_08A52A98(game, address_of(node->fC), &value.f0);
     node->f10 = extra;
@@ -165,19 +165,19 @@ GT_FUNCTION(0x08A63B5Cu, hThread_destroy_and_free, Void, (Game &game, Ptr<hThrea
 // Builds a description string in a local stream: fixed labels, 0x08A5D454(object) and the word at +4 of the object at
 // +0x14, then 0x08B88F44(out, stream) writes it to `out`. Releases the temporary string and frees it when
 // 0x08B60804(header - 4, -1) answers <= 0 via 0x08B8542C(inner, sp). Arguments: out, object. Returns out.
-GT_FUNCTION(0x08A7531Cu, func_08A7531C, Word, (Game &game, Ptr<Object_08A7531C> out, Ptr<Object_08A7531C_1> object)) {
+GT_FUNCTION(0x08A7531Cu, Class_08CD3AE8_build_object_description, Word, (Game &game, Ptr<Object_08A7531C> out, Ptr<Object_08A7531C_1> object)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
     GT_LOCAL(u32, local, 4u);
     func_08AAB5DC(game, &local);
-    func_08AABA8C(game, address_of(local), text_08CB0D5C);
+    append_c_string_3(game, address_of(local), text_08CB0D5C);
     const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
-    const u32 named = func_08AABA8C(game, address_of(local), name);
-    func_08AABA8C(game, named, table_08CB0D70);
-    u32 stream = func_08AABA8C(game, address_of(local), table_08CB0D74);
+    const u32 named = append_c_string_3(game, address_of(local), name);
+    append_c_string_3(game, named, table_08CB0D70);
+    u32 stream = append_c_string_3(game, address_of(local), table_08CB0D74);
     const u32 field = object->f14->f4;
-    stream = func_08AABA8C(game, stream, field);
-    func_08AABA8C(game, stream, text_08CB0D78);
+    stream = append_c_string_3(game, stream, field);
+    append_c_string_3(game, stream, text_08CB0D78);
     const Ptr<u32> finished = func_08AAB540(game, &local);
     String_copy(game, pointer_cast<Object_08B88F44>(out), finished);
     const u32 header = local;

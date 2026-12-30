@@ -62,25 +62,25 @@ u32 call_member_then_tail(Game &game, u32 self, u32 object_pointer) {
 
 // Calls the member selected by `self`'s +0x14/+0x18 pair on the object at `object_pointer`, then tail-calls the second
 // member selected by +0x1C/+0x20.
-GT_FUNCTION(0x08BEAF2Cu, func_08BEAF2C, Word, (Game &game, Ptr<Object_08BEAF2C> self, u32, u32 object_pointer)) {
+GT_FUNCTION(0x08BEAF2Cu, Class_08CCDD20_call_member_pair_chain, Word, (Game &game, Ptr<Object_08BEAF2C> self, u32, u32 object_pointer)) {
     return call_member_then_tail(game, self, object_pointer);
 }
 
 // Calls the member selected by `self`'s +0x14/+0x18 pair on the object at `object_pointer`, then tail-calls the second
 // member selected by +0x1C/+0x20.
-GT_FUNCTION(0x08C0F7E8u, func_08C0F7E8, Word, (Game &game, Ptr<Object_08BEAF2C> self, u32, u32 object_pointer)) {
+GT_FUNCTION(0x08C0F7E8u, Class_08CCFE68_call_two_members, Word, (Game &game, Ptr<Object_08BEAF2C> self, u32, u32 object_pointer)) {
     return call_member_then_tail(game, self, object_pointer);
 }
 
 // Calls the member selected by `self`'s +0x14/+0x18 pair on the object at `object_pointer`, then tail-calls the second
 // member selected by +0x1C/+0x20.
-GT_FUNCTION(0x08C2DCF8u, func_08C2DCF8, Word, (Game &game, Ptr<Object_08BEAF2C> self, u32, u32 object_pointer)) {
+GT_FUNCTION(0x08C2DCF8u, Class_08CD4848_call_member_then_tail, Word, (Game &game, Ptr<Object_08BEAF2C> self, u32, u32 object_pointer)) {
     return call_member_then_tail(game, self, object_pointer);
 }
 
 // Copies `length` bytes from `source` into the buffer owned by `self` when needed, then returns `self` or tail-calls the
 // buffer replace helper with the old length.
-GT_FUNCTION(0x08C74DD8u, func_08C74DD8, Word, (Game &game, Ptr<u32> self, Ptr<u8> source, u32 length)) {
+GT_FUNCTION(0x08C74DD8u, assign_characters, Word, (Game &game, Ptr<u32> self, Ptr<u8> source, u32 length)) {
     GT_FRAME(0x10u);
     Ptr<Object_0880D054_2> buffer = *self;
     const u32 old_length = word(game, buffer - 0xCu);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08C74DD8u, func_08C74DD8, Word, (Game &game, Ptr<u32> self, Ptr<u8
         return self;
     }
     frame.close();
-    return func_08C74D38(game, pointer_cast<Object_08C74D38>(self), 0u, old_length, source, length);
+    return replace_string_range_3(game, pointer_cast<Object_08C74D38>(self), 0u, old_length, source, length);
 }
 
 } // namespace gt::game

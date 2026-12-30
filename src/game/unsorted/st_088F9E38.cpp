@@ -60,16 +60,16 @@ GT_FUNCTION(0x088F9E38u, func_088F9E38, Void, (Game &game, Ptr<Object_088F9E38> 
         cursor += 4u;
     }
     func_08B03A04(game, holder->f1C, key);
-    const Ptr<Object_08BBB790> target = func_08BBBC8C(game, address_of(list->f0->f4), cursor);
+    const Ptr<Object_08BBB790> target = erase_element(game, address_of(list->f0->f4), cursor);
     const u32 limit = list->f0->f4.f4;
     local_0.f0 = 0x08BBB694u;
     local_0.f4 = 0u;
-    func_08BBB790(game, target, limit, &local_0);
+    call_on_each_element(game, target, limit, &local_0);
 }
 
 // Builds a 0x20-byte object holding the value a1 into out[0], and puts in out[1] the function-local static at
 // 0x08D76158, which is constructed on first use under the guard byte 0x08D76150.
-GT_FUNCTION(0x088FA158u, func_088FA158, Void, (Game &game, Ptr<Object_08889BB4> out, Ptr<Object_08889BB4> value)) {
+GT_FUNCTION(0x088FA158u, make_object_with_static, Void, (Game &game, Ptr<Object_08889BB4> out, Ptr<Object_08889BB4> value)) {
     constexpr Ptr<s8> guard = &g_08D76150;
     constexpr Ptr<Object_08BBB6C8> shared = pointer_cast<Object_08BBB6C8>(&g_08D76158);
     GT_FRAME(0x20u);
@@ -93,13 +93,13 @@ GT_FUNCTION(0x088FA158u, func_088FA158, Void, (Game &game, Ptr<Object_08889BB4> 
 
 // Asks 0x088FAC2C about word(a0 + 4); if it answers, fills the block a1 through 0x08BBBE68, sets its +0x10/+0x14 to 0.5
 // and +0x18 to 0, and returns the index the query left, or -1 (none, or a negative status).
-GT_FUNCTION(0x088FA58Cu, func_088FA58C, Word, (Game &game, Ptr<Object_088FA58C> self, Ptr<Object_088FA58C_1> out, Ptr<Object_088FA58C_2> from, Ptr<Object_088FA58C_3> to)) {
+GT_FUNCTION(0x088FA58Cu, Class_08CC4140_find_segment_hit, Word, (Game &game, Ptr<Object_088FA58C> self, Ptr<Object_088FA58C_1> out, Ptr<Object_088FA58C_2> from, Ptr<Object_088FA58C_3> to)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x30u), 0u);
     put(game, frame.at(0x34u), 0xFFFFFFFFu);
     u32 result = 0xFFFFFFFFu;
-    if (func_088FAC2C(game, self->f4, frame.at(0u), from, to) != 0u) {
-        func_08BBBE68(game, address_of(out->f0), frame.at(0x1Cu));
+    if (intersect_segment_3(game, self->f4, frame.at(0u), from, to) != 0u) {
+        copy_four_floats_2(game, address_of(out->f0), frame.at(0x1Cu));
         const s32 status = s32_at(game, frame.at(0x34u));
         const u32 index = word(game, frame.at(0x30u));
         result = status < 0 ? 0xFFFFFFFFu : index;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x088FA58Cu, func_088FA58C, Word, (Game &game, Ptr<Object_088FA58C> 
 
 // The float at +0xC of 16-byte entry entry_index: in the table at +0x50 of the object at a0 + 4, else in the table at +0x5C of
 // the object at a0, else 0.
-GT_FUNCTION(0x088FAEFCu, func_088FAEFC, Float, (Game &game, Ptr<Object_08898918_1> self, u32 entry_index)) {
+GT_FUNCTION(0x088FAEFCu, get_point_fourth_float, Float, (Game &game, Ptr<Object_08898918_1> self, u32 entry_index)) {
     const u32 offset = entry_index * 16u;
     const Ptr<Object_08900DE8> second = self->f4;
     if (second != 0u) {
@@ -124,20 +124,20 @@ GT_FUNCTION(0x088FAEFCu, func_088FAEFC, Float, (Game &game, Ptr<Object_08898918_
 }
 
 // Forwards the low byte of `flag_word` to 0x089010A0 on the second object, else to 0x08903568 on the first; 0 with neither.
-GT_FUNCTION(0x088FB100u, func_088FB100, Float, (Game &game, Ptr<Object_088FB100> self, u32 flag_word, float value, float step)) {
+GT_FUNCTION(0x088FB100u, get_wrapped_difference_2, Float, (Game &game, Ptr<Object_088FB100> self, u32 flag_word, float value, float step)) {
     const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08900DE8> second = self->f4;
     if (second != 0u) {
-        return func_089010A0(game, second, flag, value, step);
+        return subtract_and_wrap(game, second, flag, value, step);
     }
     const Ptr<Object_08903350> first = self->f0;
-    if (first != 0u) return func_08903568(game, first, flag, value, step);
+    if (first != 0u) return get_wrapped_difference(game, first, flag, value, step);
     return 0.0f;
 }
 
 // Adds object a1 to the list at +0x540 of the entry that virtual slot 0x30 of a0 answers (0 without one, else 1).
 // The insertion flag is 1, after the object's slot 3 has run, when neither the entry check nor its name test applies.
-GT_FUNCTION(0x088FC214u, func_088FC214, Word, (Game &game, u32 self, Ptr<Object_088FC214_1> object)) {
+GT_FUNCTION(0x088FC214u, add_object_to_entry_list, Word, (Game &game, u32 self, Ptr<Object_088FC214_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088FC214_entry> entry = call_virtual(game, self, 0x30u, {self}).v0;
     if (entry == 0u) {
@@ -156,18 +156,18 @@ GT_FUNCTION(0x088FC214u, func_088FC214, Word, (Game &game, u32 self, Ptr<Object_
         call_pointer(game, method, {object, holder->f18, 0u, table});
         flag = 1u;
     }
-    func_089613A8(game, address_of(entry->f540), object, flag);
+    add_or_merge_keyed_flag(game, address_of(entry->f540), object, flag);
     return 1u;
 }
 
 // Big-endian table lookup: if the record a0 starts with the magic and index a1 is below the count of 0x088FDA60, returns
 // word a1 of the table whose address is at +4 of what 0x088FD9AC gives; otherwise 0.
-GT_FUNCTION(0x088FDA84u, func_088FDA84, Word, (Game &game, Ptr<Object_088FD9AC> record, u32 index)) {
+GT_FUNCTION(0x088FDA84u, get_table_word_by_index_2, Word, (Game &game, Ptr<Object_088FD9AC> record, u32 index)) {
     GT_FRAME(0x10u);
     u32 result = 0u;
     if (__builtin_bswap32(record->f0) == 0x47636966u) {
-        if (signed_of(index) < signed_of(func_088FDA60(game, record))) {
-            const Ptr<Object_088FDA84_header> header = func_088FD9AC(game, record);
+        if (signed_of(index) < signed_of(get_current_entry_first_word(game, record))) {
+            const Ptr<Object_088FDA84_header> header = get_current_table_word(game, record);
             const Ptr<u32> table = __builtin_bswap32(header->f4);
             result = __builtin_bswap32(table[index]);
         }
@@ -176,7 +176,7 @@ GT_FUNCTION(0x088FDA84u, func_088FDA84, Word, (Game &game, Ptr<Object_088FD9AC> 
 }
 
 // Frees the block held at +4 of a0, if any, and clears the field.
-GT_FUNCTION(0x088FDF98u, func_088FDF98, Void, (Game &game, Ptr<Object_088FDF98> self)) {
+GT_FUNCTION(0x088FDF98u, free_held_block, Void, (Game &game, Ptr<Object_088FDF98> self)) {
     GT_FRAME(0x10u);
     const u32 block = self->f4;
     if (block != 0u) {
@@ -187,7 +187,7 @@ GT_FUNCTION(0x088FDF98u, func_088FDF98, Void, (Game &game, Ptr<Object_088FDF98> 
 
 // Constructs the object a0: a new cleared 0x64-byte state at +0, the guarded static 0x08D76990 at +4, the flag bytes
 // +8..+0xC (only +9 set), and then 0x08B28DCC on the member at +0x10.
-GT_FUNCTION(0x088FEA94u, func_088FEA94, Void, (Game &game, Ptr<Object_088FEA94> out)) {
+GT_FUNCTION(0x088FEA94u, Class_08CC5370_construct, Void, (Game &game, Ptr<Object_088FEA94> out)) {
     constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D76988);
     constexpr Ptr<u32> shared = table_08D76990;
     {
@@ -217,7 +217,7 @@ GT_FUNCTION(0x088FEA94u, func_088FEA94, Void, (Game &game, Ptr<Object_088FEA94> 
 
 // The first index below the count of 0x08900DE8(a0, 0) whose value from 0x08900E14 is above the threshold f12, or the
 // count when none is.
-GT_FUNCTION(0x08900E70u, func_08900E70, Word, (Game &game, Ptr<Object_08900DE8> self, float threshold)) {
+GT_FUNCTION(0x08900E70u, find_first_row_above, Word, (Game &game, Ptr<Object_08900DE8> self, float threshold)) {
     GT_FRAME(0x20u);
     const s32 count = signed_of(func_08900DE8(game, self, 0u));
     s32 index = 0;
@@ -229,12 +229,12 @@ GT_FUNCTION(0x08900E70u, func_08900E70, Word, (Game &game, Ptr<Object_08900DE8> 
 
 // Recursive segment test through a split tree of boxes: a0 tree, a1 context, a2 box, a3 / t0 segment ends, t1 node
 // index, t2 depth left (leaves below 0, tested by 0x0890171C), t3 lane. Returns 1 as soon as a child reports a hit.
-GT_FUNCTION(0x08901DB8u, func_08901DB8, Word,
+GT_FUNCTION(0x08901DB8u, intersect_segment_with_tree_2, Word,
             (Game &game, Ptr<Object_08900DE8> tree, Ptr<Object_088D2D10_1> context, Ptr<float> box, Ptr<float> start, Ptr<float> finish, u32 index, s32 level, u32 lane)) {
     constexpr u32 self_address = 0x08901DB8u;
     Frame frame(game, 0x70u);
     if (level < 0) {
-        return func_0890171C(game, tree, context, pointer_cast<Vector3>(start), pointer_cast<Vector3>(finish), lane);
+        return intersect_segment_with_cell(game, tree, context, pointer_cast<Vector3>(start), pointer_cast<Vector3>(finish), lane);
     }
     const u32 split_byte = u8_at(game, tree->f98 + index);
     const u32 axis = split_byte >> 6;

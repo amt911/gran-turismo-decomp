@@ -21,7 +21,7 @@ namespace gt::game {
 using namespace structured;
 
 // Compares the 6 bytes at self + 0x10 with zero via guest::memcmp; returns 1 when all are zero, else 0.
-GT_FUNCTION(0x08B3F940u, func_08B3F940, Word, (Game &game, Ptr<Object_08B3F7CC> self, Ptr<Object_08838DA8_1> reference)) {
+GT_FUNCTION(0x08B3F940u, is_key_equal_2, Word, (Game &game, Ptr<Object_08B3F7CC> self, Ptr<Object_08838DA8_1> reference)) {
     GT_FRAME(0x10u);
     const u32 mismatch = gt_libc_memcmp(game, self + 0x10u, reference, 6u);
     return mismatch < 1u ? 1u : 0u;
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08B3FA3Cu, func_08B3FA3C, Void, (Game &game, Ptr<Object_08B3FA3C> 
 }
 
 // While the word at 0x08D69500 is non-zero: calls 0x08B40148 on self, then 0x08B2E2B8(0x3E80). v0 ends as that word.
-GT_FUNCTION(0x08B40860u, func_08B40860, Word, (Game &game, Ptr<Object_08B40148> self)) {
+GT_FUNCTION(0x08B40860u, wait_until_flag_clears, Word, (Game &game, Ptr<Object_08B40148> self)) {
     GT_FRAME(0x10u);
     u32 pending = g_08D69500;
     while (pending != 0u) {
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B42618u, func_08B42618, Word, (Game &game, Ptr<Object_08B08450> 
 }
 
 // 64-bit difference: the (v1:v0) that 0x08B2E05C(self) returns, minus the 64-bit value at self + 0x4890, borrow included.
-GT_FUNCTION(0x08B462B8u, func_08B462B8, DoubleWord, (Game &game, Ptr<Object_08B46270> self)) {
+GT_FUNCTION(0x08B462B8u, Class_08CDAAB8_get_elapsed_time, DoubleWord, (Game &game, Ptr<Object_08B46270> self)) {
     GT_FRAME(0x10u);
     const u64 time = func_08B2E05C(game);
     const u64 base = self->f4890 | static_cast<u64>(self->f4894) << 32;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B46628u, func_08B46628, Void, (Game &game, Ptr<Object_08B46270> 
 }
 
 // When the word at +0x4898 of self is not negative: calls platform::net_adhocctl_del_handler with that word as a0, then stores -1 there.
-GT_FUNCTION(0x08B46880u, func_08B46880, Void, (Game &game, Ptr<Object_08B46270> self)) {
+GT_FUNCTION(0x08B46880u, remove_adhocctl_handler, Void, (Game &game, Ptr<Object_08B46270> self)) {
     GT_FRAME(0x10u);
     const u32 handle = self->f4898;
     if (static_cast<s32>(handle) >= 0) {
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08B46880u, func_08B46880, Void, (Game &game, Ptr<Object_08B46270> 
 }
 
 // Calls 0x08B47AD4(self, size), then tail-calls guest::memcpy(self + 0x18, buffer, the halfword at self).
-GT_FUNCTION(0x08B47AE8u, func_08B47AE8, Void, (Game &game, Ptr<Object_08B47AE8> self, Ptr<u8> buffer, u32 value)) {
+GT_FUNCTION(0x08B47AE8u, set_payload, Void, (Game &game, Ptr<Object_08B47AE8> self, Ptr<u8> buffer, u32 value)) {
     {
         GT_FRAME(0x10u);
         func_08B47AD4(game, address_of(self->f0), value);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B48748u, Class_08CDAB78_destroy_and_free, Void, (Game &game, Ptr
 
 // When byte self[4] is set and the object self[0] is non-null, guest::free(object) runs; then byte self[4] and
 // the word self[0] are cleared. v0 is 0 unless that call ran (then its result).
-GT_FUNCTION(0x08B487B8u, func_08B487B8, Void, (Game &game, Ptr<Object_08B487AC> self)) {
+GT_FUNCTION(0x08B487B8u, release_owned_buffer_2, Void, (Game &game, Ptr<Object_08B487AC> self)) {
     GT_FRAME(0x10u);
     if (self->f4 != 0u) {
         const Ptr<Object_08B489D0> object = self->f0;

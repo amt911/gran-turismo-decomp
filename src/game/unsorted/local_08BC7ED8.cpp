@@ -63,7 +63,7 @@ void commit_run(Game &game, u32 self) {
         put(game, scene + 0x24u, 0u);
         put(game, scene + 0x20u, word(game, word(game, runner + 0x48u) + 0x74u));
     }
-    func_0890673C(game, scene + 0x34u, self + 0x88u);
+    build_from_source_table(game, scene + 0x34u, self + 0x88u);
     const u32 runner_now = word(game, self + 0x88u);
     func_08910C7C(game, scene + 0x528u, word(game, word(game, runner_now + 0x48u) + 0x4Cu), scene + 0x20u);
     put(game, scene + 0x18u, word(game, self + 0x88u));
@@ -96,8 +96,8 @@ void commit_value_pair(Game &game, u32 self) {
 // Looks up the value of the name held at `name` and stores its flag and counted pair at +0x7C/+0x80/+0x84. Gives the value.
 u32 read_value(Game &game, Frame &frame, u32 self, u32 name, u32 name_offset, u32 scratch_offset, u32 result_offset) {
     const u32 lookup = func_089624EC(game, word(game, self + 0x38u) + 8u);
-    func_08B93CD8(game, frame.at(name_offset), word(game, name), frame.at(scratch_offset));
-    func_08BC17C8(game, frame.at(result_offset), lookup, frame.at(name_offset));
+    String_construct_characters(game, frame.at(name_offset), word(game, name), frame.at(scratch_offset));
+    find_or_create_shared_entry(game, frame.at(result_offset), lookup, frame.at(name_offset));
     const u32 flag = u8_at(game, frame.at(result_offset));
     const u32 value = word(game, frame.at(result_offset + 4u));
     const u32 holder = word(game, frame.at(result_offset + 8u));
@@ -112,10 +112,10 @@ void register_for_course(Game &game, Frame &frame, u32 self, u32 state, u32 name
     call_virtual(game, self, 0xCu, {self, frame.at(0x74u)});
     put(game, self + 4u, state);
     const u32 registry = func_089624EC(game, word(game, self + 0x38u) + 8u);
-    func_08B93CD8(game, frame.at(name_offset), word(game, kCoursedata), frame.at(scratch_offset));
+    String_construct_characters(game, frame.at(name_offset), word(game, kCoursedata), frame.at(scratch_offset));
     put(game, frame.at(member_offset), 0x08BC7ED8u);
     put(game, frame.at(member_offset + 4u), 0u);
-    func_08BC1AFC(game, registry, frame.at(name_offset), frame.at(member_offset), self);
+    call_or_queue_handler(game, registry, frame.at(name_offset), frame.at(member_offset), self);
     release_string(game, word(game, frame.at(name_offset)));
 }
 
@@ -131,13 +131,13 @@ void read_runway(Game &game, Frame &frame, u32 self) {
 
     if (u8_at(game, self + 0x7Cu) != 0u) {
         const u32 handle = func_089624EC(game, word(game, self + 0x38u) + 8u);
-        func_08BC7744(game, frame.at(0x4Cu), handle, kRunway);
+        make_shared_pointer(game, frame.at(0x4Cu), handle, kRunway);
         const u32 run_value = word(game, frame.at(0x4Cu));
         const u32 run_holder = word(game, frame.at(0x50u));
         put(game, self + 0x9Cu, run_value);
         assign_counted(game, self + 0xA0u, run_holder);
-        func_08BAEC80(game, frame.at(0x50u));
-        func_08AC04B4(game, self, 0u, self + 0x5Cu, 1u, 0u);
+        release_shared_reference_2(game, frame.at(0x50u));
+        start_keyed_request(game, self, 0u, self + 0x5Cu, 1u, 0u);
         put(game, self + 4u, 0xBCu);
         call_virtual(game, self, 0xCu, {self, frame.at(0x74u)});
         const u32 target = word(game, self + 8u);
@@ -156,7 +156,7 @@ void start_from_value(Game &game, Frame &frame, u32 self, u32 record) {
     const u32 found = func_089624F4(game, word(game, self + 0x38u) + 8u);
     const u32 data = word(game, record + 0x14u);
     if (word(game, found) != 0u) {
-        const u32 value = func_089625E0(game, word(game, found), word(game, data + 0xCu), word(game, data + 4u));
+        const u32 value = get_block_word(game, word(game, found), word(game, data + 0xCu), word(game, data + 4u));
         const u32 holder = word(game, found + 4u);
         const u32 object = word(game, found);
         retain_block(game, holder);
@@ -173,9 +173,9 @@ void start_from_value(Game &game, Frame &frame, u32 self, u32 record) {
         retain_block(game, holder);
         put(game, frame.at(0x80u), node);
         release_block(game, holder);
-        if (word(game, frame.at(0x80u)) == 0u) func_0896264C(game, object, value);
+        if (word(game, frame.at(0x80u)) == 0u) free_block_4(game, object, value);
         release_block(game, holder);
-        func_08B8E380(game, frame.at(0x80u), value, value);
+        ignore_variadic_arguments(game, frame.at(0x80u), value, value);
         release_block(game, holder);
     } else {
         put(game, frame.at(0x7Cu), 0u);
@@ -185,7 +185,7 @@ void start_from_value(Game &game, Frame &frame, u32 self, u32 record) {
     const u32 container = word(game, self + 0x88u) + 0x118u;
     u32 end = word(game, container + 4u);
     if (end == word(game, container + 8u)) {
-        func_08BC09EC(game, container, end, frame.at(0x7Cu));
+        insert_shared_pair(game, container, end, frame.at(0x7Cu));
     } else {
         if (end != 0u) {
             put(game, end, word(game, frame.at(0x7Cu)));
@@ -196,8 +196,8 @@ void start_from_value(Game &game, Frame &frame, u32 self, u32 record) {
         }
         put(game, container + 4u, end + 8u);
     }
-    func_08AC0584(game, self, word(game, word(game, record + 0x14u) + 8u), 1u);
-    func_08BAEC80(game, frame.at(0x80u));
+    read_member_sized_data(game, self, word(game, word(game, record + 0x14u) + 8u), 1u);
+    release_shared_reference_2(game, frame.at(0x80u));
     call_virtual(game, self, 0xCu, {self, frame.at(0x74u)});
 }
 
@@ -210,7 +210,7 @@ void start_from_name(Game &game, Frame &frame, u32 self, u32 record) {
     const u32 key = word(game, data + 0xCu);
     if (object != 0u) {
         RecursiveLock_acquire(game, object + 0x6Cu);
-        const u32 value = func_08B2CB18(game, object + 8u, key, 0x80u);
+        const u32 value = allocate_aligned_block_3(game, object + 8u, key, 0x80u);
         RecursiveLock_release(game, object + 0x6Cu);
         const u32 holder = word(game, found + 4u);
         const u32 source = word(game, found);
@@ -228,9 +228,9 @@ void start_from_name(Game &game, Frame &frame, u32 self, u32 record) {
         retain_block(game, holder);
         put(game, frame.at(0x60u), node);
         release_block(game, holder);
-        if (word(game, frame.at(0x60u)) == 0u) func_08BBD3B4(game, source, value);
+        if (word(game, frame.at(0x60u)) == 0u) Class_08C8A120_free_block_under_lock(game, source, value);
         release_block(game, holder);
-        func_08B8E380(game, frame.at(0x60u), value, value);
+        ignore_variadic_arguments(game, frame.at(0x60u), value, value);
         release_block(game, holder);
     } else {
         put(game, frame.at(0x5Cu), 0u);
@@ -240,9 +240,9 @@ void start_from_name(Game &game, Frame &frame, u32 self, u32 record) {
     const u32 node_now = word(game, frame.at(0x60u));
     put(game, slot, value_now);
     assign_counted(game, slot + 4u, node_now);
-    func_08BAEC80(game, frame.at(0x60u));
+    release_shared_reference_2(game, frame.at(0x60u));
     put(game, word(game, record + 0x14u) + 8u, word(game, word(game, self + 0x88u) + 0x110u));
-    func_08AC0584(game, self, word(game, word(game, record + 0x14u) + 8u), 0u);
+    read_member_sized_data(game, self, word(game, word(game, record + 0x14u) + 8u), 0u);
     call_virtual(game, self, 0xCu, {self, frame.at(0x74u)});
 }
 
@@ -259,7 +259,7 @@ void start_from_record(Game &game, Frame &frame, u32 self) {
         return;
     }
     if (word(game, word(game, self + 8u) + 0xA8u) != 0u) return;
-    func_08905D18(game, word(game, self + 0x88u));
+    relocate_resource_and_swap_dxt1(game, word(game, self + 0x88u));
     func_089061D0(game, word(game, self + 0x88u));
     const u32 value = word(game, self + 0x9Cu);
     const u32 holder = word(game, self + 0xA0u);
@@ -267,14 +267,14 @@ void start_from_record(Game &game, Frame &frame, u32 self) {
     put(game, self + 0xA0u, 0u);
     put(game, frame.at(0x34u), value);
     put(game, frame.at(0x38u), holder);
-    func_08BAEC80(game, frame.at(0x38u));
+    release_shared_reference_2(game, frame.at(0x38u));
     read_runway(game, frame, self);
 }
 
 // State 0: the "coursedata" value, then the run's pairs and state 0x69, or (with no value) the runway read or state 0x9C.
 void initialise(Game &game, Frame &frame, u32 self) {
     read_value(game, frame, self, kCoursedata, 0x30u, 0x10u, 0xA8u);
-    func_08BAEC80(game, frame.at(0xB0u));
+    release_shared_reference_2(game, frame.at(0xB0u));
     release_string(game, word(game, frame.at(0x30u)));
 
     if (u8_at(game, self + 0x7Cu) == 0u) {
@@ -288,16 +288,16 @@ void initialise(Game &game, Frame &frame, u32 self) {
     }
 
     const u32 handle = func_089624EC(game, word(game, self + 0x38u) + 8u);
-    func_08BC7744(game, frame.at(0x6Cu), handle, kCoursedata);
+    make_shared_pointer(game, frame.at(0x6Cu), handle, kCoursedata);
     const u32 run_value = word(game, frame.at(0x6Cu));
     const u32 run_holder = word(game, frame.at(0x70u));
     put(game, self + 0x9Cu, run_value);
     assign_counted(game, self + 0xA0u, run_holder);
-    func_08BAEC80(game, frame.at(0x70u));
+    release_shared_reference_2(game, frame.at(0x70u));
 
     const u32 lookup = func_089624EC(game, word(game, self + 0x38u) + 8u);
-    func_08B93CD8(game, frame.at(0x2Cu), word(game, kCoursedata), frame.at(0xFu));
-    func_08BC7948(game, frame.at(0x64u), lookup, frame.at(0x2Cu), frame.at(0xEu), 0x10u);
+    String_construct_characters(game, frame.at(0x2Cu), word(game, kCoursedata), frame.at(0xFu));
+    replace_named_entry_object(game, frame.at(0x64u), lookup, frame.at(0x2Cu), frame.at(0xEu), 0x10u);
     const u32 value = word(game, frame.at(0x64u));
     const u32 holder = word(game, frame.at(0x68u));
     put(game, self + 0x88u, value);
@@ -305,7 +305,7 @@ void initialise(Game &game, Frame &frame, u32 self) {
     release_block(game, word(game, frame.at(0x68u)));
     release_string(game, word(game, frame.at(0x2Cu)));
 
-    func_08AC032C(game, self, self + 0x3Cu, word(game, self + 0x88u), 0x110u);
+    create_record_and_notify(game, self, self + 0x3Cu, word(game, self + 0x88u), 0x110u);
     put(game, self + 4u, 0x69u);
     func_08AC0388(game, self, frame.at(0x74u));
 }
@@ -350,27 +350,27 @@ void arm_run(Game &game, Frame &frame, u32 self) {
     if (word(game, handle + 0xA8u) != 0u) return;
     put(game, self + 0x90u, word(game, handle + 0xB8u));
     const u32 lookup = func_089624EC(game, word(game, self + 0x38u) + 8u);
-    func_08B93CD8(game, frame.at(0x1Cu), word(game, kRunway), frame.at(0xAu));
-    func_08BC728C(game, frame.at(0x44u), lookup, frame.at(0x1Cu), word(game, self + 0x90u), 0x80u);
+    String_construct_characters(game, frame.at(0x1Cu), word(game, kRunway), frame.at(0xAu));
+    replace_named_entry_block(game, frame.at(0x44u), lookup, frame.at(0x1Cu), word(game, self + 0x90u), 0x80u);
     const u32 holder = word(game, frame.at(0x48u));
     retain_block(game, holder);
     const u32 carried = word(game, frame.at(0x44u));
     put(game, self + 0x94u, word(game, frame.at(0x44u)));
     assign_counted(game, self + 0x98u, holder, carried);
     release_carrying(game, holder, carried);
-    func_08BAEC80(game, frame.at(0x48u));
+    release_shared_reference_2(game, frame.at(0x48u));
     release_string(game, word(game, frame.at(0x1Cu)));
     put(game, self + 4u, 0xCDu);
-    func_08AC0448(game, self, word(game, self + 0x94u), word(game, self + 0x90u), frame.at(0x74u));
+    start_request_2(game, self, word(game, self + 0x94u), word(game, self + 0x90u), frame.at(0x74u));
 }
 
 } // namespace
 
 // One step of the driver behind the "coursedata" / "runway" events: the word at self+4 selects the step
 // (0, 0x69, 0x9C, 0xBC, 0xCD, 0xE7). The counted copy made into the frame at entry is dropped at the end.
-GT_FUNCTION(0x08BC7ED8u, func_08BC7ED8, Void, (Game &game, Ptr<Object_08AC032C> self)) {
+GT_FUNCTION(0x08BC7ED8u, Class_08C8A120_step_course_data_events, Void, (Game &game, Ptr<Object_08AC032C> self)) {
     Frame frame(game, 0xF0u);
-    func_08BC0DA8(game, frame.at(0x74u), self);
+    copy_shared_reference_2(game, frame.at(0x74u), self);
     call_virtual(game, self, 0xCu, {self, 0u});
 
     u32 carried = 0u;  // the word still in the second argument register at the last release

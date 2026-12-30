@@ -43,10 +43,10 @@ void set_record_flag(Game &game, u32 self, u32 index, u32 flag_word, unsigned bi
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, &g_08CF575C);
         if (static_cast<s32>(index) >= 0) {
-            const u32 count = func_089E6B00(game, self);
+            const u32 count = get_item_count(game, self);
             const bool inside = static_cast<s32>(index) < static_cast<s32>(count);
             if (inside) {
-                const u32 record = func_089E5814(game, self, index);
+                const u32 record = get_current_array_element(game, self, index);
                 put(game, record + 0x20u, (word(game, record + 0x20u) & ~(1u << bit)) | ((flag & 1u) << bit));
             }
         }
@@ -83,7 +83,7 @@ u32 share_counted_buffer(Game &game, u32 destination, u32 source) {
     GT_FRAME(0x20u);
     const u32 body = buffer - 0xCu;
     if (static_cast<s32>(word(game, body + 8u)) < 0) {
-        const u32 copy = func_08C74458(game, body, frame.at(0u), 0u);
+        const u32 copy = clone_string_data(game, body, frame.at(0u), 0u);
         put(game, destination, copy);
         return copy;
     }
@@ -96,23 +96,23 @@ u32 share_counted_buffer(Game &game, u32 destination, u32 source) {
 
 } // namespace
 
-GT_FUNCTION(0x089E6B2Cu, func_089E6B2C, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
+GT_FUNCTION(0x089E6B2Cu, set_item_flag_bit20, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
     set_record_flag(game, self, index, flag_word, 20u);
 }
 
-GT_FUNCTION(0x089E6D0Cu, func_089E6D0C, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
+GT_FUNCTION(0x089E6D0Cu, set_item_flag_bit19, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
     set_record_flag(game, self, index, flag_word, 19u);
 }
 
-GT_FUNCTION(0x089E71ECu, func_089E71EC, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
+GT_FUNCTION(0x089E71ECu, set_item_flag_bit18, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
     set_record_flag(game, self, index, flag_word, 18u);
 }
 
-GT_FUNCTION(0x089E73CCu, func_089E73CC, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
+GT_FUNCTION(0x089E73CCu, set_item_flag_bit17, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
     set_record_flag(game, self, index, flag_word, 17u);
 }
 
-GT_FUNCTION(0x089E75ACu, func_089E75AC, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
+GT_FUNCTION(0x089E75ACu, set_item_visible, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
     set_record_flag(game, self, index, flag_word, 16u);
 }
 
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A5F2F0u, hULong_to_symbol, Word, (Game &game, Ptr<hULong> self, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
-    func_08A69654(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
+    set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
 }
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A60B2Cu, hUInt_to_symbol, Word, (Game &game, Ptr<hUInt> self, Pt
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
-    func_08A69654(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
+    set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
 }
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A74394u, hShort_to_symbol, Word, (Game &game, Ptr<hShort> self, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
-    func_08A69654(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
+    set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
 }
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08A84440u, hLong_to_symbol, Word, (Game &game, Ptr<hLong> self, Pt
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
-    func_08A69654(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
+    set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
 }
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A86B58u, hInt_to_symbol, Word, (Game &game, Ptr<hInt> self, Ptr<
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
-    func_08A69654(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
+    set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
 }
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A88B80u, hFloat_to_symbol, Word, (Game &game, Ptr<hFloat> self, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
-    func_08A69654(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
+    set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
 }
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08A8BF00u, hDouble_to_symbol, Word, (Game &game, Ptr<hDouble> self
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
-    func_08A69654(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
+    set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
 }
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A97108u, hByte_to_symbol, Word, (Game &game, Ptr<hByte> self, Pt
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
-    func_08A69654(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
+    set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
 }
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08A98194u, hBool_to_symbol, Word, (Game &game, Ptr<hBool> self, Pt
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
-    func_08A69654(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
+    set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
 }
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08AB1274u, hUShort_to_symbol, Word, (Game &game, Ptr<hUShort> self
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
-    func_08A69654(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
+    set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
 }
@@ -220,16 +220,16 @@ GT_FUNCTION(0x08AB2A20u, hUByte_to_symbol, Word, (Game &game, Ptr<hUByte> self, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
-    func_08A69654(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
+    set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
 }
 
-GT_FUNCTION(0x08C745A8u, func_08C745A8, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08C745A8u, share_counted_buffer_2, Word, (Game &game, u32 destination, u32 source)) {
     return share_counted_buffer(game, destination, source);
 }
 
-GT_FUNCTION(0x08C7464Cu, func_08C7464C, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08C7464Cu, share_counted_buffer_3, Word, (Game &game, u32 destination, u32 source)) {
     return share_counted_buffer(game, destination, source);
 }
 

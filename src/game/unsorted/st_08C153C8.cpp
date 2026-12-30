@@ -79,8 +79,8 @@ static void erase_range_201(Game &game, u32 tree, u32 first, u32 last, u32 clear
     if (last == first) return;
     u32 current = first;
     do {
-        const u32 next = func_08B5F100(game, current);
-        const u32 node = func_08B5F444(game, current, header);
+        const u32 next = tree_increment(game, current);
+        const u32 node = unlink_tree_node_and_rebalance(game, current, header);
         gt_core_holder_destroy(game, node + 0x14u);
         current = next;
         const u32 text = word(game, node + 0x10u);
@@ -96,12 +96,12 @@ static void erase_range_201(Game &game, u32 tree, u32 first, u32 last, u32 clear
 }
 
 // Calls the bound getter of a0 on a1, then the bound method of a0 on the getter's result.
-GT_FUNCTION(0x08C153C8u, func_08C153C8, Word, (Game &game, Ptr<Object_08C153C8> binding, u32 base)) {
+GT_FUNCTION(0x08C153C8u, Class_08CD0350_call_getter_then_method, Word, (Game &game, Ptr<Object_08C153C8> binding, u32 base)) {
     return bound_pair_201(game, binding, base);
 }
 
 // Bound getter of a1 applied to a2, then the bound method of a1 on that result, writing into a0; returns a0.
-GT_FUNCTION(0x08C159E4u, func_08C159E4, Word, (Game &game, u32 output, Ptr<Object_08C159E4_1> binding, u32 base)) {
+GT_FUNCTION(0x08C159E4u, Class_08CD02C0_call_getter_then_method_into, Word, (Game &game, u32 output, Ptr<Object_08C159E4_1> binding, u32 base)) {
     GT_FRAME(0x10u);
     const u32 adjustment = binding->f18;
     const u32 object = base + static_cast<u32>(signed_of(adjustment) >> 1);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08C15B68u, func_08C15B68, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 field_20 = pair->f4;
     Symbol_from_text(game, &name, source);
     const Ptr<Object_08C1486C> object = allocate_memory(game, 0x24u, 4u);
-    func_08A98220(game, address_of(object->f0), address_of(name));
+    Class_08CD4730_construct(game, address_of(object->f0), address_of(name));
     object->f0 = methods_08CD0398;
     object->f18 = second;
     object->f14 = first;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08C15B68u, func_08C15B68, Word, (Game &game, Ptr<Object_08808D54> 
     Symbol_release(game, &name.f0);
     local_0 = object;
     func_08A5D414(game, &holder.f0, address_of(local_0));
-    func_08A7C5C8(game, owner, &holder);
+    call_method_with_resolved_value(game, owner, &holder);
     return gt_core_holder_destroy(game, &holder.f0);
 }
 
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08C15FE4u, func_08C15FE4, Word, (Game &game, Ptr<Object_08C15FE4> 
 }
 
 // Makes a string of a0 copies of the character fill_character (a0 = 0 gives the shared empty one); returns its characters.
-GT_FUNCTION(0x08C19348u, func_08C19348, Word, (Game &game, u32 length, u32 fill_character)) {
+GT_FUNCTION(0x08C19348u, make_filled_string, Word, (Game &game, u32 length, u32 fill_character)) {
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill_character)));
     GT_FRAME(0x20u);
     Ptr<u8> characters = pointer_cast<u8>(&g_08D74FDC);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08C19348u, func_08C19348, Word, (Game &game, u32 length, u32 fill_
 }
 
 // Inserts the shared value at a2 before position a1 in the vector a0 (begin, end, capacity) of 4-byte holders.
-GT_FUNCTION(0x08C1ABE0u, func_08C1ABE0, Word, (Game &game, Ptr<Object_08C1ABE0> vector, u32 position, Ptr<u32> value)) {
+GT_FUNCTION(0x08C1ABE0u, insert_holder_into_vector, Word, (Game &game, Ptr<Object_08C1ABE0> vector, u32 position, Ptr<u32> value)) {
     GT_FRAME(0x30u);
     u32 end = vector->f4;
     const u32 capacity = vector->f8;
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08C1ABE0u, func_08C1ABE0, Word, (Game &game, Ptr<Object_08C1ABE0> 
 }
 
 // Reads up to a2 bytes into a1 from the 0x100-byte ring a0 (read cursor +8, bytes held +0xC, data +0x10); returns the count.
-GT_FUNCTION(0x08C1B56Cu, func_08C1B56C, Word, (Game &game, Ptr<Object_08C1B56C> ring, u32 output, u32 wanted)) {
+GT_FUNCTION(0x08C1B56Cu, read_from_ring_buffer, Word, (Game &game, Ptr<Object_08C1B56C> ring, u32 output, u32 wanted)) {
     const u32 held = ring->fC;
     const u32 count = wanted < held ? wanted : held;
     if (count != 0u) {
@@ -256,23 +256,23 @@ GT_FUNCTION(0x08C1B56Cu, func_08C1B56C, Word, (Game &game, Ptr<Object_08C1B56C> 
 }
 
 // Erases the nodes [a1, a2) of the tree a0; the full range is cleared with 0x08B87AB0.
-GT_FUNCTION(0x08C1C304u, func_08C1C304, Void, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> first, Ptr<Object_08B5F174> last)) {
+GT_FUNCTION(0x08C1C304u, erase_node_range, Void, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> first, Ptr<Object_08B5F174> last)) {
     erase_range_201(game, tree, first, last, 0x08B87AB0u);
 }
 
 // Erases the nodes [a1, a2) of the tree a0; the full range is cleared with 0x08B87B60.
-GT_FUNCTION(0x08C1C4B8u, func_08C1C4B8, Void, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> first, Ptr<Object_08B5F174> last)) {
+GT_FUNCTION(0x08C1C4B8u, erase_node_range_2, Void, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> first, Ptr<Object_08B5F174> last)) {
     erase_range_201(game, tree, first, last, 0x08B87B60u);
 }
 
 // Calls the bound getter of a0 on a1, then the bound method of a0 on the getter's result.
-GT_FUNCTION(0x08C1D980u, func_08C1D980, Word, (Game &game, Ptr<Object_08C153C8> binding, u32 base)) {
+GT_FUNCTION(0x08C1D980u, Class_08CD1F68_call_getter_then_method, Word, (Game &game, Ptr<Object_08C153C8> binding, u32 base)) {
     return bound_pair_201(game, binding, base);
 }
 
 // Takes one step of a0: stores at +4 what the source object at +8 gives for index +0x10 (when the byte at +0xC is set,
 // as the second element of a new pair whose first is the index); increments and returns the index.
-GT_FUNCTION(0x08C1E634u, func_08C1E634, Word, (Game &game, Ptr<Object_08C1E594> self)) {
+GT_FUNCTION(0x08C1E634u, Class_08CD22B8_fetch_next_element, Word, (Game &game, Ptr<Object_08C1E594> self)) {
     GT_FRAME(0x30u);
     const Ptr<u32> result = address_of(self->f4);
     if (u8_at(game, self + 0xCu) != 0u) {

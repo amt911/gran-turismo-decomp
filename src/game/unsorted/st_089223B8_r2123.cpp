@@ -30,7 +30,7 @@ using namespace structured;
 using namespace st_089223B8_r2123;
 
 // Fills the table entries of owner (a0) for keys 0x19 and 0x1A of source (a1) at index (a2) with option (a3), unless the key answers (-1,-1).
-GT_FUNCTION(0x0892C4B8u, func_0892C4B8, Void, (Game &game, Ptr<Object_088A3710_1> owner, Ptr<Object_0892C4B8_1> source, u32 index, u32 option)) {
+GT_FUNCTION(0x0892C4B8u, load_converted_table_entries, Void, (Game &game, Ptr<Object_088A3710_1> owner, Ptr<Object_0892C4B8_1> source, u32 index, u32 option)) {
     GT_FRAME(0x190u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{23u, 0x17Cu}, {19u, 0x16Cu}, {30u, 0x180u}, {17u, 0x164u}, {16u, 0x160u}, {31u, 0x184u},
@@ -39,10 +39,10 @@ GT_FUNCTION(0x0892C4B8u, func_0892C4B8, Void, (Game &game, Ptr<Object_088A3710_1
     const u32 first_buffer = frame.at(0xC8u);
     const u32 second_buffer = frame.at(0u);
 
-    const u64 first = func_0892F95C(game, source, 0x19u, option);
+    const u64 first = find_entry_by_rank_and_value(game, source, 0x19u, option);
     if (first != ~u64{0}) {
         const Ptr<Object_089364AC> context = SpecDB_instance(game);
-        func_08936584(game, context, 0u, static_cast<u32>(first), static_cast<u32>(first >> 32), frame.at(0x48u));
+        load_record_by_key(game, context, 0u, static_cast<u32>(first), static_cast<u32>(first >> 32), frame.at(0x48u));
         const u32 entries = word(game, word(game, frame.at(0x150u)) + 4u) + index * 0x240u;
         for (u32 offset = 0u; offset != 24u; offset += 4u) {
             put(game, frame.at(0x30u) + offset, word(game, frame.at(0x50u) + offset));
@@ -50,20 +50,20 @@ GT_FUNCTION(0x0892C4B8u, func_0892C4B8, Void, (Game &game, Ptr<Object_088A3710_1
         }
         for (u32 offset = 0u; offset != 24u; offset += 8u) {
             const Ptr<Object_089364AC> context = SpecDB_instance(game);
-            func_08936584(game, context, 0u, word(game, frame.at(0x30u) + offset), word(game, frame.at(0x30u) + offset + 4u), first_buffer);
+            load_record_by_key(game, context, 0u, word(game, frame.at(0x30u) + offset), word(game, frame.at(0x30u) + offset + 4u), first_buffer);
             const Ptr<Object_089364AC> context2 = SpecDB_instance(game);
-            func_08936584(game, context2, 0u, word(game, frame.at(0x18u) + offset), word(game, frame.at(0x18u) + offset + 4u), second_buffer);
-            func_0892C0C8(game, entries + offset * 0x18u, first_buffer, second_buffer);
+            load_record_by_key(game, context2, 0u, word(game, frame.at(0x18u) + offset), word(game, frame.at(0x18u) + offset + 4u), second_buffer);
+            convert_record_2(game, entries + offset * 0x18u, first_buffer, second_buffer);
         }
     }
 
-    const u64 second = func_0892F95C(game, source, 0x1Au, option);
+    const u64 second = find_entry_by_rank_and_value(game, source, 0x1Au, option);
     if (second == ~u64{0}) {
           // the addiu $v0, -1 before the pair test
         return;
     }
     const Ptr<Object_089364AC> context = SpecDB_instance(game);
-    func_08936584(game, context, 0u, static_cast<u32>(second), static_cast<u32>(second >> 32), frame.at(0x88u));
+    load_record_by_key(game, context, 0u, static_cast<u32>(second), static_cast<u32>(second >> 32), frame.at(0x88u));
     const u32 entries = word(game, word(game, frame.at(0x150u)) + 8u) + index * 0x240u;
     for (u32 offset = 0u; offset != 24u; offset += 4u) {
         put(game, frame.at(0x18u) + offset, word(game, frame.at(0x90u) + offset));
@@ -71,10 +71,10 @@ GT_FUNCTION(0x0892C4B8u, func_0892C4B8, Void, (Game &game, Ptr<Object_088A3710_1
     }
     for (u32 offset = 0u; offset != 24u; offset += 8u) {
         const Ptr<Object_089364AC> context = SpecDB_instance(game);
-        func_08936584(game, context, 0u, word(game, frame.at(0x18u) + offset), word(game, frame.at(0x18u) + offset + 4u), first_buffer);
+        load_record_by_key(game, context, 0u, word(game, frame.at(0x18u) + offset), word(game, frame.at(0x18u) + offset + 4u), first_buffer);
         const Ptr<Object_089364AC> context2 = SpecDB_instance(game);
-        func_08936584(game, context2, 0u, word(game, frame.at(0x30u) + offset), word(game, frame.at(0x30u) + offset + 4u), second_buffer);
-        func_0892C0C8(game, entries + offset * 0x18u, first_buffer, second_buffer);
+        load_record_by_key(game, context2, 0u, word(game, frame.at(0x30u) + offset), word(game, frame.at(0x30u) + offset + 4u), second_buffer);
+        convert_record_2(game, entries + offset * 0x18u, first_buffer, second_buffer);
     }
 }
 

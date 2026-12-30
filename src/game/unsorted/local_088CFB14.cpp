@@ -22,17 +22,17 @@ GT_FUNCTION(0x088CFB14u, func_088CFB14, Float, (Game &game, Ptr<Object_088CEA34>
     GT_FRAME(0x20u);
 
     const float rate_seed = self->f144;
-    const Ptr<float> row = func_088DA788(game, self->f0, self->f10);
+    const Ptr<float> row = get_slot_subobject(game, self->f0, self->f10);
     const float row_value = *row;
-    const float target = func_088CFA9C(game, self, rate_seed, row_value);
-    const float ramp = func_088CF414(game, self, self->f140);
+    const float target = get_track_view_angle_error(game, self, rate_seed, row_value);
+    const float ramp = evaluate_trapezoid_curve(game, self, self->f140);
     self->f114 = ramp;
-    const float shaped = func_088CF4AC(game, self, target);
+    const float shaped = get_descending_ramp_fraction(game, self, target);
     self->f120 = shaped;
     const float answer = ask_source(game, source);
-    const float scaled = func_088CF4F8(game, self, answer);
+    const float scaled = normalize_by_scale_clamped(game, self, answer);
     self->f118 = scaled;
-    const float last = func_088CF554(game, self);
+    const float last = interpolate_difference_curve(game, self);
     self->f11C = last;
 
     const float product = hot::psp_mul(hot::psp_mul(ramp, shaped), scaled);
@@ -41,7 +41,7 @@ GT_FUNCTION(0x088CFB14u, func_088CFB14, Float, (Game &game, Ptr<Object_088CEA34>
     float result = result_scaled;
     if (0.0f < result_scaled) {
         const float again = ask_source(game, source);
-        func_088CF5F4(game, self, rate, target, again);
+        accumulate_rate_statistics(game, self, rate, target, again);
     } else {
         result = 0.0f;
         self->fBC = 0u;

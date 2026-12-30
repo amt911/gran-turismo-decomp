@@ -164,7 +164,7 @@ GT_FUNCTION(0x0898FC74u, mTextBoxFace_line_height, Word, (Game &game, u32 out, u
         GT_LOCAL(u32, found, 4u);
         mTextBoxFace_holder_from(game, address_of(found), context);
         const Ptr<Object_0898FC74_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
-        const float value = func_089833AC(game, address_of(record->f130));
+        const float value = get_line_height(game, address_of(record->f130));
         GT_LOCAL(u32, made, 8u);
         adhoc_new_float_object(game, address_of(made), value);
         if (out != address_of(made)) gt_core_holder_reset(game, out, made);
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08990720u, mTextBoxFace_destroy_and_free, Void, (Game &game, Ptr<m
     release_string_061(game.rt, game.ctx, word(game, self + 0x160u), frame.at(0u));
     func_0897D548(game, address_of(self->f130));
     gt_core_holder_destroy(game, holder);
-    func_08995714(game, pointer_cast<mScrollRange>(self));
+    mScrollRange_destroy_2(game, pointer_cast<mScrollRange>(self));
     free_memory(game, self);
 }
 
@@ -261,14 +261,14 @@ GT_FUNCTION(0x08994994u, mScrollable_v_adjustment, Word, (Game &game, u32 out, u
     const Ptr<Object_08808D54> record = checked_object_061(game.rt, game.ctx, found, text_08CA41DC);
     GT_LOCAL(u32, made, 0u);
     mAdjustment_holder_from_2(game, &made, source);
-    func_08994574(game, record, made);
+    set_v_adjustment(game, record, made);
     gt_core_holder_destroy(game, &made);
     return gt_core_holder_destroy(game, &found);
 }
 
 // Lays out the widget a0: if it has a child (+0x130), gives it a rectangle inside the parent's size (margins from the
 // child when 0x08A008BC is positive) and keeps the margins (+0x134, +0x138) and the size less the far ones (+0x144, +0x148).
-GT_FUNCTION(0x089965F0u, func_089965F0, Void, (Game &game, Ptr<Object_089965F0> self)) {
+GT_FUNCTION(0x089965F0u, layout_child_widget, Void, (Game &game, Ptr<Object_089965F0> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, width, 0u);
     GT_LOCAL(float, height, 4u);
@@ -279,14 +279,14 @@ GT_FUNCTION(0x089965F0u, func_089965F0, Void, (Game &game, Ptr<Object_089965F0> 
     GT_LOCAL(float, bottom, 0x2Cu);
     const Ptr<Object_08808D54> child = self->f130;
     if (child == 0u) return;
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &width, &height);
+    get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &width, &height);
     const Ptr<Object_08808D54> measured = self->f130;
     bits(left) = 0u;
     bits(top) = 0u;
     bits(right) = 0u;
     bits(bottom) = 0u;
-    if (signed_of(func_08A008BC(game, measured)) > 0) {
-        func_08A00D00(game, &margins, self->f130);
+    if (signed_of(count_unflagged_children(game, measured)) > 0) {
+        get_children_bounds(game, &margins, self->f130);
         const u32 first = bits(margins.x);
         const u32 second = bits(margins.y);
         bits(left) = first;
@@ -303,7 +303,7 @@ GT_FUNCTION(0x089965F0u, func_089965F0, Void, (Game &game, Ptr<Object_089965F0> 
         bits(bottom) = full_height;
         bits(top) = 0u;
     }
-    func_0896A9C4(game, self->f130, &left, &top, &right, &bottom);
+    set_bounds_2(game, self->f130, &left, &top, &right, &bottom);
     const float inner_width = width - right;
     const float inner_height = height - bottom;
     const float origin_y = top;
@@ -315,7 +315,7 @@ GT_FUNCTION(0x089965F0u, func_089965F0, Void, (Game &game, Ptr<Object_089965F0> 
 }
 
 // Point of a cubic Bezier curve (de Casteljau): a0 = out pair, a1 = the four control points, f12 = t. Returns a0.
-GT_FUNCTION(0x08996A18u, func_08996A18, Void, (Game &game, u32 out, Ptr<Object_08995CB0> points, float t)) {
+GT_FUNCTION(0x08996A18u, evaluate_cubic_bezier, Void, (Game &game, u32 out, Ptr<Object_08995CB0> points, float t)) {
     const float inverse = 1.0f - t;
     GT_FRAME(0xC0u);
     const u32 ab = frame.at(0x60u);

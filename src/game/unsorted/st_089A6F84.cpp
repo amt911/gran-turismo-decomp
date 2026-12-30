@@ -19,7 +19,7 @@ namespace gt::game {
 using namespace structured;
 
 // Locks the page heap mutex (0x08CF4994), stores value into self + 0x1C, then tail-calls the unlock.
-GT_FUNCTION(0x089A6F84u, func_089A6F84, Void, (Game &game, Ptr<mRootTransition> self, u32 value)) {
+GT_FUNCTION(0x089A6F84u, set_second_state, Void, (Game &game, Ptr<mRootTransition> self, u32 value)) {
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, data_08CF4994);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x089AA9BCu, func_089AA9BC, Word, (Game &game, Ptr<Object_089773D0_2
     gt_libc_page_heap_heap_lock(game, lock);
     if (object->fF8 == 0u) object->fE4 = x;
     if (object->fF9 == 0u) object->fE8 = y;
-    func_089A8A78(game, pointer_cast<Object_08809BB0_1>(object), address_of(object->fE4), address_of(object->fE8));
+    clamp_point_to_rect(game, pointer_cast<Object_08809BB0_1>(object), address_of(object->fE4), address_of(object->fE8));
     if (object->fF8 == 0u) {
         const float current_x = object->fE4;
         object->f74 = 0u;
@@ -75,13 +75,13 @@ GT_FUNCTION(0x089AA9BCu, func_089AA9BC, Word, (Game &game, Ptr<Object_089773D0_2
 // Under the mutex 0x08CF4A2C: adds dx (f12) to the float at +0xE4 and dy (f13) to +0xE8 while the byte flags +0xF8 /
 // +0xF9 are zero, calls 0x089A8A78(self, +0xE4, +0xE8), copies them into the channels at +0x7C / +0x88 for the zero
 // flags, and writes +0xFA = 1 unless both flags are zero; tail-calls the unlock.
-GT_FUNCTION(0x089AAA94u, func_089AAA94, Word, (Game &game, Ptr<Object_089773D0_2> self, float dx, float dy)) {
+GT_FUNCTION(0x089AAA94u, move_position, Word, (Game &game, Ptr<Object_089773D0_2> self, float dx, float dy)) {
     GT_FRAME(0x20u);
     const u32 lock = data_08CF4A2C;
     gt_libc_page_heap_heap_lock(game, lock);
     if (self->fF8 == 0u) self->fE4 += dx;
     if (self->fF9 == 0u) self->fE8 += dy;
-    func_089A8A78(game, pointer_cast<Object_08809BB0_1>(self), address_of(self->fE4), address_of(self->fE8));
+    clamp_point_to_rect(game, pointer_cast<Object_08809BB0_1>(self), address_of(self->fE4), address_of(self->fE8));
     if (self->fF8 == 0u) {
         self->f74 = 0u;
         self->f7C = self->fE4;

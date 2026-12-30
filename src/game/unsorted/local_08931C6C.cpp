@@ -32,7 +32,7 @@ using namespace structured;
 GT_FUNCTION(0x08931C6Cu, func_08931C6C, Void, (Game &game, Ptr<Object_08838DA8> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC67A8;
-    func_08931B20(game, self);
+    release_held_member(game, self);
     const Ptr<Object_08931BB8_block> member = self->f4;
     frame.close();
     func_08937B04(game, member);
@@ -48,19 +48,19 @@ GT_FUNCTION(0x08A12834u, func_08A12834, Word, (Game &game, Ptr<Object_08A1256C> 
 }
 
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08A780B0.
-GT_FUNCTION(0x08A20FA8u, func_08A20FA8, Word, (Game &game, Ptr<mStreamPlayer> self)) {
+GT_FUNCTION(0x08A20FA8u, mStreamPlayer_destroy_2, Word, (Game &game, Ptr<mStreamPlayer> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD0918;
-    func_08A20858(game, self);
+    detach_and_stop_playback(game, self);
     frame.close();
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08A780B0.
-GT_FUNCTION(0x08A450DCu, func_08A450DC, Word, (Game &game, Ptr<mBlob> self)) {
+GT_FUNCTION(0x08A450DCu, mBlob_destroy_2, Word, (Game &game, Ptr<mBlob> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
-    func_08A4455C(game, self);
+    free_owned_buffer(game, self);
     frame.close();
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
@@ -69,14 +69,14 @@ GT_FUNCTION(0x08A450DCu, func_08A450DC, Word, (Game &game, Ptr<mBlob> self)) {
 GT_FUNCTION(0x08AD590Cu, func_08AD590C, Word, (Game &game, Ptr<Object_08AD5834> self, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     self->f0[0u].f0 = methods_08CD6EA0;
-    func_08AD5834(game, self);
+    release_all_held_records(game, self);
     frame.close();
     return func_08AD7DF8(game, pointer_cast<Object_08AD7CC0>(self));
 }
 
 // Walks the voices of `object` (list at +0x18); each one whose owner (+8) matches the request's (+4) gets the message {8, request's value
 // at +8} and is marked at +0x55. Returns whether the node that ended the walk has a negative word at +8.
-GT_FUNCTION(0x08AE39C4u, func_08AE39C4, Word, (Game &game, Ptr<Object_08AE3158> object, Ptr<Object_08AE39C4_1> request)) {
+GT_FUNCTION(0x08AE39C4u, send_command_8_to_owner_voices, Word, (Game &game, Ptr<Object_08AE3158> object, Ptr<Object_08AE39C4_1> request)) {
     GT_FRAME(0x60u);
     const Ptr<Object_08AE34A8> head = pointer_cast<Object_08AE34A8>(object->f14.f4);
     const u32 value = request->f8;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AE39C4u, func_08AE39C4, Word, (Game &game, Ptr<Object_08AE3158> 
         if (voice->f8 == owner) {
             put(game, frame.at(0u), 8u);
             put(game, frame.at(4u), value);
-            func_08AE85E8(game, static_cast<u32>(voice->f1A), frame.at(0u));
+            dispatch_record_message(game, static_cast<u32>(voice->f1A), frame.at(0u));
             voice->f55 = 1u;
         }
         const Ptr<Object_08AE34A8> next = voice->f4;
@@ -99,16 +99,16 @@ GT_FUNCTION(0x08AE39C4u, func_08AE39C4, Word, (Game &game, Ptr<Object_08AE3158> 
 
 // Numbers the tree in the 16-byte nodes at `base`: stores `count` (the depth) at +0xE of node `index`, visits the children (+8, +0xA;
 // negative: none) and returns the largest depth reached.
-GT_FUNCTION(0x08B26E14u, func_08B26E14, Word, (Game &game, Ptr<Object_08B26C84> base, u32 index, u32 count)) {
+GT_FUNCTION(0x08B26E14u, assign_node_depths, Word, (Game &game, Ptr<Object_08B26C84> base, u32 index, u32 count)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08B26C84> node = base + (index << 4);
     const s32 first = node->f8;
     node->fE = count;
     u32 result = count;
-    if (first >= 0) result = func_08B26E14(game, base, static_cast<u32>(first), count + 1u);
+    if (first >= 0) result = assign_node_depths(game, base, static_cast<u32>(first), count + 1u);
     const s32 second = node->fA;
     u32 other = count;
-    if (second >= 0) other = func_08B26E14(game, base, static_cast<u32>(second), count + 1u);
+    if (second >= 0) other = assign_node_depths(game, base, static_cast<u32>(second), count + 1u);
     return result < other ? other : result;
 }
 
@@ -117,10 +117,10 @@ GT_FUNCTION(0x08B26E14u, func_08B26E14, Word, (Game &game, Ptr<Object_08B26C84> 
 GT_FUNCTION(0x08B33B30u, func_08B33B30, DoubleWord, (Game &game, u32 fd, u32 unused, u32 offset_low, u32 offset_high, u32 whence)) {
     GT_FRAME(0x20u);
     for (;;) {
-        func_08B33AF4(game);
-        func_08B33ACC(game, fd);
+        wait_until_not_busy(game);
+        run_if_handle_in_table(game, fd);
         const s64 place = platform::lseek(game, fd, pair(offset_low, offset_high), whence);
-        const bool retry = func_08B33A7C(game, fd) != 0u;
+        const bool retry = is_handle_in_table(game, fd) != 0u;
         if (!retry && func_08B2DE00(game) != 0u) return pair(0x80020321u, 0u);
         if (place >= 0 || !retry) return static_cast<u64>(place);
     }

@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, Ptr<Obj
         require_object_r512(game, object);
         const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
         GT_LOCAL(u32, temporary, 8u);
-        func_08A950D0(game, address_of(temporary), characters, length, 0x10u);
+        make_holder_from_source(game, address_of(temporary), characters, length, 0x10u);
         return move_holder_r512(game, out, address_of(temporary));
     }
     if (mode != 1u) return 1u;
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, Ptr<Obj
         require_object_r512(game, object);
         const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
         GT_LOCAL(u32, temporary, 4u);
-        func_08A950D0(game, address_of(temporary), characters, length - skip, 0x10u);
+        make_holder_from_source(game, address_of(temporary), characters, length - skip, 0x10u);
         return move_holder_r512(game, out, address_of(temporary));
     }
     GT_LOCAL(u32, temporary, 0u);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A8B2C8u, func_08A8B2C8, Word, (Game &game, Ptr<Object_08A8B2C8> 
     const u32 method = table->f58;
     low_word_before(game, table);
     const GuestResult other = call_address(game, method, {object, method});
-    const u64 outcome = func_08B712B0(game, own_low, own_high, other.v0, other.v1);
+    const u64 outcome = subtract_doubles(game, own_low, own_high, other.v0, other.v1);
     const u32 outcome_low = static_cast<u32>(outcome);
     const u32 outcome_high = static_cast<u32>(outcome >> 32);
     GT_LOCAL(u32, temporary, 0u);

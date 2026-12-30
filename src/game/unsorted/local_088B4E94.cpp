@@ -30,7 +30,7 @@ void reset_global_list(Game &game) {
         func_08BB1534(game);
         cursor -= 4u;
     }
-    func_08BB1324(game, head, word(game, head), word(game, head + 4u));
+    erase_range_2(game, head, word(game, head), word(game, head + 4u));
     put(game, head + 0xCu, &g_08D75F68);
     put(game, head + 0x10u, 0u);
     put(game, head + 0x1Cu, 0u);
@@ -45,12 +45,12 @@ void reset_global_list(Game &game) {
 } // namespace
 
 // Resets the global list.
-GT_FUNCTION(0x088B4E94u, func_088B4E94, Void, (Game &game)) {
+GT_FUNCTION(0x088B4E94u, reset_global_list_3, Void, (Game &game)) {
     reset_global_list(game);
 }
 
 // Resets the global list.
-GT_FUNCTION(0x088C3548u, func_088C3548, Void, (Game &game)) {
+GT_FUNCTION(0x088C3548u, reset_global_list_4, Void, (Game &game)) {
     reset_global_list(game);
 }
 

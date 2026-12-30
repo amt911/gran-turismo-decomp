@@ -25,14 +25,14 @@ namespace {
 // Traction control of a car; `control` is its controller with the gains at +0x20..+0x2C. The driven wheels' grip, slip and torque give
 // a cut factor that scales the throttle at constants+0x534 (above 100 km/h through a spring filter). The early ends and the low-speed
 // path finish in the jump to 0x08945654(constants).
-GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Object_08945630> control)) {
+GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car, Ptr<Object_08945630> control)) {
     constexpr u32 kRace = &g_08CDE508;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, follower_slot, 4u);
     GT_LOCAL(u32, lead_slot, 8u);
     GT_LOCAL(u32, limit_slip_slot, 0u);
     const Ptr<CarState> constants = car->state;
-    const u32 active = func_08945630(game, control);
+    const u32 active = is_value_nonzero(game, control);
     const Ptr<CarRecord> state = car->record;
     const s32 kind = constants->f3;
     constants->f731 = active;
@@ -40,13 +40,13 @@ GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Obj
     const bool assisted = kind == 2 || constants->fE != 0u;
     follower_slot = 0u;
     lead_slot = 0u;
-    const u32 opponent = func_0894D050(game, car->world);
+    const u32 opponent = get_mode_code(game, car->world);
     if (!assisted) {
-        const s32 result = static_cast<s32>(func_089445D8(game, car, 1u));
+        const s32 result = static_cast<s32>(is_action_allowed(game, car, 1u));
         lead_slot = opponent;
         follower_slot = 0u;
         if (result > 0) {
-            const u32 follower = func_089444F8(game, car, 1, 0u, 0u);
+            const u32 follower = get_balance_and_limits(game, car, 1, 0u, 0u);
             follower_slot = follower;
             lead_slot = opponent;
             if (follower == 0u) {
@@ -87,18 +87,18 @@ GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Obj
             driven = index >= 2u;
         }
         if (!driven) continue;
-        const Ptr<Object_08945664_wheel> wheel = func_08955300(game, car, index);
-        const Ptr<Object_08945664_tyre_state> tyre_state = func_0894268C(game, state, index, wheel->fE9);
+        const Ptr<Object_08945664_wheel> wheel = get_indexed_state_member(game, car, index);
+        const Ptr<Object_08945664_tyre_state> tyre_state = get_slot_by_row_and_column(game, state, index, wheel->fE9);
         const float ratio = wheel->f3C;
         bool loaded;
         if (limit_slip_slot != 0u) {
             float speed;
             if (tyre_state->f251 == 0u) {
-                const float factor = func_08B49CC8(game, wheel->f24);
+                const float factor = compute_cosine(game, wheel->f24);
                 const float target = static_cast<float>(u8_at(game, kRace + 0x167u));
                 speed = times(times(target, float_of(0x3E8E38E4u)), factor);
             } else {
-                const u32 velocity = func_089554A8(game, car, index);
+                const u32 velocity = get_indexed_member(game, car, index);
                 const float along = times(Ptr<Object_08945664_velocity>(velocity)->f10, wheel->f2C);
                 speed = plus(times(Ptr<Object_08945664_velocity>(velocity)->fC, wheel->f30), along);
             }
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Obj
         if (threshold < slip) {
             float scale;
             if (follower_slot != 0u) {
-                const float follower_gain = func_0894F1A0(game, follower_slot);
+                const float follower_gain = get_follower_slot_value(game, follower_slot);
                 scale = 1.0f - times(slip - threshold, follower_gain);
             } else {
                 scale = 1.0f - times(slip - threshold, control->f24);

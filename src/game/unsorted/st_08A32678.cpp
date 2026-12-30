@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A32678u, mXml_parse, Void, (Game &game, u32, u32 source, s32 cou
     GT_LOCAL(u32, local_4, 4u);
     if (count <= 0) return;
     if (count >= 2) {
-        func_08A85940(game, &local_4, args + 4u);
+        convert_to_integer_2(game, &local_4, args + 4u);
         const Ptr<Object_0881B068> entry = local_4;
         if (entry == 0u) gt_core_null_object_check(game);
         func_08A855E8(game, entry);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A32678u, mXml_parse, Void, (Game &game, u32, u32 source, s32 cou
     object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 second = call_virtual(game, object, 0xD8u, {object}).v0;
-    func_08A32350(game, target, first, second);
+    parse_document_with_callbacks(game, target, first, second);
     gt_core_holder_destroy(game, &local_0);
 }
 
@@ -94,9 +94,9 @@ GT_FUNCTION(0x08A32BF4u, mXml_register_members, Word, (Game &game, Ptr<Object_08
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, object);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08A32AE4u);
-    func_08B87108(game, self, text_08CACC0C, 0x08A32678u);
-    return func_08B8D51C(game, self, text_08CACC14, 0x08A327A4u, 0u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A32AE4u);
+    register_native_method(game, self, text_08CACC0C, 0x08A32678u);
+    return register_attribute_with_one_handler(game, self, text_08CACC14, 0x08A327A4u, 0u);
 }
 
 // Script method (-, self, argument count, argument array): calls 08A34FB8 on self's object with the value made from args[0] and
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A36240u, MSound_fadeInMusic, Void, (Game &game, u32, u32 self, s
     mSound_holder_from_2(game, &local_4, self);
     const Ptr<Object_08A34FB8> target = local_4;
     if (target == 0u) gt_core_null_object_check(game);
-    func_08A34FB8(game, target, word(game, frame.at(8u)), amount);
+    fade_in_music(game, target, word(game, frame.at(8u)), amount);
     gt_core_holder_destroy(game, &local_4);
     const u32 text = word(game, frame.at(8u));
     const u32 header = text - 0xCu;
@@ -153,17 +153,17 @@ GT_FUNCTION(0x08A38304u, MRandom_getValue, Void, (Game &game, u32 destination, u
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     if (count < 2) return;
-    func_08A85940(game, &local_8, args);
+    convert_to_integer_2(game, &local_8, args);
     Ptr<Object_0881B068> object = local_8;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 first = func_08A855E8(game, object);
     gt_core_holder_destroy(game, &local_8);
-    func_08A85940(game, &local_4, args + 4u);
+    convert_to_integer_2(game, &local_4, args + 4u);
     object = local_4;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 span = func_08A855E8(game, object) - first;
     gt_core_holder_destroy(game, &local_4);
-    const float offset = func_08B1ECFC(game, static_cast<float>(signed_of(span)));
+    const float offset = get_random_scaled_float(game, static_cast<float>(signed_of(span)));
     const float sum = offset + static_cast<float>(signed_of(first));
     adhoc_new_integer_object(game, address_of(local_0), static_cast<u32>(gt::trunc_word(sum)));
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
@@ -181,12 +181,12 @@ GT_FUNCTION(0x08A386E8u, MRandom_getMTFloat, Word, (Game &game, u32 destination,
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     if (count >= 2) {
-        func_08A87CD8(game, &local_14, args);
+        construct_and_assign_entry(game, &local_14, args);
         u32 object = local_14;
         if (object == 0u) gt_core_null_object_check(game);
         const float from = float_method_089(game.rt, game.ctx, object);
         gt_core_holder_destroy(game, &local_14);
-        func_08A87CD8(game, &local_10, args + 4u);
+        construct_and_assign_entry(game, &local_10, args + 4u);
         object = local_10;
         if (object == 0u) gt_core_null_object_check(game);
         const float to = float_method_089(game.rt, game.ctx, object);
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08A386E8u, MRandom_getMTFloat, Word, (Game &game, u32 destination,
         mRandom_holder_from(game, &local_8, source);
         const Ptr<Object_08A386E8_curve> curve = local_8;
         if (curve == 0u) gt_core_null_object_check(game);
-        const float answer = func_08B1EFBC(game, address_of(curve->f14), from, to);
+        const float answer = get_random_float_in_range_2(game, address_of(curve->f14), from, to);
         adhoc_new_float_object(game, address_of(local_C), answer);
         if (destination != address_of(local_C)) gt_core_holder_reset(game, destination, local_C);
         gt_core_holder_destroy(game, &local_C);
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08A386E8u, MRandom_getMTFloat, Word, (Game &game, u32 destination,
         mRandom_holder_from(game, &local_0, source);
         const Ptr<Object_08A386E8_curve_v2> curve = local_0;
         if (curve == 0u) gt_core_null_object_check(game);
-        const float answer = func_08B1EFBC(game, address_of(curve->f14), 0.0f, 1.0f);
+        const float answer = get_random_float_in_range_2(game, address_of(curve->f14), 0.0f, 1.0f);
         adhoc_new_float_object(game, address_of(local_4), answer);
         if (destination != address_of(local_4)) gt_core_holder_reset(game, destination, local_4);
         gt_core_holder_destroy(game, &local_4);
@@ -233,13 +233,13 @@ GT_FUNCTION(0x08A392C8u, MProgress_setRange, Word, (Game &game, u32, u32 self, s
     mProgress_holder_from_2(game, &local_0, self);
     const Ptr<Object_08A38BE0> target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
-    func_08A38F98(game, target, from, to);
+    set_range(game, target, from, to);
     return gt_core_holder_destroy(game, &local_0);
 }
 
 // Writes the string (a1) into the object's (a0) 0x100-byte buffer at +0x14 (used count at +0x20, lock at +0x124), in pieces
 // as room appears, sleeping between attempts; gives up after ten rounds.
-GT_FUNCTION(0x08A39E64u, func_08A39E64, Void, (Game &game, Ptr<Object_08A39E64> self, Ptr<u8> text)) {
+GT_FUNCTION(0x08A39E64u, write_string_with_retry, Void, (Game &game, Ptr<Object_08A39E64> self, Ptr<u8> text)) {
     const u32 lock = self + 0x124u;
     {
         GT_FRAME(0x30u);
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08A39E64u, func_08A39E64, Void, (Game &game, Ptr<Object_08A39E64> 
             if (room > 0) {
                 if (room >= remaining) {
                     gt_libc_page_heap_heap_lock(game, lock);
-                    func_08C1B60C(game, address_of(self->f14), text, static_cast<u32>(remaining));
+                    write_to_ring_buffer(game, address_of(self->f14), text, static_cast<u32>(remaining));
                     gt_libc_page_heap_heap_unlock(game, lock);
                     finished = true;
                     continue;
@@ -260,7 +260,7 @@ GT_FUNCTION(0x08A39E64u, func_08A39E64, Void, (Game &game, Ptr<Object_08A39E64> 
                 const Ptr<u8> copy = static_cast<u32>(gt_libc_malloc(game, size));
                 libc_strncpy(game, copy, text, size);
                 gt_libc_page_heap_heap_lock(game, lock);
-                func_08C1B60C(game, address_of(self->f14), copy, size);
+                write_to_ring_buffer(game, address_of(self->f14), copy, size);
                 gt_libc_page_heap_heap_unlock(game, lock);
                 gt_libc_free(game, copy);
                 text += size;
@@ -286,13 +286,13 @@ GT_FUNCTION(0x08A3AC40u, MMusic_stop, Word, (Game &game, u32, u32 self, s32 coun
     mMusic_holder_from(game, &local_0, self);
     const Ptr<mMusic> target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
-    func_08A3A4CC(game, target, amount);
+    stop_playback_2(game, target, amount);
     return gt_core_holder_destroy(game, &local_0);
 }
 
 // (object, count, data, first holder, second holder): with count 0 resets the holders at +0x30 / +0x34 and returns 1; else,
 // if the link at +0x18 exists, assigns the two holders, passes count and data to the link and returns 1; else returns 0.
-GT_FUNCTION(0x08A3B330u, func_08A3B330, Void, (Game &game, Ptr<Object_08A3B330> object, u32 count, u32 data, Ptr<Object_08A3B330_3> first_source, Ptr<Object_08A3B330_4> second_source)) {
+GT_FUNCTION(0x08A3B330u, set_data_and_holders, Void, (Game &game, Ptr<Object_08A3B330> object, u32 count, u32 data, Ptr<Object_08A3B330_3> first_source, Ptr<Object_08A3B330_4> second_source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

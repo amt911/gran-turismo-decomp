@@ -25,7 +25,7 @@ GT_FUNCTION(0x08900E14u, func_08900E14, Float, (Game &game, Ptr<Object_08900DE8>
 
 // Float at index a2 of the table at word(a0 + 0x14) (entries 8 bytes, the second word points at floats indexed by a1 * 4).
 // f0 = 0.0 unless a2 < the count at +0x10 (signed). v0 = 1 when in range, else 0 (and 0 is returned).
-GT_FUNCTION(0x08900F20u, func_08900F20, Float, (Game &game, Ptr<Object_08900F20> self, u32 column, u32 index)) {
+GT_FUNCTION(0x08900F20u, get_row_value_2, Float, (Game &game, Ptr<Object_08900F20> self, u32 column, u32 index)) {
     const u32 count = self->f10;
     const bool in_range = signed_of(index) < signed_of(count);
     if (!in_range) return 0.0f;
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08900F20u, func_08900F20, Float, (Game &game, Ptr<Object_08900F20>
 }
 
 // Reduces the angle f12 modulo the period at self + 0x14 into (-period, period]; returns the remainder in f0.
-GT_FUNCTION(0x0890103Cu, func_0890103C, Float, (Game &game, Ptr<Object_08900DE8> self, float angle)) {
+GT_FUNCTION(0x0890103Cu, wrap_by_period, Float, (Game &game, Ptr<Object_08900DE8> self, float angle)) {
     const float period = self->f14;
     if (period < angle) {
         const float steps = static_cast<float>(trunc_word(angle / period));
@@ -48,7 +48,7 @@ GT_FUNCTION(0x0890103Cu, func_0890103C, Float, (Game &game, Ptr<Object_08900DE8>
 
 // Fills out[0..2] from entry *index of the 12-byte table at obj + 0x78: out[0] = obj->+0x84,
 // out[1] = obj->+0x8C + (packed & 0xFFFFFF) * 2, out[2] = out[1] + (packed >> 24) * 2. Returns out.
-GT_FUNCTION(0x089032FCu, func_089032FC, Void, (Game &game, Ptr<Object_089032FC> out, Ptr<Object_089032FC_1> obj, Ptr<Object_088FAD1C_2> object)) {
+GT_FUNCTION(0x089032FCu, get_entry_index_range, Void, (Game &game, Ptr<Object_089032FC> out, Ptr<Object_089032FC_1> obj, Ptr<Object_088FAD1C_2> object)) {
     const u32 index = object->f0;
     const Ptr<Object_089032FC_entry> entry = obj->f78 + index * 12u;
     const u32 first_value = obj->f84;
@@ -70,63 +70,63 @@ GT_FUNCTION(0x0890337Cu, func_0890337C, Float, (Game &game, Ptr<Object_08903350>
 }
 
 // Calls 08905FB4(word(block + 4..0x10), argument) for each of the four words, then tail-calls it with word(block + 0x14).
-GT_FUNCTION(0x08905FD8u, func_08905FD8, Void, (Game &game, Ptr<Object_08905EB4> block, u32 value)) {
+GT_FUNCTION(0x08905FD8u, reset_child_records, Void, (Game &game, Ptr<Object_08905EB4> block, u32 value)) {
     GT_FRAME(0x10u);
     for (u32 offset = 4u; offset <= 0x10u; offset += 4u) {
-        func_08905FB4(game, word(game, block + offset), value);
+        reset_inner_records(game, word(game, block + offset), value);
     }
     frame.close();
-    func_08905FB4(game, block->f14, value);
+    reset_inner_records(game, block->f14, value);
 }
 
 // Tail-calls 089062A8(1, 0xFFFF).
 GT_FUNCTION(0x089062F8u, func_089062F8, Word, (Game &game)) {
-    return func_089062A8(game, 1u, 0xFFFFu);
+    return make_listener_object(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 08906670(1, 0xFFFF).
 GT_FUNCTION(0x08906730u, func_08906730, Word, (Game &game)) {
-    return func_08906670(game, 1u, 0xFFFFu);
+    return register_five_factories_3(game, 1u, 0xFFFFu);
 }
 
 // Builds the block *holder from the table at word(source) + 0x48: sets up its sub-objects with 08BD3400 / 089099B8 / 08BD31D4,
 // stores 3 and 0x7F7FFFFF at +0x3C/+0x44, sets flag 0x20000 on two sub-objects, then copies source[0] to +0x14 and its counted pointer to +0x18.
-GT_FUNCTION(0x0890673Cu, func_0890673C, Void, (Game &game, Ptr<Object_0890673C> holder, Ptr<Object_0890673C_1> source)) {
+GT_FUNCTION(0x0890673Cu, build_from_source_table, Void, (Game &game, Ptr<Object_0890673C> holder, Ptr<Object_0890673C_1> source)) {
     constexpr u32 kFlag = 0x20000u;
     GT_FRAME(0x20u);
     auto table = [&]() { return u32(source->f0->f48); };
     auto block = [&]() { return u32(holder->f0); };
-    func_08BD3400(game, address_of(Ptr<Object_0890673C_base>(block())->f1C), Ptr<Object_0890673C_t>(table())->f4);
-    func_089099B8(game, block() + 0x28u, Ptr<Object_0890673C_t>(table())->f28);
+    call_then_flag_record_2(game, address_of(Ptr<Object_0890673C_base>(block())->f1C), Ptr<Object_0890673C_t>(table())->f4);
+    reset_record_for_new_key(game, block() + 0x28u, Ptr<Object_0890673C_t>(table())->f28);
     Ptr<Object_0890673C_base>(block())->f1C.f20 = 3u;
     Ptr<Object_0890673C_base>(block())->f44 = float_of(0x7F7FFFFFu);
     {
         const Ptr<Object_08BD31AC> base = address_of(Ptr<Object_0890673C_base>(block())->f1C);
         base->f24 |= kFlag;
     }
-    func_08BD31D4(game, address_of(Ptr<Object_0890673C_base>(block())->f48), Ptr<Object_0890673C_t>(table())->f4);
+    call_then_flag_record(game, address_of(Ptr<Object_0890673C_base>(block())->f48), Ptr<Object_0890673C_t>(table())->f4);
     {
         const Ptr<Object_08BD31C0> base = address_of(Ptr<Object_0890673C_base>(block())->f48);
         base->f14 |= kFlag;
     }
-    func_08BD31D4(game, address_of(Ptr<Object_0890673C_base>(block())->f64), Ptr<Object_0890673C_t>(table())->fC);
-    func_08BD31D4(game, address_of(Ptr<Object_0890673C_base>(block())->f80), Ptr<Object_0890673C_t>(table())->f8);
-    func_08BD3400(game, address_of(Ptr<Object_0890673C_base>(block())->f9C), Ptr<Object_0890673C_t>(table())->f10);
-    func_089099B8(game, block() + 0xA8u, Ptr<Object_0890673C_t>(table())->f2C);
-    func_08BD31D4(game, address_of(Ptr<Object_0890673C_base>(block())->fC8), Ptr<Object_0890673C_t>(table())->f14);
-    func_08BD3400(game, address_of(Ptr<Object_0890673C_base>(block())->fE4), Ptr<Object_0890673C_t>(table())->f4);
+    call_then_flag_record(game, address_of(Ptr<Object_0890673C_base>(block())->f64), Ptr<Object_0890673C_t>(table())->fC);
+    call_then_flag_record(game, address_of(Ptr<Object_0890673C_base>(block())->f80), Ptr<Object_0890673C_t>(table())->f8);
+    call_then_flag_record_2(game, address_of(Ptr<Object_0890673C_base>(block())->f9C), Ptr<Object_0890673C_t>(table())->f10);
+    reset_record_for_new_key(game, block() + 0xA8u, Ptr<Object_0890673C_t>(table())->f2C);
+    call_then_flag_record(game, address_of(Ptr<Object_0890673C_base>(block())->fC8), Ptr<Object_0890673C_t>(table())->f14);
+    call_then_flag_record_2(game, address_of(Ptr<Object_0890673C_base>(block())->fE4), Ptr<Object_0890673C_t>(table())->f4);
     {
         const Ptr<Object_0890673C_t> t = table();
         const Ptr<Object_089099B8> target = block() + 0xF0u;
         const u32 value = func_08BD2D68(game, t->f34, t->f28);
-        func_089099B8(game, target, value);
+        reset_record_for_new_key(game, target, value);
     }
-    func_08BD3400(game, address_of(Ptr<Object_0890673C_base>(block())->f110), Ptr<Object_0890673C_t>(table())->f10);
+    call_then_flag_record_2(game, address_of(Ptr<Object_0890673C_base>(block())->f110), Ptr<Object_0890673C_t>(table())->f10);
     {
         const Ptr<Object_0890673C_t> t = table();
         const Ptr<Object_089099B8> target = block() + 0x11Cu;
         const u32 value = func_08BD2D68(game, t->f3C, t->f2C);
-        func_089099B8(game, target, value);
+        reset_record_for_new_key(game, target, value);
     }
     const Ptr<Object_0890673C_base> base = block();
     const u32 previous = base->f18;

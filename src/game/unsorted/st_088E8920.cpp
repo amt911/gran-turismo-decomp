@@ -13,7 +13,7 @@ using namespace structured;
 
 // If the mirror (+0x2E4) of a0 exists: when word +0x1C is 1, copies the signed byte +0x3C of the mirror into word
 // +0x2B8 of a0 and returns that byte; otherwise (or with no mirror) returns 1.
-GT_FUNCTION(0x088E89A4u, func_088E89A4, Void, (Game &game, Ptr<Object_088E7E94> self)) {
+GT_FUNCTION(0x088E89A4u, sync_index_from_mirror, Void, (Game &game, Ptr<Object_088E7E94> self)) {
     const Ptr<Object_088DB990> mirror = self->f2E4;
     if (mirror == 0u) {
         return;

@@ -54,17 +54,17 @@ GT_FUNCTION(0x08A59DC4u, stFloat_set_value, Word, (Game &game, Ptr<stFloat>, Ptr
 }
 
 // Asks 0x08AD39E4(self, key) for a table; when the index is inside its count (+0x10), returns 0x08AD393C(self, entry), else 0.
-GT_FUNCTION(0x08AD3A8Cu, func_08AD3A8C, Word, (Game &game, Ptr<Object_08AD393C> self, u32 key, u32 index)) {
+GT_FUNCTION(0x08AD3A8Cu, get_record_from_table, Word, (Game &game, Ptr<Object_08AD393C> self, u32 key, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AD3A8C_table> table = func_08AD39E4(game, self, key);
+    const Ptr<Object_08AD3A8C_table> table = get_table_word_by_index(game, self, key);
     if (table == 0u || static_cast<s32>(index) < 0 || index >= table->f10) return 0u;
     const u32 entry = table->f14[index];
     frame.close();
-    return func_08AD393C(game, self, entry);
+    return get_record_by_index(game, self, entry);
 }
 
 // For index 0 and 1 runs the object's virtual +0x28 with the index, then marks byte +8 of that 0x10-byte record with 0xFF.
-GT_FUNCTION(0x08AD8294u, func_08AD8294, Word, (Game &game, Ptr<Object_08AD7CC0> object)) {
+GT_FUNCTION(0x08AD8294u, Class_08CD6FC8_reset_both_records, Word, (Game &game, Ptr<Object_08AD7CC0> object)) {
     GT_FRAME(0x20u);
     u32 left = 0u;
     for (u32 index = 0u; index != 2u; ++index) {
@@ -75,31 +75,31 @@ GT_FUNCTION(0x08AD8294u, func_08AD8294, Word, (Game &game, Ptr<Object_08AD7CC0> 
 }
 
 // Returns the address given by 0x08B21894 advanced by the halfword stored at it.
-GT_FUNCTION(0x08B218A4u, func_08B218A4, Word, (Game &game, Ptr<Object_08B218A4> self)) {
+GT_FUNCTION(0x08B218A4u, get_end_of_sized_block, Word, (Game &game, Ptr<Object_08B218A4> self)) {
     GT_FRAME(0x10u);
     const Ptr<u16> base = func_08B21894(game, pointer_cast<Object_08B21894>(self));
     return base + *base;
 }
 
 // Calls 0x08B5DE48 and returns the address 0x08D726D8.
-GT_FUNCTION(0x08B5DF1Cu, func_08B5DF1C, Word, (Game &game)) {
+GT_FUNCTION(0x08B5DF1Cu, get_once_initialized_object, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    func_08B5DE48(game);
+    run_once_initialization(game);
     return &g_08D726D8;
 }
 
 // Fills `count` float slots from `out` on with the float at `source`.
-GT_FUNCTION(0x08BA5290u, func_08BA5290, Void, (Game &game, Ptr<u32> out, u32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x08BA5290u, fill_float_slots, Void, (Game &game, Ptr<u32> out, u32 count, Ptr<u32> source)) {
     fill_floats(game, out, count, source);
 }
 
 // Fills `count` float slots from `out` on with the float at `source`.
-GT_FUNCTION(0x08BA52E8u, func_08BA52E8, Void, (Game &game, Ptr<u32> out, u32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x08BA52E8u, fill_float_slots_2, Void, (Game &game, Ptr<u32> out, u32 count, Ptr<u32> source)) {
     fill_floats(game, out, count, source);
 }
 
 // Fills `count` float slots from `out` on with the float at `source`.
-GT_FUNCTION(0x08BEF150u, func_08BEF150, Void, (Game &game, Ptr<u32> out, u32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x08BEF150u, fill_floats_2, Void, (Game &game, Ptr<u32> out, u32 count, Ptr<u32> source)) {
     fill_floats(game, out, count, source);
 }
 

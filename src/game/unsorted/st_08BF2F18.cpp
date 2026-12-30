@@ -58,23 +58,23 @@ static u32 chain_members_r516(Game &game, u32 binding, u32 object, u32 extra) {
 }
 
 // Chains two bound member functions: a0 = binding (two member pointers), a1 = object, a2 = argument of the second.
-GT_FUNCTION(0x08BF2F18u, func_08BF2F18, Word, (Game &game, Ptr<Object_08BF2F18> binding, u32 object, u32 extra)) {
+GT_FUNCTION(0x08BF2F18u, Class_08CCE2E8_call_member_chain, Word, (Game &game, Ptr<Object_08BF2F18> binding, u32 object, u32 extra)) {
     return chain_members_r516(game, binding, object, extra);
 }
 
 // Chains two bound member functions: a0 = binding (two member pointers), a1 = object, a2 = argument of the second.
-GT_FUNCTION(0x08BF34C0u, func_08BF34C0, Word, (Game &game, Ptr<Object_08BF2F18> binding, u32 object, u32 extra)) {
+GT_FUNCTION(0x08BF34C0u, Class_08CCE4B0_call_chained_members, Word, (Game &game, Ptr<Object_08BF2F18> binding, u32 object, u32 extra)) {
     return chain_members_r516(game, binding, object, extra);
 }
 
 // Chains two bound member functions: a0 = binding (two member pointers), a1 = object, a2 = argument of the second.
-GT_FUNCTION(0x08BF6A54u, func_08BF6A54, Word, (Game &game, Ptr<Object_08BF2F18> binding, u32 object, u32 extra)) {
+GT_FUNCTION(0x08BF6A54u, Class_08CCE838_call_chain_with_argument, Word, (Game &game, Ptr<Object_08BF2F18> binding, u32 object, u32 extra)) {
     return chain_members_r516(game, binding, object, extra);
 }
 
 // Chains three bound members of a0 (+0x14, +0x1C) starting on the object *a2; 0x08BF7C30 builds a holder from the
 // last result on the stack, which is then stored into a1 and destroyed.
-GT_FUNCTION(0x08BF833Cu, func_08BF833C, Word, (Game &game, Ptr<Object_08BF833C> binding, u32 destination, Ptr<Object_08BF833C_2> source)) {
+GT_FUNCTION(0x08BF833Cu, Class_08CCE9E8_get_chained_member_value, Word, (Game &game, Ptr<Object_08BF833C> binding, u32 destination, Ptr<Object_08BF833C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 adjust = binding->f18;
@@ -94,19 +94,19 @@ GT_FUNCTION(0x08BF833Cu, func_08BF833C, Word, (Game &game, Ptr<Object_08BF833C> 
         next_target = binding->f1C;
     }
     const u32 value = call_pointer(game, next_target, {next_self, result}).v0;
-    func_08BF7C30(game, address_of(local_0), value);
+    construct_holder_from_value(game, address_of(local_0), value);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
 
 // Chains two bound member functions: a0 = binding (two member pointers), a1 = object, a2 = argument of the second.
-GT_FUNCTION(0x08BF86E8u, func_08BF86E8, Word, (Game &game, Ptr<Object_08BF2F18> binding, u32 object, u32 extra)) {
+GT_FUNCTION(0x08BF86E8u, Class_08CCE958_call_chain_with_argument, Word, (Game &game, Ptr<Object_08BF2F18> binding, u32 object, u32 extra)) {
     return chain_members_r516(game, binding, object, extra);
 }
 
 // Calls the member at +0x14 of a0 on the object *a2, then the one at +0x1C, which returns a holder on the stack; a
 // second holder made from it by 0x08BF7CA0 is stored into a1 and both are destroyed.
-GT_FUNCTION(0x08BF8780u, func_08BF8780, Word, (Game &game, Ptr<Object_08BF8780> binding, u32 destination, Ptr<Object_08BF8780_2> source)) {
+GT_FUNCTION(0x08BF8780u, Class_08CCE8C8_get_converted_member_value, Word, (Game &game, Ptr<Object_08BF8780> binding, u32 destination, Ptr<Object_08BF8780_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

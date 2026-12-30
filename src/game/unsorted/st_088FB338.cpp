@@ -12,7 +12,7 @@ using namespace structured;
 
 // Builds three components in a0 from the pair at a1 / a2 and the parameter f12: the component at index a3 is the
 // parameter itself, the others are the linear combination of the two arrays. v0 ends as 2 (the last index compared).
-GT_FUNCTION(0x088FB338u, func_088FB338, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second, u32 index, float parameter)) {
+GT_FUNCTION(0x088FB338u, interpolate_point_at_axis, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second, u32 index, float parameter)) {
     const u32 offset = index << 2;
     const float a = float_at(game, offset + first);
     const float b = float_at(game, offset + second);

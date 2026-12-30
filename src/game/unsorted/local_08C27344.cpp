@@ -30,7 +30,7 @@ void make_paired_object(Game &game, u32 self, u32 text, u32 first, u32 second, u
     const u32 second_high = word(game, second + 4u);
     Symbol_from_text(game, &local_8, text);
     const u32 object = allocate_memory(game, 0x24u, 4u);
-    func_08A80214(game, object, address_of(local_8));
+    Class_08CD4120_construct(game, object, address_of(local_8));
     put(game, object, table);
     put(game, object + 0x18u, first_high);
     put(game, object + 0x14u, first_low);
@@ -39,19 +39,19 @@ void make_paired_object(Game &game, u32 self, u32 text, u32 first, u32 second, u
     Symbol_release(game, &local_8.f0);
     local_0 = object;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
-    func_08A7C5C8(game, self, &local_4);
+    call_method_with_resolved_value(game, self, &local_4);
     gt_core_holder_destroy(game, &local_4.f0);
 }
 
 } // namespace
 
 // Makes the paired object with table 0x08CD3F18 and gives it to `self`; `first` and `second` point at two words each.
-GT_FUNCTION(0x08C27344u, func_08C27344, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, u32 first, u32 second)) {
+GT_FUNCTION(0x08C27344u, make_paired_object_2, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, u32 first, u32 second)) {
     make_paired_object(game, self, text, first, second, methods_08CD3F18);
 }
 
 // Makes the paired object with table 0x08CD3DB0 and gives it to `self`; `first` and `second` point at two words each.
-GT_FUNCTION(0x08C27B50u, func_08C27B50, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, u32 first, u32 second)) {
+GT_FUNCTION(0x08C27B50u, make_paired_object_3, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, u32 first, u32 second)) {
     make_paired_object(game, self, text, first, second, methods_08CD3DB0);
 }
 

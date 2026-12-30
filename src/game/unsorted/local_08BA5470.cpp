@@ -24,7 +24,7 @@ using namespace structured;
 
 // vector<4-byte item>::insert(position, count, *value); the vector is {begin, end, capacity end}. With room the tail moves up
 // and the gap is filled; otherwise max(size, count) more items are allocated and the parts are copied around the gap.
-GT_FUNCTION(0x08BA5470u, func_08BA5470, Void, (Game &game, Ptr<Object_08BA51C0> vector, Ptr<Object_08BA5240_1> position, u32 count, Ptr<Object_08BA5470_3> value)) {
+GT_FUNCTION(0x08BA5470u, insert_n_words, Void, (Game &game, Ptr<Object_08BA51C0> vector, Ptr<Object_08BA5240_1> position, u32 count, Ptr<Object_08BA5470_3> value)) {
     GT_FRAME(0x40u);
     put(game, frame.at(0x10u), count);
     if (count == 0u) return;
@@ -42,15 +42,15 @@ GT_FUNCTION(0x08BA5470u, func_08BA5470, Void, (Game &game, Ptr<Object_08BA51C0> 
             const u32 moved = (end - bytes - position) & ~3u;
             vector->f4 = old_end + bytes;
             gt_libc_memmove(game, end - moved, pointer_cast<u8>(position), moved);
-            func_08BA5240(game, address_of(position->f0), position + word(game, frame.at(0x10u)) * 4u, frame.at(8u));
+            fill_word_range(game, address_of(position->f0), position + word(game, frame.at(0x10u)) * 4u, frame.at(8u));
         } else {
-            func_08BA52E8(game, address_of(end->f0), count - tail, frame.at(8u));
+            fill_float_slots_2(game, address_of(end->f0), count - tail, frame.at(8u));
             const u32 extra = (word(game, frame.at(0x10u)) - tail) * 4u;
             const Ptr<Object_08BA5240_1> gap_end = vector->f4 + extra;
             vector->f4 = gap_end;
             func_08BA52B8(game, address_of(position->f0), end, address_of(gap_end->f0));
             vector->f4 = vector->f4 + tail * 4u;
-            func_08BA5240(game, address_of(position->f0), end, frame.at(8u));
+            fill_word_range(game, address_of(position->f0), end, frame.at(8u));
         }
         return;
     }
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08BA5470u, func_08BA5470, Void, (Game &game, Ptr<Object_08BA51C0> 
         begin = vector->f0;
     }
     const Ptr<u32> gap = func_08B9A594(game, begin, position, buffer);
-    func_08BA5290(game, gap, word(game, frame.at(0x10u)), address_of(value->f0));
+    fill_float_slots(game, gap, word(game, frame.at(0x10u)), address_of(value->f0));
     const Ptr<Object_08BA5240_1> new_end = func_08B9A594(game, address_of(position->f0), vector->f4, address_of(gap[word(game, frame.at(0x10u))]));
     const Ptr<u32> first = vector->f0;
     func_08B9A574(game, first, vector->f4);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08BA5470u, func_08BA5470, Void, (Game &game, Ptr<Object_08BA51C0> 
 
 // vector<char>::insert of one byte: vector {begin, end, capacity end}, position, pointer to the byte. With spare room the
 // tail moves up in place; otherwise the size is doubled into a new buffer and the old one is freed.
-GT_FUNCTION(0x08C24AECu, func_08C24AEC, Word, (Game &game, Ptr<Object_08C24AEC> vector, Ptr<u8> position, Ptr<u8> source)) {
+GT_FUNCTION(0x08C24AECu, insert_byte, Word, (Game &game, Ptr<Object_08C24AEC> vector, Ptr<u8> position, Ptr<u8> source)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08A70D40_begin> end = vector->f4;
     if (end != vector->f8) {
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08C24AECu, func_08C24AEC, Word, (Game &game, Ptr<Object_08C24AEC> 
     if (gap != 0u) gap->f0 = *source;
     const Ptr<Object_08A70D40_begin> new_end = func_08C24A38(game, position, vector->f4, address_of(gap->f1));
     const Ptr<u8> first = vector->f0;
-    func_08C24A18(game, first, address_of(vector->f4->f0));
+    destroy_byte_range_2(game, first, address_of(vector->f4->f0));
     const Ptr<u8> old_buffer = vector->f0;
     if (old_buffer != 0u) free_memory(game, old_buffer);
     const u32 capacity_end = buffer + bytes;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08C24AECu, func_08C24AEC, Word, (Game &game, Ptr<Object_08C24AEC> 
 
 // Reserves room for `count` 16-bit elements in the vector {begin, end, capacity end}: moves them to a new block and frees
 // the old one. A negative count raises the length error.
-GT_FUNCTION(0x08C4A4ACu, func_08C4A4AC, Void, (Game &game, Ptr<Object_08C4A4AC> vector, u32 count)) {
+GT_FUNCTION(0x08C4A4ACu, reserve_halfword_capacity, Void, (Game &game, Ptr<Object_08C4A4AC> vector, u32 count)) {
     GT_FRAME(0x30u);
     Ptr<Object_08C4A4AC> source = vector;  // where the capacity and the elements are read from
     if (signed_of(count) < 0) {
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08C4A4ACu, func_08C4A4AC, Void, (Game &game, Ptr<Object_08C4A4AC> 
         bytes = count * 2u;
         block = static_cast<u32>(gt_libc_malloc(game, bytes));
     }
-    func_08C499C0(game, begin, end, block);
+    uninitialized_copy_halfwords_2(game, begin, end, block);
     const u32 old_begin = vector->f0;
     func_08C499B0(game, old_begin, vector->f4);
     const u32 old_block = vector->f0;

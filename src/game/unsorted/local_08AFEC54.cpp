@@ -15,7 +15,7 @@ using namespace structured;
 
 // Integrates one step into self; nothing when the scale self->+0xD8->+0x60 is 0. Otherwise builds the step vector,
 // adds it to self + 0x38, integrates self + 0x44, updates self + 0x50, and adds rate * factor to self->+0xD4.
-GT_FUNCTION(0x08AFEC54u, func_08AFEC54, Void, (Game &game, Ptr<Object_08AFD524> self, Ptr<Object_08AFEC54_1> first, Ptr<Vector3> second, float factor)) {
+GT_FUNCTION(0x08AFEC54u, apply_impulse, Void, (Game &game, Ptr<Object_08AFD524> self, Ptr<Object_08AFEC54_1> first, Ptr<Vector3> second, float factor)) {
     const Ptr<Object_088A82F8_2> holder = self->fD8;
     const float scale = holder->f60;
     if (scale == 0.0f) return;
@@ -30,9 +30,9 @@ GT_FUNCTION(0x08AFEC54u, func_08AFEC54, Void, (Game &game, Ptr<Object_08AFD524> 
     put(game, frame.at(0x20u), low);
     put(game, frame.at(0x24u), high);
     put(game, frame.at(0xCu), high);
-    func_08C46718(game, vector, frame.at(8u), high);
-    func_08C46508(game, address_of(self->f38), vector);
-    func_08C46508(game, address_of(self->f44), second);
+    scale_vector3_2(game, vector, frame.at(8u), high);
+    add_to_vector3(game, address_of(self->f38), vector);
+    add_to_vector3(game, address_of(self->f44), second);
     const u64 next = func_08C45E2C(game, self + 0x5Cu, self + 0x44u);
     const Ptr<Object_08C468E4_1> low2 = static_cast<u32>(next);
     const Ptr<Vector3> high2 = static_cast<u32>(next >> 32);
@@ -40,15 +40,15 @@ GT_FUNCTION(0x08AFEC54u, func_08AFEC54, Void, (Game &game, Ptr<Object_08AFD524> 
     put(game, frame.at(0x24u), high2);
     local_0 = low2;
     local_4 = high2;
-    func_08C468E4(game, address_of(self->f50), low2, high2);
+    transform_vector3(game, address_of(self->f50), low2, high2);
     const float before = self->fD4;
-    const float rate = func_08C460C4(game, vector);
+    const float rate = get_vector_length(game, vector);
     self->fD4 = before + psp_mul(rate, factor);
 }
 
 // One integration step on self; nothing when the scale self->+0xD8->+0x60 is zero. Builds and adds the step vectors,
 // integrates self + 0x44, updates self + 0x50, then clears the floats at self + 0x80..+0x94.
-GT_FUNCTION(0x08AFF62Cu, func_08AFF62C, Void, (Game &game, Ptr<Object_08AFF62C> self, u32 second, float step)) {
+GT_FUNCTION(0x08AFF62Cu, integrate_forces, Void, (Game &game, Ptr<Object_08AFF62C> self, u32 second, float step)) {
     const u32 force = self + 0x80u;
     const u32 torque = self + 0x8Cu;
     const Ptr<Object_08AFF62C_holder> holder = self->fD8;
@@ -83,10 +83,10 @@ GT_FUNCTION(0x08AFF62Cu, func_08AFF62C, Void, (Game &game, Ptr<Object_08AFF62C> 
     put(game, frame.at(0x54u), high);
     put(game, frame.at(0x24u), high);
     const Ptr<Object_08AFF62C_first> first = Ptr<Object_08AFF62C_high>(high)->f0;
-    func_08C46718(game, frame.at(0x40u), address_of(first->f0), first->f4);
-    func_08BAE2FC(game, &local_34, frame.at(0x40u), Ptr<Object_08AFF62C_high>(high)->f4);
-    func_08C46718(game, &local_28.x, frame.at(0x20u), &local_34);
-    func_08C46508(game, address_of(self->f38), &local_28);
+    scale_vector3_2(game, frame.at(0x40u), address_of(first->f0), first->f4);
+    add_vector3_2(game, &local_34, frame.at(0x40u), Ptr<Object_08AFF62C_high>(high)->f4);
+    scale_vector3_2(game, &local_28.x, frame.at(0x20u), &local_34);
+    add_to_vector3(game, address_of(self->f38), &local_28);
     value = func_08C45E40(game, torque, step);
     low = static_cast<u32>(value);
     high = static_cast<u32>(value >> 32);
@@ -94,8 +94,8 @@ GT_FUNCTION(0x08AFF62Cu, func_08AFF62C, Void, (Game &game, Ptr<Object_08AFF62C> 
     put(game, frame.at(0x50u), low);
     put(game, frame.at(0x54u), high);
     put(game, frame.at(0xCu), high);
-    func_08C46718(game, frame.at(0x40u), frame.at(8u), high);
-    func_08C46508(game, address_of(self->f44), frame.at(0x40u));
+    scale_vector3_2(game, frame.at(0x40u), frame.at(8u), high);
+    add_to_vector3(game, address_of(self->f44), frame.at(0x40u));
     value = func_08C45E2C(game, self + 0x5Cu, self + 0x44u);
     low = static_cast<u32>(value);
     high = static_cast<u32>(value >> 32);
@@ -103,13 +103,13 @@ GT_FUNCTION(0x08AFF62Cu, func_08AFF62C, Void, (Game &game, Ptr<Object_08AFF62C> 
     local_4 = high;
     put(game, frame.at(0x50u), low);
     put(game, frame.at(0x54u), high);
-    func_08C468E4(game, address_of(self->f50), low, high);
+    transform_vector3(game, address_of(self->f50), low, high);
     for (const u32 offset : {0u, 8u, 4u}) put_float(game, force + offset, 0.0f);
     for (const u32 offset : {0u, 8u, 4u}) put_float(game, torque + offset, 0.0f);
 }
 
 // Recomputes the bounding box at self + 0x98 / + 0xA4 from the mesh at self + 0xD8; returns the end of the block table.
-GT_FUNCTION(0x08AFFCF4u, func_08AFFCF4, Word, (Game &game, Ptr<Object_08AFD67C> self)) {
+GT_FUNCTION(0x08AFFCF4u, update_bounding_box, Word, (Game &game, Ptr<Object_08AFD67C> self)) {
     GT_FRAME(0xE0u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[4], local_18, 0x18u);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08AFFCF4u, func_08AFFCF4, Word, (Game &game, Ptr<Object_08AFD67C> 
     put(game, frame.at(0x94u), pair_high);
     local_18[2] = pair_low;
     local_18[3] = pair_high;
-    func_08C46184(game, frame.at(0x44u), pair_low, pair_high);
+    build_transform_matrix(game, frame.at(0x44u), pair_low, pair_high);
     self->f98.f0 = float_of(0x7F7FFFFFu);
     minimum->f8 = 0x7F7FFFFFu;
     minimum->f4 = 0x7F7FFFFFu;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08AFFCF4u, func_08AFFCF4, Word, (Game &game, Ptr<Object_08AFD67C> 
                 local_18[1] = entry_high;
                 put(game, frame.at(0x90u), entry_low);
                 put(game, frame.at(0x94u), entry_high);
-                func_08C46A5C(game, frame.at(0x34u), source->f0, source->f4);
+                transform_vector4(game, frame.at(0x34u), source->f0, source->f4);
                 local_28[0] = word(game, frame.at(0x34u));
                 local_28[1] = word(game, frame.at(0x38u));
                 local_28[2] = word(game, frame.at(0x3Cu));
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08AFFCF4u, func_08AFFCF4, Word, (Game &game, Ptr<Object_08AFD67C> 
                 put(game, frame.at(0x14u), low_high);
                 put(game, frame.at(0x90u), low);
                 put(game, frame.at(0x94u), low_high);
-                func_08C46594(game, address_of(minimum->f0), word(game, frame.at(0x10u)), word(game, frame.at(0x14u)));
+                get_componentwise_min(game, address_of(minimum->f0), word(game, frame.at(0x10u)), word(game, frame.at(0x14u)));
                 const u64 upper = func_08C45E58(game, maximum, address_of(local_28[0]));
                 const u32 high = static_cast<u32>(upper);
                 const u32 high_extra = static_cast<u32>(upper >> 32);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08AFFCF4u, func_08AFFCF4, Word, (Game &game, Ptr<Object_08AFD67C> 
                 put(game, frame.at(0xCu), high_extra);
                 put(game, frame.at(0x90u), high);
                 put(game, frame.at(0x94u), high_extra);
-                func_08C4653C(game, address_of(maximum->f0), word(game, frame.at(8u)), word(game, frame.at(0xCu)));
+                get_componentwise_max(game, address_of(maximum->f0), word(game, frame.at(8u)), word(game, frame.at(0xCu)));
                 put(game, frame.at(4u), word(game, frame.at(4u)) + 0x10u);
             } while (last != word(game, frame.at(4u)));
         }

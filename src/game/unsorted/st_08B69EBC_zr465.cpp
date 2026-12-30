@@ -13,23 +13,23 @@ using namespace structured;
 // Soft-float square root of the double in a1:a0 (low, high): NaN/infinity goes to 0x08B71394 + 0x08B71328, a negative
 // value to 0x08B712B0 + 0x08B71720, +-0 is returned as is; otherwise the mantissa is normalized, the exponent halved and
 // the root built bit by bit (22 bits high, 32 low), rounding up when a remainder is left. Result pair in v1:v0.
-GT_FUNCTION(0x08B69EBCu, func_08B69EBC, DoubleWord, (Game &game, u32 low, u32 high)) {
+GT_FUNCTION(0x08B69EBCu, compute_double_square_root, DoubleWord, (Game &game, u32 low, u32 high)) {
     GT_FRAME(0x10u);
     if ((high & 0x7FF00000u) == 0x7FF00000u) {
-        const u64 both = func_08B71394(game, low, high, low, high);
+        const u64 both = multiply_doubles(game, low, high, low, high);
         const u32 square_low = static_cast<u32>(both);
         const u32 square_high = static_cast<u32>(both >> 32);
-        return func_08B71328(game, low, high, square_low, square_high);
+        return double_add(game, low, high, square_low, square_high);
     }
     if (signed_of(high) <= 0) {
         if (((high & 0x7FFFFFFFu) | low) == 0u) {
             return pair(low, high);
         }
         if (signed_of(high) < 0) {
-            const u64 both_2 = func_08B712B0(game, low, high, low, high);
+            const u64 both_2 = subtract_doubles(game, low, high, low, high);
             const u32 difference_low = static_cast<u32>(both_2);
             const u32 difference_high = static_cast<u32>(both_2 >> 32);
-            return func_08B71720(game, difference_low, difference_high, difference_low, difference_high);
+            return divide_doubles(game, difference_low, difference_high, difference_low, difference_high);
         }
     }
     u32 mantissa_high = high;

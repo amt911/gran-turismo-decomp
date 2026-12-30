@@ -81,7 +81,7 @@ GT_FUNCTION(0x08871338u, Class_08CBF9A0_destroy_and_free, Void, (Game &game, Ptr
 
 // Unless flag (a1) is set: replaces the child held by the holder at self+0xC with the one object (a2) creates (its virtual +0x18),
 // and binds the new child to self.
-GT_FUNCTION(0x088713A4u, func_088713A4, Void, (Game &game, Ptr<Object_08871338> self, u32 flag, u32 object)) {
+GT_FUNCTION(0x088713A4u, Class_08CBF9A0_replace_child, Void, (Game &game, Ptr<Object_08871338> self, u32 flag, u32 object)) {
     Ptr<Object_088713A4_attached> child = 0u;
     u32 target = 0u;
     {
@@ -103,7 +103,7 @@ GT_FUNCTION(0x088713A4u, func_088713A4, Void, (Game &game, Ptr<Object_08871338> 
             return;
         }
         const u32 attach = child->f0->f8;
-        const u32 manager = func_0887BD94(game, 5u);
+        const u32 manager = get_offset_table_value(game, 5u);
         call_address(game, attach, {child, manager});
         const Ptr<Object_088713A4_attached> attached = self->fC->f0;
         call_virtual(game, attached, 0x14u, {attached, self});
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08872150u, Class_08CBFA00_destroy_and_free, Void, (Game &game, Ptr
 
 // Builds two 4-float vectors, {0, 0, -f12, 1} and {0, 1, 0, 0}, transforms both by the matrix made from the position (a1) and the
 // three angles (a2), and hands the position and both results to the member at self+0xC.
-GT_FUNCTION(0x088726B8u, func_088726B8, Void, (Game &game, u32 self, Ptr<Object_088726B8_1> position, Ptr<Vector3> angles, float number)) {
+GT_FUNCTION(0x088726B8u, set_position_target_and_up, Void, (Game &game, u32 self, Ptr<Object_088726B8_1> position, Ptr<Vector3> angles, float number)) {
     const float depth = -number;
     GT_FRAME(0xD0u);
     GT_LOCAL(Object_08AF43D0_1, point, 0u);
@@ -209,38 +209,38 @@ GT_FUNCTION(0x088726B8u, func_088726B8, Void, (Game &game, u32 self, Ptr<Object_
     put(game, translation + 0x1Cu, 0u);
     put(game, translation + 0x2Cu, 0u);
     func_08B4E9D4(game, matrix, translation);
-    func_08B4F3B0(game, matrix, angles->y);
-    func_08B4F2E4(game, matrix, angles->x);
-    func_08B4F47C(game, matrix, angles->z);
-    func_08B4A774(game, address_of(point), matrix, address_of(point));
+    rotate_about_y(game, matrix, angles->y);
+    rotate_about_x(game, matrix, angles->x);
+    rotate_about_z(game, matrix, angles->z);
+    transform_vector4_by_matrix(game, address_of(point), matrix, address_of(point));
     // The second matrix is made from whatever that call left in a1: the original does not load it again.
     func_08B4E648(game, matrix);
-    func_08B4F3B0(game, matrix, angles->y);
-    func_08B4F2E4(game, matrix, angles->x);
-    func_08B4F47C(game, matrix, angles->z);
-    func_08B4A774(game, up, matrix, up);
+    rotate_about_y(game, matrix, angles->y);
+    rotate_about_x(game, matrix, angles->x);
+    rotate_about_z(game, matrix, angles->z);
+    transform_vector4_by_matrix(game, up, matrix, up);
     func_08AF43B4(game, member, pointer_cast<Object_08AF43B4_1>(position));
     func_08AF43D0(game, member, &point);
-    func_08AF43EC(game, member, up);
+    set_up_vector(game, member, up);
 }
 
 // When the byte at self+0x74 is set, hands the matrices made from self+0x80 and self+0xC0 to the target (a1) and clears it.
-GT_FUNCTION(0x088728C0u, func_088728C0, Void, (Game &game, Ptr<Object_08872054> self, Ptr<Object_08872548_1> output)) {
+GT_FUNCTION(0x088728C0u, apply_pending_view_matrices, Void, (Game &game, Ptr<Object_08872054> self, Ptr<Object_08872548_1> output)) {
     GT_FRAME(0x90u);
     const u32 pending = self->f74;
     if (pending == 0u) return;
     const u32 first = frame.at(0x40u);
     GT_LOCAL(Object_08AF4504_1, second, 0u);
-    func_08B4E734(game, first, self + 0x80u);
-    func_08AF4478(game, output, first, 1.0f);
-    func_08B4E734(game, address_of(second), self + 0xC0u);
-    func_08AF4504(game, pointer_cast<Object_08872834_1>(output), &second);
+    copy_matrix4_vfpu(game, first, self + 0x80u);
+    set_look_at_pulled_back(game, output, first, 1.0f);
+    copy_matrix4_vfpu(game, address_of(second), self + 0xC0u);
+    get_perspective_parameters(game, pointer_cast<Object_08872834_1>(output), &second);
     self->f74 = 0u;
 }
 
 // Sets bit 1 of the flags of the object at self+0x5C to enabled (enabled_word), then assigns the C string (a2) to its member at +0x104 when
 // it is not empty; otherwise 0x08B958A8 builds a temporary string from that member, which is released at once.
-GT_FUNCTION(0x08873194u, func_08873194, Void, (Game &game, Ptr<Object_08872150> self, u32 enabled_word, Ptr<u8> source)) {
+GT_FUNCTION(0x08873194u, set_enabled_and_path, Void, (Game &game, Ptr<Object_08872150> self, u32 enabled_word, Ptr<u8> source)) {
     const u32 enabled = enabled_word & 0xFFu;
     GT_FRAME(0x20u);
     const u32 empty_string = data_08D75298;
@@ -249,12 +249,12 @@ GT_FUNCTION(0x08873194u, func_08873194, Void, (Game &game, Ptr<Object_08872150> 
     if (source != 0u && *source != 0u) {
         const Ptr<Object_08872548> target = self->f5C.f0;
         const u32 length = gt_libc_strlen(game, source);
-        func_08B945C4(game, address_of(target->f104), source, length);
+        assign_chars_2(game, address_of(target->f104), source, length);
         return;
     }
     const Ptr<Object_08872548> target = self->f5C.f0;
     put(game, frame.at(4u), empty_string + 0xCu);
-    func_08B958A8(game, frame.at(4u), address_of(target->f104));
+    swap_string_data(game, frame.at(4u), address_of(target->f104));
     const u32 data = word(game, frame.at(4u));
     const u32 string = data - 0xCu;
     if (string == empty_string) return;
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08873194u, func_08873194, Void, (Game &game, Ptr<Object_08872150> 
 }
 
 // Releases the shared pointers whose control blocks are at self+0x18 and then self+0x10; the last destroy call is a tail call.
-GT_FUNCTION(0x08873FA4u, func_08873FA4, Void, (Game &game, Ptr<Object_08873FA4> self)) {
+GT_FUNCTION(0x08873FA4u, release_two_shared_pointers_2, Void, (Game &game, Ptr<Object_08873FA4> self)) {
     Ptr<Object_08873FA4_block> block = 0u;
     {
         GT_FRAME(0x10u);

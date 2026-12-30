@@ -27,7 +27,7 @@ void put_signed_byte(Runtime &rt, u32 address, s32 value) {
 // self's two matrices at +0x4390 / +0x4290, sets the graphics state block (0x08CF68E8) up for a text run and walks the
 // text, one byte per glyph, until the accumulated width passes 10.7; the four bytes -0x1E/-0x80/-0xA6/0 go where the run
 // overflowed and the run is handed to 0x08A4DB50(self's state, the transformed point, f12 = the width).
-GT_FUNCTION(0x088679D4u, func_088679D4, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<Vector3> point, Ptr<s8> text, float arg12, float arg13, float arg14)) {
+GT_FUNCTION(0x088679D4u, draw_text_at_world_point, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<Vector3> point, Ptr<s8> text, float arg12, float arg13, float arg14)) {
     GT_FRAME(0x90u);
     constexpr float kZero = 0.0f;
     const auto trunc_w_s = [&](float value) { return static_cast<s32>(truncated_word(value)); };  // trunc.w.s
@@ -37,14 +37,14 @@ GT_FUNCTION(0x088679D4u, func_088679D4, Void, (Game &game, Ptr<Object_0885DD70> 
     put_float(game, frame.at(4u), point_y);
     put_float(game, frame.at(8u), point->z);
     put_float(game, frame.at(0xCu), float_of(0x3F800000u) /* 1.0 */);
-    func_08B4A774(game, frame.at(0x10u), self + 0x4390u, frame.at(0u));
-    func_08B4A774(game, frame.at(0u), self + 0x4290u, frame.at(0x10u));
+    transform_vector4_by_matrix(game, frame.at(0x10u), self + 0x4390u, frame.at(0u));
+    transform_vector4_by_matrix(game, frame.at(0u), self + 0x4290u, frame.at(0x10u));
     float y = float_at(game, frame.at(4u));
     const float x = float_at(game, frame.at(0u));
     const float depth = float_at(game, frame.at(8u));
     const float w = float_at(game, frame.at(0xCu));
     if (depth < kZero) return;  // c.lt.s f0, f23 (unordered counts); bc1t: v0 is the second transform's result
-    func_08AFBEF4(game);
+    set_up_render_state(game);
     render::disable(game, 0x6Fu);
     render::disable(game, 0x70u);
     render::disable(game, 0x6Cu);
@@ -62,10 +62,10 @@ GT_FUNCTION(0x088679D4u, func_088679D4, Void, (Game &game, Ptr<Object_0885DD70> 
     const Ptr<Object_088679D4_third_state> third_state = g_08CF68E8;
     third_state->f20 = arg14;
     third_state->f24 = arg14;
-    func_08A4CE38(game, g_08CF68E8, float_of(0x3F4CCCCDu), float_of(0x3F53D3D4u), float_of(0x3F6FEFF0u), arg13);
-    func_08A4CE60(game, g_08CF68E8, kZero, kZero, kZero, kZero);
+    set_first_colour(game, g_08CF68E8, float_of(0x3F4CCCCDu), float_of(0x3F53D3D4u), float_of(0x3F6FEFF0u), arg13);
+    set_second_colour(game, g_08CF68E8, kZero, kZero, kZero, kZero);
     put_float(game, g_08CF68E8 + 0x5Cu, kZero);
-    func_08A4CEB4(game, g_08CF68E8, kZero, kZero, kZero, arg13);
+    set_third_colour(game, g_08CF68E8, kZero, kZero, kZero, arg13);
     const float across = x / w;  // f28 / f25, the transformed x
     const float half = float_of(0x3F000000u) /* 0.5 */;
     y = hot::psp_mul(y, half);

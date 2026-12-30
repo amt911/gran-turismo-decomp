@@ -16,7 +16,7 @@ using namespace structured;
 
 // Applies the holder's object (word at +4, else the word at +8) to self: runs the object's virtual at vtable + 8 with
 // (self, object), or builds a record on the stack (0x08B4E648) and applies it (0x08B4E734). Returns self in v0.
-GT_FUNCTION(0x08AF4294u, func_08AF4294, Word, (Game &game, u32 self, Ptr<Object_08AF3084_1> holder)) {
+GT_FUNCTION(0x08AF4294u, Class_08CD7240_get_source_projection_matrix, Word, (Game &game, u32 self, Ptr<Object_08AF3084_1> holder)) {
     GT_FRAME(0x50u);
     Ptr<Object_08AF3084_object> object = holder->f4;
     if (object == 0u) object = holder->f8;
@@ -24,34 +24,34 @@ GT_FUNCTION(0x08AF4294u, func_08AF4294, Word, (Game &game, u32 self, Ptr<Object_
         call_virtual(game, object, 8u, {self, object});
     } else {
         func_08B4E648(game, frame.at(0u));
-        func_08B4E734(game, self, frame.at(0u));
+        copy_matrix4_vfpu(game, self, frame.at(0u));
     }
     return self;
 }
 
 // Fills the result record (a0) from the source (a1): +4 = 0x08B65F0C(1 / source[+0x14]) * 0x42E52EE0, +0x10 =
 // source[+0x14] / source[0], +8 = 0x08AF49B4(source), +0xC = 0x08AF49D0(source).
-GT_FUNCTION(0x08AF4504u, func_08AF4504, Void, (Game &game, Ptr<Object_08872834_1> result, Ptr<Object_08AF4504_1> source)) {
+GT_FUNCTION(0x08AF4504u, get_perspective_parameters, Void, (Game &game, Ptr<Object_08872834_1> result, Ptr<Object_08AF4504_1> source)) {
     GT_FRAME(0x10u);
-    const float inverse = func_08B65F0C(game, 1.0f / source->f14);
+    const float inverse = compute_arctangent_2(game, 1.0f / source->f14);
     result->f4 = inverse * float_of(0x42E52EE0u);
     result->f10 = source->f14 / source->f0;
-    const float value_b = func_08AF49B4(game, source);
+    const float value_b = divide_by_value_minus_one(game, source);
     result->f8 = value_b;
-    const float value_c = func_08AF49D0(game, source);
+    const float value_c = divide_by_value_plus_one(game, source);
     result->fC = value_c;
 }
 
 // Builds a record (self = a0) from the source (a1) and amount (f12): asks the source's virtual +0xC for a vector in
 // the stack slot, 0x08AF4478(self, vector, amount), the source's virtual +8 into the frame, then 0x08AF4504.
-GT_FUNCTION(0x08AF4580u, func_08AF4580, Void, (Game &game, Ptr<Object_08872548_1> self, u32 source, float amount)) {
+GT_FUNCTION(0x08AF4580u, build_camera_from_source, Void, (Game &game, Ptr<Object_08872548_1> self, u32 source, float amount)) {
     GT_FRAME(0xA0u);
     GT_LOCAL(Object_08AF4504_1, local_0, 0u);
     const u32 vector = frame.at(0x40u);
     call_virtual(game, source, 0xCu, {vector, source}, {amount});
-    func_08AF4478(game, self, vector, amount);
+    set_look_at_pulled_back(game, self, vector, amount);
     call_virtual(game, source, 8u, {address_of(local_0), source});
-    func_08AF4504(game, pointer_cast<Object_08872834_1>(self), &local_0);
+    get_perspective_parameters(game, pointer_cast<Object_08872834_1>(self), &local_0);
 }
 
 // index = 0x08AF5668(self); returns 0 when index is negative, else self[+0x9C] + index * 128.
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AF569Cu, func_08AF569C, Word, (Game &game, Ptr<Object_088A7C20> 
 // Builds the out matrix (a0): translation from the position a1 (0x08B4E9D4) and the matrix of the vector a2
 // (0x08B4B114) sent to out. With axis a3 non-zero and order t0 under 6, runs the three axis setters
 // 0x08B4F2E4/0x08B4F3B0/0x08B4F47C in the order's permutation. v0 = last call, or order < 6 when axis is 0.
-GT_FUNCTION(0x08AF5830u, func_08AF5830, Void, (Game &game, u32 out, Ptr<Object_08AF5830_1> position, Ptr<Object_08AF5830_2> vector, u32 axis, u32 order)) {
+GT_FUNCTION(0x08AF5830u, build_transform_matrix_3, Void, (Game &game, u32 out, Ptr<Object_08AF5830_1> position, Ptr<Object_08AF5830_2> vector, u32 axis, u32 order)) {
     GT_FRAME(0xB0u);
     const u32 sp = frame.at(0u);
     put(game, sp + 0x80u, position->f0);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08AF5830u, func_08AF5830, Void, (Game &game, u32 out, Ptr<Object_0
     put(game, sp + 4u, vector->f4);
     put(game, sp + 8u, vector->f8);
     put(game, sp + 0xCu, vector->fC);
-    func_08B4B114(game, sp, sp + 0x10u, 0.0f, 0.0f, 0.0f);
+    build_matrix4_from_quaternion_translation(game, sp, sp + 0x10u, 0.0f, 0.0f, 0.0f);
     func_08B4E9D4(game, out, sp + 0x10u);
     if (axis == 0u) {
         return;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08AF5830u, func_08AF5830, Void, (Game &game, u32 out, Ptr<Object_0
 
 // When object[+0x9C] is set: builds the optional whole vector (a3, default 0/0/0/1) at sp + 0xC and the optional part
 // vector (t0, default 0/0/0) at sp, then calls 0x08AF5D60(object, u16[+0x8C], whole, part, a1, a2). v0 = flag if clear.
-GT_FUNCTION(0x08AF61A4u, func_08AF61A4, Void,
+GT_FUNCTION(0x08AF61A4u, compose_tree_from_optional_vectors, Void,
             (Game &game, Ptr<Object_08AF5D60> object, Ptr<Object_08AF5D60_4> forwarded_1, Ptr<Object_08AF5D60_4> forwarded_2, Ptr<Vector4> whole_source, Ptr<Vector3> part_source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float[3], local_0, 0u);
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08AF61A4u, func_08AF61A4, Void,
     local_0[0] = part_x;
     local_0[1] = part_y;
     local_0[2] = part_z;
-    func_08AF5D60(game, object, object->f8C, &local_C, &local_0[0], forwarded_1, forwarded_2);
+    compose_node_tree_transforms(game, object, object->f8C, &local_C, &local_0[0], forwarded_1, forwarded_2);
 }
 
 // Copies the 3-float vector at a2 to the stack, 0x08AF56D8(answer, a3, t0, t1), then 0x08B4BAA8(self, sp),
@@ -141,12 +141,12 @@ GT_FUNCTION(0x08AF639Cu, func_08AF639C, Void, (Game &game, Ptr<Vector4> self, Pt
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B4BA68_1, sp, 0u);
     GT_LOCAL(Vector4, answer, 0xCu);
-    func_08AF56D8(game, &answer, source, offsets, mode);
+    rotate_vector_by_order(game, &answer, source, offsets, mode);
     bits(sp.f0.x) = vector->f0;
     bits(sp.f0.y) = vector->f4;
     bits(sp.f0.z) = vector->f8;
     func_08B4BAA8(game, self, &sp);
-    func_08B4AA34(game, other, other, &sp.f0.x);
+    add_vector3(game, other, other, &sp.f0.x);
     func_08B4B858(game, self, &answer);
 }
 

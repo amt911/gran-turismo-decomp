@@ -59,18 +59,18 @@ void build_slot_table(Game &game, u32 self, u32 first, u32 slots, u32 count_word
 } // namespace
 
 // The low nibble of byte (offset + 2) of the record 0x0881A840 returns for the arguments it passes on.
-GT_FUNCTION(0x0881A8C0u, func_0881A8C0, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth, u32 offset)) {
+GT_FUNCTION(0x0881A8C0u, get_color_owned_count, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth, u32 offset)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0881A8C0_record> record = func_0881A840(game, first, second, third, fourth);
+    const Ptr<Object_0881A8C0_record> record = get_car_record(game, first, second, third, fourth);
     return record->f2[offset] & 0xFu;
 }
 
 // With a child at this + 0x18, tail-calls 0x0893AD80(child) with the same output pointers; without one, writes zero
 // to the word and four floats given.
-GT_FUNCTION(0x088A3D88u, func_088A3D88, Float, (Game &game, Ptr<Object_088A3D88> self, Ptr<float> out_word, Ptr<float> out_f1, Ptr<float> out_f2, Ptr<float> out_f3,
+GT_FUNCTION(0x088A3D88u, get_value_limit_ratio_2, Float, (Game &game, Ptr<Object_088A3D88> self, Ptr<float> out_word, Ptr<float> out_f1, Ptr<float> out_f2, Ptr<float> out_f3,
                                                 Ptr<float> out_f4)) {
     const Ptr<Object_0893AD80> child = self->f18;
-    if (child != 0u) return func_0893AD80(game, child, out_word, pointer_cast<Object_0893AD80_2>(out_f1), pointer_cast<Object_0893AD80_3>(out_f2), out_f3, out_f4);
+    if (child != 0u) return get_value_limit_ratio(game, child, out_word, pointer_cast<Object_0893AD80_2>(out_f1), pointer_cast<Object_0893AD80_3>(out_f2), out_f3, out_f4);
     *out_word = 0.0f;
     *out_f1 = 0.0f;
     *out_f2 = 0.0f;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x088A3D88u, func_088A3D88, Float, (Game &game, Ptr<Object_088A3D88>
 }
 
 // Runs 0x0896275C on *self and then tail-calls 0x0896275C on *self + 0x10.
-GT_FUNCTION(0x088AA698u, func_088AA698, Void, (Game &game, Ptr<Object_088AA698> self)) {
+GT_FUNCTION(0x088AA698u, destroy_both_members, Void, (Game &game, Ptr<Object_088AA698> self)) {
     GT_FRAME(0x10u);
     func_0896275C(game, pointer_cast<Object_088D8B20_1>(self->f0));
     const u32 second = self->f0 + 0x10u;
@@ -90,13 +90,13 @@ GT_FUNCTION(0x088AA698u, func_088AA698, Void, (Game &game, Ptr<Object_088AA698> 
 
 // Sets up a list head in self (a null pair at +0/+4, empty links at +0xC..+0x1C, the loop head at +0x14) and
 // tail-calls 0x08B28D34 on self + 0x20.
-GT_FUNCTION(0x088B07B8u, func_088B07B8, Void, (Game &game, Ptr<Object_088B07B8> self)) {
+GT_FUNCTION(0x088B07B8u, init_list_and_lock, Void, (Game &game, Ptr<Object_088B07B8> self)) {
     init_list_head(game, self);
     RecursiveLock_reset(game, address_of(self->f20));
 }
 
 // Same list-head setup as 0x088B07B8 and the same tail call on self + 0x20.
-GT_FUNCTION(0x088B07E8u, func_088B07E8, Word, (Game &game, Ptr<Object_088B07B8> self)) {
+GT_FUNCTION(0x088B07E8u, init_list_and_lock_2, Word, (Game &game, Ptr<Object_088B07B8> self)) {
     init_list_head(game, self);
     return RecursiveLock_reset(game, address_of(self->f20));
 }
@@ -113,7 +113,7 @@ GT_FUNCTION(0x0893A0D0u, func_0893A0D0, Word, (Game &game, Ptr<Object_08939F4C> 
 
 // Float helper: scales angle by 2*pi, squares radius, multiplies factor by the scaled angle and then angle by that
 // product, divides by the squared radius and stores the results to *out_angle and *out_ratio.
-GT_FUNCTION(0x0895EDD8u, func_0895EDD8, Void, (Game &game, Ptr<float> out_ratio, Ptr<float> out_angle, float factor, float radius,
+GT_FUNCTION(0x0895EDD8u, compute_angle_and_ratio, Void, (Game &game, Ptr<float> out_ratio, Ptr<float> out_angle, float factor, float radius,
                                                float angle)) {
     const float turned = psp_mul(angle, float_of(0x40C90FDBu));
     const float radius_sq = psp_mul(radius, radius);
@@ -123,24 +123,24 @@ GT_FUNCTION(0x0895EDD8u, func_0895EDD8, Void, (Game &game, Ptr<float> out_ratio,
     *out_ratio = result / radius_sq;
 }
 
-// func_08961058 with other constants:
-GT_FUNCTION(0x08961024u, func_08961024, Void, (Game &game, Ptr<Object_08961024> self, u32 first, Ptr<u32> slots, u32 count_word)) {
+// build_slot_table_3 with other constants:
+GT_FUNCTION(0x08961024u, build_slot_table_2, Void, (Game &game, Ptr<Object_08961024> self, u32 first, Ptr<u32> slots, u32 count_word)) {
     build_slot_table(game, self, first, slots, count_word);
 }
 
-// func_08961058(this, first, slots, count): a table of `count` slots pointing at 48-byte records.
-GT_FUNCTION(0x08961058u, func_08961058, Void, (Game &game, Ptr<Object_08961024> self, u32 first, Ptr<u32> slots, u32 count_word)) {
+// build_slot_table_3(this, first, slots, count): a table of `count` slots pointing at 48-byte records.
+GT_FUNCTION(0x08961058u, build_slot_table_3, Void, (Game &game, Ptr<Object_08961024> self, u32 first, Ptr<u32> slots, u32 count_word)) {
     build_slot_table(game, self, first, slots, count_word);
 }
 
 // Walks the circular list from the header's first word (a node equal to the header ends it) comparing wanted with
 // each node's word +8; a match is tail-called in 0x08BDFFD0 with the node as its second argument.
-GT_FUNCTION(0x08961374u, func_08961374, Void, (Game &game, Ptr<Object_08961374> header, u32 wanted)) {
+GT_FUNCTION(0x08961374u, remove_node_by_value, Void, (Game &game, Ptr<Object_08961374> header, u32 wanted)) {
     Ptr<Object_08BDFFD0_1> node = header->f0;
     while (node != header) {
         const u32 value = node->f8;
         if (wanted == value) {
-            func_08BDFFD0(game, header, node);
+            destroy_and_free_node(game, header, node);
             return;
         }
         node = node->f0;
@@ -148,16 +148,16 @@ GT_FUNCTION(0x08961374u, func_08961374, Void, (Game &game, Ptr<Object_08961374> 
 }
 
 // Tail-calls 0x08995064 on the object with floats built from its integer and float fields at +0x4A8, +0x4B8 and +0x4AC.
-GT_FUNCTION(0x0898D9C0u, func_0898D9C0, Void, (Game &game, Ptr<Object_0898D9C0> self)) {
+GT_FUNCTION(0x0898D9C0u, update_fade_window, Void, (Game &game, Ptr<Object_0898D9C0> self)) {
     const float first = static_cast<float>(self->f4A8);
     const float third = self->f4B8;
     const float second = static_cast<float>(self->f4AC);
-    func_08995064(game, self, first - third - second, second, first, 0.0f);
+    set_adjustment_fade_window(game, self, first - third - second, second, first, 0.0f);
 }
 
 // Bounds-checks index against the signed +0x154 field and low against the +0x158 field, then returns the low
 // word of the accumulator (hi:lo) + index * word(object+0x158) with lo seeded from low; -1 when either fails.
-GT_FUNCTION(0x089E4DE0u, func_089E4DE0, Word, (Game &game, Ptr<mIconBox> object, u32 index_word, u32 low)) {
+GT_FUNCTION(0x089E4DE0u, get_cell_index, Word, (Game &game, Ptr<mIconBox> object, u32 index_word, u32 low)) {
     const s32 index = static_cast<s32>(index_word);
     if (index < static_cast<s32>(object->f154)) {
         const u32 stride = object->f158;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x089E4DE0u, func_089E4DE0, Word, (Game &game, Ptr<mIconBox> object,
 }
 
 // Returns the object address plus 0x20A0 plus (word at +0x2094 + addend) / (word at +0x2098), the unsigned remainder.
-GT_FUNCTION(0x08AECFE4u, func_08AECFE4, Word, (Game &game, Ptr<Object_08AECF9C> object, u32 addend)) {
+GT_FUNCTION(0x08AECFE4u, get_ring_read_address, Word, (Game &game, Ptr<Object_08AECF9C> object, u32 addend)) {
     const u32 divisor = object->f2098;
     if (divisor == 0u) return 0u;
     const u32 offset = object->f2094 + addend;
@@ -175,9 +175,9 @@ GT_FUNCTION(0x08AECFE4u, func_08AECFE4, Word, (Game &game, Ptr<Object_08AECF9C> 
 }
 
 // Returns the 64-bit result of 0x08B2DF58 plus 0x7E90.
-GT_FUNCTION(0x08B2E030u, func_08B2E030, DoubleWord, (Game &game)) {
+GT_FUNCTION(0x08B2E030u, get_time_plus_nine_hours, DoubleWord, (Game &game)) {
     GT_FRAME(0x10u);
-    const u64 result = func_08B2DF58(game);
+    const u64 result = get_current_time_seconds(game);
     const u64 sum = result + 0x7E90u;
     return pair(static_cast<u32>(sum), static_cast<u32>(sum >> 32));
 }

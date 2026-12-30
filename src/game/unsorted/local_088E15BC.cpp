@@ -22,7 +22,7 @@ using namespace structured;
 
 // Starts slot `index` of `object`: fills its 8-byte task record, starts it under the lock at +0xC8, launches
 // 0x088DF4F8 on that record through 0x08B1A338 and drops the returned shared pointer.
-GT_FUNCTION(0x088E15BCu, func_088E15BC, Word, (Game &game, u32 index, Ptr<Object_088E15BC_1> object)) {
+GT_FUNCTION(0x088E15BCu, start_slot_task, Word, (Game &game, u32 index, Ptr<Object_088E15BC_1> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B1A338_2, local_8, 8u);
     const u32 lock = object + 0xC8u;
@@ -35,7 +35,7 @@ GT_FUNCTION(0x088E15BCu, func_088E15BC, Word, (Game &game, u32 index, Ptr<Object
     gt_libc_page_heap_heap_unlock(game, lock);
     local_8.f0 = 0x088DF4F8u;
     local_8.f4 = task;
-    const Ptr<Object_08B1A0B4> left = func_08B1A338(game, frame.at(0u), address_of(object->f718), &local_8);
+    const Ptr<Object_08B1A0B4> left = enqueue_shared_value_with_pair(game, frame.at(0u), address_of(object->f718), &local_8);
     const u32 block = word(game, frame.at(4u));
     if (block == 0u) return left;
     if (!count_down(game, block + 4u)) return 1u;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08939008u, func_08939008, Word, (Game &game, Ptr<Object_08938E50> 
     GT_FRAME(0x10u);
     self->f0 = methods_08CC67F8;
     func_08938F18(game, self);
-    func_08938F50(game, self);
+    free_secondary_buffer(game, self);
     frame.close();
     return Class_08CC6808_destroy(game, address_of(self->fA0));
 }
@@ -64,20 +64,20 @@ GT_FUNCTION(0x0893A09Cu, func_0893A09C, Word, (Game &game, Ptr<Object_08939F4C> 
 }
 
 // Resets `self`: releases the entries listed at +0x38 and the owner at +0x34, then moves its node to the ring at 0x08D409A4.
-GT_FUNCTION(0x08AE740Cu, func_08AE740C, Word, (Game &game, Ptr<Object_08AE740C> self)) {
+GT_FUNCTION(0x08AE740Cu, release_voice_group, Word, (Game &game, Ptr<Object_08AE740C> self)) {
     constexpr Ptr<Object_08AE740C> ring_head = pointer_cast<Object_08AE740C>(&g_08D409A4);
     GT_FRAME(0x10u);
-    func_08AE6E4C(game, address_of(self->f14));
+    release_all_fade_nodes(game, address_of(self->f14));
     for (s32 index = 0; index < s8_at(game, self + 0x36u); ++index) {
         const Ptr<s16> slot_address = self + 0x38u + 2u * static_cast<u32>(index);
         const s32 slot = *slot_address;
         if (slot >= 0) {
-            func_08AEF874(game, static_cast<u32>(slot), 3u, 0u, 0u);
-            func_08AEF1A8(game, static_cast<u32>(*slot_address));
+            dispatch_channel_event(game, static_cast<u32>(slot), 3u, 0u, 0u);
+            clear_entry_flag(game, static_cast<u32>(*slot_address));
         }
     }
     const s32 owner = s16_at(game, self + 0x34u);
-    if (owner >= 0) func_08ADC230(game, static_cast<u32>(owner));
+    if (owner >= 0) release_record_reference(game, static_cast<u32>(owner));
 
     self->fC = 0u;
     const Ptr<Object_08AE740C> next = self->f0;

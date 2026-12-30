@@ -21,7 +21,7 @@ u32 glyph_rows(Game &game, u32 atlas) {
 }
 // Gives quad `slot` of `object` the rectangle stored as four floats at `record`.
 void set_quad(Game &game, u32 object, u32 slot, u32 record) {
-    func_089DB078(game, object, slot, float_at(game, record), float_at(game, record + 4u), float_at(game, record + 8u),
+    set_texcoord_rect(game, object, slot, float_at(game, record), float_at(game, record + 4u), float_at(game, record + 8u),
                   float_at(game, record + 0xCu));
 }
 
@@ -29,7 +29,7 @@ void set_quad(Game &game, u32 object, u32 slot, u32 record) {
 
 // Draws the time-like number `value` and the count high_limit - low_limit - 1 into the quads of `object` (text at self + 0x224,
 // tables at self + 0x23C); `compared` picks the table of the final call when it equals value.
-GT_FUNCTION(0x088107A4u, func_088107A4, Void, (Game &game, Ptr<Object_088107A4> self, Ptr<mImageShape> object, u32 value, u32 compared, u32 high_limit, u32 low_limit)) {
+GT_FUNCTION(0x088107A4u, draw_time_and_count, Void, (Game &game, Ptr<Object_088107A4> self, Ptr<mImageShape> object, u32 value, u32 compared, u32 high_limit, u32 low_limit)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     local_0 = compared;  // read back before the final call
@@ -42,28 +42,28 @@ GT_FUNCTION(0x088107A4u, func_088107A4, Void, (Game &game, Ptr<Object_088107A4> 
     const u32 negated = 0u - value;
     const s32 magnitude = signed_of(value) >= signed_of(negated) ? signed_of(value) : signed_of(negated);
     const Ptr<Object_0880E0F8> text = address_of(self->f224);
-    if (func_089DDC94(game, object) != 0x18u) {
+    if (get_vertex_count(game, object) != 0x18u) {
         object->fE8 = 6u;
-        func_089DE054(game, object, 0x18u);
-        func_089DE1BC(game, object, 0x18u);
-        float x = func_0880E024(game, pointer_cast<Object_0880E024>(text), object, 0xCu, 0x30u, 0.0f, 0.0f) + 0.0f;
-        x += func_0880E024(game, pointer_cast<Object_0880E024>(text), object, 0xAu, 0x30u, x, 0.0f);
-        x += func_0880E024(game, pointer_cast<Object_0880E024>(text), object, 0x14u, 0x27u, x, 0.0f);
-        x += func_0880E024(game, pointer_cast<Object_0880E024>(text), object, 0x8u, 0x30u, x, 0.0f);
-        x += func_0880E024(game, pointer_cast<Object_0880E024>(text), object, 0x6u, 0x30u, x, 0.0f);
-        x += func_0880E024(game, pointer_cast<Object_0880E024>(text), object, 0x16u, 0x2Eu, x, 0.0f);
-        x += func_0880E024(game, pointer_cast<Object_0880E024>(text), object, 0x4u, 0x30u, x, 0.0f);
-        const float step = func_0880E024(game, pointer_cast<Object_0880E024>(text), object, 0x2u, 0x30u, x, 0.0f);
-        func_0880E024(game, pointer_cast<Object_0880E024>(text), object, 0u, 0x30u, x + step, 0.0f);
-        const float last = func_0880E0F8(game, text, object, 0x10u, 0x30u, -25.0f, 1.0f, 0.9f);
-        const float previous = func_0880E0F8(game, text, object, 0xEu, 0x30u, last, 1.0f, 0.9f);
-        func_0880E0F8(game, text, object, 0x12u, 0x3Au, previous, 1.0f, 0.9f);
+        resize_vertices(game, object, 0x18u);
+        resize_texture_coords(game, object, 0x18u);
+        float x = set_glyph_quad(game, pointer_cast<Object_0880E024>(text), object, 0xCu, 0x30u, 0.0f, 0.0f) + 0.0f;
+        x += set_glyph_quad(game, pointer_cast<Object_0880E024>(text), object, 0xAu, 0x30u, x, 0.0f);
+        x += set_glyph_quad(game, pointer_cast<Object_0880E024>(text), object, 0x14u, 0x27u, x, 0.0f);
+        x += set_glyph_quad(game, pointer_cast<Object_0880E024>(text), object, 0x8u, 0x30u, x, 0.0f);
+        x += set_glyph_quad(game, pointer_cast<Object_0880E024>(text), object, 0x6u, 0x30u, x, 0.0f);
+        x += set_glyph_quad(game, pointer_cast<Object_0880E024>(text), object, 0x16u, 0x2Eu, x, 0.0f);
+        x += set_glyph_quad(game, pointer_cast<Object_0880E024>(text), object, 0x4u, 0x30u, x, 0.0f);
+        const float step = set_glyph_quad(game, pointer_cast<Object_0880E024>(text), object, 0x2u, 0x30u, x, 0.0f);
+        set_glyph_quad(game, pointer_cast<Object_0880E024>(text), object, 0u, 0x30u, x + step, 0.0f);
+        const float last = set_scaled_glyph_quad(game, text, object, 0x10u, 0x30u, -25.0f, 1.0f, 0.9f);
+        const float previous = set_scaled_glyph_quad(game, text, object, 0xEu, 0x30u, last, 1.0f, 0.9f);
+        set_scaled_glyph_quad(game, text, object, 0x12u, 0x3Au, previous, 1.0f, 0.9f);
     }
     object->fE0 |= 0x4000u;
     const Ptr<Vector4> blank = &g_08CE29F0;
     if (magnitude > 0x481907FE) {
         // Too large to draw: every quad is blanked.
-        func_089DB5CC(game, object, self->f23C);
+        set_color_2(game, object, self->f23C);
         for (u32 slot = 0u; slot != 0xEu; slot += 2u) {
             const Ptr<Object_0880E0F8_row> atlas = text->f0;
             const u32 rows = glyph_rows(game, atlas);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x088107A4u, func_088107A4, Void, (Game &game, Ptr<Object_088107A4> 
         const float w = blank->z;
         const float h = blank->w;
         frame.close();
-        return func_089DB078(game, object, 0x12u, x, y, w, h);
+        return set_texcoord_rect(game, object, 0x12u, x, y, w, h);
     }
     // Splits `number` into its last digit in the given base and the rest.
     s32 number = magnitude;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x088107A4u, func_088107A4, Void, (Game &game, Ptr<Object_088107A4> 
         table = self->f23C + 0x60u;
     }
     frame.close();
-    return func_089DB5CC(game, object, table);
+    return set_color_2(game, object, table);
 }
 
 } // namespace gt::game

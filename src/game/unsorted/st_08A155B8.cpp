@@ -35,7 +35,7 @@ using namespace structured;
 // (object, point, point, float out_distance, float out_angle): returns 0 when `point` lies behind the object's slope
 // (0.5 * (+0x14 + +0x1C) against 0.5 * (x + z)); otherwise measures the second point against the object's axis and
 // writes the distance and the angle in degrees, returning 1 when the angle is below the object's limit at +0xC.
-GT_FUNCTION(0x08A155B8u, func_08A155B8, Word, (Game &game, Ptr<Object_08A15534> object, Ptr<Object_08A155B8_1> point, Ptr<Vector4> other, Ptr<float> out_distance, Ptr<float> out_angle)) {
+GT_FUNCTION(0x08A155B8u, measure_distance_and_angle, Word, (Game &game, Ptr<Object_08A15534> object, Ptr<Object_08A155B8_1> point, Ptr<Vector4> other, Ptr<float> out_distance, Ptr<float> out_angle)) {
     GT_FRAME(0x20u);
     *out_angle = 0.0f;
     *out_distance = 10000.0f;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A155B8u, func_08A155B8, Word, (Game &game, Ptr<Object_08A15534> 
         candidate = std::fabs(dx) < std::fabs(dz) ? dx : dz;
         distance = other_along - object->f20;
     }
-    const float angle = psp_mul(func_08B66FBC(game, distance, candidate) / float_of(0x40490FDBu), 180.0f);
+    const float angle = psp_mul(compute_arctangent2_checked(game, distance, candidate) / float_of(0x40490FDBu), 180.0f);
     *out_distance = std::sqrt(psp_mul(candidate, candidate) + psp_mul(distance, distance));
     *out_angle = angle;
     return angle < object->fC ? 1u : 0u;
@@ -87,12 +87,12 @@ GT_FUNCTION(0x08A155B8u, func_08A155B8, Word, (Game &game, Ptr<Object_08A15534> 
 
 // (object, ...): tail-calls 0x08A0D048 with the arguments shifted up one register; the word behind the object's word
 // picks the order: zero passes (a1, a2, a3, t0, t1), non-zero (a1, t0, t1, a2, a3).
-GT_FUNCTION(0x08A17EBCu, func_08A17EBC, Void, (Game &game, Ptr<Object_08A17EBC> object, Ptr<Object_08966DA4> first, u32 second, u32 third, u32 fourth, u32 fifth)) {
+GT_FUNCTION(0x08A17EBCu, get_rectangle_in_order, Void, (Game &game, Ptr<Object_08A17EBC> object, Ptr<Object_08966DA4> first, u32 second, u32 third, u32 fourth, u32 fifth)) {
     const u32 flag = object->f0->f0;
     if (flag == 0u) {
-        func_08A0D048(game, first, second, third, fourth, fifth);
+        get_rectangle(game, first, second, third, fourth, fifth);
     } else {
-        func_08A0D048(game, first, fourth, fifth, second, third);
+        get_rectangle(game, first, fourth, fifth, second, third);
     }
 }
 
@@ -113,23 +113,23 @@ GT_FUNCTION(0x08A19E50u, Class_08CD0658_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // (self): calls 0x08ACB0D8(self), clears self + 8 and tail-calls 0x08ACA948(self + 8).
-GT_FUNCTION(0x08A1B320u, func_08A1B320, Word, (Game &game, Ptr<Object_08A1B320> self)) {
+GT_FUNCTION(0x08A1B320u, initialize_static_pair_and_slot, Word, (Game &game, Ptr<Object_08A1B320> self)) {
     {
         GT_FRAME(0x10u);
-        func_08ACB0D8(game, pointer_cast<Object_08ACB0D8>(self));
+        make_object_static_pair_2(game, pointer_cast<Object_08ACB0D8>(self));
         self->f8 = 0u;
     }
-    return func_08ACA948(game, address_of(self->f8));
+    return set_slot_if_empty(game, address_of(self->f8));
 }
 
 // (self): calls 0x08ACB0D8(self), clears self + 8 and tail-calls 0x08ACA948(self + 8).
-GT_FUNCTION(0x08A1B34Cu, func_08A1B34C, Void, (Game &game, Ptr<Object_08A1B34C> self)) {
+GT_FUNCTION(0x08A1B34Cu, initialize_static_pair_and_slot_2, Void, (Game &game, Ptr<Object_08A1B34C> self)) {
     {
         GT_FRAME(0x10u);
-        func_08ACB0D8(game, pointer_cast<Object_08ACB0D8>(self));
+        make_object_static_pair_2(game, pointer_cast<Object_08ACB0D8>(self));
         self->f8 = 0u;
     }
-    func_08ACA948(game, address_of(self->f8));
+    set_slot_if_empty(game, address_of(self->f8));
 }
 
 // (self): builds a name from 0x08CAA224, calls virtual +0x108 with it and releases it; obtains 0x08A76A94, retains it
@@ -150,15 +150,15 @@ GT_FUNCTION(0x08A1C5CCu, mUsbPspCommPSP_register_members, Word, (Game &game, Ptr
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, value);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08A1CA40u);
-    func_08B87108(game, self, text_08CAA278, 0x08A1C704u);
-    func_08B87108(game, self, text_08CAA28C, 0x08A1C3B0u);
-    return func_08B8D51C(game, self, text_08CAA2A0, 0x08A1C408u, 0u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A1CA40u);
+    register_native_method(game, self, text_08CAA278, 0x08A1C704u);
+    register_native_method(game, self, text_08CAA28C, 0x08A1C3B0u);
+    return register_attribute_with_one_handler(game, self, text_08CAA2A0, 0x08A1C408u, 0u);
 }
 
 // (object): zeroes 0x600 bytes at the object, stores the kind for the global index at 0x08D69524 at +4, calls
 // 0x08B2ED74 for the record at +8, stores 0x600 at +0 and four 0x08B2E314 results at +0xC..+0x18.
-GT_FUNCTION(0x08A1CDBCu, func_08A1CDBC, Void, (Game &game, Ptr<Object_08A1CDBC> object)) {
+GT_FUNCTION(0x08A1CDBCu, fill_info_block, Void, (Game &game, Ptr<Object_08A1CDBC> object)) {
     GT_FRAME(0x10u);
     gt_libc_memset(game, pointer_cast<u8>(object), 0u, 0x600u);
     const u32 index = g_08D69524->f0;
@@ -184,10 +184,10 @@ GT_FUNCTION(0x08A1CDBCu, func_08A1CDBC, Void, (Game &game, Ptr<Object_08A1CDBC> 
     object->f4 = kind;
     func_08B2ED74(game, 9u, object + 8u);
     object->f0 = 0x600u;
-    object->fC = func_08B2E314(game, 5u, 0xFFFFFFFFu);
-    object->f10 = func_08B2E314(game, 3u, 2u);
-    object->f14 = func_08B2E314(game, 3u, 0u);
-    object->f18 = func_08B2E314(game, 6u, 0xFFFFFFFFu);
+    object->fC = get_ranged_priority(game, 5u, 0xFFFFFFFFu);
+    object->f10 = get_ranged_priority(game, 3u, 2u);
+    object->f14 = get_ranged_priority(game, 3u, 0u);
+    object->f18 = get_ranged_priority(game, 6u, 0xFFFFFFFFu);
 }
 
 // (out holder, count, args): a script native; does nothing for count <= 0. Takes the object at args[0], calls its
@@ -214,26 +214,26 @@ GT_FUNCTION(0x08A1F328u, MAX_LAPTIME1000_LoadTextureSetFromMemory, Void, (Game &
     local_8.f0 = 0u;
     put(game, frame.at(0xCu), 0u);
     local_10.f0 = 0u;
-    func_08A1EC18(game, primary, secondary, frame.at(4u), &local_8, frame.at(0xCu), &local_10);
+    split_buffer_into_copies(game, primary, secondary, frame.at(4u), &local_8, frame.at(0xCu), &local_10);
     const Ptr<Object_0890153C> target = word(game, frame.at(4u));
-    func_08AF771C(game, target, word(game, frame.at(0xCu)));
-    func_08AF7B0C(game, target, 0xFFFFFFFFu);
+    relocate_track_block(game, target, word(game, frame.at(0xCu)));
+    place_all_textures(game, target, 0xFFFFFFFFu);
     GT_LOCAL(Object_08A5BAD8, name_one, 0x14u);
     GT_LOCAL(u32, scratch, 0x20u);
     Holder_copy_2(game, address_of(name_one), &g_08CF6ED8);
-    func_08A44D9C(game, &scratch, pointer_cast<Object_0880D054_2>(target), local_8.f0, 0u);
+    create_blob_holder_2(game, &scratch, pointer_cast<Object_0880D054_2>(target), local_8.f0, 0u);
     if (address_of(name_one) != address_of(scratch)) gt_core_holder_reset(game, &name_one, scratch);
     gt_core_holder_destroy(game, &scratch);
     GT_LOCAL(Object_08A5BAD8, name_two, 0x18u);
     Holder_copy_2(game, address_of(name_two), &g_08CF6ED8);
-    func_08A44D9C(game, &scratch, word(game, frame.at(0xCu)), local_10.f0, 0u);
+    create_blob_holder_2(game, &scratch, word(game, frame.at(0xCu)), local_10.f0, 0u);
     if (address_of(name_two) != address_of(scratch)) gt_core_holder_reset(game, &name_two, scratch);
     gt_core_holder_destroy(game, &scratch);
     GT_LOCAL(u32, cell, 0x1Cu);
     func_08A6BA44(game, &cell);
-    u32 slot = func_08A6BBE8(game, &cell, text_08CAA624);
+    u32 slot = get_or_insert_value_by_text(game, &cell, text_08CAA624);
     if (slot != address_of(name_one)) gt_core_holder_reset(game, slot, name_one.f0);
-    slot = func_08A6BBE8(game, &cell, text_08CAA62C);
+    slot = get_or_insert_value_by_text(game, &cell, text_08CAA62C);
     if (slot != address_of(name_two)) gt_core_holder_reset(game, slot, name_two.f0);
     Holder_copy_3(game, address_of(local_0), &cell);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);

@@ -28,7 +28,7 @@ static float sub_ordered(float a, float b) {
 
 // Advances the float window of a control state one 40-byte entry up or down and queues the new entry through 0x088CC988.
 // Arguments: state, object with a +0x18 method, id, mode, extra argument for the queue calls, stepper.
-GT_FUNCTION(0x088CCE44u, func_088CCE44, Void, (Game &game, Ptr<Object_088CB668> state, Ptr<Object_088CB668_1> object, u32 id, u32 mode, Ptr<Object_088C4D5C> extra, u32 stepper)) {
+GT_FUNCTION(0x088CCE44u, scroll_entry_window, Void, (Game &game, Ptr<Object_088CB668> state, Ptr<Object_088CB668_1> object, u32 id, u32 mode, Ptr<Object_088C4D5C> extra, u32 stepper)) {
     const u32 seventh = later_argument(game, 6u);
     const u32 eighth = later_argument(game, 7u);
     {
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088CCE44u, func_088CCE44, Void, (Game &game, Ptr<Object_088CB668> 
 
         if (changed != 0u || state->f634 != 0u) {
             gt_libc_page_heap_heap_lock(game, state);
-            func_088CCBCC(game, state, object, extra);
+            build_entry_placements(game, state, object, extra);
             state->f634 = 0u;
             gt_libc_page_heap_heap_unlock(game, state);
         }
@@ -114,8 +114,8 @@ GT_FUNCTION(0x088CCE44u, func_088CCE44, Void, (Game &game, Ptr<Object_088CB668> 
             state->f5DC = next_count;
             float_before(game, delta);
             low_word_before(game, next_count);
-            func_088CBEB0(game, state);
-            const u64 queued = func_088CC988(game, state, mode, 0u, state->f5D8, state->f5F0, state->f5F4, extra, state->f5E0, sample);
+            wrap_angles_and_steps(game, state);
+            const u64 queued = set_entry_placement(game, state, mode, 0u, state->f5D8, state->f5F0, state->f5F4, extra, state->f5E0, sample);
             const u32 next = state + state->f5DC * 40u;
             state->f5F0 = static_cast<u32>(queued);
             state->f5F4 = static_cast<u32>(queued >> 32);
@@ -139,14 +139,14 @@ GT_FUNCTION(0x088CCE44u, func_088CCE44, Void, (Game &game, Ptr<Object_088CB668> 
             state->f5DC = index - 1u;
             float_before(game, delta);
             low_word_before(game, state + index * 40u);
-            func_088CBEB0(game, state);
+            wrap_angles_and_steps(game, state);
             const u32 entry = state + state->f5D8 * 40u;
             const u32 low_previous = state->f5F8;
             const u32 high_previous = state->f5FC;
             const u32 entry_high = word(game, entry + 0x54u);
             state->f5F0 = word(game, entry + 0x50u);
             state->f5F4 = entry_high;
-            const u64 queued = func_088CC988(game, state, mode, 0u, state->f5DC, low_previous, high_previous, extra, state->f5E4, sample);
+            const u64 queued = set_entry_placement(game, state, mode, 0u, state->f5DC, low_previous, high_previous, extra, state->f5E4, sample);
             state->f5F8 = static_cast<u32>(queued);
             state->f5FC = static_cast<u32>(queued >> 32);
             state->f635 = 1u;

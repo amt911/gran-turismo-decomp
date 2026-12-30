@@ -66,7 +66,7 @@ static void free_block(Game &game, u32 pointer) {
 
 // Per-frame housekeeping of the allocator state (0x08D75F9C): walks the pair at +0x24/+0x28 with 08BB1B20 and frees the
 // buffer at +0x24 when set, then walks the pair at +0/+4 with 08BB1B30 (clearing +0x14) and frees the buffer at +0.
-GT_FUNCTION(0x088B82DCu, func_088B82DC, Word, (Game &game)) {
+GT_FUNCTION(0x088B82DCu, release_global_buffers, Word, (Game &game)) {
     constexpr u32 kState = &g_08D75F9C;
     constexpr u32 kPool = &g_08D75F5C;
     GT_FRAME(0x30u);

@@ -29,11 +29,11 @@ GT_FUNCTION(0x0882FBDCu, MOrganizer_getPersonalStatus, Void, (Game &game, u32 ou
     const GuestResult number = call_virtual(game, argument_object, 0x50u, {argument_object});
     const Ptr<u8> formatted = func_0885E41C(game, owner, 0u, number.v0, number.v1);
     GT_LOCAL(u32, text, 8u);
-    func_08829490(game, address_of(text));
+    create_personal_status(game, address_of(text));
     const u32 builder = text;
     if (builder == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, result, 0u);
-    func_08A52AB8(game, &result, builder, formatted, 0xFFFFFFFFu, 0u, 0u);
+    make_record_object(game, &result, builder, formatted, 0xFFFFFFFFu, 0u, 0u);
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
     gt_core_holder_destroy(game, &text);
@@ -41,7 +41,7 @@ GT_FUNCTION(0x0882FBDCu, MOrganizer_getPersonalStatus, Void, (Game &game, u32 ou
 
 // Bound member invoker: calls the first member (+0x14 function, +0x18 tagged this offset) on *index, converts second_value
 // (0x08B8C590), then jumps to the second member (+0x24, +0x28) with the first one's result as object and the converted value.
-GT_FUNCTION(0x08BFDA8Cu, func_08BFDA8C, Word, (Game &game, Ptr<Object_08BFDA8C> invoker, Ptr<Object_08BFDA8C_1> index_address, u32 second_value)) {
+GT_FUNCTION(0x08BFDA8Cu, Class_08CCEE38_set_bound_bool, Word, (Game &game, Ptr<Object_08BFDA8C> invoker, Ptr<Object_08BFDA8C_1> index_address, u32 second_value)) {
     GT_FRAME(0x10u);
     const u32 tag = invoker->f18;
     const u32 index = index_address->f0;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08BFDA8Cu, func_08BFDA8C, Word, (Game &game, Ptr<Object_08BFDA8C> 
     }
     low_word_before(game, left_low);
     high_word_before(game, left_high);
-    const u32 value = func_08B8C590(game, second_value);
+    const u32 value = get_bool_value(game, second_value);
     frame.close();
     return call_address(game, method, {object, value}).v0;
 }

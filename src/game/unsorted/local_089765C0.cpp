@@ -49,23 +49,23 @@ void parse_floats(Game &game, u32 self, u32 stream, u32 count, u32 literal, u32 
     release_cell(game, word(game, text));
     if (difference != 0u) return;
     put(game, cell, &g_08D74FDC);
-    func_08987A74(game, stream, cell);
+    read_and_store_token(game, stream, cell);
     for (u32 i = 0u; i != count; ++i) put(game, frame.at(0x18u + 4u * i), word(game, defaults + 4u * i));
     u32 cursor = frame.at(0x18u);
     const u32 end = frame.at(0x18u + 4u * count);
     for (;;) {
-        const u32 item = func_08987A74(game, stream, cell);
+        const u32 item = read_and_store_token(game, stream, cell);
         if (item == 0xFFFFFFFFu) {
-            func_0898682C(game, stream, 1u);
+            skip_brace_block(game, stream, 1u);
             break;
         }
         if (item == 0x7Du) break;
         const u64 wide = func_08B77BF4(game, word(game, cell));
-        const float value = func_08B71EC8(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32));
+        const float value = double_to_float(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32));
         put_float(game, cursor, value);
         cursor += 4u;
         if (cursor == end) {
-            func_0898682C(game, stream, 1u);
+            skip_brace_block(game, stream, 1u);
             break;
         }
     }
@@ -78,17 +78,17 @@ void parse_floats(Game &game, u32 self, u32 stream, u32 count, u32 literal, u32 
 } // namespace
 
 // Parses two floats from the stream into self, using the given literal and defaults.
-GT_FUNCTION(0x089765C0u, func_089765C0, Void, (Game &game, Ptr<Object_089765C0> self, Ptr<Object_08970758_1> stream)) {
+GT_FUNCTION(0x089765C0u, Class_08CCDA08_parse_two_floats, Void, (Game &game, Ptr<Object_089765C0> self, Ptr<Object_08970758_1> stream)) {
     parse_floats(game, self, stream, 2u, text_08CA2E50, data_08C8BD9C);
 }
 
 // Parses four floats from the stream into self, using the given literal and defaults.
-GT_FUNCTION(0x089B2E94u, func_089B2E94, Void, (Game &game, Ptr<Object_089B2E94> self, Ptr<Object_08970758_1> stream)) {
+GT_FUNCTION(0x089B2E94u, Class_08CCDA20_parse_four_floats, Void, (Game &game, Ptr<Object_089B2E94> self, Ptr<Object_08970758_1> stream)) {
     parse_floats(game, self, stream, 4u, text_08CA55C0, data_08C8C8E4);
 }
 
 // Parses four floats from the stream into self, using another literal and defaults.
-GT_FUNCTION(0x089B31F0u, func_089B31F0, Void, (Game &game, u32 self, Ptr<Object_08970758_1> stream)) {
+GT_FUNCTION(0x089B31F0u, Class_08CCDA38_parse_four_float_values, Void, (Game &game, u32 self, Ptr<Object_08970758_1> stream)) {
     parse_floats(game, self, stream, 4u, text_08CA5618, data_08C8C8F8);
 }
 

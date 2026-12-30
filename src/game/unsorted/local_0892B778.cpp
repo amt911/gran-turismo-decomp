@@ -21,7 +21,7 @@ using namespace structured;
 
 // Moves the cursor (+0x10) of a range (+8 begin, +0xC end) by `step` modulo its length, clamped to the range.
 // Nothing happens while the byte at +4 is 0.
-GT_FUNCTION(0x0892B778u, func_0892B778, Void, (Game &game, Ptr<Object_0892B758> object, u32 step)) {
+GT_FUNCTION(0x0892B778u, advance_cursor, Void, (Game &game, Ptr<Object_0892B758> object, u32 step)) {
     if (object->f4 == 0u) return;
     const u32 end = object->fC;
     const u32 begin = object->f8;
@@ -34,10 +34,10 @@ GT_FUNCTION(0x0892B778u, func_0892B778, Void, (Game &game, Ptr<Object_0892B758> 
 
 // Runs 08B34888 on the member at +0x10, then 08ACD1F8 on the member at +0x240 when the byte at +0x1F6 is set, and
 // ends in 08B34B24 on the first member. The incoming float is read by none of them.
-GT_FUNCTION(0x08A13AD8u, func_08A13AD8, Word, (Game &game, Ptr<Object_08A12AE0> object, float)) {
+GT_FUNCTION(0x08A13AD8u, Class_08CD0418_set_entry_rates_negative_if_enabled, Word, (Game &game, Ptr<Object_08A12AE0> object, float)) {
     GT_FRAME(0x20u);
     RecursiveLock_acquire(game, address_of(object->f10));
-    if (u8_at(game, object + 0x1F6u) != 0u) func_08ACD1F8(game, address_of(object->f240));
+    if (u8_at(game, object + 0x1F6u) != 0u) set_all_entry_rates_negative(game, address_of(object->f240));
     frame.close();
     return static_cast<u32>(RecursiveLock_release(game, address_of(object->f10)));
 }
@@ -57,14 +57,14 @@ GT_FUNCTION(0x08A87FC0u, hFloat_copy_of_value, Word, (Game &game, Ptr<hFloat> ta
 GT_FUNCTION(0x08B6441Cu, cxa_guard_acquire, DoubleWord, (Game &game, Ptr<s8> object)) {
     GT_FRAME(0x10u);
     if (*object != 0) return pair(0u, 0u);
-    func_08B64260(game);
+    lock_guard_mutex(game);
     if (func_08B643A8(game, object) != 0u) return pair(1u, 1u);
     func_08B64344(game);
     return pair(0u, 0u);
 }
 
 // C's div(): quotient (low) and remainder (high). The fix-up of a remainder with the wrong sign never fires, but is kept.
-GT_FUNCTION(0x08B77CD8u, func_08B77CD8, DoubleWord, (Game &game, u32 numerator, u32 denominator)) {
+GT_FUNCTION(0x08B77CD8u, divide_with_remainder, DoubleWord, (Game &game, u32 numerator, u32 denominator)) {
     const s32 dividend = signed_of(numerator);
     const s32 divisor = signed_of(denominator);
     u32 result = static_cast<u32>(quotient(dividend, divisor));

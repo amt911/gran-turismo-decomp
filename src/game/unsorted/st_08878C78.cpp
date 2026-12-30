@@ -48,13 +48,13 @@ using namespace st_08878C78;
 
 // Script command on self (a0) with the argument list a1: the first argument is converted to a float, clamped to [0, 10]
 // and passed with self's first word to 0x0886B0EC.
-GT_FUNCTION(0x08878C78u, func_08878C78, Void, (Game &game, Ptr<Object_08878C78> self, u32 arguments)) {
+GT_FUNCTION(0x08878C78u, set_clamped_value_command, Void, (Game &game, Ptr<Object_08878C78> self, u32 arguments)) {
     GT_FRAME(0x30u);
     const u32 reader = frame.at(4u);
     Tokenizer_start(game, reader, arguments);
     const Ptr<u8> entry = Tokenizer_next_word(game, reader);
     const u64 number = func_08B77BF4(game, entry);
-    float value = func_08B71EC8(game, static_cast<u32>(number), static_cast<u32>(number >> 32));
+    float value = double_to_float(game, static_cast<u32>(number), static_cast<u32>(number >> 32));
     if (s32_at(game, frame.at(0xCu)) > 0) {
         if (value < 0.0f) {
             value = 0.0f;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08878C78u, func_08878C78, Void, (Game &game, Ptr<Object_08878C78> 
 
 // Script command on self (a0) with the argument list a1: with arguments present, builds a new 0x78-byte object from the
 // first two and hands it to the object in self's first word.
-GT_FUNCTION(0x08878EECu, func_08878EEC, Void, (Game &game, Ptr<Object_08878EEC> self, u32 arguments)) {
+GT_FUNCTION(0x08878EECu, replace_object_command, Void, (Game &game, Ptr<Object_08878EEC> self, u32 arguments)) {
     GT_FRAME(0x40u);
     const u32 reader = frame.at(4u);
     Tokenizer_start(game, reader, arguments);
@@ -76,12 +76,12 @@ GT_FUNCTION(0x08878EECu, func_08878EEC, Void, (Game &game, Ptr<Object_08878EEC> 
     const Ptr<u8> second = Tokenizer_next_word(game, reader);
     if (s32_at(game, frame.at(0xCu)) > 0) {
         const Ptr<Object_0886AB7C> current = func_0886B9A4(game, self->f0, text_08CA0090, 0u);
-        if (current != 0u) func_0886AB7C(game, current);
+        if (current != 0u) shut_down_2(game, current);
         const u32 owner = self->f0;
         const Ptr<Object_0887E8F0> object = static_cast<u32>(operator_new(game, 0x78u));
         func_0887EB44(game, object, second, owner);
         func_0887E8F0(game, object, first);
-        func_0886ADEC(game, pointer_cast<Object_0886ADEC>(object), 1u);
+        apply_member_parts(game, pointer_cast<Object_0886ADEC>(object), 1u);
         func_0886B2E8(game, self->f0, object);
     }
     release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
@@ -96,10 +96,10 @@ GT_FUNCTION(0x08878FF8u, func_08878FF8, Void, (Game &game, Ptr<Object_088756F0> 
     Tokenizer_next_word(game, reader);
     const Ptr<u8> second = Tokenizer_next_word(game, reader);
     if (s32_at(game, frame.at(0xCu)) > 0) {
-        const u32 found = func_088756F0(game, self, 0u, second);
+        const u32 found = find_by_name_and_qualifier(game, self, 0u, second);
         if (found != 0u) {
-            const u32 part = func_0886A9A0(game, found, 1u);
-            const u32 target = func_08B9A72C(game, part);
+            const u32 part = get_child(game, found, 1u);
+            const u32 target = cast_to_static_type_3(game, part);
             if (target != 0u) func_0886F844(game);
         }
     }
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08878FF8u, func_08878FF8, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Script command on self (a0) with the argument list a1: the first argument is an index, the second names an object; the
 // index is passed to 0x088852DC on that object's part 2.
-GT_FUNCTION(0x08879410u, func_08879410, Void, (Game &game, Ptr<Object_088756F0> self, u32 arguments)) {
+GT_FUNCTION(0x08879410u, set_optional_index_from_command, Void, (Game &game, Ptr<Object_088756F0> self, u32 arguments)) {
     GT_FRAME(0x30u);
     const u32 reader = frame.at(4u);
     Tokenizer_start(game, reader, arguments);
@@ -116,30 +116,30 @@ GT_FUNCTION(0x08879410u, func_08879410, Void, (Game &game, Ptr<Object_088756F0> 
     const u32 index = func_08B77BFC(game, entry);
     const Ptr<u8> key = Tokenizer_next_word(game, reader);
     if (s32_at(game, frame.at(0xCu)) > 0) {
-        const u32 found = func_088756F0(game, self, text_08CA008C, key);
+        const u32 found = find_by_name_and_qualifier(game, self, text_08CA008C, key);
         if (found != 0u) {
-            const Ptr<Object_0886AAA4_1> part = func_0886A9A0(game, found, 2u);
-            if (part != 0u) func_088852DC(game, part, index);
+            const Ptr<Object_0886AAA4_1> part = get_child(game, found, 2u);
+            if (part != 0u) set_optional_index(game, part, index);
         }
     }
     release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
 }
 
 // For a non-empty C string a1: 0x0886C798 builds a string from it for self (a0), 0x08876850 uses it and it is dropped.
-GT_FUNCTION(0x08879D98u, func_08879D98, Void, (Game &game, Ptr<Object_08875974> self, Ptr<s8> source)) {
+GT_FUNCTION(0x08879D98u, set_source_from_string, Void, (Game &game, Ptr<Object_08875974> self, Ptr<s8> source)) {
     GT_FRAME(0x20u);
     if (*source == 0) {
         return;
     }
     GT_LOCAL(Object_0886C798, text, 4u);
     func_0886C798(game, &text, self->f0, source);
-    func_08876850(game, self, text.f0);
+    set_slot_source_from_spec(game, self, text.f0);
     release_string_025(game.rt, game.ctx, text.f0, frame.at(0u));
 }
 
 // Script command on self (a0) with the argument list a1: finds an object by the second argument and calls 0x0887F7E8 on it
 // with a string made from the first.
-GT_FUNCTION(0x0887A400u, func_0887A400, Void, (Game &game, Ptr<Object_088756F0> self, u32 arguments)) {
+GT_FUNCTION(0x0887A400u, run_add_entry_command, Void, (Game &game, Ptr<Object_088756F0> self, u32 arguments)) {
     GT_FRAME(0x30u);
     const u32 reader = frame.at(8u);
     Tokenizer_start(game, reader, arguments);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x0887A400u, func_0887A400, Void, (Game &game, Ptr<Object_088756F0> 
         if (object != 0u) {
             GT_LOCAL(Object_0886C798, text, 4u);
             func_0886C798(game, &text, self->f0, first);
-            func_0887F7E8(game, object, text.f0, 0u);
+            add_entry_to_list(game, object, text.f0, 0u);
             release_string_025(game.rt, game.ctx, text.f0, frame.at(1u));
             release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
             return;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x0887A400u, func_0887A400, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Script command on self (a0) with the argument list a1: makes a string from the first argument and passes it to
 // 0x0886B180 on the object in self's first word.
-GT_FUNCTION(0x0887A518u, func_0887A518, Void, (Game &game, Ptr<Object_0887A518> self, u32 arguments)) {
+GT_FUNCTION(0x0887A518u, run_fill_record_command, Void, (Game &game, Ptr<Object_0887A518> self, u32 arguments)) {
     GT_FRAME(0x30u);
     const u32 reader = frame.at(8u);
     Tokenizer_start(game, reader, arguments);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x0887A518u, func_0887A518, Void, (Game &game, Ptr<Object_0887A518> 
     if (s32_at(game, frame.at(0x10u)) > 0) {
         GT_LOCAL(Object_0886C798, text, 4u);
         func_0886C798(game, &text, self->f0, key);
-        func_0886B180(game, self->f0, text.f0);
+        fill_record_from_text(game, self->f0, text.f0);
         release_string_025(game.rt, game.ctx, text.f0, frame.at(1u));
     }
     release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
@@ -177,18 +177,18 @@ GT_FUNCTION(0x0887A518u, func_0887A518, Void, (Game &game, Ptr<Object_0887A518> 
 
 // Script command on self (a0) with the argument list a1: finds an object by the second argument (null if it is empty) and
 // calls 0x0887EE68 on it with a string made from the first.
-GT_FUNCTION(0x0887A600u, func_0887A600, Void, (Game &game, Ptr<Object_088756F0> self, u32 arguments)) {
+GT_FUNCTION(0x0887A600u, run_attach_child_command, Void, (Game &game, Ptr<Object_088756F0> self, u32 arguments)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, reader, 8u);
     Tokenizer_start(game, &reader, arguments);
     const u32 first = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
     Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
     if (name != 0u && s8(*name) == 0) name = 0u;
-    const Ptr<Object_08875418_1> object = func_088756F0(game, self, text_08CA0088, name);
+    const Ptr<Object_08875418_1> object = find_by_name_and_qualifier(game, self, text_08CA0088, name);
     if (object != 0u) {
         GT_LOCAL(Object_0886C798, text, 4u);
         func_0886C798(game, &text, self->f0, first);
-        func_0887EE68(game, object, text.f0, 0u);
+        attach_child_or_remove(game, object, text.f0, 0u);
         release_string_025(game.rt, game.ctx, text.f0, frame.at(1u));
     }
     release_string_025(game.rt, game.ctx, reader.f0, frame.at(0u));
@@ -202,7 +202,7 @@ GT_FUNCTION(0x0887A70Cu, func_0887A70C, Void, (Game &game, Ptr<Object_088756F0> 
     Tokenizer_start(game, reader, arguments);
     const u32 key = Tokenizer_next_word(game, reader);
     if (s32_at(game, frame.at(0x10u)) > 0) {
-        const Ptr<Object_0886DE00> object = func_088756F0(game, self, text_08CA0084, text_08CA0074);
+        const Ptr<Object_0886DE00> object = find_by_name_and_qualifier(game, self, text_08CA0084, text_08CA0074);
         if (object != 0u) {
             GT_LOCAL(Object_0886C798, text, 4u);
             func_0886C798(game, &text, self->f0, key);
@@ -221,7 +221,7 @@ GT_FUNCTION(0x0887A950u, func_0887A950, Void, (Game &game, Ptr<Object_088756F0> 
     Tokenizer_start(game, reader, arguments);
     const u32 key = Tokenizer_next_word(game, reader);
     if (s32_at(game, frame.at(0x10u)) > 0) {
-        const Ptr<Object_0886E980> object = func_088756F0(game, self, text_08CA0070, text_08CA0074);
+        const Ptr<Object_0886E980> object = find_by_name_and_qualifier(game, self, text_08CA0070, text_08CA0074);
         if (object != 0u) {
             GT_LOCAL(Object_0886C798, text, 4u);
             func_0886C798(game, &text, self->f0, key);
@@ -260,17 +260,17 @@ GT_FUNCTION(0x0887C6ACu, func_0887C6AC, Word, (Game &game, Ptr<Object_0887C4B4> 
 
 // Returns 1 when 0x08B19E4C accepts each of the a1 floats at a2 for the entry of the same index that 0x08B196B8 looks up in
 // table a3 (through the object at a0 + 4); 0 at the first missing entry or rejected value.
-GT_FUNCTION(0x0887CCA8u, func_0887CCA8, Void, (Game &game, Ptr<Object_0887CCA8> self, s32 count, Ptr<float> values, Ptr<s8> table)) {
+GT_FUNCTION(0x0887CCA8u, store_float_values_by_path, Void, (Game &game, Ptr<Object_0887CCA8> self, s32 count, Ptr<float> values, Ptr<s8> table)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B18A58, scratch, 0u);
     GT_LOCAL(Object_08B18A58, outer, 0xCu);
     GT_LOCAL(Object_08B19E4C, holder, 0x18u);
-    func_08B9CC58(game, pointer_cast<Object_08B9BD70>(&outer), self->f4);
+    construct_handle(game, pointer_cast<Object_08B9BD70>(&outer), self->f4);
     if (count > 0) {
         s32 index = 0;
         do {
-            func_08B18A58(game, &scratch, &outer);
-            func_08B196B8(game, pointer_cast<Object_08B18A58>(&holder), &scratch, table, static_cast<u32>(index));
+            copy_handle_and_notify(game, &scratch, &outer);
+            resolve_dotted_path(game, pointer_cast<Object_08B18A58>(&holder), &scratch, table, static_cast<u32>(index));
             func_08B18A98(game, &scratch);
             const u32 found = holder.f0;
             ++index;
@@ -278,7 +278,7 @@ GT_FUNCTION(0x0887CCA8u, func_0887CCA8, Void, (Game &game, Ptr<Object_0887CCA8> 
             if (found != 0u) {
                 const float value = *values;
                 ++values;
-                accepted = func_08B19E4C(game, &holder, value) != 0u;
+                accepted = store_float_value(game, &holder, value) != 0u;
             }
             func_08B18A98(game, pointer_cast<Object_08B18A58>(&holder));
             if (!accepted) {

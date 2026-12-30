@@ -45,14 +45,14 @@ GT_FUNCTION(0x08854EB4u, mCarParameter_register_members, Word, (Game &game, Ptr<
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, parent);
 
-    const auto method = [&](u32 label, u32 handler) { func_08B87108(game, object, label, handler); };
-    const auto accessor = [&](u32 label, u32 handler) { func_08B878E8(game, object, label, handler, handler); };
+    const auto method = [&](u32 label, u32 handler) { register_native_method(game, object, label, handler); };
+    const auto accessor = [&](u32 label, u32 handler) { register_attribute(game, object, label, handler, handler); };
 
-    func_08B8850C(game, object, &g_08CF6F14, 0x08855698u);
-    func_08B8A004(game, object, table_08CF6F24, 0x08858090u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x08855698u);
+    register_value_member_with_pair(game, object, table_08CF6F24, 0x08858090u);
     method(text_08C9E1C4, 0x088556D8u);
     method(text_08C9E1D0, 0x088548B0u);
-    func_08B86FB0(game, object, text_08C9E1D8, 0x0885576Cu);
+    register_named_method(game, object, text_08C9E1D8, 0x0885576Cu);
     method(text_08C9E1E0, 0x08854908u);
     method(text_08C9E1EC, 0x088549C4u);
     method(text_08C9E200, 0x088557B4u);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08854EB4u, mCarParameter_register_members, Word, (Game &game, Ptr<
     accessor(text_08C9E2DC, 0x088562A8u);
     accessor(text_08C9E2EC, 0x088563A0u);
     method(text_08C9E2F4, 0x088564B0u);
-    func_08B8D51C(game, object, text_08C9E300, 0x08856544u, 0u);
+    register_attribute_with_one_handler(game, object, text_08C9E300, 0x08856544u, 0u);
     accessor(text_08C9E310, 0x088565D8u);
     method(text_08C9E320, 0x08854B20u);
     method(text_08C9E338, 0x08854B74u);
@@ -102,8 +102,8 @@ GT_FUNCTION(0x08854EB4u, mCarParameter_register_members, Word, (Game &game, Ptr<
     method(text_08C9E4A0, 0x088579E8u);
     method(text_08C9E4B8, 0x088579E8u);
     method(text_08C9E4C0, 0x08857A78u);
-    func_0884F808(game, object);
-    return func_08B87108(game, object, text_08C9E4CC, 0x0885468Cu);
+    register_script_members(game, object);
+    return register_native_method(game, object, text_08C9E4CC, 0x0885468Cu);
 }
 
 } // namespace gt::game

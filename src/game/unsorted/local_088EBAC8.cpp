@@ -47,7 +47,7 @@ void construct_record(Game &game, u32 out, u32 argument_value, u32 left, u32 rig
 // 0x088EBAC8: 0x08B08754(device, 0x088EE14C), the device's virtual slot 0xD4, and when the flag at +0x521
 // is set the owner's slot 0x10, three device resets, slot 0xF8, the four reset words, then a tail call to
 // the device's slot 0xD8.
-GT_FUNCTION(0x088EBAC8u, func_088EBAC8, Word, (Game &game, Ptr<Object_088EBAC8> self)) {
+GT_FUNCTION(0x088EBAC8u, shut_down_member, Word, (Game &game, Ptr<Object_088EBAC8> self)) {
     Ptr<Object_088EBAC8_argument_value> argument_value = 0u;
     {
         GT_FRAME(0x10u);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x088EBAC8u, func_088EBAC8, Word, (Game &game, Ptr<Object_088EBAC8> 
 
 // 0x08C2B76C: uninitialised copy of 0xC-byte elements into a2: 0x08A6972C(dest, src), the word at +4, then
 // 0x08A76ABC(dest+8, src+8); v0 is the final destination.
-GT_FUNCTION(0x08C2B76Cu, func_08C2B76C, Word, (Game &game, u32 source, u32 last, Ptr<Object_08C2B76C_2> dest)) {
+GT_FUNCTION(0x08C2B76Cu, copy_construct_elements_2, Word, (Game &game, u32 source, u32 last, Ptr<Object_08C2B76C_2> dest)) {
     GT_FRAME(0x20u);
     while (source != last) {
         if (dest != 0u) {
@@ -86,11 +86,11 @@ GT_FUNCTION(0x08C2B76Cu, func_08C2B76C, Word, (Game &game, u32 source, u32 last,
     return dest;
 }
 
-GT_FUNCTION(0x08C2DA9Cu, func_08C2DA9C, Void, (Game &game, Ptr<Object_08808D54> out, u32 argument_value, u32 left, u32 right)) {
+GT_FUNCTION(0x08C2DA9Cu, construct_method_record, Void, (Game &game, Ptr<Object_08808D54> out, u32 argument_value, u32 left, u32 right)) {
     construct_record(game, out, argument_value, left, right, methods_08CD46E8);
 }
 
-GT_FUNCTION(0x08C37934u, func_08C37934, Void, (Game &game, Ptr<Object_08808D54> out, u32 argument_value, u32 left, u32 right)) {
+GT_FUNCTION(0x08C37934u, construct_record_object, Void, (Game &game, Ptr<Object_08808D54> out, u32 argument_value, u32 left, u32 right)) {
     construct_record(game, out, argument_value, left, right, methods_08CD5720);
 }
 

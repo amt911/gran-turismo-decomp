@@ -42,7 +42,7 @@ using namespace structured;
 using namespace st_088E48E8;
 
 // Returns the 64-bit value at +0x208 of the state *object, or 0 while its word +0x200 is zero. self = object.
-GT_FUNCTION(0x088E48E8u, func_088E48E8, DoubleWord, (Game &game, Ptr<Object_088DE24C_2> self)) {
+GT_FUNCTION(0x088E48E8u, get_ready_wide_value, DoubleWord, (Game &game, Ptr<Object_088DE24C_2> self)) {
     const Ptr<Object_088EB410> state = self->f0;
     u32 low = 0u;
     u32 high = 0u;
@@ -54,26 +54,26 @@ GT_FUNCTION(0x088E48E8u, func_088E48E8, DoubleWord, (Game &game, Ptr<Object_088D
 }
 
 // Calls 0x08B0979C and hands what it returns, with the second argument, to 0x08B0A3A4. a1 = value. Returns 1.
-GT_FUNCTION(0x088E49ECu, func_088E49EC, Word, (Game &game, u32, u32 value)) {
+GT_FUNCTION(0x088E49ECu, post_type_two_event, Word, (Game &game, u32, u32 value)) {
     GT_FRAME(0x10u);
     const u32 target = func_08B0979C(game);
-    func_08B0A3A4(game, target, value);
+    send_type_two_event(game, target, value);
     return 1u;
 }
 
 // Tells whether word +0x548 of the state *object is set (not -1) and equal to word +0x54C. object = object.
-GT_FUNCTION(0x088E50F4u, func_088E50F4, Word, (Game &game, Ptr<u32> object)) {
+GT_FUNCTION(0x088E50F4u, is_match_id_confirmed, Word, (Game &game, Ptr<u32> object)) {
     return field_548_confirmed_325(game, *object) ? 1u : 0u;
 }
 
 // Tells whether word +0x548 of the state *object is set (not -1) and equal to word +0x54C. object = object.
-GT_FUNCTION(0x088E511Cu, func_088E511C, Word, (Game &game, Ptr<u32> object)) {
+GT_FUNCTION(0x088E511Cu, is_match_id_confirmed_2, Word, (Game &game, Ptr<u32> object)) {
     return field_548_confirmed_325(game, *object) ? 1u : 0u;
 }
 
 // Clears the records at +0x128 and +0x178 and the four 0x90-byte entries at +0x210 of the state *object. a0 = object, notify_word (low byte):
 // when set and 0x088E511C(object) answers 0, ends in the state's virtual +0x14.
-GT_FUNCTION(0x088E5C88u, func_088E5C88, Void, (Game &game, Ptr<Object_088DE24C_2> object, u32 notify_word)) {
+GT_FUNCTION(0x088E5C88u, clear_state_records, Void, (Game &game, Ptr<Object_088DE24C_2> object, u32 notify_word)) {
     const u32 notify = notify_word & 0xFFu;
     {
         GT_FRAME(0x30u);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x088E5C88u, func_088E5C88, Void, (Game &game, Ptr<Object_088DE24C_2
             entry->f89 = 0u;
             entry->f80 = 0u;
         }
-        if (func_088E511C(game, pointer_cast<u32>(object)) != 0u || notify == 0u) return;
+        if (is_match_id_confirmed_2(game, pointer_cast<u32>(object)) != 0u || notify == 0u) return;
     }
     const Ptr<Object_088EB410> state = object->f0;
     const Ptr<Object_088E444C_table> table = state->f0;
@@ -109,11 +109,11 @@ GT_FUNCTION(0x088E5C88u, func_088E5C88, Void, (Game &game, Ptr<Object_088DE24C_2
 
 // When 0x088E511C(object) answers non-zero: runs 0x088E6548(object) and ends in virtual +0x6C of the state *object. a0 = object,
 // a2 and a3 are passed on to that virtual.
-GT_FUNCTION(0x088E6648u, func_088E6648, Void, (Game &game, Ptr<Object_088DE24C_2> object, u32 a1, u32 third, u32 fourth)) {
+GT_FUNCTION(0x088E6648u, mark_slots_and_forward, Void, (Game &game, Ptr<Object_088DE24C_2> object, u32 a1, u32 third, u32 fourth)) {
     {
         GT_FRAME(0x10u);
-        if (func_088E511C(game, pointer_cast<u32>(object)) == 0u) return;
-        func_088E6548(game, object);
+        if (is_match_id_confirmed_2(game, pointer_cast<u32>(object)) == 0u) return;
+        mark_present_slots(game, object);
     }
     const Ptr<Object_088EB410> state = object->f0;
     const Ptr<Object_088E444C_table> table = state->f0;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x088E6648u, func_088E6648, Void, (Game &game, Ptr<Object_088DE24C_2
 
 // Under the lock at +0xEC of the state *object, asks its virtual +0x50 for item number field_548, then passes the item's word +0x38 and
 // a1 to 0x08B09B5C. a0 = object, a1 = value. Returns 1 when that answers non-zero, 0 otherwise or with no item.
-GT_FUNCTION(0x088E7004u, func_088E7004, Word, (Game &game, Ptr<Object_088E7004> object, Ptr<Object_088D4768_1> value)) {
+GT_FUNCTION(0x088E7004u, copy_current_item_record, Word, (Game &game, Ptr<Object_088E7004> object, Ptr<Object_088D4768_1> value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088E7004_current> state = object->f0;
     const s32 number = state->f548;
@@ -140,40 +140,40 @@ GT_FUNCTION(0x088E7004u, func_088E7004, Word, (Game &game, Ptr<Object_088E7004> 
     const u32 field_38 = item->f38;
     gt_libc_page_heap_heap_unlock(game, locked + 0xECu);
     const Ptr<Object_08B09B5C> target = func_08B0979C(game);
-    return func_08B09B5C(game, target, field_38, value) != 0u ? 1u : 0u;
+    return copy_record_if_key_matches(game, target, field_38, value) != 0u ? 1u : 0u;
 }
 
 // Returns word +0x7C of what 0x088DF13C finds for (object->field_8, object->field_4), or 0 when field_8 is null. a0 = object.
-GT_FUNCTION(0x088E7228u, func_088E7228, Word, (Game &game, Ptr<Object_088E70C0> object)) {
+GT_FUNCTION(0x088E7228u, Class_08CC3778_get_linked_entry_word, Word, (Game &game, Ptr<Object_088E70C0> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08865F04_2> owner = object->f8;
     if (owner == 0u) {
         return 0u;
     }
-    const Ptr<Object_088E7228_found> found = func_088DF13C(game, owner, object->f4);
+    const Ptr<Object_088E7228_found> found = get_entry_data(game, owner, object->f4);
     return found->f7C;
 }
 
 // Returns 0x088DD0E4(object->field_8, object->field_4), or 0 when field_8 is null. a0 = object.
-GT_FUNCTION(0x088E750Cu, func_088E750C, Word, (Game &game, Ptr<Object_088E70C0> object)) {
+GT_FUNCTION(0x088E750Cu, Class_08CC3778_is_linked_value_below_minus_one, Word, (Game &game, Ptr<Object_088E70C0> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08865F04_2> owner = object->f8;
     if (owner == 0u) {
         return 0u;
     }
-    return func_088DD0E4(game, owner, object->f4);
+    return is_entry_value_below_minus_one(game, owner, object->f4);
 }
 
 // Sets up through virtual +0x30 and +0x44 of the handle at +0x148 of the state *object, then runs virtuals +0x1C and +0x10 of what
 // 0x088F8D58 returns. a0 = object, a1-a3 = values passed on, f12 = a speed (scaled by 1/3.6).
-GT_FUNCTION(0x088E7894u, func_088E7894, Void, (Game &game, Ptr<Object_088E7790> object, u32 first, u32 second, u32 third, float speed)) {
+GT_FUNCTION(0x088E7894u, set_up_slot_with_speed, Void, (Game &game, Ptr<Object_088E7790> object, u32 first, u32 second, u32 third, float speed)) {
     Ptr<Object_088E7894_made> made = 0u;
     {
         GT_FRAME(0x30u);
         const Ptr<Object_08865F04_2> state = object->f0;
         const Ptr<Object_08865F04_2> field_14C = word(game, state + 0x14Cu);
         const Ptr<Object_08891080_2> handle = word(game, state + 0x148u);  // read before 0x088F8D58 runs
-        made = func_088F8D58(game, field_14C, first);
+        made = get_selected_slot_object(game, field_14C, first);
         const u32 setup = handle->f0->f30;  // read before 0x088DAF88 runs
         const Ptr<Object_0887ACD0_1> patch = func_088DAF88(game, object->f0);
         call_address(game, setup, {handle, first, second, third, 0u, 0u, made, patch});
@@ -188,7 +188,7 @@ GT_FUNCTION(0x088E7894u, func_088E7894, Void, (Game &game, Ptr<Object_088E7790> 
 
 // Waits while the byte +0x11 of the object is set, resets all its fields and runs 0x088D1A90 on +0x30; a previous non-null field_C
 // then gets its virtual +0xD0 as a tail call. a0 = object.
-GT_FUNCTION(0x088E8184u, func_088E8184, Void, (Game &game, Ptr<Object_088E8184> object)) {
+GT_FUNCTION(0x088E8184u, reset_and_release_owner, Void, (Game &game, Ptr<Object_088E8184> object)) {
     Ptr<Object_088E8184_holder> holder = 0u;
     {
         GT_FRAME(0x10u);
@@ -238,7 +238,7 @@ GT_FUNCTION(0x088E8184u, func_088E8184, Void, (Game &game, Ptr<Object_088E8184> 
 
 // Constructor of the object that 0x088E8184 resets: sets every field and creates the 0x3C-byte block kept at +0x2B0. a0 = object.
 // Returns -1.
-GT_FUNCTION(0x088E90F0u, func_088E90F0, Void, (Game &game, Ptr<Object_088E90F0> object)) {
+GT_FUNCTION(0x088E90F0u, Class_08CC3778_construct, Void, (Game &game, Ptr<Object_088E90F0> object)) {
     GT_FRAME(0x20u);
     object->f8 = 9u;
     object->f0 = 0xFFFFFFFFu;

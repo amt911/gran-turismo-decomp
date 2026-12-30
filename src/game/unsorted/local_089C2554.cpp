@@ -30,7 +30,7 @@ inline float psp_sub(float a, float b) {
 
 // Steps the direction countdown at self+0xCC while positive, updating the four floats at self+0xB0 from the
 // direction selected by bytes self+0xC8 and self+0xCA, and handles the flags at self+0xC9/0xCB.
-// With bit 18 of self+0x60 set, copies or scales self+0xB0 into self+0xD0 and reports changes to func_0896A9C4.
+// With bit 18 of self+0x60 set, copies or scales self+0xB0 into self+0xD0 and reports changes to set_bounds_2.
 GT_FUNCTION(0x089C2554u, mMoveActor_advance, Word, (Game &game, Ptr<mMoveActor> self, Ptr<Object_08809BB0_1> argument)) {
     const float kSixtieth = std::bit_cast<float>(0x3C888889u);
     GT_FRAME(0x80u);
@@ -63,11 +63,11 @@ GT_FUNCTION(0x089C2554u, mMoveActor_advance, Word, (Game &game, Ptr<mMoveActor> 
             if (self->fC8 != 0u) {
                 if (self->fCA != 0u) {
                     differences(pointer_cast<Vector4>(&local_30), pointer_cast<Vector4>(backward), pointer_cast<Vector4>(forward));
-                    func_089C2024(game, state, pointer_cast<Vector4>(backward), &local_30, self->fC4);
-                    func_089C1FDC(game, address_of(self->fC0), address_of(self->fA0), psp_sub(self->fA0, 1.0f), self->fC4);
+                    step_vector_toward_target(game, state, pointer_cast<Vector4>(backward), &local_30, self->fC4);
+                    step_value_toward_target(game, address_of(self->fC0), address_of(self->fA0), psp_sub(self->fA0, 1.0f), self->fC4);
                 } else {
-                    func_089C1F00(game, state, pointer_cast<Vector4>(backward), self->fC4);
-                    func_089C1EAC(game, address_of(self->fC0), address_of(self->fA0), self->fC4);
+                    approach_vector_by_fraction(game, state, pointer_cast<Vector4>(backward), self->fC4);
+                    approach_value_by_fraction(game, address_of(self->fC0), address_of(self->fA0), self->fC4);
                 }
                 if (state->x == backward->f0 &&
                     state->y == backward->f4 &&
@@ -78,13 +78,13 @@ GT_FUNCTION(0x089C2554u, mMoveActor_advance, Word, (Game &game, Ptr<mMoveActor> 
             } else {
                 if (self->fCA != 0u) {
                     differences(pointer_cast<Vector4>(&local_20), pointer_cast<Vector4>(forward), pointer_cast<Vector4>(backward));
-                    func_089C2024(game, state, pointer_cast<Vector4>(forward), &local_20, self->fC4);
+                    step_vector_toward_target(game, state, pointer_cast<Vector4>(forward), &local_20, self->fC4);
                     local_4 = 1.0f;
-                    func_089C1FDC(game, address_of(self->fC0), &local_4, psp_sub(1.0f, self->fA0), self->fC4);
+                    step_value_toward_target(game, address_of(self->fC0), &local_4, psp_sub(1.0f, self->fA0), self->fC4);
                 } else {
-                    func_089C1F00(game, state, pointer_cast<Vector4>(forward), self->fC4);
+                    approach_vector_by_fraction(game, state, pointer_cast<Vector4>(forward), self->fC4);
                     local_0 = 1.0f;
-                    func_089C1EAC(game, address_of(self->fC0), &local_0, self->fC4);
+                    approach_value_by_fraction(game, address_of(self->fC0), &local_0, self->fC4);
                 }
                 if (state->x == forward->f0 &&
                     state->y == forward->f4 &&
@@ -102,7 +102,7 @@ GT_FUNCTION(0x089C2554u, mMoveActor_advance, Word, (Game &game, Ptr<mMoveActor> 
                 call_virtual(game, self, 0x19Cu, {self});
                 changed = 0u;
             } else {
-                func_08A0F16C(game, pointer_cast<Object_089D83F4>(self));
+                Class_08C8E0D0_toggle_state(game, pointer_cast<Object_089D83F4>(self));
                 changed = 0u;
             }
         }
@@ -116,7 +116,7 @@ GT_FUNCTION(0x089C2554u, mMoveActor_advance, Word, (Game &game, Ptr<mMoveActor> 
         vector.z = state->z;
         vector.w = state->w;
     } else {
-        func_089B30A8(game, &vector, state, self->fC0);
+        scale_box_about_center(game, &vector, state, self->fC0);
     }
     if (!(stored->x == vector.x &&
           stored->y == vector.y &&
@@ -132,7 +132,7 @@ GT_FUNCTION(0x089C2554u, mMoveActor_advance, Word, (Game &game, Ptr<mMoveActor> 
         local_10 = vector.y;
         local_C = vector.z;
         local_8 = vector.w;
-        func_0896A9C4(game, self->f78, &local_14, &local_10, &local_C, &local_8);
+        set_bounds_2(game, self->f78, &local_14, &local_10, &local_C, &local_8);
     }
     return changed;
 }

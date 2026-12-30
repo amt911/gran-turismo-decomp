@@ -49,7 +49,7 @@ static float negate_float_r3218(float value) {
 
 // Writes five performance ratings of an object (argument 0) to the floats at arguments 1 to 5, four of them clamped to [0, 1].
 // The ratings come from simulating both sides (index 0 and 1) through their curves. Returns the last output pointer.
-GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object, Ptr<float> out_first, u32 out_second, u32 out_third, u32 out_fourth, u32 out_fifth)) {
+GT_FUNCTION(0x08944AACu, compute_performance_ratings, Void, (Game &game, Ptr<CarRecord> object, Ptr<float> out_first, u32 out_second, u32 out_third, u32 out_fourth, u32 out_fifth)) {
     GT_FRAME(0x130u);
     GT_LOCAL(float, local_0, 0u);
     put(game, frame.at(0xBCu), out_second);
@@ -58,12 +58,12 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
     put(game, frame.at(0xC8u), out_fifth);
 
     const Ptr<Object_089426C4_5> context = func_08944A70(game);
-    func_089466A0(game, context, 0xFFFFFFFFu, 0u);
+    load_parameters_once(game, context, 0xFFFFFFFFu, 0u);
 
     // Per side: a mark, an entry looked up, a kind, a divisor, a base, a product and a sample.
     for (u32 side = 0u; side < 2u; ++side) {
         put(game, frame.at(0x08u + 4u * side), side * 2u);
-        const Ptr<Object_08944AAC_entry> entry = func_0894268C(game, object, side * 2u, 0u);
+        const Ptr<Object_08944AAC_entry> entry = get_slot_by_row_and_column(game, object, side * 2u, 0u);
         put_float(game, frame.at(0x28u + 4u * side), object->f13D0[side]);
         put(game, frame.at(0x10u + 4u * side), entry);
         put(game, frame.at(0x18u + 4u * side), 2u);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
         const float product = multiply_r3218(entry->f8, object->f1350[side]);
         const float input = object->f1398[side];
         put_float(game, frame.at(0x30u + 4u * side), product);
-        const float sample = func_08B499B8(game, input);
+        const float sample = compute_sine(game, input);
         put_float(game, frame.at(0x38u + 4u * side), sample);
     }
 
@@ -116,9 +116,9 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
             const float input = entries->fC[index];
             local_0 = input;
             put_float(game, frame.at(0x04u), 1.0f);
-            func_0895BBD8(game, state, &local_0, frame.at(0x04u));
-            const float first = func_0894BF60(game, address_of(entries->f0), local_0);
-            const float second = func_0894BFF4(game, entries, first, local_0);
+            scale_value_to_floor(game, state, &local_0, frame.at(0x04u));
+            const float first = evaluate_curve_at_input(game, address_of(entries->f0), local_0);
+            const float second = apply_soft_limit_curve(game, entries, first, local_0);
             const float scale = float_at(game, frame.at(0x80u));
             const float ratio = divide_r3218(local_0, scale);
             const float factor_third = object->f1404[0u];
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
             const float square_first = multiply_r3218(square, factor_second);
             const float square_second = multiply_r3218(square, factor_third);
             const float square_third = multiply_r3218(square, factor_fourth);
-            const float interpolated = func_089467AC(game, word(game, frame.at(0x84u)), ratio);
+            const float interpolated = evaluate_curve_at(game, word(game, frame.at(0x84u)), ratio);
             const float threshold =
                 multiply_r3218(interpolated, float_at(game, word(game, frame.at(0x84u)) + 0x148u));
             if (func_0895BBA4(game, state) != 0u) {
@@ -151,10 +151,10 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
                     add_r3218(divide_r3218(near, divisor_first), object->f360[0u].f44);
                 const float curve_first = func_08946C58(game, object, mark_first, side_first);
                 const float curve_second = func_08946C58(game, object, mark_second, side_second);
-                const float weight_first = func_089467AC(game, table_first, curve_first);
+                const float weight_first = evaluate_curve_at(game, table_first, curve_first);
                 float term_first = multiply_r3218(
                     multiply_r3218(product_first, weight_first), object->f137C[0u]);
-                const float weight_second = func_089467AC(game, table_second, curve_second);
+                const float weight_second = evaluate_curve_at(game, table_second, curve_second);
                 term_first = multiply_r3218(
                     multiply_r3218(divisor_first, multiply_r3218(side_first, term_first)), sample_first);
                 float term_second = multiply_r3218(
@@ -229,10 +229,10 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
             func_08946C58(game, object, word(game, frame.at(0x64u)), side_first);
         const float curve_second =
             func_08946C58(game, object, word(game, frame.at(0x60u)), side_second);
-        const float weight_first = func_089467AC(game, word(game, frame.at(0xA8u)), curve_first);
+        const float weight_first = evaluate_curve_at(game, word(game, frame.at(0xA8u)), curve_first);
         float term_first = multiply_r3218(
             multiply_r3218(float_at(game, frame.at(0x5Cu)), weight_first), object->f137C[0u]);
-        const float weight_second = func_089467AC(game, word(game, frame.at(0xA0u)), curve_second);
+        const float weight_second = evaluate_curve_at(game, word(game, frame.at(0xA0u)), curve_second);
         float term_second = multiply_r3218(float_at(game, frame.at(0xA4u)), weight_second);
         term_first = multiply_r3218(
             divisor_first, multiply_r3218(side_first, multiply_r3218(term_first, sample_first)));
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
                 multiply_r3218(object->f28[1u], object->f360[1u].f10[1u]), divisor_second));
     }
     if (second_is_two || has_first) {
-        const float sine = func_08B49CC8(game, float_of(0x3C8EFA35u));
+        const float sine = compute_cosine(game, float_of(0x3C8EFA35u));
         const float divisor =
             multiply_r3218(multiply_r3218(sine, gain), object->track);
         put_float(game, frame.at(0x88u), divide_r3218(multiply_r3218(float_at(game, frame.at(0x94u)), float_of(0x3C8EFA35u)), divisor));
@@ -314,14 +314,14 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
                 const float high_curve = func_08946C58(game, object, mark, high);
                 const Ptr<Object_0894161C> table = word(game, frame.at(0x10u + 4u * side)) + 0x224u;
                 const float product = float_at(game, frame.at(0x30u + 4u * side));
-                const float low_weight = func_089467AC(game, table, low_curve);
+                const float low_weight = evaluate_curve_at(game, table, low_curve);
                 const Ptr<Object_0894161C> curve = address_of(object->f448[side]);
-                const float low_factor = func_089468C0(
+                const float low_factor = evaluate_curve_by_bisection(
                     game, curve, subtract_r3218(object->f136C[side], spread));
-                const float high_weight = func_089467AC(game, table, high_curve);
+                const float high_weight = evaluate_curve_at(game, table, high_curve);
                 float high_term = multiply_r3218(product, high_weight);
                 const float low_term = multiply_r3218(product, low_weight);
-                const float high_factor = func_089468C0(
+                const float high_factor = evaluate_curve_by_bisection(
                     game, curve, add_r3218(spread, object->f136C[side]));
                 high_term = multiply_r3218(high, multiply_r3218(high_term, high_factor));
                 put_float(game, frame.at(0x40u + 4u * side), add_r3218(multiply_r3218(low, multiply_r3218(low_term, low_factor)), high_term));
@@ -329,7 +329,7 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
                 const float curve = func_08946C58(game, object, word(game, frame.at(0x08u + 4u * side)), center);
                 const Ptr<Object_0894161C> table = word(game, frame.at(0x10u + 4u * side)) + 0x224u;
                 const float product = float_at(game, frame.at(0x30u + 4u * side));
-                const float weight = func_089467AC(game, table, curve);
+                const float weight = evaluate_curve_at(game, table, curve);
                 const float term = multiply_r3218(
                     multiply_r3218(product, weight), object->f137C[side]);
                 put_float(game, frame.at(0x40u + 4u * side), multiply_r3218(divisor, multiply_r3218(center, term)));
@@ -353,10 +353,10 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
         add_r3218(divide_r3218(start_far, divisor_second), object->f360[1u].f44);
     const float curve_first = func_08946C58(game, object, word(game, frame.at(0x64u)), side_first);
     const float curve_second = func_08946C58(game, object, word(game, frame.at(0x60u)), side_second);
-    const float weight_first = func_089467AC(game, word(game, frame.at(0xA8u)), curve_first);
+    const float weight_first = evaluate_curve_at(game, word(game, frame.at(0xA8u)), curve_first);
     float term_first = multiply_r3218(
         multiply_r3218(weight_first, float_at(game, frame.at(0x5Cu))), object->f137C[0u]);
-    const float weight_second = func_089467AC(game, word(game, frame.at(0xA0u)), curve_second);
+    const float weight_second = evaluate_curve_at(game, word(game, frame.at(0xA0u)), curve_second);
     term_first = negate_float_r3218(term_first);
     const float term_second = multiply_r3218(
         multiply_r3218(float_at(game, frame.at(0xA4u)), weight_second), object->f137C[1u]);

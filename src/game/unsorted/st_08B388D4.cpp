@@ -26,13 +26,13 @@ using namespace st_08B388D4;
 // Calls 0x08B3A3D0(table 0x08CB5584, a0) and returns 0xE.
 GT_FUNCTION(0x08B388D4u, func_08B388D4, Word, (Game &game, u32 value)) {
     GT_FRAME(0x10u);
-    func_08B3A3D0(game, text_08CB5584, value);
+    forward_variadic_arguments(game, text_08CB5584, value);
     return 0xEu;
 }
 
 // Aligns the range {start, length} at a1 to multiples of step a2 into out a0: a step below 2 copies the range; otherwise
 // out = {start rounded up, remaining length rounded down to step}. Returns out.
-GT_FUNCTION(0x08B3A410u, func_08B3A410, Void, (Game &game, Ptr<Object_08B3A410> out, Ptr<Object_08B2B918_1> range, u32 step)) {
+GT_FUNCTION(0x08B3A410u, align_range_to_step, Void, (Game &game, Ptr<Object_08B3A410> out, Ptr<Object_08B2B918_1> range, u32 step)) {
     if (step < 2u) {
         const u32 length = range->f4;
         const u32 start = range->f0;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B3A410u, func_08B3A410, Void, (Game &game, Ptr<Object_08B3A410> 
 }
 
 // If self+0x28 holds a pointer, calls 0x08B7E89C(word(self+0x2C), word(self+0x20), pointer) and clears the slot. Returns 0.
-GT_FUNCTION(0x08B3E06Cu, func_08B3E06C, Word, (Game &game, Ptr<Object_08B3DF88> self)) {
+GT_FUNCTION(0x08B3E06Cu, Class_08CDA960_release_held_pointer, Word, (Game &game, Ptr<Object_08B3DF88> self)) {
     GT_FRAME(0x10u);
     const u32 pointer = self->f28;
     if (pointer != 0u) {
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B3E06Cu, func_08B3E06C, Word, (Game &game, Ptr<Object_08B3DF88> 
 // Hands out a0's buffer in chunks: copies a2 bytes through 0x08B79A88 from the list at self+0x20 (offset self+0x28,
 // length self+0x24), advancing the buffer; when a chunk fills the list, calls self->vtable[0x14] and stops on a negative
 // answer. Returns a2 when done.
-GT_FUNCTION(0x08B3E1A8u, func_08B3E1A8, Word, (Game &game, Ptr<Object_08B3E1A8> self, Ptr<u8> cursor, u32 total)) {
+GT_FUNCTION(0x08B3E1A8u, write_buffered_bytes, Word, (Game &game, Ptr<Object_08B3E1A8> self, Ptr<u8> cursor, u32 total)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     if (total == 0u) {
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B3E1A8u, func_08B3E1A8, Word, (Game &game, Ptr<Object_08B3E1A8> 
 }
 
 // True when a0+4 and a0+0xC are both non-zero.
-GT_FUNCTION(0x08B3E6E8u, func_08B3E6E8, Word, (Game &game, Ptr<Object_08B3E65C> self)) {
+GT_FUNCTION(0x08B3E6E8u, has_buffer_and_size, Word, (Game &game, Ptr<Object_08B3E65C> self)) {
     if (self->f4 == 0u) {
         return 0u;
     }
@@ -104,13 +104,13 @@ GT_FUNCTION(0x08B3E6E8u, func_08B3E6E8, Word, (Game &game, Ptr<Object_08B3E65C> 
 }
 
 // Pointer to element a1 (of 0x18-byte stride) of the array at a0, or null when a1 >= 0x20.
-GT_FUNCTION(0x08B3EBD0u, func_08B3EBD0, Word, (Game &, u32 base, u32 index)) {
+GT_FUNCTION(0x08B3EBD0u, get_element_at, Word, (Game &, u32 base, u32 index)) {
     return index >= 0x20u ? 0u : base + index * 0x18u;
 }
 
 // Clears the record at a0 in the asm's order, sets a0+0x24 = 4 and a0+0x2C = a1, then tail-calls 0x08B3EBFC(a0, a1,
 // a0+0x10, a0+0x20).
-GT_FUNCTION(0x08B3F710u, func_08B3F710, Word, (Game &game, Ptr<Object_08B3F710> object, u32 second)) {
+GT_FUNCTION(0x08B3F710u, reset_record_and_slot_map, Word, (Game &game, Ptr<Object_08B3F710> object, u32 second)) {
     object->f10 = 0u;
     object->f20 = 0u;
     object->f1C = 0u;
@@ -126,12 +126,12 @@ GT_FUNCTION(0x08B3F710u, func_08B3F710, Word, (Game &game, Ptr<Object_08B3F710> 
     object->f8 = 0u;
     object->fC = 0u;
     object->f28 = 0u;
-    return func_08B3EBFC(game, pointer_cast<Object_08B3EBF4>(object));
+    return clear_slot_map(game, pointer_cast<Object_08B3EBF4>(object));
 }
 
 // Clears the record at a0 in the asm's order, sets a0+0x24 = 4 and a0+0x2C = a1, then tail-calls 0x08B3EBFC(a0, a1,
 // a0+0x10, a0+0x20).
-GT_FUNCTION(0x08B3F75Cu, func_08B3F75C, Void, (Game &game, Ptr<Object_08B3EBF4> object, u32 second)) {
+GT_FUNCTION(0x08B3F75Cu, reset_record_and_slot_map_2, Void, (Game &game, Ptr<Object_08B3EBF4> object, u32 second)) {
     object->f10.f0[0u] = 0u;
     object->f20.f0[0u] = 0u;
     object->f10.fC = 0u;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08B3F75Cu, func_08B3F75C, Void, (Game &game, Ptr<Object_08B3EBF4> 
     object->f8 = 0u;
     object->fC = 0u;
     object->f28 = 0u;
-    func_08B3EBFC(game, object);
+    clear_slot_map(game, object);
 }
 
 } // namespace gt::game

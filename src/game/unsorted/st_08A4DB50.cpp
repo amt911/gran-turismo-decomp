@@ -30,7 +30,7 @@ namespace gt::game {
 using namespace structured;
 
 // Constructor: builds the printf sink base of `object` (a1, a2 go to it), then sets vtable 0x08CD1EF8, member a1 at +0x20 and byte a2 at +0x24.
-GT_FUNCTION(0x08A4DEC8u, func_08A4DEC8, Void, (Game &game, Ptr<Object_08A4DE78> object, Ptr<Object_08A4CDD8> member, u32 flag)) {
+GT_FUNCTION(0x08A4DEC8u, Class_08CD1EF8_construct_2, Void, (Game &game, Ptr<Object_08A4DE78> object, Ptr<Object_08A4CDD8> member, u32 flag)) {
     GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(object));
     object->f24 = flag;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08A4DEC8u, func_08A4DEC8, Void, (Game &game, Ptr<Object_08A4DE78> 
 
 // Converts the 16-bit character code a0 through the sorted table of 6-byte ranges at 0x08CDF570. Returns (converted << 16 | code)
 // and a category: 0 when found in the table, 3 for some code ranges, 1 otherwise.
-GT_FUNCTION(0x08A4F5C0u, func_08A4F5C0, DoubleWord, (Game &game, u32 character)) {
+GT_FUNCTION(0x08A4F5C0u, convert_character_code, DoubleWord, (Game &game, u32 character)) {
     const u32 signed_character = static_cast<u32>(static_cast<s32>(static_cast<s16>(character)));
     const u32 code = character & 0xFFFFu;
     GT_FRAME(0x30u);
@@ -71,11 +71,11 @@ using namespace structured;
 
 // Forwards (printer, text) to 0x08A4D79C with its third, fourth and fifth arguments zero.
 GT_FUNCTION(0x08A4DB50u, func_08A4DB50, Void, (Game &game, Ptr<Object_08A4CDD8> printer, u32 text)) {
-    func_08A4D79C(game, printer, text, 0u, 0u, 0u);
+    lay_out_text(game, printer, text, 0u, 0u, 0u);
 }
 
 // Constructor: builds the printf sink base of `object` (a1, a2 go to it), then sets vtable 0x08CD1EF8, member a1 at +0x20 and byte a2 at +0x24.
-GT_FUNCTION(0x08A4DE78u, func_08A4DE78, Word, (Game &game, Ptr<Object_08A4DE78> object, Ptr<Object_08A4CDD8> member, u32 flag)) {
+GT_FUNCTION(0x08A4DE78u, Class_08CD1EF8_construct, Word, (Game &game, Ptr<Object_08A4DE78> object, Ptr<Object_08A4CDD8> member, u32 flag)) {
     GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(object));
     object->f24 = flag;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A4DE78u, func_08A4DE78, Word, (Game &game, Ptr<Object_08A4DE78> 
 
 // Builds the index of the record a0: allocates its two arrays (+8, +0xC), clears the entries, then adds every index of every
 // [from, to) row of the table at 0x08CDF570 (a1, a2 go to the builder). Returns 1, or 0 when an allocation or the builder fails.
-GT_FUNCTION(0x08A4FA18u, func_08A4FA18, Word, (Game &game, Ptr<Object_08A4F76C> record, u32 first_option, u32 second_option)) {
+GT_FUNCTION(0x08A4FA18u, build_glyph_cache, Word, (Game &game, Ptr<Object_08A4F76C> record, u32 first_option, u32 second_option)) {
     GT_FRAME(0x20u);
     const u32 cells = record->f12 * record->f10;
     const u32 block = static_cast<u32>(gt_libc_memalign(game, 0x10u, cells));
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A4FA18u, func_08A4FA18, Word, (Game &game, Ptr<Object_08A4F76C> 
     if (entries == 0u) {
         return 0u;
     }
-    const u32 builder = func_08A4F8B4(game, record, first_option, second_option);
+    const u32 builder = open_font_2(game, record, first_option, second_option);
     if (builder == 0u) return builder;
     if (s32_at(game, &g_08CDF56C) > 0) {
         Ptr<Object_08A4FA18_row> row = &g_08CDF570;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A4FA18u, func_08A4FA18, Word, (Game &game, Ptr<Object_08A4F76C> 
             s32 index = signed_of(row->f0);
             if (index < signed_of(row->f2)) {
                 do {
-                    func_08A4F784(game, record, builder, static_cast<u32>(index));
+                    cache_glyph_image(game, record, builder, static_cast<u32>(index));
                     ++index;
                 } while (index < signed_of(row->f2));
             }
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A4FA18u, func_08A4FA18, Word, (Game &game, Ptr<Object_08A4F76C> 
 // it) and frees it when no reference is left. The static empty string at 0x08D75298 is left alone.
 GT_FUNCTION(0x08A4FC60u, func_08A4FC60, Void, (Game &game, Ptr<Object_08A4FC60> holder)) {
     GT_FRAME(0x20u);
-    func_08A4F6EC(game, pointer_cast<Object_08A4F6EC>(holder));
+    free_owned_arrays(game, pointer_cast<Object_08A4F6EC>(holder));
     const Ptr<u8> data = holder->f0;
     const u32 header = data - 0xCu;
     if (header == data_08D75298) return;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A4FC60u, func_08A4FC60, Void, (Game &game, Ptr<Object_08A4FC60> 
 
 // Stream read from memory: copies up to a3 * t0 bytes from the stream a1 {base, position, size} to a2, advances the position and
 // returns the whole elements of a3 bytes read. The status at t1 is 0x80460007 without a stream, else 0.
-GT_FUNCTION(0x08A50038u, func_08A50038, Word,
+GT_FUNCTION(0x08A50038u, read_stream_elements, Word,
             (Game &game, u32, Ptr<Object_08A50038_1> stream, Ptr<Object_0880D054_2> destination, u32 element_size, u32 element_count, Ptr<u32> status)) {
     GT_FRAME(0x20u);
     *status = 0x80460007u;
@@ -163,24 +163,24 @@ GT_FUNCTION(0x08A50038u, func_08A50038, Word,
 
 // Passes {a2, a3 * t0} for the handle a1 to 0x08B0C650 and returns its result in elements of a3 bytes. The status at t1 is
 // 0x80460007 without a handle, else 0.
-GT_FUNCTION(0x08A501E4u, func_08A501E4, Word, (Game &game, u32, u32 handle, u32 buffer, u32 element_size, u32 element_count, Ptr<u32> status)) {
+GT_FUNCTION(0x08A501E4u, transfer_file_elements, Word, (Game &game, u32, u32 handle, u32 buffer, u32 element_size, u32 element_count, Ptr<u32> status)) {
     GT_FRAME(0x20u);
     *status = 0x80460007u;
     if (handle == 0u) return 0u;
     put(game, frame.at(0u), buffer);
     put(game, frame.at(4u), element_size * element_count);
-    const u32 transferred = func_08B0C650(game, handle, frame.at(0u));
+    const u32 transferred = forward_value_with_flag(game, handle, frame.at(0u));
     *status = 0u;
     return element_size == 0u ? 0xFFFFFFFFu : transferred / element_size;
 }
 
 // Refreshes the state a0 from sub-object a1 and key a2: reports the pair from 0x08A50634 when it differs from the cached one
 // (+0x84, +0x88), and announces the value of 0x08A50328 when it differs from the one at +0x8C.
-GT_FUNCTION(0x08A50AC0u, func_08A50AC0, Void, (Game &game, Ptr<Object_08A4CDD8> state, Ptr<Object_08A50288> sub, Ptr<Object_08A4F750_1> key)) {
+GT_FUNCTION(0x08A50AC0u, update_glyph_palettes, Void, (Game &game, Ptr<Object_08A4CDD8> state, Ptr<Object_08A50288> sub, Ptr<Object_08A4F750_1> key)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A50634_3, local_4, 4u);
-    func_08A50634(game, sub, pointer_cast<Object_08A50634_1>(key), &local_0, &local_4);
+    get_size_bytes(game, sub, pointer_cast<Object_08A50634_1>(key), &local_0, &local_4);
     const u32 first = local_0;
     const bool first_changed = state->f84 != first;
     const u32 second = local_4.f0;
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A50AC0u, func_08A50AC0, Void, (Game &game, Ptr<Object_08A4CDD8> 
         state->f88 = second;
         render::make_palette_copies(game, data_08CF6930, data_08C8E8D0, first, second);
     }
-    const u32 current = func_08A50328(game, sub, key);
+    const u32 current = find_glyph_record(game, sub, key);
     const u32 previous = state->f8C;
     if (current == previous) return;
     state->f8C = current;
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08A50AC0u, func_08A50AC0, Void, (Game &game, Ptr<Object_08A4CDD8> 
 
 // Draws the sprite as a quad from (left, top) to (right, bottom) with texture coordinates (u_left, v_top) to (u_right, v_bottom),
 // using the renderer at 0x08CF68E8; without a renderer texture it uses the template 0x08CDF758 scaled by the sprite's size.
-GT_FUNCTION(0x08A50CF4u, func_08A50CF4, Void, (Game &game, Ptr<Object_08A4CDD8> sprite, float left, float top, float right, float bottom, float u_left, float v_top, float u_right, float v_bottom)) {
+GT_FUNCTION(0x08A50CF4u, draw_sprite_quad_3, Void, (Game &game, Ptr<Object_08A4CDD8> sprite, float left, float top, float right, float bottom, float u_left, float v_top, float u_right, float v_bottom)) {
     GT_FRAME(0x80u);
     const u32 positions = frame.at(0u);
     const u32 coordinates = frame.at(0x20u);

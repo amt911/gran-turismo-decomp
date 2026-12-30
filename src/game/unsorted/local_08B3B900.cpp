@@ -77,10 +77,10 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
             if (signed_of(old_range.end) < signed_of(new_range.start)) {
                 // The old piece ends before the new range: both are kept as they are.
                 {
-                    u32 node = copy_node(game, new_node + 8u, true); func_08B5C078(game, node, new_pieces);
+                    u32 node = copy_node(game, new_node + 8u, true); ListNode_hook(game, node, new_pieces);
                 }
                 {
-                    u32 node = copy_node(game, piece + 8u, true); func_08B5C078(game, node, old_pieces);
+                    u32 node = copy_node(game, piece + 8u, true); ListNode_hook(game, node, old_pieces);
                 }
                 continue;
             }
@@ -89,7 +89,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                 u32 end = new_range.start - 1u;
                 const u32 block = duplicate(game, old_range.block, old_range.count);
                 {
-                    u32 node = make_node(game, 0u, start_given, end, block, old_range.count, false); func_08B5C078(game, node, old_pieces);
+                    u32 node = make_node(game, 0u, start_given, end, block, old_range.count, false); ListNode_hook(game, node, old_pieces);
                 }
                 if (block != 0u) operator_delete_array(game, block);
             }
@@ -100,7 +100,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                     u32 end_given = old_range.end;
                     const u32 block = duplicate(game, old_range.block, old_range.count);
                     {
-                        u32 node = make_node(game, 0u, start, end_given, block, old_range.count, false); func_08B5C078(game, node, old_pieces);
+                        u32 node = make_node(game, 0u, start, end_given, block, old_range.count, false); ListNode_hook(game, node, old_pieces);
                     }
                     if (block != 0u) operator_delete_array(game, block);
                 }
@@ -117,7 +117,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                         merged = duplicate(game, scratch, old_range.count);
                     }
                     {
-                        u32 node = make_node(game, 0u, start_given, end_given, merged, old_range.count, false); func_08B5C078(game, node, finished);
+                        u32 node = make_node(game, 0u, start_given, end_given, merged, old_range.count, false); ListNode_hook(game, node, finished);
                     }
                     if (merged != 0u) operator_delete_array(game, merged);
                     if (scratch != 0u) operator_delete_array(game, scratch);
@@ -137,7 +137,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                         merged = duplicate(game, scratch, old_range.count);
                     }
                     {
-                        u32 node = make_node(game, 0u, start_given, end_given, merged, old_range.count, false); func_08B5C078(game, node, finished);
+                        u32 node = make_node(game, 0u, start_given, end_given, merged, old_range.count, false); ListNode_hook(game, node, finished);
                     }
                     if (merged != 0u) operator_delete_array(game, merged);
                     if (scratch != 0u) operator_delete_array(game, scratch);
@@ -148,7 +148,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                         u32 end_given = new_range.end;
                         const u32 block = duplicate(game, new_range.block, new_range.count);
                         {
-                            u32 node = make_node(game, 0u, start, end_given, block, new_range.count, false); func_08B5C078(game, node, new_pieces);
+                            u32 node = make_node(game, 0u, start, end_given, block, new_range.count, false); ListNode_hook(game, node, new_pieces);
                         }
                         if (block != 0u) operator_delete_array(game, block);
                     }
@@ -159,10 +159,10 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
         if (signed_of(new_range.end) < signed_of(old_range.start)) {
             // The new range ends before the old piece: both are kept as they are.
             {
-                u32 node = copy_node(game, new_node + 8u, true); func_08B5C078(game, node, new_pieces);
+                u32 node = copy_node(game, new_node + 8u, true); ListNode_hook(game, node, new_pieces);
             }
             {
-                u32 node = copy_node(game, piece + 8u, true); func_08B5C078(game, node, old_pieces);
+                u32 node = copy_node(game, piece + 8u, true); ListNode_hook(game, node, old_pieces);
             }
             continue;
         }
@@ -174,7 +174,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                     u32 end = old_range.start - 1u;
                     const u32 block = duplicate(game, new_range.block, new_range.count);
                     {
-                        u32 node = make_node(game, 0u, start_given, end, block, new_range.count, false); func_08B5C078(game, node, new_pieces);
+                        u32 node = make_node(game, 0u, start_given, end, block, new_range.count, false); ListNode_hook(game, node, new_pieces);
                     }
                     if (block != 0u) operator_delete_array(game, block);
                 }
@@ -192,7 +192,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                     merged = duplicate(game, scratch, old_range.count);
                 }
                 {
-                    u32 node = make_node(game, 0u, start_given, end_given, merged, old_range.count, false); func_08B5C078(game, node, finished);
+                    u32 node = make_node(game, 0u, start_given, end_given, merged, old_range.count, false); ListNode_hook(game, node, finished);
                 }
                 if (merged != 0u) operator_delete_array(game, merged);
                 if (scratch != 0u) operator_delete_array(game, scratch);
@@ -202,7 +202,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                 u32 end_given = old_range.end;
                 const u32 block = duplicate(game, old_range.block, old_range.count);
                 {
-                    u32 node = make_node(game, 0u, start, end_given, block, old_range.count, false); func_08B5C078(game, node, old_pieces);
+                    u32 node = make_node(game, 0u, start, end_given, block, old_range.count, false); ListNode_hook(game, node, old_pieces);
                 }
                 if (block != 0u) operator_delete_array(game, block);
             }
@@ -215,7 +215,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                 u32 end = old_range.start - 1u;
                 const u32 block = duplicate(game, new_range.block, new_range.count);
                 {
-                    u32 node = make_node(game, 0u, start_given, end, block, new_range.count, false); func_08B5C078(game, node, new_pieces);
+                    u32 node = make_node(game, 0u, start_given, end, block, new_range.count, false); ListNode_hook(game, node, new_pieces);
                 }
                 if (block != 0u) operator_delete_array(game, block);
             }
@@ -226,7 +226,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                 u32 end_given = new_range.end;
                 const u32 block = duplicate(game, new_range.block, new_range.count);
                 {
-                    u32 node = make_node(game, 0u, start, end_given, block, new_range.count, false); func_08B5C078(game, node, new_pieces);
+                    u32 node = make_node(game, 0u, start, end_given, block, new_range.count, false); ListNode_hook(game, node, new_pieces);
                 }
                 if (block != 0u) operator_delete_array(game, block);
             }
@@ -244,7 +244,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
                 merged = duplicate(game, scratch, old_range.count);
             }
             {
-                u32 node = make_node(game, 0u, start_given, end_given, merged, old_range.count, false); func_08B5C078(game, node, finished);
+                u32 node = make_node(game, 0u, start_given, end_given, merged, old_range.count, false); ListNode_hook(game, node, finished);
             }
             if (merged != 0u) operator_delete_array(game, merged);
             if (scratch != 0u) operator_delete_array(game, scratch);
@@ -265,7 +265,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
 // A finished old range's pieces are appended to `finished` when its pass ends, a new range's pieces replace the pending
 // ones, and the leftovers of the whole walk are appended last (so `list` ends up with the old ranges and, after them,
 // what is left of the new one).
-GT_FUNCTION(0x08B3B900u, func_08B3B900, Void, (Game &game, Ptr<Object_089613A8> list, Ptr<Object_08B3B900_1> value)) {
+GT_FUNCTION(0x08B3B900u, insert_range_into_list, Void, (Game &game, Ptr<Object_089613A8> list, Ptr<Object_08B3B900_1> value)) {
     GT_FRAME(0x80u);
     const u32 pending_new = frame.at(0x00u);
     const u32 finished = frame.at(0x08u);
@@ -276,14 +276,14 @@ GT_FUNCTION(0x08B3B900u, func_08B3B900, Void, (Game &game, Ptr<Object_089613A8> 
     put(game, pending_new, pending_new);
     put(game, pending_new + 4u, pending_new);
     {
-        u32 node = copy_node(game, value, false); func_08B5C078(game, node, pending_new);
+        u32 node = copy_node(game, value, false); ListNode_hook(game, node, pending_new);
     }
     if (list->f0 == list) {  // no old range at all: the answer is the new range alone
         {
             if (word(game, pending_new) != pending_new) {
-                func_08B5C018(game, list, word(game, pending_new), pending_new);
+                splice_list_range(game, list, word(game, pending_new), pending_new);
             }
-            func_08C52288(game, pending_new);
+            free_circular_list(game, pending_new);
         }
         return;
     }
@@ -294,7 +294,7 @@ GT_FUNCTION(0x08B3B900u, func_08B3B900, Void, (Game &game, Ptr<Object_089613A8> 
         pending_old[0] = address_of(pending_old[0]);
         pending_old[1] = address_of(pending_old[0]);
         {
-            u32 node = copy_node(game, old_node + 8u, true); func_08B5C078(game, node, pointer_cast<Object_089613A8>(&pending_old[0]));
+            u32 node = copy_node(game, old_node + 8u, true); ListNode_hook(game, node, pointer_cast<Object_089613A8>(&pending_old[0]));
         }
         put(game, new_pieces, new_pieces);
         put(game, new_pieces + 4u, new_pieces);
@@ -303,25 +303,25 @@ GT_FUNCTION(0x08B3B900u, func_08B3B900, Void, (Game &game, Ptr<Object_089613A8> 
             put(game, old_pieces + 4u, old_pieces);
             split_pass(game, address_of(pending_old[0]), old_pieces, new_pieces, finished, new_node);
             func_08C52070(game, pointer_cast<Object_089613A8>(&pending_old[0]), old_pieces);  // pending_old = old_pieces
-            func_08C52288(game, old_pieces);
+            free_circular_list(game, old_pieces);
         }
         func_08C52070(game, pending_new, new_pieces);  // pending_new = new_pieces
         if (pending_old[0] != address_of(pending_old[0])) {
-            func_08B5C018(game, finished, pending_old[0], pointer_cast<Object_089613A8>(&pending_old[0]));  // finished += pending_old
+            splice_list_range(game, finished, pending_old[0], pointer_cast<Object_089613A8>(&pending_old[0]));  // finished += pending_old
         }
-        func_08C52288(game, new_pieces);
-        func_08C52288(game, pointer_cast<Object_08C52288>(&pending_old[0]));
+        free_circular_list(game, new_pieces);
+        free_circular_list(game, pointer_cast<Object_08C52288>(&pending_old[0]));
         const Ptr<Object_08B3B900_next_old> next_old = old_node->f0;
         if (next_old == list) break;
         old_node = next_old;
     }
     func_08C52070(game, list, finished);  // the old ranges take the finished pieces
-    func_08C52288(game, finished);
+    free_circular_list(game, finished);
     {
         if (word(game, pending_new) != pending_new) {
-            func_08B5C018(game, list, word(game, pending_new), pending_new);
+            splice_list_range(game, list, word(game, pending_new), pending_new);
         }
-        func_08C52288(game, pending_new);
+        free_circular_list(game, pending_new);
     }
 }
 

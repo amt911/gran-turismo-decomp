@@ -22,7 +22,7 @@ namespace {
 // Walks 16 steps over a ring of 8 records (0x44 bytes each, at body + 0x64) and tests the segment from each free record's point
 // (+0x18) to its neighbour's against the 2D point of `probe`; a hit adds a correction to body + 0x1C, the last case also marking
 // the record. Returns 0.
-GT_FUNCTION(0x088AC1D4u, func_088AC1D4, Float, (Game &game, Ptr<Object_088AC1D4> probe, Ptr<Object_088AB42C> body)) {
+GT_FUNCTION(0x088AC1D4u, resolve_outline_collision_2, Float, (Game &game, Ptr<Object_088AC1D4> probe, Ptr<Object_088AB42C> body)) {
     GT_FRAME(0x60u);
     GT_LOCAL(float[2], local_0, 0u);
     GT_LOCAL(float[2], local_8, 8u);
@@ -83,8 +83,8 @@ GT_FUNCTION(0x088AC1D4u, func_088AC1D4, Float, (Game &game, Ptr<Object_088AC1D4>
             const float out_x = fpu_add(x, fpu_mul(ratio, edge_x));
             local_8[1] = out_y;
             local_8[0] = out_x;
-            func_08B4AC30(game, address_of(total->f0), address_of(total->f0), &local_8[0]);
-            func_088AB798(game, body, address_of(body->f18), 0u);
+            subtract_vector2(game, address_of(total->f0), address_of(total->f0), &local_8[0]);
+            place_wheel_points_at_pose(game, body, address_of(body->f18), 0u);
         };
         if (along < zero) {
             push_to_edge(from_other_x, from_other_y, fpu_mul(from_other_y, edge_y));
@@ -114,13 +114,13 @@ GT_FUNCTION(0x088AC1D4u, func_088AC1D4, Float, (Game &game, Ptr<Object_088AC1D4>
             const float scaled_x = signed_of(step) < 8 ? fpu_mul(scale, ray_x) : fpu_mul(ray_x, scale);
             local_0[1] = scaled_y;
             local_0[0] = scaled_x;
-            func_08B4AC0C(game, address_of(total->f0), address_of(total->f0), &local_0[0]);
-            func_088AB798(game, body, address_of(body->f18), 0u);
+            add_vector2(game, address_of(total->f0), address_of(total->f0), &local_0[0]);
+            place_wheel_points_at_pose(game, body, address_of(body->f18), 0u);
             step = next;
             continue;
         }
-        func_08B4AC0C(game, address_of(total->f0), address_of(total->f0), &local_0[0]);
-        func_088AB798(game, body, address_of(body->f18), 0u);
+        add_vector2(game, address_of(total->f0), address_of(total->f0), &local_0[0]);
+        place_wheel_points_at_pose(game, body, address_of(body->f18), 0u);
         const u32 flags = record->f20;
         const float direction_y = fpu_mul(ray_y, inverse_length);
         const float direction_x = fpu_mul(ray_x, inverse_length);

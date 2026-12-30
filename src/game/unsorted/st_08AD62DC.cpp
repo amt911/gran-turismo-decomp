@@ -53,34 +53,34 @@ GT_FUNCTION(0x08AD62DCu, func_08AD62DC, Word, (Game &game, Ptr<Object_08AD62DC> 
 }
 
 // When item (a1) is set: 0x08C3E24C on (object, item), its result goes to 0x08B2A934 for object + 0x1C with flag 0, then 0x08B2B800(object, item).
-GT_FUNCTION(0x08AD6334u, func_08AD6334, Void, (Game &game, Ptr<Object_08AD6334> object, Ptr<Object_08AD6334_1> item)) {
+GT_FUNCTION(0x08AD6334u, release_pool_item, Void, (Game &game, Ptr<Object_08AD6334> object, Ptr<Object_08AD6334_1> item)) {
     {
         GT_FRAME(0x10u);
         if (item == 0u) return;
-        const u32 value = func_08C3E24C(game, object, item);
-        func_08B2A934(game, address_of(object->f1C), value, 0u);
+        const u32 value = Class_08CD6FA8_get_slot_index(game, object, item);
+        set_bit_4(game, address_of(object->f1C), value, 0u);
     }
     func_08B2B800(game, object, pointer_cast<Object_08B2B800_1>(item));
 }
 
 // Looks up the current item of the object (a0); when there is one, 0x08B2A934 gets its 0x08C3E24C value with flag 1. Returns the item.
-GT_FUNCTION(0x08AD63FCu, func_08AD63FC, Word, (Game &game, Ptr<Object_08AD6334> object)) {
+GT_FUNCTION(0x08AD63FCu, acquire_pool_item, Word, (Game &game, Ptr<Object_08AD6334> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AD63FC_result> found = func_08B2B7D8(game, object);
+    const Ptr<Object_08AD63FC_result> found = pop_free_node(game, object);
     if (found != 0u) {
-        const u32 value = func_08C3E24C(game, object, found);
-        func_08B2A934(game, address_of(object->f1C), value, 1u);
+        const u32 value = Class_08CD6FA8_get_slot_index(game, object, found);
+        set_bit_4(game, address_of(object->f1C), value, 1u);
     }
     return found;
 }
 
 // Fills out (a1) with {0x08ABB9E8(key a2), extra t0} and returns 1; returns 0 when busy (a3), extra is 0 or nothing is found.
-GT_FUNCTION(0x08AD650Cu, func_08AD650C, Word, (Game &game, Ptr<Object_08AD1D38_1>, Ptr<Object_08AD1F9C_2> out, u32 key, u32 busy, u32 extra)) {
+GT_FUNCTION(0x08AD650Cu, find_listeners_by_name, Word, (Game &game, Ptr<Object_08AD1D38_1>, Ptr<Object_08AD1F9C_2> out, u32 key, u32 busy, u32 extra)) {
     GT_FRAME(0x10u);
     out->f0 = 0u;
     u32 stored = 0u;
     if (busy == 0u && extra != 0u) {
-        const u32 found = func_08ABB9E8(game, key);
+        const u32 found = query_listeners_by_name(game, key);
         out->f0 = found;
         if (found != 0u) {
             out->f4 = extra;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08AD690Cu, func_08AD690C, Word, (Game &game, Ptr<Object_08AD68C8> 
 }
 
 // Shuts down the module whose state is at 0x08D405D0 and clears that state; logs an error when it was not running.
-GT_FUNCTION(0x08AD9404u, func_08AD9404, Void, (Game &game)) {
+GT_FUNCTION(0x08AD9404u, shut_down_module, Void, (Game &game)) {
     constexpr Ptr<Object_08AD9404_state> state = pointer_cast<Object_08AD9404_state>(&g_08D405D0);
     constexpr Ptr<Object_08AD9404_log_flags> log_flags = pointer_cast<Object_08AD9404_log_flags>(&g_08CDFB3C);
     GT_FRAME(0x10u);
@@ -111,66 +111,66 @@ GT_FUNCTION(0x08AD9404u, func_08AD9404, Void, (Game &game)) {
     if (running == 0u) {
         const u32 flags = log_flags->f0;
           // the address half loaded in the branch's delay slot
-        if ((flags & 1u) != 0u) func_08AD83B8(game, g_08CDFB40->f0, text_08C9085C, 0x335u, text_08C909B8);
+        if ((flags & 1u) != 0u) log_formatted_message(game, g_08CDFB40->f0, text_08C9085C, 0x335u, text_08C909B8);
         return;
     }
     const u32 flags = log_flags->f0;
     state->f4 = 1u;
-    if ((flags & 4u) != 0u) func_08AD8464(game, text_08C909D0);
-    func_08ADFC20(game, 0u);
-    func_08AD96D8(game, 0.0f);
-    func_08ADBAD0(game);
-    func_08AEB320(game);
+    if ((flags & 4u) != 0u) print_formatted_message(game, text_08C909D0);
+    stop_unflagged_entries_immediately(game, 0u);
+    apply_changes_and_update_submodules(game, 0.0f);
+    release_listed_records(game);
+    wait_until_entries_inactive(game);
     tear_down_modules_613(game.rt, game.ctx);
     const u32 final_flags = log_flags->f0;
     state->f0 = 0u;
     state->f28 = 0u;
     for (u32 offset = 4u; offset <= 0x24u; offset += 4u) put(game, state + offset, 0u);
-    if ((final_flags & 4u) != 0u) func_08AD8464(game, text_08C909F4);
+    if ((final_flags & 4u) != 0u) print_formatted_message(game, text_08C909F4);
 }
 
 // Per-frame update with a time step (f12): clamps it to [0, limit at 0x08CB6070] and runs the sub-module updates between two calls on the handle.
-GT_FUNCTION(0x08AD95ECu, func_08AD95EC, Void, (Game &game, float step)) {
+GT_FUNCTION(0x08AD95ECu, update_submodules, Void, (Game &game, float step)) {
     constexpr Ptr<Object_08AD95EC_state> state = pointer_cast<Object_08AD95EC_state>(&g_08D405D0);
     GT_FRAME(0x20u);
-    func_08AEB908(game, state->f28);
+    wait_semaphore_if_present(game, state->f28);
     const float limit = g_08CB6070;
     float clamped = limit;  // also for a NaN step
     if (step < limit) clamped = step < 0.0f ? 0.0f : step;
     for (const u32 update : {0x08ADE5A4u, 0x08AE63E0u, 0x08AE9250u, 0x08AEB4CCu, 0x08ADE8C4u}) call_address(game, update, {}, {clamped});
-    func_08AEB930(game, state->f28);
+    signal_semaphore_if_present(game, state->f28);
 }
 
 // Selects the current index (a0, below 3) of the module state and returns the previous one; logs and returns -1 for any other index.
-GT_FUNCTION(0x08AD97D8u, func_08AD97D8, Word, (Game &game, u32 index)) {
+GT_FUNCTION(0x08AD97D8u, set_current_index, Word, (Game &game, u32 index)) {
     constexpr Ptr<Object_08AD97D8_state> state = pointer_cast<Object_08AD97D8_state>(&g_08D405D0);
     GT_FRAME(0x10u);
     const u32 previous = state->f14;
     if (index < 3u) {
         if (previous != index) {
             state->f14 = index;
-            func_08AE2160(game);
+            mark_all_entries_changed(game);
             return previous;
         }
         return previous;
     }
     if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        func_08AD83B8(game, g_08CDFB40->f0, text_08C9085C, 0x43Cu, text_08C90A18, index);
+        log_formatted_message(game, g_08CDFB40->f0, text_08C9085C, 0x43Cu, text_08C90A18, index);
     }
     return 0xFFFFFFFFu;
 }
 
 // Unless blocked (a0, returned as is): when 0x08AE0968(object a2) has bit 0 set, calls callback (a1) with (object, value a3). Returns 0 otherwise.
-GT_FUNCTION(0x08AD98F0u, func_08AD98F0, Void, (Game &game, u32 blocked, u32 callback, u32 object, u32 value)) {
+GT_FUNCTION(0x08AD98F0u, call_if_entry_enabled, Void, (Game &game, u32 blocked, u32 callback, u32 object, u32 value)) {
     GT_FRAME(0x10u);
     if (blocked != 0u) return;
-    const u32 enabled = func_08AE0968(game, object) & 1u;
+    const u32 enabled = get_entry_word_2(game, object) & 1u;
     low_word_before(game, enabled);
     if (enabled != 0u) call_address(game, callback, {object, value});
 }
 
 // Byte size of an image: format (a0), bytes per unit (a1; a3 for format 6), whether it has the 0x100 header (t0), pixel count (t1).
-GT_FUNCTION(0x08AD9B14u, func_08AD9B14, Word, (Game &, u32 format, u32 unit, u32, u32 frame_bytes, u32 has_header, u32 pixels)) {
+GT_FUNCTION(0x08AD9B14u, get_image_byte_size, Word, (Game &, u32 format, u32 unit, u32, u32 frame_bytes, u32 has_header, u32 pixels)) {
     u32 result = 0u;
     const s32 count = signed_of(pixels);
     if (count < 0) {
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08AD9B14u, func_08AD9B14, Word, (Game &, u32 format, u32 unit, u32
 }
 
 // Pixel count of an image from its byte size (t1): format (a0), bytes per unit (a1; a3 for format 6). A negative size is returned as is.
-GT_FUNCTION(0x08AD9C18u, func_08AD9C18, Word, (Game &, u32 format, u32 unit, u32, s32 frame_bytes, u32, s32 size)) {
+GT_FUNCTION(0x08AD9C18u, get_pixel_count, Word, (Game &, u32 format, u32 unit, u32, s32 frame_bytes, u32, s32 size)) {
     u32 result = 0u;
     if (size < 0) {
         return static_cast<u32>(size);

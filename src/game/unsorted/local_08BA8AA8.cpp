@@ -67,14 +67,14 @@ GT_FUNCTION(0x08BA8AA8u, Class_08CC18E0_destroy, Word, (Game &game, Ptr<Object_0
             }
         }
     }
-    func_08B8E5D8(game, pointer_cast<Object_088875CC>(self->f8.f0), self->f8.f4, frame.at(0u));
+    release_object_block_range_2(game, pointer_cast<Object_088875CC>(self->f8.f0), self->f8.f4, frame.at(0u));
     const Ptr<Object_08BA7AC8> owned = pointer_cast<Object_08BA7AC8>(self->f8.f0);
     if (owned != 0u) gt_libc_free(game, owned);
     self->f0 = methods_08CBF518;
     return methods_08CBF518;
 }
 
-GT_FUNCTION(0x08BEE6ACu, func_08BEE6AC, Word, (Game &game, Ptr<Object_08BEE6AC> self, u32 out, u32 holder)) {
+GT_FUNCTION(0x08BEE6ACu, Class_08CCE068_call_member_pair, Word, (Game &game, Ptr<Object_08BEE6AC> self, u32 out, u32 holder)) {
     return member_call_pair(game, self, out, holder, 0x08BE9040u);
 }
 

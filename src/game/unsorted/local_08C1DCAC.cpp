@@ -95,7 +95,7 @@ GT_FUNCTION(0x08C1EAC0u, func_08C1EAC0, Word, (Game &game, Ptr<Object_08808D54> 
     return pair_call_b(game, destination, text_08CAFB88, second, third, method_08C8EA54, 0x08C1E9A0u);
 }
 
-GT_FUNCTION(0x08C2A004u, func_08C2A004, Word, (Game &game, Ptr<Object_08A84B28> object, u32 name, u32 second, u32 third)) {
+GT_FUNCTION(0x08C2A004u, register_pair_member, Word, (Game &game, Ptr<Object_08A84B28> object, u32 name, u32 second, u32 third)) {
     return pair_call_b(game, object, name, second, third, method_08C8F344, 0x08C29EE4u);
 }
 

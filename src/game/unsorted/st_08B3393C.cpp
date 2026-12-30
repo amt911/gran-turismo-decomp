@@ -65,12 +65,12 @@ using namespace st_08B3393C;
 
 // Calls 0x08B338EC(0, 0xFFFF).
 GT_FUNCTION(0x08B3393Cu, func_08B3393C, Void, (Game &game)) {
-    func_08B338EC(game, 0u, 0xFFFFu);
+    construct_or_destroy_static(game, 0u, 0xFFFFu);
 }
 
 // Retries 0x08B33D3C(a0, a1, a2) while the 64-bit value of 0x08B33B30(a0, a1) stays the same. Returns the step's result, a
 // negative answer of 0x08B33B30, or 0x80020130 when that value changed.
-GT_FUNCTION(0x08B33E50u, func_08B33E50, Word, (Game &game, u32 object, u32 option, u32 request)) {
+GT_FUNCTION(0x08B33E50u, read_file_with_retry, Word, (Game &game, u32 object, u32 option, u32 request)) {
     GT_FRAME(0x20u);
     const u64 initial = func_08B33B30(game, object, option, 0u, 0u, 1u);
     const u32 low = static_cast<u32>(initial);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B33E50u, func_08B33E50, Word, (Game &game, u32 object, u32 optio
     if (signed_of(high) < 0) return static_cast<u32>(initial);
     for (;;) {
         const u32 before = func_08B2DDE8(game);
-        const u32 step = func_08B33D3C(game, object, option, request);
+        const u32 step = read_file_3(game, object, option, request);
         const u32 after = func_08B2DDE8(game);
         if (signed_of(step) < 0 || (before == after && func_08B2DE00(game) == 0u)) {
             return step;
@@ -96,17 +96,17 @@ GT_FUNCTION(0x08B33E50u, func_08B33E50, Word, (Game &game, u32 object, u32 optio
 
 // Calls 0x08B34158(1, 0xFFFF).
 GT_FUNCTION(0x08B34190u, func_08B34190, Word, (Game &game)) {
-    return func_08B34158(game, 1u, 0xFFFFu);
+    return register_static_power_listener(game, 1u, 0xFFFFu);
 }
 
 // Counts uses of `object` under the key 0x08B2E6DC gives (key +0x18, count +0x20); returns 1 if the key was new or the same.
 // With the flag (flag_byte byte) it gets a value from 0x08B2E0B0, kept at +0x1C while +0x24 < 0, or passed to 0x08B2E0A4 on a mismatch.
-GT_FUNCTION(0x08B34890u, func_08B34890, Word, (Game &game, Ptr<Object_08B34890> object, u32 flag_byte)) {
+GT_FUNCTION(0x08B34890u, try_acquire, Word, (Game &game, Ptr<Object_08B34890> object, u32 flag_byte)) {
     const bool flag = (flag_byte & 0xFFu) != 0u;
     GT_FRAME(0x20u);
     u32 extra = 0xFFFFFFFFu;
-    const u32 key = func_08B2E6DC(game);
-    if (flag) extra = func_08B2E0B0(game);
+    const u32 key = get_current_thread_id_2(game);
+    if (flag) extra = raise_thread_priority(game);
     const u32 state = platform::cpu_suspend_intr(game);
     const u32 count = object->f20;
     bool matched = false;
@@ -132,48 +132,48 @@ GT_FUNCTION(0x08B34890u, func_08B34890, Word, (Game &game, Ptr<Object_08B34890> 
 }
 
 // 0x08B34890 on `object` with the flag clear.
-GT_FUNCTION(0x08B349A8u, func_08B349A8, Void, (Game &game, Ptr<Object_08B34890> object)) {
+GT_FUNCTION(0x08B349A8u, try_acquire_without_flag, Void, (Game &game, Ptr<Object_08B34890> object)) {
     GT_FRAME(0x10u);
-    func_08B34890(game, object, 0u);
+    try_acquire(game, object, 0u);
 }
 
 // Calls 0x08B3553C(1, 0xFFFF).
 GT_FUNCTION(0x08B35580u, func_08B35580, Word, (Game &game)) {
-    return func_08B3553C(game, 1u, 0xFFFFu);
+    return construct_or_destroy_static_mutex(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08B3553C(0, 0xFFFF).
 GT_FUNCTION(0x08B3558Cu, func_08B3558C, Word, (Game &game)) {
-    return func_08B3553C(game, 0u, 0xFFFFu);
+    return construct_or_destroy_static_mutex(game, 0u, 0xFFFFu);
 }
 
 // Builds the state graph of the term at node+4 between the states `from` and `to` (a1 = node, a0 = builder), by the term's
 // kind: label, sequence, either, repeat, marked group or empty edge. 0x08B37B34 makes a state, 0x08B380C4 adds an edge.
-GT_FUNCTION(0x08B38160u, func_08B38160, Void, (Game &game, Ptr<Object_08B37B34> builder, Ptr<Object_08B38160_1> node, u32 from, u32 to)) {
+GT_FUNCTION(0x08B38160u, build_state_graph, Void, (Game &game, Ptr<Object_08B37B34> builder, Ptr<Object_08B38160_1> node, u32 from, u32 to)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08B38160_term> term = node->f4;
     const Ptr<Object_08B380C4_3> empty_label = pointer_cast<Object_08B380C4_3>(&g_08D694D4);
     switch (term->f8) {
     case 0:
-        func_08B380C4(game, builder, from, to, address_of(term->fC));
+        push_bucket_node(game, builder, from, to, address_of(term->fC));
         break;
     case 1: {
         const u32 middle = func_08B37B34(game, builder);
-        func_08B38160(game, builder, address_of(node->f4->f14), from, middle);
-        func_08B38160(game, builder, address_of(node->f4->f1C), middle, to);
+        build_state_graph(game, builder, address_of(node->f4->f14), from, middle);
+        build_state_graph(game, builder, address_of(node->f4->f1C), middle, to);
         break;
     }
     case 2:
-        func_08B38160(game, builder, address_of(term->f14), from, to);
-        func_08B38160(game, builder, address_of(node->f4->f1C), from, to);
+        build_state_graph(game, builder, address_of(term->f14), from, to);
+        build_state_graph(game, builder, address_of(node->f4->f1C), from, to);
         break;
     case 3: {
         const u32 entry = func_08B37B34(game, builder);
         const u32 exit = func_08B37B34(game, builder);
-        func_08B380C4(game, builder, from, entry, empty_label);
-        func_08B38160(game, builder, address_of(node->f4->f14), entry, exit);
-        func_08B380C4(game, builder, exit, entry, empty_label);
-        func_08B380C4(game, builder, entry, to, empty_label);
+        push_bucket_node(game, builder, from, entry, empty_label);
+        build_state_graph(game, builder, address_of(node->f4->f14), entry, exit);
+        push_bucket_node(game, builder, exit, entry, empty_label);
+        push_bucket_node(game, builder, entry, to, empty_label);
         break;
     }
     case 4: {
@@ -181,12 +181,12 @@ GT_FUNCTION(0x08B38160u, func_08B38160, Void, (Game &game, Ptr<Object_08B37B34> 
         const u32 entry = func_08B37B34(game, builder);
         const u32 exit = func_08B37B34(game, builder);
         add_marker_edge_860(game.rt, game.ctx, frame.at(8u), 2u, tag, builder, from, entry);
-        func_08B38160(game, builder, address_of(node->f4->f14), entry, exit);
+        build_state_graph(game, builder, address_of(node->f4->f14), entry, exit);
         add_marker_edge_860(game.rt, game.ctx, frame.at(0u), 3u, tag, builder, exit, to);
         break;
     }
     case 5:
-        func_08B380C4(game, builder, from, to, empty_label);
+        push_bucket_node(game, builder, from, to, empty_label);
         break;
     default:
         break;
@@ -195,12 +195,12 @@ GT_FUNCTION(0x08B38160u, func_08B38160, Void, (Game &game, Ptr<Object_08B37B34> 
 
 // Calls 0x08B3883C(0, 0xFFFF).
 GT_FUNCTION(0x08B388BCu, func_08B388BC, Word, (Game &game)) {
-    return func_08B3883C(game, 0u, 0xFFFFu);
+    return construct_or_destroy_static_holder(game, 0u, 0xFFFFu);
 }
 
 // Calls 0x08B3883C(1, 0xFFFF).
 GT_FUNCTION(0x08B388C8u, func_08B388C8, Word, (Game &game)) {
-    return func_08B3883C(game, 1u, 0xFFFFu);
+    return construct_or_destroy_static_holder(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

@@ -116,20 +116,20 @@ GT_FUNCTION(0x0885EC1Cu, func_0885EC1C, Word, (Game &game, u32 handle)) {
     return func_088D9F80(game, u32(data_of(game, handle).unk_5AC()));
 }
 
-// canEnterCourse: the boolean from func_088D7FB4 on the object at +0x5AC.
+// canEnterCourse: the boolean from can_enter_course_2 on the object at +0x5AC.
 GT_FUNCTION(0x0885E8B8u, Organizer_can_enter_course, Word, (Game &game, u32 handle)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08865F04_2> object = u32(data_of(game, handle).unk_5AC());
-    const u32 can = func_088D7FB4(game, object);
+    const u32 can = can_enter_course_2(game, object);
     return can != 0u ? 1u : 0u;
 }
 
-// requestLoadingCourse: func_0885E7DC(this), then func_088D8154(the object at +0x5AC) as a tail call.
+// requestLoadingCourse: wait_until_ready(this), then store_course_code_and_signal(the object at +0x5AC) as a tail call.
 GT_FUNCTION(0x0885E848u, Organizer_request_loading_course, Word, (Game &game, Ptr<Object_0885E7DC> handle)) {
     GT_FRAME(0x10u);
-    func_0885E7DC(game, handle);
+    wait_until_ready(game, handle);
     frame.close();
-    return func_088D8154(game, handle->f0->f5AC);
+    return store_course_code_and_signal(game, handle->f0->f5AC);
 }
 
 // The race display (+0x600) inside the organizer data.
@@ -162,9 +162,9 @@ GT_FUNCTION(0x0885EF18u, func_0885EF18, Void, (Game &game, Ptr<Object_0885EEEC> 
     func_08865F54(game, data_of(game, handle).unk_3F58().address());
 }
 
-// attribute window_max setter: forwards to func_08917F54 on the camera (+0x5CC).
+// attribute window_max setter: forwards to set_window_max on the camera (+0x5CC).
 GT_FUNCTION(0x0885E734u, Organizer_set_window_max, Void, (Game &game, u32 handle, u32 value)) {
-    func_08917F54(game, data_of(game, handle).camera().address(), value);
+    set_window_max(game, data_of(game, handle).camera().address(), value);
 }
 
 // func_0885E6E0(a, b): func_08917870(camera, b, a).
@@ -179,32 +179,32 @@ GT_FUNCTION(0x0885E498u, func_0885E498, Void, (Game &game, Ptr<Object_0885E498> 
     func_08891C54(game, data.replay_buffer().address(), x);
 }
 
-// func_0885EC80(a, b): func_0885DFF4(data, a, b, 0).
+// func_0885EC80(a, b): rebuild_entry_car_parameter(data, a, b, 0).
 GT_FUNCTION(0x0885EC80u, func_0885EC80, Void, (Game &game, Ptr<Object_0885E4D0> handle, u32 first, Ptr<Object_0881AFA0_1> second)) {
-    func_0885DFF4(game, handle->f0, first, second, 0u);
+    rebuild_entry_car_parameter(game, handle->f0, first, second, 0u);
 }
 
-// func_0885ED58(a, b, c): find the entry's record, then func_08896EFC(record + 0x20, c).
-GT_FUNCTION(0x0885ED58u, func_0885ED58, Void, (Game &game, u32 handle, u32 entry, u32 slot, Ptr<Object_0885ED58_3> value)) {
+// set_entry_driver_parameter(a, b, c): find the entry's record, then copy_record_data(record + 0x20, c).
+GT_FUNCTION(0x0885ED58u, set_entry_driver_parameter, Void, (Game &game, u32 handle, u32 entry, u32 slot, Ptr<Object_0885ED58_3> value)) {
     GT_FRAME(0x10u);
     u32 index = slot;
     if (signed_of(index) < 0) index = func_088F8A14(game, u32(data_of(game, handle).unk_5B4()), entry);
-    const Ptr<Object_0885ED58_record> record = func_088F8CC0(game, u32(data_of(game, handle).unk_5B4()), entry, index);
+    const Ptr<Object_0885ED58_record> record = get_slot_object(game, u32(data_of(game, handle).unk_5B4()), entry, index);
     frame.close();
-    func_08896EFC(game, address_of(record->f20), value);
+    copy_record_data(game, address_of(record->f20), value);
 }
 
-// pauseRace: func_088DE9CC(the object at +0x5AC); non-zero tells the pause object 0, else func_088D7744(the object, flag).
-GT_FUNCTION(0x0885EF78u, func_0885EF78, Void, (Game &game, u32 handle, u32 value)) {
+// pauseRace: is_online_link_ready(the object at +0x5AC); non-zero tells the pause object 0, else set_first_busy_flag(the object, flag).
+GT_FUNCTION(0x0885EF78u, pause_race, Void, (Game &game, u32 handle, u32 value)) {
     GT_FRAME(0x10u);
     const u32 flag = value & 255u;
-    const u32 result = func_088DE9CC(game, u32(data_of(game, handle).unk_5AC()));
+    const u32 result = is_online_link_ready(game, u32(data_of(game, handle).unk_5AC()));
     frame.close();
     if (result != 0u) {
-        func_08865F7C(game, data_of(game, handle).unk_3F58().address(), 0u);
+        set_byte_on_accepting_objects(game, data_of(game, handle).unk_3F58().address(), 0u);
         return;
     }
-    func_088D7744(game, u32(data_of(game, handle).unk_5AC()), flag);
+    set_first_busy_flag(game, u32(data_of(game, handle).unk_5AC()), flag);
 }
 
 // MOrganizer.startGameObjectLoop: self as organizer, its core, then Organizer_start_game_object_loop(core).
@@ -272,7 +272,7 @@ GT_FUNCTION(0x0882B9C4u, MOrganizer_setChangeableDriverParameterAtBeginningOfSes
     const u32 slot_object = argv->f4;
     const u32 slot = slot_object != 0u ? int_of_object(game, slot_object) : 0xFFFFFFFFu;
     const Ptr<Object_0885ED58_3> driver = self_core_at(game, frame.at(0u), argv + 8u, with_words<mCarDriverParameter_holder_from>, with_words<func_0884D3D8>);
-    func_0885ED58(game, core, entry, slot, driver);
+    set_entry_driver_parameter(game, core, entry, slot, driver);
 }
 
 // MOrganizer.getEntriedDriverParameter(entry[, slot]) -> the driver parameter, if there is one.
@@ -302,7 +302,7 @@ GT_FUNCTION(0x0882BFA0u, MOrganizer_setDrivingLineDispFlag, Void, (Game &game, u
     const u32 core = organizer_core_at(game, frame.at(0u), self);
     const u32 entry = int_of_object(game, argv->f0);
     const u32 flag = bool_of_object(game, argv->f4);
-    func_0885E1F0(game, core, entry, flag);
+    set_driving_line_disp_flag(game, core, entry, flag);
 }
 
 // MOrganizer.setCameraTarget(a, b), with at least two arguments.
@@ -345,7 +345,7 @@ GT_FUNCTION(0x0882FEB0u, MOrganizer_getEntryControlType, Void, (Game &game, u32 
     const Ptr<Object_0881B068> core = func_088294D0(game, target);
     const Ptr<Object_08865F04_2> race = func_0885EDF8(game, core);
     gt_core_holder_destroy(game, &organizer);
-    const u32 control = func_088DC858(game, race, entry);
+    const u32 control = get_entry_control_type(game, race, entry);
     return_integer(game, result, frame.at(0u), control);
 }
 
@@ -402,7 +402,7 @@ GT_FUNCTION(0x08829A78u, MOrganizer_setBackRaceParameter, Void, (Game &game, u32
     const u32 target = parameter_holder;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885BE70_1> parameter = func_08846E50(game, target);
-    func_088D4824(game, address_of(race->fC), parameter);
+    copy_race_parameter(game, address_of(race->fC), parameter);
     gt_core_holder_destroy(game, &parameter_holder);
 }
 

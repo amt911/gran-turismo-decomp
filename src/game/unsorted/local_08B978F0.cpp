@@ -73,28 +73,28 @@ GT_FUNCTION(0x08B97CA8u, Class_08CBFC50_destroy, Word, (Game &game, Ptr<Object_0
 }
 
 // Destructor of `object` with the table 0x08CBFC50; no base destructor, returns the final table.
-GT_FUNCTION(0x08B982C8u, func_08B982C8, Word, (Game &game, Ptr<Object_08B97374> object)) {
+GT_FUNCTION(0x08B982C8u, Class_08CBFC10_destroy, Word, (Game &game, Ptr<Object_08B97374> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CBFC50);
     return methods_08CBFB70;
 }
 
 // Destructor of `object` with the table 0x08CBFC50, then the base destructor.
-GT_FUNCTION(0x08B98400u, func_08B98400, Void, (Game &game, Ptr<Object_08B97374> object)) {
+GT_FUNCTION(0x08B98400u, Class_08CBFC10_destroy_2, Void, (Game &game, Ptr<Object_08B97374> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CBFC50);
     operator_delete(game, object);
 }
 
 // Destructor of `object` with the table 0x08CBFB30; no base destructor, returns the final table.
-GT_FUNCTION(0x08B98540u, func_08B98540, Word, (Game &game, Ptr<Object_08B973D0> object)) {
+GT_FUNCTION(0x08B98540u, Class_08CBFAF0_destroy, Word, (Game &game, Ptr<Object_08B973D0> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CBFB30);
     return methods_08CBFB70;
 }
 
 // Destructor of `object` with the table 0x08CBFB30, then the base destructor.
-GT_FUNCTION(0x08B98678u, func_08B98678, Void, (Game &game, Ptr<Object_08B973D0> object)) {
+GT_FUNCTION(0x08B98678u, Class_08CBFAF0_destroy_2, Void, (Game &game, Ptr<Object_08B973D0> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CBFB30);
     operator_delete(game, object);
@@ -143,14 +143,14 @@ GT_FUNCTION(0x08BA67B0u, Class_08CC1800_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Destructor of `object` with the table 0x08CC1800; no base destructor, returns the final table.
-GT_FUNCTION(0x08BA716Cu, func_08BA716C, Word, (Game &game, Ptr<Object_08AF8590> object)) {
+GT_FUNCTION(0x08BA716Cu, Class_08CC17C0_destroy, Word, (Game &game, Ptr<Object_08AF8590> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CC1800);
     return methods_08CBFB70;
 }
 
 // Destructor of `object` with the table 0x08CC1800, then the base destructor.
-GT_FUNCTION(0x08BA72A4u, func_08BA72A4, Void, (Game &game, Ptr<Object_08AF8590> object)) {
+GT_FUNCTION(0x08BA72A4u, Class_08CC17C0_destroy_and_free, Void, (Game &game, Ptr<Object_08AF8590> object)) {
     GT_FRAME(0x30u);
     teardown_members(game, object, methods_08CC1800);
     operator_delete(game, object);

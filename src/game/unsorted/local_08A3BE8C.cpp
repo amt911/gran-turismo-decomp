@@ -82,11 +82,11 @@ GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 scrip
                 u32 scratch;
                 u32 (*getter)(Game &, u32, u32, u32);
             };
-            static constexpr Field kFields[] = {{text_08CAD684, 0x60u, 0x15u, func_08ABCB0C},
-                                                {text_08CAD68C, 0x50u, 0x13u, func_08ABCB44},
+            static constexpr Field kFields[] = {{text_08CAD684, 0x60u, 0x15u, forward_value_pair_to_object},
+                                                {text_08CAD68C, 0x50u, 0x13u, call_held_with_two_args},
                                                 {text_08CAD694, 0x40u, 0x11u, func_08ABC8F4},
-                                                {text_08CAD69C, 0x30u, 0x0Fu, func_08ABCAD4},
-                                                {text_08CAD6A4, 0x20u, 0x0Du, func_08ABCB7C}};
+                                                {text_08CAD69C, 0x30u, 0x0Fu, forward_two_args_to_object},
+                                                {text_08CAD6A4, 0x20u, 0x0Du, call_held_with_value_pair}};
             for (const Field &field : kFields) {
                 const u32 text = field.getter(game, table, name, track);
                 const auto [map, store] = begin_entry(field.key, field.slot, field.scratch);

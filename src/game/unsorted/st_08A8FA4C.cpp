@@ -43,22 +43,22 @@ using namespace st_08A8FA4C;
 
 // out = a0 (holder), arg = a1: builds a filter object from arg, and when 0x08A69530 accepts the frame's string and the
 // object matches class 0x08A98330, resets `out` to a copy and returns 1; otherwise 0.
-GT_FUNCTION(0x08A9FE54u, func_08A9FE54, Word, (Game &game, u32 out, u32 arg)) {
+GT_FUNCTION(0x08A9FE54u, get_array_global_by_name, Word, (Game &game, u32 out, u32 arg)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, result_holder, 0xCu);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&result_holder), arg, frame.at(1u));
-    const u32 accepted = func_08A69530(game, &result_holder);
+    const u32 accepted = forward_to_global_object(game, &result_holder);
     release_string_r128(game.rt, game.ctx, result_holder, frame.at(0u));
     if (accepted == 0u) {
         return 0u;
     }
     GT_LOCAL(u32, filter, 0x10u);
     GT_LOCAL(Object_0881E0AC_3, match, 0x14u);
-    func_08A9DD14(game, address_of(filter));
+    acquire_initialized_instance(game, address_of(filter));
     Holder_make_empty(game, address_of(match));
     const u32 object = filter;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A9FE54_entry> entry = func_08A9BD30(game, object);
+    const Ptr<Object_08A9FE54_entry> entry = get_third_member_after_lock_2(game, object);
     const u32 item = entry->f0;
     if (item == 0u) gt_core_null_object_check(game);
     GT_LOCAL(Object_08A69B3C, temporary, 8u);
@@ -95,9 +95,9 @@ GT_FUNCTION(0x08AA99DCu, func_08AA99DC, Void, (Game &game, Ptr<Object_08AA95E8_1
         return;
     }
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 length = func_08A71C1C(game, object);
+    const u32 length = read_variable_length_number(game, object);
     GT_LOCAL(u32, string, 4u);
-    func_08AA95E8(game, address_of(string), self, length);
+    get_string_at_index(game, address_of(string), self, length);
     String_assign(game, out, &string);
     const u32 data = string;
     release_string_r128(game.rt, game.ctx, data, frame.at(0u));

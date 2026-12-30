@@ -39,7 +39,7 @@ u32 store_pair_from_virtual(Game &game, u32 self, u32 holder, u32 message, u32 s
 u32 build_and_bind(Game &game, u32 self, u32 source, u32 table, u32 offset) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, temporary, 4u);
-    func_08B20920(game, &temporary, table);
+    set_entries_and_count_2(game, &temporary, table);
     const u32 found = func_08B20968(game, pointer_cast<Object_08B20968>(&temporary), word(game, source + offset));
     String_from_text(game, self, found, frame.at(0u));
     return self;
@@ -48,17 +48,17 @@ u32 build_and_bind(Game &game, u32 self, u32 source, u32 table, u32 offset) {
 } // namespace
 
 // Builds `self` from the entry that the table at 0x08C8CFD8 has for the word at source+8.
-GT_FUNCTION(0x089D75D8u, func_089D75D8, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x089D75D8u, build_from_table_entry, Void, (Game &game, u32 self, u32 source)) {
     build_and_bind(game, self, source, data_08C8CFD8, 0x8u);
 }
 
 // Builds `self` from the entry that the table at 0x08C8CFE8 has for the word at source+4.
-GT_FUNCTION(0x089D7640u, func_089D7640, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x089D7640u, build_from_table_entry_2, Void, (Game &game, u32 self, u32 source)) {
     build_and_bind(game, self, source, data_08C8CFE8, 0x4u);
 }
 
 // Builds `self` from the entry that the table at 0x08C8D174 has for the word at source+0x7C, and returns `self`.
-GT_FUNCTION(0x089D8BB8u, func_089D8BB8, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x089D8BB8u, construct_from_table_entry, Word, (Game &game, u32 self, u32 source)) {
     return build_and_bind(game, self, source, data_08C8D174, 0x7Cu);
 }
 
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A8AD68u, hDouble_assign_value, Word, (Game &game, Ptr<hDouble> s
 
 // Compares two records (kind at +0) and returns -1, 0 or 1; a kind below 2 gives 1, and two records of kind 4 give the
 // difference of their words +4. Otherwise words +4, then signed +8, unsigned +0x14 and +0x10 decide.
-GT_FUNCTION(0x08B72440u, func_08B72440, Word, (Game &game, Ptr<Object_08B72440> first, Ptr<Object_08B72440_1> second)) {
+GT_FUNCTION(0x08B72440u, compare_unpacked_numbers, Word, (Game &game, Ptr<Object_08B72440> first, Ptr<Object_08B72440_1> second)) {
     const u32 one = 1u;
     const u32 minus_one = 0xFFFFFFFFu;
 
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08B72440u, func_08B72440, Word, (Game &game, Ptr<Object_08B72440> 
 }
 
 // Stores at self+0x18 / +0x1C the two words that virtual slot 0x58 of the object held by `holder` gives.
-GT_FUNCTION(0x08C1FF18u, func_08C1FF18, Word, (Game &game, Ptr<hDouble> self, u32 holder)) {
+GT_FUNCTION(0x08C1FF18u, hDouble_store_pair_from_object, Word, (Game &game, Ptr<hDouble> self, u32 holder)) {
     return store_pair_from_virtual(game, self, holder, text_08CB0284, 0x58u);
 }
 

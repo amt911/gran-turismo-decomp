@@ -31,7 +31,7 @@ using namespace st_08B6E4FC;
 
 // Tests the double (a0 low, high_word high): folds a0's non-zero-ness into bit 0 of the high word and clears the sign; returns
 // (0x7FF00000 - that) >> 31 (1 for a finite non-negative value); the folded value is left in a0.
-GT_FUNCTION(0x08B6E4FCu, func_08B6E4FC, Word, (Game &, u32 low, u32 high_word)) {
+GT_FUNCTION(0x08B6E4FCu, is_double_nan, Word, (Game &, u32 low, u32 high_word)) {
     const u32 folded = ((0u - low) | low) >> 31u;
     const u32 high = high_word & 0x7FFFFFFFu;
     const u32 combined = folded | high;
@@ -40,14 +40,14 @@ GT_FUNCTION(0x08B6E4FCu, func_08B6E4FC, Word, (Game &, u32 low, u32 high_word)) 
 
 // If a0 (float) is negative, negates it and calls 0x08B6F37C, returning the 64-bit negation of the result; otherwise tail-calls
 // 0x08B6F37C with the float unchanged.
-GT_FUNCTION(0x08B6F4D0u, func_08B6F4D0, DoubleWord, (Game &game, float value)) {
+GT_FUNCTION(0x08B6F4D0u, convert_float_to_int64, DoubleWord, (Game &game, float value)) {
     {
         GT_FRAME(0x10u);
         if (!(value < 0.0f)) {
             frame.close();
-            return func_08B6F37C(game, value);
+            return convert_float_to_uint64(game, value);
         }
-        const u64 both = func_08B6F37C(game, -value);
+        const u64 both = convert_float_to_uint64(game, -value);
         const u32 low = 0u - static_cast<u32>(both);
         const u32 high = 0u - static_cast<u32>(both >> 32) - (low != 0u ? 1u : 0u);
         return pair(low, high);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B6F4D0u, func_08B6F4D0, DoubleWord, (Game &game, float value)) {
 
 // Soft-float double add over 0x18-byte records {class +0, sign +4, exponent +8, +0xC, mantissa low +0x10, high +0x14}: a0 lhs,
 // a1 rhs, a2 out. Returns the NaN/infinity/zero operand record or 0x08C966B0 (inf - inf), else `out` with the normalized sum.
-GT_FUNCTION(0x08B70F70u, func_08B70F70, Word, (Game &game, Ptr<Object_08B70F70> lhs, Ptr<Object_08B70F70> rhs, Ptr<Object_08B70F70> out)) {
+GT_FUNCTION(0x08B70F70u, add_unpacked_doubles, Word, (Game &game, Ptr<Object_08B70F70> lhs, Ptr<Object_08B70F70> rhs, Ptr<Object_08B70F70> out)) {
     const u32 lhs_class = lhs->f0;
     if (lhs_class < 2u) {
         return lhs;
@@ -205,19 +205,19 @@ GT_FUNCTION(0x08B70F70u, func_08B70F70, Word, (Game &game, Ptr<Object_08B70F70> 
 }
 
 // Copies the four words into the 0x20-byte frame and calls 0x08B72564(frame).
-GT_FUNCTION(0x08B72004u, func_08B72004, Float, (Game &game, u32 first, u32 second, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08B72004u, pack_float_from_fields, Float, (Game &game, u32 first, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B72564, local_0, 0u);
     local_0.f0 = first;
     local_0.f4 = second;
     local_0.f8 = third;
     local_0.fC = fourth;
-    return func_08B72564(game, &local_0);
+    return pack_float(game, &local_0);
 }
 
 // Tail call 0x08B767D0(object, record, 0, 0).
 GT_FUNCTION(0x08B7684Cu, func_08B7684C, Void, (Game &game, Ptr<u32> object, Ptr<Object_08B5F174> record)) {
-    func_08B767D0(game, pointer_cast<Object_08B5F174>(object), record, 0u, 0u);
+    register_object_record(game, pointer_cast<Object_08B5F174>(object), record, 0u, 0u);
 }
 
 // Fills the record at a1 (-1, a2, a3, a0 at +0xC, flags 0x7FA at +0x10), stores platform::cpu_suspend_intr(a0) at 0x08D72CEC, pushes the record on
@@ -244,12 +244,12 @@ GT_FUNCTION(0x08B768A4u, func_08B768A4, Void, (Game &game, u32 arg, Ptr<Object_0
 
 // Tail call 0x08B7DC1C(a0, 0).
 GT_FUNCTION(0x08B77BF4u, func_08B77BF4, DoubleWord, (Game &game, Ptr<u8> a0)) {
-    return func_08B7DC1C(game, a0, 0u);
+    return parse_double_current_thread(game, a0, 0u);
 }
 
 // Tail call 0x08B7DD9C with a2 = 0, a3 = 10 (errno_cell, text unchanged).
 GT_FUNCTION(0x08B77C08u, func_08B77C08, Word, (Game &game, Ptr<u32> errno_cell, Ptr<s8> text)) {
-    return func_08B7DD9C(game, errno_cell, text, 0u, 0xAu);
+    return parse_signed_integer(game, errno_cell, text, 0u, 0xAu);
 }
 
 // Returns 0x08CE0000 in v0 and tail-calls 0x08B785A4 with a0 = word at 0x08CE0E60.

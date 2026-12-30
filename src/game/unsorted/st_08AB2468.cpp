@@ -50,7 +50,7 @@ using namespace st_08AB2468;
 
 // Counts one more use of the object at `self` (byte at +0x14), then stores an integer object holding the old count into the
 // holder at `target` through a local slot; v0 is the destructor's result.
-GT_FUNCTION(0x08AB2468u, func_08AB2468, Word, (Game &game, Ptr<Object_08AB2468> self, u32 target)) {
+GT_FUNCTION(0x08AB2468u, post_increment_byte_value, Word, (Game &game, Ptr<Object_08AB2468> self, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 old = self->f14;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08AB2468u, func_08AB2468, Word, (Game &game, Ptr<Object_08AB2468> 
 
 // Drops one use of the object at `self` (byte at +0x14), then stores an integer object holding the old count into the holder
 // at `target` through a local slot; v0 is the destructor's result.
-GT_FUNCTION(0x08AB24BCu, func_08AB24BC, Word, (Game &game, Ptr<Object_08AB24BC> self, u32 target)) {
+GT_FUNCTION(0x08AB24BCu, post_decrement_byte_value, Word, (Game &game, Ptr<Object_08AB24BC> self, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 old = self->f14;
@@ -84,10 +84,10 @@ GT_FUNCTION(0x08AB3168u, adhoc_init_2AF034_readChar, Void, (Game &game, u32 out,
     hTextReader_holder_from(game, address_of(handle_slot), source);
     const Ptr<Object_08A70D40> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
-    const u32 value = func_08AB2BCC(game, handle);
+    const u32 value = read_signed_char(game, handle);
     local_2 = value;
     gt_core_holder_destroy(game, &handle_slot);
-    func_08C00AD4(game, pointer_cast<mBlob>(&record), &local_2, 1u, frame.at(1u));
+    create_chars_from_bytes(game, pointer_cast<mBlob>(&record), &local_2, 1u, frame.at(1u));
     StringObject_make(game, &text_slot, &record);
     if (out != address_of(text_slot)) gt_core_holder_reset(game, out, text_slot);
     gt_core_holder_destroy(game, &text_slot);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08AB3168u, adhoc_init_2AF034_readChar, Void, (Game &game, u32 out,
 
 // Sets the vtable 0x08CD5768 on the object at `object` after 0x08A9E820, and stores the three arguments at +0x20, +0x24,
 // +0x28 and zero at +0x2C; v0 is 0x08CD5768.
-GT_FUNCTION(0x08AB3560u, func_08AB3560, Void, (Game &game, Ptr<Object_08AB34FC> object, u32 arg1, u32 arg2, Ptr<u32> arg3)) {
+GT_FUNCTION(0x08AB3560u, Class_08CD5768_construct_2, Void, (Game &game, Ptr<Object_08AB34FC> object, u32 arg1, u32 arg2, Ptr<u32> arg3)) {
     GT_FRAME(0x20u);
     func_08A9E820(game, pointer_cast<Object_08A9E820>(object));
     object->f0 = methods_08CD5768;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08AB4000u, hRegexp_size, Void, (Game &game, u32 owner, u32 source,
 // Callback (a1, a2 = mode, a3 = holder whose word is the source): v0 is 1. Only mode 1 acts: reads a handle through
 // 0x08AB3FC0, calls the source's virtual +0xC into a text slot, runs 0x08AB3DF8(handle, slot), releases the text and the
 // handle; v0 is the text release's result (0x08D74FD0 or 0x08B8542C's).
-GT_FUNCTION(0x08AB45B4u, func_08AB45B4, Word, (Game &game, u32, u32 second, u32 mode, Ptr<Object_08AB45B4_3> holder)) {
+GT_FUNCTION(0x08AB45B4u, apply_source_text_to_regexp, Word, (Game &game, u32, u32 second, u32 mode, Ptr<Object_08AB45B4_3> holder)) {
     GT_FRAME(0x30u);
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, handle_slot, 8u);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08AB4698u, hRegexp_destroy_and_free, Void, (Game &game, Ptr<hRegex
 
 // Builds a 0x28-byte node from the text 0x08C902BC (0x08AB481C fills it), attaches it to `self` with 0x08A76AB4, then
 // releases the temporary text; v0 is 0x08D74FD0 or the text release's last call.
-GT_FUNCTION(0x08AB4864u, func_08AB4864, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08AB4864u, create_regexp_object, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     const u32 name_slot = frame.at(4u);
     String_from_text(game, name_slot, table_08C902BC, frame.at(1u));

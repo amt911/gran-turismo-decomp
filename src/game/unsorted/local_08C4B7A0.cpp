@@ -33,7 +33,7 @@ void drain_container(Game &game, u32 self, u32 target) {
 
 } // namespace
 
-GT_FUNCTION(0x08C4B7A0u, func_08C4B7A0, Void, (Game &game, Ptr<Object_08C4B43C> self)) {
+GT_FUNCTION(0x08C4B7A0u, drain_container_2, Void, (Game &game, Ptr<Object_08C4B43C> self)) {
     drain_container(game, self, 0x08C498C4u);
 }
 

@@ -31,7 +31,7 @@ u32 trunc_word(float value) {
 // then state 3. Any other state: progress 0. Progress is capped at 1, the 0x48-byte table entry
 // (0x08CF22A4 when state[0x228] == 1, else 0x08CF237C, at 0x48 * state[0x224]) is copied to the frame and
 // 0x0891E2A8(output, state, frame, progress) runs; v0 = output.
-GT_FUNCTION(0x0891EE68u, func_0891EE68, Void, (Game &game, Ptr<float> output, Ptr<Object_0891C6A0> state, u32 listed)) {
+GT_FUNCTION(0x0891EE68u, advance_three_phase_ramp, Void, (Game &game, Ptr<float> output, Ptr<Object_0891C6A0> state, u32 listed)) {
     const u32 flag = listed & 0xFFu;
     Frame frame(game, 0x80u);
     float progress = 0.0f;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x0891EE68u, func_0891EE68, Void, (Game &game, Ptr<float> output, Pt
         progress = (elapsed - 300.0f) / 180.0f;
         state->f224 = mode;
         if (480.0f <= elapsed) {
-            func_089281E4(game, state->f1E0, 3u);
+            set_mode_and_apply(game, state->f1E0, 3u);
             state->f220 = 0u;
             state->f21C += 1u;
         }
@@ -69,8 +69,8 @@ GT_FUNCTION(0x0891EE68u, func_0891EE68, Void, (Game &game, Ptr<float> output, Pt
         progress = elapsed / 180.0f;
         if (pending < 0) {
             state->f224 = 0u;
-            const u32 seed = func_08B1ED60(game, &g_08CF28A8);
-            float drawn = func_08B1EFF8(game, seed);
+            const u32 seed = step_random_state(game, &g_08CF28A8);
+            float drawn = convert_bits_to_unit_float(game, seed);
             drawn = drawn + drawn;
             const u32 truncated = trunc_word(drawn);
             state->f228 = truncated;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0891EE68u, func_0891EE68, Void, (Game &game, Ptr<float> output, Pt
     const u32 entry = table + state->f224 * 0x48u;
     const u32 buffer = frame.at(0u);
     for (u32 offset = 0u; offset != 0x48u; offset += 4u) put(game, buffer + offset, word(game, entry + offset));
-    func_0891E2A8(game, output, state, buffer, progress);
+    interpolate_row_by_kind(game, output, state, buffer, progress);
 }
 
 } // namespace gt::game

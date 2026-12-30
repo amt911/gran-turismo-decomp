@@ -24,7 +24,7 @@ void spill_glyph(Game &game, u32 scratch, u64 glyph, u32 record, bool aligned) {
 
 // Lays out the text at `text` with the markup of '%' and '#' (B, C, [C...], [, doubled marker), emitting each glyph into the
 // layout of `self` (+0x20). Returns the number of bytes consumed, or -1 when a glyph cannot be emitted.
-GT_FUNCTION(0x08A4E198u, func_08A4E198, Word, (Game &game, Ptr<Object_08A4DFB4> self, u32 text)) {
+GT_FUNCTION(0x08A4E198u, layout_marked_up_text, Word, (Game &game, Ptr<Object_08A4DFB4> self, u32 text)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08A4DF6C_1, local_0, 0u);
     GT_LOCAL(Object_08A4EE1C_1, local_8, 8u);
@@ -36,14 +36,14 @@ GT_FUNCTION(0x08A4E198u, func_08A4E198, Word, (Game &game, Ptr<Object_08A4DFB4> 
     const u32 scratch = frame.at(0x30u);
     put(game, cursor, text);
 
-    u32 current = func_08A4DF6C(game, cursor, &local_0);
+    u32 current = read_code_point_with_length(game, cursor, &local_0);
     u32 position = local_0.f0;
     const auto layout = [&] { return u32(self->f20); };
     const auto flag = [&] { return u32(self->f24); };
-    const auto read_code = [&] { return func_08A4DF6C(game, cursor, &length); };
+    const auto read_code = [&] { return read_code_point_with_length(game, cursor, &length); };
     const auto set_colour = [&] {
-        func_08A4E6F4(game, layout(), 0u, flag());
-        const u32 value = func_08A4DFB4(game, self, cursor);
+        update_and_draw_sprites(game, layout(), 0u, flag());
+        const u32 value = parse_hex_word(game, self, cursor);
         if (flag() != 0u) put(game, layout() + 0x3Cu, value);
     };
 
@@ -55,16 +55,16 @@ GT_FUNCTION(0x08A4E198u, func_08A4E198, Word, (Game &game, Ptr<Object_08A4DFB4> 
         if (current != 0x25u && current != 0x23u) {
             // An ordinary character.
             const Ptr<Object_08A4F3CC> owner = layout();
-            const u64 glyph = func_08A4F5C0(game, current);
+            const u64 glyph = convert_character_code(game, current);
             spill_glyph(game, scratch, glyph, address_of(local_14), true);
-            if (func_08A4F3CC(game, owner, &local_14, flag()) != 0u) return 0xFFFFFFFFu;
+            if (layout_character_or_ellipsis(game, owner, &local_14, flag()) != 0u) return 0xFFFFFFFFu;
         } else if (next == 0x42u) {  // 'B'
-            const u64 glyph = func_08A4E01C(game, self, cursor);
+            const u64 glyph = parse_three_digits(game, self, cursor);
             spill_glyph(game, scratch, glyph, address_of(local_1A), false);
             next = read_code();
             put(game, layout() + 0x70u, next);
             position += length.f0;
-            if (func_08A4F3CC(game, layout(), &local_1A, flag()) != 0u) return 0xFFFFFFFFu;
+            if (layout_character_or_ellipsis(game, layout(), &local_1A, flag()) != 0u) return 0xFFFFFFFFu;
         } else if (next == 0x43u) {  // 'C'
             set_colour();
             next = read_code();
@@ -80,29 +80,29 @@ GT_FUNCTION(0x08A4E198u, func_08A4E198, Word, (Game &game, Ptr<Object_08A4DFB4> 
                 position += 2u + length.f0;
                 put(game, layout() + 0x70u, next);
             } else {
-                const u64 glyph = func_08A4E01C(game, self, cursor);
+                const u64 glyph = parse_three_digits(game, self, cursor);
                 spill_glyph(game, scratch, glyph, address_of(local_1A), false);
                 const u32 plus_one = position + 1u;
                 put(game, cursor, word(game, cursor) + 1u);
                 next = read_code();
                 put(game, layout() + 0x70u, next);
                 position = plus_one + length.f0;
-                if (func_08A4F3CC(game, layout(), &local_1A, flag()) != 0u) return 0xFFFFFFFFu;
+                if (layout_character_or_ellipsis(game, layout(), &local_1A, flag()) != 0u) return 0xFFFFFFFFu;
             }
         } else if (next == 0x25u) {  // "%%" / "#%"
             next = read_code();
             put(game, layout() + 0x70u, next);
             position += length.f0;
             const Ptr<Object_08A4F3CC> owner = layout();
-            const u64 glyph = func_08A4F5C0(game, current);
+            const u64 glyph = convert_character_code(game, current);
             spill_glyph(game, scratch, glyph, address_of(local_E), false);
-            if (func_08A4F3CC(game, owner, &local_E, flag()) != 0u) return 0xFFFFFFFFu;
+            if (layout_character_or_ellipsis(game, owner, &local_E, flag()) != 0u) return 0xFFFFFFFFu;
         } else {
             // The marker is an ordinary character; the next one is handled by the loop.
             const Ptr<Object_08A4F3CC> owner = layout();
-            const u64 glyph = func_08A4F5C0(game, current);
+            const u64 glyph = convert_character_code(game, current);
             spill_glyph(game, scratch, glyph, address_of(local_8), true);
-            if (func_08A4F3CC(game, owner, &local_8, flag()) != 0u) return 0xFFFFFFFFu;
+            if (layout_character_or_ellipsis(game, owner, &local_8, flag()) != 0u) return 0xFFFFFFFFu;
         }
 
         local_0.f0 = length.f0;

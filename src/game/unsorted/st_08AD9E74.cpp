@@ -24,9 +24,9 @@ using namespace st_08AD9E74;
 
 // Looks up the object 0x08AD9E74 finds for (index, 0x08C90CA0) and answers its base field +0x28 plus
 // (field +0x3C + a1) modulo its size (+0x2C); 0 when there is no object.
-GT_FUNCTION(0x08ADAA34u, func_08ADAA34, Word, (Game &game, u32 index, u32 offset)) {
+GT_FUNCTION(0x08ADAA34u, get_read_pointer_at_offset, Word, (Game &game, u32 index, u32 offset)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADAA34_object> object = func_08AD9E74(game, index, text_08C90CA0);
+    const Ptr<Object_08ADAA34_object> object = get_active_entry(game, index, text_08C90CA0);
     if (object == 0u) {
         return 0u;
     }
@@ -36,9 +36,9 @@ GT_FUNCTION(0x08ADAA34u, func_08ADAA34, Word, (Game &game, u32 index, u32 offset
 }
 
 // Same lookup (0x08C90CCC) answering the smaller of (size - position modulo size) and (field +0x40 - a1); 0 when absent.
-GT_FUNCTION(0x08ADAB7Cu, func_08ADAB7C, Word, (Game &game, u32 index, u32 offset)) {
+GT_FUNCTION(0x08ADAB7Cu, get_contiguous_size_at_offset, Word, (Game &game, u32 index, u32 offset)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADB03C> object = func_08AD9E74(game, index, text_08C90CCC);
+    const Ptr<Object_08ADB03C> object = get_active_entry(game, index, text_08C90CCC);
     if (object == 0u) {
         return 0u;
     }
@@ -52,9 +52,9 @@ GT_FUNCTION(0x08ADAB7Cu, func_08ADAB7C, Word, (Game &game, u32 index, u32 offset
 // No arguments: runs 0x08AEB808, gets 0x08AD8C5C(0x08D40610, 0), runs 0x08AEB82C and answers the 0x08AD8C5C result.
 GT_FUNCTION(0x08ADB0D8u, func_08ADB0D8, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    func_08AEB808(game);
-    const u32 result = func_08AD8C5C(game, &g_08D40610, 0u);
-    func_08AEB82C(game);
+    call_enter_hook(game);
+    const u32 result = collect_node_values(game, &g_08D40610, 0u);
+    call_leave_hook(game);
     return result;
 }
 

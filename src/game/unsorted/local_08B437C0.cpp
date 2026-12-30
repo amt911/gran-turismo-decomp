@@ -22,13 +22,13 @@ u32 call_virtual_v0(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // is set to 1 and the first non-zero flag byte among the table's `count` bytes at object + 0x854 names an entry of the pointer table
 // at object + 0x454 (no such byte goes on to the key). Each entry walks its items through the next pointer at entry + 8: an
 // item whose byte +8 is set and whose s16 +0x16 differs from the virtual slot 0x90 answer takes that answer again into +0x16. Then
-// a 0xC-byte key {0, 0, slot 0x90 answer in the high half of +8} is passed to func_08B42A90(object, 0x4E23, key, 0xC, 1, 1, 0, 0),
+// a 0xC-byte key {0, 0, slot 0x90 answer in the high half of +8} is passed to send_command_to_entries(object, 0x4E23, key, 0xC, 1, 1, 0, 0),
 // a zero answer returns v0 = 0, and the 64-bit answer of the virtual slot 0x8C (v0:v1) is stored at +0x30 / +0x34 of every node of
 // the list func_08B3F3C8(object + 0x8DC) names (next at node + 8), v0 = 0.
 // Branches the compared cases will not take (checked against the asm by hand): the `bltz` arm at 0x08B4384C is dead (the counter
 // only counts up from 0, and the index is copied into a3 in the `bgez` delay slot on both arms); a null item slot skips the slot
 // work; `count` 0 makes the flag scan read the first byte and stop.
-GT_FUNCTION(0x08B437C0u, func_08B437C0, Void, (Game &game, Ptr<Object_08B08450> object)) {
+GT_FUNCTION(0x08B437C0u, refresh_registration_handles, Void, (Game &game, Ptr<Object_08B08450> object)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08B3EBF4> registration = address_of(object->f8DC);
     const u32 handle = call_virtual_v0(game, object, 0x90u, {object});
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B437C0u, func_08B437C0, Void, (Game &game, Ptr<Object_08B08450> 
     put16(game, frame.at(8u), 0u);
     const u32 identifier = call_virtual_v0(game, object, 0x90u, {object});
     put16(game, frame.at(0xAu), static_cast<u16>(identifier));
-    if (func_08B42A90(game, object, 0x4E23u, frame.at(0u), 0xCu, 1u, 1u, 0u, 0u) == 0u) return;  // v0 = 0
+    if (send_command_to_entries(game, object, 0x4E23u, frame.at(0u), 0xCu, 1u, 1u, 0u, 0u) == 0u) return;  // v0 = 0
     const GuestResult low_high = call_virtual(game, object, 0x8Cu, {object, 0u});
     const Ptr<Object_08B437C0_cursor> list = func_08B3F3C8(game, registration);
     if (list != 0u) {

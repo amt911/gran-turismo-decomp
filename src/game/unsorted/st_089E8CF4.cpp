@@ -73,7 +73,7 @@ GT_FUNCTION(0x089E8CF4u, mIconBox_register_members, Word, (Game &game, Ptr<Objec
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, listener);
 
-    func_08B8850C(game, self, &g_08CF6F14, 0x089E9504u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x089E9504u);
 
     bind_property_zr907(game.rt, game.ctx, 0x08C09D7Cu, self, text_08CA7A70, frame.at(0xF8u), method_08C8D7B8, frame.at(0xF0u), method_08C8D7B0);
     bind_property_zr907(game.rt, game.ctx, 0x08C09D7Cu, self, text_08CA7A7C, frame.at(0xE8u), method_08C8D7A8, frame.at(0xE0u), method_08C8D7A0);
@@ -91,40 +91,40 @@ GT_FUNCTION(0x089E8CF4u, mIconBox_register_members, Word, (Game &game, Ptr<Objec
     bind_property_zr907(game.rt, game.ctx, 0x08C09A84u, self, text_08CA7950, frame.at(0x28u), method_08C8D6E8, frame.at(0x20u), method_08C8D6E0);
     bind_property_zr907(game.rt, game.ctx, 0x08C09A84u, self, text_08CA795C, frame.at(0x18u), method_08C8D6D8, frame.at(0x10u), method_08C8D6D0);
 
-    func_08B878E8(game, self, text_08CA7A88, 0x089EBB1Cu, 0x089EBB1Cu);
-    func_08B878E8(game, self, text_08CA7A98, 0x089EBC24u, 0x089EBC24u);
-    func_08B878E8(game, self, text_08CA7AA8, 0x089EBD2Cu, 0x089EBD2Cu);
-    func_08B87108(game, self, text_08CA7AB8, 0x089E9544u);
-    func_08B87108(game, self, text_08CA7AC4, 0x089E9620u);
-    func_08B87108(game, self, text_08CA7AD0, 0x089E96FCu);
-    func_08B87108(game, self, text_08CA7AD8, 0x089E97D8u);
-    func_08B87108(game, self, text_08CA7AE4, 0x089E6160u);
-    func_08B87108(game, self, text_08CA7AF4, 0x089E98B4u);
-    func_08B87108(game, self, text_08CA7B04, 0x089E8894u);
-    func_08B87108(game, self, text_08CA7B14, 0x089E9944u);
-    func_08B87108(game, self, text_08CA7B24, 0x089E7A00u);
-    func_08B87108(game, self, text_08CA7B34, 0x089E9AC8u);
-    func_08B87108(game, self, text_08CA7B44, 0x089E7630u);
-    func_08B87108(game, self, text_08CA7B54, 0x089E9B94u);
-    func_08B87108(game, self, text_08CA7B68, 0x089E7450u);
-    func_08B87108(game, self, text_08CA7B7C, 0x089E9C60u);
-    func_08B87108(game, self, text_08CA7B90, 0x089E7270u);
-    func_08B87108(game, self, text_08CA7BA4, 0x089E9D2Cu);
-    func_08B87108(game, self, text_08CA7BB4, 0x089E709Cu);
-    func_08B87108(game, self, text_08CA7BC4, 0x089E9DF8u);
-    func_08B87108(game, self, text_08CA7BD4, 0x089E6D90u);
-    func_08B87108(game, self, text_08CA7BE4, 0x089E9EC4u);
-    func_08B87108(game, self, text_08CA7BF8, 0x089E6BB0u);
-    func_08B87108(game, self, text_08CA7C0C, 0x089E6460u);
-    func_08B87108(game, self, text_08CA7C1C, 0x089E6FA0u);
+    register_attribute(game, self, text_08CA7A88, 0x089EBB1Cu, 0x089EBB1Cu);
+    register_attribute(game, self, text_08CA7A98, 0x089EBC24u, 0x089EBC24u);
+    register_attribute(game, self, text_08CA7AA8, 0x089EBD2Cu, 0x089EBD2Cu);
+    register_native_method(game, self, text_08CA7AB8, 0x089E9544u);
+    register_native_method(game, self, text_08CA7AC4, 0x089E9620u);
+    register_native_method(game, self, text_08CA7AD0, 0x089E96FCu);
+    register_native_method(game, self, text_08CA7AD8, 0x089E97D8u);
+    register_native_method(game, self, text_08CA7AE4, 0x089E6160u);
+    register_native_method(game, self, text_08CA7AF4, 0x089E98B4u);
+    register_native_method(game, self, text_08CA7B04, 0x089E8894u);
+    register_native_method(game, self, text_08CA7B14, 0x089E9944u);
+    register_native_method(game, self, text_08CA7B24, 0x089E7A00u);
+    register_native_method(game, self, text_08CA7B34, 0x089E9AC8u);
+    register_native_method(game, self, text_08CA7B44, 0x089E7630u);
+    register_native_method(game, self, text_08CA7B54, 0x089E9B94u);
+    register_native_method(game, self, text_08CA7B68, 0x089E7450u);
+    register_native_method(game, self, text_08CA7B7C, 0x089E9C60u);
+    register_native_method(game, self, text_08CA7B90, 0x089E7270u);
+    register_native_method(game, self, text_08CA7BA4, 0x089E9D2Cu);
+    register_native_method(game, self, text_08CA7BB4, 0x089E709Cu);
+    register_native_method(game, self, text_08CA7BC4, 0x089E9DF8u);
+    register_native_method(game, self, text_08CA7BD4, 0x089E6D90u);
+    register_native_method(game, self, text_08CA7BE4, 0x089E9EC4u);
+    register_native_method(game, self, text_08CA7BF8, 0x089E6BB0u);
+    register_native_method(game, self, text_08CA7C0C, 0x089E6460u);
+    register_native_method(game, self, text_08CA7C1C, 0x089E6FA0u);
     const u32 method_low = method_08C8D6C8[0u];
     const u32 method_high = g_08C8D6CC;
     local_8.f4 = method_high;
     local_8.f0 = method_low;
     func_08C0A010(game, self, text_08CA7C2C, &local_8);
-    func_08B878E8(game, self, text_08CA7C38, 0x089EBB1Cu, 0x089EBB1Cu);
-    func_08B878E8(game, self, text_08CA7C48, 0x089EBC24u, 0x089EBC24u);
-    return func_08B878E8(game, self, text_08CA7C5C, 0x089EBD2Cu, 0x089EBD2Cu);
+    register_attribute(game, self, text_08CA7C38, 0x089EBB1Cu, 0x089EBB1Cu);
+    register_attribute(game, self, text_08CA7C48, 0x089EBC24u, 0x089EBC24u);
+    return register_attribute(game, self, text_08CA7C5C, 0x089EBD2Cu, 0x089EBD2Cu);
 }
 
 } // namespace gt::game

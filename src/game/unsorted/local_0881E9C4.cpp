@@ -46,7 +46,7 @@ GT_FUNCTION(0x0881E9C4u, MCarCollection_getIndexFavorite, Word, (Game &game, u32
     GT_LOCAL(Object_0881BF5C_4, local_C, 0xCu);
     GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     const Ptr<Object_0881A880> engine = engine_of(game, address_of(local_8), reference);
-    func_0881BF5C(game, address_of(engine->f0), count, arguments, &local_10, &local_C);
+    parse_car_argument(game, address_of(engine->f0), count, arguments, &local_10, &local_C);
     const u32 code_low = local_10.f0;
     const u32 code_high = local_10.f4;
     if (code_low == 0xFFFFFFFFu && code_high == 0xFFFFFFFFu) {
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A87DC4u, func_08A87DC4, Word, (Game &game, u32 self, u32 second,
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 1u) {
-        func_08A87CD8(game, &local_4, second);
+        construct_and_assign_entry(game, &local_4, second);
         const Ptr<Object_08A87814> text = local_4;
         if (text == 0u) gt_core_null_object_check(game);
         const u32 object = out->f0;

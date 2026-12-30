@@ -25,7 +25,7 @@ void transform_point(Game &game, u32 matrix_source, u32 target, u32 point, u32 t
     const u32 plain = transposed & 0xFFu;
     const u32 flag = inverted & 0xFFu;
     GT_FRAME(0x10u);
-    const u32 matrix = func_08B56FAC(game, address_of(render_state->matrices), matrix_source, flag != 0u ? 1u : 0u);
+    const u32 matrix = get_matrix_or_inverse(game, address_of(render_state->matrices), matrix_source, flag != 0u ? 1u : 0u);
     for (unsigned column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 1u, column, matrix + 16u * column);
     vfpu::load_scalar(game.rt, game.ctx, 0x00u, point);
     vfpu::load_scalar(game.rt, game.ctx, 0x20u, point + 4u);
@@ -53,14 +53,14 @@ GT_FUNCTION(0x08B5A5E0u, PspLists_transform_direction_with, Void, (Game &game, u
     transform_point(game, which, out, direction, transposed, inverted, false);
 }
 
-// PspLists_transform_vector_with(a0, out, v, transpose, t0 = flag): out = M x v for the 4x4 matrix func_08B56FAC(0x08D6D0E0, a0,
+// PspLists_transform_vector_with(a0, out, v, transpose, t0 = flag): out = M x v for the 4x4 matrix get_matrix_or_inverse(0x08D6D0E0, a0,
 // (t0 & 0xFF) != 0) returns, M taken as stored (vtfm4.q C010, M100, C000, in the bnez's delay slot, so always) and,
 // when the low byte of `transpose` is 0, transposed after it (E100), as the asm does.
 GT_FUNCTION(0x08B5A668u, PspLists_transform_vector_with, Void, (Game &game, u32 which, u32 out, u32 vector, u32 transposed, u32 inverted)) {
     const u32 transpose = transposed & 0xFFu;
     GT_FRAME(0x10u);
     const u32 invert_flag = inverted & (0xFFu);
-    const u32 matrix = func_08B56FAC(game, address_of(render_state->matrices), which, invert_flag != 0u ? 1u : 0u);
+    const u32 matrix = get_matrix_or_inverse(game, address_of(render_state->matrices), which, invert_flag != 0u ? 1u : 0u);
     for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + 0x10u * column);
     for (u32 row = 0u; row < 4u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, vector + 4u * row);
     vfpu::transform(game.ctx, 1u, 0x04u, 0u, 4u, 4u);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B5A668u, PspLists_transform_vector_with, Void, (Game &game, u32 
 // written to the unaligned buffer a0.
 GT_FUNCTION(0x08B5A6F0u, PspLists_transform_point_back, Void, (Game &game, u32 out, u32 point)) {
     GT_FRAME(0x10u);
-    const u32 matrix = func_08B56EC0(game, address_of(render_state->matrices), render_state->matrices.stack);
+    const u32 matrix = get_inverse_matrix(game, address_of(render_state->matrices), render_state->matrices.stack);
     for (unsigned column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 1u, column, matrix + 16u * column);
     vfpu::load_scalar(game.rt, game.ctx, 0x00u, point);
     vfpu::load_scalar(game.rt, game.ctx, 0x20u, point + 4u);
@@ -135,11 +135,11 @@ GT_FUNCTION(0x08B5A838u, PspLists_set_colour_from, Word, (Game &game, float red,
 
 // Draws with the current colour between the 2D points a0 and a1 (two floats each, z = 0): two vertices below the pointer
 // at state+0x60 and their draw commands. Returns the address of the commands.
-GT_FUNCTION(0x08B5A878u, func_08B5A878, Word, (Game &game, Ptr<Object_08B5A878> from, Ptr<Object_08B5A878_1> to)) {
+GT_FUNCTION(0x08B5A878u, draw_flat_rectangle, Word, (Game &game, Ptr<Object_08B5A878> from, Ptr<Object_08B5A878_1> to)) {
     const Ptr<render::State> state = &render_state;
     GT_FRAME(0x10u);
     const u32 dirty = state->pending;
-    if (dirty != 0u) func_08B59118(game, state, dirty);
+    if (dirty != 0u) run_pending_handlers(game, state, dirty);
     const Ptr<Object_08B552EC_end> end = Ptr<Object_08B552EC_end>(state->vertices_top);
     const u32 color = state->colour;
     const Ptr<Object_08B552EC_end> first = end - 0x20u;

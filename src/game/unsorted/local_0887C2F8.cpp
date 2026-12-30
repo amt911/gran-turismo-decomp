@@ -62,7 +62,7 @@ u32 extract_value(Game &game, u32 stream, u32 tag) {
 // halfword count at +0x366 is below 0x30, stores an entry's three words at object + 0x124 + 12 * count: a virtual +0x10
 // answer from a1, a1 itself and the value at *a2 (the count re-read each time), then answers count + 1 and bumps the
 // halfword. At the limit it answers 0.
-GT_FUNCTION(0x0887C2F8u, func_0887C2F8, Word, (Game &game, Ptr<Object_0887C2BC> object, Ptr<Object_0887C2F8_1> argument1, Ptr<u32> argument2)) {
+GT_FUNCTION(0x0887C2F8u, push_object_entry, Word, (Game &game, Ptr<Object_0887C2BC> object, Ptr<Object_0887C2F8_1> argument1, Ptr<u32> argument2)) {
     GT_FRAME(0x20u);
     const u32 index = sext(object->f366, 16);
     if (static_cast<s32>(index) >= 0x30) {
@@ -77,7 +77,7 @@ GT_FUNCTION(0x0887C2F8u, func_0887C2F8, Word, (Game &game, Ptr<Object_0887C2BC> 
     return count;
 }
 
-GT_FUNCTION(0x08973898u, func_08973898, Void, (Game &game, Ptr<Object_08973898> self, u32 stream)) {
+GT_FUNCTION(0x08973898u, Class_08C8B5E0_extract_float_value, Void, (Game &game, Ptr<Object_08973898> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD9F0);
     self->fC4 = value;
 }
@@ -93,13 +93,13 @@ GT_FUNCTION(0x0898D328u, func_0898D328, Word, (Game &game, Ptr<Object_0898D328> 
     return value;
 }
 
-GT_FUNCTION(0x0899942Cu, func_0899942C, Word, (Game &game, Ptr<Object_0899942C> self, u32 stream)) {
+GT_FUNCTION(0x0899942Cu, read_integer_property, Word, (Game &game, Ptr<Object_0899942C> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
     self->f120 = value;
     return value;
 }
 
-GT_FUNCTION(0x0899A838u, func_0899A838, Word, (Game &game, Ptr<Object_0899A838> self, u32 stream)) {
+GT_FUNCTION(0x0899A838u, read_integer_property_2, Word, (Game &game, Ptr<Object_0899A838> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
     self->f120 = value;
     return value;
@@ -123,13 +123,13 @@ GT_FUNCTION(0x0899B744u, func_0899B744, Word, (Game &game, Ptr<Object_0899B744> 
     return value;
 }
 
-GT_FUNCTION(0x089D82C0u, func_089D82C0, Word, (Game &game, Ptr<Object_089D82C0> self, u32 stream)) {
+GT_FUNCTION(0x089D82C0u, read_integer_value, Word, (Game &game, Ptr<Object_089D82C0> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
     self->f8 = value;
     return value;
 }
 
-GT_FUNCTION(0x089DF7D4u, func_089DF7D4, Word, (Game &game, Ptr<Object_089DF7D4> self, u32 stream)) {
+GT_FUNCTION(0x089DF7D4u, read_value_from_stream, Word, (Game &game, Ptr<Object_089DF7D4> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
     self->f144 = value;
     return value;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x089F0704u, func_089F0704, Void, (Game &game, Ptr<Object_089F0704> 
     self->f248 = value;
 }
 
-GT_FUNCTION(0x089F086Cu, func_089F086C, Word, (Game &game, Ptr<Object_089F086C> self, u32 stream)) {
+GT_FUNCTION(0x089F086Cu, read_value_field, Word, (Game &game, Ptr<Object_089F086C> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
     self->f22C = value;
     return value;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x089F0920u, func_089F0920, Void, (Game &game, Ptr<Object_089F0920> 
     self->f254 = value;
 }
 
-GT_FUNCTION(0x08A1A28Cu, func_08A1A28C, Word, (Game &game, Ptr<Object_08A1A28C> self, u32 stream)) {
+GT_FUNCTION(0x08A1A28Cu, Class_08C8E0D0_extract_and_store_value, Word, (Game &game, Ptr<Object_08A1A28C> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
     self->f20 = value;
     return value;

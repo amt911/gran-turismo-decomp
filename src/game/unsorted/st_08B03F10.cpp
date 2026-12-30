@@ -24,7 +24,7 @@ using namespace st_08B03F10;
 // (self, f12): walks the chain of 6-byte records starting at the signed halfword index self+0x98 into the table *(self+0xA0)
 // (negative: none); each record whose halfword +2 is non-negative with bit 14 clear goes to 0x08B07F6C(self+0xC8, self, record,
 // f12); the next record is the signed halfword +4 index (negative ends the walk).
-GT_FUNCTION(0x08B03F10u, func_08B03F10, Void, (Game &game, Ptr<Object_08AFD994_1> self, float value)) {
+GT_FUNCTION(0x08B03F10u, solve_record_chain_constraints, Void, (Game &game, Ptr<Object_08AFD994_1> self, float value)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B03F10u, func_08B03F10, Void, (Game &game, Ptr<Object_08AFD994_1
     while (record != 0u) {
         const s32 flags = s16(record->f2);
         if (flags >= 0 && bit_field(static_cast<u32>(flags), 14u, 1u) == 0u) {
-            func_08B07F6C(game, address_of(self->fC8), self, record, value);
+            solve_constraints_and_update_resting(game, address_of(self->fC8), self, record, value);
         }
         const s32 next_index = record->f4;
         if (next_index < 0) break;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B03F10u, func_08B03F10, Void, (Game &game, Ptr<Object_08AFD994_1
 // (owner, object, extra): walks the 8-byte-record list at owner+0x44 starting from the signed halfword slot object+0xEC
 // (negative: none); a record whose halfword +2 is non-negative goes to 0x08B047D0(owner, object, that, record, extra), any
 // other to 0x08B046C0(owner, object, record, extra, extra); the next record is the signed halfword link +6.
-GT_FUNCTION(0x08B04A40u, func_08B04A40, Void, (Game &game, Ptr<Object_08B03CE4> owner, Ptr<Object_08B047D0_1> object, u32 extra)) {
+GT_FUNCTION(0x08B04A40u, visit_element_nodes, Void, (Game &game, Ptr<Object_08B03CE4> owner, Ptr<Object_08B047D0_1> object, u32 extra)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -102,9 +102,9 @@ GT_FUNCTION(0x08B04A40u, func_08B04A40, Void, (Game &game, Ptr<Object_08B03CE4> 
     while (record != 0u) {
         const s32 link = record->f2;
         if (link >= 0) {
-            func_08B047D0(game, owner, object, static_cast<u32>(link), record, extra);
+            report_chain_nodes(game, owner, object, static_cast<u32>(link), record, extra);
         } else {
-            func_08B046C0(game, owner, object, pointer_cast<Object_08B046C0_2>(record), extra);
+            visit_chain_nodes(game, owner, object, pointer_cast<Object_08B046C0_2>(record), extra);
         }
         const s32 next_index = record->f6;
         if (next_index < 0) break;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B04A40u, func_08B04A40, Void, (Game &game, Ptr<Object_08B03CE4> 
 
 // Takes the flag at [object]->0x1A8 when it is clear (sets it to 1), stores the low byte of `value` at [object]+0, then clears
 // the flag again when it is 1. The ll/sc pairs are plain loads and stores.
-GT_FUNCTION(0x08B09040u, func_08B09040, Void, (Game &game, Ptr<Object_08B089DC> object, u32 value_word)) {
+GT_FUNCTION(0x08B09040u, set_use_lan, Void, (Game &game, Ptr<Object_08B089DC> object, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
     const Ptr<Object_08B08D54_flag> flag = address_of(object->f0->f1A8);
     const u32 locked = flag->f0;

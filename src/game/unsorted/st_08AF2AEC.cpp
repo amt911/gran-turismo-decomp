@@ -67,7 +67,7 @@ using namespace st_08AF2AEC;
 
 // Pushes a 16-byte entry (the four values) on the stack of the object `self` points to (count at +0xA4, entries from +0x64).
 // Returns the entry's address minus 4.
-GT_FUNCTION(0x08AF2AECu, func_08AF2AEC, Word, (Game &game, Ptr<Object_08AF2AEC> self, u32 first, u32 second, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08AF2AECu, push_stack_entry, Word, (Game &game, Ptr<Object_08AF2AEC> self, u32 first, u32 second, u32 third, u32 fourth)) {
     const Ptr<Object_08AF2AEC_stack> stack = self->f0;
     const u32 count = stack->fA4;
     const u32 before_entry = stack + count * 16u + 0x60u;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08AF2AECu, func_08AF2AEC, Word, (Game &game, Ptr<Object_08AF2AEC> 
 }
 
 // Pops the top 16-byte entry of the stack `owner` points to into the four words `out_first` to `out_fourth`.
-GT_FUNCTION(0x08AF2B20u, func_08AF2B20, Void, (Game &game, Ptr<Object_08AF2B20> owner, Ptr<u32> out_first, Ptr<u32> out_second, Ptr<u32> out_third, Ptr<Object_08AF2B20_4> out_fourth)) {
+GT_FUNCTION(0x08AF2B20u, pop_stack_entry_2, Void, (Game &game, Ptr<Object_08AF2B20> owner, Ptr<u32> out_first, Ptr<u32> out_second, Ptr<u32> out_third, Ptr<Object_08AF2B20_4> out_fourth)) {
     const Ptr<Object_08AF2B20_stack> stack = owner->f0;
     const u32 top = stack->fA4 - 1u;
     stack->fA4 = top;
@@ -91,17 +91,17 @@ GT_FUNCTION(0x08AF2B20u, func_08AF2B20, Void, (Game &game, Ptr<Object_08AF2B20> 
 }
 
 // Jumps to 0x08AF3300 when the low byte of `selector` is set, else to 0x08AF3870; same arguments.
-GT_FUNCTION(0x08AF3E2Cu, func_08AF3E2C, Void, (Game &game, Ptr<Object_08AF3300> self, u32 camera, u32 count, u32 points, u32 transform, u32 selector)) {
+GT_FUNCTION(0x08AF3E2Cu, fit_view_to_points, Void, (Game &game, Ptr<Object_08AF3300> self, u32 camera, u32 count, u32 points, u32 transform, u32 selector)) {
     static_cast<void>(game.rt);
     if ((selector & 0xFFu) != 0u) {
-        func_08AF3300(game, self, camera, count, points, transform);
+        fit_camera_to_points(game, self, camera, count, points, transform);
     } else {
-        func_08AF3870(game, self, camera, count, points, transform);
+        fit_view_and_projection_to_points(game, self, camera, count, points, transform);
     }
 }
 
 // Passes a1 to the virtual +0x30 of the object at a0+8; without an object, keeps a1 at a0+4.
-GT_FUNCTION(0x08AF4060u, func_08AF4060, Word, (Game &game, Ptr<Object_08AF4060> self, u32 value)) {
+GT_FUNCTION(0x08AF4060u, forward_or_store_value, Word, (Game &game, Ptr<Object_08AF4060> self, u32 value)) {
     const Ptr<Object_08AF4060_object> object = self->f8;
     if (object == 0u) {
         self->f4 = value;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08AF4060u, func_08AF4060, Word, (Game &game, Ptr<Object_08AF4060> 
 
 // Calls the virtual +0x14 of a1's object (+4, else +8) with (a0, object); with neither, zeroes the three words at a0.
 // Returns a0.
-GT_FUNCTION(0x08AF4130u, func_08AF4130, Word, (Game &game, Ptr<Object_08AF4130> result, Ptr<Object_08AF4130_1> owner)) {
+GT_FUNCTION(0x08AF4130u, get_child_vector, Word, (Game &game, Ptr<Object_08AF4130> result, Ptr<Object_08AF4130_1> owner)) {
     GT_FRAME(0x10u);
     u32 object = owner->f4;
     if (object == 0u) object = owner->f8;

@@ -22,8 +22,8 @@ namespace gt::game {
 using namespace structured;
 
 // Compares the 64-bit value in the block at self+0x130 (low +0x38, high +0x3C) with 1000 times the signed byte
-// at self+offset+0x78, via func_088D9C70; returns a nonzero difference only when the value is below the sum.
-GT_FUNCTION(0x088DB208u, func_088DB208, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 offset)) {
+// at self+offset+0x78, via get_time_milliseconds; returns a nonzero difference only when the value is below the sum.
+GT_FUNCTION(0x088DB208u, get_entry_time_left, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 offset)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088DC180> block = word(game, self + 0x130u);
     const u32 storedLow = block->f38;
@@ -35,7 +35,7 @@ GT_FUNCTION(0x088DB208u, func_088DB208, Word, (Game &game, Ptr<Object_08865F04_2
         if (factor != 0xFFFFFFFFu) {
             low_word_before(game, 0xFFFFFFFFu);
             high_word_before(game, factor);
-            const u64 now = func_088D9C70(game, self);
+            const u64 now = get_time_milliseconds(game, self);
             const u32 nowLow = static_cast<u32>(now);
             const u32 nowHigh = static_cast<u32>(now >> 32);
             const u64 product = static_cast<u64>(factor) * 1000u;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out,
 
 // strcasecmp: folds bytes through the ctype table at 0x08C96BD9 while equal and nonzero, then returns
 // fold(first) - fold(second) in v0 and the last second byte + 0x20 in v1.
-GT_FUNCTION(0x08B7B8C4u, func_08B7B8C4, DoubleWord, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x08B7B8C4u, libc_strcasecmp, DoubleWord, (Game &game, u32 first, u32 second)) {
     constexpr Ptr<u8> table = table_08C96BD9;
     u32 c1 = *Ptr<u8>{first};
     u32 c2;

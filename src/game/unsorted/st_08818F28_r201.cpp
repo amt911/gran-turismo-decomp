@@ -32,7 +32,7 @@ using namespace structured;
 using namespace st_08818F28_r201;
 
 // Calls virtual slot 2 (+8) of `self`, then tail-calls virtual slot 5 (+0x14) of the same object; v0 is left as the table.
-GT_FUNCTION(0x08B10598u, func_08B10598, Void, (Game &game, Ptr<Object_08B10598> self)) {
+GT_FUNCTION(0x08B10598u, call_slots_8_and_14, Void, (Game &game, Ptr<Object_08B10598> self)) {
     u32 target = 0u;
     {
         GT_FRAME(0x10u);

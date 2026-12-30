@@ -65,7 +65,7 @@ inline Single pm(Single a, Single b) { return a * b; }
 inline Single absf(Single a) { return Single(std::bit_cast<float>(std::bit_cast<u32>(a.v) & 0x7FFFFFFFu)); }  // abs.s
 inline Single single_at(Game &game, u32 address) { return Single(float_at(game, address)); }
 inline void put_single(Game &game, u32 address, Single value) { put_float(game, address, value.v); }
-inline Single arc_tangent(Game &game, Single a, Single b) { return Single(func_08B4A430(game, a.v, b.v)); }
+inline Single arc_tangent(Game &game, Single a, Single b) { return Single(compute_arctangent2(game, a.v, b.v)); }
 inline constexpr u32 kState = data_08CDE230;
 inline constexpr u32 kParamsA = &g_08CF323C;
 inline constexpr u32 kParamsB = &g_08CF312C;
@@ -89,7 +89,7 @@ constexpr Single kTwelfthThousandth = std::bit_cast<float>(0x39800000u);    // 1
 
 // One step of a car driven by its own input record (32 bytes): sets the transmission state, moves the steering position toward the
 // record's targets with the per-gear rate tables, then the pedal, steering and brake values of the car's constants block.
-GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8> record)) {
+GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Ptr<u8> record)) {
     GT_FRAME(0xE0u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -165,11 +165,11 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
         constants->f50A = 0u;
     }
 
-    // 0x08952D98..0x08952DD8: the table func_0893ECA4 selects, and the car's kind as a third argument from the record.
-    const u32 rate_table = func_0893ECA4(game, car) != 0u ? kTableA : kTableB;
+    // 0x08952D98..0x08952DD8: the table forward_to_embedded_object selects, and the car's kind as a third argument from the record.
+    const u32 rate_table = forward_to_embedded_object(game, car) != 0u ? kTableA : kTableB;
     put(game, frame.at(0x60u), rate_table);
     if (field3 >= 2 && field16 != 0) {
-        func_0894499C(game, car, field16, static_cast<u32>(field17));
+        add_to_channel_level(game, car, field16, static_cast<u32>(field17));
     }
     constants->f504 = constants->f500;
     constants->f506 = constants->f502;
@@ -210,18 +210,18 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
     Single suspension_sum = 0.0f;
     s32 suspension_count = 0;
     for (s32 index = 0; index < 2; ++index) {
-        suspension_sum = Single(Ptr<Object_08952B68_given>(func_08955300(game, car, static_cast<u32>(index)))->f28) + suspension_sum;
+        suspension_sum = Single(Ptr<Object_08952B68_given>(get_indexed_state_member(game, car, static_cast<u32>(index)))->f28) + suspension_sum;
         ++suspension_count;
     }
     // 0x08952F1C: the speed word is read before the two calls below (f20).
     const Single speed_word = Single(constants->speed);
     Single travel = suspension_sum / static_cast<float>(suspension_count);
     for (s32 index = 0; index < 2; ++index) {
-        func_08955300(game, car, static_cast<u32>(index));
+        get_indexed_state_member(game, car, static_cast<u32>(index));
     }
 
-    // 0x08952F54..0x08952FE0: func_0894D048 picks the parameter block, func_089467AC the angle it feeds and
-    // func_08958AA0 a gain factor the angle is scaled by.
+    // 0x08952F54..0x08952FE0: func_0894D048 picks the parameter block, evaluate_curve_at the angle it feeds and
+    // get_feedback_scale a gain factor the angle is scaled by.
     const u32 kind = func_0894D048(game, car->world);
     Ptr<Object_08952B68_params> params = kParamsA;
     Single gain;
@@ -229,15 +229,15 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
         Single position = speed_word;
         if (position < 0.0f) position = 0.0f;
         if ((kind - 2u) < 2u) {
-            gain = Single(func_089467AC(game, address_of(chassis->fFC), position.v));
+            gain = Single(evaluate_curve_at(game, address_of(chassis->fFC), position.v));
             params = kParamsB;
         } else {
-            gain = Single(func_089467AC(game, address_of(chassis->f84), position.v));
+            gain = Single(evaluate_curve_at(game, address_of(chassis->f84), position.v));
         }
     }
     if (func_08949A08(game, chassis) != 0u) params = kParamsC;
-    if (func_08958904(game, car) != 0u) {
-        gain *= Single(func_08958AA0(game, car));
+    if (is_feedback_flag_set(game, car) != 0u) {
+        gain *= Single(get_feedback_scale(game, car));
     }
     const Single negative_gain = -gain;
 
@@ -456,11 +456,11 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
 
         if (params->fA8 != 0u) {
             // 0x08953740..0x08953960: the state block's own rate: func_0895549C's rate scales the travel, and the
-            // steering value at constants+0x51C steps by the gear table's row (chosen by func_08952400).
+            // steering value at constants+0x51C steps by the gear table's row (chosen by classify_three_floats).
             const Ptr<CarState> stable = car->state;
             const Single rate = Single(func_0895549C(game, car));
             const Single position = Single(constants->f51C);
-            const s32 step_kind = static_cast<s32>(func_08952400(game, 1u, position.v, signed_upper.v, travel.v));
+            const s32 step_kind = static_cast<s32>(classify_three_floats(game, 1u, position.v, signed_upper.v, travel.v));
             const Ptr<Object_08952B68_row> row = params + (selected != 0u ? 4u : 0u);
             Single step = Single(row->fAC);
             Single loss = Single(row->fD4);
@@ -565,7 +565,7 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
             s32 action = 0;
             if (params->f40 != 0u) {
                 const s32 choice =
-                    static_cast<s32>(func_08952400(game, 0u, position.v, signed_upper.v, travel.v));
+                    static_cast<s32>(classify_three_floats(game, 0u, position.v, signed_upper.v, travel.v));
                 chosen = pm(force, rate);
                 if (choice == 2 || choice == 3) {
                     action = 1;
@@ -682,7 +682,7 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
     // 0x08953CD0..0x08953D04: the position delta drives the physics helper, whose four outputs go to the frame.
     const Single position_now = Single(constants->f51C);
     const Single delta = pm(ps(position_now, single_at(game, frame.at(0x58u))), Single(constants->f4F8));
-    func_0894FE10(game, car, &local_4, &local_0, frame.at(8u), frame.at(0xCu), delta.v);
+    compute_yaw_ratio_and_gain(game, car, &local_4, &local_0, frame.at(8u), frame.at(0xCu), delta.v);
     constants->f560 = float(single_at(game, address_of(local_4)));
 
     // 0x08953CF8..0x08953DB4: the gear sub-state below 2 takes the pitch target from the helper's output.
@@ -747,9 +747,9 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
         }
     }
 
-    // 0x08953F24..0x08953F44: gears 1 and 2 turn the position into a sent value through func_08952550.
+    // 0x08953F24..0x08953F44: gears 1 and 2 turn the position into a sent value through scale_and_clamp_unit.
     if ((constants->f50C - 1u) <= 1u) {
-        constants->f518 = func_08952550(game, constants->f520);
+        constants->f518 = scale_and_clamp_unit(game, constants->f520);
     }
 
     // 0x08953F48..0x08953FDC: the two axis amounts (zero-extended 16-bit, or the low nibble shifted) and the byte at
@@ -785,15 +785,15 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
     Single pedal;
     if (axis_mode != 0u && steer_amount != 0u) {
         // 0x08954064..0x089541F4: an engaged axis moves first_constants+0x530 toward the amount scaled by the table picked
-        // from bits 4-5 of the word(game, frame.at(0x40u)) (func_08960BE8's curve), and the gear byte follows the brake amount.
+        // from bits 4-5 of the word(game, frame.at(0x40u)) (evaluate_mirrored_curve's curve), and the gear byte follows the brake amount.
         Single target = static_cast<float>(steer_amount) * kTwelfthThousandth;
         const u32 high = word(game, frame.at(0x40u)) & 0x60u;
         if (high == 0x20u) {
-            target = Single(func_08960BE8(game, pointer_cast<Vector4>(&g_08CF2FCC), 0u, target.v));
+            target = Single(evaluate_mirrored_curve(game, pointer_cast<Vector4>(&g_08CF2FCC), 0u, target.v));
         } else if (high == 0x40u) {
-            target = Single(func_08960BE8(game, pointer_cast<Vector4>(&g_08CF2FBC), 0u, target.v));
+            target = Single(evaluate_mirrored_curve(game, pointer_cast<Vector4>(&g_08CF2FBC), 0u, target.v));
         } else if (high == 0u) {
-            target = Single(func_08960BE8(game, pointer_cast<Vector4>(&g_08CF2FDC), 0u, target.v));
+            target = Single(evaluate_mirrored_curve(game, pointer_cast<Vector4>(&g_08CF2FDC), 0u, target.v));
         }
         target += (1.0f - target) * single_at(game, kBlend);
         const Single current = Single(first_constants->throttle);
@@ -927,7 +927,7 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
     const u32 both_zero = static_cast<s32>(word(game, frame.at(0x48u))) == 0 && static_cast<s32>(word(game, frame.at(0x3Cu))) == 0 ? 1u : 0u;
     func_089525EC(game, car, word(game, frame.at(0x74u)), both_zero, word(game, frame.at(0x64u)));
     first_constants->f534 = first_constants->throttle;
-    func_08956758(game, car, first_constants->brake);
+    set_all_wheels_value(game, car, first_constants->brake);
 }
 
 } // namespace gt::game

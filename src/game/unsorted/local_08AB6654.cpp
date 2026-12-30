@@ -49,9 +49,9 @@ GT_FUNCTION(0x08AB6654u, hBinaryReader_register_members, Word, (Game &game, Ptr<
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, &g_08CF6F14, 0x08AB63ACu);
-    func_08B8A004(game, object, table_08CF6F24, 0x08AB621Cu);
-    func_08B87108(game, object, text_08CB40C4, 0x08AB6564u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x08AB63ACu);
+    register_value_member_with_pair(game, object, table_08CF6F24, 0x08AB621Cu);
+    register_native_method(game, object, text_08CB40C4, 0x08AB6564u);
     func_08C3BA48(game, object, text_08CB40D0, copy_constant(game, frame.at(0x58u), method_08C904A0));
     func_08C3B8AC(game, object, text_08CB40DC, copy_constant(game, frame.at(0x50u), method_08C90498));
     func_08C3B710(game, object, text_08CB40E8, copy_constant(game, frame.at(0x48u), method_08C90490));
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AB6654u, hBinaryReader_register_members, Word, (Game &game, Ptr<
     func_08C3AD68(game, object, text_08CB412C, copy_constant(game, frame.at(0x18u), method_08C90460));
     func_08C3ABCC(game, object, text_08CB4138, copy_constant(game, frame.at(0x10u), method_08C90458));
     func_08C3AA30(game, object, text_08CB4144, copy_constant(game, frame.at(8u), method_08C90450));
-    return func_08B878E8(game, object, text_08CB4154, 0x08AB6414u, 0x08AB6414u);
+    return register_attribute(game, object, text_08CB4154, 0x08AB6414u, 0x08AB6414u);
 }
 
 } // namespace gt::game

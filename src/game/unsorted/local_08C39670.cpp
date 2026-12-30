@@ -32,7 +32,7 @@ void build_record_object(Game &game, u32 self, u32 text, u32 from, u32 to, u32 v
     const u32 to1 = word(game, to + 4u);
     Symbol_from_text(game, &local, text);
     const u32 block = allocate_memory(game, 0x24u, 4u);
-    func_08A80214(game, block, address_of(local));
+    Class_08CD4120_construct(game, block, address_of(local));
     put(game, block, vtable);
     put(game, block + 0x18u, from1);
     put(game, block + 0x14u, from0);
@@ -41,17 +41,17 @@ void build_record_object(Game &game, u32 self, u32 text, u32 from, u32 to, u32 v
     Symbol_release(game, &local.f0);
     local_0 = block;
     func_08A5D414(game, &pointer.f0, address_of(local_0));
-    func_08A7C5C8(game, self, &pointer);
+    call_method_with_resolved_value(game, self, &pointer);
     gt_core_holder_destroy(game, &pointer.f0);
 }
 
 } // namespace
 
-GT_FUNCTION(0x08C39670u, func_08C39670, Void, (Game &game, Ptr<Object_08808D54> self, u32 text_08CB3F74, u32 from, u32 to)) {
+GT_FUNCTION(0x08C39670u, build_record_object_2, Void, (Game &game, Ptr<Object_08808D54> self, u32 text_08CB3F74, u32 from, u32 to)) {
     build_record_object(game, self, text_08CB3F74, from, to, methods_08CD5848);
 }
 
-GT_FUNCTION(0x08C3AC60u, func_08C3AC60, Void, (Game &game, Ptr<Object_08808D54> self, u32 text_08CB412C, u32 from, u32 to)) {
+GT_FUNCTION(0x08C3AC60u, build_record_object_3, Void, (Game &game, Ptr<Object_08808D54> self, u32 text_08CB412C, u32 from, u32 to)) {
     build_record_object(game, self, text_08CB412C, from, to, methods_08CD5D58);
 }
 

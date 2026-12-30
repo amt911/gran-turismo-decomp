@@ -22,7 +22,7 @@ using namespace structured;
 
 // Pool allocator wrapper: initialises the pool once, hands out 2 units (growing the pool when no node fits), puts them back,
 // then builds the 0x338-byte object at out+4 through 0x08B62344 / 0x08B301C(object, a1, a2). a0 = out, a1, a2 = constructor args.
-GT_FUNCTION(0x088B3834u, func_088B3834, Void, (Game &game, Ptr<Object_088984E4> out, u32 argument1, Ptr<Object_08865F04_2> argument2)) {
+GT_FUNCTION(0x088B3834u, Class_08CC30D0_construct_2, Void, (Game &game, Ptr<Object_088984E4> out, u32 argument1, Ptr<Object_08865F04_2> argument2)) {
     constexpr u32 kState = &g_08D75F5C;
     constexpr u32 kOnce = &g_08D75F50;
     constexpr u32 kSentinel = &g_08D75F68;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x088B3834u, func_088B3834, Void, (Game &game, Ptr<Object_088984E4> 
                     chunk_units = 2u;
                     chunk_bytes = 0x10u;
                 }
-                const Ptr<Object_088B3834_chunk> chunk = func_08B2B4D8(game, 0x10u, chunk_bytes);
+                const Ptr<Object_088B3834_chunk> chunk = allocate_aligned_with_retry(game, 0x10u, chunk_bytes);
                 if (chunk == 0u) {
                     taken = false;
                     break;
@@ -181,7 +181,7 @@ GT_FUNCTION(0x088B3834u, func_088B3834, Void, (Game &game, Ptr<Object_088984E4> 
 
 // If all required member pointers of self (+4..+0x30) are set, tail-calls the handler's virtual +0x24(handler, self + 4);
 // otherwise returns 0.0.
-GT_FUNCTION(0x088B51ACu, func_088B51AC, Float, (Game &game, Ptr<Object_088B4398> self)) {
+GT_FUNCTION(0x088B51ACu, Class_08CC31B8_get_member_value_if_complete, Float, (Game &game, Ptr<Object_088B4398> self)) {
     for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u, 0x18u, 0x1Cu, 0x20u, 0x28u, 0x2Cu, 0x30u}) {
         if (word(game, self + offset) == 0u) {
             return 0.0f;
@@ -194,7 +194,7 @@ GT_FUNCTION(0x088B51ACu, func_088B51AC, Float, (Game &game, Ptr<Object_088B4398>
 
 // If all required member pointers of self (+4..+0x30) are set, tail-calls the handler's virtual +0x2C(handler, self + 4, a1);
 // otherwise returns 0.0.
-GT_FUNCTION(0x088B52DCu, func_088B52DC, Float, (Game &game, Ptr<Object_088B4398> self, u32 argument1)) {
+GT_FUNCTION(0x088B52DCu, Class_08CC31B8_call_handler_if_loaded, Float, (Game &game, Ptr<Object_088B4398> self, u32 argument1)) {
     for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u, 0x18u, 0x1Cu, 0x20u, 0x28u, 0x2Cu, 0x30u}) {
         if (word(game, self + offset) == 0u) {
             return 0.0f;
@@ -209,14 +209,14 @@ GT_FUNCTION(0x088B52DCu, func_088B52DC, Float, (Game &game, Ptr<Object_088B4398>
 // sine/cosine pair, the 3x4 matrix at +0 and its translation at +0x30 are built, a copy at +0x40 is inverted in place
 // (translation negated, rotation transposed, the 1.0 at +0x4C), +0x80/+0x84 copy source +0x20/+0x24, +0x188 is zeroed, and
 // 0x088B6758(self, frame + 8) is called with the negated source +0x64/+0x68/+0x6C.
-GT_FUNCTION(0x088B73D0u, func_088B73D0, Void, (Game &game, Ptr<Object_088B6758> self, Ptr<Object_088B73D0_1> source)) {
+GT_FUNCTION(0x088B73D0u, set_up_transform_matrices, Void, (Game &game, Ptr<Object_088B6758> self, Ptr<Object_088B73D0_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(Vector3, local_8, 8u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x24u}, {16u, 0x20u}, {31u, 0x28u}});
 
-    func_08B498AC(game, address_of(local_0), &local_4, source->f10);
+    compute_sine_cosine(game, address_of(local_0), &local_4, source->f10);
     const float sine = local_0;
     const float cosine = local_4;
     self->f0 = -cosine;
@@ -262,7 +262,7 @@ GT_FUNCTION(0x088B73D0u, func_088B73D0, Void, (Game &game, Ptr<Object_088B6758> 
     local_8.x = -source->f64;
     local_8.y = -source->f68;
     local_8.z = -source->f6C;
-    func_088B6758(game, self, &local_8);
+    transform_vector_by_matrix(game, self, &local_8);
 }
 
 } // namespace gt::game

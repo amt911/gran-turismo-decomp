@@ -50,7 +50,7 @@ void path_property(Game &game, u32 self, u32 visitor, u32 setter) {
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     visit_string(game, address_of(local_8), frame.at(0xCu), visitor);
-    func_089ECF44(game, address_of(local_4), visitor, &local_8);
+    copy_string_2(game, address_of(local_4), visitor, &local_8);
     call_address(game, setter, {self, address_of(local_4)});
     release_string(game, local_4);
     release_string(game, local_8);

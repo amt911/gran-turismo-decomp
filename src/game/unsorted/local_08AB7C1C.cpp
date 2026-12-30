@@ -36,7 +36,7 @@ void store_unaligned(Runtime &rt, u32 address, u32 value) {
 } // namespace
 
 // Copies a 0x1484-byte record from a0 to a1.
-GT_FUNCTION(0x08AB7C1Cu, func_08AB7C1C, Word, (Game &game, Ptr<Object_08AB7C1C> from, Ptr<Object_08AB7C1C_1> to)) {
+GT_FUNCTION(0x08AB7C1Cu, copy_table_to_destination, Word, (Game &game, Ptr<Object_08AB7C1C> from, Ptr<Object_08AB7C1C_1> to)) {
     const bool unaligned = ((from | to) & 3u) != 0;
     u32 source = from;
     Ptr<Object_08AB7C1C_1> destination = to;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08AB7C1Cu, func_08AB7C1C, Word, (Game &game, Ptr<Object_08AB7C1C> 
 }
 
 // Copies a 0x1484-byte record from a1 to a0.
-GT_FUNCTION(0x08AB7CD4u, func_08AB7CD4, Word, (Game &game, Ptr<Object_08AB7CD4> to, Ptr<Object_08AB7CD4_1> from)) {
+GT_FUNCTION(0x08AB7CD4u, copy_table_from_source, Word, (Game &game, Ptr<Object_08AB7CD4> to, Ptr<Object_08AB7CD4_1> from)) {
     const bool unaligned = ((from | to) & 3u) != 0;
     Ptr<Object_08AB7CD4_1> source = from;
     u32 destination = to;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08AB7CD4u, func_08AB7CD4, Word, (Game &game, Ptr<Object_08AB7CD4> 
 }
 
 // Packs a direction into three signed bytes, the largest component scaled to 127.
-GT_FUNCTION(0x08AD12B4u, func_08AD12B4, Void, (Game &game, Ptr<Object_08AD12B4> out, Ptr<Vector3> vector)) {
+GT_FUNCTION(0x08AD12B4u, pack_direction_to_bytes, Void, (Game &game, Ptr<Object_08AD12B4> out, Ptr<Vector3> vector)) {
     const float x = vector->x, y = vector->y;
     const float ax = std::fabs(x), ay = std::fabs(y);
     GT_FRAME(0x30u);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08AD12B4u, func_08AD12B4, Void, (Game &game, Ptr<Object_08AD12B4> 
     local_0[0] = x;
     local_0[1] = y;
     local_0[2] = z;
-    func_08B4A5E8(game, &local_0[0], scale);
+    scale_vector3(game, &local_0[0], scale);
     const u32 first = truncate_word(local_0[0]);
     const u32 second = truncate_word(local_0[1]);
     out->f0 = static_cast<u8>(first);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08AD12B4u, func_08AD12B4, Void, (Game &game, Ptr<Object_08AD12B4> 
 }
 
 // Clamps two floats to a range, scales them to integers and passes them on.
-GT_FUNCTION(0x08AE0180u, func_08AE0180, Word, (Game &game, u32 owner, u32, u32, u32, u32, u32, u32, u32, float x, float y)) {
+GT_FUNCTION(0x08AE0180u, set_xy_from_floats, Word, (Game &game, u32 owner, u32, u32, u32, u32, u32, u32, u32, float x, float y)) {
     GT_FRAME(0x10u);
     float clamped_x = g_08CB6078;
     if (x < clamped_x) {
@@ -121,10 +121,10 @@ GT_FUNCTION(0x08AE0180u, func_08AE0180, Word, (Game &game, u32 owner, u32, u32, 
     const float scale = g_08CB6080;
     const u32 second = truncate_word(hot::psp_mul(clamped_y, scale));
     const u32 first = truncate_word(hot::psp_mul(clamped_x, scale));
-    return func_08AE006C(game, owner, first, second);
+    return set_clamped_xy(game, owner, first, second);
 }
 
-GT_FUNCTION(0x08AE1FC4u, func_08AE1FC4, Word, (Game &game, float x, float y)) {
+GT_FUNCTION(0x08AE1FC4u, set_value_pair_from_floats, Word, (Game &game, float x, float y)) {
     GT_FRAME(0x10u);
     float clamped_x = g_08CB6108;
     if (x < clamped_x) {
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08AE1FC4u, func_08AE1FC4, Word, (Game &game, float x, float y)) {
     const float scale = g_08CB6110;
     const u32 second = truncate_word(hot::psp_mul(clamped_y, scale));
     const u32 first = truncate_word(hot::psp_mul(clamped_x, scale));
-    return func_08AE1EE4(game, first, second);
+    return set_clamped_value_pair(game, first, second);
 }
 
 } // namespace gt::game

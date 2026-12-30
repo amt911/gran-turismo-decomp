@@ -46,18 +46,18 @@ GT_FUNCTION(0x08A2B6F4u, MSystemUtility_getAdHocInfo, Word, (Game &game, u32 sel
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u8, local_20, 0x20u);
     GT_LOCAL(u8, local_28, 0x28u);
-    const u32 found = func_08B32138(game, &g_08D69170, frame.at(0x1Cu));
+    const u32 found = get_adhoc_parameters(game, &g_08D69170, frame.at(0x1Cu));
     if (found == 0u) return found;
 
     GT_LOCAL(u32, key, 0x18u);
     func_08A6BA44(game, &key);
-    const u32 handle = func_08A6BBE8(game, &key, text_08CAC004);
+    const u32 handle = get_or_insert_value_by_text(game, &key, text_08CAC004);
 
     GT_LOCAL(u32, slot, 0x14u);
     adhoc_new_integer_object(game, address_of(slot), word(game, frame.at(0x1Cu)));
     assign_and_destroy(game, handle, address_of(slot));
 
-    const u32 second = func_08A6BBE8(game, &key, text_08CAC00C);
+    const u32 second = get_or_insert_value_by_text(game, &key, text_08CAC00C);
     GT_LOCAL(u32, first_slot, 0xCu);
     GT_LOCAL(u32, second_slot, 0x10u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&first_slot), &local_20, frame.at(0x01u));
@@ -66,8 +66,8 @@ GT_FUNCTION(0x08A2B6F4u, MSystemUtility_getAdHocInfo, Word, (Game &game, u32 sel
 
     release_string(game, first_slot);
 
-    const u32 third = func_08A6BBE8(game, &key, text_08CAC018);
-    func_08A950D0(game, address_of(local_8), &local_28, 6u, 0x10u);
+    const u32 third = get_or_insert_value_by_text(game, &key, text_08CAC018);
+    make_holder_from_source(game, address_of(local_8), &local_28, 6u, 0x10u);
     assign_and_destroy(game, third, address_of(local_8));
 
     GT_LOCAL(u32, fourth_slot, 4u);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A6EB58u, adhoc_init_26B010_chop, Void, (Game &game, u32 holder, 
     String_copy(game, pointer_cast<Object_08B88F44>(&text), &original);
 
     for (const u32 pattern : {data_08CB07C4.address, data_08CB07C8.address}) {
-        u32 position = func_08C008DC(game, &text, pattern, 0xFFFFFFFFu, 1u);
+        u32 position = find_last_substring(game, &text, pattern, 0xFFFFFFFFu, 1u);
         if (position == 0xFFFFFFFFu) continue;
         const u32 length = word(game, text.f0 - 0xCu);
         u32 remaining = length - position;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A6EB58u, adhoc_init_26B010_chop, Void, (Game &game, u32 holder, 
             remaining = report.v0;
             position = report.a1;
         }
-        func_08B8634C(game, pointer_cast<Object_08B8634C>(&text), position, remaining < 2u ? remaining : 1u, 0u);
+        mutate_string_gap(game, pointer_cast<Object_08B8634C>(&text), position, remaining < 2u ? remaining : 1u, 0u);
         if (past_end) break;
     }
 

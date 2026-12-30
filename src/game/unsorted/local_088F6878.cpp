@@ -27,7 +27,7 @@ inline float multiply_psp(float a, float b) {
 } // namespace
 
 // Three coefficients computed in double precision from a ratio of two squares and three scale constants.
-GT_FUNCTION(0x088F6878u, func_088F6878, Void, (Game &game, Ptr<Vector3> out, float numerator, float denominator, float scale)) {
+GT_FUNCTION(0x088F6878u, compute_exponential_coefficients, Void, (Game &game, Ptr<Vector3> out, float numerator, float denominator, float scale)) {
     GT_FRAME(0x30u);
     float first_constant = std::bit_cast<float>(0x46D8299Au);
     float third_constant = std::bit_cast<float>(0x46B54C33u);
@@ -40,21 +40,21 @@ GT_FUNCTION(0x088F6878u, func_088F6878, Void, (Game &game, Ptr<Vector3> out, flo
     const float divisor = multiply_psp(denominator, denominator);
     const float ratio = multiply_psp(multiply_psp(numerator, numerator) / divisor, 500.0f);
 
-    float value = func_08B67100(game, first_constant);
-    const u64 offset_first = func_08B70F28(game, value - 1.0f);
-    const u64 target_first = func_08B71720(game, 0x0FBB6800u, 0x43417B63u, static_cast<u32>(offset_first), static_cast<u32>(offset_first >> 32));
-    const float first = func_08B71EC8(game, static_cast<u32>(target_first), static_cast<u32>(target_first >> 32));
+    float value = compute_exponential_checked(game, first_constant);
+    const u64 offset_first = float_to_double(game, value - 1.0f);
+    const u64 target_first = divide_doubles(game, 0x0FBB6800u, 0x43417B63u, static_cast<u32>(offset_first), static_cast<u32>(offset_first >> 32));
+    const float first = double_to_float(game, static_cast<u32>(target_first), static_cast<u32>(target_first >> 32));
 
-    value = func_08B67100(game, second_constant);
-    const u64 offset_second = func_08B70F28(game, value - 1.0f);
-    const u64 target_second = func_08B71720(game, 0x37A41000u, 0x435022BEu, static_cast<u32>(offset_second), static_cast<u32>(offset_second >> 32));
-    const float second = func_08B71EC8(game, static_cast<u32>(target_second), static_cast<u32>(target_second >> 32));
+    value = compute_exponential_checked(game, second_constant);
+    const u64 offset_second = float_to_double(game, value - 1.0f);
+    const u64 target_second = divide_doubles(game, 0x37A41000u, 0x435022BEu, static_cast<u32>(offset_second), static_cast<u32>(offset_second >> 32));
+    const float second = double_to_float(game, static_cast<u32>(target_second), static_cast<u32>(target_second >> 32));
 
-    value = func_08B67100(game, third_constant);
+    value = compute_exponential_checked(game, third_constant);
     const float scaled_second = multiply_psp(ratio, second);
-    const u64 offset_third = func_08B70F28(game, value - 1.0f);
-    const u64 target_third = func_08B71720(game, 0x0D67B800u, 0x432D0551u, static_cast<u32>(offset_third), static_cast<u32>(offset_third >> 32));
-    const float third = func_08B71EC8(game, static_cast<u32>(target_third), static_cast<u32>(target_third >> 32));
+    const u64 offset_third = float_to_double(game, value - 1.0f);
+    const u64 target_third = divide_doubles(game, 0x0D67B800u, 0x432D0551u, static_cast<u32>(offset_third), static_cast<u32>(offset_third >> 32));
+    const float third = double_to_float(game, static_cast<u32>(target_third), static_cast<u32>(target_third >> 32));
 
     const float scaled_third = multiply_psp(ratio, third);
     const float scaled_first = multiply_psp(ratio, first);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x088F6878u, func_088F6878, Void, (Game &game, Ptr<Vector3> out, flo
 // With one argument, calls its virtual +0xD4, builds the target (0x08A94DA0) and applies it (virtual +0xE0) with the
 // argument's +0xDC(0) and +0xD8 values; with two arguments, stores the first's +0x3C at target + 0x20 and calls
 // 0x08A948A8(target, second's +0x3C). Missing objects report 0x08CB211C / 0x08CB2180.
-GT_FUNCTION(0x08A94DE0u, func_08A94DE0, Word, (Game &game, u32, u32 source, u32 count, Ptr<Object_08A94DE0_3> arguments)) {
+GT_FUNCTION(0x08A94DE0u, create_byte_data_from_arguments, Word, (Game &game, u32, u32 source, u32 count, Ptr<Object_08A94DE0_3> arguments)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A94DE0_slot_target_of, local_0, 0u);
     auto ask = [&](u32 object, u32 offset, bool with_zero) -> u32 {
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A94DE0u, func_08A94DE0, Word, (Game &game, u32, u32 source, u32 
     Ptr<Object_08A94DE0_target_v3>(target)->f20 = ask(arguments->f0, 0x3Cu, false);
     target = target_of(&slot);
     const u32 second = ask(arguments->f4, 0x3Cu, false);
-    func_08A948A8(game, target, second);
+    set_size(game, target, second);
     return gt_core_holder_destroy(game, &slot.f0);
 }
 

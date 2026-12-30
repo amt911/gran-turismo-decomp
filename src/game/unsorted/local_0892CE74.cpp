@@ -35,9 +35,9 @@ void scale_handling(Runtime &rt, u32 out, u32 buffer) {
 
 } // namespace
 
-// func_0892CE74(source, out, buffer): func_0892CE18's scaling (with the byte +0x17) and 17 more fields copied from the
+// scale_and_copy_fields(source, out, buffer): scale_two_fields_by_factors's scaling (with the byte +0x17) and 17 more fields copied from the
 // section and from source+0x129 / +0x12A.
-GT_FUNCTION(0x0892CE74u, func_0892CE74, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out, Ptr<Object_0892CE74_2> buffer)) {
+GT_FUNCTION(0x0892CE74u, scale_and_copy_fields, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out, Ptr<Object_0892CE74_2> buffer)) {
     out->f20 = signed_permille(static_cast<u32>(static_cast<s32>(static_cast<s16>(out->f20))) * buffer->f0);
     out->f24 = (static_cast<u32>((static_cast<s64>(signed_of(((out->f24 * buffer->f17)))) * signed_of(0x51EB851Fu)) >> 32) >> 5);
     out->f42 = buffer->fC;
@@ -49,10 +49,10 @@ GT_FUNCTION(0x0892CE74u, func_0892CE74, Void, (Game &game, Ptr<Object_0892C9F0> 
     for (u32 index = 0u; index < 5u; ++index) out->f4C[index] = buffer->f18[index];
 }
 
-// func_0892D32C(source, out, buffer): the limits scaled by the section's halfwords +4 / +6, the byte +9 to out+0x113,
+// scale_limits_and_add_bonuses(source, out, buffer): the limits scaled by the section's halfwords +4 / +6, the byte +9 to out+0x113,
 // its bytes +0x10 / +0x11 added to out+0xBD / +0xBE, and six bytes of source+0x12B.. to out+0x116..+0x11B (in the order
 // 0x118, 0x116, 0x11A, 0x119, 0x117, 0x11B).
-GT_FUNCTION(0x0892D32Cu, func_0892D32C, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out, Ptr<Object_0892D32C_2> buffer)) {
+GT_FUNCTION(0x0892D32Cu, scale_limits_and_add_bonuses, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out, Ptr<Object_0892D32C_2> buffer)) {
     const u32 bonus_a = out->fBD;
     const u32 bonus_b = out->fBE;
     scale_limits(game, out, buffer, 4u);
@@ -63,13 +63,13 @@ GT_FUNCTION(0x0892D32Cu, func_0892D32C, Void, (Game &game, Ptr<Object_0892C9F0> 
     for (u32 index = 0u; index < 6u; ++index) put8(game, out + kTargets[index], u8_at(game, source + 0x12Bu + index));
 }
 
-// func_0892D47C(source, out, buffer): func_0892D3E0's scaling, then the section's byte +7 to out+0x161.
-GT_FUNCTION(0x0892D47Cu, func_0892D47C, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> object, Ptr<Object_0892D47C_2> section)) {
+// scale_handling_and_set_byte(source, out, buffer): scale_handling_by_percent's scaling, then the section's byte +7 to out+0x161.
+GT_FUNCTION(0x0892D47Cu, scale_handling_and_set_byte, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> object, Ptr<Object_0892D47C_2> section)) {
     scale_handling(game, object, section);
     object->f161 = section->f7;
 }
 
-GT_FUNCTION(0x0892D5ECu, func_0892D5EC, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> destination, u32 buffer)) {
+GT_FUNCTION(0x0892D5ECu, scale_limits_2, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> destination, u32 buffer)) {
     scale_limits(game, destination, buffer, 0u);
 }
 

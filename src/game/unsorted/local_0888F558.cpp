@@ -29,7 +29,7 @@ u32 big_endian(u32 value) {
 // Builds a big-endian "RLPY"-tagged data block (header, tables and per-entry records) in the buffer stream {buffer, end} points to.
 // The other arguments are source objects, the car count and the selected car (negative: four slots), plus one stack byte.
 // The stack slots are the original's: callees may write them, so every value kept there is read back from there.
-GT_FUNCTION(0x0888F558u, func_0888F558, Void, (Game &game, u32 stream_in, Ptr<Object_08865F04_2> source_in, u32 replay_in, Ptr<Object_08865F04_2> sizer_in,
+GT_FUNCTION(0x0888F558u, write_replay_data, Void, (Game &game, u32 stream_in, Ptr<Object_08865F04_2> source_in, u32 replay_in, Ptr<Object_08865F04_2> sizer_in,
                                               u32 buffer_owner_in, u32 holder_in, u32 count_in, u32 selected_in)) {
     Frame frame(game, 0xA0u);
     const auto get = [&](u32 offset) { return word(game, frame.at(offset)); };
@@ -46,7 +46,7 @@ GT_FUNCTION(0x0888F558u, func_0888F558, Void, (Game &game, u32 stream_in, Ptr<Ob
 
     const u32 stack_byte = u8_at(game, frame.at(0xA0u));
     set(0x40u, func_088DA160(game, source_in));
-    set(0x3Cu, func_088DAAA4(game, get(0x48u)));
+    set(0x3Cu, count_unmasked_cars(game, get(0x48u)));
     {
         const s32 selected = s32_at(game, frame.at(0x60u));
         set(0x0u, get(0x40u));
@@ -56,7 +56,7 @@ GT_FUNCTION(0x0888F558u, func_0888F558, Void, (Game &game, u32 stream_in, Ptr<Ob
         }
     }
     const u32 base_size = func_088D4800(game);
-    set(0x38u, func_0888F390(game));
+    set(0x38u, get_total_size(game));
     const u32 size_34 = func_08894020(game);
     {
         const u32 holder = get(0x58u);
@@ -65,11 +65,11 @@ GT_FUNCTION(0x0888F558u, func_0888F558, Void, (Game &game, u32 stream_in, Ptr<Ob
     }
     set(0x2Cu, func_088A1978(game));
     set(0x28u, func_088A6C78(game));
-    set(0x24u, func_088A1954(game));
+    set(0x24u, get_size_aligned_to_sixteen(game));
     const u32 extra_size = func_088D06A4(game);
-    const u32 table_size = func_08898874(game);
+    const u32 table_size = compute_aligned_total_size(game);
     const u32 record_size = func_088975C8(game);
-    const u32 size_20 = func_08898230(game);
+    const u32 size_20 = get_aligned_size(game);
     u32 result;
     {
         const u32 holder = get(0x58u);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x0888F558u, func_0888F558, Void, (Game &game, u32 stream_in, Ptr<Ob
         const Ptr<Object_08865F04_2> source = get(0x48u);
         const u32 count = get(0x5Cu);
         set(0x20u, size_20);
-        result = func_0888F3E8(game, stream, source, holder, count);
+        result = compute_required_buffer_size(game, stream, source, holder, count);
     }
 
     // Header.
@@ -189,22 +189,22 @@ GT_FUNCTION(0x0888F558u, func_0888F558, Void, (Game &game, u32 stream_in, Ptr<Ob
         const u32 second = trailer + (cars << 5u);
         set(0x10u, second);
         set(0x14u, trailer);
-        name_size = func_088D53FC(game, address_of(object->f4), second + 0x20u);
+        name_size = write_front_part_to_buffer(game, address_of(object->f4), second + 0x20u);
     }
-    const u32 sized = func_088D9FFC(game, get(0x48u), name_size);
-    func_088DA064(game, get(0x48u), sized);
+    const u32 sized = pack_record_and_advance(game, get(0x48u), name_size);
+    call_member_virtual_with_argument(game, get(0x48u), sized);
     {
         const u32 size_38 = get(0x38u);
-        result = func_088941A0(game, get(0x54u), size_38 + name_size);
+        result = write_block_to_buffer(game, get(0x54u), size_38 + name_size);
     }
-    result = func_08893DD0(game, get(0x58u), result);
-    result = func_088A1980(game, get(0x4Cu), address_of(Ptr<Object_08893DD0_result>(result)->f0));
+    result = write_array_to_buffer(game, get(0x58u), result);
+    result = fill_with_filler_bytes(game, get(0x4Cu), address_of(Ptr<Object_08893DD0_result>(result)->f0));
     u32 data;
     {
         const Ptr<Object_08865F04_2> sizer = get(0x50u);
         const u32 cars = get(0x40u);
         set(0xCu, result);
-        data = func_08898D30(game, sizer, fixed_size + result, cars);
+        data = save_selection_to_buffer(game, sizer, fixed_size + result, cars);
     }
 
     // One selected car (index >= 0) or four slots.
@@ -225,7 +225,7 @@ GT_FUNCTION(0x0888F558u, func_0888F558, Void, (Game &game, u32 stream_in, Ptr<Ob
     }
     if (any) {
         while (true) {
-            const Ptr<Object_0888F558_found> found = func_088DCD90(game, get(0x48u), car);
+            const Ptr<Object_0888F558_found> found = get_entry_vehicle_2(game, get(0x48u), car);
             if (found != 0u) {
                 const Ptr<Object_0888F558_record> record = get(0x18u);
                 const u32 start = get(0xCu);
@@ -236,9 +236,9 @@ GT_FUNCTION(0x0888F558u, func_0888F558, Void, (Game &game, u32 stream_in, Ptr<Ob
                 Ptr<Object_088A220C_2> written = func_088A6F74(game, address_of(found->f8), start_again);
                 record->f8 = big_endian(written - out);
                 u32 parts = 0u;
-                written = func_088A220C(game, get(0x4Cu), car, written);
+                written = snapshot_car_state_and_advance(game, get(0x4Cu), car, written);
                 record->fC = big_endian(written - out);
-                set(0xCu, func_088DF1F4(game, get(0x48u), car, written));
+                set(0xCu, copy_entry_data_to_buffer(game, get(0x48u), car, written));
                 record->f14 = big_endian(entry - out);
                 set(0x4u, 0u);
                 set(0x18u, record + 0x20u);
@@ -251,7 +251,7 @@ GT_FUNCTION(0x0888F558u, func_0888F558, Void, (Game &game, u32 stream_in, Ptr<Ob
                     ++slot;
                     if (item != 0u) {
                         Ptr<Object_0888F558_entry>(entry)->f0 = position;
-                        const u32 stop = func_088975D0(game, address_of(item->f20), data);
+                        const u32 stop = copy_record_out(game, address_of(item->f20), data);
                         Ptr<Object_0888F558_entry>(entry)->f4 = big_endian(stop - out);
                         const u32 zero = get(0x4u);
                         ++parts;

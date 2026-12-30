@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B62884u, ClassTypeInfo_do_upcast_result, Word, (Game &game, Ptr<
 
 // object = a0. The item [0x08B5C2B0(0x08D721D4) * 4 + object[0][1]] of the array (object[0] is a descriptor whose word 1 points
 // to the table). v0 = that item.
-GT_FUNCTION(0x08B64C80u, func_08B64C80, Word, (Game &game, Ptr<Object_08B64C80> object)) {
+GT_FUNCTION(0x08B64C80u, get_entry_for_locale_id, Word, (Game &game, Ptr<Object_08B64C80> object)) {
     GT_FRAME(0x10u);
     const u32 index = LocaleId_index_of(game, &g_08D721D4);
     const Ptr<Object_08B64C80_descriptor> descriptor = object->f0;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B64F08u, Ctype_destroy_and_free, Void, (Game &game, Ptr<Object_0
 }
 
 // Calls 0x08B60804(0x08D72B98, 1) and returns its result plus 4.
-GT_FUNCTION(0x08B655C4u, func_08B655C4, Word, (Game &game)) {
+GT_FUNCTION(0x08B655C4u, reserve_next_index, Word, (Game &game)) {
     GT_FRAME(0x10u);
     return exchange_and_add(game, &g_08D72B98, 1u) + 4u;
 }

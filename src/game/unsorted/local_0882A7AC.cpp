@@ -141,28 +141,28 @@ GT_FUNCTION(0x0882BF00u, MOrganizer_setCrowdDebugFlag, Void, (Game &game, u32, u
 
 // Ratio of a0's +0x120 and the scale at +0x134 for the float argument f12 (added to the stored value), through 0x08B664A0; the
 // result goes through store_clamped_field.
-GT_FUNCTION(0x0899D174u, func_0899D174, Word, (Game &game, Ptr<Object_0899D174> self, float offset)) {
+GT_FUNCTION(0x0899D174u, increase_value_snapped, Word, (Game &game, Ptr<Object_0899D174> self, float offset)) {
     GT_FRAME(0x20u);
     const float base = self->f120;
     const float divisor = self->f134;
     const float ratio = (base + offset) / divisor;
-    const float answer = func_08B664A0(game, ratio);
+    const float answer = round_float(game, ratio);
     const float value = hot::psp_mul(divisor, answer);
     return store_clamped_field(game, self, base, value);
 }
 
 // As 0899D174 with the argument subtracted: f12 = (+0x120 - f12) / (+0x134), through 0x08B664A0 and store_clamped_field.
-GT_FUNCTION(0x0899D214u, func_0899D214, Word, (Game &game, Ptr<Object_0899D214> self, float offset)) {
+GT_FUNCTION(0x0899D214u, decrease_value_snapped, Word, (Game &game, Ptr<Object_0899D214> self, float offset)) {
     GT_FRAME(0x20u);
     const float base = self->f120;
     const float divisor = self->f134;
     const float ratio = (base - offset) / divisor;
-    const float answer = func_08B664A0(game, ratio);
+    const float answer = round_float(game, ratio);
     const float value = hot::psp_mul(divisor, answer);
     return store_clamped_field(game, self, base, value);
 }
 
-GT_FUNCTION(0x08B785BCu, func_08B785BC, Word, (Game &game, Ptr<u32> error_out, Ptr<Object_08B77F84_2> text, Ptr<u32> flags_out)) {
+GT_FUNCTION(0x08B785BCu, parse_open_mode, Word, (Game &game, Ptr<u32> error_out, Ptr<Object_08B77F84_2> text, Ptr<u32> flags_out)) {
     u32 result = 0u;
     u32 access = 0u;
     u32 base = 0u;
@@ -201,16 +201,16 @@ GT_FUNCTION(0x08BAEE1Cu, func_08BAEE1C, Word, (Game &game, Ptr<Object_0896BF44> 
     return lower_bound_string(game, tree, key_ref);
 }
 
-GT_FUNCTION(0x08C039F0u, func_08C039F0, Word, (Game &game, u32 self, Ptr<Object_08C039F0_1> bound, u32 base)) {
+GT_FUNCTION(0x08C039F0u, Class_08CCF3F8_call_bound_member_pair, Word, (Game &game, u32 self, Ptr<Object_08C039F0_1> bound, u32 base)) {
     return call_bound_pair(game, self, bound, base);
 }
 
-// func_08C039F0 with other constants:
-GT_FUNCTION(0x08C08B34u, func_08C08B34, Word, (Game &game, u32 self, Ptr<Object_08C039F0_1> bound, u32 base)) {
+// Class_08CCF3F8_call_bound_member_pair with other constants:
+GT_FUNCTION(0x08C08B34u, Class_08CCF820_call_bound_member_pair, Word, (Game &game, u32 self, Ptr<Object_08C039F0_1> bound, u32 base)) {
     return call_bound_pair(game, self, bound, base);
 }
 
-GT_FUNCTION(0x08C1568Cu, func_08C1568C, Word, (Game &game, u32 self, Ptr<Object_08C039F0_1> bound, u32 base)) {
+GT_FUNCTION(0x08C1568Cu, Class_08CD0308_call_bound_method_pair, Word, (Game &game, u32 self, Ptr<Object_08C039F0_1> bound, u32 base)) {
     return call_bound_pair(game, self, bound, base);
 }
 
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08C1BAF8u, func_08C1BAF8, Word, (Game &game, Ptr<Object_0896BF44> 
     return lower_bound_string(game, tree, key_ref);
 }
 
-GT_FUNCTION(0x08C29E44u, func_08C29E44, Word, (Game &game, u32 self, Ptr<Object_08C039F0_1> bound, u32 base)) {
+GT_FUNCTION(0x08C29E44u, Class_08CD4228_call_bound_pair, Word, (Game &game, u32 self, Ptr<Object_08C039F0_1> bound, u32 base)) {
     return call_bound_pair(game, self, bound, base);
 }
 

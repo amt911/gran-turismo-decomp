@@ -23,7 +23,7 @@ using namespace structured;
 
 // (a0 = self, a1 = stream): reads a text (string) from the stream through its virtual +8 (vtable = *stream), drops the
 // temporary text, and stores at self + 0x70 the float 1.0f when the text word at frame+4 is zero, else 0.0f.
-GT_FUNCTION(0x0898564Cu, func_0898564C, Word, (Game &game, Ptr<Object_0898564C> self, u32 stream)) {
+GT_FUNCTION(0x0898564Cu, read_inverted_flag_property, Word, (Game &game, Ptr<Object_0898564C> self, u32 stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     const u32 text_object = frame.at(8u);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x0898564Cu, func_0898564C, Word, (Game &game, Ptr<Object_0898564C> 
 // Sets the object (a1) up from the settings (a0), the source (a2, width/height at +0x18/+0x1C) and an extra argument (a3):
 // computes the rectangle in the frame, calls the virtual +0x110, copies flags, positions and the source pointer, then
 // runs 0x089A932C, 0x089A8C24 and the virtual +0x114. Returns the last callee's v0.
-GT_FUNCTION(0x089E02C4u, func_089E02C4, Void, (Game &game, Ptr<Object_089BE884> settings, Ptr<Object_08809BB0_1> object, Ptr<Object_089E02C4_2> source, u32 extra)) {
+GT_FUNCTION(0x089E02C4u, draw_image, Void, (Game &game, Ptr<Object_089BE884> settings, Ptr<Object_08809BB0_1> object, Ptr<Object_089E02C4_2> source, u32 extra)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Vector4, local_0, 0u);
     GT_LOCAL(Vector4, local_10, 0x10u);
@@ -80,8 +80,8 @@ GT_FUNCTION(0x089E02C4u, func_089E02C4, Void, (Game &game, Ptr<Object_089BE884> 
     object->f170 = settings->f1E0;
     object->f11C = source;
     object->f174 = settings->f1E4;
-    func_089A932C(game, object, &local_0, &local_10);
-    func_089A8C24(game, object);
+    draw_rectangles_in_columns(game, object, &local_0, &local_10);
+    clear_state_fields(game, object);
     call_virtual(game, object, 0x114u, {object});
 }
 

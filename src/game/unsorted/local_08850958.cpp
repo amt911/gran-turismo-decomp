@@ -39,7 +39,7 @@ GT_FUNCTION(0x08850958u, adhoc_init_04B808_getGearRatioTuningRange, Word, (Game 
     }
     const u32 lows = frame.at(0x30u);
     const u32 highs = frame.at(0x48u);
-    func_08949730(game, count, shorts, lows, highs);
+    compute_gear_ratio_tuning_range(game, count, shorts, lows, highs);
 
     GT_LOCAL(u32, low_array, 0xCu);
     GT_LOCAL(u32, high_array, 0x10u);

@@ -65,7 +65,7 @@ static u32 record_address_079(Game &game, u32 object, u32 offset) {
 
 // Brings the list at owner+0x20 to `count` items (second argument): a longer list loses its tail through 0x08B85798, a
 // shorter one gets the missing ones from 0x08B85F30. The scratch value built by 0x08A76AA0 is destroyed afterwards.
-GT_FUNCTION(0x089F1550u, func_089F1550, Void, (Game &game, Ptr<Object_089F1550> owner, u32 count)) {
+GT_FUNCTION(0x089F1550u, resize_holder_list, Void, (Game &game, Ptr<Object_089F1550> owner, u32 count)) {
     const Ptr<Object_089F1550_list> list = address_of(owner->f20);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 0u);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x089F1550u, func_089F1550, Void, (Game &game, Ptr<Object_089F1550> 
     const Ptr<u32> end = list->f4;
     const u32 size = static_cast<u32>(signed_of(end - first) >> 2);
     if (count < size) {
-        func_08B85798(game, pointer_cast<Object_089E8408_current>(list), first + count * 4u, end);
+        erase_holder_range(game, pointer_cast<Object_089E8408_current>(list), first + count * 4u, end);
     } else {
         func_08B85F30(game, pointer_cast<Object_089E8408_current>(list), end, count - size, &scratch);
     }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x089F1550u, func_089F1550, Void, (Game &game, Ptr<Object_089F1550> 
 
 // Builds eight position / texture-coordinate pairs from the two coordinate tables (scaled by the floats at size+0x18/+0x1C)
 // and passes them to the sink's virtual +0x10C. Model kind 1 has no colours; kind 4 blends its four corner colours.
-GT_FUNCTION(0x089F2028u, func_089F2028, Void, (Game &game, Ptr<Object_089E1C90> model, Ptr<Object_08809BB0_1> sink, Ptr<Object_089F2028_2> size, Ptr<float> table_a, Ptr<float> table_b)) {
+GT_FUNCTION(0x089F2028u, draw_textured_vertices, Void, (Game &game, Ptr<Object_089E1C90> model, Ptr<Object_08809BB0_1> sink, Ptr<Object_089F2028_2> size, Ptr<float> table_a, Ptr<float> table_b)) {
     constexpr u32 kLabelAddress = &g_08C8CC14;
     GT_FRAME(0x160u);
     const u32 blended = frame.at(0u);
@@ -170,18 +170,18 @@ GT_FUNCTION(0x089F4360u, mFrameImageFace_register_members, Word, (Game &game, Pt
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
 
-    u32 result = func_08B8850C(game, object, &g_08CF6F14, 0x089F3C90u);
+    u32 result = register_method_by_symbol(game, object, &g_08CF6F14, 0x089F3C90u);
     static constexpr u32 kHandlers[][2] = {
         {text_08CA81D8, 0x089F2A10u}, {text_08CA81E8, 0x089F2A98u}, {text_08CA81F8, 0x089F2B20u}, {text_08CA8208, 0x089F2BA8u},
         {text_08CA8218, 0x089F2C30u}, {text_08CA8228, 0x089F2CB8u}, {text_08CA8238, 0x089F2D40u}, {text_08CA8248, 0x089F2558u},
     };
-    for (const auto &handler : kHandlers) result = func_08B87108(game, object, handler[0], handler[1]);
+    for (const auto &handler : kHandlers) result = register_native_method(game, object, handler[0], handler[1]);
     return result;
 }
 
 // When the mode (third argument) is 2: builds a target and two values from `source` (fourth argument), stores the first
 // value at target+0x1C and a new reference to the second at target+0x20.
-GT_FUNCTION(0x089F5660u, func_089F5660, Word, (Game &game, u32, u32 second, u32 mode, Ptr<Object_089F5660_3> source)) {
+GT_FUNCTION(0x089F5660u, set_event_context_and_widget, Word, (Game &game, u32, u32 second, u32 mode, Ptr<Object_089F5660_3> source)) {
     GT_FRAME(0x30u);
     if (mode != 2u) return 2u;
     GT_LOCAL(u32, target_holder, 0u);
@@ -216,7 +216,7 @@ GT_FUNCTION(0x089F5660u, func_089F5660, Word, (Game &game, u32, u32 second, u32 
 }
 
 // Stores the item at self+0x78 and, when it is an instance of the class 0x08A06E14 names for self, also at self+0x9C.
-GT_FUNCTION(0x089F6218u, func_089F6218, Void, (Game &game, Ptr<mFadeActor> self, Ptr<Object_08808D54> item)) {
+GT_FUNCTION(0x089F6218u, set_item, Void, (Game &game, Ptr<mFadeActor> self, Ptr<Object_08808D54> item)) {
     GT_FRAME(0x10u);
     self->f78 = item;
     const u32 type = mColorFace_the_class(game);
@@ -242,8 +242,8 @@ GT_FUNCTION(0x089F7298u, mFadeActor_register_members, Word, (Game &game, Ptr<Obj
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
 
-    func_08B8850C(game, object, &g_08CF6F14, 0x089F6EA0u);
-    u32 result = func_08B8A004(game, object, table_08CF6F24, 0x089F6C34u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x089F6EA0u);
+    u32 result = register_value_member_with_pair(game, object, table_08CF6F24, 0x089F6C34u);
 
     struct Accessors {
         u32 getter;
@@ -296,12 +296,12 @@ GT_FUNCTION(0x089F7298u, mFadeActor_register_members, Word, (Game &game, Ptr<Obj
 }
 
 // Address of byte 0x30 of the object's current 64-byte record.
-GT_FUNCTION(0x089F7CB4u, func_089F7CB4, Word, (Game &game, Ptr<mFaceColorInterpolator> object)) {
+GT_FUNCTION(0x089F7CB4u, get_record_fourth_quarter, Word, (Game &game, Ptr<mFaceColorInterpolator> object)) {
     return record_address_079(game, object, 0x30u);
 }
 
 // Address of byte 0x20 of the object's current 64-byte record.
-GT_FUNCTION(0x089F7EFCu, func_089F7EFC, Word, (Game &game, Ptr<mFaceColorInterpolator> object)) {
+GT_FUNCTION(0x089F7EFCu, get_record_third_quarter, Word, (Game &game, Ptr<mFaceColorInterpolator> object)) {
     return record_address_079(game, object, 0x20u);
 }
 
@@ -318,24 +318,24 @@ GT_FUNCTION(0x089F83A8u, mFaceColorInterpolator_start_value, Void, (Game &game, 
         const u32 item_holder = frame.at(0xCu);
         func_089FA280(game, item_holder, item);
         GT_LOCAL(u32, value_holder, 8u);
-        func_08C0C384(game, address_of(value_holder), item_holder);
+        build_color_array_from_copy(game, address_of(value_holder), item_holder);
         const u32 value = value_holder;
         if (list != address_of(value_holder)) gt_core_holder_reset(game, list, value);
         gt_core_holder_destroy(game, &value_holder);
-        func_089F9B74(game, item_holder);
+        destroy_range_and_free(game, item_holder);
         gt_core_holder_destroy(game, &owner_holder.f0);
         return;
     }
     if (mode != 1u) return;
     GT_LOCAL(Object_089F7BD4_1, point_holder, 0x1Cu);
-    func_08C0C3C4(game, pointer_cast<Object_089F9D80>(&point_holder), point);
+    construct_from_color(game, pointer_cast<Object_089F9D80>(&point_holder), point);
     GT_LOCAL(Object_089F7E5C, owner_holder, 0u);
     mFaceColorInterpolator_holder_from(game, &owner_holder, object);
     const Ptr<Object_089F7BD4> owner = owner_holder.f0;
     if (owner == 0u) gt_core_null_object_check(game);
-    func_089F7BD4(game, owner, &point_holder);
+    set_all_start_values_2(game, owner, &point_holder);
     gt_core_holder_destroy(game, &owner_holder.f0);
-    func_089F9B74(game, pointer_cast<Object_089F9B34>(&point_holder));
+    destroy_range_and_free(game, pointer_cast<Object_089F9B34>(&point_holder));
 }
 
 } // namespace gt::game

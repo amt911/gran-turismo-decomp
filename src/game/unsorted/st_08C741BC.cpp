@@ -46,7 +46,7 @@ GT_FUNCTION(0x08C75D90u, func_08C75D90, Word, (Game &game, Ptr<Object_08C75D90> 
         if (!grow) grow = signed_of(word(game, block - 4u)) > 0;
         u32 base = used;
         if (grow) {
-            func_08C75840(game, pointer_cast<Object_08C75840>(string), needed);
+            reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(string), needed);
             text = other->f0;
             block = string->f0;
             base = string_length_212(game, block);

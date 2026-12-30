@@ -26,24 +26,24 @@ using namespace structured;
 
 // Object (argument 0), pointer to a name word (argument 1): answers 1 when the object at +0x150 accepts the name. Otherwise a holder is
 // looked up through 0x089C9C34 and 0x089C677C answers for it.
-GT_FUNCTION(0x089A32C4u, func_089A32C4, Word, (Game &game, Ptr<Object_0880BEB0_1> self, Ptr<Object_089A32C4_1> name)) {
+GT_FUNCTION(0x089A32C4u, has_key_locally_or_shared, Word, (Game &game, Ptr<Object_0880BEB0_1> self, Ptr<Object_089A32C4_1> name)) {
     GT_FRAME(0x20u);
     const u32 object = self->f150;
-    if (object != 0u && func_089F0B0C(game, object, name->f0) != 0u) {
+    if (object != 0u && contains_key(game, object, name->f0) != 0u) {
         return 1u;
     }
     GT_LOCAL(u32, holder, 0u);
     func_089C9C34(game, address_of(holder));
     const Ptr<Object_089C677C> found = holder;
     if (found == 0u) gt_core_null_object_check(game);
-    const u32 answer = func_089C677C(game, found, name);
+    const u32 answer = has_key_in_entries(game, found, name);
     gt_core_holder_destroy(game, &holder);
     return answer;
 }
 
 // Argument 1 goes to 0x089A354C, argument 2 is a count, argument 3 a pair of objects: with a count of 2 or more, the float each object
 // returns from virtual +0x54 is passed (by address) to 0x0896A9C4 together with two zeroed words.
-GT_FUNCTION(0x089A361Cu, func_089A361C, Void, (Game &game, u32, Ptr<Object_0880B184_2> source, s32 count, Ptr<Object_089A361C_3> pair)) {
+GT_FUNCTION(0x089A361Cu, set_size_from_arguments, Void, (Game &game, u32, Ptr<Object_0880B184_2> source, s32 count, Ptr<Object_089A361C_3> pair)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
@@ -64,13 +64,13 @@ GT_FUNCTION(0x089A361Cu, func_089A361C, Void, (Game &game, u32, Ptr<Object_0880B
     local_4 = second_value;
     bits(local_10) = 0u;
     bits(local_C) = 0u;
-    func_0896A9C4(game, object, &local_10, &local_C, &local_8, &local_4);
+    set_bounds_2(game, object, &local_10, &local_C, &local_8, &local_4);
     gt_core_holder_destroy(game, &holder);
 }
 
 // Object (argument 0), result holder (argument 1), key (argument 2): looks the key up in the map at +0x154. When the entry holds a live
 // value, stores what 0x089FE2E0 makes of it in the holder and answers 1, else 0.
-GT_FUNCTION(0x089A41A8u, func_089A41A8, Word, (Game &game, Ptr<Object_089A41A8> self, Ptr<u32> result, Ptr<u32> key)) {
+GT_FUNCTION(0x089A41A8u, get_converted_value_by_key, Word, (Game &game, Ptr<Object_089A41A8> self, Ptr<u32> result, Ptr<u32> key)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089A41A8_entry> entry = func_08BF6204(game, address_of(self->f154), key);
     if (entry == self + 0x158u) {
@@ -90,14 +90,14 @@ GT_FUNCTION(0x089A41A8u, func_089A41A8, Word, (Game &game, Ptr<Object_089A41A8> 
 }
 
 // Object (argument 0): answers whether 0x08BF63A8 on the container at +0x16C returns something other than the address at +0x170.
-GT_FUNCTION(0x089A4250u, func_089A4250, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> key)) {
+GT_FUNCTION(0x089A4250u, has_key_2, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> key)) {
     GT_FRAME(0x10u);
     const u32 found = func_08BF63A8(game, address_of(self->f16C), key);
     return found != self + 0x170u ? 1u : 0u;
 }
 
 // Object (argument 0): empties the tree at +0x154: 0x08BF738C takes its root, then the header links point back at itself.
-GT_FUNCTION(0x089A5314u, func_089A5314, Void, (Game &game, Ptr<Object_08968668> self)) {
+GT_FUNCTION(0x089A5314u, clear_tree_2, Void, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BF738C> tree = self + 0x154u;
     const u32 header = self + 0x158u;
@@ -109,11 +109,11 @@ GT_FUNCTION(0x089A5314u, func_089A5314, Void, (Game &game, Ptr<Object_08968668> 
 }
 
 // Object (argument 0), a value (argument 1): when 0x089A717C accepts them, calls 0x089A7C80 and then waits while 0x089A6EA4 answers 2.
-GT_FUNCTION(0x089A7E14u, func_089A7E14, Void, (Game &game, Ptr<mRootTransition> object, Ptr<Object_08809BB0_1> value)) {
+GT_FUNCTION(0x089A7E14u, run_and_wait_while_busy, Void, (Game &game, Ptr<mRootTransition> object, Ptr<Object_08809BB0_1> value)) {
     GT_FRAME(0x10u);
-    if (func_089A717C(game, object) == 0u) return;
-    func_089A7C80(game, object, value);
-    while (func_089A6EA4(game, object) == 2u) {
+    if (get_held_object(game, object) == 0u) return;
+    run_object_with_strings_2(game, object, value);
+    while (get_first_state(game, object) == 2u) {
         func_08B1A844(game);
         func_089C4558(game, 1u);
     }
@@ -121,7 +121,7 @@ GT_FUNCTION(0x089A7E14u, func_089A7E14, Void, (Game &game, Ptr<mRootTransition> 
 
 // Object (argument 0): once 0x089A8EA8 agrees, with no current element (+0x5C < 0) runs virtual +0x140; with an element whose floats +8
 // and +0xC are both positive, runs virtual +0x13C and then virtual +0x144 with the element.
-GT_FUNCTION(0x089A8F34u, func_089A8F34, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089A8F34u, refresh_top_item, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     u32 result = 0u;
     bool has_element = false;
     {
@@ -177,7 +177,7 @@ GT_FUNCTION(0x089AC020u, MRenderContext_appendRootTransition, Word, (Game &game,
     mRootTransition_holder_from(game, &input.f0, extra);
     const Ptr<Object_08809BB0_1> object = target;
     if (object == 0u) gt_core_null_object_check(game);
-    func_089ABDCC(game, object, &input);
+    set_transition_held_object(game, object, &input);
     gt_core_holder_destroy(game, &input.f0);
     return gt_core_holder_destroy(game, &target);
 }

@@ -28,7 +28,7 @@ static u32 construct_and_init_623(Game &game, u32 object, u32 value, u32 a2, u32
         for (u32 offset = 4u; offset <= 0x20u; offset += 4u) put(game, object + offset, 0u);
         render::reset_picture(game, object + 0x2Cu);
     }
-    return func_08AFACCC(game, object, first, second, third, fourth, fifth);
+    return create_picture(game, object, first, second, third, fourth, fifth);
 }
 
 // The body of 0x08AFD0EC and 0x08AFD2A4, which are the same code.
@@ -46,23 +46,23 @@ static u32 set_transform_623(Game &game, u32 object, u32 value, u32 a2, u32 a3, 
         const bool identity = x == 0.0f && y == 0.0f && scale_x == 1.0f && scale_y == 1.0f && factor_x == 1.0f && factor_y == 1.0f;
         const u32 flag = identity ? 0u : 1u;
         put8(game, object, flag);
-        func_08AFCE94(game, object + 4u, flag != 0u ? first : 0u);
+        set_source(game, object + 4u, flag != 0u ? first : 0u);
         u32 enabled = u8_at(game, object);
-        func_08AFCE94(game, object + 0x20u, enabled != 0u ? second : 0u);
+        set_source(game, object + 0x20u, enabled != 0u ? second : 0u);
         enabled = u8_at(game, object);
-        func_08AFCE94(game, object + 0x3Cu, enabled != 0u ? third : 0u);
+        set_source(game, object + 0x3Cu, enabled != 0u ? third : 0u);
         enabled = u8_at(game, object);
-        func_08AFCE94(game, object + 0x58u, enabled != 0u ? fourth : 0u);
-        func_08AFCED4(game, object + 4u, x, y, scale_x, scale_y);
-        func_08AFCED4(game, object + 0x20u, x, y, scale_x, scale_y);
-        func_08AFCF50(game, object + 0x3Cu, product_x, product_y);
+        set_source(game, object + 0x58u, enabled != 0u ? fourth : 0u);
+        apply_scaled_rectangle(game, object + 4u, x, y, scale_x, scale_y);
+        apply_scaled_rectangle(game, object + 0x20u, x, y, scale_x, scale_y);
+        apply_scaled_size(game, object + 0x3Cu, product_x, product_y);
     }
-    return func_08AFCF50(game, object + 0x58u, product_x, product_y);
+    return apply_scaled_size(game, object + 0x58u, product_x, product_y);
 }
 
 // Init of `object` (width, height, field_0C, field_28, extra): virtual +0x14, then 0x08B52B70 on object+0x2C; on success stores the
 // size and calls virtual +0x34(0, 0, width, height). Returns whether it succeeded.
-GT_FUNCTION(0x08AFAD8Cu, func_08AFAD8C, Word, (Game &game, Ptr<Object_08AFA5C0> object, u32 width, u32 height, u32 field_0C, u32 field_28, u32 extra)) {
+GT_FUNCTION(0x08AFAD8Cu, create_textured_picture, Word, (Game &game, Ptr<Object_08AFA5C0> object, u32 width, u32 height, u32 field_0C, u32 field_28, u32 extra)) {
     Frame frame(game, 0x30u);
     call_virtual(game, object, 0x14u, {object, width, height, field_0C, field_28, extra});
     object->f0[0u].f28 = signed_of(field_28) < 2 ? 0u : field_28;
@@ -78,14 +78,14 @@ GT_FUNCTION(0x08AFAD8Cu, func_08AFAD8C, Word, (Game &game, Ptr<Object_08AFA5C0> 
 }
 
 // Constructor: base constructor 0x08AFB4E8, vtable 0x08CD78A0, clears +0xD4, then tail-calls 0x08AFAF44 with the original arguments.
-GT_FUNCTION(0x08AFB51Cu, func_08AFB51C, Word, (Game &game, Ptr<Object_08AFA874> object, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth)) {
+GT_FUNCTION(0x08AFB51Cu, Class_08CD78A0_construct, Word, (Game &game, Ptr<Object_08AFA874> object, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth)) {
     {
         GT_FRAME(0x20u);
-        func_08AFB4E8(game, pointer_cast<Object_08AFA5C0>(object));
+        Class_08CD77F0_construct_2(game, pointer_cast<Object_08AFA5C0>(object));
         object->f0 = methods_08CD78A0;
         object->f2C.f20.f88 = 0u;
     }
-    return func_08AFAF44(game, object, first, second, third, fourth, fifth, sixth);
+    return prepare_textured_picture(game, object, first, second, third, fourth, fifth, sixth);
 }
 
 // Constructor: vtables at +0 and +0x28, 1.0f at +0x24, clears +4..+0x20, 0x08B5284C(object+0x2C), then tail call 0x08AFACCC.
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08AFB9A4u, func_08AFB9A4, Word, (Game &game, Ptr<Object_08AFA3F0> 
 
 // If the record holds an object, calls its virtual +0x34 with the record's integer rectangle moved and scaled:
 // (left + width * x, top + height * y, width * scale_x, height * scale_y), truncated.
-GT_FUNCTION(0x08AFCED4u, func_08AFCED4, Void, (Game &game, Ptr<Object_08AFCE94> record, float x, float y, float scale_x, float scale_y)) {
+GT_FUNCTION(0x08AFCED4u, apply_scaled_rectangle, Void, (Game &game, Ptr<Object_08AFCE94> record, float x, float y, float scale_x, float scale_y)) {
     const Ptr<Object_08AFCE94_1> object = record->f0;
     if (object == 0u) {
         return;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08AFCED4u, func_08AFCED4, Void, (Game &game, Ptr<Object_08AFCE94> 
 
 // If the holder has an object, stores the pair at holder+4/+8 in it and calls its virtual +0x34 twice: (0, 0, pair) and then
 // (holder +0xC, +0x10, +0x14, +0x18).
-GT_FUNCTION(0x08AFCFECu, func_08AFCFEC, Word, (Game &game, Ptr<Object_08AFCFEC> holder)) {
+GT_FUNCTION(0x08AFCFECu, apply_size_and_rectangle, Word, (Game &game, Ptr<Object_08AFCFEC> holder)) {
     const Ptr<Object_08AFCFEC_first_object> first_object = holder->f0;
     if (first_object == 0u) {
         return 0u;
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08AFCFECu, func_08AFCFEC, Word, (Game &game, Ptr<Object_08AFCFEC> 
 
 // (object, four blocks, x, y, scale x/y, factor x/y): object[0] = not the identity; hands the blocks (or 0) to 0x08AFCE94 for the
 // four slots, then applies the offset and scales to them.
-GT_FUNCTION(0x08AFD2A4u, func_08AFD2A4, Word, (Game &game, Ptr<Object_08AFD2A4> object, u32 first_block, u32 second_block, u32 third_block, u32 fourth_block, float x, float y, float scale_x, float scale_y, float factor_x, float factor_y)) {
+GT_FUNCTION(0x08AFD2A4u, set_transform, Word, (Game &game, Ptr<Object_08AFD2A4> object, u32 first_block, u32 second_block, u32 third_block, u32 fourth_block, float x, float y, float scale_x, float scale_y, float factor_x, float factor_y)) {
     return set_transform_623(game, object, first_block, second_block, third_block, fourth_block, x, y, scale_x, scale_y, factor_x, factor_y);
 }
 

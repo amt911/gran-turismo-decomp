@@ -39,7 +39,7 @@ u32 dispatch_builder(Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 ho
 
 // 0x08BFFC10 / 0x08C0AF24 / 0x08C0B060 / 0x08C0B204 / 0x08C1984C / 0x08C1B07C: dispatch through the holder in t0 and
 // build the result (int or float).
-GT_FUNCTION(0x08C0AF24u, func_08C0AF24, Word, (Game &game, u32 destination, u32 first, u32 second, u32 third, Ptr<Object_08C0AF24_4> holder)) {
+GT_FUNCTION(0x08C0AF24u, build_int_result, Word, (Game &game, u32 destination, u32 first, u32 second, u32 third, Ptr<Object_08C0AF24_4> holder)) {
     return dispatch_builder(game, destination, first, second, third, holder, 0x089EE140u, 0x08A85B1Cu, false);
 }
 

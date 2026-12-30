@@ -70,7 +70,7 @@ using namespace st_089E0768;
 
 // Draws the object's textured quad: (object, sprite, texture, quad_argument, blend_argument; float x, float y). When the
 // texture differs from the object's measured one at +0x210, the quad is rescaled and recentred to match.
-GT_FUNCTION(0x089E0768u, func_089E0768, Void,
+GT_FUNCTION(0x089E0768u, draw_textured_quad_2, Void,
             (Game &game, Ptr<Object_089BE884> object, Ptr<Object_08809BB0_1> sprite, Ptr<Object_089E02C4_2> texture, u32 quad_argument, u32 blend_argument, float x, float y)) {
     GT_FRAME(0x80u);
 
@@ -131,7 +131,7 @@ GT_FUNCTION(0x089E0768u, func_089E0768, Void,
         const u32 transform = func_089A8B20(game, sprite);
         size_x = mul_fs_ft_r393(size_x, scale_x);
         size_y = mul_fs_ft_r393(size_y, scale_y);
-        func_089C3DA8(game, transform, move_x, move_y);
+        translate_matrix(game, transform, move_x, move_y);
         moved = true;
     }
 
@@ -150,38 +150,38 @@ GT_FUNCTION(0x089E0768u, func_089E0768, Void,
         const Ptr<Object_089ACCA0_1> first = func_08A06FA8(game, object);
         const Ptr<Object_089ACCA0_1> second = func_08A06FB0(game, object);
         const Ptr<Object_089ACCA0_3> third = func_08A06FB8(game, object);
-        func_089ACCA0(game, sprite, first, second, third, frame.at(0u), size_x, size_y);
+        draw_gradient_quad_grid(game, sprite, first, second, third, frame.at(0u), size_x, size_y);
     } else {
-        func_089A9654(game, sprite, frame.at(0u), quad_argument, size_x, size_y, float_at(game, object + 0x11Cu));
+        draw_rounded_rectangle(game, sprite, frame.at(0u), quad_argument, size_x, size_y, float_at(game, object + 0x11Cu));
     }
-    func_089A8C24(game, sprite);
+    clear_state_fields(game, sprite);
     call_virtual(game, sprite, 0x114u, {sprite});
     if (moved) {
         const u32 transform = func_089A8B20(game, sprite);
-        func_089C3DA8(game, transform, shift_x - x, shift_y - y);
+        translate_matrix(game, transform, shift_x - x, shift_y - y);
     }
     func_089A8C0C(game, sprite, saved_state);
 }
 
 // Resets the object (a0; a1 is passed on to its builders): empties the vectors at +0x168 and +0x174, runs two builders with
 // temporary strings, reloads the strings at +0x184/+0x188/+0x18C and releases a string made from object+0x1E0.
-GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<mIconBox> object, Ptr<Object_08809BB0_1> extra)) {
+GT_FUNCTION(0x089E9F90u, mIconBox_reset_contents, Void, (Game &game, Ptr<mIconBox> object, Ptr<Object_08809BB0_1> extra)) {
     constexpr u32 source_text = &g_08CF6ED8;
     GT_FRAME(0x60u);
-    func_08994B6C(game, object, extra);
+    mScrollable_reset_tree_and_holders(game, object, extra);
     const u32 field_19C = word(game, object + 0x19Cu);
     put(game, object + 0x1A8u, field_19C);
-    func_089E8408(game, object, extra, 0u, 0u);
+    resize_item_grid(game, object, extra, 0u, 0u);
     clear_word_vector_r393(game.rt, game.ctx, object + 0x168u, frame.at(0x28u), frame.at(2u));
     clear_word_vector_r393(game.rt, game.ctx, object + 0x174u, frame.at(0x1Cu), frame.at(1u));
 
     GT_LOCAL(u32, first, 0x18u);
     func_08969188(game, &first, source_text);
-    func_089E5E90(game, object, extra, &first);
+    replace_attached_object_3(game, object, extra, &first);
     gt_core_holder_destroy(game, &first);
     GT_LOCAL(u32, second, 0x14u);
     func_08969188(game, &second, source_text);
-    func_089E6218(game, object, extra, &second);
+    replace_selection_object(game, object, extra, &second);
     gt_core_holder_destroy(game, &second);
 
     for (u32 i = 0u; i < 3u; ++i) {
@@ -195,7 +195,7 @@ GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<mIconBox> object,
 
     constexpr u32 empty_cell = &g_08D74FD0;
     put(game, frame.at(4u), empty_cell + 0xCu);
-    func_08BEEF60(game, frame.at(4u), address_of(object->f1E0));
+    swap_strings(game, frame.at(4u), address_of(object->f1E0));
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
     if (header != empty_cell && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -205,9 +205,9 @@ GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<mIconBox> object,
 
 // (size): resizes the vector of 12-byte elements of 0x089F9BFC to `size`, destroys the temporary the resize filled and
 // empties the registry's tree. Returns the tree's header node.
-GT_FUNCTION(0x089FB3A4u, func_089FB3A4, Word, (Game &game, u32 size)) {
+GT_FUNCTION(0x089FB3A4u, resize_vector_and_clear_tree, Word, (Game &game, u32 size)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C0E874> container = func_089F9BFC(game);
+    const Ptr<Object_08C0E874> container = get_static_three_words(game);
     const u32 filler = frame.at(4u);
     put(game, filler + 4u, 0u);
     put(game, filler + 8u, 0u);
@@ -223,8 +223,8 @@ GT_FUNCTION(0x089FB3A4u, func_089FB3A4, Word, (Game &game, u32 size)) {
     func_08BE5888(game, word(game, filler), word(game, filler + 4u));
     const u32 block = word(game, filler);
     if (block != 0u) gt_libc_free(game, block);
-    const Ptr<Object_0896BF44> tree = func_089F9E54(game);
-    func_08C0DD50(game, tree, tree->f4.f4.f0);
+    const Ptr<Object_0896BF44> tree = get_static_tree(game);
+    erase_string_key(game, tree, tree->f4.f4.f0);
     tree->f4.fC.f0 = address_of(tree->f4);
     tree->f4.f10.f0 = 0u;
     tree->f4.f8.f0 = address_of(tree->f4);
@@ -254,9 +254,9 @@ GT_FUNCTION(0x08A0A398u, func_08A0A398, Void, (Game &game, u32 self, Ptr<u32> ob
 }
 
 // Calls 0x089670A0(object) and returns 2 when its result is 2 or 3, else 1.
-GT_FUNCTION(0x08A17B38u, func_08A17B38, Word, (Game &game, Ptr<Object_08A17B38>, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A17B38u, map_flag_bits_to_code, Word, (Game &game, Ptr<Object_08A17B38>, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x10u);
-    const u32 result = func_089670A0(game, object);
+    const u32 result = Class_08C8B5E0_get_flag_bits_four_five(game, object);
     return result - 2u < 2u ? 2u : 1u;
 }
 

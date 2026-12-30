@@ -61,7 +61,7 @@ u32 find_node_covering(Game &game, u32 target, u32 node, u32 limit) {
             if ((word(game, target + 0x10u) & 4u) != 0u) {
                 const u32 owner = node + 4u - back;
                 if (previous_owner != owner) {
-                    const u32 type = func_08B75F68(game, owner);
+                    const u32 type = get_augmentation_encoding(game, owner);
                     selector = func_08B75EDC(game, type & 0xFFu, target);
                     code = type;
                     previous_owner = owner;
@@ -78,9 +78,9 @@ u32 find_node_covering(Game &game, u32 target, u32 node, u32 limit) {
                 candidate = value != 0u;
             } else {
                 const u32 kind = code & 0xFFu;
-                const u32 fetched = func_08B75DA0(game, kind, selector, node + 8u, address_of(local_0));
-                func_08B75DA0(game, kind & 0xFu, 0u, fetched, address_of(local_4));
-                const u32 width = func_08B75C8C(game, kind);
+                const u32 fetched = read_encoded_value_3(game, kind, selector, node + 8u, address_of(local_0));
+                read_encoded_value_3(game, kind & 0xFu, 0u, fetched, address_of(local_4));
+                const u32 width = get_encoded_value_size(game, kind);
                 u32 mask = 0xFFFFFFFFu;
                 if (width < 4u) mask = (1u << ((width << 3) & 31u)) - 1u;
                 value = local_0;
@@ -167,7 +167,7 @@ void rebase_big_endian_object(Game &game, u32 self) {
     for (u32 index = 0u; index < first_count; ++index) {
         const u32 entry_address = wsbw(word(game, self + 0x14u)) + index * 4u;
         rebase_entry(entry_address);
-        func_088FD9F0(game, wsbw(word(game, wsbw(word(game, self + 0x14u)) + index * 4u)), delta);
+        rebase_big_endian_offsets(game, wsbw(word(game, wsbw(word(game, self + 0x14u)) + index * 4u)), delta);
     }
     put(game, self + 0x1Cu, wsbw(delta + wsbw(word(game, self + 0x1Cu))));
     for (u32 index = 0u; index < wsbw(word(game, self + 0x18u)); ++index) rebase_entry(wsbw(word(game, self + 0x1Cu)) + index * 4u);
@@ -195,12 +195,12 @@ u32 start_transfer(Game &game, u32 object, u32 first, u32 second, u32 flags_word
     }
     const u32 slot = call_pointer(game, word(game, word(game, object) + 0xA0u), {object, 0u}).v0;
     put(game, slot, handle);
-    func_08B3F8C0(game, slot + 4u, stream);
+    set_six_byte_key(game, slot + 4u, stream);
     put8(game, slot + 0x30u, 1u);
     put8(game, slot + 0x32u, 1u);
     gt_libc_memset(game, &local_0, 0xFFu, 6u);
     func_08B3FA98(game, &packet);
-    func_08B3F8C0(game, &packet, pointer_cast<Object_08838DA8_1>(&local_0));
+    set_six_byte_key(game, &packet, pointer_cast<Object_08838DA8_1>(&local_0));
     func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(&packet), flags);
     const u32 stored = word(game, slot);
     const u32 size = func_08B3F8A0(game, address_of(packet));
@@ -240,11 +240,11 @@ u32 send_message_record(Game &game, u32 object, u32 kind, u32 argument_value, u3
     gt_libc_page_heap_heap_lock(game, lock);
     bool delivered = true;
     if (kind == 0u) {
-        delivered = func_08B42A90(game, object, 0x4E2Cu, frame.at(0u), total, 1u, 1u, 0u, 0u) != 0u;
+        delivered = send_command_to_entries(game, object, 0x4E2Cu, frame.at(0u), total, 1u, 1u, 0u, 0u) != 0u;
     } else if (kind == 2u) {
         const u32 record = func_08B3EE8C(game, object + 0x8DCu, argument_value);
         delivered = false;
-        if (record != 0u) delivered = func_08B40950(game, object, record, 0x4E2Cu, frame.at(0u), total, 1u) != 0u;
+        if (record != 0u) delivered = send_to_entry(game, object, record, 0x4E2Cu, frame.at(0u), total, 1u) != 0u;
     }
     gt_libc_page_heap_heap_unlock(game, lock);
     return delivered ? 1u : 0u;
@@ -359,7 +359,7 @@ void sort_records_by_float(Game &game, u32 object, u32 base, s32 low, s32 high) 
             ++i;
             --j;
         }
-        if (low < i - 1) func_088F360C(game, object, base, static_cast<u32>(low), static_cast<u32>(i - 1));
+        if (low < i - 1) sort_records_by_float_2(game, object, base, static_cast<u32>(low), static_cast<u32>(i - 1));
         low = j + 1;
     } while (low < high);
 }
@@ -372,7 +372,7 @@ void announce_list_node(Game &game, u32 object, u32 key, u32 record, u32 kind, u
     GT_FRAME(0x90u);
     if (kind != 0xCu) return;
     const u32 list = object + 0x8DCu;
-    const u32 node = func_08B3F144(game, list, key);
+    const u32 node = find_record_by_key_2(game, list, key);
     if (node == 0u) return;
     put(game, node + 0x38u, low);
     put(game, node + 0x3Cu, high);
@@ -386,19 +386,19 @@ void announce_list_node(Game &game, u32 object, u32 key, u32 record, u32 kind, u
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     put(game, frame.at(0xCu), 0u);
-    func_08B40950(game, object, node, 0x4E22u, frame.at(0u), 0x10u, 1u);
-    func_08B3F478(game, &handle_slot);
+    send_to_entry(game, object, node, 0x4E22u, frame.at(0u), 0x10u, 1u);
+    reset_both_records(game, &handle_slot);
     gt_libc_memset(game, &block, 0u, 0x58u);
-    func_08B3E7FC(game, &handle_slot, node);
-    func_08B42A90(game, object, 0x4E24u, &block, 0x58u, 0u, 1u, 0u, 0u);
+    copy_record_fields(game, &handle_slot, node);
+    send_command_to_entries(game, object, 0x4E24u, &block, 0x58u, 0u, 1u, 0u, 0u);
     u32 cursor = func_08B3F3C8(game, list);
     if (cursor == 0u) return;
     answer = word(game, cursor);
     for (;;) {
         const u32 owner = answer;
         if (owner != 0u && owner != node) {
-            func_08B3E7FC(game, &handle_slot, owner);
-            func_08B40950(game, object, node, 0x4E24u, address_of(block), 0x58u, 1u);
+            copy_record_fields(game, &handle_slot, owner);
+            send_to_entry(game, object, node, 0x4E24u, address_of(block), 0x58u, 1u);
         }
         cursor = word(game, cursor + 8u);
         if (cursor == 0u) return;
@@ -421,7 +421,7 @@ void init_float_pair(Game &game, u32 object, u32 source, u32 flag_word) {
     if (flag == 0u) return;
     for (u32 index = 0; index < 2u; ++index) {
         put(game, frame.at(0u), 0u);
-        const float answer_3 = func_088FBA1C(game, source, object + 0x10u + 0x10u * index, frame.at(0u));
+        const float answer_3 = get_distance_along_track_3(game, source, object + 0x10u + 0x10u * index, frame.at(0u));
         const u32 record = frame.at(8u) + 8u * index;
         put8(game, record, static_cast<u8>(answer_3 != 0.0f ? 1u : 0u));
         put_float(game, record + 4u, answer_3);
@@ -437,7 +437,7 @@ void init_float_pair(Game &game, u32 object, u32 source, u32 flag_word) {
         put_float(game, object + 0x1Cu, first);
         return;
     }
-    const float answer_4 = func_088FB028(game, source);
+    const float answer_4 = get_first_header_float(game, source);
     answer_5 = hot::psp_mul(answer_4, 0.5f);
     const bool shorter = first <= second ? answer_5 < second - first : first - second < answer_5;
     if (!shorter) {
@@ -469,41 +469,41 @@ void release_shared_members(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x088F360Cu, func_088F360C, Void, (Game &game, Ptr<Object_088F2BA8> object, Ptr<Object_088F360C_1> base, s32 low, s32 high)) {
+GT_FUNCTION(0x088F360Cu, sort_records_by_float_2, Void, (Game &game, Ptr<Object_088F2BA8> object, Ptr<Object_088F360C_1> base, s32 low, s32 high)) {
     sort_records_by_float(game, object, base, low, high);
 }
 
-GT_FUNCTION(0x088FDDF8u, func_088FDDF8, Void, (Game &game, Ptr<Object_088FDA54> self)) {
+GT_FUNCTION(0x088FDDF8u, rebase_big_endian_object_2, Void, (Game &game, Ptr<Object_088FDA54> self)) {
     rebase_big_endian_object(game, self);
 }
 
-GT_FUNCTION(0x08915E94u, func_08915E94, Void, (Game &game, Ptr<Object_08915E94> object, Ptr<Object_08898918_1> source, u32 flag)) {
+GT_FUNCTION(0x08915E94u, init_float_pair_2, Void, (Game &game, Ptr<Object_08915E94> object, Ptr<Object_08898918_1> source, u32 flag)) {
     init_float_pair(game, object, source, flag);
 }
 
-GT_FUNCTION(0x08AE9798u, func_08AE9798, Word, (Game &game, Ptr<Object_08AE9798> self, s32 key)) {
+GT_FUNCTION(0x08AE9798u, pick_record_by_priority_2, Word, (Game &game, Ptr<Object_08AE9798> self, s32 key)) {
     return pick_record_by_priority(game, self, key);
 }
 
-GT_FUNCTION(0x08B43E44u, func_08B43E44, Word, (Game &game, Ptr<Object_08B08450> object, u32 kind, u32 argument_value, u32 halfword, Ptr<u8> payload, u32 length)) {
+GT_FUNCTION(0x08B43E44u, Class_08CDA9A0_send_message, Word, (Game &game, Ptr<Object_08B08450> object, u32 kind, u32 argument_value, u32 halfword, Ptr<u8> payload, u32 length)) {
     return send_message_record(game, object, kind, argument_value, halfword, payload, length);
 }
 
-GT_FUNCTION(0x08B441C4u, func_08B441C4, Void, (Game &game, Ptr<Object_08B08450> object, u32, u32 key, Ptr<Object_08B441C4_3> record, u32 kind, u32, u32 low, u32 high)) {
+GT_FUNCTION(0x08B441C4u, forward_list_node_announcement, Void, (Game &game, Ptr<Object_08B08450> object, u32, u32 key, Ptr<Object_08B441C4_3> record, u32 kind, u32, u32 low, u32 high)) {
     announce_list_node(game, object, key, record, kind, low, high);
 }
 
-GT_FUNCTION(0x08B46FB0u, func_08B46FB0, Word, (Game &game, Ptr<Object_08B46270> object, u32 first, u32 second, u32 flags_word)) {
+GT_FUNCTION(0x08B46FB0u, Class_08CDAAB8_start_transfer, Word, (Game &game, Ptr<Object_08B46270> object, u32 first, u32 second, u32 flags_word)) {
     return start_transfer(game, object, first, second, flags_word);
 }
 
-GT_FUNCTION(0x08B72564u, func_08B72564, Float, (Game &game, Ptr<Object_08B72564> self)) {
+GT_FUNCTION(0x08B72564u, pack_float, Float, (Game &game, Ptr<Object_08B72564> self)) {
     const PackedFloat packed = pack_soft_float(self->f0, self->f4, static_cast<s32>(self->f8), self->fC);
     const float result = std::bit_cast<float>(packed.bits);
     return result;
 }
 
-GT_FUNCTION(0x08B764ACu, func_08B764AC, Word, (Game &game, Ptr<Object_08B76150> target, Ptr<Object_08B7634C_1> node, u32 limit)) {
+GT_FUNCTION(0x08B764ACu, find_covering_node, Word, (Game &game, Ptr<Object_08B76150> target, Ptr<Object_08B7634C_1> node, u32 limit)) {
     return find_node_covering(game, target, node, limit);
 }
 

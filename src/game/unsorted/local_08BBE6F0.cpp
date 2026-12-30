@@ -21,7 +21,7 @@ void release_element(Game &game, u32 chars, Frame &frame) {
 
 } // namespace
 
-GT_FUNCTION(0x08BBE6F0u, func_08BBE6F0, Void, (Game &game, u32 element, u32 end)) {
+GT_FUNCTION(0x08BBE6F0u, destroy_record_range_2, Void, (Game &game, u32 element, u32 end)) {
     Frame frame(game, 0x30u);
     if (element == end) return;
     do {

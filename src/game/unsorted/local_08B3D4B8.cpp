@@ -59,7 +59,7 @@ void release(Game &game, u32 object) {
 void push_pair(Game &game, u32 vector, u32 value) {
     const u32 end = word(game, vector + 4u);
     if (end == word(game, vector + 8u)) {
-        func_08C4F48C(game, vector, end, value);
+        insert_into_vector(game, vector, end, value);
         return;
     }
     if (end == 0u) {
@@ -101,7 +101,7 @@ KeyOrder compare_key(Runtime &rt, u32 key, u32 node_key, s32 key_length, s32 nod
 } // namespace
 
 // 0x08B3D4B8 (a0 = the listener table): rebuilds the table's index for every entry that is free. v0 = the index
-// func_08B37E30 answered for the table's own bitset (0x08D694E4 = the bit count, a global the callees read).
+// find_or_add_string answered for the table's own bitset (0x08D694E4 = the bit count, a global the callees read).
 //
 // Frame (0xA0): 0x18 {bitset pointer, byte count}, 0x20 a list 0x08B3CA7C fills (head at 0x20, tail 0x24), 0x28 the
 // map key {kind byte, text pointer, length}, 0x34 a copy of that key for the insert, 0x44 the map (header at +4:
@@ -125,18 +125,18 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
         zero_bytes(game, buffer, bytes);
     }
     or_bit(game, word(game, frame.at(0x18u)), static_cast<s32>(self->f8));
-    func_08B37D8C(game, self, frame.at(0x18u));
-    put(game, frame.at(0x64u), func_08B37E30(game, self, frame.at(0x18u)));
+    mark_reachable_from_set_bits(game, self, frame.at(0x18u));
+    put(game, frame.at(0x64u), find_or_add_string(game, self, frame.at(0x18u)));
 
     for (;;) {
-        const s32 index = static_cast<s32>(func_08B38074(game, self));
+        const s32 index = static_cast<s32>(find_first_unflagged_entry(game, self));
         if (index < 0) break;
         const u32 offset = static_cast<u32>(index) * 16u;
         const Ptr<Object_08B3CA7C_2> entry = entries->f0 + offset;
         entry->f9 = 1u;  // the entry is taken
         put(game, frame.at(0x20u), frame.at(0x20u));
         put(game, frame.at(0x24u), frame.at(0x20u));
-        func_08B3CA7C(game, self, frame.at(0x20u), entry);
+        gather_masked_slot_ranges(game, self, frame.at(0x20u), entry);
         put(game, frame.at(0x58u), 0u);
         put(game, frame.at(0x48u), 0u);
         put(game, frame.at(0x4Cu), 0u);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                 local_0[1] = pair_value->f8;
                 push_pair(game, object + 8u, address_of(local_0[0]));
 
-                const Ptr<Object_08B5F174> hint = func_08C50F00(game, frame.at(0x44u), frame.at(0x28u));
+                const Ptr<Object_08B5F174> hint = find_lower_bound_node_3(game, frame.at(0x44u), frame.at(0x28u));
                 const s32 key_length = static_cast<s32>(word(game, frame.at(0x30u)));
                 bool insert = false;
                 // 0x08B3D7AC: the lower bound is the end of the map's range (insert), else the kind bytes decide: for a kind-0 key
@@ -264,13 +264,13 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                     put(game, frame.at(0x28u), key_copy);
                     copy_bytes(game, key_copy, key_text->f0, length);
                 }
-                func_08B37D8C(game, self, frame.at(0x28u));
-                object->f8 = func_08B37E30(game, self, frame.at(0x28u));
+                mark_reachable_from_set_bits(game, self, frame.at(0x28u));
+                object->f8 = find_or_add_string(game, self, frame.at(0x28u));
                 const Ptr<Object_08B3D4B8_at_> at = entries->f0 + offset;
                 object->fC = at->fC;
                 at->fC = object;
                 if (key_copy != 0u) operator_delete_array(game, key_copy);
-                tree_node = func_08B5F100(game, pointer_cast<Object_08B5F100>(tree_node));
+                tree_node = tree_increment(game, pointer_cast<Object_08B5F100>(tree_node));
                 if (tree_node == frame.at(0x48u)) break;
             }
         }
@@ -343,8 +343,8 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                     object->f4 = held;
                     if (held != 0u) held->f4 += 1u;
                 }
-                func_08B37D8C(game, self, address_of(item->f8));
-                object->f8 = func_08B37E30(game, self, address_of(item->f8));
+                mark_reachable_from_set_bits(game, self, address_of(item->f8));
+                object->f8 = find_or_add_string(game, self, address_of(item->f8));
                 const Ptr<Object_08B3D4B8_at__v2> at = entries->f0 + offset;
                 object->fC = at->fC;
                 at->fC = object;
@@ -352,7 +352,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
         }
 
         func_08C512F4(game, frame.at(0x44u), word(game, frame.at(0x4Cu)));
-        func_08C52288(game, frame.at(0x20u));
+        free_circular_list(game, frame.at(0x20u));
     }
     if (word(game, frame.at(0x18u)) != 0u) operator_delete_array(game, word(game, frame.at(0x18u)));
     return word(game, frame.at(0x64u));

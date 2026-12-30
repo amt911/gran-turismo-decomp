@@ -34,7 +34,7 @@ void put_unaligned_word(Runtime &rt, u32 address, u32 value) {
 // 08B36170 against the block and counting the matches, until a chunk is shorter than 0x10000. Finally the count is
 // written (twice), the stream is closed and the thread state 0x08D68CF8 goes 5 -> 1; v0 = platform::exit_delete_thread(0)'s result.
 // Error paths close the handle, set the state (2, 3, 4, 6 or 7) and keep going (or answer 0 for the first two).
-GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D824_1> object)) {
+GT_FUNCTION(0x08B2D824u, run_usb_send_verify_thread, Word, (Game &game, u32, Ptr<Object_08B2D824_1> object)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32[2], local_0, 0u);
     GT_LOCAL(u32, local_8, 8u);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
     }
     const u32 stream_handle = static_cast<u32>(stream);
     put(game, kState, 5u);  // the delay slot of the next call
-    if (static_cast<s32>(func_08B2D7D8(game, stream_handle)) < 0) platform::delete_fixed_pool(game, file);
+    if (static_cast<s32>(send_value_two(game, stream_handle)) < 0) platform::delete_fixed_pool(game, file);
     // The header: 0x08D68D50's word at the stream buffer (an unaligned store), then four bytes.
     const u32 header_target = local_0[0];
     put_unaligned_word(game, header_target, g_08D68D50);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
         put(game, kState, 6u);  // the delay slot of the close
         platform::delete_fixed_pool(game, file);
     }
-    if (static_cast<s32>(func_08B2D78C(game, stream_handle)) < 0)
+    if (static_cast<s32>(send_value_one(game, stream_handle)) < 0)
         platform::delete_fixed_pool(game, file);  // object = [sp] was loaded in the branch's delay slot
     if (platform::read(game, stream_handle, local_0[0], 4) < 0) {
         put(game, kState, 7u);  // the delay slot of the close
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
     u32 remaining = g_08D68D50;
     u32 piece = static_cast<u32>(smin(static_cast<s32>(remaining), 0x10000));
     Ptr<u8> source = g_08D68D54;
-    const bool seek_failed = static_cast<s32>(func_08B2D7D8(game, stream_handle)) < 0;
+    const bool seek_failed = static_cast<s32>(send_value_two(game, stream_handle)) < 0;
     u32 cursor;
     if (seek_failed) {
         cursor = g_08D68D54;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
                 remaining -= piece;
                 source += piece;
                 bool stop = false;
-                if (remaining == 0u) stop = static_cast<s32>(func_08B2D2CC(game, stream_handle)) < 0;
+                if (remaining == 0u) stop = static_cast<s32>(send_value_zero(game, stream_handle)) < 0;
                 if (stop) break;
                 const s32 written = platform::write(game, stream_handle, buffer, piece);
                 piece = static_cast<u32>(smin(static_cast<s32>(remaining), 0x10000));
@@ -127,13 +127,13 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
             }
         }
         // 0x08B2D78C(stream) ends the copy; a clean state appends four bytes.
-        if (static_cast<s32>(func_08B2D78C(game, stream_handle)) >= 0) {
+        if (static_cast<s32>(send_value_one(game, stream_handle)) >= 0) {
             platform::read(game, stream_handle, buffer, 4);
         }
         cursor = g_08D68D54;
     }
     buffer = local_0[0];  // s3, loaded in the delay slot of the next call: before it
-    const bool skip_tail = static_cast<s32>(func_08B2D2CC(game, stream_handle)) < 0;
+    const bool skip_tail = static_cast<s32>(send_value_zero(game, stream_handle)) < 0;
     u32 total = 0xFFFFFFFFu;
     if (!skip_tail) {
         total = 0u;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
             if (!(0xFFFF < count)) break;
         }
         // The offset goes back to the stream; a failing 0x08B2D7D8 or write leaves the count at -1.
-        if (static_cast<s32>(func_08B2D7D8(game, stream_handle)) >= 0) {
+        if (static_cast<s32>(send_value_two(game, stream_handle)) >= 0) {
             if (platform::write(game, stream_handle, address_of(local_C), 4) < 0) total = 0xFFFFFFFFu;
         } else {
             total = 0xFFFFFFFFu;

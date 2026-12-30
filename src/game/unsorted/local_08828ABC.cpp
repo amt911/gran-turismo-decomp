@@ -42,10 +42,10 @@ GT_FUNCTION(0x08828ABCu, MRaceOperator_window_max, Word, (Game &game, u32 out, u
 
 // Sets the owner's selector (+0x4C) from the source, blends the two selected slots at the source's weight into a temporary,
 // copies the temporary into the owner's block at +0x3698 and destroys its entries, last first.
-GT_FUNCTION(0x0889E534u, func_0889E534, Word, (Game &game, Ptr<Object_0889DD7C> owner, Ptr<Object_0889E534_1> source)) {
+GT_FUNCTION(0x0889E534u, Class_08CC2460_apply_blended_slot_values, Word, (Game &game, Ptr<Object_0889DD7C> owner, Ptr<Object_0889E534_1> source)) {
     GT_FRAME(0x100u);
     const Ptr<Object_08B1BE30> selector = address_of(owner->f4C);
-    func_08B1C218(game, selector, source->f10);
+    cache_value_for_key(game, selector, source->f10);
     const s32 first_index = signed_of(selector->f8);
     const s32 second_index = signed_of(selector->fC);
     const Ptr<Object_0888233C_1> first_slot = first_index < 0 ? nullptr : address_of(owner->f60[first_index]);

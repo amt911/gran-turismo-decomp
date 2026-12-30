@@ -142,12 +142,12 @@ GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, P
     GT_LOCAL(u32, result, 0u);
     GT_LOCAL(u32, target, 4u);
     GT_LOCAL(u32, list, 8u);
-    func_08A6C410(game, &target, source);
+    convert_to_string(game, &target, source);
     hArray_new_object(game, &list);
     append_words_097(game.rt, game.ctx, address_of(list), count, items);
     const Ptr<hString> object = target;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08AB37F0(game, address_of(result), object, count, items);
+    make_formatted_string(game, address_of(result), object, count, items);
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
     gt_core_holder_destroy(game, &list);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A6D10Cu, adhoc_init_26B010_build, Void, (Game &game, u32 out, Pt
     GT_LOCAL(u32, result, 0u);
     GT_LOCAL(u32, target, 4u);
     GT_LOCAL(Object_08AB398C_2, list, 8u);
-    func_08A6C410(game, &target, source);
+    convert_to_string(game, &target, source);
     hArray_new_object(game, pointer_cast<u32>(&list));
     append_words_097(game.rt, game.ctx, address_of(list), count, items);
     const Ptr<Object_08A6BFFC> object = target;
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A6DF48u, adhoc_init_26B010_at, Void, (Game &game, u32 out, Ptr<O
         if (index < length) {
             const s32 uses = s32_at(game, data - 0xCu + 8u);
             if (uses >= 0) {
-                func_08B88FF8(game, &text);
+                String_leak_hard(game, &text);
                 data = text;
             }
             const u32 character = u8_at(game, data + index);
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Pt
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 0xCu);
     if (mode == 1u) {
-        func_08A6C410(game, &holder, item);
+        convert_to_string(game, &holder, item);
         const Ptr<Object_08A6BFFC> unit = holder;
         if (unit == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A6F704_object> object = args->f0;
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Pt
         GT_LOCAL(u32, result, 8u);
         low_word_before(game, table);
         call_address(game, table->fC, {text, object});
-        func_08A6F4D8(game, &result, unit, text);
+        split_string(game, &result, unit, text);
         if (out != address_of(result)) gt_core_holder_reset(game, out, result);
         gt_core_holder_destroy(game, &result);
         release_string_097(game.rt, game.ctx, word(game, text), frame.at(0u));
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Pt
         Ptr<Object_08B859C4_1> end = vector->f4;
         const u32 capacity = vector->f8;
         if (end == capacity) {
-            func_08B8A03C(game, vector, end, item);
+            insert_into_holder_vector(game, vector, end, item);
         } else {
             if (end != 0u) {
                 Holder_copy_3(game, end, item);
@@ -264,9 +264,9 @@ GT_FUNCTION(0x08A70820u, hStreamWriter_register_members, Word, (Game &game, Ptr<
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, created);
-    func_08B87108(game, self, text_08CB0974, 0x08A705F8u);
-    func_08B87108(game, self, text_08CB097C, 0x08A704C8u);
-    return func_08B878E8(game, self, text_08CB0984, 0x08A7051Cu, 0x08A7051Cu);
+    register_native_method(game, self, text_08CB0974, 0x08A705F8u);
+    register_native_method(game, self, text_08CB097C, 0x08A704C8u);
+    return register_attribute(game, self, text_08CB0984, 0x08A7051Cu, 0x08A7051Cu);
 }
 
 // Script method (out, value, mode, args), mode 3 only: see invoke_with_text_097.

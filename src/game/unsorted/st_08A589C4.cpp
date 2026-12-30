@@ -28,11 +28,11 @@ GT_FUNCTION(0x08A589C4u, stObject_enlist_at_start, Word, (Game &game)) {
 
 // Builds a string local through 0x08A76AA0/0x08A77C54 from *(self + 4), retains the body pointer it yields (reporting
 // 0x08CAF878 if null through 0x08A5BB7C), destroys the string and returns the body pointer.
-GT_FUNCTION(0x08A58BB8u, func_08A58BB8, Word, (Game &game, Ptr<Object_08A58910> self)) {
+GT_FUNCTION(0x08A58BB8u, Class_08CD2168_get_attribute_object, Word, (Game &game, Ptr<Object_08A58910> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Holder_make_empty(game, address_of(local_0));
-    func_08A77C54(game, self->f4, address_of(local_0), table_08CF6FE0, 0u, 0u);
+    call_attribute_method(game, self->f4, address_of(local_0), table_08CF6FE0, 0u, 0u);
     const u32 body = local_0;
     if (body == 0u) {
         gt_core_null_object_check(game);

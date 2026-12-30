@@ -22,7 +22,7 @@ namespace gt::game::hot {
 // (an empty virtual, `jr ra; nop`) returns — the caller then sees its target, not the v0 it had (synthetic cases with
 // live objects, 2026-10-26).
 // Afterwards v0 / v1 / f0 are the callee's, as after the `jalr`: leaving v0 = the target made a caller that returns its
-// v0 untouched answer the target's address (func_08AB9EF0, func_08ABC844, 2026-10-27).
+// v0 untouched answer the target's address (find_first_accepting_object, find_first_object_answer, 2026-10-27).
 inline std::uint32_t call_indirect(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target,
                                    std::initializer_list<std::uint32_t> arguments) {
     ctx.gpr[2] = target;

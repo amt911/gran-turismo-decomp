@@ -39,7 +39,7 @@ GT_FUNCTION(0x08940120u, func_08940120, Void, (Game &game, Ptr<Car> car)) {
 }
 
 // what is left of `dividend` after whole times `divisor`; with `wrap_negative`, a negative dividend gets one more divisor
-GT_FUNCTION(0x08B28E04u, func_08B28E04, Float, (Game &, u32 wrap_negative, float dividend, float divisor)) {
+GT_FUNCTION(0x08B28E04u, compute_float_remainder, Float, (Game &, u32 wrap_negative, float dividend, float divisor)) {
     const float quotient = dividend / divisor;
     const bool negative = dividend < 0.0f;
     const float truncated = std::bit_cast<float>(trunc_w_s(quotient));  // the whole number, still as an integer
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B28E04u, func_08B28E04, Float, (Game &, u32 wrap_negative, float
 }
 
 // Stores a non-negative 16-bit value into a per-index halfword table at base+0x948 when index < 0x20.
-GT_FUNCTION(0x08B40B48u, func_08B40B48, Void, (Game &game, Ptr<Object_08B08450> self, u32 raw_index, u32 raw_value)) {
+GT_FUNCTION(0x08B40B48u, set_table_entry, Void, (Game &game, Ptr<Object_08B08450> self, u32 raw_index, u32 raw_value)) {
     const u32 index = sext(raw_index, 16u);
     const u32 value = sext(raw_value, 16u);
     if (static_cast<s32>(index) < 0x20) {

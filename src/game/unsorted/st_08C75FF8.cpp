@@ -104,7 +104,7 @@ using namespace st_08C75FF8;
 
 // In-place replace of `count` bytes at `position` in the buffer `self` with the `source_length` bytes at `source`;
 // overlapping or foreign sources are handled through a temporary, and 0x08C74D38 does the work. Returns self or that call's result.
-GT_FUNCTION(0x08C75FF8u, func_08C75FF8, Word, (Game &game, Ptr<Object_08C75FF8> self, u32 position, u32 count, Ptr<u8> source, u32 source_length)) {
+GT_FUNCTION(0x08C75FF8u, replace_characters, Word, (Game &game, Ptr<Object_08C75FF8> self, u32 position, u32 count, Ptr<u8> source, u32 source_length)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<u8> data = self->f0;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08C75FF8u, func_08C75FF8, Word, (Game &game, Ptr<Object_08C75FF8> 
         if (0x3FFFFFFCu - (length - n) < source_length) {
             throw_length_error(game, text_08CB58D8);
         } else if (source < data || data + length < source || signed_of(word(game, data - 4u)) > 0) {
-            result = func_08C74D38(game, pointer_cast<Object_08C74D38>(self), position, n, source, source_length);
+            result = replace_string_range_3(game, pointer_cast<Object_08C74D38>(self), position, n, source, source_length);
         } else {
             const u32 position_pointer = data + position;
             u32 difference = source - data;
@@ -131,8 +131,8 @@ GT_FUNCTION(0x08C75FF8u, func_08C75FF8, Word, (Game &game, Ptr<Object_08C75FF8> 
                 }
             }
             if (overlap) {
-                func_08C749D0(game, &local_4, source, source_length, frame.at(1u));
-                result = func_08C74D38(game, pointer_cast<Object_08C74D38>(self), position, n, local_4, source_length);
+                construct_string_from_buffer_2(game, &local_4, source, source_length, frame.at(1u));
+                result = replace_string_range_3(game, pointer_cast<Object_08C74D38>(self), position, n, local_4, source_length);
                 const u32 text = local_4;
                 if (text - 0xCu != &g_08D77498) {
                     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08C75FF8u, func_08C75FF8, Word, (Game &game, Ptr<Object_08C75FF8> 
                     }
                 }
             } else {
-                func_08C74B68(game, pointer_cast<Object_08C74B68>(self), position, n, source_length);
+                replace_with_gap(game, pointer_cast<Object_08C74B68>(self), position, n, source_length);
                 const Ptr<u8> text = self->f0;
                 if (source_length == 1u) {
                     text[position] = u8_at(game, text + difference);
@@ -156,27 +156,27 @@ GT_FUNCTION(0x08C75FF8u, func_08C75FF8, Word, (Game &game, Ptr<Object_08C75FF8> 
 // Replaces the bytes [a1, a2) of the buffer a0 with the bytes [a3, t0) of the buffer a3: relative to each buffer's data.
 GT_FUNCTION(0x08C76228u, func_08C76228, Word, (Game &game, Ptr<Object_08C76228> self, u32 from, u32 to, u32 source, u32 source_end)) {
     const u32 data = self->f0;
-    return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(self), from - data, to - from, source, source_end - source);
+    return replace_characters(game, pointer_cast<Object_08C75FF8>(self), from - data, to - from, source, source_end - source);
 }
 
 // Same as 08C76228: replaces the bytes [a1, a2) of the buffer a0 with the bytes [a3, t0) of the buffer a3.
 GT_FUNCTION(0x08C76250u, func_08C76250, Word, (Game &game, Ptr<Object_08C76250> self, u32 from, u32 to, u32 source, u32 source_end)) {
     const u32 data = self->f0;
-    return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(self), from - data, to - from, source, source_end - source);
+    return replace_characters(game, pointer_cast<Object_08C75FF8>(self), from - data, to - from, source, source_end - source);
 }
 
 // Replaces all of the buffer `self` with the contents of the buffer `other` (`position` and `count` are passed through untouched).
 GT_FUNCTION(0x08C7631Cu, func_08C7631C, Word, (Game &game, u32 self, u32 position, u32 count, Ptr<Object_08C7631C_3> other)) {
     const u32 source = other->f0;
     const u32 source_length = word(game, source - 0xCu);
-    return func_08C75FF8(game, self, position, count, source, source_length);
+    return replace_characters(game, self, position, count, source, source_length);
 }
 
 // Replaces the bytes [a1, a2) of the buffer a0 with all of the buffer object (replacement points to it).
 GT_FUNCTION(0x08C76328u, func_08C76328, Word, (Game &game, Ptr<Object_08C76328> self, u32 from, u32 to, Ptr<Object_08C76328_3> replacement)) {
     const u32 object = replacement->f0;
     const u32 data = self->f0;
-    return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(self), from - data, to - from, object, word(game, object - 0xCu));
+    return replace_characters(game, pointer_cast<Object_08C75FF8>(self), from - data, to - from, object, word(game, object - 0xCu));
 }
 
 // Calls 0x08C765E8(begin, end, a3) and stores its result in the word at a0. Returns the result.
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08C766B4u, func_08C766B4, Word, (Game &game, Ptr<Object_08C766B4> 
 
 // Clears the buffers of the object a0: if the flag at +0x80 is set, frees the word at +0x78 (through 0x08B61FC0) and clears
 // +0x78 and +0x80; then frees the word at +0x94 and clears +0xA0, +0x94, +0x98 and +0x9C. v0 ends as the freed +0x94 word or that call's result.
-GT_FUNCTION(0x08C76AFCu, func_08C76AFC, Void, (Game &game, Ptr<Object_08C76AFC> object)) {
+GT_FUNCTION(0x08C76AFCu, free_buffers_2, Void, (Game &game, Ptr<Object_08C76AFC> object)) {
     GT_FRAME(0x10u);
     if (object->f80 != 0u) {
         const u32 first = object->f78;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08C78514u, func_08C78514, Word, (Game &game, Ptr<Object_08C78514> 
     u32 flags = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08C53F94> ok = func_08C7835C(game, address_of(self->fC), name, mode);
+        const Ptr<Object_08C53F94> ok = open_file_buffer(game, address_of(self->fC), name, mode);
         const u32 vtable = self->f0;
         target = self + word(game, vtable - 0xCu);
         if (ok == 0u) flags = target->f14 | 4u;

@@ -28,7 +28,7 @@ using namespace structured;
 // zero, with 0x40; a non-negative word at this + 0x1FB0 then lets the cursor counter at +8 move by one (down for a
 // nonzero answer, up for zero), clamped to [0, cursor + 4 - 1]. 0x08927BE4(this, cursor, 0, answer) runs and, when it
 // answers nonzero, 0x089274C8(this, cursor); three flags are cleared, cursor + 0xC receives cursor + 8 and v0 is that word.
-GT_FUNCTION(0x08927D14u, func_08927D14, Void, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08927148_1> cursor)) {
+GT_FUNCTION(0x08927D14u, step_cursor_on_input, Void, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08927148_1> cursor)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     const auto query = [&](u32 flag) {
@@ -49,8 +49,8 @@ GT_FUNCTION(0x08927D14u, func_08927D14, Void, (Game &game, Ptr<Object_0891FC34_3
         cursor->f8 = limit - 1u;
     }
     const u32 passed = query(0x40u);
-    const u32 advanced = func_08927BE4(game, self, cursor, 0u, passed);
-    if (advanced != 0u) func_089274C8(game, self, cursor);
+    const u32 advanced = skip_to_usable_entry(game, self, cursor, 0u, passed);
+    if (advanced != 0u) select_entry_from_record(game, self, cursor);
     self->f1FCD = 0u;
     self->f1FC8 = 0u;
     self->f1FCC = 0u;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x0892A650u, func_0892A650, Word, (Game &game, Ptr<Object_0892A58C> 
 // jump-table dispatcher of the parameter block's commands; each command returns at once or ends in a tail call. The
 // block is written at +2 / +7 / +0x14 (bytes), +0x2C (float) and +0x34 (word). Commands 9, 10, 14 and 15 share the
 // gate `flag != 0 ? amount != 0 : amount >= 0x4000`; v0 is left as the last scratch value (void).
-GT_FUNCTION(0x0892AE14u, func_0892AE14, Void, (Game &game, u32 flags_word, Ptr<Object_0892AE14_1> table, Ptr<Object_0892A7F0_3> parameters, u32 command, u32 amount, u32 gate_flag)) {
+GT_FUNCTION(0x0892AE14u, apply_parameter_command, Void, (Game &game, u32 flags_word, Ptr<Object_0892AE14_1> table, Ptr<Object_0892A7F0_3> parameters, u32 command, u32 amount, u32 gate_flag)) {
     const u32 flags = gate_flag & 0xFFu;
     GT_FRAME(0x10u);  // the frame itself is never addressed (the tail callees get the caller's stack)
     const auto passes = [&] { return flags == 0u ? signed_of(amount) >= 0x4000 : amount != 0u; };
@@ -93,31 +93,31 @@ GT_FUNCTION(0x0892AE14u, func_0892AE14, Void, (Game &game, u32 flags_word, Ptr<O
     case 1u:
     case 2u:
         frame.close();
-        func_0892A980(game, parameters, amount, table->f0);
+        set_handle_with_kind(game, parameters, amount, table->f0);
         return;
     case 3u:
         frame.close();
-        func_0892A980(game, parameters, 0u - amount, table->f0);
+        set_handle_with_kind(game, parameters, 0u - amount, table->f0);
         return;
     case 4u:
         frame.close();
-        func_0892A9E4(game, parameters, amount, table->f4);
+        set_first_capped_value(game, parameters, amount, table->f4);
         return;
     case 5u:
         frame.close();
-        func_0892AA38(game, parameters, amount);
+        set_second_capped_value(game, parameters, amount);
         return;
     case 6u:
         frame.close();
-        func_0892AA78(game, parameters, amount, (flags_word >> 1) & 1u);
+        set_fifth_capped_value(game, parameters, amount, (flags_word >> 1) & 1u);
         return;
     case 7u:
         frame.close();
-        func_0892AACC(game, parameters, amount);
+        set_fourth_capped_value(game, parameters, amount);
         return;
     case 8u:
         frame.close();
-        func_0892AB0C(game, parameters, amount);
+        set_third_capped_value(game, parameters, amount);
         return;
     case 9u:
         if (!passes()) return;
@@ -213,7 +213,7 @@ GT_FUNCTION(0x0892BC00u, func_0892BC00, Word, (Game &game, Ptr<Object_0892B974> 
 
 // (a0 = self): walks the 0x72 eight-byte entries of the table at 0x08C8AB10 (the word at +0 passed as a0, self as a1),
 // calls guest::strcmp on each and returns the index of the first that returns 0, or -1 when every call returns nonzero.
-GT_FUNCTION(0x0892C8DCu, func_0892C8DC, Word, (Game &game, Ptr<u8> self)) {
+GT_FUNCTION(0x0892C8DCu, find_name_index, Word, (Game &game, Ptr<u8> self)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     Ptr<Object_0892C8DC_entry> entry = &g_08C8AB10;
@@ -230,9 +230,9 @@ GT_FUNCTION(0x0892C8DCu, func_0892C8DC, Word, (Game &game, Ptr<u8> self)) {
 GT_FUNCTION(0x0892EE54u, func_0892EE54, Void, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    func_08936DBC(game);
+    create_instance_2(game);
     const Ptr<Object_089364AC> answer = SpecDB_instance(game);
-    func_089378D4(game, answer, g_08D69524->f0, self);
+    set_display_text_by_key(game, answer, g_08D69524->f0, self);
     Ptr<u32> first = &g_08CF297C;
     Ptr<u32> second = table_08CF296C;
     do {
@@ -247,11 +247,11 @@ GT_FUNCTION(0x0892EE54u, func_0892EE54, Void, (Game &game, u32 self)) {
 // i < count the pair (first, second) = 0x08932100(owner, i % n) is stored at pairs + 8i, k = 0x08930458(first, second)
 // is its divisor, and values + 4i is (0x08B1ED60 or 0x08B1ECC8, by flag)(sp, second) % k for k > 0 (else 0). Returns 0
 // when n <= 0 and 1 otherwise.
-GT_FUNCTION(0x089304D0u, func_089304D0, Word, (Game &game, Ptr<Object_08838DA8> owner, Ptr<Object_0884CC18_1> pairs, Ptr<Object_089304D0_2> values, s32 count, u32 flag)) {
+GT_FUNCTION(0x089304D0u, fill_random_entry_picks, Word, (Game &game, Ptr<Object_08838DA8> owner, Ptr<Object_0884CC18_1> pairs, Ptr<Object_089304D0_2> values, s32 count, u32 flag)) {
     GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                        {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {31u, 0x30u}});
-    const s32 n = signed_of(func_0893205C(game, owner));
+    const s32 n = signed_of(get_file_data_first_word(game, owner));
     if (n <= 0) {
         return 0u;
     }
@@ -263,7 +263,7 @@ GT_FUNCTION(0x089304D0u, func_089304D0, Word, (Game &game, Ptr<Object_08838DA8> 
     for (s32 i = 0; i < count; ++i) {
         const Ptr<Object_0884CC18_1> pair = pairs + 8u * static_cast<u32>(i);
         const Ptr<Object_089304D0_2> slot = values + 4u * static_cast<u32>(i);
-        const u64 made = func_08932100(game, owner, static_cast<u32>(i % n));
+        const u64 made = get_entry_first_pair(game, owner, static_cast<u32>(i % n));
         const u32 first = static_cast<u32>(made);
         const u32 second = static_cast<u32>(made >> 32);
         pair->f0 = first;
@@ -271,8 +271,8 @@ GT_FUNCTION(0x089304D0u, func_089304D0, Word, (Game &game, Ptr<Object_08838DA8> 
         const u32 divisor = func_08930458(game, first, second);
         u32 result = 0u;
         if (signed_of(divisor) > 0) {
-            const u32 value = flag != 0u ? func_08B1ED60(game, &scratch)
-                                         : func_08B1ECC8(game);
+            const u32 value = flag != 0u ? step_random_state(game, &scratch)
+                                         : get_time_mixed_random(game);
             result = value % divisor;
         }
         slot->f0 = result;
@@ -282,11 +282,11 @@ GT_FUNCTION(0x089304D0u, func_089304D0, Word, (Game &game, Ptr<Object_08838DA8> 
 
 // (a0 = self, a2 = out): 0x089363FC(a0), then 0x08936544(its result, self, 0x27, frame); when that answers nonzero the
 // three words of the frame are stored at out (+0 = first, +4 = second, +8 = third) and 1 is returned, else 0.
-GT_FUNCTION(0x08930A28u, func_08930A28, Word, (Game &game, u32 self, u32, Ptr<Object_08930A28_2> out)) {
+GT_FUNCTION(0x08930A28u, get_record_three_words, Word, (Game &game, u32 self, u32, Ptr<Object_08930A28_2> out)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
     const Ptr<Object_089364AC> handle = SpecDB_instance(game);
-    if (func_08936544(game, handle, self, 0x27u, frame.at(0u)) == 0u) {
+    if (load_resource_from_indexed_table(game, handle, self, 0x27u, frame.at(0u)) == 0u) {
         return 0u;
     }
     const u32 first = word(game, frame.at(0u));
@@ -302,7 +302,7 @@ GT_FUNCTION(0x08930A28u, func_08930A28, Word, (Game &game, u32 self, u32, Ptr<Ob
 // otherwise stores mode at sp and, for each of `rounds` (if any) entries, picks table[(random % modulus) * 8] where
 // random is 0x08B1ECC8(sp) for mode 0 else 0x08B1ED60(sp), stores its pair at first_out + 8i, and second_out + 4i gets
 // (random % 0x08930458(pair)) when that divisor is positive (else 0); returns 1.
-GT_FUNCTION(0x0893156Cu, func_0893156C, Word, (Game &game, Ptr<Object_0893156C> table, u32 modulus, Ptr<Object_0893156C_2> first_out, Ptr<u32> second_out, u32 rounds, u32 mode)) {
+GT_FUNCTION(0x0893156Cu, pick_random_table_entries, Word, (Game &game, Ptr<Object_0893156C> table, u32 modulus, Ptr<Object_0893156C_2> first_out, Ptr<u32> second_out, u32 rounds, u32 mode)) {
     GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                        {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {31u, 0x30u}});
@@ -331,7 +331,7 @@ GT_FUNCTION(0x0893156Cu, func_0893156C, Word, (Game &game, Ptr<Object_0893156C> 
 
 // (a0 = self): stores the vtable 0x08CC67A8 at self, stores the result of 0x08937AF4(0xA0) at self + 4, calls
 // 0x0893168C(self) and tail-calls 0x08931B58(self).
-GT_FUNCTION(0x08931B74u, func_08931B74, Void, (Game &game, Ptr<Object_08838DA8> self)) {
+GT_FUNCTION(0x08931B74u, Class_08CC67A8_construct, Void, (Game &game, Ptr<Object_08838DA8> self)) {
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
@@ -339,7 +339,7 @@ GT_FUNCTION(0x08931B74u, func_08931B74, Void, (Game &game, Ptr<Object_08838DA8> 
         self->f4 = func_08937AF4(game, 0xA0u);
         func_0893168C(game, self);
     }
-    func_08931B58(game, self);
+    reset_ids_and_release(game, self);
 }
 
 } // namespace gt::game

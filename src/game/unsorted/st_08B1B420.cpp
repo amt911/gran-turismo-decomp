@@ -22,7 +22,7 @@ namespace gt::game {
 using namespace structured;
 
 // Advances a ring index of three slots (argument 0: index, +4 the slot to skip, +8 the previous index).
-GT_FUNCTION(0x08B1BC20u, func_08B1BC20, Void, (Game &game, Ptr<Object_08B1BC20> ring)) {
+GT_FUNCTION(0x08B1BC20u, advance_three_slot_index, Void, (Game &game, Ptr<Object_08B1BC20> ring)) {
     const u32 current = ring->f0;
     const u32 busy = ring->f4;
     ring->f8 = current;
@@ -44,12 +44,12 @@ GT_FUNCTION(0x08B1C1A4u, func_08B1C1A4, Word, (Game &game, Ptr<u32> owner, Ptr<O
             return found;
         }
     }
-    return func_08B1C158(game, owner, key);
+    return get_value_if_accepted_2(game, owner, key);
 }
 
 // Inserts the node (argument 0) into the ordered list of its owner (+8, head at +0xC), ordered by 0x08B7B8C4 of the keys at +4.
 // Links: +0x10 previous, +0x14 next.
-GT_FUNCTION(0x08B1DE24u, func_08B1DE24, Void, (Game &game, Ptr<Object_08B1DE24> node)) {
+GT_FUNCTION(0x08B1DE24u, insert_node_sorted_by_name, Void, (Game &game, Ptr<Object_08B1DE24> node)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B1DE24_list> list = node->f8;
     Ptr<Object_08B1DE24> next = list->fC;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B1DE24u, func_08B1DE24, Void, (Game &game, Ptr<Object_08B1DE24> 
         list->fC = node;
     } else {
         for (;;) {
-            if (signed_of(static_cast<u32>(func_08B7B8C4(game, node->f4, next->f4))) <= 0) {
+            if (signed_of(static_cast<u32>(libc_strcasecmp(game, node->f4, next->f4))) <= 0) {
                 if (previous == 0u) {
                     const Ptr<Object_08B1DE24_list> owner = node->f8;
                     owner->fC = node;
@@ -83,12 +83,12 @@ GT_FUNCTION(0x08B1DE24u, func_08B1DE24, Void, (Game &game, Ptr<Object_08B1DE24> 
 
 // Takes an item from the object's source (+0xC) or, unless the byte at 0x08D68AE0 is set, from its virtual +0xC,
 // and hands it to its virtual +8.
-GT_FUNCTION(0x08B1E14Cu, func_08B1E14C, Word, (Game &game, Ptr<Object_08B1E14C> object)) {
+GT_FUNCTION(0x08B1E14Cu, fetch_item_and_apply, Word, (Game &game, Ptr<Object_08B1E14C> object)) {
     u32 result = 0u;
     u32 item;
     {
         GT_FRAME(0x10u);
-        item = func_08B1E048(game, object->fC);
+        item = find_object_by_name(game, object->fC);
         if (item == 0u) {
             if (g_08D68AE0 != 0u) {
                 return 0x08D70000u;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B1E14Cu, func_08B1E14C, Word, (Game &game, Ptr<Object_08B1E14C> 
 
 // Static constructor / destructor of the object at 0x08D68AE8: argument 0 is 1 to build and 0 to tear down,
 // argument 1 is the priority, which must be 0xFFFF.
-GT_FUNCTION(0x08B1E484u, func_08B1E484, Word, (Game &game, u32 construct, u32 priority)) {
+GT_FUNCTION(0x08B1E484u, construct_or_destroy_static_list, Word, (Game &game, u32 construct, u32 priority)) {
     const Ptr<Object_08C4E874> object = pointer_cast<Object_08C4E874>(&g_08D68AE8);
     {
         GT_FRAME(0x10u);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08B1E484u, func_08B1E484, Word, (Game &game, u32 construct, u32 pr
 
 // Restarts the object (argument 0): notifies the old target, rebuilds it with 0x08B38568 (argument 1 passed on) under a
 // guard, and gives it a table of 8-byte entries of -1, one per count at +4. Returns whether a target was built.
-GT_FUNCTION(0x08B1EB50u, func_08B1EB50, Word, (Game &game, Ptr<Object_08B1EB50> object, Ptr<u8> setting)) {
+GT_FUNCTION(0x08B1EB50u, rebuild_target_and_entry_table, Word, (Game &game, Ptr<Object_08B1EB50> object, Ptr<u8> setting)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08B376F4> old_target = object->f0;
     if (old_target != 0u) call_virtual(game, old_target, 4u, {old_target, setting});
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08B1EB50u, func_08B1EB50, Word, (Game &game, Ptr<Object_08B1EB50> 
     put(game, frame.at(4u), object);
     for (u32 offset = 8u; offset <= 0x20u; offset += 4u) put(game, frame.at(offset), 0u);
     func_08C4F32C(game, frame.at(0x18u), 100u);
-    const Ptr<Object_08B376F4> target = func_08B38568(game, frame.at(4u), setting);
+    const Ptr<Object_08B376F4> target = build_tables_from_source(game, frame.at(4u), setting);
     object->f0 = target;
     if (target != 0u) {
         const u32 count = object->f4;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08B1EB50u, func_08B1EB50, Word, (Game &game, Ptr<Object_08B1EB50> 
     }
     const Ptr<Object_08B376F4> current = object->f0;
     const u32 built = current != 0u ? 1u : 0u;
-    func_08C4F218(game, word(game, frame.at(0x18u)), word(game, frame.at(0x1Cu)));
+    delete_arrays_in_range(game, word(game, frame.at(0x18u)), word(game, frame.at(0x1Cu)));
     const u32 guard_block = word(game, frame.at(0x18u));
     if (guard_block != 0u) {
         gt_libc_free(game, guard_block);
@@ -168,18 +168,18 @@ GT_FUNCTION(0x08B1EB50u, func_08B1EB50, Word, (Game &game, Ptr<Object_08B1EB50> 
 }
 
 // Calls 0x08B1FCD4(object, argument 1) with the object's mutex (+0xC) held and returns its result.
-GT_FUNCTION(0x08B1F7B4u, func_08B1F7B4, Word, (Game &game, u32 object, u32 value)) {
+GT_FUNCTION(0x08B1F7B4u, remove_node_if_present_locked, Word, (Game &game, u32 object, u32 value)) {
     GT_FRAME(0x10u);
     const u32 lock = object + 0xCu;
     gt_libc_page_heap_heap_lock(game, lock);
-    const u32 result = func_08B1FCD4(game, object, value);
+    const u32 result = remove_node_if_present(game, object, value);
     gt_libc_page_heap_heap_unlock(game, lock);
     return result;
 }
 
 // Builds the object (argument 0) from a record (argument 1) whose kind is the halfword at +2: kinds 1..7 and the 8 groups
 // of 7 from 0x10 pick a slot; a scratch entry is filled and passed to 0x08B215B8. Returns the object.
-GT_FUNCTION(0x08B20A78u, func_08B20A78, Void, (Game &game, u32 object, Ptr<Object_0892A7F0_2> record)) {
+GT_FUNCTION(0x08B20A78u, build_packet_from_record, Void, (Game &game, u32 object, Ptr<Object_0892A7F0_2> record)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B215B8_3, local_0, 0u);
     const u32 kind = record->f2;
@@ -196,16 +196,16 @@ GT_FUNCTION(0x08B20A78u, func_08B20A78, Void, (Game &game, u32 object, Ptr<Objec
     const u32 flags = grouped < 0x38u ? 0x4Bu : 0u;
     local_0.f4 = 0x4Bu;
     if (slot != 0u) {
-        func_08B217AC(game, pointer_cast<Object_08B217AC>(&local_0), source, 0x4Bu, flags, 0u);
+        copy_bit_range(game, pointer_cast<Object_08B217AC>(&local_0), source, 0x4Bu, flags, 0u);
     } else if (kind == 0x48u) {
-        func_08B217AC(game, pointer_cast<Object_08B217AC>(&local_0), source, 0x4Bu, 0u, 0u);
+        copy_bit_range(game, pointer_cast<Object_08B217AC>(&local_0), source, 0x4Bu, 0u, 0u);
     }
-    func_08B215B8(game, object, slot, address_of(record->f4), &local_0, 0u);
+    build_packet(game, object, slot, address_of(record->f4), &local_0, 0u);
 }
 
 // Static constructor / destructor of the two objects at 0x08D68B50 and 0x08D68B60: argument 0 is 1 to build and 0 to
 // destroy (in reverse order), argument 1 is the priority, which must be 0xFFFF.
-GT_FUNCTION(0x08B212D8u, func_08B212D8, Word, (Game &game, u32 construct, u32 priority)) {
+GT_FUNCTION(0x08B212D8u, construct_or_destroy_static_objects, Word, (Game &game, u32 construct, u32 priority)) {
     const Ptr<Object_08B20D10> first = &g_08D68B50;
     {
         GT_FRAME(0x10u);
@@ -222,20 +222,20 @@ GT_FUNCTION(0x08B212D8u, func_08B212D8, Word, (Game &game, u32 construct, u32 pr
         if (priority != 0xFFFFu) {
             return 0xFFFFu;
         }
-        func_08B20D10(game, first, 0u);
+        Class_08CD94F8_construct(game, first, 0u);
     }
-    return func_08B20D10(game, first + 0x10u, 1u);
+    return Class_08CD94F8_construct(game, first + 0x10u, 1u);
 }
 
 // Constructor of the object in argument 0: its vtable, the members at +4, +0x34 and +0x40, and an empty holder at +0x5C.
-GT_FUNCTION(0x08B21B8Cu, func_08B21B8C, Void, (Game &game, Ptr<Object_0892B9DC> object)) {
+GT_FUNCTION(0x08B21B8Cu, Class_08CD9538_construct, Void, (Game &game, Ptr<Object_0892B9DC> object)) {
     GT_FRAME(0x10u);
     object->f0 = methods_08CD9538;
     LightMutex_create(game, address_of(object->f4));
     object->f4.f28.f0 = 0u;
     object->f4.f28.f4 = 0u;
     func_08C4FB18(game, object + 0x34u, object);
-    func_08C4FB30(game, object + 0x40u);
+    Class_08CD95B0_construct(game, object + 0x40u);
     const u32 table = pointer_cast<Object_08B1EB50_old_table>(&g_08D68B7C);
     object->f4.f28.f2C.f8.f0 = table;
     put(game, object + 0x6Cu, 0u);
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08B21B8Cu, func_08B21B8C, Void, (Game &game, Ptr<Object_0892B9DC> 
 
 // Under the container's mutex (+4): when the stamp (argument 3 signed high part, argument 2 unsigned low part) is past the
 // one kept at +0x44 / +0x40 and there is an entry at +0x38, asks 0x08B23FA0(argument 1, entry). Returns 1 if it agreed.
-GT_FUNCTION(0x08B23DA8u, func_08B23DA8, Word, (Game &game, Ptr<Object_08B23DA8> container, u32 handler, u32 low, s32 high)) {
+GT_FUNCTION(0x08B23DA8u, is_newer_path_match, Word, (Game &game, Ptr<Object_08B23DA8> container, u32 handler, u32 low, s32 high)) {
     GT_FRAME(0x20u);
     const u32 lock = container + 4u;
     gt_libc_page_heap_heap_lock(game, lock);
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08B23DA8u, func_08B23DA8, Word, (Game &game, Ptr<Object_08B23DA8> 
     if (entry != 0u) {
         const s32 limit = container->f44;
         if (limit < high || (limit == high && container->f40 < low)) {
-            accepted = func_08B23FA0(game, handler, entry) != 0u ? 1u : 0u;
+            accepted = is_path_prefix(game, handler, entry) != 0u ? 1u : 0u;
         }
     }
     gt_libc_page_heap_heap_unlock(game, lock);

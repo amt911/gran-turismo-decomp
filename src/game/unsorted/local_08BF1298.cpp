@@ -21,13 +21,13 @@ void copy_words(Runtime &rt, u32 to, u32 from, u32 words) {
 // 0x08BF1298 (a0 = vector, a1 = position, a2 = count, a3 = value): the libstdc++ vector<36-byte element>::_M_fill_insert
 // (nothing for count 0). vector is {begin, end, capacity}. With room (spare elements from end to capacity >= count) the
 // value is copied to a 36-byte frame temporary (sp + 0xC); when count is below the elements after `position` the last
-// `count` elements are constructed past the end (func_08BF0F5C), the middle is copied backwards one element at a time and
-// func_08BF0E34 fills the gap; else the surplus copies of the value are constructed at the end (func_08BF0FB4), the tail
+// `count` elements are constructed past the end (copy_elements_2), the middle is copied backwards one element at a time and
+// fill_elements fills the gap; else the surplus copies of the value are constructed at the end (func_08BF0FB4), the tail
 // moved there (func_08BF100C) and the old range filled. Full: a block of size + max(size, count) elements
 // (allocate_memory, the length check throw_length_error(0x08CA43C8) beyond 0x071C71C7) receives the prefix (func_08BF0E8C),
 // count copies of the value (func_08BF0EF0) and the tail, the old range is destroyed (func_08BF0F4C) and freed
 // (free_memory) and begin / end / capacity updated. v0 = the last call's answer, or block + bytes on the full path.
-GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, Ptr<Object_08BF0CD0> vector, u32 position, u32 count, Ptr<u32> value)) {
+GT_FUNCTION(0x08BF1298u, fill_insert_records_2, Void, (Game &game, Ptr<Object_08BF0CD0> vector, u32 position, u32 count, Ptr<u32> value)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_8, 8u);
     put(game, frame.at(0x30u), count);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, Ptr<Object_08BF0CD0> 
     const u32 after_units = static_cast<u32>(signed_of(end - position) >> 2);
     const u32 after = after_units * kInverseNine;
     if (count < after) {
-        func_08BF0F5C(game, end - count * kElement, end, end);
+        copy_elements_2(game, end - count * kElement, end, end);
         const u32 source_end = end - count * kElement;
         const u32 moved = static_cast<u32>(signed_of(source_end - position) >> 2) * kInverseNine;
         vector->f4 += count * kElement;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, Ptr<Object_08BF0CD0> 
             }
         }
           // 0x08BF1410
-        func_08BF0E34(game, position, position + count * kElement, temporary);
+        fill_elements(game, position, position + count * kElement, temporary);
         return;
     }
     func_08BF0FB4(game, end, count - after, temporary);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, Ptr<Object_08BF0CD0> 
     func_08BF100C(game, position, end, new_end);
     vector->f4 += (after_units << 2);
       // 0x08BF147C
-    func_08BF0E34(game, position, end, temporary);
+    fill_elements(game, position, end, temporary);
 }
 
 } // namespace gt::game

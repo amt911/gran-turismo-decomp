@@ -83,14 +83,14 @@ GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output
         const GuestResult both = call_virtual(game, number, 0x50u, {number});
         const u32 low = both.v0;
         const u32 high = both.v1;
-        answer = func_088A58A4(game, entry, 0u, low, high);
+        answer = set_car_code(game, entry, 0u, low, high);
     } else {
         const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(8u), key, text_08C9E188);
         const u32 source = object_pointer->f0;
         if (source == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x14u);
         call_virtual(game, source, 0xCu, {text, source});
-        answer = func_088A5820(game, entry, word(game, text));
+        answer = set_car_code_2(game, entry, word(game, text));
         release_string_018(game.rt, game.ctx, text, frame.at(0u));
     }
     adhoc_new_bool_object(game, frame.at(4u), answer);

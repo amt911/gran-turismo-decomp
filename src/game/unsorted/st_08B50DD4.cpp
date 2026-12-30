@@ -20,12 +20,12 @@ using namespace structured;
 
 // phase (a0), priority (a1): with priority 0xFFFF, tail-calls 0x08B5BB0C (phase 1) or 0x08B5B714 (phase 0) with 0x08D695B0.
 // Otherwise returns 0xFFFF.
-GT_FUNCTION(0x08B5209Cu, func_08B5209C, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08B5209Cu, init_or_flush_static_streams_2, Word, (Game &game, u32 phase, u32 priority)) {
     if (priority != 0xFFFFu) return 0xFFFFu;
     if (phase == 1u) {
-        return func_08B5BB0C(game);
+        return initialize_standard_streams_3(game);
     } else if (phase == 0u) {
-        return func_08B5B714(game);
+        return flush_streams_on_last_release_2(game);
     }
     return 0xFFFFu;
 }
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08B5209Cu, func_08B5209C, Word, (Game &game, u32 phase, u32 priori
 // Records platform::cpu_suspend_intr's answer at 0x08D6E12C and handles slot slot_number of the list at owner (value) + 0xC: an empty slot calls
 // 0x08B6085C(new_entry + 4, 1) and stores new_entry, a filled slot with a non-null new_entry calls the vtable slot +4 of new_entry; then
 // platform::cpu_resume_intr(stored answer).
-GT_FUNCTION(0x08B5C2F8u, func_08B5C2F8, Void, (Game &game, Ptr<Object_08B5C2F8> value, Ptr<Object_08B5C2F8_1> new_entry, u32 slot_number)) {
+GT_FUNCTION(0x08B5C2F8u, install_slot_entry, Void, (Game &game, Ptr<Object_08B5C2F8> value, Ptr<Object_08B5C2F8_1> new_entry, u32 slot_number)) {
     const Ptr<Object_08B5C2F8> owner = value;
     const Ptr<Object_08B5C2F8_1> handle = new_entry;
     const u32 index = slot_number * 4u;
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08B5C2F8u, func_08B5C2F8, Void, (Game &game, Ptr<Object_08B5C2F8> 
 
 // Inserts element new_element into the container value at the slot index 0x08B5C2B0(index_key) gives: grows the two arrays when the index is
 // past count, retains element, releases the old slot entry, stores element and releases and clears the second array.
-GT_FUNCTION(0x08B5D3DCu, func_08B5D3DC, Void, (Game &game, Ptr<Object_08B5D3DC> value, u32 index_key, Ptr<Object_08B5D3DC_2> new_element)) {
+GT_FUNCTION(0x08B5D3DCu, install_facet, Void, (Game &game, Ptr<Object_08B5D3DC> value, u32 index_key, Ptr<Object_08B5D3DC_2> new_element)) {
     const Ptr<Object_08B5D3DC> container = value;
     const u32 temporary = index_key;
     const Ptr<Object_08B5D3DC_2> element = new_element;
@@ -110,20 +110,20 @@ GT_FUNCTION(0x08B5D3DCu, func_08B5D3DC, Void, (Game &game, Ptr<Object_08B5D3DC> 
 
 // Unless bit 2 of the control word (a2) is set: sets up the per-thread search state, calls 0x08B7DC58(object, frame) and
 // either marks the control word (same object, or the probe's node is 0x22) or writes the float result to destination (a1).
-GT_FUNCTION(0x08B61BD8u, func_08B61BD8, Void, (Game &game, Ptr<u8> object, Ptr<float> destination, Ptr<Object_08B61BD8_2> control)) {
+GT_FUNCTION(0x08B61BD8u, parse_float_in_c_locale, Void, (Game &game, Ptr<u8> object, Ptr<float> destination, Ptr<Object_08B61BD8_2> control)) {
     GT_FRAME(0x40u);
     const u32 done = control->f0 & 0x4u;
     if (done != 0u) return;
-    const u32 handle = func_08B79794(game, 0u, 0u);
-    const Ptr<u8> list = func_08B7BBF4(game, handle);
-    func_08B79794(game, 0u, table_08CB5B14);
-    const Ptr<u32> probe = func_08B77D40(game);
+    const u32 handle = set_name_if_known(game, 0u, 0u);
+    const Ptr<u8> list = duplicate_string_2(game, handle);
+    set_name_if_known(game, 0u, table_08CB5B14);
+    const Ptr<u32> probe = get_thread_record(game);
     *probe = 0u;
-    const float previous = func_08B7DC58(game, object, frame.at(0u));
+    const float previous = parse_float(game, object, frame.at(0u));
     const u32 stored = word(game, frame.at(0u));
     bool mark = object == stored;
     if (!mark) {
-        const Ptr<u32> node = func_08B77D40(game);
+        const Ptr<u32> node = get_thread_record(game);
         mark = *node == 0x22u;
     }
     if (mark) {
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B61BD8u, func_08B61BD8, Void, (Game &game, Ptr<u8> object, Ptr<f
     } else {
         *destination = previous;
     }
-    func_08B79794(game, 0u, list);
+    set_name_if_known(game, 0u, list);
     gt_libc_free(game, list);
 }
 

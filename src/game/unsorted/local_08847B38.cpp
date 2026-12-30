@@ -44,7 +44,7 @@ u32 search_records(Game &game, u32 begin, u32 end, u32 key_at, u32 comparator) {
 } // namespace
 
 // If count > 0: builds on the stack a table of 16-bit ids from the list the constructor makes of `object` (each element's virtual
-// +0x3C, bytes swapped), packs `collection` and hands both to func_088D4D48.
+// +0x3C, bytes swapped), packs `collection` and hands both to set_grid_list.
 GT_FUNCTION(0x08847B38u, MRaceParameter_setGridList, Void, (Game &game, u32, u32 collection, u32 count, Ptr<Object_0881E0AC_3> object)) {
     VariableFrame frame(game, 0x50u);
     Frame fixed(game, 0u);  // the fixed frame, for the prologue's stores; closed before the alloca
@@ -81,24 +81,24 @@ GT_FUNCTION(0x08847B38u, MRaceParameter_setGridList, Void, (Game &game, u32, u32
     const Ptr<Object_08861CB0_1> packed = func_08846E50(game, built);
     visible.set(0u, packed);
     gt_core_holder_destroy(game, base);
-    func_088D4D48(game, packed, table);
+    set_grid_list(game, packed, table);
     gt_core_holder_destroy(game, holder);
 }
 
 // First record in [first, last) whose name is not below the string at key_at.
-GT_FUNCTION(0x08BDA464u, func_08BDA464, Word, (Game &game, u32 first, u32 last, u32 key_at)) {
+GT_FUNCTION(0x08BDA464u, find_lower_bound_by_name, Word, (Game &game, u32 first, u32 last, u32 key_at)) {
     const u32 comparator = later_argument(game, 3);
     return search_records(game, first, last, key_at, comparator);
 }
 
 // First record in [first, last) whose name is not below the string at key_at.
-GT_FUNCTION(0x08C40B10u, func_08C40B10, Word, (Game &game, u32 first, u32 last, u32 key_at)) {
+GT_FUNCTION(0x08C40B10u, lower_bound_by_name_2, Word, (Game &game, u32 first, u32 last, u32 key_at)) {
     const u32 comparator = later_argument(game, 3);
     return search_records(game, first, last, key_at, comparator);
 }
 
 // First record in [first, last) whose name is not below the string at key_at.
-GT_FUNCTION(0x08C40C04u, func_08C40C04, Word, (Game &game, u32 first, u32 last, u32 key_at)) {
+GT_FUNCTION(0x08C40C04u, lower_bound_by_name_3, Word, (Game &game, u32 first, u32 last, u32 key_at)) {
     const u32 comparator = later_argument(game, 3);
     return search_records(game, first, last, key_at, comparator);
 }

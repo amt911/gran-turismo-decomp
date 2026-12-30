@@ -32,7 +32,7 @@ void make_holder_self_reload(Game &game, u32 self, u32 text, u32 pair_value, u32
     const u32 fourth_second = word(game, fourth + 4u);
     Symbol_from_text(game, temporary, text);
     const u32 object = allocate_memory(game, 0x2Cu, 4u);
-    func_08A98220(game, object, temporary);
+    Class_08CD4730_construct(game, object, temporary);
     put(game, object, vtable);
     put(game, object + 0x14u, first);
     put(game, object + 0x18u, second);
@@ -43,7 +43,7 @@ void make_holder_self_reload(Game &game, u32 self, u32 text, u32 pair_value, u32
     Symbol_release(game, temporary);
     local_0 = object;  // sw s1, 0(sp), the delay slot of 0x08A5D414's jal
     func_08A5D414(game, &slot.f0, address_of(local_0));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), &slot);  // lw a0, 0x10(sp)
+    call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &slot);  // lw a0, 0x10(sp)
     gt_core_holder_destroy(game, &slot.f0);
 }
 

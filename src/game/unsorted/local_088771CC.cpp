@@ -86,7 +86,7 @@ u32 construct_node_u32(Game &game, u32 owner, u32 name, u32 first, u32 second, u
     const u32 second_extra = word(game, second + 4u);
     const u32 first_extra = word(game, first + 4u);
     const u32 node = allocate_memory(game, 0x24u, 4u);
-    func_08A80214(game, node, name);
+    Class_08CD4120_construct(game, node, name);
     put(game, node, vtable);
     put(game, node + 0x18u, first_extra);
     put(game, node + 0x14u, first_value);
@@ -94,7 +94,7 @@ u32 construct_node_u32(Game &game, u32 owner, u32 name, u32 first, u32 second, u
     put(game, node + 0x1Cu, second_value);
     local_0 = node;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
-    func_08A7C5C8(game, owner, &local_4);
+    call_method_with_resolved_value(game, owner, &local_4);
     return gt_core_holder_destroy(game, &local_4.f0);
 }
 
@@ -110,7 +110,7 @@ void construct_node_void(Game &game, u32 owner, u32 name, u32 first, u32 second,
     const u32 second_extra = word(game, second + 4u);
     const u32 first_extra = word(game, first + 4u);
     const u32 node = allocate_memory(game, 0x24u, 4u);
-    func_08A80214(game, node, name);
+    Class_08CD4120_construct(game, node, name);
     put(game, node, vtable);
     put(game, node + 0x18u, first_extra);
     put(game, node + 0x14u, first_value);
@@ -118,7 +118,7 @@ void construct_node_void(Game &game, u32 owner, u32 name, u32 first, u32 second,
     put(game, node + 0x1Cu, second_value);
     local_0 = node;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
-    func_08A7C5C8(game, owner, &local_4);
+    call_method_with_resolved_value(game, owner, &local_4);
     gt_core_holder_destroy(game, &local_4.f0);
 }
 
@@ -136,17 +136,17 @@ GT_FUNCTION(0x088771CCu, func_088771CC, Void, (Game &game, Ptr<Object_088756F0> 
         const Ptr<u8> answer = Tokenizer_next_word(game, text);
         const u64 both = func_08B77BF4(game, answer);
         const u32 low = static_cast<u32>(both);
-        const float answer_2 = func_08B71EC8(game, low, static_cast<u32>(both >> 32));
+        const float answer_2 = double_to_float(game, low, static_cast<u32>(both >> 32));
         const float scale = answer_2;
         if (static_cast<s32>(word(game, frame.at(0xCu))) > 0) {
-            const Ptr<Object_088771CC_found> found = func_088757B0(game, self, text_08CA0074);
+            const Ptr<Object_088771CC_found> found = find_named_child_two(game, self, text_08CA0074);
             if (found != 0u) func_08AF4470(game, address_of(found->fC), scale);
         }
         drop_string_reference(game, frame, word(game, frame.at(4u)), kEmptyNotifierText, 0x08B93554u);
     }
 }
 
-GT_FUNCTION(0x088F6F04u, func_088F6F04, Void, (Game &game, Ptr<Object_088F6F04> object, u32 source, u32 flags_word, float tick)) {
+GT_FUNCTION(0x088F6F04u, append_ring_record, Void, (Game &game, Ptr<Object_088F6F04> object, u32 source, u32 flags_word, float tick)) {
     const u32 flags = flags_word & 0xFFu;
     const u32 kind = object->fFD;
     const float scaled = tick * 4096.0f;
@@ -172,24 +172,24 @@ GT_FUNCTION(0x088F6F04u, func_088F6F04, Void, (Game &game, Ptr<Object_088F6F04> 
     object->fFD = count;
 }
 
-GT_FUNCTION(0x089714C0u, func_089714C0, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x089714C0u, Class_08C8B5E0_load_first_setter_flag_four, Word, (Game &game, u32 self, u32 stream)) {
     return forward_stream_flag(game, self, stream, 0x089664D4u, 4u);
 }
 
-GT_FUNCTION(0x08971584u, func_08971584, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x08971584u, Class_08C8B5E0_load_first_setter_flag_one, Word, (Game &game, u32 self, u32 stream)) {
     return forward_stream_flag(game, self, stream, 0x089664D4u, 1u);
 }
 
-GT_FUNCTION(0x08971648u, func_08971648, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x08971648u, Class_08C8B5E0_load_second_setter_flag_four, Word, (Game &game, u32 self, u32 stream)) {
     return forward_stream_flag(game, self, stream, 0x08966610u, 4u);
 }
 
-GT_FUNCTION(0x0897170Cu, func_0897170C, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x0897170Cu, Class_08C8B5E0_load_second_setter_flag_one, Word, (Game &game, u32 self, u32 stream)) {
     return forward_stream_flag(game, self, stream, 0x08966610u, 1u);
 }
 
-// func_08C1C680 with other constants:
-GT_FUNCTION(0x08C1C790u, func_08C1C790, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
+// Class_08CD1EB0_forward_member_call with other constants:
+GT_FUNCTION(0x08C1C790u, construct_u32_node, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
     return construct_node_u32(game, owner, name, first, second, methods_08CD1EB0);
 }
 
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08C1F404u, func_08C1F404, Void, (Game &game, Ptr<Object_08808D54> 
     construct_node_void(game, owner, name, first, second, methods_08CD2600);
 }
 
-GT_FUNCTION(0x08C24DA8u, func_08C24DA8, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
+GT_FUNCTION(0x08C24DA8u, construct_node, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
     construct_node_void(game, owner, name, first, second, methods_08CD39D0);
 }
 
@@ -222,20 +222,20 @@ GT_FUNCTION(0x08C2A924u, func_08C2A924, Void, (Game &game, Ptr<Object_08808D54> 
     construct_node_void(game, owner, name, first, second, methods_08CD4390);
 }
 
-GT_FUNCTION(0x08C2D124u, func_08C2D124, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
+GT_FUNCTION(0x08C2D124u, create_method_node, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
     return construct_node_u32(game, owner, name, first, second, methods_08CD44F0);
 }
 
 // 0x08C2F54C: allocates a 0x24-byte node initialised from a1 with the table 0x08CD4800 (see construct_node above).
-GT_FUNCTION(0x08C2F54Cu, func_08C2F54C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
+GT_FUNCTION(0x08C2F54Cu, create_method_node_2, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
     construct_node_void(game, owner, name, first, second, methods_08CD4800);
 }
 
-// func_08C746F0(count = a0, character = fill_byte & 0xFF): a counted string of `count` copies of the byte `character`, at the end
+// create_filled_string_2(count = a0, character = fill_byte & 0xFF): a counted string of `count` copies of the byte `character`, at the end
 // of a block from func_08C74398(count, 0): block[0] = count, block[8] = 0, a single character is stored inline (the jal's
 // delay slot) instead of letting gt_libc_memset(chars, character, count) fill it, and the byte at 0x08CDBE28 terminates it.
 // count == 0 returns the shared empty string at 0x08D77498 + 0xC and allocates nothing. v0 = the characters.
-GT_FUNCTION(0x08C746F0u, func_08C746F0, Word, (Game &game, u32 count, u32 fill_byte)) {
+GT_FUNCTION(0x08C746F0u, create_filled_string_2, Word, (Game &game, u32 count, u32 fill_byte)) {
     const u32 empty_text = table_08D774A4;
     const u32 character = sext(fill_byte, 8);
     GT_FRAME(0x20u);

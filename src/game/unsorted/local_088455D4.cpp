@@ -78,8 +78,8 @@ GT_FUNCTION(0x088455D4u, mGadgetCondition_construct_2, Void, (Game &game, Ptr<mG
     }
     self->f0 = methods_08CBD788;
     const u32 buffer = static_cast<u32>(operator_new(game, 8u));
-    func_08893F7C(game, buffer);
-    func_08893C40(game, buffer, source);
+    Class_08CC1DA8_construct_2(game, buffer);
+    copy_array_contents(game, buffer, source);
     self->f14.f0 = buffer;
     if (sext(u8_at(game, &g_08D751A0), 8) == 0u) {
         const u32 present = static_cast<u32>(cxa_guard_acquire(game, &g_08D751A0));
@@ -91,17 +91,17 @@ GT_FUNCTION(0x088455D4u, mGadgetCondition_construct_2, Void, (Game &game, Ptr<mG
     self->f14.f4 = &g_08D751A8;
 }
 
-GT_FUNCTION(0x08971A00u, func_08971A00, Word, (Game &game, Ptr<Object_08965BE0> self, u32 stream)) {
+GT_FUNCTION(0x08971A00u, Class_08C8B5E0_read_and_set_two_bit_field, Word, (Game &game, Ptr<Object_08965BE0> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 answer = u8_at(game, frame.at(1u));
-    return func_089666F8(game, self, answer == 0u ? 0u : 3u);
+    return Class_08C8B5E0_set_guarded_two_bit_field(game, self, answer == 0u ? 0u : 3u);
 }
 
-GT_FUNCTION(0x08975FDCu, func_08975FDC, Word, (Game &game, Ptr<Object_08974618> self, u32 stream)) {
+GT_FUNCTION(0x08975FDCu, read_and_set_start_values, Word, (Game &game, Ptr<Object_08974618> self, u32 stream)) {
     Frame frame(game, 0x40u);
     read_stream(game, stream, frame, kWideSlots, methods_08CCDA08, false);
-    return func_08974618(game, self, frame.at(4u));
+    return set_all_start_values(game, self, frame.at(4u));
 }
 
 GT_FUNCTION(0x089EBF78u, func_089EBF78, Word, (Game &game, Ptr<Object_089EBF78> self, u32 stream)) {
@@ -114,7 +114,7 @@ GT_FUNCTION(0x089EBF78u, func_089EBF78, Word, (Game &game, Ptr<Object_089EBF78> 
     return flag;
 }
 
-GT_FUNCTION(0x089EC038u, func_089EC038, Word, (Game &game, Ptr<Object_089EC038> self, u32 stream)) {
+GT_FUNCTION(0x089EC038u, read_flag_bit_two, Word, (Game &game, Ptr<Object_089EC038> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x089EC038u, func_089EC038, Word, (Game &game, Ptr<Object_089EC038> 
     return flag;
 }
 
-GT_FUNCTION(0x089EC0F8u, func_089EC0F8, Word, (Game &game, Ptr<Object_089EC0F8> self, u32 stream)) {
+GT_FUNCTION(0x089EC0F8u, read_flag_bit_one, Word, (Game &game, Ptr<Object_089EC0F8> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x089EC0F8u, func_089EC0F8, Word, (Game &game, Ptr<Object_089EC0F8> 
 
 // Reads a byte from the stream stream into bit 0 of the word at self + 0x150 (the flag helper).
 // Reads a byte from the stream stream (tag 0x08CCD9C0) and sets bit 0 of the word at self + 0x150 to (byte != 0).
-GT_FUNCTION(0x089EC1B8u, func_089EC1B8, Word, (Game &game, Ptr<Object_089EC1B8> self, u32 stream)) {
+GT_FUNCTION(0x089EC1B8u, read_flag_bit_zero, Word, (Game &game, Ptr<Object_089EC1B8> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x089EC1B8u, func_089EC1B8, Word, (Game &game, Ptr<Object_089EC1B8> 
     return flag;
 }
 
-GT_FUNCTION(0x08A0A7ACu, func_08A0A7AC, Word, (Game &game, Ptr<Object_08A0A7AC> self, u32 stream)) {
+GT_FUNCTION(0x08A0A7ACu, read_first_flag_2, Word, (Game &game, Ptr<Object_08A0A7AC> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A0A7ACu, func_08A0A7AC, Word, (Game &game, Ptr<Object_08A0A7AC> 
 }
 
 // Reads a byte from the stream stream into bit 1 of the word at self + 0x1A0 (the flag helper).
-GT_FUNCTION(0x08A0AC10u, func_08A0AC10, Word, (Game &game, Ptr<Object_08A0AC10> self, u32 stream)) {
+GT_FUNCTION(0x08A0AC10u, read_second_flag_3, Word, (Game &game, Ptr<Object_08A0AC10> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08A0AC10u, func_08A0AC10, Word, (Game &game, Ptr<Object_08A0AC10> 
 // Object byte +0x34 (signed) that is not negative: func_08C7AB38(byte), func_08C7A988(0x2710), the byte becomes -1, and the
 // handle at 0x08D41AD0+0x474 is released (func_08C7AA20). The halfword +0x30 then drops one of the counters at +0x48C (0x1000)
 // or +0x488 (0x1001) before func_08C7AA08 releases the handle again. Otherwise the byte is returned unchanged.
-GT_FUNCTION(0x08AEC800u, func_08AEC800, Void, (Game &game, Ptr<Object_08AEC6F8> self)) {
+GT_FUNCTION(0x08AEC800u, release_atrac_id_2, Void, (Game &game, Ptr<Object_08AEC6F8> self)) {
     const Ptr<Object_08AEC800_base> base = pointer_cast<Object_08AEC800_base>(&g_08D41AD0);
     GT_FRAME(0x10u);
     const s32 index = static_cast<s32>(sext(self->f34, 8));

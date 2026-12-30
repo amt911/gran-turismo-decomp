@@ -13,15 +13,15 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_0881C240(this, x) -> this: func_0881BBF4(x) -> v; func_08A950D0(&local, 0, car_collection::func_0881AA44(v), 16); func_0881B0D8(v, the
+// mCarCollection_serialize_to_new_holder(this, x) -> this: func_0881BBF4(x) -> v; make_holder_from_source(&local, 0, car_collection::compute_data_size(v), 16); serialize_record(v, the
 // local object's +0x14); Holder_copy_3(this, &local); the local released.
-GT_FUNCTION(0x0881C240u, func_0881C240, Word, (Game &game, u32 self, Ptr<Object_0881BBF4> x)) {
+GT_FUNCTION(0x0881C240u, mCarCollection_serialize_to_new_holder, Word, (Game &game, u32 self, Ptr<Object_0881BBF4> x)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_0881AA44> value = func_0881BBF4(game, x);
-    const u32 size = func_0881AA44(game, value);
-    (void)func_08A950D0(game, address_of(local_0), 0u, size, 16u);
-    (void)func_0881B0D8(game, value, word(game, local_0 + 20u));
+    const u32 size = compute_data_size(game, value);
+    (void)make_holder_from_source(game, address_of(local_0), 0u, size, 16u);
+    (void)serialize_record(game, value, word(game, local_0 + 20u));
     (void)Holder_copy_3(game, self, &local_0);
     (void)gt_core_holder_destroy(game, &local_0);
     return self;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x0881D2ECu, MCarCollection_setFlg, Word, (Game &game, u32 destinati
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> handle = func_0881B068(game, object);
     gt_core_holder_destroy(game, &holder);
-    const u32 index = func_0881BF5C(game, address_of(handle->f0), static_cast<u32>(count), pointer_cast<Object_0881BF5C_2>(array), &local_10, &local_8);
+    const u32 index = parse_car_argument(game, address_of(handle->f0), static_cast<u32>(count), pointer_cast<Object_0881BF5C_2>(array), &local_10, &local_8);
     const u32 first_output = local_10.f0;
     const u32 second_output = local_10.f4;
     if (first_output == 0xFFFFFFFFu && second_output == 0xFFFFFFFFu) {
@@ -86,7 +86,7 @@ GT_FUNCTION(0x0881D2ECu, MCarCollection_setFlg, Word, (Game &game, u32 destinati
 }
 
 // MCarCollection_getNewlyGainedCars(this) — like car_collection::MCarCollection_getMyAllCarCount (0x0881D7F0): a holder made by mCarCollection_holder_from (gt_core_null_object_check(message) when null), v = func_0881B068(object),
-// released; a local from func_0881DB64(&local, v) assigned to this and released.
+// released; a local from list_newly_gained_cars(&local, v) assigned to this and released.
 GT_FUNCTION(0x0881DCA8u, MCarCollection_getNewlyGainedCars, Void, (Game &game, u32 self, u32 receiver)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x0881DCA8u, MCarCollection_getNewlyGainedCars, Void, (Game &game, u
     if (object == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_0881ACB0> value = func_0881B068(game, object);
     (void)gt_core_holder_destroy(game, &local_4);
-    (void)func_0881DB64(game, frame.at(0u), value);
+    (void)list_newly_gained_cars(game, frame.at(0u), value);
     {
         u32 source = frame.at(0u);
         if (self != source) (void)gt_core_holder_reset(game, self, word(game, source));
@@ -127,7 +127,7 @@ GT_FUNCTION(0x0881E35Cu, MCarCollection_addFrom, Void, (Game &game, u32 owner, u
     const Ptr<Object_0881A880> second_value = func_0881B068(game, second);
     gt_core_holder_destroy(game, &slot_b);
 
-    const u32 combined = func_0881B820(game, first_value, second_value, 0u);
+    const u32 combined = add_unowned_car_colors(game, first_value, second_value, 0u);
     adhoc_new_integer_object(game, address_of(out), combined);
     if (owner != address_of(out)) gt_core_holder_reset(game, owner, out);
     gt_core_holder_destroy(game, &out);
@@ -180,9 +180,9 @@ GT_FUNCTION(0x0881EF0Cu, MCarCollection_serializeForTransferring, Word, (Game &g
     const Ptr<Object_0881AA7C> resolved = func_0881B068(game, object);
     gt_core_holder_destroy(game, &handle);
     const u32 value = func_0881AA7C(game, resolved);
-    func_08A950D0(game, address_of(record), 0u, value, 0x10u);
+    make_holder_from_source(game, address_of(record), 0u, value, 0x10u);
     const Ptr<Object_0881EF0C_inner> inner = record;
-    func_0881B324(game, resolved, inner->f14);
+    serialize_header_and_entries(game, resolved, inner->f14);
     if (output != address_of(record)) gt_core_holder_reset(game, output, record);
     return gt_core_holder_destroy(game, &record);
 }
@@ -198,7 +198,7 @@ GT_FUNCTION(0x0881F048u, MCarCollection_getMyCarCountEachMaker, Word, (Game &gam
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881C89C_1> converted = func_0881B068(game, object);
     gt_core_holder_destroy(game, &temporary);
-    func_0881C89C(game, &local_0, converted, 0u);
+    count_cars_per_maker(game, &local_0, converted, 0u);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0.f0);
     return gt_core_holder_destroy(game, &local_0.f0);
 }
@@ -305,7 +305,7 @@ GT_FUNCTION(0x0881F2D8u, mCarCollection_give_car_num, Word, (Game &game, u32 tex
 // MCarCollection_getListupCount(target, key, count, args): with x = args->+0's and y = args->+4's virtual slot 0x30 (0 when count is below 1
 // / 2; gt_core_null_object_check(0x08C98EFC) first for a null object) and r = func_0881B068(w) for the word w of the value object
 // mCarCollection_holder_from(temp, key) fills (gt_core_null_object_check(0x08C98F48) when 0; destroyed after): adhoc_new_integer_object(temp,
-// func_0881F5CC(r, 0, x, y)) builds a value object that goes to target.
+// list_filtered_cars(r, 0, x, y)) builds a value object that goes to target.
 GT_FUNCTION(0x0881F8A8u, MCarCollection_getListupCount, Word, (Game &game, u32 target, u32 key, u32 count, Ptr<Object_0881F8A8_3> args)) {
     GT_FRAME(0x30u);
     const auto slot = [&](Ptr<Object_0881F8A8_3> address) {
@@ -321,7 +321,7 @@ GT_FUNCTION(0x0881F8A8u, MCarCollection_getListupCount, Word, (Game &game, u32 t
     if (value == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881F5CC> found = func_0881B068(game, value);
     gt_core_holder_destroy(game, &source);
-    const u32 result = func_0881F5CC(game, found, 0u, first, second);
+    const u32 result = list_filtered_cars(game, found, 0u, first, second);
     GT_LOCAL(u32, temporary, 0u);
     adhoc_new_integer_object(game, address_of(temporary), result);
     {
@@ -330,7 +330,7 @@ GT_FUNCTION(0x0881F8A8u, MCarCollection_getListupCount, Word, (Game &game, u32 t
     }
 }
 
-GT_FUNCTION(0x0881FAF8u, func_0881FAF8, Void, (Game &game, u32 count)) {
+GT_FUNCTION(0x0881FAF8u, allocate_entry_array, Void, (Game &game, u32 count)) {
     GT_FRAME(0x10u);
     const u32 answer = count;
     const u32 byte_size = count << 4;
@@ -341,7 +341,7 @@ GT_FUNCTION(0x0881FAF8u, func_0881FAF8, Void, (Game &game, u32 count)) {
 
 // 0x0881FB28 (index = index, a1 = source of four words): the four words go to entry `index` of the 16-byte table at
 // 0x08CE2ACC, the word from +0xC first; v0 = that word.
-GT_FUNCTION(0x0881FB28u, func_0881FB28, Void, (Game &game, u32 index, Ptr<Object_0881FB28_1> source)) {
+GT_FUNCTION(0x0881FB28u, set_entry_at_index, Void, (Game &game, u32 index, Ptr<Object_0881FB28_1> source)) {
     const Ptr<Object_0881FB28_dest> dest = g_08CE2ACC + (index << 4);
     const u32 first = source->f0;
     const u32 fourth = source->fC;
@@ -354,7 +354,7 @@ GT_FUNCTION(0x0881FB28u, func_0881FB28, Void, (Game &game, u32 index, Ptr<Object
 }
 
 // Compares the floats at +8 of self and object: -1, 0 or 1.
-GT_FUNCTION(0x0881FB5Cu, func_0881FB5C, Word, (Game &game, Ptr<Object_0881FB5C> self, Ptr<Object_0881FB5C_1> object)) {
+GT_FUNCTION(0x0881FB5Cu, compare_by_float_field, Word, (Game &game, Ptr<Object_0881FB5C> self, Ptr<Object_0881FB5C_1> object)) {
     const float left = self->f8;
     const float right = object->f8;
     s32 order = 0;
@@ -362,8 +362,8 @@ GT_FUNCTION(0x0881FB5Cu, func_0881FB5C, Word, (Game &game, Ptr<Object_0881FB5C> 
     return static_cast<u32>(order);
 }
 
-// func_0881FC80(): operator_delete_array(the object at 0x08CE2ACC) when set; both words 0x08CE2ACC and 0x08CE2AD0 cleared.
-GT_FUNCTION(0x0881FC80u, func_0881FC80, Void, (Game &game)) {
+// free_entry_array(): operator_delete_array(the object at 0x08CE2ACC) when set; both words 0x08CE2ACC and 0x08CE2AD0 cleared.
+GT_FUNCTION(0x0881FC80u, free_entry_array, Void, (Game &game)) {
     const u32 object = g_08CE2ACC;
     {
         GT_FRAME(0x10u);

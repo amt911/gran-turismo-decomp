@@ -27,10 +27,10 @@ using namespace structured;
 
 // Clears four 0x28-byte name records at 0x08CDD6E4, then initialises four 0x84-byte records at 0x08CE9C88: each is zeroed, bytes of
 // the table at 0x08CDD700 become scaled floats, and the name is attached.
-GT_FUNCTION(0x088F574Cu, func_088F574C, Word, (Game &game)) {
+GT_FUNCTION(0x088F574Cu, init_suspension_records, Word, (Game &game)) {
     GT_FRAME(0x30u);
     const float scale = float_of(0x451F6000u);
-    for (u32 index = 0u; index != 4u; ++index) func_0893A814(game, &g_08CDD6E4 + index * 0x28u, 0u);
+    for (u32 index = 0u; index != 4u; ++index) reset_and_cap_bytes(game, &g_08CDD6E4 + index * 0x28u, 0u);
     Ptr<Object_0893A854_1> name = &g_08CDD6E4;
     Ptr<Object_0893A854> record = &g_08CE9C88;
     Ptr<Object_088F574C_table> table = &g_08CDD700;
@@ -38,11 +38,11 @@ GT_FUNCTION(0x088F574Cu, func_088F574C, Word, (Game &game)) {
     for (u32 step = 0u; step != 4u; ++step) {
         gt_libc_memset(game, pointer_cast<u8>(record), 0u, 0x84u);
         const float first = static_cast<float>(table->f0) / scale;
-        func_0893A854(game, record, name, 0u, float_of(0x3CC6F2D5u), first);
+        build_curve_from_bytes(game, record, name, 0u, float_of(0x3CC6F2D5u), first);
         const float second = static_cast<float>(table->f1) / scale;
         const float third = static_cast<float>(table->f2) / scale;
-        func_0893A8D8(game, record, name, 0u, float_of(0x3C5BE3F9u), second, third);
-        attached = func_0893A9CC(game, record, name);
+        build_two_sided_curve(game, record, name, 0u, float_of(0x3C5BE3F9u), second, third);
+        attached = compute_suspension_terms(game, record, name);
         ++record;
         ++name;
         ++table;
@@ -52,20 +52,20 @@ GT_FUNCTION(0x088F574Cu, func_088F574C, Word, (Game &game)) {
 
 // Opens the file named from self+0xC plus a suffix and, for the record picked in self+0x1F4, reads it into a new buffer and stores the
 // record's +8 word in *slot. `mode`, `second` and `third` are passed through. Gives the buffer, or 0.
-GT_FUNCTION(0x08937918u, func_08937918, Word, (Game &game, Ptr<Object_08937918> self, u32 mode, u32 second, u32 third, Ptr<Object_08937918_4> slot)) {
+GT_FUNCTION(0x08937918u, read_record_data_from_file, Word, (Game &game, Ptr<Object_08937918> self, u32 mode, u32 second, u32 third, Ptr<Object_08937918_4> slot)) {
     GT_FRAME(0x240u);
     const Ptr<Object_08938E50> records = address_of(self->f1F4);
     // Called by address: the a1 it leaves behind is the next call's second argument.
     const GuestResult busy = call_address(game, 0x0893656Cu, {self, mode, second, third});
     const u32 prepared = func_08936578(game, self, busy.a1, second, third);
     if (busy.v0 != 0u) return 0u;
-    const u32 choice = func_08939920(game, records, prepared);
+    const u32 choice = find_entry_index_by_key_2(game, records, prepared);
     if (choice == 0xFFFFFFFFu) return 0u;
     const Ptr<Object_08937918_record> record = func_08938EF0(game, records, choice);
     const u32 file = frame.at(0x108u);
     GT_LOCAL(u8, path, 8u);
-    func_08B0CC04(game, file);
-    func_08B7BB6C(game, address_of(path), self + 0xCu);
+    Class_08CD7B80_construct(game, file);
+    libc_strcpy(game, address_of(path), self + 0xCu);
     func_08B7B9AC(game, &path, text_08CA2220);
     Ptr<Object_0880D054_2> buffer = 0u;
     if (signed_of(func_08B0C99C(game, file, address_of(path), 0u, 0u)) >= 0) {
@@ -74,8 +74,8 @@ GT_FUNCTION(0x08937918u, func_08937918, Word, (Game &game, Ptr<Object_08937918> 
         GT_LOCAL(u32[2], request, 0u);  // {buffer, size}
         request[1] = record->f8;
         request[0] = buffer;
-        func_08B0C650(game, file, address_of(request[0]));
-        func_08B0C778(game, file);
+        forward_value_with_flag(game, file, address_of(request[0]));
+        close_and_release_file(game, file);
         slot->f0 = record->f8;
     }
     Class_08CD7B80_destroy(game, file);
@@ -84,18 +84,18 @@ GT_FUNCTION(0x08937918u, func_08937918, Word, (Game &game, Ptr<Object_08937918> 
 
 // Destroys a panel object without freeing it: resets its two tables of functions, destroys the member at +0x10C and the elements of
 // the three vectors at +0x100, +0xF4 and +0xE8, frees their storage and ends with the base destructor. `self` is the panel.
-GT_FUNCTION(0x08A08B2Cu, func_08A08B2C, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
+GT_FUNCTION(0x08A08B2Cu, mColorFace_destroy_2, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
     self->f0 = methods_08CBC288;
     self->f38 = methods_08CBC4C0;
     GT_FRAME(0x20u);
-    func_089F9B74(game, address_of(self->f10C));
+    destroy_range_and_free(game, address_of(self->f10C));
     func_08C12060(game, self->f100.f0, self->f100.f4);
     if (const u32 data = self->f100.f0; data != 0u) gt_libc_free(game, data);
     for (const u32 vector : {244u, 232u}) {
         func_08BEEA84(game, word(game, self + vector), word(game, self + vector + 4u));
         if (const u32 data = word(game, self + vector); data != 0u) free_memory(game, data);
     }
-    return func_0896BC0C(game, pointer_cast<mWidget>(self));
+    return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
 } // namespace gt::game

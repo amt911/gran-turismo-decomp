@@ -132,15 +132,15 @@ void emit_record_groups(Game &game, u32 self, u32 argument_value) {
                         render::load_matrix(game, self + (static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 0xEu))))) << 6) + 0x4A0u);
                     } else {
                         render::load_identity(game);
-                        func_0889AB88(game, word(game, frame.at(0x38u)), static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 0xEu))))), block);
+                        aim_through_virtuals_2(game, word(game, frame.at(0x38u)), static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 0xEu))))), block);
                     }
                     last_index = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 0xEu)))));
                 }
-                func_08BAC1E8(game, vector, record);
+                transform_point_2(game, vector, record);
             }
             ++done;
             put(game, frame.at(0x34u), done);
-            func_0889B0B0(game, slot, frame.at(0u), &local_10, frame.at(0x20u));
+            build_frame_from_points(game, slot, frame.at(0u), &local_10, frame.at(0x20u));
             slot += 0x40u;
             group_offset += 0x38u;
             put(game, frame.at(0x30u), group_offset);
@@ -158,10 +158,10 @@ void rebuild_name_members(Game &game, u32 self) {
     constexpr u32 kSource = &g_08CF6ED8;
     GT_LOCAL(u32, handle_slot, 0x14u);
     GT_LOCAL(u32, name_slot, 0x18u);
-    func_08A9DD14(game, address_of(handle_slot));
+    acquire_initialized_instance(game, address_of(handle_slot));
     const u32 handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
-    const u32 name = func_08A9BC30(game, handle);
+    const u32 name = get_first_member_after_lock_2(game, handle);
     func_08A7C0F0(game, &name_slot, name);
     gt_core_holder_destroy(game, &handle_slot);
     // Two temporaries built from the name and a constant string each.
@@ -241,7 +241,7 @@ u32 push_value_into_heap(Game &game, u32 self, float value) {
             const u32 parent = (size - 2u) / 2u;
             u32 node = table + (parent << 2);
             for (u32 i = 0;; ++i) {
-                func_08BB1A00(game, table, parent - i, size, word(game, node), kComparator);
+                sift_down_heap_2(game, table, parent - i, size, word(game, node), kComparator);
                 node -= 4u;
                 if (parent == i) break;
             }
@@ -253,10 +253,10 @@ u32 push_value_into_heap(Game &game, u32 self, float value) {
         if (call_address(game, kComparator, {frame.at(0u), top}).v0 != 0u) {
             const u32 last = word(game, self + 0x184u);
             put(game, self + 0x184u, top);
-            func_08BB1A00(game, table, 0u, (self + 0x184u - table) >> 2, last, kComparator);
+            sift_down_heap_2(game, table, 0u, (self + 0x184u - table) >> 2, last, kComparator);
             entry = word(game, table + 8u);
             put_float(game, entry + 0x44u, value);
-            func_08BB191C(game, table, ((self + 0x188u - table) >> 2) - 1u, 0u, word(game, self + 0x184u), kComparator);
+            sift_up_heap_2(game, table, ((self + 0x188u - table) >> 2) - 1u, 0u, word(game, self + 0x184u), kComparator);
         }
     }
     return entry;
@@ -279,19 +279,19 @@ void update_slot_records(Game &game, u32 object) {
         const u32 pair_offset = pair_value << 2;
         const u32 row = pair_offset + block7;
         if (flag != 0u) {
-            const u32 record = func_08955300(game, object, i);
+            const u32 record = get_indexed_state_member(game, object, i);
             ++i;
             put_float(game, record + 0xC8u, three);
             continue;
         }
-        const u32 record = func_08955300(game, object, i);
-        const float measured = func_0893C91C(game, object, i);
+        const u32 record = get_indexed_state_member(game, object, i);
+        const float measured = get_combined_record_offset(game, object, i);
         float sum = float_at(game, record + 0xBCu);
         sum = sum + float_at(game, record + 0xC4u);
-        const float adjusted = func_0893C80C(game, object, i, 2u, measured);
+        const float adjusted = get_combined_slot_value(game, object, i, 2u, measured);
         float target = adjusted;
         float scale = float_at(game, row + 0x318u);
-        const float curve = func_08B499B8(game, float_at(game, block6 + 0x700u));
+        const float curve = compute_sine(game, float_at(game, block6 + 0x700u));
         const float rate = float_at(game, block6 + 0x6Cu);
         const float scaled_curve = hot::psp_mul(scale, curve);
         const float limit = float_at(game, block6 + 0x3Cu);
@@ -339,7 +339,7 @@ u32 convert_with_handle(Game &game, u32 destination, u32 a1, u32 mode, u32 indir
     if (mode == 0u) {
         const u32 handle = handle_slot;
         if (handle == 0u) gt_core_null_object_check(game);
-        func_08A0AD70(game, address_of(local_8), handle + 0x20u);
+        construct_field_name(game, address_of(local_8), handle + 0x20u);
         StringObject_make(game, &local_C, &local_8);
         if (destination != address_of(local_C)) gt_core_holder_reset(game, destination, local_C);
         gt_core_holder_destroy(game, &local_C);
@@ -354,7 +354,7 @@ u32 convert_with_handle(Game &game, u32 destination, u32 a1, u32 mode, u32 indir
         kept_v1 = word(game, vtable + 0xCu);
         call_address(game, kept_v1, {address_of(local_4), source});
         const u32 member = handle + 0x20u;
-        func_08A0B0CC(game, &local_20, address_of(local_4));
+        construct_from_key(game, &local_20, address_of(local_4));
         if (member != address_of(local_20)) {
             Vector4_assign(game, member, address_of(local_20));
             put(game, member + 0x10u, local_20.f10);
@@ -414,14 +414,14 @@ u32 apply_record_to_target(Game &game, u32 self, u32 key) {
             scale = func_089CD978(game, self);
             const float divisor = func_089CD19C(game, self);
             scale = scale / divisor;
-            const float gain = func_089CD910(game, self);
+            const float gain = get_inner_main_axis_size(game, self);
             offset = hot::psp_mul(gain, float_at(game, self + 0x140u)) + float_at(game, self + 0x124u);
         }
     }
-    if (func_089CE03C(game, self, key) == 0u) {
+    if (is_item_index_valid(game, self, key) == 0u) {
         return 0u;
     }
-    const u32 record = func_089CE1F4(game, self, key);
+    const u32 record = get_active_array_element(game, self, key);
     u32 target = word(game, record + 0xCu);
     if (target == 0u) {
         target = word(game, self + 0x154u);
@@ -444,12 +444,12 @@ u32 apply_record_to_target(Game &game, u32 self, u32 key) {
     local_8 = b;
     local_4 = c;
     local_0 = d;
-    func_0896A9C4(game, target, &local_C, &local_8, &local_4, &local_0);
+    set_bounds_2(game, target, &local_C, &local_8, &local_4, &local_0);
     const u32 flags = word(game, record + 0x20u);
     const u32 word_e0 = word(game, target + 0xE0u);
     put(game, target + 0xE0u, ((word_e0 & ~(1u << 14u)) | (((((flags & 0x30000u) - 0x30000u) < 1u ? 1u : 0u) & 1u) << 14u)));
-    func_089687D8(game, target, (word(game, record + 0x20u) >> 19) & 1u);
-    func_08968850(game, target, (word(game, record + 0x20u) >> 20) & 1u);
+    set_low_flag_bits_on_chain(game, target, (word(game, record + 0x20u) >> 19) & 1u);
+    set_flag_bit_three_on_chain(game, target, (word(game, record + 0x20u) >> 20) & 1u);
     return target;
 }
 
@@ -463,13 +463,13 @@ void run_object_with_strings(Game &game, u32 self, u32 value) {
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(Object_08A5BAD8, local_18, 0x18u);
-    if (func_089A717C(game, self) == 0u) return;
-    while (func_089A6EA4(game, self) == 0u) {
+    if (get_held_object(game, self) == 0u) return;
+    while (get_first_state(game, self) == 0u) {
         func_08B1A844(game);
         func_089C4558(game, 1u);
     }
-    if (func_089A6EA4(game, self) != 1u) return;
-    if (func_089A6F38(game, self) != 0u) return;
+    if (get_first_state(game, self) != 1u) return;
+    if (get_second_state(game, self) != 0u) return;
     if (word(game, self + 0x2Cu) != 0u) {
         GT_LOCAL(u32, first, 0x10u);
         const u32 second = frame.at(0x14u);
@@ -497,44 +497,44 @@ void run_object_with_strings(Game &game, u32 self, u32 value) {
         }
         gt_core_holder_destroy(game, &first);
     }
-    func_089A6F84(game, self, 1u);
+    set_second_state(game, self, 1u);
 }
 
 } // namespace
 
-GT_FUNCTION(0x0889AB88u, func_0889AB88, Void, (Game &game, Ptr<Object_08899D84> object, u32 index, u32 table)) {
+GT_FUNCTION(0x0889AB88u, aim_through_virtuals_2, Void, (Game &game, Ptr<Object_08899D84> object, u32 index, u32 table)) {
     aim_through_virtuals(game, object, index, table);
 }
 
-GT_FUNCTION(0x0889B1FCu, func_0889B1FC, Void, (Game &game, Ptr<Object_0889B1FC> self, Ptr<Object_08899D84> argument_value)) {
+GT_FUNCTION(0x0889B1FCu, emit_record_groups_2, Void, (Game &game, Ptr<Object_0889B1FC> self, Ptr<Object_08899D84> argument_value)) {
     emit_record_groups(game, self, argument_value);
 }
 
-GT_FUNCTION(0x088AA504u, func_088AA504, Void, (Game &game, Ptr<Object_08899D84> self, Ptr<Car> flag)) {
+GT_FUNCTION(0x088AA504u, reset_entry_tables_2, Void, (Game &game, Ptr<Object_08899D84> self, Ptr<Car> flag)) {
     reset_entry_tables(game, self, flag);
 }
 
-GT_FUNCTION(0x088B723Cu, func_088B723C, Word, (Game &game, Ptr<Object_088B723C> self, float value)) {
+GT_FUNCTION(0x088B723Cu, push_value_into_heap_2, Word, (Game &game, Ptr<Object_088B723C> self, float value)) {
     return push_value_into_heap(game, self, value);
 }
 
-GT_FUNCTION(0x088BB780u, func_088BB780, Float, (Game &game, Ptr<Object_088BB664_1> curve, float x)) {
+GT_FUNCTION(0x088BB780u, evaluate_ramp, Float, (Game &game, Ptr<Object_088BB664_1> curve, float x)) {
     return ramp_between_values(game, curve, x);
 }
 
-GT_FUNCTION(0x0893CA3Cu, func_0893CA3C, Void, (Game &game, Ptr<Car> object)) {
+GT_FUNCTION(0x0893CA3Cu, update_slot_records_2, Void, (Game &game, Ptr<Car> object)) {
     update_slot_records(game, object);
 }
 
-GT_FUNCTION(0x089A7C80u, func_089A7C80, Void, (Game &game, Ptr<mRootTransition> self, Ptr<Object_08809BB0_1> value)) {
+GT_FUNCTION(0x089A7C80u, run_object_with_strings_2, Void, (Game &game, Ptr<mRootTransition> self, Ptr<Object_08809BB0_1> value)) {
     run_object_with_strings(game, self, value);
 }
 
-GT_FUNCTION(0x089C5E4Cu, func_089C5E4C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089C5E4Cu, rebuild_name_members_2, Void, (Game &game, u32 self)) {
     rebuild_name_members(game, self);
 }
 
-GT_FUNCTION(0x089CE23Cu, func_089CE23C, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {
+GT_FUNCTION(0x089CE23Cu, apply_record_to_target_2, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {
     return apply_record_to_target(game, self, key);
 }
 

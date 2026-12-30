@@ -122,7 +122,7 @@ GT_FUNCTION(0x08C287ACu, func_08C287AC, Word, (Game &game, Ptr<Object_08C28648> 
 
 // Creates a tree node for the pair of strings at `value` and links it under `parent` (map, force_left, parent, value);
 // without force_left the side comes from comparing the new key with the parent's. Returns the node.
-GT_FUNCTION(0x08C28918u, func_08C28918, Word, (Game &game, Ptr<Object_08C28918> tree, u32 insert_left, Ptr<Object_08B5F2B8_1> parent_node, Ptr<Object_08C28918_3> string_pair)) {
+GT_FUNCTION(0x08C28918u, insert_string_pair_node, Word, (Game &game, Ptr<Object_08C28918> tree, u32 insert_left, Ptr<Object_08B5F2B8_1> parent_node, Ptr<Object_08C28918_3> string_pair)) {
     const Ptr<Object_08C28918> map = tree;
     const u32 force_left = insert_left;
     const Ptr<Object_08B5F2B8_1> parent = parent_node;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08C28918u, func_08C28918, Word, (Game &game, Ptr<Object_08C28918> 
         Holder_copy_3(game, node + 0x10u, pointer_cast<u32>(value));
         Holder_copy_3(game, node + 0x14u, address_of(value->f4));
     }
-    func_08B5F2B8(game, left, node, parent, header);
+    tree_insert_and_rebalance(game, left, node, parent, header);
     map->f4.f10.f0 += 1u;
     return node;
 }
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08C2ABE4u, func_08C2ABE4, Void, (Game &game, Ptr<Object_08C2ABE4> 
 }
 
 // Destroys each 4-byte smart pointer in [first, last).
-GT_FUNCTION(0x08C2AD44u, func_08C2AD44, Void, (Game &game, Ptr<u32> value, u32 head_end, u32)) {
+GT_FUNCTION(0x08C2AD44u, destroy_holders_2, Void, (Game &game, Ptr<u32> value, u32 head_end, u32)) {
     const Ptr<u32> first = value;
     const u32 last = head_end;
     GT_FRAME(0x10u);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08C2AD44u, func_08C2AD44, Void, (Game &game, Ptr<u32> value, u32 h
 }
 
 // Destroys the smart pointer at +4 of each 12-byte element in [first, last).
-GT_FUNCTION(0x08C2ADCCu, func_08C2ADCC, Void, (Game &game, Ptr<Object_08C2ADCC> value, u32 end, u32)) {
+GT_FUNCTION(0x08C2ADCCu, destroy_element_holders, Void, (Game &game, Ptr<Object_08C2ADCC> value, u32 end, u32)) {
     const Ptr<Object_08C2ADCC> first = value;
     const u32 last = end;
     GT_FRAME(0x10u);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08C2ADCCu, func_08C2ADCC, Void, (Game &game, Ptr<Object_08C2ADCC> 
 }
 
 // Destroys each 12-byte element in [first, last): the smart pointer at +8, then the member at +0.
-GT_FUNCTION(0x08C2B500u, func_08C2B500, Void, (Game &game, Ptr<u32> value, u32 end, u32)) {
+GT_FUNCTION(0x08C2B500u, destroy_elements_3, Void, (Game &game, Ptr<u32> value, u32 end, u32)) {
     const Ptr<u32> first = value;
     const u32 last = end;
     GT_FRAME(0x10u);
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08C2D27Cu, func_08C2D27C, Void, (Game &game, Ptr<Object_08808D54> 
     const u32 second_pair_4 = second_pair->f4;
     Symbol_from_text(game, &name, text);
     const Ptr<Object_08C2C8EC> object = allocate_memory(game, 0x24u, 4u);
-    func_08A80214(game, address_of(object->f0), address_of(name));
+    Class_08CD4120_construct(game, address_of(object->f0), address_of(name));
     object->f0 = methods_08CD44A8;
     object->f18 = first_pair_4;
     object->f14 = first_pair_0;
@@ -218,12 +218,12 @@ GT_FUNCTION(0x08C2D27Cu, func_08C2D27C, Void, (Game &game, Ptr<Object_08808D54> 
     Symbol_release(game, &name.f0);
     object_slot = object;
     func_08A5D414(game, &holder.f0, address_of(object_slot));
-    func_08A7C5C8(game, self, &holder);
+    call_method_with_resolved_value(game, self, &holder);
     gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Swaps the smart pointers of [first, last) with those starting at `other`; returns the end of the second range.
-GT_FUNCTION(0x08C2E14Cu, func_08C2E14C, Void, (Game &game, Ptr<u32> value, Ptr<u32> end, Ptr<u32> other)) {
+GT_FUNCTION(0x08C2E14Cu, swap_holder_ranges, Void, (Game &game, Ptr<u32> value, Ptr<u32> end, Ptr<u32> other)) {
     const Ptr<u32> first = value;
     const Ptr<u32> last = end;
     GT_FRAME(0x30u);

@@ -51,7 +51,7 @@ void drop_owner_reference(Game &game, u32 owner) {
             put(game, owner + 0x34u, 0u);
             put(game, owner + 0x38u, 0u);
         }
-        if (u8_at(game, owner + 0x30u) != 0u) func_08B34C1C(game, owner);
+        if (u8_at(game, owner + 0x30u) != 0u) pulse_first_waiter(game, owner);
     }
     RecursiveLock_release(game, owner);
     if (object != 0u) call_virtual(game, object, 0x8u, {object});
@@ -62,7 +62,7 @@ void drop_owner_reference(Game &game, u32 owner) {
 
 // Constructs a 0x88-byte job from the source record and the context, wraps it in a counted handle, hands it to the owner's
 // queue under the owner's lock and drops the local references. A ninth argument on the stack points to a counted pair.
-GT_FUNCTION(0x08961EF0u, func_08961EF0, Void, (Game &game, Ptr<Object_0889C2C0_2> source, u32 name, u32 word_a2, u32 word_a3,
+GT_FUNCTION(0x08961EF0u, queue_load_job, Void, (Game &game, Ptr<Object_0889C2C0_2> source, u32 name, u32 word_a2, u32 word_a3,
             u32 value_58, u32 value_5c, u32 value_60, u32 value_64)) {
     Frame frame(game, 0x50u);
     const Ptr<Object_08961EF0_pair_argument> pair_argument = word(game, frame.at(0x50u));
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08961EF0u, func_08961EF0, Void, (Game &game, Ptr<Object_0889C2C0_2
     retain_block(game, counted);
 
     const Ptr<Object_08BE079C_2> job = static_cast<u32>(operator_new(game, 0x88u));
-    func_08AC0640(game, pointer_cast<Object_08AC0640>(job));
+    Class_08CC3000_construct_2(game, pointer_cast<Object_08AC0640>(job));
     job->f30 = 0x08BE2F7Cu;
     job->f0 = pointer_cast<Object_08BE068C_table>(methods_08CC6868);
     job->f38 = first;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08961EF0u, func_08961EF0, Void, (Game &game, Ptr<Object_0889C2C0_2
     job->f4C = shared_b;
     retain_block(game, shared_b);
 
-    func_08B93CD8(game, address_of(job->f50), name, frame.at(0u));
+    String_construct_characters(game, address_of(job->f50), name, frame.at(0u));
     job->f58 = value_58;
     job->f54 = word(game, frame.at(0x10u));
     job->f5C = value_5c;
@@ -133,8 +133,8 @@ GT_FUNCTION(0x08961EF0u, func_08961EF0, Void, (Game &game, Ptr<Object_0889C2C0_2
     RecursiveLock_acquire(game, address_of(owner->f0));
     drop_owner_reference(game, owner);
 
-    func_08BE079C(game, frame.at(0x8u), job + 0x20u, job);
-    func_08BE2F7C(game, word(game, frame.at(0x4u)));
+    assign_weak_pointer_3(game, frame.at(0x8u), job + 0x20u, job);
+    Class_08C8B3B8_update_load_state(game, word(game, frame.at(0x4u)));
     release_block(game, word(game, frame.at(0x8u)));
 
     RecursiveLock_acquire(game, address_of(owner->f0));

@@ -37,7 +37,7 @@ u32 map_erase(Game &game, u32 tree, u32 holder, u32 find, u32 release) {
 
 } // namespace
 
-GT_FUNCTION(0x08C322ACu, func_08C322AC, Word, (Game &game, Ptr<Object_08C313C4>, u32 tree, Ptr<Object_08C322AC_2> holder)) {
+GT_FUNCTION(0x08C322ACu, Class_08CD54C8_erase_tree_entry, Word, (Game &game, Ptr<Object_08C313C4>, u32 tree, Ptr<Object_08C322AC_2> holder)) {
     return map_erase(game, tree, holder, 0x08C318D0u, 0x08C3144Cu);
 }
 

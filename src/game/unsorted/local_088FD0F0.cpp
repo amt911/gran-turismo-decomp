@@ -48,7 +48,7 @@ GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> 
     counter->f8 = 1u;
     counter->fC = block;
     local_4 = counter;
-    func_08B8E380(game, address_of(local_4), block, block, 1u);
+    ignore_variadic_arguments(game, address_of(local_4), block, block, 1u);
 
     const Ptr<Object_088FBC1C_result> old_object = self->f10;
     const Ptr<Object_088FBC1C_result> new_object = local_0;

@@ -37,11 +37,11 @@ u32 convert_record(Runtime &rt, u32 destination, u32 first_source, u32 second_so
 } // namespace
 
 // 0x0892C0C8(dest, source, second source) and 0x0892DD3C(object, dest, source, second source).
-GT_FUNCTION(0x0892C0C8u, func_0892C0C8, Void, (Game &game, u32 destination, u32 first_source, u32 second_source)) {
+GT_FUNCTION(0x0892C0C8u, convert_record_2, Void, (Game &game, u32 destination, u32 first_source, u32 second_source)) {
     (void)(convert_record(game, destination, first_source, second_source));
 }
 
-GT_FUNCTION(0x0892DD3Cu, func_0892DD3C, Void, (Game &game, u32, u32 destination, u32 first_source, u32 second_source)) {
+GT_FUNCTION(0x0892DD3Cu, convert_record_3, Void, (Game &game, u32, u32 destination, u32 first_source, u32 second_source)) {
     (void)(convert_record(game, destination, first_source, second_source));
 }
 

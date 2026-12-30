@@ -17,7 +17,7 @@ using namespace structured;
 
 namespace {
 
-// func_08BB9C24 / func_08BB9E4C (a family: only the second guarded static differs): the pointer a0 (null: v0 = 0) holds an object o; its virtual slot 8 answers a type key (null o: the key is the holder D_08D75878, a guarded static zeroed on first use
+// cast_by_type_key / cast_by_type_key_2 (a family: only the second guarded static differs): the pointer a0 (null: v0 = 0) holds an object o; its virtual slot 8 answers a type key (null o: the key is the holder D_08D75878, a guarded static zeroed on first use
 // through cxa_guard_acquire / cxa_guard_release with the guard D_08D75290); a second guarded static `second_object` (guard `second_guard`) is zeroed the same way; v0 = *a0 + 4 when the key equals that second static, else 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null a0 (v0 = 0), a null first object (the guarded static holder D_08D75878, its acquire and zeroing, 0x08BB9C68-0x08BB9CA8), the first-use initialisation of the second guarded static (0x08BB9CC8-0x08BB9CE8) and a key different from the second static (v0 = 0, 0x08BB9CF0) never ran: the key was always the virtual answer and equal to the second static.
 u32 type_key_cast(Game &game, u32 self, u32 second_guard, u32 second_object) {
@@ -136,11 +136,11 @@ GT_FUNCTION(0x0884A6DCu, MRaceParameter_with_ghost, Word, (Game &game, u32 out, 
     return bool_property_b(game, out, source, argc, args, 0x088D4DACu, 0x088D4D9Cu);
 }
 
-GT_FUNCTION(0x08BB9C24u, func_08BB9C24, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BB9C24u, cast_by_type_key, Word, (Game &game, u32 self)) {
     return type_key_cast(game, self, &g_08D76050, &g_08D76084);
 }
 
-GT_FUNCTION(0x08BB9E4Cu, func_08BB9E4C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BB9E4Cu, cast_by_type_key_2, Word, (Game &game, u32 self)) {
     return type_key_cast(game, self, &g_08D76048, &g_08D76078);
 }
 

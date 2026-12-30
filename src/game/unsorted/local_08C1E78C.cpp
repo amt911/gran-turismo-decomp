@@ -34,7 +34,7 @@ u32 new_registered_object(Game &game, u32 holder, u32 argument_value, u32 first_
     const u32 second_high = word(game, second_pair + 4u);
     const u32 first_high = word(game, first_pair + 4u);
     const u32 object = allocate_memory(game, 0x24u, 4u);
-    func_08A80214(game, object, argument_value);
+    Class_08CD4120_construct(game, object, argument_value);
     put(game, object, vtable);
     put(game, object + 0x18u, first_high);
     put(game, object + 0x14u, first_low);
@@ -42,7 +42,7 @@ u32 new_registered_object(Game &game, u32 holder, u32 argument_value, u32 first_
     put(game, object + 0x1Cu, second_low);
     local_0 = object;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
-    func_08A7C5C8(game, holder, &local_4);
+    call_method_with_resolved_value(game, holder, &local_4);
     return gt_core_holder_destroy(game, &local_4.f0);
 }
 
@@ -58,7 +58,7 @@ void new_registered_object_void(Game &game, u32 holder, u32 argument_value, u32 
     const u32 second_high = word(game, second_pair + 4u);
     const u32 first_high = word(game, first_pair + 4u);
     const u32 object = allocate_memory(game, 0x24u, 4u);
-    func_08A80214(game, object, argument_value);
+    Class_08CD4120_construct(game, object, argument_value);
     put(game, object, vtable);
     put(game, object + 0x18u, first_high);
     put(game, object + 0x14u, first_low);
@@ -66,7 +66,7 @@ void new_registered_object_void(Game &game, u32 holder, u32 argument_value, u32 
     put(game, object + 0x1Cu, second_low);
     local_0 = object;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
-    func_08A7C5C8(game, holder, &local_4);
+    call_method_with_resolved_value(game, holder, &local_4);
     gt_core_holder_destroy(game, &local_4.f0);
 }
 
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08C2D68Cu, func_08C2D68C, Void, (Game &game, Ptr<Object_08808D54> 
     new_registered_object_void(game, holder, argument_value, first_pair, second_pair, methods_08CD4538);
 }
 
-GT_FUNCTION(0x08C39F94u, func_08C39F94, Word, (Game &game, Ptr<Object_08C1E78C> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C39F94u, Class_08CD5B18_call_member_pair, Word, (Game &game, Ptr<Object_08C1E78C> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08C31598u);
 }
 

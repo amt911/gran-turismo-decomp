@@ -23,7 +23,7 @@ inline void restore_floats(Game &game, const GuestFrame &frame, u32 offset, unsi
 
 // Contact probe of the world object at self + 0xC, offered to the listener at self + 0x14 with up to three candidate pairs (low/high first).
 // On acceptance out (and norm, when given) receive the hit; returns the last candidate pair in v0:v1.
-GT_FUNCTION(0x088CA2BCu, func_088CA2BC, DoubleWord, (Game &game, Ptr<Object_088C969C> self, u32 kind, u32 low, u32 high, Ptr<Object_088CA2BC_4> out, Ptr<Vector3> norm, float rad, float extra)) {
+GT_FUNCTION(0x088CA2BCu, probe_surface_contact, DoubleWord, (Game &game, Ptr<Object_088C969C> self, u32 kind, u32 low, u32 high, Ptr<Object_088CA2BC_4> out, Ptr<Vector3> norm, float rad, float extra)) {
     Frame frame(game, 0xE0u);
     const SavedAndReloaded saved(game, frame, {{31u, 0xC4u}, {30u, 0xC0u}, {23u, 0xBCu}, {22u, 0xB8u}, {21u, 0xB4u},
                                               {20u, 0xB0u}, {19u, 0xACu}, {18u, 0xA8u}, {17u, 0xA4u}, {16u, 0xA0u}});
@@ -87,9 +87,9 @@ GT_FUNCTION(0x088CA2BCu, func_088CA2BC, DoubleWord, (Game &game, Ptr<Object_088C
                 put(game, frame.at(0x38u), normal_x);
                 put(game, frame.at(0x40u), normal_z);
                 put(game, frame.at(0x44u), 0u);
-                const float squared = func_08B4A744(game, frame.at(0x38u));
+                const float squared = get_squared_length_vector4(game, frame.at(0x38u));
                 const float scale = 1.0f / std::sqrt(squared);
-                func_08B4A6A0(game, frame.at(0x38u), scale);
+                scale_vector4(game, frame.at(0x38u), scale);
                 const float unit_y = float_at(game, frame.at(0x3Cu));
                 const float unit_z = float_at(game, frame.at(0x40u));
                 const float unit_x = float_at(game, frame.at(0x38u));

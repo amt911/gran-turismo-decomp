@@ -32,27 +32,27 @@ namespace gt::game {
 using namespace structured;
 
 // Count of the object's entries from 0x089CDFC4, plus one when its word at +0x188 is set.
-GT_FUNCTION(0x089CE0F8u, func_089CE0F8, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
+GT_FUNCTION(0x089CE0F8u, count_entries_with_extra, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x10u);
     const u32 extra = object->fF0.f98 != 0u ? 1u : 0u;
-    const u32 count = func_089CDFC4(game, object);
+    const u32 count = count_current_vector_elements(game, object);
     return extra + count;
 }
 
 // The entry count (0x089CE0F8) of the object, read under the lock at 0x08CF5134.
-GT_FUNCTION(0x089CE124u, func_089CE124, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
+GT_FUNCTION(0x089CE124u, count_entries_locked, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_08CF5134);
-    const u32 count = func_089CE0F8(game, object);
+    const u32 count = count_entries_with_extra(game, object);
     gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
     return count;
 }
 
 // Turns (object, index) into a valid entry index or -1. With bit 2 of the flags at +0x14C the index wraps around the
 // count; otherwise it must be inside the list.
-GT_FUNCTION(0x089CE170u, func_089CE170, Word, (Game &game, Ptr<Object_0896E9F4_1> object, s32 index)) {
+GT_FUNCTION(0x089CE170u, normalize_entry_index, Word, (Game &game, Ptr<Object_0896E9F4_1> object, s32 index)) {
     GT_FRAME(0x10u);
-    const s32 count = signed_of(func_089CDFC4(game, object));
+    const s32 count = signed_of(count_current_vector_elements(game, object));
     if (count <= 0) {
         return 0xFFFFFFFFu;
     }
@@ -61,7 +61,7 @@ GT_FUNCTION(0x089CE170u, func_089CE170, Word, (Game &game, Ptr<Object_0896E9F4_1
         if (wrapped < 0) wrapped += count;
         return static_cast<u32>(wrapped);
     }
-    if (index >= 0 && index < signed_of(func_089CE0F8(game, object))) {
+    if (index >= 0 && index < signed_of(count_entries_with_extra(game, object))) {
         return static_cast<u32>(index);
     }
     return 0xFFFFFFFFu;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x089CF6D4u, MListBox_setItemWidget, Word, (Game &game, u32, u32 sou
     const u32 object = block->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, object, 0x3Cu, {object}).v0;
-    func_089CF330(game, value, result, second, &third);
+    set_item_widget_2(game, value, result, second, &third);
     gt_core_holder_destroy(game, &third);
     gt_core_holder_destroy(game, &second);
     return gt_core_holder_destroy(game, &first);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x089CF6D4u, MListBox_setItemWidget, Word, (Game &game, u32, u32 sou
 
 // Steps the object's current index (+0x198) forward by up to `steps` usable entries and moves to the result with
 // 0x089CE914. Answers 1 when it moved, 0 otherwise.
-GT_FUNCTION(0x089CFAB8u, func_089CFAB8, Word, (Game &game, Ptr<Object_0896E9F4_1> object, s32 steps)) {
+GT_FUNCTION(0x089CFAB8u, advance_current_index_2, Word, (Game &game, Ptr<Object_0896E9F4_1> object, s32 steps)) {
     GT_FRAME(0x20u);
     u32 index = object->fF0.fA8;
     if (steps <= 0) {
@@ -108,11 +108,11 @@ GT_FUNCTION(0x089CFAB8u, func_089CFAB8, Word, (Game &game, Ptr<Object_0896E9F4_1
         const u32 wraps = object->fF0.f5C & 4u;
         ++index;
         if (wraps == 0u) {
-            const u32 count = func_089CE124(game, object);
+            const u32 count = count_entries_locked(game, object);
             if (index == count) {
                 if ((object->fF0.f5C & 2u) == 0u) {
                     // Stop on the last entry.
-                    index = func_089CE124(game, object) - 1u;
+                    index = count_entries_locked(game, object) - 1u;
                     break;
                 }
                 index = 0u;
@@ -121,14 +121,14 @@ GT_FUNCTION(0x089CFAB8u, func_089CFAB8, Word, (Game &game, Ptr<Object_0896E9F4_1
                 return 0u;
             }
         }
-        if (func_089CF084(game, object, index) != 0u && func_089CF978(game, object, index) == 0u) continue;
+        if (get_record_flag_bit20_locked(game, object, index) != 0u && get_record_flag_bit17_locked(game, object, index) == 0u) continue;
         ++taken;
         if (taken == steps) break;
     }
     if (index == object->fF0.fA8) {
         return 0u;
     }
-    func_089CE914(game, object, index);
+    set_current_item_index_locked(game, object, index);
     return 1u;
 }
 
@@ -147,7 +147,7 @@ GT_FUNCTION(0x089D1118u, MListBox_getItemVisible, Word, (Game &game, u32 target,
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, object, 0x3Cu, {object}).v0;
-    const u32 flag = func_089CFC00(game, value, result);
+    const u32 flag = get_record_flag_bit0_locked(game, value, result);
     adhoc_new_bool_object(game, address_of(temporary), flag);
     if (target != address_of(temporary)) gt_core_holder_reset(game, target, temporary);
     gt_core_holder_destroy(game, &temporary);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x089D2EC4u, mListBox_update_notify, Word, (Game &game, u32 destinat
         mListBox_holder_from(game, address_of(source), target_handle);
         const Ptr<Object_089CC8DC_1> value = source;
         if (value == 0u) gt_core_null_object_check(game);
-        func_089CC8DC(game, address_of(built), value);
+        get_update_notify(game, address_of(built), value);
         if (destination != address_of(built)) gt_core_holder_reset(game, destination, built);
         gt_core_holder_destroy(game, &built);
         return gt_core_holder_destroy(game, &source);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x089D2EC4u, mListBox_update_notify, Word, (Game &game, u32 destinat
     Holder_copy_3(game, address_of(string), text);
     const u32 value = source;
     if (value == 0u) gt_core_null_object_check(game);
-    func_089D2EA8(game, value, &string);
+    set_update_notify(game, value, &string);
     gt_core_holder_destroy(game, &string.f0);
     return gt_core_holder_destroy(game, &source);
 }
@@ -191,7 +191,7 @@ GT_FUNCTION(0x089D2FCCu, mListBox_visible_notify, Word, (Game &game, u32 destina
         mListBox_holder_from(game, address_of(source), target_handle);
         const Ptr<Object_089CC908_1> value = source;
         if (value == 0u) gt_core_null_object_check(game);
-        func_089CC908(game, address_of(built), value);
+        get_visible_notify(game, address_of(built), value);
         if (destination != address_of(built)) gt_core_holder_reset(game, destination, built);
         gt_core_holder_destroy(game, &built);
         return gt_core_holder_destroy(game, &source);
@@ -201,7 +201,7 @@ GT_FUNCTION(0x089D2FCCu, mListBox_visible_notify, Word, (Game &game, u32 destina
     Holder_copy_3(game, address_of(string), text);
     const u32 value = source;
     if (value == 0u) gt_core_null_object_check(game);
-    func_089D2FB0(game, value, &string);
+    set_visible_notify(game, value, &string);
     gt_core_holder_destroy(game, &string.f0);
     return gt_core_holder_destroy(game, &source);
 }
@@ -225,11 +225,11 @@ GT_FUNCTION(0x089D64B8u, mKeyEvent_register_members, Word, (Game &game, Ptr<Obje
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B8A004(game, object, table_08CF6F24, 0x089D5E94u);
-    func_08B8D51C(game, object, text_08CA6E38, 0x089D60F4u, 0u);
-    func_08B878E8(game, object, text_08CA6E44, 0x089D6190u, 0x089D6190u);
-    func_08B878E8(game, object, text_08CA6E4C, 0x089D6284u, 0x089D6284u);
-    return func_08B8D51C(game, object, text_08CA6E54, 0x089D6070u, 0u);
+    register_value_member_with_pair(game, object, table_08CF6F24, 0x089D5E94u);
+    register_attribute_with_one_handler(game, object, text_08CA6E38, 0x089D60F4u, 0u);
+    register_attribute(game, object, text_08CA6E44, 0x089D6190u, 0x089D6190u);
+    register_attribute(game, object, text_08CA6E4C, 0x089D6284u, 0x089D6284u);
+    return register_attribute_with_one_handler(game, object, text_08CA6E54, 0x089D6070u, 0u);
 }
 
 // Destructor of the object: sets its vtables, drops the reference of the string at +0x78 (unless it is the shared empty
@@ -244,12 +244,12 @@ GT_FUNCTION(0x089D8CB0u, mInterpolator_destroy, Word, (Game &game, Ptr<mInterpol
         const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (references <= 0) String_free_block(game, header);
     }
-    return func_08A101F8(game, pointer_cast<mActor>(object));
+    return mActor_destroy_2(game, pointer_cast<mActor>(object));
 }
 
 // Value (+8) of the item at `index` (virtual +0x1D0). With the byte at +0x8C set the index counts from the end
 // (virtual +0x1C8 is the count) and the answer is whether the value is zero.
-GT_FUNCTION(0x089DA370u, func_089DA370, Word, (Game &game, Ptr<Object_089D83F4> object, Ptr<Object_089DA370_1> index)) {
+GT_FUNCTION(0x089DA370u, get_part_side, Word, (Game &game, Ptr<Object_089D83F4> object, Ptr<Object_089DA370_1> index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089D842C_table> table = object->f0;
     const u32 reversed = object->f8C;
@@ -269,7 +269,7 @@ GT_FUNCTION(0x089DA370u, func_089DA370, Word, (Game &game, Ptr<Object_089D83F4> 
 
 // Under the lock at 0x08CF5428, rebuilds the holder at +0x13C from the text at +0x134 when forced (second argument) or
 // still empty, then sets the word at +0x1B8.
-GT_FUNCTION(0x089DB454u, func_089DB454, Word, (Game &game, Ptr<mImageShape> object, u32 force_word)) {
+GT_FUNCTION(0x089DB454u, reload_image_from_name, Word, (Game &game, Ptr<mImageShape> object, u32 force_word)) {
     const u32 force = force_word & 0xFFu;
     GT_FRAME(0x30u);
     gt_libc_page_heap_heap_lock(game, &g_08CF5428);
@@ -279,9 +279,9 @@ GT_FUNCTION(0x089DB454u, func_089DB454, Word, (Game &game, Ptr<mImageShape> obje
         const Ptr<u32> target = object + 0x13Cu;
         if (length != 0u) {
             GT_LOCAL(u32, built, 4u);
-            const Ptr<Object_089A41A8> made = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(object));
+            const Ptr<Object_089A41A8> made = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(object));
             const u32 flags = word(game, object + 0x140u);
-            func_089A50A0(game, &built, made, address_of(object->f134), bit_field(flags, 2u, 1u), bit_field(flags, 1u, 1u), flags & 1u);
+            get_or_create_value_object(game, &built, made, address_of(object->f134), bit_field(flags, 2u, 1u), bit_field(flags, 1u, 1u), flags & 1u);
             if (target != address_of(built)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(target), built);
             gt_core_holder_destroy(game, &built);
         } else {

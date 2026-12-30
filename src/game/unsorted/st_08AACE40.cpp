@@ -25,7 +25,7 @@ using namespace structured;
 // source is not null, takes the next element, recurses on it, adds it to dest (0x08B89054), releases it (0x08B60804 /
 // 0x08B8542C unless its block is 0x08D74FD0), releases the temporary and adds the tail (0x08BEED1C); finally takes the last
 // element (0x08AAE224), adds and releases it the same way. Returns dest.
-GT_FUNCTION(0x08AAECB0u, func_08AAECB0, Void, (Game &game, Ptr<u32> dest, Ptr<Object_08AAE224_1> source)) {
+GT_FUNCTION(0x08AAECB0u, build_qualified_identifier, Void, (Game &game, Ptr<u32> dest, Ptr<Object_08AAE224_1> source)) {
     constexpr u32 kEmpty = &g_08D74FD0;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first_slot, 0x10u);
@@ -43,20 +43,20 @@ GT_FUNCTION(0x08AAECB0u, func_08AAECB0, Void, (Game &game, Ptr<u32> dest, Ptr<Ob
     };
 
     *dest = kEmpty + 0xCu;
-    func_08AAE358(game, &first_slot, pointer_cast<Object_08AAE358_1>(source));
+    set_from_source_object(game, &first_slot, pointer_cast<Object_08AAE358_1>(source));
     const u32 first = first_slot;
     gt_core_holder_destroy(game, &first_slot);
     if (first != 0u) {
-        func_08AAE358(game, &tail_slot, pointer_cast<Object_08AAE358_1>(source));
+        set_from_source_object(game, &tail_slot, pointer_cast<Object_08AAE358_1>(source));
         const Ptr<Object_08AAE224_1> tail = tail_slot;
         if (tail == 0u) gt_core_null_object_check(game);
-        func_08AAECB0(game, &element_slot, tail);
+        build_qualified_identifier(game, &element_slot, tail);
         func_08B89054(game, pointer_cast<Object_08B89054>(dest), pointer_cast<Object_08B89054_1>(&element_slot));
         release_element(element_slot, frame.at(1u));
         gt_core_holder_destroy(game, &tail_slot);
         String_append_text(game, pointer_cast<Object_08BEED1C>(dest), text_08CB39C8, 2u);
     }
-    func_08AAE224(game, last_slot, source);
+    quote_member_identifier_if_needed(game, last_slot, source);
     func_08B89054(game, pointer_cast<Object_08B89054>(dest), last_slot);
     release_element(word(game, last_slot), frame.at(0u));
 }
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AAECB0u, func_08AAECB0, Void, (Game &game, Ptr<u32> dest, Ptr<Ob
 // Resets the object at self: writes vtable 0x08CD4A58 to *self; unless the sub-object at word(self+0x24) - 0xC is the
 // 0x08D74FD0 singleton, drops the count at inner-4 (0x08B60804) and, if that returned <= 0, frees it (0x08B8542C(inner-0xC, sp)).
 // Then calls 0x08B1E9F0(self+0x14) and 0x08A780B0(self); returns what 0x08A780B0 returns.
-GT_FUNCTION(0x08AB47A0u, func_08AB47A0, Word, (Game &game, Ptr<hRegexp> self)) {
+GT_FUNCTION(0x08AB47A0u, hRegexp_destroy_2, Word, (Game &game, Ptr<hRegexp> self)) {
     GT_FRAME(0x20u);
     const u32 inner = self->f24;
     const u32 sub = inner - 0xCu;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08AB47A0u, func_08AB47A0, Word, (Game &game, Ptr<hRegexp> self)) {
 
 // object: if object and *object are set, calls the virtual slot +0x18 of *object with it and returns that call's result;
 // returns 0 when either is null.
-GT_FUNCTION(0x08ABBAE0u, func_08ABBAE0, Word, (Game &game, Ptr<Object_08ABBAE0> object, u32 name, u32 a2)) {
+GT_FUNCTION(0x08ABBAE0u, forward_name_to_object, Word, (Game &game, Ptr<Object_08ABBAE0> object, u32 name, u32 a2)) {
     GT_FRAME(0x10u);
     if (object == 0u) {
         return 0u;

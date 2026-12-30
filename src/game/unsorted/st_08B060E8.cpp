@@ -14,7 +14,7 @@ using namespace structured;
 
 // As 0x08B0603C with four products: vectors a0 +0 / +0xC against block a2 and +0x18 / +0x24 against block a3.
 // a1 is the record with the factors; f12 scales the floor, f13 caps the record's limit.
-GT_FUNCTION(0x08B060E8u, func_08B060E8, Float,
+GT_FUNCTION(0x08B060E8u, compute_four_product_total, Float,
             (Game &game, Ptr<Object_08B060E8> vectors, Ptr<Object_08B014BC_1> record, Ptr<Object_08AFD524> first_block, Ptr<Object_08B060E8_3> second_block, float scale, float cap)) {
     GT_FRAME(0x40u);
     const float product0 = func_08BBBEC4(game, address_of(vectors->f0), address_of(first_block->f38));

@@ -45,9 +45,9 @@ using namespace st_08818F28;
 
 // When 0x0881A8C0(object, a1, a2, a3, t0) is positive, stores t0, a2 and a3 at object + 0xC, +0x10 and +0x14 and returns
 // 1 (v1 = 1), otherwise stores nothing and returns 0 (v1 = 0).
-GT_FUNCTION(0x0881A968u, func_0881A968, Word, (Game &game, Ptr<Object_0881A774> object, u32 a1, u32 second, u32 third, u32 fourth)) {
+GT_FUNCTION(0x0881A968u, store_car_if_owned, Word, (Game &game, Ptr<Object_0881A774> object, u32 a1, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x20u);
-    const u32 answer = func_0881A8C0(game, object, a1, second, third, fourth);
+    const u32 answer = get_color_owned_count(game, object, a1, second, third, fourth);
     if (signed_of(answer) <= 0) {
         return 0u;
     }
@@ -59,7 +59,7 @@ GT_FUNCTION(0x0881A968u, func_0881A968, Word, (Game &game, Ptr<Object_0881A774> 
 
 // Removes the last entry (key key_word & 0xFFFF, tag t0 & 0xFF) from the table at a1 (4-byte entries, up to 100, a zero key ends
 // it): the entries after it shift down and the last slot is cleared. Returns 1 (v0 = v1) when one was found, else 0.
-GT_FUNCTION(0x0881AB64u, func_0881AB64, Void, (Game &game, Ptr<Object_0881A880>, Ptr<Object_0881AB64_1> table, u32 key_word, Ptr<Object_0881A880>, u32 tag_word)) {
+GT_FUNCTION(0x0881AB64u, remove_keyed_entry, Void, (Game &game, Ptr<Object_0881A880>, Ptr<Object_0881AB64_1> table, u32 key_word, Ptr<Object_0881A880>, u32 tag_word)) {
     const u32 key = key_word & 0xFFFFu;
     const u32 tag = tag_word & 0xFFu;
     u32 entry = table;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 resu
     mCarCollection_holder_from(game, &owner_slot, source);
     const Ptr<Object_0881A880> owner = func_0881B068(game, checked_holder_505(game.rt, game.ctx, address_of(owner_slot), text_08C98F48));
     gt_core_holder_destroy(game, &owner_slot);
-    func_0881BF5C(game, address_of(owner->f0), argc, argv, &local_10, &local_C);
+    parse_car_argument(game, address_of(owner->f0), argc, argv, &local_10, &local_C);
     const u32 key_low = local_10.f0;
     const u32 key_high = local_10.f4;
     const u32 extra = local_C.f0;
@@ -167,14 +167,14 @@ GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 resu
         return;
     }
     const Ptr<Object_08857B24_1> entry = CarCollection_get_favorite(game, owner, 0u, key_low, key_high, extra);
-    func_08857EE4(game, address_of(local_0), entry, 0u);
+    make_car_parameter_holder(game, address_of(local_0), entry, 0u);
     move_holder_505(game.rt, game.ctx, result, address_of(local_0));
 }
 
 // Binary search of `count` (a2) entries from offset a1 in the table at base (a0) with entry stride a3: asks
 // compare(base, offset) where offset = start + (count / 2) * stride (signed 64-bit multiply, low word); zero returns
 // that offset, negative halves the count, positive moves the start up to it. Returns the start when nothing is left.
-GT_FUNCTION(0x0881FB90u, func_0881FB90, Word, (Game &game, u32 base, u32 start, u32 count, u32 stride, u32 compare)) {
+GT_FUNCTION(0x0881FB90u, binary_search_table, Word, (Game &game, u32 base, u32 start, u32 count, u32 stride, u32 compare)) {
     GT_FRAME(0x30u);
     for (;;) {
         const u32 half = count >> 1;
@@ -198,10 +198,10 @@ GT_FUNCTION(0x0881FB90u, func_0881FB90, Word, (Game &game, u32 base, u32 start, 
 
 // Searches the 16-word table at 0x08CE2ACC (0x08CE2AD0) for the float argument f12 with comparator 0x0881FB5C; returns the
 // found index.
-GT_FUNCTION(0x0881FC44u, func_0881FC44, Word, (Game &game, float search_value)) {
+GT_FUNCTION(0x0881FC44u, find_table_index_by_value, Word, (Game &game, float search_value)) {
     GT_FRAME(0x20u);
     put(game, frame.at(8u), bits_of(search_value));
-    return func_0881FB90(game, frame.at(0u), g_08CE2ACC, g_08CE2AD0, 0x10u, 0x0881FB5Cu);
+    return binary_search_table(game, frame.at(0u), g_08CE2ACC, g_08CE2AD0, 0x10u, 0x0881FB5Cu);
 }
 
 } // namespace gt::game

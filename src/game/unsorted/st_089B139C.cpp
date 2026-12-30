@@ -55,7 +55,7 @@ using namespace structured;
 using namespace st_089B139C;
 
 // Teardown of `self`: tells the object at +0xBC (virtual +0x164), then empties and frees the vectors at +0x18, +0x24 and +0x30.
-GT_FUNCTION(0x089B139Cu, func_089B139C, Void, (Game &game, Ptr<Object_089B139C> self)) {
+GT_FUNCTION(0x089B139Cu, mRenderContext_clear_and_free_lists, Void, (Game &game, Ptr<Object_089B139C> self)) {
     GT_FRAME(0x40u);
     const u32 object = self->fBC;
     if (object != 0u) call_virtual(game, object, 0x164u, {object, self});
@@ -65,22 +65,22 @@ GT_FUNCTION(0x089B139Cu, func_089B139C, Void, (Game &game, Ptr<Object_089B139C> 
 }
 
 // Resets `self`: runs 0x089B17AC on it, then six member resets, each with a zero argument (the last one as a tail call).
-GT_FUNCTION(0x089B17B8u, func_089B17B8, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089B17B8u, clear_widget_references, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
     {
         GT_FRAME(0x10u);
         func_089B17AC(game, self);
-        func_089B0044(game, self, 0u);
-        func_089AB008(game, self, 0u);
-        func_089B05F8(game, self, 0u);
-        func_089B08E4(game, self, 0u);
+        replace_held_object_2(game, self, 0u);
+        set_topmost_focused_widget(game, self, 0u);
+        replace_flagged_weak_object(game, self, 0u);
+        set_locked_weak_reference(game, self, 0u);
         func_089AFF3C(game, self, 0u);
     }
-    func_089B0284(game, self, 0u);
+    set_grabbed_widget(game, self, 0u);
 }
 
 // Refreshes the float at object+0x234 from the handle at +0x22C (0 without one; +0x230 picks the getter), then passes it on
 // with 1.0 to 0x08968F20 and, as two rows, to 0x089E0550; finishes with 0x089E0620(object, a1).
-GT_FUNCTION(0x089B48E0u, func_089B48E0, Word, (Game &game, Ptr<Object_08968ED8> object, Ptr<Object_08809BB0_1> option)) {
+GT_FUNCTION(0x089B48E0u, mProgressFace_update_progress_geometry, Word, (Game &game, Ptr<Object_08968ED8> object, Ptr<Object_08809BB0_1> option)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08968F20_1, local_0, 0u);
     GT_LOCAL(Object_089E0550_2, local_8, 8u);
@@ -96,20 +96,20 @@ GT_FUNCTION(0x089B48E0u, func_089B48E0, Word, (Game &game, Ptr<Object_08968ED8> 
     }
     local_0.f0 = bits_of(object->f234);
     local_0.f4 = bits_of(1.0f);
-    func_08968F20(game, object, &local_0);
+    Class_08C8B5E0_set_third_vector_pair(game, object, &local_0);
     const float value = object->f234;
     local_10.f0 = value;
     local_8.f0 = value;
     local_10.f4 = 1.0f;
     bits(local_8.f4) = 0u;
-    func_089E0550(game, pointer_cast<mImageFace>(object), 1u, &local_8);
-    func_089E0550(game, pointer_cast<mImageFace>(object), 2u, &local_10);
-    return func_089E0620(game, object, option);
+    set_corner_coords(game, pointer_cast<mImageFace>(object), 1u, &local_8);
+    set_corner_coords(game, pointer_cast<mImageFace>(object), 2u, &local_10);
+    return mImageFace_update_pending_textures(game, object, option);
 }
 
 // Sets the smart pointer at self+0x22C from `record` (a1): builds a temporary one (from 0x08CF6ED8 when the record's first
 // word is 0), stores it in the member and destroys the temporary.
-GT_FUNCTION(0x089B49ACu, func_089B49AC, Word, (Game &game, u32 self, Ptr<Object_089B49AC_1> record)) {
+GT_FUNCTION(0x089B49ACu, set_holder_from_record, Word, (Game &game, u32 self, Ptr<Object_089B49AC_1> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
     const u32 member = self + 0x22Cu;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x089B5088u, func_089B5088, Word, (Game &game, Ptr<Object_089B5008> 
 
 // Walks the object chain of `self` (+0x124, then +0xF4, then 0x08968A38), numbering the objects without flag 0x1000 at +0xE0.
 // Returns the first number that reaches `limit` (a1), or -1 when the chain ends first.
-GT_FUNCTION(0x089B5BD8u, func_089B5BD8, Word, (Game &game, Ptr<Object_0896F9DC> self, s32 limit)) {
+GT_FUNCTION(0x089B5BD8u, find_unflagged_index_from, Word, (Game &game, Ptr<Object_0896F9DC> self, s32 limit)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08808D54> head = self->f124;
     if (head != 0u) {
@@ -151,7 +151,7 @@ GT_FUNCTION(0x089B5BD8u, func_089B5BD8, Word, (Game &game, Ptr<Object_0896F9DC> 
 
 // The position of `target` (a1) among the objects of `self`'s chain without flag 0x1000 at +0xE0 (the walk of 0x089B5BD8).
 // If it is not found, the position of the last counted one; -1 when the chain is empty.
-GT_FUNCTION(0x089B5CD4u, func_089B5CD4, Word, (Game &game, Ptr<Object_0896F9DC> self, u32 target)) {
+GT_FUNCTION(0x089B5CD4u, get_unflagged_child_index, Word, (Game &game, Ptr<Object_0896F9DC> self, u32 target)) {
     GT_FRAME(0x10u);
     s32 index = -1;
     const Ptr<Object_08808D54> head = self->f124;
@@ -171,9 +171,9 @@ GT_FUNCTION(0x089B5CD4u, func_089B5CD4, Word, (Game &game, Ptr<Object_0896F9DC> 
 
 // Asks 0x089B5D48(menu, limit) for a value and hands it, by address, to 0x08969188(object, ...); 0x08CF6ED8 stands in when it is 0.
 // Returns the object (a0).
-GT_FUNCTION(0x089B5DB4u, func_089B5DB4, Void, (Game &game, Ptr<u32> object, Ptr<Object_0896F9DC> menu, u32 limit)) {
+GT_FUNCTION(0x089B5DB4u, get_child_holder_at, Void, (Game &game, Ptr<u32> object, Ptr<Object_0896F9DC> menu, u32 limit)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08808D54> found = func_089B5D48(game, menu, limit);
+    const Ptr<Object_08808D54> found = get_unflagged_child_at(game, menu, limit);
     if (found != 0u) {
         put(game, frame.at(0u), found);
         func_08969188(game, object, frame.at(0u));
@@ -184,7 +184,7 @@ GT_FUNCTION(0x089B5DB4u, func_089B5DB4, Void, (Game &game, Ptr<u32> object, Ptr<
 
 // Destructor: sets the vtables at +0 and +0x38, destroys the smart pointers at +0x134, +0x130 and +0x12C, then the base
 // destructor 0x089A29E4.
-GT_FUNCTION(0x089B7124u, func_089B7124, Word, (Game &game, Ptr<Object_0896F9DC> self)) {
+GT_FUNCTION(0x089B7124u, mOptionMenu_destroy_2, Word, (Game &game, Ptr<Object_0896F9DC> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCAC10;
@@ -193,29 +193,29 @@ GT_FUNCTION(0x089B7124u, func_089B7124, Word, (Game &game, Ptr<Object_0896F9DC> 
         gt_core_holder_destroy(game, self + 0x130u);
         gt_core_holder_destroy(game, address_of(self->f12C));
     }
-    return func_089A29E4(game, pointer_cast<mSBox>(self));
+    return mSBox_destroy_2(game, pointer_cast<mSBox>(self));
 }
 
 // Constructor: the base 0x089BB804, the vtables at +0 and +0x38, then 0x089B883C(self + 0x64, self).
-GT_FUNCTION(0x089B92E8u, func_089B92E8, Word, (Game &game, Ptr<mNodeGroup> self)) {
+GT_FUNCTION(0x089B92E8u, mNodeGroup_construct_2, Word, (Game &game, Ptr<mNodeGroup> self)) {
     {
         GT_FRAME(0x10u);
-        func_089BB804(game, pointer_cast<mNode>(self));
+        mNode_construct(game, pointer_cast<mNode>(self));
         self->f0 = methods_08CCA7C8;
         self->f38 = methods_08CCA978;
     }
-    return func_089B883C(game, address_of(self->f64), pointer_cast<Object_08808D54>(self));
+    return Class_08CCEF10_construct_2(game, address_of(self->f64), pointer_cast<Object_08808D54>(self));
 }
 
 // Constructor (same code as 0x089B92E8): the base 0x089BB804, the vtables at +0 and +0x38, then 0x089B883C(self + 0x64, self).
 GT_FUNCTION(0x089B932Cu, mNodeGroup_construct, Void, (Game &game, Ptr<mNodeGroup> self)) {
     {
         GT_FRAME(0x10u);
-        func_089BB804(game, pointer_cast<mNode>(self));
+        mNode_construct(game, pointer_cast<mNode>(self));
         self->f0 = methods_08CCA7C8;
         self->f38 = methods_08CCA978;
     }
-    func_089B883C(game, address_of(self->f64), pointer_cast<Object_08808D54>(self));
+    Class_08CCEF10_construct_2(game, address_of(self->f64), pointer_cast<Object_08808D54>(self));
 }
 
 } // namespace gt::game

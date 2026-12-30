@@ -79,9 +79,9 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
     if (previous != 0u) gt_core_object_release_weak(game, previous);
 
     put(game, owner + 0x38u, replacement);
-    func_08B8850C(game, owner, &g_08CF6F14, spec.setup_a);
-    func_08B8A004(game, owner, table_08CF6F24, spec.setup_b);
-    func_08B878E8(game, owner, spec.tag_c, spec.setup_c, spec.setup_c);
+    register_method_by_symbol(game, owner, &g_08CF6F14, spec.setup_a);
+    register_value_member_with_pair(game, owner, table_08CF6F24, spec.setup_b);
+    register_attribute(game, owner, spec.tag_c, spec.setup_c, spec.setup_c);
 
     GT_LOCAL(u32, table_copy, 8u);
     copy_table(game, address_of(table_copy), spec.table);

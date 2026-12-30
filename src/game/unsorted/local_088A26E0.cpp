@@ -15,10 +15,10 @@ using namespace structured;
 
 // Takes the first free slot of the pool of `self` for `key` and sets up its 1072-byte object from `args`.
 // Returns the object, or 0 when no slot is free.
-GT_FUNCTION(0x088A26E0u, func_088A26E0, Word, (Game &game, Ptr<Object_08891080_2> self, u32 key, Ptr<Object_088A26E0_2> args)) {
+GT_FUNCTION(0x088A26E0u, create_car_in_free_slot, Word, (Game &game, Ptr<Object_08891080_2> self, u32 key, Ptr<Object_088A26E0_2> args)) {
     GT_FRAME(0x20u);
     const u32 first = args->f0;
-    if (first != 0u) func_088A258C(game, self->f3C, key, first);
+    if (first != 0u) set_record_value(game, self->f3C, key, first);
     const s32 count = signed_of(self->f14);
     if (count <= 0) return 0u;
     const Ptr<u8> flags = self->fC;
@@ -39,7 +39,7 @@ GT_FUNCTION(0x088A26E0u, func_088A26E0, Word, (Game &game, Ptr<Object_08891080_2
     if (extra != 0u) {
         low_word_before(game, indices);
         high_word_before(game, indices + key * 2u);
-        func_088A403C(game, object, extra);
+        set_car_parameter_2(game, object, extra);
     }
     const Ptr<Object_088A26E0_table> table = object->f0;
     const u32 method = table->f30;
@@ -53,19 +53,19 @@ GT_FUNCTION(0x088A26E0u, func_088A26E0, Word, (Game &game, Ptr<Object_08891080_2
     const Ptr<Object_088A6068_1> elements = self->f4C;
     low_word_before(game, slot * 112u);
     high_word_before(game, elements);
-    func_088A6068(game, address_of(object->f8), elements + slot * 1680u);
+    build_current_entry_parameters(game, address_of(object->f8), elements + slot * 1680u);
     if (args->f9 == 0u) {
         const Ptr<Object_088A3710_1> entries = self->f60;
         func_088A3710(game, object, entries + slot * 20u);
     }
-    if (self->f18 != 0u) func_088A2364(game, self->f3C, key);
+    if (self->f18 != 0u) free_node_and_linked(game, self->f3C, key);
     self->f1C += 1u;
     return object;
 }
 
 // Allocates and constructs a 0x318-byte object, stores it at object+0x4C4 of the holder's object and ends with
 // 0x0892F0A8(that object, object+0x38+384*(s8)(object+8)).
-GT_FUNCTION(0x088A657Cu, func_088A657C, Void, (Game &game, Ptr<Object_088A657C> holder)) {
+GT_FUNCTION(0x088A657Cu, create_and_unpack_record_sections, Void, (Game &game, Ptr<Object_088A657C> holder)) {
     const Ptr<Object_088A657C_current> object = holder->f0;
     Ptr<Object_088A657C_current> current = 0u;
     {
@@ -79,7 +79,7 @@ GT_FUNCTION(0x088A657Cu, func_088A657C, Void, (Game &game, Ptr<Object_088A657C> 
     const Ptr<Object_0892F0A8_1> record = address_of(current->f38[level]);
     low_word_before(game, static_cast<u32>(level) * 128u);
     high_word_before(game, current);
-    func_0892F0A8(game, current->f4C4, record);
+    unpack_record_sections(game, current->f4C4, record);
 }
 
 } // namespace gt::game

@@ -45,8 +45,8 @@ GT_FUNCTION(0x08989B34u, mTextFace_register_members, Word, (Game &game, Ptr<Obje
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, object);
 
-    const auto bind = [&](u32 name, u32 handler) { func_08B87108(game, self, name, handler); };
-    const auto bind_pair = [&](u32 name, u32 handler) { func_08B878E8(game, self, name, handler, handler); };
+    const auto bind = [&](u32 name, u32 handler) { register_native_method(game, self, name, handler); };
+    const auto bind_pair = [&](u32 name, u32 handler) { register_attribute(game, self, name, handler, handler); };
     // Two 8-byte constants are copied to the frame and registered by address.
     const auto bind_values = [&](u32 function, u32 name, Ptr<Object_08989B34_first_source_bind_values> first_source, u32 first_offset, Ptr<Object_08989B34_second_source_bind_values> second_source,
                                  u32 second_offset) {
@@ -63,10 +63,10 @@ GT_FUNCTION(0x08989B34u, mTextFace_register_members, Word, (Game &game, Ptr<Obje
         call_address(game, function, {self, name, first, second});
     };
 
-    func_08B8850C(game, self, &g_08CF6F14, 0x0898D52Cu);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x0898D52Cu);
     bind_pair(text_08CA397C, 0x0898AB30u);
     bind_pair(text_08CA3990, 0x0898ACF0u);
-    func_08B8D51C(game, self, text_08CA3A6C, 0x0898AEA8u, 0u);
+    register_attribute_with_one_handler(game, self, text_08CA3A6C, 0x0898AEA8u, 0u);
     bind_pair(text_08CA3994, 0x0898AF30u);
     bind_values(0x08BF01E0u, text_08CA3A74, pointer_cast<Object_08989B34_first_source_bind_values>(method_08C8C140), 0x20u, pointer_cast<Object_08989B34_second_source_bind_values>(method_08C8C138), 0x18u);
     bind_values(0x08BF0064u, text_08CA3A80, pointer_cast<Object_08989B34_first_source_bind_values>(method_08C8C130), 0x10u, pointer_cast<Object_08989B34_second_source_bind_values>(method_08C8C128), 0x8u);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08989B34u, mTextFace_register_members, Word, (Game &game, Ptr<Obje
     bind_pair(text_08CA3C20, 0x0898CC60u);
     bind_pair(text_08CA3C2C, 0x0898CD54u);
     bind_pair(text_08CA3C3C, 0x0898CE5Cu);
-    return func_08B87108(game, self, text_08CA3C48, 0x0898970Cu);
+    return register_native_method(game, self, text_08CA3C48, 0x0898970Cu);
 }
 
 } // namespace gt::game

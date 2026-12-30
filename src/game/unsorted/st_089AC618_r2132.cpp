@@ -32,7 +32,7 @@ using namespace structured;
 // f12 is the point count, f13 the width, f14/f15 the end cap length/ratio and f16/f17 the start cap length/ratio.
 // Binds the style texture when present, emits a quad per non-empty segment through virtual slot 0x10C, builds the start
 // and end caps when style+8 / style+4 are set and draws them, then finishes with 0x089A8C24 and virtual slot 0x154.
-GT_FUNCTION(0x089AC618u, func_089AC618, Void,
+GT_FUNCTION(0x089AC618u, draw_thick_polyline, Void,
             (Game &game, Ptr<Object_08809BB0_1> drawer, Ptr<Object_089A90B4_1> points, u32 transform, Ptr<Object_089AC618_3> style, float count, float width, float end_length, float end_ratio, float start_length, float start_ratio)) {
     GT_FRAME(0x110u);
     GT_LOCAL(Object_08B4AC54, local_8, 8u);
@@ -60,9 +60,9 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
         put(game, frame.at(0xA0u), 1u);
         put(game, frame.at(0xACu), word(game, frame.at(0xA8u)) + 8u);
         u32 point = word(game, frame.at(0xACu));
-        func_08B4AC54(game, frame.at(0u), word(game, frame.at(0xA8u)), transform);
+        multiply_vector2_componentwise(game, frame.at(0u), word(game, frame.at(0xA8u)), transform);
         for (s32 i = 1; i < segments; ++i, point += 8u) {
-            func_08B4AC54(game, &local_8, point, transform);
+            multiply_vector2_componentwise(game, &local_8, point, transform);
             if (i == segments - 1) {
                 const float t = count - static_cast<float>(i);
                 const float x0 = float_at(game, point - 8u), y0 = float_at(game, point - 4u);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
                 const float last_x = x0 + psp_mul(t, float_at(game, point) - x0);
                 put_float(game, frame.at(0x14u), last_y);
                 put_float(game, frame.at(0x10u), last_x);
-                func_08B4AC54(game, &local_8, frame.at(0x10u), transform);
+                multiply_vector2_componentwise(game, &local_8, frame.at(0x10u), transform);
             }
             const float prev_x = float_at(game, frame.at(0u)), prev_y = float_at(game, frame.at(4u));
             const float cur_x = local_8.f0, cur_y = local_8.f4;
@@ -155,14 +155,14 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
         drawer->f11C = word(game, style + texture_offset);
         draw(frame.at(cap), binding);
     }
-    func_089A8C24(game, drawer);
+    clear_state_fields(game, drawer);
     call_virtual(game, drawer, 0x154u, {drawer});
 }
 
 // Draws the object `self` when `count` (a1) is not negative: a rich path when `flags` (t0) is set, `self[0x118]` is non-zero
 // and `self[0x152]` is 1, a table-driven path when the scale at +0x170/+0x174 is positive, else the plain draw with the
 // second argument (t1) passed along. a2/a3 are forwarded to the draw helpers. v0 is the last call's.
-GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 count, u32 arg2, Ptr<Object_089C5148_3> arg3, Ptr<Object_089C5148_4> flags, u32 extra)) {
+GT_FUNCTION(0x089C5FE0u, mRenderContextPSP_draw_textured_points, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 count, u32 arg2, Ptr<Object_089C5148_3> arg3, Ptr<Object_089C5148_4> flags, u32 extra)) {
     GT_FRAME(0x100u);
     GT_LOCAL(Object_08AFA5C0, local_0, 0u);
     if (signed_of(count) < 0) return;
@@ -181,7 +181,7 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1
         local_0.f0[0].f4 = record->f4;
         local_0.f0[0].f0 = record->f0;
         const float value = func_089A8BF4(game, self);
-        const u32 handle = func_08964254(game, self + 0x160u, value);
+        const u32 handle = pack_color_scaled_alpha(game, self + 0x160u, value);
         render::enable(game, 0x64u);
         render::set_ambient(game, 0u, 0xFF000000u);
         render::set_separate_specular(game, 3u, 1u);
@@ -194,8 +194,8 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1
         render::set_material_colour(game, 1u, 4u, handle);
         render::set_material_shine(game, 1u, 0.0f);
         render::enable(game, 2u);
-        func_089A8C40(game, self, 0u);
-        func_089C5148(game, self, count, arg2, arg3, flags);
+        forward_value_to_delegate(game, self, 0u);
+        draw_transformed_textured_vertices(game, self, count, arg2, arg3, flags);
         render::disable(game, 2u);
         render::set_separate_specular(game, 3u, 0u);
         render::disable(game, 0x65u);
@@ -203,13 +203,13 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1
         return;
     }
     render::enable(game, 2u);
-    func_089A8C40(game, self, 0u);
+    forward_value_to_delegate(game, self, 0u);
     if (0.0f < self->f170 || 0.0f < self->f174) {
         const u32 sink = func_08AFAA04(game);
-        func_08AFB4B4(game, &local_0);
-        func_08AFAD8C(game, &local_0, 0x40u, 1u, 2u, 0u, 0u);
-        func_08AFA5C0(game, &local_0);
-        const Ptr<Object_089C5FE0_entry> entry = func_08AFAA78(game, &local_0);
+        Class_08CD77F0_construct(game, &local_0);
+        create_textured_picture(game, &local_0, 0x40u, 1u, 2u, 0u, 0u);
+        call_virtual_with_zero(game, &local_0);
+        const Ptr<Object_089C5FE0_entry> entry = apply_picture_size(game, &local_0);
         entry->fC = 1.0f;
         entry->f8 = 1.0f;
         render::use_texture(game, pointer_cast<Object_08AF6CE0>(entry));
@@ -218,9 +218,9 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1
         render::flush_texture(game);
         call_virtual(game, sink, 0x18u, {sink});
         render::set_colour(game, 0xFFFFFFFFu);
-        func_089C4810(game, self, self->f178.fC);
+        set_blend_mode(game, self, self->f178.fC);
         render::set_texture_option(game, 2u, 0x8000u);
-        func_089C5394(game, 0.0f, 0.0f, 100.0f, 100.0f, 0.0f, 0.0f, 64.0f, 1.0f);
+        subdivide_pairs_2(game, 0.0f, 0.0f, 100.0f, 100.0f, 0.0f, 0.0f, 64.0f, 1.0f);
         Class_08CD77F0_destroy(game, &local_0);
         render::disable(game, 2u);
         return;

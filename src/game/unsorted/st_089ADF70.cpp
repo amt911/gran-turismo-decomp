@@ -68,7 +68,7 @@ GT_FUNCTION(0x089ADF70u, MRenderContext_getMousePosition, Word, (Game &game, u32
     mRenderContext_holder_from(game, &prepared, source);
     const Ptr<Object_08809BB0_1> object = prepared;
     if (object == 0u) gt_core_null_object_check(game);
-    func_089AA95C(game, object, &first_float, &second_float);
+    get_locked_float_pair(game, object, &first_float, &second_float);
     gt_core_holder_destroy(game, &prepared);
     ArrayObject_make(game, &entries, 2u);
 
@@ -125,7 +125,7 @@ GT_FUNCTION(0x089AEBE4u, MRenderContext_existGpbBinary, Void, (Game &game, u32 d
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {address_of(text), object});
-    const u32 parsed = func_089C677C(game, owner, &text);
+    const u32 parsed = has_key_in_entries(game, owner, &text);
     adhoc_new_integer_object(game, address_of(number), parsed);
     const u32 boxed = number;
     if (destination != address_of(number)) gt_core_holder_reset(game, destination, boxed);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x089AEBE4u, MRenderContext_existGpbBinary, Void, (Game &game, u32 d
 
 // Under the lock at 0x08CF4A04: retains the object (argument 1), marks it (+0x138 bit 9), finds or inserts the node of
 // this owner's (argument 0) key in a tree, gives the node a new callback block, and notifies around the object's virtual +0x164.
-GT_FUNCTION(0x089AFC78u, func_089AFC78, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089AFC78_1> object)) {
+GT_FUNCTION(0x089AFC78u, close_page, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089AFC78_1> object)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, key_slot, 0u);
     GT_LOCAL(u32[2], entry, 4u);
@@ -149,7 +149,7 @@ GT_FUNCTION(0x089AFC78u, func_089AFC78, Void, (Game &game, Ptr<Object_08809BB0_1
     gt_libc_page_heap_heap_lock(game, data_08CF4A04);
     gt_core_object_retain(game, object);
     object->f138 |= 0x200u;
-    func_089AFA10(game, self, self + 0x30u, address_of(self->f18));
+    process_crossing_events(game, self, self + 0x30u, address_of(self->f18));
     put(game, record, methods_08CCFD88);
     put(game, frame.at(0x24u), 0u);
     put(game, end_node, 0u);
@@ -211,7 +211,7 @@ GT_FUNCTION(0x089B1D10u, MRenderContext_insertPage, Word, (Game &game, u32, u32 
         if (wanted < size) {
             func_08BF9B6C(game, vector, begin + wanted * 4u, end);
         } else {
-            func_08BFB68C(game, vector, end, wanted - size, &zero);
+            fill_insert_words(game, vector, end, wanted - size, &zero);
         }
         GT_LOCAL(Object_0880B184_2, item, 0x14u);
         GT_LOCAL(u32, item_copy, 0x18u);
@@ -235,7 +235,7 @@ GT_FUNCTION(0x089B1D10u, MRenderContext_insertPage, Word, (Game &game, u32, u32 
         if (wanted < size) {
             func_08BF9B6C(game, vector, begin + wanted * 4u, end);
         } else {
-            func_08BFB68C(game, vector, end, wanted - size, &zero);
+            fill_insert_words(game, vector, end, wanted - size, &zero);
         }
         GT_LOCAL(u32, item_copy, 0x10u);
         Ptr<Object_0880B184_2> from = address_of(source->f4);
@@ -250,7 +250,7 @@ GT_FUNCTION(0x089B1D10u, MRenderContext_insertPage, Word, (Game &game, u32, u32 
     mRenderContext_holder_from(game, &prepared, destination);
     const Ptr<Object_08809BB0_1> target = prepared;
     if (target == 0u) gt_core_null_object_check(game);
-    func_089B1CC8(game, target, copy, vector);
+    merge_entries_and_process_crossings(game, target, copy, vector);
     gt_core_holder_destroy(game, &prepared);
     func_08BF8B48(game, word(game, vector), word(game, vector_end));
     const u32 storage = word(game, vector);
@@ -288,13 +288,13 @@ GT_FUNCTION(0x089B3880u, MProject_exportRootWindow, Void, (Game &game, u32, u32 
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, object, 0x3Cu, {object}).v0;
-    func_089B34B0(game, owner, answer != 0u ? 1u : 0u);
+    set_flag_on_list_nodes(game, owner, answer != 0u ? 1u : 0u);
     gt_core_holder_destroy(game, &owner_holder);
 }
 
 // Walks the nodes from object (argument 0) +0xF4 and returns the last one whose name equals the string at *argument 1
 // (compare the common length, then the lengths); 0 when none does.
-GT_FUNCTION(0x089B3A9Cu, func_089B3A9C, Word, (Game &game, Ptr<Object_089B3A9C> object, Ptr<Object_089B3A9C_1> wanted)) {
+GT_FUNCTION(0x089B3A9Cu, find_last_child_by_name, Word, (Game &game, Ptr<Object_089B3A9C> object, Ptr<Object_089B3A9C_1> wanted)) {
     GT_FRAME(0x40u);
     const u32 name = frame.at(4u);
     const u32 wanted_length = frame.at(8u);
@@ -335,7 +335,7 @@ GT_FUNCTION(0x089B3DC0u, MProject_findPage, Void, (Game &game, u32 destination, 
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {text, object});
-    const Ptr<Object_08808D54> node = func_089B3A9C(game, owner, text);
+    const Ptr<Object_08808D54> node = find_last_child_by_name(game, owner, text);
 
     const u32 data = word(game, text);
     release_string_067(game.rt, game.ctx, data, frame.at(0u));

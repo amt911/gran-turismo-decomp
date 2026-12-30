@@ -27,7 +27,7 @@ GT_FUNCTION(0x0885017Cu, adhoc_init_04B808_getSettingInfoSteer, Word, (Game &gam
     const Ptr<Object_088A5D0C> first = func_08854678(game, object);
     gt_core_holder_destroy(game, &sp[1]);
     const Ptr<Object_0885017C_second> second = func_088A5D0C(game, first);
-    const Ptr<Object_0885017C_block> block = func_08B2B5E0(game, 0x10u);
+    const Ptr<Object_0885017C_block> block = allocate_with_retry(game, 0x10u);
     // All four words are read before any is written (the allocation may overlap the source).
     const u32 word3 = second->f254;
     const u32 word1 = second->f24C;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x0885017Cu, adhoc_init_04B808_getSettingInfoSteer, Word, (Game &gam
     block->fC = word3;
     block->f0 = word0;
     block->f8 = word2;
-    func_08A52AB8(game, &sp[0], g_08CE2CFC, pointer_cast<u8>(block), 0xFFFFFFFFu, 0x0884F734u, 0u);
+    make_record_object(game, &sp[0], g_08CE2CFC, pointer_cast<u8>(block), 0xFFFFFFFFu, 0x0884F734u, 0u);
     if (out != address_of(sp[0])) gt_core_holder_reset(game, out, sp[0]);
     gt_core_holder_destroy(game, &sp[0]);
     const u32 counter = g_08CE2CEC + 1u;
@@ -58,9 +58,9 @@ GT_FUNCTION(0x08850684u, adhoc_init_04B808_getSettingData, Word, (Game &game, u3
     const Ptr<Object_088A748C> object = func_08854678(game, handle);
     gt_core_holder_destroy(game, &local_0);
     const u32 value = func_088A6C68(game);
-    const Ptr<Object_088A748C_1> mapped = func_08B2B5E0(game, value);
-    func_088A748C(game, object, mapped);
-    func_08A44D9C(game, &local_4, pointer_cast<Object_0880D054_2>(mapped), value, 1u);
+    const Ptr<Object_088A748C_1> mapped = allocate_with_retry(game, value);
+    get_setting_data(game, object, mapped);
+    create_blob_holder_2(game, &local_4, pointer_cast<Object_0880D054_2>(mapped), value, 1u);
     if (slot != address_of(local_4)) gt_core_holder_reset(game, slot, local_4);
     return gt_core_holder_destroy(game, &local_4);
 }
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08850C74u, adhoc_init_04B808_buildEngineData, Word, (Game &game, u
     const Ptr<Object_088A5AF4> record = func_08854678(game, self);
     gt_core_holder_destroy(game, &cast_ref);
     const u32 curve = frame.at(0x28u);
-    func_088A5AF4(game, record, curve);
+    copy_engine_curve(game, record, curve);
     GT_LOCAL(u32, table_ref, 0x24u);
     ArrayObject_make(game, &table_ref, 8u);
     const u32 samples = frame.at(0x38u);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08850C74u, adhoc_init_04B808_buildEngineData, Word, (Game &game, u
     float peak_a = 0.0f;
     float peak_b = 0.0f;
     for (u32 pass = 0u; pass < 2u; ++pass) {
-        const Ptr<Object_08850C74_buffer> buffer = func_08B2B5E0(game, 0x804u);
+        const Ptr<Object_08850C74_buffer> buffer = allocate_with_retry(game, 0x804u);
         buffer->f0 = count;
         float top = float_at(game, curve + 4u * pass);
         const float limit = pass == 0u ? limit_a : limit_b;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08850C74u, adhoc_init_04B808_buildEngineData, Word, (Game &game, u
         (pass == 0u ? peak_a : peak_b) = best_x;
         const u32 buffer_ref = frame.at(pass == 0u ? 0x1Cu : 0x18u);
         const u32 slot = word(game, table_ref + 0x14u) + 4u * pass;
-        func_08A44D9C(game, buffer_ref, pointer_cast<Object_0880D054_2>(buffer), 0x804u, 1u);
+        create_blob_holder_2(game, buffer_ref, pointer_cast<Object_0880D054_2>(buffer), 0x804u, 1u);
         if (slot != buffer_ref) gt_core_holder_reset(game, slot, word(game, buffer_ref));
         gt_core_holder_destroy(game, buffer_ref);
     }
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08851420u, adhoc_init_04B808_getGearRatioInfo, Word, (Game &game, 
     if (record == 0u) (void)gt_core_null_object_check(game);
     record = func_08854678(game, record);
     gt_core_holder_destroy(game, &record_ref);
-    func_088A5C18(game, record, frame.at(0x24u));
+    get_gear_ratio_info(game, record, frame.at(0x24u));
     GT_LOCAL(u32, first, 0x14u);
     GT_LOCAL(u32, second, 0x18u);
     GT_LOCAL(u32, third, 0x1Cu);
@@ -280,7 +280,7 @@ GT_FUNCTION(0x08852AACu, mCarParameter_FrontABS, Word, (Game &game, u32 text, Pt
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
     gt_core_holder_destroy(game, &handle);
-    const Ptr<Object_08852AAC_object_v2> object = func_088A65E8(game, container);
+    const Ptr<Object_08852AAC_object_v2> object = get_selected_parameter_block(game, container);
     const u32 value = object->f127;
     adhoc_new_integer_object(game, address_of(local_0), value);
     const u32 temporary = local_0;
@@ -315,7 +315,7 @@ GT_FUNCTION(0x08852BB0u, mCarParameter_RearABS, Word, (Game &game, u32 text, Ptr
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
     gt_core_holder_destroy(game, &handle);
-    const Ptr<Object_08852BB0_object_v2> object = func_088A65E8(game, container);
+    const Ptr<Object_08852BB0_object_v2> object = get_selected_parameter_block(game, container);
     const u32 value = object->f128;
     adhoc_new_integer_object(game, address_of(local_0), value);
     const u32 temporary = local_0;
@@ -350,7 +350,7 @@ GT_FUNCTION(0x08852CB4u, mCarParameter_FrontCl, Word, (Game &game, u32 text, Ptr
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
     gt_core_holder_destroy(game, &handle);
-    const Ptr<Object_08852CB4_object_v2> object = func_088A65E8(game, container);
+    const Ptr<Object_08852CB4_object_v2> object = get_selected_parameter_block(game, container);
     const u32 value = object->f129;
     adhoc_new_integer_object(game, address_of(local_0), value);
     const u32 temporary = local_0;
@@ -385,7 +385,7 @@ GT_FUNCTION(0x08852EBCu, mCarParameter_GearReverse, Word, (Game &game, u32 text,
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
     gt_core_holder_destroy(game, &handle);
-    const Ptr<Object_08852EBC_object_v2> object = func_088A65E8(game, container);
+    const Ptr<Object_08852EBC_object_v2> object = get_selected_parameter_block(game, container);
     const u32 value = object->f108;
     adhoc_new_integer_object(game, address_of(local_0), value);
     const u32 temporary = local_0;

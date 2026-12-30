@@ -13,7 +13,7 @@ using namespace structured;
 
 // a0 = mesh, a1 = hit (output), a2/a3 = segment ends, t0 = grid cell: tests the segment against the cell's triangles
 // (nearest hit wins) and fills the hit record (+0x0..+0x34). v0 = 1 on a hit, 0 otherwise.
-GT_FUNCTION(0x0890171Cu, func_0890171C, Word, (Game &game, Ptr<Object_08900DE8> mesh, Ptr<Object_088D2D10_1> hit, Ptr<Vector3> from, Ptr<Vector3> to, u32 cell)) {
+GT_FUNCTION(0x0890171Cu, intersect_segment_with_cell, Word, (Game &game, Ptr<Object_08900DE8> mesh, Ptr<Object_088D2D10_1> hit, Ptr<Vector3> from, Ptr<Vector3> to, u32 cell)) {
     GT_FRAME(0x60u);
 
     const Ptr<Object_0890171C_grid> grid = mesh->f90 + cell * 12u;

@@ -13,11 +13,11 @@ namespace {
 // Puts `item` (if any) back into the pool of size class `key`; the class record found is cached at context +0x34.
 // `key_slot` is guest stack space that holds the key for the search.
 void return_to_class(Game &game, u32 key, u32 item, u32 key_slot) {
-    const u32 context = func_08BB1F48(game);
+    const u32 context = get_size_class_pools(game);
     put(game, key_slot, key);
     u32 record = word(game, context + 0x34u);
     if (record == 0u || word(game, record + 0x10u) != key) {
-        const u32 found = func_08BB1D0C(game, word(game, context + 0x24u), word(game, context + 0x28u), key_slot, 0x08BB1B40u);
+        const u32 found = find_upper_bound(game, word(game, context + 0x24u), word(game, context + 0x28u), key_slot, 0x08BB1B40u);
         record = word(game, found);
         put(game, context + 0x34u, record);
     }
@@ -33,7 +33,7 @@ void return_to_class(Game &game, u32 key, u32 item, u32 key_slot) {
 void free_record(Game &game, u32 record, u32 key_slot) {
     return_to_class(game, 4u, word(game, record + 0xCu), key_slot);
     put(game, record + 0xCu, 0u);
-    func_08BB1FF0(game, record);
+    release_node_chain(game, record);
     return_to_class(game, 0x14u, record, key_slot);
 }
 // Clears the field, drops one use of its record and frees it on the last.
@@ -53,14 +53,14 @@ void drop_record_field(Game &game, u32 field, u32 key_slot) {
 GT_FUNCTION(0x08BB2FB4u, func_08BB2FB4, Void, (Game &game, Ptr<Object_08BB2CFC> self)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08BB295C> header = address_of(self->f4);
-    func_08BB295C(game, word(game, self + 0xCu), header, 0x08BB1B08u);
+    for_each_node_pointer(game, word(game, self + 0xCu), header, 0x08BB1B08u);
     func_08BB2CFC(game, self, word(game, self + 8u));
     put(game, self + 0x10u, header);
     put(game, self + 0xCu, header);
     put(game, self + 8u, 0u);
     self->f4.f10 = 0u;
-    func_08BB27BC(game, word(game, self + 0x18u), self->f18.f4, 0x08BB1B08u);
-    func_08BB2B00(game, address_of(self->f18), word(game, self + 0x18u), self->f18.f4);
+    for_each_counted_pointer(game, word(game, self + 0x18u), self->f18.f4, 0x08BB1B08u);
+    erase_handle_range(game, address_of(self->f18), word(game, self + 0x18u), self->f18.f4);
     const Ptr<Object_08BB2FB4_record> record = self->f28;
     if (record != 0u && record->f10 == 0u) free_record(game, record, frame.at(0u));
     drop_record_field(game, self + 0x28u, frame.at(0u));
