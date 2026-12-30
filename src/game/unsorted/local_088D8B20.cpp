@@ -27,12 +27,12 @@ GT_FUNCTION(0x088D8B20u, copy_four_fields, Void, (Game &game, Ptr<Object_08865F0
     GT_FRAME(0x20u);
     const Ptr<Object_088D8B20_1> fields = self + 0x6A4u;
     fields->f0 = source->f0;
-    const Ptr<Object_088D8B20_previous> previous = fields->f4.f0;
-    assign_counted(game, fields + 4u, source->f4.f0, previous);
-    const Ptr<Object_088D8B20_middle> middle = source->f8;
-    const Ptr<Object_088D8B20_previous> previous_last = fields->fC.f0;
-    fields->f8 = middle;
-    assign_counted(game, fields + 0xCu, source->fC.f0, previous_last);
+    const Ptr<Object_088D8B20_previous> previous = fields->first_previous.f0;
+    assign_counted(game, fields + 4u, source->first_previous.f0, previous);
+    const Ptr<Object_088D8B20_middle> middle = source->middle;
+    const Ptr<Object_088D8B20_previous> previous_last = fields->second_previous.f0;
+    fields->middle = middle;
+    assign_counted(game, fields + 0xCu, source->second_previous.f0, previous_last);
 }
 
 } // namespace gt::game

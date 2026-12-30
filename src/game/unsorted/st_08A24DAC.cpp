@@ -68,14 +68,14 @@ static u32 destroy_with_singleton_582(Game &game, u32 object) {
 GT_FUNCTION(0x08A24DACu, construct_engine_sound_member_returning_listener, Word, (Game &game, Ptr<Object_08A24D04> object)) {
     GT_FRAME(0x10u);
     func_08AB9270(game, object);
-    Class_08CD5F28_construct(game, address_of(object->f10));
-    Class_08CD5F28_construct(game, address_of(object->f34));
-    object->f68 = &g_08D74FDC;
+    Class_08CD5F28_construct(game, address_of(object->first_link));
+    Class_08CD5F28_construct(game, address_of(object->second_link));
+    object->second_method_table = &g_08D74FDC;
     object->f88 = 1.0f;
     object->f58 = 0u;
     object->f5C = 0u;
     object->f60 = 0u;
-    object->f64 = &g_08D74FDC;
+    object->method_table = &g_08D74FDC;
     object->f6C = 0u;
     object->f70 = 0u;
     object->f74 = 1.0f;
@@ -85,8 +85,8 @@ GT_FUNCTION(0x08A24DACu, construct_engine_sound_member_returning_listener, Word,
     object->f84 = 0u;
     const u32 member = query_listeners_by_name(game, 0u);
     object->f58 = member;
-    object->f10.f10 = object;
-    object->f34.f10 = object;
+    object->first_link.f10 = object;
+    object->second_link.f10 = object;
     return member;
 }
 
@@ -94,11 +94,11 @@ GT_FUNCTION(0x08A24DACu, construct_engine_sound_member_returning_listener, Word,
 GT_FUNCTION(0x08A26D30u, func_08A26D30, Word, (Game &game, Ptr<Object_08A26D30> object)) {
     GT_FRAME(0x10u);
     const u32 result = LightMutex_create(game, address_of(object->f0));
-    object->f0.f28.fC = 0u;
-    object->f0.f28.f0 = 0u;
+    object->f0.channel.tail = 0u;
+    object->f0.channel.waiters = 0u;
     put8(game, object + 0x2Cu, 0u);
     put8(game, object + 0x2Du, 0u);
-    object->f0.f28.f8 = 0u;
+    object->f0.channel.head = 0u;
     return result;
 }
 
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A2D338u, mPDINetworkUserId_holder_from_2, Void, (Game &game, Ptr
 GT_FUNCTION(0x08A2DE64u, mPDINetwork_construct_2, Word, (Game &game, Ptr<mPDINetwork> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = methods_08CBE590;
+    object->method_table = methods_08CBE590;
     const u32 existing = g_08CF6648;
     if (existing == 0u) {
         const Ptr<Object_08B0ACDC> singleton = static_cast<u32>(operator_new(game, 8u));

@@ -37,16 +37,16 @@ GT_FUNCTION(0x0886C44Cu, set_string_map_value, Void, (Game &game, Ptr<Object_088
     Ptr<Object_08B5F174> node = found;
     bool insert = true;
     if (owner + 0x1F8u != found) {
-        const Ptr<Object_08838DA8_1> text = key.f0;
+        const Ptr<Object_08838DA8_1> text = key.string_data;
         const u32 key_length = word(game, text - 0xCu);
         put(game, frame.at(0x10u), key_length);
-        const u32 node_length = word(game, found->f10.f0 - 0xCu);
+        const u32 node_length = word(game, found->entry.f0 - 0xCu);
         // The two lengths live in the frame and the smaller one is picked by address.
         const Ptr<Object_0886C44C_shorter> shorter = node_length < key_length ? frame.at(0x14u) : frame.at(0x10u);
         put(game, frame.at(0x14u), node_length);
         s32 order = static_cast<s32>(key_length - node_length);
         const u32 common = shorter->f0;
-        const u32 compared = gt_libc_memcmp(game, text, found->f10.f0, common);
+        const u32 compared = gt_libc_memcmp(game, text, found->entry.f0, common);
         if (compared != 0u) order = static_cast<s32>(compared);
         insert = order < 0;
     }
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0886C44Cu, set_string_map_value, Void, (Game &game, Ptr<Object_088
     }
     const u32 length = gt_libc_strlen(game, value);
     assign_chars_2(game, node + 0x14u, value, length);
-    release_counted_map(game, key.f0, frame.at(0u));
+    release_counted_map(game, key.string_data, frame.at(0u));
 }
 
 } // namespace gt::game

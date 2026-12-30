@@ -34,19 +34,19 @@ using namespace st_088ED1EC;
 GT_FUNCTION(0x088ED1ECu, Class_08CC3970_destroy, Word, (Game &game, Ptr<Object_088ED078> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CC3970;
-        const Ptr<Object_088EEF20> buffer = pointer_cast<Object_088EEF20>(self->fEC.f28.fC);
+        self->method_table = methods_08CC3970;
+        const Ptr<Object_088EEF20> buffer = pointer_cast<Object_088EEF20>(self->mutex.channel.tail);
         if (buffer != 0u) operator_delete_array(game, buffer);
-        const Ptr<Object_088EEF20> other_buffer = self->f544;
+        const Ptr<Object_088EEF20> other_buffer = self->buffer;
         if (other_buffer != 0u) operator_delete_array(game, other_buffer);
-        const Ptr<Object_088EEF20> first_owned = pointer_cast<Object_088EEF20>(self->fEC.f28.f4);
+        const Ptr<Object_088EEF20> first_owned = pointer_cast<Object_088EEF20>(self->mutex.channel.f4);
         if (first_owned != 0u) {
             destroy_locked_members(game, first_owned);
             operator_delete(game, first_owned);
         }
-        const Ptr<Object_088EEF20> listener = pointer_cast<Object_088EEF20>(self->fEC.f28.f0);
+        const Ptr<Object_088EEF20> listener = pointer_cast<Object_088EEF20>(self->mutex.channel.waiters);
         if (listener != 0u) call_virtual(game, listener, 4u, {listener});
-        const Ptr<Object_088EEF20> second_owned = self->f28[3u].fC;
+        const Ptr<Object_088EEF20> second_owned = self->owned_objects[3u].fC;
         if (second_owned != 0u) {
             func_088EF428(game);
             operator_delete(game, second_owned);
@@ -89,9 +89,9 @@ GT_FUNCTION(0x088EEF20u, create_listener_and_entries, Void, (Game &game, Ptr<Obj
         GT_FRAME(0x20u);
         const Ptr<Object_08BB86E4> object = static_cast<u32>(operator_new(game, 0x3Cu));
         Class_08CD79E0_construct(game, pointer_cast<Object_088A10B4>(object));
-        object->f0 = methods_08CC3A20;
-        object->f38 = owner;
-        owner->f0 = object;
+        object->method_table = methods_08CC3A20;
+        object->owner = owner;
+        owner->method_table = object;
         const Ptr<Object_088EEF20_block> block = static_cast<u32>(operator_new_array(game, 0x240u));
         Ptr<Object_088EEF20_block> entry = block;
         for (u32 remaining = 4u; remaining != 0u; --remaining) {
@@ -100,9 +100,9 @@ GT_FUNCTION(0x088EEF20u, create_listener_and_entries, Void, (Game &game, Ptr<Obj
             gt_libc_memset(game, address_of(entry->f48), 0u, 0x40u);
             ++entry;
         }
-        owner->f4 = block;
+        owner->block = block;
     }
-    LightMutex_create(game, address_of(owner->f8));
+    LightMutex_create(game, address_of(owner->mutex));
 }
 
 // Tears down self: locks self+8, frees the pointer at +4 (0x08B61FC0), clears +4, calls the virtual slot 4 of the object at

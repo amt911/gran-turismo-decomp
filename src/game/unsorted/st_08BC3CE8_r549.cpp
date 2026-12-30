@@ -71,7 +71,7 @@ using namespace st_08BC3CE8_r549;
 GT_FUNCTION(0x08BC3CE8u, Class_08CC4CD0_replace_held_words_and_byte, Word, (Game &game, u32, Ptr<Object_08BC3CE8_1> slot, Ptr<Object_08BC3CE8_2> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE560> object = static_cast<u32>(operator_new(game, 0x14u));
-    object->f0 = pointer_cast<Object_08BC3CE8_vtable>(methods_08CC4D00);
+    object->method_table = pointer_cast<Object_08BC3CE8_vtable>(methods_08CC4D00);
     const u32 first = source->f0;
     const u32 second = source->f4;
     const u32 third = source->f8;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08BC3CE8u, Class_08CC4CD0_replace_held_words_and_byte, Word, (Game
     if (old == 0u) {
         return object;
     }
-    const Ptr<Object_08BC3CE8_vtable> vtable = old->f0;
+    const Ptr<Object_08BC3CE8_vtable> vtable = old->method_table;
     const u32 destroy = vtable->f4;
     frame.close();
     low_word_before(game, vtable);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08BC3CE8u, Class_08CC4CD0_replace_held_words_and_byte, Word, (Game
 GT_FUNCTION(0x08BC3F18u, Class_08CC4428_replace_held_four_words, Word, (Game &game, u32, Ptr<Object_08BC3F18_1> slot, Ptr<Object_08BC3F18_2> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE628> object = static_cast<u32>(operator_new(game, 0x14u));
-    object->f0 = pointer_cast<Object_08BC3F18_vtable>(methods_08CC4458);
+    object->method_table = pointer_cast<Object_08BC3F18_vtable>(methods_08CC4458);
     const u32 first = source->f0;
     const u32 second = source->f4;
     const u32 third = source->f8;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08BC3F18u, Class_08CC4428_replace_held_four_words, Word, (Game &ga
     if (old == 0u) {
         return object;
     }
-    const Ptr<Object_08BC3F18_vtable> vtable = old->f0;
+    const Ptr<Object_08BC3F18_vtable> vtable = old->method_table;
     const u32 destroy = vtable->f4;
     frame.close();
     low_word_before(game, vtable);
@@ -128,10 +128,10 @@ GT_FUNCTION(0x08BD837Cu, replace_keyed_entry_object, Void, (Game &game, Ptr<Obje
         out->f4 = 0u;
         return;
     }
-    RecursiveLock_acquire(game, address_of(pair->f0->f6C));
+    RecursiveLock_acquire(game, address_of(pair->f0->lock));
     const Ptr<Object_08BBEA18> node = find_node_by_string_key(game, pair->f0, key);
     const Ptr<Object_08BBD3B4> manager = pair->f0;
-    const Ptr<Object_08ACD404_1> lock = address_of(manager->f6C);
+    const Ptr<Object_08ACD404_1> lock = address_of(manager->lock);
     if (node == manager + 0x98u) {
         out->f0 = 0u;
         out->f4 = 0u;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08BD837Cu, replace_keyed_entry_object, Void, (Game &game, Ptr<Obje
         return;
     }
     RecursiveLock_acquire(game, lock);
-    const Ptr<Object_08909D98> handle = allocate_aligned_block_3(game, address_of(manager->f8), 0x10u, pool_argument);
+    const Ptr<Object_08909D98> handle = allocate_aligned_block_3(game, address_of(manager->allocator), 0x10u, pool_argument);
     RecursiveLock_release(game, lock);
     if (handle == 0u) {
         out->f0 = 0u;
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08BD837Cu, replace_keyed_entry_object, Void, (Game &game, Ptr<Obje
     handle->f4 = 0u;
     handle->f8[0u] = 0u;
     handle->fC = 0.0f;
-    const Ptr<Object_08BC789C_shared> block = pair->f4;
+    const Ptr<Object_08BC789C_shared> block = pair->shared_block;
     const Ptr<Object_08BBD3B4> owner = pair->f0;  // the manager, read again after the allocation
     if (block != 0u) count_up(game, block + 4u);
     local_0 = handle;
@@ -162,11 +162,11 @@ GT_FUNCTION(0x08BD837Cu, replace_keyed_entry_object, Void, (Game &game, Ptr<Obje
     }
     const Ptr<Object_08BD6718> created = static_cast<u32>(operator_new(game, 0x18u));
     created->f4 = 1u;
-    created->f0 = methods_08CC55E0;
+    created->method_table = methods_08CC55E0;
     created->f8 = 1u;
-    created->fC = handle;
-    created->f10 = owner;
-    created->f14 = block;
+    created->held_object = handle;
+    created->owner = owner;
+    created->block = block;
     if (block != 0u) count_up(game, block + 4u);
     put(game, frame.at(4u), created);
     release_block(game, block);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08BD837Cu, replace_keyed_entry_object, Void, (Game &game, Ptr<Obje
     release_block(game, block);
     node->fC = local_0;
     const u32 fresh = word(game, frame.at(4u));
-    const Ptr<Object_08BC728C_slot> slot = address_of(node->f10);
+    const Ptr<Object_08BC728C_slot> slot = address_of(node->slot);
     if (fresh != 0u) count_up(game, fresh + 8u);
     const u32 previous = slot->f0;
     if (previous != 0u && count_down(game, previous + 8u)) {
@@ -220,13 +220,13 @@ GT_FUNCTION(0x08BDE2F0u, construct_records_in_new_block, Void, (Game &game, Ptr<
 // the vector at self+0xA8 (0x60-byte records): 0x08BE6244 below the record count (bytes / 0x60), else 0x08BE7DCC past the end.
 // Then 0x089D6684 destroys the temporary, and its result is returned.
 GT_FUNCTION(0x08BE81A0u, mColorInterpolator_resize_elements, Word, (Game &game, Ptr<mColorInterpolator> self, u32 index)) {
-    const Ptr<Object_08BE6244> container = address_of(self->fA8);
+    const Ptr<Object_08BE6244> container = address_of(self->elements);
     const u32 vtable = pointer_cast<Object_08BC3F18_vtable>(methods_08CCFF88);
     GT_FRAME(0x70u);
     const u32 temporary = frame.at(0u);
     Class_08CCF440_construct_2(game, temporary);
-    const Ptr<Object_08C10EE8_2> begin = pointer_cast<Object_08C10EE8_2>(container->f0);
-    const Ptr<Object_08C10EE8_2> end = pointer_cast<Object_08C10EE8_2>(container->f4);
+    const Ptr<Object_08C10EE8_2> begin = pointer_cast<Object_08C10EE8_2>(container->begin);
+    const Ptr<Object_08C10EE8_2> end = pointer_cast<Object_08C10EE8_2>(container->end);
     const u32 limit = static_cast<u32>(signed_of(end - begin) >> 5) * 0xAAAAAAABu;  // exact division by 3 (inverse), not / 3
     put(game, temporary, vtable);
     for (u32 offset = 0x20u; offset <= 0x2Cu; offset += 4u) put_float(game, frame.at(offset), 1.0f);

@@ -71,20 +71,20 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         initialize_from_source_object(game, self, word(game, helper_slot), word(game, owner_slot));
     }
     const u32 requested = u8_at(game, self + 0x2Au);
-    const Ptr<Object_08911044> wave_a = address_of(self->f168);
-    const Ptr<Object_08911044> wave_b = address_of(self->f180);
+    const Ptr<Object_08911044> wave_a = address_of(self->wave_a);
+    const Ptr<Object_08911044> wave_b = address_of(self->wave_b);
     if (requested != 0u) {
         put8(game, self + 0x2Au, 0u);
-        self->f120.f14 = 0u;
-        self->f138.f14 = 1u;
-        self->f150.f14 = 1u;
+        self->high_smoother.steps = 0u;
+        self->f138.steps = 1u;
+        self->f150.steps = 1u;
         self->f138.f0 = 0.0f;
-        wave_a->f14 = 1u;
+        wave_a->steps = 1u;
         self->f150.f0 = 0.0f;
-        wave_b->f14 = 1u;
-        self->f168.f0 = 0.0f;
+        wave_b->steps = 1u;
+        self->wave_a.f0 = 0.0f;
         put8(game, self + 0x2Eu, 0xFFu);
-        self->f180.f0 = 0.0f;
+        self->wave_b.f0 = 0.0f;
     }
 
     // The helper's two rectangles and the centre, and the anchor the owner answers with.
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         local_0.f8 = bits_of(anchor->z);
     }
     func_08AB89CC(game, word(game, helper_slot), local_0.f0, float_of(local_0.f4), float_of(local_0.f8));
-    const Ptr<Object_08911044> centre = address_of(self->f120);
+    const Ptr<Object_08911044> centre = address_of(self->high_smoother);
     object = word(game, owner_slot);
     call_virtual(game, object, 0x14u, {object, frame.at(0x18u)});
     func_08AB89F4(game, word(game, helper_slot), frame.at(0x18u));
@@ -127,14 +127,14 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         sign = slope < 0.0f ? -1.0f : 1.0f;
     }
     const float shaped = psp_mul(sign, compute_power(game, std::fabs(slope), 0.5f));
-    const float depth = self->f1A0;
-    const float inside = self->f120.f8;
-    self->f180.f0 = shaped;
-    self->f168.f0 = shaped;
+    const float depth = self->depth;
+    const float inside = self->high_smoother.level;
+    self->wave_b.f0 = shaped;
+    self->wave_a.f0 = shaped;
     const float drop_after_call = float_at(game, frame.at(0x20u));
     const float held = drop_after_call < 0.0f ? 0.0f : drop_after_call;
     const float swing = neg_s(float_at(game, frame.at(0x28u)));
-    const float rate = psp_mul(psp_mul(self->f198, float_of(0x411CE80Au)), float_of(0x44330CCDu)) / depth;
+    const float rate = psp_mul(psp_mul(self->rate_factor, float_of(0x411CE80Au)), float_of(0x44330CCDu)) / depth;
     const float travel = add_s(held, swing);
     if (rate <= 0.0f) return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self));
     self->f138.f0 = sqrt_or_zero(game, inside / depth);
@@ -170,9 +170,9 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
 
         // Two scaled passes: the first drives the child at +0xD4, the second the one at +0xDC.
         const Ptr<Object_08914268_row> row = data_08CE9FA8 + (word(game, mode_slot) << 7) - (word(game, mode_slot) << 5);
-        const float level_a = wave_a->f8;
+        const float level_a = wave_a->level;
         const float level_b = float_at(game, self + 0x114u);
-        const float level_c = self->f138.f8;
+        const float level_c = self->f138.level;
         const float magnitude_a = std::fabs(level_a);
         const float squared_a = psp_mul(level_a, magnitude_a);
         const float weight_a = row->f0;
@@ -182,8 +182,8 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         put_float(game, frame.at(0x20u), squared_a);
         put_float(game, frame.at(0x24u), magnitude_a);
         const float amount_a = psp_mul(clamp_0_05_4(dot_vector4(game, frame.at(0x18u), &g_08CF1B90)), scaled_a);
-        const float near_a = self->f120.f8;
-        u32 child = self->f0.f28.fAC;
+        const float near_a = self->high_smoother.level;
+        u32 child = self->mutex.channel.list;
         if (child != 0u) {
             call_virtual(game, child, 0x30u, {child, self + 0x7B4u});
             call_virtual(game, child, 0x34u, {child, word(game, direction_slot)});
@@ -192,9 +192,9 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
             call_virtual(game, child, 0x50u, {child});
         }
 
-        const float level_d = wave_b->f8;
+        const float level_d = wave_b->level;
         const float level_e = float_at(game, self + 0x118u);
-        const float level_f = self->f150.f8;
+        const float level_f = self->f150.level;
         const float magnitude_b = std::fabs(level_d);
         const float squared_b = psp_mul(level_d, magnitude_b);
         const float weight_b = row->f4;
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         put_float(game, frame.at(0x20u), squared_b);
         put_float(game, frame.at(0x24u), magnitude_b);
         const float amount_b = psp_mul(clamp_0_05_4(dot_vector4(game, frame.at(0x18u), &g_08CF1B58)), scaled_b);
-        const float near_b = self->f120.f8;
+        const float near_b = self->high_smoother.level;
         child = word(game, self + 0xDCu);
         if (child != 0u) {
             call_virtual(game, child, 0x30u, {child, self + 0x7CCu});
@@ -218,18 +218,18 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         put(game, direction_slot, self + 0x7C0u);
         if (s8_at(game, self + 0x2Eu) != s8_at(game, self + 0x2Du)) {
             // Turn the object at +0xD4 and the counted ones at +0xDC off (the count is re-read every pass).
-            quench(game, self->f0.f28.fAC);
+            quench(game, self->mutex.channel.list);
             for (s32 index = 0; index < s8_at(game, self + 0x30u); ++index) {
                 quench(game, word(game, self + 0xDCu + 8u * static_cast<u32>(index)));
             }
         }
     }
 
-    update_smoothed_value(game, address_of(self->f120));
+    update_smoothed_value(game, address_of(self->high_smoother));
     update_smoothed_value(game, address_of(self->f138));
     update_smoothed_value(game, address_of(self->f150));
-    update_smoothed_value(game, address_of(self->f168));
-    update_smoothed_value(game, address_of(self->f180));
+    update_smoothed_value(game, address_of(self->wave_a));
+    update_smoothed_value(game, address_of(self->wave_b));
 
     // One of two bodies, and the tails below; the byte at +0x2D is re-read because a virtual may have written it.
     if (s8_at(game, self + 0x2Du) < 2) {
@@ -238,12 +238,12 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         call_virtual(game, object, 0x110u, {object, frame.at(0x60u)});
         const Ptr<Object_08914268_row_v2> row = data_08CE9FA8 + (word(game, mode_slot) << 7) - (word(game, mode_slot) << 5);
         float blend = psp_mul(float_at(game, frame.at(0x90u)), row->f20);
-        if (word(game, mode_slot) == 0u) blend = psp_mul(blend, self->f7B0);
+        if (word(game, mode_slot) == 0u) blend = psp_mul(blend, self->blend_factor);
         put(game, frame.at(0x30u), 0u);
         put_float(game, frame.at(0x34u), float_of(0x3F4CCCCDu));
         put_float(game, frame.at(0x38u), 1.5f);
         const float level_g = float_at(game, frame.at(0x94u));
-        u32 child = self->f0.f28.fBC;
+        u32 child = self->mutex.channel.fBC;
         if (child != 0u) {
             call_virtual(game, child, 0x30u, {child, frame.at(0x30u)});
             call_virtual(game, child, 0x44u, {child}, {level_g});
@@ -314,8 +314,8 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         if (best_index >= 0) {
             object = word(game, owner_slot);
             call_virtual(game, object, 0xB0u, {object, frame.at(0x30u), static_cast<u32>(best_index)});
-            const Ptr<Vector3> head = address_of(self->f7E4);
-            const Ptr<Vector3> tail = address_of(self->f7F0);
+            const Ptr<Vector3> head = address_of(self->head);
+            const Ptr<Vector3> tail = address_of(self->tail);
             head->x = float_at(game, frame.at(0x30u));
             head->z = float_at(game, frame.at(0x38u));
             head->y = float_at(game, frame.at(0x34u));
@@ -343,23 +343,23 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
             const float fade = previous == 0u ? 1.05f : 0.95f;
             g_08CF1BA0 = previous ^ 1u;
             if (0.0f < amount) {
-                const u32 target = self->f0.f28.fE4;
+                const u32 target = self->mutex.channel.reference;
                 if (target != 0u) start_child(game, target, amount, fade);
             }
         }
-        child = self->f0.f28.fE4;
+        child = self->mutex.channel.reference;
         if (child != 0u) call_virtual(game, child, 0x30u, {child, address_of(local_C[0])});
     } else {
         if (s8_at(game, self + 0x2Eu) == s8_at(game, self + 0x2Du)) {
             put8(game, self + 0x2Eu, u8_at(game, self + 0x2Du));
             return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self));
         }
-        quench(game, self->f0.f28.fBC);
+        quench(game, self->mutex.channel.fBC);
         quench(game, word(game, self + 0xECu));
         quench(game, word(game, self + 0xF4u));
         quench(game, word(game, self + 0xFCu));
         quench(game, word(game, self + 0x104u));
-        quench(game, self->f0.f28.fE4);
+        quench(game, self->mutex.channel.reference);
     }
 
     if (s8_at(game, self + 0x2Du) < 2) {
@@ -393,11 +393,11 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
                 fill_pointer_and_call_slot_two(game, word(game, helper_slot), address_of(block->f30), message);
                 const float amount = across < down ? down : across;
                 if (0.0f < amount) {
-                    const u32 target = block->f30.f0;
+                    const u32 target = block->f30.answer;
                     if (target != 0u) start_child(game, target, amount, 1.0f);
                 }
             }
-            const u32 slot_child = block->f30.f0;
+            const u32 slot_child = block->f30.answer;
             if (slot_child != 0u) call_virtual(game, slot_child, 0x30u, {slot_child, frame.at(0x30u)});
             put_float(game, block + 0x38u, limit);
 
@@ -454,24 +454,24 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
 
                 const Ptr<Object_08914268_key> key = address_of(entry->f10);
                 const Ptr<Object_08914268_refer> refer = word(game, frame.at(0x48u + 8u * slot_index));
-                u32 child = refer->f8.f0;
+                u32 child = refer->f8.answer;
                 if (refer->f0 != key->f0 || refer->f4 != key->f4) {
                     refer->f0 = key->f0;
                     refer->f4 = key->f4;
                     if (s8_at(game, entry + word(game, frame.at(0xF4u))) == 0) {
-                        child = refer->f8.f0;
+                        child = refer->f8.answer;
                     } else if ((entry->fF & 1u) != 0u) {
                         const Ptr<Object_08914268_made> made = find_first_listener_answer_2(game, entry);
                         if (made != 0u) {
                             fill_empty_shared_pointer(game, word(game, helper_slot), address_of(refer->f8));
-                            child = refer->f8.f0;
+                            child = refer->f8.answer;
                             if (child != 0u) call_virtual(game, child, 0xCu, {child, 0u, 0u, made->f4});
                         } else {
-                            child = refer->f8.f0;
+                            child = refer->f8.answer;
                         }
                     } else {
                         fill_pointer_and_call_slot_two(game, word(game, helper_slot), address_of(refer->f8), entry);
-                        child = refer->f8.f0;
+                        child = refer->f8.answer;
                     }
                 }
                 if (child == 0u) continue;
@@ -483,9 +483,9 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
                 const float sized = psp_mul(psp_mul(wide, span), entry->f18);
                 call_virtual(game, child, 0x48u, {child}, {sized});
                 call_virtual(game, child, 0x44u, {child}, {scaled});
-                const u32 again = refer->f8.f0;
+                const u32 again = refer->f8.answer;
                 call_virtual(game, again, 0x4Cu, {again, 0u}, {combined});
-                const u32 last = refer->f8.f0;
+                const u32 last = refer->f8.answer;
                 if (last != 0u) {
                     call_virtual(game, last, 0x30u, {last, frame.at(0x30u)});
                     call_virtual(game, last, 0x34u, {last, word(game, frame.at(0xFCu))});
@@ -502,7 +502,7 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         }
         for (u32 group = 0; group != 4u; ++group) {
             const Ptr<Object_08911FAC_low> block = self + 0x800u + (group << 6);
-            const u32 first_child = block->f30.f0;
+            const u32 first_child = block->f30.answer;
             put_float(game, block + 0x38u, 0.0f);
             quench(game, first_child);
             quench(game, block->f0[0u].f8);

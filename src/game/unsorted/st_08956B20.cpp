@@ -74,7 +74,7 @@ GT_FUNCTION(0x08956B20u, advance_and_wrap_angles, Void, (Game &game, Ptr<Car> se
         u32 rounds_left = 2u;
         for (u32 i = 0u; i < 4u; ++i) {
             const Ptr<Object_08956B20_entry> entry = get_indexed_state_member(game, self, i);
-            const float weight = table->f270.fB0[i >> 1];
+            const float weight = table->vehicle_state.inverse_spring[i >> 1];
             float angle = psp_mul(factor, psp_mul(entry->f34, weight));
             if (state->fF != 0u) angle = 0.0f;
             angle = angle + entry->f20;
@@ -101,27 +101,27 @@ GT_FUNCTION(0x08956B20u, advance_and_wrap_angles, Void, (Game &game, Ptr<Car> se
 GT_FUNCTION(0x08956E6Cu, func_08956E6C, Float, (Game &game, Ptr<Car> self, u32 half_index)) {
     const Ptr<CarRecord> table = self->record;
     const s32 pair = signed_of(half_index) >> 1;
-    return table->f270.fA8[pair];
+    return table->vehicle_state.axle_torque_factors[pair];
 }
 
 // The float at +0x328 + 4 * (index / 2) of the table at object + 0xC; self = object, half_index = index.
 GT_FUNCTION(0x08956E84u, func_08956E84, Float, (Game &game, Ptr<Car> self, u32 half_index)) {
     const Ptr<CarRecord> table = self->record;
     const s32 pair = signed_of(half_index) >> 1;
-    return table->f270.fB8[pair];
+    return table->vehicle_state.fB8[pair];
 }
 
 // A control value (f0) of a car object (a0) for input number a1, according to the device kind in its table.
 GT_FUNCTION(0x08957930u, get_control_value, Float, (Game &game, Ptr<Car> self, u32 input)) {
     const Ptr<CarRecord> table = self->record;
-    if (table->f52 == 8u) {
+    if (table->layout == 8u) {
         if (input == 0u) {
             return interpolate_second_value(game, self);
         }
         if (input == 1u) return get_normalized_first_value(game, self);
         return -1.0f;
     }
-    const u32 type = table->f140F;
+    const u32 type = table->aid_mode;
     s32 available = 0;
     if (type < 9u) {
         const u32 bit = 1u << type;
@@ -137,22 +137,22 @@ GT_FUNCTION(0x08957930u, get_control_value, Float, (Game &game, Ptr<Car> self, u
     if (signed_of(input) < available) {
         const Ptr<CarState> state = self->state;
         if (type != 4u) {
-            result = state->f610[input];
+            result = state->control_values[input];
         } else if (input == 1u) {
-            const float pedal = state->f610[1u];
+            const float pedal = state->control_values[1u];
             result = 0.0f < pedal ? pedal : 0.0f;
         } else if (input == 2u) {
-            const float pedal = state->f610[1u];
-            float total = state->f610[0u];
+            const float pedal = state->control_values[1u];
+            float total = state->control_values[0u];
             if (pedal < 0.0f) total = total - pedal;
             result = 1.0f < total ? 1.0f : total;
         } else if (input == 3u) {
-            const float pedal = state->f610[1u];
-            float total = state->f610[0u];
+            const float pedal = state->control_values[1u];
+            float total = state->control_values[0u];
             if (0.0f < pedal) total = total + pedal;
             result = 1.0f < total ? 1.0f : total;
         } else if (input == 0u) {
-            const float pedal = state->f610[1u];
+            const float pedal = state->control_values[1u];
             result = pedal < 0.0f ? -pedal : 0.0f;
         } else {
             result = 0.0f;
@@ -164,8 +164,8 @@ GT_FUNCTION(0x08957930u, get_control_value, Float, (Game &game, Ptr<Car> self, u
 // Where f12 falls between the two limits at +0x1410 and +0x1414 of the table at object (self) + 0xC, as 0..1.
 GT_FUNCTION(0x08957AD4u, get_fraction_between_limits, Float, (Game &game, Ptr<Car> self, float value)) {
     const Ptr<CarRecord> table = self->record;
-    const float low = table->f1410;
-    const float high = table->f1414;
+    const float low = table->low_limit;
+    const float high = table->high_limit;
     if (value <= low) {
         return 0.0f;
     } else if (high <= value) {
@@ -179,11 +179,11 @@ GT_FUNCTION(0x08957AD4u, get_fraction_between_limits, Float, (Game &game, Ptr<Ca
 GT_FUNCTION(0x089582ACu, add_amount_for_device_types, Void, (Game &game, Ptr<Car> self, float amount)) {
     const Ptr<CarRecord> table = self->record;
     const Ptr<CarState> state = self->state;
-    const u32 type = table->f140F;
+    const u32 type = table->aid_mode;
     const u32 matched = (1u << (type & 31u)) & 0x166u;
     if (type >= 9u || matched == 0u) return;
-    const float change = psp_mul(psp_mul(table->f141C, amount), state->f610[0u]);
-    state->f688[1u] += change;
+    const float change = psp_mul(psp_mul(table->ride_force, amount), state->control_values[0u]);
+    state->suspension_offsets[1u] += change;
 }
 
 // Converts the bytes of the settings block at 0x08CDE1D8 into the floats at 0x08CF34D0 and builds a curve from its points with
@@ -225,7 +225,7 @@ GT_FUNCTION(0x0895871Cu, load_feedback_settings, Void, (Game &game)) {
 
 // When the device kind of a car object (a0) is 6, sets the pair at +0x778 of its state to (1.0, 0).
 GT_FUNCTION(0x089588BCu, enable_feedback_for_kind_six, Void, (Game &game, Ptr<Car> self)) {
-    if (self->record->f52 != 6u) return;
+    if (self->record->layout != 6u) return;
     const Ptr<CarState> state = self->state;
     state->f778.f0 = 1.0f;
     state->f778.f4 = 0.0f;
@@ -238,13 +238,13 @@ GT_FUNCTION(0x08958DF8u, send_entry_state_record, Void, (Game &game, Ptr<World> 
     GT_LOCAL(Object_0895A0D8_1, local_0, 0u);
     const Ptr<Object_089593B8> first = get_indexed_entry_block(game, owner, passed);
     const Ptr<Car> unit = get_entry_member_2010(game, owner, passed);
-    const Ptr<Object_088A11F8> handle = owner->f1C;
+    const Ptr<Object_088A11F8> handle = owner->handler;
     if (handle == 0u) return;
     clear_two_word_triples(game, first);
     step_entry_damped_values(game, unit);
     const u32 found = func_08958D40(game, owner);
     pack_car_state_record(game, unit, &local_0, found);
-    const Ptr<Object_088A11F8> target = owner->f1C;
+    const Ptr<Object_088A11F8> target = owner->handler;
     call_virtual(game, target, 8u, {target, passed, address_of(local_0)});
 }
 

@@ -36,10 +36,10 @@ using namespace st_08AAAB6C_r2137;
 // then hands the word at +4 of the node's value and the holder self+4 to 0x08A71B00; returns the value and releases the key.
 GT_FUNCTION(0x08AAAB6Cu, write_name_index, Void, (Game &game, Ptr<Object_08AA8F38> self, u32 key)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08A71B00> holder = self->f4;
+    const Ptr<Object_08A71B00> holder = self->stream;
     if (holder == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32[3], name, 4u);
-    const Ptr<Object_0896BF44> map = address_of(self->f8);
+    const Ptr<Object_0896BF44> map = address_of(self->map);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&name[0]), key, frame.at(2u));
     const Ptr<Object_08B5F174> found = write_name_index_lower_bound(game, map, &name[0]);
 
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08AAAB6Cu, write_name_index, Void, (Game &game, Ptr<Object_08AA8F3
     if (!insert) {
         const Ptr<Object_08838DA8_1> name_data = name[0];
         const u32 name_length = word(game, name_data - 0xCu);
-        const Ptr<Object_08838DA8_1> node_data = found->f10.f0;
+        const Ptr<Object_08838DA8_1> node_data = found->entry.f0;
         const u32 node_length = word(game, node_data - 0xCu);
         name[1] = name_length;
         name[2] = node_length;
@@ -71,8 +71,8 @@ GT_FUNCTION(0x08AAAB6Cu, write_name_index, Void, (Game &game, Ptr<Object_08AA8F3
         }
     }
 
-    const Ptr<Object_08A5D460> value = node->f10.f4;
-    write_variable_length_integer(game, holder, value->f4);
+    const Ptr<Object_08A5D460> value = node->entry.f4;
+    write_variable_length_integer(game, holder, value->function);
     const u32 name_string = name[0];
     const u32 name_rep = name_string - 0xCu;
     if (name_rep != &g_08D74FD0 &&

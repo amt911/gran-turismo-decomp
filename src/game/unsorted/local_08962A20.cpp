@@ -58,8 +58,8 @@ GT_FUNCTION(0x08AD71F8u, initialize_voice_pool_2, Word, (Game &game, Ptr<Object_
     self->f3C = block + bytes;
     self->f34 = block;
     self->f38 = block;
-    local_8.f4 = 0u;
-    local_8.f0 = 0u;
+    local_8.high = 0u;
+    local_8.low = 0u;
     func_08C3E1CC(game, block, count, &local_8);
     self->f38 = bytes + self->f34;  // read again: the constructor may write the header
     construct_bitset_for_pool(game, address_of(self->f40), count);

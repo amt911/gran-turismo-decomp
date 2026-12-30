@@ -62,9 +62,9 @@ GT_FUNCTION(0x088FC45Cu, submit_record_parts_to_receiver, Word, (Game &game, Ptr
 // from its +0x28 records of 16 bytes at +0x24, then applies the changes pending in the two 16-byte entries at +4.
 GT_FUNCTION(0x08AD8094u, update_active_record_pair, Word, (Game &game, Ptr<Object_08AD7E28> self)) {
     GT_FRAME(0x20u);
-    s32 level = self->f2C;
-    const s32 count = self->f28;
-    Ptr<Object_08AD7E28_record> record = self->f24;
+    s32 level = self->level;
+    const s32 count = self->record_count;
+    Ptr<Object_08AD7E28_record> record = self->record_table;
     if (level < 200) level = 200;
 
     if (count > 0) {
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08AD8094u, update_active_record_pair, Word, (Game &game, Ptr<Objec
     }
 
     const s32 chosen = s8_at(game, self + 9u);
-    const s32 active = self->f18;
+    const s32 active = self->active_index;
     const u32 other = self->f19;
     if (active == chosen || static_cast<s8>(other) == s8_at(game, self + 8u)) {
         put8(game, self + 9u, other);

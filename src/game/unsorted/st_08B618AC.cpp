@@ -254,7 +254,7 @@ GT_FUNCTION(0x08B62804u, SiClassTypeInfo_do_find_public_src, Word, (Game &game, 
             return 6u;
         }
     }
-    const Ptr<Object_08B62804_inner> inner = object->f8;
+    const Ptr<Object_08B62804_inner> inner = object->inner_object;
     const u32 method = inner->f0->f20;
     return call_pointer(game, method, {inner, a1, kind, other, wanted, object}).v0;
 }
@@ -291,15 +291,15 @@ GT_FUNCTION(0x08B650ACu, Ctype_construct_2, Void, (Game &game, Ptr<Object_08B64C
     const u32 enabled = enable_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    object->f4 = enabled;
-    object->f0 = methods_08CDC170;
+    object->enabled = enabled;
+    object->method_table = methods_08CDC170;
     object->fC = buffer != 0u && byte_flag != 0u ? 1u : 0u;
     object->f10 = 0u;
     object->f14 = 0u;
     if (buffer != 0u) {
-        object->f18 = buffer;
+        object->buffer = buffer;
     } else {
-        object->f18 = func_08B64CC0(game);
+        object->buffer = func_08B64CC0(game);
     }
     gt_libc_memset(game, address_of(object->f1D), 0u, 0x100u);
     object->f1C = 0u;

@@ -235,7 +235,7 @@ GT_FUNCTION(0x089C7508u, MManager_existGpbBinary, Void, (Game &game, u32 out, u3
     adhoc_new_integer_object(game, address_of(boxed), number);
     if (out != address_of(boxed)) gt_core_holder_reset(game, out, boxed);
     gt_core_holder_destroy(game, &boxed);
-    release_string_070(game.rt, game.ctx, text_slot.f0, frame.at(0u));
+    release_string_070(game.rt, game.ctx, text_slot.string_rep, frame.at(0u));
     gt_core_holder_destroy(game, &target_holder);
 }
 

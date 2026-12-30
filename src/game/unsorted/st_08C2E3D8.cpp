@@ -74,7 +74,7 @@ GT_FUNCTION(0x08C2E7C4u, insertion_sort_holders, Void, (Game &game, Ptr<Object_0
             GT_LOCAL(Object_08C2E724_1, copy, 0u);
             Holder_copy_3(game, address_of(copy), &held);
             insert_holder_backward(game, current, &copy, owner);
-            gt_core_holder_destroy(game, &copy.f0);
+            gt_core_holder_destroy(game, &copy.holder);
         }
         gt_core_holder_destroy(game, &held);
     }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08C2E8F4u, insertion_sort_holder_range, Void, (Game &game, Ptr<Obj
         Holder_copy_3(game, address_of(copy), current);
         insert_holder_backward(game, current, &copy, owner);
         current += 4u;
-        gt_core_holder_destroy(game, &copy.f0);
+        gt_core_holder_destroy(game, &copy.holder);
     }
 }
 
@@ -203,17 +203,17 @@ GT_FUNCTION(0x08C2F6A4u, construct_array_property_object, Void, (Game &game, Ptr
     const u32 second_high = second_pair->f4;
     Symbol_from_text(game, &name, tag);
     const Ptr<Object_08C154EC> object = allocate_memory(game, 0x24u, 4u);
-    Class_08CD4120_construct(game, address_of(object->f0), address_of(name));
-    object->f0 = methods_08CD47B8;
-    object->f18 = first_high;
-    object->f14 = first_low;
-    object->f20 = second_high;
-    object->f1C = second_low;
+    Class_08CD4120_construct(game, address_of(object->method_table), address_of(name));
+    object->method_table = methods_08CD47B8;
+    object->first_high = first_high;
+    object->first_low = first_low;
+    object->second_high = second_high;
+    object->second_low = second_low;
     Symbol_release(game, &name.f0);
     local_0 = object;
-    func_08A5D414(game, &shared.f0, address_of(local_0));
+    func_08A5D414(game, &shared.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, self, &shared);
-    gt_core_holder_destroy(game, &shared.f0);
+    gt_core_holder_destroy(game, &shared.value_holder);
 }
 
 // Releases the library strings held in the 4-byte entries [first, last).

@@ -234,16 +234,16 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Pt
         const Ptr<Object_08A6F704_object_v2> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08B8A03C> vector = address_of(object->f14);
-        Ptr<Object_08B859C4_1> end = vector->f4;
-        const u32 capacity = vector->f8;
+        Ptr<Object_08B859C4_1> end = vector->end;
+        const u32 capacity = vector->capacity;
         if (end == capacity) {
             insert_into_holder_vector(game, vector, end, item);
         } else {
             if (end != 0u) {
                 Holder_copy_3(game, end, item);
-                end = vector->f4;
+                end = vector->end;
             }
-            vector->f4 = end + 4u;
+            vector->end = end + 4u;
         }
         if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
     }

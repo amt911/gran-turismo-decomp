@@ -57,31 +57,31 @@ GT_FUNCTION(0x08975088u, insert_listed_names_into_tree, Void, (Game &game, Ptr<O
 // the pair at +0x34 / +0x38. Ends with the base vtable 0x08CBF488 in `self`, which is also the result.
 GT_FUNCTION(0x08BE2D10u, Class_08CC6910_destroy, Word, (Game &game, Ptr<Object_08BE0668> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CC6910;
-    const Ptr<Object_0890A188_user> object = self->f10;
+    self->method_table = methods_08CC6910;
+    const Ptr<Object_0890A188_user> object = self->control;
     RecursiveLock_acquire(game, address_of(object->f0));
-    if (object->f0.f2C.f0 == 0u) {
+    if (object->f0.node.f0 == 0u) {
         const Ptr<Object_08BD64D4_object> slot = object + 0x34u;
         RecursiveLock_release(game, address_of(object->f0));
         const u32 owner = slot->f4;
         if (owner != 0u) {
-            call_virtual(game, owner, 0u, {owner, object->f0.f2C.f8.f0});
+            call_virtual(game, owner, 0u, {owner, object->f0.node.f8.f0});
             slot->f4 = 0u;
-            object->f0.f2C.f8.f0 = 0u;
+            object->f0.node.f8.f0 = 0u;
         }
         func_08B28BE0(game);
         operator_delete(game, object);
     } else {
         Ptr<Object_08BD64D4_object> pending = 0u;
         u32 pending_owner = 0u;
-        object->f0.f2C.f0 -= 1u;
-        if (object->f0.f2C.f0 == 0u) {
-            const Ptr<Object_08BD64D4_object> first = object->f0.f2C.f8.f0;
+        object->f0.node.f0 -= 1u;
+        if (object->f0.node.f0 == 0u) {
+            const Ptr<Object_08BD64D4_object> first = object->f0.node.f8.f0;
             if (first != 0u) {
-                pending_owner = object->f0.f2C.f8.f4;
+                pending_owner = object->f0.node.f8.f4;
                 pending = first;
-                object->f0.f2C.f8.f0 = 0u;
-                object->f0.f2C.f8.f4 = 0u;
+                object->f0.node.f8.f0 = 0u;
+                object->f0.node.f8.f4 = 0u;
             }
             if (u8_at(game, object + 0x30u) != 0u) pulse_first_waiter(game, address_of(object->f0));
         }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08BE2D10u, Class_08CC6910_destroy, Word, (Game &game, Ptr<Object_0
         if (pending != 0u) call_virtual(game, pending, 8u, {pending});
         if (pending_owner != 0u) call_virtual(game, pending_owner, 0u, {pending_owner, pending});
     }
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 

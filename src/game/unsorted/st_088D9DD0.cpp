@@ -39,7 +39,7 @@ GT_FUNCTION(0x088D9DD0u, forward_to_attached_object, Void, (Game &game, Ptr<Obje
         const u32 again = get_second_element_value(game, self->f5C8);
         if (again == 6u) return;
         object = self->f5C8;
-        target = object->f0->f30;
+        target = object->method_table->f30;
     }
     call_address(game, target, {object, self, extra});
 }
@@ -84,8 +84,8 @@ GT_FUNCTION(0x088DAC34u, get_time_until_start, DoubleWord, (Game &game, Ptr<Obje
     if (func_088DAA84(game, self) == 0u) {
         const u64 now = get_time_milliseconds(game, self);
         const Ptr<Object_088DC180> record = word(game, self + 0x130u);
-        const u32 low = record->f38;
-        const u32 high = record->f3C;
+        const u32 low = record->start_deadline_low;
+        const u32 high = record->start_deadline_high;
         if ((low | high) == 0u) {
             left = 60000u;
         } else if (static_cast<u32>(now >> 32) < high || (static_cast<u32>(now >> 32) == high && static_cast<u32>(now) < low)) {
@@ -102,13 +102,13 @@ GT_FUNCTION(0x088DAC34u, get_time_until_start, DoubleWord, (Game &game, Ptr<Obje
 // cleared; then word(self + 0x640), when present, is tail-called as 0x088E4360(object, 0xB, 1, 0), else v0 = 0.
 GT_FUNCTION(0x088DC718u, update_ready_count_target, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
-    if (is_query_true_and_both_flagged(game, self->f5E8.f28.f2C.f4) != 0u) {
+    if (is_query_true_and_both_flagged(game, self->f5E8.channel.node.f4) != 0u) {
         const Ptr<Object_088DC180> record = word(game, self + 0x130u);
-        record->f0[0u].fA = record->f10;
+        record->state_records[0u].fA = record->target_count;
     } else {
         put16(game, word(game, self + 0x130u) + 0xAu, 0u);
     }
-    const Ptr<Object_088DE24C_2> object = self->f5E8.f28.f2C.f4;
+    const Ptr<Object_088DE24C_2> object = self->f5E8.channel.node.f4;
     if (object == 0u) {
         return;
     }

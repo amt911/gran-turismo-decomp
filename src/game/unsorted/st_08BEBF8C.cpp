@@ -65,7 +65,7 @@ GT_FUNCTION(0x08BEBF8Cu, Class_08CCDA98_copy_member_chain_result, Word, (Game &g
 GT_FUNCTION(0x08BEDE24u, destroy_holder_node, Void, (Game &game, u32, Ptr<Object_08BEDE24_1> object)) {
     GT_FRAME(0x10u);
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
-    gt_core_holder_destroy(game, address_of(object->f8));
+    gt_core_holder_destroy(game, address_of(object->element_holder));
     free_memory(game, object);
 }
 
@@ -74,15 +74,15 @@ GT_FUNCTION(0x08BEDE24u, destroy_holder_node, Void, (Game &game, u32, Ptr<Object
 // first calls null_object_check with the class name 0x08CA2F7C. An empty list returns with v0 as it was.
 GT_FUNCTION(0x08BEE778u, destroy_nodes_of_class, Void, (Game &game, Ptr<Object_089FD5AC> head, u32 key)) {
     GT_FRAME(0x20u);
-    Ptr<Object_08BEDE24_1> node = head->f0;
+    Ptr<Object_08BEDE24_1> node = head->head;
     if (node == head) return;
     do {
-        const Ptr<Object_089FD6E0_1> owner = node->f8;
-        const Ptr<Object_08BEDE24_1> next = node->f0;
+        const Ptr<Object_089FD6E0_1> owner = node->element_holder;
+        const Ptr<Object_08BEDE24_1> next = node->next;
         if (owner == 0u) gt_core_null_object_check(game);
         if (gt_game_isInstanceOf(game, owner, key) != 0u) {
             func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
-            gt_core_holder_destroy(game, address_of(node->f8));
+            gt_core_holder_destroy(game, address_of(node->element_holder));
             free_memory(game, node);
         }
         node = next;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08BEEED0u, concatenate_text_and_string, Void, (Game &game, Ptr<u32
     GT_FRAME(0x20u);
     const u32 length = gt_libc_strlen(game, text);
     *out = pointer_cast<u32>(&g_08D74FDC);
-    const Ptr<u8> other_data = other->f0;
+    const Ptr<u8> other_data = other->text_data;
     const u32 total = length + word(game, other_data - 0xCu);
     reserve_byte_string_capacity(game, pointer_cast<u32>(out), total);
     String_append_text(game, pointer_cast<Object_08BEED1C>(out), text, length);

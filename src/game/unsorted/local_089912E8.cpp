@@ -33,8 +33,8 @@ void release_string(Game &game, u32 chars, u32 scratch) {
 GT_FUNCTION(0x089912E8u, mTextBoxFace_destroy, Word, (Game &game, Ptr<mTextBoxFace> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, ref, 4u);
-    self->f0 = methods_08CCC840;
-    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCA9C);
+    self->method_table = methods_08CCC840;
+    self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCCA9C);
     func_08A399C0(game, &ref, &g_08CF6ED8);
     if (self + 0x12Cu != address_of(ref)) gt_core_holder_reset(game, self + 0x12Cu, ref);
     gt_core_holder_destroy(game, &ref);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x089912E8u, mTextBoxFace_destroy, Word, (Game &game, Ptr<mTextBoxFa
     }
     release_string(game, word(game, self + 0x160u), frame.at(0x0u));
     func_0897D548(game, address_of(self->f130));
-    gt_core_holder_destroy(game, address_of(self->f12C));
+    gt_core_holder_destroy(game, address_of(self->stream_holder));
     return mScrollRange_destroy_2(game, pointer_cast<mScrollRange>(self));
 }
 

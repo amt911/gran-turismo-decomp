@@ -35,8 +35,8 @@ GT_FUNCTION(0x08A755B4u, Class_08CD3AE8_construct, Word, (Game &game, Ptr<Object
     const Ptr<u32> first_text = sp + 4u;
     const Ptr<u32> second_text = sp + 8u;
     const Ptr<Object_08A755B4_t3> third_text = sp + 0xCu;
-    Class_08CD4730_construct(game, address_of(out->f0), source);
-    out->f0 = methods_08CD3AE8;
+    Class_08CD4730_construct(game, address_of(out->method_table), source);
+    out->method_table = methods_08CD3AE8;
     build_qualified_path(game, first_text, arg, 0u, text_08CB0D94);
     String_copy(game, pointer_cast<Object_08B88F44>(second_text), first_text);
     String_append_text(game, pointer_cast<Object_08BEED1C>(second_text), text_08CB0D94, 2u);

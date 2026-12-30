@@ -72,12 +72,12 @@ GT_FUNCTION(0x08C38A98u, func_08C38A98, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 GT_FUNCTION(0x08C38AE0u, func_08C38AE0, Word, (Game &game, Ptr<Object_08C37DC4> self)) {
-    self->f0 = methods_08CD4580;
-    return func_08A8036C(game, address_of(self->f0));
+    self->method_table = methods_08CD4580;
+    return func_08A8036C(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08C38AF0u, Class_08CD5A40_destroy, Void, (Game &game, Ptr<Object_08C37DC4> self)) {
-    self->f0 = methods_08CD4580;
+    self->method_table = methods_08CD4580;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -862,12 +862,12 @@ GT_FUNCTION(0x08C3BAC4u, func_08C3BAC4, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C3BD78u, Class_08CD5E30_destroy, Word, (Game &game, Ptr<Object_08AB7190> self)) {
-    self->f0 = methods_08CD5E30;
+    self->method_table = methods_08CD5E30;
     {
         GT_FRAME(0x10u);
         gt_core_holder_destroy(game, address_of(self->fC));
     }
-    return func_08A5BB5C(game, address_of(self->f0));
+    return func_08A5BB5C(game, address_of(self->method_table));
 }
 
 } // namespace gt::game

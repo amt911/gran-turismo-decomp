@@ -43,7 +43,7 @@ GT_FUNCTION(0x088AB1F0u, reset_object_with_light_mutex, Void, (Game &game, Ptr<O
     object->f0 = 0u;
     for (u32 offset = 0x4u; offset <= 0x1Cu; offset += 4u) put(game, object + offset, 0u);
     LightMutex_create(game, address_of(object->f20));
-    object->f20.f28.f0 = 0xFFFFFFFFu;
+    object->f20.channel.waiters = 0xFFFFFFFFu;
     object->f2DC = 0u;
     for (u32 offset = 0x4Cu; offset <= 0x58u; offset += 4u) put(game, object + offset, 0u);
 }
@@ -55,11 +55,11 @@ GT_FUNCTION(0x088AFB3Cu, find_first_unlinked_node, Word, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<Object_08B5F174> sentinel = address_of(object->fC);
-    Ptr<Object_08B5F174> node = object->fC.f8.f0;
+    Ptr<Object_08B5F174> node = object->fC.leftmost.f0;
     Ptr<Object_08B5F174> result = sentinel;
     if (node != sentinel) {
         for (;;) {
-            const Ptr<Object_088AFB3C_next> next = node->f10.f8;
+            const Ptr<Object_088AFB3C_next> next = node->entry.f8;
             if (next == 0u) {
                 result = node;
                 break;
@@ -83,24 +83,24 @@ GT_FUNCTION(0x088B0418u, Class_08CC2FC0_construct, Void, (Game &game, Ptr<Object
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     Class_08CC3000_construct_2(game, pointer_cast<Object_08AC0640>(self));
     self->f30 = 0x088B0C18u;
-    self->f0 = pointer_cast<Object_08B97770_answer>(methods_08CC2FC0);
+    self->method_table = pointer_cast<Object_08B97770_answer>(methods_08CC2FC0);
     self->f20 = 0u;
-    self->f24 = 0u;
+    self->weak_count = 0u;
     self->f28 = 0u;
-    self->f2C = 0u;
+    self->block = 0u;
     self->f34 = 0u;
     self->f38 = first->f0;
     const Ptr<Object_088B0418_first_block> first_block = first->f4;
-    self->f3C = first_block;
+    self->first_block = first_block;
     if (first_block != 0u) count_up(game, first_block + 4u);
     self->f48 = second->f0;
     const Ptr<Object_088B0418_second_block> second_block = second->f4;
-    self->f4C = second_block;
+    self->second_block = second_block;
     if (second_block != 0u) count_up(game, second_block + 4u);
-    self->f58 = table_08D752A4;
+    self->text = table_08D752A4;
     self->f5C = 0u;
     self->f50 = 0u;
-    self->f54 = 0u;
+    self->additional_block = 0u;
 }
 
 // Sets up the object at a0: 0x08B34888 on the sub-object at +0x20, 0x08B9355C on self + 8 with its word +8, the four words at self +
@@ -192,11 +192,11 @@ GT_FUNCTION(0x088B1938u, Class_08CC30D0_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        self->f0 = pointer_cast<Object_08898570_vtable>(methods_08CC30D0);
-        const Ptr<Object_088B16E0> member = self->f4;
+        self->method_table = pointer_cast<Object_08898570_vtable>(methods_08CC30D0);
+        const Ptr<Object_088B16E0> member = self->member;
         if (member != 0u) call_virtual(game, member, 4u, {member});
-        self->f4 = 0u;
-        self->f0 = pointer_cast<Object_08898570_vtable>(methods_08CC3138);
+        self->member = 0u;
+        self->method_table = pointer_cast<Object_08898570_vtable>(methods_08CC3138);
     }
     operator_delete(game, self);
 }

@@ -53,7 +53,7 @@ GT_FUNCTION(0x08BE241Cu, Class_08CC6868_destroy_and_free, Void, (Game &game, Ptr
     release_block(game, object->f84);
     release_block(game, object->f7C);
     release_block(game, object->f74);
-    const u32 text = object->f50.f0;
+    const u32 text = object->f50.string_data;
     const u32 header = text - 0xCu;
       // the header of the shared empty string, which is never released
     if (header != data_08D75298 && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -76,35 +76,35 @@ GT_FUNCTION(0x08BE3C80u, allocate_aligned_block, Word, (Game &game, Ptr<Object_0
     const u32 alignment_mask = mode - 1u;
     const u32 size = (alignment_mask + requested_size) & ~alignment_mask;
     GT_FRAME(0x20u);
-    for (Ptr<Object_08BE3BD0_1> node = list->f4.f0; node != 0u; node = node->f8) {
-        u32 capacity = node->f18;
+    for (Ptr<Object_08BE3BD0_1> node = list->free_head.f0; node != 0u; node = node->next) {
+        u32 capacity = node->capacity;
         if (capacity < size) continue;
-        const u32 start = node->f14;
+        const u32 start = node->start;
         const u32 padding = ((alignment_mask + start) & ~alignment_mask) - start;
         if (capacity < size + padding) continue;
         if (padding != 0u) {
             if (split_off_block(game, list, node, padding) == 0u) break;
-            capacity = node->f18;
+            capacity = node->capacity;
         }
         if (size != capacity) {
             node = split_off_block(game, list, node, size);
             if (node == 0u) break;
         }
-        const Ptr<Object_08BE3BD0_1> previous = node->f4;
+        const Ptr<Object_08BE3BD0_1> previous = node->previous;
         if (previous != 0u) {
-            previous->f8 = node->f8;
+            previous->next = node->next;
         } else {
-            const Ptr<Object_08BE3BD0_head> head_slot = node->f0;
-            head_slot->f0 = node->f8;
+            const Ptr<Object_08BE3BD0_head> head_slot = node->head;
+            head_slot->f0 = node->next;
         }
-        const Ptr<Object_08BE3BD0_1> next = node->f8;
-        if (next != 0u) next->f4 = node->f4;
-        node->f0 = address_of(list->f8);
-        node->f4 = 0u;
-        node->f8 = list->f8.f0;
-        const Ptr<Object_08BE3BD0_1> used_head = list->f8.f0;
-        if (used_head != 0u) used_head->f4 = node;
-        list->f8.f0 = node;
+        const Ptr<Object_08BE3BD0_1> next = node->next;
+        if (next != 0u) next->previous = node->previous;
+        node->head = address_of(list->allocated_head);
+        node->previous = 0u;
+        node->next = list->allocated_head.f0;
+        const Ptr<Object_08BE3BD0_1> used_head = list->allocated_head.f0;
+        if (used_head != 0u) used_head->previous = node;
+        list->allocated_head.f0 = node;
         return node;
     }
     return 0u;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08BE46A8u, Class_08CC6928_destroy_owned_record, Void, (Game &game,
     u32 record;
     {
         GT_FRAME(0x10u);
-        record = object->fC;
+        record = object->owned_record;
         if (record == 0u) return;
         clear_node_list(game, record + 0x98u);
         func_08B28BE0(game);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08BE6D44u, construct_40byte_record_copies, Void, (Game &game, Ptr<
 GT_FUNCTION(0x08BE72E0u, mButtonReleaseEvent_destroy_and_free, Void, (Game &game, Ptr<mButtonReleaseEvent> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CC6CE0;
+        object->method_table = methods_08CC6CE0;
         mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(object));
     }
     free_memory(game, object);
@@ -202,8 +202,8 @@ GT_FUNCTION(0x08BE8C18u, forward_split_arguments, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08BE90D8u, make_float_pair_object, Void, (Game &game, u32 object, Ptr<Object_08BE90D8_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089762F4_1, local_0, 0u);
-    const u32 x = source->f0;
-    const u32 y = source->f4;
+    const u32 x = source->x;
+    const u32 y = source->y;
     bits(local_0.f4) = y;
     bits(local_0.f0) = x;
     make_float_pair_array(game, object, &local_0);

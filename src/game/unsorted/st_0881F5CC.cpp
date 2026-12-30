@@ -121,7 +121,7 @@ GT_FUNCTION(0x0881FDECu, register_module_class, Void, (Game &game, Ptr<Object_08
             ++entry;
         } while (entry->f0 != 0u);
     }
-    const Ptr<Object_08808D54> owner = self->f0;
+    const Ptr<Object_08808D54> owner = self->owner;
     if (owner == 0u) gt_core_null_object_check(game);
     define_holder_by_name(game, owner, pointer_cast<Object_08A7CE50_1>(&holder));
     gt_core_holder_destroy(game, &holder);
@@ -265,7 +265,7 @@ GT_FUNCTION(0x0882222Cu, register_structure_with_float, Void, (Game &game, Ptr<O
     Symbol_from_text(game, &name, text_08C99730);
     stType_construct_5(game, pointer_cast<Object_08A52660>(child), address_of(name));
     Symbol_release(game, &name.f0);
-    child->f0 = methods_08CB8110;
+    child->method_table = methods_08CB8110;
     child_slot = child;
     Holder_copy_6(game, address_of(child_holder), address_of(child_slot));
     define_member(game, list, &child_name.f0, &child_holder, 4u, 0u);

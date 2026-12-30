@@ -773,9 +773,9 @@ GT_FUNCTION(0x08AA6908u, func_08AA6908, Void, (Game &game, Ptr<Object_08AA6908> 
 // (resize_byte_string_fill sizes the string, String_leak_hard unshares it, read_bytes_from_held_object reads).
 GT_FUNCTION(0x08AA69A0u, read_versioned_string, Word, (Game &game, Ptr<Object_08A616DC_1> self, Ptr<u32> out)) {
     GT_FRAME(0x10u);
-    if (!(static_cast<s32>(self->f28) < 9)) {
+    if (!(static_cast<s32>(self->version) < 9)) {
         const u32 i = read_variable_length_integer(game, self);
-        (void)String_assign(game, out, self->f1C + (i << 2));
+        (void)String_assign(game, out, self->string_table + (i << 2));
     } else {
         const u32 length = func_08AA643C(game, self);
         (void)resize_byte_string_fill(game, address_of(*out), length, 0u);
@@ -793,21 +793,21 @@ GT_FUNCTION(0x08AA6A4Cu, write_string_table, Word, (Game &game, Ptr<Object_08AA5
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0x30u);
     const u32 header = writer + 8u;
-    const u32 count = writer->f4.f4.f10.f0;
-    Ptr<Object_08AA6A4C_node> node = pointer_cast<Object_08AA6A4C_node>(writer->f4.f4.f8.f0);
+    const u32 count = writer->string_table.string_tree.entry.f0;
+    Ptr<Object_08AA6A4C_node> node = pointer_cast<Object_08AA6A4C_node>(writer->string_table.string_tree.leftmost.f0);
     const Ptr<Object_08C30F28> vector = writer + 0x1Cu;
 
     u32 result = write_variable_length_integer_2(game, writer, count);
     if (count == 0u) return result;
 
     GT_LOCAL(u32, empty_slot, 4u);
-    const Ptr<Object_08AA6178_1> first = vector->f0;
-    const u32 size = static_cast<u32>(static_cast<s32>(vector->f4 - first) >> 2);
+    const Ptr<Object_08AA6178_1> first = vector->begin;
+    const u32 size = static_cast<u32>(static_cast<s32>(vector->end - first) >> 2);
     empty_slot = kEmptyStringRep + 0xCu;
     if (count < size) {
-        erase_string_range(game, vector, first + (count << 2), vector->f4);
+        erase_string_range(game, vector, first + (count << 2), vector->end);
     } else {
-        fill_insert_strings(game, vector, vector->f4, count - size, &empty_slot);
+        fill_insert_strings(game, vector, vector->end, count - size, &empty_slot);
     }
 
     const u32 characters = empty_slot;
@@ -819,14 +819,14 @@ GT_FUNCTION(0x08AA6A4Cu, write_string_table, Word, (Game &game, Ptr<Object_08AA5
     }
 
     while (node != header) {
-        const Ptr<Object_08AA6178_1> destination = vector->f0 + (node->f14 << 2);
+        const Ptr<Object_08AA6178_1> destination = vector->begin + (node->f14 << 2);
         String_assign(game, pointer_cast<u32>(destination), address_of(node->f10));
         node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
     }
 
     u32 index = 0u;
     do {
-        result = write_length_prefixed_string(game, writer, (index << 2) + vector->f0);
+        result = write_length_prefixed_string(game, writer, (index << 2) + vector->begin);
         ++index;
     } while (index != count);
     return result;
@@ -914,16 +914,16 @@ GT_FUNCTION(0x08AA6E38u, append_value_by_format, Void, (Game &game, u32 unsigned
     const Ptr<Object_08A8220C> container = *destination_holder;
     // A null container runs the null check and is then written through, as in the original.
     if (container == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08B8A03C> vector = address_of(container->f14);
-    const Ptr<Object_08B859C4_1> write = vector->f4;
-    const u32 limit = vector->f8;
+    const Ptr<Object_08B8A03C> vector = address_of(container->container);
+    const Ptr<Object_08B859C4_1> write = vector->end;
+    const u32 limit = vector->capacity;
     if (write == limit) {
-        insert_into_holder_vector(game, vector, write, &accumulator.f0);
+        insert_into_holder_vector(game, vector, write, &accumulator.core);
     } else {
-        if (write != 0u) Holder_copy_3(game, write, &accumulator.f0);
-        vector->f4 = vector->f4 + 4u;
+        if (write != 0u) Holder_copy_3(game, write, &accumulator.core);
+        vector->end = vector->end + 4u;
     }
-    gt_core_holder_destroy(game, &accumulator.f0);
+    gt_core_holder_destroy(game, &accumulator.core);
 }
 
 } // namespace gt::game

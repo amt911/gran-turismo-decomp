@@ -15,31 +15,31 @@ using namespace structured;
 // the state byte self+0x12 is 1..2 and self+0x96 is non-zero; the timer at self+0x38 counts down and bit 3 of the flags (self+2)
 // sets self+0x30 to 1.0. Returns flags & 8.
 GT_FUNCTION(0x088BCA94u, update_level_and_timer, Word, (Game &game, Ptr<Object_088BBA00_1> object)) {
-    const Ptr<Object_088BB4B8_1> cursor = object->f14;
-    const Ptr<Object_088BC000_result> table = pointer_cast<Object_088BC000_result>(object->f4.f4);
-    const Ptr<Object_088BB57C> self = object->f24;
-    const float step = table->f4F4;
+    const Ptr<Object_088BB4B8_1> cursor = object->settings;
+    const Ptr<Object_088BC000_result> table = pointer_cast<Object_088BC000_result>(object->f4.scale_object);
+    const Ptr<Object_088BB57C> self = object->state;
+    const float step = table->step;
     u32 flags;
     if (cursor->f0 != 0u) {
-        flags = self->f2;
+        flags = self->state_flags;
     } else {
-        const u32 state = (self->f12 - 1u) & 0xFFu;
-        const bool moving = state < 2u && self->f96 != 0;
-        flags = self->f2;
-        float level = self->f28;
+        const u32 state = (self->action - 1u) & 0xFFu;
+        const bool moving = state < 2u && self->state_kind != 0;
+        flags = self->state_flags;
+        float level = self->level;
         if (moving) {
-            const float cap = table->f530;
+            const float cap = table->cap;
             if (cap < level) {
                 const float raised = step + cap;
-                if (!(level < raised)) self->f28 = raised;
+                if (!(level < raised)) self->level = raised;
             } else if ((flags & 0x100u) == 0u) {
                 const float lowered = cap + step * -2.0f;
-                if (!(lowered < level)) self->f28 = lowered;
+                if (!(lowered < level)) self->level = lowered;
             }
         }
     }
-    const s32 timer = self->f38;
-    if (timer > 0) self->f38 = static_cast<u32>(timer - 1);
+    const s32 timer = self->timer;
+    if (timer > 0) self->timer = static_cast<u32>(timer - 1);
     const u32 result = flags & 8u;
     if (result != 0u) self->f30 = 1.0f;
     return result;

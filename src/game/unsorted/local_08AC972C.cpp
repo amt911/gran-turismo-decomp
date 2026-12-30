@@ -118,13 +118,13 @@ GT_FUNCTION(0x08B3120Cu, send_entry_list, Word, (Game &game, Ptr<Object_08B2F44C
     visible.set(4u, lock);
     visible.set(2u, 0u);
     visible.set(1u, self);
-    const u32 count = self->f10;
+    const u32 count = self->send_count;
     const u32 entry_size = count * 0x10u + 4u;
     VariableFrame block(game, 0u);
     const Ptr<Object_08B3120C_list> list = block.alloca_bytes(count * 0x10u, 0x20u, 4u);
     visible.set(5u, entry_size);
     gt_libc_memset(game, pointer_cast<u8>(list), 0u, entry_size);
-    const u32 header = self->f10;
+    const u32 header = self->send_count;
     visible.set(3u, list);
     list->f0 = header;
     Ptr<Object_08B3120C_cursor> cursor = address_of(list->f4);
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B3120Cu, send_entry_list, Word, (Game &game, Ptr<Object_08B2F44C
         const u32 first = record->f0;
         const u32 second = record->f4;
         if ((first | second) == 0u) continue;
-        const u32 limit = self->f10;
+        const u32 limit = self->send_count;
         const u32 third = record->f8;
         ++collected;
         cursor->f0 = first;
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08B3120Cu, send_entry_list, Word, (Game &game, Ptr<Object_08B2F44C
     visible.set(2u, collected);
     const u32 left = gt_libc_page_heap_heap_unlock(game, lock);
     if (collected == 0u) return left;
-    const u32 size = entry_size - (self->f10 - collected) * 0x10u;
+    const u32 size = entry_size - (self->send_count - collected) * 0x10u;
     list->f0 = collected;
     return send_data_to_entries(game, self, pointer_cast<u8>(list), size, 4u, 1u, 1u);
 }

@@ -37,55 +37,55 @@ GT_FUNCTION(0x088BDEE0u, compute_target_speed_at_index, Float, (Game &game, Ptr<
     GT_FRAME(0x50u);
     GT_LOCAL(Object_088C50B8, holder, 0u);
     const Ptr<Object_088BC9A8> link = address_of(self->f4);
-    const Ptr<Object_088BB57C> car = self->f24;
+    const Ptr<Object_088BB57C> car = self->state;
     const Ptr<Object_088BBED4> source = self->f1C;
-    const u32 kind_byte = car->f10;
-    const Ptr<Object_088BB664_1> point = self->f18;
+    const u32 kind_byte = car->phase;
+    const Ptr<Object_088BB664_1> point = self->point;
     func_088C50B8(game, &holder, source, kind_byte);
     const Ptr<Object_088BB664> record = func_088C50C4(game, pointer_cast<Object_088C50C4>(&holder), index);
     const Ptr<Object_088984E4> first = self->f0;
-    const Ptr<Object_088BB4B8_1> settings = self->f14;
+    const Ptr<Object_088BB4B8_1> settings = self->settings;
     const u32 state = func_088B1A0C(game, first);
     u32 selector = 1u;
     if (state != 2u) selector = (state ^ 3u) != 0u ? 0u : 2u;
     const float base = blend_directional_curve_value(game, record, point, link, settings, selector);
     const float scale = iterate_square_root_estimate(game, record, point, base);
 
-    const Ptr<Object_088BC31C_scale_object> data = link->f4;
-    float grip = point->fC;
+    const Ptr<Object_088BC31C_scale_object> data = link->scale_object;
+    float grip = point->grip;
     const s32 category = data->f3;
     const float factor = point->f8;
-    const float offset = point->f10;
+    const float offset = point->point_offset;
     if (category == 0) grip = 1.0f;
 
-    Ptr<Object_088BB4B8_1> tune = self->f14;
+    Ptr<Object_088BB4B8_1> tune = self->settings;
     if (tune->fE != 0u && category == 2 && car->fA5 == 0u) {
-        const float low = evaluate_curve_by_bisection(game, address_of(tune->fB4), grip);
-        const float high = evaluate_curve_by_bisection(game, address_of(self->f14->fC0), grip);
+        const float low = evaluate_curve_by_bisection(game, address_of(tune->grip_curve), grip);
+        const float high = evaluate_curve_by_bisection(game, address_of(self->settings->fC0), grip);
         grip = psp_add(grip, lerp_by_random_value(game, car, low, high));
-        tune = self->f14;
+        tune = self->settings;
     }
-    const u32 enabled = tune->fD;
+    const u32 enabled = tune->enabled;
     float result = hot::psp_mul(grip, factor);
-    if (enabled != 0u && (car->f48 & 0x3Eu) != 0u) {
-        const Ptr<Object_088BC31C_scale_object> current = link->f4;
-        float amount = car->f78;
+    if (enabled != 0u && (car->behavior_flags & 0x3Eu) != 0u) {
+        const Ptr<Object_088BC31C_scale_object> current = link->scale_object;
+        float amount = car->amount;
         const s32 current_category = current->f3;
-        const float weight = tune->f98;
+        const float weight = tune->weight;
         if (current_category == 0) amount = 1.0f;
         amount = hot::psp_mul(amount, weight);
         result = hot::psp_mul(result, psp_sub(1.0f, amount));
     }
 
-    const s32 angle = s8(record->f2);
+    const s32 angle = s8(record->angle);
     float bias = 0.0f;
     if (angle >= -0x7E) bias = hot::psp_mul(static_cast<float>(angle), std::bit_cast<float>(0x3E8E38E4u));
-    const u32 slot = static_cast<u32>(record->f12);
-    const Ptr<CarRecord> shared = link->f0;
-    const u32 locked = shared->f1318[slot];
+    const u32 slot = static_cast<u32>(record->slot);
+    const Ptr<CarRecord> shared = link->car_record;
+    const u32 locked = shared->locked_values[slot];
     const float shift = psp_add(offset, bias);
     if (locked == 0u) {
-        result = hot::psp_mul(result, evaluate_curve_by_bisection(game, address_of(tune->f160), shared->f4A8[0u].f8[0u]));
+        result = hot::psp_mul(result, evaluate_curve_by_bisection(game, address_of(tune->shared_curve), shared->tyres[0u].f8[0u]));
     }
 
     const float scaled = hot::psp_mul(result, scale);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x088BDEE0u, compute_target_speed_at_index, Float, (Game &game, Ptr<
         cxa_guard_release(game, kLimitState);
     }
 
-    const float upper = link->f0->f1360;
+    const float upper = link->car_record->target_speed;
     if (upper < result) {
         result = upper;
     } else {

@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B059D0u, update_chain_resting_flags, Void, (Game &game, Ptr<Obje
     visible.set(0u, self);
     const u32 x = static_cast<u32>(halfword->f0);
     put8(game, frame.at(0u), incoming);
-    const u32 chain_start = record->f0.f0 + ((x << 8) - (x << 4));
+    const u32 chain_start = record->record_array.begin + ((x << 8) - (x << 4));
     const u32 packed = word(game, frame.at(0u));
     // The original leaves these stack copies behind; the callee reads frame+0x20 and the loop reads 0x24 and 0x28.
     local_20[0] = packed;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08B059D0u, update_chain_resting_flags, Void, (Game &game, Ptr<Obje
     while (local_20[2] != 0u) {
         const Ptr<Object_08B059D0_first_point> first_point = local_20[2] + 0x38u;
         const float first_limit = func_08BBBEC4(game, address_of(first_point->f0), address_of(first_point->f0));
-        bool clear = self->f44 <= first_limit;
+        bool clear = self->rest_limit <= first_limit;
         if (!clear) {
             const Ptr<Object_08B059D0_second_point> second_point = local_20[2] + 0x50u;
             const float second_limit = func_08BBBEC4(game, address_of(second_point->f0), address_of(second_point->f0));
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08B059D0u, update_chain_resting_flags, Void, (Game &game, Ptr<Obje
         if (step >= 0) next = word(game, local_20[1]) + ((static_cast<u32>(step) << 8) - (static_cast<u32>(step) << 4));
         local_20[2] = next;
     }
-    if (keep) halfword->f2 |= 0x4000u;
+    if (keep) halfword->flags |= 0x4000u;
 }
 
 } // namespace gt::game

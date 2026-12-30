@@ -22,9 +22,9 @@ GT_FUNCTION(0x08ACE898u, run_ringbuffer_feed_loop, Word, (Game &game, Ptr<Object
         GT_FRAME(0x20u);
         for (;;) {
             gt_libc_page_heap_heap_lock(game, record);
-            const u32 enabled = self->f305;
-            u32 stop = self->f306 & 0xFFu;
-            const u32 zero_flag = self->f304 & 0xFFu;
+            const u32 enabled = self->enabled;
+            u32 stop = self->stop_requested & 0xFFu;
+            const u32 zero_flag = self->is_running & 0xFFu;
             u32 idle = 1u;
             if (enabled == 0u) {
                 stop = 1u;

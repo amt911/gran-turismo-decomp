@@ -43,7 +43,7 @@ GT_FUNCTION(0x08AEDBF8u, set_record_clamped_value, Void, (Game &game, u32 index,
     const Ptr<Object_08AEDA20_result> object = get_available_record(game, index, text_08C92364);
     if (object == 0u) return;
     const Ptr<Object_08AEDBF8_1> value = signed_of(count) <= 0 ? Ptr<Object_08AEDBF8_1>(1u) : Ptr<Object_08AEDBF8_1>(signed_of(count) < 0x4000 ? count : Ptr<Object_08AEDBF8_1>(0x4000u));
-    object->f60A4 = value;
+    object->clamped_value = value;
 }
 
 // Asks 0x08AEDA20(index, 0) for an object and returns the 64-bit value at its +0x60A8 (0 when there is none).
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08AEDCF4u, get_record_long_value_2, DoubleWord, (Game &game, u32 i
     if (object == 0u) {
         return pair(0u, 0u);
     }
-    return pair(object->f60A8, object->f60AC);
+    return pair(object->long_value_low, object->long_value_high);
 }
 
 // Clears bit 0 of the byte at +4 of entry a0 (0x38 bytes each) of the table whose pointer is at 0x08D41B6C.

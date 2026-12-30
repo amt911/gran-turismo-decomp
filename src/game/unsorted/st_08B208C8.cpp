@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B21B80u, func_08B21B80, Word, (Game &game)) {
 // compares the low bytes 0x08B21410 gives for that block and for (a0+0x5C)+0xF4: true when first & (first ^ second).
 GT_FUNCTION(0x08B2213Cu, is_bit_in_second_only, Word, (Game &game, Ptr<Object_08865F04_1> object, u32 key)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B2213C_block> block = object->f60->fF4;
+    const Ptr<Object_08B2213C_block> block = object->record->fF4;
     bool result = false;
     if ((block->f2 & 1u) != 0u) {
         const u32 first = is_bit_set_2(game, pointer_cast<Object_08B21410>(block), key) & 0xFFu;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B22E14u, func_08B22E14, Word, (Game &game)) {
 GT_FUNCTION(0x08B23D68u, Class_08CD95E0_destroy, Word, (Game &game, Ptr<Object_08B23BA8> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CD95E0;
+        object->method_table = methods_08CD95E0;
         remove_node_locked(game, &g_08D68C8C, object + 0x2Cu);
     }
     return LightMutex_delete_mutex(game, object + 4u);

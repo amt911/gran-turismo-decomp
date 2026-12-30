@@ -22,8 +22,8 @@ using namespace structured;
 GT_FUNCTION(0x08B32EC4u, Class_08CDA840_construct, Void, (Game &game, Ptr<Object_08B32EC4> self)) {
     {
         GT_FRAME(0x10u);
-        func_08B219B0(game, address_of(self->f0));
-        self->f0 = methods_08CDA840;
+        func_08B219B0(game, address_of(self->method_table));
+        self->method_table = methods_08CDA840;
     }
     func_08B34DA8(game, address_of(self->f4));
 }
@@ -92,27 +92,27 @@ GT_FUNCTION(0x08B35E3Cu, gt_libc_realloc, Word, (Game &game, Ptr<u8> old_block, 
 // words and flags +0..+0x2B. Returns object + 0x10.
 GT_FUNCTION(0x08B3EBFCu, clear_slot_map, Word, (Game &game, Ptr<Object_08B3EBF4> object)) {
     GT_FRAME(0x10u);
-    const u32 count = object->f24;
+    const u32 count = object->count;
     u32 index = 0u;
-    while (index < count && object->f20.f0[index] == 0u) ++index;
+    while (index < count && object->flags.f0[index] == 0u) ++index;
     if (index < count) {
-        Ptr<Object_08B3EBFC_next> node = pointer_cast<Object_08B3EBFC_next>(object->f0[index].f0);
+        Ptr<Object_08B3EBFC_next> node = pointer_cast<Object_08B3EBFC_next>(object->slots[index].f0);
         while (node != 0u) {
             const u32 first = node->f0;
-            if (first != 0u) free_block_3(game, object->f2C, first);
+            if (first != 0u) free_block_3(game, object->pool, first);
             const Ptr<Object_08B3EBFC_next> next = node->f8;
-            free_block_3(game, object->f2C, node);
+            free_block_3(game, object->pool, node);
             node = next;
         }
     }
-    const Ptr<Object_08B3EBFC_result> table = address_of(object->f10);
-    const Ptr<Object_08B3EBFC_flags> flags = address_of(object->f20);
+    const Ptr<Object_08B3EBFC_result> table = address_of(object->seen);
+    const Ptr<Object_08B3EBFC_flags> flags = address_of(object->flags);
     table->f0[0u] = 0u;
     flags->f0[0u] = 0u;
-    object->f28 = 0u;
+    object->used_count = 0u;
     table->fC = 0u;
     flags->f3 = 0u;
-    object->f0[0u].f0 = 0u;
+    object->slots[0u].f0 = 0u;
     object->f4 = 0u;
     object->f8 = 0u;
     object->fC = 0u;
@@ -127,11 +127,11 @@ GT_FUNCTION(0x08B3EBFCu, clear_slot_map, Word, (Game &game, Ptr<Object_08B3EBF4>
 // 0x08B3F9E0(record + 0x12, key) on each node's record until one answers non-zero; returns that record, or 0.
 GT_FUNCTION(0x08B3F144u, find_record_by_key_2, Word, (Game &game, Ptr<Object_08B3EBF4> self, Ptr<Object_08838DA8_1> key)) {
     GT_FRAME(0x10u);
-    const u32 count = self->f24;
+    const u32 count = self->count;
     u32 index = 0u;
-    while (index < count && self->f20.f0[index] == 0u) ++index;
+    while (index < count && self->flags.f0[index] == 0u) ++index;
     if (index < count) {
-        for (Ptr<Object_08B3F144_node> node = pointer_cast<Object_08B3F144_node>(self->f0[index].f0); node != 0u; node = node->f8) {
+        for (Ptr<Object_08B3F144_node> node = pointer_cast<Object_08B3F144_node>(self->slots[index].f0); node != 0u; node = node->f8) {
             const Ptr<Object_08B42618_1> record = node->f0;
             if (is_sixteen_byte_key_equal(game, record + 0x12u, key) != 0u) {
                 return record;

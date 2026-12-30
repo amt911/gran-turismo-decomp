@@ -53,10 +53,10 @@ using namespace st_08AAE250;
 // a0 = the object: releases the weak reference at +0xC through 0x08A5B930 and clears the field.
 GT_FUNCTION(0x08AAE250u, Class_08CD55E8_release_weak_reference, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AAE5F0> weak = self->fC;
+    const Ptr<Object_08AAE5F0> weak = self->weak_reference;
     Ptr<Object_08AAE5F0> result = weak;
     if (weak != 0u) result = gt_core_object_release_weak(game, weak);
-    self->fC = 0u;
+    self->weak_reference = 0u;
     return result;
 }
 
@@ -121,14 +121,14 @@ GT_FUNCTION(0x08AB8FD8u, measure_peak_and_rms, Void,
 GT_FUNCTION(0x08ABA0BCu, construct_with_value_2, Void, (Game &game, Ptr<Object_08AB9E30> object, u32 value)) {
     constexpr u32 kHead = &g_08D77180;
     GT_FRAME(0x10u);
-    object->f0 = methods_08CD5FB8;
-    const Ptr<Object_08AB9F60_node> node = address_of(object->f4);
+    object->method_table = methods_08CD5FB8;
+    const Ptr<Object_08AB9F60_node> node = address_of(object->node);
     const u32 old_head = word(game, kHead);
-    object->f4.f4 = object;
-    object->f4.f0 = old_head;
+    object->node.f4 = object;
+    object->node.f0 = old_head;
     put(game, kHead, node);
     func_08C3C138(game, address_of(object->fC), object);
-    object->fC.fC[0u] = value;
+    object->fC.key[0u] = value;
 }
 
 // (selector, value): when value is 0xFFFF, selector 1 registers the 0x08CFFA70 / 0x08CB432C pair (4) and tail-calls

@@ -85,17 +85,17 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
     GT_LOCAL(u32, local_24, 0x24u);
     GT_LOCAL(u32[2], local_2C, 0x2Cu);
     if (code == 7u) {
-        erase_change_record_range_by_key(game, self->f50, key);
+        erase_change_record_range_by_key(game, self->list, key);
         return;
     }
-    const Ptr<Object_08A8EF38_control> holder = self->f70;
+    const Ptr<Object_08A8EF38_control> holder = self->control;
     if (holder->f8 != 0u && code < 7u && ((1u << code) & 0x77u) != 0u) {
-        Ptr<Object_08A8FA4C_entry_tree> entry_tree = pointer_cast<Object_08A8FA4C_entry_tree>(self->f20.f0);
+        Ptr<Object_08A8FA4C_entry_tree> entry_tree = pointer_cast<Object_08A8FA4C_entry_tree>(self->path.f0);
         if (entry_tree == 0u) {
             gt_core_null_object_check(game);
         }
         const Ptr<Object_08A8FA4C_found> found = func_08C2B010(game, address_of(entry_tree->f24), pointer_cast<Object_08C2B010_1>(key));
-        entry_tree = pointer_cast<Object_08A8FA4C_entry_tree>(self->f20.f0);
+        entry_tree = pointer_cast<Object_08A8FA4C_entry_tree>(self->path.f0);
         if (entry_tree == 0u) gt_core_null_object_check(game);
         if (found != entry_tree + 0x28u) {
             GT_LOCAL(u32, iterator, 0xCu);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
                 put8(game, entry + 0x20u, 1u);
                 const Ptr<Object_08A8FA4C_changed> changed = iterator;
                 if (changed == 0u) gt_core_null_object_check(game);
-                const u32 label = self->f78;
+                const u32 label = self->label;
                 String_assign(game, address_of(changed->f18), address_of(self->f74));
                 changed->f1C = label;
             } else {
@@ -154,16 +154,16 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
             gt_core_holder_destroy(game, &iterator);
         }
     }
-    const Ptr<Object_08A8FA4C_node> node = func_08C2AFBC(game, pointer_cast<Object_08C2AFBC>(self->f50), key);
-    if (self->f50 + 4u == node) {
+    const Ptr<Object_08A8FA4C_node> node = func_08C2AFBC(game, pointer_cast<Object_08C2AFBC>(self->list), key);
+    if (self->list + 4u == node) {
         const u32 made = code == 3u ? take_next_stamp(game, self) : take_next_counter_value(game, self);
-        const u32 label = self->f78;
+        const u32 label = self->label;
         put(game, frame.at(0x24u), made);
         put(game, frame.at(0x28u), code);
         String_copy(game, pointer_cast<Object_08B88F44>(&local_2C[0]), address_of(self->f74));
         if (code == 3u) {
             local_2C[1] = label;
-            const Ptr<Object_08C2B064> owner = self->f50;
+            const Ptr<Object_08C2B064> owner = self->list;
             Symbol_copy(game, frame.at(0x48u), key);
             const u32 record = word(game, frame.at(0x24u));
             const u32 record_code = word(game, frame.at(0x28u));

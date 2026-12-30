@@ -66,21 +66,21 @@ GT_FUNCTION(0x08B4665Cu, receive_stream_messages, Void, (Game &game, Ptr<Object_
     GT_LOCAL(u32, size_word, 4u);
     const Ptr<Object_0880D054_2> buffer = self + 0x8Du;
     reset_record_2(game, &header);
-    const u32 socket = packet->f0;
+    const u32 socket = packet->socket;
     size_word = 0x2400u;
     const s32 answer = platform::net_adhoc_ptp_recv(game, socket, buffer, address_of(size_word), 0, 1);
     if (answer == 0x80410709u || answer < 0 || flag != 0u) {
         return;
     }
-    copy_record_4(game, &header, address_of(packet->f1A));
-    const u32 listening = self->f4;
+    copy_record_4(game, &header, address_of(packet->name));
+    const u32 listening = self->listening;
     if (listening == 0u) return;
 
     const u32 carried = word(game, packet + 0x34u);
     if (carried != 0u) {
-        gt_libc_memmove(game, address_of(buffer->f0[carried]), address_of(buffer->f0[0u]), size_word);
+        gt_libc_memmove(game, address_of(buffer->buffer[carried]), address_of(buffer->buffer[0u]), size_word);
         const Ptr<Object_0880D054_2> kept = word(game, packet + 0x40u);
-        gt_libc_memcpy(game, buffer, address_of(kept->f0[0u]), word(game, packet + 0x34u));
+        gt_libc_memcpy(game, buffer, address_of(kept->buffer[0u]), word(game, packet + 0x34u));
         const u32 added = word(game, packet + 0x34u);
         const u32 kept_size = size_word;
         put(game, packet + 0x34u, 0u);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B4665Cu, receive_stream_messages, Void, (Game &game, Ptr<Object_
             gt_libc_memcpy(game, kept, address_of(message->f0), remaining);
             return;
         }
-        const Ptr<Object_08B400F0_table> vtable = self->f0;
+        const Ptr<Object_08B400F0_table> vtable = self->method_table;
         const u32 handler = vtable->fB0;
         low_word_before(game, vtable);
         call_address(game, handler, {self, address_of(header), message, size, message, remaining});

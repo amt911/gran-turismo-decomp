@@ -45,14 +45,14 @@ GT_FUNCTION(0x08885B90u, destroy_owned_strings_and_shared, Word, (Game &game, Pt
         }
     }
     release_held_object_via_virtual(game, self);
-    release_string(game, self->f188.f0, kEmptyRepOther, 0x08B93554u, frame.at(1u));
+    release_string(game, self->string.string_data, kEmptyRepOther, 0x08B93554u, frame.at(1u));
     release_string(game, word(game, self + 0x184u), kEmptyRepOther, 0x08B93554u, frame.at(0u));
-    const Ptr<Object_08BA62CC> shared = bits(self->f60.fC);
+    const Ptr<Object_08BA62CC> shared = bits(self->second_node.fC);
     if (shared != 0u && own_count_down(game, shared + 4u)) {
-        const Ptr<Object_08885B90_again> vtable = shared->f0;
+        const Ptr<Object_08885B90_again> vtable = shared->method_table;
         call_pointer(game, vtable->f8, {shared});
         if (own_count_down(game, shared + 8u)) {
-            const Ptr<Object_08885B90_again> again = shared->f0;
+            const Ptr<Object_08885B90_again> again = shared->method_table;
             call_pointer(game, again->fC, {shared});
         }
     }

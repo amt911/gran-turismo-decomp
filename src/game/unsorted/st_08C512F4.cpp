@@ -44,7 +44,7 @@ GT_FUNCTION(0x08C54D44u, set_stream_buffer, Word, (Game &game, Ptr<Object_08C54D
 // table at 0x08CDB0E0, cleared fields; then 0x08C54A7C attaches argument 1 to the part.
 GT_FUNCTION(0x08C55284u, construct_stream_object_from_source, Word, (Game &game, Ptr<Object_08C550E4> object, u32 source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08B6534C> part = address_of(object->fC);
+    const Ptr<Object_08B6534C> part = address_of(object->part);
     IosBase_construct(game, part);
     const Ptr<Object_08C55284_table> table = pointer_cast<Object_08C55284_table>(&g_08CDB0E0);
     const u32 first_base_vtable = table->f4;
@@ -57,12 +57,12 @@ GT_FUNCTION(0x08C55284u, construct_stream_object_from_source, Word, (Game &game,
     const u32 second_value = table->f10;
     put(game, object + first_offset, first_value);
     put(game, object + 8u + second_offset, second_value);
-    object->f0 = methods_08CDB10C;
-    object->fC.f0 = methods_08CDB134;
-    object->f8 = methods_08CDB120;
+    object->main_method_table = methods_08CDB10C;
+    object->part.method_table = methods_08CDB134;
+    object->member_method_table = methods_08CDB120;
     part->f70 = 0u;
     part->f75 = 0u;
-    part->f78 = 0u;
+    part->child = 0u;
     part->f7C = 0u;
     part->f80 = 0u;
     part->f84 = 0u;
@@ -73,11 +73,11 @@ GT_FUNCTION(0x08C55284u, construct_stream_object_from_source, Word, (Game &game,
 // argument 1 to the part.
 GT_FUNCTION(0x08C55C74u, construct_subobject_stream_from_source, Word, (Game &game, Ptr<Object_08C55664> object, u32 source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08C55D38> part = address_of(object->f8);
+    const Ptr<Object_08C55D38> part = address_of(object->sub);
     IosBase_construct(game, pointer_cast<Object_08B6534C>(part));
-    object->f8.f0 = methods_08CDB188;
+    object->sub.method_table = methods_08CDB188;
     part->f74 = 0u;
-    object->f0 = methods_08CDB174;
+    object->method_table = methods_08CDB174;
     object->f4 = 0u;
     part->f70 = 0u;
     part->f75 = 0u;
@@ -218,16 +218,16 @@ GT_FUNCTION(0x08C5942Cu, insert_digit_separators, Word, (Game &game, u32 output,
 GT_FUNCTION(0x08C5A1C4u, Timepunct_destroy_and_free, Void, (Game &game, Ptr<Object_08B610C0> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CDB7F0;
-        const Ptr<Object_0880D054_2> previous = object->f10;
+        object->method_table = methods_08CDB7F0;
+        const Ptr<Object_0880D054_2> previous = object->previous_object;
         if (previous != func_08B5C274(game)) {
-            const Ptr<Object_0880D054_2> owned = object->f10;
+            const Ptr<Object_0880D054_2> owned = object->previous_object;
             if (owned != 0u) operator_delete_array(game, owned);
         }
-        const Ptr<Object_08C5A260> member = object->f8;
+        const Ptr<Object_08C5A260> member = object->string_table;
         if (member != 0u) call_virtual(game, member, 4u, {member});
         func_08B61BC8(game, address_of(object->fC));
-        func_08B5C280(game, address_of(object->f0));
+        func_08B5C280(game, address_of(object->method_table));
     }
     operator_delete(game, object);
 }

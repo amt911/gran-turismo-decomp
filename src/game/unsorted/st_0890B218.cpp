@@ -120,21 +120,21 @@ GT_FUNCTION(0x08910DF4u, clear_and_release_slots_2, Void, (Game &game, Ptr<Objec
 // Smoother step on a0: {value, last, output, previous output, factor, step count}. The first two steps copy the value;
 // later ones blend from the last value by the factor. The step count saturates at 2.
 GT_FUNCTION(0x08911044u, update_smoothed_value, Void, (Game &game, Ptr<Object_08911044> smoother)) {
-    const u32 steps = smoother->f14;
+    const u32 steps = smoother->steps;
     const u32 value = bits(smoother->f0);
     if (steps < 2u) {
-        bits(smoother->f8) = value;
+        bits(smoother->level) = value;
         smoother->fC = value;
     } else {
-        const float last = smoother->f4;
-        const float factor = smoother->f10;
-        const u32 output = bits(smoother->f8);
+        const float last = smoother->last_value;
+        const float factor = smoother->factor;
+        const u32 output = bits(smoother->level);
         smoother->fC = output;
-        smoother->f8 = last + psp_mul(float_of(value) - last, factor);
+        smoother->level = last + psp_mul(float_of(value) - last, factor);
     }
-    bits(smoother->f4) = value;
+    bits(smoother->last_value) = value;
     const u32 next = steps + 1u;
-    smoother->f14 = next < 3u ? next : 2u;
+    smoother->steps = next < 3u ? next : 2u;
 }
 
 // Forwards to 0x089112C8 with (0, 0xFFFF).

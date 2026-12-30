@@ -125,10 +125,10 @@ GT_FUNCTION(0x08A4CD1Cu, initialize_font_resources, Void, (Game &game, Ptr<Objec
     step_module_load(game, &g_08CF68F0);
     const Ptr<Object_08A50400> member = static_cast<u32>(operator_new(game, 0x2Cu));
     construct_self_referential_node(game, member);
-    object->f78 = member;
+    object->font_resources = member;
     initialize_fonts(game, member);
     const u32 buffer = static_cast<u32>(operator_new_array(game, 0x1000u));
-    object->f98 = buffer;
+    object->buffer = buffer;
 }
 
 // Prints `text` with `value` (0x08A4E634) when the low byte of `style` is not zero, without it (0x08A4E58C) when it is;
@@ -147,15 +147,15 @@ GT_FUNCTION(0x08A4CFCCu, print_text_with_optional_value, Void, (Game &game, Ptr<
 GT_FUNCTION(0x08A4D308u, release_resources_and_unload_module, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
     {
         GT_FRAME(0x10u);
-        const u32 buffer = object->f98;
+        const u32 buffer = object->buffer;
         if (buffer != 0u) operator_delete_array(game, buffer);
-        release_font_resources(game, object->f78);
-        const Ptr<Object_08A50400> member = object->f78;
+        release_font_resources(game, object->font_resources);
+        const Ptr<Object_08A50400> member = object->font_resources;
         if (member != 0u) {
-            free_subtree(game, address_of(member->f14), pointer_cast<Object_08C1CC2C_1>(member->f14.f4.f4.f0));
+            free_subtree(game, address_of(member->resource_tree), pointer_cast<Object_08C1CC2C_1>(member->resource_tree.tree_header.parent.root));
             operator_delete(game, member);
         }
-        object->f78 = 0u;
+        object->font_resources = 0u;
         unload_module_2(game, &g_08CF68F0);
     }
     func_08A50AB0(game);

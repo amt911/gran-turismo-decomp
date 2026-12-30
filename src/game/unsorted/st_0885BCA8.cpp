@@ -50,12 +50,12 @@ GT_FUNCTION(0x0885BF5Cu, set_up_replay_race, Word, (Game &game, Ptr<Object_0885B
     GT_FRAME(0x10u);
     set_up_race_from_replay(game, self->f4);
     sleep_microseconds(game, 0x000493E0u);
-    self->f0->f10 = 0xFFFFFFFFu;
+    self->table->f10 = 0xFFFFFFFFu;
     u32 index = 0u;
     while (static_cast<s32>(index) < static_cast<s32>(func_0885EC1C(game, self->f4))) {
         const u32 found = check_replay_entry_fields(game, self->f4, index);
         if (found != 0u) {
-            self->f0->f10 = index;
+            self->table->f10 = index;
             return 1u;
         }
         index += 1u;

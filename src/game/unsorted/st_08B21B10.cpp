@@ -58,8 +58,8 @@ GT_FUNCTION(0x08B21CA4u, reset_default_packet, Void, (Game &game)) {
 // (self): sets the vtable 0x08CD9538, calls 0x08B2235C(child) when word(self+0x30) is set (a1 = self), then 0x08C4FB20(self+0x40),
 // 0x08B28DC4(self+4), and tail-calls 0x08B64654(self).
 GT_FUNCTION(0x08B22414u, Class_08CD9538_destroy_and_free, Void, (Game &game, Ptr<Object_0892B9DC> self)) {
-    const Ptr<Object_0892B9DC_1> child = pointer_cast<Object_0892B9DC_1>(self->f4.f28.f4);
-    self->f0 = methods_08CD9538;
+    const Ptr<Object_0892B9DC_1> child = pointer_cast<Object_0892B9DC_1>(self->mutex.channel.f4);
+    self->method_table = methods_08CD9538;
     {
         GT_FRAME(0x10u);
         if (child != 0u) remove_object_node_locked(game, child, self);
@@ -72,8 +72,8 @@ GT_FUNCTION(0x08B22414u, Class_08CD9538_destroy_and_free, Void, (Game &game, Ptr
 // (self): sets the vtable 0x08CD9538, calls 0x08B2235C(child) when word(self+0x30) is set (a1 = self), then 0x08C4FB20(self+0x40),
 // and tail-calls 0x08B28DC4(self+4).
 GT_FUNCTION(0x08B2246Cu, Class_08CD9538_destroy, Word, (Game &game, Ptr<Object_0892B9DC> self)) {
-    const Ptr<Object_0892B9DC_1> child = pointer_cast<Object_0892B9DC_1>(self->f4.f28.f4);
-    self->f0 = methods_08CD9538;
+    const Ptr<Object_0892B9DC_1> child = pointer_cast<Object_0892B9DC_1>(self->mutex.channel.f4);
+    self->method_table = methods_08CD9538;
     {
         GT_FRAME(0x10u);
         if (child != 0u) remove_object_node_locked(game, child, self);
@@ -85,8 +85,8 @@ GT_FUNCTION(0x08B2246Cu, Class_08CD9538_destroy, Word, (Game &game, Ptr<Object_0
 // (self): sets the vtable 0x08CD9538, calls 0x08B2235C(child) when word(self+0x30) is set (a1 = self), then 0x08C4FB20(self+0x40),
 // and tail-calls 0x08B28DC4(self+4).
 GT_FUNCTION(0x08B224BCu, func_08B224BC, Word, (Game &game, Ptr<Object_0892B9DC> self)) {
-    const Ptr<Object_0892B9DC_1> child = pointer_cast<Object_0892B9DC_1>(self->f4.f28.f4);
-    self->f0 = methods_08CD9538;
+    const Ptr<Object_0892B9DC_1> child = pointer_cast<Object_0892B9DC_1>(self->mutex.channel.f4);
+    self->method_table = methods_08CD9538;
     {
         GT_FRAME(0x10u);
         if (child != 0u) remove_object_node_locked(game, child, self);
@@ -120,13 +120,13 @@ GT_FUNCTION(0x08B23E50u, has_newer_path_match, Word, (Game &game, u32 value)) {
 // (self): sets the vtable 0x08CD9600, calls 0x08B28BE0(self+0x70), 0x08B28BE0(self+0x44), 0x08B28DC4(self+0x1C), 0x08B24A0C(self),
 // then tail-calls 0x08B64654(self).
 GT_FUNCTION(0x08B241E8u, Class_08CD9600_destroy_and_free, Void, (Game &game, Ptr<Object_08B240C0> self)) {
-    self->f0 = methods_08CD9600;
+    self->method_table = methods_08CD9600;
     {
         GT_FRAME(0x10u);
         func_08B28BE0(game);
         func_08B28BE0(game);
         LightMutex_delete_mutex(game, self + 0x1Cu);
-        func_08B24A0C(game, address_of(self->f0));
+        func_08B24A0C(game, address_of(self->method_table));
     }
     operator_delete(game, self);
 }
@@ -141,8 +141,8 @@ GT_FUNCTION(0x08B246F4u, advance_read_and_signal, Word, (Game &game, Ptr<Object_
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
         if (amount != 0u) advance_read_position(game, self, amount);
-        const u32 total = self->f18;
-        const u32 used = self->fC;
+        const u32 total = self->capacity;
+        const u32 used = self->count;
         result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
         remaining = total - used;
     }

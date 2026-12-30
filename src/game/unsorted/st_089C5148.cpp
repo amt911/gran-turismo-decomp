@@ -35,7 +35,7 @@ using namespace st_089C5148;
 
 // Returns the element count of the vector at object+0x160+0xC*index, where index is the word at object+0x178.
 GT_FUNCTION(0x089CDFC4u, count_current_vector_elements, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
-    const u32 index = object->fF0.f88;
+    const u32 index = object->style.f88;
     const Ptr<Object_089CDFC4_vector> vector = object + index * 0xCu + 0x160u;
     const u32 begin = vector->f0;
     const u32 end = vector->f4;
@@ -49,14 +49,14 @@ GT_FUNCTION(0x08A413B0u, push_back_value, Void, (Game &game, Ptr<Object_08A413B0
     u32 end;
     {
         GT_FRAME(0x10u);
-        end = list->f4;
-        const u32 limit = list->f8;
+        end = list->end;
+        const u32 limit = list->capacity;
         if (end != limit) {
             if (end != 0u) {
                 func_08A40C24(game, end, value);
-                end = list->f4;
+                end = list->end;
             }
-            list->f4 = end + 4u;
+            list->end = end + 4u;
             return;
         }
     }

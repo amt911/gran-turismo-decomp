@@ -48,22 +48,22 @@ GT_FUNCTION(0x0895C0C8u, has_any_wheel_value, Word, (Game &game, Ptr<Car> owner)
 GT_FUNCTION(0x08A63A6Cu, hThread_destroy, Word, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);
-    self->f0 = methods_08CCB980;
+    self->method_table = methods_08CCB980;
     for (;;) {
-        const u32 end = vector->f4;
-        const u32 remaining = static_cast<u32>(signed_of(end - self->f24.f0) >> 2);
+        const u32 end = vector->end;
+        const u32 remaining = static_cast<u32>(signed_of(end - self->f24.begin) >> 2);
         if (remaining == 0u) break;
         const u32 element = word(game, end - 4u);
         const GuestResult first = call_slot(game, element, 0xCu, {element, self});
         const u32 left = first.a1;
         call_virtual(game, element, 4u, {element, left});
-        vector->f4 -= 4u;
+        vector->end -= 4u;
     }
-    reset_and_free_entries(game, self->f3C);
+    reset_and_free_entries(game, self->group);
     gt_core_holder_destroy(game, self + 0x54u);
     gt_core_holder_destroy(game, address_of(self->f4C));
-    func_08C1FBC4(game, self->f24.f0, vector->f4);
-    const u32 base = self->f24.f0;
+    func_08C1FBC4(game, self->f24.begin, vector->end);
+    const u32 base = self->f24.begin;
     if (base != 0u) free_memory(game, base);
     const u32 buffer = self->f1C;
     if (buffer != 0u) gt_core_object_release_weak(game, buffer);
@@ -74,16 +74,16 @@ GT_FUNCTION(0x08A63A6Cu, hThread_destroy, Word, (Game &game, Ptr<hThread> self))
 // 0x08AE0620), the hook at 0x08CDFA84 gets 0.25 * +0x14, then tail-jumps to 0x08AE06B8(target, f12 = +0x18).
 GT_FUNCTION(0x08AD56ACu, apply_sound_settings, Void, (Game &game, Ptr<Object_08AD56AC> self)) {
     GT_FRAME(0x20u);
-    const float scale = self->f1C;
+    const float scale = self->scale;
     const float first = self->f20;
-    const u32 target = self->f10;
+    const u32 target = self->target;
     set_sound_parameter_from_float(game, target, ordered_mul(scale, first));
-    set_sound_gain_from_float(game, target, ordered_mul(scale, self->f24));
+    set_sound_gain_from_float(game, target, ordered_mul(scale, self->gain));
     const u32 hook = methods_08CDFA84[0u];
-    const float amount = self->f14;
+    const float amount = self->amount;
     low_word_before(game, 0x08CE0000u);
     call_address(game, hook, {target}, {ordered_mul(amount, 0.25f)});
-    const float last_value = self->f18;
+    const float last_value = self->last_value;
     frame.close();
     return set_sound_setting_from_float(game, target, last_value);
 }

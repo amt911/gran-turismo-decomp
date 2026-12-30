@@ -30,10 +30,10 @@ GT_FUNCTION(0x0885D868u, set_row_cell, Void, (Game &game, Ptr<Object_0885D868> t
 // Copies (0x08897470) the cell of row a2 of the table a0 into row a1 and gives row a1 the word at +0x118 of column a2, unless that word is -1.
 GT_FUNCTION(0x0885D8CCu, apply_column_to_row, Void, (Game &game, Ptr<Object_0885D4CC> table, u32 row, u32 column)) {
     GT_FRAME(0x10u);
-    const u32 key = table->f118[column];
+    const u32 key = table->column_states[column];
     if (key != 0xFFFFFFFFu) {
-        assign_from(game, address_of(table->f58[row]), address_of(table->fB8[column]));
-        table->f44[row] = key;
+        assign_from(game, address_of(table->row_parameters[row]), address_of(table->column_parameters[column]));
+        table->row_keys[row] = key;
     }
 }
 
@@ -48,17 +48,17 @@ GT_FUNCTION(0x0885D9E4u, count_used_spare_entries, Word, (Game &game, Ptr<Object
 
 // Resets the record a0: copies a1 into the parameters at +0x50 and those into +0x120, clears both slots, then loads slot 0 from a2.
 GT_FUNCTION(0x0885DB58u, reset_record_with_parameters, Void, (Game &game, Ptr<Object_0885D480> record, Ptr<Object_0881AFA0_1> original, Ptr<Object_0885C1D0_3> source)) {
-    const Ptr<Object_0881AFA0_1> parameters = address_of(record->f50);
+    const Ptr<Object_0881AFA0_1> parameters = address_of(record->parameters);
     GT_FRAME(0x10u);
     CarParameter_deep_copy(game, parameters, original);
     CarParameter_set_target(game, parameters, 0u);
-    CarParameter_deep_copy(game, address_of(record->f120), parameters);
+    CarParameter_deep_copy(game, address_of(record->parameter_copy), parameters);
     record->f15 = 0u;
     for (u32 i = 0u; i < 2u; ++i) {
         record->f40[i] = 0u;
         record->f44[i] = 0xFFFFFFFFu;
     }
-    assign_from(game, address_of(record->f58[0u]), source);
+    assign_from(game, address_of(record->items[0u]), source);
     record->f40[0u] = 1u;
 }
 
@@ -71,7 +71,7 @@ GT_FUNCTION(0x0885E22Cu, get_driving_line_disp_flag, Word, (Game &game, u32 obje
 
 // The signed halfword at +0x1E of 80-byte entry index (from +0x4120 of the data self points to), or -1 when the entry's byte +0x18 is set.
 GT_FUNCTION(0x0885E570u, get_record_link_index, Word, (Game &game, Ptr<Object_0885E4D0> self, u32 index)) {
-    const Ptr<Object_0885E570_entry> entry = address_of(self->f0->f4120[index]);
+    const Ptr<Object_0885E570_entry> entry = address_of(self->entry_table->f4120[index]);
     s32 result = -1;
     if (entry->f18 == 0u) result = entry->f1E;
     return static_cast<u32>(result);
@@ -110,8 +110,8 @@ GT_FUNCTION(0x0885F844u, sort_next_grid, Void, (Game &game, Ptr<Object_0885E41C>
     Ptr<Object_08865F04_2> handle = 0u;
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_0885DDD8> data = self->f0;
-        handle = data->f5AC;
+        const Ptr<Object_0885DDD8> data = self->owner;
+        handle = data->race_parameters;
         if (func_088D9FAC(game, handle) == 0u) return;
         if (func_088DA0BC(game, handle) != 0u) return;
         if (value == 0u) return;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x0885F844u, sort_next_grid, Void, (Game &game, Ptr<Object_0885E41C>
             const u32 status = get_entry_type(game, handle, static_cast<u32>(index));
             const u32 offset = static_cast<u32>(index) * 80u;
             if (status == 1u) {
-                const Ptr<Object_0885F844_entry> entry = offset + self->f0;
+                const Ptr<Object_0885F844_entry> entry = offset + self->owner;
                 const u32 built =
                     func_0885E41C(game, self, offset, entry->f4158, entry->f415C);
                 func_088D4D04(game, value, static_cast<u32>(index), static_cast<u32>(s8_at(game, built + 0x16u)));
@@ -133,7 +133,7 @@ GT_FUNCTION(0x0885F844u, sort_next_grid, Void, (Game &game, Ptr<Object_0885E41C>
 // When a0+4 is set: stores the byte a1 at a0+0x24 and at +0xB of each of the (up to 4) objects 0x088F8EE8 lists for a0+0xC.
 GT_FUNCTION(0x08865F7Cu, set_byte_on_accepting_objects, Void, (Game &game, Ptr<Object_08865E54> self, u32 value)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08895E74_2> owner = self->f4;
+    const Ptr<Object_08895E74_2> owner = self->owner;
     if (owner == 0u) return;
     self->f24 = value & 0xFFu;
     const u32 key = func_0892BB04(game, owner);

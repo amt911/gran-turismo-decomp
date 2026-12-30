@@ -22,24 +22,24 @@ using namespace structured;
 // +0xB8 into +0xF0/+0xF4, flips the flag at +0xF8, asks the vtable slot +8 whether to tear down, and reports the timer in seconds.
 GT_FUNCTION(0x08ACF390u, Class_08CD6B38_refresh_timer_and_report_seconds, Word, (Game &game, Ptr<Object_08ACEFD4> object)) {
     const Ptr<Object_08AF4E9C> tracker = object + 0xFCu;
-    const Ptr<Object_08ACD7F4_1> timer = address_of(object->fB8);
+    const Ptr<Object_08ACD7F4_1> timer = address_of(object->lock);
     const Ptr<Object_08ACF390_slot> slot = &g_08D00414;
     u32 token;
     {
         GT_FRAME(0x20u);
         const Saved callers(game.rt, game.ctx, frame, {{31u, 0x14u}});
-        func_08AF4F24(game, tracker, object->fB8.f28.f18);
+        func_08AF4F24(game, tracker, object->lock.channel.owner_thread);
         token = platform::get_thread_current_priority(game);
         platform::change_thread_priority(game, 0, 0x10);
         const u32 old = slot->f0;
-        const u32 swapped = render::wait_vblanks_since(game, object->f18, old, 1u);
+        const u32 swapped = render::wait_vblanks_since(game, object->vblank_count, old, 1u);
         slot->f0 = swapped;
         record_interval(game, timer);
         const u64 pair = get_last_interval(game, timer);
-        object->fB8.f28.f10 = static_cast<u32>(pair);
-        object->fB8.f28.f14 = static_cast<u32>(pair >> 32);
-        const u32 flag = object->fB8.f28.f18 ^ 1u;
-        object->fB8.f28.f18 = flag;
+        object->lock.channel.first_node = static_cast<u32>(pair);
+        object->lock.channel.last_node = static_cast<u32>(pair >> 32);
+        const u32 flag = object->lock.channel.owner_thread ^ 1u;
+        object->lock.channel.owner_thread = flag;
         show_channel_picture(game, tracker, flag);
         if (call_virtual(game, object, 8u, {object}).v0 != 0u) render::send_list(game, 0u);
         const u32 answer = get_ranged_priority(game, 6u, 0u);

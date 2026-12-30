@@ -256,7 +256,7 @@ GT_FUNCTION(0x08BC4E30u, Class_08CC4ED8_construct_with_new_holder, Word, (Game &
         const Ptr<Object_08BC4E30_holder> holder = static_cast<u32>(operator_new(game, 8u));
         holder->f0 = table_08D752A4;
         holder->f4 = 0u;
-        self->f0 = 0u;
+        self->answer = 0u;
         self->f4 = 0u;
         self->f8 = 0u;
         construct_with_static_record(game, self, holder, 0u);
@@ -638,20 +638,20 @@ GT_FUNCTION(0x08BC6550u, register_static_object_once_2, Void, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BC7724u, func_08BC7724, Word, (Game &game, Ptr<Object_08BBD540> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BC7734u, func_08BC7734, Void, (Game &game, Ptr<Object_08BBD540> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BC789Cu, Class_08CC5258_destroy_and_free, Void, (Game &game, Ptr<Object_08BC207C> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08BC789C_shared> shared = self->f14;
-        self->f0 = methods_08CC5258;
+        const Ptr<Object_08BC789C_shared> shared = self->shared_block;
+        self->method_table = methods_08CC5258;
         if (shared != 0u) {
                               const u32 uses = shared->f4;
                               shared->f4 = uses - 1u;
@@ -662,7 +662,7 @@ GT_FUNCTION(0x08BC789Cu, Class_08CC5258_destroy_and_free, Void, (Game &game, Ptr
                                   if (weak == 1u) call_pointer(game, shared->f0->fC, {shared});
                               }
                           }
-        self->f0 = methods_08CBF488;
+        self->method_table = methods_08CBF488;
     }
     operator_delete(game, self);
 }

@@ -142,7 +142,7 @@ GT_FUNCTION(0x08B0AC14u, init_or_destroy_light_mutex_group, Word, (Game &game, u
         if (tag != 0xFFFFu) return 0xFFFFu;
         {
             GT_FRAME(0x10u);
-            g_08D47414->f0 = methods_08CD7B10;
+            g_08D47414->method_table = methods_08CD7B10;
             destroy_class_base_with_light_mutex(game, &g_08D47414);
             LightMutex_delete_mutex(game, data_08D47394);
             LightMutex_delete_mutex(game, &g_08D473C0);
@@ -155,15 +155,15 @@ GT_FUNCTION(0x08B0AC14u, init_or_destroy_light_mutex_group, Word, (Game &game, u
 // (object, key): searches the table at word(object+4) (big-endian count at +0xC, 16-byte entries from +0x20 with a big-endian
 // id at +4 and value at +8) and returns the value of the first entry whose id is key, else 0.
 GT_FUNCTION(0x08B0B294u, find_value_by_id, Word, (Game &game, Ptr<Object_08B0B294> self, u32 key)) {
-    const Ptr<Object_08B0B1F8> table = self->f4;
+    const Ptr<Object_08B0B1F8> table = self->table;
     if (table == 0u) {
         return 0u;
     }
-    const s32 count = static_cast<s32>(__builtin_bswap32(table->f0[3u]));
-    Ptr<Object_08B0B1D8> entry = address_of(table->f20);
+    const s32 count = static_cast<s32>(__builtin_bswap32(table->header[3u]));
+    Ptr<Object_08B0B1D8> entry = address_of(table->entry);
     for (s32 index = 0; index < count; ++index, ++entry) {
-        if (__builtin_bswap32(entry->f4) == key) {
-            return __builtin_bswap32(entry->f8);
+        if (__builtin_bswap32(entry->key) == key) {
+            return __builtin_bswap32(entry->size);
         }
     }
     return 0u;

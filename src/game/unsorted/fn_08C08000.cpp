@@ -176,9 +176,9 @@ GT_FUNCTION(0x08C09224u, Class_08CCF778_read_float_pair_list, Void, (Game &game,
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08BF1768_3, local_4, 4u);
     GT_LOCAL(Object_08BF1768_3, local_C, 0xCu);
-    const s32 count = static_cast<s32>(self->f8);
+    const s32 count = static_cast<s32>(self->count);
     if (count > 0) {
-        const Ptr<Object_089E8408_current> list = self->fC;
+        const Ptr<Object_089E8408_current> list = self->list;
         const Ptr<Object_08BF0C9C_1> end = list->f0[1u];
         const Ptr<Object_089DCCD0_begin> begin = list->f0[0u];
         const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
@@ -189,8 +189,8 @@ GT_FUNCTION(0x08C09224u, Class_08CCF778_read_float_pair_list, Void, (Game &game,
         }
         s32 index = 0;
         do {
-            const Ptr<Object_089E8408_current> entries = self->fC;
-            const Ptr<Object_089FB5B4_vtable> table = listener->f0;
+            const Ptr<Object_089E8408_current> entries = self->list;
+            const Ptr<Object_089FB5B4_vtable> table = listener->method_table;
             const u32 offset = static_cast<u32>(index) << 3;
             const Ptr<Object_089DCCD0_begin> data = entries->f0[0u];
             put(game, frame.at(0x18), &g_08D74FDC);
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08C09224u, Class_08CCF778_read_float_pair_list, Void, (Game &game,
         } while (count != index);
         return;
     }
-    Ptr<Object_089E8408_current> list = self->fC;
+    Ptr<Object_089E8408_current> list = self->list;
     const Ptr<Object_08BF0C9C_1> end = list->f0[1u];
     const Ptr<Object_089DCCD0_begin> begin = list->f0[0u];
     const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08C09224u, Class_08CCF778_read_float_pair_list, Void, (Game &game,
     } else {
         fill_insert_float_pairs(game, list, pointer_cast<Object_08BF0DA0>(end), 1u - size, &local_4);
     }
-    list = self->fC;
+    list = self->list;
     const Ptr<Object_089DCCD0_begin> data = list->f0[0u];
     put(game, frame.at(0x18), &g_08D74FDC);
     put(game, frame.at(0x14), methods_08CCDA08);
@@ -236,10 +236,10 @@ GT_FUNCTION(0x08C09224u, Class_08CCF778_read_float_pair_list, Void, (Game &game,
 }
 
 GT_FUNCTION(0x08C09434u, Class_08CCF778_destroy, Void, (Game &game, Ptr<Object_08C09224> self)) {
-    const u32 text = self->f4;
+    const u32 text = self->text;
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
-    self->f0 = methods_08CCD990;
+    self->method_table = methods_08CCD990;
     if (rep == &g_08D74FD0) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
@@ -250,9 +250,9 @@ GT_FUNCTION(0x08C09498u, Class_08CCF778_destroy_and_delete, Void, (Game &game, P
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08C09224> self = value;
-        const u32 characters = self->f4;
+        const u32 characters = self->text;
         const u32 header = characters - 0xCu;
-        self->f0 = methods_08CCD990;
+        self->method_table = methods_08CCD990;
         if (header != &g_08D74FD0) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);
@@ -439,14 +439,14 @@ GT_FUNCTION(0x08C096FCu, Class_08CCF8E8_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08C09730u, Class_08CCF8F8_call_member_pointer, Word, (Game &game, Ptr<Object_08C09730> ptmf, u32 self, u32 argument)) {
-    const u32 tagged = ptmf->f8;
+    const u32 tagged = ptmf->tagged;
     const Ptr<Object_08C09730_target_this> target_this = self + static_cast<u32>(static_cast<s32>(tagged) >> 1);
     u32 function;
     if ((tagged & 1u) != 0u) {
-        const u32 offset = ptmf->f4;
+        const u32 offset = ptmf->offset;
         function = word(game, target_this->f0 + offset);
     } else {
-        function = ptmf->f4;
+        function = ptmf->offset;
     }
     GT_FRAME(0x10u);
     return call_pointer(game, function, {target_this, argument}).v0;
@@ -496,12 +496,12 @@ GT_FUNCTION(0x08C09864u, func_08C09864, DoubleWord, (Game &game, Ptr<Object_08C0
 }
 
 GT_FUNCTION(0x08C098ACu, func_08C098AC, Word, (Game &game, Ptr<Object_08C09730> self)) {
-    self->f0 = methods_08CCEAA0;
+    self->method_table = methods_08CCEAA0;
     return methods_08CCEAA0;
 }
 
 GT_FUNCTION(0x08C098BCu, func_08C098BC, Void, (Game &game, Ptr<Object_08C09730> self)) {
-    self->f0 = methods_08CCEAA0;
+    self->method_table = methods_08CCEAA0;
     operator_delete(game, self);
 }
 
@@ -995,7 +995,7 @@ GT_FUNCTION(0x08C0B3E0u, func_08C0B3E0, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C0B3E8u, hMethodObject_set_held_object, Word, (Game &game, Ptr<hMethodObject> self, Ptr<Object_08C0B3E8_1> object)) {
-    const Ptr<u32> member = address_of(self->f14);
+    const Ptr<u32> member = address_of(self->held_object);
     if (member == object) return member;
     return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), object->f0);
 }
@@ -1005,7 +1005,7 @@ GT_FUNCTION(0x08C0B404u, func_08C0B404, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C0B40Cu, hMethodObject_get_class, Word, (Game &game, Ptr<hMethodObject> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->type_id;
     if (value == 0u) return hMethodObject_the_class(game);
     return value;
 }
@@ -1161,20 +1161,20 @@ GT_FUNCTION(0x08C0BABCu, Class_08CCFC48_call_getter_then_float_method, Word, (Ga
     u32 value = 0u;
     {
         GT_FRAME(0x20u);
-        const u32 flags = self->f18;
+        const u32 flags = self->flags;
         const Ptr<Object_08C0BABC_adjusted> adjusted = object + static_cast<u32>(static_cast<s32>(flags) >> 1);
         const u32 pointer = self->f14;
         u32 getter = pointer;
         if ((flags & 1u) != 0u) getter = word(game, adjusted->f0 + pointer);
         value = call_pointer(game, getter, {adjusted, object, pointer}).v0;
-        const u32 second_flags = self->f20;
+        const u32 second_flags = self->second_flags;
         receiver = value + static_cast<u32>(static_cast<s32>(second_flags) >> 1);
         if ((second_flags & 1u) != 0u) {
-            const Ptr<Object_08C0BABC_slot> slot = receiver->f0 + self->f1C;
+            const Ptr<Object_08C0BABC_slot> slot = receiver->f0 + self->slot_offset;
             method = slot->f0;
             low_word_before(game, slot);
         } else {
-            method = self->f1C;
+            method = self->slot_offset;
             low_word_before(game, 0u);
         }
     }

@@ -77,7 +77,7 @@ GT_FUNCTION(0x0889367Cu, func_0889367C, Void, (Game &game, Ptr<Object_0889367C> 
 
 // func_08896ED8 of the member at +8.
 GT_FUNCTION(0x08896EE0u, func_08896EE0, Void, (Game &game, Ptr<Object_08866510_4> object)) {
-    func_08896ED8(game, address_of(object->f8));
+    func_08896ED8(game, address_of(object->codes));
 }
 
 // Signed halfword at +0x192 of the current record.

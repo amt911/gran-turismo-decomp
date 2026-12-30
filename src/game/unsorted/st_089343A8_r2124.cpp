@@ -120,18 +120,18 @@ GT_FUNCTION(0x08942548u, scale_tyre_values_by_curve, Void, (Game &game, Ptr<CarR
             continue;
         }
         const u32 pair = index / 3u;
-        const float half = object->f13D0[pair] * 0.5f;
-        const float input = half + object->f360[pair].f44;
+        const float half = object->axle_track[pair] * 0.5f;
+        const float input = half + object->axles[pair].maximum;
         const float mixed = func_08946C58(game, object, pair * 2u, input);
         const float before = tyre->f0;
         const float factor = evaluate_curve_at(game, address_of(tyre->f224), mixed);
         tyre->f0 = before * factor;
     }
-    const float left = object->f4A8[0u].f8[0u];
-    const float right = object->f4A8[3u].f8[0u];
-    object->f13E2 = 0u;
+    const float left = object->tyres[0u].f8[0u];
+    const float right = object->tyres[3u].f8[0u];
+    object->halve_flag = 0u;
     if (!(left == right)) {
-        object->f13E2 = 1u;
+        object->halve_flag = 1u;
     }
 }
 

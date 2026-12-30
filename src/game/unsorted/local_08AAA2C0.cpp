@@ -37,7 +37,7 @@ void release_string(Game &game, u32 text_slot, u32 scratch) {
 GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Object_08AA8F38> self)) {
     GT_FRAME(0xA0u);
     GT_LOCAL(Object_08B85EB8, local_24, 0x24u);
-    const Ptr<Object_0896BF44> map = address_of(self->f8);
+    const Ptr<Object_0896BF44> map = address_of(self->map);
     clear_all_containers(game, self);
     {
         u32 text_slot = frame.at(0x68u);

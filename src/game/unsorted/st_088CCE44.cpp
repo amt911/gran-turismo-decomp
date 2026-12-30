@@ -21,7 +21,7 @@ GT_FUNCTION(0x088CE770u, Class_08CC3660_call_selected_object_with_zero, Word, (G
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = (result = find_selected_object_in_range(game, holder->f4, limit));
+        object = (result = find_selected_object_in_range(game, holder->owner, limit));
     }
     if (object == 0u) return result;
     return call_pointer(game, Ptr<Object_088CE770_object>(object)->f0->f8, {object, 0u}).v0;
@@ -33,7 +33,7 @@ GT_FUNCTION(0x088CE7B0u, Class_08CC3660_call_selected_object_with_one, Word, (Ga
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = (result = find_selected_object_in_range(game, holder->f4, limit));
+        object = (result = find_selected_object_in_range(game, holder->owner, limit));
     }
     if (object == 0u) return result;
     return call_pointer(game, Ptr<Object_088CE7B0_object>(object)->f0->f8, {object, 1u}).v0;
@@ -44,32 +44,32 @@ GT_FUNCTION(0x088CE7B0u, Class_08CC3660_call_selected_object_with_one, Word, (Ga
 GT_FUNCTION(0x088CEDC4u, initialize_all_fields, Word, (Game &game, Ptr<Object_088CEA34> object)) {
     {
         GT_FRAME(0x10u);
-        object->f130 = 0x78u;
-        object->f0 = 0u;
-        object->f4 = 0u;
-        object->f8 = 0u;
-        object->fC = 0u;
-        object->f10 = 0u;
-        object->f98 = 0u;
-        object->f9C = 0u;
-        object->f94 = 0u;
-        object->f95 = 0u;
+        object->countdown_timer = 0x78u;
+        object->context_object = 0u;
+        object->second_context = 0u;
+        object->owner_object = 0u;
+        object->fourth_context = 0u;
+        object->slot_key = 0u;
+        object->state = 0u;
+        object->phase = 0u;
+        object->quiet_flag = 0u;
+        object->active_flag = 0u;
         object->f134 = 0u;
-        object->f124 = 0u;
+        object->entry_threshold = 0u;
         reset_scalar_fields(game, object);
         clear_six_words_2(game, object);
-        object->f13C = 1.0f;
-        object->f140 = 0.0f;
-        object->f144 = 0.0f;
-        object->f148 = 0.0f;
-        object->f14C = 0.0f;
-        object->f150 = 0.0f;
-        object->f154 = 0.0f;
-        object->f158 = 0.0f;
+        object->short_divisor = 1.0f;
+        object->progress_measure = 0.0f;
+        object->rate_seed = 0.0f;
+        object->start_value = 0.0f;
+        object->progress = 0.0f;
+        object->scale = 0.0f;
+        object->increment = 0.0f;
+        object->reference_progress = 0.0f;
         decode_parameter_record(game, object, &g_08CDD21C);
-        object->fA0 = 0u;
-        object->fA4 = 0u;
-        object->fA5 = 0u;
+        object->measure_threshold = 0u;
+        object->expected_result = 0u;
+        object->previous_active_flag = 0u;
     }
     return clear_words_and_float_table(game, object);
 }
@@ -77,14 +77,14 @@ GT_FUNCTION(0x088CEDC4u, initialize_all_fields, Word, (Game &game, Ptr<Object_08
 // Stores the four words at +0, +4, +8, +0xC, clears +0x124, +0xA0 and the bytes +0xA4, +0xA5, and tail-calls
 // 0x088CEA34 with the object.
 GT_FUNCTION(0x088CEF14u, bind_context_pointers, Void, (Game &game, Ptr<Object_088CEA34> object, Ptr<Object_08865F04_2> first, Ptr<Object_08861CB0_1> second, Ptr<Object_0888B208> third, Ptr<Object_088CEF14_4> fourth)) {
-    object->f0 = first;
-    object->f4 = second;
-    object->f8 = third;
-    object->fC = fourth;
-    object->f124 = 0u;
-    object->fA0 = 0u;
-    object->fA4 = 0u;
-    object->fA5 = 0u;
+    object->context_object = first;
+    object->second_context = second;
+    object->owner_object = third;
+    object->fourth_context = fourth;
+    object->entry_threshold = 0u;
+    object->measure_threshold = 0u;
+    object->expected_result = 0u;
+    object->previous_active_flag = 0u;
     reset_scalar_fields(game, object);
 }
 
@@ -92,46 +92,46 @@ GT_FUNCTION(0x088CEF14u, bind_context_pointers, Void, (Game &game, Ptr<Object_08
 // to the mode; v0 = 4, 1, the handle's byte or the last call's result.
 GT_FUNCTION(0x088CF328u, update_mode_and_tagged_floats, Void, (Game &game, Ptr<Object_088CEA34> object)) {
     GT_FRAME(0x10u);
-    if (object->f12C == 2u) {
-        const u32 next = object->f128 + 1u;
-        const bool below = static_cast<s32>(next) < static_cast<s32>(object->f124);
-        object->f128 = next;
+    if (object->ratio_mode == 2u) {
+        const u32 next = object->counter + 1u;
+        const bool below = static_cast<s32>(next) < static_cast<s32>(object->entry_threshold);
+        object->counter = next;
         if (!below) {
-            if (object->f94 == 0u) {
-                object->f12C = 4u;
+            if (object->quiet_flag == 0u) {
+                object->ratio_mode = 4u;
                 return;
             }
-            object->f128 = 0u;
+            object->counter = 0u;
         }
     }
-    const u32 quiet = object->f95;
+    const u32 quiet = object->active_flag;
     if (quiet != 0u) {
-        object->f13C = 100.0f;
+        object->short_divisor = 100.0f;
         object->f138 = 0.0f;
         return;
     }
-    const Ptr<Object_088FD9AC> handle = func_088FE2FC(game, object->fC);
+    const Ptr<Object_088FD9AC> handle = func_088FE2FC(game, object->fourth_context);
     if (handle == 0u) return;
-    const u32 mode = object->f12C;
+    const u32 mode = object->ratio_mode;
     if (mode == 0u || mode == 2u) {
-        object->f138 = get_first_tagged_float(game, handle, object->f128);
-        object->f13C = get_tagged_float_difference(game, handle, object->f128);
+        object->f138 = get_first_tagged_float(game, handle, object->counter);
+        object->short_divisor = get_tagged_float_difference(game, handle, object->counter);
         return;
     }
     if (mode != 1u) {
         return;
     }
-    object->f138 = get_second_tagged_float(game, handle, object->f128);
-    object->fE4 = 0.0f;
+    object->f138 = get_second_tagged_float(game, handle, object->counter);
+    object->current_value = 0.0f;
 }
 
 // Converts the object's word +0xAC to float, divides by the result of 0x088FB028(0x088FE518(word[+0xC])), stores the
 // quotient at +0xDC and a level 0..4 at +0xE0 (v0 = the level).
 GT_FUNCTION(0x088CF7DCu, update_count_ratio_level, Void, (Game &game, Ptr<Object_088CEA34> object)) {
     GT_FRAME(0x10u);
-    const u32 handle = func_088FE518(game, pointer_cast<Object_088FE518>(object->fC));
+    const u32 handle = func_088FE518(game, pointer_cast<Object_088FE518>(object->fourth_context));
     const float divisor = get_first_header_float(game, handle);
-    const s32 count = signed_of(object->fAC);
+    const s32 count = signed_of(object->held_count);
     const float ratio = static_cast<float>(count) / divisor;
     if (ratio < 0.25f) {
         object->fE0 = 0u;
@@ -144,29 +144,29 @@ GT_FUNCTION(0x088CF7DCu, update_count_ratio_level, Void, (Game &game, Ptr<Object
     } else {
         object->fE0 = 4u;
     }
-    object->fDC = static_cast<float>(count) / divisor;
+    object->count_ratio = static_cast<float>(count) / divisor;
 }
 
 // Looks up an entry through 0x088DA788(word[self], word[self + 0x10]); when its +0x14 and +0x18 words match and entry[0]
 // is not below entry[+0xC], asks the handle of word[+0xC] for a distance and returns 1 when it is positive, else 0.
 GT_FUNCTION(0x088CFCD4u, has_positive_turn_orientation, Word, (Game &game, Ptr<Object_088CEA34> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0888C228_1> entry = get_slot_subobject(game, self->f0, self->f10);
+    const Ptr<Object_0888C228_1> entry = get_slot_subobject(game, self->context_object, self->slot_key);
     u32 result = 0u;
-    if (entry->f14 == entry->f18 && !(entry->f0 < entry->fC)) {
-        const Ptr<Object_088FD9AC> handle = func_088FE2FC(game, self->fC);
+    if (entry->current_lap == entry->f18 && !(entry->current_position < entry->limit_position)) {
+        const Ptr<Object_088FD9AC> handle = func_088FE2FC(game, self->fourth_context);
         if (handle != 0u) {
-            if (self->f95 != 0u) {
+            if (self->active_flag != 0u) {
                 if (static_cast<s32>(entry->f18) >= 2) {
-                    const u32 owner = func_088FE518(game, pointer_cast<Object_088FE518>(self->fC));
-                    if (static_cast<s32>(get_turn_orientation_2(game, owner, 0.0f, entry->f4, entry->f0)) > 0) {
+                    const u32 owner = func_088FE518(game, pointer_cast<Object_088FE518>(self->fourth_context));
+                    if (static_cast<s32>(get_turn_orientation_2(game, owner, 0.0f, entry->previous_position, entry->current_position)) > 0) {
                         result = 1u;
                     }
                 }
             } else {
-                const u32 owner = func_088FE518(game, pointer_cast<Object_088FE518>(self->fC));
+                const u32 owner = func_088FE518(game, pointer_cast<Object_088FE518>(self->fourth_context));
                 const float zero = get_last_tagged_float(game, handle);
-                if (static_cast<s32>(get_turn_orientation_2(game, owner, zero, entry->f4, entry->f0)) > 0) {
+                if (static_cast<s32>(get_turn_orientation_2(game, owner, zero, entry->previous_position, entry->current_position)) > 0) {
                     result = 1u;
                 }
             }
@@ -189,8 +189,8 @@ GT_FUNCTION(0x088D0674u, transfer_and_reset_record, Void, (Game &game, Ptr<Objec
 // else 1; v0 = 1.
 GT_FUNCTION(0x088D0A60u, update_negative_difference_flag, Void, (Game &game, Ptr<Object_0888C228_1> object, Ptr<Object_08898918_1> clock)) {
     GT_FRAME(0x10u);
-    const float result = get_wrapped_difference_2(game, pointer_cast<Object_088FB100>(clock), 0u, object->f0, object->f4);
-    object->f3C = 0.0f <= result ? 0u : 1u;
+    const float result = get_wrapped_difference_2(game, pointer_cast<Object_088FB100>(clock), 0u, object->current_position, object->previous_position);
+    object->negative_difference_flag = 0.0f <= result ? 0u : 1u;
 }
 
 } // namespace gt::game

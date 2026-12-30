@@ -34,31 +34,31 @@ u32 add_to_member(Game &game, u32 destination, u32 list, u32 slot, u32 field_add
 // 0x28 / 0x2C twice (with `argument`, then with the answer), keeping the second answer when not negative. Picks one by block
 // byte 0x13 (1: slot 0x28, 2: slot 0x2C, else the first valid one, filtered by bytes 0x96 and 0x12), or -1.
 GT_FUNCTION(0x088BBA00u, select_slot_by_thresholds, Word, (Game &game, u32 argument, Ptr<Object_088BBA00_1> owner)) {
-    const Ptr<Object_088BB57C> block = owner->f24;
+    const Ptr<Object_088BB57C> block = owner->state;
     const Ptr<Object_088BBED4> object = owner->f1C;
     GT_FRAME(0x20u);
     s32 first = -1;
-    if (5.0f < block->f58) {
+    if (5.0f < block->margin_a) {
         first = signed_of(call_virtual(game, object, 0x28u, {object, argument}).v0);
         const s32 again = signed_of(call_virtual(game, object, 0x28u, {object, static_cast<u32>(first)}).v0);
         if (again >= 0) first = again;
     }
     s32 second = -1;
-    if (5.0f < block->f5C) {
+    if (5.0f < block->margin_b) {
         second = signed_of(call_virtual(game, object, 0x2Cu, {object, argument}).v0);
         const s32 again = signed_of(call_virtual(game, object, 0x2Cu, {object, static_cast<u32>(second)}).v0);
         if (again >= 0) second = again;
     }
-    const u32 kind = block->f13;
+    const u32 kind = block->kind;
     if (kind == 1u) {
         if (first >= 0) return static_cast<u32>(first);
     } else {
         if (kind == 2u && second >= 0) return static_cast<u32>(second);
-        if (first >= 0 && block->f96 != 3 && block->f12 != 2u) return static_cast<u32>(first);
+        if (first >= 0 && block->state_kind != 3 && block->action != 2u) return static_cast<u32>(first);
     }
     if (second < 0) return static_cast<u32>(-1);
-    if (block->f96 == 4) return static_cast<u32>(-1);
-    if (block->f12 != 1u) return static_cast<u32>(second);
+    if (block->state_kind == 4) return static_cast<u32>(-1);
+    if (block->action != 1u) return static_cast<u32>(second);
     return static_cast<u32>(-1);
 }
 

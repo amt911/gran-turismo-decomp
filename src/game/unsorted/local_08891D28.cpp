@@ -111,8 +111,8 @@ GT_FUNCTION(0x08B23EF4u, set_value_locked_2, Word, (Game &game, Ptr<Object_08B23
 GT_FUNCTION(0x08B46270u, Class_08CDAAB8_get_elapsed_milliseconds, DoubleWord, (Game &game, Ptr<Object_08B46270> object)) {
     GT_FRAME(0x10u);
     const u64 now = func_08B2E05C(game);
-    const u32 low = object->f4890;
-    const u32 high = object->f4894;
+    const u32 low = object->base_time_low;
+    const u32 high = object->base_time_high;
     const u64 difference = now - pair(low, high);
     return divide_signed_int64(game, static_cast<u32>(difference), static_cast<u32>(difference >> 32), 1000u, 0u);
 }

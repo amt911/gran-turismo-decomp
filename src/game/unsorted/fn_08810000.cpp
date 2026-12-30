@@ -29,7 +29,7 @@ GT_FUNCTION(0x08810010u, update_number_digits, Void, (Game &game, Ptr<Object_088
     GT_FRAME(0x40u);
     if (object == 0u) return;
     constexpr u32 kBlank = &g_08CE29F0;
-    const Ptr<Object_08810010_entries> entries = address_of(self->f218);
+    const Ptr<Object_08810010_entries> entries = address_of(self->entries);
     const auto entry_of = [&](Ptr<Object_08810010_record> record, u32 index) { return record - ((index - 1u) << 4); };
     const auto blank = [&](u32 slot) {
         set_texcoord_rect(game, object, slot, float_at(game, kBlank), float_at(game, kBlank + 4u), float_at(game, kBlank + 8u), float_at(game, kBlank + 0xCu));
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08810010u, update_number_digits, Void, (Game &game, Ptr<Object_088
         float offset = 0.0f;
         u32 index = truncated_word(record->f8);
         const float unit = float_at(game, entry_of(record, index) + 0x30Cu);
-        object->fE8 = 6u;
+        object->digit_count = 6u;
         const float height = psp_mul(quarter, unit);
         resize_vertices(game, object, 14u);
         resize_texture_coords(game, object, 14u);
@@ -76,8 +76,8 @@ GT_FUNCTION(0x08810010u, update_number_digits, Void, (Game &game, Ptr<Object_088
         }
         number = quotient;
     }
-    const u32 flags = object->fE0 | 0x4000u;
-    object->fE0 = flags;
+    const u32 flags = object->flags | 0x4000u;
+    object->flags = flags;
 }
 
 // Digit display update: owner holds the table pointer at +0x224, target is the object (null does nothing), value the number
@@ -103,10 +103,10 @@ GT_FUNCTION(0x088103DCu, update_count_and_limit_digits, Void, (Game &game, Ptr<O
     }
     const s32 limit = limit_in < 99 ? limit_in : 99;
     const u32 mode = limit < 1 ? 4u : 10u;
-    const Ptr<Object_0880E0F8> table = address_of(owner->f224);
+    const Ptr<Object_0880E0F8> table = address_of(owner->font);
     const u32 current = get_vertex_count(game, target);
     if (mode != current) {
-        target->fE8 = 6u;
+        target->digit_count = 6u;
         resize_vertices(game, target, mode);
         resize_texture_coords(game, target, mode);
         if (limit > 0) {
@@ -122,24 +122,24 @@ GT_FUNCTION(0x088103DCu, update_count_and_limit_digits, Void, (Game &game, Ptr<O
     }
     Ptr<Vector4> record = &g_08CE29F0;
     if (tens != 0) {
-        const Ptr<Object_0880E0F8_row> base = table->f0;
+        const Ptr<Object_0880E0F8_row> base = table->row_table;
         const u32 first = truncated_word(base->f0[0u].z);
         const u32 offset = (static_cast<u32>(tens) - (first - 1u)) * 16u;
         record = base + 0x300u + offset;
     }
     set_texcoord_rect(game, target, 0u, record->x, record->y, record->z, record->w);
-    const Ptr<Object_0880E0F8_row> low_base = table->f0;
+    const Ptr<Object_0880E0F8_row> low_base = table->row_table;
     const u32 low_first = truncated_word(low_base->f0[0u].z);
     const u32 low_offset = (static_cast<u32>(ones) - (low_first - 1u)) * 16u;
     const Ptr<Vector4> low_record = low_base + low_offset + 0x300u;
     set_texcoord_rect(game, target, 2u, low_record->x, low_record->y, low_record->z, low_record->w);
     if (limit >= 10) {
-        const Ptr<Object_0880E0F8_row> high_base = table->f0;
+        const Ptr<Object_0880E0F8_row> high_base = table->row_table;
         const u32 high_first = truncated_word(high_base->f0[0u].z);
         const u32 high_offset = (static_cast<u32>(limit / 10) - (high_first - 1u)) * 16u;
         const Ptr<Vector4> high_record = high_base + high_offset + 0x300u;
         set_texcoord_rect(game, target, 6u, high_record->x, high_record->y, high_record->z, high_record->w);
-        const Ptr<Object_0880E0F8_row> units_base = table->f0;
+        const Ptr<Object_0880E0F8_row> units_base = table->row_table;
         const u32 units_first = truncated_word(units_base->f0[0u].z);
         const u32 units_offset = (static_cast<u32>(limit % 10) - (units_first - 1u)) * 16u;
         const Ptr<Vector4> units_record = units_base + units_offset + 0x300u;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x088103DCu, update_count_and_limit_digits, Void, (Game &game, Ptr<O
         return set_texcoord_rect(game, target, 8u, units_record->x, units_record->y, units_record->z, units_record->w);
     } else {
         if (limit <= 0) return;
-        const Ptr<Object_0880E0F8_row> units_base = table->f0;
+        const Ptr<Object_0880E0F8_row> units_base = table->row_table;
         const u32 units_first = truncated_word(units_base->f0[0u].z);
         const u32 units_offset = (static_cast<u32>(limit) - (units_first - 1u)) * 16u;
         const Ptr<Vector4> units_record = units_base + units_offset + 0x300u;
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08811684u, draw_lap_time, Void, (Game &game, Ptr<Object_08811684> 
     const s32 rest = std::max(time, -time);  // INT32_MIN stays INT32_MIN, as `max`
     const Ptr<Object_08811684_font> font = address_of(self->f224);
     if (get_vertex_count(game, text) != slots) {
-        text->fE8 = 6u;
+        text->digit_count = 6u;
         resize_vertices(game, text, slots);
         resize_texture_coords(game, text, slots);
         float x = set_glyph_quad(game, pointer_cast<Object_0880E024>(font), text, 0xCu, 0x30u, 0.0f, 0.0f) + 0.0f;
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08811684u, draw_lap_time, Void, (Game &game, Ptr<Object_08811684> 
         } else if (sign_mode == 2u) {
             set_glyph_quad(game, pointer_cast<Object_0880E024>(font), text, 0x12u, 0x2Au, -19.0f, 0.5f);
         }
-        text->fE0 |= 0x4000u;
+        text->flags |= 0x4000u;
     }
     const auto first_code = [&] { return truncated_word(font->f0->f0[0u].z); };
     const auto record_of = [&](u32 code, u32 first) { return font->f0 + (code - (first - 1u)) * 16u; };
@@ -310,7 +310,7 @@ GT_FUNCTION(0x08812A8Cu, draw_keyboard_key, Void, (Game &game, Ptr<Object_08812A
     if (window == 0u) return;
     const Ptr<Object_08812A8C_list> list = address_of(self->f21C);
     if (get_vertex_count(game, window) != 4u) {
-        window->fE8 = 6u;
+        window->digit_count = 6u;
         resize_vector4_list(game, window, 4u);
         resize_vertices(game, window, 4u);
         resize_texture_coords(game, window, 4u);
@@ -355,7 +355,7 @@ GT_FUNCTION(0x08812CECu, draw_current_clock_time, Void, (Game &game, Ptr<Object_
     if (window == 0u) return;
     const Ptr<Object_08812CEC_list> list = address_of(self->f220);
     if (get_vertex_count(game, window) != 0xEu) {
-        window->fE8 = 6u;
+        window->digit_count = 6u;
         resize_vertices(game, window, 0xEu);
         resize_texture_coords(game, window, 0xEu);
         const auto glyph = [&](float at, u32 slot, u32 code) { return set_glyph_quad(game, pointer_cast<Object_0880E024>(list), window, slot, code, at, 0.0f); };
@@ -400,7 +400,7 @@ GT_FUNCTION(0x08813044u, draw_matched_entry_number, Void, (Game &game, Ptr<Objec
     if (window == 0u) return;
     const Ptr<Object_08813044_list> list = address_of(self->f220);
     if (get_vertex_count(game, window) != 0x10u) {
-        window->fE8 = 6u;
+        window->digit_count = 6u;
         resize_vertices(game, window, 0x10u);
         float sum = 0.0f;
         resize_texture_coords(game, window, 0x10u);

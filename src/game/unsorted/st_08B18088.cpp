@@ -20,12 +20,12 @@ GT_FUNCTION(0x08B18088u, update_counter_and_wake_waiters, Word, (Game &game, Ptr
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, block);
     if (query_exit_game_flag(game) != 0u) {
-        self->f182C.f2C.f0 = 0u;
+        self->f182C.node.f0 = 0u;
         move_pending_nodes_to_list(game, block);
     } else {
-        const u32 count = self->f182C.f2C.f0;
+        const u32 count = self->f182C.node.f0;
         if (count != 0u) {
-            self->f182C.f2C.f0 = count - 1u;
+            self->f182C.node.f0 = count - 1u;
             pulse_first_waiter(game, block);
         }
     }

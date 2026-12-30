@@ -28,7 +28,7 @@ GT_FUNCTION(0x08921218u, Class_08CC5F20_construct_2, Word, (Game &game, Ptr<Obje
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
         func_08925FE4(game, pointer_cast<Object_08925FE4>(self), second);
-        self->f0 = methods_08CC5F20;
+        self->method_table = methods_08CC5F20;
         self->f8 = third;
     }
     return Class_08CC5F20_clear_blocks_and_set_flag(game, self);
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08921290u, Class_08CC5F40_construct, Word, (Game &game, Ptr<Object
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
         func_08925FE4(game, pointer_cast<Object_08925FE4>(self), second);
-        self->f0 = methods_08CC5F40;
+        self->method_table = methods_08CC5F40;
         self->f8 = third;
     }
     return Class_08CC5F40_initialize_default_object_fields(game, self);
@@ -53,7 +53,7 @@ GT_FUNCTION(0x089212D4u, Class_08CC5F40_construct_2, Word, (Game &game, Ptr<Obje
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
         func_08925FE4(game, pointer_cast<Object_08925FE4>(self), second);
-        self->f0 = methods_08CC5F40;
+        self->method_table = methods_08CC5F40;
         self->f8 = third;
     }
     return Class_08CC5F40_initialize_default_object_fields(game, self);
@@ -66,18 +66,18 @@ GT_FUNCTION(0x0892145Cu, Class_08CC6000_construct, Word, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
     func_08925FE4(game, pointer_cast<Object_08925FE4>(self), value);
-    self->f0 = methods_08CC6000;
+    self->method_table = methods_08CC6000;
     self->f8 = word_arg;
-    self->fC = 0.0f;
-    self->f10 = 0.0f;
-    self->f14 = 0.0f;
+    self->yaw = 0.0f;
+    self->pitch = 0.0f;
+    self->drift = 0.0f;
     self->f18 = 0u;
-    self->f1C = 0.0f;
-    self->f20 = 0.0f;
+    self->translation_x = 0.0f;
+    self->translation_y = 0.0f;
     self->f24 = 0u;
     self->f28 = 0u;
-    self->f35 = flag;
-    self->f2C = 5.0f;
+    self->animated = flag;
+    self->speed = 5.0f;
     self->f30 = 50.0f;
     self->f34 = 0u;
     return methods_08CC6000;

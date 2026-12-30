@@ -188,7 +188,7 @@ GT_FUNCTION(0x08A21054u, mStreamPlayer_register_members, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08A21AB4u, mSoundEffect_destroy_and_free, Void, (Game &game, Ptr<mSoundEffect> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD0808;
+        self->method_table = methods_08CD0808;
         release_held_sound_objects(game, self);
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }

@@ -26,8 +26,8 @@ using namespace structured;
 GT_FUNCTION(0x088DB208u, get_entry_time_left, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 offset)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088DC180> block = word(game, self + 0x130u);
-    const u32 storedLow = block->f38;
-    const u32 storedHigh = block->f3C;
+    const u32 storedLow = block->start_deadline_low;
+    const u32 storedHigh = block->start_deadline_high;
     const Ptr<Object_088DB208_entry> entry = offset + self;
     u32 difference = 0u;
     if ((storedLow | storedHigh) != 0u) {

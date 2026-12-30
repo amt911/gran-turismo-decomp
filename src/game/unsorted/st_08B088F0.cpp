@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B09220u, allocate_network_game_information, Word, (Game &game, P
         GT_FRAME(0x10u);
         const Ptr<Object_08B08AE0_object> block = static_cast<u32>(operator_new(game, 0x1ACu));
         func_08B09F98(game, address_of(block->f10));
-        self->f0 = block;
+        self->block = block;
     }
     return clear_network_game_information(game, self);
 }

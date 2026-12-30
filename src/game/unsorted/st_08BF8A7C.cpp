@@ -61,10 +61,10 @@ GT_FUNCTION(0x08BF8A7Cu, func_08BF8A7C, Word, (Game &game, Ptr<Object_08BF8A7C> 
 // Empties the circular list around the sentinel (argument 0): each node has the holder at +8 destroyed and its 0xC bytes freed.
 GT_FUNCTION(0x08BF8B64u, clear_circular_holder_list, Void, (Game &game, Ptr<Object_08BF8B64> sentinel)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08BF8B64> node = sentinel->f0;
+    Ptr<Object_08BF8B64> node = sentinel->next;
     while (node != sentinel) {
-        const Ptr<Object_08BF8B64> next = node->f0;
-        gt_core_holder_destroy(game, address_of(node->f8));
+        const Ptr<Object_08BF8B64> next = node->next;
+        gt_core_holder_destroy(game, address_of(node->holder));
         free_memory(game, node);
         node = next;
     }

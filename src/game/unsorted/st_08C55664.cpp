@@ -17,13 +17,13 @@ using namespace structured;
 // Constructor of an object with a sub-object at +8: initialises the sub-object with 0x08B65660, sets both vtables and clears
 // the sub-object's flags and words. v0 = 0x08CDB174 (the object's vtable).
 GT_FUNCTION(0x08C55664u, construct_stream_object_with_subobject, Word, (Game &game, Ptr<Object_08C55664> self)) {
-    const Ptr<Object_08C55D38> sub = address_of(self->f8);
+    const Ptr<Object_08C55D38> sub = address_of(self->sub);
     GT_FRAME(0x10u);
     IosBase_construct(game, pointer_cast<Object_08B6534C>(sub));
-    sub->f0 = methods_08CDB188;
+    sub->method_table = methods_08CDB188;
     sub->f74 = 0u;
     sub->f84 = 0u;
-    self->f0 = methods_08CDB174;
+    self->method_table = methods_08CDB174;
     self->f4 = 0u;
     sub->f70 = 0u;
     sub->f75 = 0u;
@@ -54,8 +54,8 @@ GT_FUNCTION(0x08C5D3C8u, Moneypunct_construct_5, Word, (Game &game, Ptr<Object_0
     const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
-    self->f0 = methods_08CDB838;
-    self->f8 = 0u;
+    self->method_table = methods_08CDB838;
+    self->money_punctuation = 0u;
     return initialize_money_punctuation(game, self);
 }
 
@@ -64,8 +64,8 @@ GT_FUNCTION(0x08C5D420u, Moneypunct_construct_6, Word, (Game &game, Ptr<Object_0
     const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
-    self->f0 = methods_08CDB838;
-    self->f8 = 0u;
+    self->method_table = methods_08CDB838;
+    self->money_punctuation = 0u;
     return initialize_money_punctuation(game, self);
 }
 
@@ -74,8 +74,8 @@ GT_FUNCTION(0x08C5D5F8u, MoneypunctInternational_construct_5, Word, (Game &game,
     const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
-    self->f0 = methods_08CDB800;
-    self->f8 = 0u;
+    self->method_table = methods_08CDB800;
+    self->inner = 0u;
     return initialize_international_money_punctuation(game, pointer_cast<Object_08B60C98>(self));
 }
 
@@ -84,8 +84,8 @@ GT_FUNCTION(0x08C5D650u, MoneypunctInternational_construct_6, Word, (Game &game,
     const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
-    self->f0 = methods_08CDB800;
-    self->f8 = 0u;
+    self->method_table = methods_08CDB800;
+    self->inner = 0u;
     return initialize_international_money_punctuation(game, pointer_cast<Object_08B60C98>(self));
 }
 
@@ -94,8 +94,8 @@ GT_FUNCTION(0x08C5D9C8u, Numpunct_construct_5, Word, (Game &game, Ptr<Object_08B
     const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
-    self->f0 = methods_08CDB798;
-    self->f8 = 0u;
+    self->method_table = methods_08CDB798;
+    self->inner = 0u;
     return initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(self));
 }
 
@@ -104,8 +104,8 @@ GT_FUNCTION(0x08C5DA20u, Numpunct_construct_6, Word, (Game &game, Ptr<Object_08B
     const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
-    self->f0 = methods_08CDB798;
-    self->f8 = 0u;
+    self->method_table = methods_08CDB798;
+    self->inner = 0u;
     return initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(self));
 }
 
@@ -114,10 +114,10 @@ GT_FUNCTION(0x08C5DC90u, Timepunct_construct_4, Word, (Game &game, Ptr<Object_08
     const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     object->f4 = flag;
-    object->f0 = methods_08CDB7F0;
-    object->f8 = second;
+    object->method_table = methods_08CDB7F0;
+    object->string_table = second;
     const Ptr<Object_0880D054_2> made = func_08B5C274(game);
-    object->f10 = made;
+    object->previous_object = made;
     return initialize_string_table(game, object);
 }
 
@@ -126,9 +126,9 @@ GT_FUNCTION(0x08C5E0C8u, Messages_construct, Word, (Game &game, Ptr<Object_08C5A
     const u32 flag = name != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
-    self->f0 = methods_08CDB870;
+    self->method_table = methods_08CDB870;
     const u32 member = get_or_init_global_word(game);
-    self->f8 = member;
+    self->member = member;
     return member;
 }
 
@@ -137,9 +137,9 @@ GT_FUNCTION(0x08C5E2F0u, Messages_construct_3, Word, (Game &game, Ptr<Object_08C
     const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
-    self->f0 = methods_08CDB870;
+    self->method_table = methods_08CDB870;
     const u32 member = get_or_init_global_word(game);
-    self->f8 = member;
+    self->member = member;
     return member;
 }
 
@@ -148,9 +148,9 @@ GT_FUNCTION(0x08C5E348u, Messages_construct_4, Word, (Game &game, Ptr<Object_08C
     const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
-    self->f0 = methods_08CDB870;
+    self->method_table = methods_08CDB870;
     const u32 member = get_or_init_global_word(game);
-    self->f8 = member;
+    self->member = member;
     return member;
 }
 

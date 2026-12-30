@@ -61,28 +61,28 @@ GT_FUNCTION(0x088B5670u, advance_along_rail, Void, (Game &game, Ptr<Object_088B5
     Frame frame_owner(game, 0xE0u);
     const u32 frame = frame_owner.at(0u);
     const Ptr<Object_088C50B8> buffer = frame + 8u;
-    out->f0 &= ~1u;
+    out->flags &= ~1u;
     if (call_pointer(game, object->f0->f18, {object, 6u}).v0 == 0u) return;
     func_088C50B8(game, buffer, object, 6u);
-    const s32 stored_mode = out->f70;
+    const s32 stored_mode = out->mode;
     const float period = call_pointer(game, object->f0->f14, {object}).f0;
     const u32 chosen = find_key_index_near(game, buffer, static_cast<u32>(stored_mode), travel, period);
-    const u32 count = buffer->f0;
-    const s32 old_index = out->f70;  // read again after the pick: what the chosen index is compared with at the end
+    const u32 count = buffer->count;
+    const s32 old_index = out->mode;  // read again after the pick: what the chosen index is compared with at the end
     // 0x088B5740: a1 = chosen - 1, or count - 1 when that is negative (movn).
     const s32 before_index = static_cast<s32>(chosen - 1u);
     const u32 previous_slot = before_index < 0 ? count - 1u : static_cast<u32>(before_index);
-    out->f70 = chosen;
+    out->mode = chosen;
     const Ptr<Object_088C64AC> before_entry = func_088C50C4(game, pointer_cast<Object_088C50C4>(buffer), previous_slot);
     const Ptr<Object_088B5670_chosen_entry> chosen_entry = func_088C50C4(game, pointer_cast<Object_088C50C4>(buffer), chosen);
     // Both positions are read in the jalr's delay slots, before the call.
-    const float before_x = before_entry->f14;
+    const float before_x = before_entry->distance;
     const float chosen_x = chosen_entry->f14;
     const float period_2 = call_pointer(game, object->f0->f14, {object}).f0;
     const float gap = chosen_x - before_x;
     float abs_gap = std::bit_cast<float>(std::bit_cast<u32>(gap) & 0x7FFFFFFFu);
     if (hot::psp_mul(period_2, 0.5f) < abs_gap) abs_gap = period_2 - abs_gap;
-    const float before_x_again = before_entry->f14;
+    const float before_x_again = before_entry->distance;
     const float period_3 = call_pointer(game, object->f0->f14, {object}).f0;
     const float travelled = travel - before_x_again;
     float abs_travelled = std::bit_cast<float>(std::bit_cast<u32>(travelled) & 0x7FFFFFFFu);
@@ -91,25 +91,25 @@ GT_FUNCTION(0x088B5670u, advance_along_rail, Void, (Game &game, Ptr<Object_088B5
     if (abs_travelled <= abs_gap && 0.0f < abs_gap) ratio = abs_travelled / abs_gap;
     float heading;
     // The asm's fp = out + 4; its +8 is out + 0xC.
-    const Ptr<Object_088B5670_fp> fp = address_of(out->f4);
+    const Ptr<Object_088B5670_fp> fp = address_of(out->fp);
     if (before_entry->f0 == 0u) {
-        const float previous_x = before_entry->f4;
-        const float previous_z = before_entry->f8;
+        const float previous_x = before_entry->x;
+        const float previous_z = before_entry->y;
         const float delta_x = chosen_entry->f4 - previous_x;
         const float delta_z = chosen_entry->f8 - previous_z;
         fp->f0 = previous_x + hot::psp_mul(ratio, delta_x);
         fp->f8 = -(hot::psp_mul(ratio, delta_z) + previous_z);
         heading = compute_arctangent2(game, -delta_x, delta_z);
-        out->f0 |= 1u;
+        out->flags |= 1u;
     } else {
-        float left = travel - before_entry->f14;
+        float left = travel - before_entry->distance;
         if (left < 0.0f) left += call_pointer(game, object->f0->f14, {object}).f0;
-        heading = before_entry->f24;
-        const float radius = before_entry->f18;
+        heading = before_entry->heading;
+        const float radius = before_entry->radius;
         // 0x08B498AC writes the sine to frame and the cosine to frame + 4.
         compute_sine_cosine(game, frame, frame + 4u, heading);
-        const float previous_x = before_entry->f4;
-        const float previous_z = before_entry->f8;
+        const float previous_x = before_entry->x;
+        const float previous_z = before_entry->y;
         const float along_x = hot::psp_mul(radius, float_at(game, frame + 4u));
         const float along_z = hot::psp_mul(radius, float_at(game, frame));
         const float centre_z = previous_z - along_z;
@@ -140,7 +140,7 @@ GT_FUNCTION(0x088B5670u, advance_along_rail, Void, (Game &game, Ptr<Object_088B5
     } else if (heading < -pi) {
         heading = heading + pi;
     }
-    out->f10 = heading;
+    out->heading = heading;
     const Ptr<Object_088B5670_holder> holder = call_pointer(game, object->f0->f1C, {object}).v0;
     if (holder == 0u) return;
     if (chosen == static_cast<u32>(old_index)) {

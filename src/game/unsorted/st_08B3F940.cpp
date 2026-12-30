@@ -49,14 +49,14 @@ GT_FUNCTION(0x08B40860u, wait_until_flag_clears, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08B42618u, apply_value_descriptor_to_device, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B42618_1> value, Ptr<Object_08B42618_2> out, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
-    const Ptr<Object_08B46270> member = self->fB0;
+    const Ptr<Object_08B46270> member = self->owner;
     const GuestResult both = call_virtual(game, member, 0x3Cu, {member});
     out->f8 = both.v0;
     out->fC = both.v1;
     GT_LOCAL(Object_08B3F7CC, descriptor, 0u);
     func_08B3FF90(game, &descriptor, value + 0x12u);
     func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(&descriptor), 0x4E9Du);
-    const Ptr<Object_08B46270> member_again = self->fB0;
+    const Ptr<Object_08B46270> member_again = self->owner;
     return call_virtual(game, member_again, 0x64u, {member_again, out, address_of(descriptor), flag}).v0;
 }
 
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B42618u, apply_value_descriptor_to_device, Word, (Game &game, Pt
 GT_FUNCTION(0x08B462B8u, Class_08CDAAB8_get_elapsed_time, DoubleWord, (Game &game, Ptr<Object_08B46270> self)) {
     GT_FRAME(0x10u);
     const u64 time = func_08B2E05C(game);
-    const u64 base = self->f4890 | static_cast<u64>(self->f4894) << 32;
+    const u64 base = self->base_time_low | static_cast<u64>(self->base_time_high) << 32;
     const u64 diff = time - base;
     return pair(static_cast<u32>(diff), static_cast<u32>(diff >> 32));
 }
@@ -75,16 +75,16 @@ GT_FUNCTION(0x08B46628u, func_08B46628, Void, (Game &game, Ptr<Object_08B46270> 
         GT_FRAME(0x10u);
         call_virtual(game, self, 0xA4u, {self, 0xFFFFFFFFu});
     }
-    func_08B1FDA4(game, address_of(self->f2C));
+    func_08B1FDA4(game, address_of(self->record_map));
 }
 
 // When the word at +0x4898 of self is not negative: calls platform::net_adhocctl_del_handler with that word as a0, then stores -1 there.
 GT_FUNCTION(0x08B46880u, remove_adhocctl_handler, Void, (Game &game, Ptr<Object_08B46270> self)) {
     GT_FRAME(0x10u);
-    const u32 handle = self->f4898;
+    const u32 handle = self->handler_handle;
     if (static_cast<s32>(handle) >= 0) {
         platform::net_adhocctl_del_handler(game, handle);
-        self->f4898 = 0xFFFFFFFFu;
+        self->handler_handle = 0xFFFFFFFFu;
     }
 }
 
@@ -102,10 +102,10 @@ GT_FUNCTION(0x08B47AE8u, set_payload, Void, (Game &game, Ptr<Object_08B47AE8> se
 GT_FUNCTION(0x08B48748u, Class_08CDAB78_destroy_and_free, Void, (Game &game, Ptr<Object_08B47C50> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDAB78;
-        self->f2C.f0 = methods_08CDAC38;
+        self->method_table = methods_08CDAB78;
+        self->f2C.method_table = methods_08CDAC38;
         func_08B1FD74(game, address_of(self->f2C));
-        self->fC.f0 = methods_08CDAC48;
+        self->fC.method_table = methods_08CDAC48;
         func_08B1FD74(game, address_of(self->fC));
     }
     operator_delete(game, self);
@@ -115,12 +115,12 @@ GT_FUNCTION(0x08B48748u, Class_08CDAB78_destroy_and_free, Void, (Game &game, Ptr
 // the word self[0] are cleared. v0 is 0 unless that call ran (then its result).
 GT_FUNCTION(0x08B487B8u, release_owned_buffer_2, Void, (Game &game, Ptr<Object_08B487AC> self)) {
     GT_FRAME(0x10u);
-    if (self->f4 != 0u) {
-        const Ptr<Object_08B489D0> object = self->f0;
+    if (self->is_loaded != 0u) {
+        const Ptr<Object_08B489D0> object = self->owned_buffer;
         if (object != 0u) gt_libc_free(game, object);
     }
-    self->f4 = 0u;
-    self->f0 = 0u;
+    self->is_loaded = 0u;
+    self->owned_buffer = 0u;
 }
 
 } // namespace gt::game

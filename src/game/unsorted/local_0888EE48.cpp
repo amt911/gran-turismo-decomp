@@ -52,7 +52,7 @@ GT_FUNCTION(0x0888EE48u, load_replay_records_and_car_parameters, Word, (Game &ga
     if (is_replay_header_valid(game, first_argument) == 0u) {
         return 0u;
     }
-    if (self->f1D4 != 0u) release_loaded_objects(game, self);
+    if (self->is_active != 0u) release_loaded_objects(game, self);
     func_0888F3CC(game, frame.at(0u));
     func_0888F53C(game, frame.at(0u), first_argument, second_argument);
     const u32 value = word(game, frame.at(4u));
@@ -62,15 +62,15 @@ GT_FUNCTION(0x0888EE48u, load_replay_records_and_car_parameters, Word, (Game &ga
     const u32 source = func_0888F548(game, frame.at(0u));
     copy_words(game, self + 8u, source, 94u);
     // The record count is stored big-endian: `wsbw $s0, word(+0xF0)`.
-    const u32 count = __builtin_bswap32(self->fF0);
-    self->f180 = count;
+    const u32 count = __builtin_bswap32(self->encoded_count);
+    self->count = count;
     if (static_cast<s32>(count) <= 0) {
-        self->f184 = 0u;
+        self->loaded_block = 0u;
     } else {
         const Ptr<Object_0888EA68_block> records = static_cast<u32>(operator_new_array(game, count << 5u));
-        self->f184 = records;
-        const u32 base = __builtin_bswap32(self->fF4);
-        for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(self->f180); ++index) {
+        self->loaded_block = records;
+        const u32 base = __builtin_bswap32(self->base);
+        for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(self->count); ++index) {
             const Ptr<Object_0888EA68_block> target = records + index * 0x20u;
             const u32 from = base + index * 0x20u;
             for (u32 word_index = 0u; word_index != 8u; ++word_index)
@@ -78,17 +78,17 @@ GT_FUNCTION(0x0888EE48u, load_replay_records_and_car_parameters, Word, (Game &ga
             target->f0[2u] = 0u; // the original swaps the index before the loop, so always 0
         }
     }
-    read_header_front_part(game, frame.at(0u), address_of(self->f188));
-    read_header_block(game, frame.at(0u), address_of(self->f190));
-    read_header_array(game, frame.at(0u), address_of(self->f198));
+    read_header_front_part(game, frame.at(0u), address_of(self->front_part));
+    read_header_block(game, frame.at(0u), address_of(self->block));
+    read_header_array(game, frame.at(0u), address_of(self->array));
     for (u32 slot = 0u; slot != 4u; ++slot) {
         if (has_entry_with_id(game, frame.at(0u), slot) == 0u) continue;
         const Ptr<Object_0881AFA0_1> registered = static_cast<u32>(operator_new(game, 8u));
         create_car_parameter(game, registered, 0u);
-        self->f1A0[slot].f0 = registered;
+        self->slots[slot].f0 = registered;
         send_entry_value_by_id(game, frame.at(0u), slot, registered);
         if (static_cast<s32>(self->f1D0) < 0) {
-            if (CarParameter_target(game, pointer_cast<Object_088A5928>(self->f1A0[slot].f0)) != 0u)
+            if (CarParameter_target(game, pointer_cast<Object_088A5928>(self->slots[slot].f0)) != 0u)
                 self->f1D0 = slot;
         }
         for (u32 part = 0u; part != 2u; ++part) {
@@ -100,7 +100,7 @@ GT_FUNCTION(0x0888EE48u, load_replay_records_and_car_parameters, Word, (Game &ga
         }
     }
     if (word(game, frame.at(0x10u)) != 0u) unrelocate_file_pointers(game, frame.at(0u));
-    self->f1D4 = 1u;
+    self->is_active = 1u;
     func_0888F3E0(game);
     return 1u;
 }

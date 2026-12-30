@@ -103,11 +103,11 @@ GT_FUNCTION(0x08936944u, set_index_by_name, Void, (Game &game, Ptr<Object_089364
         const Ptr<u8> entry = table_08CDDE0C[index];
         if (gt_libc_strcmp(game, text_08CA1F38, entry) == 0u) candidate = index;
         if (gt_libc_strcmp(game, key, entry) == 0u) {
-            self->f8 = index;
+            self->index = index;
             return;
         }
     }
-    self->f8 = candidate == 0xFFFFFFFFu ? 0u : candidate;
+    self->index = candidate == 0xFFFFFFFFu ? 0u : candidate;
 }
 
 // Builds two text buffers on self+0xC, stores sizes at self+0x1EC/+0x1F0, returns the first size plus 0x08937CA0's answer.
@@ -116,19 +116,19 @@ GT_FUNCTION(0x08937460u, load_string_table_files, Word, (Game &game, Ptr<Object_
     GT_LOCAL(u8, local_0, 0u);
     const Ptr<Object_08937B28> first = static_cast<u32>(operator_new(game, 0xCu));
     Class_08CC67C8_construct_2(game, first);
-    self->f1EC = first;
+    self->first_extra = first;
     libc_strcpy(game, address_of(local_0), self + 0xCu);
     append_c_string_at_end(game, &local_0, text_08CA220C);
-    const u32 first_size = load_gtst_record(game, self->f1EC, address_of(local_0));
+    const u32 first_size = load_gtst_record(game, self->first_extra, address_of(local_0));
     libc_strcpy(game, address_of(local_0), self + 0xCu);
-    append_c_string_at_end(game, &local_0, table_08CDDE0C[self->f8]);
+    append_c_string_at_end(game, &local_0, table_08CDDE0C[self->index]);
     const Ptr<Object_08937B28> second = static_cast<u32>(operator_new(game, 0xCu));
     Class_08CC67C8_construct_2(game, second);
-    self->f1F0 = second;
+    self->second_extra = second;
     append_c_string_at_end(game, &local_0, text_08CA21D8);
     const u32 third = find_largest_file_size(game, self, self + 0xCu, text_08CA21D8);
     const u32 scaled = func_08937AFC(game, 0x10u, third);
-    const u32 answer = load_gtst_file(game, pointer_cast<Object_08937CA0>(self->f1F0), address_of(local_0), scaled, third);
+    const u32 answer = load_gtst_file(game, pointer_cast<Object_08937CA0>(self->second_extra), address_of(local_0), scaled, third);
     return first_size + answer;
 }
 

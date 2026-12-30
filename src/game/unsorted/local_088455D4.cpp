@@ -76,7 +76,7 @@ GT_FUNCTION(0x088455D4u, mGadgetCondition_construct_2, Void, (Game &game, Ptr<mG
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CBD788;
+    self->method_table = methods_08CBD788;
     const u32 buffer = static_cast<u32>(operator_new(game, 8u));
     Class_08CC1DA8_construct_2(game, buffer);
     copy_array_contents(game, buffer, source);
@@ -173,13 +173,13 @@ GT_FUNCTION(0x08A0AC10u, mColorFace_load_color_shadow, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08AEC800u, release_atrac_id_2, Void, (Game &game, Ptr<Object_08AEC6F8> self)) {
     const Ptr<Object_08AEC800_base> base = pointer_cast<Object_08AEC800_base>(&g_08D41AD0);
     GT_FRAME(0x10u);
-    const s32 index = static_cast<s32>(sext(self->f34, 8));
+    const s32 index = static_cast<s32>(sext(self->slot, 8));
     if (index < 0) return;
     platform::atrac_release_atrac_id(game, index);
     platform::delay_thread(game, 0x2710u);
-    self->f34 = 0xFFu;
+    self->slot = 0xFFu;
     platform::wait_semaphore(game, base->f474, 1, 0u);
-    const s32 kind = static_cast<s32>(sext(u16(self->f30), 16));
+    const s32 kind = static_cast<s32>(sext(u16(self->atrac_code), 16));
     if (kind == 0x1000) base->f48C -= 1u;
     else if (kind == 0x1001) base->f488 -= 1u;
     platform::signal_semaphore(game, base->f474, 1);

@@ -59,8 +59,8 @@ GT_FUNCTION(0x08B2F5D0u, remove_member_by_address, Void, (Game &game, Ptr<Object
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 key = unaligned_word(game, source);
-    const u32 key_byte5 = source->f5;
-    const u32 key_byte4 = source->f4;
+    const u32 key_byte5 = source->last_key_byte;
+    const u32 key_byte4 = source->key_byte;
     put(game, frame.at(4u), 0u);
     local_0 = key;
     put8(game, frame.at(4u), key_byte4);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B2F854u, get_entry_by_index_2, Word, (Game &game, Ptr<Object_08B
 // negative either, else 0.
 GT_FUNCTION(0x08B2FE44u, select_matching_target, Word, (Game &game, Ptr<Object_08B2F44C> self, u32 target, u32 option_bytes, u32 option)) {
     GT_FRAME(0x10u);
-    const u32 id = self->fC;
+    const u32 id = self->matching_id;
     bool valid = false;
     if (signed_of(id) >= 0) valid = platform::net_adhoc_matching_select_target(game, id, target, option_bytes, option) >= 0;
     return valid ? 1u : 0u;
@@ -114,10 +114,10 @@ GT_FUNCTION(0x08B31A64u, Class_08CDA730_ensure_adhoc_stack_allocated, Word, (Gam
     GT_FRAME(0x10u);
     u32 answer = 1u;
     if (get_adhoc_state(game) == 3u) {
-        u32 value = object->f18.f0;
+        u32 value = object->adhoc_stack.f0;
         if (value == 0u) {
             value = allocate_memory_block_2(game, 0x2C00u);
-            object->f18.f0 = value;
+            object->adhoc_stack.f0 = value;
         }
         answer = signed_of(value) > 0 ? 1u : 0u;
     }

@@ -105,9 +105,9 @@ GT_FUNCTION(0x088FC630u, Class_08CC4200_reset_shared_reference, Void, (Game &gam
     Ptr<Object_088FC630_counted> counted = 0u;
     {
         GT_FRAME(0x10u);
-        counted = self->f14;
+        counted = self->counted_block;
         self->f10 = 0u;
-        self->f14 = 0u;
+        self->counted_block = 0u;
         target = release_counted(game, counted);
     }
     if (target != 0u) call_address(game, target, {counted});

@@ -254,12 +254,12 @@ u32 copy_16_byte_blocks(Game &game, u32 source, u32 target, u32 end) {
 // Copies the block at a1 into a0+0x48 (0x40 bytes) and again into a0+8 from a1; stores a1 at a0, the masked flag_word at +0x88; returns a0+0x48.
 GT_FUNCTION(0x088EEC88u, load_buffers_from_source, Word, (Game &game, Ptr<Object_088EEC88> self, Ptr<Object_088EEC88_1> source, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
-    const Ptr<Object_088EEC88_1> inline_block = address_of(self->f48);
+    const Ptr<Object_088EEC88_1> inline_block = address_of(self->inline_block);
     if (source != 0u) {
         copy_16_byte_blocks(game, source, inline_block, source + 0x40u);
         copy_16_byte_blocks(game, source, self + 8u, source + 0x40u);
     }
-    self->f0 = source;
+    self->source = source;
     self->f88 = flag;
     return inline_block;
 }
@@ -329,23 +329,23 @@ GT_FUNCTION(0x08A9AB10u, Array_erase, Word, (Game &game, u32, u32 key, u32 count
 GT_FUNCTION(0x08AAE874u, Class_08CD55E8_destroy, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x20u);
     const u32 buffer = self->f18;
-    self->f0 = methods_08CD55E8;
+    self->method_table = methods_08CD55E8;
     drop_buffer_reference(game, buffer, frame.at(0u));
-    Symbol_release(game, address_of(self->f10));
-    const Ptr<Object_08AAE5F0> owned = self->fC;
+    Symbol_release(game, address_of(self->symbol));
+    const Ptr<Object_08AAE5F0> owned = self->weak_reference;
     if (owned != 0u) gt_core_object_release_weak(game, owned);
-    return func_08A5BB5C(game, address_of(self->f0));
+    return func_08A5BB5C(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08AAE904u, destroy_buffer_symbol_owned, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x20u);
     const u32 buffer = self->f18;
-    self->f0 = methods_08CD55E8;
+    self->method_table = methods_08CD55E8;
     drop_buffer_reference(game, buffer, frame.at(0u));
-    Symbol_release(game, address_of(self->f10));
-    const Ptr<Object_08AAE5F0> owned = self->fC;
+    Symbol_release(game, address_of(self->symbol));
+    const Ptr<Object_08AAE5F0> owned = self->weak_reference;
     if (owned != 0u) gt_core_object_release_weak(game, owned);
-    return func_08A5BB5C(game, address_of(self->f0));
+    return func_08A5BB5C(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08AB00E8u, func_08AB00E8, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {

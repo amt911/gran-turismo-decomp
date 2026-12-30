@@ -43,12 +43,12 @@ GT_FUNCTION(0x089A71C8u, log_and_release_members, Void, (Game &game, Ptr<mRootTr
     gt_libc_page_heap_heap_lock(game, data_08CF4994);
 
     log_field(game, writer, object + 0x20u, text_08CA4F9C, frame.at(0x14u));
-    const Ptr<Object_089A71C8_first> first = object->f20;
+    const Ptr<Object_089A71C8_first> first = object->first_member;
     if (first != 0u) release_member(game, first);
 
     log_field(game, writer, object + 0x24u, text_08CA4FAC, frame.at(0x10u));
     if (object->f24 != 0u) {
-        const Ptr<Object_089A71C8_first> second = object->f20;
+        const Ptr<Object_089A71C8_first> second = object->first_member;
         if (second == 0u) gt_core_null_object_check(game);
         release_member(game, second);
     }

@@ -283,12 +283,12 @@ GT_FUNCTION(0x08BA1890u, func_08BA1890, Word, (Game &game, Ptr<u32> self)) {
 }
 
 GT_FUNCTION(0x08BA18A0u, func_08BA18A0, Void, (Game &game, Ptr<Object_08B9B1D4> self)) {
-    self->f0 = methods_08CC00C0;
+    self->method_table = methods_08CC00C0;
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BA18B0u, func_08BA18B0, Word, (Game &game, Ptr<Object_08B9B1D4> self)) {
-    self->f0 = methods_08CC00C0;
+    self->method_table = methods_08CC00C0;
     return methods_08CC00C0;
 }
 
@@ -1049,7 +1049,7 @@ GT_FUNCTION(0x08BA3B9Cu, func_08BA3B9C, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BA3BA4u, func_08BA3BA4, Word, (Game &game, Ptr<Object_08BA3B84> self)) {
-    const Ptr<Object_08BA3BA4_vtable> vtable = self->f0;
+    const Ptr<Object_08BA3BA4_vtable> vtable = self->method_table;
     const u32 method = vtable->f20;
     low_word_before(game, method);
     return call_pointer(game, method, {self}).v0;
@@ -1064,29 +1064,29 @@ GT_FUNCTION(0x08BA3BC0u, func_08BA3BC0, Word, (Game &game, Ptr<Object_08BA3B84> 
 }
 
 GT_FUNCTION(0x08BA3BC8u, func_08BA3BC8, Word, (Game &game, Ptr<Object_08BA3B84> self, u32 index)) {
-    return self->fC[index];
+    return self->table_entries[index];
 }
 
 GT_FUNCTION(0x08BA3BD8u, Class_08CC0F88_set_inactive_slot_value, Word, (Game &game, Ptr<Object_08BA3B84> self, u32 value)) {
     const u32 current = u8_at(game, self + 0x25u);
-    const Ptr<Object_08BA3BD8_result> object = self->f14[1u - current].f0;
+    const Ptr<Object_08BA3BD8_result> object = self->slots[1u - current].f0;
     if (object != 0u) object->f4 = value;
     return object;
 }
 
 GT_FUNCTION(0x08BA3C00u, Class_08CC0F88_get_inactive_slot_value, Word, (Game &game, Ptr<Object_08BA3B84> self)) {
     const u32 current = u8_at(game, self + 0x25u);
-    const Ptr<Object_08BA3C00_buffer> buffer = self->f14[1u - current].f0;
+    const Ptr<Object_08BA3C00_buffer> buffer = self->slots[1u - current].f0;
     u32 value = 0u;
     if (buffer != 0u) value = buffer->f4;
     return value;
 }
 
 GT_FUNCTION(0x08BA3C2Cu, Class_08CC0FC8_call_child_virtual_method, Word, (Game &game, Ptr<Object_08BA3C2C> self)) {
-    const Ptr<Object_08BA3B84> child = self->fC;
+    const Ptr<Object_08BA3B84> child = self->child;
     if (child == 0u) return child;
     {
-        const Ptr<Object_08BA3BA4_vtable> table = child->f0;
+        const Ptr<Object_08BA3BA4_vtable> table = child->method_table;
         const u32 method = table->f4;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
@@ -1094,10 +1094,10 @@ GT_FUNCTION(0x08BA3C2Cu, Class_08CC0FC8_call_child_virtual_method, Word, (Game &
 }
 
 GT_FUNCTION(0x08BA3C50u, Class_08CC0F70_call_child_virtual_method, Word, (Game &game, Ptr<Object_08BA3C50> self)) {
-    const Ptr<Object_088AFB34> object = self->fC;
+    const Ptr<Object_088AFB34> object = self->child;
     if (object == 0u) return object;
-    low_word_before(game, object->f0);
-    const Ptr<Object_08BA3C50_answer> answer = object->f0;
+    low_word_before(game, object->method_table);
+    const Ptr<Object_08BA3C50_answer> answer = object->method_table;
     const u32 method_address = answer->f4;
     low_word_before(game, answer);
     return call_address(game, method_address, {object}).v0;
@@ -1111,7 +1111,7 @@ GT_FUNCTION(0x08BA3EECu, Class_08CC0F88_set_inactive_slot, Word, (Game &game, Pt
     const Ptr<Object_08BA3EEC_result> block = source->f4;
     const u32 value = source->f0;
     u32 second = value;
-    const Ptr<Object_08BA3EEC_slot> slot = address_of(object->f14[1u - pick]);
+    const Ptr<Object_08BA3EEC_slot> slot = address_of(object->slots[1u - pick]);
     retain_block(game, block);
     const Ptr<Object_08BA3EEC_result> previous = slot->f4;
     slot->f0 = value;

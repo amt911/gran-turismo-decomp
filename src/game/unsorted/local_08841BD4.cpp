@@ -45,7 +45,7 @@ GT_FUNCTION(0x0893A61Cu, copy_entry_by_two_keys, Word, (Game &game, Ptr<Object_0
     if (entry != 0xFFFFFFFFu) {
         found = 1u;
         const Ptr<u8> data = get_element_at_offset_sixteen(game, owner, entry);
-        gt_libc_memcpy(game, out, data, owner->f4);
+        gt_libc_memcpy(game, out, data, owner->entry_size);
         increment_entry_counter(game, owner, entry);
     }
     func_08939F54(game, owner);

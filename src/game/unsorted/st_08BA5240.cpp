@@ -84,15 +84,15 @@ GT_FUNCTION(0x08BA542Cu, Class_08CC14C0_destroy_and_free_object, Void, (Game &ga
 
 // Sets the object's two vtable pointers (thunk for the base at -4).
 GT_FUNCTION(0x08BA57B4u, Class_08CC14D8_set_vtable_pointers, Word, (Game &game, Ptr<Object_0886FA90> object)) {
-    object->f0 = methods_08CBF428;
-    object->f4 = methods_08CC16A0;
+    object->method_table = methods_08CBF428;
+    object->secondary_method_table = methods_08CC16A0;
     return methods_08CBF428;
 }
 
 // Sets the object's two vtable pointers.
 GT_FUNCTION(0x08BA58F4u, Class_08CC14D8_set_vtable_pointers_2, Word, (Game &game, Ptr<Object_0886FA90> object)) {
-    object->f0 = methods_08CBF428;
-    object->f4 = methods_08CC16A0;
+    object->method_table = methods_08CBF428;
+    object->secondary_method_table = methods_08CC16A0;
     return methods_08CBF428;
 }
 

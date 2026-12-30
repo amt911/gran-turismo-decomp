@@ -80,7 +80,7 @@ void apply_text(Game &game, u32 self, u32 text_source, u32 apply) {
     const u32 first = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     const u32 converted = func_08B77BFC(game, first);
     const u32 length = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
-    answer = text.f8;
+    answer = text.count;
     if (static_cast<s32>(answer) > 0) {
         const u32 value = find_by_name_and_qualifier(game, self, 0u, length);
         call_address(game, apply, {self, value, converted});
@@ -412,9 +412,9 @@ GT_FUNCTION(0x089BE400u, mNode_load_me_component, Word, (Game &game, Ptr<mNode> 
             }
         }
     }
-    const u32 flags = self->f60;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f60 = ((flags & ~(1u << 3u)) | ((value & 1u) << 3u));
+    self->flags = ((flags & ~(1u << 3u)) | ((value & 1u) << 3u));
     return (flags & ~(1u << 3u)) | ((value & 1u) << 3u);
 }
 
@@ -554,9 +554,9 @@ GT_FUNCTION(0x089DF454u, mImageShape_load_from_disk, Word, (Game &game, Ptr<mIma
             }
         }
     }
-    const u32 flags = self->f140;
+    const u32 flags = self->render_flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f140 = ((flags & ~(1u << 2u)) | ((value & 1u) << 2u));
+    self->render_flags = ((flags & ~(1u << 2u)) | ((value & 1u) << 2u));
     return (flags & ~(1u << 2u)) | ((value & 1u) << 2u);
 }
 
@@ -583,9 +583,9 @@ GT_FUNCTION(0x089DF510u, mImageShape_load_block, Word, (Game &game, Ptr<mImageSh
             }
         }
     }
-    const u32 flags = self->f140;
+    const u32 flags = self->render_flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f140 = ((flags & ~(1u << 1u)) | ((value & 1u) << 1u));
+    self->render_flags = ((flags & ~(1u << 1u)) | ((value & 1u) << 1u));
     return (flags & ~(1u << 1u)) | ((value & 1u) << 1u);
 }
 
@@ -612,9 +612,9 @@ GT_FUNCTION(0x089DF5CCu, mImageShape_load_cache, Word, (Game &game, Ptr<mImageSh
             }
         }
     }
-    const u32 flags = self->f140;
+    const u32 flags = self->render_flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f140 = ((flags & ~(1u << 0u)) | ((value & 1u) << 0u));
+    self->render_flags = ((flags & ~(1u << 0u)) | ((value & 1u) << 0u));
     return (flags & ~(1u << 0u)) | ((value & 1u) << 0u);
 }
 
@@ -640,9 +640,9 @@ GT_FUNCTION(0x089DF928u, mImageShape_load_outline, Word, (Game &game, Ptr<mImage
             }
         }
     }
-    const u32 flags = self->f140;
+    const u32 flags = self->render_flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f140 = ((flags & ~(1u << 3u)) | ((value & 1u) << 3u));
+    self->render_flags = ((flags & ~(1u << 3u)) | ((value & 1u) << 3u));
     return (flags & ~(1u << 3u)) | ((value & 1u) << 3u);
 }
 
@@ -669,9 +669,9 @@ GT_FUNCTION(0x089E403Cu, mImageFace_load_image_emission, Word, (Game &game, Ptr<
             }
         }
     }
-    const u32 flags = self->f1B0;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f1B0 = ((flags & ~(1u << 4u)) | ((value & 1u) << 4u));
+    self->flags = ((flags & ~(1u << 4u)) | ((value & 1u) << 4u));
     return (flags & ~(1u << 4u)) | ((value & 1u) << 4u);
 }
 
@@ -697,9 +697,9 @@ GT_FUNCTION(0x089E40F8u, mImageFace_load_has_shadow, Word, (Game &game, Ptr<mIma
             }
         }
     }
-    const u32 flags = self->f1B0;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f1B0 = ((flags & ~(1u << 5u)) | ((value & 1u) << 5u));
+    self->flags = ((flags & ~(1u << 5u)) | ((value & 1u) << 5u));
     return (flags & ~(1u << 5u)) | ((value & 1u) << 5u);
 }
 
@@ -726,9 +726,9 @@ GT_FUNCTION(0x089E41B4u, mImageFace_load_has_emission, Word, (Game &game, Ptr<mI
             }
         }
     }
-    const u32 flags = self->f1B0;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f1B0 = ((flags & ~(1u << 4u)) | ((value & 1u) << 4u));
+    self->flags = ((flags & ~(1u << 4u)) | ((value & 1u) << 4u));
     return (flags & ~(1u << 4u)) | ((value & 1u) << 4u);
 }
 
@@ -754,9 +754,9 @@ GT_FUNCTION(0x089E4908u, mImageFace_load_image_shadow, Word, (Game &game, Ptr<mI
             }
         }
     }
-    const u32 flags = self->f1B0;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f1B0 = ((flags & ~(1u << 5u)) | ((value & 1u) << 5u));
+    self->flags = ((flags & ~(1u << 5u)) | ((value & 1u) << 5u));
     return (flags & ~(1u << 5u)) | ((value & 1u) << 5u);
 }
 
@@ -899,9 +899,9 @@ GT_FUNCTION(0x08A10F4Cu, mActor_load_playing, Word, (Game &game, Ptr<mActor> sel
             }
         }
     }
-    const u32 flags = self->f60;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f60 = ((flags & ~(1u << 16u)) | ((value & 1u) << 16u));
+    self->flags = ((flags & ~(1u << 16u)) | ((value & 1u) << 16u));
     return (flags & ~(1u << 16u)) | ((value & 1u) << 16u);
 }
 
@@ -928,9 +928,9 @@ GT_FUNCTION(0x08A110C4u, mActor_load_pause, Word, (Game &game, Ptr<mActor> self,
             }
         }
     }
-    const u32 flags = self->f60;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f60 = ((flags & ~(1u << 17u)) | ((value & 1u) << 17u));
+    self->flags = ((flags & ~(1u << 17u)) | ((value & 1u) << 17u));
     return (flags & ~(1u << 17u)) | ((value & 1u) << 17u);
 }
 

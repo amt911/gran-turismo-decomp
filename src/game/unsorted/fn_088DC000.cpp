@@ -41,8 +41,8 @@ GT_FUNCTION(0x088DC1B8u, set_state_byte, Void, (Game &game, Ptr<Object_08865F04_
     const Ptr<Object_08898FF8> current = word(game, self + 0x30u);
     if (current != value) put(game, self + 0x30u, value);
     const Ptr<Object_088DC180> status = word(game, self + 0x130u);
-    status->f0[0u].f1 = value;
-    const Ptr<Object_088DE24C_2> pending = self->f5E8.f28.f2C.f4;
+    status->state_records[0u].f1 = value;
+    const Ptr<Object_088DE24C_2> pending = self->f5E8.channel.node.f4;
     if (pending != 0u) set_record_byte_on_both(game, pending, u8_at(game, self + 0x30u));
 }
 
@@ -73,26 +73,26 @@ GT_FUNCTION(0x088DC48Cu, reset_race_and_state_records, Void, (Game &game, Ptr<Ob
     }
     {
         const Ptr<Object_08891080_2> member = word(game, self + 0x148u);
-        call_pointer(game, member->f0->f68, {member, entity, second});
+        call_pointer(game, member->method_table->f68, {member, entity, second});
     }
     if (word(game, self + 0x14Cu) != 0u) {
         const Ptr<Object_08865F04_2> member = word(game, self + 0x14Cu);
-        call_pointer(game, member->f0->f14.f0, {member, entity, word(game, self + 0x18u), second});
+        call_pointer(game, member->f0->replay_stream.head, {member, entity, word(game, self + 0x18u), second});
     }
     if (self->f5CC != 0u) {
         const Ptr<Object_088DB5CC_1> member = self->f5CC;
-        call_pointer(game, member->f0->fC, {member, entity, word(game, self + 0x18u), second});
+        call_pointer(game, member->method_table->fC, {member, entity, word(game, self + 0x18u), second});
     }
     if (word(game, self + 0x154u) != 0u) {
         func_088F4A84(game, word(game, self + 0x154u), second);
     }
     // a1 = 3 on both paths of the +0x154 test (the delay slot sets it), and stays until the 0x5C8 block.
     set_state_byte(game, self, 3u);
-    clear_time_entries(game, pointer_cast<Object_088D1858_2>(self->f5E8.f28.f8));
-    reset_button_states(game, pointer_cast<Object_088D1858_2>(self->f5E8.f28.f8));
+    clear_time_entries(game, pointer_cast<Object_088D1858_2>(self->f5E8.channel.head));
+    reset_button_states(game, pointer_cast<Object_088D1858_2>(self->f5E8.channel.head));
     if (self->f5C8 != 0u) {
         const Ptr<Object_0888E77C_2> holder = self->f5C8;
-        const u32 target = holder->f0->f34;
+        const u32 target = holder->method_table->f34;
         const u32 first_answer = get_inner_first_word(game, word(game, self + 0x14u));
         const u32 argument_value = get_inner_second_word(game, word(game, self + 0x14u));
         // jalr s1 with a0 = s3 (holder), a1 = s0 (the 0x088FE6A0 answer) and a2 = the 0x088FE3A4 answer.
@@ -103,13 +103,13 @@ GT_FUNCTION(0x088DC48Cu, reset_race_and_state_records, Void, (Game &game, Ptr<Ob
         const u32 argument_value = get_inner_first_word(game, word(game, self + 0x14u));
         func_088E7688(game);
     }
-    if (self->f5E8.f28.f2C.f4 != 0u) {
-        clear_state_records(game, self->f5E8.f28.f2C.f4, self->f5BE);
+    if (self->f5E8.channel.node.f4 != 0u) {
+        clear_state_records(game, self->f5E8.channel.node.f4, self->f5BE);
         for (u32 i = 0u; signed_of(i) < signed_of(func_088D9F80(game, self)); ++i) {
-            const Ptr<Object_088E5C88_entry> record = get_table_record(game, self->f5E8.f28.f2C.f4, i);
+            const Ptr<Object_088E5C88_entry> record = get_table_record(game, self->f5E8.channel.node.f4, i);
             const u32 value = u8_at(game, self + 0x27u) != 0u ? 0u : 0x48190000u | 0x7FFu;  // a2
             put(game, record + 8u, 0u);
-            record->f0 = i;
+            record->key = i;
             put16(game, record + 2u, 0xFFFFFFFFu);
             put8(game, record + 4u, 0u);
             put16(game, record + 0xCu, 0u);
@@ -125,14 +125,14 @@ GT_FUNCTION(0x088DC48Cu, reset_race_and_state_records, Void, (Game &game, Ptr<Ob
         }
     } else {
         const Ptr<Object_088DC180> target = word(game, self + 0x130u);
-        target->f0[0u].fA = target->f0[0u].f4;
+        target->state_records[0u].fA = target->state_records[0u].f4;
     }
     const Ptr<Object_088DC180> target = word(game, self + 0x130u);
     put8(game, target + 0xFu, 0u);
-    target->f38 = 0u;
-    target->f3C = 0u;
-    target->f40 = 0u;
-    target->f44 = 0u;
+    target->start_deadline_low = 0u;
+    target->start_deadline_high = 0u;
+    target->delayed_deadline_low = 0u;
+    target->delayed_deadline_high = 0u;
     put8(game, self + 0x1Eu, 1u);
     self->fB0 = 0u;
     func_088D78D8(game, self, 1u);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x088DC858u, get_entry_control_type, Word, (Game &game, Ptr<Object_0
     if (i >= 0) {
         GT_FRAME(0x10u);
         if (i < static_cast<s32>(func_088D9F80(game, self)))
-            value = self->fC0->f0[i].f1C;
+            value = self->fC0->f0[i].is_player;
     }
     return value;
 }
@@ -172,7 +172,7 @@ GT_FUNCTION(0x088DC858u, get_entry_control_type, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x088DC8C0u, check_entry_id_active, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 id)) {
     const Ptr<Object_088E7E94> record = address_of(self->fC0->f0[id]);
     u32 result = 1u;
-    if (record->f1C != 0u && (record->f2E4 == 0u || self->f5BC == 0u)) result = 0u;
+    if (record->is_player != 0u && (record->attached_vector == 0u || self->f5BC == 0u)) result = 0u;
     return result;
 }
 
@@ -183,7 +183,7 @@ GT_FUNCTION(0x088DC90Cu, get_entry_type, Word, (Game &game, Ptr<Object_08865F04_
     if (i >= 0) {
         GT_FRAME(0x10u);
         if (i < static_cast<s32>(func_088D9F80(game, self)))
-            type = self->fC0->f0[i].f4;
+            type = self->fC0->f0[i].entry_type;
     }
     return type;
 }
@@ -195,7 +195,7 @@ GT_FUNCTION(0x088DCD28u, get_entry_vehicle, Word, (Game &game, Ptr<Object_08865F
     if (i >= 0) {
         GT_FRAME(0x10u);
         const auto count = static_cast<s32>(func_088D9F80(game, self));
-        if (i < count) value = self->fC0->f0[i].fC;
+        if (i < count) value = self->fC0->f0[i].linked_object;
     }
     return value;
 }
@@ -206,7 +206,7 @@ GT_FUNCTION(0x088DCD90u, get_entry_vehicle_2, Word, (Game &game, Ptr<Object_0886
     if (i >= 0) {
         GT_FRAME(0x10u);
         const auto count = static_cast<s32>(func_088D9F80(game, self));
-        if (i < count) value = self->fC0->f0[i].fC;
+        if (i < count) value = self->fC0->f0[i].linked_object;
     }
     return value;
 }
@@ -229,7 +229,7 @@ GT_FUNCTION(0x088DCDF8u, count_entries_by_object_value, Word, (Game &game, Ptr<O
 
 // get_entry_object_value(this, i) -> virtual +0x4C of slot i's object (760-byte slots at +0xC0), 0 without one.
 GT_FUNCTION(0x088DCEACu, get_entry_object_value, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 id)) {
-    const Ptr<Object_088DCEAC_object> object = pointer_cast<Object_088DCEAC_object>(self->fC0->f0[id].fC);
+    const Ptr<Object_088DCEAC_object> object = pointer_cast<Object_088DCEAC_object>(self->fC0->f0[id].linked_object);
     if (object != 0u) return call_pointer(game, object->f0->f4C, {object}).v0;
     return 0u;
 }
@@ -269,7 +269,7 @@ GT_FUNCTION(0x088DD984u, find_nth_matching_entry, Word, (Game &game, Ptr<Object_
     u32 index = 0xFFFFFFFFu;
     {
         GT_FRAME(0x10u);
-        if (self->f5E8.f28.f2C.f4 != 0u) {
+        if (self->f5E8.channel.node.f4 != 0u) {
             const u32 count = func_088D9F80(game, self);
             u32 offset = 0u;
             index = 0u;
@@ -298,7 +298,7 @@ GT_FUNCTION(0x088DD984u, find_nth_matching_entry, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x088DDB6Cu, finish_race, Void, (Game &game, Ptr<Object_08865F04_2> race)) {
     GT_FRAME(0x440u);
     GT_LOCAL(u8, local_0, 0u);
-    const auto session = [&]() { return u32(race->f5E8.f28.f2C.f4); };
+    const auto session = [&]() { return u32(race->f5E8.channel.node.f4); };
     const auto record_session = [&](Ptr<Object_088DE24C_2> session_value, u32 key, u32 value) {
         (void)key;
         (void)value;
@@ -306,20 +306,20 @@ GT_FUNCTION(0x088DDB6Cu, finish_race, Void, (Game &game, Ptr<Object_08865F04_2> 
     };
     const auto record = [&](u32 key, u32 value) { record_session(session(), key, value); };
     const Ptr<Object_088DC180> counters = word(game, race + 0x130u);
-    counters->f38 = 0u;
-    counters->f3C = 0u;
+    counters->start_deadline_low = 0u;
+    counters->start_deadline_high = 0u;
     put(game, word(game, race + 0x130u) + 0x40u, 0u);
     put(game, word(game, race + 0x130u) + 0x44u, 0u);
     func_088D1F60(game);
-    if (race->f5E8.f28.f18 != 0u) func_088CF0E0(game, pointer_cast<Object_088CEA34>(race->f5E8.f28.f18));
-    if (race->f5E8.f28.f20 != 0u) func_088E77C0(game);
+    if (race->f5E8.channel.owner_thread != 0u) func_088CF0E0(game, pointer_cast<Object_088CEA34>(race->f5E8.channel.owner_thread));
+    if (race->f5E8.channel.depth != 0u) func_088E77C0(game);
     for (u32 index = 0u; signed_of(index) < signed_of(func_088D9F80(game, race)); ++index) {
         race->f598[index].f0 = 1u;
         const Ptr<Object_088E7E94> car = address_of(race->fC0->f0[index]);
-        if (car->f4 != 1u) continue;
+        if (car->entry_type != 1u) continue;
         const Ptr<Object_08891080_2> world = word(game, race + 0x148u);
-        const u32 player = car->f1C == 1u ? 1u : 0u;
-        const u32 method = world->f0->f40;
+        const u32 player = car->is_player == 1u ? 1u : 0u;
+        const u32 method = world->method_table->f40;
         const u32 view = get_selected_slot_object(game, word(game, race + 0x14Cu), index);
         (void)call_pointer(game, method, {world, index, player, view});
     }
@@ -364,7 +364,7 @@ GT_FUNCTION(0x088DDB6Cu, finish_race, Void, (Game &game, Ptr<Object_08865F04_2> 
         }
         const u32 chosen = find_nth_matching_entry(game, race, 0u);
         if (signed_of(chosen) >= 0) {
-            const Ptr<Object_088DDA18_entry> entry = race->f5E8.f28.f2C.f8.f0 + chosen * 0xD0u;
+            const Ptr<Object_088DDA18_entry> entry = race->f5E8.channel.node.f8.f0 + chosen * 0xD0u;
             static constexpr u32 kKeys[] = {0x1Au, 0x1Bu, 0x1Cu, 0x1Du, 0x1Eu, 0x1Fu, 0x21u, 0x22u, 0x23u, 0x24u, 0x25u, 0x26u};
             for (u32 index = 0u; index < 12u; ++index) record(kKeys[index], entry->f0[index]);
             record(0x20u, chosen);
@@ -420,11 +420,11 @@ GT_FUNCTION(0x088DE24Cu, acquire_lock_and_set_object, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x20u);
     for (;;) {
         bool busy = false;
-        if (self->f5E8.f28.f2C.f4 != 0u) {
+        if (self->f5E8.channel.node.f4 != 0u) {
             if (lock_global_mutex_2(game, wait) == 0u) {
                 return 0u;
             }
-            if (self->f5E8.f28.f2C.f4 != 0u) busy = true;
+            if (self->f5E8.channel.node.f4 != 0u) busy = true;
             else func_088E4160(game);
         }
         if (wait != 0u) {
@@ -436,13 +436,13 @@ GT_FUNCTION(0x088DE24Cu, acquire_lock_and_set_object, Word, (Game &game, Ptr<Obj
             }
             return result;
         }
-        if (!busy && self->f5E8.f28.f2C.f4 != 0u) {
+        if (!busy && self->f5E8.channel.node.f4 != 0u) {
             gt_libc_page_heap_heap_unlock(game, lock);
             if (wait != 0u) continue;
             return 0u;
         }
         self->f5B4 = busy ? 1u : 0u;
-        if (value != 0u) self->f5E8.f28.f2C.f4 = value;
+        if (value != 0u) self->f5E8.channel.node.f4 = value;
         return 1u;
     }
 }
@@ -453,19 +453,19 @@ GT_FUNCTION(0x088DE24Cu, acquire_lock_and_set_object, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x088DE348u, shut_down_race_members, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     {
         GT_FRAME(0x10u);
-        if (is_query_true_and_both_flagged(game, self->f5E8.f28.f2C.f4) != 0u)
-            stop_both_members(game, self->f5E8.f28.f2C.f4);
+        if (is_query_true_and_both_flagged(game, self->f5E8.channel.node.f4) != 0u)
+            stop_both_members(game, self->f5E8.channel.node.f4);
         const s32 status = static_cast<s32>(func_088DA168(game, self));
         if (status > 0) {
             return;
         }
         const Ptr<Object_08891080_2> owner = word(game, self + 0x148u);
-        const Ptr<Object_0887B1F4_table_v2> vtable = owner->f0;
+        const Ptr<Object_0887B1F4_table_v2> vtable = owner->method_table;
         const u32 slot = vtable->f70;
-        const Ptr<Object_088DE24C_2> object = self->f5E8.f28.f2C.f4;  // read in the jalr's delay slot, before the virtual call
+        const Ptr<Object_088DE24C_2> object = self->f5E8.channel.node.f4;  // read in the jalr's delay slot, before the virtual call
         const u32 value = call_pointer(game, slot, {owner}).v0;
         func_088E49D0(game, object, value);
-        const Ptr<Object_088DE24C_2> released = self->f5E8.f28.f2C.f4;
+        const Ptr<Object_088DE24C_2> released = self->f5E8.channel.node.f4;
         acquire_lock_and_set_object(game, self, 1u, 0u);
         shut_down_active_children(game, pointer_cast<u32>(released));
     }
@@ -495,7 +495,7 @@ GT_FUNCTION(0x088DE9CCu, is_online_link_ready, Word, (Game &game, Ptr<Object_088
     if (found != 0u) {
         const u32 answer = self->f5BC;
         if (answer != 0u) {
-            const Ptr<Object_088DE24C_2> answer_2 = self->f5E8.f28.f2C.f4;
+            const Ptr<Object_088DE24C_2> answer_2 = self->f5E8.channel.node.f4;
             if (answer_2 != 0u) result = 1u;
         }
     }
@@ -520,7 +520,7 @@ GT_FUNCTION(0x088DEA1Cu, queue_race_event, Word, (Game &game, Ptr<Object_08865F0
     };
     auto fallback = [&](u32 target) -> u32 {
         put(game, frame.at(0x8), word1);
-        put(game, frame.at(0x4), self->fC8.f28.f2C.f8.f0);
+        put(game, frame.at(0x4), self->fC8.channel.node.f8.f0);
         put(game, frame.at(0xC), word2);
         put(game, frame.at(0x10), 0xFFFFFFFFu);
         put(game, frame.at(0x0), 0u);
@@ -536,7 +536,7 @@ GT_FUNCTION(0x088DEA1Cu, queue_race_event, Word, (Game &game, Ptr<Object_08865F0
     if (!(static_cast<s32>(current) < static_cast<s32>(limit))) return fallback(callback);
     const Ptr<Object_08861CB0_1> inner = address_of(self->f4[0u]);
     if (is_online_link_ready(game, self) != 0u) {
-        if (queue_data_record(game, self->f5E8.f28.f2C.f4, word1, word2, word3) != 0u) return 1u;
+        if (queue_data_record(game, self->f5E8.channel.node.f4, word1, word2, word3) != 0u) return 1u;
         return fallback(word(game, self + 0x118u));
     }
     if (RaceParameter_online_on(game, inner) != 0u) return fallback(word(game, self + 0x118u));
@@ -546,7 +546,7 @@ GT_FUNCTION(0x088DEA1Cu, queue_race_event, Word, (Game &game, Ptr<Object_08865F0
     if (RaceParameter_with_ghost(game, inner) != 0u && slot == 0u) previous = claim_next_free_car(game, self);
     const u32 offset = slot * 760u;
     const Ptr<Object_088D9B9C_table> table = self->fC0;
-    fill_event(self->fC8.f28.f2C.f8.f0, previous);
+    fill_event(self->fC8.channel.node.f8.f0, previous);
     func_088E7E94(game, table + offset, word1, word2);
     const Ptr<Object_088DEA1C_entry> entry = self->fC0 + offset;
     entry->f13 = 0u;
@@ -584,7 +584,7 @@ GT_FUNCTION(0x088DECFCu, set_slot_object_count, Word, (Game &game, Ptr<Object_08
         object->f10 = count_bits;
         const Ptr<Object_0888B208> handler = word(game, self + 0x134u);
         if (handler != 0u) {
-            call_pointer(game, handler->f0->f90, {handler, first, count_bits, scaled, mode});
+            call_pointer(game, handler->method_table->f90, {handler, first, count_bits, scaled, mode});
         }
     }
     if (static_cast<s32>(count_bits) > 0) {
@@ -607,7 +607,7 @@ GT_FUNCTION(0x088DEF1Cu, update_car_slots, Void, (Game &game, Ptr<Object_08865F0
         const Ptr<Object_088E7E94> slot = address_of(object->fC0->f0[number]);
         const u32 field_90 = object->f90;
         const u32 field_94 = object->f94;
-        const bool unused = slot->f1C < 1u;
+        const bool unused = slot->is_player < 1u;
         if (is_stamp_older_than(game, slot, later_argument(game, 1u), field_90, field_94) != 0u) {
             const u32 state = slot->f2C8;
             if (state == 1u) {
@@ -630,18 +630,18 @@ GT_FUNCTION(0x088DEF1Cu, update_car_slots, Void, (Game &game, Ptr<Object_08865F0
             } else {
                 if (remove_running_entry(game, object, number) == 0u) continue;
             }
-            slot->f2D0 = 0u;
-            slot->f2D4 = 0u;
-            slot->f2B4 = 1u;
-        } else if (waiting && func_088D9E58(game, object) == 0u && slot->f4 != 3u) {
+            slot->timestamp_low = 0u;
+            slot->timestamp_high = 0u;
+            slot->pending_flag = 1u;
+        } else if (waiting && func_088D9E58(game, object) == 0u && slot->entry_type != 3u) {
             gt_libc_page_heap_heap_lock(game, object + 0xC8u);
-            if (slot->f2B4 != 0u) {
+            if (slot->pending_flag != 0u) {
                 slot->f2C8 = 3u;
                 const u64 answer =
                     func_088D9C24(game, object, later_argument(game, 1u), object->f90, object->f94);
-                slot->f2D0 = static_cast<u32>(answer);
-                slot->f2D4 = static_cast<u32>(answer >> 32);
-                slot->f2B4 = 0u;
+                slot->timestamp_low = static_cast<u32>(answer);
+                slot->timestamp_high = static_cast<u32>(answer >> 32);
+                slot->pending_flag = 0u;
             }
             gt_libc_page_heap_heap_unlock(game, object + 0xC8u);
         }
@@ -686,7 +686,7 @@ GT_FUNCTION(0x088DF324u, get_best_lap_time, Word, (Game &game, Ptr<Object_08865F
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     const u32 state = RaceParameter_race_type(game, self + 0x4u);
-    if (state == 1u && flag != 1u) return word(game, self->f5E8.f28.f8 + 0x230u);
+    if (state == 1u && flag != 1u) return word(game, self->f5E8.channel.head + 0x230u);
     else return Ptr<Object_088DF324_given_v2>(get_entry_data(game, self, a))->f7C;
 }
 
@@ -754,22 +754,22 @@ GT_FUNCTION(0x088DF790u, reset_race_state_and_entries, Void, (Game &game, Ptr<Ob
     put8(game, self + 0x44u, 0u);
     put8(game, self + 0x45u, 0u);
     put8(game, self + 0x50u, 0u);
-    reset_times_and_buttons(game, pointer_cast<Object_088D1858_2>(self->f5E8.f28.f8));
+    reset_times_and_buttons(game, pointer_cast<Object_088D1858_2>(self->f5E8.channel.head));
 
     Ptr<Object_088DC180> table = word(game, self + 0x130u);
     table->f2C = 0u;
     table->f28 = 0u;
     table = word(game, self + 0x130u);
-    table->f3C = 0u;
-    table->f38 = 0u;
+    table->start_deadline_high = 0u;
+    table->start_deadline_low = 0u;
     table = word(game, self + 0x130u);
-    table->f44 = 0u;
-    table->f40 = 0u;
+    table->delayed_deadline_high = 0u;
+    table->delayed_deadline_low = 0u;
     put16(game, word(game, self + 0x130u) + 0x8u, 1u);
     put16(game, word(game, self + 0x130u) + 0xAu, 5u);
     table = word(game, self + 0x130u);
-    table->f48 = 0u;
-    table->f4C = 0u;
+    table->done_time_low = 0u;
+    table->done_time_high = 0u;
     put(game, word(game, self + 0x130u) + 0x14u, 0u);
     put8(game, word(game, self + 0x130u) + 0xFu, 0u);
     put8(game, word(game, self + 0x130u) + 0x18u, 0u);
@@ -777,8 +777,8 @@ GT_FUNCTION(0x088DF790u, reset_race_state_and_entries, Void, (Game &game, Ptr<Ob
 
     const Ptr<Object_088DC180> holder = word(game, self + 0x130u);  // loaded in the call's delay slot: before 088D5E80 runs
     const u64 made = get_course_code(game, sub);
-    holder->f20 = static_cast<u32>(made);
-    holder->f24 = static_cast<u32>(made >> 32);
+    holder->course_code_low = static_cast<u32>(made);
+    holder->course_code_high = static_cast<u32>(made >> 32);
     put8(game, self + 0x624u, 0u);
     acquire_lock_and_set_object(game, self, 1u, 0u);
 
@@ -790,9 +790,9 @@ GT_FUNCTION(0x088DF790u, reset_race_state_and_entries, Void, (Game &game, Ptr<Ob
         if (!(signed_of(index) < count)) break;
         const Ptr<Object_088E7E94> entry = self->fC0 + offset;
         reset_and_release_owner(game, pointer_cast<Object_088E8184>(entry));
-        entry->f2D0 = 0u;
-        entry->f2D4 = 0u;
-        entry->f2B4 = 1u;
+        entry->timestamp_low = 0u;
+        entry->timestamp_high = 0u;
+        entry->pending_flag = 1u;
         reset_car_entry_state(game, entry);
         put(game, slot + 0x50u, 0u);
         put(game, slot + 0x54u, 0u);
@@ -807,7 +807,7 @@ GT_FUNCTION(0x088DF790u, reset_race_state_and_entries, Void, (Game &game, Ptr<Ob
 
     if (word(game, self + 0x14Cu) != 0u) clear_slots_2(game, word(game, self + 0x14Cu));
     stop_race_session_and_unlock(game, self, 0u, 0u);
-    const Ptr<Object_088DDA18_entry> buffer = self->f5E8.f28.f2C.f8.f0;
+    const Ptr<Object_088DDA18_entry> buffer = self->f5E8.channel.node.f8.f0;
     put(game, self + 0x638u, 0u);
     frame.close();
     gt_libc_memset(game, pointer_cast<u8>(buffer), 0u, 0x340u);
@@ -833,31 +833,31 @@ GT_FUNCTION(0x088DFF0Cu, update_race_frame, Void, (Game &game, Ptr<Object_08865F
     for (s32 index = 0; index < static_cast<s32>(func_088D9F80(game, self)); ++index) {
         const Ptr<Object_088E7E94> entry = self->fC0 + offset;
         alive += is_effective_flag_set(game, entry) != 0u ? 1u : 0u;
-        other_type += entry->f4 != 3u ? 1u : 0u;
-        flagged += entry->f30.f25 != 0u ? 1u : 0u;
+        other_type += entry->entry_type != 3u ? 1u : 0u;
+        flagged += entry->track_progress.f25 != 0u ? 1u : 0u;
         offset += 0x2F8u;
     }
     put16(game, word(game, self + 0x130u) + 4u, alive);
     put16(game, word(game, self + 0x130u) + 2u, other_type);
     put16(game, word(game, self + 0x130u) + 6u, flagged);
 
-    if (self->f5E8.f28.f2C.f4 == 0u) {
+    if (self->f5E8.channel.node.f4 == 0u) {
         put8(game, word(game, self + 0x130u) + 0x12u, 0u);
-    } else if (is_query_true_and_both_flagged(game, self->f5E8.f28.f2C.f4) == 0u) {
+    } else if (is_query_true_and_both_flagged(game, self->f5E8.channel.node.f4) == 0u) {
         put8(game, word(game, self + 0x130u) + 0x12u, 0u);
     } else {
         const Ptr<Object_088DC180> state = word(game, self + 0x130u);
-        const u32 value = get_record_halfword(game, self->f5E8.f28.f2C.f4, 0xFFFFFFFFu);
+        const u32 value = get_record_halfword(game, self->f5E8.channel.node.f4, 0xFFFFFFFFu);
         state->f12 = value;
     }
 
     {
         const Ptr<Object_088DC180> state = word(game, self + 0x130u);
-        const u32 stored_hi = state->f3C;
-        const u32 next_hi = state->f44;
-        if (next_hi < stored_hi || (next_hi == stored_hi && state->f40 < state->f38)) {
-            state->f40 = 0u;
-            state->f44 = 0u;
+        const u32 stored_hi = state->start_deadline_high;
+        const u32 next_hi = state->delayed_deadline_high;
+        if (next_hi < stored_hi || (next_hi == stored_hi && state->delayed_deadline_low < state->start_deadline_low)) {
+            state->delayed_deadline_low = 0u;
+            state->delayed_deadline_high = 0u;
         }
     }
 
@@ -882,7 +882,7 @@ GT_FUNCTION(0x088DFF0Cu, update_race_frame, Void, (Game &game, Ptr<Object_08865F
         if (is_busy(game, self) == 0u) self->f98 += duration;
     };
     const auto finish = [&](bool with_now) {
-        if (self->f5E8.f28.f2C.f4 == 0u) {
+        if (self->f5E8.channel.node.f4 == 0u) {
             finish_tail(with_now);
             return;
         }
@@ -927,18 +927,18 @@ GT_FUNCTION(0x088DFF0Cu, update_race_frame, Void, (Game &game, Ptr<Object_08865F
         const Ptr<Object_088DC180> state = word(game, self + 0x130u);
         put8(game, self + 0x1Cu, 0u);
         put8(game, self + 0x1Du, 0u);
-        state->f38 = 0u;
-        state->f3C = 0u;
+        state->start_deadline_low = 0u;
+        state->start_deadline_high = 0u;
         const Ptr<Object_088DC180> state_next = word(game, self + 0x130u);
-        state_next->f40 = 0u;
-        state_next->f44 = 0u;
+        state_next->delayed_deadline_low = 0u;
+        state_next->delayed_deadline_high = 0u;
         const Ptr<Object_088DC180> state_last = word(game, self + 0x130u);
-        put8(game, state_last + 0xFu, state_last->f13 == 0u ? 1u : 0u);
+        put8(game, state_last + 0xFu, state_last->finish_flag == 0u ? 1u : 0u);
         if (word(game, self + 0x134u) == 0u || u8_at(game, word(game, self + 0x130u) + 0x13u) != 0u) {
             after_reset();
             return;
         }
-        if (self->f5E8.f28.f2C.f4 != 0u && self->f5BB == 0u) {
+        if (self->f5E8.channel.node.f4 != 0u && self->f5BB == 0u) {
             resume();
             return;
         }
@@ -950,34 +950,34 @@ GT_FUNCTION(0x088DFF0Cu, update_race_frame, Void, (Game &game, Ptr<Object_08865F
     };
 
     if (func_088DAA84(game, self) != 0u) {
-        const Ptr<Object_088D2A74> watcher = pointer_cast<Object_088D2A74>(self->f5E8.f28.f10);
+        const Ptr<Object_088D2A74> watcher = pointer_cast<Object_088D2A74>(self->f5E8.channel.first_node);
         const u32 stamp = RaceParameter_start_type(game, self + 4u);
         if (is_kind_outside_set(game, watcher, stamp) != 0u) expire_slot_timers(game, self, second, now_lo(), now_hi());
         const Ptr<Object_088DC180> state = word(game, self + 0x130u);
-        const u32 done_lo = state->f40;
-        const u32 done_hi = state->f44;
+        const u32 done_lo = state->delayed_deadline_low;
+        const u32 done_hi = state->delayed_deadline_high;
         const bool has_mark = (done_lo | done_hi) != 0u;
         const bool mark_ahead = now_hi() < done_hi || (now_hi() == done_hi && now_lo() < done_lo);
         if ((has_mark && !mark_ahead) || self->f5B9 != 0u) {
             reset();
             return;
         }
-        if (static_cast<s32>(func_088DA168(game, self)) < static_cast<s32>(state->f0[0u].f8)) {
+        if (static_cast<s32>(func_088DA168(game, self)) < static_cast<s32>(state->state_records[0u].f8)) {
             reset();
             return;
         }
-        u32 current_lo = state->f0[0u].f4;
+        u32 current_lo = state->state_records[0u].f4;
         u32 current_hi = 0u;
         if (current_lo != 0u) {
-            current_hi = state->f0[0u].f6;
+            current_hi = state->state_records[0u].f6;
         } else {
             if (RaceParameter_race_type(game, self + 4u) == 0u) {
                 reset();
                 return;
             }
             const Ptr<Object_088DC180> reloaded = word(game, self + 0x130u);
-            current_lo = reloaded->f0[0u].f4;
-            current_hi = reloaded->f0[0u].f6;
+            current_lo = reloaded->state_records[0u].f4;
+            current_hi = reloaded->state_records[0u].f6;
         }
         if (current_hi < current_lo || current_hi == 0u) {
             finish(false);
@@ -987,12 +987,12 @@ GT_FUNCTION(0x088DFF0Cu, update_race_frame, Void, (Game &game, Ptr<Object_08865F
             reset();
             return;
         }
-        if (self->f5E8.f28.f2C.f4 == 0u) {
+        if (self->f5E8.channel.node.f4 == 0u) {
             finish_tail(false);
             return;
         }
-        if (is_match_id_confirmed_2(game, self->f5E8.f28.f2C.f4) != 0u) {
-            schedule_delayed_deadline(game, self, self->f5E8.f28.f2C.f8.f4, 1u, 0xFFFFFFFFu);
+        if (is_match_id_confirmed_2(game, self->f5E8.channel.node.f4) != 0u) {
+            schedule_delayed_deadline(game, self, self->f5E8.channel.node.f8.f4, 1u, 0xFFFFFFFFu);
         }
         finish(false);
         return;
@@ -1003,8 +1003,8 @@ GT_FUNCTION(0x088DFF0Cu, update_race_frame, Void, (Game &game, Ptr<Object_08865F
         return;
     }
     const Ptr<Object_088DC180> start_state = word(game, self + 0x130u);
-    const u32 mark_lo = start_state->f38;
-    const u32 mark_hi = start_state->f3C;
+    const u32 mark_lo = start_state->start_deadline_low;
+    const u32 mark_hi = start_state->start_deadline_high;
 
     const auto start_run = [&]() {
         if (mark_lo == 0u && mark_hi == 0u) {
@@ -1025,11 +1025,11 @@ GT_FUNCTION(0x088DFF0Cu, update_race_frame, Void, (Game &game, Ptr<Object_08865F
         put8(game, self + 0x1Cu, 1u);
         self->f88 = mark_lo;
         self->f8C = mark_hi;
-        state->f30 = 0u;
-        state->f34 = 0u;
+        state->timeout_deadline_low = 0u;
+        state->timeout_deadline_high = 0u;
         const Ptr<Object_0888B208> listener = word(game, self + 0x134u);
         if (listener != 0u) call_slot(game, listener, 0x48u, {listener, self + 4u, mark_lo, mark_hi});
-        const Ptr<Object_088D2A74> watcher = pointer_cast<Object_088D2A74>(self->f5E8.f28.f10);
+        const Ptr<Object_088D2A74> watcher = pointer_cast<Object_088D2A74>(self->f5E8.channel.first_node);
         const u32 stamp = RaceParameter_start_type(game, self + 4u);
         if (is_kind_outside_set(game, watcher, stamp) != 0u) expire_slot_timers(game, self, second, now_lo(), now_hi());
         if (func_088D5D34(game, address_of(self->f4[0u])) == 0xFFFFFFFFu) {
@@ -1044,7 +1044,7 @@ GT_FUNCTION(0x088DFF0Cu, update_race_frame, Void, (Game &game, Ptr<Object_08865F
         finish(true);
     };
 
-    if (self->f5E8.f28.f2C.f4 == 0u) {
+    if (self->f5E8.channel.node.f4 == 0u) {
         start_run();
         return;
     }
@@ -1052,16 +1052,16 @@ GT_FUNCTION(0x088DFF0Cu, update_race_frame, Void, (Game &game, Ptr<Object_08865F
         finish(false);
         return;
     }
-    if (start_state->f0[0u].fA < 2u) {
+    if (start_state->state_records[0u].fA < 2u) {
         start_run();
         return;
     }
-    if (is_match_confirmed(game, self->f5E8.f28.f2C.f4) == 0u) {
+    if (is_match_confirmed(game, self->f5E8.channel.node.f4) == 0u) {
         finish(false);
         return;
     }
     const u32 step = RaceParameter_time_to_start(game, self + 4u);
-    const u32 advance = do_entries_match_first(game, self->f5E8.f28.f2C.f4, 1u);
+    const u32 advance = do_entries_match_first(game, self->f5E8.channel.node.f4, 1u);
     const u32 delta = mark_lo - step;
     const u32 target_hi = mark_hi - (mark_lo < delta ? 1u : 0u);
     compared_high = advance != 0u ? target_hi : mark_hi;
@@ -1070,8 +1070,8 @@ GT_FUNCTION(0x088DFF0Cu, update_race_frame, Void, (Game &game, Ptr<Object_08865F
             const Ptr<Object_088DC180> state = word(game, self + 0x130u);
             const u32 new_lo = now_lo() + step;
             const u32 new_hi = now_hi() + (new_lo < now_lo() ? 1u : 0u);
-            state->f38 = new_lo;
-            state->f3C = new_hi;
+            state->start_deadline_low = new_lo;
+            state->start_deadline_high = new_hi;
             if (RaceParameter_start_type(game, self + 4u) != 2u) clear_flag_bits_from(game, self, 1u);
         }
         put16(game, word(game, self + 0x130u) + 0xAu, 1u);

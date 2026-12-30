@@ -51,7 +51,7 @@ GT_FUNCTION(0x089C19DCu, mMoveActor_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x089C1A1C on the object (a0) with its field at +0x90 and the float at +0xA0.
 GT_FUNCTION(0x089C1AD4u, func_089C1AD4, Void, (Game &game, Ptr<mMoveActor> object)) {
-    set_box_and_reset_state(game, object, address_of(object->f90), object->fA0);
+    set_box_and_reset_state(game, object, address_of(object->scaled_box), object->factor);
 }
 
 // Asks 0x08C00754 for its record; when the record's word at +0x14 is zero, jumps to 0x08A10154 with the object (a0).

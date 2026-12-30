@@ -20,22 +20,22 @@ using namespace structured;
 // Takes the object pointer self; returns the value the last helper leaves in v0.
 GT_FUNCTION(0x08861FD0u, commit_session_entries, Word, (Game &game, Ptr<Object_0885E41C> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0885DDD8> owner = self->f0;
+    const Ptr<Object_0885DDD8> owner = self->owner;
     u32 carried = 0u;
     if (owner->f3FDB != 0u) {
         carried = owner->f3FD9;
-        start_session(game, self, address_of(owner->f5AC->f4[0u]), owner->f3FD8, carried, owner->f3FDA, 1u);
+        start_session(game, self, address_of(owner->race_parameters->f4[0u]), owner->f3FD8, carried, owner->f3FDA, 1u);
     }
-    for (u32 i = 0u; i < 8u; ++i) owner->f3E98[i].f0 = 0xFFu;
-    const u32 side = owner->f3E78 ^ 1u;
-    const Ptr<Object_08865F04_2> settings = owner->f5AC;
-    owner->f3E78 = side;
+    for (u32 i = 0u; i < 8u; ++i) owner->slot_tables[i].f0 = 0xFFu;
+    const u32 side = owner->bank ^ 1u;
+    const Ptr<Object_08865F04_2> settings = owner->race_parameters;
+    owner->bank = side;
     const Ptr<Object_0889365C> base = owner + side * 7224u + 0x600u;
     const Ptr<Object_0888A9B8> block = address_of(base->f8);
     call_address(game, 0x0888AB4Cu, {block, u8_at(game, settings + 0x27u) ^ 1u, settings});
-    owner->f5B8->f34 = block;
+    owner->table->f34 = block;
     for (u32 i = 0u; i < 4u; ++i) {
-        const Ptr<Object_0885F938_entry> record = address_of(owner->f4120[i]);
+        const Ptr<Object_0885F938_entry> record = address_of(owner->entries[i]);
         const Ptr<Object_08861FD0_target> target = base + 0x1578u + i * 0x1B0u;
         if (record->f17 == 0u) continue;
         u32 key_low = 0xFFFFFFFFu;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08861FD0u, commit_session_entries, Word, (Game &game, Ptr<Object_0
         object->f8 = i;
     }
     const u32 value = func_0885E4B8(game, self);
-    block->f1C32 = value;
+    block->entry_count = value;
     return value;
 }
 

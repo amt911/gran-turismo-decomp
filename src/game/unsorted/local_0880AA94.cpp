@@ -42,10 +42,10 @@ GT_FUNCTION(0x0880AA94u, clear_flag_and_slots, Void, (Game &game, Ptr<Object_088
 
 // Calls the hook at self + 0x34 (if set) with (second, third, *(self + 0x38)); v0 is self either way.
 GT_FUNCTION(0x088A1538u, Class_08CC2800_invoke_hook_if_set, Word, (Game &game, Ptr<Object_08891080_2> self, u32 second, u32 third)) {
-    const u32 hook = self->f34;
+    const u32 hook = self->hook;
     if (hook == 0u) return self;
     low_word_before(game, self);
-    return call_address(game, hook, {second, third, self->f38}).v0;
+    return call_address(game, hook, {second, third, self->hook_context}).v0;
 }
 
 // Clears three words at +0x7C and three words at +0x8C.
@@ -79,18 +79,18 @@ GT_FUNCTION(0x089772F4u, get_projection_area, Void, (Game &game, Ptr<Object_0897
 
 // Picks one of two vectors (and its factor) by the flag at +0xC8 and applies it.
 GT_FUNCTION(0x089C1A88u, mMoveActor_apply_opposite_state_box, Word, (Game &game, Ptr<mMoveActor> self)) {
-    if (self->fC8 == 0u) {
-        return set_box_and_reset_state(game, self, address_of(self->f80), 1.0f);
+    if (self->use_offset == 0u) {
+        return set_box_and_reset_state(game, self, address_of(self->base_box), 1.0f);
     }
-    return set_box_and_reset_state(game, self, address_of(self->f90), self->fA0);
+    return set_box_and_reset_state(game, self, address_of(self->scaled_box), self->factor);
 }
 
 // Picks one of two vectors (and its factor) by the flag at +0xC8 and applies it.
 GT_FUNCTION(0x089C1AB0u, mMoveActor_apply_state_box, Word, (Game &game, Ptr<mMoveActor> self)) {
-    if (self->fC8 == 0u) {
-        return set_box_and_reset_state(game, self, address_of(self->f90), self->fA0);
+    if (self->use_offset == 0u) {
+        return set_box_and_reset_state(game, self, address_of(self->scaled_box), self->factor);
     }
-    return set_box_and_reset_state(game, self, address_of(self->f80), 1.0f);
+    return set_box_and_reset_state(game, self, address_of(self->base_box), 1.0f);
 }
 
 // Calls the virtual slot +0x44 of the object at *(a0), with (that object, a0); answers 0 when a0 or *(a0) is null.

@@ -76,13 +76,13 @@ GT_FUNCTION(0x08AAE700u, Class_08CD55E8_wrap_in_new_object, Word, (Game &game, P
         func_08AAE20C(game, &copy, address_of(local_4));
         const Ptr<Object_08AB7190> node = allocate_memory(game, 0x14u, 4u);
         Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(node));
-        node->f0 = methods_08CD5E30;
+        node->method_table = methods_08CD5E30;
         func_08AAE214(game, address_of(node->fC), &copy);
         put8(game, node + 0x10u, 0u);
         local_0.f0 = node;
         gt_core_holder_copy_2(game, &temporary, &local_0);
-        if (object != address_of(temporary)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(object), temporary.f0);
-        gt_core_holder_destroy(game, &temporary.f0);
+        if (object != address_of(temporary)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(object), temporary.core_holder);
+        gt_core_holder_destroy(game, &temporary.core_holder);
         gt_core_holder_destroy(game, &copy);
     }
     return object;

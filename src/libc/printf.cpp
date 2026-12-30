@@ -68,8 +68,8 @@ GT_FUNCTION(0x08B3749Cu, gt_libc_bounded_sink_init, Void, (Game &game, Ptr<Objec
 // string_sink_write(sink, data, length) -> length: appends without a bound.
 GT_FUNCTION(0x08B373A8u, gt_libc_string_sink_write, Word, (Game &game, Ptr<Object_08B372D4> sink, Ptr<u8> data, u32 length)) {
     GT_FRAME(0x10u);
-    gt_libc_memcpy(game, sink->f20, data, length);
-    sink->f20 = sink->f20 + length;
+    gt_libc_memcpy(game, sink->buffer, data, length);
+    sink->buffer = sink->buffer + length;
     return length;
 }
 
@@ -77,19 +77,19 @@ GT_FUNCTION(0x08B373A8u, gt_libc_string_sink_write, Word, (Game &game, Ptr<Objec
 // returns -1 (also with no room at all).
 GT_FUNCTION(0x08B37540u, gt_libc_bounded_sink_write, Word, (Game &game, Ptr<Object_08B3744C> sink, Ptr<u8> data, u32 length_word)) {
     const s32 length = static_cast<s32>(length_word);
-    const s32 room = static_cast<s32>(sink->f24);
+    const s32 room = static_cast<s32>(sink->capacity);
     GT_FRAME(0x10u);
     if (length < room) {
-        gt_libc_memcpy(game, sink->f20, data, length_word);
-        sink->f20 = sink->f20 + length_word;
-        sink->f24 -= length_word;
+        gt_libc_memcpy(game, sink->buffer, data, length_word);
+        sink->buffer = sink->buffer + length_word;
+        sink->capacity -= length_word;
         return length_word;
     }
     if (room != 0) {
-        gt_libc_memcpy(game, sink->f20, data, static_cast<u32>(room));
-        const u32 left = sink->f24;
-        sink->f24 = 0u;
-        sink->f20 = sink->f20 + left;
+        gt_libc_memcpy(game, sink->buffer, data, static_cast<u32>(room));
+        const u32 left = sink->capacity;
+        sink->capacity = 0u;
+        sink->buffer = sink->buffer + left;
     }
     return 0xFFFFFFFFu;
 }

@@ -25,7 +25,7 @@ GT_FUNCTION(0x08A695F0u, hSymbol_enlist_at_start, Word, (Game &game)) {
 
 // Loads the field at +0x14 of the object, then the word at +4 of that field, and forwards it to 0x08B77BF4.
 GT_FUNCTION(0x08A695FCu, hSymbol_to_double, DoubleWord, (Game &game, Ptr<hSymbol> self)) {
-    const Ptr<Object_08A695FC_field> field = self->f14;
+    const Ptr<Object_08A695FC_field> field = self->symbol_value;
     const Ptr<Object_08838DA8_1> inner = field->f4;
     return func_08B77BF4(game, pointer_cast<u8>(inner));
 }
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08A695FCu, hSymbol_to_double, DoubleWord, (Game &game, Ptr<hSymbol
 GT_FUNCTION(0x08A69654u, set_interned_name, Void, (Game &game, Ptr<Object_08A69654> self, u32 key)) {
     GT_FRAME(0x10u);
     const u32 value = find_or_create_name_entry(game, &g_08CFF060, key);
-    self->f0 = value;
+    self->name = value;
     if (value != 0u) { frame.close(); increment_reference_count(game, value); }
 }
 
@@ -68,8 +68,8 @@ GT_FUNCTION(0x08A69D84u, hSymbol_converted, Word, (Game &game, Ptr<hSymbol> resu
     call_pointer(game, method, {address_of(value), object});
     const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
-    block->f0 = pointer_cast<u8>(methods_08CB6B88);
-    Symbol_copy(game, address_of(block->f14), &value);
+    block->method_table = pointer_cast<u8>(methods_08CB6B88);
+    Symbol_copy(game, address_of(block->symbol_value), &value);
     local_0 = block;
     Holder_copy(game, &temporary, address_of(local_0));
     Holder_copy_3(game, result, &temporary);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A6B154u, hStringStream_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A6C004u, hString_to_bool, Word, (Game &game, Ptr<hString> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08838DA8_1> object = self->f14;
+    const Ptr<Object_08838DA8_1> object = self->string_data;
     local_0 = 0u;
     return parse_prefixed_number(game, object, &local_0);
 }
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A6C004u, hString_to_bool, Word, (Game &game, Ptr<hString> self))
 GT_FUNCTION(0x08A6C110u, hString_to_uint32, Word, (Game &game, Ptr<hString> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08838DA8_1> object = self->f14;
+    const Ptr<Object_08838DA8_1> object = self->string_data;
     local_0 = 0u;
     return parse_unsigned_with_radix(game, object, &local_0);
 }

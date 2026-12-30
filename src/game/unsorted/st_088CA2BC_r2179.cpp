@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B036F8u, find_nearest_segment_pair, Word,
             local_24[5] = static_cast<u32>(sums >> 32);
             put(game, frame.at(0x90u), static_cast<u32>(sums));
             put(game, frame.at(0x94u), static_cast<u32>(sums >> 32));
-            subtract_vectors(game, &first_vec.f0.f0, static_cast<u32>(sums), static_cast<u32>(sums >> 32));
+            subtract_vectors(game, &first_vec.f0.x, static_cast<u32>(sums), static_cast<u32>(sums >> 32));
             compute_closest_segment_parameters(game, point_a, &first_vec, source_a, address_of(source_b->f0), &local_4, frame.at(0x08u));
             const u64 part_a = func_08C45EA8(game, address_of(first_vec), local_4);
             local_24[0] = static_cast<u32>(part_a);
@@ -146,14 +146,14 @@ GT_FUNCTION(0x08B036F8u, find_nearest_segment_pair, Word,
             put(game, frame.at(0x10u), static_cast<u32>(joined >> 32));
             put(game, frame.at(0x90u), static_cast<u32>(joined));
             put(game, frame.at(0x94u), static_cast<u32>(joined >> 32));
-            subtract_vectors(game, &measured.f0, static_cast<u32>(joined), static_cast<u32>(joined >> 32));
+            subtract_vectors(game, &measured.x, static_cast<u32>(joined), static_cast<u32>(joined >> 32));
             const float near = func_08BBBEC4(game, word(game, frame.at(0xA4u)), &measured);
             if (!(near <= 0.0f)) {
                 const float candidate = func_08BBBEC4(game, &measured, &measured);
                 if (candidate < best) {
-                    local_3C[0] = bits(measured.f0);
-                    local_3C[1] = bits(measured.f4);
-                    local_3C[2] = bits(measured.f8);
+                    local_3C[0] = bits(measured.x);
+                    local_3C[1] = bits(measured.y);
+                    local_3C[2] = bits(measured.z);
                     best = candidate;
                     best_other = float_at(game, frame.at(0x08u));
                     put(game, frame.at(0xA0u), index);

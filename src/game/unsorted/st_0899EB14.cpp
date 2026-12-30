@@ -177,12 +177,12 @@ GT_FUNCTION(0x0899F3D4u, mScaleBar_step_factor, Word, (Game &game, u32 out, u32,
 GT_FUNCTION(0x0899FED4u, mScaleBar_key_pressed, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> context, Ptr<Object_0899FED4_2> event)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
-    const bool active = self->f154 != 0u;
+    const bool active = self->main_bar != 0u;
     const u32 key = event->f28;
     if (active && key == 0xFF0Du) {
-        const u32 flags = self->f13C;
+        const u32 flags = self->flags;
         if ((flags & 8u) != 0u) {
-            self->f13C = flags & ~0x10u;
+            self->flags = flags & ~0x10u;
             finish_scalebar_edit(game, pointer_cast<Object_0899D06C>(self), context);
         } else {
             begin_scalebar_edit(game, self, context);
@@ -190,24 +190,24 @@ GT_FUNCTION(0x0899FED4u, mScaleBar_key_pressed, Word, (Game &game, Ptr<mScaleBar
         return 1u;
     }
     if (active && key == 0xFF1Bu) {
-        const u32 flags = self->f13C;
+        const u32 flags = self->flags;
         if ((flags & 8u) != 0u) {
-            self->f13C = flags | 0x10u;
+            self->flags = flags | 0x10u;
             finish_scalebar_edit(game, pointer_cast<Object_0899D06C>(self), context);
             return 1u;
         }
     }
     if (is_left_or_up_key(game, self, key) != 0u || is_right_or_down_key(game, self, key) != 0u) {
         if (event->f3C == 0u) {
-            clamp_scalebar_value_set_flag(game, pointer_cast<Object_0899D06C>(self), self->f120);
+            clamp_scalebar_value_set_flag(game, pointer_cast<Object_0899D06C>(self), self->position);
         }
     }
     const u32 handled = mWidget_key_pressed(game, pointer_cast<mWidget>(self), context, event);
     if (handled != 0u) {
         return handled;
     }
-    u32 flags = self->f13C;
-    if ((flags & 8u) == 0u && self->f154 != 0u) {
+    u32 flags = self->flags;
+    if ((flags & 8u) == 0u && self->main_bar != 0u) {
         return 0u;
     }
     const float upper = func_0899D064(game, pointer_cast<Object_0899D064>(self));
@@ -223,13 +223,13 @@ GT_FUNCTION(0x0899FED4u, mScaleBar_key_pressed, Word, (Game &game, Ptr<mScaleBar
     const float ratio = span / length;
     u32 moved = 0u;
     if (is_left_or_up_key(game, self, key) != 0u) {
-        const float step = psp_mul(ratio, self->f138);
-        moved = decrease_value_snapped(game, pointer_cast<Object_0899D214>(self), self->f134 + step);
-        flags = self->f13C;
+        const float step = psp_mul(ratio, self->step_scale);
+        moved = decrease_value_snapped(game, pointer_cast<Object_0899D214>(self), self->base_step + step);
+        flags = self->flags;
     } else if (is_right_or_down_key(game, self, key) != 0u) {
-        const float step = psp_mul(ratio, self->f138);
-        moved = increase_value_snapped(game, pointer_cast<Object_0899D174>(self), self->f134 + step);
-        flags = self->f13C;
+        const float step = psp_mul(ratio, self->step_scale);
+        moved = increase_value_snapped(game, pointer_cast<Object_0899D174>(self), self->base_step + step);
+        flags = self->flags;
     }
     if (moved == 0u) {
         return bit_field(flags, 3u, 1u);

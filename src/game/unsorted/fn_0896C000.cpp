@@ -107,28 +107,28 @@ GT_FUNCTION(0x0896E9F4u, mWidget_copy_from, Void, (Game &game, Ptr<Object_08808D
     }
     const Ptr<Object_0896D850_children> list = address_of(self->f84);
     func_089B8BA0(game, pointer_cast<Object_089B8804>(list));
-    Ptr<Object_0896E9F4_node> node = other->f90;
+    Ptr<Object_0896E9F4_node> node = other->node;
     const Ptr<Object_08808D54> extra = list->fC;
     while (node != 0u) {
         clone_object(game, pointer_cast<Object_08A77444>(&local_0), pointer_cast<Object_08A77444_1>(node));
         mActor_holder_from_2(game, address_of(local_4), &local_0);
-        gt_core_holder_destroy(game, &local_0.f0);
+        gt_core_holder_destroy(game, &local_0.holder);
         insert_child_before(game, pointer_cast<Object_089B8804>(list), local_4, extra);
         gt_core_holder_destroy(game, &local_4);
         node = node->f54;
     }
     for (u32 offset = 0xA4u; offset <= 0xC8u; offset += 4u) put(game, self + offset, word(game, other + offset));
     String_assign(game, address_of(self->fCC), address_of(other->fCC));
-    u32 flags = insert(self->fE0, other->fE0, 0u, 4u);
+    u32 flags = insert(self->fE0, other->flags, 0u, 4u);
     self->fE0 = flags;
     static constexpr unsigned kFields[][2] = {{4u, 4u}, {8u, 4u}, {12u, 1u}, {13u, 1u}, {14u, 1u}};
     for (const auto &field : kFields) {
-        flags = insert(flags, extract(other->fE0, field[0], field[1]), field[0], field[1]);
+        flags = insert(flags, extract(other->flags, field[0], field[1]), field[0], field[1]);
         self->fE0 = flags;
     }
     flags = insert(flags, u16_at(game, other + 0xE2u), 16u, 1u);
     self->fE0 = flags;
-    flags = insert(flags, extract(other->fE0, 17u, 1u), 17u, 1u);
+    flags = insert(flags, extract(other->flags, 17u, 1u), 17u, 1u);
     self->fE0 = flags;
     if ((flags & 0x20000u) != 0u) {
         const Ptr<Object_0896E9F4_current> source = other->fD0;
@@ -159,12 +159,12 @@ GT_FUNCTION(0x0896E9F4u, mWidget_copy_from, Void, (Game &game, Ptr<Object_08808D
                 target->f14 = c;
                 target->f18 = d;
             }
-            bits(target->f20) = current->f20;
+            bits(target->timer) = current->f20;
             if (target + 0x24u != current + 0x24u) gt_core_holder_reset(game, target + 0x24u, current->f24);
-            u32 tail = insert(target->f28, current->f28, 0u, 1u);
-            target->f28 = tail;
+            u32 tail = insert(target->flags, current->f28, 0u, 1u);
+            target->flags = tail;
             tail = insert(tail, extract(current->f28, 1u, 1u), 1u, 1u);
-            target->f28 = tail;
+            target->flags = tail;
             flags = self->fE0;
         }
     }
@@ -177,7 +177,7 @@ GT_FUNCTION(0x0896E9F4u, mWidget_copy_from, Void, (Game &game, Ptr<Object_08808D
     u32 second = self->fE4;
     static constexpr unsigned kMoreFields[][2] = {{18u, 1u}, {19u, 1u}, {20u, 1u}};
     for (const auto &field : kMoreFields) {
-        flags = insert(flags, extract(other->fE0, field[0], field[1]), field[0], field[1]);
+        flags = insert(flags, extract(other->flags, field[0], field[1]), field[0], field[1]);
         self->fE0 = flags;
     }
     second = insert(second, other->fE4, 0u, 1u);
@@ -186,18 +186,18 @@ GT_FUNCTION(0x0896E9F4u, mWidget_copy_from, Void, (Game &game, Ptr<Object_08808D
     second |= 4u;
     second = insert(second, 0u, 3u, 2u);
     self->fE4 = second;
-    flags = insert(flags, extract(other->fE0, 21u, 2u), 21u, 2u);
+    flags = insert(flags, extract(other->flags, 21u, 2u), 21u, 2u);
     self->fE0 = flags;
-    flags = insert(flags, extract(other->fE0, 23u, 1u), 23u, 1u);
+    flags = insert(flags, extract(other->flags, 23u, 1u), 23u, 1u);
     self->fE0 = flags;
     flags = insert(flags, u8_at(game, other + 0xE3u), 24u, 1u);
     self->fE0 = flags;
-    flags = insert(flags, extract(other->fE0, 25u, 1u), 25u, 1u);
+    flags = insert(flags, extract(other->flags, 25u, 1u), 25u, 1u);
     self->fE0 = flags;
     sync_transform_block(game, self);
     const Ptr<Object_0896E9F4_target_block> target_block = pointer_cast<Object_0896E9F4_target_block>(self->f80);
     if (target_block == 0u) return;
-    const Ptr<Object_0896E9F4_source_block> source_block = other->f80;
+    const Ptr<Object_0896E9F4_source_block> source_block = other->source_block;
     if (source_block == 0u) return;
     for (u32 offset = 0u; offset < 0x30u; offset += 4u) put(game, target_block + offset, word(game, source_block + offset));
     const u32 last = source_block->f30;
@@ -208,7 +208,7 @@ GT_FUNCTION(0x0896E9F4u, mWidget_copy_from, Void, (Game &game, Ptr<Object_08808D
 // and returns what slot 0x3C of the child it gives back answers. Returns 1 otherwise; bit 27 is cleared when no object could be built.
 GT_FUNCTION(0x0896F7C4u, mWidget_call_named_method_with_two_values, Word, (Game &game, Ptr<mWidget> self, u32 item, u32 value)) {
     GT_FRAME(0x50u);
-    if ((self->f60 & 4u) == 0u || (self->fE0 & 0x08000000u) == 0u) return 1u;
+    if ((self->event_flags & 4u) == 0u || (self->fE0 & 0x08000000u) == 0u) return 1u;
     GT_LOCAL(u32, item_slot, 8u);
     GT_LOCAL(u32, item_holder, 0xCu);
     GT_LOCAL(Object_08A69B3C, name, 0x10u);

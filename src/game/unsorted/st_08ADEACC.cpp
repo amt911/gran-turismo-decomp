@@ -105,37 +105,37 @@ GT_FUNCTION(0x08AE70C0u, create_voice_group, Word, (Game &game, Ptr<Object_08AE7
                 clear_entry_flag(game, static_cast<u32>(reloaded));
             }
         }
-        const Ptr<Object_08AE740C> previous = node->f0;
+        const Ptr<Object_08AE740C> previous = node->next;
         if (previous != node) {
-            previous->f4 = node->f4;
-            const Ptr<Object_08AE740C> next = node->f4;
-            node->f4 = node;
-            next->f0 = previous;
-            node->f0 = node;
+            previous->previous = node->previous;
+            const Ptr<Object_08AE740C> next = node->previous;
+            node->previous = node;
+            next->next = previous;
+            node->next = node;
         }
         const Ptr<Object_08AE740C> head = g_08D409A4;
-        node->f4 = pointer_cast<Object_08AE740C>(&g_08D409A4);
-        head->f4 = node;
-        const Ptr<Object_08AE740C> back = node->f4;
-        node->f0 = head;
-        back->f0 = node;
+        node->previous = pointer_cast<Object_08AE740C>(&g_08D409A4);
+        head->previous = node;
+        const Ptr<Object_08AE740C> back = node->previous;
+        node->next = head;
+        back->next = node;
         return 0u;
     }
     const u32 first_slot = local_0;
-    node->f10 = owner;
+    node->owner = owner;
     node->f8 = first_slot;
-    const Ptr<Object_08AE6DCC> link = address_of(node->f14);
+    const Ptr<Object_08AE6DCC> link = address_of(node->fade_node);
     link->fC = 0u;
-    link->f4 = link;
+    link->next = link;
     link->f8 = minus_one;
     put(game, node + 0x14u, link);
     node->f53 = 0xCu;
     node->f4C = 0x1000u;
     put8(game, node + 0x36u, static_cast<u32>(count));
-    node->f14.f10 = 0u;
+    node->fade_node.f10 = 0u;
     put(game, node + 0x28u, 0u);
     put(game, node + 0x2Cu, 0u);
-    node->f14.f1C = 0.0f;
+    node->fade_node.current_value = 0.0f;
     const u32 second_slot = local_4;
     node->f52 = 0xCu;
     put16(game, node + 0x34u, second_slot);
@@ -148,30 +148,30 @@ GT_FUNCTION(0x08AE70C0u, create_voice_group, Word, (Game &game, Ptr<Object_08AE7
     node->f42 = 0u;
     node->f50 = 0u;
     node->f51 = 0u;
-    reset_header_and_entries(game, address_of(node->f5C));
-    node->f5C.f0 = minus_one;
+    reset_header_and_entries(game, address_of(node->header_and_entries));
+    node->header_and_entries.f0 = minus_one;
     const u32 reloaded_second = local_4;
     node->fA8 = 0u;
     node->fAC = 0u;
     node->fB0 = 0u;
     node->fB4 = 0u;
     try_add_record_reference(game, reloaded_second);
-    const Ptr<Object_08AE740C> current = node->f0;
+    const Ptr<Object_08AE740C> current = node->next;
     if (current != node) {
-        current->f4 = node->f4;
-        const Ptr<Object_08AE740C> next = node->f4;
-        node->f4 = node;
-        next->f0 = current;
-        node->f0 = node;
+        current->previous = node->previous;
+        const Ptr<Object_08AE740C> next = node->previous;
+        node->previous = node;
+        next->next = current;
+        node->next = node;
     }
-    const Ptr<Object_08AE740C> head = owner->f18.f0;
-    node->f4 = address_of(owner->f18);
-    head->f4 = node;
+    const Ptr<Object_08AE740C> head = owner->f18.next;
+    node->previous = address_of(owner->f18);
+    head->previous = node;
     const u32 flags = owner->fC;
-    const Ptr<Object_08AE740C> back = node->f4;
-    node->f0 = head;
+    const Ptr<Object_08AE740C> back = node->previous;
+    node->next = head;
     owner->fC = flags | 0x2u;
-    back->f0 = node;
+    back->next = node;
     return node;
 }
 
@@ -227,10 +227,10 @@ GT_FUNCTION(0x08AE7618u, create_voice_group_from_record, Word,
     put(game, frame.at(0x24u), record->f10);
     put(game, frame.at(0x28u), record->f14);
     put(game, frame.at(0x30u), record->f1C);
-    const u32 loop_value = record->f20;
+    const u32 loop_value = record->ceiling;
     put(game, frame.at(0x34u), loop_value);
-    put(game, frame.at(0x38u), record->f24);
-    const u32 field_28 = record->f28;
+    put(game, frame.at(0x38u), record->base);
+    const u32 field_28 = record->limit;
     put(game, frame.at(0x40u), 0u);
     put(game, frame.at(0x3Cu), field_28);
     const u32 looked_up = word(game, frame.at(0x60u));
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08AE7618u, create_voice_group_from_record, Word,
     }
     result->f48 = record->f18;
     result->f4A = record->f1A;
-    const s32 samples = signed_of(record->fC << 12);
+    const s32 samples = signed_of(record->slot_value << 12);
     result->f4C = static_cast<u32>(samples / 44100);
     if ((record->f0 & 4u) != 0u) {
         const u32 converted = get_row_cells(game, kind, word(game, frame.at(0x6Cu)), result + 0x30u);

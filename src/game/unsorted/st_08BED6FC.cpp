@@ -71,13 +71,13 @@ using namespace st_08BED6FC;
 GT_FUNCTION(0x08BED6FCu, insert_vector_element, Word, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_08BED390_1> position, Ptr<Object_08BE5A78_1> element)) {
     GT_FRAME(0x10u);
     // The position as a byte offset (index * 0x30), kept because the storage may move.
-    const u32 offset = (position - vector->f0) & ~0xFu;
-    const Ptr<Object_0897434C> end = pointer_cast<Object_0897434C>(vector->f4);
-    const Ptr<Object_0897434C> capacity = vector->f8;
+    const u32 offset = (position - vector->begin) & ~0xFu;
+    const Ptr<Object_0897434C> end = pointer_cast<Object_0897434C>(vector->end);
+    const Ptr<Object_0897434C> capacity = vector->capacity;
     if (end == capacity || position != end) {
         insert_30byte_element_at_position(game, vector, position, pointer_cast<Object_08BED390_2>(element));
     } else if (end == 0u) {
-        vector->f4 = 0x30u;
+        vector->end = 0x30u;
     } else {
         const u32 field_04 = element->f4;
         const u32 field_0C = bits(element->fC);
@@ -86,18 +86,18 @@ GT_FUNCTION(0x08BED6FCu, insert_vector_element, Word, (Game &game, Ptr<Object_08
         const u32 field_14 = bits(element->f14);
         const u32 field_18 = bits(element->f18);
         const u32 field_1C = bits(element->f1C);
-        end->f0[0u].f4 = field_04;
-        end->f0[0u].f8 = field_08;
-        bits(end->f0[0u].fC) = field_0C;
-        bits(end->f0[0u].f10) = field_10;
-        bits(end->f0[0u].f14) = field_14;
-        bits(end->f0[0u].f18) = field_18;
-        bits(end->f0[0u].f1C) = field_1C;
-        end->f0[0u].f0 = methods_08CCDE00;  // vtable
+        end->elements[0u].f4 = field_04;
+        end->elements[0u].f8 = field_08;
+        bits(end->elements[0u].fC) = field_0C;
+        bits(end->elements[0u].f10) = field_10;
+        bits(end->elements[0u].f14) = field_14;
+        bits(end->elements[0u].f18) = field_18;
+        bits(end->elements[0u].f1C) = field_1C;
+        end->elements[0u].f0 = methods_08CCDE00;  // vtable
         for (u32 field = 0x20u; field < 0x30u; field += 4u) put(game, end + field, word(game, element + field));
-        vector->f4 = vector->f4 + 0x30u;
+        vector->end = vector->end + 0x30u;
     }
-    return vector->f0 + offset;
+    return vector->begin + offset;
 }
 
 // Makes a 0x18-byte object (vtable 0x08CCE118, +0x14 = the fifth argument), wraps it in a counted pointer and hands that to
@@ -109,14 +109,14 @@ GT_FUNCTION(0x08BEEB08u, register_function_member, Void, (Game &game, Ptr<Object
     GT_LOCAL(Object_08A69B3C, record, 8u);
     Symbol_from_text(game, &record, text);
     const Ptr<Object_08BEEA94> object = allocate_memory(game, 0x18u, 4u);
-    Class_08CD4730_construct(game, address_of(object->f0), address_of(record));
-    object->f0 = methods_08CCE118;
-    object->f14 = value;
+    Class_08CD4730_construct(game, address_of(object->method_table), address_of(record));
+    object->method_table = methods_08CCE118;
+    object->callback = value;
     Symbol_release(game, &record.f0);
     local_0 = object;
-    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, owner, &local_4);
-    gt_core_holder_destroy(game, &local_4.f0);
+    gt_core_holder_destroy(game, &local_4.value_holder);
 }
 
 // Stores in *out what 0x08BEEC3C answers for the other three arguments, and returns it.
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08BF0784u, Class_08CCE1C8_get_bound_color, Word, (Game &game, Ptr<
     GT_LOCAL(Object_08BEFE64_1, local, 0x10u);
     copy_vec4_over_default_2(game, address_of(local), selected);
     const u32 field_10 = selected->f10;
-    local.f10 = field_10;
+    local.color = field_10;
     make_color_object(game, address_of(local_0), &local);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -219,13 +219,13 @@ GT_FUNCTION(0x08BF2C58u, Class_08CCE2E8_get_bound_string, Void, (Game &game, Ptr
 GT_FUNCTION(0x08BF5450u, append_vector_element_in_place, Word, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_089A0774> position, Ptr<Object_089A0774> source)) {
     GT_FRAME(0x10u);
     // The position as a byte offset (index * 0x28), kept because the storage may move.
-    const u32 offset = (position - vector->f0) & ~7u;
-    const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(vector->f4);
-    const Ptr<Object_089A0774> capacity = pointer_cast<Object_089A0774>(vector->f8);
+    const u32 offset = (position - vector->begin) & ~7u;
+    const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(vector->end);
+    const Ptr<Object_089A0774> capacity = pointer_cast<Object_089A0774>(vector->capacity);
     if (end == capacity || end != position) {
         insert_vector_element_with_reallocation(game, vector, position, source);
     } else if (end == 0u) {
-        vector->f4 = 0x28u;
+        vector->end = 0x28u;
     } else {
         const u32 field_04 = source->f4[0u];
         const u32 field_0C = bits(source->fC);
@@ -243,12 +243,12 @@ GT_FUNCTION(0x08BF5450u, append_vector_element_in_place, Word, (Game &game, Ptr<
         bits(end->f1C) = field_1C;
         const u32 field_24 = bits(source->f24);
         const u32 field_20 = bits(source->f20);
-        end->f0 = pointer_cast<Object_089A0774_0>(methods_08CCE6E0);  // vtable
+        end->method_table = pointer_cast<Object_089A0774_0>(methods_08CCE6E0);  // vtable
         bits(end->f24) = field_24;
         bits(end->f20) = field_20;
-        vector->f4 = vector->f4 + 0x28u;
+        vector->end = vector->end + 0x28u;
     }
-    return vector->f0 + offset;
+    return vector->begin + offset;
 }
 
 // Runs the member function at self+0x14/+0x18 on *holder, then the one at self+0x1C/+0x20 on its answer, makes a string of

@@ -76,9 +76,9 @@ GT_FUNCTION(0x08A21A04u, MSoundEffect_getEffectCodeList, Word, (Game &game, u32 
 // Deletes a script value with members at +0x18, +0xC and +0x8.
 GT_FUNCTION(0x08A654E4u, Class_08CD29A8_destroy_and_free, Void, (Game &game, Ptr<Object_08A62518> object)) {
     delete_value28(game, object, methods_08CD29A8, [&] {
-        gt_core_holder_destroy(game, address_of(object->f18));
+        gt_core_holder_destroy(game, address_of(object->core_holder));
         destroy_symbol_vector(game, object + 0xCu);
-        Symbol_release(game, address_of(object->f8));
+        Symbol_release(game, address_of(object->symbol));
     });
 }
 
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A658E4u, Class_08CD2A48_destroy_and_free, Void, (Game &game, Ptr
     delete_value28(game, object, methods_08CD2A48, [&] {
         Symbol_release(game, object + 0x18u);
         Symbol_release(game, object + 0x14u);
-        destroy_symbol_vector(game, address_of(object->f8));
+        destroy_symbol_vector(game, address_of(object->symbols));
     });
 }
 
@@ -98,8 +98,8 @@ GT_FUNCTION(0x08C73160u, Streambuf_xsputn, Word, (Game &game, Ptr<Object_08C5457
     u32 total = 0u;
     if (static_cast<s32>(count) <= 0) return total;
     for (;;) {
-        const Ptr<Object_0880D054_2> position = stream->f14;
-        const u32 available = stream->f18 - position;
+        const Ptr<Object_0880D054_2> position = stream->write_position;
+        const u32 available = stream->write_end - position;
         const u32 remaining = count - total;
         const Ptr<Object_08C73160_smaller> smaller = remaining < available ? frame.at(4u) : frame.at(0u);
         put(game, frame.at(0u), available);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08C73160u, Streambuf_xsputn, Word, (Game &game, Ptr<Object_08C5457
             const u32 chunk = smaller->f0;
             gt_libc_memcpy(game, position, buffer, chunk);
             total += chunk;
-            stream->f14 = stream->f14 + chunk;
+            stream->write_position = stream->write_position + chunk;
             buffer += chunk;
             if (static_cast<s32>(total) >= static_cast<s32>(count)) break;
         }
@@ -129,14 +129,14 @@ GT_FUNCTION(0x08C7327Cu, Streambuf_xsgetn, Word, (Game &game, Ptr<Object_08C5457
     if (static_cast<s32>(count) <= 0) return total;
     for (;;) {
         const Ptr<Object_0880D054_2> position = stream->f8;
-        const u32 available = stream->fC - position;
+        const u32 available = stream->read_end - position;
         const u32 remaining = count - total;
         const Ptr<Object_08C7327C_smaller> smaller = remaining < available ? frame.at(4u) : frame.at(0u);
         put(game, frame.at(0u), available);
         if (available != 0u) {
             put(game, frame.at(4u), remaining);
             const u32 chunk = smaller->f0;
-            gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(buffer), address_of(position->f0[0u]), chunk);
+            gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(buffer), address_of(position->buffer[0u]), chunk);
             total += chunk;
             stream->f8 = stream->f8 + chunk;
             buffer += chunk;

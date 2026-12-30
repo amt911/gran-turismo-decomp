@@ -54,10 +54,10 @@ using namespace st_08C01DFC;
 GT_FUNCTION(0x08C01DFCu, erase_byte_range, Void, (Game &game, Ptr<Object_088219F8> buffer, Ptr<u8> first, Ptr<u8> last)) {
     GT_FRAME(0x30u);
     const u32 removed = last - first;
-    const u32 tail = buffer->f4 - last;
+    const u32 tail = buffer->end - last;
     gt_libc_memmove(game, first, last, tail);
-    do_nothing_2(game, address_of(first[tail]), buffer->f4);
-    buffer->f4 = buffer->f4 - removed;
+    do_nothing_2(game, address_of(first[tail]), buffer->end);
+    buffer->end = buffer->end - removed;
 }
 
 // Calls two member-function pointers of the entry (+0x14/+0x18, then +0x1C/+0x20) starting at the object *source, formats the
@@ -129,10 +129,10 @@ GT_FUNCTION(0x08C06634u, fill_vector4_range, Void, (Game &game, u32 first, u32 e
 GT_FUNCTION(0x08C0C2C4u, Class_08CCFC90_destroy_and_free, Void, (Game &game, Ptr<Object_089F7908> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CCFC90;
+        self->method_table = methods_08CCFC90;
         destroy_range_and_free(game, self + 0x30u);
         destroy_range_and_free(game, self + 0x20u);
-        func_089D6684(game, address_of(self->f0));
+        func_089D6684(game, address_of(self->method_table));
     }
     operator_delete(game, self);
 }
@@ -144,9 +144,9 @@ GT_FUNCTION(0x08C0C518u, Class_08CCFD40_invoke_setter_with_color, Void, (Game &g
     const u32 converted = get_held_integer(game, block);
     GT_LOCAL(Object_089F9D80, text, 0u);
     construct_from_color_values(game, &text, address_of(block->f4));
-    const u32 first_adjust = entry->f18;
+    const u32 first_adjust = entry->first_adjust;
     const u32 base = source->f0;
-    const u32 first_member = entry->f14;
+    const u32 first_member = entry->first_member;
     const Ptr<Object_08C0C518_object> first_object = base + static_cast<u32>(signed_of(first_adjust) >> 1);
     u32 first_function = first_member;
     if ((first_adjust & 1u) != 0u) {
@@ -155,14 +155,14 @@ GT_FUNCTION(0x08C0C518u, Class_08CCFD40_invoke_setter_with_color, Void, (Game &g
     }
     const u32 owner = call_address(game, first_function, {first_object, first_adjust, first_member, first_function}).v0;
 
-    const u32 second_adjust = entry->f20;
+    const u32 second_adjust = entry->second_adjust;
     const Ptr<Object_08C0C518_next_object> second_object = owner + static_cast<u32>(signed_of(second_adjust) >> 1);
     u32 second_function;
     if ((second_adjust & 1u) != 0u) {
-        const u32 table_offset = entry->f1C;
+        const u32 table_offset = entry->table_offset;
         second_function = word(game, second_object->f0 + table_offset);
     } else {
-        second_function = entry->f1C;
+        second_function = entry->table_offset;
     }
     call_pointer(game, second_function, {second_object, converted, address_of(text)});
     destroy_range_and_free(game, pointer_cast<Object_089F9B34>(&text));
@@ -225,21 +225,21 @@ GT_FUNCTION(0x08C1222Cu, fill_element_range, Void, (Game &game, Ptr<Object_089F9
 // std::vector<float> (begin, end, capacity end at +0/+4/+8): inserts *value at position, doubling the storage when it is full.
 GT_FUNCTION(0x08C13880u, insert_float_into_vector, Void, (Game &game, Ptr<Object_08C13880> vector, Ptr<Object_08BEF140> position, Ptr<float> value)) {
     GT_FRAME(0x40u);
-    Ptr<Object_08A09824_end> end = vector->f4;
-    const u32 capacity_end = vector->f8;
+    Ptr<Object_08A09824_end> end = vector->end;
+    const u32 capacity_end = vector->capacity;
     if (end != capacity_end) {
         if (end != 0u) {
             end->f0 = float_at(game, end - 4u);
-            end = vector->f4;
+            end = vector->end;
         }
-        vector->f4 = end + 4u;
+        vector->end = end + 4u;
         const u32 moved_bytes = (end - 4u - position) & ~3u;
         const float inserted = *value;
         gt_libc_memmove(game, end - moved_bytes, pointer_cast<u8>(position), moved_bytes);
         position->f0 = inserted;
         return;
     }
-    u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
+    u32 size = static_cast<u32>(signed_of(end - vector->begin) >> 2);
     if (size == 0x3FFFFFFFu) size = static_cast<u32>(throw_length_error(game, text_08CA91F0));
     u32 new_bytes = 4u;
     if (size != 0u) {
@@ -248,15 +248,15 @@ GT_FUNCTION(0x08C13880u, insert_float_into_vector, Void, (Game &game, Ptr<Object
         new_bytes = overflow ? 0xFFFFFFFCu : doubled * 4u;
     }
     const Ptr<Object_08BEF140> storage = allocate_memory(game, new_bytes, 4u);
-    const Ptr<Object_08C13880_gap> gap = copy_float_range_for_push_back(game, address_of(vector->f0->f0), position, storage);
+    const Ptr<Object_08C13880_gap> gap = copy_float_range_for_push_back(game, address_of(vector->begin->f0), position, storage);
     if (gap != 0u) gap->f0 = *value;
-    const Ptr<Object_08A09824_end> new_end = copy_float_range_for_push_back(game, address_of(position->f0), vector->f4, address_of(gap->f4));
-    func_08BEF140(game, vector->f0, vector->f4);
-    const Ptr<Object_08BEF140> old_storage = vector->f0;
+    const Ptr<Object_08A09824_end> new_end = copy_float_range_for_push_back(game, address_of(position->f0), vector->end, address_of(gap->f4));
+    func_08BEF140(game, vector->begin, vector->end);
+    const Ptr<Object_08BEF140> old_storage = vector->begin;
     if (old_storage != 0u) free_memory(game, old_storage);
-    vector->f8 = storage + new_bytes;
-    vector->f4 = new_end;
-    vector->f0 = storage;
+    vector->capacity = storage + new_bytes;
+    vector->end = new_end;
+    vector->begin = storage;
 }
 
 // Destroys and frees the 0x10-byte object given as the second argument (0x08B5C094, weak release of +0xC, string at +8);
@@ -273,7 +273,7 @@ GT_FUNCTION(0x08C18DDCu, destroy_and_free_node_2, Void, (Game &game, u32, Ptr<Ob
 // Allocates a 0x14-byte object, initialises it with 0x08C1A5EC from the word at +0xC of the argument and 0.0f, and returns it.
 GT_FUNCTION(0x08C1A62Cu, Class_08CD1D40_create_from_member_with_zero_float, Word, (Game &game, Ptr<Object_08C1A1E4> self)) {
     GT_FRAME(0x10u);
-    const u32 source = self->fC;
+    const u32 source = self->member;
     const Ptr<Object_08C1A5EC> object = static_cast<u32>(operator_new(game, 0x14u));
     Class_08CD1D58_construct(game, object, source, 0.0f);
     return object;

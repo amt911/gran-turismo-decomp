@@ -20,7 +20,7 @@ GT_FUNCTION(0x088D5028u, write_header_to_buffer, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x10u);
     const u32 size = func_088D4808(game);
     if (signed_of(size - 0x60u) > 0) gt_libc_memset(game, destination, 0u, size);
-    const Ptr<Object_088D5AA8_result> source = self->f0;
+    const Ptr<Object_088D5AA8_result> source = self->inner;
     const bool unaligned = ((source | destination) & 3u) != 0u;
     for (u32 offset = 0u; offset < 0x60u; offset += 0x10u) {
         u32 block[4];
@@ -41,8 +41,8 @@ GT_FUNCTION(0x088D5028u, write_header_to_buffer, Void, (Game &game, Ptr<Object_0
 
 // Returns the byte-swapped halfword at +0x66 of the table behind object self, at entry index, sign-extended.
 GT_FUNCTION(0x088D61C4u, get_big_endian_table_entry, Word, (Game &game, Ptr<Object_08861CB0_1> self, u32 index)) {
-    const Ptr<Object_088D5AA8_result> table = self->f0;
-    const u32 halfword = table->f66[index];
+    const Ptr<Object_088D5AA8_result> table = self->inner;
+    const u32 halfword = table->big_endian_table[index];
     const u32 swapped = ((halfword & 0xFFu) << 8) | (halfword >> 8);
     return static_cast<u32>(static_cast<s32>(static_cast<s16>(swapped)));
 }
@@ -67,33 +67,33 @@ GT_FUNCTION(0x088DC1F0u, ensure_pending_object_ready, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08ACD7F4_1> pending = address_of(object->fC8);
     u32 result = 1u;
     GT_FRAME(0x10u);
-    if (object->f5E8.f28.f2C.f4 == 0u) {
+    if (object->f5E8.channel.node.f4 == 0u) {
         object->f5BC = 1u;
         object->f5B0 = 0u;
         lock_global_mutex_2(game, 1u);
         gt_libc_page_heap_heap_lock(game, pending);
-        const Ptr<Object_088DE24C_2> loaded = object->f5E8.f28.f2C.f0;
-        object->f5E8.f28.f2C.f4 = loaded;
+        const Ptr<Object_088DE24C_2> loaded = object->f5E8.channel.node.f0;
+        object->f5E8.channel.node.f4 = loaded;
         gt_libc_page_heap_heap_unlock(game, pending);
         func_088E4160(game);
-        const Ptr<Object_088DE24C_2> slot = object->f5E8.f28.f2C.f4;
+        const Ptr<Object_088DE24C_2> slot = object->f5E8.channel.node.f4;
         result = 0u;
         if (slot != 0u) {
             if (activate_pending_object_pair(game, pointer_cast<u32>(slot)) == 0u) {
                 const Ptr<Object_08891080_2> owner = word(game, object + 0x148u);
-                const Ptr<Object_088DE24C_2> released = object->f5E8.f28.f2C.f4;
+                const Ptr<Object_088DE24C_2> released = object->f5E8.channel.node.f4;
                 const u32 value = call_virtual(game, owner, 0x70u, {owner}).v0;
                 func_088E49D0(game, released, value);
-                object->f5E8.f28.f2C.f4 = 0u;
+                object->f5E8.channel.node.f4 = 0u;
             } else {
-                set_callbacks_and_contexts(game, object->f5E8.f28.f2C.f4, 0x088DE6F8u, 0x088DB990u, 0x088E15BCu, object, object->fC8.f28.f2C.f8.f0);
-                func_088E4B34(game, object->f5E8.f28.f2C.f4, 0x088DC128u, object);
+                set_callbacks_and_contexts(game, object->f5E8.channel.node.f4, 0x088DE6F8u, 0x088DB990u, 0x088E15BCu, object, object->fC8.channel.node.f8.f0);
+                func_088E4B34(game, object->f5E8.channel.node.f4, 0x088DC128u, object);
                 const Ptr<Object_08891080_2> owner = word(game, object + 0x148u);
-                const Ptr<Object_088DE24C_2> finished = object->f5E8.f28.f2C.f4;
+                const Ptr<Object_088DE24C_2> finished = object->f5E8.channel.node.f4;
                 const Ptr<Object_088E49C8_1> value = call_virtual(game, owner, 0x70u, {owner}).v0;
                 func_088E49C8(game, finished, value);
-                set_halfword_data(game, object->f5E8.f28.f2C.f4, 0u, 0u);
-                func_088E4718(game, object->f5E8.f28.f2C.f4, 0x088DCBD4u, object);
+                set_halfword_data(game, object->f5E8.channel.node.f4, 0u, 0u);
+                func_088E4718(game, object->f5E8.channel.node.f4, 0x088DCBD4u, object);
                 result = 1u;
             }
         }

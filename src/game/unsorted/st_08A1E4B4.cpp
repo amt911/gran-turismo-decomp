@@ -112,10 +112,10 @@ GT_FUNCTION(0x08A20858u, detach_and_stop_playback, Void, (Game &game, Ptr<mStrea
     u32 next = 0u;
     {
         GT_FRAME(0x10u);
-        count = self->f18;
-        object = self->f14;
-        self->f18 = 0u;
-        self->f14 = 0u;
+        count = self->count;
+        object = self->source_object;
+        self->count = 0u;
+        self->source_object = 0u;
         if (count == 0u) return;
         call_virtual(game, object, 0x34u, {object, count}, {0.0f});
         next = object->f0->f38;
@@ -146,9 +146,9 @@ GT_FUNCTION(0x08A2150Cu, mSoundEffect_construct_2, Word, (Game &game, Ptr<mSound
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f1C = 1.0f;
-    self->f0 = methods_08CD0808;
-    self->f14 = 0u;
-    self->f18 = 0u;
+    self->method_table = methods_08CD0808;
+    self->second_sound = 0u;
+    self->first_sound = 0u;
     return methods_08CD0808;
 }
 

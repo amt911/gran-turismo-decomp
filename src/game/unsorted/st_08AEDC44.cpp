@@ -31,7 +31,7 @@ GT_FUNCTION(0x08AEDC44u, set_record_option_byte, Void, (Game &game, u32 a0, Ptr<
     const Ptr<Object_08AEDBF8_1> value = scope;
     GT_FRAME(0x10u);
     const Ptr<Object_08AEDA20_result> object = get_available_record(game, self, text_08C92370);
-    if (object != 0u) object->f3B = value;
+    if (object != 0u) object->option = value;
 }
 
 // Takes the 0x08D41AD0 lock, scans the word table at +0x500 for `target` (count at +0x510), releases the lock; with a
@@ -104,10 +104,10 @@ GT_FUNCTION(0x08AF1378u, update_matrix_once, Void, (Game &game, Ptr<Object_08AF1
     } else {
         render::get_matrix(game, 6u, block, 0u, 1u);
     }
-    self->f2C0.f40.x = -block->f20;
-    self->f2C0.f40.y = -block->f24;
+    self->f2C0.f40.x = -block->m20;
+    self->f2C0.f40.y = -block->m21;
     put(game, self + 0x30Cu, 0u);
-    self->f2C0.f40.z = -block->f28;
+    self->f2C0.f40.z = -block->m22;
 }
 
 // Switches the graphics state around a draw: fills a 0x40-byte frame block, scales its +0x38 float by this[0x20], hands it
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08AF219Cu, Class_08CD7068_draw_with_scaled_matrix, Word, (Game &ga
     render::select_matrices(game, 1u);
     render::push_matrix(game);
     render::store_matrix(game, frame.at(0u));
-    const float scale = self->f20;
+    const float scale = self->scale;
     put_float(game, frame.at(0x38u), psp_mul(float_at(game, frame.at(0x38u)), scale));
     render::load_matrix(game, frame.at(0u));
     render::select_matrices(game, 0u);
@@ -135,8 +135,8 @@ GT_FUNCTION(0x08AF219Cu, Class_08CD7068_draw_with_scaled_matrix, Word, (Game &ga
 // Calls vtable[0x10](object, first, second) on every object pointer in the list [self+4, self+8).
 GT_FUNCTION(0x08AF2500u, Class_08CD70F8_forward_pair_to_items, Void, (Game &game, Ptr<Object_08869D1C_1> self, u32 first, u32 second)) {
     GT_FRAME(0x20u);
-    const u32 end = self->f8;
-    for (Ptr<u32> cursor = self->f4; cursor != end; ++cursor) {
+    const u32 end = self->end;
+    for (Ptr<u32> cursor = self->begin; cursor != end; ++cursor) {
         const u32 object = *cursor;
         call_virtual(game, object, 0x10u, {object, first, second});
     }
@@ -145,8 +145,8 @@ GT_FUNCTION(0x08AF2500u, Class_08CD70F8_forward_pair_to_items, Void, (Game &game
 // Calls vtable[0xC](object, first, second) on every object pointer in the list [self+4, self+8).
 GT_FUNCTION(0x08AF25D0u, Class_08CD70F8_dispatch_pair_to_items, Void, (Game &game, Ptr<Object_08869D1C_1> self, u32 first, u32 second)) {
     GT_FRAME(0x20u);
-    const u32 end = self->f8;
-    for (Ptr<u32> cursor = self->f4; cursor != end; ++cursor) {
+    const u32 end = self->end;
+    for (Ptr<u32> cursor = self->begin; cursor != end; ++cursor) {
         const u32 object = *cursor;
         call_virtual(game, object, 0xCu, {object, first, second});
     }
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08AF2ECCu, Class_08CD7138_construct_2, Void, (Game &game, Ptr<Obje
     record->f28 = 0u;
     record->f2C = 0u;
     record->f30 = 0u;
-    out->f0 = pointer_cast<Object_08AF29B8_answer>(record);
+    out->state = pointer_cast<Object_08AF29B8_answer>(record);
     const u32 guard = static_cast<u32>(*kGuard);
     if (guard == 0u) {
         const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, kGuard));
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08AF2ECCu, Class_08CD7138_construct_2, Void, (Game &game, Ptr<Obje
             cxa_guard_release(game, pointer_cast<Object_08B64494>(kGuard));
         }
     }
-    out->f4 = kInstance;
+    out->instance = kInstance;
 }
 
 // Lets the handler at object[4] (or object[8]) fill a frame block through its vtable +0xC, lowers the frame's +0x30

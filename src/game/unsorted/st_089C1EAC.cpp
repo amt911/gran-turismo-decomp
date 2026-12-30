@@ -79,10 +79,10 @@ GT_FUNCTION(0x089C3D4Cu, shear_first_axis_by_angle, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x089C69FCu, mUpdateContextPSP_destroy_2, Word, (Game &game, Ptr<Object_089771F4> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_08977320_table>(methods_08CCD338);
+        self->method_table = pointer_cast<Object_08977320_table>(methods_08CCD338);
         const Ptr<Object_08A18764> member = self + 0x240u;
         if (member != 0u && member != self + 0x4D0u) {
-            const Ptr<Object_089C69FC_table> table = member->f0;
+            const Ptr<Object_089C69FC_table> table = member->method_table;
             low_word_before(game, table);
             call_address(game, table->f0, {member});
         }
@@ -132,7 +132,7 @@ GT_FUNCTION(0x089FAFD4u, register_named_entry, Void, (Game &game, u32 slot, Ptr<
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u8, local_8, 8u);
     const u32 offset = slot * 12u;
-    const Ptr<Object_089E8408_current> elements = Ptr<Object_08C0E874>(get_static_three_words(game))->f0 + offset;
+    const Ptr<Object_089E8408_current> elements = Ptr<Object_08C0E874>(get_static_three_words(game))->begin + offset;
     put(game, frame.at(0x30u), 0xFFFFFFFFu);
     put_float(game, frame.at(0x20u), 1.0f);
     put_float(game, frame.at(0x2Cu), 1.0f);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x089FAFD4u, register_named_entry, Void, (Game &game, u32 slot, Ptr<
     } else {
         fill_insert_elements_2(game, elements, end, 1u - count, frame.at(0x20u));
     }
-    const Ptr<Object_08C0DCF0> table = Ptr<Object_08C0E874>(get_static_three_words(game))->f0;
+    const Ptr<Object_08C0DCF0> table = Ptr<Object_08C0E874>(get_static_three_words(game))->begin;
     const Ptr<Object_089FAFD4_element> element = word(game, table + offset);
     copy_vec4_over_default_2(game, frame.at(0x40u), record);
     const u32 extra = record->f10;
@@ -180,12 +180,12 @@ GT_FUNCTION(0x08A1256Cu, release_holder_object_and_free, Void, (Game &game, Ptr<
     GT_FRAME(0x10u);
     const Ptr<Object_0890153C> object = call_virtual(game, self, 0x20u, {self}).v0;
     if (object == 0u) return;
-    self->f20 = 0u;
+    self->track = 0u;
     reset_entries_if_held(game, object);
-    const u32 owned = self->f24;
+    const u32 owned = self->owned;
     if (owned == 0u) return;
     gt_libc_free(game, object);
-    self->f24 = 0u;
+    self->owned = 0u;
 }
 
 } // namespace gt::game

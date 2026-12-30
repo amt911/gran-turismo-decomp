@@ -19,8 +19,8 @@ GT_FUNCTION(0x08B42060u, handle_kind_58_record, Void, (Game &game, Ptr<Object_08
     {
         GT_FRAME(0x10u);
         if (kind != 0x58u) return;
-        const Ptr<Object_08B46270> child = self->fB0;
-        const u32 method = child->f0->f50;
+        const Ptr<Object_08B46270> child = self->owner;
+        const u32 method = child->method_table->f50;
         call_virtual(game, child, 0x50u, {child, record + 0x1Au, method, record, kind, extra_first, extra_second, extra_third});
         remove_group_and_entry(game, self, record->f8);
     }
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B42100u, remove_entry_on_event, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08B42204u, get_next_item_number, Word, (Game &game, Ptr<Object_08B08450> self)) {
     GT_FRAME(0x20u);
     const u32 groups = call_virtual(game, self, 0x90u, {self}).v0;
-    const u32 per_group = self->f934;
+    const u32 per_group = self->group_limit;
     const Ptr<Object_08B41560_table> table = self + 0x454u;
     const u32 count = table->f480;
     s32 highest = signed_of(groups * per_group - 1u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B42974u, Class_08CDA9A0_get_flagged_record_number, Word, (Game &
         GT_LOCAL(Object_08B3E788, record, 0u);
         reset_both_records(game, &record);
         const u32 found = copy_first_flagged_record(game, self, &record);
-        const u32 number = record.f0;
+        const u32 number = record.id;
         if (found != 0u) result = number;
     }
     return result;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B43FC8u, handle_sync_request, Void, (Game &game, Ptr<Object_08B0
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_0, 0u);
     if (size != 0x10u) return;
-    const Ptr<Object_08B42618_1> slot = find_element_by_word_pair(game, address_of(self->f8DC), selector, wanted_first, wanted_second);
+    const Ptr<Object_08B42618_1> slot = find_element_by_word_pair(game, address_of(self->slot_map), selector, wanted_first, wanted_second);
     if (slot == 0u) return;
     slot->f5 = 1u;
     const GuestResult clock = call_virtual(game, self, 0x8Cu, {self, 0u});
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B43FC8u, handle_sync_request, Void, (Game &game, Ptr<Object_08B0
     put(game, frame.at(0x4Cu), 0u);
     send_to_entry(game, self, pointer_cast<Object_08B40950_1>(slot), 0x2713u, frame.at(0x28u), 0x28u, 1u);
 
-    const Ptr<Object_08B4173C_table> table = address_of(self->f454);
+    const Ptr<Object_08B4173C_table> table = address_of(self->table);
     const u32 count = table->f480;
     u32 index = 0u;
     while (index != count && table->f400[index] == 0u) ++index;
@@ -134,13 +134,13 @@ GT_FUNCTION(0x08B43FC8u, handle_sync_request, Void, (Game &game, Ptr<Object_08B0
             const Ptr<Object_08B3E65C> item = node->f0;
             if (item == 0u || has_buffer_and_size(game, item) == 0u) continue;
             const u32 field_8 = item->f8;
-            const u32 number = static_cast<u32>(s16(item->f0));
+            const u32 number = static_cast<u32>(s16(item->number));
             const u32 field_28 = static_cast<u32>(item->f28);
-            const u32 group = static_cast<u32>(item->f16);
-            const u32 field_18 = item->f18;
-            const u32 field_1C = item->f1C;
-            const Ptr<Object_08838DA8_1> field_4 = item->f4;
-            const u32 slot_id = slot->f0;
+            const u32 group = static_cast<u32>(item->group);
+            const u32 field_18 = item->key_low;
+            const u32 field_1C = item->key_high;
+            const Ptr<Object_08838DA8_1> field_4 = item->buffer;
+            const u32 slot_id = slot->id;
             local_0 = slot_id;
             send_create_voice_request(game, self, number, field_28, group, field_18, field_1C, pointer_cast<u8>(field_4), field_8);
         }
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08B43FC8u, handle_sync_request, Void, (Game &game, Ptr<Object_08B0
     put(game, frame.at(0x10u), 0u);
     put(game, frame.at(0x14u), 0u);
     put(game, frame.at(0x24u), 0u);
-    put(game, frame.at(0x20u), slot->f0);
+    put(game, frame.at(0x20u), slot->id);
     put(game, frame.at(0x18u), slot->f38);
     put(game, frame.at(0x1Cu), slot->f3C);
     const u32 key_low = slot->f38;
@@ -161,12 +161,12 @@ GT_FUNCTION(0x08B43FC8u, handle_sync_request, Void, (Game &game, Ptr<Object_08B0
 // new stamp and calls 0x08B429D0 with a cleared 12-byte block.
 GT_FUNCTION(0x08B4485Cu, send_throttled_timestamp_2, Void, (Game &game, Ptr<Object_08B08450> self, u32 flags)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08B46270> member = self->fB0;
+    const Ptr<Object_08B46270> member = self->owner;
     const GuestResult both = call_virtual(game, member, 0x1Cu, {member, flags});
     const u32 now_low = both.v0;
     const u32 now_high = both.v1;
-    const u32 stamp_low = self->f910[0u];
-    const u32 stamp_high = self->f910[1u];
+    const u32 stamp_low = self->timestamps[0u];
+    const u32 stamp_high = self->timestamps[1u];
     const u64 difference =
         (static_cast<u64>(now_high) << 32 | now_low) - (static_cast<u64>(stamp_high) << 32 | stamp_low);
     const u64 distance = static_cast<s64>(difference) < 0 ? 0u - difference : difference;
@@ -174,16 +174,16 @@ GT_FUNCTION(0x08B4485Cu, send_throttled_timestamp_2, Void, (Game &game, Ptr<Obje
     const s32 distance_high = signed_of(static_cast<u32>(distance >> 32));
     const bool forced = (flags & 0xFFu) != 0u;
     if (!forced && (distance_high < 0 || (distance_high == 0 && distance_low < 0xBB9u))) {
-        const Ptr<Object_08B3E8B4> state = self->f930;
-        if (state->f644 == 0x64u) {
+        const Ptr<Object_08B3E8B4> state = self->throttle_state;
+        if (state->throttle_counter == 0x64u) {
             return;
         }
         if (distance_high < 0 || distance_low < 0xC9u) {
             return;
         }
     }
-    self->f910[0u] = now_low;
-    self->f910[1u] = now_high;
+    self->timestamps[0u] = now_low;
+    self->timestamps[1u] = now_high;
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     put(game, frame.at(8u), 0u);
@@ -193,33 +193,33 @@ GT_FUNCTION(0x08B4485Cu, send_throttled_timestamp_2, Void, (Game &game, Ptr<Obje
 // With the flag at +0xAD set and a member at +0xB0: under the lock at +0x12C, records the clock (virtual +0x8C), runs the update
 // calls and the member's virtual +0x10, and counts the pass at +0xC4.
 GT_FUNCTION(0x08B44B24u, Class_08CDA9A0_run_locked_update_pass, Word, (Game &game, Ptr<Object_08B08450> self)) {
-    const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->mutex);
     {
         GT_FRAME(0x10u);
-        if (self->fAD == 0u) {
+        if (self->busy_flag == 0u) {
             return 0u;
         }
-        if (self->fB0 == 0u) {
+        if (self->owner == 0u) {
             return 0u;
         }
         gt_libc_page_heap_heap_lock(game, lock);
-        if (self->fB0 != 0u) {
+        if (self->owner != 0u) {
             const GuestResult both = call_virtual(game, self, 0x8Cu, {self, 0u});
             const u32 now_low = both.v0;
             const u32 now_high = both.v1;
-            self->f910[6u] = now_low;
-            self->f910[7u] = now_high;
+            self->timestamps[6u] = now_low;
+            self->timestamps[7u] = now_high;
             service_next_pending_entry(game, self, 0u, now_low, now_high);
             update_state(game, self);
             if (call_virtual(game, self, 0xBCu, {self}).v0 != 0u) {
-                refill_and_send_buffer(game, self, 0u, self->f910[6u], self->f910[7u]);
+                refill_and_send_buffer(game, self, 0u, self->timestamps[6u], self->timestamps[7u]);
             }
-            const Ptr<Object_08B46270> member = self->fB0;
+            const Ptr<Object_08B46270> member = self->owner;
             call_virtual(game, member, 0x10u, {member});
         }
         call_all_handlers(game, self);
-        const u32 passes = self->fC4 + 1u;
-        self->fC4 = passes;
+        const u32 passes = self->pass_count + 1u;
+        self->pass_count = passes;
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
 }
@@ -230,10 +230,10 @@ GT_FUNCTION(0x08B46328u, Class_08CDAAB8_clear_flag_under_lock, Word, (Game &game
     {
         GT_FRAME(0x10u);
         call_virtual(game, self, 0x14u, {self});
-        const Ptr<Object_08B400F0_table> table = self->f0;
+        const Ptr<Object_08B400F0_table> table = self->method_table;
         put8(game, self + 0x8Cu, 0u);
         call_pointer(game, table->f4C, {self, table});
-        last_method = self->f0->f18;
+        last_method = self->method_table->f18;
     }
     return call_address(game, last_method, {self}).v0;
 }

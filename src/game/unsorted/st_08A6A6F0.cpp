@@ -68,18 +68,18 @@ static u32 init_groups_594(Game &game, u32 object, u32 first, u32 second_group_s
 // Destructor of the object: sets its vtable, releases the string at +0x1C and runs the base destructor 0x08A72308.
 GT_FUNCTION(0x08A6B4A0u, hStringStream_destroy, Word, (Game &game, Ptr<hStringStream> object)) {
     GT_FRAME(0x20u);
-    object->f0 = methods_08CD2338;
+    object->method_table = methods_08CD2338;
     clear_buffer(game, object);
-    release_string_594(game.rt, game.ctx, object->f1C, frame.at(0u));
+    release_string_594(game.rt, game.ctx, object->buffer, frame.at(0u));
     return func_08A72308(game, pointer_cast<hStream>(object));
 }
 
 // Destructor of the object: sets its vtable, releases the string at +0x1C and runs the base destructor 0x08A72308.
 GT_FUNCTION(0x08A6B518u, hStringStream_destroy_2, Word, (Game &game, Ptr<hStringStream> object)) {
     GT_FRAME(0x20u);
-    object->f0 = methods_08CD2338;
+    object->method_table = methods_08CD2338;
     clear_buffer(game, object);
-    release_string_594(game.rt, game.ctx, object->f1C, frame.at(0u));
+    release_string_594(game.rt, game.ctx, object->buffer, frame.at(0u));
     return func_08A72308(game, pointer_cast<hStream>(object));
 }
 
@@ -87,10 +87,10 @@ GT_FUNCTION(0x08A6B518u, hStringStream_destroy_2, Word, (Game &game, Ptr<hString
 GT_FUNCTION(0x08A6B590u, hStringStream_construct, Void, (Game &game, Ptr<hStringStream> object, Ptr<u32> value)) {
     GT_FRAME(0x10u);
     hStream_construct(game, pointer_cast<Object_08A719F0>(object));
-    object->f0 = methods_08CD2338;
+    object->method_table = methods_08CD2338;
     String_copy(game, object + 0x1Cu, value);
-    object->f14 = 0u;
-    object->f20 = 0u;
+    object->is_reading = 0u;
+    object->position = 0u;
 }
 
 // Writes `count` bytes of `source` into the string at object + 0x1C from the position at +0x20 on, which advances; returns
@@ -98,22 +98,22 @@ GT_FUNCTION(0x08A6B590u, hStringStream_construct, Void, (Game &game, Ptr<hString
 GT_FUNCTION(0x08A6B920u, hStringStream_write_bytes, Word, (Game &game, Ptr<hStringStream> object, Ptr<u8> source, u32 count)) {
     GT_FRAME(0x20u);
     if (count != 0u) {
-        u32 position = object->f20;
-        const Ptr<u32> string = address_of(object->f1C);
+        u32 position = object->position;
+        const Ptr<u32> string = address_of(object->buffer);
         for (u32 index = 0u; index != count; ++index) {
-            u32 data = object->f1C;
+            u32 data = object->buffer;
             if (position < word(game, data - 0xCu)) {
                 const s32 references = s32_at(game, data - 4u);
                 if (references >= 0) {
                     String_leak_hard(game, string);
-                    data = object->f1C;
+                    data = object->buffer;
                 }
                 put8(game, data + position, source[index]);
             } else {
                 String_append_text(game, pointer_cast<Object_08BEED1C>(string), source, count);
             }
-            position = object->f20 + 1u;
-            object->f20 = position;
+            position = object->position + 1u;
+            object->position = position;
         }
     }
     return count;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08A7043Cu, hStreamWriter_forward_if_not_handled, Word, (Game &game
 GT_FUNCTION(0x08A70A48u, hStreamWriter_destroy_2, Word, (Game &game, Ptr<hStreamWriter> object)) {
     GT_FRAME(0x20u);
     const u32 data = object->f18;
-    object->f0 = methods_08CCD860;
+    object->method_table = methods_08CCD860;
     release_string_594(game.rt, game.ctx, data, frame.at(0u));
     gt_core_holder_destroy(game, address_of(object->f14));
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
@@ -152,20 +152,20 @@ GT_FUNCTION(0x08A7111Cu, hStreamReader_read_bytes, Word, (Game &game, Ptr<Object
     if (func_08A71064(game, object) != 0u || count == 0u) {
         return 0u;
     }
-    const Ptr<Object_08C24AEC> buffer = address_of(object->f18);
+    const Ptr<Object_08C24AEC> buffer = address_of(object->buffer);
     u32 written = 0u;
-    while (buffer->f4 != buffer->f0) {
-        const Ptr<Object_08A70D40_begin> end = buffer->f4;
+    while (buffer->end != buffer->begin) {
+        const Ptr<Object_08A70D40_begin> end = buffer->end;
         const u32 value = u8_at(game, end - 1u);
         const Ptr<u8> target = destination + written;
         ++written;
-        buffer->f4 = end - 1u;
+        buffer->end = end - 1u;
         *target = value;
         if (written == count) {
             return written;
         }
     }
-    const Ptr<Object_08A71064_object> node = object->f14;
+    const Ptr<Object_08A71064_object> node = object->node;
     if (node == 0u) gt_core_null_object_check(game);
     written += call_virtual(game, node, 0x110u, {node, destination + written, count - written}).v0;
     return written;
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A74ABCu, Class_08CD3A58_call_stored_function, Word, (Game &game,
         object = handle->f0;
         if (object == 0u) gt_core_null_object_check(game);
     }
-    return call_script_function(game, object, address_of(self->f14), first, second, third);
+    return call_script_function(game, object, address_of(self->script_function), first, second, third);
 }
 
 // Builds a descriptive text of `state` (a1) in a temporary stream and constructs the string `out` (a0) from it; returns `out`.

@@ -37,17 +37,17 @@ GT_FUNCTION(0x088DDA18u, get_start_blocking_reason, Word, (Game &game, Ptr<Objec
     if (u8_at(game, word(game, self + 0x130u) + 0xFu) != 0u) {
         return 0u;
     }
-    if (is_query_true_and_both_flagged(game, self->f5E8.f28.f2C.f4) == 0u ||
-        is_override_set_or_unflagged(game, self->f5E8.f28.f2C.f4) != 0u) {
+    if (is_query_true_and_both_flagged(game, self->f5E8.channel.node.f4) == 0u ||
+        is_override_set_or_unflagged(game, self->f5E8.channel.node.f4) != 0u) {
         return 1u;
     }
     if (func_088DA0BC(game, self) != 0u && RaceParameter_race_type(game, self + 4u) == 0u) {
         const s32 required = signed_of(u8_at(game, word(game, self + 0x130u) + 0x12u));
-        if (signed_of(get_record_halfword(game, self->f5E8.f28.f2C.f4, 0xFFFFFFFFu)) < required - 1) {
+        if (signed_of(get_record_halfword(game, self->f5E8.channel.node.f4, 0xFFFFFFFFu)) < required - 1) {
             return 3u;
         }
         if (self->f5C0 == 0u &&
-            signed_of(get_record_halfword(game, self->f5E8.f28.f2C.f4, 0xFFFFFFFFu)) < 2) {
+            signed_of(get_record_halfword(game, self->f5E8.channel.node.f4, 0xFFFFFFFFu)) < 2) {
             return 1u;
         }
     }
@@ -55,7 +55,7 @@ GT_FUNCTION(0x088DDA18u, get_start_blocking_reason, Word, (Game &game, Ptr<Objec
     if (index < 0) {
         return 0u;
     }
-    const Ptr<Object_088DDA18_entry> entry = self->f5E8.f28.f2C.f8.f0 + static_cast<u32>(index) * 208u;
+    const Ptr<Object_088DDA18_entry> entry = self->f5E8.channel.node.f8.f0 + static_cast<u32>(index) * 208u;
     RaceParameter_packet_timeouts(game, address_of(self->f4[0u]), &local_0, &local_2, &local_4);
     if (signed_of(local_0) < signed_of(entry->f0[0u]) ||
         signed_of(local_2) < entry->f8 ||
@@ -97,21 +97,21 @@ GT_FUNCTION(0x088DF3CCu, has_enough_ready_slots, Word, (Game &game, Ptr<Object_0
         return 0u;
     }
     Ptr<Object_088DC180> settings = word(game, object + 0x130u);
-    const u32 needed = settings->f0[0u].fA;
-    if (u32(settings->f0[0u].f4) < needed) {
+    const u32 needed = settings->state_records[0u].fA;
+    if (u32(settings->state_records[0u].f4) < needed) {
         return 0u;
     }
-    const Ptr<Object_088DE24C_2> session = object->f5E8.f28.f2C.f4;
+    const Ptr<Object_088DE24C_2> session = object->f5E8.channel.node.f4;
     if (session != 0u) {
         if (is_query_true_and_both_flagged(game, session) == 0u) {
             return 0u;
         }
-        if (is_match_id_confirmed(game, object->f5E8.f28.f2C.f4) == 0u &&
+        if (is_match_id_confirmed(game, object->f5E8.channel.node.f4) == 0u &&
             u8_at(game, word(game, object + 0x130u) + 1u) == 3u) {
             return 0u;
         }
         const u32 check = object->f5BD != 0u ? 0x088E4A80u : 0x088E4A58u;
-        if (call_address(game, check, {object->f5E8.f28.f2C.f4}).v0 == 0u) {
+        if (call_address(game, check, {object->f5E8.channel.node.f4}).v0 == 0u) {
             return 0u;
         }
         settings = word(game, object + 0x130u);
@@ -120,9 +120,9 @@ GT_FUNCTION(0x088DF3CCu, has_enough_ready_slots, Word, (Game &game, Ptr<Object_0
     s32 ready = 0;
     for (s32 index = 0; index < count; ++index) {
         const Ptr<Object_088E7E94> slot = address_of(object->fC0->f0[index]);
-        if (slot->f4 == 1u && slot->f10 != 0u) ++ready;
+        if (slot->entry_type == 1u && slot->is_loaded != 0u) ++ready;
     }
-    return ready < signed_of(settings->f0[0u].fA) ? 0u : 1u;
+    return ready < signed_of(settings->state_records[0u].fA) ? 0u : 1u;
 }
 
 // Joins with key (a1) and a flag byte (flag_word): returns 0 if 0x088DC1F0 or 0x088E44BC refuses, else notifies the handler at +0x148
@@ -134,7 +134,7 @@ GT_FUNCTION(0x088DFA68u, join_race_with_key, Word, (Game &game, Ptr<Object_08865
         return 0u;
     }
     put8(game, word(game, object + 0x130u), 0xFFu);
-    if (prepare_pair_for_join(game, object->f5E8.f28.f2C.f4, key) == 0u) {
+    if (prepare_pair_for_join(game, object->f5E8.channel.node.f4, key) == 0u) {
         return 0u;
     }
     const u32 made = create_join_request_object(game);
@@ -144,11 +144,11 @@ GT_FUNCTION(0x088DFA68u, join_race_with_key, Word, (Game &game, Ptr<Object_08865
     if (handler != 0u) {
         s32 number = -1;
         if (key != 0u) {
-            number = signed_of(key->f7C);
+            number = signed_of(key->race_key);
             if (number <= 0) number = -1;
         }
         const u32 produced = call_virtual(game, handler, 0x10u, {handler}).v0;
-        forward_to_both_objects(game, object->f5E8.f28.f2C.f4, produced, static_cast<u32>(number));
+        forward_to_both_objects(game, object->f5E8.channel.node.f4, produced, static_cast<u32>(number));
         const Ptr<Object_08891080_2> current = word(game, object + 0x148u);
         call_virtual(game, current, 0xCu, {current, 1u});
     }
@@ -165,37 +165,37 @@ GT_FUNCTION(0x088DFDA0u, refresh_session_screen, Void, (Game &game, Ptr<Object_0
     GT_LOCAL(u32, local_0, 0u);
     if (flag != 0u) {
         const Ptr<Object_088DA1C8_list> field_138 = word(game, object + 0x138u);
-        const Ptr<Object_088DE24C_2> screen = object->f5E8.f28.f2C.f4;
+        const Ptr<Object_088DE24C_2> screen = object->f5E8.channel.node.f4;
         const u32 count = func_088D9F80(game, object);
         set_halfword_data(game, screen, pointer_cast<u8>(field_138), count);
-        copy_halfword_array(game, object->f5E8.f28.f2C.f4, word(game, object + 0x138u));
+        copy_halfword_array(game, object->f5E8.channel.node.f4, word(game, object + 0x138u));
     }
     if (u8_at(game, object + 0x27u) != 0u) {
-        const Ptr<Object_088D1858_2> holder = pointer_cast<Object_088D1858_2>(object->f5E8.f28.f8);
-        if (get_entry_control_type(game, object, holder->f22C.f0) == 0u) {
+        const Ptr<Object_088D1858_2> holder = pointer_cast<Object_088D1858_2>(object->f5E8.channel.head);
+        if (get_entry_control_type(game, object, holder->threshold_entry.key) == 0u) {
             gather_entry_first_words(game, holder, &local_0);
-            submit_best_record(game, object->f5E8.f28.f2C.f4, holder->f22C.f0, holder->f22C.f4, 0u, holder->f22C.f8, &local_0);
+            submit_best_record(game, object->f5E8.channel.node.f4, holder->threshold_entry.key, holder->threshold_entry.f4, 0u, holder->threshold_entry.f8, &local_0);
         }
     }
     s32 index = 0;
     for (; index < signed_of(func_088D9F80(game, object)); ++index) {
         const u32 number = static_cast<u32>(index);
         const Ptr<Object_088E7E94> slot = address_of(object->fC0->f0[number]);
-        if (slot->fC != 0u && slot->f10 != 0u) {
-            set_flag_if_clear(game, object->f5E8.f28.f2C.f4, number);
+        if (slot->linked_object != 0u && slot->is_loaded != 0u) {
+            set_flag_if_clear(game, object->f5E8.channel.node.f4, number);
         } else {
-            clear_flag_if_set(game, object->f5E8.f28.f2C.f4, number);
+            clear_flag_if_set(game, object->f5E8.channel.node.f4, number);
         }
     }
     if (func_088FE2A4(game, word(game, object + 0x14u)) != 0u) {
-        mark_current_record(game, object->f5E8.f28.f2C.f4);
+        mark_current_record(game, object->f5E8.channel.node.f4);
     } else {
-        unmark_current_record(game, object->f5E8.f28.f2C.f4);
+        unmark_current_record(game, object->f5E8.channel.node.f4);
     }
-    const Ptr<Object_088DE24C_2> first_screen = object->f5E8.f28.f2C.f4;
+    const Ptr<Object_088DE24C_2> first_screen = object->f5E8.channel.node.f4;
     const u32 slots = func_088D9F80(game, object);
     set_selection(game, first_screen, slots);
-    const Ptr<Object_088DE24C_2> second_screen = object->f5E8.f28.f2C.f4;
+    const Ptr<Object_088DE24C_2> second_screen = object->f5E8.channel.node.f4;
     const u32 total = func_088DA160(game, object);
     set_current_record_value(game, second_screen, total);
 }
@@ -203,7 +203,7 @@ GT_FUNCTION(0x088DFDA0u, refresh_session_screen, Void, (Game &game, Ptr<Object_0
 // Forwards to virtual +0x7C of the object held at owner, with (object, index, 0, 0, 1, -1).
 GT_FUNCTION(0x088E469Cu, forward_active_slot_to_session, Void, (Game &game, Ptr<Object_088DE24C_2> owner, u32 index)) {
     const Ptr<Object_088EB410> object = owner->f0;
-    const Ptr<Object_088E444C_table> table = object->f0;
+    const Ptr<Object_088E444C_table> table = object->method_table;
     call_address(game, table->f7C, {object, index, 0u, 0u, 1u, 0xFFFFFFFFu});
 }
 
@@ -221,11 +221,11 @@ GT_FUNCTION(0x088E4754u, take_pending_byte, Word, (Game &game, Ptr<Object_088DE2
 // When byte +0x52C of the structure held at self is set, copies its 8 bytes at +0x500 to a1 and returns 1; else 0.
 GT_FUNCTION(0x088E48B0u, get_flagged_value_pair, Word, (Game &game, Ptr<Object_088DE24C_2> self, Ptr<Object_088E48B0_1> out)) {
     const Ptr<Object_088EB410> object = self->f0;
-    if (object->f52C == 0u) {
+    if (object->has_flagged_pair == 0u) {
         return 0u;
     }
-    const u32 low = object->f500;
-    const u32 high = object->f504;
+    const u32 low = object->flagged_low;
+    const u32 high = object->flagged_high;
     out->f0 = low;
     out->f4 = high;
     return 1u;

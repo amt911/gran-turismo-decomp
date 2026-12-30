@@ -49,7 +49,7 @@ using namespace st_08C1CA2C;
 GT_FUNCTION(0x08C1CDCCu, compare_with_c_string, Word, (Game &game, Ptr<Object_08A4F76C> string, Ptr<Object_08838DA8_1> other)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    const Ptr<Object_08838DA8_1> data = string->f0;
+    const Ptr<Object_08838DA8_1> data = string->string_data;
     const u32 length = word(game, data - 0xCu);
     put(game, frame.at(0u), length);
     const u32 other_length = gt_libc_strlen(game, other);
@@ -64,37 +64,37 @@ GT_FUNCTION(0x08C1CDCCu, compare_with_c_string, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08C1DD08u, Class_08CD1F18_destroy, Word, (Game &game, Ptr<Object_08C1D198> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CD1F18;
+        object->method_table = methods_08CD1F18;
         gt_core_holder_destroy(game, object + 8u);
-        object->f0 = methods_08CD1F30;
+        object->method_table = methods_08CD1F30;
     }
-    return gt_core_holder_destroy(game, address_of(object->f4));
+    return gt_core_holder_destroy(game, address_of(object->holder));
 }
 
 // Destructor of an object with holders at +4 and +8: sets its vtable, destroys +8, sets the base vtable, destroys +4.
 GT_FUNCTION(0x08C1EB1Cu, Class_08CD22B8_destroy, Word, (Game &game, Ptr<Object_08C1E594> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CD22B8;
+        object->method_table = methods_08CD22B8;
         gt_core_holder_destroy(game, object + 8u);
-        object->f0 = methods_08CD1F30;
+        object->method_table = methods_08CD1F30;
     }
-    return gt_core_holder_destroy(game, address_of(object->f4));
+    return gt_core_holder_destroy(game, address_of(object->element));
 }
 
 // Lower bound of the signed key at argument 1 in the binary tree of argument 0 (root at +8; nodes: left +8, right +0xC,
 // key +0x10). Gives the node, or the header (tree + 4) when every key is smaller.
 GT_FUNCTION(0x08C1ED14u, lower_bound_current_thread_map, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<s32> search_key)) {
-    Ptr<Object_08B5F174> node = tree->f4.f4;
+    Ptr<Object_08B5F174> node = tree->member_list.f4;
     Ptr<Object_08B5F174> bound = tree + 4u;
     if (node != 0u) {
         const s32 key = *search_key;
         do {
-            if (signed_of(node->f10.f0) < key) {
-                node = node->fC.f0;
+            if (signed_of(node->entry.f0) < key) {
+                node = node->rightmost.f0;
             } else {
                 bound = node;
-                node = node->f8.f0;
+                node = node->leftmost.f0;
             }
         } while (node != 0u);
     }
@@ -107,16 +107,16 @@ GT_FUNCTION(0x08C1FB10u, Class_08CD3038_pop_excess_stack_entries, Word, (Game &g
     GT_FRAME(0x20u);
     func_08A615B4(game, stack, 0u);
     func_08A615BC(game, stack, object->fC.f0);
-    const u32 kept = object->f8.f0;
+    const u32 kept = object->kept_count.f0;
     for (;;) {
-        const u32 top = stack->f28;
-        const s32 entries = signed_of(top - stack->f24) >> 2;
-        const u32 limit = kept + stack->f48;
+        const u32 top = stack->stack_top;
+        const s32 entries = signed_of(top - stack->stack_base) >> 2;
+        const u32 limit = kept + stack->entry_limit;
         if (!(limit < static_cast<u32>(entries))) break;
         const u32 entry = word(game, top - 4u);
         call_virtual(game, entry, 0x10u, {entry, stack});
         call_virtual(game, entry, 4u, {entry});
-        stack->f28 -= 4u;
+        stack->stack_top -= 4u;
     }
     return 0u;
 }
@@ -133,19 +133,19 @@ GT_FUNCTION(0x08C20224u, Class_08CD2930_execute_compound_assignment, Word, (Game
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0xC0u, {target, found});
     Holder_make_empty(game, address_of(result));
-    apply_binary_operator(game, address_of(result), address_of(object->f8), 2u, pointer_cast<Object_08A7858C_3>(found));
+    apply_binary_operator(game, address_of(result), address_of(object->symbol), 2u, pointer_cast<Object_08A7858C_3>(found));
     target = source;
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0xC4u, {target, address_of(result)});
     func_08A61584(game, context, &result);
-    gt_core_holder_destroy(game, &result.f0);
+    gt_core_holder_destroy(game, &result.holder);
     return gt_core_holder_destroy(game, &source);
 }
 
 // Builds temporaries from the key at object + 8 (argument 0) and the table of argument 1, stores the last one through
 // 0x08A61584 and destroys them.
 GT_FUNCTION(0x08C20838u, Class_08CD2908_define_module_variable, Word, (Game &game, Ptr<Object_08A622CC> self, Ptr<Object_08A61584> context)) {
-    const Ptr<u32> key = address_of(self->f8);
+    const Ptr<u32> key = address_of(self->symbol);
     GT_FRAME(0x30u);
     GT_LOCAL(u32, lookup, 0u);
     GT_LOCAL(Object_08A61584_1, result, 4u);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08C20838u, Class_08CD2908_define_module_variable, Word, (Game &gam
     copy_symbol_at_index(game, &lookup, pointer_cast<Object_08A759E0_1>(key), 0u);
     create_module_variable(game, address_of(result), address_of(lookup), table, address_of(holder));
     func_08A61584(game, context, &result);
-    gt_core_holder_destroy(game, &result.f0);
+    gt_core_holder_destroy(game, &result.holder);
     Symbol_release(game, &lookup);
     return gt_core_holder_destroy(game, pointer_cast<u32>(&holder));
 }
@@ -185,28 +185,28 @@ GT_FUNCTION(0x08C21C84u, Class_08CD28E0_create_and_add_from_context, Word, (Game
     GT_LOCAL(u32, copy, 0u);
     GT_LOCAL(Object_08A5BAD8, holder, 4u);
     Holder_make_empty(game, address_of(holder));
-    const Ptr<Object_08A61DD4_object> owner = context->f34->f30;
+    const Ptr<Object_08A61DD4_object> owner = context->holder->code_object;
     if (owner == 0u) gt_core_null_object_check(game);
     if (signed_of(owner->f34) >= 7) {
         const Ptr<Object_08C21C84_table> table = func_08A6158C(game, context);
         if (table != address_of(holder)) gt_core_holder_reset(game, &holder, table->f0);
     }
     const Ptr<Object_08808D54> target = func_08A61624(game, context);
-    Holder_copy_3(game, address_of(copy), &holder.f0);
+    Holder_copy_3(game, address_of(copy), &holder.core);
     create_and_add_from_source(game, target, object + 8u, &copy);
     gt_core_holder_destroy(game, &copy);
-    return gt_core_holder_destroy(game, &holder.f0);
+    return gt_core_holder_destroy(game, &holder.core);
 }
 
 // Destructor of an object with holders at +4 and +8: sets its vtable, destroys +8, sets the base vtable, destroys +4.
 GT_FUNCTION(0x08C28558u, Class_08CD4168_destroy, Word, (Game &game, Ptr<Object_08C2822C> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CD4168;
+        object->method_table = methods_08CD4168;
         gt_core_holder_destroy(game, object + 8u);
-        object->f0 = methods_08CD1F30;
+        object->method_table = methods_08CD1F30;
     }
-    return gt_core_holder_destroy(game, address_of(object->f4));
+    return gt_core_holder_destroy(game, address_of(object->holder));
 }
 
 } // namespace gt::game

@@ -24,7 +24,7 @@ u32 sext(u32 value, unsigned bits) {
 // cleared. 08B3457C closes it; the result is 1 for a hit, else 0.
 GT_FUNCTION(0x08B435E0u, Class_08CDA9A0_release_record_ownership, Word, (Game &game, Ptr<Object_08B08450> self, u32 key)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->mutex);
     const u32 id = sext(key, 16);
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_08B41560_table> table = self + 0x454u;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B435E0u, Class_08CDA9A0_release_record_ownership, Word, (Game &g
         } while (count != index);
     }
     if (object != 0u) {
-        const Ptr<Object_088EAB7C_vtable> vtable = self->f0;
+        const Ptr<Object_088EAB7C_vtable> vtable = self->method_table;
         const u32 wanted = sext(object->f16, 16);
         const u32 method = vtable->f90;
         if (wanted == call_pointer(game, method, {self}).v0) {

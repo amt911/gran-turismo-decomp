@@ -20,7 +20,7 @@ GT_FUNCTION(0x088DD870u, count_valid_type_one_entries, Word, (Game &game, Ptr<Ob
     u32 matched = 0u;
     for (s32 index = 0; index < count; ++index) {
         const Ptr<Object_088E7E94> entry = address_of(self->fC0->f0[index]);
-        if (entry->f4 == 1u && signed_of(entry->f1FC) >= -1) ++matched;
+        if (entry->entry_type == 1u && signed_of(entry->f1FC) >= -1) ++matched;
     }
     return matched;
 }
@@ -37,14 +37,14 @@ GT_FUNCTION(0x088DD8E0u, tally_entries_by_type, Void, (Game &game, Ptr<Object_08
     u32 not_three_zero = 0u;
     for (s32 index = 0; index < count; ++index) {
         const Ptr<Object_088E7E94> entry = address_of(block->fC0->f0[index]);
-        const u32 kind = entry->f4;
+        const u32 kind = entry->entry_type;
         if (kind == 1u) {
             kind_one += 1u;
-            if (entry->f1C == 0u) kind_one_zero += 1u;
+            if (entry->is_player == 0u) kind_one_zero += 1u;
         }
         if (kind != 3u) {
             not_three += 1u;
-            if (entry->f1C == 0u) not_three_zero += 1u;
+            if (entry->is_player == 0u) not_three_zero += 1u;
         }
     }
     block->f5AC = kind_one_zero;

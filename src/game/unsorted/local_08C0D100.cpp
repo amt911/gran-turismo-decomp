@@ -45,10 +45,10 @@ GT_FUNCTION(0x08C0D100u, insert_record, Void, (Game &game, Ptr<Object_08BE5A78> 
     GT_FRAME(0x80u);
     GT_LOCAL(Object_089F7BD4_1, local_24, 0x24u);
     GT_LOCAL(Object_089F9B34, local_34, 0x34u);
-    Ptr<Object_089F7908> end = pointer_cast<Object_089F7908>(vector->f4);
-    if (end == vector->f8) {
+    Ptr<Object_089F7908> end = pointer_cast<Object_089F7908>(vector->end);
+    if (end == vector->capacity) {
         // Full: 2 * size elements (0x40 bytes when empty), the element at position, then the tail.
-        const Ptr<Object_08BE5988> begin = pointer_cast<Object_08BE5988>(vector->f0);
+        const Ptr<Object_08BE5988> begin = pointer_cast<Object_08BE5988>(vector->begin);
         s32 size = static_cast<s32>(end - begin) >> 6;
         if (static_cast<u32>(size) == kElementLimit) {
             // std::__throw_length_error("vector::_M_insert_aux"): does not return.
@@ -63,37 +63,37 @@ GT_FUNCTION(0x08C0D100u, insert_record, Void, (Game &game, Ptr<Object_08BE5A78> 
             bytes = doubled < static_cast<u32>(size) ? 0u - kElementSize : doubled << 6;
         }
         const Ptr<Object_08BE5988> fresh = allocate_memory(game, bytes, 4u);
-        const Ptr<Object_08C0D100_constructed> constructed = copy_entry_range_3(game, pointer_cast<Object_08BE7828>(vector->f0), position, fresh);
+        const Ptr<Object_08C0D100_constructed> constructed = copy_entry_range_3(game, pointer_cast<Object_08BE7828>(vector->begin), position, fresh);
         if (constructed != 0u) {
             element_copy_value(game, constructed, value);
             constructed->f0 = kElementVtable;  // delay slot of the first call
             copy_color_array_storage(game, address_of(constructed->f20), address_of(value->f20));
             copy_color_array_storage(game, constructed + 0x30u, value + 0x30u);
         }
-        const Ptr<Object_089F7908> end_stale = pointer_cast<Object_089F7908>(vector->f4);
+        const Ptr<Object_089F7908> end_stale = pointer_cast<Object_089F7908>(vector->end);
         const Ptr<Object_089F7908> copied_to = copy_entry_range_3(game, pointer_cast<Object_08BE7828>(position), end_stale, constructed + kElementSize);
-        const Ptr<Object_08BE5988> begin_again = pointer_cast<Object_08BE5988>(vector->f0);
-        destroy_64_byte_elements(game, begin_again, vector->f4, frame.at(0u));
-        const Ptr<Object_08BE5988> begin_final = pointer_cast<Object_08BE5988>(vector->f0);
+        const Ptr<Object_08BE5988> begin_again = pointer_cast<Object_08BE5988>(vector->begin);
+        destroy_64_byte_elements(game, begin_again, vector->end, frame.at(0u));
+        const Ptr<Object_08BE5988> begin_final = pointer_cast<Object_08BE5988>(vector->begin);
         if (begin_final != 0u) {
             free_memory(game, begin_final);
         }
         const Ptr<Object_0897434C> new_end = fresh + bytes;
-        vector->f8 = new_end;
-        vector->f4 = pointer_cast<Object_08BECEAC_2>(copied_to);
-        vector->f0 = pointer_cast<Object_089A0774>(fresh);
+        vector->capacity = new_end;
+        vector->end = pointer_cast<Object_08BECEAC_2>(copied_to);
+        vector->begin = pointer_cast<Object_089A0774>(fresh);
         return;
     }
     if (end != 0u) {
         // Move the last element into the slot being appended, so the insert has a hole to shift into.
         const Ptr<Object_08C0D100_last> last = end - kElementSize;
         element_copy_value(game, end, last);
-        end->f0 = kElementVtable;  // delay slot of the first call
+        end->method_table = kElementVtable;  // delay slot of the first call
         copy_color_array_storage(game, end + 0x20u, address_of(last->f20));
         copy_color_array_storage(game, end + 0x30u, last + 0x30u);
-        end = pointer_cast<Object_089F7908>(vector->f4);
+        end = pointer_cast<Object_089F7908>(vector->end);
     }
-    vector->f4 = end + kElementSize;
+    vector->end = end + kElementSize;
     // The value's own copy on the frame: vtable at +4, its body from +8, members at +0x24 / +0x34.
     put(game, frame.at(4u), kElementVtable);
     put(game, frame.at(8u), value->f4);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08C0D100u, insert_record, Void, (Game &game, Ptr<Object_08BE5A78> 
         put_float(game, frame.at(0x10u + 4u * index), value->fC[index]);
     copy_color_array_storage(game, pointer_cast<Object_089F9B34>(&local_24), address_of(value->f20));
     copy_color_array_storage(game, &local_34, value + 0x30u);
-    const Ptr<Object_089F7908> new_end = pointer_cast<Object_089F7908>(vector->f4);
+    const Ptr<Object_089F7908> new_end = pointer_cast<Object_089F7908>(vector->end);
     const u32 hole = new_end - 2u * kElementSize;
     const s32 moves = static_cast<s32>(hole - position) >> 6;
     for (s32 index = 0; index < moves; ++index) {

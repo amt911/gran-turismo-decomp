@@ -42,9 +42,9 @@ GT_FUNCTION(0x08ADAB7Cu, get_contiguous_size_at_offset, Word, (Game &game, u32 i
     if (object == 0u) {
         return 0u;
     }
-    const s32 position = signed_of(object->f3C + offset);
-    const s32 size = signed_of(object->f2C);
-    const u32 until = object->f40 - offset;
+    const s32 position = signed_of(object->position + offset);
+    const s32 size = signed_of(object->size);
+    const u32 until = object->limit - offset;
     const u32 room = static_cast<u32>(size) - static_cast<u32>(remainder(position, size));
     return room < until ? room : until;
 }

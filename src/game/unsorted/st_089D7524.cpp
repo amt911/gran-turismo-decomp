@@ -106,10 +106,10 @@ GT_FUNCTION(0x089DB588u, set_outline_color, Void, (Game &game, Ptr<Object_089DB5
 // Copies the word at other+0x10 into self+0x150+0x10 after 0x089641C4(self+0x150), unless other is already self+0x150.
 GT_FUNCTION(0x089DB5CCu, set_color_2, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_08811684_3> other)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A0B050> member = address_of(self->f150);
+    const Ptr<Object_08A0B050> member = address_of(self->color);
     if (member != other) {
         Vector4_assign(game, member, other);
-        member->f10 = other->f10;
+        member->color_index = other->f10;
     }
 }
 

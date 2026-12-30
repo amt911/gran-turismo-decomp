@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B32460u, terminate_adhoc, Void, (Game &game, Ptr<Object_08B31950
     const s32 status = platform::net_adhocctl_get_state(game, frame.at(0u));
     const u32 flag = word(game, frame.at(0u));
     if (status >= 0 && flag != 0u) platform::net_adhocctl_disconnect(game);
-    terminate_adhocctl(game, address_of(self->f18));
+    terminate_adhocctl(game, address_of(self->adhoc_stack));
     platform::net_adhoc_term(game);
 }
 
@@ -50,11 +50,11 @@ GT_FUNCTION(0x08B32460u, terminate_adhoc, Void, (Game &game, Ptr<Object_08B31950
 // 0x2C00 bytes with 0x08B318E4 into self+0x18, and clears the nine bytes at self+0xC..self+0x14.
 GT_FUNCTION(0x08B328E8u, Class_08CDA730_construct_2, Word, (Game &game, Ptr<Object_08B31950> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CDA730;
+    self->method_table = methods_08CDA730;
     self->f4 = 0u;
     self->f8 = 0u;
     const u32 answer = allocate_memory_block_2(game, 0x2C00u);
-    self->f18.f0 = answer;
+    self->adhoc_stack.f0 = answer;
     for (u32 offset = 0u; offset < 9u; ++offset) put8(game, self + 0xCu + offset, 0u);
     return answer;
 }
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B328E8u, Class_08CDA730_construct_2, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08B32AD0u, Class_08CDA820_construct_2, Word, (Game &game, Ptr<Object_08B32A98> self, u32 second)) {
     GT_FRAME(0x10u);
     Class_08CD95C0_construct_3(game, pointer_cast<Object_08B22C04>(self), second, text_08C93B34);
-    self->f0 = methods_08CDA820;
+    self->method_table = methods_08CDA820;
     return methods_08CDA820;
 }
 
@@ -96,17 +96,17 @@ GT_FUNCTION(0x08B340D0u, unregister_memory_stick_callback, Void, (Game &game)) {
 // its count reaches zero), then installs the base vtable 0x08CD9428 at self+0 (v0 = that vtable).
 GT_FUNCTION(0x08B38D70u, Class_08CDA928_destroy, Word, (Game &game, Ptr<Object_08B38C00> self)) {
     GT_FRAME(0x10u);
-    self->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
+    self->method_table = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
     Class_08CDA908_destroy(game, address_of(self->f1C));
     Class_08CDA908_destroy(game, address_of(self->f14));
-    const Ptr<Object_08C4F1B4> counted = self->f10;
-    self->fC = methods_08CDA8F8;
+    const Ptr<Object_08C4F1B4> counted = self->buffer;
+    self->method = methods_08CDA8F8;
     if (counted != 0u) {
-        const u32 references = counted->f4 - 1u;
-        counted->f4 = references;
+        const u32 references = counted->reference_count - 1u;
+        counted->reference_count = references;
         if (references == 0u) call_virtual(game, counted, 4u, {counted});
     }
-    self->f0 = pointer_cast<Object_08B38C00_0>(methods_08CD9428);
+    self->method_table = pointer_cast<Object_08B38C00_0>(methods_08CD9428);
     return methods_08CD9428;
 }
 

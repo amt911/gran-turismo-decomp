@@ -104,7 +104,7 @@ GT_FUNCTION(0x088C85C0u, draw_strips_if_enabled, Word, (Game &game, u32, u32 a1)
 // builds an orthonormal basis with the float-vector helpers, and transforms the four rows of `out` by it. A null id
 // query clears self[8] and answers 0.
 GT_FUNCTION(0x088C85E4u, build_oriented_track_quad, Void, (Game &game, Ptr<Object_088C85E4> self, Ptr<Object_088C85E4_1> out, u32 mode_arg, float angle)) {
-    const auto handle = [&] { return u32(self->f4); };  // read again for each call
+    const auto handle = [&] { return u32(self->handle); };  // read again for each call
     GT_FRAME(0x100u);
     GT_LOCAL(Object_088D32E0, local_0, 0u);
     GT_LOCAL(Object_088D32E0, local_C, 0xCu);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x088C85E4u, build_oriented_track_quad, Void, (Game &game, Ptr<Objec
     GT_LOCAL(float[4], local_38, 0x38u);
     GT_LOCAL(Vector4, local_48, 0x48u);
     if (query_through_helper(game, handle(), 0x6u) == 0u) {
-        self->f8 = 0u;
+        self->ready = 0u;
         return;
     }
     const u32 wanted = mode_arg & 0xFFu;
@@ -142,17 +142,17 @@ GT_FUNCTION(0x088C85E4u, build_oriented_track_quad, Void, (Game &game, Ptr<Objec
         }
     }
     get_node_floor_position(game, &local_C, handle(), kind, angle);
-    const float here_x = local_C.f0.x;
-    const float here_y = local_C.f0.y;
-    const float here_z = local_C.f0.z;
+    const float here_x = local_C.position.x;
+    const float here_y = local_C.position.y;
+    const float here_z = local_C.position.z;
     local_18[4] = here_x;
     local_18[5] = here_y;
     local_18[6] = here_z;
     local_18[7] = 1.0f;
     get_node_floor_position(game, &local_0, handle(), kind, angle + 1.0f);
-    const float ahead_x = local_0.f0.x;
-    const float ahead_y = local_0.f0.y;
-    const float ahead_z = local_0.f0.z;
+    const float ahead_x = local_0.position.x;
+    const float ahead_y = local_0.position.y;
+    const float ahead_z = local_0.position.z;
     local_18[0] = local_18[4];
     local_18[1] = local_18[5];
     local_18[2] = local_18[6];
@@ -162,9 +162,9 @@ GT_FUNCTION(0x088C85E4u, build_oriented_track_quad, Void, (Game &game, Ptr<Objec
     local_38[2] = ahead_z;
     local_18[7] = 1.0f;
     local_38[3] = 1.0f;
-    local_C.f0.x = ahead_x;
-    local_C.f0.y = ahead_y;
-    local_C.f0.z = ahead_z;
+    local_C.position.x = ahead_x;
+    local_C.position.y = ahead_y;
+    local_C.position.z = ahead_z;
     // the up vector (0, 1, 0, 0)
     put_float(game, frame.at(0x58u), 0.0f);
     put_float(game, frame.at(0x5Cu), 1.0f);
@@ -555,11 +555,11 @@ GT_FUNCTION(0x088CA740u, sample_surface_basis_and_transform, Void, (Game &game, 
     u32 mode;
     u32 variant;
     if (flag != 0u) {
-        const u32 object = self->fC;
+        const u32 object = self->world;
         if (call_virtual(game, object, 0x18u, {object, 9u}).v0 != 0u) {
             mode = 9u;
             variant = 8u;
-        } else if (call_virtual(game, self->fC, 0x18u, {self->fC, 2u}).v0 != 0u) {
+        } else if (call_virtual(game, self->world, 0x18u, {self->world, 2u}).v0 != 0u) {
             mode = 2u;
             variant = 1u;
         } else {
@@ -567,11 +567,11 @@ GT_FUNCTION(0x088CA740u, sample_surface_basis_and_transform, Void, (Game &game, 
             variant = 5u;
         }
     } else {
-        const u32 object = self->fC;
+        const u32 object = self->world;
         if (call_virtual(game, object, 0x18u, {object, 8u}).v0 != 0u) {
             mode = 8u;
             variant = 7u;
-        } else if (call_virtual(game, self->fC, 0x18u, {self->fC, 1u}).v0 != 0u) {
+        } else if (call_virtual(game, self->world, 0x18u, {self->world, 1u}).v0 != 0u) {
             mode = 1u;
             variant = 0u;
         } else {
@@ -579,28 +579,28 @@ GT_FUNCTION(0x088CA740u, sample_surface_basis_and_transform, Void, (Game &game, 
             variant = 5u;
         }
     }
-    u32 low = self->f30;
-    u32 high = self->f34;
+    u32 low = self->low;
+    u32 high = self->high;
     u64 sampled = probe_surface_contact(game, self, mode, low, high, vec_a, vec_b, 0.0f, scale);
     low = static_cast<u32>(sampled);
     high = static_cast<u32>(sampled >> 32);
-    self->f30 = low;
-    self->f34 = high;
+    self->low = low;
+    self->high = high;
     sampled = probe_surface_contact(game, self, mode, low, high, vec_c, 0u, 0.0f, scale + 1.0f);
     low = static_cast<u32>(sampled);
     high = static_cast<u32>(sampled >> 32);
-    self->f30 = low;
-    self->f34 = high;
+    self->low = low;
+    self->high = high;
     sampled = snap_point_to_surface(game, self, mode, low, high, vec_a);
     low = static_cast<u32>(sampled);
     high = static_cast<u32>(sampled >> 32);
-    self->f30 = low;
-    self->f34 = high;
+    self->low = low;
+    self->high = high;
     sampled = snap_point_to_surface(game, self, mode, low, high, vec_c);
     low = static_cast<u32>(sampled);
     high = static_cast<u32>(sampled >> 32);
-    self->f30 = low;
-    self->f34 = high;
+    self->low = low;
+    self->high = high;
     local_0[0] = float_at(game, vec_a);
     local_0[1] = float_at(game, vec_a + 4u);
     local_0[2] = float_at(game, vec_a + 8u);
@@ -952,7 +952,7 @@ GT_FUNCTION(0x088CBEB0u, wrap_angles_and_steps, Void, (Game &game, Ptr<Object_08
     float period;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088CB668_state> source = self->f63C;
+        const Ptr<Object_088CB668_state> source = self->state;
         period = call_pointer(game, source->f0->f14, {source}).f0;
     }
     for (const u32 offset : {1504u, 1508u, 1512u}) {
@@ -987,7 +987,7 @@ GT_FUNCTION(0x088CBFD4u, get_driving_line_disp_flags, Word, (Game &game)) {
         object->f4 = 0u;
         object->fC = 0u;
         object->f10 = 0u;
-        object->f0 = methods_08CC34D8;
+        object->method_table = methods_08CC34D8;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         libc_atexit(game, 0x088CC95Cu);
     }

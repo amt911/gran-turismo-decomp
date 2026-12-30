@@ -21,14 +21,14 @@ using namespace structured;
 GT_FUNCTION(0x08C5400Cu, StdioFilebuf_construct, Word, (Game &game, Ptr<Object_08C53F94> self)) {
     GT_FRAME(0x10u);
     construct_with_lookup_2(game, self);
-    self->f0 = methods_08CDAF38;
+    self->method_table = methods_08CDAF38;
     return methods_08CDAF38;
 }
 
 GT_FUNCTION(0x08C5403Cu, StdioFilebuf_construct_2, Word, (Game &game, Ptr<Object_08C53F94> self)) {
     GT_FRAME(0x10u);
     construct_with_lookup_2(game, self);
-    self->f0 = methods_08CDAF38;
+    self->method_table = methods_08CDAF38;
     return methods_08CDAF38;
 }
 
@@ -37,12 +37,12 @@ GT_FUNCTION(0x08C5403Cu, StdioFilebuf_construct_2, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08C5457Cu, destroy_file_stream_and_reference, Void, (Game &game, Ptr<Object_08C5457C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDC298;
+        self->method_table = methods_08CDC298;
         close_file_stream(game, pointer_cast<Object_08C76AFC>(self));
-        func_08B61708(game, address_of(self->f24));
-        self->f0 = methods_08CDBDF0;
+        func_08B61708(game, address_of(self->file_handle));
+        self->method_table = methods_08CDBDF0;
     }
-    release_reference_3(game, address_of(self->f1C));
+    release_reference_3(game, address_of(self->locale));
 }
 
 // Sets the object at a0 to vtable 0x08CDC298, calls 0x08C78130 on it and 0x08B61708 on its +0x24 part, then sets the vtable to
@@ -50,12 +50,12 @@ GT_FUNCTION(0x08C5457Cu, destroy_file_stream_and_reference, Void, (Game &game, P
 GT_FUNCTION(0x08C545ECu, StdioFilebuf_destroy, Void, (Game &game, Ptr<Object_08C53F94> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDC298;
+        self->method_table = methods_08CDC298;
         close_file_stream(game, pointer_cast<Object_08C76AFC>(self));
-        func_08B61708(game, address_of(self->f24));
-        self->f0 = methods_08CDBDF0;
+        func_08B61708(game, address_of(self->file));
+        self->method_table = methods_08CDBDF0;
     }
-    release_reference_3(game, address_of(self->f1C));
+    release_reference_3(game, address_of(self->reference));
 }
 
 // Getter: returns the word at +0x14 of a0.
@@ -72,17 +72,17 @@ GT_FUNCTION(0x08C5466Cu, func_08C5466C, Word, (Game &game, Ptr<Object_08C5466C> 
 }
 
 GT_FUNCTION(0x08C54674u, func_08C54674, Void, (Game &game, Ptr<Object_08C54674> self)) {
-    self->f0 = methods_08CDB088;
+    self->method_table = methods_08CDB088;
     destroy_callback_list_and_reference(game, pointer_cast<Object_08B6534C>(self));
 }
 
 GT_FUNCTION(0x08C54684u, Ios_destroy, Void, (Game &game, Ptr<Object_08C54674> self)) {
-    self->f0 = methods_08CDB088;
+    self->method_table = methods_08CDB088;
     destroy_callback_list_and_reference(game, pointer_cast<Object_08B6534C>(self));
 }
 
 GT_FUNCTION(0x08C54694u, Ios_destroy_and_free, Void, (Game &game, Ptr<Object_08C54674> self)) {
-    self->f0 = methods_08CDB088;
+    self->method_table = methods_08CDB088;
     {
         GT_FRAME(0x10u);
         destroy_callback_list_and_reference(game, pointer_cast<Object_08B6534C>(self));
@@ -150,11 +150,11 @@ GT_FUNCTION(0x08C54C20u, imbue_stream_locale, Word, (Game &game, u32 self, Ptr<O
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B5C450, local_0, 0u);
     GT_LOCAL(Object_08B5C450, local_4, 4u);
-    copy_shared_reference(game, self, address_of(holder->f6C));
+    copy_shared_reference(game, self, address_of(holder->locale));
     imbue_locale(game, address_of(local_4), holder, value);
     release_reference_3(game, &local_4);
     func_08C548C4(game, holder, value);
-    const Ptr<Object_08C54C20_child> child = holder->f78;
+    const Ptr<Object_08C54C20_child> child = holder->child;
     if (child != 0u) {
         copy_shared_reference(game, &local_0, address_of(child->f1C));
         call_pointer(game, child->f0->f8, {child, value});
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08C54E74u, copy_stream_format, Word, (Game &game, Ptr<Object_08B65
         return self;
     }
 
-    const Ptr<Object_08B6543C_member> inline_records = address_of(self->f24);
+    const Ptr<Object_08B6543C_member> inline_records = address_of(self->inline_records);
     const s32 count = static_cast<s32>(source->f64);
     Ptr<Object_08B6543C_member> records = inline_records;
     if (count >= 9) {
@@ -231,15 +231,15 @@ GT_FUNCTION(0x08C54E74u, copy_stream_format, Word, (Game &game, Ptr<Object_08B65
     const Ptr<Object_08B6534C_node> holder = source->f18;
     if (holder != 0u) func_08B6085C(game, address_of(holder->fC), 1u);
     invoke_event_callbacks(game, self, 0u);
-    const Ptr<Object_08B6543C_member> old_records = self->f68;
+    const Ptr<Object_08B6543C_member> old_records = self->records;
     if (old_records != inline_records) {
         if (old_records != 0u) operator_delete_array(game, old_records);
-        self->f68 = 0u;
+        self->records = 0u;
     }
     release_callback_list(game, self);
 
     const s32 total = static_cast<s32>(source->f64);
-    self->f18 = holder;
+    self->callback_list = holder;
     if (total > 0) {
         const Ptr<Object_08C54E74_from> from = source->f68;
         for (s32 i = 0; i != total; ++i) {
@@ -247,8 +247,8 @@ GT_FUNCTION(0x08C54E74u, copy_stream_format, Word, (Game &game, Ptr<Object_08B65
             records[i].f4 = from[i].f4;
         }
     }
-    self->f68 = records;
-    self->f64 = static_cast<u32>(total);
+    self->records = records;
+    self->capacity = static_cast<u32>(total);
     self->fC = source->fC;
     self->f8 = source->f8;
     self->f4 = source->f4;
@@ -265,7 +265,7 @@ GT_FUNCTION(0x08C54E74u, copy_stream_format, Word, (Game &game, Ptr<Object_08B65
     self->f74 = source->f74;
 
     copy_shared_reference(game, &temporary, address_of(source->f6C));
-    assign_retain_release_reference(game, address_of(self->f6C), pointer_cast<Object_08B5D1E0_1>(&temporary));
+    assign_retain_release_reference(game, address_of(self->locale), pointer_cast<Object_08B5D1E0_1>(&temporary));
     release_reference_3(game, &temporary);
     func_08C548C4(game, self, self + 0x6Cu);
     invoke_event_callbacks(game, self, 2u);
@@ -291,9 +291,9 @@ GT_FUNCTION(0x08C553B0u, install_vtable_pointers, Word, (Game &game, Ptr<Object_
     const Ptr<Object_08C553B0_place_0C> place_0C = self + word(game, word_0C - 0xCu);
     place_00->f0 = word_14;
     self->f4 = 0u;
-    self->f8 = word_0C;
+    self->secondary_method_table = word_0C;
     place_0C->f8 = word_10;
-    self->f0 = word_04;
+    self->method_table = word_04;
     place_04->f0 = word_08;
     return place_00;
 }
@@ -317,13 +317,13 @@ GT_FUNCTION(0x08C5541Cu, link_record_to_table_entries, Void, (Game &game, Ptr<Ob
     const Ptr<Object_08C5541C_a1> first_entry = self + word(game, first_link - 0xCu);
     const Ptr<Object_08C5541C_a2> second_entry = self + word(game, second_link - 0xCu);
     const u32 first_entry_value = table->f10;
-    self->f8 = first_link;
+    self->member_method_table = first_link;
     first_entry->f8 = first_entry_value;
     self->f4 = 0u;
-    self->f0 = second_link;
+    self->main_method_table = second_link;
     second_entry->f0 = second_entry_value;
-    self->fC.f0 = methods_08CDB088;
-    destroy_callback_list_and_reference(game, address_of(self->fC));
+    self->part.method_table = methods_08CDB088;
+    destroy_callback_list_and_reference(game, address_of(self->part));
 }
 
 GT_FUNCTION(0x08C55470u, func_08C55470, Void, (Game &game, Ptr<u32> self)) {
@@ -464,20 +464,20 @@ GT_FUNCTION(0x08C55D18u, install_vtable_pointers_2, Void, (Game &game, Ptr<Objec
 }
 
 GT_FUNCTION(0x08C55D38u, func_08C55D38, Void, (Game &game, Ptr<Object_08C55D38> self)) {
-    const u32 offset = word(game, self->f0 - 0xCu);
+    const u32 offset = word(game, self->method_table - 0xCu);
     destroy_stream_with_subobject(game, self + offset);
 }
 
 // 0x08C55D4C: vtable words at +0 and +8, a zero at +4, a tail call on this + 8 (v0 = this, v1 = the second vtable).
 GT_FUNCTION(0x08C55D4Cu, destroy_stream_with_subobject, Void, (Game &game, Ptr<Object_08C55664> self)) {
-    self->f0 = methods_08CDB174;
-    self->f8.f0 = methods_08CDB088;
+    self->method_table = methods_08CDB174;
+    self->sub.method_table = methods_08CDB088;
     self->f4 = 0u;
     destroy_callback_list_and_reference(game, self + 8u);
 }
 
 GT_FUNCTION(0x08C55D74u, func_08C55D74, Void, (Game &game, Ptr<Object_08C55D38> self)) {
-    const u32 offset = word(game, self->f0 - 0xCu);
+    const u32 offset = word(game, self->method_table - 0xCu);
     destroy_and_delete_2(game, self + offset);
 }
 

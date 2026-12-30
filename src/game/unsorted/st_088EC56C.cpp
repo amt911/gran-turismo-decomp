@@ -112,9 +112,9 @@ static u32 construct_041(Game &game, u32 self) {
 GT_FUNCTION(0x088EC56Cu, queue_found_entry_request, Word, (Game &game, u32 caller, u32 lookup_key, Ptr<Object_088EC56C_2> object)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    const u32 source = object->f538;
+    const u32 source = object->source;
     const Ptr<Object_088EC56C_found> found = call_virtual(game, source, 0x74u, {source, lookup_key}).v0;
-    const u32 enabled = object->fB4;
+    const u32 enabled = object->callback;
     if (enabled == 0u) {
         return enabled;
     }
@@ -128,7 +128,7 @@ GT_FUNCTION(0x088EC56Cu, queue_found_entry_request, Word, (Game &game, u32 calle
     put(game, frame.at(0x14u), 0u);
     put8(game, frame.at(0x18u), 0u);
     queue_ring_request_2(game, object, found, frame.at(0u));
-    const u32 current = object->f538;
+    const u32 current = object->source;
     if ((result = call_virtual(game, current, 0xA0u, {current}).v0) == 0u) return result;
     return push_ring_value(game, object, caller);
 }
@@ -350,12 +350,12 @@ GT_FUNCTION(0x088ED758u, handle_message, Word, (Game &game, u32 id, u32 message,
 
 // Under the lock at object +8, runs 0x088EEDD8 on each of the four 0x90-byte entries of the table at object +4.
 GT_FUNCTION(0x088EF0A8u, copy_all_source_buffers, Word, (Game &game, Ptr<Object_088EEF20> object)) {
-    const Ptr<Object_08ACD7F4_1> section = address_of(object->f8);
+    const Ptr<Object_08ACD7F4_1> section = address_of(object->mutex);
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, section);
         for (u32 offset = 0u; offset != 0x240u; offset += 0x90u) {
-            copy_between_source_and_buffer(game, object->f4 + offset);
+            copy_between_source_and_buffer(game, object->block + offset);
         }
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, section));

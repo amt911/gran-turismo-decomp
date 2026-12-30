@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AD90ACu, initialize_sound_system, Void, (Game &game, Ptr<s8> hos
     get_string_or_default_3(game, host, text_08C90934, address_of(state->fC), 0u);
     get_string_or_default_3(game, host, text_08C90944, address_of(state->f1C), 0x20u);
 
-    const Ptr<Object_08AD90AC_block> block = allocate_aligned_block_2(game, state->f1C.f0 * 32u + 0x20u, 1u);
+    const Ptr<Object_08AD90AC_block> block = allocate_aligned_block_2(game, state->f1C.count * 32u + 0x20u, 1u);
     if (block == 0u) {
         log_error(0x284u, text_08C9098C);
         tear_down_modules(game, state);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08AD90ACu, initialize_sound_system, Void, (Game &game, Ptr<s8> hos
     for (u32 i = 0u; i < 2u; ++i) {
         const Ptr<Object_08AD90AC_header> header = address_of(state->f18->f0[i]);
         header->f0 = elements;
-        const u32 capacity = state->f1C.f0;
+        const u32 capacity = state->f1C.count;
         header->fC = 0u;
         elements += capacity * 16u;
         header->f4 = 0u;

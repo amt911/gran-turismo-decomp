@@ -37,7 +37,7 @@ GT_FUNCTION(0x0884F734u, free_block_and_decrement_count, Word, (Game &game, u32 
 GT_FUNCTION(0x089010A0u, subtract_and_wrap, Float, (Game &game, Ptr<Object_08900DE8> object, u32 flag, float value, float step)) {
     const float moved = value - step;
     if ((flag & 0xFFu) != 0u) return moved;
-    const float limit = object->f14;
+    const float limit = object->wrap_period;
     const float half = psp_mul(limit, 0.5f);
     if (half < moved) return moved - limit;
     if (moved < float_of(bits_of(half) ^ 0x80000000u)) return moved + limit;

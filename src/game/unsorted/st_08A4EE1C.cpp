@@ -21,9 +21,9 @@ using namespace structured;
 
 // Address of an element in the table at a0+8: index is the halfword at a1+2, element size the halfword at a0+0x12.
 GT_FUNCTION(0x08A4F750u, get_indexed_table_element_address, Word, (Game &game, Ptr<Object_08A4F73C> table, Ptr<Object_08A4F750_1> key)) {
-    const u32 base = table->f8;
+    const u32 base = table->base;
     const u32 index = key->f2;
-    const u32 size = table->f12;
+    const u32 size = table->size;
     return base + index * size;
 }
 
@@ -36,15 +36,15 @@ GT_FUNCTION(0x08A4F76Cu, func_08A4F76C, Void, (Game &game, Ptr<Object_08A4F76C>,
 GT_FUNCTION(0x08A4FD08u, construct_font_entry, Word, (Game &game, Ptr<Object_08A4F76C> self, Ptr<u8> source)) {
     GT_FRAME(0x20u);
     String_construct_characters(game, pointer_cast<Object_08B93CD8>(self), source, frame.at(0u));
-    self->f4 = 0u;
-    self->f5 = 0u;
+    self->flags = 0u;
+    self->kind = 0u;
     self->f6 = 0u;
     self->f7 = 0u;
-    self->f8 = 0u;
-    self->fC = 0u;
+    self->entries = 0u;
+    self->slots = 0u;
     const u32 value = sum_range_lengths(game);
     self->f10 = value;
-    self->f12 = 0u;
+    self->entry_size = 0u;
     return value;
 }
 
@@ -93,8 +93,8 @@ GT_FUNCTION(0x08A50634u, get_size_bytes, Void, (Game &game, Ptr<Object_08A50288>
         second_out->f0 = second;
         return;
     }
-    *first_out = font->f8->f4;
-    const Ptr<Object_08A4F73C> fallback = font->f8;
+    *first_out = font->default_font->f4;
+    const Ptr<Object_08A4F73C> fallback = font->default_font;
     second_out->f0 = fallback->f5;
 }
 

@@ -45,39 +45,39 @@ using namespace st_08C11A30;
 // 0x08C11600); gives back where it ended up.
 GT_FUNCTION(0x08C11A30u, insert_96_byte_element, Word, (Game &game, Ptr<Object_08BE6244> vector, Ptr<Object_08BE7730> position, Ptr<Object_08BE7730> value)) {
     GT_FRAME(0x20u);
-    Ptr<Object_08C10EE8_2> begin = pointer_cast<Object_08C10EE8_2>(vector->f0);
-    Ptr<Object_089D76A8> end = pointer_cast<Object_089D76A8>(vector->f4);
-    const Ptr<Object_08C10EE8_2> capacity = vector->f8;
+    Ptr<Object_08C10EE8_2> begin = pointer_cast<Object_08C10EE8_2>(vector->begin);
+    Ptr<Object_089D76A8> end = pointer_cast<Object_089D76A8>(vector->end);
+    const Ptr<Object_08C10EE8_2> capacity = vector->capacity;
     // The compiler's exact division by 0x60: shift by 5, then multiply by the inverse of 3 (kept modulo 2^32).
     const u32 index = static_cast<u32>(signed_of(position - begin) >> 5) * 0xAAAAAAABu;
     if (end == capacity || end != position) {
         insert_96_byte_element_copy(game, vector, position, value);
-        begin = pointer_cast<Object_08C10EE8_2>(vector->f0);
+        begin = pointer_cast<Object_08C10EE8_2>(vector->begin);
     } else {
         if (end != 0u) {
             const u32 field_4 = value->f4[0u];
-            const float x = value->fC;
-            const float y = value->f10;
-            const float z = value->f14;
-            const float w = value->f18;
-            const float extra = value->f1C;
+            const float x = value->x;
+            const float y = value->y;
+            const float z = value->z;
+            const float w = value->w;
+            const float extra = value->extra;
             const u32 field_8 = value->f4[1u];
-            end->f0[0u].f0 = methods_08CCFF88;
-            end->f0[0u].f4[0u] = field_4;
-            end->f0[0u].f4[1u] = field_8;
-            end->f0[0u].fC = x;
-            end->f0[0u].f10 = y;
-            end->f0[0u].f14 = z;
-            end->f0[0u].f18 = w;
-            end->f0[0u].f1C = extra;
+            end->element[0u].f0 = methods_08CCFF88;
+            end->element[0u].f4[0u] = field_4;
+            end->element[0u].f4[1u] = field_8;
+            end->element[0u].fC = x;
+            end->element[0u].f10 = y;
+            end->element[0u].f14 = z;
+            end->element[0u].f18 = w;
+            end->element[0u].f1C = extra;
             copy_vec4_over_default_2(game, end + 0x20u, value + 0x20u);
-            end->f0[0u].f30 = value->f30;
+            end->element[0u].f30 = value->f30;
             copy_vec4_over_default_2(game, end + 0x40u, value + 0x40u);
-            end->f0[0u].f50 = value->f50;
-            end = pointer_cast<Object_089D76A8>(vector->f4);
-            begin = pointer_cast<Object_08C10EE8_2>(vector->f0);
+            end->element[0u].f50 = value->last;
+            end = pointer_cast<Object_089D76A8>(vector->end);
+            begin = pointer_cast<Object_08C10EE8_2>(vector->begin);
         }
-        vector->f4 = end + 0x60u;
+        vector->end = end + 0x60u;
     }
     return begin + index * 0x60u;
 }
@@ -89,15 +89,15 @@ GT_FUNCTION(0x08C2BD64u, erase_tree_range_2, Void, (Game &game, Ptr<Object_08C2B
     const Ptr<Object_08B5F174> first = range_begin;
     const Ptr<Object_08B5F174> last = range_end;
     GT_FRAME(0x40u);
-    const Ptr<Object_08B5F174> header = address_of(tree->f4);
-    const Ptr<Object_08B5F174> leftmost = tree->f4.f8.f0;
+    const Ptr<Object_08B5F174> header = address_of(tree->tree_header);
+    const Ptr<Object_08B5F174> leftmost = tree->tree_header.leftmost.f0;
     if (leftmost == first && last == header) {
           // the clear below may leave v0 untouched
-        destroy_string_symbol_subtree(game, tree, pointer_cast<Object_08B5F174>(tree->f4.f4.f0));
-        tree->f4.fC.f0 = header;
-        tree->f4.f10.f0 = 0u;
-        tree->f4.f8.f0 = header;
-        tree->f4.f4.f0 = 0u;
+        destroy_string_symbol_subtree(game, tree, pointer_cast<Object_08B5F174>(tree->tree_header.parent.root));
+        tree->tree_header.rightmost.f0 = header;
+        tree->tree_header.entry.f0 = 0u;
+        tree->tree_header.leftmost.f0 = header;
+        tree->tree_header.parent.root = 0u;
         return;
     }
       // the upper half of the empty string's address, loaded before the loop test
@@ -108,8 +108,8 @@ GT_FUNCTION(0x08C2BD64u, erase_tree_range_2, Void, (Game &game, Ptr<Object_08C2B
         release_text_r14(game.rt, game.ctx, word(game, node + 0x1Cu), frame.at(0u));
         Symbol_release(game, address_of(node->f10));
         free_memory(game, node);
-        const u32 count = tree->f4.f10.f0 - 1u;
-        tree->f4.f10.f0 = count;
+        const u32 count = tree->tree_header.entry.f0 - 1u;
+        tree->tree_header.entry.f0 = count;
     }
 }
 

@@ -23,7 +23,7 @@ GT_FUNCTION(0x089A6F84u, set_second_state, Void, (Game &game, Ptr<mRootTransitio
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, data_08CF4994);
-        self->f1C = value;
+        self->second_state = value;
     }
     gt_libc_page_heap_heap_unlock(game, data_08CF4994);
 }
@@ -50,23 +50,23 @@ GT_FUNCTION(0x089AA9BCu, mRenderContext_setMousePosition, Word, (Game &game, Ptr
     GT_FRAME(0x20u);
     const u32 lock = data_08CF4A2C;
     gt_libc_page_heap_heap_lock(game, lock);
-    if (object->fF8 == 0u) object->fE4 = x;
-    if (object->fF9 == 0u) object->fE8 = y;
-    clamp_point_to_rect(game, pointer_cast<Object_08809BB0_1>(object), address_of(object->fE4), address_of(object->fE8));
-    if (object->fF8 == 0u) {
-        const float current_x = object->fE4;
+    if (object->x_lock == 0u) object->mouse_x = x;
+    if (object->y_lock == 0u) object->mouse_y = y;
+    clamp_point_to_rect(game, pointer_cast<Object_08809BB0_1>(object), address_of(object->mouse_x), address_of(object->mouse_y));
+    if (object->x_lock == 0u) {
+        const float current_x = object->mouse_x;
         object->f74 = 0u;
         object->f78 = 0u;
-        object->f7C = current_x;
+        object->current_x = current_x;
     }
-    if (object->fF9 == 0u) {
-        const float current_y = object->fE8;
+    if (object->y_lock == 0u) {
+        const float current_y = object->mouse_y;
         object->f80 = 0u;
         object->f84 = 0u;
-        object->f88 = current_y;
+        object->current_y = current_y;
     }
-    const u32 flag_a = object->fF8;
-    const u32 flag_b = object->fF9;
+    const u32 flag_a = object->x_lock;
+    const u32 flag_b = object->y_lock;
     object->fFA = (flag_a != 0u || flag_b != 0u) ? 1u : 0u;
     frame.close();
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
@@ -79,21 +79,21 @@ GT_FUNCTION(0x089AAA94u, move_position, Word, (Game &game, Ptr<Object_089773D0_2
     GT_FRAME(0x20u);
     const u32 lock = data_08CF4A2C;
     gt_libc_page_heap_heap_lock(game, lock);
-    if (self->fF8 == 0u) self->fE4 += dx;
-    if (self->fF9 == 0u) self->fE8 += dy;
-    clamp_point_to_rect(game, pointer_cast<Object_08809BB0_1>(self), address_of(self->fE4), address_of(self->fE8));
-    if (self->fF8 == 0u) {
+    if (self->x_lock == 0u) self->mouse_x += dx;
+    if (self->y_lock == 0u) self->mouse_y += dy;
+    clamp_point_to_rect(game, pointer_cast<Object_08809BB0_1>(self), address_of(self->mouse_x), address_of(self->mouse_y));
+    if (self->x_lock == 0u) {
         self->f74 = 0u;
-        self->f7C = self->fE4;
+        self->current_x = self->mouse_x;
         self->f78 = 0u;
     }
-    if (self->fF9 == 0u) {
+    if (self->y_lock == 0u) {
         self->f80 = 0u;
-        self->f88 = self->fE8;
+        self->current_y = self->mouse_y;
         self->f84 = 0u;
     }
-    const u32 flag_a = self->fF8;
-    const u32 flag_b = self->fF9;
+    const u32 flag_a = self->x_lock;
+    const u32 flag_b = self->y_lock;
     self->fFA = (flag_a != 0u || flag_b != 0u) ? 1u : 0u;
     frame.close();
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));

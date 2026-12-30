@@ -17,10 +17,10 @@ using namespace structured;
 // Appends a halfword to the growable array at self: if the write cursor (+0x2C) is below the end
 // (+0x24), stores value at it, advances the cursor by 2 and returns 1; otherwise returns 0.
 GT_FUNCTION(0x08B273A0u, append_halfword, Word, (Game &game, Ptr<Object_08B272A0> self, u32 value)) {
-    const Ptr<Object_08B28090_1> cursor = self->f2C;
-    if (cursor < self->f24) {
-        cursor->f0 = value;
-        self->f2C = cursor + 2u;
+    const Ptr<Object_08B28090_1> cursor = self->symbol_cursor;
+    if (cursor < self->symbol_buffer_end) {
+        cursor->index = value;
+        self->symbol_cursor = cursor + 2u;
         return 1u;
     } else {
         return 0u;
@@ -35,15 +35,15 @@ GT_FUNCTION(0x08B276BCu, encode_code_length_runs, Void, (Game &game, Ptr<Object_
     GT_FRAME(0x20u);
     if (count <= 0) return;
     for (s32 index = 0; index != count; ++index) {
-        const u32 key = record->fE;
-        if (self->f3C == key) {
-            const u32 bumped = self->f3E + 1u;
-            self->f3E = bumped;
+        const u32 key = record->code_length;
+        if (self->pending_length == key) {
+            const u32 bumped = self->pending_count + 1u;
+            self->pending_count = bumped;
         } else {
             flush_pending_run(game, self);
-            self->f3C = key;
+            self->pending_length = key;
             if (key == 0u) {
-                self->f3E = 1u;
+                self->pending_count = 1u;
             } else {
                 func_08B27474(game, self, key);
                 count_code_length_symbol(game, self, key);
@@ -77,8 +77,8 @@ GT_FUNCTION(0x08B28D94u, clear_flags_locked, Void, (Game &game, Ptr<Object_08ACD
     {
         GT_FRAME(0x10u);
         RecursiveLock_acquire(game, self);
-        self->f28 = 0u;
-        self->f29 = 0u;
+        self->is_waiting = 0u;
+        self->is_pending = 0u;
     }
     RecursiveLock_release(game, self);
 }

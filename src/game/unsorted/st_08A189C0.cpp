@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
-    const Ptr<u32> source = address_of(self->f4);
+    const Ptr<u32> source = address_of(self->text);
     const u32 empty_text = &g_08D74FDC;
 
     String_copy(game, frame.at(0x24u), source);
@@ -96,12 +96,12 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
         put(game, text, empty_text);
         read_and_store_token(game, other, text);
         if (read_and_store_token(game, other, text) == 0x102u) {
-            get_directory_part(game, address_of(item), address_of(other->f4));
+            get_directory_part(game, address_of(item), address_of(other->directory));
             String_append_text(game, pointer_cast<Object_08BEED1C>(&item), table_08CA9C58, 1u);
             append_byte_string_in_place(game, pointer_cast<Object_08B89054>(&item), text);
             String_append_text(game, pointer_cast<Object_08BEED1C>(&item), text_08CA9C5C, 8u);
-            if (load_object_from_file(game, &item, self->fC) != 0u) {
-                const Ptr<Object_08A189C0_current> object = word(game, self->fC);
+            if (load_object_from_file(game, &item, self->object_id) != 0u) {
+                const Ptr<Object_08A189C0_current> object = word(game, self->object_id);
                 if (object == 0u) gt_core_null_object_check(game);
                 object->f60 |= 0x10u;
             }
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
 
     item = empty_text;
     read_and_store_token(game, other, pointer_cast<Object_089868A8_1>(&item));
-    const Ptr<Object_08A189C0_holder> target = self->fC;
+    const Ptr<Object_08A189C0_holder> target = self->object_id;
     get_shared_manager_singleton(game, address_of(local_18));
     const Ptr<Object_089C7128> key = local_18;
     if (key == 0u) gt_core_null_object_check(game);
@@ -125,14 +125,14 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
     release_string_793(game.rt, game.ctx, local_14, frame.at(1u));
     gt_core_holder_destroy(game, &local_18);
 
-    const Ptr<Object_08A189C0_holder> holder = self->fC;
+    const Ptr<Object_08A189C0_holder> holder = self->object_id;
     const Ptr<Object_08A189C0_current> object = holder->f0;
     if (object != 0u) {
         call_virtual(game, object, 0x128u, {object});
         for (;;) {
             const u32 code = read_and_store_token(game, other, pointer_cast<Object_089868A8_1>(&item));
             if (code == 0xFFFFFFFFu || code == 0x7Du) break;
-            const Ptr<Object_08A189C0_current> current = word(game, self->fC);
+            const Ptr<Object_08A189C0_current> current = word(game, self->object_id);
             if (current == 0u) gt_core_null_object_check(game);
             const u32 listener = current + 0x38u;
             if (call_virtual(game, listener, 8u, {listener, other, address_of(item)}).v0 == 0u) skip_brace_block(game, other, 0u);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
 
 // Hands the value at self+0x14 to the smart pointer `destination`, unless that is the member itself.
 GT_FUNCTION(0x08A18E28u, Class_08CD0618_copy_holder_to, Word, (Game &game, Ptr<Object_08A18E28> self, u32 destination)) {
-    const Ptr<u32> member = address_of(self->f14);
+    const Ptr<u32> member = address_of(self->core_holder);
     if (member != destination) return gt_core_holder_reset(game, destination, *member);
     return member;
 }

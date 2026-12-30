@@ -53,9 +53,9 @@ u32 make_native_method_u32(Game &game, u32 owner, u32 text, u32 method_pair, u32
     Symbol_release(game, &holder.f0);  // text / method_pair as the original leaves them (the method,
                                                                       // the `lui` of 0x08B867AC)
     slot = object;
-    func_08A5D414(game, &wrapped.f0, address_of(slot));
+    func_08A5D414(game, &wrapped.value_holder, address_of(slot));
     call_method_with_resolved_value(game, owner, &wrapped);
-    return gt_core_holder_destroy(game, &wrapped.f0);
+    return gt_core_holder_destroy(game, &wrapped.value_holder);
 }
 
 // make_native_method(owner, name..., pair *method_pair, pair *data_pair) with the member's base constructor and vtable: a holder h from
@@ -84,9 +84,9 @@ void make_native_method_void(Game &game, u32 owner, u32 text, u32 method_pair, u
     Symbol_release(game, &holder.f0);  // text / method_pair as the original leaves them (the method,
                                                                       // the `lui` of 0x08B867AC)
     slot = object;
-    func_08A5D414(game, &wrapped.f0, address_of(slot));
+    func_08A5D414(game, &wrapped.value_holder, address_of(slot));
     call_method_with_resolved_value(game, owner, &wrapped);
-    gt_core_holder_destroy(game, &wrapped.f0);
+    gt_core_holder_destroy(game, &wrapped.value_holder);
 }
 
 } // namespace

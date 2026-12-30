@@ -23,7 +23,7 @@ GT_FUNCTION(0x08C74D38u, replace_string_range_3, Word, (Game &game, Ptr<Object_0
     }
     const Ptr<Object_0880D054_2> destination = self->f0 + offset;
     if (count == 1u) {
-        destination->f0[0u] = *source;
+        destination->buffer[0u] = *source;
         return self;
     }
     gt_libc_memcpy(game, destination, source, count);

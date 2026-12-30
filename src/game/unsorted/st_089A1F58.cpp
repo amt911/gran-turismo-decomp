@@ -28,8 +28,8 @@ using namespace structured;
 // looked up through 0x089C9C34 and 0x089C677C answers for it.
 GT_FUNCTION(0x089A32C4u, has_key_locally_or_shared, Word, (Game &game, Ptr<Object_0880BEB0_1> self, Ptr<Object_089A32C4_1> name)) {
     GT_FRAME(0x20u);
-    const u32 object = self->f150;
-    if (object != 0u && contains_key(game, object, name->f0) != 0u) {
+    const u32 object = self->table;
+    if (object != 0u && contains_key(game, object, name->string_rep) != 0u) {
         return 1u;
     }
     GT_LOCAL(u32, holder, 0u);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x089A361Cu, set_size_from_arguments, Void, (Game &game, u32, Ptr<Ob
 // value, stores what 0x089FE2E0 makes of it in the holder and answers 1, else 0.
 GT_FUNCTION(0x089A41A8u, get_converted_value_by_key, Word, (Game &game, Ptr<Object_089A41A8> self, Ptr<u32> result, Ptr<u32> key)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_089A41A8_entry> entry = find_weak_ref_entry(game, address_of(self->f154), key);
+    const Ptr<Object_089A41A8_entry> entry = find_weak_ref_entry(game, address_of(self->map), key);
     if (entry == self + 0x158u) {
         return 0u;
     }
@@ -92,7 +92,7 @@ GT_FUNCTION(0x089A41A8u, get_converted_value_by_key, Word, (Game &game, Ptr<Obje
 // Object (argument 0): answers whether 0x08BF63A8 on the container at +0x16C returns something other than the address at +0x170.
 GT_FUNCTION(0x089A4250u, has_key_2, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> key)) {
     GT_FRAME(0x10u);
-    const u32 found = find_holder_map_entry(game, address_of(self->f16C), key);
+    const u32 found = find_holder_map_entry(game, address_of(self->map), key);
     return found != self + 0x170u ? 1u : 0u;
 }
 
@@ -101,11 +101,11 @@ GT_FUNCTION(0x089A5314u, clear_tree_2, Void, (Game &game, Ptr<Object_08968668> s
     GT_FRAME(0x10u);
     const Ptr<Object_08BF738C> tree = self + 0x154u;
     const u32 header = self + 0x158u;
-    destroy_weak_ref_tree(game, tree, tree->f8);
+    destroy_weak_ref_tree(game, tree, tree->root);
     tree->f10 = header;
     tree->f14 = 0u;
-    tree->fC = header;
-    tree->f8 = 0u;
+    tree->header = header;
+    tree->root = 0u;
 }
 
 // Object (argument 0), a value (argument 1): when 0x089A717C accepts them, calls 0x089A7C80 and then waits while 0x089A6EA4 answers 2.
@@ -127,17 +127,17 @@ GT_FUNCTION(0x089A8F34u, refresh_top_item, Word, (Game &game, Ptr<Object_08809BB
     {
         GT_FRAME(0x10u);
         if ((result = func_089A8EA8(game, self)) == 0u) return result;
-        const s32 index = signed_of(bits(self->f18.f44));
+        const s32 index = signed_of(bits(self->navigation_state.rest_limit));
         if (index >= 0) {
-            const Ptr<Vector4> element = self->f18.f40 + static_cast<u32>(index) * 16u;
+            const Ptr<Vector4> element = self->navigation_state.f40 + static_cast<u32>(index) * 16u;
             if (!(0.0f < element->z) || !(0.0f < element->w)) return element;
             call_virtual(game, self, 0x13Cu, {self});
             has_element = true;
         }
     }
-    const Ptr<Object_08988F44_answer> table = self->f0;
+    const Ptr<Object_08988F44_answer> table = self->method_table;
     if (has_element) {
-        const Ptr<Vector4> current = self->f18.f40 + bits(self->f18.f44) * 16u;
+        const Ptr<Vector4> current = self->navigation_state.f40 + bits(self->navigation_state.rest_limit) * 16u;
         return call_table(game, table, 0x144u, {self, current}).v0;
     } else {
         return call_table(game, table, 0x140u, {self}).v0;
@@ -174,11 +174,11 @@ GT_FUNCTION(0x089AC020u, MRenderContext_appendRootTransition, Word, (Game &game,
     GT_LOCAL(u32, target, 0u);
     GT_LOCAL(Object_089ABDCC_1, input, 4u);
     mRenderContext_holder_from(game, &target, source);
-    mRootTransition_holder_from(game, &input.f0, extra);
+    mRootTransition_holder_from(game, &input.held_object, extra);
     const Ptr<Object_08809BB0_1> object = target;
     if (object == 0u) gt_core_null_object_check(game);
     set_transition_held_object(game, object, &input);
-    gt_core_holder_destroy(game, &input.f0);
+    gt_core_holder_destroy(game, &input.held_object);
     return gt_core_holder_destroy(game, &target);
 }
 

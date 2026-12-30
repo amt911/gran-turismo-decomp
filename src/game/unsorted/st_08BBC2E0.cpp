@@ -85,13 +85,13 @@ GT_FUNCTION(0x08BBC794u, func_08BBC794, Word, (Game &game, u32, u32 a1, u32 a2))
 // Under the lock at this+0x6C: 0x08B34888 locks, 0x08B2CE7C(this+8, value) updates the state, and when 0x08B2D1A8(this+8)
 // equals the word at this+0x68 the wake-up 0x08B34CA0(lock) runs; the tail call 0x08B34B24(lock) unlocks (v0 is its).
 GT_FUNCTION(0x08BBD3B4u, free_block_under_lock, Word, (Game &game, Ptr<Object_08BBD3B4> self, u32 value)) {
-    const Ptr<Object_08ACD404_1> lock = address_of(self->f6C);
+    const Ptr<Object_08ACD404_1> lock = address_of(self->lock);
     {
         GT_FRAME(0x20u);
         RecursiveLock_acquire(game, lock);
-        free_block_3(game, address_of(self->f8), value);
-        const u32 answer = get_largest_free_block_size(game, address_of(self->f8));
-        if (answer == self->f68) move_pending_nodes_to_list(game, lock);
+        free_block_3(game, address_of(self->allocator), value);
+        const u32 answer = get_largest_free_block_size(game, address_of(self->allocator));
+        if (answer == self->capacity) move_pending_nodes_to_list(game, lock);
     }
     return static_cast<u32>(RecursiveLock_release(game, lock));
 }

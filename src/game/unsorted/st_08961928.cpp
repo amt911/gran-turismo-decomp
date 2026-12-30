@@ -29,8 +29,8 @@ GT_FUNCTION(0x08965A80u, mWidgetEvent_destroy, Word, (Game &game, Ptr<Object_089
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        self->f0 = methods_08CC6970;
-        const u32 member = self->f20;
+        self->method_table = methods_08CC6970;
+        const u32 member = self->member;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
     return func_089BA380(game, pointer_cast<mNodeEvent>(self));
@@ -65,10 +65,10 @@ GT_FUNCTION(0x08966B20u, get_padding, Void, (Game &game, Ptr<Object_08808D54> se
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x14u}});
     if (mWidget_get_packing(game, pointer_cast<Object_08965BE0>(self)) != 0u) {
-        if (out0 != 0u) *out0 = static_cast<u32>(self->f80->f28[0u]);
-        if (out1 != 0u) *out1 = static_cast<u32>(self->f80->f28[1u]);
-        if (out2 != 0u) *out2 = static_cast<u32>(self->f80->f28[2u]);
-        if (out3 != 0u) *out3 = static_cast<u32>(self->f80->f28[3u]);
+        if (out0 != 0u) *out0 = static_cast<u32>(self->f80->padding[0u]);
+        if (out1 != 0u) *out1 = static_cast<u32>(self->f80->padding[1u]);
+        if (out2 != 0u) *out2 = static_cast<u32>(self->f80->padding[2u]);
+        if (out3 != 0u) *out3 = static_cast<u32>(self->f80->padding[3u]);
     } else {
         if (out0 != 0u) *out0 = 0u;
         if (out1 != 0u) *out1 = 0u;

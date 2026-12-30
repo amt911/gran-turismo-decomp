@@ -33,7 +33,7 @@ GT_FUNCTION(0x089445D8u, is_action_allowed, Word, (Game &game, Ptr<Car> self, u3
     }
     if ((record->fB & mask) != 0u) return 0u;
     if (kind == 3u) return has_balance_or_override(game, self) != 0u ? 1u : 0u;
-    if (kind == 2u) return record->f540[1u] != 0 ? 1u : 0u;
+    if (kind == 2u) return record->balance[1u] != 0 ? 1u : 0u;
     return 1u;
 }
 
@@ -74,13 +74,13 @@ GT_FUNCTION(0x08940218u, apply_feedback_request, Void, (Game &game, Ptr<Car> sel
         GT_FRAME(0x10u);
         const Ptr<CarState> record = self->state;
         const s32 kind = record->f3;
-        const u32 setting = static_cast<u32>(request->f1);
+        const u32 setting = static_cast<u32>(request->setting);
         if (kind == 2) {
             record->f4 = 0u;
         } else if (kind == 4 || kind == 0) {
             record->f4 = setting;
         }
-        const u32 enabled = request->fB != 0 ? 1u : 0u;
+        const u32 enabled = request->enabled != 0 ? 1u : 0u;
         set_feedback_flag(game, self, enabled);
     }
     set_feedback_switch(game, self, value);
@@ -120,11 +120,11 @@ GT_FUNCTION(0x08947C74u, add_to_level_capped, Void, (Game &game, Ptr<Car> self, 
 GT_FUNCTION(0x089498F4u, compute_tuning_range_with_override, Word, (Game &game, Ptr<Object_0893C2C0> object, u32 source, u32 replacement, Ptr<s16> third, Ptr<s16> fourth)) {
     GT_FRAME(0x30u);
     GT_LOCAL(s16, local_0, 0u);
-    const u32 previous = u16(object->f150);
-    object->f150 = replacement;
+    const u32 previous = u16(object->base_half);
+    object->base_half = replacement;
     build_gear_ratio_table(game, object, source, pointer_cast<u16>(&local_0), 0u);
-    const u32 result = compute_gear_ratio_tuning_range(game, object->f155, &local_0, third, fourth);
-    object->f150 = previous;
+    const u32 result = compute_gear_ratio_tuning_range(game, object->gear_count, &local_0, third, fourth);
+    object->base_half = previous;
     return result;
 }
 
@@ -153,7 +153,7 @@ GT_FUNCTION(0x0894AA7Cu, update_standstill_state, Void, (Game &game, Ptr<Car> ob
                     break;
                 }
             }
-            const bool held = 0.0f < state->brake || 0.0f < state->f53C;
+            const bool held = 0.0f < state->brake || 0.0f < state->brake_input;
             resting = stopped && held;
         }
     }
@@ -165,7 +165,7 @@ GT_FUNCTION(0x0894AA7Cu, update_standstill_state, Void, (Game &game, Ptr<Car> ob
         return;
     }
     const float first_rate = state->f6B4;
-    const float second_rate = state->f6B8;
+    const float second_rate = state->lateral_acceleration;
     const float first_step = psp_mul(step_time, first_rate);
     const float second_step = psp_mul(step_time, second_rate);
     u32 element = state;
@@ -187,7 +187,7 @@ GT_FUNCTION(0x0894C178u, compute_combined_curve_multiplier, Float, (Game &game, 
     output[1u] = 0.0f;
     float sum = 0.0f;
     for (u32 index = 0u; index < 2u; ++index) {
-        if (self->fE4[index] == 0.0f) continue;
+        if (self->base_values[index] == 0.0f) continue;
         const u32 input = static_cast<u32>(s16_at(game, frame.at(index * 2u)));
         const float share = evaluate_piecewise_curve(game, self, input, index);
         sum = sum + share;

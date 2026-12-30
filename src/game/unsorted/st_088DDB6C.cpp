@@ -52,30 +52,30 @@ GT_FUNCTION(0x088DEDE0u, release_car_slot, Word, (Game &game, Ptr<Object_08865F0
         return 0u;
     }
     const Ptr<Object_088E7E94> slot = address_of(object->fC0->f0[index]);
-    u32 state = slot->f4;
+    u32 state = slot->entry_type;
     if (state == 1u) {
         if (remove_running_entry(game, object, index) == 0u) {
             stop_race_session_and_unlock(game, object, 0u, 0u);
             return 0u;
         }
-        state = slot->f4;
+        state = slot->entry_type;
     }
     if (state != 3u) {
-        const u32 callback = object->fC8.f28.f2C.f0;
+        const u32 callback = object->fC8.channel.node.f0;
         if (callback != 0u) {
-            const u32 first = slot->f0;
-            const Ptr<Object_08862C90> context_word = object->fC8.f28.f2C.f8.f4;
+            const u32 first = slot->slot_id;
+            const Ptr<Object_08862C90> context_word = object->fC8.channel.node.f8.f4;
             put(game, frame.at(0u), first);
-            const u32 field_1C = slot->f1C;
+            const u32 field_1C = slot->is_player;
             put(game, frame.at(8u), context_word);
             put(game, frame.at(4u), field_1C);
             put(game, frame.at(0xCu), 0u);
             call_address(game, callback, {index, frame.at(0u), callback});
         }
-        if (notify != 0u && object->f5E8.f28.f2C.f4 != 0u) {
+        if (notify != 0u && object->f5E8.channel.node.f4 != 0u) {
             const Ptr<Object_08891080_2> world = word(game, object + 0x148u);
             call_virtual(game, world, 0x2Cu, {world, index});
-            queue_byte_record(game, object->f5E8.f28.f2C.f4, address_of(slot->f2E4->f0));
+            queue_byte_record(game, object->f5E8.channel.node.f4, address_of(slot->attached_vector->driver_index));
         }
         reset_and_release_owner(game, pointer_cast<Object_088E8184>(slot));
     }
@@ -87,7 +87,7 @@ GT_FUNCTION(0x088DEDE0u, release_car_slot, Word, (Game &game, Ptr<Object_08865F0
 GT_FUNCTION(0x088E4380u, clear_slot_present_flags, Void, (Game &game, Ptr<Object_088DE24C_2> holder)) {
     for (u32 index = 0u; index != 4u; ++index) holder->f0->f4AC[index] = 0u;
     const Ptr<Object_088EB410> object = holder->f0;
-    object->f52B = 0u;
+    object->has_present_slots = 0u;
 }
 
 // 1 when the virtual at +0x34 of the object held by argument 0 answers nonzero and its byte +0x525 is set, else 0.
@@ -102,7 +102,7 @@ GT_FUNCTION(0x088E494Cu, is_query_true_and_flagged, Word, (Game &game, Ptr<Objec
 // 0 only when the object held by argument 0 has byte +0x554 clear and byte +0x525 set, else 1.
 GT_FUNCTION(0x088E4A30u, is_override_set_or_unflagged, Word, (Game &game, Ptr<Object_088DE24C_2> self)) {
     const Ptr<Object_088EB410> object = self->f0;
-    const bool result = object->f554 != 0u || object->f525 == 0u;
+    const bool result = object->is_override != 0u || object->is_flagged == 0u;
     return result ? 1u : 0u;
 }
 
@@ -125,10 +125,10 @@ GT_FUNCTION(0x088E5454u, copy_shared_state, Void, (Game &game, Ptr<Object_088E54
     }
     const u32 other_line = owner->f54C;
     if (line == other_line) {
-        const u32 moved = out->f0[0u].f2;
-        out->f0[0u].f0 = line;
-        out->f10 = moved;
-        out->f0[0u].f1 = mode;
+        const u32 moved = out->state_records[0u].f2;
+        out->state_records[0u].f0 = line;
+        out->target_count = moved;
+        out->state_records[0u].f1 = mode;
         stage_pending_entries(game, holder->f0->f114, out);
         holder->f0->f514 = 1u;
         finish_state_737(game.rt, game.ctx, holder, out, holder->f0);
@@ -146,11 +146,11 @@ GT_FUNCTION(0x088E5454u, copy_shared_state, Void, (Game &game, Ptr<Object_088E54
     const u32 high_44 = state->f44;
     const u32 field_38 = state->f38;
     const u32 field_3C = state->f3C;
-    out->f38 = field_38;
-    out->f3C = field_3C;
+    out->start_deadline_low = field_38;
+    out->start_deadline_high = field_3C;
     if ((low_40 | high_44) != 0u) {
-        out->f40 = low_40;
-        out->f44 = high_44;
+        out->delayed_deadline_low = low_40;
+        out->delayed_deadline_high = high_44;
     }
     const u32 field_48 = state->f48;
     const u32 field_4C = state->f4C;
@@ -170,31 +170,31 @@ GT_FUNCTION(0x088E5454u, copy_shared_state, Void, (Game &game, Ptr<Object_088E54
     const u32 field_2C = state->f2C;
     const u32 field_28 = state->f28;
     const u32 byte_13 = state->f13;
-    out->f0[0u].f1 = byte_01;
-    out->f1A = byte_1A;
+    out->state_records[0u].f1 = byte_01;
+    out->session_result = byte_1A;
     put16(game, out + 0x0Cu, half_0C);
     put8(game, out + 0x0Eu, byte_0E);
-    out->f0[0u].fA = half_0A;
-    out->f10 = half_10;
-    out->f0[0u].f0 = byte_00;
-    out->f48 = field_48;
-    out->f4C = field_4C;
-    out->f14 = field_14;
+    out->state_records[0u].fA = half_0A;
+    out->target_count = half_10;
+    out->state_records[0u].f0 = byte_00;
+    out->done_time_low = field_48;
+    out->done_time_high = field_4C;
+    out->counter = field_14;
     out->f18 = byte_18;
-    out->f19 = byte_19;
+    out->match_confirmed_flag = byte_19;
     out->f1B = byte_1B;
-    out->f20 = field_20;
-    out->f24 = field_24;
+    out->course_code_low = field_20;
+    out->course_code_high = field_24;
     out->f28 = field_28;
     out->f2C = field_2C;
-    if (byte_13 != 0u) out->f13 = 1u;
+    if (byte_13 != 0u) out->finish_flag = 1u;
 
     // The +0x30 / +0x34 pair is taken when +0x34 is positive, or zero with a nonzero +0x30.
     const s32 count = state->f34;
     const u32 first = state->f30;
     if (count > 0 || (count == 0 && first != 0u)) {
-        out->f30 = first;
-        out->f34 = static_cast<u32>(count);
+        out->timeout_deadline_low = first;
+        out->timeout_deadline_high = static_cast<u32>(count);
     }
     for (u32 offset = 0x5Cu; offset != 0x11Cu; offset += 0x10u) {
         u32 words[4];
@@ -225,15 +225,15 @@ GT_FUNCTION(0x088E5B9Cu, is_busy_2, Word, (Game &game, Ptr<Object_088DE24C_2> ho
     GT_FRAME(0x10u);
     const Ptr<Object_088EB410> object = holder->f0;
     u32 result = 0u;
-    if (object->f534 == 1u) {
+    if (object->is_busy == 1u) {
         result = 1u;
     } else {
-        const u32 line = object->f548;
+        const u32 line = object->line_id;
         if (line != 0xFFFFFFFFu) {
-            if (line != object->f54C) {
+            if (line != object->current_line) {
                 result = 1u;
-            } else if (signed_of(object->f550) >= 2) {
-                if (func_08B08A58(game, object->f28[3u].f8) != 0u) {
+            } else if (signed_of(object->required_count) >= 2) {
+                if (func_08B08A58(game, object->children[3u].f8) != 0u) {
                     result = 1u;
                 } else {
                     result = holder->f0->f524;

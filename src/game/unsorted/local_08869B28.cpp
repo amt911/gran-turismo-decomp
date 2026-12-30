@@ -35,12 +35,12 @@ GT_FUNCTION(0x08869B28u, set_part_angle, Void, (Game &game, Ptr<Object_08869B28>
 // Releases the shared pointer at this->+4: drops the strong count, disposes on zero, drops the weak count, destroys on zero.
 GT_FUNCTION(0x0889A4F0u, release_shared_pointer, Void, (Game &game, Ptr<Object_08899E34> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BACAE8> shared = self->f4;
+    const Ptr<Object_08BACAE8> shared = self->shared_pointer;
     if (shared == 0u) return;
     if (!count_down(game, shared + 4u)) return;
     call_virtual(game, shared, 8u, {shared});
     if (!count_down(game, shared + 8u)) return;
-    const u32 target = shared->f0->fC;
+    const u32 target = shared->method_table->fC;
     frame.close();
     call_address(game, target, {shared});
 }
@@ -79,23 +79,23 @@ GT_FUNCTION(0x08A65658u, Class_08CD29F8_construct_2, Void, (Game &game, Ptr<Obje
 // 2: platform::utility_unload_module on the word at +0xC when the byte at +4 is set, and that byte is cleared. Other states do nothing.
 GT_FUNCTION(0x08B2EE2Cu, unload_module_2, Word, (Game &game, Ptr<Object_08B2EDD4> object)) {
     GT_FRAME(0x10u);
-    const u32 state = object->f0;
+    const u32 state = object->state;
     if (state == 1u) {
-        const u32 current = object->f10;
+        const u32 current = object->handle;
         if (current == 0u) return current;
         platform::stop_module(game, current, 0u, 0u, 0u, 0u);
-        const u32 handle = object->f10;
+        const u32 handle = object->handle;
         frame.close();
         return platform::unload_module(game, handle);
     }
     if (state == 2u) {
-        const u32 active = object->f4;
+        const u32 active = object->active;
         if (active != 0u) {
-            const u32 result = platform::utility_unload_module(game, object->fC);
-            object->f4 = 0u;
+            const u32 result = platform::utility_unload_module(game, object->module_id);
+            object->active = 0u;
             return result;
         }
-        object->f4 = 0u;
+        object->active = 0u;
         return 0u;
     }
     return 2u;

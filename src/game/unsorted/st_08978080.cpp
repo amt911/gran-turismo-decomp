@@ -84,17 +84,17 @@ GT_FUNCTION(0x08978080u, MUpdateContext_Sync, Word, (Game &game, u32, s32 count,
 GT_FUNCTION(0x08979B08u, mUpdateContext_initialize, Word, (Game &game, Ptr<Object_089771F4> self)) {
     GT_FRAME(0x10u);
     const u32 lock = self + 0x20u;
-    const Ptr<Object_089FD5AC> list = address_of(self->f18);
+    const Ptr<Object_089FD5AC> list = address_of(self->event_list);
     gt_libc_page_heap_heap_lock(game, lock);
     clear_release_handle_holder_list(game, pointer_cast<Object_08BEDD64>(list));
-    list->f4 = list;
-    self->f18.f0 = pointer_cast<Object_08BEDE24_1>(list);
+    list->tail = list;
+    self->event_list.head = pointer_cast<Object_08BEDE24_1>(list);
     gt_libc_page_heap_heap_unlock(game, lock);
 
-    const Ptr<Object_0897876C_end_word> field_74 = self->f48.f2C.f0;
-    const u32 field_78 = self->f48.f2C.f4;
-    self->f48.f2C.f8.f4 = field_78;
-    self->f48.f2C.f8.f0 = field_74;
+    const Ptr<Object_0897876C_end_word> field_74 = self->signal_waiter.node.f0;
+    const u32 field_78 = self->signal_waiter.node.f4;
+    self->signal_waiter.node.f8.f4 = field_78;
+    self->signal_waiter.node.f8.f0 = field_74;
     put(game, self + 0x90u, 0x01000000u);
     put8(game, self + 0x88u, 0u);
     put(game, self + 0x8Cu, 0u);
@@ -102,37 +102,37 @@ GT_FUNCTION(0x08979B08u, mUpdateContext_initialize, Word, (Game &game, Ptr<Objec
         put(game, self + 0x94u + i * 4u, 0u);
         put(game, self + 0xECu + i * 4u, 0u);
     }
-    self->f168 = 10u;
-    self->f174 = 20u;
-    self->f16C = 300u;
+    self->first_threshold = 10u;
+    self->repeat_start = 20u;
+    self->repeat_threshold = 300u;
     self->f155 = 0xFFu;
     self->f170 = 1.0f;
     self->f149 = 0xFFu;
     self->f154 = 0xFFu;
-    self->f176 = 6u;
+    self->repeat_span = 6u;
     self->f17C = 0x00FFFFFFu;
     self->f144 = 0u;
     self->f148 = 0u;
     self->f14A[0u].f0 = 0u;
     self->f14A[0u].f1 = 0u;
-    self->f14C[0u] = 0.0f;
+    self->stick_lengths[0u] = 0.0f;
     self->f150 = 0u;
-    self->f156[0u] = 0u;
+    self->repeat_counters[0u] = 0u;
     self->f158 = 0u;
     self->f159 = 0u;
     self->f15A = 0u;
     self->f15B = 0u;
     self->f15C[0u] = 0u;
     self->f160 = 0u;
-    self->f164 = 0u;
+    self->hold_counter = 0u;
     self->f178 = 0u;
 
     const u32 object = func_08977260(game, pointer_cast<Object_08977260>(self));
     call_virtual(game, object, 0x194u, {object});
     reset_two_holder_lists(game, self);
     clear_tick_callbacks(game, self);
-    self->f198 = 1u;
-    self->f1AC = 0u;
+    self->enabled = 1u;
+    self->callback = 0u;
     return 1u;
 }
 
@@ -177,12 +177,12 @@ GT_FUNCTION(0x0897C460u, push_held_direction_key_event, Word, (Game &game, Ptr<O
     }
 
     get_locked_float_pair(game, asked, &local_8, &local_C);
-    const float first = float_of(local_8.f0);
-    const float second = float_of(local_C.f0);
+    const float first = float_of(local_8.x);
+    const float second = float_of(local_C.y);
     const u32 entry = table_08CDE768[direction];
     const Ptr<mKeyPressEvent> block = allocate_memory(game, 0x40u, 4u);
     construct_key_event(game, pointer_cast<mKeyEvent>(block), asked, record_object, entry, offset, 0u, first, second);
-    block->f0 = methods_08CC9758;
+    block->method_table = methods_08CC9758;
     block->f3C = 0u;
     local_0 = block;
     func_089D5E8C(game, address_of(local_4), address_of(local_0));
@@ -197,7 +197,7 @@ GT_FUNCTION(0x0897C460u, push_held_direction_key_event, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x0897D930u, mTransform_construct_3, Word, (Game &game, Ptr<mTransform> self, u32 source)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CB8E48;
+    self->method_table = methods_08CB8E48;
     for (u32 column = 0u; column < 3u; ++column) {
         for (u32 row = 0u; row < 3u; ++row) {
             const u32 offset = row * 0xCu + column * 4u;
@@ -211,7 +211,7 @@ GT_FUNCTION(0x0897D930u, mTransform_construct_3, Word, (Game &game, Ptr<mTransfo
 GT_FUNCTION(0x0897F134u, get_text_locked, Void, (Game &game, u32 self, Ptr<mToolTipFace> owner)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, &g_08CF4100);
-    String_copy(game, frame.at(4u), owner->f1E4 + 8u);
+    String_copy(game, frame.at(4u), owner->text_node + 8u);
     String_from_text(game, self, word(game, frame.at(4u)), frame.at(1u));
     const u32 data = word(game, frame.at(4u));
     const u32 representation = data - 0xCu;
@@ -226,18 +226,18 @@ GT_FUNCTION(0x0897F134u, get_text_locked, Void, (Game &game, u32 self, Ptr<mTool
 GT_FUNCTION(0x08985EE8u, Class_08CCE1A8_construct, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_08985EE8_1> holder)) {
     GT_FRAME(0x10u);
     Class_08CCFA30_construct(game, pointer_cast<Object_089EC798>(self), holder);
-    self->f0 = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
-    self->f30 = &g_08D74FDC;
-    self->f34 = 0u;
+    self->method_table = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
+    self->name = &g_08D74FDC;
+    self->token = 0u;
     return methods_08CCE1A8;
 }
 
 // Destructor of a0: releases the string at +0x30 unless it is the shared empty one, then 0x089ECC78 and 0x08B64654.
 GT_FUNCTION(0x08986058u, Class_08CCE1A8_destroy_and_free, Void, (Game &game, Ptr<Object_08970758_1> self)) {
     GT_FRAME(0x20u);
-    const u32 data = self->f30;
+    const u32 data = self->name;
     const u32 representation = data - 0xCu;
-    self->f0 = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
+    self->method_table = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
     if (representation != &g_08D74FD0) {
         const s32 previous = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (previous <= 0) String_free_block(game, representation);

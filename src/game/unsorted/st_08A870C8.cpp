@@ -22,7 +22,7 @@ GT_FUNCTION(0x08A870C8u, hFunctionObject_invoke_target_without_arguments, Word, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Holder_make_empty(game, address_of(local_0));
-    const Ptr<Object_08A870C8_object> object = holder->f14;
+    const Ptr<Object_08A870C8_object> object = holder->target;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x38u, {object, address_of(local_0), 0u, 0u});
     return gt_core_holder_destroy(game, &local_0);
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A876C8u, hFloat_construct, Word, (Game &game, Ptr<hFloat> self, 
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
-    self->f0 = pointer_cast<Object_08A876C8_0>(methods_08CBBF20);
+    self->method_table = pointer_cast<Object_08A876C8_0>(methods_08CBBF20);
     return methods_08CBBF20;
 }
 
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A8A214u, hElementVariable_construct_2, Word, (Game &game, Ptr<hE
     {
         GT_FRAME(0x10u);
         hVariable_construct(game, pointer_cast<hVariable>(object), &g_08CF6FDC);
-        object->f0 = methods_08CD3438;
+        object->method_table = methods_08CD3438;
         Holder_copy_3(game, object + 0x18u, value);
     }
     return Holder_copy_3(game, object + 0x1Cu, last);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A8A278u, hElementVariable_construct, Void, (Game &game, Ptr<hEle
     {
         GT_FRAME(0x10u);
         hVariable_construct(game, pointer_cast<hVariable>(object), &g_08CF6FDC);
-        object->f0 = methods_08CD3438;
+        object->method_table = methods_08CD3438;
         Holder_copy_3(game, object + 0x18u, value);
     }
     Holder_copy_3(game, object + 0x1Cu, last);
@@ -110,9 +110,9 @@ GT_FUNCTION(0x08A8A278u, hElementVariable_construct, Void, (Game &game, Ptr<hEle
 GT_FUNCTION(0x08A8A690u, hElementVariable_destroy, Word, (Game &game, Ptr<hElementVariable> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD3438;
+        self->method_table = methods_08CD3438;
         gt_core_holder_destroy(game, self + 0x1Cu);
-        gt_core_holder_destroy(game, address_of(self->f18));
+        gt_core_holder_destroy(game, address_of(self->element_value));
     }
     return hVariable_destroy_2(game, pointer_cast<hVariable>(self));
 }

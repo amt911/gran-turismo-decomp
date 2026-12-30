@@ -357,7 +357,7 @@ u32 convert_with_handle(Game &game, u32 destination, u32 a1, u32 mode, u32 indir
         construct_from_key(game, &local_20, address_of(local_4));
         if (member != address_of(local_20)) {
             Vector4_assign(game, member, address_of(local_20));
-            put(game, member + 0x10u, local_20.f10);
+            put(game, member + 0x10u, local_20.color_index);
         }
         release_buffer(address_of(local_4), frame.at(0u));
     }

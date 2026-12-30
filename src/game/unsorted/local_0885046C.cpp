@@ -126,8 +126,8 @@ GT_FUNCTION(0x08C2CC88u, Class_08CD44A8_invoke_member_with_string, Void, (Game &
     registers.set(0u, object);
     get_held_string(game, output_pointer, extra);
     const u32 block = object->f0;
-    const u32 first_step = holder->f18;
-    const u32 first_adjust = holder->f14;
+    const u32 first_step = holder->first_step;
+    const u32 first_adjust = holder->first_adjust;
     const Ptr<Object_08C2CC88_first_index> first_index = block + static_cast<u32>(static_cast<s32>(first_step) >> 1);
     u32 first_target;
     if ((first_step & 1u) != 0u) {
@@ -136,8 +136,8 @@ GT_FUNCTION(0x08C2CC88u, Class_08CD44A8_invoke_member_with_string, Void, (Game &
         first_target = first_adjust;
     }
     const u32 answer = call_pointer(game, first_target, {first_index, first_adjust}).v0;
-    const u32 second_step = holder->f20;
-    const u32 second_adjust = holder->f1C;
+    const u32 second_step = holder->second_step;
+    const u32 second_adjust = holder->second_adjust;
     const Ptr<Object_08C2CC88_second_index> second_index = answer + static_cast<u32>(static_cast<s32>(second_step) >> 1);
     u32 second_target;
     if ((second_step & 1u) != 0u) {

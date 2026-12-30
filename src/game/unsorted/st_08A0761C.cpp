@@ -43,21 +43,21 @@ GT_FUNCTION(0x08A09268u, mColorFace_fill_class, Word, (Game &game)) {
 
 // self: stores 1.0f at self+0, +4, +8, +0xC and -1 at self+0x10, then jumps to 0x08A0B09C.
 GT_FUNCTION(0x08A0B0CCu, construct_from_key, Void, (Game &game, Ptr<Object_08A0B050> self, u32 key)) {
-    self->f0 = 1.0f;
-    self->f4 = 1.0f;
-    self->f8 = 1.0f;
-    self->fC = 1.0f;
-    self->f10 = 0xFFFFFFFFu;
+    self->red = 1.0f;
+    self->green = 1.0f;
+    self->blue = 1.0f;
+    self->alpha = 1.0f;
+    self->color_index = 0xFFFFFFFFu;
     select_entry_by_key(game, self, key);
 }
 
 // self: stores 1.0f at self+0, +4, +8, +0xC and -1 at self+0x10, then jumps to 0x08A0B09C.
 GT_FUNCTION(0x08A0B0F0u, construct_from_key_2, Void, (Game &game, Ptr<Object_08A0B050> self, u32 key)) {
-    self->f0 = 1.0f;
-    self->f4 = 1.0f;
-    self->f8 = 1.0f;
-    self->fC = 1.0f;
-    self->f10 = 0xFFFFFFFFu;
+    self->red = 1.0f;
+    self->green = 1.0f;
+    self->blue = 1.0f;
+    self->alpha = 1.0f;
+    self->color_index = 0xFFFFFFFFu;
     select_entry_by_key(game, self, key);
 }
 

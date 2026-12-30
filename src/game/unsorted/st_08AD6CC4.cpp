@@ -118,9 +118,9 @@ GT_FUNCTION(0x08ADAB3Cu, get_contiguous_filled_size, Word, (Game &game, u32 inde
     if (entry == 0u) {
         return 0u;
     }
-    const u32 start = entry->f3C;
-    const s32 length = signed_of(entry->f2C - start);
-    const s32 limit = signed_of(entry->f40);
+    const u32 start = entry->position;
+    const s32 length = signed_of(entry->size - start);
+    const s32 limit = signed_of(entry->limit);
     return static_cast<u32>(length < limit ? length : limit);
 }
 
@@ -143,27 +143,27 @@ GT_FUNCTION(0x08ADAEECu, is_flagged_entry_empty, Word, (Game &game, u32 object))
 // at +0x16 shows it is already running. The byte is changed between 0x08AEB808 and 0x08AEB82C.
 GT_FUNCTION(0x08ADB03Cu, run_callback_when_reached, Word, (Game &game, Ptr<Object_08ADB03C> self)) {
     GT_FRAME(0x10u);
-    const s32 depth = s8(self->f16);
+    const s32 depth = s8(self->depth);
     if (depth > 0) {
         return static_cast<u32>(depth);
     }
-    if (self->f48 == 0u) {
+    if (self->key == 0u) {
         return 0u;
     }
-    const s32 target = signed_of(self->f40);
-    if (signed_of(self->f54) < target) {
+    const s32 target = signed_of(self->limit);
+    if (signed_of(self->count) < target) {
         return 1u;
     }
     call_enter_hook(game);
-    const u32 entered = self->f16 + 1u;
-    self->f16 = entered;
+    const u32 entered = self->depth + 1u;
+    self->depth = entered;
     call_leave_hook(game);
-    const u32 callback = self->f48;
-    const u32 context = self->f50;
+    const u32 callback = self->key;
+    const u32 context = self->context;
     call_pointer(game, callback, {context, self->f4C});
     call_enter_hook(game);
-    const u32 left = self->f16 - 1u;
-    self->f16 = left;
+    const u32 left = self->depth - 1u;
+    self->depth = left;
     return call_leave_hook(game);
 }
 

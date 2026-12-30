@@ -95,12 +95,12 @@ GT_FUNCTION(0x08BB0BB0u, func_08BB0BB0, Void, (Game &game, Ptr<u32> self)) {
 }
 
 GT_FUNCTION(0x08BB0BC0u, Class_08CC3138_destroy, Word, (Game &game, Ptr<Object_088B26BC> self)) {
-    self->f0 = methods_08CC3138;
+    self->method_table = methods_08CC3138;
     return methods_08CC3138;
 }
 
 GT_FUNCTION(0x08BB0BD0u, Class_08CC3138_destroy_and_free, Void, (Game &game, Ptr<Object_088B26BC> self)) {
-    self->f0 = methods_08CC3138;
+    self->method_table = methods_08CC3138;
     operator_delete(game, self);
 }
 
@@ -123,12 +123,12 @@ GT_FUNCTION(0x08BB0C00u, func_08BB0C00, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BB0C08u, Class_08CC31A0_destroy, Word, (Game &game, Ptr<Object_088B31D0> self)) {
-    self->f0 = methods_08CC31A0;
+    self->method_table = methods_08CC31A0;
     return methods_08CC31A0;
 }
 
 GT_FUNCTION(0x08BB0C18u, Class_08CC31A0_destroy_and_free, Void, (Game &game, Ptr<Object_088B31D0> self)) {
-    self->f0 = methods_08CC31A0;
+    self->method_table = methods_08CC31A0;
     operator_delete(game, self);
 }
 
@@ -504,7 +504,7 @@ GT_FUNCTION(0x08BB1D0Cu, find_upper_bound, Word, (Game &game, Ptr<u32> begin, u3
     while (length > 0) {
         const s32 half = length >> 1;
         const u32 middle = begin + (static_cast<u32>(half) << 2);
-        const u32 key_value = key->f0;
+        const u32 key_value = key->key;
         const u32 answer = call_address(game, compare, {word(game, middle), key_value}).v0;
         if (answer != 0u) {
             begin = middle + 4u;
@@ -563,11 +563,11 @@ GT_FUNCTION(0x08BB2B00u, erase_handle_range, Void, (Game &game, Ptr<Object_08BB2
                     const Ptr<Object_08BB2660_head> list = previous->fC;
                     Ptr<Object_08BB3B64> holder = get_size_class_pools(game);
                     put(game, frame.at(4u), 4u);
-                    Ptr<Object_08BB2660_entry> object = holder->f34;
+                    Ptr<Object_08BB2660_entry> object = holder->entry;
                     if (object == 0u || object->f10 != 4u) {
-                        const Ptr<Object_08BB2B00_owner> owner = pointer_cast<Object_08BB2B00_owner>(holder->f24.f0);
-                        object = Ptr<Object_08BB2B00_given>(find_upper_bound(game, pointer_cast<u32>(owner), holder->f24.f4, frame.at(4u), 0x08BB1B40u))->f0;
-                        holder->f34 = object;  // the new object is what the list update below works on
+                        const Ptr<Object_08BB2B00_owner> owner = pointer_cast<Object_08BB2B00_owner>(holder->map.f0);
+                        object = Ptr<Object_08BB2B00_given>(find_upper_bound(game, pointer_cast<u32>(owner), holder->map.f4, frame.at(4u), 0x08BB1B40u))->f0;
+                        holder->entry = object;  // the new object is what the list update below works on
                     }
                     if (list != 0u) {
                         const Ptr<Object_08BB2660_head> next = object->fC;
@@ -579,11 +579,11 @@ GT_FUNCTION(0x08BB2B00u, erase_handle_range, Void, (Game &game, Ptr<Object_08BB2
                     release_node_chain(game, pointer_cast<Object_08BB1FF0>(previous));
                     holder = get_size_class_pools(game);
                     put(game, frame.at(4u), 0x14u);
-                    object = holder->f34;
+                    object = holder->entry;
                     if (object == 0u || object->f10 != 0x14u) {
-                        const Ptr<Object_08BB2B00_owner> owner = pointer_cast<Object_08BB2B00_owner>(holder->f24.f0);
-                        object = Ptr<Object_08BB2B00_given_v2>(find_upper_bound(game, pointer_cast<u32>(owner), holder->f24.f4, frame.at(4u), 0x08BB1B40u))->f0;
-                        holder->f34 = object;  // the new object is what the list update below works on
+                        const Ptr<Object_08BB2B00_owner> owner = pointer_cast<Object_08BB2B00_owner>(holder->map.f0);
+                        object = Ptr<Object_08BB2B00_given_v2>(find_upper_bound(game, pointer_cast<u32>(owner), holder->map.f4, frame.at(4u), 0x08BB1B40u))->f0;
+                        holder->entry = object;  // the new object is what the list update below works on
                     }
                     if (previous != 0u) {
                         const Ptr<Object_08BB2660_head> next = object->fC;
@@ -620,7 +620,7 @@ GT_FUNCTION(0x08BB3490u, free_heap_block, Void, (Game &game, Ptr<Object_08BB3490
         g_08D75F78 = 0u;
         g_08D75F7C = 0u;
         g_08D75F80 = 0u;
-        g_08D75F5C->f0 = 0u;
+        g_08D75F5C->begin = 0u;
         cxa_guard_release(game, &g_08D75F50);
         libc_atexit(game, 0x088B8234u);
     }

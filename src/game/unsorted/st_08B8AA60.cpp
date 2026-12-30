@@ -108,13 +108,13 @@ GT_FUNCTION(0x08B8AFE8u, insert_record_unguarded_2, Void, (Game &game, Ptr<Objec
     {
         GT_FRAME(0x20u);
         u32 previous = hole - 0x18u;
-        while (is_lexicographically_less(game, pointer_cast<u16>(record->f8.f0), record->f8.f4, pointer_cast<u16>(Ptr<Object_08B8AFE8>(previous)->f8.f0), Ptr<Object_08B8AFE8>(previous)->f8.f4) != 0u) {
+        while (is_lexicographically_less(game, pointer_cast<u16>(record->f8.begin), record->f8.end, pointer_cast<u16>(Ptr<Object_08B8AFE8>(previous)->range.begin), Ptr<Object_08B8AFE8>(previous)->range.end) != 0u) {
             const u32 low = Ptr<Object_08B8AFE8>(previous)->f0;
             const u32 high = Ptr<Object_08B8AFE8>(previous)->f4;
             hole->f0 = low;
             hole->f4 = high;
-            const Ptr<Object_088219F8> target = address_of(hole->f8);
-            const Ptr<Object_088219F8> moved = address_of(Ptr<Object_08B8AFE8>(previous)->f8);
+            const Ptr<Object_088219F8> target = address_of(hole->range);
+            const Ptr<Object_088219F8> moved = address_of(Ptr<Object_08B8AFE8>(previous)->range);
             hole = previous;
             previous -= 0x18u;
             if (target != moved) assign_halfword_vector(game, target, moved);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B8AFE8u, insert_record_unguarded_2, Void, (Game &game, Ptr<Objec
     const u32 high = record->f4;
     hole->f0 = low;
     hole->f4 = high;
-    if (hole + 8u != record + 8u) assign_halfword_vector(game, address_of(hole->f8), address_of(record->f8));
+    if (hole + 8u != record + 8u) assign_halfword_vector(game, address_of(hole->range), address_of(record->f8));
 }
 
 // Unguarded partition of the 24-byte records from `begin` to `end` around the record `pivot` (argument 2); returns the
@@ -133,11 +133,11 @@ GT_FUNCTION(0x08B8B4A4u, partition_records, Word, (Game &game, Ptr<Object_08B8B4
     GT_FRAME(0x40u);
     GT_LOCAL(Object_088219F8, local_10, 0x10u);
     while (true) {
-        while (is_lexicographically_less(game, pointer_cast<u16>(begin->f8.f0), begin->f8.f4, pivot->f8, pivot->fC) != 0u) {
+        while (is_lexicographically_less(game, pointer_cast<u16>(begin->f8.begin), begin->f8.end, pivot->f8, pivot->fC) != 0u) {
             ++begin;
         }
         end -= 0x18u;
-        while (is_lexicographically_less(game, pivot->f8, pivot->fC, pointer_cast<u16>(Ptr<Object_08B8B4A4_1>(end)->f8.f0), Ptr<Object_08B8B4A4_1>(end)->f8.f4) != 0u) {
+        while (is_lexicographically_less(game, pivot->f8, pivot->fC, pointer_cast<u16>(Ptr<Object_08B8B4A4_1>(end)->f8.begin), Ptr<Object_08B8B4A4_1>(end)->f8.end) != 0u) {
             end -= 0x18u;
         }
         if (!(begin < end)) break;

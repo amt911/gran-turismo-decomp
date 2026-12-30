@@ -84,15 +84,15 @@ GT_FUNCTION(0x088C55FCu, get_extra_row_value, Float, (Game &game, Ptr<Object_088
 GT_FUNCTION(0x088C6454u, construct_object_with_block, Word, (Game &game, Ptr<Object_0889867C_1> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    self->f0 = pointer_cast<Object_0889867C_1_0>(methods_08CC3348);
+    self->method_table = pointer_cast<Object_0889867C_1_0>(methods_08CC3348);
     const Ptr<Object_088C541C> block = static_cast<u32>(operator_new(game, 0x18u));
-    block->f0 = methods_08CC3420;
+    block->method_table = methods_08CC3420;
     block->f4 = 0u;
     block->f8 = 0.0f;
-    block->fC = 0u;
-    block->f10 = 0u;
+    block->count = 0u;
+    block->array = 0u;
     block->f14 = 0u;
-    self->f4 = block;
+    self->array = block;
     return block;
 }
 
@@ -180,12 +180,12 @@ GT_FUNCTION(0x088C896Cu, offset_point_above_course_floor, Void, (Game &game, Ptr
     local_30.f30 = 0u;
     u32 output;
     if (cast_down_to_course_floor(game, object->f4, &local_30, &local_18) != 0u) {
-        vector->y = local_30.f4;
-        vector->z = local_30.f8;
-        vector->x = local_30.f0;
-        direction.x = local_30.f1C;
-        direction.y = local_30.f20;
-        direction.z = local_30.f24;
+        vector->y = local_30.y;
+        vector->z = local_30.z;
+        vector->x = local_30.x;
+        direction.x = local_30.normal_x;
+        direction.y = local_30.normal_y;
+        direction.z = local_30.normal_z;
         output = scaled;
     } else {
         bits(direction.x) = 0u;

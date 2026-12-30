@@ -48,61 +48,61 @@ GT_FUNCTION(0x08983F74u, apply_object_draw_settings, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x20u);
     const Ptr<Object_08A4CDD8> record = g_08CF68E8;  // s0, the delay slot of the first jal
     const float scale = mRenderContext_get_opacity(game, object);  // f20
-    select_entry_with_scale(game, record, self->f30);
-    record->f20 = self->fBC;
-    record->f24 = self->fC0;
-    record->f5C = self->f48;  // the delay slot of the jal
+    select_entry_with_scale(game, record, self->style);
+    record->x_scale = self->scale_x;
+    record->y_scale = self->scale_y;
+    record->f5C = self->shadow_value;  // the delay slot of the jal
     const u32 first = pack_color_scaled_alpha(game, self + 0x50u, scale);
     record->f40 = first;
-    record->f60 = self->f70;  // the delay slot of the jal
+    record->f60 = self->outline_value;  // the delay slot of the jal
     const u32 second = pack_color_scaled_alpha(game, self + 0x80u, scale);
     record->f44 = second;
-    record->f68 = self->fA0;
-    record->f64 = self->fA4;
-    u32 flags = record->f58;
+    record->line_height = self->nextline_offset;
+    record->extra_width = self->type_spacing;
+    u32 flags = record->flags;
     flags = ins_bits(flags, u8_at(game, self + 0x34u), 10u, 1u);
     flags = ins_bits(flags, u8_at(game, self + 0x35u), 11u, 1u);
     flags = ins_bits(flags, u8_at(game, self + 0x39u), 14u, 1u);
     flags = ins_bits(flags, u8_at(game, self + 0x36u), 9u, 1u);
-    record->f58 = flags;  // the delay slot of the jal
+    record->flags = flags;  // the delay slot of the jal
     const u32 third = pack_color_scaled_alpha(game, self + 0x10u, scale);
-    record->f3C = third;
-    flags = ins_bits(record->f58, self->fA8, 12u, 1u);
-    record->f58 = flags;  // the delay slot of the jal
+    record->colour = third;
+    flags = ins_bits(record->flags, self->fA8, 12u, 1u);
+    record->flags = flags;  // the delay slot of the jal
     const float a = func_089A8B38(game, object);
     const float b = func_089A8B50(game, object);
     const float c = func_089A8B68(game, object);
     const float d = func_089A8B80(game, object);
-    record->f48 = a;
-    record->f50 = a + c;
+    record->base_y = a;
+    record->high_y = a + c;
     record->f54 = b + d;
-    record->f4C = b;
+    record->view_top = b;
     if (u8_at(game, self + 0x38u) != 0u) {
         const u32 low = get_table_entry_or_default(game, record, word(game, self + 0x3Cu));
         put8(game, record + 0x58u, low);
-        flags = record->f58 | 0x100u;
-        record->f58 = flags;
+        flags = record->flags | 0x100u;
+        record->flags = flags;
     } else {
         set_position_2(game, record, self->fB4, self->fB8);
     }
     const u32 visible = has_flag_and_value(game, object);
     if (visible != 0u) {
-        flags = record->f58 | 0x2000u;
-        record->f58 = flags;
+        flags = record->flags | 0x2000u;
+        record->flags = flags;
         call_slot(game, object, 0x138u, {object, 1u});
-        const Ptr<Object_08983F74_floats> floats = address_of(object->f140);  // addiu v0, s2, 0x140
-        const float x0 = object->f140.f0, x1 = floats->f4;
-        flags = record->f58;
-        record->f10 = x0;
-        record->f14 = x1;
+        const Ptr<Object_08983F74_floats> floats = address_of(object->draw_settings);  // addiu v0, s2, 0x140
+        const float x0 = object->draw_settings.f0, x1 = floats->f4;
+        flags = record->flags;
+        record->x0 = x0;
+        record->x1 = x1;
         record->f18 = floats->f8;
         record->f1C = floats->fC;
     } else {
-        flags = ins_bits(record->f58, 0u, 13u, 1u);
-        record->f58 = flags;
+        flags = ins_bits(record->flags, 0u, 13u, 1u);
+        record->flags = flags;
     }
     flags = ins_bits(flags, self->fA9, 16u, 1u);
-    record->f58 = flags;
+    record->flags = flags;
 }
 
 // insert_string(vector, position, value): insert a copy of the string `value` before `position` into a vector of string pointers {begin, end, capacity} (4-byte elements, the element copy is String_copy(dest, source), the element assignment String_assign(dest, source)). With room (end != capacity): a non-null end gets

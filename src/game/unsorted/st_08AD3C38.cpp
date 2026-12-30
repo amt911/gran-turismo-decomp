@@ -73,14 +73,14 @@ GT_FUNCTION(0x08AD508Cu, func_08AD508C, Word, (Game &game)) {
 
 // If the flag byte at self+0x10C is set, clears it, calls 0x08B1FA64(0x08D40598, self+0x48) and tail calls 0x08AD8294(self).
 GT_FUNCTION(0x08AD5940u, Class_08CD6EA0_unregister_and_reset, Void, (Game &game, Ptr<Object_08AD5834> self)) {
-    const u32 flag = self->f10C;
+    const u32 flag = self->is_registered;
     if (flag == 0u) {
         return;
     }
     {
         GT_FRAME(0x10u);
-        self->f10C = 0u;
-        remove_node_locked(game, &g_08D40598, address_of(self->f48));
+        self->is_registered = 0u;
+        remove_node_locked(game, &g_08D40598, address_of(self->registry_node));
     }
     Class_08CD6FC8_reset_both_records(game, pointer_cast<Object_08AD7CC0>(self));
 }
@@ -122,25 +122,25 @@ GT_FUNCTION(0x08AD6A08u, func_08AD6A08, Word, (Game &game, Ptr<Object_08AD6A08> 
 
 // Initialises the object: vtable 0x08CD6EE8 at +0, float 1.0 at +0x30, and zero at +4..+0x2C.
 GT_FUNCTION(0x08AD6BD4u, Class_08CD6EE8_construct, Word, (Game &game, Ptr<Object_08AD5F18> self)) {
-    self->f30 = 1.0f;
-    self->f0 = methods_08CD6EE8;
+    self->factor = 1.0f;
+    self->method_table = methods_08CD6EE8;
     for (u32 offset = 0x4u; offset <= 0x18u; offset += 4u) put(game, self + offset, 0u);
     for (u32 offset = 0x1Cu; offset <= 0x23u; ++offset) put8(game, self + offset, 0u);
-    self->f24 = 0u;
-    self->f28 = 0u;
-    self->f2C = 0u;
+    self->sample_number = 0u;
+    self->voice = 0u;
+    self->key = 0u;
     return methods_08CD6EE8;
 }
 
 // Initialises the object: vtable 0x08CD6EE8 at +0, float 1.0 at +0x30, and zero at +4..+0x2C.
 GT_FUNCTION(0x08AD6C34u, Class_08CD6EE8_construct_2, Void, (Game &game, Ptr<Object_08AD5F18> self)) {
-    self->f30 = 1.0f;
-    self->f0 = methods_08CD6EE8;
+    self->factor = 1.0f;
+    self->method_table = methods_08CD6EE8;
     for (u32 offset = 0x4u; offset <= 0x18u; offset += 4u) put(game, self + offset, 0u);
     for (u32 offset = 0x1Cu; offset <= 0x23u; ++offset) put8(game, self + offset, 0u);
-    self->f24 = 0u;
-    self->f28 = 0u;
-    self->f2C = 0u;
+    self->sample_number = 0u;
+    self->voice = 0u;
+    self->key = 0u;
 }
 
 } // namespace gt::game

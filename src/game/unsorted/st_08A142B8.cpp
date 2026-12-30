@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A14B08u, mMenuGameObjectManager_fill_class, Word, (Game &game)) 
 // Dispatches on the mode at +0 of self: 0 calls 0x08A15800(self, a1, a2, 0), 1 or 2 calls 0x08A15BA8(self, a1, a2, 1); any
 // other mode returns 0 (a3 = the mode < 3 test, 0 or 1).
 GT_FUNCTION(0x08A15D54u, compare_entries_by_mode, Word, (Game &game, Ptr<Object_08A15534> self, Ptr<Object_08A15800_1> arg1, Ptr<Object_08A15800_1> arg2)) {
-    const s32 mode = signed_of(bits(self->f0.x));
+    const s32 mode = signed_of(bits(self->rotation.x));
     if (mode != 0 && (mode < 0 || mode >= 3)) {
         return 0u;
     }

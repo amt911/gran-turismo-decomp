@@ -44,9 +44,9 @@ u32 make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 f
     put(game, object + 0x28u, fourth_second);
     Symbol_release(game, &temp.f0);
     local_0 = object;
-    func_08A5D414(game, &slot.f0, address_of(local_0));
+    func_08A5D414(game, &slot.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, self, &slot);
-    return gt_core_holder_destroy(game, &slot.f0);
+    return gt_core_holder_destroy(game, &slot.value_holder);
 }
 
 // The holder constructors: 0x08A69B3C(&temp, text); object = 0x08A5BC20(0x2C, 4); 0x08A98220(object, &temp); word 0 is the
@@ -75,9 +75,9 @@ void make_holder_void(Game &game, u32 self, u32 text, u32 pair_value, u32 third,
     put(game, object + 0x28u, fourth_second);
     Symbol_release(game, &temp.f0);
     local_0 = object;
-    func_08A5D414(game, &slot.f0, address_of(local_0));
+    func_08A5D414(game, &slot.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, self, &slot);
-    gt_core_holder_destroy(game, &slot.f0);
+    gt_core_holder_destroy(game, &slot.value_holder);
 }
 
 } // namespace

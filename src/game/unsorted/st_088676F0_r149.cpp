@@ -27,9 +27,9 @@ GT_FUNCTION(0x088676F0u, update_voice_weights, Void, (Game &game, Ptr<Object_088
     GT_LOCAL(Object_088A3BD0_1, local_0, 0u);
     put(game, frame.at(0x84u), voices);
     put(game, frame.at(0x88u), skip);
-    const Ptr<Object_08892F74> base = get_voice_table_record(game, address_of(self->f600));
-    Ptr<Object_088676F0_begin> begin = list->f0;
-    const u32 end = list->f4;
+    const Ptr<Object_08892F74> base = get_voice_table_record(game, address_of(self->session));
+    Ptr<Object_088676F0_begin> begin = list->begin;
+    const u32 end = list->end;
     put(game, frame.at(0x80u), end);
     if (end == begin) return;
     s32 processed = 0;
@@ -45,10 +45,10 @@ GT_FUNCTION(0x088676F0u, update_voice_weights, Void, (Game &game, Ptr<Object_088
         }
         if (remaining >= 2) weight *= 0.4f;
         if (remaining >= 4) weight = 0.0f;
-        const float current = self->f4260[payload];
-        self->f4260[payload] = current + (weight - current) * 0.08f;
+        const float current = self->voice_weights[payload];
+        self->voice_weights[payload] = current + (weight - current) * 0.08f;
         voices->f0 += 1u;
-        const float level = self->f4260[payload];
+        const float level = self->voice_weights[payload];
         ++processed;
         if (level <= 0.0f) continue;
         if (signed_of(counter->f0) >= 6) continue;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x088676F0u, update_voice_weights, Void, (Game &game, Ptr<Object_088
         const u32 object = get_slot_selected_object(game, self->f5AC, payload);
         if (object == 0u) continue;
         const u32 slot = counter->f0;
-        base->f22C4[slot] = self->f4260[payload];
+        base->f22C4[slot] = self->voice_weights[payload];
         base->f22F4[slot] = payload;
         const u32 opening = call_virtual(game, object, 0x50u, {object}).v0;
         set_long_text(game, base, counter->f0, opening);
@@ -84,15 +84,15 @@ GT_FUNCTION(0x088676F0u, update_voice_weights, Void, (Game &game, Ptr<Object_088
 GT_FUNCTION(0x088742C8u, Class_08CBFA98_destroy, Word, (Game &game, Ptr<Object_088738E8> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    self->f0 = methods_08CBFA98;
-    clear_record_holders(game, self->fC);
+    self->method_table = methods_08CBFA98;
+    clear_record_holders(game, self->held_object);
     const u32 object = self->f10;
     if (object != 0u) {
-        call_virtual(game, object, 0u, {object, self->fC});
-        self->fC = 0u;
+        call_virtual(game, object, 0u, {object, self->held_object});
+        self->held_object = 0u;
         self->f10 = 0u;
     }
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 

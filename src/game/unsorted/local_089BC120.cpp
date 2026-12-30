@@ -92,18 +92,18 @@ GT_FUNCTION(0x089BC120u, mNode_destroy_with_event, Void, (Game &game, Ptr<Object
 // The widget loads: flag 0x40, virtuals +0x140 on itself and +0x158 on the items, then the script event "onLoad" (when flag 4 is set).
 GT_FUNCTION(0x089BC2CCu, mNode_load_with_event, Void, (Game &game, Ptr<Object_08968668> self, u32 x)) {
     Frame frame(game, 0x40u);
-    const u32 flags = self->f60;
+    const u32 flags = self->flags;
     const bool set = ((flags >> 6u) & 1u) != 0u;
     if (!set) {
-        const Ptr<Object_089BC2CC_table> table = self->f0;
-        self->f60 = flags | 0x40u;
+        const Ptr<Object_089BC2CC_table> table = self->method_table;
+        self->flags = flags | 0x40u;
         const u32 method = table->f140;
         low_word_before(game, table);
         high_word_before(game, flags | 0x40u);
         call_address(game, method, {self, x});
     }
     call_widget_items(game, self, x, 344u, 0u);
-    if (!set && (self->f60 & 4u) != 0u) fire_widget_event(game, self, x, text_08CA5D0C, false, 1u, frame);
+    if (!set && (self->flags & 4u) != 0u) fire_widget_event(game, self, x, text_08CA5D0C, false, 1u, frame);
 }
 
 // The widget unloads: "onUnload", virtuals +0x15C on the items and +0x144 on itself, flag 0x40.

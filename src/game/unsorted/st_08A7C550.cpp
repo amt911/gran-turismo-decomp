@@ -39,9 +39,9 @@ GT_FUNCTION(0x08A7C550u, hModule_call_held_object_with_extra, Word, (Game &game,
 GT_FUNCTION(0x08A7CB20u, define_named_value, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A7C5C8_1, slot, 0u);
-    build_named_value_wrapper_2(game, &slot.f0, name, value);
+    build_named_value_wrapper_2(game, &slot.value_holder, name, value);
     call_method_with_resolved_value(game, self, &slot);
-    gt_core_holder_destroy(game, &slot.f0);
+    gt_core_holder_destroy(game, &slot.value_holder);
 }
 
 // Gets a value from the object at *holder (a1) with 0x08A7BCC0, wraps it in a temporary smart pointer (0x08A91A38), passes
@@ -52,9 +52,9 @@ GT_FUNCTION(0x08A7CCB8u, define_held_by_name, Void, (Game &game, Ptr<Object_0880
     const Ptr<Object_08808D54> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = func_08A7BCC0(game, object);
-    build_named_value_wrapper_2(game, &slot.f0, value, holder);
+    build_named_value_wrapper_2(game, &slot.value_holder, value, holder);
     call_method_with_resolved_value(game, self, &slot);
-    gt_core_holder_destroy(game, &slot.f0);
+    gt_core_holder_destroy(game, &slot.value_holder);
 }
 
 // Allocates a 0x38-byte element, initialises it from 0x08CF6FDC, wraps it in a temporary smart pointer and stores that
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A80550u, hMethodObject_construct, Void, (Game &game, Ptr<hMethod
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->f0 = methods_08CCFA70;
+        self->method_table = methods_08CCFA70;
         Holder_copy_3(game, self + 0x14u, first);
     }
     func_08A802CC(game, self + 0x18u, second);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A80608u, hMethodObject_construct_2, Void, (Game &game, Ptr<hMeth
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CCFA70;
+    self->method_table = methods_08CCFA70;
     Holder_copy_3(game, self + 0x14u, first);
     put(game, slot, second);
     func_08A802BC(game, self + 0x18u, slot);
@@ -98,10 +98,10 @@ GT_FUNCTION(0x08A80608u, hMethodObject_construct_2, Void, (Game &game, Ptr<hMeth
 GT_FUNCTION(0x08A8123Cu, hMap_destroy_2, Word, (Game &game, Ptr<Object_08A80F84> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_08A80F84_0>(methods_08CB8798);
+        self->method_table = pointer_cast<Object_08A80F84_0>(methods_08CB8798);
         gt_core_holder_destroy(game, self + 0x30u);
         gt_core_holder_destroy(game, self + 0x2Cu);
-        destroy_map_tree_nodes(game, address_of(self->f14), self->f14.f4.f4);
+        destroy_map_tree_nodes(game, address_of(self->root), self->root.header.f4);
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08A845C8u, hLocalVariable_construct, Void, (Game &game, Ptr<hLocal
     {
         GT_FRAME(0x10u);
         hVariable_construct(game, pointer_cast<hVariable>(self), base_argument);
-        self->f0 = methods_08CD2648;
+        self->method_table = methods_08CD2648;
         Holder_copy_3(game, self + 0x18u, first);
     }
     Holder_copy_3(game, self + 0x1Cu, second);
@@ -168,11 +168,11 @@ GT_FUNCTION(0x08A853D0u, hIterator_read_next_value, Word, (Game &game, Ptr<hIter
     u32 target = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A84CD0_1> member = self->f14;
+        const Ptr<Object_08A84CD0_1> member = self->held_object;
         if ((result = call_virtual(game, member, 8u, {member, value}).v0) == 0u) return result;
-        const Ptr<Object_08A84CD0_1> reloaded = self->f14;
+        const Ptr<Object_08A84CD0_1> reloaded = self->held_object;
         call_virtual(game, reloaded, 0xCu, {reloaded});
-        target = self->f0->fC0;
+        target = self->method_table->fC0;
     }
     return call_address(game, target, {self, value}).v0;
 }

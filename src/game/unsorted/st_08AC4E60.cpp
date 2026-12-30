@@ -21,7 +21,7 @@ GT_FUNCTION(0x08AC4E60u, start_fade_in, Void, (Game &game, Ptr<Object_08AC4E60> 
     gt_libc_page_heap_heap_lock(game, self + 8u);
     const float scale = (float_of(0x3C800000u) < limit) ? 1.0f / limit : 64.0f;
     self->f25A0 = 0u;
-    self->f25A8 = scale;
+    self->fade_scale = scale;
     self->f25AC = 0u;
     frame.close();
     gt_libc_page_heap_heap_unlock(game, self + 8u);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08AC6590u, Class_08CD66B8_destroy_pooled_object, Void, (Game &game
 // Stores at self+0x5A4 (a0) the integer part of f12 multiplied by 11250.0.
 GT_FUNCTION(0x08AC69F4u, set_value_scaled_by_11250, Void, (Game &game, Ptr<Object_08AC69F4> self, float unscaled_value)) {
     const float scaled = unscaled_value * float_of(0x472C4400u);
-    self->f5A4 = static_cast<u32>(gt::trunc_word(scaled));
+    self->scaled_value = static_cast<u32>(gt::trunc_word(scaled));
 }
 
 // Tail-calls 0x08AC6C60(1, 0xFFFF).
@@ -72,13 +72,13 @@ GT_FUNCTION(0x08AC6D2Cu, func_08AC6D2C, Word, (Game &game)) {
 // 1/limit when limit (f12) is above 1/64, else 64.0; then unlocks self+8.
 GT_FUNCTION(0x08AC75F8u, start_fade_in_2, Void, (Game &game, Ptr<Object_08AC69F4> self, float limit)) {
     GT_FRAME(0x20u);
-    RecursiveLock_acquire(game, address_of(self->f8));
+    RecursiveLock_acquire(game, address_of(self->lock));
     const float scale = (float_of(0x3C800000u) < limit) ? 1.0f / limit : 64.0f;
     put(game, self + 0x558u, 0u);
     put_float(game, self + 0x55Cu, scale);
     put(game, self + 0x560u, 0u);
     frame.close();
-    RecursiveLock_release(game, address_of(self->f8));
+    RecursiveLock_release(game, address_of(self->lock));
 }
 
 // If a1 (v0) is non-zero, tail-calls 0x08AC766C(a1, low byte of a2).

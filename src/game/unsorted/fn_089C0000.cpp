@@ -80,11 +80,11 @@ GT_FUNCTION(0x089C062Cu, func_089C062C, Void, (Game &game)) {
 GT_FUNCTION(0x089C067Cu, func_089C067C, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = get_movie_face_property_map(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 
@@ -217,7 +217,7 @@ GT_FUNCTION(0x089C10C8u, unload_movie, Void, (Game &game, Ptr<Object_089BE884> s
     if (self + 0x264u != address_of(local_8)) gt_core_holder_reset(game, self + 0x264u, local_8);
     gt_core_holder_destroy(game, &local_8);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), table_08C8CAE8, frame.at(1u));
-    String_assign(game, address_of(self->f22C.f4), &local_4);
+    String_assign(game, address_of(self->movie_data.f4), &local_4);
     const u32 temporary = local_4;
     const u32 head = temporary - 0xCu;
     // asm: addiu $a1,$zero,-1 sits before the beq, so $a1 = -1 on both paths out of it
@@ -382,7 +382,7 @@ GT_FUNCTION(0x089C1720u, mMoveActor_forget_class, Word, (Game &game)) {
 
 // func_0883515C with other constants:
 GT_FUNCTION(0x089C174Cu, func_089C174C, Void, (Game &game, Ptr<mMoveActor> self, u32 flag)) {
-    self->fC8 = static_cast<u8>(flag ^ 0x1u);
+    self->use_offset = static_cast<u8>(flag ^ 0x1u);
 }
 
 GT_FUNCTION(0x089C1758u, func_089C1758, Word, (Game &game, Ptr<mMoveActor> self, u32 style)) {
@@ -391,8 +391,8 @@ GT_FUNCTION(0x089C1758u, func_089C1758, Word, (Game &game, Ptr<mMoveActor> self,
 
 // Clears +0x78 when flag 0x200 is set, then continues in the shared routine.
 GT_FUNCTION(0x089C1760u, func_089C1760, Word, (Game &game, Ptr<mMoveActor> self)) {
-    const u32 flag = self->f60 & 0x200u;
-    if (flag != 0u) self->f78 = 0u;
+    const u32 flag = self->flags & 0x200u;
+    if (flag != 0u) self->target_object = 0u;
     return mActor_release_references(game, pointer_cast<Object_08A105B8>(self));
 }
 
@@ -440,18 +440,18 @@ GT_FUNCTION(0x089C17B4u, mMoveActor_enlist_class, Word, (Game &game, u32 initial
 
 // Copies the 4-float vector at `source` into self+0x90 unless `source` already points there, then stores `factor` at self+0xA0.
 GT_FUNCTION(0x089C19E8u, set_vector_and_factor, Void, (Game &game, Ptr<mMoveActor> self, Ptr<Vector4> source, float factor)) {
-    const Ptr<Object_089C1A1C_1> destination = address_of(self->f90);
+    const Ptr<Object_089C1A1C_1> destination = address_of(self->scaled_box);
     if (destination != source) {
         const float x = source->x;
         const float w = source->w;
         const float y = source->y;
         const float z = source->z;
-        bits(self->f90.f0) = bits_of(x);
-        bits(destination->fC) = bits_of(w);
-        bits(destination->f4) = bits_of(y);
-        bits(destination->f8) = bits_of(z);
+        bits(self->scaled_box.x) = bits_of(x);
+        bits(destination->w) = bits_of(w);
+        bits(destination->y) = bits_of(y);
+        bits(destination->z) = bits_of(z);
     }
-    bits(self->fA0) = bits_of(factor);
+    bits(self->factor) = bits_of(factor);
 }
 
 // 0x089C1A1C (a0 = the object, a1 = a source box, f12 = a value): the object's word +0xCC is cleared; unless a1 is the object's box at +0xB0
@@ -460,20 +460,20 @@ GT_FUNCTION(0x089C19E8u, set_vector_and_factor, Void, (Game &game, Ptr<mMoveActo
 // +4 and +8 get 0 and -1.
 GT_FUNCTION(0x089C1A1Cu, set_box_and_reset_state, Word, (Game &game, Ptr<mMoveActor> object, Ptr<Object_089C1A1C_1> source, float amount)) {
     GT_FRAME(0x10u);
-    const Ptr<Vector4> rectangle = address_of(object->fB0);
+    const Ptr<Vector4> rectangle = address_of(object->rectangle);
     const float empty = std::bit_cast<float>(0xBF800000u);
     object->fCC = 0.0f;
     if (rectangle != source) {
-        const float w = source->fC;
-        const float x = source->f0;
-        const float y = source->f4;
-        const float z = source->f8;
+        const float w = source->w;
+        const float x = source->x;
+        const float y = source->y;
+        const float z = source->z;
         rectangle->w = w;
         rectangle->y = y;
         rectangle->z = z;
         rectangle->x = x;
     }
-    object->fC0 = amount;
+    object->current_amount = amount;
     const u32 scratch = frame.at(0u);
     put(game, scratch, 0u);
     put(game, scratch + 0x4u, 0u);
@@ -495,27 +495,27 @@ GT_FUNCTION(0x089C1A1Cu, set_box_and_reset_state, Word, (Game &game, Ptr<mMoveAc
 GT_FUNCTION(0x089C1C94u, mMoveActor_construct_2, Word, (Game &game, Ptr<mMoveActor> self)) {
     GT_FRAME(0x10u);
     mActor_construct(game, pointer_cast<mActor>(self));
-    self->f0 = methods_08CCA380;
-    self->f38 = methods_08CCA54C;
-    self->f78 = 0u;
+    self->method_table = methods_08CCA380;
+    self->secondary_method_table = methods_08CCA54C;
+    self->target_object = 0u;
     self->fD0.x = 0.0f;
-    self->f80.f0 = 0.0f;
-    self->f80.f4 = 0.0f;
-    self->f80.f8 = 0.0f;
-    self->f80.fC = 0.0f;
-    self->f90.f0 = 0.0f;
-    self->f90.f4 = 0.0f;
-    self->f90.f8 = 0.0f;
-    self->f90.fC = 0.0f;
-    self->fA0 = 1.0f;
-    self->fB0.x = 0.0f;
-    self->fB0.y = 0.0f;
-    self->fB0.z = 0.0f;
-    self->fB0.w = 0.0f;
-    self->fC0 = 1.0f;
+    self->base_box.x = 0.0f;
+    self->base_box.y = 0.0f;
+    self->base_box.z = 0.0f;
+    self->base_box.w = 0.0f;
+    self->scaled_box.x = 0.0f;
+    self->scaled_box.y = 0.0f;
+    self->scaled_box.z = 0.0f;
+    self->scaled_box.w = 0.0f;
+    self->factor = 1.0f;
+    self->rectangle.x = 0.0f;
+    self->rectangle.y = 0.0f;
+    self->rectangle.z = 0.0f;
+    self->rectangle.w = 0.0f;
+    self->current_amount = 1.0f;
     self->ratio = std::bit_cast<float>(0x3E99999Au);
     self->flip = 1u;
-    self->fC8 = 0u;
+    self->use_offset = 0u;
     self->repeat = 0u;
     self->linear = 0u;
     self->fCC = 0.0f;
@@ -528,21 +528,21 @@ GT_FUNCTION(0x089C1C94u, mMoveActor_construct_2, Word, (Game &game, Ptr<mMoveAct
 GT_FUNCTION(0x089C1D64u, mMoveActor_construct, Void, (Game &game, Ptr<mMoveActor> self)) {
     GT_FRAME(0x10u);
     mActor_construct(game, pointer_cast<mActor>(self));
-    self->f0 = methods_08CCA380;
-    self->f38 = methods_08CCA54C;
-    self->f78 = 0u;
-    const Ptr<Object_089C1A1C_1> block0 = address_of(self->f80);
-    const Ptr<Object_089C1A1C_1> block1 = address_of(self->f90);
-    const Ptr<Vector4> block2 = address_of(self->fB0);
+    self->method_table = methods_08CCA380;
+    self->secondary_method_table = methods_08CCA54C;
+    self->target_object = 0u;
+    const Ptr<Object_089C1A1C_1> block0 = address_of(self->base_box);
+    const Ptr<Object_089C1A1C_1> block1 = address_of(self->scaled_box);
+    const Ptr<Vector4> block2 = address_of(self->rectangle);
     const Ptr<Vector4> block3 = address_of(self->fD0);
-    block0->f0 = 0.0f;
-    block0->fC = 0.0f;
-    block0->f4 = 0.0f;
-    block0->f8 = 0.0f;
-    block1->f0 = 0.0f;
-    block1->fC = 0.0f;
-    block1->f4 = 0.0f;
-    block1->f8 = 0.0f;
+    block0->x = 0.0f;
+    block0->w = 0.0f;
+    block0->y = 0.0f;
+    block0->z = 0.0f;
+    block1->x = 0.0f;
+    block1->w = 0.0f;
+    block1->y = 0.0f;
+    block1->z = 0.0f;
     block2->x = 0.0f;
     block2->w = 0.0f;
     block2->y = 0.0f;
@@ -550,10 +550,10 @@ GT_FUNCTION(0x089C1D64u, mMoveActor_construct, Void, (Game &game, Ptr<mMoveActor
     block3->x = 0.0f;
     self->fCC = 0.0f;
     block3->y = 0.0f;
-    self->fA0 = 1.0f;
-    self->fC0 = 1.0f;
+    self->factor = 1.0f;
+    self->current_amount = 1.0f;
     self->ratio = std::bit_cast<float>(0x3E99999Au);
-    self->fC8 = 0u;
+    self->use_offset = 0u;
     self->repeat = 0u;
     self->linear = 0u;
     self->flip = 1u;
@@ -713,11 +713,11 @@ GT_FUNCTION(0x089C2C98u, func_089C2C98, Void, (Game &game)) {
 GT_FUNCTION(0x089C2CE8u, func_089C2CE8, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = get_move_actor_property_map(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 
@@ -904,17 +904,17 @@ GT_FUNCTION(0x089C3AECu, func_089C3AEC, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x089C3C94u, func_089C3C94, Word, (Game &game, Ptr<mMotionEvent> self)) {
-    self->f0 = methods_08CCA250;
+    self->method_table = methods_08CCA250;
     return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x089C3CA4u, mMotionEvent_destroy, Word, (Game &game, Ptr<mMotionEvent> self)) {
-    self->f0 = methods_08CCA250;
+    self->method_table = methods_08CCA250;
     return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x089C3CB4u, mMotionEvent_destroy_and_free, Void, (Game &game, Ptr<mMotionEvent> self)) {
-    self->f0 = methods_08CCA250;
+    self->method_table = methods_08CCA250;
     GuestResult result;
     {
         GT_FRAME(0x10u);

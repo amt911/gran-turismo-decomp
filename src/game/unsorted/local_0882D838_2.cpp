@@ -47,13 +47,13 @@ GT_FUNCTION(0x0882D838u, mOrganizer_construct, Void, (Game &game, Ptr<mOrganizer
     visible.set(2u, self);
     visible.set(1u, 0x08CF0000u);
     mGameObjectManager_construct_2(game, pointer_cast<mGameObjectManager>(self));
-    self->f0 = methods_08CBBBC0;
+    self->method_table = methods_08CBBBC0;
     const Ptr<Object_08860050> member = operator_new(game, 0x10u);
     visible.set(0u, member);
     create_object_with_static_3(game, member);
     func_08A21F8C(game, address_of(member->f8), kEmptyName);
     func_08835AA8(game, member + 0xCu, kEmptyName);
-    self->f18.f0 = member;
+    self->holder_slot.f0 = member;
     visible.set(1u, kGuard);
     visible.set(3u, kRecord);
     visible.set(0u, self + 0x18u);
@@ -61,8 +61,8 @@ GT_FUNCTION(0x0882D838u, mOrganizer_construct, Void, (Game &game, Ptr<mOrganizer
         put(game, kRecord, methods_08CBE908);
         cxa_guard_release(game, kGuard);
     }
-    const Ptr<Object_08860050> owner = self->f18.f0;
-    self->f18.f4 = kRecord;
+    const Ptr<Object_08860050> owner = self->holder_slot.f0;
+    self->holder_slot.f4 = kRecord;
     self->f14 = func_08860050(game, owner);
 }
 
@@ -83,13 +83,13 @@ GT_FUNCTION(0x088A61A4u, CarParameter_begin_info, Void, (Game &game, Ptr<Object_
     const Ptr<Object_0893C2C0> block = base->f4C8;  // read again: the clear may have reached the holder
     visible.set(0u, block);
     build_parameters_from_spec(game, address_of(base->f38[selected]), pointer_cast<Object_088A6068_1>(block));
-    const Ptr<CarRecord> middle = address_of(block->f690);
+    const Ptr<CarRecord> middle = address_of(block->middle_record);
     visible.set(2u, middle);
     build_physics_with_engine_data(game, middle, block, holder->f0 + 0xCu, 0xFFFFFFFFu);
-    const Ptr<Object_08948D04_1> last = address_of(block->f1B30);
+    const Ptr<Object_08948D04_1> last = address_of(block->last_item);
     visible.set(1u, last);
-    build_power_and_gear_info(game, block, address_of(block->f1C30), last, holder->f0 + 0xCu);
-    block->f1CAC = compute_performance_score(game, middle, last);
+    build_power_and_gear_info(game, block, address_of(block->power_gear_info), last, holder->f0 + 0xCu);
+    block->performance_score = compute_performance_score(game, middle, last);
 }
 
 // Behind a virtual guard (slot 0x10C) and a non-null object at self+0x24: builds a scratch word vector holding self+0x1C followed by the
@@ -101,13 +101,13 @@ GT_FUNCTION(0x0899CB44u, mScriptEvent_invoke_event_callback, Word, (Game &game, 
     GT_LOCAL(u32, local_C, 0xCu);
     VisibleRegisters visible(game);
     visible.set(5u, self);
-    if (call_virtual(game, self, 0x10Cu, {self}).v0 == 0u || self->f24 == 0u) return 1u;
+    if (call_virtual(game, self, 0x10Cu, {self}).v0 == 0u || self->holder == 0u) return 1u;
     const Ptr<u32> source = self + 0x28u;
     const Ptr<Object_0881B068> container = *source;
     visible.set(7u, source);
     visible.set(0u, container);
     if (container == 0u) gt_core_null_object_check(game);
-    const s32 elements = signed_of(container->f0[1u].f4 - container->f0[1u].f0) >> 2;
+    const s32 elements = signed_of(container->interface_objects[1u].end - container->interface_objects[1u].begin) >> 2;
     const u32 count = static_cast<u32>(elements) + 1u;
     const u32 bytes = count << 2;
     visible.set(1u, address_of(local_4));
@@ -147,7 +147,7 @@ GT_FUNCTION(0x0899CB44u, mScriptEvent_invoke_event_callback, Word, (Game &game, 
     const u32 holder = frame.at(0x10u);
     visible.set(1u, holder);
     Holder_make_empty(game, holder);
-    const Ptr<Object_0899CB44_object> object = self->f24;
+    const Ptr<Object_0899CB44_object> object = self->holder;
     visible.set(0u, object);
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0899CB44_table> table = object->f0;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08A1CECCu, run_session_request, Word, (Game &game, Ptr<Object_08A1
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_08A1CDBC> inner = address_of(self->f8);
+    const Ptr<Object_08A1CDBC> inner = address_of(self->request);
     // The callees see the saved registers as the original sets them.
     VisibleRegisters visible(game);
     const Ptr<u8> text_a = block->f0;
@@ -192,10 +192,10 @@ GT_FUNCTION(0x08A1CECCu, run_session_request, Word, (Game &game, Ptr<Object_08A1
     visible.set(8u, inner);
     fill_info_block(game, inner);
     inner->f30 = first;
-    libc_strncpy(game, address_of(self->f8.f3C), text_a, 0xDu);
-    libc_strncpy(game, address_of(self->f8.f4C), text_b, 0x14u);
+    libc_strncpy(game, address_of(self->request.f3C), text_a, 0xDu);
+    libc_strncpy(game, address_of(self->request.f4C), text_b, 0x14u);
     inner->f60 = third;
-    libc_strncpy(game, address_of(self->f8.f64), text_c, 0xDu);
+    libc_strncpy(game, address_of(self->request.f64), text_c, 0xDu);
     // lwl/lwr and swl/swr of the 16-byte constant: the third and fourth words are completed after the first stores.
     constexpr u32 kConstant = table_08C8E450;
     const Ptr<u8> target = self + 0x5E4u;
@@ -224,8 +224,8 @@ GT_FUNCTION(0x08A1CECCu, run_session_request, Word, (Game &game, Ptr<Object_08A1
         return status;
     }
     const u32 demanded = local_4;
-    const u32 answer = inner->f7C;
-    if (demanded != 0u && answer != 0x7530u && (inner->f34 & 3u) != 1u) {
+    const u32 answer = inner->answer;
+    if (demanded != 0u && answer != 0x7530u && (inner->flags & 3u) != 1u) {
         put(game, local_0, 0u);
         return 0xEu;
     }

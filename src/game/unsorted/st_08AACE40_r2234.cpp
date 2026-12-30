@@ -18,15 +18,15 @@ using namespace structured;
 // 0x08D77180, calls 0x08C3C138(self+0xC, self, 0x08D70000) and stores value at +0x18; returns what 0x08C3C138 returns.
 GT_FUNCTION(0x08AB9F60u, construct_with_value, Void, (Game &game, Ptr<Object_08AB9E30> self, u32 value)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD5FB8;
-    const Ptr<Object_08AB9F60_node> node = address_of(self->f4);
+    self->method_table = methods_08CD5FB8;
+    const Ptr<Object_08AB9F60_node> node = address_of(self->node);
     const u32 previous = g_08D77180;
     node->f4 = self;
     node->f0 = previous;
       // v0 holds the node address when the call starts; the callee may hand it back
     g_08D77180 = node;
     func_08C3C138(game, address_of(self->fC), self);
-    self->fC.fC[0u] = value;
+    self->fC.key[0u] = value;
 }
 
 } // namespace gt::game

@@ -90,7 +90,7 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
     put(game, frame.at(0x3Cu), 0u);
     if (cache == 0u) {
         const Ptr<Object_08C595BC> object = operator_new(game, 0x68u);
-        object->f0 = methods_08CDBAD8;
+        object->method_table = methods_08CDBAD8;
         object->f4 = 0u;
         object->f8 = 0u;
         object->fC = 0u;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
         object->f20 = 0u;
         object->f24 = 0u;
         object->f25 = 0u;
-        object->f64 = 0u;
+        object->owns_buffers = 0u;
         func_08C661C4(game, object, locale);
         install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(object), index);
         cache = slot->f0;

@@ -53,12 +53,12 @@ GT_FUNCTION(0x0892CE74u, scale_and_copy_fields, Void, (Game &game, Ptr<Object_08
 // its bytes +0x10 / +0x11 added to out+0xBD / +0xBE, and six bytes of source+0x12B.. to out+0x116..+0x11B (in the order
 // 0x118, 0x116, 0x11A, 0x119, 0x117, 0x11B).
 GT_FUNCTION(0x0892D32Cu, scale_limits_and_add_bonuses, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out, Ptr<Object_0892D32C_2> buffer)) {
-    const u32 bonus_a = out->fBD;
-    const u32 bonus_b = out->fBE;
+    const u32 bonus_a = out->bonus_a;
+    const u32 bonus_b = out->bonus_b;
     scale_limits(game, out, buffer, 4u);
     out->f113 = buffer->f9;
-    out->fBD = bonus_a + buffer->f10;
-    out->fBE = bonus_b + buffer->f11;
+    out->bonus_a = bonus_a + buffer->f10;
+    out->bonus_b = bonus_b + buffer->f11;
     static constexpr u32 kTargets[] = {0x118u, 0x116u, 0x11Au, 0x119u, 0x117u, 0x11Bu};
     for (u32 index = 0u; index < 6u; ++index) put8(game, out + kTargets[index], u8_at(game, source + 0x12Bu + index));
 }

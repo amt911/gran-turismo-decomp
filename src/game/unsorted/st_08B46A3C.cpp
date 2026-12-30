@@ -41,7 +41,7 @@ using namespace st_08B46A3C;
 GT_FUNCTION(0x08B46A3Cu, Class_08CDAAB8_destroy_and_free, Void, (Game &game, Ptr<Object_08B46270> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = pointer_cast<Object_08B400F0_table>(methods_08CDAAB8);
+        object->method_table = pointer_cast<Object_08B400F0_table>(methods_08CDAAB8);
         remove_adhocctl_handler(game, object);
         // An empty countdown over the array at +0x489C leaves -1 behind.
         LightMutex_delete_mutex(game, object + 0x48u);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B46AA0u, accept_connection, Void, (Game &game, Ptr<Object_08B462
     GT_LOCAL(u16, port, 0u);
     GT_LOCAL(Object_08B3F7CC, address, 2u);
     reset_record_2(game, &address);
-    const u32 socket = source->f0;
+    const u32 socket = source->socket;
     const u32 raw = func_08B3F8A0(game, address_of(address));
     const s32 received = platform::net_adhoc_ptp_accept(game, socket, raw, address_of(port), 0, 1);
     if (received < 0) return;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B46AA0u, accept_connection, Void, (Game &game, Ptr<Object_08B462
         copy_record_4(game, name, &address);
         func_08B3FA3C(game, name, port);
         const u32 handler = self->f18;
-        const u32 cookie = self->f1C;
+        const u32 cookie = self->cookie;
         put8(game, frame.at(0x4Au), 0u);
         if (call_pointer(game, handler, {address_of(packet), cookie}).v0 == 0u) {
             call_virtual(game, self, 0xACu, {self, address_of(packet)});
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08B489D0u, relocate_block_2, Void, (Game &game, Ptr<Object_08B489D
 // loaded, 0 if the buffer is too small or the read fails.
 GT_FUNCTION(0x08B48A74u, load_file_into_buffer_2, Void, (Game &game, Ptr<Object_08B487AC> self, u32 source, Ptr<Object_08B489D0> buffer, s32 capacity)) {
     GT_FRAME(0x120u);
-    if (self->f0 != 0u) {
+    if (self->owned_buffer != 0u) {
         return;
     }
     get_file_status(game, frame.at(0x80u), source);
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08B48A74u, load_file_into_buffer_2, Void, (Game &game, Ptr<Object_
     const u32 size = word(game, frame.at(0x10u));
     if (buffer == 0u) {
         buffer = static_cast<u32>(gt_libc_malloc(game, size));
-        self->f4 = 1u;
+        self->is_loaded = 1u;
     } else if (capacity < signed_of(size)) {
         return;
     }

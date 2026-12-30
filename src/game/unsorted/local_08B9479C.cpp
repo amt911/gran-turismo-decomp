@@ -69,14 +69,14 @@ GT_FUNCTION(0x08BDAA80u, partial_sort_by_string, Void, (Game &game, Ptr<Object_0
         u32 cursor = middle;
         do {
             const Ptr<u8> probe = word(game, cursor);
-            const Ptr<u8> head = begin->f0;
+            const Ptr<u8> head = begin->key;
             if (signed_of(gt_libc_strcmp(game, probe, head)) < 0) {
                 const u32 head_high = begin->f4;
                 const u32 probe_high = word(game, cursor + 4u);
                 put(game, cursor, head);
                 put(game, cursor + 4u, head_high);
                 local_0.f4 = probe_high;
-                local_0.f0 = probe;
+                local_0.key = probe;
                 adjust_heap_by_string(game, begin, 0u, static_cast<u32>(count), &local_0, cursor);
             }
             cursor += 8u;

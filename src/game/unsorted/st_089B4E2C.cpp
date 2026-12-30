@@ -111,7 +111,7 @@ GT_FUNCTION(0x089B5A3Cu, mOptionMenu_enlist_class, Word, (Game &game, u32 initia
 GT_FUNCTION(0x089B5C4Cu, set_children_low_flags, Void, (Game &game, Ptr<Object_0896F9DC> object, Ptr<Object_08808D54> extra)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08808D54> owner = object->f124;
+        const Ptr<Object_08808D54> owner = object->child_list;
         if (owner != 0u) {
             for (Ptr<Object_08808D54> child = owner->fE8.fC; child != 0u; child = func_08968A38(game, child)) {
                 const u32 excluded = child->fE0 & 0x1000u;
@@ -214,9 +214,9 @@ GT_FUNCTION(0x089B7378u, lay_out_children_in_sequence, Float, (Game &game, Ptr<O
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(float, position, 0x10u);
-    get_rectangle(game, self->f124, 0u, 0u, frame.at(8u), frame.at(0xCu));
+    get_rectangle(game, self->child_list, 0u, 0u, frame.at(8u), frame.at(0xCu));
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &position, 0u);
-    const Ptr<Object_08808D54> owner = self->f124;
+    const Ptr<Object_08808D54> owner = self->child_list;
     const float start = position;
     float total = static_cast<float>(s32_at(game, frame.at(8u)));
     s32 placed = 0;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x089B7378u, lay_out_children_in_sequence, Float, (Game &game, Ptr<O
         position = start;
         set_size_2(game, child, &position, 0u);
 
-        if ((self->fE0 & 0x800000u) != 0u) {
+        if ((self->style_flags & 0x800000u) != 0u) {
             const u32 flags = child->fE0;
             if ((flags & 0x800000u) == 0u) {
                 child->fE0 = flags | 0x800000u;
@@ -241,7 +241,7 @@ GT_FUNCTION(0x089B7378u, lay_out_children_in_sequence, Float, (Game &game, Ptr<O
             }
         }
 
-        if (placed > 0) total += static_cast<float>(self->f124->f128);
+        if (placed > 0) total += static_cast<float>(self->child_list->f128);
         position = total;
         set_bounds_2(game, child, 0u, &position, 0u, 0u);
         get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(child), 0u, 0u, 0u, &position);

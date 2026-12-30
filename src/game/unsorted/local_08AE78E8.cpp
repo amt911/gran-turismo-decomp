@@ -96,7 +96,7 @@ GT_FUNCTION(0x08AE78E8u, create_voice_group_chain_for_level, Word, (Game &game, 
                 node->f50 = b50;
                 node->f51 = u8_at(game, r + 0x31u);
                 node->f52 = u8_at(game, r + 0x32u);
-                node->f14.f10 = r;
+                node->fade_node.f10 = r;
                 node->f53 = u8_at(game, r + 0x33u);
             }
             const u32 step = word(game, r + 8u);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08AE78E8u, create_voice_group_chain_for_level, Word, (Game &game, 
                     if (!(signed_of(i) < signed_of(entries))) break;
                 }
             }
-            const Ptr<Object_08AE740C> parent = chain->f4;
+            const Ptr<Object_08AE740C> parent = chain->previous;
             chain = signed_of(parent->f8) < 0 ? nullptr : parent;
             if (chain == 0u) break;
         }

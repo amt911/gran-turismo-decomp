@@ -50,12 +50,12 @@ GT_FUNCTION(0x08946130u, update_planar_motion, Void, (Game &game, Ptr<Car> car))
     const float x_squared = mul_r487(x, x);
     const float y_squared = mul_r487(y, y);
     state->speed = x;
-    state->f6C8 = y;
+    state->lateral_speed = y;
     const float speed = sqrt_or_zero(game, add_r487(x_squared, y_squared));
-    state->f6DC = speed;
+    state->planar_speed = speed;
     if (speed < float_of(0x3E8E38E4u)) {
         const float heading = state->euler[2u];
-        state->f6DC = 0.0f;
+        state->planar_speed = 0.0f;
         state->f6D8 = heading;
     } else {
         const float across = state->velocity.f0[0u];
@@ -67,10 +67,10 @@ GT_FUNCTION(0x08946130u, update_planar_motion, Void, (Game &game, Ptr<Car> car))
     if (timer >= 2u) {
         state->f74E = timer - 1u;
     } else if (timer != 0u) {
-        const float steer = state->f6F8;
+        const float steer = state->body_yaw_rate;
         const float half_pi = float_of(0x3FC90FDBu);
         if (float_of(0xBFC90FDBu) < steer && steer < half_pi) {
-            if (state->f6DC == 0.0f) {
+            if (state->planar_speed == 0.0f) {
                 state->f74E = 0u;
             } else {
                 float angle = get_angle_difference(game, address_of(state->euler[2u]), address_of(state->f6D8));
@@ -86,38 +86,38 @@ GT_FUNCTION(0x08946130u, update_planar_motion, Void, (Game &game, Ptr<Car> car))
 
     const Ptr<CarState> block = car->state;
     const Ptr<CarRecord> source = car->record;
-    const float yaw_rate = block->f6F8;
+    const float yaw_rate = block->body_yaw_rate;
     for (u32 index = 0u; index < 4u; ++index) {
         const Ptr<Object_08946130_wheel> wheel = get_indexed_state_member(game, car, index);
-        const float offset_y = mul_r487(source->f40[index], yaw_rate);
-        wheel->f2C = block->f6C8 - offset_y;
-        const float offset_x = mul_r487(yaw_rate, source->f30[index]);
+        const float offset_y = mul_r487(source->y_offsets[index], yaw_rate);
+        wheel->f2C = block->lateral_speed - offset_y;
+        const float offset_x = mul_r487(yaw_rate, source->x_offsets[index]);
         wheel->f30 = add_r487(offset_x, block->speed);
     }
     store_ratio_over_wheel_sum(game, car);
 
-    state->f714 = state->speed;
+    state->speed_limit = state->speed;
     const Ptr<CarState> moving = car->state;
-    const float phase_step = moving->f714;
+    const float phase_step = moving->speed_limit;
     if (!(phase_step < 0.0f)) {
         const float rate = func_0895549C(game, car);
         const float period = float_of(0x4C989680u);  // 8e7
         const float advance = mul_r487(phase_step, rate);
-        float phase = add_r487(moving->f724, advance);
-        moving->f724 = phase;
+        float phase = add_r487(moving->phase, advance);
+        moving->phase = phase;
         if (period <= phase) {
             phase = phase - period;
-            moving->f724 = phase;
+            moving->phase = phase;
         }
     }
-    const float forward_speed = state->f714;
-    if (forward_speed < 0.0f) state->f714 = -forward_speed;
+    const float forward_speed = state->speed_limit;
+    if (forward_speed < 0.0f) state->speed_limit = -forward_speed;
     step_ramp_and_damped_spring(game, car);
 
     const Ptr<CarRecord> specification = car->record;
-    const u32 layout = specification->f270.f0;
+    const u32 layout = specification->vehicle_state.drivetrain_type;
     const Ptr<CarState> motion = car->state;
-    if (layout == 3u && !(motion->f53C == 0.0f)) {
+    if (layout == 3u && !(motion->brake_input == 0.0f)) {
         const float lateral = motion->speed;
         if (float_of(0xBE8E38E4u) < lateral && lateral < float_of(0x3E8E38E4u)) {
             return;
@@ -139,26 +139,26 @@ GT_FUNCTION(0x08946130u, update_planar_motion, Void, (Game &game, Ptr<Car> car))
         }
     }
 
-    const Ptr<Object_0893EB08> table = address_of(specification->f270);
+    const Ptr<Object_0893EB08> table = address_of(specification->vehicle_state);
     for (u32 axle = 0u; axle < 2u; ++axle) {
         const u32 left = axle * 2u;
         const u32 right = left ^ 1u;
         if (word(game, frame.at(axle * 4u)) == 0u) {
-            const u32 skip = table->f14[axle];
+            const u32 skip = table->axle_types[axle];
             if (skip != 0u) continue;
         }
         const Ptr<Object_08946130_left_wheel> left_wheel = get_indexed_state_member(game, car, left);
         const float left_value = left_wheel->f34;
         const Ptr<Object_08946130_right_wheel> right_wheel = get_indexed_state_member(game, car, right);
         const float right_value = right_wheel->f34;
-        const u32 shared = table->f4;
-        float ratio = specification->f270.fB0[axle];
+        const u32 shared = table->override_flag;
+        float ratio = specification->vehicle_state.inverse_spring[axle];
         const float mean = mul_r487(add_r487(left_value, right_value), 0.5f);
         if (shared != 0u) {
-            const u32 entry = table->f2 * 4u + table;
+            const u32 entry = table->driven_axle * 4u + table;
             ratio = float_at(game, entry + 0xB0u);
         }
-        motion->f5FC[axle] = mul_r487(ratio, mean);
+        motion->driven_wheel_speeds[axle] = mul_r487(ratio, mean);
     }
 }
 
@@ -168,9 +168,9 @@ GT_FUNCTION(0x08949DE0u, update_smoothed_engine_speed, Void, (Game &game, Ptr<Ca
     const u32 soft = soft_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<CarState> car = object->state;
-    const float target = static_cast<float>(car->f58E);
+    const float target = static_cast<float>(car->rpm_limit);
     const Ptr<float> position = address_of(car->f594);
-    const Ptr<float> speed = address_of(car->f598);
+    const Ptr<float> speed = address_of(car->engine_speed_rate);
     float stiffness = 100.0f, damping = 20.0f;
     if (soft == 0u) {
         stiffness = 1000.0f;

@@ -55,11 +55,11 @@ using namespace st_089AD2F8;
 GT_FUNCTION(0x089AD2F8u, push_clip_box, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Vector4> box)) {
     GT_FRAME(0x20u);
     if (func_089A8EA8(game, object) == 0u) return;
-    u32 top_index = bits(object->f18.f44) + 1u;
-    bits(object->f18.f44) = top_index;
+    u32 top_index = bits(object->navigation_state.rest_limit) + 1u;
+    bits(object->navigation_state.rest_limit) = top_index;
     Ptr<Vector4> boxes = 0u;
     if (signed_of(top_index) > 0) {
-        boxes = object->f18.f40;
+        boxes = object->navigation_state.f40;
         const Ptr<Vector4> entry = boxes + top_index * 16u;
         const Ptr<Vector4> previous = entry - 16u;
         const float x = box->x;
@@ -89,11 +89,11 @@ GT_FUNCTION(0x089AD2F8u, push_clip_box, Void, (Game &game, Ptr<Object_08809BB0_1
             entry->x = left;
             entry->y = top;
             entry->z = width;
-            top_index = bits(object->f18.f44);
-            boxes = object->f18.f40;
+            top_index = bits(object->navigation_state.rest_limit);
+            boxes = object->navigation_state.f40;
         }
     } else {
-        const Ptr<Vector4> entry = object->f18.f40 + top_index * 16u;
+        const Ptr<Vector4> entry = object->navigation_state.f40 + top_index * 16u;
         if (entry != box) {
             const float height = box->w;
             const float x = box->x;
@@ -105,8 +105,8 @@ GT_FUNCTION(0x089AD2F8u, push_clip_box, Void, (Game &game, Ptr<Object_08809BB0_1
             entry->z = width;
         }
         call_virtual(game, object, 0x13Cu, {object});
-        top_index = bits(object->f18.f44);
-        boxes = object->f18.f40;
+        top_index = bits(object->navigation_state.rest_limit);
+        boxes = object->navigation_state.f40;
     }
     const Ptr<Vector4> current = boxes + top_index * 16u;
     if (!(0.0f < current->z)) return;
@@ -149,9 +149,9 @@ GT_FUNCTION(0x089C0450u, mMovieFace_audio_track, Void, (Game &game, u32 out, u32
 GT_FUNCTION(0x089C4590u, mRenderContextPSP_construct, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089771F4> a1)) {
     GT_FRAME(0x10u);
     mRenderContext_construct(game, pointer_cast<Object_089A8CA8>(self), a1);
-    self->f0 = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
-    self->f178.f8 = 0xFFFFFFFFu;
-    self->f178.fC = 2u;
+    self->method_table = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
+    self->colour_state.f8 = 0xFFFFFFFFu;
+    self->colour_state.fC = 2u;
     Class_08CD77F0_construct(game, self + 0x188u);
     put(game, self + 0x25Cu, 0u);
     const float first_whole = static_cast<float>(gt::trunc_word(g_08CDE760));

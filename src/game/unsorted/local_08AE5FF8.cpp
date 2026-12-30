@@ -28,29 +28,29 @@ GT_FUNCTION(0x08AE5FF8u, process_track_events, Word, (Game &game, u32 player, Pt
         u32 total = 0u;
         u32 byte;
         do {
-            byte = call_pointer(game, track->f34, {track, track, static_cast<u32>(step), fourth, fifth, sixth, seventh, eighth}).v0;
+            byte = call_pointer(game, track->handler, {track, track, static_cast<u32>(step), fourth, fifth, sixth, seventh, eighth}).v0;
             total = (total << 7u) | (byte & 0x7Fu);
         } while ((byte & 0x80u) != 0u);
         return static_cast<s32>(total);
     };
     const auto add_delta = [&](s32 delta) {
-        const float scaled = hot::psp_mul(static_cast<float>(delta), track->f50);
-        const u32 clock = track->f4C;
-        track->f4C = clock + static_cast<u32>(trunc_w_s(scaled));
+        const float scaled = hot::psp_mul(static_cast<float>(delta), track->time_scale);
+        const u32 clock = track->clock;
+        track->clock = clock + static_cast<u32>(trunc_w_s(scaled));
     };
-    if (track->f40 == track->f48) {
+    if (track->start_position == track->current_position) {
         const s32 delta = read_delta();
         if (delta > 0) add_delta(delta);
     }
     s32 events = 0;
     for (;;) {
-        const u32 stopped = track->f55;
+        const u32 stopped = track->stop_flag;
         if (static_cast<s8>(stopped) != 0) break;
-        if (static_cast<s32>(track->f4C) > 0) break;
+        if (static_cast<s32>(track->clock) > 0) break;
         if (static_cast<s32>(call_pointer(game, track->f38, {track}).v0) <= 0) break;
         if (events >= 0x4000) break;
         if ((result = process_next_stream_event(game, player, track, 1u)) == 0u) return result;
-        if (track->f55 == 0u) {
+        if (track->stop_flag == 0u) {
             const s32 delta = read_delta();
             if (delta > 0) add_delta(delta);
         }
@@ -58,20 +58,20 @@ GT_FUNCTION(0x08AE5FF8u, process_track_events, Word, (Game &game, u32 player, Pt
     }
     if (events >= 0x4000) {
         if ((g_08CDFB3C->f0 & 1u) == 0u) {
-            track->f55 = 1u;
+            track->stop_flag = 1u;
             return 1u;
         }
         log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x9D4u, text_08C916D8);
         low_word_before(game, 1u);
-        track->f55 = 1u;
+        track->stop_flag = 1u;
         return 1u;
     }
     if (static_cast<s32>(call_pointer(game, track->f38, {track}).v0) <= 0) {
-        track->f55 = 1u;
+        track->stop_flag = 1u;
         return 1u;
     }
-    const u32 next_clock = track->f4C - static_cast<u32>(step);
-    track->f4C = next_clock;
+    const u32 next_clock = track->clock - static_cast<u32>(step);
+    track->clock = next_clock;
     return next_clock;
 }
 

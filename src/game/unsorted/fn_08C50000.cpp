@@ -82,22 +82,22 @@ GT_FUNCTION(0x08C503DCu, create_thread_record_2, Word, (Game &game, Ptr<Object_0
     const u32 high = word(game, frame.at(84u));
     const Ptr<Object_08B1BA0C> record = static_cast<u32>(operator_new(game, 24u));
     (void)initialize_thread_record(game, record, 0u);
-    record->f14 = high;
-    record->f4 = info->f0;
+    record->high = high;
+    record->entry_point = info->f0;
     record->f8 = info->f4;
-    record->f10 = low;
-    record->f0 = thread;
+    record->low = low;
+    record->thread = thread;
     record->fD = 0u;
     return record;
 }
 
 GT_FUNCTION(0x08C50524u, Class_08CDA7A8_destroy, Word, (Game &game, Ptr<Object_08B32950> self)) {
-    self->f0 = methods_08CDA7A8;
+    self->method_table = methods_08CDA7A8;
     return methods_08CDA7A8;
 }
 
 GT_FUNCTION(0x08C50534u, Class_08CDA7A8_destroy_and_free, Void, (Game &game, Ptr<Object_08B32950> self)) {
-    self->f0 = methods_08CDA7A8;
+    self->method_table = methods_08CDA7A8;
     operator_delete(game, self);
 }
 
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08C50604u, func_08C50604, Word, (Game &)) {
 GT_FUNCTION(0x08C5060Cu, Class_08CDA8E8_destroy, Word, (Game &game, Ptr<Object_08C5060C> self)) {
     // Destructor of a reference-counted holder.
     const Ptr<Object_08B380C4_object> shared = self->f4;
-    self->f0 = methods_08CDA8F8;
+    self->method_table = methods_08CDA8F8;
     if (shared == 0) return methods_08CDA8F8;
     const u32 references = shared->f4 - 1;
     shared->f4 = references;
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08C5060Cu, Class_08CDA8E8_destroy, Word, (Game &game, Ptr<Object_0
 // against the key's; only equal lengths compare bytes (node +0x14 vs the key's pointer) and a shorter node key goes right.
 // Returns the node (or a0+4 when the walk goes right off the tree / the tree is empty).
 GT_FUNCTION(0x08C50F00u, find_lower_bound_node_3, Word, (Game &game, Ptr<Object_08C50F00> base, Ptr<Object_08C50F00_1> argument_value)) {
-    const Ptr<Object_08B5F174> root = pointer_cast<Object_08B5F174>(base->f4.f4.f0);
+    const Ptr<Object_08B5F174> root = pointer_cast<Object_08B5F174>(base->f4.parent.root);
     const Ptr<Object_08B5F174> head = address_of(base->f4);
     if (root == 0u) {
         return head;
@@ -238,23 +238,23 @@ GT_FUNCTION(0x08C50F00u, find_lower_bound_node_3, Word, (Game &game, Ptr<Object_
             left = true;
         }
         if (right) {
-            child = node->fC.f0;
+            child = node->rightmost.f0;
         } else if (left) {
-            child = node->f8.f0;
+            child = node->leftmost.f0;
             result = node;
         } else {
             // t1 = node + 0x10 + 4 (`addiu v1,a2,0x10` then `addiu t1,v1,4`); the length is t1+4.
-            const s32 node_length = static_cast<s32>(node->f10.f8);
+            const s32 node_length = static_cast<s32>(node->entry.f8);
             const s32 key_length = static_cast<s32>(key->f4);
             if (node_length < key_length) {
-                child = node->fC.f0;
+                child = node->rightmost.f0;
             } else if (key_length < node_length) {
-                child = node->f8.f0;
+                child = node->leftmost.f0;
                 result = node;
             } else {
                 bool node_less = false;
                 if (node_length > 0) {
-                    const Ptr<Object_08A5D460> node_bytes = node->f10.f4;
+                    const Ptr<Object_08A5D460> node_bytes = node->entry.f4;
                     const Ptr<u8> key_bytes = key->f0;
                     for (s32 i = 0; i < node_length; ++i) {
                         const u32 node_byte = u8_at(game, node_bytes + static_cast<u32>(i));
@@ -267,9 +267,9 @@ GT_FUNCTION(0x08C50F00u, find_lower_bound_node_3, Word, (Game &game, Ptr<Object_
                     }
                 }
                 if (node_less) {
-                    child = node->fC.f0;
+                    child = node->rightmost.f0;
                 } else {
-                    child = node->f8.f0;
+                    child = node->leftmost.f0;
                     result = node;
                 }
             }
@@ -399,8 +399,8 @@ GT_FUNCTION(0x08C51058u, find_flagged_string_node, Word, (Game &game, Ptr<Object
 // Inserts or finds the string `key` in the ordered tree rooted at `tree`; returns the node in v0 and a byte flag in v1.
 GT_FUNCTION(0x08C515B4u, find_or_insert_string_key_2, DoubleWord, (Game &game, Ptr<Object_08C51360> tree, Ptr<Object_08C51360_3> key)) {
     GT_FRAME(0x30u);
-    Ptr<Object_08B5F174> parent = address_of(tree->f4);
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
+    Ptr<Object_08B5F174> parent = address_of(tree->tree_header);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->tree_header.parent.root);
 
     const auto finish = [&](Ptr<Object_08B5F174> result, u32 inserted) -> u64 {
         put8(game, frame.at(4u), inserted);
@@ -457,7 +457,7 @@ GT_FUNCTION(0x08C515B4u, find_or_insert_string_key_2, DoubleWord, (Game &game, P
     }
 
     if (went_left) {
-        if (parent == tree->f4.f8.f0) return insert();
+        if (parent == tree->tree_header.leftmost.f0) return insert();
         node = get_previous_tree_node(game, parent);
     }
 
@@ -502,23 +502,23 @@ GT_FUNCTION(0x08C522ECu, func_08C522EC, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C522F4u, func_08C522F4, Word, (Game &game, Ptr<Object_08B08450> self)) {
-    return self->f93C;
+    return self->record_id;
 }
 
 GT_FUNCTION(0x08C522FCu, func_08C522FC, Word, (Game &game, Ptr<Object_08B08450> self)) {
-    return self->fAD;
+    return self->busy_flag;
 }
 
 GT_FUNCTION(0x08C52304u, func_08C52304, Word, (Game &game, Ptr<Object_08B08450> self)) {
-    return self->fB6[1u];
+    return self->flags[1u];
 }
 
 GT_FUNCTION(0x08C5230Cu, func_08C5230C, Word, (Game &game, Ptr<Object_08B08450> self)) {
-    return self->fB6[2u];
+    return self->flags[2u];
 }
 
 GT_FUNCTION(0x08C52314u, func_08C52314, Word, (Game &game, Ptr<Object_08B08450> self)) {
-    return self->fB6[3u];
+    return self->flags[3u];
 }
 
 GT_FUNCTION(0x08C5231Cu, func_08C5231C, Void, (Game &game, Ptr<Object_08C5231C> self, u32 value)) {
@@ -653,7 +653,7 @@ GT_FUNCTION(0x08C524C4u, func_08C524C4, Void, (Game &game, Ptr<Object_0886B5A4> 
 }
 
 GT_FUNCTION(0x08C524CCu, get_absolute_value, Float, (Game &game, Ptr<Object_08B4F548_1> self)) {
-    float magnitude = self->f8;
+    float magnitude = self->m02;
     if (magnitude <= (0.0f)) magnitude = std::bit_cast<float>(bits_of(magnitude) ^ 0x80000000u);
     return magnitude;
 }
@@ -669,25 +669,25 @@ GT_FUNCTION(0x08C524ECu, get_absolute_value_2, Float, (Game &game, Ptr<Object_08
 // a1 = 08B4A430(-f[+0x1C], f[+0x10]) and a2 = 08B4A430(-f[+8], f[+0]). The record is at a0.
 GT_FUNCTION(0x08C52670u, get_euler_yzx_from_mat3, Void, (Game &game, Ptr<Object_08B4F548_1> record, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> magnitude_out)) {
     GT_FRAME(0x20u);
-    const float next_f0 = record->f4;
+    const float next_f0 = record->m01;
     const float magnitude = compute_clamped_arcsine(game, next_f0);
     *magnitude_out = magnitude;
     const float answer_2 = compute_sine(game, magnitude);
     const float zero = 0.0f;
     if (answer_2 == zero) {
         *first_out = zero;
-        const float fallback_x = record->f20;
-        const float fallback_y = record->f18;
+        const float fallback_x = record->m22;
+        const float fallback_y = record->m20;
         const float answer_3 = compute_arctangent2(game, fallback_y, fallback_x);
         *second_out = answer_3;
     } else {
-        const float element_at_1c = record->f1C;
-        const float first_x = record->f10;
+        const float element_at_1c = record->m21;
+        const float first_x = record->m11;
         const float first_y = -element_at_1c;
         const float answer_4 = compute_arctangent2(game, first_y, first_x);
         *first_out = answer_4;
-        const float next_f0_6 = record->f8;
-        const float second_x = record->f0;
+        const float next_f0_6 = record->m02;
+        const float second_x = record->m00;
         const float second_y = -next_f0_6;
         const float answer_5 = compute_arctangent2(game, second_y, second_x);
         *second_out = answer_5;
@@ -698,7 +698,7 @@ GT_FUNCTION(0x08C52670u, get_euler_yzx_from_mat3, Void, (Game &game, Ptr<Object_
 // a1 = 08B4A430(f[+0x14], f[+0x20]) and a3 = 08B4A430(f[+0], f[+4]). The record is at a0.
 GT_FUNCTION(0x08C52718u, get_euler_zyx_from_mat3, Void, (Game &game, Ptr<Object_08B4F548_1> record, Ptr<float> zero_out, Ptr<float> angle_out, Ptr<float> other_out)) {
     GT_FRAME(0x20u);
-    const float next_f0 = record->f8;
+    const float next_f0 = record->m02;
     const float negated_element = -next_f0;
     const float angle = compute_clamped_arcsine(game, negated_element);
     *angle_out = angle;
@@ -706,18 +706,18 @@ GT_FUNCTION(0x08C52718u, get_euler_zyx_from_mat3, Void, (Game &game, Ptr<Object_
     const float zero = 0.0f;
     if (answer_2 == zero) {
         *zero_out = zero;
-        const float element_at_c = record->fC;
-        const float fallback_x = record->f10;
+        const float element_at_c = record->m10;
+        const float fallback_x = record->m11;
         const float fallback_y = -element_at_c;
         const float answer_3 = compute_arctangent2(game, fallback_y, fallback_x);
         *other_out = answer_3;
     } else {
-        const float zero_out_y = record->f14;
-        const float zero_out_x = record->f20;
+        const float zero_out_y = record->m12;
+        const float zero_out_x = record->m22;
         const float answer_4 = compute_arctangent2(game, zero_out_y, zero_out_x);
         *zero_out = answer_4;
-        const float other_x = record->f0;
-        const float other_y = record->f4;
+        const float other_x = record->m00;
+        const float other_y = record->m01;
         const float answer_5 = compute_arctangent2(game, other_y, other_x);
         *other_out = answer_5;
     }
@@ -1197,13 +1197,13 @@ GT_FUNCTION(0x08C53F84u, func_08C53F84, Word, (Game &game, Ptr<Object_08C53F84> 
 GT_FUNCTION(0x08C53F94u, StdioFilebuf_destroy_and_free, Void, (Game &game, Ptr<Object_08C53F94> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDC298;
+        self->method_table = methods_08CDC298;
         {
             close_file_stream(game, pointer_cast<Object_08C76AFC>(self));
         }
-        func_08B61708(game, address_of(self->f24));
-        self->f0 = methods_08CDBDF0;
-        release_reference_3(game, address_of(self->f1C));
+        func_08B61708(game, address_of(self->file));
+        self->method_table = methods_08CDBDF0;
+        release_reference_3(game, address_of(self->reference));
     }
     operator_delete(game, self);
 }

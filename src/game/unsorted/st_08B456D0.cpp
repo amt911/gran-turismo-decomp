@@ -56,20 +56,20 @@ GT_FUNCTION(0x08B47588u, Class_08CDAAB8_construct, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x20u);
         Class_08CDAB78_construct(game, pointer_cast<Object_08B47C50>(self));
-        self->f0 = pointer_cast<Object_08B400F0_table>(methods_08CDAAB8);
-        LightMutex_create(game, address_of(self->f48));
+        self->method_table = pointer_cast<Object_08B400F0_table>(methods_08CDAAB8);
+        LightMutex_create(game, address_of(self->mutex));
         reset_record_2(game, self + 0x76u);
         put8(game, self + 0x8Cu, 0u);
         const u64 status = func_08B2E05C(game);
-        self->f4890 = static_cast<u32>(status);
-        self->f4894 = static_cast<u32>(status >> 32);
-        self->f4898 = 0xFFFFFFFFu;
+        self->base_time_low = static_cast<u32>(status);
+        self->base_time_high = static_cast<u32>(status >> 32);
+        self->handler_handle = 0xFFFFFFFFu;
         Ptr<Object_08B3F7CC> record = self + 0x489Cu;
         for (u32 index = 0u; index != 8u; ++index) {
             reset_record_2(game, record);
             ++record;
         }
-        func_08B1FDA4(game, address_of(self->f2C));
+        func_08B1FDA4(game, address_of(self->record_map));
         for (u32 offset = 0u; offset != 6u; ++offset) put8(game, self + 0x70u + offset, 0u);
     }
     gt_libc_memset(game, self + 0x8Du, 0u, 0x4800u);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B47588u, Class_08CDAAB8_construct, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08B47708u, find_entry_and_copy_contexts, Word, (Game &game, Ptr<Object_08B46270> container, u32 key, Ptr<Object_08B3F7CC> first_context, Ptr<Object_08B3F7CC> second_context)) {
     GT_FRAME(0x20u);
     call_virtual(game, container, 0x14u, {container});
-    for (Ptr<Object_08B464E0_node> node = pointer_cast<Object_08B464E0_node>(container->f2C.f4); node != 0u; node = node->f8) {
+    for (Ptr<Object_08B464E0_node> node = pointer_cast<Object_08B464E0_node>(container->record_map.head); node != 0u; node = node->f8) {
         const Ptr<Object_08B464E0_item> entry = node->f0;
         if (key != entry->f0) continue;
         if (first_context != 0u) copy_record_4(game, first_context, address_of(entry->f4));
@@ -106,8 +106,8 @@ GT_FUNCTION(0x08B47C50u, Class_08CDAB78_reset_state, Word, (Game &game, Ptr<Obje
     self->f28 = value;
     self->f18 = 0u;
     self->f1C = 0u;
-    self->f20 = 0u;
-    self->f24 = 0u;
+    self->callback = 0u;
+    self->callback_arg = 0u;
     self->f38 = 0u;
     self->f3C = 0u;
     return 1u;
@@ -117,10 +117,10 @@ GT_FUNCTION(0x08B47C50u, Class_08CDAB78_reset_state, Word, (Game &game, Ptr<Obje
 // in v0 on entry, or the callee's v0 when it ran.
 GT_FUNCTION(0x08B47CE0u, Class_08CDAB78_invoke_callback, Word, (Game &game, Ptr<Object_08B47C50> self, Ptr<Object_08B46444_1> argument1)) {
     GT_FRAME(0x10u);
-    const u32 function = self->f20;
+    const u32 function = self->callback;
     if (function == 0u) return 1u;
     low_word_before(game, 1u);
-    return call_address(game, function, {argument1, self->f24}).v0;
+    return call_address(game, function, {argument1, self->callback_arg}).v0;
 }
 
 } // namespace gt::game

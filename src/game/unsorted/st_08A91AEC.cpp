@@ -23,9 +23,9 @@ using namespace structured;
 // then tail-jumps to its slot 0xD8 with a0 = the object.
 GT_FUNCTION(0x08A939B0u, hByteStream_byte_count, Word, (Game &game, Ptr<hByteStream> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0881B068> object = self->f1C;
+    const Ptr<Object_0881B068> object = self->holder;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 target = word(game, object->f0[0u].f0 + 0xD8u);
+    const u32 target = word(game, object->interface_objects[0u].begin + 0xD8u);
     frame.close();
     return call_pointer(game, target, {object}).v0;
 }

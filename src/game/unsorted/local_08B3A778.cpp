@@ -168,14 +168,14 @@ GT_FUNCTION(0x08B3A778u, merge_range_into_list, Void, (Game &game, Ptr<Object_08
     put(game, list_a + 4u, list_a);
     push_node_fields(game, list_a, entry);
 
-    if (destination->f0 == destination) {  // 0x08B3A84C: an empty destination still releases the copy
+    if (destination->next == destination) {  // 0x08B3A84C: an empty destination still releases the copy
         free_circular_list(game, list_a);
         return;
     }
     put(game, result, result);
     put(game, result + 4u, result);
 
-    Ptr<Object_0897F6A4_first> dest_node = destination->f0;
+    Ptr<Object_0897F6A4_first> dest_node = destination->next;
     put(game, dest_slot, dest_node);
     while (true) {
         // --- 0x08B3A864: copy the destination node into list_b.
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08B3A778u, merge_range_into_list, Void, (Game &game, Ptr<Object_08
         free_circular_list(game, list_b);
 
         // --- 0x08B3B880: the next destination node (`lw v1,0x0(v1)` of 0x34($sp), compared with the header).
-        dest_node = dest_node->f0.f0;
+        dest_node = dest_node->f0.next;
         put(game, dest_slot, dest_node);
         if (dest_node == destination) break;
     }

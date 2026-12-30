@@ -40,10 +40,10 @@ GT_FUNCTION(0x089CA288u, load_object_from_path, Void, (Game &game, Ptr<Object_08
     build_full_path_with_suffix(game, address_of(text), a2, a3);
     set_interned_name(game, &local_4, address_of(text));
     const Ptr<hModule> block = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, block, &local_4.f0);
+    hModule_construct(game, block, &local_4.name);
     local_8 = block;
     Holder_copy(game, &handle_slot, address_of(local_8));
-    Symbol_release(game, &local_4.f0);
+    Symbol_release(game, &local_4.name);
     push_tree_pair(game, self);
     if (load_object_from_file(game, &text, pointer_cast<Object_089C9CE4_1>(holder)) != 0u) {
         Ptr<Object_08808D54> handle = handle_slot;

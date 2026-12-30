@@ -29,7 +29,7 @@ using namespace structured;
 // if `flag` is set, waited for frame by frame. Returns 1 when started (now or before), 0 when the deadline is not waited out.
 GT_FUNCTION(0x088D8918u, start_when_deadline_reached, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag)) {
     GT_FRAME(0x10u);
-    if (self->f5E8.f28.fE8 != 0u) return 1u;
+    if (self->f5E8.channel.fE8 != 0u) return 1u;
     if (func_088D9E58(game, self) != 0u) set_flag_if_state_holds(game, self);
 
     const u32 stored_low = word(game, self + 0x700u);
@@ -68,12 +68,12 @@ GT_FUNCTION(0x088D8918u, start_when_deadline_reached, Word, (Game &game, Ptr<Obj
     }
 
     release_shared_slots(game, word(game, self + 0x14u));
-    const u32 started = self->f5E8.f28.fE8;
+    const u32 started = self->f5E8.channel.fE8;
     put(game, self + 0x6C0u, 0xFFFFFFFFu);
     put(game, self + 0x6C4u, 0xFFFFFFFFu);
     if (started == 0u) {
         const Ptr<Object_088CEF14_4> stream = word(game, self + 0x14u);
-        self->f5E8.f28.fE8 = 1u;
+        self->f5E8.channel.fE8 = 1u;
         func_088FE2EC(game, stream);
         signal_waiter_locked(game, self + 0x6CCu);
         destroy_and_delete_global_thread(game, word(game, self + 0x6C8u));
@@ -81,9 +81,9 @@ GT_FUNCTION(0x088D8918u, start_when_deadline_reached, Word, (Game &game, Ptr<Obj
     }
     reset_contents_under_lock(game, word(game, self + 0x14u));
     destroy_two_shared_pointer_members(game, self + 0x6A4u);
-    const Ptr<Object_088D8918_holder> holder = self->f5E8.f28.fA8;
+    const Ptr<Object_088D8918_holder> holder = self->f5E8.channel.fA8;
     put(game, self + 0x6B4u, 0u);
-    self->f5E8.f28.fA8 = 0u;
+    self->f5E8.channel.fA8 = 0u;
     release_block(game, holder);
     put(game, self + 0x700u, 0u);
     put(game, self + 0x704u, 0u);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A17818u, create_pending_singleton, Void, (Game &game)) {
         const u32 previous = g_08CF6244;
         const Ptr<Object_08C18CE4> allocated = static_cast<u32>(operator_new(game, 0x130u));
         Class_08CD7C08_construct(game, pointer_cast<Object_08B0DBF8>(allocated));
-        allocated->f0 = methods_08CD05C0;
+        allocated->method_table = methods_08CD05C0;
         if (func_08B0EA48(game, allocated, previous) != 0u) {
             allocated->f30 = 0x08A17A0Cu;
             allocated->f34 = 0u;

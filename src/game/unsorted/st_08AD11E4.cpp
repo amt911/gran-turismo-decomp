@@ -49,7 +49,7 @@ GT_FUNCTION(0x08AD31E0u, initialize_members, Void, (Game &game, Ptr<Object_08AD1
     constexpr u32 kTable = &g_08D77268;
     constexpr u32 kFlag = &g_08D77260;
     GT_FRAME(0x20u);
-    const Ptr<Object_08AD31E0_member> member = address_of(self->f29C);
+    const Ptr<Object_08AD31E0_member> member = address_of(self->member);
     reset_matrices(game, self);
     reset_08ad1528_record_fields(game, address_of(self->f1D0));
     self->f260 = 50.0f;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08AD31E0u, initialize_members, Void, (Game &game, Ptr<Object_08AD1
     }
     member->f4 = kTable;
     func_08C3DECC(game, address_of(self->f2A4));
-    LightMutex_create(game, address_of(self->f40B0));
+    LightMutex_create(game, address_of(self->mutex));
     self->f1D0.f70 = std::bit_cast<u32>(1.0f);
 }
 
@@ -129,8 +129,8 @@ GT_FUNCTION(0x08AD6AB8u, initialize_voice_pool, Void, (Game &game, Ptr<Object_08
     self->f3C = block + bytes;
     self->f34 = block;
     self->f38 = block;
-    local_8.f4 = 0u;
-    local_8.f0 = 0u;
+    local_8.high = 0u;
+    local_8.low = 0u;
     func_08C3E1CC(game, block, count, &local_8);
     const u32 begin = self->f34;
     self->f38 = bytes + begin;

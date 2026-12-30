@@ -96,23 +96,23 @@ GT_FUNCTION(0x08A56CD8u, stRecord_set_item, Void, (Game &game, Ptr<Object_08A541
         VisibleRegisters visible(game);
         visible.set(3u, x);
         visible.set(2u, holder);
-        Ptr<Object_08A56358_result> object = self->f14;
+        Ptr<Object_08A56358_result> object = self->object_ref;
         visible.set(0u, object);
         visible.set(1u, self);
         if (object == 0u) gt_core_null_object_check(game);
         if (call_virtual(game, object, 0x160u, {object}).v0 != 0u) {
             const u32 source = holder->f0;
-            target = self->f0->f88;
+            target = self->method_table->f88;
             visible.set(0u, source);
             visible.set(2u, target);
             if (source == 0u) gt_core_null_object_check(game);
             first = call_virtual(game, source, 0x4Cu, {source}).v0;
         } else {
-            object = self->f14;
+            object = self->object_ref;
             visible.set(0u, object);
             if (object == 0u) gt_core_null_object_check(game);
             if (call_virtual(game, object, 0x164u, {object}).v0 == 0u) return;
-            const Ptr<Object_08A56CD8_table> table = self->f0;
+            const Ptr<Object_08A56CD8_table> table = self->method_table;
             low_word_before(game, table);
             target = table->fA0;
         }

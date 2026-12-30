@@ -28,7 +28,7 @@ GT_FUNCTION(0x089E80A4u, move_selection_left, Word, (Game &game, Ptr<mIconBox> s
                 index = -1;
                 continue;
             }
-            index = signed_of(self->f154 - 1u);
+            index = signed_of(self->column_count - 1u);
             if (index < 0) continue;
         }
         const u32 entry = get_cell_index(game, self, static_cast<u32>(index), span);

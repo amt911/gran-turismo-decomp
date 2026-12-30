@@ -846,10 +846,10 @@ GT_STRUCT(Object_08C6F004_piece_end, 0x2) {
 
 GT_STRUCT(Object_08C6F458, 0x28) {
     GT_STRUCT_BEGIN(Object_08C6F458, 0x28)
-    GT_MEMBER(u32[7], f0, 0x0);
-    GT_MEMBER(Object_08B5C450, f1C, 0x1c);
-    GT_MEMBER(Ptr<Object_08B6197C_1>, f20, 0x20);
-    GT_MEMBER(u32, f24, 0x24);
+    GT_MEMBER(u32[7], method_table, 0x0);
+    GT_MEMBER(Object_08B5C450, reference, 0x1c);
+    GT_MEMBER(Ptr<Object_08B6197C_1>, stream, 0x20);
+    GT_MEMBER(u32, current_char, 0x24);
 };
 
 GT_STRUCT(Object_08C6F528, 0x24) {
@@ -963,8 +963,8 @@ GT_STRUCT(Object_08C6FF68_base, 0xc) {
 
 GT_STRUCT(Object_08C6FF80, 0x8c) {
     GT_STRUCT_BEGIN(Object_08C6FF80, 0x8c)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(Object_08B6534C, f4, 0x4);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(Object_08B6534C, subobject, 0x4);
 };
 
 GT_STRUCT(Object_08C6FFE8_ios, 0x10) {

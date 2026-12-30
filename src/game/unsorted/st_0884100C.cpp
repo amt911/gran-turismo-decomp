@@ -143,7 +143,7 @@ GT_FUNCTION(0x0885F66Cu, invoke_selected_object_method, Void, (Game &game, Ptr<O
 // through 0x088A26E0 and reports to the 0x0888A9B8 informer when allowed. Returns the stored value (0 if none).
 GT_FUNCTION(0x08860C80u, build_entry_car, Word, (Game &game, Ptr<Object_0885DDD8> engine, u32 index, Ptr<Object_0881AFA0_1> source, u32 mode)) {
     GT_FRAME(0xE0u);
-    const Ptr<Object_0885F938_entry> record = address_of(engine->f4120[index]);
+    const Ptr<Object_0885F938_entry> record = address_of(engine->entries[index]);
     const u32 request = frame.at(0u);
     const u32 pair = frame.at(0x18u);
     const u32 parts = frame.at(0x50u);
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08860C80u, build_entry_car, Word, (Game &game, Ptr<Object_0885DDD8
         record->f24 = static_cast<u32>(s8_at(game, request + 0x23u));
         for (u32 k = 0u; k < 2u; ++k) record->f4[k] = u8_at(game, request + 0x38u + k);
     } else {
-        const Ptr<Object_0885DD1C> entry = word(game, engine->f3E98[7u].f10) + static_cast<u32>(record->f1E) * 0x188u;
+        const Ptr<Object_0885DD1C> entry = word(game, engine->slot_tables[7u].f10) + static_cast<u32>(record->f1E) * 0x188u;
         put8(game, request + 0x23u, record->f24 & 0xFFu);
         for (u32 k = 0u; k < 2u; ++k) {
             const u32 value = entry->f44[k].f0;
@@ -170,19 +170,19 @@ GT_FUNCTION(0x08860C80u, build_entry_car, Word, (Game &game, Ptr<Object_0885DDD8
             record->f4[k] = value;
         }
         set_car_parameter(game, entry, request);
-        entry->f15 = 0u;
+        entry->busy = 0u;
     }
     put8(game, request + 0x20u, 1u);
     put(game, request + 0x1Cu, 0u);
 
     if (mode == 0xFFFFFFFFu) {
-        build_driver_parameters_from_record(game, address_of(record->f44->f0), record->f48, pair, request, static_cast<u32>(s8_at(game, request + 0x22u)), parts);
+        build_driver_parameters_from_record(game, address_of(record->f44->driver_parameters), record->f48, pair, request, static_cast<u32>(s8_at(game, request + 0x22u)), parts);
         const u32 usable = is_entry_or_child_unused(game, engine, index);
         record->f1B = usable;
         const u32 ok = CarParameter_target(game, request);
         u32 gate = 0u;
         if (ok != 0u) {
-            const u32 flags = word(game, engine->f5AC + 0x638u);
+            const u32 flags = word(game, engine->race_parameters + 0x638u);
             if ((flags & 1u) == 0u) gate = 1u;
         }
         record->f1B = usable & gate;
@@ -197,24 +197,24 @@ GT_FUNCTION(0x08860C80u, build_entry_car, Word, (Game &game, Ptr<Object_0885DDD8
 
     u32 result = 0u;
     put(game, request + 0xCu, request);
-    const Ptr<Object_088A3710> found = create_car_in_free_slot(game, engine->f5B0, index, request + 8u);
+    const Ptr<Object_088A3710> found = create_car_in_free_slot(game, engine->car_pool, index, request + 8u);
     if (found != 0u) {
-        const Ptr<Object_08865F04_2> manager = engine->f5AC;
+        const Ptr<Object_08865F04_2> manager = engine->race_parameters;
         const u32 request_ok = CarParameter_target(game, request);
         const u32 handed = start_entry_slot(game, manager, index, found, request_ok);
         if (handed == 0u) {
-            release_mapped_record(game, engine->f5B0, index);
+            release_mapped_record(game, engine->car_pool, index);
         } else {
             if (CarParameter_target(game, request) != 0u) {
-                const u32 refused = get_entry_control_type(game, engine->f5AC, index);
+                const u32 refused = get_entry_control_type(game, engine->race_parameters, index);
                 if (refused == 0u && mode == 0xFFFFFFFFu) record->f1C = 1u;
             }
             const u64 both = CarParameter_car_code(game, request);
             record->f30 = static_cast<u32>(both);
             record->f34 = static_cast<u32>(both >> 32);
             record->f1A = 1u;
-            if (func_088DA0BC(game, engine->f5AC) != 0u) {
-                const Ptr<Object_0888A9B8> table = engine->f3E78 * 0x1C38u + engine + 0x608u;
+            if (func_088DA0BC(game, engine->race_parameters) != 0u) {
+                const Ptr<Object_0888A9B8> table = engine->bank * 0x1C38u + engine + 0x608u;
                 initialize_entry(game, table, index, address_of(record->f6), 0u, record->f30, record->f34, 0u);
             }
             set_up_entry_from_record(game, engine, index, mode);

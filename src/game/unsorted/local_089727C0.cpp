@@ -60,7 +60,7 @@ GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game 
     visible.set(3u, parameter);
     mComposite_set_owner_and_reload_object(game, pointer_cast<Object_08A02110>(object), parameter);
 
-    if (object->f120 == 0u) {
+    if (object->fader == 0u) {
         GT_LOCAL(Object_0880B184_2, found, 0x18u);
         GT_LOCAL(Object_08A69B3C, name, 0x14u);
         GT_LOCAL(u32, wrapped, 0x1Cu);
@@ -75,21 +75,21 @@ GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game 
             visible.set(5u, address_of(wrapped));
             mWidget_holder_from(game, address_of(wrapped), &found);
             const Ptr<Object_08808D54> child = wrapped;
-            object->f120 = child;
+            object->fader = child;
             bits(local_20) = 0u;
             set_bounds_2(game, child, 0u, &local_20, 0u, 0u);
-            mWidget_set_pack_allocate_y(game, object->f120, 0u);
+            mWidget_set_pack_allocate_y(game, object->fader, 0u);
             gt_core_holder_destroy(game, &wrapped);
         }
         gt_core_holder_destroy(game, &found.f0);
     }
-    if (object->f120 != 0u && object->f124 == 0u) {
+    if (object->fader != 0u && object->child_list == 0u) {
         GT_LOCAL(u32, found, 0x1Cu);
         GT_LOCAL(Object_08A69B3C, name, 0x10u);
         GT_LOCAL(u32, wrapped, 0x18u);
         visible.set(5u, address_of(found));
         Holder_make_empty(game, address_of(found));
-        const Ptr<Object_08808D54> owner = object->f120;
+        const Ptr<Object_08808D54> owner = object->fader;
         visible.set(1u, owner);
         visible.set(0u, address_of(name));
         Symbol_from_text(game, &name, text_08CA5980);
@@ -100,21 +100,21 @@ GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game 
             visible.set(4u, address_of(wrapped));
             mVBox_holder_from_2(game, address_of(wrapped), address_of(found));
             const Ptr<Object_08808D54> child = wrapped;
-            object->f124 = child;
+            object->child_list = child;
             bits(local_20) = 0u;
             set_bounds_2(game, child, 0u, &local_20, 0u, 0u);
-            mWidget_set_packing(game, object->f124, 1u);
+            mWidget_set_packing(game, object->child_list, 1u);
             gt_core_holder_destroy(game, &wrapped);
         }
         gt_core_holder_destroy(game, &found);
     }
-    if (object->f120 != 0u && object->f128 == 0u) {
+    if (object->fader != 0u && object->f128 == 0u) {
         GT_LOCAL(Object_0880B184_2, found, 0x18u);
         GT_LOCAL(Object_08A69B3C, name, 0xCu);
         GT_LOCAL(u32, wrapped, 0x1Cu);
         visible.set(4u, address_of(found));
         Holder_make_empty(game, address_of(found));
-        const Ptr<Object_08808D54> owner = object->f120;
+        const Ptr<Object_08808D54> owner = object->fader;
         visible.set(1u, owner);
         visible.set(0u, address_of(name));
         Symbol_from_text(game, &name, text_08CA5988);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game 
         gt_core_holder_destroy(game, &found.f0);
     }
 
-    if ((object->f60 & 4u) != 0u) {
+    if ((object->flags & 4u) != 0u) {
         GT_LOCAL(Object_08A69B3C, first_name, 8u);
         GT_LOCAL(Object_08A69B3C, second_name, 4u);
         GT_LOCAL(Object_08A69B3C, third_name, 0u);

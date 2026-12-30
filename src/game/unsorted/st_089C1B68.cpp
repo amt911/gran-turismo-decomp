@@ -102,7 +102,7 @@ GT_FUNCTION(0x089C1B68u, mMoveActor_copy_from, Word, (Game &game, Ptr<mMoveActor
     if (source == 0u) {
         return source + 0x80u;
     }
-    object->f78 = 0u;
+    object->target_object = 0u;
     for (u32 offset = 0x80u; offset <= 0x90u; offset += 0x10u) {
         const Ptr<Object_089C1B68_to> to = object + offset;
         const Ptr<Object_089C1B68_from> from = source + offset;
@@ -116,21 +116,21 @@ GT_FUNCTION(0x089C1B68u, mMoveActor_copy_from, Word, (Game &game, Ptr<mMoveActor
         to->f8 = third;
         to->f0 = first;
     }
-    bits(object->fA0) = source->fA0;
+    bits(object->factor) = source->fA0;
 
-    object->fB0.w = 0.0f;
-    object->fB0.y = 0.0f;
-    object->fB0.z = 0.0f;
-    object->fB0.x = 0.0f;
+    object->rectangle.w = 0.0f;
+    object->rectangle.y = 0.0f;
+    object->rectangle.z = 0.0f;
+    object->rectangle.x = 0.0f;
 
     const u32 flag_cb = source->fCB;
     const u32 field_c4 = source->fC4;
     const u32 flag_c8 = source->fC8;
     const u32 flag_c9 = source->fC9;
     const u32 flag_ca = source->fCA;
-    object->fC0 = 1.0f;
+    object->current_amount = 1.0f;
     bits(object->ratio) = field_c4;
-    object->fC8 = flag_c8;
+    object->use_offset = flag_c8;
     object->repeat = flag_c9;
     object->linear = flag_ca;
     object->flip = flag_cb;
@@ -167,29 +167,29 @@ GT_FUNCTION(0x089C6DA4u, mManager_link_mode, Word, (Game &game, u32 destination,
 // passed in a 0xC-byte record to 0x08B5C078 with object+0x30.
 GT_FUNCTION(0x089C843Cu, push_tree_pair, Void, (Game &game, Ptr<Object_089C4FD4> object)) {
     GT_FRAME(0x10u);
-    if (object->f2C != 0u) {
+    if (object->node != 0u) {
         const Ptr<Object_089C843C_record> record = allocate_memory(game, 0xCu, 4u);
         if (record + 8u != 0u) {
-            const Ptr<Object_0896BF44> old_node = object->f2C;
+            const Ptr<Object_0896BF44> old_node = object->node;
             record->f8 = old_node;
         }
         ListNode_hook(game, pointer_cast<Object_089613A8>(record), address_of(object->f30));
     }
     const Ptr<Object_0896BF44> node = static_cast<u32>(operator_new(game, 0x30u));
-    const Ptr<Object_08B5F174> first_header = address_of(node->f4);
+    const Ptr<Object_08B5F174> first_header = address_of(node->string_tree);
     const Ptr<Object_0896BF44> second_tree = node + 0x18u;
     const Ptr<Object_08B5F174> second_header = node + 0x1Cu;
-    node->f4.f10.f0 = 0u;
-    node->f4.fC.f0 = first_header;
-    node->f4.f0 = 0u;
-    node->f4.f4.f0 = 0u;
-    node->f4.f8.f0 = first_header;
-    second_tree->f4.fC.f0 = second_header;
-    second_tree->f4.f0 = 0u;
-    second_tree->f4.f10.f0 = 0u;
-    second_tree->f4.f4.f0 = 0u;
-    second_tree->f4.f8.f0 = second_header;
-    object->f2C = node;
+    node->string_tree.entry.f0 = 0u;
+    node->string_tree.rightmost.f0 = first_header;
+    node->string_tree.node_colour = 0u;
+    node->string_tree.parent.root = 0u;
+    node->string_tree.leftmost.f0 = first_header;
+    second_tree->string_tree.rightmost.f0 = second_header;
+    second_tree->string_tree.node_colour = 0u;
+    second_tree->string_tree.entry.f0 = 0u;
+    second_tree->string_tree.parent.root = 0u;
+    second_tree->string_tree.leftmost.f0 = second_header;
+    object->node = node;
 }
 
 // Deleting destructor of the object at a0: releases its four arrays and base, then frees its 0x170 bytes.
@@ -225,7 +225,7 @@ GT_FUNCTION(0x089CD2C8u, mListBox_handle_item_key_event, Word, (Game &game, Ptr<
     if (handled == 0u) {
         return answer;
     }
-    object->fF0.fB8 = object->fF0.fA8;
+    object->style.fB8 = object->style.fA8;
     return 1u;
 }
 

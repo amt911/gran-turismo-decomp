@@ -52,11 +52,11 @@ GT_FUNCTION(0x089BCC48u, func_089BCC48, Void, (Game &game)) {
 GT_FUNCTION(0x089BCC98u, func_089BCC98, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = get_mnode_property_map(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 
@@ -125,20 +125,20 @@ GT_FUNCTION(0x089BD168u, mNode_clear_and_detach_object, Void, (Game &game, Ptr<O
 GT_FUNCTION(0x089BD330u, mNode_run_initialize_event, Void, (Game &game, Ptr<Object_08968668> self, u32 x)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
-    const bool initialized = ((self->f60 >> 7) & 1u) != 0u;
+    const bool initialized = ((self->flags >> 7) & 1u) != 0u;
     if (!initialized) {
         const u32 cached = self->f40;
-        self->f60 |= 0x80u;
+        self->flags |= 0x80u;
         if (cached != 0u) gt_core_object_release_weak(game, cached);
         self->f40 = 0u;
         call_virtual(game, self, 0x148u, {self, x});
     }
-    for (Ptr<Object_089BD330_group> group = self->f44; group != 0u; group = group->f18) {
+    for (Ptr<Object_089BD330_group> group = self->group_list; group != 0u; group = group->f18) {
         for (Ptr<Object_089BD330_item> item = group->fC; item != 0u; item = item->f54) {
             call_virtual(game, item, 0x160u, {item, x});
         }
     }
-    if (initialized || (self->f60 & 4u) == 0u) return;
+    if (initialized || (self->flags & 4u) == 0u) return;
 
     GT_LOCAL(u32, handler, 0xCu);
     GT_LOCAL(Object_08A69B3C, key, 8u);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x089BD330u, mNode_run_initialize_event, Void, (Game &game, Ptr<Obje
         low_word_before(game, table);
         high_word_before(game, method);
         call_address(game, method, {object, address_of(result), 1u, address_of(values)});
-        gt_core_holder_destroy(game, &values.f0);
+        gt_core_holder_destroy(game, &values.core);
         gt_core_holder_destroy(game, &result);
     }
     gt_core_holder_destroy(game, &handler);
@@ -208,7 +208,7 @@ GT_FUNCTION(0x089BD608u, resolve_translation_lookup_target, Word, (Game &game, P
     u32 value;
     {
         GT_FRAME(0x10u);
-        if (call_pointer(game, self->f0->f184, {self}).v0 != 0u) {
+        if (call_pointer(game, self->method_table->f184, {self}).v0 != 0u) {
             return self;
         }
         value = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
@@ -307,13 +307,13 @@ GT_FUNCTION(0x089BD8ECu, load_external_node, Void, (Game &game, Ptr<Object_08968
         const s32 old = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (old <= 0) String_free_block(game, rep);
     };
-    const u32 table = self->f5C;
+    const u32 table = self->table;
     if (table == 0u) {
         default_string_into(&local_4);
         return;
     }
     const Ptr<Object_089BD8EC_found> found = find_entry_table_node_by_key(game, table, pointer_cast<Object_08BFE8D8_1>(key));
-    if (self->f5C + 4u == found) {
+    if (self->table + 4u == found) {
         default_string_into(&local_8);
         return;
     }
@@ -326,7 +326,7 @@ GT_FUNCTION(0x089BD8ECu, load_external_node, Void, (Game &game, Ptr<Object_08968
     const Ptr<Object_089B8F38> info = first_entry->f48;
     check_not_null(entry);
     if (out != entry + 0x68u) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), Ptr<Object_089BD8EC_entry>(entry)->f68);
-    if (out->f0 != 0u) {
+    if (out->found != 0u) {
         gt_core_holder_destroy(game, &entry_slot);
         return;
     }
@@ -355,14 +355,14 @@ GT_FUNCTION(0x089BD8ECu, load_external_node, Void, (Game &game, Ptr<Object_08968
         find_value_through_cache(game, pointer_cast<Object_08808D54>(self), out, key);
         entry = entry_slot;
         check_not_null(entry);
-        if (out != entry + 0x68u) gt_core_holder_reset(game, entry + 0x68u, out->f0);
+        if (out != entry + 0x68u) gt_core_holder_reset(game, entry + 0x68u, out->found);
         u32 target = local_1C.f0;
         check_not_null(target);
         call_virtual(game, target, 0x12Cu, {target});
         target = local_1C.f0;
         check_not_null(target);
         call_virtual(game, target, 0x130u, {target});
-        u32 flags = self->f60;
+        u32 flags = self->flags;
         if ((flags & 0x20u) != 0u) {
             const Ptr<Object_089BD8EC_receiver> receiver = local_1C.f0;
             check_not_null(receiver);
@@ -371,7 +371,7 @@ GT_FUNCTION(0x089BD8ECu, load_external_node, Void, (Game &game, Ptr<Object_08968
             check_not_null(target);
             const u32 value = get_shared_manager_object_2(game);
             call_pointer(game, handler, {receiver, value});
-            flags = self->f60;
+            flags = self->flags;
         }
         if ((flags & 0x80u) != 0u) {
             const Ptr<Object_089BD8EC_receiver_v2> receiver = local_1C.f0;
@@ -511,7 +511,7 @@ GT_FUNCTION(0x089BE8C0u, mMovieFace_dispatch_value_to_members, Word, (Game &game
     GT_FRAME(0x10u);
     u32 accepted = 1u;
     if (dispatch_value_for_key(game, address_of(self->f38), first, second) == 0u &&
-        dispatch_value_for_key(game, address_of(self->f22C), first, second) == 0u) {
+        dispatch_value_for_key(game, address_of(self->movie_data), first, second) == 0u) {
         accepted = 0u;
     }
     return accepted;
@@ -525,23 +525,23 @@ GT_FUNCTION(0x089BE928u, mMovieFace_copy_from, Void, (Game &game, Ptr<Object_089
         (void)mImageFace_copy_from(game, pointer_cast<Object_089E1F4C>(self), other);
     }
     if (other == 0u) return;
-    assign_screen_descriptor(game, address_of(self->f22C), address_of(other->f22C));
+    assign_screen_descriptor(game, address_of(self->movie_data), address_of(other->movie_data));
 }
 
 // 0x089BEBDC (a0 = this): the vtables at +0 and +0x38, the three sub-objects, and the zeroed flags.
 GT_FUNCTION(0x089BEBDCu, mMovieFace_construct_2, Word, (Game &game, Ptr<Object_089BE884> self)) {
     GT_FRAME(0x10u);
     mImageFace_construct_2(game, pointer_cast<mImageFace>(self));
-    self->f0 = methods_08CCA568;
-    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
+    self->method_table = methods_08CCA568;
+    self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
     Class_08CD0658_construct_2(game, self + 0x22Cu);
     func_089C15FC(game, self + 0x264u, &g_08CF6ED8);
     put(game, self + 0x2A8u, 0xFFFFFFFFu);
     put8(game, self + 0x2ACu, 0u);
     const u32 result = LightMutex_create(game, self + 0x2B0u);
     put8(game, self + 0x268u, 0u);
-    self->f22C.fAC = 0u;
-    self->f22C.fB0 = 0u;
+    self->movie_data.fAC = 0u;
+    self->movie_data.fB0 = 0u;
     return result;
 }
 
@@ -656,12 +656,12 @@ GT_FUNCTION(0x089BEF60u, mMovieFace_draw_movie_frame, Word, (Game &game, Ptr<Obj
     // When both terms are not numbers, the corner's one comes through, as in the original: not left to the compiler.
     const float right = std::isnan(x) ? x + 0.0f : x + width;
     const float bottom = std::isnan(y) ? y + 0.0f : y + height;
-    const Ptr<Object_08988F44_answer> table = other->f0;
+    const Ptr<Object_08988F44_answer> table = other->method_table;
     local_10.w = second;
     local_20.z = right;
     local_20.w = bottom;
     local_10.z = first;
-    other->f118 = 1u;
+    other->drawn = 1u;
     local_20.x = x;
     local_20.y = y;
     bits(local_10.x) = 0u;
@@ -787,8 +787,8 @@ GT_FUNCTION(0x089BFC50u, set_movie_face_held_object, Void, (Game &game, u32 obje
 GT_FUNCTION(0x089BFD4Cu, mMovieFace_destroy_2, Word, (Game &game, Ptr<Object_089BE884> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CCA568;
-        self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
+        self->method_table = methods_08CCA568;
+        self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
         LightMutex_delete_mutex(game, self + 0x2B0u);
         gt_core_holder_destroy(game, self + 0x264u);
         Class_08CD0658_destroy(game, self + 0x22Cu);
@@ -800,8 +800,8 @@ GT_FUNCTION(0x089BFD4Cu, mMovieFace_destroy_2, Word, (Game &game, Ptr<Object_089
 // 0x08A5B9EC(this + 0x264), 0x08A19DD4(this + 0x22C), then the base destructor in a tail call.
 GT_FUNCTION(0x089BFDA0u, mMovieFace_destroy, Word, (Game &game, Ptr<Object_089BE884> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CCA568;
-    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
+    self->method_table = methods_08CCA568;
+    self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
     LightMutex_delete_mutex(game, self + 0x2B0u);
     gt_core_holder_destroy(game, self + 0x264u);
     Class_08CD0658_destroy(game, self + 0x22Cu);
@@ -812,8 +812,8 @@ GT_FUNCTION(0x089BFDA0u, mMovieFace_destroy, Word, (Game &game, Ptr<Object_089BE
 // mMovieFace_destroy_and_free(this): vtables +0x0 = 0x08CCA568, +0x38 = 0x08CCA7A8, LightMutex_delete_mutex(+0x2B0), the holder +0x264
 // released, Class_08CD0658_destroy(+0x22C), mImageFace_destroy_2(this), then free_memory(this, 736, 4) (tail call).
 GT_FUNCTION(0x089BFDF4u, mMovieFace_destroy_and_free, Void, (Game &game, Ptr<Object_089BE884> self)) {
-    self->f0 = methods_08CCA568;
-    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
+    self->method_table = methods_08CCA568;
+    self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
     {
         GT_FRAME(0x10u);
         (void)LightMutex_delete_mutex(game, self + 688u);

@@ -43,8 +43,8 @@ void release_held(Game &game, u32 self, u32 offset) {
 GT_FUNCTION(0x0880AE58u, mSpectatorDisplayFace_destroy_2, Word, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBA3A0;
-        self->f38 = methods_08CBA5D8;
+        self->method_table = methods_08CBA3A0;
+        self->second_method_table = methods_08CBA5D8;
         release_held(game, self, 0xE8u);
     }
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
@@ -53,8 +53,8 @@ GT_FUNCTION(0x0880AE58u, mSpectatorDisplayFace_destroy_2, Word, (Game &game, Ptr
 GT_FUNCTION(0x0880F55Cu, mRaceDisplayFace_destroy_2, Word, (Game &game, Ptr<mRaceDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CB97A8;
-        self->f38 = methods_08CB99E0;
+        self->method_table = methods_08CB97A8;
+        self->second_method_table = methods_08CB99E0;
         release_held(game, self, 0xE8u);
     }
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
@@ -62,49 +62,49 @@ GT_FUNCTION(0x0880F55Cu, mRaceDisplayFace_destroy_2, Word, (Game &game, Ptr<mRac
 
 GT_FUNCTION(0x0886FA90u, func_0886FA90, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CBF840;
+    self->method_table = methods_08CBF840;
     release_held(game, self, 0xCu);
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
 GT_FUNCTION(0x0886FC3Cu, func_0886FC3C, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CBF868;
+    self->method_table = methods_08CBF868;
     release_held(game, self, 0xCu);
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
 GT_FUNCTION(0x0886FDE8u, func_0886FDE8, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CBF890;
+    self->method_table = methods_08CBF890;
     release_held(game, self, 0xCu);
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
 GT_FUNCTION(0x0886FF94u, func_0886FF94, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CBF8B8;
+    self->method_table = methods_08CBF8B8;
     release_held(game, self, 0xCu);
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
 GT_FUNCTION(0x08870140u, func_08870140, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CBF8E0;
+    self->method_table = methods_08CBF8E0;
     release_held(game, self, 0xCu);
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
 GT_FUNCTION(0x088716C4u, func_088716C4, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CBF9A0;
+    self->method_table = methods_08CBF9A0;
     release_held(game, self, 0xCu);
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
@@ -127,9 +127,9 @@ GT_FUNCTION(0x0887C5DCu, func_0887C5DC, Word, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08880918u, release_held_member_2, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CC12A0;
+    self->method_table = methods_08CC12A0;
     release_held(game, self, 0xCu);
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
@@ -149,17 +149,17 @@ GT_FUNCTION(0x08927AC0u, pass_scaled_amount_to_object, Word, (Game &game, Ptr<Ob
 // func_0886FA90 with other constants:
 GT_FUNCTION(0x08BB9374u, Class_08CC3BF8_destroy, Word, (Game &game, Ptr<Object_088F27F0> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CC3BF8;
+    self->method_table = methods_08CC3BF8;
     release_held(game, self, 0x8u);
-    self->f0 = methods_08CBF518;
+    self->method_table = methods_08CBF518;
     return methods_08CBF518;
 }
 
 GT_FUNCTION(0x08BBB008u, Class_08CC3F08_destroy, Word, (Game &game, Ptr<Object_088F95A8> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CC3F08;
+    self->method_table = methods_08CC3F08;
     release_held(game, self, 0x8u);
-    self->f0 = methods_08CBF518;
+    self->method_table = methods_08CBF518;
     return methods_08CBF518;
 }
 

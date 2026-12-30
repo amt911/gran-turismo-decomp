@@ -139,7 +139,7 @@ GT_FUNCTION(0x0886BC7Cu, func_0886BC7C, Word, (Game &game, Ptr<Object_0886B1A0> 
 // name is given, only those whose name (virtual +0xC) 0x08B7B8C4 reports equal (answer 0). Returns 0.
 GT_FUNCTION(0x0886BF44u, remove_objects_by_name, Void, (Game &game, Ptr<Object_0886AF24> owner, Ptr<u8> name)) {
     GT_FRAME(0x10u);
-    Ptr<Object_0886BF44_next> node = pointer_cast<Object_0886BF44_next>(owner->f4->f4);
+    Ptr<Object_0886BF44_next> node = pointer_cast<Object_0886BF44_next>(owner->inner->f4);
     while (node != 0u) {
         const Ptr<Object_0886AB7C> object = node->f0;
         const Ptr<Object_0886BF44_next> next = node->f8;
@@ -157,8 +157,8 @@ GT_FUNCTION(0x0886BF44u, remove_objects_by_name, Void, (Game &game, Ptr<Object_0
 // three floats and pass them on for the data after 0x0886AFA8's answer; 'ANIM' runs on the object's part 5.
 GT_FUNCTION(0x0886E0E0u, Class_08CBF770_apply_tagged_chunk, Void, (Game &game, Ptr<Object_0886DE00> object, u32 context, u32 node)) {
     GT_FRAME(0xB0u);
-    if (handle_tagged_message(game, object->f1C, context, node) != 0u) return;
-    const u32 target = func_0886AFA8(game, pointer_cast<Object_0886AFA8>(object->f1C)) + 4u;
+    if (handle_tagged_message(game, object->handler, context, node) != 0u) return;
+    const u32 target = func_0886AFA8(game, pointer_cast<Object_0886AFA8>(object->handler)) + 4u;
     put(game, frame.at(0x4Cu), 0u);
     const u32 tag = func_08AC2690(game, node);
     const u32 values = frame.at(0x40u);
@@ -196,33 +196,33 @@ GT_FUNCTION(0x0886E9FCu, Class_08CBF7D8_set_value_and_replace_child, Word, (Game
         GT_FRAME(0x10u);
         Ptr<Object_08872150> result = set_value_and_notify_children(game, pointer_cast<Object_0886A8B8>(owner), flag, object);
         if (flag != 0u) return result;
-        const Ptr<Object_08872150> old_child = owner->f70->f78;
+        const Ptr<Object_08872150> old_child = owner->child->f78;
         result = old_child;
         if (old_child != 0u) {
             call_virtual(game, old_child, 0x2Cu, {old_child});
-            const Ptr<Object_08872150> holder = owner->f70;
+            const Ptr<Object_08872150> holder = owner->child;
             holder->f78 = 0u;
             result = holder;
         }
         if (object == 0u) return result;
-        const Ptr<Object_08872150> slot_holder = owner->f70;
+        const Ptr<Object_08872150> slot_holder = owner->child;
         const Ptr<Object_08872150> created = call_virtual(game, object, 0x18u, {object}).v0;
         slot_holder->f78 = created;
-        const Ptr<Object_08872150> holder = owner->f70;
+        const Ptr<Object_08872150> holder = owner->child;
         const Ptr<Object_08872150> child = holder->f78;
         if (child == 0u) {
             return holder;
         }
-        const u32 attach = word(game, bits(child->f0.x) + 8u);
+        const u32 attach = word(game, bits(child->position.x) + 8u);
         const u32 argument_12 = get_offset_table_value(game, 0x12u);
         call_pointer(game, attach, {child, argument_12});
-        const Ptr<Object_08872150> attached = owner->f70->f78;
+        const Ptr<Object_08872150> attached = owner->child->f78;
         call_virtual(game, attached, 0x14u, {attached, owner});
-        const Ptr<Object_08872150> current_holder = owner->f70;
+        const Ptr<Object_08872150> current_holder = owner->child;
         const Ptr<Object_08872150> named = current_holder->f78;
         call_virtual(game, named, 0x18u, {named, 0x08B95638u, current_holder});
-        bound = owner->f70->f78;
-        vtable = bits(Ptr<Object_08872150>(bound)->f0.x);
+        bound = owner->child->f78;
+        vtable = bits(Ptr<Object_08872150>(bound)->position.x);
     }
     low_word_before(game, vtable);
     return call_address(game, Ptr<Object_0886E9FC_vtable>(vtable)->f28, {bound}).v0;

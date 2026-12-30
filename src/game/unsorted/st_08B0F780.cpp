@@ -71,10 +71,10 @@ GT_FUNCTION(0x08B0F920u, request_file_with_empty_ranges, Void, (Game &game, u32 
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, zeroed, 0u);
     const u32 result = frame.at(0x10u);
-    zeroed.f0 = 0u;
-    zeroed.f4 = 0u;
-    zeroed.f8 = 0u;
-    zeroed.fC = 0u;
+    zeroed.first_start = 0u;
+    zeroed.first_end = 0u;
+    zeroed.second_start = 0u;
+    zeroed.second_end = 0u;
     run_configured_file_request(game, result, key, config, pair, &zeroed, mode);
     copy_struct_120(game, destination, result, 60u);
 }
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08B147E0u, open_indexed_slot_file, Word, (Game &game, Ptr<Object_0
         const u32 found = refresh_verified_slot(game, self);
         u32 result = found;
         slot->f0 = found;
-        if (signed_of(found) > 0 && signed_of((result = open_file_at_offset(game, self, address_of(self->f12C), offset))) >= 0) return result;
+        if (signed_of(found) > 0 && signed_of((result = open_file_at_offset(game, self, address_of(self->path_buffer), offset))) >= 0) return result;
     }
     return open_file_at_offset(game, self, self + 0xACu, word(game, self + 0x254u) + offset);
 }
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08B14864u, Class_08CD7D60_queue_file_read_request, Word, (Game &ga
     cell->fC = field_C0;
     cell->f8 = 0u;
     cell->f10 = slot.f0;
-    request->f10 = cell;
+    request->cell = cell;
     return result;
 }
 

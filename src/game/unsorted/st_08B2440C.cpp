@@ -30,9 +30,9 @@ GT_FUNCTION(0x08B2440Cu, write_elements_blocking, Void, (Game &game, Ptr<Object_
             remaining -= taken;
             total += taken;
             if (remaining != 0u) {
-                buffer += taken * self->f14;
+                buffer += taken * self->element_size;
                 gt_libc_page_heap_heap_unlock(game, lock);
-                signal_waiter_locked(game, address_of(self->f44));
+                signal_waiter_locked(game, address_of(self->waiter));
                 wait_for_signal_locked(game, self + 0x70u);
                 if (u8_at(game, self + 0x9Cu) == 0u) continue;
                 return;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B2440Cu, write_elements_blocking, Void, (Game &game, Ptr<Object_
             signal = taken != 0u;
         }
         gt_libc_page_heap_heap_unlock(game, lock);
-        if (signal) signal_waiter_locked(game, address_of(self->f44));
+        if (signal) signal_waiter_locked(game, address_of(self->waiter));
         return;
     }
 }
@@ -64,13 +64,13 @@ GT_FUNCTION(0x08B26EB8u, build_huffman_codes, Word, (Game &game, Ptr<Object_08B2
     local_0 = size;
     s32 block = static_cast<s32>(build_sorted_node_list(game, self, static_cast<u32>(order)));
     if (block < 0) {
-        self->fE = 1u;
-        self->fC = 0u;
+        self->code_length = 1u;
+        self->code = 0u;
         return 0xFFFFFFFFu;
     }
     for (;;) {
         Ptr<Object_08B26C84> list = self + (static_cast<u32>(block) << 4);
-        s32 next = list->f6;
+        s32 next = list->next;
         if (next >= 0) {
             Ptr<Object_08B26C84> node = self + (static_cast<u32>(order) << 4);
             s32 level = order;
@@ -78,37 +78,37 @@ GT_FUNCTION(0x08B26EB8u, build_huffman_codes, Word, (Game &game, Ptr<Object_08B2
             do {
                 init_tree_node(game, node, 0xFFFFFFFFu);
                 const Ptr<Object_08B26C84> taken = self + (static_cast<u32>(next) << 4);
-                const u32 offset = list->f0;
-                const u32 length = taken->f0;
-                const s32 link = taken->f6;
-                node->f8 = static_cast<u32>(next);
+                const u32 offset = list->key;
+                const u32 length = taken->key;
+                const s32 link = taken->next;
+                node->first_child = static_cast<u32>(next);
                 const u32 old_level = static_cast<u32>(level);
-                list->f6 = 0xFFFFu;
+                list->next = 0xFFFFu;
                 following = level + 1;
-                node->fA = static_cast<u32>(block);
+                node->second_child = static_cast<u32>(block);
                 level = following;
-                node->f0 = offset + length;
+                node->key = offset + length;
                 ++node;
-                taken->f6 = 0xFFFFu;
+                taken->next = 0xFFFFu;
                 block = static_cast<s32>(insert_node_sorted(game, self, static_cast<u32>(link), old_level));
                 list = self + (static_cast<u32>(block) << 4);
-                next = list->f6;
+                next = list->next;
             } while (next >= 0);
             if (order != following) {
                 const u32 needed = assign_node_depths(game, self, static_cast<u32>(block), 0u);
                 if (local_0 < needed) {
                     block = static_cast<s32>(build_sorted_node_list(game, self, static_cast<u32>(order)));
                     if (block < 0) {
-                        self[order].fE = 1u;
+                        self[order].code_length = 1u;
                         break;
                     }
-                    u32 sum = self[block].f0;
+                    u32 sum = self[block].key;
                     s32 walk = block;
                     do {
                         const Ptr<Object_08B26C84> entry = self + (static_cast<u32>(walk) << 4);
-                        const u32 value = entry->f0;
-                        walk = entry->f6;
-                        entry->f0 = (sum + value) >> 1;
+                        const u32 value = entry->key;
+                        walk = entry->next;
+                        entry->key = (sum + value) >> 1;
                         sum = value;
                     } while (walk >= 0);
                     continue;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B26EB8u, build_huffman_codes, Word, (Game &game, Ptr<Object_08B2
                 break;
             }
         }
-        list->fE = 1u;
+        list->code_length = 1u;
         break;
     }
     if (order <= 0) {
@@ -126,27 +126,27 @@ GT_FUNCTION(0x08B26EB8u, build_huffman_codes, Word, (Game &game, Ptr<Object_08B2
     s32 head = -1;
     s32 item = 0;
     do {
-        const u32 weight = leaf->fE;
+        const u32 weight = leaf->code_length;
         if (weight != 0u) {
             s32 previous = -1;
             s32 current = head;
             if (head >= 0) {
-                const s32 rank = leaf->f4;
+                const s32 rank = leaf->rank;
                 while (current >= 0) {
                     const Ptr<Object_08B26C84> entry = self + (static_cast<u32>(current) << 4);
-                    const u32 other = entry->fE;
+                    const u32 other = entry->code_length;
                     if (weight < other) break;
-                    if (weight == other && rank < entry->f4) break;
+                    if (weight == other && rank < entry->rank) break;
                     previous = current;
-                    current = entry->f6;
+                    current = entry->next;
                 }
             }
             if (previous >= 0) {
-                self[previous].f6 = static_cast<u32>(item);
+                self[previous].next = static_cast<u32>(item);
             } else {
                 head = item;
             }
-            leaf->f6 = static_cast<u32>(current);
+            leaf->next = static_cast<u32>(current);
         }
         ++item;
         ++leaf;
@@ -155,12 +155,12 @@ GT_FUNCTION(0x08B26EB8u, build_huffman_codes, Word, (Game &game, Ptr<Object_08B2
         return 0xFFFFFFFFu;
     }
     const Ptr<Object_08B26C84> root = self + (static_cast<u32>(head) << 4);
-    const u32 root_length = root->fE;
-    s32 best = root->f4;
-    s32 next = root->f6;
+    const u32 root_length = root->code_length;
+    s32 best = root->rank;
+    s32 next = root->next;
     u32 bit = 1u << ((root_length - 1u) & 31u);
     if (best < -1) best = -1;
-    root->fC = 0u;
+    root->code = 0u;
     u32 code = 0u;
     while (next >= 0) {
         while ((code & bit) != 0u) {
@@ -169,29 +169,29 @@ GT_FUNCTION(0x08B26EB8u, build_huffman_codes, Word, (Game &game, Ptr<Object_08B2
         }
         code ^= bit;
         const Ptr<Object_08B26C84> entry = self + (static_cast<u32>(next) << 4);
-        const u32 length = entry->fE;
-        const s32 rank = entry->f4;
-        next = entry->f6;
+        const u32 length = entry->code_length;
+        const s32 rank = entry->rank;
+        next = entry->next;
         bit = 1u << ((length - 1u) & 31u);
         if (best < rank) best = rank;
-        entry->fC = code;
+        entry->code = code;
     }
     return static_cast<u32>(best);
 }
 
 // Recomputes the fields at object+0x24 and +0x2C from the words at +0x20 and +0x28: +0x24 = +0x20 + 2 * +0x28.
 GT_FUNCTION(0x08B27384u, reset_symbol_buffer, Void, (Game &game, Ptr<Object_08B272A0> self)) {
-    const Ptr<Object_08B28090_1> base = self->f20;
-    const u32 value = base + (self->f28 << 1);
-    self->f24 = value;
-    self->f2C = base;
+    const Ptr<Object_08B28090_1> base = self->symbol_buffer;
+    const u32 value = base + (self->symbol_capacity << 1);
+    self->symbol_buffer_end = value;
+    self->symbol_cursor = base;
 }
 
 // Reads the byte at self+0x84 and, when it is not zero, calls 0x08B278A0(self, 0, 8 - byte) and returns its result;
 // otherwise returns 1.
 GT_FUNCTION(0x08B2797Cu, pad_to_byte_boundary, Word, (Game &game, Ptr<Object_08B272A0> self)) {
     GT_FRAME(0x10u);
-    const u32 value = self->f84;
+    const u32 value = self->bit_position;
     const u32 missing = static_cast<u32>(static_cast<s32>(static_cast<s8>(8u - value)));
     u32 result = 1u;
     if (value != 0u) result = write_bits_2(game, self, 0u, missing);
@@ -208,10 +208,10 @@ GT_FUNCTION(0x08B28090u, set_up_work_buffers, Void, (Game &game, Ptr<Object_08B2
     const Ptr<Object_08B28090_1> base = source + (capped << 2);
     const u32 n = static_cast<u32>((static_cast<u64>((result << 2) + 2u) * 0xAAAAAAABu) >> 33) + 1u;
     const u32 end = base + (n << 1);
-    self->f10 = end;
-    self->f18 = source;
-    self->f20 = base;
-    self->f28 = n;
+    self->window_ring = end;
+    self->node_table = source;
+    self->symbol_buffer = base;
+    self->symbol_capacity = n;
 }
 
 } // namespace gt::game

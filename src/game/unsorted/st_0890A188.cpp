@@ -97,7 +97,7 @@ GT_FUNCTION(0x0890A188u, start_cached_resource_load, Void,
     const Ptr<Object_08BD0B30> task = static_cast<u32>(operator_new(game, 0x16Cu));
     Class_08CC3000_construct_2(game, pointer_cast<Object_08AC0640>(task));
     task->f30 = 0x08BD8780u;
-    task->f0 = pointer_cast<Object_08BD5EFC_table>(methods_08CC5588);
+    task->method_table = pointer_cast<Object_08BD5EFC_table>(methods_08CC5588);
     task->f38 = object;
     for (u32 offset = 0x20u; offset <= 0x2Cu; offset += 4u) put(game, task + offset, 0u);
     task->f34 = 0u;
@@ -105,11 +105,11 @@ GT_FUNCTION(0x0890A188u, start_cached_resource_load, Void,
     retain_block(game, block);
     task->f40 = field_40;
     task->f44 = source->f0;
-    const Ptr<Object_08873ADC_node> first_block = source->f4;
+    const Ptr<Object_08873ADC_node> first_block = source->first_counted;
     task->f48 = first_block;
     retain_block(game, first_block);
     task->f4C = source->f8;
-    const Ptr<Object_08873ADC_node> second_block = source->fC;
+    const Ptr<Object_08873ADC_node> second_block = source->second_counted;
     task->f50 = second_block;
     retain_block(game, second_block);
     String_construct_characters(game, address_of(task->f54), text, frame.at(0u));
@@ -119,7 +119,7 @@ GT_FUNCTION(0x0890A188u, start_cached_resource_load, Void,
     for (u32 offset = 0x140u; offset <= 0x154u; offset += 4u) put(game, task + offset, 0u);
     for (u32 offset = 0x15Cu; offset <= 0x168u; offset += 4u) put(game, task + offset, 0u);
     if (flag != 0u) {
-        const Ptr<Object_0890AD68> found = open_entry_by_key(game, address_of(task->f5C), address_of(task->f6C), task->f54.f0);
+        const Ptr<Object_0890AD68> found = open_entry_by_key(game, address_of(task->f5C), address_of(task->f6C), task->f54.string_data);
         task->f68 = found;
     }
 
@@ -220,8 +220,8 @@ GT_FUNCTION(0x08915DECu, relocate_moved_pointers, Void, (Game &game, Ptr<Object_
     GT_FRAME(0x20u);
     const s32 first = signed_of(func_08915D8C(game, self));
     const s32 end = signed_of(func_08915D9C(game, self));
-    const Ptr<Object_08910B8C_1> previous = self->f4;
-    self->f4 = self;
+    const Ptr<Object_08910B8C_1> previous = self->previous;
+    self->previous = self;
     const u32 delta = self - previous;
     if (first >= end) return;
     for (s32 index = first; index != end; ++index) {

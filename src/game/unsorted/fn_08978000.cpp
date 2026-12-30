@@ -50,31 +50,31 @@ GT_FUNCTION(0x08978040u, mUpdateContext_holder_from_2, Word, (Game &game, Ptr<u3
 // 0x0897851C (a0 = self): two intrusive list heads at +0x184 and +0x18C, each initialised by 0x08BEDDC4 and made its own
 // successor. v0 is the second call's.
 GT_FUNCTION(0x0897851Cu, reset_two_holder_lists, Void, (Game &game, Ptr<Object_089771F4> self)) {
-    const Ptr<Object_08BEDDC4> first = address_of(self->f184);
-    const Ptr<Object_08BEDDC4> second = address_of(self->f18C);
+    const Ptr<Object_08BEDDC4> first = address_of(self->first_list);
+    const Ptr<Object_08BEDDC4> second = address_of(self->second_list);
     GT_FRAME(0x10u);
     clear_reset_holder_list(game, first);
-    self->f184.f0 = pointer_cast<Object_08BEDDC4_next>(first);
-    first->f4 = first;
+    self->first_list.next = pointer_cast<Object_08BEDDC4_next>(first);
+    first->prev = first;
     clear_reset_holder_list(game, second);
-    self->f18C.f0 = pointer_cast<Object_08BEDDC4_next>(second);
-    second->f4 = second;
+    self->second_list.next = pointer_cast<Object_08BEDDC4_next>(second);
+    second->prev = second;
 }
 
 // 0x08978574 (a0 = object): the number of links in the two rings at a0 + 0x18C and a0 + 0x184, added. v0 = the sum.
 GT_FUNCTION(0x08978574u, count_ring_links, Word, (Game &game, Ptr<Object_089771F4> self)) {
     const Ptr<Object_089613A8> first_head = self + 0x18Cu;
     u32 first = 0u;
-    Ptr<Object_089613A8> node = address_of(first_head->f0->f0);
+    Ptr<Object_089613A8> node = address_of(first_head->next->f0);
     while (node != first_head) {
-        node = address_of(node->f0->f0);
+        node = address_of(node->next->f0);
         first += 1u;
     }
     const Ptr<Object_089613A8> second_head = self + 0x184u;
     u32 second = 0u;
-    node = address_of(second_head->f0->f0);
+    node = address_of(second_head->next->f0);
     while (node != second_head) {
-        node = address_of(node->f0->f0);
+        node = address_of(node->next->f0);
         second += 1u;
     }
     return second + first;
@@ -100,16 +100,16 @@ GT_FUNCTION(0x089785BCu, clear_bit_2, Void, (Game &game, Ptr<Object_089771F4> se
         return mask;
     };
     if (static_cast<s32>(index) >= 0) {
-        const u32 base = self->f48.f2C.f4;
-        const u32 count = self->f48.f2C.f8.f4 + ((self->f48.f2C.f8.f0 - self->f48.f2C.f0) << 3u) - base;
+        const u32 base = self->signal_waiter.node.f4;
+        const u32 count = self->signal_waiter.node.f8.f4 + ((self->signal_waiter.node.f8.f0 - self->signal_waiter.node.f0) << 3u) - base;
         if (static_cast<s32>(index) < static_cast<s32>(count)) {
             const u32 bit = base + index;
-            (void)(clear_bit(bit, self->f48.f2C.f0, bit + 0x1Fu));
+            (void)(clear_bit(bit, self->signal_waiter.node.f0, bit + 0x1Fu));
         }
     } else {
         if (index == 0xFFFFFFFFu) {
-            const u32 count = self->f48.f2C.f8.f4;
-            (void)(clear_bit(count - 1u, self->f48.f2C.f8.f0, count + 0x1Eu));
+            const u32 count = self->signal_waiter.node.f8.f4;
+            (void)(clear_bit(count - 1u, self->signal_waiter.node.f8.f0, count + 0x1Eu));
         }
     }
 }
@@ -142,12 +142,12 @@ GT_FUNCTION(0x0897876Cu, dispatch_matching_events, Void, (Game &game, Ptr<Object
     put(game, list, list);
     put(game, list + 4u, list);
     gt_libc_page_heap_heap_lock(game, self + 0x20u);
-    move_matching_nodes(game, address_of(self->f18), key, list);
+    move_matching_nodes(game, address_of(self->event_list), key, list);
     gt_libc_page_heap_heap_unlock(game, self + 0x20u);
     for (Ptr<Object_0897876C_node> node = word(game, list); node != list; node = node->f0) {
-        const Ptr<Object_0897876C_end_word> end_word = self->f48.f2C.f8.f0;
-        const u32 end_bit = self->f48.f2C.f8.f4;
-        if (self->f48.f2C.f0 == end_word && self->f48.f2C.f4 == end_bit) continue;
+        const Ptr<Object_0897876C_end_word> end_word = self->signal_waiter.node.f8.f0;
+        const u32 end_bit = self->signal_waiter.node.f8.f4;
+        if (self->signal_waiter.node.f0 == end_word && self->signal_waiter.node.f4 == end_bit) continue;
         const s32 last = signed_of(end_bit) - 1;
         u32 address = end_word + static_cast<u32>(((last < 0 ? last + 31 : last) >> 5) * 4);
         s32 bit = last % 32;
@@ -190,19 +190,19 @@ GT_FUNCTION(0x089788CCu, queue_value, Void, (Game &game, Ptr<Object_089788CC> se
 GT_FUNCTION(0x08978C74u, mUpdateContext_destroy_and_free, Void, (Game &game, Ptr<mUpdateContext> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_08977674_0>(methods_08CBB740);
+        self->method_table = pointer_cast<Object_08977674_0>(methods_08CBB740);
         u32 member = self + 0x1ACu;
         member -= 4u;
         for (u32 remaining = 4u; remaining != 0u; --remaining, member -= 4u) gt_core_holder_destroy(game, member);
-        clear_reset_holder_list(game, address_of(self->f18C));
-        clear_reset_holder_list(game, address_of(self->f184));
-        const u32 buffer = self->f20.f28.f2C.f0;
+        clear_reset_holder_list(game, address_of(self->third_list));
+        clear_reset_holder_list(game, address_of(self->second_list));
+        const u32 buffer = self->mutex.channel.node.f0;
         if (buffer != 0u) {
             free_memory(game, buffer);
         }
         func_08B28BE0(game);
         LightMutex_delete_mutex(game, self + 0x20u);
-        clear_release_handle_holder_list(game, address_of(self->f18));
+        clear_release_handle_holder_list(game, address_of(self->list));
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
     free_memory(game, self);
@@ -457,29 +457,29 @@ GT_FUNCTION(0x0897AEE4u, MUpdateContext_loadFile, Void, (Game &game, u32 self, u
 GT_FUNCTION(0x0897B5C0u, pop_and_merge_entries, Word, (Game &game, Ptr<Object_089771F4> self, Ptr<Object_0897B5C0_1> out)) {
     constexpr u32 kAcceptSlot = 0x110u;
     GT_FRAME(0x20u);
-    const Ptr<Object_089FD5AC> sentinel = address_of(self->f18);
+    const Ptr<Object_089FD5AC> sentinel = address_of(self->event_list);
     const u32 lock = self + 0x20u;
 
     (void)gt_libc_page_heap_heap_lock(game, lock);
     u32 result = 0u;
-    if (sentinel->f0 != sentinel) {
-        Ptr<Object_089FD5AC> node = sentinel->f4;
+    if (sentinel->head != sentinel) {
+        Ptr<Object_089FD5AC> node = sentinel->tail;
         if (out != node + 8u) (void)gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), node->f8);
         {
-            Ptr<Object_089FD5AC> node = sentinel->f4;
+            Ptr<Object_089FD5AC> node = sentinel->tail;
             (void)func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
             (void)gt_core_holder_destroy(game, address_of(node->f8));
             (void)free_memory(game, node);
         }
         result = 1u;
-        while (sentinel->f0 != sentinel) {
+        while (sentinel->head != sentinel) {
             Ptr<Object_0897B5C0_object> object = out->f0;
             if (object == 0u) (void)gt_core_null_object_check(game);
-            node = sentinel->f4;
+            node = sentinel->tail;
             const u32 accepted = call_pointer(game, object->f0->f110, {object, node->f8, node}).v0;
             if (accepted == 0u) break;
             {
-                Ptr<Object_089FD5AC> node = sentinel->f4;
+                Ptr<Object_089FD5AC> node = sentinel->tail;
                 (void)func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
                 (void)gt_core_holder_destroy(game, address_of(node->f8));
                 (void)free_memory(game, node);
@@ -494,7 +494,7 @@ GT_FUNCTION(0x0897BB18u, destroy_nodes_of_class_locked, Word, (Game &game, Ptr<O
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, self + 0x20u);
-        destroy_nodes_of_class(game, address_of(self->f18), key);
+        destroy_nodes_of_class(game, address_of(self->event_list), key);
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self + 0x20u));
 }
@@ -514,17 +514,17 @@ GT_FUNCTION(0x0897BC08u, run_nested_event_loop, Void, (Game &game, Ptr<Object_08
 
     const Ptr<u32> old_end = end_word->f0;
     if (old_end != limit->f0) {
-        const u32 bit = self->f48.f2C.f8.f4;
-        const u32 at = self->f48.f2C.f8.f0;
+        const u32 bit = self->signal_waiter.node.f8.f4;
+        const u32 at = self->signal_waiter.node.f8.f0;
         const u32 next = bit + 1u;
-        self->f48.f2C.f8.f4 = next;
+        self->signal_waiter.node.f8.f4 = next;
         if (next == 0x20u) {
-            self->f48.f2C.f8.f4 = 0u;
-            self->f48.f2C.f8.f0 = at + 4u;
+            self->signal_waiter.node.f8.f4 = 0u;
+            self->signal_waiter.node.f8.f0 = at + 4u;
         }
         Ptr<Object_0897876C_end_word>(at)->f0[0u] |= (1u << (bit & 31u));
     } else {
-        const u32 size = ((self->f48.f2C.f8.f0 - self->f48.f2C.f0) << 3) + self->f48.f2C.f8.f4 - begin_bit->f0;
+        const u32 size = ((self->signal_waiter.node.f8.f0 - self->signal_waiter.node.f0) << 3) + self->signal_waiter.node.f8.f4 - begin_bit->f0;
         const u32 old_bit = end_bit->f0;
         const u32 capacity = size == 0u ? 0x3Fu : (size << 1) + 0x1Fu;
         const u32 bytes = (capacity >> 5) << 2;

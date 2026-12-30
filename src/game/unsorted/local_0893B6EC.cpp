@@ -47,10 +47,10 @@ GT_FUNCTION(0x0893B6ECu, raise_stored_level, Void, (Game &game, Ptr<Car> owner, 
         else if (level < float_of(0x3E4CCCCDu)) level = 0.0f;
         if (mode == 0u && get_mode_code(game, owner->world) != 0u) level = psp_mul(level, 0.5f);
     }
-    if (state->f740 < level) {
+    if (state->stored_level < level) {
         state->f749 = stored_byte;
-        state->f740 = level;
-        state->f748 = mode;
+        state->stored_level = level;
+        state->stored_mode = mode;
     }
 }
 

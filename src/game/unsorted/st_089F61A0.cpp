@@ -34,18 +34,18 @@ using namespace structured;
 GT_FUNCTION(0x089F61A0u, mFadeActor_construct, Void, (Game &game, Ptr<mFadeActor> object)) {
     GT_FRAME(0x10u);
     mActor_construct(game, pointer_cast<mActor>(object));
-    object->f0 = pointer_cast<Object_089F6270_table>(methods_08CC7E40);
-    object->f38 = methods_08CC800C;
-    object->f80 = 1.0f;
-    object->f88 = 2.0f;
-    object->f9C = 0u;
-    object->f78 = 0u;
-    object->f7C = 0.0f;
-    object->f84 = 0.0f;
+    object->method_table = pointer_cast<Object_089F6270_table>(methods_08CC7E40);
+    object->secondary_method_table = methods_08CC800C;
+    object->start = 1.0f;
+    object->scale = 2.0f;
+    object->stored_item = 0u;
+    object->widget = 0u;
+    object->opacity = 0.0f;
+    object->end = 0.0f;
     object->slope = 0.0f;
     object->src_over = 0.0f;
     object->dest_over = 0.0f;
-    object->f98 = 0u;
+    object->reversing = 0u;
     object->repeat = 0u;
 }
 
@@ -85,8 +85,8 @@ GT_FUNCTION(0x089FAF9Cu, get_value_name_2, Word, (Game &game, u32 object, Ptr<Ob
 // had one element, the new ones are copies of it. Returns 1 if a1 >= 2 and nothing was copied, else 0.
 GT_FUNCTION(0x089FB168u, resize_entries, Word, (Game &game, Ptr<Object_089F9B34> vector, u32 count)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08BE6028> end = vector->f4;
-    const Ptr<Object_08BE6028> begin = vector->f0;
+    const Ptr<Object_08BE6028> end = vector->end;
+    const Ptr<Object_08BE6028> begin = vector->begin;
     put_float(game, frame.at(0u), 1.0f);
     const s32 size = signed_of(end - begin) >> 5;
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
@@ -103,11 +103,11 @@ GT_FUNCTION(0x089FB168u, resize_entries, Word, (Game &game, Ptr<Object_089F9B34>
         return two_or_more ? 1u : 0u;
     }
     for (s32 index = 1; index < signed_of(count); ++index) {
-        const Ptr<Object_08BE6028> first = vector->f0;
+        const Ptr<Object_08BE6028> first = vector->begin;
         const Ptr<Object_08C0DBBC_1> element = first + static_cast<u32>(index) * 0x20u;
         if (element != first) {
             Vector4_assign(game, element, first);
-            element->f10 = first->f0[0u].f10;
+            element->f10 = first->entries[0u].f10;
         }
     }
     return 0u;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x089FE344u, Class_08CCFD98_construct_2, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x10u);
     Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(object));
     object->f11 = 1u;
-    object->f0 = methods_08CCFD98;
+    object->method_table = methods_08CCFD98;
     object->fC = value;
     object->f10 = 0u;
     return methods_08CCFD98;
@@ -131,8 +131,8 @@ GT_FUNCTION(0x089FE4A8u, mDBox_construct_2, Void, (Game &game, Ptr<mDBox> object
     {
         GT_FRAME(0x10u);
         mBox_construct_2(game, pointer_cast<mBox>(object));
-        object->f0 = methods_08CC84E0;
-        object->f38 = methods_08CC8738;
+        object->method_table = methods_08CC84E0;
+        object->secondary_method_table = methods_08CC8738;
     }
     func_08A17B10(game, address_of(object->f120), value);
 }
@@ -142,9 +142,9 @@ GT_FUNCTION(0x089FE4A8u, mDBox_construct_2, Void, (Game &game, Ptr<mDBox> object
 GT_FUNCTION(0x089FF1C0u, mCompositeActor_construct_2, Word, (Game &game, Ptr<mCompositeActor> object)) {
     GT_FRAME(0x10u);
     mActor_construct(game, pointer_cast<mActor>(object));
-    object->f0 = methods_08CC73A8;
-    object->f38 = methods_08CC7588;
-    Class_08CCEF10_construct_2(game, address_of(object->f78), pointer_cast<Object_08808D54>(object));
+    object->method_table = methods_08CC73A8;
+    object->secondary_method_table = methods_08CC7588;
+    Class_08CCEF10_construct_2(game, address_of(object->child_list), pointer_cast<Object_08808D54>(object));
     object->loop_count = 1u;
     object->f98 = 0u;
     return 1u;
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08A03ABCu, mColorObject_get_element, Word, (Game &game, Ptr<mColor
 GT_FUNCTION(0x08A03D58u, mColorObject_construct_3, Word, (Game &game, Ptr<mColorObject> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = methods_08CBBE10;
+    object->method_table = methods_08CBBE10;
     object->r.fC = 1.0f;
     object->r.f8 = 1.0f;
     object->r.f4 = 1.0f;

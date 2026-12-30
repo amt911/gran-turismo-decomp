@@ -28,7 +28,7 @@ GT_FUNCTION(0x08AAFBB8u, hUShort_construct_2, Word, (Game &game, Ptr<hUShort> se
     } else {
         put8(game, self + 0x14u, static_cast<u8>(field_value));
     }
-    self->f0 = pointer_cast<Object_08AAFBB8_0>(methods_08CD3838);
+    self->method_table = pointer_cast<Object_08AAFBB8_0>(methods_08CD3838);
     return methods_08CD3838;
 }
 
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08AB133Cu, hUByte_construct_2, Word, (Game &game, Ptr<hUByte> self
     } else {
         self->f14 = static_cast<u8>(field_value);
     }
-    self->f0 = pointer_cast<Object_08AB133C_0>(methods_08CD3728);
+    self->method_table = pointer_cast<Object_08AB133C_0>(methods_08CD3728);
     return methods_08CD3728;
 }
 

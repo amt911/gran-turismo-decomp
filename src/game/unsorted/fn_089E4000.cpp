@@ -41,7 +41,7 @@ GT_FUNCTION(0x089E4AECu, Class_08CCF8B0_construct, Void, (Game &game, Ptr<Object
     }
     const u32 one = std::bit_cast<u32>(1.0f);
     self->f1C = one;
-    self->f0 = methods_08CCF8B0;
+    self->method_table = methods_08CCF8B0;
     self->f12 = 0u;
     self->f14 = 0u;
     self->f18 = one;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x089E4B7Cu, Class_08CCF8B0_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         {
-            self->f0 = methods_08CCF8B0;
+            self->method_table = methods_08CCF8B0;
             func_089FE3F4(game, pointer_cast<Object_089E4B34>(self));
         }
     }
@@ -114,12 +114,12 @@ GT_FUNCTION(0x089E4C8Cu, func_089E4C8C, Word, (Game &game, u32 target)) {
 }
 
 GT_FUNCTION(0x089E4C98u, func_089E4C98, Word, (Game &game, Ptr<Object_089E4AEC> self)) {
-    self->f0 = methods_08CCF8B0;
+    self->method_table = methods_08CCF8B0;
     return func_089FE3F4(game, pointer_cast<Object_089E4B34>(self));
 }
 
 GT_FUNCTION(0x089E4CA8u, Class_08CCF8B0_destroy, Word, (Game &game, Ptr<Object_089E4AEC> self)) {
-    self->f0 = methods_08CCF8B0;
+    self->method_table = methods_08CCF8B0;
     return func_089FE3F4(game, pointer_cast<Object_089E4B34>(self));
 }
 
@@ -167,8 +167,8 @@ GT_FUNCTION(0x089E4E14u, func_089E4E14, Float, (Game &game, Ptr<Object_089E4E14>
 }
 
 GT_FUNCTION(0x089E4E28u, func_089E4E28, Float, (Game &game, Ptr<Object_089699D8> self)) {
-    const float count_bits = self->f150.f8[0u].f0;
-    const float scale = self->f150.f14;
+    const float count_bits = self->source.f8[0u].f0;
+    const float scale = self->source.f14;
     const float answer = static_cast<float>(static_cast<s32>(bits_of(count_bits)));
     return hot::psp_mul(scale, answer);
 }
@@ -185,7 +185,7 @@ GT_FUNCTION(0x089E4E8Cu, func_089E4E8C, Word, (Game &game, Ptr<Object_089E4E8C> 
 GT_FUNCTION(0x089E4EF0u, mIconBox_flag_event_from_own_object, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> child, Ptr<Object_089E4EF0_2> x)) {
     GT_FRAME(0x10u);
     (void)mWidget_notify_object_of_child(game, pointer_cast<Object_08808D54>(self), child, x);
-    if (call_pointer(game, x->f0->f118, {x}).v0 == self) self->f1D8 = 1u;
+    if (call_pointer(game, x->f0->f118, {x}).v0 == self) self->state = 1u;
     return 1u;
 }
 
@@ -214,11 +214,11 @@ GT_FUNCTION(0x089E50C0u, mIconBox_copy_from, Void, (Game &game, Ptr<mIconBox> se
     u32 values[9];
     for (u32 index = 0u; index < 9u; ++index) values[index] = word(game, source + 0x12Cu + index * 4u);
     for (u32 index = 0u; index < 9u; ++index) self->step_min[index] = values[index];
-    u32 bit = source->fF0.f60;
+    u32 bit = source->style.f60;
     u32 flags = (self->f150 & ~1u) | (bit & 1u);
     self->f150 = flags;
     for (u32 position = 1u; position <= 4u; ++position) {
-        bit = (source->fF0.f60 >> position) & 1u;
+        bit = (source->style.f60 >> position) & 1u;
         flags = (flags & ~(1u << position)) | (bit << position);
         self->f150 = flags;
     }
@@ -232,9 +232,9 @@ GT_FUNCTION(0x089E5190u, mIconBox_postRedraw, Word, (Game &game, Ptr<Object_089E
 // 0x089E556C: f0 = self->[0x160] plus a blend of the signed half at +0x128 and the count at +0x154; when the count
 // is positive the blend is (base + (float)half) * (float)(count - 1), otherwise f0 = 0.
 GT_FUNCTION(0x089E556Cu, get_total_width, Float, (Game &game, Ptr<Object_089699D8> self)) {
-    const float base = self->f150.f8[0u].f8;
+    const float base = self->source.f8[0u].f8;
     const s32 half = s16_at(game, self + 0x128u);
-    const s32 count = static_cast<s32>(self->f150.f4);
+    const s32 count = static_cast<s32>(self->source.f4);
     float result = 0.0f;
     const float blended = base + static_cast<float>(half);
     if (count > 0) result = base + hot::psp_mul(blended, static_cast<float>(count - 1));
@@ -244,9 +244,9 @@ GT_FUNCTION(0x089E556Cu, get_total_width, Float, (Game &game, Ptr<Object_089699D
 // 0x089E55A8: the same blend as 0x089E556C on the second pair of fields — signed half at +0x12A, count at +0x158,
 // base at +0x164.
 GT_FUNCTION(0x089E55A8u, get_total_height, Float, (Game &game, Ptr<Object_089699D8> self)) {
-    const float base = self->f150.f14;
+    const float base = self->source.f14;
     const s32 half = s16_at(game, self + 0x12Au);
-    const s32 count = static_cast<s32>(bits(self->f150.f8[0u].f0));
+    const s32 count = static_cast<s32>(bits(self->source.f8[0u].f0));
     float result = 0.0f;
     const float blended = base + static_cast<float>(half);
     if (count > 0) result = base + hot::psp_mul(blended, static_cast<float>(count - 1));
@@ -261,18 +261,18 @@ GT_FUNCTION(0x089E583Cu, place_item_widget, Word, (Game &game, Ptr<Object_089699
     GT_LOCAL(float, local_C, 0xCu);
     float stretch = 1.0f;
     float offset = 0.0f;
-    if ((self->f150.f0 & 8u) != 0u && 0.0f < self->f150.f14) {
+    if ((self->source.f0 & 8u) != 0u && 0.0f < self->source.f14) {
         const s32 total = s16_at(game, self + 0x120u) + s16_at(game, self + 0x122u);
         stretch = get_height_minus_margins(game, pointer_cast<Object_089E4E3C>(self));
         stretch = stretch / func_089E4E28(game, self);
         const float phase = get_width_minus_margins(game, self);
-        offset = hot::psp_mul(phase, self->f140) + static_cast<float>(total);
+        offset = hot::psp_mul(phase, self->horizontal_scale) + static_cast<float>(total);
     }
     Ptr<Object_08808D54> child = word(game, self + 0x190u);
-    if (child == 0u || index != self->f19C) {
+    if (child == 0u || index != self->focus_index) {
         child = Ptr<Object_089E583C_given_v2>(get_current_array_element(game, self, index))->fC;
         if (child == 0u) {
-            child = self->f150.f8[0u].f4;
+            child = self->source.f8[0u].f4;
             if (child == 0u) {
                 return 0u;
             }
@@ -361,7 +361,7 @@ GT_FUNCTION(0x089E63F0u, enter_drag_mode, Void, (Game &game, Ptr<mIconBox> self,
     func_08969188(game, &local_4, address_of(local_0));
     replace_selection_object(game, self, argument_value, &local_4);
     gt_core_holder_destroy(game, &local_4);
-    self->f1D8 = 2u;
+    self->state = 2u;
     put(game, self + 0x1A4u, word(game, self + 0x19Cu));
 }
 
@@ -373,11 +373,11 @@ GT_FUNCTION(0x089E6748u, func_089E6748, Void, (Game &game)) {
 GT_FUNCTION(0x089E6798u, func_089E6798, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = get_m_2(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 
@@ -403,7 +403,7 @@ GT_FUNCTION(0x089E6EECu, leave_drag_mode, Void, (Game &game, Ptr<mIconBox> self,
         const s32 current = static_cast<s32>(word(game, self + 0x19Cu));
         if (current >= 0)
             set_item_flag_bit19(game, pointer_cast<Object_089699D8>(self), static_cast<u32>(current), self->f150 & 1u);
-        self->f1D8 = 1u;
+        self->state = 1u;
     }
     put(game, self + 0x1A4u, 0xFFFFFFFFu);
 }
@@ -439,7 +439,7 @@ GT_FUNCTION(0x089E778Cu, set_item_widget, Void, (Game &game, Ptr<Object_089699D8
         func_08969178(game, address_of(local_4), entry);
         Ptr<Object_08808D54> temporary = local_4;
         if (temporary == 0u) gt_core_null_object_check(game);
-        set_reference_and_cached_word(game, temporary, address_of(self->fE8));
+        set_reference_and_cached_word(game, temporary, address_of(self->item_widget));
         temporary = local_4;
         if (temporary == 0u) gt_core_null_object_check(game);
         u32 value = has_item_flag_bit19(game, self, index);
@@ -458,25 +458,25 @@ GT_FUNCTION(0x089E778Cu, set_item_widget, Void, (Game &game, Ptr<Object_089699D8
         }
         gt_core_holder_destroy(game, &local_4);
     }
-    func_08969188(game, &local_0.f0, &g_08CF6ED8);
+    func_08969188(game, &local_0.core, &g_08CF6ED8);
     gt_libc_page_heap_heap_lock(game, lock);
     u32 current = get_current_array_element(game, self, index);
     if (address_of(local_0) != current + 0xCu) gt_core_holder_reset(game, &local_0, Ptr<Object_089E778C_current>(current)->fC);
     current = get_current_array_element(game, self, index);
     const u32 target = current + 0xCu;
     if (entry != target) gt_core_holder_reset(game, target, *entry);
-    if (index == self->f19C) self->f1D8 = 1u;
+    if (index == self->focus_index) self->f1D8 = 1u;
     gt_libc_page_heap_heap_unlock(game, lock);
-    Ptr<Object_08808D54> ledger = local_0.f0;
+    Ptr<Object_08808D54> ledger = local_0.core;
     if (ledger != 0u) {
         if (flag != 0u) {
             handle_object_and_grandparent(game, ledger, flag);
-            ledger = local_0.f0;
+            ledger = local_0.core;
         }
         if (ledger == 0u) gt_core_null_object_check(game);
         set_reference_and_cached_word(game, ledger, 0u);
     }
-    gt_core_holder_destroy(game, &local_0.f0);
+    gt_core_holder_destroy(game, &local_0.core);
 }
 
 // mIconBox_set_focus_index(this, i): under the lock 0x08CF575C: the selection +0x19C takes i (clamped to the count get_item_count(this): negative -> 0 when the count
@@ -486,21 +486,21 @@ GT_FUNCTION(0x089E7C4Cu, mIconBox_set_focus_index, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, kLock);
-        const u32 before = self->f19C;
+        const u32 before = self->focus_index;
         if (static_cast<s32>(before) >= 0 && static_cast<s32>(self->f1A4) < 0)
             (void)set_item_flag_bit19(game, self, before, 0u);
-        self->f19C = index;
+        self->focus_index = index;
         if (static_cast<s32>(index) >= 0) {
             const u32 count = get_item_count(game, self);
-            if (!(static_cast<s32>(index) < static_cast<s32>(count))) self->f19C = count - 1u;
+            if (!(static_cast<s32>(index) < static_cast<s32>(count))) self->focus_index = count - 1u;
         } else {
             const u32 count = get_item_count(game, self);
-            if (static_cast<s32>(count) > 0) self->f19C = 0u;
+            if (static_cast<s32>(count) > 0) self->focus_index = 0u;
         }
-        const u32 selection = self->f19C;
+        const u32 selection = self->focus_index;
         self->f1D8 = 1u;
         if (static_cast<s32>(selection) >= 0 && static_cast<s32>(self->f1A4) < 0)
-            (void)set_item_flag_bit19(game, self, selection, self->f150.f0 & 1u);
+            (void)set_item_flag_bit19(game, self, selection, self->source.f0 & 1u);
     }
     gt_libc_page_heap_heap_unlock(game, kLock);
 }

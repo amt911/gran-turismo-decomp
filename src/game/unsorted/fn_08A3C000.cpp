@@ -50,19 +50,19 @@ GT_FUNCTION(0x08A3CB7Cu, mMonitor_construct, Void, (Game &game, Ptr<Object_08A3C
         GT_FRAME(0x10u);
         {
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-            self->f0 = methods_08CD1A10;
+            self->method_table = methods_08CD1A10;
         }
     }
-    RecursiveLock_reset(game, address_of(self->f14));
+    RecursiveLock_reset(game, address_of(self->recursive_lock));
 }
 
 // 0x08A3CBB0: 0x08A76ACC(a0), the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 GT_FUNCTION(0x08A3CBB0u, mMonitor_construct_2, Word, (Game &game, Ptr<Object_08A3CB7C> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CD1A10;
+    self->method_table = methods_08CD1A10;
     frame.close();
-    return RecursiveLock_reset(game, address_of(self->f14));
+    return RecursiveLock_reset(game, address_of(self->recursive_lock));
 }
 
 GT_FUNCTION(0x08A3CBE4u, mMonitor_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -269,14 +269,14 @@ GT_FUNCTION(0x08A3D064u, mMonitor_holder_from_2, Word, (Game &game, Ptr<u32> slo
 GT_FUNCTION(0x08A3D118u, mMonitor_destroy_2, Word, (Game &game, Ptr<Object_08A3CB7C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD1A10;
+        self->method_table = methods_08CD1A10;
         func_08B28BE0(game);
     }
     return SlotObject_destroy(game, self + 0x0u);
 }
 
 GT_FUNCTION(0x08A3D150u, mMonitor_destroy, Word, (Game &game, Ptr<Object_08A3CB7C> self)) {
-    self->f0 = methods_08CD1A10;
+    self->method_table = methods_08CD1A10;
     {
         GT_FRAME(0x10u);
         func_08B28BE0(game);
@@ -288,7 +288,7 @@ GT_FUNCTION(0x08A3D188u, mMonitor_destroy_and_free, Void, (Game &game, Ptr<Objec
     {
         GT_FRAME(0x10u);
         {
-            self->f0 = methods_08CD1A10;
+            self->method_table = methods_08CD1A10;
             func_08B28BE0(game);
             SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
         }
@@ -490,10 +490,10 @@ GT_FUNCTION(0x08A3DE1Cu, MGpb_distribute, Void, (Game &game, u32 destination, u3
 GT_FUNCTION(0x08A3E4F8u, mGpb_construct_3, Word, (Game &game, Ptr<mGpb> self, u32 arg)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CD13B0;
+    self->method_table = methods_08CD13B0;
     const Ptr<Object_08A3D710> allocated = static_cast<u32>(operator_new(game, 0x1Cu));
     reset_08(game, pointer_cast<Object_08B0B06C>(allocated));
-    const Ptr<Object_08A3E4F8_inner> inner = address_of(self->f14);
+    const Ptr<Object_08A3E4F8_inner> inner = address_of(self->inner);
     inner->f0 = allocated;
     if (g_08D77170->f0 == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D77170))) != 0u) {
@@ -515,18 +515,18 @@ GT_FUNCTION(0x08A3E5BCu, mGpb_construct, Void, (Game &game, Ptr<mGpb> self)) {
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CD13B0;
+    self->method_table = methods_08CD13B0;
     const Ptr<Object_08A3D710> member = static_cast<u32>(operator_new(game, 0x1Cu));
     reset_08(game, pointer_cast<Object_08B0B06C>(member));
-    self->f14.f0 = member;
-    const Ptr<Object_08A3E4F8_inner> handle = address_of(self->f14);
+    self->inner.f0 = member;
+    const Ptr<Object_08A3E4F8_inner> handle = address_of(self->inner);
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D77170);
     const Ptr<Object_08C1B6D0> object = pointer_cast<Object_08C1B6D0>(&g_08D77178);
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
         const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));
         if (acquired != 0u) {
-            object->f0 = methods_08CD1E80;
+            object->method_table = methods_08CD1E80;
             cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
     }
@@ -594,7 +594,7 @@ GT_FUNCTION(0x08A3E9E0u, mGameInputAnalog_set_item, Void, (Game &)) {
 GT_FUNCTION(0x08A3E9E8u, mGameInputAnalog_construct_2, Word, (Game &game, Ptr<mGameInputAnalog> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CD0F70;
+    self->method_table = methods_08CD0F70;
     frame.close();
     return gt_libc_memset(game, address_of(self->f14), 0u, 0x82u);
 }
@@ -604,7 +604,7 @@ GT_FUNCTION(0x08A3EA24u, mGameInputAnalog_construct, Word, (Game &game, Ptr<mGam
         GT_FRAME(0x10u);
         {
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-            self->f0 = methods_08CD0F70;
+            self->method_table = methods_08CD0F70;
         }
     }
     return gt_libc_memset(game, address_of(self->f14), 0u, 0x82u);
@@ -633,7 +633,7 @@ GT_FUNCTION(0x08A3EA98u, mGameInputButton_set_item, Void, (Game &)) {
 GT_FUNCTION(0x08A3EAA0u, mGameInputButton_construct_2, Word, (Game &game, Ptr<mGameInputButton> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CD1080;
+    self->method_table = methods_08CD1080;
     frame.close();
     return gt_libc_memset(game, address_of(self->f14), 0u, 0x24u);
 }
@@ -643,7 +643,7 @@ GT_FUNCTION(0x08A3EADCu, mGameInputButton_construct, Word, (Game &game, Ptr<mGam
         GT_FRAME(0x10u);
         {
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-            self->f0 = methods_08CD1080;
+            self->method_table = methods_08CD1080;
         }
     }
     return gt_libc_memset(game, address_of(self->f14), 0u, 0x24u);
@@ -1027,17 +1027,17 @@ GT_FUNCTION(0x08A3F988u, mGameInputData_new_object_2, Void, (Game &game, Ptr<u32
 }
 
 GT_FUNCTION(0x08A3FF6Cu, func_08A3FF6C, Word, (Game &game, Ptr<mGameInputAnalog> self)) {
-    self->f0 = methods_08CD0F70;
+    self->method_table = methods_08CD0F70;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A3FF7Cu, mGameInputAnalog_destroy, Word, (Game &game, Ptr<mGameInputAnalog> self)) {
-    self->f0 = methods_08CD0F70;
+    self->method_table = methods_08CD0F70;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A3FF8Cu, mGameInputAnalog_destroy_and_free, Void, (Game &game, Ptr<mGameInputAnalog> self)) {
-    self->f0 = methods_08CD0F70;
+    self->method_table = methods_08CD0F70;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -1047,17 +1047,17 @@ GT_FUNCTION(0x08A3FF8Cu, mGameInputAnalog_destroy_and_free, Void, (Game &game, P
 }
 
 GT_FUNCTION(0x08A3FFC8u, func_08A3FFC8, Word, (Game &game, Ptr<mGameInputButton> self)) {
-    self->f0 = methods_08CD1080;
+    self->method_table = methods_08CD1080;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A3FFD8u, mGameInputButton_destroy, Word, (Game &game, Ptr<mGameInputButton> self)) {
-    self->f0 = methods_08CD1080;
+    self->method_table = methods_08CD1080;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A3FFE8u, mGameInputButton_destroy_and_free, Void, (Game &game, Ptr<mGameInputButton> self)) {
-    self->f0 = methods_08CD1080;
+    self->method_table = methods_08CD1080;
     GuestResult result;
     {
         GT_FRAME(0x10u);

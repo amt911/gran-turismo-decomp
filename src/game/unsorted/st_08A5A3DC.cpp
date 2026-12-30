@@ -68,12 +68,12 @@ GT_FUNCTION(0x08A5D4F4u, func_08A5D4F4, Word, (Game &game, Ptr<Object_08838DA8_1
 GT_FUNCTION(0x08A5D684u, Class_08CD2578_destroy, Word, (Game &game, Ptr<Object_08A5D544> object)) {
     {
         GT_FRAME(0x10u);
-        const u32 block = object->f10;
-        object->f0 = methods_08CD2578;
+        const u32 block = object->block;
+        object->method_table = methods_08CD2578;
         if (block != 0u) gt_core_object_release_weak(game, block);
-        Symbol_release(game, address_of(object->fC));
+        Symbol_release(game, address_of(object->symbol));
     }
-    return func_08A5BB5C(game, address_of(object->f0));
+    return func_08A5BB5C(game, address_of(object->method_table));
 }
 
 // Calls 0x08A5DB74 with the fixed arguments (1, 0xFFFF).

@@ -365,7 +365,7 @@ GT_FUNCTION(0x08C23158u, Class_08CD29A8_open_or_define_class, Word, (Game &game,
             Holder_make_empty(game, pair + 4u);
             GT_LOCAL(Object_08B85EB8, text, 8u);
             GT_LOCAL(u32, copy, 0xCu);
-            String_from_text(game, &text, word(game, self->f8 + 4u), frame.at(1u));
+            String_from_text(game, &text, word(game, self->symbol + 4u), frame.at(1u));
             StringObject_make(game, &copy, pointer_cast<u32>(&text));
             const u32 assigned = copy;
             if (pair != address_of(copy)) gt_core_holder_reset(game, pair, assigned);

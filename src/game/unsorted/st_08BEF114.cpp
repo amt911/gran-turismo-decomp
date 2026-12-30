@@ -73,12 +73,12 @@ GT_FUNCTION(0x08BEF178u, copy_float_range_for_push_back, Word, (Game &game, Ptr<
 // releases the string at +0x30, then runs the base destructors 0x0897D548 and 0x08B64654.
 GT_FUNCTION(0x08BEF228u, Class_08CCE158_destroy_and_free, Void, (Game &game, Ptr<Object_0897D5D0> object)) {
     GT_FRAME(0x20u);
-    object->f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
-    func_08BEEA84(game, object->fE4.f0, object->fE4.f4);
+    object->method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
+    func_08BEEA84(game, object->right_vector.begin, object->right_vector.end);
     free_storage_886(game.rt, game.ctx, object + 0xE4u);
-    func_08BEEA84(game, object->fCC.f0, object->fCC.f4);
+    func_08BEEA84(game, object->left_vector.begin, object->left_vector.end);
     free_storage_886(game.rt, game.ctx, object + 0xCCu);
-    const u32 text = object->f30;
+    const u32 text = object->style;
     release_string_886(game.rt, game.ctx, text, frame.at(0u));
     func_0897D548(game, pointer_cast<u32>(object));
     operator_delete(game, object);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08BEFE64u, make_color_object, Void, (Game &game, u32 object, Ptr<O
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A03BB8_1, local_0, 0u);
     copy_vec4_over_default_2(game, address_of(local_0), holder);
-    const u32 field_10 = holder->f10;
+    const u32 field_10 = holder->color;
     local_0.f10 = field_10;
     create_color_object(game, object, &local_0);
 }

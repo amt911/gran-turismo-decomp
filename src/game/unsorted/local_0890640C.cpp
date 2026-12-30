@@ -38,7 +38,7 @@ GT_FUNCTION(0x0890640Cu, update_engine_playback, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08918068u, test_entry_outside_set_or_null, Word, (Game &game, Ptr<Object_08917938> array, u32 index)) {
     GT_FRAME(0x10u);
     const u32 address = array + index * 4u;
-    const Ptr<Object_0891FF94> entry = array->f8[index];
+    const Ptr<Object_0891FF94> entry = array->entries[index];
     if (call_address(game, 0x089277BCu, {entry, address}).v0 == 0u) {
         const Ptr<Object_08918040_result> found = get_indexed_entry_data(game, array, 0u);
         if (found->f9C == 0u) return 1u;

@@ -51,13 +51,13 @@ GT_FUNCTION(0x088FED3Cu, recreate_shared_buffer_pair, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08898918_1> object = self->f0;
     GT_LOCAL(Object_08963418_1, request, 0u);
     const u32 result = frame.at(8u);
-    request.f0 = 0x03200000u;
-    request.f4 = 0x05A00000u;
+    request.first_id = 0x03200000u;
+    request.second_id = 0x05A00000u;
     construct_shared_object_pair(game, result, &request);
 
     for (u32 i = 0u; i < 2u; ++i) {
         const Ptr<Object_088FED3C_source> source = result + i * 8u;
-        const Ptr<Object_088FED3C_holder> holder = address_of(object->f10[i]);
+        const Ptr<Object_088FED3C_holder> holder = address_of(object->shared_buffer_holders[i]);
         const u32 value = source->f0;
         const u32 current = holder->f4;
         const u32 block = source->f4;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x088FED3Cu, recreate_shared_buffer_pair, Word, (Game &game, Ptr<Obj
 
     release_block(game, word(game, result + 0xCu));
     release_block(game, word(game, result + 4u));
-    self->fB = 1u;
+    self->shared_sources_ready = 1u;
     return 1u;
 }
 
@@ -83,7 +83,7 @@ GT_FUNCTION(0x089012D4u, visit_node_segments_in_area, Void,
     if (callback == 0u) return;
     const s32 sign = signed_of(reference->f4);
     if (sign < 0) return;
-    const Ptr<Object_089012D4_node> node = tree->f88 + reference->f0 * 20u;
+    const Ptr<Object_089012D4_node> node = tree->triangles + reference->f0 * 20u;
     const u32 packed = node->f10;
     const u32 first = bit_field(packed, 0u, 24u);
     const u32 end = first + (packed >> 24u);
@@ -115,25 +115,25 @@ GT_FUNCTION(0x089012D4u, visit_node_segments_in_area, Void,
 // distance and relocates the elements of the three lists (counts at +0x44, +0x8C, +0xB4).
 GT_FUNCTION(0x0890153Cu, relocate_moved_object, Void, (Game &game, Ptr<Object_0890153C> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0890153C> old_address = object->f4;
+    const Ptr<Object_0890153C> old_address = object->old_address;
     const u32 delta = object - old_address;
     if (delta == 0u) return;
-    object->f4 = object;
+    object->old_address = object;
     for (u32 offset = 0x48u; offset <= 0xB8u; offset += 8u) {
         const u32 pointer = word(game, object + offset);
         if (pointer != 0u) put(game, object + offset, delta + pointer);
     }
     for (s32 i = 0; i < object->f44; ++i) {
-        func_088FB578(game, object->f48.f0 + static_cast<u32>(i) * 8u, delta);
+        func_088FB578(game, object->resource_holder.f0 + static_cast<u32>(i) * 8u, delta);
     }
-    for (s32 i = 0; i < object->f58[3u].f4; ++i) {
-        func_08900F7C(game, object->f58[3u].f8 + static_cast<u32>(i) * 12u, delta);
+    for (s32 i = 0; i < object->parts[3u].f4; ++i) {
+        func_08900F7C(game, object->parts[3u].f8 + static_cast<u32>(i) * 12u, delta);
     }
-    const s32 count = object->fB4;
+    const s32 count = object->count;
     if (count <= 0) {
         return;
     }
-    for (s32 i = 0; i < object->fB4; ++i) {
+    for (s32 i = 0; i < object->count; ++i) {
         relocate_list_element_pointers(game, object->fB8 + static_cast<u32>(i) * 40u, delta);
     }
 }

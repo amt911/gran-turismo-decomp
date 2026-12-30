@@ -54,7 +54,7 @@ GT_FUNCTION(0x089751CCu, Class_08CCDE00_forward_unless_container_flag_set, Word,
         const Ptr<Object_089751CC_state> state = get_listed_names_tree(game);
         if (state->f14 != 0u) return state;
     }
-    return func_089D7D14(game, address_of(object->f0[0u].f0));
+    return func_089D7D14(game, address_of(object->elements[0u].f0));
 }
 
 // Hands the object held in the global at 0x08CF3FB8 to 0x089757A4.

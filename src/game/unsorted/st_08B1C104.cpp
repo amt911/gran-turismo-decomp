@@ -25,8 +25,8 @@ using namespace st_08B1C104;
 // Sets bit (index & 31) of the word at ptr; returns 1 in v0.
 GT_FUNCTION(0x08B1C104u, set_bit_2, Word, (Game &game, Ptr<Object_08B1BE30> ptr, u32 index)) {
     const u32 bit = 1u << (index & 31u);
-    const u32 value = ptr->f0;
-    ptr->f0 = bit | value;
+    const u32 value = ptr->key;
+    ptr->key = bit | value;
     return 1u;
 }
 
@@ -42,8 +42,8 @@ GT_FUNCTION(0x08B1C158u, get_value_if_accepted_2, Word, (Game &game, Ptr<u32> se
 GT_FUNCTION(0x08B1C218u, cache_value_for_key, Void, (Game &game, Ptr<Object_08B1BE30> self, Ptr<Object_08B1BE38> arg)) {
     GT_FRAME(0x10u);
     if (arg != 0u) {
-        self->f8 = find_key_value_with_fallback(game, address_of(self->f0), arg);
-        self->fC = get_value_if_accepted_2(game, address_of(self->f0), arg);
+        self->first_index = find_key_value_with_fallback(game, address_of(self->key), arg);
+        self->second_index = get_value_if_accepted_2(game, address_of(self->key), arg);
     }
 }
 
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B1C2BCu, func_08B1C2BC, Void, (Game &game, Ptr<Object_08B1C2BC> 
     GT_FRAME(0x10u);
     func_08B1C2B4(game, self);
     self->f8 = 0xFFFFFFFFu;
-    self->f4 = 0xFFFFFFFFu;
+    self->slot_index = 0xFFFFFFFFu;
 }
 
 // Sets bit (index & 31) of the word at ptr; returns 1 in v0.
@@ -97,22 +97,22 @@ GT_FUNCTION(0x08B1C4A4u, func_08B1C4A4, Void, (Game &game, u32 phase, u32 priori
 // calls 0x08B34D80(self+4); tail-calls 0x08B1C68C(self, a1, lo, hi).
 GT_FUNCTION(0x08B1C820u, advance_counter_and_wake, Void, (Game &game, Ptr<Object_08B1C500> self, u32 arg1, u32 lo, u32 hi)) {
     GT_FRAME(0x20u);
-    enter_critical_section(game, address_of(self->f4));
+    enter_critical_section(game, address_of(self->critical_section));
     bool subtract;
     if (signed_of(hi) > 0) subtract = false;
     else if (hi != 0u) subtract = true;
     else subtract = (lo == 0u);
     if (subtract) {
-        const u32 low = self->f10;
-        const u32 high = self->f14;
+        const u32 low = self->counter_low;
+        const u32 high = self->counter_high;
         const u32 difference = low - lo;
         const u32 borrow = low < difference ? 1u : 0u;
         lo = difference;
         hi = (high - hi) - borrow;
     }
-    self->f10 = lo;
-    self->f14 = hi;
-    leave_critical_section(game, address_of(self->f4));
+    self->counter_low = lo;
+    self->counter_high = hi;
+    leave_critical_section(game, address_of(self->critical_section));
     frame.close();
     remove_entries_up_to_key(game, self, arg1, lo, hi);
 }
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08B1CCC0u, format_string, Word, (Game &game, Ptr<Object_08B1262C> 
     local_28[4] = value_5;
     local_28[5] = value_6;
     local_0 = address_of(local_28[0]);
-    gt_libc_vsnprintf(game, self->f0, self->f4, format, address_of(local_28[0]));
+    gt_libc_vsnprintf(game, self->buffer, self->capacity, format, address_of(local_28[0]));
     return terminate_and_update_length(game, self);
 }
 
@@ -140,9 +140,9 @@ GT_FUNCTION(0x08B1CD20u, append_formatted_string, Word, (Game &game, Ptr<Object_
     GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[6], local_28, 0x28u);
-    const u32 offset = self->f8;
-    const u32 size = self->f4;
-    const Ptr<u8> buffer = self->f0;
+    const u32 offset = self->length;
+    const u32 size = self->capacity;
+    const Ptr<u8> buffer = self->buffer;
     local_28[0] = value_1;
     local_28[1] = value_2;
     local_28[2] = value_3;

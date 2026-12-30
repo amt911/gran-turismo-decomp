@@ -72,9 +72,9 @@ GT_FUNCTION(0x089F9BFCu, get_static_three_words, Word, (Game &game)) {
     const Ptr<Object_08C0E874> block = &g_08CF5B20;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-        block->f8 = 0u;
-        block->f4 = 0u;
-        block->f0 = 0u;
+        block->capacity_end = 0u;
+        block->end = 0u;
+        block->begin = 0u;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         libc_atexit(game, 0x089F9D1Cu);
     }
@@ -85,7 +85,7 @@ GT_FUNCTION(0x089F9BFCu, get_static_three_words, Word, (Game &game)) {
 GT_FUNCTION(0x089F9CA8u, get_twelve_byte_entry_address, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C0E874> table = get_static_three_words(game);
-    return table->f0 + index * 12u;
+    return table->begin + index * 12u;
 }
 
 // Builds the object with a 0x20-byte buffer (begin, next, end, -1 at +0xC), fills it through 0x08BE6028 with four 1.0 floats,
@@ -110,7 +110,7 @@ GT_FUNCTION(0x089F9D80u, construct_from_single_record, Void, (Game &game, Ptr<Ob
     object->f4 = begin + 0x20u;
     if (begin != source) {
         Vector4_assign(game, begin, source);
-        begin->f0[0u].f10 = source->f10;
+        begin->entries[0u].f10 = source->f10;
     }
 }
 
@@ -120,11 +120,11 @@ GT_FUNCTION(0x089F9E54u, get_static_tree, Word, (Game &game)) {
     const Ptr<Object_0896BF44> record = &g_08CF5B2C;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-        record->f4.fC.f0 = &g_08CF5B30;
-        record->f4.f10.f0 = 0u;
-        record->f4.f0 = 0u;
-        record->f4.f4.f0 = 0u;
-        record->f4.f8.f0 = &g_08CF5B30;
+        record->string_tree.rightmost.f0 = &g_08CF5B30;
+        record->string_tree.entry.f0 = 0u;
+        record->string_tree.node_colour = 0u;
+        record->string_tree.parent.root = 0u;
+        record->string_tree.leftmost.f0 = &g_08CF5B30;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         libc_atexit(game, 0x089F9E44u);
     }
@@ -160,7 +160,7 @@ GT_FUNCTION(0x089FB344u, set_entry_index_by_key, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x089FB48Cu, register_named_entries_2, Void, (Game &game, u32 index, Ptr<u32> source, u32 end)) {
     GT_FRAME(0x50u);
     const Ptr<Object_08C0E874> table = get_static_three_words(game);
-    const Ptr<Object_08C0DCF0> element = table->f0 + index * 12u;
+    const Ptr<Object_08C0DCF0> element = table->begin + index * 12u;
     if (element != end) assign_element_vector(game, element, end);
     const Ptr<Object_0896BF44> object = get_static_tree(game);
     String_copy(game, frame.at(0xCu), source);

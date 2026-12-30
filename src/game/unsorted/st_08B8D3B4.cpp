@@ -90,10 +90,10 @@ GT_FUNCTION(0x08B8DEF0u, Class_08CBEDC8_delete_held_object_holder, Void, (Game &
 GT_FUNCTION(0x08B8E080u, stObject_destroy, Word, (Game &game, Ptr<stObject> self)) {
     {
         GT_FRAME(0x10u);
-        const u32 child = self->f38;
-        self->f0 = methods_08CBEDF8;
+        const u32 child = self->child;
+        self->method_table = methods_08CBEDF8;
         if (child != 0u) call_virtual(game, child, 4u, {child});
-        self->f0 = methods_08CB7440;
+        self->method_table = methods_08CB7440;
     }
     return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }

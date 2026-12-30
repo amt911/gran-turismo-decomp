@@ -724,22 +724,22 @@ GT_FUNCTION(0x08B4E360u, build_perspective_matrix, Void, (Game &game, Ptr<Object
     const float per_width = 1.0f / (right - left);
     const float twice_near = near_z + near_z;
     const float depth_offset = hot::psp_mul(near_z, hot::psp_mul(far_z, -2.0f));
-    out->f2C = -1.0f;
-    out->f3C = 0.0f;
-    out->f10.f0 = 0.0f;
-    out->f30.f0[0u] = 0.0f;
-    out->f4 = 0.0f;
-    out->f30.f0[1u] = 0.0f;
-    out->f28 = hot::psp_mul(per_depth, -(near_z + far_z));
-    out->f30.f0[2u] = hot::psp_mul(per_depth, depth_offset);
-    out->f10.f4 = hot::psp_mul(per_height, twice_near);
-    out->f0 = hot::psp_mul(per_width, twice_near);
-    out->f20 = hot::psp_mul(per_width, left + right);
-    out->f24 = hot::psp_mul(per_height, top + bottom);
-    out->f8 = 0.0f;
-    out->f10.f8 = 0.0f;
-    out->fC = 0.0f;
-    out->f1C = 0.0f;
+    out->m23 = -1.0f;
+    out->rotation_w = 0.0f;
+    out->row_1.f0 = 0.0f;
+    out->rotation_vector.f0[0u] = 0.0f;
+    out->m01 = 0.0f;
+    out->rotation_vector.f0[1u] = 0.0f;
+    out->m22 = hot::psp_mul(per_depth, -(near_z + far_z));
+    out->rotation_vector.f0[2u] = hot::psp_mul(per_depth, depth_offset);
+    out->row_1.f4 = hot::psp_mul(per_height, twice_near);
+    out->m00 = hot::psp_mul(per_width, twice_near);
+    out->m20 = hot::psp_mul(per_width, left + right);
+    out->m21 = hot::psp_mul(per_height, top + bottom);
+    out->m02 = 0.0f;
+    out->row_1.f8 = 0.0f;
+    out->m03 = 0.0f;
+    out->m13 = 0.0f;
 }
 
 // out = the 3x3 matrix of products of two vectors' components, stored by columns.
@@ -1017,21 +1017,21 @@ GT_FUNCTION(0x08B4EB70u, set_matrix3_product, Void, (Game &game, Ptr<Object_08B4
     const float at18 = local_0[6];
     const float at1C = local_0[7];
     const float at20 = local_0[8];
-    self->fC = at0C;
-    self->f0 = at00;
-    self->f20 = at20;
-    self->f18 = at18;
-    self->f4 = at04;
-    self->f10 = at10;
-    self->f1C = at1C;
-    self->f8 = at08;
-    self->f14 = at14;
+    self->m10 = at0C;
+    self->m00 = at00;
+    self->m22 = at20;
+    self->m20 = at18;
+    self->m01 = at04;
+    self->m11 = at10;
+    self->m21 = at1C;
+    self->m02 = at08;
+    self->m12 = at14;
       // $f0 as the original leaves it
 }
 
 // func_08B4EBE0(a, b) / func_08B4E9D4(a, b): the same function with (a, a, b) in self..a2.
 GT_FUNCTION(0x08B4EBE0u, func_08B4EBE0, Void, (Game &game, Ptr<Object_08B4EB70> self, Ptr<float> operand)) {
-    set_matrix3_product(game, self, address_of(self->f0), operand);
+    set_matrix3_product(game, self, address_of(self->m00), operand);
 }
 
 // Reads a 2x2 block of a 4x4 matrix.
@@ -1414,10 +1414,10 @@ GT_FUNCTION(0x08B4F984u, get_axis_angle, Float, (Game &game, Ptr<Object_08B4F984
 GT_FUNCTION(0x08B4FC34u, slerp_quaternions, Void, (Game &game, Ptr<Object_08B4FC34> out, Ptr<Object_088A09DC_1> q0, Ptr<Object_088A09DC_1> q1, float t)) {
     GT_FRAME(0x70u);
     const auto copy4 = [&](Ptr<Object_08B4FC34> destination, Ptr<Object_088A09DC_1> source) {
-        bits(destination->f0.x) = bits(source->f0.x);
-        bits(destination->f0.y) = bits(source->f0.y);
-        bits(destination->f0.z) = bits(source->f0.z);
-        bits(destination->f0.w) = bits(source->f0.w);
+        bits(destination->quaternion.x) = bits(source->quaternion.x);
+        bits(destination->quaternion.y) = bits(source->quaternion.y);
+        bits(destination->quaternion.z) = bits(source->quaternion.z);
+        bits(destination->quaternion.w) = bits(source->quaternion.w);
     };
     if (t == 0.0f) {
         copy4(out, q0);
@@ -1427,18 +1427,18 @@ GT_FUNCTION(0x08B4FC34u, slerp_quaternions, Void, (Game &game, Ptr<Object_08B4FC
         copy4(out, q1);
         return;
     }
-    const float d = dot_vector4(game, address_of(q0->f0), address_of(q1->f0));
+    const float d = dot_vector4(game, address_of(q0->quaternion), address_of(q1->quaternion));
     if (d < 0.0f) {
         const u32 negated = frame.at(0x30u);
-        put_float(game, negated, -q1->f0.x);
-        put_float(game, negated + 4u, -q1->f0.y);
-        put_float(game, negated + 8u, -q1->f0.z);
-        put_float(game, negated + 0xCu, -q1->f0.w);
+        put_float(game, negated, -q1->quaternion.x);
+        put_float(game, negated + 4u, -q1->quaternion.y);
+        put_float(game, negated + 8u, -q1->quaternion.z);
+        put_float(game, negated + 0xCu, -q1->quaternion.w);
         slerp_quaternions(game, out, q0, negated, t);
         return;
     }
     if (1.0f < d) {
-        interpolate_and_normalize(game, address_of(out->f0), q0, q1, t);
+        interpolate_and_normalize(game, address_of(out->quaternion), q0, q1, t);
         return;
     }
     const float a = compute_arccosine(game, d);
@@ -1453,22 +1453,22 @@ GT_FUNCTION(0x08B4FC34u, slerp_quaternions, Void, (Game &game, Ptr<Object_08B4FC
     const u32 first = frame.at(0x10u);
     const u32 second = frame.at(0u);
     GT_LOCAL(Object_08B4FC34, sum, 0x20u);
-    put(game, first, bits(q0->f0.x));
-    put(game, first + 4u, bits(q0->f0.y));
-    put(game, first + 8u, bits(q0->f0.z));
-    put(game, first + 0xCu, bits(q0->f0.w));
+    put(game, first, bits(q0->quaternion.x));
+    put(game, first + 4u, bits(q0->quaternion.y));
+    put(game, first + 8u, bits(q0->quaternion.z));
+    put(game, first + 0xCu, bits(q0->quaternion.w));
     scale_vector4(game, first, hot::psp_mul(k, w0));
-    put(game, second + 8u, bits(q1->f0.z));
-    put(game, second + 0xCu, bits(q1->f0.w));
-    put(game, second, bits(q1->f0.x));
-    put(game, second + 4u, bits(q1->f0.y));
+    put(game, second + 8u, bits(q1->quaternion.z));
+    put(game, second + 0xCu, bits(q1->quaternion.w));
+    put(game, second, bits(q1->quaternion.x));
+    put(game, second + 4u, bits(q1->quaternion.y));
     scale_vector4(game, second, hot::psp_mul(k, w1));
     copy4(&sum, first);
-    add_vector4(game, &sum.f0.x, &sum.f0.x, second);
-    bits(out->f0.y) = bits(sum.f0.y);
-    bits(out->f0.x) = bits(sum.f0.x);
-    bits(out->f0.w) = bits(sum.f0.w);
-    bits(out->f0.z) = bits(sum.f0.z);
+    add_vector4(game, &sum.quaternion.x, &sum.quaternion.x, second);
+    bits(out->quaternion.y) = bits(sum.quaternion.y);
+    bits(out->quaternion.x) = bits(sum.quaternion.x);
+    bits(out->quaternion.w) = bits(sum.quaternion.w);
+    bits(out->quaternion.z) = bits(sum.quaternion.z);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

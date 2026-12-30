@@ -143,14 +143,14 @@ GT_FUNCTION(0x08ABEA40u, insert_node_sorted_3, Word, (Game &game, Ptr<Object_08A
         GT_FRAME(0x10u);
         node = (result = func_08ABF868(game, pointer_cast<Object_08ABF6E0>(list)));
         if (node != 0u) {
-            if (u32(key->f6) < u32(node->f6)) {
+            if (u32(key->sort_key) < u32(node->sort_key)) {
                 frame.close();
                 return func_08ABF7D4(game, list, key);
             }
             for (;;) {
                 const Ptr<Object_08ABEA40_1> next = func_08ABF6F0(game, pointer_cast<Object_08ABF6E0>(list), node); result = next;
                 if (next == 0u) break;
-                if (u32(key->f6) < u32(next->f6)) break;
+                if (u32(key->sort_key) < u32(next->sort_key)) break;
                 node = next;
             }
         }
@@ -183,20 +183,20 @@ GT_FUNCTION(0x08AC0674u, create_and_open_object, Word, (Game &game, u32 self, u3
     GT_FRAME(0x20u);
     const Ptr<Object_08AC0248_1> object = static_cast<u32>(operator_new(game, 0x138u));
     Class_08CD7C38_construct(game, pointer_cast<Object_08B0DC34>(object));
-    const Ptr<Object_08C3C65C> part = address_of(object->fF8);
-    object->f0 = pointer_cast<Object_08B0E358_table>(methods_08CD64B8);
+    const Ptr<Object_08C3C65C> part = address_of(object->child_list);
+    object->method_table = pointer_cast<Object_08B0E358_table>(methods_08CD64B8);
     Class_08CD7B68_construct_3(game, pointer_cast<Object_08B0C23C>(part));
     part->f18 = 0x08AC0290u;
     part->f1C = 0u;
-    part->f0 = methods_08CD64E8;
-    object->f130 = 0u;
-    object->f134 = 0u;
+    part->method_table = methods_08CD64E8;
+    object->callback = 0u;
+    object->callback_context = 0u;
     if (func_08B0EA48(game, object, self) != 0u) {
-        object->f4.f2C.f0 = 0x08AC0248u;
+        object->lock.node.f0 = 0x08AC0248u;
         put8(game, object + 0x68u, 1u);
-        object->f130 = first;
-        object->f134 = second;
-        object->f4.f2C.f4 = 0u;
+        object->callback = first;
+        object->callback_context = second;
+        object->lock.node.f4 = 0u;
         return object;
     }
     call_virtual(game, object, 4u, {object});

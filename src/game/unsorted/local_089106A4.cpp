@@ -53,25 +53,25 @@ GT_FUNCTION(0x089106A4u, build_decibel_gain_tables, Void, (Game &game)) {
 // (((level - limit) * ((level - limit) * [row + 0xF4])) * -0.25); beyond that it is 0.0.
 GT_FUNCTION(0x0894C07Cu, evaluate_piecewise_curve, Float, (Game &game, Ptr<Object_0894BFA0> self, u32 raw_level, u32 index)) {
     const u32 level = sext(raw_level, 16);
-    const u32 limit = sext(self->fD4[index], 16);
+    const u32 limit = sext(self->limits[index], 16);
     const float scaled = static_cast<float>(static_cast<s32>(level));
     if (static_cast<s32>(level) < static_cast<s32>(limit)) {
-        const u32 mode = self->fD8[index];
+        const u32 mode = self->modes[index];
         if (mode == 1u) {
-            return hot::psp_mul(scaled, hot::psp_mul(scaled, self->fF4[index]));
+            return hot::psp_mul(scaled, hot::psp_mul(scaled, self->quadratic_coeffs[index]));
         }
         if (mode == 0u) {
             const float shifted = static_cast<float>(static_cast<s32>(level - limit));
-            return self->fE4[index] - hot::psp_mul(shifted, hot::psp_mul(shifted, self->fF4[index]));
+            return self->base_values[index] - hot::psp_mul(shifted, hot::psp_mul(shifted, self->quadratic_coeffs[index]));
         }
         if (mode != 2u) {
             return 0.0f;
         }
-        return hot::psp_mul(self->fE4[index], scaled) / static_cast<float>(static_cast<s32>(limit));
+        return hot::psp_mul(self->base_values[index], scaled) / static_cast<float>(static_cast<s32>(limit));
     }
     if (static_cast<s32>(level) < static_cast<s32>(limit + (limit << 1u))) {
         const float shifted = static_cast<float>(static_cast<s32>(level - limit));
-        return self->fE4[index] + hot::psp_mul(hot::psp_mul(shifted, hot::psp_mul(shifted, self->fF4[index])), -0.25f);
+        return self->base_values[index] + hot::psp_mul(hot::psp_mul(shifted, hot::psp_mul(shifted, self->quadratic_coeffs[index])), -0.25f);
     }
     return 0.0f;
 }

@@ -125,7 +125,7 @@ GT_FUNCTION(0x08C3DF3Cu, Class_08CD1D88_construct_2, Void, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x10u);
         Class_08CD9370_construct_4(game, pointer_cast<Object_08B1E11C>(object), key, a2 & 0xFFu);
-        object->f0 = methods_08CD1D88;
+        object->method_table = methods_08CD1D88;
         object->f14 = 0u;
     }
     apply_item_if_enabled(game, object);
@@ -136,31 +136,31 @@ GT_FUNCTION(0x08C3E2A0u, push_heap_wide_key, Void, (Game &game, Ptr<Object_08AD6
     s32 parent = signed_of(static_cast<u32>(hole) - 1u) / 2;
     while (top < hole) {
         const Ptr<Object_08AD6A00> from = first + static_cast<u32>(parent) * 8u;
-        const s32 parent_high = signed_of(from->f4);
-        if (high >= parent_high && (parent_high != high || low >= from->f0)) break;
-        const u32 moved_high = from->f4;
-        const u32 moved_low = from->f0;
+        const s32 parent_high = signed_of(from->key_high);
+        if (high >= parent_high && (parent_high != high || low >= from->key_low)) break;
+        const u32 moved_high = from->key_high;
+        const u32 moved_low = from->key_low;
         const Ptr<Object_08AD6A00> to = first + static_cast<u32>(hole) * 8u;
-        to->f0 = moved_low;
-        to->f4 = moved_high;
+        to->key_low = moved_low;
+        to->key_high = moved_high;
         hole = parent;
         parent = signed_of(static_cast<u32>(parent) - 1u) / 2;
     }
     const Ptr<Object_08AD6A00> slot = first + static_cast<u32>(hole) * 8u;
-    slot->f0 = low;
-    slot->f4 = static_cast<u32>(high);
+    slot->key_low = low;
+    slot->key_high = static_cast<u32>(high);
 }
 
 // Destructor of the object in a0: sets its vtable, runs 0x08B8E4D0(+4, +8, scratch), frees +4 and leaves the base vtable.
 GT_FUNCTION(0x08C3F7A8u, Class_08CD70F8_destroy, Word, (Game &game, Ptr<Object_08869D1C_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<u32> buffer = object->f4;
-    const u32 field_8 = object->f8;
-    object->f0 = methods_08CD70F8;
+    const Ptr<u32> buffer = object->begin;
+    const u32 field_8 = object->end;
+    object->method_table = methods_08CD70F8;
     func_08B8E4D0(game, buffer, field_8);
-    const Ptr<u32> owned = object->f4;
+    const Ptr<u32> owned = object->begin;
     if (owned != 0u) gt_libc_free(game, owned);
-    object->f0 = methods_08CD7118;
+    object->method_table = methods_08CD7118;
     return methods_08CD7118;
 }
 

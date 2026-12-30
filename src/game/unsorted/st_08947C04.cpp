@@ -33,29 +33,29 @@ GT_FUNCTION(0x08948B54u, set_two_bytes_and_raise_level, Void, (Game &game, Ptr<O
 // (flag set); the scaled sum minus the float at +0x590 (f13) goes to 0x0894BFF4 with car = cfg and a1 = self.
 GT_FUNCTION(0x08949128u, apply_limiter_with_hysteresis, Float, (Game &game, Ptr<Car> car, float factor)) {
     const Ptr<CarState> self = car->state;
-    const Ptr<Object_0894BFA0> cfg = address_of(car->record->f170);
-    const s32 half = self->f58E;
+    const Ptr<Object_0894BFA0> cfg = address_of(car->record->engine);
+    const s32 half = self->rpm_limit;
     bool sum = false;
-    if (self->f579 == 0u) {
-        if (half < static_cast<s32>(cfg->fCC)) {
+    if (self->limiter_flag == 0u) {
+        if (half < static_cast<s32>(cfg->limit)) {
             sum = true;
         } else {
-            self->f579 = 1u;
+            self->limiter_flag = 1u;
         }
     } else {
-        const u32 threshold = cfg->fCC - 0x1F4u;
+        const u32 threshold = cfg->limit - 0x1F4u;
         if (half < static_cast<s32>(threshold)) {
-            self->f579 = 0u;
+            self->limiter_flag = 0u;
             sum = true;
         }
     }
     float scaled = 0.0f;
-    const float second = self->f580;
+    const float second = self->extra_torque;
     if (sum) {
-        scaled = psp_mul(self->f57C + second, factor);
+        scaled = psp_mul(self->engine_torque + second, factor);
     }
     scaled = scaled - second;
-    const float extra = self->f590;
+    const float extra = self->engine_speed;
     return apply_soft_limit_curve(game, cfg, scaled, extra);
 }
 
@@ -64,12 +64,12 @@ GT_FUNCTION(0x08949128u, apply_limiter_with_hysteresis, Float, (Game &game, Ptr<
 GT_FUNCTION(0x0894A0DCu, get_scaled_gear_ratio, Float, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}});
-    const Ptr<Object_0893EB08> table = address_of(self->record->f270);
+    const Ptr<Object_0893EB08> table = address_of(self->record->vehicle_state);
     const float scale = select_value_by_drive_kind(game, self);
     const Ptr<CarState> record = self->state;
-    u32 index = record->f5F8;
+    u32 index = record->gear;
     if (func_0895BBB4(game, table) != 0u && index > 1u) index = 1u;
-    const float scaled = scale * table->f58[index];
+    const float scaled = scale * table->gear_ratios[index];
     const float result = scaled <= 0.0f ? 0.0f : scaled;
     return result;
 }
@@ -109,15 +109,15 @@ GT_FUNCTION(0x0894CE2Cu, destroy_element_array_2, Void, (Game &game, Ptr<Object_
 
 // Sets the vtable at a0 to 0x08CC6818 and, with a member at a0+4, tail-calls 0x0894CE2C(a0, member).
 GT_FUNCTION(0x0894CEF8u, Class_08CC6818_destroy, Void, (Game &game, Ptr<World> self)) {
-    const Ptr<Object_08BDFFB0> member = self->f4;
-    self->f0 = methods_08CC6818;
+    const Ptr<Object_08BDFFB0> member = self->elements;
+    self->method_table = methods_08CC6818;
     if (member != 0u) destroy_element_array_2(game, pointer_cast<Object_0894CE2C>(self));
 }
 
 // Sets the vtable at a0 to 0x08CC6818 and, with a member at a0+4, tail-calls 0x0894CE2C(a0, member).
 GT_FUNCTION(0x0894CF1Cu, destroy_element_array_member, Void, (Game &game, Ptr<World> self)) {
-    const Ptr<Object_08BDFFB0> member = self->f4;
-    self->f0 = methods_08CC6818;
+    const Ptr<Object_08BDFFB0> member = self->elements;
+    self->method_table = methods_08CC6818;
     if (member != 0u) destroy_element_array_2(game, pointer_cast<Object_0894CE2C>(self));
 }
 
@@ -143,20 +143,20 @@ GT_FUNCTION(0x0894E87Cu, compute_indexed_side_value, Float, (Game &game, Ptr<Car
     const u32 side = static_cast<u32>(index) & 1u;
     float value = 0.0f;
     if (index < 2) {
-        const float scaled = x * object->f1390;
-        value = scaled * object->f138[(x >= 0.0f) ? side : 1u - side];
+        const float scaled = x * object->scale;
+        value = scaled * object->side_values[(x >= 0.0f) ? side : 1u - side];
     } else {
-        const u32 kind = object->f146C;
+        const u32 kind = object->kind;
         if (kind == 1u) {
-            const float scaled = -x * object->f1468;
-            value = scaled * object->f138[(x >= 0.0f) ? side : 1u - side];
+            const float scaled = -x * object->side_scale;
+            value = scaled * object->side_values[(x >= 0.0f) ? side : 1u - side];
         } else if (kind == 5u) {
             if (flag != 0u) {
-                value = y * object->f138[(x >= 0.0f) ? side : 1u - side];
+                value = y * object->side_values[(x >= 0.0f) ? side : 1u - side];
             }
         }
     }
-    const float offset = object->f1398[index >> 1];
+    const float offset = object->angle_offset[index >> 1];
     return side == 0u ? value - offset : value + offset;
 }
 

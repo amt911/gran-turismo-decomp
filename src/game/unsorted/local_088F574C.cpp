@@ -85,8 +85,8 @@ GT_FUNCTION(0x08937918u, read_record_data_from_file, Word, (Game &game, Ptr<Obje
 // Destroys a panel object without freeing it: resets its two tables of functions, destroys the member at +0x10C and the elements of
 // the three vectors at +0x100, +0xF4 and +0xE8, frees their storage and ends with the base destructor. `self` is the panel.
 GT_FUNCTION(0x08A08B2Cu, mColorFace_destroy_2, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
-    self->f0 = methods_08CBC288;
-    self->f38 = methods_08CBC4C0;
+    self->method_table = methods_08CBC288;
+    self->second_method_table = methods_08CBC4C0;
     GT_FRAME(0x20u);
     destroy_range_and_free(game, address_of(self->face_color));
     destroy_element_range_2(game, self->f100.f0, self->f100.f4);

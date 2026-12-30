@@ -44,11 +44,11 @@ GT_FUNCTION(0x0891AA34u, Class_08CC5CA0_reset_camera, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x20u);
     camera->f14 = 3.0f;
     camera->f18 = 25.0f;
-    camera->fC0 = float_of(0x3DA3D70Au);
+    camera->scale = float_of(0x3DA3D70Au);
     for (const u32 offset : {0xCu, 0x10u, 0x1Cu, 0x20u, 0x24u, 0xC4u}) put(game, camera + offset, 0u);
-    camera->f29 = 0u;
+    camera->marker = 0u;
     for (const u32 offset : {0xD0u, 0xC8u, 0xCCu, 0xD4u, 0xD8u, 0xDCu}) put(game, camera + offset, 0u);
-    camera->fE0 = 1.0f;
+    camera->quaternion_w = 1.0f;
     for (const u32 offset : {0xE4u, 0xECu, 0xE8u}) put(game, camera + offset, 0u);
     for (const u32 filter : {0x2Cu, 0x58u, 0x84u}) func_08926384(game, camera + filter, 0.0f);
     for (const u32 offset : {0xB0u, 0xBCu, 0xB4u, 0xB8u}) put(game, camera + offset, 0u);
@@ -92,18 +92,18 @@ GT_FUNCTION(0x0898970Cu, MTextFace_resetScale, Word, (Game &game, u32, u32 sourc
 GT_FUNCTION(0x08BD5D54u, find_node_by_string_key, Word, (Game &game, Ptr<Object_08BBD3B4> map, Ptr<Object_08BD5D54_1> key_holder)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08BBEA18> sentinel = map + 0x98u;
-    Ptr<Object_08BBEA18> node = map->f6C.f2C.f0;
+    Ptr<Object_08BBEA18> node = map->lock.node.f0;
     if (node != sentinel) {
         const Ptr<Object_08838DA8_1> key = key_holder->f0;
         do {
-            const u32 value_length = word(game, node->f8 - 0xCu);
+            const u32 value_length = word(game, node->name - 0xCu);
             put(game, frame.at(0u), value_length);
             const u32 key_length = word(game, key - 0xCu);
             put(game, frame.at(4u), key_length);
             const u32 shortest = word(game, frame.at(key_length < value_length ? 4u : 0u));
-            const u32 compared = gt_libc_memcmp(game, node->f8, key, shortest);
+            const u32 compared = gt_libc_memcmp(game, node->name, key, shortest);
             if (compared == 0u && value_length == key_length) break;
-            node = node->f0;
+            node = node->next;
         } while (node != sentinel);
     }
     return node;

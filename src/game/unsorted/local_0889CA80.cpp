@@ -60,9 +60,9 @@ GT_FUNCTION(0x0889CA80u, create_object_and_queue_loads, Void, (Game &game, Ptr<O
     out->f0 = object;
     const Ptr<Object_08BACAE8> control = static_cast<u32>(operator_new(game, 0x10u));
     control->f4 = 1u;
-    control->f0 = pointer_cast<Object_08BACAE8_0>(methods_08CC23B8);
+    control->method_table = pointer_cast<Object_08BACAE8_0>(methods_08CC23B8);
     control->f8 = 1u;
-    control->fC = object;
+    control->sub_object = object;
     out->f4 = control;
     // control == 0 would run the half-built object's destructor (0x0889C358..0x0889C6DC): see the header.
     ignore_variadic_arguments(game, out + 4u, object, object);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x0889CA80u, create_object_and_queue_loads, Void, (Game &game, Ptr<O
     name(flag == 0u ? 6u : 7u);
     obj = pair_value(0x14u);
     start_resource_load(game, obj + 0x28u, block_a, address_of(buffer), 0u, user, &local_14);
-    release(game, local_14.f4);
+    release(game, local_14.body);
 
     name(0xAu);
     local_C.f0 = 0u;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x0889CA80u, create_object_and_queue_loads, Void, (Game &game, Ptr<O
     name(3u);
     obj = pair_value(4u);
     start_resource_load(game, obj + 0x60u, block_b, address_of(buffer), 0u, user, &local_4);
-    release(game, local_4.f4);
+    release(game, local_4.body);
 }
 
 } // namespace gt::game

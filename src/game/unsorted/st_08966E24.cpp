@@ -31,8 +31,8 @@ GT_FUNCTION(0x08966E24u, set_size_2, Word, (Game &game, Ptr<Object_08808D54> sel
         const Ptr<Object_0896B0E4_result> object = self->f80;
         result = object;
         const float value = *first;
-        if (!(object->f0 == value)) {
-            object->f0 = value;
+        if (!(object->width == value)) {
+            object->width = value;
             const Ptr<Object_0896B0E4_result> flags = self->fE4 | 4u;
             result = flags;
             self->fE4 = flags;
@@ -42,8 +42,8 @@ GT_FUNCTION(0x08966E24u, set_size_2, Word, (Game &game, Ptr<Object_08808D54> sel
     const Ptr<Object_0896B0E4_result> object = self->f80;
     result = object;
     const float value = *second;
-    if (object->f4 == value) return result;
-    object->f4 = value;
+    if (object->height == value) return result;
+    object->height = value;
     const Ptr<Object_0896B0E4_result> flags = self->fE4 | 4u;
     result = flags;
     self->fE4 = flags;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x0896716Cu, mWidget_get_pack_shrink_x, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
     if (mWidget_get_packing(game, self) != 0u) {
-        const Ptr<Object_08966CF0_block> object = self->f80;
+        const Ptr<Object_08966CF0_block> object = self->packing;
         if ((object->f30 & 0x400u) != 0u) {
             return 1u;
         }
@@ -68,7 +68,7 @@ GT_FUNCTION(0x089671B4u, mWidget_get_pack_shrink_y, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
     if (mWidget_get_packing(game, self) != 0u) {
-        const Ptr<Object_08966CF0_block> object = self->f80;
+        const Ptr<Object_08966CF0_block> object = self->packing;
         if ((object->f30 & 0x800u) != 0u) {
             return 1u;
         }

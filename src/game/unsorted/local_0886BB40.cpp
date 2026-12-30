@@ -88,21 +88,21 @@ GT_FUNCTION(0x08B12490u, init_or_destroy_globals_3, Word, (Game &game, u32 const
 // Closes the thread handle at self+0xC (nothing when negative) under the heap lock, allocating the 0x4C00 block at self+0x964C
 // if it is still missing; the handle becomes -1.
 GT_FUNCTION(0x08B30110u, stop_adhoc_matching, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
-    const u32 handle = self->fC;
+    const u32 handle = self->matching_id;
     if (static_cast<s32>(handle) < 0) return;
     GT_FRAME(0x20u);
     platform::net_adhoc_matching_stop(game, handle);
     const u32 first = raise_thread_priority(game);
     const u32 thread = func_08B35214(game);
     gt_libc_page_heap_heap_lock(game, thread);
-    platform::net_adhoc_matching_delete(game, self->fC);
-    if (self->f964C.f0 == 0u) {
-        self->f964C.f0 = allocate_memory_block(game, 0x4C00u, 0u);
+    platform::net_adhoc_matching_delete(game, self->matching_id);
+    if (self->block_slot.f0 == 0u) {
+        self->block_slot.f0 = allocate_memory_block(game, 0x4C00u, 0u);
         clear_reserved_region(game, 0u);
     }
     gt_libc_page_heap_heap_unlock(game, thread);
     func_08B2E0A4(game, first);
-    self->fC = 0xFFFFFFFFu;
+    self->matching_id = 0xFFFFFFFFu;
 }
 
 } // namespace gt::game

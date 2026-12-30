@@ -89,9 +89,9 @@ GT_FUNCTION(0x08AD5460u, load_from_file, Word, (Game &game, Ptr<Object_08AD5358>
     if (word(game, frame.at(0u)) != 0u) {
         return 0u;
     }
-    self->fC = 1u;
-    self->f8 = word(game, frame.at(0x10u));
-    self->f4 = word(game, frame.at(0x20u));
+    self->is_owned = 1u;
+    self->length = word(game, frame.at(0x10u));
+    self->buffer = word(game, frame.at(0x20u));
     return 1u;
 }
 

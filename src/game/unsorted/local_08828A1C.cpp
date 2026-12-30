@@ -64,9 +64,9 @@ GT_FUNCTION(0x088DCFD0u, run_pending_car_request, Word, (Game &game, Ptr<Object_
         }
         holder->f2C8 = 3u;
         const u64 answer = func_088D9C24(game, object, lookup.a1, object->f90, object->f94);
-        holder->f2D0 = static_cast<u32>(answer);
-        holder->f2D4 = static_cast<u32>(answer >> 32);
-        holder->f2B4 = 0u;
+        holder->timestamp_low = static_cast<u32>(answer);
+        holder->timestamp_high = static_cast<u32>(answer >> 32);
+        holder->pending_flag = 0u;
     }
     frame.close();
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));

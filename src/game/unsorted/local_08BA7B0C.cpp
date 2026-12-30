@@ -28,7 +28,7 @@ u32 fetch_add(Runtime &rt, u32 address, u32 delta) {
 GT_FUNCTION(0x08BA7B0Cu, erase_ref_counted_range, Void, (Game &game, Ptr<Object_08B8EA8C> vector, Ptr<Object_08BA7AC8> destination, Ptr<Object_08BA7B0C_2> source)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x10u), source);
-    const s32 count = static_cast<s32>(vector->f4 - source) >> 3;
+    const s32 count = static_cast<s32>(vector->end - source) >> 3;
     Ptr<Object_08BA7AC8> to = destination;
     Ptr<Object_08BA7B0C_2> from = source;
     for (s32 index = 0; index < count; ++index, ++to, ++from) {
@@ -52,9 +52,9 @@ GT_FUNCTION(0x08BA7B0Cu, erase_ref_counted_range, Void, (Game &game, Ptr<Object_
         }
         to->f4.f0 = new_pointer;
     }
-    destroy_ref_counted_element_range(game, to, vector->f4, frame.at(0u));
+    destroy_ref_counted_element_range(game, to, vector->end, frame.at(0u));
     const u32 erased = (word(game, frame.at(0x10u)) - destination) & ~7u;
-    vector->f4 = vector->f4 - erased;
+    vector->end = vector->end - erased;
 }
 
 } // namespace gt::game

@@ -71,14 +71,14 @@ GT_FUNCTION(0x08C308D4u, create_counted_string_from_range, Word, (Game &game, Pt
         const Ptr<Object_08C308D4_block> block = func_08B8543C(game, length, 0u);
         text = address_of(block->fC);
         if (length == 1u) {
-            text->f0[0u] = *begin;
+            text->buffer[0u] = *begin;
         } else {
             gt_libc_memcpy(game, text, begin, length);
         }
         const u32 terminator = g_08CB7430;
         block->f0 = length;
         block->f8 = 0u;
-        text->f0[length] = terminator;
+        text->buffer[length] = terminator;
     }
     return text;
 }

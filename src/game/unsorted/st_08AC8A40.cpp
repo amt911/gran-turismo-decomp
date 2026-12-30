@@ -105,8 +105,8 @@ GT_FUNCTION(0x08AC99F4u, add_record_if_absent, Word, (Game &game, u32 self, u32 
     if (absent == 0u) {
         record = static_cast<u32>(operator_new(game, 0x40u));
         initialize_and_clear_fields_2(game, record);
-        record->fC[1u] = self;
-        record->fC[2u] = value;
+        record->key[1u] = self;
+        record->key[2u] = value;
         append_node_to_doubly_linked_list(game, &g_08D00114, record);
     }
     return record;

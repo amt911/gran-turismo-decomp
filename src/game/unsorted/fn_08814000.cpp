@@ -124,26 +124,26 @@ GT_FUNCTION(0x088175B8u, register_subsystems, Word, (Game &game, Ptr<Object_0881
         Ptr<u32> cursor = kTable;  // s1
         u32 previous;         // s2
         do {
-            const Ptr<Object_08808D54> object = host->f0;
+            const Ptr<Object_08808D54> object = host->owner;
             previous = cursor;
             if (object == 0u) gt_core_null_object_check(game);
             define_object_by_name(game, object, *cursor);
             ++cursor;
         } while (word(game, previous + 4u) != 0u);
     }
-    Ptr<Object_08808D54> object = host->f0;
+    Ptr<Object_08808D54> object = host->owner;
     if (object == 0u) gt_core_null_object_check(game);
     define_spec_db_class(game, &local_8);
     define_holder_by_name(game, object, pointer_cast<Object_08A7CE50_1>(&local_8));
     gt_core_holder_destroy(game, pointer_cast<u32>(&local_8));
     for (const u32 setup : kSetups) call_address(game, setup, {host});
 
-    object = host->f0;
+    object = host->owner;
     if (object == 0u) gt_core_null_object_check(game);
     adhoc_new_integer_object(game, address_of(local_4), 4u);
     call_named_method_with_argument(game, object, text_08C98C80, &local_4);
     gt_core_holder_destroy(game, &local_4);
-    object = host->f0;
+    object = host->owner;
     if (object == 0u) gt_core_null_object_check(game);
     adhoc_new_integer_object(game, address_of(local_0), 2u);
     call_named_method_with_argument(game, object, text_08C98C8C, &local_0);

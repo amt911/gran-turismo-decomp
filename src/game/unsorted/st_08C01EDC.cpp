@@ -84,7 +84,7 @@ GT_FUNCTION(0x08C19BA8u, Class_08CD0DE8_destroy_and_delete, Void, (Game &game, P
 // Allocates a 0x14-byte object with 0x08B62344 and builds it with 0x08C19CEC(object, source->+0xC, 0); returns the object in v0.
 GT_FUNCTION(0x08C19D2Cu, Class_08CD0E18_create_from_member_with_zero, Word, (Game &game, Ptr<Object_08C19C20> source)) {
     GT_FRAME(0x10u);
-    const u32 member = source->fC;
+    const u32 member = source->member;
     const Ptr<Object_08C19CEC> object = static_cast<u32>(operator_new(game, 0x14u));
     Class_08CD0E30_construct(game, object, member, 0u);
     return object;

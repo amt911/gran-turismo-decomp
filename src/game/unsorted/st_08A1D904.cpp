@@ -51,9 +51,9 @@ GT_FUNCTION(0x08A21550u, mSoundEffect_construct, Void, (Game &game, Ptr<mSoundEf
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f1C = 1.0f;
-    self->f0 = methods_08CD0808;
-    self->f14 = 0u;
-    self->f18 = 0u;
+    self->method_table = methods_08CD0808;
+    self->second_sound = 0u;
+    self->first_sound = 0u;
 }
 
 // Tail call to 0x08A21634 with a0 = 1, a1 = 0xFFFF; takes no arguments.

@@ -104,8 +104,8 @@ GT_FUNCTION(0x08A24B9Cu, destroy_sound_buffer_and_members, Void, (Game &game, Pt
         if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, representation);
     };
-    release(address_of(self->f68), frame.at(1u));
-    release(address_of(self->f64), frame.at(0u));
+    release(address_of(self->second_release), frame.at(1u));
+    release(address_of(self->first_release), frame.at(0u));
     Class_08CD5F28_destroy(game, address_of(self->f34));
     Class_08CD5F28_destroy(game, address_of(self->f10));
     func_08AB9118(game);
@@ -292,11 +292,11 @@ GT_FUNCTION(0x08A26B98u, register_script_method, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08A26D68u, construct_static_light_mutex, Word, (Game &game, Ptr<Object_08A26D68> self)) {
     GT_FRAME(0x10u);
     const u32 returned = LightMutex_create(game, address_of(self->f0));
-    self->f0.f28.fC = 0u;
-    self->f0.f28.f0 = 0u;
+    self->f0.channel.tail = 0u;
+    self->f0.channel.waiters = 0u;
     put8(game, self + 0x2Cu, 0u);
     put8(game, self + 0x2Du, 0u);
-    self->f0.f28.f8 = 0u;
+    self->f0.channel.head = 0u;
     return returned;
 }
 

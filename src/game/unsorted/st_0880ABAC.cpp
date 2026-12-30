@@ -49,7 +49,7 @@ GT_FUNCTION(0x088213BCu, register_five_methods, Void, (Game &game, Ptr<Object_08
     {
         GT_FRAME(0x10u);
         for (unsigned i = 0u; i < 5u; ++i) {
-            object = self->f0;
+            object = self->owner;
             if (object == 0u) gt_core_null_object_check(game);
             if (i == 4u) break;
             register_named_method(game, object, kName[i], kFunction[i]);
@@ -72,8 +72,8 @@ GT_FUNCTION(0x0885D110u, apply_entry_parameters, Word, (Game &game, Ptr<Object_0
     s32 index = 0;
     do {
         const Ptr<Object_0885D4CC> record = list->f0 + offset;
-        if (record->f16 != 0u) {
-            const u32 id = record->f1C;
+        if (record->is_enabled != 0u) {
+            const u32 id = record->id;
             if (id != 0xFFFFFFFFu) {
                 const Ptr<Object_0885E4D0> target = holder->f4;
                 const Ptr<Object_0881AFA0_1> value = func_0885D54C(game, record);
@@ -96,11 +96,11 @@ GT_FUNCTION(0x0885D110u, apply_entry_parameters, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x0885D480u, set_string_or_clear, Void, (Game &game, Ptr<Object_0885D480> self, Ptr<u8> source)) {
     if (source != 0u) {
         GT_FRAME(0x10u);
-        libc_strncpy(game, address_of(self->f4), source, 0x10u);
-        self->f13 = 0u;
+        libc_strncpy(game, address_of(self->text), source, 0x10u);
+        self->terminator = 0u;
         return;
     }
-    gt_libc_memset(game, address_of(self->f4), 0u, 0x11u);
+    gt_libc_memset(game, address_of(self->text), 0u, 0x11u);
 }
 
 // (self): when 0x0886A9A0(self, 5) is non-zero, resets member(+0x70)+0x14 through 0x0886F884 and 0x0886AA0C(self, 5);

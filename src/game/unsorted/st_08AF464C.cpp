@@ -31,7 +31,7 @@ GT_FUNCTION(0x08AFA2BCu, apply_to_matching_entries, Void, (Game &game, Ptr<Objec
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
-    if (object->f34 == 0u) {
+    if (object->name_entries == 0u) {
         return;
     }
     const u64 range = find_string_range(game, object, key, selector, key);

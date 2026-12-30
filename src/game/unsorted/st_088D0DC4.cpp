@@ -44,7 +44,7 @@ using namespace st_088D0DC4;
 GT_FUNCTION(0x088D26A0u, func_088D26A0, Word, (Game &game, Ptr<Object_088D1D90> self, Ptr<Object_088D1D90> source)) {
     const u32 third = source->f8;
     const u32 second = source->f4;
-    const u32 first = source->f0;
+    const u32 first = source->key;
     return store_if_key_greater(game, self, first, second, third);
 }
 
@@ -82,7 +82,7 @@ GT_FUNCTION(0x088D2D2Cu, get_point_beside_course, Word, (Game &game, Ptr<Object_
 // (+0x1A times 5 for start type 3, +0x24 otherwise), else 0x50.
 GT_FUNCTION(0x088D30B0u, get_start_type_dependent_value, Word, (Game &game, Ptr<Object_088D2A74> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08861CB0_1> settings = address_of(self->f0->f4[0u]);
+    const Ptr<Object_08861CB0_1> settings = address_of(self->header->f4[0u]);
     get_value_with_override(game, self);
     Ptr<Object_088D2B34_result> found = self->f4->f0->f8;
     if (func_088B1330(game) != 0u) {
@@ -117,7 +117,7 @@ GT_FUNCTION(0x088D30B0u, get_start_type_dependent_value, Word, (Game &game, Ptr<
 // word +4, and, unless the row's word +0xC or the race type is set, the value 0x088D30B0(self) at object +0x10.
 GT_FUNCTION(0x088D31B0u, set_up_slot_from_table, Void, (Game &game, Ptr<Object_088D2A74> self, u32 index, u32 row)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088D31B0_object> object = get_slot_selected_object(game, self->f0, index);
+    const Ptr<Object_088D31B0_object> object = get_slot_selected_object(game, self->header, index);
     if (object == 0u) return;
     const Ptr<Object_088D31B0_entry> entry = data_08CDD244 + row * 24u;
     object->f10 = 0u;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x088D31B0u, set_up_slot_from_table, Void, (Game &game, Ptr<Object_0
         call_virtual(game, object, 0x1Cu, {object, 0u});
     }
     if (entry->fC != 0u) return;
-    if (RaceParameter_race_type(game, self->f0 + 4u) != 0u) return;
+    if (RaceParameter_race_type(game, self->header + 4u) != 0u) return;
     const u32 value = get_start_type_dependent_value(game, self);
     object->f10 = value;
 }
@@ -150,7 +150,7 @@ GT_FUNCTION(0x088D390Cu, compute_view_from_track, Void, (Game &game, Ptr<Object_
     GT_LOCAL(Object_088D32E0, local_54, 0x54u);
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, position + offset, 0u);
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, angles + offset, 0u);
-    if (func_088DB5C4(game, source->f0) == 0u) return;
+    if (func_088DB5C4(game, source->course) == 0u) return;
 
     const float front_at = wrap_by_selected_period(game, source, (ahead + 2.0f) + extra);
     const float back_at = wrap_by_selected_period(game, source, ahead - 2.0f);
@@ -200,10 +200,10 @@ GT_FUNCTION(0x088D390Cu, compute_view_from_track, Void, (Game &game, Ptr<Object_
     GT_LOCAL(Object_088D2D10_1, projected, 0xC0u);
     projected.f34 = 0xFFFFFFFFu;
     projected.f30 = 0u;
-    const Ptr<Object_08898918_1> left_course = func_088DB5C4(game, source->f0);
+    const Ptr<Object_08898918_1> left_course = func_088DB5C4(game, source->course);
     cast_down_to_floor(game, left_course, &projected, &left);
     copy_vector_322(game, address_of(left), address_of(projected));
-    const Ptr<Object_08898918_1> right_course = func_088DB5C4(game, source->f0);
+    const Ptr<Object_08898918_1> right_course = func_088DB5C4(game, source->course);
     cast_down_to_floor(game, right_course, &projected, &right);
     copy_vector_322(game, address_of(local_0), address_of(projected));
     copy_vector_322(game, address_of(right), address_of(projected));
@@ -226,9 +226,9 @@ GT_FUNCTION(0x088D390Cu, compute_view_from_track, Void, (Game &game, Ptr<Object_
     const u32 point_z = word(game, frame.at(0x98u));
     const u32 point_x = word(game, frame.at(0x90u));
     angles->z = third_angle;
-    position->f8 = point_z;
-    position->f0 = point_x;
-    position->f4 = point_y;
+    position->z = point_z;
+    position->x = point_x;
+    position->y = point_y;
 }
 
 // Updates self from *holder for `second`, unless `kind` is not 10/13/14 and 0x088D4E08 rejects it: +0x18 the value of 0x088D61E0,
@@ -236,14 +236,14 @@ GT_FUNCTION(0x088D390Cu, compute_view_from_track, Void, (Game &game, Ptr<Object_
 GT_FUNCTION(0x088D3DA0u, set_pose_from_table_entry, Void, (Game &game, Ptr<Object_088D2F9C> self, Ptr<Object_088D2A74> holder, u32 second, u32 kind)) {
     GT_FRAME(0x20u);
     clear_contact_record(game, self);
-    const Ptr<Object_08865F04_2> object = holder->f0;
-    const Ptr<Object_088C9544_1> course = pointer_cast<Object_088C9544_1>(object->f5E8.f28.fC);
+    const Ptr<Object_08865F04_2> object = holder->header;
+    const Ptr<Object_088C9544_1> course = pointer_cast<Object_088C9544_1>(object->f5E8.channel.tail);
     const Ptr<Object_08861CB0_1> settings = address_of(object->f4[0u]);
     if (kind != 10u && kind != 13u && kind != 14u && func_088D4E08(game, settings) == 0u) {
         return;
     }
     const float distance = get_table_entry_as_float(game, settings, second);
-    self->f18 = distance;
+    self->distance = distance;
     const float along = wrap_by_selected_period(game, course, distance);
     u32 mode = 6u;
     if (kind == 13u) {
@@ -261,7 +261,7 @@ GT_FUNCTION(0x088D3DA0u, set_pose_from_table_entry, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x088D4508u, reset_and_copy_record_block, Void, (Game &game, Ptr<Object_088D43A8> object, Ptr<Object_08844478_1> second)) {
     {
         GT_FRAME(0x20u);
-        for (u32 index = 0u; index < 3u; ++index) func_08B09F98(game, address_of(object->f0[index]));
+        for (u32 index = 0u; index < 3u; ++index) func_08B09F98(game, address_of(object->records[index]));
         reset_record_and_fields(game, object);
     }
     copy_record_block(game, object, second);

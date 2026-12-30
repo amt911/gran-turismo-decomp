@@ -23,16 +23,16 @@ using namespace structured;
 GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Object_08AFD524> self, Ptr<Object_08AFD994_1> request, u32 owner, u32 flag_word)) {
     Frame frame(game, 0x380u);
     const u32 flag = flag_word & 0xFFu;
-    const u32 flags = self->fE2;
+    const u32 flags = self->flags;
     if ((flags & 0x2000u) == 0u) {
         return 0u;
     }
     const Ptr<Object_089AFA10_2> list = request + 0x38u;
-    const u32 count = static_cast<u32>(signed_of(list->f4 - list->f0) >> 2);
+    const u32 count = static_cast<u32>(signed_of(list->end - list->begin) >> 2);
     const u32 start = (flags & 0x201u) != 0u ? 1u : 0u;
     u32 limit = 0xFFFFFFFFu;
     if (flag != 0u) {
-        limit = self->fD0;
+        limit = self->collision_limit;
         if (signed_of(limit) < 0) {
             return 0u;
         }
@@ -41,11 +41,11 @@ GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Obj
         return 0u;
     }
 
-    const Ptr<Object_08BAE2B0> base = address_of(self->f20);
+    const Ptr<Object_08BAE2B0> base = address_of(self->position);
     u32 hits = 0u;
     for (u32 which = start; which != count; ++which) {
-        const u32 object = word(game, list->f0 + which * 4u);
-        const float radius = self->fD8->f20;
+        const u32 object = word(game, list->begin + which * 4u);
+        const float radius = self->collision_shape->reach;
         if (call_virtual(game, object, 0x10u, {object, base, limit}, {radius}).v0 != 0u) hits |= 1u << (which & 31u);
     }
     if (hits == 0u) {
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Obj
     }
 
     u32 any = 0u;
-    const u32 entries = self->fD8->f7E;
+    const u32 entries = self->collision_shape->element_count;
     const u32 table_a = frame.at(0x120u);
     const u32 table_b = frame.at(0x200u);
     const u32 hit_point = frame.at(0x60u);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Obj
             if ((hits & (1u << (which & 31u))) == 0u) continue;
             const Ptr<Object_08B00770_slot> slot = slots + which * 4u;
             const Ptr<Object_08B00770_listed> listed = slot->f0;
-            const u32 object = word(game, list->f0 + which * 4u);
+            const u32 object = word(game, list->begin + which * 4u);
             s32 index = -1;
             if (listed != 0u) index = listed->f4;
 
@@ -117,21 +117,21 @@ GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Obj
                 processed |= 1u << (part & 31);
                 made->f30 = -angle;
                 any = 1u;
-                const Ptr<Object_088A82F8_2> table = self->fD8;
-                const float middle_y = (table->f68 + float_at(game, hit_point + 0x14u)) * 0.5f;
-                const float middle_x = (table->f64 + float_at(game, hit_point + 0x10u)) * 0.5f;
+                const Ptr<Object_088A82F8_2> table = self->collision_shape;
+                const float middle_y = (table->y_coordinate + float_at(game, hit_point + 0x14u)) * 0.5f;
+                const float middle_x = (table->x_coordinate + float_at(game, hit_point + 0x10u)) * 0.5f;
                 made->f24 = middle_y;
                 made->f28 = middle_x;
-                made->f2C = psp_mul(self->fD8->f6C, float_at(game, hit_point + 0x18u));
+                made->f2C = psp_mul(self->collision_shape->z_coordinate, float_at(game, hit_point + 0x18u));
                 const Ptr<Object_08B00770_listed> target = slot->f0;
                 target->f0 |= 1u;
             }
             if (index < 0) continue;
 
             // The request's list of 0x54-byte nodes, linked by the index at +0x52. A list iterator is laid out on the stack.
-            const Ptr<Object_089AFA10_2> link = address_of(request->f60);
+            const Ptr<Object_089AFA10_2> link = address_of(request->node_array);
             const u32 stale = word(game, frame.at(0x40u));
-            Ptr<Object_08B011F0_result> node = link->f0 + static_cast<u32>(index) * 0x54u;
+            Ptr<Object_08B011F0_result> node = link->begin + static_cast<u32>(index) * 0x54u;
             put(game, hit_point, stale);
             put(game, frame.at(0x4Cu), 0u);
             put(game, frame.at(0x48u), node);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Obj
                 }
                 const s32 next = node->f52;
                 if (next < 0) break;
-                node = link->f0 + static_cast<u32>(next) * 0x54u;
+                node = link->begin + static_cast<u32>(next) * 0x54u;
             }
         }
     }
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Obj
 // (first at +2 when it was empty), links the previous index into node+0x52 and counts it at record+4. v0 = the new count.
 GT_FUNCTION(0x08B014BCu, append_to_list, Void, (Game &game, Ptr<Object_08AFD994_1> self, Ptr<Object_08B014BC_1> node)) {
     const Ptr<Object_08C46CB0_1> record = self + 0x6Cu;
-    put16(game, node + 0x52u, u16(record->f0));
+    put16(game, node + 0x52u, u16(record->next));
     s32 index = -1;
     if (node != 0u) {
         const u32 table = word(game, word(game, self + 0x74u));
@@ -199,10 +199,10 @@ GT_FUNCTION(0x08B014BCu, append_to_list, Void, (Game &game, Ptr<Object_08AFD994_
         const u32 words = static_cast<u32>(signed_of(node - table) >> 2);
         index = static_cast<s16>(words * 0x3CF3CF3Du);
     }
-    if (record->f0 == -1) record->f2 = static_cast<u32>(index);
-    const u32 count = record->f4 + 1u;
-    record->f0 = static_cast<u32>(index);
-    record->f4 = count;
+    if (record->next == -1) record->index = static_cast<u32>(index);
+    const u32 count = record->count + 1u;
+    record->next = static_cast<u32>(index);
+    record->count = count;
 }
 
 // Appends `value` to the vector at self+0xA8 (end +4, limit +8), growing it through 0x08C475C8 when full, then calls the value's
@@ -211,17 +211,17 @@ GT_FUNCTION(0x08B01680u, add_object_and_notify, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x20u);
     const Ptr<Object_089AFA10_2> vector = address_of(self->fA8);
     GT_LOCAL(u32, slot, 0u);
-    Ptr<Object_08C46F94_1> end = vector->f4;
-    const u32 limit = vector->f8;
+    Ptr<Object_08C46F94_1> end = vector->end;
+    const u32 limit = vector->capacity;
     slot = value;
     if (end == limit) {
         insert_word_value(game, vector, end, address_of(slot));
     } else {
         if (end != 0u) {
             end->f0 = value;
-            end = vector->f4;
+            end = vector->end;
         }
-        vector->f4 = end + 4u;
+        vector->end = end + 4u;
     }
     const u32 object = slot;
     return call_virtual(game, object, 8u, {object, self}).v0;
@@ -250,9 +250,9 @@ GT_FUNCTION(0x08B03C78u, clear_element_flags, Void, (Game &game, Ptr<Object_088A
     GT_FRAME(0x10u);
     const Ptr<Object_08B03C78_object> object = get_element_3(game, pointer_cast<Object_08B03BB4>(self), a1);
     if ((object->fE2 & 0x4000u) != 0u) {
-        const Ptr<Object_08AFD994_1> owner = self->f0;
+        const Ptr<Object_08AFD994_1> owner = self->list;
         const s32 index = object->fEA;
-        const Ptr<Object_08B03C78_entry> entry = owner->f60.f1C + static_cast<u32>(index) * 6u;
+        const Ptr<Object_08B03C78_entry> entry = owner->node_array.f1C + static_cast<u32>(index) * 6u;
         entry->f2 &= ~0x4000u;
     }
     const u32 flags = object->fE2 & ~4u;
@@ -283,7 +283,7 @@ GT_FUNCTION(0x08B05500u, draw_element_chain, Word, (Game &game, Ptr<Object_08B05
     Ptr<Object_08AFD524> result = local_0;  // what v0 holds when the chain is empty
     while (element != 0u) {
         draw_element_lines(game, element);
-        const s32 next = element->fE8;
+        const s32 next = element->next_index;
         result = static_cast<u32>(next);
         if (next < 0) break;
         const Ptr<Object_08AFD524> elements = table->f0;

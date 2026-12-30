@@ -27,15 +27,15 @@ GT_FUNCTION(0x089A26A0u, mSBox_enlist_at_start, Word, (Game &game)) {
 
 // Sets the two vtable pointers of the object (+0x38 and +0), then runs 0x08A0DD40 on it.
 GT_FUNCTION(0x089A29E4u, mSBox_destroy_2, Word, (Game &game, Ptr<mSBox> object)) {
-    object->f38 = methods_08CBAD00;
-    object->f0 = methods_08CBAAA8;
+    object->second_method_table = methods_08CBAD00;
+    object->method_table = methods_08CBAAA8;
     return mBox_destroy_2(game, pointer_cast<mBox>(object));
 }
 
 // Sets the two vtable pointers of the object (+0x38 and +0), then runs 0x08A0DD40 on it.
 GT_FUNCTION(0x089A2A00u, mSBox_destroy, Word, (Game &game, Ptr<mSBox> object)) {
-    object->f38 = methods_08CBAD00;
-    object->f0 = methods_08CBAAA8;
+    object->second_method_table = methods_08CBAD00;
+    object->method_table = methods_08CBAAA8;
     return mBox_destroy_2(game, pointer_cast<mBox>(object));
 }
 
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089A6EF0u, set_first_state, Void, (Game &game, Ptr<mRootTransition
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, data_08CF4994);
-        object->f18 = value;
+        object->first_state = value;
     }
     gt_libc_page_heap_heap_unlock(game, data_08CF4994);
 }

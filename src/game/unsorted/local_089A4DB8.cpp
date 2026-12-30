@@ -59,11 +59,11 @@ GT_FUNCTION(0x089A4DB8u, load_localized_resource, Void, (Game &game, Ptr<Object_
     release_string(game, address_of(first_text), frame.at(0u));
 
     GT_LOCAL(u32, loaded, 4u);
-    const Ptr<u32> member = address_of(self->f150);
+    const Ptr<u32> member = address_of(self->held_handle);
     Class_08CCFA50_new_object(game, address_of(loaded));
     if (member != address_of(loaded)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), loaded);
     gt_core_holder_destroy(game, &loaded);
-    const Ptr<Object_089F0AF4> resource = self->f150;
+    const Ptr<Object_089F0AF4> resource = self->held_handle;
     if (resource == 0u) gt_core_null_object_check(game);
     func_089F0AF4(game, resource, buffer);
 }
@@ -72,14 +72,14 @@ GT_FUNCTION(0x089A4DB8u, load_localized_resource, Void, (Game &game, Ptr<Object_
 GT_FUNCTION(0x089A5994u, mRootWindow_destroy_2, Word, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x20u);
 
-    self->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
-    self->f38 = methods_08CBAF78;
-    destroy_holder_tree(game, address_of(self->f16C), self->f16C.f8);
+    self->method_table = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
+    self->secondary_method_table = methods_08CBAF78;
+    destroy_holder_tree(game, address_of(self->tree), self->tree.root);
     destroy_weak_ref_tree(game, self + 0x154u, word(game, self + 0x15Cu));
-    gt_core_holder_destroy(game, address_of(self->f150));
-    const Ptr<Object_08808D54> owned = self->f144;
+    gt_core_holder_destroy(game, address_of(self->held_handle));
+    const Ptr<Object_08808D54> owned = self->focused_widget;
     if (owned != 0u) gt_core_object_release_weak(game, owned);
-    free_list_nodes(game, address_of(self->f13C));
+    free_list_nodes(game, address_of(self->focus_list));
     release_string(game, self + 0x130u, frame.at(2u));
     release_string(game, self + 0x12Cu, frame.at(1u));
     release_string(game, self + 0x128u, frame.at(0u));

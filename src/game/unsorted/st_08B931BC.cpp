@@ -45,9 +45,9 @@ GT_FUNCTION(0x08B9A594u, copy_words_skipping_null, Word, (Game &game, Ptr<u32> v
 GT_FUNCTION(0x08B9AE20u, Class_08CBFF08_destroy_and_free, Void, (Game &game, Ptr<Object_0887CA00> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CBFF08;
-        func_0887C8E8(game, address_of(object->f4));
-        object->f0 = methods_08CD7118;
+        object->method_table = methods_08CBFF08;
+        func_0887C8E8(game, address_of(object->block));
+        object->method_table = methods_08CD7118;
     }
     operator_delete(game, object);
 }

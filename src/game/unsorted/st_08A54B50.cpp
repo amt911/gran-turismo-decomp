@@ -71,14 +71,14 @@ GT_FUNCTION(0x08A54B50u, stStructure_read_value, Word, (Game &game, Ptr<stStruct
         gt_core_holder_copy_2(game, &local_1C, &local_4);
         local_14 = object;
         func_08A52AA8(game, frame.at(0x18u), address_of(local_14));
-        construct_st_record(game, address_of(local_10), frame.at(0x18u), &local_1C.f0, head);
+        construct_st_record(game, address_of(local_10), frame.at(0x18u), &local_1C.core_holder, head);
         const Ptr<Object_08A56974> wrapper = local_10;
         if (wrapper == 0u) gt_core_null_object_check(game);
         call_held_object_virtual_with_self(game, wrapper);
         gt_core_holder_destroy(game, &local_10);
         Holder_copy_3(game, result, &buffer);
         gt_core_holder_destroy(game, frame.at(0x18u));
-        gt_core_holder_destroy(game, &local_1C.f0);
+        gt_core_holder_destroy(game, &local_1C.core_holder);
         gt_core_holder_destroy(game, &buffer);
         return result;
     }
@@ -96,8 +96,8 @@ GT_FUNCTION(0x08A54B50u, stStructure_read_value, Word, (Game &game, Ptr<stStruct
         do {
             const Ptr<hSymbol> entry = allocate_memory(game, 0x18u, 4u);
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(entry));
-            entry->f0 = pointer_cast<u8>(methods_08CB6B88);
-            Symbol_copy(game, address_of(entry->f14), address_of(node->f10));
+            entry->method_table = pointer_cast<u8>(methods_08CB6B88);
+            Symbol_copy(game, address_of(entry->symbol_value), address_of(node->f10));
             local_0 = entry;
             Holder_copy(game, &local_C, address_of(local_0));
             Holder_copy_3(game, address_of(key_ref), &local_C);

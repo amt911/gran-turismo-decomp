@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AC2CB8u, reset_header_and_clear_body_alt, Void, (Game &game, Ptr
     object->f0 = 0xFFFFFFFFu;
     object->f4 = 0xFFFFFFFFu;
     object->f8 = 0u;
-    gt_libc_memset(game, address_of(object->fC), 0u, 0x180u);
+    gt_libc_memset(game, address_of(object->body), 0u, 0x180u);
 }
 
 // Takes the s32 handle at *holder: a negative one is returned unchanged; otherwise it is cleared to -1 and

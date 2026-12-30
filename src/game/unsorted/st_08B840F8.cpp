@@ -72,8 +72,8 @@ GT_FUNCTION(0x08B8BC08u, partial_sort_records_2, Void, (Game &game, Ptr<Object_0
         const s32 parent = (count - 2) / 2;
         for (s32 index = parent;; --index) {
             const Ptr<Object_08B8B33C_1> record = first + static_cast<u32>(index) * 24u;
-            const u32 high = record->f4;
-            const u32 low = record->f0;
+            const u32 high = record->high_value;
+            const u32 low = record->low_value;
             put(game, frame.at(0x24u), high);
             put(game, frame.at(0x20u), low);
             last_capacity = copy_vector_r309(game.rt, game.ctx, frame.at(0x28u), record + 8u, frame.at(5u));
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B8BC08u, partial_sort_records_2, Void, (Game &game, Ptr<Object_0
     }
     // The bounds are read back from their frame slots, as the original does after every call.
     for (Ptr<Object_08B8BC08_record> record = word(game, frame.at(0x50u)); record < word(game, frame.at(0x54u)); ++record) {
-        if (is_lexicographically_less(game, pointer_cast<u16>(record->f8.f0), record->f8.f4, pointer_cast<u16>(first->f8.f0), first->f8.f4) == 0u) {
+        if (is_lexicographically_less(game, pointer_cast<u16>(record->f8.begin), record->f8.end, pointer_cast<u16>(first->name.begin), first->name.end) == 0u) {
             continue;
         }
         // Keep the record, move the top of the heap into its place and sift the kept one in from the top.
@@ -93,11 +93,11 @@ GT_FUNCTION(0x08B8BC08u, partial_sort_records_2, Void, (Game &game, Ptr<Object_0
         put(game, frame.at(0x3Cu), high);
         put(game, frame.at(0x38u), low);
         copy_vector_r309(game.rt, game.ctx, frame.at(0x40u), record + 8u, frame.at(3u));
-        const u32 top_low = first->f0;
-        const u32 top_high = first->f4;
+        const u32 top_low = first->low_value;
+        const u32 top_high = first->high_value;
         record->f0 = top_low;
         record->f4 = top_high;
-        if (record != first) assign_halfword_vector(game, address_of(record->f8), address_of(first->f8));
+        if (record != first) assign_halfword_vector(game, address_of(record->f8), address_of(first->name));
         const u32 kept_high = word(game, frame.at(0x3Cu));
         const u32 kept_low = word(game, frame.at(0x38u));
         put(game, frame.at(0xCu), kept_high);

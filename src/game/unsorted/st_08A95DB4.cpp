@@ -72,11 +72,11 @@ GT_FUNCTION(0x08A9AC60u, Array_each, Word, (Game &game, u32, Ptr<Object_0881E0AC
 // is reset through guest::holder_reset.
 GT_FUNCTION(0x08A9AFD4u, hArray_set_element, Word, (Game &game, Ptr<hArray> self, u32 index, Ptr<Object_08A9AFD4_2> value)) {
     GT_FRAME(0x10u);
-    Ptr<u32> base = self->f14.f0[0u];
-    const s32 count = signed_of(self->f14.f0[1u] - base) >> 2;
+    Ptr<u32> base = self->elements.f0[0u];
+    const s32 count = signed_of(self->elements.f0[1u] - base) >> 2;
     if (!(index < static_cast<u32>(count))) {
         resize_to_power_of_two(game, self, index);
-        base = self->f14.f0[0u];
+        base = self->elements.f0[0u];
     }
     const Ptr<u32> slot = address_of(base[index]);
     if (slot != value) { frame.close(); return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), value->f0); }
@@ -104,10 +104,10 @@ GT_FUNCTION(0x08A9B8D0u, hAny_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A9DBE0u, Class_08CD48C0_construct_2, Void, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x10u);
     Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
-    self->f0 = methods_08CD48C0;
-    const Ptr<Object_08C301B0> head = address_of(self->fC);
+    self->method_table = methods_08CD48C0;
+    const Ptr<Object_08C301B0> head = address_of(self->string_tree);
     const u32 link = self + 0x10u;
-    const Ptr<Object_08C2F9A4> pair = address_of(self->f24);
+    const Ptr<Object_08C2F9A4> pair = address_of(self->list_head);
     const Ptr<Object_08C2F9F0> tail = self + 0x2Cu;
     head->f10 = link;
     head->f14 = 0u;
@@ -115,17 +115,17 @@ GT_FUNCTION(0x08A9DBE0u, Class_08CD48C0_construct_2, Void, (Game &game, Ptr<Obje
     head->f8 = 0u;
     head->fC = link;
     pair->f4 = pair;
-    self->f24.f0 = pointer_cast<Object_08A9CEFC_end>(pair);
+    self->list_head.head = pointer_cast<Object_08A9CEFC_end>(pair);
     tail->f0 = tail;
     tail->f4 = tail;
-    Holder_copy(game, address_of(self->f34), &g_08CF6ED8);
+    Holder_copy(game, address_of(self->core_holder), &g_08CF6ED8);
     Holder_copy(game, self + 0x38u, &g_08CF6ED8);
     Holder_copy(game, self + 0x3Cu, &g_08CF6ED8);
     Holder_copy(game, self + 0x40u, &g_08CF6ED8);
     const u32 table_ref = &g_08D74FDC;
     put(game, self + 0x48u, table_ref);
     put(game, self + 0x44u, table_ref);
-    LightMutex_create(game, address_of(self->f4C));
+    LightMutex_create(game, address_of(self->mutex));
     hArray_new_object(game, self + 0x74u);
     hArray_new_object(game, self + 0x78u);
     put8(game, self + 0x7Cu, 0u);

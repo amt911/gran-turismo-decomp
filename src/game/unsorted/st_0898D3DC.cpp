@@ -40,18 +40,18 @@ GT_FUNCTION(0x0898D3DCu, mTextFace_construct_2, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->f0 = methods_08CBC030;
-    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
+    self->method_table = methods_08CBC030;
+    self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
     Class_08CCE158_construct_2(game, self + 0xF0u);
-    create_string_holder(game, address_of(self->f1E0));
-    self->f1F4 = &g_08D74FDC;
+    create_string_holder(game, address_of(self->name_string));
+    self->text = &g_08D74FDC;
     self->f1E4 = 0u;
     put8(game, self + 0x1E8u, 0u);
     put8(game, self + 0x1E9u, 0u);
     put8(game, self + 0x1EAu, 0u);
     put8(game, self + 0x1EBu, 0u);
     put(game, self + 0x1ECu, 0u);
-    self->f1F0 = 0.0f;
+    self->timer = 0.0f;
     local_4 = 256.0f;
     local_0 = 24.0f;
     set_bounds_2(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
@@ -116,10 +116,10 @@ GT_FUNCTION(0x08991490u, construct_and_register_methods, Void, (Game &game, Ptr<
 GT_FUNCTION(0x08991B10u, mSequenceActor_construct_2, Word, (Game &game, Ptr<mSequenceActor> self)) {
     GT_FRAME(0x10u);
     mCompositeActor_construct(game, pointer_cast<mCompositeActor>(self));
-    self->f0 = methods_08CCC310;
-    self->f38 = methods_08CCC4F0;
-    self->fA0 = 0u;
-    self->f9C = 0u;
+    self->method_table = methods_08CCC310;
+    self->secondary_method_table = methods_08CCC4F0;
+    self->current_index = 0u;
+    self->current_child = 0u;
     return methods_08CCC310;
 }
 
@@ -128,10 +128,10 @@ GT_FUNCTION(0x08991B10u, mSequenceActor_construct_2, Word, (Game &game, Ptr<mSeq
 GT_FUNCTION(0x08991B54u, mSequenceActor_construct, Void, (Game &game, Ptr<mSequenceActor> self)) {
     GT_FRAME(0x10u);
     mCompositeActor_construct(game, pointer_cast<mCompositeActor>(self));
-    self->f0 = methods_08CCC310;
-    self->f38 = methods_08CCC4F0;
-    self->fA0 = 0u;
-    self->f9C = 0u;
+    self->method_table = methods_08CCC310;
+    self->secondary_method_table = methods_08CCC4F0;
+    self->current_index = 0u;
+    self->current_child = 0u;
 }
 
 // Destructor (a0 = self): sets the vtables 0x08CCC098 / 0x08CCC2F0, releases the weak references at +0x130 and
@@ -139,11 +139,11 @@ GT_FUNCTION(0x08991B54u, mSequenceActor_construct, Void, (Game &game, Ptr<mSeque
 GT_FUNCTION(0x0899315Cu, mScrolledWindow_destroy, Word, (Game &game, Ptr<Object_08965BE0> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_08965BE0_0>(methods_08CCC098);
-        self->f38 = methods_08CCC2F0;
-        const u32 first = self->f130;
+        self->method_table = pointer_cast<Object_08965BE0_0>(methods_08CCC098);
+        self->second_method_table = methods_08CCC2F0;
+        const u32 first = self->first_weak_ref;
         if (first != 0u) gt_core_object_release_weak(game, first);
-        const u32 second = self->f12C;
+        const u32 second = self->second_weak_ref;
         if (second != 0u) gt_core_object_release_weak(game, second);
     }
     return mBox_destroy_2(game, pointer_cast<mBox>(self));
@@ -153,7 +153,7 @@ GT_FUNCTION(0x0899315Cu, mScrolledWindow_destroy, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08993668u, get_valid_node, Word, (Game &game, Ptr<Object_08966DA4> self)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_08CF442C);
-    const Ptr<Object_08993668_result> node = pointer_cast<Object_08993668_result>(self->f144.f0);
+    const Ptr<Object_08993668_result> node = pointer_cast<Object_08993668_result>(self->column_flags.begin);
     Ptr<Object_08993668_result> result = 0u;
     if (node != 0u && node->f4 != 0u) result = node;
     gt_libc_page_heap_heap_unlock(game, &g_08CF442C);
@@ -166,8 +166,8 @@ GT_FUNCTION(0x08993F1Cu, mScrollbar_destroy, Word, (Game &game, Ptr<mScrollbar> 
     {
         GT_FRAME(0x10u);
         const u32 member = self->f144;
-        self->f0 = methods_08CC89D0;
-        self->f38 = methods_08CC8C28;
+        self->method_table = methods_08CC89D0;
+        self->second_method_table = methods_08CC8C28;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
     return mBox_destroy_2(game, pointer_cast<mBox>(self));
@@ -179,9 +179,9 @@ GT_FUNCTION(0x08994660u, mScrollable_construct, Void, (Game &game, Ptr<mScrollab
     {
         GT_FRAME(0x10u);
         mComposite_construct_2(game, pointer_cast<mComposite>(self));
-        self->f0 = methods_08CC8EC0;
-        self->f38 = methods_08CC9118;
-        func_08A0EB5C(game, address_of(self->f118), &g_08CF6ED8);
+        self->method_table = methods_08CC8EC0;
+        self->second_method_table = methods_08CC9118;
+        func_08A0EB5C(game, address_of(self->holder), &g_08CF6ED8);
     }
     func_08A0EB5C(game, self + 0x11Cu, &g_08CF6ED8);
 }

@@ -145,17 +145,17 @@ GT_FUNCTION(0x08AB1504u, hUByte_to_double, DoubleWord, (Game &game, Ptr<hUByte> 
 GT_FUNCTION(0x08ABFD8Cu, construct_with_two_values, Void, (Game &game, Ptr<Object_0886B5A4> self, u32 base, u32 second, u32 third)) {
     GT_FRAME(0x10u);
     func_08C3C654(game, self, base);
-    self->fC[1u] = third;
-    self->fC[0u] = second;
+    self->key[1u] = third;
+    self->key[0u] = second;
 }
 
 // (word(a0 + 0x2094) + a1) / word(a0 + 0x2098), with the remainder subtracted from the divisor and the result clamped to
 // word(a0 + 0x209C) - a1; 0 when the divisor is 0.
 GT_FUNCTION(0x08AECFA4u, get_contiguous_readable_size, Word, (Game &game, Ptr<Object_08AECF9C> self, u32 offset)) {
-    const u32 divisor = self->f2098;
+    const u32 divisor = self->ring_size;
     if (divisor == 0u) return 0u;
-    const u32 numerator = self->f2094 + offset;
-    const s32 span = signed_of(self->f209C - offset);
+    const u32 numerator = self->read_position + offset;
+    const s32 span = signed_of(self->filled_count - offset);
     const s32 rem = remainder(signed_of(numerator), signed_of(divisor));
     const s32 available = signed_of(divisor - static_cast<u32>(rem));
     return static_cast<u32>(span < available ? span : available);

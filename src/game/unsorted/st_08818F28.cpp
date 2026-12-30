@@ -51,9 +51,9 @@ GT_FUNCTION(0x0881A968u, store_car_if_owned, Word, (Game &game, Ptr<Object_0881A
     if (signed_of(answer) <= 0) {
         return 0u;
     }
-    object->f0[0u].fC = fourth;
-    object->f10 = second;
-    object->f14 = third;
+    object->entry_header[0u].fC = fourth;
+    object->id_low = second;
+    object->id_high = third;
     return 1u;
 }
 
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0881AB64u, remove_keyed_entry, Void, (Game &game, Ptr<Object_0881A
 GT_FUNCTION(0x0881AD9Cu, CarCollection_get_index_favorite, Word,
             (Game &game, Ptr<Object_0881A880> self, u32, u32 wanted_key1, u32 wanted_key2, u32 wanted_value)) {
     GT_FRAME(0x30u);
-    Ptr<Object_0881AFA0_1> probe = address_of(self->f354[0u]);
+    Ptr<Object_0881AFA0_1> probe = address_of(self->favorite_entries[0u]);
     u32 index = 0u;
     for (;;) {
         const u64 key = CarParameter_car_code(game, probe);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x0881AFA0u, CarCollection_update_param_for_favorite, Word, (Game &g
     const u64 key = CarParameter_car_code(game, item);
     const u32 extra = CarParameter_color(game, item);
     const s32 index = signed_of(CarCollection_get_index_favorite(game, self, item, static_cast<u32>(key), static_cast<u32>(key >> 32), extra));
-    const Ptr<Object_0881AFA0_1> entry = address_of(self->f354[index]);
+    const Ptr<Object_0881AFA0_1> entry = address_of(self->favorite_entries[index]);
     u32 result = 0u;
     if (index >= 0) {
         CarParameter_deep_copy(game, entry, item);
@@ -156,10 +156,10 @@ GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 resu
     mCarCollection_holder_from(game, &owner_slot, source);
     const Ptr<Object_0881A880> owner = func_0881B068(game, checked_holder_505(game.rt, game.ctx, address_of(owner_slot), text_08C98F48));
     gt_core_holder_destroy(game, &owner_slot);
-    parse_car_argument(game, address_of(owner->f0), argc, argv, &local_10, &local_C);
-    const u32 key_low = local_10.f0;
-    const u32 key_high = local_10.f4;
-    const u32 extra = local_C.f0;
+    parse_car_argument(game, address_of(owner->row_count), argc, argv, &local_10, &local_C);
+    const u32 key_low = local_10.code_low;
+    const u32 key_high = local_10.code_high;
+    const u32 extra = local_C.index;
     if (key_low == 0xFFFFFFFFu && key_high == 0xFFFFFFFFu) {
         const u32 slot = frame.at(4u);
         adhoc_new_bool_object(game, slot, 0u);

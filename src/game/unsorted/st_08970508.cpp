@@ -86,7 +86,7 @@ static u32 show_value_text_055(Game &game, u32 object, u32 value, u32 format) {
         const u32 target = name;
         if (target == 0u) gt_core_null_object_check(game);
         call_virtual(game, target, 0xCCu, {target, address_of(label), 1u, address_of(text)});
-        gt_core_holder_destroy(game, &text.f0);
+        gt_core_holder_destroy(game, &text.core);
         gt_core_holder_destroy(game, &label);
     }
     return gt_core_holder_destroy(game, &name);

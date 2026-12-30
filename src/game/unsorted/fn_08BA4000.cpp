@@ -27,22 +27,22 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08BA42B0u, func_08BA42B0, Word, (Game &game, Ptr<Object_08BA3C2C> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BA42C0u, func_08BA42C0, Void, (Game &game, Ptr<Object_08BA3C2C> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BA4510u, func_08BA4510, Word, (Game &game, Ptr<Object_08BA3C50> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BA4520u, func_08BA4520, Void, (Game &game, Ptr<Object_08BA3C50> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     operator_delete(game, self);
 }
 
@@ -87,12 +87,12 @@ GT_FUNCTION(0x08BA45D0u, func_08BA45D0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BA4648u, func_08BA4648, Word, (Game &game, Ptr<Object_08BA458C> self)) {
-    self->f0 = methods_08CC1118;
+    self->method_table = methods_08CC1118;
     return methods_08CC1118;
 }
 
 GT_FUNCTION(0x08BA4658u, func_08BA4658, Void, (Game &game, Ptr<Object_08BA458C> self)) {
-    self->f0 = methods_08CC1118;
+    self->method_table = methods_08CC1118;
     operator_delete(game, self);
 }
 
@@ -154,12 +154,12 @@ GT_FUNCTION(0x08BA4720u, func_08BA4720, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BA4798u, func_08BA4798, Word, (Game &game, Ptr<Object_08BA46C4> self)) {
-    self->f0 = pointer_cast<Object_08BA46C4_0>(methods_08CC11B0);
+    self->method_table = pointer_cast<Object_08BA46C4_0>(methods_08CC11B0);
     return methods_08CC11B0;
 }
 
 GT_FUNCTION(0x08BA47A8u, func_08BA47A8, Void, (Game &game, Ptr<Object_08BA46C4> self)) {
-    self->f0 = pointer_cast<Object_08BA46C4_0>(methods_08CC11B0);
+    self->method_table = pointer_cast<Object_08BA46C4_0>(methods_08CC11B0);
     operator_delete(game, self);
 }
 
@@ -185,11 +185,11 @@ GT_FUNCTION(0x08BA47E0u, Class_08CC1218_copy_matrix_from_offset, Word, (Game &ga
 }
 
 GT_FUNCTION(0x08BA480Cu, func_08BA480C, Word, (Game &game, Ptr<Object_08BA47E0> self)) {
-    return self->f50;
+    return self->low;
 }
 
 GT_FUNCTION(0x08BA4814u, func_08BA4814, Word, (Game &game, Ptr<Object_08BA47E0> self)) {
-    return self->f54;
+    return self->high;
 }
 
 GT_FUNCTION(0x08BA481Cu, func_08BA481C, Word, (Game &)) {
@@ -236,10 +236,10 @@ GT_FUNCTION(0x08BA496Cu, func_08BA496C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BA49E4u, Class_08CC1258_call_child_virtual_method, Word, (Game &game, Ptr<Object_08BA49E4> self)) {
-    const Ptr<Object_08BA47E0> child = self->fC;
+    const Ptr<Object_08BA47E0> child = self->child;
     if (child == 0u) return child;
     {
-        const Ptr<Object_08BA49E4_table> table = child->f0;
+        const Ptr<Object_08BA49E4_table> table = child->method_table;
         const u32 method = table->f4;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
@@ -247,22 +247,22 @@ GT_FUNCTION(0x08BA49E4u, Class_08CC1258_call_child_virtual_method, Word, (Game &
 }
 
 GT_FUNCTION(0x08BA4A08u, func_08BA4A08, Word, (Game &game, Ptr<Object_08BA4900> self)) {
-    self->f0 = methods_08CC1288;
+    self->method_table = methods_08CC1288;
     return methods_08CC1288;
 }
 
 GT_FUNCTION(0x08BA4A18u, func_08BA4A18, Void, (Game &game, Ptr<Object_08BA4900> self)) {
-    self->f0 = methods_08CC1288;
+    self->method_table = methods_08CC1288;
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BA4A28u, func_08BA4A28, Word, (Game &game, Ptr<Object_08BA47E0> self)) {
-    self->f0 = pointer_cast<Object_08BA49E4_table>(methods_08CC1238);
+    self->method_table = pointer_cast<Object_08BA49E4_table>(methods_08CC1238);
     return methods_08CC1238;
 }
 
 GT_FUNCTION(0x08BA4A38u, func_08BA4A38, Void, (Game &game, Ptr<Object_08BA47E0> self)) {
-    self->f0 = pointer_cast<Object_08BA49E4_table>(methods_08CC1238);
+    self->method_table = pointer_cast<Object_08BA49E4_table>(methods_08CC1238);
     operator_delete(game, self);
 }
 
@@ -277,12 +277,12 @@ GT_FUNCTION(0x08BA4A50u, Class_08CC11C8_destroy_from_part, Word, (Game &game, u3
 }
 
 GT_FUNCTION(0x08BA4A58u, func_08BA4A58, Word, (Game &game, Ptr<Object_08BA49E4> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BA4A68u, func_08BA4A68, Void, (Game &game, Ptr<Object_08BA49E4> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     operator_delete(game, self);
 }
 
@@ -432,7 +432,7 @@ GT_FUNCTION(0x08BA4CF0u, func_08BA4CF0, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BA4CF8u, func_08BA4CF8, Word, (Game &game, Ptr<Object_08BA4BE4> self)) {
-    self->f0 = methods_08CBF368;
+    self->method_table = methods_08CBF368;
     return methods_08CBF368;
 }
 
@@ -459,10 +459,10 @@ GT_FUNCTION(0x08BA4D40u, func_08BA4D40, Void, (Game &game, Ptr<u32> self)) {
 }
 
 GT_FUNCTION(0x08BA4DC8u, Class_08CC13A8_call_child_virtual_method, Word, (Game &game, Ptr<Object_08BA4DC8> self)) {
-    const Ptr<Object_088FBC1C> child = self->fC;
+    const Ptr<Object_088FBC1C> child = self->child;
     if (child == 0u) return child;
     {
-        const Ptr<Object_08BA4DC8_table> table = child->f0;
+        const Ptr<Object_08BA4DC8_table> table = child->method_table;
         const u32 method = table->f4;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
@@ -480,37 +480,37 @@ GT_FUNCTION(0x08BA4DFCu, func_08BA4DFC, Void, (Game &game, Ptr<u32> self)) {
 }
 
 GT_FUNCTION(0x08BA4E0Cu, func_08BA4E0C, Void, (Game &game, Ptr<Object_08BA4BE4> self)) {
-    self->f0 = methods_08CBF368;
+    self->method_table = methods_08CBF368;
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BA4E1Cu, func_08BA4E1C, Word, (Game &game, Ptr<Object_0886FA90> self)) {
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
 GT_FUNCTION(0x08BA4E2Cu, func_08BA4E2C, Void, (Game &game, Ptr<Object_0886FA90> self)) {
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BA4E3Cu, func_08BA4E3C, Word, (Game &game, Ptr<Object_08BA4DC8> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BA4E4Cu, func_08BA4E4C, Void, (Game &game, Ptr<Object_08BA4DC8> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BA4E5Cu, func_08BA4E5C, Word, (Game &game, Ptr<Object_0886FA90> self)) {
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
 GT_FUNCTION(0x08BA4E6Cu, func_08BA4E6C, Void, (Game &game, Ptr<Object_0886FA90> self)) {
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     operator_delete(game, self);
 }
 
@@ -631,8 +631,8 @@ GT_FUNCTION(0x08BA5310u, func_08BA5310, Word, (Game &game)) {
 
 // The begin pointer of a word vector, or null when it is empty.
 GT_FUNCTION(0x08BA5388u, func_08BA5388, Word, (Game &game, Ptr<Object_08BA5388> self)) {
-    const Ptr<u8> begin = pointer_cast<u8>(self->f50.f0);
-    const u32 end = self->f50.f4;
+    const Ptr<u8> begin = pointer_cast<u8>(self->point_list.begin);
+    const u32 end = self->point_list.end;
     const s32 count = static_cast<s32>(end - begin) >> 2;
     return count != 0 ? begin.address : 0u;
 }
@@ -653,10 +653,10 @@ GT_FUNCTION(0x08BA53CCu, copy_three_floats_2, Void, (Game &game, Ptr<Object_08BA
 }
 
 GT_FUNCTION(0x08BA53E8u, Class_08CC14A8_call_child_virtual_method, Word, (Game &game, Ptr<Object_08BA53E8> self)) {
-    const Ptr<Object_08BA5388> child = self->fC;
+    const Ptr<Object_08BA5388> child = self->child;
     if (child == 0u) return child;
     {
-        const Ptr<Object_08BA53E8_table> table = child->f0;
+        const Ptr<Object_08BA53E8_table> table = child->method_table;
         const u32 method = table->f4;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
@@ -675,8 +675,8 @@ GT_FUNCTION(0x08BA541Cu, func_08BA541C, Void, (Game &game, Ptr<u32> self)) {
 
 // Number of 12-byte elements between +0x50 and +0x54.
 GT_FUNCTION(0x08BA56C0u, Class_08CC1488_get_element_count, Word, (Game &game, Ptr<Object_08BA5388> self)) {
-    const Ptr<u8> begin = pointer_cast<u8>(self->f50.f0);
-    const s32 bytes = static_cast<s32>(self->f50.f4 - begin);
+    const Ptr<u8> begin = pointer_cast<u8>(self->point_list.begin);
+    const s32 bytes = static_cast<s32>(self->point_list.end - begin);
     const s32 words = bytes >> 2;
     const auto product = static_cast<s64>(words) * 0x55555556;
     return static_cast<u32>(product >> 32) - static_cast<u32>(bytes >> 31);
@@ -694,8 +694,8 @@ GT_FUNCTION(0x08BA57D0u, Class_08CC14D8_destroy_and_free_from_part, Void, (Game 
 
 // Thunk for the base at -4: sets its two vtables and goes on with operator_delete.
 GT_FUNCTION(0x08BA57D8u, Class_08CC14D8_destroy_and_free, Void, (Game &game, Ptr<Object_0886FA90> self)) {
-    self->f0 = methods_08CBF428;
-    self->f4 = methods_08CC16A0;
+    self->method_table = methods_08CBF428;
+    self->secondary_method_table = methods_08CC16A0;
     operator_delete(game, self);
 }
 
@@ -733,18 +733,18 @@ GT_FUNCTION(0x08BA5910u, Class_08CC14D8_destroy_and_free_from_part_2, Void, (Gam
 
 // Class_08CC14D8_destroy_and_free_from_part with other constants:
 GT_FUNCTION(0x08BA5918u, Class_08CC14D8_destroy_and_free_2, Void, (Game &game, Ptr<Object_0886FA90> self)) {
-    self->f0 = methods_08CBF428;
-    self->f4 = methods_08CC16A0;
+    self->method_table = methods_08CBF428;
+    self->secondary_method_table = methods_08CC16A0;
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BA5934u, func_08BA5934, Word, (Game &game, Ptr<Object_08BA53E8> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BA5944u, func_08BA5944, Void, (Game &game, Ptr<Object_08BA53E8> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     operator_delete(game, self);
 }
 
@@ -833,14 +833,14 @@ GT_FUNCTION(0x08BA5E94u, func_08BA5E94, Word, (Game &)) {
 
 // Address of the member at +4, building it unless bit 1 of +0x14 is set.
 GT_FUNCTION(0x08BA5E9Cu, Class_08CC1798_get_or_build_member, Word, (Game &game, Ptr<Object_08BA5E9C> self)) {
-    const u32 ready = (self->f14 >> 1) & 1u;
+    const u32 ready = (self->ready_flags >> 1) & 1u;
     if (ready == 0u) return func_08AF8738(game);
     return self + 0x4u;
 }
 
 // The word at +0x10, computed on demand unless bit 0 of +0x14 is set.
 GT_FUNCTION(0x08BA5EBCu, Class_08CC1798_get_or_compute_value, Word, (Game &game, Ptr<Object_08BA5E9C> self, float value)) {
-    const u32 ready = self->f14 & 1u;
+    const u32 ready = self->ready_flags & 1u;
     if (ready == 0u) {
         return func_08AF8740(game, value);
     } else {
@@ -861,39 +861,39 @@ GT_FUNCTION(0x08BA5F14u, Class_08CC17C0_get_virtual_minus_cached, Word, (Game &g
     {
         const Ptr<Object_08AF8590> self = value;
         u32 result = 0u;
-        const u32 answer = self->f94;
+        const u32 answer = self->cached_value;
         if (answer != 0u) {
-            const u32 reported = call_pointer(game, self->f0->f20, {self}).v0;
-            result = reported - self->f94;
+            const u32 reported = call_pointer(game, self->method_table->f20, {self}).v0;
+            result = reported - self->cached_value;
         }
         return result;
     }
 }
 
 GT_FUNCTION(0x08BA5F5Cu, Class_08CC1798_destroy, Word, (Game &game, Ptr<Object_08BA5E9C> self)) {
-    self->f0 = methods_08CC1798;
-    return func_08AF86DC(game, address_of(self->f0));
+    self->method_table = methods_08CC1798;
+    return func_08AF86DC(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08BA5F6Cu, Class_08CC1798_destroy_and_free, Void, (Game &game, Ptr<Object_08BA5E9C> self)) {
-    self->f0 = methods_08CC1798;
+    self->method_table = methods_08CC1798;
     {
         GT_FRAME(0x10u);
-        func_08AF86DC(game, address_of(self->f0));
+        func_08AF86DC(game, address_of(self->method_table));
     }
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BA6068u, func_08BA6068, Word, (Game &game, Ptr<Object_08BA6068> self)) {
-    self->f0 = methods_08CC1730;
-    return func_08AF20E8(game, address_of(self->f0));
+    self->method_table = methods_08CC1730;
+    return func_08AF20E8(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08BA6078u, Class_08CC1730_destroy_and_free, Void, (Game &game, Ptr<Object_08BA6068> self)) {
-    self->f0 = methods_08CC1730;
+    self->method_table = methods_08CC1730;
     {
         GT_FRAME(0x10u);
-        func_08AF20E8(game, address_of(self->f0));
+        func_08AF20E8(game, address_of(self->method_table));
     }
     operator_delete(game, self);
 }
@@ -960,20 +960,20 @@ GT_FUNCTION(0x08BA615Cu, func_08BA615C, Word, (Game &game, Ptr<Object_08BA615C> 
 }
 
 GT_FUNCTION(0x08BA62A8u, Class_08CC1780_call_child_virtual, Word, (Game &game, Ptr<Object_08BA62A8> self)) {
-    const Ptr<Object_08BA616C> object = self->fC;
+    const Ptr<Object_08BA616C> object = self->child;
     if (object == 0u) return object;
-    low_word_before(game, object->f0);
-    const Ptr<Object_08BA62A8_answer> answer = object->f0;
+    low_word_before(game, object->method_table);
+    const Ptr<Object_08BA62A8_answer> answer = object->method_table;
     const u32 method_address = answer->f4;
     low_word_before(game, answer);
     return call_address(game, method_address, {object}).v0;
 }
 
 GT_FUNCTION(0x08BA62CCu, Class_08CC1840_call_child_virtual, Word, (Game &game, Ptr<Object_08BA62CC> self)) {
-    const Ptr<Object_08AF8590> child = self->fC;
+    const Ptr<Object_08AF8590> child = self->child;
     if (child == 0u) return child;
     {
-        const Ptr<Object_08BA5EEC_table> table = child->f0;
+        const Ptr<Object_08BA5EEC_table> table = child->method_table;
         const u32 method = table->f4;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
@@ -987,24 +987,24 @@ GT_FUNCTION(0x08BA62CCu, Class_08CC1840_call_child_virtual, Word, (Game &game, P
 GT_FUNCTION(0x08BA6470u, Class_08CC1710_draw_flagged_node_entries, Word, (Game &game, Ptr<Object_08BA61DC> self, u32, u32 arg2)) {
     GT_FRAME(0x20u);
     render::push_matrix(game);
-    render::multiply_matrix(game, self->f8.f0);
+    render::multiply_matrix(game, self->slot.f0);
     u32 index = 0u;
-    Ptr<Object_088737EC> node = self->f8.f0;
+    Ptr<Object_088737EC> node = self->slot.f0;
     for (;;) {
         const Ptr<Object_08884B98_object> counter = bits(node->f48.f0);
         u32 limit;
         if (counter != 0u) {
             limit = call_pointer(game, counter->f0->f48, {counter}).v0;
         } else {
-            const Ptr<Object_088853F0_1> table = node->f38.f8[0u];
+            const Ptr<Object_088853F0_1> table = node->container.f8[0u];
             if (table == 0u) break;
-            limit = table->f10;
+            limit = table->entry_count;
         }
         if (index >= limit) break;
-        node = self->f8.f0;
+        node = self->slot.f0;
         if (is_flag_set(game, node, index) != 0u) {
-            run_entry_by_selector(game, self->f8.f4.f4, arg2, 0u, index, self->f8.f4.f8);
-            node = self->f8.f0;
+            run_entry_by_selector(game, self->slot.f4.f4, arg2, 0u, index, self->slot.f4.f8);
+            node = self->slot.f0;
         }
         ++index;
     }
@@ -1048,29 +1048,29 @@ GT_FUNCTION(0x08BA68F0u, assign_spare_slot_pair, Word, (Game &game, Ptr<Object_0
 }
 
 GT_FUNCTION(0x08BA6B60u, func_08BA6B60, Word, (Game &game, Ptr<Object_08BA60BC> self)) {
-    self->f0 = methods_08CC1730;
-    return func_08AF20E8(game, address_of(self->f0));
+    self->method_table = methods_08CC1730;
+    return func_08AF20E8(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08BA6B70u, Class_08CC1748_destroy_and_free, Void, (Game &game, Ptr<Object_08BA60BC> self)) {
-    self->f0 = methods_08CC1730;
+    self->method_table = methods_08CC1730;
     {
         GT_FRAME(0x10u);
-        func_08AF20E8(game, address_of(self->f0));
+        func_08AF20E8(game, address_of(self->method_table));
     }
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BA6C1Cu, func_08BA6C1C, Word, (Game &game, Ptr<Object_08BA61DC> self)) {
-    self->f0 = methods_08CC1730;
-    return func_08AF20E8(game, address_of(self->f0));
+    self->method_table = methods_08CC1730;
+    return func_08AF20E8(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08BA6C2Cu, Class_08CC1710_destroy_and_free, Void, (Game &game, Ptr<Object_08BA61DC> self)) {
-    self->f0 = methods_08CC1730;
+    self->method_table = methods_08CC1730;
     {
         GT_FRAME(0x10u);
-        func_08AF20E8(game, address_of(self->f0));
+        func_08AF20E8(game, address_of(self->method_table));
     }
     operator_delete(game, self);
 }
@@ -1080,22 +1080,22 @@ GT_FUNCTION(0x08BA7164u, func_08BA7164, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BA73E4u, func_08BA73E4, Word, (Game &game, Ptr<Object_08BA62CC> self)) {
-    self->f0 = pointer_cast<Object_08885B90_again>(methods_08CBF488);
+    self->method_table = pointer_cast<Object_08885B90_again>(methods_08CBF488);
     return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BA73F4u, func_08BA73F4, Void, (Game &game, Ptr<Object_08BA62CC> self)) {
-    self->f0 = pointer_cast<Object_08885B90_again>(methods_08CBF488);
+    self->method_table = pointer_cast<Object_08885B90_again>(methods_08CBF488);
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BA7650u, func_08BA7650, Word, (Game &game, Ptr<Object_08BA62A8> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BA7660u, func_08BA7660, Void, (Game &game, Ptr<Object_08BA62A8> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     operator_delete(game, self);
 }
 
@@ -1104,12 +1104,12 @@ GT_FUNCTION(0x08BA7670u, func_08BA7670, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BA7678u, func_08BA7678, Void, (Game &game, Ptr<Object_08886E88> self)) {
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BA7688u, func_08BA7688, Word, (Game &game, Ptr<Object_08886E88> self)) {
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
@@ -1131,8 +1131,8 @@ GT_FUNCTION(0x08BA76B0u, func_08BA76B0, Void, (Game &)) {
 // 0x08B8E5D8(word + 8, word + 0xC, sp), 0x08B35254(word(this + 8)), the vtable 0x08CBF518 and 0x08B64654(this).
 GT_FUNCTION(0x08BA7990u, Class_08CC1918_destroy_and_free, Void, (Game &game, Ptr<Object_0888712C> self)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08BA7D2C> begin = address_of(self->f28[0u]);
-    self->f0 = methods_08CC1918;
+    const Ptr<Object_08BA7D2C> begin = address_of(self->slot_element_lists[0u]);
+    self->method_table = methods_08CC1918;
     if (begin != 0u) {
         u32 node = self + 0x40u;
         if (self + 0x4Cu != begin) {
@@ -1145,8 +1145,8 @@ GT_FUNCTION(0x08BA7990u, Class_08CC1918_destroy_and_free, Void, (Game &game, Ptr
             }
         }
     }
-    const Ptr<Object_08BA7990_element> element = self->f1C;
-    self->f0 = methods_08CC18E0;
+    const Ptr<Object_08BA7990_element> element = self->element;
+    self->method_table = methods_08CC18E0;
     if (element != 0u) {
         const u32 count = element->f4;
         element->f4 = count - 1u;
@@ -1157,10 +1157,10 @@ GT_FUNCTION(0x08BA7990u, Class_08CC1918_destroy_and_free, Void, (Game &game, Ptr
             if (other == 1u) call_pointer(game, element->f0->fC, {element});
         }
     }
-    release_object_block_range_2(game, self->f8, self->fC, frame.at(0u));
-    const u32 member = self->f8;
+    release_object_block_range_2(game, self->block_begin, self->block_end, frame.at(0u));
+    const u32 member = self->block_begin;
     if (member != 0u) gt_libc_free(game, member);
-    self->f0 = methods_08CBF518;
+    self->method_table = methods_08CBF518;
     operator_delete(game, self);
 }
 

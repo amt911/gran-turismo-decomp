@@ -53,15 +53,15 @@ GT_FUNCTION(0x08A6A6F0u, hSymbol_format_escaped_string, Word, (Game &game, Ptr<h
         if (escape < 7u) {
             String_append_text(game, pointer_cast<Object_08BEED1C>(out), kEscapes[escape], 2u);
         } else if (static_cast<u32>(character - 0x20) < 0x5Fu) {
-            Ptr<u8> data = out->f0;
+            Ptr<u8> data = out->method_table;
             const Ptr<Object_08A6A6F0_header> header = data - 0xCu;
             const u32 length = word(game, data - 0xCu) + 1u;
             if (header->f4 < length || header->f8 > 0) {
                 reserve_byte_string_capacity(game, pointer_cast<u32>(out), length);
-                data = out->f0;
+                data = out->method_table;
             }
             put8(game, data + word(game, data - 0xCu), static_cast<u32>(character));
-            data = out->f0;
+            data = out->method_table;
             put(game, data - 4u, 0u);
             put(game, data - 0xCu, length);
             data[length] = 0u;

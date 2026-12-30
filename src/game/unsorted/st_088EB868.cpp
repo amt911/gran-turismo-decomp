@@ -78,7 +78,7 @@ GT_FUNCTION(0x088EBCBCu, store_value_and_update_child, Word, (Game &game, u32, u
     u32 result;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088EB410_host> helper = self->f538;
+        const Ptr<Object_088EB410_host> helper = self->host;
         self->f558 = value;
         result = call_virtual(game, helper, 0x74u, {helper}).v0;
     }
@@ -127,10 +127,10 @@ GT_FUNCTION(0x088EBFDCu, poll_helper_with_timeout, Word, (Game &game, Ptr<Object
 
 // Address of the current 32-byte element (index at +0x53C, base at +0x544), or 0 when the index equals the end at +0x540.
 GT_FUNCTION(0x088ECA80u, get_current_element, Word, (Game &game, Ptr<Object_088EC56C_2> self)) {
-    const u32 index = self->f53C;
-    const u32 end = self->f540;
+    const u32 index = self->current_index;
+    const u32 end = self->end_index;
     Ptr<Object_088ECA80_result> element = 0u;
-    if (index != end) element = self->f544 + index * 32u;
+    if (index != end) element = self->elements + index * 32u;
     return element;
 }
 
@@ -203,19 +203,19 @@ GT_FUNCTION(0x088ED088u, send_packed_record_to_host, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x088ED2ACu, Class_08CC3970_destroy_and_free, Void, (Game &game, Ptr<Object_088ED078> self)) {
     {
         GT_FRAME(0x10u);
-        Ptr<Object_088EEF20> object = pointer_cast<Object_088EEF20>(self->fEC.f28.fC);
-        self->f0 = methods_08CC3970;
+        Ptr<Object_088EEF20> object = pointer_cast<Object_088EEF20>(self->mutex.channel.tail);
+        self->method_table = methods_08CC3970;
         if (object != 0u) operator_delete_array(game, object);
-        object = self->f544;
+        object = self->buffer;
         if (object != 0u) operator_delete_array(game, object);
-        object = pointer_cast<Object_088EEF20>(self->fEC.f28.f4);
+        object = pointer_cast<Object_088EEF20>(self->mutex.channel.f4);
         if (object != 0u) {
             destroy_locked_members(game, object);
             operator_delete(game, object);
         }
-        object = pointer_cast<Object_088EEF20>(self->fEC.f28.f0);
+        object = pointer_cast<Object_088EEF20>(self->mutex.channel.waiters);
         if (object != 0u) call_virtual(game, object, 4u, {object});
-        object = self->f28[3u].fC;
+        object = self->owned_objects[3u].fC;
         if (object != 0u) {
             func_088EF428(game);
             operator_delete(game, object);
@@ -247,7 +247,7 @@ GT_FUNCTION(0x088EF344u, Class_08CC3A38_sync_entries_with_table, Word, (Game &ga
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
-        const u32 table = self->f8.f28.f8;
+        const u32 table = self->mutex.channel.head;
         if (table != 0u) {
             if (self->f280 != 0u) {
                 copy_entries_326(game, self + 0x160u, table);

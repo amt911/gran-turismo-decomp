@@ -48,10 +48,10 @@ using namespace structured;
 GT_FUNCTION(0x08C1B4D8u, Class_08CD1E60_construct, Word, (Game &game, Ptr<Object_08C1B4A0> object)) {
     {
         GT_FRAME(0x10u);
-        Class_08CD1E70_construct(game, address_of(object->f0));
-        object->f0 = methods_08CD1E60;
+        Class_08CD1E70_construct(game, address_of(object->method_table));
+        object->method_table = methods_08CD1E60;
     }
-    return LightMutex_create(game, address_of(object->f110));
+    return LightMutex_create(game, address_of(object->light_mutex));
 }
 
 // Takes the bounds of a range from 0x08C1B7AC and 0x08C1BC9C (object, key), counts the steps between them and passes the range to
@@ -115,21 +115,21 @@ GT_FUNCTION(0x08C1C89Cu, find_character, Word, (Game &game, Ptr<Object_08C1C89C>
 // Inserts a new 0x14-byte node holding *value_slot into the tree of `tree` next to `parent`; it goes left when forced, at the
 // header, or when its string compares lower. Returns the node (and the new size in v1).
 GT_FUNCTION(0x08C1CF0Cu, insert_string_pointer_node, Word, (Game &game, Ptr<Object_08C1CF0C> tree, u32 force_left, Ptr<Object_08B5F174> parent, Ptr<Object_08C1CF0C_3> value_slot)) {
-    const Ptr<Object_08B5F174> header = address_of(tree->f4);
+    const Ptr<Object_08B5F174> header = address_of(tree->tree_header);
     GT_FRAME(0x20u);
     bool left = true;
     if (force_left == 0u && parent != header) {
         const Ptr<Object_08A4FC60> value = value_slot->f0;
-        const Ptr<Object_08A4FC60> parent_value = parent->f10.f0;
-        const Ptr<u8> text = value->f0;
-        const Ptr<u8> parent_text = parent_value->f0;
+        const Ptr<Object_08A4FC60> parent_value = parent->entry.f0;
+        const Ptr<u8> text = value->name;
+        const Ptr<u8> parent_text = parent_value->name;
         left = signed_of(gt_libc_strcmp(game, text, parent_text)) < 0;
     }
     const Ptr<Object_08B5F174> node = static_cast<u32>(gt_libc_malloc(game, 0x14u));
-    if (node + 0x10u != 0u) node->f10.f0 = value_slot->f0;
+    if (node + 0x10u != 0u) node->entry.f0 = value_slot->f0;
     tree_insert_and_rebalance(game, left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(parent), header);
-    const u32 size = tree->f4.f10.f0 + 1u;
-    tree->f4.f10.f0 = size;
+    const u32 size = tree->tree_header.entry.f0 + 1u;
+    tree->tree_header.entry.f0 = size;
     return node;
 }
 
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08C1ED4Cu, insert_int_keyed_node, Word, (Game &game, Ptr<Object_08
 // Empties the list with sentinel `list`: destroys the holder at +8 of each node and frees the node (0xC bytes).
 GT_FUNCTION(0x08C1F510u, clear_thread_group_holder_list, Void, (Game &game, Ptr<Object_08C1F510> list)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08C1F510_next> node = list->f0;
+    Ptr<Object_08C1F510_next> node = list->head;
     if (node == list) return;
     Ptr<Object_08C1F510_next> next = node->f0;
     for (;;) {
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08C1F830u, Class_08CD2E08_remove_entry_by_member_path, Void, (Game
         GT_FRAME(0x10u);
         converted = func_08A61624(game, source);
     }
-    remove_entry_by_path_2(game, converted, address_of(object->f8));
+    remove_entry_by_path_2(game, converted, address_of(object->symbol_vector));
 }
 
 // Builds three temporary holders from `source` and `context`, gives the last one to the object (0x08A7C5C8) and destroys them.
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08C203C8u, create_and_add_from_source, Void, (Game &game, Ptr<Obje
     copy_holder_via_temporary(game, address_of(second), &first);
     create_and_add_object(game, address_of(third), context, object, address_of(second));
     call_method_with_resolved_value(game, object, &third);
-    gt_core_holder_destroy(game, &third.f0);
+    gt_core_holder_destroy(game, &third.value_holder);
     gt_core_holder_destroy(game, &second);
     gt_core_holder_destroy(game, &first);
 }
@@ -197,29 +197,29 @@ GT_FUNCTION(0x08C203C8u, create_and_add_from_source, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08C211D0u, Class_08CD32B0_push_unsigned_value, Word, (Game &game, Ptr<Object_08A61958> object, Ptr<Object_08A61584> target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A61584_1, holder, 0u);
-    hUInt_new_object_for_2(game, &holder.f0, object->f8.f0);
+    hUInt_new_object_for_2(game, &holder.holder, object->unsigned_value.f0);
     func_08A61584(game, target, &holder);
-    return gt_core_holder_destroy(game, &holder.f0);
+    return gt_core_holder_destroy(game, &holder.holder);
 }
 
 // Describes `object` into the three words at `out` (its +8 pointer, an index from 0x08A905B4, its +0x10 word) and returns 1;
 // returns 0 when the +8 pointer is null.
 GT_FUNCTION(0x08C213F0u, Class_08CD36C0_get_current_location, Word, (Game &game, Ptr<Object_08C1F654> object, Ptr<Object_08C213F0_1> out)) {
     GT_FRAME(0x20u);
-    Ptr<Object_08A905B4> owner = object->f8;
+    Ptr<Object_08A905B4> owner = object->owner;
     if (owner == 0u) {
         return 0u;
     }
-    const Ptr<Object_08A61DD4_object> record = owner->f30;
+    const Ptr<Object_08A61DD4_object> record = owner->code_object;
     const Ptr<Object_08A61DD4_result> end = object->fC;
     if (record == 0u) {
         gt_core_null_object_check(game);
-        owner = object->f8;
+        owner = object->owner;
     }
     const s32 index = (signed_of(end - record->f1C) >> 2) - 1;
     out->f0 = find_nonzero_key_backward(game, owner, static_cast<u32>(index));
-    out->f4 = object->f8;
-    out->f8 = object->f10;
+    out->f4 = object->owner;
+    out->f8 = object->output;
     return 1u;
 }
 

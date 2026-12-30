@@ -157,7 +157,7 @@ GT_FUNCTION(0x0899D540u, mScaleBar_handle_arrow_key_event, Word, (Game &game, Pt
         GT_FRAME(0x20u);
         const u32 item = event->f28;
         if (is_left_or_up_key(game, self, item) != 0u || is_right_or_down_key(game, self, item) != 0u) {
-            clamp_scalebar_value_set_flag(game, pointer_cast<Object_0899D06C>(self), self->f120);
+            clamp_scalebar_value_set_flag(game, pointer_cast<Object_0899D06C>(self), self->position);
         }
     }
     return mWidget_dispatch_top_bit_event(game, pointer_cast<mWidget>(self), arg1, event);
@@ -215,18 +215,18 @@ GT_FUNCTION(0x0899FD68u, finish_scalebar_edit, Void, (Game &game, Ptr<Object_089
     if (object == 0u) gt_core_null_object_check(game);
     func_08A34DA8(game, object, text_08CA4A14);
     gt_core_holder_destroy(game, &found);
-    u32 flags = self->f13C;
+    u32 flags = self->flags;
     if ((flags & 0x10u) != 0u) {
-        set_clamped_value(game, self, self->f150);
-        set_clamped_position(game, self, self->f120);
-        clamp_scalebar_value_set_flag(game, self, self->f120);
-        flags = self->f13C;
+        set_clamped_value(game, self, self->target_value);
+        set_clamped_position(game, self, self->position);
+        clamp_scalebar_value_set_flag(game, self, self->position);
+        flags = self->flags;
     }
     const u32 cleared = with_bit_field(flags, 0u, 3, 1);
-    self->f13C = cleared;
+    self->flags = cleared;
     mRenderContext_set_cursor_visible(game, other, bit_field(cleared, 2, 1));
     set_selected_object(game, other, 0u);
-    const Ptr<Object_0899FD68_has_listener> has_listener = self->f164;
+    const Ptr<Object_0899FD68_has_listener> has_listener = self->listener;
     if (has_listener == 0u) return;
 
     GT_LOCAL(u32, name, 0xCu);
@@ -239,13 +239,13 @@ GT_FUNCTION(0x0899FD68u, finish_scalebar_edit, Void, (Game &game, Ptr<Object_089
     Holder_copy_2(game, address_of(element), address_of(element_source));
     if (address_of(list) != address_of(element)) gt_core_holder_reset(game, &list, element);
     gt_core_holder_destroy(game, &element);
-    const Ptr<Object_0899FD68_has_listener> listener = self->f164;
+    const Ptr<Object_0899FD68_has_listener> listener = self->listener;
     if (listener == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0899FD68_table> table = listener->f0;
     const u32 method = table->fCC;
     low_word_before(game, table);
     call_address(game, method, {listener, address_of(name), 1u, address_of(list)});
-    gt_core_holder_destroy(game, &list.f0);
+    gt_core_holder_destroy(game, &list.core);
     gt_core_holder_destroy(game, &name);
 }
 

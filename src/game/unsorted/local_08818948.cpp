@@ -111,8 +111,8 @@ GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32
 GT_FUNCTION(0x08A24C50u, func_08A24C50, Void, (Game &game, Ptr<Object_08A237A8> self)) {
     GT_FRAME(0x20u);
     free_buffer_3(game, self);
-    own_release_block(game, self->f68.f0, frame.at(1u));
-    own_release_block(game, self->f64.f0, frame.at(0u));
+    own_release_block(game, self->second_release.f0, frame.at(1u));
+    own_release_block(game, self->first_release.f0, frame.at(0u));
     Class_08CD5F28_destroy(game, address_of(self->f34));
     Class_08CD5F28_destroy(game, address_of(self->f10));
     func_08AB9118(game);

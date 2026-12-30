@@ -41,7 +41,7 @@ GT_FUNCTION(0x08877290u, apply_float_from_parent_text, Void, (Game &game, Ptr<Ob
     const Ptr<u8> value = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     const u64 wide = func_08B77BF4(game, value);
     const float scale = double_to_float(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32));
-    const s32 count = static_cast<s32>(text.f8);
+    const s32 count = static_cast<s32>(text.count);
     if (count > 0) {
         const Ptr<Object_08877290_found> found = find_named_child_two(game, self, text_08CA0074);
         if (found != 0u) func_08AF4468(game, address_of(found->fC), scale);

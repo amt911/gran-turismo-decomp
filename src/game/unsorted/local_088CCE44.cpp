@@ -42,7 +42,7 @@ GT_FUNCTION(0x088CCE44u, scroll_entry_window, Void, (Game &game, Ptr<Object_088C
         visible.set(4u, mode);
         visible.set(3u, id);
 
-        Ptr<Object_088CB668_state> controller = state->f63C;
+        Ptr<Object_088CB668_state> controller = state->state;
         if (controller == 0u) return;
         visible.set(2u, stepper);
 
@@ -50,9 +50,9 @@ GT_FUNCTION(0x088CCE44u, scroll_entry_window, Void, (Game &game, Ptr<Object_088C
         const float half = psp_mul(current, 0.5f);
         float_before(game, 0.5f);
 
-        controller = state->f63C;
+        controller = state->state;
         if (call_virtual(game, controller, 0x18u, {controller, mode}).v0 == 0u) {
-            controller = state->f63C;
+            controller = state->state;
             const u32 retry = call_virtual(game, controller, 0x18u, {controller, 6u}).v0;
             visible.set(4u, 6u);
             mode = 6u;
@@ -60,12 +60,12 @@ GT_FUNCTION(0x088CCE44u, scroll_entry_window, Void, (Game &game, Ptr<Object_088C
         }
 
         u32 changed = 0u;
-        if (state->f30 != mode) {
-            state->f30 = mode;
+        if (state->mode != mode) {
+            state->mode = mode;
             changed = 1u;
         }
-        if (state->f2C != id) {
-            state->f2C = id;
+        if (state->id != id) {
+            state->id = id;
             changed = 1u;
         }
         visible.set(1u, changed);
@@ -80,12 +80,12 @@ GT_FUNCTION(0x088CCE44u, scroll_entry_window, Void, (Game &game, Ptr<Object_088C
             gt_libc_page_heap_heap_unlock(game, state);
         }
 
-        const u32 found = call_virtual(game, object, 0x18u, {object, state->f2C}).v0;
+        const u32 found = call_virtual(game, object, 0x18u, {object, state->id}).v0;
         if (found == 0u) return;
         const float window = call_virtual(game, found, 0x50u, {found}).f0;
 
         const float high = state->f5E8;
-        const float width = state->f608;
+        const float width = state->scale;
         const float upper = add_ordered(high, width);
         const float lower = sub_ordered(high, width);
         float value = window;
@@ -100,23 +100,23 @@ GT_FUNCTION(0x088CCE44u, scroll_entry_window, Void, (Game &game, Ptr<Object_088C
 
         if (upper <= value) {
             gt_libc_page_heap_heap_lock(game, state);
-            const float delta = state->f608;
-            const u32 index = state->f5D8;
+            const float delta = state->scale;
+            const u32 index = state->index;
             const float sample = state->f3C[index].f0;
             const float first = add_ordered(state->f5E0, delta);
             const float second = add_ordered(delta, state->f5E4);
             const float third = add_ordered(state->f5E8, delta);
-            const u32 next_count = state->f5DC + 1u;
+            const u32 next_count = state->count + 1u;
             state->f5E0 = first;
             state->f5E4 = second;
             state->f5E8 = third;
-            state->f5D8 = index + 1u;
-            state->f5DC = next_count;
+            state->index = index + 1u;
+            state->count = next_count;
             float_before(game, delta);
             low_word_before(game, next_count);
             wrap_angles_and_steps(game, state);
-            const u64 queued = set_entry_placement(game, state, mode, 0u, state->f5D8, state->f5F0, state->f5F4, extra, state->f5E0, sample);
-            const u32 next = state + state->f5DC * 40u;
+            const u64 queued = set_entry_placement(game, state, mode, 0u, state->index, state->f5F0, state->f5F4, extra, state->f5E0, sample);
+            const u32 next = state + state->count * 40u;
             state->f5F0 = static_cast<u32>(queued);
             state->f5F4 = static_cast<u32>(queued >> 32);
             state->f5F8 = word(game, next + 0x50u);
@@ -125,28 +125,28 @@ GT_FUNCTION(0x088CCE44u, scroll_entry_window, Void, (Game &game, Ptr<Object_088C
             gt_libc_page_heap_heap_unlock(game, state);
         } else if (value < lower) {
             gt_libc_page_heap_heap_lock(game, state);
-            const float delta = state->f608;
-            const u32 index = state->f5DC;
+            const float delta = state->scale;
+            const u32 index = state->count;
             const float sample = state->f3C[index].f0;
             const float first = sub_ordered(state->f5E0, delta);
             const float second = sub_ordered(state->f5E4, delta);
             const float third = sub_ordered(state->f5E8, delta);
-            const u32 position = state->f5D8 - 1u;
+            const u32 position = state->index - 1u;
             state->f5E0 = first;
             state->f5E4 = second;
             state->f5E8 = third;
-            state->f5D8 = position;
-            state->f5DC = index - 1u;
+            state->index = position;
+            state->count = index - 1u;
             float_before(game, delta);
             low_word_before(game, state + index * 40u);
             wrap_angles_and_steps(game, state);
-            const u32 entry = state + state->f5D8 * 40u;
+            const u32 entry = state + state->index * 40u;
             const u32 low_previous = state->f5F8;
             const u32 high_previous = state->f5FC;
             const u32 entry_high = word(game, entry + 0x54u);
             state->f5F0 = word(game, entry + 0x50u);
             state->f5F4 = entry_high;
-            const u64 queued = set_entry_placement(game, state, mode, 0u, state->f5DC, low_previous, high_previous, extra, state->f5E4, sample);
+            const u64 queued = set_entry_placement(game, state, mode, 0u, state->count, low_previous, high_previous, extra, state->f5E4, sample);
             state->f5F8 = static_cast<u32>(queued);
             state->f5FC = static_cast<u32>(queued >> 32);
             state->f635 = 1u;

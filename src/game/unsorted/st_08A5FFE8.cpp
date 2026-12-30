@@ -133,8 +133,8 @@ GT_FUNCTION(0x08A6AC10u, hSymbol_copy_of_value, Word, (Game &game, Ptr<hSymbol> 
     GT_LOCAL(u32, temporary, 4u);
     const Ptr<hSymbol> object = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = pointer_cast<u8>(methods_08CB6B88);
-    Symbol_copy(game, address_of(object->f14), address_of(source->f14));
+    object->method_table = pointer_cast<u8>(methods_08CB6B88);
+    Symbol_copy(game, address_of(object->symbol_value), address_of(source->f14));
     local_0 = object;
     Holder_copy(game, &temporary, address_of(local_0));
     Holder_copy_3(game, out, &temporary);
@@ -156,15 +156,15 @@ GT_FUNCTION(0x08A6B2BCu, attach_described_string, Void, (Game &game, u32, u32 so
 // Starting at or past the end sets the flag at +0x14.
 GT_FUNCTION(0x08A6B798u, hStringStream_read_bytes, Word, (Game &game, Ptr<hStringStream> self, u32 destination, u32 count)) {
     GT_FRAME(0x20u);
-    const Ptr<u32> buffer = address_of(self->f1C);
+    const Ptr<u32> buffer = address_of(self->buffer);
     Ptr<Object_0897783C_object> text = *buffer;
-    u32 position = self->f20;
+    u32 position = self->position;
     u32 copied = 0u;
     if (position >= word(game, text - 0xCu)) {
-        self->f14 = 1u;
+        self->is_reading = 1u;
     } else if (count != 0u) {
         while (true) {
-            self->f20 = position + 1u;
+            self->position = position + 1u;
             text = *buffer;
             if (s32_at(game, text - 4u) >= 0) {
                 String_leak_hard(game, buffer);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08A6B798u, hStringStream_read_bytes, Word, (Game &game, Ptr<hStrin
             ++copied;
             if (count == copied) break;
             text = *buffer;
-            position = self->f20;
+            position = self->position;
             if (position >= word(game, text - 0xCu)) break;
         }
     }
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08A6B880u, hStringStream_copy_bytes, Word, (Game &game, Ptr<hStrin
     {
         GT_FRAME(0x20u);
         const u32 end = offset + size;
-        const Ptr<u32> buffer = address_of(self->f1C);
+        const Ptr<u32> buffer = address_of(self->buffer);
         text = *buffer;
         if (word(game, text - 0xCu) < end) {
             resize_byte_string_fill(game, address_of(*buffer), end, 0u);

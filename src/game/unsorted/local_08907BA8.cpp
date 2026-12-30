@@ -41,14 +41,14 @@ GT_FUNCTION(0x08907BA8u, collect_entries_in_range, Word, (Game &game, Ptr<Object
     const s32 max = static_cast<s32>(max_count);
     const float ahead_value = static_cast<float>(static_cast<s32>(ahead));
     GT_FRAME(0x20u);
-    const float target = ordered_add(mul_left(ahead_value, self->f14), position);
+    const float target = ordered_add(mul_left(ahead_value, self->step_span), position);
     float limit = wrap_into_period(game, self, target);
     const float length = get_inner_step_span(game, self);
     s32 index = static_cast<s32>(find_record_index_by_key(game, self, limit));
     s32 found = 0;
     if (index >= 0) {
         for (;;) {
-            const Ptr<Object_08907A60_origin> entry = self->f24 + static_cast<u32>(index) * 124u;
+            const Ptr<Object_08907A60_origin> entry = self->records + static_cast<u32>(index) * 124u;
             const float begin = entry->f4;
             const float lap_back = limit - length;
             index = static_cast<s32>(static_cast<u32>(index) + 1u);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08907BA8u, collect_entries_in_range, Word, (Game &game, Ptr<Object
                 found += 1;
                 ++out;
             }
-            const s32 count = static_cast<s32>(self->f20);
+            const s32 count = static_cast<s32>(self->record_count);
             if (!(index < count)) {
                 const bool done = limit <= lap_back;
                 limit = lap_back;

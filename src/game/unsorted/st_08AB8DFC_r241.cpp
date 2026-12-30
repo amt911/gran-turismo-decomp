@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AB8DFCu, measure_block_peak_and_rms, Float, (Game &game, Ptr<u32
 // Calls virtual slot +0x30 of the object with the three words, the low byte of the fourth, and two floats: 0 and `number`.
 GT_FUNCTION(0x08ABA618u, func_08ABA618, Word, (Game &game, Ptr<Object_08ABA43C> object, u32 first, u32 second, u32 third, u32 flag_word, float number)) {
     const u32 flag = flag_word & 0xFFu;
-    const Ptr<Object_08ABA600_vtable> table = object->f0;
+    const Ptr<Object_08ABA600_vtable> table = object->method_table;
     const u32 method = table->f30;
     low_word_before(game, table);  // v0 as the target finds it
     return call_address(game, method, {object, first, second, third, flag}, {0.0f, number}).v0;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08ACCB50u, get_entry_word_pair, Void, (Game &game, Ptr<Object_08AC
       // left in v0 for a negative index
     if (index >= 0) {
         const u32 entry = table + static_cast<u32>(index) * 236u;
-        if (signed_of(table->f328) >= index) {
+        if (signed_of(table->video_count) >= index) {
             const u32 first = word(game, entry + 0x3FCu);
             out_a->f0 = first;
             *out_b = word(game, entry + 0x400u);

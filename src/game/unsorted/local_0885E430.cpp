@@ -50,9 +50,9 @@ GT_FUNCTION(0x0885E430u, reset_race_services, Void, (Game &game, Ptr<Object_0885
     func_08916194(game);
     func_088C7F64(game);
     func_088C78B4(game);
-    shut_down_service(game, self->f0->f5AC, 1u);
-    set_and_attach_listener(game, self->f0->f5AC, 0u);
-    const Ptr<Object_08861CB0_1> holder = self->f0->f3F50->f7C;
+    shut_down_service(game, self->owner->session, 1u);
+    set_and_attach_listener(game, self->owner->session, 0u);
+    const Ptr<Object_08861CB0_1> holder = self->owner->request_table->f7C;
     frame.close();
     clear_delay_start_seconds(game, holder);
 }

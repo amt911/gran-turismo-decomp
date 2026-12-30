@@ -146,11 +146,11 @@ GT_FUNCTION(0x08A2D9E8u, mPDINetworkUserId_construct, Void, (Game &game, Ptr<mPD
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CBE6A0;
+    self->method_table = methods_08CBE6A0;
     const Ptr<Object_088D4768_1> member = static_cast<u32>(operator_new(game, 0x28u));
     func_08B09F98(game, member);
-    self->f14.f0 = member;
-    const Ptr<Object_08A2D9E8_handle> handle = address_of(self->f14);
+    self->member.f0 = member;
+    const Ptr<Object_08A2D9E8_handle> handle = address_of(self->member);
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D77148);
     const Ptr<u32> object = table_08D77150;
     const u32 flag = static_cast<u32>(*guard);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08A2DE58u, func_08A2DE58, Word, (Game &game)) {
 GT_FUNCTION(0x08A2DED0u, mPDINetwork_construct, Void, (Game &game, Ptr<mPDINetwork> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBE590;
+    self->method_table = methods_08CBE590;
     const u32 shared = g_08CF6648;
     if (shared == 0u) {
         const Ptr<Object_08B0ACDC> created = static_cast<u32>(operator_new(game, 0x8u));

@@ -23,8 +23,8 @@ GT_FUNCTION(0x08AD8334u, Class_08CD6FC8_load_table_entry, Word, (Game &game, Ptr
         self->f28 = table->fC[index].f0;
         self->f24 = table->fC[index].f4;
         // Only the first call has the table, the entry and a3 set; the second takes what the first one left.
-        reset_cd6fc8_subobject(game, address_of(self->f4[0u]));
-        reset_cd6fc8_subobject(game, address_of(self->f4[1u]));
+        reset_cd6fc8_subobject(game, address_of(self->records[0u]));
+        reset_cd6fc8_subobject(game, address_of(self->records[1u]));
     }
     return initialize_fields(game, pointer_cast<Object_08AD8308>(self), argument_value);
 }
@@ -35,14 +35,14 @@ GT_FUNCTION(0x08ADAFACu, set_threshold_callback, Word, (Game &game, u32 index, u
     GT_FRAME(0x20u);
     const Ptr<Object_08ADB03C> entry = get_active_entry(game, index, text_08C90D1C);
     if (entry == 0u) return entry;
-    const s32 limit = signed_of(entry->f2C);
+    const s32 limit = signed_of(entry->size);
     const s32 clamped = limit < static_cast<s32>(third) ? limit : static_cast<s32>(third);
     const u32 count = clamped > 0 ? static_cast<u32>(clamped) : 0u;
     call_enter_hook(game);
-    entry->f48 = key;
-    entry->f50 = second;
+    entry->key = key;
+    entry->context = second;
     entry->f4C = fourth;
-    entry->f54 = count;
+    entry->count = count;
     call_leave_hook(game);
     return run_callback_when_reached(game, entry);
 }
@@ -60,13 +60,13 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
     constexpr u32 kLogBlock = text_08C90D7C;
     // The list at kList is circular through +0 and +4.
     const auto unlink = [&](Ptr<Object_08ADD2C4_1> node) {
-        const Ptr<Object_08ADD2C4_1> next = node->f0;
+        const Ptr<Object_08ADD2C4_1> next = node->next;
         if (next == node) return;
-        next->f4 = node->f4;
-        const Ptr<Object_08ADD2C4_1> previous = node->f4;
-        node->f4 = node;
-        previous->f0 = next;
-        node->f0 = node;
+        next->prev = node->prev;
+        const Ptr<Object_08ADD2C4_1> previous = node->prev;
+        node->prev = node;
+        previous->next = next;
+        node->next = node;
     };
     if ((self & 0xFu) != 0u) {
         if ((g_08CDFB3C->f0 & 1u) != 0u)
@@ -90,9 +90,9 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
     }
     block->fC = 1u;
     block->f10 = 0u;
-    block->f14 = self;
+    block->bank = self;
     const u32 base = self->f4;
-    block->f18 = base != 0u ? self + base : 0u;
+    block->name = base != 0u ? self + base : 0u;
     const auto lookup = [&](u32 tag, Ptr<Object_08ADB33C_2> out) { return lookup_sized_entry_by_key(game, self, tag, out); };
     // The record at record_offset and a copy of its word +4 at value_offset.
     const auto lookup_pair = [&](u32 record_offset, u32 value_offset, u32 tag) {
@@ -101,24 +101,24 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
         put(game, block + value_offset, record != 0u ? u32(record->f4) : 0u);
     };
     lookup_pair(0x1Cu, 0x20u, 0x444E4752u);  // "RNGD"
-    block->f24 = lookup(0x45564157u, 0u);  // "WAVE": its +4 copy is made after the next two lookups
+    block->wave = lookup(0x45564157u, 0u);  // "WAVE": its +4 copy is made after the next two lookups
     block->f2C = lookup(0x52555357u, 0u);  // "WSUR"
     const u32 marker = lookup(0x4B524D57u, 0u);       // "WMRK"
-    const Ptr<Object_08ADB508_wave> wave = block->f24;
-    block->f28 = marker;
+    const Ptr<Object_08ADB508_wave> wave = block->wave;
+    block->marker = marker;
     block->f30 = wave != 0u ? u32(wave->f4) : 0u;
     lookup_pair(0x34u, 0x38u, 0x44514553u);  // "SEQD"
     const Ptr<Object_08ADB508_found_name> found_name = lookup(0x454D414Eu, &local_0);  // "NAME", size written to the stack
-    block->f3C = found_name;
+    block->found_name = found_name;
     const u32 field = found_name != 0u ? u32(found_name->f4) : 0u;
-    const Ptr<Object_08ADB508_found_name> name = block->f3C;
+    const Ptr<Object_08ADB508_found_name> name = block->found_name;
     block->f40 = field;
-    block->f44 = name != 0u ? (name->f0 & 1u) : 0u;
-    block->f48 = name != 0u && (name->f0 & 2u) != 0u ? name + field * 8u + 8u : 0u;
+    block->name_flag = name != 0u ? (name->f0 & 1u) : 0u;
+    block->name_table = name != 0u && (name->f0 & 2u) != 0u ? name + field * 8u + 8u : 0u;
     block->f4C = name + local_0.f0;
     // The "ADSR" lookup still has the name record in a3.
     const Ptr<Object_08ADB508_adsr> adsr = lookup_sized_entry_by_key(game, self, 0x52534441u, 0u);
-    block->f50 = adsr;
+    block->adsr = adsr;
     block->f54 = adsr != 0u ? u32(adsr->f4) : 0u;
     lookup_pair(0x58u, 0x5Cu, 0x53535542u);  // "BUSS"
     lookup_pair(0x60u, 0x64u, 0x50535542u);  // "BUSP"
@@ -133,16 +133,16 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
     call_enter_hook(game);
     unlink(block);
     const Ptr<Object_08ADD2C4_1> first = word(game, kList);
-    block->f4 = kList;
-    first->f4 = block;
-    const Ptr<Object_08ADD2C4_1> link = block->f4;
-    block->f0 = first;
-    link->f0 = block;
+    block->prev = kList;
+    first->prev = block;
+    const Ptr<Object_08ADD2C4_1> link = block->prev;
+    block->next = first;
+    link->next = block;
     process_pending_matches(game, block);
     call_leave_hook(game);
     const Ptr<u8> found = get_sgxd_data_pointer(game, address_of(self->f0));
     if (found != 0u) mark_sgxd_record_active(game, block->f8, found);
-    if (block->f70 != 0u) update_all_chain_entries(game, 1u);
+    if (block->answer != 0u) update_all_chain_entries(game, 1u);
     return block->f8;
 }
 

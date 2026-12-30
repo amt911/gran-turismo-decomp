@@ -22,7 +22,7 @@ using namespace structured;
 // entry's object through 0x08941D74 and `first` through 0x08942548. Returns 1 when it did, 0 otherwise.
 GT_FUNCTION(0x0894DCF8u, apply_tyre_parameters_to_entry, Word, (Game &game, Ptr<World> table, u32 index, u32 first, Ptr<Object_08941D74_1> second)) {
     GT_FRAME(0x20u);
-    if (signed_of(index) >= signed_of(table->f8)) {
+    if (signed_of(index) >= signed_of(table->car_slot_count)) {
         return 0u;
     }
     const Ptr<Object_08BDFFB0> entry = func_0894CF40(game, table, index);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x089525ECu, update_release_factor_and_flags, Void, (Game &game, Ptr
     GT_FRAME(0x40u);
     const float limit = float_of(0x3E8E38E4u);
     const Ptr<CarRecord> input = self->record;
-    const u32 kind = input->f270.f11;
+    const u32 kind = input->vehicle_state.gearbox_type;
     const Ptr<CarState> state = self->state;
     if (kind == 4u) {
         const u32 held = state->fD;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x089525ECu, update_release_factor_and_flags, Void, (Game &game, Ptr
         state->f5EC = 1.0f;
         return;
     }
-    const Ptr<Object_0893EB08> sensor = address_of(input->f270);
+    const Ptr<Object_0893EB08> sensor = address_of(input->vehicle_state);
     if (func_0893EB40(game, sensor) != 0u) {
         const u32 held = state->fD;
         if (held != 0u) {
@@ -149,7 +149,7 @@ GT_FUNCTION(0x089525ECu, update_release_factor_and_flags, Void, (Game &game, Ptr
             }
         }
         if (state->f5EC == 0.0f) return;
-        const u32 reversed = state->f5F8;
+        const u32 reversed = state->gear;
         float lean = state->speed;
         if (reversed == 0u) lean = -lean;
         if (-limit <= lean) {
@@ -178,14 +178,14 @@ GT_FUNCTION(0x089525ECu, update_release_factor_and_flags, Void, (Game &game, Ptr
     } else if (force_zero != 0u) {
         current->f5EC = 0.0f;
     } else {
-        const Ptr<Object_0893EB08> wheel = address_of(controls->f270);
+        const Ptr<Object_0893EB08> wheel = address_of(controls->vehicle_state);
         bool cut = false;
-        if (controls->f270.f2 == 1u && func_0895BBC4(game, wheel) == 0u) {
-            cut = !(current->f53C <= 0.8f);
+        if (controls->vehicle_state.driven_axle == 1u && func_0895BBC4(game, wheel) == 0u) {
+            cut = !(current->brake_input <= 0.8f);
         }
-        if (!cut && func_08950770(game, wheel) != 0u && !(current->f53C <= 0.1f)) {
+        if (!cut && func_08950770(game, wheel) != 0u && !(current->brake_input <= 0.1f)) {
             const float along = current->speed;
-            const float across = current->f6C8;
+            const float across = current->lateral_speed;
             const float speed = sqrt_or_zero(game, along * along + across * across);
             cut = !(limit <= speed);
         }
@@ -193,14 +193,14 @@ GT_FUNCTION(0x089525ECu, update_release_factor_and_flags, Void, (Game &game, Ptr
             current->f5EC = 0.0f;
         } else if (current->f5F9 != 0u) {
             current->f5EC = 1.0f;
-            const s32 threshold = signed_of(controls->f170.fCE);
-            if (current->f58E < threshold) current->f5EC = 0.0f;
+            const s32 threshold = signed_of(controls->engine.fCE);
+            if (current->rpm_limit < threshold) current->f5EC = 0.0f;
         } else {
             current->f5EC = 0.0f;
-            const u32 wheel_kind = controls->f270.f2;
+            const u32 wheel_kind = controls->vehicle_state.driven_axle;
             float pressure = current->brake;
             if (wheel_kind == 1u) {
-                const float other = current->f53C;
+                const float other = current->brake_input;
                 if (pressure < other) pressure = other;
             }
             if (pressure < 0.25f) current->f5EC = 1.0f;
@@ -208,16 +208,16 @@ GT_FUNCTION(0x089525ECu, update_release_factor_and_flags, Void, (Game &game, Ptr
     }
 
     if (func_08950770(game, sensor) == 0u) return;
-    if (!(state->f53C < 0.1f)) {
+    if (!(state->brake_input < 0.1f)) {
         const float along = state->speed;
-        const float across = state->f6C8;
+        const float across = state->lateral_speed;
         const float speed = sqrt_or_zero(game, along * along + across * across);
         if (!(limit <= speed)) return;
     }
-    const float front = state->f580;
-    const float rear = state->f57C;
-    const u32 threshold = input->f170.fCE;
-    const s32 revs = state->f58E;
+    const float front = state->extra_torque;
+    const float rear = state->engine_torque;
+    const u32 threshold = input->engine.fCE;
+    const s32 revs = state->rpm_limit;
     const float share = front / (rear + front);
     const float margin = (static_cast<float>(signed_of(threshold)) + 500.0f - static_cast<float>(revs)) * 0.0005f;
     float target = margin + share;
@@ -228,7 +228,7 @@ GT_FUNCTION(0x089525ECu, update_release_factor_and_flags, Void, (Game &game, Ptr
     }
     if (state->throttle < target) state->throttle = target;
     if (allow_flag == 0u) return;
-    const u32 reversed = state->f5F8;
+    const u32 reversed = state->gear;
     if (reversed == 0u) state->f510 = 1u;
 }
 
@@ -243,13 +243,13 @@ GT_FUNCTION(0x08958E98u, reset_entry_state_record, Void, (Game &game, Ptr<World>
         record = get_indexed_entry_block(game, self, index);
         block = get_entry_member_2010(game, self, index);
         Ptr<Object_089593B8>(record)->f74 = 1u;
-        Ptr<Object_089593B8>(record)->f3C.f0 = 0xFFFFFFFFu;
-        Ptr<Object_089593B8>(record)->f0 = 0xFFFFFFFFu;
-        Ptr<Object_089593B8>(record)->f9C = 0xFFFFFFFFu;
+        Ptr<Object_089593B8>(record)->second_sample.f0 = 0xFFFFFFFFu;
+        Ptr<Object_089593B8>(record)->start_id = 0xFFFFFFFFu;
+        Ptr<Object_089593B8>(record)->stop = 0xFFFFFFFFu;
         Ptr<Object_089593B8>(record)->f78 = 0u;
         setting = func_08958D40(game, self);
     }
-    pack_car_state_record(game, block, address_of(Ptr<Object_089593B8>(record)->f4), setting);
+    pack_car_state_record(game, block, address_of(Ptr<Object_089593B8>(record)->first_sample), setting);
 }
 
 // For (`self`, `index`): when the kind byte of the 0x0894CFF8 block is 4, runs 0x0895A004 unless the record has byte +0x76 set
@@ -265,7 +265,7 @@ GT_FUNCTION(0x0895A050u, clear_entry_block, Void, (Game &game, Ptr<World> self, 
         if (kind == 4) {
             const u32 marked = Ptr<Object_089593B8>(record)->f76;
             if (marked != 0u) {
-                skipped = Ptr<Object_089593B8>(record)->f0 == 0xFFFFFFFFu;
+                skipped = Ptr<Object_089593B8>(record)->start_id == 0xFFFFFFFFu;
             }
             if (!skipped) cycle_entry_counter(game, self, index);
         }

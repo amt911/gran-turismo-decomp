@@ -31,12 +31,12 @@ void release_shared_string(Game &game, u32 object, u32 scratch) {
 GT_FUNCTION(0x089EF980u, mGraphFace_destroy, Word, (Game &game, Ptr<mGraphFace> self)) {
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
-    self->f0 = methods_08CBF080;
-    self->f38 = methods_08CBF2BC;
+    self->method_table = methods_08CBF080;
+    self->secondary_method_table = methods_08CBF2BC;
     gt_core_holder_destroy(game, self + 0x244u);
     gt_core_holder_destroy(game, self + 0x240u);
-    release_shared_string(game, self->f23C, sp + 1u);
-    release_shared_string(game, self->f238[0u], sp);
+    release_shared_string(game, self->string, sp + 1u);
+    release_shared_string(game, self->text[0u], sp);
     return mImageFace_destroy_2(game, pointer_cast<mImageFace>(self));
 }
 

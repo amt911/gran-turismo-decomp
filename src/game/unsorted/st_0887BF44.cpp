@@ -22,7 +22,7 @@ using namespace structured;
 
 // Initialises the object: vtable 0x08CBFE58, four 1.0f values at +4..+0x10 and zero at +0x14. v0 ends at object + 0x10.
 GT_FUNCTION(0x0887BF44u, Class_08CBFE58_construct_2, Word, (Game &game, Ptr<Object_0887BE64> object)) {
-    object->f0 = methods_08CBFE58;
+    object->method_table = methods_08CBFE58;
     object->f14 = 0u;
     for (u32 i = 0u; i < 4u; ++i) object->f4[i] = 1.0f;
     return object + 0x10u;
@@ -44,8 +44,8 @@ GT_FUNCTION(0x0887BF80u, normalize_with_dead_zone, Float, (Game &, u32 value, u3
 
 // Forwards to 0x0886A948 with the first word of what the object holds at +4.
 GT_FUNCTION(0x0887C5C8u, func_0887C5C8, Word, (Game &game, Ptr<Object_0887C4B4> self)) {
-    const Ptr<Object_0887C2BC> holder = self->f4;
-    return func_0886A948(game, holder->f0);
+    const Ptr<Object_0887C2BC> holder = self->holder;
+    return func_0886A948(game, holder->owner);
 }
 
 // Forwards to 0x0887C894 with the object held at +4, mode as given and the low bytes of a2 and a3.
@@ -67,7 +67,7 @@ GT_FUNCTION(0x0887CC34u, pass_block_if_present, Void, (Game &game, Ptr<Object_08
 
 // Forwards to 0x088807F8 with the object held at +0x70.
 GT_FUNCTION(0x0887E8F0u, func_0887E8F0, Void, (Game &game, Ptr<Object_0887E8F0> self, Ptr<Object_08838DA8_1> value)) {
-    func_088807F8(game, self->f70, value);
+    func_088807F8(game, self->member, value);
 }
 
 // Whether 0x088841D0 answers non-zero for the object held at +0x74, a1 and the low bytes of a2 and a3.
@@ -75,16 +75,16 @@ GT_FUNCTION(0x0887EE40u, start_item_if_targeted, Void, (Game &game, Ptr<Object_0
     const u32 first_byte = a2 & 0xFFu;
     const u32 second_byte = a3 & 0xFFu;
     GT_FRAME(0x10u);
-    start_named_item_if_targeted(game, self->f74.f0, value, first_byte, second_byte);
+    start_named_item_if_targeted(game, self->member_holder.f0, value, first_byte, second_byte);
 }
 
 // True when the flag byte at +0x20 is set and 0x08883010 answers non-zero for the object held at +0x74.
 GT_FUNCTION(0x0887F37Cu, Class_08CC1130_get_point_transform_if_active, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887F37C_1> out, Ptr<u8> key)) {
     GT_FRAME(0x10u);
-    const u32 flag = self->f20;
+    const u32 flag = self->is_enabled;
     u32 result = 0u;
     if (flag != 0u) {
-        result = get_named_point_transform(game, self->f74.f0, out, key) != 0u ? 1u : 0u;
+        result = get_named_point_transform(game, self->member_holder.f0, out, key) != 0u ? 1u : 0u;
     }
     return result;
 }
@@ -92,14 +92,14 @@ GT_FUNCTION(0x0887F37Cu, Class_08CC1130_get_point_transform_if_active, Word, (Ga
 // Destructor: hands the value at +0xC to the first virtual function of the owner at +0x10, clears both, leaves the base vtable.
 GT_FUNCTION(0x08880980u, Class_08CC12A0_destroy, Word, (Game &game, Ptr<Object_08880468> object)) {
     GT_FRAME(0x10u);
-    object->f0 = methods_08CC12A0;
-    const u32 owner = object->fC.f4;
+    object->method_table = methods_08CC12A0;
+    const u32 owner = object->listener_handle.f4;
     if (owner != 0u) {
-        call_virtual(game, owner, 0u, {owner, object->fC.f0});
-        object->fC.f0 = 0u;
-        object->fC.f4 = 0u;
+        call_virtual(game, owner, 0u, {owner, object->listener_handle.f0});
+        object->listener_handle.f0 = 0u;
+        object->listener_handle.f4 = 0u;
     }
-    object->f0 = methods_08CBF428;
+    object->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 

@@ -91,8 +91,8 @@ GT_FUNCTION(0x08913BECu, func_08913BEC, Word, (Game &game, Ptr<Object_08911594_1
         Class_08CD5F28_destroy(game, self + 0x68u);
         Class_08CD5F28_destroy(game, self + 0x44u);
 
-        release_member(game, self->f0.f28.f18);
-        release_member(game, self->f0.f28.f10);
+        release_member(game, self->mutex.channel.owner_thread);
+        release_member(game, self->mutex.channel.first_node);
     }
     return LightMutex_delete_mutex(game, self);
 }

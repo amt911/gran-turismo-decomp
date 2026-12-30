@@ -96,7 +96,7 @@ GT_FUNCTION(0x089005B0u, Class_08CC5408_send_query_and_apply_reply, Word, (Game 
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B18A58, name, 0xCu);
     GT_LOCAL(Object_08B18A58, message, 0x18u);
-    construct_from_source_3(game, pointer_cast<Object_08B9BD70>(&name), address_of(self->fC));
+    construct_from_source_3(game, pointer_cast<Object_08B9BD70>(&name), address_of(self->fog_control));
     resolve_dotted_path(game, &message, &name, payload, 0u);
     release_active_handle(game, &name);
     const u32 handler = target->f0;

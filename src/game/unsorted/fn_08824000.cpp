@@ -48,7 +48,7 @@ GT_FUNCTION(0x08824668u, mRaceOperator_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x08824670u, mRaceOperator_construct_2, Word, (Game &game, Ptr<mRaceOperator> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBD458;
+    self->method_table = methods_08CBD458;
     const Ptr<Object_0885C3C8> block = static_cast<u32>(operator_new(game, 0x30u));
     const u32 result = construct_race_operator_with_parts(game, block);
     self->f14 = block;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08824670u, mRaceOperator_construct_2, Word, (Game &game, Ptr<mRace
 GT_FUNCTION(0x088246C0u, mRaceOperator_construct, Void, (Game &game, Ptr<mRaceOperator> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBD458;
+    self->method_table = methods_08CBD458;
     const Ptr<Object_0885C3C8> block = static_cast<u32>(operator_new(game, 0x30u));
     construct_race_operator_with_parts(game, block);
     self->f14 = block;
@@ -249,18 +249,18 @@ GT_FUNCTION(0x08824FC0u, mRaceOperator_new_object_2, Void, (Game &game, Ptr<u32>
 }
 
 GT_FUNCTION(0x08825010u, func_08825010, Word, (Game &game, Ptr<mRaceOperator> self)) {
-    self->f0 = methods_08CBD458;
+    self->method_table = methods_08CBD458;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08825020u, mRaceOperator_destroy, Word, (Game &game, Ptr<mRaceOperator> self)) {
-    self->f0 = methods_08CBD458;
+    self->method_table = methods_08CBD458;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // mRaceSound_destroy_and_free with other constants:
 GT_FUNCTION(0x08825030u, mRaceOperator_destroy_and_free, Void, (Game &game, Ptr<mRaceOperator> self)) {
-    self->f0 = methods_08CBD458;
+    self->method_table = methods_08CBD458;
     GuestResult result;
     {
         GT_FRAME(0x10u);

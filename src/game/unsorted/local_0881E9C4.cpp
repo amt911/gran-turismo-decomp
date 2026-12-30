@@ -46,15 +46,15 @@ GT_FUNCTION(0x0881E9C4u, MCarCollection_getIndexFavorite, Word, (Game &game, u32
     GT_LOCAL(Object_0881BF5C_4, local_C, 0xCu);
     GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     const Ptr<Object_0881A880> engine = engine_of(game, address_of(local_8), reference);
-    parse_car_argument(game, address_of(engine->f0), count, arguments, &local_10, &local_C);
-    const u32 code_low = local_10.f0;
-    const u32 code_high = local_10.f4;
+    parse_car_argument(game, address_of(engine->row_count), count, arguments, &local_10, &local_C);
+    const u32 code_low = local_10.code_low;
+    const u32 code_high = local_10.code_high;
     if (code_low == 0xFFFFFFFFu && code_high == 0xFFFFFFFFu) {
         GT_LOCAL(u32, holder, 4u);
         adhoc_new_bool_object(game, address_of(holder), 0u);
         return move_holder(game, out, address_of(holder));
     }
-    const u32 index = local_C.f0;
+    const u32 index = local_C.index;
     const u32 answer = CarCollection_get_index_favorite(game, engine, 0u, code_low, code_high, index);
     GT_LOCAL(u32, holder, 0u);
     adhoc_new_integer_object(game, address_of(holder), answer);

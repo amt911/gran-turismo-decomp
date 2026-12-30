@@ -172,13 +172,13 @@ GT_FUNCTION(0x08BBF640u, copy_construct_named_records, Word, (Game &game, u32 so
 // Returns the word it held at +0.
 GT_FUNCTION(0x08BBFE68u, destroy_and_free_entry, Word, (Game &game, u32, Ptr<Object_08BBEA18> object)) {
     GT_FRAME(0x50u);
-    const Ptr<Object_08BBEA18> field_0 = object->f0;
+    const Ptr<Object_08BBEA18> field_0 = object->next;
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
-    const Ptr<Object_08BBD5F8> first_node = object->f18.f0;
+    const Ptr<Object_08BBD5F8> first_node = object->list.head;
     destroy_nodes_143(game.rt, game.ctx, object + 0x18u, first_node, frame.at(4u), frame.at(0x20u));
-    const Ptr<Object_08BBEA18_owner> block = object->f10.f0;
+    const Ptr<Object_08BBEA18_owner> block = object->slot.f0;
     if (block != 0u && count_down(game, block + 8u)) call_virtual(game, block, 0xCu, {block});
-    const Ptr<Object_08838DA8_1> data = object->f8;
+    const Ptr<Object_08838DA8_1> data = object->name;
     release_text_143(game.rt, game.ctx, data, frame.at(0u));
     gt_libc_free(game, object);
     return field_0;
@@ -209,13 +209,13 @@ GT_FUNCTION(0x08BC0090u, invoke_member_with_value, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08BC0808u, start_load_task, Void, (Game &game, u32 first, Ptr<Object_088D8B20_1> second, u32 third, Ptr<Object_0889C2C0_5> fourth, u32 fifth, Ptr<Object_08BC0808_5> pointer)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08961928_6, local_0, 0u);
-    const u32 block = pointer->f4;
+    const u32 block = pointer->block;
     const u32 value = pointer->f0;
-    local_0.f4 = block;
-    local_0.f0 = value;
+    local_0.body = block;
+    local_0.block = value;
     retain_block(game, block);
     create_and_step_load_task(game, second, third, 0x088FC2FCu, first, fourth, fifth, &local_0);
-    release_block(game, local_0.f4);
+    release_block(game, local_0.body);
 }
 
 // Calls the member pointer (+0x30 / +0x34) on the object at +0x28, keeping the shared block at +0x2C alive meanwhile.
@@ -244,30 +244,30 @@ GT_FUNCTION(0x08BC1CB4u, clear_handlers_by_name, Void, (Game &game, Ptr<Object_0
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08BBD3B4> object = holder->f0;
     if (object == 0u) return;
-    RecursiveLock_acquire(game, address_of(object->f6C));
+    RecursiveLock_acquire(game, address_of(object->lock));
     const Ptr<Object_08BBD3B4> owner = holder->f0;
-    const Ptr<Object_08BBEA18> first = owner->f6C.f2C.f0;
+    const Ptr<Object_08BBEA18> first = owner->lock.node.f0;
     const Ptr<Object_08BBEA18> head = owner + 0x98u;
     Ptr<Object_08BBEA18> entry = first;
     if (entry != head) {
         const Ptr<Object_08838DA8_1> key = key_holder->f0;
         do {
-            const u32 length = word(game, entry->f8 - 0xCu);
+            const u32 length = word(game, entry->name - 0xCu);
             local_0 = length;
             const u32 key_length = word(game, key - 0xCu);
             local_4 = key_length;
             const u32 shorter = key_length < length ? key_length : length;
-            const u32 difference = gt_libc_memcmp(game, entry->f8, key, shorter);
+            const u32 difference = gt_libc_memcmp(game, entry->name, key, shorter);
             if (difference == 0u && length == key_length) break;
-            entry = entry->f0;
+            entry = entry->next;
         } while (entry != head);
     }
     if (entry == head) {
         release_held_lock(game, holder);
         return;
     }
-    const Ptr<Object_08BBD5F8> first_node = entry->f18.f0;
-    entry->f14 = 0u;
+    const Ptr<Object_08BBD5F8> first_node = entry->list.head;
+    entry->enabled = 0u;
     destroy_nodes_143(game.rt, game.ctx, entry + 0x18u, first_node, frame.at(8u), frame.at(0x20u));
     release_held_lock(game, holder);
 }
@@ -278,14 +278,14 @@ GT_FUNCTION(0x08BC1E90u, Class_08CC5270_destroy_and_free, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B93CD8, local_4, 4u);
     const Ptr<Object_08BBCFA0> member = object->f4;
-    object->f0 = pointer_cast<Object_08BBD540_table>(methods_08CC5270);
+    object->method_table = pointer_cast<Object_08BBD540_table>(methods_08CC5270);
     if (member != 0u) {
-        String_construct_characters(game, &local_4, pointer_cast<u8>(object->f8), frame.at(1u));
+        String_construct_characters(game, &local_4, pointer_cast<u8>(object->string_data), frame.at(1u));
         clear_handlers_by_name(game, member, pointer_cast<Object_08BC1CB4_1>(&local_4));
-        const u32 data = local_4.f0;
+        const u32 data = local_4.string_data;
         release_text_143(game.rt, game.ctx, data, frame.at(0u));
     }
-    object->f0 = pointer_cast<Object_08BBD540_table>(methods_08CC5288);
+    object->method_table = pointer_cast<Object_08BBD540_table>(methods_08CC5288);
     operator_delete(game, object);
 }
 

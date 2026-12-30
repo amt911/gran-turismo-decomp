@@ -133,12 +133,12 @@ GT_FUNCTION(0x08A9CEFCu, Class_08CD48C0_shut_down, Void, (Game &game, Ptr<Object
     func_08A5B8B8(game);
     reset_cache_locked(game);
     const u32 ready = u8_at(game, object + 0x7Cu);
-    const Ptr<Object_08C2F9A4> head = address_of(object->f24);
+    const Ptr<Object_08C2F9A4> head = address_of(object->list_head);
     if (ready == 0u) {
         return;
     }
 
-    const Ptr<Object_08A9CEFC_end> end = head->f0;
+    const Ptr<Object_08A9CEFC_end> end = head->head;
     put8(game, object + 0x7Cu, 0u);
     if (head != end) {
         Ptr<Object_08C2F9A4> node = head;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08A9CEFCu, Class_08CD48C0_shut_down, Void, (Game &game, Ptr<Object
     list->f4 = list;
     list->f0 = list;
 
-    const Ptr<Object_08C301B0> tree = address_of(object->fC);
+    const Ptr<Object_08C301B0> tree = address_of(object->string_tree);
     const u32 sentinel = object + 0x10u;
     for (u32 node = tree->fC; node != sentinel;) node = tree_increment(game, node);
     destroy_string_subtree(game, tree, tree->f8);

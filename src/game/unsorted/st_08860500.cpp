@@ -82,9 +82,9 @@ GT_FUNCTION(0x08863D8Cu, split_into_request_buffers, Void, (Game &game, Ptr<Obje
 
     const u32 elements = frame.at(0x58u);
     for (u32 offset = 0x58u; offset <= 0x70u; offset += 4u) put(game, frame.at(offset), 0u);
-    local_C.f4 = static_cast<u32>(quotient(signed_of(block_z), signed_of(count)));
+    local_C.name = static_cast<u32>(quotient(signed_of(block_z), signed_of(count)));
     const u32 step_x = static_cast<u32>(quotient(signed_of(block_x), signed_of(count)));
-    local_C.f0 = step_x;
+    local_C.size = step_x;
     func_08B904D8(game, elements, count);
 
     if (signed_of(count) > 0) {
@@ -113,8 +113,8 @@ GT_FUNCTION(0x08863D8Cu, split_into_request_buffers, Void, (Game &game, Ptr<Obje
     }
 
     const u64 key = get_free_block_sizes(game, pair);
-    local_4.f0 = static_cast<u32>(key);
-    local_4.f4 = static_cast<u32>(key >> 32);
+    local_4.size = static_cast<u32>(key);
+    local_4.name = static_cast<u32>(key >> 32);
     put(game, frame.at(0x80u), static_cast<u32>(key));
     put(game, frame.at(0x84u), static_cast<u32>(key >> 32));
     create_request_buffer_and_text(game, frame.at(0x28u), pair, &local_4);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08863D8Cu, split_into_request_buffers, Void, (Game &game, Ptr<Obje
     release_block(game, word(game, frame.at(0x34u)));
     release_block(game, word(game, frame.at(0x2Cu)));
 
-    const Ptr<Object_088D8F8C_1> target = address_of(self->f44A0);
+    const Ptr<Object_088D8F8C_1> target = address_of(self->request_buffers);
     if (target != elements) {
         const Ptr<Object_088E884C_1> old_begin = target->f0;
         const Ptr<Object_08B8F680> old_end = target->f4;

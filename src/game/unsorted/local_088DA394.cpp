@@ -35,8 +35,8 @@ float pair_dispatch(Game &game, u32 pair_address, OnSecond on_second, OnFirst on
 GT_FUNCTION(0x088DA394u, get_timeout_time_left, DoubleWord, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088DC180> state = word(game, self + 0x130u);
-    const u32 total_low = state->f30;
-    const u32 total_high = state->f34;
+    const u32 total_low = state->timeout_deadline_low;
+    const u32 total_high = state->timeout_deadline_high;
     low_word_before(game, state);
     const u64 used = get_time_milliseconds(game, self);
     const u32 low = total_low - static_cast<u32>(used);

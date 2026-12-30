@@ -42,13 +42,13 @@ GT_FUNCTION(0x08956758u, set_all_wheels_value, Void, (Game &game, Ptr<Car> objec
 GT_FUNCTION(0x089592BCu, get_entry_span_summary, Word, (Game &game, Ptr<World> self, u32 index, Ptr<u32> outQuotient, Ptr<Object_089592BC_3> outFlag, Ptr<Object_089592BC_4> outExtra)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089593B8> record = get_indexed_entry_block(game, self, index);
-    const u32 flag = record->fA4;
+    const u32 flag = record->count;
     u32 found = 0u;
     if (flag != 0u) {
-        const s32 span = signed_of(record->f38) - signed_of(record->f0);
+        const s32 span = signed_of(record->second_timestamp) - signed_of(record->start_id);
         *outQuotient = static_cast<u32>(span / 3);
         outFlag->f0 = flag;
-        outExtra->f0 = record->fA8;
+        outExtra->f0 = record->record_count;
         found = 1u;
     }
     return found;
@@ -157,16 +157,16 @@ GT_FUNCTION(0x08960BE8u, evaluate_mirrored_curve, Float, (Game &game, Ptr<Vector
 // 0x08BBC0A0(sentinel) and makes the sentinel an empty list.
 GT_FUNCTION(0x08961310u, notify_and_clear_list, Void, (Game &game, Ptr<Object_08961310> sentinel)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08961310> node = sentinel->f0;
+    Ptr<Object_08961310> node = sentinel->next;
     while (node != sentinel) {
         const u32 object = node->f8;
         call_virtual(game, object, 0x10u, {object});
-        node = node->f0;
+        node = node->next;
     }
       // the sentinel: an empty list's 0x08BBC0A0 leaves it
     free_ring_nodes(game, sentinel);
-    sentinel->f4 = sentinel;
-    sentinel->f0 = sentinel;
+    sentinel->prev = sentinel;
+    sentinel->next = sentinel;
 }
 
 } // namespace gt::game

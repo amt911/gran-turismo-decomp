@@ -194,7 +194,7 @@ GT_FUNCTION(0x08B20A78u, build_packet_from_record, Void, (Game &game, u32 object
     const u32 source = func_08B21894(game, pointer_cast<Object_08B21894>(record));
     func_08B217A0(game, &local_0.f0);
     const u32 flags = grouped < 0x38u ? 0x4Bu : 0u;
-    local_0.f4 = 0x4Bu;
+    local_0.bit_count = 0x4Bu;
     if (slot != 0u) {
         copy_bit_range(game, pointer_cast<Object_08B217AC>(&local_0), source, 0x4Bu, flags, 0u);
     } else if (kind == 0x48u) {
@@ -230,17 +230,17 @@ GT_FUNCTION(0x08B212D8u, construct_or_destroy_static_objects, Word, (Game &game,
 // Constructor of the object in argument 0: its vtable, the members at +4, +0x34 and +0x40, and an empty holder at +0x5C.
 GT_FUNCTION(0x08B21B8Cu, Class_08CD9538_construct, Void, (Game &game, Ptr<Object_0892B9DC> object)) {
     GT_FRAME(0x10u);
-    object->f0 = methods_08CD9538;
-    LightMutex_create(game, address_of(object->f4));
-    object->f4.f28.f0 = 0u;
-    object->f4.f28.f4 = 0u;
+    object->method_table = methods_08CD9538;
+    LightMutex_create(game, address_of(object->mutex));
+    object->mutex.channel.waiters = 0u;
+    object->mutex.channel.f4 = 0u;
     func_08C4FB18(game, object + 0x34u, object);
     Class_08CD95B0_construct(game, object + 0x40u);
     const u32 table = pointer_cast<Object_08B1EB50_old_table>(&g_08D68B7C);
-    object->f4.f28.f2C.f8.f0 = table;
+    object->mutex.channel.node.f8.f0 = table;
     put(game, object + 0x6Cu, 0u);
-    object->f4.f28.f2C.f4 = table;
-    object->f4.f28.f2C.f8.f4 = 0u;
+    object->mutex.channel.node.f4 = table;
+    object->mutex.channel.node.f8.f4 = 0u;
     put(game, object + 0x68u, 0u);
 }
 

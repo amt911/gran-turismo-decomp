@@ -125,8 +125,8 @@ GT_FUNCTION(0x08BDD558u, Class_08CC5FC0_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08BDDC68u, destroy_vector_range_2, Void, (Game &game, Ptr<Object_0892A58C> first, Ptr<Object_08BDD878_1> end)) {
     GT_FRAME(0x20u);
     for (Ptr<Object_0892A58C> record = first; record != end; ++record) {
-        destroy_records(game, pointer_cast<Object_08BDD7D8>(record->f4.f0), record->f4.f4);
-        const u32 block = record->f4.f0;
+        destroy_records(game, pointer_cast<Object_08BDD7D8>(record->records.begin), record->records.end);
+        const u32 block = record->records.begin;
         if (block != 0u) gt_libc_free(game, block);
     }
 }
@@ -135,10 +135,10 @@ GT_FUNCTION(0x08BDDC68u, destroy_vector_range_2, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08BE0128u, Class_08CC6838_destroy_and_free, Void, (Game &game, Ptr<Object_08961468> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CC6838;
+        object->method_table = methods_08CC6838;
         LightMutex_delete_mutex(game, object + 0x18u);
-        release_block(game, object->f10);
-        release_block(game, object->f8);
+        release_block(game, object->second_block);
+        release_block(game, object->third_block);
     }
     operator_delete(game, object);
 }

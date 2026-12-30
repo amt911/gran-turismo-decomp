@@ -99,25 +99,25 @@ GT_FUNCTION(0x08A8BD64u, hDouble_register_members, Word, (Game &game, Ptr<Object
 // +0x14 gets the current stamp. Marks the list at +0x20 and returns the stamp taken.
 GT_FUNCTION(0x08A8C424u, take_next_stamp, Word, (Game &game, Ptr<Object_08A192D4_1> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C2B064> list = self->f50;
-    const u32 stamp = list->f4.f10.f8;
-    list->f4.f10.f8 = stamp + 1u;
+    const Ptr<Object_08C2B064> list = self->list;
+    const u32 stamp = list->tree_header.entry.f8;
+    list->tree_header.entry.f8 = stamp + 1u;
 
-    Ptr<Object_08A8C384_first> node = self->f30;
-    const s32 newest = signed_of(self->f50->f4.f10.f8);
+    Ptr<Object_08A8C384_first> node = self->first_node;
+    const s32 newest = signed_of(self->list->tree_header.entry.f8);
     if (node == 0u) gt_core_null_object_check(game);
     node = node->f30;
     if (node == 0u) gt_core_null_object_check(game);
     if (signed_of(node->f14) < newest) {
-        Ptr<Object_08A8C384_first> child = self->f30;
+        Ptr<Object_08A8C384_first> child = self->first_node;
         if (child == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08C2B064> owner = self->f50;
+        const Ptr<Object_08C2B064> owner = self->list;
         child = child->f30;
-        const u32 current = owner->f4.f10.f8;
+        const u32 current = owner->tree_header.entry.f8;
         if (child == 0u) gt_core_null_object_check(game);
         child->f14 = current;
     }
-    put8(game, self->f50 + 0x20u, 1u);
+    put8(game, self->list + 0x20u, 1u);
     return stamp;
 }
 

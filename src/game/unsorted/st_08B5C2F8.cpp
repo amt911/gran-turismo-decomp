@@ -28,12 +28,12 @@ GT_FUNCTION(0x08B5D1E0u, assign_retain_release_reference, Word, (Game &game, Ptr
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     func_08B6085C(game, pointer_cast<Object_08B60804>(other->f0), 1u);
-    const Ptr<Object_08B5CC1C> old = self->f0;
+    const Ptr<Object_08B5CC1C> old = self->shared_reference;
     if (exchange_and_add(game, pointer_cast<Object_08B60804>(old), 0xFFFFFFFFu) == 1u && old != 0u) {
         release_buffers_and_table(game, old);
         operator_delete(game, old);
     }
-    self->f0 = other->f0;
+    self->shared_reference = other->f0;
     return self;
 }
 
@@ -101,12 +101,12 @@ GT_FUNCTION(0x08B5DF40u, set_global_locale, Word, (Game &game, Ptr<Object_08B5C1
 GT_FUNCTION(0x08B5E0ECu, retain_global_object_reference, Void, (Game &game, Ptr<Object_08B5C450> self)) {
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    self->f0 = 0u;
+    self->shared_reference = 0u;
     run_once_initialization(game);
     g_08D6E134 = platform::cpu_suspend_intr(game);
     func_08B6085C(game, g_08D6E120, 1u);
     const Ptr<Object_08B5CC1C> current = g_08D6E120;
-    self->f0 = current;
+    self->shared_reference = current;
     platform::cpu_resume_intr(game, g_08D6E134);
 }
 
@@ -130,13 +130,13 @@ GT_FUNCTION(0x08B5E1DCu, func_08B5E1DC, Void, (Game &game, Ptr<Object_08B5E1DC> 
 GT_FUNCTION(0x08B5E950u, RuntimeError_destroy_and_free, Void, (Game &game, Ptr<Object_08B5E950> self)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const u32 link = self->f4;
+    const u32 link = self->characters;
     const u32 node = link - 0xCu;
-    self->f0 = methods_08CDAEE0;
+    self->method_table = methods_08CDAEE0;
     if (node != &g_08D77498 && static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, node);
     }
-    func_08B640F4(game, address_of(self->f0));
+    func_08B640F4(game, address_of(self->method_table));
     operator_delete(game, self);
 }
 
@@ -146,13 +146,13 @@ GT_FUNCTION(0x08B5E950u, RuntimeError_destroy_and_free, Void, (Game &game, Ptr<O
 GT_FUNCTION(0x08B5ED58u, LogicError_destroy_and_free, Void, (Game &game, Ptr<Object_08B5E9F8> self)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const u32 link = self->f4;
+    const u32 link = self->characters;
     const u32 node = link - 0xCu;
-    self->f0 = methods_08CDAEC8;
+    self->method_table = methods_08CDAEC8;
     if (node != &g_08D77498 && static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, node);
     }
-    func_08B640F4(game, address_of(self->f0));
+    func_08B640F4(game, address_of(self->method_table));
     operator_delete(game, self);
 }
 

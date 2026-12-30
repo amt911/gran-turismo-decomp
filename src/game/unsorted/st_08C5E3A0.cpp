@@ -32,7 +32,7 @@ GT_FUNCTION(0x08C5E3A0u, Collate_construct_3, Word, (Game &game, Ptr<Object_08C5
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
     self->f4 = flag;
-    self->f0 = methods_08CDB7C0;
+    self->method_table = methods_08CDB7C0;
     const u32 member = get_or_init_global_word(game);
     self->f8 = member;
     return member;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08C5E3F8u, Collate_construct_4, Word, (Game &game, Ptr<Object_08C5
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
     self->f4 = flag;
-    self->f0 = methods_08CDB7C0;
+    self->method_table = methods_08CDB7C0;
     const u32 member = get_or_init_global_word(game);
     self->f8 = member;
     return member;

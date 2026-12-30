@@ -59,23 +59,23 @@ GT_FUNCTION(0x08B2A7ECu, copy_decrypted_data, Word, (Game &game, Ptr<Object_0880
 // given by 0x08B2C4A4. Returns table + 4 * index.
 GT_FUNCTION(0x08B2C720u, unlink_free_block, Void, (Game &game, Ptr<Object_08B2C2E0> table, Ptr<Object_08B2C42C_1> node)) {
     GT_FRAME(0x10u);
-    const u32 index = get_size_class_index(game, table, node->f4 - node);
-    const Ptr<Object_08B2C42C_1> previous = node->f8;
-    const Ptr<Object_08B2C42C_1> next = node->fC;
+    const u32 index = get_size_class_index(game, table, node->next - node);
+    const Ptr<Object_08B2C42C_1> previous = node->previous_free;
+    const Ptr<Object_08B2C42C_1> next = node->next_free;
     if (previous == 0u) {
-        table->f10[index] = next;
+        table->free_lists[index] = next;
     } else {
-        previous->fC = next;
+        previous->next_free = next;
     }
-    if (next != 0u) next->f8 = previous;
+    if (next != 0u) next->previous_free = previous;
 }
 
 // Sets the vtable 0x08CDA710 of object a0, runs 0x08B2C2C8 on its member at +0x58, then tail-calls 0x08B2C8A0(a0, a1, a2).
 GT_FUNCTION(0x08B2C9B0u, Class_08CDA710_construct_2, Word, (Game &game, Ptr<Object_08B2C2E0> object, u32 first, u32 second)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CDA710;
-        func_08B2C2C8(game, address_of(object->f58));
+        object->method_table = methods_08CDA710;
+        func_08B2C2C8(game, address_of(object->lock));
     }
     return init_memory_pool(game, object, first, second);
 }
@@ -179,19 +179,19 @@ GT_FUNCTION(0x08B2DFB4u, get_local_time_offset, DoubleWord, (Game &game)) {
 // and sets byte +4. State 2: checks the result of platform::utility_load_module(word +0xC). Any other state returns 2.
 GT_FUNCTION(0x08B2EEB8u, step_module_load, Void, (Game &game, Ptr<Object_08B2EDD4> object)) {
     GT_FRAME(0x220u);
-    const u32 state = object->f0;
+    const u32 state = object->state;
     if (state == 2u) {
-        const s32 code = platform::utility_load_module(game, object->fC);
+        const s32 code = platform::utility_load_module(game, object->module_id);
         if (code == 0x80111102u) {
             return;
         }
-        if (code != 0x80020139u && code >= 0) object->f4 = 1u;
+        if (code != 0x80020139u && code >= 0) object->active = 1u;
         return;
     }
     if (state != 1u) {
         return;
     }
-    const Ptr<u8> name = object->f8;
+    const Ptr<u8> name = object->name;
     if (name == 0u) return;
     const u32 path = frame.at(0u);
     const u32 builder = frame.at(0x100u);
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08B2EEB8u, step_module_load, Void, (Game &game, Ptr<Object_08B2EDD
     put(game, builder + 8u, 0u);
     put8(game, text, 0u);
     copy_normalized_path(game, builder, text_08CB5488);
-    append_path_components(game, builder, object->f8);
+    append_path_components(game, builder, object->name);
     append_string_to_buffer(game, builder, table_08C93A74);
     call_on_resolved_object(game, word(game, builder), path, 0x100u);
     s32 handle = platform::load_module(game, path, 0u, 0u);
@@ -209,9 +209,9 @@ GT_FUNCTION(0x08B2EEB8u, step_module_load, Void, (Game &game, Ptr<Object_08B2EDD
         delay_briefly(game);
         handle = platform::load_module(game, path, 0u, 0u);
     }
-    object->f10 = handle;
+    object->handle = handle;
     platform::start_module(game, handle, 0u, 0u, 0u, 0u);
-    object->f4 = 1u;
+    object->active = 1u;
 }
 
 } // namespace gt::game

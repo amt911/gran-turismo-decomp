@@ -39,7 +39,7 @@ GT_FUNCTION(0x089A7120u, is_active, Word, (Game &game, u32 object)) {
 // Tail-calls virtual slot 0xC of the object's vtable (vtable at +0, vtable slot at +0xC) found at a0+0x64, with (that object,
 // a0, a1); v0 is a0, and v0 is left as a0 when the pointer is null.
 GT_FUNCTION(0x089A8D3Cu, notify_delegate_step_back, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_08808D54> aux)) {
-    const Ptr<Object_089A8990_1> target = bits(object->f18.f4C);
+    const Ptr<Object_089A8990_1> target = bits(object->navigation_state.step_scale);
     if (target == 0u) {
         return;
     }
@@ -84,11 +84,11 @@ GT_FUNCTION(0x089ACBB4u, mRenderContext_get_cursor, Word, (Game &game, u32 objec
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089DFAAC_1, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    const Ptr<Object_08808D54> pending = source->fC0;
-    if (pending != 0u && source->fFC != 0u) {
+    const Ptr<Object_08808D54> pending = source->cursor;
+    if (pending != 0u && source->cursor_visible != 0u) {
         func_089DFAAC(game, pending, &local_8, &local_C);
-        const bool first_set = source->fF0 != 0u;
-        const bool second_set = source->fF4 != 0u;
+        const bool first_set = source->target_x != 0u;
+        const bool second_set = source->target_y != 0u;
         u32 text;
         u32 off;
         if (!first_set) {
@@ -128,9 +128,9 @@ GT_FUNCTION(0x089B0044u, replace_held_object_2, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kLock);
     if (value != 0u) gt_core_object_retain_weak(game, value);
-    const Ptr<Object_08808D54> old = object->f18.f28;
+    const Ptr<Object_08808D54> old = object->navigation_state.f28;
     if (old != 0u) gt_core_object_release_weak(game, old);
-    object->f18.f28 = value;
+    object->navigation_state.f28 = value;
     repoint_weak_reference_from_source(game, object, value);
     frame.close();
     gt_libc_page_heap_heap_unlock(game, kLock);

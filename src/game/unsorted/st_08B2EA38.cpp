@@ -50,7 +50,7 @@ GT_FUNCTION(0x08B2FAD0u, store_received_entry_table, Void, (Game &game, Ptr<Obje
             return;
         }
         const u32 lock = self + 0x8FCu;
-        const u32 previous = self->f9D0[14u].f88;
+        const u32 previous = self->member_slots[14u].f88;
         gt_libc_page_heap_heap_lock(game, lock);
         gt_libc_memset(game, self + 0x928u, 0u, 0x980u);
         Ptr<Object_08B2FAD0_record> record = address_of(table->f4);
@@ -63,14 +63,14 @@ GT_FUNCTION(0x08B2FAD0u, store_received_entry_table, Void, (Game &game, Ptr<Obje
             put(game, slot + 0x92Cu, second);
             put(game, slot + 0x930u, third);
             if (record->f0 == word(game, self + 0xA0u) && record->f4 == word(game, self + 0xA4u)) {
-                self->f9D0[14u].f88 = record->f8;
+                self->member_slots[14u].f88 = record->f8;
             }
             slot += 0x98u;
             ++record;
         }
         gt_libc_page_heap_heap_unlock(game, lock);
         if (previous == 0xFFFFFFFFu) {
-            const u32 current = self->f9D0[14u].f88;
+            const u32 current = self->member_slots[14u].f88;
             selected = signed_of(current) >= 0;
         }
     }
@@ -81,15 +81,15 @@ GT_FUNCTION(0x08B2FAD0u, store_received_entry_table, Void, (Game &game, Ptr<Obje
 // self+0x9638 and on the stack, and calls 0x08B308FC(self, stack, 8, 5, 1, 1).
 GT_FUNCTION(0x08B30F84u, send_current_time, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
     GT_FRAME(0x20u);
-    const u32 enabled = self->f5;
+    const u32 enabled = self->is_enabled;
     if (enabled == 0u) return enabled;
     self->f6 = 0u;
     const u64 time = func_08B2E05C(game);
     const u64 scaled = divide_signed_int64(game, static_cast<u32>(time), static_cast<u32>(time >> 32), 1000000u, 0u);
     const u32 low = static_cast<u32>(scaled);
     const u32 high = static_cast<u32>(scaled >> 32);
-    self->f9638 = low;
-    self->f963C = high;
+    self->time_low = low;
+    self->time_high = high;
     put(game, frame.at(0u), low);
     put(game, frame.at(4u), high);
     return send_data_to_entries(game, self, frame.at(0u), 8u, 5u, 1u, 1u);
@@ -101,9 +101,9 @@ GT_FUNCTION(0x08B31150u, clear_shared_objects_by_key, Void, (Game &game, Ptr<Obj
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 packed = unaligned_word(game, source);
-    const u32 byte5 = source->f5;
-    const u32 byte4 = source->f4;
-    s32 count = signed_of(self->f8F8);
+    const u32 byte5 = source->last_key_byte;
+    const u32 byte4 = source->key_byte;
+    s32 count = signed_of(self->entry_count);
     put(game, frame.at(4u), 0u);
     local_0 = packed;
     put8(game, frame.at(4u), byte4);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08B31150u, clear_shared_objects_by_key, Void, (Game &game, Ptr<Obj
             const u32 key_high = word(game, frame.at(4u));
             if (entry->fC == key_high) {
                 update_shared_object(game, self, entry->f0, 0u, 0u);
-                count = signed_of(self->f8F8);
+                count = signed_of(self->entry_count);
             }
         }
     } while (index < count);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08B31150u, clear_shared_objects_by_key, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08B32A98u, Class_08CDA820_construct, Void, (Game &game, Ptr<Object_08B32A98> self, u32 a1)) {
     GT_FRAME(0x10u);
     Class_08CD95C0_construct_3(game, pointer_cast<Object_08B22C04>(self), a1, text_08C93B34);
-    self->f0 = methods_08CDA820;
+    self->method_table = methods_08CDA820;
 }
 
 } // namespace gt::game

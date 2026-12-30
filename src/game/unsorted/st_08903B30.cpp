@@ -65,7 +65,7 @@ GT_FUNCTION(0x08903B30u, intersect_segment_with_cell_2, Word, (Game &game, Ptr<O
     const auto at = [&](Ptr<Vector3> address) {
         return Vec{address->x, address->y, address->z};
     };
-    const Ptr<Object_08903B30_cell> cell = mesh->f7C + cell_index * 16u;
+    const Ptr<Object_08903B30_cell> cell = mesh->cells + cell_index * 16u;
     const Vec p = at(from);
     const Vec end = at(to);
     const float dx = end.x - p.x;
@@ -75,8 +75,8 @@ GT_FUNCTION(0x08903B30u, intersect_segment_with_cell_2, Word, (Game &game, Ptr<O
     if (count <= 0) {
         return 0u;
     }
-    const Ptr<Object_08903B30_record> triangles = mesh->f78;
-    const Ptr<Vector3> vertices = mesh->f74;
+    const Ptr<Object_08903B30_record> triangles = mesh->triangles;
+    const Ptr<Vector3> vertices = mesh->vertices;
     const auto vertex = [&](u32 triangle, u32 corner) {
         return vertices + u16_at(game, triangles + triangle * 12u + corner * 2u) * 16u;
     };
@@ -125,14 +125,14 @@ GT_FUNCTION(0x08903B30u, intersect_segment_with_cell_2, Word, (Game &game, Ptr<O
         return 0u;
     }
     const u32 triangle = static_cast<u32>(best_triangle);
-    hit->f0 = p.x + psp_mul(dx, best);
+    hit->x = p.x + psp_mul(dx, best);
     const float y0 = from->y;
-    hit->f4 = y0 + psp_mul(best, to->y - y0);
+    hit->y = y0 + psp_mul(best, to->y - y0);
     hit->f34 = cell_index;
     const float z0 = from->z;
     const float z1 = to->z;
     hit->f30 = triangle;
-    hit->f8 = z0 + psp_mul(best, z1 - z0);
+    hit->z = z0 + psp_mul(best, z1 - z0);
     const Ptr<Object_08903B30_result> corner_a = vertex(triangle, 0u);
     const Ptr<Object_08903B30_result> corner_b = vertex(triangle, 1u);
     const Ptr<Object_08903B30_result> corner_c = vertex(triangle, 2u);
@@ -178,14 +178,14 @@ GT_FUNCTION(0x08903B30u, intersect_segment_with_cell_2, Word, (Game &game, Ptr<O
     hit->f18 = blend(0xFu, 0x7Fu, 0x3C010204u);
     const float inverse = 1.0f / std::sqrt((psp_mul(normal.x, normal.x) + psp_mul(normal.y, normal.y)) + psp_mul(normal.z, normal.z));
     const float nx = psp_mul(normal.x, inverse);
-    hit->f24 = psp_mul(normal.z, inverse);
-    hit->f1C = nx;
-    hit->f20 = psp_mul(normal.y, inverse);
+    hit->normal_z = psp_mul(normal.z, inverse);
+    hit->normal_x = nx;
+    hit->normal_y = psp_mul(normal.y, inverse);
     const Vec origin = at(address_of(corner_a->f0));
-    const float offset = (psp_mul(nx, origin.x) + psp_mul(hit->f20, origin.y)) +
-                         psp_mul(hit->f24, origin.z);
-    hit->f2C = best;
-    hit->f28 = -offset;
+    const float offset = (psp_mul(nx, origin.x) + psp_mul(hit->normal_y, origin.y)) +
+                         psp_mul(hit->normal_z, origin.z);
+    hit->hit_t = best;
+    hit->plane_offset = -offset;
     return 1u;
 }
 
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08905F54u, visit_all_inner_objects, Void, (Game &game, Ptr<Object_
         visit_inner_entries(game, object->fC, arg);
         visit_inner_entries(game, object->f10, arg);
         frame.close();
-        visit_inner_entries(game, object->f14, arg);
+        visit_inner_entries(game, object->child_records, arg);
     }
 }
 

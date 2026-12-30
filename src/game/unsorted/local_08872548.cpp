@@ -44,7 +44,7 @@ GT_FUNCTION(0x08872548u, copy_state_from_source, Word, (Game &game, Ptr<Object_0
     object->f6C = scalar;
     // A callee that leaves f0 alone hands this value back.
     float_before(game, scalar);
-    const Ptr<Object_08872548_table> table = source->f0;
+    const Ptr<Object_08872548_table> table = source->method_table;
     low_word_before(game, table);
     const u32 method = table->f18;
     high_word_before(game, method);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08872548u, copy_state_from_source, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08AC6704u, reset_player_state, Word, (Game &game, Ptr<Object_08AC6704> object)) {
     GT_FRAME(0x10u);
     LightMutex_create(game, address_of(object->f8));
-    RecursiveLock_reset(game, address_of(object->f8.f28));
+    RecursiveLock_reset(game, address_of(object->f8.channel));
     Class_08CD6690_construct_2(game, address_of(object->f460));
     object->f25B1 = 0u;
     object->f25B2 = 0u;
@@ -92,13 +92,13 @@ GT_FUNCTION(0x08AD47E4u, compute_rms_and_peak_flags, DoubleWord, (Game &game, Pt
     vfpu::vector_init(game.ctx, 0x01u, 4u, false);
     vfpu::min_max(game.ctx, 0x00u, 0x00u, 0x40u, 2u, true);
     vfpu::store_scalar(game.rt, game.ctx, 0x00u, accumulator + 0x88u);
-    const bool first_over = limit < accumulator->f88;
+    const bool first_over = limit < accumulator->first_peak;
     vfpu::store_scalar(game.rt, game.ctx, 0x20u, accumulator + 0x8Cu);
     const u32 first_flag = first_over ? 1u : 0u;
-    const bool second_over = limit < accumulator->f8C;
+    const bool second_over = limit < accumulator->second_peak;
     accumulator->f98 = first_flag;
     const u32 second_flag = second_over ? 1u : 0u;
-    const s32 count = signed_of(accumulator->f30);
+    const s32 count = signed_of(accumulator->sample_count);
     vfpu::load_quad(game.rt, game.ctx, 0x00u, accumulator + 0x20u);
     accumulator->f99 = second_flag;
     vfpu::binary(game.ctx, vfpu::Binary::Add, 0x00u, 0x00u, 0x40u, 2u);
@@ -107,14 +107,14 @@ GT_FUNCTION(0x08AD47E4u, compute_rms_and_peak_flags, DoubleWord, (Game &game, Pt
     vfpu::store_quad(game.rt, game.ctx, 0x01u, accumulator + 0x20u);
     // The two sums pass through the result slots, which the values below overwrite.
     vfpu::store_scalar(game.rt, game.ctx, 0x20u, accumulator + 0x94u);
-    const float second_sum = accumulator->f94;
-    accumulator->f30 = 0u;
+    const float second_sum = accumulator->second_sum;
+    accumulator->sample_count = 0u;
     vfpu::store_scalar(game.rt, game.ctx, 0x00u, accumulator + 0x90u);
-    const u32 first_sum = bits(accumulator->f90);
+    const u32 first_sum = bits(accumulator->first_sum);
     const float second = std::sqrt(psp_mul(inverse, second_sum));
     const float first = std::sqrt(psp_mul(inverse, float_of(first_sum)));
-    accumulator->f94 = second;
-    accumulator->f90 = first;
+    accumulator->second_sum = second;
+    accumulator->first_sum = first;
     return pair(first_sum, second_flag);
 }
 

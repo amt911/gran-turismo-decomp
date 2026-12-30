@@ -51,19 +51,19 @@ using namespace st_0886F2DC;
 GT_FUNCTION(0x0887104Cu, Class_08CBF948_destroy, Word, (Game &game, Ptr<Object_08870210> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    self->f0 = methods_08CBF948;
-    const Ptr<Object_08870218_child> child = self->fC->f80;
+    self->method_table = methods_08CBF948;
+    const Ptr<Object_08870218_child> child = self->owner->child;
     if (child != 0u) {
         call_virtual(game, child, 0x2Cu, {child});
-        self->fC->f80 = 0u;
+        self->owner->child = 0u;
     }
     const Ptr<u32> object = self->f10;
     if (object != 0u) {
-        call_virtual(game, object, 0u, {object, self->fC});
-        self->fC = 0u;
+        call_virtual(game, object, 0u, {object, self->owner});
+        self->owner = 0u;
         self->f10 = 0u;
     }
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08877354u, set_child_field_of_view_command, Void, (Game &game, Ptr
     const Ptr<u8> key = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&local_4));
     const u64 pair = func_08B77BF4(game, key);
     const float value = double_to_float(game, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
-    if (signed_of(local_4.f8) > 0) {
+    if (signed_of(local_4.count) > 0) {
         const Ptr<Object_08877354_found> found = find_named_child_two(game, factory, text_08CA0074);
         if (found != 0u) func_08AF4458(game, address_of(found->fC), value);
     }

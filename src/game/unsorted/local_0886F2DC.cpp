@@ -57,15 +57,15 @@ GT_FUNCTION(0x0886F2DCu, Class_08CBF7D8_load_fser_text_for_object, Void, (Game &
             lookup_variable_stride_entry(game, address_of(slot8), key, 2u);
             slot16.f0 = slot8;
             func_08AC26DC(game);
-            const Ptr<Object_0886AF24> field = object->f1C;
+            const Ptr<Object_0886AF24> field = object->message_handler;
             const u32 size = func_08AC2900(game, pointer_cast<Object_08AC2900>(&slot16));
             build_source_text_string(game, &slot20, field, size);
-            const u32 record = slot20.f0;
+            const u32 record = slot20.text;
             lookup_variable_stride_entry(game, address_of(slot4), key, 1u);
             const u32 value = func_08AC28B8(game, &slot4);
             set_child_five_pair(game, object, record, value);
             func_08AC26DC(game);
-            release_text_514(game, slot20.f0);
+            release_text_514(game, slot20.text);
         }
     }
     func_08AC26DC(game);
@@ -86,8 +86,8 @@ GT_FUNCTION(0x08891F04u, start_replay_recording, Void, (Game &game, Ptr<Object_0
     const u32 count = collect_answered_slot_objects(game, self->f94, 0u, 0u);
     visible.set(5u, self + 8u);
     visible.set(6u, count);
-    func_0888F53C(game, address_of(self->f8), self->f0, self->f4);
-    const Ptr<Object_0888F53C> stream = address_of(self->f8);
+    func_0888F53C(game, address_of(self->replay_buffer), self->f0, self->f4);
+    const Ptr<Object_0888F53C> stream = address_of(self->replay_buffer);
     const u32 last = self->f10 != 0u ? 0u : 0xFFFFFFFFu;
     write_replay_data_without_flag(game, stream, self->f8C, self->f90, self->f94, self->f98, self->f9C, count, last);
     {
@@ -109,8 +109,8 @@ GT_FUNCTION(0x08891F04u, start_replay_recording, Void, (Game &game, Ptr<Object_0
         }
         const Ptr<Object_08865F04_2> object = self->f94;
         call_virtual(game, object, 0x1Cu, {object});
-        self->fA0 = 1u;
-        func_088910B8(game, address_of(self->f14));
+        self->is_recording = 1u;
+        func_088910B8(game, address_of(self->replay_stream));
     }
 }
 

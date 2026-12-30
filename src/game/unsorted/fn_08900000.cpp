@@ -66,7 +66,7 @@ GT_FUNCTION(0x089000CCu, cache_queried_value, Word, (Game &game, Ptr<Object_0890
     GT_FRAME(0x10u);
     {
         const Ptr<Object_089000CC> self = value;
-        self->f4B8 = (result = func_08963D70(game));
+        self->cached_value = (result = func_08963D70(game));
     }
     return result;
 }
@@ -78,7 +78,7 @@ GT_FUNCTION(0x089000FCu, func_089000FC, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08900104u, func_08900104, Word, (Game &game, Ptr<Object_089000CC> self)) {
-    return self->f4B8;
+    return self->cached_value;
 }
 
 // func_08900148(this): +0x41C = -1.0.
@@ -104,24 +104,24 @@ GT_FUNCTION(0x08900158u, Class_08CC5408_evaluate_control_point, Void, (Game &gam
     local_C.x = weight(1056u, u, v);
     local_C.y = weight(1040u, u, v);
     local_C.z = weight(1048u, u, v);
-    (void)func_089000C4(game, address_of(self->fC), x, &local_C);
-    const float low = self->fC.f400;
-    const float blend = low + hot::psp_mul(control->f8, self->fC.f3FC - low);
+    (void)func_089000C4(game, address_of(self->fog_control), x, &local_C);
+    const float low = self->fog_control.f400;
+    const float blend = low + hot::psp_mul(control->f8, self->fog_control.f3FC - low);
     const float alpha = hot::psp_mul(blend, control->f4);
     const Ptr<Object_08900158_out> out = control->fC;
     if (out == 0u) return;
-    for (u32 i = 0u; i < 3u; ++i) out->f0[i] = self->fC.f424[i];
-    out->fC = hot::psp_mul(alpha, self->fC.f430);
-    out->f14 = bits(self->fC.f434);
+    for (u32 i = 0u; i < 3u; ++i) out->f0[i] = self->fog_control.f424[i];
+    out->fC = hot::psp_mul(alpha, self->fog_control.f430);
+    out->f14 = bits(self->fog_control.f434);
     const float last = weight(1064u, control->f4, control->f8);
-    const float level = self->fC.f10;
+    const float level = self->fog_control.f10;
     local_8 = 1.0f;
     local_4 = 0.0f;
     local_0 = level;
     float clamped = 0.0f < level ? level : 0.0f;
     if (!(clamped < 1.0f)) clamped = 1.0f;
     out->f10 = hot::psp_mul(last, clamped);
-    for (u32 i = 0u; i < 4u; ++i) out->f18[i] = self->fC.f3EC[i];
+    for (u32 i = 0u; i < 4u; ++i) out->f18[i] = self->fog_control.f3EC[i];
 }
 
 // Class_08CC5408_update_and_apply_fog(this, x): func_089000BC(this + 0xC, x); when func_08AF293C(x) has bits 17/18, set_adjusted_fog_range
@@ -131,14 +131,14 @@ GT_FUNCTION(0x089002E8u, Class_08CC5408_update_and_apply_fog, Word, (Game &game,
     u32 answer = 0u;
     {
         GT_FRAME(0x10u);
-        (void)func_089000BC(game, address_of(self->fC), x);
+        (void)func_089000BC(game, address_of(self->fog_control), x);
         answer = func_08AF293C(game, x) & 0x60000u; result = answer;
     }
     if (answer == 0u) return result;
-    const float fog_start = self->fC.f49C;
-    const float fog_end = self->fC.f4A0;
-    const float fog_fraction = self->fC.f4A4;
-    return set_adjusted_fog_range(game, self->f4B4, fog_start, fog_end, fog_fraction);
+    const float fog_start = self->fog_control.f49C;
+    const float fog_end = self->fog_control.f4A0;
+    const float fog_fraction = self->fog_control.f4A4;
+    return set_adjusted_fog_range(game, self->fog_mode, fog_start, fog_end, fog_fraction);
 }
 
 // 0x08900350 (a0 = object): a negative +0x41C takes the pair at +0x414 / +0x418, a 1.0f at +4 becomes 0x3FA66666 and
@@ -199,35 +199,35 @@ GT_FUNCTION(0x089006DCu, func_089006DC, Word, (Game &game, Ptr<Object_089000CC> 
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
 
-    object->f0 = methods_08CC5408;
-    object->f4 = methods_08CC5438;
-    object->f8 = methods_08CC5454;
+    object->method_table = methods_08CC5408;
+    object->second_method_table = methods_08CC5438;
+    object->third_method_table = methods_08CC5454;
 
     func_08BA0210(game);
     func_08BA0140(game);
     func_08BA1C34(game);
     func_08BA2360(game);
-    object->fC.f4 = one;
+    object->fog_control.f4 = one;
     func_08BA22D4(game);
-    object->fC.f8 = nine_tenths;
+    object->fog_control.f8 = nine_tenths;
     func_08BA21E4(game);
-    object->fC.fC = thousand;
+    object->fog_control.fC = thousand;
     func_08BA20F4(game);
-    object->fC.f10 = one;
+    object->fog_control.f10 = one;
     func_08BA2004(game);
-    object->fC.f14 = 0u;
+    object->fog_control.f14 = 0u;
     func_08BA1F14(game);
-    object->fC.f18 = two_hundred;
+    object->fog_control.f18 = two_hundred;
     func_08BA1E24(game);
-    object->fC.f1C = 0u;
+    object->fog_control.f1C = 0u;
     func_08BA1BA8(game);
     func_08BA1704(game);
     func_08BA1678(game);
-    object->fC.f30 = hundred;
+    object->fog_control.f30 = hundred;
     func_08BA1588(game);
-    object->fC.f34 = thousand;
+    object->fog_control.f34 = thousand;
     func_08BA1498(game);
-    object->fC.f38 = 0u;
+    object->fog_control.f38 = 0u;
     func_08BA1AB8(game);
     construct_records_and_static_entry(game, object + 0x48u);
     func_08B9FE44(game);
@@ -253,16 +253,16 @@ GT_FUNCTION(0x089006DCu, func_089006DC, Word, (Game &game, Ptr<Object_089000CC> 
     init_32byte_static_object(game);
     init_36byte_static_object(game);
 
-    object->fC.f420 = tenth;
-    object->fC.f408 = tenth;
-    object->fC.f410 = tenth;
-    object->fC.f418 = tenth;
-    object->fC.f41C = half;
-    object->fC.f3FC = one;
-    object->fC.f400 = half;
-    object->fC.f404 = half;
-    object->fC.f40C = half;
-    object->fC.f414 = half;
+    object->fog_control.f420 = tenth;
+    object->fog_control.f408 = tenth;
+    object->fog_control.f410 = tenth;
+    object->fog_control.f418 = tenth;
+    object->fog_control.f41C = half;
+    object->fog_control.f3FC = one;
+    object->fog_control.f400 = half;
+    object->fog_control.f404 = half;
+    object->fog_control.f40C = half;
+    object->fog_control.f414 = half;
     init_1020_byte_static_object(game);
 
     init_static_sized_once(game);
@@ -272,7 +272,7 @@ GT_FUNCTION(0x089006DCu, func_089006DC, Word, (Game &game, Ptr<Object_089000CC> 
     vector->fC = one;
     vector->f4 = 0u;
     vector->f8 = 0u;
-    object->fC.f434 = one;
+    object->fog_control.f434 = one;
     init_1060_byte_static_object(game);
 
     init_default_color_values(game);
@@ -291,13 +291,13 @@ GT_FUNCTION(0x089006DCu, func_089006DC, Word, (Game &game, Ptr<Object_089000CC> 
     init_1176_byte_static_object(game);
 
     init_static_plain_once(game);
-    object->fC.f49C = hundred;
+    object->fog_control.f49C = hundred;
     init_static_object_four(game);
-    object->fC.f4A0 = thousand;
+    object->fog_control.f4A0 = thousand;
     init_static_object_eight(game);
-    object->fC.f4A4 = 0.0f;
+    object->fog_control.f4A4 = 0.0f;
     init_static_object_once(game);
-    object->f4B4 = 0u;
+    object->fog_mode = 0u;
     init_1180_byte_static_object(game);
     frame.close();
     return cache_queried_value(game, object);
@@ -313,35 +313,35 @@ GT_FUNCTION(0x08900A38u, func_08900A38, Void, (Game &game, Ptr<Object_089000CC> 
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
 
-    object->f0 = methods_08CC5408;
-    object->f4 = methods_08CC5438;
-    object->f8 = methods_08CC5454;
+    object->method_table = methods_08CC5408;
+    object->second_method_table = methods_08CC5438;
+    object->third_method_table = methods_08CC5454;
 
     func_08BA0210(game);
     func_08BA0140(game);
     func_08BA1C34(game);
     func_08BA2360(game);
-    object->fC.f4 = one;
+    object->fog_control.f4 = one;
     func_08BA22D4(game);
-    object->fC.f8 = std::bit_cast<float>(0x3F666666u);  // 0.9
+    object->fog_control.f8 = std::bit_cast<float>(0x3F666666u);  // 0.9
     func_08BA21E4(game);
-    object->fC.fC = thousand;
+    object->fog_control.fC = thousand;
     func_08BA20F4(game);
-    object->fC.f10 = one;
+    object->fog_control.f10 = one;
     func_08BA2004(game);
-    object->fC.f14 = 0u;
+    object->fog_control.f14 = 0u;
     func_08BA1F14(game);
-    object->fC.f18 = 200.0f;
+    object->fog_control.f18 = 200.0f;
     func_08BA1E24(game);
-    object->fC.f1C = 0u;
+    object->fog_control.f1C = 0u;
     func_08BA1BA8(game);
     func_08BA1704(game);
     func_08BA1678(game);
-    object->fC.f30 = hundred;
+    object->fog_control.f30 = hundred;
     func_08BA1588(game);
-    object->fC.f34 = thousand;
+    object->fog_control.f34 = thousand;
     func_08BA1498(game);
-    object->fC.f38 = 0u;
+    object->fog_control.f38 = 0u;
     func_08BA1AB8(game);
     construct_records_and_static_entry(game, object + 0x48u);
     func_08B9FE44(game);
@@ -365,16 +365,16 @@ GT_FUNCTION(0x08900A38u, func_08900A38, Void, (Game &game, Ptr<Object_089000CC> 
     init_32byte_static_object(game);
     init_36byte_static_object(game);
     const float tenth = std::bit_cast<float>(0x3DCCCCCDu);  // 0.1
-    object->fC.f420 = tenth;
-    object->fC.f408 = tenth;
-    object->fC.f410 = tenth;
-    object->fC.f418 = tenth;
-    object->fC.f41C = half;
-    object->fC.f3FC = one;
-    object->fC.f400 = half;
-    object->fC.f404 = half;
-    object->fC.f40C = half;
-    object->fC.f414 = half;
+    object->fog_control.f420 = tenth;
+    object->fog_control.f408 = tenth;
+    object->fog_control.f410 = tenth;
+    object->fog_control.f418 = tenth;
+    object->fog_control.f41C = half;
+    object->fog_control.f3FC = one;
+    object->fog_control.f400 = half;
+    object->fog_control.f404 = half;
+    object->fog_control.f40C = half;
+    object->fog_control.f414 = half;
     init_1020_byte_static_object(game);
     init_static_sized_once(game);
     init_static_object_once_2(game);
@@ -383,7 +383,7 @@ GT_FUNCTION(0x08900A38u, func_08900A38, Void, (Game &game, Ptr<Object_089000CC> 
     vector->f4 = 0u;
     vector->f8 = 0u;
     vector->fC = one;
-    object->fC.f434 = one;
+    object->fog_control.f434 = one;
     init_1060_byte_static_object(game);
     init_default_color_values(game);
     init_1080_byte_static_object(game);
@@ -400,13 +400,13 @@ GT_FUNCTION(0x08900A38u, func_08900A38, Void, (Game &game, Ptr<Object_089000CC> 
     func_08BBA1DC(game);
     init_1176_byte_static_object(game);
     init_static_plain_once(game);
-    object->fC.f49C = hundred;
+    object->fog_control.f49C = hundred;
     init_static_object_four(game);
-    object->fC.f4A0 = thousand;
+    object->fog_control.f4A0 = thousand;
     init_static_object_eight(game);
-    object->fC.f4A4 = 0.0f;
+    object->fog_control.f4A4 = 0.0f;
     init_static_object_once(game);
-    object->f4B4 = 0u;
+    object->fog_mode = 0u;
     init_1180_byte_static_object(game);
     frame.close();
     cache_queried_value(game, object);
@@ -425,8 +425,8 @@ GT_FUNCTION(0x08900D94u, get_record_entry_range, Void, (Game &game, Ptr<Object_0
 // below the count at self + 0x44.
 GT_FUNCTION(0x08900DE8u, get_second_pair_row_word, Word, (Game &game, Ptr<Object_08900DE8> self, s32 index)) {
     u32 element = 0u;
-    if (index < static_cast<s32>(self->f44))
-        element = self->f48[index].f0;
+    if (index < static_cast<s32>(self->count))
+        element = self->entries[index].f0;
     return element;
 }
 
@@ -472,7 +472,7 @@ GT_FUNCTION(0x08900F7Cu, func_08900F7C, Void, (Game &game, Ptr<Object_08900F7C> 
 GT_FUNCTION(0x0890265Cu, get_distance_along_track, Float, (Game &game, Ptr<Object_08900DE8> self, Ptr<Vector3> key, Ptr<Object_0890265C_2> cursor)) {
     GT_FRAME(0x80u);
     GT_LOCAL(Object_088D2D10_1, local_0, 0u);
-    const s32 requested = signed_of(cursor->f4);
+    const s32 requested = signed_of(cursor->requested);
     u32 index = static_cast<u32>(requested);
     if (requested <= 0) {
         local_0.f34 = 0xFFFFFFFFu;
@@ -481,13 +481,13 @@ GT_FUNCTION(0x0890265Cu, get_distance_along_track, Float, (Game &game, Ptr<Objec
             return 0.0f;
         }
         index = local_0.f34;  // the index the search found
-        cursor->f4 = index;
+        cursor->requested = index;
         cursor->f0 = local_0.f30;
     }
     u32 start;
     u32 stop;
-    if (self->f8C != 0u && self->f90 != 0u) {
-        const Ptr<Object_0890265C_record> record = (index << 4) - (index << 2) + self->f90;  // 12-byte records
+    if (self->first_list != 0u && self->grid != 0u) {
+        const Ptr<Object_0890265C_record> record = (index << 4) - (index << 2) + self->grid;  // 12-byte records
         // lh v1, 8; lh a1, 0xA; then start = a1 and stop = a1 + v1.
         start = static_cast<u32>(record->fA);
         stop = static_cast<u32>(record->f8) + start;
@@ -503,24 +503,24 @@ GT_FUNCTION(0x0890265Cu, get_distance_along_track, Float, (Game &game, Ptr<Objec
         u32 position = start << 1;
         for (u32 done = 0u; done != count; ++done) {
             const u32 first = static_cast<u32>(
-                static_cast<s32>(static_cast<s16>(u16_at(game, self->f60 + position))));
-            const Ptr<Object_08902C00_3> records = pointer_cast<Object_08902C00_3>(self->f58);
+                static_cast<s32>(static_cast<s16>(u16_at(game, self->position_data + position))));
+            const Ptr<Object_08902C00_3> records = pointer_cast<Object_08902C00_3>(self->table);
             const u32 next_index = first + 1u;
-            const u32 next_offset = next_index != self->f54 ? next_index * 40u : 0u;
+            const u32 next_offset = next_index != self->row_count ? next_index * 40u : 0u;
             const Ptr<Object_08902C00_3> current = records + first * 40u;
             const Ptr<Object_0890265C_following> following = records + next_offset;
-            bool found = locate_point_in_quad(game, pointer_cast<Vector3>(&local_0), pointer_cast<Object_08905000_2>(key), address_of(current->f0), address_of(following->f0), current + 0xCu, following + 0xCu) != 0u;
+            bool found = locate_point_in_quad(game, pointer_cast<Vector3>(&local_0), pointer_cast<Object_08905000_2>(key), address_of(current->first_point), address_of(following->f0), current + 0xCu, following + 0xCu) != 0u;
             if (!found) {
-                found = locate_point_in_quad(game, pointer_cast<Vector3>(&local_0), pointer_cast<Object_08905000_2>(key), address_of(current->fC), address_of(following->fC), address_of(current->f18), address_of(following->f18)) != 0u;
+                found = locate_point_in_quad(game, pointer_cast<Vector3>(&local_0), pointer_cast<Object_08905000_2>(key), address_of(current->second_point), address_of(following->fC), address_of(current->third_point), address_of(following->f18)) != 0u;
             }
             if (found) {
-                const float magnitude = std::fabs(local_0.f8);
+                const float magnitude = std::fabs(local_0.z);
                 if (magnitude < best_magnitude) {
-                    float low = current->f24;
+                    float low = current->angle;
                     float high = following->f24;
-                    const float wrap = self->f14;
+                    const float wrap = self->wrap_period;
                     if (high < low) high += wrap;
-                    best = low + (high - low) * local_0.f0;
+                    best = low + (high - low) * local_0.x;
                     best_magnitude = magnitude;
                     if (wrap < best) best -= wrap;
                 }
@@ -544,25 +544,25 @@ GT_FUNCTION(0x08902884u, get_point_beside_track, Void, (Game &game, Ptr<Vector3>
     const float ratio_base = wrap_by_period(game, object, source->f4);
     const u32 slot = find_key_index_before(game, object, ratio_base);
 
-    const u32 count = object->f54;
-    const Ptr<Object_08902C00_3> elements = pointer_cast<Object_08902C00_3>(object->f58);
+    const u32 count = object->row_count;
+    const Ptr<Object_08902C00_3> elements = pointer_cast<Object_08902C00_3>(object->table);
     const Ptr<Object_08902C00_3> current = elements + slot * 40u;
     const Ptr<Object_08902C00_3> next = (slot + 1u == count) ? elements : Ptr<Object_08902C00_3>(elements + (slot + 1u) * 40u);
 
-    const float angle = current->f24;
+    const float angle = current->angle;
     const float first = subtract_and_wrap(game, object, 0u, ratio_base, angle);
-    const float second = subtract_and_wrap(game, object, 0u, next->f24, angle);
+    const float second = subtract_and_wrap(game, object, 0u, next->angle, angle);
     const float ratio = first / second;
 
     // The current and the next point's vectors; the next one is also kept at sp + 0x6C for the last add.
     const u32 vec_current = frame.at(0x78u);
-    put_float(game, vec_current, current->fC.f0);
-    put_float(game, vec_current + 4u, current->fC.f4);
-    put_float(game, vec_current + 8u, current->fC.f8);
+    put_float(game, vec_current, current->second_point.f0);
+    put_float(game, vec_current + 4u, current->second_point.f4);
+    put_float(game, vec_current + 8u, current->second_point.f8);
     const u32 vec_next = frame.at(0x60u);
-    put_float(game, vec_next, next->fC.f0);
-    put_float(game, vec_next + 4u, next->fC.f4);
-    put_float(game, vec_next + 8u, next->fC.f8);
+    put_float(game, vec_next, next->second_point.f0);
+    put_float(game, vec_next + 4u, next->second_point.f4);
+    put_float(game, vec_next + 8u, next->second_point.f8);
     subtract_vector3(game, vec_next, vec_next, vec_current);
 
     // The difference goes to sp + 0x48 and to sp + 0x6C, is scaled by the ratio and offset by the current point.
@@ -631,7 +631,7 @@ GT_FUNCTION(0x08902884u, get_point_beside_track, Void, (Game &game, Ptr<Vector3>
     local_90.f30 = 0u;
     local_90.f34 = 0xFFFFFFFFu;
     if (cast_down_from_position(game, object, &local_90, out) != 0u)
-        out->y = local_90.f4;
+        out->y = local_90.y;
 }
 
 // With a position at or below zero, or above self's word +0x14, copies other's 12 bytes to frame +0x14, raises its +4
@@ -648,28 +648,28 @@ GT_FUNCTION(0x08902F00u, locate_point_on_track, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(Vector3, local_14, 0x14u);
     GT_LOCAL(Object_088D2D10_1, local_20, 0x20u);
     float used = position;
-    if (position <= 0.0f || self->f14 < position) {
+    if (position <= 0.0f || self->wrap_period < position) {
         gt_libc_memmove(game, pointer_cast<u8>(&local_14), pointer_cast<u8>(other), 0xCu);
         local_14.y = local_14.y + 0.5f;
         local_20.f30 = 0u;
         local_20.f34 = 0xFFFFFFFFu;
         cast_down_from_position(game, self, &local_20, &local_14);
         local_4.f0 = local_20.f30;
-        local_4.f4 = local_20.f34;
+        local_4.requested = local_20.f34;
         const float value = get_distance_along_track(game, self, &local_14, &local_4);
         local_C.f0 = value;
         if (value < 0.0f) {
             out->f0 = 0.0f;
-            out->f4 = -1.0f;
+            out->track_position = -1.0f;
             return;
         }
         local_0 = 0.0f;
         used = 0.0f < value ? local_C.f0 : local_0;
     }
     const u32 first = find_key_index_before(game, self, used);
-    s32 count = static_cast<s32>(self->f54);
+    s32 count = static_cast<s32>(self->row_count);
     if (count <= 0) {
-        out->f4 = -1.0f;
+        out->track_position = -1.0f;
         out->f0 = 0.0f;
         return;
     }
@@ -680,23 +680,23 @@ GT_FUNCTION(0x08902F00u, locate_point_on_track, Void, (Game &game, Ptr<Object_08
         cursor = (index & 1u) != 0u ? sum : cursor - index;
         const u32 adjusted = static_cast<s32>(cursor) < 0 ? cursor + static_cast<u32>(count) : cursor;
         const u32 slot = static_cast<u32>(static_cast<s32>(adjusted) % count);
-        const Ptr<Object_08902C00_3> table = pointer_cast<Object_08902C00_3>(self->f58);
+        const Ptr<Object_08902C00_3> table = pointer_cast<Object_08902C00_3>(self->table);
         const Ptr<Object_08902C00_3> record = table + slot * 0x28u;
         const s32 following = static_cast<s32>(slot) + 1;
         const Ptr<Object_08902C00_3> next = count == following ? table : Ptr<Object_08902C00_3>(table + static_cast<u32>(following) * 0x28u);
         locate_point_between_rows(game, &local_C, self, address_of(other->f0), record, next);
         const float value = local_C.f4;
         if (0.0f <= value) {
-            out->f4 = value;
+            out->track_position = value;
             out->f0 = local_C.f0;
             return;
         }
         ++index;
-        count = static_cast<s32>(self->f54);
+        count = static_cast<s32>(self->row_count);
         if (!(static_cast<s32>(index) < count)) break;
         sum = cursor + index;
     }
-    out->f4 = -1.0f;
+    out->track_position = -1.0f;
     out->f0 = 0.0f;
 }
 
@@ -705,8 +705,8 @@ GT_FUNCTION(0x08902F00u, locate_point_on_track, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08903350u, get_first_pair_row_word, Word, (Game &game, Ptr<Object_08903350> self, u32 index)) {
     const auto i = static_cast<s32>(index);
     u32 value = 0u;
-    if (i < static_cast<s32>(self->f38))
-        value = self->f58[index].f0;
+    if (i < static_cast<s32>(self->row_count))
+        value = self->rows[index].f0;
     return value;
 }
 
@@ -732,19 +732,19 @@ GT_FUNCTION(0x089033D8u, find_first_row_above_2, Word, (Game &game, Ptr<Object_0
 // find_key_index_before_2(this, t) -> the index of the last of the +0x3C 40-byte keys (at +0x60, time +0x24) at or
 // before t, all times taken relative to the first and wrapped by the period +0x14; 0 for fewer than two.
 GT_FUNCTION(0x0890345Cu, find_key_index_before_2, Word, (Game &game, Ptr<Object_08903350> self, float time)) {
-    const Ptr<Object_08905000_3> keys = self->f60;
-    const float first = keys->f24;
+    const Ptr<Object_08905000_3> keys = self->points;
+    const float first = keys->track_position;
     float t = time - first;
-    if (t < 0.0f) t = t + self->f14;
-    const auto count = static_cast<s32>(self->f3C);
+    if (t < 0.0f) t = t + self->period;
+    const auto count = static_cast<s32>(self->record_count);
     if (count < 2) {
         return 0u;
     }
     s32 low = 1, high = count;
     do {
         const s32 mid = (low + high) / 2;
-        float key = keys[mid].f24 - first;
-        if (key < 0.0f) key = key + self->f14;
+        float key = keys[mid].track_position - first;
+        if (key < 0.0f) key = key + self->period;
         if (key < t) low = mid + 1;
         else high = mid;
     } while (low < high);
@@ -754,7 +754,7 @@ GT_FUNCTION(0x0890345Cu, find_key_index_before_2, Word, (Game &game, Ptr<Object_
 // wrap_by_period_2(this, x) -> x wrapped by the period (the float at this + 20): x - period * trunc(x / period) when x is above the period,
 // x - period * trunc(x / period - 1) when x is negative, else x.
 GT_FUNCTION(0x08903504u, wrap_by_period_2, Float, (Game &game, Ptr<Object_08903350> self, float x)) {
-    const float period = self->f14;
+    const float period = self->period;
     if (period < x) {
         const float quotient = x / period;
         const auto whole = static_cast<float>(static_cast<s32>(truncated_word(quotient)));
@@ -772,7 +772,7 @@ GT_FUNCTION(0x08903504u, wrap_by_period_2, Float, (Game &game, Ptr<Object_089033
 GT_FUNCTION(0x08903568u, get_wrapped_difference, Float, (Game &game, Ptr<Object_08903350> holder, u32 raw, float a, float b)) {
     float delta = a - b;
     if ((raw & 0xFFu) == 0u) {
-        const float period = holder->f14;
+        const float period = holder->period;
         const float half = period * 0.5f;
         if (half < delta) {
             delta = delta - period;
@@ -817,7 +817,7 @@ GT_FUNCTION(0x089036ACu, get_turn_orientation, Word, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x0890379Cu, visit_cell_segments_in_area, Void,
             (Game &game, Ptr<Object_08903350> self, Ptr<Object_088FACE8_1> cell, u32 visit, Ptr<Object_088AB42C> arg, float min_x, float min_z, float max_x, float max_z)) {
     if (static_cast<s32>(cell->f4) < 0) return;
-    const u32 run = self->f78[cell->f0].f8;
+    const u32 run = self->triangles[cell->f0].f8;
     const u32 start = run & 0x00FFFFFFu;
     const u32 end = start + (run >> 24);
     if (!(static_cast<s32>(start) < static_cast<s32>(end))) return;

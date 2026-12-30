@@ -26,9 +26,9 @@ u32 call_virtual_at(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 GT_FUNCTION(0x089FD794u, Class_08CCFD88_destroy_and_free, Void, (Game &game, Ptr<Object_089FD794> self)) {
     {
         GT_FRAME(0x20u);
-        self->f0 = methods_08CCFD88;
+        self->method_table = methods_08CCFD88;
         const u32 end = self + 8u;
-        Ptr<Object_089FD794_node> node = pointer_cast<Object_089FD794_node>(self->f4.fC);
+        Ptr<Object_089FD794_node> node = pointer_cast<Object_089FD794_node>(self->list.fC);
         if (node != end) {
             u32 extra = node->f14;
             for (;;) {
@@ -38,7 +38,7 @@ GT_FUNCTION(0x089FD794u, Class_08CCFD88_destroy_and_free, Void, (Game &game, Ptr
                 extra = node->f14;
             }
         }
-        destroy_list_holder_tree_nodes(game, address_of(self->f4), self->f4.f8);
+        destroy_list_holder_tree_nodes(game, address_of(self->list), self->list.f8);
     }
     operator_delete(game, self);
 }

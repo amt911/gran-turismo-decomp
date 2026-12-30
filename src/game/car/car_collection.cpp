@@ -82,7 +82,7 @@ GT_FUNCTION(0x0881AEA4u, CarCollection_has_favorite, Word, (Game &game, Ptr<Obje
 // insert_ridden_car_entry(this) -> insert_keyed_entry(this, this + 0x34).
 GT_FUNCTION(0x0881AC68u, insert_ridden_car_entry, Void, (Game &game, Ptr<Object_0881A774> self, u32, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x10u);
-    insert_keyed_entry(game, self, address_of(self->f34), second, third, fourth);
+    insert_keyed_entry(game, self, address_of(self->keyed_entries), second, third, fourth);
 }
 
 // insert_added_car_entry(this) -> insert_keyed_entry(this, this + 0x1C4).
@@ -113,8 +113,8 @@ GT_FUNCTION(0x0881D538u, MCarCollection_hasCar, Void, (Game &game, u32 result, u
     GT_LOCAL(Object_0881BF5C_4, index, 0xCu);
     GT_LOCAL(Object_0881BF5C_3, code, 0x10u);
     const u32 kind = parse_car_argument(game, core, argc, argv, &code, &index);
-    const u32 low = code.f0;
-    const u32 high = code.f4;
+    const u32 low = code.code_low;
+    const u32 high = code.code_high;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         return_bool(game, result, frame.at(0x4u), 0u);
         return;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x0881D538u, MCarCollection_hasCar, Void, (Game &game, u32 result, u
     if (kind == 1u) {
         has = static_cast<s32>(get_owned_car_count(game, core, 0u, low, high)) > 0 ? 1u : 0u;
     } else if (kind == 2u) {
-        has = static_cast<s32>(get_color_owned_count(game, core, 0u, low, high, index.f0)) > 0 ? 1u : 0u;
+        has = static_cast<s32>(get_color_owned_count(game, core, 0u, low, high, index.index)) > 0 ? 1u : 0u;
     }
     return_bool(game, result, frame.at(0x0u), has);
 }
@@ -136,14 +136,14 @@ GT_FUNCTION(0x0881E6C0u, MCarCollection_hasFavorite, Void, (Game &game, u32 resu
     const Ptr<Object_0881A880> core = collection_core(game, self, address_of(local_8));
     GT_LOCAL(Object_0881BF5C_4, index, 0xCu);
     GT_LOCAL(Object_0881BF5C_3, code, 0x10u);
-    const u32 kind = parse_car_argument(game, address_of(core->f0), argc, argv, &code, &index);
-    const u32 low = code.f0;
-    const u32 high = code.f4;
+    const u32 kind = parse_car_argument(game, address_of(core->row_count), argc, argv, &code, &index);
+    const u32 low = code.code_low;
+    const u32 high = code.code_high;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         return_bool(game, result, frame.at(0x4u), 0u);
         return;
     }
-    const u32 favorite = CarCollection_has_favorite(game, core, kind, low, high, index.f0);
+    const u32 favorite = CarCollection_has_favorite(game, core, kind, low, high, index.index);
     return_bool(game, result, frame.at(0x0u), favorite);
 }
 
@@ -172,15 +172,15 @@ GT_FUNCTION(0x0881D674u, MCarCollection_getCarCount, Void, (Game &game, u32 resu
     GT_LOCAL(Object_0881BF5C_4, index, 0xCu);
     GT_LOCAL(Object_0881BF5C_3, code, 0x10u);
     const u32 kind = parse_car_argument(game, core, argc, argv, &code, &index);
-    const u32 low = code.f0;
-    const u32 high = code.f4;
+    const u32 low = code.code_low;
+    const u32 high = code.code_high;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         return_integer(game, result, frame.at(0x4u), 0u);
         return;
     }
     u32 count = 0u;
     if (kind == 1u) count = get_owned_car_count(game, core, 0u, low, high);
-    else if (kind == 2u) count = get_color_owned_count(game, core, 0u, low, high, index.f0);
+    else if (kind == 2u) count = get_color_owned_count(game, core, 0u, low, high, index.index);
     return_integer(game, result, frame.at(0x0u), count);
 }
 

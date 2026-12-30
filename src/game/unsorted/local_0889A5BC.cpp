@@ -80,14 +80,14 @@ GT_FUNCTION(0x0889A5BCu, update_and_paint_entries, Void, (Game &game, Ptr<Object
     GT_FRAME(0xB0u);
     GT_LOCAL(u32[4], local_18, 0x18u);
     GT_LOCAL(Vector3, local_40, 0x40u);
-    const Ptr<Object_0889A5BC_list> list = address_of(self->f8E0);
-    self->fB04 = painter;
+    const Ptr<Object_0889A5BC_list> list = address_of(self->list);
+    self->painter = painter;
     (void)call_virtual(game, painter, 0x10u, {painter, frame.at(0x28u)});
     (void)call_virtual(game, painter, 0x14u, {painter, frame.at(0x4Cu)});
-    build_matrix4_from_quaternion_translation(game, frame.at(0x4Cu), address_of(self->f460), float_at(game, frame.at(0x28u)), float_at(game, frame.at(0x2Cu)), float_at(game, frame.at(0x30u)));
+    build_matrix4_from_quaternion_translation(game, frame.at(0x4Cu), address_of(self->transform), float_at(game, frame.at(0x28u)), float_at(game, frame.at(0x2Cu)), float_at(game, frame.at(0x30u)));
     self->fB08 = 0u;
     const u32 limit = call_virtual(game, painter, 0x100u, {painter}).v0;
-    const Ptr<Object_0889A5BC_nested> nested = self->f20;
+    const Ptr<Object_0889A5BC_nested> nested = self->nested_owner;
     if (nested != 0u) {
         const Ptr<Object_0889A5BC_inner> inner = nested->f8;
         if (inner != 0u) set_frame_if_changed(game, inner->f68, limit);
@@ -96,14 +96,14 @@ GT_FUNCTION(0x0889A5BCu, update_and_paint_entries, Void, (Game &game, Ptr<Object
     if (first_node != 0u) {
         if (signed_of(limit) < signed_of(get_larger_count(game, first_node))) {
             const Ptr<Object_08AF8590> inner = self->f28.f8[0u];
-            set_frame_if_changed(game, inner != 0u ? Ptr<Object_08AF7FF8_1>(inner->f68) : nullptr, limit);
+            set_frame_if_changed(game, inner != 0u ? Ptr<Object_08AF7FF8_1>(inner->target) : nullptr, limit);
         }
     }
-    const Ptr<Object_08AF8590> second_node = self->f60.f8[0u];
+    const Ptr<Object_08AF8590> second_node = self->second_node.f8[0u];
     if (second_node != 0u) {
         if (signed_of(limit) < signed_of(get_larger_count(game, second_node))) {
-            const Ptr<Object_08AF8590> inner = self->f60.f8[0u];
-            set_frame_if_changed(game, inner != 0u ? Ptr<Object_08AF7FF8_1>(inner->f68) : nullptr, limit);
+            const Ptr<Object_08AF8590> inner = self->second_node.f8[0u];
+            set_frame_if_changed(game, inner != 0u ? Ptr<Object_08AF7FF8_1>(inner->target) : nullptr, limit);
         }
     }
     const u32 entries = call_virtual(game, painter, 0xF4u, {painter}).v0;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x0889A5BCu, update_and_paint_entries, Void, (Game &game, Ptr<Object
         put(game, frame.at(0x14u), product_high);
         quaternion_product(game, destination, product_low, product_high);
     }
-    const Ptr<Object_0889A5BC_nested> world = self->f20;
+    const Ptr<Object_0889A5BC_nested> world = self->nested_owner;
     const Ptr<Object_08AF5D60_4> closed = list->f0;
     compose_tree_from_optional_vectors(game, world != 0u ? pointer_cast<Object_08AF5D60>(world->f8) : nullptr, closed, closed, 0u, 0u);
 }

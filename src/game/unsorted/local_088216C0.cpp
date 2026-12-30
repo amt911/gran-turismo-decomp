@@ -93,16 +93,16 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
         Ptr<Object_08B8A03C> results = local_10;
         if (results == 0u) gt_core_null_object_check(game);
         ++results;
-        const Ptr<Object_08B859C4_1> write = results->f4;
-        const u32 limit = results->f8;
+        const Ptr<Object_08B859C4_1> write = results->end;
+        const u32 limit = results->capacity;
         if (write == limit) {
             insert_into_holder_vector(game, results, write, &local_18);
         } else {
             if (write != 0u) {
                 Holder_copy_3(game, write, &local_18);
-                results->f4 = results->f4 + 4u;
+                results->end = results->end + 4u;
             } else {
-                results->f4 = 4u;
+                results->end = 4u;
             }
         }
         gt_core_holder_destroy(game, &local_18);

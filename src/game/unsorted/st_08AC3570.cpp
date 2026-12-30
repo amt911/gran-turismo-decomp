@@ -25,7 +25,7 @@ GT_FUNCTION(0x08AC37C8u, close_directory_locked, Void, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
-        if (owner->f1B4 != 0u) {
+        if (owner->is_open != 0u) {
             close_directory_handle(game, pointer_cast<Object_08AC2CDC>(owner));
             owner->f1B5 = 0u;
         }
@@ -39,11 +39,11 @@ GT_FUNCTION(0x08AC381Cu, refresh_open_directory, Void, (Game &game, Ptr<Object_0
     const u32 lock = self + 0x18Cu;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
-    if (self->f1B4 != 0u) {
+    if (self->is_open != 0u) {
         if (self->f1B5 != 0u) {
             close_directory_locked(game, self);
             open_directory_2(game, self, self + 0x1B6u);
-        } else if (signed_of(self->f0) < 0) {
+        } else if (signed_of(self->stream) < 0) {
             open_directory_2(game, self, self + 0x1B6u);
         }
     }
@@ -55,13 +55,13 @@ GT_FUNCTION(0x08AC381Cu, refresh_open_directory, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08AC3A98u, get_suffixed_entry_path, Word, (Game &game, Ptr<Object_08AC30B4> self, u32 output, s32 limit)) {
     const u32 lock = self + 0xB68u;
     GT_FRAME(0x120u);
-    if (signed_of(self->fC98) < 0) {
+    if (signed_of(self->entry_index) < 0) {
         if (pick_next_entry_index(game, self) == 0u) {
             return 0u;
         }
     }
     gt_libc_page_heap_heap_lock(game, lock);
-    if (get_entry_name(game, address_of(self->f9DC), self->fC98, frame.at(0u), 0x100u) == 0u) {
+    if (get_entry_name(game, address_of(self->directory), self->entry_index, frame.at(0u), 0x100u) == 0u) {
         gt_libc_page_heap_heap_unlock(game, lock);
         return 0u;
     }
@@ -98,9 +98,9 @@ GT_FUNCTION(0x08AC5014u, release_pending_thread, Void, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
-        if (self->f25AC == 0.0f) self->f25B2 = 0u;
-        pending = self->f25B8;
-        self->f25B8 = 0u;
+        if (self->fade_rate == 0.0f) self->f25B2 = 0u;
+        pending = self->pending_thread;
+        self->pending_thread = 0u;
         gt_libc_page_heap_heap_unlock(game, lock);
     }
     if (pending != 0u) destroy_and_delete_global_thread(game, pending);
@@ -127,21 +127,21 @@ GT_FUNCTION(0x08AC653Cu, tear_down_pooled_object, Void, (Game &game, Ptr<Object_
 // clears the pointer pair at +0 and +4.
 GT_FUNCTION(0x08AC6658u, initialize_player_state, Void, (Game &game, Ptr<Object_08AC4E60> self)) {
     GT_FRAME(0x10u);
-    LightMutex_create(game, address_of(self->f8));
-    RecursiveLock_reset(game, address_of(self->f8.f28));
+    LightMutex_create(game, address_of(self->lock));
+    RecursiveLock_reset(game, address_of(self->lock.channel));
     Class_08CD6690_construct_2(game, address_of(self->f460));
     self->f25B1 = 0u;
-    self->f25B2 = 0u;
+    self->thread_started = 0u;
     self->f25A4 = 1.0f;
     self->f25B3 = 0u;
     self->f259C = 1.0f;
     self->f2598 = 0.0f;
     self->f25A0 = 0u;
-    self->f25A8 = 0.0f;
+    self->fade_scale = 0.0f;
     self->f25AC = 0u;
     self->f25B0 = 0u;
     self->f25B4 = 0u;
-    self->f25B8 = 0u;
+    self->thread_handle = 0u;
     self->f25BC = 0u;
     Class_08CD6708_construct(game, address_of(self->f25C0), self + 0x6A00u, 2u);
     self->f25E0 = 0xFFFFFFFFu;
@@ -149,18 +149,18 @@ GT_FUNCTION(0x08AC6658u, initialize_player_state, Void, (Game &game, Ptr<Object_
     self->f25E4 = 0u;
     gt_libc_memset(game, self + 0x5Cu, 0u, 0x400u);
     self->f4 = 0u;
-    self->f0 = 0u;
+    self->owner = 0u;
 }
 
 // Under the lock at self+8: sets the byte at +0x25B2, builds the frame block (0x2000, self, 0x08AC6414, 0) through
 // 0x08B2E314(1, 0), feeds 0x08B2E134's answer into 0x08B1B92C(block+8, block, answer, 0) and stores the word at
 // +0x25B8; unlocks.
 GT_FUNCTION(0x08AC67B0u, start_thread_3, Void, (Game &game, Ptr<Object_08AC4E60> self)) {
-    const Ptr<Object_08ACD7F4_1> lock = address_of(self->f8);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->lock);
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     gt_libc_page_heap_heap_lock(game, lock);
-    self->f25B2 = 1u;
+    self->thread_started = 1u;
     local_0[1] = 0x2000u;
     put(game, frame.at(0xCu), self);
     put(game, frame.at(8u), 0x08AC6414u);
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08AC67B0u, start_thread_3, Void, (Game &game, Ptr<Object_08AC4E60>
     const u32 created = get_ranged_priority(game, 1u, 0u);
     const u32 inner = func_08B2E134(game, created);
     const u32 handle = create_tagged_thread_record(game, frame.at(8u), address_of(local_0[0]), inner, 0u);
-    self->f25B8 = handle;
+    self->thread_handle = handle;
     gt_libc_page_heap_heap_unlock(game, lock);
 }
 
@@ -176,10 +176,10 @@ GT_FUNCTION(0x08AC67B0u, start_thread_3, Void, (Game &game, Ptr<Object_08AC4E60>
 // handle and unlocks. Returns 1 either way.
 GT_FUNCTION(0x08AC7140u, release_atrac_id, Void, (Game &game, Ptr<Object_08AC6FE0> object)) {
     GT_FRAME(0x10u);
-    if (signed_of(object->f2C) >= 0) {
+    if (signed_of(object->stream_handle) >= 0) {
         gt_libc_page_heap_heap_lock(game, object);
-        const u32 handle = object->f2C;
-        object->f2C = 0xFFFFFFFFu;
+        const u32 handle = object->stream_handle;
+        object->stream_handle = 0xFFFFFFFFu;
         platform::atrac_release_atrac_id(game, handle);
         gt_libc_page_heap_heap_unlock(game, object);
     }

@@ -35,8 +35,8 @@ GT_FUNCTION(0x08C3DB24u, Class_08CD6CF0_destroy_and_delete_object, Void, (Game &
 
 // Fills count 8-byte pairs at destination with the pair pointed to by source; returns destination.
 GT_FUNCTION(0x08C3E19Cu, fill_pairs, Void, (Game &game, Ptr<Object_08C3E19C> destination, u32 count, Ptr<Object_08C3E19C_2> source)) {
-    const u32 low = source->f0;
-    const u32 high = source->f4;
+    const u32 low = source->low;
+    const u32 high = source->high;
     if (count == 0u) return;
     Ptr<Object_08C3E19C> cursor = destination;
     for (u32 index = 0u; index != count; ++index) {
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08C4C9DCu, Class_08CD7EB0_construct, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         Class_08CDA6F0_construct_3(game, pointer_cast<Object_08AD68C8>(self), second_argument, third_argument, fourth_argument);
-        self->f0 = methods_08CD7EB0;
+        self->method_table = methods_08CD7EB0;
     }
     Class_08CD7EB0_build_free_list(game, self);
 }

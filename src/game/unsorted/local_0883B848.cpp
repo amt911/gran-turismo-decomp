@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A56784u, get_element, Void, (Game &game, Ptr<Object_08A54104_1> 
 // with func_08A5BB5C and returns its result.
 GT_FUNCTION(0x08A9DEE4u, Class_08CD48C0_destroy, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CD48C0;
+    self->method_table = methods_08CD48C0;
     get_or_forget_instance(game, 1u);
     gt_core_holder_destroy(game, self + 0x78u);
     gt_core_holder_destroy(game, self + 0x74u);
@@ -84,11 +84,11 @@ GT_FUNCTION(0x08A9DEE4u, Class_08CD48C0_destroy, Word, (Game &game, Ptr<Object_0
     gt_core_holder_destroy(game, self + 0x40u);
     gt_core_holder_destroy(game, self + 0x3Cu);
     gt_core_holder_destroy(game, self + 0x38u);
-    gt_core_holder_destroy(game, address_of(self->f34));
+    gt_core_holder_destroy(game, address_of(self->core_holder));
     destroy_list_nodes(game, self + 0x2Cu);
-    free_list_nodes_3(game, address_of(self->f24));
-    destroy_string_subtree(game, address_of(self->fC), self->fC.f8);
-    return func_08A5BB5C(game, address_of(self->f0));
+    free_list_nodes_3(game, address_of(self->list_head));
+    destroy_string_subtree(game, address_of(self->string_tree), self->string_tree.f8);
+    return func_08A5BB5C(game, address_of(self->method_table));
 }
 
 } // namespace gt::game

@@ -38,7 +38,7 @@ GT_FUNCTION(0x08ADD1ECu, get_slot_value_ratio, DoubleWord, (Game &game, u32 obj,
     GT_FRAME(0x20u);
     const Ptr<Object_08ADCF48> found = get_slot_descriptor(game, obj, name, 0u);
     if (found == 0u) return pair(g_08CB65D0, g_08CB65D4);
-    const u32 field = found->fC;
+    const u32 field = found->slot_value;
     u32 lo = lo_in;
     u32 hi = hi_in;
     if (map != 0u) {

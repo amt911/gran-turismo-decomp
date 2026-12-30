@@ -124,7 +124,7 @@ GT_FUNCTION(0x08973B94u, mWatcher_construct, Void, (Game &game, Ptr<mWatcher> se
         GT_FRAME(0x10u);
         (void)SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CBA718;
+    self->method_table = methods_08CBA718;
     self->f20 = 0u;
     self->f24 = 0u;
     self->f14 = 1u;

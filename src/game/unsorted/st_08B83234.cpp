@@ -264,7 +264,7 @@ GT_FUNCTION(0x08B86254u, hException_destroy_and_free, Void, (Game &game, Ptr<hEx
     GT_FRAME(0x20u);
     const u32 text = object->f14;
     const u32 header = text - 0xCu;
-    object->f0 = methods_08CB7218;
+    object->method_table = methods_08CB7218;
     if (header != &g_08D74FD0) {
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
@@ -299,14 +299,14 @@ GT_FUNCTION(0x08B89F70u, register_value_member, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A9718C> record = allocate_memory(game, 0x18u, 4u);
-    Class_08CD4120_construct(game, address_of(record->f0), name);
-    record->f0 = methods_08CD45C8;
+    Class_08CD4120_construct(game, address_of(record->method_table), name);
+    record->method_table = methods_08CD45C8;
     GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
-    record->f14 = value;
+    record->callback = value;
     local_0 = record;
-    func_08A5D414(game, &holder.f0, address_of(local_0));
+    func_08A5D414(game, &holder.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, owner, &holder);
-    return gt_core_holder_destroy(game, &holder.f0);
+    return gt_core_holder_destroy(game, &holder.value_holder);
 }
 
 // Fills the holders of the array at (*a0)+0x14 with one new long object per 24-byte element of the vector a1, in order when
@@ -326,7 +326,7 @@ GT_FUNCTION(0x08B8A8A8u, fill_array_with_long_objects, Void, (Game &game, Ptr<u3
         const u32 chosen = forward != 0u ? index : count - 1u - index;
         const Ptr<Object_0881B068> object = *self;
         const Ptr<Object_08B8A8A8_element> element = elements + chosen * 24u;
-        const Ptr<Object_0899CB44_from> slot = object->f0[1u].f0 + index * 4u;
+        const Ptr<Object_0899CB44_from> slot = object->interface_objects[1u].begin + index * 4u;
         adhoc_new_long_object(game, &local_0, elements, element->f0, element->f4);
         ++index;
         if (slot != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), local_0);

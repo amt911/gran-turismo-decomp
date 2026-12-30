@@ -49,7 +49,7 @@ GT_FUNCTION(0x08AE4814u, send_packed_parameter_message, Void,
     if (stacked_extra != 0u) {
         send_to_same_id_voices(game, object, record);
     } else {
-        dispatch_record_message(game, static_cast<u32>(object->f1A), record);
+        dispatch_record_message(game, static_cast<u32>(object->message_id), record);
     }
 }
 

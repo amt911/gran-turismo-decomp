@@ -34,8 +34,8 @@ using namespace st_08ACD404;
 // flushes the +0xAC list when empty, and tail-calls 0x08B1B99C with the reference. v0 is untouched on the empty path.
 GT_FUNCTION(0x08ACD404u, stop_worker_thread, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACD404_1> self)) {
     const u32 lock = self + 0x84u;
-    const u32 reference = self->fE4;
-    self->fE4 = 0u;
+    const u32 reference = self->reference;
+    self->reference = 0u;
     if (reference == 0u) return;
     {
         GT_FRAME(0x10u);
@@ -43,9 +43,9 @@ GT_FUNCTION(0x08ACD404u, stop_worker_thread, Void, (Game &game, Ptr<Object_08ACC
         self->fE8 = 0u;
         gt_libc_page_heap_heap_unlock(game, lock);
         RecursiveLock_acquire(game, self);
-        const Ptr<Object_08B242AC> list = self->fAC;
-        const u32 current = list->fC;
-        const u32 end = list->f18;
+        const Ptr<Object_08B242AC> list = self->list;
+        const u32 current = list->count;
+        const u32 end = list->capacity;
         if (end == current) pulse_first_waiter(game, self);
         RecursiveLock_release(game, self);
     }
@@ -83,14 +83,14 @@ GT_FUNCTION(0x08ACE5CCu, run_audio_output_loop, Word, (Game &game, u32, Ptr<Obje
 // lock and tail-calls 0x08B1B99C with it.
 GT_FUNCTION(0x08ACE6E0u, stop_worker_thread_3, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
     const Ptr<Object_08ACD7F4_1> lock = self + 0x164u;
-    const u32 held = self->f300;
-    self->f300 = 0u;
+    const u32 held = self->worker_thread_handle;
+    self->worker_thread_handle = 0u;
     if (held == 0u) return;
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
-        self->f305 = 0u;
-        self->f306 = 1u;
+        self->enabled = 0u;
+        self->stop_requested = 1u;
         gt_libc_page_heap_heap_unlock(game, lock);
     }
     destroy_and_delete_global_thread(game, held);
@@ -101,22 +101,22 @@ GT_FUNCTION(0x08ACE6E0u, stop_worker_thread_3, Void, (Game &game, Ptr<Object_08A
 GT_FUNCTION(0x08ACFA08u, Class_08CD6B38_construct_2, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     GT_FRAME(0x20u);
     Class_08CD62B8_construct(game, pointer_cast<Object_08ABCEB4>(self));
-    self->f0 = methods_08CD6B38;
+    self->method_table = methods_08CD6B38;
     for (u32 group = 0u; group < 2u; ++group) {
         const Ptr<u32> base = self + 0x8Cu + group * 0x18u;
         for (u32 offset = 0u; offset < 5u; ++offset) base[offset] = 0u;
     }
     const Ptr<Object_08AF4E9C> area = self + 0xFCu;
-    func_08B1AFB8(game, address_of(self->fB8));
-    for (u32 i = 0u; i < 2u; ++i) Class_08CD77F0_construct(game, address_of(area->f0[i]));
-    for (u32 i = 0u; i < 2u; ++i) Class_08CD77F0_construct(game, address_of(area->f0[i + 2u]));
-    Class_08CD77F0_construct(game, address_of(area->f0[4u]));
+    func_08B1AFB8(game, address_of(self->lock));
+    for (u32 i = 0u; i < 2u; ++i) Class_08CD77F0_construct(game, address_of(area->pictures[i]));
+    for (u32 i = 0u; i < 2u; ++i) Class_08CD77F0_construct(game, address_of(area->pictures[i + 2u]));
+    Class_08CD77F0_construct(game, address_of(area->pictures[4u]));
     func_08B1BC98(game, address_of(self->f528));
     func_08B1BC98(game, self + 0x5F8u);
     self->fC = 0x8000u;
-    self->fB8.f28.f10 = 0x3E80u;
-    self->fB8.f28.f14 = 0u;
-    self->fB8.f28.f18 = 0u;
+    self->lock.channel.first_node = 0x3E80u;
+    self->lock.channel.last_node = 0u;
+    self->lock.channel.owner_thread = 0u;
     return 0x3E80u;
 }
 
@@ -129,9 +129,9 @@ GT_FUNCTION(0x08AD343Cu, remove_entry_by_name, Word, (Game &game, Ptr<Object_08A
         GT_FRAME(0x20u);
         Ptr<Object_08AB93B4> entry = table->f0;
         for (s32 index = 0; index < count; ++index, ++entry) {
-            if (gt_libc_strcmp(game, address_of(entry->f10), key) == 0u) {
+            if (gt_libc_strcmp(game, address_of(entry->name), key) == 0u) {
                 release_owned_buffer(game, entry);
-                table->f0[index].f10 = 0u;
+                table->f0[index].name = 0u;
                 found = 1u;
                 break;
             }
@@ -147,12 +147,12 @@ GT_FUNCTION(0x08AD5CE8u, Class_08CD6EA0_load_table_and_register_banks, Word, (Ga
     GT_FRAME(0x20u);
     release_all_held_records(game, self);
     u32 result = Class_08CD6FC8_load_table_entry(game, pointer_cast<Object_08AD7CC0>(self), table, second, third);
-    s32 total = signed_of(self->f28);
+    s32 total = signed_of(self->total);
     if (total <= 0) return result;
-    Ptr<u32> output = address_of(self->f84[0u]);
+    Ptr<u32> output = address_of(self->table_values[0u]);
     u32 created = 0u;
     for (s32 i = 0; i < total; ++i) {
-        const Ptr<Object_08AD5CE8_records> records = self->f24;
+        const Ptr<Object_08AD5CE8_records> records = self->records;
         const Ptr<Object_08ADB33C> key = records[i].fC;
         s32 found = -1;
         for (s32 j = 0; j < i; ++j) {
@@ -166,13 +166,13 @@ GT_FUNCTION(0x08AD5CE8u, Class_08CD6EA0_load_table_and_register_banks, Word, (Ga
             index_byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(found)));
         } else {
             const u32 made = register_sgxd_bank(game, key);
-            total = signed_of(self->f28);
+            total = signed_of(self->total);
             *output = made;
             index_byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(created)));
             ++output;
             ++created;
         }
-        self->f64[i] = index_byte;
+        self->table_indices[i] = index_byte;
         result = (i + 1 < total) ? 1u : 0u;
     }
     return result;

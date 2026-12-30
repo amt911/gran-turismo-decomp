@@ -96,27 +96,27 @@ GT_FUNCTION(0x08918170u, apply_mode_for_index, Void, (Game &game, Ptr<Object_088
 // 72-byte record into the frame and calls 0x0891E2A8(result, X, frame); returns the result.
 GT_FUNCTION(0x0891E93Cu, advance_timed_row_pose, Void, (Game &game, Ptr<float> result, Ptr<Object_0891C6A0> x, Ptr<Object_08865F04_2> y)) {
     Frame frame(game, 0x70u);
-    float scale = x->f218 / 660.0f;
-    if (signed_of(x->f224) < 0) {
+    float scale = x->elapsed_time / 660.0f;
+    if (signed_of(x->mode_index) < 0) {
         const u32 answer = step_random_state(game, &g_08CF28A8);
         convert_bits_to_unit_float(game, answer);
-        x->f224 = 0u;
+        x->mode_index = 0u;
     }
-    float level = x->f218;
+    float level = x->elapsed_time;
     if (!(level < 30.0f)) {
         if (is_entry_flag_set_2(game, y->f5C8) != 0u) x->f22C = 1u;
-        level = x->f218;
+        level = x->elapsed_time;
     }
     const bool flagged = !(level < 180.0f) && x->f22C != 0u;
     if (flagged || 660.0f <= level) {
-        const u32 next = x->f21C + 1u;
-        const Ptr<Object_0891FC34_3> target = x->f1E0;
+        const u32 next = x->phase_index + 1u;
+        const Ptr<Object_0891FC34_3> target = x->target;
         x->f220 = 0u;
-        x->f21C = next;
+        x->phase_index = next;
         set_mode_and_apply(game, target, 3u);
     }
     if (1.0f < scale) scale = 1.0f;
-    const Ptr<u32> record = &g_08CF225C + x->f224 * 72u;
+    const Ptr<u32> record = &g_08CF225C + x->mode_index * 72u;
     for (u32 i = 0u; i < 18u; ++i) put(game, frame.at(i * 4u), record[i]);
     interpolate_row_by_kind(game, result, x, frame.at(0u), scale);
 }
@@ -128,13 +128,13 @@ GT_FUNCTION(0x08938808u, decode_row_by_header, Void, (Game &game, Ptr<Object_089
     const Ptr<u8> bitmap = address_of(header->f1);
     const u32 kind = u32(header->f0) >> 6;
     const u32 mask = header->f0 & 0x3Fu;
-    const u32 count = object->f4->fC;
+    const u32 count = object->f4->data_size;
     if (kind == 1u) {
         gt_libc_memcpy(game, dst, bitmap, count);
         return;
     }
     if (kind != 0u && kind != 2u) return;
-    const u32 source_word = object->f20;
+    const u32 source_word = object->source_word;
     if (kind == 0u) {
         gt_libc_memcpy(game, dst, source_word + mask * count, count);
         return;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08938808u, decode_row_by_header, Void, (Game &game, Ptr<Object_089
     for (s32 i = 0; i < total; ++i) {
         const u32 bits = u8_at(game, bitmap + static_cast<u32>(i / 8));
         if (((bits >> (i % 8)) & 1u) != 0u) {
-            dst->f0[i] = *src;
+            dst->buffer[i] = *src;
             ++src;
         }
     }

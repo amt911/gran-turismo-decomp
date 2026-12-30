@@ -52,12 +52,12 @@ using namespace st_08AAAB6C;
 GT_FUNCTION(0x08AAE7D4u, Class_08CD55E8_destroy_and_free, Void, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x20u);
     const u32 text = self->f18;
-    self->f0 = methods_08CD55E8;
+    self->method_table = methods_08CD55E8;
     release_string_104(game.rt, game.ctx, text, frame.at(0u));
-    Symbol_release(game, address_of(self->f10));
-    const Ptr<Object_08AAE5F0> weak = self->fC;
+    Symbol_release(game, address_of(self->symbol));
+    const Ptr<Object_08AAE5F0> weak = self->weak_reference;
     if (weak != 0u) gt_core_object_release_weak(game, weak);
-    func_08A5BB5C(game, address_of(self->f0));
+    func_08A5BB5C(game, address_of(self->method_table));
     free_memory(game, self);
 }
 
@@ -65,12 +65,12 @@ GT_FUNCTION(0x08AAE7D4u, Class_08CD55E8_destroy_and_free, Void, (Game &game, Ptr
 // the base of the object.
 GT_FUNCTION(0x08AAEA28u, Class_08CD5618_destroy, Word, (Game &game, Ptr<Object_08AAE288> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08AAEA28_elements> elements = address_of(self->f3C);
-    self->f0 = methods_08CD5618;
+    const Ptr<Object_08AAEA28_elements> elements = address_of(self->elements);
+    self->method_table = methods_08CD5618;
     destroy_element_holders(game, elements->f0, elements->f4, frame.at(0u));
     const u32 begin = elements->f0;
     if (begin != 0u) free_memory(game, begin);
-    const Ptr<Object_08C2AE10> member = address_of(self->f24);
+    const Ptr<Object_08C2AE10> member = address_of(self->tree);
     destroy_class_list_subtree(game, member, member->f8);
     return destroy_buffer_symbol_owned(game, pointer_cast<Object_08AAE250>(self));
 }
@@ -206,15 +206,15 @@ GT_FUNCTION(0x08AB3330u, read_reader_line_into_string, Void, (Game &game, Ptr<Ob
 // Destructor: releases the strings at +0x2C and +0x28, destroys the vector at +0x1C and frees its storage, then the base.
 GT_FUNCTION(0x08AB5264u, Class_08CD5798_destroy, Word, (Game &game, Ptr<Object_08AB500C> self)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08C37A54> elements = address_of(self->f1C);
-    const u32 second_text = self->f2C;
-    self->f0 = methods_08CD5798;
+    const Ptr<Object_08C37A54> elements = address_of(self->elements);
+    const u32 second_text = self->second_text;
+    self->method_table = methods_08CD5798;
     release_string_104(game.rt, game.ctx, second_text, frame.at(2u));
-    release_string_104(game.rt, game.ctx, self->f28, frame.at(1u));
-    func_08C2BF24(game, elements->f0, elements->f4);
-    const Ptr<u8> begin = elements->f0;
+    release_string_104(game.rt, game.ctx, self->first_text, frame.at(1u));
+    func_08C2BF24(game, elements->begin, elements->end);
+    const Ptr<u8> begin = elements->begin;
     if (begin != 0u) free_memory(game, begin);
-    return func_08A5BB5C(game, address_of(self->f0));
+    return func_08A5BB5C(game, address_of(self->method_table));
 }
 
 // Makes a 0x20-byte object from argument 1 and stores it through 0x08A7026C into argument 0.

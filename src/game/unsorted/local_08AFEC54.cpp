@@ -16,8 +16,8 @@ using namespace structured;
 // Integrates one step into self; nothing when the scale self->+0xD8->+0x60 is 0. Otherwise builds the step vector,
 // adds it to self + 0x38, integrates self + 0x44, updates self + 0x50, and adds rate * factor to self->+0xD4.
 GT_FUNCTION(0x08AFEC54u, apply_impulse, Void, (Game &game, Ptr<Object_08AFD524> self, Ptr<Object_08AFEC54_1> first, Ptr<Vector3> second, float factor)) {
-    const Ptr<Object_088A82F8_2> holder = self->fD8;
-    const float scale = holder->f60;
+    const Ptr<Object_088A82F8_2> holder = self->collision_shape;
+    const float scale = holder->scale;
     if (scale == 0.0f) return;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
@@ -31,8 +31,8 @@ GT_FUNCTION(0x08AFEC54u, apply_impulse, Void, (Game &game, Ptr<Object_08AFD524> 
     put(game, frame.at(0x24u), high);
     put(game, frame.at(0xCu), high);
     scale_vector3_2(game, vector, frame.at(8u), high);
-    add_to_vector3(game, address_of(self->f38), vector);
-    add_to_vector3(game, address_of(self->f44), second);
+    add_to_vector3(game, address_of(self->velocity), vector);
+    add_to_vector3(game, address_of(self->angular_velocity), second);
     const u64 next = func_08C45E2C(game, self + 0x5Cu, self + 0x44u);
     const Ptr<Object_08C468E4_1> low2 = static_cast<u32>(next);
     const Ptr<Vector3> high2 = static_cast<u32>(next >> 32);
@@ -41,9 +41,9 @@ GT_FUNCTION(0x08AFEC54u, apply_impulse, Void, (Game &game, Ptr<Object_08AFD524> 
     local_0 = low2;
     local_4 = high2;
     transform_vector3(game, address_of(self->f50), low2, high2);
-    const float before = self->fD4;
+    const float before = self->accumulated_impulse;
     const float rate = get_vector_length(game, vector);
-    self->fD4 = before + psp_mul(rate, factor);
+    self->accumulated_impulse = before + psp_mul(rate, factor);
 }
 
 // One integration step on self; nothing when the scale self->+0xD8->+0x60 is zero. Builds and adds the step vectors,
@@ -114,8 +114,8 @@ GT_FUNCTION(0x08AFFCF4u, update_bounding_box, Word, (Game &game, Ptr<Object_08AF
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[4], local_18, 0x18u);
     GT_LOCAL(u32[3], local_28, 0x28u);
-    const Ptr<Object_08C45E6C> minimum = address_of(self->f98);
-    const Ptr<Object_08C45E58> maximum = address_of(self->fA4);
+    const Ptr<Object_08C45E6C> minimum = address_of(self->box_min);
+    const Ptr<Object_08C45E58> maximum = address_of(self->box_max);
     const u64 pair_value = func_08C45F08(game, self, self + 0x20u);
     const Ptr<Vector4> pair_low = static_cast<u32>(pair_value);
     const Ptr<Vector3> pair_high = static_cast<u32>(pair_value >> 32);
@@ -124,13 +124,13 @@ GT_FUNCTION(0x08AFFCF4u, update_bounding_box, Word, (Game &game, Ptr<Object_08AF
     local_18[2] = pair_low;
     local_18[3] = pair_high;
     build_transform_matrix(game, frame.at(0x44u), pair_low, pair_high);
-    self->f98.f0 = float_of(0x7F7FFFFFu);
+    self->box_min.f0 = float_of(0x7F7FFFFFu);
     minimum->f8 = 0x7F7FFFFFu;
     minimum->f4 = 0x7F7FFFFFu;
-    self->fA4.f0 = float_of(0xFF7FFFFFu);
+    self->box_max.f0 = float_of(0xFF7FFFFFu);
     maximum->f8 = 0xFF7FFFFFu;
     maximum->f4 = 0xFF7FFFFFu;
-    const Ptr<Object_08B00484_1> pool = self->fD8;
+    const Ptr<Object_08B00484_1> pool = self->pool;
     Ptr<Object_08AFFCF4_block> block = address_of(pool->f80);
     const Ptr<Object_08AFFCF4_result> end = address_of(block->f0[pool->f7E]);
     put(game, frame.at(0xA0u), end);

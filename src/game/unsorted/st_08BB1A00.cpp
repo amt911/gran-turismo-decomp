@@ -130,7 +130,7 @@ GT_FUNCTION(0x08BB295Cu, for_each_node_pointer, Void, (Game &game, Ptr<Object_08
 // the leftover tail goes to 0x08BBA69C and the end drops. Returns `to`.
 GT_FUNCTION(0x08BBA6ACu, erase_vector_record_range, Void, (Game &game, Ptr<Object_08BBA6AC> self, Ptr<Object_088FFFF8> to, Ptr<u32> from)) {
     GT_FRAME(0x20u);
-    const s32 count = signed_of(self->f4 - from) >> 5;
+    const s32 count = signed_of(self->end - from) >> 5;
     u32 source = from;
     Ptr<Object_088FFFF8> destination = to;
     for (s32 i = 0; i < count; ++i) {
@@ -140,9 +140,9 @@ GT_FUNCTION(0x08BBA6ACu, erase_vector_record_range, Void, (Game &game, Ptr<Objec
         source += 0x20u;
         ++destination;
     }
-    func_08BBA69C(game, destination, self->f4);
-    const Ptr<Object_08BBA69C_1> old_end = self->f4;
-    self->f4 = old_end - ((from - to) & ~0x1Fu);
+    func_08BBA69C(game, destination, self->end);
+    const Ptr<Object_08BBA69C_1> old_end = self->end;
+    self->end = old_end - ((from - to) & ~0x1Fu);
 }
 
 // Fills the 0x20-byte slots [first, last) with copies of the one at `source`.
@@ -210,19 +210,19 @@ GT_FUNCTION(0x08BBD2DCu, create_filled_string, Word, (Game &game, u32 length, u3
 // adjustment) on the object at +8, between the two vtables of `self`.
 GT_FUNCTION(0x08BBD5F8u, Class_08CC52D0_destroy, Word, (Game &game, Ptr<Object_08BBD5F8> self)) {
     GT_FRAME(0x10u);
-    const u32 flags = self->f10;
-    self->f0 = pointer_cast<Object_08BBD5F8_0>(methods_08CC52D0);
+    const u32 flags = self->adjustment;
+    self->method_table = pointer_cast<Object_08BBD5F8_0>(methods_08CC52D0);
     const s32 adjustment = signed_of(flags) >> 1;
     const Ptr<Object_08BBD5F8_object> object = self->f8 + static_cast<u32>(adjustment);
     u32 function = 0u;
     if ((flags & 1u) != 0u) {
         const u32 table = object->f0;
-        function = word(game, table + self->fC);
+        function = word(game, table + self->function_offset);
     } else {
-        function = self->fC;
+        function = self->function_offset;
     }
     call_pointer(game, function, {object, static_cast<u32>(adjustment)});
-    self->f0 = pointer_cast<Object_08BBD5F8_0>(methods_08CC52E0);
+    self->method_table = pointer_cast<Object_08BBD5F8_0>(methods_08CC52E0);
     return methods_08CC52E0;
 }
 

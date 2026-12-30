@@ -94,11 +94,11 @@ GT_FUNCTION(0x08AD77F0u, compute_bandwidth_bandpass_coefficients, Word, (Game &g
     const float first = psp_mul(alpha, normalized);
     const float third = psp_mul(negated, normalized);
     const float second = psp_mul(normalized, 0.0f);
-    self->f10 = feedback;
-    self->f0 = first;
-    self->f4 = second;
-    self->f8 = third;
-    self->fC = middle;
+    self->feedback_coefficient = feedback;
+    self->first_coefficient = first;
+    self->second_coefficient = second;
+    self->third_coefficient = third;
+    self->middle_coefficient = middle;
     return shaped.v0;
 }
 

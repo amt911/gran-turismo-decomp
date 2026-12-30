@@ -42,12 +42,12 @@ using namespace st_08941784_r523;
 // s = (+0x57C + +0x580) * (s16 at +0x58E) * 0x38DBC304 and c is the float at 0x08CF2EA4.
 GT_FUNCTION(0x08947AD8u, compute_clamped_throttle_ratio, Float, (Game &game, Ptr<Car> car)) {
     const Ptr<CarState> constants = car->state;
-    const float revs = static_cast<float>(constants->f58E);
-    const float sum = constants->f57C + constants->f580;
+    const float revs = static_cast<float>(constants->rpm_limit);
+    const float sum = constants->engine_torque + constants->extra_torque;
     const float c = g_08CF2EA4;
     const float scaled = psp_mul(psp_mul(sum, revs), float_of(0x38DBC304u));
     const float denominator = c + (scaled + c);
-    float ratio = constants->f534 / (scaled / denominator);
+    float ratio = constants->throttle_input / (scaled / denominator);
     if (1.0f < ratio) ratio = 1.0f;
     const float result = ratio;
     // the high half left by `lui $v0, 0x1` (relocated 0x08CF0000)
@@ -59,18 +59,18 @@ GT_FUNCTION(0x08947AD8u, compute_clamped_throttle_ratio, Float, (Game &game, Ptr
 GT_FUNCTION(0x0894F514u, compute_load_ratio, Float, (Game &game, Ptr<Car> object, float speed_margin)) {
     const Ptr<CarState> record = object->state;
     const Ptr<CarRecord> table = object->record;
-    const u32 side = record->f5F8;
+    const u32 side = record->gear;
     const float threshold = speed_margin + float_of(0x3E0E38E4u);  // the addu in the bnez delay slot leaves v0 as this
     float signed_value = record->speed;
     if (side == 0u) signed_value = -signed_value;
-    const float rear = record->f580;
-    const float front = record->f57C;
+    const float rear = record->extra_torque;
+    const float front = record->engine_torque;
     const float total = front + rear;
     const float excess = signed_value - threshold;
     if (total <= 0.0f) {
         return 1.0f;
     }
-    const float entry = table->f270.f80[side];
+    const float entry = table->vehicle_state.gear_speeds[side];
     const float base = record->f6AC;
     float ratio = (base + rear * entry) / (total * entry) + excess / float_of(0xBFB1C71Du);
     if (1.0f < ratio) {

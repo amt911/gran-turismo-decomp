@@ -32,12 +32,12 @@ using namespace structured;
 // Sets the member at +0xB88 to value; when it differs and value is non-zero, rebuilds +0xB8C and +0xB90 with 0x08AF94CC.
 GT_FUNCTION(0x08899AB0u, set_source_and_cache_values, Void, (Game &game, Ptr<Object_088737EC> object, Ptr<Object_08899AB0_1> value)) {
     GT_FRAME(0x10u);
-    if (object->fB88 == value) return;
+    if (object->source == value) return;
     if (value != 0u) {
-        object->fB8C = get_tree_entry_value_by_key(game, value, text_08CA0880);
-        object->fB90 = get_tree_entry_value_by_key(game, value, text_08CA088C);
+        object->first_cached_value = get_tree_entry_value_by_key(game, value, text_08CA0880);
+        object->second_cached_value = get_tree_entry_value_by_key(game, value, text_08CA088C);
     }
-    object->fB88 = value;
+    object->source = value;
 }
 
 } // namespace gt::game
@@ -51,7 +51,7 @@ using namespace st_088987BC;
 GT_FUNCTION(0x088987BCu, Class_08CC20A8_forward_to_child_first, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     const Ptr<Object_088984E4> object = word(game, self + 0x40u);
     if (object == 0u) return object;
-    const Ptr<Object_08898570_vtable> vtable = object->f0;
+    const Ptr<Object_08898570_vtable> vtable = object->method_table;
     const u32 method = vtable->f28;
     low_word_before(game, vtable);
     return call_address(game, method, {object}).v0;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x088987BCu, Class_08CC20A8_forward_to_child_first, Word, (Game &gam
 GT_FUNCTION(0x088987E0u, Class_08CC20A8_forward_to_child_second, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     const Ptr<Object_088984E4> object = word(game, self + 0x40u);
     if (object == 0u) return object;
-    const Ptr<Object_08898570_vtable> vtable = object->f0;
+    const Ptr<Object_08898570_vtable> vtable = object->method_table;
     const u32 method = vtable->f2C;
     low_word_before(game, vtable);
     return call_address(game, method, {object}).v0;
@@ -78,17 +78,17 @@ GT_FUNCTION(0x08898DB4u, construct_pair_return_second, Word, (Game &game, Ptr<Ob
     put(game, self + 0x3Cu, 0u);
     put(game, self + 0x40u, 0u);
     const Ptr<Object_08898FF8> first = static_cast<u32>(operator_new(game, 0x10u));
-    first->f0 = pointer_cast<Object_088983DC_table>(methods_08CC2220);
-    first->fC = self;
-    first->f4 = 0u;
+    first->method_table = pointer_cast<Object_088983DC_table>(methods_08CC2220);
+    first->slot_list = self;
+    first->fill_callback = 0u;
     first->f8 = 0u;
     put(game, self + 0x30u, first);
     const Ptr<Object_088C4D5C> second = static_cast<u32>(operator_new(game, 0x14u));
-    second->f0 = pointer_cast<Object_088983DC_table_v2>(methods_08CC32D0);
-    second->f4 = methods_08CC3300;
-    second->f8 = methods_08CC3318;
-    second->fC = methods_08CC332C;
-    second->f10 = 0u;
+    second->method_table = pointer_cast<Object_088983DC_table_v2>(methods_08CC32D0);
+    second->second_method_table = methods_08CC3300;
+    second->third_method_table = methods_08CC3318;
+    second->fourth_method_table = methods_08CC332C;
+    second->track = 0u;
     put(game, self + 0x38u, second);
     return second;
 }
@@ -97,9 +97,9 @@ GT_FUNCTION(0x08898DB4u, construct_pair_return_second, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08898F30u, func_08898F30, Word, (Game &game, Ptr<Object_08898E64> self)) {
     GT_FRAME(0x10u);
     Class_08CC3E60_construct(game, self);
-    self->f0 = methods_08CC2020;
+    self->method_table = methods_08CC2020;
     Class_08CC1FF0_construct(game, address_of(self->f20));
-    self->f0 = methods_08CC2190;
+    self->method_table = methods_08CC2190;
     self->f50 = 0u;
     return methods_08CC2190;
 }

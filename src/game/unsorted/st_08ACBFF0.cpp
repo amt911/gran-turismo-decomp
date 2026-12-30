@@ -25,9 +25,9 @@ using namespace structured;
 GT_FUNCTION(0x08ACCCB4u, start_self_tagged_worker, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    self->f305 = 1u;
-    self->f306 = 0u;
-    self->f304 = 0u;
+    self->enabled = 1u;
+    self->stop_requested = 0u;
+    self->is_running = 0u;
     local_0[0] = 0u;
     local_0[1] = 0x800u;
     put(game, frame.at(8u), 0x08ACE964u);
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08ACCCB4u, start_self_tagged_worker, Void, (Game &game, Ptr<Object
     const u32 answer = get_ranged_priority(game, 3u, 0u);
     const u32 id = func_08B2E134(game, answer);
     const u32 handle = create_tagged_thread_record(game, frame.at(8u), address_of(local_0[0]), id, 0u);
-    self->f300 = handle;
+    self->worker_thread_handle = handle;
 }
 
 // Per-slot update: the slot at base + 236 * index has a flag byte at +0x41D. When set, calls 0x08ACD4F0(base, slot + 0x334)
@@ -56,8 +56,8 @@ GT_FUNCTION(0x08ACD55Cu, stop_slot_worker_if_active, Void, (Game &game, Ptr<Obje
 // Releases the pending pointer at self(a1) + 0xD0 (cleared first). When it was set: 0x08B344E0(self + 0x80), clears byte +0xD4,
 // 0x08B3457C(self + 0x80) and tail-calls 0x08B1B99C(pointer).
 GT_FUNCTION(0x08ACD7F4u, stop_worker_thread_2, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACD7F4_1> self)) {
-    const u32 pending = self->f28.fA8;
-    self->f28.fA8 = 0u;
+    const u32 pending = self->channel.fA8;
+    self->channel.fA8 = 0u;
     if (pending == 0u) return;
     u32 released;
     {
@@ -109,21 +109,21 @@ GT_FUNCTION(0x08ACEA1Cu, start_element_tagged_worker, Void, (Game &game, Ptr<Obj
 // platform::mpeg_init() and clears word(self + 0x240). v0 = platform::mpeg_init's answer.
 GT_FUNCTION(0x08ACECFCu, Class_08CD6B28_construct_2, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CD6B28;
-    init_module_entry(game, address_of(self->f4), 2u, 0x300u);
+    self->method_table = methods_08CD6B28;
+    init_module_entry(game, address_of(self->member_a), 2u, 0x300u);
     init_module_entry(game, address_of(self->f18), 2u, 0x303u);
-    init_module_from_path(game, address_of(self->f2C), text_08CB49D4);
-    Class_08CD7B80_construct(game, address_of(self->f40));
+    init_module_from_path(game, address_of(self->member_c), text_08CB49D4);
+    Class_08CD7B80_construct(game, address_of(self->movie_file));
     put8(game, self + 0x160u, 0u);
     put8(game, self + 0x162u, 0u);
     LightMutex_create(game, self + 0x164u);
     put(game, self + 0x244u, self + 0x240u);
-    self->f300 = 0u;
-    self->f30C = 0u;
-    self->f314 = 0u;
-    self->f31C = 0u;
-    self->f328 = 0u;
-    self->f32C = 0u;
+    self->worker_thread_handle = 0u;
+    self->mpeg_data = 0u;
+    self->ring_data = 0u;
+    self->copy = 0u;
+    self->video_count = 0u;
+    self->audio_count = 0u;
     self->f330 = 0u;
     RecursiveLock_reset(game, self + 0x334u);
     RecursiveLock_reset(game, address_of(self->f360));
@@ -136,9 +136,9 @@ GT_FUNCTION(0x08ACECFCu, Class_08CD6B28_construct_2, Void, (Game &game, Ptr<Obje
     put(game, self + 0x510u, 4u);
     put(game, self + 0x514u, 0xFFFFFFFFu);
     put(game, self + 0x518u, 0u);
-    step_module_load(game, address_of(self->f4));
+    step_module_load(game, address_of(self->member_a));
     step_module_load(game, address_of(self->f18));
-    step_module_load(game, address_of(self->f2C));
+    step_module_load(game, address_of(self->member_c));
     platform::mpeg_init(game);
     put(game, self + 0x240u, 0u);
 }

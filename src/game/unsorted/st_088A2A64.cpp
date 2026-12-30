@@ -62,7 +62,7 @@ using namespace st_088A2A64;
 GT_FUNCTION(0x088A2A64u, set_alternate_block, Word, (Game &game, Ptr<Object_088A0EB4> self, Ptr<Object_088A2A64_1> source)) {
     {
         GT_FRAME(0x10u);
-        gt_libc_page_heap_heap_lock(game, self->f4 + 4u);
+        gt_libc_page_heap_heap_lock(game, self->heap + 4u);
         for (u32 offset = 0u; offset < 0x30u; offset += 0x10u) {
             u32 block[4];
             for (u32 i = 0u; i < 4u; ++i) block[i] = word(game, source + offset + i * 4u);
@@ -70,15 +70,15 @@ GT_FUNCTION(0x088A2A64u, set_alternate_block, Word, (Game &game, Ptr<Object_088A
         }
         self->f74 = source->f30;
     }
-    const Ptr<Object_08ACD7F4_1> mutex = address_of(self->f4->f4);
-    self->f78 = 1u;
+    const Ptr<Object_08ACD7F4_1> mutex = address_of(self->heap->mutex);
+    self->alternate_block_active = 1u;
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, mutex));
 }
 
 // -1.0, or when the member at self + 0x18 is set, what 0x08945EF8 gives for it (and argument 1) divided by 1000.
 GT_FUNCTION(0x088A3B24u, Class_08CC29A8_get_scaled_value_or_difference, Float, (Game &game, Ptr<Object_088A3654> self, u32 query)) {
     GT_FRAME(0x10u);
-    const Ptr<Car> member = self->f18;
+    const Ptr<Car> member = self->car;
     if (member == 0u) return -1.0f;
     const float value = get_value_or_difference(game, member, query);
     return value / 1000.0f;
@@ -115,13 +115,13 @@ GT_FUNCTION(0x088A5E5Cu, write_parameter_slot_entries, Void, (Game &game, Ptr<Ob
     u32 parameter;
     {
         GT_FRAME(0x20u);
-        create_level_record_data(game, self->f0[0u].f0);
+        create_level_record_data(game, self->car_parameter[0u].f0);
         allocate_counted_buffers(game, writer, 9u);
         for (u32 slot = 0u; slot != 9u; ++slot) {
-            const Ptr<Object_0892C4B8_1> record = word(game, self->f0[0u].f0 + 0x4C0u);
+            const Ptr<Object_0892C4B8_1> record = word(game, self->car_parameter[0u].f0 + 0x4C0u);
             load_converted_table_entries(game, writer, record, slot, slot + 100u);
         }
-        parameter = self->f0[0u].f0;
+        parameter = self->car_parameter[0u].f0;
     }
     release_and_clear_held_object(game, parameter);
 }
@@ -212,17 +212,17 @@ GT_FUNCTION(0x088A79ACu, create_car_parameter, Void, (Game &game, Ptr<Object_088
         if (kind != 0u) {
             parameter = func_08B2B3EC(game, 0x4D8u);
             func_088A73E4(game, parameter);
-            Ptr<Object_088A5450>(parameter)->f0 = methods_08CC2BE8;
+            Ptr<Object_088A5450>(parameter)->method_table = methods_08CC2BE8;
         } else {
             parameter = static_cast<u32>(operator_new(game, 0x4D8u));
             construct_car_parameter(game, parameter);
         }
-        out->f0[0u].f0 = parameter;
+        out->car_parameter[0u].f0 = parameter;
         if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-            shared->f0 = methods_08CC2C00;
+            shared->method_table = methods_08CC2C00;
             cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
-        out->f4 = shared;
+        out->info_object = shared;
     }
     CarParameter_clear(game, out);
 }

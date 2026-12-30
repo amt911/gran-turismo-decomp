@@ -31,8 +31,8 @@ GT_FUNCTION(0x08B5C3F0u, copy_shared_pointer, Word, (Game &game, Ptr<Object_08B5
 // Copies the shared pointer word at `source` into `destination` and takes a reference on it (0x08B6085C(value, 1)).
 GT_FUNCTION(0x08B5C450u, copy_shared_reference, Word, (Game &game, Ptr<Object_08B5C450> destination, Ptr<Object_08B5C450> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B5CC1C> value = source->f0;
-    destination->f0 = value;
+    const Ptr<Object_08B5CC1C> value = source->shared_reference;
+    destination->shared_reference = value;
     return func_08B6085C(game, pointer_cast<Object_08B60804>(value), 1u);
 }
 
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08B5D34Cu, release_reference_3, Void, (Game &game, Ptr<Object_08B5
     u32 target;
     {
         GT_FRAME(0x10u);
-        target = handle->f0;
+        target = handle->shared_reference;
         if (exchange_and_add(game, pointer_cast<Object_08B60804>(Ptr<Object_08B5CC1C>(target)), 0xFFFFFFFFu) != 1u || target == 0u) return;
         release_buffers_and_table(game, target);
     }
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08B60DB8u, initialize_number_punctuation, Word, (Game &game, Ptr<O
         object = static_cast<u32>(operator_new(game, 0x68u));
         object->f24 = 0u;
         object->f25 = 0u;
-        object->f0 = methods_08CDBAD8;
+        object->method_table = methods_08CDBAD8;
         object->f4 = 0u;
         object->f8 = 0u;
         object->fC = 0u;
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08B60DB8u, initialize_number_punctuation, Word, (Game &game, Ptr<O
         object->f18 = 0u;
         object->f1C = 0u;
         object->f20 = 0u;
-        object->f64 = 0u;
+        object->owns_buffers = 0u;
         self->f8 = object;
     }
     object->f24 = 0x2Eu;

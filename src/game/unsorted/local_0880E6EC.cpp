@@ -30,7 +30,7 @@ GT_FUNCTION(0x0880E6ECu, layout_five_window_cells, Void, (Game &game, Ptr<Object
     const Ptr<mImageShape> window = owner->f24;
     if (window == 0u) return;
     if (get_vertex_count(game, window) != 0xAu) {
-        window->fE8 = 6u;
+        window->digit_count = 6u;
         resize_vector4_list(game, window, 0xAu);
         resize_vertices(game, window, 0xAu);
         resize_texture_coords(game, window, 0xAu);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x0880EB34u, layout_ratio_window_cells, Void, (Game &game, Ptr<Objec
     const float ratio_y = y / d;
     const float ratio_x = x / d;
     if (get_vertex_count(game, window) != 0xAu) {
-        window->fE8 = 6u;
+        window->digit_count = 6u;
         resize_vertices(game, window, 0xAu);
         resize_texture_coords(game, window, 0xAu);
         resize_vector4_list(game, window, 0xAu);

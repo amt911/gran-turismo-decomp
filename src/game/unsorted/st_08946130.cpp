@@ -38,16 +38,16 @@ using namespace st_08946130;
 GT_FUNCTION(0x08947E60u, get_scaled_ratio_minus_one, Float, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x20u);
     const Ptr<CarState> record = self->state;
-    const float scale = static_cast<float>(record->f58E);
+    const float scale = static_cast<float>(record->rpm_limit);
     const float unit = float_of(0x38DBC304u);
     const float pad = g_08CF2EA4;
-    float sum = add_r285(record->f57C, record->f580);
+    float sum = add_r285(record->engine_torque, record->extra_torque);
     sum = mul_r285(sum, scale);
     sum = mul_r285(sum, unit);
     const float mid = sum + pad;
     const float total = pad + mid;
     const float ratio = sum / total;
-    float limit = record->f5F9 == 2u ? float(record->throttle) : float(record->f534);
+    float limit = record->f5F9 == 2u ? float(record->throttle) : float(record->throttle_input);
     if (limit <= ratio) {
         return -1.0f;
     }
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08947E60u, get_scaled_ratio_minus_one, Float, (Game &game, Ptr<Car
     // f12 is still the function's own; f0 holds the complement, which a callee that leaves f0 alone hands back.
     const float response = get_normalized_value_in_range(game, self);
     const float scaled = mul_r285(arg, response);
-    const s32 byte_at_5f8 = static_cast<s32>(record->f5F8);
+    const s32 byte_at_5f8 = static_cast<s32>(record->gear);
     if (!(g_08CDE05B < byte_at_5f8)) {
         return -1.0f;
     }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x089481FCu, get_limited_lateral_acceleration, Float, (Game &game, P
     GT_FRAME(0x30u);
     const Ptr<CarState> state = object->state;
     const Ptr<CarRecord> table = object->record;
-    const float input = state->f520;
+    const float input = state->steering_angle;
     const float speed = state->speed;
     const float response = compute_tangent(game, input);
     float magnitude = mul_r285(speed, response);
@@ -82,17 +82,17 @@ GT_FUNCTION(0x089481FCu, get_limited_lateral_acceleration, Float, (Game &game, P
     magnitude = mul_r285(magnitude, state->speed);
     if (magnitude < 0.0f) magnitude = -magnitude;
 
-    const u32 side = 0.0f < state->f520 ? 1u : 0u;
+    const u32 side = 0.0f < state->steering_angle ? 1u : 0u;
     const Ptr<Object_089481FC_wheel> wheel = get_indexed_state_member(game, object, side);
     const Ptr<Object_089481FC_target> target = get_slot_by_row_and_column(game, table, side, wheel->fE9);
-    float slip = state->f520 * 1.5f;
+    float slip = state->steering_angle * 1.5f;
     if (slip < 0.0f) slip = -slip;
     const float curve = evaluate_curve_at(game, address_of(target->f6C), slip);
     float bound = mul_r285(curve, target->f0);
     bound = bound + bound;
     if (bound < 0.0f) bound = -bound;
     if (bound < magnitude) magnitude = bound;
-    if (state->f520 < 0.0f) magnitude = -magnitude;
+    if (state->steering_angle < 0.0f) magnitude = -magnitude;
     return magnitude;
 }
 

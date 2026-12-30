@@ -75,8 +75,8 @@ GT_FUNCTION(0x089E0768u, draw_textured_quad_2, Void,
     GT_FRAME(0x80u);
 
     // The four texture corners, in texels of this texture, as an array on the stack.
-    const float width = texture->f18;
-    const float height = texture->f1C;
+    const float width = texture->width;
+    const float height = texture->height;
     for (u32 corner = 0u; corner < 4u; ++corner) {
         const float u = object->f1E8[corner].f0;
         const float v = object->f1E8[corner].f4;
@@ -136,15 +136,15 @@ GT_FUNCTION(0x089E0768u, draw_textured_quad_2, Void,
     }
 
     call_virtual(game, sprite, 0x110u, {sprite, blend_argument});
-    sprite->f118 = 1u;
-    sprite->f150 = bit_field(object->f1B0, 7u, 1u);
-    sprite->f151 = bit_field(object->f1B0, 8u, 1u);
-    sprite->f152 = bit_field(object->f1B0, 9u, 1u);
+    sprite->drawn = 1u;
+    sprite->f150 = bit_field(object->flags, 7u, 1u);
+    sprite->f151 = bit_field(object->flags, 8u, 1u);
+    sprite->f152 = bit_field(object->flags, 9u, 1u);
     Vector4_assign(game, sprite + 0x160u, object + 0x1C0u);
-    sprite->f170 = object->f1E0;
+    sprite->tex_blur_x = object->tex_blur_x;
     const float field_1E4 = object->tex_blur_y;
-    sprite->f11C = texture;
-    sprite->f174 = field_1E4;
+    sprite->delegate = texture;
+    sprite->tex_blur_y = field_1E4;
 
     if ((object->f1A0 & 0x20u) != 0u) {
         const Ptr<Object_089ACCA0_1> first = func_08A06FA8(game, object);
@@ -195,7 +195,7 @@ GT_FUNCTION(0x089E9F90u, mIconBox_reset_contents, Void, (Game &game, Ptr<mIconBo
 
     constexpr u32 empty_cell = &g_08D74FD0;
     put(game, frame.at(4u), empty_cell + 0xCu);
-    swap_strings(game, frame.at(4u), address_of(object->f1E0));
+    swap_strings(game, frame.at(4u), address_of(object->text));
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
     if (header != empty_cell && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -212,8 +212,8 @@ GT_FUNCTION(0x089FB3A4u, resize_vector_and_clear_tree, Word, (Game &game, u32 si
     put(game, filler + 4u, 0u);
     put(game, filler + 8u, 0u);
     put(game, filler, 0u);
-    const Ptr<Object_08C0DCF0> end = container->f4;
-    const Ptr<Object_08C0DCF0> begin = container->f0;
+    const Ptr<Object_08C0DCF0> end = container->end;
+    const Ptr<Object_08C0DCF0> begin = container->begin;
     const u32 current = static_cast<u32>(signed_of(end - begin) >> 2) * 0xAAAAAAABu;  // exact division by 3
     if (size < current) {
         erase_12_byte_element_range(game, container, begin + size * 12u, end);
@@ -224,11 +224,11 @@ GT_FUNCTION(0x089FB3A4u, resize_vector_and_clear_tree, Word, (Game &game, u32 si
     const u32 block = word(game, filler);
     if (block != 0u) gt_libc_free(game, block);
     const Ptr<Object_0896BF44> tree = get_static_tree(game);
-    erase_string_key(game, tree, tree->f4.f4.f0);
-    tree->f4.fC.f0 = address_of(tree->f4);
-    tree->f4.f10.f0 = 0u;
-    tree->f4.f8.f0 = address_of(tree->f4);
-    tree->f4.f4.f0 = 0u;
+    erase_string_key(game, tree, tree->string_tree.parent.root);
+    tree->string_tree.rightmost.f0 = address_of(tree->string_tree);
+    tree->string_tree.entry.f0 = 0u;
+    tree->string_tree.leftmost.f0 = address_of(tree->string_tree);
+    tree->string_tree.parent.root = 0u;
     return tree + 4u;
 }
 

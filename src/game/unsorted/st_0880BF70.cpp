@@ -60,7 +60,7 @@ GT_FUNCTION(0x088955D4u, write_input_state, Word, (Game &game, Ptr<Object_08894B
     // The counted bytes at +0x16 of the stack copy run past it into the saved registers and ra (up to 127 entries) and
     // reach the setters, so the frame holds them where the original spills them.
     spill_registers_r17(game.rt, game.ctx, frame.at(0x20u));
-    if (object->f18 != 0u) {
+    if (object->is_done != 0u) {
         return 0u;
     }
     const Ptr<Object_08894E24_sub> state = object->f1C;
@@ -108,8 +108,8 @@ GT_FUNCTION(0x088955D4u, write_input_state, Word, (Game &game, Ptr<Object_08894B
         }
     }
 
-    if (object->f8 == 0u || changes != 0u) {
-        const s32 pending = signed_of(object->f24);
+    if (object->record_count == 0u || changes != 0u) {
+        const s32 pending = signed_of(object->repeat_count);
         if (pending > 0) write_gamma_coded_number(game, object, static_cast<u32>(pending));
         write_gamma_coded_number(game, object, changes + 1u);
 
@@ -148,21 +148,21 @@ GT_FUNCTION(0x088955D4u, write_input_state, Word, (Game &game, Ptr<Object_08894B
                 func_08BABCA0(game, object, static_cast<u32>(s8_at(game, current + offset)), static_cast<u32>(s8(wanted->f0[offset])));
             }
         }
-        const Ptr<u8> end = object->f28.f4;
-        const Ptr<u8> begin = object->f28.f0;
-        object->f24 = 0u;
-        object->fC = end - begin + 0x21u;
+        const Ptr<u8> end = object->bit_stream.cursor;
+        const Ptr<u8> begin = object->bit_stream.f0;
+        object->repeat_count = 0u;
+        object->buffer_offset = end - begin + 0x21u;
     }
-    object->f8 += 1u;
-    object->f24 += 1u;
+    object->record_count += 1u;
+    object->repeat_count += 1u;
 
     const Ptr<Object_08894E24_sub> history = object->f1C;
     copy_input_state(game, history + 0x20u, history);
     copy_input_state(game, history, wanted);
-    const Ptr<u8> end = object->f28.f4;
-    const Ptr<u8> begin = object->f28.f0;
-    if (end - begin + 0x41u >= object->f4) {
-        object->f10 = object->f8;
+    const Ptr<u8> end = object->bit_stream.cursor;
+    const Ptr<u8> begin = object->bit_stream.f0;
+    if (end - begin + 0x41u >= object->capacity) {
+        object->f10 = object->record_count;
         write_header_once(game, object);
     }
     return 1u;

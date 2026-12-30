@@ -36,19 +36,19 @@ GT_FUNCTION(0x0889E258u, prepare_or_defer_held_objects, Void, (Game &game, Ptr<O
     const Ptr<Object_0889E258_control> control = source->f4;
     const u32 raw = source->f0;
     if (control != 0u) increment(game, control + 4u);
-    const Ptr<Object_0889E258_owner> owner = self->f24;  // read after the first raise: the count word may alias it
+    const Ptr<Object_0889E258_owner> owner = self->owner;  // read after the first raise: the count word may alias it
     if (control != 0u) increment(game, control + 4u);
     RecursiveLock_acquire(game, address_of(owner->f0));
-    if (owner->f0.f2C.f0 == 0u) {
+    if (owner->f0.node.f0 == 0u) {
         prepare_held_objects(game, self);
     } else {
         const Ptr<Object_0889E258_slot> slot = owner + 0x34u;
         if (control != 0u) increment(game, control + 4u);
         const Ptr<Object_08BAD540> node = static_cast<u32>(operator_new(game, 0x10u));
-        node->f0 = methods_08CC2530;
-        node->f4 = self;
+        node->method_table = methods_08CC2530;
+        node->held_object = self;
         node->f8 = raw;
-        node->fC = control;
+        node->owner = control;
         if (control != 0u) increment(game, control + 4u);
         if (slot->f0 != node) {
             const Ptr<Object_0889E258_held> held = slot->f4;

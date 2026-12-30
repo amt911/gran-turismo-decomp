@@ -24,10 +24,10 @@ void write_float_pair(Game &game, u32 source, u32 count, u32 holder, u32 first_m
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult result = call_virtual(game, object, 0x54u, {object});
     const u32 first_object = local_0;
-    local_C.f0 = result.f0;
-    local_C.f4 = 1.0f;
-    local_4.f0 = result.f0;
-    bits(local_4.f4) = 0u;
+    local_C.first_coordinate = result.f0;
+    local_C.second_coordinate = 1.0f;
+    local_4.first_coordinate = result.f0;
+    bits(local_4.second_coordinate) = 0u;
     if (first_object == 0u) gt_core_null_object_check(game);
     set_corner_coords(game, first_object, first_mode, &local_4);
     const u32 second_object = local_0;

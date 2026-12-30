@@ -68,14 +68,14 @@ GT_FUNCTION(0x08B44348u, Class_08CDA9A0_release_table_entry, Word, (Game &game, 
     if (signed_of(index) >= 0x20) {
         return 0u;
     }
-    const u32 expected = static_cast<u32>(self->f948[index]);
+    const u32 expected = static_cast<u32>(self->table_entries[index]);
     if (expected != call_virtual(game, self, 0x90u, {self}).v0) {
         return 0u;
     }
     const u32 available = call_virtual(game, self, 0xA0u, {self}).v0;
     if (available != 0u) {
         set_table_entry(game, self, index, 0u);
-        send_indexed_value_command(game, self, index, static_cast<u32>(self->f948[index]));
+        send_indexed_value_command(game, self, index, static_cast<u32>(self->table_entries[index]));
         return 1u;
     }
     put(game, frame.at(8u), 0u);
@@ -95,12 +95,12 @@ GT_FUNCTION(0x08B44698u, remove_requested_entry, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x80u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(Object_08B3E788, local_8, 8u);
-    const Ptr<Object_08B3EBF4> block = address_of(self->f8DC);
+    const Ptr<Object_08B3EBF4> block = address_of(self->slot_map);
     Ptr<Object_08B42618_1> entry = find_element_by_primary_key(game, block, request->f0);
     if (entry == 0u) entry = find_record_by_key_2(game, block, request + 0x1Au);
     if (entry != 0u) {
         const u32 key = request->f0;
-        const Ptr<Object_08B42618_1> found = entry->f8;
+        const Ptr<Object_08B42618_1> found = entry->next;
         if (found != key) {
             return 0u;
         }
@@ -112,10 +112,10 @@ GT_FUNCTION(0x08B44698u, remove_requested_entry, Word, (Game &game, Ptr<Object_0
             gt_libc_memset(game, &local_0, 0u, 0x58u);
             copy_record_fields(game, &local_8, pointer_cast<Object_08B3E7FC_1>(entry));
             send_command_to_entries(game, self, 0x4E25u, &local_0, 0x58u, 0u, 1u, 0u, 0u);
-            remove_group_and_entry(game, self, entry->f0);
+            remove_group_and_entry(game, self, entry->id);
         }
     } else if (entry != 0u) {
-        remove_group_and_entry(game, self, entry->f0);
+        remove_group_and_entry(game, self, entry->id);
     }
     update_cached_byte(game, self);
     update_state(game, self);

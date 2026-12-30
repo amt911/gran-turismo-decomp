@@ -29,12 +29,12 @@ GT_FUNCTION(0x088B243Cu, redraw_ascii_characters, Void, (Game &game, Ptr<Object_
     GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                        {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
-    const Ptr<Object_088B3D38> text = address_of(object->f310);
+    const Ptr<Object_088B3D38> text = address_of(object->settings_buffer);
     refresh_every_third_call(game, text, object);
-    u32 length = text->f10;
+    u32 length = text->length;
     GT_LOCAL(u32, records_at, 4u);
     GT_LOCAL(u32, last_at, 0u);
-    u32 records = object->f2DC.f0;
+    u32 records = object->element_pool.elements;
     records_at = object + 0x2DCu;
     if (length == 0u) {
         return;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x088B243Cu, redraw_ascii_characters, Void, (Game &game, Ptr<Object_
     for (u32 i = 0u; i < length; ++i, record += 0x400u) {
         if (text->f0[i] >= 0) {
             forward_unless_type_four(game, record);
-            length = text->f10;
+            length = text->length;
         }
     }
 
@@ -69,14 +69,14 @@ GT_FUNCTION(0x088B243Cu, redraw_ascii_characters, Void, (Game &game, Ptr<Object_
             }
         }
         records = word(game, records_at);
-        length = text->f10;
+        length = text->length;
     }
 
     record = records;
     for (u32 i = 0u; i < length; ++i, record += 0x400u) {
         if (text->f0[i] >= 0) {
             reset_unless_type_four(game, record);
-            length = text->f10;
+            length = text->length;
         }
     }
 }
@@ -98,13 +98,13 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
     const Ptr<Object_08861CB0_1> race = address_of(self->f4[0u]);
     u32 mode = RaceParameter_start_type(game, race);
     put(game, entry_at, get_selected_slot_object(game, word(game, self + 0x14Cu), index));
-    put(game, is_one_at, car->f1C == 1u ? 1u : 0u);
+    put(game, is_one_at, car->is_player == 1u ? 1u : 0u);
     u32 full = 1u;
     if (RaceParameter_race_type(game, race) != 0u) {
         full = u8_at(game, word(game, self + 0x130u) + 0x18u) != 0u ? 1u : 0u;
     }
     if (word(game, is_one_at) != 0u) {
-        const Ptr<Object_088DE24C_2> source = self->f5E8.f28.f2C.f4;
+        const Ptr<Object_088DE24C_2> source = self->f5E8.channel.node.f4;
         if (source != 0u && func_088E4860(game, source, index) != 0u) full = 1u;
     }
     const u32 info = frame.at(0x24u);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
         } else {
             set_mode(game, car, 7u);
         }
-        get_start_pose_by_kind(game, frame.at(0u), pointer_cast<Object_088D2A74>(self->f5E8.f28.f10), kind, mode);
+        get_start_pose_by_kind(game, frame.at(0u), pointer_cast<Object_088D2A74>(self->f5E8.channel.first_node), kind, mode);
         copy_contact_record(game, info, frame.at(0u));
         laps = s32_at(game, frame.at(0x40u));
         set_attached_vector(game, car, info, info_2);
@@ -141,9 +141,9 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
     const Ptr<Object_088DC180> screen = word(game, self + 0x130u);
     const Ptr<Object_088D9B9C_table> cars = self->fC0;
     const Ptr<Object_08891080_2> view = word(game, self + 0x148u);
-    const s32 other = screen->f54[index];
-    const Ptr<Object_0887B1F4_table_v2> view_table = view->f0;
-    const u32 other_state = cars->f0[other].f1C;
+    const s32 other = screen->other_slots[index];
+    const Ptr<Object_0887B1F4_table_v2> view_table = view->method_table;
+    const u32 other_state = cars->f0[other].is_player;
     const u32 pick = is_entry_value_below_minus_one(game, self, index);
     const u32 other_is_one = other_state == 1u ? 1u : 0u;
     call_address(game, view_table->f30, {view, index, info, info_2, other_is_one, pick, word(game, entry_at), self->f5D0});
@@ -159,7 +159,7 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
     }
     const Ptr<Object_088DD144_found> found = get_selected_slot_object(game, word(game, self + 0x14Cu), index);
     if (found != 0u) found->f10 = 0u;
-    const Ptr<Object_088A3710> sound = car->fC;
+    const Ptr<Object_088A3710> sound = car->linked_object;
     run_first_slot_routine_with_one(game, self, index);
     run_second_slot_routine_with_zero(game, self, index);
     if (signed_of(car->f1FC) < -1) {
@@ -167,7 +167,7 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
         clear_slot_flags_and_object(game, self, index);
     }
     const Ptr<Object_088CEF14_4> clock_source = word(game, self + 0x14u);
-    const Ptr<Object_088D1858_2> timer = pointer_cast<Object_088D1858_2>(self->f5E8.f28.f8);
+    const Ptr<Object_088D1858_2> timer = pointer_cast<Object_088D1858_2>(self->f5E8.channel.head);
     const Ptr<Object_08898918_1> clock = func_088FE518(game, pointer_cast<Object_088FE518>(clock_source));
     const float level = float_at(game, frame.at(0x3Cu));
     u32 running = 1u;
@@ -199,8 +199,8 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
     }
     const Ptr<Object_0888B208> marker = word(game, self + 0x134u);
     if (marker != 0u && word(game, hidden_at) == 0u) {
-        const Ptr<Object_088DB0AC_table> table = marker->f0;
-        const Ptr<Object_088A3710> field_C = car->fC;
+        const Ptr<Object_088DB0AC_table> table = marker->method_table;
+        const Ptr<Object_088A3710> field_C = car->linked_object;
         const u32 function = table->f10;
         low_word_before(game, table);
         call_address(game, function, {marker, index, word(game, is_one_at), field_C, word(game, entry_at)});
@@ -213,8 +213,8 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
     }
     if (func_088DA0BC(game, self) == 0u || word(game, quiet_at) != 0u) return;
     const Ptr<Object_08891080_2> view_now = word(game, self + 0x148u);
-    const u32 state = car->f1C;
-    const Ptr<Object_0887B1F4_table_v2> table = view_now->f0;
+    const u32 state = car->is_player;
+    const Ptr<Object_0887B1F4_table_v2> table = view_now->method_table;
     const u32 state_is_one = state == 1u ? 1u : 0u;
     const u32 function = table->f3C;
     low_word_before(game, table);

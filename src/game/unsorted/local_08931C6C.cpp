@@ -31,9 +31,9 @@ using namespace structured;
 // Destructor step: sets the table of `self`, releases it, then hands the word at +4 to 0x08937B04.
 GT_FUNCTION(0x08931C6Cu, destroy_release_held_member, Void, (Game &game, Ptr<Object_08838DA8> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CC67A8;
+    self->method_table = methods_08CC67A8;
     release_held_member(game, self);
-    const Ptr<Object_08931BB8_block> member = self->f4;
+    const Ptr<Object_08931BB8_block> member = self->block;
     frame.close();
     func_08937B04(game, member);
 }
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08931C6Cu, destroy_release_held_member, Void, (Game &game, Ptr<Obj
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x089E4C98.
 GT_FUNCTION(0x08A12834u, destroy_holder_and_continue_base, Word, (Game &game, Ptr<Object_08A1256C> self)) {
     GT_FRAME(0x10u);
-    self->f0 = pointer_cast<Object_08A1256C_0>(methods_08CD03E0);
+    self->method_table = pointer_cast<Object_08A1256C_0>(methods_08CD03E0);
     release_holder_object_and_free(game, self);
     frame.close();
     return func_089E4C98(game, pointer_cast<Object_089E4AEC>(self));
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A12834u, destroy_holder_and_continue_base, Word, (Game &game, Pt
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08A780B0.
 GT_FUNCTION(0x08A20FA8u, mStreamPlayer_destroy_2, Word, (Game &game, Ptr<mStreamPlayer> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD0918;
+    self->method_table = methods_08CD0918;
     detach_and_stop_playback(game, self);
     frame.close();
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A20FA8u, mStreamPlayer_destroy_2, Word, (Game &game, Ptr<mStream
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08A780B0.
 GT_FUNCTION(0x08A450DCu, mBlob_destroy_2, Word, (Game &game, Ptr<mBlob> self)) {
     GT_FRAME(0x10u);
-    self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
+    self->method_table = pointer_cast<Object_0880D054_2>(methods_08CBE340);
     free_owned_buffer(game, self);
     frame.close();
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A450DCu, mBlob_destroy_2, Word, (Game &game, Ptr<mBlob> self)) {
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08AD7DF8.
 GT_FUNCTION(0x08AD590Cu, release_records_before_destroy, Word, (Game &game, Ptr<Object_08AD5834> self, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    self->f0[0u].f0 = methods_08CD6EA0;
+    self->entries[0u].f0 = methods_08CD6EA0;
     release_all_held_records(game, self);
     frame.close();
     return func_08AD7DF8(game, pointer_cast<Object_08AD7CC0>(self));
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08AD590Cu, release_records_before_destroy, Word, (Game &game, Ptr<
 // at +8} and is marked at +0x55. Returns whether the node that ended the walk has a negative word at +8.
 GT_FUNCTION(0x08AE39C4u, send_command_8_to_owner_voices, Word, (Game &game, Ptr<Object_08AE3158> object, Ptr<Object_08AE39C4_1> request)) {
     GT_FRAME(0x60u);
-    const Ptr<Object_08AE34A8> head = pointer_cast<Object_08AE34A8>(object->f14.f4);
+    const Ptr<Object_08AE34A8> head = pointer_cast<Object_08AE34A8>(object->owner_list.next);
     const u32 value = request->f8;
     bool ended = signed_of(head->f8) < 0;
     Ptr<Object_08AE34A8> voice = ended ? nullptr : head;
@@ -87,10 +87,10 @@ GT_FUNCTION(0x08AE39C4u, send_command_8_to_owner_voices, Word, (Game &game, Ptr<
         if (voice->f8 == owner) {
             put(game, frame.at(0u), 8u);
             put(game, frame.at(4u), value);
-            dispatch_record_message(game, static_cast<u32>(voice->f1A), frame.at(0u));
-            voice->f55 = 1u;
+            dispatch_record_message(game, static_cast<u32>(voice->record_id), frame.at(0u));
+            voice->busy_flag = 1u;
         }
-        const Ptr<Object_08AE34A8> next = voice->f4;
+        const Ptr<Object_08AE34A8> next = voice->link;
         ended = signed_of(next->f8) < 0;
         voice = ended ? nullptr : next;
     }
@@ -102,11 +102,11 @@ GT_FUNCTION(0x08AE39C4u, send_command_8_to_owner_voices, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08B26E14u, assign_node_depths, Word, (Game &game, Ptr<Object_08B26C84> base, u32 index, u32 count)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08B26C84> node = base + (index << 4);
-    const s32 first = node->f8;
-    node->fE = count;
+    const s32 first = node->first_child;
+    node->code_length = count;
     u32 result = count;
     if (first >= 0) result = assign_node_depths(game, base, static_cast<u32>(first), count + 1u);
-    const s32 second = node->fA;
+    const s32 second = node->second_child;
     u32 other = count;
     if (second >= 0) other = assign_node_depths(game, base, static_cast<u32>(second), count + 1u);
     return result < other ? other : result;

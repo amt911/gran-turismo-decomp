@@ -57,7 +57,7 @@ GT_FUNCTION(0x0887B40Cu, rebuild_two_position_entries, Void, (Game &game, Ptr<Ob
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_24, 0x24u);
     GT_LOCAL(Object_08962AC0, local_2C, 0x2Cu);
-    const Ptr<Object_08B9A958> across_with = address_of(self->f10);
+    const Ptr<Object_08B9A958> across_with = address_of(self->pair_holder);
     clear_seven_words_3(game, frame.at(0x58u));
     copy_assign_holder(game, across_with, frame.at(0x58u));
     release_shared_blocks_2(game, frame.at(0x64u));
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0887B40Cu, rebuild_two_position_entries, Void, (Game &game, Ptr<Ob
     } else {
         if (end != 0u) {
             end->f0 = local_2C.f0;
-            const Ptr<Object_0887B40C_first_block> first_block = local_2C.f4;
+            const Ptr<Object_0887B40C_first_block> first_block = local_2C.first_block;
             end->f4 = first_block;
             if (first_block != 0u) {
                                        Ptr<Object_0887B40C_address> address = address_of(first_block->f4);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x0887B40Cu, rebuild_two_position_entries, Void, (Game &game, Ptr<Ob
                                        high_word_before(game, address);
                                    }
             end->f8 = local_2C.f8;
-            const Ptr<Object_0887B40C_second_block> second_block = local_2C.fC;
+            const Ptr<Object_0887B40C_second_block> second_block = local_2C.second_block;
             end->fC = second_block;
             if (second_block != 0u) {
                                         Ptr<Object_0887B40C_address_v2> address = address_of(second_block->f4);
@@ -100,9 +100,9 @@ GT_FUNCTION(0x0887B40Cu, rebuild_two_position_entries, Void, (Game &game, Ptr<Ob
     }
     release_shared_blocks_2(game, pointer_cast<Object_08B8ED98>(&local_2C));
     const u64 second_position = get_free_block_sizes(game, self);
-    local_4.f0 = static_cast<u32>(second_position);
+    local_4.size = static_cast<u32>(second_position);
     put(game, frame.at(0x80u), static_cast<u32>(second_position));
-    local_4.f4 = static_cast<u32>(second_position >> 32);
+    local_4.name = static_cast<u32>(second_position >> 32);
     put(game, frame.at(0x84u), static_cast<u32>(second_position >> 32));
     create_request_buffer_and_text(game, pointer_cast<Object_08962AC0>(&local_1C), self, &local_4);
     assign_shared(game, frame.at(0x48u), address_of(local_1C));

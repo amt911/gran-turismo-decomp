@@ -108,7 +108,7 @@ GT_FUNCTION(0x08870A38u, apply_setting_line, Word, (Game &game, Ptr<Object_0886A
         lookup_variable_stride_entry(game, address_of(local_14), text, 1u);
         const float value = func_08AC28E8(game, &local_14);
         func_08AC26DC(game);
-        if (present != 0u) put_float(game, self->fC + 0x84u, value);
+        if (present != 0u) put_float(game, self->target + 0x84u, value);
         else set_rotation_from_angles(game, pointer_cast<Object_0887051C>(self), 0.0f, value, 0.0f);
     } else if (key == 0x504F5359u) {
         // POSY

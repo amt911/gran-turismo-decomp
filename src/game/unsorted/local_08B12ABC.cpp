@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B12ABCu, Class_08CD7D60_seek_windowed_stream, DoubleWord, (Game 
         return failure;
     }
     // window: +0 descriptor, +4 start in the file, +8 position, +0xC bytes left
-    const Ptr<Object_08B1297C_state> window = stream->f10;
+    const Ptr<Object_08B1297C_state> window = stream->state;
     const u32 current = window->f8;
     const u32 end = current + window->fC;
     u32 target = 0u;

@@ -88,13 +88,13 @@ GT_FUNCTION(0x08C55490u, destroy_and_delete, Void, (Game &game, Ptr<Object_08C55
         const u32 member_value = layout->f10;
         const Ptr<Object_08C55490_member_base> member_base = self + member_offset;
         const Ptr<Object_08C55490_main_base> main_base = self + main_offset;
-        self->f8 = member_table;
+        self->member_method_table = member_table;
         member_base->f8 = member_value;
         self->f4 = 0u;
-        self->f0 = main_table;
+        self->main_method_table = main_table;
         main_base->f0 = main_value;
-        self->fC.f0 = methods_08CDB088;
-        destroy_callback_list_and_reference(game, address_of(self->fC));
+        self->part.method_table = methods_08CDB088;
+        destroy_callback_list_and_reference(game, address_of(self->part));
     }
     operator_delete(game, self);
 }

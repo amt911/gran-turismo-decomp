@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B439A4u, refresh_handles_if_top_ranked, Void, (Game &game, Ptr<O
         GT_FRAME(0x10u);
         u32 best_id = 0u;
         u32 answer = 0u;
-        Ptr<Object_08B439A4_node> node = func_08B3F3C8(game, address_of(object->f8DC));
+        Ptr<Object_08B439A4_node> node = func_08B3F3C8(game, address_of(object->slot_map));
         if (node == 0u) {
             answer = call_virtual(game, object, 0x90u, {object}).v0;
         } else {

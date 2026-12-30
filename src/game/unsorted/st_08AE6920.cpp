@@ -36,7 +36,7 @@ GT_FUNCTION(0x08AE91CCu, merge_voice_group_flags, Void, (Game &game, Ptr<Object_
         object->fC |= (bits & 0x160u);
         const Ptr<Object_08AE91CC_source> source = object->f10;
         const s32 merged = s16_at(game, source + 0x70u) | s16_at(game, node + 0x5Cu);
-        cursor = node->f4;
+        cursor = node->next;
         put16(game, node + 0x5Cu, static_cast<u32>(merged));
         flag = signed_of(cursor->f8) < 0 ? 1u : 0u;
         if (flag != 0u) cursor = 0u;

@@ -174,19 +174,19 @@ GT_FUNCTION(0x08AF80BCu, run_scripts_for_all_entries, Void, (Game &game, Ptr<Obj
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AF6474, local_0, 0u);
     if (source == 0u) return;
-    const u32 field_64 = self->f64;
-    local_0.f0 = field_64;
+    const u32 field_64 = self->script_data;
+    local_0.bytecode = field_64;
     func_08AF80A8(game, pointer_cast<Object_08AF80A8>(&local_0), source);
-    u32 count = self->f10;
+    u32 count = self->entry_count;
     if (count == 0u) return;
     u32 index = 0u;
     do {
-        const Ptr<Object_08AF8CAC> entry = self->f30 + index * 0x30u;
-        const s32 id = entry->f20[kind];
+        const Ptr<Object_08AF8CAC> entry = self->entries + index * 0x30u;
+        const s32 id = entry->script_ids[kind];
         ++index;
         if (id >= 0) {
-            run_script_bytecode(game, &local_0, static_cast<u32>(id), source->f4);
-            count = self->f10;
+            run_script_bytecode(game, &local_0, static_cast<u32>(id), source->bytecode);
+            count = self->entry_count;
         }
     } while (signed_of(index) < signed_of(count));
 }
@@ -224,14 +224,14 @@ GT_FUNCTION(0x08AF9794u, relocate_data_and_mesh, Void, (Game &game, Ptr<Object_0
         value = self->f30;
         if (value == 0u) return;
     }
-    render::relocate_mesh(game, source->f0, value, source->f4, source->f8, source->fC);
+    render::relocate_mesh(game, source->self_delta, value, source->base_delta, source->old_self, source->old_base);
 }
 
 // Runs 0x08AFA208(self, a1, flag, index, a3) for every index below the count at self + 0x10.
 GT_FUNCTION(0x08AFA364u, visit_all_entries, Void, (Game &game, Ptr<Object_088853F0_1> self, Ptr<Object_08AFA364_1> source, u32 bit, Ptr<Object_08AF7FF8_1> extra)) {
     const u32 flag = bit & 0xFFu;
     GT_FRAME(0x20u);
-    for (s32 index = 0; index < signed_of(self->f10); ++index) {
+    for (s32 index = 0; index < signed_of(self->entry_count); ++index) {
         run_entry_by_selector(game, self, source, flag, static_cast<u32>(index), extra);
     }
 }

@@ -200,8 +200,8 @@ GT_FUNCTION(0x08A7ED20u, hModule_insert_entries_from_head_node, Void, (Game &gam
     String_copy(game, &key, address_of(node->f8));
     func_08A5D438(game, &temporary);
     set_interned_name(game, &pair_value, address_of(key));
-    find_value_through_cache(game, self, address_of(temporary), &pair_value.f0);
-    Symbol_release(game, &pair_value.f0);
+    find_value_through_cache(game, self, address_of(temporary), &pair_value.name);
+    Symbol_release(game, &pair_value.name);
     if (temporary != 0u) {
         GT_LOCAL(u32, holder, 0x10u);
         Holder_make_empty(game, address_of(holder));

@@ -66,9 +66,9 @@ GT_FUNCTION(0x08AAECB0u, build_qualified_identifier, Void, (Game &game, Ptr<u32>
 // Then calls 0x08B1E9F0(self+0x14) and 0x08A780B0(self); returns what 0x08A780B0 returns.
 GT_FUNCTION(0x08AB47A0u, hRegexp_destroy_2, Word, (Game &game, Ptr<hRegexp> self)) {
     GT_FRAME(0x20u);
-    const u32 inner = self->f24;
+    const u32 inner = self->string_data;
     const u32 sub = inner - 0xCu;
-    self->f0 = methods_08CD4A58;
+    self->method_table = methods_08CD4A58;
     if (sub != &g_08D74FD0) {
         const s32 result = static_cast<s32>(exchange_and_add(game, inner - 4u, 0xFFFFFFFFu));
         if (result <= 0) String_free_block(game, sub);

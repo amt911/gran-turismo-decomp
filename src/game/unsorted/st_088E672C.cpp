@@ -47,13 +47,13 @@ GT_FUNCTION(0x088E672Cu, do_entries_match_first, Word, (Game &game, Ptr<Object_0
         if (entry == 0u) continue;
         if (!count_all && entry->f7 == 0u) continue;
         ++count;
-        if (object->f52B != 0u && object->f4AC[index] == 0) continue;
+        if (object->has_present_slots != 0u && object->f4AC[index] == 0) continue;
         if (entry->fA != kind) {
             all_match = 0u;
             break;
         }
     }
-    const u32 result = count < signed_of(object->f550) ? 0u : all_match;
+    const u32 result = count < signed_of(object->required_count) ? 0u : all_match;
     gt_libc_page_heap_heap_unlock(game, object + 0xECu);
     return result;
 }
@@ -65,7 +65,7 @@ GT_FUNCTION(0x088E6A14u, set_selection, Void, (Game &game, Ptr<Object_088DE24C_2
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088EB410> current_object = holder->f0;
-        const s32 current = current_object->f52E;
+        const s32 current = current_object->selection;
         if (static_cast<u32>(current) == value) {
             return;
         }
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088E6A14u, set_selection, Void, (Game &game, Ptr<Object_088DE24C_2
         if (record != 0u) {
             record->f9 = value;
             const Ptr<Object_088EB410> updated = holder->f0;
-            updated->f52E = value;
+            updated->selection = value;
         }
         lock = holder->f0 + 0xECu;
     }
@@ -162,7 +162,7 @@ GT_FUNCTION(0x088E9A6Cu, update_boost_ratios, Void, (Game &game, Ptr<Object_0886
     }
     for (s32 index = 0; index < signed_of(func_088D9F80(game, object)); ++index) {
         const Ptr<Object_088E7E94> entry = address_of(object->fC0->f0[index]);
-        if (entry->fC == 0u || entry->f4 != 1u) continue;
+        if (entry->linked_object == 0u || entry->entry_type != 1u) continue;
         if (is_effective_flag_set(game, entry) != 0u) {
             update_boost_ratio(game, object, start, static_cast<u32>(index));
         }
@@ -174,7 +174,7 @@ GT_FUNCTION(0x088E9A6Cu, update_boost_ratios, Void, (Game &game, Ptr<Object_0886
 GT_FUNCTION(0x088EAC34u, Class_08CC3800_send_request, Word, (Game &game, Ptr<Object_088EAA34> object, u32 flag_word)) {
     GT_FRAME(0x260u);
     GT_LOCAL(u8, local_5, 5u);
-    const Ptr<Object_08B08450> gate_manager = object->f538;
+    const Ptr<Object_08B08450> gate_manager = object->manager;
     const u32 flag = flag_word & 0xFFu;
     if (call_virtual(game, gate_manager, 0x9Cu, {gate_manager}).v0 == 0u) {
         return 0u;
@@ -192,11 +192,11 @@ GT_FUNCTION(0x088EAC34u, Class_08CC3800_send_request, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08B089DC> kind_source = object->fA8;
     put(game, frame.at(0x228u), size);
     const u32 kind = func_08B08A70(game, kind_source);
-    const Ptr<Object_08B08450> manager = object->f538;
+    const Ptr<Object_08B08450> manager = object->manager;
     put16(game, frame.at(0x22Cu), kind);
     put(game, frame.at(0x230u), object);
     const Ptr<Object_08B089DC> key = object->fA8;
-    const Ptr<Object_088EAB7C_vtable> table = manager->f0;
+    const Ptr<Object_088EAB7C_vtable> table = manager->method_table;
     const u32 handler = table->f28;
     const u32 owner = func_08B08AC0(game, key);
     if (call_address(game, handler, {manager, frame.at(0u), key, owner, size, flag}).v0 == 0u) {
@@ -255,19 +255,19 @@ GT_FUNCTION(0x088EB530u, update_record_ready_flags, Void, (Game &game, Ptr<Objec
 // built on the stack (global 0x08CE9C54, and words +0x590 / +0x594). Returns 1.
 GT_FUNCTION(0x088EBD38u, Class_08CC38B8_register_entries_once, Word, (Game &game, Ptr<Object_088EB088> object)) {
     GT_FRAME(0x30u);
-    if (object->f588 == 0u) {
-        Ptr<Object_08B08450> manager = object->f538;
-        object->f578 = call_virtual(game, manager, 0x78u, {manager, data_08CDD564, object}).v0;
-        manager = object->f538;
-        object->f580 = call_virtual(game, manager, 0x78u, {manager, data_08CDD3E8, object}).v0;
-        manager = object->f538;
-        object->f57C = call_virtual(game, manager, 0x7Cu, {manager, data_08CDD3CC, object}).v0;
-        manager = object->f538;
-        object->f584 = call_virtual(game, manager, 0x7Cu, {manager, data_08CDD3B0, object}).v0;
+    if (object->done == 0u) {
+        Ptr<Object_08B08450> manager = object->manager;
+        object->first_id = call_virtual(game, manager, 0x78u, {manager, data_08CDD564, object}).v0;
+        manager = object->manager;
+        object->second_id = call_virtual(game, manager, 0x78u, {manager, data_08CDD3E8, object}).v0;
+        manager = object->manager;
+        object->third_id = call_virtual(game, manager, 0x7Cu, {manager, data_08CDD3CC, object}).v0;
+        manager = object->manager;
+        object->fourth_id = call_virtual(game, manager, 0x7Cu, {manager, data_08CDD3B0, object}).v0;
 
         const u32 global_value = g_08CE9C54;
         if (global_value != 0u) {
-            manager = object->f538;
+            manager = object->manager;
             put(game, frame.at(0u), text_08CA0B24);
             put(game, frame.at(4u), global_value);
             put(game, frame.at(8u), 0x3E8u);
@@ -279,10 +279,10 @@ GT_FUNCTION(0x088EBD38u, Class_08CC38B8_register_entries_once, Word, (Game &game
             g_08CDD3AC = call_virtual(game, manager, 0x7Cu, {manager, frame.at(0u), object}).v0;
         }
 
-        const u32 detail = object->f590;
+        const u32 detail = object->detail;
         if (detail != 0u) {
-            const u32 detail_value = object->f594;
-            manager = object->f538;
+            const u32 detail_value = object->detail_value;
+            manager = object->manager;
             put(game, frame.at(0u), text_08CA0B34);
             put(game, frame.at(4u), detail);
             put(game, frame.at(0xCu), 9u);
@@ -291,10 +291,10 @@ GT_FUNCTION(0x088EBD38u, Class_08CC38B8_register_entries_once, Word, (Game &game
             put8(game, frame.at(0x11u), 0u);
             put(game, frame.at(0x14u), 0u);
             put(game, frame.at(0x18u), 0u);
-            object->f58C = call_virtual(game, manager, 0x7Cu, {manager, frame.at(0u), object}).v0;
+            object->sixth_id = call_virtual(game, manager, 0x7Cu, {manager, frame.at(0u), object}).v0;
         }
     }
-    object->f588 = 1u;
+    object->done = 1u;
     return 1u;
 }
 
@@ -305,11 +305,11 @@ GT_FUNCTION(0x088EBEB8u, Class_08CC38B8_poll_manager_with_timeout, Word, (Game &
     const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08B099A4> session = func_08B0979C(game);
     const u32 index = get_timeout(game, session, 0u);
-    Ptr<Object_08B08450> manager = object->f538;
+    Ptr<Object_08B08450> manager = object->manager;
     const u32 limit = index * 60u;
     if (call_virtual(game, manager, 0xA8u, {manager}).v0 == 0u) {
-        const u32 polls = object->f560 + 1u;
-        object->f560 = polls;
+        const u32 polls = object->poll_count + 1u;
+        object->poll_count = polls;
         if (limit < polls) {
             func_08B0A998(game, 0x1Fu);
             return 0u;
@@ -317,24 +317,24 @@ GT_FUNCTION(0x088EBEB8u, Class_08CC38B8_poll_manager_with_timeout, Word, (Game &
             return 1u;
         }
     }
-    manager = object->f538;
+    manager = object->manager;
     if (signed_of(call_virtual(game, manager, 0xA8u, {manager}).v0) < 0) {
         func_08B0A998(game, 0x20u);
         return 0u;
     }
-    manager = object->f538;
+    manager = object->manager;
     if (call_virtual(game, manager, 0xA8u, {manager}).v0 != 1u) {
         return 1u;
     }
-    manager = object->f538;
+    manager = object->manager;
     if (call_virtual(game, manager, 0xA0u, {manager}).v0 == 0u) {
-        manager = object->f538;
-        const Ptr<Object_08B089DC> key = object->fA8;
+        manager = object->manager;
+        const Ptr<Object_08B089DC> key = object->pending_object;
         if (call_virtual(game, manager, 0x38u, {manager, key, flag}).v0 == 0u) {
             return 0u;
         }
     }
-    object->f560 = 0u;
+    object->poll_count = 0u;
     return 2u;
 }
 

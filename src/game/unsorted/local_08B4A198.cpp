@@ -125,15 +125,15 @@ GT_FUNCTION(0x08BC1538u, Class_08CC5200_destroy_and_free, Void, (Game &game, Ptr
 
 GT_FUNCTION(0x08BD045Cu, Class_08CC53A0_destroy, Word, (Game &game, Ptr<Object_08BCF958_2> self)) {
     GT_FRAME(0x10u);
-    self->f0 = pointer_cast<Object_08BCF828_table>(methods_08CC53A0);
+    self->method_table = pointer_cast<Object_08BCF828_table>(methods_08CC53A0);
     release_object(game, self->fA0);
     release_object(game, self->f98);
     release_object(game, self->f8C);
     release_object(game, self->f84);
-    self->f0 = pointer_cast<Object_08BCF828_table>(methods_08CC53C0);
+    self->method_table = pointer_cast<Object_08BCF828_table>(methods_08CC53C0);
     release_object(game, self->f2C);
-    release_object_second_count(game, self->f20.f4.f0);
-    self->f0 = pointer_cast<Object_08BCF828_table>(methods_08CC3000);
+    release_object_second_count(game, self->inner_object.f4.f0);
+    self->method_table = pointer_cast<Object_08BCF828_table>(methods_08CC3000);
     return methods_08CC3000;
 }
 

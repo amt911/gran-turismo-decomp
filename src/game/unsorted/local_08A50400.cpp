@@ -59,31 +59,31 @@ GT_FUNCTION(0x08A50400u, initialize_fonts, Void, (Game &game, Ptr<Object_08A5040
 
     const u32 first_handle = platform::font_new_lib(game, first_request, address_of(error));
     u32 status = error;
-    self->f0 = first_handle;
+    self->first_handle = first_handle;
     if (status != 0u) {
         return;
     }
     const u32 second_handle = platform::font_new_lib(game, second_request, address_of(error));
     status = error;
-    self->f4 = second_handle;
+    self->second_handle = second_handle;
     if (status != 0u) {
         return;
     }
     compute_range_start_offsets(game);
     u32 object = static_cast<u32>(operator_new(game, 0x14u));
     construct_font_entry(game, object, text_08CAF384);
-    self->f8 = pointer_cast<Object_08A4FC60>(Ptr<Object_08A4F76C>(object));
+    self->second_font = pointer_cast<Object_08A4FC60>(Ptr<Object_08A4F76C>(object));
     if (object != 0u) {
-        if (load_font_metrics(game, object, self->f0, 0u) != 0u) {
-            const Ptr<Object_08A4F76C> target = pointer_cast<Object_08A4F76C>(self->f8);
-            const u32 handle = self->f0;
+        if (load_font_metrics(game, object, self->first_handle, 0u) != 0u) {
+            const Ptr<Object_08A4F76C> target = pointer_cast<Object_08A4F76C>(self->second_font);
+            const u32 handle = self->first_handle;
             build_glyph_cache(game, target, handle, 0u);
         }
     }
     object = static_cast<u32>(operator_new(game, 0x60u));
     reset_font_object_state(game, object);
-    self->fC = object;
-    if (object != 0u) open_font_and_start_worker(game, object, self->f4);
+    self->first_font = object;
+    if (object != 0u) open_font_and_start_worker(game, object, self->second_handle);
 }
 
 } // namespace gt::game

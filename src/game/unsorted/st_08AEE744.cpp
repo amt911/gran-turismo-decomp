@@ -32,7 +32,7 @@ GT_FUNCTION(0x08AEE744u, open_file_with_retry, Void, (Game &game, Ptr<Object_088
     const Ptr<Object_08AEE744_state> state = pointer_cast<Object_08AEE744_state>(&g_08D41AD0);
     *handle_out = 0xFFFFFFFFu;
     *size_out = 0u;
-    const u32 stopped = stop->f0;
+    const u32 stopped = stop->stop_flag;
       // the address load in the delay slot of the stop test
     if (stopped != 0u) return;
     for (;;) {
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AEE744u, open_file_with_retry, Void, (Game &game, Ptr<Object_088
             log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0xBFEu, text_08C924E4, path);
         }
         wait_for_nonzero_word(game, stop);
-        const u32 stop_now = stop->f0;
+        const u32 stop_now = stop->stop_flag;
         if (stop_now != 0u) return;
     }
 }
@@ -98,11 +98,11 @@ GT_FUNCTION(0x08AF4478u, set_look_at_pulled_back, Void, (Game &game, Ptr<Object_
     {
         GT_FRAME(0x20u);
         func_08B507B8(game, source);
-        set_position_3(game, pointer_cast<Object_08AF43B4>(self), address_of(source->f30));
-        set_up_vector(game, pointer_cast<Object_08AF43EC>(self), address_of(source->f10));
-        x = self->f14.x - source->f20 * scale;
-        y = self->f14.y - scale * source->f24;
-        z = self->f14.z - scale * source->f28;
+        set_position_3(game, pointer_cast<Object_08AF43B4>(self), address_of(source->rotation_vector));
+        set_up_vector(game, pointer_cast<Object_08AF43EC>(self), address_of(source->row_1));
+        x = self->f14.x - source->m20 * scale;
+        y = self->f14.y - scale * source->m21;
+        z = self->f14.z - scale * source->m22;
     }
     func_08AF430C(game, self, x, y, z);
 }
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08AF5BF0u, update_node_tree_matrices, Void, (Game &game, Ptr<Objec
     GT_FRAME(0xA0u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(u8, local_40, 0x40u);
-    const Ptr<Object_08AF5BF0_node> node = object->f9C + index * 128u;
+    const Ptr<Object_08AF5BF0_node> node = object->nodes + index * 128u;
     const s32 first_child = node->f8;
     if (first_child >= 0) {
         copy_matrix4_vfpu(game, address_of(local_40), matrix);
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08AF5BF0u, update_node_tree_matrices, Void, (Game &game, Ptr<Objec
     }
     func_08B507B8(game, pointer_cast<Object_0886CBE8_1>(matrix));
     const u32 slot_again = static_cast<u32>(node->fA);
-    const Ptr<Object_08AF5BF0_entry> entry = object->f50 + slot_again * 0x48u;
+    const Ptr<Object_08AF5BF0_entry> entry = object->node_entries + slot_again * 0x48u;
     gt_libc_memmove(game, address_of(entry->f0), matrix, 0x40u);
 }
 
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08AF5D60u, compose_node_tree_transforms, Void, (Game &game, Ptr<Ob
         copy(pointer_cast<u32>(&local_4C), pointer_cast<u32>(local), 4u);
         copy(pointer_cast<u32>(&local_20), local + 0x10u, 3u);
         func_08B4BAA8(game, rotation, &local_20);
-        add_vector3(game, position, position, &local_20.f0.x);
+        add_vector3(game, position, position, &local_20.vector.x);
         func_08B4B858(game, rotation, &local_4C);
     }
     const Ptr<Object_08AF5D60_4> result = index * 32u + output;

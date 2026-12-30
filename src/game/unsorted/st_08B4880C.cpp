@@ -45,7 +45,7 @@ GT_FUNCTION(0x08B488BCu, find_value_for_key, Word, (Game &game, Ptr<Object_08B48
     Ptr<Object_08B48848> entry = 0u;
     {
         GT_FRAME(0x10u);
-        if (self->f0 == 0u) return 0u;
+        if (self->owned_buffer == 0u) return 0u;
         entry = find_entry_pointer_by_key(game, self, key);
     }
     return forward_value_lookup(game, self, entry, value);

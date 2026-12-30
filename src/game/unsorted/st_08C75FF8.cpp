@@ -191,16 +191,16 @@ GT_FUNCTION(0x08C766B4u, func_08C766B4, Word, (Game &game, Ptr<Object_08C766B4> 
 // +0x78 and +0x80; then frees the word at +0x94 and clears +0xA0, +0x94, +0x98 and +0x9C. v0 ends as the freed +0x94 word or that call's result.
 GT_FUNCTION(0x08C76AFCu, free_buffers_2, Void, (Game &game, Ptr<Object_08C76AFC> object)) {
     GT_FRAME(0x10u);
-    if (object->f80 != 0u) {
+    if (object->has_buffers != 0u) {
         const u32 first = object->f78;
         if (first != 0u) operator_delete_array(game, first);
         object->f78 = 0u;
-        object->f80 = 0u;
+        object->has_buffers = 0u;
     }
-    const Ptr<u8> second = object->f94;
+    const Ptr<u8> second = object->buffer_base;
     if (second != 0u) operator_delete_array(game, second);
-    object->fA0 = 0u;
-    object->f94 = 0u;
+    object->buffer_end = 0u;
+    object->buffer_base = 0u;
     object->f98 = 0u;
     object->f9C = 0u;
 }

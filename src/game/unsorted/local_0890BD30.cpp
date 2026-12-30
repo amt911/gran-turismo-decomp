@@ -101,11 +101,11 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     // 0x0890BD3C: this[0] = an 8-byte holder whose record Class_08CD7138_construct_2 builds.
     const Ptr<Object_08AF1068_1> holder = allocate(game, 8u);
     Class_08CD7138_construct_2(game, holder, 0u, 0u);
-    self->f0 = holder;
+    self->root = holder;
 
     // 0x0890BD7C: this[4] = the static 0x08D769F0 behind the guard byte 0x08D769E8 (vtable 0x08CC56D8).
     build_static_once(game, data_08D769E8, table_08D769F0, methods_08CC56D8);
-    self->f4 = table_08D769F0;
+    self->table = table_08D769F0;
 
     // 0x0890BDC8: this[8] and this[0xC] zero; this[0x10] = a 0xC-byte table holder; this[0x14] = the static
     // 0x08D769F4 behind the same guard byte 0x08D769E0 (vtable 0x08CC5708).
@@ -113,9 +113,9 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     self->fC = 0u;
     const Ptr<Object_08AF11A0> holder10 = allocate(game, 0xCu);
     construct_list_state_holder(game, holder10);
-    self->f10 = holder10;
+    self->channels = holder10;
     build_static_once(game, data_08D769E0, table_08D769F4, methods_08CC5708);
-    self->f14 = table_08D769F4;
+    self->shared_table_1 = table_08D769F4;
 
     // 0x0890BE38: this[0x18]/this[0x1C] zero, this[0x20] = a second 0xC-byte holder, then the guard expanded again
     // for this[0x24] = the static 0x08D769F4.
@@ -123,32 +123,32 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     self->f1C = 0u;
     const Ptr<Object_08AF11A0> holder20 = allocate(game, 0xCu);
     construct_list_state_holder(game, holder20);
-    self->f20.f0 = holder20;
+    self->target_slot.f0 = holder20;
     build_static_once(game, data_08D769E0, table_08D769F4, methods_08CC5708);
-    self->f24 = table_08D769F4;
+    self->shared_table_2 = table_08D769F4;
 
     // 0x0890BE9C: this[0x28] = a third 0xC-byte holder, this[0x2C] = the static again through a third expansion.
     const Ptr<Object_08AF11A0> holder28 = allocate(game, 0xCu);
     construct_list_state_holder(game, holder28);
-    self->f28 = holder28;
+    self->secondary_channels = holder28;
     build_static_once(game, data_08D769E0, table_08D769F4, methods_08CC5708);
-    self->f2C = table_08D769F4;
+    self->shared_table_3 = table_08D769F4;
 
     // 0x0890BEF0: the scalar members, then func_08AF11A0 on the table this[0x10] with handler 0x08CA1744.
     self->fE8 = 2u;
-    self->f30 = 0u;
-    self->f34 = 0u;
-    self->f5C = 0u;
+    self->count = 0u;
+    self->shared = 0u;
+    self->entry_count = 0u;
     self->fE0 = 0u;
     self->fE4 = 0u;
     self->fEC = 1.0F;
     self->fFC = 0u;
     self->f100 = 0u;
-    func_08AF11A0(game, self->f10, text_08CA1744);
+    func_08AF11A0(game, self->channels, text_08CA1744);
 
     // 0x0890BF40: a 0x24-byte record registered in this[0x10] (mask 0x20, value 0, flags 1/1) through two temporary
     // shared_ptrs: +0xC0 carries the record with box 0x08CC5738 (make_shared_box_3) and +0xC8 its counted copy.
-    const Ptr<Object_08AF11A0> container10 = self->f10;
+    const Ptr<Object_08AF11A0> container10 = self->channels;
     const Ptr<Object_08AF2238> record6 = make_record_24(game);
     make_shared_box_3(game, frame.at(0xC0u), record6);
     copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_C8), frame.at(0xC0u));
@@ -167,11 +167,11 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     release_box(game, word(game, frame.at(0xB4u)));
     // 0x0890C1AC: the holder's bytes +0x311..+0x313 cleared, then func_08AF11A0 on this[0x20] with 0x08CA174C.
     fill_three_bytes(game, container10, 0u);
-    func_08AF11A0(game, self->f20.f0, text_08CA174C);
+    func_08AF11A0(game, self->target_slot.f0, text_08CA174C);
 
     // 0x0890C1D0: another 0x24-byte record, this time in this[0x20] (mask 0x20, value 0, flags 1/1); box 0x08CC5738
     // at +0xA0, copy at +0xA8.
-    const Ptr<Object_08AF11A0> container20 = self->f20.f0;
+    const Ptr<Object_08AF11A0> container20 = self->target_slot.f0;
     const Ptr<Object_08AF2238> record8 = make_record_24(game);
     make_shared_box_3(game, frame.at(0xA0u), record8);
     copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_A8), frame.at(0xA0u));
@@ -186,8 +186,8 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     record9->fC = 0u;
     record9->f8 = 0u;
     record9->f1C = 1.0F;
-    record9->f20 = 25.0F;
-    record9->f0 = pointer_cast<Object_08BDB214_table>(methods_08CD7068);
+    record9->scale = 25.0F;
+    record9->method_table = pointer_cast<Object_08BDB214_table>(methods_08CD7068);
     record9->f14 = 0u;
     record9->f15 = 0u;
     record9->f18 = 0.0f;
@@ -210,8 +210,8 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     record10->f4 = 0u;
     record10->f18 = std::bit_cast<float>(0xBB160000u);
     record10->f1C = std::bit_cast<float>(0x3F7FFF00u);
-    record10->f20 = 25.0F;
-    record10->f0 = pointer_cast<Object_08BDB214_table>(methods_08CD7068);
+    record10->scale = 25.0F;
+    record10->method_table = pointer_cast<Object_08BDB214_table>(methods_08CD7068);
     record10->f24 = 1u;
     record10->f14 = 0u;
     record10->f15 = 0u;
@@ -249,9 +249,9 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     record13->fC = 0u;
     record13->f8 = 0u;
     record13->f4 = 0u;
-    record13->f18 = std::bit_cast<float>(0xBB160000u);
-    record13->f1C = std::bit_cast<float>(0x3F7FFF00u);
-    record13->f0 = pointer_cast<Object_08BDB238_table>(methods_08CD7098);
+    record13->depth_min = std::bit_cast<float>(0xBB160000u);
+    record13->depth_max = std::bit_cast<float>(0x3F7FFF00u);
+    record13->method_table = pointer_cast<Object_08BDB238_table>(methods_08CD7098);
     record13->f14 = 0u;
     record13->f15 = 0u;
     put(game, frame.at(0x50u), record13);
@@ -296,11 +296,11 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     append_shared_pool_record(game, container20, frame.at(0x18u), 0x2000u, 0u, 0u);
     release_box(game, word(game, frame.at(0x1Cu)));
     release_box(game, word(game, frame.at(0x14u)));
-    func_08AF11A0(game, self->f28, text_08CA1754);
+    func_08AF11A0(game, self->secondary_channels, text_08CA1754);
 
     // 0x0890CEE8: the same 0x14-byte record through append_shared_pool_record (mask 0x2000, flags 0/0) in this[0x28]; box at
     // the frame base +0x0, copy at +0x8. Then the holder's bytes cleared and the final pass reset_all_channels_and_continue(this).
-    const Ptr<Object_08AF11A0> container28 = self->f28;
+    const Ptr<Object_08AF11A0> container28 = self->secondary_channels;
     const Ptr<Object_08AF23C0> record18 = make_record_14(game, frame.at(0x0u));
     copy_counted_pointer(game, frame.at(0x8u), frame.at(0x0u));
     append_shared_pool_record(game, container28, frame.at(0x8u), 0x2000u, 0u, 0u);

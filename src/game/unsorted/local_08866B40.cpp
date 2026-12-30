@@ -26,24 +26,24 @@ using namespace structured;
 // stack for 0x0888A0F4 (and 0x08917060), then tells the listener at self+0x94 through its virtuals +0x30 and +0x14.
 GT_FUNCTION(0x08866B40u, set_up_screen_2, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<Object_08866B40_1> words)) {
     GT_FRAME(0x70u);
-    const Ptr<Object_08AF1274_1> name = address_of(self->f4524);
-    const Ptr<Object_08867D0C_1> slot = address_of(self->f45D4);
+    const Ptr<Object_08AF1274_1> name = address_of(self->name);
+    const Ptr<Object_08867D0C_1> slot = address_of(self->area);
     const u32 record = frame.at(0x14u);
     const Ptr<Object_08916AC0_1> first = words->f0;
     const u32 second = words->f4;
-    func_0890B3D8(game, self->f98);
-    reset_all_channels(game, self->f98);
-    append_entry_if_room(game, self->f98, second, 0u, 1.0f);
+    func_0890B3D8(game, self->current_view);
+    reset_all_channels(game, self->current_view);
+    append_entry_if_room(game, self->current_view, second, 0u, 1.0f);
     func_08AF2640(game, pointer_cast<Object_08AF2640>(name));
     const Ptr<Object_08916AC0> answer = find_or_refill_cache_node(game, self + 0x45DCu, first);
-    const Ptr<Object_0890B014> count = answer == 0u ? nullptr : address_of(answer->f4);
-    self->f98->f30 = count;
-    const Ptr<Object_08869D04_1> object = self->f98;
-    const Ptr<Object_08AF11A0> field_28 = object->f28;
+    const Ptr<Object_0890B014> count = answer == 0u ? nullptr : address_of(answer->state);
+    self->current_view->count = count;
+    const Ptr<Object_08869D04_1> object = self->current_view;
+    const Ptr<Object_08AF11A0> field_28 = object->secondary_channels;
     const u32 field_e0 = object->fE0;
-    const Ptr<Object_08AF11A0> field_20 = object->f20.f0;
+    const Ptr<Object_08AF11A0> field_20 = object->target_slot.f0;
     const u32 field_8 = object->f8;
-    const Ptr<Object_08AF11A0> field_10 = object->f10;
+    const Ptr<Object_08AF11A0> field_10 = object->channels;
     const u32 field_18 = object->f18;
     put(game, frame.at(0x18u), field_20);
     put(game, frame.at(0x1Cu), field_8);
@@ -57,12 +57,12 @@ GT_FUNCTION(0x08866B40u, set_up_screen_2, Void, (Game &game, Ptr<Object_0885DD70
     put(game, frame.at(0x34u), 0u);
     put8(game, frame.at(0x3Cu), 0u);
     put(game, frame.at(0x40u), 0u);
-    dispatch_object_to_handler(game, address_of(self->f4584), record, slot, first);
+    dispatch_object_to_handler(game, address_of(self->node_list), record, slot, first);
     if (answer != 0u) apply_screen_record_to_answer(game, answer, record, slot, first);
-    self->f98->f34 = name;
-    const Ptr<Object_0890F664_1> head = self->f3F98;
-    const Ptr<Object_08869D04_1> current = self->f98;
-    const Ptr<Object_08866B40_listener> listener = self->f94;
+    self->current_view->shared = name;
+    const Ptr<Object_0890F664_1> head = self->request;
+    const Ptr<Object_08869D04_1> current = self->current_view;
+    const Ptr<Object_08866B40_listener> listener = self->listener;
     put(game, frame.at(0u), head);
     put(game, frame.at(8u), current);
     put(game, frame.at(4u), 0u);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08866B40u, set_up_screen_2, Void, (Game &game, Ptr<Object_0885DD70
     // The fourth argument register still reaches the first virtual: `first`, or what 0x08917060 left there.
     const GuestResult notified = answer == 0u ? call_pointer(game, notify, {listener, frame.at(0u), listener, first})
                                               : call_pointer(game, notify, {listener, frame.at(0u), listener});
-    const Ptr<Object_08866B40_listener> other = self->f94;
+    const Ptr<Object_08866B40_listener> other = self->listener;
     call_virtual(game, other, 0x14u, {other, notified.a1});
 }
 
@@ -95,13 +95,13 @@ GT_FUNCTION(0x0886E4D8u, Class_08CBF770_load_fser_record_for_object, Void, (Game
             func_08AC26DC(game);
             const u32 length = local_14.f0;
             if (length != 0u) {
-                build_source_text_string(game, &local_18, object->f1C, length);
-                const u32 record = local_18.f0;
+                build_source_text_string(game, &local_18, object->handler, length);
+                const u32 record = local_18.text;
                 lookup_variable_stride_entry(game, address_of(local_4), key, 1u);
                 const u32 value = func_08AC28B8(game, &local_4);
                 forward_text_to_active_part(game, object, record, value);
                 func_08AC26DC(game);
-                const u32 held = local_18.f0;
+                const u32 held = local_18.text;
                 const u32 header = held - 0xCu;
                 if (header != data_08D75298) {
                     const u32 count = exchange_and_add(game, held - 4u, 0xFFFFFFFFu);

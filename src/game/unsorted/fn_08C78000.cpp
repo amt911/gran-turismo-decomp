@@ -122,7 +122,7 @@ GT_FUNCTION(0x08C786B4u, Filebuf_destroy, Void, (Game &game, Ptr<Object_08C7863C
 
 // 0x08C78724 (a0 = an object of a virtual base): tail call 0x08C78744(this + *(*(this) - 0xC)).
 GT_FUNCTION(0x08C78724u, func_08C78724, Void, (Game &game, Ptr<Object_08C78724> self)) {
-    const u32 offset = word(game, self->f0 - 0xCu);
+    const u32 offset = word(game, self->method_table - 0xCu);
     Fstream_destroy_and_free(game, self + offset);
 }
 
@@ -136,12 +136,12 @@ GT_FUNCTION(0x08C78738u, func_08C78738, Void, (Game &game, u32 self)) {
 GT_FUNCTION(0x08C787F8u, destroy_file_stream, Void, (Game &game, Ptr<Object_08C5457C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDC298;
+        self->method_table = methods_08CDC298;
         close_file_stream(game, pointer_cast<Object_08C76AFC>(self));
-        func_08B61708(game, address_of(self->f24));
-        self->f0 = methods_08CDBDF0;
+        func_08B61708(game, address_of(self->file_handle));
+        self->method_table = methods_08CDBDF0;
     }
-    release_reference_3(game, address_of(self->f1C));
+    release_reference_3(game, address_of(self->locale));
 }
 
 // Stream buffer self underflows, looking the lookup index up twice in source's container, then grows or fills
@@ -161,41 +161,41 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
     };
     const auto reset_area = [&]() -> u32 {
         if (terminate_output(game, self) == 0u) {
-            self->f90 = 0u;
+            self->host = 0u;
             return 0u;
         }
         const u32 stream = self->f78;
         self->f14 = 0u;
         self->fC = stream;
-        self->f4 = stream;
+        self->begin = stream;
         self->f8 = stream;
         self->f10 = 0u;
         self->f18 = 0u;
-        self->f90 = element;
+        self->host = element;
         return stream;
     };
     const auto throw_path = [&]() -> u32 {
         const u64 report = func_08B5A9FC(game);
         if (static_cast<u32>(report) == 0u) {
-            self->f90 = element;
+            self->host = element;
             return 0u;
         }
         return reset_area();
     };
     const auto fill_area = [&]() -> u32 {
-        const Ptr<u8> base = self->f94;
-        const Ptr<Object_08C76B7C_current> object = self->f90;
+        const Ptr<u8> base = self->buffer_base;
+        const Ptr<Object_08C76B7C_current> object = self->host;
         const u32 read = call_virtual(game, object, 0x1Cu, {object, self + 0x60u, base, self->f9C,
-                                       self->f8 - self->f4}).v0;
+                                       self->f8 - self->begin}).v0;
         const Ptr<u8> position = base + read;
         self->f9C = position;
-        u32 count = self->fA0 - position;
+        u32 count = self->buffer_end - position;
         if (count != 0u) {
-            gt_libc_memmove(game, self->f94, position, count);
+            gt_libc_memmove(game, self->buffer_base, position, count);
         } else {
             count = 0u;
         }
-        const Ptr<u8> start = self->f94;
+        const Ptr<u8> start = self->buffer_base;
         const u32 stream = self->f78;
         const u32 w0 = self->f30[0u];
         const u32 w1 = self->f30[1u];
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         const u32 w3 = self->f30[3u];
         const u32 w4 = self->f30[4u];
         const u32 w5 = self->f30[5u];
-        self->fA0 = address_of(start[count]);
+        self->buffer_end = address_of(start[count]);
         self->fC = stream;
         self->f60[0u] = w0;
         self->f60[1u] = w1;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         self->f60[4u] = w4;
         self->f60[5u] = w5;
         self->f9C = start;
-        self->f4 = stream;
+        self->begin = stream;
         self->f8 = stream;
         self->f14 = 0u;
         self->f10 = 0u;
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         self->f48[3u] = w3;
         self->f48[4u] = w4;
         self->f48[5u] = w5;
-        self->f90 = element;
+        self->host = element;
         return start + count;
     };
     const auto setup_area = [&]() -> u32 {
@@ -231,15 +231,15 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         for (u32 i = 0u; i < 8u; ++i) put(game, frame.at(i * 4u), word(game, frame.at(0x20u + i * 4u)));
         const u32 first = word(game, frame.at(0x20u));
         if (first != 0xFFFFFFFFu || word(game, frame.at(0x24u)) != first) {
-            self->f90 = element;
+            self->host = element;
             return 0xFFFFFFFFu;
         }
-        self->f90 = 0u;
+        self->host = 0u;
         return 0xFFFFFFFFu;
     };
     const auto no_stream = [&](u32 pending) -> u32 {
         if (pending == 0u) {
-            self->f90 = element;
+            self->host = element;
             return 0u;
         }
         return reset_area();
@@ -259,33 +259,33 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         }
     }
     if (func_08B61534(game, self + 0x24u) == 0u) {
-        self->f90 = element;
+        self->host = element;
         return 0u;
     }
-    if (self->f81 == 0u && self->f82 == 0u) {
+    if (self->is_buffered == 0u && self->f82 == 0u) {
         return no_stream(0u);
     }
-    const Ptr<Object_08C76B7C_current> grower = self->f90;
+    const Ptr<Object_08C76B7C_current> grower = self->host;
     if (grower == 0u) return throw_path();
     const u32 grown = call_virtual(game, grower, 0x14u, {grower}).v0;
     if (grown == 0xFFFFFFFFu) {
-        self->f90 = 0u;
+        self->host = 0u;
         return 0xFFFFFFFFu;
     }
-    if (self->f81 == 0u) {
+    if (self->is_buffered == 0u) {
         return no_stream(self->f82);
     }
-    const Ptr<Object_08C76B7C_current> stream_object = self->f90;
+    const Ptr<Object_08C76B7C_current> stream_object = self->host;
     if (stream_object == 0u) return throw_path();
     const u32 stream_result = call_virtual(game, stream_object, 0x18u, {stream_object}).v0;
     if (stream_result == 0u) return fill_area();
     if (element == 0u) {
-        self->f90 = element;
+        self->host = element;
         return stream_result;
     }
     const u32 element_result = call_virtual(game, element, 0x18u, {element}).v0;
     if (element_result == 0u) return setup_area();
-    self->f90 = element;
+    self->host = element;
     return element_result;
 }
 
@@ -361,7 +361,7 @@ GT_FUNCTION(0x08C798E8u, func_08C798E8, Void, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08C798FCu, Ifstream_destroy_and_free, Void, (Game &game, Ptr<Object_08C79828> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CDC314;
-    self->fAC.f0 = methods_08CDC328;
+    self->fAC.method_table = methods_08CDC328;
     Filebuf_destroy(game, address_of(self->f8));
     const Ptr<Object_08C798FC_base> base = pointer_cast<Object_08C798FC_base>(&g_08CDC2F8);
     const u32 first = base->f4;
@@ -370,7 +370,7 @@ GT_FUNCTION(0x08C798FCu, Ifstream_destroy_and_free, Void, (Game &game, Ptr<Objec
     self->f0 = first;
     put(game, self + offset, second);
     self->f4 = 0u;
-    self->fAC.f0 = methods_08CDB088;
+    self->fAC.method_table = methods_08CDB088;
     destroy_callback_list_and_reference(game, address_of(self->fAC));
     frame.close();
     operator_delete(game, self);
@@ -412,16 +412,16 @@ GT_FUNCTION(0x08C79F90u, func_08C79F90, Void, (Game &game, Ptr<u32> self)) {
 // constructor at this + 0xA8 and a chain constructor.
 GT_FUNCTION(0x08C79FA4u, Ofstream_destroy_and_free, Void, (Game &game, Ptr<Object_08C79A90> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CDC374;
-    self->fA8.f0 = methods_08CDC388;
-    Filebuf_destroy(game, address_of(self->f4));
+    self->method_table = methods_08CDC374;
+    self->fA8.method_table = methods_08CDC388;
+    Filebuf_destroy(game, address_of(self->filebuf));
     const Ptr<Object_08C79FA4_base> base = pointer_cast<Object_08C79FA4_base>(&g_08CDC358);
     const u32 first = base->f4;
     const u32 second = base->f8;
     const u32 offset = word(game, first - 0xCu);
-    self->f0 = first;
+    self->method_table = first;
     put(game, self + offset, second);
-    self->fA8.f0 = methods_08CDB088;
+    self->fA8.method_table = methods_08CDB088;
     destroy_callback_list_and_reference(game, address_of(self->fA8));
     frame.close();
     operator_delete(game, self);
@@ -461,8 +461,8 @@ GT_FUNCTION(0x08C7A064u, copy_construct_stream_record_fields, Word, (Game &game,
 // the block (vtable words, and the sub-record words at the offsets the table gives), clears the block's +0x70..+0x84 fields,
 // runs 0x08C771D4 on the +0xC record and answers 0x08C54A7C on the block with the record.
 GT_FUNCTION(0x08C7A14Cu, construct_stream_with_cleared_block, Word, (Game &game, Ptr<Object_08C553B0> object)) {
-    const Ptr<Object_08C78724> block = address_of(object->fB0);
-    const Ptr<Object_08C7863C> record = address_of(object->fC);
+    const Ptr<Object_08C78724> block = address_of(object->stream_block);
+    const Ptr<Object_08C7863C> record = address_of(object->file_buffer);
     GT_FRAME(0x20u);
     IosBase_construct(game, pointer_cast<Object_08B6534C>(block));
     const Ptr<Object_08C7A14C_table> table = pointer_cast<Object_08C7A14C_table>(&g_08CDC420);
@@ -480,9 +480,9 @@ GT_FUNCTION(0x08C7A14Cu, construct_stream_with_cleared_block, Word, (Game &game,
     slot_a->f0 = w0c;
     slot_b->f8 = w14;
     slot_c->f0 = w18;
-    object->f0 = methods_08CDC454;
-    block->f0 = methods_08CDC47C;
-    object->f8 = methods_08CDC468;
+    object->method_table = methods_08CDC454;
+    block->method_table = methods_08CDC47C;
+    object->secondary_method_table = methods_08CDC468;
     block->f70 = 0u;
     block->f75 = 0u;
     block->f78 = 0u;
@@ -551,7 +551,7 @@ GT_FUNCTION(0x08C7A274u, construct_open_stream_record_pointers, Word, (Game &gam
 
 // 0x08C7A710 (self = object): v0 = the word at -0xC of the object's vtable; self += v0; tail call 0x08C7A730.
 GT_FUNCTION(0x08C7A710u, func_08C7A710, Void, (Game &game, Ptr<Object_08C78724> self)) {
-    const u32 vtable = self->f0;
+    const u32 vtable = self->method_table;
     const u32 answer = word(game, vtable - 0xCu);
     const Ptr<Object_08C553B0> base_object = self + answer;
     Fstream_destroy(game, base_object);

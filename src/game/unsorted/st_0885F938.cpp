@@ -43,12 +43,12 @@ using namespace st_0885F938;
 GT_FUNCTION(0x088A2FA4u, destroy_byte_array_and_items, Word, (Game &game, Ptr<Object_088A2FA4> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 8u}, {31u, 0xCu}, {17u, 4u}, {16u, 0u}});
-    self->f0 = methods_08CC27E8;
+    self->method_table = methods_08CC27E8;
     const u32 bytes = self->fC;
     if (bytes != 0u) operator_delete_array(game, bytes);
-    const u32 member = self->f8;
+    const u32 member = self->member;
     if (member != 0u) call_virtual(game, member, 4u, {member});
-    const u32 head = self->f4;
+    const u32 head = self->head;
     if (head != 0u) {
         const u32 count = word(game, head - 4u);
         u32 item = head + count * 0x7Cu;
@@ -56,19 +56,19 @@ GT_FUNCTION(0x088A2FA4u, destroy_byte_array_and_items, Word, (Game &game, Ptr<Ob
             do {
                 item -= 0x7Cu;
                 call_virtual(game, item, 0u, {item});
-            } while (self->f4 != item);
+            } while (self->head != item);
         }
         operator_delete_array(game, item - 4u);
     }
-    self->f0 = methods_08CC2990;
+    self->method_table = methods_08CC2990;
     return methods_08CC2990;
 }
 
 // `holder` (a0) points to the owner word; takes the level record owner+0x38+384*(s8)(owner+8) through 0x08932558 and
 // tail-calls 0x08930A9C(level id, v1 as 0x08932558 leaves it (the owner if untouched), a1, a2).
 GT_FUNCTION(0x088A60E8u, copy_car_short_name_2, Void, (Game &game, Ptr<Object_0881AFA0_1> holder, Ptr<u8> first, u32 second)) {
-    const Ptr<Object_088A5450> owner = holder->f0[0u].f0;
-    const s32 level = s8(owner->f4.f4[0u]);
+    const Ptr<Object_088A5450> owner = holder->car_parameter[0u].f0;
+    const s32 level = s8(owner->level_records.f4[0u]);
     const Ptr<Object_0892C9F0> record = owner + static_cast<u32>(level) * 384u + 0x38u;
     u64 result = 0u;
     {

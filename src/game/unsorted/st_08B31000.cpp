@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B31000u, update_shared_object, Word, (Game &game, Ptr<Object_08B
     put(game, frame.at(0x11Cu), word(game, object + 0xA4u));
     put(game, frame.at(0x114u), length);
     put(game, frame.at(0x118u), word(game, object + 0xA0u));
-    libc_strncpy(game, frame.at(0x128u), address_of(object->f1C), 0x80u);
+    libc_strncpy(game, frame.at(0x128u), address_of(object->name_buffer), 0x80u);
     const u64 stamp = func_08B2E05C(game);
     const u32 stamp_low = static_cast<u32>(stamp);
     const u32 stamp_high = static_cast<u32>(stamp >> 32);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B31000u, update_shared_object, Word, (Game &game, Ptr<Object_08B
     put(game, frame.at(0xCu), stamp_high);
     put(game, frame.at(0x1B0u), stamp_low);
     put(game, frame.at(0x1B4u), stamp_high);
-    gt_libc_memcpy(game, &local_10, &payload.f0[0], stored_length);
+    gt_libc_memcpy(game, &local_10, &payload.buffer[0], stored_length);
     const u32 total = word(game, frame.at(4u)) + 0x10u;
     if (send_data_to_entries(game, object, frame.at(0u), total, 3u, 1u, 0u) == 0u) {
         return 0u;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08B3265Cu, initialize_adhoc_network, Word, (Game &game, Ptr<Object
     if (platform::net_adhoc_init(game) < 0) {
         return 0u;
     }
-    const Ptr<Object_08B3265C_descriptor> descriptor = address_of(self->fC);
+    const Ptr<Object_08B3265C_descriptor> descriptor = address_of(self->descriptor);
     const u32 first_word = descriptor->f0;
     const u32 second_word = descriptor->f4;
     const u32 last_byte = descriptor->f8;
@@ -161,9 +161,9 @@ GT_FUNCTION(0x08B3265Cu, initialize_adhoc_network, Word, (Game &game, Ptr<Object
     const u32 holder = raise_thread_priority(game);
     const u32 lock = func_08B35214(game);
     gt_libc_page_heap_heap_lock(game, lock);
-    free_memory_block_3(game, address_of(self->f18));
+    free_memory_block_3(game, address_of(self->adhoc_stack));
     const s32 pool = platform::net_adhocctl_init(game, 0x2C00, 0x11, frame.at(0u));
-    if (pool < 0) self->f18.f0 = allocate_memory_block_2(game, 0x2C00u);
+    if (pool < 0) self->adhoc_stack.f0 = allocate_memory_block_2(game, 0x2C00u);
     gt_libc_page_heap_heap_unlock(game, lock);
     func_08B2E0A4(game, holder);
     if (pool < 0) {
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08B3265Cu, initialize_adhoc_network, Word, (Game &game, Ptr<Object
     self->f4 = 0u;
     const s32 registered = platform::net_adhocctl_add_handler(game, 0x08B323CCu, self);
     if (registered < 0) {
-        terminate_adhocctl(game, address_of(self->f18));
+        terminate_adhocctl(game, address_of(self->adhoc_stack));
         platform::net_adhoc_term(game);
         return 0u;
     }

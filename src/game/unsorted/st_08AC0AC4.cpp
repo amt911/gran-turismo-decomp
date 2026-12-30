@@ -73,21 +73,21 @@ GT_FUNCTION(0x08AC1788u, find_name_record_string, Word, (Game &game, Ptr<Object_
 // 0x08AC1788 result that 0x08B7B8C4 accepts for `wanted`; answers its index, or -1.
 GT_FUNCTION(0x08AC187Cu, Class_08CD6530_find_entry_index_by_name, Word, (Game &game, Ptr<Object_0887D38C> self, Ptr<u8> wanted)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08AC1E18_1> table = self->f30;
+    Ptr<Object_08AC1E18_1> table = self->record_table;
     u32 index = 0xFFFFFFFFu;
-    if (table != 0u && wanted != 0u && signed_of(table->f10) > 0) {
+    if (table != 0u && wanted != 0u && signed_of(table->entry_count) > 0) {
         index = 0u;
         for (;;) {
-            const Ptr<u32> slots = self->f34;
+            const Ptr<u32> slots = self->slot_index;
             const u32 slot = slots[index];
             const Ptr<u8> answer = find_name_record_string(game, self, table + slot);
             if (answer != 0u) {
                 const u32 answer_2 = static_cast<u32>(libc_strcasecmp(game, answer, wanted));
                 if (answer_2 == 0u) break;
             }
-            const Ptr<Object_08AC1E18_1> next_table = self->f30;
+            const Ptr<Object_08AC1E18_1> next_table = self->record_table;
             index += 1u;
-            if (!(index < u32(next_table->f10))) {
+            if (!(index < u32(next_table->entry_count))) {
                 index = 0xFFFFFFFFu;
                 break;
             }
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08AC187Cu, Class_08CD6530_find_entry_index_by_name, Word, (Game &g
 GT_FUNCTION(0x08AC22F4u, set_value_and_dispatch_entries, Word, (Game &game, Ptr<Object_08AC2204> self, Ptr<Object_08AC22F4_1> value)) {
     {
         GT_FRAME(0x10u);
-        self->f8[1u] = value;
+        self->entries[1u] = value;
         func_08AC221C(game, self, 0u);
     }
     return dispatch_list_entries_once(game, self);
@@ -175,26 +175,26 @@ GT_FUNCTION(0x08AC2964u, read_value_or_default, Void, (Game &game, Ptr<Object_08
 // the first empty one stores the cursor (+8) in +4 and +8 and gives 1.
 GT_FUNCTION(0x08AC2D6Cu, count_directory_entries, Word, (Game &game, Ptr<Object_08AC2D10> self)) {
     GT_FRAME(0x170u);
-    u32 stream = self->f0;
+    u32 stream = self->stream;
     u32 result = 0u;
     if (signed_of(stream) >= 0) {
-        u32 cursor = self->f8;
+        u32 cursor = self->cursor;
         put(game, frame.at(0x158u), 0u);
         for (;;) {
             const u32 answer = platform::dread(game, stream, frame.at(0u));
             const u32 entry = answer;
             if (signed_of(entry) < 0) {
-                self->f4 = 0xFFFFFFFFu;
+                self->entry_count = 0xFFFFFFFFu;
                 result = 0u;
                 break;
             }
             if (entry == 0u) {
-                self->f8 = cursor;
-                self->f4 = cursor;
+                self->cursor = cursor;
+                self->entry_count = cursor;
                 result = 1u;
                 break;
             }
-            stream = self->f0;
+            stream = self->stream;
             cursor += 1u;
         }
     }

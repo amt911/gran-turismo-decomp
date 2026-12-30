@@ -35,16 +35,16 @@ GT_FUNCTION(0x088C2E20u, step_entry_selection, Void, (Game &game, Ptr<Object_088
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(Object_088C50B8, local_4, 4u);
-    const Ptr<Object_088BB57C> state = self->f24;  // s2
-    const u32 mode = state->f10;
+    const Ptr<Object_088BB57C> state = self->state;  // s2
+    const u32 mode = state->phase;
     if (mode != 3u) {
         if (mode == 4u) {
               // the delay slot of the mode-4 test
             return;
         }
-        const Ptr<Object_088BC000_result> step = pointer_cast<Object_088BC000_result>(self->f4.f4);  // a0 in the second branch
+        const Ptr<Object_088BC000_result> step = pointer_cast<Object_088BC000_result>(self->f4.scale_object);  // a0 in the second branch
         const Ptr<Object_088BBED4> object = self->f1C;
-        if (static_cast<s8>(u8(step->f3)) == 2 || step->fE != 0u) {
+        if (static_cast<s8>(u8(step->mode)) == 2 || step->fE != 0u) {
             if ((state->f97 & 0x10u) != 0u) {
                 if (step->f69E != 0u) {
                     if (vcall(game, object, 0x18u, {object, 3u}) != 0u) {
@@ -63,15 +63,15 @@ GT_FUNCTION(0x088C2E20u, step_entry_selection, Void, (Game &game, Ptr<Object_088
         return;
     }
     func_088C50B8(game, &local_4, object, 4u);
-    if (static_cast<s32>(local_4.f0) < 6) {
+    if (static_cast<s32>(local_4.count) < 6) {
         select_entry_by_index(game, 6u, 0u, self);
         return;
     }
     const Ptr<Object_088BC9A8> chain = address_of(self->f4);              // s3
-    const Ptr<Object_088BC31C_scale_object> child = chain->f4;    // word(self + 8)
+    const Ptr<Object_088BC31C_scale_object> child = chain->scale_object;    // word(self + 8)
     bool early_slot = false;
     if (static_cast<s8>(u8(child->f3)) == 0) {
-        const Ptr<Object_088C2E20_found> found = get_entry_data(game, chain->f8, chain->fC);
+        const Ptr<Object_088C2E20_found> found = get_entry_data(game, chain->data_table, chain->index);
         early_slot = found->f25 == 0u;
     }
     if (early_slot) (void)vcall(game, object, 0x40u, {object, address_of(local_0)});
@@ -81,9 +81,9 @@ GT_FUNCTION(0x088C2E20u, step_entry_selection, Void, (Game &game, Ptr<Object_088
     const float reach = span + half;                                        // f1
     const float timer = local_0;                         // f2
     if (reach <= timer) local_0 = timer - span;
-    u32 table = get_entry_data(game, chain->f8, chain->fC);
+    u32 table = get_entry_data(game, chain->data_table, chain->index);
     float low = *Ptr<float>{table};                                        // f20
-    table = get_entry_data(game, chain->f8, chain->fC);
+    table = get_entry_data(game, chain->data_table, chain->index);
     float high = Ptr<Object_088C2E20_table_v2>(table)->f4;                                  // f0
     if (low < half) low = low + span;
     if (high < half) high = high + span;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x088C2E20u, step_entry_selection, Void, (Game &game, Ptr<Object_088
     if (!(high < window)) return;
     if (!(window <= low)) return;
     u32 code = 6u;
-    if (static_cast<s8>((u8(chain->f4->f3))) == 0 && state->fA5 == 0u) code = 7u;
+    if (static_cast<s8>((u8(chain->scale_object->f3))) == 0 && state->fA5 == 0u) code = 7u;
     select_entry_by_index(game, code, 0u, self);
 }
 

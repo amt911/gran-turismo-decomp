@@ -146,22 +146,22 @@ GT_FUNCTION(0x0897999Cu, clear_tick_callbacks, Void, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x08979A6Cu, mUpdateContext_reset_state, Word, (Game &game, Ptr<Object_089771F4> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089FD5AC> list = address_of(self->f18);
+        const Ptr<Object_089FD5AC> list = address_of(self->event_list);
         const u32 lock = self + 0x20u;
-        self->f1AC = 0u;
-        self->f198 = 0u;
+        self->callback = 0u;
+        self->enabled = 0u;
         clear_tick_callbacks(game, self);
         reset_two_holder_lists(game, self);
         const u32 view = func_08977260(game, pointer_cast<Object_08977260>(self));
         call_virtual(game, view, 0x198u, {view});
-        const Ptr<Object_0897876C_end_word> first = self->f48.f2C.f0;
-        const u32 second = self->f48.f2C.f4;
-        self->f48.f2C.f8.f0 = first;
-        self->f48.f2C.f8.f4 = second;
+        const Ptr<Object_0897876C_end_word> first = self->signal_waiter.node.f0;
+        const u32 second = self->signal_waiter.node.f4;
+        self->signal_waiter.node.f8.f0 = first;
+        self->signal_waiter.node.f8.f4 = second;
         gt_libc_page_heap_heap_lock(game, lock);
         clear_release_handle_holder_list(game, pointer_cast<Object_08BEDD64>(list));
-        self->f18.f0 = pointer_cast<Object_08BEDE24_1>(list);
-        list->f4 = list;
+        self->event_list.head = pointer_cast<Object_08BEDE24_1>(list);
+        list->tail = list;
         gt_libc_page_heap_heap_unlock(game, lock);
     }
     return func_08A5BC6C(game);
@@ -173,8 +173,8 @@ GT_FUNCTION(0x0897D76Cu, mTransform_construct, Void, (Game &game, Ptr<mTransform
     const u32 source = source_matrix;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CB8E48;
-    const Ptr<Object_0897D76C_matrix> matrix = address_of(self->f14);
+    self->method_table = methods_08CB8E48;
+    const Ptr<Object_0897D76C_matrix> matrix = address_of(self->matrix);
     for (u32 column = 0u; column < 3u; ++column) {
         for (u32 row = 0u; row < 3u; ++row) {
             const u32 offset = row * 0xCu + column * 4u;

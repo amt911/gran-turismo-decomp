@@ -42,8 +42,8 @@ using namespace st_08AAAB6C_r494;
 // self+0x58 (f18, f19, the last one on the stack; also its address in a1) and calls 0x08B509EC (look-at matrix into self+0x40).
 GT_FUNCTION(0x08AD1040u, update_look_at_matrix, Void, (Game &game, Ptr<Object_08AD1040> self)) {
     const Ptr<Vector3> first = address_of(self->f40);
-    const Ptr<Vector3> second = address_of(self->f4C.f0);
-    const Ptr<Vector3> tail = address_of(self->f58.f0);
+    const Ptr<Vector3> second = address_of(self->f4C.vector);
+    const Ptr<Vector3> tail = address_of(self->f58.vector);
     Frame frame(game, 0x20u);
     const float first_x = first->x;
     const float first_y = first->y;
@@ -68,8 +68,8 @@ GT_FUNCTION(0x08AD23E4u, compute_scaled_x_ratio, Float, (Game &game, Ptr<Object_
     const float length = std::sqrt(squared_length);
     float scale = psp_mul(x, 1.0f / length);
     if (scale < 0.0f) scale = 0.0f;
-    const float factor = self->f258;
-    const float weight = self->f25C;
+    const float factor = self->factor;
+    const float weight = self->weight;
     return psp_mul(scale, psp_mul(factor, weight));
 }
 

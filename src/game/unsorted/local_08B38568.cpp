@@ -108,14 +108,14 @@ GT_FUNCTION(0x08B38568u, build_tables_from_source, Word, (Game &game, Ptr<Object
         return 0u;
     }
     const u32 words = get_node_list_size(game, frame.at(0x8u)) + 2u;
-    self->f4 = static_cast<u32>(operator_new_array(game, words << 2));
+    self->entries = static_cast<u32>(operator_new_array(game, words << 2));
     if (static_cast<s32>(words) > 0) {
-        for (u32 index = 0u; index < words; ++index) self->f4[index].f0 = 0u;
+        for (u32 index = 0u; index < words; ++index) self->entries[index].f0 = 0u;
     }
-    self->f8 = func_08B37B34(game, self);
+    self->bit_index = func_08B37B34(game, self);
     const u32 second = func_08B37B34(game, self);
-    self->fC = second;
-    build_state_graph(game, self, frame.at(0x8u), self->f8, second);
+    self->string_bit_index = second;
+    build_state_graph(game, self, frame.at(0x8u), self->bit_index, second);
 
     local_0 = methods_08CDA908;
     local_4 = 0u;  // 088B38654: the first temporary's pointer is emptied
@@ -129,20 +129,20 @@ GT_FUNCTION(0x08B38568u, build_tables_from_source, Word, (Game &game, Ptr<Object
     clear_entries_2(game, self);
     const Ptr<Object_08B376F4> made = static_cast<u32>(operator_new(game, 0x10u));
     Class_08CDA8D8_construct_2(game, made);
-    const Ptr<Object_08C5086C> list = address_of(self->f14);
+    const Ptr<Object_08C5086C> list = address_of(self->list);
     made->fC = result;
-    made->f8 = static_cast<u32>(static_cast<s32>(list->f4 - list->f0) >> 4);
-    const s32 entries = static_cast<s32>(list->f4 - list->f0) >> 4;
+    made->count = static_cast<u32>(static_cast<s32>(list->end - list->begin) >> 4);
+    const s32 entries = static_cast<s32>(list->end - list->begin) >> 4;
     if (entries != 0) {
         const Ptr<Object_08B379E0_buckets> records = static_cast<u32>(operator_new_array(game, static_cast<u32>(entries) << 3));
         for (u32 index = 0u; index < static_cast<u32>(entries); ++index) {
             records[index].f0 = 0u;
             records[index].f4 = 0u;
         }
-        made->f4 = records;
+        made->buckets = records;
         for (u32 index = 0u; index < static_cast<u32>(entries); ++index) {
-            const Ptr<Object_08C50744> from = list->f0 + index * 0x10u;
-            const Ptr<Object_08B379E0_buckets> to = made->f4 + index * 8u;
+            const Ptr<Object_08C50744> from = list->begin + index * 0x10u;
+            const Ptr<Object_08B379E0_buckets> to = made->buckets + index * 8u;
             to->f4 = from->f8;
             to->f0 = from->fC;
             from->f9 = 0u;
@@ -190,8 +190,8 @@ GT_FUNCTION(0x08B38E74u, parse_character_class, Word, (Game &game, Ptr<Object_08
     }
     const Ptr<Object_08C4F1B4> made = static_cast<u32>(operator_new(game, 0x18u));
     const Ptr<Object_08B38E74_vector> vector = address_of(made->f8);
-    made->f0 = pointer_cast<Object_08C4F1B4_0>(methods_08CD93D8);
-    made->f4 = 0u;
+    made->method_table = pointer_cast<Object_08C4F1B4_0>(methods_08CD93D8);
+    made->reference_count = 0u;
     put(game, made + 8u, 0u);
     made->f8.f4 = 0u;
     made->f8.f8 = 0u;
@@ -242,15 +242,15 @@ GT_FUNCTION(0x08B38E74u, parse_character_class, Word, (Game &game, Ptr<Object_08
         previous = current;
     }
     // success path 08B390DC
-    const Ptr<Object_08B39484_1> slot = address_of(text->fC);
+    const Ptr<Object_08B39484_1> slot = address_of(text->slot);
     const Ptr<Object_08C4F1B4> old = slot->f4;
     if (old != 0u) {
-        const u32 count = old->f4 - 1u;
-        old->f4 = count;
+        const u32 count = old->reference_count - 1u;
+        old->reference_count = count;
         if (count == 0u) call_own_slot(game, old, 0x4u);
     }
     slot->f4 = made;
-    made->f4 += 1u;
+    made->reference_count += 1u;
     return 0u;
 }
 

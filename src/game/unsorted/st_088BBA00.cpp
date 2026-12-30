@@ -31,45 +31,45 @@ using namespace st_088BBA00;
 // q[0x4F4] * r[0x34] (clamped at target), stores target at sub+0x34, damps the delta into sub+4 and stores the result at
 // sub+0x24 (also returned in f0). v0 ends as self[8].
 GT_FUNCTION(0x088BC000u, approach_target_value, Word, (Game &game, Ptr<Object_088BBA00_1> self, float target)) {
-    const Ptr<Object_088BB57C> sub = self->f24;
-    const Ptr<Object_088BC000_result> q = pointer_cast<Object_088BC000_result>(self->f4.f4);
-    const Ptr<Object_088BB664_1> r = self->f18;
-    const float original = sub->f24;
-    const float step = psp_mul(q->f4F4, r->f34);
-    sub->f34 = target;
+    const Ptr<Object_088BB57C> sub = self->state;
+    const Ptr<Object_088BC000_result> q = pointer_cast<Object_088BC000_result>(self->f4.scale_object);
+    const Ptr<Object_088BB664_1> r = self->point;
+    const float original = sub->direction;
+    const float step = psp_mul(q->step, r->step_factor);
+    sub->approach_target = target;
     float value = original;
     if (original < target) {
         value = step + original;
         if (target < value) {
             value = target;
         }
-        sub->f24 = value;
+        sub->direction = value;
     } else if (target < original) {
         value = original - step;
         if (value < target) {
             value = target;
         }
-        sub->f24 = value;
+        sub->direction = value;
     }
     value = value - original;
-    const float previous = sub->f4;
+    const float previous = sub->current_value;
     const float difference = value - previous;
     const float damped = psp_mul(psp_mul(difference, difference), float_of(0x3A83126Fu));
     const float next = 0.0f < difference ? value - damped : value + damped;
     const float result = next + original;
-    sub->f4 = next;
-    sub->f24 = result;
+    sub->current_value = next;
+    sub->direction = result;
     return q;
 }
 
 // Returns 1.0f when the float argument is at or below the float at a0+0x2C, 0.0f when it is at or above the one at
 // a0+0x30, else the linear fraction between the two bounds.
 GT_FUNCTION(0x088CF4ACu, get_descending_ramp_fraction, Float, (Game &game, Ptr<Object_088CEA34> self, float value)) {
-    const float low = self->f2C;
+    const float low = self->ramp_low;
     if (value <= low) {
         return 1.0f;
     }
-    const float high = self->f30;
+    const float high = self->ramp_high;
     if (high <= value) {
         return 0.0f;
     }
@@ -94,10 +94,10 @@ GT_FUNCTION(0x088D06ACu, load_record_from_buffer, Void, (Game &game, Ptr<Object_
     bits(dst->f1BC.fC) = tail_2;
     bits(dst->f1BC.f8) = tail_1;
     if (flag == 1u) {
-        dst->f78 = 0x481907FFu;
+        dst->time = 0x481907FFu;
         dst->f18 = flag;
         dst->f10 = 0u;
-        dst->f14 = flag;
+        dst->current_lap = flag;
     }
     func_088D06A4(game);
 }

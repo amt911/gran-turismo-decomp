@@ -105,14 +105,14 @@ GT_FUNCTION(0x08C287ACu, find_string_tree_lower_bound, Word, (Game &game, Ptr<Ob
     const Ptr<Object_08C287AC_1> key = search_key;
     Frame frame(game, 0x50u);
     const u32 candidate = frame.at(0x10u);
-    Ptr<Object_08C28648_1> node = tree->f4.f4;
+    Ptr<Object_08C28648_1> node = tree->header.f4;
     put(game, candidate, tree + 4u);
     while (node != 0u) {
-        const Ptr<Object_08A80F84> comparator = tree->f0;
+        const Ptr<Object_08A80F84> comparator = tree->comparator;
         if (string_less_157(game.rt, game.ctx, frame, comparator, node + 0x10u, key) != 0u) {
-            node = node->fC;
+            node = node->next;
         } else {
-            const Ptr<Object_08C28648_1> next = node->f8;
+            const Ptr<Object_08C28648_1> next = node->left;
             put(game, candidate, node);
             node = next;
         }
@@ -128,10 +128,10 @@ GT_FUNCTION(0x08C28918u, insert_string_pair_node, Word, (Game &game, Ptr<Object_
     const Ptr<Object_08B5F2B8_1> parent = parent_node;
     const Ptr<Object_08C28918_3> value = string_pair;
     Frame frame(game, 0x40u);
-    const Ptr<Object_08B5F174> header = address_of(map->f4);
+    const Ptr<Object_08B5F174> header = address_of(map->tree_header);
     u32 left = 1u;
     if (force_left == 0u && parent != header) {
-        const Ptr<Object_08C28918_comparator> comparator = map->f0;
+        const Ptr<Object_08C28918_comparator> comparator = map->comparator;
         left = string_less_157(game.rt, game.ctx, frame, comparator, value, parent + 0x10u) != 0u ? 1u : 0u;
     }
     const Ptr<Object_08B5F2B8_1> node = allocate_memory(game, 0x18u, 4u);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08C28918u, insert_string_pair_node, Word, (Game &game, Ptr<Object_
         Holder_copy_3(game, node + 0x14u, address_of(value->f4));
     }
     tree_insert_and_rebalance(game, left, node, parent, header);
-    map->f4.f10.f0 += 1u;
+    map->tree_header.entry.f0 += 1u;
     return node;
 }
 
@@ -209,17 +209,17 @@ GT_FUNCTION(0x08C2D27Cu, construct_byte_data_property_object, Void, (Game &game,
     const u32 second_pair_4 = second_pair->f4;
     Symbol_from_text(game, &name, text);
     const Ptr<Object_08C2C8EC> object = allocate_memory(game, 0x24u, 4u);
-    Class_08CD4120_construct(game, address_of(object->f0), address_of(name));
-    object->f0 = methods_08CD44A8;
-    object->f18 = first_pair_4;
-    object->f14 = first_pair_0;
-    object->f20 = second_pair_4;
-    object->f1C = second_pair_0;
+    Class_08CD4120_construct(game, address_of(object->method_table), address_of(name));
+    object->method_table = methods_08CD44A8;
+    object->first_step = first_pair_4;
+    object->first_adjust = first_pair_0;
+    object->second_step = second_pair_4;
+    object->second_adjust = second_pair_0;
     Symbol_release(game, &name.f0);
     object_slot = object;
-    func_08A5D414(game, &holder.f0, address_of(object_slot));
+    func_08A5D414(game, &holder.value_holder, address_of(object_slot));
     call_method_with_resolved_value(game, self, &holder);
-    gt_core_holder_destroy(game, &holder.f0);
+    gt_core_holder_destroy(game, &holder.value_holder);
 }
 
 // Swaps the smart pointers of [first, last) with those starting at `other`; returns the end of the second range.

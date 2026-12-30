@@ -336,9 +336,9 @@ GT_FUNCTION(0x08ADD2ACu, func_08ADD2AC, Void, (Game &game, Ptr<Object_08ADD2AC> 
 GT_FUNCTION(0x08ADD41Cu, find_matches_in_all_entries, Void, (Game &game, Ptr<Object_08ADD2C4_1> self)) {
     GT_FRAME(0x30u);
     constexpr u32 kTable = &g_08D40628;
-    const Ptr<Object_08ADD2AC> lock = address_of(self->f78);
+    const Ptr<Object_08ADD2AC> lock = address_of(self->lock);
     func_08ADD2AC(game, lock);
-    const Ptr<u8> name = self->f18;
+    const Ptr<u8> name = self->name;
     if (name == 0u) return;
     const u32 answer = static_cast<u32>(static_cast<s8>(*name));
     if (answer == 0u) return;
@@ -348,9 +348,9 @@ GT_FUNCTION(0x08ADD41Cu, find_matches_in_all_entries, Void, (Game &game, Ptr<Obj
     u32 cursor = list.at(0x0u);
     for (u32 left = count; left != 0u; --left, cursor += 4u) {
         const Ptr<Object_08ADD2C4_1> entry = word(game, cursor);
-        const Ptr<Object_08ADD41C_answer_2> answer_2 = entry->f70;
+        const Ptr<Object_08ADD41C_answer_2> answer_2 = entry->answer;
         if (answer_2 != 0u) {
-            const u32 added = find_entries_by_name_2(game, lock, entry, self->f18);
+            const u32 added = find_entries_by_name_2(game, lock, entry, self->name);
             put(game, kTable + 0x40u, word(game, kTable + 0x40u) + added);
         }
     }
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08ADD504u, find_matches_for_all_entries, Void, (Game &game)) {
     for (u32 left = count; left != 0u; --left, cursor += 4u) {
         const Ptr<Object_08ADD2C4_1> entry = word(game, cursor);
         find_matches_in_all_entries(game, entry);
-        const Ptr<Object_08ADD41C_answer_2> answer = entry->f70;
+        const Ptr<Object_08ADD41C_answer_2> answer = entry->answer;
         if (answer != 0u) {
             const u32 added = find_entries_by_name_2(game, kLock, entry, table_08C90E14);
             put(game, kTable + 0x44u, word(game, kTable + 0x44u) + added);
@@ -386,7 +386,7 @@ GT_FUNCTION(0x08ADD504u, find_matches_for_all_entries, Void, (Game &game)) {
 GT_FUNCTION(0x08ADD5E0u, process_pending_matches, Void, (Game &game, Ptr<Object_08ADD2C4_1> self)) {
     constexpr u32 kState = &g_08D40628;
     GT_FRAME(0x10u);
-    if (self->f70 != 0u) {
+    if (self->answer != 0u) {
         (void)find_matches_for_all_entries(game);
         put(game, kState + 72u, word(game, kState + 72u) + 1u);
     }
@@ -774,7 +774,7 @@ GT_FUNCTION(0x08ADFC64u, set_record_flag_bits, Word, (Game &game, u32 index, u32
         call_leave_hook(game);
     }
     call_enter_hook(game);
-    record->fC |= 8u;
+    record->flags |= 8u;
     return call_leave_hook(game);
 }
 

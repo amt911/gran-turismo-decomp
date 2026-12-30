@@ -18,11 +18,11 @@ using namespace structured;
 // non-zero the answer is 3; otherwise the point of 0x088DF13C(+8, +0xC) and the request's floats go to 088BBED4 (flag set) or 088BDC24.
 GT_FUNCTION(0x088BF760u, choose_path_point_id, Word, (Game &game, Ptr<Object_088BBED4> self, Ptr<Object_088BC9A8> request)) {
     GT_FRAME(0x10u);
-    const bool flagged = request->f4->f69E != 0u;
+    const bool flagged = request->scale_object->f69E != 0u;
     if (flagged && call_virtual(game, self, 0x18u, {self, 3u}).v0 != 0u) return 3u;
-    const Ptr<float> point = get_entry_data(game, request->f8, request->fC);
-    const Ptr<CarRecord> first = flagged ? nullptr : Ptr<CarRecord>(request->f0);
-    const Ptr<Object_088BC31C_scale_object> owner = request->f4;
+    const Ptr<float> point = get_entry_data(game, request->data_table, request->index);
+    const Ptr<CarRecord> first = flagged ? nullptr : Ptr<CarRecord>(request->car_record);
+    const Ptr<Object_088BC31C_scale_object> owner = request->scale_object;
     const float x = *point;
     const float limit = flagged ? 0.0f : float(first->width);
     const float z = owner->f14;

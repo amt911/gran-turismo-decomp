@@ -46,9 +46,9 @@ GT_FUNCTION(0x088E48E8u, get_ready_wide_value, DoubleWord, (Game &game, Ptr<Obje
     const Ptr<Object_088EB410> state = self->f0;
     u32 low = 0u;
     u32 high = 0u;
-    if (state->f200 != 0u) {
-        low = state->f208;
-        high = state->f20C;
+    if (state->ready_flag != 0u) {
+        low = state->wide_low;
+        high = state->wide_high;
     }
     return pair(low, high);
 }
@@ -78,13 +78,13 @@ GT_FUNCTION(0x088E5C88u, clear_state_records, Void, (Game &game, Ptr<Object_088D
     {
         GT_FRAME(0x30u);
         const Ptr<Object_088EB410> first_state = object->f0;
-        const Ptr<Object_088E4C28_first> first_record = address_of(first_state->f128);
+        const Ptr<Object_088E4C28_first> first_record = address_of(first_state->first_record);
         put(game, first_record + 8u, 0u);
         put(game, first_record + 0xCu, 0u);
         put16(game, first_record + 2u, 0u);
         put(game, first_record + 4u, 0u);
         put16(game, first_record, 0xFFFFFFFFu);
-        const Ptr<Object_088E4C28_second> second_record = address_of(object->f0->f178);
+        const Ptr<Object_088E4C28_second> second_record = address_of(object->f0->second_record);
         put16(game, second_record, 0xFFFFFFFFu);
         put(game, second_record + 8u, 0u);
         put(game, second_record + 0xCu, 0u);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x088E5C88u, clear_state_records, Void, (Game &game, Ptr<Object_088D
             const Ptr<Object_088E5C88_base> base = object->f0 + 0x210u + index * 0x90u;
             const Ptr<Object_088E5C88_entry> entry = address_of(base->f8);
             gt_libc_memset(game, pointer_cast<u8>(entry), 0u, 0x80u);
-            base->f8.f0 = 0xFFFFFFFFu;
+            base->f8.key = 0xFFFFFFFFu;
             entry->f84 = 0u;
             entry->f88 = 0u;
             entry->f89 = 0u;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x088E5C88u, clear_state_records, Void, (Game &game, Ptr<Object_088D
         if (is_match_id_confirmed_2(game, pointer_cast<u32>(object)) != 0u || notify == 0u) return;
     }
     const Ptr<Object_088EB410> state = object->f0;
-    const Ptr<Object_088E444C_table> table = state->f0;
+    const Ptr<Object_088E444C_table> table = state->method_table;
     call_address(game, table->f14, {state});
 }
 
@@ -116,7 +116,7 @@ GT_FUNCTION(0x088E6648u, mark_slots_and_forward, Void, (Game &game, Ptr<Object_0
         mark_present_slots(game, object);
     }
     const Ptr<Object_088EB410> state = object->f0;
-    const Ptr<Object_088E444C_table> table = state->f0;
+    const Ptr<Object_088E444C_table> table = state->method_table;
     call_address(game, table->f6C, {state, a1, third, fourth});
 }
 
@@ -146,22 +146,22 @@ GT_FUNCTION(0x088E7004u, copy_current_item_record, Word, (Game &game, Ptr<Object
 // Returns word +0x7C of what 0x088DF13C finds for (object->field_8, object->field_4), or 0 when field_8 is null. a0 = object.
 GT_FUNCTION(0x088E7228u, Class_08CC3778_get_linked_entry_word, Word, (Game &game, Ptr<Object_088E70C0> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08865F04_2> owner = object->f8;
+    const Ptr<Object_08865F04_2> owner = object->owner;
     if (owner == 0u) {
         return 0u;
     }
-    const Ptr<Object_088E7228_found> found = get_entry_data(game, owner, object->f4);
+    const Ptr<Object_088E7228_found> found = get_entry_data(game, owner, object->entry_index);
     return found->f7C;
 }
 
 // Returns 0x088DD0E4(object->field_8, object->field_4), or 0 when field_8 is null. a0 = object.
 GT_FUNCTION(0x088E750Cu, Class_08CC3778_is_linked_value_below_minus_one, Word, (Game &game, Ptr<Object_088E70C0> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08865F04_2> owner = object->f8;
+    const Ptr<Object_08865F04_2> owner = object->owner;
     if (owner == 0u) {
         return 0u;
     }
-    return is_entry_value_below_minus_one(game, owner, object->f4);
+    return is_entry_value_below_minus_one(game, owner, object->entry_index);
 }
 
 // Sets up through virtual +0x30 and +0x44 of the handle at +0x148 of the state *object, then runs virtuals +0x1C and +0x10 of what
@@ -170,14 +170,14 @@ GT_FUNCTION(0x088E7894u, set_up_slot_with_speed, Void, (Game &game, Ptr<Object_0
     Ptr<Object_088E7894_made> made = 0u;
     {
         GT_FRAME(0x30u);
-        const Ptr<Object_08865F04_2> state = object->f0;
+        const Ptr<Object_08865F04_2> state = object->owner;
         const Ptr<Object_08865F04_2> field_14C = word(game, state + 0x14Cu);
         const Ptr<Object_08891080_2> handle = word(game, state + 0x148u);  // read before 0x088F8D58 runs
         made = get_selected_slot_object(game, field_14C, first);
-        const u32 setup = handle->f0->f30;  // read before 0x088DAF88 runs
-        const Ptr<Object_0887ACD0_1> patch = func_088DAF88(game, object->f0);
+        const u32 setup = handle->method_table->f30;  // read before 0x088DAF88 runs
+        const Ptr<Object_0887ACD0_1> patch = func_088DAF88(game, object->owner);
         call_address(game, setup, {handle, first, second, third, 0u, 0u, made, patch});
-        const Ptr<Object_0887B1F4_table_v2> handle_table = handle->f0;
+        const Ptr<Object_0887B1F4_table_v2> handle_table = handle->method_table;
         low_word_before(game, handle_table);
         call_address(game, handle_table->f44, {handle, first}, {speed * float_of(0x3E8E38E4u)});
         const Ptr<Object_088E7894_made_table> made_table = made->f0;
@@ -267,10 +267,10 @@ GT_FUNCTION(0x088E90F0u, Class_08CC3778_construct, Void, (Game &game, Ptr<Object
     object->f2A2 = 0u;
     const Ptr<Object_088E90F0_block> block = static_cast<u32>(operator_new(game, 0x3Cu));
     RecursiveLock_reset(game, address_of(block->f0));
-    block->f0.f2C.f0 = 0u;
+    block->f0.node.f0 = 0u;
     put8(game, block + 0x30u, 0u);
-    block->f0.f2C.f8.f0 = 0u;
-    block->f0.f2C.f8.f4 = 0u;
+    block->f0.node.f8.f0 = 0u;
+    block->f0.node.f8.f4 = 0u;
     object->f2D0 = 0u;
     object->f2D4 = 0u;
     object->f2B4 = 1u;

@@ -133,8 +133,8 @@ GT_FUNCTION(0x08879D98u, set_source_from_string, Void, (Game &game, Ptr<Object_0
     }
     GT_LOCAL(Object_0886C798, text, 4u);
     build_source_text_string(game, &text, self->f0, source);
-    set_slot_source_from_spec(game, self, text.f0);
-    release_string_025(game.rt, game.ctx, text.f0, frame.at(0u));
+    set_slot_source_from_spec(game, self, text.text);
+    release_string_025(game.rt, game.ctx, text.text, frame.at(0u));
 }
 
 // Script command on self (a0) with the argument list a1: finds an object by the second argument and calls 0x0887F7E8 on it
@@ -149,9 +149,9 @@ GT_FUNCTION(0x0887A400u, run_add_entry_command, Void, (Game &game, Ptr<Object_08
         const Ptr<Object_0887F704> object = func_08875860(game, self, second);
         if (object != 0u) {
             GT_LOCAL(Object_0886C798, text, 4u);
-            build_source_text_string(game, &text, self->f0, first);
-            add_entry_to_list(game, object, text.f0, 0u);
-            release_string_025(game.rt, game.ctx, text.f0, frame.at(1u));
+            build_source_text_string(game, &text, self->owner, first);
+            add_entry_to_list(game, object, text.text, 0u);
+            release_string_025(game.rt, game.ctx, text.text, frame.at(1u));
             release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
             return;
         }
@@ -169,8 +169,8 @@ GT_FUNCTION(0x0887A518u, run_fill_record_command, Void, (Game &game, Ptr<Object_
     if (s32_at(game, frame.at(0x10u)) > 0) {
         GT_LOCAL(Object_0886C798, text, 4u);
         build_source_text_string(game, &text, self->f0, key);
-        fill_record_from_text(game, self->f0, text.f0);
-        release_string_025(game.rt, game.ctx, text.f0, frame.at(1u));
+        fill_record_from_text(game, self->f0, text.text);
+        release_string_025(game.rt, game.ctx, text.text, frame.at(1u));
     }
     release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
 }
@@ -187,9 +187,9 @@ GT_FUNCTION(0x0887A600u, run_attach_child_command, Void, (Game &game, Ptr<Object
     const Ptr<Object_08875418_1> object = find_by_name_and_qualifier(game, self, text_08CA0088, name);
     if (object != 0u) {
         GT_LOCAL(Object_0886C798, text, 4u);
-        build_source_text_string(game, &text, self->f0, first);
-        attach_child_or_remove(game, object, text.f0, 0u);
-        release_string_025(game.rt, game.ctx, text.f0, frame.at(1u));
+        build_source_text_string(game, &text, self->owner, first);
+        attach_child_or_remove(game, object, text.text, 0u);
+        release_string_025(game.rt, game.ctx, text.text, frame.at(1u));
     }
     release_string_025(game.rt, game.ctx, reader.f0, frame.at(0u));
 }
@@ -205,9 +205,9 @@ GT_FUNCTION(0x0887A70Cu, apply_string_to_named_object, Void, (Game &game, Ptr<Ob
         const Ptr<Object_0886DE00> object = find_by_name_and_qualifier(game, self, text_08CA0084, text_08CA0074);
         if (object != 0u) {
             GT_LOCAL(Object_0886C798, text, 4u);
-            build_source_text_string(game, &text, self->f0, key);
-            forward_text_to_active_part(game, object, text.f0, 0u);
-            release_string_025(game.rt, game.ctx, text.f0, frame.at(1u));
+            build_source_text_string(game, &text, self->owner, key);
+            forward_text_to_active_part(game, object, text.text, 0u);
+            release_string_025(game.rt, game.ctx, text.text, frame.at(1u));
         }
     }
     release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
@@ -224,9 +224,9 @@ GT_FUNCTION(0x0887A950u, apply_string_to_named_child_five, Void, (Game &game, Pt
         const Ptr<Object_0886E980> object = find_by_name_and_qualifier(game, self, text_08CA0070, text_08CA0074);
         if (object != 0u) {
             GT_LOCAL(Object_0886C798, text, 4u);
-            build_source_text_string(game, &text, self->f0, key);
-            set_child_five_pair(game, object, text.f0, 0u);
-            release_string_025(game.rt, game.ctx, text.f0, frame.at(1u));
+            build_source_text_string(game, &text, self->owner, key);
+            set_child_five_pair(game, object, text.text, 0u);
+            release_string_025(game.rt, game.ctx, text.text, frame.at(1u));
         }
     }
     release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
@@ -237,16 +237,16 @@ GT_FUNCTION(0x0887A950u, apply_string_to_named_child_five, Void, (Game &game, Pt
 GT_FUNCTION(0x0887C6ACu, func_0887C6AC, Word, (Game &game, Ptr<Object_0887C4B4> self, Ptr<Object_08854CAC> value)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
-    self->f0 = methods_08CBFE88;
+    self->method_table = methods_08CBFE88;
     const Ptr<Object_0887C2BC> table = static_cast<u32>(operator_new(game, 0x368u));
-    table->f0 = value;
+    table->owner = value;
     u32 slot = table + 4u;
     for (u32 i = 0u; i < 0x18u; ++i, slot += 0xCu) func_08AC26A4(game, address_of(Ptr<Object_0887C6AC_slot>(slot)->f8), 0u);
     slot = table + 0x124u;
     for (u32 i = 0u; i < 0x30u; ++i, slot += 0xCu) func_08AC26A4(game, address_of(Ptr<Object_0887C6AC_slot_v2>(slot)->f8), 0u);
-    table->f364 = 0u;
-    table->f366 = 0u;
-    self->f4 = table;
+    table->value_count = 0u;
+    table->object_count = 0u;
+    self->holder = table;
     const Ptr<s8> guard = table_08D753F8;
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         g_08D75400 = methods_08CBFED8;
@@ -254,7 +254,7 @@ GT_FUNCTION(0x0887C6ACu, func_0887C6AC, Word, (Game &game, Ptr<Object_0887C4B4> 
     } else {
         result = 0x08D70000u;
     }
-    self->f8 = &g_08D75400;
+    self->instance = &g_08D75400;
     return result;
 }
 

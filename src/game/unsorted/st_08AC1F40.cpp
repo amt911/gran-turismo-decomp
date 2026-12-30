@@ -35,10 +35,10 @@ GT_FUNCTION(0x08AC1F40u, Class_08CD65C0_construct, Void, (Game &game, Ptr<Object
         self->f0 = data;
         const Ptr<Object_08C3C850> answer = static_cast<u32>(operator_new(game, 0x14u));
         const Ptr<Object_08C3C850> block = answer;
-        block->f0 = methods_08CD65C0;
+        block->method_table = methods_08CD65C0;
         block->f4 = 1u;
         block->f8 = 1u;
-        block->fC = data;
+        block->child = data;
         self->f4 = block;
         ignore_variadic_arguments(game, self + 4u, data, data, 1u);
     }
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08AC2EECu, stop_and_release_handle, Word, (Game &game, Ptr<Object_
 // A negative stream or a non-positive answer gives 0; exhausting the count (or a non-positive count) gives 1.
 GT_FUNCTION(0x08AC3570u, skip_directory_entries, Word, (Game &game, Ptr<Object_08AC2D10> self, u32 count)) {
     GT_FRAME(0x170u);
-    const u32 stream = self->f0;
+    const u32 stream = self->stream;
     if (signed_of(stream) < 0) {
         return 0u;
     }
@@ -75,8 +75,8 @@ GT_FUNCTION(0x08AC3570u, skip_directory_entries, Word, (Game &game, Ptr<Object_0
     }
     u32 done = 0u;
     for (;;) {
-        const s32 answer = platform::dread(game, self->f0, frame.at(0u));
-        self->f8 += 1u;
+        const s32 answer = platform::dread(game, self->stream, frame.at(0u));
+        self->cursor += 1u;
         ++done;
         if (answer <= 0) {
             return 0u;
@@ -143,8 +143,8 @@ GT_FUNCTION(0x08AC800Cu, Class_08CD6740_start_stream_playback, Word,
     object->f0 = owner;
     libc_strncpy(game, object + 0x34u, name, 0x3FFu);
     start_fade_in_2(game, object, first_value);
-    object->f438.f20.fF8.f0 = std::bit_cast<u32>(stored_value);
-    object->f438.f20.fF8.f14 = flag;
+    object->f438.archive_data.file_request.method_table = std::bit_cast<u32>(stored_value);
+    object->f438.archive_data.file_request.f14 = flag;
     set_value_scaled_by_11250(game, object, second_value);
     dispatch_callback_to_worker(game, object);
     return object;

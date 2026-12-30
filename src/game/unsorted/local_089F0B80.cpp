@@ -26,10 +26,10 @@ using namespace structured;
 // 0x08A5BB5C(self) and returns its result.
 GT_FUNCTION(0x089F0B80u, func_089F0B80, Word, (Game &game, Ptr<Object_089F09F4> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CCFA50;
+    self->method_table = methods_08CCFA50;
     func_08B0B0FC(game);
     frame.close();
-    return func_08A5BB5C(game, address_of(self->f0));
+    return func_08A5BB5C(game, address_of(self->method_table));
 }
 
 // Calls 0x08AE34A8 on every node of the list at object (a0) +0x18; the next node is read before each call.
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08AE3568u, free_all_voices, DoubleWord, (Game &game, Ptr<Object_08
     Ptr<Object_08AE34A8> node = first;
     u64 result = 0u;
     while (node != 0u) {
-        const Ptr<Object_08AE34A8> next = node->f4;
+        const Ptr<Object_08AE34A8> next = node->link;
         const bool next_ended = signed_of(next->f8) < 0;
         result = free_voice(game, node);
         node = next_ended ? nullptr : next;

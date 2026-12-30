@@ -79,18 +79,18 @@ GT_FUNCTION(0x08BE2F7Cu, update_load_state, Void, (Game &game, Ptr<Object_08AC03
     const u32 copy = frame.at(0x30u);
     lock_weak_pointer_2(game, copy, self);
     call_virtual(game, self, 0xCu, {self, 0u});
-    const u32 state = self->f4;
+    const u32 state = self->state;
     if (state == 0xA1u) {
-        const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->f8);
-        if (owner->fA8 != 0u) {
+        const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->request);
+        if (owner->busy_flag != 0u) {
         } else {
-            self->f54.f14 = owner->fB8;
+            self->f54.f14 = owner->request;
             const Ptr<Object_08BC728C_1> found = func_089624EC(game, self + 0x40u);
             String_construct_characters(game, &local_10, pointer_cast<u8>(self->f54.f0), frame.at(6u));
             replace_named_entry_block(game, &local_20, found, pointer_cast<Object_08BC728C_2>(&local_10), self->f54.f14, self->f54.f10);
             take_pair_884(game.rt, game.ctx, self + 0x78u, address_of(local_20));
-            release_string_884(game.rt, game.ctx, local_10.f0, frame.at(2u));
-            self->f4 = 0xB3u;
+            release_string_884(game.rt, game.ctx, local_10.string_data, frame.at(2u));
+            self->state = 0xB3u;
             start_request_2(game, self, self->f78, self->f54.f14, copy);
         }
     } else if (signed_of(state) < 0xA2) {
@@ -101,36 +101,36 @@ GT_FUNCTION(0x08BE2F7Cu, update_load_state, Void, (Game &game, Ptr<Object_08AC03
             find_or_create_shared_entry(game, frame.at(0x44u), made, pointer_cast<Object_088B0AA0>(&local_14));
             put8(game, self + 0x6Cu, u8_at(game, frame.at(0x44u)));
             take_pair_884(game.rt, game.ctx, self + 0x70u, frame.at(0x48u));
-            release_string_884(game.rt, game.ctx, local_14.f0, frame.at(3u));
+            release_string_884(game.rt, game.ctx, local_14.string_data, frame.at(3u));
             if (u8_at(game, self + 0x6Cu) != 0u) {
                 const Ptr<Object_08BBCFA0> found = func_089624EC(game, self + 0x40u);
                 make_shared_pointer(game, &local_28, found, address_of(self->f54));
                 take_pair_884(game.rt, game.ctx, self + 0x80u, address_of(local_28));
-                start_keyed_request(game, self, 0u, self->f50, 1u, 0u);
-                self->f4 = 0xA1u;
+                start_keyed_request(game, self, 0u, self->key, 1u, 0u);
+                self->state = 0xA1u;
                 call_virtual(game, self, 0xCu, {self, copy});
-                const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->f8);
+                const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->request);
                 call_virtual(game, owner, 8u, {owner});
             } else {
                 const u32 value = self->f54.f1C;
                 if (value != 0u) {
                     assign_pair_884(game.rt, game.ctx, self + 0x78u, value, self->f54.f20);
-                    call_pointer(game, self->f54.f4, {self + 0x78u, self->f54.f8});
+                    call_pointer(game, self->f54.end, {self + 0x78u, self->f54.capacity});
                 } else {
                     call_virtual(game, self, 0xCu, {self, copy});
-                    self->f4 = 0xCDu;
+                    self->state = 0xCDu;
                     const Ptr<Object_08BBCFA0> found = func_089624EC(game, self + 0x40u);
                     String_construct_characters(game, &local_C, pointer_cast<u8>(self->f54.f0), frame.at(5u));
                     local_18[0] = 0x08BE2F7Cu;
                     local_18[1] = 0u;
                     add_listener_or_call_2(game, found, address_of(local_C), address_of(local_18[0]), self);
-                    release_string_884(game.rt, game.ctx, local_C.f0, frame.at(1u));
+                    release_string_884(game.rt, game.ctx, local_C.string_data, frame.at(1u));
                 }
             }
         }
     } else if (state == 0xB3u) {
-        const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->f8);
-        if (owner->fA8 != 0u) {
+        const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->request);
+        if (owner->busy_flag != 0u) {
         } else {
             const u32 notify = self->f54.fC;
             if (notify != 0u) {
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08BE2F7Cu, update_load_state, Void, (Game &game, Ptr<Object_08AC03
             self->f80 = 0u;
             self->f84.f0 = 0u;
             release_block(game, block);
-            call_pointer(game, self->f54.f4, {self + 0x78u, self->f54.f8});
+            call_pointer(game, self->f54.end, {self + 0x78u, self->f54.capacity});
         }
     } else if (state == 0xCDu) {
         const Ptr<Object_08BBCFA0> made = func_089624EC(game, self + 0x40u);
@@ -148,13 +148,13 @@ GT_FUNCTION(0x08BE2F7Cu, update_load_state, Void, (Game &game, Ptr<Object_08AC03
         find_or_create_shared_entry(game, frame.at(0x38u), made, pointer_cast<Object_088B0AA0>(&local_8));
         put8(game, self + 0x6Cu, u8_at(game, frame.at(0x38u)));
         take_pair_884(game.rt, game.ctx, self + 0x70u, frame.at(0x3Cu));
-        release_string_884(game.rt, game.ctx, local_8.f0, frame.at(0u));
+        release_string_884(game.rt, game.ctx, local_8.string_data, frame.at(0u));
         const u32 mode = u8_at(game, self + 0x6Cu);
         if (mode == 0u) {
             const u32 value = self->f54.f1C;
             if (value != 0u) {
                 assign_pair_884(game.rt, game.ctx, self + 0x78u, value, self->f54.f20);
-                call_pointer(game, self->f54.f4, {self + 0x78u, self->f54.f8});
+                call_pointer(game, self->f54.end, {self + 0x78u, self->f54.capacity});
             }
         }
     }
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08BE2F7Cu, update_load_state, Void, (Game &game, Ptr<Object_08AC03
 // list (a0). Returns 1, or 0 when the allocation fails.
 GT_FUNCTION(0x08BE3F0Cu, add_free_block, Void, (Game &game, Ptr<Object_08BE3F0C> list, u32 x, u32 y)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ACD7F4_1> lock = address_of(list->fC);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(list->lock);
     const Ptr<Object_08BE3F0C_head> node = static_cast<u32>(operator_new(game, 0x1Cu));
     if (node == 0u) return;
     node->f14 = x;
@@ -175,10 +175,10 @@ GT_FUNCTION(0x08BE3F0Cu, add_free_block, Void, (Game &game, Ptr<Object_08BE3F0C>
     gt_libc_page_heap_heap_lock(game, lock);
     node->f0 = list + 4u;
     node->f4 = 0u;
-    node->f8 = list->f4;
-    const Ptr<Object_08BE3F0C_head> head = list->f4;
+    node->f8 = list->free_head;
+    const Ptr<Object_08BE3F0C_head> head = list->free_head;
     if (head != 0u) head->f4 = node;
-    list->f4 = node;
+    list->free_head = node;
     gt_libc_page_heap_heap_unlock(game, lock);
 }
 
@@ -186,9 +186,9 @@ GT_FUNCTION(0x08BE3F0Cu, add_free_block, Void, (Game &game, Ptr<Object_08BE3F0C>
 GT_FUNCTION(0x08BE3FB4u, initialize_block_lists, Void, (Game &game, Ptr<Object_08BE3F0C> list, u32 x, u32 y)) {
     {
         GT_FRAME(0x10u);
-        list->f4 = 0u;
+        list->free_head = 0u;
         list->f8 = 0u;
-        LightMutex_create(game, address_of(list->fC));
+        LightMutex_create(game, address_of(list->lock));
     }
     add_free_block(game, list, x, y);
 }
@@ -201,8 +201,8 @@ GT_FUNCTION(0x08BE43E4u, construct_shared_pointer, Void, (Game &game, Ptr<Object
         pair->f0 = object;
         const Ptr<Object_08BE3BC0> block = static_cast<u32>(operator_new(game, 0x14u));
         block->f4 = 1u;
-        block->f0 = methods_08CC6958;
-        block->f10 = extra;
+        block->method_table = methods_08CC6958;
+        block->method = extra;
         block->f8 = 1u;
         block->fC = object;
         pair->f4 = block;
@@ -221,32 +221,32 @@ GT_FUNCTION(0x08BE571Cu, mToolTipFace_set_vector_and_word, Void, (Game &game, Pt
 
 // Address of element index (96 bytes each) in the array at self+0xA8.
 GT_FUNCTION(0x08BE5898u, func_08BE5898, Word, (Game &game, Ptr<mColorInterpolator> self, u32 index)) {
-    return self->fA8.f0 + index * 96u;
+    return self->elements.begin + index * 96u;
 }
 
 // Address of element index (40 bytes each) in the array at self+0xA8.
 GT_FUNCTION(0x08BE58C0u, func_08BE58C0, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
-    return self->fA8.f0 + index * 40u;
+    return self->records.begin + index * 40u;
 }
 
 // Address of element index (48 bytes each) in the array at self+0xA8.
 GT_FUNCTION(0x08BE58D8u, func_08BE58D8, Word, (Game &game, Ptr<mVectorInterpolator> self, u32 index)) {
-    return self->fA8.f0 + index * 48u;
+    return self->elements.begin + index * 48u;
 }
 
 // Address of element index (48 bytes each) in the array at self+0xA8.
 GT_FUNCTION(0x08BE5A20u, func_08BE5A20, Word, (Game &game, Ptr<mVectorInterpolator> self, u32 index)) {
-    return self->fA8.f0 + index * 48u;
+    return self->elements.begin + index * 48u;
 }
 
 // Address of element index (40 bytes each) in the array at self+0xA8.
 GT_FUNCTION(0x08BE5A38u, func_08BE5A38, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
-    return self->fA8.f0 + index * 40u;
+    return self->records.begin + index * 40u;
 }
 
 // Address of element index (96 bytes each) in the array at self+0xA8.
 GT_FUNCTION(0x08BE5A60u, func_08BE5A60, Word, (Game &game, Ptr<mColorInterpolator> self, u32 index)) {
-    return self->fA8.f0 + index * 96u;
+    return self->elements.begin + index * 96u;
 }
 
 // Fills the 0x28-byte records in [position, a1) with the one at a2; the first word of each record is not written.

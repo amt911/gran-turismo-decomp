@@ -25,7 +25,7 @@ u32 ins(u32 base, u32 value, unsigned pos, unsigned size) {
 // field, 0x4000 the four floats at 0xCD0). The 0x1B8 value is scaled by 0x16E8 on every call and the 0x590 slots by
 // 0x16E4 * pi/180 when that is not zero; v0 = the 0x4000 bit at the end.
 GT_FUNCTION(0x08882558u, apply_staged_values, Void, (Game &game, Ptr<Object_088819D0> object)) {
-    const Ptr<Object_08882558_flags_address> flags_address = address_of(object->f16E0);
+    const Ptr<Object_08882558_flags_address> flags_address = address_of(object->flags);
     const u32 flags = flags_address->f0;
 
     if ((flags & 1u) != 0u) {
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08882558u, apply_staged_values, Void, (Game &game, Ptr<Object_0888
         for (u32 i = 0u; i < 4u; ++i) put(game, object + 0x164u + i * 4u, object->fC3C[i]);
     }
     if ((flags & 0x40u) != 0u) put(game, object + 0x1B8u, object->fC90);
-    put_float(game, object + 0x1B8u, hot::psp_mul(float_at(game, object + 0x1B8u), object->f16E8));
+    put_float(game, object + 0x1B8u, hot::psp_mul(float_at(game, object + 0x1B8u), object->scale_factor));
     if ((flags & 2u) != 0u) {
         for (u32 i = 0u; i < 4u; ++i) put(game, object + 0x130u + i * 4u, object->fC08[i]);
     }
@@ -48,27 +48,27 @@ GT_FUNCTION(0x08882558u, apply_staged_values, Void, (Game &game, Ptr<Object_0888
     }
     if ((flags & 8u) != 0u) {
         for (u32 i = 0u; i < 4u; ++i) {
-            bits(object->f130.f458[i].f0) = word(game, object + 0x1060u + i * 0x24u);
-            bits(object->f130.f458[i].f8) = word(game, object + 0x1068u + i * 0x24u);
-            bits(object->f130.f458[i].f4) = word(game, object + 0x1064u + i * 0x24u);
+            bits(object->transform.shapes[i].f0) = word(game, object + 0x1060u + i * 0x24u);
+            bits(object->transform.shapes[i].f8) = word(game, object + 0x1068u + i * 0x24u);
+            bits(object->transform.shapes[i].f4) = word(game, object + 0x1064u + i * 0x24u);
         }
     }
-    const float degrees = object->f16E4;
+    const float degrees = object->degrees;
     if (degrees != 0.0f) {
         const float radians = hot::psp_mul(degrees, std::bit_cast<float>(0x3C8EFA35u));
-        for (u32 i = 0u; i < 2u; ++i) object->f130.f458[i].f8 = radians;
+        for (u32 i = 0u; i < 2u; ++i) object->transform.shapes[i].f8 = radians;
     }
     if ((flags & 0x10u) != 0u) {
         for (u32 i = 0u; i < 4u; ++i) {
-            bits(object->f130.f458[i].fC) = word(game, object + 0x106Cu + i * 0x24u);
+            bits(object->transform.shapes[i].fC) = word(game, object + 0x106Cu + i * 0x24u);
             put(game, object + 0x2D0u + i * 0xB8u, object->fDA8[i].f0);
         }
     }
     if ((flags & 0x20u) != 0u) {
         for (u32 i = 0u; i < 4u; ++i) {
             const u32 byte = object->fDA8[i].f1C;
-            object->f130.f178[i].f44 = byte;
-            if (byte == 0u) object->f130.f458[i].fC = std::bit_cast<float>(0x47C35000u);
+            object->transform.parts[i].f44 = byte;
+            if (byte == 0u) object->transform.shapes[i].fC = std::bit_cast<float>(0x47C35000u);
         }
     }
     if ((flags & 0x80u) != 0u) {
@@ -81,17 +81,17 @@ GT_FUNCTION(0x08882558u, apply_staged_values, Void, (Game &game, Ptr<Object_0888
     if ((flags & 0x800u) != 0u) put(game, object + 0x1B4u, object->fC8C);
     if ((flags & 0x1000u) != 0u) {
         const u32 field = object->f16C0 >> 10;
-        object->f130.fAB8 = ins(object->f130.fAB8, field, 10u, 4u);
+        object->transform.fAB8 = ins(object->transform.fAB8, field, 10u, 4u);
     }
     if ((flags & 0x2000u) != 0u) {
         put(game, object + 0x188u, object->fC60);
         put(game, object + 0x190u, object->fC68);
     }
     if ((flags & 0x4000u) != 0u) {
-        bits(object->f130.fC8[0u]) = object->fCD0;
-        bits(object->f130.fC8[1u]) = object->fCD4;
-        bits(object->f130.fC8[2u]) = object->fCD8;
-        bits(object->f130.fC8[3u]) = object->fCDC;
+        bits(object->transform.fC8[0u]) = object->fCD0;
+        bits(object->transform.fC8[1u]) = object->fCD4;
+        bits(object->transform.fC8[2u]) = object->fCD8;
+        bits(object->transform.fC8[3u]) = object->fCDC;
     }
 }
 

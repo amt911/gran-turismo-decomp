@@ -75,31 +75,31 @@ GT_FUNCTION(0x08A614A8u, adhoc_init_25D310_append, Word, (Game &game, u32, u32 d
 // clears this[0x1C].
 GT_FUNCTION(0x08A63F1Cu, run_as_current_until_depth, Word, (Game &game, Ptr<Object_08A61584> self, u32 limit)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A63F1C_slot> slot = self->f20;
+    const Ptr<Object_08A63F1C_slot> slot = self->slot;
     const Ptr<Object_08A61584> previous = slot->f0;
     if (previous != 0u) gt_core_object_retain_weak(game, previous);
-    const Ptr<Object_08A61584> old = self->f1C;
+    const Ptr<Object_08A61584> old = self->previous;
     if (old != 0u) gt_core_object_release_weak(game, old);
-    self->f1C = previous;
+    self->previous = previous;
     slot->f0 = self;
     Ptr<Object_08A61584> current = self;
     for (;;) {
-        const u32 count = static_cast<u32>(signed_of(self->f24.f4 - current->f24.f0) >> 2);
+        const u32 count = static_cast<u32>(signed_of(self->stack.end - current->stack.begin) >> 2);
         if (!(limit < count)) {
-            current = current->f50;
+            current = current->state;
             break;
         }
         const Ptr<Object_08A61584> answer = run_until_stack_depth(game, current, limit);
-        current->f50 = answer;
+        current->state = answer;
         if (answer == 2u) {
             current = 2u;
             break;
         }
     }
     slot->f0 = previous;
-    const Ptr<Object_08A61584> leftover = self->f1C;
+    const Ptr<Object_08A61584> leftover = self->previous;
     if (leftover != 0u) gt_core_object_release_weak(game, leftover);
-    self->f1C = 0u;
+    self->previous = 0u;
     return current;
 }
 
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A645ECu, Class_08CD2CF0_construct, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         Class_08CD2868_construct(game, pointer_cast<Object_08A644FC>(self), 0x1Cu, other);
-        self->f0 = methods_08CD2CF0;
+        self->method_table = methods_08CD2CF0;
     }
 }
 

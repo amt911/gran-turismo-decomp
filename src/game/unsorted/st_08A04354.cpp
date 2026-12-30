@@ -66,7 +66,7 @@ static u32 access_property_082(Game &game, u32 result, u32 source, u32 mode, u32
         copy_vec4_over_default_2(game, address_of(copy), property);
         const u32 field_10 = word(game, property + 0x10u);
         GT_LOCAL(u32, made, 8u);
-        copy.f10 = field_10;
+        copy.color = field_10;
         make_color_object(game, address_of(made), &copy);
         if (result != address_of(made)) gt_core_holder_reset(game, result, made);
         gt_core_holder_destroy(game, &made);
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A04704u, mColorObject_color_index, Word, (Game &game, u32 result
         const Ptr<Object_08A04704_target> target = address_of(owner->f20);
         if (target != address_of(produced)) {
             Vector4_assign(game, target, address_of(produced));
-            target->f10 = produced.f10;
+            target->f10 = produced.color_index;
         }
         release_string_082(game.rt, game.ctx, text, frame.at(0u));
     }
@@ -203,31 +203,31 @@ GT_FUNCTION(0x08A06244u, mColorInterpolator_register_members, Word, (Game &game,
 // Constructor of `self`: sets its vtables, allocates the block at +0xA8 (begin, end, capacity) and initialises its 4 bytes
 // with 0x08BE78E8 from a temporary of -1 and 1.0 parameters.
 GT_FUNCTION(0x08A065A0u, mColorInterpolator_construct, Void, (Game &game, Ptr<mColorInterpolator> self)) {
-    const Ptr<Object_08BE6244> block = address_of(self->fA8);
+    const Ptr<Object_08BE6244> block = address_of(self->elements);
     GT_FRAME(0x90u);
     GT_LOCAL(Object_089D76A8, temporary, 0x10u);
     constexpr u32 temporary_table = methods_08CCFF88;
     mInterpolator_construct_2(game, pointer_cast<mInterpolator>(self));
-    self->f0 = pointer_cast<Object_08A04C14_0>(methods_08CC71A0);
-    self->f38 = methods_08CC738C;
-    block->f0 = 0u;
-    block->f4 = 0u;
-    block->f8 = 0u;
+    self->method_table = pointer_cast<Object_08A04C14_0>(methods_08CC71A0);
+    self->second_method_table = methods_08CC738C;
+    block->begin = 0u;
+    block->end = 0u;
+    block->capacity = 0u;
     const Ptr<Object_08C10EE8_2> buffer = allocate_memory(game, 0u, 4u);
-    block->f0 = pointer_cast<Object_08BE7730>(buffer);
-    block->f4 = pointer_cast<Object_08BE7730_1>(buffer);
-    block->f8 = buffer;
+    block->begin = pointer_cast<Object_08BE7730>(buffer);
+    block->end = pointer_cast<Object_08BE7730_1>(buffer);
+    block->capacity = buffer;
     Class_08CCF440_construct_2(game, &temporary);
-    temporary.f0[0].f50 = 0xFFFFFFFFu;
-    temporary.f0[0].f30 = 0xFFFFFFFFu;
-    temporary.f0[0].f40 = 1.0f;
-    temporary.f0[0].f0 = temporary_table;
+    temporary.element[0].f50 = 0xFFFFFFFFu;
+    temporary.element[0].f30 = 0xFFFFFFFFu;
+    temporary.element[0].f40 = 1.0f;
+    temporary.element[0].f0 = temporary_table;
     for (const u32 offset : {0x3Cu, 0x38u, 0x34u, 0x30u, 0x5Cu, 0x58u, 0x54u}) put_float(game, frame.at(offset), 1.0f);
     construct_element_copies_3(game, pointer_cast<Object_08BE78E8>(buffer), 0u, pointer_cast<Object_08BE78E8_2>(&temporary));
-    temporary.f0[0].f0 = temporary_table;
-    func_089D6684(game, &temporary.f0[0].f0);
-    const Ptr<Object_08C10EE8_2> begin = pointer_cast<Object_08C10EE8_2>(block->f0);
-    block->f4 = pointer_cast<Object_08BE7730_1>(begin);
+    temporary.element[0].f0 = temporary_table;
+    func_089D6684(game, &temporary.element[0].f0);
+    const Ptr<Object_08C10EE8_2> begin = pointer_cast<Object_08C10EE8_2>(block->begin);
+    block->end = pointer_cast<Object_08BE7730_1>(begin);
     self->fB4 = 0u;
 }
 

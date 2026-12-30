@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
     const u32 current = frame.at(0xA8u);  // the handle being built
     parse_pattern_atom(game, current, state, status);
     if (word(game, current + 4u) != 0u) {
-        const u32 code = status->f0;
+        const u32 code = status->code;
         if (code == 6u) {
             GT_LOCAL(Object_08B39804, piece, 0xA0u);
             GT_LOCAL(Object_08B39804, empty, 0x98u);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
             assign_handle(game, current, address_of(piece));
             Class_08CDA908_destroy(game, &piece);
             Class_08CDA908_destroy(game, &empty);
-            status->f0 = dispatch_token(game, state);
+            status->code = dispatch_token(game, state);
         } else if (code == 7u) {
             GT_LOCAL(Object_08B39804, empty, 0x80u);
             GT_LOCAL(Object_08B39804, outer, 0x88u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
             Class_08CDA908_destroy(game, pointer_cast<Object_08B39804>(&piece));
             Class_08CDA908_destroy(game, &outer);
             Class_08CDA908_destroy(game, &empty);
-            status->f0 = dispatch_token(game, state);
+            status->code = dispatch_token(game, state);
         } else if (code == 8u) {
             GT_LOCAL(Object_08B39804, first, 0x60u);
             GT_LOCAL(Object_08B39804, second, 0x68u);
@@ -91,17 +91,17 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
             Class_08CDA908_destroy(game, &outer);
             Class_08CDA908_destroy(game, &first);
             Class_08CDA908_destroy(game, &second);
-            status->f0 = dispatch_token(game, state);
+            status->code = dispatch_token(game, state);
         } else if (code == 4u) {
             GT_LOCAL(Object_08B38B40_1, first, 0u);
             GT_LOCAL(Object_08B38B40_2, count, 4u);
             const u32 held = frame.at(0xB0u);
             const u32 found = parse_repeat_bounds(game, state, &first, &count);
-            status->f0 = found;
+            status->code = found;
             if (found != 5u) {
-                status->f0 = report_pattern_error(game, text_08CB5620);
-                result->f0 = kEmptyHandle;
-                result->f4 = 0u;
+                status->code = report_pattern_error(game, text_08CB5620);
+                result->handle = kEmptyHandle;
+                result->held = 0u;
                 Class_08CDA908_destroy(game, current);
                 return;
             }
@@ -178,17 +178,17 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
                 } while (step < static_cast<s32>(first.f0));
             }
             assign_handle(game, current, held);
-            status->f0 = dispatch_token(game, state);
+            status->code = dispatch_token(game, state);
             Class_08CDA908_destroy(game, held);
         }
     }
     // The common ending: the result object takes the block of `current`.
     {
         const Ptr<Object_08B395AC_held> block = word(game, current + 4u);
-        result->f0 = kHandleOwner;
-        result->f4 = block;
+        result->handle = kHandleOwner;
+        result->held = block;
         own_retain_block(game, block);
-        result->f0 = kEmptyHandle;
+        result->handle = kEmptyHandle;
     }
     Class_08CDA908_destroy(game, current);
 }

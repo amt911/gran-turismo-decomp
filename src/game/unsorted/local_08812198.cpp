@@ -35,22 +35,22 @@ GT_FUNCTION(0x08812198u, draw_number_digits, Void, (Game &game, Ptr<Object_0880D
     if (text == 0u) return;
     const s32 value = signed_of(number);
     GT_FRAME(0x70u);
-    const Ptr<Object_0880E0F8> font = address_of(self->f224);
+    const Ptr<Object_0880E0F8> font = address_of(self->font);
     const auto first_code = [&](Ptr<Object_0880E0F8_row> data) { return truncated_word(data->f0[0u].z); };
     if (get_vertex_count(game, text) != 0xEu) {
-        const Ptr<Object_0880E0F8_row> table = font->f0;
+        const Ptr<Object_0880E0F8_row> table = font->row_table;
         const float height_scale = table->f0[0u].y;
         const float scale = table->f0[0u].x;
         const Ptr<Object_08812198_zero> zero = table - (first_code(table) - 1u) * 16u;
         const float glyph_height = product(zero->f30C, height_scale);
-        text->fE8 = 6u;
+        text->digit_count = 6u;
         resize_vertices(game, text, 0xEu);
         resize_texture_coords(game, text, 0xEu);
         float x = 0.0f;
         float before_last = 0.0f;
         for (u32 slot = 0xEu; slot != 0u;) {
             slot -= 2u;
-            const Ptr<Object_0880E0F8_row> data = font->f0;
+            const Ptr<Object_0880E0F8_row> data = font->row_table;
             const Ptr<Vector3> record = data - (first_code(data) - 1u) * 16u + 0x300u;
             set_texcoord_rect(game, text, slot, record->x, record->y, 0.0f, 0.0f);
             const float width = product(scale, record->z);
@@ -67,11 +67,11 @@ GT_FUNCTION(0x08812198u, draw_number_digits, Void, (Game &game, Ptr<Object_0880D
                 x = sum(x, width);
             }
         }
-        text->fE0 |= 0x4000u;
+        text->flags |= 0x4000u;
     }
     if (value < 0) {
         for (u32 slot = 0u; slot != 0xEu; slot += 2u) {
-            const Ptr<Object_0880E0F8_row> data = font->f0;
+            const Ptr<Object_0880E0F8_row> data = font->row_table;
             const Ptr<Vector4> record = address_of(data->f0[0x2Du - (first_code(data) - 1u)]);
             const float u = record->x;
             const float v = record->y;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08812198u, draw_number_digits, Void, (Game &game, Ptr<Object_0880D
                 set_texcoord_rect(game, text, slot, u, v, 0.0f, 0.0f);
             }
         }
-        const Ptr<Object_08811684_3> dash_end = self->f23C;
+        const Ptr<Object_08811684_3> dash_end = self->color;
         frame.close();
         set_color_2(game, text, dash_end);
         return;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08812198u, draw_number_digits, Void, (Game &game, Ptr<Object_0880D
         const u32 quotient_left = static_cast<u32>(division);
         const u32 digit = static_cast<u32>(division >> 32);
         rest = quotient_left;
-        const Ptr<Object_0880E0F8_row> data = font->f0;
+        const Ptr<Object_0880E0F8_row> data = font->row_table;
         const Ptr<Vector4> record = address_of(data->f300[digit - (first_code(data) - 1u)]);
         const float u = record->x;
         const float v = record->y;

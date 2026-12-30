@@ -36,7 +36,7 @@ GT_FUNCTION(0x088452D4u, mGadgetCondition_construct_3, Word, (Game &game, Ptr<mG
     u32 result = 0u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBD788;
+    self->method_table = methods_08CBD788;
     const u32 node = static_cast<u32>(operator_new(game, 8u));
     Class_08CC1DA8_construct_2(game, node);
     copy_array_contents(game, node, argument_value);

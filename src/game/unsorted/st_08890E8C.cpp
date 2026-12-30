@@ -69,7 +69,7 @@ GT_FUNCTION(0x08890E8Cu, update_replay_header_for_entries, Void, (Game &game, Pt
         const u32 half = find_position_of_id(game, source, entry);
         block->f70[entry] = __builtin_bswap16(static_cast<u16>(half));
     }
-    const Ptr<Object_088CEA34> handle = pointer_cast<Object_088CEA34>(source->f5E8.f28.f18);
+    const Ptr<Object_088CEA34> handle = pointer_cast<Object_088CEA34>(source->f5E8.channel.owner_thread);
     u32 value = 0u;
     if (flag != 0u && handle != 0u) value = __builtin_bswap32(func_088CEF68(game, handle));
     block->f6C = value;
@@ -118,13 +118,13 @@ GT_FUNCTION(0x08892474u, rebuild_replay_objects, Word, (Game &game, Ptr<Object_0
     }
     func_088F8A84(game, object->fC, object->f20, 0u);
     const Ptr<Object_0889605C> parts = func_088984D4(game, object->fC, object->f20);
-    const u32 field_40 = object->f38[2u];
-    attach_replay_buffer(game, object->f44[2u], object->f2C[2u], field_40);
-    const Ptr<Object_08894B60> second = get_secondary_entry_data(game, object->f44[2u], 0u);
-    const u32 third = get_secondary_entry_word(game, object->f44[2u], 0u);
+    const u32 field_40 = object->sizes[2u];
+    attach_replay_buffer(game, object->entries[2u], object->buffers[2u], field_40);
+    const Ptr<Object_08894B60> second = get_secondary_entry_data(game, object->entries[2u], 0u);
+    const u32 third = get_secondary_entry_word(game, object->entries[2u], 0u);
     attach_source_and_reset(game, parts, second, third);
-    const Ptr<Object_0888F53C> source = object->f44[2u];
-    const Ptr<Object_08892468> head = object->f0;
+    const Ptr<Object_0888F53C> source = object->entries[2u];
+    const Ptr<Object_08892468> head = object->head;
     const Ptr<Object_088921E0_1> block = func_0888F548(game, source);
     const Ptr<Object_08865F04_2> field_c = object->fC;
     const Ptr<Object_08865F04_2> field_4 = object->f4;
@@ -141,30 +141,30 @@ GT_FUNCTION(0x08892544u, rebuild_current_replay_entry, Void, (Game &game, Ptr<Ob
         GT_FRAME(0x10u);
         if (rebuild_replay_objects(game, object) != 0u) return;
         if (is_current_slot_value_set(game, object) == 0u) return;
-        const u32 slot_address = object + object->f74 * 4u;
+        const u32 slot_address = object + object->current_index * 4u;
         const u32 selected = word(game, slot_address + 0x50u);
         if (selected == 0x481907FFu) {
             return;
         }
         func_0889144C(game, object);
         const Ptr<Object_0889605C> built = func_088984D4(game, object->fC, object->f1C);
-        const u32 entry = object + object->f74 * 4u;
-        object->f28 = built;
+        const u32 entry = object + object->current_index * 4u;
+        object->second_stream = built;
         const u32 field_38 = word(game, entry + 0x38u);
         attach_replay_buffer(game, word(game, entry + 0x44u), word(game, entry + 0x2Cu), field_38);
-        const u32 first_slot = object->f74;
-        const Ptr<Object_0889605C> kept = object->f28;
-        const Ptr<Object_08894B60> second = get_secondary_entry_data(game, object->f44[first_slot], 0u);
-        const u32 third = get_secondary_entry_word(game, object->f44[object->f74], 0u);
+        const u32 first_slot = object->current_index;
+        const Ptr<Object_0889605C> kept = object->second_stream;
+        const Ptr<Object_08894B60> second = get_secondary_entry_data(game, object->entries[first_slot], 0u);
+        const u32 third = get_secondary_entry_word(game, object->entries[object->current_index], 0u);
         attach_source_and_reset(game, kept, second, third);
-        const u32 last_slot = object->f74;
-        const Ptr<Object_08892468> head = object->f0;
-        const Ptr<Object_088921E0_1> block = func_0888F548(game, object->f44[last_slot]);
+        const u32 last_slot = object->current_index;
+        const Ptr<Object_08892468> head = object->head;
+        const Ptr<Object_088921E0_1> block = func_0888F548(game, object->entries[last_slot]);
         const u32 field_1c = object->f1C;
         const Ptr<Object_08865F04_2> field_4 = object->f4;
         const Ptr<Object_08865F04_2> field_c = object->fC;
         func_08892468(game, head, block, 0u, field_1c, field_4, field_c);
-        parts = object->f28;
+        parts = object->second_stream;
     }
     flag_and_dispatch_by_state(game, parts);
 }
@@ -190,10 +190,10 @@ GT_FUNCTION(0x088937E0u, swap_buffers_and_notify, Void, (Game &game, Ptr<Object_
     GT_FRAME(0xB0u);
     const u32 lock = object + 4u;
     gt_libc_page_heap_heap_lock(game, lock);
-    const s32 first = object->f1;
-    const s32 second = object->f2;
-    object->f2 = static_cast<u32>(first);
-    object->f1 = static_cast<u32>(second);
+    const s32 first = object->first_index;
+    const s32 second = object->second_index;
+    object->second_index = static_cast<u32>(first);
+    object->first_index = static_cast<u32>(second);
     gt_libc_page_heap_heap_unlock(game, lock);
     const u32 flag = object->f2C;
     if (flag != 1u) return;
@@ -213,8 +213,8 @@ GT_FUNCTION(0x08893E30u, read_array_from_buffer, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x10u);
     const Ptr<u8> elements = address_of(stream->f4);
     const u32 count = stream->f0;
-    holder->f0->f4 = count;
-    const Ptr<Object_08893E30_record> record = holder->f0;
+    holder->record->f4 = count;
+    const Ptr<Object_08893E30_record> record = holder->record;
     const u32 bytes = record->f4 * 32u;
     gt_libc_memcpy(game, record->f8, elements, bytes);
 }
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08893E30u, read_array_from_buffer, Void, (Game &game, Ptr<Object_0
 // Splits item a1 - 1 of the object's series of doubling groups (1, 2, 4, ...) into group and position, and passes them to
 // 0x08B1CA60 on object+0x28: the group as a run of ones, one more bit, then the position in `group` bits.
 GT_FUNCTION(0x08894B70u, write_gamma_coded_number, Void, (Game &game, Ptr<Object_08894B70> object, u32 number)) {
-    const Ptr<Object_08B1C920> writer = address_of(object->f28);
+    const Ptr<Object_08B1C920> writer = address_of(object->bit_stream);
     u64 position = 0u;
     u32 group = 0u;
     {
@@ -247,15 +247,15 @@ GT_FUNCTION(0x08894B70u, write_gamma_coded_number, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x088951FCu, read_next_input_record, Word, (Game &game, Ptr<Object_08894B70> reader, u32 destination)) {
     GT_FRAME(0x40u);
     clear_input_state(game, destination);
-    if (reader->f18 != 0u) {
+    if (reader->is_done != 0u) {
         return 0u;
     }
-    const Ptr<Object_088951FC_header> header = func_08894B60(game, reader->f0);
+    const Ptr<Object_088951FC_header> header = func_08894B60(game, reader->header);
 
     bool available = false;
-    if (signed_of(reader->f8) < signed_of(__builtin_bswap32(header->fC))) {
+    if (signed_of(reader->record_count) < signed_of(__builtin_bswap32(header->fC))) {
         const u32 room = __builtin_bswap32(header->f8);
-        const u32 used = reader->f28.f4 - reader->f28.f0;
+        const u32 used = reader->bit_stream.cursor - reader->bit_stream.f0;
         available = used < room;
     }
 
@@ -273,7 +273,7 @@ GT_FUNCTION(0x088951FCu, read_next_input_record, Word, (Game &game, Ptr<Object_0
             current->f40 = static_cast<u32>(limited);
         }
         const u32 result = current->f40;
-        const s32 repeats = signed_of(reader->f24);
+        const s32 repeats = signed_of(reader->repeat_count);
         put16(game, frame.at(0x4u), result);
         if (repeats <= 0) {
             const u32 flags = read_gamma_coded_number(game, reader) - 1u;
@@ -294,7 +294,7 @@ GT_FUNCTION(0x088951FCu, read_next_input_record, Word, (Game &game, Ptr<Object_0
                 }
                 put8(game, frame.at(0x3u), static_cast<u32>(extra));
             }
-            reader->f24 = read_gamma_coded_number(game, reader);
+            reader->repeat_count = read_gamma_coded_number(game, reader);
         }
         copy_input_state(game, destination, decoded);
         produced = 1u;
@@ -302,15 +302,15 @@ GT_FUNCTION(0x088951FCu, read_next_input_record, Word, (Game &game, Ptr<Object_0
         func_08894E10(game, reader);
     }
 
-    const u32 next_position = reader->f8 + 1u;
-    const u32 remaining = reader->f24 - 1u;
+    const u32 next_position = reader->record_count + 1u;
+    const u32 remaining = reader->repeat_count - 1u;
     const Ptr<Object_08894E24_sub> current = reader->f1C;
-    reader->f24 = remaining;
-    reader->f8 = next_position;
+    reader->repeat_count = remaining;
+    reader->record_count = next_position;
     copy_input_state(game, current + 0x20u, current);
     copy_input_state(game, current, destination);
     const s32 limit = signed_of(__builtin_bswap32(header->fC));
-    if (signed_of(reader->f8) >= limit) func_08894E10(game, reader);
+    if (signed_of(reader->record_count) >= limit) func_08894E10(game, reader);
     return produced;
 }
 

@@ -32,7 +32,7 @@ u32 sext(u32 value, unsigned bits) {
 // after its slot 0x90 agrees, and 0x08B3457C releases the +0x12C. Returns 1 when the record was handled, else 0.
 GT_FUNCTION(0x08B42D80u, Class_08CDA9A0_send_command_if_owned, Word, (Game &game, Ptr<Object_08B08450> self, u32 key)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->mutex);
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_08B41560_table> table = self + 0x454u;
     const u32 count = table->f480;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B42D80u, Class_08CDA9A0_send_command_if_owned, Word, (Game &game
         const Ptr<Object_08B42D80_entry> entry = found ? u32(table->f0[index]) : 0u;
         const Ptr<Object_08B42D80_record> record = entry != 0u ? Ptr<Object_08B42D80_record>(entry->f0) : nullptr;
         if (record != 0u) {
-            const Ptr<Object_088EAB7C_vtable> vtable = self->f0;
+            const Ptr<Object_088EAB7C_vtable> vtable = self->method_table;
             const u32 wanted = sext(record->f16, 16);
             const u32 method = vtable->f90;
             if (wanted == call_pointer(game, method, {self}).v0) {
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08B42D80u, Class_08CDA9A0_send_command_if_owned, Word, (Game &game
 GT_FUNCTION(0x08BA637Cu, Class_08CC1710_apply_tracks_to_flagged_entries, Word, (Game &game, Ptr<Object_08BA61DC> owner, u32 id)) {
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_08BA637C_slot> slot = address_of(owner->f8);
+        const Ptr<Object_08BA637C_slot> slot = address_of(owner->slot);
         render::push_matrix(game);
         render::multiply_matrix(game, slot->f0);
         Ptr<Object_088737EC> list = slot->f0;
@@ -89,8 +89,8 @@ GT_FUNCTION(0x08BA637Cu, Class_08CC1710_apply_tracks_to_flagged_entries, Word, (
                 const u32 method = vtable->f48;
                 count = call_pointer(game, method, {source}).v0;
             } else {
-                const Ptr<Object_088853F0_1> info = list->f38.f8[0u];
-                if (info != 0u) count = info->f10;
+                const Ptr<Object_088853F0_1> info = list->container.f8[0u];
+                if (info != 0u) count = info->entry_count;
             }
             const u32 value = get_valid_state_code(game, id);
             const Ptr<Object_08BA637C_context> context = address_of(slot->f4);

@@ -37,9 +37,9 @@ void put_unaligned_word(Runtime &rt, u32 address, u32 value) {
 
 // Span of whole steps between the two positions, less one, times the step.
 GT_FUNCTION(0x08907A60u, get_inner_step_span, Float, (Game &game, Ptr<Object_08907A60> self)) {
-    const Ptr<Object_08907A60_origin> origin = self->f24;
-    const float step = self->f14;
-    const float end = self->f18;
+    const Ptr<Object_08907A60_origin> origin = self->records;
+    const float step = self->step_span;
+    const float end = self->period;
     const float begin = origin->f4;
     const u32 last = trunc_w_s(end / step);
     const u32 first = trunc_w_s(begin / step);

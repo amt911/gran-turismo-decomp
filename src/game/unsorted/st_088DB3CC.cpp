@@ -44,7 +44,7 @@ GT_FUNCTION(0x088DB990u, assign_car_to_driver, Word, (Game &game, Ptr<Object_088
     if (driver == 0u) {
         return call_address(game, owner->f118, {0xFFFFFFFFu, params, owner}).v0;
     }
-    const s32 index = driver->f0;
+    const s32 index = driver->driver_index;
     const u32 car_offset = static_cast<u32>(index) * 760u;
     if (index == -1) {
         return call_address(game, owner->f118, {0xFFFFFFFFu, params, static_cast<u32>(index)}).v0;
@@ -53,7 +53,7 @@ GT_FUNCTION(0x088DB990u, assign_car_to_driver, Word, (Game &game, Ptr<Object_088
     {
         GT_FRAME(0x20u);
         const u32 lock = owner + 0xC8u;
-        const s32 index = driver->f0;
+        const s32 index = driver->driver_index;
         const u32 car_offset = static_cast<u32>(index) * 760u;
         if (index == -1) {
             frame.close();
@@ -65,10 +65,10 @@ GT_FUNCTION(0x088DB990u, assign_car_to_driver, Word, (Game &game, Ptr<Object_088
         car = cars + car_offset;
         func_088E7E94(game, car, field_8, field_C);
         func_088E7F94(game, car, params->f0, driver, params->f14);
-        const s32 slot_index = driver->f0;
+        const s32 slot_index = driver->driver_index;
         const Ptr<Object_088DB990_slot> slot = owner->f77C + static_cast<u32>(slot_index) * 56u;
         gt_libc_page_heap_heap_lock(game, lock);
-        const u32 car_index = static_cast<u32>(driver->f0);
+        const u32 car_index = static_cast<u32>(driver->driver_index);
         slot->f20 = car_index;
         slot->f1C = owner->fC0 + car_index * 760u;
         slot->f24 = owner->f118;
@@ -122,8 +122,8 @@ GT_FUNCTION(0x088DCF58u, init_entries_from_best_record, Word, (Game &game, u32 i
     GT_LOCAL(Object_088D2594_2, local_10, 0x10u);
     const u32 wanted = get_entry_control_type(game, self, index);
     if (wanted != 0u) {
-        const Ptr<Object_088DE24C_2> source = self->f5E8.f28.f2C.f4;
-        const Ptr<Object_088D1858_2> target = pointer_cast<Object_088D1858_2>(self->f5E8.f28.f8);
+        const Ptr<Object_088DE24C_2> source = self->f5E8.channel.node.f4;
+        const Ptr<Object_088D1858_2> target = pointer_cast<Object_088D1858_2>(self->f5E8.channel.head);
         copy_best_record(game, source, &local_0, &local_8, &local_4, &local_10.f0[0]);
         init_entry_table_2(game, target, local_8.f0, &local_10);
     }
@@ -161,7 +161,7 @@ GT_FUNCTION(0x088DE5F4u, claim_next_free_car, Word, (Game &game, Ptr<Object_0886
             ++step;
             const Ptr<Object_088E7E94> car = address_of(cars->f0[slot]);
             if (has_state_other_than_three(game, car) != 0u) continue;
-            const Ptr<Object_088DE24C_2> source = self->f5E8.f28.f2C.f4;
+            const Ptr<Object_088DE24C_2> source = self->f5E8.channel.node.f4;
             if (source != 0u && has_entry_at_index(game, source, static_cast<u32>(slot)) != 0u) continue;
             set_owner(game, car, 0u);
             enter_state_three(game, car);
@@ -183,16 +183,16 @@ GT_FUNCTION(0x088DE740u, stop_race_and_stamp_times, Void, (Game &game, Ptr<Objec
     for (s32 index = 0; index < signed_of(func_088D9F80(game, self)); ++index) {
         const Ptr<Object_088E7E94> car = offset + self->fC0;
         acquire_lock_and_set_object(game, self, 1u, 0u);
-        const u32 pending = car->f2B4;
+        const u32 pending = car->pending_flag;
         offset += 0x2F8u;
         if (pending != 0u && is_effective_flag_set(game, car) != 0u) {
             car->f2C8 = 1u;
             const u32 low = self->f90;
             const u32 high = self->f94;
             const u64 time = func_088D9C24(game, self, 0u, low, high);
-            car->f2D0 = static_cast<u32>(time);
-            car->f2D4 = static_cast<u32>(time >> 32);
-            car->f2B4 = 0u;
+            car->timestamp_low = static_cast<u32>(time);
+            car->timestamp_high = static_cast<u32>(time >> 32);
+            car->pending_flag = 0u;
         }
         stop_race_session_and_unlock(game, self, 0u, 0u);
     }

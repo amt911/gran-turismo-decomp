@@ -19,7 +19,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08B046B8u, func_08B046B8, Void, (Game &game, Ptr<Object_0887ACD0_1> self, float dt)) {
-    step_body_simulation(game, self->f0, dt);
+    step_body_simulation(game, self->body_simulation, dt);
 }
 
 // Looks the two indices up with find_tagged_list_node_by_key and, on a non-zero answer, calls one of three functions, chosen by whether `other_index` is
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B04908u, visit_pair_node, Word, (Game &game, Ptr<Object_08B04908
             if (found == 0u) return 0u;
             target = 0x08B046C0u;
             arguments[0] = holder->f0;
-            arguments[1] = holder->f0->f0.f0 + index * 240u;
+            arguments[1] = holder->f0->record_array.begin + index * 240u;
             arguments[2] = found;
             arguments[3] = extra;
             has_fifth_argument = false;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08B04908u, visit_pair_node, Word, (Game &game, Ptr<Object_08B04908
             if (found == 0u) return 0u;
             target = 0x08B047D0u;
             arguments[0] = holder->f0;
-            arguments[1] = holder->f0->f0.f0 + index * 240u;
+            arguments[1] = holder->f0->record_array.begin + index * 240u;
             arguments[2] = other_index;
             arguments[3] = found;
             arguments[4] = extra;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B04908u, visit_pair_node, Word, (Game &game, Ptr<Object_08B04908
             target = 0x08B03CE4u;
             arguments[0] = holder->f0;
             arguments[1] = index;
-            arguments[2] = holder->f0->f0.f0 + other_index * 240u;
+            arguments[2] = holder->f0->record_array.begin + other_index * 240u;
             arguments[3] = found;
             arguments[4] = extra;
         }
@@ -92,8 +92,8 @@ GT_FUNCTION(0x08B04C78u, visit_unpaired_element_nodes, Void, (Game &game, Ptr<Ob
     GT_LOCAL(u32, local_3C, 0x3Cu);
     const s32 index = index_record->fEC;
     if (index < 0) return;
-    const Ptr<Object_08B04A40_links> base = address_of(self->f44);
-    Ptr<Object_08B03CE4_3> stored = pointer_cast<Object_08B03CE4_3>(self->f44.f0);
+    const Ptr<Object_08B04A40_links> base = address_of(self->links);
+    Ptr<Object_08B03CE4_3> stored = pointer_cast<Object_08B03CE4_3>(self->links.f0);
     Ptr<Object_08B03CE4_3> current = stored + static_cast<u32>(index) * 8u;
     const u32 value = local_10;
     local_30 = value;
@@ -115,12 +115,12 @@ GT_FUNCTION(0x08B04C78u, visit_unpaired_element_nodes, Void, (Game &game, Ptr<Ob
         if (current == 0u) {
             return;
         }
-        if (current->f2 < 0) visit_chain_nodes(game, self, index_record, pointer_cast<Object_08B046C0_2>(current), arg2);
-        const s32 next = current->f6;
+        if (current->key < 0) visit_chain_nodes(game, self, index_record, pointer_cast<Object_08B046C0_2>(current), arg2);
+        const s32 next = current->next;
         if (next < 0) {
             return;
         }
-        stored = pointer_cast<Object_08B03CE4_3>(self->f44.f0);
+        stored = pointer_cast<Object_08B03CE4_3>(self->links.f0);
         current = stored + static_cast<u32>(next) * 8u;
     }
 }
@@ -139,14 +139,14 @@ GT_FUNCTION(0x08B04D5Cu, visit_unpaired_nodes, Void, (Game &game, Ptr<Object_08B
 // 0x08B053E8 (a0 = a container): 0x08B05370 on each of the lhu(+0x7E) elements of 0x200 bytes starting at +0x80 (v0 = 0).
 GT_FUNCTION(0x08B053E8u, draw_all_element_lines, Void, (Game &game, Ptr<Object_088A82F8_2> self)) {
     GT_FRAME(0x10u);
-    const u32 count = self->f7E;
+    const u32 count = self->element_count;
     if (count == 0u) {
         return;
     }
-    Ptr<Object_08B05370> element = address_of(self->f80);
+    Ptr<Object_08B05370> element = address_of(self->element);
     for (u32 index = 0u;;) {
         draw_line_pairs(game, element);
-        const u32 elements = self->f7E;
+        const u32 elements = self->element_count;
         index += 1u;
         if (index >= elements) {
             return;
@@ -169,19 +169,19 @@ GT_FUNCTION(0x08B05618u, func_08B05618, Void, (Game &game, Ptr<Object_08B05618> 
 }
 
 GT_FUNCTION(0x08B05788u, get_or_assign_index, Word, (Game &game, Ptr<Object_089AFA10_2> object, Ptr<Object_08AFD524> entry, u32 value)) {
-    const s32 current = entry->fE4;
+    const s32 current = entry->assigned_index;
     if (current >= 0) { return static_cast<u32>(current);  }
-    const u32 index = object->f34;
-    object->f34 = index + 1u;
-    entry->fE4 = index;
+    const u32 index = object->item_count;
+    object->item_count = index + 1u;
+    entry->assigned_index = index;
     put16(game, word(game, object + 0x24u) + (index << 1), value);
-    const Ptr<Object_08AFEC54_1> record = object->fC + index * 24u;
-    record->f0.f0 = 0.0f;
-    record->f0.f4 = 0.0f;
-    record->f0.f8 = 0.0f;
-    record->fC.f0 = 0.0f;
-    record->fC.f4 = 0.0f;
-    record->fC.f8 = 0.0f;
+    const Ptr<Object_08AFEC54_1> record = object->records + index * 24u;
+    record->f0.x = 0.0f;
+    record->f0.y = 0.0f;
+    record->f0.z = 0.0f;
+    record->fC.x = 0.0f;
+    record->fC.y = 0.0f;
+    record->fC.z = 0.0f;
     return index;
 }
 
@@ -201,15 +201,15 @@ GT_FUNCTION(0x08B05DC4u, resize_work_arrays, Void, (Game &game, Ptr<Object_08B05
     drain_container_2(game, second);
     step_four_byte_work_vector(game, third);
     func_08C4B860(game, fourth);
-    const u32 end = self->f4;
-    const u32 begin = self->f0;
+    const u32 end = self->end;
+    const u32 begin = self->begin;
     const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 4) * 0xB6DB6DB7u;
     const u32 wanted = record_count + 6u;
-    self->f24.fC = pointer_cast<Object_08AFEC54_1>(Ptr<Object_08B039F8_2>(entry_count));
+    self->f24.records = pointer_cast<Object_08AFEC54_1>(Ptr<Object_08B039F8_2>(entry_count));
     if (wanted < size) erase_112_byte_records(game, self, begin + wanted * 0x70u, end);
     else insert_112_byte_copies(game, self, end, wanted - size, frame.at(0x20u));
-    Ptr<Object_08C4AF5C> second_end = pointer_cast<Object_08C4AF5C>(second->f4);
-    Ptr<Object_08C498C4> second_begin = second->f0;
+    Ptr<Object_08C4AF5C> second_end = pointer_cast<Object_08C4AF5C>(second->end);
+    Ptr<Object_08C498C4> second_begin = second->begin;
     const u32 second_size = static_cast<u32>(static_cast<s32>(second_end - second_begin) >> 3) * 0xAAAAAAABu;
     const u32 second_wanted = entry_count + 2u;
     if (second_wanted < second_size) erase_24_byte_records(game, second, second_begin + second_wanted * 24u, second_end);
@@ -222,8 +222,8 @@ GT_FUNCTION(0x08B05DC4u, resize_work_arrays, Void, (Game &game, Ptr<Object_08B05
     // The asm loaded a3 = the end word before this call (lw a3, 4(s3)), so a3 is passed too.
     if (wanted < third_size) erase_halfword_pairs(game, third, third_begin + wanted * 4u, third_end);
     else insert_four_byte_copies(game, third, third_end, wanted - third_size, frame.at(2u));
-    const Ptr<Object_08C46F94_1> fourth_end = fourth->f4;
-    const Ptr<Object_08B00E90_base> fourth_begin = pointer_cast<Object_08B00E90_base>(fourth->f0);
+    const Ptr<Object_08C46F94_1> fourth_end = fourth->end;
+    const Ptr<Object_08B00E90_base> fourth_begin = pointer_cast<Object_08B00E90_base>(fourth->begin);
     const u32 fourth_size = static_cast<u32>(static_cast<s32>(fourth_end - fourth_begin) >> 1);
     local_0 = 0u;
     // The asm loaded a3 = the end word before this call (lw a3, 4(s4)), so a3 is passed too.
@@ -234,8 +234,8 @@ GT_FUNCTION(0x08B05DC4u, resize_work_arrays, Void, (Game &game, Ptr<Object_08B05
 // The sum of the two 0x08BBBEC4 samples, minus `weight` clamped to [-cap, cap] times `scale`.
 GT_FUNCTION(0x08B05F9Cu, compute_dot_sum_minus_clamp, Float, (Game &game, Ptr<Object_08B057F0_1> self, Ptr<Object_08AFD524> object, float scale, float cap, float weight)) {
     GT_FRAME(0x20u);
-    const float first = func_08BBBEC4(game, address_of(self->f0), address_of(object->f38));
-    const float second = func_08BBBEC4(game, address_of(self->fC), address_of(object->f50));
+    const float first = func_08BBBEC4(game, address_of(self->first_vector), address_of(object->velocity));
+    const float second = func_08BBBEC4(game, address_of(self->second_vector), address_of(object->f50));
     const float sum = first + second;
     float clamped = (weight < -cap) ? -cap : weight;
     if (!(clamped < cap)) clamped = cap;
@@ -247,14 +247,14 @@ GT_FUNCTION(0x08B05F9Cu, compute_dot_sum_minus_clamp, Float, (Game &game, Ptr<Ob
 // bits 12..21 of word(self+0x6C) select.
 GT_FUNCTION(0x08B062BCu, prepare_one_body_constraint, Void, (Game &game, Ptr<Object_08B057F0_1> self, Ptr<Object_08AFD524> source, Ptr<Object_08AFEC54_1> array)) {
     GT_FRAME(0x60u);
-    const u64 converted = func_08C45E40(game, self, source->fD8->f60);
+    const u64 converted = func_08C45E40(game, self, source->collision_shape->scale);
     const u32 converted_low = static_cast<u32>(converted);
     const Ptr<float> converted_high = static_cast<u32>(converted >> 32);
     put(game, frame.at(0xCu), converted_low);
     put(game, frame.at(0x10u), converted_high);
     put(game, frame.at(0x20u), converted_low);
     put(game, frame.at(0x24u), converted_high);
-    scale_vector3_2(game, address_of(self->f18[2u].f0), frame.at(0xCu), converted_high);
+    scale_vector3_2(game, address_of(self->vector_array[2u].x), frame.at(0xCu), converted_high);
     const u64 packed = func_08C4AC84(game, self + 0xCu, source + 0x5Cu);
     const Ptr<Vector3> packed_low = static_cast<u32>(packed);
     const Ptr<Vector3> packed_high = static_cast<u32>(packed >> 32);
@@ -262,18 +262,18 @@ GT_FUNCTION(0x08B062BCu, prepare_one_body_constraint, Void, (Game &game, Ptr<Obj
     put(game, frame.at(0x24u), packed_high);
     put(game, frame.at(4u), packed_low);
     put(game, frame.at(8u), packed_high);
-    multiply_matrix_by_vector(game, address_of(self->f18[3u].f0), packed_low, packed_high);
-    float total = func_08BBBEC4(game, address_of(self->f18[2u]), address_of(self->f0));
-    total = total + func_08BBBEC4(game, address_of(self->f18[3u]), address_of(self->fC));
+    multiply_matrix_by_vector(game, address_of(self->vector_array[3u].x), packed_low, packed_high);
+    float total = func_08BBBEC4(game, address_of(self->vector_array[2u]), address_of(self->first_vector));
+    total = total + func_08BBBEC4(game, address_of(self->vector_array[3u]), address_of(self->second_vector));
     const float scale = 1.0f / total;
     put_float(game, frame.at(0u), scale);
-    scale_vector3_in_place(game, address_of(self->f18[2u]), frame.at(0u));
+    scale_vector3_in_place(game, address_of(self->vector_array[2u]), frame.at(0u));
     put_float(game, frame.at(0u), scale);
-    scale_vector3_in_place(game, address_of(self->f18[3u]), frame.at(0u));
-    const float scaled = psp_mul(scale, self->f64);
-    const u32 index = bit_field(self->f6C, 12u, 10u);
-    const float length = self->f60;
-    self->f64 = scaled;
+    scale_vector3_in_place(game, address_of(self->vector_array[3u]), frame.at(0u));
+    const float scaled = psp_mul(scale, self->scale);
+    const u32 index = bit_field(self->index, 12u, 10u);
+    const float length = self->length;
+    self->scale = scaled;
     add_scaled_vector_pair(game, array + index * 24u, self, length);
 }
 

@@ -67,9 +67,9 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     GT_FRAME(0x100u);
     const Ptr<Object_08AF1068_1> root = static_cast<u32>(operator_new(game, 8u));
     Class_08CD7138_construct_2(game, root, 0u, 0u);
-    self->f0 = root;
+    self->root = root;
     init_static(game, data_08D769E8, table_08D769F0, methods_08CC56D8);
-    self->f4 = table_08D769F0;
+    self->table = table_08D769F0;
     self->f8 = 0u;
     self->fC = 0u;
 
@@ -79,29 +79,29 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
 
     Ptr<Object_08AF11A0> list = static_cast<u32>(operator_new(game, 0xCu));
     construct_list_state_holder(game, list);
-    self->f10 = list;
+    self->channels = list;
     init_static(game, kGuard, kShared, kSharedVtable);
-    self->f14 = kShared;
+    self->shared_table_1 = kShared;
     self->f18 = 0u;
     self->f1C = 0u;
 
     list = static_cast<u32>(operator_new(game, 0xCu));
     construct_list_state_holder(game, list);
-    self->f20.f0 = list;
+    self->target_slot.f0 = list;
     init_static(game, kGuard, kShared, kSharedVtable);
-    self->f24 = kShared;
+    self->shared_table_2 = kShared;
 
     list = static_cast<u32>(operator_new(game, 0xCu));
     construct_list_state_holder(game, list);
-    self->f28 = list;
+    self->secondary_channels = list;
     init_static(game, kGuard, kShared, kSharedVtable);
 
-    const Ptr<Object_08AF11A0> first_list = self->f10;
-    self->f2C = kShared;
+    const Ptr<Object_08AF11A0> first_list = self->channels;
+    self->shared_table_3 = kShared;
     self->fE8 = 2u;
-    self->f30 = 0u;
-    self->f34 = 0u;
-    self->f5C = 0u;
+    self->count = 0u;
+    self->shared = 0u;
+    self->entry_count = 0u;
     self->fE0 = 0u;
     self->fE4 = 0u;
     self->fEC = 1.0f;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     u32 owner;
     u32 item;
 
-    owner = self->f10;
+    owner = self->channels;
     item = new_plain_item(game, static_cast<u32>(operator_new(game, 0x24u)));
     make_shared_box_3(game, frame.at(0xC0u), item);
     copy_counted_pointer(game, frame.at(0xC8u), frame.at(0xC0u));
@@ -120,7 +120,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0xCCu));
     release(game, frame.at(0xC4u));
 
-    owner = self->f10;
+    owner = self->channels;
     {
         u32 first = frame.at(0xB0u);
         u32 second = frame.at(0xB8u);
@@ -133,10 +133,10 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0xBCu));
     release(game, frame.at(0xB4u));
 
-    fill_three_bytes(game, self->f10, 0u);
-    func_08AF11A0(game, self->f20.f0, text_08CA174C);
+    fill_three_bytes(game, self->channels, 0u);
+    func_08AF11A0(game, self->target_slot.f0, text_08CA174C);
 
-    owner = self->f20.f0;
+    owner = self->target_slot.f0;
     item = static_cast<u32>(operator_new(game, 0x24u));
     new_plain_item(game, item);
     make_shared_box_3(game, frame.at(0xA0u), item);
@@ -145,13 +145,13 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0xACu));
     release(game, frame.at(0xA4u));
 
-    owner = self->f20.f0;
+    owner = self->target_slot.f0;
     item = static_cast<u32>(operator_new(game, 0x28u));
     Ptr<Object_08AF219C>(item)->fC = 0u;
     Ptr<Object_08AF219C>(item)->f8 = 0u;
     Ptr<Object_08AF219C>(item)->f1C = 1.0f;
-    Ptr<Object_08AF219C>(item)->f20 = 25.0f;
-    Ptr<Object_08AF219C>(item)->f0 = pointer_cast<Object_08BDB214_table>(methods_08CD7068);
+    Ptr<Object_08AF219C>(item)->scale = 25.0f;
+    Ptr<Object_08AF219C>(item)->method_table = pointer_cast<Object_08BDB214_table>(methods_08CD7068);
     Ptr<Object_08AF219C>(item)->f4 = 0u;
     Ptr<Object_08AF219C>(item)->f14 = 0u;
     Ptr<Object_08AF219C>(item)->f15 = 0u;
@@ -163,8 +163,8 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         const Ptr<Object_08BDB214> control = static_cast<u32>(operator_new(game, 0x10u));
         control->f4 = 1u;
         control->f8 = 1u;
-        control->fC = item;
-        control->f0 = methods_08CC5750;
+        control->child = item;
+        control->method_table = methods_08CC5750;
         put(game, slot_address, control);
         ignore_variadic_arguments(game, slot_address, item, item, 1u);
     }
@@ -173,14 +173,14 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0x9Cu));
     release(game, frame.at(0x94u));
 
-    owner = self->f20.f0;
+    owner = self->target_slot.f0;
     item = static_cast<u32>(operator_new(game, 0x28u));
     Ptr<Object_08AF219C>(item)->fC = 0u;
     Ptr<Object_08AF219C>(item)->f8 = 0u;
     Ptr<Object_08AF219C>(item)->f18 = float_of(0xBB160000u);
     Ptr<Object_08AF219C>(item)->f1C = float_of(0x3F7FFF00u);
-    Ptr<Object_08AF219C>(item)->f20 = 25.0f;
-    Ptr<Object_08AF219C>(item)->f0 = pointer_cast<Object_08BDB214_table>(methods_08CD7068);
+    Ptr<Object_08AF219C>(item)->scale = 25.0f;
+    Ptr<Object_08AF219C>(item)->method_table = pointer_cast<Object_08BDB214_table>(methods_08CD7068);
     Ptr<Object_08AF219C>(item)->f24 = 1u;
     Ptr<Object_08AF219C>(item)->f4 = 0u;
     Ptr<Object_08AF219C>(item)->f14 = 0u;
@@ -191,8 +191,8 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         const Ptr<Object_08BDB214> control = static_cast<u32>(operator_new(game, 0x10u));
         control->f4 = 1u;
         control->f8 = 1u;
-        control->fC = item;
-        control->f0 = methods_08CC5750;
+        control->child = item;
+        control->method_table = methods_08CC5750;
         put(game, slot_address, control);
         ignore_variadic_arguments(game, slot_address, item, item, 1u);
     }
@@ -201,7 +201,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0x8Cu));
     release(game, frame.at(0x84u));
 
-    owner = self->f20.f0;
+    owner = self->target_slot.f0;
     {
         u32 first = frame.at(0x70u);
         u32 second = frame.at(0x78u);
@@ -214,7 +214,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0x7Cu));
     release(game, frame.at(0x74u));
 
-    owner = self->f20.f0;
+    owner = self->target_slot.f0;
     {
         u32 first = frame.at(0x60u);
         u32 second = frame.at(0x68u);
@@ -227,14 +227,14 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0x6Cu));
     release(game, frame.at(0x64u));
 
-    owner = self->f20.f0;
+    owner = self->target_slot.f0;
     item = static_cast<u32>(operator_new(game, 0x20u));
     Ptr<Object_08AF22A4>(item)->fC = 0u;
     Ptr<Object_08AF22A4>(item)->f8 = 0u;
     Ptr<Object_08AF22A4>(item)->f4 = 0u;
-    Ptr<Object_08AF22A4>(item)->f18 = float_of(0xBB160000u);
-    Ptr<Object_08AF22A4>(item)->f1C = float_of(0x3F7FFF00u);
-    Ptr<Object_08AF22A4>(item)->f0 = pointer_cast<Object_08BDB238_table>(methods_08CD7098);
+    Ptr<Object_08AF22A4>(item)->depth_min = float_of(0xBB160000u);
+    Ptr<Object_08AF22A4>(item)->depth_max = float_of(0x3F7FFF00u);
+    Ptr<Object_08AF22A4>(item)->method_table = pointer_cast<Object_08BDB238_table>(methods_08CD7098);
     Ptr<Object_08AF22A4>(item)->f14 = 0u;
     Ptr<Object_08AF22A4>(item)->f15 = 0u;
     put(game, frame.at(0x50u), item);
@@ -243,8 +243,8 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         const Ptr<Object_08BDB238> control = static_cast<u32>(operator_new(game, 0x10u));
         control->f4 = 1u;
         control->f8 = 1u;
-        control->fC = item;
-        control->f0 = methods_08CC5768;
+        control->child = item;
+        control->method_table = methods_08CC5768;
         put(game, slot_address, control);
         ignore_variadic_arguments(game, slot_address, item, item, 1u);
     }
@@ -253,7 +253,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0x5Cu));
     release(game, frame.at(0x54u));
 
-    owner = self->f20.f0;
+    owner = self->target_slot.f0;
     {
         u32 first = frame.at(0x40u);
         u32 second = frame.at(0x48u);
@@ -266,12 +266,12 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0x4Cu));
     release(game, frame.at(0x44u));
 
-    owner = self->f20.f0;
+    owner = self->target_slot.f0;
     {
         u32 first = frame.at(0x30u);
         u32 second = frame.at(0x38u);
         const Ptr<Object_08AF23C0> item = static_cast<u32>(operator_new(game, 0x14u));
-        item->f0 = methods_08CD70B0;
+        item->method_table = methods_08CD70B0;
         item->fC = 0u;
         item->f4 = 0u;
         item->f8 = 0u;
@@ -282,12 +282,12 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0x3Cu));
     release(game, frame.at(0x34u));
 
-    owner = self->f20.f0;
+    owner = self->target_slot.f0;
     {
         u32 first = frame.at(0x20u);
         u32 second = frame.at(0x28u);
         const Ptr<Object_08AF23C0> item = static_cast<u32>(operator_new(game, 0x14u));
-        item->f0 = methods_08CD70B0;
+        item->method_table = methods_08CD70B0;
         item->fC = 0u;
         item->f4 = 0u;
         item->f8 = 0u;
@@ -298,14 +298,14 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0x2Cu));
     release(game, frame.at(0x24u));
 
-    set_three_bytes(game, self->f20.f0, 0u, 1u, 1u);
+    set_three_bytes(game, self->target_slot.f0, 0u, 1u, 1u);
 
-    owner = self->f20.f0;
+    owner = self->target_slot.f0;
     {
         u32 first = frame.at(0x10u);
         u32 second = frame.at(0x18u);
         const Ptr<Object_08AF23C0> item = static_cast<u32>(operator_new(game, 0x14u));
-        item->f0 = methods_08CD70B0;
+        item->method_table = methods_08CD70B0;
         item->fC = 0u;
         item->f4 = 0u;
         item->f8 = 0u;
@@ -316,14 +316,14 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0x1Cu));
     release(game, frame.at(0x14u));
 
-    func_08AF11A0(game, self->f28, text_08CA1754);
+    func_08AF11A0(game, self->secondary_channels, text_08CA1754);
 
-    owner = self->f28;
+    owner = self->secondary_channels;
     {
         u32 first = frame.at(0u);
         u32 second = frame.at(8u);
         const Ptr<Object_08AF23C0> item = static_cast<u32>(operator_new(game, 0x14u));
-        item->f0 = methods_08CD70B0;
+        item->method_table = methods_08CD70B0;
         item->fC = 0u;
         item->f4 = 0u;
         item->f8 = 0u;
@@ -334,7 +334,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0xCu));
     release(game, frame.at(4u));
 
-    fill_three_bytes(game, self->f28, 0u);
+    fill_three_bytes(game, self->secondary_channels, 0u);
     reset_all_channels_and_continue(game, self);
 }
 

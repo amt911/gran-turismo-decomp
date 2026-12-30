@@ -48,14 +48,14 @@ GT_FUNCTION(0x0899A9E4u, get_four_halfwords, Void, (Game &game, Ptr<Object_08969
 GT_FUNCTION(0x089D9DA4u, mInterpolator_set_reversed, Word, (Game &game, Ptr<Object_089D83F4> self, u32 flag)) {
     const u32 wanted = flag & 0xFFu;
     GT_FRAME(0x20u);
-    const u32 current = self->f8C;
+    const u32 current = self->delay_flag;
     if (current == wanted) return current;
     const float a = mInterpolator_get_start_delay(game, self);
     const float b = mInterpolator_get_end_delay(game, self);
-    float value = self->f9C;
+    float value = self->total_time;
     const float sum = a + b;
-    float other = self->f90;
-    self->f8C = wanted;
+    float other = self->current_time;
+    self->delay_flag = wanted;
     other = other - a;
     value = value - sum;
     value = value - other;
@@ -73,19 +73,19 @@ GT_FUNCTION(0x08A0D048u, get_rectangle, Void, (Game &game, u32 object, u32 out0,
 GT_FUNCTION(0x08A62B98u, hThread_construct_2, Word, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CCB980;
+    self->method_table = methods_08CCB980;
     const Ptr<Object_08C22DDC> member = address_of(self->f24);
     self->f14 = 0u;
     self->f18 = 0u;
     self->f1C = 0u;
-    self->f20 = get_current_thread_object(game);
-    member->f4 = 0u;
-    member->f8 = 0u;
-    self->f24.f0 = 0u;
+    self->current_thread = get_current_thread_object(game);
+    member->end = 0u;
+    member->capacity = 0u;
+    self->f24.begin = 0u;
     self->f30 = 0u;
     self->f34 = 0u;
     self->f38 = 0u;
-    self->f3C = create_with_groups(game, 0u, 0u, 0u, 1u);
+    self->group = create_with_groups(game, 0u, 0u, 0u, 1u);
     self->f40 = 0u;
     self->f44 = 0u;
     self->f48 = 0u;
@@ -100,11 +100,11 @@ GT_FUNCTION(0x08A62B98u, hThread_construct_2, Word, (Game &game, Ptr<hThread> se
 // Returns the count at self->0x30->0x30->0x18 and stores it plus one there, reporting null links on the way.
 GT_FUNCTION(0x08A8C384u, take_next_counter_value, Word, (Game &game, Ptr<Object_08A192D4_1> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A8C384_first> first = self->f30;
+    const Ptr<Object_08A8C384_first> first = self->first_node;
     report_if_null(game, first);
     const Ptr<Object_08A8C384_first> second = first->f30;
     report_if_null(game, second);
-    const Ptr<Object_08A8C384_first> owner = self->f30;
+    const Ptr<Object_08A8C384_first> owner = self->first_node;
     const u32 count = second->f18;
     report_if_null(game, owner);
     const Ptr<Object_08A8C384_first> inner = owner->f30;

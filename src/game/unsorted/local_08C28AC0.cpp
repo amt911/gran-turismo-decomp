@@ -42,14 +42,14 @@ GT_FUNCTION(0x08C28AC0u, insert_unique_by_comparator, DoubleWord, (Game &game, P
 
     put(game, sp(0x20u), 0u);
     put(game, sp(0x24u), 0u);
-    Ptr<Object_08B5F174> parent = address_of(map->f4);
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->f4.f4.f0);
+    Ptr<Object_08B5F174> parent = address_of(map->tree_header);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->tree_header.parent.root);
     u32 inserted = 1u;
     bool descend_done = false;
     if (node != 0u) {
         u32 answer;
         for (;;) {
-            answer = compare(game, map->f0, result_ref, argv, key, node + 0x10u) & 0xFFu;
+            answer = compare(game, map->comparator, result_ref, argv, key, node + 0x10u) & 0xFFu;
             const Ptr<Object_08B5F174> next = word(game, node + (answer == 0u ? 0xCu : 0x8u));
             if (next == 0u) break;
             node = next;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C28AC0u, insert_unique_by_comparator, DoubleWord, (Game &game, P
     bool need_compare = descend_done;
     if (!descend_done) {
         // Empty map, or a true result on the last step: insert at once when the parent is the leftmost node.
-        if (parent == map->f4.f8.f0) {
+        if (parent == map->tree_header.leftmost.f0) {
             node = insert_string_pair_node(game, map, 0u, pointer_cast<Object_08B5F2B8_1>(parent), key);
             inserted = 1u;
         } else {
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08C28AC0u, insert_unique_by_comparator, DoubleWord, (Game &game, P
         }
     }
     if (need_compare) {
-        const u32 answer = compare(game, map->f0, result_ref, argv, node + 0x10u, key);
+        const u32 answer = compare(game, map->comparator, result_ref, argv, node + 0x10u, key);
         if (answer == 0u) {
             inserted = 0u;
         } else {

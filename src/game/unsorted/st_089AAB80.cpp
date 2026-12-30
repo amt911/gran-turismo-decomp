@@ -106,7 +106,7 @@ GT_FUNCTION(0x089C5148u, draw_transformed_textured_vertices, Void, (Game &game, 
 // that close. Otherwise by the gap times f15, returning f12 when that step is under 0x3C23D70A.
 GT_FUNCTION(0x089CD7ECu, ease_toward_target, Float, (Game &game, Ptr<Object_0896E9F4_1> object, float target, float previous, float ease_range, float factor)) {
     const float limit = std::fabs(ease_range);
-    const u32 flag = object->fF0.f5C & 0x20u;
+    const u32 flag = object->style.f5C & 0x20u;
     const float gap = target - previous;
     float value;
     if (flag != 0u && !(limit < std::fabs(gap))) {

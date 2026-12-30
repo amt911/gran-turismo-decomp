@@ -231,7 +231,7 @@ GT_FUNCTION(0x08A073E0u, pass_two_floats_to_virtual, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x30u);
     const float first = func_089A8B68(game, object);
     const float second = func_089A8B80(game, object);
-    const Ptr<Object_08988F44_answer> vtable = object->f0;
+    const Ptr<Object_08988F44_answer> vtable = object->method_table;
     put_float(game, frame.at(8u), first);
     put_float(game, frame.at(0xCu), second);
     put(game, frame.at(0u), 0u);

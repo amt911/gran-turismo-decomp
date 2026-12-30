@@ -49,11 +49,11 @@ GT_FUNCTION(0x088B0818u, set_shared_value_by_key, Void, (Game &game, Ptr<Object_
         Ptr<Object_08B5F174> node = found;
         if (!insert) {
             const u32 key_length = word(game, local_4[0] - 0xCu);
-            const u32 node_length = word(game, found->f10.f0 - 0xCu);
+            const u32 node_length = word(game, found->entry.f0 - 0xCu);
             local_4[1] = key_length;
             local_4[2] = node_length;
             const u32 shorter = node_length < key_length ? node_length : key_length;
-            const s32 compared = static_cast<s32>(gt_libc_memcmp(game, local_4[0], found->f10.f0, shorter));
+            const s32 compared = static_cast<s32>(gt_libc_memcmp(game, local_4[0], found->entry.f0, shorter));
             insert = (compared != 0 ? compared : static_cast<s32>(key_length - node_length)) < 0;
         }
         if (insert) {
@@ -67,10 +67,10 @@ GT_FUNCTION(0x088B0818u, set_shared_value_by_key, Void, (Game &game, Ptr<Object_
         const Ptr<Object_088AFB3C_next> control = pair_value->f4;
         const Ptr<Object_08A5D460> object = pair_value->f0;
         if (control != 0u) own_count_up(game, control + 8u);
-        node->f10.f4 = object;
+        node->entry.f4 = object;
         if (control != 0u) own_count_up(game, control + 8u);
-        release_counted(game, node->f10.f8);
-        node->f10.f8 = control;
+        release_counted(game, node->entry.f8);
+        node->entry.f8 = control;
         release_counted(game, control);
         release_string(game, local_4[0], frame.at(0u));
     }

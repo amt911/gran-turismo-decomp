@@ -71,7 +71,7 @@ GT_FUNCTION(0x08ABB678u, stop_started_voice, Void, (Game &game, Ptr<Object_08ABB
 GT_FUNCTION(0x08ABBEF8u, set_held_object_flag, Void, (Game &game, Ptr<Object_08ABBEF8> holder, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
     if (holder == 0u) return;
-    const Ptr<Object_08ABBEF8_object> object = holder->f0;
+    const Ptr<Object_08ABBEF8_object> object = holder->held_object;
     if (object == 0u) return;
     const Ptr<Object_08ABBEF8_vtable> vtable = object->f0;
     call_address(game, vtable->f78, {object, holder, value});

@@ -80,9 +80,9 @@ GT_FUNCTION(0x08874338u, func_08874338, Void, (Game &game, Ptr<Object_08874338> 
         init_record_311(game, first, methods_08CBFC50, methods_08CBFC10);
         self->fC = first;
         const Ptr<Object_08B977B8> first_block = static_cast<u32>(operator_new(game, 0x10u));
-        first_block->f0 = methods_08CBFC90;
+        first_block->method_table = methods_08CBFC90;
         first_block->f4 = 1u;
-        first_block->fC = first;
+        first_block->child = first;
         first_block->f8 = 1u;
         self->f10 = first_block;
         ignore_variadic_arguments(game, self + 0x10u, first, first, 1u);
@@ -93,9 +93,9 @@ GT_FUNCTION(0x08874338u, func_08874338, Void, (Game &game, Ptr<Object_08874338> 
         second_slot->f0 = second;
         const Ptr<Object_08B977DC> second_block = static_cast<u32>(operator_new(game, 0x10u));
         second_block->f4 = 1u;
-        second_block->f0 = methods_08CBFBB0;
+        second_block->method_table = methods_08CBFBB0;
         second_block->f8 = 1u;
-        second_block->fC = second;
+        second_block->child = second;
         second_slot->f4 = second_block;
     }
     ignore_variadic_arguments(game, second_slot + 4u, second, second, 1u);
@@ -283,7 +283,7 @@ GT_FUNCTION(0x08876EC0u, set_named_child_mode, Void, (Game &game, Ptr<Object_088
     GT_LOCAL(Object_08AB85F0, reader, 4u);
     Tokenizer_start(game, &reader, source_text);
     const Ptr<u8> text = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
-    if (s32_at(game, address_of(reader.f8)) > 0 && find_by_name_and_qualifier(game, self, text_08CA0070, text_08CA0074) != 0u) {
+    if (s32_at(game, address_of(reader.count)) > 0 && find_by_name_and_qualifier(game, self, text_08CA0070, text_08CA0074) != 0u) {
         const Ptr<Object_088723DC> entry = find_named_child_two(game, self, text_08CA0074);
         if (entry != 0u) {
             const u32 differs = static_cast<u32>(libc_strcasecmp(game, text, text_08CA007C));
@@ -308,7 +308,7 @@ GT_FUNCTION(0x08877090u, set_item_view_from_text, Void, (Game &game, Ptr<Object_
     const u64 parsed = func_08B77BF4(game, number_text);
     const float number =
         double_to_float(game, static_cast<u32>(parsed), static_cast<u32>(parsed >> 32));
-    if (s32_at(game, address_of(reader.f8)) >= 7) {
+    if (s32_at(game, address_of(reader.count)) >= 7) {
         const u32 entry = find_named_child_two(game, object, text_08CA0074);
         if (entry != 0u) {
             const float radians_per_degree = float_of(0x3C8EFA35u);
@@ -331,7 +331,7 @@ GT_FUNCTION(0x08877658u, set_item_three_values, Void, (Game &game, Ptr<Object_08
     const u32 values = frame.at(0x14u);
     Tokenizer_start(game, &reader, text);
     parse_float_list(game, self, values, pointer_cast<Object_088755E4_2>(&reader), 4u);
-    if (s32_at(game, address_of(reader.f8)) >= 4) {
+    if (s32_at(game, address_of(reader.count)) >= 4) {
         const u32 entry = find_named_child_two(game, self, text_08CA0074);
         if (entry != 0u) {
             const u32 target = entry + 0xCu;

@@ -62,10 +62,10 @@ GT_FUNCTION(0x089E126Cu, set_second_corner_pair_coords, Void, (Game &game, u32, 
     if (object == 0u) gt_core_null_object_check(game);
     const float first = call_pointer(game, object->f0->f54, {object}).f0;
     const Ptr<mImageFace> node = slot;
-    local_C.f0 = 1.0f;
-    local_C.f4 = first;
-    bits(local_4.f0) = 0u;
-    local_4.f4 = first;
+    local_C.first_coordinate = 1.0f;
+    local_C.second_coordinate = first;
+    bits(local_4.first_coordinate) = 0u;
+    local_4.second_coordinate = first;
     if (node == 0u) gt_core_null_object_check(game);
     set_corner_coords(game, node, 3u, &local_4);
     const Ptr<mImageFace> second = slot;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x089E2788u, load_image_from_source, Void, (Game &game, u32, u32 des
 // Formats into the frame through the virtual +8 of the object (a1) with the descriptor at frame +0xC, 0x089ECF44 builds
 // a string from the result into frame +4, 0x08B855E0 stores it at self + 0x1AC and the three temporaries are released.
 GT_FUNCTION(0x089E3AC0u, mImageFace_load_MImageFace_shadow_path, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_089E3AC0_1> object)) {
-    const Ptr<u32> target = address_of(self->f1AC);
+    const Ptr<u32> target = address_of(self->shadow_path);
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x089E3AC0u, mImageFace_load_MImageFace_shadow_path, Void, (Game &ga
 
 // The same as 0x089E3AC0 with the object's +0x1A8 as the target of the formatted text.
 GT_FUNCTION(0x089E3C0Cu, mImageFace_load_MImageFace_emission_path, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_089E3C0C_1> object)) {
-    const Ptr<u32> target = address_of(self->f1A8);
+    const Ptr<u32> target = address_of(self->emission_path);
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);

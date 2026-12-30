@@ -156,21 +156,21 @@ GT_FUNCTION(0x08B7807Cu, flush_stream_2, Word, (Game &game, Ptr<Object_08B6197C_
                 const Ptr<Object_08B35E30> fresh = libc_reent(game);
                 initialize_standard_streams(game, fresh);
             }
-            const s32 flags = s16(stream->fC);
+            const s32 flags = s16(stream->flags);
             u32 status = 0u;
             if ((flags & 8) != 0) {
-                Ptr<Object_08B7B3C0_1> data = stream->f10;
+                Ptr<Object_08B7B3C0_1> data = stream->buffer_start;
                 if (data != 0u) {
-                    s32 remaining = signed_of(stream->f0 - data);
-                    stream->f0 = data;
-                    stream->f8 = (flags & 3) == 0 ? u32(stream->f14) : 0u;
+                    s32 remaining = signed_of(stream->cursor - data);
+                    stream->cursor = data;
+                    stream->free_space = (flags & 3) == 0 ? u32(stream->capacity) : 0u;
                     while (remaining > 0) {
-                        const u32 writer = stream->f24;
-                        const u32 written = call_pointer(game, writer, {stream->f1C, data, static_cast<u32>(remaining)}).v0;
+                        const u32 writer = stream->writer;
+                        const u32 written = call_pointer(game, writer, {stream->handle, data, static_cast<u32>(remaining)}).v0;
                         remaining = signed_of(static_cast<u32>(remaining) - written);
                         data += written;
                         if (signed_of(written) <= 0) {
-                            stream->fC |= 0x40u;
+                            stream->flags |= 0x40u;
                             status = 0xFFFFFFFFu;
                             break;
                         }
@@ -188,15 +188,15 @@ GT_FUNCTION(0x08B78430u, initialize_standard_streams, Void, (Game &game, Ptr<Obj
     u32 last_object;
     {
         GT_FRAME(0x10u);
-        self->f3C = 0x08B785A4u;
-        const Ptr<Object_08B78360> first_object = self->f4;
-        self->f38 = 1u;
-        self->f25C.f4 = 3u;
-        self->f25C.f8 = address_of(self->f25C.fC);
-        self->f25C.f0 = 0u;
+        self->destroy_callback = 0x08B785A4u;
+        const Ptr<Object_08B78360> first_object = self->first_stream;
+        self->initialized = 1u;
+        self->stream_pool.count = 3u;
+        self->stream_pool.records = address_of(self->stream_pool.record_data);
+        self->stream_pool.next = 0u;
         construct_context_registered_object(game, first_object, 4u, 0u);
         construct_context_registered_object(game, self->f8, 9u, 1u);
-        last_object = self->fC;
+        last_object = self->last_stream;
     }
     construct_context_registered_object(game, last_object, 0xAu, 2u);
 }
@@ -207,14 +207,14 @@ GT_FUNCTION(0x08B784B0u, allocate_stream_record, Word, (Game &game, Ptr<u32> err
     GT_FRAME(0x10u);
     const Ptr<Object_08B784B0_global> global = pointer_cast<Object_08B784B0_global>(&g_08CE0E60);
     Ptr<Object_08B35E30> context = global->f0;
-    if (context->f38 == 0u) {
+    if (context->initialized == 0u) {
         initialize_standard_streams(game, context);
         context = global->f0;
     }
-    Ptr<Object_08B783B8_result> pool = address_of(context->f25C);
+    Ptr<Object_08B783B8_result> pool = address_of(context->stream_pool);
     for (;;) {
-        const s32 last = signed_of(pool->f4 - 1u);
-        const Ptr<Object_08B784B0_result> records = pool->f8;
+        const s32 last = signed_of(pool->count - 1u);
+        const Ptr<Object_08B784B0_result> records = pool->records;
         if (last >= 0) {
             Ptr<Object_08B784B0_result> record = records;
             for (s32 index = 0;; ++index) {
@@ -237,10 +237,10 @@ GT_FUNCTION(0x08B784B0u, allocate_stream_record, Word, (Game &game, Ptr<u32> err
                 ++record;
             }
         }
-        Ptr<Object_08B783B8_result> next = pool->f0;
+        Ptr<Object_08B783B8_result> next = pool->next;
         if (next == 0u) {
             next = allocate_record_block(game, error, 4u);
-            pool->f0 = next;
+            pool->next = next;
             if (next == 0u) {
                 *error = 0xCu;
                 return 0u;
@@ -259,31 +259,31 @@ GT_FUNCTION(0x08B78F3Cu, get_stream_position_3, Word, (Game &game, Ptr<u32> erro
         const Ptr<Object_08B35E30> fresh = libc_reent(game);
         initialize_standard_streams(game, fresh);
     }
-    if (stream->f28 == 0u) {
+    if (stream->seek == 0u) {
         *error = 0x1Du;
         return 0xFFFFFFFFu;
     }
     flush_stream_2(game, stream);
-    u32 flags = stream->fC;
+    u32 flags = stream->flags;
     u32 position;
     if ((flags & 0x1000u) != 0u) {
-        position = stream->f40.f10;
+        position = stream->ungetc_buffer.f10;
     } else {
-        const Ptr<Object_08B6197C_1> handle = stream->f1C;
-        position = call_pointer(game, stream->f28, {handle, 0u, 1u}).v0;
+        const Ptr<Object_08B6197C_1> handle = stream->handle;
+        position = call_pointer(game, stream->seek, {handle, 0u, 1u}).v0;
         if (position == 0xFFFFFFFFu) {
             return position;
         }
-        flags = stream->fC;
+        flags = stream->flags;
     }
     if ((flags & 4u) != 0u) {
-        const u32 unread = stream->f4;
-        const Ptr<Object_08B789A4_base_release_ungetc> pushed_back = stream->f30;
+        const u32 unread = stream->unread_count;
+        const Ptr<Object_08B789A4_base_release_ungetc> pushed_back = stream->ungetc_pointer;
         position -= unread;
-        if (pushed_back != 0u) position -= stream->f3C;
+        if (pushed_back != 0u) position -= stream->saved_count;
     } else if ((flags & 8u) != 0u) {
-        const Ptr<Object_08B7B3C0_1> cursor = stream->f0;
-        if (cursor != 0u) position += cursor - stream->f10;
+        const Ptr<Object_08B7B3C0_1> cursor = stream->cursor;
+        if (cursor != 0u) position += cursor - stream->buffer_start;
     }
     return position;
 }

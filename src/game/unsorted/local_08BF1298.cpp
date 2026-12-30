@@ -34,11 +34,11 @@ GT_FUNCTION(0x08BF1298u, fill_insert_records_2, Void, (Game &game, Ptr<Object_08
     if (count == 0u) return;
     constexpr u32 kElement = 0x24u;              // 36 bytes
     constexpr u32 kInverseNine = 0x38E38E39u;    // / 9 after an arithmetic >> 2, i.e. / 36 bytes
-    const u32 end = vector->f4;
-    const u32 spare = static_cast<u32>(signed_of(vector->f8 - end) >> 2) * kInverseNine;
+    const u32 end = vector->end;
+    const u32 spare = static_cast<u32>(signed_of(vector->spare - end) >> 2) * kInverseNine;
     if (spare < count) {
         // The full path: a new block of size + max(size, count) elements.
-        const Ptr<Object_08BF0E8C> begin = vector->f0;
+        const Ptr<Object_08BF0E8C> begin = vector->begin;
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 2) * kInverseNine;
         local_8 = size;
         if (0x071C71C7u - size < count) throw_length_error(game, text_08CA43C8);
@@ -50,22 +50,22 @@ GT_FUNCTION(0x08BF1298u, fill_insert_records_2, Void, (Game &game, Ptr<Object_08
         if (length < size) {
             bytes = 0xFFFFFFFCu;
             block = allocate_memory(game, bytes, 4u);
-            front = vector->f0;
+            front = vector->begin;
         } else if (length != 0u) {
             bytes = (length << 5) + (length << 2);  // 36 * length
             block = allocate_memory(game, bytes, 4u);
-            front = vector->f0;
+            front = vector->begin;
         }
         const Ptr<Object_08BF0E8C> prefix_end = copy_record_prefix_for_fill_insert(game, front, position, block);
         fill_new_block_records(game, address_of(prefix_end->f0), count, value);
         const u32 new_end =
-            copy_record_prefix_for_fill_insert(game, position, vector->f4, prefix_end + count * kElement);
-        func_08BF0F4C(game, vector->f0, vector->f4);
-        const Ptr<Object_08BF0E8C> old = vector->f0;
+            copy_record_prefix_for_fill_insert(game, position, vector->end, prefix_end + count * kElement);
+        func_08BF0F4C(game, vector->begin, vector->end);
+        const Ptr<Object_08BF0E8C> old = vector->begin;
         if (old != 0u) free_memory(game, old);
-        vector->f8 = block + bytes;
-        vector->f4 = new_end;
-        vector->f0 = block;
+        vector->spare = block + bytes;
+        vector->end = new_end;
+        vector->begin = block;
         return;
     }
     // Room: the value goes to a frame temporary first.
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08BF1298u, fill_insert_records_2, Void, (Game &game, Ptr<Object_08
         copy_elements_2(game, end - count * kElement, end, end);
         const u32 source_end = end - count * kElement;
         const u32 moved = static_cast<u32>(signed_of(source_end - position) >> 2) * kInverseNine;
-        vector->f4 += count * kElement;
+        vector->end += count * kElement;
         if (signed_of(moved) > 0) {
             u32 from = source_end;
             u32 to = end;
@@ -92,10 +92,10 @@ GT_FUNCTION(0x08BF1298u, fill_insert_records_2, Void, (Game &game, Ptr<Object_08
         return;
     }
     fill_surplus_records_at_end(game, end, count - after, temporary);
-    vector->f4 += (count - after) * kElement;
-    const u32 new_end = vector->f4;
+    vector->end += (count - after) * kElement;
+    const u32 new_end = vector->end;
     move_record_tail_to_new_block(game, position, end, new_end);
-    vector->f4 += (after_units << 2);
+    vector->end += (after_units << 2);
       // 0x08BF147C
     fill_elements(game, position, end, temporary);
 }

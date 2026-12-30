@@ -37,13 +37,13 @@ GT_FUNCTION(0x08982BE8u, mToolTipFace_handle_event, Word, (Game &game, Ptr<mTool
         GT_FRAME(0x20u);
         const Ptr<mToolTipFace> child = word(game, self + 0x1F0u);
         if (child != 0u) {
-            const Ptr<Object_08982BE8_vtable> vtable = child->f0;
+            const Ptr<Object_08982BE8_vtable> vtable = child->method_table;
             low_word_before(game, vtable);
             next = vtable->f8;
             receiver = child;
         } else {
             const s32 state = s8_at(game, self + 0x206u);
-            const float difference = float_at(game, self + 0x218u) - self->f228.f8;
+            const float difference = float_at(game, self + 0x218u) - self->second_pair.z_position;
             if (state >= 4 && std::bit_cast<float>(0xBDCCCCCDu) < difference && difference < std::bit_cast<float>(0x3DCCCCCDu)) {
                 const u32 flags = event->f70;
                 const Ptr<Object_089771F4> pad = event->f14;
@@ -61,15 +61,15 @@ GT_FUNCTION(0x08982D24u, mToolTipFace_construct_2, Word, (Game &game, Ptr<mToolT
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->f0 = pointer_cast<Object_08982BE8_vtable>(methods_08CCCAB8);
-    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCCF4);
+    self->method_table = pointer_cast<Object_08982BE8_vtable>(methods_08CCCAB8);
+    self->members.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCCCF4);
     const Ptr<Object_0897D5D0> block = self + 0xF0u;
     Class_08CCE158_construct_2(game, block);
     const u32 sentinel = &g_08D74FD0;
     const Ptr<Object_089613A8> node = self + 0x1E4u;
-    self->f1E0 = sentinel + 0xCu;
-    self->f1E4 = node;
-    node->f4 = node;
+    self->text = sentinel + 0xCu;
+    self->text_node = node;
+    node->prev = node;
     local_4 = sentinel + 0xCu;
     const u32 allocated = allocate_memory(game, 0xCu, 4u);
     const u32 spare = allocated + 8u;
@@ -86,8 +86,8 @@ GT_FUNCTION(0x08982D24u, mToolTipFace_construct_2, Word, (Game &game, Ptr<mToolT
     Holder_make_empty(game, self + 0x1F4u);
     Holder_make_empty(game, self + 0x1F8u);
     put_float(game, self + 0x200u, 1.0f);
-    const Ptr<Object_08B29034> first = address_of(self->f21C);
-    const Ptr<Object_08B29034> second = address_of(self->f228);
+    const Ptr<Object_08B29034> first = address_of(self->first_pair);
+    const Ptr<Object_08B29034> second = address_of(self->second_pair);
     put8(game, self + 0x1FCu, 0u);
     put8(game, self + 0x204u, 0u);
     put8(game, self + 0x205u, 0u);
@@ -97,16 +97,16 @@ GT_FUNCTION(0x08982D24u, mToolTipFace_construct_2, Word, (Game &game, Ptr<mToolT
     put(game, self + 0x210u, 0u);
     put(game, self + 0x214u, 0u);
     put(game, self + 0x218u, 0u);
-    self->f21C.f0 = 0u;
-    first->f8 = 0.0f;
+    self->first_pair.f0 = 0u;
+    first->z_position = 0.0f;
     first->f4 = 0u;
-    second->f8 = 0.0f;
+    second->z_position = 0.0f;
     second->f4 = 0u;
-    self->f228.f0 = 0u;
-    self->f238 = 10.0f;
+    self->second_pair.f0 = 0u;
+    self->duration = 10.0f;
     self->f23C = 0.0f;
-    self->f234 = 0.0f;
-    block->fC4 = 1u;
+    self->scroll_rate = 0.0f;
+    block->is_multiline = 1u;
     put8(game, block + 0x38u, 0u);
     put8(game, block + 0x36u, 0u);
     put8(game, block + 0x37u, 0u);

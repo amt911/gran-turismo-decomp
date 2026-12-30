@@ -63,7 +63,7 @@ GT_FUNCTION(0x088B16A4u, get_class_of_kind, Word, (Game &, u32 kind)) {
 // Entry `index` of the four words at object+0x2CC; an index of 4 or more reads entry 0.
 GT_FUNCTION(0x088B18C0u, func_088B18C0, Word, (Game &game, Ptr<Object_088B16E0> object, u32 index)) {
     if (index >= 4u) index = 0u;
-    return object->f2CC[index];
+    return object->entry_indices[index];
 }
 
 // Asks other (virtual 0x24) for a record and passes its word +0x20, object+4 and 0x4000 on to 0x08AF1DE0.
@@ -164,9 +164,9 @@ GT_FUNCTION(0x088B2238u, reseed_and_reset_items, Word, (Game &game, Ptr<Object_0
     if (armed == 0u) {
         return 0u;
     }
-    const u32 seed = object->f2FC;
-    const u32 factor_low = object->f300;
-    const u32 factor_high = object->f304;
+    const u32 seed = object->seed;
+    const u32 factor_low = object->factor_low;
+    const u32 factor_high = object->factor_high;
     const u32 upper = seed >> 16u;
     u32 low = (seed << 16u) | 0x330Eu;
     u32 high = upper;
@@ -176,14 +176,14 @@ GT_FUNCTION(0x088B2238u, reseed_and_reset_items, Word, (Game &game, Ptr<Object_0
         low = static_cast<u32>(product);
         high = static_cast<u32>(product >> 32);
     }
-    object->f308 = low;
-    object->f30C = high;
-    reset_buffer_if_dirty(game, address_of(object->f310), 1u);
-    const Ptr<Object_08BB0C98_1> end = object->f2EC;
-    const Ptr<Object_08BB0C98_1> begin = object->f2E4.f0;
+    object->seed_low = low;
+    object->seed_high = high;
+    reset_buffer_if_dirty(game, address_of(object->settings_buffer), 1u);
+    const Ptr<Object_08BB0C98_1> end = object->list_head;
+    const Ptr<Object_08BB0C98_1> begin = object->pointer_list.f0;
     local_0.f0 = 0x088B4938u;
     local_0.f4 = 0u;
-    return static_cast<u32>(call_method_on_each_2(game, address_of(begin->f0[0u]), end, &local_0));
+    return static_cast<u32>(call_method_on_each_2(game, address_of(begin->pointers[0u]), end, &local_0));
 }
 
 // 0x088B3C40 with (1, 0xFFFF).
@@ -193,7 +193,7 @@ GT_FUNCTION(0x088B3D14u, func_088B3D14, Word, (Game &game)) {
 
 // Forwards to virtual 0x20 of the member object at +0x38, with (member, object+4, value, object).
 GT_FUNCTION(0x088B43A8u, Class_08CC31B8_forward_value_to_member, Word, (Game &game, Ptr<Object_088B4398> object, u32 value)) {
-    const Ptr<Object_088B43A8_member> member = object->f38;
+    const Ptr<Object_088B43A8_member> member = object->member;
     const Ptr<Object_088B43A8_table> table = member->f0;
     const u32 target = table->f20;
     return call_pointer(game, target, {member, object + 4u, value, object}).v0;
@@ -201,7 +201,7 @@ GT_FUNCTION(0x088B43A8u, Class_08CC31B8_forward_value_to_member, Word, (Game &ga
 
 // Forwards to virtual 0x1C of the member object at +0x38, with (member, object+4, value, object).
 GT_FUNCTION(0x088B43C8u, Class_08CC31B8_forward_value_to_member_alternate, Word, (Game &game, Ptr<Object_088B4398> object, u32 value)) {
-    const Ptr<Object_088B43A8_member> member = object->f38;
+    const Ptr<Object_088B43A8_member> member = object->member;
     const Ptr<Object_088B43A8_table> table = member->f0;
     const u32 target = table->f1C;
     return call_pointer(game, target, {member, object + 4u, value, object}).v0;
@@ -225,8 +225,8 @@ GT_FUNCTION(0x088B66E8u, get_preceding_row_entry, Word, (Game &game, Ptr<Object_
         return record->f0 != 0x1FFu ? table + 0x88u : table + 0x90u;
     }
     u32 count = u8_at(game, record + 1u);
-    const Ptr<Object_088B67DC_2> row = address_of(table->fA4[row_index]);
-    if (count == 0u) count = row->f40;
+    const Ptr<Object_088B67DC_2> row = address_of(table->polygon_records[row_index]);
+    if (count == 0u) count = row->count;
     return row + (count - 1u) * 8u;
 }
 

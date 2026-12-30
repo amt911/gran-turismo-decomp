@@ -116,18 +116,18 @@ GT_FUNCTION(0x089EBD2Cu, mIconBox_focus_notify, Word, (Game &game, u32 destinati
 // Destructor of `self`: frees the vector at +0x14, releases the holder at +0x10 and the strings at +8 and +4, then the base.
 GT_FUNCTION(0x089ECE50u, Class_08CCFA30_destroy_and_free, Void, (Game &game, Ptr<Object_089EC798> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CCFA30;
+    self->method_table = methods_08CCFA30;
     call_held_object_callback_before_release(game, self);
     func_08C0A850(game, self->f14, self->f18);
     const u32 begin = self->f14;
     if (begin != 0u) {
         free_memory(game, begin);
-        gt_core_holder_destroy(game, address_of(self->f10));
+        gt_core_holder_destroy(game, address_of(self->holder));
     } else {
-        gt_core_holder_destroy(game, address_of(self->f10));
+        gt_core_holder_destroy(game, address_of(self->holder));
     }
-    release_string_353(game.rt, game.ctx, self->f8, frame.at(0x1u));
-    const u32 text = self->f4;
+    release_string_353(game.rt, game.ctx, self->string_data, frame.at(0x1u));
+    const u32 text = self->text;
     const u32 block = text - 0xCu;
     if (block == kEmptyStringBlock_353) {
         operator_delete(game, self);
@@ -147,7 +147,7 @@ GT_FUNCTION(0x089EDA30u, set_point_data, Void, (Game &game, Ptr<mGraphFace> self
         func_08B34880(game, &g_08CF587C);
         put_float(game, self + 0x258u, 1.0f);
         u32 from = source;
-        Ptr<Object_089EDA30_to> to = address_of(self->f264);
+        Ptr<Object_089EDA30_to> to = address_of(self->to_point);
         do {
             const u32 first = word(game, from);
             const u32 second = word(game, from + 4u);
@@ -212,14 +212,14 @@ GT_FUNCTION(0x089F0F5Cu, mFunctionEvent_register_members, Word, (Game &game, Ptr
 // Destructor of `self`: destroys the range at +0x20, frees its storage, releases the holder at +0x1C and runs 0x089FDE00.
 GT_FUNCTION(0x089F10A0u, mFunctionEvent_destroy, Word, (Game &game, Ptr<mFunctionEvent> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CBA5F8;
-    destroy_holder_range(game, self->f20, self->f24, frame.at(0x0u));
-    const u32 begin = self->f20;
+    self->method_table = methods_08CBA5F8;
+    destroy_holder_range(game, self->begin, self->end, frame.at(0x0u));
+    const u32 begin = self->begin;
     if (begin != 0u) {
         free_memory(game, begin);
-        gt_core_holder_destroy(game, address_of(self->f1C));
+        gt_core_holder_destroy(game, address_of(self->holder));
     } else {
-        gt_core_holder_destroy(game, address_of(self->f1C));
+        gt_core_holder_destroy(game, address_of(self->holder));
     }
     return func_089FDE00(game, pointer_cast<mEvent>(self));
 }
@@ -238,8 +238,8 @@ GT_FUNCTION(0x089F5DFCu, mFocusEnterEvent_register_members, Word, (Game &game, P
 GT_FUNCTION(0x089F65F0u, mFadeActor_release_references, Word, (Game &game, Ptr<mFadeActor> self)) {
     GT_FRAME(0x10u);
     mActor_release_references(game, pointer_cast<Object_08A105B8>(self));
-    const u32 flag = self->f60 & 0x200u;
-    if (flag != 0u) self->f78 = 0u;
+    const u32 flag = self->flags & 0x200u;
+    if (flag != 0u) self->widget = 0u;
     return flag;
 }
 

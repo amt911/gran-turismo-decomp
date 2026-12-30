@@ -374,7 +374,7 @@ GT_FUNCTION(0x08BC7ED8u, step_course_data_events, Void, (Game &game, Ptr<Object_
     call_virtual(game, self, 0xCu, {self, 0u});
 
     u32 carried = 0u;  // the word still in the second argument register at the last release
-    switch (self->f4) {
+    switch (self->state) {
     case 0u: initialise(game, frame, self); break;
     case 0x69u: start_from_record(game, frame, self); break;
     case 0x9Cu: carried = read_course_value(game, frame, self); break;

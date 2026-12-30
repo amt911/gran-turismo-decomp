@@ -23,15 +23,15 @@ using namespace structured;
 // Updates the fade of an effect and answers whether it has finished.
 GT_FUNCTION(0x08835218u, mRaceFadeActor_advance, Word, (Game &game, Ptr<mRaceFadeActor> effect)) {
     GT_FRAME(0x20u);
-    if ((effect->f60 & 0x40000u) == 0u) return 1u;
-    const Ptr<Object_0881B068> source = effect->f7C;
+    if ((effect->flags & 0x40000u) == 0u) return 1u;
+    const Ptr<Object_0881B068> source = effect->source;
     if (source == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885F068> channel = func_088294D0(game, source);
     const u32 mode = u8_at(game, effect + 0x81u);
     const float time = effect->speed;
     func_0885F068(game, channel, mode, time);
     const float progress = func_0885F07C(game, channel);
-    const Ptr<Object_08808D54> target = effect->f78;
+    const Ptr<Object_08808D54> target = effect->target;
     const float remaining = 1.0f - progress;
     if (target != 0u) mWidget_set_opacity(game, target, remaining);
     if (u8_at(game, effect + 0x80u) != 0u) return 0u;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08835218u, mRaceFadeActor_advance, Word, (Game &game, Ptr<mRaceFad
 GT_FUNCTION(0x08938188u, binary_search_table_value_by_name, Word, (Game &game, Ptr<Object_08937DE8> object, Ptr<Object_08838DA8_1> key)) {
     GT_FRAME(0x30u);
     const u32 length = gt_libc_strlen(game, key);
-    const Ptr<Object_08937E20_member> table = object->f4;
+    const Ptr<Object_08937E20_member> table = object->name_table;
     const u32 count = table->f4;
     if (static_cast<s32>(count) <= 0) return 0xFFFFFFFFu;
     u32 high = count;
@@ -73,24 +73,24 @@ GT_FUNCTION(0x08C2BC8Cu, insert_unique_unsigned_key, DoubleWord, (Game &game, Pt
         put8(game, frame.at(4u), created);
         return pair(node, word(game, frame.at(4u)));
     };
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
-    Ptr<Object_08B5F174> parent = address_of(tree->f4);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->tree_header.parent.root);
+    Ptr<Object_08B5F174> parent = address_of(tree->tree_header);
     bool goes_left = false;
     if (node != 0u) {
         const u32 key_value = key->f0;
         for (;;) {
-            goes_left = key_value < node->f10.f0;
-            const Ptr<Object_08B5F174> child = goes_left ? Ptr<Object_08B5F174>(node->f8.f0) : Ptr<Object_08B5F174>(node->fC.f0);
+            goes_left = key_value < node->entry.f0;
+            const Ptr<Object_08B5F174> child = goes_left ? Ptr<Object_08B5F174>(node->leftmost.f0) : Ptr<Object_08B5F174>(node->rightmost.f0);
             parent = node;
             if (child == 0u) break;
             node = child;
         }
         if (!goes_left) {
-            if (node->f10.f0 < key->f0) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
+            if (node->entry.f0 < key->f0) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
             return finish(node, 0u);
         }
     }
-    if (parent == tree->f4.f8.f0) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
+    if (parent == tree->tree_header.leftmost.f0) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
     const Ptr<Object_08C2BC8C_previous> previous = get_previous_tree_node(game, parent);
     if (previous->f10 < key->f0) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
     return finish(previous, 0u);

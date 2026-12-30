@@ -53,7 +53,7 @@ GT_FUNCTION(0x08C75D90u, append_string_object, Word, (Game &game, Ptr<Object_08C
         }
         const Ptr<Object_0880D054_2> target = block + base;
         if (length == 1u) {
-            target->f0[0u] = *text;
+            target->buffer[0u] = *text;
         } else {
             gt_libc_memcpy(game, target, text, length);
         }

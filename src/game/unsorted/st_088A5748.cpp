@@ -15,17 +15,17 @@ using namespace structured;
 // Releases the object held at self + 0x4C0: 0x0892FBE0 on it, then its second virtual function if it is still there, and clears the field.
 GT_FUNCTION(0x088A5748u, release_and_clear_held_object, Void, (Game &game, Ptr<Object_088A5450> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0892C4B8_1> object = self->f4C0;
+    const Ptr<Object_0892C4B8_1> object = self->level_record;
     if (object == 0u) return;
     release_and_reset(game, object);
-    const Ptr<Object_0892C4B8_1> current = self->f4C0;
+    const Ptr<Object_0892C4B8_1> current = self->level_record;
     if (current != 0u) {
-        const Ptr<Object_088A5748_table> table = current->f0;
+        const Ptr<Object_088A5748_table> table = current->method_table;
         const u32 method = table->f4;
         low_word_before(game, table);  // v0 holds the table, not the target, when the method starts
         call_address(game, method, {current});
     }
-    self->f4C0 = 0u;
+    self->level_record = 0u;
 }
 
 } // namespace gt::game

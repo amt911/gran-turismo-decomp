@@ -34,18 +34,18 @@ float add_single_first(float a, float b) {
 GT_FUNCTION(0x089D9A84u, find_part_at_position, Word, (Game &game, Ptr<Object_089D83F4> self)) {
     Ptr<Object_089DA370_1> result = 0u;
     GT_FRAME(0x30u);
-    self->f94 = 0.0f;
+    self->start_time = 0.0f;
     const float start = mInterpolator_get_start_delay(game, self);
-    self->f98 = start;
-    const Ptr<Object_089DA370_1> count = call_pointer(game, self->f0->f1C8, {self}).v0;
-    self->fA4 = 0u;
+    self->end_time = start;
+    const Ptr<Object_089DA370_1> count = call_pointer(game, self->method_table->f1C8, {self}).v0;
+    self->index = 0u;
     Ptr<Object_089DA370_1> index = 0u;
     if (static_cast<s32>(count) > 0) {
         for (;;) {
-            const float previous = self->f98;
-            const Ptr<Object_089D842C_table> vtable = self->f0;
-            const u32 flag = self->f8C;
-            self->f94 = previous;
+            const float previous = self->end_time;
+            const Ptr<Object_089D842C_table> vtable = self->method_table;
+            const u32 flag = self->delay_flag;
+            self->start_time = previous;
             const u32 object_slot = vtable->f1D4;
             Ptr<Object_089DA370_1> argument_value = index;
             if (flag != 0u) {
@@ -56,27 +56,27 @@ GT_FUNCTION(0x089D9A84u, find_part_at_position, Word, (Game &game, Ptr<Object_08
             const float sum = add_single_first(add_single_first(object->fC, object->f10),
                                                object->f14);
             const float value = add_single(previous, sum);
-            self->f98 = value;
-            if (self->f90 < value) {
-                index = self->fA4;
+            self->end_time = value;
+            if (self->current_time < value) {
+                index = self->index;
                 result = object;  // v0 stays the last virtual's answer
                 break;
             }
-            index = self->fA4 + 1u;
-            self->fA4 = index;
+            index = self->index + 1u;
+            self->index = index;
             if (static_cast<s32>(index) >= static_cast<s32>(count)) {
                 result = 0u;  // slt v0, s1, s3 left a zero
                 break;
             }
         }
     } else {
-        index = self->fA4;
+        index = self->index;
         result = count;
     }
     if (count == index) {
         const Ptr<Object_089DA370_1> answer_2 = index - 1u;
         result = answer_2;
-        self->fA4 = answer_2;
+        self->index = answer_2;
     }
     return result;
 }

@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AE3110u, read_byte_from_ring_buffer, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08AE4144u, add_scaled_time, Void, (Game &game, Ptr<Object_08AE3678> self, u32 time)) {
     GT_FRAME(0x10u);
     const u32 result = scale_time_by_factor(game, self, time, g_08CB6128);
-    self->f4C += result;
+    self->clock += result;
 }
 
 // a0 = the object, a1-a3 and t0-t3 = the values of a message: a 1 goes at message +0, the signed half at word(+0x24) +0
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08AE44C8u, send_type_1_message, Void,
             (Game &game, Ptr<Object_08AE3678> object, u32 extra1, u32 extra2, u32 extra3, u32 extra4, u32 extra5, u32 extra6, u32 extra7)) {
     GT_FRAME(0x50u);
     const u32 message = frame.at(0u);
-    const u32 kind = static_cast<u32>(*object->f24);
+    const u32 kind = static_cast<u32>(*object->id_pointer);
     put(game, message, 1u);
     put(game, message + 4u, extra1);
     put(game, message + 8u, kind);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08AE44C8u, send_type_1_message, Void,
     put(game, message + 0x18u, extra5);
     put(game, message + 0x1Cu, extra6);
     put(game, message + 0x20u, extra7);
-    dispatch_record_message(game, static_cast<u32>(object->f1A), message);
+    dispatch_record_message(game, static_cast<u32>(object->message_id), message);
 }
 
 } // namespace gt::game

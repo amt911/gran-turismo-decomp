@@ -57,23 +57,23 @@ void move_elements(Game &game, u32 vector, u32 destination, u32 source, u32 elem
 GT_FUNCTION(0x08B2BB74u, rebuild_free_list, Void, (Game &game, Ptr<Object_08B2B918> self)) {
     GT_FRAME(0x20u);
     own_call(game, 0x08B2BB10u, {self});
-    const u32 count = self->f0.f28.f20;
-    u32 bucket = self->f0.f28.f1C;
-    Ptr<Object_08B2BEE0_1> cursor = pointer_cast<Object_08B2BEE0_1>(self->f0.f28.f4);
+    const u32 count = self->allocator.channel.depth;
+    u32 bucket = self->allocator.channel.id;
+    Ptr<Object_08B2BEE0_1> cursor = pointer_cast<Object_08B2BEE0_1>(self->allocator.channel.f4);
     const Ptr<Object_08B2BA34_1> end = bucket + (count << 3);
     Ptr<Object_08B2BEE0_1> previous = 0u;
     u32 result = count << 3;
-    self->f0.f28.f10 = 0u;
+    self->allocator.channel.first_node = 0u;
     Ptr<Object_08B2BEE0_1> entry = word(game, bucket + 4u);
     for (;;) {
         if (entry != 0u) {
             if (cursor != entry) {
-                const u32 payload = entry->f0;
+                const u32 payload = entry->block_size;
                 if ((payload & 1u) != 0u) {
-                    cursor->f0 = entry - cursor - 4u;
-                    cursor->f4 = 0u;
-                    if (previous == 0u) self->f0.f28.f10 = pointer_cast<Object_08B34748_answer>(cursor);
-                    else previous->f4 = cursor;
+                    cursor->block_size = entry - cursor - 4u;
+                    cursor->next = 0u;
+                    if (previous == 0u) self->allocator.channel.first_node = pointer_cast<Object_08B34748_answer>(cursor);
+                    else previous->next = cursor;
                     previous = cursor;
                     cursor = entry;
                 } else {
@@ -81,14 +81,14 @@ GT_FUNCTION(0x08B2BB74u, rebuild_free_list, Void, (Game &game, Ptr<Object_08B2B9
                     put(game, bucket + 4u, cursor);
                 }
             }
-            result = cursor->f0 & ~3u;
+            result = cursor->block_size & ~3u;
             cursor = cursor + 4u + result;
         }
         bucket += 8u;
         if (bucket == end) break;
         entry = word(game, bucket + 4u);
     }
-    self->f0.f28.f14 = pointer_cast<Object_08B34748_answer>(cursor);
+    self->allocator.channel.last_node = pointer_cast<Object_08B34748_answer>(cursor);
 }
 
 GT_FUNCTION(0x08BDEE7Cu, erase_records, Void, (Game &game, Ptr<Object_0892A454> vector, Ptr<Object_08BDE18C_2> destination, u32 source)) {

@@ -47,11 +47,11 @@ GT_FUNCTION(0x088EFA1Cu, Class_08CC3A50_initialize_from_block, Word, (Game &game
     self->fCA = 0u;
     put8(game, self + 0xCBu, 0u);
     copy_block(game, block != 0u ? block : kDefaultBlock, self + 0x24u);
-    const Ptr<Object_088EF814> state = address_of(self->fB6);
+    const Ptr<Object_088EF814> state = address_of(self->state);
     func_088EF8B0(game, address_of(state->f0));
     const Ptr<Object_088EF814_1> flag = self->f20;
     if (flag != 0u) func_088EF814(game, state, flag);
-    self->fC9 = self->fB6.f1;
+    self->fC9 = self->state.f1;
     const Ptr<Object_088EFA1C_pairs> records = word(game, self + 0xCCu);
     const u32 record_count = records->f4;
     const Ptr<Object_088F1268> record_begin = records->f0;

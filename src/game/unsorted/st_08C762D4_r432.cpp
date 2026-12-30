@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C77B74u, seek_to_position, Word, (Game &game, Ptr<Object_08C77B7
     if (terminate_output(game, object) == 0u) {
         return pair;
     }
-    const u64 both = seek_file_checked_range(game, address_of(object->f24), 0u, argument2, argument3, argument4);
+    const u64 both = seek_file_checked_range(game, address_of(object->stream), 0u, argument2, argument3, argument4);
     const u32 low = static_cast<u32>(both);
     const u32 high = static_cast<u32>(both >> 32);
     put(game, frame.at(0x48u), low);
@@ -70,16 +70,16 @@ GT_FUNCTION(0x08C77B74u, seek_to_position, Word, (Game &game, Ptr<Object_08C77B7
     u32 copied[6];
     for (unsigned i = 0u; i < 6u; ++i) copied[i] = word(game, frame.at(0x18u + i * 4u));
     const u32 field = object->f78;
-    const Ptr<u8> linked = object->f94;
+    const Ptr<u8> linked = object->buffer_base;
     pair->f0 = low;
     pair->f4 = high;
     object->f9C = linked;
     for (unsigned i = 0u; i < 6u; ++i) put(game, frame.at(0x50u + i * 4u), 0u);
     object->fC = field;
-    object->f81 = 0u;
+    object->is_buffered = 0u;
     object->f82 = 0u;
-    object->fA0 = linked;
-    object->f4 = field;
+    object->buffer_end = linked;
+    object->begin = field;
     object->f8 = field;
     object->f14 = 0u;
     object->f10 = 0u;

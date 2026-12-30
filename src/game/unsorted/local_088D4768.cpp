@@ -42,14 +42,14 @@ GT_FUNCTION(0x088D4768u, copy_ring_entry_out, Word, (Game &game, Ptr<Object_088D
     GT_FRAME(0x10u);
     u32 value;
     if (code != 0xFFFFFFFFu) {
-        object->f7A = code;
+        object->code = code;
         value = code;
     } else {
-        value = sext(object->f7A + 0x1u, 8u);
-        object->f7A = value;
+        value = sext(object->code + 0x1u, 8u);
+        object->code = value;
         if (static_cast<s32>(value) >= 3) {
             value = 0u;
-            object->f7A = 0u;
+            object->code = 0u;
         }
     }
     const u32 entry = sext(value, 8u);

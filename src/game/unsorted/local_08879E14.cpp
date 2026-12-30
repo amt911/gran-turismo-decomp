@@ -36,13 +36,13 @@ void read_record(Game &game, u32 owner, u32 data, void (*attach)(Game &, u32, u3
     const u32 first = parse_text_or_one(game, owner, Tokenizer_next_word(game, &reader));
     const u32 second = parse_text_or_zero(game, owner, Tokenizer_next_word(game, &reader));
     const u32 flag = Tokenizer_next_word(game, &reader);
-    if (static_cast<s32>(reader.f8) > 0) {
+    if (static_cast<s32>(reader.count) > 0) {
         const u32 list = word(game, owner);
         const u32 object = static_cast<u32>(operator_new(game, 0x7Cu));
         construct_pair_holder_2(game, object, kind, list);
         configure_child_from_options(game, owner, object, first, second, flag);
         build_source_text_string(game, &local_4, word(game, owner), name_index);
-        attach(game, object, local_4.f0);
+        attach(game, object, local_4.text);
         apply_member_parts(game, object, 1u);
         func_0886B2E8(game, word(game, owner), object);
         release_string(game, address_of(local_4));

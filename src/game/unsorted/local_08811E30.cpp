@@ -66,7 +66,7 @@ GT_FUNCTION(0x08811E30u, update_elapsed_time_display, Void, (Game &game, Ptr<Obj
     if (window == 0u) return;
     const Ptr<u32> list = address_of(self->f224);
     if (get_vertex_count(game, window) != 0xAu) {
-        window->fE8 = 6u;
+        window->digit_count = 6u;
         resize_vertices(game, window, 0xAu);
         resize_texture_coords(game, window, 0xAu);
         const auto glyph = [&](float at, u32 slot, u32 code) {

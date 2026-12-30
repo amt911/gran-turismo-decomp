@@ -63,10 +63,10 @@ GT_FUNCTION(0x08BD25E4u, create_shared_object_2, Void, (Game &game, Ptr<Object_0
     const Ptr<Object_08BCF958> pair = address_of(result->f4);
     const Ptr<Object_08BCF958_2> object = static_cast<u32>(operator_new(game, 0xA4u));
     Class_08CC3000_construct_2(game, pointer_cast<Object_08AC0640>(object));
-    const Ptr<Object_08BCF958_1> inner = address_of(object->f20);
-    object->f20.f0 = 0u;
+    const Ptr<Object_08BCF958_1> inner = address_of(object->inner_object);
+    object->inner_object.f0 = 0u;
     inner->f4.f0 = 0u;
-    object->f0 = pointer_cast<Object_08BCF828_table>(methods_08CC53A0);
+    object->method_table = pointer_cast<Object_08BCF828_table>(methods_08CC53A0);
     object->f30 = 0x08BD0C84u;
     object->f38 = first;
     for (const u32 offset : {0x28u, 0x2Cu, 0x34u, 0x80u, 0x84u, 0x88u, 0x8Cu, 0x94u, 0x98u, 0x9Cu, 0xA0u}) put(game, object + offset, 0u);
@@ -75,26 +75,26 @@ GT_FUNCTION(0x08BD25E4u, create_shared_object_2, Void, (Game &game, Ptr<Object_0
     const Ptr<Object_08BD25E4_owner> owner = owner_at->f0;
     {
         RecursiveLock_acquire(game, address_of(owner->f0));
-        owner->f0.f2C.f0 += 1u;
+        owner->f0.node.f0 += 1u;
         RecursiveLock_release(game, address_of(owner->f0));
     }
     result->f0 = object;
     RecursiveLock_acquire(game, address_of(owner->f0));
-    owner->f0.f2C.f0 += 1u;
+    owner->f0.node.f0 += 1u;
     RecursiveLock_release(game, address_of(owner->f0));
     {
         RecursiveLock_acquire(game, address_of(owner->f0));
-        owner->f0.f2C.f0 += 1u;
+        owner->f0.node.f0 += 1u;
         RecursiveLock_release(game, address_of(owner->f0));
     }
     const Ptr<Object_08BCF828> control = static_cast<u32>(operator_new(game, 0x14u));
     control->f4 = 1u;
-    control->f8 = 1u;
-    control->f0 = pointer_cast<Object_08BCF958_vtable>(methods_08CC53E0);
+    control->reference_count = 1u;
+    control->method_table = pointer_cast<Object_08BCF958_vtable>(methods_08CC53E0);
     control->fC = object;
-    control->f10 = owner;
+    control->owner = owner;
     RecursiveLock_acquire(game, address_of(owner->f0));
-    owner->f0.f2C.f0 += 1u;
+    owner->f0.node.f0 += 1u;
     RecursiveLock_release(game, address_of(owner->f0));
     pair->f0 = control;
     RecursiveLock_acquire(game, address_of(owner->f0));

@@ -29,8 +29,8 @@ GT_FUNCTION(0x08B9C078u, Class_08CBFF28_replace_with_block_copy, Word, (Game &ga
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B9C770> block = static_cast<u32>(operator_new(game, 0x400u));
-        block->f0 = pointer_cast<Object_08B9C078_table>(methods_08CBFF58);
-        const Ptr<Object_08B9C078_copy> copy = address_of(block->f4);
+        block->method_table = pointer_cast<Object_08B9C078_table>(methods_08CBFF58);
+        const Ptr<Object_08B9C078_copy> copy = address_of(block->block_copy);
         for (u32 offset = 0u; offset < 0x3F0u; offset += 16u) {
             // Four words are read before any is written: the two ranges may overlap.
             const u32 first = word(game, source + offset);
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08B9C078u, Class_08CBFF28_replace_with_block_copy, Word, (Game &ga
         if (old == 0u) {
             return last;
         }
-        const Ptr<Object_08B9C078_table> table = old->f0;
+        const Ptr<Object_08B9C078_table> table = old->method_table;
         low_word_before(game, table);
         method = table->f4;
     }

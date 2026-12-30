@@ -55,9 +55,9 @@ u32 bound_node_u32(Game &game, u32 destination, u32 text, u32 first, u32 second,
     put(game, object + 0x24u, third_pair_low);
     Symbol_release(game, frame.at(8u));
     local_0 = object;
-    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &local_4);
-    return gt_core_holder_destroy(game, &local_4.f0);
+    return gt_core_holder_destroy(game, &local_4.value_holder);
 }
 
 // bound_node(out, _, first, second, third) with the member's vtable: the same bound-call node as batch 104's
@@ -87,9 +87,9 @@ void bound_node_void(Game &game, u32 destination, u32 text, u32 first, u32 secon
     put(game, object + 0x24u, pair_24_low);
     Symbol_release(game, frame.at(8u));
     local_0 = object;
-    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &local_4);
-    gt_core_holder_destroy(game, &local_4.f0);
+    gt_core_holder_destroy(game, &local_4.value_holder);
 }
 
 } // namespace

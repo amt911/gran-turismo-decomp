@@ -169,11 +169,11 @@ GT_FUNCTION(0x08C27DC8u, insert_node_range, Void, (Game &game, Ptr<Object_089BA6
 GT_FUNCTION(0x08C281ACu, Class_08CD4108_destroy_and_free, Void, (Game &game, Ptr<Object_08C27D08> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD4108;
+        self->method_table = methods_08CD4108;
         erase_subtree(game, self + 0xCu, word(game, self + 0x14u));
         gt_core_holder_destroy(game, self + 8u);
-        self->f0 = methods_08CD1F30;
-        gt_core_holder_destroy(game, address_of(self->f4));
+        self->method_table = methods_08CD1F30;
+        gt_core_holder_destroy(game, address_of(self->child_holder));
     }
     operator_delete(game, self);
 }
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08C283A8u, Class_08CD4168_take_pending_result_into_member, Word, (
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Holder_make_empty(game, address_of(local_0));
-    const Ptr<Object_08A61584> object = self->f8;
+    const Ptr<Object_08A61584> object = self->member;
     if (object == 0u) gt_core_null_object_check(game);
     take_pending_result(game, object, address_of(local_0));
     if (self + 4u != address_of(local_0)) gt_core_holder_reset(game, self + 4u, local_0);

@@ -24,7 +24,7 @@ GT_FUNCTION(0x088797F8u, set_node_floats_from_text, Void, (Game &game, Ptr<Objec
     Tokenizer_start(game, &text, source_text);
     parse_float_list(game, self, &local_4[0], pointer_cast<Object_088755E4_2>(&text), 3u);
     const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
-    if (signed_of(text.f8) >= 3) {
+    if (signed_of(text.count) >= 3) {
         const u32 found = find_by_name_and_qualifier(game, self, 0u, name);
         if (found != 0u) {
             const u32 converted = get_child(game, found, 4u);

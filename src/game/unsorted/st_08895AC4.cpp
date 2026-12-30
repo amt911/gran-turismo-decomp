@@ -34,18 +34,18 @@ using namespace structured;
 // and fills the header 0x08894B60 returns for the owner's first word: the "MNPL" tag, a big-endian 100 and zeros.
 GT_FUNCTION(0x08895AC4u, initialize_mnpl_buffer, Void, (Game &game, Ptr<Object_08894B70> self, Ptr<Object_08894B60> owner, u32 count)) {
     GT_FRAME(0x10u);
-    const Ptr<u8> link = address_of(owner->f20);
+    const Ptr<u8> link = address_of(owner->buffer);
     const Ptr<Object_08894E24_sub> buffer = self->f1C;
-    self->f4 = count;
-    self->f0 = owner;
-    self->f8 = 0u;
-    self->fC = 0u;
+    self->capacity = count;
+    self->header = owner;
+    self->record_count = 0u;
+    self->buffer_offset = 0u;
     clear_input_state(game, pointer_cast<Object_0892B440>(buffer));
     clear_input_state(game, address_of(buffer->f20));
     buffer->f40 = 0u;
-    const Ptr<Object_08894B60> first_word = self->f0;
-    self->f24 = 0u;
-    self->f18 = 0u;
+    const Ptr<Object_08894B60> first_word = self->header;
+    self->repeat_count = 0u;
+    self->is_done = 0u;
     const Ptr<Object_08894EC4_header> header = func_08894B60(game, first_word);
     header->f1C = 0u;
     header->f0 = 0x4C504E4Du;
@@ -54,10 +54,10 @@ GT_FUNCTION(0x08895AC4u, initialize_mnpl_buffer, Void, (Game &game, Ptr<Object_0
     header->fC = 0u;
     header->f10 = 0u;
     header->f18 = 0u;
-    self->f28.f0 = link;
-    self->f28.f4 = link;
-    self->f28.fC = 0u;
-    self->f28.f8 = 0u;
+    self->bit_stream.f0 = link;
+    self->bit_stream.cursor = link;
+    self->bit_stream.bit_count = 0u;
+    self->bit_stream.current_byte = 0u;
 }
 
 // Copies the 0x24-byte object at argument 1 to argument 0 (two words, four interleaved rows of bytes, the tail) and returns the target.
@@ -123,14 +123,14 @@ GT_FUNCTION(0x088983DCu, Class_08CC20A8_destroy, Word, (Game &game, Ptr<Object_0
         const Ptr<Object_088C4D5C> first = word(game, self + 0x38u);
         self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);
         if (first != 0u) {
-            const Ptr<Object_088983DC_table_v2> table = first->f0;
+            const Ptr<Object_088983DC_table_v2> table = first->method_table;
             low_word_before(game, table);
             call_address(game, table->f4, {first});
         }
         const Ptr<Object_08898FF8> second = word(game, self + 0x30u);
         put(game, self + 0x38u, 0u);
         if (second != 0u) {
-            const Ptr<Object_088983DC_table> table = second->f0;
+            const Ptr<Object_088983DC_table> table = second->method_table;
             low_word_before(game, table);
             call_address(game, table->f4, {second});
         }
@@ -179,15 +179,15 @@ GT_FUNCTION(0x0889A100u, attach_node_entry, Void, (Game &game, Ptr<Object_0889A1
         GT_FRAME(0x10u);
         node = self->f68;
         if (node == 0u) return;
-        const Ptr<Object_08AF7FF8_1> entry = Ptr<Object_088853F0_1>(node)->f68;
-        initialize_playback_state(game, entry->f0, entry, &g_08C89A88, 0xEu);
-        entry->f4 = address_of(self->fB0C);
-        const Ptr<Object_0890153C> current = Ptr<Object_088853F0_1>(node)->f48;
+        const Ptr<Object_08AF7FF8_1> entry = Ptr<Object_088853F0_1>(node)->track;
+        initialize_playback_state(game, entry->header, entry, &g_08C89A88, 0xEu);
+        entry->bytecode = address_of(self->fB0C);
+        const Ptr<Object_0890153C> current = Ptr<Object_088853F0_1>(node)->textures;
         if (current != 0u) return;
         const Ptr<Object_0889A100_link> link = self->f20;
         const Ptr<Object_0889A100_head> head = link != 0u ? Ptr<Object_0889A100_head>(link->f8) : nullptr;
         const Ptr<Object_0890153C> inherited = head->f48;
-        Ptr<Object_088853F0_1>(node)->f48 = inherited;
+        Ptr<Object_088853F0_1>(node)->textures = inherited;
     }
     set_animation_frame(game, node, 0u);
 }
@@ -195,15 +195,15 @@ GT_FUNCTION(0x0889A100u, attach_node_entry, Void, (Game &game, Ptr<Object_0889A1
 // When the request (argument 1) has a value at +0x10: hands it to the list at self+0x4C, sets up the list's next 0xAD8-byte
 // slot with argument 2, and goes on in 0x08B1C104 with the list and the old count.
 GT_FUNCTION(0x0889DE44u, Class_08CC2460_append_requested_slot, Word, (Game &game, Ptr<Object_0889DD7C> self, Ptr<Object_0889DE44_1> request, Ptr<Object_0889DE44_2> key)) {
-    const Ptr<Object_08B1BE30> list = address_of(self->f4C);
+    const Ptr<Object_08B1BE30> list = address_of(self->requested_slot_list);
     u32 count;
     {
         GT_FRAME(0x20u);
         const Ptr<Object_08B1BE28> value = request->f10;
         if (value == 0u) return value;
         update_second_word_if_given(game, list, value);
-        count = list->f4;
-        capture_values_from_source(game, address_of(self->f60[count]), key, 0u);
+        count = list->count;
+        capture_values_from_source(game, address_of(self->slots[count]), key, 0u);
     }
     return set_bit_2(game, list, count);
 }
@@ -213,16 +213,16 @@ GT_FUNCTION(0x0889DE44u, Class_08CC2460_append_requested_slot, Word, (Game &game
 GT_FUNCTION(0x088A0BD8u, reset_blend_from_source, Void, (Game &game, Ptr<Object_0889FC80> self, u32 source_a, Ptr<Object_0888233C_1> source_b, float weight)) {
     const float rest = 1.0f - weight;
     GT_FRAME(0x70u);
-    self->f0 = methods_08CC2590;
-    self->f4 = methods_08CC26B4;
-    self->fC = source_b != 0u ? pointer_cast<Object_088A09DC_1>(source_b) : Ptr<Object_088A09DC_1>(source_a);
-    self->f8 = source_a != 0u ? Ptr<Object_088A09DC_1>(source_a) : pointer_cast<Object_088A09DC_1>(source_b);
-    self->f10 = rest;
-    self->f14 = weight;
+    self->method_table = methods_08CC2590;
+    self->secondary_method_table = methods_08CC26B4;
+    self->right_object = source_b != 0u ? pointer_cast<Object_088A09DC_1>(source_b) : Ptr<Object_088A09DC_1>(source_a);
+    self->left_object = source_a != 0u ? Ptr<Object_088A09DC_1>(source_a) : pointer_cast<Object_088A09DC_1>(source_b);
+    self->left_weight = rest;
+    self->right_weight = weight;
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_088A8568> entry = address_of(self->f18[i]);
-        entry->f0 = methods_08CC2C68;
-        entry->f14 = methods_08CC4110;
+        entry->method_table = methods_08CC2C68;
+        entry->secondary_method_table = methods_08CC4110;
         entry->f18 = 0u;
     }
     for (u32 i = 0u; i < 4u; ++i) self->f88[i].f0 = methods_08CC3630;
@@ -231,24 +231,24 @@ GT_FUNCTION(0x088A0BD8u, reset_blend_from_source, Void, (Game &game, Ptr<Object_
     const u32 extra_record = frame.at(0x28u);
     for (u32 i = 0u; i < 4u; ++i) {
         const u32 part = 0x170u + i * 0xB8u;
-        const Ptr<Object_088A09DC_1> base_a = self->f8;
-        const Ptr<Object_088A09DC_1> base_b = self->fC;
+        const Ptr<Object_088A09DC_1> base_a = self->left_object;
+        const Ptr<Object_088A09DC_1> base_b = self->right_object;
         construct_blend_2(game, built, base_a + part + 8u, base_b + part + 8u, weight);
         const Ptr<Object_088A8568> entry = address_of(self->f18[i]);
         const Ptr<Object_088A8AC4_1> field_4 = word(game, built + 4u);
-        entry->f4 = field_4;
+        entry->left_value = field_4;
         const Ptr<Object_088A8AC4_1> field_8 = word(game, built + 8u);
         const float field_c = float_at(game, built + 0xCu);
-        entry->fC = field_c;
-        entry->f8 = field_8;
+        entry->left_weight = field_c;
+        entry->right_value = field_8;
         const float field_10 = float_at(game, built + 0x10u);
         const u32 field_18 = word(game, built + 0x18u);
-        entry->f10 = field_10;
+        entry->right_weight = field_10;
         entry->f18 = field_18;
 
         const u32 slot = 0x450u + i * 0x24u;
-        const Ptr<Object_088A09DC_1> now_a = self->f8;
-        const Ptr<Object_088A09DC_1> now_b = self->fC;
+        const Ptr<Object_088A09DC_1> now_a = self->left_object;
+        const Ptr<Object_088A09DC_1> now_b = self->right_object;
         put(game, extra_record, methods_08CC2760);
         const u32 address_a = now_a + slot + 8u;
         const u32 address_b = now_b + slot + 8u;
@@ -275,12 +275,12 @@ GT_FUNCTION(0x088A1854u, place_active_element_car, Void, (Game &game, Ptr<Object
     u32 method;
     {
         GT_FRAME(0x30u);
-        const Ptr<s16> ids = self->f10;
-        const Ptr<Object_088A1324_array> elements = self->f8;
+        const Ptr<s16> ids = self->slot_map;
+        const Ptr<Object_088A1324_array> elements = self->entries;
         const s32 id = ids[index];
         element = elements + static_cast<u32>(id) * 0x430u;
         if (call_virtual(game, element, 0x7Cu, {element}).v0 == 0u) return;
-        const Ptr<Car> pool = get_entry_member_2010(game, self->f54, index);
+        const Ptr<Car> pool = get_entry_member_2010(game, self->world, index);
         const float z = position->z;
         const float x = position->x;
         const float y = position->y;
@@ -302,14 +302,14 @@ GT_FUNCTION(0x088A1CB8u, Class_08CC2800_apply_entry_tyre_codes, Word, (Game &gam
         const s32 first = codes->f1;
         if (first != -1) {
             const u32 code = static_cast<u32>(first);
-            const Ptr<Object_0892C778> entry = self->f60 + offset;
+            const Ptr<Object_0892C778> entry = self->slot_entries + offset;
             const Ptr<Object_08941D74_1> made = func_0892C778(game, entry, code);
-            apply_tyre_parameters_to_entry(game, self->f54, index, 0u, made);
+            apply_tyre_parameters_to_entry(game, self->world, index, 0u, made);
         }
         const s32 second = codes->f2;
         if (second == -1) return offset;
-        piece = func_0892C790(game, self->f60 + offset, static_cast<u32>(second));
-        grid = self->f54;
+        piece = func_0892C790(game, self->slot_entries + offset, static_cast<u32>(second));
+        grid = self->world;
     }
     return apply_tyre_parameters_to_entry(game, grid, index, 1u, piece);
 }
@@ -325,8 +325,8 @@ GT_FUNCTION(0x088A1D84u, Class_08CC2800_spawn_car_at_pose, Word,
         GT_FRAME(0x50u);
         GT_LOCAL(u32, place_slot, 0u);
         GT_LOCAL(u32, setting_slot, 4u);
-        const Ptr<s16> ids = self->f10;
-        const Ptr<Object_088A1324_array> elements = self->f8;
+        const Ptr<s16> ids = self->slot_map;
+        const Ptr<Object_088A1324_array> elements = self->entries;
         const u32 id = static_cast<u32>(ids[index]);
         place_slot = place;
         object = elements + id * 0x430u;
@@ -334,7 +334,7 @@ GT_FUNCTION(0x088A1D84u, Class_08CC2800_spawn_car_at_pose, Word,
         if (call_virtual(game, object, 0x7Cu, {object}).v0 == 0u) {
             return id * 16u;
         }
-        const Ptr<Object_088A6068_1> entry = self->f4C + id * 0x690u;
+        const Ptr<Object_088A6068_1> entry = self->records + id * 0x690u;
         u32 mode = 0u;
         Ptr<u8> extra = 0u;
         if (boosted != 0u) {
@@ -346,31 +346,31 @@ GT_FUNCTION(0x088A1D84u, Class_08CC2800_spawn_car_at_pose, Word,
             mode = call_virtual(game, source, 0x60u, {source}).v0 != 0u ? 2u : 0u;
             extra = func_088970D4(game, address_of(source->f20));
         }
-        const Ptr<u32> states = self->f20;
-        const Ptr<World> grid = self->f54;
+        const Ptr<u32> states = self->word_array;
+        const Ptr<World> grid = self->world;
         const Ptr<Object_0894D2E0_6> state = states[index];
         load_car_into_world(game, grid, index, mode, kind, entry, extra, state);
         const Ptr<Vector3> placed = place_slot;
-        place_entry_at_pose(game, self->f54, index, placed, heading, 0u);
-        const Ptr<Car> cell = get_entry_member_2010(game, self->f54, index);
-        const Ptr<Object_088AF0F8> layer = self->f50;
+        place_entry_at_pose(game, self->world, index, placed, heading, 0u);
+        const Ptr<Car> cell = get_entry_member_2010(game, self->world, index);
+        const Ptr<Object_088AF0F8> layer = self->observer;
         const float value_a = func_0895523C(game, cell);
         const float value_b = func_08955248(game, cell);
         const float value_c = func_08955254(game, cell);
         const float value_d = func_08955260(game, cell);
         const float value_e = func_0895526C(game, cell);
         func_088AF2C8(game, layer, index, value_a, value_b, value_c, float_of(0x3E4CCCCDu), value_d, value_e);
-        const Ptr<Object_088AF0F8> current_layer = self->f50;
+        const Ptr<Object_088AF0F8> current_layer = self->observer;
         call_virtual(game, current_layer, 0x10u, {current_layer, index});
         call_virtual(game, object, 0xDCu, {object, place_slot, heading});
         call_virtual(game, object, 0x30u, {object, 0u});
-        const Ptr<Object_088AF28C_result> record = func_088AF28C(game, self->f50, index);
-        Ptr<Object_088A3654>(object)->f20.f190.f0.f34.f0 = record;
+        const Ptr<Object_088AF28C_result> record = func_088AF28C(game, self->observer, index);
+        Ptr<Object_088A3654>(object)->sub_object.f190.f0.state.f0 = record;
         record->f3FC = cell;
         record->f3F8 = kind;
         if (kind == 1u) record->f3F8 = index;
-        mark_car_slot(game, self->f54, index);
-        func_088AF2E0(game, self->f50, index);
+        mark_car_slot(game, self->world, index);
+        func_088AF2E0(game, self->observer, index);
         update_spawned_car_parts(game, object, setting_slot, index);
         func_088A3980(game, object, index, self + 4u);
     }

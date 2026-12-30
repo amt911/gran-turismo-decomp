@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AC0124u, Class_08CD6450_destroy_and_delete, Void, (Game &game, P
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {31u, 4u}});
-        self->f0 = methods_08CD6450;
+        self->method_table = methods_08CD6450;
         wait_if_flag_set(game, self);
         func_08B28BE0(game);
     }
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08AC0160u, Class_08CD6450_destroy, Void, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {31u, 4u}});
-        self->f0 = methods_08CD6450;
+        self->method_table = methods_08CD6450;
         wait_if_flag_set(game, self);
     }
     func_08B28BE0(game);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08AC0194u, func_08AC0194, Void, (Game &game, Ptr<Object_08A1AA24> 
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {31u, 4u}});
-        self->f0 = methods_08CD6450;
+        self->method_table = methods_08CD6450;
         wait_if_flag_set(game, self);
     }
     func_08B28BE0(game);
@@ -104,14 +104,14 @@ GT_FUNCTION(0x08AC0194u, func_08AC0194, Void, (Game &game, Ptr<Object_08A1AA24> 
 GT_FUNCTION(0x08AC0290u, run_callback_on_open_file, Word, (Game &game, u32, Ptr<Object_08AC0290_1> holder)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {31u, 12u}});
-    const Ptr<Object_08AC0248_1> table = holder->f8;
+    const Ptr<Object_08AC0248_1> table = holder->stream;
     const u32 status = open_file_through_device(game, holder);
     u32 result = status;
     if (static_cast<s32>(status) >= 0) {
-        const u32 callback = table->f130;
+        const u32 callback = table->callback;
         result = 0xFFFFFFFFu;
         if (callback != 0u) {
-            const Ptr<Object_088AFBA4> context = table->f134;
+            const Ptr<Object_088AFBA4> context = table->callback_context;
             result = call_pointer(game, callback, {context}).v0;
         }
         close_open_file_through_device(game, holder);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08AC03E0u, read_into_buffer, Word, (Game &game, Ptr<Object_088AFBA
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    const Ptr<Object_08C3C65C> object = word(game, self->f8 + 0x54u);
+    const Ptr<Object_08C3C65C> object = word(game, self->child + 0x54u);
     if (flag != 0u) {
         const u32 result = read_in_aligned_chunks(game, object, first, second);
         self->f1C = result;

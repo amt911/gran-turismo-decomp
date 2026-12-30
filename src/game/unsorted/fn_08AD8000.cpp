@@ -168,10 +168,10 @@ GT_FUNCTION(0x08AD8960u, get_string_or_default_3, Void, (Game &game, Ptr<s8> cur
     GT_FRAME(0x20u);
     GT_LOCAL(s8, local_0, 0u);
     if (find_name_in_list(game, cursor, name, address_of(local_0)) == 0u) {
-        out->f0 = fallback;
+        out->count = fallback;
     } else {
         const u32 copy = func_08B77BFC(game, &local_0);
-        out->f0 = copy;
+        out->count = copy;
         if (const u32 verbose = g_08CDFB3C->f0 & 4u; verbose != 0u)
             (void)print_formatted_message(game, text_08C908B4, name, copy, verbose);
     }
@@ -232,10 +232,10 @@ GT_FUNCTION(0x08AD8C18u, append_nodes_to_list, Void, (Game &game, Ptr<Object_08A
     const auto n = static_cast<s32>(value);
     for (s32 i = 0; i < n; ++i, node += stride) {
         put(game, node + 4u, node);
-        const Ptr<Object_08AD8C18> tail = list->f4;
+        const Ptr<Object_08AD8C18> tail = list->tail;
         put(game, node + 8u, static_cast<u32>(i));
         put(game, node + 4u, tail);
-        list->f4 = node;
+        list->tail = node;
         const Ptr<Object_08AD8C18_previous> previous = word(game, node + 4u);
         put(game, node, list);
         put(game, node + 12u, 0u);
@@ -587,13 +587,13 @@ GT_FUNCTION(0x08ADA86Cu, commit_read_bytes, Void, (Game &game, u32 self, s32 cou
     }
     if (count > 0) {
         call_enter_hook(game);
-        u32 position = target->f3C;
-        const u32 size = target->f2C;
+        u32 position = target->position;
+        const u32 size = target->size;
         position += static_cast<u32>(count);
         while (static_cast<s32>(position) >= static_cast<s32>(size)) position -= size;
-        const u32 remaining = target->f40 - static_cast<u32>(count);
-        target->f3C = position;
-        target->f40 = remaining;
+        const u32 remaining = target->limit - static_cast<u32>(count);
+        target->position = position;
+        target->limit = remaining;
         call_leave_hook(game);
     }
     run_callback_when_reached(game, target);
@@ -844,7 +844,7 @@ GT_FUNCTION(0x08ADBF4Cu, get_slot_data, Word, (Game &game, u32 value, u32 reques
     const Ptr<Object_08ADBF4C_table> table = Ptr<Object_08ADBF4C_record>(record)->f1C;
     if (table == 0u || slot < 0 || static_cast<s32>(Ptr<Object_08ADBF4C_record>(record)->f20) - 1 < slot) return 0u;
     const u32 bytes = table->f8[slot].f0;
-    size->f0 = bytes;
+    size->size = bytes;
     if (static_cast<s32>(bytes) <= 0) return 0u;
     const u32 offset = table->f8[slot].f4;
     if (static_cast<s32>(offset) <= 0) return 0u;

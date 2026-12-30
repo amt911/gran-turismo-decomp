@@ -102,8 +102,8 @@ GT_FUNCTION(0x08AA2178u, assign_symbol_from_holder, Void, (Game &game, u32 self,
     call_virtual(game, object, 0x5Cu, {address_of(source), object});
     const Ptr<hSymbol> made = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(made));
-    made->f0 = pointer_cast<u8>(methods_08CB6B88);
-    Symbol_copy(game, address_of(made->f14), &source);
+    made->method_table = pointer_cast<u8>(methods_08CB6B88);
+    Symbol_copy(game, address_of(made->symbol_value), &source);
     local_0 = made;
     Holder_copy(game, &pointer, address_of(local_0));
     Holder_copy_3(game, self, &pointer);
@@ -181,21 +181,21 @@ GT_FUNCTION(0x08AA6B80u, read_string_vector, Void, (Game &game, Ptr<Object_08AA6
     const u32 count = read_variable_length_integer(game, self);
     if (count == 0u) return;
     const Ptr<Object_08C30F28> strings = address_of(self->f1C);
-    const Ptr<u32> end = strings->f4;
-    const Ptr<u32> begin = pointer_cast<u32>(self->f1C.f0);
+    const Ptr<u32> end = strings->end;
+    const Ptr<u32> begin = pointer_cast<u32>(self->f1C.begin);
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     GT_LOCAL(u32, filler, 4u);
     filler = &g_08D74FDC;
     if (count < size) {
-        erase_string_range(game, strings, begin + count * 4u, self->f1C.f4);
+        erase_string_range(game, strings, begin + count * 4u, self->f1C.end);
     } else {
-        fill_insert_strings(game, strings, self->f1C.f4, count - size, &filler);
+        fill_insert_strings(game, strings, self->f1C.end, count - size, &filler);
     }
     release_string_103(game.rt, game.ctx, filler, frame.at(1u));
     GT_LOCAL(Object_08AA6908, text, 8u);
     u32 index = 0u;
     do {
-        const Ptr<u32> entries = pointer_cast<u32>(self->f1C.f0);
+        const Ptr<u32> entries = pointer_cast<u32>(self->f1C.begin);
         func_08AA6908(game, &text, self);
         String_assign(game, entries + index * 4u, &text.f0);
         const u32 text_data = text.f0;
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08AA9BECu, get_or_assign_key_stamp, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x50u);
     const Ptr<Object_0896BF44> map = address_of(self->f20);
     const u32 end = self + 0x24u;
-    const Ptr<Object_08A5D460> stamp = map->f4.f10.f0;
+    const Ptr<Object_08A5D460> stamp = map->string_tree.entry.f0;
     const Ptr<Object_08BEE8B8_result> found = find_key_stamp_map_entry(game, map, key);
     if (end != found) {
         return found->f14;
@@ -250,15 +250,15 @@ GT_FUNCTION(0x08AA9BECu, get_or_assign_key_stamp, Word, (Game &game, Ptr<Object_
         const Ptr<Object_08838DA8_1> key_data = *key;
         const u32 key_length = word(game, key_data - 0xCu);
         put(game, frame.at(4u), key_length);
-        const u32 node_length = word(game, node->f10.f0 - 0xCu);
+        const u32 node_length = word(game, node->entry.f0 - 0xCu);
         put(game, frame.at(8u), node_length);
         const Ptr<Object_08AA9BEC_shorter> shorter = node_length < key_length ? frame.at(8u) : frame.at(4u);
         s32 order = signed_of(key_length - node_length);
         const u32 compared = shorter->f0;
-        const s32 difference = signed_of(gt_libc_memcmp(game, key_data, node->f10.f0, compared));
+        const s32 difference = signed_of(gt_libc_memcmp(game, key_data, node->entry.f0, compared));
         if (difference != 0) order = difference;
         if (order >= 0) {
-            node->f10.f4 = stamp;
+            node->entry.f4 = stamp;
             return stamp;
         }
     }
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08AA9BECu, get_or_assign_key_stamp, Word, (Game &game, Ptr<Object_
     put(game, frame.at(0x10u), 0u);
     const Ptr<Object_08B5F174> inserted = insert_at_hint(game, map, node, copy);
     release_string_103(game.rt, game.ctx, word(game, copy), frame.at(0u));
-    inserted->f10.f4 = stamp;
+    inserted->entry.f4 = stamp;
     return stamp;
 }
 

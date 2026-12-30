@@ -77,9 +77,9 @@ GT_FUNCTION(0x0893EEC4u, reset_and_build_power_table, Void, (Game &game, Ptr<Car
     constexpr u32 kDone = &g_08CF2AAC;
     if (u8_at(game, kDone) != 0u) {  return; }
     const Ptr<CarRecord> owner = self->record;
-    if (owner->f270.f12 != 3u) {  return; }
-    const Ptr<Object_0894BFA0> table = address_of(owner->f170);
-    s32 count = table->f0.f0 + 1;
+    if (owner->vehicle_state.profile_type != 3u) {  return; }
+    const Ptr<Object_0894BFA0> table = address_of(owner->engine);
+    s32 count = table->f0.key_count + 1;
     if (count >= 13) count = 12;
     g_08CDDF3C = static_cast<u32>(count);
     g_08CF2A7C = 0u;
@@ -118,14 +118,14 @@ GT_FUNCTION(0x08941510u, reset_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
         GT_FRAME(0x10u);
         state->fC = 0u;
         state->f578 = 0u;
-        state->f69D = 0u;
-        state->f69E = 0u;
+        state->grounded_count = 0u;
+        state->flagged_count = 0u;
         place_at_pose(game, self, second, first_word, second_word, mode == 0u || mode == 8u ? 2u : 0u, x, y, z, angle);
         reset_car_race_state_records(game, self);
         reset_wheel_records(game, self);
         func_08957B18(game, self);
         reset_boost(game, self, 0u);
-        state->f5BC = 0.0f < setup->f1470 ? float(setup->f1474) : 0.0f;
+        state->f5BC = 0.0f < setup->f1470 ? float(setup->reset_value) : 0.0f;
         state->f5C0 = 0u;
         state->f5B8 = 0u;
         func_08957148(game, self);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08941510u, reset_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
         state->fF = 0u;
         func_08945654(game, state);
         reset_and_build_power_table(game, self);
-        if (setup->f52 == 8u) init_state_from_speed(game, self);
+        if (setup->layout == 8u) init_state_from_speed(game, self);
         apply_wheel_load_offsets(game, self);
     }
     reset_smoothed_engine_speed(game, self);

@@ -109,13 +109,13 @@ GT_FUNCTION(0x08A18874u, Class_08CD05F0_update_earliest_time_and_flush, Void, (G
         const u64 current = func_08B2E05C(game);
         low = static_cast<u32>(current);
         high = static_cast<u32>(current >> 32);
-        const s32 saved_high = signed_of(object->f284);
+        const s32 saved_high = signed_of(object->high);
         bool earlier = signed_of(high) < saved_high;
-        if (!earlier && saved_high == signed_of(high)) earlier = low < object->f280;
+        if (!earlier && saved_high == signed_of(high)) earlier = low < object->low;
         if (earlier) {
             const u32 first = object->f288;
             const u32 second = object->f28C;
-            object->f6C = object + 0x260u;
+            object->header_pointer = object + 0x260u;
             object->f262 = first;
             object->f264 = second;
         }
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08A19698u, get_cached_path, Word, (Game &game)) {
 
 // Returns the word at +0x64, read while holding the lock at +0x68.
 GT_FUNCTION(0x08A1AA6Cu, get_value_locked, Word, (Game &game, Ptr<Object_08A1A8C0> object)) {
-    const Ptr<Object_08ACD7F4_1> lock = address_of(object->f68);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(object->mutex);
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
     const u32 value = object->f64;
@@ -209,17 +209,17 @@ GT_FUNCTION(0x08A1BCC4u, mVoucher_register_members, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08A1C94Cu, mUsbPspCommPSP_construct, Void, (Game &game, Ptr<mUsbPspCommPSP> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = methods_08CD0B38;
+    object->method_table = methods_08CD0B38;
     const u32 member = static_cast<u32>(operator_new(game, 1u));
     object->f14 = member;
     const Ptr<s8> guard = &g_08D77118;
     const Ptr<Object_08C1919C> descriptor = &g_08D77120;
     const s32 initialised = *guard;
     if (initialised == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-        descriptor->f0 = pointer_cast<Object_08C1919C_0>(methods_08CD0D88);
+        descriptor->method_table = pointer_cast<Object_08C1919C_0>(methods_08CD0D88);
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
-    object->f18 = descriptor;
+    object->listener = descriptor;
 }
 
 // Registers a script object: calls its virtual +0x108 with its name, replaces the weak reference at +0x38 with the value of

@@ -19,7 +19,7 @@ using namespace structured;
 GT_FUNCTION(0x0887D5F4u, func_0887D5F4, Word, (Game &game, Ptr<Object_0887D38C> self)) {
     GT_FRAME(0x10u);
     u32 result = release_shared_blocks(game, self);
-    const Ptr<Object_08BA3C2C> first = pointer_cast<Object_08BA3C2C>(self->f58.f4);
+    const Ptr<Object_08BA3C2C> first = pointer_cast<Object_08BA3C2C>(self->slot.f4);
     if (first != 0u) {
         if (count_down(game, first + 4u)) {
             call_virtual(game, first, 8u, {first});
@@ -31,7 +31,7 @@ GT_FUNCTION(0x0887D5F4u, func_0887D5F4, Word, (Game &game, Ptr<Object_0887D38C> 
             result = 1u;
         }
     }
-    const Ptr<Object_0887D3BC_block> second = self->f54;
+    const Ptr<Object_0887D3BC_block> second = self->block;
     if (second == 0u) return result;
     if (!count_down(game, second + 4u)) return 1u;
     call_virtual(game, second, 8u, {second});

@@ -118,30 +118,30 @@ GT_FUNCTION(0x08858AC4u, mCarObject_register_members, Word, (Game &game, Ptr<Obj
 // MRaceOperator::clear: under the mutex at a0 + 8, resets the fields of the object a0 points to, its parts, its helper at
 // +0x78 and its four 0x188-byte entries.
 GT_FUNCTION(0x0885C3C8u, RaceOperator_clear, Word, (Game &game, Ptr<Object_0885C3C8> self)) {
-    const Ptr<Object_08ACD7F4_1> mutex = address_of(self->f8);
+    const Ptr<Object_08ACD7F4_1> mutex = address_of(self->light_mutex);
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, mutex);
         // The object pointer is read again for every store: a store can alias it.
-        self->f0->f4 = 0u;
-        self->f0->f8 = 0u;
-        self->f0->fC = 1u;
-        self->f0->f14 = 0u;
-        self->f0->f16 = 0u;
-        self->f0->f15 = 0u;
-        self->f0->f17 = 0u;
-        self->f0->f18 = 0u;
-        self->f0->f10 = 0xFFFFFFFFu;
-        self->f0->f19 = 0u;
-        const Ptr<Object_0885C3C8_first_owner> object = self->f0;
+        self->first_owner->f4 = 0u;
+        self->first_owner->f8 = 0u;
+        self->first_owner->fC = 1u;
+        self->first_owner->f14 = 0u;
+        self->first_owner->f16 = 0u;
+        self->first_owner->f15 = 0u;
+        self->first_owner->f17 = 0u;
+        self->first_owner->f18 = 0u;
+        self->first_owner->f10 = 0xFFFFFFFFu;
+        self->first_owner->f19 = 0u;
+        const Ptr<Object_0885C3C8_first_owner> object = self->first_owner;
         object->f2C = 0xFFFFFFFFu;
         object->f28 = 0xFFFFFFFFu;
-        const Ptr<Object_0885C3C8_first_owner> first_owner = self->f0;
+        const Ptr<Object_0885C3C8_first_owner> first_owner = self->first_owner;
         set_default_2(game, first_owner->f7C);
-        clear_block(game, self->f0->f80);
-        func_08893D08(game, self->f0->f84);
-        reset_record_and_fields(game, self->f0->f88);
-        const Ptr<Object_0885C3C8_helper> helper = self->f0->f78;
+        clear_block(game, self->first_owner->f80);
+        func_08893D08(game, self->first_owner->f84);
+        reset_record_and_fields(game, self->first_owner->f88);
+        const Ptr<Object_0885C3C8_helper> helper = self->first_owner->f78;
         if (helper != 0u) {
             const u32 held = helper->f4;
             if (held != 0u) {
@@ -151,13 +151,13 @@ GT_FUNCTION(0x0885C3C8u, RaceOperator_clear, Word, (Game &game, Ptr<Object_0885C
             }
             operator_delete(game, helper);
         }
-        self->f0->f78 = 0u;
+        self->first_owner->f78 = 0u;
         for (u32 offset = 0u; offset != 0x620u; offset += 0x188u) {
-            initialize_record(game, self->f0->f0 + offset);
+            initialize_record(game, self->first_owner->f0 + offset);
         }
         u32 address = 0u;
         for (u32 index = 0u; index != 2u; ++index) {
-            address = self->f0 + index * 4u;
+            address = self->first_owner + index * 4u;
             put(game, address + 0x1Cu, 0xFFFFFFFFu);
         }
     }
@@ -170,11 +170,11 @@ GT_FUNCTION(0x0885C5C0u, construct_race_operator_with_parts, Word, (Game &game, 
     {
         GT_FRAME(0x20u);
         self->f4 = 0u;
-        LightMutex_create(game, address_of(self->f8));
+        LightMutex_create(game, address_of(self->light_mutex));
         const Ptr<Object_0885C3C8_first_owner> block = static_cast<u32>(operator_new(game, 0x138u));
-        self->f0 = block;
+        self->first_owner = block;
         gt_libc_memset(game, pointer_cast<u8>(block), 0u, 0x138u);
-        const Ptr<Object_0885C3C8_first_owner> root = self->f0;
+        const Ptr<Object_0885C3C8_first_owner> root = self->first_owner;
         const Ptr<Object_0885C5C0_array> array = static_cast<u32>(operator_new_array(game, 0x628u));
         const Ptr<Object_0885D720> entries = address_of(array->f8);
         array->f4 = 4u;
@@ -184,8 +184,8 @@ GT_FUNCTION(0x0885C5C0u, construct_race_operator_with_parts, Word, (Game &game, 
             ++entry;
         }
         root->f0 = entries;
-        self->f0->f78 = 0u;
-        const Ptr<Object_0885C3C8_first_owner> object = self->f0;
+        self->first_owner->f78 = 0u;
+        const Ptr<Object_0885C3C8_first_owner> object = self->first_owner;
         const Ptr<Object_08B0980C> manager = func_08B0979C(game);
         const u32 value = func_08B0980C(game, manager);
         object->f8C = value;
@@ -193,7 +193,7 @@ GT_FUNCTION(0x0885C5C0u, construct_race_operator_with_parts, Word, (Game &game, 
         attach_part_019(game.rt, game.ctx, self, 8u, 0x08894444u, 0x80u);
         attach_part_019(game.rt, game.ctx, self, 8u, 0x08893F7Cu, 0x84u);
         attach_part_019(game.rt, game.ctx, self, 0x88u, 0x088D441Cu, 0x88u);
-        const Ptr<Object_0885C3C8_first_owner> cleared = self->f0;
+        const Ptr<Object_0885C3C8_first_owner> cleared = self->first_owner;
         cleared->f28 = 0xFFFFFFFFu;
         cleared->f2C = 0u;
     }
@@ -215,11 +215,11 @@ GT_FUNCTION(0x0885CBCCu, add_reservation, Word, (Game &game, Ptr<Object_0885CBCC
         const u32 used = static_cast<u32>(index);
         const Ptr<Object_0885D480> record = table->f0 + used * 392u;
         set_string_or_clear(game, record, source);
-        copy_three_char_string(game, address_of(record->f0), parameter);
+        copy_three_char_string(game, address_of(record->parameter_text), parameter);
         fill_entry_record(game, record, flag, entries, extra);
         const u64 id = RaceOperator_personal_id(game, pointer_cast<Object_0885BBD8>(self));
-        record->f38 = static_cast<u32>(id);
-        record->f3C = static_cast<u32>(id >> 32) | (used << 24);
+        record->id_low = static_cast<u32>(id);
+        record->id_high = static_cast<u32>(id >> 32) | (used << 24);
         self->f0->f4 = used + 1u;
     }
     gt_libc_page_heap_heap_unlock(game, mutex);
@@ -228,9 +228,9 @@ GT_FUNCTION(0x0885CBCCu, add_reservation, Word, (Game &game, Ptr<Object_0885CBCC
 
 // The spare entry a1 (48 bytes each, from +0xB8) of the record a0, or null when its word at +0x118 + 4 * a1 is -1.
 GT_FUNCTION(0x0885DA7Cu, get_spare_driver_parameter, Word, (Game &game, Ptr<Object_0885D4CC> record, u32 index)) {
-    const u32 state = record->f118[index];
+    const u32 state = record->column_states[index];
     Ptr<Object_0885C1D0_3> entry = 0u;
-    if (state != 0xFFFFFFFFu) entry = address_of(record->fB8[index]);
+    if (state != 0xFFFFFFFFu) entry = address_of(record->column_parameters[index]);
     return entry;
 }
 
@@ -241,11 +241,11 @@ GT_FUNCTION(0x0885DBF4u, fill_entry_record, Void, (Game &game, Ptr<Object_0885D4
     GT_FRAME(0x30u);
     record->f16 = 1u;
     if (parameter != 0u) {
-        const Ptr<Object_0881AFA0_1> own = address_of(record->f50);
+        const Ptr<Object_0881AFA0_1> own = address_of(record->parameters);
         CarParameter_deep_copy(game, own, parameter);
         record->f15 = 0u;
         CarParameter_set_target(game, own, target);
-        CarParameter_deep_copy(game, address_of(record->f120), own);
+        CarParameter_deep_copy(game, address_of(record->parameter_copy), own);
     } else {
         record->f15 = 1u;
     }
@@ -253,7 +253,7 @@ GT_FUNCTION(0x0885DBF4u, fill_entry_record, Void, (Game &game, Ptr<Object_0885D4
         for (u32 index = 0u; index != 2u; ++index) {
             const Ptr<Object_0885C1D0_3> item = list[index];
             if (item != 0u && parameter != 0u) {
-                assign_from(game, address_of(record->f58[index]), item);
+                assign_from(game, address_of(record->items[index]), item);
                 record->f40[index] = 1u;
             } else {
                 record->f40[index] = 0u;
@@ -262,7 +262,7 @@ GT_FUNCTION(0x0885DBF4u, fill_entry_record, Void, (Game &game, Ptr<Object_0885D4
         }
     }
     record->f24 = 0xFFFFFFFFu;
-    record->f1C = 0xFFFFFFFFu;
+    record->pending = 0xFFFFFFFFu;
     record->f20 = 0xFFFFFFFFu;
 }
 

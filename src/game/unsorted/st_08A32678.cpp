@@ -133,13 +133,13 @@ GT_FUNCTION(0x08A36240u, MSound_fadeInMusic, Void, (Game &game, u32, u32 self, s
 GT_FUNCTION(0x08A37B88u, mRecorder_construct, Void, (Game &game, Ptr<mRecorder> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CD17F0;
+    self->method_table = methods_08CD17F0;
     self->f14 = static_cast<u32>(operator_new(game, 1u));
     const Ptr<s8> guard = &g_08D77160;
     const Ptr<Object_08C1B394> descriptor = &g_08D77168;
     const bool ready = *guard != 0;
     if (!ready && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-        descriptor->f0 = methods_08CD1E30;
+        descriptor->method_table = methods_08CD1E30;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     self->f18 = descriptor;
@@ -308,7 +308,7 @@ GT_FUNCTION(0x08A3B330u, set_data_and_holders, Void, (Game &game, Ptr<Object_08A
     } else {
         const u32 link = object->f18;
         if (link == 0u) return;
-        if (first_slot != first_source) gt_core_holder_reset(game, first_slot, first_source->f0);
+        if (first_slot != first_source) gt_core_holder_reset(game, first_slot, first_source->holder);
         if (second_slot != second_source) gt_core_holder_reset(game, second_slot, second_source->f0);
         pass_count_and_data_to_link(game, link, count, data);
     }

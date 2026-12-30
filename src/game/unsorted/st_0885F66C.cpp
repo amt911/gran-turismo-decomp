@@ -68,7 +68,7 @@ GT_FUNCTION(0x08861538u, merge_record_tables, Void, (Game &game, Ptr<Object_0885
     }
     u32 row = 0u;
     Ptr<Object_0888A878> src_row = address_of(base->f1018);
-    Ptr<Object_0888A878> dst_row = address_of(out->fD78[4u]);
+    Ptr<Object_0888A878> dst_row = address_of(out->rows[4u]);
     Ptr<Object_0888A878> aux = address_of(base->f12B8);
     u32 offset = 0x1560u;
     for (;;) {
@@ -104,14 +104,14 @@ GT_FUNCTION(0x08861CB0u, start_session, Word, (Game &game, Ptr<Object_0885E41C> 
     const u32 flag_d = fourth_flag & 0xFFu;
     u32 result = 1u;
     {
-        const Ptr<Object_08861CB0_lock> lock = address_of(self->f0->f3FD4);
+        const Ptr<Object_08861CB0_lock> lock = address_of(self->owner->f3FD4);
         const u32 held = lock->f0;
         if (held != 0u) {
             return result;
         }
         lock->f0 = 1u;
     }
-    const Ptr<Object_08865F04_2> view = self->f0->f5AC;
+    const Ptr<Object_08865F04_2> view = self->owner->race_parameters;
     Class_08CC36F8_construct(game, frame.at(0u));
     u32 region;
     if (flag_a != 0u) {
@@ -126,20 +126,20 @@ GT_FUNCTION(0x08861CB0u, start_session, Word, (Game &game, Ptr<Object_0885E41C> 
         set_second_busy_flag(game, view, 1u);
         func_08B1C3E4(game, 0xFFFFFFFFu, 0xFFFFFFFFu);
     }
-    func_0889365C(game, self->f0 + 0x600u);
-    self->f0->f3FD8 = flag_a;
-    self->f0->f3FD9 = flag_b;
-    self->f0->f3FDA = flag_c;
+    func_0889365C(game, self->owner + 0x600u);
+    self->owner->f3FD8 = flag_a;
+    self->owner->f3FD9 = flag_b;
+    self->owner->f3FDA = flag_c;
     u32 object;
     if (flag_c != 0u) {
-        set_flags_and_record_list(game, address_of(self->f0->f5CC), 0u, 1u, 1u);
-        func_08917AB0(game, address_of(self->f0->f5CC));
-        object = self->f0;
+        set_flags_and_record_list(game, address_of(self->owner->f5CC), 0u, 1u, 1u);
+        func_08917AB0(game, address_of(self->owner->f5CC));
+        object = self->owner;
     } else {
-        object = self->f0;
+        object = self->owner;
         if (Ptr<Object_0885DDD8>(object)->f5A9 != 0u || Ptr<Object_0885DDD8>(object)->f5AA == 0u) {
             set_flags_and_record_list(game, address_of(Ptr<Object_0885DDD8>(object)->f5CC), flag_a, flag_b, 0u);
-            object = self->f0;
+            object = self->owner;
         }
     }
     const u32 start_type = RaceParameter_start_type(game, region);
@@ -147,17 +147,17 @@ GT_FUNCTION(0x08861CB0u, start_session, Word, (Game &game, Ptr<Object_0885E41C> 
     const u32 online = RaceParameter_online_on(game, region);
     apply_mode_for_index(game, panel, start_type, online);
     if (RaceParameter_online_on(game, region) != 0u) {
-        self->f0->f5B8->f1C = 0u;
+        self->owner->table->f1C = 0u;
     } else {
-        const Ptr<Object_0885DDD8> owner = self->f0;
-        const Ptr<Object_08861CB0_table> table = owner->f5B8;
+        const Ptr<Object_0885DDD8> owner = self->owner;
+        const Ptr<Object_08861CB0_table> table = owner->table;
         const u32 value = flag_a == 0u ? (flag_c == 0u ? 1u : 0u) : 2u;
         table->f1C = value;
     }
     const u32 shown = RaceParameter_online_on(game, region);
     put8(game, view + 0x624u, shown);
     const u32 mode = (flag_c != 0u || flag_a != 0u || flag_b != 0u) ? 1u : 0u;
-    const Ptr<Object_0885DDD8> owner = self->f0;
+    const Ptr<Object_0885DDD8> owner = self->owner;
     flag_c = 1u;
     result = 1u;
     if (owner->f5A9 != 0u || owner->f5AA == 0u) {
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08861CB0u, start_session, Word, (Game &game, Ptr<Object_0885E41C> 
     set_second_busy_flag(game, view, 0u);
     set_first_busy_flag(game, view, 0u);
     func_088D6910(game);
-    const Ptr<Object_0890F878> hook = self->f0->f3F9C;
+    const Ptr<Object_0890F878> hook = self->owner->f3F9C;
     if (hook != 0u) init_record_defaults(game, hook);
     const Ptr<Object_088CB414> result_cbfd4 = get_driving_line_disp_flags(game);
     const u32 result_edbc = func_0885EDBC(game, self);
@@ -179,10 +179,10 @@ GT_FUNCTION(0x08861CB0u, start_session, Word, (Game &game, Ptr<Object_0885E41C> 
     const u32 result_edbc_2 = func_0885EDBC(game, self);
     func_088CA2B0(game, result_ca548, result_da4b0, result_edbc_2);
     const u32 camera = get_static_zero_flag_instance(game);
-    func_08916188(game, camera, pointer_cast<Object_088C9544_1>(view->f5E8.f28.fC));
+    func_08916188(game, camera, pointer_cast<Object_088C9544_1>(view->f5E8.channel.tail));
     const u32 sky = func_088C7F64(game);
-    func_088C95C4(game, sky, pointer_cast<Object_088C9544_1>(view->f5E8.f28.fC), region);
-    if (flag_c != 0u) self->f0->f5A9 = 0u;
+    func_088C95C4(game, sky, pointer_cast<Object_088C9544_1>(view->f5E8.channel.tail), region);
+    if (flag_c != 0u) self->owner->f5A9 = 0u;
     release_owned_object(game, frame.at(0u));
     return result;
 }
@@ -190,10 +190,10 @@ GT_FUNCTION(0x08861CB0u, start_session, Word, (Game &game, Ptr<Object_0885E41C> 
 // Computes the two remaining extents (a0+0x68 - a0+0x6C*a1, a0+0x78 - a1*a0+0x7C) and tail-calls 0x08863348 with
 // (self, first, second, a0+0x68) and t0 = a0+0x7C, t1 = a0+0x6C.
 GT_FUNCTION(0x08863600u, create_shared_objects_with_remainder, Word, (Game &game, Ptr<Object_08863348> self, u32 count)) {
-    const u32 extent_a = self->f68;
-    const u32 step_a = self->f6C;
-    const u32 extent_b = self->f78;
-    const u32 step_b = self->f7C;
+    const u32 extent_a = self->extent_a;
+    const u32 step_a = self->step_a;
+    const u32 extent_b = self->extent_b;
+    const u32 step_b = self->step_b;
     return create_shared_objects_once(game, self, extent_a - step_a * count, extent_b - count * step_b);
 }
 

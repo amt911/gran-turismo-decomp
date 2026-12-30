@@ -685,8 +685,8 @@ u32 format_indexed_entry(Game &game, u32 destination, u32 source, u32 index, u32
     const u32 owner = func_0881B068(game, handle);
     gt_core_holder_destroy(game, &handle_slot);
     const u32 entry = parse_car_argument(game, owner, index, array, &local_10, &local_C);
-    const u32 first = local_10.f0;
-    const u32 second = local_10.f4;
+    const u32 first = local_10.code_low;
+    const u32 second = local_10.code_high;
     if (first == 0xFFFFFFFFu && second == 0xFFFFFFFFu) {
         GT_LOCAL(u32, slot, 4u);
         adhoc_new_bool_object(game, address_of(slot), 0u);
@@ -694,7 +694,7 @@ u32 format_indexed_entry(Game &game, u32 destination, u32 source, u32 index, u32
         return gt_core_holder_destroy(game, &slot);
     }
     const u32 object = word(game, array + (entry << 2));
-    const u32 extra = local_C.f0;
+    const u32 extra = local_C.index;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_pointer(game, word(game, word(game, object) + 0x3Cu), {object}).v0;
     const u32 text = CarCollection_get_flg(game, owner, index, first, second, extra, answer);

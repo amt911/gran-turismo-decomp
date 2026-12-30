@@ -136,15 +136,15 @@ GT_FUNCTION(0x08C5921Cu, call_virtual_with_pairs_and_flag, Word, (Game &game, Pt
 GT_FUNCTION(0x08C596A4u, NumpunctCache_destroy_and_free, Void, (Game &game, Ptr<Object_08C595BC> object)) {
     {
         GT_FRAME(0x10u);
-        const u32 owns_buffers = object->f64;
-        object->f0 = methods_08CDBAD8;
+        const u32 owns_buffers = object->owns_buffers;
+        object->method_table = methods_08CDBAD8;
         if (owns_buffers != 0u) {
             for (const u32 offset : {0x8u, 0x14u, 0x1Cu}) {
                 const u32 buffer = word(game, object + offset);
                 if (buffer != 0u) operator_delete_array(game, buffer);
             }
         }
-        func_08B5C280(game, address_of(object->f0));
+        func_08B5C280(game, address_of(object->method_table));
     }
     operator_delete(game, object);
 }

@@ -162,21 +162,21 @@ GT_FUNCTION(0x0881FEF4u, load_entries_from_xml, Void, (Game &game, u32, u32 mode
     const Ptr<Object_0881FEF4_first> first = local_1C;
     if (first == 0u) gt_core_null_object_check(game);
     call_pointer(game, first->f0->f70, {address_of(local_10), first, address_of(local_20)});
-    mDomNodeList_holder_from(game, &local_24.f0, address_of(local_10));
+    mDomNodeList_holder_from(game, &local_24.core, address_of(local_10));
     gt_core_holder_destroy(game, &local_10);
-    const Ptr<Object_08A40BF8> counted = local_24.f0;
+    const Ptr<Object_08A40BF8> counted = local_24.core;
     if (counted == 0u) gt_core_null_object_check(game);
     get_item_or_default(game, address_of(local_28), counted, 0u);
     // *(a2)+8 -> the 0x2C slot, the same virtual through the 8 / 0xC slots, then the 0x24 slot is replaced from the 0xC one.
     Holder_copy_3(game, address_of(local_2C), output + 8u);
-    const Ptr<Object_0881FEF4_third> third = local_28.f0;
+    const Ptr<Object_0881FEF4_third> third = local_28.core;
     if (third == 0u) gt_core_null_object_check(game);
     call_pointer(game, third->f0->f70, {address_of(local_8), third, address_of(local_2C)});
     mDomNodeList_holder_from(game, &local_C, address_of(local_8));
     gt_core_holder_reset(game, &local_24, local_C);
     gt_core_holder_destroy(game, &local_C);
     gt_core_holder_destroy(game, &local_8);
-    const Ptr<Object_08A40BF8> list = local_24.f0;
+    const Ptr<Object_08A40BF8> list = local_24.core;
     if (list == 0u) gt_core_null_object_check(game);
     const u32 count = func_08A40BF8(game, list);
     allocate_entry_array(game, count);
@@ -184,12 +184,12 @@ GT_FUNCTION(0x0881FEF4u, load_entries_from_xml, Void, (Game &game, u32, u32 mode
     Holder_copy_3(game, address_of(local_34), output + 0x10u);
     if (static_cast<s32>(count) > 0) {
         for (u32 index = 0u; index != count; ++index) {
-            const Ptr<Object_08A40BF8> owner = local_24.f0;
+            const Ptr<Object_08A40BF8> owner = local_24.core;
             if (owner == 0u) gt_core_null_object_check(game);
             get_item_or_default(game, address_of(local_4), owner, index);
             gt_core_holder_reset(game, &local_28, local_4);
             gt_core_holder_destroy(game, &local_4);
-            const Ptr<mDomNode> entry = local_28.f0;
+            const Ptr<mDomNode> entry = local_28.core;
             if (entry == 0u) gt_core_null_object_check(game);
             build_attribute_map(game, pointer_cast<Object_08A419E0>(&local_38), entry);
             const Ptr<Object_0881FEF4_record> record = local_38;
@@ -219,8 +219,8 @@ GT_FUNCTION(0x0881FEF4u, load_entries_from_xml, Void, (Game &game, u32, u32 mode
     gt_core_holder_destroy(game, &local_34);
     gt_core_holder_destroy(game, &local_30);
     gt_core_holder_destroy(game, &local_2C);
-    gt_core_holder_destroy(game, &local_28.f0);
-    gt_core_holder_destroy(game, &local_24.f0);
+    gt_core_holder_destroy(game, &local_28.core);
+    gt_core_holder_destroy(game, &local_24.core);
     gt_core_holder_destroy(game, &local_20);
     gt_core_holder_destroy(game, &local_1C);
     release_slot(game, address_of(value_slot), frame.at(0u));
@@ -246,11 +246,11 @@ GT_FUNCTION(0x08A076B4u, draw_rounded_gradient_border, Void, (Game &game, Ptr<Ob
     // The drawn object's virtual +0x108 takes the first block, then 0x089A9654(x, 0, 0) the position and
     // this->0x11C; its v0 is what the function answers when there is nothing to draw.
     call_virtual(game, x, 0x108u, {x, block_a});
-    draw_rounded_rectangle(game, x, 0u, 0u, pos_x, pos_y, self->f11C);
+    draw_rounded_rectangle(game, x, 0u, 0u, pos_x, pos_y, self->corner_radius);
 
     // f24 = min(this->0x11C, min(pos_x, pos_y) * 0.5), then f25 = f24 + the length; not above zero means
     // nothing to draw, with f0 = f25 - f24 (the subtract sits in the branch's delay slot).
-    float limit = self->f11C;
+    float limit = self->corner_radius;
     float smallest = fmul(pos_x, 0.5f);
     const float half_y = fmul(pos_y, 0.5f);
     if (!(smallest < half_y)) smallest = half_y;
@@ -378,7 +378,7 @@ GT_FUNCTION(0x08A076B4u, draw_rounded_gradient_border, Void, (Game &game, Ptr<Ob
     }
     put_float(game, frame.at(0x2C0u), inward);
     put_float(game, frame.at(0x2C4u), limit);
-    const u32 draw = x->f0->f10C;
+    const u32 draw = x->method_table->f10C;
       // the `lui v0, 0x49` whose load of a1 sits in the `jalr`'s delay slot
     call_address(game, draw, {x, g_08C8CC14, 0x4Au, out_base, 0u, mat_base});
 }
@@ -420,28 +420,28 @@ GT_FUNCTION(0x08A8D574u, resolve_or_create_path, Word, (Game &game, Ptr<Object_0
     gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(&temporary), &g_08CF6ED8);
     if (probe_first_item(game, address_of(local_38), vector, &g_08CF6F04)) {
         {
-            Ptr<Object_08A8D574_source> source = address_of(owner->f24);
+            Ptr<Object_08A8D574_source> source = address_of(owner->source);
             if (address_of(temporary) != source) (void)gt_core_holder_reset(game, &temporary, source->f0);
         }
     } else if (probe_first_item(game, address_of(local_34), vector, &g_08CF6F18)) {
         {
-            Ptr<Object_08A8D308_2> source = address_of(owner->f20);
+            Ptr<Object_08A8D308_2> source = address_of(owner->path);
             if (address_of(temporary) != source) (void)gt_core_holder_reset(game, &temporary, source->f0);
         }
     } else {
-        func_08AAE3A8(game, &key.f0, address_of(owner->f20));
-        while (key.f0 != 0u) {
-            copy_symbol_at_index(game, &local_30.f0, pointer_cast<Object_08A759E0_1>(vector), 0u);
-            const Ptr<Object_08A8D574_entry> entry = func_08C2B010(game, key.f0 + 0x24u, &local_30);
-            Symbol_release(game, &local_30.f0);
-            const u32 scope = key.f0;
+        func_08AAE3A8(game, &key.core, address_of(owner->path));
+        while (key.core != 0u) {
+            copy_symbol_at_index(game, &local_30.key, pointer_cast<Object_08A759E0_1>(vector), 0u);
+            const Ptr<Object_08A8D574_entry> entry = func_08C2B010(game, key.core + 0x24u, &local_30);
+            Symbol_release(game, &local_30.key);
+            const u32 scope = key.core;
             if (scope == 0u) (void)gt_core_null_object_check(game);
             if (entry != scope + 0x28u) {
                 {
                     Ptr<Object_08A8D574_source_v2> source = address_of(entry->f14);
                     if (address_of(temporary) != source) (void)gt_core_holder_reset(game, &temporary, source->f0);
                 }
-                if (word(game, temporary.f0 + 0x14u) == 8u) {
+                if (word(game, temporary.core + 0x14u) == 8u) {
                     copy_symbol_at_index(game, &local_28, pointer_cast<Object_08A759E0_1>(vector), 0u);
                     find_or_create_child_entry(game, &local_2C, owner, pointer_cast<Object_08A8D308_2>(&key), &local_28, mode);
                     gt_core_holder_reset(game, &temporary, local_2C);
@@ -457,20 +457,20 @@ GT_FUNCTION(0x08A8D574u, resolve_or_create_path, Word, (Game &game, Ptr<Object_0
             gt_core_holder_reset(game, &key, local_24);
             gt_core_holder_destroy(game, &local_24);
         }
-        gt_core_holder_destroy(game, &key.f0);
+        gt_core_holder_destroy(game, &key.core);
     }
-    func_08AAE204(game, &result.f0, &g_08CF6ED8);
-    if (temporary.f0 != 0u) {
+    func_08AAE204(game, &result.core, &g_08CF6ED8);
+    if (temporary.core != 0u) {
         for (u32 index = 1u; index < get_item_count_minus_one(game, pointer_cast<Object_08A759BC>(vector)); ++index) {
-            const Ptr<Object_08A8D574_held> held = temporary.f0;
+            const Ptr<Object_08A8D574_held> held = temporary.core;
             if (held == 0u) (void)gt_core_null_object_check(game);
             call_pointer(game, held->f0->f18, {address_of(key), held});
-            const Ptr<Object_08A8D574_scope_v2> scope = key.f0;
+            const Ptr<Object_08A8D574_scope_v2> scope = key.core;
             if (scope != 0u) {
-                copy_symbol_at_index(game, &local_20.f0, pointer_cast<Object_08A759E0_1>(vector), index);
+                copy_symbol_at_index(game, &local_20.key, pointer_cast<Object_08A759E0_1>(vector), index);
                 const Ptr<Object_08A8D574_entry_v2> entry = func_08C2B010(game, address_of(scope->f24), &local_20);
-                Symbol_release(game, &local_20.f0);
-                const u32 current = key.f0;
+                Symbol_release(game, &local_20.key);
+                const u32 current = key.core;
                 if (current == 0u) (void)gt_core_null_object_check(game);
                 if (entry == current + 0x28u) {
                     copy_symbol_at_index(game, &local_18, pointer_cast<Object_08A759E0_1>(vector), index);
@@ -483,7 +483,7 @@ GT_FUNCTION(0x08A8D574u, resolve_or_create_path, Word, (Game &game, Ptr<Object_0
                         Ptr<Object_08A8D574_source_v3> source = address_of(entry->f14);
                         if (address_of(temporary) != source) (void)gt_core_holder_reset(game, &temporary, source->f0);
                     }
-                    if (word(game, temporary.f0 + 0x14u) == 8u) {
+                    if (word(game, temporary.core + 0x14u) == 8u) {
                         copy_symbol_at_index(game, &local_10, pointer_cast<Object_08A759E0_1>(vector), index);
                         find_or_create_child_entry(game, &local_14, owner, pointer_cast<Object_08A8D308_2>(&key), &local_10, mode);
                         gt_core_holder_reset(game, &temporary, local_14);
@@ -492,16 +492,16 @@ GT_FUNCTION(0x08A8D574u, resolve_or_create_path, Word, (Game &game, Ptr<Object_0
                     }
                 }
             }
-            gt_core_holder_destroy(game, &key.f0);
+            gt_core_holder_destroy(game, &key.core);
         }
-        const Ptr<Object_08A8D574_held_v2> held = temporary.f0;
+        const Ptr<Object_08A8D574_held_v2> held = temporary.core;
         if (held == 0u) (void)gt_core_null_object_check(game);
         call_pointer(game, held->f0->f18, {address_of(local_C), held});
         gt_core_holder_reset(game, &result, local_C);
         gt_core_holder_destroy(game, &local_C);
     } else {
         {
-            Ptr<Object_08A8D308_2> source = address_of(owner->f20);
+            Ptr<Object_08A8D308_2> source = address_of(owner->path);
             if (address_of(result) != source) (void)gt_core_holder_reset(game, &result, source->f0);
         }
         for (u32 index = 0u; index < get_item_count_minus_one(game, pointer_cast<Object_08A759BC>(vector)); ++index) {
@@ -510,17 +510,17 @@ GT_FUNCTION(0x08A8D574u, resolve_or_create_path, Word, (Game &game, Ptr<Object_0
             gt_core_holder_reset(game, &temporary, local_8);
             gt_core_holder_destroy(game, &local_8);
             Symbol_release(game, &local_4);
-            const Ptr<Object_08A8D574_step> step = temporary.f0;
+            const Ptr<Object_08A8D574_step> step = temporary.core;
             if (step == 0u) (void)gt_core_null_object_check(game);
             call_pointer(game, step->f0->f18, {address_of(local_0), step});
             gt_core_holder_reset(game, &result, local_0);
             gt_core_holder_destroy(game, &local_0);
         }
     }
-    const u32 value = result.f0;
+    const u32 value = result.core;
     if (value != 0u && owner + 0x20u != address_of(result)) (void)gt_core_holder_reset(game, owner + 0x20u, value);
-    gt_core_holder_destroy(game, &result.f0);
-    return gt_core_holder_destroy(game, &temporary.f0);
+    gt_core_holder_destroy(game, &result.core);
+    return gt_core_holder_destroy(game, &temporary.core);
 }
 
 GT_FUNCTION(0x08C366E8u, introsort_records, Void, (Game &game, Ptr<Object_08C35F34> first, Ptr<Object_08C356C8_1> last, u32 depth_limit)) {
@@ -558,7 +558,7 @@ GT_FUNCTION(0x08C366E8u, introsort_records, Void, (Game &game, Ptr<Object_08C35F
         }
         const Ptr<u8> copied_word = Ptr<Object_08C35F34>(pivot)->f0;
         put(game, temporary, copied_word);
-        func_08AAE214(game, temporary + 4u, address_of(Ptr<Object_08C35F34>(pivot)->f4));
+        func_08AAE214(game, temporary + 4u, address_of(Ptr<Object_08C35F34>(pivot)->string_holder));
         put8(game, temporary + 8u, u8_at(game, pivot + 8u));
         const Ptr<Object_08C356C8_1> cut = partition_records_by_pivot_2(game, first, last, temporary);
         gt_core_holder_destroy(game, temporary + 4u);

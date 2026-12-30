@@ -95,7 +95,7 @@ GT_FUNCTION(0x089F2028u, draw_textured_vertices, Void, (Game &game, Ptr<Object_0
     const float scale_a = size->f18;
 
     const auto draw = [&](u32 colour_array) {
-        const Ptr<Object_08988F44_answer> vtable = sink->f0;
+        const Ptr<Object_08988F44_answer> vtable = sink->method_table;
         const u32 label = word(game, kLabelAddress);
         const u32 method = vtable->f10C;
         low_word_before(game, vtable);
@@ -218,11 +218,11 @@ GT_FUNCTION(0x089F5660u, set_event_context_and_widget, Word, (Game &game, u32, u
 // Stores the item at self+0x78 and, when it is an instance of the class 0x08A06E14 names for self, also at self+0x9C.
 GT_FUNCTION(0x089F6218u, set_item, Void, (Game &game, Ptr<mFadeActor> self, Ptr<Object_08808D54> item)) {
     GT_FRAME(0x10u);
-    self->f78 = item;
+    self->widget = item;
     const u32 type = mColorFace_the_class(game);
     if (gt_game_isInstanceOf(game, item, type) != 0u) {
-        const Ptr<Object_08808D54> stored = self->f78;
-        self->f9C = stored;
+        const Ptr<Object_08808D54> stored = self->widget;
+        self->stored_item = stored;
     }
 }
 

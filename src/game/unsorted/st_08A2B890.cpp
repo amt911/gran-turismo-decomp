@@ -75,12 +75,12 @@ GT_FUNCTION(0x08A2D068u, register_script_method_2, Void, (Game &game, Ptr<u32> s
 GT_FUNCTION(0x08A2D5A0u, mPDINetworkUserId_destroy_and_free, Void, (Game &game, Ptr<mPDINetworkUserId> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBE6A0;
-        const u32 owner = self->f14.f4;
+        self->method_table = methods_08CBE6A0;
+        const u32 owner = self->member.f4;
         if (owner != 0u) {
-            call_virtual(game, owner, 0u, {owner, self->f14.f0});
-            self->f14.f4 = 0u;
-            self->f14.f0 = 0u;
+            call_virtual(game, owner, 0u, {owner, self->member.f0});
+            self->member.f4 = 0u;
+            self->member.f0 = 0u;
         }
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }

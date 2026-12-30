@@ -31,40 +31,40 @@ GT_FUNCTION(0x0888D5E4u, Class_08CC1B78_add_speed_scaled_values, Void, (Game &ga
 
     for (s32 index = 0; index != total; ++index, ++ids) {
         const u32 id = *ids;
-        const Ptr<Object_0888C228_1> record = get_slot_subobject(game, manager->f4, id);
-        const float measured = record->f0;
+        const Ptr<Object_0888C228_1> record = get_slot_subobject(game, manager->entry_list, id);
+        const float measured = record->current_position;
         const Ptr<u32> block = func_0889414C(game, manager->fC);
         if (*block != 1u) continue;
 
         const float low = static_cast<float>(static_cast<s32>(get_big_endian_table_value(game, holder, 0u)));
         const float high = static_cast<float>(static_cast<s32>(get_big_endian_table_value(game, holder, 1u)));
-        const u32 entry = get_entry_vehicle(game, manager->f4, id);
+        const u32 entry = get_entry_vehicle(game, manager->entry_list, id);
         const s32 samples = static_cast<s32>(call_virtual(game, entry, 0x8Cu, {entry}).v0);
         if (samples > 0) {
             put(game, frame.at(0x10u), 1u);
             for (s32 sample = 0; sample != samples; ++sample) {
-                const u32 object = get_entry_vehicle(game, manager->f4, id);
+                const u32 object = get_entry_vehicle(game, manager->entry_list, id);
                 call_virtual(game, object, 0xA0u, {object, frame.at(0u), static_cast<u32>(sample)});
                 const float value =
-                    get_clamped_track_position(game, pointer_cast<Object_088D2C8C>(manager->f4->f5E8.f28.fC), frame.at(0u), measured);
+                    get_clamped_track_position(game, pointer_cast<Object_088D2C8C>(manager->entry_list->f5E8.channel.tail), frame.at(0u), measured);
                 if (value < low) put(game, frame.at(0x10u), 0u);
                 if (high < value) put(game, frame.at(0x10u), 0u);
             }
             if (word(game, frame.at(0x10u)) == 0u) continue;
         }
 
-        const u32 object = get_entry_vehicle(game, manager->f4, id);
+        const u32 object = get_entry_vehicle(game, manager->entry_list, id);
         call_virtual(game, object, 0x24u, {frame.at(0u), object});
         const float x = float_at(game, frame.at(0u));
         const float y = float_at(game, frame.at(4u));
         const float z = float_at(game, frame.at(8u));
         const float length = std::sqrt(x * x + y * y + z * z);
         const s32 scaled = trunc_w_s(length / std::bit_cast<float>(0x3E8E38E4u) * std::bit_cast<float>(0x42480000u));
-        u32 sum = record->f74;
-        const u32 second = is_mask_bit_set_2(game, manager->f4, id);
+        u32 sum = record->accumulated_value;
+        const u32 second = is_mask_bit_set_2(game, manager->entry_list, id);
         sum += static_cast<u32>(scaled);
         set_value_and_update_table(game, manager, record, sum, second);
-        put8(game, manager->f4->f5E8.f28.f8, 0u);
+        put8(game, manager->entry_list->f5E8.channel.head, 0u);
         check_limit_then_call_virtual(game, manager, holder, id, sum, 0u);
     }
 }

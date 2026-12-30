@@ -20,8 +20,8 @@ GT_FUNCTION(0x0890835Cu, intersect_segment_with_triangles, Word, (Game &game, Pt
     const float far_limit = max_distance + epsilon;
     u32 found = 0u;
     if (count > 0) {
-        const Ptr<Object_0890171C_a> vertices = mesh->f80;
-        const Ptr<Object_089012D4_node> records = mesh->f88;
+        const Ptr<Object_0890171C_a> vertices = mesh->vertices;
+        const Ptr<Object_089012D4_node> records = mesh->triangles;
         const float point_x = *segment;
         const float point_y = segment[1u];
         const float point_z = segment[2u];
@@ -165,10 +165,10 @@ GT_FUNCTION(0x0890835Cu, intersect_segment_with_triangles, Word, (Game &game, Pt
 // Forwards (self, argument) to 0x08AF12A4 with the pointers at self +4, +8 and +0xC that are non-null; the last is a tail call.
 GT_FUNCTION(0x08909928u, forward_argument_to_children, Void, (Game &game, Ptr<Object_088FC45C_1> self, u32 value)) {
     GT_FRAME(0x10u);
-    func_08AF12A4(game, self->f4, value);
-    const Ptr<Object_08885F78_1> second = self->f8;
+    func_08AF12A4(game, self->first_child, value);
+    const Ptr<Object_08885F78_1> second = self->second_child;
     if (second != 0u) func_08AF12A4(game, second, value);
-    const Ptr<Object_08885F78_1> last = self->fC;
+    const Ptr<Object_08885F78_1> last = self->last_child;
     if (last == 0u) {
         return;
     }

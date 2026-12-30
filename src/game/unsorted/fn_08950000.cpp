@@ -23,10 +23,10 @@ GT_FUNCTION(0x089503E0u, smooth_pedal_inputs, Void, (Game &game, Ptr<Car> car)) 
     const Ptr<CarState> state = car->state;
     const float first_weight = g_08CDE09C;
     const float second_weight = g_08CDE098;
-    const float first = hot::psp_mul(state->f534, first_weight) + hot::psp_mul(state->f750, 1.0f - first_weight);
-    state->f750 = first;
-    const float second = hot::psp_mul(state->brake, second_weight) + hot::psp_mul(state->f754, 1.0f - second_weight);
-    state->f754 = second;
+    const float first = hot::psp_mul(state->throttle_input, first_weight) + hot::psp_mul(state->smoothed_first_pedal, 1.0f - first_weight);
+    state->smoothed_first_pedal = first;
+    const float second = hot::psp_mul(state->brake, second_weight) + hot::psp_mul(state->smoothed_brake, 1.0f - second_weight);
+    state->smoothed_brake = second;
 }
 
 // Remaps the two bytes at +0x168 through an 8-entry table.
@@ -70,9 +70,9 @@ GT_FUNCTION(0x08951304u, build_power_and_gear_info, Void, (Game &game, Ptr<Objec
     build_drivetrain_parameters(game, in, &second_scratch, pointer_cast<Object_0895077C_2>(&first_scratch));
     build_power_torque_summary(game, &first_scratch, result, extra_or_frame);
     build_gear_table(game, pointer_cast<Object_089511BC>(&second_scratch), pointer_cast<Object_089511BC_1>(&first_scratch), out);
-    const float before = result->f0;
+    const float before = result->base_time;
     const float added = get_value_by_type(game, &second_scratch);
-    result->f0 = before + added;
+    result->base_time = before + added;
 }
 
 // 0x089513D8: two steps over four byte tables (0x08CDE0DC, 0x08CDE0D8, 0x08CDE0D4 and 0x08CDE0D0, one byte each): each byte divided

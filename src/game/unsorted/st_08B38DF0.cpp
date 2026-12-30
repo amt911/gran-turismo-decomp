@@ -47,17 +47,17 @@ using namespace st_08B38DF0;
 GT_FUNCTION(0x08B38DF0u, Class_08CDA928_destroy_and_free, Void, (Game &game, Ptr<Object_08B38C00> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
+        object->method_table = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
         Class_08CDA908_destroy(game, address_of(object->f1C));
         Class_08CDA908_destroy(game, address_of(object->f14));
-        const Ptr<Object_08C4F1B4> buffer = object->f10;
-        object->fC = methods_08CDA8F8;
+        const Ptr<Object_08C4F1B4> buffer = object->buffer;
+        object->method = methods_08CDA8F8;
         if (buffer != 0u) {
-            const u32 references = buffer->f4 - 1u;
-            buffer->f4 = references;
-            if (references == 0u) call_pointer(game, buffer->f0->f4, {buffer});
+            const u32 references = buffer->reference_count - 1u;
+            buffer->reference_count = references;
+            if (references == 0u) call_pointer(game, buffer->method_table->f4, {buffer});
         }
-        object->f0 = pointer_cast<Object_08B38C00_0>(methods_08CD9428);
+        object->method_table = pointer_cast<Object_08B38C00_0>(methods_08CD9428);
     }
     operator_delete(game, object);
 }
@@ -78,22 +78,22 @@ GT_FUNCTION(0x08B3A584u, build_object_2_1_with_hook, Word, (Game &game, u32 obje
 // Initialises `object`: field +0x10 = 1000, the half at +0x28 = -1, the 0x20 bytes at +0x34 and the other fields zeroed.
 GT_FUNCTION(0x08B3E280u, init_object_with_1000, Word, (Game &game, Ptr<Object_08B3E280> object)) {
     GT_FRAME(0x10u);
-    object->f10 = 1000u;
+    object->x = 1000u;
     object->f18 = 0u;
     object->f20 = 0u;
     object->f1C = 0u;
     object->f24 = 0u;
-    object->f28 = 0xFFFFu;
-    object->f0 = 0u;
-    object->f4 = 0u;
+    object->voice_group = 0xFFFFu;
+    object->voice_id = 0u;
+    object->block = 0u;
     object->f8 = 0u;
-    object->fC = 0u;
+    object->size = 0u;
     object->f14 = 0u;
     object->f15 = 0u;
     object->f2C = 0u;
     object->f30 = 0u;
-    const u32 result = gt_libc_memset(game, address_of(object->f34), 0u, 0x20u);
-    object->f5C = 0u;
+    const u32 result = gt_libc_memset(game, address_of(object->name), 0u, 0x20u);
+    object->heap = 0u;
     object->f54 = 0u;
     object->f58 = 0u;
     return result;
@@ -104,14 +104,14 @@ GT_FUNCTION(0x08B3E788u, reset_record_3, Word, (Game &game, Ptr<Object_08B3E788>
     GT_FRAME(0x10u);
     object->fC = 0xFFFFFFFFu;
     object->f8 = 0xFFFFFFFFu;
-    object->f0 = 0u;
+    object->id = 0u;
     object->f2 = 0u;
     object->f4 = 0u;
     object->f5 = 0u;
     object->f10 = 0u;
     clear_record_words_and_bytes(game, object + 0x12u);
-    object->f48 = 0u;
-    object->f4C = 0u;
+    object->version_low = 0u;
+    object->version_high = 0u;
     put(game, object + 0x28u, 0u);
     for (u32 offset = 0x30u; offset <= 0x44u; offset += 4u) put(game, object + offset, 0u);
     return 0u;
@@ -120,9 +120,9 @@ GT_FUNCTION(0x08B3E788u, reset_record_3, Word, (Game &game, Ptr<Object_08B3E788>
 // Clears the two 0x320-byte blocks of `object` and the two words at +0x640 and +0x644.
 GT_FUNCTION(0x08B3E8B4u, clear_both_blocks, Word, (Game &game, Ptr<Object_08B3E8B4> object)) {
     GT_FRAME(0x10u);
-    gt_libc_memset(game, address_of(object->f0), 0u, 0x320u);
-    const u32 result = gt_libc_memset(game, address_of(object->f320), 0u, 0x320u);
-    object->f644 = 0u;
+    gt_libc_memset(game, address_of(object->first_block), 0u, 0x320u);
+    const u32 result = gt_libc_memset(game, address_of(object->second_block), 0u, 0x320u);
+    object->throttle_counter = 0u;
     object->f640 = 0u;
     return result;
 }
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08B3E908u, sort_entries_descending, Void, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     const Ptr<Object_08B3E908_entries> entries = object + 0x320u;
     for (u32 offset = 0u; offset != 0x320u; offset += 4u) put(game, entries + offset, word(game, object + offset));
-    const u32 count = object->f644;
+    const u32 count = object->entry_count;
     const s32 last = signed_of(count - 1u);
     if (last <= 0) {
         return;
@@ -186,14 +186,14 @@ GT_FUNCTION(0x08B3ED24u, call_channel_handler, Void, (Game &game, Ptr<Object_08B
 // owner +0x2C): unlinks the node from its neighbours and hands node[0] and then the node to 0x08B2CE7C.
 GT_FUNCTION(0x08B3F4D0u, unlink_and_free_map_entry, Void, (Game &game, Ptr<Object_08B3EBF4> map, u32 key)) {
     GT_FRAME(0x10u);
-    const u32 count = map->f24;
+    const u32 count = map->count;
     if (count == 0u) return;
     u32 index = 0u;
     for (;;) {
-        const u32 active = map->f20.f0[index];
+        const u32 active = map->flags.f0[index];
         u32 seen = active;
         if (active != 0u) {
-            seen = map->f10.f0[index];
+            seen = map->seen.f0[index];
             if (key == seen) break;
         }
         ++index;
@@ -201,23 +201,23 @@ GT_FUNCTION(0x08B3F4D0u, unlink_and_free_map_entry, Void, (Game &game, Ptr<Objec
             return;
         }
     }
-    const Ptr<Object_08B3F4D0_slot> slot = address_of(map->f0[index]);
+    const Ptr<Object_08B3F4D0_slot> slot = address_of(map->slots[index]);
     const Ptr<Object_08B3F4D0_node> node = slot->f0;
     if (node == 0u) return;
     const u32 payload = node->f0;
     if (payload == 0u) return;
 
-    const u32 used = map->f28;
+    const u32 used = map->used_count;
     slot->f0 = 0u;
-    map->f20.f0[index] = 0u;
-    map->f28 = used - 1u;
+    map->flags.f0[index] = 0u;
+    map->used_count = used - 1u;
 
     // The nearest active node before the removed one.
     Ptr<Object_08B3F4D0_before> before = 0u;
     for (u32 step = 0u; step != index && before == 0u; ++step) {
         const u32 previous = index - 1u - step;
-        if (signed_of(previous) < signed_of(count) && map->f20.f0[previous] != 0u) {
-            before = pointer_cast<Object_08B3F4D0_before>(map->f0[previous].f0);
+        if (signed_of(previous) < signed_of(count) && map->flags.f0[previous] != 0u) {
+            before = pointer_cast<Object_08B3F4D0_before>(map->slots[previous].f0);
         }
     }
     const Ptr<Object_08B3F4D0_after> after = first_active_after_639(game, map, index, count);
@@ -227,8 +227,8 @@ GT_FUNCTION(0x08B3F4D0u, unlink_and_free_map_entry, Void, (Game &game, Ptr<Objec
     } else if (after != 0u) {
         after->f4 = 0u;
     }
-    free_block_3(game, map->f2C, payload);
-    const u32 owner = map->f2C;
+    free_block_3(game, map->pool, payload);
+    const u32 owner = map->pool;
     frame.close();
     free_block_3(game, owner, node);
 }

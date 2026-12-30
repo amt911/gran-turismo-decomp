@@ -16,13 +16,13 @@ using namespace structured;
 // Clears the two holder slots of the object's records at +0xC and +0x14, releasing each holder; the last destroy is a tail jump.
 GT_FUNCTION(0x088740A8u, clear_record_holders, Void, (Game &game, Ptr<Object_088737EC> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08873ADC_node> first_record = pointer_cast<Object_08873ADC_node>(object->fC.f0);
+    const Ptr<Object_08873ADC_node> first_record = pointer_cast<Object_08873ADC_node>(object->first_record.f0);
     const u32 first_slot = first_record + (u8_at(game, first_record + 0x25u) << 3) + 0x10u;
     const u32 first_holder = word(game, first_slot + 8u);
     put(game, first_slot + 4u, 0u);
     put(game, first_slot + 8u, 0u);
     if (first_holder != 0u) release_block(game, first_holder);
-    const Ptr<Object_08873ADC_node> second_record = pointer_cast<Object_08873ADC_node>(object->f14.f0);
+    const Ptr<Object_08873ADC_node> second_record = pointer_cast<Object_08873ADC_node>(object->second_record.f0);
     const u32 second_slot = second_record + (u8_at(game, second_record + 0x25u) << 3) + 0x10u;
     const u32 second_holder = word(game, second_slot + 8u);
     put(game, second_slot + 4u, 0u);
@@ -44,23 +44,23 @@ GT_FUNCTION(0x088740A8u, clear_record_holders, Void, (Game &game, Ptr<Object_088
 // sets the halfword at record + 0x38 to 12. v0 / v1 / f0-f2 stay as the asm leaves them.
 GT_FUNCTION(0x088BE83Cu, update_speed_control_inputs, Void, (Game &game, Ptr<Object_088BBA00_1> object, float a, float b)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088BB57C> record = object->f24;
+    const Ptr<Object_088BB57C> record = object->state;
     const u32 kind = func_088B1A0C(game, object->f0);
     float radius;
     if (kind - 2u < 2u) {
-        const Ptr<Object_088BC000_result> rig = pointer_cast<Object_088BC000_result>(object->f4.f4);
-        const float z = rig->f6D0;
-        const float x = rig->f6CC;
+        const Ptr<Object_088BC000_result> rig = pointer_cast<Object_088BC000_result>(object->f4.scale_object);
+        const float z = rig->rig_z;
+        const float x = rig->rig_x;
         const float z_squared = psp_mul(z, z);
         const float x_squared = psp_mul(x, x);
         radius = sqrt_or_zero(game, x_squared + z_squared);
     } else {
-        radius = object->f4.f4->f6C4;
+        radius = object->f4.scale_object->f6C4;
     }
     const float value = compute_clamped_rate(game, radius, a - g_08CE304C, 0.75f, b);
-    const u32 tag = record->f12;
+    const u32 tag = record->action;
     const bool short_tag = tag - 3u < 2u;
-    record->f28 = value;
+    record->level = value;
     float threshold = a;
     if (!short_tag) {
         const u32 mode = record->fA5;
@@ -69,17 +69,17 @@ GT_FUNCTION(0x088BE83Cu, update_speed_control_inputs, Void, (Game &game, Ptr<Obj
         }
     }
     if (value != 0.0f || !(threshold < radius)) {
-        threshold = record->f28;
+        threshold = record->level;
     } else {
-        const Ptr<Object_088BB4B8_1> flags = object->f14;
+        const Ptr<Object_088BB4B8_1> flags = object->settings;
         if (flags->f1 == 0u) {
             record->f2C = 1.0f;
         } else {
             record->f2C = compute_speed_control_input(game, object, a);
         }
-        threshold = record->f28;
+        threshold = record->level;
     }
-    if (!(threshold == 1.0f) && !(threshold == 0.0f)) record->f38 = 12u;
+    if (!(threshold == 1.0f) && !(threshold == 0.0f)) record->timer = 12u;
 }
 
 } // namespace gt::game

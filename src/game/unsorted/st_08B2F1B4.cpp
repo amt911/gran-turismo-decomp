@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B2F1B4u, free_memory_block_2, Void, (Game &game, Ptr<Object_08B2
 GT_FUNCTION(0x08B2F31Cu, Class_08CDA720_construct_2, Void, (Game &game, Ptr<Object_08B2F1EC> self)) {
     GT_FRAME(0x10u);
     const u32 high_fields = self + 0x10000u;
-    self->f0 = methods_08CDA720;
+    self->method_table = methods_08CDA720;
     self->fA0 = 0u;
     self->fA8 = 0u;
     self->fA4 = 0u;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B2F31Cu, Class_08CDA720_construct_2, Void, (Game &game, Ptr<Obje
     self->f14 = 0u;
     self->f18 = 0u;
     self->f8F8 = 0u;
-    LightMutex_create(game, address_of(self->f8FC));
+    LightMutex_create(game, address_of(self->mutex));
     self->f12B0 = 0u;
     self->f12B4 = 0u;
     put(game, high_fields - 0x69C0u, 0u);
@@ -79,20 +79,20 @@ GT_FUNCTION(0x08B2F31Cu, Class_08CDA720_construct_2, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08B2F468u, reset_adhoc_matching_state, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
     GT_FRAME(0x10u);
     self->f6 = 1u;
-    self->f9D0[14u].f88 = 0xFFFFFFFFu;
-    self->fC = 0xFFFFFFFFu;
+    self->member_slots[14u].f88 = 0xFFFFFFFFu;
+    self->matching_id = 0xFFFFFFFFu;
     put(game, self + 0xA0u, 0u);
     put(game, self + 0xA4u, 0u);
     put(game, self + 0xA8u, 0u);
-    self->fA0.fC = 0u;
-    self->f9D0[14u].f90 = 0u;
-    self->f9D0[14u].f94 = 0u;
-    self->f5 = 0u;
+    self->mac_address.fC = 0u;
+    self->member_slots[14u].f90 = 0u;
+    self->member_slots[14u].f94 = 0u;
+    self->is_enabled = 0u;
     self->f7 = 0u;
-    self->f8 = 0u;
-    self->f10 = 0u;
-    self->f8F8 = 0u;
-    gt_libc_memset(game, address_of(self->f1C), 0u, 0x80u);
+    self->pending = 0u;
+    self->send_count = 0u;
+    self->entry_count = 0u;
+    gt_libc_memset(game, address_of(self->name_buffer), 0u, 0x80u);
     gt_libc_memset(game, address_of(self->fB0), 0u, 0x848u);
     gt_libc_memset(game, self + 0x928u, 0u, 0x980u);
     gt_libc_memset(game, self + 0x12B8u, 0u, 0x8300u);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B2F550u, set_entry_count, Word, (Game &game, Ptr<Object_08B2F44C
         return 0u;
     }
     gt_libc_memset(game, address_of(self->fB0), 0u, 0x848u);
-    self->f8F8 = count;
+    self->entry_count = count;
     return 1u;
 }
 
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08B2FC48u, get_member_list, Word, (Game &game, Ptr<Object_08B2F44C
     GT_FRAME(0x180u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u8, local_4, 4u);
-    const u32 source = self->fC;
+    const u32 source = self->matching_id;
     if (signed_of(source) < 0) {
         return 0u;
     }
@@ -144,8 +144,8 @@ GT_FUNCTION(0x08B2FC48u, get_member_list, Word, (Game &game, Ptr<Object_08B2F44C
         const Ptr<Object_08838DA8_1> key = address_of(node->f4);
         gt_libc_memset(game, pointer_cast<u8>(record), 0u, 0x98u);
         record->f0 = unaligned_word(game, key);
-        put8(game, record + 4u, key->f4);
-        const u32 last_key_byte = key->f5;
+        put8(game, record + 4u, key->fifth_key_byte);
+        const u32 last_key_byte = key->sixth_key_byte;
         record->f8 = 0xFFFFFFFFu;
         put8(game, record + 5u, last_key_byte);
         const u32 key_high = record->f4;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08B2FC48u, get_member_list, Word, (Game &game, Ptr<Object_08B2F44C
         if (gt_libc_memcmp(game, key, self + 0xA0u, 6u) == 0u) record->f90 = 1u;
         if (wants_names != 0u) {
             if (record->f90 != 0u) {
-                libc_strncpy(game, address_of(record->f10), address_of(self->f1C), 0x80u);
+                libc_strncpy(game, address_of(record->f10), address_of(self->name_buffer), 0x80u);
             } else if (platform::net_adhocctl_get_name_by_addr(game, key, address_of(local_4)) >= 0) {
                 libc_strncpy(game, address_of(record->f10), &local_4, 0x80u);
             }
@@ -176,11 +176,11 @@ GT_FUNCTION(0x08B2FC48u, get_member_list, Word, (Game &game, Ptr<Object_08B2F44C
 GT_FUNCTION(0x08B2FEB4u, func_08B2FEB4, Word, (Game &game, Ptr<Object_08B2F1EC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDA720;
+        self->method_table = methods_08CDA720;
         g_08D69160 = 0u;
         const u32 heap = func_08B35214(game);
         gt_libc_page_heap_heap_lock(game, heap);
-        free_memory_block_2(game, address_of(self->f964C));
+        free_memory_block_2(game, address_of(self->memory_block));
         clear_reserved_region(game, 0u);
         gt_libc_page_heap_heap_unlock(game, heap);
     }

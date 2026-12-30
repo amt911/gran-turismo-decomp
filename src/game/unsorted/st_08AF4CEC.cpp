@@ -66,7 +66,7 @@ GT_FUNCTION(0x08AF5164u, set_flag_and_run_subobjects, Word, (Game &game, Ptr<Obj
 // answers the found entry's +4 word, or -1 when the lookup returns null.
 GT_FUNCTION(0x08AF5668u, find_keyed_entry_value, Word, (Game &game, Ptr<Object_088A7C20> self, u32 key, u32, u32 search_argument)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08C3FE50_result> node = find_keyed_entry_2(game, self->fA0, self->f9A, key, search_argument);
+    const Ptr<Object_08C3FE50_result> node = find_keyed_entry_2(game, self->lookup_table, self->entry_count, key, search_argument);
     u32 result = 0xFFFFFFFFu;
     if (node != 0u) result = node->f4;
     return result;
@@ -103,9 +103,9 @@ GT_FUNCTION(0x08AF89B4u, create_vertex_index_buffers, Void, (Game &game, Ptr<Obj
 // at frame + 0x10.
 GT_FUNCTION(0x08AF9DF0u, find_string_range, DoubleWord, (Game &game, Ptr<Object_088853F0_1> self, u32 value, u32, u32 flag)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08C42398> base = self->f34;
+    const Ptr<Object_08C42398> base = self->name_entries;
     put(game, frame.at(0x10u), value);
-    return find_string_equal_range(game, base, address_of(base->f0[self->f12]), frame.at(0x10u), flag);
+    return find_string_equal_range(game, base, address_of(base->f0[self->string_index]), frame.at(0x10u), flag);
 }
 
 // (self): calls 0x08AFAC58(self), then tail-calls 0x08B52910(self + 0x2C) after the frame is closed.
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08AFACA4u, Class_08CD7738_reset_and_free_picture, Word, (Game &gam
     {
         GT_FRAME(0x10u);
         reset_size(game, pointer_cast<Object_08AFAC58>(self));
-        const Ptr<Object_08B5284C> field = address_of(self->f2C);
+        const Ptr<Object_08B5284C> field = address_of(self->picture);
         frame.close();
         return render::free_picture(game, pointer_cast<Object_08B52910>(field));
     }

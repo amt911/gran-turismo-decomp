@@ -71,9 +71,9 @@ static void make_bound_holder_154(Game &game, u32 self, u32 text, u32 first_pair
     put(game, object + 0x24u, third_low);
     Symbol_release(game, name);
     local_0 = object;
-    func_08A5D414(game, &slot.f0, address_of(local_0));
+    func_08A5D414(game, &slot.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &slot);
-    gt_core_holder_destroy(game, &slot.f0);
+    gt_core_holder_destroy(game, &slot.value_holder);
 }
 
 // Copy-constructs the 0x20-byte records of [first, last) (a0, a1) into the storage at a2; gives back the destination end.
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08C0D968u, copy_uninitialized_20_byte_records, Void, (Game &game, 
     while (source != last) {
         if (destination != 0u) {
             copy_vec4_over_default_2(game, destination, source);
-            destination->f10 = source->f0[0u].f10;
+            destination->f10 = source->entries[0u].f10;
         }
         ++source;
         ++destination;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08C0DB4Cu, fill_vector4_records, Void, (Game &game, Ptr<Object_08B
     for (Ptr<Object_08BE6028> record = first; record != last; ++record) {
         if (value != record) {
             Vector4_assign(game, record, value);
-            record->f0[0u].f10 = value->f10;
+            record->entries[0u].f10 = value->f10;
         }
     }
 }

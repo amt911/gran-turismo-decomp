@@ -31,17 +31,17 @@ GT_FUNCTION(0x08865FF4u, update_race_action_state, Void, (Game &game, Ptr<Object
     GT_FRAME(0xC0u);
     const Ptr<Object_08865F04_2> object = self->f8;
     if (object == 0u) return;
-    const u32 enabled = self->f18;
+    const u32 enabled = self->enabled;
     if (enabled == 0u) return;
-    const Ptr<Object_08895E74_2> owner = self->f4;
+    const Ptr<Object_08895E74_2> owner = self->owner;
     if (owner == 0u) return;
-    const u32 uses_state = self->f19;
+    const u32 uses_state = self->uses_state;
     bool run = false;
     u32 kind = 0u;
     if (uses_state != 0u) {
         const Ptr<Object_08865FF4_state> state = func_0892BB10(game, owner);
         const u32 state_flags = state->f20;
-        const u32 changed = state_flags & (state_flags ^ self->f1C);
+        const u32 changed = state_flags & (state_flags ^ self->last_state_flags);
         run = bit_field(changed, 7u, 1u) != 0u;
         const u32 state_value = state->f28;
         if (run) {
@@ -52,8 +52,8 @@ GT_FUNCTION(0x08865FF4u, update_race_action_state, Void, (Game &game, Ptr<Object
                 kind = is_busy(game, self->f8) != 0u ? 0u : 1u;
             }
         }
-        self->f1C = state_flags;
-        self->f20 = state_value;
+        self->last_state_flags = state_flags;
+        self->state_value = state_value;
     } else {
         if (is_online_link_ready(game, object) != 0u) {
             const u32 field_24 = self->f24;
@@ -61,8 +61,8 @@ GT_FUNCTION(0x08865FF4u, update_race_action_state, Void, (Game &game, Ptr<Object
         } else {
             run = is_busy(game, self->f8) != 0u;
         }
-        self->f1C = 0u;
-        self->f20 = 0u;
+        self->last_state_flags = 0u;
+        self->state_value = 0u;
     }
     if (!run) return;
     if (func_088DA0BC(game, self->f8) == 0u) return;
@@ -71,13 +71,13 @@ GT_FUNCTION(0x08865FF4u, update_race_action_state, Void, (Game &game, Ptr<Object
     } else {
         set_first_busy_flag(game, self->f8, kind);
     }
-    const u32 listener = self->f10;
+    const u32 listener = self->listener;
     if (listener == 0u) return;
     const Ptr<Object_08865F04_2> target = self->f8;
     put8(game, frame.at(8u), kind);
     put(game, frame.at(0u), 0u);
     const u32 answer = is_online_link_ready(game, target);
-    const u32 receiver = self->f10;
+    const u32 receiver = self->listener;
     put8(game, frame.at(9u), answer);
     invoke_object_callback(game, receiver, frame.at(0u));
 }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x088664B4u, init_or_delete_static_mutex, Word, (Game &game, u32 pha
 GT_FUNCTION(0x08867D0Cu, draw_item_labels, Void, (Game &game, Ptr<Object_0885DD70> owner, Ptr<Object_08867D0C_1> source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Vector3, local_0, 0u);
-    const Ptr<Object_08867D0C_table> table = get_voice_table_record(game, address_of(owner->f600));
+    const Ptr<Object_08867D0C_table> table = get_voice_table_record(game, address_of(owner->session));
     const s32 count = table->f263C;
     for (s32 i = 0; i < count; ++i) {
         const Ptr<s8> cell = table + 0x230Cu + static_cast<u32>(i) * 0x80u;
@@ -147,20 +147,20 @@ GT_FUNCTION(0x08869514u, update_menu_view_from_source, Void, (Game &game, Ptr<Ob
         const u32 data = func_08869EC0(game, source, 0u);
         const Ptr<Object_0890B014> count = func_08869ECC(game, source, 0u);
         append_entry_if_room(game, state, data, 0u, 1.0f);
-        state->f30 = count;
+        state->count = count;
         if (count != 0u) {
             const u32 field_8 = state->f8;
-            const Ptr<Object_08AF11A0> field_20 = state->f20.f0;
+            const Ptr<Object_08AF11A0> field_20 = state->target_slot.f0;
             func_0890B00C(game);
         }
     }
     const u32 field_E0 = state->fE0;
     const u32 current = func_08869ECC(game, source, 0u);
     // All loads come before the first store into the record.
-    const Ptr<Object_08AF11A0> field_28 = state->f28;
-    const Ptr<Object_08AF11A0> field_20 = state->f20.f0;
+    const Ptr<Object_08AF11A0> field_28 = state->secondary_channels;
+    const Ptr<Object_08AF11A0> field_20 = state->target_slot.f0;
     const u32 field_8 = state->f8;
-    const Ptr<Object_08AF11A0> field_10 = state->f10;
+    const Ptr<Object_08AF11A0> field_10 = state->channels;
     const u32 field_18 = state->f18;
     put(game, frame.at(4u), field_20);
     put(game, frame.at(8u), field_8);
@@ -175,13 +175,13 @@ GT_FUNCTION(0x08869514u, update_menu_view_from_source, Void, (Game &game, Ptr<Ob
     put8(game, frame.at(0x28u), 0u);
     put(game, frame.at(0x2Cu), 0u);
     forward_value_to_children(game, frame.at(0u), 0u);
-    const Ptr<Object_08869CCC_1> listener = self->f1C0;
+    const Ptr<Object_08869CCC_1> listener = self->second_child;
     call_virtual(game, listener, 0x30u, {listener, frame.at(0u)});
     gt_libc_page_heap_heap_lock(game, self);
-    const Ptr<Object_08869CCC_1> locked_listener = self->f1C0;
+    const Ptr<Object_08869CCC_1> locked_listener = self->second_child;
     call_virtual(game, locked_listener, 0x14u, {locked_listener});
     gt_libc_page_heap_heap_unlock(game, self);
-    const Ptr<Object_08869CCC_1> last_listener = self->f1C0;
+    const Ptr<Object_08869CCC_1> last_listener = self->second_child;
     call_virtual(game, last_listener, 0x30u, {last_listener, 0u});
 }
 
@@ -226,7 +226,7 @@ GT_FUNCTION(0x0886A074u, queue_or_set_source_text, Void, (Game &game, Ptr<Object
 // which is set up on first use (guard byte at 0x08D752D0).
 GT_FUNCTION(0x0886A658u, func_0886A658, Void, (Game &game, Ptr<Object_08869C6C> object)) {
     GT_FRAME(0x10u);
-    object->f0 = methods_08CBF680;
+    object->method_table = methods_08CBF680;
     const Ptr<Object_0886A5C8> block = static_cast<u32>(operator_new(game, 0x4244u));
     Class_08CBF6C0_construct_2(game, block);
     object->f4 = block;

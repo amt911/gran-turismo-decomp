@@ -61,7 +61,7 @@ GT_FUNCTION(0x08BDA87Cu, adjust_heap_by_string, Void, (Game &game, Ptr<Object_08
     u32 child = top * 2u + 2u;
     u32 hole = top;
     const u32 value = pair->f4;
-    const u32 key = pair->f0;
+    const u32 key = pair->key;
     put8(game, frame.at(0x10u), comparator);
     put(game, frame.at(4u), value);
     put(game, frame.at(0u), key);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08BDA87Cu, adjust_heap_by_string, Void, (Game &game, Ptr<Object_08
     Ptr<Object_08BDA784> node = local_20;
     while (signed_of(child) < signed_of(size)) {
         node = base + child * 8u;
-        Ptr<u8> child_key = node->f0;
+        Ptr<u8> child_key = node->key;
         const Ptr<u8> left_key = word(game, node - 8u);
         u32 pick = child;
         const s32 order = signed_of(gt_libc_strcmp(game, child_key, left_key));
@@ -78,13 +78,13 @@ GT_FUNCTION(0x08BDA87Cu, adjust_heap_by_string, Void, (Game &game, Ptr<Object_08
         if (order < 0) {
             pick = child - 1u;
             node = base + pick * 8u;
-            child_key = node->f0;
+            child_key = node->key;
         }
         const u32 child_value = node->f4;
         child = pick * 2u + 2u;
         target->f4 = child_value;
         hole = pick;
-        target->f0 = child_key;
+        target->key = child_key;
     }
     if (size == child) {
         // A last node with a left child only.
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08BDA87Cu, adjust_heap_by_string, Void, (Game &game, Ptr<Object_08
         const Ptr<Object_08BDA784> target = base + hole * 8u;
         target->f4 = last_value;
         hole = size - 1u;
-        target->f0 = last_key;
+        target->key = last_key;
     }
     push_heap_by_string(game, base, hole, top, frame.at(0u), node);
 }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08BDA87Cu, adjust_heap_by_string, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08BE6244u, erase_entry_range, Void, (Game &game, Ptr<Object_08BE6244> self, Ptr<Object_08BE59D4> destination, u32 source)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x18u), self);
-    const Ptr<Object_08BE7730_1> end = self->f4;
+    const Ptr<Object_08BE7730_1> end = self->end;
     put(game, frame.at(0x10u), source);
     put(game, frame.at(0x14u), self + 4u);
     // (end - source) / 0x60: an exact division by 3 of the count of 0x20-byte units
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08BF9FACu, run_merge_sort_pass, Void, (Game &game, Ptr<Object_08BF
     const s32 pair = signed_of(step << 1);
     s32 count = signed_of(last - position) >> 3;
     while (count >= pair) {
-        const Ptr<Object_08BF9C34_1> middle = address_of(position->f0[word(game, frame.at(0x10u))]);
+        const Ptr<Object_08BF9C34_1> middle = address_of(position->elements[word(game, frame.at(0x10u))]);
         const Ptr<Object_08BF93C8_4> next = position + step * 16u;
         out = func_08BF9ECC(game, position, middle, pointer_cast<Object_08BF9ECC_2>(middle), next, out);
         position = next;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08BF9FACu, run_merge_sort_pass, Void, (Game &game, Ptr<Object_08BF
     const s32 last_step = s32_at(game, frame.at(0x10u));
     local_0 = static_cast<u32>(count);
     const s32 run = last_step < count ? last_step : count;
-    const Ptr<Object_08BF9C34_1> middle = address_of(position->f0[run]);
+    const Ptr<Object_08BF9C34_1> middle = address_of(position->elements[run]);
     put(game, frame.at(0x10u), static_cast<u32>(run));
     func_08BF9ECC(game, position, middle, pointer_cast<Object_08BF9ECC_2>(middle), last, out);
 }

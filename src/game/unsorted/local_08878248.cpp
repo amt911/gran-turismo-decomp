@@ -111,7 +111,7 @@ GT_FUNCTION(0x08878248u, set_target_vector, Void, (Game &game, Ptr<Object_088782
     GT_LOCAL(Vector3, slot, 4u);
     Tokenizer_start(game, pointer_cast<Object_08AB85F0>(&pair_value), text);
     parse_float_list(game, owner, &slot.x, &pair_value, 3u);
-    const u32 count = pair_value.f8;
+    const u32 count = pair_value.count;
     if (static_cast<s32>(count) >= 3) {
         const Ptr<Object_08878248_head> head = func_0886AFA8(game, owner->f0);
         set_block_vector_2(game, address_of(head->f4), &slot);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x088787F4u, set_key_value_from_command, Void, (Game &game, Ptr<Obje
     const u32 second = func_08B77BFC(game, first);
     const Ptr<s8> third = Tokenizer_next_word(game, &slot);
     const u32 fourth = func_08B77BFC(game, third);
-    if (static_cast<s32>(slot.f8) > 0) {
+    if (static_cast<s32>(slot.count) > 0) {
         set_value_for_key(game, owner->f0, fourth, second);
     }
     release_tail(game, address_of(slot), frame.at(0u));
@@ -201,31 +201,31 @@ GT_FUNCTION(0x08A6FC50u, hString_get_element, Word, (Game &game, Ptr<hString> de
 // (at word +0x10 + slot) takes the value. Always returns -1.
 GT_FUNCTION(0x08B272D4u, insert_window_byte, Void, (Game &game, Ptr<Object_08B272A0> object, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
-    const Ptr<Object_08B28090_1> table = object->f18;
-    const Ptr<Object_08B27F4C_1> values = object->f14;
-    const u32 slot = (object->f1C + 1u) & 0x7FFFu;
-    const Ptr<u8> bytes = address_of(object->f10[slot]);
+    const Ptr<Object_08B28090_1> table = object->node_table;
+    const Ptr<Object_08B27F4C_1> values = object->match_table;
+    const u32 slot = (object->window_position + 1u) & 0x7FFFu;
+    const Ptr<u8> bytes = address_of(object->window_ring[slot]);
     const Ptr<Object_08B28090_1> entry = table + (slot << 2);
-    const Ptr<u16> value_half = address_of(values->f0[value]);
-    const u32 free_count = object->f1E;
-    object->f1C = slot;
+    const Ptr<u16> value_half = address_of(values->head_table[value]);
+    const u32 free_count = object->free_count;
+    object->window_position = slot;
     if (free_count != 0u) {
-        object->f1E = free_count - 1u;
+        object->free_count = free_count - 1u;
     } else {
-        const u32 linked = sext(entry->f2, 16);
+        const u32 linked = sext(entry->link, 16);
         if (static_cast<s32>(linked) >= 0) {
-            table[linked].f0 = 0xFFFFu;
+            table[linked].index = 0xFFFFu;
         } else {
-            values->f0[*bytes] = 0xFFFFu;
+            values->head_table[*bytes] = 0xFFFFu;
         }
     }
     const u32 moved = sext(*value_half, 16);
     const u32 slot_short = sext(slot & 0xFFFFu, 16);
     if (static_cast<s32>(moved) >= 0) {
-        table[moved].f2 = slot_short;
+        table[moved].link = slot_short;
     }
-    entry->f2 = 0xFFFFu;
-    entry->f0 = moved;
+    entry->link = 0xFFFFu;
+    entry->index = moved;
     *bytes = value;
     *value_half = slot_short;
 }

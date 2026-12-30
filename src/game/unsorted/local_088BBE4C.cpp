@@ -66,17 +66,17 @@ GT_FUNCTION(0x088BBE4Cu, Class_08CC3288_propagate_flags_and_advance_seed, Word, 
     {
         GT_FRAME(0x10u);
         pass_fifty_or_zero(game, self);
-        const Ptr<Object_088BC000_result> block = pointer_cast<Object_088BC000_result>(self->f4.f4);
-        if (sext(u8(block->f3), 8) != 2u) return block;
-        const Ptr<Object_088BB664_1> source = self->f18;
-        const u32 gate = source->f98;
+        const Ptr<Object_088BC000_result> block = pointer_cast<Object_088BC000_result>(self->f4.scale_object);
+        if (sext(u8(block->mode), 8) != 2u) return block;
+        const Ptr<Object_088BB664_1> source = self->point;
+        const u32 gate = source->enabled;
         if (gate == 0u) return gate;
-        const u32 high_flag = source->f97;
-        const u32 other = source->f99;
+        const u32 high_flag = source->high_flag;
+        const u32 other = source->level;
         if (high_flag == 0u && other == 0u) return other;
-        target = self->f24;
+        target = self->state;
         const u32 value = (other << 8) | high_flag;
-        target->f68 = value;
+        target->random_seed = value;
     }
     return advance_random_seed(game, target);
 }

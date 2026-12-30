@@ -84,18 +84,18 @@ GT_FUNCTION(0x08B34748u, acquire_recursive_lock_with_flag, Void, (Game &game, Pt
         u32 id = 0xFFFFFFFFu;
         if (flag != 0u) id = raise_thread_priority(game);
         const Ptr<Object_08B34748_answer> mask = platform::cpu_suspend_intr(game);
-        const Ptr<Object_08B34748_answer> depth = lock->f20;
+        const Ptr<Object_08B34748_answer> depth = lock->depth;
         u32 answer;
         queued = false;
         if (depth == 0u) {
             answer = mask;
-            lock->f18 = thread;
-            lock->f20 = 1u;
+            lock->owner_thread = thread;
+            lock->depth = 1u;
         } else {
-            answer = lock->f18;
+            answer = lock->owner_thread;
             if (thread == answer) {
                 answer = depth + 1u;
-                lock->f20 = answer;
+                lock->depth = answer;
             } else {
                 answer = lock->f4;
                 const u32 waiter = frame.at(0u);
@@ -105,16 +105,16 @@ GT_FUNCTION(0x08B34748u, acquire_recursive_lock_with_flag, Void, (Game &game, Pt
                 put(game, waiter + 0xCu, 0u);
                 put(game, waiter + 0x10u, 0xFFFFFFFFu);
                 if (answer != 0u) Ptr<Object_08B34748_answer>(answer)->f0 = waiter;
-                else lock->f0 = waiter;
+                else lock->waiters = waiter;
                 lock->f4 = waiter;
                 queued = true;
             }
         }
         if (flag != 0u && !queued) {
-            answer = lock->f24;
+            answer = lock->handover_count;
             if (signed_of(answer) < 0) {
-                lock->f24 = depth;
-                lock->f1C = id;
+                lock->handover_count = depth;
+                lock->id = id;
             }
         }
         platform::cpu_resume_intr(game, mask);
@@ -134,14 +134,14 @@ GT_FUNCTION(0x08B34B2Cu, wait_releasing_lock, Void, (Game &game, Ptr<Object_08AC
     GT_LOCAL(u32, local_10, 0x10u);
     const u32 thread = get_current_thread_id_2(game);
     const u32 mask = platform::cpu_suspend_intr(game);
-    const Ptr<Object_08B34748_answer> depth = object->f20;
+    const Ptr<Object_08B34748_answer> depth = object->depth;
     bool released = false;
     if (depth != 0u) {
-        const Ptr<Object_08B34748_answer> owner = object->f18;
+        const Ptr<Object_08B34748_answer> owner = object->owner_thread;
         if (thread == owner) {
-            const u32 field_1C = object->f1C;
-            const Ptr<Object_08B34748_answer> field_24 = object->f24;
-            const Ptr<Object_08B34748_answer> tail = object->fC;
+            const u32 field_1C = object->id;
+            const Ptr<Object_08B34748_answer> field_24 = object->handover_count;
+            const Ptr<Object_08B34748_answer> tail = object->tail;
             const u32 waiter = frame.at(0u);
             put(game, waiter + 4u, thread);
             put(game, waiter + 8u, field_1C);
@@ -149,11 +149,11 @@ GT_FUNCTION(0x08B34B2Cu, wait_releasing_lock, Void, (Game &game, Ptr<Object_08AC
             put(game, waiter + 0x10u, field_24);
             put(game, waiter, 0u);
             if (tail != 0u) tail->f0 = waiter;
-            else object->f8 = waiter;
-            object->f20 = 1u;
-            object->fC = waiter;
-            object->f24 = 0xFFFFFFFFu;
-            object->f1C = 0xFFFFFFFFu;
+            else object->head = waiter;
+            object->depth = 1u;
+            object->tail = waiter;
+            object->handover_count = 0xFFFFFFFFu;
+            object->id = 0xFFFFFFFFu;
             released = true;
         }
     }
@@ -164,9 +164,9 @@ GT_FUNCTION(0x08B34B2Cu, wait_releasing_lock, Void, (Game &game, Ptr<Object_08AC
     const Ptr<Object_08B34748_answer> saved_depth = local_C;
     const Ptr<Object_08B34748_answer> saved_24 = local_10;
     const u32 saved_1C = local_8;
-    object->f20 = saved_depth;
-    object->f1C = saved_1C;
-    object->f24 = saved_24;
+    object->depth = saved_depth;
+    object->id = saved_1C;
+    object->handover_count = saved_24;
 }
 
 // Opens with platform::alloc_memory_block on the object's four words; if the handle lies across the region described at 0x08D694C0/C4, it is
@@ -243,16 +243,16 @@ GT_FUNCTION(0x08B37B44u, get_node_list_size, Word, (Game &game, Ptr<Object_08B37
 GT_FUNCTION(0x08B380C4u, push_bucket_node, Void, (Game &game, Ptr<Object_08B37B34> map, u32 bucket, u32 value, Ptr<Object_08B380C4_3> handle)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C5060C> node = static_cast<u32>(operator_new(game, 0x10u));
-    const Ptr<Object_08B37C24_table> buckets = map->f4;
+    const Ptr<Object_08B37C24_table> buckets = map->entries;
     const Ptr<Object_08B380C4_object> object = handle->f4;
     const Ptr<Object_08B37C24_table> slot = buckets + bucket * 4u;
     const Ptr<Object_08C5060C> head = slot->f0;
-    node->f0 = methods_08CDA8F8;
+    node->method_table = methods_08CDA8F8;
     node->f4 = object;
     if (object != 0u) object->f4 += 1u;
-    node->f0 = methods_08CDA8E8;
-    node->f8.f0 = value;
-    node->f8.f4 = head;
+    node->method_table = methods_08CDA8E8;
+    node->bit_set.f0 = value;
+    node->bit_set.length = head;
     slot->f0 = node;
 }
 
@@ -261,10 +261,10 @@ GT_FUNCTION(0x08B380C4u, push_bucket_node, Void, (Game &game, Ptr<Object_08B37B3
 GT_FUNCTION(0x08B396D4u, parse_alternation, Void, (Game &game, Ptr<Object_08B395AC_2> result, Ptr<Object_08B388FC> context, Ptr<Object_08B396D4_2> token)) {
     GT_FRAME(0x30u);
     parse_concatenation(game, result, context, token);
-    if (result->f4 != 0u && token->f0 == 1u) {
+    if (result->held != 0u && token->code == 1u) {
         const u32 next_token = dispatch_token(game, context);
         const u32 rest = frame.at(8u);
-        token->f0 = next_token;
+        token->code = next_token;
         parse_alternation(game, rest, context, token);
         if (word(game, rest + 4u) != 0u) {
             const Ptr<Object_08B38C00> value = static_cast<u32>(operator_new(game, 0x24u));
@@ -272,7 +272,7 @@ GT_FUNCTION(0x08B396D4u, parse_alternation, Void, (Game &game, Ptr<Object_08B395
             const u32 joined = frame.at(0u);
             put(game, joined, methods_08CDA8F8);
             put(game, joined + 4u, value);
-            if (value != 0u) value->f4 += 1u;
+            if (value != 0u) value->reference_count += 1u;
             put(game, joined, methods_08CDA908);
             take_value_125(game.rt, game.ctx, result, joined);
             Class_08CDA908_destroy(game, joined);
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08B396D4u, parse_alternation, Void, (Game &game, Ptr<Object_08B395
 GT_FUNCTION(0x08B3A1C4u, parse_concatenation, Void, (Game &game, Ptr<Object_08B395AC_2> result, Ptr<Object_08B388FC> context, Ptr<Object_08B396D4_2> node)) {
     GT_FRAME(0x50u);
     parse_repetition_operator(game, result, context, node);
-    if (result->f4 != 0u) {
+    if (result->held != 0u) {
         GT_LOCAL(Object_08B395AC_2, inner, 0u);
         GT_LOCAL(Object_08B395AC, combined, 8u);
         parse_concatenation(game, &inner, context, node);
@@ -294,7 +294,7 @@ GT_FUNCTION(0x08B3A1C4u, parse_concatenation, Void, (Game &game, Ptr<Object_08B3
         take_value_125(game.rt, game.ctx, result, address_of(combined));
         Class_08CDA908_destroy(game, pointer_cast<Object_08B39804>(&combined));
         Class_08CDA908_destroy(game, pointer_cast<Object_08B39804>(&inner));
-    } else if (node->f0 != 0xEu) {
+    } else if (node->code != 0xEu) {
         const u32 first = frame.at(0x18u);
         const u32 second = frame.at(0x10u);
         put(game, first + 4u, 0u);
@@ -306,7 +306,7 @@ GT_FUNCTION(0x08B3A1C4u, parse_concatenation, Void, (Game &game, Ptr<Object_08B3
         const u32 wrapper = frame.at(0x20u);
         put(game, wrapper, methods_08CDA8F8);
         put(game, wrapper + 4u, value);
-        if (value != 0u) value->f4 += 1u;
+        if (value != 0u) value->reference_count += 1u;
         put(game, wrapper, methods_08CDA908);
         take_value_125(game.rt, game.ctx, result, wrapper);
         Class_08CDA908_destroy(game, wrapper);
@@ -327,7 +327,7 @@ GT_FUNCTION(0x08B3A480u, build_packet_from_record_2, Void, (Game &game, u32 dest
     GT_LOCAL(Object_08B215B8_3, scratch, 0u);
     func_08B217A0(game, &scratch.f0);
     const u32 limit = in_range != 0u ? 0x96u : 0u;
-    scratch.f4 = 0x4Bu;
+    scratch.bit_count = 0x4Bu;
     if (count != 0u) copy_bit_range(game, pointer_cast<Object_08B217AC>(&scratch), handle, 0x4Bu, limit, 0u);
     build_packet(game, destination, count, address_of(record->f4), &scratch, 0u);
 }

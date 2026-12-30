@@ -89,7 +89,7 @@ GT_FUNCTION(0x08995DB0u, mScrollClip_draw_and_update_scrollbars, Void, (Game &ga
     GT_FRAME(0x30u);
     visible.set(0u, object);
     visible.set(1u, value);
-    if (object->f130 != 0u) {
+    if (object->scrollbar != 0u) {
         GT_LOCAL(float, view_width, 0u);
         GT_LOCAL(float, view_height, 4u);
         GT_LOCAL(float, content_width, 8u);
@@ -97,20 +97,20 @@ GT_FUNCTION(0x08995DB0u, mScrollClip_draw_and_update_scrollbars, Void, (Game &ga
         GT_LOCAL(float, position_x, 0x10u);
         GT_LOCAL(float, position_y, 0x14u);
         get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, &view_width, &view_height);
-        get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object->f130), &content_width, &content_height, 0u, 0u);
-        get_size_2(game, pointer_cast<Object_08965BE0>(object->f130), &position_x, &position_y);
+        get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object->scrollbar), &content_width, &content_height, 0u, 0u);
+        get_size_2(game, pointer_cast<Object_08965BE0>(object->scrollbar), &position_x, &position_y);
         const Ptr<Object_08A0E918> horizontal = get_horizontal_scrollbar(game, object);
         if (horizontal != 0u) {
-            set_fade_window(game, horizontal, -content_width, view_width, position_x, object->f13C);
+            set_fade_window(game, horizontal, -content_width, view_width, position_x, object->vertical_scroll);
         }
         const Ptr<Object_08A0E918> vertical = get_vertical_scrollbar(game, object);
         if (vertical != 0u) {
-            set_fade_window(game, vertical, -content_height, view_height, position_y, object->f140);
+            set_fade_window(game, vertical, -content_height, view_height, position_y, object->horizontal_scale);
         }
         const float offset_x = view_width - position_x;
         const float offset_y = view_height - position_y;
-        object->f144 = offset_x;
-        object->f148 = offset_y;
+        object->offset_x = offset_x;
+        object->offset_y = offset_y;
     }
     mComposite_draw_item(game, object, value);
 }
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089DEE70u, MImageShape_updateVT, Word, (Game &game, u32, u32 input
     const Ptr<Object_089DCE68> first = checked();
     set_vertices_from_list(game, first, source);
     const Ptr<Object_089DE324> second = checked();
-    set_texture_coords_from_list(game, second, address_of(source->f4));
+    set_texture_coords_from_list(game, second, address_of(source->texture_coords));
     const Ptr<Object_089DB14C> third = checked();
     mImageShape_update(game, third, 1u, 1u, 0u);
     return gt_core_holder_destroy(game, &holder);
@@ -145,11 +145,11 @@ GT_FUNCTION(0x089E67FCu, mIconBox_destroy_2, Word, (Game &game, Ptr<mIconBox> se
     VisibleRegisters visible(game);
     GT_FRAME(0x20u);
     visible.set(1u, self);
-    const u32 text = self->f1E0;
-    self->f0 = methods_08CC93B0;
+    const u32 text = self->text;
+    self->method_table = methods_08CC93B0;
     const u32 header = text - 0xCu;
     visible.set(0u, header);
-    self->f38 = methods_08CC9608;
+    self->secondary_method_table = methods_08CC9608;
     if (header != &g_08D74FD0) {
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     }
@@ -169,7 +169,7 @@ GT_FUNCTION(0x089E67FCu, mIconBox_destroy_2, Word, (Game &game, Ptr<mIconBox> se
         }
         visible.set(0u, arrays - 0xCu);  // the exit branch's delay slot steps once more
     }
-    gt_core_holder_destroy(game, address_of(self->f15C));
+    gt_core_holder_destroy(game, address_of(self->holder));
     return destroy_iconbox_base(game, self);
 }
 

@@ -98,12 +98,12 @@ GT_FUNCTION(0x08C46DDCu, erase_halfword_at, Void, (Game &game, Ptr<Object_089AFA
     const Ptr<Object_08C46DDC_1> at = erase_position;
     GT_FRAME(0x10u);
     const Ptr<u8> next = address_of(at->f2);
-    Ptr<Object_08C46F94_1> end = array->f4;
+    Ptr<Object_08C46F94_1> end = array->end;
     if (next != end) {
         gt_libc_memmove(game, address_of(at->f0), next, end - next);
-        end = array->f4;
+        end = array->end;
     }
-    array->f4 = end - 2u;
+    array->end = end - 2u;
 }
 
 // Sorts the 16-bit values [first, last) with the two-word comparator: 0x08C49038 sorts up to the first 16, then
@@ -181,11 +181,11 @@ GT_FUNCTION(0x08C4F1B4u, Class_08CD93D8_destroy_and_free, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     const u32 block = word(game, object + 8u);
     const u32 field_0c = object->f8.f4;
-    object->f0 = pointer_cast<Object_08C4F1B4_0>(methods_08CD93D8);
+    object->method_table = pointer_cast<Object_08C4F1B4_0>(methods_08CD93D8);
     func_08C4F124(game, block, field_0c);
     const u32 left = word(game, object + 8u);
     if (left != 0u) gt_libc_free(game, left);
-    object->f0 = pointer_cast<Object_08C4F1B4_0>(methods_08CD9428);
+    object->method_table = pointer_cast<Object_08C4F1B4_0>(methods_08CD9428);
     operator_delete(game, object);
 }
 
@@ -196,9 +196,9 @@ GT_FUNCTION(0x08C5086Cu, insert_text_record, Void, (Game &game, Ptr<Object_08C50
     const Ptr<Object_08C5086C_1> position = insert_position;
     const Ptr<Object_08C5086C_2> source = source_element;
     GT_FRAME(0x40u);
-    Ptr<Object_08C50744_1> end = vector->f4;
-    if (end == vector->f8) {
-        const u32 elements = static_cast<u32>(signed_of(end - vector->f0) >> 4);
+    Ptr<Object_08C50744_1> end = vector->end;
+    if (end == vector->capacity) {
+        const u32 elements = static_cast<u32>(signed_of(end - vector->begin) >> 4);
         if (elements == 0x0FFFFFFFu) throw_length_error(game, text_08CB5550);
         u32 size = 0x10u;
         if (elements != 0u) {
@@ -206,20 +206,20 @@ GT_FUNCTION(0x08C5086Cu, insert_text_record, Void, (Game &game, Ptr<Object_08C50
             size = doubled < elements ? 0xFFFFFFF0u : doubled * 0x10u;
         }
         const Ptr<Object_08C50744> block = static_cast<u32>(gt_libc_malloc(game, size));
-        const Ptr<Object_08C5086C_inserted> inserted = uninitialized_copy_records_2(game, vector->f0, position, block);
+        const Ptr<Object_08C5086C_inserted> inserted = uninitialized_copy_records_2(game, vector->begin, position, block);
         if (inserted != 0u) {
             inserted->f4 = 0u;
             assign_text_447(game.rt, game.ctx, inserted, source);
             copy_fields_447(game, inserted, source);
         }
         const u32 new_end =
-            uninitialized_copy_records_2(game, pointer_cast<Object_08C50744>(position), vector->f4, address_of(inserted->f10));
-        delete_record_arrays(game, vector->f0, vector->f4);
-        const Ptr<Object_08C50744> old_block = vector->f0;
+            uninitialized_copy_records_2(game, pointer_cast<Object_08C50744>(position), vector->end, address_of(inserted->f10));
+        delete_record_arrays(game, vector->begin, vector->end);
+        const Ptr<Object_08C50744> old_block = vector->begin;
         if (old_block != 0u) gt_libc_free(game, old_block);
-        vector->f8 = block + size;
-        vector->f4 = new_end;
-        vector->f0 = block;
+        vector->capacity = block + size;
+        vector->end = new_end;
+        vector->begin = block;
         return;
     }
 
@@ -229,14 +229,14 @@ GT_FUNCTION(0x08C5086Cu, insert_text_record, Void, (Game &game, Ptr<Object_08C50
         end->f4 = 0u;
         assign_text_447(game.rt, game.ctx, end, last);
         copy_fields_447(game, end, last);
-        end = vector->f4;
+        end = vector->end;
     }
     ++end;
-    vector->f4 = end;
+    vector->end = end;
 
     // `source` may be one of the elements about to move, so it is copied aside first.
     const u32 copy = frame.at(4u);
-    if (signed_of(assign_text_447(game.rt, game.ctx, copy, source)) > 0) end = vector->f4;
+    if (signed_of(assign_text_447(game.rt, game.ctx, copy, source)) > 0) end = vector->end;
     const u32 first_flag = source->f8;
     const u32 value = source->fC;
     const u32 second_flag = source->f9;

@@ -41,7 +41,7 @@ GT_FUNCTION(0x08930F10u, load_record_for_object, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08AD1E98u, flag_and_release_record, Word, (Game &game, Ptr<Object_08AD1518> self, Ptr<Object_08AD1BE4> record)) {
     const u32 mutex = self + 0x40B0u;
     GT_FRAME(0x10u);
-    const s32 count = record->fA;
+    const s32 count = record->reference_count;
     record->f5B = 1u;
     if (count != 0) return 1u;
     gt_libc_page_heap_heap_lock(game, mutex);
@@ -54,8 +54,8 @@ GT_FUNCTION(0x08AD1E98u, flag_and_release_record, Word, (Game &game, Ptr<Object_
 // 0x08C3E9B0 with (begin, end); an empty range returns immediately (v0 = 0).
 GT_FUNCTION(0x08AF1124u, sort_by_float_key, Void, (Game &game, Ptr<Object_08AF10C4> range)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08C3E8DC> begin = range->f0;
-    const Ptr<Object_08C3E840_1> end = range->f4;
+    const Ptr<Object_08C3E8DC> begin = range->begin;
+    const Ptr<Object_08C3E840_1> end = range->end;
     if (begin == end) return;
     s32 count = static_cast<s32>(end - begin) >> 3;
     u32 halvings = 0u;

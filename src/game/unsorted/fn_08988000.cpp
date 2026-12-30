@@ -76,11 +76,11 @@ GT_FUNCTION(0x08988F44u, mTextFace_draw_text, Word, (Game &game, Ptr<Object_0896
         GT_FRAME(0x10u);
         (void)call_slot(game, x, 0x110u, {x, self->f1E4});
         (void)apply_object_draw_settings(game, self + 0xF0u, x);
-        (void)lay_out_text_with_entry_value(game, x, address_of(self->f1F4));
+        (void)lay_out_text_with_entry_value(game, x, address_of(self->text));
         fetch_renderer_floats(game, self + 0xF0u);
     }
-    low_word_before(game, x->f0);
-    const Ptr<Object_08988F44_answer> answer = x->f0;
+    low_word_before(game, x->method_table);
+    const Ptr<Object_08988F44_answer> answer = x->method_table;
     low_word_before(game, answer);
     return call_address(game, answer->f114, {x}).v0;
 }
@@ -118,11 +118,11 @@ GT_FUNCTION(0x08989264u, mTextFace_copy_from, Void, (Game &game, Ptr<Object_0896
     GT_FRAME(0x10);
     mWidget_copy_from(game, pointer_cast<Object_08808D54>(self), source);
     if (source == 0) return;
-    assign_style(game, self + 0xF0, address_of(source->fF0));
-    const Ptr<Object_089CBF70> owned = self->f1E0;
+    assign_style(game, self + 0xF0, address_of(source->style));
+    const Ptr<Object_089CBF70> owned = self->name_string;
     if (owned == 0) gt_core_null_object_check(game);
-    const Ptr<Object_08989264_table> table = owned->f0;
-    const u32 other = source->f1E0;
+    const Ptr<Object_08989264_table> table = owned->method_table;
+    const u32 other = source->text;
     call_pointer(game, table->f18, {owned, other});
     const u32 flag = u8_at(game, source + 0x1E9);
     const u32 value = source->f1E4;
@@ -155,11 +155,11 @@ GT_FUNCTION(0x08989314u, mTextFace_update_text_timers, Void, (Game &game, Ptr<Ob
         const u32 reset = u8_at(game, self + 0x1E9u);
         if (reset != 0u) {
             put(game, self + 0x1ECu, 0u);
-            self->f1F0 = 0.0f;
+            self->timer = 0.0f;
         }
     }
     const float elapsed = float_at(game, self + 0x1ECu);
-    const float duration = self->f1F0;
+    const float duration = self->timer;
     set_second_float_pair(game, pointer_cast<Object_08965BE0>(self), elapsed, duration);
 }
 
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08989414u, get_text_key, Word, (Game &game, Ptr<Object_08989414> s
 
 GT_FUNCTION(0x0898944Cu, get_name_string, Void, (Game &game, u32 self, Ptr<Object_08969B48> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089CBF70> name = object->f1E0;
+    const Ptr<Object_089CBF70> name = object->name_string;
     if (name == 0u) gt_core_null_object_check(game);
     make_string_locked(game, self, name);
 }
@@ -305,11 +305,11 @@ GT_FUNCTION(0x0898AA7Cu, func_0898AA7C, Void, (Game &game)) {
 GT_FUNCTION(0x0898AACCu, clear_name_tree, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = func_08BF0630(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 

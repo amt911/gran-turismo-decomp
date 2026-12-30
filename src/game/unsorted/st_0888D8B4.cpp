@@ -32,7 +32,7 @@ GT_FUNCTION(0x0888D8B4u, Class_08CC1B78_dispatch_flagged_idle_entries, Void, (Ga
     GT_FRAME(0x30u);
     for (u32 index = 0u; index != count; ++index) {
         const u32 key = keys[index];
-        const Ptr<Object_0888D8B4_entry> entry = get_slot_subobject(game, self->f4, key);
+        const Ptr<Object_0888D8B4_entry> entry = get_slot_subobject(game, self->entry_list, key);
         const Ptr<u32> flags = func_0889417C(game, self->fC);
         const u32 busy = entry->f26;
         if (busy != 0u) {
@@ -40,10 +40,10 @@ GT_FUNCTION(0x0888D8B4u, Class_08CC1B78_dispatch_flagged_idle_entries, Void, (Ga
         }
         const u32 wanted = *flags & 2u;
         if (wanted == 0u) continue;
-        const u32 found = is_mask_bit_set_2(game, self->f4, key);
+        const u32 found = is_mask_bit_set_2(game, self->entry_list, key);
         if (found == 0u) continue;
         put16(game, frame.at(0u), key);
-        put8(game, self->f4->f5E8.f28.f8, 0u);
+        put8(game, self->entry_list->f5E8.channel.head, 0u);
         call_virtual(game, self, 0x70u, {self, second, frame.at(0u), 1u, 0u, 0u});
     }
 }

@@ -32,12 +32,12 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08BF4020u, func_08BF4020, Word, (Game &game, Ptr<Object_08BF3AF8> self)) {
-    self->f0 = methods_08CCE540;
-    return func_08A982D4(game, address_of(self->f0));
+    self->method_table = methods_08CCE540;
+    return func_08A982D4(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08BF4030u, Class_08CCE4F8_destroy_and_free, Void, (Game &game, Ptr<Object_08BF3AF8> self)) {
-    self->f0 = methods_08CCE540;
+    self->method_table = methods_08CCE540;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08BF4078u, mSound_object_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BF4080u, mSound_get_class, Word, (Game &game, Ptr<mSound> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->class_id;
     if (value == 0u) return mSound_the_class(game);
     return value;
 }
@@ -146,12 +146,12 @@ GT_FUNCTION(0x08BF453Cu, Class_08CCE698_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08BF4644u, Class_08CCE6E0_destroy, Word, (Game &game, Ptr<Object_089A0774> self)) {
-    self->f0 = pointer_cast<Object_089A0774_0>(methods_08CCE6E0);
+    self->method_table = pointer_cast<Object_089A0774_0>(methods_08CCE6E0);
     return func_089D6684(game, pointer_cast<u32>(self));
 }
 
 GT_FUNCTION(0x08BF4654u, Class_08CCE6E0_destroy_and_free, Void, (Game &game, Ptr<Object_089A0774> self)) {
-    self->f0 = pointer_cast<Object_089A0774_0>(methods_08CCE6E0);
+    self->method_table = pointer_cast<Object_089A0774_0>(methods_08CCE6E0);
     {
         GT_FRAME(0x10u);
         func_089D6684(game, pointer_cast<u32>(self));
@@ -316,10 +316,10 @@ GT_FUNCTION(0x08BF50E4u, Class_08CCE730_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08BF5534u, Class_08CCE700_destroy, Void, (Game &game, Ptr<Object_08BE9A88> self)) {
-    const u32 text = self->f4;
+    const u32 text = self->text;
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
-    self->f0 = methods_08CCD990;
+    self->method_table = methods_08CCD990;
     if (rep == &g_08D74FD0) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
@@ -330,9 +330,9 @@ GT_FUNCTION(0x08BF5598u, Class_08CCE700_destroy_and_free, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08BE9A88> self = value;
-        const u32 characters = self->f4;
+        const u32 characters = self->text;
         const u32 header = characters - 0xCu;
-        self->f0 = methods_08CCD990;
+        self->method_table = methods_08CCD990;
         if (header != &g_08D74FD0) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);
@@ -495,11 +495,11 @@ GT_FUNCTION(0x08BF5AB8u, func_08BF5AB8, Word, (Game &game, u32 part, Ptr<Object_
 // free_list_nodes(head): frees (free_memory(node, 12, 4)) each node {next, ...} of the circular list that starts at head[0], up to the head.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a non-empty list (the free loop).
 GT_FUNCTION(0x08BF5ADCu, free_list_nodes, Void, (Game &game, Ptr<Object_08BF5ADC> head)) {
-    Ptr<Object_08BF5ADC> node = head->f0;
+    Ptr<Object_08BF5ADC> node = head->next;
     if (node == head) return;
     GT_FRAME(0x10u);
     for (;;) {
-        const Ptr<Object_08BF5ADC> next = node->f0;
+        const Ptr<Object_08BF5ADC> next = node->next;
         free_memory(game, node);
         node = next;
         if (head == next) break;
@@ -565,12 +565,12 @@ GT_FUNCTION(0x08BF5C88u, func_08BF5C88, DoubleWord, (Game &game, Ptr<Object_08BF
 }
 
 GT_FUNCTION(0x08BF5CD0u, func_08BF5CD0, Word, (Game &game, Ptr<Object_08BF5C1C> self)) {
-    self->f0 = methods_08CCE7D8;
+    self->method_table = methods_08CCE7D8;
     return methods_08CCE7D8;
 }
 
 GT_FUNCTION(0x08BF5CE0u, func_08BF5CE0, Void, (Game &game, Ptr<Object_08BF5C1C> self)) {
-    self->f0 = methods_08CCE7D8;
+    self->method_table = methods_08CCE7D8;
     operator_delete(game, self);
 }
 

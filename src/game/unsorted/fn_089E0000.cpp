@@ -47,8 +47,8 @@ GT_FUNCTION(0x089E008Cu, mImageFace_set_tex_func_name, Void, (Game &game, Ptr<mI
     GT_LOCAL(Object_08B20920, local_0, 0u);
     (void)set_entries_and_count_2(game, &local_0, data_08C8D41C);
     const u32 found = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), p->f0, 0u);
-    const u32 value = (self->f1B0 & ~0x200u) | ((found & 1u) << 9);
-    self->f1B0 = value;
+    const u32 value = (self->flags & ~0x200u) | ((found & 1u) << 9);
+    self->flags = value;
 }
 
 // update_boxes_match_flag(this) -> the flags +0x1B0 with bit 6 set when the two boxes agree (each pair within
@@ -60,8 +60,8 @@ GT_FUNCTION(0x089E00E4u, update_boxes_match_flag, Word, (Game &game, Ptr<mImageF
         return epsilon <= d;
     };
     const bool agree = !apart(488u, 512u) && !apart(492u, 500u) && !apart(496u, 504u) && !apart(508u, 516u);
-    const u32 flags = (self->f1B0 & ~0x40u) | (agree ? 0x40u : 0u);
-    self->f1B0 = flags;
+    const u32 flags = (self->flags & ~0x40u) | (agree ? 0x40u : 0u);
+    self->flags = flags;
     return flags;
 }
 
@@ -78,8 +78,8 @@ GT_FUNCTION(0x089E027Cu, func_089E027C, Word, (Game &game, Ptr<mImageFace> first
     (void)first;
     (void)second;
     (void)third;
-    first->f209 = third;
-    first->f208 = second;
+    first->row_count = third;
+    first->column_count = second;
     return update_cell_texture_coords(game, first);
 }
 
@@ -88,20 +88,20 @@ GT_FUNCTION(0x089E0288u, mImageFace_set_owner_value_and_mark_dirty, Word, (Game 
     {
         GT_FRAME(0x10u);
         (void)mWidget_set_owner_value_and_mark_dirty(game, pointer_cast<Object_08808D54>(self), a1);
-        call_pointer(game, self->f0->f230, {self, 1u});
+        call_pointer(game, self->method_table->f230, {self, 1u});
     }
     return update_boxes_match_flag(game, self);
 }
 
 // Base step, then forwards the three option bits of +0x1B0 when the name at +0x1A4 is not empty.
 GT_FUNCTION(0x089E0478u, mImageFace_cache_named_image, Word, (Game &game, Ptr<mImageFace> self)) {
-    const Ptr<u32> name = address_of(self->f1A4);
+    const Ptr<u32> name = address_of(self->image_path);
     u32 handle;
     u32 options;
     {
         GT_FRAME(0x10u);
         mNode_set_low_flags_to_one(game, pointer_cast<mNode>(self));
-        const u32 length = word(game, self->f1A4 - 0xCu);
+        const u32 length = word(game, self->image_path - 0xCu);
         if (length == 0u) return length;
         handle = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
         options = word(game, self + 0x1B0u);
@@ -116,11 +116,11 @@ GT_FUNCTION(0x089E04ECu, mImageFace_adjustSize, Word, (Game &game, Ptr<Object_08
 
 // Stores the two floats of `pair` into the 8-byte record at 0x1E0 + index * 8 of `self`, then calls update_boxes_match_flag on `self`.
 GT_FUNCTION(0x089E0550u, set_corner_coords, Void, (Game &game, Ptr<mImageFace> self, u32 index, Ptr<Object_089E0550_2> pair)) {
-    const float first = pair->f0;
+    const float first = pair->first_coordinate;
     const u32 offset = (index << 3) + 0x1E0u;
     const Ptr<Object_089E0550_record> record = self + offset;
     record->f8 = bits_of(first);
-    const float second = pair->f4;
+    const float second = pair->second_coordinate;
     record->fC = bits_of(second);
     update_boxes_match_flag(game, self);
 }
@@ -162,7 +162,7 @@ GT_FUNCTION(0x089E0B3Cu, draw_image_by_state, Void, (Game &game, Ptr<Object_089B
         detail(frame.at(0u), self);
         return;
     }
-    const u32 entry = value->f0->f108;
+    const u32 entry = value->method_table->f108;
     const u32 argument_value = func_08A06E94(game, pointer_cast<Object_08A06E94>(self), 0u);
     call_pointer(game, entry, {value, argument_value});
     const u32 flags = self->f1A0;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x089E0B3Cu, draw_image_by_state, Void, (Game &game, Ptr<Object_089B
         detail(0u, self);
         return;
     }
-    if ((self->f1B0 & 0x40u) == 0u) {
+    if ((self->flags & 0x40u) == 0u) {
         detail(0u, self);
         return;
     }
@@ -199,16 +199,16 @@ GT_FUNCTION(0x089E0E68u, mImageFace_draw_image_and_borders, Void, (Game &game, P
         GT_FRAME(0x10u);
         const Ptr<Object_089E02C4_2> first = self->f210;
         if (first == 0u) return;
-        if (call_pointer(game, first->f0->f28, {first}).v0 == 0u) return;
+        if (call_pointer(game, first->answer->f28, {first}).v0 == 0u) return;
         const Ptr<Object_089E02C4_2> second = self->f220;
         if (second != 0u) {
-            if (call_pointer(game, second->f0->f28, {second}).v0 != 0u)
+            if (call_pointer(game, second->answer->f28, {second}).v0 != 0u)
                 draw_textured_or_back_border(game, self, other, self->f220);
         }
         draw_image_by_state(game, self, other, self->f210);
         const Ptr<Object_089E02C4_2> third = self->f218;
         if (third == 0u) return;
-        if (call_pointer(game, third->f0->f28, {third}).v0 == 0u) return;
+        if (call_pointer(game, third->answer->f28, {third}).v0 == 0u) return;
     }
     draw_border_or_textured_quad(game, self, other, self->f218);
 }
@@ -293,10 +293,10 @@ GT_FUNCTION(0x089E11A4u, set_first_corner_pair_coords, Void, (Game &game, u32, u
     const Ptr<Object_089E11A4_table> table = object->f0;
     const float value = call_pointer(game, table->f54, {object}).f0;
     const Ptr<mImageFace> target = local_0;
-    local_C.f0 = 1.0f;
-    local_C.f4 = value;
-    bits(local_4.f0) = 0u;
-    local_4.f4 = value;
+    local_C.first_coordinate = 1.0f;
+    local_C.second_coordinate = value;
+    bits(local_4.first_coordinate) = 0u;
+    local_4.second_coordinate = value;
     if (target == 0u) gt_core_null_object_check(game);
     set_corner_coords(game, target, 0u, &local_4);
     const Ptr<mImageFace> again = local_0;
@@ -391,7 +391,7 @@ GT_FUNCTION(0x089E1C90u, mImageFace_reload_images, Word, (Game &game, Ptr<Object
     if (self + 0x20Cu != address_of(first)) gt_core_holder_reset(game, self + 0x20Cu, first);
     if (self + 0x214u != address_of(second)) gt_core_holder_reset(game, self + 0x214u, second);
     if (self + 0x21Cu != address_of(third)) gt_core_holder_reset(game, self + 0x21Cu, third);
-    self->f224 = 1u;
+    self->texture_update_pending = 1u;
     gt_libc_page_heap_heap_unlock(game, lock);
     gt_core_holder_destroy(game, &third);
     gt_core_holder_destroy(game, &second);
@@ -406,14 +406,14 @@ GT_FUNCTION(0x089E1F4Cu, mImageFace_copy_from, Void, (Game &game, Ptr<Object_089
     (void)mColorFace_copy_from(game, self, source);
     if (source == 0u) return;
     for (const u32 at : {420u, 424u, 428u}) (void)String_assign(game, self + at, source + at);
-    u32 flags = self->f1B0;
+    u32 flags = self->image_flags;
     for (const unsigned bit : {1u, 2u, 3u, 4u, 5u, 7u, 8u, 9u}) {
-        flags = (flags & ~(1u << bit)) | (((source->fF0.fC0 >> bit) & 1u) << bit);
-        self->f1B0 = flags;
+        flags = (flags & ~(1u << bit)) | (((source->style.fC0 >> bit) & 1u) << bit);
+        self->image_flags = flags;
     }
     if (self + 448u != source + 448u) {
         (void)Vector4_assign(game, self + 448u, source + 448u);
-        self->f1D0 = source->fF0.fE0;
+        self->f1D0 = source->style.fE0;
     }
     for (u32 at = 480u; at <= 516u; at += 4u) put(game, self + at, word(game, source + at));
     for (u32 at = 520u; at <= 523u; ++at) put8(game, self + at, u8_at(game, source + at));
@@ -427,30 +427,30 @@ GT_FUNCTION(0x089E20D0u, mImageFace_construct_2, Void, (Game &game, Ptr<mImageFa
     constexpr u32 kNullValue = &g_08CF6ED8;
     GT_FRAME(0x10u);
     (void)mColorFace_construct_2(game, pointer_cast<Object_089E1F4C>(self));
-    const u32 flags = self->f1B0;
-    self->f0 = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
-    self->f38 = methods_08CBC71C;
-    self->f1AC = kEmptyString;
-    self->f1B0 = ((flags & ~0x38u) | 70u) & ~0x380u;
-    self->f1A4 = kEmptyString;
-    self->f1A8 = kEmptyString;
+    const u32 flags = self->flags;
+    self->method_table = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
+    self->secondary_method_table = methods_08CBC71C;
+    self->shadow_path = kEmptyString;
+    self->flags = ((flags & ~0x38u) | 70u) & ~0x380u;
+    self->image_path = kEmptyString;
+    self->emission_path = kEmptyString;
     self->tex_env_color = 0u;
     self->f1D0 = 0xFFFFFFFFu;
     self->f1CC = 1.0f;
     for (const u32 at : {452u, 456u, 480u, 484u}) put(game, self + at, 0u);
-    self->f209 = 1u;
-    self->f208 = 1u;
-    self->f20A = 0u;
-    self->f20B = 0u;
+    self->row_count = 1u;
+    self->column_count = 1u;
+    self->current_column = 0u;
+    self->current_row = 0u;
     for (u32 at = 524u; at <= 544u; at += 4u) (void)func_089E4C14(game, self + at, kNullValue);
-    self->f204 = 1.0f;
+    self->texture_bottom_2 = 1.0f;
     self->f224 = 1u;
     for (const u32 at : {552u, 488u, 492u}) put(game, self + at, 0u);
-    self->f1F0 = 1.0f;
-    self->f1F4 = 0.0f;
+    self->texture_right_1 = 1.0f;
+    self->texture_top_1 = 0.0f;
     self->f1F8 = 1.0f;
-    self->f1FC = 1.0f;
-    self->f200 = 0.0f;
+    self->texture_bottom_1 = 1.0f;
+    self->texture_left_2 = 0.0f;
 }
 
 GT_FUNCTION(0x089E2350u, mImageFace_new_object, Void, (Game &game, u32 out)) {
@@ -564,11 +564,11 @@ GT_FUNCTION(0x089E2ED4u, func_089E2ED4, Void, (Game &game)) {
 GT_FUNCTION(0x089E2F24u, clear_static_names_tree, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = func_08C0919C(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 

@@ -102,7 +102,7 @@ GT_FUNCTION(0x0894D6D0u, load_entry_from_source, Void, (Game &game, Ptr<World> s
     }
     const Ptr<Object_0894CFD8_result> reset = get_entry_member_1f50(game, self, key);
     for (u32 index = 0u; index != 2u; ++index) reset->f0[index] = 0u;
-    for (u32 index = 0u; index != 3u; ++index) reset->f14.f0[index] = 0u;
+    for (u32 index = 0u; index != 3u; ++index) reset->velocity.f0[index] = 0u;
     reset->f8 = 1.0f;
     reset->fC = 0u;
     reset->f10 = 0u;
@@ -271,18 +271,18 @@ GT_FUNCTION(0x08A7F5FCu, make_unique_name, Void, (Game &game, Ptr<u32> self, Ptr
                 }
             }
             construct_substring(game, &prefix, &name, 0u, static_cast<u32>(cut + 1));
-            String_assign(game, &name.f0, &prefix.f0);
+            String_assign(game, &name.f0, &prefix.string_data);
             GT_LOCAL(Object_08A69654, copy, 8u);
             GT_LOCAL(Object_08B88F44, built, 4u);
             GT_LOCAL(u8, buffer, 0x18u);
             for (u32 counter = 0u;; ++counter) {
                 set_interned_name(game, &copy, address_of(name));
                 assign_reference_2(game, self, pointer_cast<Object_08A6A23C_1>(&copy));
-                Symbol_release(game, &copy.f0);
+                Symbol_release(game, &copy.name);
                 find_value_through_cache(game, table, address_of(object), address_of(*self));
                 if (object == 0u) break;
                 gt_libc_snprintf(game, address_of(buffer), 0x20u, text_08CB14A4, counter);
-                String_copy(game, &built, &prefix.f0);
+                String_copy(game, &built, &prefix.string_data);
                 const u32 length = gt_libc_strlen(game, address_of(buffer));
                 String_append_text(game, pointer_cast<Object_08BEED1C>(&built), &buffer, length);
                 String_assign(game, &name.f0, pointer_cast<u32>(&built));
@@ -307,17 +307,17 @@ GT_FUNCTION(0x08A7F5FCu, make_unique_name, Void, (Game &game, Ptr<u32> self, Ptr
 GT_FUNCTION(0x08C30F28u, fill_insert_strings, Void, (Game &game, Ptr<Object_08C30F28> vector, Ptr<u32> position, u32 count, Ptr<u32> value)) {
     GT_FRAME(0x40u);
     if (count == 0u) return;
-    if (static_cast<u32>(signed_of(vector->f8 - vector->f4) >> 2) >= count) {
+    if (static_cast<u32>(signed_of(vector->capacity - vector->end) >> 2) >= count) {
         GT_LOCAL(Object_08B88F44, copy, 8u);
         String_copy(game, &copy, value);
-        const Ptr<u32> end = vector->f4;
+        const Ptr<u32> end = vector->end;
         u32 after = static_cast<u32>(signed_of(end - position) >> 2);
         if (count < after) {
             copy_construct_strings(game, end - count * 4u, end, end);
-            const Ptr<u32> new_end = vector->f4 + count * 4u;
+            const Ptr<u32> new_end = vector->end + count * 4u;
             u32 source = end - count * 4u;
             after = static_cast<u32>(signed_of(source - position) >> 2);
-            vector->f4 = new_end;
+            vector->end = new_end;
             if (signed_of(after) > 0) {
                 u32 target = end - 4u;
                 for (u32 moved = 1u;; ++moved) {
@@ -330,33 +330,33 @@ GT_FUNCTION(0x08C30F28u, fill_insert_strings, Void, (Game &game, Ptr<Object_08C3
             assign_string_to_range(game, position, position + count * 4u, pointer_cast<u32>(&copy));
         } else {
             fill_construct_strings(game, end, count - after, pointer_cast<u32>(&copy));
-            const Ptr<u32> moved_end = vector->f4 + (count - after) * 4u;
-            vector->f4 = moved_end;
+            const Ptr<u32> moved_end = vector->end + (count - after) * 4u;
+            vector->end = moved_end;
             uninitialized_copy_strings(game, position, end, moved_end);
-            vector->f4 = vector->f4 + after * 4u;
+            vector->end = vector->end + after * 4u;
             assign_string_to_range(game, position, end, pointer_cast<u32>(&copy));
         }
           // the empty-rep compare
         release_string(game, address_of(copy), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
         return;
     }
-    const u32 size = static_cast<u32>(signed_of(vector->f4 - vector->f0) >> 2);
+    const u32 size = static_cast<u32>(signed_of(vector->end - vector->begin) >> 2);
     if (0x3FFFFFFFu - size < count) throw_length_error(game, text_08CB2F1C);
     const u32 bigger = size < count ? count : size;
     const u32 grown = size + bigger;
     const u32 bytes = grown < size ? 0xFFFFFFFCu : grown << 2;
     const Ptr<Object_08AA6178_1> block = allocate_memory(game, bytes, 4u);
-    const u32 middle = copy_string_range(game, vector->f0, position, block);
+    const u32 middle = copy_string_range(game, vector->begin, position, block);
     construct_string_copies(game, middle, count, value);
-    const Ptr<u32> finish = copy_string_range(game, position, vector->f4, middle + count * 4u);
-    release_string_range_2(game, address_of(vector->f0->f0), vector->f4);
-    const Ptr<Object_08AA6178_1> begin = vector->f0;
+    const Ptr<u32> finish = copy_string_range(game, position, vector->end, middle + count * 4u);
+    release_string_range_2(game, address_of(vector->begin->f0), vector->end);
+    const Ptr<Object_08AA6178_1> begin = vector->begin;
     if (begin != 0u) {
         free_memory(game, begin);
     }
-    vector->f8 = block + bytes;
-    vector->f4 = finish;
-    vector->f0 = block;
+    vector->capacity = block + bytes;
+    vector->end = finish;
+    vector->begin = block;
 }
 
 } // namespace gt::game

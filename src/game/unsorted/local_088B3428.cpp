@@ -134,8 +134,8 @@ GT_FUNCTION(0x088B3428u, Class_08CC30D0_construct, Word, (Game &game, Ptr<Object
     constexpr u32 kPool = &g_08D75F5C;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
-    self->f0 = pointer_cast<Object_08898570_vtable>(methods_08CC30D0);
-    self->f4 = 0u;
+    self->method_table = pointer_cast<Object_08898570_vtable>(methods_08CC30D0);
+    self->member = 0u;
     pool_construct_once(game);
     u32 payload = 0u;
     Ptr<Object_088B3428_rover> rover = word(game, kPool + 0x14u);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x088B3428u, Class_08CC30D0_construct, Word, (Game &game, Ptr<Object
     if (payload != 0u) pool_free_block(game, payload - 8u, word(game, kPool + 0x14u));
     const Ptr<Object_088B16E0> object = static_cast<u32>(operator_new(game, 0x338u));
     const u32 result = construct_embedded_pool_object(game, object, x, y);
-    self->f4 = object;
+    self->member = object;
     return result;
 }
 
@@ -206,12 +206,12 @@ GT_FUNCTION(0x088B3428u, Class_08CC30D0_construct, Word, (Game &game, Ptr<Object
 // (kinds 0 and 2), func_08946C58 / evaluate_curve_at the curves of each record and sqrt_or_zero is a power-like function. Returns the score times 0.8.
 GT_FUNCTION(0x08948D04u, compute_performance_score, Float, (Game &game, Ptr<CarRecord> self, Ptr<Object_08948D04_1> params)) {
     GT_FRAME(0x50u);
-    const float base_time = params->f0;
+    const float base_time = params->base_time;
     func_08949A08(game, self);
-    const float time_term = get_value_by_type(game, address_of(self->f270));
-    const float raised_1400 = hot::psp_mul(self->f1400 - float_of(0x3ECCCCCDu), float_of(0x3ECCCCCDu)) + float_of(0x3ECCCCCDu);
-    const float average_1404 = hot::psp_mul(self->f1404[0u] + self->f1404[1u], 0.5f);
-    const float below_limit = static_cast<float>(self->f13E0 - 0x41A);
+    const float time_term = get_value_by_type(game, address_of(self->vehicle_state));
+    const float raised_1400 = hot::psp_mul(self->drag_factor - float_of(0x3ECCCCCDu), float_of(0x3ECCCCCDu)) + float_of(0x3ECCCCCDu);
+    const float average_1404 = hot::psp_mul(self->axle_drag[0u] + self->axle_drag[1u], 0.5f);
+    const float below_limit = static_cast<float>(self->limit_value - 0x41A);
     const float average_1350 = hot::psp_mul(self->f1350[0u] + self->f1350[1u], 0.5f);
     const bool negative = below_limit < 0.0f;
     const float total_time = base_time + time_term;
@@ -222,20 +222,20 @@ GT_FUNCTION(0x08948D04u, compute_performance_score, Float, (Game &game, Ptr<CarR
         if (boost < 1.0f) boost = 1.0f;
         weight = hot::psp_mul(weight, boost);
     }
-    if (self->f140F == 7u) {
-        const float ratio_factor = self->f141C / self->f13CC + 1.0f;
+    if (self->aid_mode == 7u) {
+        const float ratio_factor = self->ride_force / self->weight + 1.0f;
         weight = hot::psp_mul(weight, ratio_factor);
     }
     const Ptr<Object_08948D04_record_a> record_a = get_slot_by_row_and_column(game, self, 0u, 0u);
     const Ptr<Object_08948D04_record_b> record_b = get_slot_by_row_and_column(game, self, 2u, 0u);
     const float added_scale = float_of(0x451C4002u);
-    const float first_sum = self->f13D0[0u] + hot::psp_mul(self->f1404[0u], added_scale);
-    const float second_sum = self->f13D0[1u] + hot::psp_mul(self->f1404[1u], added_scale);
+    const float first_sum = self->axle_track[0u] + hot::psp_mul(self->axle_drag[0u], added_scale);
+    const float second_sum = self->axle_track[1u] + hot::psp_mul(self->axle_drag[1u], added_scale);
     const float first_factor = record_a->f8;
     const float second_factor = record_b->f8;
-    const float first_load = hot::psp_mul(first_sum, 0.5f) + self->f360[0u].f44;
-    const float mixed = hot::psp_mul(first_factor, self->f20[1u]) + hot::psp_mul(second_factor, self->f20[0u]);
-    const float second_load = hot::psp_mul(second_sum, 0.5f) + self->f360[1u].f44;
+    const float first_load = hot::psp_mul(first_sum, 0.5f) + self->axles[0u].maximum;
+    const float mixed = hot::psp_mul(first_factor, self->axle_shares[1u]) + hot::psp_mul(second_factor, self->axle_shares[0u]);
+    const float second_load = hot::psp_mul(second_sum, 0.5f) + self->axles[1u].maximum;
     const float first_scaled = hot::psp_mul(first_factor, self->f1350[0u]);
     const float second_scaled = hot::psp_mul(second_factor, self->f1350[1u]);
     const float scaled_mixed = hot::psp_mul(mixed, float_of(0x3F308D3Du));
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08948D04u, compute_performance_score, Float, (Game &game, Ptr<CarR
     const float second_curve = own_call_float(game, 0x089467ACu, {record_b + 0x224u}, second_curve_input);
     const float second_gain = hot::psp_mul(second_scaled, second_curve);
     const float first_gain = hot::psp_mul(first_scaled, first_curve);
-    const u32 mode = self->f270.f0;
+    const u32 mode = self->vehicle_state.drivetrain_type;
     const float second_product = hot::psp_mul(second_load, second_gain);
     const float first_product = hot::psp_mul(first_load, first_gain);
     const float second_capacity = second_product + second_product;
@@ -279,7 +279,7 @@ GT_FUNCTION(0x08948D04u, compute_performance_score, Float, (Game &game, Ptr<CarR
     const float second_power = own_call_float(game, 0x08B49D7Cu, {}, hot::psp_mul(first_power, float_of(0x3F8D1EB7u)));
     const float third_power = own_call_float(game, 0x08B49D7Cu, {}, second_power);
     const float power_excess = third_power - 1.0f;
-    const float value_68 = self->f68;
+    const float value_68 = self->mass;
     const float param_4 = params->f4;
     const float scaled_excess = hot::psp_mul(power_excess, float_of(0x41E80000u));
     const float mixed_excess = scaled_mixed - 1.0f;
@@ -353,7 +353,7 @@ GT_FUNCTION(0x089861BCu, parse_numbered_quoted_text, Void, (Game &game, Ptr<Obje
     }
     // A non-digit follows: the digits become the number this[3].
     const u32 number = func_08B77BFC(game, holder);
-    self->fC = number;
+    self->line_number = number;
     const Ptr<Object_089861BC_digits_rep> digits_rep = holder - 0xCu;
     if (digits_rep != kEmptyStringRep) {
         if (static_cast<s32>(exchange_and_add(game, address_of(digits_rep->f8), 0xFFFFFFFFu)) <= 0) {
@@ -423,7 +423,7 @@ GT_FUNCTION(0x089861BCu, parse_numbered_quoted_text, Void, (Game &game, Ptr<Obje
                 String_free_block(game, constant_rep);
             }
         }
-        if (result == 0u) String_assign(game, &holder, address_of(self->f4));
+        if (result == 0u) String_assign(game, &holder, address_of(self->directory));
         String_assign(game, self + 8u, &holder);
         result = 1u;
     }

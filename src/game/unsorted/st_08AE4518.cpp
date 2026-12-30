@@ -21,7 +21,7 @@ GT_FUNCTION(0x08AE4518u, send_type_4_message, Void, (Game &game, Ptr<Object_08AE
     const u32 message = frame.at(0u);
     put(game, message, 0x4u);
     put(game, message + 0x4u, value1);
-    const Ptr<s16> target = object->f24;
+    const Ptr<s16> target = object->id_pointer;
     put(game, message + 0x8u, static_cast<u32>(*target));
     put(game, message + 0xCu, value2);
     put(game, message + 0x10u, value3);
@@ -29,7 +29,7 @@ GT_FUNCTION(0x08AE4518u, send_type_4_message, Void, (Game &game, Ptr<Object_08AE
     put(game, message + 0x18u, value5);
     put(game, message + 0x1Cu, value6);
     put(game, message + 0x20u, value7);
-    dispatch_record_message(game, static_cast<u32>(object->f1A), message);
+    dispatch_record_message(game, static_cast<u32>(object->message_id), message);
 }
 
 // When `flag` is zero, forwards to 0x08AE4814 with the arguments after `flag` and the stack words moved up by one place;
@@ -52,20 +52,20 @@ GT_FUNCTION(0x08AE493Cu, send_parameter_message_if_unflagged, Void, (Game &game,
 // Calls the object's +0x34 handler and sends {0xD, a1, 1, answer} to 0x08AE85E8 with the signed half at object+0x1A.
 GT_FUNCTION(0x08AE5B50u, send_command_13_mode_1, Void, (Game &game, Ptr<Object_08AE3678> object, u32 index)) {
     GT_FRAME(0x50u);
-    const u32 answer = call_pointer(game, object->f34, {object}).v0;
+    const u32 answer = call_pointer(game, object->handler, {object}).v0;
     const u32 block = frame.at(0u);
     put(game, block, 0xDu);
     put(game, block + 0x4u, index);
     put(game, block + 0x8u, 1u);
     put(game, block + 0xCu, answer);
-    dispatch_record_message(game, static_cast<u32>(object->f1A), block);
+    dispatch_record_message(game, static_cast<u32>(object->message_id), block);
 }
 
 // Calls the object's +0x34 handler twice; returns the second answer.
 GT_FUNCTION(0x08AE5BA8u, call_handler_twice, Void, (Game &game, Ptr<Object_08AE3678> object, u32 operand)) {
     GT_FRAME(0x10u);
-    call_pointer(game, object->f34, {object, operand});
-    call_pointer(game, object->f34, {object});
+    call_pointer(game, object->handler, {object, operand});
+    call_pointer(game, object->handler, {object});
 }
 
 // Looks up record a0 (160-byte records, table pointer at 0x08D40978+0x24, count at +0x28) whose +0xC has bit 0 set;

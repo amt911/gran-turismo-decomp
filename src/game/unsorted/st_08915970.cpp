@@ -31,14 +31,14 @@ using namespace st_08915970;
 GT_FUNCTION(0x089167B4u, rebuild_oriented_quads, Void, (Game &game, Ptr<Object_089164E8> self)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    build_oriented_quads(game, self, address_of(self->f60), self->f18);
-    const float value = self->f18;
+    build_oriented_quads(game, self, address_of(self->f60), self->previous_value);
+    const float value = self->previous_value;
     self->fA0 = value;
 }
 
 // Returns 0.0f; when the holder's object (word at self + 4) is set, tail-calls its virtual at vtable + 0x48 with the object.
 GT_FUNCTION(0x0891768Cu, Class_08CC58A8_get_inner_float_or_zero, Float, (Game &game, Ptr<Object_0886CBE8_1> self)) {
-    const Ptr<Object_089175C0_inner> object = bits(self->f4);
+    const Ptr<Object_089175C0_inner> object = bits(self->m01);
     if (object == 0u) return 0.0f;
     float_before(game, 0.0f);
     return call_slot(game, object, 0x48u, {object}).f0;
@@ -55,13 +55,13 @@ GT_FUNCTION(0x089176ECu, Class_08CC58A8_get_inner_vector_or_zero, Word, (Game &g
         const float first = float_at(game, frame.at(4u));
         const float second = float_at(game, frame.at(8u));
         const float third = float_at(game, frame.at(0u));
-        destination->f4 = first;
-        destination->f0 = third;
-        destination->f8 = second;
+        destination->m01 = first;
+        destination->m00 = third;
+        destination->m02 = second;
     } else {
-        destination->f0 = 0.0f;
-        destination->f4 = 0.0f;
-        destination->f8 = 0.0f;
+        destination->m00 = 0.0f;
+        destination->m01 = 0.0f;
+        destination->m02 = 0.0f;
     }
     return destination;
 }
@@ -80,40 +80,40 @@ GT_FUNCTION(0x089185DCu, Class_08CC58E0_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        object->f0 = pointer_cast<Object_0888E77C_2_0>(methods_08CC58E0);
-        const Ptr<Object_0891FC34_3> sub = object->f8[0u];
+        object->method_table = pointer_cast<Object_0888E77C_2_0>(methods_08CC58E0);
+        const Ptr<Object_0891FC34_3> sub = object->element_refs[0u];
         if (sub != 0u) {
-            sub->f2174.f0 = methods_08CC5950;
+            sub->secondary_records.f0 = methods_08CC5950;
             sub->f216C = methods_08CC2760;
-            sub->f2160.f4 = methods_08CC5978;
-            sub->f2160.f0 = methods_08CBF428;
-            sub->f2010.f0 = methods_08CC5990;
-            func_08925AE4(game, address_of(sub->f2010));
-            Class_08CC6078_destroy(game, address_of(sub->f1FD4));
+            sub->records.f4 = methods_08CC5978;
+            sub->records.f0 = methods_08CBF428;
+            sub->alternate_record.method_table = methods_08CC5990;
+            func_08925AE4(game, address_of(sub->alternate_record));
+            Class_08CC6078_destroy(game, address_of(sub->state_record));
             Class_08CC5D70_destroy(game, address_of(sub->f1D30));
-            Class_08CC5C48_destroy(game, address_of(sub->f1B20));
-            sub->f1920.f0 = methods_08CC5B40;
-            func_08925FF8(game, address_of(sub->f1920.f0));
+            Class_08CC5C48_destroy(game, address_of(sub->state_machine));
+            sub->f1920.method_table = methods_08CC5B40;
+            func_08925FF8(game, address_of(sub->f1920.method_table));
             sub->f1720 = methods_08CC6020;
             func_08925FF8(game, address_of(sub->f1720));
             sub->f1520 = methods_08CC59D0;
             func_08925FF8(game, address_of(sub->f1520));
             sub->f1320 = methods_08CC5A28;
             func_08925FF8(game, address_of(sub->f1320));
-            Class_08CC5AE8_destroy(game, address_of(sub->fF00));
-            sub->fD00.f0 = methods_08CC5D18;
-            func_08925FF8(game, address_of(sub->fD00.f0));
+            Class_08CC5AE8_destroy(game, address_of(sub->second_tables));
+            sub->fD00.method_table = methods_08CC5D18;
+            func_08925FF8(game, address_of(sub->fD00.method_table));
             Class_08CC5BF0_destroy(game, address_of(sub->fB00));
             Class_08CC5B98_destroy(game, address_of(sub->f900));
-            Class_08CC5AE8_destroy(game, address_of(sub->f4E0));
+            Class_08CC5AE8_destroy(game, address_of(sub->first_tables));
             Class_08CC5CC0_destroy(game, address_of(sub->f290));
             Class_08CC5DC8_destroy(game, sub);
             operator_delete(game, sub);
-            object->f8[0u] = 0u;
+            object->element_refs[0u] = 0u;
         }
-        object->f1C.f0 = pointer_cast<Object_08867DE8_2_0>(methods_08CC5A80);
-        object->f0 = pointer_cast<Object_0888E77C_2_0>(methods_08CC5A98);
-        object->f8[1u] = 0u;
+        object->name.f0 = pointer_cast<Object_08867DE8_2_0>(methods_08CC5A80);
+        object->method_table = pointer_cast<Object_0888E77C_2_0>(methods_08CC5A98);
+        object->element_refs[1u] = 0u;
     }
     operator_delete(game, object);
 }
@@ -123,40 +123,40 @@ GT_FUNCTION(0x089185DCu, Class_08CC58E0_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08918998u, Class_08CC58E0_destroy, Word, (Game &game, Ptr<Object_0888E77C_2> object)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    object->f0 = pointer_cast<Object_0888E77C_2_0>(methods_08CC58E0);
-    const Ptr<Object_0891FC34_3> sub = object->f8[0u];
+    object->method_table = pointer_cast<Object_0888E77C_2_0>(methods_08CC58E0);
+    const Ptr<Object_0891FC34_3> sub = object->element_refs[0u];
     if (sub != 0u) {
-        sub->f2174.f0 = methods_08CC5950;
+        sub->secondary_records.f0 = methods_08CC5950;
         sub->f216C = methods_08CC2760;
-        sub->f2160.f4 = methods_08CC5978;
-        sub->f2160.f0 = methods_08CBF428;
-        sub->f2010.f0 = methods_08CC5990;
-        func_08925AE4(game, address_of(sub->f2010));
-        Class_08CC6078_destroy(game, address_of(sub->f1FD4));
+        sub->records.f4 = methods_08CC5978;
+        sub->records.f0 = methods_08CBF428;
+        sub->alternate_record.method_table = methods_08CC5990;
+        func_08925AE4(game, address_of(sub->alternate_record));
+        Class_08CC6078_destroy(game, address_of(sub->state_record));
         Class_08CC5D70_destroy(game, address_of(sub->f1D30));
-        Class_08CC5C48_destroy(game, address_of(sub->f1B20));
-        sub->f1920.f0 = methods_08CC5B40;
-        func_08925FF8(game, address_of(sub->f1920.f0));
+        Class_08CC5C48_destroy(game, address_of(sub->state_machine));
+        sub->f1920.method_table = methods_08CC5B40;
+        func_08925FF8(game, address_of(sub->f1920.method_table));
         sub->f1720 = methods_08CC6020;
         func_08925FF8(game, address_of(sub->f1720));
         sub->f1520 = methods_08CC59D0;
         func_08925FF8(game, address_of(sub->f1520));
         sub->f1320 = methods_08CC5A28;
         func_08925FF8(game, address_of(sub->f1320));
-        Class_08CC5AE8_destroy(game, address_of(sub->fF00));
-        sub->fD00.f0 = methods_08CC5D18;
-        func_08925FF8(game, address_of(sub->fD00.f0));
+        Class_08CC5AE8_destroy(game, address_of(sub->second_tables));
+        sub->fD00.method_table = methods_08CC5D18;
+        func_08925FF8(game, address_of(sub->fD00.method_table));
         Class_08CC5BF0_destroy(game, address_of(sub->fB00));
         Class_08CC5B98_destroy(game, address_of(sub->f900));
-        Class_08CC5AE8_destroy(game, address_of(sub->f4E0));
+        Class_08CC5AE8_destroy(game, address_of(sub->first_tables));
         Class_08CC5CC0_destroy(game, address_of(sub->f290));
         Class_08CC5DC8_destroy(game, sub);
         operator_delete(game, sub);
-        object->f8[0u] = 0u;
+        object->element_refs[0u] = 0u;
     }
-    object->f0 = pointer_cast<Object_0888E77C_2_0>(methods_08CC5A98);
-    object->f1C.f0 = pointer_cast<Object_08867DE8_2_0>(methods_08CC5A80);
-    object->f8[1u] = 0u;
+    object->method_table = pointer_cast<Object_0888E77C_2_0>(methods_08CC5A98);
+    object->name.f0 = pointer_cast<Object_08867DE8_2_0>(methods_08CC5A80);
+    object->element_refs[1u] = 0u;
     return methods_08CC5A98;
 }
 
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08918B48u, Class_08CC5AE8_reset_counters_and_set_active, Word, (Ga
     call_virtual(game, self, 0x44u, {self});
     self->f3FC = 1u;
     self->f404 = 0u;
-    self->f40C = 0.0f;
+    self->elapsed_time = 0.0f;
     return 1u;
 }
 

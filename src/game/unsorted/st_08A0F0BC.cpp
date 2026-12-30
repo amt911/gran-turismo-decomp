@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A0F16Cu, mActor_flip, Word, (Game &game, Ptr<Object_089D83F4> se
     u32 tail_argument;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089D842C_table> table = self->f0;
+        const Ptr<Object_089D842C_table> table = self->method_table;
         const u32 method = table->f1A4;
         tail = table->f1A8;
         const u32 answer = call_pointer(game, method, {self}).v0 ^ 1u;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A12150u, mStream_holder_from, Void, (Game &game, Ptr<u32> out, u
 // (self): locks the mutex at self + 0x10, reads the word at +0x1C0 (in the second call's delay slot, so before it),
 // unlocks and returns it.
 GT_FUNCTION(0x08A135B8u, Class_08CD0418_get_locked_word, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
-    const Ptr<Object_08ACD404_1> mutex = address_of(self->f10);
+    const Ptr<Object_08ACD404_1> mutex = address_of(self->lock);
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, mutex);
     const u32 value = word(game, self + 0x1C0u);

@@ -48,9 +48,9 @@ GT_FUNCTION(0x08860FD8u, build_entry_car_without_partner, Word, (Game &game, Ptr
 GT_FUNCTION(0x08861C2Cu, withdraw_entry_and_copy_car, Void, (Game &game, Ptr<Object_0885E430> self, u32 index, Ptr<Object_0881AFA0_1> source)) {
     if (signed_of(index) < 0) return;
     GT_FRAME(0x10u);
-    const Ptr<Object_08861C2C_found> found = get_entry_vehicle(game, self->f0->f5AC, index);
+    const Ptr<Object_08861C2C_found> found = get_entry_vehicle(game, self->owner->session, index);
     if (found != 0u && source != 0u) CarParameter_deep_copy(game, source, address_of(found->f8));
-    const Ptr<Object_08865F04_2> table = self->f0->f5AC;
+    const Ptr<Object_08865F04_2> table = self->owner->session;
     frame.close();
     withdraw_entry_and_linked(game, table, index);
 }

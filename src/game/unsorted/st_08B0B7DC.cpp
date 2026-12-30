@@ -59,11 +59,11 @@ GT_FUNCTION(0x08B0DAB8u, run_list_virtual_passes, Word, (Game &game)) {
 // Destroys the object in field +0x90 of `self` (0x08B2E28C) and clears the field; v0 keeps the old pointer unless the callee changes it.
 GT_FUNCTION(0x08B103ECu, destroy_held_thread, Word, (Game &game, Ptr<Object_08B103EC> self)) {
     GT_FRAME(0x10u);
-    const Ptr<u32> object = self->f64.f2C.f0;
+    const Ptr<u32> object = self->f64.node.f0;
     Ptr<u32> result = object;
     if (object != 0u) {
         result = destroy_and_delete_thread(game, pointer_cast<Object_08B2E1AC>(object));
-        self->f64.f2C.f0 = 0u;
+        self->f64.node.f0 = 0u;
     }
     return result;
 }
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B1171Cu, init_or_destroy_recursive_lock_group, Void, (Game &game
     if (code != 0xFFFFu) return;
     {
         GT_FRAME(0x10u);
-        g_08D4745C->f0 = methods_08CD7D50;
+        g_08D4745C->method_table = methods_08CD7D50;
         func_08B1FD74(game, &g_08D4745C);
     }
     func_08B28BE0(game);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08B1171Cu, init_or_destroy_recursive_lock_group, Void, (Game &game
 GT_FUNCTION(0x08B11918u, destroy_base_object_and_members, Void, (Game &game, Ptr<Object_08B11830> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD7CA8;
+        self->method_table = methods_08CD7CA8;
         remove_from_global_list(game, pointer_cast<Object_08B10F7C>(self));
         func_08B28BE0(game);
         for (const u32 offset : {0x58u, 0x4Cu, 0x40u}) {

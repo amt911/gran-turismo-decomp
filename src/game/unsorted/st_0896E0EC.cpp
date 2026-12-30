@@ -127,7 +127,7 @@ using namespace st_0896E0EC;
 // Returns the handler's result, or 1.
 GT_FUNCTION(0x0896F5ACu, mWidget_send_event_if_enabled, Word, (Game &game, Ptr<mWidget> object, u32 first, u32 second)) {
     Frame frame(game, 0x50u);
-    if ((object->f60 & 4u) == 0u || (object->fE0 & 0x04000000u) == 0u) {
+    if ((object->event_flags & 4u) == 0u || (object->fE0 & 0x04000000u) == 0u) {
         return 1u;
     }
     return dispatch_event_r508(game.rt, game.ctx, frame, object, first, second, text_08CA2B20, 0x04000000u, 1u);

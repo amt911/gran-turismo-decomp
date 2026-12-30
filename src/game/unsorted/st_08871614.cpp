@@ -62,10 +62,10 @@ GT_FUNCTION(0x0887BB3Cu, build_missing_child_objects, Word, (Game &game, Ptr<Obj
         construct_screen_subobject_pair(game, made);
         const Ptr<Object_08891080_2> owner = word(game, self);
         put(game, self + 4u, made);
-        func_08898664(game, made, owner->f54);
+        func_08898664(game, made, owner->world);
         last = word(game, self + 4u);
         table = last->f0;
-        target = table->f14.f0;
+        target = table->replay_stream.head;
         low_word_before(game, table);
     }
     low_word_before(game, table);

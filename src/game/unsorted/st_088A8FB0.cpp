@@ -16,7 +16,7 @@ using namespace structured;
 
 // Asks the object at +0xC (a1 = the incoming a1, unchanged), or answers 0.0 without one.
 GT_FUNCTION(0x088A8FB0u, Class_08CC2CB8_get_third_car_float, Float, (Game &game, Ptr<Object_08899D84> self)) {
-    const Ptr<Car> object = self->fC;
+    const Ptr<Car> object = self->car;
     if (object == 0u) {
         return 0.0f;
     }
@@ -25,7 +25,7 @@ GT_FUNCTION(0x088A8FB0u, Class_08CC2CB8_get_third_car_float, Float, (Game &game,
 
 // Asks the object at +0xC (a1 = the incoming a1, unchanged), or answers 0.0 without one.
 GT_FUNCTION(0x088A93B0u, Class_08CC2CB8_get_fifth_car_float, Float, (Game &game, Ptr<Object_08899D84> self)) {
-    const Ptr<Car> object = self->fC;
+    const Ptr<Car> object = self->car;
     if (object == 0u) {
         return 0.0f;
     }
@@ -34,7 +34,7 @@ GT_FUNCTION(0x088A93B0u, Class_08CC2CB8_get_fifth_car_float, Float, (Game &game,
 
 // Asks the object at +0xC (a1 = the incoming a1, unchanged), or answers 0.0 without one.
 GT_FUNCTION(0x088A93D0u, Class_08CC2CB8_get_sixth_car_float, Float, (Game &game, Ptr<Object_08899D84> self)) {
-    const Ptr<Car> object = self->fC;
+    const Ptr<Car> object = self->car;
     if (object == 0u) {
         return 0.0f;
     }

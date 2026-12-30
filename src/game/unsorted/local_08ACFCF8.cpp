@@ -74,7 +74,7 @@ void destroy_container(Game &game, u32 container) {
 
 GT_FUNCTION(0x08ACFCF8u, Class_08CD6B38_destroy, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CD6B38;
+    self->method_table = methods_08CD6B38;
     delete_both_mutexes_2(game, self + 0x5F8u);
     delete_both_mutexes_2(game, self + 0x528u);
     Class_08CD77F0_destroy(game, self + 0x44Cu);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08ACFCF8u, Class_08CD6B38_destroy, Word, (Game &game, Ptr<Object_0
         bool more = true;
         while (more) {
             element -= 0xD4u;
-            const Ptr<Object_08ACFCF8_vtable> vtable = Ptr<Object_08AFA5C0>(element)->f0[0u].f0;
+            const Ptr<Object_08ACFCF8_vtable> vtable = Ptr<Object_08AFA5C0>(element)->picture[0u].f0;
             call_method(game, vtable, vtable->f0, {element});
             more = element != high;
         }
@@ -97,12 +97,12 @@ GT_FUNCTION(0x08ACFCF8u, Class_08CD6B38_destroy, Word, (Game &game, Ptr<Object_0
         bool more = true;
         while (more) {
             element -= 0xD4u;
-            const Ptr<Object_08ACFCF8_vtable_v2> vtable = Ptr<Object_08AFA5C0>(element)->f0[0u].f0;
+            const Ptr<Object_08ACFCF8_vtable_v2> vtable = Ptr<Object_08AFA5C0>(element)->picture[0u].f0;
             call_method(game, vtable, vtable->f0, {element});
             more = element != low;
         }
     }
-    const Ptr<Object_08ACD7F4_1> containers_begin = address_of(self->fB8);
+    const Ptr<Object_08ACD7F4_1> containers_begin = address_of(self->lock);
     const u32 containers_end = self + 0x88u;
     LightMutex_delete_mutex(game, containers_begin);
     if (containers_end != 0u && containers_end != containers_begin) {

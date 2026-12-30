@@ -67,7 +67,7 @@ GT_FUNCTION(0x08ADDE30u, initialize_block_pool_2, Word, (Game &game, Ptr<s8> sel
     GT_LOCAL(Object_08AD8960_2, local_0, 0u);
     gt_libc_memset(game, kPool, 0u, 0x2BCu);
     get_string_or_default_3(game, self, text_08C9100C, &local_0, 0x20u);
-    const u32 count = local_0.f0;
+    const u32 count = local_0.count;
     put(game, kPool + 0x30u, 0x1000u);
     put(game, kPool + 0x2Cu, 0x1000u);
     for (u32 slot = 0u; slot < 32u; ++slot) {
@@ -88,8 +88,8 @@ GT_FUNCTION(0x08ADDE30u, initialize_block_pool_2, Word, (Game &game, Ptr<s8> sel
     head_a->f4 = head_a;
     head_a->f8 = 0xFFFFFFFFu;
     head_a->fC = 0u;
-    head_b->f0 = head_b;
-    head_b->f4 = head_b;
+    head_b->head = head_b;
+    head_b->tail = head_b;
     head_b->f8 = 0xFFFFFFFFu;
     head_b->fC = 0u;
     append_nodes_to_list(game, head_b, buffer, word(game, kPool + 0x28u), 0x100u);
@@ -117,11 +117,11 @@ GT_FUNCTION(0x08AE0BACu, get_entry_fields, Void,
     if (record == 0u) {
         return;
     }
-    if (out_byte != 0u) *out_byte = static_cast<u32>(record->f10);
-    if (out_half != 0u) *out_half = static_cast<u32>(record->f12);
-    if (out_word != 0u) out_word->f0 = record->f14;
+    if (out_byte != 0u) *out_byte = static_cast<u32>(record->kind);
+    if (out_half != 0u) *out_half = static_cast<u32>(record->id);
+    if (out_word != 0u) out_word->f0 = record->key;
     if (out_word2 != 0u) out_word2->f0 = record->f18;
-    if (out_byte2 != 0u) *out_byte2 = record->f11;
+    if (out_byte2 != 0u) *out_byte2 = record->entry_flags;
 }
 
 // 0x08AE0CD8 (a0 = the object, a1 = an argument): calls 0x08ADDCD4(object, 0). A zero result returns 0. Otherwise the word at +0xD0 of
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08AE0CD8u, push_entry_queue_item, Void, (Game &game, u32 object, u
     GT_FRAME(0x10u);
     const Ptr<Object_08ADDF88> record = get_available_entry(game, object, 0u);
     if (record == 0u) return;
-    const u32 inner = record->fD0;
+    const u32 inner = record->entry_word;
     if (inner == 0u) {
         return;
     }
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08AE0CD8u, push_entry_queue_item, Void, (Game &game, u32 object, u
 GT_FUNCTION(0x08AE1CBCu, set_entry_halfword, Word, (Game &game, u32 index, u32 value, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08ADDF88> found = get_available_entry(game, index, text_08C913AC);
-    if (found != 0u) found->fEA = value;
+    if (found != 0u) found->entry_kind = value;
     return found;
 }
 

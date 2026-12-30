@@ -69,7 +69,7 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
     Ptr<Object_08C6500C_punct> punct = cache_slot->f0;
     if (punct == 0u) {  // build the money punctuation cache and install it
         const Ptr<Object_08C5905C> made = operator_new(game, 0x44u);
-        made->f0 = methods_08CDBAC8;
+        made->method_table = methods_08CDBAC8;
         made->f4 = 0u;
         made->f8 = 0u;
         made->fC = 0u;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
         for (u32 offset = 0x14u; offset <= 0x34u; offset += 4u) put(game, made + offset, 0u);
         made->f43 = 0u;
         func_08C6304C(game, made, locale);
-        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(made), index);
+        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->descriptor), pointer_cast<Object_08B5C2F8_1>(made), index);
         punct = cache_slot->f0;
     }
 

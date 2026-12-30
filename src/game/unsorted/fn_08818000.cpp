@@ -259,10 +259,10 @@ GT_FUNCTION(0x0881A774u, free_member_buffer, Void, (Game &game, Ptr<Object_0881A
     GT_FRAME(0x10u);
     {
         const Ptr<Object_0881A774> self = value;
-        const Ptr<Object_0880D054_2> member = self->f30;
+        const Ptr<Object_0880D054_2> member = self->entries;
         if (member != 0u) {
             gt_libc_free(game, member);
-            self->f30 = 0u;
+            self->entries = 0u;
         }
     }
 }
@@ -295,8 +295,8 @@ GT_FUNCTION(0x0881ACC0u, shift_car_parameters_down, Void, (Game &game, Ptr<Objec
         return;
     }
     u32 index = static_cast<u32>(count) + offset;
-    Ptr<Object_0881AFA0_1> left = address_of(table->f354[count]);
-    Ptr<Object_0881AFA0_1> right = address_of(table->f354[index]);
+    Ptr<Object_0881AFA0_1> left = address_of(table->favorite_entries[count]);
+    Ptr<Object_0881AFA0_1> right = address_of(table->favorite_entries[index]);
     for (s32 step = count; step != 0x1E; ++step, ++index, ++left, ++right) {
         if (static_cast<s32>(index) < 0x1E) {
             CarParameter_deep_copy(game, left, right);
@@ -348,7 +348,7 @@ GT_FUNCTION(0x0881B060u, mCarCollection_holder_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0881B068u, func_0881B068, Word, (Game &game, Ptr<Object_0881B068> self)) {
-    return self->f0[1u].f0;
+    return self->interface_objects[1u].begin;
 }
 
 GT_FUNCTION(0x0881B070u, func_0881B070, Word, (Game &game)) {
@@ -448,29 +448,29 @@ GT_FUNCTION(0x0881BF5Cu, parse_car_argument, Word, (Game &game, Ptr<s32> owner, 
         return object;
     };
     const auto put_code = [&](u64 code) {
-        out_code->f0 = static_cast<u32>(code);
-        out_code->f4 = static_cast<u32>(code >> 32);
+        out_code->code_low = static_cast<u32>(code);
+        out_code->code_high = static_cast<u32>(code >> 32);
     };
     u32 kind = 0u;
     const auto put_extra_by_mode = [&]() {
         if (static_cast<s32>(mode) < 2) {
             kind = 1u;
-            out_extra->f0 = 0xFFFFFFFFu;
+            out_extra->index = 0xFFFFFFFFu;
         } else {
             const u32 other = checked_object(args + 4u);
             const u32 value = call_virtual(game, other, 0x3Cu, {other}).v0;
             kind = 2u;
-            out_extra->f0 = value;
+            out_extra->index = value;
         }
     };
     const auto finish = [&]() {
         GT_LOCAL(Object_0892C9F0, context, 0x108u);
         func_0893600C(game, &context);
-        const u32 low = out_code->f0;
-        const u32 high = out_code->f4;
+        const u32 low = out_code->code_low;
+        const u32 high = out_code->code_high;
         if (dispatch_by_lookup_key(game, address_of(context), 0u, low, high) == 0u) {
             put_code(pair(0xFFFFFFFFu, 0xFFFFFFFFu));
-            out_extra->f0 = 0u;
+            out_extra->index = 0u;
         }
         func_08932448(game);
         return kind;
@@ -502,7 +502,7 @@ GT_FUNCTION(0x0881BF5Cu, parse_car_argument, Word, (Game &game, Ptr<s32> owner, 
         if (static_cast<s32>(index) < 0 || !(static_cast<s32>(index) < *owner)) {
             put_code(pair(0xFFFFFFFFu, 0xFFFFFFFFu));
             kind = 2u;
-            out_extra->f0 = 0xFFFFFFFFu;
+            out_extra->index = 0xFFFFFFFFu;
             return finish();
         }
         GT_LOCAL(Object_08838DA8_1, buffer, 4u);
@@ -522,7 +522,7 @@ GT_FUNCTION(0x0881BF5Cu, parse_car_argument, Word, (Game &game, Ptr<s32> owner, 
         put_code(CarParameter_car_code(game, parameter));
         kind = 1u;
         const u32 color = CarParameter_color(game, parameter);
-        out_extra->f0 = color;
+        out_extra->index = color;
     }
     return finish();
 }

@@ -45,20 +45,20 @@ GT_FUNCTION(0x08A7DF34u, remove_entry_by_path_2, Void, (Game &game, Ptr<Object_0
     GT_LOCAL(u32, other, 0x18u);
     const s32 elements = (static_cast<s32>(source[1u]) - static_cast<s32>(*source)) >> 2;
     if (static_cast<u32>(elements) < 2u) {
-        func_08A5D438(game, &temporary.f0);
-        evaluate_symbol_path(game, address_of(other), result, &temporary.f0, source);
-        u32 first = temporary.f0;
+        func_08A5D438(game, &temporary.core_holder);
+        evaluate_symbol_path(game, address_of(other), result, &temporary.core_holder, source);
+        u32 first = temporary.core_holder;
         const Ptr<Object_08808D54> second = other;
         if (first != 0u) {
             if (second == 0u) {
                 gt_core_null_object_check(game);
-                first = temporary.f0;
+                first = temporary.core_holder;
             }
             const u32 value = func_08A5D444(game, checked(game, first, text_08CB1358));
             remove_registry_entry_by_key(game, second, value);
         }
         gt_core_holder_destroy(game, &other);
-        gt_core_holder_destroy(game, &temporary.f0);
+        gt_core_holder_destroy(game, &temporary.core_holder);
         return;
     }
 
@@ -67,9 +67,9 @@ GT_FUNCTION(0x08A7DF34u, remove_entry_by_path_2, Void, (Game &game, Ptr<Object_0
     if (size == 1u) {
         // The one-element shape: the same join with the temporaries in the other order.
         func_08A5D438(game, &other);
-        evaluate_path_in_scope_chain(game, &temporary.f0, result, &other, source);
+        evaluate_path_in_scope_chain(game, &temporary.core_holder, result, &other, source);
         u32 first = other;
-        const Ptr<Object_08808D54> second = temporary.f0;
+        const Ptr<Object_08808D54> second = temporary.core_holder;
         if (first != 0u) {
             if (second == 0u) {
                 gt_core_null_object_check(game);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A7DF34u, remove_entry_by_path_2, Void, (Game &game, Ptr<Object_0
             const u32 value = func_08A5D444(game, checked(game, first, text_08CB1358));
             remove_registry_entry_by_key(game, second, value);
         }
-        gt_core_holder_destroy(game, &temporary.f0);
+        gt_core_holder_destroy(game, &temporary.core_holder);
         gt_core_holder_destroy(game, &other);
         return;
     }
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A7DF34u, remove_entry_by_path_2, Void, (Game &game, Ptr<Object_0
     }
 
     gt_core_holder_destroy(game, &other);
-    gt_core_holder_destroy(game, &temporary.f0);
+    gt_core_holder_destroy(game, &temporary.core_holder);
     destroy_symbol_vector(game, &range.f0[0]);
     release_symbol_range(game, local_1C[0], local_1C[1]);
 

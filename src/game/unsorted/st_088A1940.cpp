@@ -16,13 +16,13 @@ using namespace structured;
 
 // Tail call to 0x0894DAD0 with the object stored at this+0x54 and the second argument (sample) as the new a1.
 GT_FUNCTION(0x088A1940u, func_088A1940, Word, (Game &game, Ptr<Object_08891080_2> self, u32, u32 sample)) {
-    const Ptr<World> object = self->f54;
+    const Ptr<World> object = self->world;
     return update_active_entry_forces(game, object, sample);
 }
 
 // Tail call to 0x088A258C with the object stored at this+0x3C and a2 cleared to 0.
 GT_FUNCTION(0x088A26D4u, func_088A26D4, Word, (Game &game, Ptr<Object_08891080_2> self, u32 index)) {
-    const Ptr<Object_088A11F8> object = self->f3C;
+    const Ptr<Object_088A11F8> object = self->record_map;
     return set_record_value(game, object, index, 0u);
 }
 
@@ -56,13 +56,13 @@ GT_FUNCTION(0x088A3750u, Class_08CC29A8_reset_and_detach_car, Word, (Game &game,
     const Ptr<Object_088AA698> part = self + 0x270u;
     func_088AB024(game, part);
     destroy_both_members(game, part);
-    self->f18 = 0u;
+    self->car = 0u;
     return 1u;
 }
 
 // Returns the float from the object at this+0x18 via 0x08945F2C, or -1.0f when there is none.
 GT_FUNCTION(0x088A3B60u, Class_08CC29A8_get_car_scaled_value, Float, (Game &game, Ptr<Object_088A3654> self, u32 query)) {
-    const Ptr<Car> object = self->f18;
+    const Ptr<Car> object = self->car;
     if (object != 0u) return get_scaled_value_or_difference(game, object, query);
     return -1.0f;
 }
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088A3BACu, get_balance_and_limits_2, Word, (Game &game, Ptr<Object
 // Returns the sign bit of the signed byte at +0x2F of 0x0893C780(object at this+0x18), or 0 when there is no object.
 GT_FUNCTION(0x088A3E80u, Class_08CC29A8_is_entry_high_bit_set, Word, (Game &game, Ptr<Object_088A3654> self, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Car> member = self->f18;
+    const Ptr<Car> member = self->car;
     u32 result = 0u;
     if (member != 0u) {
         const Ptr<Object_088A3E80_object> object = func_0893C780(game, member, index);

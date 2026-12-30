@@ -55,7 +55,7 @@ GT_FUNCTION(0x08824DA0u, MRaceOperator_setReplayMode, Void, (Game &game, u32, u3
 // the keys 0x08C9F858, 0x08C9F868 and 0x08C9F878.
 GT_FUNCTION(0x08871614u, Class_08CBF9A0_append_three_float_sums, Void, (Game &game, Ptr<Object_08871338> self, Ptr<Object_08871614_1> output)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088713A4_bound_holder> source = self->fC;
+    const Ptr<Object_088713A4_bound_holder> source = self->bound_holder;
     const float x = source->f4.f18 + source->f4.f0;
     const float y = source->f28.f18 + source->f28.f0;
     const float z = source->f4C.f0 + source->f4C.f18;
@@ -92,15 +92,15 @@ GT_FUNCTION(0x089069ACu, release_shared_pointer_2, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08BBBD1Cu, Class_08CC40C0_destroy, Word, (Game &game, Ptr<Object_08BBB988> self)) {
     GT_FRAME(0x20u);
     const u32 list_begin = word(game, self + 0x10u);
-    const u32 list_end = self->f10.f4;
-    self->f0 = pointer_cast<Object_08889D4C_1>(methods_08CC40C0);
+    const u32 list_end = self->second_list.f4;
+    self->head = pointer_cast<Object_08889D4C_1>(methods_08CC40C0);
     func_08BBB838(game, list_begin, list_end);
     const u32 list = word(game, self + 0x10u);
     if (list != 0u) gt_libc_free(game, list);
-    func_08BBBA34(game, word(game, self + 4u), self->f4.f4);
+    func_08BBBA34(game, word(game, self + 4u), self->first_list.f4);
     const Ptr<Object_08889D4C_1> buffer = word(game, self + 4u);
     if (buffer != 0u) gt_libc_free(game, buffer);
-    self->f0 = pointer_cast<Object_08889D4C_1>(methods_08CC4040);
+    self->head = pointer_cast<Object_08889D4C_1>(methods_08CC4040);
     return methods_08CC4040;
 }
 

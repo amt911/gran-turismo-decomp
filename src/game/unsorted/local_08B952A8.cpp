@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B952A8u, append_chars, Void, (Game &game, Ptr<Object_08B952A8> s
     }
     const Ptr<Object_0880D054_2> end = text + word(game, text - 0xCu);
     if (count == 1u) {
-        end->f0[0u] = *chars;
+        end->buffer[0u] = *chars;
     } else {
         gt_libc_memcpy(game, end, chars, count);
     }

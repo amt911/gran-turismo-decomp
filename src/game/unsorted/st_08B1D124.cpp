@@ -33,12 +33,12 @@ using namespace st_08B1D124;
 // Calls the 8-byte callback stored in the table's entry for (a1, a2, a3) under the lock at +4, then returns whether one was found.
 GT_FUNCTION(0x08B1D124u, invoke_callback_for_entry, Word, (Game &game, Ptr<Object_08B1CEF0> table, u32 key_a, u32 key_b, u32 key_c, u32 callback)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ACD7F4_1> lock = address_of(table->f4);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(table->mutex);
     gt_libc_page_heap_heap_lock(game, lock);
     const s32 index = static_cast<s32>(find_entry_index_by_64bit_key(game, table, key_a, key_b, key_c));
     u32 found = 0u;
     if (index >= 0) {
-        const Ptr<Object_08B1D080_entry> entry = table->f4.f28.f0 + static_cast<u32>(index) * 16u;
+        const Ptr<Object_08B1D080_entry> entry = table->mutex.channel.waiters + static_cast<u32>(index) * 16u;
         found = 1u;
         const u32 arg0 = entry->f8;
         const u32 arg1 = entry->fC;
@@ -52,19 +52,19 @@ GT_FUNCTION(0x08B1D124u, invoke_callback_for_entry, Word, (Game &game, Ptr<Objec
 // shifting the 16-byte entries up; returns whether it was added.
 GT_FUNCTION(0x08B1D348u, insert_entry_sorted, Void, (Game &game, Ptr<Object_08B1CEF0> table, Ptr<u8>, u32 key_low, u32 key_high, u32 value_low, u32 value_high)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08ACD7F4_1> lock = address_of(table->f4);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(table->mutex);
     gt_libc_page_heap_heap_lock(game, lock);
     const s32 found = static_cast<s32>(find_entry_index_by_64bit_key(game, table, 0u, key_low, key_high));
     if (found < 0) {
         const u32 position = ~static_cast<u32>(found);
-        const u32 count = table->f4.f28.f8;
-        const u32 entry = table->f4.f28.f0 + position * 16u;
+        const u32 count = table->mutex.channel.head;
+        const u32 entry = table->mutex.channel.waiters + position * 16u;
         if (position != count) gt_libc_memmove(game, entry + 0x10u, entry, (count - position) * 16u);
         put(game, entry + 8u, value_low);
         put(game, entry + 0xCu, value_high);
         put(game, entry, key_low);
         put(game, entry + 4u, key_high);
-        table->f4.f28.f8 = table->f4.f28.f8 + 1u;
+        table->mutex.channel.head = table->mutex.channel.head + 1u;
     }
     gt_libc_page_heap_heap_unlock(game, lock);
 }
@@ -99,10 +99,10 @@ GT_FUNCTION(0x08B1D900u, get_uint_by_path, Word, (Game &game, u32 key, u32 fallb
 // Constructor: sets the vtable, links the object into the list at 0x08D773E8, stores key a1 and
 // flag a2, and tail-calls 0x08B1E1C0.
 GT_FUNCTION(0x08B1E1E0u, Class_08CD9370_construct, Word, (Game &game, Ptr<Object_08B1E11C> object, u32 key, u32 flag)) {
-    object->f0 = methods_08CD9370;
-    const Ptr<Object_08B1E1E0_node> node = address_of(object->f4);
+    object->method_table = methods_08CD9370;
+    const Ptr<Object_08B1E1E0_node> node = address_of(object->node);
     node->f4 = object;
-    object->f4.f0 = g_08D773E8;
+    object->node.f0 = g_08D773E8;
     g_08D773E8 = node;
     object->f10 = flag;
     object->fC = key;
@@ -112,10 +112,10 @@ GT_FUNCTION(0x08B1E1E0u, Class_08CD9370_construct, Word, (Game &game, Ptr<Object
 // Constructor (same as 08B1E1E0): sets the vtable, links the object into the list at 0x08D773E8,
 // stores key a1 and flag a2, and tail-calls 0x08B1E1C0.
 GT_FUNCTION(0x08B1E334u, Class_08CD9370_construct_4, Void, (Game &game, Ptr<Object_08B1E11C> object, u32 key, u32 flag)) {
-    object->f0 = methods_08CD9370;
-    const Ptr<Object_08B1E1E0_node> node = address_of(object->f4);
+    object->method_table = methods_08CD9370;
+    const Ptr<Object_08B1E1E0_node> node = address_of(object->node);
     node->f4 = object;
-    object->f4.f0 = g_08D773E8;
+    object->node.f0 = g_08D773E8;
     g_08D773E8 = node;
     object->f10 = flag;
     object->fC = key;

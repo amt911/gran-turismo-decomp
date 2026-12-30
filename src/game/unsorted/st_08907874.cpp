@@ -51,11 +51,11 @@ GT_FUNCTION(0x08908DD0u, get_min_squared_distance, Float, (Game &game, Ptr<Objec
 // Resets the record at a0: unless its key (word at a0) already equals new_key, stores key = new_key, zeroes +0x10 and puts the
 // largest float (0x7F7FFFFF) at +4, +8 and +0xC. f0 = that float on every path; v0 = the old key.
 GT_FUNCTION(0x089099B8u, reset_record_for_new_key, Word, (Game &game, Ptr<Object_089099B8> self, u32 new_key)) {
-    const u32 key = self->f0;
+    const u32 key = self->key;
     const float largest = float_of(0x7F7FFFFFu);
     if (key == new_key) return key;
     self->f4 = largest;
-    self->f0 = new_key;
+    self->key = new_key;
     self->f10 = 0u;
     self->fC = largest;
     self->f8 = largest;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x089099B8u, reset_record_for_new_key, Word, (Game &game, Ptr<Object
 // Looks up index a1 in the table at word(sub+0x10) (halfword count at +0, halfword entries from +2); returns the entry
 // (0 when the table is null or the index is not below the count).
 GT_FUNCTION(0x089099FCu, get_table_entry_by_index, Word, (Game &game, Ptr<Object_089099A0> sub, u32 index)) {
-    const Ptr<u16> table = sub->f10;
+    const Ptr<u16> table = sub->table;
     u32 entry = 0u;
     if (table != 0u && index < u32(*table)) entry = table[index + 1u];
     return entry;

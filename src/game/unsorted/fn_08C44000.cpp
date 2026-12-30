@@ -134,12 +134,12 @@ GT_FUNCTION(0x08C446B0u, Class_08CD78F8_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08C446F0u, func_08C446F0, Word, (Game &game, Ptr<Object_0886FA90> self)) {
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
 GT_FUNCTION(0x08C44700u, func_08C44700, Void, (Game &game, Ptr<Object_0886FA90> self)) {
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     operator_delete(game, self);
 }
 
@@ -991,14 +991,14 @@ GT_FUNCTION(0x08C464B4u, func_08C464B4, Void, (Game &game, Ptr<Object_08C4636C> 
 // Adds the three floats of `b` to `a`: a[i] += b[i] (a[0] first, then a[1], then a[2]).
 GT_FUNCTION(0x08C46508u, add_to_vector3, Void, (Game &game, Ptr<Object_08BAE2B0> a, Ptr<Vector3> b)) {
     const float step_x = b->x;
-    const float x = a->f0;
-    const float y = a->f4;
-    const float z = a->f8;
-    a->f0 = x + step_x;
+    const float x = a->x;
+    const float y = a->y;
+    const float z = a->z;
+    a->x = x + step_x;
     const float step_y = b->y;
-    a->f4 = y + step_y;
+    a->y = y + step_y;
     const float step_z = b->z;
-    a->f8 = z + step_z;
+    a->z = z + step_z;
 }
 
 // The larger of `first` and `second`, component by component, for three floats
@@ -1131,18 +1131,18 @@ GT_FUNCTION(0x08C46854u, erase_list_node, Void, (Game &game, Ptr<Object_08C46854
 GT_FUNCTION(0x08C46CB0u, erase_large_list_node, Void, (Game &game, Ptr<Object_08C46CB0> out, Ptr<Object_08C46CB0_1> list, Ptr<Object_08C46CB0_2> it)) {
     const u32 next = static_cast<u32>(static_cast<s32>(static_cast<s16>((it->f8->f52))));
     const Ptr<Object_08C46CB0_current> current = it->fC;
-    list->f4 -= 1u;
+    list->count -= 1u;
     if (current != 0u) {
         current->f52 = next;
         if (next == 0xFFFFFFFFu) {
-            const u32 quarters = static_cast<u32>(signed_of(current - list->f8->f0) >> 2);
-            list->f2 = quarters * 0x3CF3CF3Du;
+            const u32 quarters = static_cast<u32>(signed_of(current - list->table->f0) >> 2);
+            list->index = quarters * 0x3CF3CF3Du;
         }
     } else {
-        list->f0 = next;
-        if (next == 0xFFFFFFFFu) list->f2 = next;
+        list->next = next;
+        if (next == 0xFFFFFFFFu) list->index = next;
     }
-    const u32 node = signed_of(next) < 0 ? 0u : list->f8->f0 + next * 0x54u;
+    const u32 node = signed_of(next) < 0 ? 0u : list->table->f0 + next * 0x54u;
     const u32 link = it->f4;
     out->fC = current;
     out->f4 = link;
@@ -1310,23 +1310,23 @@ GT_FUNCTION(0x08C47728u, insert_six_byte_element, Void, (Game &game, Ptr<Object_
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): args[3] set (the halfword args[3] + 4 and, for v == -1, the index (args[3] - *state[2]) / 6).
 GT_FUNCTION(0x08C47DFCu, erase_small_list_node, Void, (Game &game, Ptr<Object_08C47DFC> out, Ptr<Object_08C47DFC_1> state, Ptr<Object_08C47DFC_2> args)) {
     const Ptr<Object_08C47DFC_source> source = args->f8;
-    const u32 count = state->f4;
+    const u32 count = state->count;
     const Ptr<Object_08C47DFC_end> end = args->fC;
     const s32 value = source->f4;
-    state->f4 = count - 1u;
+    state->count = count - 1u;
     if (end == 0u) {
-        state->f0 = static_cast<u32>(value);
+        state->index = static_cast<u32>(value);
         if (value == -1) state->f2 = static_cast<u32>(value);
     } else {
         end->f4 = static_cast<u32>(value);
         if (value == -1) {
-            const u32 begin = state->f8->f0;
+            const u32 begin = state->table_pointer->f0;
             const s32 halves = static_cast<s32>(end - begin) >> 1;
             state->f2 = static_cast<u32>(halves) * 0xAAAAAAABu;
         }
     }
     u32 element = 0u;
-    if (value >= 0) element = state->f8->f0 + static_cast<u32>(value) * 6u;
+    if (value >= 0) element = state->table_pointer->f0 + static_cast<u32>(value) * 6u;
     out->fC = end;
     out->f4 = args->f4;
     out->f8 = element;

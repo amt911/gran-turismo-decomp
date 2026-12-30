@@ -43,7 +43,7 @@ static u32 search_records(Game &game, u32 begin, u32 end, u32 key_at, bool key_f
 GT_FUNCTION(0x08B436DCu, handle_kind_c_flagged_record, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B436DC_3> record, u32 kind, u32, u32, u32)) {
     GT_FRAME(0x10u);
     if (kind != 0xCu || record->fA == 0u) return;
-    const Ptr<Object_08B4173C_table> table = address_of(self->f454);
+    const Ptr<Object_08B4173C_table> table = address_of(self->table);
     const u32 count = table->f480;
     if (count == 0u) return;
     const u32 wanted = static_cast<u32>(record->f8);

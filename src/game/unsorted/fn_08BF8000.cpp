@@ -210,14 +210,14 @@ GT_FUNCTION(0x08BF8BC4u, func_08BF8BC4, Void, (Game &, u32 cursor, u32 last)) {
 // then *(vtable of this + adjustment + ptmf[1]), the load sitting in the delay slot of the j that joins the two sides; the delay slot of the jalr moves a2 into a1 on both,
 // and the delay slot of the beqz computes this + adjustment on both.
 GT_FUNCTION(0x08BF8BFCu, Class_08CCEA88_call_member_pointer, Word, (Game &game, Ptr<Object_08BF8BFC> ptmf, u32 self, u32 argument)) {
-    const u32 tagged = ptmf->f8;
+    const u32 tagged = ptmf->tagged;
     const Ptr<Object_08BF8BFC_target_this> target_this = self + static_cast<u32>(static_cast<s32>(tagged) >> 1);
     u32 function;
     if ((tagged & 1u) != 0u) {
-        const u32 offset = ptmf->f4;
+        const u32 offset = ptmf->offset;
         function = word(game, target_this->f0 + offset);
     } else {
-        function = ptmf->f4;
+        function = ptmf->offset;
     }
     GT_FRAME(0x10u);
     return call_pointer(game, function, {target_this, argument}).v0;
@@ -588,12 +588,12 @@ GT_FUNCTION(0x08BFA3E0u, merge_adjacent_runs_adaptive, Void, (Game &game, Ptr<Ob
                 for (s32 i = 0; i < count; ++i, ++parked_end) {
                     const u32 low = word(game, middle + i * 8u);
                     const u32 high = word(game, middle + i * 8u + 4u);
-                    parked_end->f0[0u].f0 = low;
-                    parked_end->f0[0u].f4 = high;
+                    parked_end->elements[0u].f0 = low;
+                    parked_end->elements[0u].f4 = high;
                 }
                 const Ptr<Object_08BF9C34_4> end = local_4;
                 frame.close();
-                merge_ranges_backward(game, first, pointer_cast<Object_08BF9C34_1>(middle), buffer, address_of(parked_end->f0[0u]), end);
+                merge_ranges_backward(game, first, pointer_cast<Object_08BF9C34_1>(middle), buffer, address_of(parked_end->elements[0u]), end);
                 return;
             }
         } else if (signed_of(size) >= left_length) {
@@ -602,12 +602,12 @@ GT_FUNCTION(0x08BFA3E0u, merge_adjacent_runs_adaptive, Void, (Game &game, Ptr<Ob
             for (s32 i = 0; i < count; ++i, ++parked_end) {
                 const u32 low = word(game, first + i * 8u);
                 const u32 high = word(game, first + i * 8u + 4u);
-                parked_end->f0[0u].f0 = low;
-                parked_end->f0[0u].f4 = high;
+                parked_end->elements[0u].f0 = low;
+                parked_end->elements[0u].f4 = high;
             }
             const u32 end = local_4;
             frame.close();
-            merge_sorted_ranges(game, buffer, address_of(parked_end->f0[0u]), middle, end, first);
+            merge_sorted_ranges(game, buffer, address_of(parked_end->elements[0u]), middle, end, first);
             return;
         }
         u32 first_cut;
@@ -676,12 +676,12 @@ GT_FUNCTION(0x08BFAA94u, insert_word_into_vector, Word, (Game &game, Ptr<Object_
 }
 
 GT_FUNCTION(0x08BFABF4u, func_08BFABF4, Word, (Game &game, Ptr<Object_08BF8D48> self)) {
-    self->f0 = methods_08CCEAA0;
+    self->method_table = methods_08CCEAA0;
     return methods_08CCEAA0;
 }
 
 GT_FUNCTION(0x08BFAC04u, func_08BFAC04, Void, (Game &game, Ptr<Object_08BF8D48> self)) {
-    self->f0 = methods_08CCEAA0;
+    self->method_table = methods_08CCEAA0;
     operator_delete(game, self);
 }
 
@@ -696,12 +696,12 @@ GT_FUNCTION(0x08BFAC24u, func_08BFAC24, Void, (Game &game, Ptr<u32> self)) {
 }
 
 GT_FUNCTION(0x08BFAC34u, func_08BFAC34, Word, (Game &game, Ptr<Object_08BF8BFC> self)) {
-    self->f0 = methods_08CCEAA0;
+    self->method_table = methods_08CCEAA0;
     return methods_08CCEAA0;
 }
 
 GT_FUNCTION(0x08BFAC44u, func_08BFAC44, Void, (Game &game, Ptr<Object_08BF8BFC> self)) {
-    self->f0 = methods_08CCEAA0;
+    self->method_table = methods_08CCEAA0;
     operator_delete(game, self);
 }
 

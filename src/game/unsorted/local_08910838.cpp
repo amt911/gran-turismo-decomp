@@ -44,8 +44,8 @@ GT_FUNCTION(0x08A677B8u, Class_08CD2F48_construct, Word, (Game &game, Ptr<Object
     const u32 tag = tag_byte(game, self, 0x2Bu);
     self->f8.f0 = value;
     self->f8.f4 = a3;
-    self->f4 = tag;
-    self->f0 = methods_08CD2F48;
+    self->tag = tag;
+    self->method_table = methods_08CD2F48;
     return methods_08CD2F48;
 }
 
@@ -53,78 +53,78 @@ GT_FUNCTION(0x08A677E4u, Class_08CD2F48_construct_2, Void, (Game &game, Ptr<Obje
     const u32 tag = tag_byte(game, self, 0x2Bu);
     self->f8.f0 = value;
     self->f8.f4 = a3;
-    self->f4 = tag;
-    self->f0 = methods_08CD2F48;
+    self->tag = tag;
+    self->method_table = methods_08CD2F48;
 }
 
 // Class_08CD2F98_construct_2 with other constants:
 GT_FUNCTION(0x08A6798Cu, Class_08CD2F98_construct, Word, (Game &game, Ptr<Object_08A61838> self, u32 value, u32 a2)) {
     const u32 tag = tag_byte(game, self, 0x2Du);
-    self->fC = a2;
-    self->f4 = tag;
-    self->f0 = methods_08CD2F98;
-    self->f8.f0 = value;
+    self->versioned_flag = a2;
+    self->tag = tag;
+    self->method_table = methods_08CD2F98;
+    self->target_index.f0 = value;
     return methods_08CD2F98;
 }
 
 GT_FUNCTION(0x08A679B8u, Class_08CD2F98_construct_2, Void, (Game &game, Ptr<Object_08A61838> self, u32 value, u32 a2)) {
     const u32 tag = tag_byte(game, self, 0x2Du);
-    self->fC = a2;
-    self->f4 = tag;
-    self->f0 = methods_08CD2F98;
-    self->f8.f0 = value;
+    self->versioned_flag = a2;
+    self->tag = tag;
+    self->method_table = methods_08CD2F98;
+    self->target_index.f0 = value;
 }
 
 // Class_08CD3038_construct_2 with other constants:
 GT_FUNCTION(0x08A67D8Cu, Class_08CD3038_construct, Word, (Game &game, Ptr<Object_08A618AC> self, u32 value, u32 a2)) {
     const u32 tag = tag_byte(game, self, 0x31u);
     self->fC.f0 = a2;
-    self->f4 = tag;
-    self->f0 = methods_08CD3038;
-    self->f8.f0 = value;
+    self->tag = tag;
+    self->method_table = methods_08CD3038;
+    self->kept_count.f0 = value;
     return methods_08CD3038;
 }
 
 GT_FUNCTION(0x08A67DB8u, Class_08CD3038_construct_2, Void, (Game &game, Ptr<Object_08A618AC> self, u32 value, u32 a2)) {
     const u32 tag = tag_byte(game, self, 0x31u);
     self->fC.f0 = a2;
-    self->f4 = tag;
-    self->f0 = methods_08CD3038;
-    self->f8.f0 = value;
+    self->tag = tag;
+    self->method_table = methods_08CD3038;
+    self->kept_count.f0 = value;
 }
 
 GT_FUNCTION(0x08A685F4u, Class_08CD32D8_construct, Word, (Game &game, Ptr<Object_08A61968> self, u32, u32 value, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x3Bu);
-    self->f8.f0 = value;
-    self->f8.f4 = a3;
-    self->f4 = tag;
-    self->f0 = methods_08CD32D8;
+    self->long_value.f0 = value;
+    self->long_value.f4 = a3;
+    self->tag = tag;
+    self->method_table = methods_08CD32D8;
     return methods_08CD32D8;
 }
 
 GT_FUNCTION(0x08A68620u, Class_08CD32D8_construct_2, Void, (Game &game, Ptr<Object_08A61968> self, u32, u32 value, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x3Bu);
-    self->f8.f0 = value;
-    self->f8.f4 = a3;
-    self->f4 = tag;
-    self->f0 = methods_08CD32D8;
+    self->long_value.f0 = value;
+    self->long_value.f4 = a3;
+    self->tag = tag;
+    self->method_table = methods_08CD32D8;
 }
 
 GT_FUNCTION(0x08A686D4u, Class_08CD3410_construct, Word, (Game &game, Ptr<Object_08A61978> self, u32, u32 value, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x3Cu);
-    self->f8.f0 = value;
-    self->f8.f4 = a3;
-    self->f4 = tag;
-    self->f0 = methods_08CD3410;
+    self->double_value.f0 = value;
+    self->double_value.f4 = a3;
+    self->tag = tag;
+    self->method_table = methods_08CD3410;
     return methods_08CD3410;
 }
 
 GT_FUNCTION(0x08A68700u, Class_08CD3410_construct_2, Void, (Game &game, Ptr<Object_08A61978> self, u32, u32 value, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x3Cu);
-    self->f8.f0 = value;
-    self->f8.f4 = a3;
-    self->f4 = tag;
-    self->f0 = methods_08CD3410;
+    self->double_value.f0 = value;
+    self->double_value.f4 = a3;
+    self->tag = tag;
+    self->method_table = methods_08CD3410;
 }
 
 GT_FUNCTION(0x08A6986Cu, hSymbol_to_uint16, Word, (Game &game, Ptr<hSymbol> self)) {

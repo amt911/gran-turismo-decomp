@@ -42,9 +42,9 @@ GT_FUNCTION(0x08B4655Cu, Class_08CDAAB8_start_with_mac_address, Word, (Game &gam
             for (u32 i = 0u; i < 6u; ++i) put8(game, buffer + i, 0u);
             if (Class_08CDA730_get_mac_address(game, &g_08D69170, buffer, 6u) != 0u) {
                 const u32 value = unaligned_word(game, buffer);
-                const u32 fifth = buffer->f4;
-                const u32 sixth = buffer->f5;
-                const Ptr<Object_08B400F0_table> table = self->f0;
+                const u32 fifth = buffer->fifth_key_byte;
+                const u32 sixth = buffer->sixth_key_byte;
+                const Ptr<Object_08B400F0_table> table = self->method_table;
                 put(game, frame.at(4u), 0u);
                 local_0 = value;
                 put8(game, frame.at(4u), fifth);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B468BCu, register_adhocctl_handler, Word, (Game &game, Ptr<Objec
     if (handle < 0) {
         return 0u;
     }
-    self->f4898 = static_cast<u32>(handle);
+    self->handler_handle = static_cast<u32>(handle);
     return 1u;
 }
 
@@ -82,8 +82,8 @@ GT_FUNCTION(0x08B46904u, append_new_record, Void, (Game &game, Ptr<Object_08B462
         call_virtual(game, self, 0x14u, {self, value});
         const Ptr<Object_0886B5A4> record = allocate_aligned_block_3(game, self->f28, 0xCu, 0x10u);
         if (record != 0u) func_08C52354(game, record, value);
-        append_node_to_doubly_linked_list(game, address_of(self->f2C), record);
-        table = self->f0;
+        append_node_to_doubly_linked_list(game, address_of(self->record_map), record);
+        table = self->method_table;
         finish = Ptr<Object_08B400F0_table>(table)->f18;
     }
     call_address(game, finish, {self});
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08B4845Cu, dispatch_or_free_entry, Void, (Game &game, Ptr<Object_0
 // Binary search for `key` in the table that self points at: 0x10-byte entries from table + 0x10, their count at +0xC.
 // Returns null when there is no table.
 GT_FUNCTION(0x08B48814u, find_entry_pointer_by_key, Word, (Game &game, Ptr<Object_08B487AC> self, u32 key)) {
-    const Ptr<Object_08B489D0> table = self->f0;
+    const Ptr<Object_08B489D0> table = self->owned_buffer;
     if (table == 0u) {
         return 0u;
     }

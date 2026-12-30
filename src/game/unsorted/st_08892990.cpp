@@ -91,7 +91,7 @@ GT_FUNCTION(0x08892A7Cu, Class_08CC1D48_construct_2, Void, (Game &game, Ptr<Obje
     handle->f0 = pointer_cast<Object_08893280>(object);
     init_static_317(game.rt, game.ctx, &g_08D75E98, holder, methods_08CC1D48);
     const Ptr<Object_08892A7C_object> stored = pointer_cast<Object_08892A7C_object>(handle->f0);
-    handle->f4 = holder;
+    handle->deleter = holder;
     stored->f14.f0 = handle;
 }
 
@@ -104,8 +104,8 @@ GT_FUNCTION(0x08893054u, construct_grouped_record_tables, Void, (Game &game, Ptr
     object->f0 = 0u;
     object->f1 = 1u;
     LightMutex_create(game, address_of(object->f4));
-    object->f4.f28.f4 = 0u;
-    object->f4.f28.f8 = 0u;
+    object->f4.channel.f4 = 0u;
+    object->f4.channel.head = 0u;
     u32 group = object + 0x38u;
     for (u32 i = 0u; i < 4u; ++i, group += 0x3E8u) {
         for (u32 j = 0u; j < 3u; ++j) clear_table_record_fields(game, group + j * 0x14Cu);
@@ -126,8 +126,8 @@ GT_FUNCTION(0x08893884u, init_tables_and_return_tail, Word, (Game &game, Ptr<Obj
     object->f0 = 0u;
     object->f1 = 1u;
     LightMutex_create(game, address_of(object->f4));
-    object->f4.f28.f4 = 0u;
-    object->f4.f28.f8 = 0u;
+    object->f4.channel.f4 = 0u;
+    object->f4.channel.head = 0u;
     u32 group = object + 0x38u;
     for (u32 i = 0u; i < 4u; ++i, group += 0x3E8u) {
         for (u32 j = 0u; j < 3u; ++j) clear_table_record_fields(game, group + j * 0x14Cu);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08893F7Cu, Class_08CC1DA8_construct_2, Void, (Game &game, Ptr<Obje
         block->f0 = 0u;
         block->f4 = 0u;
         block->f8 = 0u;
-        handle->f0 = block;
+        handle->record = block;
         init_static_317(game.rt, game.ctx, table_08D75EB8, holder, methods_08CC1DA8);
         handle->f4 = holder;
     }
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08894574u, copy_condition_handle, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x088947C4u, Class_08CC1E08_deserialize_from_buffer, Word, (Game &game, Ptr<Object_0889464C> object, u32, u32 source)) {
     GT_FRAME(0x10u);
     const u32 value = unaligned_word(game, source);
-    object->f54 = value;
+    object->count = value;
     const u32 length = get_aligned_size(game);
     return source + length;
 }
@@ -213,7 +213,7 @@ GT_FUNCTION(0x088947C4u, Class_08CC1E08_deserialize_from_buffer, Word, (Game &ga
 // Counts the non-zero answers of 0x08B1C958(stream, 1) on the stream at +0x28, then returns
 // (1 << count) + 0x08B1C958(stream, count).
 GT_FUNCTION(0x08894C6Cu, read_gamma_coded_number, Word, (Game &game, Ptr<Object_08894B70> reader)) {
-    const Ptr<Object_08B1C920> stream = address_of(reader->f28);
+    const Ptr<Object_08B1C920> stream = address_of(reader->bit_stream);
     GT_FRAME(0x10u);
     u32 count = 0u;
     while (read_bits(game, stream, 1u) != 0u) ++count;
@@ -225,28 +225,28 @@ GT_FUNCTION(0x08894C6Cu, read_gamma_coded_number, Word, (Game &game, Ptr<Object_
 // and +0x10, byte-reversed, into the header 0x08894B60 gives. Returns the flag (1 after the set-up).
 GT_FUNCTION(0x08894EC4u, write_header_once, Void, (Game &game, Ptr<Object_08894B70> object)) {
     GT_FRAME(0x10u);
-    const u32 done = object->f18;
+    const u32 done = object->is_done;
     if (done != 0u) {
         return;
     }
-    Ptr<Object_08894B60> data = object->f0;
+    Ptr<Object_08894B60> data = object->header;
     if (data != 0u) {
-        if (object->f14 == 0u) {
-            const s32 count = signed_of(object->f24);
+        if (object->mode == 0u) {
+            const s32 count = signed_of(object->repeat_count);
             if (count > 0) {
                 write_gamma_coded_number(game, object, static_cast<u32>(count));
-                const Ptr<u8> end = object->f28.f4;
-                const Ptr<u8> begin = object->f28.f0;
-                data = object->f0;
-                object->fC = end - begin + 0x21u;
+                const Ptr<u8> end = object->bit_stream.cursor;
+                const Ptr<u8> begin = object->bit_stream.f0;
+                data = object->header;
+                object->buffer_offset = end - begin + 0x21u;
             }
         }
         const Ptr<Object_08894EC4_header> header = func_08894B60(game, data);
-        header->fC = __builtin_bswap32(object->f8);
-        header->f8 = __builtin_bswap32(object->fC);
+        header->fC = __builtin_bswap32(object->record_count);
+        header->f8 = __builtin_bswap32(object->buffer_offset);
         header->f10 = __builtin_bswap32(object->f10);
     }
-    object->f18 = 1u;
+    object->is_done = 1u;
 }
 
 } // namespace gt::game

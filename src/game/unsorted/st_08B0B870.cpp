@@ -57,8 +57,8 @@ GT_FUNCTION(0x08B0C290u, process_pending_pointer, Void, (Game &game, Ptr<Object_
 
 // Detaches the pointer at self+8 (clearing the slot); if it was non-null, tail-calls 0x08B0EA58 on it.
 GT_FUNCTION(0x08B0C358u, detach_and_release_object, Void, (Game &game, Ptr<Object_08AC0290_1> self)) {
-    const Ptr<Object_08AC0248_1> object = self->f8;
-    self->f8 = 0u;
+    const Ptr<Object_08AC0248_1> object = self->stream;
+    self->stream = 0u;
     if (object != 0u) func_08B0EA58(game, object);
 }
 
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B0C3D0u, func_08B0C3D0, Void, (Game &game)) {
 GT_FUNCTION(0x08B1029Cu, finish_and_fire_callbacks, Word, (Game &game, Ptr<Object_08AC0248_1> self)) {
     {
         GT_FRAME(0x10u);
-        if (self->f4.f2C.f8.f0 != 0u) func_08B0DF0C(game, self);
+        if (self->lock.node.f8.f0 != 0u) func_08B0DF0C(game, self);
     }
     return fire_and_clear_callbacks(game, self);
 }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08B1039Cu, create_object_thread, Void, (Game &game, Ptr<Object_08B
     const Ptr<Object_08B1BA0C> answer_2 = create_thread_record_without_info(game, self + 0x94u, value);
     self->f90 = answer_2;
     answer_2->f8 = self;
-    answer_2->f4 = 0x08B102D0u;
+    answer_2->entry_point = 0x08B102D0u;
 }
 
 // Clears holder+0xC; if it held an object, calls the object's virtual slot +0x14 and tail-calls 0x08B18088 on it.

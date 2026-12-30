@@ -23,63 +23,63 @@ using namespace structured;
 // Unpacks the byte settings at source+0x113..0x11B into the float, half and byte fields of destination (+0xD4..+0xFC): a level and
 // up to two channels, each with kind, strength, a second value, count (byte * 100) and rate (strength / count^2).
 GT_FUNCTION(0x0894C294u, unpack_curve_settings, Void, (Game &game, Ptr<Object_0893C2C0> source, Ptr<Object_0894BFA0> destination)) {
-    const u32 level_byte = source->f113;
+    const u32 level_byte = source->level;
     u32 last_gate = 0u;
     if (level_byte != 0u) {
-        destination->fFC = static_cast<float>(level_byte) * float_of(0x3DCCCCCDu);
-        if (source->f116 != 0u && source->f118 != 0u) last_gate = source->f11A;
+        destination->multiplier_limit = static_cast<float>(level_byte) * float_of(0x3DCCCCCDu);
+        if (source->f116 != 0u && source->f118 != 0u) last_gate = source->last_gate;
     }
-    if (last_gate == 0u) destination->fFC = 0.0f;
-    if (destination->fFC == 0.0f) {
-        destination->fF4[1u] = 0.0f;
-        destination->fD4[1u] = 0u;
-        destination->fD8[0u] = 0u;
-        destination->fE4[0u] = 0.0f;
-        destination->fEC[0u] = 0.0f;
-        destination->fF4[0u] = 0.0f;
-        destination->fD4[0u] = 0u;
-        destination->fD8[1u] = 0u;
-        destination->fE4[1u] = 0.0f;
-        destination->fEC[1u] = 0.0f;
+    if (last_gate == 0u) destination->multiplier_limit = 0.0f;
+    if (destination->multiplier_limit == 0.0f) {
+        destination->quadratic_coeffs[1u] = 0.0f;
+        destination->limits[1u] = 0u;
+        destination->modes[0u] = 0u;
+        destination->base_values[0u] = 0.0f;
+        destination->gains[0u] = 0.0f;
+        destination->quadratic_coeffs[0u] = 0.0f;
+        destination->limits[0u] = 0u;
+        destination->modes[1u] = 0u;
+        destination->base_values[1u] = 0.0f;
+        destination->gains[1u] = 0.0f;
         return;
     }
 
-    const u32 first_kind = source->f114;
-    destination->fD8[0u] = first_kind;
-    if (first_kind >= 3u) destination->fD8[0u] = 0u;
+    const u32 first_kind = source->first_kind;
+    destination->modes[0u] = first_kind;
+    if (first_kind >= 3u) destination->modes[0u] = 0u;
     const float first_strength = static_cast<float>(source->f118) * float_of(0x3DCCCCCDu);
-    destination->fE4[0u] = first_strength;
-    destination->fEC[0u] = static_cast<float>(source->f11A) * float_of(0x3DCCCCCDu);
+    destination->base_values[0u] = first_strength;
+    destination->gains[0u] = static_cast<float>(source->last_gate) * float_of(0x3DCCCCCDu);
     const u32 first_byte = source->f116;
-    destination->fF4[1u] = 0.0f;
+    destination->quadratic_coeffs[1u] = 0.0f;
     const s32 first_count = static_cast<s16>(first_byte * 100u);
-    destination->fD4[0u] = static_cast<u32>(first_count);
-    destination->fD8[1u] = 0u;
+    destination->limits[0u] = static_cast<u32>(first_count);
+    destination->modes[1u] = 0u;
     const float first_square = static_cast<float>(first_count) * static_cast<float>(first_count);
-    destination->fE4[1u] = 0.0f;
+    destination->base_values[1u] = 0.0f;
     const float first_rate = first_strength / first_square;
-    destination->fEC[1u] = 0.0f;
-    destination->fD4[1u] = 0u;
-    destination->fF4[0u] = first_rate;
+    destination->gains[1u] = 0.0f;
+    destination->limits[1u] = 0u;
+    destination->quadratic_coeffs[0u] = first_rate;
 
-    const u32 strength_byte = source->f119;
-    const u32 extra_byte = source->f11B;
-    const u32 count_byte = source->f117;
+    const u32 strength_byte = source->strength;
+    const u32 extra_byte = source->extra_value;
+    const u32 count_byte = source->count;
     const u32 sum = strength_byte + extra_byte + count_byte;
     if (sum == 0u || strength_byte == 0u || count_byte == 0u || extra_byte == 0u) {
         return;
     }
 
-    const u32 second_kind = source->f115;
-    destination->fD8[1u] = second_kind;
-    if (second_kind >= 3u) destination->fD8[1u] = 0u;
-    const float second_strength = static_cast<float>(source->f119) * float_of(0x3DCCCCCDu);
-    destination->fE4[1u] = second_strength;
-    destination->fEC[1u] = static_cast<float>(source->f11B) * float_of(0x3DCCCCCDu);
-    const s32 second_count = static_cast<s16>(source->f117 * 100u);
-    destination->fD4[1u] = static_cast<u32>(second_count);
+    const u32 second_kind = source->second_kind;
+    destination->modes[1u] = second_kind;
+    if (second_kind >= 3u) destination->modes[1u] = 0u;
+    const float second_strength = static_cast<float>(source->strength) * float_of(0x3DCCCCCDu);
+    destination->base_values[1u] = second_strength;
+    destination->gains[1u] = static_cast<float>(source->extra_value) * float_of(0x3DCCCCCDu);
+    const s32 second_count = static_cast<s16>(source->count * 100u);
+    destination->limits[1u] = static_cast<u32>(second_count);
     const float second_square = static_cast<float>(second_count) * static_cast<float>(second_count);
-    destination->fF4[1u] = second_strength / second_square;
+    destination->quadratic_coeffs[1u] = second_strength / second_square;
 }
 
 // Sets up object: +0xDC = max(a2, 0), +0x20 = whether a1 is set, then runs the set-up calls with the byte mode_word for the first one.
@@ -88,16 +88,16 @@ GT_FUNCTION(0x0894D094u, initialize_world_entries, Void, (Game &game, Ptr<World>
     const u32 mode = mode_word & 0xFFu;
     {
         GT_FRAME(0x10u);
-        object->fDC = amount;
+        object->mode = amount;
         func_0894D038(game, object, mode);
-        object->f20 = 0u;
+        object->remaining_count = 0u;
         if (enabled != 0u) {
-            object->f20 = 1u;
+            object->remaining_count = 1u;
         }
         reset_twelve_word_state(game, object);
         reset_entry_records(game, object, 0xFFFFFFFFu);
         clear_all_entry_statistics(game, object, 0xFFFFFFFFu);
-        initialize_parameters_and_tables(game, object, address_of(object->fE0));
+        initialize_parameters_and_tables(game, object, address_of(object->parameters_and_tables));
     }
     func_0894CCAC(game);
 }
@@ -106,10 +106,10 @@ GT_FUNCTION(0x0894D094u, initialize_world_entries, Void, (Game &game, Ptr<World>
 // Returns 1 when it did, else 0.
 GT_FUNCTION(0x0894D63Cu, release_entry_by_index, Word, (Game &game, Ptr<World> object, u32 index)) {
     GT_FRAME(0x10u);
-    if (signed_of(index) < signed_of(object->f8)) {
+    if (signed_of(index) < signed_of(object->car_slot_count)) {
         const Ptr<Object_08BDFFB0> record = func_0894CF40(game, object, index);
         if (record->f4 != 0u) {
-            record->f8 = 0u;
+            record->present = 0u;
             const Ptr<Object_08BDFFB0> again = func_0894CF40(game, object, index);
             again->f4 = 0u;
             set_entry_state_three(game, object, index);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x0894F5D0u, update_traction_and_wheel_factors, Void, (Game &game, P
         part = object->record + 0x1430u;
         const Ptr<CarState> record = object->state;
         apply_traction_control(game, object, part);
-        is_low = record->f53C < float_of(0x3DCCCCCDu) ? 1u : 0u;
+        is_low = record->brake_input < float_of(0x3DCCCCCDu) ? 1u : 0u;
     }
     update_wheel_drive_brake_factors(game, object, part, is_low);
 }
@@ -192,28 +192,28 @@ GT_FUNCTION(0x08952A5Cu, reset_state_from_settings, Void, (Game &game, Ptr<Car> 
     state->f50A = 0u;
     state->f500 = 0u;
     update_release_factor_and_flags(game, object, 0u, 0u, 0u);
-    state->f520 = settings->f8;
+    state->steering_angle = settings->f8;
     const float start = settings->f0;
     state->throttle = start;
-    state->f534 = start;
+    state->throttle_input = start;
     state->brake = settings->f4;
     func_089567B4(game, object, settings->f4);
     const float field_53C = settings->fC;
     state->f510 = 0u;
-    state->f53C = field_53C;
+    state->brake_input = field_53C;
     u32 kind = settings->f10;
     if (kind == 2u) {
         state->f510 = 1u;
         kind = settings->f10;
     }
     if (kind == 1u) state->f512 = kind;
-    const float range = state->f520;
+    const float range = state->steering_angle;
     const float clamped = scale_and_clamp_unit(game, range);
     const float scaled = clamped * float_of(0x3F2AACDAu);
-    state->f51C = range;
+    state->steering_range = range;
     state->f518 = scaled;
     compute_yaw_ratio_and_gain(game, object, &local_4, &local_0, frame.at(8u), &local_C, 0.0f);
-    state->f560 = local_4;
+    state->sensitivity = local_4;
 }
 
 // Writes to out the blend of the object's vector for wheel/entry `index` with the 12-byte record `index` of 0x089551B0 (+0xC8);
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08956930u, update_lean_flag_byte, Void, (Game &game, Ptr<Car> obje
                 const float second = psp_mul(state->up.y, state->f64.f0[1u]);
                 value = (first + second) + psp_mul(weight, state->up.z);
             }
-            const Ptr<u8> flags_address = address_of(state->f74B);
+            const Ptr<u8> flags_address = address_of(state->flags);
             u32 flags = *flags_address;
             if ((flags & 2u) == 0u) {
                 bool start = value < float_of(0x3DCCCCCDu);
@@ -308,11 +308,11 @@ GT_FUNCTION(0x08958974u, update_feedback_offset, Void, (Game &game, Ptr<Car> obj
     float span = 0.0f;
     float low = 0.0f;
     if (table->f54 < speed) {
-        span = state->f520 * table->f5C;
+        span = state->steering_angle * table->f5C;
         gain = table->f64;
         low = table->f6C;
     } else if (table->f50 < speed) {
-        span = state->f520 * table->f58;
+        span = state->steering_angle * table->f58;
         low = table->f68;
     }
     const float step = gain * func_0895549C(game, object);

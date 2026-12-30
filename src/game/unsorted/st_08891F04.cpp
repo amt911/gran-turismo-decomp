@@ -38,7 +38,7 @@ GT_FUNCTION(0x088921E0u, load_entry_car_from_data, Word, (Game &game, u32 target
     const Ptr<Object_088A3654> found = get_entry_vehicle(game, word(game, table_slot), context);
     func_088A6DE4(game, &parameter, __builtin_bswap32(entry->f4));
     if (mode != 0u) {
-        CarParameter_deep_copy(game, address_of(found->f8), &parameter);
+        CarParameter_deep_copy(game, address_of(found->car_parameter), &parameter);
         set_up_indexed_car_record(game, word(game, word(game, object_slot) + 0x90u), context, &parameter, 0u);
     } else {
         apply_settings_if_same_car(game, found, pointer_cast<Object_088A4068_1>(&parameter));

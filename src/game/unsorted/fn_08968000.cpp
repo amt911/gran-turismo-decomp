@@ -81,7 +81,7 @@ GT_FUNCTION(0x089685D4u, mWidget_set_translate_x, Word, (Game &game, Ptr<mWidget
 
 GT_FUNCTION(0x089685ECu, mWidget_set_translate_y, Word, (Game &game, Ptr<mWidget> self, float value)) {
     const u32 flags = self->fE0 | 0x100000u;
-    self->fC0 = std::bit_cast<u32>(value);
+    self->translate_y = std::bit_cast<u32>(value);
     self->fE0 = flags;
     return flags;
 }
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08968634u, mWidget_set_translate, Void, (Game &game, Ptr<mWidget> 
     self->translate_x = v->f0;
     const u32 flags = self->fE0 | 0x100000u;
     self->fE0 = flags;
-    self->fC0 = v->f4;
+    self->translate_y = v->f4;
 }
 
 GT_FUNCTION(0x08968658u, mWidget_get_translate_x, Float, (Game &game, Ptr<Object_08968658> self)) {
@@ -145,10 +145,10 @@ GT_FUNCTION(0x08968668u, func_08968668, Word, (Game &game, Ptr<Object_08968668> 
 GT_FUNCTION(0x08968708u, find_unflagged_linked_object, Word, (Game &game, Ptr<Object_08965D98> self)) {
     GT_FRAME(0x10u);
     Ptr<Object_08965D98> current = func_08965D98(game, self);
-    if (current != 0u && (current->fE0 & 0x1000u) != 0u) {
+    if (current != 0u && (current->flags & 0x1000u) != 0u) {
         for (;;) {
             current = func_08965D98(game, current);
-            if (current == 0u || (current->fE0 & 0x1000u) == 0u) break;
+            if (current == 0u || (current->flags & 0x1000u) == 0u) break;
         }
     }
     return current;
@@ -198,9 +198,9 @@ GT_FUNCTION(0x0896890Cu, sync_transform_block, Void, (Game &game, Ptr<Object_088
             const Ptr<Object_0896B0E4_result> block = allocate_memory(game, 52u, 4u);
             if (block != 0u) {
                 const u32 half = std::bit_cast<u32>(0.5f);
-                const u32 flags = (block->f30 | 15u) & ~0x1FF0u;
+                const u32 flags = (block->flags | 15u) & ~0x1FF0u;
                 block->f24 = half;
-                block->f30 = flags;
+                block->flags = flags;
                 for (u32 at = 0; at < 32u; at += 4u) put(game, block + at, 0u);
                 block->f20 = half;
                 for (u32 at = 40u; at < 48u; at += 2u) put16(game, block + at, 0u);
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08968A98u, find_next_window, Word, (Game &game, Ptr<Object_08808D5
 // node's virtual +0x19C allows, the same for each child (+0xF4, next func_08968A38), recursively.
 GT_FUNCTION(0x08968B00u, visit_tree_attachments_second, Void, (Game &game, Ptr<Object_08809BB0_1> x, Ptr<Object_08808D54> node)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_089D83F4> item = pointer_cast<Object_089D83F4>(node->f84.fC); item != 0u; item = item->f54)
+    for (Ptr<Object_089D83F4> item = pointer_cast<Object_089D83F4>(node->f84.fC); item != 0u; item = item->next)
         (void)call_slot(game, item, 448u, {item, x});
     if (call_pointer(game, node->f0->f19C, {node}).v0 == 0u) return;
     for (Ptr<Object_08808D54> child = node->fE8.fC; child != 0u; child = func_08968A38(game, child))
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08968B00u, visit_tree_attachments_second, Void, (Game &game, Ptr<O
 // virtual +0x19C holds, the same for each child (+0xF4, next func_08968A38), recursively.
 GT_FUNCTION(0x08968B9Cu, visit_tree_attachments_first, Void, (Game &game, Ptr<Object_08809BB0_1> x, Ptr<Object_08808D54> node)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_089D83F4> item = pointer_cast<Object_089D83F4>(node->f84.fC); item != 0u; item = item->f54)
+    for (Ptr<Object_089D83F4> item = pointer_cast<Object_089D83F4>(node->f84.fC); item != 0u; item = item->next)
         (void)call_slot(game, item, 0x1BCu, {item, x});
     const u32 answer = call_pointer(game, node->f0->f19C, {node}).v0;
     if (answer == 0u) return;
@@ -326,7 +326,7 @@ GT_FUNCTION(0x08968D94u, is_checked_and_flagged, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x10u);
     u32 result = 0u;
     if (mWidget_get_packable(game, self) != 0u) {
-        const u32 flags = self->fE0;
+        const u32 flags = self->state_flags;
         if ((flags & 0x4000u) != 0u || (flags & 0x80000u) != 0u) result = 1u;
     }
     return result;
@@ -365,9 +365,9 @@ GT_FUNCTION(0x08968E70u, find_unflagged_ancestor, Word, (Game &game, Ptr<Object_
 // mWidget_set_center(this, const float v[2]): +0xA4 = v[0], +0xA8 = v[1], setting bit 20 of +0xE0.
 GT_FUNCTION(0x08968ED8u, mWidget_set_center, Word, (Game &game, Ptr<Object_08968ED8> self, Ptr<Object_08968ED8_1> object)) {
     self->center_x = object->f0;
-    const u32 flags = self->fE0 | 0x100000u;
+    const u32 flags = self->flags | 0x100000u;
     const u32 second = object->f4;
-    self->fE0 = flags;
+    self->flags = flags;
     self->center_y = second;
     return 0x100000u;
 }
@@ -382,8 +382,8 @@ GT_FUNCTION(0x08968EFCu, mWidget_set_skew, Void, (Game &game, Ptr<mWidget> self,
 // mWidget_set_scale(this, const float v[2]): +0xB4/+0xB8 = v and flag 0x100000 set (+0xE0).
 GT_FUNCTION(0x08968F20u, mWidget_set_scale, Void, (Game &game, Ptr<Object_08968ED8> self, Ptr<Object_08968F20_1> v)) {
     self->scale_x = v->f0;
-    const u32 flags = self->fE0 | 0x100000u;
-    self->fE0 = flags;
+    const u32 flags = self->flags | 0x100000u;
+    self->flags = flags;
     self->scale_y = v->f4;
 }
 
@@ -427,9 +427,9 @@ GT_FUNCTION(0x08968FE4u, create_transform, Word, (Game &game)) {
         object->f0 = 0u;
         object->f1C = one;
         object->f10 = 0u;
-        object->f20 = 0.0f;
+        object->timer = 0.0f;
         (void)Holder_copy_2(game, object + 0x24u, kLookupTable);
-        object->f28 &= ~3u;
+        object->flags &= ~3u;
     }
     return object;
 }
@@ -625,8 +625,8 @@ GT_FUNCTION(0x0896A540u, mWidget_update_layout_and_children, Word, (Game &game, 
     u32 result = reapply_current_size(game, self);
     Ptr<Object_089D83F4> child = pointer_cast<Object_089D83F4>(self->f84.fC);
     while (child != 0u) {
-        result = call_pointer(game, child->f0->f12C, {child}).v0;
-        child = child->f54;
+        result = call_pointer(game, child->method_table->f12C, {child}).v0;
+        child = child->next;
     }
     return result;
 }
@@ -668,26 +668,26 @@ GT_FUNCTION(0x0896A8F8u, update_block_size, Void, (Game &game, Ptr<Object_08965B
         const u32 answer = mWidget_get_packing(game, self);
         if (answer == 0u) return;
         (void)get_rectangle_by_mode(game, self, 0u, 0u, &local_0, &local_4);
-        Ptr<Object_08966CF0_block> block = self->f80;
+        Ptr<Object_08966CF0_block> block = self->packing;
         const float w = local_0;
         if (!(block->f18 == w)) {
             block->f18 = w;
-            self->fE4 |= 8u;
-            block = self->f80;
+            self->pack_flags |= 8u;
+            block = self->packing;
         }
         const float h = local_4;
         if (!(block->f1C == h)) {
             block->f1C = h;
-            self->fE4 |= 8u;
-            block = self->f80;
+            self->pack_flags |= 8u;
+            block = self->packing;
         }
         const u32 flags = block->f30;
-        const u32 want = (self->fE0 >> 14) & 1u;
+        const u32 want = (self->state_flags >> 14) & 1u;
         // v0 ends as the wanted bit, or as the flag word stored when it changes
         if (want != ((flags >> 12) & 1u)) {
             block->f30 = (flags & ~0x1000u) | (want << 12);
-            const u32 answer_2 = self->fE4 | 4u;
-            self->fE4 = answer_2;
+            const u32 answer_2 = self->pack_flags | 4u;
+            self->pack_flags = answer_2;
         }
     }
 }
@@ -758,7 +758,7 @@ GT_FUNCTION(0x0896B7ACu, get_size_2, Void, (Game &game, Ptr<Object_08965BE0> sel
         (void)get_rectangle_by_mode(game, self, 0u, 0u, w, h);
         return;
     }
-    const auto constraints = [&] { return u32(self->f80); };
+    const auto constraints = [&] { return u32(self->packing); };
     const auto measure = [&](Ptr<u32> out, bool width) {
         (void)get_rectangle_by_mode(game, self, 0u, 0u, width ? frame.at(0u) : 0u, width ? 0u : frame.at(0u));
         *out = word(game, frame.at(0u));
@@ -804,11 +804,11 @@ GT_FUNCTION(0x0896BA28u, func_0896BA28, Void, (Game &game)) {
 GT_FUNCTION(0x0896BA78u, func_0896BA78, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = get_mwidget_property_map(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 
@@ -818,9 +818,9 @@ GT_FUNCTION(0x0896BA78u, func_0896BA78, Word, (Game &game)) {
 // mNode_destroy_2(a0), and free_memory(a0, 0xF0, 4). v0 = the last answer.
 GT_FUNCTION(0x0896BABCu, mWidget_destroy_and_free, Void, (Game &game, Ptr<mWidget> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CB92F8;
-    self->f38 = methods_08CB9530;
-    free_if_not_null(game, self->f80);
+    self->method_table = methods_08CB92F8;
+    self->secondary_method_table = methods_08CB9530;
+    free_if_not_null(game, self->allocated_buffer);
     destroy_widget_member_and_free(game, self->fD0);
     const u32 holder = self->tooltip_key;
     const u32 tail = holder - 0xCu;
@@ -828,8 +828,8 @@ GT_FUNCTION(0x0896BABCu, mWidget_destroy_and_free, Void, (Game &game, Ptr<mWidge
         const u32 code = exchange_and_add(game, holder - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(code) <= 0) String_free_block(game, tail);
     }
-    gt_core_holder_destroy(game, address_of(self->fA0));
-    Class_08CCEF10_destroy(game, address_of(self->f84));
+    gt_core_holder_destroy(game, address_of(self->core_holder));
+    Class_08CCEF10_destroy(game, address_of(self->child));
     mNode_destroy_2(game, pointer_cast<mNode>(self));
     free_memory(game, self);
 }
@@ -839,9 +839,9 @@ GT_FUNCTION(0x0896BABCu, mWidget_destroy_and_free, Void, (Game &game, Ptr<mWidge
 // and a non-positive answer reports through 0x08B8542C. Finally 0x08A5B9EC on +0xA0 and 0x089B8884 on +0x84 run, and 0x089BBAC8 on the object.
 GT_FUNCTION(0x0896BB6Cu, mWidget_destroy, Word, (Game &game, Ptr<mWidget> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CB92F8;
-    self->f38 = methods_08CB9530;
-    free_if_not_null(game, self->f80);
+    self->method_table = methods_08CB92F8;
+    self->secondary_method_table = methods_08CB9530;
+    free_if_not_null(game, self->allocated_buffer);
     destroy_widget_member_and_free(game, self->fD0);
     const u32 table = self->tooltip_key;
     const u32 first = table - 0xCu;
@@ -849,8 +849,8 @@ GT_FUNCTION(0x0896BB6Cu, mWidget_destroy, Word, (Game &game, Ptr<mWidget> self))
         const u32 status = exchange_and_add(game, table - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(status) <= 0) String_free_block(game, first);
     }
-    gt_core_holder_destroy(game, address_of(self->fA0));
-    Class_08CCEF10_destroy(game, address_of(self->f84));
+    gt_core_holder_destroy(game, address_of(self->core_holder));
+    Class_08CCEF10_destroy(game, address_of(self->child));
     return mNode_destroy_2(game, pointer_cast<mNode>(self));
 }
 
@@ -862,21 +862,21 @@ GT_FUNCTION(0x0896BDF8u, mWidget_construct_2, Void, (Game &game, Ptr<mWidget> se
     constexpr u32 kEmptyString = &g_08D74FDC;
     GT_FRAME(0x10u);
     (void)mNode_construct(game, pointer_cast<mNode>(self));
-    self->f0 = methods_08CB92F8;
-    self->f38 = methods_08CB9530;
+    self->method_table = methods_08CB92F8;
+    self->secondary_method_table = methods_08CB9530;
     self->height = 128.0f;
     self->width = 128.0f;
     self->y = 0u;
     self->x = 0u;
-    self->f80 = 0u;
-    (void)Class_08CCEF10_construct_2(game, address_of(self->f84), pointer_cast<Object_08808D54>(self));
-    (void)func_0897D9C0(game, address_of(self->fA0), kNullValue);
+    self->allocated_buffer = 0u;
+    (void)Class_08CCEF10_construct_2(game, address_of(self->child), pointer_cast<Object_08808D54>(self));
+    (void)func_0897D9C0(game, address_of(self->core_holder), kNullValue);
     u32 flags = self->fE0;
     flags = ((flags & ~0x3FFFu) | 0x4000u) & ~0x8000u;
     flags = ((flags | 0x10000u) & ~0x1E0000u & ~0x600000u) | (2u << 21);
     flags = ((flags & ~0x800000u) | 0x1000000u) & ~0x2000000u;
     flags |= 0x04000000u | 0x08000000u | 0x10000000u | 0x20000000u | 0x40000000u | 0x80000000u;
-    self->fE4 &= ~0x1FFu;
+    self->control_flags &= ~0x1FFu;
     self->opacity = 1.0f;
     self->tooltip_key = kEmptyString;
     self->cursor_align_y = 0.5f;

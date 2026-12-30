@@ -122,8 +122,8 @@ u32 apply_stream_value_twice(Game &game, u32 self, u32 stream, u32 first, u32 se
 GT_FUNCTION(0x088E8394u, validate_qualifying_car_record, Word, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088E8394_1> out)) {
     GT_FRAME(0x20u);
     u32 result = 0u;
-    const Ptr<Object_088E82AC_mirror> link = pointer_cast<Object_088E82AC_mirror>(self->f2E4);
-    const u32 kind = self->f4;
+    const Ptr<Object_088E82AC_mirror> link = pointer_cast<Object_088E82AC_mirror>(self->attached_vector);
+    const u32 kind = self->entry_type;
     if (link != 0u && kind != 3u && sext(link->f0, 8) != 0xFFFFFFFFu && sext(link->f37, 8) != 0u) {
         const Ptr<Object_088E8394_answer> answer = get_sum_if_set(game, self);
         const Ptr<Object_088E8394_answer> object = answer;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x088E8394u, validate_qualifying_car_record, Word, (Game &game, Ptr<
                 if (object_word != 1u) {
                     result = 1u;
                 } else {
-                    result = u32(object->f4) == sext(u8_at(game, self->f2E4 + 0x3Fu), 8) ? 1u : 0u;
+                    result = u32(object->f4) == sext(u8_at(game, self->attached_vector + 0x3Fu), 8) ? 1u : 0u;
                 }
             }
         }

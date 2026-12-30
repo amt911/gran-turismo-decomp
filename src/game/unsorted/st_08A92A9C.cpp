@@ -157,10 +157,10 @@ GT_FUNCTION(0x08A9402Cu, hByteStream_construct_2, Void, (Game &game, Ptr<hByteSt
     {
         GT_FRAME(0x10u);
         hStream_construct(game, pointer_cast<Object_08A719F0>(self));
-        self->f0 = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
+        self->method_table = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
         Holder_make_empty(game, self + 0x1Cu);
         func_08A94CE8(game, self + 0x20u);
-        self->f24 = 0u;
+        self->cursor = 0u;
     }
     open_empty_buffer(game, self);
 }
@@ -169,10 +169,10 @@ GT_FUNCTION(0x08A9402Cu, hByteStream_construct_2, Void, (Game &game, Ptr<hByteSt
 GT_FUNCTION(0x08A942A0u, hByteStream_destroy, Word, (Game &game, Ptr<hByteStream> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
+        self->method_table = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
         reset_stream_state(game, self);
         gt_core_holder_destroy(game, self + 0x20u);
-        gt_core_holder_destroy(game, address_of(self->f1C));
+        gt_core_holder_destroy(game, address_of(self->holder));
     }
     return func_08A72308(game, pointer_cast<hStream>(self));
 }
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08A94BE8u, hByteData_copy_bytes_from_object, Word, (Game &game, Pt
         object = object_of();
         const Ptr<u8> p = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
         result = hByteData_set_size(game, self, n);
-        if (p != 0u && n != 0u) { frame.close(); return gt_libc_memcpy(game, self->f14, p, n); }
+        if (p != 0u && n != 0u) { frame.close(); return gt_libc_memcpy(game, self->buffer, p, n); }
     }
     return result;
 }
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08A95718u, hByteData_to_string, Word, (Game &game, Ptr<hByteData> 
         const Ptr<hByteData> self = value;
         const Ptr<Object_08A95718_1> source = source_object;
         const Ptr<Object_08A95718_sentinel> sentinel = &g_08D74FD0;
-        self->f0 = address_of(sentinel->fC);
+        self->method_table = address_of(sentinel->fC);
         const u32 extra = source->f1C;
         if (extra != 0u) {
             create_chars_from_bytes(game, frame.at(4u), source->f14, extra, frame.at(1u));

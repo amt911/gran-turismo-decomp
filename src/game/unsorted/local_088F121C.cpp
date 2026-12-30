@@ -118,13 +118,13 @@ GT_FUNCTION(0x08B8D96Cu, construct_substring, Void, (Game &game, Ptr<Object_08B8
     if (length < position) {
         func_08B5AEDC(game, text_08C9C3CC);
         // It does not return. The original would go on with whatever registers it left, so no argument is passed.
-        out->f0 = construct_narrow_string_from_range(game, text_08C9C3CC, string);
+        out->string_data = construct_narrow_string_from_range(game, text_08C9C3CC, string);
         return;
     }
     const u32 rest = length - position;
     if (!(count < rest)) count = rest;
     const u32 result = construct_narrow_string_from_range(game, data + position, data + count + position);
-    out->f0 = result;
+    out->string_data = result;
 }
 
 // 0x08C0D9E0: see copy_records.

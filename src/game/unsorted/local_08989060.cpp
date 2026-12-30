@@ -24,15 +24,15 @@ GT_FUNCTION(0x08989060u, mTextFace_scale_bounds_and_face_size, Word, (Game &game
     const Ptr<Object_0897D5D0> member = object + 0xF0u;
     GT_FRAME(0x20u);
     mWidget_scale_bounds_and_padding(game, pointer_cast<Object_08808D54>(object), scale_x, scale_y);
-    const float height = member->f44;
-    const float width = member->f40;
-    member->fC4 = 1u;
+    const float height = member->height;
+    const float width = member->width;
+    member->is_multiline = 1u;
     const float scaled_y = psp_mul(scale_y, height);
     const float scaled_x = psp_mul(scale_x, width);
-    member->fC0 = scaled_y;
-    member->fBC = scaled_x;
-    member->f40 = scaled_x;
-    member->f44 = scaled_y;
+    member->scale_y = scaled_y;
+    member->scale_x = scaled_x;
+    member->width = scaled_x;
+    member->height = scaled_y;
     return 1u;
 }
 

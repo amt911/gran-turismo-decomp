@@ -44,8 +44,8 @@ GT_FUNCTION(0x08A79354u, Object_toSymbol, Void, (Game &game, u32 owner, Ptr<Obje
     call_pointer(game, method, {address_of(out), object});
     const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
-    block->f0 = pointer_cast<u8>(methods_08CB6B88);
-    Symbol_copy(game, address_of(block->f14), &out);
+    block->method_table = pointer_cast<u8>(methods_08CB6B88);
+    Symbol_copy(game, address_of(block->symbol_value), &out);
     local_0 = block;
     Holder_copy(game, &wrapper, address_of(local_0));
     if (owner != address_of(wrapper)) gt_core_holder_reset(game, owner, wrapper);
@@ -123,11 +123,11 @@ GT_FUNCTION(0x08A80840u, hMethodObject_create_iterator_on_new_thread, Word, (Gam
     local_0 = first;
     Holder_copy_2(game, address_of(holder), address_of(local_0));
     const Ptr<Object_08C2822C> node = static_cast<u32>(operator_new(game, 0xCu));
-    node->f0 = methods_08CD1F30;
+    node->method_table = methods_08CD1F30;
     Holder_make_empty(game, node + 4u);
-    node->f0 = methods_08CD4168;
+    node->method_table = methods_08CD4168;
     hThread_new_object(game, node + 8u);
-    const Ptr<Object_08A61584> member = node->f8;
+    const Ptr<Object_08A61584> member = node->member;
     if (member == 0u) gt_core_null_object_check(game);
     call_object_and_resume(game, member, &holder, second, third);
     hIterator_new_object_for_2(game, pointer_cast<u32>(object), node);
@@ -140,11 +140,11 @@ GT_FUNCTION(0x08A80840u, hMethodObject_create_iterator_on_new_thread, Word, (Gam
 GT_FUNCTION(0x08A81288u, hMap_destroy, Word, (Game &game, Ptr<Object_08A80F84> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_08A80F84_0>(methods_08CB8798);
+        self->method_table = pointer_cast<Object_08A80F84_0>(methods_08CB8798);
         gt_core_holder_destroy(game, self + 0x30u);
         gt_core_holder_destroy(game, self + 0x2Cu);
-        const Ptr<Object_08C28648> list = address_of(self->f14);
-        destroy_map_tree_nodes(game, list, list->f4.f4);
+        const Ptr<Object_08C28648> list = address_of(self->root);
+        destroy_map_tree_nodes(game, list, list->header.f4);
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
@@ -161,13 +161,13 @@ GT_FUNCTION(0x08A818A0u, assign_converted_value, Void, (Game &game, u32 self, Pt
         Holder_make_empty(game, self);
         return;
     }
-    if (source->f14.f4.f10 == 0u) {
+    if (source->root.header.holder == 0u) {
         const Ptr<u32> slot = source + 0x30u;
         if (holder != slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), text);
         Holder_copy_3(game, self, holder);
         return;
     }
-    const Ptr<Object_08A818A0_next> object = source->f14.f4.f18;
+    const Ptr<Object_08A818A0_next> object = source->root.header.f18;
     if (object == 0u) {
         Holder_make_empty(game, self);
         return;
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08A818A0u, assign_converted_value, Void, (Game &game, u32 self, Pt
         Holder_copy_3(game, self, holder);
         return;
     }
-    const Ptr<Object_08A818A0_next> next = source->f14.f4.f18;
+    const Ptr<Object_08A818A0_next> next = source->root.header.f18;
     if (next == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A818A0_next_table> next_table = next->f0;
     const u32 write = next_table->f68;
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08A81BF4u, hMap_has_key, Word, (Game &game, Ptr<Object_08A80F84> s
     assign_converted_value(game, address_of(local_0), self, arg1);
     u32 result = 0u;
     if (local_0 != 0u) {
-        const u32 found = find_predicate_map_node(game, address_of(self->f14), address_of(local_0));
+        const u32 found = find_predicate_map_node(game, address_of(self->root), address_of(local_0));
         result = found != self + 0x18u ? 1u : 0u;
     }
     gt_core_holder_destroy(game, &local_0);

@@ -24,19 +24,19 @@ GT_FUNCTION(0x088B4938u, reset_car_tracking_dimensions, Word, (Game &game, Ptr<O
     {
         GT_FRAME(0x20u);
         const Ptr<Object_088B4384_result> value = func_088B4384(game);
-        self->f38 = value;
+        self->listener = value;
         for (u32 offset = 0x1B8u; offset <= 0x224u; offset += 4u) put(game, self + offset, 0u);
-        self->f1B8.f70 = 0xFFFFu;
-        self->f1B8.f74 = 0xFFFFu;
-        self->f1B8.f72 = 0xFFFFu;
+        self->tail.mode = 0xFFFFu;
+        self->tail.f74 = 0xFFFFu;
+        self->tail.f72 = 0xFFFFu;
         const Ptr<Object_088B199C> object = word(game, self + 4u);
         // The addresses of the blocks just zeroed are still in a2..t3 when the virtual function starts.
         const Ptr<u8> answer = call_virtual(game, object, 0x5Cu, {object, self->f3FC, self + 0x1E0u, self + 0x1ECu, self + 0x1F8u, self + 0x204u, self + 0x210u, self + 0x21Cu}).v0;
         if (answer != 0u) {
-            decode_and_adjust_parameters(game, address_of(self->f3C), answer, self + 8u, word(game, self + 0x18u), self->f3FC);
+            decode_and_adjust_parameters(game, address_of(self->lists), answer, self + 8u, word(game, self + 0x18u), self->f3FC);
         }
-        set_dimensions_from_car_record(game, address_of(self->f1B8), self + 8u);
-        reset_and_clear_fields(game, address_of(self->f260));
+        set_dimensions_from_car_record(game, address_of(self->tail), self + 8u);
+        reset_and_clear_fields(game, address_of(self->sink));
     }
     return reset_tracking_record(game, self);
 }
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088BAE08u, decode_record_parameters, Void, (Game &game, Ptr<Object
     if (range_byte != 0u) range = static_cast<float>(range_byte);
     const float unscaled = object->f0;
     object->f38 = range * degree_step;
-    const float scale = aux->fFC;
+    const float scale = aux->scale;
     object->f4C = 0u;
     const float scaled = psp_mul(unscaled, scale);
     object->f50 = 0.0f;
@@ -122,31 +122,31 @@ GT_FUNCTION(0x088BAE08u, decode_record_parameters, Void, (Game &game, Ptr<Object
 // current entry allows it, and reloads the float at state+0x1C from object[4]+0x1360 or from 0x088BDEE0(object, key).
 GT_FUNCTION(0x088BE160u, advance_target_speed_sequence, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088BB57C> state = self->f24;
+    const Ptr<Object_088BB57C> state = self->state;
     GT_LOCAL(Object_088C50B8, sequence, 0u);
-    func_088C50B8(game, &sequence, self->f1C, state->f10);
-    const u32 length = sequence.f0;
+    func_088C50B8(game, &sequence, self->f1C, state->phase);
+    const u32 length = sequence.count;
     advance_random_seed(game, state);
-    s32 previous_index = signed_of(state->f11) - 1;
+    s32 previous_index = signed_of(state->index) - 1;
     if (previous_index < 0) previous_index = signed_of(static_cast<u32>(previous_index) + length);
     const Ptr<Object_088BE160_entry> entry = func_088C50C4(game, pointer_cast<Object_088C50C4>(&sequence), static_cast<u32>(previous_index));
     if (entry->f2 >= -0x7E) {
-        const u32 kind_now = state->f13;
-        const float value = state->f1C;
-        state->f12 = kind_now;
-        state->f18 = value;
+        const u32 kind_now = state->kind;
+        const float value = state->target_value;
+        state->action = kind_now;
+        state->base_value = value;
     }
-    u32 position = state->f11;
+    u32 position = state->index;
     if (position == length) position = 0u;
-    const u32 key = skip_marked_records_forward(game, &sequence.f0, position);
+    const u32 key = skip_marked_records_forward(game, &sequence.count, position);
     const Ptr<u8> code = func_088C50C4(game, pointer_cast<Object_088C50C4>(&sequence), key);
     const u32 kind = *code;
-    state->f13 = kind;
+    state->kind = kind;
     if (kind == 0u) {
-        const Ptr<CarRecord> owner = self->f4.f0;
-        state->f1C = owner->f1360;
+        const Ptr<CarRecord> owner = self->f4.car_record;
+        state->target_value = owner->target_speed;
     } else if (kind < 3u) {
-        state->f1C = compute_target_speed_at_index(game, self, key);
+        state->target_value = compute_target_speed_at_index(game, self, key);
     }
 }
 
@@ -155,11 +155,11 @@ GT_FUNCTION(0x088BE160u, advance_target_speed_sequence, Void, (Game &game, Ptr<O
 GT_FUNCTION(0x088BE9C4u, get_lap_based_factor, Word, (Game &game, Ptr<Object_088BBA00_1> object, Ptr<float> out)) {
     GT_FRAME(0x30u);
     const Ptr<Object_088BC9A8> key = address_of(object->f4);
-    const Ptr<Object_08865F04_2> race = key->f8;
-    const Ptr<Object_088BB664_1> settings = object->f18;
+    const Ptr<Object_08865F04_2> race = key->data_table;
+    const Ptr<Object_088BB664_1> settings = object->point;
     const s32 laps = signed_of(RaceParameter_complete_laps(game, race + 4u));
-    const Ptr<Object_088BE9C4_record> record = get_entry_data(game, key->f8, key->fC);
-    const u32 enabled = settings->f98;
+    const Ptr<Object_088BE9C4_record> record = get_entry_data(game, key->data_table, key->index);
+    const u32 enabled = settings->enabled;
     const s32 needed = record->f18;
     if (enabled == 0u || laps <= 0 || needed <= 0 || laps < needed) {
         return 0u;
@@ -168,24 +168,24 @@ GT_FUNCTION(0x088BE9C4u, get_lap_based_factor, Word, (Game &game, Ptr<Object_088
         return 1u;
     }
     const Ptr<Object_088BBED4> clock = object->f1C;
-    const float rate = call_pointer(game, clock->f0->f14, {clock}).f0;
+    const float rate = call_pointer(game, clock->method_table->f14, {clock}).f0;
     const s32 remaining = needed - 1;
-    const Ptr<Object_08865F04_2> key_first = key->f8;
-    const u32 key_second = key->fC;
+    const Ptr<Object_08865F04_2> key_first = key->data_table;
+    const u32 key_second = key->index;
     const float total = rate * static_cast<float>(laps);
     const Ptr<float> base = get_entry_data(game, key_first, key_second);
     const float sum = psp_mul(rate, static_cast<float>(remaining)) + *base;
     float offset = 0.0f;
     if (0.0f < total) offset = sum / total;
-    const Ptr<Object_088BB4B8_1> tuning = object->f14;
-    float result = evaluate_curve_by_bisection(game, address_of(tuning->f27C), offset);
-    const u32 second = key->fC;
-    const s32 variants = signed_of(find_position_of_id(game, key->f8, second) + 1u);
+    const Ptr<Object_088BB4B8_1> tuning = object->settings;
+    float result = evaluate_curve_by_bisection(game, address_of(tuning->lap_curve), offset);
+    const u32 second = key->index;
+    const s32 variants = signed_of(find_position_of_id(game, key->data_table, second) + 1u);
     if (variants >= 2) result = psp_mul(result, tuning->f288 / static_cast<float>(variants));
-    const u32 level = settings->f99;
+    const u32 level = settings->level;
     if (level != 0u) {
         const float percent = static_cast<float>(signed_of(level - 1u)) / 100.0f;
-        result = psp_mul(result, evaluate_curve_by_bisection(game, address_of(tuning->f2B0), percent));
+        result = psp_mul(result, evaluate_curve_by_bisection(game, address_of(tuning->percent_curve), percent));
     }
     *out = result;
     return 1u;
@@ -197,20 +197,20 @@ GT_FUNCTION(0x088BF978u, select_entry_by_index, Void, (Game &game, u32 index, u3
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_088BBED4> proxy = owner->f1C;
-    const Ptr<Object_088BB57C> state = owner->f24;
+    const Ptr<Object_088BB57C> state = owner->state;
     const u32 answer = call_virtual(game, proxy, 0x24u, {proxy, index, owner}).v0;
     if (answer == 0xFFFFFFFFu) {
         return;
     }
     if (flag == 0u) {
-        if (index == state->f15) {
-            state->f20 = 1.0f - state->f20;
+        if (index == state->selected_index) {
+            state->blend = 1.0f - state->blend;
         } else {
-            state->f20 = 1.0f;
+            state->blend = 1.0f;
         }
-        const u32 previous = state->f10;
-        state->f10 = answer;
-        state->f15 = previous;
+        const u32 previous = state->phase;
+        state->phase = answer;
+        state->selected_index = previous;
         select_next_target_point(game, owner);
     } else {
         reset_and_select_target_point(game, answer, owner);
@@ -222,16 +222,16 @@ GT_FUNCTION(0x088BF978u, select_entry_by_index, Void, (Game &game, u32 index, u3
 GT_FUNCTION(0x088C066Cu, step_driving_record_and_steer, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_088BC574_2, local_0, 0u);
-    const Ptr<Object_088BB57C> record = self->f24;
-    const float saved_value = record->f28;
+    const Ptr<Object_088BB57C> record = self->state;
+    const float saved_value = record->level;
     reset_record_state(game, self);
-    if (signed_of(record->f8) <= 0) {
-        const Ptr<Object_088BC000_result> block = pointer_cast<Object_088BC000_result>(self->f4.f4);
-        const s32 mode = block->f3;
+    if (signed_of(record->distance) <= 0) {
+        const Ptr<Object_088BC000_result> block = pointer_cast<Object_088BC000_result>(self->f4.scale_object);
+        const s32 mode = block->mode;
         if (mode == 2) {
-            record->f28 = saved_value;
-            record->f24 = 0.0f;
-            record->f34 = 0.0f;
+            record->level = saved_value;
+            record->direction = 0.0f;
+            record->approach_target = 0.0f;
             update_position_based_ratio(game, self);
         }
     }
@@ -241,8 +241,8 @@ GT_FUNCTION(0x088C066Cu, step_driving_record_and_steer, Void, (Game &game, Ptr<O
     } else {
         compute_path_speed_limit(game, self);
         const Ptr<Object_088B8F38_1> flags = self->f2C;
-        const u32 value = flags->f0 & ~1u;
-        flags->f0 = value;
+        const u32 value = flags->flags & ~1u;
+        flags->flags = value;
         steer_position_around_obstacles(game, self, &local_0);
     }
 }
@@ -254,24 +254,24 @@ GT_FUNCTION(0x088C2724u, refresh_target_point_record, Void, (Game &game, Ptr<Obj
     GT_FRAME(0x90u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    const Ptr<Object_088BB57C> record = self->f24;
-    record->f68 = 1u;
-    Ptr<CarRecord> first = self->f4.f0;
+    const Ptr<Object_088BB57C> record = self->state;
+    record->random_seed = 1u;
+    Ptr<CarRecord> first = self->f4.car_record;
     s32 mode;
-    if (first == 0u || members->f4 == 0u || members->f8 == 0u) {
+    if (first == 0u || members->scale_object == 0u || members->data_table == 0u) {
         mode = 6;
-        record->f1C = 78.0f;
-        record->f18 = 78.0f;
+        record->target_value = 78.0f;
+        record->base_value = 78.0f;
     } else {
-        if (members->f4->f3 == 2) {
-            record->f68 = members->fC + 1u;
-            first = self->f4.f0;
+        if (members->scale_object->f3 == 2) {
+            record->random_seed = members->index + 1u;
+            first = self->f4.car_record;
         }
-        const float level = first->f1360;
+        const float level = first->target_speed;
         mode = 7;
-        record->f1C = level;
-        record->f18 = level;
-        if (members->f4->f3 != 0) mode = -1;
+        record->target_value = level;
+        record->base_value = level;
+        if (members->scale_object->f3 != 0) mode = -1;
     }
 
     const Ptr<Object_088984E4> owner = self->f0;
@@ -280,11 +280,11 @@ GT_FUNCTION(0x088C2724u, refresh_target_point_record, Void, (Game &game, Ptr<Obj
         const u32 kind = func_088B1A0C(game, self->f0);
         if (kind - 2u < 2u) record->fE = 1u;
     }
-    record->f78 = 1.0f;
+    record->amount = 1.0f;
     record->f70 = 1.0f;
     record->f74 = 1.0f;
     advance_random_seed(game, record);
-    record->f6A = record->f68 | 1u;
+    record->second_random_seed = record->random_seed | 1u;
     advance_second_random_seed(game, record);
     func_088C4D20(game, self);
 
@@ -293,7 +293,7 @@ GT_FUNCTION(0x088C2724u, refresh_target_point_record, Void, (Game &game, Ptr<Obj
     if (call_virtual(game, follower, 8u, {follower}).v0 == 0u) {
         return;
     }
-    if (mode == -1 && members->f0 != 0u && members->f4 != 0u && members->f8 != 0u) {
+    if (mode == -1 && members->car_record != 0u && members->scale_object != 0u && members->data_table != 0u) {
         mode = signed_of(choose_path_point_id(game, follower, members));
     }
     mode = signed_of(call_virtual(game, follower, 0x24u, {follower, static_cast<u32>(mode)}).v0);
@@ -302,9 +302,9 @@ GT_FUNCTION(0x088C2724u, refresh_target_point_record, Void, (Game &game, Ptr<Obj
     if (record->fE != 0u) return;
 
     GT_LOCAL(Object_088C50B8, sequence, 8u);
-    func_088C50B8(game, &sequence, follower, record->f10);
+    func_088C50B8(game, &sequence, follower, record->phase);
     const s32 length = s32_at(game, address_of(sequence));
-    s32 index = length + signed_of(record->f11) - 1;
+    s32 index = length + signed_of(record->index) - 1;
     while (index >= length) index -= length;
     const Ptr<Object_088C2724_step> step = func_088C50C4(game, pointer_cast<Object_088C50C4>(&sequence), static_cast<u32>(index));
     float span = step->f18;
@@ -318,12 +318,12 @@ GT_FUNCTION(0x088C2724u, refresh_target_point_record, Void, (Game &game, Ptr<Obj
     put(game, frame.at(0x18u), static_cast<u32>(mode));
     put(game, frame.at(0x10u), 1u);
     put(game, frame.at(0x14u), 1u);
-    const u32 from = members->fC;
-    const Ptr<Object_08865F04_2> to = members->f8;
-    put(game, frame.at(0x1Cu), record->f11);
+    const u32 from = members->index;
+    const Ptr<Object_08865F04_2> to = members->data_table;
+    put(game, frame.at(0x1Cu), record->index);
     const Ptr<float> position = get_entry_data(game, to, from);
     const float target = *position;
-    const Ptr<Object_088BC31C_scale_object> anchor = members->f4;
+    const Ptr<Object_088BC31C_scale_object> anchor = members->scale_object;
     put_float(game, frame.at(0x24u), 200.0f);
     put_float(game, frame.at(0x20u), target);
     put_float(game, frame.at(0x38u), anchor->f10);
@@ -332,11 +332,11 @@ GT_FUNCTION(0x088C2724u, refresh_target_point_record, Void, (Game &game, Ptr<Obj
     const u32 holder = call_virtual(game, follower, 0x1Cu, {follower}).v0;
     call_virtual(game, holder, 8u, {holder, follower, frame.at(0x10u)});
 
-    const Ptr<Object_088BC31C_scale_object> anchor_now = members->f4;
+    const Ptr<Object_088BC31C_scale_object> anchor_now = members->scale_object;
     const float dx = float_at(game, frame.at(0x38u)) - anchor_now->f10;
     const float dy = float_at(game, frame.at(0x3Cu)) - anchor_now->f14;
     const float angle = compute_arctangent2(game, -dx, dy);
-    const Ptr<Object_088BC31C_scale_object> anchor_last = members->f4;
+    const Ptr<Object_088BC31C_scale_object> anchor_last = members->scale_object;
     local_4 = angle;
     local_0 = anchor_last->f704;
     float turn = get_angle_difference(game, &local_4, &local_0);

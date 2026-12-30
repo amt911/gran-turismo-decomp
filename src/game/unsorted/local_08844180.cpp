@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B86674u, resize_byte_string_fill, Word, (Game &game, Ptr<u32> se
 // Assigns the `count` bytes at `begin` to the string at `self`. A source outside its buffer, or a buffer whose word at -4 is
 // positive, is handed to 0x08B94540; otherwise the bytes are copied in place.
 GT_FUNCTION(0x08B945C4u, assign_chars_2, Void, (Game &game, Ptr<Object_089F09EC_1> self, Ptr<u8> begin, u32 count)) {
-    Ptr<Object_0880D054_2> data = self->f0;
+    Ptr<Object_0880D054_2> data = self->string_data;
     {
         GT_FRAME(0x10u);
         u32 length = word(game, data - 0xCu);
@@ -96,22 +96,22 @@ GT_FUNCTION(0x08B945C4u, assign_chars_2, Void, (Game &game, Ptr<Object_089F09EC_
             Ptr<Object_0880D054_2> target = data;
             if (offset >= count) {
                 if (count == 1u) {
-                    data->f0[0u] = *begin;
+                    data->buffer[0u] = *begin;
                 } else {
                     gt_libc_memcpy(game, data, begin, count);
                 }
-                target = self->f0;
+                target = self->string_data;
             } else if (offset != 0u) {
                 if (count == 1u) {
-                    data->f0[0u] = *begin;
+                    data->buffer[0u] = *begin;
                 } else {
-                    gt_libc_memmove(game, address_of(data->f0[0u]), begin, count);
+                    gt_libc_memmove(game, address_of(data->buffer[0u]), begin, count);
                 }
-                target = self->f0;
+                target = self->string_data;
             }
             put(game, target - 4u, 0u);
             put(game, target - 0xCu, count);
-            target->f0[count] = g_08CBF760;
+            target->buffer[count] = g_08CBF760;
             return;
         }
     }
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08BAFD74u, replace_string_bytes, Void, (Game &game, Ptr<Object_088
     const Ptr<Object_0880D054_2> destination = new_data + position;
     const auto move = [&](Ptr<Object_0880D054_2> to, Ptr<u8> from, u32 bytes) {
         if (bytes == 1u) {
-            to->f0[0u] = *from;
+            to->buffer[0u] = *from;
         } else {
             gt_libc_memcpy(game, to, from, bytes);
         }
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08BAFD74u, replace_string_bytes, Void, (Game &game, Ptr<Object_088
     } else {
         const u32 offset = destination - new_source;
         move(destination, new_source, offset);
-        move(destination + offset, address_of(destination->f0[count]), count - offset);
+        move(destination + offset, address_of(destination->buffer[count]), count - offset);
     }
 }
 

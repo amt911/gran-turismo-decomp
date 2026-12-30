@@ -36,19 +36,19 @@ GT_FUNCTION(0x088DBF0Cu, update_network_finish_sequence, Void, (Game &game, Ptr<
             timed->f28 = 0u;
             timed->f2C = 0u;
             const Ptr<Object_088DC180> last = word(game, self + 0x130u);
-            last->f13 = 0u;
-            player = self->f5E8.f28.f2C.f4;
+            last->finish_flag = 0u;
+            player = self->f5E8.channel.node.f4;
             break;
         }
         case 1u: {
             const Ptr<Object_088DC180> inner = word(game, self + 0x130u);
-            if (inner->f19 == 0u) return;
-            const u32 ready = func_088E48A4(game, self->f5E8.f28.f2C.f4);
+            if (inner->match_confirmed_flag == 0u) return;
+            const u32 ready = func_088E48A4(game, self->f5E8.channel.node.f4);
             if (ready == 0u) {
                 self->f5C4 = 2u;
                 return;
             }
-            const u64 deadline = get_ready_wide_value(game, self->f5E8.f28.f2C.f4);
+            const u64 deadline = get_ready_wide_value(game, self->f5E8.channel.node.f4);
             const u32 low = static_cast<u32>(deadline);
             const u32 high = static_cast<u32>(deadline >> 32);
             if ((low | high) == 0u) {
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088DBF0Cu, update_network_finish_sequence, Void, (Game &game, Ptr<
             }
             set_record_byte_if_confirmed(game, self, 3u);
             const Ptr<Object_088DC180> inner = word(game, self + 0x130u);
-            if (inner->f1A != 3u) return;
+            if (inner->session_result != 3u) return;
             const u64 now = get_time_milliseconds(game, self);
             const u32 carried = static_cast<u32>(now) + 0x5DCu;
             inner->f28 = carried;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x088DBF0Cu, update_network_finish_sequence, Void, (Game &game, Ptr<
             }
             set_record_byte_if_confirmed(game, self, 1u);
             const Ptr<Object_088DC180> inner = word(game, self + 0x130u);
-            if (inner->f1A != 3u) self->f5C4 = 0u;
+            if (inner->session_result != 3u) self->f5C4 = 0u;
             return;
         }
         }

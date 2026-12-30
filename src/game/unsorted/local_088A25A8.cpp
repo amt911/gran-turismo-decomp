@@ -31,14 +31,14 @@ GT_FUNCTION(0x088A25A8u, Class_08CC2800_update_list_item_entry, Word, (Game &gam
         if (call_virtual(game, object, 0x60u, {object}).v0 != 0u) state = 2u;
         extra = func_088970D4(game, address_of(object->f20));
     }
-    const s32 kind = self->f10[index];
-    const Ptr<Object_088A6068_1> record = self->f4C + static_cast<u32>(kind) * 0x690u;
-    const u32 drawn = set_entry_type(game, self->f54, index, state, extra, record);
-    if (self->f18 == 0u) return drawn;
-    const Ptr<u8> updated = relink_entry_pair(game, self->f3C, index, first);
+    const s32 kind = self->slot_map[index];
+    const Ptr<Object_088A6068_1> record = self->records + static_cast<u32>(kind) * 0x690u;
+    const u32 drawn = set_entry_type(game, self->world, index, state, extra, record);
+    if (self->is_initialized == 0u) return drawn;
+    const Ptr<u8> updated = relink_entry_pair(game, self->record_map, index, first);
     if (second == 0u) return updated;
     frame.close();
-    return set_record_value(game, self->f3C, first, second);
+    return set_record_value(game, self->record_map, first, second);
 }
 
 // Fills out[0..3] (two shared pointers, owner, request) from the request {size, name}: allocates size bytes under

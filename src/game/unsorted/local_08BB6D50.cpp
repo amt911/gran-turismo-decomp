@@ -310,18 +310,18 @@ void release(Game &game, Frame &frame, u32 object, u32 size_slot) {
 GT_FUNCTION(0x08BB6D50u, expand_best_path_node, Void, (Game &game, Ptr<Object_08BB404C> table, u32 source)) {
     Frame frame(game, kFrameBytes);
     put(game, frame.at(0x54), source);
-    const Ptr<Object_08B5F174> header = address_of(table->f4);
+    const Ptr<Object_08B5F174> header = address_of(table->header);
     const Ptr<Object_088B5DA4> extra = address_of(table->f34);
-    const Ptr<Object_08BB6D50_current_slot> current_slot = address_of(table->f28);
+    const Ptr<Object_08BB6D50_current_slot> current_slot = address_of(table->current_slot);
     const Ptr<Object_08BB6D50_vector> vector = table + 0x18u;
 
     {
-        const Ptr<Object_08B5F174> leftmost = table->f4.f8.f0;
+        const Ptr<Object_08B5F174> leftmost = table->header.leftmost.f0;
         put(game, frame.at(kSlotNode), leftmost);
         const Ptr<Object_08BB6D50_removed> removed = unlink_tree_node_and_rebalance(game, leftmost, header);
         release(game, frame, removed->f10, kSlotFirstSize);
         free_heap_block_2(game, removed);
-        table->f4.f10.f0 -= 1u;
+        table->header.entry.f0 -= 1u;
     }
 
     {
@@ -349,12 +349,12 @@ GT_FUNCTION(0x08BB6D50u, expand_best_path_node, Void, (Game &game, Ptr<Object_08
 
         Ptr<Object_08B5F174> iterator = header;
         u32 key_box = 0u;
-        const Ptr<Object_08B5F174> first = table->f4.f8.f0;
+        const Ptr<Object_08B5F174> first = table->header.leftmost.f0;
         key_box = *record;
         if (first != header) {
             for (Ptr<Object_08B5F174> node = first;;) {
                 iterator = node;
-                const Ptr<Object_08A4FC60> value = node->f10.f0;
+                const Ptr<Object_08A4FC60> value = node->entry.f0;
                 if (func_088B5D6C(game, value->fC, key_box) != 0u) {
                     key_box = *record;
                     break;
@@ -370,7 +370,7 @@ GT_FUNCTION(0x08BB6D50u, expand_best_path_node, Void, (Game &game, Ptr<Object_08
 
         bool drop = false;
         Ptr<Object_08BB1D9C_result> position = 0u;
-        if (iterator != header) drop = float_at(game, iterator->f10.f0 + 4u) <= score;
+        if (iterator != header) drop = float_at(game, iterator->entry.f0 + 4u) <= score;
         if (!drop) {
             position = find_path_node_by_key(game, vector->f0, vector->f4, key_box);
             put(game, frame.at(0x48), vector + 4u);
@@ -431,13 +431,13 @@ GT_FUNCTION(0x08BB6D50u, expand_best_path_node, Void, (Game &game, Ptr<Object_08
         }
 
         if (iterator != header) {
-            const Ptr<Object_08A4FC60> value = iterator->f10.f0;
+            const Ptr<Object_08A4FC60> value = iterator->entry.f0;
             if (value != 0u && word(game, value + 0x10u) == 0u) destroy(game, frame, value, kSlotSize);
             put(game, frame.at(kSlotIterator), iterator);
             const Ptr<Object_08BB6D50_removed_v2> removed = unlink_tree_node_and_rebalance(game, iterator, header);
             release(game, frame, removed->f10, kSlotSize);
             free_heap_block_2(game, removed);
-            table->f4.f10.f0 -= 1u;
+            table->header.entry.f0 -= 1u;
         }
 
         insert_by_float_key(game, table, frame.at(kSlotNode));

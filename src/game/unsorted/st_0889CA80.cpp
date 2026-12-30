@@ -63,7 +63,7 @@ GT_FUNCTION(0x0889D940u, release_through_helper, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x0889DC3Cu, Class_08CC2420_configure_view_and_forward, Word, (Game &game, Ptr<Object_0889DB2C> self, Ptr<Object_0889DC3C_1> a, u32 object, u32 flag_word, u32 b_word, u32 mode, u32 c)) {
     const u32 flag = flag_word & 0xFFu;
     const u32 b = b_word & 0xFFu;
-    const Ptr<Object_0891126C> view = address_of(self->f30);
+    const Ptr<Object_0891126C> view = address_of(self->view);
     {
         GT_FRAME(0x20u);
         bool keep = false;

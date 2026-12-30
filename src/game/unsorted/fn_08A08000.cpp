@@ -161,8 +161,8 @@ GT_FUNCTION(0x08A08C20u, mColorFace_construct_2, Void, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         (void)mWidget_construct_2(game, pointer_cast<mWidget>(self));
-        self->f0 = methods_08CBC288;
-        self->f38 = methods_08CBC4C0;
+        self->method_table = methods_08CBC288;
+        self->second_method_table = methods_08CBC4C0;
         for (const u32 at : {240u, 236u, 252u, 248u, 232u, 244u, 256u, 264u, 260u}) put(game, self + at, 0u);
         (void)construct_with_default_record_2(game, address_of(self->face_color));
     }
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08A08C20u, mColorFace_construct_2, Void, (Game &game, Ptr<Object_0
                                        {364u, one},  {368u, kNone}, {356u, half}, {384u, 0u},   {400u, kNone}, {388u, 0u},
                                        {392u, 0u},   {396u, 0u}};
     for (const auto &field : layout) put(game, self + field[0], field[1]);
-    self->f1A0 &= ~0xFFu;
+    self->mode_flags &= ~0xFFu;
 }
 
 GT_FUNCTION(0x08A08E08u, mColorFace_new_object, Void, (Game &game, u32 out)) {
@@ -201,11 +201,11 @@ GT_FUNCTION(0x08A08EE8u, func_08A08EE8, Void, (Game &game)) {
 GT_FUNCTION(0x08A08F38u, clear_string_tree_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = func_08C12FF8(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 
@@ -323,9 +323,9 @@ GT_FUNCTION(0x08A09824u, insert_grid_row, Void, (Game &game, Ptr<Object_08A09824
     GT_FRAME(0x70u);
     GT_LOCAL(u32[3], local_4, 4u);
     const Ptr<Object_08C13880> knots = address_of(self->fE8);
-    const Ptr<float> begin = address_of(self->fE8.f0->f0);
+    const Ptr<float> begin = address_of(self->fE8.begin->f0);
     const u32 other_end = self->fF8;
-    const Ptr<Object_08A09824_end> end = knots->f4;
+    const Ptr<Object_08A09824_end> end = knots->end;
     const u32 other_begin = self->fF4;
     put_float(game, frame.at(0x20u), position);
     const s32 count = static_cast<s32>(end - begin) >> 2;
@@ -350,17 +350,17 @@ GT_FUNCTION(0x08A09824u, insert_grid_row, Void, (Game &game, Ptr<Object_08A09824
         } while (count != index);
     }
     if (found) {
-        insert_float(game, knots, knots->f0 + (static_cast<u32>(index) << 2), frame.at(0x20u));
+        insert_float(game, knots, knots->begin + (static_cast<u32>(index) << 2), frame.at(0x20u));
     }
     if (count == index) {
         const float value = float_at(game, frame.at(0x20u));
         if (lower <= value && value <= 1.0f) {
-            insert_float(game, knots, knots->f0 + (static_cast<u32>(count) << 2), frame.at(0x20u));
+            insert_float(game, knots, knots->begin + (static_cast<u32>(count) << 2), frame.at(0x20u));
         }
     }
 
-    const Ptr<Object_08BEF140> new_begin = knots->f0;
-    const Ptr<Object_08A09824_end> new_end = knots->f4;
+    const Ptr<Object_08BEF140> new_begin = knots->begin;
+    const Ptr<Object_08A09824_end> new_end = knots->end;
     const u32 temporary = frame.at(0x10u);
     const u32 width = static_cast<u32>((static_cast<s32>(new_end - new_begin) >> 2) + 1);
     local_4[0] = 0u;
@@ -423,8 +423,8 @@ GT_FUNCTION(0x08A09AFCu, insert_grid_column, Void, (Game &game, Ptr<Object_08A09
     GT_LOCAL(u32[3], cells_at, 4u);
     const u32 end_at = frame.at(8u);
 
-    const Ptr<Object_08A09824_end> knots_end = knots->f4;
-    const Ptr<Object_08BEF140> first_knot = knots->f0;
+    const Ptr<Object_08A09824_end> knots_end = knots->end;
+    const Ptr<Object_08BEF140> first_knot = knots->begin;
     const s32 count = static_cast<s32>(knots_end - first_knot) >> 2;
 
     position_at = value;
@@ -439,7 +439,7 @@ GT_FUNCTION(0x08A09AFCu, insert_grid_column, Void, (Game &game, Ptr<Object_08A09
         while (place != count) {
             const float knot = first_knot[place].f0;
             if (previous <= position && position <= knot) {
-                insert_float(game, knots, knots->f0 + static_cast<u32>(place) * 4u, &position_at);
+                insert_float(game, knots, knots->begin + static_cast<u32>(place) * 4u, &position_at);
                 break;
             }
             ++place;
@@ -449,12 +449,12 @@ GT_FUNCTION(0x08A09AFCu, insert_grid_column, Void, (Game &game, Ptr<Object_08A09
     if (place == count) {
         const float position = position_at;
         if (previous <= position && position <= 1.0f) {
-            insert_float(game, knots, knots->f0 + static_cast<u32>(count) * 4u, &position_at);
+            insert_float(game, knots, knots->begin + static_cast<u32>(count) * 4u, &position_at);
         }
     }
 
-    const Ptr<Object_08BEF140> start = knots->f0;
-    const u32 width = static_cast<u32>((static_cast<s32>(knots->f4 - start) >> 2) + 1);
+    const Ptr<Object_08BEF140> start = knots->begin;
+    const u32 width = static_cast<u32>((static_cast<s32>(knots->end - start) >> 2) + 1);
     cells_at[0] = 0u;
     const u32 row_count = word(game, rows_at);
     cells_at[1] = 0u;
@@ -547,8 +547,8 @@ GT_FUNCTION(0x08A09F84u, mColorFace_copy_from, Void, (Game &game, Ptr<Object_089
     GT_FRAME(0x20u);
     (void)mWidget_copy_from(game, pointer_cast<Object_08808D54>(self), other);
     if (other == 0u) return;
-    if ((other->fF0.fB0 & 32u) != 0u && self != other) {
-        (void)assign_float_vector(game, address_of(self->fE8), address_of(other->fE8));
+    if ((other->style.fB0 & 32u) != 0u && self != other) {
+        (void)assign_float_vector(game, address_of(self->fE8), address_of(other->color));
         (void)assign_float_vector(game, address_of(self->fF4), other + 244u);
         (void)assign_vector_4(game, address_of(self->f100), other + 256u);
     }
@@ -558,19 +558,19 @@ GT_FUNCTION(0x08A09F84u, mColorFace_copy_from, Void, (Game &game, Ptr<Object_089
         (void)Vector4_assign(game, self + at, other + at);
         put(game, self + at + 16u, word(game, other + at + 16u));
     };
-    u32 flags = self->f1A0;
-    put(game, self + 284u, other->fF0.f2C);
-    flags = (flags & ~0xC0u) | (other->fF0.fB0 & 0xC0u);
-    self->f1A0 = flags;
-    put(game, self + 288u, other->fF0.f30);
+    u32 flags = self->mode_flags;
+    put(game, self + 284u, other->style.f2C);
+    flags = (flags & ~0xC0u) | (other->style.fB0 & 0xC0u);
+    self->mode_flags = flags;
+    put(game, self + 288u, other->style.f30);
     copy_block(304u);
     for (const u32 at : {336u, 340u, 344u}) put(game, self + at, word(game, other + at));
     copy_block(352u);
     copy_block(384u);
-    flags = self->f1A0;
+    flags = self->mode_flags;
     for (unsigned bit = 0u; bit < 6u; ++bit) {
-        flags = (flags & ~(1u << bit)) | (other->fF0.fB0 & (1u << bit));
-        self->f1A0 = flags;
+        flags = (flags & ~(1u << bit)) | (other->style.fB0 & (1u << bit));
+        self->mode_flags = flags;
     }
 }
 
@@ -648,7 +648,7 @@ GT_FUNCTION(0x08A0AF00u, set_color_from_hsv, Word, (Game &game, Ptr<Object_08A0A
 // set_index_and_load_entry(this, i): +0x10 = i and, for i >= 0, the block of entry i (get_entry_first_word_2) copied in
 // (Vector4_assign).
 GT_FUNCTION(0x08A0B050u, set_index_and_load_entry, Void, (Game &game, Ptr<Object_08A0B050> self, u32 i)) {
-    self->f10 = i;
+    self->color_index = i;
     if (static_cast<s32>(i) < 0) return;
     u32 block;
     {
@@ -727,14 +727,14 @@ GT_FUNCTION(0x08A0B9F4u, mCancelEvent_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A0B9FCu, mCancelEvent_construct_2, Word, (Game &game, Ptr<mCancelEvent> self, u32 x, u32 value)) {
     GT_FRAME(0x10u);
     mWidgetEvent_construct(game, pointer_cast<Object_08965984>(self), x, value);
-    self->f0 = methods_08CC7070;
+    self->method_table = methods_08CC7070;
     return methods_08CC7070;
 }
 
 GT_FUNCTION(0x08A0BA2Cu, mCancelEvent_construct, Void, (Game &game, Ptr<mCancelEvent> self, u32 x, u32 value)) {
     GT_FRAME(0x10u);
     mWidgetEvent_construct(game, pointer_cast<Object_08965984>(self), x, value);
-    self->f0 = methods_08CC7070;
+    self->method_table = methods_08CC7070;
 }
 
 GT_FUNCTION(0x08A0BADCu, mCancelEvent_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -821,17 +821,17 @@ GT_FUNCTION(0x08A0BEB8u, assign_new_event, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08A0BF00u, func_08A0BF00, Word, (Game &game, Ptr<mCancelEvent> self)) {
-    self->f0 = methods_08CC7070;
+    self->method_table = methods_08CC7070;
     return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x08A0BF10u, mCancelEvent_destroy, Word, (Game &game, Ptr<mCancelEvent> self)) {
-    self->f0 = methods_08CC7070;
+    self->method_table = methods_08CC7070;
     return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x08A0BF20u, mCancelEvent_destroy_and_free, Void, (Game &game, Ptr<mCancelEvent> self)) {
-    self->f0 = methods_08CC7070;
+    self->method_table = methods_08CC7070;
     GuestResult result;
     {
         GT_FRAME(0x10u);

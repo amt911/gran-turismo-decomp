@@ -42,11 +42,11 @@ GT_FUNCTION(0x089C2554u, mMoveActor_advance, Word, (Game &game, Ptr<mMoveActor> 
     GT_LOCAL(float, local_14, 0x14u);
     GT_LOCAL(Object_089C2024_2, local_20, 0x20u);
     GT_LOCAL(Object_089C2024_2, local_30, 0x30u);
-    const Ptr<Object_089C1A1C_1> forward = address_of(self->f80);
-    const Ptr<Object_089C1A1C_1> backward = address_of(self->f90);
-    const Ptr<Vector4> state = address_of(self->fB0);
+    const Ptr<Object_089C1A1C_1> forward = address_of(self->base_box);
+    const Ptr<Object_089C1A1C_1> backward = address_of(self->scaled_box);
+    const Ptr<Vector4> state = address_of(self->rectangle);
     u32 changed = 0u;
-    if ((self->f60 & 0x80000u) == 0u) {
+    if ((self->flags & 0x80000u) == 0u) {
         const float before = self->fCC;
         const float added = psp_add(before, func_089A8E8C(game, argument));
         self->fCC = added;
@@ -60,37 +60,37 @@ GT_FUNCTION(0x089C2554u, mMoveActor_advance, Word, (Game &game, Ptr<mMoveActor> 
             const float remaining = self->fCC;
             if (!(0.0f < remaining)) break;
             self->fCC = psp_sub(remaining, kSixtieth);
-            if (self->fC8 != 0u) {
+            if (self->use_offset != 0u) {
                 if (self->linear != 0u) {
                     differences(pointer_cast<Vector4>(&local_30), pointer_cast<Vector4>(backward), pointer_cast<Vector4>(forward));
                     step_vector_toward_target(game, state, pointer_cast<Vector4>(backward), &local_30, self->ratio);
-                    step_value_toward_target(game, address_of(self->fC0), address_of(self->fA0), psp_sub(self->fA0, 1.0f), self->ratio);
+                    step_value_toward_target(game, address_of(self->current_amount), address_of(self->factor), psp_sub(self->factor, 1.0f), self->ratio);
                 } else {
                     approach_vector_by_fraction(game, state, pointer_cast<Vector4>(backward), self->ratio);
-                    approach_value_by_fraction(game, address_of(self->fC0), address_of(self->fA0), self->ratio);
+                    approach_value_by_fraction(game, address_of(self->current_amount), address_of(self->factor), self->ratio);
                 }
-                if (state->x == backward->f0 &&
-                    state->y == backward->f4 &&
-                    state->z == backward->f8 &&
-                    state->w == backward->fC &&
-                    self->fC0 == self->fA0)
+                if (state->x == backward->x &&
+                    state->y == backward->y &&
+                    state->z == backward->z &&
+                    state->w == backward->w &&
+                    self->current_amount == self->factor)
                     changed = 1u;
             } else {
                 if (self->linear != 0u) {
                     differences(pointer_cast<Vector4>(&local_20), pointer_cast<Vector4>(forward), pointer_cast<Vector4>(backward));
                     step_vector_toward_target(game, state, pointer_cast<Vector4>(forward), &local_20, self->ratio);
                     local_4 = 1.0f;
-                    step_value_toward_target(game, address_of(self->fC0), &local_4, psp_sub(1.0f, self->fA0), self->ratio);
+                    step_value_toward_target(game, address_of(self->current_amount), &local_4, psp_sub(1.0f, self->factor), self->ratio);
                 } else {
                     approach_vector_by_fraction(game, state, pointer_cast<Vector4>(forward), self->ratio);
                     local_0 = 1.0f;
-                    approach_value_by_fraction(game, address_of(self->fC0), &local_0, self->ratio);
+                    approach_value_by_fraction(game, address_of(self->current_amount), &local_0, self->ratio);
                 }
-                if (state->x == forward->f0 &&
-                    state->y == forward->f4 &&
-                    state->z == forward->f8 &&
-                    state->w == forward->fC &&
-                    self->fC0 == 1.0f)
+                if (state->x == forward->x &&
+                    state->y == forward->y &&
+                    state->z == forward->z &&
+                    state->w == forward->w &&
+                    self->current_amount == 1.0f)
                     changed = 1u;
             }
         }
@@ -107,16 +107,16 @@ GT_FUNCTION(0x089C2554u, mMoveActor_advance, Word, (Game &game, Ptr<mMoveActor> 
             }
         }
     }
-    if ((self->f60 & 0x40000u) == 0u) return 1u;
+    if ((self->flags & 0x40000u) == 0u) return 1u;
     GT_LOCAL(Vector4, vector, 0x40u);
     const Ptr<Vector4> stored = address_of(self->fD0);
-    if (self->fC0 == 1.0f) {
+    if (self->current_amount == 1.0f) {
         vector.x = state->x;
         vector.y = state->y;
         vector.z = state->z;
         vector.w = state->w;
     } else {
-        scale_box_about_center(game, &vector, state, self->fC0);
+        scale_box_about_center(game, &vector, state, self->current_amount);
     }
     if (!(stored->x == vector.x &&
           stored->y == vector.y &&
@@ -132,7 +132,7 @@ GT_FUNCTION(0x089C2554u, mMoveActor_advance, Word, (Game &game, Ptr<mMoveActor> 
         local_10 = vector.y;
         local_C = vector.z;
         local_8 = vector.w;
-        set_bounds_2(game, self->f78, &local_14, &local_10, &local_C, &local_8);
+        set_bounds_2(game, self->target_object, &local_14, &local_10, &local_C, &local_8);
     }
     return changed;
 }

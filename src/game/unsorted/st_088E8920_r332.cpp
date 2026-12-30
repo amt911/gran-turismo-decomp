@@ -18,18 +18,18 @@ using namespace structured;
 // with byte +3 set, or (otherwise) byte +0x10 set; finally force (force_word) or byte +0x2B7 clear.
 GT_FUNCTION(0x088E8920u, can_act, Word, (Game &game, Ptr<Object_088E7E94> self, u32 force_word)) {
     const u32 force = force_word & 0xFFu;
-    if (self->f2B4 == 0u || self->f4 != 1u) {
+    if (self->pending_flag == 0u || self->entry_type != 1u) {
         return 0u;
     }
-    if (self->f1C == 1u) {
-        const Ptr<Object_088E82AC_mirror> mirror = pointer_cast<Object_088E82AC_mirror>(self->f2E4);
+    if (self->is_player == 1u) {
+        const Ptr<Object_088E82AC_mirror> mirror = pointer_cast<Object_088E82AC_mirror>(self->attached_vector);
         if (mirror != 0u && mirror->f3 == 0u) {
             return 0u;
         }
-    } else if (self->f10 == 0u) {
+    } else if (self->is_loaded == 0u) {
         return 0u;
     }
-    if (force != 0u || self->f2B7 == 0u) {
+    if (force != 0u || self->effective_flag == 0u) {
         return 1u;
     }
     return 0u;
@@ -39,13 +39,13 @@ GT_FUNCTION(0x088E8920u, can_act, Word, (Game &game, Ptr<Object_088E7E94> self, 
 // the record's word at +0x38. Modes 4 and 5 set the byte at +0x2A2.
 GT_FUNCTION(0x088E8A44u, set_mode, Void, (Game &game, Ptr<Object_088E7E94> self, u32 mode)) {
     const bool marks = mode - 4u < 2u;
-    if (self->f1C == 0u) {
-        const Ptr<Object_088E82AC_mirror> record = pointer_cast<Object_088E82AC_mirror>(self->f2E4);
-        if (record != 0u && self->f4 == 1u) record->f38 = mode;
+    if (self->is_player == 0u) {
+        const Ptr<Object_088E82AC_mirror> record = pointer_cast<Object_088E82AC_mirror>(self->attached_vector);
+        if (record != 0u && self->entry_type == 1u) record->f38 = mode;
     }
-    self->f8 = mode;
+    self->mode = mode;
     if (marks) {
-        self->f2A2 = 1u;
+        self->mode_flag = 1u;
     }
 }
 
@@ -54,19 +54,19 @@ GT_FUNCTION(0x088E8A44u, set_mode, Void, (Game &game, Ptr<Object_088E7E94> self,
 GT_FUNCTION(0x088E8DE0u, update_progress_from_object, Void, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088D1858_2> arg1, Ptr<Object_08898918_1> arg2, Ptr<Object_08865F04_2> arg3, u32 arg4)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Vector4, local_0, 0u);
-    const Ptr<Object_088A3710> member = self->fC;
+    const Ptr<Object_088A3710> member = self->linked_object;
     if (member == 0u) {
         return;
     }
     call_virtual(game, member, 0x30u, {member, 0u});
-    const Ptr<Object_088A3710> again = self->fC;
+    const Ptr<Object_088A3710> again = self->linked_object;
     const Ptr<Vector4> quad = call_virtual(game, again, 0x38u, {again}).v0;
     local_0.x = quad->x;
     local_0.y = quad->y;
     local_0.z = quad->z;
     local_0.w = quad->w;
-    update_progress_from_position(game, address_of(self->f30), &local_0, arg1, arg2, arg3, arg4);
-    update_maximum_value_records(game, address_of(self->f200), arg3, arg4);
+    update_progress_from_position(game, address_of(self->track_progress), &local_0, arg1, arg2, arg3, arg4);
+    update_maximum_value_records(game, address_of(self->max_records), arg3, arg4);
 }
 
 // Returns -1 when word(self + 0x548) is -1. Otherwise calls virtual +0x18 with the stack words (0, 1), records the 64-bit
@@ -147,12 +147,12 @@ GT_FUNCTION(0x088EE154u, push_ring_value, Word, (Game &game, Ptr<Object_088EC56C
     const u32 lock = self + 0xC4u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088ECA38_kept_v1> present = self->f11C;
+        const Ptr<Object_088ECA38_kept_v1> present = self->ring;
         if (present == 0u) {
             return present;
         }
         gt_libc_page_heap_heap_lock(game, lock);
-        const Ptr<Object_088ECA38_kept_v1> ring = self->f11C;
+        const Ptr<Object_088ECA38_kept_v1> ring = self->ring;
         const u32 closed = ring->f1A;
         if (closed != 0u) {
         } else {

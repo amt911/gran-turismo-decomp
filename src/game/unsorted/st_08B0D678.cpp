@@ -76,14 +76,14 @@ GT_FUNCTION(0x08B0E358u, run_pending_action, Word, (Game &game, Ptr<Object_08AC0
     u32 target = 0u;
     {
         GT_FRAME(0x20u);
-        RecursiveLock_acquire(game, address_of(object->f4));
+        RecursiveLock_acquire(game, address_of(object->lock));
         const u32 mode = word(game, object + 0xA4u);
         put8(game, object + 0xE9u, 1u);
         bool ran = false;
         if (mode == 1u || mode == 2u) {
             if (test_and_set_flag(game, object) != 0u) {
                 ran = true;
-                const Ptr<Object_08B10C74> holder = object->f4.f2C.f8.f0;
+                const Ptr<Object_08B10C74> holder = object->lock.node.f8.f0;
                 call_address(game, mode == 1u ? 0x08B11434u : 0x08B10CC4u, {holder, object});
                 put(game, object + 0xA8u, 1u);
                 call_virtual(game, object, 0x20u, {object});
@@ -95,9 +95,9 @@ GT_FUNCTION(0x08B0E358u, run_pending_action, Word, (Game &game, Ptr<Object_08AC0
             ran = true;
             call_virtual(game, object, 0x20u, {object});
         }
-        const u32 result = static_cast<u32>(RecursiveLock_release(game, address_of(object->f4)));
+        const u32 result = static_cast<u32>(RecursiveLock_release(game, address_of(object->lock)));
         if (!ran || notify == 0u) return result;
-        const Ptr<Object_08B0E358_table> table = object->f0;
+        const Ptr<Object_08B0E358_table> table = object->method_table;
         low_word_before(game, table);
         target = table->f24;
     }
@@ -228,21 +228,21 @@ GT_FUNCTION(0x08B0F264u, run_configured_file_request, Void, (Game &game, u32 des
     if (record != 0u) {
         const u32 high = pair->f4;
         const u32 low = pair->f0;
-        lookup.fF8.f2C = high;
-        lookup.fF8.f14 = option;
-        lookup.fF8.f28 = low;
-        lookup.fF8.f30 = 0u;
+        lookup.file_request.f2C = high;
+        lookup.file_request.f14 = option;
+        lookup.file_request.f28 = low;
+        lookup.file_request.f30 = 0u;
         put(game, record + 0x7Cu, 0u);
         set_optional_three_words(game, record, config);
-        const u32 first = ranges->f0;
+        const u32 first = ranges->first_start;
         if (first != 0u) {
-            const u32 first_end = ranges->f4;
+            const u32 first_end = ranges->first_end;
             put(game, record + 0x6Cu, first);
             put(game, record + 0x70u, first_end);
         }
-        const u32 second = ranges->f8;
+        const u32 second = ranges->second_start;
         if (second != 0u) {
-            const u32 second_end = ranges->fC;
+            const u32 second_end = ranges->second_end;
             put(game, record + 0x74u, second);
             put(game, record + 0x78u, second_end);
         }

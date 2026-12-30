@@ -51,7 +51,7 @@ GT_FUNCTION(0x08AD1700u, reset_matrices_2, Void, (Game &game, Ptr<Object_08AD152
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        object->f1C0 = 0u;  // the call's delay slot
+        object->entry_index = 0u;  // the call's delay slot
         reset_base_matrix(game, object);
     }
     load_identity_matrix(game, object);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AD22D4u, release_item_and_pool_node, Void, (Game &game, Ptr<Obje
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         release_slot_item_between_hooks(game, self, value);
     }
-    release_pool_node(game, address_of(self->f2A4), value);
+    release_pool_node(game, address_of(self->pool), value);
 }
 
 // a0 = object: calls 0x08AD3638(object); if the member +0x30 is set, tail-calls 0x08B64654(member), else returns 0.
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AD384Cu, release_owned_memory, Void, (Game &game, Ptr<Object_08A
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         release_owned_pointers(game, self);
-        member = address_of(self->f30.f0->f0[0u]);
+        member = address_of(self->record_list.begin->f0[0u]);
     }
     if (member == 0u) {
         return;
@@ -115,12 +115,12 @@ GT_FUNCTION(0x08AD5394u, release_record_and_free_buffer, Void, (Game &game, Ptr<
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     release_held_record(game, self);
-    const u32 owned = self->fC;
+    const u32 owned = self->is_owned;
     if (owned != 0u) {
-        gt_libc_free(game, self->f4);
-        self->fC = 0u;
-        self->f8 = 0u;
-        self->f4 = 0u;
+        gt_libc_free(game, self->buffer);
+        self->is_owned = 0u;
+        self->length = 0u;
+        self->buffer = 0u;
     }
 }
 
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08AD5394u, release_record_and_free_buffer, Void, (Game &game, Ptr<
 // record's word +4 = 0x08ADF258(handle, 0, 1). Then tail-jumps to the virtual slot +0x20 (this, index).
 GT_FUNCTION(0x08AD5AC4u, Class_08CD6EA0_start_slot_sound, Word, (Game &game, Ptr<Object_08AD5834> self, u32 index, u32, u32, u32, u32, u32, u32)) {
       // what the early return leaves in v0
-    const Ptr<Object_08AD5AC4_record> record = pointer_cast<Object_08AD5AC4_record>(self->f0[index].f4);
+    const Ptr<Object_08AD5AC4_record> record = pointer_cast<Object_08AD5AC4_record>(self->entries[index].f4);
     const u32 handle = record->f0;
     if (signed_of(handle) < 0) return self + index * 16u;
     {

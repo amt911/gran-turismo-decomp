@@ -28,10 +28,10 @@ GT_FUNCTION(0x08AC12ACu, forward_with_pair_in_low_half, Word, (Game &game, Ptr<O
     GT_LOCAL(Object_08AC0880_2, block, 0u);
     const u32 low = source->f0;
     const u32 high = source->f4;
-    block.f4 = high;
-    block.f0 = low;
-    block.f8 = 0u;
-    block.fC = 0u;
+    block.lower_second = high;
+    block.lower_first = low;
+    block.upper_first = 0u;
+    block.upper_second = 0u;
     return func_08AC1060(game, self, first, second, &block, flags);
 }
 
@@ -43,12 +43,12 @@ GT_FUNCTION(0x08AC12E4u, submit_unpaired_with_leading_pair, Word, (Game &game, P
     GT_LOCAL(Object_08AC0880_2, block, 8u);
     const u32 low = source->f0;
     const u32 high = source->f4;
-    block.f0 = low;
-    block.f4 = high;
-    zero_pair.f0 = 0u;
-    zero_pair.f4 = 0u;
-    block.f8 = 0u;
-    block.fC = 0u;
+    block.lower_first = low;
+    block.lower_second = high;
+    zero_pair.low = 0u;
+    zero_pair.high = 0u;
+    block.upper_first = 0u;
+    block.upper_second = 0u;
     return submit_request(game, self, first, value, &zero_pair, &block, flags);
 }
 
@@ -61,8 +61,8 @@ GT_FUNCTION(0x08AC2168u, create_shared_object, Word, (Game &game, Ptr<Object_08A
     out->f0 = object;
     const Ptr<Object_08C3C874> block = static_cast<u32>(operator_new(game, 0x10u));
     block->f4 = 1u;
-    block->fC = object;
-    block->f0 = methods_08CD65D8;
+    block->child = object;
+    block->method_table = methods_08CD65D8;
     block->f8 = 1u;
     out->f4 = block;
     ignore_variadic_arguments(game, out + 4u, object, object, 1u);
@@ -119,22 +119,22 @@ GT_FUNCTION(0x08AC35F0u, read_directory_entry_at, Word, (Game &game, Ptr<Object_
     record->f8 = 0u;
     record->fC = 0u;
     record->f58 = 0u;
-    if (signed_of(source->f0) < 0 && open_directory(game, source) == 0u) {
+    if (signed_of(source->stream) < 0 && open_directory(game, source) == 0u) {
         return 0u;
     }
-    s32 position = signed_of(source->f8);
+    s32 position = signed_of(source->cursor);
     if (wanted < position) {
         if (open_directory(game, source) == 0u) {
             return 0u;
         }
-        position = signed_of(source->f8);
+        position = signed_of(source->cursor);
     }
     if (position < wanted &&
         skip_directory_entries(game, source, static_cast<u32>(wanted) - static_cast<u32>(position)) == 0u) {
         close_directory_handle(game, pointer_cast<Object_08AC2CDC>(source));
         return 0u;
     }
-    const s32 status = platform::dread(game, source->f0, record);
+    const s32 status = platform::dread(game, source->stream, record);
     if (status < 0) {
         close_directory_handle(game, pointer_cast<Object_08AC2CDC>(source));
         return 0u;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08AC35F0u, read_directory_entry_at, Word, (Game &game, Ptr<Object_
     if (status == 0) {
         return 0u;
     }
-    source->f8 += 1u;
+    source->cursor += 1u;
     return 1u;
 }
 
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08AC38ACu, get_open_directory_entry_count, Word, (Game &game, Ptr<
     GT_FRAME(0x10u);
     u32 result = 0xFFFFFFFFu;
     gt_libc_page_heap_heap_lock(game, mutex);
-    if (object->f1B4 != 0u) {
+    if (object->is_open != 0u) {
         refresh_open_directory(game, object);
         result = get_directory_entry_count(game, object);
     }

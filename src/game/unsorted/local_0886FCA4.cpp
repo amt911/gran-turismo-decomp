@@ -74,47 +74,47 @@ GT_FUNCTION(0x0886FCA4u, Class_08CBF868_destroy, Word, (Game &game, Ptr<Object_0
 }
 
 GT_FUNCTION(0x0887172Cu, Class_08CBF9A0_destroy, Word, (Game &game, Ptr<Object_08871338> self)) {
-    self->f0 = methods_08CBF9A0;
-    const Ptr<u32> holder = self->f10;
+    self->method_table = methods_08CBF9A0;
+    const Ptr<u32> holder = self->shared_object;
     if (holder != 0u) {
         {
             GT_FRAME(0x10u);
-            (void)release_holder(game, holder, self->fC);
+            (void)release_holder(game, holder, self->bound_holder);
         }
-        self->fC = 0u;
-        self->f10 = 0u;
+        self->bound_holder = 0u;
+        self->shared_object = 0u;
     }
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
 GT_FUNCTION(0x0887AD7Cu, Class_08CBFDA8_destroy, Word, (Game &game, Ptr<Object_08869D28_1> self)) {
-    self->f0 = methods_08CBFDA8;
-    const Ptr<u32> holder = self->f8;
+    self->method_table = methods_08CBFDA8;
+    const Ptr<u32> holder = self->child;
     if (holder != 0u) {
         {
             GT_FRAME(0x10u);
-            (void)release_holder(game, holder, self->f4);
+            (void)release_holder(game, holder, self->entry_store);
         }
-        self->f4 = 0u;
-        self->f8 = 0u;
+        self->entry_store = 0u;
+        self->child = 0u;
     }
-    self->f0 = methods_08CBFDE8;
+    self->method_table = methods_08CBFDE8;
     return methods_08CBFDE8;
 }
 
 GT_FUNCTION(0x0887C644u, Class_08CBFE88_destroy, Word, (Game &game, Ptr<Object_0887C4B4> self)) {
-    self->f0 = methods_08CBFE88;
-    const Ptr<u32> holder = self->f8;
+    self->method_table = methods_08CBFE88;
+    const Ptr<u32> holder = self->instance;
     if (holder != 0u) {
         {
             GT_FRAME(0x10u);
-            (void)release_holder(game, holder, self->f4);
+            (void)release_holder(game, holder, self->holder);
         }
-        self->f4 = 0u;
-        self->f8 = 0u;
+        self->holder = 0u;
+        self->instance = 0u;
     }
-    self->f0 = methods_08CBFEB0;
+    self->method_table = methods_08CBFEB0;
     return methods_08CBFEB0;
 }
 
@@ -137,11 +137,11 @@ GT_FUNCTION(0x08AD0700u, destroy_object_and_release_holder, Void, (Game &game, P
     {
         GT_FRAME(0x10u);
         func_08B1A3F4(game, self + 0x368u);
-        const u32 holder = self->f248.f20.fF8.f4;
+        const u32 holder = self->f248.archive_data.file_request.f4;
         if (holder != 0u) {
-            (void)(release_holder(game, holder, self->f248.f20.fF8.f0));
-            self->f248.f20.fF8.f4 = 0u;
-            self->f248.f20.fF8.f0 = 0u;
+            (void)(release_holder(game, holder, self->f248.archive_data.file_request.method_table));
+            self->f248.archive_data.file_request.f4 = 0u;
+            self->f248.archive_data.file_request.method_table = 0u;
         }
     }
     Class_08CD7B80_destroy(game, address_of(self->f248));

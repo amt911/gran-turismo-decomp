@@ -72,9 +72,9 @@ GT_FUNCTION(0x08A97F54u, logical_not_2, Word, (Game &game, Ptr<Object_08A97F54> 
 GT_FUNCTION(0x08A9846Cu, create_indexed_iterator, Void, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C1E594> object = static_cast<u32>(operator_new(game, 0x14u));
-    object->f0 = methods_08CD1F30;
+    object->method_table = methods_08CD1F30;
     Holder_make_empty(game, object + 4u);
-    object->f0 = methods_08CD22B8;
+    object->method_table = methods_08CD22B8;
     put(game, frame.at(0u), source);
     Holder_copy_2(game, object + 8u, frame.at(0u));
     put8(game, object + 0xCu, 1u);

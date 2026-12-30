@@ -30,19 +30,19 @@ GT_FUNCTION(0x088CA2BCu, probe_surface_contact, DoubleWord, (Game &game, Ptr<Obj
     save_floats(game, frame, 0xD0u, 4u);
     put(game, frame.at(0x38u), 3u);
     put(game, frame.at(0x3Cu), kind == 4u ? 2u : 0u);
-    const u32 world = self->fC;
+    const u32 world = self->world;
     if (call_virtual(game, world, 0x18u, {world}).v0 != 0u) {
-        const u32 queried = self->fC;
+        const u32 queried = self->world;
         put(game, frame.at(0x40u), call_virtual(game, queried, 0x24u, {queried, kind}).v0);
     } else {
         put(game, frame.at(0x40u), 6u);
     }
-    const u32 querier = self->fC;
+    const u32 querier = self->world;
     put(game, frame.at(0x48u), bits_of(extra));
     put(game, frame.at(0x44u), 0u);
     put(game, frame.at(0x4Cu), 0u);
     const u32 helper = call_virtual(game, querier, 0x1Cu, {querier}).v0;
-    call_virtual(game, helper, 8u, {helper, self->fC, frame.at(0x38u)});
+    call_virtual(game, helper, 8u, {helper, self->world, frame.at(0x38u)});
     const float y = -float_at(game, frame.at(0x64u));
     const float x = float_at(game, frame.at(0x60u));
     const float z = float_at(game, frame.at(0x68u));
@@ -72,7 +72,7 @@ GT_FUNCTION(0x088CA2BCu, probe_surface_contact, DoubleWord, (Game &game, Ptr<Obj
             put(game, frame.at(0x30u), low);
             put(game, frame.at(0x34u), high);
         }
-        const u32 listener = self->f14;
+        const u32 listener = self->target;
         if (listener != 0u) call_virtual(game, listener, 0x18u, {listener, frame.at(0u)});
         if (u8_at(game, frame.at(0x2Cu)) == 0u) {
             const u32 reflect_y = word(game, frame.at(0xCu));

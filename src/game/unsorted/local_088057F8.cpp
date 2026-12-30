@@ -102,7 +102,7 @@ GT_FUNCTION(0x088057F8u, register_six_named_handlers, Void, (Game &game)) {
 GT_FUNCTION(0x088EAD68u, Class_08CC3800_submit_requests_once, Word, (Game &game, Ptr<Object_088EAA34> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B3E714, local_0, 0u);
-    const u32 done = object->f588;
+    const u32 done = object->done;
     if (done != 0u) return done;
     func_08B3E73C(game, &local_0);
     const auto fill = [&](u32 first, u32 second, u32 flag) {
@@ -113,7 +113,7 @@ GT_FUNCTION(0x088EAD68u, Class_08CC3800_submit_requests_once, Word, (Game &game,
     };
     const auto send = [&](u32 name, u32 second_name) -> u32 {
         func_08B3E778(game, pointer_cast<Object_08B3E778>(&local_0), name, second_name, object);
-        const Ptr<Object_08B08450> container = object->f538;
+        const Ptr<Object_08B08450> container = object->manager;
         return call_virtual(game, container, 0x64u, {container, address_of(local_0)}).v0;
     };
     const auto submit = [&](u32 name, u32 second_name, u32 first, u32 second) -> u32 {
@@ -122,16 +122,16 @@ GT_FUNCTION(0x088EAD68u, Class_08CC3800_submit_requests_once, Word, (Game &game,
         return send(name, second_name);
     };
     const u32 first_id = submit(0x088EC56Cu, 0x088EC61Cu, 0x40u, 0x3E8u);
-    object->f578 = first_id;
+    object->first_id = first_id;
     if (static_cast<s32>(first_id) < 0) return first_id;
     const u32 second_id = submit(0x088EBCBCu, 0u, 0x120u, 0x3E8u);
-    object->f580 = second_id;
+    object->second_id = second_id;
     if (static_cast<s32>(second_id) < 0) return second_id;
     const u32 third_id = submit(0x088EBCFCu, 0u, 0x1Cu, 0x3E8u);
-    object->f57C = third_id;
+    object->third_id = third_id;
     if (static_cast<s32>(third_id) < 0) return third_id;
     const u32 fourth_id = submit(0x088EC328u, 0x088EC3C4u, 0x40u, 0x1F4u);
-    object->f584 = fourth_id;
+    object->fourth_id = fourth_id;
     if (static_cast<s32>(fourth_id) < 0) return fourth_id;
     reset_command_request(game, &local_0);
     fill(g_08CE9C54, 0x3E8u, 1u);
@@ -139,13 +139,13 @@ GT_FUNCTION(0x088EAD68u, Class_08CC3800_submit_requests_once, Word, (Game &game,
     g_08CDD3AC = fifth_id;
     if (static_cast<s32>(fifth_id) < 0) return fifth_id;
     reset_command_request(game, &local_0);
-    const u32 sixth_first = object->f590;
-    const u32 sixth_second = object->f594;
+    const u32 sixth_first = object->sixth_first;
+    const u32 sixth_second = object->sixth_second;
     fill(sixth_first, sixth_second, 0u);
     const u32 sixth_id = send(0u, 0u);
-    object->f58C = sixth_id;
+    object->sixth_id = sixth_id;
     if (static_cast<s32>(sixth_id) < 0) return sixth_id;
-    object->f588 = 1u;
+    object->done = 1u;
     return sixth_id;
 }
 

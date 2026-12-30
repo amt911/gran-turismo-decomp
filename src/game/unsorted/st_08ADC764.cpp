@@ -138,66 +138,66 @@ GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id
         if (signed_of(id) >= 0) release_record_reference(game, id);
         return word(game, frame.at(0x24u));
     }
-    found->fC = 1u;
-    found->f11 = flags;
-    found->f14 = key;
-    found->f1C = selector;
+    found->flags = 1u;
+    found->entry_flags = flags;
+    found->key = key;
+    found->selector = selector;
     found->f18 = word(game, owner_slot);
     found->f1D = 0xFFu;
-    found->f20 = index_value;
-    found->f2C = 0x1000u;
-    found->f10 = kind;
-    found->f12 = id;
-    found->f24 = 0x1000u;
-    found->f26 = 0x1000u;
-    found->f38 = 0.0f;
-    found->f2A = 0x1000u;
-    found->f2E = 0x1000u;
-    found->f30 = 0.0f;
-    found->f34 = 0.0f;
-    found->fE9 = 0u;
-    found->f94 = node_arg;
-    found->f90 = table_08CDFBB4[kind];
+    found->mode = index_value;
+    found->target_level = 0x1000u;
+    found->kind = kind;
+    found->id = id;
+    found->x = 0x1000u;
+    found->y = 0x1000u;
+    found->phase = 0.0f;
+    found->current_level = 0x1000u;
+    found->start_level = 0x1000u;
+    found->elapsed = 0.0f;
+    found->duration = 0.0f;
+    found->stage = 0u;
+    found->name = node_arg;
+    found->callback_table = table_08CDFBB4[kind];
     for (u32 i = 0u; i != 3u; ++i) {
-        found->f3C[i].f0 = 0u;
-        found->f3C[i].f2 = 0u;
-        found->f8A[i].f0 = 0u;
-        found->f8A[i].f1 = 0u;
+        found->sound_parameters[i].f0 = 0u;
+        found->sound_parameters[i].f2 = 0u;
+        found->node_flags[i].f0 = 0u;
+        found->node_flags[i].f1 = 0u;
     }
     const Ptr<u16> ids = signed_of(id) >= 0 ? Ptr<u16>(get_record_slot_values(game, id)) : nullptr;
     for (u32 i = 0u; i != 4u; ++i) {
-        found->fA8[i] = ids != 0u ? u32(ids[i]) : 0xFFFFu;
+        found->slot_ids[i] = ids != 0u ? u32(ids[i]) : 0xFFFFu;
     }
-    found->f22 = 0xFFFFu;
+    found->named_entry_id = 0xFFFFu;
     found->f98 = 0u;
     found->f9C = 0u;
     found->fA0 = 0u;
     found->fA4 = 0u;
     for (u32 at = 0xB0u; at <= 0xD0u; at += 4u) put(game, found + at, 0u);
-    gt_libc_memset(game, address_of(found->fD4[0u]), 0x80u, 0x10u);
-    found->fEA = 0xFFFFu;
-    found->fE4 = 0u;
-    found->fE5 = 0u;
-    found->fE6 = 0xFFu;
+    gt_libc_memset(game, address_of(found->slot_levels[0u]), 0x80u, 0x10u);
+    found->entry_kind = 0xFFFFu;
+    found->low_byte = 0u;
+    found->high_byte = 0u;
+    found->first_signed_byte = 0xFFu;
     found->fE7 = 0xFFu;
-    found->fE8 = 0u;
-    found->fEC = 0u;
+    found->armed = 0u;
+    found->tick_count = 0u;
     found->fF0 = 0.0f;
-    if ((found->f8A[0u].f1 & 1u) != 1u) {
+    if ((found->node_flags[0u].f1 & 1u) != 1u) {
         call_enter_hook(game);
-        found->f8A[0u].f0 = u8(found->f8A[0u].f0) | 1u;
-        found->f8A[0u].f1 |= 1u;
+        found->node_flags[0u].f0 = u8(found->node_flags[0u].f0) | 1u;
+        found->node_flags[0u].f1 |= 1u;
         call_leave_hook(game);
     }
     if (word(game, kPool + 0x2B4u) != 0u && signed_of(id) >= 0) {
-        const Ptr<u8> sub = found->f94;
+        const Ptr<u8> sub = found->name;
         if (sub == 0u || s8(*sub) == 0) {
-            found->f28 = 0x80u;
+            found->name_value = 0x80u;
         } else {
-            found->f28 = find_byte_value_by_name(game, id, sub);
+            found->name_value = find_byte_value_by_name(game, id, sub);
         }
     } else {
-        found->f28 = 0x80u;
+        found->name_value = 0x80u;
     }
     store_scaled_sine_values(game, found, 1u);
     call_enter_hook(game);
@@ -207,8 +207,8 @@ GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id
         const Ptr<Object_08ADDF88> head = g_08D40678;
         found->f4 = pointer_cast<Object_08ADDF88>(&g_08D40678);
         head->f4 = found;
-        found->f0 = head;
-        found->f4->f0 = found;
+        found->next = head;
+        found->f4->next = found;
     }
     call_leave_hook(game);
     return found->f8;

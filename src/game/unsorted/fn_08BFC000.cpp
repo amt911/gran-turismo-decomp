@@ -244,10 +244,10 @@ GT_FUNCTION(0x08BFD308u, mProject_destroy_from_part, Word, (Game &game, u32 self
 
 // Class_08CCD990_destroy with other constants:
 GT_FUNCTION(0x08BFD310u, Class_08CCED90_destroy, Void, (Game &game, Ptr<Object_08A189C0> self)) {
-    const u32 text = self->f4;
+    const u32 text = self->text;
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
-    self->f0 = methods_08CCD990;
+    self->method_table = methods_08CCD990;
     if (rep == &g_08D74FD0) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
@@ -258,9 +258,9 @@ GT_FUNCTION(0x08BFD374u, Class_08CCED90_destroy_2, Void, (Game &game, Ptr<Object
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08A189C0> self = value;
-        const u32 characters = self->f4;
+        const u32 characters = self->text;
         const u32 header = characters - 0xCu;
-        self->f0 = methods_08CCD990;
+        self->method_table = methods_08CCD990;
         if (header != &g_08D74FD0) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);
@@ -283,7 +283,7 @@ GT_FUNCTION(0x08BFD40Cu, func_08BFD40C, Word, (Game &)) {
 
 // Jumps to the handler stored at self+0x14 with a1 as its argument.
 GT_FUNCTION(0x08BFD414u, func_08BFD414, Word, (Game &game, Ptr<Object_08BFD400> self, u32 a1)) {
-    const u32 handler = self->f14;
+    const u32 handler = self->handler;
     return call_address(game, handler, {a1}).v0;
 }
 
@@ -339,22 +339,22 @@ GT_FUNCTION(0x08BFD550u, register_callback_function_member, Void, (Game &game, P
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     const Ptr<Object_08BFD400> object = allocate_memory(game, 24u, 4u);
-    (void)Class_08CD42B8_construct(game, address_of(object->f0), source);
-    object->f0 = methods_08CCEDA8;
-    object->f14 = extra;
+    (void)Class_08CD42B8_construct(game, address_of(object->method_table), source);
+    object->method_table = methods_08CCEDA8;
+    object->handler = extra;
     local_0 = object;
-    (void)func_08A5D414(game, &local_4.f0, address_of(local_0));
+    (void)func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     (void)call_method_with_resolved_value(game, target, &local_4);
-    gt_core_holder_destroy(game, &local_4.f0);
+    gt_core_holder_destroy(game, &local_4.value_holder);
 }
 
 GT_FUNCTION(0x08BFD8DCu, func_08BFD8DC, Word, (Game &game, Ptr<Object_08BFD400> self)) {
-    self->f0 = methods_08CD4610;
-    return func_08A86D24(game, address_of(self->f0));
+    self->method_table = methods_08CD4610;
+    return func_08A86D24(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08BFD8ECu, Class_08CCEDA8_destroy, Void, (Game &game, Ptr<Object_08BFD400> self)) {
-    self->f0 = methods_08CD4610;
+    self->method_table = methods_08CD4610;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -620,25 +620,25 @@ GT_FUNCTION(0x08BFE674u, func_08BFE674, Word, (Game &game, u32 self)) {
 
 // Bit field of the word at self+0x60.
 GT_FUNCTION(0x08BFE67Cu, mNode_get_has_script, Word, (Game &game, Ptr<mNode> self)) {
-    const u32 flags = self->f60;
+    const u32 flags = self->flags;
     return (flags >> 2u) & 0x1u;
 }
 
 // Sets flag bit 2 of the word at +0x60 from enabled.
 GT_FUNCTION(0x08BFE688u, mNode_set_has_script, Word, (Game &game, Ptr<mNode> self, u32 enabled)) {
-    const u32 flags = (self->f60 & ~(1u << 2u)) | ((enabled & 1u) << 2u);
-    self->f60 = flags;
+    const u32 flags = (self->flags & ~(1u << 2u)) | ((enabled & 1u) << 2u);
+    self->flags = flags;
     return flags;
 }
 
 GT_FUNCTION(0x08BFE69Cu, mNode_get_is_component, Word, (Game &game, Ptr<mNode> self)) {
-    return (self->f60 >> 3) & 1u;
+    return (self->flags >> 3) & 1u;
 }
 
 // mRootWindow_set_navigate_start_front with other constants:
 GT_FUNCTION(0x08BFE6A8u, mNode_set_is_component, Word, (Game &game, Ptr<mNode> self, u32 enabled)) {
-    const u32 flags = (self->f60 & ~(1u << 3u)) | ((enabled & 1u) << 3u);
-    self->f60 = flags;
+    const u32 flags = (self->flags & ~(1u << 3u)) | ((enabled & 1u) << 3u);
+    self->flags = flags;
     return flags;
 }
 

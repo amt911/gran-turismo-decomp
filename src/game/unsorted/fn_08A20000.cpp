@@ -102,10 +102,10 @@ GT_FUNCTION(0x08A2084Cu, mStreamPlayer_forget_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A20A2Cu, mStreamPlayer_construct_2, Word, (Game &game, Ptr<mStreamPlayer> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CD0918;
+    self->method_table = methods_08CD0918;
     self->f1C = 0u;
-    self->f14 = 0u;
-    self->f18 = 0u;
+    self->source_object = 0u;
+    self->count = 0u;
     return methods_08CD0918;
 }
 
@@ -113,18 +113,18 @@ GT_FUNCTION(0x08A20A68u, mStreamPlayer_construct, Void, (Game &game, Ptr<mStream
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->f0 = methods_08CD0918;
+        self->method_table = methods_08CD0918;
     }
     self->f1C = 0u;
-    self->f14 = 0u;
-    self->f18 = 0u;
+    self->source_object = 0u;
+    self->count = 0u;
 }
 
 GT_FUNCTION(0x08A20AA4u, load_from_source, Word, (Game &game, Ptr<mStreamPlayer> self, u32 source)) {
     GT_FRAME(0x10u);
     detach_and_stop_playback(game, self);
     const Ptr<Object_08A20858_object> result = find_first_accepting_object(game, source);
-    self->f14 = result;
+    self->source_object = result;
     return result != 0u ? 1u : 0u;
 }
 
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08A20E80u, mStreamPlayer_new_into, Word, (Game &game, u32 out)) {
 }
 
 GT_FUNCTION(0x08A20FDCu, mStreamPlayer_destroy, Word, (Game &game, Ptr<mStreamPlayer> self)) {
-    self->f0 = methods_08CD0918;
+    self->method_table = methods_08CD0918;
     {
         GT_FRAME(0x10u);
         detach_and_stop_playback(game, self);
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08A20FDCu, mStreamPlayer_destroy, Word, (Game &game, Ptr<mStreamPl
 // mStreamPlayer_destroy_and_free(this): vtable 0x08CD0918, detach_and_stop_playback(this), SlotObject_destroy(this), then free_memory(this, 32, 4)
 // (tail call).
 GT_FUNCTION(0x08A21010u, mStreamPlayer_destroy_and_free, Void, (Game &game, Ptr<mStreamPlayer> self)) {
-    self->f0 = methods_08CD0918;
+    self->method_table = methods_08CD0918;
     {
         GT_FRAME(0x10u);
         (void)detach_and_stop_playback(game, self);
@@ -319,15 +319,15 @@ GT_FUNCTION(0x08A21594u, func_08A21594, Void, (Game &)) {
 
 GT_FUNCTION(0x08A2159Cu, release_held_sound_objects, Void, (Game &game, Ptr<mSoundEffect> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ABBEF8> first = self->f18;
+    const Ptr<Object_08ABBEF8> first = self->first_sound;
     if (first != 0u) {
         set_held_object_flag(game, first, 0u);
-        self->f18 = 0u;
+        self->first_sound = 0u;
     }
-    const u32 second = self->f14;
+    const u32 second = self->second_sound;
     if (second != 0u) {
         release_held_sound(game, second);
-        self->f14 = 0u;
+        self->second_sound = 0u;
     }
 }
 
@@ -336,7 +336,7 @@ GT_FUNCTION(0x08A215F0u, replace_held_sound_2, Void, (Game &game, Ptr<mSoundEffe
     GT_FRAME(0x10u);
     release_held_sound_objects(game, self);
     const u32 result = find_first_handler_result(game, arg, 1u);
-    self->f14 = result;
+    self->second_sound = result;
 }
 
 GT_FUNCTION(0x08A21634u, mSoundEffect_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -419,14 +419,14 @@ GT_FUNCTION(0x08A218E8u, mSoundEffect_new_into, Word, (Game &game, u32 out)) {
 // Constructor: vtable 0x08CD0808 at +0 (in the first call's delay slot), 0x08A2159C(this), then 0x08A780B0(this).
 GT_FUNCTION(0x08A21A4Cu, mSoundEffect_destroy_2, Word, (Game &game, Ptr<mSoundEffect> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD0808;
+    self->method_table = methods_08CD0808;
     release_held_sound_objects(game, self);
     frame.close();
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A21A80u, mSoundEffect_destroy, Word, (Game &game, Ptr<mSoundEffect> self)) {
-    self->f0 = methods_08CD0808;
+    self->method_table = methods_08CD0808;
     {
         GT_FRAME(0x10u);
         release_held_sound_objects(game, self);
@@ -489,19 +489,19 @@ GT_FUNCTION(0x08A21E6Cu, mSoundContext_construct, Void, (Game &game, Ptr<mSoundC
         GT_FRAME(0x10u);
         {
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-            self->f0 = methods_08CBE7F8;
+            self->method_table = methods_08CBE7F8;
         }
     }
-    get_global_instance(game, address_of(self->f14));
+    get_global_instance(game, address_of(self->global_instance));
 }
 
 // 0x08A21EA0: 0x08A76ACC(a0), the vtable 0x08CBE7F8 at +0, then a tail call of 0x08AB8644(a0 + 0x14).
 GT_FUNCTION(0x08A21EA0u, mSoundContext_construct_2, Void, (Game &game, Ptr<mSoundContext> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBE7F8;
+    self->method_table = methods_08CBE7F8;
     frame.close();
-    get_global_instance(game, address_of(self->f14));
+    get_global_instance(game, address_of(self->global_instance));
 }
 
 GT_FUNCTION(0x08A21ED4u, mSoundContext_setEQ, Void, (Game &)) {
@@ -627,14 +627,14 @@ GT_FUNCTION(0x08A22304u, mSoundContext_new_object_2, Void, (Game &game, Ptr<u32>
 GT_FUNCTION(0x08A22354u, mSoundContext_destroy_2, Word, (Game &game, Ptr<mSoundContext> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBE7F8;
+        self->method_table = methods_08CBE7F8;
         func_08AB86A8(game);
     }
     return SlotObject_destroy(game, self + 0x0u);
 }
 
 GT_FUNCTION(0x08A2238Cu, mSoundContext_destroy, Word, (Game &game, Ptr<mSoundContext> self)) {
-    self->f0 = methods_08CBE7F8;
+    self->method_table = methods_08CBE7F8;
     {
         GT_FRAME(0x10u);
         func_08AB86A8(game);
@@ -646,7 +646,7 @@ GT_FUNCTION(0x08A223C4u, mSoundContext_destroy_and_free, Void, (Game &game, Ptr<
     {
         GT_FRAME(0x10u);
         {
-            self->f0 = methods_08CBE7F8;
+            self->method_table = methods_08CBE7F8;
             func_08AB86A8(game);
             SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
         }

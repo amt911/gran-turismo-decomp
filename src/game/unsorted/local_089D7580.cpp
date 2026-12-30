@@ -106,13 +106,13 @@ GT_FUNCTION(0x08BE6C50u, fill_40_byte_record_copies, Void, (Game &game, Ptr<Obje
     do {
         copied += 1u;
         if (dest != 0u) {
-            const float field_0c = source->f0[0u].fC;
-            const float field_10 = source->f0[0u].f10;
-            const u32 field_04 = source->f0[0u].f4[0u];
-            const u32 field_08 = source->f0[0u].f4[1u];
-            const float field_14 = source->f0[0u].f14;
-            const float field_18 = source->f0[0u].f18;
-            const float field_1c = source->f0[0u].f1C;
+            const float field_0c = source->element[0u].fC;
+            const float field_10 = source->element[0u].f10;
+            const u32 field_04 = source->element[0u].f4[0u];
+            const u32 field_08 = source->element[0u].f4[1u];
+            const float field_14 = source->element[0u].f14;
+            const float field_18 = source->element[0u].f18;
+            const float field_1c = source->element[0u].f1C;
             dest->f4 = field_04;
             dest->f8 = field_08;
             dest->fC = field_0c;
@@ -120,8 +120,8 @@ GT_FUNCTION(0x08BE6C50u, fill_40_byte_record_copies, Void, (Game &game, Ptr<Obje
             dest->f14 = field_14;
             dest->f18 = field_18;
             dest->f1C = field_1c;
-            const float field_20 = source->f0[0u].f20;
-            const float field_24 = source->f0[0u].f24;
+            const float field_20 = source->element[0u].f20;
+            const float field_24 = source->element[0u].f24;
             dest->f0 = methods_08CCE6E0;
             dest->f20 = field_20;
             dest->f24 = field_24;

@@ -32,7 +32,7 @@ GT_FUNCTION(0x08A32D08u, mXml_fill_class, Word, (Game &game)) {
 
 // The entry of the word table at 0x08CDECFC for the object's byte at +0x16, counted from 1 and taken mod 12 (entry 0 when below 1).
 GT_FUNCTION(0x08A331D4u, get_month_table_entry, Word, (Game &game, Ptr<Object_08A331D4> record)) {
-    const s32 slot = static_cast<s32>(record->f14.f2) - 1;
+    const s32 slot = static_cast<s32>(record->date_time.f2) - 1;
     const u32 index = slot < 0 ? 0u : static_cast<u32>(slot % 12);
     return table_08CDECFC[index];
 }
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A3420Cu, start_thread_2, Void, (Game &game, Ptr<Object_08A341A4>
             member = object->f14;
         }
     }
-    func_08B2E214(game, address_of(member->f0));
+    func_08B2E214(game, address_of(member->thread));
 }
 
 // Forwards the word at 0x08CF66D8 to 0x08A34BAC.

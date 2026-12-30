@@ -53,7 +53,7 @@ GT_FUNCTION(0x089D86E8u, mInterpolator_set_operation_type_name, Word, (Game &gam
     GT_LOCAL(Object_08B20920, local_0, 0u);
     set_entries_and_count_2(game, &local_0, data_08C8D174);
     const u32 parsed = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), holder->f0, 0u);
-    self->f7C = parsed;
+    self->operation_type_name = parsed;
     return parsed;
 }
 

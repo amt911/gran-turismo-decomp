@@ -224,7 +224,7 @@ GT_FUNCTION(0x08AC8110u, run_atrac_stream_loop, Word, (Game &game, Ptr<Object_08
 
 GT_FUNCTION(0x08B3EE94u, insert_item, Void, (Game &game, Ptr<Object_08B3EBF4> table, Ptr<u16> item)) {
     GT_FRAME(0x10u);
-    const u32 pool = table->f2C;
+    const u32 pool = table->pool;
     const u32 key = *item;
     const Ptr<Object_08B3EE94_node> node = new_node(game, pool, item);
     (void)(insert_node(game, table, 4u, key, node).v0);

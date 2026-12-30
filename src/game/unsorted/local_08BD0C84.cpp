@@ -377,7 +377,7 @@ GT_FUNCTION(0x08BD0C84u, advance_state_machine, Void, (Game &game, Ptr<Object_08
     Frame frame(game, 0xF0u);
     lock_current_event_shared_pointer(game, frame.at(0x7Cu), self);  // the shared pointer to the current event
     step(game, self, 0u);
-    switch (self->f4) {
+    switch (self->state) {
     case 0x00u: state_start(game, frame, self); break;
     case 0x69u: state_request(game, frame, self); break;
     case 0x9Cu: state_wait_first(game, frame, self); break;

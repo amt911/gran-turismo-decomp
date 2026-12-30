@@ -31,21 +31,21 @@ void release_refcounted(Game &game, u32 object) {
 
 GT_FUNCTION(0x08BCD250u, Class_08CC51A8_destroy_and_delete, Void, (Game &game, Ptr<Object_08BCCDE4> self)) {
     GT_FRAME(0x20u);
-    self->f0 = pointer_cast<Object_08BBD564_answer>(methods_08CC4310);
-    Ptr<Object_08BCCDE4_owner> inner = self->f4;
+    self->method_table = pointer_cast<Object_08BBD564_answer>(methods_08CC4310);
+    Ptr<Object_08BCCDE4_owner> inner = self->owner;
     RecursiveLock_acquire(game, address_of(inner->f0));
-    if (inner->f0.f2C.f0 != 0u && u8_at(game, inner + 0x30u) == 0u) {
+    if (inner->f0.node.f0 != 0u && u8_at(game, inner + 0x30u) == 0u) {
         put8(game, inner + 0x30u, 1u);
         wait_releasing_lock(game, address_of(inner->f0));
         put8(game, inner + 0x30u, 0u);
     }
     RecursiveLock_release(game, address_of(inner->f0));
-    free_ring_nodes(game, address_of(self->f540));
+    free_ring_nodes(game, address_of(self->ring_nodes));
     release_refcounted(game, self->f53C);
-    const u32 owned = self->f52C;
+    const u32 owned = self->owned_object;
     if (owned != 0u) {
         call_virtual(game, owned, 0u, {owned, self->f528});
-        self->f52C = 0u;
+        self->owned_object = 0u;
         self->f528 = 0u;
     }
     self->f74 = methods_08CC4320;
@@ -58,29 +58,29 @@ GT_FUNCTION(0x08BCD250u, Class_08CC51A8_destroy_and_delete, Void, (Game &game, P
     release_refcounted(game, self->f14);
     release_refcounted(game, self->fC);
     // (the object at +4 is only loaded again below, not released)
-    inner = self->f4;
+    inner = self->owner;
     RecursiveLock_acquire(game, address_of(inner->f0));
-    if (inner->f0.f2C.f0 == 0u) {
+    if (inner->f0.node.f0 == 0u) {
         RecursiveLock_release(game, address_of(inner->f0));
-        const Ptr<Object_08BCCDE4_block> owner = inner->f0.f2C.f8.f4;
+        const Ptr<Object_08BCCDE4_block> owner = inner->f0.node.f8.f4;
         if (owner != 0u) {
-            call_virtual(game, owner, 0u, {owner, inner->f0.f2C.f8.f0});
-            inner->f0.f2C.f8.f4 = 0u;
-            inner->f0.f2C.f8.f0 = 0u;
+            call_virtual(game, owner, 0u, {owner, inner->f0.node.f8.f0});
+            inner->f0.node.f8.f4 = 0u;
+            inner->f0.node.f8.f0 = 0u;
         }
         func_08B28BE0(game);
         operator_delete(game, inner);
     } else {
-        inner->f0.f2C.f0 -= 1u;
+        inner->f0.node.f0 -= 1u;
         u32 first = 0u;
         Ptr<Object_08BCCDE4_block> second = 0u;
-        if (inner->f0.f2C.f0 == 0u) {
-            const u32 pair_value = inner->f0.f2C.f8.f0;
+        if (inner->f0.node.f0 == 0u) {
+            const u32 pair_value = inner->f0.node.f8.f0;
             if (pair_value != 0u) {
-                second = inner->f0.f2C.f8.f4;
+                second = inner->f0.node.f8.f4;
                 first = pair_value;
-                inner->f0.f2C.f8.f0 = 0u;
-                inner->f0.f2C.f8.f4 = 0u;
+                inner->f0.node.f8.f0 = 0u;
+                inner->f0.node.f8.f4 = 0u;
             }
             if (u8_at(game, inner + 0x30u) != 0u) pulse_first_waiter(game, address_of(inner->f0));
         }

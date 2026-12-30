@@ -86,11 +86,11 @@ GT_FUNCTION(0x08961EF0u, queue_load_job, Void, (Game &game, Ptr<Object_0889C2C0_
     retain_block(game, counted);
 
     job->f40 = source->f0;
-    const Ptr<Object_08873ADC_node> shared_a = source->f4;
+    const Ptr<Object_08873ADC_node> shared_a = source->first_counted;
     job->f44 = shared_a;
     retain_block(game, shared_a);
     job->f48 = source->f8;
-    const Ptr<Object_08873ADC_node> shared_b = source->fC;
+    const Ptr<Object_08873ADC_node> shared_b = source->second_counted;
     job->f4C = shared_b;
     retain_block(game, shared_b);
 

@@ -46,8 +46,8 @@ GT_FUNCTION(0x088F10BCu, compute_stepped_amount, Word, (Game &game, u32 value, u
 GT_FUNCTION(0x089F51E4u, Class_08CCFB80_construct, Void, (Game &game, Ptr<Object_089F51E4> self, Ptr<Object_089A41A8> source)) {
     GT_FRAME(0x10u);
     Class_08CCF8B0_construct(game, pointer_cast<Object_089E4AEC>(self), source);
-    self->f0 = methods_08CCFB80;
-    self->f20 = source->f14C;
+    self->method_table = methods_08CCFB80;
+    self->held_object = source->f14C;
 }
 
 // steer_sound_phase with x folded into [-0.25, 0.25]: -0.5 - x below -0.25, 0.5 - x above 0.25. The other arguments pass through.

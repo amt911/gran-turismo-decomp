@@ -81,7 +81,7 @@ GT_FUNCTION(0x089B8A6Cu, remove_node_range, Word, (Game &game, Ptr<Object_089B88
     u32 result = first | last;
     if ((first | last) == 0u) return result;
     for (Ptr<Object_08808D54> node = first; node != 0u; node = node->f54) {
-        const Ptr<Object_08808D54> owner = list->f4;
+        const Ptr<Object_08808D54> owner = list->owner;
         call_virtual(game, owner, 0x18Cu, {owner, node});
         if (node == last) break;
     }
@@ -91,17 +91,17 @@ GT_FUNCTION(0x089B8A6Cu, remove_node_range, Word, (Game &game, Ptr<Object_089B88
     if (previous != 0u) {
         previous->f54 = following;
     } else {
-        list->fC = following;
+        list->head = following;
     }
     if (following != 0u) {
         following->f50 = previous;
     } else {
-        list->f10 = previous;
+        list->tail = previous;
     }
     Ptr<Object_08808D54> node = first;
     do {
         set_reference_and_cached_word(game, node, 0u);
-        list->f8 -= 1u;
+        list->node_count -= 1u;
         if (last == node) break;
         node = node->f54;
     } while (node != 0u);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x089B8A6Cu, remove_node_range, Word, (Game &game, Ptr<Object_089B88
         first->f50 = 0u;
         const Ptr<Object_08808D54> next = first->f54;
         first->f54 = 0u;
-        const Ptr<Object_08808D54> owner = list->f4;
+        const Ptr<Object_08808D54> owner = list->owner;
         const u32 key = func_08A7BCC0(game, first);
         remove_registry_entry_by_key(game, owner, key);
         result = gt_core_object_release(game, pointer_cast<Object_08A5B970>(first));
@@ -188,7 +188,7 @@ GT_FUNCTION(0x089BBF8Cu, mNode_dispatch_to_children, Void, (Game &game, Ptr<Obje
         const Ptr<Object_089BBF8C_table_v2> table = target->f0;
         low_word_before(game, table);
         call_address(game, table->fCC, {target, address_of(result_holder), 1u, address_of(argument_holder)});
-        gt_core_holder_destroy(game, &argument_holder.f0);
+        gt_core_holder_destroy(game, &argument_holder.core);
         gt_core_holder_destroy(game, &result_holder);
     }
     gt_core_holder_destroy(game, &holder);

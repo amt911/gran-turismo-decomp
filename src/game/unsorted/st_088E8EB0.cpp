@@ -23,39 +23,39 @@ using namespace structured;
 // object's virtuals +0x5C / +0x60, +0x68 / +0x6C when they change); finally 0x088E8D1C and +0x2B5 = +0x2B4.
 GT_FUNCTION(0x088E8EB0u, update_shown_object_state, Void, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088D1858_2> a, Ptr<Object_08898918_1> b, Ptr<Object_08865F04_2> c, u32 d)) {
     GT_FRAME(0x20u);
-    u32 live = self->f2B4 != 0u ? 1u : 0u;
-    if (live != 0u && self->fC == 0u) live = 0u;
-    self->f2B5 = live;
+    u32 live = self->pending_flag != 0u ? 1u : 0u;
+    if (live != 0u && self->linked_object == 0u) live = 0u;
+    self->live_state = live;
     if (live == 0u) return;
     if (b == 0u) return;
-    const Ptr<Object_088A3710> object = self->fC;
-    if (object == 0u || self->f10 == 0u) return;
+    const Ptr<Object_088A3710> object = self->linked_object;
+    if (object == 0u || self->is_loaded == 0u) return;
     call_virtual(game, object, 0x30u, {object, 0u});
     if (is_effective_flag_set(game, self) != 0u) {
-        const Ptr<Object_088A3710> again = self->fC;
+        const Ptr<Object_088A3710> again = self->linked_object;
         call_virtual(game, again, 0xD8u, {again});
     }
     update_progress_from_object(game, self, a, b, c, d);
-    Ptr<Object_088E82AC_mirror> display = pointer_cast<Object_088E82AC_mirror>(self->f2E4);
-    if (display != 0u && self->f1C == 1u) {
+    Ptr<Object_088E82AC_mirror> display = pointer_cast<Object_088E82AC_mirror>(self->attached_vector);
+    if (display != 0u && self->is_player == 1u) {
         const s32 wanted = display->f35;
-        if (signed_of(self->f17) != wanted) {
+        if (signed_of(self->first_shown_state) != wanted) {
             const bool on = wanted != 0;
-            self->f17 = on ? 1u : 0u;
-            const Ptr<Object_088A3710> target = self->fC;
+            self->first_shown_state = on ? 1u : 0u;
+            const Ptr<Object_088A3710> target = self->linked_object;
             call_virtual(game, target, on ? 0x5Cu : 0x60u, {target});
-            display = pointer_cast<Object_088E82AC_mirror>(self->f2E4);
+            display = pointer_cast<Object_088E82AC_mirror>(self->attached_vector);
         }
         const s32 wanted_second = display->f34;
-        if (signed_of(self->f16) != wanted_second) {
+        if (signed_of(self->second_shown_state) != wanted_second) {
             const bool on = wanted_second != 0;
-            self->f16 = on ? 1u : 0u;
-            const Ptr<Object_088A3710> target = self->fC;
+            self->second_shown_state = on ? 1u : 0u;
+            const Ptr<Object_088A3710> target = self->linked_object;
             call_virtual(game, target, on ? 0x68u : 0x6Cu, {target});
         }
     }
     update_mode_from_progress(game, self);
-    self->f2B5 = self->f2B4;
+    self->live_state = self->pending_flag;
 }
 
 // Forward to the listener at owner+0x134: (sender, index, index) to its virtual +0x88 when index is -1, its virtual
@@ -82,9 +82,9 @@ GT_FUNCTION(0x088EA900u, send_newly_ready_entries, Void, (Game &game, Ptr<Object
         if (signed_of(index) >= signed_of(func_088D9F80(game, self))) break;
         const u32 key = u16_at(game, word(game, self + 0x138u) + index * 2u);
         const Ptr<Object_088E7E94> record = address_of(self->fC0->f0[key]);
-        if (record->fC == 0u || record->f4 != 1u) continue;
+        if (record->linked_object == 0u || record->entry_type != 1u) continue;
         if (is_effective_flag_set(game, record) == 0u) continue;
-        if (record->f30.f25 != 0u || u8_at(game, record + 0x56u) != 0u) continue;
+        if (record->track_progress.f25 != 0u || u8_at(game, record + 0x56u) != 0u) continue;
         put16(game, word(game, self + 0x13Cu) + collected * 2u, key);
         ++collected;
         set_state_timestamp(game, record, 0u);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x088EA900u, send_newly_ready_entries, Void, (Game &game, Ptr<Object
         return;
     }
     const Ptr<Object_0888B208> object = word(game, self + 0x134u);
-    const Ptr<Object_088DB0AC_table> table = object->f0;
+    const Ptr<Object_088DB0AC_table> table = object->method_table;
     frame.close();
     call_address(game, table->f6C, {object, self + 4u, word(game, self + 0x13Cu), collected, 1u, 1u});
 }
@@ -104,9 +104,9 @@ GT_FUNCTION(0x088EAA34u, Class_08CC3800_construct, Word, (Game &game, Ptr<Object
     Ptr<Object_08B08450> result = 0u;
     GT_FRAME(0x10u);
     initialize_slot_object_base(game, self, 0u);
-    self->f0 = methods_08CC3800;
+    self->method_table = methods_08CC3800;
     const Ptr<Object_08B0980C> created = func_08B0979C(game);
-    self->f538 = (result = get_object_for_kind(game, created, 5u));
+    self->manager = (result = get_object_for_kind(game, created, 5u));
     return result;
 }
 
@@ -132,12 +132,12 @@ GT_FUNCTION(0x088EAB20u, Class_08CC3800_reset_fields_on_virtual_zero, Word, (Gam
 GT_FUNCTION(0x088EABC8u, Class_08CC3800_try_member_and_clear_word, Word, (Game &game, Ptr<Object_088EAA34> self, u32 byte_word)) {
     const u32 byte = byte_word & 0xFFu;
     GT_FRAME(0x10u);
-    const Ptr<Object_08B08450> member = self->f538;
+    const Ptr<Object_08B08450> member = self->manager;
     if (call_virtual(game, member, 0xA0u, {member, byte_word}).v0 != 0u) {
         self->f560 = 0u;
         return 2u;
     }
-    const Ptr<Object_08B08450> other = self->f538;
+    const Ptr<Object_08B08450> other = self->manager;
     if (call_virtual(game, other, 0x38u, {other, self->fA8, byte}).v0 != 0u) {
         self->f560 = 0u;
         return 2u;

@@ -39,12 +39,12 @@ void with_call_target(Game &game, u32 source, s32 count, u32 holder, Apply apply
 // rebuilds the entry's outputs in a local workspace and tells the owner the new value.
 GT_FUNCTION(0x08860740u, set_entry_value_and_rebuild, Void, (Game &game, Ptr<Object_0885DD70> self, u32 index, u32 value)) {
     GT_FRAME(0xC0u);
-    const Ptr<Object_08860740_entry> entry = address_of(self->f4120[index]);
+    const Ptr<Object_08860740_entry> entry = address_of(self->session_entry_slots[index]);
     if (entry->f18 != 0u) return;
-    const Ptr<Object_0885D478> record = self->f3F50->f0 + static_cast<u32>(entry->f1E) * 0x188u;
-    const u32 before = record->f28;
+    const Ptr<Object_0885D478> record = self->table->f0 + static_cast<u32>(entry->f1E) * 0x188u;
+    const u32 before = record->entry_value;
     func_0885D478(game, record, value);
-    const u32 after = record->f28;
+    const u32 after = record->entry_value;
     if (before == after) return;
     GT_LOCAL(Object_0881AFA0_1, workspace, 0u);
     const u32 outcome = frame.at(0x8u);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08860740u, set_entry_value_and_rebuild, Void, (Game &game, Ptr<Obj
     const s32 count = s8_at(game, frame.at(0x12u));
     const Ptr<Object_08866510> out = entry->f44;
     put8(game, frame.at(0x13u), after);
-    build_driver_parameters_from_record(game, address_of(out->f0), size, outcome, pointer_cast<Object_088661B8_3>(&workspace), count, first);
+    build_driver_parameters_from_record(game, address_of(out->driver_parameters), size, outcome, pointer_cast<Object_088661B8_3>(&workspace), count, first);
     set_record_link(game, self, index, after);
     func_0885DFE4(game, self, index);
     for (Ptr<Object_08866510_4> part = end - 0x30u;; --part) {

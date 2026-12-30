@@ -59,7 +59,7 @@ using namespace st_089DBCE8_r343;
 // from +0x128 down to +0xEC (two of each kind per loop) and finishes with 0x0896BC0C.
 GT_FUNCTION(0x089DBCE8u, mImageShape_destroy, Word, (Game &game, Ptr<mImageShape> self)) {
     GT_FRAME(0x30u);
-    self->f0 = methods_08CBC738;
+    self->method_table = methods_08CBC738;
     self->f38 = methods_08CBC970;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
@@ -119,11 +119,11 @@ GT_FUNCTION(0x089DCD6Cu, set_vector4_list, Void, (Game &game, Ptr<Object_089DCD6
 GT_FUNCTION(0x08A15DA8u, push_intersected_rectangle, Void, (Game &game, Ptr<Object_08A15534> object, Ptr<Vector4> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local_0, 0u);
-    const Ptr<Object_08C16984> vector = address_of(object->f3C);
-    const Ptr<Object_08C15F9C> end = vector->f4;
-    const Ptr<Object_08C15F9C> begin = vector->f0;
+    const Ptr<Object_08C16984> vector = address_of(object->entry_list);
+    const Ptr<Object_08C15F9C> end = vector->end;
+    const Ptr<Object_08C15F9C> begin = vector->begin;
     if (signed_of(end - begin) >> 4 == 0) {
-        const u32 capacity = vector->f8;
+        const u32 capacity = vector->capacity;
         if (end == capacity) {
             insert_element_into_vector(game, vector, end, record);
             return;
@@ -138,9 +138,9 @@ GT_FUNCTION(0x08A15DA8u, push_intersected_rectangle, Void, (Game &game, Ptr<Obje
             end->f0[0u] = std::bit_cast<u32>(x);
             end->f4 = y;
             end->f8 = z;
-            slot = vector->f4;
+            slot = vector->end;
         }
-        vector->f4 = slot + 0x10u;
+        vector->end = slot + 0x10u;
         return;
     }
     const Ptr<Vector4> last = end - 0x10u;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08A15DA8u, push_intersected_rectangle, Void, (Game &game, Ptr<Obje
         z = x;
         w = y;
     }
-    const u32 capacity = vector->f8;
+    const u32 capacity = vector->capacity;
     local_0.x = x;
     local_0.y = y;
     local_0.z = z;
@@ -175,9 +175,9 @@ GT_FUNCTION(0x08A15DA8u, push_intersected_rectangle, Void, (Game &game, Ptr<Obje
         end->f0[0u] = std::bit_cast<u32>(x);
         end->f4 = y;
         end->f8 = z;
-        slot = vector->f4;
+        slot = vector->end;
     }
-    vector->f4 = slot + 0x10u;
+    vector->end = slot + 0x10u;
 }
 
 } // namespace gt::game

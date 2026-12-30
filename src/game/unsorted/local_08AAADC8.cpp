@@ -58,37 +58,37 @@ GT_FUNCTION(0x08AAADC8u, serialize_to_stream, Void, (Game &game, Ptr<Object_08AA
     stream = stream_of(game, self);
     const u32 end_position = call_virtual(game, stream, 0x118u, {stream}).v0;
 
-    const Ptr<Object_08C30F28> vector = address_of(self->f38);
-    const Ptr<Object_08AA6178_1> begin = vector->f0;
+    const Ptr<Object_08C30F28> vector = address_of(self->vector);
+    const Ptr<Object_08AA6178_1> begin = vector->begin;
     const u32 count = word(game, self + 0x34u);
-    const s32 size = static_cast<s32>(self->f38.f4 - begin) >> 2;
+    const s32 size = static_cast<s32>(self->vector.end - begin) >> 2;
     local_4 = kEmptyRep + 0xCu;
     if (count < static_cast<u32>(size)) {
-        erase_string_range(game, vector, begin + count * 4u, self->f38.f4);
+        erase_string_range(game, vector, begin + count * 4u, self->vector.end);
     } else {
-        fill_insert_strings(game, vector, self->f38.f4, count - static_cast<u32>(size), &local_4);
+        fill_insert_strings(game, vector, self->vector.end, count - static_cast<u32>(size), &local_4);
     }
     release_string(game, local_4, frame.at(1u));
 
     const Ptr<Object_08B5F174> header = self + 0x24u;
     for (Ptr<Object_08AAADC8_node> node = word(game, self + 0x2Cu); node != header;) {
-        String_assign(game, self->f38.f0 + (node->f14 << 2), address_of(node->f10));
+        String_assign(game, self->vector.begin + (node->f14 << 2), address_of(node->f10));
         node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
     }
 
     stream = stream_of(game, self);
     write_variable_length_integer(game, stream, count);
     if (count != 0u) {
-        stream = self->f4;
+        stream = self->stream;
         for (u32 i = 0u; i != count; ++i) {
             if (stream == 0u) gt_core_null_object_check(game);
-            String_copy(game, pointer_cast<Object_08B88F44>(&local_8), self->f38.f0 + i * 4u);
+            String_copy(game, pointer_cast<Object_08B88F44>(&local_8), self->vector.begin + i * 4u);
             func_08C312EC(game, stream, &local_8);
             release_string(game, local_8, frame.at(0u));
-            stream = self->f4;
+            stream = self->stream;
         }
     } else {
-        stream = self->f4;
+        stream = self->stream;
     }
 
     if (stream == 0u) gt_core_null_object_check(game);

@@ -164,29 +164,29 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
     GT_LOCAL(u32[8], local_40, 0x40u);
 
     // Reset the trail state; the count at +0x188 and the low flag of `other` gate the body.
-    object->f18C = 0u;
+    object->state = 0u;
     object->f194 = 0.0f;
-    const u32 record_count = object->f188;
+    const u32 record_count = object->record_count;
     object->f190 = 0.0f;
     object->f198 = 0u;
     if (record_count == 0u) return;
-    if ((other->f0 & 1u) == 0u) return;
+    if ((other->flags & 1u) == 0u) return;
 
     // The points of `other` at +0x28 and +0x14 through the matrix of `object` at +0x40.
-    const float end_x = other->f28;
-    const float end_y = other->f2C;
-    const float end_z = other->f30;
-    const float start_x = other->f14;
-    const float start_y = other->f18;
-    const float start_z = other->f1C;
-    const float right_x = object->f40;
-    const float right_y = object->f48;
-    const float up_x = object->f50;
-    const float up_y = object->f58;
-    const float back_x = object->f60;
-    const float back_y = object->f68;
-    const float origin_x = object->f70;
-    const float origin_y = object->f78;
+    const float end_x = other->end_x;
+    const float end_y = other->end_y;
+    const float end_z = other->end_z;
+    const float start_x = other->start_x;
+    const float start_y = other->start_y;
+    const float start_z = other->start_z;
+    const float right_x = object->right_x;
+    const float right_y = object->right_y;
+    const float up_x = object->up_x;
+    const float up_y = object->up_y;
+    const float back_x = object->back_x;
+    const float back_y = object->back_y;
+    const float origin_x = object->origin_x;
+    const float origin_y = object->origin_y;
     // Some operands are matrix first: that decides which NaN survives in the original.
     const float head_x = psp_add(psp_add(psp_add(psp_times(end_x, right_x), psp_times(end_y, up_x)), psp_times(end_z, back_x)), origin_x);
     const float head_y = psp_add(origin_y, psp_add(psp_add(psp_times(end_x, right_y), psp_times(up_y, end_y)), psp_times(end_z, back_y)));
@@ -204,8 +204,8 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
     local_28.f4 = tail_y;
     // The same for the second point, with the direction of object +0x80 / +0x84.
     const u32 tail_segment = find_polygon_containing_point(game, object, &local_28);
-    const float low = object->f80;
-    const float high = object->f84;
+    const float low = object->high_bound;
+    const float high = object->low_bound;
     const s32 direction = (low < high) ? -1 : 1;
     range_through_polygon_by_side_2(game, object, static_cast<s32>(tail_segment), direction, pointer_cast<Object_088B6F80_2>(&local_28));
     put(game, frame.at(0x204u), object + 0x90u);
@@ -213,15 +213,15 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
     put_float(game, word(game, frame.at(0x204u)) + 4u, local_28.f4);
 
     // The vector of `other` at +0x40 through the same matrix (read again after the calls), at frame 0x30.
-    const float dir_x = other->f40;
-    const float dir_y = other->f44;
-    const float dir_z = other->f48;
-    const float turned_x = psp_add(psp_add(psp_times(dir_x, object->f40), psp_times(dir_y, object->f50)),
-                                   psp_times(dir_z, object->f60));
-    const float turned_y = psp_add(psp_add(psp_times(dir_x, object->f44), psp_times(dir_y, object->f54)),
-                                   psp_times(dir_z, object->f64));
-    const float turned_z = psp_add(psp_add(psp_times(dir_x, object->f48), psp_times(dir_y, object->f58)),
-                                   psp_times(dir_z, object->f68));
+    const float dir_x = other->dir_x;
+    const float dir_y = other->dir_y;
+    const float dir_z = other->dir_z;
+    const float turned_x = psp_add(psp_add(psp_times(dir_x, object->right_x), psp_times(dir_y, object->up_x)),
+                                   psp_times(dir_z, object->back_x));
+    const float turned_y = psp_add(psp_add(psp_times(dir_x, object->right_z), psp_times(dir_y, object->up_z)),
+                                   psp_times(dir_z, object->back_z));
+    const float turned_z = psp_add(psp_add(psp_times(dir_x, object->right_y), psp_times(dir_y, object->up_y)),
+                                   psp_times(dir_z, object->back_y));
     // The 0x2C-byte container at frame 0x40: +8 / +0xC point at the block itself, the rest starts at 0.
     local_40[3] = address_of(local_40[0]);
     local_40[4] = 0u;
@@ -267,8 +267,8 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
     put(game, frame.at(0x6Cu), 1u);
     for (u32 i = 0u; i < 0x40u; i += 4u) put(game, frame.at(0x70u + i), word(game, object + i));
     for (u32 i = 0u; i < 0x40u; i += 4u) put(game, frame.at(0xB0u + i), word(game, object + 0x40u + i));
-    put_float(game, frame.at(0xF0u), object->f80);
-    put_float(game, frame.at(0xF4u), object->f84);
+    put_float(game, frame.at(0xF0u), object->high_bound);
+    put_float(game, frame.at(0xF4u), object->low_bound);
     put_float(game, frame.at(0xF8u), object->f88.f0);
     put_float(game, frame.at(0xFCu), object->f88.f4);
     put_float(game, frame.at(0x100u), object->f90.f0);
@@ -277,15 +277,15 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
     put_float(game, frame.at(0x10Cu), object->f9C);
     put_float(game, frame.at(0x110u), object->fA0);
     for (u32 i = 0u; i < 3u; ++i) {
-        const Ptr<Object_088B67DC_2> source = address_of(object->fA4[i]);
+        const Ptr<Object_088B67DC_2> source = address_of(object->polygon_records[i]);
         const u32 destination = frame.at(0x114u) + i * 0x48u;
         for (u32 j = 0u; j < 0x40u; j += 4u) put(game, destination + j, word(game, source + j));
-        put(game, destination + 0x40u, source->f40);
+        put(game, destination + 0x40u, source->count);
         put_float(game, destination + 0x44u, source->f44);
     }
     // object +0x17C..+0x188, then the distance of the two records.
     for (u32 i = 0u; i < 3u; ++i) put(game, frame.at(0x1ECu + i * 4u), object->f17C[i]);
-    put(game, frame.at(0x1F8u), object->f188);
+    put(game, frame.at(0x1F8u), object->record_count);
     const Ptr<Object_088B8F38_first_record> first_record = word(game, frame.at(0x60u));
     const Ptr<Object_088B8F38_second_record> second_record = word(game, frame.at(0x64u));
     first_record->f8 = compute_course_point_distance(game, first_record->fC, second_record->fC, object);
@@ -319,7 +319,7 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
                 if (state == 1u) continue;
             }
         }
-        object->f18C = state;  // stored for every state
+        object->state = state;  // stored for every state
         if (state != 2u) break;
         // Walk the record chain from frame 0x64, moving the last point of the object to the newest one
         // and pulling it 0.4 back when the trail turned the wrong way.

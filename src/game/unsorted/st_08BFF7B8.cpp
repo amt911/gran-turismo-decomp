@@ -123,17 +123,17 @@ GT_FUNCTION(0x08C0C0E4u, build_fade_actor_property_node, Word, (Game &game, Ptr<
     GT_LOCAL(Object_08A69B3C, local_8, 8u);
     Symbol_from_text(game, &local_8, text);
     const Ptr<Object_08BEB08C> node = allocate_memory(game, 0x24u, 4u);
-    Class_08CD4730_construct(game, address_of(node->f0), address_of(local_8));
-    node->f0 = methods_08CCFC48;
-    node->f18 = second;
+    Class_08CD4730_construct(game, address_of(node->method_table), address_of(local_8));
+    node->method_table = methods_08CCFC48;
+    node->flags = second;
     node->f14 = first;
-    node->f20 = fourth;
-    node->f1C = third;
+    node->second_flags = fourth;
+    node->slot_offset = third;
     Symbol_release(game, &local_8.f0);
     local_0 = node;
-    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, destination, &local_4);
-    return gt_core_holder_destroy(game, &local_4.f0);
+    return gt_core_holder_destroy(game, &local_4.value_holder);
 }
 
 // Constructor: calls 0x08C1A47C(self, text, 1), stores the float argument (f12) at self+0x18 and puts the vtable 0x08CD1DD0 at self+0.
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08C1A4B8u, Class_08CD1DD0_construct, Void, (Game &game, Ptr<Object
     GT_FRAME(0x20u);
     Class_08CD1D40_construct_2(game, pointer_cast<Object_08C1A1E4>(self), text, 1u);
     self->f18 = value;
-    self->f0 = methods_08CD1DD0;
+    self->method_table = methods_08CD1DD0;
 }
 
 // Constructor: calls 0x08C1A4FC(self, text, 1), stores the low byte of enabled at self+0x18 and puts the vtable 0x08CD1DE8 at self+0.
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08C1A538u, Class_08CD1DE8_construct, Void, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     Class_08CD0E18_construct_2(game, pointer_cast<Object_08C19C20>(self), text, 1u);
     self->f18 = flag;
-    self->f0 = methods_08CD1DE8;
+    self->method_table = methods_08CD1DE8;
 }
 
 } // namespace gt::game

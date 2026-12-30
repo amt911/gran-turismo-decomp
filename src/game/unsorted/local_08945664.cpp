@@ -35,8 +35,8 @@ GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car
     const u32 active = is_value_nonzero(game, control);
     const Ptr<CarRecord> state = car->record;
     const s32 kind = constants->f3;
-    constants->f731 = active;
-    const Ptr<Object_0893EB08> drivetrain = address_of(state->f270);
+    constants->traction_active = active;
+    const Ptr<Object_0893EB08> drivetrain = address_of(state->vehicle_state);
     const bool assisted = kind == 2 || constants->fE != 0u;
     follower_slot = 0u;
     lead_slot = 0u;
@@ -50,13 +50,13 @@ GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car
             follower_slot = follower;
             lead_slot = opponent;
             if (follower == 0u) {
-                constants->f731 = 0u;
+                constants->traction_active = 0u;
                 lead_slot = opponent;
             }
         }
     }
-    const bool manual = constants->f5F8 == 0u || (opponent == 0u && constants->f69D == 4u);
-    const u32 engaged = constants->f731;
+    const bool manual = constants->gear == 0u || (opponent == 0u && constants->grounded_count == 4u);
+    const u32 engaged = constants->traction_active;
     if ((engaged == 0u && !manual) || func_089557BC(game, car) != 0u) {
         frame.close();
         func_08945654(game, constants);
@@ -65,13 +65,13 @@ GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car
     const u32 lead = lead_slot;  // reloaded from the frame after the call
     const bool limit_slip = lead == 0u && !manual && !assisted;
     limit_slip_slot = limit_slip ? 1u : 0u;
-    if (constants->f57C <= 0.0f) return;
+    if (constants->engine_torque <= 0.0f) return;
     if (constants->f5F9 == 0u) {
         frame.close();
         func_08945654(game, constants);
         return;
     }
-    if (!(0.0f < constants->f534)) return;
+    if (!(0.0f < constants->throttle_input)) return;
 
     float grip = 1.0f;
     float tyre = 1.0f;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car
     float slip = 0.0f;
     float torque = 0.0f;
     for (u32 index = 0u; index < 4u; ++index) {
-        const u32 layout = drivetrain->f0;
+        const u32 layout = drivetrain->drivetrain_type;
         bool driven = true;
         if (layout == 1u) {
             driven = index < 2u;
@@ -113,9 +113,9 @@ GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car
             tyre = tyre_state->f164;
             wheel_term = wheel->f38;
         }
-        torque = plus(times(wheel->f58, drivetrain->fA8[index >> 1]), torque);
+        torque = plus(times(wheel->f58, drivetrain->axle_torque_factors[index >> 1]), torque);
     }
-    if (!manual) tyre = times(tyre, control->f2C);
+    if (!manual) tyre = times(tyre, control->tyre_factor);
 
     if (u8_at(game, kRace + 0x190u) != 0u) {
         const float unit = float_of(0x4031C71Du);
@@ -129,23 +129,23 @@ GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car
         }
     }
 
-    const u32 gear = drivetrain->f2;
+    const u32 gear = drivetrain->driven_axle;
     const float base = constants->f6AC;
-    const u32 gear_side = constants->f5F8;
-    float drive = plus(times(base, drivetrain->fA8[gear]), torque);
+    const u32 gear_side = constants->gear;
+    float drive = plus(times(base, drivetrain->axle_torque_factors[gear]), torque);
     if (gear_side == 0u) drive = -drive;
-    float force = drive / drivetrain->f58[gear_side];
-    if (func_0895BBC4(game, drivetrain) != 0u && constants->f5F8 != 0u) {
-        force = drive / times(drivetrain->f58[1u], constants->f5F0);
+    float force = drive / drivetrain->gear_ratios[gear_side];
+    if (func_0895BBC4(game, drivetrain) != 0u && constants->gear != 0u) {
+        force = drive / times(drivetrain->gear_ratios[1u], constants->drive_factor);
     }
-    const float limit = constants->f57C;
+    const float limit = constants->engine_torque;
     const float demand = force / limit;
-    const float gain = times(manual ? 3.0f : float(control->f20), wheel_term);
+    const float gain = times(manual ? 3.0f : float(control->traction_gain), wheel_term);
     float cut;
     if (lead_slot != 0u) {
-        const u32 rpm = state->f170.fCC;
-        const s32 excess = static_cast<s32>((rpm + drivetrain->f36[0u]) >> 1) - constants->f58E;
-        cut = times(times(control->f20, 5.0f), static_cast<float>(excess)) / static_cast<float>(rpm);
+        const u32 rpm = state->engine.limit;
+        const s32 excess = static_cast<s32>((rpm + drivetrain->rpm_offsets[0u]) >> 1) - constants->rpm_limit;
+        cut = times(times(control->traction_gain, 5.0f), static_cast<float>(excess)) / static_cast<float>(rpm);
     } else {
         cut = plus(times(grip - tyre, gain), demand);
     }
@@ -154,13 +154,13 @@ GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car
     } else if (1.0f < cut) {
         cut = 1.0f;
     }
-    const float reserve = constants->f580;
+    const float reserve = constants->extra_torque;
     const float lowest = reserve / plus(limit, reserve);
     const float span = 1.0f - lowest;
     float factor = plus(times(span, cut), lowest);
 
     if (limit_slip_slot != 0u) {
-        const float threshold = control->f28;
+        const float threshold = control->slip_threshold;
         float capped = 1.0f;
         if (threshold < slip) {
             float scale;
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car
                 const float follower_gain = get_follower_slot_value(game, follower_slot);
                 scale = 1.0f - times(slip - threshold, follower_gain);
             } else {
-                scale = 1.0f - times(slip - threshold, control->f24);
+                scale = 1.0f - times(slip - threshold, control->slip_scale_factor);
             }
             if (scale < 0.0f) scale = 0.0f;
             float part = times(scale, span);
@@ -183,32 +183,32 @@ GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car
     }
 
     if (constants->speed < float_of(0x41DE38E4u)) {
-        if (factor < 1.0f && constants->f731 != 0u) constants->f731 = 2u;
-        constants->f534 = times(factor, constants->f534);
+        if (factor < 1.0f && constants->traction_active != 0u) constants->traction_active = 2u;
+        constants->throttle_input = times(factor, constants->throttle_input);
         frame.close();
         func_08945654(game, constants);
         return;
     }
 
-    const float throttle = constants->f534;
-    float position = constants->f570;
-    float velocity = constants->f574;
+    const float throttle = constants->throttle_input;
+    float position = constants->traction_control_position;
+    float velocity = constants->traction_control_velocity;
     const float sixtieth = float_of(0x3C88AB7Cu);
     const float wanted = times(times(factor, throttle), 1.1f);
     velocity = plus(times(plus(times(wanted - position, 500.0f), times(velocity, -50.0f)), sixtieth), velocity);
-    constants->f574 = velocity;
+    constants->traction_control_velocity = velocity;
     position = plus(position, times(velocity, sixtieth));
-    constants->f570 = position;
+    constants->traction_control_position = position;
     if (throttle < position) {
-        constants->f570 = throttle;
-        constants->f574 = 0.0f;
+        constants->traction_control_position = throttle;
+        constants->traction_control_velocity = 0.0f;
     } else if (position < 0.0f) {
-        constants->f574 = 0.0f;
-        constants->f570 = 0.0f;
+        constants->traction_control_velocity = 0.0f;
+        constants->traction_control_position = 0.0f;
     }
-    if (constants->f570 < throttle) {
-        if (constants->f731 != 0u) constants->f731 = 2u;
-        constants->f534 = constants->f570;
+    if (constants->traction_control_position < throttle) {
+        if (constants->traction_active != 0u) constants->traction_active = 2u;
+        constants->throttle_input = constants->traction_control_position;
     }
 }
 

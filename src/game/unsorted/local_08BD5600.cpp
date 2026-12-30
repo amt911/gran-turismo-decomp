@@ -43,11 +43,11 @@ void release_shared(Game &game, u32 object) {
 GT_FUNCTION(0x08BD5600u, Class_08CC5488_destroy_and_free, Void, (Game &game, Ptr<Object_08BD2D60> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CC5488;
-        const Ptr<Object_0890153C> member = self->f13C;
+        self->method_table = methods_08CC5488;
+        const Ptr<Object_0890153C> member = self->helper;
         if (member != 0u) reset_entries_if_held(game, member);
-        release_resources_2(game, address_of(self->f144));
-        Ptr<Object_08BD5600_shared> shared = self->f140;
+        release_resources_2(game, address_of(self->resources));
+        Ptr<Object_08BD5600_shared> shared = self->shared_block;
         if (shared != 0u) release_shared(game, shared);
         static constexpr u32 kOffsets[8] = {0x110u, 0xE4u, 0xC8u, 0x9Cu, 0x80u, 0x64u, 0x48u, 0x1Cu};
         const u32 vtable = methods_08CC1730;
@@ -55,13 +55,13 @@ GT_FUNCTION(0x08BD5600u, Class_08CC5488_destroy_and_free, Void, (Game &game, Ptr
             put(game, self + offset, vtable);
             func_08AF20E8(game, self + offset);
         }
-        shared = self->f18;
+        shared = self->shared_c;
         if (shared != 0u) release_shared(game, shared);
-        shared = self->f10;
+        shared = self->shared_b;
         if (shared != 0u) release_shared(game, shared);
-        shared = self->f8;
+        shared = self->shared_a;
         if (shared != 0u) release_shared(game, shared);
-        self->f0 = methods_08CD7118;
+        self->method_table = methods_08CD7118;
     }
     operator_delete(game, self);
 }

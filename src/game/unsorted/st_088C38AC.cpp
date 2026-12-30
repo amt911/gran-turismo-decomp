@@ -36,19 +36,19 @@ using namespace st_088C38AC;
 // Leaf comparing two float records a (a0) and b (a1): measures the offset between them and its projections on a's axes and
 // raises 2-bit "seen" fields of the halfword at object+0x48; v0 is a+0x34, a+0x40, a field or that halfword.
 GT_FUNCTION(0x088C38ACu, flag_nearby_car_sectors, Void, (Game &game, Ptr<Object_088B7F74_1> a, Ptr<Object_088B7F74_1> b, Ptr<Object_088C38AC_2> object)) {
-    const Ptr<u16> flags = address_of(object->f48);
-    const float dx = b->f28.f0 - a->f28.f0;
-    const float dy = b->f28.f4 - a->f28.f4;
-    const float dz = b->f28.f8 - a->f28.f8;
+    const Ptr<u16> flags = address_of(object->sector_flags);
+    const float dx = b->position.f0 - a->position.f0;
+    const float dy = b->position.f4 - a->position.f4;
+    const float dz = b->position.f8 - a->position.f8;
     const float dist2 = psp_mul(dx, dx) + psp_mul(dy, dy) + psp_mul(dz, dz);
     if (400.0f < dist2) return;
-    const float proj = psp_mul(dx, a->f28.fC.f0[0u].f0) + psp_mul(dy, a->f28.fC.f0[0u].f4) + psp_mul(dz, a->f28.fC.f8);
-    const float sum_l = a->f28.fC.f18 + b->f28.fC.f18;
+    const float proj = psp_mul(dx, a->position.fC.first_corner[0u].f0) + psp_mul(dy, a->position.fC.first_corner[0u].f4) + psp_mul(dz, a->position.fC.x1);
+    const float sum_l = a->position.fC.x3 + b->position.fC.x3;
     const float fwd = sum_l + 3.0f;
     const float lateral = -proj;
     if (lateral < -fwd) return;
     if (fwd < lateral) return;
-    const float side = psp_mul(dx, a->f28.fC.fC) + psp_mul(dy, a->f28.fC.f10) + psp_mul(dz, a->f28.fC.f14);
+    const float side = psp_mul(dx, a->position.fC.y1) + psp_mul(dy, a->position.fC.x2) + psp_mul(dz, a->position.fC.y2);
     const float sum_front = float_at(game, a + 0x54u) + float_at(game, b + 0x60u);
     const float sum_back = float_at(game, a + 0x60u) + float_at(game, b + 0x54u);
     const float limit_front = psp_mul(sum_front, float_of(0x3F666666u));

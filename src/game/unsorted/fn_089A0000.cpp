@@ -257,7 +257,7 @@ GT_FUNCTION(0x089A0D48u, mScalarInterpolator_holder_from_2, Void, (Game &game, u
 GT_FUNCTION(0x089A0D88u, mScalarInterpolator_erase_record_at, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
     const u32 offset = index * 40u;
     if (static_cast<s32>(index) < 0) return offset;
-    return erase_record(game, address_of(self->fA8), self->fA8.f0 + offset);
+    return erase_record(game, address_of(self->records), self->records.begin + offset);
 }
 
 // mScalarInterpolator_apply_interpolated_value(this): blends the target's (+0xB4) value: when get_eased_part_fraction gives a weight, w x
@@ -272,7 +272,7 @@ GT_FUNCTION(0x089A0E24u, mScalarInterpolator_apply_interpolated_value, Void, (Ga
     float blended = hot::psp_mul(near, 1.0f - local_0);
     const float far = get_current_second_value(game, self);
     blended = blended + hot::psp_mul(far, local_0);
-    const u32 mode = self->f7C;
+    const u32 mode = self->mode;
     if (mode == 0u) {
         const Ptr<Object_089A0E24_target> target = self->fB4;
         const u32 set = target->f0->f3C;
@@ -289,10 +289,10 @@ GT_FUNCTION(0x089A0E24u, mScalarInterpolator_apply_interpolated_value, Void, (Ga
 
 GT_FUNCTION(0x089A1214u, mScalarInterpolator_destroy, Word, (Game &game, Ptr<mScalarInterpolator> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CCB3F0;
-    self->f38 = methods_08CCB5DC;
-    destroy_scalar_interpolator_elements(game, pointer_cast<Object_08BE5C0C>(self->fA8.f0), self->fA8.f4, frame.at(0));
-    const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(self->fA8.f0);
+    self->method_table = methods_08CCB3F0;
+    self->second_method_table = methods_08CCB5DC;
+    destroy_scalar_interpolator_elements(game, pointer_cast<Object_08BE5C0C>(self->records.begin), self->records.end, frame.at(0));
+    const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(self->records.begin);
     if (begin != 0u) free_memory(game, begin);
     return mInterpolator_destroy_2(game, pointer_cast<mInterpolator>(self));
 }
@@ -310,11 +310,11 @@ GT_FUNCTION(0x089A1574u, func_089A1574, Void, (Game &game)) {
 GT_FUNCTION(0x089A15C4u, clear_map_names_2_tree, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = func_08BF4B68(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 
@@ -330,11 +330,11 @@ GT_FUNCTION(0x089A1608u, register_map_names_2, Void, (Game &game)) {
 GT_FUNCTION(0x089A1668u, clear_map_names_3_tree, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = func_08BF4BE8(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 
@@ -353,7 +353,7 @@ GT_FUNCTION(0x089A1934u, mScalarInterpolator_copy_from, Word, (Game &game, Ptr<m
         (void)mInterpolator_copy_from(game, pointer_cast<mInterpolator>(self), other);
     }
     if (other == 0u || self + 0xA8u == other + 0xA8u) return other + 0xA8u;
-    return assign_scalar_interpolator_records(game, address_of(self->fA8), address_of(other->fA8));
+    return assign_scalar_interpolator_records(game, address_of(self->records), address_of(other->fA8));
 }
 
 GT_FUNCTION(0x089A1990u, mScalarInterpolator_setStartValue, Void, (Game &game, Ptr<Object_089A1990> self, u32 index, float value)) {
@@ -481,8 +481,8 @@ GT_FUNCTION(0x089A2528u, construct_box_base, Void, (Game &game, Ptr<mBox> self))
         GT_FRAME(0x10u);
         (void)mBox_construct_2(game, self);
     }
-    self->f38 = kVtableAD00;
-    self->f0 = kVtableAAA8;
+    self->secondary_method_table = kVtableAD00;
+    self->method_table = kVtableAAA8;
 }
 
 GT_FUNCTION(0x089A2564u, mSBox_construct, Void, (Game &game, Ptr<mSBox> value)) {
@@ -490,8 +490,8 @@ GT_FUNCTION(0x089A2564u, mSBox_construct, Void, (Game &game, Ptr<mSBox> value)) 
     {
         const Ptr<mSBox> self = value;
         mBox_construct_2(game, pointer_cast<mBox>(self));
-        self->f38 = methods_08CBAD00;
-        self->f0 = methods_08CBAAA8;
+        self->second_method_table = methods_08CBAD00;
+        self->method_table = methods_08CBAAA8;
     }
 }
 
@@ -507,7 +507,7 @@ GT_FUNCTION(0x089A25A0u, mSBox_layout_children, Void, (Game &game, Ptr<Object_08
     }
     (void)func_08A16EA4(game, address_of(local_0));
     get_content_rectangle(game, &local_0, self);
-    for (Ptr<Object_08808D54> child = self->fF4; child != 0u;) {
+    for (Ptr<Object_08808D54> child = self->first_child; child != 0u;) {
         if (are_both_checks_passed(game, pointer_cast<Object_08965BE0>(self), pointer_cast<Object_08965BE0>(child)) != 0u) (void)layout_in_rectangle(game, &local_0, child);
         (void)apply_layout_to_child(game, pointer_cast<Object_08965BE0>(self), x, pointer_cast<Object_08965BE0>(child));
         child = func_08968A38(game, child);
@@ -532,13 +532,13 @@ GT_FUNCTION(0x089A26ACu, mSBox_update_size_from_children, Void, (Game &game, Ptr
     if (move_flag_bit_up(game, pointer_cast<Object_08968DE4>(self)) == 0u) return;
     GT_LOCAL(Object_08A16CFC, record, 0u);
     func_08A16CFC(game, &record);
-    Ptr<Object_08808D54> node = self->fF4;
+    Ptr<Object_08808D54> node = self->child_node;
     while (node != 0u) {
         if (are_both_checks_passed(game, pointer_cast<Object_08965BE0>(self), pointer_cast<Object_08965BE0>(node)) != 0u) grow_extent_to_fit(game, pointer_cast<Object_08A16D08>(&record), node);
         node = func_08968A38(game, node);
     }
     add_margins_to_size(game, pointer_cast<Object_08A16DC0>(&record), self);
-    func_08A16E88(game, address_of(record), self, float_of(record.f0), float_of(record.f4));
+    func_08A16E88(game, address_of(record), self, float_of(record.width), float_of(record.height));
 }
 
 GT_FUNCTION(0x089A274Cu, func_089A274C, Word, (Game &game, u32 target, u32 source)) {
@@ -603,8 +603,8 @@ GT_FUNCTION(0x089A29A4u, mSBox_new_into, Word, (Game &game, u32 out)) {
 GT_FUNCTION(0x089A2A1Cu, mSBox_destroy_and_free, Void, (Game &game, Ptr<mSBox> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBAAA8;
-        self->f38 = methods_08CBAD00;
+        self->method_table = methods_08CBAAA8;
+        self->second_method_table = methods_08CBAD00;
         mBox_destroy_2(game, pointer_cast<mBox>(self));
     }
     free_memory(game, self);
@@ -685,14 +685,14 @@ GT_FUNCTION(0x089A301Cu, set_focused_widget, Void, (Game &game, Ptr<Object_08968
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, kLinkLock);
-        if (const Ptr<Object_08808D54> old = self->f144; old != 0u && old->f4 != 0u)
+        if (const Ptr<Object_08808D54> old = self->focused_widget; old != 0u && old->f4 != 0u)
             (void)mWidget_set_focus(game, old, 0u);
         if (object != 0u) {
             (void)mWidget_set_focus(game, object, 1u);
             (void)gt_core_object_retain_weak(game, object);
         }
-        if (const Ptr<Object_08808D54> old = self->f144; old != 0u) (void)gt_core_object_release_weak(game, old);
-        self->f144 = object;
+        if (const Ptr<Object_08808D54> old = self->focused_widget; old != 0u) (void)gt_core_object_release_weak(game, old);
+        self->focused_widget = object;
     }
     gt_libc_page_heap_heap_unlock(game, kLinkLock);
 }
@@ -700,7 +700,7 @@ GT_FUNCTION(0x089A301Cu, set_focused_widget, Void, (Game &game, Ptr<Object_08968
 // reset_held_handle(this): the handle +0x150 is released (func_089F0AFC) and reset to a fresh func_089F09DC value.
 GT_FUNCTION(0x089A30D4u, reset_held_handle, Void, (Game &game, Ptr<Object_08968668> self)) {
     constexpr u32 kLookupTable = &g_08CF6ED8;
-    const Ptr<Object_089F0AF4> handle = self->f150;
+    const Ptr<Object_089F0AF4> handle = self->held_handle;
     if (handle == 0u) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -715,7 +715,7 @@ GT_FUNCTION(0x089A3130u, get_focused_widget, Word, (Game &game, Ptr<Object_08968
     constexpr u32 kLinkLock = &g_08CF4950;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kLinkLock);
-    const Ptr<Object_08808D54> link = self->f144;
+    const Ptr<Object_08808D54> link = self->focused_widget;
     const Ptr<Object_08808D54> result = (link != 0u && link->f4 != 0u) ? link : nullptr;
     (void)gt_libc_page_heap_heap_unlock(game, kLinkLock);
     return result;
@@ -769,7 +769,7 @@ GT_FUNCTION(0x089A3348u, lookup_unit_entry_by_key, Word, (Game &game, Ptr<Object
     *flag = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    if (const u32 table = self->f150; table != 0u) {
+    if (const u32 table = self->table; table != 0u) {
         const u32 found = func_089F0B04(game, table, *key, flag, pointer_cast<Object_089F0B04_3>(count));
         if (found != 0u) {
             return found;
@@ -790,11 +790,11 @@ GT_FUNCTION(0x089A33F0u, find_value_locally_or_shared, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     u32 answer = 0u;
-    const u32 first = object->f150;
-    if (first != 0u && contains_key(game, first, holder->f0) != 0u) {
-        const u32 linked = object->f150;
+    const u32 first = object->table;
+    if (first != 0u && contains_key(game, first, holder->key) != 0u) {
+        const u32 linked = object->table;
         if (linked == 0u) gt_core_null_object_check(game);
-        answer = func_089F0B28(game, linked, holder->f0);
+        answer = func_089F0B28(game, linked, holder->key);
     } else {
         get_shared_manager_singleton(game, address_of(local_0));
         const Ptr<Object_089C5AD8> second = local_0;
@@ -864,7 +864,7 @@ GT_FUNCTION(0x089A3930u, mRootWindow_key_pressed, Word, (Game &game, Ptr<Object_
         get_shared_instance(game, holder);
         const Ptr<Object_08A34DA8> object = word(game, holder);
         if (object == 0u) gt_core_null_object_check(game);
-        func_08A34DA8(game, object, self->f128);
+        func_08A34DA8(game, object, self->string_handle);
         gt_core_holder_destroy(game, holder);
         return 1u;
     };

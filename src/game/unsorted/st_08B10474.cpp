@@ -31,7 +31,7 @@ GT_FUNCTION(0x08B10474u, stop_and_destroy_thread, Word, (Game &game, Ptr<Object_
         GT_FRAME(0x10u);
         put8(game, object + 0x9Cu, 1u);
         signal_waiter_locked(game, address_of(object->f64));
-        func_08B2E224(game, object->f64.f2C.f0);
+        func_08B2E224(game, object->f64.node.f0);
     }
     return destroy_held_thread(game, object);
 }
@@ -53,14 +53,14 @@ GT_FUNCTION(0x08B10D34u, process_object_if_claimed, Word, (Game &game, Ptr<Objec
         const Ptr<Object_08B10D34_holder> holder = word(game, object + 0x5Cu);
         inner = holder->f0;
         if ((result = test_and_set_flag(game, inner)) == 0u) return result;
-        const Ptr<Object_08B10D34_methods> methods = object->f0;
+        const Ptr<Object_08B10D34_methods> methods = object->method_table;
         const u32 method = methods->f6C;
         low_word_before(game, methods);
         call_address(game, method, {object, inner});
         relink_members_at_58(game, object, inner);
         process_pending_and_call_virtual(game, inner);
         clear_flag_locked(game, inner);
-        const Ptr<Object_08B0E358_table> inner_methods = inner->f0;
+        const Ptr<Object_08B0E358_table> inner_methods = inner->method_table;
         low_word_before(game, inner_methods);
         last_method = inner_methods->f24;
     }
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B10E58u, insert_into_global_sorted_list, Void, (Game &game, Ptr<
         if (g_08D47494 == 0u) return;
         RecursiveLock_acquire(game, table);
         Ptr<Object_08B10E58_node> node = list->f4;
-        const s32 key = signed_of(object->f4.fC[0u]);
+        const s32 key = signed_of(object->f4.key[0u]);
         Ptr<Object_08B10E58_compared> compared = list;
         while (node != 0u) {
             compared = key < node->f0->f10 ? 1u : 0u;
@@ -93,18 +93,18 @@ GT_FUNCTION(0x08B10E58u, insert_into_global_sorted_list, Void, (Game &game, Ptr<
 // the words at +0x10 and +0x90..+0x98 and the byte at +0x9C cleared.
 GT_FUNCTION(0x08B118A4u, Class_08CD7CA8_construct_2, Word, (Game &game, Ptr<Object_08B11830> object)) {
     GT_FRAME(0x10u);
-    object->f0 = methods_08CD7CA8;
+    object->method_table = methods_08CD7CA8;
     func_08C4C88C(game, address_of(object->f4), object);
-    object->f4.fC[0u] = 0u;
+    object->f4.key[0u] = 0u;
     RecursiveLock_reset(game, object + 0x14u);
     Class_08CD7C98_construct(game, object + 0x40u);
     Class_08CD7C98_construct(game, object + 0x4Cu);
     Class_08CD7C98_construct(game, object + 0x58u);
-    const u32 result = RecursiveLock_reset(game, address_of(object->f64));
+    const u32 result = RecursiveLock_reset(game, address_of(object->recursive_lock));
     put8(game, object + 0x9Cu, 0u);
-    object->f64.f2C.f0 = 0u;
-    object->f64.f2C.f4 = 0u;
-    object->f64.f2C.f8.f0 = 0u;
+    object->recursive_lock.node.f0 = 0u;
+    object->recursive_lock.node.f4 = 0u;
+    object->recursive_lock.node.f8.f0 = 0u;
     return result;
 }
 
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B118A4u, Class_08CD7CA8_construct_2, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08B11D7Cu, Class_08CD7D60_destroy, Void, (Game &game, Ptr<Object_08B0CE24> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CD7D60;
+        object->method_table = methods_08CD7D60;
         put(game, object + 0xA0u, methods_08CD7E40);
         func_08B2B910(game, object + 0x280u);
         LightMutex_delete_mutex(game, object + 0x1E0u);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08B11D7Cu, Class_08CD7D60_destroy, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08B11DD8u, Class_08CD7D60_destroy_and_free, Void, (Game &game, Ptr<Object_08B0CE24> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CD7D60;
+        object->method_table = methods_08CD7D60;
         put(game, object + 0xA0u, methods_08CD7E40);
         func_08B2B910(game, object + 0x280u);
         LightMutex_delete_mutex(game, object + 0x1E0u);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B120E0u, Class_08CD7D60_shut_down_and_unload_module, Word, (Game
         GT_FRAME(0x10u);
         platform::preacc_049d3ece(game, {object});
     }
-    return unload_module_2(game, address_of(object->f4D8));
+    return unload_module_2(game, address_of(object->module));
 }
 
 // Translates count (a2) bytes from source (a1) to destination (a0) through the byte table at 0x08C92BC0.
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08B1222Cu, translate_bytes_by_table, Void, (Game &game, Ptr<u8> de
 // by the object's +0x254 if +0x10 is positive, and stores the new handle from 0x08B11F8C, marking +0x10 as -1.
 GT_FUNCTION(0x08B1297Cu, reopen_file_at_next_offset, Void, (Game &game, Ptr<Object_08B0CE24> object, Ptr<Object_08B1297C_1> holder)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1297C_state> state = holder->f10;
+    const Ptr<Object_08B1297C_state> state = holder->state;
     const s32 old_handle = signed_of(state->f0);
     if (old_handle >= 0) close_handle_with_retry(game, static_cast<u32>(old_handle));
     const s32 advance = signed_of(state->f10);

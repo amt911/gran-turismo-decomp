@@ -17,10 +17,10 @@ GT_FUNCTION(0x08B0FAECu, request_file_with_pair_ranges, Word, (Game &game, Ptr<O
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, ranges, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    ranges.f0 = source->f0;
-    ranges.f4 = source->f4;
-    ranges.f8 = 0u;
-    ranges.fC = 0u;
+    ranges.first_start = source->f0;
+    ranges.first_end = source->f4;
+    ranges.second_start = 0u;
+    ranges.second_end = 0u;
     run_configured_file_request(game, frame.at(0x10u), key, config, pair, &ranges, mode);
     for (u32 offset = 0u; offset != 0x30u; offset += 4u) put(game, out + offset, word(game, frame.at(0x10u) + offset));
     out->f30 = word(game, frame.at(0x40u));

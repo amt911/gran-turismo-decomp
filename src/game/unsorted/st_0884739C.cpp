@@ -75,7 +75,7 @@ GT_FUNCTION(0x08899410u, Class_08CC2220_get_child_float, Float, (Game &game, Ptr
     Ptr<Object_08899410_object> object = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088984E4> source = word(game, self->fC + 0x40u);
+        const Ptr<Object_088984E4> source = word(game, self->slot_list + 0x40u);
         if (source != 0u) object = call_virtual(game, source, 0x1Cu, {source, a1}).v0;
     }
     if (object == 0u) {

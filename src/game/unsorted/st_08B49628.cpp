@@ -59,12 +59,12 @@ GT_FUNCTION(0x08B4B864u, func_08B4B864, Void, (Game &game, Ptr<Vector4> object, 
 
 // 0x08B4BA68(object, source, source).
 GT_FUNCTION(0x08B4BAA8u, func_08B4BAA8, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Object_08B4BA68_1> source)) {
-    rotate_vector3(game, quaternion, source, address_of(source->f0));
+    rotate_vector3(game, quaternion, source, address_of(source->vector));
 }
 
 // 0x08B4BAB0(object, source, source).
 GT_FUNCTION(0x08B4BAF8u, func_08B4BAF8, Void, (Game &game, Ptr<Vector4> self, Ptr<Object_08B4BAB0_1> source)) {
-    rotate_vector4(game, self, source, address_of(source->f0));
+    rotate_vector4(game, self, source, address_of(source->position));
 }
 
 // Copies to `out` the four words that 0x08B4D05C builds from `source` in a local.

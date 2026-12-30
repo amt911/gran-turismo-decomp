@@ -104,9 +104,9 @@ static void add_bound_item_149(Game &game, u32 self, u32 text, u32 pair, u32 thi
     put(game, item + 0x24u, fourth_first);
     Symbol_release(game, name);
     local_0 = item;
-    func_08A5D414(game, &holder.f0, address_of(local_0));
+    func_08A5D414(game, &holder.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &holder);
-    gt_core_holder_destroy(game, &holder.f0);
+    gt_core_holder_destroy(game, &holder.value_holder);
 }
 
 // Copies the 0x60-byte records [a0, a1) to a2, skipping a null destination. Returns the destination end.
@@ -170,22 +170,22 @@ GT_FUNCTION(0x08BE9708u, make_vector4_object, Void, (Game &game, u32 out, Ptr<Ob
 
     const Ptr<Object_08BE8E70> value = allocate_memory(game, 0x20u, 4u);
     Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(value));
-    value->f0 = methods_08CCDDB0;
-    value->f1C = w;
-    value->f14 = y;
-    value->f18 = z;
-    value->f10 = x;
+    value->method_table = methods_08CCDDB0;
+    value->w = w;
+    value->y = y;
+    value->z = z;
+    value->x = x;
     local_0.f0 = value;
     gt_core_holder_copy_2(game, &value_holder, &local_0);
 
     const Ptr<hAny> node = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(node));
-    node->f0 = methods_08CB6ED0;
-    func_08A9B764(game, address_of(node->f14), address_of(value_holder));
-    node->fC = 0u;
+    node->method_table = methods_08CB6ED0;
+    func_08A9B764(game, address_of(node->held_object), address_of(value_holder));
+    node->class_id = 0u;
     local_8 = node;
     Holder_copy(game, &node_holder, address_of(local_8));
-    gt_core_holder_destroy(game, &value_holder.f0);
+    gt_core_holder_destroy(game, &value_holder.core_holder);
     Holder_copy_3(game, out, &node_holder);
     gt_core_holder_destroy(game, &node_holder);
 }

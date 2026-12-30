@@ -32,9 +32,9 @@ GT_FUNCTION(0x08891E08u, prepare_replay_entry_with_flag, Word, (Game &game, Ptr<
         GT_FRAME(0x10u);
         if ((result = func_08891568(game, self)) == 0u) return result;
         const Ptr<Object_088910E4> object = self->f0;
-        flush_pending_replay_stream(game, address_of(object->f14), 1u);
-        dispatch_on_mode_flag(game, address_of(self->f0->f14), flag);
-        answer = address_of(self->f0->f14);
+        flush_pending_replay_stream(game, address_of(object->replay_stream), 1u);
+        dispatch_on_mode_flag(game, address_of(self->f0->replay_stream), flag);
+        answer = address_of(self->f0->replay_stream);
     }
     return prepare_current_replay_entry(game, answer);
 }

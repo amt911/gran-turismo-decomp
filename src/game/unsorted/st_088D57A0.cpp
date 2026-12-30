@@ -52,9 +52,9 @@ GT_FUNCTION(0x088D6048u, format_database_string_alternate, Void, (Game &game, Pt
 // it answers 0, then 0.
 GT_FUNCTION(0x088D60B4u, get_string_by_record_ids, Word, (Game &game, Ptr<Object_08861CB0_1> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088D5AA8_result> record = self->f0;
-    const u32 high = __builtin_bswap32(record->f28);
-    const u32 low = __builtin_bswap32(record->f2C);
+    const Ptr<Object_088D5AA8_result> record = self->inner;
+    const u32 high = __builtin_bswap32(record->course_code_high);
+    const u32 low = __builtin_bswap32(record->course_code_low);
     const u32 answer = copy_string_by_ids(game, low, high, table_08CE9BE8, 0x40u);
     return answer == 0u ? 0u : table_08CE9BE8.address;
 }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x088D69D0u, forward_or_set_up_race_entry, Void, (Game &game, Ptr<Ob
     u32 mapped;
     {
         GT_FRAME(0x20u);
-        slot = object->f5E8.f28.f2C.f4;
+        slot = object->f5E8.channel.node.f4;
         if (slot != 0u) {
             active = true;
             mapped = func_088F8A14(game, word(game, object + 0x14Cu), first);
@@ -106,16 +106,16 @@ GT_FUNCTION(0x088D6AD0u, send_confirmation_code, Void, (Game &game, Ptr<Object_0
     u32 counter;
     {
         GT_FRAME(0x10u);
-        slot = object->f640;
+        slot = object->child;
         if (slot == 0u) {
             return;
         }
         if (is_match_confirmed(game, pointer_cast<u32>(Ptr<Object_088E49D8>(slot))) != 0u) {
-            const Ptr<Object_088D6AD0_counter> record = object->f130;
+            const Ptr<Object_088D6AD0_counter> record = object->counter;
             record->f1B += 1u;
         }
-        counter = object->f130;
-        slot = object->f640;
+        counter = object->counter;
+        slot = object->child;
     }
     send_code_and_clear_flag(game, slot, Ptr<Object_088D6AD0_counter>(counter)->f1B);
 }
@@ -129,14 +129,14 @@ GT_FUNCTION(0x088D7658u, forward_slot_call_to_listener, Word, (Game &game, Ptr<O
     u32 offset;
     {
         GT_FRAME(0x20u);
-        slot = object->f5E8.f28.f2C.f4;
+        slot = object->f5E8.channel.node.f4;
         if (slot == 0u) {
             return 0u;
         }
         const Ptr<Object_088D7658_record> record = get_slot(game, object, first); result = record;
         if (record->f1C == 1u) {
             tail = true;
-            slot = object->f5E8.f28.f2C.f4;
+            slot = object->f5E8.channel.node.f4;
             offset = record->f2E4;
         } else {
             result = 1u;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x088D7D04u, withdraw_entry_and_linked, Void, (Game &game, Ptr<Objec
         const u32 scaled = ((index << 7) - (index << 5) - index) << 3;
         const Ptr<Object_088D7D04_record> record = object->fC0 + scaled;
         bool blocked = false;
-        if (object->f5E8.f28.f2C.f4 != 0u && record->f1C == 1u) blocked = true;
+        if (object->f5E8.channel.node.f4 != 0u && record->f1C == 1u) blocked = true;
         if (!blocked && !(record->f2B4 == 0u && record->f2C8 != 1u)) {
             const s32 selector = record->f1FC;
             if (selector >= 0) {
@@ -188,9 +188,9 @@ GT_FUNCTION(0x088D9BBCu, stop_race_session_and_unlock, Void, (Game &game, Ptr<Ob
     bool tail = false;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088DE24C_2> old = object->f5E8.f28.f2C.f4;
+        const Ptr<Object_088DE24C_2> old = object->f5E8.channel.node.f4;
         object->f5B4 = 0u;
-        if (clear != 0u) object->f5E8.f28.f2C.f4 = 0u;
+        if (clear != 0u) object->f5E8.channel.node.f4 = 0u;
         gt_libc_page_heap_heap_unlock(game, object + 0xC8u);
         tail = old != 0u && stop == 0u;
     }

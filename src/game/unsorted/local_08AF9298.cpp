@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B1C764u, Class_08CD9340_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        object->f0 = methods_08CD9340;
+        object->method_table = methods_08CD9340;
         remove_entries_up_to_key(game, object, second, 0xFFFFFFFFu, 0xFFFFFFFFu);
         func_08B34DA0(game);
     }
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B1C7E4u, func_08B1C7E4, Void, (Game &game, Ptr<Object_08B1C500> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        object->f0 = methods_08CD9340;
+        object->method_table = methods_08CD9340;
         remove_entries_up_to_key(game, object, second, 0xFFFFFFFFu, 0xFFFFFFFFu);
     }
     func_08B34DA0(game);

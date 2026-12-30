@@ -43,14 +43,14 @@ float psp_div(float a, float b) {
 // handled, else 0 (also 0 for a null or foreign block).
 GT_FUNCTION(0x088C5BF0u, prepare_track_line_tables, Word, (Game &game, Ptr<Object_088C544C> owner, Ptr<Object_088C5BF0_1> source, Ptr<Object_088C5834> scene, Ptr<Object_088C5BF0_3> probe)) {
     Frame frame(game, 0xD0u);
-    const float frame_time = owner->f8;
+    const float frame_time = owner->frame_time;
     if (source == 0u) { return 0u;  }
     if (source->f0 != 0x4E4C4441u) { return 0u;  }
     constexpr float kPi = std::bit_cast<float>(0x40490FDBu);
     relocate_and_rotate_records(game, source, source);
-    owner->fC = source->f14;
+    owner->count = source->f14;
     const float half_time = hot::psp_mul(frame_time, 0.5f);
-    owner->f10 = source->f18;
+    owner->array = source->f18;
     u32 result = 0u;
     for (u32 mode_address = data_08CDD1AC; mode_address != data_08CDD1B6; ++mode_address) {
         const u32 mode = *Ptr<u8>{mode_address};
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088C5BF0u, prepare_track_line_tables, Word, (Game &game, Ptr<Objec
         if (table == 0u) continue;
         const s32 count = static_cast<s32>(table->f0);
         if (count <= 0) {
-            owner->f10[mode] = 0u;
+            owner->array[mode] = 0u;
             continue;
         }
         const bool track = ((mode ^ 4u) < 1u);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x088C5BF0u, prepare_track_line_tables, Word, (Game &game, Ptr<Objec
                     }
                 }
             }
-            const u32 lane_object = owner->f4;
+            const u32 lane_object = owner->lane_object;
             put_float(game, frame.at(0x38u), ref_x);
             put_float(game, frame.at(0x40u), -ref_z);
             put_float(game, frame.at(0x3Cu), spacing);
@@ -212,7 +212,7 @@ GT_FUNCTION(0x088C5BF0u, prepare_track_line_tables, Word, (Game &game, Ptr<Objec
             }
         }
         if (descending) {
-            if (((mode - 1u) < 2u) || mode == 7u) owner->f10[mode] = 0u;
+            if (((mode - 1u) < 2u) || mode == 7u) owner->array[mode] = 0u;
         }
         if (mode == 6u) result = 1u;
     }
@@ -242,7 +242,7 @@ GT_FUNCTION(0x0894E9C0u, update_wheel_angles, Void, (Game &game, Ptr<Car> object
     }
     for (u32 lane = 0u; lane != 4u; ++lane) {
         const Ptr<Object_0894E9C0_item> item = get_indexed_state_member(game, object, lane);
-        const float timing = compute_indexed_side_value(game, record, lane, has_lead, state->f520, lead);
+        const float timing = compute_indexed_side_value(game, record, lane, has_lead, state->steering_angle, lead);
         item->f10 = timing;
     }
     step_damped_value(game, object);
@@ -353,8 +353,8 @@ GT_FUNCTION(0x0894E9C0u, update_wheel_angles, Void, (Game &game, Ptr<Car> object
         for (u32 lane = 0u; lane != 4u; ++lane) {
             const Ptr<Object_0894E9C0_item_v3> item = get_indexed_state_member(game, object, lane);
             const u32 pair = static_cast<u32>(static_cast<s32>(lane) >> 1);
-            float wanted = hot::psp_mul(item->f74, record->f13F0[pair]);
-            const float input_base = record->f13E8[pair];
+            float wanted = hot::psp_mul(item->f74, record->angle_factor[pair]);
+            const float input_base = record->base_angle[pair];
             func_08945ECC(game, object);
             const float input = input_base + evaluate_curve_by_bisection(game, &g_08CF3614, 0.0f);
             const float reduction = evaluate_curve_by_bisection(game, &g_08CF3630, input);

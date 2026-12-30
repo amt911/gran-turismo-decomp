@@ -60,14 +60,14 @@ GT_FUNCTION(0x08870870u, set_angle_and_store_euler_degrees, Void, (Game &game, P
 // When flag 0x200 of the word at self+0x60 is set: stores the result of 0x08A0F8C8(self) at self+0x78, then runs 0x089C1A1C with
 // (self+0x80, 1.0f) if the byte at self+0xC8 is set, else with (self+0x90, the float at self+0xA0). Returns 0 when the flag is clear.
 GT_FUNCTION(0x089C1E34u, mMoveActor_refresh_state_box, Word, (Game &game, Ptr<mMoveActor> self)) {
-    const u32 flags = self->f60 & 0x200u;
+    const u32 flags = self->flags & 0x200u;
     if (flags == 0u) return flags;
     GT_FRAME(0x10u);
     const u32 value = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
-    const bool from_offset = self->fC8 != 0u;
-    self->f78 = value;
-    const Ptr<Object_089C1A1C_1> source = from_offset ? address_of(self->f80) : address_of(self->f90);
-    const float amount = from_offset ? 1.0f : float(self->fA0);
+    const bool from_offset = self->use_offset != 0u;
+    self->target_object = value;
+    const Ptr<Object_089C1A1C_1> source = from_offset ? address_of(self->base_box) : address_of(self->scaled_box);
+    const float amount = from_offset ? 1.0f : float(self->factor);
     frame.close();
     return set_box_and_reset_state(game, self, source, amount);
 }

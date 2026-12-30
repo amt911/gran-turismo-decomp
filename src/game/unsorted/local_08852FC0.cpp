@@ -67,10 +67,10 @@ GT_FUNCTION(0x08852FC0u, mCarParameter_Gear1st, Word, (Game &game, u32 text, Ptr
 // Destructor: stores the vtable at +0 of `self`, releases the strings at +0x14, +0x10, +0xC and destroys the base.
 GT_FUNCTION(0x089CC59Cu, destroy_three_strings, Word, (Game &game, Ptr<Object_089CBF70> self)) {
     GT_FRAME(0x20u);
-    self->f0 = pointer_cast<Object_08989264_table>(methods_08CCF240);
-    release_string(game, self->f14);
+    self->method_table = pointer_cast<Object_08989264_table>(methods_08CCF240);
+    release_string(game, self->text);
     release_string(game, self->f10);
-    release_string(game, self->fC);
+    release_string(game, self->string);
     return func_08A5BB5C(game, pointer_cast<u32>(self));
 }
 
@@ -82,8 +82,8 @@ GT_FUNCTION(0x08C19A58u, assign_member_string_result, Word, (Game &game, u32 des
     GT_LOCAL(u32, built, 8u);
     GT_LOCAL(u32, copy, 0xCu);
 
-    const u32 adjust = member->f4;
-    const u32 function = member->f0;
+    const u32 adjust = member->adjust;
+    const u32 function = member->function;
     mEngineSound_holder_from(game, &holder, source);
     const u32 base = holder;
     const Ptr<Object_08C19A58_object> object = base + static_cast<u32>(signed_of(adjust) >> 1);

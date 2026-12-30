@@ -39,11 +39,11 @@ u32 div_hi(u32 dividend, u32 divisor) {
 // Dispatch a SESQ message object's opcode (a0 = interpreter context, a1 = message object, a2 = unknown-message flag).
 GT_FUNCTION(0x08AE4BB0u, execute_sequence_command, Word, (Game &game, Ptr<Object_08AE3158> context, Ptr<Object_08AE3678> message, u32 flag)) {
     Frame frame(game, 0x50u);
-    const u32 saved = message->f48;  // s4: restored by the arms that keep the message
+    const u32 saved = message->current_position;  // s4: restored by the arms that keep the message
 
     u32 token;
     for (;;) {
-        token = call_pointer(game, message->f34, {message}).v0;
+        token = call_pointer(game, message->handler, {message}).v0;
         if ((token & 0xF0u) >= 0xA0u) break;
         // Below 0xA0 the object is a compound message: expand it through fn_38 while it reports progress, else give up.
         if (static_cast<s32>(call_pointer(game, message->f38, {message}).v0) <= 0) {
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08AE4BB0u, execute_sequence_command, Word, (Game &game, Ptr<Object
         const u32 value2 = evaluate(game, message, 0u);
         if (value2 == 0u) {
             // a0 is the signed halfword at +0x1A of the message object.
-            const u32 half = static_cast<u32>(message->f1A);
+            const u32 half = static_cast<u32>(message->message_id);
             if ((find_key_status(game, half, value1) & 1u) != 0u) {
                 keep_message(game, message, saved);
                 return 0u;
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08AE4BB0u, execute_sequence_command, Word, (Game &game, Ptr<Object
     case 0xE8u: {
         // The arithmetical message: fn_34 answer t, fn_08AE3D30(self, t & 0xF) picks the destination, and the two
         // operands come from the evaluations that follow.
-        const u32 t = call_pointer(game, message->f34, {message}).v0;
+        const u32 t = call_pointer(game, message->handler, {message}).v0;
         const u32 destination = read_bcd_number(game, message, t & 0xFu);
         const u32 left = evaluate(game, message, 0u);
         const u32 right = evaluate(game, message, 0u);
@@ -276,7 +276,7 @@ GT_FUNCTION(0x08AE4BB0u, execute_sequence_command, Word, (Game &game, Ptr<Object
     }
     case 0xF9u: {
         const u32 value1 = evaluate(game, message, 0u);
-        const Ptr<Object_08AE3708_current_entry> owner = message->f10;
+        const Ptr<Object_08AE3708_current_entry> owner = message->current_entry;
         push_entry_queue_item(game, owner->f10->f8, value1);
         return 1u;
     }
@@ -301,13 +301,13 @@ GT_FUNCTION(0x08AE4BB0u, execute_sequence_command, Word, (Game &game, Ptr<Object
         return 1u;
     }
     case 0xFFu:
-        message->f55 = 1u;
+        message->stop_flag = 1u;
         return 1u;
     default: {
         if ((g_08CDFB3C->f0 & 1u) != 0u) {  // the debug flag's bit 0 logs the unknown message
             log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x7FFu, text_08C91550);
         }
-        if (flag != 0u) message->f55 = 1u;
+        if (flag != 0u) message->stop_flag = 1u;
         return 1u;
     }
     }

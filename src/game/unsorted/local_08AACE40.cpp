@@ -93,7 +93,7 @@ GT_FUNCTION(0x08AACE40u, register_or_release_records, Void, (Game &game, Ptr<Obj
                 if (next_name == 0u) break;
             }
         }
-        release_name_reference(game, self->f68.f4.f10.f4);
+        release_name_reference(game, self->f68.header.entry.f4);
         return;
     }
 
@@ -148,9 +148,9 @@ GT_FUNCTION(0x08AACE40u, register_or_release_records, Void, (Game &game, Ptr<Obj
     String_copy(game, extra + 4u, &local_18);
     extra->f8 = 0x1Au;
     const u32 extra_name = local_18;
-    self->f68.f4.f10.f4 = extra;
+    self->f68.header.entry.f4 = extra;
     release_string_r2277(game, extra_name);
-    increment_reference_count(game, self->f68.f4.f10.f4);
+    increment_reference_count(game, self->f68.header.entry.f4);
 
     const u32 extra_key = frame.at(0x34u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_14), text_08CB3374, frame.at(0xBu));
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08AACE40u, register_or_release_records, Void, (Game &game, Ptr<Obj
     local_38 = gt_game_crc32(game, 0u, extra_data, word(game, extra_data - 0xCu));
     release_string_r2277(game, local_14);
     const Ptr<Object_08AACE40_extra_node> extra_node = map_node_r2277(game, map, address_of(end_slot), extra_key, address_of(local_38), frame.at(0x44u), address_of(local_2C), address_of(local_30));
-    extra_node->f18 = self->f68.f4.f10.f4;
+    extra_node->f18 = self->f68.header.entry.f4;
     release_string_r2277(game, word(game, extra_key));
 }
 

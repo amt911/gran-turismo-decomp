@@ -157,50 +157,50 @@ u32 call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // Last transform_vector4_by_matrix(self + 0x1E4, self + 0x10, frame {0, 0, 0, 1.0}) and update_word_for_state(self).
 GT_FUNCTION(0x08921F70u, Class_08CC5DC8_update_vehicle_view, Word, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08865F04_2> key, u32, u32 mode)) {
     GT_FRAME(0x17D0u);
-    self->f240 = key;
+    self->key = key;
     self->f24C[0u] = 0u;
     self->f24C[1u] = 0u;
     const Ptr<Object_08920064_result> object = get_vehicle_if_type_one(game, self, key, mode);
-    self->f244 = object;
-    const Ptr<Object_08BDCDC4_result> area = address_of(self->f10);
+    self->target_vehicle = object;
+    const Ptr<Object_08BDCDC4_result> area = address_of(self->area);
     if (object == 0u) {
-        self->f248 = 0xFFFFFFFFu;
+        self->index = 0xFFFFFFFFu;
     } else {
         const Ptr<u32> first = call_virtual(game, object, 0x38u, {object}).v0;
         for (u32 index = 0u; index < 4u; ++index) self->f50[index] = first[index];
-        const Ptr<Object_08920064_result> holder = self->f244;
+        const Ptr<Object_08920064_result> holder = self->target_vehicle;
         const Ptr<u32> second = call_virtual(game, holder, 0x3Cu, {holder}).v0;
         for (u32 index = 0u; index < 4u; ++index) self->f60[index] = second[index];
         bits(self->f80) = bits(self->f1F8);
-        if (is_slot_loaded(game, key, mode) != 0u) update_first_view_record(game, self, self->f1FC);
-        if (mode != self->f248) {
-            call_method_along_chain(game, pointer_cast<Object_089262EC>(self->f250[0u].f0));
-            call_method_along_chain(game, pointer_cast<Object_089262EC>(self->f250[3u].f0));
-            call_method_along_chain(game, pointer_cast<Object_089262EC>(self->f250[4u].f0));
-            call_method_along_chain(game, pointer_cast<Object_089262EC>(self->f250[1u].f0));
-            self->f248 = mode;
+        if (is_slot_loaded(game, key, mode) != 0u) update_first_view_record(game, self, self->state);
+        if (mode != self->index) {
+            call_method_along_chain(game, pointer_cast<Object_089262EC>(self->slots[0u].f0));
+            call_method_along_chain(game, pointer_cast<Object_089262EC>(self->slots[3u].f0));
+            call_method_along_chain(game, pointer_cast<Object_089262EC>(self->slots[4u].f0));
+            call_method_along_chain(game, pointer_cast<Object_089262EC>(self->slots[1u].f0));
+            self->index = mode;
         }
         // The value stored at +0x284 for each selector word (7 for anything out of the table).
         static const u8 kSelected[35] = {0, 3, 7, 7, 7, 5, 4, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7,
                                                    7, 7, 7, 7, 7, 7, 7, 7, 1, 7, 2, 2, 9, 9, 0xC, 8, 0xB};
-        const u32 selector = self->f1FC;
-        self->f284 = selector < 0x23u ? kSelected[selector] : 7u;
+        const u32 selector = self->state;
+        self->kind = selector < 0x23u ? kSelected[selector] : 7u;
         func_08B4E648(game, area);
-        u32 current = self->f284;
+        u32 current = self->kind;
         for (u32 index = 0u; index < 13u; ++index) {
             const u32 slot = frame.at(0x10u) + index * 0x1D0u;
             copy_words16(game, slot, area, 0x1D0u);
             if (current == index) {
-                apply_argument_along_chain(game, pointer_cast<Object_0892632C>(self->f250[index].f0), slot);
-                current = self->f284;
+                apply_argument_along_chain(game, pointer_cast<Object_0892632C>(self->slots[index].f0), slot);
+                current = self->kind;
             } else if (index != 0xCu) {
-                const u32 entry = self->f250[index].f0;
+                const u32 entry = self->slots[index].f0;
                 call_virtual(game, entry, 8u, {entry, slot});
-                current = self->f284;
+                current = self->kind;
             }
         }
         copy_words16(game, area, frame.at(0x10u) + current * 0x1D0u, 0x1D0u);
-        current = self->f284;
+        current = self->kind;
         if (current == 1u && self->f24C[0u] == 0u) self->f80 = float_of(0x4251B9A7u);
         if (current == 4u) self->f80 = float_of(0x420C0000u);
         const u32 previous = self->f24C[2u];
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08921F70u, Class_08CC5DC8_update_vehicle_view, Word, (Game &game, 
                 self->f24C[2u] = 1u;
             }
         }
-        if ((flag & 0xFFu) != previous) self->fC0 = 1u;
+        if ((flag & 0xFFu) != previous) self->changed_flag = 1u;
     }
     put_float(game, frame.at(0xCu), float_of(0x3F800000u));
     put(game, frame.at(0u), 0u);
@@ -246,15 +246,15 @@ GT_FUNCTION(0x08957478u, apply_setting_defaults, Void, (Game &game, Ptr<Object_0
     self->f0 = 2u;
     if (self->f11C == 0u) self->f11C = g_08CDE69C;
     if (self->f112 == 0u) self->f112 = g_08CDE69D;
-    if (self->f29 == 0u && self->f1 != 4u) {
-        const u32 style = self->f128;
+    if (self->f29 == 0u && self->type != 4u) {
+        const u32 style = self->layout;
         self->f29 = style == 1u ? 0x1Eu : style == 2u ? 0x32u : 0x64u;
     }
     if (func_089499F8(game, self) != 0u) set_unset_value_to_limit(game, self);
-    const u32 kind = self->f1;
+    const u32 kind = self->type;
     if (kind == 8u) self->fA8 = 5u;
     if (kind == 7u) {
-        self->f129 = 8u;
+        self->drivetrain_type = 8u;
         self->f12B = 0x19u;
     }
     if (kind == 3u) {
@@ -267,24 +267,24 @@ GT_FUNCTION(0x08957478u, apply_setting_defaults, Void, (Game &game, Ptr<Object_0
         self->f112 = 0u;
         if (mode - 2u < 2u) {
             self->fA8 = 3u;
-            self->f58[0u].fE += g_08CDE710;
-            self->f58[1u].fE += g_08CDE710;
+            self->axle_suspension_params[0u].fE += g_08CDE710;
+            self->axle_suspension_params[1u].fE += g_08CDE710;
             self->f92 += g_08CF3652;
             self->f93 += g_08CF3652;
-            self->f9A += g_08CDE711;
-            self->f9C += g_08CDE711;
+            self->front_height_mm += g_08CDE711;
+            self->rear_height_mm += g_08CDE711;
             self->f94 += g_08CF3651;
             self->f95 += g_08CF3651;
-            self->f58[0u].f10 = g_08CDE70F;
-            self->f58[1u].f10 = g_08CDE70E;
+            self->axle_suspension_params[0u].f10 = g_08CDE70F;
+            self->axle_suspension_params[1u].f10 = g_08CDE70E;
         }
     }
-    if (static_cast<u32>(static_cast<s32>(static_cast<s16>(self->f12))) == 0u) {
-        const u32 width = static_cast<u32>(static_cast<s32>(static_cast<s16>(self->f10)));
-        self->f12 = static_cast<u32>(signed_of((width >> 31) + width) >> 1);
+    if (static_cast<u32>(static_cast<s32>(static_cast<s16>(self->x_position))) == 0u) {
+        const u32 width = static_cast<u32>(static_cast<s32>(static_cast<s16>(self->default_width)));
+        self->x_position = static_cast<u32>(signed_of((width >> 31) + width) >> 1);
     }
     if (static_cast<u32>(static_cast<s32>(static_cast<s16>(self->f14))) == 0u) {
-        const u32 width = static_cast<u32>(static_cast<s32>(static_cast<s16>(self->f10)));
+        const u32 width = static_cast<u32>(static_cast<s32>(static_cast<s16>(self->default_width)));
         self->f14 = static_cast<u32>(signed_of((width >> 31) + width) >> 1);
     }
     const u32 head_word = g_08C8B494;
@@ -312,8 +312,8 @@ GT_FUNCTION(0x08957478u, apply_setting_defaults, Void, (Game &game, Ptr<Object_0
         first->f4 = head_a;
         first->fA = tail_a;
     };
-    if (self->f182 == 0u) copy_tables(address_of(self->f19C), address_of(self->f182), 6u);
-    if (self->f190.f5 == 0u) copy_tables(address_of(self->f190), address_of(self->f181), 6u);
+    if (self->f182 == 0u) copy_tables(address_of(self->second_curve_tables), address_of(self->f182), 6u);
+    if (self->first_curve_tables.f5 == 0u) copy_tables(address_of(self->first_curve_tables), address_of(self->f181), 6u);
     if (self->f1AA[0u] == 0u) self->f1AA[0u] = 0x64u;
     if (self->f1AA[1u] == 0u) self->f1AA[1u] = 0x3Cu;
     self->f1F0[15u] = 1u;
@@ -329,14 +329,14 @@ GT_FUNCTION(0x08957478u, apply_setting_defaults, Void, (Game &game, Ptr<Object_0
     self->f1F0[20u] = 2u;
     self->f1F0[21u] = 2u;
     self->f1F0[22u] = 2u;
-    Ptr<Object_08941D74_1> block = address_of(self->f210);
+    Ptr<Object_08941D74_1> block = address_of(self->front_tyre_parameters);
     for (u32 index = 0u; index < 6u; ++index, ++block) {
         for (u32 offset = 0u; offset < 5u; ++offset) {
             if (block->f64[offset + 10u] == 0u) block->f64[offset + 10u] = 0x64u;
         }
         if (block->f64[15u] == 0u) block->f64[15u] = 0x46u;
     }
-    const Ptr<Object_08941D74_1> first_block = address_of(self->f210);
+    const Ptr<Object_08941D74_1> first_block = address_of(self->front_tyre_parameters);
     if (first_block->f64[20u] == 0u) first_block->f64[20u] = first_block->f64[0u];
     if (first_block->f64[21u] == 0u) first_block->f64[21u] = first_block->f64[1u];
     if (first_block->f64[22u] == 0u) first_block->f64[22u] = first_block->f64[9u];
@@ -351,7 +351,7 @@ GT_FUNCTION(0x08957478u, apply_setting_defaults, Void, (Game &game, Ptr<Object_0
             }
         }
         for (u32 offset = 0u; offset < 0x20u; ++offset) {
-            if (block->f64[offset] == 0u) block->f64[offset] = self->f210.f64[offset];
+            if (block->f64[offset] == 0u) block->f64[offset] = self->front_tyre_parameters.f64[offset];
         }
     }
 }
@@ -450,20 +450,20 @@ GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Ob
     GT_LOCAL(Object_08BB13D4_2, local_4, 4u);
     constexpr Ptr<Object_08BB13D4> state = &g_08D75F5C;
     constexpr Ptr<u8> guard = pointer_cast<u8>(&g_08D75F50);
-    Ptr<Object_08BB1CDC_1> end = vector->f4;
-    if (end != vector->f8) {
+    Ptr<Object_08BB1CDC_1> end = vector->end;
+    if (end != vector->capacity) {
         if (end != 0u) {
             end->f0 = word(game, end - 4u);
-            end = vector->f4;
+            end = vector->end;
         }
-        vector->f4 = end + 4u;
+        vector->end = end + 4u;
         const u32 bytes = (end - 4u - position) & ~3u;
         const Ptr<Object_08BB3B64_copy> copy = value->f0;
         gt_libc_memmove(game, end - bytes, pointer_cast<u8>(position), bytes);
         position->f0 = copy;
         return;
     }
-    const u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
+    const u32 size = static_cast<u32>(signed_of(end - vector->begin) >> 2);
     if (size == 0x3FFFFFFFu) throw_length_error(game, text_08CA0A48);
     u32 bytes;
     if (size == 0u) {
@@ -474,15 +474,15 @@ GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Ob
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard))) == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, g_08CB605C)) != 0u) {
             state->f18 = 0x1001u;
-            state->fC = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
+            state->name = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
             state->f10 = 0u;
-            state->f4 = 0u;
-            state->f8 = 0u;
+            state->end = 0u;
+            state->capacity = 0u;
             state->f14 = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
             state->f1C = 0u;
             state->f20 = 0u;
             state->f24 = 0u;
-            state->f0 = 0u;
+            state->begin = 0u;
             cxa_guard_release(game, g_08CB605C);
             libc_atexit(game, 0x088B8234u);
         }
@@ -523,17 +523,17 @@ GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Ob
         local_4.f0 = memory;
         if (memory == 0u) break;
         const u32 growth = state->f18;
-        Ptr<Object_08BB1314_1> vector_end = state->f4;
-        const u32 vector_capacity = state->f8;
+        Ptr<Object_08BB1314_1> vector_end = state->end;
+        const u32 vector_capacity = state->capacity;
         state->f18 = growth + (growth >> 1);
         if (vector_end == vector_capacity) {
             insert_word_with_malloc_growth(game, state, pointer_cast<Object_08BB13D4_1>(vector_end), &local_4);
         } else {
             if (vector_end != 0u) {
                 vector_end->f0 = memory;
-                vector_end = state->f4;
+                vector_end = state->end;
             }
-            state->f4 = vector_end + 4u;
+            state->end = vector_end + 4u;
         }
         const Ptr<Object_08BB1544_name> fresh = local_4.f0;
         state->f1C = units + state->f1C;
@@ -580,21 +580,21 @@ GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Ob
         block = previous->f0;
         found_size = block->f4[0u].f0;
     }
-    const Ptr<Object_08BB1B8C> begin_now = vector->f0;
+    const Ptr<Object_08BB1B8C> begin_now = vector->begin;
     const Ptr<Object_08BB1B8C> slot = copy_words_for_pool_vector_insert(game, begin_now, position, pointer);
     Ptr<Object_08BB1B8C> after_slot = slot;
     if (slot != 0u) slot->f0 = value->f0;
     ++after_slot;
-    const Ptr<Object_08BB1CDC_1> new_end = copy_words_for_pool_vector_insert(game, position, vector->f4, after_slot);
-    func_08BB1B8C(game, vector->f0, vector->f4);
-    const Ptr<Object_08BB1B8C> old_begin = vector->f0;
+    const Ptr<Object_08BB1CDC_1> new_end = copy_words_for_pool_vector_insert(game, position, vector->end, after_slot);
+    func_08BB1B8C(game, vector->begin, vector->end);
+    const Ptr<Object_08BB1B8C> old_begin = vector->begin;
     if (old_begin != 0u) {
         pool_setup(game);
         pool_release(game, old_begin - 8u);
     }
-    vector->f8 = bytes + pointer;
-    vector->f4 = new_end;
-    vector->f0 = pointer;
+    vector->capacity = bytes + pointer;
+    vector->end = new_end;
+    vector->begin = pointer;
 }
 
 } // namespace gt::game

@@ -51,15 +51,15 @@ GT_FUNCTION(0x08A7A0D8u, set_or_erase_entry_2, Void, (Game &game, Ptr<Object_08A
         }
         const Ptr<Object_089BA6E8_2> header = allocate_memory(game, 0x240u, 4u);
         const Ptr<Object_08B5F174> end = header + 4u;
-        header->f4.f10 = 0u;
-        header->f4.f0 = 0u;
-        header->f4.f4 = 0u;
-        header->f4.f8 = pointer_cast<Object_08B93AE8_result>(end);
-        header->f4.fC = pointer_cast<Object_08B93AE8_result>(end);
+        header->member_list.key = 0u;
+        header->member_list.f0 = 0u;
+        header->member_list.f4 = 0u;
+        header->member_list.f8 = pointer_cast<Object_08B93AE8_result>(end);
+        header->member_list.fC = pointer_cast<Object_08B93AE8_result>(end);
         self->f10 = header;
         const Ptr<Object_08B5F174> hint = find_tree_lower_bound(game, header, key);
         Ptr<Object_08B5F174> node = hint;
-        if (hint == end || *key < hint->f10.f0)
+        if (hint == end || *key < hint->entry.f0)
             node = insert_node(header, hint, &empty_ref, &symbol, &symbol2);
         else
             {}
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A7A0D8u, set_or_erase_entry_2, Void, (Game &game, Ptr<Object_08A
         }
         const Ptr<Object_08B5F174> hint = find_tree_lower_bound(game, tree, key);
         Ptr<Object_08B5F174> node = hint;
-        if (hint == end || *key < hint->f10.f0)
+        if (hint == end || *key < hint->entry.f0)
             node = insert_node(tree, hint, &empty_ref2, &symbol3, &symbol4);
         else
             {}
@@ -85,10 +85,10 @@ GT_FUNCTION(0x08A7A0D8u, set_or_erase_entry_2, Void, (Game &game, Ptr<Object_08A
     const Ptr<Object_089F09EC_1> holder = found + 0x14u;
     if (value->f0 != 0u) {
         bool dispatched = false;
-        if (holder->f0 != 0u) {
-            const Ptr<Object_08A7A0D8_object> object = pointer_cast<Object_08A7A0D8_object>(holder->f0);
+        if (holder->string_data != 0u) {
+            const Ptr<Object_08A7A0D8_object> object = pointer_cast<Object_08A7A0D8_object>(holder->string_data);
             if (call_virtual(game, object, 0x28u, {object}).v0 != 0u) {
-                const Ptr<Object_08A7A0D8_object> target = pointer_cast<Object_08A7A0D8_object>(holder->f0);
+                const Ptr<Object_08A7A0D8_object> target = pointer_cast<Object_08A7A0D8_object>(holder->string_data);
                 if (target == 0u) gt_core_null_object_check(game);
                 call_virtual(game, target, 0x64u, {target, value});
                 dispatched = true;
@@ -102,20 +102,20 @@ GT_FUNCTION(0x08A7A0D8u, set_or_erase_entry_2, Void, (Game &game, Ptr<Object_08A
         gt_core_holder_destroy(game, removed + 0x14u);
         Symbol_release(game, address_of(removed->f10));
         free_memory(game, removed);
-        tree->f4.f10 -= 1u;
+        tree->member_list.key -= 1u;
     }
     const Ptr<Object_089BA6E8_2> current = self->f10;
-    const Ptr<Object_089BA6E8_2> count = current->f4.f10;
+    const Ptr<Object_089BA6E8_2> count = current->member_list.key;
     if (count != 0u) return;
     self->f10 = 0u;
     if (current == 0u) return;
-    destroy_symbol_keyed_subtree(game, current, current->f4.f4);
+    destroy_symbol_keyed_subtree(game, current, current->member_list.f4);
     free_memory(game, current);
 }
 
 // Smart-pointer assignment: when destination (a1) is not the holder at self+0x14, tail-jumps to 0x08A5BAD8 (retain new, release old).
 GT_FUNCTION(0x08A7B42Cu, Class_08CD40C8_copy_held_value, Word, (Game &game, Ptr<Object_08A7B42C> self, u32 destination)) {
-    const Ptr<u32> holder = address_of(self->f14);
+    const Ptr<u32> holder = address_of(self->held_object);
     if (holder == destination) return holder;
     return gt_core_holder_reset(game, destination, *holder);
 }
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08A83AC0u, pair_less_than_holder, Word, (Game &game, Ptr<Object_08
 
 // Resets the shared pointer at self+0x18 to `destination` (a1) through holder_reset unless it already is that pointer.
 GT_FUNCTION(0x08A84990u, hLocalVariable_get_held_value, Word, (Game &game, Ptr<hLocalVariable> self, u32 destination)) {
-    const Ptr<u32> holder = address_of(self->f18);
+    const Ptr<u32> holder = address_of(self->value_holder);
     if (holder == destination) return holder;
     return gt_core_holder_reset(game, destination, *holder);
 }

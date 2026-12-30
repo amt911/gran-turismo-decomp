@@ -193,26 +193,26 @@ GT_FUNCTION(0x08A5AB64u, stArray_set_value, Word, (Game &game, Ptr<stArray> self
     GT_LOCAL(u32, local_4, 4u);
     const u32 held = slot->f0;
     if (held == 0u) {
-        if (self->f3C != 0u) {
+        if (self->count != 0u) {
             u32 index = 0u;
             do {
-                const Ptr<stArray> source = self->f38;
+                const Ptr<stArray> source = self->holder;
                 if (source == 0u) gt_core_null_object_check(game);
                 const u32 stride = call_virtual(game, source, 0x120u, {source}).v0;
                 const u32 offset = index * stride;
                 ++index;
                 u32 base = list->f1C;
                 if (base == 0u) {
-                    const Ptr<Object_08A54104_owner> storage = list->f18;
+                    const Ptr<Object_08A54104_owner> storage = list->data_buffer;
                     if (storage == 0u) gt_core_null_object_check(game);
                     base = storage->fC;
                 }
-                construct_st_record(game, address_of(local_4), address_of(self->f38), list + 0x18u, base + offset);
+                construct_st_record(game, address_of(local_4), address_of(self->holder), list + 0x18u, base + offset);
                 const Ptr<Object_08A54104_1> item = local_4;
                 if (item == 0u) gt_core_null_object_check(game);
                 set_record_value_2(game, item, slot);
                 gt_core_holder_destroy(game, &local_4);
-            } while (index < self->f3C);
+            } while (index < self->count);
         }
         return 0u;
     }
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08A5AB64u, stArray_set_value, Word, (Game &game, Ptr<stArray> self
     const u32 sized = slot->f0;
     if (sized == 0u) gt_core_null_object_check(game);
     u32 count = call_virtual(game, sized, 0x7Cu, {sized}).v0;
-    const u32 limit = self->f3C;
+    const u32 limit = self->count;
     const bool clamped = limit < count;
     if (clamped) count = limit;
     if (count == 0u) {

@@ -78,8 +78,8 @@ GT_FUNCTION(0x08A88B74u, hFloat_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A88D0Cu, hFileStream_get_read_position, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x10u);
     call_slot_120_817(game.rt, game.ctx, self);
-    const u32 total = static_cast<u32>(call_handle_virtual_doubleword(game, address_of(self->f20)));
-    const u32 used = self->f20.f20.fF8.f4 - word(game, self + 0x140u);
+    const u32 total = static_cast<u32>(call_handle_virtual_doubleword(game, address_of(self->buffer)));
+    const u32 used = self->buffer.archive_data.file_request.f4 - word(game, self + 0x140u);
     return total - used;
 }
 
@@ -87,10 +87,10 @@ GT_FUNCTION(0x08A88D0Cu, hFileStream_get_read_position, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x08A88DA4u, close_file_stream_state, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x10u);
     call_slot_120_817(game.rt, game.ctx, self);
-    const u32 result = close_and_release_file(game, address_of(self->f20));
-    self->f14 = 2u;
+    const u32 result = close_and_release_file(game, address_of(self->buffer));
+    self->mode = 2u;
     put(game, self + 0x140u, 0u);
-    self->f20.f20.fF8.f4 = 0u;
+    self->buffer.archive_data.file_request.f4 = 0u;
     return result;
 }
 
@@ -103,14 +103,14 @@ GT_FUNCTION(0x08A88E40u, hFileStream_enlist_at_start, Word, (Game &game)) {
 // member at +0x20, releases the reference-counted block behind +0x1C and ends with 0x08A72308.
 GT_FUNCTION(0x08A893A8u, hFileStream_destroy_2, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x20u);
-    self->f0 = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
+    self->method_table = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
     close_file_stream_state(game, self);
     if (u8_at(game, self + 0x144u) != 0u) {
-        const Ptr<u8> owned = self->f20.f20.fF8.f0;
+        const Ptr<u8> owned = self->buffer.archive_data.file_request.method_table;
         if (owned != 0u) operator_delete_array(game, owned);
     }
-    Class_08CD7B80_destroy(game, address_of(self->f20));
-    const u32 data = self->f1C;
+    Class_08CD7B80_destroy(game, address_of(self->buffer));
+    const u32 data = self->text;
     const u32 header = data - 0xCu;
     if (header != &g_08D74FD0) {  // not the shared empty one
         const s32 count = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));

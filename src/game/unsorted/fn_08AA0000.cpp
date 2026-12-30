@@ -521,8 +521,8 @@ GT_FUNCTION(0x08AA2D90u, assign_symbol_object, Word, (Game &game, u32 result, Pt
     const Ptr<u32> slot = sp + 4u;
     const Ptr<hSymbol> object = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = pointer_cast<u8>(methods_08CB6B88);
-    Symbol_copy(game, address_of(object->f14), source);
+    object->method_table = pointer_cast<u8>(methods_08CB6B88);
+    Symbol_copy(game, address_of(object->symbol_value), source);
     put(game, sp, object);
     Holder_copy(game, slot, sp);
     Holder_copy_3(game, result, slot);

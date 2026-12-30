@@ -274,12 +274,12 @@ GT_FUNCTION(0x08C04FE4u, func_08C04FE4, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08C04FECu, func_08C04FEC, Word, (Game &game, Ptr<Object_08C04620> self)) {
-    self->f0 = methods_08CCDBB8;
-    return func_08A982D4(game, address_of(self->f0));
+    self->method_table = methods_08CCDBB8;
+    return func_08A982D4(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08C04FFCu, Class_08CCF4A8_destroy, Void, (Game &game, Ptr<Object_08C04620> self)) {
-    self->f0 = methods_08CCDBB8;
+    self->method_table = methods_08CCDBB8;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -303,19 +303,19 @@ GT_FUNCTION(0x08C05038u, register_three_method_property_2, Void, (Game &game, u3
     const u32 fourth_second = fourth->f4;
     Symbol_from_text(game, temporary, text);
     const Ptr<Object_08C04620> object = allocate_memory(game, 0x2Cu, 4u);
-    Class_08CD4730_construct(game, address_of(object->f0), temporary);
-    object->f0 = methods_08CCF4A8;
-    object->f18 = second;
-    object->f14 = first;
-    object->f20 = third_second;
-    object->f1C = third_first;
+    Class_08CD4730_construct(game, address_of(object->method_table), temporary);
+    object->method_table = methods_08CCF4A8;
+    object->adjust = second;
+    object->function = first;
+    object->second_adjust = third_second;
+    object->second_function = third_first;
     object->f28 = fourth_second;
     object->f24 = fourth_first;
     Symbol_release(game, temporary);
     local_0 = object;
-    func_08A5D414(game, &slot.f0, address_of(local_0));
+    func_08A5D414(game, &slot.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &slot);
-    gt_core_holder_destroy(game, &slot.f0);
+    gt_core_holder_destroy(game, &slot.value_holder);
 }
 
 GT_FUNCTION(0x08C051B4u, func_08C051B4, Word, (Game &game, Ptr<u32> self)) {
@@ -378,24 +378,24 @@ GT_FUNCTION(0x08C053ACu, Class_08CCF5C8_destroy, Void, (Game &game, Ptr<u32> sel
 }
 
 GT_FUNCTION(0x08C063D8u, mImageShape_get_outline, Word, (Game &game, Ptr<mImageShape> self)) {
-    return (self->f140 >> 3) & 1u;
+    return (self->render_flags >> 3) & 1u;
 }
 
 GT_FUNCTION(0x08C063E4u, mImageShape_set_outline, Word, (Game &game, Ptr<mImageShape> self, u32 enabled)) {
-    const u32 flags = (self->f140 & ~(1u << 3u)) | ((enabled & 1u) << 3u);
-    self->f140 = flags;
+    const u32 flags = (self->render_flags & ~(1u << 3u)) | ((enabled & 1u) << 3u);
+    self->render_flags = flags;
     return flags;
 }
 
 GT_FUNCTION(0x08C063F8u, mImageShape_get_has_shadow, Word, (Game &game, Ptr<mImageShape> self)) {
-    const u32 flags = self->f140;
+    const u32 flags = self->render_flags;
     return (flags >> 4u) & 0x1u;
 }
 
 GT_FUNCTION(0x08C06404u, mImageShape_set_has_shadow, Word, (Game &game, Ptr<mImageShape> self, u32 flag)) {
     const u32 bit = flag & 1u;
-    const u32 value = (self->f140 & ~(1u << 4)) | (bit << 4);
-    self->f140 = value;
+    const u32 value = (self->render_flags & ~(1u << 4)) | (bit << 4);
+    self->render_flags = value;
     return value;
 }
 
@@ -624,11 +624,11 @@ GT_FUNCTION(0x08C07FC0u, mImageFace_get_tex_env_color, Word, (Game &, u32 self))
 }
 
 GT_FUNCTION(0x08C07FC8u, mImageFace_get_tex_blur_x, Float, (Game &game, Ptr<Object_08C07FC8> self)) {
-    return self->f1E0;
+    return self->tex_blur_x;
 }
 
 GT_FUNCTION(0x08C07FD0u, mImageFace_set_tex_blur_x, Void, (Game &game, Ptr<mImageFace> self, float value)) {
-    self->f1E0 = std::bit_cast<u32>(value);
+    self->tex_blur_x = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x08C07FD8u, mImageFace_get_tex_blur_y, Float, (Game &game, Ptr<Object_08C07FD8> self)) {

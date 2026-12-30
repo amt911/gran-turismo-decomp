@@ -53,7 +53,7 @@ using namespace st_089E5B5C;
 // Next value on the way from `current` to `target`: a proportional step (delta * rate), or with flag 0x10 at object+0x150 and
 // the gap within `limit`, a constant step of |limit| * rate. Snaps to the target when close enough.
 GT_FUNCTION(0x089E5B5Cu, step_value_toward_target_2, Float, (Game &game, Ptr<Object_089699D8> self, float target, float current, float step_limit, float rate)) {
-    const u32 flags = self->f150.f0;
+    const u32 flags = self->source.f0;
     const float limit = std::fabs(step_limit);
     const float delta = target - current;
     if ((flags & 0x10u) != 0u && !(limit < std::fabs(delta))) {
@@ -103,7 +103,7 @@ GT_FUNCTION(0x089E6758u, mIconBox_property_map, Word, (Game &game, Ptr<mIconBox>
 
 // Number of 4-byte elements in the vector of the current entry (index at object+0x180, 12-byte entries from object+0x160).
 GT_FUNCTION(0x089E6B00u, get_item_count, Word, (Game &game, Ptr<Object_089699D8> object)) {
-    const u32 index = object->f180;
+    const u32 index = object->current_array_element;
     const u32 entry = object + index * 12u + 0x160u;
     const u32 begin = word(game, entry + 8u);
     return static_cast<u32>(signed_of(word(game, entry + 0xCu) - begin) >> 2);
@@ -118,8 +118,8 @@ GT_FUNCTION(0x089E94F8u, mIconBox_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x089ECFE0u, mHScrollbar_construct_2, Word, (Game &game, Ptr<mHScrollbar> object)) {
     GT_FRAME(0x10u);
     mScrollbar_construct(game, pointer_cast<mScrollbar>(object), 0u);
-    object->f38 = methods_08CC8EA0;
-    object->f0 = methods_08CC8C48;
+    object->secondary_method_table = methods_08CC8EA0;
+    object->method_table = methods_08CC8C48;
     return methods_08CC8EA0;
 }
 

@@ -129,16 +129,16 @@ GT_FUNCTION(0x0883F9A8u, MSpecDB_getCarLabelList, Word, (Game &game, u32 object)
                 String_from_text(game, pointer_cast<Object_08B85EB8>(&cell4), &cell16, cell1);
                 const Ptr<Object_08B8A03C> slot = address_of(entry->f14);
                 StringObject_make(game, &cell8, &cell4);
-                const Ptr<Object_08B859C4_1> cur = slot->f4;
-                if (cur == slot->f8) {
-                    insert_into_holder_vector(game, slot, entry->f14.f4, &cell8);
+                const Ptr<Object_08B859C4_1> cur = slot->end;
+                if (cur == slot->capacity) {
+                    insert_into_holder_vector(game, slot, entry->f14.end, &cell8);
                 } else {
                     Ptr<Object_08B859C4_1> next = cur;
                     if (cur != 0u) {
                         Holder_copy_3(game, cur, &cell8);
-                        next = slot->f4;
+                        next = slot->end;
                     }
-                    slot->f4 = next + 4u;
+                    slot->end = next + 4u;
                 }
                 gt_core_holder_destroy(game, &cell8);
                 const u32 value = cell4;

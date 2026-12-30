@@ -100,21 +100,21 @@ GT_FUNCTION(0x0889FC10u, reset_records_returning_word, Word, (Game &game, Ptr<Ob
 
 // Address of the 48-byte element `index` (a1) in the array at +0x8F8 of the member at +0xC.
 GT_FUNCTION(0x0889FDC4u, Class_08CC2590_get_element_address, Word, (Game &game, Ptr<Object_0889FC80> self, u32 index)) {
-    const Ptr<Object_088A09DC_1> member = self->fC;
+    const Ptr<Object_088A09DC_1> member = self->right_object;
     return member + index * 0x30u + 0x8F8u;
 }
 
 // The pair of words at +0x50 of the member at +0xC.
 GT_FUNCTION(0x0889FE20u, func_0889FE20, DoubleWord, (Game &game, Ptr<Object_0889FC80> self)) {
-    const Ptr<Object_088A09DC_1> member = self->fC;
-    const u32 low = member->f50;
-    return pair(low, member->f54);
+    const Ptr<Object_088A09DC_1> member = self->right_object;
+    const u32 low = member->low_word;
+    return pair(low, member->high_word);
 }
 
 // Four-bit field (bits 21-24) of the member's flag word, or -1 when it is 15.
 GT_FUNCTION(0x088A0258u, Class_08CC2590_get_flag_field_or_none, Word, (Game &game, Ptr<Object_0889FC80> self)) {
-    const Ptr<Object_088A09DC_1> member = self->fC;
-    const u32 field = bit_field(member->fAB8, 21u, 4u);
+    const Ptr<Object_088A09DC_1> member = self->right_object;
+    const u32 field = bit_field(member->packed_flags, 21u, 4u);
     return field < 0xFu ? field : 0xFFFFFFFFu;
 }
 
@@ -133,14 +133,14 @@ GT_FUNCTION(0x088A10B4u, Class_08CC27D0_construct, Void, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     Class_08CD79E0_construct(game, self);
     constexpr Ptr<Object_088A0EB4> vtable = pointer_cast<Object_088A0EB4>(methods_08CC27D0);
-    self->f0 = vtable;
-    self->f4.f28.f10 = pointer_cast<Object_08B34748_answer>(array);
-    self->f4.f28.fC = static_cast<u32>(count);
+    self->method_table = vtable;
+    self->mutex.channel.first_node = pointer_cast<Object_08B34748_answer>(array);
+    self->mutex.channel.tail = static_cast<u32>(count);
     Ptr<Object_088A0EB4> last = vtable;
     if (count > 0) {
         for (u32 i = 0u; i != static_cast<u32>(count); ++i) {
-            last = self->f4.f28.f10 + i * 0x7Cu;
-            last->f4 = self;
+            last = self->mutex.channel.first_node + i * 0x7Cu;
+            last->heap = self;
         }
     }
 }

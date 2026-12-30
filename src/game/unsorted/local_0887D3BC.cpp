@@ -45,11 +45,11 @@ static u32 release_block_result(Game &game, u32 block, u32 current) {
 // +0x58 that the byte at +0x25 of the table picks. Returns the table offset, 1, or the destroy result.
 GT_FUNCTION(0x0887D3BCu, release_shared_blocks, Word, (Game &game, Ptr<Object_0887D38C> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0887D3BC_block> block = self->f54;
+    const Ptr<Object_0887D3BC_block> block = self->block;
     self->f50 = 0u;
-    self->f54 = 0u;
+    self->block = 0u;
     release_block(game, block);
-    const Ptr<Object_08BA3B84> table = pointer_cast<Object_08BA3B84>(self->f58.f0);
+    const Ptr<Object_08BA3B84> table = pointer_cast<Object_08BA3B84>(self->slot.f0);
     const u32 offset = u8_at(game, table + 0x25u) * 8u + 0x10u;
     const Ptr<Object_0887D3BC_entry> entry = table + offset;
     const u32 held = entry->f8;
@@ -64,8 +64,8 @@ GT_FUNCTION(0x0887D3BCu, release_shared_blocks, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x0887D4ECu, func_0887D4EC, Void, (Game &game, Ptr<Object_0887D38C> self)) {
     GT_FRAME(0x10u);
     release_shared_blocks(game, self);
-    release_block(game, self->f58.f4);
-    const Ptr<Object_0887D3BC_block> second = self->f54;
+    release_block(game, self->slot.f4);
+    const Ptr<Object_0887D3BC_block> second = self->block;
     if (!release_until_destroy(game, second)) return;
     frame.close();
     tail_destroy(game, second);
@@ -82,11 +82,11 @@ GT_FUNCTION(0x088809E8u, destroy_objects_and_shared_blocks, Word, (Game &game, P
         put(game, self + offset, 0u);
     }
     release_owner_and_clear_flag(game, self);
-    release_block(game, self->f34);
-    const u32 block = self->f18;
-    self->f20 = methods_08CBF368;
+    release_block(game, self->owner);
+    const u32 block = self->block;
+    self->method_table = methods_08CBF368;
     const u32 before = release_block_result(game, block, methods_08CBF368);
-    const Ptr<Object_088809E8_last> last = self->f10;
+    const Ptr<Object_088809E8_last> last = self->last;
     if (!release_until_destroy(game, last)) return last == 0u ? before : 1u;
     frame.close();
     return tail_destroy(game, last);

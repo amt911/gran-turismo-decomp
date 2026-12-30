@@ -245,7 +245,7 @@ GT_FUNCTION(0x08C54D80u, func_08C54D80, Word, (Game &game, Ptr<Object_08C54D80> 
 // stored before the tables listed at 0x08CDB0E0) and cleared fields. v0 is left as the address 0x08CDB10C.
 GT_FUNCTION(0x08C550E4u, construct_default_stream_object, Word, (Game &game, Ptr<Object_08C550E4> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B6534C> part = address_of(object->fC);
+    const Ptr<Object_08B6534C> part = address_of(object->part);
     IosBase_construct(game, part);
     const Ptr<Object_08C550E4_layout> layout = &g_08CDB0E0;
     const u32 first_table = layout->f4;
@@ -260,13 +260,13 @@ GT_FUNCTION(0x08C550E4u, construct_default_stream_object, Word, (Game &game, Ptr
     const Ptr<Object_08C550E4_second_base> second_base = object + second_offset;
     first_base->f0 = first_value;
     second_base->f8 = second_value;
-    object->f8 = methods_08CDB120;
+    object->member_method_table = methods_08CDB120;
     part->f84 = 0u;
-    object->f0 = methods_08CDB10C;
-    object->fC.f0 = methods_08CDB134;
+    object->main_method_table = methods_08CDB10C;
+    object->part.method_table = methods_08CDB134;
     part->f70 = 0u;
     part->f75 = 0u;
-    part->f78 = 0u;
+    part->child = 0u;
     part->f7C = 0u;
     part->f80 = 0u;
     return methods_08CDB10C;

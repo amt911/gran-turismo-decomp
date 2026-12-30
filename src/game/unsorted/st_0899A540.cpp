@@ -157,7 +157,7 @@ GT_FUNCTION(0x0899C2CCu, fetch_named_value_from_target, Void, (Game &game, u32 s
     if (target != 0u) {
         set_interned_name(game, &local_0, source);
         lookup_named_value_by_key(game, target, self + 0x24u, address_of(local_0));
-        Symbol_release(game, &local_0.f0);
+        Symbol_release(game, &local_0.name);
     }
 }
 

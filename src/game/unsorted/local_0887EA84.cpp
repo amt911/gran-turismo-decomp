@@ -78,14 +78,14 @@ GT_FUNCTION(0x0887EA84u, func_0887EA84, Void, (Game &game, Ptr<Object_0887E8F0> 
     {
         GT_FRAME(0x20u);
         Class_08CBF710_construct_2(game, pointer_cast<Object_08854CAC>(self), name, index);
-        self->f0 = methods_08CC10C8;
+        self->method_table = methods_08CC10C8;
         const Ptr<Object_0886AAA4_1> obj = static_cast<u32>(operator_new(game, 0x14u));
         construct_member_and_static_handle(game, pointer_cast<Object_08880468>(obj));
-        self->f70 = obj;
+        self->member = obj;
         build_static_once(game, &g_08D75DE8, &g_08D75DF0, methods_08CC1100);
-        self->f74 = pointer_cast<Object_08BA458C>(&g_08D75DF0);
+        self->table = pointer_cast<Object_08BA458C>(&g_08D75DF0);
     }
-    attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), self->f70);
+    attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), self->member);
 }
 
 // 0x088844E0: builds the sub-object at +0xC of a0, then the function-local static at 0x08D75E40; tail call with 0.
@@ -93,12 +93,12 @@ GT_FUNCTION(0x088844E0u, construct_with_four_override_values, Word, (Game &game,
     {
         GT_FRAME(0x20u);
         func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
-        self->f0 = methods_08CC1460;
+        self->method_table = methods_08CC1460;
         const Ptr<Object_088737EC> obj = static_cast<u32>(operator_new(game, 0x1980u));
         reset_records_for_constructed_object(game, obj);
-        self->fC = obj;
+        self->first_table = obj;
         build_static_once(game, &g_08D75E38, &g_08D75E40, methods_08CC14C0);
-        self->f10 = pointer_cast<Object_08882928_helper>(&g_08D75E40);
+        self->helper = pointer_cast<Object_08882928_helper>(&g_08D75E40);
     }
     return set_four_override_values(game, pointer_cast<Object_088824F8>(self), 0u);
 }

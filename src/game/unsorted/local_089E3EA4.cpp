@@ -89,10 +89,10 @@ GT_FUNCTION(0x08AF7148u, apply_blended_keyframe, Void, (Game &game, Ptr<Object_0
     if (self->f17 == 0u) {
         return;
     }
-    const Ptr<Object_08AF6FE0_source> entry = self->f8 + (static_cast<u32>(self->fC) << 3);
-    const float ratio = self->f10 / std::fabs(float(entry->f0));
+    const Ptr<Object_08AF6FE0_source> entry = self->source + (static_cast<u32>(self->source_index) << 3);
+    const float ratio = self->ratio / std::fabs(float(entry->f0));
     const s32 weight = trunc_w_s(hot::psp_mul(ratio, 256.0f));
-    const s32 count = static_cast<s32>(self->f2);
+    const s32 count = static_cast<s32>(self->count);
     const u32 source = entry->f4;
     const u32 destination = object->f4;
     for (s32 k = 0; k < count; ++k) {

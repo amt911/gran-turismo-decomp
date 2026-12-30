@@ -145,7 +145,7 @@ GT_FUNCTION(0x08996F6Cu, mScrollClip_on_follow_path_end, Word, (Game &game, u32 
 GT_FUNCTION(0x08997C1Cu, compute_focused_scroll_position, Word, (Game &game, Ptr<Object_089699D8> self, Ptr<float> first, Ptr<float> second)) {
     GT_FRAME(0x20u);
     if (mWidget_get_focus(game, pointer_cast<mWidget>(self)) == 0u) {
-        const Ptr<Object_08808D54> head = self->f150.f4;
+        const Ptr<Object_08808D54> head = self->source.f4;
         if (head == 0u || head->f4 == 0u) {
             return 0u;
         }
@@ -164,9 +164,9 @@ GT_FUNCTION(0x08997C1Cu, compute_focused_scroll_position, Word, (Game &game, Ptr
         return 0u;
     }
     gt_core_object_retain_weak(game, node);
-    const Ptr<Object_08808D54> old = self->f150.f4;
+    const Ptr<Object_08808D54> old = self->source.f4;
     if (old != 0u) gt_core_object_release_weak(game, old);
-    self->f150.f4 = node;
+    self->source.f4 = node;
     compute_target_scroll_position(game, self, node, first, second);
     return 1u;
 }
@@ -176,21 +176,21 @@ GT_FUNCTION(0x08997C1Cu, compute_focused_scroll_position, Word, (Game &game, Ptr
 GT_FUNCTION(0x08998B70u, mScrollClip_reset_contents, Word, (Game &game, Ptr<Object_089699D8> self, u32 a1)) {
     GT_FRAME(0x40u);
     mScrollable_reset_tree_and_holders(game, self, a1);
-    const Ptr<Object_08808D54> node = self->f150.f4;
+    const Ptr<Object_08808D54> node = self->source.f4;
     if (node != 0u) gt_core_object_release_weak(game, node);
-    self->f150.f4 = 0u;
-    self->f130 = 0u;
+    self->source.f4 = 0u;
+    self->scrollbar = 0u;
 
     const u32 taken = frame.at(0xCu);  // the begin, end and capacity of the vector being freed
     for (u32 i = 0u; i < 2u; ++i) {
-        const u32 begin = bits(self->f150.f8[i].f0);
-        const u32 end = self->f150.f8[i].f4;
-        const u32 capacity = bits(self->f150.f8[i].f8);
+        const u32 begin = bits(self->source.f8[i].f0);
+        const u32 end = self->source.f8[i].f4;
+        const u32 capacity = bits(self->source.f8[i].f8);
         put(game, taken, begin);
         put(game, taken + 4u, end);
-        self->f150.f8[i].f0 = 0.0f;
-        self->f150.f8[i].f4 = 0u;
-        self->f150.f8[i].f8 = 0.0f;
+        self->source.f8[i].f0 = 0.0f;
+        self->source.f8[i].f4 = 0u;
+        self->source.f8[i].f8 = 0.0f;
         put(game, taken + 8u, capacity);
         func_08BF0F4C(game, begin, end);
         const u32 storage = word(game, taken);
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08998B70u, mScrollClip_reset_contents, Word, (Game &game, Ptr<Obje
     }
 
     const u32 flags = with_bit_field(with_bit_field(self->f12C, 0u, 2u, 1u), 2u, 3u, 2u);
-    self->f178 = 1.0f;
+    self->follow_path_position = 1.0f;
     self->f12C = flags;
     self->f17C = 0u;
 
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08998B70u, mScrollClip_reset_contents, Word, (Game &game, Ptr<Obje
     if (self + 0x180u != address_of(first_holder)) gt_core_holder_reset(game, self + 0x180u, first_object);
     gt_core_holder_destroy(game, &first_holder);
 
-    const Ptr<Object_089D83F4> target = self->f184;
+    const Ptr<Object_089D83F4> target = self->animation;
     if (target != 0u) mInterpolator_set_total_time(game, target, self->f188);
 
     GT_LOCAL(u32, second_holder, 4u);
@@ -228,47 +228,47 @@ GT_FUNCTION(0x08999CB4u, bind_scroll_box_children, Void, (Game &game, Ptr<mScrol
     GT_LOCAL(Object_08A69B3C, name_c, 0xCu);
     GT_LOCAL(Object_08A69B3C, name_d, 0x10u);
     GT_LOCAL(u32, temporary, 0x14u);
-    self->f124 = 0u;
-    self->f128 = 0u;
-    self->f12C = 0u;
-    self->f134 = 0u;
-    self->f130 = 0u;
+    self->holder = 0u;
+    self->second_child = 0u;
+    self->third_child = 0u;
+    self->second_widget = 0u;
+    self->first_widget = 0u;
     Symbol_from_text(game, &name_a, text_08CA45A4);
     Symbol_from_text(game, &name_b, text_08CA45B0);
     Symbol_from_text(game, &name_c, text_08CA45B8);
     Symbol_from_text(game, &name_d, text_08CA45C4);
 
-    for (Ptr<Object_08808D54> node = self->fF4; node != 0u; node = func_08968A38(game, node)) {
+    for (Ptr<Object_08808D54> node = self->child_list; node != 0u; node = func_08968A38(game, node)) {
         if (node == skip) continue;
-        if (self->f128 == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_a))) {
-            self->f128 = node;
-            self->f12C = 0u;
+        if (self->second_child == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_a))) {
+            self->second_child = node;
+            self->third_child = 0u;
             func_08969160(game, &temporary);
-            const Ptr<Object_08808D54> chosen = self->f128;
+            const Ptr<Object_08808D54> chosen = self->second_child;
             GT_LOCAL(Object_08A69B3C, field_name, 0u);
             Symbol_from_text(game, &field_name, text_08CA45B0);
             lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(chosen), address_of(temporary), address_of(field_name));
             Symbol_release(game, &field_name.f0);
             const Ptr<Object_08808D54> text = temporary;
-            if (text != 0u) self->f12C = text;
+            if (text != 0u) self->third_child = text;
             gt_core_holder_destroy(game, &temporary);
-        } else if (self->f12C == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_b))) {
-            self->f12C = node;
-        } else if (self->f134 == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_c))) {
-            self->f134 = node;
-        } else if (self->f130 == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_d))) {
-            self->f130 = node;
-        } else if (self->f124 == 0u) {
+        } else if (self->third_child == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_b))) {
+            self->third_child = node;
+        } else if (self->second_widget == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_c))) {
+            self->second_widget = node;
+        } else if (self->first_widget == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_d))) {
+            self->first_widget = node;
+        } else if (self->holder == 0u) {
             const u32 wanted_class = mScrollRange_the_class(game);
-            if (gt_game_isInstanceOf(game, node, wanted_class) != 0u) self->f124 = node;
+            if (gt_game_isInstanceOf(game, node, wanted_class) != 0u) self->holder = node;
         }
     }
 
-    const Ptr<Object_08808D54> target = self->f124;
+    const Ptr<Object_08808D54> target = self->holder;
     if (target != 0u) {
         mAdjustment_new_object_2(game, &temporary);
         const u32 built = temporary;
-        set_oriented_adjustment(game, self->f124, built);
+        set_oriented_adjustment(game, self->holder, built);
         set_weak_held_object(game, self, temporary);
         gt_core_holder_destroy(game, &temporary);
     }

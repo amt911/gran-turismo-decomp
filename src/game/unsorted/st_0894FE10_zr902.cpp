@@ -55,7 +55,7 @@ GT_FUNCTION(0x0894FE10u, compute_yaw_ratio_and_gain, Void,
 
     const Ptr<CarRecord> car = self->record;
     const Ptr<CarState> data = self->state;
-    const u32 kind = car->f270.f0;
+    const u32 kind = car->vehicle_state.drivetrain_type;
     bool limited = g_08CF2F54->f0 != 0u;
     const float scale = data->speed;
     if (kind == 0xBu) limited = true;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x0894FE10u, compute_yaw_ratio_and_gain, Void,
         *out_ratio = 0.0f;
         gain = 1.0f;
         *out_flag = 0u;
-        *out_angle = data->f520;
+        *out_angle = data->steering_angle;
     } else {
         float total = 0.0f;
         const Ptr<CarRecord> record = self->record;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x0894FE10u, compute_yaw_ratio_and_gain, Void,
             total = total + *Ptr<float>{get_slot_by_row_and_column(game, record, i, index)};
         }
 
-        float current = data->f51C;
+        float current = data->steering_range;
         const u32 boosted = is_feedback_switch_on(game, self);
         if (boosted != 0u) {
             if (0.0f < current * input) current = current + psp_mul(input, g_08CF2F58);
@@ -88,26 +88,26 @@ GT_FUNCTION(0x0894FE10u, compute_yaw_ratio_and_gain, Void,
         }
 
         const float sine = compute_tangent(game, current * 0.5f);
-        float ratio = psp_mul(scale, sine) / record->f0;
+        float ratio = psp_mul(scale, sine) / record->x_position;
         const float span = total / (scale * 4.0f);
         *out_flag = 0u;
         put_float(game, local_0, span);
-        *out_angle = data->f520;
+        *out_angle = data->steering_angle;
         if (span < ratio) {
             *out_flag = 1u;
-            const float base = record->f0;
+            const float base = record->x_position;
             const float angle = compute_arctangent2(game, psp_mul(span, base), data->speed);
             *out_angle = angle + angle;
             if (limited) ratio = span;
         } else if (ratio < -span) {
             *out_flag = 1u;
-            const float base = record->f0;
+            const float base = record->x_position;
             const float angle = compute_arctangent2(game, psp_mul(span, base), data->speed);
             *out_angle = angle * -2.0f;
             if (limited) ratio = -span;
         }
 
-        const float limit_span = data->f6F8;
+        const float limit_span = data->body_yaw_rate;
         if (ratio * limit_span <= 0.0f) {
             const float extent = magnitude_zr902(scale * limit_span * 4.0f / total);
             gain = gain_curve_zr902(game, extent, 0x10u, 0xCu, 0x14u);

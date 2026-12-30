@@ -78,15 +78,15 @@ GT_FUNCTION(0x088ED6F4u, set_child_value, Word, (Game &game, Ptr<Object_088EB410
     {
         GT_FRAME(0x10u);
         if (value == 0u) {
-            self->f114->f38 = 0u;
+            self->child_object->f38 = 0u;
         } else {
-            self->f114->f38 = value;
-            const Ptr<Object_088ED6F4_object> object = self->f114;
+            self->child_object->f38 = value;
+            const Ptr<Object_088ED6F4_object> object = self->child_object;
             call_virtual(game, object, 8u, {object});
             target = 0x088ECB0Cu;
         }
     }
-    return call_address(game, target, {self, self->f114}).v0;
+    return call_address(game, target, {self, self->child_object}).v0;
 }
 
 // Calls 0x08B0979C then 0x08B09818 on the result; if non-zero calls 0x088EEEB8(word(self + 0x118)) and 0x088EE1EC(self) and
@@ -96,11 +96,11 @@ GT_FUNCTION(0x088EE660u, process_queue_if_ready, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_08B09818> answer = func_08B0979C(game);
     const u32 handle = func_08B09818(game, answer);
     if (handle != 0u) {
-        copy_all_internal_buffers(game, self->f118);
+        copy_all_internal_buffers(game, self->buffer_table);
         process_queued_entry(game, self);
         return 6u;
     } else {
-        const Ptr<Object_088E6250_table> table = self->f0;
+        const Ptr<Object_088E6250_table> table = self->table;
         call_pointer(game, table->f10, {self});
         return 0u;
     }
@@ -109,14 +109,14 @@ GT_FUNCTION(0x088EE660u, process_queue_if_ready, Word, (Game &game, Ptr<Object_0
 // Locks self + 8, frees word(self + 4) through 0x08B61FC0, clears that word, releases word(self) through its vtable +4 if
 // non-zero, unlocks self + 8 and tail-calls 0x08B28DC4(self + 8).
 GT_FUNCTION(0x088EF034u, destroy_locked_members, Void, (Game &game, Ptr<Object_088EEF20> self)) {
-    const Ptr<Object_08ACD7F4_1> lock = address_of(self->f8);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->mutex);
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
-        const Ptr<Object_088EEF20_block> second = self->f4;
+        const Ptr<Object_088EEF20_block> second = self->block;
         if (second != 0u) operator_delete_array(game, second);
-        const Ptr<Object_08BB86E4> first = self->f0;
-        self->f4 = 0u;
+        const Ptr<Object_08BB86E4> first = self->method_table;
+        self->block = 0u;
         if (first != 0u) call_virtual(game, first, 4u, {first});
         gt_libc_page_heap_heap_unlock(game, lock);
     }
@@ -128,8 +128,8 @@ GT_FUNCTION(0x088EF034u, destroy_locked_members, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x088EF210u, Class_08CC3A38_construct_2, Void, (Game &game, Ptr<Object_088EEF20> self)) {
     GT_FRAME(0x10u);
     Class_08CD79E0_construct(game, pointer_cast<Object_088A10B4>(self));
-    self->f0 = pointer_cast<Object_08BB86E4>(methods_08CC3A38);
-    self->f8.f28.f8 = 0u;
+    self->method_table = pointer_cast<Object_08BB86E4>(methods_08CC3A38);
+    self->mutex.channel.head = 0u;
     self->f280 = 0u;
     gt_libc_memset(game, self + 0x40u, 0u, 0x120u);
     gt_libc_memset(game, address_of(self->f160), 0u, 0x120u);

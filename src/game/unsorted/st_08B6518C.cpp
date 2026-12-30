@@ -51,18 +51,18 @@ GT_FUNCTION(0x08B6518Cu, Ctype_construct_3, Word, (Game &game, Ptr<Object_08B64C
     const bool flagged = (flag_byte & 0xFFu) != 0u;
     const bool word_at_four = enable_flag != 0u;
     GT_FRAME(0x10u);
-    self->f0 = methods_08CDC170;
-    self->f4 = word_at_four ? 1u : 0u;
+    self->method_table = methods_08CDC170;
+    self->enabled = word_at_four ? 1u : 0u;
     if (pointer == 0u) {
         self->fC = 0u;
         self->f10 = 0u;
         self->f14 = 0u;
-        self->f18 = func_08B64CC0(game);
+        self->buffer = func_08B64CC0(game);
     } else {
         self->fC = flagged ? 1u : 0u;
         self->f10 = 0u;
         self->f14 = 0u;
-        self->f18 = pointer;
+        self->buffer = pointer;
     }
     gt_libc_memset(game, address_of(self->f1D), 0u, 0x100u);
     self->f1C = 0u;

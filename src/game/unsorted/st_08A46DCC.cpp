@@ -42,8 +42,8 @@ GT_FUNCTION(0x08A4CFECu, print_aligned_line, Void, (Game &game, Ptr<Object_08A4C
         self->f30 = 0.0f;
     }
     const u32 kind = u8_at(game, self + 0x58u) & 3u;
-    const float span = self->f50 - self->f48;
-    self->f34 = held;
+    const float span = self->high_y - self->base_y;
+    self->max_width = held;
     if (kind == 1u) self->f28 = (span - held) * 0.5f;
     else if (kind == 2u) self->f28 = span - held;
     if ((choose & 0xFFu) == 0u) print_text_with_optional_value(game, self, first, second, third & 0xFFu, 0u);

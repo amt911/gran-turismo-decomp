@@ -170,7 +170,7 @@ GT_FUNCTION(0x08841774u, mReplayInfo_holder_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0884177Cu, func_0884177C, Word, (Game &game, Ptr<Object_0881B068> self)) {
-    return self->f0[1u].f0;
+    return self->interface_objects[1u].begin;
 }
 
 GT_FUNCTION(0x08841784u, mReplayInfo_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -240,12 +240,12 @@ GT_FUNCTION(0x088418F4u, mReplayInfo_holder_from_2, Word, (Game &game, Ptr<u32> 
 // runs with self->+0x14 and both words are cleared; SlotObject_destroy(self); tail jump to free_memory(self, 0x1C, 4).
 GT_FUNCTION(0x08841A60u, mReplayInfo_destroy_and_free, Void, (Game &game, Ptr<mReplayInfo> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CBD9A8;
-    const u32 object = self->f14.f4;
+    self->method_table = methods_08CBD9A8;
+    const u32 object = self->handle.f4;
     if (object != 0u) {
-        call_virtual(game, object, 0u, {object, self->f14.f0});
-        self->f14.f4 = 0u;
-        self->f14.f0 = 0u;
+        call_virtual(game, object, 0u, {object, self->handle.f0});
+        self->handle.f4 = 0u;
+        self->handle.f0 = 0u;
     }
     SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     frame.close();
@@ -547,11 +547,11 @@ GT_FUNCTION(0x08843230u, mReplayInfo_construct, Void, (Game &game, Ptr<mReplayIn
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CBD9A8;
+    self->method_table = methods_08CBD9A8;
     const Ptr<Object_0888EC10> member = static_cast<u32>(operator_new(game, 0x8u));
     create_object_and_get_singleton(game, member);
-    self->f14.f0 = member;
-    const Ptr<Object_08843230_handle> handle = address_of(self->f14);
+    self->handle.f0 = member;
+    const Ptr<Object_08843230_handle> handle = address_of(self->handle);
     const Ptr<s8> guard = table_08D75180;
     const Ptr<u32> object = table_08D75188;
     const u32 flag = static_cast<u32>(*guard);

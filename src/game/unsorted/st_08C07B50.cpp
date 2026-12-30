@@ -77,7 +77,7 @@ GT_FUNCTION(0x08C08C6Cu, Class_08CCF7D8_get_bound_color, Word, (Game &game, Ptr<
     const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->f0 + second_plain) : second_plain;
     const Ptr<Object_08C08C6C_selected> selected = call_pointer(game, second_function, {second_target, answer}).v0;
     copy_vec4_over_default_2(game, address_of(local_10), selected);
-    local_10.f10 = selected->f10;
+    local_10.color = selected->f10;
     make_color_object(game, address_of(local_0), &local_10);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08C08C6Cu, Class_08CCF7D8_get_bound_color, Word, (Game &game, Ptr<
 // Returns the source buffer.
 GT_FUNCTION(0x08C0CA90u, erase_record_2, Word, (Game &game, Ptr<Object_08BE5A78> container, Ptr<Object_08C0CA90_1> source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_089F7908> end = pointer_cast<Object_089F7908>(container->f4);
+    const Ptr<Object_089F7908> end = pointer_cast<Object_089F7908>(container->end);
     const s32 count = signed_of(end - (source + 0x40u)) >> 6;
     if (source + 0x40u != end && count > 0) {
         Ptr<Object_08C0CA90_from> from = source + 0x40u;
@@ -107,8 +107,8 @@ GT_FUNCTION(0x08C0CA90u, erase_record_2, Word, (Game &game, Ptr<Object_08BE5A78>
             to += 0x40u;
         }
     }
-    const Ptr<Object_089F7908> last = container->f4 - 0x40u;
-    container->f4 = pointer_cast<Object_08BECEAC_2>(last);
+    const Ptr<Object_089F7908> last = container->end - 0x40u;
+    container->end = pointer_cast<Object_08BECEAC_2>(last);
     call_virtual(game, last, 0u, {last});
     return source;
 }
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08C13080u, Class_08CD0158_call_color_getter_chain, Word, (Game &ga
     const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->f0 + second_plain) : second_plain;
     const Ptr<Object_08C13080_selected> selected = call_pointer(game, second_function, {second_target, answer}).v0;
     copy_vec4_over_default_2(game, address_of(local_10), selected);
-    local_10.f10 = selected->f10;
+    local_10.color = selected->f10;
     make_color_object(game, address_of(local_0), &local_10);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -173,11 +173,11 @@ GT_FUNCTION(0x08C13080u, Class_08CD0158_call_color_getter_chain, Word, (Game &ga
 GT_FUNCTION(0x08C15DB8u, mMenuGameObjectManager_destroy_and_free, Void, (Game &game, Ptr<mMenuGameObjectManager> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD04B0;
-        self->f14 = 0u;
+        self->method_table = methods_08CD04B0;
+        self->embedded_object_pointer = 0u;
         func_08B28BE0(game);
         func_08B28BE0(game);
-        Class_08CD0698_destroy(game, address_of(self->f18));
+        Class_08CD0698_destroy(game, address_of(self->embedded_object));
         func_08A2A4B0(game, pointer_cast<mGameObjectManager>(self));
     }
     free_memory(game, self);

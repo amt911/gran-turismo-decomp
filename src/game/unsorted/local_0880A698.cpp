@@ -204,7 +204,7 @@ GT_FUNCTION(0x08AE074Cu, func_08AE074C, Word, (Game &game, u32 index, u32, u32, 
     }
     const float scaled = hot::psp_mul(value, g_08CB60B4);
     const u32 count = static_cast<u32>(trunc_w_s(scaled));
-    return set_sound_parameter(game, address_of(object->f3C[0u].f0), 0xAu, count);
+    return set_sound_parameter(game, address_of(object->sound_parameters[0u].f0), 0xAu, count);
 }
 
 } // namespace gt::game

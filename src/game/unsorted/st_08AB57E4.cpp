@@ -82,13 +82,13 @@ GT_FUNCTION(0x08AB85F0u, Tokenizer_start, Void, (Game &game, Ptr<Object_08AB85F0
     GT_FRAME(0x20u);
     String_construct_characters(game, pointer_cast<Object_08B93CD8>(self), text, frame.at(0u));
     u32 head = self->f0;
-    self->f8 = 0u;
+    self->count = 0u;
     const s32 count = s32_at(game, head - 4u);
     if (count >= 0) {
         make_string_unshareable(game, pointer_cast<Object_08BAFF30>(self));
         head = self->f0;
     }
-    self->f4 = head;
+    self->head = head;
     skip_blank_characters(game, pointer_cast<Object_08AB836C>(self));
 }
 

@@ -33,7 +33,7 @@ GT_FUNCTION(0x08ADDCD4u, get_available_entry, Word, (Game &game, s32 index, u32 
     constexpr Ptr<Object_08ADDCD4_table> table = pointer_cast<Object_08ADDCD4_table>(&g_08D40674);
     if (index >= 0 && signed_of(table->f28 - 1u) >= index) {
         const Ptr<Object_08ADDF88> entry = table->f24 + static_cast<u32>(index) * 0x100u;
-        if ((entry->fC & 1u) != 0u && (entry->f8A[0u].f1 & 2u) == 0u && entry->fE9 <= 0) {
+        if ((entry->flags & 1u) != 0u && (entry->node_flags[0u].f1 & 2u) == 0u && entry->stage <= 0) {
             return entry;
         }
     }
@@ -51,16 +51,16 @@ GT_FUNCTION(0x08AE006Cu, set_clamped_xy, Word, (Game &game, u32 owner, s32 x, s3
     if (object == 0u) return 0x1000u;
     const u32 clamped_x = static_cast<u32>(x < -0x1000 ? -0x1000 : (x < 0x1000 ? x : 0x1000));
     const u32 clamped_y = static_cast<u32>(y < -0x1000 ? -0x1000 : (y < 0x1000 ? y : 0x1000));
-    s32 current = s16(object->f24);
+    s32 current = s16(object->x);
     bool changed = current != signed_of(clamped_x);
     if (!changed) {
-        current = s16(object->f26);
+        current = s16(object->y);
         changed = current != signed_of(clamped_y);
     }
     const u32 result = static_cast<u32>(current);
     if (changed) {
-        object->f24 = clamped_x;
-        object->f26 = clamped_y;
+        object->x = clamped_x;
+        object->y = clamped_y;
         return store_scaled_sine_values(game, object, 1u);
     }
     return result;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08AE2FE8u, release_active_record, Void, (Game &game, u32 self, u32
 // used to pick word(+0x74 + counter*4) into +0x48 or decrement the counter. Returns 1 or 0 in v0.
 GT_FUNCTION(0x08AE3708u, advance_control_change_slot, Word, (Game &game, Ptr<Object_08AE3678> self)) {
     GT_FRAME(0x10u);
-    const u32 counter = self->f6C;
+    const u32 counter = self->loop_count;
     if (signed_of(counter) < 0) {
         if ((g_08CDFB3C->f0 & 1u) != 0u) {
             log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x275u, text_08C91508);
@@ -107,10 +107,10 @@ GT_FUNCTION(0x08AE3708u, advance_control_change_slot, Word, (Game &game, Ptr<Obj
         return 1u;
     }
     if (self->f5A != 0) {
-        self->f6C = counter - 1u;
+        self->loop_count = counter - 1u;
         return 1u;
     }
-    const Ptr<Object_08AE3708_current_entry> entry = self->f10;
+    const Ptr<Object_08AE3708_current_entry> entry = self->current_entry;
     const Ptr<Object_08AE3708_slots> slots = entry->f10;
     const s32 index = slots->fEA;
     bool slot = true;
@@ -122,11 +122,11 @@ GT_FUNCTION(0x08AE3708u, advance_control_change_slot, Word, (Game &game, Ptr<Obj
         if (slot) {
             const float share = psp_mul(slots->fF0, g_08CB6124);
             const u32 amount = static_cast<u32>(gt::trunc_word(share));
-            const u32 total = self->f4C;
-            const Ptr<Object_08AE3708_current_entry> current_entry = self->f10;  // read again after the call
-            self->f4C = total - amount;
+            const u32 total = self->clock;
+            const Ptr<Object_08AE3708_current_entry> current_entry = self->current_entry;  // read again after the call
+            self->clock = total - amount;
             current_entry->fC |= 0x100u;
-            cursor = self->f6C;
+            cursor = self->loop_count;
         }
     }
     if (!slot) {
@@ -141,9 +141,9 @@ GT_FUNCTION(0x08AE3708u, advance_control_change_slot, Word, (Game &game, Ptr<Obj
         take = tag > 0;
     }
     if (take) {
-        self->f48 = self->f74[cursor];
+        self->current_position = self->f74[cursor];
     } else {
-        self->f6C = cursor - 1u;
+        self->loop_count = cursor - 1u;
     }
     return 1u;
 }
@@ -155,16 +155,16 @@ GT_FUNCTION(0x08AE3708u, advance_control_change_slot, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08AE417Cu, jump_to_position, Word, (Game &game, Ptr<Object_08AE3678> object, u32 code, u32 value)) {
     GT_FRAME(0x10u);
     if (code == 0xFFFFFFFFu) {
-        object->f55 = 1u;
+        object->stop_flag = 1u;
         return 1u;
     }
     if (code == 0xFFFFFFFEu) {
-        object->f48 = value;
-        object->f4C = 0u;
+        object->current_position = value;
+        object->clock = 0u;
         return 1u;
     }
-    if (signed_of(code) >= 0 && signed_of(code) <= signed_of(object->f44 - 1u)) {
-        object->f48 = object->f40 + code;
+    if (signed_of(code) >= 0 && signed_of(code) <= signed_of(object->length - 1u)) {
+        object->current_position = object->start_position + code;
         return 0u;
     }
     if ((g_08CDFB3C->f0 & 1u) != 0u) {

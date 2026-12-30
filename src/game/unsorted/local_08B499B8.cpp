@@ -101,12 +101,12 @@ GT_FUNCTION(0x08C21118u, Class_08CD3260_push_new_void_object, Void, (Game &game,
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08A61584_1, local_8, 8u);
-    u32 text = object->f14;
+    u32 text = object->text;
     if (text == 0u) text = text_08CB02B4;
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), text, frame.at(1u));
-    assign_new_void_object(game, &local_8.f0, address_of(local_4), object->f18);
+    assign_new_void_object(game, &local_8.holder, address_of(local_4), object->tag);
     func_08A61584(game, object, &local_8);
-    gt_core_holder_destroy(game, &local_8.f0);
+    gt_core_holder_destroy(game, &local_8.holder);
     release_string(game, local_4, frame.at(0u), kStringEmpty);
 }
 
@@ -115,10 +115,10 @@ GT_FUNCTION(0x08C21118u, Class_08CD3260_push_new_void_object, Void, (Game &game,
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty strings (the `beq` lands on the next step).
 GT_FUNCTION(0x08C2273Cu, Class_08CD36C0_destroy_and_free, Void, (Game &game, Ptr<Object_08C1F654> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CD36C0;
+    self->method_table = methods_08CD36C0;
     release_string(game, self->f1C, frame.at(1u), methods_08CD36C0);
-    release_string(game, self->f18, frame.at(0u), self->f18);
-    self->f0 = methods_08CD3680;
+    release_string(game, self->string_data, frame.at(0u), self->string_data);
+    self->method_table = methods_08CD3680;
     free_memory(game, self);
 }
 

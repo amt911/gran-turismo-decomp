@@ -33,7 +33,7 @@ GT_FUNCTION(0x08BD32F8u, append_weighted_entries, Void, (Game &game, Ptr<Object_
         if (accepted == 0u) continue;
         put16(game, frame.at(0u), code);
         const Ptr<Object_08BD2F04> found = create_halfword_holder(game, field_4, frame.at(0u));
-        const Ptr<Object_08885790_position> entry = table->f30 + code * 48u + 4u;
+        const Ptr<Object_08885790_position> entry = table->entries + code * 48u + 4u;
         const float value = evaluate_plane_at_point(game, field_10, entry);
         append_weighted_value(game, word(game, frame.at(0x10u)), found, value);
     }
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08BD344Cu, collect_weighted_codes, Void, (Game &game, Ptr<Object_0
         if (accepted == 0u) continue;
         put16(game, frame.at(0u), code);
         const Ptr<Object_08BD2F04> found = create_halfword_holder(game, field_4, frame.at(0u));
-        const Ptr<Object_08885790_position> entry = table->f30 + code * 48u + 4u;
+        const Ptr<Object_08885790_position> entry = table->entries + code * 48u + 4u;
         const float value = evaluate_plane_at_point(game, field_10, entry);
         append_value_weight_pair(game, word(game, frame.at(0x10u)), found, value);
     }

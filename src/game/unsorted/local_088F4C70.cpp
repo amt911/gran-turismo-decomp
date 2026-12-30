@@ -96,7 +96,7 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
     const u32 count = entries->f30;
     if (static_cast<s32>(count) > 0) {
         const float reach = std::fabs(hot::psp_mul(duration, kDurationScale));
-        const Ptr<Object_08B1ED60> random_state = address_of(self->fC);
+        const Ptr<Object_08B1ED60> random_state = address_of(self->random_state);
         for (u32 index = 0; index != count;) {
             const Ptr<Vector4> item = entries->f34 + (index << 4);
             if (static_cast<s32>(bits(item->w)) >= 3) {
@@ -118,7 +118,7 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
                 continue;
             }
             // Only the entries with a negative side get a command; the write offset must leave 0x13 words of room.
-            const Ptr<Object_088F4C70_buffer> buffer = self->f8;
+            const Ptr<Object_088F4C70_buffer> buffer = self->buffer;
             const u32 offset = buffer->f404;
             if (static_cast<u32>(offset + 0x13u) >= 0x101u) {
                 ++index;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
             put8(game, params + 0x40u, 1u);
             put_half(game, params + 0x44u, trunc_unsigned(hot::psp_mul(sample, kSampleScale)) + 0x708u);
             put_half(game, params + 0x46u, trunc_unsigned(reach));
-            const Ptr<Object_088F4C70_buffer> buffer_after = self->f8;
+            const Ptr<Object_088F4C70_buffer> buffer_after = self->buffer;
             const u32 used = buffer_after->f404;
             const u32 next = buffer_after + (used << 2);
             buffer_after->f404 = used + u16_at(game, next + 4u);
@@ -183,7 +183,7 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
     if (position == 0u) {
         return;
     }
-    const Ptr<Object_088F4C70_buffer> buffer = self->f8;
+    const Ptr<Object_088F4C70_buffer> buffer = self->buffer;
     const u32 offset = buffer->f404;
     if (static_cast<u32>(offset + 0x13u) >= 0x101u) {
         return;
@@ -246,7 +246,7 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
     scale_vector3(game, at(kVector), hot::psp_mul(std::sqrt(car_length_squared), kHalf));
 
     const float base_y = loadf(kVector + 4u);
-    const u32 word = step_random_state(game, address_of(self->fC));
+    const u32 word = step_random_state(game, address_of(self->random_state));
     const float sample = convert_bits_to_unit_float(game, word);
     const float advance = base_y + hot::psp_mul(sample, kAdvancePerSample);
     put_float(game, at(kVector + 4u), advance);
@@ -298,12 +298,12 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
     put8(game, params + 0x41u, capped_units + 0x1Eu);
 
     put8(game, params + 0x42u, 0x80u);
-    const u32 last_word = step_random_state(game, address_of(self->fC));
+    const u32 last_word = step_random_state(game, address_of(self->random_state));
     const float last_sample = convert_bits_to_unit_float(game, last_word);
     put_half(game, params + 0x44u, trunc_unsigned(hot::psp_mul(last_sample, kSampleScale)) + 0x7D0u);
     put_half(game, params + 0x46u, trunc_unsigned(std::fabs(hot::psp_mul(duration, kDurationScale))) + squared_term);
 
-    const Ptr<Object_088F4C70_buffer> buffer_after = self->f8;
+    const Ptr<Object_088F4C70_buffer> buffer_after = self->buffer;
     const u32 used = buffer_after->f404;
     const u32 next = buffer_after + (used << 2);
     buffer_after->f404 = used + u16_at(game, next + 4u);

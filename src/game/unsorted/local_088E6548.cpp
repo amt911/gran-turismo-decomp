@@ -30,7 +30,7 @@ GT_FUNCTION(0x088E6548u, mark_present_slots, Word, (Game &game, Ptr<Object_088DE
             if (answered != 0u) holder->f0->f4AC[index] = 1u;
         }
         const Ptr<Object_088EB410> object = holder->f0;
-        object->f52B = 1u;
+        object->has_present_slots = 1u;
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, holder->f0 + 0xECu));
 }

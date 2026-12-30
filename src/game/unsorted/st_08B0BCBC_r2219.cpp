@@ -58,9 +58,9 @@ GT_FUNCTION(0x08B0BCBCu, unpack_archive_to_directory, Word, (Game &game, Ptr<Obj
     Class_08CD7B80_construct(game, archive);
     u32 result = 0u;
     if (load_table_from_file(game, object, source, archive) != 0u) {
-        const Ptr<Object_08B0B1F8> header = object->f4;
-        const u32 count = __builtin_bswap32(header->f0[3u]);
-        const u32 first_offset = __builtin_bswap32(header->f0[6u]);
+        const Ptr<Object_08B0B1F8> header = object->table;
+        const u32 count = __builtin_bswap32(header->header[3u]);
+        const u32 first_offset = __builtin_bswap32(header->header[6u]);
         result = 1u;
         put(game, frame.at(0x4DCu), count);
         put(game, frame.at(0x4D8u), first_offset);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08B0BCBCu, unpack_archive_to_directory, Word, (Game &game, Ptr<Obj
                 close_and_release_file(game, writer);
 
                 const u32 name_field = word(game, frame.at(0x4D0u)) * 16u + 0x20u;
-                const Ptr<Object_08B0BCBC_name> name = __builtin_bswap32(word(game, object->f4 + name_field));
+                const Ptr<Object_08B0BCBC_name> name = __builtin_bswap32(word(game, object->table + name_field));
                 if (name->f0 != '.' || name->f1 != '.') {
                     const Ptr<u8> prefix_now = word(game, frame.at(0x4E0u));
                     put(game, path, address_of(name_buffer));
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B0BCBCu, unpack_archive_to_directory, Word, (Game &game, Ptr<Obj
                     put(game, path + 8u, 0u);
                     name_buffer = 0u;
                     copy_normalized_path(game, path, prefix_now);
-                    append_path_components(game, path, __builtin_bswap32(word(game, object->f4 + name_field)));
+                    append_path_components(game, path, __builtin_bswap32(word(game, object->table + name_field)));
                     if (!complete) {
                         put(game, frame.at(0x4D4u), 0u);
                     } else {

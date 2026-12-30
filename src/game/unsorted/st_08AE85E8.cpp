@@ -42,21 +42,21 @@ GT_FUNCTION(0x08AE86F8u, advance_fade_nodes, Void, (Game &game, Ptr<Object_08AE8
         return;
     }
     do {
-        const float sum = node->f1C + amount;
-        const Ptr<Object_08AE6DCC> parent = node->f4;
+        const float sum = node->current_value + amount;
+        const Ptr<Object_08AE6DCC> parent = node->next;
         const Ptr<Object_08AE6DCC> next = signed_of(parent->f8) < 0 ? nullptr : parent;
-        const float limit = node->f20;
+        const float limit = node->limit;
         if (limit < sum) {
-            node->f1C = sum;
+            node->current_value = sum;
             release_fade_node(game, node);
         } else {
-            node->f1C = sum;
-            const float start = static_cast<float>(node->f18);
-            const float end = static_cast<float>(node->f16);
-            const float factor = node->f24;
+            node->current_value = sum;
+            const float start = static_cast<float>(node->start);
+            const float end = static_cast<float>(node->end);
+            const float factor = node->factor;
             const float point = start + psp_mul(psp_mul(end - start, sum), factor);
             const Ptr<s16> field = node->f10;
-            const u32 half = static_cast<u32>(node->f14);
+            const u32 half = static_cast<u32>(node->key);
             const u32 rounded = static_cast<u32>(gt::trunc_word(point));
             set_table_value(game, field, half, rounded);
         }
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AE8EACu, update_voices_and_collect_flags, Word, (Game &game, Ptr
         const s32 first = object->f38;
         if (first >= 0 && object->f28 != 0u) {
             const u32 answer_2 = get_record_value_difference(game, static_cast<u32>(first));
-            const Ptr<Object_08AE8EAC_link> link = object->f10;
+            const Ptr<Object_08AE8EAC_link> link = object->link;
             const Ptr<Object_08AE8EAC_owner> owner = link->f10;
             const u32 context = owner->f8;
             const u32 value54 = object->f54;

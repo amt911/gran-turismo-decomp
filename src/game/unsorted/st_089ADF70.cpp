@@ -73,11 +73,11 @@ GT_FUNCTION(0x089ADF70u, MRenderContext_getMousePosition, Word, (Game &game, u32
     ArrayObject_make(game, &entries, 2u);
 
     const u32 first_slot = word(game, entries + 0x14u);
-    adhoc_new_float_object(game, address_of(first_box), float_of(first_float.f0));
+    adhoc_new_float_object(game, address_of(first_box), float_of(first_float.x));
     if (first_slot != address_of(first_box)) gt_core_holder_reset(game, first_slot, first_box);
     gt_core_holder_destroy(game, &first_box);
 
-    const float second_value = float_of(second_float.f0);
+    const float second_value = float_of(second_float.y);
     const u32 second_slot = word(game, entries + 0x14u) + 4u;
     adhoc_new_float_object(game, address_of(second_box), second_value);
     if (second_slot != address_of(second_box)) gt_core_holder_reset(game, second_slot, second_box);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x089AEBE4u, MRenderContext_existGpbBinary, Void, (Game &game, u32 d
     if (destination != address_of(number)) gt_core_holder_reset(game, destination, boxed);
     gt_core_holder_destroy(game, &number);
 
-    const u32 data = text.f0;
+    const u32 data = text.string_rep;
     release_string_067(game.rt, game.ctx, data, frame.at(0u));
     gt_core_holder_destroy(game, &owner_holder);
 }
@@ -149,7 +149,7 @@ GT_FUNCTION(0x089AFC78u, close_page, Void, (Game &game, Ptr<Object_08809BB0_1> s
     gt_libc_page_heap_heap_lock(game, data_08CF4A04);
     gt_core_object_retain(game, object);
     object->f138 |= 0x200u;
-    process_crossing_events(game, self, self + 0x30u, address_of(self->f18));
+    process_crossing_events(game, self, self + 0x30u, address_of(self->navigation_state));
     put(game, record, methods_08CCFD88);
     put(game, frame.at(0x24u), 0u);
     put(game, end_node, 0u);
@@ -158,16 +158,16 @@ GT_FUNCTION(0x089AFC78u, close_page, Void, (Game &game, Ptr<Object_08809BB0_1> s
     put(game, frame.at(0x20u), end_node);
     key_slot = mNodeEvent_the_class(game);  // a0 is not set for this call
     Ptr<Object_08B5F174> node = find_event_tree_lower_bound(game, tree, address_of(key_slot));
-    if (node == end_node || key_slot < node->f10.f0) {
+    if (node == end_node || key_slot < node->entry.f0) {
         entry[0] = key_slot;
         entry[1] = 0u;
         node = hint_insert_first_tree_family(game, tree, node, address_of(entry[0]));
     }
     const Ptr<Object_08BF8BFC> block = static_cast<u32>(operator_new(game, 0xCu));
-    block->f0 = methods_08CCEA88;
-    block->f4 = 0x08BF8A7Cu;
-    block->f8 = 0u;
-    node->f10.f4 = block;
+    block->method_table = methods_08CCEA88;
+    block->offset = 0x08BF8A7Cu;
+    block->tagged = 0u;
+    node->entry.f4 = block;
     put(game, record, methods_08CCEA78);
     put(game, frame.at(0x28u), object);
     func_089A931C(game, self, record);

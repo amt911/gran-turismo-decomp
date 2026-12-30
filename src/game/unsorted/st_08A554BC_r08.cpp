@@ -44,13 +44,13 @@ GT_FUNCTION(0x08A554BCu, stString_set_value, Word, (Game &game, Ptr<stString> bu
             if (node == 0u) gt_core_null_object_check(game);
             data = node->fC;
         }
-        const u32 length = buffer->f38;
+        const u32 length = buffer->value_size;
         if (length == 0u) return length;
         const u32 item = item_holder->f0;
         if (item == 0u) return length;
         position = length - 1u;
         const u32 at = call_virtual(game, item, 0xD8u, {item}).v0;
-        if (at < buffer->f38) {
+        if (at < buffer->value_size) {
             const u32 again = item_holder->f0;
             if (again == 0u) gt_core_null_object_check(game);
             position = call_virtual(game, again, 0xD8u, {again}).v0;
@@ -59,9 +59,9 @@ GT_FUNCTION(0x08A554BCu, stString_set_value, Word, (Game &game, Ptr<stString> bu
         if (source == 0u) gt_core_null_object_check(game);
         const Ptr<u8> bytes = call_virtual(game, source, 0xDCu, {source, 0u}).v0;
         gt_libc_memcpy(game, data, bytes, position);
-        rest = buffer->f38 - position;
+        rest = buffer->value_size - position;
     }
-    return gt_libc_memset(game, address_of(data->f0[position]), 0u, rest);
+    return gt_libc_memset(game, address_of(data->buffer[position]), 0u, rest);
 }
 
 // Picks the destination at a1+0x1C (or the +0xC of a1+0x18 when null) and, when *a2 is an object, calls its virtual +0x40 with
@@ -141,18 +141,18 @@ GT_FUNCTION(0x08ACF010u, begin_next_frame, Void, (Game &game, Ptr<Object_08ACEFD
         table->fC = step;
         render::set_list_memory(game, first, second);
         render::begin_list(game);
-        u32 entry = base + self->fB8.f28.f18 * 0xD4u;
+        u32 entry = base + self->lock.channel.owner_thread * 0xD4u;
         if (base->f426 != 0u) entry += 0x1A8u;
         func_08AFA9F8(game, entry);
-        func_08AFAA10(game, address_of(base->f0[4u]));
+        func_08AFAA10(game, address_of(base->pictures[4u]));
         const u32 object = func_08AFAA04(game);
         call_virtual(game, object, 0x18u, {object});
         u32 index = 0u;
-        if (signed_of(self->f18) < 2) {
+        if (signed_of(self->vblank_count) < 2) {
             const float scale = float_of(0x358637BDu);
             const float limit = float_of(0x3C8CA11Cu);
             const float scaled = psp_mul(static_cast<float>(s32_at(game, self + 0xF0u)), scale);
-            if (!(limit <= scaled)) index = self->fB8.f28.f18;
+            if (!(limit <= scaled)) index = self->lock.channel.owner_thread;
         }
         render::set_dither(game, data_08CDFA88 + (index << 6));
     }

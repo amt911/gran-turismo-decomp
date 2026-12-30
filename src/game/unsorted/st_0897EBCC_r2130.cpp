@@ -43,7 +43,7 @@ GT_FUNCTION(0x08990A1Cu, read_stream_lines, Word, (Game &game, Ptr<mTextBoxFace>
             static_cast<s32>(exchange_and_add(game, holder - 4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, holder - 0xCu);
     };
-    const Ptr<Object_08A39BE0> stream = reader->f12C;
+    const Ptr<Object_08A39BE0> stream = reader->stream_holder;
     if (stream == 0u) {
         return 0u;
     }
@@ -53,23 +53,23 @@ GT_FUNCTION(0x08990A1Cu, read_stream_lines, Word, (Game &game, Ptr<mTextBoxFace>
         return 0u;
     }
     u32 lines = 0u;
-    const u32 index = reader->f224.f0;
-    const u32 limit = reader->f220.f0;
+    const u32 index = reader->end_index.ring_index;
+    const u32 limit = reader->begin_index.ring_index;
     put8(game, buffer + length, 0u);
-    slot_index.f0 = 0xFFFFFFFFu;
+    slot_index.ring_index = 0xFFFFFFFFu;
     if (index != limit) {
-        slot_index.f0 = index;
+        slot_index.ring_index = index;
         advance_ring_index(game, reader, &slot_index, 0x80u, 0xFFFFFFFFu);
     } else {
         first_holder = &g_08D74FDC;
         String_assign(game, reader + 0x228u + index * 4u, &first_holder);
         release_holder(first_holder, frame.at(3u));
-        const u32 current = reader->f224.f0;
-        reader->f428[current] = 1u;
-        slot_index.f0 = current;
-        advance_ring_index(game, reader, address_of(reader->f224), 0x80u, 1u);
-        if (reader->f224.f0 == reader->f220.f0)
-            advance_ring_index(game, reader, address_of(reader->f220), 0x80u, 1u);
+        const u32 current = reader->end_index.ring_index;
+        reader->line_counts[current] = 1u;
+        slot_index.ring_index = current;
+        advance_ring_index(game, reader, address_of(reader->end_index), 0x80u, 1u);
+        if (reader->end_index.ring_index == reader->begin_index.ring_index)
+            advance_ring_index(game, reader, address_of(reader->begin_index), 0x80u, 1u);
         lines = 1u;
     }
     if (static_cast<s32>(stream_length) > 0) {
@@ -80,21 +80,21 @@ GT_FUNCTION(0x08990A1Cu, read_stream_lines, Word, (Game &game, Ptr<mTextBoxFace>
             u32 end = position;
             s32 letter = s8_at(game, buffer + end);
             while (letter != '\n' && signed_of(end) < signed_of(stream_length)) letter = s8_at(game, buffer + ++end);
-            const Ptr<u32> slot = reader + 0x228u + slot_index.f0 * 4u;
+            const Ptr<u32> slot = reader + 0x228u + slot_index.ring_index * 4u;
             if (letter == '\n') {
                 put8(game, buffer + end, 0u);
                 String_from_text(game, string_holder, buffer + start, frame.at(5u));
                 append_byte_string_in_place(game, pointer_cast<Object_08B89054>(slot), string_holder);
                 release_holder(word(game, string_holder), frame.at(2u));
                 line_holder = &g_08D74FDC;
-                String_assign(game, reader + 0x228u + reader->f224.f0 * 4u, &line_holder);
+                String_assign(game, reader + 0x228u + reader->end_index.ring_index * 4u, &line_holder);
                 release_holder(line_holder, frame.at(1u));
-                const u32 current = reader->f224.f0;
-                reader->f428[current] = 1u;
-                slot_index.f0 = current;
-                advance_ring_index(game, reader, address_of(reader->f224), 0x80u, 1u);
-                if (reader->f224.f0 == reader->f220.f0)
-                    advance_ring_index(game, reader, address_of(reader->f220), 0x80u, 1u);
+                const u32 current = reader->end_index.ring_index;
+                reader->line_counts[current] = 1u;
+                slot_index.ring_index = current;
+                advance_ring_index(game, reader, address_of(reader->end_index), 0x80u, 1u);
+                if (reader->end_index.ring_index == reader->begin_index.ring_index)
+                    advance_ring_index(game, reader, address_of(reader->begin_index), 0x80u, 1u);
                 lines += 1u;
             } else {
                 String_from_text(game, final_holder, buffer + start, frame.at(4u));

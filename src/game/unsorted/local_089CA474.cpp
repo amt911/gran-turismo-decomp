@@ -170,33 +170,33 @@ GT_FUNCTION(0x08A24E54u, refresh_stream_name_strings, Void, (Game &game, Ptr<Obj
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(Object_08AC0880_2, local_1C, 0x1Cu);
     GT_LOCAL(Object_08AC0880_2, local_2C, 0x2Cu);
-    if (self->f58 == 0u) {
+    if (self->holder == 0u) {
         return;
     }
     delete_held_objects(game, self);
-    const Ptr<Object_08ABBB60> stream = self->f58;
+    const Ptr<Object_08ABBB60> stream = self->holder;
     const u32 empty = &g_08D74FD0;
     local_14 = empty + 0xCu;
     local_10 = empty + 0xCu;
     GT_LOCAL(u32, text, 0x18u);
     const u32 name = get_object_value_or_default(game, stream);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(5u));
-    concatenate_strings(game, address_of(local_C), address_of(self->f64), &text);
+    concatenate_strings(game, address_of(local_C), address_of(self->string), &text);
     String_assign(game, &local_10, &local_C);
     release_cell(game, local_C, frame.at(4u));
     concatenate_strings(game, address_of(local_8), self + 0x68u, &text);
     String_assign(game, &local_14, &local_8);
     release_cell(game, local_8, frame.at(3u));
     // The two two-base temporaries over self + 0x10 and self + 0x34 (0x08AB930C / 0x08AB91D8 per base pair).
-    local_2C.f0 = 0x08AB930Cu;
-    local_2C.f4 = self + 0x10u;
-    local_2C.f8 = 0x08AB91D8u;
-    local_2C.fC = self + 0x10u;
+    local_2C.lower_first = 0x08AB930Cu;
+    local_2C.lower_second = self + 0x10u;
+    local_2C.upper_first = 0x08AB91D8u;
+    local_2C.upper_second = self + 0x10u;
     forward_with_zeroed_record(game, local_10, &local_2C);
-    local_1C.f0 = 0x08AB930Cu;
-    local_1C.f4 = self + 0x34u;
-    local_1C.f8 = 0x08AB91D8u;
-    local_1C.fC = self + 0x34u;
+    local_1C.lower_first = 0x08AB930Cu;
+    local_1C.lower_second = self + 0x34u;
+    local_1C.upper_first = 0x08AB91D8u;
+    local_1C.upper_second = self + 0x34u;
     forward_with_zeroed_record(game, local_14, &local_1C);
     run_two_steps(game);
     release_cell(game, text, frame.at(2u));

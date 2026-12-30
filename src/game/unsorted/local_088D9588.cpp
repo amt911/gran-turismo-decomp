@@ -196,11 +196,11 @@ GT_FUNCTION(0x08C178B0u, sort_heap_entries, Void, (Game &game, Ptr<Object_08A158
         }
         copy_two.tail = copy_one.tail;
         // element copy first -> last
-        put(game, last_word - 0x28u, first->f0);
-        put(game, last_word - 0x24u, first->f4);
+        put(game, last_word - 0x28u, first->owner);
+        put(game, last_word - 0x24u, first->first_key);
         if (element + 8u != first + 8u) copy_words(game, element + 8u, first + 8u, 4u);
         if (element + 0x18u != first + 0x18u) copy_words(game, element + 0x18u, first + 0x18u, 4u);
-        Ptr<Object_08C178B0_last_word>(last_word)->f0 = first->f28;
+        Ptr<Object_08C178B0_last_word>(last_word)->f0 = first->signed_key;
         // the saved last element at sp+8, the key copy at sp+0x34
         const u32 count = (static_cast<u32>(static_cast<s32>(span_less_one) >> 2)) * 0xBA2E8BA3u;
         put(game, saved_b + 0u, last_first);

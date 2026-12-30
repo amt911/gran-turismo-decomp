@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B51508u, detect_text_encoding, Word, (Game &game, Ptr<Object_08B
 // Calls 0x08B52148 with the word at object+0xC20 and 0x3E; returns its result.
 GT_FUNCTION(0x08B51754u, skip_to_tag_end, Word, (Game &game, Ptr<Object_08B51508> object)) {
     GT_FRAME(0x10u);
-    return skip_until_character(game, object->fC20, 0x3Eu);
+    return skip_until_character(game, object->node, 0x3Eu);
 }
 
 // Tail call to 0x08B51898(1, 0xFFFF).
@@ -86,29 +86,29 @@ GT_FUNCTION(0x08B518E8u, func_08B518E8, Word, (Game &game)) {
 // 0x08B518F4; codes 0 (no token), 2 (no token after '<'), 3, 4, 5 as noted.
 GT_FUNCTION(0x08B51D60u, parse_markup_document, Word, (Game &game, Ptr<Object_08B51508> state)) {
     GT_FRAME(0x20u);
-    if (state->f14 != 1u) {
+    if (state->mode != 1u) {
         return 1u;
     }
     u32 fresh = 1u;
     u32 position = 0u;
     s32 depth = 0;
     for (;;) {
-        const Ptr<Object_08B51D60_token> token = read_next_or_mark_end(game, state->fC20);
+        const Ptr<Object_08B51D60_token> token = read_next_or_mark_end(game, state->node);
         if (token == 0u) {
             return 0u;
         }
-        const Ptr<Object_08B51EE8> text = state->fC20;
-        const u32 last = text->f20 - 1u;
+        const Ptr<Object_08B51EE8> text = state->node;
+        const u32 last = text->cursor - 1u;
         s32 kind = 0;
         if (token->fC != 0u) kind = token->f4;
         if (fresh != 0u) position = last;
         fresh = 0u;
         if (kind != 0x3C) continue;
         if (depth > 0 && position != last) {
-            const u32 callback = state->fC;
-            if (callback != 0u) call_pointer(game, callback, {state->f10, position, last - position});
+            const u32 callback = state->third_callback;
+            if (callback != 0u) call_pointer(game, callback, {state->context, position, last - position});
         }
-        const Ptr<Object_08B51D60_next> next = read_next_or_mark_end(game, state->fC20);
+        const Ptr<Object_08B51D60_next> next = read_next_or_mark_end(game, state->node);
         if (next == 0u) {
             return 2u;
         }

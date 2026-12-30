@@ -25,9 +25,9 @@ GT_FUNCTION(0x088DE3F0u, remove_running_entry, Word, (Game &game, Ptr<Object_088
     u32 ran = 0u;
     if (acquire_lock_and_set_object(game, object, 0u, 0u) != 0u) {
         const Ptr<Object_088E7E94> entry = address_of(object->fC0->f0[index]);
-        if (entry->f4 == 1u) {
-            const u32 flag = entry->f1C != 0u ? 1u : 0u;
-            const Ptr<Object_088A3710> extra = entry->fC;
+        if (entry->entry_type == 1u) {
+            const u32 flag = entry->is_player != 0u ? 1u : 0u;
+            const Ptr<Object_088A3710> extra = entry->linked_object;
             const u32 kept = get_selected_slot_object(game, word(game, object + 0x14Cu), index);
             if (func_088DA0BC(game, object) != 0u) {
                 const Ptr<Object_08891080_2> handler = word(game, object + 0x148u);
@@ -46,18 +46,18 @@ GT_FUNCTION(0x088DE3F0u, remove_running_entry, Word, (Game &game, Ptr<Object_088
             const Ptr<Object_08865F04_2> third_handler = word(game, object + 0x14Cu);
             call_virtual(game, third_handler, 0xCu, {third_handler, index});
             reset_to_mode_nine(game, entry);
-            const u32 callback = object->fC8.f28.f2C.f0;
+            const u32 callback = object->fC8.channel.node.f0;
             if (callback != 0u) {
-                const Ptr<Object_08862C90> argument_value = object->fC8.f28.f2C.f8.f4;
-                put(game, frame.at(0x0u), entry->f0);
+                const Ptr<Object_08862C90> argument_value = object->fC8.channel.node.f8.f4;
+                put(game, frame.at(0x0u), entry->slot_id);
                 put(game, frame.at(0x8u), argument_value);
-                put(game, frame.at(0x4u), entry->f1C);
-                put(game, frame.at(0xCu), entry->fC);
+                put(game, frame.at(0x4u), entry->is_player);
+                put(game, frame.at(0xCu), entry->linked_object);
                 call_pointer(game, callback, {index, frame.at(0u), argument_value});
             }
             release_slot_entry(game, object, index);
-            const Ptr<Object_088DE24C_2> gate = object->f5E8.f28.f2C.f4;
-            if (gate != 0u && entry->f1C == 0u) forward_inactive_slot_to_session(game, gate, index);
+            const Ptr<Object_088DE24C_2> gate = object->f5E8.channel.node.f4;
+            if (gate != 0u && entry->is_player == 0u) forward_inactive_slot_to_session(game, gate, index);
             set_owner(game, entry, 0u);
             enter_state_three(game, entry);
             move_entry_to_place(game, word(game, object + 0x130u), index, 0u, 0xFFFFFFFFu);
@@ -107,18 +107,18 @@ GT_FUNCTION(0x088DFB68u, set_up_race_from_parameter, Word, (Game &game, Ptr<Obje
         if (ensure_pending_object_ready(game, self) == 0u) {
             return 0u;
         }
-        if (set_up_world_from_parameter(game, self->f5E8.f28.f2C.f4, inner, key) == 0u) {
+        if (set_up_world_from_parameter(game, self->f5E8.channel.node.f4, inner, key) == 0u) {
             const Ptr<Object_08891080_2> handler = word(game, self + 0x148u);
-            const Ptr<Object_088DE24C_2> named = self->f5E8.f28.f2C.f4;
+            const Ptr<Object_088DE24C_2> named = self->f5E8.channel.node.f4;
             const u32 answer = call_virtual(game, handler, 0x70u, {handler}).v0;
             func_088E49D0(game, named, answer);
-            self->f5E8.f28.f2C.f4 = 0u;
+            self->f5E8.channel.node.f4 = 0u;
             return 0u;
         }
     }
     const Ptr<Object_08891080_2> handler = word(game, self + 0x148u);
     if (handler != 0u) {
-        const u32 named = self->f5E8.f28.f2C.f4 != 0u ? 1u : 0u;
+        const u32 named = self->f5E8.channel.node.f4 != 0u ? 1u : 0u;
         if (named != 0u) {
             if (key == 0u) {
                 key = 0xFFFFFFFFu;
@@ -127,12 +127,12 @@ GT_FUNCTION(0x088DFB68u, set_up_race_from_parameter, Word, (Game &game, Ptr<Obje
                 if (signed_of(key) <= 0) key = 0xFFFFFFFFu;
             }
             const u32 answer = call_virtual(game, handler, 0x10u, {handler}).v0;
-            forward_to_both_objects(game, self->f5E8.f28.f2C.f4, answer, key);
+            forward_to_both_objects(game, self->f5E8.channel.node.f4, answer, key);
         }
         const Ptr<Object_08891080_2> again = word(game, self + 0x148u);
         call_virtual(game, again, 0xCu, {again, named});
         const Ptr<Object_08891080_2> last = word(game, self + 0x148u);
-        const Ptr<Object_088DE24C_2> current = self->f5E8.f28.f2C.f4;
+        const Ptr<Object_088DE24C_2> current = self->f5E8.channel.node.f4;
         call_virtual(game, last, 0x80u, {last, current != 0u ? 1u : 0u});
     }
     self->f5B5 = ok == 0u ? 1u : 0u;
@@ -141,18 +141,18 @@ GT_FUNCTION(0x088DFB68u, set_up_race_from_parameter, Word, (Game &game, Ptr<Obje
     const u32 layout = RaceParameter_course_layout_no(game, inner);
     func_088FD974(game, layout);
     if (RaceParameter_race_type(game, inner) == 2u) {
-        const Ptr<Object_088CEA34> object = self->f5E8.f28.f1C;
-        self->f5E8.f28.f18 = pointer_cast<Object_08B34748_answer>(object);
+        const Ptr<Object_088CEA34> object = self->f5E8.channel.id;
+        self->f5E8.channel.owner_thread = pointer_cast<Object_08B34748_answer>(object);
         bind_context_pointers(game, object, self, inner, word(game, self + 0x134u), word(game, self + 0x14u));
-        func_088CEF38(game, pointer_cast<Object_088CEA34>(self->f5E8.f28.f18), 0u);
+        func_088CEF38(game, pointer_cast<Object_088CEA34>(self->f5E8.channel.owner_thread), 0u);
         const u32 value = RaceParameter_endless(game, inner);
-        func_088CEF58(game, pointer_cast<Object_088CEA34>(self->f5E8.f28.f18), value);
+        func_088CEF58(game, pointer_cast<Object_088CEA34>(self->f5E8.channel.owner_thread), value);
     }
     if (RaceParameter_race_type(game, inner) == 4u) {
-        const Ptr<Object_088E7790> object = pointer_cast<Object_088E7790>(self->f5E8.f28.f24);
-        self->f5E8.f28.f20 = pointer_cast<Object_08B34748_answer>(object);
+        const Ptr<Object_088E7790> object = pointer_cast<Object_088E7790>(self->f5E8.channel.handover_count);
+        self->f5E8.channel.depth = pointer_cast<Object_08B34748_answer>(object);
         func_088E7790(game, object, self, inner, word(game, self + 0x134u), word(game, self + 0x14u));
-        func_088E77A4(game, pointer_cast<Object_088E7790>(self->f5E8.f28.f20), 0u);
+        func_088E77A4(game, pointer_cast<Object_088E7790>(self->f5E8.channel.depth), 0u);
     }
     return wait_for_peers_and_send_course(game, self, flag, 1u);
 }

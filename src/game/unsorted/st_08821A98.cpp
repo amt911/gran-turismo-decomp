@@ -127,7 +127,7 @@ GT_FUNCTION(0x0885CCDCu, load_ghost_replay, Word, (Game &game, Ptr<Object_0885CC
         return 0u;
     }
     const Ptr<Object_0885D480> record = owner->f0->f0 + number * 0x188u;
-    const u32 pending = record->f1C;
+    const u32 pending = record->pending;
     if (pending != 0xFFFFFFFFu) {
         withdraw_entry_and_copy_car(game, owner->f4, pending, 0u);
         u32 tries = 0u;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x0885CCDCu, load_ghost_replay, Word, (Game &game, Ptr<Object_0885CC
     u32 tries = 0u;
     u32 current;
     for (;;) {
-        current = record->f1C;
+        current = record->pending;
         if (current != 0xFFFFFFFFu && func_0885E4C4(game, owner->f4, current) != 3u) break;
         sleep_microseconds(game, 0x2710u);
         if (tries == 0x3E9u) {

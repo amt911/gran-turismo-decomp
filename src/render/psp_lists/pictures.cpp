@@ -52,15 +52,15 @@ GT_FUNCTION(0x08B52870u, PspLists_make_picture, Word, (Game &game, Ptr<Object_08
     const u32 unit = format == 3u ? 4u : 2u;
     const u32 stride = (width + 0x3Fu) & ~0x3Fu;
     const u32 block = PspLists_take_video_memory(game, unit * stride * height);
-    picture->f0 = block;
+    picture->block = block;
     if (block == 0u) return 0u;
-    picture->f1C = height;
-    picture->f4 = format;
-    picture->f18 = width;
-    picture->f8 = width;
-    picture->fC = height;
-    picture->f10 = 0u;
-    picture->f14 = 0u;
+    picture->bottom = height;
+    picture->format = format;
+    picture->right = width;
+    picture->width = width;
+    picture->height = height;
+    picture->x = 0u;
+    picture->y = 0u;
     return 1u;
 }
 
@@ -77,19 +77,19 @@ GT_FUNCTION(0x08B52910u, PspLists_free_picture, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08B5293Cu, PspLists_set_picture_area, Void, (Game &game, Ptr<Object_08B5284C> picture, u32 x, u32 y, u32 width, u32 height)) {
     const u32 right = x + width;
     const u32 bottom = y + height;
-    picture->f1C = bottom;
-    picture->f18 = right;
-    picture->f10 = x;
-    picture->f14 = y;
+    picture->bottom = bottom;
+    picture->right = right;
+    picture->x = x;
+    picture->y = y;
 }
 
 GT_FUNCTION(0x08B52958u, set_viewport_and_scissor, Void, (Game &game, Ptr<Object_08B5284C> self)) {
     // Rebuilds the rectangle at +0x10 (left, top, right, bottom) as origin and size for 0x08B58A54, then draws it
     // with 0x08B58978.
-    const u32 left = self->f10;
-    const u32 top = self->f14;
-    const u32 width = self->f18 - left;
-    const u32 height = self->f1C - top;
+    const u32 left = self->x;
+    const u32 top = self->y;
+    const u32 width = self->right - left;
+    const u32 height = self->bottom - top;
     {
         GT_FRAME(0x20u);
         PspLists_set_viewport(game, left, top, width, height);
@@ -101,10 +101,10 @@ GT_FUNCTION(0x08B529C8u, PspLists_draw_into_picture, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08B5284C> self = picture;
-        const u32 a1 = self->f4;
-        const u32 a2 = self->f8;
-        const u32 a3 = self->fC;
-        set_draw_picture(game, self->f0, a1, a2, a3);
+        const u32 a1 = self->format;
+        const u32 a2 = self->width;
+        const u32 a3 = self->height;
+        set_draw_picture(game, self->block, a1, a2, a3);
         set_viewport_and_scissor(game, self);
         return 1u;
     }
@@ -114,10 +114,10 @@ GT_FUNCTION(0x08B52A08u, PspLists_use_picture_as_depth, Word, (Game &game, Ptr<O
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08B5284C> self = picture;
-        const u32 a1 = self->f4;
-        const u32 a2 = self->f8;
-        const u32 a3 = self->fC;
-        set_depth_buffer(game, self->f0, a1, a2, a3);
+        const u32 a1 = self->format;
+        const u32 a2 = self->width;
+        const u32 a3 = self->height;
+        set_depth_buffer(game, self->block, a1, a2, a3);
         set_viewport_and_scissor(game, self);
         return 1u;
     }
@@ -155,10 +155,10 @@ GT_FUNCTION(0x08B52B00u, func_08B52B00, Void, (Game &)) {
 
 // Byte address of a pixel: base + bytes-per-pixel (2 for format 3, else 4) * (x + y * stride rounded up to 64).
 GT_FUNCTION(0x08B52B08u, PspLists_picture_pixel, Word, (Game &game, Ptr<Object_08B5284C> picture, u32 x, u32 y)) {
-    const u32 stride = (picture->f8 + 0x3Fu) & ~0x3Fu;
-    const u32 format = picture->f4;
+    const u32 stride = (picture->width + 0x3Fu) & ~0x3Fu;
+    const u32 format = picture->format;
     const u32 pixel = x + stride * y;
-    const u32 base = picture->f0;
+    const u32 base = picture->block;
     const u32 bytes = (format ^ 0x3u) != 0u ? 0x2u : 0x4u;
     return base + bytes * pixel;
 }
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08B52B70u, PspLists_make_textured_picture, Word, (Game &game, Ptr<
     const u32 scale = format == 3u ? 4u : 2u;
     const u32 bytes = scale * rounded_size;
     const u32 texture_format = format != 0xBu ? format : 0u;
-    set_image_from_byte_count(game, pointer_cast<Object_08B52308>(library), picture->f0, texture_format, 0u, width, height, 0u, bytes);
+    set_image_from_byte_count(game, pointer_cast<Object_08B52308>(library), picture->block, texture_format, 0u, width, height, 0u, bytes);
     for (u32 setting = 3u; setting <= 6u; ++setting) PspLists_set_texture_option_of(game, library, setting, 1u);
     return 1u;
 }

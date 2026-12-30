@@ -62,7 +62,7 @@ using namespace st_08BC3114;
 GT_FUNCTION(0x08BC3114u, Class_08CC43E8_clone, Word, (Game &game, Ptr<Object_08BBE1A4> original)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE1A4> object = static_cast<u32>(operator_new(game, 0x4B0u));
-    object->f0 = methods_08CC43E8;
+    object->method_table = methods_08CC43E8;
     copy_blocks_881(game, object + 4u, original + 4u, 0x4A0u);
     const u32 third = original->f4AC;
     const u32 first = original->f4A4;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08BC3114u, Class_08CC43E8_clone, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08BC3250u, Class_08CC4590_clone, Word, (Game &game, Ptr<Object_08BBE498> original)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE498> object = static_cast<u32>(operator_new(game, 0x2Cu));
-    object->f0 = pointer_cast<Object_08BC3E48_table>(methods_08CC4590);
+    object->method_table = pointer_cast<Object_08BC3E48_table>(methods_08CC4590);
     copy_blocks_881(game, object + 4u, original + 4u, 0x20u);
     const u32 second = original->f28;
     const u32 first = original->f24;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08BC3250u, Class_08CC4590_clone, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08BC3328u, Class_08CC5190_clone, Word, (Game &game, Ptr<Object_08BBD9D4> original)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBD9D4> object = static_cast<u32>(operator_new(game, 0x10u));
-    object->f0 = methods_08CC5190;
+    object->method_table = methods_08CC5190;
     const u32 field_8 = original->f8;
     const u32 field_C = original->fC;
     object->f8 = field_8;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08BC3328u, Class_08CC5190_clone, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08BC336Cu, Class_08CC5148_clone, Word, (Game &game, Ptr<Object_08BBE0DC> original)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE0DC> object = static_cast<u32>(operator_new(game, 0x10u));
-    object->f0 = methods_08CC5148;
+    object->method_table = methods_08CC5148;
     const u32 field_8 = original->f8;
     const u32 field_C = original->fC;
     object->f8 = field_8;
@@ -116,13 +116,13 @@ GT_FUNCTION(0x08BC7744u, make_shared_pointer, Void, (Game &game, Ptr<Object_08BC
     GT_FRAME(0x20u);
     const Ptr<Object_08BC1DFC> object = static_cast<u32>(operator_new(game, 0xCu));
     object->f4 = value;
-    object->f0 = pointer_cast<Object_08BBD540_table>(methods_08CC5270);
-    object->f8 = source->f0;
+    object->method_table = pointer_cast<Object_08BBD540_table>(methods_08CC5270);
+    object->string_data = source->f0;
     out->f0 = object;
     const Ptr<Object_08BBD540> block = static_cast<u32>(operator_new(game, 0x10u));
     block->f4 = 1u;
-    block->fC = object;
-    block->f0 = methods_08CC52A0;
+    block->child = object;
+    block->method_table = methods_08CC52A0;
     block->f8 = 1u;
     out->f4 = block;
     ignore_variadic_arguments(game, out + 4u, object, object, 1u);
@@ -158,8 +158,8 @@ GT_FUNCTION(0x08BD2DDCu, func_08BD2DDC, Word, (Game &game, Ptr<Object_08909B30_1
 
 // Calls 0x08BD3008 with the word at +4 of a0, a1 unchanged and the halfword at +8 of a0.
 GT_FUNCTION(0x08BD307Cu, func_08BD307C, Void, (Game &game, Ptr<Object_08BD2F04> pair, u32 a1)) {
-    const u32 kind = pair->f8;
-    forward_pair_to_table(game, pair->f4, a1, kind);
+    const u32 kind = pair->kind;
+    forward_pair_to_table(game, pair->owner, a1, kind);
 }
 
 // Runs 0x08BD5B3C, then 0x08BD5B54(a0, &array[i]) for the a2 words of the array named by the pointer at a1, if it is not null.

@@ -23,7 +23,7 @@ void set_unit_axes_r18(Game &game, u32 matrix) {
 GT_FUNCTION(0x08924690u, Class_08CC6000_build_camera_matrix, Void, (Game &game, Ptr<Object_08920468> state, Ptr<Object_08924690_1> out)) {
     GT_FRAME(0x70u);
     const u32 matrix = frame.at(0u);
-    const u32 animated = state->f35;
+    const u32 animated = state->animated;
     if (animated == 0u) {
         update_from_input(game, state);
     } else {
@@ -33,16 +33,16 @@ GT_FUNCTION(0x08924690u, Class_08CC6000_build_camera_matrix, Void, (Game &game, 
         for (const u32 offset : {0x10u, 0x20u, 0x4u, 0x24u, 0x8u, 0x18u}) put(game, out + offset, 0u);
         const float pi = float_of(0x40490FDBu);
         const float two_pi = float_of(0x40C90FDBu);
-        const float angle = state->f10 + float_of(0x3BA3D70Au);
-        state->f10 = angle;
+        const float angle = state->pitch + float_of(0x3BA3D70Au);
+        state->pitch = angle;
         if (pi < angle) {
-            state->f10 = angle - two_pi;
+            state->pitch = angle - two_pi;
         } else if (angle < -pi) {
-            state->f10 = angle + two_pi;
+            state->pitch = angle + two_pi;
         }
-        state->fC = float_of(0xBECAD962u);
-        state->f20 = 0.5f;
-        state->f2C = float_of(0x40733333u);
+        state->yaw = float_of(0xBECAD962u);
+        state->translation_y = 0.5f;
+        state->speed = float_of(0x40733333u);
         state->f30 = 58.0f;
     }
     put_float(game, matrix + 0x34u, float_of(0x3F19999Au));
@@ -50,12 +50,12 @@ GT_FUNCTION(0x08924690u, Class_08CC6000_build_camera_matrix, Void, (Game &game, 
     put(game, matrix + 0x30u, 0u);
     put(game, matrix + 0x38u, 0u);
     func_08B4E9D4(game, out, matrix);
-    rotate_about_y(game, out, state->f10);
-    rotate_about_x(game, out, state->fC);
-    rotate_about_z(game, out, state->f14);
-    put(game, matrix + 0x30u, bits(state->f1C));
-    put(game, matrix + 0x34u, bits(state->f20));
-    put(game, matrix + 0x38u, bits(state->f2C));
+    rotate_about_y(game, out, state->pitch);
+    rotate_about_x(game, out, state->yaw);
+    rotate_about_z(game, out, state->drift);
+    put(game, matrix + 0x30u, bits(state->translation_x));
+    put(game, matrix + 0x34u, bits(state->translation_y));
+    put(game, matrix + 0x38u, bits(state->speed));
     set_unit_axes_r18(game, matrix);
     func_08B4E9D4(game, out, matrix);
     out->f70 = bits(state->f30);

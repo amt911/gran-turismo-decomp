@@ -33,10 +33,10 @@ u32 call_with_v0(Game &game, u32 target, u32 value, std::initializer_list<u32> a
 GT_FUNCTION(0x088A48C8u, Class_08CC29A8_destroy_and_free, Void, (Game &game, Ptr<Object_088A3654> self)) {
     GT_FRAME(0x30u);
     const Ptr<Object_088A7C14> field = self + 0x318u;
-    self->f0[0u] = methods_08CC29A8;
+    self->method_table[0u] = methods_08CC29A8;
     Class_08CC29A8_reset_and_detach_car(game, self);
-    field->f0 = methods_08CC2C30;
-    field->f4[0u].f0 = methods_08CC2C4C;
+    field->method_table = methods_08CC2C30;
+    field->bodies[0u].f0 = methods_08CC2C4C;
     release_loaded_model(game, pointer_cast<Object_088A8420>(field));
     func_08BAE078(game, word(game, self + 0x338u), word(game, self + 0x33Cu));
     const u32 first = word(game, self + 0x338u);
@@ -44,17 +44,17 @@ GT_FUNCTION(0x088A48C8u, Class_08CC29A8_destroy_and_free, Void, (Game &game, Ptr
     func_08BAC238(game, word(game, self + 0x32Cu), word(game, self + 0x330u));
     const u32 second = word(game, self + 0x32Cu);
     if (second != 0u) gt_libc_free(game, second);
-    field->f4[0u].f0 = methods_08CC2A98;
-    field->f0 = methods_08CC2AB0;
-    const Ptr<Object_088A48C8_owned> owned = bits(self->f20.f190.f0.fB8[3u]);
+    field->bodies[0u].f0 = methods_08CC2A98;
+    field->method_table = methods_08CC2AB0;
+    const Ptr<Object_088A48C8_owned> owned = bits(self->sub_object.f190.f0.fB8[3u]);
     if (owned != 0u) {
         const u32 target = owned->f0->f0;
-        call_pointer(game, target, {owned, bits(self->f20.f190.f0.fB8[2u])});
-        self->f20.f190.f0.fB8[3u] = 0.0f;
-        self->f20.f190.f0.fB8[2u] = 0.0f;
+        call_pointer(game, target, {owned, bits(self->sub_object.f190.f0.fB8[2u])});
+        self->sub_object.f190.f0.fB8[3u] = 0.0f;
+        self->sub_object.f190.f0.fB8[2u] = 0.0f;
     }
-    self->f20.f0 = pointer_cast<Object_08899D84_0>(methods_08CC2CB8);
-    self->f20.f4 = methods_08CC2DDC;
+    self->sub_object.method_table = pointer_cast<Object_08899D84_0>(methods_08CC2CB8);
+    self->sub_object.secondary_method_table = methods_08CC2DDC;
     for (u32 index = 0u; index != 4u; index += 1u) {
         const Ptr<Object_088A48C8_object> object = self + 0x158u - index * 0xCu;
         call_with_v0(game, object->f0->f0, object, {object});
@@ -63,11 +63,11 @@ GT_FUNCTION(0x088A48C8u, Class_08CC29A8_destroy_and_free, Void, (Game &game, Ptr
         const Ptr<Object_088A48C8_object_v2> object = self + 0x118u - index * 0x1Cu;
         call_with_v0(game, object->f0->f0, object, {object});
     }
-    self->f20.f0 = pointer_cast<Object_08899D84_0>(methods_08CBF428);
-    self->f20.f4 = methods_08CC16A0;
-    self->f10 = methods_08CC2AD8;  // the delay slot of the next call
-    release_info_and_object(game, address_of(self->f8));
-    self->f0[0u] = methods_08CC2AE8;
+    self->sub_object.method_table = pointer_cast<Object_08899D84_0>(methods_08CBF428);
+    self->sub_object.secondary_method_table = methods_08CC16A0;
+    self->secondary_method_table = methods_08CC2AD8;  // the delay slot of the next call
+    release_info_and_object(game, address_of(self->car_parameter));
+    self->method_table[0u] = methods_08CC2AE8;
     operator_delete(game, self);
 }
 

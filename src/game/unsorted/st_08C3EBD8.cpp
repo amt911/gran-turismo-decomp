@@ -85,18 +85,18 @@ using namespace st_08C3EBD8;
 // doubling the storage when it is full.
 GT_FUNCTION(0x08C3EBD8u, insert_eight_byte_element, Word, (Game &game, Ptr<Object_08AF10C4> vector, Ptr<Object_08C3EB40_1> position, Ptr<Object_08C3EBD8_2> value)) {
     GT_FRAME(0x30u);
-    Ptr<Object_08C3EB40_1> end = pointer_cast<Object_08C3EB40_1>(vector->f4);
-    if (end != vector->f8) {
+    Ptr<Object_08C3EB40_1> end = pointer_cast<Object_08C3EB40_1>(vector->end);
+    if (end != vector->capacity) {
         if (end != 0u) {
             const u32 high = word(game, end - 4u);
             const u32 low = word(game, end - 8u);
             end->f4 = high;
             end->f0 = low;
-            end = pointer_cast<Object_08C3EB40_1>(vector->f4);
+            end = pointer_cast<Object_08C3EB40_1>(vector->end);
         }
         u32 to = end - 8u;
         u32 result = to - position;
-        vector->f4 = end + 8u;
+        vector->end = end + 8u;
         const s32 moves = signed_of(to - position) >> 3;
         const u32 first_word = value->f0;
         const u32 second_word = value->f4;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08C3EBD8u, insert_eight_byte_element, Word, (Game &game, Ptr<Objec
         position->f4 = second_word;
         return result;
     }
-    const Ptr<Object_08BD319C> begin = pointer_cast<Object_08BD319C>(vector->f0);
+    const Ptr<Object_08BD319C> begin = pointer_cast<Object_08BD319C>(vector->begin);
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 3);
     if (size == 0x1FFFFFFFu) throw_length_error(game, text_08CB4A90);
     u32 bytes = 8u;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08C3EBD8u, insert_eight_byte_element, Word, (Game &game, Ptr<Objec
     Ptr<Object_08BD319C> old_begin = begin;
     if (bytes != 0u) {
         block = static_cast<u32>(gt_libc_malloc(game, bytes));
-        old_begin = pointer_cast<Object_08BD319C>(vector->f0);
+        old_begin = pointer_cast<Object_08BD319C>(vector->begin);
     }
     const Ptr<Object_08C3EBD8_slot> slot = copy_eight_byte_elements(game, old_begin, position, block);
     if (slot != 0u) {
@@ -135,14 +135,14 @@ GT_FUNCTION(0x08C3EBD8u, insert_eight_byte_element, Word, (Game &game, Ptr<Objec
         slot->f4 = high;
         slot->f0 = low;
     }
-    const Ptr<Object_08C3EB40_1> new_end = copy_eight_byte_elements(game, pointer_cast<Object_08BD319C>(position), pointer_cast<Object_08C3EB40_1>(vector->f4),
+    const Ptr<Object_08C3EB40_1> new_end = copy_eight_byte_elements(game, pointer_cast<Object_08BD319C>(position), pointer_cast<Object_08C3EB40_1>(vector->end),
         address_of(slot->f8));
-    func_08BD319C(game, pointer_cast<Object_08BD319C>(vector->f0), vector->f4);
-    const Ptr<Object_08BD319C> stale = pointer_cast<Object_08BD319C>(vector->f0);
+    func_08BD319C(game, pointer_cast<Object_08BD319C>(vector->begin), vector->end);
+    const Ptr<Object_08BD319C> stale = pointer_cast<Object_08BD319C>(vector->begin);
     if (stale != 0u) gt_libc_free(game, stale);
-    vector->f8 = block + bytes;
-    vector->f4 = pointer_cast<Object_08C3E840_1>(new_end);
-    vector->f0 = pointer_cast<Object_08C3E8DC>(block);
+    vector->capacity = block + bytes;
+    vector->end = pointer_cast<Object_08C3E840_1>(new_end);
+    vector->begin = pointer_cast<Object_08C3E8DC>(block);
     return block + bytes;
 }
 

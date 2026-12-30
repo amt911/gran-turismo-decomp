@@ -121,12 +121,12 @@ GT_FUNCTION(0x08ADFA70u, stop_formatted_name_with_value, Void, (Game &game, u32 
 // The 64-bit result of a virtual method (slot 0x1C) of the object at +0xB0, plus the 64-bit value at +0x920.
 GT_FUNCTION(0x08B400F0u, Class_08CDA9A0_get_adjusted_time, DoubleWord, (Game &game, Ptr<Object_08B08450> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B46270> object = self->fB0;
-    const Ptr<Object_08B400F0_table> table = object->f0;
+    const Ptr<Object_08B46270> object = self->owner;
+    const Ptr<Object_08B400F0_table> table = object->method_table;
     high_word_before(game, table);
     const GuestResult result = call_pointer(game, table->f1C, {object});
-    const u32 add_low = self->f910[4u];
-    const u32 add_high = self->f910[5u];
+    const u32 add_low = self->timestamps[4u];
+    const u32 add_high = self->timestamps[5u];
     return pair(result.v0, result.v1) + pair(add_low, add_high);
 }
 

@@ -18,13 +18,13 @@ GT_FUNCTION(0x08AEF484u, set_channel_parameter, Void, (Game &game, Ptr<Object_08
     if (which >= 8u) {
         return;
     }
-    const u32 index = object->f1C;
+    const u32 index = object->handle;
     const u32 offset = index * 0x6Cu;
     auto entry = [&]() { return static_cast<u32>(g_08D41F80->f0) + offset; };
     switch (which) {
     case 0: {
         if (first->f18 == 2u) {
-            const u32 member = first->f24;
+            const u32 member = first->member;
             Ptr<Object_08AEF484_at_> at = entry();
             const u32 flags = at->f4;
             at->f14 = member;
@@ -33,8 +33,8 @@ GT_FUNCTION(0x08AEF484u, set_channel_parameter, Void, (Game &game, Ptr<Object_08
             at->f8 = 1u;
             at->f4 |= 2u;
         } else {
-            const Ptr<Object_08AEF484_holder> holder = first->f48;
-            const u32 member_offset = first->f2C;
+            const Ptr<Object_08AEF484_holder> holder = first->holder;
+            const u32 member_offset = first->member_offset;
             const u32 sum = holder->f8 + member_offset;
             Ptr<Object_08AEF484_at__v2> at = entry();
             at->f4 |= 4u;
@@ -52,9 +52,9 @@ GT_FUNCTION(0x08AEF484u, set_channel_parameter, Void, (Game &game, Ptr<Object_08
             at->f8 = 0u;
             at->f4 |= 2u;
         }
-        const u32 state = with_bit_field(object->f4 | 2u, 0u, 4u, 1u);
+        const u32 state = with_bit_field(object->flags | 2u, 0u, 4u, 1u);
         object->f5 = 1u;
-        object->f4 = state;
+        object->flags = state;
         return;
     }
     case 2: {
@@ -67,9 +67,9 @@ GT_FUNCTION(0x08AEF484u, set_channel_parameter, Void, (Game &game, Ptr<Object_08
         const Ptr<Object_08AEF484_at__v4> at = entry();
         at->f8 = 3u;
         at->f4 |= 2u;
-        const u32 state = with_bit_field(object->f4, 0u, 1u, 1u);
+        const u32 state = with_bit_field(object->flags, 0u, 1u, 1u);
         object->f5 = 1u;
-        object->f4 = state;
+        object->flags = state;
         return;
     }
     case 4:

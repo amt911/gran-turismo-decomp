@@ -84,12 +84,12 @@ GT_FUNCTION(0x08A12944u, get_fraction_in_microseconds, Word, (Game &game, Ptr<Ob
 
 // Forwards to 0x08ACCC80 with the member at object+0x240 and 0.
 GT_FUNCTION(0x08A12C28u, func_08A12C28, DoubleWord, (Game &game, Ptr<Object_08A12AE0> self)) {
-    return func_08ACCC80(game, address_of(self->f240));
+    return func_08ACCC80(game, address_of(self->stream_control));
 }
 
 // Forwards to 0x08ACCC8C with the member at object+0x240 and 0.
 GT_FUNCTION(0x08A12C34u, func_08A12C34, DoubleWord, (Game &game, Ptr<Object_08A12AE0> self)) {
-    return func_08ACCC8C(game, address_of(self->f240));
+    return func_08ACCC8C(game, address_of(self->stream_control));
 }
 
 // Forwards to 0x08A1425C with the constants (1, 0xFFFF).

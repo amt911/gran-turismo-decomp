@@ -26,10 +26,10 @@ GT_FUNCTION(0x08B7450Cu, update_unwind_context, Void, (Game &game, Ptr<Object_08
     const u32 copy = frame.at(8u);
     for (u32 offset = 0u; offset < 0x4E8u; offset += 4u) put(game, copy + offset, word(game, object + offset));
 
-    u32 source = object->f4D8.f0;
+    u32 source = object->frame_record.f0;
     bool use_table = true;
     if (word(game, copy + 0x74u) == 0u) {
-        source = object->f4CC;
+        source = object->source;
         if (g_08D72BD1 == 4u) {
             local_0 = source;
             put(game, copy + 0x74u, address_of(local_0));
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B7450Cu, update_unwind_context, Void, (Game &game, Ptr<Object_08
     bool announce = true;
     if (use_table) {
         const u32 kind = table->f9A8;
-        object->f0[29u].f0 = 0u;
+        object->outputs[29u].f0 = 0u;
         if (kind == 1u) {
             const u32 index = table->f9A0;
             if (signed_of(index) < 0x133) {
@@ -64,11 +64,11 @@ GT_FUNCTION(0x08B7450Cu, update_unwind_context, Void, (Game &game, Ptr<Object_08
         const Ptr<Object_08B73D9C> start = read_unsigned_varint_2(game, source, address_of(length_out));
         built = evaluate_bytecode(game, start, start + length_out, copy, 0u);
     }
-    object->f4CC = built;
+    object->source = built;
 
     for (u32 index = 0u; index < 0x133u; ++index) {
         const Ptr<Object_08B7450C_entry> entry = address_of(table->f0[index]);
-        const Ptr<Object_08B7450C_output> output = address_of(object->f0[index]);
+        const Ptr<Object_08B7450C_output> output = address_of(object->outputs[index]);
         const u32 tag = entry->f4;
         if (tag == 2u) {
             const Ptr<u8> slot = entry->f0;
@@ -89,10 +89,10 @@ GT_FUNCTION(0x08B75204u, update_unwind_return_address, Void, (Game &game, Ptr<Ob
     const s32 index = static_cast<s32>(state->f9BC);
     if (index < 0x133) {
         const u32 kind = u8_at(game, kKindTable + static_cast<u32>(index));
-        const Ptr<Object_08B75204_record> record = table->f0[index].f0;
+        const Ptr<Object_08B75204_record> record = table->outputs[index].f0;
         if (kind == 4u) {
             const u32 value = record->f0 & ~1u;
-            table->f4D0 = value;
+            table->index = value;
             record->f0 = value;
             return;
         }
@@ -154,16 +154,16 @@ GT_FUNCTION(0x08B76080u, compare_entry_keys, Word, (Game &game, u32, Ptr<Object_
 // Walks a chain of records and appends the ones that qualify to the list at *a1.
 GT_FUNCTION(0x08B76638u, collect_frame_records, Void, (Game &game, Ptr<Object_08B76150> self, Ptr<Object_08B76638_1> list_slot, Ptr<Object_08B7634C_1> record)) {
     GT_FRAME(0x40u);
-    u32 encoding = (self->f10 >> 3) & 0xFFu;
+    u32 encoding = (self->flags >> 3) & 0xFFu;
     u32 base = func_08B75EDC(game, encoding, self);
-    if (record->f0[0u] == 0u) {
+    if (record->offsets[0u] == 0u) {
         return;
     }
     u32 previous_owner = 0u;
     for (;;) {
-        const u32 offset = record->f0[1u];
+        const u32 offset = record->offsets[1u];
         if (offset != 0u) {
-            if ((self->f10 & 4u) != 0u) {
+            if ((self->flags & 4u) != 0u) {
                 const u32 owner = record + 4u - offset;
                 if (previous_owner != owner) {
                     encoding = get_augmentation_encoding(game, owner);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08B76638u, collect_frame_records, Void, (Game &game, Ptr<Object_08
             }
             bool take;
             if (encoding == 0u) {
-                take = record->f8[0u] != 0u;
+                take = record->entries[0u] != 0u;
             } else {
                 const u32 kind = encoding & 0xFFu;
                 GT_LOCAL(u32, decoded, 0u);
@@ -191,8 +191,8 @@ GT_FUNCTION(0x08B76638u, collect_frame_records, Void, (Game &game, Ptr<Object_08
                 }
             }
         }
-        const Ptr<Object_08B76638_next> next = record->f0[0u] + record;
-        const u32 more = next->f4.f0[0u];
+        const Ptr<Object_08B76638_next> next = record->offsets[0u] + record;
+        const u32 more = next->f4.offsets[0u];
         record = address_of(next->f4);
         if (more == 0u) {
             return;
@@ -253,8 +253,8 @@ GT_FUNCTION(0x08B7721Cu, find_frame_record, Word, (Game &game, u32 key, Ptr<Obje
     Ptr<Object_08B76150> node = g_08D72CF4;
     Ptr<Object_08B7634C_1> entry = 0u;
     if (node != 0u) {
-        while (key < node->f0) {
-            node = node->f14.f0;
+        while (key < node->key) {
+            node = node->link.f0;
             if (node == 0u) break;
         }
         if (node != 0u) entry = find_frame_record_in_object(game, node, key);
@@ -262,32 +262,32 @@ GT_FUNCTION(0x08B7721Cu, find_frame_record, Word, (Game &game, u32 key, Ptr<Obje
     while (entry == 0u) {
         const Ptr<Object_08B76150> candidate = g_08D72CF8;
         if (candidate == 0u) break;
-        const Ptr<Object_08B76150> next = candidate->f14.f0;
+        const Ptr<Object_08B76150> next = candidate->link.f0;
         g_08D72CF8 = next;  // before the call, as the original (the store is in its delay slot)
         entry = find_frame_record_in_object(game, candidate, key);
         node = candidate;
-        const u32 node_key = candidate->f0;
+        const u32 node_key = candidate->key;
         Ptr<Object_08B76150> root = g_08D72CF4;
         Ptr<Object_08B7721C_link> link = pointer_cast<Object_08B7721C_link>(&g_08D72CF4);
         if (root == 0u) {
-            candidate->f14.f0 = 0u;
-        } else if (root->f0 < node_key) {
-            candidate->f14.f0 = root;
+            candidate->link.f0 = 0u;
+        } else if (root->key < node_key) {
+            candidate->link.f0 = root;
             link = pointer_cast<Object_08B7721C_link>(&g_08D72CF4);
         } else {
-            link = address_of(root->f14);
+            link = address_of(root->link);
             for (;;) {
-                const Ptr<Object_08B76150> child = root->f14.f0;
+                const Ptr<Object_08B76150> child = root->link.f0;
                 if (child == 0u) {
-                    candidate->f14.f0 = 0u;
+                    candidate->link.f0 = 0u;
                     break;
                 }
-                if (child->f0 < node_key) {
-                    candidate->f14.f0 = child;
+                if (child->key < node_key) {
+                    candidate->link.f0 = child;
                     break;
                 }
                 root = child;
-                link = address_of(child->f14);
+                link = address_of(child->link);
             }
         }
         link->f0 = candidate;
@@ -299,10 +299,10 @@ GT_FUNCTION(0x08B7721Cu, find_frame_record, Word, (Game &game, u32 key, Ptr<Obje
     }
     output->f0 = node->f4;
     output->f4 = node->f8;
-    const u32 flags = node->f10;
+    const u32 flags = node->flags;
     u32 index = (flags >> 3) & 0xFFu;
     if ((flags & 4u) != 0u) {
-        index = get_augmentation_encoding(game, (entry + 4u) - entry->f0[1u]) & 0xFFu;
+        index = get_augmentation_encoding(game, (entry + 4u) - entry->offsets[1u]) & 0xFFu;
     }
     const u32 value = func_08B75EDC(game, index, node);
     read_encoded_value_3(game, index, value, entry + 8u, output + 8u);

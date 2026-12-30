@@ -102,29 +102,29 @@ void destroy_chain_08BD_void(Game &game, u32 self, bool trailing) {
 // releases the holders at 0x5C, 0x24, 0x1C, 0x14, 0x0C and 0x04, and ends in 0x08B64654(sub). v0 = that last result; a null
 // sub-object returns without touching v0.
 GT_FUNCTION(0x08BACB64u, Class_08CC23B8_destroy_sub_object, Void, (Game &game, Ptr<Object_08BACAE8> self)) {
-    const Ptr<Object_088737EC> sub = self->fC;
+    const Ptr<Object_088737EC> sub = self->sub_object;
     if (sub == 0u) return;
     GT_FRAME(0x20u);
-    const Ptr<Object_08AF8590> owner = sub->f60.f8[0u];
+    const Ptr<Object_08AF8590> owner = sub->second_node.f8[0u];
     if (owner != 0u) {
-        const Ptr<Object_0889A5BC_nested> holder = sub->f20;
+        const Ptr<Object_0889A5BC_nested> holder = sub->nested_owner;
         if (holder != 0u) {
             const Ptr<Object_0889A5BC_inner> other = holder->f8;
-            if (other != 0u && owner->f48 == other->f48) owner->f48 = 0u;
+            if (other != 0u && owner->group == other->f48) owner->group = 0u;
         }
     }
     for (const u32 offset : {0xB74u, 0xB68u, 0xB58u, 0xB4Cu, 0xB40u, 0xB30u, 0xB20u}) {
         put(game, sub + offset, methods_08CC1730);
         func_08AF20E8(game, sub + offset);
     }
-    sub->fB14.f0 = methods_08CC22B0;
-    func_08AF86DC(game, address_of(sub->fB14.f0));
-    sub->fB0C.f0 = methods_08CC2288;
-    func_08AF86DC(game, address_of(sub->fB0C.f0));
-    func_08BAC238(game, sub->f8E0.f0, sub->f8E0.f4);
-    const u32 table = sub->f8E0.f0;
+    sub->fB14.method_table = methods_08CC22B0;
+    func_08AF86DC(game, address_of(sub->fB14.method_table));
+    sub->fB0C.method_table = methods_08CC2288;
+    func_08AF86DC(game, address_of(sub->fB0C.method_table));
+    func_08BAC238(game, sub->list.f0, sub->list.f4);
+    const u32 table = sub->list.f0;
     if (table != 0u) gt_libc_free(game, table);
-    release_resources_2(game, address_of(sub->f60));
+    release_resources_2(game, address_of(sub->second_node));
     release_holder(game, word(game, sub + 0x5Cu));
     for (u32 block = sub + 0x48u;; block -= 0x10u) {
         release_resources_2(game, block);
@@ -133,9 +133,9 @@ GT_FUNCTION(0x08BACB64u, Class_08CC23B8_destroy_sub_object, Void, (Game &game, P
     release_resources_2(game, address_of(sub->f28));
     release_holder(game, sub->f24);
     release_holder(game, word(game, sub + 0x1Cu));
-    release_holder(game, sub->f14.f0);
-    release_holder(game, sub->fC.f0);
-    release_holder(game, sub->f4);
+    release_holder(game, sub->second_record.f0);
+    release_holder(game, sub->first_record.f0);
+    release_holder(game, sub->counted_node);
     operator_delete(game, sub);
 }
 

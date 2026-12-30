@@ -61,8 +61,8 @@ GT_FUNCTION(0x08AC6E78u, Class_08CD6740_get_stream_status, Void, (Game &game, Pt
     }
     const Ptr<Object_08ACD404_1> lock = stream + 8u;
     RecursiveLock_acquire(game, lock);
-    if (done != 0u) *done = stream->f569 ^ 1u;
-    if (seconds != 0u) *seconds = static_cast<float>(stream->f5A8) / 44100.0f;
+    if (done != 0u) *done = stream->done_flag ^ 1u;
+    if (seconds != 0u) *seconds = static_cast<float>(stream->sample_count) / 44100.0f;
     if (extra != 0u) extra->f0 = stream->f5B8;
     frame.close();
     RecursiveLock_release(game, lock);
@@ -71,28 +71,28 @@ GT_FUNCTION(0x08AC6E78u, Class_08CD6740_get_stream_status, Void, (Game &game, Pt
 // Initialises the object: sets up its sub-objects and counters and clears the 0x400-byte buffer at +0x34.
 GT_FUNCTION(0x08AC71B4u, reset_stream_playback_object, Void, (Game &game, Ptr<Object_08AC69F4> self)) {
     GT_FRAME(0x10u);
-    RecursiveLock_reset(game, address_of(self->f8));
+    RecursiveLock_reset(game, address_of(self->lock));
     Class_08CD7B80_construct(game, address_of(self->f438));
-    self->f438.f20.fF8.f4 = std::bit_cast<u32>(1.0f);
+    self->f438.archive_data.file_request.f4 = std::bit_cast<u32>(1.0f);
     put8(game, self + 0x565u, 0u);
     put8(game, self + 0x566u, 0u);
-    self->f438.f20.fF8.f0 = 0u;
+    self->f438.archive_data.file_request.method_table = 0u;
     put8(game, self + 0x567u, 0u);
     put(game, self + 0x558u, 0u);
     put(game, self + 0x55Cu, 0u);
     put(game, self + 0x560u, 0u);
-    self->f438.f20.fF8.f14 = 0u;
+    self->f438.archive_data.file_request.f14 = 0u;
     put8(game, self + 0x568u, 0u);
     put8(game, self + 0x569u, 0u);
-    self->f438.f20.fF8.f1C = 0u;
-    self->f438.f20.fF8.f20 = 0u;
-    self->f438.f20.fF8.f24 = 0u;
-    Class_08CD6790_construct(game, address_of(self->f438.f20.fF8.f28), self + 0x22680u, 2u);
+    self->f438.archive_data.file_request.f1C = 0u;
+    self->f438.archive_data.file_request.f20 = 0u;
+    self->f438.archive_data.file_request.f24 = 0u;
+    Class_08CD6790_construct(game, address_of(self->f438.archive_data.file_request.f28), self + 0x22680u, 2u);
     self->f59C = 0xFFFFFFFFu;
     self->f598 = 0xFFFFFFFFu;
     self->f594 = 0u;
     self->f5A0 = 0u;
-    self->f5A4 = 0u;
+    self->scaled_value = 0u;
     self->f5A8 = 0u;
     self->f5AC = 0u;
     self->f5B0 = 0u;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08AC71B4u, reset_stream_playback_object, Void, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08AC7428u, add_stream_data, Word, (Game &game, Ptr<Object_08AC6FE0> self, u32 value)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self);
-    const s32 answer = platform::atrac_add_stream_data(game, self->f2C, value);
+    const s32 answer = platform::atrac_add_stream_data(game, self->stream_handle, value);
     u32 result = 1u;
     if (answer < 0) {
         self->f28 = 1u;
@@ -121,12 +121,12 @@ GT_FUNCTION(0x08AC7428u, add_stream_data, Word, (Game &game, Ptr<Object_08AC6FE0
 // Under the lock at +8, clears byte +0x566 when the float at +0x560 is zero, then hands the pending
 // pointer at +0x56C to 0x08AC69C0 and clears +0x5A4.
 GT_FUNCTION(0x08AC77B0u, wait_for_pending_worker, Void, (Game &game, Ptr<Object_08AC766C> self)) {
-    const Ptr<Object_08ACD404_1> lock = address_of(self->f8);
+    const Ptr<Object_08ACD404_1> lock = address_of(self->mutex);
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, lock);
     if (float_at(game, self + 0x560u) == 0.0f) put8(game, self + 0x566u, 0u);
-    const u32 pending = self->f438.f20.fF8.f1C;
-    self->f438.f20.fF8.f1C = 0u;
+    const u32 pending = self->worker.archive_data.file_request.f1C;
+    self->worker.archive_data.file_request.f1C = 0u;
     RecursiveLock_release(game, lock);
     if (pending != 0u) wait_for_matching_entry_signal(game, pending);
     self->f5A4 = 0u;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08AC77B0u, wait_for_pending_worker, Void, (Game &game, Ptr<Object_
 
 // Under the lock at +8, sets byte +0x566 and builds the callback record {0x08AC8484, this} into 0x08AC79B0, storing the answer at +0x56C.
 GT_FUNCTION(0x08AC7F94u, dispatch_callback_to_worker, Void, (Game &game, Ptr<Object_08AC69F4> self)) {
-    const Ptr<Object_08ACD404_1> lock = address_of(self->f8);
+    const Ptr<Object_08ACD404_1> lock = address_of(self->lock);
     GT_FRAME(0x20u);
     RecursiveLock_acquire(game, lock);
     put8(game, self + 0x566u, 1u);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08AC7F94u, dispatch_callback_to_worker, Void, (Game &game, Ptr<Obj
     const u32 first = get_ranged_priority(game, 6u, 1u);
     const u32 second = func_08B2E134(game, first);
     const u32 result = dispatch_to_free_worker(game, frame.at(0u), second);
-    self->f438.f20.fF8.f1C = result;
+    self->f438.archive_data.file_request.f1C = result;
     RecursiveLock_release(game, lock);
 }
 
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08AC960Cu, Class_08CD6890_dispatch_request_by_flag, Void, (Game &g
     const Ptr<Object_08AD57F8> object = request->f4;
     const s32 flag = object->f35;
     if (flag == 0) {
-        const Ptr<Object_08AC960C_table> table = self->f0;
+        const Ptr<Object_08AC960C_table> table = self->method_table;
         call_address(game, table->f70, {self, request, word0, word1, word2, word3, word4, word5});
     } else {
         dispatch_by_counter_and_float(game, object, request, word0, word1, word2, word3, word4, word5);

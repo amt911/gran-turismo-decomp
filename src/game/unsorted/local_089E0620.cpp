@@ -25,21 +25,21 @@ GT_FUNCTION(0x089E0620u, mImageFace_update_pending_textures, Word, (Game &game, 
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     u32 result = 1u;
-    if (self->f224 == 1u) {
-        self->f224 = 0u;
+    if (self->texture_update_pending == 1u) {
+        self->texture_update_pending = 0u;
         gt_libc_page_heap_heap_lock(game, &g_08CF55FC);
         for (const u32 at : {0x210u, 0x218u, 0x220u}) replace_holder_deferring_release(game, loader, self + at, self + at - 4u);
         result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08CF55FC));
     }
-    const Ptr<Object_089E0620_current> texture = self->f210;
+    const Ptr<Object_089E0620_current> texture = self->texture;
     if (texture == 0u) return result;
     if (call_virtual(game, texture, 0x28u, {texture}).v0 == 0u) return 0u;
     if (self->f228 == 0u) return 0u;
-    Ptr<Object_089E0620_current> current = self->f210;
+    Ptr<Object_089E0620_current> current = self->texture;
     const Ptr<Object_089E0620_current> sized = current;
     if (current == 0u) {
         gt_core_null_object_check(game);
-        current = self->f210;
+        current = self->texture;
     }
     const float height = static_cast<float>(sized->f12);
     if (current == 0u) gt_core_null_object_check(game);

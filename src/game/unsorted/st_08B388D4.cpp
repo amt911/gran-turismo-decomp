@@ -97,10 +97,10 @@ GT_FUNCTION(0x08B3E1A8u, write_buffered_bytes, Word, (Game &game, Ptr<Object_08B
 
 // True when a0+4 and a0+0xC are both non-zero.
 GT_FUNCTION(0x08B3E6E8u, has_buffer_and_size, Word, (Game &game, Ptr<Object_08B3E65C> self)) {
-    if (self->f4 == 0u) {
+    if (self->buffer == 0u) {
         return 0u;
     }
-    return self->fC != 0u ? 1u : 0u;
+    return self->size != 0u ? 1u : 0u;
 }
 
 // Pointer to element a1 (of 0x18-byte stride) of the array at a0, or null when a1 >= 0x20.
@@ -132,21 +132,21 @@ GT_FUNCTION(0x08B3F710u, reset_record_and_slot_map, Word, (Game &game, Ptr<Objec
 // Clears the record at a0 in the asm's order, sets a0+0x24 = 4 and a0+0x2C = a1, then tail-calls 0x08B3EBFC(a0, a1,
 // a0+0x10, a0+0x20).
 GT_FUNCTION(0x08B3F75Cu, reset_record_and_slot_map_2, Void, (Game &game, Ptr<Object_08B3EBF4> object, u32 second)) {
-    object->f10.f0[0u] = 0u;
-    object->f20.f0[0u] = 0u;
-    object->f10.fC = 0u;
-    object->f20.f3 = 0u;
-    object->f10.f0[1u] = 0u;
-    object->f10.f8 = 0u;
-    object->f20.f0[1u] = 0u;
-    object->f20.f2 = 0u;
-    object->f24 = 4u;
-    object->f2C = second;
-    object->f0[0u].f0 = 0u;
+    object->seen.f0[0u] = 0u;
+    object->flags.f0[0u] = 0u;
+    object->seen.fC = 0u;
+    object->flags.f3 = 0u;
+    object->seen.f0[1u] = 0u;
+    object->seen.f8 = 0u;
+    object->flags.f0[1u] = 0u;
+    object->flags.f2 = 0u;
+    object->count = 4u;
+    object->pool = second;
+    object->slots[0u].f0 = 0u;
     object->f4 = 0u;
     object->f8 = 0u;
     object->fC = 0u;
-    object->f28 = 0u;
+    object->used_count = 0u;
     clear_slot_map(game, object);
 }
 

@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B165ACu, Class_08CD90B8_construct, Void, (Game &game, Ptr<Object
     GT_FRAME(0x20u);
     Class_08CD7CA8_construct(game, pointer_cast<Object_08B11830>(self));
     self->f10 = third;
-    self->f0 = methods_08CD90B8;
+    self->method_table = methods_08CD90B8;
     self->fA0 = first;
     self->fA4 = second;
 }
@@ -52,9 +52,9 @@ GT_FUNCTION(0x08B17C44u, Class_08CD91C8_construct_2, Void, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x10u);
         Class_08CD7CA8_construct(game, pointer_cast<Object_08B11830>(self));
-        self->f0 = methods_08CD91C8;
+        self->method_table = methods_08CD91C8;
     }
-    Class_08CD7C98_construct(game, address_of(self->fA0.f0));
+    Class_08CD7C98_construct(game, address_of(self->record_link.method_table));
 }
 
 // Constructor: runs the base 0x08B26AD4, sets the vtable 0x08CD9270, builds the sub-object at +0x182C (0x08B28D34), copies
@@ -63,27 +63,27 @@ GT_FUNCTION(0x08B17C44u, Class_08CD91C8_construct_2, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08B17F30u, Class_08CD9270_construct, Word, (Game &game, Ptr<Object_08B17F30> self, Ptr<Object_08B17F30_1> source)) {
     GT_FRAME(0x10u);
     Class_08CD9648_construct_2(game, pointer_cast<Object_08B24DA4>(self));
-    self->f0 = methods_08CD9270;
-    RecursiveLock_reset(game, address_of(self->f182C));
-    self->f182C.f2C.f0 = 0u;
+    self->method_table = methods_08CD9270;
+    RecursiveLock_reset(game, address_of(self->lock));
+    self->lock.node.f0 = 0u;
     const Ptr<Object_08B17F30_cursor> entries = self + 0x1864u;
-    self->f182C.f2C.f8.f0 = source->f4;
-    self->f182C.f2C.f4 = source->f0;
+    self->lock.node.f8.f0 = source->f4;
+    self->lock.node.f4 = source->f0;
     Ptr<Object_08B17F30_cursor> cursor = entries;
     for (u32 remaining = 2u; remaining != 0u; --remaining) {
         cursor->f0 = 0u;
         cursor->f4 = 0u;
         ++cursor;
     }
-    const u32 half = self->f182C.f2C.f8.f0 >> 1;
+    const u32 half = self->lock.node.f8.f0 >> 1;
     self->f28 = 1u;
     put(game, self + 0x1874u, 0u);
     put(game, self + 0x1868u, half);
     put(game, self + 0x1870u, half);
-    const u32 base = self->f182C.f2C.f4;
+    const u32 base = self->lock.node.f4;
     const u32 sum = base + entries->f4;
     put(game, self + 0x186Cu, sum);
-    self->f182C.f2C.f8.f4 = base;
+    self->lock.node.f8.f4 = base;
     return sum;
 }
 
@@ -93,27 +93,27 @@ GT_FUNCTION(0x08B17F30u, Class_08CD9270_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08B18264u, Class_08CD9270_construct_2, Void, (Game &game, Ptr<Object_08B17F30> self, Ptr<Object_08B18264_1> source)) {
     GT_FRAME(0x10u);
     Class_08CD9648_construct_2(game, pointer_cast<Object_08B24DA4>(self));
-    self->f0 = methods_08CD9270;
-    RecursiveLock_reset(game, address_of(self->f182C));
-    self->f182C.f2C.f0 = 0u;
+    self->method_table = methods_08CD9270;
+    RecursiveLock_reset(game, address_of(self->lock));
+    self->lock.node.f0 = 0u;
     const Ptr<Object_08B17F30_cursor> entries = self + 0x1864u;
-    self->f182C.f2C.f8.f0 = source->f4;
-    self->f182C.f2C.f4 = source->f0;
+    self->lock.node.f8.f0 = source->f4;
+    self->lock.node.f4 = source->f0;
     Ptr<Object_08B17F30_cursor> cursor = entries;
     for (u32 remaining = 2u; remaining != 0u; --remaining) {
         cursor->f0 = 0u;
         cursor->f4 = 0u;
         ++cursor;
     }
-    const u32 half = self->f182C.f2C.f8.f0 >> 1;
+    const u32 half = self->lock.node.f8.f0 >> 1;
     self->f28 = 1u;
     put(game, self + 0x1874u, 0u);
     put(game, self + 0x1868u, half);
     put(game, self + 0x1870u, half);
-    const u32 base = self->f182C.f2C.f4;
+    const u32 base = self->lock.node.f4;
     const u32 sum = base + entries->f4;
     put(game, self + 0x186Cu, sum);
-    self->f182C.f2C.f8.f4 = base;
+    self->lock.node.f8.f4 = base;
 }
 
 // Fills the 0x20-byte record a0 for the path a1: after 0x08B0CE58, platform::getstat stats the path into a frame block (mode at +0,

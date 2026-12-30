@@ -214,9 +214,9 @@ GT_FUNCTION(0x089905CCu, mTextBoxFace_font, Word, (Game &game, u32 out, u32 cont
 // string at +0x160, its members and bases, then frees its 0x4D0 bytes.
 GT_FUNCTION(0x08990720u, mTextBoxFace_destroy_and_free, Void, (Game &game, Ptr<mTextBoxFace> self)) {
     GT_FRAME(0x30u);
-    self->f0 = methods_08CCC840;
-    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCA9C);
-    const Ptr<u32> holder = address_of(self->f12C);
+    self->method_table = methods_08CCC840;
+    self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCCA9C);
+    const Ptr<u32> holder = address_of(self->stream_holder);
     GT_LOCAL(u32, empty, 4u);
     func_08A399C0(game, &empty, &g_08CF6ED8);
     if (holder != address_of(empty)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), empty);

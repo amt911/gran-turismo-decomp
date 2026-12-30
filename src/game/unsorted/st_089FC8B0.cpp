@@ -68,15 +68,15 @@ GT_FUNCTION(0x089FE710u, mDBox_enlist_at_start, Word, (Game &game)) {
 
 // Constructor: installs the vtables 0x08CC8738 at +0x38 and 0x08CC84E0 at +0, then calls the base constructor 0x08A0DD40(self).
 GT_FUNCTION(0x089FE990u, mDBox_destroy_2, Word, (Game &game, Ptr<mDBox> self)) {
-    self->f38 = methods_08CC8738;
-    self->f0 = methods_08CC84E0;
+    self->secondary_method_table = methods_08CC8738;
+    self->method_table = methods_08CC84E0;
     return mBox_destroy_2(game, pointer_cast<mBox>(self));
 }
 
 // Constructor: installs the vtables 0x08CC8738 at +0x38 and 0x08CC84E0 at +0, then calls the base constructor 0x08A0DD40(self).
 GT_FUNCTION(0x089FE9ACu, mDBox_destroy, Word, (Game &game, Ptr<mDBox> self)) {
-    self->f38 = methods_08CC8738;
-    self->f0 = methods_08CC84E0;
+    self->secondary_method_table = methods_08CC8738;
+    self->method_table = methods_08CC84E0;
     return mBox_destroy_2(game, pointer_cast<mBox>(self));
 }
 

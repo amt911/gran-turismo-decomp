@@ -145,7 +145,7 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
     func_08A5D438(game, &probe);
     find_value_through_cache(game, cache, address_of(probe), &stored);
     if (probe == 0u) {
-        if (stored != wanted.f0)
+        if (stored != wanted.name)
             assign_reference_2(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&wanted));
         set_entry_value(game, cache, self + 0x58u, &key);
     } else {
@@ -160,15 +160,15 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
         gt_core_holder_destroy(game, &slot);
         if (value != self) {
             GT_LOCAL(u32, inserted, 4u);
-            make_unique_name(game, &inserted, cache, &wanted.f0);
+            make_unique_name(game, &inserted, cache, &wanted.name);
             assign_reference_2(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&inserted));
             Symbol_release(game, &inserted);
             set_entry_value(game, cache, self + 0x58u, &key);
-        } else if (stored != wanted.f0) {
+        } else if (stored != wanted.name) {
             GT_LOCAL(u32, inserted, 8u);
             gt_core_object_retain(game, self);
             remove_registry_entry_by_key(game, cache, address_of(stored));
-            make_unique_name(game, &inserted, cache, &wanted.f0);
+            make_unique_name(game, &inserted, cache, &wanted.name);
             assign_reference_2(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&inserted));
             Symbol_release(game, &inserted);
             set_entry_value(game, cache, self + 0x58u, &key);
@@ -177,7 +177,7 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
         gt_core_holder_destroy(game, &value);
     }
     gt_core_holder_destroy(game, &probe);
-    Symbol_release(game, &wanted.f0);
+    Symbol_release(game, &wanted.name);
     Symbol_release(game, &stored);
     gt_core_holder_destroy(game, &key.f0);
 }

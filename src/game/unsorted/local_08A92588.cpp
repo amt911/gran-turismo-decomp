@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A92588u, hClass_find_or_create_entry, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08B7AE14u, destroy_arena, Void, (Game &game, Ptr<Object_08B35E30> arena)) {
     GT_FRAME(0x20u);
     if (g_08CE0E60 == arena) return;
-    const Ptr<Object_08B7AE14_block> block = arena->f40;
+    const Ptr<Object_08B7AE14_block> block = arena->block;
     if (block != 0u) {
         block->f4 = arena->f44;
         block->f8 = 1u << (arena->f44 & 31u);
@@ -80,11 +80,11 @@ GT_FUNCTION(0x08B7AE14u, destroy_arena, Void, (Game &game, Ptr<Object_08B35E30> 
     }
     Ptr<Object_08B81630_1> node = arena->f48;
     while (node != 0u) {
-        const Ptr<Object_08B81630_1> next = node->f0;
+        const Ptr<Object_08B81630_1> next = node->next;
         free_block_2(game, arena, pointer_cast<Object_08B82318_1>(node));
         node = next;
     }
-    Ptr<Object_08B7AE14_table> table = arena->f4C;
+    Ptr<Object_08B7AE14_table> table = arena->block_table;
     if (table != 0u) {
         for (u32 i = 0u; i < 15u; ++i) {
             Ptr<Object_08B7AE14_entry> entry = pointer_cast<Object_08B7AE14_entry>(table[i].f0);
@@ -94,11 +94,11 @@ GT_FUNCTION(0x08B7AE14u, destroy_arena, Void, (Game &game, Ptr<Object_08B35E30> 
                 func_08B354A4(game, arena, entry);
                 entry = next;
             } while (entry != 0u);
-            table = arena->f4C;
+            table = arena->block_table;
         }
         func_08B354A4(game, arena, table);
     }
-    Ptr<Object_08B7AE14_next> ring = arena->f148;
+    Ptr<Object_08B7AE14_next> ring = arena->ring;
     const u32 sentinel = arena + 0x14Cu;
     if (ring != 0u && ring != sentinel) {
         do {
@@ -107,14 +107,14 @@ GT_FUNCTION(0x08B7AE14u, destroy_arena, Void, (Game &game, Ptr<Object_08B35E30> 
             ring = next;
         } while (ring != sentinel);
     }
-    const u32 buffer = arena->f54;
+    const u32 buffer = arena->buffer;
     u32 second = buffer;  // what the second argument register holds when the callback is called
     if (buffer != 0u) second = call_address(game, 0x08B354A4u, {arena, buffer}).a1;
-    if (arena->f38 == 0u) return;
-    call_pointer(game, arena->f3C, {arena, second});
-    for (Ptr<Object_08B783B8_result> chain = address_of(arena->f25C); chain != 0u; chain = chain->f0) {
-        const u32 count = chain->f4;
-        Ptr<Object_08B784B0_result> record = chain->f8;
+    if (arena->initialized == 0u) return;
+    call_pointer(game, arena->destroy_callback, {arena, second});
+    for (Ptr<Object_08B783B8_result> chain = address_of(arena->stream_pool); chain != 0u; chain = chain->next) {
+        const u32 count = chain->count;
+        Ptr<Object_08B784B0_result> record = chain->records;
         if (signed_of(count - 1u) < 0) continue;
         u32 done = 0u;
         do {
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08B7AE14u, destroy_arena, Void, (Game &game, Ptr<Object_08B35E30> 
             ++record;
         } while (count != done);
     }
-    const u32 head = arena->f25C.f0;
+    const u32 head = arena->stream_pool.next;
     if (head == 0u) return;
     frame.close();
     apply_to_chain_in_reverse(game, arena, head);

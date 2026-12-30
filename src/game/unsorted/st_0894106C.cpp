@@ -54,9 +54,9 @@ GT_FUNCTION(0x0894106Cu, place_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
     reset_surface_query_record(game, placement);
     float offset = 0.0f;
     if (mode == 2u) {
-        offset = spec->f0;
+        offset = spec->x_position;
     } else if (mode == 1u) {
-        offset = -spec->f70;
+        offset = -spec->x_shift;
     }
     if (mode == 1u || mode == 2u) {
         // move the start point by `offset` along the heading
@@ -69,16 +69,16 @@ GT_FUNCTION(0x0894106Cu, place_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
     put(game, frame.at(0x38u), first_word);
     put(game, frame.at(0x3Cu), second_word);
     put_float(game, placement, x);
-    const Ptr<Object_088AF0B0> listener = world->f14;
+    const Ptr<Object_088AF0B0> listener = world->listener;
     if (listener != 0u) call_virtual(game, listener, 8u, {listener, placement});
     const float height = float_at(game, frame.at(0x14u));
     state->position[0u] = x;
-    state->f690 = word(game, frame.at(0x38u));
-    state->f694 = word(game, frame.at(0x3Cu));
+    state->first_wheel_surface = word(game, frame.at(0x38u));
+    state->second_wheel_surface = word(game, frame.at(0x3Cu));
     state->position[1u] = y;
     state->euler[2u] = angle;
     state->euler[0u] = 0.0f;
-    state->position[2u] = add_zr451(height, spec->f5C);
+    state->position[2u] = add_zr451(height, spec->roll_height);
     state->euler[1u] = 0.0f;
     put(game, frame.at(0x40u), state + 0x6FCu);
     put(game, frame.at(0x54u), state + 0x1Cu);
@@ -97,12 +97,12 @@ GT_FUNCTION(0x0894106Cu, place_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
         const float wheel_y = add_zr451(state->position[1u], wheel->f4);
         const float wheel_z = add_zr451(state->position[2u], wheel->f8);
         const float wheel_x = add_zr451(state->position[0u], wheel->f0);
-        transform->f4 = wheel_z;
-        transform->f0 = wheel_x;
-        transform->f8 = -wheel_y;
-        transform->f30 = state->f690;
-        transform->f34 = state->f694;
-        const Ptr<Object_088AF0B0> object = world->f14;
+        transform->wheel_z = wheel_z;
+        transform->wheel_x = wheel_x;
+        transform->wheel_y = -wheel_y;
+        transform->f30 = state->first_wheel_surface;
+        transform->f34 = state->second_wheel_surface;
+        const Ptr<Object_088AF0B0> object = world->listener;
         if (object != 0u) call_virtual(game, object, 8u, {object, transform});
         wheel->fD0 = 1.0f;
         if (transform->f2C != 0u) {
@@ -116,8 +116,8 @@ GT_FUNCTION(0x0894106Cu, place_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
             wheel->fBC = transform->fC;
             wheel->fE9 = get_effective_kind(game, transform);
             wheel->fEA = transform->f2E;
-            wheel->fEB = transform->f2F;
-            low_bit_count += transform->f2F & 1u;
+            wheel->fEB = transform->flags;
+            low_bit_count += transform->flags & 1u;
             if (func_08954670(game, transform) == 0u) {
                 wheel->fED = 0u;
             } else {
@@ -128,17 +128,17 @@ GT_FUNCTION(0x0894106Cu, place_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
             wheel->fEC = ground == 0u ? 1u : 0u;
         }
     }
-    state->f69D = flagged_count;
+    state->grounded_count = flagged_count;
     state->fC &= ~0x10u;
-    state->f69E = low_bit_count;
+    state->flagged_count = low_bit_count;
     for (u32 index = 0u; index != 4u; ++index) {
         const Ptr<Object_0894106C_record_v2> wheel = get_indexed_state_member(game, self, index);
         const u32 axle = index >> 1;
-        const float across = add_zr451(spec->f13D0[axle] * 0.5f, spec->f360[axle].f44);
+        const float across = add_zr451(spec->axle_track[axle] * 0.5f, spec->axles[axle].maximum);
         wheel->f10C = 0u;
         wheel->f58 = across;
         wheel->f54 = across;
-        wheel->fCC = gt::bits(spec->f360[axle].f10[0u]);
+        wheel->fCC = gt::bits(spec->axles[axle].spring_rates[0u]);
         wheel->f10 = func_0894E9B4(game, spec, index, 0.0f);
         wheel->f14 = 0u;
         wheel->f18 = 0u;
@@ -150,22 +150,22 @@ GT_FUNCTION(0x0894106Cu, place_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
         wheel->fC = get_wheel_lateral_offset(game, spec, index, 0.0f, 0.0f);
     }
     update_ground_height_and_tilt(game, self);
-    const float base_angle = float_of(state->f708[0u]);
+    const float base_angle = float_of(state->ground_pitch[0u]);
     state->euler[0u] = base_angle;
-    gt::bits(state->euler[1u]) = gt::bits(state->f70C);
-    const float span = sub_zr451(spec->f60[0u], spec->f60[1u]);
+    gt::bits(state->euler[1u]) = gt::bits(state->ground_roll);
+    const float span = sub_zr451(spec->axle_heights[0u], spec->axle_heights[1u]);
     const float tilted_angle = add_zr451(base_angle, compute_arctangent2(game, span, spec->wheel_base));
     state->euler[0u] = tilted_angle;
     compute_rotation_axes(game, word(game, frame.at(0x54u)), word(game, frame.at(0x50u)), word(game, frame.at(0x4Cu)), word(game, frame.at(0x40u)),
                   word(game, frame.at(0x48u)), word(game, frame.at(0x44u)));
-    const float rise = spec->f5C / state->up.z;
+    const float rise = spec->roll_height / state->up.z;
     state->position[2u] = add_zr451(state->f48, rise);
     compute_wheel_offsets(game, self);
-    state->f770 = state->f690;
-    state->f774 = state->f694;
-    state->f764 = state->f40;
-    state->f768 = state->f44;
-    state->f76C = state->f48;
+    state->f770 = state->first_wheel_surface;
+    state->f774 = state->second_wheel_surface;
+    state->x = state->f40;
+    state->y = state->f44;
+    state->z = state->f48;
     if (state->f3 != 4)
         cycle_entry_counter(game, self->world, state->f0[0u]);
 }

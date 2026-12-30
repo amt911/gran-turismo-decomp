@@ -28,10 +28,10 @@ GT_FUNCTION(0x08A93CC8u, attach_source, Word, (Game &game, Ptr<hByteStream> self
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     call_slot(game, self, 0x11Cu, {self, other});
-    const Ptr<u32> member = address_of(self->f1C);
+    const Ptr<u32> member = address_of(self->holder);
     if (member != other) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), other->f0);
     self->f14 = 0u;
-    self->f18 = 1u;
+    self->mode = 1u;
     return 1u;
 }
 
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A95A6Cu, hByte_construct_2, Word, (Game &game, Ptr<hByte> self, 
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
-    self->f0 = pointer_cast<Object_08A95A6C_0>(methods_08CD21A8);
+    self->method_table = pointer_cast<Object_08A95A6C_0>(methods_08CD21A8);
     return methods_08CD21A8;
 }
 
@@ -62,13 +62,13 @@ GT_FUNCTION(0x08A96B50u, increment_signed_byte_postfix, Word, (Game &game, Ptr<O
 
 // Calls the callback stored at self+0x14 with the four arguments if it is set; tail call.
 GT_FUNCTION(0x08A9718Cu, Class_08CD45C8_invoke_callback_with_four_args, Void, (Game &game, Ptr<Object_08A9718C> self, u32 first, u32 second, u32 third, u32 fourth)) {
-    const u32 callback = self->f14;
+    const u32 callback = self->callback;
     if (callback != 0u) call_address(game, callback, {first, second, third, fourth});
 }
 
 // Calls the callback stored at self+0x14 with the three arguments if it is set; tail call.
 GT_FUNCTION(0x08A97260u, Class_08CD4658_invoke_callback_with_three_args, Void, (Game &game, Ptr<Object_089382B0_1> self, u32 first, u32 second, u32 third)) {
-    const u32 callback = self->f14;
+    const u32 callback = self->callback;
     if (callback != 0u) call_address(game, callback, {first, second, third});
 }
 
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A9737Cu, hBool_construct, Word, (Game &game, Ptr<hBool> self, u3
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
-    self->f0 = pointer_cast<Object_08A9737C_0>(methods_08CBCC00);
+    self->method_table = pointer_cast<Object_08A9737C_0>(methods_08CBCC00);
     return methods_08CBCC00;
 }
 
@@ -131,10 +131,10 @@ GT_FUNCTION(0x08A984F8u, hArray_pack, Word, (Game &game, u32 self, u32 value, Pt
 GT_FUNCTION(0x08A9893Cu, hArray_destroy, Word, (Game &game, Ptr<hArray> self)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
-    const Ptr<Object_089E8408_current> range = address_of(self->f14);
-    self->f0 = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
+    const Ptr<Object_089E8408_current> range = address_of(self->elements);
+    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
     destroy_holder_range(game, range->f0[0u], range->f0[1u], frame.at(0u));
-    const Ptr<u32> base = self->f14.f0[0u];
+    const Ptr<u32> base = self->elements.f0[0u];
     if (base != 0u) free_memory(game, base);
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
@@ -144,10 +144,10 @@ GT_FUNCTION(0x08A9893Cu, hArray_destroy, Word, (Game &game, Ptr<hArray> self)) {
 GT_FUNCTION(0x08A989B4u, hArray_destroy_2, Word, (Game &game, Ptr<hArray> self)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
-    const Ptr<Object_089E8408_current> range = address_of(self->f14);
-    self->f0 = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
+    const Ptr<Object_089E8408_current> range = address_of(self->elements);
+    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
     destroy_holder_range(game, range->f0[0u], range->f0[1u], frame.at(0u));
-    const Ptr<u32> base = self->f14.f0[0u];
+    const Ptr<u32> base = self->elements.f0[0u];
     if (base != 0u) free_memory(game, base);
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }

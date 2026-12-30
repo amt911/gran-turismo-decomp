@@ -58,7 +58,7 @@ GT_FUNCTION(0x08869D70u, reset_children_and_flush_queues, Void, (Game &game, Ptr
 // (helper, word(self + 4)), then +4 and +8 are cleared. v0 = the vtable when no helper is present.
 GT_FUNCTION(0x0886A2ECu, Class_08CBF680_destroy, Word, (Game &game, Ptr<Object_08869C6C> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CBF680;
+    self->method_table = methods_08CBF680;
     const Ptr<u32> helper = self->f8;
     if (helper == 0u) return methods_08CBF680;
     const u32 result = call_virtual(game, helper, 0u, {helper, self->f4}).v0;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x0886A2ECu, Class_08CBF680_destroy, Word, (Game &game, Ptr<Object_0
 // (helper, word(self + 4)), then +4 and +8 are cleared. v0 = the vtable when no helper is present.
 GT_FUNCTION(0x0886A348u, release_helper_object, Word, (Game &game, Ptr<Object_08869C6C> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CBF680;
+    self->method_table = methods_08CBF680;
     const Ptr<u32> helper = self->f8;
     if (helper == 0u) return methods_08CBF680;
     const u32 result = call_virtual(game, helper, 0u, {helper, self->f4}).v0;
@@ -83,14 +83,14 @@ GT_FUNCTION(0x0886A348u, release_helper_object, Word, (Game &game, Ptr<Object_08
 // (self, object): tail-calls the object's virtual at +0x20 with (object, self + 0x64); v0 is the vtable when object is null.
 GT_FUNCTION(0x0886A9E0u, pass_member_to_object, Void, (Game &game, u32 self, Ptr<Object_0886A9E0_1> object)) {
     if (object == 0u) return;
-    const Ptr<Object_0886A9E0_table> table = object->f0;
+    const Ptr<Object_0886A9E0_table> table = object->table;
     const u32 target = table->f20;
     call_address(game, target, {object, self + 0x64u});
 }
 
 // Tail-calls the virtual at +0x74 of the object at word(self + 4), if any, with the word at +0x78 as its first argument.
 GT_FUNCTION(0x0886B1ACu, invoke_callback_with_bound_argument, Void, (Game &game, Ptr<Object_0886AF24> self, u32 first, u32 second, u32 third)) {
-    const Ptr<Object_0886AF24_inner> table = self->f4;
+    const Ptr<Object_0886AF24_inner> table = self->inner;
     const u32 target = table->f74;
     if (target == 0u) return;
     call_address(game, target, {table->f78, first, second, third});

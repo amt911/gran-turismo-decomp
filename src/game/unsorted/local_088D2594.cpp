@@ -242,7 +242,7 @@ void init_entry_table(Game &game, u32 self, u32 argument_value, u32 values) {
     GT_LOCAL(Object_088D1D90, local_0, 0u);
     GT_LOCAL(Object_088D1D90, record, 0xCu);
     record.f4 = argument_value;
-    record.f0 = 0xFFFFFFFFu;
+    record.key = 0xFFFFFFFFu;
     record.f8 = 0u;
     copy_three_words(game, self + 0x22Cu, &record);
     if (values == 0u) {
@@ -251,7 +251,7 @@ void init_entry_table(Game &game, u32 self, u32 argument_value, u32 values) {
         u32 value = word(game, values);
         for (u32 i = 0u; i != 0x10u; ++i) {
             local_0.f4 = value;
-            local_0.f0 = 0xFFFFFFFFu;
+            local_0.key = 0xFFFFFFFFu;
             local_0.f8 = 0u;
             copy_three_words(game, self + 0x238u + i * 0xCu, &local_0);
             if (i + 1u != 0x10u) value = word(game, values + (i + 1u) * 4u);

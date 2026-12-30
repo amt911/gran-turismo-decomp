@@ -37,11 +37,11 @@ GT_FUNCTION(0x08844238u, mRaceBuildParameter_construct, Void, (Game &game, Ptr<m
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CBD898;
+    self->method_table = methods_08CBD898;
     const Ptr<Object_088D43A8> member = static_cast<u32>(operator_new(game, 0x88u));
     reset_records_and_fields(game, member);
-    self->f14.f0 = member;
-    const Ptr<Object_08844238_handle> handle = address_of(self->f14);
+    self->member.f0 = member;
+    const Ptr<Object_08844238_handle> handle = address_of(self->member);
     const Ptr<s8> guard = &g_08D75190;
     const Ptr<u32> object = &g_08D75198;
     const u32 flag = static_cast<u32>(*guard);
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08845394u, mGadgetCondition_construct, Void, (Game &game, Ptr<mGad
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CBD788;
+    self->method_table = methods_08CBD788;
     const u32 member = static_cast<u32>(operator_new(game, 0x8u));
     Class_08CC1DA8_construct_2(game, member);
     self->f14.f0 = member;
@@ -401,11 +401,11 @@ GT_FUNCTION(0x08846134u, mGameCondition_construct, Void, (Game &game, Ptr<mGameC
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CBD678;
+    self->method_table = methods_08CBD678;
     const Ptr<Object_08894574> member = static_cast<u32>(operator_new(game, 0x8u));
     Class_08CC1DD8_construct(game, pointer_cast<Object_08890448_1>(member));
-    self->f14.f0 = member;
-    const Ptr<Object_08846134_handle> handle = address_of(self->f14);
+    self->member.f0 = member;
+    const Ptr<Object_08846134_handle> handle = address_of(self->member);
     const Ptr<s8> guard = &g_08D751B0;
     const Ptr<u32> object = &g_08D751B8;
     const u32 flag = static_cast<u32>(*guard);
@@ -664,13 +664,13 @@ GT_FUNCTION(0x088479B0u, MRaceParameter_clearGridList, Word, (Game &game, u32, u
 
 // Pair owners (delete_pair_owner): mRaceParameter_destroy_and_free (vtable 0x08CBD568).
 GT_FUNCTION(0x08847AC8u, mRaceParameter_destroy_and_free, Void, (Game &game, Ptr<mRaceParameter> self)) {
-    self->f0 = methods_08CBD568;
+    self->method_table = methods_08CBD568;
     {
         GT_FRAME(0x10u);
-        if (const Ptr<Object_08B8DDF4> owner = self->f14.f4; owner != 0u) {
-            call_pointer(game, *owner->f0, {owner, self->f14.f0});
-            self->f14.f4 = 0u;
-            self->f14.f0 = 0u;
+        if (const Ptr<Object_08B8DDF4> owner = self->handle.f4; owner != 0u) {
+            call_pointer(game, *owner->method_table, {owner, self->handle.f0});
+            self->handle.f4 = 0u;
+            self->handle.f0 = 0u;
         }
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }

@@ -22,24 +22,24 @@ using namespace structured;
 // Moves the cursor (+0x10) of a range (+8 begin, +0xC end) by `step` modulo its length, clamped to the range.
 // Nothing happens while the byte at +4 is 0.
 GT_FUNCTION(0x0892B778u, advance_cursor, Void, (Game &game, Ptr<Object_0892B758> object, u32 step)) {
-    if (object->f4 == 0u) return;
-    const u32 end = object->fC;
-    const u32 begin = object->f8;
-    const u32 current = object->f10;
+    if (object->enabled == 0u) return;
+    const u32 end = object->end_index;
+    const u32 begin = object->begin_index;
+    const u32 current = object->current_index;
     const u32 sum = static_cast<u32>(remainder(signed_of(step), signed_of(end - begin))) + current;
     u32 next = begin;
     if (signed_of(sum) >= signed_of(begin)) next = signed_of(sum) < signed_of(end) ? sum : end - 1u;
-    object->f10 = next;
+    object->current_index = next;
 }
 
 // Runs 08B34888 on the member at +0x10, then 08ACD1F8 on the member at +0x240 when the byte at +0x1F6 is set, and
 // ends in 08B34B24 on the first member. The incoming float is read by none of them.
 GT_FUNCTION(0x08A13AD8u, Class_08CD0418_set_entry_rates_negative_if_enabled, Word, (Game &game, Ptr<Object_08A12AE0> object, float)) {
     GT_FRAME(0x20u);
-    RecursiveLock_acquire(game, address_of(object->f10));
-    if (u8_at(game, object + 0x1F6u) != 0u) set_all_entry_rates_negative(game, address_of(object->f240));
+    RecursiveLock_acquire(game, address_of(object->lock));
+    if (u8_at(game, object + 0x1F6u) != 0u) set_all_entry_rates_negative(game, address_of(object->stream_control));
     frame.close();
-    return static_cast<u32>(RecursiveLock_release(game, address_of(object->f10)));
+    return static_cast<u32>(RecursiveLock_release(game, address_of(object->lock)));
 }
 
 // Builds a float object from the float at source + 0x14, assigns it to `target`, releases the local and gives `target`.

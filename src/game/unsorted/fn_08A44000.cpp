@@ -26,17 +26,17 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08A44280u, func_08A44280, Word, (Game &game, Ptr<mCipher> self)) {
-    self->f0 = methods_08CD0E60;
+    self->method_table = methods_08CD0E60;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A44290u, mCipher_destroy, Word, (Game &game, Ptr<mCipher> self)) {
-    self->f0 = methods_08CD0E60;
+    self->method_table = methods_08CD0E60;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A442A0u, mCipher_destroy_and_free, Void, (Game &game, Ptr<mCipher> self)) {
-    self->f0 = methods_08CD0E60;
+    self->method_table = methods_08CD0E60;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -70,11 +70,11 @@ GT_FUNCTION(0x08A44424u, mBlob_construct_3, Word, (Game &game, Ptr<mBlob> self))
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
+        self->method_table = pointer_cast<Object_0880D054_2>(methods_08CBE340);
     }
-    self->f1C = 0u;
-    self->f14 = 0u;
-    self->f18 = 0u;
+    self->ownership_flag = 0u;
+    self->buffer = 0u;
+    self->size = 0u;
     return methods_08CBE340;
 }
 
@@ -82,21 +82,21 @@ GT_FUNCTION(0x08A44460u, mBlob_construct, Void, (Game &game, Ptr<mBlob> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
+        self->method_table = pointer_cast<Object_0880D054_2>(methods_08CBE340);
     }
-    self->f1C = 0u;
-    self->f14 = 0u;
-    self->f18 = 0u;
+    self->ownership_flag = 0u;
+    self->buffer = 0u;
+    self->size = 0u;
 }
 
 // Builds the base object, then sets the vtable, the buffer, its size and the low byte of the flag; returns the vtable.
 GT_FUNCTION(0x08A4449Cu, mBlob_construct_with_buffer, Word, (Game &game, Ptr<mBlob> self, Ptr<Object_0880D054_2> buffer, u32 size, u32 flag)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f1C = flag & 0xFFu;
-    self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
-    self->f14 = buffer;
-    self->f18 = size;
+    self->ownership_flag = flag & 0xFFu;
+    self->method_table = pointer_cast<Object_0880D054_2>(methods_08CBE340);
+    self->buffer = buffer;
+    self->size = size;
     return methods_08CBE340;
 }
 
@@ -106,28 +106,28 @@ GT_FUNCTION(0x08A444FCu, mBlob_construct_2, Void, (Game &game, Ptr<mBlob> self, 
     GT_FRAME(0x20u);
     const u32 masked = masked_word & 0xFFu;  // the asm's masked_word
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
-    self->f1C = masked;
-    self->f14 = second;
-    self->f18 = third;
+    self->method_table = pointer_cast<Object_0880D054_2>(methods_08CBE340);
+    self->ownership_flag = masked;
+    self->buffer = second;
+    self->size = third;
 }
 
 GT_FUNCTION(0x08A44598u, replace_buffer, Void, (Game &game, Ptr<mBlob> self, Ptr<Object_0880D054_2> buffer, u32 size, u32 flag)) {
     GT_FRAME(0x20u);
     free_owned_buffer(game, self);
-    self->f1C = flag & 0xFFu;
-    self->f14 = buffer;
-    self->f18 = size;
+    self->ownership_flag = flag & 0xFFu;
+    self->buffer = buffer;
+    self->size = size;
 }
 
 GT_FUNCTION(0x08A445ECu, mBlob_byte_count, Word, (Game &game, Ptr<mBlob> self)) {
-    return self->f18;
+    return self->size;
 }
 
 // Address of byte `a1` of the buffer at +0x14, or 0 past its size at +0x18.
 GT_FUNCTION(0x08A445F4u, mBlob_byte_address, Word, (Game &game, Ptr<mBlob> self, u32 index)) {
     u32 address = 0u;
-    if (index < self->f18) address = self->f14 + index;
+    if (index < self->size) address = self->buffer + index;
     return address;
 }
 
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08A449B8u, mBlob_holder_from_2, Void, (Game &game, Ptr<u32> self, 
 GT_FUNCTION(0x08A44C28u, mBlob_to_string, Word, (Game &game, Ptr<mBlob> out, Ptr<Object_08A44C28_1> source)) {
     GT_FRAME(0x20u);
     const u32 handle = source->f14;
-    if (handle == 0u) out->f0 = pointer_cast<Object_0880D054_2>(&g_08D74FDC);
+    if (handle == 0u) out->method_table = pointer_cast<Object_0880D054_2>(&g_08D74FDC);
     else create_chars_from_bytes(game, out, handle, source->f18, frame.at(0x0u));
     return out;
 }
@@ -260,7 +260,7 @@ GT_FUNCTION(0x08A4509Cu, mBlob_new_into, Word, (Game &game, u32 out)) {
 }
 
 GT_FUNCTION(0x08A45110u, mBlob_destroy, Word, (Game &game, Ptr<mBlob> self)) {
-    self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
+    self->method_table = pointer_cast<Object_0880D054_2>(methods_08CBE340);
     {
         GT_FRAME(0x10u);
         free_owned_buffer(game, self);
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08A45110u, mBlob_destroy, Word, (Game &game, Ptr<mBlob> self)) {
 
 // mBlob_destroy_and_free(this): deleting destructor — vtable 0x08CBE340, free_owned_buffer, base SlotObject_destroy, 32 bytes.
 GT_FUNCTION(0x08A45144u, mBlob_destroy_and_free, Void, (Game &game, Ptr<mBlob> self)) {
-    self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
+    self->method_table = pointer_cast<Object_0880D054_2>(methods_08CBE340);
     {
         GT_FRAME(0x10u);
         (void)free_owned_buffer(game, self);

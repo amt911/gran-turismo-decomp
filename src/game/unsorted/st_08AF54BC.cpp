@@ -70,11 +70,11 @@ GT_FUNCTION(0x08B0DEB0u, fire_and_clear_callbacks, Word, (Game &game, Ptr<Object
         } else {
             result = callback;
         }
-        target = self->f4.f2C.f0;
-        self->f4.f2C.f0 = 0u;
+        target = self->lock.node.f0;
+        self->lock.node.f0 = 0u;
     }
     low_word_before(game, result);
-    if (target != 0u) return call_address(game, target, {self->f4.f2C.f4, self}).v0;
+    if (target != 0u) return call_address(game, target, {self->lock.node.f4, self}).v0;
     return result;
 }
 
@@ -88,10 +88,10 @@ GT_FUNCTION(0x08B0F3A4u, request_file_with_pair_option, Word, (Game &game, u32 o
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     const u32 high = source->f4;
     const u32 low = source->f0;
-    local_0.fC = high;
-    local_0.f8 = low;
-    local_0.f0 = 0u;
-    local_0.f4 = 0u;
+    local_0.second_end = high;
+    local_0.second_start = low;
+    local_0.first_start = 0u;
+    local_0.first_end = 0u;
     run_configured_file_request(game, frame.at(0x10u), key, config, pair, &local_0, mode);
     copy_fifteen_words_r354(game, out, frame.at(0x10u));
     return out;

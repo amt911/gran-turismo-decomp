@@ -23,7 +23,7 @@ using namespace structured;
 // Prepares the object at source + 0x14 (0x08C2F2E4) and stores argument in self through 0x08A76ABC; answers self.
 GT_FUNCTION(0x08A9A948u, insert_and_return_value, Void, (Game &game, u32 self, Ptr<Object_08A9A948_1> source, Ptr<u32> argument_value)) {
     GT_FRAME(0x10u);
-    insert_holder(game, address_of(source->f14), pointer_cast<Object_08B859C4_1>(source->f14.f0), argument_value);
+    insert_holder(game, address_of(source->f14), pointer_cast<Object_08B859C4_1>(source->f14.begin), argument_value);
     Holder_copy_3(game, self, argument_value);
 }
 
@@ -55,17 +55,17 @@ GT_FUNCTION(0x08A9AA30u, Array_push, Word, (Game &game, u32, Ptr<Object_0881E0AC
         const Ptr<Object_08A9AA30_owner> owner = local_0;
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08B8A03C> begin = address_of(owner->f14);
-        const Ptr<Object_08B859C4_1> current = begin->f4;
-        const u32 end = begin->f8;
+        const Ptr<Object_08B859C4_1> current = begin->end;
+        const u32 end = begin->capacity;
         if (current == end) {
             insert_into_holder_vector(game, begin, current, value);
         } else {
             Ptr<Object_08B859C4_1> slot = current;
             if (current != 0u) {
                 Holder_copy_3(game, current, value);
-                slot = begin->f4;
+                slot = begin->end;
             }
-            begin->f4 = slot + 4u;
+            begin->end = slot + 4u;
         }
         return gt_core_holder_destroy(game, &local_0);
     }
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A9BED4u, set_named_value_under_lock, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x20u);
     const u32 lock = self + 0x4Cu;
     gt_libc_page_heap_heap_lock(game, lock);
-    const Ptr<Object_08808D54> object = self->f38;
+    const Ptr<Object_08808D54> object = self->named_values;
     if (object == 0u) gt_core_null_object_check(game);
     set_named_value(game, object, first, second);
     frame.close();
@@ -95,17 +95,17 @@ GT_FUNCTION(0x08A9C650u, append_string_locked_2, Void, (Game &game, Ptr<Object_0
     const Ptr<Object_08B8A03C> node = address_of(list->f14);
     if (list == 0u) gt_core_null_object_check(game);
     StringObject_make(game, &local_0, value);
-    const Ptr<Object_08B859C4_1> end = node->f4;
-    const u32 capacity = node->f8;
+    const Ptr<Object_08B859C4_1> end = node->end;
+    const u32 capacity = node->capacity;
     if (end == capacity) {
         insert_into_holder_vector(game, node, end, &local_0);
     } else {
         Ptr<Object_08B859C4_1> next = end;
         if (end != 0u) {
             Holder_copy_3(game, end, &local_0);
-            next = node->f4;
+            next = node->end;
         }
-        node->f4 = next + 4u;
+        node->end = next + 4u;
     }
     gt_core_holder_destroy(game, &local_0);
     gt_libc_page_heap_heap_unlock(game, ring);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A9C778u, call_method_by_key, Word, (Game &game, Ptr<Object_08A9B
 // Calls 0x08BEED1C on the object at self + 0x20 and answers a2 (the third argument).
 GT_FUNCTION(0x08A9E32Cu, Class_08CD48E0_append_text_returning_count, Word, (Game &game, Ptr<Object_08A9E0F4> self, Ptr<u8> text, u32 result)) {
     GT_FRAME(0x10u);
-    String_append_text(game, pointer_cast<Object_08BEED1C>(self->f20), text, result);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(self->text_buffer), text, result);
     return result;
 }
 

@@ -37,16 +37,16 @@ using namespace structured;
 // submits a second, partly zeroed copy of it too. a0 = self, a1 = source, a2 = flag byte.
 GT_FUNCTION(0x08881E10u, submit_source_with_optional_copy, Void, (Game &game, Ptr<Object_088819D0> self, Ptr<Object_08881E10_1> source, u32 flag)) {
     GT_FRAME(0x50u);
-    const Ptr<Object_08881E10_holder> holder = self->f4C;
+    const Ptr<Object_08881E10_holder> holder = self->holder;
     if (holder == 0u) return;
     const u32 accepted = call_virtual(game, holder, 0x20u, {holder}).v0;
     const u32 target = self + 0x54u;
     if (accepted == 0u) return;
-    const Ptr<Object_08899E34> block = address_of(self->f4C->f28);
-    const u32 first_mode = bit_field(self->f16EC, 1, 1);
+    const Ptr<Object_08899E34> block = address_of(self->holder->f28);
+    const u32 first_mode = bit_field(self->state_flags, 1, 1);
     apply_source_texture_and_colour(game, block, source, target, first_mode, 1u, 0u, 1u);
     if ((flag & 0xFFu) == 0u) return;
-    const u32 second_mode = bit_field(self->f16EC, 1, 1);
+    const u32 second_mode = bit_field(self->state_flags, 1, 1);
     const u32 field_10 = source->f10;
     const u32 field_00 = source->f0;
     const u32 field_24 = source->f24;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0888062Cu, forward_item_to_hook, Word, (Game &game, Ptr<Object_088
     const Ptr<Object_0888062C_object> owner = self->fC;
     const u32 receiver = owner->f30;
     call_virtual(game, receiver, 0xCu, {receiver, result, owner + 0x20u, address_of(local_0)});
-    local_0.f0 = methods_08CBF428;
+    local_0.method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
@@ -112,24 +112,24 @@ GT_FUNCTION(0x0888233Cu, offset_position_by_rotated_half, Void, (Game &game, Ptr
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B4BAB0_1, local_0, 0u);
     GT_LOCAL(Vector4, local_10, 0x10u);
-    copy_vector3(game, self, address_of(table->f458[index].f14));
+    copy_vector3(game, self, address_of(table->shapes[index].f14));
     const float scale = flag != 0u ? -0.5f : 0.5f;
-    const float half = scale * table->f178[index].f48;
-    const float field_45C = table->f458[index].f4;
-    const float field_458 = table->f458[index].f0;
-    const float field_460 = table->f458[index].f8;
-    local_0.f0.x = half;
-    bits(local_0.f0.y) = 0u;
-    bits(local_0.f0.z) = 0u;
-    bits(local_0.f0.w) = 0u;
+    const float half = scale * table->parts[index].f48;
+    const float field_45C = table->shapes[index].f4;
+    const float field_458 = table->shapes[index].f0;
+    const float field_460 = table->shapes[index].f8;
+    local_0.position.x = half;
+    bits(local_0.position.y) = 0u;
+    bits(local_0.position.z) = 0u;
+    bits(local_0.position.w) = 0u;
     compose_three_angles_ttff(game, &local_10, field_458, field_460, field_45C);
     func_08B4BAF8(game, &local_10, &local_0);
-    const float offset_x = local_0.f0.x;
+    const float offset_x = local_0.position.x;
     const float x = self->x;
-    const float offset_y = local_0.f0.y;
+    const float offset_y = local_0.position.y;
     const float y = self->y;
     const float z = self->z;
-    const float offset_z = local_0.f0.z;
+    const float offset_z = local_0.position.z;
     self->x = x + offset_x;
     self->z = z + offset_z;
     self->y = y + offset_y;
@@ -143,11 +143,11 @@ GT_FUNCTION(0x08882854u, release_block_and_handle, Void, (Game &game, Ptr<Object
     self->f48.f4 = 0u;
     self->f48.f8[0u] = 0u;
     release_block(game, block);
-    const s32 handle = signed_of(self->f16F0);
+    const s32 handle = signed_of(self->handle);
     if (handle < 0) return;
     const u32 owner = func_0886B080(game, context);
-    call_virtual(game, owner, 0x24u, {owner, self->f16F0});
-    self->f16F0 = 0xFFFFFFFFu;
+    call_virtual(game, owner, 0x24u, {owner, self->handle});
+    self->handle = 0xFFFFFFFFu;
 }
 
 // Clears (`set` byte 0) or sets bit `index` of the bitmap at self+0x198; setting is ignored outside [0, 0x400).
@@ -173,15 +173,15 @@ GT_FUNCTION(0x088853F0u, set_source_object_3, Void, (Game &game, Ptr<Object_0887
     {
         GT_FRAME(0x10u);
         put(game, self + 0x18Cu, 0u);
-        self->f38.f8[0u] = source;
+        self->container.f8[0u] = source;
         if (source == 0u) return;
         const Ptr<Object_08AF7FF8_1> created = get_or_init_descriptor(game, source, 0x08884EE8u);
-        bits(self->f38.fC) = created;
-        initialize_playback_state(game, created->f0, created, &g_08C89A00, 2u);
-        const Ptr<Object_08AF7FF8_1> object = bits(self->f38.fC);
-        object->f4 = self + 0x50u;
+        bits(self->container.fC) = created;
+        initialize_playback_state(game, created->header, created, &g_08C89A00, 2u);
+        const Ptr<Object_08AF7FF8_1> object = bits(self->container.fC);
+        object->bytecode = self + 0x50u;
         const s32 field_78 = signed_of(word(game, self + 0x78u) << 20) >> 20;  // signed 12 bits
-        set_frame_if_changed(game, bits(self->f38.fC), static_cast<u32>(field_78));
+        set_frame_if_changed(game, bits(self->container.fC), static_cast<u32>(field_78));
         put(game, self + 0x16Cu, 0u);
         fill_all_flags(game, self, 1u);
         find_archive_entry_by_name(game, self);
@@ -200,33 +200,33 @@ GT_FUNCTION(0x08885790u, get_transformed_point, Void, (Game &game, Ptr<Object_08
         const Ptr<Object_08884B98_object> node = bits(self->f48.f0);
         u32 index = 0u;
         if (node != 0u) index = call_virtual(game, node, 0x4Cu, {node, 0u}).v0;
-        const Ptr<Object_088853F0_1> owner = self->f38.f8[0u];
+        const Ptr<Object_088853F0_1> owner = self->container.f8[0u];
         Ptr<Object_08AF8CAC> entry = 0u;
-        if (owner != 0u) entry = owner->f30 + index * 48u;
+        if (owner != 0u) entry = owner->entries + index * 48u;
         if (entry == 0u) {
             out->f0 = 0u;
             out->f8 = 0u;
             out->f4 = 0u;
             return;
         }
-        const Ptr<Object_08885790_position> position = address_of(entry->f4);
+        const Ptr<Object_08885790_position> position = address_of(entry->position);
         const u32 x = word(game, entry + 4u);
         const u32 z = position->f8;
         const u32 y = position->f4;
         const Ptr<Object_08884B98_object> filter = bits(self->f48.f0);
-        point.f0 = x;
-        point.f4 = y;
-        point.f8 = z;
-        point.fC = bits_of(1.0f);
+        point.x = x;
+        point.y = y;
+        point.z = z;
+        point.w = bits_of(1.0f);
         if (filter != 0u) {
             const u32 transform = call_virtual(game, filter, 0x58u, {filter, 0u}).v0;
             transform_vector4_by_matrix(game, address_of(point), transform, address_of(point));
         }
     }
     transform_vector4_by_matrix(game, address_of(point), self, address_of(point));
-    const u32 y = point.f4;
-    const u32 z = point.f8;
-    const u32 x = point.f0;
+    const u32 y = point.y;
+    const u32 z = point.z;
+    const u32 x = point.x;
     out->f4 = y;
     out->f0 = x;
     out->f8 = z;
@@ -237,10 +237,10 @@ GT_FUNCTION(0x08885790u, get_transformed_point, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08885994u, swap_in_ready_back_buffer, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0886AF24> next_argument)) {
     {
         GT_FRAME(0x10u);
-        Ptr<Object_08AF8590> state = self->f60.f8[0u];
+        Ptr<Object_08AF8590> state = self->second_node.f8[0u];
         const u32 active = u16_at(game, state + 0x26u) & 1u;
         if (active == 0u) return;
-        const Ptr<Object_08885994_back> back = state->f14[1u - u8_at(game, state + 0x25u)].f0;
+        const Ptr<Object_08885994_back> back = state->back_buffers[1u - u8_at(game, state + 0x25u)].f0;
         if (back == 0u) return;
         const u32 ready = back->f18 & 1u;
         if (ready == 0u) return;
@@ -254,16 +254,16 @@ GT_FUNCTION(0x08885994u, swap_in_ready_back_buffer, Void, (Game &game, Ptr<Objec
         } else {
             detach_and_release_archive(game, self);
             release_held_object_via_virtual(game, self);
-            state = self->f60.f8[0u];
+            state = self->second_node.f8[0u];
             put8(game, state + 0x25u, 1u - u8_at(game, state + 0x25u));
-            state = self->f60.f8[0u];
-            const Ptr<Object_08885994_front> front = state->f14[u8_at(game, state + 0x25u)].f0;
+            state = self->second_node.f8[0u];
+            const Ptr<Object_08885994_front> front = state->back_buffers[u8_at(game, state + 0x25u)].f0;
             const Ptr<Object_088853F0_1> source = front != 0u ? Ptr<Object_088853F0_1>(front->f8) : nullptr;
             set_source_object_3(game, self, source);
         }
-        state = self->f60.f8[0u];
-        const u32 flags = with_bit_field(state->f24, 0u, 16, 1);
-        state->f24 = flags;
+        state = self->second_node.f8[0u];
+        const u32 flags = with_bit_field(state->flags, 0u, 16, 1);
+        state->flags = flags;
     }
     decrement_count_atomically(game, next_argument);
 }

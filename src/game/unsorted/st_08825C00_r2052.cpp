@@ -49,10 +49,10 @@ GT_FUNCTION(0x0887051Cu, set_rotation_from_angles, Void, (Game &game, Ptr<Object
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_0886CBE8_1> object = self->fC;
-    const u32 x = bits(object->f30.f0[0u]);
-    const u32 y = bits(object->f30.f0[1u]);
-    const u32 z = bits(object->f30.f0[2u]);
-    const u32 w = bits(object->f3C);
+    const u32 x = bits(object->rotation_vector.f0[0u]);
+    const u32 y = bits(object->rotation_vector.f0[1u]);
+    const u32 z = bits(object->rotation_vector.f0[2u]);
+    const u32 w = bits(object->rotation_w);
     local_0 = x;
     local_4 = y;
     local_8 = z;
@@ -61,10 +61,10 @@ GT_FUNCTION(0x0887051Cu, set_rotation_from_angles, Void, (Game &game, Ptr<Object
     rotate_about_z(game, self->fC, angle_14 * radians_per_degree);
     rotate_about_x(game, self->fC, angle_12 * radians_per_degree);
     const Ptr<Object_0886CBE8_1> target = self->fC;
-    bits(target->f30.f0[0u]) = local_0;
-    bits(target->f30.f0[1u]) = local_4;
-    bits(target->f30.f0[2u]) = local_8;
-    bits(target->f3C) = local_C;
+    bits(target->rotation_vector.f0[0u]) = local_0;
+    bits(target->rotation_vector.f0[1u]) = local_4;
+    bits(target->rotation_vector.f0[2u]) = local_8;
+    bits(target->rotation_w) = local_C;
 }
 
 // Feeds the holder's (a1) stream to self (a0) while 0x0886BAEC says 0: runs 0x08875AD8 on the cursor and skips that
@@ -76,23 +76,23 @@ GT_FUNCTION(0x08875DB0u, run_script_stream, Void, (Game &game, Ptr<Object_088759
     for (;;) {
         if (func_0886BAEC(game, pointer_cast<Object_0886B120>(self->f0)) != 0u) return;
         const Ptr<Object_088758C0> owner = holder->f0;
-        if (owner->f28 != owner->f2C) {
-            run_script_commands(game, self, owner->f28);
+        if (owner->start != owner->end) {
+            run_script_commands(game, self, owner->start);
             // Skips the rest of the current string and the zero bytes after it, never past the end.
             Ptr<Object_088758C0> stream = holder->f0;
-            Ptr<Object_088758C0_start> cursor = stream->f28;
+            Ptr<Object_088758C0_start> cursor = stream->start;
             bool in_string = true;
             for (;;) {
-                stream->f28 = cursor + 1u;
+                stream->start = cursor + 1u;
                 stream = holder->f0;
-                const bool at_zero = stream->f28->f0 == 0;
+                const bool at_zero = stream->start->f0 == 0;
                 if (in_string) {
                     in_string = !at_zero;
                 } else if (!at_zero) {
                     break;
                 }
-                cursor = stream->f28;
-                if (cursor == stream->f2C) break;
+                cursor = stream->start;
+                if (cursor == stream->end) break;
             }
             continue;
         }
@@ -102,8 +102,8 @@ GT_FUNCTION(0x08875DB0u, run_script_stream, Void, (Game &game, Ptr<Object_088759
         put(game, slot + 8u, 0u);
         release_block(game, item);
         decrement_second_count(game, self->f0);
-        const s32 pending = signed_of(self->f82C.f0);
-        if (pending > 0) self->f82C.f0 = static_cast<u32>(pending - 1);
+        const s32 pending = signed_of(self->entries.f0);
+        if (pending > 0) self->entries.f0 = static_cast<u32>(pending - 1);
         return;
     }
 }

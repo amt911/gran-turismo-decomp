@@ -180,14 +180,14 @@ GT_FUNCTION(0x08A9ACC8u, hArray_fill_from_source, Word, (Game &game, Ptr<hArray>
     u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 count = call_virtual(game, object, 0x7Cu, {object}).v0;
-    const Ptr<Object_089E8408_current> elements = address_of(self->f14);
+    const Ptr<Object_089E8408_current> elements = address_of(self->elements);
     GT_LOCAL(u32, blank, 0u);
     Holder_make_empty(game, address_of(blank));
     const Ptr<Object_08BF0C9C_1> begin = elements->f0[0u];
     const Ptr<Object_08BF0C9C_1> end = elements->f0[1u];
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     if (count < size) {
-        erase_holder_range(game, elements, begin + count * 4u, address_of(end->f0[0u].f0));
+        erase_holder_range(game, elements, begin + count * 4u, address_of(end->elements[0u].f0));
     } else {
         fill_insert_holder_copies(game, elements, end, count - size, &blank);
     }
@@ -226,7 +226,7 @@ GT_FUNCTION(0x08A9C1C0u, run_function_with_receiver, Void, (Game &game, u32 dest
     if (get_live_attached_object(game, object) == 0u) {
         object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        set_attached_object(game, object, owner->f34);
+        set_attached_object(game, object, owner->attached_object);
     }
     receiver = *target;
     if (receiver == 0u) gt_core_null_object_check(game);

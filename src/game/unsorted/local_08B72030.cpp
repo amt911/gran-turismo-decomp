@@ -29,14 +29,14 @@ u64 round_low_byte(u64 value) {
 // (low word first): classes 0-1 NaN, 2 zero, 4 infinity, else rounded, with denormals.
 GT_FUNCTION(0x08B72030u, pack_double, DoubleWord, (Game &game, Ptr<Object_08B70F70> record)) {
     const u32 kind = record->f0;
-    const u32 low = record->f10;
-    const u32 high = record->f14;
-    const u32 sign = record->f4;
+    const u32 low = record->low;
+    const u32 high = record->high;
+    const u32 sign = record->sign;
     if (kind < 2u) return double_from_parts(sign, 0x7FFu, high | 0x7FFFFu, 0xFFFFFFFFu);
     if (kind == 4u) return double_from_parts(sign, 0x7FFu, 0u, 0u);
     if (kind == 2u || (low | high) == 0u) return double_from_parts(sign, 0u, 0u, 0u);
 
-    const s32 exponent = signed_of(record->f8);
+    const s32 exponent = signed_of(record->exponent);
     u64 significand = pair(low, high);
     if (exponent >= -0x3FE) {
         if (exponent >= 0x400) return double_from_parts(sign, 0x7FFu, 0u, 0u);

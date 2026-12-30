@@ -41,8 +41,8 @@ GT_FUNCTION(0x088E16D4u, get_remaining_time, DoubleWord, (Game &game, Ptr<Object
     if (!(index < static_cast<s32>(limit))) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     if (func_088DAA84(game, self) == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     const Ptr<Object_088E7E94> entry = address_of(self->fC0->f0[index]);
-    if (entry->fC == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
-    if (static_cast<s32>(entry->f4) != 1) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    if (entry->linked_object == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    if (static_cast<s32>(entry->entry_type) != 1) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     if (is_effective_flag_set(game, entry) == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     const u32 scale = func_088D5D34(game, address_of(self->f4[0u]));
     if (static_cast<s32>(scale) < 0) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);

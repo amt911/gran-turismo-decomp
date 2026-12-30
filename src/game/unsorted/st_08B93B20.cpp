@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B94540u, replace_string_range_2, Void, (Game &game, Ptr<Object_0
     if (count != 0u) {
         const Ptr<Object_0880D054_2> destination = object->f0 + offset;
         if (count == 1u) {
-            destination->f0[0u] = *source;
+            destination->buffer[0u] = *source;
         } else {
             gt_libc_memcpy(game, destination, source, count);
         }
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08B975B8u, Class_08CBFBC8_relocate_block_and_place_textures, Word,
     {
         GT_FRAME(0x10u);
         result = self;
-        target = self->f8;
+        target = self->target;
         if (target != 0u) {
             relocate_track_block(game, target, self->f10);
             finish = (result = func_08AF6D14(game, pointer_cast<Object_08AF6D14>(Ptr<Object_0890153C>(target)))) == 0u;
@@ -134,8 +134,8 @@ GT_FUNCTION(0x08B9AC68u, Class_08CBFED8_destroy, Void, (Game &game, Ptr<u32>, u3
 GT_FUNCTION(0x08B9EE80u, Class_08CC02C0_clone_object, Word, (Game &game, Ptr<Object_08B9C1F8> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C1F8> copy = static_cast<u32>(operator_new(game, 8u));
-    copy->f0 = pointer_cast<Object_08B9F434_table>(methods_08CC02C0);
-    copy->f4 = source->f4;
+    copy->method_table = pointer_cast<Object_08B9F434_table>(methods_08CC02C0);
+    copy->bits = source->bits;
     return copy;
 }
 

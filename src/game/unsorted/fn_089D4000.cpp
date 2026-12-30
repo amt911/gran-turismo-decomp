@@ -324,7 +324,7 @@ GT_FUNCTION(0x089D5A90u, create_key_press_event, Void, (Game &game, u32 result))
     GT_LOCAL(u32, temporary, 4u);
     const Ptr<mKeyPressEvent> object = allocate_memory(game, 0x40u, 4u);
     construct_key_event(game, pointer_cast<mKeyEvent>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
-    object->f0 = methods_08CC9758;
+    object->method_table = methods_08CC9758;
     object->f3C = 0u;
     local_0 = object;
     func_089D5E8C(game, address_of(temporary), address_of(local_0));
@@ -393,10 +393,10 @@ GT_FUNCTION(0x089D5C90u, mKeyEvent_pass_event_classes_to_target, Void, (Game &ga
     u32 value = 0u;
     {
         GT_FRAME(0x10u);
-        target = self->f1C;
+        target = self->target;
         const u32 first = mKeyEvent_the_class(game);
         func_089A930C(game, target, first);
-        target = self->f1C;
+        target = self->target;
         value = mButtonEvent_the_class(game);
     }
     func_089A930C(game, target, value);
@@ -1027,8 +1027,8 @@ GT_FUNCTION(0x089D7530u, set_value_from_name_2, Word, (Game &game, Ptr<Object_08
 
 GT_FUNCTION(0x089D76A8u, Class_08CCF440_construct_2, Void, (Game &game, Ptr<Object_089D76A8> self)) {
     constexpr u32 kVtableF440 = methods_08CCF440;
-    self->f0[0u].f0 = kVtableF440;
-    self->f0[0u].f14 = 1.0f;
+    self->element[0u].f0 = kVtableF440;
+    self->element[0u].f14 = 1.0f;
     for (const u32 offset : {0x1Cu, 0x4u, 0x8u, 0xCu, 0x10u, 0x18u}) put(game, self + offset, 0u);
 }
 
@@ -1209,11 +1209,11 @@ GT_FUNCTION(0x089D7D04u, func_089D7D04, Void, (Game &game)) {
 GT_FUNCTION(0x089D7D54u, func_089D7D54, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = get_static_map(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 

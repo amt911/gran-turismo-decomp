@@ -72,8 +72,8 @@ GT_FUNCTION(0x08BEC948u, Class_08CCDE50_get_indexed_float_pair, Word, (Game &gam
     const Ptr<Object_08BEC948_second_target> second_target = answer + static_cast<u32>(signed_of(second_member) >> 1);
     const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->f0 + second_offset) : second_offset;
     const Ptr<Object_08BEC948_pair> pair = call_pointer(game, second_function, {second_target, prepared}).v0;
-    local_4.f0 = bits_of(pair->f0);
-    local_4.f4 = bits_of(pair->f4);
+    local_4.x = bits_of(pair->f0);
+    local_4.y = bits_of(pair->f4);
     make_float_pair_object(game, address_of(local_0), &local_4);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     return gt_core_holder_destroy(game, &local_0);

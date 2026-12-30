@@ -32,8 +32,8 @@ u32 copy_id_string(Game &game, u32 id_low, u32 id_high, u32 target) {
 // at owner+0x127 and +0x128. Answers 0 when the lookup of the id fails, 1 otherwise.
 GT_FUNCTION(0x08933A64u, load_two_converted_bytes, Word, (Game &game, Ptr<Object_0892C9F0> owner)) {
     GT_FRAME(0x20u);
-    const u32 id_low = owner->f0[0u].f8[6u];
-    const u32 id_high = owner->f0[0u].f8[7u];
+    const u32 id_low = owner->primary_record[0u].f8[6u];
+    const u32 id_high = owner->primary_record[0u].f8[7u];
     const Ptr<Object_089364AC> holder = SpecDB_instance(game);
     if (has_key_for_ids(game, holder, 0u, id_low, id_high) == 0u) return 0u;
     const Ptr<Object_089364AC> again = SpecDB_instance(game);
@@ -85,29 +85,29 @@ GT_FUNCTION(0x08B3E45Cu, initialize_record_with_buffers, Void, (Game &game, Ptr<
     put(game, frame.at(8u), signed_half);
     const u32 half = u16_at(game, frame.at(0x40u));
     init_object_with_1000(game, object);
-    object->f0 = kind;
+    object->voice_id = kind;
     object->f8 = byte;
-    object->fC = size;
+    object->size = size;
     const Ptr<Object_0880D054_2> block = allocate_aligned_block_3(game, heap, size, 0x10u);
-    object->f4 = block;
+    object->block = block;
     if (src != 0u) {
-        gt_libc_memcpy(game, block, src, object->fC);
+        gt_libc_memcpy(game, block, src, object->size);
     } else {
-        gt_libc_memset(game, address_of(block->f0[0u]), 0u, object->fC);
+        gt_libc_memset(game, address_of(block->buffer[0u]), 0u, object->size);
     }
-    object->f10 = x;
+    object->x = x;
     const u32 spilled_a = word(game, frame.at(0u));
-    const u32 block_size = object->fC;
+    const u32 block_size = object->size;
     object->f14 = spilled_a;
     const u32 spilled_b = word(game, frame.at(4u));
-    object->f16 = half;
+    object->channel_key = half;
     object->f15 = spilled_b;
-    object->f28 = word(game, frame.at(8u));
+    object->voice_group = word(game, frame.at(8u));
     const Ptr<u8> second = allocate_aligned_block_3(game, heap, block_size, 0x10u);
     object->f58 = second;
-    gt_libc_memset(game, second, 0u, object->fC);
-    if (name != 0u) libc_strncpy(game, address_of(object->f34), name, 0x20u);
-    object->f5C = heap;
+    gt_libc_memset(game, second, 0u, object->size);
+    if (name != 0u) libc_strncpy(game, address_of(object->name), name, 0x20u);
+    object->heap = heap;
 }
 
 } // namespace gt::game

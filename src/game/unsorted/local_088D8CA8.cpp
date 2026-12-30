@@ -43,7 +43,7 @@ GT_FUNCTION(0x088D8CA8u, copy_shared_members, Void, (Game &game, Ptr<Object_0886
         assign_ref(self + 0x67Cu + index * 8u, word(game, source + 4u + index * 8u));
     }
     frame.close();
-    assign_shared_entry_vector(game, self + 0x698u, address_of(source->f20));
+    assign_shared_entry_vector(game, self + 0x698u, address_of(source->entry_vector));
 }
 
 } // namespace gt::game

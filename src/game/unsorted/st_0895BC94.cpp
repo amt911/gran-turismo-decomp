@@ -76,7 +76,7 @@ GT_FUNCTION(0x0895F14Cu, func_0895F14C, Word, (Game &game)) {
 
 // Reads the object at object[8]; answers 5 when its byte at +0x67A is 0x14, else 4. a0 = object.
 GT_FUNCTION(0x0895F158u, get_code_from_type_byte, Word, (Game &game, Ptr<Object_08955774> object)) {
-    const Ptr<Object_08955774_q> inner = object->f8;
+    const Ptr<Object_08955774_q> inner = object->entity;
     const u32 flag = inner->f67A;
     return (flag ^ 0x14u) != 0u ? 5u : 4u;
 }
@@ -108,22 +108,22 @@ GT_FUNCTION(0x08962AC0u, create_request_buffer_and_text, Void, (Game &game, Ptr<
     const u32 slot12 = frame.at(0xCu);
     const u32 slot16 = frame.at(0x10u);
     const u32 slot20 = frame.at(0x14u);
-    const u32 size = request->f0;
-    const u32 name = request->f4;
+    const u32 size = request->size;
+    const u32 name = request->name;
     out->f0 = 0u;
-    out->f4 = 0u;
+    out->first_block = 0u;
     out->f8 = 0u;
-    out->fC = 0u;
+    out->second_block = 0u;
     if (size != 0u) {
         const Ptr<Object_08BE476C_1> answer = func_089624EC(game, owner);
         make_shared_pool_object(game, slot16, answer, size, 0x80u);
         const u32 pointer = word(game, slot16);
         const u32 holder = word(game, slot20);
         out->f0 = pointer;
-        if (holder != out->f4) {
+        if (holder != out->first_block) {
             retain_block(game, holder);
-            release_block(game, out->f4);
-            out->f4 = holder;
+            release_block(game, out->first_block);
+            out->first_block = holder;
         }
         release_block(game, word(game, slot20));
     }
@@ -142,10 +142,10 @@ GT_FUNCTION(0x08962AC0u, create_request_buffer_and_text, Void, (Game &game, Ptr<
             const Ptr<Object_08BAED0C> answer_4 = static_cast<u32>(operator_new(game, 0x18u));
             const Ptr<Object_08BAED0C> block = answer_4;
             block->f4 = 1u;
-            block->f0 = methods_08CC2FA8;
+            block->method_table = methods_08CC2FA8;
             block->f8 = 1u;
-            block->fC = text;
-            block->f10 = base;
+            block->text = text;
+            block->base_object = base;
             block->f14 = holder;
             retain_block(game, holder);
             slot4 = block;
@@ -164,10 +164,10 @@ GT_FUNCTION(0x08962AC0u, create_request_buffer_and_text, Void, (Game &game, Ptr<
         const u32 created = word(game, slot8);
         const u32 created_holder = word(game, slot12);
         out->f8 = created;
-        if (created_holder != out->fC) {
+        if (created_holder != out->second_block) {
             retain_block(game, created_holder);
-            release_block(game, out->fC);
-            out->fC = created_holder;
+            release_block(game, out->second_block);
+            out->second_block = created_holder;
         }
         release_block(game, word(game, slot12));
     }

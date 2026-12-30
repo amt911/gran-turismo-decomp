@@ -39,17 +39,17 @@ using namespace st_08876188;
 GT_FUNCTION(0x08882DC0u, Class_08CC1460_destroy, Word, (Game &game, Ptr<Object_08881A4C> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {31u, 8u}});
-    const Ptr<Object_088737EC> first = self->fC;
+    const Ptr<Object_088737EC> first = self->first_table;
     const Ptr<Object_0886AF24> second = self->f8;
-    self->f0 = methods_08CC1460;
+    self->method_table = methods_08CC1460;
     release_block_and_handle(game, first, second);
-    const Ptr<Object_08882928_helper> object = self->f10;
+    const Ptr<Object_08882928_helper> object = self->helper;
     if (object != 0u) {
-        call_virtual(game, object, 0u, {object, self->fC});
-        self->fC = 0u;
-        self->f10 = 0u;
+        call_virtual(game, object, 0u, {object, self->first_table});
+        self->first_table = 0u;
+        self->helper = 0u;
     }
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
@@ -60,7 +60,7 @@ GT_FUNCTION(0x0888B980u, Class_08CC1B78_post_message_nineteen, Word, (Game &game
     GT_FRAME(0xB0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xA0u}, {17u, 0xA4u}, {18u, 0xA8u}, {31u, 0xACu}});
     const float length = static_cast<float>(milliseconds) / 1000.0f;
-    const Ptr<Object_08865F04_2> source = self->f4;
+    const Ptr<Object_08865F04_2> source = self->entry_list;
     put(game, frame.at(0x10u), extra);
     put(game, frame.at(0xCu), high);
     put(game, frame.at(8u), low);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0888B980u, Class_08CC1B78_post_message_nineteen, Word, (Game &game
         ticks = half + half;
     }
     const float seconds = ticks / 1000.0f;
-    const Ptr<Object_08865F04_4> sink = self->f18;
+    const Ptr<Object_08865F04_4> sink = self->callback_target;
     put_float(game, frame.at(0x18u), seconds);
     return invoke_object_callback(game, pointer_cast<Object_088936A4>(sink), frame.at(0u));
 }
@@ -111,12 +111,12 @@ GT_FUNCTION(0x0889B810u, draw_lit_list_elements, Void, (Game &game, Ptr<Object_0
         if (0.0f < float_at(game, entries + index * 0x10u)) lit = 1u;
     }
     if (lit == 0u) return;
-    const Ptr<Object_08AF7FF8_1> owner = self->fB88->f68;
+    const Ptr<Object_08AF7FF8_1> owner = self->fB88->track;
     const u32 record = frame.at(0u);
     put(game, record, methods_08CC2260);
     put(game, record + 4u, owner);
     put(game, record + 8u, 0u);
-    owner->f4 = record;
+    owner->bytecode = record;
     s32 count = list->f38;
     // The flag is read back from the frame: the calls above can write over it.
     const Ptr<Object_0889B810> flag_slot = count > 0 ? Ptr<Object_0889B810>(self + word(game, frame.at(0x50u)) * 4u) : self;
@@ -143,14 +143,14 @@ GT_FUNCTION(0x0889B810u, draw_lit_list_elements, Void, (Game &game, Ptr<Object_0
         const float size = psp_mul(scale, entry->y);
         render::scale(game, size, size, size);
         put_float(game, record + 8u, height);
-        owner->f1C = height;
+        owner->height = height;
         render::disable(game, 0x6Du);
         run_one_or_all_track_entries(game, self->fB88, flag_slot->fB8C, 0u, 0u);
         render::enable(game, 0x6Du);
         render::pop_matrix(game);
         count = list->f38;
     }
-    owner->f4 = 0u;
+    owner->bytecode = 0u;
     put(game, record, methods_08CC2260);
     func_08AF86DC(game, record);
 }

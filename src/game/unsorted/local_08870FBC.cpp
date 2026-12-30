@@ -39,22 +39,22 @@ u64 owner_slot_query(Game &game, u32 self, u32 slot) {
 // Stores a vtable, calls the method at +0x2C on the object's sub-object (when set), then the second object's
 // method at slot 0 with the first object as the record; both pointers are cleared. Returns the second vtable.
 GT_FUNCTION(0x08870FBCu, destroy_subobject_and_record_pair, Word, (Game &game, Ptr<Object_0886FA90> self)) {
-    self->f0 = methods_08CBF948;
+    self->method_table = methods_08CBF948;
     GT_FRAME(0x10u);
-    const Ptr<Object_088737EC> first_obj = self->fC;
+    const Ptr<Object_088737EC> first_obj = self->record_holder;
     const u32 x = word(game, first_obj + 0x80u);
     if (x != 0u) {
         call_slot(game, x, 0x2Cu, {x});
-        put(game, self->fC + 0x80u, 0u);
+        put(game, self->record_holder + 0x80u, 0u);
     }
-    const Ptr<Object_08870FBC_second_obj> second_obj = self->f10;
+    const Ptr<Object_08870FBC_second_obj> second_obj = self->second_obj;
     if (second_obj != 0u) {
-        const Ptr<Object_088737EC> first = self->fC;
+        const Ptr<Object_088737EC> first = self->record_holder;
         call_virtual(game, second_obj, 0u, {second_obj, first});
-        self->fC = 0u;
-        self->f10 = 0u;
+        self->record_holder = 0u;
+        self->second_obj = 0u;
     }
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 

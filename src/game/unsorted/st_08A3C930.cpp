@@ -203,7 +203,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             gt_core_holder_destroy(game, &name);
             release_string_r395(game.rt, game.ctx, name_text, frame.at(0x05u));
 
-            StringObject_make(game, &label.f0, &g_08CFF348);
+            StringObject_make(game, &label.core, &g_08CFF348);
             u32 kind_string;
             u32 literal_allocator;
             u32 text;
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             release_string_r395(game.rt, game.ctx, *Ptr<u32>{text}, allocator);
 
             const u32 label_field = get_or_insert_value_by_text(game, &record, text_08CAEFE0);
-            if (label_field != address_of(label)) gt_core_holder_reset(game, label_field, label.f0);
+            if (label_field != address_of(label)) gt_core_holder_reset(game, label_field, label.core);
 
             // 0x08A83160 takes its 64-bit number in a2:a3.
             const u32 second_field = get_or_insert_value_by_text(game, &record, text_08CAF004);
@@ -271,17 +271,17 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             const Ptr<Object_08B8A03C> vector = address_of(holder->f14);
             GT_LOCAL(u32, element, 0xCu);
             Holder_copy_3(game, address_of(element), &record);
-            const Ptr<Object_08B859C4_1> end = vector->f4;
-            if (end == vector->f8) {
-                insert_into_holder_vector(game, vector, holder->f14.f4, &element);
+            const Ptr<Object_08B859C4_1> end = vector->end;
+            if (end == vector->capacity) {
+                insert_into_holder_vector(game, vector, holder->f14.end, &element);
             } else if (end != 0u) {
                 Holder_copy_3(game, end, &element);
-                vector->f4 = vector->f4 + 4u;
+                vector->end = vector->end + 4u;
             } else {
-                vector->f4 = 4u;
+                vector->end = 4u;
             }
             gt_core_holder_destroy(game, &element);
-            gt_core_holder_destroy(game, &label.f0);
+            gt_core_holder_destroy(game, &label.core);
             gt_core_holder_destroy(game, &record);
             ++index;
             ++entry;

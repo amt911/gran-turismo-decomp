@@ -79,7 +79,7 @@ GT_FUNCTION(0x08BDBEC4u, Class_08CC5810_delete_object, Void, (Game &game, Ptr<u3
 
 // Loads object from field +0xC of self; if non-null calls 0x08916AB8(object), then tail-calls 0x08B64654(object).
 GT_FUNCTION(0x08BDBF9Cu, Class_08CC5890_delete_held_object, Void, (Game &game, Ptr<Object_08BDBF9C> self)) {
-    const Ptr<Object_08916A50> object = self->fC;
+    const Ptr<Object_08916A50> object = self->held_object;
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
@@ -121,9 +121,9 @@ GT_FUNCTION(0x08BDC1D8u, copy_shared_pointer_range_2, Word, (Game &game, Ptr<Obj
 
 // Adjustor thunk (this - 4): writes the three vtables into the object at a0 and returns 0x08CC5978 in v0 (and v1).
 GT_FUNCTION(0x08BDD760u, Class_08CC6200_set_vtables, Word, (Game &game, Ptr<Object_089293E4> self)) {
-    self->f0 = methods_08CBF428;
-    self->f4 = methods_08CC5978;
-    self->fC = methods_08CC2760;
+    self->method_table = methods_08CBF428;
+    self->secondary_method_table = methods_08CC5978;
+    self->tertiary_method_table = methods_08CC2760;
     return methods_08CC5978;
 }
 

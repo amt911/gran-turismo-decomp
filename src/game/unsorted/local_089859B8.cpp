@@ -88,7 +88,7 @@ GT_FUNCTION(0x089BDF98u, read_interned_name_property, Void, (Game &game, Ptr<Obj
     visit_string(game, visitor, address_of(local_8), frame.at(12u));
     set_interned_name(game, &local_4, address_of(local_8));
     assign_reference_2(game, address_of(self->f58), pointer_cast<Object_08A6A23C_1>(&local_4));
-    Symbol_release(game, &local_4.f0);
+    Symbol_release(game, &local_4.name);
     release_string(game, local_8);
 }
 

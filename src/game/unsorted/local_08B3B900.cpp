@@ -278,7 +278,7 @@ GT_FUNCTION(0x08B3B900u, insert_range_into_list, Void, (Game &game, Ptr<Object_0
     {
         u32 node = copy_node(game, value, false); ListNode_hook(game, node, pending_new);
     }
-    if (list->f0 == list) {  // no old range at all: the answer is the new range alone
+    if (list->next == list) {  // no old range at all: the answer is the new range alone
         {
             if (word(game, pending_new) != pending_new) {
                 splice_list_range(game, list, word(game, pending_new), pending_new);
@@ -289,7 +289,7 @@ GT_FUNCTION(0x08B3B900u, insert_range_into_list, Void, (Game &game, Ptr<Object_0
     }
     put(game, finished, finished);
     put(game, finished + 4u, finished);
-    Ptr<Object_08B3B900_next_old> old_node = pointer_cast<Object_08B3B900_next_old>(list->f0);
+    Ptr<Object_08B3B900_next_old> old_node = pointer_cast<Object_08B3B900_next_old>(list->next);
     for (;;) {
         pending_old[0] = address_of(pending_old[0]);
         pending_old[1] = address_of(pending_old[0]);

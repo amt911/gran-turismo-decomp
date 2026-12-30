@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B70F70u, add_unpacked_doubles, Word, (Game &game, Ptr<Object_08B
         if (rhs_class != 4u) {
             return lhs;
         }
-        return lhs->f4 == rhs->f4 ? lhs.address : (&g_08C966B0).address;
+        return lhs->sign == rhs->sign ? lhs.address : (&g_08C966B0).address;
     }
     if (rhs_class == 4u) {
         return rhs;
@@ -80,22 +80,22 @@ GT_FUNCTION(0x08B70F70u, add_unpacked_doubles, Word, (Game &game, Ptr<Object_08B
         }
         // Both zero: copy lhs, class 2, and the sign both share.
         out->f0 = 2u;
-        out->f4 = lhs->f4 & rhs->f4;
-        out->f8 = lhs->f8;
+        out->sign = lhs->sign & rhs->sign;
+        out->exponent = lhs->exponent;
         out->fC = lhs->fC;
-        out->f10 = lhs->f10;
-        out->f14 = lhs->f14;
+        out->low = lhs->low;
+        out->high = lhs->high;
         return out;
     }
     if (lhs_class == 2u) {
         return rhs;
     }
-    u32 exponent = lhs->f8;
-    u32 rhs_exponent = rhs->f8;
-    u32 lhs_low = lhs->f10;
-    u32 lhs_high = lhs->f14;
-    u32 rhs_low = rhs->f10;
-    u32 rhs_high = rhs->f14;
+    u32 exponent = lhs->exponent;
+    u32 rhs_exponent = rhs->exponent;
+    u32 lhs_low = lhs->low;
+    u32 lhs_high = lhs->high;
+    u32 rhs_low = rhs->low;
+    u32 rhs_high = rhs->high;
     const u32 distance = exponent - rhs_exponent;
     const s32 signed_distance = signed_of(distance);
     const s32 magnitude = signed_distance > -signed_distance ? signed_distance : -signed_distance;
@@ -127,8 +127,8 @@ GT_FUNCTION(0x08B70F70u, add_unpacked_doubles, Word, (Game &game, Ptr<Object_08B
         rhs_low = 0u;
         rhs_high = 0u;
     }
-    const u32 lhs_sign = lhs->f4;
-    const u32 rhs_sign = rhs->f4;
+    const u32 lhs_sign = lhs->sign;
+    const u32 rhs_sign = rhs->sign;
     u32 low = 0u;
     u32 high = 0u;
     u32 sign = 0u;
@@ -151,10 +151,10 @@ GT_FUNCTION(0x08B70F70u, add_unpacked_doubles, Word, (Game &game, Ptr<Object_08B
             high = (0u - high) - borrow;
             sign = 1u;
         }
-        out->f8 = exponent;
-        out->f10 = low;
-        out->f14 = high;
-        out->f4 = sign;
+        out->exponent = exponent;
+        out->low = low;
+        out->high = high;
+        out->sign = sign;
         // Left normalization: the loop runs while high-1 plus the low-word borrow is below 0x0FFFFFFF (and at the limit only
         // while the low word is non-zero); each pass stores the shifted mantissa and the decremented exponent.
         constexpr u32 kLimit = 0x0FFFFFFFu;
@@ -167,9 +167,9 @@ GT_FUNCTION(0x08B70F70u, add_unpacked_doubles, Word, (Game &game, Ptr<Object_08B
             high = (high << 1u) | (low >> 31u);
             low = next_low;
             --exponent;
-            out->f10 = low;
-            out->f14 = high;
-            out->f8 = exponent;
+            out->low = low;
+            out->high = high;
+            out->exponent = exponent;
             if (kLimit < (high - 1u) + borrow) break;
             if ((high - 1u) + borrow == kLimit && low == 0u) break;
         }
@@ -179,26 +179,26 @@ GT_FUNCTION(0x08B70F70u, add_unpacked_doubles, Word, (Game &game, Ptr<Object_08B
             high >>= 1u;
             low = keep | shifted_low;
             ++exponent;
-            out->f10 = low;
-            out->f14 = high;
-            out->f8 = exponent;
+            out->low = low;
+            out->high = high;
+            out->exponent = exponent;
         }
         out->f0 = 3u;
         return out;
     }
-    out->f4 = sign;
-    out->f8 = exponent;
-    out->f10 = low;
-    out->f14 = high;
+    out->sign = sign;
+    out->exponent = exponent;
+    out->low = low;
+    out->high = high;
     if (0x1FFFFFFFu < high) {
         const u32 keep = low & 1u;
         const u32 shifted_low = (high << 31u) | (low >> 1u);
         high >>= 1u;
         low = keep | shifted_low;
         ++exponent;
-        out->f10 = low;
-        out->f14 = high;
-        out->f8 = exponent;
+        out->low = low;
+        out->high = high;
+        out->exponent = exponent;
     }
     out->f0 = 3u;
     return out;

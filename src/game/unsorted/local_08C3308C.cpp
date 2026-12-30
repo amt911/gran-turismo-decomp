@@ -44,7 +44,7 @@ GT_FUNCTION(0x08C3308Cu, Class_08CD55C8_read_named_values_into_map, Word, (Game 
     if (count != 0u) {
         u32 index = 0u;
         do {
-            const Ptr<Object_08A71B00> reader = source->f4;
+            const Ptr<Object_08A71B00> reader = source->stream;
             ++index;
             name_string.f0 = kEmptyStringChars;
             if (reader == 0u) gt_core_null_object_check(game);
@@ -58,10 +58,10 @@ GT_FUNCTION(0x08C3308Cu, Class_08CD55C8_read_named_values_into_map, Word, (Game 
             const Ptr<Object_08C3308C_name_object> name_object = allocate_memory(game, 0x18u, 4u);
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(name_object));
             name_object->f0 = kNameObjectVtable;
-            Symbol_copy(game, address_of(name_object->f14), &key_ref.f0);
+            Symbol_copy(game, address_of(name_object->f14), &key_ref.name);
             object_slot = name_object;
             Holder_copy(game, &holder_ref, address_of(object_slot));
-            Symbol_release(game, &key_ref.f0);
+            Symbol_release(game, &key_ref.name);
             call_pointer(game, slot_target, {container, address_of(holder_ref), value_ref});
             gt_core_holder_destroy(game, &holder_ref);
             gt_core_holder_destroy(game, value_ref);

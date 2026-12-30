@@ -41,12 +41,12 @@ GT_FUNCTION(0x08940328u, configure_balance_values, Void, (Game &game, Ptr<Car> w
         byte2 = 0;
     }
     set_balance_value(game, writer, 3u, enabled);
-    set_balance_value(game, writer, 1u, static_cast<u32>(owner->f1C4));
+    set_balance_value(game, writer, 1u, static_cast<u32>(owner->balance_value_1));
     const u32 count = step_clamped_level(game, owner);
     set_balance_value(game, writer, 2u, count);
-    set_balance_value(game, writer, 5u, static_cast<u32>(owner->f1AC));
-    set_balance_value(game, writer, 6u, static_cast<u32>(owner->f1AD));
-    set_balance_value(game, writer, 4u, static_cast<u32>(owner->f1AE));
+    set_balance_value(game, writer, 5u, static_cast<u32>(owner->balance_value_5));
+    set_balance_value(game, writer, 6u, static_cast<u32>(owner->balance_value_6));
+    set_balance_value(game, writer, 4u, static_cast<u32>(owner->balance_value_4));
     const Ptr<u8> flags = address_of(target->f7);
     const s32 locked = target->f3;
     *flags = 0u;
@@ -108,9 +108,9 @@ GT_FUNCTION(0x08940A98u, reset_wheel_record, Void, (Game &game, Ptr<Car> object,
     record->fAC = 0u;
     record->fB0 = 0.0f;
     const Ptr<World> block = object->world;
-    const Ptr<Object_0895E63C> source = address_of(block->f64);
+    const Ptr<Object_0895E63C> source = address_of(block->wheel_record);
     if (func_0895EA38(game, source) != 0u) {
-        record->fB4 = block->f64.f0;
+        record->fB4 = block->wheel_record.negative_slip_threshold;
         if (func_0895EA44(game, source) == 0u) {
             if (record->fB4 < 0.0f) {
                 record->fB9 = 0xC1u;
@@ -118,17 +118,17 @@ GT_FUNCTION(0x08940A98u, reset_wheel_record, Void, (Game &game, Ptr<Car> object,
                 record->fB9 = 0u;
             }
         }
-        record->f5C = 1.0f - source->f4;
+        record->f5C = 1.0f - source->reduction_factor;
     }
     if (func_0895EA44(game, source) != 0u) {
-        const float value = source->f50;
+        const float value = source->low_value;
         record->fB0 = value;
         if (value < 0.0f) {
             record->fB9 = 0xC1u;
         } else {
             record->fB9 = 0u;
         }
-        record->f5C = psp_mul(record->f5C, 1.0f - source->f54);
+        record->f5C = psp_mul(record->f5C, 1.0f - source->scaling_reduction);
     }
 }
 
@@ -138,11 +138,11 @@ GT_FUNCTION(0x0894A01Cu, update_drive_direction, Void, (Game &game, Ptr<Car> obj
     GT_FRAME(0x10u);
     const Ptr<CarState> car = object->state;
     const s32 mode = car->f510;
-    const u32 current = car->f5F8;
+    const u32 current = car->gear;
     u32 direction = 0u;
     if (mode == 0) {
         const float speed = car->speed;
-        if (float_of(0x3E8E38E4u) < speed || 0.0f < car->f534) {
+        if (float_of(0x3E8E38E4u) < speed || 0.0f < car->throttle_input) {
             direction = 1u;
         } else if (!(speed < float_of(0xBE8E38E4u))) {
             return;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x0894A01Cu, update_drive_direction, Void, (Game &game, Ptr<Car> obj
     }
     if (direction == 1u ? current != 0u : current == 0u) return;
     func_0895DCAC(game, object, direction);
-    const u32 marked = func_0895BBC4(game, address_of(object->record->f270));
+    const u32 marked = func_0895BBC4(game, address_of(object->record->vehicle_state));
     if (marked != 0u) car->f5F9 = 2u;
 }
 

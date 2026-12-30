@@ -58,7 +58,7 @@ GT_FUNCTION(0x08AD6334u, release_pool_item, Void, (Game &game, Ptr<Object_08AD63
         GT_FRAME(0x10u);
         if (item == 0u) return;
         const u32 value = Class_08CD6FA8_get_slot_index(game, object, item);
-        set_bit_4(game, address_of(object->f1C), value, 0u);
+        set_bit_4(game, address_of(object->allocation_bitmap), value, 0u);
     }
     push_node_onto_pool_free_list(game, object, pointer_cast<Object_08B2B800_1>(item));
 }
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AD63FCu, acquire_pool_item, Word, (Game &game, Ptr<Object_08AD63
     const Ptr<Object_08AD63FC_result> found = pop_free_node(game, object);
     if (found != 0u) {
         const u32 value = Class_08CD6FA8_get_slot_index(game, object, found);
-        set_bit_4(game, address_of(object->f1C), value, 1u);
+        set_bit_4(game, address_of(object->allocation_bitmap), value, 1u);
     }
     return found;
 }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08AD650Cu, find_listeners_by_name, Word, (Game &game, Ptr<Object_0
         const u32 found = query_listeners_by_name(game, key);
         out->f0 = found;
         if (found != 0u) {
-            out->f4 = extra;
+            out->flags = extra;
             stored = 1u;
         }
     }

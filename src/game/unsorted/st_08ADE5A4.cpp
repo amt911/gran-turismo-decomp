@@ -80,23 +80,23 @@ GT_FUNCTION(0x08ADE5A4u, update_active_entries_2, Void, (Game &game, float dt)) 
 
     for (s32 i = 0; i < count; ++i) {
         const Ptr<Object_08ADDF88> entry = word(game, entries + static_cast<u32>(i) * 4u);
-        if (entry->f34 <= 0.0f) continue;
-        if (entry->fE9 <= 0 && (entry->f8A[2u].f1 & 4u) != 0u) continue;
+        if (entry->duration <= 0.0f) continue;
+        if (entry->stage <= 0 && (entry->node_flags[2u].f1 & 4u) != 0u) continue;
         call_enter_hook(game);
-        const float elapsed = entry->f30 + dt;
-        const float duration = entry->f34;
-        entry->f30 = elapsed;
+        const float elapsed = entry->elapsed + dt;
+        const float duration = entry->duration;
+        entry->elapsed = elapsed;
         float ratio = elapsed / duration;
         if (duration <= elapsed) {
-            entry->f30 = 0.0f;
-            entry->f34 = 0.0f;
+            entry->elapsed = 0.0f;
+            entry->duration = 0.0f;
             ratio = g_08CB6074;
         }
-        const u32 start = entry->f2E;
-        const s32 span = entry->f2C - static_cast<s16>(start);
+        const u32 start = entry->start_level;
+        const s32 span = entry->target_level - static_cast<s16>(start);
         const float progress = psp_mul(ratio, static_cast<float>(span));
         const u32 step = static_cast<u32>(gt::trunc_word(progress));
-        entry->f2A = start + step;
+        entry->current_level = start + step;
         store_scaled_sine_values(game, entry, 0u);
         call_leave_hook(game);
     }
@@ -119,13 +119,13 @@ GT_FUNCTION(0x08ADE5A4u, update_active_entries_2, Void, (Game &game, float dt)) 
 
     for (s32 i = 0; i < count; ++i) {
         const Ptr<Object_08ADDF88> entry = word(game, entries + static_cast<u32>(i) * 4u);
-        const u32 flags = static_cast<u32>(s8(entry->f8A[2u].f1));
-        const u32 state = static_cast<u32>(entry->f8A[2u].f0);
+        const u32 flags = static_cast<u32>(s8(entry->node_flags[2u].f1));
+        const u32 state = static_cast<u32>(entry->node_flags[2u].f0);
         if ((flags & 1u) == 0u) {
             continue;
         }
         if ((state & 1u) != 0u) {
-            const u32 callback = entry->f90->f0;
+            const u32 callback = entry->callback_table->f0;
             if (callback != 0u) call_pointer(game, callback, {entry});
         }
         if ((state & 2u) != 0u) {
@@ -133,26 +133,26 @@ GT_FUNCTION(0x08ADE5A4u, update_active_entries_2, Void, (Game &game, float dt)) 
             continue;
         }
         if ((state & 8u) != 0u) {
-            const Ptr<Object_08ADDF88> callback = entry->f90->f18;
+            const Ptr<Object_08ADDF88> callback = entry->callback_table->f18;
             if (callback != 0u) call_pointer(game, callback, {entry, 0u});
         }
         if ((state & 4u) != 0u) {
-            const u32 callback = entry->f90->f10;
+            const u32 callback = entry->callback_table->f10;
             if (callback != 0u) call_pointer(game, callback, {entry, bit_field(flags, 2, 1)});
         }
-        const s32 field_EA = entry->fEA;
+        const s32 field_EA = entry->entry_kind;
         if (field_EA >= 0 && add_on_flag_rise(game, entry, dt) != 0u) {
-            const u32 callback = entry->f90->f14;
-            if (callback != 0u) call_pointer(game, callback, {entry, static_cast<u32>(entry->fE8)});
+            const u32 callback = entry->callback_table->f14;
+            if (callback != 0u) call_pointer(game, callback, {entry, static_cast<u32>(entry->armed)});
             call_enter_hook(game);
-            const s32 field_E8 = entry->fE8;
+            const s32 field_E8 = entry->armed;
             if (field_E8 != 0) {
-                const u32 cleared = entry->fC & ~0x42u;
-                entry->fC = cleared;
+                const u32 cleared = entry->flags & ~0x42u;
+                entry->flags = cleared;
             }
             call_leave_hook(game);
         }
-        const u32 update = entry->f90->f8;
+        const u32 update = entry->callback_table->f8;
         if (update != 0u) {
             call_pointer(game, update, {entry}, {dt});
         }
@@ -175,41 +175,41 @@ GT_FUNCTION(0x08ADE8C4u, update_active_entries, Void, (Game &game, float dt)) {
 
     for (s32 i = 0; i < count; ++i) {
         const Ptr<Object_08ADDF88> entry = word(game, entries + static_cast<u32>(i) * 4u);
-        if ((s8(entry->f8A[2u].f1) & 1) == 0) {
+        if ((s8(entry->node_flags[2u].f1) & 1) == 0) {
             continue;
         }
-        const u32 callback = entry->f90->fC;
+        const u32 callback = entry->callback_table->fC;
         if (callback != 0u) call_pointer(game, callback, {entry}, {dt});
-        const u32 flags = entry->fC;
+        const u32 flags = entry->flags;
         if ((flags & 0x100u) != 0u) {
-            const u32 ticks = entry->fEC;
+            const u32 ticks = entry->tick_count;
             entry->fF0 = 0.0f;
-            entry->fEC = ticks + 1u;
+            entry->tick_count = ticks + 1u;
         }
-        const s32 kind = entry->fEA;
+        const s32 kind = entry->entry_kind;
         if (kind >= 0) {
             const Ptr<Object_08ADE8C4_kinds> kinds = table->f24;
-            const s32 ticks = signed_of(entry->fEC);
+            const s32 ticks = signed_of(entry->tick_count);
             const s32 limit = kinds[kind].fEC;
             if (ticks < limit) entry->fF0 += dt;
         }
-        if ((flags & 0x10u) != 0u && (entry->f11 & 1u) == 0u) {
+        if ((flags & 0x10u) != 0u && (entry->entry_flags & 1u) == 0u) {
             destroy_node_2(game, entry, 0u);
             continue;
         }
-        const u32 stage = u8(entry->fE9);
+        const u32 stage = u8(entry->stage);
         const s32 signed_stage = static_cast<s8>(stage);
-        if (signed_stage <= 0 || !(entry->f34 <= entry->f30)) {
-            entry->fFC = 0.0f;
+        if (signed_stage <= 0 || !(entry->duration <= entry->elapsed)) {
+            entry->accumulator = 0.0f;
         } else if (signed_stage < 2) {
-            entry->fE9 = stage + 1u;
-            entry->fFC = 0.0f;
+            entry->stage = stage + 1u;
+            entry->accumulator = 0.0f;
         } else {
             destroy_node_2(game, entry, 0u);
             continue;
         }
-        entry->f3C[2u].f0 = 0u;
-        entry->f8A[2u].f0 = 0u;
+        entry->sound_parameters[2u].f0 = 0u;
+        entry->node_flags[2u].f0 = 0u;
     }
 }
 
@@ -233,15 +233,15 @@ GT_FUNCTION(0x08AEDB60u, set_record_xy, Void, (Game &game, u32 object, u32 input
     if (record == 0u) return;
     s32 x = signed_of(input_x);
     s32 y = signed_of(input_y);
-    const u32 flags = record->fC & 0x80u;
+    const u32 flags = record->flags & 0x80u;
     if (flags != 0u) {
         x = static_cast<s32>(input_x * 0x16A2u) >> 12;
         y = static_cast<s32>(input_y * 0x16A2u) >> 12;
     }
     x = std::clamp(x, -0x1000, 0x1000);
     y = std::clamp(y, -0x1000, 0x1000);
-    record->f42 = static_cast<u32>(y);
-    record->f40 = static_cast<u32>(x);
+    record->y = static_cast<u32>(y);
+    record->x = static_cast<u32>(x);
       // v0 is left from the lower-bound test of x
 }
 

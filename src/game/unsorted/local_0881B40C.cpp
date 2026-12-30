@@ -82,14 +82,14 @@ GT_FUNCTION(0x0881B40Cu, deserialize_from_buffer, Word, (Game &game, Ptr<Object_
     copy_blocks(game, self, source, 0x30u);
 
     const Ptr<Object_0881B40C_first> first = address_of(source->f30);
-    u32 result = gt_libc_memcpy(game, self->f30, address_of(first->f0), self->f0[0u].f0 * 34u);
+    u32 result = gt_libc_memcpy(game, self->entries, address_of(first->f0), self->entry_header[0u].f0 * 34u);
 
-    const u32 records = first + self->f0[0u].f0 * 34u;
+    const u32 records = first + self->entry_header[0u].f0 * 34u;
     copy_blocks(game, self + 0x34u, records, 0x190u);
     copy_blocks(game, self + 0x1C4u, records + 0x190u, 0x190u);
 
     u32 cursor = records + 0x320u;
-    for (u32 i = 0u; i < 30u; ++i) cursor = (result = func_088A6DE4(game, address_of(self->f354[i]), cursor));
+    for (u32 i = 0u; i < 30u; ++i) cursor = (result = func_088A6DE4(game, address_of(self->slots[i]), cursor));
     return result;
 }
 
@@ -123,7 +123,7 @@ GT_FUNCTION(0x088223A4u, define_structure_with_seven_members, Word, (Game &game,
         Symbol_from_text(game, frame.at(spec.temp_slot), spec.temp_text);
         stType_construct_5(game, widget, frame.at(spec.temp_slot));
         Symbol_release(game, frame.at(spec.temp_slot));
-        widget->f0 = spec.vtable;
+        widget->method_table = spec.vtable;
         if (item == 0u) widget->f38 = 0x10u;
         put(game, frame.at(spec.pointer_slot), widget);
         Holder_copy_6(game, frame.at(spec.handle_slot), frame.at(spec.pointer_slot));

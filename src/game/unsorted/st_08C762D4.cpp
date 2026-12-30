@@ -70,12 +70,12 @@ GT_FUNCTION(0x08C78744u, Fstream_destroy_and_free, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        object->f0 = methods_08CDC454;
-        object->fB0.f0 = methods_08CDC47C;
-        object->f8 = methods_08CDC468;
-        Filebuf_destroy(game, address_of(object->fC));
+        object->method_table = methods_08CDC454;
+        object->stream_block.method_table = methods_08CDC47C;
+        object->secondary_method_table = methods_08CDC468;
+        Filebuf_destroy(game, address_of(object->file_buffer));
         install_vtable_pointers(game, object, &g_08CDC424);
-        object->fB0.f0 = methods_08CDB088;
+        object->stream_block.method_table = methods_08CDB088;
         destroy_callback_list_and_reference(game, object + 0xB0u);
     }
     operator_delete(game, object);

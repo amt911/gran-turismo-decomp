@@ -106,7 +106,7 @@ GT_FUNCTION(0x0897A8BCu, MUpdateContext_existGpbBinary, Void, (Game &game, u32 r
     if (result != address_of(holder)) gt_core_holder_reset(game, result, created);
     gt_core_holder_destroy(game, &holder);
 
-    release_string_056(game.rt, game.ctx, text.f0, frame.at(0u));
+    release_string_056(game.rt, game.ctx, text.string_rep, frame.at(0u));
     gt_core_holder_destroy(game, &lookup);
 }
 
@@ -190,12 +190,12 @@ GT_FUNCTION(0x0897E2E0u, reset_timer, Word, (Game &game, Ptr<mToolTipFace> self)
     case 12: duration = 5.0f; break;
     default: duration = 11.25f; break;
     }
-    self->f238 = duration;
+    self->duration = duration;
     const float half_rate = float_at(game, self + 0x200u) * 0.5f;
-    const float base = self->f238;
+    const float base = self->duration;
     const u32 state = word(game, self + 0x1ECu);
-    self->f234 = 0.0f;
-    self->f238 = base * half_rate;
+    self->scroll_rate = 0.0f;
+    self->duration = base * half_rate;
     if (state == 3u) {
         put8(game, self + 0x206u, 20u);
         return 20u;

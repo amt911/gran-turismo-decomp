@@ -118,18 +118,18 @@ GT_FUNCTION(0x08B25968u, inflate_compressed_stream, Word, (Game &game, Ptr<Objec
 
     r.count = static_cast<std::int16_t>(r.u16at(self + 0x20u));
     self->f22 = 0u;
-    r.buf = self->f4;
-    r.ptr = self->f8;
-    r.end = self->fC;
-    r.window = self->f10;
-    r.out = self->f18;
-    r.out_end = self->f1C;
+    r.buf = self->buffer;
+    r.ptr = self->ptr;
+    r.end = self->end;
+    r.window = self->window;
+    r.out = self->output;
+    r.out_end = self->output_end;
     r.wpos = 0;
     if (r.count < 0) {
         r.count += 16;
         if (r.ptr == r.end) {
-            self->f20 = static_cast<std::uint16_t>(r.count);
-            self->f8 = r.end;
+            self->count = static_cast<std::uint16_t>(r.count);
+            self->ptr = r.end;
             r.call_slot_plain(2u);
             r.reload();
         }
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08B25968u, inflate_compressed_stream, Word, (Game &game, Ptr<Objec
                 });
             }
             for (u32 i = hclen; i < 19u; ++i) set8(sp + u8_at(game, kOrderTable + i), 0u);
-            Ptr<Object_08B24DF8> table = self->f24;
+            Ptr<Object_08B24DF8> table = self->table;
             r.spill();
             const s32 used = static_cast<s32>(build_huffman_table(game, table, 0x600u, sp, 0x13u, 7u, 0u, 0u));
             r.explicit_regs = true;
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08B25968u, inflate_compressed_stream, Word, (Game &game, Ptr<Objec
                 remaining -= static_cast<s32>(repeat);
             }
             if (failed) break;
-            table = self->f24;
+            table = self->table;
             r.spill();
             const s32 lit_used = static_cast<s32>(build_huffman_table(game, table, 0x600u, lens, hlit, 9u, kLengthBase, 0x101u));
             if (lit_used < 0) { failed = true; break; }
@@ -320,7 +320,7 @@ GT_FUNCTION(0x08B25968u, inflate_compressed_stream, Word, (Game &game, Ptr<Objec
             for (; p < sp + 0x136u; ++p) set8(p, 7u);
             for (; p < sp + 0x13Eu; ++p) set8(p, 8u);
             for (u32 q = sp; q < sp + 0x1Eu; ++q) set8(q, 5u);
-            const Ptr<Object_08B24DF8> table = self->f24;
+            const Ptr<Object_08B24DF8> table = self->table;
             r.spill();
             const u32 used = build_huffman_table(game, table, 0x600u, sp + 0x1Eu, 0x120u, 9u, kLengthBase, 0x101u);
             r.explicit_regs = true;

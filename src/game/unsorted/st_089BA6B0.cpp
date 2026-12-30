@@ -30,8 +30,8 @@ using namespace structured;
 // head = node. v0 = the old head.
 GT_FUNCTION(0x089BA6B0u, push_node_to_front, Word, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_089B8804> node)) {
     const Ptr<Object_089B8804> head = object->f44;
-    node->f18 = head;
-    if (head != 0u) head->f14 = node;
+    node->next_node = head;
+    if (head != 0u) head->prev_node = node;
     object->f44 = node;
     return head;
 }

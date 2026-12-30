@@ -16,10 +16,10 @@ using namespace structured;
 // Float at index a2 of the table at word(a0 + 0x48) (entries 8 bytes, the second word points at floats indexed by a1 * 4).
 // f0 = 0.0 unless a2 < the count at +0x44 (signed). v0 = 1 when in range, else 0 (and 0 is returned).
 GT_FUNCTION(0x08900E14u, get_second_pair_row_value, Float, (Game &game, Ptr<Object_08900DE8> self, u32 column, u32 index)) {
-    const u32 count = self->f44;
+    const u32 count = self->count;
     const bool in_range = signed_of(index) < signed_of(count);
     if (!in_range) return 0.0f;
-    const Ptr<Object_08900E14_entry> entry = self->f48 + index * 8u;
+    const Ptr<Object_08900E14_entry> entry = self->entries + index * 8u;
     return entry->f4[column];
 }
 
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08900F20u, get_row_value_2, Float, (Game &game, Ptr<Object_08900F2
 
 // Reduces the angle f12 modulo the period at self + 0x14 into (-period, period]; returns the remainder in f0.
 GT_FUNCTION(0x0890103Cu, wrap_by_period, Float, (Game &game, Ptr<Object_08900DE8> self, float angle)) {
-    const float period = self->f14;
+    const float period = self->wrap_period;
     if (period < angle) {
         const float steps = static_cast<float>(trunc_word(angle / period));
         angle -= period * steps;
@@ -62,9 +62,9 @@ GT_FUNCTION(0x089032FCu, get_entry_index_range, Void, (Game &game, Ptr<Object_08
 
 // Float i of row j (rows of 8 bytes at +0x58, the float array at +4 of each); 0.0 unless j < the u16 count at +0x38.
 GT_FUNCTION(0x0890337Cu, get_first_pair_row_value, Float, (Game &game, Ptr<Object_08903350> self, u32 column, u32 row_index)) {
-    const u32 count = self->f38;
+    const u32 count = self->row_count;
     if (!(signed_of(row_index) < signed_of(count))) return 0.0f;
-    const Ptr<Object_0890337C_row> row = self->f58 + row_index * 8u;
+    const Ptr<Object_0890337C_row> row = self->rows + row_index * 8u;
     const Ptr<float> element = address_of(row->f4[column]);
     return *element;
 }
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08905FD8u, reset_child_records, Void, (Game &game, Ptr<Object_0890
         reset_inner_records(game, word(game, block + offset), value);
     }
     frame.close();
-    reset_inner_records(game, block->f14, value);
+    reset_inner_records(game, block->child_records, value);
 }
 
 // Tail-calls 089062A8(1, 0xFFFF).

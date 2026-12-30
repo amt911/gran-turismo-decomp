@@ -132,7 +132,7 @@ GT_FUNCTION(0x088294C8u, func_088294C8, Word, (Game &game, Ptr<Object_088294C8> 
 }
 
 GT_FUNCTION(0x088294D0u, func_088294D0, Word, (Game &game, Ptr<Object_0881B068> self)) {
-    return self->f0[1u].f4;
+    return self->interface_objects[1u].end;
 }
 
 GT_FUNCTION(0x08829598u, set_first_event_callback_2, Void, (Game &game, u32 event_callback)) {

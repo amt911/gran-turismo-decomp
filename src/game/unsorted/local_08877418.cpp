@@ -250,7 +250,7 @@ GT_FUNCTION(0x08877418u, set_item_up_vector, Void, (Game &game, Ptr<Object_08875
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
     (void)Tokenizer_start(game, &local_10, text);
     (void)parse_float_list(game, self, &local_4.f0, pointer_cast<Object_088755E4_2>(&local_10), 3u);
-    if (static_cast<s32>(local_10.f8) >= 3) {
+    if (static_cast<s32>(local_10.count) >= 3) {
         const Ptr<Object_08877418_object> object = find_named_child_two(game, self, text_08CA0074);
         if (object != 0u) (void)set_up_vector(game, address_of(object->fC), &local_4);
     }
@@ -264,7 +264,7 @@ GT_FUNCTION(0x088774D8u, apply_float_triple_to_named_child, Void, (Game &game, P
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
     (void)Tokenizer_start(game, &local_10, text);
     (void)parse_float_list(game, self, &local_4, pointer_cast<Object_088755E4_2>(&local_10), 3u);
-    if (static_cast<s32>(local_10.f8) >= 3) {
+    if (static_cast<s32>(local_10.count) >= 3) {
         const Ptr<Object_088774D8_object> object = find_named_child_two(game, self, text_08CA0074);
         if (object != 0u) (void)set_forward_vector(game, address_of(object->fC), pointer_cast<Object_08AF43D0_1>(&local_4));
     }
@@ -278,7 +278,7 @@ GT_FUNCTION(0x08877598u, set_item_position, Void, (Game &game, Ptr<Object_088756
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
     (void)Tokenizer_start(game, &local_10, text);
     (void)parse_float_list(game, self, &local_4.f0[0], pointer_cast<Object_088755E4_2>(&local_10), 3u);
-    if (static_cast<s32>(local_10.f8) >= 3) {
+    if (static_cast<s32>(local_10.count) >= 3) {
         const Ptr<Object_08877598_object> object = find_named_child_two(game, self, text_08CA0074);
         if (object != 0u) (void)set_position_3(game, address_of(object->fC), &local_4);
     }
@@ -292,7 +292,7 @@ GT_FUNCTION(0x08877D64u, set_target_first_vector, Void, (Game &game, Ptr<Object_
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
     (void)Tokenizer_start(game, &local_4, text);
     (void)parse_float_list(game, self, frame.at(0x14u), pointer_cast<Object_088755E4_2>(&local_4), 4u);
-    const s32 count = static_cast<s32>(local_4.f8);
+    const s32 count = static_cast<s32>(local_4.count);
     if (count >= 3) {
         if (count == 3) put(game, frame.at(0x20u), 0x3F800000u);
         const Ptr<Object_08877D64_object> object = func_0886AFA8(game, self->f0);
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08877E28u, set_target_third_vector, Void, (Game &game, Ptr<Object_
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
     (void)Tokenizer_start(game, &local_4, text);
     (void)parse_float_list(game, self, frame.at(0x14u), pointer_cast<Object_088755E4_2>(&local_4), 4u);
-    const s32 count = static_cast<s32>(local_4.f8);
+    const s32 count = static_cast<s32>(local_4.count);
     if (count >= 3) {
         if (count == 3) put(game, frame.at(0x20u), 0x3F800000u);
         const Ptr<Object_08877E28_object> object = func_0886AFA8(game, self->f0);
@@ -322,7 +322,7 @@ GT_FUNCTION(0x08877EECu, set_target_second_vector, Void, (Game &game, Ptr<Object
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
     (void)Tokenizer_start(game, &local_4, text);
     (void)parse_float_list(game, self, frame.at(0x14u), pointer_cast<Object_088755E4_2>(&local_4), 4u);
-    const s32 count = static_cast<s32>(local_4.f8);
+    const s32 count = static_cast<s32>(local_4.count);
     if (count >= 3) {
         if (count == 3) put(game, frame.at(0x20u), 0x3F800000u);
         const Ptr<Object_08877EEC_object> object = func_0886AFA8(game, self->f0);
@@ -428,12 +428,12 @@ GT_FUNCTION(0x08BF29ACu, Class_08CCE330_get_bound_bool, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x08BF3C94u, Class_08CCE4F8_get_bound_uint, Word, (Game &game, Ptr<Object_08BF3AF8> self, u32 out, Ptr<Object_08BF3C94_2> slot)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 adjust = self->f18;
+    const u32 adjust = self->adjust;
     const u32 object = slot->f0;
     const u32 pointer = self->f14;
     const Ptr<Object_08BF3C94_receiver> receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
     const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, receiver->f0 + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
-    const u32 adjust2 = self->f20;
+    const u32 adjust2 = self->second_adjust;
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
     const u32 second = call_pointer(game, ptmf_function(game, receiver2, self->f1C, adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)assign_uint_value(game, address_of(local_0), second);
@@ -613,8 +613,8 @@ GT_FUNCTION(0x08C1E150u, Class_08CD2120_call_uint_getter_chain, Word, (Game &gam
 // `jal SlotObject_destroy`, a0 = this from the delay slot of the first release call it skips) and a counter step that stays above zero (the `bgtz` lands on the same call).
 GT_FUNCTION(0x08C22D58u, hVoid_destroy_and_free, Void, (Game &game, Ptr<hVoid> self)) {
     GT_FRAME(0x20u);
-    const u32 chars = self->f14;
-    self->f0 = methods_08CD3150;
+    const u32 chars = self->file_name;
+    self->method_table = methods_08CD3150;
     (void)release_string(game, frame.at(0u), chars, &g_08D74FD0, 0x08B8542Cu, 0u);
     (void)SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     free_memory(game, self);

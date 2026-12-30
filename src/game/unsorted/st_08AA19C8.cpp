@@ -181,7 +181,7 @@ GT_FUNCTION(0x08AA3DD0u, Math_floor, Word, (Game &game, u32 self, u32, Ptr<Objec
 GT_FUNCTION(0x08AA5D2Cu, write_bytes_via_held_object, Word, (Game &game, Ptr<Object_08AA5D2C> holder, u32 first, u32 second)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const Ptr<Object_08AA5D2C_object> object = holder->f0;
+    const Ptr<Object_08AA5D2C_object> object = holder->held_object;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 method = object->f0->f10C;
     frame.close();

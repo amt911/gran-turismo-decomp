@@ -36,16 +36,16 @@ GT_FUNCTION(0x088F65E4u, set_value_and_angle, Void, (Game &game, Ptr<Object_088F
 // 0 or less) unless it is the shared empty one. Returns 0x0897D548(object).
 GT_FUNCTION(0x08BEF6F4u, Class_08CCE158_destroy, Word, (Game &game, Ptr<Object_0897D5D0> object)) {
     GT_FRAME(0x20u);
-    object->f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
-    const Ptr<Object_089ACCA0_1> list_e4 = address_of(object->fE4);
-    func_08BEEA84(game, list_e4->f0, list_e4->f4);
-    const Ptr<Object_08984824_answer> begin_e4 = list_e4->f0;
+    object->method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
+    const Ptr<Object_089ACCA0_1> list_e4 = address_of(object->right_vector);
+    func_08BEEA84(game, list_e4->begin, list_e4->end);
+    const Ptr<Object_08984824_answer> begin_e4 = list_e4->begin;
     if (begin_e4 != 0u) free_memory(game, begin_e4);
-    const Ptr<Object_089ACCA0_1> list_cc = address_of(object->fCC);
-    func_08BEEA84(game, list_cc->f0, list_cc->f4);
-    const Ptr<Object_08984824_answer> begin_cc = list_cc->f0;
+    const Ptr<Object_089ACCA0_1> list_cc = address_of(object->left_vector);
+    func_08BEEA84(game, list_cc->begin, list_cc->end);
+    const Ptr<Object_08984824_answer> begin_cc = list_cc->begin;
     if (begin_cc != 0u) free_memory(game, begin_cc);
-    const u32 owner = object->f30;
+    const u32 owner = object->style;
     const u32 header = owner - 0xCu;
     if (header != &g_08D74FD0) {
         const u32 released = exchange_and_add(game, owner - 4u, 0xFFFFFFFFu);

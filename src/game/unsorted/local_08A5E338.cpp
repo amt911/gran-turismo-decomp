@@ -50,9 +50,9 @@ GT_FUNCTION(0x08A61C58u, append_owner_records, Word, (Game &game, Ptr<Object_08A
         result = insert_twelve_byte_record(game, list, cursor, &first_record);
     } else {
         if (cursor != 0u) {
-            cursor->f0[0u].f8 = field3c;
-            cursor->f0[0u].f0 = field18;
-            cursor->f0[0u].f4 = field34;
+            cursor->records[0u].f8 = field3c;
+            cursor->records[0u].f0 = field18;
+            cursor->records[0u].f4 = field34;
         }
         list->f4 = list->f4 + 0xCu;
     }
@@ -76,9 +76,9 @@ GT_FUNCTION(0x08A61C58u, append_owner_records, Word, (Game &game, Ptr<Object_08A
                 const u32 second = record.f4;
                 const u32 third = record.f8;
                 result = record.f0;
-                cursor->f0[0u].f4 = second;
-                cursor->f0[0u].f0 = result;
-                cursor->f0[0u].f8 = third;
+                cursor->records[0u].f4 = second;
+                cursor->records[0u].f0 = result;
+                cursor->records[0u].f8 = third;
             }
             list->f4 = list->f4 + 0xCu;
         }

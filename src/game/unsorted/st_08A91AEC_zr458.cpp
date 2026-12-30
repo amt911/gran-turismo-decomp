@@ -46,17 +46,17 @@ GT_FUNCTION(0x08AAE4E4u, insert_recursive_value_into_list, Void, (Game &game, u3
     value_slot = value;
     func_08AAE20C(game, &third_slot, address_of(value_slot));
 
-    const Ptr<u32> finish = list->f4;
-    const u32 end = list->f8;
+    const Ptr<u32> finish = list->end;
+    const u32 end = list->capacity;
     if (finish == end) {
         insert_one_element_2(game, list, finish, address_of(third_slot));
     } else {
         Ptr<u32> next = finish;
         if (finish != 0u) {
             func_08AAE214(game, finish, &third_slot);
-            next = list->f4;
+            next = list->end;
         }
-        list->f4 = next + 4u;
+        list->end = next + 4u;
     }
     gt_core_holder_destroy(game, &third_slot);
 }

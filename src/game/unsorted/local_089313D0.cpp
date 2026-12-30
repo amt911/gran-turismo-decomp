@@ -94,7 +94,7 @@ GT_FUNCTION(0x08970B80u, mWidget_load_cond_focus, Word, (Game &game, Ptr<mWidget
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {31u, 0x2Cu}});
-    if ((object->fE4 & 0x20u) == 0u) {
+    if ((object->control_flags & 0x20u) == 0u) {
         object->fE0 = with_bit_field(object->fE0, 0xFu, 4u, 4u);
     }
     const u32 reader = frame.at(8u);
@@ -103,8 +103,8 @@ GT_FUNCTION(0x08970B80u, mWidget_load_cond_focus, Word, (Game &game, Ptr<mWidget
     call_pointer(game, table->f8, {stream, reader, table});
     destroy_reader_r2258(game, reader);
     edit_two_flag_fields(game, object, 2u, local_4);
-    const u32 flags = object->fE4 | 0x20u;
-    object->fE4 = flags;
+    const u32 flags = object->control_flags | 0x20u;
+    object->control_flags = flags;
     return flags;
 }
 

@@ -115,7 +115,7 @@ GT_FUNCTION(0x08AE3AECu, free_voices_for_message, Word, (Game &game, Ptr<Object_
 // and in other nodes the entries that match those three themselves.
 GT_FUNCTION(0x08AE4230u, flag_matching_entries, Void, (Game &game, Ptr<Object_08AE3678> query, u32 key, u32 extra)) {
     const u32 first_node = g_08D40938;
-    const Ptr<s16> id_address = query->f24;
+    const Ptr<s16> id_address = query->id_pointer;
     Ptr<Object_08AE4230_node> node = live_node_838(game.rt, game.ctx, first_node);
     const u32 id = static_cast<u32>(*id_address);
     while (node != 0u) {
@@ -145,11 +145,11 @@ GT_FUNCTION(0x08AE4BA4u, func_08AE4BA4, Word, (Game &, u32 preferred, u32 fallba
 // a0 goes to the 0x80 / 0x90 commands; a non-zero a2 sets byte +0x55 on an unknown command. Returns 0 only when 0xB0 fails.
 GT_FUNCTION(0x08AE5D60u, process_next_stream_event, Word, (Game &game, u32 value, Ptr<Object_08AE3678> object, u32 flag)) {
     GT_FRAME(0x30u);
-    const u32 read_method = object->f2C;
-    const u32 previous_position = object->f48;
+    const u32 read_method = object->read_method;
+    const u32 previous_position = object->current_position;
     u32 code;
     if ((call_pointer(game, read_method, {object}).v0 & 0x80u) != 0u) {
-        const u32 fetched = call_pointer(game, object->f34, {object}).v0;
+        const u32 fetched = call_pointer(game, object->handler, {object}).v0;
         code = fetched & 0xFFu;
         object->f54 = fetched;
     } else {
@@ -157,15 +157,15 @@ GT_FUNCTION(0x08AE5D60u, process_next_stream_event, Word, (Game &game, u32 value
     }
     const u32 command = code & 0xF0u;
     const u32 operand = code & 0xFu;
-    if (command >= u32(object->f84) && command <= u32(object->f85) && operand >= u32(object->f86) &&
-        operand <= object->f87) {
+    if (command >= u32(object->command_min) && command <= u32(object->command_max) && operand >= u32(object->operand_min) &&
+        operand <= object->operand_max) {
         const u32 high_byte = call_pointer(game, object->f30, {object, 1u}).v0 << 8;
         const u32 peek_method = object->f30;
         // v0 still holds the shifted high byte at this call: an empty method hands it back
         low_word_before(game, high_byte);
         const u32 low_byte = call_address(game, peek_method, {object, 0u}).v0;
         const u32 packed = code << 16 | high_byte | low_byte;
-        const Ptr<Object_08AE3708_slots> table = object->f10->f10;
+        const Ptr<Object_08AE3708_slots> table = object->current_entry->f10;
         push_entry_queue_item(game, table->f8, packed);
     }
     switch (command) {
@@ -180,8 +180,8 @@ GT_FUNCTION(0x08AE5D60u, process_next_stream_event, Word, (Game &game, u32 value
         break;
     case 0xB0u:
         if (handle_control_change(game, object, operand) == 0u) {
-            object->f48 = previous_position;
-            object->f4C = 0u;
+            object->current_position = previous_position;
+            object->clock = 0u;
             return 0u;
         }
         break;
@@ -201,8 +201,8 @@ GT_FUNCTION(0x08AE5D60u, process_next_stream_event, Word, (Game &game, u32 value
         if ((g_08CDFB3C->f0 & 1u) != 0u) {
             log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x9AAu, text_08C918EC, code);
         }
-        if (flag != 0u) object->f55 = 1u;
-        call_pointer(game, object->f34, {object});
+        if (flag != 0u) object->stop_flag = 1u;
+        call_pointer(game, object->handler, {object});
         break;
     }
     return 1u;

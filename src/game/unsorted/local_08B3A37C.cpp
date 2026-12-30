@@ -61,12 +61,12 @@ GT_FUNCTION(0x08C338D4u, find_or_insert_string_key, Word, (Game &game, Ptr<Objec
         const Ptr<Object_08838DA8_1> data = *key;
         u32 difference = word(game, data - 0xCu);
         put(game, frame.at(4u), difference);
-        const Ptr<Object_08838DA8_1> node_key = found->f10.f0;
+        const Ptr<Object_08838DA8_1> node_key = found->entry.f0;
         const u32 node_length = word(game, node_key - 0xCu);
         put(game, frame.at(8u), node_length);
         const u32 shorter = word(game, node_length < difference ? frame.at(8u) : frame.at(4u));
         difference -= node_length;
-        const u32 result = gt_libc_memcmp(game, *key, found->f10.f0, shorter);
+        const u32 result = gt_libc_memcmp(game, *key, found->entry.f0, shorter);
         if (result != 0u) difference = result;
         if (static_cast<s32>(difference) >= 0) {
             return found + 0x14u;

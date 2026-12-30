@@ -61,8 +61,8 @@ GT_FUNCTION(0x08A4E634u, print_formatted_text, Void, (Game &game, Ptr<Object_08A
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A4DE78, sink, 0u);
     Class_08CD1EF8_construct_2(game, &sink, object, inverted);
-    const u32 flags = object->f58;
-    object->f70 = 0xFFFFFFFFu;
+    const u32 flags = object->flags;
+    object->next_index = 0xFFFFFFFFu;
     if ((flags & 0x1000u) != 0u) format_to_sink(game, pointer_cast<Object_08B36358>(&sink), text, value);
     else Class_08CD1EF8_layout_plain_text(game, &sink, text, gt_libc_strlen(game, text));
     update_and_draw_sprites(game, object, 0u, inverted);
@@ -123,23 +123,23 @@ GT_FUNCTION(0x08A5058Cu, release_font_resources, Void, (Game &game, Ptr<Object_0
     u32 last;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A50EC0> first = object->fC;
+        const Ptr<Object_08A50EC0> first = object->first_font;
         if (first != 0u) {
             stop_thread_and_close_fonts(game, first);
-            const Ptr<Object_08A50EC0> current = object->fC;
+            const Ptr<Object_08A50EC0> current = object->first_font;
             if (current != 0u) {
                 func_08B28BE0(game);
                 operator_delete(game, current);
             }
         }
-        const Ptr<Object_08A4FC60> second = object->f8;
+        const Ptr<Object_08A4FC60> second = object->second_font;
         if (second != 0u) {
             destroy_string_reference_holder(game, second);
             operator_delete(game, second);
         }
-        const u32 third = object->f4;
+        const u32 third = object->second_handle;
         if (third != 0u) platform::font_done_lib(game, third);
-        last = object->f0;
+        last = object->first_handle;
     }
     if (last != 0u) platform::font_done_lib(game, last);
 }
@@ -148,10 +148,10 @@ GT_FUNCTION(0x08A5058Cu, release_font_resources, Void, (Game &game, Ptr<Object_0
 // set, stores the third and fourth words 0x08B551D0 returns, divided by the table's floats +8 and +0xC, at +0x7C and +0x80.
 GT_FUNCTION(0x08A50B8Cu, begin_drawing, Void, (Game &game, Ptr<Object_08A4CDD8> object)) {
     GT_FRAME(0x20u);
-    object->f84 = 0u;
-    object->f88 = 0u;
-    object->f8C = 0u;
-    object->f90.f0 = 0u;
+    object->first_palette = 0u;
+    object->second_palette = 0u;
+    object->previous_palette = 0u;
+    object->row.f0 = 0u;
     render::enable(game, 0x8002u);
     render::enable(game, 2u);
     render::disable(game, 0x6Du);
@@ -173,9 +173,9 @@ GT_FUNCTION(0x08A50B8Cu, begin_drawing, Void, (Game &game, Ptr<Object_08A4CDD8> 
     const float width = static_cast<float>(s32_at(game, frame.at(8u)));
     const float divisor_x = float_at(game, g_08CF68E8 + 8u);
     const float height = static_cast<float>(s32_at(game, frame.at(0xCu)));
-    object->f7C = width / divisor_x;
+    object->width = width / divisor_x;
     const Ptr<Object_08A50B8C_current> current = g_08CF68E8;
-    object->f80 = height / current->fC;
+    object->height = height / current->fC;
 }
 
 // Sets up the object at a0: makes a temporary string, passes it to the object's virtual +0x108, releases it, replaces the
@@ -217,25 +217,25 @@ GT_FUNCTION(0x08A52D3Cu, construct_sized_record, Void, (Game &game, u32 destinat
     func_08A52AA8(game, address_of(record_holder), address_of(local_10));
     if (size >= 0) {
         const Ptr<stArray> block = allocate_memory(game, 0x44u, 4u);
-        stArray_construct(game, block, &record_holder.f0, static_cast<u32>(size));
+        stArray_construct(game, block, &record_holder.core, static_cast<u32>(size));
         local_4 = block;
         Holder_copy_6(game, address_of(local_C), address_of(local_4));
         gt_core_holder_reset(game, &record_holder, local_C);
         gt_core_holder_destroy(game, &local_C);
     }
-    const u32 record = record_holder.f0;
+    const u32 record = record_holder.core;
     if (record == 0u) gt_core_null_object_check(game);
     call_virtual(game, record, 0x15Cu, {record, 0u});
-    const u32 other = record_holder.f0;
+    const u32 other = record_holder.core;
     if (other == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, other, 0x120u, {other}).v0;
     const Ptr<Object_08A56018> wrapper = allocate_memory(game, 0x18u, 4u);
     Class_08CD2100_construct(game, wrapper, 0u, answer, option, extra);
     local_0.f0 = wrapper;
     gt_core_holder_copy_2(game, &local_8, &local_0);
-    construct_st_record(game, destination, &record_holder.f0, &local_8.f0, 0u);
-    gt_core_holder_destroy(game, &local_8.f0);
-    gt_core_holder_destroy(game, &record_holder.f0);
+    construct_st_record(game, destination, &record_holder.core, &local_8.core_holder, 0u);
+    gt_core_holder_destroy(game, &local_8.core_holder);
+    gt_core_holder_destroy(game, &record_holder.core);
 }
 
 // Stores in the holder a0 an object made by 0x08A52D3C from the source a1; its size is the virtual +0x3C of *a3 when a2 > 0,
@@ -289,7 +289,7 @@ GT_FUNCTION(0x08A54830u, stStructure_get_member_value, Word, (Game &game, Ptr<st
 GT_FUNCTION(0x08A54958u, stStructure_lookup_structure_entry, Word, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54958_1> strings, u32 key, u32 output)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A54958_node> node = find_structure_member_node(game, address_of(self->f38), key);
+    const Ptr<Object_08A54958_node> node = find_structure_member_node(game, address_of(self->member_tree), key);
     if (node == self + 0x3Cu) return node;
     const Ptr<Object_08A54958_cell> cell = address_of(node->f14);
     const u32 position = string_position_094(game.rt, game.ctx, cell, strings);

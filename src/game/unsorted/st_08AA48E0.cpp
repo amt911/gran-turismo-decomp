@@ -81,13 +81,13 @@ GT_FUNCTION(0x08AA95E8u, get_string_at_index, Void, (Game &game, u32 result, Ptr
 // containers at +0x20 and +8 and the holder at +4.
 GT_FUNCTION(0x08AA96B4u, Class_08CD5358_destroy, Word, (Game &game, Ptr<Object_08AA961C> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CD5358;
-    release_string_range_2(game, self->f20.f4.f10.f4, self->f20.f4.f10.f8);
-    const Ptr<u32> block = self->f20.f4.f10.f4;
+    self->method_table = methods_08CD5358;
+    release_string_range_2(game, self->f20.string_tree.entry.f4, self->f20.string_tree.entry.f8);
+    const Ptr<u32> block = self->f20.string_tree.entry.f4;
     if (block != 0u) free_memory(game, block);
-    erase_subtree_3(game, address_of(self->f20), self->f20.f4.f4.f0);
+    erase_subtree_3(game, address_of(self->f20), self->f20.string_tree.parent.root);
     destroy_string_tree_via_erase_str(game, self + 0x8u, word(game, self + 0x10u));
-    return gt_core_holder_destroy(game, address_of(self->f4));
+    return gt_core_holder_destroy(game, address_of(self->source_holder));
 }
 
 // a0 = the object, a1 = an output holder: looks up the handler for the key from 0x08AA8F38(a0); with one, calls

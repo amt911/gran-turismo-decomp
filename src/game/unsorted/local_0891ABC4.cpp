@@ -27,11 +27,11 @@ float add_to(float total, float term) { return std::isnan(total) ? float_of(bits
 // self+0x1FC follow the controller of `self`; kind 2 leaves the values; any other kind relaxes toward the value at self+0x200.
 GT_FUNCTION(0x0891ABC4u, Class_08CC5C48_update_steering, Void, (Game &game, Ptr<Object_0891A6BC> self, Ptr<Object_08865F04_2> other)) {
     GT_FRAME(0x70u);
-    Ptr<Object_0891A698> holder = self->f1F8;
+    Ptr<Object_0891A698> holder = self->child;
     float first = func_0891A698(game, holder);
     float second = func_0891A874(game, holder);
     float third = func_0891A864(game, holder);
-    const u32 kind = self->f1FC;
+    const u32 kind = self->kind;
     if (kind == 1u || kind == 3u || kind == 4u) {
         const u32 controller = func_089260F4(game, self);
         const float scale0 = call_virtual(game, controller, 0x30u, {controller, 0u}).f0;
@@ -44,8 +44,8 @@ GT_FUNCTION(0x0891ABC4u, Class_08CC5C48_update_steering, Void, (Game &game, Ptr<
         const u32 sub_second = call_virtual(game, controller, 0x28u, {controller, 3u}).v0;
         const u32 add_second = call_virtual(game, controller, 0x28u, {controller, 4u}).v0;
         const u32 flip = call_virtual(game, controller, 0x28u, {controller, 8u}).v0;
-        holder = self->f1F8;
-        const u32 marker = holder->f29;
+        holder = self->child;
+        const u32 marker = holder->marker;
         if (marker == 0u) {
             first = add_to(first, psp_mul(scale1, float_of(0xC0000000u)));  // -2.0
             second = add_to(second, psp_mul(scale0, float_of(0x3F333333u))); // 0.7
@@ -66,13 +66,13 @@ GT_FUNCTION(0x0891ABC4u, Class_08CC5C48_update_steering, Void, (Game &game, Ptr<
         if (word(game, frame.at(0x14u)) != 0u) first = truncate_float_2(game, first);
         if (word(game, frame.at(0x10u)) != 0u) second = truncate_float_2(game, second);
         if (flip != 0u) {
-            holder->f29 = marker ^ 1u;
-            holder = self->f1F8;
+            holder->marker = marker ^ 1u;
+            holder = self->child;
         }
         third = add_to(third, psp_mul(scale2, float_of(0x3C8EFA35u)));  // degrees to radians
         self->f200 = first;
     } else if (kind != 2u) {
-        const float converted = wrap_by_selected_period(game, pointer_cast<Object_088C9544_1>(other->f5E8.f28.fC), self->f200);
+        const float converted = wrap_by_selected_period(game, pointer_cast<Object_088C9544_1>(other->f5E8.channel.tail), self->f200);
         self->f200 = converted;
         const float range = get_course_length(game, other);
         const float distance = std::fabs(converted - first);
@@ -88,22 +88,22 @@ GT_FUNCTION(0x0891ABC4u, Class_08CC5C48_update_steering, Void, (Game &game, Ptr<
             }
         }
         const float base = self->f200;
-        const float pull = psp_mul(base - first, self->f204);
+        const float pull = psp_mul(base - first, self->pull_factor);
         first = add_to(pull, first);
-        holder = self->f1F8;
+        holder = self->child;
     }
     set_pair_keeping_previous(game, holder, first, second);
-    func_0891A87C(game, self->f1F8, third);
-    const u32 final_kind = self->f1FC;
+    func_0891A87C(game, self->child, third);
+    const u32 final_kind = self->kind;
     if (final_kind == 3u) {
-        func_0891A884(game, self->f1F8, 0.0f, float_of(0x3DE147AEu), 0.0f);
+        func_0891A884(game, self->child, 0.0f, float_of(0x3DE147AEu), 0.0f);
     } else if (final_kind == 4u) {
-        func_0891A884(game, self->f1F8, float_of(0xBA095D0Bu), float_of(0x3E570A3Du), float_of(0x39302928u));
+        func_0891A884(game, self->child, float_of(0xBA095D0Bu), float_of(0x3E570A3Du), float_of(0x39302928u));
     } else {
-        func_0891A884(game, self->f1F8, 0.0f, 0.0f, 0.0f);
+        func_0891A884(game, self->child, 0.0f, 0.0f, 0.0f);
     }
-    self->f1F8->f8 = other;
-    apply_argument_along_chain(game, pointer_cast<Object_0892632C>(self->f1F8), self + 0x10u);
+    self->child->f8 = other;
+    apply_argument_along_chain(game, pointer_cast<Object_0892632C>(self->child), self + 0x10u);
     put_float(game, frame.at(0xCu), 1.0f);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);

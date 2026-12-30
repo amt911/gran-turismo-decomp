@@ -38,7 +38,7 @@ GT_FUNCTION(0x089AF334u, mRenderContext_set_cursor, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x50u);
     GT_LOCAL(Object_089DFAAC_1, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
-    const Ptr<Object_08808D54> source = object->fC0;
+    const Ptr<Object_08808D54> source = object->cursor;
     if (source == 0u) return;
     func_089DFAAC(game, source, &local_18, &local_1C);
     struct Literal {
@@ -86,11 +86,11 @@ GT_FUNCTION(0x089AF334u, mRenderContext_set_cursor, Void, (Game &game, Ptr<Objec
         first = 0u;
         second = 0u;
     }
-    if (first == object->fF0 && second == object->fF4) return;
+    if (first == object->target_x && second == object->target_y) return;
     const u32 toggled = object->fFA ^ 1u;
-    object->fF0 = first;
+    object->target_x = first;
     object->fFB = toggled;
-    object->fF4 = second;
+    object->target_y = second;
 }
 
 // Mode 1 with value 0xFFFF registers two callback sets and eight entries, returning the last registration call's result;

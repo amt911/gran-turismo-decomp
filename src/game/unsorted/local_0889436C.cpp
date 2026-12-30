@@ -65,7 +65,7 @@ GT_FUNCTION(0x088A78D4u, copy_allocated_object_from_pointer, Word, (Game &game, 
     if (allocator_flag_byte != 0u) {
         obj = func_08B2B3EC(game, 0x4D8u);
         func_088A73E4(game, obj);
-        Ptr<Object_088A5450>(obj)->f0 = methods_08CC2BE8;
+        Ptr<Object_088A5450>(obj)->method_table = methods_08CC2BE8;
     } else {
         obj = static_cast<u32>(operator_new(game, 0x4D8u));
         construct_car_parameter(game, obj);

@@ -174,7 +174,7 @@ GT_FUNCTION(0x08A4D9ECu, get_text_end_position, Void, (Game &game, Ptr<Object_08
 // and, if its handle is not zero, opens it (0x08A4DD6C) and stores it. Returns 0.
 GT_FUNCTION(0x08A4DDB8u, reload_texture_file, Void, (Game &game, Ptr<Object_08A4CD1C> object, u32 source)) {
     GT_FRAME(0x90u);
-    if (object->fA4 != 0u) free_record_table(game, object);
+    if (object->record_table != 0u) free_record_table(game, object);
 
     const u32 loaded = frame.at(0x40u);
     request_file_with_zero_pair_2(game, loaded, source, 1u);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08A4DDB8u, reload_texture_file, Void, (Game &game, Ptr<Object_08A4
     const Ptr<Object_08A4DD6C> handle = word(game, record + 0x20u);
     if (handle != 0u) {
         relocate_and_place_textures(game, handle);
-        object->fA4 = handle;
+        object->record_table = handle;
     }
 }
 
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08A4E58Cu, print_text, Void, (Game &game, Ptr<Object_08A4CDD8> obj
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08A4DE78, scratch, 0u);
     Class_08CD1EF8_construct_2(game, &scratch, object, inverted);
-    if ((object->f58 & 0x1000u) != 0u) {
+    if ((object->flags & 0x1000u) != 0u) {
         layout_marked_up_text(game, pointer_cast<Object_08A4DFB4>(&scratch), text);
     } else {
         const u32 length = gt_libc_strlen(game, text);

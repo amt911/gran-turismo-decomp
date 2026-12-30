@@ -142,13 +142,13 @@ GT_FUNCTION(0x08BCCA54u, Class_08CC43B8_construct, Word, (Game &game, u32 holder
 // Below the record count (the exact division by 40) it goes to 0x08BE5DC0, otherwise index minus the count goes to 0x08BE6DB8. The scratch object
 // gets the vtable 0x08CCE6E0 and 0x089D6684 destroys it; that call's result is returned.
 GT_FUNCTION(0x08BE7134u, mScalarInterpolator_resize_records, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
-    const Ptr<Object_08BE5A78> container = address_of(self->fA8);
+    const Ptr<Object_08BE5A78> container = address_of(self->records);
     const u32 vtable = methods_08CCE6E0;
     GT_FRAME(0x40u);
     const u32 temporary = frame.at(0u);
     Class_08CCF440_construct_2(game, temporary);
-    const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(self->fA8.f0);
-    const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(container->f4);
+    const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(self->records.begin);
+    const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(container->end);
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 3);
     const u32 limit = count * 0xCCCCCCCDu;  // the low word: exact division by 5
     const Ptr<Object_08BE58C0_result> element = begin + index * 40u;

@@ -70,9 +70,9 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
     GT_FRAME(0x40u);
     const Ptr<CarState> car = self->state;
     const Ptr<CarRecord> state = self->record;
-    const Ptr<Object_0893EB08> tuned = address_of(state->f270);
+    const Ptr<Object_0893EB08> tuned = address_of(state->vehicle_state);
     const u32 countdown = car->f512;
-    u32 gear = car->f5F8;
+    u32 gear = car->gear;
 
     if (countdown != 0u) {
         gear = (countdown - 1u) & 0xFFu;
@@ -102,9 +102,9 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
     } else if (speed < -slow && gear != 0u) {
         return 0u;
     }
-    if (signed_of(gear) > 0 && signed_of(gear) < signed_of(tuned->f10)) {
-        const float needed = static_cast<float>(signed_of(state->f170.fCC + 0x1F4u)) * float_of(0x3DD67750u);
-        if (needed / tuned->f80[gear] < speed) {
+    if (signed_of(gear) > 0 && signed_of(gear) < signed_of(tuned->gear_count)) {
+        const float needed = static_cast<float>(signed_of(state->engine.limit + 0x1F4u)) * float_of(0x3DD67750u);
+        if (needed / tuned->gear_speeds[gear] < speed) {
             return gear + 1u;
         }
     }
@@ -116,7 +116,7 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
         }
     } else if (kind == 2u) {
         const s32 request = car->f511;
-        if (request > 0 && signed_of(gear) < signed_of(state->f270.f10)) {
+        if (request > 0 && signed_of(gear) < signed_of(state->vehicle_state.gear_count)) {
             car->f512 = 1u;
             return gear + 1u;
         }
@@ -134,7 +134,7 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
             return keep;
         }
         const s32 wanted = signed_of(get_gear_for_engine_speed(game, self, 0u, speed));
-        const s32 top = signed_of(state->f270.f10);
+        const s32 top = signed_of(state->vehicle_state.gear_count);
         const s32 next = wanted < top ? wanted : top;
         return next != signed_of(gear) ? static_cast<u32>(next) : keep;
     }
@@ -145,14 +145,14 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
     s32 upper_value;
     s32 score;
     if (gear == 1u) {
-        if (tuned->f10 == gear) {
+        if (tuned->gear_count == gear) {
             return keep;
         }
         upper_value = signed_of(get_scaled_gear_value_a(game, self, 1u));
         score = -20000;
     } else {
         upper_value = 20000;
-        if (signed_of(gear) < signed_of(tuned->f10)) {
+        if (signed_of(gear) < signed_of(tuned->gear_count)) {
             upper_value = signed_of(get_scaled_gear_value_a(game, self, gear));
         }
         u32 total = get_scaled_entry_halfword(game, self, gear);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
     // The type byte at tuned + 0 says which of the four slots are checked: the first pair, the second or both.
     bool check_first_pair = false;
     bool check_second_pair = false;
-    const u32 type = tuned->f0;
+    const u32 type = tuned->drivetrain_type;
     if (type < 0xCu) {
         const u32 type_bit = 1u << type;
         if ((type_bit & 0xA06u) != 0u) {
@@ -178,11 +178,11 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
         }
     }
 
-    const s32 boundary = car->f58E;
+    const s32 boundary = car->rpm_limit;
     if (boundary < score) {
-        const u32 previous = car->f5F8 - 1u;
-        if (tuned->f2 != 1u || func_0895BBB4(game, tuned) == 0u ||
-            car->f53C <= float_of(0x3F4CCCCDu)) {
+        const u32 previous = car->gear - 1u;
+        if (tuned->driven_axle != 1u || func_0895BBB4(game, tuned) == 0u ||
+            car->brake_input <= float_of(0x3F4CCCCDu)) {
             return previous;
         }
         const u32 wanted = get_gear_for_engine_speed(game, self, 0u, car->speed);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
         return keep;
     }
 
-    const u32 next_gear = car->f5F8 + 1u;
+    const u32 next_gear = car->gear + 1u;
     for (u32 slot = 0u; slot != 4u; ++slot) {
         const bool checked = slot < 2u ? check_first_pair : check_second_pair;
         if (!checked) continue;
@@ -218,18 +218,18 @@ GT_FUNCTION(0x0896275Cu, destroy_two_shared_pointer_members, Void, (Game &game, 
         if (self->f0 != 0u) {
             RecursiveLock_acquire(game, address_of(self->f0->f6C));
             const Ptr<Object_08863348_first_data> object = self->f0;
-            const Ptr<Object_088D8B20_previous> block = self->f4.f0;
+            const Ptr<Object_088D8B20_previous> block = self->first_previous.f0;
             self->f0 = 0u;
-            self->f4.f0 = 0u;
+            self->first_previous.f0 = 0u;
             RecursiveLock_release(game, address_of(object->f6C));
             release_block(game, block);
         }
-        if (self->f8 == 0u) return;
-        RecursiveLock_acquire(game, address_of(self->f8->f40));
-        const Ptr<Object_088D8B20_middle> object = self->f8;
-        const Ptr<Object_088D8B20_previous> block = self->fC.f0;
-        self->f8 = 0u;
-        self->fC.f0 = 0u;
+        if (self->middle == 0u) return;
+        RecursiveLock_acquire(game, address_of(self->middle->f40));
+        const Ptr<Object_088D8B20_middle> object = self->middle;
+        const Ptr<Object_088D8B20_previous> block = self->second_previous.f0;
+        self->middle = 0u;
+        self->second_previous.f0 = 0u;
         RecursiveLock_release(game, address_of(object->f40));
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
@@ -289,7 +289,7 @@ GT_FUNCTION(0x089668D8u, set_padding, Word, (Game &game, Ptr<Object_08808D54> se
     Ptr<Object_0896B0E4_result> data = self->f80;
     Ptr<Object_0896B0E4_result> result = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
-        const Ptr<s16> field = address_of(data->f28[i]);
+        const Ptr<s16> field = address_of(data->padding[i]);
         const s32 current = *field;
         result = static_cast<u32>(current);
         if (values[i] == current) continue;

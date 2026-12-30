@@ -93,9 +93,9 @@ GT_FUNCTION(0x08C2AF5Cu, free_circular_holder_list, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08C2BA70u, destroy_string_symbol_subtree, Void, (Game &game, u32 self, Ptr<Object_08B5F174> node)) {
     GT_FRAME(0x30u);
     while (node != 0u) {
-        destroy_string_symbol_subtree(game, self, node->fC.f0);
-        const Ptr<Object_08C4F1B4> characters = node->f10.fC;
-        const Ptr<Object_08B5F174> next = node->f8.f0;
+        destroy_string_symbol_subtree(game, self, node->rightmost.f0);
+        const Ptr<Object_08C4F1B4> characters = node->entry.fC;
+        const Ptr<Object_08B5F174> next = node->leftmost.f0;
         const u32 representation = characters - 0xCu;
         if (representation != &g_08D74FD0) {
             const s32 uses_before = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));

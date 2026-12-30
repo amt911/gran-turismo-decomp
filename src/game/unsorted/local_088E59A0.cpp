@@ -37,15 +37,15 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 // 0x38 answered non-zero).
 GT_FUNCTION(0x088E59A0u, stop_both_members, Void, (Game &game, Ptr<Object_088DE24C_2> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088E43D0_helper> second = self->f4;
+    const Ptr<Object_088E43D0_helper> second = self->partner;
     if (second != 0u) {
         call_vtable_in_v0(game, second, 0x10u, {second});
-        self->f4->f530 = 0u;
+        self->partner->f530 = 0u;
     }
     call_virtual(game, self->f0, 0x10u, {self->f0});
     self->f0->f530 = 0u;
-    clear_state_if_two(game, self->f0->f28[3u].f8);
-    set_byte_under_lock(game, self->f0->f28[3u].f8, 0u);
+    clear_state_if_two(game, self->f0->children[3u].f8);
+    set_byte_under_lock(game, self->f0->children[3u].f8, 0u);
     (void)(0u < call_virtual(game, self->f0, 0x38u, {self->f0}).v0 ? 1u : 0u);
 }
 

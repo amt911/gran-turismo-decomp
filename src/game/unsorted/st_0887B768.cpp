@@ -22,18 +22,18 @@ using namespace structured;
 GT_FUNCTION(0x08882928u, Class_08CC1460_destroy_and_free, Void, (Game &game, Ptr<Object_08881A4C> self)) {
     GT_FRAME(0x10u);
     const u32 table = methods_08CC1460;
-    const Ptr<Object_088737EC> first = self->fC;
+    const Ptr<Object_088737EC> first = self->first_table;
     const Ptr<Object_0886AF24> second = self->f8;
-    self->f0 = table;
+    self->method_table = table;
     release_block_and_handle(game, first, second);
-    const Ptr<Object_08882928_helper> helper = self->f10;
+    const Ptr<Object_08882928_helper> helper = self->helper;
     if (helper != 0u) {
         const Ptr<u32> vtable = helper->f0;
-        call_pointer(game, *vtable, {helper, self->fC});
-        self->f10 = 0u;
-        self->fC = 0u;
+        call_pointer(game, *vtable, {helper, self->first_table});
+        self->helper = 0u;
+        self->first_table = 0u;
     }
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     frame.close();
     operator_delete(game, self);
 }
@@ -45,11 +45,11 @@ GT_FUNCTION(0x0888BD14u, Class_08CC1B78_activate_slots_and_schedule_finish, Word
     const u32 flag_a = flag_a_word & 0xFFu;
     const u32 flag_b = flag_b_word & 0xFFu;
     GT_FRAME(0xE0u);
-    const u32 found = RaceParameter_endless(game, address_of(self->f4->f4[0u]));
+    const u32 found = RaceParameter_endless(game, address_of(self->entry_list->f4[0u]));
     if (found == 0u) {
         if (count <= 0) return found;
         for (s32 i = 0; i < count; ++i) {
-            const u32 object = get_slot_selected_object(game, self->f4, ids[i]);
+            const u32 object = get_slot_selected_object(game, self->entry_list, ids[i]);
             if (object == 0u) continue;
             if (flag_b != 0u) {
                 call_virtual(game, object, 0x1Cu, {object, 1u});
@@ -69,21 +69,21 @@ GT_FUNCTION(0x0888BD14u, Class_08CC1B78_activate_slots_and_schedule_finish, Word
     Ptr<u16> cursor = ids;
     do {
         const u32 id = *cursor;
-        const Ptr<Object_088D0918> slot = get_slot_subobject(game, self->f4, id);
+        const Ptr<Object_088D0918> slot = get_slot_subobject(game, self->entry_list, id);
         func_088D0918(game, slot);
         const u32 kind = RaceParameter_finish_type(game, key); result = kind;
         if (kind == 0u) {
-            if ((result = is_mask_bit_set_2(game, self->f4, id)) != 0u) {
-                func_08917AB0(game, self->f8);
+            if ((result = is_mask_bit_set_2(game, self->entry_list, id)) != 0u) {
+                func_08917AB0(game, self->race_manager);
                 matched = 1u;
-                const Ptr<Object_08865F04_2> owner = self->f4;
+                const Ptr<Object_08865F04_2> owner = self->entry_list;
                 const u32 value = RaceParameter_time_to_finish(game, key);
                 result = schedule_delayed_deadline(game, owner, value, word(game, frame.at(0xA0u)) & 0xFFu, 0x22u);
             }
         } else if (kind == 1u) {
-            func_08917AB0(game, self->f8);
+            func_08917AB0(game, self->race_manager);
             matched = 1u;
-            const Ptr<Object_08865F04_2> owner = self->f4;
+            const Ptr<Object_08865F04_2> owner = self->entry_list;
             const u32 value = RaceParameter_time_to_finish(game, key);
             result = schedule_delayed_deadline(game, owner, value, word(game, frame.at(0xA0u)) & 0xFFu, 0x22u);
         }
@@ -98,9 +98,9 @@ GT_FUNCTION(0x0888BD14u, Class_08CC1B78_activate_slots_and_schedule_finish, Word
         ++cursor;
         put(game, frame.at(0xCu), 0x22u);
         put8(game, frame.at(0x10u), flag_a);
-        const u32 status = is_mask_bit_set_2(game, self->f4, id);
+        const u32 status = is_mask_bit_set_2(game, self->entry_list, id);
         put8(game, frame.at(0x11u), status);
-        result = invoke_object_callback(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
+        result = invoke_object_callback(game, pointer_cast<Object_088936A4>(self->callback_target), frame.at(0u));
     }
     return result;
 }

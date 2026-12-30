@@ -89,23 +89,23 @@ GT_FUNCTION(0x08C38B2Cu, set_two_pair_object, Void, (Game &game, Ptr<Object_0880
     const u32 second_high = second_pair->f4;
     Symbol_from_text(game, &text, name);
     const Ptr<Object_08C37DC4> object = allocate_memory(game, 0x24u, 4u);
-    Class_08CD4120_construct(game, address_of(object->f0), address_of(text));
-    object->f0 = methods_08CD5A40;
-    object->f18 = first_high;
-    object->f14 = first_low;
-    object->f20 = second_high;
-    object->f1C = second_low;
+    Class_08CD4120_construct(game, address_of(object->method_table), address_of(text));
+    object->method_table = methods_08CD5A40;
+    object->adjust = first_high;
+    object->entry = first_low;
+    object->next_adjust = second_high;
+    object->second_low = second_low;
     Symbol_release(game, &text.f0);
     raw = object;
-    func_08A5D414(game, &pointer.f0, address_of(raw));
+    func_08A5D414(game, &pointer.value_holder, address_of(raw));
     call_method_with_resolved_value(game, self, &pointer);
-    gt_core_holder_destroy(game, &pointer.f0);
+    gt_core_holder_destroy(game, &pointer.value_holder);
 }
 
 // Constructor: runs 0x08B0DF38 on the object and 0x08B0C304 on its member at +0xF8, then fills in their fields.
 GT_FUNCTION(0x08C3C6D4u, Class_08CD64B8_construct, Word, (Game &game, Ptr<Object_08AC0248_1> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08C3C65C> member = address_of(self->fF8);
+    const Ptr<Object_08C3C65C> member = address_of(self->child_list);
     reset_request(game, pointer_cast<Object_08B0DF38>(self));
     Class_08CD7B68_construct(game, pointer_cast<Object_08B0C23C>(member));
     member->f18 = 0x08AC0290u;

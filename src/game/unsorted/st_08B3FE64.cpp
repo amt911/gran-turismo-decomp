@@ -30,14 +30,14 @@ GT_FUNCTION(0x08B40080u, register_callbacks, Void, (Game &game, Ptr<Object_08B08
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        const Ptr<Object_08B46270> first = self->fB0;
+        const Ptr<Object_08B46270> first = self->owner;
         call_virtual(game, first, 0x74u, {first, 0x08B41AD0u, self});
-        const Ptr<Object_08B46270> second = self->fB0;
+        const Ptr<Object_08B46270> second = self->owner;
         call_virtual(game, second, 0x78u, {second, 0x08B447B0u, self});
-        const Ptr<Object_08B46270> object = self->fB0;
-        target = object->f0->f6C;
+        const Ptr<Object_08B46270> object = self->owner;
+        target = object->method_table->f6C;
     }
-    call_address(game, target, {self->fB0, 0x08B45EB8u, self});
+    call_address(game, target, {self->owner, 0x08B45EB8u, self});
 }
 
 // (object): calls the object's +0xB0 virtual slot +0x48 with the word at +0xC0; on 1 it calls slot +0x68 with
@@ -46,19 +46,19 @@ GT_FUNCTION(0x08B40080u, register_callbacks, Void, (Game &game, Ptr<Object_08B08
 GT_FUNCTION(0x08B408B0u, poll_pending_request, Void, (Game &game, Ptr<Object_08B08450> object)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    const u32 answer = call_virtual(game, object->fB0, 0x48u, {object->fB0, object->fC0}).v0;
+    const u32 answer = call_virtual(game, object->owner, 0x48u, {object->owner, object->request_id}).v0;
     if (answer == 1u) {
-        const u32 scale = object->f938;
-        const Ptr<Object_08B46270> sub = object->fB0;
+        const u32 scale = object->scale;
+        const Ptr<Object_08B46270> sub = object->owner;
         put(game, frame.at(8u), 0u);
         put16(game, frame.at(8u), scale);
         put(game, frame.at(0u), 0u);
         put(game, frame.at(4u), 0u);
-        call_virtual(game, sub, 0x68u, {sub, 0x4E21u, frame.at(0u), 0xCu, object->fC0, 1u});
-        object->fC0 = 0xFFFFFFFFu;
+        call_virtual(game, sub, 0x68u, {sub, 0x4E21u, frame.at(0u), 0xCu, object->request_id, 1u});
+        object->request_id = 0xFFFFFFFFu;
     } else if (signed_of(answer) < 0) {
-        object->fC0 = 0xFFFFFFFFu;
-        object->fB6[2u] = 1u;
+        object->request_id = 0xFFFFFFFFu;
+        object->flags[2u] = 1u;
     }
 }
 
@@ -76,14 +76,14 @@ GT_FUNCTION(0x08B40950u, send_to_entry, Word, (Game &game, Ptr<Object_08B08450> 
     const u32 key = probe->f0;
     const u32 probed = call_virtual(game, self, 0x90u, {self}).v0;
     if (key == probed) {
-        call_virtual(game, self->fB0, 0x98u, {self->fB0, value2, value3, value4});
+        call_virtual(game, self->owner, 0x98u, {self->owner, value2, value3, value4});
         return 1u;
     }
     const u32 limit = probe->f8;
     if (signed_of(limit) < 0) {
         return 0u;
     }
-    const u32 answer = call_virtual(game, self->fB0, 0x68u, {self->fB0, value2, value3, value4, limit, byte5}).v0 != 0u ? 1u : 0u;
+    const u32 answer = call_virtual(game, self->owner, 0x68u, {self->owner, value2, value3, value4, limit, byte5}).v0 != 0u ? 1u : 0u;
     return answer;
 }
 

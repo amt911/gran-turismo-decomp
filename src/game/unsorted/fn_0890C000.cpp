@@ -74,20 +74,20 @@ GT_FUNCTION(0x0890E41Cu, set_up_lit_render_pass, Word, (Game &game, Ptr<Object_0
     render::select_matrices(game, 1u);
     render::store_matrix(game, address_of(matrix));
     if (func_08AF2924(game, mode) != 0u) {
-        set_depth_planes(game, &matrix, self->f4, self->fC);
+        set_depth_planes(game, &matrix, self->near_depth, self->far_depth);
     } else {
-        const float base = self->f4;
-        const float first_factor = compute_power(game, std::bit_cast<float>(0x3E9C88BBu), self->f8);
+        const float base = self->near_depth;
+        const float first_factor = compute_power(game, std::bit_cast<float>(0x3E9C88BBu), self->power);
         const float scaled = hot::psp_mul(base, first_factor);
-        const float second_factor = compute_power(game, matrix.f14, self->f8);
-        set_depth_planes(game, &matrix, hot::psp_mul(scaled, second_factor), self->fC);
+        const float second_factor = compute_power(game, matrix.vertical_divisor, self->power);
+        set_depth_planes(game, &matrix, hot::psp_mul(scaled, second_factor), self->far_depth);
     }
     render::load_matrix(game, address_of(matrix));
     render::select_matrices(game, 0u);
     func_08AF7DF4(game, self->f20, self->f24, self->f28);
-    const Ptr<Object_0890E41C_s0> part = address_of(self->f3C);
+    const Ptr<Object_0890E41C_s0> part = address_of(self->part);
     set_scaled_fog_colour(game, 1.0f, 1.0f, 1.0f);
-    set_adjusted_fog_range(game, 0u, self->f30, self->f34, self->f38);
+    set_adjusted_fog_range(game, 0u, self->fog_start, self->fog_end, self->f38);
     float half_x = 0.5f;
     if (size != 0u) half_x = hot::psp_mul(size->x, half_x);
     const Ptr<Vector4> vector_0 = scale_vector_xyz(game, &local_0, self + 0x4Cu, half_x);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x0890E41Cu, set_up_lit_render_pass, Word, (Game &game, Ptr<Object_0
     put_float(game, frame.at(0x4Cu), 1.0f);
     render::set_ambient_from(game, 0u, frame.at(0x40u));
     render::enable(game, 0x64u);
-    const float mesh_ambient = self->f10;
+    const float mesh_ambient = self->mesh_ambient;
     return render::set_mesh_ambient(game, mesh_ambient, mesh_ambient, mesh_ambient, 1.0f);
 }
 
@@ -176,8 +176,8 @@ GT_FUNCTION(0x0890E900u, Class_08CC57B0_draw_nested_scene_slices, Word, (Game &g
 
     // A slice without its +4 or +8 word is not drawn: the three slices are released without the source.
     const bool empty = word(game, frame.at(0xF4u)) == 0u || word(game, frame.at(0xF8u)) == 0u ||
-                       local_1C4.f0[0].f4 == 0u || local_1C4.f0[0].f8 == 0u ||
-                       local_298.f0[0].f4 == 0u || local_298.f0[0].f8 == 0u;
+                       local_1C4.picture[0].f4 == 0u || local_1C4.picture[0].f8 == 0u ||
+                       local_298.picture[0].f4 == 0u || local_298.picture[0].f8 == 0u;
     if (!empty) {
         disable_render_states(game);
         render::enable(game, 0x6Du);
@@ -325,12 +325,12 @@ GT_FUNCTION(0x0890F90Cu, update_ramp_targets, Void, (Game &game, Ptr<Object_0890
         GT_FRAME(0x20u);
         float zw_value;
         float y_value;
-        const u32 first = call_pointer(game, holder->f0->f6C, {holder}, {scale}).v0;
+        const u32 first = call_pointer(game, holder->method_table->f6C, {holder}, {scale}).v0;
         bool far_pair = false;
         if (first == 0u) {
             far_pair = true;
         } else {
-            const u32 second = call_pointer(game, holder->f0->f7C, {holder}).v0;
+            const u32 second = call_pointer(game, holder->method_table->f7C, {holder}).v0;
             if (second != 0u) {
                 far_pair = true;
             } else if (object->f0 != 0u) {
@@ -351,10 +351,10 @@ GT_FUNCTION(0x0890F90Cu, update_ramp_targets, Void, (Game &game, Ptr<Object_0890
         block->y = y_value;
         block->z = zw_value;
         const float x = object->f18.x;
-        const float y = object->f4;
+        const float y = object->y;
         const float product = hot::psp_mul(x, hot::psp_mul(x, y));
         func_08AB87B4(game, argument_value, product);
-        approach_target_value_3(game, address_of(object->f8), scale);
+        approach_target_value_3(game, address_of(object->target), scale);
     }
     approach_target_value_3(game, block, scale);
 }
@@ -407,11 +407,11 @@ GT_FUNCTION(0x0890FDA4u, update_targets_from_list, Void, (Game &game, Ptr<Object
             self->f2 = 0u;
             (void)func_08AB8870(game, a);
             self->f29 = 0xFFu;
-            self->f28 = 0xFFu;
+            self->state = 0xFFu;
             self->f2A = 0u;
-            self->f8.x = 0.0f;
+            self->target.x = 0.0f;
             self->f18.x = 0.0f;
-            self->f80 = 0xDEADBEEFu;
+            self->previous = 0xDEADBEEFu;
             self->f84 = 0xDEADBEEFu;
         }
         const u32 answer = call_pointer(game, list->f0->f8, {list}).v0;

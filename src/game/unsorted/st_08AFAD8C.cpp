@@ -65,13 +65,13 @@ static u32 set_transform_623(Game &game, u32 object, u32 value, u32 a2, u32 a3, 
 GT_FUNCTION(0x08AFAD8Cu, create_textured_picture, Word, (Game &game, Ptr<Object_08AFA5C0> object, u32 width, u32 height, u32 field_0C, u32 field_28, u32 extra)) {
     Frame frame(game, 0x30u);
     call_virtual(game, object, 0x14u, {object, width, height, field_0C, field_28, extra});
-    object->f0[0u].f28 = signed_of(field_28) < 2 ? 0u : field_28;
-    object->f0[0u].fC = field_0C;
+    object->picture[0u].f28 = signed_of(field_28) < 2 ? 0u : field_28;
+    object->picture[0u].fC = field_0C;
     put(game, frame.at(0u), extra);
     const u32 ok = render::make_textured_picture(game, object + 0x2Cu, width, height, 0u, field_0C, field_28, 0u, 0u) != 0u ? 1u : 0u;
     if (ok != 0u) {
-        object->f0[0u].f4 = width;
-        object->f0[0u].f8 = height;
+        object->picture[0u].f4 = width;
+        object->picture[0u].f8 = height;
         call_virtual(game, object, 0x34u, {object, 0u, 0u, width, height});
     }
     return ok;
@@ -82,8 +82,8 @@ GT_FUNCTION(0x08AFB51Cu, Class_08CD78A0_construct, Word, (Game &game, Ptr<Object
     {
         GT_FRAME(0x20u);
         Class_08CD77F0_construct_2(game, pointer_cast<Object_08AFA5C0>(object));
-        object->f0 = methods_08CD78A0;
-        object->f2C.f20.f88 = 0u;
+        object->method_table = methods_08CD78A0;
+        object->part.f20.f88 = 0u;
     }
     return prepare_textured_picture(game, object, first, second, third, fourth, fifth, sixth);
 }
@@ -101,19 +101,19 @@ GT_FUNCTION(0x08AFB9A4u, construct_picture_object_with_args, Word, (Game &game, 
 // If the record holds an object, calls its virtual +0x34 with the record's integer rectangle moved and scaled:
 // (left + width * x, top + height * y, width * scale_x, height * scale_y), truncated.
 GT_FUNCTION(0x08AFCED4u, apply_scaled_rectangle, Void, (Game &game, Ptr<Object_08AFCE94> record, float x, float y, float scale_x, float scale_y)) {
-    const Ptr<Object_08AFCE94_1> object = record->f0;
+    const Ptr<Object_08AFCE94_1> object = record->source;
     if (object == 0u) {
         return;
     }
-    const float width = static_cast<float>(signed_of(bits(record->f14)));
-    const float height = static_cast<float>(signed_of(bits(record->f18)));
-    const float left = static_cast<float>(signed_of(record->fC));
-    const float top = static_cast<float>(signed_of(record->f10));
+    const float width = static_cast<float>(signed_of(bits(record->width)));
+    const float height = static_cast<float>(signed_of(bits(record->height)));
+    const float left = static_cast<float>(signed_of(record->left));
+    const float top = static_cast<float>(signed_of(record->top));
     const float new_left = left + psp_mul(width, x);
     const float new_top = top + psp_mul(height, y);
     const float new_width = psp_mul(width, scale_x);
     const float new_height = psp_mul(height, scale_y);
-    const Ptr<Object_08AFCED4_table> table = object->f0;
+    const Ptr<Object_08AFCED4_table> table = object->table;
     call_address(game, table->f34, {object, static_cast<u32>(gt::trunc_word(new_left)), static_cast<u32>(gt::trunc_word(new_top)),
         static_cast<u32>(gt::trunc_word(new_width)), static_cast<u32>(gt::trunc_word(new_height))});
 }

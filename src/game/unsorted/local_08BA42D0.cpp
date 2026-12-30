@@ -44,10 +44,10 @@ GT_FUNCTION(0x08BA42D0u, build_name_record_from_pair, Void, (Game &game, Ptr<Obj
     Class_08CC2F78_construct_2(game, first_block);
     put(game, frame.at(8u), first_block);
     const Ptr<Object_08BA3C50> first_record = static_cast<u32>(operator_new(game, 0x10u));
-    first_record->f0 = methods_08CC0F70;
+    first_record->method_table = methods_08CC0F70;
     first_record->f4 = 1u;
     first_record->f8 = 1u;
-    first_record->fC = first_block;
+    first_record->child = first_block;
     local_C = first_record;
     ignore_variadic_arguments(game, address_of(local_C), first_block, first_block, 1u);
     const Ptr<Object_08BA42D0_control> control = pair_value->f4;
@@ -62,8 +62,8 @@ GT_FUNCTION(0x08BA42D0u, build_name_record_from_pair, Void, (Game &game, Ptr<Obj
     local_0 = block;
     const Ptr<Object_08B97770> second_record = static_cast<u32>(operator_new(game, 0x10u));
     second_record->f4 = 1u;
-    second_record->fC = block;
-    second_record->f0 = methods_08CBFBF8;
+    second_record->child = block;
+    second_record->method_table = methods_08CBFBF8;
     second_record->f8 = 1u;
     put(game, frame.at(4u), second_record);
     replace_refcounted_slot(game, frame.at(4u), block != 0u ? block + 0x20u : 0u, block);

@@ -41,8 +41,8 @@ GT_FUNCTION(0x08869900u, Class_08CD70F8_construct, Word, (Game &game, Ptr<Object
     construct_screen_component(game, self + 0x90u);
     self->f1A0 = methods_08CD70F8;
     const Ptr<Object_08B8EA8C> words = address_of(self->f1A4);
-    words->f0 = 0u;
-    words->f4 = 0u;
+    words->begin = 0u;
+    words->end = 0u;
     words->f8 = 0u;
     reserve_word_capacity(game, words, 8u);
     func_0886A658(game, address_of(self->f1B0));
@@ -80,8 +80,8 @@ GT_FUNCTION(0x08BDB740u, make_heap_int64, Void, (Game &game, Ptr<Object_08BDB740
     const s32 top = (count - 2) / 2;
     u32 record = start + static_cast<u32>(top) * 8u;
     for (s32 index = top; index >= 0; --index) {
-        const u32 low = Ptr<Object_08BDB740>(record)->f0;
-        const u32 high = Ptr<Object_08BDB740>(record)->f4;
+        const u32 low = Ptr<Object_08BDB740>(record)->low;
+        const u32 high = Ptr<Object_08BDB740>(record)->high;
         adjust_heap_int64(game, pointer_cast<Object_08BDB598>(start), static_cast<u32>(index), count, spare, low, high);
         spare = 0u;
         record -= 8u;
@@ -99,8 +99,8 @@ GT_FUNCTION(0x08BDB9ECu, sort_heap_int64, Void, (Game &game, Ptr<Object_08BDB740
     do {
         record -= 8u;
         left -= 8;
-        const u32 first = start->f0;
-        const u32 second = start->f4;
+        const u32 first = start->low;
+        const u32 second = start->high;
         const u32 low = Ptr<Object_08BDB740_1>(record)->f0;
         const u32 high = Ptr<Object_08BDB740_1>(record)->f4;
         Ptr<Object_08BDB740_1>(record)->f0 = first;
@@ -116,8 +116,8 @@ GT_FUNCTION(0x08C3E450u, sort_heap_wide_key, Void, (Game &game, Ptr<Object_08AD6
     s32 bytes = signed_of(last - first);
     while (bytes >= 16) {
         last -= 8u;
-        const u32 top_low = first->f0;
-        const u32 top_high = first->f4;
+        const u32 top_low = first->key_low;
+        const u32 top_high = first->key_high;
         const u32 low = Ptr<Object_08AD6A00_1>(last)->f0;
         const u32 high = Ptr<Object_08AD6A00_1>(last)->f4;
         Ptr<Object_08AD6A00_1>(last)->f0 = top_low;

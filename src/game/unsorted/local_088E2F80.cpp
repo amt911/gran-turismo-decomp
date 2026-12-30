@@ -334,7 +334,7 @@ GT_FUNCTION(0x08A76330u, parse_name_path, Void, (Game &game, Ptr<Object_089E8408
             }
             set_interned_name(game, &identifier, address_of(current));
             push_string(game, vector, address_of(identifier));
-            Symbol_release(game, &identifier.f0);
+            Symbol_release(game, &identifier.name);
         } else if (c == '\'') {
             ++text;
             c = *text;
@@ -368,7 +368,7 @@ GT_FUNCTION(0x08A76330u, parse_name_path, Void, (Game &game, Ptr<Object_089E8408
                 set_interned_name(game, &quoted, address_of(current));
                 ++text;
                 push_string(game, vector, address_of(quoted));
-                Symbol_release(game, &quoted.f0);
+                Symbol_release(game, &quoted.name);
             }
         } else if (c == ':') {
             if (text[1u] != ':') {

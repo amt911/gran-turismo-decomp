@@ -677,14 +677,14 @@ GT_STRUCT(Object_08A076B4_2, 0x14) {
 
 GT_STRUCT(Object_08A076B4, 0x1a4) {
     GT_STRUCT_BEGIN(Object_08A076B4, 0x1a4)
-    GT_MEMBER(float, f11C, 0x11c);
-    GT_MEMBER(float, f120, 0x120);
-    GT_MEMBER(Object_08A076B4_2, f130, 0x130);
-    GT_MEMBER(float, f150, 0x150);
-    GT_MEMBER(float, f154, 0x154);
-    GT_MEMBER(float, f158, 0x158);
-    GT_MEMBER(Object_08A076B4_2, f160, 0x160);
-    GT_MEMBER(u32, f1A0, 0x1a0);
+    GT_MEMBER(float, corner_radius, 0x11c);
+    GT_MEMBER(float, front_radius, 0x120);
+    GT_MEMBER(Object_08A076B4_2, front_block, 0x130);
+    GT_MEMBER(float, translate_x, 0x150);
+    GT_MEMBER(float, translate_y, 0x154);
+    GT_MEMBER(float, back_radius, 0x158);
+    GT_MEMBER(Object_08A076B4_2, back_block, 0x160);
+    GT_MEMBER(u32, flags, 0x1a0);
 };
 
 GT_STRUCT(Object_08A076B4_circle, 0x8) {
@@ -949,9 +949,9 @@ GT_STRUCT(Object_08A0B1A4_1, 0x8) {
 
 GT_STRUCT(Object_08A0B264, 0x14) {
     GT_STRUCT_BEGIN(Object_08A0B264, 0x14)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, f4, 0x4);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, text, 0x4);
+    GT_MEMBER(u32, colour, 0xc);
 };
 
 GT_STRUCT(Object_08A0B264_colour, 0x14) {
@@ -1284,8 +1284,8 @@ GT_STRUCT(Object_08A0FEC8_0, 0x19c) {
 
 GT_STRUCT(mAdjustment, 0x20) {
     GT_STRUCT_BEGIN(mAdjustment, 0x20)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
     GT_MEMBER(u32, f14, 0x14);
     GT_MEMBER(float, f18, 0x18);
     GT_MEMBER(u8, f1C, 0x1c);
@@ -1294,15 +1294,15 @@ GT_STRUCT(mAdjustment, 0x20) {
 
 GT_STRUCT(mButtonEvent, 0x34) {
     GT_STRUCT_BEGIN(mButtonEvent, 0x34)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(Ptr<Object_089A930C>, f1C, 0x1c);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
+    GT_MEMBER(Ptr<Object_089A930C>, target, 0x1c);
 };
 
 GT_STRUCT(mButtonPressEvent, 0x34) {
     GT_STRUCT_BEGIN(mButtonPressEvent, 0x34)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
     GT_MEMBER(u32, f24, 0x24);
     GT_MEMBER(u32, f28, 0x28);
     GT_MEMBER(u32, f2C, 0x2c);
@@ -1311,8 +1311,8 @@ GT_STRUCT(mButtonPressEvent, 0x34) {
 
 GT_STRUCT(mButtonReleaseEvent, 0x34) {
     GT_STRUCT_BEGIN(mButtonReleaseEvent, 0x34)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
     GT_MEMBER(u32, f24, 0x24);
     GT_MEMBER(u32, f28, 0x28);
     GT_MEMBER(u32, f2C, 0x2c);
@@ -1321,8 +1321,8 @@ GT_STRUCT(mButtonReleaseEvent, 0x34) {
 
 GT_STRUCT(mCancelEvent, 0x24) {
     GT_STRUCT_BEGIN(mCancelEvent, 0x24)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
 };
 
 GT_STRUCT(mColorFace, 0x1b0) {
@@ -1334,26 +1334,26 @@ GT_STRUCT(mColorFace, 0x1b0) {
 
 GT_STRUCT(mColorInterpolator, 0xb8) {
     GT_STRUCT_BEGIN(mColorInterpolator, 0xb8)
-    GT_MEMBER(Ptr<Object_08A04C14_0>, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(u32, f38, 0x38);
-    GT_MEMBER(u32, f7C, 0x7c);
-    GT_MEMBER(Object_08BE6244, fA8, 0xa8);
+    GT_MEMBER(Ptr<Object_08A04C14_0>, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
+    GT_MEMBER(u32, second_method_table, 0x38);
+    GT_MEMBER(u32, mode, 0x7c);
+    GT_MEMBER(Object_08BE6244, elements, 0xa8);
     GT_MEMBER(Ptr<Object_08A05214_object>, fB4, 0xb4);
 };
 
 GT_STRUCT(mColorObject, 0x40) {
     GT_STRUCT_BEGIN(mColorObject, 0x40)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
     GT_MEMBER(Object_08A0ADE8, r, 0x20);
 };
 
 GT_STRUCT(mComponent, 0x120) {
     GT_STRUCT_BEGIN(mComponent, 0x120)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(u32, f38, 0x38);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
+    GT_MEMBER(u32, secondary_method_table, 0x38);
 };
 
 }  // namespace gt::game

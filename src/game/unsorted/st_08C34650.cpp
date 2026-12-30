@@ -56,13 +56,13 @@ using namespace st_08C34650;
 // otherwise unlinks each node, releases its record and frees it while counting the list's +0x14 down.
 GT_FUNCTION(0x08C34650u, erase_tree_range_3, Void, (Game &game, Ptr<Object_08C345A8> list, Ptr<Object_08B5F174> first, Ptr<Object_08B5F174> end)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08B5F174> sentinel = address_of(list->f4);
-    if (list->f4.f8.f0 == first && end == sentinel) {
-        destroy_string_nodes(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-        list->f4.fC.f0 = sentinel;
-        list->f4.f10.f0 = 0u;
-        list->f4.f8.f0 = sentinel;
-        list->f4.f4.f0 = 0u;
+    const Ptr<Object_08B5F174> sentinel = address_of(list->header);
+    if (list->header.leftmost.f0 == first && end == sentinel) {
+        destroy_string_nodes(game, list, pointer_cast<Object_08B5F174>(list->header.parent.root));
+        list->header.rightmost.f0 = sentinel;
+        list->header.entry.f0 = 0u;
+        list->header.leftmost.f0 = sentinel;
+        list->header.parent.root = 0u;
         return;
     }
     if (first == end) return;
@@ -80,8 +80,8 @@ GT_FUNCTION(0x08C34650u, erase_tree_range_3, Void, (Game &game, Ptr<Object_08C34
             }
         }
         free_memory(game, removed);
-        remaining = list->f4.f10.f0 - 1u;
-        list->f4.f10.f0 = remaining;
+        remaining = list->header.entry.f0 - 1u;
+        list->header.entry.f0 = remaining;
         node = next;
     } while (end != node);
 }
@@ -92,14 +92,14 @@ GT_FUNCTION(0x08C47924u, insert_84_byte_element, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x80u);
     // Exact divisions by 0x54: a shift, then the inverse of 21.
     constexpr u32 kInverse21 = 0x3CF3CF3Du;
-    Ptr<Object_08C46F94_1> end = vector->f4;
-    if (end != vector->f8) {
+    Ptr<Object_08C46F94_1> end = vector->end;
+    if (end != vector->capacity) {
         if (end != 0u) {
             copy_element_r15(game, end, end - 0x54u);
-            end = vector->f4;
+            end = vector->end;
         }
         const u32 kept = frame.at(4u);
-        vector->f4 = end + 0x54u;
+        vector->end = end + 0x54u;
         copy_element_r15(game, kept, value);
         u32 to = end - 0x54u;
         const s32 moves = signed_of(static_cast<u32>(signed_of(to - position) >> 2) * kInverse21);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08C47924u, insert_84_byte_element, Void, (Game &game, Ptr<Object_0
         (void)(copy_element_r15(game, position, kept));
         return;
     }
-    const Ptr<Object_08B014BC_1> begin = vector->f0;
+    const Ptr<Object_08B014BC_1> begin = vector->begin;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2) * kInverse21;
     if (size == 0x030C30C3u) throw_length_error(game, text_08CB4AD4);
     u32 bytes = 0x54u;
@@ -124,19 +124,19 @@ GT_FUNCTION(0x08C47924u, insert_84_byte_element, Void, (Game &game, Ptr<Object_0
     Ptr<Object_08B014BC_1> old_begin = begin;
     if (bytes != 0u) {
         block = static_cast<u32>(gt_libc_malloc(game, bytes));
-        old_begin = vector->f0;
+        old_begin = vector->begin;
     }
     const Ptr<Object_08C47924_slot> slot = copy_large_records(game, pointer_cast<Object_08C46F94_1>(old_begin), position, block);
     if (slot != 0u) copy_element_r15(game, slot, value);
-    const Ptr<Object_08C46F94_1> new_end = copy_large_records(game, position, vector->f4, address_of(slot->f54));
-    func_08C47024(game, vector->f0, vector->f4);
-    const Ptr<Object_08B014BC_1> stale = vector->f0;
+    const Ptr<Object_08C46F94_1> new_end = copy_large_records(game, position, vector->end, address_of(slot->f54));
+    func_08C47024(game, vector->begin, vector->end);
+    const Ptr<Object_08B014BC_1> stale = vector->begin;
     if (stale != 0u) {
         gt_libc_free(game, stale);
     }
-    vector->f8 = block + bytes;
-    vector->f4 = new_end;
-    vector->f0 = block;
+    vector->capacity = block + bytes;
+    vector->end = new_end;
+    vector->begin = block;
 }
 
 // Takes a slot index from source[+8] (0x08C46D74), counts pool[+4] down, links the node source[+0xC] to it (or records

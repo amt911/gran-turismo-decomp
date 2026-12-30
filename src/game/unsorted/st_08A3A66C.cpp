@@ -53,12 +53,12 @@ using namespace st_08A3A66C;
 // when that is above 0. The result is kept at +0x18.
 GT_FUNCTION(0x08A3A66Cu, restart_with_stored_params, Void, (Game &game, Ptr<mMusic> self, u32 unit)) {
     GT_FRAME(0x10u);
-    if (self->f14 == 0u) {
+    if (self->source == 0u) {
         return;
     }
-    stop_playback_2(game, self, self->f28);
-    const float time = self->f28;
-    const Ptr<Object_08ABC92C> target = self->f14;
+    stop_playback_2(game, self, self->fade_time);
+    const float time = self->fade_time;
+    const Ptr<Object_08ABC92C> target = self->source;
     const u32 field_1C = self->f1C;
     const float value = self->f20;
     const u32 field_24 = self->f24;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A3A66Cu, restart_with_stored_params, Void, (Game &game, Ptr<mMus
     } else {
         handle = forward_values_flag_and_scale(game, pointer_cast<Object_08ABC990>(target), unit, field_1C, field_24, value);
     }
-    self->f18 = handle;
+    self->playback_handle = handle;
 }
 
 // Asks the member at self+0x18 (0x08ABC8B4) for a byte and returns it; 0 when there is no member.
@@ -124,10 +124,10 @@ GT_FUNCTION(0x08A3AD70u, MMusic_fadeout, Word, (Game &game, u32, u32 source, s32
 GT_FUNCTION(0x08A3AEA4u, mMusic_destroy, Word, (Game &game, Ptr<mMusic> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBB9A0;
+        self->method_table = methods_08CBB9A0;
         unload_source(game, self);
         gt_core_holder_destroy(game, self + 0x34u);
-        gt_core_holder_destroy(game, address_of(self->f30));
+        gt_core_holder_destroy(game, address_of(self->core_holder));
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
@@ -203,17 +203,17 @@ GT_FUNCTION(0x08A3E7FCu, mGpb_construct_2, Void, (Game &game, Ptr<mGpb> self, u3
     {
         GT_FRAME(0x20u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->f0 = methods_08CD13B0;
+        self->method_table = methods_08CD13B0;
         const Ptr<Object_08A3D710> block = static_cast<u32>(operator_new(game, 0x1Cu));
         reset_08(game, pointer_cast<Object_08B0B06C>(block));
-        self->f14.f0 = block;
+        self->inner.f0 = block;
         const s32 guard = s8_at(game, &g_08D77170);
         if (guard == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D77170))) != 0u) {
             g_08D77178 = methods_08CD1E80;
             cxa_guard_release(game, &g_08D77170);
         }
-        member = self->f14.f0;
-        self->f14.f4 = pointer_cast<Object_08C1B6D0>(&g_08D77178);
+        member = self->inner.f0;
+        self->inner.f4 = pointer_cast<Object_08C1B6D0>(&g_08D77178);
     }
     func_08A3D710(game, member, source);
 }
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08A3F3CCu, mGameInputButton_get_item, Word, (Game &game, Ptr<mGame
 GT_FUNCTION(0x08A40080u, mGamePort_destroy_and_free, Void, (Game &game, Ptr<mGamePort> self)) {
     GT_FRAME(0x20u);
     const u32 text = self->f108;
-    self->f0 = methods_08CD12A0;
+    self->method_table = methods_08CD12A0;
     release_text_365(game.rt, game.ctx, text, frame.at(0u));
     SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     free_memory(game, self);

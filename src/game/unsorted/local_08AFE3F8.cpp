@@ -34,17 +34,17 @@ GT_FUNCTION(0x08AFE3F8u, compute_combined_rotation_matrix, Void, (Game &game, Pt
     const u32 product_target = frame.at(0x9Cu);
 
     const Ptr<Object_08AFD67C> source = func_08C45EC0(game, source_object);
-    const u32 first = source->f0;
-    const u32 second = source->f4;
-    const u32 third = source->f8;
-    const u32 fourth = source->fC;
+    const u32 first = source->rotation_x;
+    const u32 second = source->rotation_y;
+    const u32 third = source->rotation_z;
+    const u32 fourth = source->rotation_w;
     put(game, product_target, first);
     put(game, product_target + 4u, second);
     put(game, product_target + 8u, third);
     put(game, product_target + 0xCu, fourth);
     convert_quaternion_to_matrix3_2(game, &local_78, product_target);
 
-    const u32 scene = func_08C45D74(game, object->fD8 + 0x30u);
+    const u32 scene = func_08C45D74(game, object->pool + 0x30u);
     const u64 pair = func_08C45FA4(game, address_of(local_78), scene);
     local_68[0] = static_cast<u32>(pair);
     local_68[1] = static_cast<u32>(pair >> 32);

@@ -57,22 +57,22 @@ GT_FUNCTION(0x089CE3CCu, mListBox_draw_visible_items, Word, (Game &game, Ptr<Obj
         mComposite_apply_to_each_child(game, pointer_cast<Object_08A01C30>(object), target);
         if ((result = mWidget_get_visible(game, pointer_cast<mWidget>(object))) == 0u) return result;
         gt_libc_page_heap_heap_lock(game, lock);
-        s32 current = signed_of(object->fF0.fA8);
+        s32 current = signed_of(object->style.fA8);
         if (signed_of(normalize_entry_index(game, object, static_cast<u32>(current))) >= 0) {
-            s32 low = signed_of(object->fF0.fC0);
-            s32 high = signed_of(object->fF0.fC4);
+            s32 low = signed_of(object->style.fC0);
+            s32 high = signed_of(object->style.fC4);
             if (high >= low) {
                 s32 index = low;
                 do {
                     if (index != current) {
                         const Ptr<Object_08965BE0> cell = apply_record_to_target_2(game, object, static_cast<u32>(index));
                         if (cell != 0u) apply_layout_to_child(game, pointer_cast<Object_08965BE0>(object), target, cell);
-                        current = signed_of(object->fF0.fA8);
-                        high = signed_of(object->fF0.fC4);
+                        current = signed_of(object->style.fA8);
+                        high = signed_of(object->style.fC4);
                     }
                     index = signed_of(static_cast<u32>(index) + 1u);
                 } while (high >= index);
-                low = signed_of(object->fF0.fC0);
+                low = signed_of(object->style.fC0);
             }
             if (current < low || high < current) {
             } else {
@@ -91,25 +91,25 @@ GT_FUNCTION(0x089CE820u, set_current_item_index, Void, (Game &game, Ptr<Object_0
     u32 index = 0u;
     {
         GT_FRAME(0x10u);
-        const u32 previous = object->fF0.fA8;
+        const u32 previous = object->style.fA8;
         if (is_item_index_valid(game, object, previous) != 0u) {
-            const u32 pending = object->fF0.fB0;
+            const u32 pending = object->style.fB0;
             if (signed_of(pending) < 0) set_item_flag_bit19_2(game, object, previous, 0u);
         }
-        flags = object->fF0.f5C;
-        object->fF0.fA8 = requested;
+        flags = object->style.f5C;
+        object->style.fA8 = requested;
         if ((flags & 4u) == 0u) {
             const u32 count = count_entries_with_extra(game, object);
             if (signed_of(requested) < 0) {
-                if (signed_of(count) > 0) object->fF0.fA8 = 0u;
+                if (signed_of(count) > 0) object->style.fA8 = 0u;
             } else if (signed_of(requested) >= signed_of(count)) {
-                object->fF0.fA8 = count - 1u;
+                object->style.fA8 = count - 1u;
             }
         }
-        index = object->fF0.fA8;
-        object->fF0.fCC.f4 = 1u;
+        index = object->style.fA8;
+        object->style.fCC.f4 = 1u;
         if (is_item_index_valid(game, object, index) == 0u) return;
-        const u32 pending = object->fF0.fB0;
+        const u32 pending = object->style.fB0;
         if (signed_of(pending) >= 0) return;
     }
     set_item_flag_bit19_2(game, object, index, flags & 1u);

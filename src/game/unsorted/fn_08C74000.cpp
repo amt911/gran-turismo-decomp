@@ -28,7 +28,7 @@ GT_FUNCTION(0x08C74248u, func_08C74248, Word, (Game &game, Ptr<Object_0880D054_2
     }
     const u8 byte = *first;
     const u32 result = byte;
-    out->f0[0u] = byte;
+    out->buffer[0u] = byte;
     return result;
 }
 
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08C7426Cu, func_08C7426C, Word, (Game &game, Ptr<Object_0880D054_2
     }
     const u8 byte = *first;
     const u32 result = byte;
-    out->f0[0u] = byte;
+    out->buffer[0u] = byte;
     return result;
 }
 
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C74290u, func_08C74290, Word, (Game &game, Ptr<Object_0880D054_2
     }
     const u8 byte = *first;
     const u32 result = byte;
-    out->f0[0u] = byte;
+    out->buffer[0u] = byte;
     return result;
 }
 
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C742B4u, func_08C742B4, Word, (Game &game, Ptr<Object_0880D054_2
     }
     const u8 byte = *first;
     const u32 result = byte;
-    out->f0[0u] = byte;
+    out->buffer[0u] = byte;
     return result;
 }
 
@@ -110,8 +110,8 @@ GT_FUNCTION(0x08C74B68u, replace_with_gap, Word, (Game &game, Ptr<Object_08C74B6
         // The asm loads self's data word again after each call (the callees may write it), so every use below reads it
         // at the same point the asm does; the value is the one the caller had unless a callee changed it.
         if (position != 0u) {
-            if (position == 1u) block->fC.f0[0u] = self->f0->f0[0u];
-            else gt_libc_memcpy(game, address_of(block->fC), address_of(self->f0->f0[0u]), position);
+            if (position == 1u) block->fC.buffer[0u] = self->f0->buffer[0u];
+            else gt_libc_memcpy(game, address_of(block->fC), address_of(self->f0->buffer[0u]), position);
         }
         const Ptr<Object_0880D054_2> text = self->f0;
         if (tail != 0u) {
@@ -234,19 +234,19 @@ GT_FUNCTION(0x08C752BCu, insert_characters, Word, (Game &game, Ptr<Object_08C752
             if (destination >= moved_end) {
                 // The source lies wholly before the gap.
                 if (count != 1u) gt_libc_memcpy(game, destination, moved, count);
-                else destination->f0[0u] = *moved;
+                else destination->buffer[0u] = *moved;
             } else if (moved < destination) {
                 // The source straddles the gap: the part before it, then the part that moved past it.
                 const u32 head = destination - moved;
                 if (head != 1u) gt_libc_memcpy(game, destination, moved, head);
-                else destination->f0[0u] = *moved;
+                else destination->buffer[0u] = *moved;
                 const u32 rest = count - head;
-                if (rest != 1u) gt_libc_memcpy(game, destination + head, address_of(destination->f0[count]), rest);
-                else destination->f0[head] = destination->f0[count];
+                if (rest != 1u) gt_libc_memcpy(game, destination + head, address_of(destination->buffer[count]), rest);
+                else destination->buffer[head] = destination->buffer[count];
             } else {
                 // The source moved along with the tail: it now starts at moved_end.
                 if (count != 1u) gt_libc_memcpy(game, destination, moved_end, count);
-                else destination->f0[0u] = *moved_end;
+                else destination->buffer[0u] = *moved_end;
             }
             return self;
         }
@@ -406,11 +406,11 @@ GT_FUNCTION(0x08C765E8u, construct_string_storage_from_range, Word, (Game &game,
     }
     const Ptr<Object_08C765E8_storage> storage = func_08C74398(game, length, 0u);
     const Ptr<Object_0880D054_2> chars = address_of(storage->fC);
-    if (length == 1u) chars->f0[0u] = *begin;
+    if (length == 1u) chars->buffer[0u] = *begin;
     else gt_libc_memcpy(game, chars, begin, length);
     storage->f0 = length;
     storage->f8 = 0u;
-    chars->f0[length] = g_08CDBE28;
+    chars->buffer[length] = g_08CDBE28;
     return chars;
 }
 
@@ -444,13 +444,13 @@ GT_FUNCTION(0x08C76AA4u, get_or_allocate_buffer, Word, (Game &game, Ptr<Object_0
     if (flag != 0u) {
         return flag;
     }
-    const u32 pointer = self->f78;
+    const u32 pointer = self->buffer_pointer;
     if (pointer != 0u) {
         return pointer;
     }
-    const u32 result = static_cast<u32>(operator_new_array(game, self->f7C));
+    const u32 result = static_cast<u32>(operator_new_array(game, self->buffer_size));
     self->f80 = 1u;
-    self->f78 = result;
+    self->buffer_pointer = result;
     return result;
 }
 
@@ -479,12 +479,12 @@ GT_FUNCTION(0x08C76B7Cu, terminate_output, Word, (Game &game, Ptr<Object_08C76AF
     u32 succeeded = 1u;
     if (self->f10 < self->f14) {
         succeeded = 0u;
-        if (call_pointer(game, self->f0->f34, {self, 0xFFFFFFFFu}).v0 != 0xFFFFFFFFu) succeeded = 1u;
+        if (call_pointer(game, self->method_table->f34, {self, 0xFFFFFFFFu}).v0 != 0xFFFFFFFFu) succeeded = 1u;
     }
     if (self->f82 == 0u) {
         return succeeded;
     }
-    const Ptr<Object_08C76B7C_current> host = self->f90;
+    const Ptr<Object_08C76B7C_current> host = self->host;
     if (host == 0u) {
         return static_cast<u32>(func_08B5A9FC(game));
     }
@@ -498,7 +498,7 @@ GT_FUNCTION(0x08C76B7Cu, terminate_output, Word, (Game &game, Ptr<Object_08C76AF
     const u32 buffer = frame.at(4u);
     const u32 source = frame.at(0x84u);
     for (;;) {
-        const Ptr<Object_08C76B7C_current> current = self->f90;
+        const Ptr<Object_08C76B7C_current> current = self->host;
         const u32 status = call_pointer(game, current->f0->fC, {current, destination, buffer, source, address_of(local_0)}).v0;
         if (status > 2u) break;
         if (status == 2u) {
@@ -506,7 +506,7 @@ GT_FUNCTION(0x08C76B7Cu, terminate_output, Word, (Game &game, Ptr<Object_08C76AF
             break;
         }
         const s32 count = static_cast<s32>(local_0 - buffer);
-        if (count > 0 && write_to_stream_3(game, address_of(self->f24), buffer, static_cast<u32>(count)) !=
+        if (count > 0 && write_to_stream_3(game, address_of(self->stream), buffer, static_cast<u32>(count)) !=
                              static_cast<u32>(count)) {
             succeeded = 0u;
             break;
@@ -518,7 +518,7 @@ GT_FUNCTION(0x08C76B7Cu, terminate_output, Word, (Game &game, Ptr<Object_08C76AF
     if (succeeded == 0u) {
         return 0u;
     }
-    if (call_pointer(game, self->f0->f34, {self, 0xFFFFFFFFu}).v0 != 0xFFFFFFFFu) {
+    if (call_pointer(game, self->method_table->f34, {self, 0xFFFFFFFFu}).v0 != 0xFFFFFFFFu) {
         return 1u;
     }
     return 0u;
@@ -740,8 +740,8 @@ GT_FUNCTION(0x08C77D1Cu, Filebuf_xsgetn, Word, (Game &game, Ptr<Object_08C5457C>
     if (self->f8C != 0u) {
         if (length > 0) {
             const Ptr<Object_0880D054_2> position = self->f8;
-            if (position == self->f4) {
-                const u32 pending = position->f0[0u];
+            if (position == self->read_base) {
+                const u32 pending = position->buffer[0u];
                 length -= 1;
                 total = 1u;
                 *out = pending;
@@ -750,38 +750,38 @@ GT_FUNCTION(0x08C77D1Cu, Filebuf_xsgetn, Word, (Game &game, Ptr<Object_08C5457C>
             }
         }
         const u32 advanced =
-            (self->f8 ^ self->f4) != 0u ? 1u : 0u;
-        const Ptr<Object_0880D054_2> committed = advanced + self->f84;
-        self->f4 = self->f78;
+            (self->f8 ^ self->read_base) != 0u ? 1u : 0u;
+        const Ptr<Object_0880D054_2> committed = advanced + self->buffer_offset;
+        self->read_base = self->buffer_base;
         self->f8 = committed;
-        self->fC = self->f88;
-        self->f84 = committed;
+        self->read_end = self->buffer_end;
+        self->buffer_offset = committed;
         self->f8C = 0u;
     }
-    const u32 window = self->f7C;
+    const u32 window = self->buffer_size;
     const u32 limit = window < 2u ? 1u : window - 1u;
     bool through_reader = false;
     if (signed_of(limit) < length) {
-        const Ptr<Object_08C77D1C_filter> filter = self->f90;
+        const Ptr<Object_08C77D1C_filter> filter = self->filter;
         if (filter == 0u) {
             // The asm's assert: it never returns to this function.
             return static_cast<u32>(func_08B5A9FC(game));
         }
-        const u32 flags_before = self->f2C;
+        const u32 flags_before = self->flags;
         if (call_virtual(game, filter, 0x18u, {filter}).v0 != 0u)
             through_reader = (flags_before & 8u) != 0u && self->f82 == 0u;
     }
     if (!through_reader) {
         return total + Streambuf_xsgetn(game, self, out, static_cast<u32>(length));
     }
-    const u32 available = self->fC - self->f8;
+    const u32 available = self->read_end - self->f8;
     if (available != 0u) {
         u32 chunk;
         if (available == 1u) {
-            *out = self->f8->f0[0u];
+            *out = self->f8->buffer[0u];
             chunk = 1u;
         } else {
-            gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(out), address_of(self->f8->f0[0u]), available);
+            gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(out), address_of(self->f8->buffer[0u]), available);
             chunk = available;
         }
         out += chunk;
@@ -790,7 +790,7 @@ GT_FUNCTION(0x08C77D1Cu, Filebuf_xsgetn, Word, (Game &game, Ptr<Object_08C5457C>
         self->f8 = self->f8 + chunk;
     }
     for (;;) {
-        const u32 got = read_retrying_on_interrupt(game, address_of(self->f24), out, static_cast<u32>(length));
+        const u32 got = read_retrying_on_interrupt(game, address_of(self->file_handle), out, static_cast<u32>(length));
         if (got == 0xFFFFFFFFu) {
             func_08B5AA30(game, text_08CB5D6C);
             return static_cast<u32>(func_08B5A9FC(game));
@@ -803,58 +803,58 @@ GT_FUNCTION(0x08C77D1Cu, Filebuf_xsgetn, Word, (Game &game, Ptr<Object_08C5457C>
             continue;
         }
         if (length == 0) break;
-        const Ptr<Object_0880D054_2> base = self->f78;
-        self->f81 = 0u;
-        self->fC = base;
-        self->f4 = base;
+        const Ptr<Object_0880D054_2> base = self->buffer_base;
+        self->is_buffered = 0u;
+        self->read_end = base;
+        self->read_base = base;
         self->f8 = base;
-        self->f14 = 0u;
-        self->f10 = 0u;
-        self->f18 = 0u;
+        self->write_position = 0u;
+        self->write_base = 0u;
+        self->write_end = 0u;
         return total;
     }
-    const u32 flags = self->f2C;
-    const Ptr<Object_0880D054_2> base = self->f78;
-    self->f4 = base;
+    const u32 flags = self->flags;
+    const Ptr<Object_0880D054_2> base = self->buffer_base;
+    self->read_base = base;
     self->f8 = base;
-    self->fC = base;
+    self->read_end = base;
     if ((flags & 0x10u) != 0u) {
-        const u32 restart_window = self->f7C;
+        const u32 restart_window = self->buffer_size;
         if (restart_window >= 2u) {
-            self->f18 = base + restart_window - 1u;
-            self->f14 = base;
-            self->f10 = base;
-            self->f81 = 1u;
+            self->write_end = base + restart_window - 1u;
+            self->write_position = base;
+            self->write_base = base;
+            self->is_buffered = 1u;
             return total;
         }
     }
-    self->f14 = 0u;
-    self->f10 = 0u;
-    self->f18 = 0u;
-    self->f81 = 1u;
+    self->write_position = 0u;
+    self->write_base = 0u;
+    self->write_end = 0u;
+    self->is_buffered = 1u;
     return total;
 }
 
 GT_FUNCTION(0x08C77F9Cu, Filebuf_xsputn, Word, (Game &game, Ptr<Object_08C5457C> self, Ptr<u8> text, u32 count)) {
     GT_FRAME(0x30u);
 
-    const u32 converting = self->f2C & 0x10u;
-    const Ptr<Object_08C77D1C_filter> holder = self->f90;
+    const u32 converting = self->flags & 0x10u;
+    const Ptr<Object_08C77D1C_filter> holder = self->filter;
     if (holder == 0u) {
         return static_cast<u32>(func_08B5A9FC(game));
     }
     const u32 yes = call_pointer(game, holder->f0->f18, {holder}).v0;
     bool buffered = (yes == 0u) || (converting == 0u);
-    if (!buffered) buffered = self->f81 != 0u;
+    if (!buffered) buffered = self->is_buffered != 0u;
     if (!buffered) {
-        const Ptr<Object_0880D054_2> pending_end = self->f14;
-        const u32 room_span = self->f18 - pending_end;
+        const Ptr<Object_0880D054_2> pending_end = self->write_position;
+        const u32 room_span = self->write_end - pending_end;
         GT_LOCAL(u32, limit_slot, 0u);
         GT_LOCAL(u32, room_slot, 4u);
         limit_slot = 0x400u;
         room_slot = room_span;
         if (self->f82 == 0u) {
-            const u32 reserve = self->f7C;
+            const u32 reserve = self->buffer_size;
             if (reserve >= 2u) room_slot = reserve - 1u;
         }
         const s32 room = static_cast<s32>(room_slot);
@@ -862,28 +862,28 @@ GT_FUNCTION(0x08C77F9Cu, Filebuf_xsputn, Word, (Game &game, Ptr<Object_08C5457C>
         if (static_cast<s32>(count) < limit) {
             buffered = true;
         } else {
-            const Ptr<Object_0880D054_2> pending_start = self->f10;
+            const Ptr<Object_0880D054_2> pending_start = self->write_base;
             const u32 pending = pending_end - pending_start;
-            const u32 written = write_two_buffers(game, address_of(self->f24), pending_start, pending, text, count);
+            const u32 written = write_two_buffers(game, address_of(self->file_handle), pending_start, pending, text, count);
             const auto accepted = [&]() -> u32 {
                 return (static_cast<s32>(pending) < static_cast<s32>(written)) ? written - pending : 0u;
             };
             if (written != count + pending) {
                 return accepted();
             }
-            const Ptr<Object_0880D054_2> base = self->f78;
-            self->f4 = base;
+            const Ptr<Object_0880D054_2> base = self->buffer_base;
+            self->read_base = base;
             self->f8 = base;
-            self->fC = base;
-            if ((self->f2C & 0x10u) != 0u && self->f7C >= 2u) {
-                const u32 reserve = self->f7C;
-                self->f18 = base + reserve - 1u;
-                self->f14 = base;
-                self->f10 = base;
+            self->read_end = base;
+            if ((self->flags & 0x10u) != 0u && self->buffer_size >= 2u) {
+                const u32 reserve = self->buffer_size;
+                self->write_end = base + reserve - 1u;
+                self->write_position = base;
+                self->write_base = base;
             } else {
-                self->f14 = 0u;
-                self->f10 = 0u;
-                self->f18 = 0u;
+                self->write_position = 0u;
+                self->write_base = 0u;
+                self->write_end = 0u;
             }
             self->f82 = 1u;
             return accepted();

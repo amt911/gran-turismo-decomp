@@ -37,16 +37,16 @@ GT_FUNCTION(0x088D6ECCu, stamp_entry_end_time, Void, (Game &game, Ptr<Object_088
     if (signed_of(index) < 0 || signed_of(index) >= signed_of(func_088D9F80(game, object))) {
         return;
     }
-    set_mask_bit(game, pointer_cast<Object_088D1858_2>(object->f5E8.f28.f8), index, 0u);
+    set_mask_bit(game, pointer_cast<Object_088D1858_2>(object->f5E8.channel.head), index, 0u);
     const Ptr<Object_088E7E94> record = address_of(object->fC0->f0[index]);
     acquire_lock_and_set_object(game, object, 1u, 0u);
-    const u32 flag = record->f2B4;
-    if (flag != 0u && record->f4 == 1u) {
+    const u32 flag = record->pending_flag;
+    if (flag != 0u && record->entry_type == 1u) {
         record->f2C8 = 0u;
         const u64 pair = func_088D9C24(game, object, 0u, object->f90, object->f94);
-        record->f2D0 = static_cast<u32>(pair);
-        record->f2D4 = static_cast<u32>(pair >> 32);
-        record->f2B4 = 0u;
+        record->timestamp_low = static_cast<u32>(pair);
+        record->timestamp_high = static_cast<u32>(pair >> 32);
+        record->pending_flag = 0u;
     }
     stop_race_session_and_unlock(game, object, 0u, 0u);
 }
@@ -59,14 +59,14 @@ GT_FUNCTION(0x088D74DCu, forward_slot_event_to_listener, Word, (Game &game, Ptr<
     u32 detail = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088DE24C_2> present = object->f5E8.f28.f2C.f4;
+        const Ptr<Object_088DE24C_2> present = object->f5E8.channel.node.f4;
         if (present == 0u) {
             return 0u;
         }
         const Ptr<Object_088D74DC_record> record = get_slot(game, object, value);
         const u32 kind = record->f1C;
         if (kind != 1u) return 1u;
-        listener = object->f5E8.f28.f2C.f4;
+        listener = object->f5E8.channel.node.f4;
         detail = record->f2E4;
     }
     return func_088E46F0(game, listener, forwarded, detail, flag);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x088D7560u, set_entry_if_mode_matches, Void, (Game &game, Ptr<Objec
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088E7E94> record = get_slot(game, object, second);
-        if (record->f1C != 0u) return;
+        if (record->is_player != 0u) return;
         const bool wanted = get_effective_mode(game, record) - 3u < 2u;
         if (!wanted) return;
     }
@@ -141,7 +141,7 @@ GT_FUNCTION(0x088DB810u, wait_for_count_or_timeout, Word, (Game &game, Ptr<Objec
     const u64 start = get_time_milliseconds(game, object);
     const u64 deadline = start + static_cast<u64>(static_cast<s64>(signed_of(index * 1000u)));
     Ptr<Object_088DC180> record = word(game, object + 0x130u);
-    while (u32(record->f0[0u].f2) < u32(record->f10)) {
+    while (u32(record->state_records[0u].f2) < u32(record->target_count)) {
         if (deadline < get_time_milliseconds(game, object)) {
             return 0u;
         }
@@ -156,12 +156,12 @@ GT_FUNCTION(0x088DB810u, wait_for_count_or_timeout, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x088DBE80u, handle_pending_session_result, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_088E48B0_1, local_0, 0u);
-    const Ptr<Object_088DE24C_2> source = object->f5E8.f28.f2C.f4;
+    const Ptr<Object_088DE24C_2> source = object->f5E8.channel.node.f4;
     object->fB0 = 0u;
     if (func_088E48DC(game, source) == 0u) return;
-    if (get_flagged_value_pair(game, object->f5E8.f28.f2C.f4, &local_0) == 0u) {
+    if (get_flagged_value_pair(game, object->f5E8.channel.node.f4, &local_0) == 0u) {
         const Ptr<Object_088DC180> record = word(game, object + 0x130u);
-        record->f1A = record->f0[0u].f1;
+        record->session_result = record->state_records[0u].f1;
         object->f5BF = 1u;
         object->f5C4 = 1u;
     } else {
@@ -170,7 +170,7 @@ GT_FUNCTION(0x088DBE80u, handle_pending_session_result, Void, (Game &game, Ptr<O
             call_virtual(game, hook, 0x3Cu, {hook, address_of(local_0), local_0.f0, local_0.f4});
         }
     }
-    func_088E4910(game, object->f5E8.f28.f2C.f4);
+    func_088E4910(game, object->f5E8.channel.node.f4);
 }
 
 // Forwards an event (first, second, third, fourth) of `owner` (fifth argument) to the node at owner + 0x134: second == -1 goes
@@ -179,13 +179,13 @@ GT_FUNCTION(0x088DCBD4u, forward_event_to_listener, Void, (Game &game, u32 first
     const Ptr<Object_0888B208> node = word(game, owner + 0x134u);
     if (node == 0u) return;
     if (second == 0xFFFFFFFFu) {
-        const Ptr<Object_088DB0AC_table> table = node->f0;
+        const Ptr<Object_088DB0AC_table> table = node->method_table;
         call_address(game, table->f1C, {node, first});
         return;
     }
     const u32 flag = fourth != 0u ? 1u : 0u;
     if (third == 0u) {
-        const Ptr<Object_088DB0AC_table> table = node->f0;
+        const Ptr<Object_088DB0AC_table> table = node->method_table;
         call_address(game, table->f24, {node, first, second, flag});
         return;
     }
@@ -195,7 +195,7 @@ GT_FUNCTION(0x088DCBD4u, forward_event_to_listener, Void, (Game &game, u32 first
         handled = get_entry_type(game, owner, first);
     }
     if (handled == 0u) {
-        const Ptr<Object_088DB0AC_table> table = node->f0;
+        const Ptr<Object_088DB0AC_table> table = node->method_table;
         call_address(game, table->f20, {node, first, second, third, fourth});
         return;
     }

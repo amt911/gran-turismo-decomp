@@ -60,16 +60,16 @@ GT_FUNCTION(0x088F1288u, clear_and_visit_elements, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x088F1AE8u, advance_nodes_by_peak_rise, Void, (Game &game, Ptr<Object_088F1AC4> self, float factor)) {
     GT_FRAME(0x20u);
     float rise = 0.0f;
-    const float level = self->f9BC * factor;
-    const float peak = self->f9C0;
+    const float level = self->level * factor;
+    const float peak = self->peak;
     if (peak < level) {
         rise = level - peak;
-        self->f9C0 = level;
+        self->peak = level;
     }
-    const float amount = rise + self->f9B8;
+    const float amount = rise + self->total;
     if (0.0f < amount) {
-        step_and_move_nodes(game, address_of(self->f844), amount);
-        self->f9B8 = 0.0f;
+        step_and_move_nodes(game, address_of(self->nodes), amount);
+        self->total = 0.0f;
     }
 }
 
@@ -86,15 +86,15 @@ GT_FUNCTION(0x088F1C98u, release_array_if_active, Void, (Game &game, Ptr<Object_
 // the base vtable at +0.
 GT_FUNCTION(0x088F2078u, Class_08CC3B48_destroy, Word, (Game &game, Ptr<Object_088F1C40> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CC3B48;
+    self->method_table = methods_08CC3B48;
     release_array_if_active(game, pointer_cast<Object_088F1C98>(self));
-    const u32 handler = self->fC;
+    const u32 handler = self->handler;
     if (handler != 0u) {
-        call_virtual(game, handler, 0u, {handler, self->f8.f0});
-        self->f8.f0 = 0u;
-        self->fC = 0u;
+        call_virtual(game, handler, 0u, {handler, self->renderer.f0});
+        self->renderer.f0 = 0u;
+        self->handler = 0u;
     }
-    self->f0 = methods_08CBF518;
+    self->method_table = methods_08CBF518;
     return methods_08CBF518;
 }
 
@@ -106,10 +106,10 @@ GT_FUNCTION(0x088F2A3Cu, func_088F2A3C, Word, (Game &game)) {
 // Walks the chain of 64-byte rows (rows at +4, first index at +8, next index in the low 13 bits of each row) and returns
 // the index of the row with the smallest product of its floats at +0xC and +0x10; 0 when none is below 1e7.
 GT_FUNCTION(0x088F2D38u, find_smallest_particle, Word, (Game &game, Ptr<Object_088F2BA8> header)) {
-    s32 index = s16(header->f8);
+    s32 index = s16(header->active_index);
     s32 best = 0;
     if (index >= 0) {
-        const Ptr<Object_088F2BA8_buffer> rows = header->f4;
+        const Ptr<Object_088F2BA8_buffer> rows = header->buffer;
         float smallest = 10000000.0f;
         do {
             const Ptr<Object_088F2D38_row> row = address_of(rows->f0[index]);
@@ -134,30 +134,30 @@ GT_FUNCTION(0x088F4154u, func_088F4154, Word, (Game &game)) {
 // Pushes the node (third argument) at the front of the doubly linked list (second argument is the head pointer): previous
 // at +0x104, next at +0x108. Returns the old head.
 GT_FUNCTION(0x088F5BB8u, push_node_front, Void, (Game &game, Ptr<Object_088F5AFC>, Ptr<Object_088F5BB8_1> head, Ptr<Object_088F5BB8_2> node)) {
-    node->f104 = 0u;
-    node->f108 = head->f0;
+    node->previous = 0u;
+    node->next = head->f0;
     const Ptr<Object_088F5BB8_2> old_head = head->f0;
-    if (old_head != 0u) old_head->f104 = node;
+    if (old_head != 0u) old_head->previous = node;
     head->f0 = node;
 }
 
 // Unlinks the node (third argument) from its doubly linked list (previous at +0x104, next at +0x108); the second argument
 // is the head pointer. The node's links are cleared.
 GT_FUNCTION(0x088F5C54u, unlink_node, Void, (Game &game, Ptr<Object_088F5AFC>, Ptr<Object_088F5BB8_1> head, Ptr<Object_088F5BB8_2> node)) {
-    const Ptr<Object_088F5BB8_2> previous = node->f104;
-    const Ptr<Object_088F5BB8_2> next = node->f108;
+    const Ptr<Object_088F5BB8_2> previous = node->previous;
+    const Ptr<Object_088F5BB8_2> next = node->next;
     if (previous != 0u) {
-        previous->f108 = next;
+        previous->next = next;
     } else {
         head->f0 = next;
     }
-    const Ptr<Object_088F5BB8_2> following = node->f108;
+    const Ptr<Object_088F5BB8_2> following = node->next;
     if (following != 0u) {
-        const Ptr<Object_088F5BB8_2> preceding = node->f104;
-        following->f104 = preceding;
+        const Ptr<Object_088F5BB8_2> preceding = node->previous;
+        following->previous = preceding;
     }
-    node->f104 = 0u;
-    node->f108 = 0u;
+    node->previous = 0u;
+    node->next = 0u;
 }
 
 // Releases the object's array at +0xC (elements of 0x10C bytes, count in the word before it) through 0x08B61FC0 when the

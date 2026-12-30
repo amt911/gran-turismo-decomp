@@ -113,7 +113,7 @@ GT_FUNCTION(0x08962918u, initialize_shared_object, Void, (Game &game, Ptr<Object
     copy_and_add_ref(game, pointer_cast<Object_08BE43B0>(object), from);
     const Ptr<Object_08BE3F0C> member = address_of(object->f8);
     initialize_block_lists(game, member, object->f0, value);
-    object->f8.fC.f28.f0 = get_largest_aligned_free_size(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
+    object->f8.lock.channel.waiters = get_largest_aligned_free_size(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
     RecursiveLock_reset(game, object + 0x40u);
 }
 
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08969770u, MWidget_removeActor, Word, (Game &game, u32, Ptr<Object
 GT_FUNCTION(0x08970A94u, mWidget_load_cond_active, Word, (Game &game, Ptr<mWidget> object, Ptr<Object_08970A94_1> reader)) {
     GT_FRAME(0x30u);
     const u32 empty_text = &g_08D74FDC;
-    if ((object->fE4 & 0x20u) == 0u) {
+    if ((object->control_flags & 0x20u) == 0u) {
         object->fE0 = with_bit_field(object->fE0, 0xFu, 4u, 4u);
     }
     const Ptr<Object_08970A94_table> table = reader->f0;
@@ -233,8 +233,8 @@ GT_FUNCTION(0x08970A94u, mWidget_load_cond_active, Word, (Game &game, Ptr<mWidge
     put(game, record, methods_08CCD990);
     release_string_340(game.rt, game.ctx, record_text, frame.at(0u));
     edit_two_flag_fields(game, object, 1u, text);
-    const u32 flags = object->fE4 | 0x20u;
-    object->fE4 = flags;
+    const u32 flags = object->control_flags | 0x20u;
+    object->control_flags = flags;
     return flags;
 }
 

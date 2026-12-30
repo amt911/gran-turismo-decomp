@@ -69,11 +69,11 @@ using namespace st_08B35DDC;
 // Stores the color of the object at self + 8 in self + 0x2FC, fills the 0x80-byte buffer at self + 0x1E8 and points self + 0x30 at that object.
 GT_FUNCTION(0x088A3FF0u, cache_car_color_and_name, Void, (Game &game, Ptr<Object_088A3654> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0881AFA0_1> inner = address_of(self->f8);
+    const Ptr<Object_0881AFA0_1> inner = address_of(self->car_parameter);
     const u32 color = CarParameter_color(game, inner);
-    bits(self->f20.f190.f0.fC8[33u]) = color;
+    bits(self->sub_object.f190.f0.fC8[33u]) = color;
     copy_car_short_name_2(game, inner, self + 0x1E8u, 0x80u);
-    self->f20.f10 = pointer_cast<Object_088A5928>(inner);
+    self->sub_object.car_parameters = pointer_cast<Object_088A5928>(inner);
 }
 
 // Records float argument 0 as a whole percentage at +0xBC, adds a step chosen by that level to the counter at +0xC0 (while
@@ -81,25 +81,25 @@ GT_FUNCTION(0x088A3FF0u, cache_car_color_and_name, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x088CF5F4u, accumulate_rate_statistics, Void, (Game &game, Ptr<Object_088CEA34> object, float rate, float phase, float scale)) {
     const s32 level = gt::trunc_word(rate * 100.0f);
     GT_FRAME(0x20u);
-    const u32 counter = object->fC0;
+    const u32 counter = object->current_index;
     const bool below_limit = signed_of(counter) < 0x7530;
-    object->fBC = static_cast<u32>(level);
+    object->rate_level = static_cast<u32>(level);
     if (!below_limit) {
-    } else if (level >= static_cast<s32>(object->f48)) {
-        const u32 next = counter + object->f49;
-        object->fC0 = next;
-    } else if (level >= static_cast<s32>(object->f46)) {
-        const u32 next = counter + object->f47;
-        object->fC0 = next;
-    } else if (level < static_cast<s32>(object->f44)) {
-        object->fC0 = counter + 0xAu;
+    } else if (level >= static_cast<s32>(object->third_level_threshold)) {
+        const u32 next = counter + object->third_level_increment;
+        object->current_index = next;
+    } else if (level >= static_cast<s32>(object->second_level_threshold)) {
+        const u32 next = counter + object->second_level_increment;
+        object->current_index = next;
+    } else if (level < static_cast<s32>(object->first_level_threshold)) {
+        object->current_index = counter + 0xAu;
     } else {
-        const u32 next = counter + object->f45;
-        object->fC0 = next;
+        const u32 next = counter + object->first_level_increment;
+        object->current_index = next;
     }
-    const float total = object->fC4;
+    const float total = object->rate_total;
     const float wave = compute_sine(game, phase);
-    object->fC4 = total + psp_mul(wave, scale) * float_of(0x3C88AB7Cu);
+    object->rate_total = total + psp_mul(wave, scale) * float_of(0x3C88AB7Cu);
 }
 
 // a0 = five floats: stores f12, f13 and 2 * f14, then at +8 the value (4/3 pi f14^3) * f12 and at +0xC pi * f14^2,
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08AD6854u, create_element_pool_2, Void, (Game &game, Ptr<Object_08
     {
         GT_FRAME(0x20u);
         Class_08CD6FA8_construct(game, self);
-        construct_bitset_for_pool(game, address_of(self->f1C), stride);
+        construct_bitset_for_pool(game, address_of(self->allocation_bitmap), stride);
         answer = allocate_with_retry(game, bytes);
     }
     initialize_pool_2(game, pointer_cast<Object_08AD68C8>(self), answer, bytes, padded);

@@ -175,15 +175,15 @@ GT_FUNCTION(0x08964B48u, load_named_color_entries, Word, (Game &game, u32, u32 m
                     construct_from_key(game, shaped, address_of(local_18));
                     if (base != shaped) {
                         Vector4_assign(game, base, shaped);
-                        base->f10 = word(game, frame.at(0x80u));
+                        base->color_index = word(game, frame.at(0x80u));
                     }
                     release_cell(game, local_18, frame.at(2u));
                     gt_core_holder_destroy(game, &local_14);
                 } else {
-                    element_channel(0x10u, 0u, address_of(base->f0));
-                    element_channel(0x0Cu, 1u, address_of(base->f4));
-                    element_channel(0x08u, 2u, address_of(base->f8));
-                    element_channel(0x04u, 3u, address_of(base->fC));
+                    element_channel(0x10u, 0u, address_of(base->red));
+                    element_channel(0x0Cu, 1u, address_of(base->green));
+                    element_channel(0x08u, 2u, address_of(base->blue));
+                    element_channel(0x04u, 3u, address_of(base->alpha));
                 }
                 gt_core_holder_destroy(game, &local_40);
                 if (step == 4u) break;

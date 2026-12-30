@@ -40,22 +40,22 @@ GT_FUNCTION(0x088FD0F0u, Class_08CC4200_swap_record_and_run_callback, Word, (Gam
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08BCCDE4> block = static_cast<u32>(operator_new(game, 0x548u));
     construct_holder_for_task(game, pointer_cast<Object_088FC794>(block), first, second, 1u);
-    block->f0 = pointer_cast<Object_08BBD564_answer>(methods_08CC51A8);
+    block->method_table = pointer_cast<Object_08BBD564_answer>(methods_08CC51A8);
     local_0 = block;
     const Ptr<Object_08BBD564> counter = static_cast<u32>(operator_new(game, 0x10u));
     counter->f4 = 1u;
-    counter->f0 = methods_08CC51B8;
+    counter->method_table = methods_08CC51B8;
     counter->f8 = 1u;
-    counter->fC = block;
+    counter->child_object = block;
     local_4 = counter;
     ignore_variadic_arguments(game, address_of(local_4), block, block, 1u);
 
     const Ptr<Object_088FBC1C_result> old_object = self->f10;
     const Ptr<Object_088FBC1C_result> new_object = local_0;
-    const Ptr<Object_088FC630_counted> old_block = self->f14;
+    const Ptr<Object_088FC630_counted> old_block = self->counted_block;
     const Ptr<Object_088FC630_counted> new_block = local_4;
     local_0 = old_object;
-    self->f14 = new_block;
+    self->counted_block = new_block;
     self->f10 = new_object;
     local_4 = old_block;
     if (old_block != 0u) release_counted(game, old_block);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x088FD0F0u, Class_08CC4200_swap_record_and_run_callback, Word, (Gam
     const u64 member = func_08BBC08C(game, frame.at(8u));
     const u32 member_low = static_cast<u32>(member);
     const u32 member_high = static_cast<u32>(member >> 32);
-    const Ptr<Object_088FC630_counted> shared = self->f14;
+    const Ptr<Object_088FC630_counted> shared = self->counted_block;
     put(game, frame.at(0x10u), member_low);
     put(game, frame.at(0x14u), member_high);
     put(game, frame.at(0x20u), member_low);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088FD0F0u, Class_08CC4200_swap_record_and_run_callback, Word, (Gam
     if (shared != 0u) count_up(game, shared + 4u);
     RecursiveLock_acquire(game, address_of(owner->f0));
 
-    if (owner->f0.f2C.f0 == 0u) {
+    if (owner->f0.node.f0 == 0u) {
         const Ptr<Object_088FD0F0_receiver> receiver = target + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
         u32 function_address = function;
         if ((adjustment & 1u) != 0u) function_address = word(game, receiver->f0 + function);
@@ -90,12 +90,12 @@ GT_FUNCTION(0x088FD0F0u, Class_08CC4200_swap_record_and_run_callback, Word, (Gam
         const Ptr<Object_088FD0F0_slot> slot = owner + 0x34u;
         if (shared != 0u) count_up(game, shared + 4u);
         const Ptr<Object_08BBD154> node = static_cast<u32>(operator_new(game, 0x14u));
-        node->f0 = methods_08CC51D0;
-        node->f4 = target;
-        node->f8 = shared;
+        node->method_table = methods_08CC51D0;
+        node->target_object = target;
+        node->shared_ref = shared;
         if (shared != 0u) count_up(game, shared + 4u);
-        node->f10 = adjustment;
-        node->fC = function;
+        node->adjustment = adjustment;
+        node->function_offset = function;
         if (slot->f0 != node) {
             const u32 previous = slot->f4;
             if (previous == 0u) {

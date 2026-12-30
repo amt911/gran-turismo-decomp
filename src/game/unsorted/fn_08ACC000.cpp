@@ -51,12 +51,12 @@ GT_FUNCTION(0x08ACC0F4u, shut_down_and_release_handle_2, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08ACC2BCu, Class_08CD6AA0_construct, Void, (Game &game, Ptr<Object_08ACC2BC> self)) {
     GT_FRAME(0x10u);
     Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
-    self->f0 = methods_08CD6AA0;
-    RecursiveLock_reset(game, address_of(self->f60));
-    self->f60.f2C.f8.f0 = 0u;
+    self->method_table = methods_08CD6AA0;
+    RecursiveLock_reset(game, address_of(self->recursive_lock));
+    self->recursive_lock.node.f8.f0 = 0u;
     put8(game, self + 0x8Cu, 0u);
     put8(game, self + 0x8Du, 0u);
-    self->f60.f2C.f4 = 0u;
+    self->recursive_lock.node.f4 = 0u;
 }
 
 GT_FUNCTION(0x08ACC4A4u, func_08ACC4A4, Word, (Game &game, Ptr<Object_08ACC4A4> self)) {
@@ -67,12 +67,12 @@ GT_FUNCTION(0x08ACC4A4u, func_08ACC4A4, Word, (Game &game, Ptr<Object_08ACC4A4> 
 GT_FUNCTION(0x08ACC4ACu, Class_08CD6AA0_construct_2, Word, (Game &game, Ptr<Object_08ACC2BC> self)) {
     GT_FRAME(0x10u);
     Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
-    self->f0 = methods_08CD6AA0;
-    const u32 result = RecursiveLock_reset(game, address_of(self->f60));
-    self->f60.f2C.f8.f0 = 0u;
+    self->method_table = methods_08CD6AA0;
+    const u32 result = RecursiveLock_reset(game, address_of(self->recursive_lock));
+    self->recursive_lock.node.f8.f0 = 0u;
     put8(game, self + 0x8Cu, 0u);
     put8(game, self + 0x8Du, 0u);
-    self->f60.f2C.f4 = 0u;
+    self->recursive_lock.node.f4 = 0u;
     return result;
 }
 
@@ -82,12 +82,12 @@ GT_FUNCTION(0x08ACC4ACu, Class_08CD6AA0_construct_2, Word, (Game &game, Ptr<Obje
 // 0x08B34CA0; state 0 with +0x8D clear returns 0 without releasing. The object's +0x60 goes on to 0x08B34B24.
 GT_FUNCTION(0x08ACC504u, Class_08CD6AA0_update_message_dialog, Word, (Game &game, Ptr<Object_08ACC2BC> self)) {
     GT_FRAME(0x10u);
-    RecursiveLock_acquire(game, address_of(self->f60));
+    RecursiveLock_acquire(game, address_of(self->recursive_lock));
     const u32 state = platform::utility_msg_dialog_get_status(game);
     if (u8_at(game, self + 0x8Cu) != 0u && state - 1u >= 4u) {
         put8(game, self + 0x8Cu, 0u);
         const u32 created = platform::utility_msg_dialog_init_start(game, self + 0x98u);
-        self->f60.f2C.f4 = created;
+        self->recursive_lock.node.f4 = created;
         if (created == 0u) {
             put8(game, self + 0x8Du, 1u);
         }
@@ -100,12 +100,12 @@ GT_FUNCTION(0x08ACC504u, Class_08CD6AA0_update_message_dialog, Word, (Game &game
         } else {
             const u32 value = self->f2D8;
             put8(game, self + 0x8Du, 0u);
-            self->f60.f2C.f8.f0 = value;
-            move_pending_nodes_to_list(game, address_of(self->f60));
+            self->recursive_lock.node.f8.f0 = value;
+            move_pending_nodes_to_list(game, address_of(self->recursive_lock));
         }
     }
     frame.close();
-    return static_cast<u32>(RecursiveLock_release(game, address_of(self->f60)));
+    return static_cast<u32>(RecursiveLock_release(game, address_of(self->recursive_lock)));
 }
 
 // 0x08ACC5DC (self = object): lock object + 0x60, platform::utility_msg_dialog_abort asks for a value, unlock; v0 = (value < 1).
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08ACC624u, abort_dialog, Void, (Game &game, Ptr<Object_08ACC624> s
 // 0x08ACC0EC: j 0x08ACBC10; lw self, 0x0(self)
 // 0x08ACC6B4: j 0x08ACC640; lw self, 0x0(self)
 GT_FUNCTION(0x08ACC6B4u, func_08ACC6B4, Word, (Game &game, Ptr<Object_08ACC6B4> self)) {
-    return run_while_flagged_and_take(game, self->f0);
+    return run_while_flagged_and_take(game, self->dialog);
 }
 
 // 0x08ACC6BC: byte-identical body to 0x08ACC0F4 with 0x08ACC6B4 in place of 0x08ACC0EC.
@@ -141,20 +141,20 @@ GT_FUNCTION(0x08ACC6BCu, finish_and_invoke_callback, Word, (Game &game, Ptr<Obje
     const Ptr<Object_08ACC6BC_object> object = self->f4;
     if (object == 0u) return result;
     const u32 target = object->f0->f0;
-    result = call_pointer(game, target, {object, self->f0}).v0;
-    self->f0 = 0u;
+    result = call_pointer(game, target, {object, self->dialog}).v0;
+    self->dialog = 0u;
     self->f4 = 0u;
     return result;
 }
 
 // 0x08ACC704 on the held object with the mode cleared, the two words passed on and no source.
 GT_FUNCTION(0x08ACC8C0u, func_08ACC8C0, Void, (Game &game, Ptr<Object_08ACC6B4> holder, u32 third, u32 fourth)) {
-    start_message_dialog(game, holder->f0, 0u, third, fourth, 0u);
+    start_message_dialog(game, holder->dialog, 0u, third, fourth, 0u);
 }
 
 // 0x08ACC704 on the held object with the mode set, the fourth argument cleared and a source.
 GT_FUNCTION(0x08ACC8D8u, func_08ACC8D8, Void, (Game &game, Ptr<Object_08ACC6B4> holder, u32 third, Ptr<u8> source)) {
-    start_message_dialog(game, holder->f0, 1u, third, 0u, source);
+    start_message_dialog(game, holder->dialog, 1u, third, 0u, source);
 }
 
 // ---- 0x08ACC944 ----
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08ACCC58u, func_08ACCC58, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08ACCC60u, func_08ACCC60, Word, (Game &game, Ptr<Object_08ACCB50> player)) {
-    return static_cast<s32>(player->f32C) > 0 ? 1u : 0u;
+    return static_cast<s32>(player->audio_count) > 0 ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08ACCC6Cu, func_08ACCC6C, Void, (Game &)) {
@@ -246,11 +246,11 @@ GT_FUNCTION(0x08ACCC74u, func_08ACCC74, DoubleWord, (Game &)) {
 }
 
 GT_FUNCTION(0x08ACCC80u, func_08ACCC80, DoubleWord, (Game &game, Ptr<Object_08ACCB50> self)) {
-    return pair(self->f320, 0x0u);
+    return pair(self->start_time, 0x0u);
 }
 
 GT_FUNCTION(0x08ACCC8Cu, func_08ACCC8C, DoubleWord, (Game &game, Ptr<Object_08ACCB50> self)) {
-    return pair(self->f324, 0x0u);
+    return pair(self->end_time, 0x0u);
 }
 
 GT_FUNCTION(0x08ACCC98u, func_08ACCC98, Void, (Game &)) {
@@ -323,10 +323,10 @@ GT_FUNCTION(0x08ACCDFCu, func_08ACCDFC, Void, (Game &)) {
 // +0x4E9) must have every flag byte non-zero for the answer 1; the first zero flag answers 0. An empty table counts as all set.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): everything past the first test: every compared case has this[0x304] == 0 and answers 0. The tables are read from the asm only: the 0xEC-stride flag bytes at +0x415 (count this[0x328]; an empty table jumps to the second count), the 0xF0-stride flag bytes at +0x4E9 (count this[0x32C]) — the first zero byte answers 0, an empty second table or all set answers 1 (the `addiu v0, 1` of the `blez` delay slot).
 GT_FUNCTION(0x08ACCE04u, are_all_entries_flagged, Word, (Game &game, Ptr<Object_08ACCB50> self)) {
-    if (self->f304 == 0u) {
+    if (self->is_running == 0u) {
         return 0u;
     }
-    const s32 first_count = static_cast<s32>(self->f328);
+    const s32 first_count = static_cast<s32>(self->video_count);
     if (first_count > 0) {
         for (s32 i = 0; i < first_count; ++i) {
             if (u8_at(game, self + 0x415u + 0xECu * static_cast<u32>(i)) == 0u) {
@@ -334,7 +334,7 @@ GT_FUNCTION(0x08ACCE04u, are_all_entries_flagged, Word, (Game &game, Ptr<Object_
             }
         }
     }
-    const s32 second_count = static_cast<s32>(self->f32C);
+    const s32 second_count = static_cast<s32>(self->audio_count);
     if (second_count > 0) {
         for (s32 i = 0; i < second_count; ++i) {
             if (u8_at(game, self + 0x4E9u + 0xF0u * static_cast<u32>(i)) == 0u) {
@@ -375,7 +375,7 @@ GT_FUNCTION(0x08ACCF90u, clear_buffer_and_entry_words, Void, (Game &game, Ptr<Ob
 // gt_libc_page_heap_heap_unlock): the float x at +0x4F8 of the 240-byte step.
 GT_FUNCTION(0x08ACD174u, set_all_entry_values, Void, (Game &game, Ptr<Object_08ACCB50> self, float value)) {
     const u32 x = std::bit_cast<u32>(value);
-    if (static_cast<s32>(self->f32C) <= 0) return;
+    if (static_cast<s32>(self->audio_count) <= 0) return;
     GT_FRAME(0x30u);
     s32 i = 0;
     do {
@@ -384,7 +384,7 @@ GT_FUNCTION(0x08ACD174u, set_all_entry_values, Void, (Game &game, Ptr<Object_08A
         put(game, self + 240u * static_cast<u32>(i) + 1272u, x);
         (void)gt_libc_page_heap_heap_unlock(game, lock);
         ++i;
-    } while (i < static_cast<s32>(self->f32C));
+    } while (i < static_cast<s32>(self->audio_count));
 }
 
 // get_entry_locked_word(this, i) -> the word at +0x500 of slot i (240 bytes), read under the slot's mutex (+0x4A0).
@@ -460,8 +460,8 @@ GT_FUNCTION(0x08ACD5D4u, run_video_decode_loop, Word, (Game &game, Ptr<Object_08
             continue;
         }
         RecursiveLock_acquire(game, address_of(object->f0));
-        Ptr<Object_08B242AC> table = object->f0.fAC;
-        if (table->f18 == table->fC) {
+        Ptr<Object_08B242AC> table = object->f0.list;
+        if (table->capacity == table->count) {
             wait_releasing_lock(game, address_of(object->f0));
             gt_libc_page_heap_heap_lock(game, mutex);
             if (object->f0.fE8 == 0u) {
@@ -469,15 +469,15 @@ GT_FUNCTION(0x08ACD5D4u, run_video_decode_loop, Word, (Game &game, Ptr<Object_08
                 return static_cast<u32>(RecursiveLock_release(game, address_of(object->f0)));
             }
             gt_libc_page_heap_heap_unlock(game, mutex);
-            table = object->f0.fAC;
+            table = object->f0.list;
         }
-        const Ptr<Object_08ACD5D4_slot> slot = table->f10 + table->f4 * table->f14;
+        const Ptr<Object_08ACD5D4_slot> slot = table->f10 + table->write_index * table->stride;
         const u32 stride = (owner->f518 << 17) + (owner->f518 << 13);
         gt_libc_memcpy(game, slot->f0, word(game, object + 0xDCu), stride);
         slot->f8 = record;
         slot->fC = word(game, object + 0xD8u);
         put(game, object + 0xD8u, word(game, object + 0xD8u) + 1u);
-        advance_write_position(game, object->f0.fAC, 1u);
+        advance_write_position(game, object->f0.list, 1u);
         RecursiveLock_release(game, address_of(object->f0));
         sleep_microseconds(game, 0x7D0u);
     }
@@ -647,20 +647,20 @@ GT_FUNCTION(0x08ACDBF4u, func_08ACDBF4, Word, (Game &game, Ptr<Object_08ACCD54_1
 GT_FUNCTION(0x08ACDC00u, stop_channel_and_free_buffer, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACD7F4_1> self)) {
     GT_FRAME(0x10u);
     const u32 lock = self + 0x80u;
-    const u32 detached = self->f28.fC0;
-    self->f28.fC0 = 0u;
+    const u32 detached = self->channel.fC0;
+    self->channel.fC0 = 0u;
     if (detached != 0u) {
         gt_libc_page_heap_heap_lock(game, lock);
-        self->f28.fC5 = 0u;
+        self->channel.fC5 = 0u;
         gt_libc_page_heap_heap_unlock(game, lock);
-        signal_waiter_locked(game, address_of(self->f28));
+        signal_waiter_locked(game, address_of(self->channel));
         destroy_and_delete_global_thread(game, detached);
     }
     stop_and_free_channel(game, 0u, 1u);
-    const u32 object = self->f28.fBC;
+    const u32 object = self->channel.fBC;
     if (object != 0u) {
         gt_libc_free(game, object);
-        self->f28.fBC = 0u;
+        self->channel.fBC = 0u;
     }
 }
 
@@ -706,15 +706,15 @@ GT_FUNCTION(0x08ACDD14u, tear_down_mpeg_player, Void, (Game &game, Ptr<Object_08
         } while (k < count(0x32Cu));
     }
     if (u8_at(game, self + 0x160u) != 0u) {
-        close_and_release_file(game, address_of(self->f40));
+        close_and_release_file(game, address_of(self->movie_file));
         put8(game, self + 0x160u, 0u);
     }
     const u32 open = u8_at(game, self + 0x162u);
-    self->f40.f20.fF8.f4 = 0u;
-    self->f40.f20.fF8.f0 = 0u;
+    self->movie_file.archive_data.file_request.f4 = 0u;
+    self->movie_file.archive_data.file_request.method_table = 0u;
     self->f330 = 0u;
-    self->f328 = 0u;
-    self->f32C = 0u;
+    self->video_count = 0u;
+    self->audio_count = 0u;
     if (open != 0u) {
         platform::mpeg_delete(game, word(game, self + 0x244u));
         platform::mpeg_ringbuffer_destruct(game, self + 0x1C0u);
@@ -734,7 +734,7 @@ GT_FUNCTION(0x08ACDEF0u, open_movie_stream, Void, (Game &game, Ptr<Object_08ACCB
     GT_FRAME(0x8E0u);
     const u32 sp = frame.at(0u);
     const u32 header = sp + 0x90u;  // 0x800 bytes
-    const Ptr<Object_08AC0290_1> file = address_of(self->f40);
+    const Ptr<Object_08AC0290_1> file = address_of(self->movie_file);
     const u32 psmf = self + 0x2C8u;
 
     const auto teardown = [&] { (void)tear_down_mpeg_player(game, self); };
@@ -751,21 +751,21 @@ GT_FUNCTION(0x08ACDEF0u, open_movie_stream, Void, (Game &game, Ptr<Object_08ACCB
     if (platform::psmf_verify_psmf(game, header) != 0) { teardown(); return; }
 
     const u32 ring_size = platform::mpeg_ringbuffer_query_mem_size(game, 0x400);
-    self->f310 = ring_size;
+    self->ring_size = ring_size;
     const u32 ring_data = allocate_with_retry(game, ring_size);
     const u32 ring = self + 0x1C0u;
-    const u32 ring_bytes = self->f310;
-    self->f314 = ring_data;
+    const u32 ring_bytes = self->ring_size;
+    self->ring_data = ring_data;
     if (platform::mpeg_ringbuffer_construct(game, ring, 0x400u, ring_data, ring_bytes, kRingbufferCallback, self) != 0) {
         { teardown(); return; }
     }
 
     const u32 mpeg_size = platform::mpeg_query_mem_size(game, 0);
-    self->f308 = mpeg_size;
+    self->mpeg_size = mpeg_size;
     const u32 mpeg_data = static_cast<u32>(gt_libc_memalign(game, 0x40u, mpeg_size));
     const u32 handle = self + 0x240u;
-    const u32 data_size = self->f308;
-    self->f30C = mpeg_data;
+    const u32 data_size = self->mpeg_size;
+    self->mpeg_data = mpeg_data;
     put(game, self + 0x244u, handle);
     if (platform::mpeg_create(game, handle, mpeg_data, data_size, ring, 0x200u, 0u, 0u) != 0) { teardown(); return; }
 
@@ -784,11 +784,11 @@ GT_FUNCTION(0x08ACDEF0u, open_movie_stream, Void, (Game &game, Ptr<Object_08ACCB
     const u32 stream_size = word(game, sp + 4u);
     if (stream_size != word(game, sp + 0xCu)) { teardown(); return; }
 
-    self->f40.f20.fF8.f4 = stream_size;
-    self->f40.f20.fF8.f0 = offset;
-    self->f318 = offset;
+    self->movie_file.archive_data.file_request.f4 = stream_size;
+    self->movie_file.archive_data.file_request.method_table = offset;
+    self->offset = offset;
     const u32 copy = static_cast<u32>(gt_libc_malloc(game, offset));
-    self->f31C = copy;
+    self->copy = copy;
     for (u32 at = 0u; at < kHeaderSize; at += 16u) {
         u8 block[16];
         for (u32 i = 0u; i < 16u; ++i) block[i] = static_cast<u8>(u8_at(game, header + at + i));
@@ -796,19 +796,19 @@ GT_FUNCTION(0x08ACDEF0u, open_movie_stream, Void, (Game &game, Ptr<Object_08ACCB
     }
     const u32 data_offset = word(game, sp + 8u);
     if (data_offset >= kHeaderSize + 1u) {
-        put(game, sp + 0x28u, self->f31C + kHeaderSize);
+        put(game, sp + 0x28u, self->copy + kHeaderSize);
         put(game, sp + 0x2Cu, data_offset - kHeaderSize);
         forward_value_with_flag(game, file, sp + 0x28u);
     }
 
-    if (platform::psmf_set_psmf(game, psmf, self->f31C) != 0) { teardown(); return; }
+    if (platform::psmf_set_psmf(game, psmf, self->copy) != 0) { teardown(); return; }
     platform::psmf_get_psmf_version(game, psmf);
     if (platform::psmf_get_presentation_start_time(game, psmf, sp + 0x10u) != 0) { teardown(); return; }
     if (platform::psmf_get_presentation_end_time(game, psmf, sp + 0x14u) != 0) { teardown(); return; }
     const u32 end_time = word(game, sp + 0x14u);
     const u32 start_time = word(game, sp + 0x10u);
-    self->f324 = end_time;
-    self->f320 = start_time;
+    self->end_time = end_time;
+    self->start_time = start_time;
     const s32 video_streams = platform::psmf_get_number_of_specific_streams(game, psmf, 0);
     platform::psmf_get_number_of_specific_streams(game, psmf, 1);
     platform::psmf_get_number_of_specific_streams(game, psmf, 2);
@@ -911,8 +911,8 @@ GT_FUNCTION(0x08ACDEF0u, open_movie_stream, Void, (Game &game, Ptr<Object_08ACCB
         } while (word(game, sp + 0x890u) != word(game, sp + 0x894u));
     }
     put8(game, self + 0x162u, 1u);
-    self->f328 = videos;
-    self->f32C = audios;
+    self->video_count = videos;
+    self->audio_count = audios;
 }
 
 // 0x08ACE4F4 (a0 = object): stores the vtable 0x08CD6B28 at +0 and runs the teardown of the sub-object ranges
@@ -920,12 +920,12 @@ GT_FUNCTION(0x08ACDEF0u, open_movie_stream, Void, (Game &game, Ptr<Object_08ACCB
 // in 0x08B64654.
 GT_FUNCTION(0x08ACE4F4u, Class_08CD6B28_destroy_and_free, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD6B28;
+    self->method_table = methods_08CD6B28;
     tear_down_mpeg_player(game, self);
     platform::mpeg_finish(game);
-    unload_module_2(game, address_of(self->f2C));
+    unload_module_2(game, address_of(self->member_c));
     unload_module_2(game, address_of(self->f18));
-    unload_module_2(game, address_of(self->f4));
+    unload_module_2(game, address_of(self->member_a));
     const Ptr<Object_08ACD7F4_1> end = self + 0x420u;
     if (end != self + 0x510u) {
         LightMutex_delete_mutex(game, self + 0x4A0u);
@@ -941,7 +941,7 @@ GT_FUNCTION(0x08ACE4F4u, Class_08CD6B28_destroy_and_free, Void, (Game &game, Ptr
         func_08B28BE0(game);
     }
     LightMutex_delete_mutex(game, self + 0x164u);
-    Class_08CD7B80_destroy(game, address_of(self->f40));
+    Class_08CD7B80_destroy(game, address_of(self->movie_file));
     frame.close();
     operator_delete(game, self);
 }
@@ -961,7 +961,7 @@ GT_FUNCTION(0x08ACE768u, mark_running, Word, (Game &game, Ptr<Object_08ACCB50> s
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, member);
-        self->f304 = 1u;
+        self->is_running = 1u;
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, member));
 }
@@ -986,16 +986,16 @@ GT_FUNCTION(0x08ACE7A8u, feed_ringbuffer_and_wake_waiters, Void, (Game &game, Pt
             release = true;
         } else {
             s32 index = 0;
-            while (index < static_cast<s32>(self->f328)) {
+            while (index < static_cast<s32>(self->video_count)) {
                 signal_waiter_if_flag_taken(game, self, self + 0x334u + static_cast<u32>(index) * 0xECu);
                 ++index;
             }
-            const u32 count = self->f32C;
+            const u32 count = self->audio_count;
             if (static_cast<s32>(count) <= 0) {
                 return;
             }
             index = 0;
-            while (index < static_cast<s32>(self->f32C)) {
+            while (index < static_cast<s32>(self->audio_count)) {
                 take_flag_and_wake_waiter(game, self, self + 0x420u + static_cast<u32>(index) * 0xF0u);
                 ++index;
             }
@@ -1060,24 +1060,24 @@ GT_FUNCTION(0x08ACEB40u, start_element_threads_once, Void, (Game &game, Ptr<Obje
 // 0x08ACEBC4 (a0 = this): stores the vtable, runs the member initialisers, clears the flags and the counters, tail-calls nothing.
 GT_FUNCTION(0x08ACEBC4u, Class_08CD6B28_construct, Word, (Game &game, Ptr<Object_08ACCB50> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08B2EDD4> member_a = address_of(self->f4);
+    const Ptr<Object_08B2EDD4> member_a = address_of(self->member_a);
     const Ptr<Object_08B2EDD4> member_b = address_of(self->f18);
-    const Ptr<Object_08B2EDD4> member_c = address_of(self->f2C);
-    self->f0 = methods_08CD6B28;
+    const Ptr<Object_08B2EDD4> member_c = address_of(self->member_c);
+    self->method_table = methods_08CD6B28;
     init_module_entry(game, member_a, 2u, 0x300u);
     init_module_entry(game, member_b, 2u, 0x303u);
     init_module_from_path(game, member_c, text_08CB49D4);
-    Class_08CD7B80_construct(game, address_of(self->f40));
+    Class_08CD7B80_construct(game, address_of(self->movie_file));
     put8(game, self + 0x160u, 0u);
     put8(game, self + 0x162u, 0u);
     LightMutex_create(game, self + 0x164u);
     put(game, self + 0x244u, self + 0x240u);
-    self->f300 = 0u;
-    self->f30C = 0u;
-    self->f314 = 0u;
-    self->f31C = 0u;
-    self->f328 = 0u;
-    self->f32C = 0u;
+    self->worker_thread_handle = 0u;
+    self->mpeg_data = 0u;
+    self->ring_data = 0u;
+    self->copy = 0u;
+    self->video_count = 0u;
+    self->audio_count = 0u;
     self->f330 = 0u;
     RecursiveLock_reset(game, self + 0x334u);
     RecursiveLock_reset(game, address_of(self->f360));
@@ -1108,12 +1108,12 @@ GT_FUNCTION(0x08ACEE34u, tear_down_mpeg_player_object, Word, (Game &game, Ptr<Ob
     const Ptr<Object_08ACD404_1> second_block = self + 0x334u;
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD6B28;
+        self->method_table = methods_08CD6B28;
         tear_down_mpeg_player(game, self);
         platform::mpeg_finish(game);
-        unload_module_2(game, address_of(self->f2C));
+        unload_module_2(game, address_of(self->member_c));
         unload_module_2(game, address_of(self->f18));
-        unload_module_2(game, address_of(self->f4));
+        unload_module_2(game, address_of(self->member_a));
         if (first_block != 0u && first_block != self + 0x510u) {
             LightMutex_delete_mutex(game, self + 0x4A0u);
             func_08B28BE0(game);
@@ -1128,7 +1128,7 @@ GT_FUNCTION(0x08ACEE34u, tear_down_mpeg_player_object, Word, (Game &game, Ptr<Ob
         }
         LightMutex_delete_mutex(game, self + 0x164u);
     }
-    return Class_08CD7B80_destroy(game, address_of(self->f40));
+    return Class_08CD7B80_destroy(game, address_of(self->movie_file));
 }
 
 // 0x08ACEF04 (a0 = this): destructor: vtable 0x08CD6B28; 0x08ACDD14(this), platform::mpeg_finish(), the three 0x08B2EE2C members (+0x2C, +0x18,
@@ -1139,12 +1139,12 @@ GT_FUNCTION(0x08ACEF04u, Class_08CD6B28_destroy, Word, (Game &game, Ptr<Object_0
         GT_FRAME(0x10u);
         const Ptr<Object_08ACD7F4_1> first = self + 0x420u;
         const Ptr<Object_08ACD404_1> second = self + 0x334u;
-        self->f0 = methods_08CD6B28;
+        self->method_table = methods_08CD6B28;
         tear_down_mpeg_player(game, self);
         platform::mpeg_finish(game);
-        unload_module_2(game, address_of(self->f2C));
+        unload_module_2(game, address_of(self->member_c));
         unload_module_2(game, address_of(self->f18));
-        unload_module_2(game, address_of(self->f4));
+        unload_module_2(game, address_of(self->member_a));
         if (first != 0u && first != self + 0x510u) {
             LightMutex_delete_mutex(game, self + 0x4A0u);
             func_08B28BE0(game);
@@ -1159,7 +1159,7 @@ GT_FUNCTION(0x08ACEF04u, Class_08CD6B28_destroy, Word, (Game &game, Ptr<Object_0
         }
         LightMutex_delete_mutex(game, self + 0x164u);
     }
-    return Class_08CD7B80_destroy(game, address_of(self->f40));
+    return Class_08CD7B80_destroy(game, address_of(self->movie_file));
 }
 
 // ---- 0x08ACEFD4 ----
@@ -1215,7 +1215,7 @@ GT_FUNCTION(0x08ACF184u, func_08ACF184, Word, (Game &game, Ptr<Object_08ACF184> 
 // Scales the integer at +0xF0 to seconds, hands it to four setters of one global object and finishes the screen setup.
 GT_FUNCTION(0x08ACF2D4u, Class_08CD6B38_render_screen_frame, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     GT_FRAME(0x20u);
-    const float seconds = hot::psp_mul(static_cast<float>(static_cast<s32>(self->fB8.f28.f10)), std::bit_cast<float>(0x358637BDu));
+    const float seconds = hot::psp_mul(static_cast<float>(static_cast<s32>(self->lock.channel.first_node)), std::bit_cast<float>(0x358637BDu));
     run_first_entry_callback(game, table_08D77204);
     run_second_entry_callback(game, table_08D77204);
     run_first_timed_entry_callback(game, table_08D77204, seconds);
@@ -1234,7 +1234,7 @@ GT_FUNCTION(0x08ACF2D4u, Class_08CD6B38_render_screen_frame, Word, (Game &game, 
 // Class_08CD6B38_queue_sound_item(this, const shared *item): appends a copy of the shared pointer (use count +1) to the
 // current bank's queue (sound_queue by +0xF8), starting a 136-byte chunk (gt_libc_malloc) when needed.
 GT_FUNCTION(0x08ACF7ECu, Class_08CD6B38_queue_sound_item, Void, (Game &game, Ptr<Object_08ACEFD4> self, Ptr<Object_08ACF7EC_1> item)) {
-    const u32 queue = (self + 128u + self->fB8.f28.f18 * 24u);
+    const u32 queue = (self + 128u + self->lock.channel.owner_thread * 24u);
     const Ptr<Object_08ACF49C_chunk> chunk = queue + 20u;
     const Ptr<Object_08ACF49C_cursor> cursor = queue + 24u;
     {
@@ -1281,21 +1281,21 @@ GT_FUNCTION(0x08ACF7ECu, Class_08CD6B38_queue_sound_item, Void, (Game &game, Ptr
 GT_FUNCTION(0x08ACF920u, Class_08CD6B38_construct, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     GT_FRAME(0x20u);
     Class_08CD62B8_construct(game, pointer_cast<Object_08ABCEB4>(self));
-    self->f0 = methods_08CD6B38;
+    self->method_table = methods_08CD6B38;
     for (u32 i = 0u; i < 2u; ++i) {
         const Ptr<u32> record = self + 0x8Cu + i * 0x18u;
         for (u32 j = 0u; j < 5u; ++j) record[j] = 0u;
     }
-    func_08B1AFB8(game, address_of(self->fB8));
+    func_08B1AFB8(game, address_of(self->lock));
     for (u32 i = 0u; i < 2u; ++i) Class_08CD77F0_construct(game, self + 0xFCu + i * 0xD4u);
     for (u32 i = 0u; i < 2u; ++i) Class_08CD77F0_construct(game, self + 0x2A4u + i * 0xD4u);
     Class_08CD77F0_construct(game, self + 0x44Cu);
     func_08B1BC98(game, address_of(self->f528));
     func_08B1BC98(game, self + 0x5F8u);
     self->fC = 0x8000u;
-    self->fB8.f28.f10 = 0x3E80u;
-    self->fB8.f28.f14 = 0u;
-    self->fB8.f28.f18 = 0u;
+    self->lock.channel.first_node = 0x3E80u;
+    self->lock.channel.last_node = 0u;
+    self->lock.channel.owner_thread = 0u;
     return 0x3E80u;
 }
 
@@ -1328,23 +1328,23 @@ GT_FUNCTION(0x08ACFF80u, Class_08CD6B88_construct, Void, (Game &game, Ptr<Object
         GT_FRAME(0x10u);
         (void)Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
     }
-    self->f0 = methods_08CD6B88;
+    self->method_table = methods_08CD6B88;
     self->f60 = 0u;
 }
 
 // 0x08ACFFC4: v0 = 0x08CD6B88 (its vtable) is stored at *self, then the base destructor 0x08AC0194 runs on the object.
 GT_FUNCTION(0x08ACFFC4u, func_08ACFFC4, Void, (Game &game, Ptr<Object_08ACFF80> self)) {
-    self->f0 = methods_08CD6B88;
+    self->method_table = methods_08CD6B88;
     func_08AC0194(game, pointer_cast<Object_08A1AA24>(self));
 }
 
 GT_FUNCTION(0x08ACFFD4u, func_08ACFFD4, Void, (Game &game, Ptr<Object_08ACFF80> self)) {
-    self->f0 = methods_08CD6B88;
+    self->method_table = methods_08CD6B88;
     func_08AC0194(game, pointer_cast<Object_08A1AA24>(self));
 }
 
 GT_FUNCTION(0x08ACFFE4u, Class_08CD6B88_destroy, Void, (Game &game, Ptr<Object_08ACFF80> self)) {
-    self->f0 = methods_08CD6B88;
+    self->method_table = methods_08CD6B88;
     {
         GT_FRAME(0x10u);
         func_08AC0194(game, pointer_cast<Object_08A1AA24>(self));

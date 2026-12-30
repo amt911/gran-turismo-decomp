@@ -263,7 +263,7 @@ GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Obj
     copy4(game, address_of(local_10), frame.at(0u));
     local_10.w = 0.0f;
     copy_three_floats_2(game, self + 0xC18u, frame.at(0x50u));
-    set_from_rotation_matrix(game, address_of(self->fC08), frame.at(0x50u));
+    set_from_rotation_matrix(game, address_of(self->rotation), frame.at(0x50u));
     self->f16E0 |= 3u;
     // The position: three rows of slot 0xC4, the first axis' w forced to 1 and the second's to 0 for the lengths.
     if (s16_at(game, (fields + 0x1Au)) >= 0) {
@@ -274,7 +274,7 @@ GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Obj
         local_20.y = third->y;
         local_20.z = third->z;
         local_20.w = third->w;
-        self->fC08.f88 = float_at(game, frame.at(0xCu)) + 1.0f;
+        self->rotation.f88 = float_at(game, frame.at(0xCu)) + 1.0f;
         put_float(game, frame.at(0xCu), 1.0f);
         local_10.w = 0.0f;
         const float third_length = std::sqrt(get_squared_length_vector4(game, &local_10));
@@ -317,9 +317,9 @@ GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Obj
         const Ptr<Vector4> row = row_of(game, object, static_cast<u32>(s16_at(game, (fields + 8u))));
         const float degrees = std::bit_cast<float>(0x3C8EFA35u);
         put_float(game, frame.at(0x50u), row->x);
-        self->fC08.f58 = row->x * degrees;
+        self->rotation.f58 = row->x * degrees;
         put_float(game, frame.at(0x54u), row->y);
-        self->fC08.f60 = row->y * degrees;
+        self->rotation.f60 = row->y * degrees;
         put_float(game, frame.at(0x58u), row->z);
         put_float(game, frame.at(0x5Cu), row->w);
         self->f16E0 |= 0x2000u;
@@ -334,12 +334,12 @@ GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Obj
         const float z = row->z;
         put_float(game, frame.at(0x58u), z);
         const float w = row->w;
-        self->fC08.f68 = x;
+        self->rotation.f68 = x;
         put_float(game, frame.at(0x5Cu), w);
-        self->fC08.f64 = x;
-        self->fC08.f74 = 0.0f < y ? y : 0.0f;
-        self->fC08.f78 = 0.0f < z ? z : 0.0f;
-        self->fC08.f80 = w;
+        self->rotation.f64 = x;
+        self->rotation.f74 = 0.0f < y ? y : 0.0f;
+        self->rotation.f78 = 0.0f < z ? z : 0.0f;
+        self->rotation.f80 = w;
         self->f16E0 |= 0x780u;
     }
     // +0x22: the second component rounded into bits 10-13 of self + 0x16C0, the first into self + 0xC8C.
@@ -351,8 +351,8 @@ GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Obj
         put_float(game, frame.at(0x54u), y);
         put_float(game, frame.at(0x58u), row->z);
         const s32 rounded = trunc_w_s(y + 0.5f);
-        self->fC08.f84 = x;
-        self->fC08.fAB8 = insert_bits(self->fC08.fAB8, static_cast<u32>(rounded), 10u, 4u);
+        self->rotation.f84 = x;
+        self->rotation.fAB8 = insert_bits(self->rotation.fAB8, static_cast<u32>(rounded), 10u, 4u);
         put_float(game, frame.at(0x5Cu), row->w);
         self->f16E0 |= 0x1800u;
     }
@@ -380,11 +380,11 @@ GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Obj
         const float x = float_at(game, frame.at(0x40u));
         const float y = float_at(game, frame.at(0x44u));
         const float z = float_at(game, frame.at(0x48u));
-        const float angle = compute_float_remainder_checked(game, self->f16FC[wheel] +
-                                           ((x + self->f170C[wheel]) * 0.5f) *
-                                               self->f16F8, 360.0f);
-        self->f16FC[wheel] = angle;
-        self->f170C[wheel] = x;
+        const float angle = compute_float_remainder_checked(game, self->wheel_angles[wheel] +
+                                           ((x + self->wheel_offsets[wheel]) * 0.5f) *
+                                               self->angle, 360.0f);
+        self->wheel_angles[wheel] = angle;
+        self->wheel_offsets[wheel] = x;
         put_float(game, self + 0x1060u + 0x24u * wheel, angle * degrees);
         put_float(game, self + 0x1068u + 0x24u * wheel, y * degrees);
         put_float(game, self + 0x1064u + 0x24u * wheel, z * degrees);
@@ -554,25 +554,25 @@ GT_FUNCTION(0x08C518D4u, insert_string_tree_node_with_hint, Word, (Game &game, P
     };
     u32 result;
     if (hint == tree + 4u) {
-        const Ptr<Object_08B5F174> rightmost = tree->f4.fC.f0;
-        if (tree->f4.f10.f0 != 0u && key_less(game, rightmost + 0x10u, value)) result = insert_at(0u, rightmost);
+        const Ptr<Object_08B5F174> rightmost = tree->tree_header.rightmost.f0;
+        if (tree->tree_header.entry.f0 != 0u && key_less(game, rightmost + 0x10u, value)) result = insert_at(0u, rightmost);
         else result = insert_unique();
     } else if (key_less(game, value, hint + 0x10u)) {
-        if (hint == tree->f4.f8.f0) {
+        if (hint == tree->tree_header.leftmost.f0) {
             result = insert_at(hint, hint);
         } else {
             const Ptr<Object_08B5F174> before = get_previous_tree_node(game, hint);
             if (!key_less(game, before + 0x10u, value)) result = insert_unique();
-            else if (before->fC.f0 != 0u) result = insert_at(hint, hint);
+            else if (before->rightmost.f0 != 0u) result = insert_at(hint, hint);
             else result = insert_at(0u, before);
         }
     } else if (key_less(game, hint + 0x10u, value)) {
-        if (hint == tree->f4.fC.f0) {
+        if (hint == tree->tree_header.rightmost.f0) {
             result = insert_at(0u, hint);
         } else {
             const Ptr<Object_08B5F174> after = tree_increment(game, pointer_cast<Object_08B5F100>(hint));
             if (!key_less(game, value, after + 0x10u)) result = insert_unique();
-            else if (hint->fC.f0 != 0u) result = insert_at(after, after);
+            else if (hint->rightmost.f0 != 0u) result = insert_at(after, after);
             else result = insert_at(0u, hint);
         }
     } else {

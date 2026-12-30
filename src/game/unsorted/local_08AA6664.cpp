@@ -68,12 +68,12 @@ GT_FUNCTION(0x08AA6664u, write_string_index, Word, (Game &game, Ptr<Object_08AA5
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u8, local_8, 8u);
-    const Ptr<Object_0896BF44> member = address_of(self->f4);
+    const Ptr<Object_0896BF44> member = address_of(self->string_table);
     const u32 slot = frame.at(0xCu);
     const Ptr<Object_08AA6664_found> found = find_by_key_2(game, member, key);
     u32 value;
     if (self + 8u == found) {
-        value = member->f4.f10.f0;
+        value = member->string_tree.entry.f0;
         String_copy(game, slot, key);
         put(game, frame.at(0x10u), value);
         const u64 inserted = insert_string_key_2(game, member, slot);

@@ -39,17 +39,17 @@ void release_global(Game &game, u32 slot, u32 field, u32 size) {
 // 0x088A2364(self[0x3C], index).
 GT_FUNCTION(0x088A23ECu, release_mapped_record, Void, (Game &game, Ptr<Object_08891080_2> self, u32 index)) {
     GT_FRAME(0x20u);
-    const s32 slot = self->f10[index];
+    const s32 slot = self->slot_map[index];
     if (slot < 0) return;
-    func_088A3978(game, self->f8 + static_cast<u32>(slot) * 0x430u);
-    self->f10[index] = 0xFFFFu;
-    self->fC[slot] = 0u;
-    const u32 used = self->f1C - 1u;
-    const Ptr<Object_088A3710_1> area = self->f60 + static_cast<u32>(slot) * 20u;
-    self->f1C = used;
+    func_088A3978(game, self->entries + static_cast<u32>(slot) * 0x430u);
+    self->slot_map[index] = 0xFFFFu;
+    self->slot_flags[slot] = 0u;
+    const u32 used = self->used_count - 1u;
+    const Ptr<Object_088A3710_1> area = self->slot_entries + static_cast<u32>(slot) * 20u;
+    self->used_count = used;
     free_buffers(game, pointer_cast<u8>(area));
-    if (self->f18 == 0u) return;
-    const Ptr<Object_088A11F8> listener = self->f3C;
+    if (self->is_initialized == 0u) return;
+    const Ptr<Object_088A11F8> listener = self->record_map;
     frame.close();
     free_node_and_linked(game, listener, index);
 }
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A1E99Cu, mSaveDataUtilPSP_construct_2, Word, (Game &game, Ptr<mS
     if (result == 0u) {
         result = static_cast<u32>(cxa_guard_acquire(game, guard));
         if (result != 0u) {
-            descriptor->f0 = pointer_cast<Object_08C1926C_0>(methods_08CD0DB8);
+            descriptor->method_table = pointer_cast<Object_08C1926C_0>(methods_08CD0DB8);
             result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(guard)));
         }
     }

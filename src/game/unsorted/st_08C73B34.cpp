@@ -50,7 +50,7 @@ GT_FUNCTION(0x08C79828u, Ifstream_destroy, Void, (Game &game, Ptr<Object_08C7982
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CDC314;
-        self->fAC.f0 = methods_08CDC328;
+        self->fAC.method_table = methods_08CDC328;
         Filebuf_destroy(game, address_of(self->f8));
         const Ptr<Object_08C79828_word_table> word_table = &g_08CDC2F8;
         const u32 base = word_table->f4;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08C79828u, Ifstream_destroy, Void, (Game &game, Ptr<Object_08C7982
         const Ptr<Object_08C79828_second_slot> second_slot = self + offset;
         second_slot->f0 = second;
         self->f4 = 0u;
-        self->fAC.f0 = methods_08CDB088;
+        self->fAC.method_table = methods_08CDB088;
     }
     destroy_callback_list_and_reference(game, address_of(self->fAC));
 }

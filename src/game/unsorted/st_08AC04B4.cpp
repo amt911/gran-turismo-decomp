@@ -22,20 +22,20 @@ GT_FUNCTION(0x08AC04B4u, start_keyed_request, Void, (Game &game, Ptr<Object_08AC
     GT_FRAME(0x20u);
     const Ptr<Object_08AC0248_1> request = func_08B0EA48(game, 0u, key);
     if (request == 0u) {
-        self->f8 = request;
+        self->request = request;
         return;
     }
-    self->f8 = request;
+    self->request = request;
     const Ptr<Object_08C3C65C> handler = word(game, request + 84u);
     if (handler == 0u) {
         func_08B0EA58(game, request);
-        self->f8 = 0u;
+        self->request = 0u;
         return;
     }
-    handler->f14 = flag;
-    put8(game, self->f8 + 104u, 1u);
-    put(game, self->f8 + 124u, kind);
-    set_optional_three_words(game, self->f8, source);
+    handler->flags = flag;
+    put8(game, self->request + 104u, 1u);
+    put(game, self->request + 124u, kind);
+    set_optional_three_words(game, self->request, source);
     call_virtual(game, self, 0x8u, {self, 1u});
     self->fE = 1u;
 }
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08AC0584u, read_member_sized_data, Void, (Game &game, Ptr<Object_0
 // Opens a voice for (first, key) on `self`; sets it up or releases it, then tail-calls the stream's +8.
 GT_FUNCTION(0x08AC0764u, start_voice, Word, (Game &game, Ptr<Object_088AFBA4> self, u32 first, u32 key, u32 option, Ptr<Object_08AC04B4_4> source, u32 setting)) {
     const u32 option_byte = option & 0xFFu;
-    self->fC = 0u;
+    self->shutdown_flag = 0u;
     self->fD = 0u;
     {
         GT_FRAME(0x20u);
@@ -66,24 +66,24 @@ GT_FUNCTION(0x08AC0764u, start_voice, Word, (Game &game, Ptr<Object_088AFBA4> se
         const Ptr<Object_08AC0248_1> stream = create_and_open_object(game, key, opened, self);
         Ptr<Object_08AC0248_1> result = stream;
         if (stream == 0u) {
-            self->f8 = stream;
+            self->child = stream;
             return result;
         }
-        self->f8 = stream;
+        self->child = stream;
         const Ptr<Object_08C3C65C> voice = word(game, stream + 84u);
         if (voice == 0u) {
             result = func_08B0EA58(game, stream);
-            self->f8 = 0u;
+            self->child = 0u;
             return result;
         }
-        voice->f14 = option_byte;
-        put(game, self->f8 + 124u, first);
-        set_optional_three_words(game, self->f8, source);
+        voice->flags = option_byte;
+        put(game, self->child + 124u, first);
+        set_optional_three_words(game, self->child, source);
         call_virtual(game, self, 0x8u, {self, 0u});
-        self->fE = 1u;
+        self->voice_active = 1u;
         call_virtual(game, self, 0xCu, {self, setting});
     }
-    const Ptr<Object_08AC0248_1> stream = self->f8;
+    const Ptr<Object_08AC0248_1> stream = self->child;
     return call_slot(game, stream, 8u, {stream}).v0;
 }
 
@@ -92,10 +92,10 @@ GT_FUNCTION(0x08AC0A44u, submit_request_with_end_pair, Word, (Game &game, u32 fi
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08AC0880_2, block, 0u);
     const u32 flags = flag_argument & 0xFFu;
-    block.fC = pair->f4;
-    block.f8 = pair->f0;
-    block.f0 = 0u;
-    block.f4 = 0u;
+    block.upper_second = pair->f4;
+    block.upper_first = pair->f0;
+    block.lower_first = 0u;
+    block.lower_second = 0u;
     return submit_global_request(game, first, second, third, &block, flags);
 }
 
@@ -109,10 +109,10 @@ GT_FUNCTION(0x08AC0BB8u, submit_request_with_start_pair, Word, (Game &game, u32 
     GT_FRAME(0x20u);
     const u32 flags = flag_argument & 0xFFu;
     GT_LOCAL(Object_08AC0880_2, block, 0u);
-    block.f4 = pair->f4;
-    block.f0 = pair->f0;
-    block.f8 = 0u;
-    block.fC = 0u;
+    block.lower_second = pair->f4;
+    block.lower_first = pair->f0;
+    block.upper_first = 0u;
+    block.upper_second = 0u;
     return submit_global_request(game, first, second, third, &block, flags);
 }
 
@@ -120,10 +120,10 @@ GT_FUNCTION(0x08AC0BB8u, submit_request_with_start_pair, Word, (Game &game, u32 
 GT_FUNCTION(0x08AC1028u, submit_request_with_trailing_pair, Word, (Game &game, Ptr<Object_08AC0248_1> self, u32 first, Ptr<Object_08AC04B4_4> value, u32 pair, Ptr<Object_08AC1028_4> source, u32 flags)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08AC0880_2, block, 0u);
-    block.fC = source->f4;
-    block.f8 = source->f0;
-    block.f0 = 0u;
-    block.f4 = 0u;
+    block.upper_second = source->f4;
+    block.upper_first = source->f0;
+    block.lower_first = 0u;
+    block.lower_second = 0u;
     return submit_request(game, self, first, value, pair, &block, flags & 0xFFu);
 }
 
@@ -137,10 +137,10 @@ GT_FUNCTION(0x08AC10FCu, submit_request_with_zero_block, Word, (Game &game, Ptr<
     GT_FRAME(0x20u);
     const u32 flag = flags & 0xFFu;
     GT_LOCAL(Object_08AC0880_2, block, 0u);
-    block.f0 = 0u;
-    block.f4 = 0u;
-    block.f8 = 0u;
-    block.fC = 0u;
+    block.lower_first = 0u;
+    block.lower_second = 0u;
+    block.upper_first = 0u;
+    block.upper_second = 0u;
     return submit_request(game, self, first, value, pair, &block, flag);
 }
 
@@ -149,10 +149,10 @@ GT_FUNCTION(0x08AC1164u, submit_request_with_leading_pair, Word, (Game &game, Pt
     GT_FRAME(0x20u);
     const u32 flag = flags & 0xFFu;
     GT_LOCAL(Object_08AC0880_2, block, 0u);
-    block.f4 = source->f4;
-    block.f0 = source->f0;
-    block.f8 = 0u;
-    block.fC = 0u;
+    block.lower_second = source->f4;
+    block.lower_first = source->f0;
+    block.upper_first = 0u;
+    block.upper_second = 0u;
     return submit_request(game, self, first, value, pair, &block, flag);
 }
 
@@ -161,10 +161,10 @@ GT_FUNCTION(0x08AC11E4u, forward_with_pair_in_high_half, Word, (Game &game, Ptr<
     GT_FRAME(0x20u);
     const u32 flags = flag_argument & 0xFFu;
     GT_LOCAL(Object_08AC0880_2, block, 0u);
-    block.fC = pair->f4;
-    block.f8 = pair->f0;
-    block.f0 = 0u;
-    block.f4 = 0u;
+    block.upper_second = pair->f4;
+    block.upper_first = pair->f0;
+    block.lower_first = 0u;
+    block.lower_second = 0u;
     return func_08AC1060(game, self, first, second, &block, flags);
 }
 
@@ -174,12 +174,12 @@ GT_FUNCTION(0x08AC121Cu, submit_unpaired_with_trailing_pair, Word, (Game &game, 
     GT_LOCAL(Object_08AC0F08_3, zero_pair, 0u);
     GT_LOCAL(Object_08AC0880_2, block, 8u);
     const u32 flag = flag_argument & 0xFFu;
-    block.f8 = pair->f0;
-    block.fC = pair->f4;
-    zero_pair.f0 = 0u;
-    zero_pair.f4 = 0u;
-    block.f0 = 0u;
-    block.f4 = 0u;
+    block.upper_first = pair->f0;
+    block.upper_second = pair->f4;
+    zero_pair.low = 0u;
+    zero_pair.high = 0u;
+    block.lower_first = 0u;
+    block.lower_second = 0u;
     return submit_request(game, self, first, value, &zero_pair, &block, flag);
 }
 

@@ -49,8 +49,8 @@ GT_FUNCTION(0x08AE0FCCu, set_clamped_level_over_time, Word, (Game &game, u32 ind
 GT_FUNCTION(0x08AFB5B4u, Class_08CD78A0_construct_2, Word, (Game &game, Ptr<Object_08AFA874> self, u32 first, u32 second, u32 third, u32 arg4, u32 arg5, u32 arg6)) {
     GT_FRAME(0x20u);
     Class_08CD77F0_construct_2(game, pointer_cast<Object_08AFA5C0>(self));
-    self->f0 = methods_08CD78A0;
-    self->f2C.f20.f88 = 0u;
+    self->method_table = methods_08CD78A0;
+    self->part.f20.f88 = 0u;
     frame.close();
     return prepare_textured_picture(game, self, first, second, third, arg4, arg5, arg6);
 }

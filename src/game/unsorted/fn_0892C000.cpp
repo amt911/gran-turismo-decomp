@@ -183,9 +183,9 @@ GT_FUNCTION(0x0892CB48u, copy_section_levels, Void, (Game &game, Ptr<Object_0892
     out->f108 = buffer->f74 * 10u;
     out->f160 = buffer->f58;
     out->f120 = buffer->f22;
-    out->fBD = buffer->f57;
-    out->fBE = buffer->f56;
-    out->fBF = buffer->f59;
+    out->bonus_a = buffer->f57;
+    out->bonus_b = buffer->f56;
+    out->level_count = buffer->f59;
     out->f110 = buffer->f72;
     out->f111 = buffer->f73;
 }
@@ -197,12 +197,12 @@ GT_FUNCTION(0x0892CD18u, copy_eleven_section_fields, Void, (Game &game, Ptr<Obje
     out->f12A = u8_at(game, source + 0x126u);
     put8(game, out + 0x128u, buffer->f10);
     put8(game, out + 0x129u, buffer->f11);
-    out->fBA = buffer->f2;
+    out->handling_b = buffer->f2;
     out->f174 = buffer->f4;
     out->f176 = buffer->f6;
     out->f164 = buffer->f8;
     out->f166 = buffer->fA;
-    out->fB8 = buffer->f0;
+    out->handling_a = buffer->f0;
 }
 
 // copy_section_and_source_halves(source, out, buffer): copies the section's halfword +0x1E and byte +0x29, source's 12 halfwords at
@@ -210,11 +210,11 @@ GT_FUNCTION(0x0892CD18u, copy_eleven_section_fields, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x0892CD74u, copy_section_and_source_halves, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out, Ptr<Object_0892CD74_2> buffer)) {
     out->f152 = buffer->f1E;
     out->f154 = buffer->f29;
-    for (u32 index = 0u; index < 12u; ++index) out->f138[index] = u16_at(game, source + 0x108u + index * 2u);
+    for (u32 index = 0u; index < 12u; ++index) out->source_halves[index] = u16_at(game, source + 0x108u + index * 2u);
     out->f150 = u16_at(game, source + 0x120u);
     out->f157 = u8_at(game, source + 0x122u);
     out->f156 = 0u;
-    out->f155 = buffer->f24;
+    out->last_valid_index = buffer->f24;
     out->f158 = buffer->f23;
 }
 
@@ -233,7 +233,7 @@ GT_FUNCTION(0x0892CDD4u, copy_eight_section_bytes, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x0892CF9Cu, add_bonuses_and_scale, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> sums, Ptr<Object_0892CF9C_2> source)) {
     for (u32 offset = 0xC0u; offset < 0xD0u; ++offset)
         put8(game, sums + offset, static_cast<u8>(u8_at(game, (sums + offset))) + static_cast<u8>(source->f7));
-    sums->fBD = static_cast<u8>(sums->fBD) + static_cast<u8>(source->f8);
+    sums->bonus_a = static_cast<u8>(sums->bonus_a) + static_cast<u8>(source->f8);
     const u32 first_old = (sums->f10A);
     const u32 second_old = (sums->f10C);
     const u32 first = static_cast<u32>((static_cast<s32>(first_old * (source->f0)) / 100));
@@ -245,7 +245,7 @@ GT_FUNCTION(0x0892CF9Cu, add_bonuses_and_scale, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x0892D1C0u, add_bonuses_and_scale_2, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> sums, Ptr<Object_0892D1C0_2> source)) {
     for (u32 offset = 0xC0u; offset < 0xD0u; ++offset)
         put8(game, sums + offset, static_cast<u8>(u8_at(game, (sums + offset))) + static_cast<u8>(source->f9));
-    sums->fBD = static_cast<u8>(sums->fBD) + static_cast<u8>(source->fA);
+    sums->bonus_a = static_cast<u8>(sums->bonus_a) + static_cast<u8>(source->fA);
     const u32 first_old = (sums->f10A);
     const u32 second_old = (sums->f10C);
     const u32 first = static_cast<u32>((static_cast<s32>(first_old * (source->f4)) / 100));
@@ -257,12 +257,12 @@ GT_FUNCTION(0x0892D1C0u, add_bonuses_and_scale_2, Void, (Game &game, Ptr<Object_
 // 0x0892D3E0 (a1 = an object, a2 = four percentages as bytes at +3..+6): scales the halfwords at +0xB8 / +0xBA (unsigned) and
 // +0x174 / +0x176 (signed) by the percentages (a division by 100 through the reciprocal multiply); v0 = the last quotient.
 GT_FUNCTION(0x0892D3E0u, scale_handling_by_percent, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> object, Ptr<Object_0892D3E0_2> percent)) {
-    const s32 scaled_ba = static_cast<s32>(object->fBA * percent->f4);
-    const s32 scaled_b8 = static_cast<s32>(object->fB8 * percent->f3);
+    const s32 scaled_ba = static_cast<s32>(object->handling_b * percent->f4);
+    const s32 scaled_b8 = static_cast<s32>(object->handling_a * percent->f3);
     const s32 scaled_174 = static_cast<s32>(static_cast<u32>(static_cast<s16>(object->f174)) * percent->f5);
     const s32 scaled_176 = static_cast<s32>(static_cast<u32>(static_cast<s16>(object->f176)) * percent->f6);
-    object->fBA = static_cast<u32>(static_cast<s32>((static_cast<s64>(scaled_ba) * 0x51EB851FLL) >> 32)) >> 5;
-    object->fB8 = static_cast<u32>(static_cast<s32>((static_cast<s64>(scaled_b8) * 0x51EB851FLL) >> 32)) >> 5;
+    object->handling_b = static_cast<u32>(static_cast<s32>((static_cast<s64>(scaled_ba) * 0x51EB851FLL) >> 32)) >> 5;
+    object->handling_a = static_cast<u32>(static_cast<s32>((static_cast<s64>(scaled_b8) * 0x51EB851FLL) >> 32)) >> 5;
     const s32 quotient_174 = (static_cast<s32>((static_cast<s64>(scaled_174) * 0x51EB851FLL) >> 32) >> 5) - (scaled_174 >> 31);
     object->f174 = static_cast<u32>(quotient_174);
     const s32 quotient_176 = (static_cast<s32>((static_cast<s64>(scaled_176) * 0x51EB851FLL) >> 32) >> 5) - (scaled_176 >> 31);
@@ -274,8 +274,8 @@ GT_FUNCTION(0x0892D3E0u, scale_handling_by_percent, Void, (Game &game, Ptr<Objec
 // is multiplied by its byte and divided by 100 (`0x51EB851F` magic, the 16-bit word at +0xBA unsigned, the signed
 // halves at +0x174 / +0x176 / +0x164 / +0x166 signed) and stored back truncated. v0 = the last value written (+0x164).
 GT_FUNCTION(0x0892D520u, scale_five_fields_by_percent, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> state, Ptr<Object_0892D520_2> source)) {
-    const u32 first = (state->fBA * source->f3) / 100u;
-    state->fBA = first;
+    const u32 first = (state->handling_b * source->f3) / 100u;
+    state->handling_b = first;
     const s32 second = (s16(state->f174) * static_cast<s32>(source->f4)) / 100;
     state->f174 = static_cast<u32>(second);
     const s32 third = (s16(state->f176) * static_cast<s32>(source->f5)) / 100;
@@ -328,7 +328,7 @@ GT_FUNCTION(0x0892D794u, apply_packed_interpolated_settings, Void, (Game &game, 
     out->f1BD = interpolate_by_step(game, source, b(0x10u), b(0x11u), b(0xFu), or_one(u8_at(game, source + 0x151u)));
     out->f1BE = b(0x13u);
     out->f1BF = interpolate_by_step(game, source, b(0x16u), b(0x17u), b(0x15u), u8_at(game, source + 0x152u));
-    out->f1B8 = ((b(0x14u) & 3u) << 6) | ((b(0xEu) & 3u) << 4) | ((b(9u) & 3u) << 2) | (b(3u) & 3u);
+    out->packed_settings = ((b(0x14u) & 3u) << 6) | ((b(0xEu) & 3u) << 4) | ((b(9u) & 3u) << 2) | (b(3u) & 3u);
 }
 
 // apply_corner_settings(source, out, buffer): the per-corner settings: 44 fields copied from the section and from source+0x131..
@@ -531,12 +531,12 @@ GT_FUNCTION(0x0892E51Cu, build_parameters_from_spec, Void, (Game &game, Ptr<Obje
     const u32 flags = out->f24;
     out->f25 = flags;
     out->f26 = (flags >> 1) & 0x7Fu;
-    out->f122 = get_record_kind_level(game, source);
+    out->record_kind_level = get_record_kind_level(game, source);
     load(0u, frame.at(0u));
     out->f1 = u8_at(game, frame.at(0x17u));
     out->f4 = u8_at(game, frame.at(0x18u));
-    for (u32 index = out->f155 + 1u; signed_of(index) < 12; ++index) out->f138[index] = 0xFFFFu;
-    for (u32 index = out->fBF; signed_of(index) < 16; ++index) {
+    for (u32 index = out->last_valid_index + 1u; signed_of(index) < 12; ++index) out->source_halves[index] = 0xFFFFu;
+    for (u32 index = out->level_count; signed_of(index) < 16; ++index) {
         out->fC0[index] = 0xFFu;
         out->fD8[index] = 0u;
     }
@@ -550,10 +550,10 @@ GT_FUNCTION(0x0892E51Cu, build_parameters_from_spec, Void, (Game &game, Ptr<Obje
     if (u16_at(game, source + 0x156u) != 0u) out->f108 = u16_at(game, source + 0x156u);
     out->f15A = get_record_byte_thirty_four(game, source) != 0u ? 1u : 0u;
     const u32 rank = u8_at(game, source + 0x14Eu);
-    out->f1C4 = rank != 0u ? 11u - rank : 0u;
-    out->f1AC = u8_at(game, source + 0x161u);
-    out->f1AD = u8_at(game, source + 0x162u);
-    out->f1AE = u8_at(game, source + 0x163u);
+    out->balance_value_1 = rank != 0u ? 11u - rank : 0u;
+    out->balance_value_5 = u8_at(game, source + 0x161u);
+    out->balance_value_6 = u8_at(game, source + 0x162u);
+    out->balance_value_4 = u8_at(game, source + 0x163u);
 }
 
 GT_FUNCTION(0x0892EE4Cu, func_0892EE4C, Word, (Game &game)) {
@@ -797,8 +797,8 @@ GT_FUNCTION(0x0892FBBCu, is_twenty_or_twenty_two, DoubleWord, (Game &, u32 value
 
 // release_and_reset(this): +0x8 / +0xC = -1, func_08937B04(the object at +0x10), then clears +0x10 / +0x14.
 GT_FUNCTION(0x0892FBE0u, release_and_reset, Void, (Game &game, Ptr<Object_0892C4B8_1> self)) {
-    const Ptr<Object_0892F868_target> object = self->f10;
-    self->f8 = 0xFFFFFFFFu;
+    const Ptr<Object_0892F868_target> object = self->target;
+    self->key_first = 0xFFFFFFFFu;
     self->fC = 0xFFFFFFFFu;
       // what the original returns when func_08937B04 leaves v0 alone
     {
@@ -806,7 +806,7 @@ GT_FUNCTION(0x0892FBE0u, release_and_reset, Void, (Game &game, Ptr<Object_0892C4
         func_08937B04(game, object);
     }
     self->f14 = 0u;
-    self->f10 = 0u;
+    self->target = 0u;
 }
 
 // 0x0892FC20 (a0 = dst, a1 = src): 0x0892FBE0(dst, src); dst +8 = src +8 and dst +0xC = src +0xC; when src +0x10 is set,
@@ -818,11 +818,11 @@ GT_FUNCTION(0x0892FC20u, copy_from_4, Word, (Game &game, Ptr<Object_0892C4B8_1> 
     u32 result = answer;
     const u32 source_field = src->fC;
     const Ptr<u8> guard = src->f10;
-    dst->f8 = answer;
+    dst->key_first = answer;
     dst->fC = source_field;
     if (guard == 0u) return result;
     const Ptr<Object_0880D054_2> g = func_08937AF4(game, src->f14);
-    dst->f10 = pointer_cast<Object_0892F868_target>(g);
+    dst->target = pointer_cast<Object_0892F868_target>(g);
     const Ptr<u8> middle = src->f10;
     const u32 last = src->f14;
     result = gt_libc_memcpy(game, g, middle, last);
@@ -831,7 +831,7 @@ GT_FUNCTION(0x0892FC20u, copy_from_4, Word, (Game &game, Ptr<Object_0892C4B8_1> 
 }
 
 GT_FUNCTION(0x0892FC8Cu, Class_08CC6798_destroy_and_free, Void, (Game &game, Ptr<Object_0892C4B8_1> self)) {
-    self->f0 = pointer_cast<Object_088A5748_table>(methods_08CC6798);
+    self->method_table = pointer_cast<Object_088A5748_table>(methods_08CC6798);
     {
         GT_FRAME(0x10u);
         release_and_reset(game, self);
@@ -840,12 +840,12 @@ GT_FUNCTION(0x0892FC8Cu, Class_08CC6798_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x0892FCC0u, Class_08CC6798_destroy, Void, (Game &game, Ptr<Object_0892C4B8_1> self)) {
-    self->f0 = pointer_cast<Object_088A5748_table>(methods_08CC6798);
+    self->method_table = pointer_cast<Object_088A5748_table>(methods_08CC6798);
     release_and_reset(game, self);
 }
 
 GT_FUNCTION(0x0892FCD0u, func_0892FCD0, Void, (Game &game, Ptr<Object_0892C4B8_1> self)) {
-    self->f0 = pointer_cast<Object_088A5748_table>(methods_08CC6798);
+    self->method_table = pointer_cast<Object_088A5748_table>(methods_08CC6798);
     release_and_reset(game, self);
 }
 
@@ -858,7 +858,7 @@ GT_FUNCTION(0x0892FCE0u, load_record_data_by_key, Word, (Game &game, Ptr<Object_
     if (func_0893656C(game, table, 0u, key_first, key_second) == 0x26u) {
         return 0u;
     }
-    if (map->f8 == key_first && map->fC == key_second) {
+    if (map->key_first == key_first && map->fC == key_second) {
         return 1u;
     }
     release_and_reset(game, map);
@@ -867,9 +867,9 @@ GT_FUNCTION(0x0892FCE0u, load_record_data_by_key, Word, (Game &game, Ptr<Object_
     if (slot == 0u) {
         return 0u;
     }
-    map->f10 = pointer_cast<Object_0892F868_target>(slot);
+    map->target = pointer_cast<Object_0892F868_target>(slot);
     map->f14 = local_0.f0;
-    map->f8 = key_first;
+    map->key_first = key_first;
     map->fC = key_second;
     return 1u;
 }

@@ -73,8 +73,8 @@ GT_FUNCTION(0x08C55D88u, destroy_and_delete_2, Void, (Game &game, Ptr<Object_08C
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        self->f0 = methods_08CDB174;
-        self->f8.f0 = methods_08CDB088;
+        self->method_table = methods_08CDB174;
+        self->sub.method_table = methods_08CDB088;
         self->f4 = 0u;
         destroy_callback_list_and_reference(game, self + 8u);
     }

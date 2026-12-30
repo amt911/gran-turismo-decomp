@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B42A90u, send_command_to_entries, Word,
         *data = 0u;
     } else if (data_byte != 0u) {
         if (forward != 0u) {
-            const Ptr<Object_08B46270> holder = self->fB0;
+            const Ptr<Object_08B46270> holder = self->owner;
             call_virtual(game, holder, 0x98u, {holder, command, data, extra});
         }
         return send_to_flagged_record(game, self, command, data, extra, 1u);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B42A90u, send_command_to_entries, Word,
     put(game, done_count, 0u);
     const u32 wanted_type = call_virtual(game, self, 0x90u, {self}).v0;
     gt_libc_page_heap_heap_lock(game, word(game, frame.at(8u)));
-    Ptr<Object_08B42A90_node> node = get_first_occupied_head(game, address_of(self->f8DC));
+    Ptr<Object_08B42A90_node> node = get_first_occupied_head(game, address_of(self->slot_map));
     if (node != 0u) {
         put(game, done_count, 0u);
         put(game, refused_count, 0u);
@@ -60,15 +60,15 @@ GT_FUNCTION(0x08B42A90u, send_command_to_entries, Word,
     for (; node != 0u; node = node->f8) {
         const Ptr<Object_08B42618_1> entry = node->f0;
         if (entry->f38 == id_low && entry->f3C == id_high) continue;
-        if (wanted_type == entry->f0) {
+        if (wanted_type == entry->id) {
             if (forward != 0u) {
-                const Ptr<Object_08B46270> holder = self->fB0;
+                const Ptr<Object_08B46270> holder = self->owner;
                 put(game, done_count, word(game, done_count) + 1u);
                 call_virtual(game, holder, 0x98u, {holder, command, data, extra});
             }
             continue;
         }
-        if (self->f944 == 0u && entry->f28 != 4u) continue;
+        if (self->search_flag == 0u && entry->f28 != 4u) continue;
         if (entry->f5 == 0u &&
             (command == 0x4E27u || command == 6u || command == 0x4E28u || command == 0x4E29u || command == 7u ||
              command == 0x2715u || command == 0x4E2Au)) {
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B43014u, Class_08CDA9A0_create_voice, Word, (Game &game, Ptr<Obj
     if (signed_of(call_virtual(game, self, 0x90u, {self}).v0) < 0) {
         return 0xFFFFFFFFu;
     }
-    if (flag != 0u) flag = self->f936 != 0u ? 1u : 0u;
+    if (flag != 0u) flag = self->slot_kind != 0u ? 1u : 0u;
     put(game, frame.at(0x10u), self + 0x12Cu);
     const u32 kind = call_virtual(game, self, 0x90u, {self}).v0 & 0xFFFFu;
     gt_libc_page_heap_heap_lock(game, word(game, frame.at(0x10u)));
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B43014u, Class_08CDA9A0_create_voice, Word, (Game &game, Ptr<Obj
         gt_libc_page_heap_heap_unlock(game, word(game, frame.at(0x10u)));
         return 0xFFFFFFFFu;
     }
-    const Ptr<Object_08B2C2E0> pool = address_of(self->fCC);
+    const Ptr<Object_08B2C2E0> pool = address_of(self->allocator);
     const Ptr<Object_08B3E280> voice = allocate_aligned_block_3(game, pool, 0x60u, 0x10u);
     if (voice != 0u) {
         const u32 short_id = static_cast<u32>(static_cast<s32>(static_cast<s16>(id)));
@@ -126,8 +126,8 @@ GT_FUNCTION(0x08B43014u, Class_08CDA9A0_create_voice, Word, (Game &game, Ptr<Obj
         put(game, frame.at(0xCu), pool);
         initialize_record_with_buffers(game, voice, short_id, stored_name, stored_source, stored_size, third, first_byte, second_byte);
     }
-    const u32 voice_id = static_cast<u32>(voice->f0);
-    const u32 voice_group = static_cast<u32>(voice->f28);
+    const u32 voice_id = static_cast<u32>(voice->voice_id);
+    const u32 voice_group = static_cast<u32>(voice->voice_group);
     const u32 current_kind = call_virtual(game, self, 0x90u, {self}).v0;
     const u32 short_kind = static_cast<u32>(static_cast<s32>(static_cast<s16>(current_kind)));
     const Ptr<Object_08B41560_table> table = self + 0x454u;
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08B43014u, Class_08CDA9A0_create_voice, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08B44528u, Class_08CDA9A0_claim_record_ownership, Word, (Game &game, Ptr<Object_08B08450> self, u32 raw_id)) {
     const u32 id = static_cast<u32>(static_cast<s32>(static_cast<s16>(raw_id)));
     GT_FRAME(0x30u);
-    const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->mutex);
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_08B41560_table> table = self + 0x454u;
     const u32 count = table->f480;

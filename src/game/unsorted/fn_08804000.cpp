@@ -340,7 +340,7 @@ GT_FUNCTION(0x08805444u, require_script_unless_busy, Void, (Game &game, u32 self
     GT_LOCAL(u32, local_4, 4u);
     const u32 busy = query_exit_game_flag(game);
     if (busy != 0u) return;
-    const u32 manager = g_08CE28A0->f0;
+    const u32 manager = g_08CE28A0->core;
     if (manager == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08805444_holder> holder = get_third_member_after_lock_2(game, manager);
     const u32 object = holder->f0;
@@ -535,9 +535,9 @@ GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 ou
     Symbol_from_text(game, &name, text_08C97DE4);
     const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
-    block->f0 = pointer_cast<u8>(methods_08CB6B88);
+    block->method_table = pointer_cast<u8>(methods_08CB6B88);
     low_word_before(game, methods_08CB6B88);
-    Symbol_copy(game, address_of(block->f14), &name.f0);
+    Symbol_copy(game, address_of(block->symbol_value), &name.f0);
     pointer = block;
     Holder_copy(game, &wrapper, address_of(pointer));
     Symbol_release(game, &name.f0);
@@ -698,9 +698,9 @@ GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 de
     Symbol_from_text(game, &local_0, text_08C97E48);
     const Ptr<hSymbol> object = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = pointer_cast<u8>(methods_08CB6B88);
+    object->method_table = pointer_cast<u8>(methods_08CB6B88);
     GT_LOCAL(u32, pair_value, 8u);
-    Symbol_copy(game, address_of(object->f14), &local_0.f0);
+    Symbol_copy(game, address_of(object->symbol_value), &local_0.f0);
     local_4 = object;
     Holder_copy(game, &pair_value, address_of(local_4));
     GT_LOCAL(u32, result, 0x10u);
@@ -740,8 +740,8 @@ GT_FUNCTION(0x0880714Cu, adhoc_init_0022D0_getBoardDA, Void, (Game &game, u32 ta
     Symbol_from_text(game, &value, text_08C97E54);
     const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
-    block->f0 = pointer_cast<u8>(methods_08CB6B88);
-    Symbol_copy(game, address_of(block->f14), &value.f0);
+    block->method_table = pointer_cast<u8>(methods_08CB6B88);
+    Symbol_copy(game, address_of(block->symbol_value), &value.f0);
     holder = block;
     Holder_copy(game, &wrapper, address_of(holder));
     Symbol_release(game, &value.f0);

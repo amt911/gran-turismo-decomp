@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A75DB8u, join_leading_names_into_last, Void, (Game &game, Ptr<Ob
     GT_LOCAL(Object_08A69654, result, 4u);
     set_interned_name(game, &result, address_of(stream));  // a2 still holds the separator's length
     assign_reference_2(game, last_end - 4u, pointer_cast<Object_08A6A23C_1>(&result));
-    Symbol_release(game, &result.f0);
+    Symbol_release(game, &result.name);
     release_string_098(game.rt, game.ctx, stream, frame.at(0u));
 }
 
@@ -138,19 +138,19 @@ GT_FUNCTION(0x08A79DD4u, get_or_create_cached_value, Word, (Game &game, Ptr<Obje
             hand_over_098(game.rt, game.ctx, result, temporary);
         } else {
             bool needs_copy = false;
-            if (node->f10.f4 != 0u) {
-                const Ptr<Object_08A5D460> cached = node->f10.f4;
+            if (node->entry.f4 != 0u) {
+                const Ptr<Object_08A5D460> cached = node->entry.f4;
                 check_object_098(game.rt, game.ctx, cached, text_08CB0E38);
                 needs_copy = call_virtual(game, cached, 0x28u, {cached}).v0 != 0u;
             }
             if (needs_copy) {
-                const Ptr<Object_08A5D460> cached = node->f10.f4;
+                const Ptr<Object_08A5D460> cached = node->entry.f4;
                 check_object_098(game.rt, game.ctx, cached, text_08CB0E38);
                 const u32 temporary = frame.at(0x10u);
                 call_virtual(game, cached, 0x60u, {temporary, cached});
                 hand_over_098(game.rt, game.ctx, result, temporary);
             } else if (result != node + 0x14u) {
-                gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(result), node->f10.f4);
+                gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(result), node->entry.f4);
             }
         }
     }
@@ -161,11 +161,11 @@ GT_FUNCTION(0x08A79DD4u, get_or_create_cached_value, Word, (Game &game, Ptr<Obje
     if (self->f10 == 0u) {
         const Ptr<Object_089BA6E8_2> header = allocate_memory(game, 0x240u, 4u);
         const Ptr<Object_08B5F174> end_node = header + 4u;
-        header->f4.fC = pointer_cast<Object_08B93AE8_result>(end_node);
-        header->f4.f10 = 0u;
-        header->f4.f0 = 0u;
-        header->f4.f4 = 0u;
-        header->f4.f8 = pointer_cast<Object_08B93AE8_result>(end_node);
+        header->member_list.fC = pointer_cast<Object_08B93AE8_result>(end_node);
+        header->member_list.key = 0u;
+        header->member_list.f0 = 0u;
+        header->member_list.f4 = 0u;
+        header->member_list.f8 = pointer_cast<Object_08B93AE8_result>(end_node);
         self->f10 = header;
         item = *source;
     }
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08A79DD4u, get_or_create_cached_value, Word, (Game &game, Ptr<Obje
     const Ptr<Object_089BA6E8_2> cache = self->f10;
     const Ptr<Object_08B5F174> hint = find_tree_lower_bound(game, cache, key);
     Ptr<Object_08B5F174> node = hint;
-    if (hint == cache + 4u || *key < hint->f10.f0) {
+    if (hint == cache + 4u || *key < hint->entry.f0) {
         GT_LOCAL(u32, empty, 0u);
         GT_LOCAL(u32, entry, 0x14u);
         GT_LOCAL(u32, entry_value, 0x18u);

@@ -30,18 +30,18 @@ void walk_commands(Game &game, u32 list, Step step) {
 // lock (+0x4) and runs the new current one with `settings`: kind 1 a value, 0 an entry scaled by +0x1C, 2 a flush.
 // Ends with advance_nodes_by_peak_rise and the settings' +0x20.
 GT_FUNCTION(0x088F24E8u, Class_08CC3B48_swap_and_run_command_list, Void, (Game &game, Ptr<Object_088F1C40> self, Ptr<Object_088F24E8_1> settings)) {
-    const Ptr<Object_088F24E8_renderer> renderer = address_of(self->f8);
+    const Ptr<Object_088F24E8_renderer> renderer = address_of(self->renderer);
     {
         GT_FRAME(0x30u);
         const u32 lock = renderer->f0 + 4u;
         gt_libc_page_heap_heap_lock(game, lock);
         Ptr<Object_088F1AC4> owner = renderer->f0;
-        owner->f30[owner->f2C].f404 = 0u;
+        owner->lists[owner->index].f404 = 0u;
         owner = renderer->f0;
-        owner->f2C = 1u - owner->f2C;
+        owner->index = 1u - owner->index;
         gt_libc_page_heap_heap_unlock(game, lock);
         owner = renderer->f0;
-        const Ptr<Object_088F24E8_list> list = address_of(owner->f30[owner->f2C]);
+        const Ptr<Object_088F24E8_list> list = address_of(owner->lists[owner->index]);
         walk_commands(game, list, [&](u32 kind, u32 index) {
             if (kind == 1u) {
                 const Ptr<float> entry = call_virtual(game, list, 0x14u, {list, index}).v0;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x088F24E8u, Class_08CC3B48_swap_and_run_command_list, Void, (Game &
                 const Ptr<Object_088F20E4_1> entry = call_virtual(game, list, 0x14u, {list, index}).v0;
                 spawn_random_sphere_nodes(game, renderer->f0, entry, settings->f1C);
             } else if (kind == 2u) {
-                reset_node_lists(game, address_of(renderer->f0->f844));
+                reset_node_lists(game, address_of(renderer->f0->nodes));
             }
         });
     }
@@ -60,7 +60,7 @@ GT_FUNCTION(0x088F24E8u, Class_08CC3B48_swap_and_run_command_list, Void, (Game &
 // With a ready source (virtuals +0x68 / +0x6C), the renderer (+0x8) takes the settings' +0xC and runs the source's
 // command list (virtual +0x30): kind 0 an entry with its length, 2 a break. Then update_particles if settings +0x1C > 0.
 GT_FUNCTION(0x088F2824u, Class_08CC3BF8_update_particles_from_source, Void, (Game &game, Ptr<Object_088F27F0> self, Ptr<Object_088F2824_1> settings, u32 source)) {
-    const Ptr<Object_088F2824_renderer> renderer = address_of(self->f8);
+    const Ptr<Object_088F2824_renderer> renderer = address_of(self->renderer);
     if (source == 0u) return;
     {
         GT_FRAME(0x20u);

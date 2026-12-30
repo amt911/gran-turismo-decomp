@@ -90,7 +90,7 @@ GT_FUNCTION(0x089A43E8u, MRootWindow_existGpbBinary, Void, (Game &game, u32 owne
     const u32 object = result;
     if (owner != address_of(result)) gt_core_holder_reset(game, owner, object);
     gt_core_holder_destroy(game, &result);
-    release_string_065(game.rt, game.ctx, text.f0, frame.at(0x0u));
+    release_string_065(game.rt, game.ctx, text.string_rep, frame.at(0x0u));
     gt_core_holder_destroy(game, &source);
 }
 
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089A54A0u, assign_value_by_key, Word, (Game &game, Ptr<Object_089A
     if (wanted == 0u) {
         return wanted;
     }
-    const Ptr<Object_0896BF44> map = address_of(self->f16C);
+    const Ptr<Object_0896BF44> map = address_of(self->map);
     const u32 first = find_holder_map_entry(game, map, key);
     const u32 end = self + 0x170u;
     if (first != end) return first;
@@ -143,11 +143,11 @@ GT_FUNCTION(0x089A54A0u, assign_value_by_key, Word, (Game &game, Ptr<Object_089A
     if (!insert) {
         const Ptr<Object_08838DA8_1> text = *key;
         const u32 length = word(game, text - 0xCu);
-        const Ptr<Object_08838DA8_1> record_text = record->f10.f0;
+        const Ptr<Object_08838DA8_1> record_text = record->entry.f0;
         const u32 record_length = word(game, record_text - 0xCu);
         const u32 shorter = record_length < length ? record_length : length;
         s32 order = signed_of(length - record_length);
-        const Ptr<Object_08B5F174> compared = gt_libc_memcmp(game, text, record->f10.f0, shorter); result = compared;
+        const Ptr<Object_08B5F174> compared = gt_libc_memcmp(game, text, record->entry.f0, shorter); result = compared;
         if (compared != 0u) order = signed_of(compared);
         insert = order < 0;
     }
@@ -157,11 +157,11 @@ GT_FUNCTION(0x089A54A0u, assign_value_by_key, Word, (Game &game, Ptr<Object_089A
         GT_LOCAL(u32, built, 0x14u);
         gt_core_holder_copy_2(game, &fallback, &g_08CF6ED8);
         String_copy(game, entry, key);
-        func_089FE2F0(game, address_of(built), &fallback.f0);
+        func_089FE2F0(game, address_of(built), &fallback.core_holder);
         record = insert_holder_map_hinted(game, map, record, entry);
         gt_core_holder_destroy(game, &built);
         release_string_065(game.rt, game.ctx, word(game, entry), frame.at(0x0u));
-        result = gt_core_holder_destroy(game, &fallback.f0);
+        result = gt_core_holder_destroy(game, &fallback.core_holder);
     }
     const Ptr<u32> target = record + 0x14u;
     if (output != target) return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(target), output->f0);
@@ -170,14 +170,14 @@ GT_FUNCTION(0x089A54A0u, assign_value_by_key, Word, (Game &game, Ptr<Object_089A
 
 // Empties the tree at self + 0x16C: destroys the nodes from the root and resets the header.
 GT_FUNCTION(0x089A56E0u, clear_tree_3, Void, (Game &game, Ptr<Object_08968668> self)) {
-    const Ptr<Object_08BF7980> tree = address_of(self->f16C);
+    const Ptr<Object_08BF7980> tree = address_of(self->tree);
     const u32 header = self + 0x170u;
     GT_FRAME(0x10u);
-    destroy_holder_tree(game, tree, tree->f8);
+    destroy_holder_tree(game, tree, tree->root);
     tree->f10 = header;
     tree->f14 = 0u;
-    tree->fC = header;
-    tree->f8 = 0u;
+    tree->header = header;
+    tree->root = 0u;
 }
 
 // Constructor of the object in a0: base init, vtables, flags at +0x138, an empty list at +0x13C and two empty trees
@@ -185,10 +185,10 @@ GT_FUNCTION(0x089A56E0u, clear_tree_3, Void, (Game &game, Ptr<Object_08968668> s
 GT_FUNCTION(0x089A5BCCu, mRootWindow_construct, Void, (Game &game, Ptr<Object_08968668> object)) {
     GT_FRAME(0x20u);
     construct_box_base(game, pointer_cast<mBox>(object));
-    object->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
-    object->f38 = methods_08CBAF78;
-    object->f120 = 0u;
-    object->f124 = 0u;
+    object->method_table = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
+    object->secondary_method_table = methods_08CBAF78;
+    object->mode = 0u;
+    object->focus_flags = 0u;
     String_from_text(game, object + 0x128u, text_08CA4F10, frame.at(0x0u));
 
     const u32 empty_text = &g_08D74FDC;
@@ -197,39 +197,39 @@ GT_FUNCTION(0x089A5BCCu, mRootWindow_construct, Void, (Game &game, Ptr<Object_08
     flags = with_bit_field(flags, 0u, 5u, 2u);
     put(game, object + 0x138u, flags);
     object->f130 = empty_text;
-    const Ptr<Object_08BF5ADC> list = address_of(object->f13C);
-    object->f12C = empty_text;
+    const Ptr<Object_08BF5ADC> list = address_of(object->focus_list);
+    object->playback_name = empty_text;
     put(game, object + 0x134u, 0u);
     const u32 option = g_08CF38F0;
-    list->f0 = list;
+    list->next = list;
     flags = with_bit_field(flags, option, 7u, 1u) | 0x100u;
     flags = with_bit_field(flags, 0u, 9u, 1u);
     put(game, object + 0x138u, flags);
     list->f4 = list;
-    object->f144 = 0u;
-    object->f148 = 0u;
+    object->focused_widget = 0u;
+    object->tooltip_face = 0u;
     object->f14C = 0u;
-    func_089F09DC(game, address_of(object->f150), &g_08CF6ED8);
+    func_089F09DC(game, address_of(object->held_handle), &g_08CF6ED8);
 
     const Ptr<Object_08BF738C> first_tree = object + 0x154u;
-    const Ptr<Object_08BF7980> second_tree = address_of(object->f16C);
+    const Ptr<Object_08BF7980> second_tree = address_of(object->tree);
     const u32 first_header = object + 0x158u;
     const u32 second_header = object + 0x170u;
     first_tree->f14 = 0u;
     first_tree->f10 = first_header;
     first_tree->f4 = 0u;
-    first_tree->f8 = 0u;
-    first_tree->fC = first_header;
+    first_tree->root = 0u;
+    first_tree->header = first_header;
     second_tree->f10 = second_header;
     second_tree->f4 = 0u;
     second_tree->f14 = 0u;
-    second_tree->f8 = 0u;
-    second_tree->fC = second_header;
-    const u32 state = object->f110 | 1u;
-    object->f110 = state;
+    second_tree->root = 0u;
+    second_tree->header = second_header;
+    const u32 state = object->state_flags | 1u;
+    object->state_flags = state;
     mWidget_set_packing(game, pointer_cast<Object_08808D54>(object), 0u);
-    const u32 options = object->f60 | 8u;
-    object->f60 = options;
+    const u32 options = object->flags | 8u;
+    object->flags = options;
 }
 
 // Returns the word at +0x18 of the object in a0, read under the lock at 0x08CF4994.
@@ -255,25 +255,25 @@ GT_FUNCTION(0x089A7414u, advance_transition_state, Void, (Game &game, Ptr<mRootT
         const Ptr<Object_08808D54> object = mRootTransition_root_window(game, owner);
         if (object == 0u) return;
         gt_libc_page_heap_heap_lock(game, data_08CF4994);
-        u32 state = owner->f18;
+        u32 state = owner->first_state;
         if (state == 0u) {
             if (child_done_065(game.rt, game.ctx, owner, 0x20u)) {
                 state = 1u;
-                owner->f18 = state;
-                owner->f1C = 0u;
+                owner->first_state = state;
+                owner->second_state = 0u;
             } else {
-                state = owner->f18;
+                state = owner->first_state;
             }
         } else if (state == 2u) {
             if (child_done_065(game.rt, game.ctx, owner, 0x24u)) {
                 state = 3u;
-                owner->f1C = 2u;
-                owner->f18 = state;
+                owner->second_state = 2u;
+                owner->first_state = state;
             } else {
-                state = owner->f18;
+                state = owner->first_state;
             }
         }
-        owner->f38 = state;
+        owner->current_state = state;
         if (state != 3u) func_089A8978(game, context, object);
     }
     gt_libc_page_heap_heap_unlock(game, data_08CF4994);

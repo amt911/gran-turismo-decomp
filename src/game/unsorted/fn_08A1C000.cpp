@@ -176,15 +176,15 @@ GT_FUNCTION(0x08A1C408u, mUsbPspCommPSP_syncUSB, Word, (Game &game, u32 target, 
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null listener (the `beqz` lands on the call of SlotObject_destroy, skipping the
 // virtual call and both stores; its delay slot only sets a0). The compared cases all have a listener.
 GT_FUNCTION(0x08A1C55Cu, mUsbPspCommPSP_destroy_and_free, Void, (Game &game, Ptr<mUsbPspCommPSP> self)) {
-    self->f0 = methods_08CD0B38;
+    self->method_table = methods_08CD0B38;
     GuestResult result;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08C1919C> listener = self->f18;
+        const Ptr<Object_08C1919C> listener = self->listener;
         if (listener != 0u) {
-            const u32 function = listener->f0->f0;
+            const u32 function = listener->method_table->f0;
             call_pointer(game, function, {listener, self->f14});
-            self->f18 = 0u;
+            self->listener = 0u;
             self->f14 = 0u;
         }
         result = call_address(game, 0x08A780B0u, {self});
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08A1C8A8u, mUsbPspCommPSP_construct_2, Word, (Game &game, Ptr<mUsb
     constexpr u32 kHi0x08D7 = 0x08D70000u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CD0B38;
+    self->method_table = methods_08CD0B38;
     const u32 sub = static_cast<u32>(operator_new(game, 1u));
     self->f14 = sub;
     const u32 flag = static_cast<u32>(g_08D77118);
@@ -243,11 +243,11 @@ GT_FUNCTION(0x08A1C8A8u, mUsbPspCommPSP_construct_2, Word, (Game &game, Ptr<mUsb
     if (flag == 0u) {
         const u32 registered = static_cast<u32>(cxa_guard_acquire(game, &g_08D77118)); result = registered;
         if (registered != 0u) {
-            slot->f0 = pointer_cast<Object_08C1919C_0>(methods_08CD0D88);
+            slot->method_table = pointer_cast<Object_08C1919C_0>(methods_08CD0D88);
             result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D77118)));
         }
     }
-    self->f18 = slot;
+    self->listener = slot;
     return result;
 }
 
@@ -306,15 +306,15 @@ GT_FUNCTION(0x08A1CD60u, mSaveDataUtilPSP_enlist_class, Word, (Game &game, u32 p
 // two strings into +0x44 / +0x54, store a3 at +0x68, then run the 0x08ACB1BC loop and tail-call 0x08A1CB1C.
 GT_FUNCTION(0x08A1D398u, run_named_request, Word, (Game &game, Ptr<Object_08A1CB1C> self, u32 first, Ptr<Object_08A1D398_2> record, Ptr<Object_08A1CECC_3> last)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A1CDBC> block = address_of(self->f8);
+    const Ptr<Object_08A1CDBC> block = address_of(self->request);
     fill_info_block(game, block);
     block->f30 = first;  // sw in the beqz's delay slot: stored on both paths
     if (record != 0u) {
-        libc_strncpy(game, address_of(self->f8.f3C), record->f0, 0xDu);
-        libc_strncpy(game, address_of(self->f8.f4C), record->f4, 0x14u);
+        libc_strncpy(game, address_of(self->request.f3C), record->f0, 0xDu);
+        libc_strncpy(game, address_of(self->request.f4C), record->f4, 0x14u);
     }
     block->f60 = last;
-    func_08ACB5B4(game, self, address_of(self->f8));
+    func_08ACB5B4(game, self, address_of(self->request));
     while (func_08ACB1BC(game, self) != 0u) {
     }
     frame.close();

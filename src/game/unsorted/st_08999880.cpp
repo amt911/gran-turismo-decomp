@@ -33,8 +33,8 @@ GT_FUNCTION(0x0899A300u, mScrollBox_construct, Void, (Game &game, Ptr<mScrollBox
     {
         GT_FRAME(0x10u);
         construct_scroll_box_base(game, object);
-        object->f0 = methods_08CCBBA8;
-        object->f38 = methods_08CCBE00;
+        object->method_table = methods_08CCBBA8;
+        object->second_method_table = methods_08CCBE00;
         for (u32 offset = 0x120u; offset <= 0x138u; offset += 4u) put(game, object + offset, 0u);
     }
     mWidget_set_pack_children(game, pointer_cast<Object_08808D54>(object), 0u);
@@ -45,9 +45,9 @@ GT_FUNCTION(0x0899A300u, mScrollBox_construct, Void, (Game &game, Ptr<mScrollBox
 GT_FUNCTION(0x0899A490u, mScrollBox_destroy, Word, (Game &game, Ptr<mScrollBox> object)) {
     {
         GT_FRAME(0x10u);
-        const u32 member = object->f138.f0;
-        object->f0 = methods_08CCBBA8;
-        object->f38 = methods_08CCBE00;
+        const u32 member = object->weak_slot.f0;
+        object->method_table = methods_08CCBBA8;
+        object->second_method_table = methods_08CCBE00;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
     return mFBox_destroy_2(game, pointer_cast<mFBox>(object));

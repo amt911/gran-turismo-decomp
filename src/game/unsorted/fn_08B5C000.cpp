@@ -25,26 +25,26 @@ using namespace structured;
 // doing nothing when the chain is empty. v0 = the other node's next link on the splice path.
 GT_FUNCTION(0x08B5C018u, splice_list_range, Void, (Game &game, Ptr<Object_089613A8> first, Ptr<Object_089613A8> other, Ptr<Object_089613A8> last)) {
     if (first == last) return;
-    const Ptr<Object_089613A8> last_next = last->f4;
-    const Ptr<Object_089613A8> other_next = other->f4;
-    const Ptr<Object_089613A8> first_next = first->f4;
-    first->f4 = last_next;
-    const Ptr<Object_089613A8> other_link = other->f4;  // read again: the store above can change it
-    last_next->f0 = pointer_cast<Object_0897F6A4_first>(first);
-    last->f4 = other_link;
-    other_next->f0 = pointer_cast<Object_0897F6A4_first>(last);
-    other->f4 = first_next;
-    first_next->f0 = pointer_cast<Object_0897F6A4_first>(other);
+    const Ptr<Object_089613A8> last_next = last->prev;
+    const Ptr<Object_089613A8> other_next = other->prev;
+    const Ptr<Object_089613A8> first_next = first->prev;
+    first->prev = last_next;
+    const Ptr<Object_089613A8> other_link = other->prev;  // read again: the store above can change it
+    last_next->next = pointer_cast<Object_0897F6A4_first>(first);
+    last->prev = other_link;
+    other_next->next = pointer_cast<Object_0897F6A4_first>(last);
+    other->prev = first_next;
+    first_next->next = pointer_cast<Object_0897F6A4_first>(other);
 }
 
 // ListNode_hook(node, pos): links `node` into a circular doubly linked list before `pos` (next at +0, previous at +4).
 GT_FUNCTION(0x08B5C078u, ListNode_hook, Word, (Game &game, Ptr<Object_089613A8> node, Ptr<Object_089613A8> pos)) {
-    const Ptr<Object_089613A8> previous = pos->f4;
-    node->f0 = pointer_cast<Object_0897F6A4_first>(pos);
-    node->f4 = previous;
-    const Ptr<Object_089613A8> before = pos->f4;
-    pos->f4 = node;
-    before->f0 = pointer_cast<Object_0897F6A4_first>(node);
+    const Ptr<Object_089613A8> previous = pos->prev;
+    node->next = pointer_cast<Object_0897F6A4_first>(pos);
+    node->prev = previous;
+    const Ptr<Object_089613A8> before = pos->prev;
+    pos->prev = node;
+    before->next = pointer_cast<Object_0897F6A4_first>(node);
     return before;
 }
 
@@ -227,10 +227,10 @@ GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<
     const Ptr<Object_08B5D788_result> table_b = &g_08D72644;
     const Ptr<Object_08B5D3DC_first> table_a = &g_08D7267C;
     self->f0 = first;
-    self->f8 = 14u;
+    self->facet_count = 14u;
     self->f10 = 0u;
-    self->f4 = table_a;
-    self->fC = table_b;
+    self->first_table = table_a;
+    self->second_table = table_b;
     for (u32 index = 0; index < 14u; ++index) {
         table_b[index].f0 = 0u;
         table_a[index].f0 = 0u;
@@ -249,9 +249,9 @@ GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<
 
     const Ptr<Object_08C595BC> slot_a = &g_08D7232C;
     const Ptr<Object_08B60F40> slot_b = &g_08D7240C;
-    slot_a->f0 = methods_08CDBAD8;
+    slot_a->method_table = methods_08CDBAD8;
     slot_b->f4 = 1u;
-    slot_b->f8 = slot_a;
+    slot_b->inner = slot_a;
     slot_a->f4 = 1u;
     slot_a->f8 = 0u;
     slot_a->fC = 0u;
@@ -259,21 +259,21 @@ GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<
     zero_words(game, slot_a, 0x14u, 0x20u);
     slot_a->f24 = 0u;
     slot_a->f25 = 0u;
-    slot_a->f64 = 0u;
-    slot_b->f0 = methods_08CDB798;
+    slot_a->owns_buffers = 0u;
+    slot_b->method_table = methods_08CDB798;
     initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(slot_b));
     install_facet(game, self, &g_08D77484, pointer_cast<Object_08B5D3DC_2>(slot_b));
 
     g_08D72408 = 1u;
-    g_08D72404->f0 = methods_08CDB958;
+    g_08D72404->method_table = methods_08CDB958;
     install_facet(game, self, &g_08D77480, pointer_cast<Object_08B5D3DC_2>(&g_08D72404));
     g_08D72400 = 1u;
-    g_08D723FC->f0 = methods_08CDB998;
+    g_08D723FC->method_table = methods_08CDB998;
     install_facet(game, self, &g_08D7747C, pointer_cast<Object_08B5D3DC_2>(&g_08D723FC));
 
     const Ptr<Object_08C5A97C> entry_c = &g_08D72418;
     entry_c->f4 = 1u;
-    entry_c->f0 = methods_08CDB7C0;
+    entry_c->method_table = methods_08CDB7C0;
     const u32 made = get_or_init_global_word(game);
     entry_c->f8 = made;
     install_facet(game, self, &g_08D77468, pointer_cast<Object_08B5D3DC_2>(entry_c));
@@ -286,9 +286,9 @@ GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<
     for (int which = 0; which < 2; ++which) {
         const Ptr<Object_08C58EBC> base = bases[which];
         const Ptr<Object_08B60910> holder = holders[which];
-        base->f0 = base_types[which];
+        base->method_table = base_types[which];
         holder->f4 = 1u;
-        holder->f8 = base;
+        holder->money_punctuation = base;
         base->f4 = 1u;
         base->f8 = 0u;
         base->fC = 0u;
@@ -297,32 +297,32 @@ GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<
         base->f12 = 0u;
         zero_words(game, base, 0x14u, 0x34u);
         base->f43 = 0u;
-        holder->f0 = holder_types[which];
+        holder->method_table = holder_types[which];
         if (which == 0) initialize_money_punctuation(game, holder);
         else initialize_international_money_punctuation(game, pointer_cast<Object_08B60C98>(holder));
         install_facet(game, self, names[which], pointer_cast<Object_08B5D3DC_2>(holder));
     }
 
     g_08D723D4 = 1u;
-    g_08D723D0->f0 = methods_08CDB900;
+    g_08D723D0->method_table = methods_08CDB900;
     install_facet(game, self, &g_08D7748C, pointer_cast<Object_08B5D3DC_2>(&g_08D723D0));
     g_08D723CC = 1u;
-    g_08D723C8->f0 = methods_08CDB918;
+    g_08D723C8->method_table = methods_08CDB918;
     install_facet(game, self, &g_08D77488, pointer_cast<Object_08B5D3DC_2>(&g_08D723C8));
 
     const Ptr<Object_08C5A260> big = &g_08D721DC;
     big->f4 = 1u;
-    big->f0 = pointer_cast<Object_08C5A260_0>(methods_08CDB7E0);
+    big->method_table = pointer_cast<Object_08C5A260_0>(methods_08CDB7E0);
     zero_words(game, big, 0x8u, 0xC0u);
     big->fC4 = 0u;
     Timepunct_construct_4(game, &g_08D723B4, big, 1u);
     install_facet(game, self, &g_08D77478, pointer_cast<Object_08B5D3DC_2>(&g_08D723B4));
 
     g_08D723B0 = 1u;
-    g_08D723AC->f0 = methods_08CDB9F8;
+    g_08D723AC->method_table = methods_08CDB9F8;
     install_facet(game, self, &g_08D77470, pointer_cast<Object_08B5D3DC_2>(&g_08D723AC));
     g_08D723A8 = 1u;
-    g_08D723A4->f0 = methods_08CDB9C8;
+    g_08D723A4->method_table = methods_08CDB9C8;
     install_facet(game, self, &g_08D77474, pointer_cast<Object_08B5D3DC_2>(&g_08D723A4));
     Messages_construct_2(game, &g_08D72394, 1u);
     install_facet(game, self, &g_08D7746C, pointer_cast<Object_08B5D3DC_2>(&g_08D72394));
@@ -332,7 +332,7 @@ GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<
     };
     Ptr<Object_08B5D788_result> last = 0u;
     for (const auto &entry : registered) {
-        const Ptr<Object_08B5D788_result> table = self->fC;
+        const Ptr<Object_08B5D788_result> table = self->second_table;
         const u32 index = LocaleId_index_of(game, entry.name);
         last = (index << 2) + table;
         last->f0 = entry.object;
@@ -357,10 +357,10 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
     const Ptr<Object_08B646D8> flag_object = &g_08D723F0;
 
     self->f0 = value;
-    self->f8 = 0xEu;
+    self->facet_count = 0xEu;
     self->f10 = 0u;
-    self->f4 = second_table;
-    self->fC = first_table;
+    self->first_table = second_table;
+    self->second_table = first_table;
     for (u32 i = 0u; i != 0xEu; ++i) {
         first_table[i].f0 = 0u;
         second_table[i].f0 = 0u;
@@ -384,9 +384,9 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
     // 0x08D7240C: vtable 0x08CDB798, one-word payload at 0x08D7232C (vtable 0x08CDBAD8, flag 1, the rest cleared to +0x64).
     const Ptr<Object_08C595BC> word_payload = &g_08D7232C;
     const Ptr<Object_08B60F40> word_object = &g_08D7240C;
-    word_payload->f0 = methods_08CDBAD8;
+    word_payload->method_table = methods_08CDBAD8;
     word_object->f4 = 1u;
-    word_object->f8 = word_payload;
+    word_object->inner = word_payload;
     word_payload->f4 = 1u;
     word_payload->f8 = 0u;
     word_payload->fC = 0u;
@@ -397,25 +397,25 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
     word_payload->f20 = 0u;
     word_payload->f24 = 0u;
     word_payload->f25 = 0u;
-    word_payload->f64 = 0u;
-    word_object->f0 = methods_08CDB798;
+    word_payload->owns_buffers = 0u;
+    word_object->method_table = methods_08CDB798;
     initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(word_object));
     install_facet(game, self, &g_08D77484, pointer_cast<Object_08B5D3DC_2>(word_object));
 
     // Two more {vtable, flag = 1} objects.
     const Ptr<Object_08C59B3C> plain_a = &g_08D72404;
     plain_a->f4 = 1u;
-    plain_a->f0 = methods_08CDB958;
+    plain_a->method_table = methods_08CDB958;
     install_facet(game, self, &g_08D77480, pointer_cast<Object_08B5D3DC_2>(plain_a));
     const Ptr<Object_08C59E90> plain_b = &g_08D723FC;
     plain_b->f4 = 1u;
-    plain_b->f0 = methods_08CDB998;
+    plain_b->method_table = methods_08CDB998;
     install_facet(game, self, &g_08D7747C, pointer_cast<Object_08B5D3DC_2>(plain_b));
 
     // 0x08D72418: {vtable 0x08CDB7C0, flag 1, the shared word 0x08B5C230()}.
     const Ptr<Object_08C5A97C> shared_object = &g_08D72418;
     shared_object->f4 = 1u;
-    shared_object->f0 = methods_08CDB7C0;
+    shared_object->method_table = methods_08CDB7C0;
     shared_object->f8 = get_or_init_global_word(game);
     install_facet(game, self, &g_08D77468, pointer_cast<Object_08B5D3DC_2>(shared_object));
 
@@ -423,9 +423,9 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
     // +0x43 and words +8..+0x34 cleared).
     const Ptr<Object_08C58EBC> byte_payload = &g_08D722A4;
     const Ptr<Object_08B60910> byte_object = &g_08D723D8;
-    byte_payload->f0 = methods_08CDBAB8;
+    byte_payload->method_table = methods_08CDBAB8;
     byte_object->f4 = 1u;
-    byte_object->f8 = byte_payload;
+    byte_object->money_punctuation = byte_payload;
     byte_payload->f4 = 1u;
     byte_payload->f8 = 0u;
     byte_payload->fC = 0u;
@@ -442,16 +442,16 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
     byte_payload->f30 = 0u;
     byte_payload->f34 = 0u;
     byte_payload->f43 = 0u;
-    byte_object->f0 = methods_08CDB838;
+    byte_object->method_table = methods_08CDB838;
     initialize_money_punctuation(game, byte_object);
     install_facet(game, self, &g_08D77494, pointer_cast<Object_08B5D3DC_2>(byte_object));
 
     // 0x08D723E4: the same shape with 0x08CDB800 / 0x08D722E8 (vtable 0x08CDBAC8).
     const Ptr<Object_08C5905C> second_payload = &g_08D722E8;
     const Ptr<Object_08B60A94> second_object = &g_08D723E4;
-    second_payload->f0 = methods_08CDBAC8;
+    second_payload->method_table = methods_08CDBAC8;
     second_object->f4 = 1u;
-    second_object->f8 = second_payload;
+    second_object->inner = second_payload;
     second_payload->f4 = 1u;
     second_payload->f8 = 0u;
     second_payload->fC = 0u;
@@ -468,25 +468,25 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
     second_payload->f30 = 0u;
     second_payload->f34 = 0u;
     second_payload->f43 = 0u;
-    second_object->f0 = methods_08CDB800;
+    second_object->method_table = methods_08CDB800;
     initialize_international_money_punctuation(game, pointer_cast<Object_08B60C98>(second_object));
     install_facet(game, self, &g_08D77490, pointer_cast<Object_08B5D3DC_2>(second_object));
 
     // Two more {vtable, flag = 1} objects.
     const Ptr<Object_08C592D4> plain_c = &g_08D723D0;
     plain_c->f4 = 1u;
-    plain_c->f0 = methods_08CDB900;
+    plain_c->method_table = methods_08CDB900;
     install_facet(game, self, &g_08D7748C, pointer_cast<Object_08B5D3DC_2>(plain_c));
     const Ptr<Object_08C593D8> plain_d = &g_08D723C8;
     plain_d->f4 = 1u;
-    plain_d->f0 = methods_08CDB918;
+    plain_d->method_table = methods_08CDB918;
     install_facet(game, self, &g_08D77488, pointer_cast<Object_08B5D3DC_2>(plain_d));
 
     // 0x08D721DC: {vtable 0x08CDB7E0, flag 1, zeros to +0xC0, a zero byte at +0xC4}, then 0x08C5DC90(0x08D723B4, it, 1).
     const Ptr<Object_08C5A260> wide_object = &g_08D721DC;
     const Ptr<Object_08B610C0> wide_payload = &g_08D723B4;
     wide_object->f4 = 1u;
-    wide_object->f0 = pointer_cast<Object_08C5A260_0>(methods_08CDB7E0);
+    wide_object->method_table = pointer_cast<Object_08C5A260_0>(methods_08CDB7E0);
     for (u32 offset = 8u; offset != 0xC4u; offset += 4u) put(game, wide_object + offset, 0u);
     wide_object->fC4 = 0u;
     Timepunct_construct_4(game, wide_payload, wide_object, 1u);
@@ -495,11 +495,11 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
     // Two more {vtable, flag = 1} objects (their vtable and flag word are written here too) and the 0x08C5E298 one.
     const Ptr<Object_08C5A530> plain_e = &g_08D723AC;
     plain_e->f4 = 1u;
-    plain_e->f0 = methods_08CDB9F8;
+    plain_e->method_table = methods_08CDB9F8;
     install_facet(game, self, &g_08D77470, pointer_cast<Object_08B5D3DC_2>(plain_e));
     const Ptr<Object_08C5A310> plain_f = &g_08D723A4;
     plain_f->f4 = 1u;
-    plain_f->f0 = methods_08CDB9C8;
+    plain_f->method_table = methods_08CDB9C8;
     install_facet(game, self, &g_08D77474, pointer_cast<Object_08B5D3DC_2>(plain_f));
     const Ptr<Object_08C5A5F4> last_object = &g_08D72394;
     Messages_construct_2(game, last_object, 1u);
@@ -507,13 +507,13 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
 
     // The four lookups: the index of each key from 0x08B5C2B0 picks the slot in this + 0xC that receives the object.
     const u32 a = LocaleId_index_of(game, &g_08D77484);
-    self->fC[a].f0 = pointer_cast<Object_08C5A260>(word_payload);
+    self->second_table[a].f0 = pointer_cast<Object_08C5A260>(word_payload);
     const u32 b = LocaleId_index_of(game, &g_08D77494);
-    self->fC[b].f0 = pointer_cast<Object_08C5A260>(byte_payload);
+    self->second_table[b].f0 = pointer_cast<Object_08C5A260>(byte_payload);
     const u32 c = LocaleId_index_of(game, &g_08D77490);
-    self->fC[c].f0 = pointer_cast<Object_08C5A260>(second_payload);
+    self->second_table[c].f0 = pointer_cast<Object_08C5A260>(second_payload);
     const u32 d = LocaleId_index_of(game, &g_08D77478);
-    const Ptr<Object_08B5D788_result> slot = self->fC + 4u * d;
+    const Ptr<Object_08B5D788_result> slot = self->second_table + 4u * d;
     slot->f0 = wide_object;
     return slot;
 }
@@ -528,13 +528,13 @@ GT_FUNCTION(0x08B5E948u, LogicError_what, Word, (Game &game, Ptr<Object_08B5E948
 
 GT_FUNCTION(0x08B5E9F8u, LogicError_construct_2, Word, (Game &game, Ptr<Object_08B5E9F8> self, u32 source)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CDAEC8;
+    self->method_table = methods_08CDAEC8;
     return share_counted_buffer_3(game, self + 4u, source);
 }
 
 GT_FUNCTION(0x08B5EA48u, LogicError_construct, Word, (Game &game, Ptr<Object_08B5E9F8> self, u32 source)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CDAEC8;
+    self->method_table = methods_08CDAEC8;
     return share_counted_buffer_3(game, self + 4u, source);
 }
 
@@ -542,13 +542,13 @@ GT_FUNCTION(0x08B5EA98u, destroy_out_of_range_domain_base, Word, (Game &game, Pt
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08B5E9F8> self = value;
-        const u32 characters = self->f4;
+        const u32 characters = self->characters;
         const u32 rep = characters - 0xCu;
-        self->f0 = methods_08CDAEC8;
+        self->method_table = methods_08CDAEC8;
         if (rep != &g_08D77498) {
             if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
-        return func_08B640F4(game, address_of(self->f0));
+        return func_08B640F4(game, address_of(self->method_table));
     }
 }
 
@@ -612,25 +612,25 @@ GT_FUNCTION(0x08B5ECB8u, LogicError_destroy, Word, (Game &game, Ptr<Object_08B5E
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08B5E9F8> self = value;
-        const u32 characters = self->f4;
+        const u32 characters = self->characters;
         const u32 rep = characters - 0xCu;
-        self->f0 = methods_08CDAEC8;
+        self->method_table = methods_08CDAEC8;
         if (rep != &g_08D77498) {
             if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
-        return func_08B640F4(game, address_of(self->f0));
+        return func_08B640F4(game, address_of(self->method_table));
     }
 }
 
 GT_FUNCTION(0x08B5EE00u, RuntimeError_construct, Word, (Game &game, Ptr<Object_08B5E950> self, u32 source)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CDAEE0;
+    self->method_table = methods_08CDAEE0;
     return share_counted_buffer_3(game, self + 4u, source);
 }
 
 GT_FUNCTION(0x08B5EE50u, RuntimeError_construct_2, Word, (Game &game, Ptr<Object_08B5E950> self, u32 source)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CDAEE0;
+    self->method_table = methods_08CDAEE0;
     return share_counted_buffer_3(game, self + 4u, source);
 }
 
@@ -638,13 +638,13 @@ GT_FUNCTION(0x08B5EEA0u, destroy_range_overflow_error_base, Word, (Game &game, P
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08B5E950> self = value;
-        const u32 characters = self->f4;
+        const u32 characters = self->characters;
         const u32 rep = characters - 0xCu;
-        self->f0 = methods_08CDAEE0;
+        self->method_table = methods_08CDAEE0;
         if (rep != &g_08D77498) {
             if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
-        return func_08B640F4(game, address_of(self->f0));
+        return func_08B640F4(game, address_of(self->method_table));
     }
 }
 
@@ -695,14 +695,14 @@ GT_FUNCTION(0x08B5F060u, RuntimeError_destroy, Word, (Game &game, Ptr<Object_08B
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08B5E950> self = value;
-        self->f0 = methods_08CDAEE0;
-        const u32 characters = self->f4;
+        self->method_table = methods_08CDAEE0;
+        const u32 characters = self->characters;
         const u32 header = characters - 0xCu;
         if (header != &g_08D77498) {
             const u32 count = exchange_and_add(game, characters - 0x4u, 0xFFFFFFFFu);
             if (static_cast<s32>(count) <= 0) func_08C74884(game, header);
         }
-        return func_08B640F4(game, address_of(self->f0));
+        return func_08B640F4(game, address_of(self->method_table));
     }
 }
 
@@ -741,21 +741,21 @@ GT_FUNCTION(0x08B5F16Cu, func_08B5F16C, Word, (Game &game, u32 node)) {
 // side.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): the red header (the right child answers).
 GT_FUNCTION(0x08B5F174u, get_previous_tree_node, Word, (Game &game, Ptr<Object_08B5F174> node)) {
-    if (node->f0 == 0u && node->f4.f0->f4 == node) {
-        return node->fC.f0;
+    if (node->node_colour == 0u && node->parent.root->f4 == node) {
+        return node->rightmost.f0;
     }
-    const Ptr<Object_08B5F174> left = node->f8.f0;
+    const Ptr<Object_08B5F174> left = node->leftmost.f0;
     if (left != 0u) {
         Ptr<Object_08B5F174> rightmost = left;
-        for (Ptr<Object_08B5F174> next = rightmost->fC.f0; next != 0u; next = rightmost->fC.f0) rightmost = next;
+        for (Ptr<Object_08B5F174> next = rightmost->rightmost.f0; next != 0u; next = rightmost->rightmost.f0) rightmost = next;
         return rightmost;
     }
-    Ptr<Object_08B5F174> parent = pointer_cast<Object_08B5F174>(node->f4.f0);
-    if (node == parent->f8.f0) {
+    Ptr<Object_08B5F174> parent = pointer_cast<Object_08B5F174>(node->parent.root);
+    if (node == parent->leftmost.f0) {
         Ptr<Object_08B5F174> child = parent;
         for (;;) {
-            parent = pointer_cast<Object_08B5F174>(child->f4.f0);
-            if (child != parent->f8.f0) break;
+            parent = pointer_cast<Object_08B5F174>(child->parent.root);
+            if (child != parent->leftmost.f0) break;
             child = parent;
         }
     }
@@ -767,41 +767,41 @@ GT_FUNCTION(0x08B5F1F0u, func_08B5F1F0, Word, (Game &game, Ptr<Object_08B5F174> 
 }
 
 GT_FUNCTION(0x08B5F1F8u, rotate_tree_left, Void, (Game &game, Ptr<Object_08B5F174> node, Ptr<Object_08B5F1F8_1> head_slot)) {
-    const Ptr<Object_08B5F174> replacement = node->fC.f0;
-    const Ptr<Object_08B5F174> inner = replacement->f8.f0;
-    node->fC.f0 = inner;
-    if (inner != 0u) inner->f4.f0 = pointer_cast<Object_08B5F2B8_1>(node);
-    const Ptr<Object_08B5F174> parent = pointer_cast<Object_08B5F174>(node->f4.f0);
-    replacement->f4.f0 = pointer_cast<Object_08B5F2B8_1>(parent);
-    const Ptr<Object_08B5F174> head = pointer_cast<Object_08B5F174>(head_slot->f0);
+    const Ptr<Object_08B5F174> replacement = node->rightmost.f0;
+    const Ptr<Object_08B5F174> inner = replacement->leftmost.f0;
+    node->rightmost.f0 = inner;
+    if (inner != 0u) inner->parent.root = pointer_cast<Object_08B5F2B8_1>(node);
+    const Ptr<Object_08B5F174> parent = pointer_cast<Object_08B5F174>(node->parent.root);
+    replacement->parent.root = pointer_cast<Object_08B5F2B8_1>(parent);
+    const Ptr<Object_08B5F174> head = pointer_cast<Object_08B5F174>(head_slot->root);
     if (node == head) {
-        head_slot->f0 = pointer_cast<Object_08B5F2B8_1>(replacement);
+        head_slot->root = pointer_cast<Object_08B5F2B8_1>(replacement);
     } else {
-        const Ptr<Object_08B5F174> parent_child = parent->f8.f0;
-        if (node == parent_child) parent->f8.f0 = replacement;
-        else parent->fC.f0 = replacement;
+        const Ptr<Object_08B5F174> parent_child = parent->leftmost.f0;
+        if (node == parent_child) parent->leftmost.f0 = replacement;
+        else parent->rightmost.f0 = replacement;
     }
-    node->f4.f0 = pointer_cast<Object_08B5F2B8_1>(replacement);
-    replacement->f8.f0 = node;
+    node->parent.root = pointer_cast<Object_08B5F2B8_1>(replacement);
+    replacement->leftmost.f0 = node;
 }
 
 GT_FUNCTION(0x08B5F258u, rotate_tree_right, Void, (Game &game, Ptr<Object_08B5F174> node, Ptr<Object_08B5F1F8_1> head_slot)) {
-    const Ptr<Object_08B5F174> replacement = node->f8.f0;
-    const Ptr<Object_08B5F174> inner = replacement->fC.f0;
-    node->f8.f0 = inner;
-    if (inner != 0u) inner->f4.f0 = pointer_cast<Object_08B5F2B8_1>(node);
-    const Ptr<Object_08B5F174> parent = pointer_cast<Object_08B5F174>(node->f4.f0);
-    replacement->f4.f0 = pointer_cast<Object_08B5F2B8_1>(parent);
-    const Ptr<Object_08B5F174> head = pointer_cast<Object_08B5F174>(head_slot->f0);
+    const Ptr<Object_08B5F174> replacement = node->leftmost.f0;
+    const Ptr<Object_08B5F174> inner = replacement->rightmost.f0;
+    node->leftmost.f0 = inner;
+    if (inner != 0u) inner->parent.root = pointer_cast<Object_08B5F2B8_1>(node);
+    const Ptr<Object_08B5F174> parent = pointer_cast<Object_08B5F174>(node->parent.root);
+    replacement->parent.root = pointer_cast<Object_08B5F2B8_1>(parent);
+    const Ptr<Object_08B5F174> head = pointer_cast<Object_08B5F174>(head_slot->root);
     if (node == head) {
-        head_slot->f0 = pointer_cast<Object_08B5F2B8_1>(replacement);
+        head_slot->root = pointer_cast<Object_08B5F2B8_1>(replacement);
     } else {
-        const Ptr<Object_08B5F174> parent_child = parent->fC.f0;
-        if (node == parent_child) parent->fC.f0 = replacement;
-        else parent->f8.f0 = replacement;
+        const Ptr<Object_08B5F174> parent_child = parent->rightmost.f0;
+        if (node == parent_child) parent->rightmost.f0 = replacement;
+        else parent->leftmost.f0 = replacement;
     }
-    node->f4.f0 = pointer_cast<Object_08B5F2B8_1>(replacement);
-    replacement->fC.f0 = node;
+    node->parent.root = pointer_cast<Object_08B5F2B8_1>(replacement);
+    replacement->rightmost.f0 = node;
 }
 
 // The insert-and-rebalance of a red-black tree whose header holds root / leftmost / rightmost at +4 / +8 / +0xC and whose nodes hold colour / parent / left /
@@ -812,7 +812,7 @@ GT_FUNCTION(0x08B5F258u, rotate_tree_right, Void, (Game &game, Ptr<Object_08B5F1
 GT_FUNCTION(0x08B5F2B8u, tree_insert_and_rebalance, Void, (Game &game, u32 side_argument, Ptr<Object_08B5F2B8_1> node, Ptr<Object_08B5F2B8_1> parent, Ptr<Object_08B5F174> header)) {
     GT_FRAME(0x20u);
     const u32 side = side_argument & 0xFFu;
-    const Ptr<Object_08B5F1F8_1> root_ref = address_of(header->f4);
+    const Ptr<Object_08B5F1F8_1> root_ref = address_of(header->parent);
     node->f4 = parent;
     node->f8 = 0u;
     node->fC = 0u;
@@ -820,8 +820,8 @@ GT_FUNCTION(0x08B5F2B8u, tree_insert_and_rebalance, Void, (Game &game, u32 side_
     u32 root;
     if (side == 0u) {
         parent->fC = node;
-        root = header->f4.f0;
-        if (header->fC.f0 == parent) header->fC.f0 = pointer_cast<Object_08B5F174>(node);
+        root = header->parent.root;
+        if (header->rightmost.f0 == parent) header->rightmost.f0 = pointer_cast<Object_08B5F174>(node);
     } else {
         parent->f8 = node;
         if (header == parent) {
@@ -829,9 +829,9 @@ GT_FUNCTION(0x08B5F2B8u, tree_insert_and_rebalance, Void, (Game &game, u32 side_
             parent->fC = node;
             parent->f4 = node;
         } else {
-            const Ptr<Object_08B5F2B8_1> leftmost = pointer_cast<Object_08B5F2B8_1>(header->f8.f0);
-            root = header->f4.f0;
-            if (parent == leftmost) header->f8.f0 = pointer_cast<Object_08B5F174>(node);
+            const Ptr<Object_08B5F2B8_1> leftmost = pointer_cast<Object_08B5F2B8_1>(header->leftmost.f0);
+            root = header->parent.root;
+            if (parent == leftmost) header->leftmost.f0 = pointer_cast<Object_08B5F174>(node);
         }
     }
     Ptr<Object_08B5F2B8_1> current = node;
@@ -858,7 +858,7 @@ GT_FUNCTION(0x08B5F2B8u, tree_insert_and_rebalance, Void, (Game &game, u32 side_
         above->f0 = 1u;
         grandparent->f0 = 0u;
         call_address(game, second_rotation, {grandparent, root_ref});
-        root = root_ref->f0;
+        root = root_ref->root;
     }
     Ptr<Object_08B5F2B8_1>(root)->f0 = 1u;
 }
@@ -870,12 +870,12 @@ GT_FUNCTION(0x08B5F2B8u, tree_insert_and_rebalance, Void, (Game &game, u32 side_
 // Branches the routes do not take (checked against the asm by hand): the weakest proof of the batch (84 compared cases in the batch gates, 3,000 dense cases of the race route all equal with memory changed, but the coverage run lists most arms as never taken): z with a single left child, a successor deeper than z's right child (the y_parent / x_parent arm), z being the root, the leftmost / rightmost fix-ups, and in the fix-up loop the red-sibling arm, the inner rotation and most of the mirror (right-child) arm. Each was checked against the asm by hand (the layout is libstdc++'s erase-and-rebalance).
 GT_FUNCTION(0x08B5F444u, unlink_tree_node_and_rebalance, Word, (Game &game, Ptr<Object_08B5F174> z, Ptr<Object_08B5F174> header)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08B5F1F8_1> root_ref = address_of(header->f4);
-    const Ptr<Object_08B5F444_leftmost_ref> leftmost_ref = address_of(header->f8);
-    const Ptr<Object_08B5F444_rightmost_ref> rightmost_ref = address_of(header->fC);
-    auto parent_of = [&](Ptr<Object_08B5F174> node) { return u32(node->f4.f0); };
-    auto left_of = [&](Ptr<Object_08B5F174> node) { return u32(node->f8.f0); };
-    auto right_of = [&](Ptr<Object_08B5F174> node) { return u32(node->fC.f0); };
+    const Ptr<Object_08B5F1F8_1> root_ref = address_of(header->parent);
+    const Ptr<Object_08B5F444_leftmost_ref> leftmost_ref = address_of(header->leftmost);
+    const Ptr<Object_08B5F444_rightmost_ref> rightmost_ref = address_of(header->rightmost);
+    auto parent_of = [&](Ptr<Object_08B5F174> node) { return u32(node->parent.root); };
+    auto left_of = [&](Ptr<Object_08B5F174> node) { return u32(node->leftmost.f0); };
+    auto right_of = [&](Ptr<Object_08B5F174> node) { return u32(node->rightmost.f0); };
     auto rotate_left = [&](Ptr<Object_08B5F174> node) { (void)rotate_tree_left(game, node, root_ref); };
     auto rotate_right = [&](Ptr<Object_08B5F174> node) { (void)rotate_tree_right(game, node, root_ref); };
     Ptr<Object_08B5F174> y = z;
@@ -893,41 +893,41 @@ GT_FUNCTION(0x08B5F444u, unlink_tree_node_and_rebalance, Word, (Game &game, Ptr<
     }
     if (y != z) {
         const Ptr<Object_08B5F174> z_right = right_of(z);
-        z_left->f4.f0 = pointer_cast<Object_08B5F2B8_1>(y);
-        y->f8.f0 = z_left;
+        z_left->parent.root = pointer_cast<Object_08B5F2B8_1>(y);
+        y->leftmost.f0 = z_left;
         if (y != z_right) {
             x_parent = parent_of(y);
-            if (x != 0u) Ptr<Object_08B5F174>(x)->f4.f0 = pointer_cast<Object_08B5F2B8_1>(Ptr<Object_08B5F174>(x_parent));
+            if (x != 0u) Ptr<Object_08B5F174>(x)->parent.root = pointer_cast<Object_08B5F2B8_1>(Ptr<Object_08B5F174>(x_parent));
             const Ptr<Object_08B5F174> y_parent = parent_of(y);
-            y->fC.f0 = z_right;
+            y->rightmost.f0 = z_right;
             const Ptr<Object_08B5F174> z_right_again = right_of(z);
-            y_parent->f8.f0 = x;
-            z_right_again->f4.f0 = pointer_cast<Object_08B5F2B8_1>(y);
+            y_parent->leftmost.f0 = x;
+            z_right_again->parent.root = pointer_cast<Object_08B5F2B8_1>(y);
         } else {
             x_parent = y;
         }
         const Ptr<Object_08B5F174> z_parent = parent_of(z);
-        if (root_ref->f0 == z) {
-            root_ref->f0 = pointer_cast<Object_08B5F2B8_1>(y);
+        if (root_ref->root == z) {
+            root_ref->root = pointer_cast<Object_08B5F2B8_1>(y);
         } else if (left_of(z_parent) == z) {
-            z_parent->f8.f0 = y;
+            z_parent->leftmost.f0 = y;
         } else {
-            z_parent->fC.f0 = y;
+            z_parent->rightmost.f0 = y;
         }
-        const u32 y_colour = y->f0;
-        const u32 z_colour = z->f0;
-        y->f4.f0 = pointer_cast<Object_08B5F2B8_1>(z_parent);
-        y->f0 = z_colour;
-        z->f0 = y_colour;
+        const u32 y_colour = y->node_colour;
+        const u32 z_colour = z->node_colour;
+        y->parent.root = pointer_cast<Object_08B5F2B8_1>(z_parent);
+        y->node_colour = z_colour;
+        z->node_colour = y_colour;
         y = z;
     } else {
         x_parent = parent_of(y);
-        if (x != 0u) Ptr<Object_08B5F174>(x)->f4.f0 = pointer_cast<Object_08B5F2B8_1>(Ptr<Object_08B5F174>(x_parent));
-        if (root_ref->f0 == z) {
-            root_ref->f0 = pointer_cast<Object_08B5F2B8_1>(Ptr<Object_08B5F174>(x));
+        if (x != 0u) Ptr<Object_08B5F174>(x)->parent.root = pointer_cast<Object_08B5F2B8_1>(Ptr<Object_08B5F174>(x_parent));
+        if (root_ref->root == z) {
+            root_ref->root = pointer_cast<Object_08B5F2B8_1>(Ptr<Object_08B5F174>(x));
         } else {
             const Ptr<Object_08B5F174> z_parent = parent_of(z);
-            if (left_of(z_parent) == z) z_parent->f8.f0 = x; else z_parent->fC.f0 = x;
+            if (left_of(z_parent) == z) z_parent->leftmost.f0 = x; else z_parent->rightmost.f0 = x;
         }
         if (leftmost_ref->f0 == z) {
             if (right_of(z) == 0u) {
@@ -949,70 +949,70 @@ GT_FUNCTION(0x08B5F444u, unlink_tree_node_and_rebalance, Word, (Game &game, Ptr<
         }
     }
     const Ptr<Object_08B5F174> result = y;
-    if (y->f0 == 0u) return result;  // the removed node was red
+    if (y->node_colour == 0u) return result;  // the removed node was red
     for (;;) {
-        if (root_ref->f0 == x) break;
-        if (x != 0u && Ptr<Object_08B5F174>(x)->f0 != 1u) break;
+        if (root_ref->root == x) break;
+        if (x != 0u && Ptr<Object_08B5F174>(x)->node_colour != 1u) break;
         if (x == left_of(x_parent)) {
             Ptr<Object_08B5F174> w = right_of(x_parent);
-            if (w->f0 == 0u) {
-                w->f0 = 1u;
-                Ptr<Object_08B5F174>(x_parent)->f0 = 0u;
+            if (w->node_colour == 0u) {
+                w->node_colour = 1u;
+                Ptr<Object_08B5F174>(x_parent)->node_colour = 0u;
                 rotate_left(x_parent);
                 w = right_of(x_parent);
             }
             const Ptr<Object_08B5F174> wl = left_of(w);
             const Ptr<Object_08B5F174> wr = right_of(w);
-            if ((wl == 0u || wl->f0 == 1u) && (wr == 0u || wr->f0 == 1u)) {
-                w->f0 = 0u;
+            if ((wl == 0u || wl->node_colour == 1u) && (wr == 0u || wr->node_colour == 1u)) {
+                w->node_colour = 0u;
                 x = x_parent;
                 x_parent = parent_of(x_parent);
                 continue;
             }
-            if (wr == 0u || wr->f0 == 1u) {
-                wl->f0 = 1u;
-                w->f0 = 0u;
+            if (wr == 0u || wr->node_colour == 1u) {
+                wl->node_colour = 1u;
+                w->node_colour = 0u;
                 rotate_right(w);
                 w = right_of(x_parent);
             }
-            const u32 colour = Ptr<Object_08B5F174>(x_parent)->f0;
+            const u32 colour = Ptr<Object_08B5F174>(x_parent)->node_colour;
             const Ptr<Object_08B5F174> far_nephew = right_of(w);
-            w->f0 = colour;
-            Ptr<Object_08B5F174>(x_parent)->f0 = 1u;
-            if (far_nephew != 0u) far_nephew->f0 = 1u;
+            w->node_colour = colour;
+            Ptr<Object_08B5F174>(x_parent)->node_colour = 1u;
+            if (far_nephew != 0u) far_nephew->node_colour = 1u;
             rotate_left(x_parent);
             break;
         }
         Ptr<Object_08B5F174> w = left_of(x_parent);
-        if (w->f0 == 0u) {
-            w->f0 = 1u;
-            Ptr<Object_08B5F174>(x_parent)->f0 = 0u;
+        if (w->node_colour == 0u) {
+            w->node_colour = 1u;
+            Ptr<Object_08B5F174>(x_parent)->node_colour = 0u;
             rotate_right(x_parent);
             w = left_of(x_parent);
         }
         const Ptr<Object_08B5F174> wr = right_of(w);
         const Ptr<Object_08B5F174> wl = left_of(w);
-        if ((wr == 0u || wr->f0 == 1u) && (wl == 0u || wl->f0 == 1u)) {
-            w->f0 = 0u;
+        if ((wr == 0u || wr->node_colour == 1u) && (wl == 0u || wl->node_colour == 1u)) {
+            w->node_colour = 0u;
             x = x_parent;
             x_parent = parent_of(x_parent);
             continue;
         }
-        if (wl == 0u || wl->f0 == 1u) {
-            wr->f0 = 1u;
-            w->f0 = 0u;
+        if (wl == 0u || wl->node_colour == 1u) {
+            wr->node_colour = 1u;
+            w->node_colour = 0u;
             rotate_left(w);
             w = left_of(x_parent);
         }
-        const u32 colour = Ptr<Object_08B5F174>(x_parent)->f0;
+        const u32 colour = Ptr<Object_08B5F174>(x_parent)->node_colour;
         const Ptr<Object_08B5F174> far_nephew = left_of(w);
-        w->f0 = colour;
-        Ptr<Object_08B5F174>(x_parent)->f0 = 1u;
-        if (far_nephew != 0u) far_nephew->f0 = 1u;
+        w->node_colour = colour;
+        Ptr<Object_08B5F174>(x_parent)->node_colour = 1u;
+        if (far_nephew != 0u) far_nephew->node_colour = 1u;
         rotate_right(x_parent);
         break;
     }
-    if (x != 0u) Ptr<Object_08B5F174>(x)->f0 = 1u;
+    if (x != 0u) Ptr<Object_08B5F174>(x)->node_colour = 1u;
     return y;
 }
 

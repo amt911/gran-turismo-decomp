@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B9B6ACu, Class_08CBFFE0_release_reference, Void, (Game &game, u3
 GT_FUNCTION(0x08B9D834u, Class_08CC0B80_construct, Word, (Game &game, Ptr<Object_08B9B1D4> self, Ptr<Object_08B9D834_1> object, u32 base, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     const u32 element = base + object->fC + index * 0x74u;
-    self->f0 = 0u;
+    self->method_table = 0u;
     self->f4 = 0u;
     self->f8 = 0u;
     construct_indexed_record_handle(game, pointer_cast<Object_08B9BD70>(self), element, 0u);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B9D834u, Class_08CC0B80_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08B9EAA8u, Class_08CBFF58_clone_object, Word, (Game &game, Ptr<Object_08B9C770> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C770> object = static_cast<u32>(operator_new(game, 0x400u));
-    object->f0 = pointer_cast<Object_08B9C078_table>(methods_08CBFF58);
+    object->method_table = pointer_cast<Object_08B9C078_table>(methods_08CBFF58);
     u32 from = source + 4u;
     u32 to = object + 4u;
     const u32 end = source + 0x3F4u;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B9EAA8u, Class_08CBFF58_clone_object, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08B9EB88u, Class_08CC0200_clone_object, Word, (Game &game, Ptr<Object_08B9CA00> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9CA00> object = static_cast<u32>(operator_new(game, 0x3F0u));
-    object->f0 = methods_08CC0200;
+    object->method_table = methods_08CC0200;
     Ptr<Object_08B9EB88_from> from = address_of(source->f4);
     Ptr<Object_08B9EB88_from> to = address_of(object->f4);
     const u32 end = source + 0x3E4u;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B9EB88u, Class_08CC0200_clone_object, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08B9ECB4u, Class_08CC07F8_clone_object, Word, (Game &game, Ptr<Object_08B9C450> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C450> block = static_cast<u32>(operator_new(game, 0x78u));
-    block->f0 = pointer_cast<Object_08B9F1E4_table>(methods_08CC07F8);
+    block->method_table = pointer_cast<Object_08B9F1E4_table>(methods_08CC07F8);
     Ptr<Object_08B9ECB4_from> from = address_of(source->f4);
     Ptr<Object_08B9ECB4_from> to = address_of(block->f4);
     const u32 end = source + 0x74u;

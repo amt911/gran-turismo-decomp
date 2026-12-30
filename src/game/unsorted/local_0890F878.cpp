@@ -52,11 +52,11 @@ GT_FUNCTION(0x0890F878u, init_record_defaults, Word, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x089214F0u, Class_08CC6000_construct_2, Word, (Game &game, Ptr<Object_08920468> self, u32 baseArg, Ptr<Object_0891FC34_3> b, u32 flag)) {
     GT_FRAME(0x10u);
     func_08925FE4(game, pointer_cast<Object_08925FE4>(self), baseArg);
-    self->f0 = methods_08CC6000;
+    self->method_table = methods_08CC6000;
     self->f8 = b;
     for (const u32 offset : {12u, 24u, 16u, 20u, 28u, 40u, 32u, 36u}) put(game, self + offset, 0u);
-    self->f35 = flag;
-    self->f2C = 5.0f;
+    self->animated = flag;
+    self->speed = 5.0f;
     self->f30 = 50.0f;
     self->f34 = 0u;
     return methods_08CC6000;
@@ -66,12 +66,12 @@ GT_FUNCTION(0x089214F0u, Class_08CC6000_construct_2, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08AAD678u, func_08AAD678, Void, (Game &game, Ptr<Object_08AACE40> self)) {
     GT_FRAME(0x20u);
     for (u32 i = 0u; i < 26u; ++i) get_global_reference(game, self + 4u * i);
-    self->f68.f4.fC.f0 = address_of(self->f68.f4);
-    self->f68.f4.f10.f0 = 0u;
-    self->f68.f4.f0 = 0u;
-    self->f68.f4.f4.f0 = 0u;
-    self->f68.f4.f8.f0 = address_of(self->f68.f4);
-    self->f68.f4.f10.f4 = 0u;
+    self->f68.header.rightmost.f0 = address_of(self->f68.header);
+    self->f68.header.entry.f0 = 0u;
+    self->f68.header.node_colour = 0u;
+    self->f68.header.parent.root = 0u;
+    self->f68.header.leftmost.f0 = address_of(self->f68.header);
+    self->f68.header.entry.f4 = 0u;
     LightMutex_create(game, self + 0x84u);
     frame.close();
     register_or_release_records(game, self, 1u);
@@ -81,8 +81,8 @@ GT_FUNCTION(0x08AAD678u, func_08AAD678, Void, (Game &game, Ptr<Object_08AACE40> 
 // callee's result from the length and tail-calls 0x08B2E2B8 when the remainder is positive (or zero with length left).
 GT_FUNCTION(0x08B1B074u, sleep_for_remaining_time, Void, (Game &game, Ptr<Object_08B1B000> self, u32, u32 lowLength, u32 highLength)) {
     GT_FRAME(0x10u);
-    const u32 field2C = self->f2C;
-    if ((self->f28 | field2C) == 0u) return;
+    const u32 field2C = self->start_high;
+    if ((self->start_low | field2C) == 0u) return;
     const u64 result = get_elapsed_time(game, self);
     const u32 low = static_cast<u32>(result);
     const u32 high = static_cast<u32>(result >> 32);

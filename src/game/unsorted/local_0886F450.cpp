@@ -65,14 +65,14 @@ GT_FUNCTION(0x0889D984u, create_locked_list, Word, (Game &game, Ptr<Object_0889D
     GT_FRAME(0x10u);
     const Ptr<Object_0889D984_object> object = static_cast<u32>(operator_new(game, 0x34u));
     LightMutex_create(game, address_of(object->f0));
-    object->f0.f28.f4 = count;
-    object->f0.f28.f0 = 0u;
-    object->f0.f28.f8 = 0u;  // the lock call's delay slot: before the lock
+    object->f0.channel.f4 = count;
+    object->f0.channel.waiters = 0u;
+    object->f0.channel.head = 0u;  // the lock call's delay slot: before the lock
     gt_libc_page_heap_heap_lock(game, object);
-    const u32 entries = object->f0.f28.f4;
+    const u32 entries = object->f0.channel.f4;
     if (entries != 0u) {
         const u32 allocated = static_cast<u32>(operator_new_array(game, entries << 3u));
-        object->f0.f28.f0 = allocated;
+        object->f0.channel.waiters = allocated;
     }
     gt_libc_page_heap_heap_unlock(game, object);
     out->f0 = object;

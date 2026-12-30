@@ -44,11 +44,11 @@ GT_FUNCTION(0x08A5CEB8u, emit_formatted_message, Void, (Game &game, u32 self, u3
 GT_FUNCTION(0x08A5D544u, Class_08CD2578_destroy_and_free, Void, (Game &game, Ptr<Object_08A5D544> self)) {
     {
         GT_FRAME(0x10u);
-        const u32 block = self->f10;
-        self->f0 = methods_08CD2578;
+        const u32 block = self->block;
+        self->method_table = methods_08CD2578;
         if (block != 0u) gt_core_object_release_weak(game, block);
-        Symbol_release(game, address_of(self->fC));
-        func_08A5BB5C(game, address_of(self->f0));
+        Symbol_release(game, address_of(self->symbol));
+        func_08A5BB5C(game, address_of(self->method_table));
     }
     free_memory(game, self);
 }
@@ -59,10 +59,10 @@ GT_FUNCTION(0x08A5D888u, assign_tree_and_extra_words, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x10u);
     if (self != other) {
         assign_tree(game, self, other);
-        const u32 low = other->f14.f4;
+        const u32 low = other->string_vector.f4;
         const u32 high = word(game, other + 0x1Cu);
-        self->f14.f4 = low;
-        self->f14.f8 = high;
+        self->string_vector.f4 = low;
+        self->string_vector.f8 = high;
     }
     return self;
 }
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08A5F054u, bitwise_not_value, Word, (Game &game, Ptr<Object_08A5F0
 // Reset of self: 0x08A77FF8 on the base, the holder at +0x14 gets what 0x08A61BC0 makes from 0x08CF6ED8, and the list at
 // +0x18 is cleared and linked back to itself.
 GT_FUNCTION(0x08A60E5Cu, hThreadGroup_reset, Void, (Game &game, Ptr<hThreadGroup> self)) {
-    const Ptr<u32> holder = address_of(self->f14);
+    const Ptr<u32> holder = address_of(self->holder);
     const Ptr<Object_08C1F510> list = self + 0x18u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -157,8 +157,8 @@ GT_FUNCTION(0x08A60E5Cu, hThreadGroup_reset, Void, (Game &game, Ptr<hThreadGroup
     if (holder != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), local_0);
     gt_core_holder_destroy(game, &local_0);
     clear_thread_group_holder_list(game, list);
-    self->f18 = list;
-    list->f4 = list;
+    self->list_head = list;
+    list->next = list;
 }
 
 // 0x08A60D90 fills a temporary holder from a1; 0x08A60BF4 looks up a holder through its object, and self (a0) takes that
@@ -179,9 +179,9 @@ GT_FUNCTION(0x08A60FB0u, adhoc_init_25D310_getCurrent, Word, (Game &game, u32 se
 GT_FUNCTION(0x08A61280u, hThreadGroup_destroy, Word, (Game &game, Ptr<hThreadGroup> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD2468;
+        self->method_table = methods_08CD2468;
         clear_thread_group_holder_list(game, self + 0x18u);
-        gt_core_holder_destroy(game, address_of(self->f14));
+        gt_core_holder_destroy(game, address_of(self->holder));
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }

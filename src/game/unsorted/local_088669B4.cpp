@@ -77,7 +77,7 @@ GT_FUNCTION(0x088C97A4u, func_088C97A4, Word, (Game &game, u32, u32, u32 value))
 // Forwards to the virtual at +0x18 of the object the holder a0 points at, with a1 masked to a byte; returns its pair.
 GT_FUNCTION(0x088E43A8u, func_088E43A8, DoubleWord, (Game &game, Ptr<Object_088DE24C_2> holder, u32 value)) {
     const Ptr<Object_088EB410> object = holder->f0;
-    high_word_before(game, object->f0);
+    high_word_before(game, object->method_table);
     const GuestResult result = call_virtual(game, object, 0x18u, {object, value & 0xFFu});
     return pair(result.v0, result.v1);
 }
@@ -94,13 +94,13 @@ GT_FUNCTION(0x089097E8u, func_089097E8, Word, (Game &game, Ptr<Object_08909628> 
 
 // Stores a1 at a0 + 0x184, then tail calls set_blend_mode(a0, a1).
 GT_FUNCTION(0x089C48ACu, func_089C48AC, Word, (Game &game, Ptr<Object_08809BB0_1> object, u32 value)) {
-    object->f178.fC = value;
+    object->colour_state.fC = value;
     return set_blend_mode(game, object, value);
 }
 
 // Stores the float f0 at a0 + 0x90, then tail calls find_part_at_position(a0).
 GT_FUNCTION(0x089D9B88u, mInterpolator_set_time, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
-    object->f90 = value;
+    object->current_time = value;
     return find_part_at_position(game, object);
 }
 
@@ -147,13 +147,13 @@ GT_FUNCTION(0x08A23974u, func_08A23974, Void, (Game &game, Ptr<Object_08A23838> 
 
 // Stores a1 at a0 + 8, then tail calls dispatch_list_entries_once(a0).
 GT_FUNCTION(0x08AC22ECu, func_08AC22EC, Void, (Game &game, Ptr<Object_08AC2204> object, Ptr<Object_08AC14E8_1> value)) {
-    object->f8[0u] = value;
+    object->entries[0u] = value;
     dispatch_list_entries_once(game, object);
 }
 
 // Loads the float at a0 + 0x14, scales f1 and f2 by it, and tail calls set_bandpass_from_band_edges(a0, f0, f1, f2).
 GT_FUNCTION(0x08AD791Cu, func_08AD791C, Void, (Game &game, Ptr<Object_08AD77F0> object, float first, float second, float third)) {
-    const float scale = object->f14;
+    const float scale = object->scale_factor;
     set_bandpass_from_band_edges(game, object, first, psp_mul(scale, second), psp_mul(scale, third));
 }
 

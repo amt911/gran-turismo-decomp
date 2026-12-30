@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A64D64u, Class_08CD28B8_construct_2, Void, (Game &game, Ptr<Obje
 
 GT_FUNCTION(0x08A64FC4u, Class_08CD2930_construct_2, Void, (Game &game, Ptr<Object_08A63714> self, Ptr<u32> source)) {
     write_header(game, self, 4u, methods_08CD2930);
-    Symbol_copy(game, address_of(self->f8), source);
+    Symbol_copy(game, address_of(self->symbol), source);
 }
 
 GT_FUNCTION(0x08A6553Cu, Class_08CD29D0_construct, Word, (Game &game, u32 object)) {
@@ -102,17 +102,17 @@ GT_FUNCTION(0x08A667ECu, Class_08CD2D68_construct_2, Void, (Game &game, Ptr<Obje
 
 GT_FUNCTION(0x08A6696Cu, Class_08CD2DB8_construct_2, Void, (Game &game, Ptr<Object_08A63714> self, Ptr<u32> source)) {
     write_header(game, self, 33u, methods_08CD2DB8);
-    Symbol_copy(game, address_of(self->f8), source);
+    Symbol_copy(game, address_of(self->symbol), source);
 }
 
 GT_FUNCTION(0x08A66C34u, Class_08CD2E08_construct_2, Void, (Game &game, Ptr<Object_08A63714> self, u32 src)) {
     write_header(game, self, 35u, methods_08CD2E08);
-    copy_construct_symbol_vector(game, address_of(self->f8), src);
+    copy_construct_symbol_vector(game, address_of(self->symbol), src);
 }
 
 GT_FUNCTION(0x08A675B8u, Class_08CD2EF8_construct_2, Void, (Game &game, Ptr<Object_08A63714> self, u32 source)) {
     write_header(game, self, 41u, methods_08CD2EF8);
-    func_08A90480(game, address_of(self->f8), source);
+    func_08A90480(game, address_of(self->symbol), source);
 }
 
 GT_FUNCTION(0x08A67898u, Class_08CD2F70_construct, Word, (Game &game, u32 object)) {
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A67B58u, Class_08CD2FE8_construct_2, Void, (Game &game, u32 obje
 
 GT_FUNCTION(0x08A67C54u, Class_08CD3010_construct_2, Void, (Game &game, Ptr<Object_08A63714> self, Ptr<u32> source)) {
     write_header(game, self, 48u, methods_08CD3010);
-    Symbol_copy(game, address_of(self->f8), source);
+    Symbol_copy(game, address_of(self->symbol), source);
 }
 
 GT_FUNCTION(0x08A67F34u, Class_08CD3088_construct, Word, (Game &game, u32 object)) {

@@ -37,17 +37,17 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
     const Ptr<Car> self = car;
     const Ptr<CarState> state = self->state;
     const Ptr<CarRecord> first_record = self->record;
-    const Ptr<Object_0893EB08> setup = address_of(first_record->f270);
+    const Ptr<Object_0893EB08> setup = address_of(first_record->vehicle_state);
     const Ptr<Object_0893F088_st> engine_state = state + 0x778u;
 
     const float frame_time = func_0895549C(game, self);
     const float f5ec = state->f5EC;
-    const u32 minimum_rpm = self->record->f170.fCE;
+    const u32 minimum_rpm = self->record->engine.fCE;
     const float minimum_rate = hot::psp_mul((static_cast<float>(minimum_rpm)), float_of(0x3DD67750u));
     const bool f5ec_is_zero = f5ec == 0.0f;
 
-    const u32 dir = state->f5F8;
-    float driven_rate = hot::psp_mul((state->f5FC[setup->f2]), setup->f58[dir]);
+    const u32 dir = state->gear;
+    float driven_rate = hot::psp_mul((state->driven_wheel_speeds[setup->driven_axle]), setup->gear_ratios[dir]);
     if (dir == 0u) driven_rate = -driven_rate;
 
     u32 brake_and_throttle = 0u;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
     }
     const bool in_mode_two = mode == 2u;
     const bool in_a_mode = mode != 0u;
-    const u32 kind = setup->f12;
+    const u32 kind = setup->profile_type;
 
     float speed = state->speed;
     u32 slide = 0u;
@@ -79,13 +79,13 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
     if (dir == 0u) {
         slide = 0u;
     } else if (slide != 0u) {
-        const float slide_input = state->f534;
+        const float slide_input = state->throttle_input;
         const float threshold = float_of(0x3DCCCCCDu);
         const float scale = (slide_input >= threshold) ? table(game, data_08CDDF9C, speed) : table(game, data_08CDDF48, speed);
         if (slide_input >= threshold) slide_demand = hot::psp_mul(scale, (slide_input - threshold)) / float_of(0x3F666666u);
         else slide_demand = hot::psp_mul(scale, (slide_input - threshold)) / float_of(0xBDCCCCCDu);
         if (!(slide_demand <= 0.0f)) {
-            const float current_power = hot::psp_mul(hot::psp_mul(state->f57C, (hot::psp_mul(state->f590, kSixty) / kTwoPi)), kTick);
+            const float current_power = hot::psp_mul(hot::psp_mul(state->engine_torque, (hot::psp_mul(state->engine_speed, kSixty) / kTwoPi)), kTick);
             if (current_power < slide_demand) {
                 if (speed < 0.0f) {
                     slide_excess = slide_demand - 0.0f;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
     }
 
     // The input, faded out when moving the wrong way for `dir`.
-    const float input = state->f534;
+    const float input = state->throttle_input;
     float faded_input = input;
     {
         const float wrong_way_speed = (dir != 0u) ? speed : -speed;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
     u32 holding_back = (torque < 0.0f && !f5ec_is_zero) ? 1u : 0u;
 
     const Ptr<CarRecord> record = self->record;
-    const u32 record_kind = record->f270.f12;
+    const u32 record_kind = record->vehicle_state.profile_type;
     const float top_rate = (record_kind == 3u) ? float_of(0x4402E653u) : (record_kind == 2u) ? float_of(0x43EB9E95u) : float_of(0x43D17084u);
     const float first_dir_input = (dir == 1u) ? input : 0.0f;
     float target_rate = top_rate;
@@ -201,7 +201,7 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
         target_rate = 0.0f;
         if (state->throttle == 0.0f) lowest_rate = float_of(0x42D388AEu);
     }
-    const float previous_rate = state->f590;
+    const float previous_rate = state->engine_speed;
     u32 below_lowest = (previous_rate < lowest_rate) ? 1u : 0u;
 
     if (in_a_mode && brake_and_throttle == 0u) {
@@ -220,7 +220,7 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
     const float lead = hot::psp_mul((target_rate - driven_rate), 2.5f);
     const float held_rate = engine_state->f0;
     float highest = float_of(0x4482E653u), lowest = float_of(0xC482E653u);
-    if (record->f270.f12 != 3u) { lowest = float_of(0xC42A2B6Bu); highest = float_of(0x442A2B6Bu); }
+    if (record->vehicle_state.profile_type != 3u) { lowest = float_of(0xC42A2B6Bu); highest = float_of(0x442A2B6Bu); }
     float wanted_rate = target_rate + lead;
     if (highest < wanted_rate || wanted_rate < lowest) {
         wanted_rate = (highest < wanted_rate) ? highest : lowest;
@@ -253,7 +253,7 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
     engine_state->f0 = next_rate;
     u32 coupled = 1u;
     const float new_rate = driven_rate + ahead / 3.5f;
-    state->f590 = new_rate;
+    state->engine_speed = new_rate;
     if (!(minimum_rate <= new_rate)) coupled = 0u;
 
     float coupling_torque = 0.0f;
@@ -261,7 +261,7 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
     float current_rate;
     if (coupled == 0u || below_lowest != 0u) {
         coupling_power = coupling_torque;
-        current_rate = state->f590;
+        current_rate = state->engine_speed;
     } else {
         float share = 1.0f;
         if (slide == 0u) {
@@ -273,22 +273,22 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
         if (slide == 0u) {
             if (hot::psp_mul(faded_input, coupling_torque) < 0.0f) coupling_torque = 0.0f;
         }
-        current_rate = state->f590;
+        current_rate = state->engine_speed;
         coupling_power = hot::psp_mul((hot::psp_mul(coupling_torque, (hot::psp_mul(current_rate, kSixty) / kTwoPi))), kTick);
     }
     if (slide != 0u) power = slide_demand - coupling_power;
 
     {
         const Ptr<CarRecord> gain_record = self->record;
-        const float state_rate = self->state->f590;
-        const float record_minimum_rate = hot::psp_mul((static_cast<float>(gain_record->f170.fCE)), float_of(0x3DD67750u));
+        const float state_rate = self->state->engine_speed;
+        const float record_minimum_rate = hot::psp_mul((static_cast<float>(gain_record->engine.fCE)), float_of(0x3DD67750u));
         float gain = 0.0f;
         if (!(state_rate < record_minimum_rate) && !(coupling_power <= 0.0f)) {
             const float rpm = hot::psp_mul(current_rate, kSixty) / kTwoPi;
-            if (gain_record->f270.f12 == 1u) gain = hot::psp_mul(coupling_power, table(game, data_08CDE010, rpm));
+            if (gain_record->vehicle_state.profile_type == 1u) gain = hot::psp_mul(coupling_power, table(game, data_08CDE010, rpm));
             else gain = hot::psp_mul(coupling_power, table(game, data_08CDDFCC, rpm));
         }
-        state->f5C4 += hot::psp_mul(gain, frame_time);
+        state->boost_timer += hot::psp_mul(gain, frame_time);
     }
 
     // Part of the coupling's torque and power is taken away from what it gives back.
@@ -308,14 +308,14 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
                 power_from_torque = true;
             }
         } else if (slide != 0u) {
-            taken_power = hot::psp_mul(margin, coupling_power) / state->f590;
+            taken_power = hot::psp_mul(margin, coupling_power) / state->engine_speed;
             if (coupling_power < taken_power) taken_power = coupling_power;
             else if (taken_power < 0.0f) taken_power = 0.0f;
             coupling_power = coupling_power - taken_power;
             power = power + taken_power;
             taken_torque = 0.0f;
         } else {
-            float part = hot::psp_mul(margin, coupling_torque) / state->f590;
+            float part = hot::psp_mul(margin, coupling_torque) / state->engine_speed;
             if (coupling_torque < part) part = coupling_torque;
             else if (part < 0.0f) part = 0.0f;
             coupling_torque = coupling_torque - part;
@@ -324,7 +324,7 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
         }
         if (power_from_torque) {
             taken_power = 0.0f;
-            if (0.0f < taken_torque) taken_power = hot::psp_mul((hot::psp_mul((hot::psp_mul(state->f590, kSixty) / kTwoPi), taken_torque)), kTick);
+            if (0.0f < taken_torque) taken_power = hot::psp_mul((hot::psp_mul((hot::psp_mul(state->engine_speed, kSixty) / kTwoPi), taken_torque)), kTick);
         }
     }
     if (coupled != 0u && decoupled == 0u) {
@@ -375,7 +375,7 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
     {
         const Ptr<CarRecord> level_record = self->record;
         float change = hot::psp_mul((taken_power - power), 1000.0f);
-        change = change / ((level_record->f270.f12 == 3u) ? 500.0f : 274.0f);
+        change = change / ((level_record->vehicle_state.profile_type == 3u) ? 500.0f : 274.0f);
         change = hot::psp_mul(frame_time, change);
         level_change = change / float_of(0x46B6D000u);
         const float new_level = level_change + engine_state->f4;

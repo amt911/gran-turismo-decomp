@@ -30,7 +30,7 @@ using namespace structured;
 GT_FUNCTION(0x08B9ED30u, Class_08CC05F8_clone_object, Word, (Game &game, Ptr<Object_08B9C388> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C388> copy = static_cast<u32>(operator_new(game, 0x20u));
-    copy->f0 = pointer_cast<Object_08B9F2AC_table>(methods_08CC05F8);
+    copy->method_table = pointer_cast<Object_08B9F2AC_table>(methods_08CC05F8);
     // All fields are read before the first is written: the new block may overlap the source.
     const u32 last_field = source->f1C;
     u32 fields[6];
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08BA9710u, erase_shared_pointer_range, Void, (Game &game, Ptr<Obje
     const Saved saved(game.rt, game.ctx, frame, {{30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {17u, 0x24u}, {31u, 0x44u},
                                        {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {16u, 0x20u}});
     Ptr<Object_08BA8FB0> destination = first;
-    const s32 count = signed_of(vector->f4 - last) >> 3;
+    const s32 count = signed_of(vector->end - last) >> 3;
     put(game, frame.at(0x10u), last);
     if (count > 0) {
         Ptr<Object_08BA9710_2> source = last;
@@ -61,9 +61,9 @@ GT_FUNCTION(0x08BA9710u, erase_shared_pointer_range, Void, (Game &game, Ptr<Obje
             destination->f4 = block;
         }
     }
-    release_erased_shared_pointers(game, destination, vector->f4, frame.at(0u));
+    release_erased_shared_pointers(game, destination, vector->end, frame.at(0u));
     const u32 removed = (word(game, frame.at(0x10u)) - first) & ~7u;
-    vector->f4 = vector->f4 - removed;
+    vector->end = vector->end - removed;
 }
 
 // Allocates a 0x14-byte object (0x08B62344), sets its vtable to 0x08CC3D88, copies the words at +0x10, +4, +8 and +0xC
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08BA9710u, erase_shared_pointer_range, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08BB9A54u, Class_08CC3D88_clone, Word, (Game &game, Ptr<Object_08BB9A54> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BB9A54> object = static_cast<u32>(operator_new(game, 0x14u));
-    object->f0 = pointer_cast<Object_08BB9B04_table>(methods_08CC3D88);
+    object->method_table = pointer_cast<Object_08BB9B04_table>(methods_08CC3D88);
     const u32 field_10 = source->f10;
     const u32 field_4 = source->f4;
     const u32 field_8 = source->f8;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08BB9A54u, Class_08CC3D88_clone, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08BC3D94u, Class_08CC4940_replace_held_five_words, Word, (Game &game, u32, Ptr<Object_08BC3D94_1> slot, Ptr<Object_08BC3D94_2> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBDDBC> object = static_cast<u32>(operator_new(game, 0x18u));
-    object->f0 = pointer_cast<Object_08BC3D94_vtable>(methods_08CC4970);
+    object->method_table = pointer_cast<Object_08BC3D94_vtable>(methods_08CC4970);
     const u32 first_word = source->f0;
     const u32 second_word = source->f4;
     const u32 fifth_word = source->f10;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08BC3D94u, Class_08CC4940_replace_held_five_words, Word, (Game &ga
     if (old == 0u) {
         return object;
     }
-    const Ptr<Object_08BC3D94_vtable> vtable = old->f0;
+    const Ptr<Object_08BC3D94_vtable> vtable = old->method_table;
     const u32 destroy = vtable->f4;
     frame.close();
     low_word_before(game, vtable);
@@ -127,20 +127,20 @@ GT_FUNCTION(0x08BC728Cu, replace_named_entry_block, Void, (Game &game, Ptr<Objec
     const Ptr<Object_08BC1FE8_owner> owner = pair->f0;
     const Ptr<Object_08BBEA18> head = owner + 0x98u;
     Ptr<Object_08BBEA18> node = head;
-    const Ptr<Object_08BBEA18> first = head->f0;
+    const Ptr<Object_08BBEA18> first = head->next;
     if (first != head) {
         const Ptr<Object_08838DA8_1> name = key->f0;
         node = first;
         for (;;) {
-            const u32 node_length = word(game, node->f8 - 0xCu);
+            const u32 node_length = word(game, node->name - 0xCu);
             put(game, frame.at(0u), node_length);
             const u32 key_length = word(game, name - 0xCu);
             put(game, frame.at(4u), key_length);
             const u32 shorter_slot = key_length < node_length ? 4u : 0u;
-            const Ptr<Object_08838DA8_1> node_name = node->f8;
+            const Ptr<Object_08838DA8_1> node_name = node->name;
             const u32 compared = gt_libc_memcmp(game, node_name, name, word(game, frame.at(shorter_slot)));
             if (compared == 0u && node_length == key_length) break;
-            node = node->f0;
+            node = node->next;
             if (node == head) break;
         }
     }
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08BC728Cu, replace_named_entry_block, Void, (Game &game, Ptr<Objec
         release_block(game, counted);
         node->fC = word(game, frame.at(8u));
         const u32 made_block = word(game, frame.at(0xCu));
-        const Ptr<Object_08BC728C_slot> slot = address_of(node->f10);
+        const Ptr<Object_08BC728C_slot> slot = address_of(node->slot);
         if (made_block != 0u) count_up(game, made_block + 8u);
         const u32 old = slot->f0;
         if (old != 0u && count_down(game, old + 8u)) call_virtual(game, old, 0xCu, {old, 1u});

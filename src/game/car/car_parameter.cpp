@@ -168,12 +168,12 @@ GT_FUNCTION(0x088A5A0Cu, CarParameter_end_info, Word, (Game &game, u32 handle)) 
 // deepCopy(handle, other): copy_from_3 on the two data pointers.
 GT_FUNCTION(0x088A6C18u, CarParameter_deep_copy, Void, (Game &game, Ptr<Object_0881AFA0_1> handle, Ptr<Object_0881AFA0_1> other)) {
     GT_FRAME(0x10u);
-    copy_from_3(game, handle->f0[0u].f0, other->f0[0u].f0);
+    copy_from_3(game, handle->car_parameter[0u].f0, other->car_parameter[0u].f0);
 }
 
 // setChangeableParams(a, b): copy_record_returning_word(*a, *b) (tail call).
 GT_FUNCTION(0x088A6C48u, CarParameter_set_changeable_params, Word, (Game &game, Ptr<Object_0881AFA0_1> first, Ptr<Object_0881AFA0_1> second)) {
-    return copy_record_returning_word(game, first->f0[0u].f0, second->f0[0u].f0);
+    return copy_record_returning_word(game, first->car_parameter[0u].f0, second->car_parameter[0u].f0);
 }
 
 // set_changeable_params with another target: copy_game_information(*a, *b) (tail call).

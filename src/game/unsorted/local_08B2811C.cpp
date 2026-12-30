@@ -37,12 +37,12 @@ GT_FUNCTION(0x08B2811Cu, compress_lz77_step, Word, (Game &game, Ptr<Object_08B27
     GT_FRAME(0x20u);
     const u32 first = *input;
     if (signed_of(available) < 3) return emit_literal(game, compressor, input, first);
-    const Ptr<Object_08B27F4C_1> heads = compressor->f14;
-    u32 budget = compressor->f30;
-    s32 node = s16(heads->f0[first]);
+    const Ptr<Object_08B27F4C_1> heads = compressor->match_table;
+    u32 budget = compressor->budget;
+    s32 node = s16(heads->head_table[first]);
     if (node < 0) return emit_literal(game, compressor, input, first);
     const s32 limit = signed_of(available) < 0x102 ? signed_of(available) : 0x102;
-    const u32 position = compressor->f1C;
+    const u32 position = compressor->window_position;
     s32 best = 0;
     u32 best_node = 0xFFFFFFFFu;
     do {
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B2811Cu, compress_lz77_step, Word, (Game &game, Ptr<Object_08B27
         s32 remaining = length - 1;
         u32 index = (static_cast<u32>(node) + 1u) & 0x7FFFu;
         if (remaining != 0) {
-            const Ptr<u8> ring = compressor->f10;
+            const Ptr<u8> ring = compressor->window_ring;
             u32 cursor = input + 1u;
             if (*Ptr<u8>{cursor} == ring[index]) {
                 const u32 end = cursor + static_cast<u32>(remaining);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B2811Cu, compress_lz77_step, Word, (Game &game, Ptr<Object_08B27
             if (matched >= 0x102) break;
         }
         if (signed_of(budget) < 0) break;
-        node = s16(compressor->f18[node].f0);
+        node = s16(compressor->node_table[node].index);
     } while (node >= 0);
 
     if (best < 3) return emit_literal(game, compressor, input, first);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B2811Cu, compress_lz77_step, Word, (Game &game, Ptr<Object_08B27
     }
 
     // Binary search of the distance in the table of range starts, then the distance symbol and its extra bits.
-    const u32 distance = ((u32(compressor->f1C) - best_node) & 0x7FFFu) + 1u;
+    const u32 distance = ((u32(compressor->window_position) - best_node) & 0x7FFFu) + 1u;
     s32 low = 0;
     s32 high = 0x1E;
     s32 middle;

@@ -13,22 +13,22 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08BC9ED8u, func_08BC9ED8, Word, (Game &game, Ptr<Object_08BBD564> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BC9EE8u, func_08BC9EE8, Void, (Game &game, Ptr<Object_08BBD564> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BC9EF8u, func_08BC9EF8, Word, (Game &game, Ptr<Object_08BBD51C> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BC9F08u, func_08BC9F08, Void, (Game &game, Ptr<Object_08BBD51C> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     operator_delete(game, self);
 }
 
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08BCAB18u, Class_08CC4F20_make_handle_from_handle, Word, (Game &ga
 GT_FUNCTION(0x08BCAC78u, Class_08CC4ED8_construct_from_handle, Word, (Game &game, Ptr<Object_08BC4DDC> out, u32, u32 handle)) {
     GT_FRAME(0x10u);
     const u32 found = func_08BCAB78(game, handle);
-    out->f0 = 0u;
+    out->answer = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
     if (found != 0u) construct_with_static_record(game, out, found, 0u);

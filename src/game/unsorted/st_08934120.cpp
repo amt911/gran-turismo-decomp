@@ -87,12 +87,12 @@ GT_FUNCTION(0x08935098u, load_setup_from_table_key, Word, (Game &game, Ptr<Objec
     const u32 wa4 = word(game, frame.at(0xA4u));
     put(game, self + 0x90u, wa0);
     put(game, self + 0x94u, wa4);
-    self->f0[0u].f0 = word(game, frame.at(0xF0u));
+    self->primary_record[0u].f0 = word(game, frame.at(0xF0u));
     put(game, self + 4u, word(game, frame.at(0xF4u)));
-    self->f0[0u].f8[6u] = w28;
-    self->f0[0u].f8[4u] = word(game, frame.at(0x110u));
-    self->f0[0u].f8[5u] = word(game, frame.at(0x114u));
-    self->f0[0u].f8[7u] = w2c;
+    self->primary_record[0u].f8[6u] = w28;
+    self->primary_record[0u].f8[4u] = word(game, frame.at(0x110u));
+    self->primary_record[0u].f8[5u] = word(game, frame.at(0x114u));
+    self->primary_record[0u].f8[7u] = w2c;
     put(game, self + 0x28u, w48);
     put(game, self + 0x2Cu, w4c);
     put(game, self + 0x30u, w78);
@@ -119,8 +119,8 @@ GT_FUNCTION(0x08935098u, load_setup_from_table_key, Word, (Game &game, Ptr<Objec
     put(game, self + 0x84u, word(game, frame.at(0x104u)));
     put(game, self + 0x88u, word(game, frame.at(0x108u)));
     put(game, self + 0x8Cu, word(game, frame.at(0x10Cu)));
-    self->f0[0u].f8[0u] = 0xFFFFFFFFu;
-    self->f0[0u].f8[1u] = 0xFFFFFFFFu;
+    self->primary_record[0u].f8[0u] = 0xFFFFFFFFu;
+    self->primary_record[0u].f8[1u] = 0xFFFFFFFFu;
     put(game, self + 0x98u, word(game, frame.at(0xA8u)));
     put(game, self + 0x9Cu, word(game, frame.at(0xACu)));
     put(game, self + 0xE8u, 0xFFFFFFFFu);

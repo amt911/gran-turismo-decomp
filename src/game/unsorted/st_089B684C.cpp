@@ -33,7 +33,7 @@ using namespace structured;
 // and passes them to the object's virtual +0xCC.
 GT_FUNCTION(0x089B6E88u, call_handler_with_value_and_index, Void, (Game &game, Ptr<Object_0896F9DC> self, u32 value)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_089B6E88_object> present = self->f134;
+    const Ptr<Object_089B6E88_object> present = self->presenter;
     if (present == 0u) return;
     GT_LOCAL(u32, integer, 0u);
     GT_LOCAL(u32, source, 4u);
@@ -54,7 +54,7 @@ GT_FUNCTION(0x089B6E88u, call_handler_with_value_and_index, Void, (Game &game, P
     gt_core_holder_reset(game, &number, integer);
     gt_core_holder_destroy(game, &integer);
 
-    const Ptr<Object_089B6E88_object> object = self->f134;
+    const Ptr<Object_089B6E88_object> object = self->presenter;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089B6E88_table> table = object->f0;
     const u32 method = table->fCC;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x089DEBD4u, set_vertices_from_list, Void, (Game &game, Ptr<Object_0
     const u32 holder_slot = frame.at(0x30u);
     put(game, holder_slot, holder);
     const u32 toggled = self->f140 ^ 0x80u;
-    Ptr<Object_089DCE68_object> list = holder->f0;
+    Ptr<Object_089DCE68_object> list = holder->list;
     const u32 side = bit_field(toggled, 7u, 1u);
     if (list == 0u) gt_core_null_object_check(game);
     const u32 count = call_virtual(game, list, 0x7Cu, {list}).v0;
@@ -111,9 +111,9 @@ GT_FUNCTION(0x089DEBD4u, set_vertices_from_list, Void, (Game &game, Ptr<Object_0
         moved_end = self->fEC[side].f0[1u];
         self->fEC[side].f0[1u] = spare_end;
         const u32 spare_capacity = moved_capacity;
-        const u32 old_capacity = self->fEC[side].f8[0u];
+        const u32 old_capacity = self->fEC[side].capacity[0u];
         moved_capacity = old_capacity;
-        self->fEC[side].f8[0u] = spare_capacity;
+        self->fEC[side].capacity[0u] = spare_capacity;
         func_08BF0BF0(game, moved_begin, moved_end);
         const u32 storage = moved_begin;
         if (storage != 0u) gt_libc_free(game, storage);
@@ -179,20 +179,20 @@ GT_FUNCTION(0x089DEBD4u, set_vertices_from_list, Void, (Game &game, Ptr<Object_0
 // otherwise a default record (built on the frame by 0x089D76A8) is appended to the vector and then destroyed.
 GT_FUNCTION(0x08A06780u, mColorInterpolator_insert_color_record, Word, (Game &game, Ptr<mColorInterpolator> owner, s32 index)) {
     GT_FRAME(0x80u);
-    const Ptr<Object_08BE6244> vector = address_of(owner->fA8);
+    const Ptr<Object_08BE6244> vector = address_of(owner->elements);
     if (index >= 0) {
         const s32 count = signed_of(call_virtual(game, owner, 0x1C8u, {owner, static_cast<u32>(index)}).v0);
         if (index < count) {
             const u32 offset = static_cast<u32>(index) * 96u;
-            const Ptr<Object_08BE7730> at = owner->fA8.f0 + offset;
+            const Ptr<Object_08BE7730> at = owner->elements.begin + offset;
             return insert_96_byte_element(game, vector, at, at);
         }
     }
     GT_LOCAL(u32[8], record, 0u);
     const u32 table = pointer_cast<Object_089DEBD4_table>(methods_08CCFF88);
     Class_08CCF440_construct_2(game, pointer_cast<Object_089D76A8>(&record[0]));
-    Ptr<Object_08C10EE8_2> end = pointer_cast<Object_08C10EE8_2>(vector->f4);
-    const Ptr<Object_08C10EE8_2> capacity = vector->f8;
+    Ptr<Object_08C10EE8_2> end = pointer_cast<Object_08C10EE8_2>(vector->end);
+    const Ptr<Object_08C10EE8_2> capacity = vector->capacity;
     put_float(game, frame.at(0x40u), 1.0f);
     put(game, frame.at(0x50u), 0xFFFFFFFFu);
     record[0] = table;
@@ -229,9 +229,9 @@ GT_FUNCTION(0x08A06780u, mColorInterpolator_insert_color_record, Word, (Game &ga
             copy_vec4_over_default_2(game, end + 0x40u, frame.at(0x40u));
             const u32 last_handle = word(game, frame.at(0x50u));
             end->f0[0u].f50 = last_handle;
-            end = pointer_cast<Object_08C10EE8_2>(vector->f4);
+            end = pointer_cast<Object_08C10EE8_2>(vector->end);
         }
-        vector->f4 = end + 0x60u;
+        vector->end = end + 0x60u;
     }
     record[0] = table;
     return func_089D6684(game, &record[0]);

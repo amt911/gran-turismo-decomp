@@ -91,7 +91,7 @@ GT_FUNCTION(0x08830A78u, MOrganizer_getCurrentGameWorld, Word, (Game &game, u32 
     const Ptr<Object_08830A78_record> record = func_08B0980C(game, root);
     const u32 size = func_08B089D4(game);
     const Ptr<Object_0880D054_2> buffer = allocate_with_retry(game, size);
-    gt_libc_memset(game, address_of(buffer->f0[0u]), 0u, size);
+    gt_libc_memset(game, address_of(buffer->buffer[0u]), 0u, size);
     const Ptr<u8> data = record->f0;
     if (data != 0u) {
         gt_libc_memcpy(game, buffer, data, size);
@@ -186,8 +186,8 @@ GT_FUNCTION(0x088344F4u, MOrganizer_isGettingPilotInVehicle, Void, (Game &game, 
 GT_FUNCTION(0x08835300u, mRaceFadeActor_release_references_and_clear, Word, (Game &game, Ptr<mRaceFadeActor> object)) {
     GT_FRAME(0x10u);
     mActor_release_references(game, pointer_cast<Object_08A105B8>(object));
-    const u32 flag = object->f60 & 0x200u;
-    if (flag != 0u) object->f78 = 0u;
+    const u32 flag = object->flags & 0x200u;
+    if (flag != 0u) object->target = 0u;
     return flag;
 }
 
@@ -215,15 +215,15 @@ GT_FUNCTION(0x0883976Cu, MRaceSpec_getAllowedCarList, Word, (Game &game, u32 des
             if (list == 0u) gt_core_null_object_check(game);
             const Ptr<Object_08B8A03C> elements = address_of(list->f14);
             adhoc_new_long_object(game, &item_holder, 0u, low, high);
-            Ptr<Object_08B859C4_1> end = elements->f4;
-            if (end == elements->f8) {
+            Ptr<Object_08B859C4_1> end = elements->end;
+            if (end == elements->capacity) {
                 insert_into_holder_vector(game, elements, end, &item_holder);
             } else {
                 if (end != 0u) {
                     Holder_copy_3(game, end, &item_holder);
-                    end = elements->f4;
+                    end = elements->end;
                 }
-                elements->f4 = end + 4u;
+                elements->end = end + 4u;
             }
             gt_core_holder_destroy(game, &item_holder);
         }

@@ -18,16 +18,16 @@ using namespace structured;
 // Leaves 2 in v0.
 GT_FUNCTION(0x0893AE44u, clear_value_unless_state_two, Void, (Game &game, Ptr<Car> car)) {
     const Ptr<CarState> object = car->state;
-    if (object->f748 != 2) object->f740 = 0.0f;
+    if (object->stored_mode != 2) object->stored_level = 0.0f;
 }
 
 // this: counts down the byte at +0x74A of the object at word(this+8) when it is set, clearing the word at +0x744 when it reaches 0.
 GT_FUNCTION(0x0893AEF8u, count_down_and_clear, Void, (Game &game, Ptr<Car> self)) {
     const Ptr<CarState> object = self->state;
-    const u32 count = object->f74A;
+    const u32 count = object->countdown;
     const u32 next = (count - 1u) & 0xFFu;
     if (count != 0u) {
-        object->f74A = next;
+        object->countdown = next;
         if (next == 0u) object->f744 = 0.0f;
     }
 }
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08940290u, apply_request_modes, Void, (Game &game, Ptr<Car> self, 
     GT_FRAME(0x10u);
     const Ptr<CarState> owner = self->state;
     owner->f8 = source->f8;
-    const s32 index = source->fA;
+    const s32 index = source->index;
     const u32 answer = get_mode_code(game, self->world);
     if (answer != 0u) {
         owner->f9 = 0u;
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08940290u, apply_request_modes, Void, (Game &game, Ptr<Car> self, 
     } else {
         owner->f9 = static_cast<u32>(index) & 0xFFu;
     }
-    const s32 mode = source->f5;
+    const s32 mode = source->mode;
     if (mode == 1 || mode == 3) {
         owner->f6 = static_cast<u32>(mode);
     } else {
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08940290u, apply_request_modes, Void, (Game &game, Ptr<Car> self, 
 // into word(self+8)+0xB and returns it.
 GT_FUNCTION(0x0894052Cu, apply_mode_from_record, Void, (Game &game, Ptr<Car> self, Ptr<Object_08940218_1> record)) {
     GT_FRAME(0x10u);
-    const s32 kind = record->f4;
+    const s32 kind = record->kind;
     u32 mode = 1u;
     if (kind == 2) {
         mode = 2u;
@@ -100,13 +100,13 @@ GT_FUNCTION(0x08941978u, set_values_from_record_byte, Void, (Game &game, Ptr<Obj
     const u32 flag = limited & 0xFFu;
     const u32 count = record->f3;
     const float first = static_cast<float>(static_cast<s32>(count)) * 0.25f;
-    object->f3C[1u] = first;
+    object->accel_divisor[1u] = first;
     const float scaled = first * factor;
     const float second = static_cast<float>(static_cast<s32>(record->f3)) * 0.25f * float_of(0x411CCCCDu);
-    object->f44 = second;
+    object->maximum = second;
     if (flag != 0u) {
-        object->f44 = factor * second;
-        object->f3C[1u] = scaled;
+        object->maximum = factor * second;
+        object->accel_divisor[1u] = scaled;
     }
 }
 

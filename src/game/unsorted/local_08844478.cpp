@@ -170,10 +170,10 @@ u32 manage_singleton(Game &game, u32 destroy_word, u32 slot, u32 size, u32 const
 GT_FUNCTION(0x08844478u, mRaceBuildParameter_construct_2, Void, (Game &game, Ptr<mRaceBuildParameter> self, Ptr<Object_08844478_1> argument_value)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBD898;
+    self->method_table = methods_08CBD898;
     const Ptr<Object_088D43A8> member = static_cast<u32>(operator_new(game, 0x88u));
     reset_and_copy_record_block(game, member, argument_value);
-    self->f14.f0 = member;
+    self->member.f0 = member;
     {
         const Ptr<u32> object = &g_08D75198;
         const u32 guard_byte = sext(u8_at(game, &g_08D75190), 8u);
@@ -185,16 +185,16 @@ GT_FUNCTION(0x08844478u, mRaceBuildParameter_construct_2, Void, (Game &game, Ptr
             }
         }
     }
-    self->f14.f4 = &g_08D75198;
+    self->member.f4 = &g_08D75198;
 }
 
 GT_FUNCTION(0x08846374u, mGameCondition_construct_2, Void, (Game &game, Ptr<mGameCondition> self, Ptr<Object_08846374_1> argument_value)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBD678;
+    self->method_table = methods_08CBD678;
     const Ptr<Object_08894574> member = static_cast<u32>(operator_new(game, 0x8u));
     copy_condition_handle(game, member, argument_value);
-    self->f14.f0 = member;
+    self->member.f0 = member;
     {
         const Ptr<u32> object = &g_08D751B8;
         const u32 guard_byte = sext(u8_at(game, &g_08D751B0), 8u);
@@ -206,37 +206,37 @@ GT_FUNCTION(0x08846374u, mGameCondition_construct_2, Void, (Game &game, Ptr<mGam
             }
         }
     }
-    self->f14.f4 = &g_08D751B8;
+    self->member.f4 = &g_08D751B8;
 }
 
 GT_FUNCTION(0x08848D00u, mRaceParameter_construct_2, Void, (Game &game, Ptr<mRaceParameter> self, u32 argument_value)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBD568;
+    self->method_table = methods_08CBD568;
     const Ptr<Object_08861CB0_1> member = static_cast<u32>(operator_new(game, 0x8u));
     copy_race_parameter_block(game, member, argument_value);
-    self->f14.f0 = member;
+    self->handle.f0 = member;
     {
         const Ptr<Object_08B8DDF4> object = pointer_cast<Object_08B8DDF4>(&g_08D751C8);
         const u32 guard_byte = sext(u8_at(game, &g_08D751C0), 8u);
         if (guard_byte == 0u) {
             const u32 answer = static_cast<u32>(cxa_guard_acquire(game, &g_08D751C0));
             if (answer != 0u) {
-                object->f0 = methods_08CBED98;
+                object->method_table = methods_08CBED98;
                 cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D751C0));
             }
         }
     }
-    self->f14.f4 = pointer_cast<Object_08B8DDF4>(&g_08D751C8);
+    self->handle.f4 = pointer_cast<Object_08B8DDF4>(&g_08D751C8);
 }
 
 GT_FUNCTION(0x0884F5BCu, mCarDriverParameter_construct_2, Void, (Game &game, Ptr<mCarDriverParameter> self, Ptr<Object_0884F2C4_1> argument_value)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBD018;
+    self->method_table = methods_08CBD018;
     const Ptr<Object_08866510_4> member = static_cast<u32>(operator_new(game, 0x30u));
     copy_mcar_driver_parameter(game, member, argument_value);
-    self->f14.f0 = member;
+    self->handle.f0 = member;
     {
         const Ptr<u32> object = &g_08D751D8;
         const u32 guard_byte = sext(u8_at(game, &g_08D751D0), 8u);
@@ -248,7 +248,7 @@ GT_FUNCTION(0x0884F5BCu, mCarDriverParameter_construct_2, Void, (Game &game, Ptr
             }
         }
     }
-    self->f14.f4 = &g_08D751D8;
+    self->handle.f4 = &g_08D751D8;
 }
 
 // Sets self's vtable to 0x08CBD238, makes an 8-byte object of 0x08B62344 with 0x088A79AC (arg byte) and stores it at self+0x14.
@@ -259,20 +259,20 @@ GT_FUNCTION(0x08857BECu, mCarParameter_construct_2, Void, (Game &game, Ptr<Objec
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->f0[0u].f0 = methods_08CBD238;
+        self->interface_objects[0u].begin = methods_08CBD238;
         const Ptr<Object_0881AFA0_1> part = static_cast<u32>(operator_new(game, 8u));
         create_car_parameter(game, part, arg);
-        self->f0[1u].f0 = pointer_cast<u32>(part);
+        self->interface_objects[1u].begin = pointer_cast<u32>(part);
         const Ptr<u8> guard = pointer_cast<u8>(&g_08D751E0);
         const Ptr<Object_08B859C4_1> object = pointer_cast<Object_08B859C4_1>(&g_08D751E8);
         if (sext(*guard, 8u) == 0u) {
             const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard)));
             if (acquired != 0u) {
-                object->f0 = methods_08CBF2D8;
+                object->method_table = methods_08CBF2D8;
                 cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
             }
         }
-        self->f0[1u].f4 = object;
+        self->interface_objects[1u].end = object;
     }
 }
 
@@ -463,10 +463,10 @@ GT_FUNCTION(0x08A0E4ACu, mBox_load_pad_left, Word, (Game &game, Ptr<mVBox> self,
 GT_FUNCTION(0x08A2DC28u, mPDINetworkUserId_construct_2, Void, (Game &game, Ptr<mPDINetworkUserId> self, Ptr<Object_088D45D8_1> argument_value)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBE6A0;
+    self->method_table = methods_08CBE6A0;
     const Ptr<Object_088D4768_1> member = static_cast<u32>(operator_new(game, 0x28u));
     reset_and_copy_ten_words_2(game, member, argument_value);
-    self->f14.f0 = member;
+    self->member.f0 = member;
     {
         const Ptr<u32> object = table_08D77150;
         const u32 guard_byte = sext(g_08D77148->f0, 8u);
@@ -478,7 +478,7 @@ GT_FUNCTION(0x08A2DC28u, mPDINetworkUserId_construct_2, Void, (Game &game, Ptr<m
             }
         }
     }
-    self->f14.f4 = table_08D77150;
+    self->member.f4 = table_08D77150;
 }
 
 // `std::string(begin, end)` for a narrow range with allocator 0x08B8543C and the terminator byte at 0x08CB7430 (same shape as

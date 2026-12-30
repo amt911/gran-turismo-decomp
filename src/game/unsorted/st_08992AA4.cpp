@@ -44,7 +44,7 @@ GT_FUNCTION(0x089A50A0u, get_or_create_value_object, Void, (Game &game, Ptr<u32>
         }
     }
     put(game, frame.at(0x20u), 0u);  // the saved state, stored on both paths
-    if ((owner->f138 & 2u) != 0u) put(game, frame.at(0x20u), func_08B3544C(game));
+    if ((owner->flags & 2u) != 0u) put(game, frame.at(0x20u), func_08B3544C(game));
     String_from_text(game, frame.at(4u), text_08CA4EF8, frame.at(1u));
     const Ptr<Object_08838DA8_1> chars = *text;
     const Ptr<Object_08838DA8_1> other_chars = word(game, frame.at(4u));
@@ -71,10 +71,10 @@ GT_FUNCTION(0x089A50A0u, get_or_create_value_object, Void, (Game &game, Ptr<u32>
     gt_core_holder_destroy(game, temporary);
     Ptr<Object_0881B068> object = *out;
     if (object == 0u) gt_core_null_object_check(game);
-    object->f0[0u].f10 = first_flag;
+    object->interface_objects[0u].f10 = first_flag;
     object = *out;
     if (object == 0u) gt_core_null_object_check(game);
-    object->f0[0u].f11 = second_flag;
+    object->interface_objects[0u].f11 = second_flag;
     object = *out;
     if (object == 0u) gt_core_null_object_check(game);
     if (call_virtual(game, object, 0x18u, {object, text}).v0 == 0u) {
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089A50A0u, get_or_create_value_object, Void, (Game &game, Ptr<u32>
         gt_core_holder_destroy(game, &fallback);
         use_cache = 0u;
     }
-    if ((owner->f138 & 2u) != 0u) func_08B3544C(game);
+    if ((owner->flags & 2u) != 0u) func_08B3544C(game);
     if (use_cache != 0u) insert_weak_ref_if_expired(game, owner, text, out);
 }
 

@@ -71,15 +71,15 @@ GT_FUNCTION(0x0892B240u, classify_value_range, Word, (Game &, u32 value)) {
 // kind's flag is clear, calls 0x08B21A4C(object, record) and points object +0x6C at record + 0x40.
 GT_FUNCTION(0x0892BB9Cu, Class_08CC6740_flush_record_pending_item, Void, (Game &game, Ptr<Object_0892B974> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0892BB9C_record> record = object->f260.f0;
+    const Ptr<Object_0892BB9C_record> record = object->member.f0;
     const s32 kind = signed_of(record->f98);
     if (kind < 0) return;
     if (u8_at(game, data_08CF2948 + static_cast<u32>(kind)) == 0u) {
         record->f5E = 0u;
-        put16(game, object->f260.f0 + 0x60u, 0u);
+        put16(game, object->member.f0 + 0x60u, 0u);
     }
     flush_pending_item(game, pointer_cast<Object_08B21A4C>(object));
-    object->f40.f2C = object->f260.f0 + 0x40u;
+    object->queue.f2C = object->member.f0 + 0x40u;
 }
 
 // Destructor step of the object: sets its class table, hands the value at +0x260 to the owner at +0x264 (first virtual) and
@@ -87,12 +87,12 @@ GT_FUNCTION(0x0892BB9Cu, Class_08CC6740_flush_record_pending_item, Void, (Game &
 GT_FUNCTION(0x0892BC60u, Class_08CC6740_destroy, Word, (Game &game, Ptr<Object_0892B974> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CC6740;
-        const Ptr<u32> owner = object->f260.f4;
+        object->method_table = methods_08CC6740;
+        const Ptr<u32> owner = object->member.f4;
         if (owner != 0u) {
-            call_virtual(game, owner, 0u, {owner, object->f260.f0});
-            object->f260.f4 = 0u;
-            object->f260.f0 = 0u;
+            call_virtual(game, owner, 0u, {owner, object->member.f0});
+            object->member.f4 = 0u;
+            object->member.f0 = 0u;
         }
     }
     return func_08B22550(game, pointer_cast<Object_08B21A98>(object));
@@ -110,32 +110,32 @@ GT_FUNCTION(0x0892C9E4u, func_0892C9E4, Word, (Game &game)) {
 
 // Constructs the object: class table 0x08CC6798, +8 and +0xC set to -1, +0x10 and +0x14 cleared.
 GT_FUNCTION(0x0892F7F8u, Class_08CC6798_construct, Word, (Game &game, Ptr<Object_0892C4B8_1> object)) {
-    object->f0 = pointer_cast<Object_088A5748_table>(methods_08CC6798);
-    object->f8 = 0xFFFFFFFFu;
+    object->method_table = pointer_cast<Object_088A5748_table>(methods_08CC6798);
+    object->key_first = 0xFFFFFFFFu;
     object->fC = 0xFFFFFFFFu;
     object->f14 = 0u;
-    object->f10 = 0u;
+    object->target = 0u;
     return methods_08CC6798;
 }
 
 // Constructs the object: class table 0x08CC6798, +8 and +0xC set to -1, +0x10 and +0x14 cleared.
 GT_FUNCTION(0x0892F820u, Class_08CC6798_construct_2, Void, (Game &game, Ptr<Object_0892C4B8_1> object)) {
-    object->f0 = pointer_cast<Object_088A5748_table>(methods_08CC6798);
-    object->f8 = 0xFFFFFFFFu;
+    object->method_table = pointer_cast<Object_088A5748_table>(methods_08CC6798);
+    object->key_first = 0xFFFFFFFFu;
     object->fC = 0xFFFFFFFFu;
     object->f14 = 0u;
-    object->f10 = 0u;
+    object->target = 0u;
 }
 
 // True when the object's pair at +8 / +0xC equals the 64-bit key in pair / key_high.
 GT_FUNCTION(0x0892F848u, is_key_equal, Word, (Game &game, Ptr<Object_0892C4B8_1> object, u32, u32 pair, u32 key_high)) {
-    const bool equal = object->f8 == pair && object->fC == key_high;
+    const bool equal = object->key_first == pair && object->fC == key_high;
     return equal ? 1u : 0u;
 }
 
 // The first word of what the object's pointer at +0x10 refers to, widened to 64 bits.
 GT_FUNCTION(0x0892F868u, func_0892F868, Word, (Game &game, Ptr<Object_0892C4B8_1> self)) {
-    const Ptr<Object_0892F868_target> target = self->f10;
+    const Ptr<Object_0892F868_target> target = self->target;
     return target->f0[0u].f0;
 }
 

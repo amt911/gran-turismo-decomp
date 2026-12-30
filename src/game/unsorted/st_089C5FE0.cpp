@@ -70,7 +70,7 @@ GT_FUNCTION(0x089C7CD4u, define_and_register_class, Void, (Game &game, Ptr<mMana
         const u32 owner = word_slot;
         if (owner == 0u) gt_core_null_object_check(game);
         call_virtual(game, owner, 0x108u, {owner, line});
-        const Ptr<Object_08808D54> entry = object->f40;
+        const Ptr<Object_08808D54> entry = object->class_list;
         if (entry == 0u) gt_core_null_object_check(game);
         value = argument_ptr->f0;
         if (value == 0u) gt_core_null_object_check(game);
@@ -130,25 +130,25 @@ GT_FUNCTION(0x089C970Cu, find_entry_for_language, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x089CBA20u, mMBox_construct_2, Word, (Game &game, Ptr<Object_08966DA4> self)) {
     GT_FRAME(0x10u);
     mBox_construct_2(game, pointer_cast<mBox>(self));
-    self->f0 = methods_08CC9FD8;
-    self->f38 = methods_08CCA230;
-    self->f120 = 2u;
-    self->f124 = 0.0f;
-    self->f128 = 0.0f;
-    self->f12C.f0 = 0u;
-    self->f12C.f8 = 0u;
-    self->f12C.f4 = 0u;
-    self->f138.f8 = 0u;
-    self->f138.f4 = 0u;
-    self->f138.f0 = 0u;
-    self->f144.f0 = 0u;
-    self->f144.f8 = 0u;
-    self->f144.f4 = 0u;
-    self->f150.f8 = 0u;
-    self->f150.f4 = 0u;
-    self->f150.f0 = 0u;
-    self->f160 = 0u;
-    self->f15C = 0u;
+    self->method_table = methods_08CC9FD8;
+    self->second_method_table = methods_08CCA230;
+    self->items_per_row = 2u;
+    self->column_gap = 0.0f;
+    self->row_gap = 0.0f;
+    self->column_widths.begin = 0u;
+    self->column_widths.f8 = 0u;
+    self->column_widths.end = 0u;
+    self->row_heights.f8 = 0u;
+    self->row_heights.end = 0u;
+    self->row_heights.begin = 0u;
+    self->column_flags.begin = 0u;
+    self->column_flags.f8 = 0u;
+    self->column_flags.end = 0u;
+    self->row_flags.f8 = 0u;
+    self->row_flags.end = 0u;
+    self->row_flags.begin = 0u;
+    self->row_count = 0u;
+    self->column_count = 0u;
     return 2u;
 }
 
@@ -171,7 +171,7 @@ GT_FUNCTION(0x089CC068u, count_locked_string_characters, Word, (Game &game, Ptr<
 // header is the empty block 0x08D74FD0, with the count call and free as in 0x089CC068), then calls 0x08A5BB5C(self).
 GT_FUNCTION(0x089CC4C0u, Class_08CCF240_destroy, Word, (Game &game, Ptr<Object_089CBF70> self)) {
     GT_FRAME(0x20u);
-    self->f0 = pointer_cast<Object_08989264_table>(methods_08CCF240);
+    self->method_table = pointer_cast<Object_08989264_table>(methods_08CCF240);
     const auto drop_string = [&](Ptr<u32> address, u32 pad) {
         const Ptr<Object_0897783C_object> data = *address;
         const u32 header = data - 0xCu;
@@ -181,7 +181,7 @@ GT_FUNCTION(0x089CC4C0u, Class_08CCF240_destroy, Word, (Game &game, Ptr<Object_0
     };
     drop_string(self + 0x14u, frame.at(0x2u));
     drop_string(self + 0x10u, frame.at(0x1u));
-    drop_string(address_of(self->fC), frame.at(0u));
+    drop_string(address_of(self->string), frame.at(0u));
     return func_08A5BB5C(game, pointer_cast<u32>(self));
 }
 
@@ -191,9 +191,9 @@ GT_FUNCTION(0x089CC760u, Class_08CCF240_construct_2, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x10u);
     Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
     const u32 empty = &g_08D74FDC;
-    self->f14 = empty;
-    self->f0 = pointer_cast<Object_08989264_table>(methods_08CCF240);
-    self->fC = empty;
+    self->text = empty;
+    self->method_table = pointer_cast<Object_08989264_table>(methods_08CCF240);
+    self->string = empty;
     self->f10 = empty;
     return methods_08CCF240;
 }
@@ -203,8 +203,8 @@ GT_FUNCTION(0x089CC760u, Class_08CCF240_construct_2, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x089CD6ACu, get_cross_axis_size, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
-    const u32 flag = self->fF0.f30;
-    const Ptr<Object_08808D54> object = self->fF0.f98;
+    const u32 flag = self->style.f30;
+    const Ptr<Object_08808D54> object = self->style.f98;
     if (object == 0u) gt_core_null_object_check(game);
     if (flag == 0u) {
         get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, &local_0);

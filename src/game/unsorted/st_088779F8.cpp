@@ -78,7 +78,7 @@ GT_FUNCTION(0x088779F8u, apply_float_list_command, Void, (Game &game, Ptr<Object
         const float value = double_to_float(game, low, static_cast<u32>(both >> 32));
         const Ptr<float> end = word(game, frame.at(0xCu));
         const u32 limit = word(game, frame.at(0x10u));
-        local_4.f0 = bits_of(value);
+        local_4.float_bits = bits_of(value);
         if (end == limit) {
             insert_word_into_growing_vector(game, frame.at(8u), pointer_cast<Object_08B9A5C4_1>(end), &local_4);
         } else if (end == 0u) {
@@ -303,10 +303,10 @@ GT_FUNCTION(0x0887A28Cu, add_item_from_text, Void, (Game &game, Ptr<Object_0887A
             part->f10 = with_bit_field(flags | 3u, 0u, 2u, 1u);
         }
         build_source_text_string(game, &local_4, self->f0, first);
-        set_member_source_from_text(game, block, local_4.f0);
+        set_member_source_from_text(game, block, local_4.text);
         apply_member_parts(game, pointer_cast<Object_0886ADEC>(block), 1u);
         func_0886B2E8(game, pointer_cast<Object_0886B2E8>(self->f0), block);
-        const u32 described = local_4.f0;
+        const u32 described = local_4.text;
         release_string_312(game.rt, game.ctx, described, frame.at(1u));
     }
     release_string_312(game.rt, game.ctx, word(game, reader), frame.at(0u));
@@ -323,9 +323,9 @@ GT_FUNCTION(0x0887A830u, set_named_item_source, Void, (Game &game, Ptr<Object_08
     if (s32_at(game, frame.at(0x10u)) > 0) {
         const Ptr<Object_0886DF90> found = find_by_name_and_qualifier(game, self, text_08CA0084, text_08CA0074);
         if (found != 0u) {
-            build_source_text_string(game, &local_4, self->f0, name);
-            set_source_or_remove_child(game, found, local_4.f0);
-            const u32 described = local_4.f0;
+            build_source_text_string(game, &local_4, self->owner, name);
+            set_source_or_remove_child(game, found, local_4.text);
+            const u32 described = local_4.text;
             release_string_312(game.rt, game.ctx, described, frame.at(1u));
         }
     }
@@ -337,14 +337,14 @@ GT_FUNCTION(0x0887A830u, set_named_item_source, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x0887AC44u, Class_08CBFDA8_destroy_and_free, Void, (Game &game, Ptr<Object_08869D28_1> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBFDA8;
-        const Ptr<u32> child = self->f8;
+        self->method_table = methods_08CBFDA8;
+        const Ptr<u32> child = self->child;
         if (child != 0u) {
-            call_virtual(game, child, 0u, {child, self->f4});
-            self->f8 = 0u;
-            self->f4 = 0u;
+            call_virtual(game, child, 0u, {child, self->entry_store});
+            self->child = 0u;
+            self->entry_store = 0u;
         }
-        self->f0 = methods_08CBFDE8;
+        self->method_table = methods_08CBFDE8;
     }
     operator_delete(game, self);
 }

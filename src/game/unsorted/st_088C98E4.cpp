@@ -102,18 +102,18 @@ GT_FUNCTION(0x088CB26Cu, refresh_mesh_if_dirty, Word, (Game &game, Ptr<Object_08
     const u32 mutex = self + 0x38u;
     {
         GT_FRAME(0x10u);
-        if (self->fC == 0u || self->f10 == 0u || self->f14 == 0u ||
-            self->f8 == 0u) {
+        if (self->world == 0u || self->tagged_float_table == 0u || self->target == 0u ||
+            self->is_dirty == 0u) {
             return 0u;
         }
         gt_libc_page_heap_heap_lock(game, mutex);
-        const Ptr<Object_088FD9AC> source = self->f10;
+        const Ptr<Object_088FD9AC> source = self->tagged_float_table;
         if (source != 0u) {
             if (signed_of(get_current_entry_first_word(game, source)) < 10) {
-                self->f28 = get_current_entry_first_word(game, self->f10);
+                self->count = get_current_entry_first_word(game, self->tagged_float_table);
                 apply_tagged_floats_to_tables(game, self);
                 fill_all_mesh_points(game, self);
-                self->f8 = 0u;
+                self->is_dirty = 0u;
             }
         }
     }
@@ -177,7 +177,7 @@ GT_FUNCTION(0x088CD9C8u, copy_source_values_to_record, Void, (Game &game, Ptr<Ob
 
 // The 64-bit field at +8 of the object at self+4, 0 without one.
 GT_FUNCTION(0x088CE3CCu, get_record_second_doubleword, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
-    const Ptr<Object_088CE240_object> object = self->f4;
+    const Ptr<Object_088CE240_object> object = self->record;
     if (object == 0u) {
         return pair(0u, 0u);
     }
@@ -186,7 +186,7 @@ GT_FUNCTION(0x088CE3CCu, get_record_second_doubleword, DoubleWord, (Game &game, 
 
 // The 64-bit field at +0x10 of the object at self+4, 0 without one.
 GT_FUNCTION(0x088CE50Cu, get_record_third_doubleword, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
-    const Ptr<Object_088CE240_object> object = self->f4;
+    const Ptr<Object_088CE240_object> object = self->record;
     if (object == 0u) {
         return pair(0u, 0u);
     }
@@ -195,7 +195,7 @@ GT_FUNCTION(0x088CE50Cu, get_record_third_doubleword, DoubleWord, (Game &game, P
 
 // The 64-bit field at +0x6C0 of the object at self+4.
 GT_FUNCTION(0x088CE810u, func_088CE810, DoubleWord, (Game &game, Ptr<Object_08867D0C_1> self)) {
-    const Ptr<Object_08865F04_2> object = self->f4;
+    const Ptr<Object_08865F04_2> object = self->owner;
     return pair(word(game, object + 0x6C0u), word(game, object + 0x6C4u));
 }
 

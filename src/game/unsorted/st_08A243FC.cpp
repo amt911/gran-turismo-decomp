@@ -134,12 +134,12 @@ GT_FUNCTION(0x08A27FB0u, MProductInformation_GetAvailableLanguages, Word, (Game 
         const Ptr<Object_08B8A03C> elements = address_of(head->f14);  // vector: end of the elements at +4, end of the storage at +8
         if (head == 0u) gt_core_null_object_check(game);
         adhoc_new_integer_object(game, address_of(item), word(game, values + i * 4u));
-        const Ptr<Object_08B859C4_1> end = elements->f4;
-        if (end == elements->f8) {
+        const Ptr<Object_08B859C4_1> end = elements->end;
+        if (end == elements->capacity) {
             insert_into_holder_vector(game, elements, end, &item);
         } else {
             if (end != 0u) Holder_copy_3(game, end, &item);
-            elements->f4 = elements->f4 + 4u;
+            elements->end = elements->end + 4u;
         }
         gt_core_holder_destroy(game, &item);
     }

@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A58794u, stRecord_copy_bytes, Word, (Game &game, Ptr<Object_08A5
     {
         GT_FRAME(0x20u);
         const auto size = [&] {
-            const Ptr<Object_08A56358_result> object = stream->f14;
+            const Ptr<Object_08A56358_result> object = stream->object_ref;
             if (object == 0u) gt_core_null_object_check(game);
             return call_virtual(game, object, 0x120u, {object}).v0;
         };
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A58794u, stRecord_copy_bytes, Word, (Game &game, Ptr<Object_08A5
         if (size() < end) length = size() - offset;
         data = stream->f1C;
         if (data == 0u) {
-            const Ptr<Object_08A54104_owner> buffer = stream->f18;
+            const Ptr<Object_08A54104_owner> buffer = stream->data_buffer;
             if (buffer == 0u) gt_core_null_object_check(game);
             data = buffer->fC;
         }
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A58928u, replace_attached_object, Void, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     const Ptr<Object_08A58910> object = owner->f38;
     if (object != 0u) {
-        const Ptr<Object_08A58928_table> table = object->f0;
+        const Ptr<Object_08A58928_table> table = object->method_table;
         low_word_before(game, table);
         call_address(game, table->f4, {object, value});
     }

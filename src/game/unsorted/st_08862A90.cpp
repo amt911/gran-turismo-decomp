@@ -92,11 +92,11 @@ GT_FUNCTION(0x08864AC8u, load_replay_data_range, Word, (Game &game, Ptr<Object_0
     u32 result = 0u;
     if (is_replay_data_valid(game, first) != 0u) {
         tear_down_state(game, object);
-        func_08891C54(game, address_of(object->f0->f3F80), last);
-        if (copy_in_held_replay_data(game, address_of(object->f0->f3F80), first, last) != 0u) {
+        func_08891C54(game, address_of(object->state->f3F80), last);
+        if (copy_in_held_replay_data(game, address_of(object->state->f3F80), first, last) != 0u) {
             result = 1u;
         } else {
-            func_088916C0(game, address_of(object->f0->f3F80));
+            func_088916C0(game, address_of(object->state->f3F80));
         }
     }
     return result;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08864AC8u, load_replay_data_range, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08865A04u, lay_out_replay_menu, Void,
             (Game &game, Ptr<Object_0885E498> self, u32 bottom, u32 row_height, u32 field_6c_value, u32 field_70_value, u32 field_74_value)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08891534> group = address_of(self->f0->f3F80);
+    const Ptr<Object_08891534> group = address_of(self->shared_objects->f3F80);
     if (has_valid_replay_header_2(game, pointer_cast<Object_08891608>(group)) == 0u || attach_held_replay_buffer(game, group) == 0u) {
         return;
     }
@@ -115,16 +115,16 @@ GT_FUNCTION(0x08865A04u, lay_out_replay_menu, Void,
     s32 rows = signed_of(get_entry_count(game, source));
     if (rows < 3) rows = 3;
     const u32 count = static_cast<u32>(rows);
-    const Ptr<Object_08863348> table = self->f0;
-    if (bottom == 0u) bottom = table->f68;
-    if (row_height == 0u) row_height = table->f6C;
+    const Ptr<Object_08863348> table = self->shared_objects;
+    if (bottom == 0u) bottom = table->extent_a;
+    if (row_height == 0u) row_height = table->step_a;
     if (field_6c_value == 0u) field_6c_value = table->f70;
     if (field_70_value == 0u) field_70_value = table->f74;
     if (field_74_value == 0u) field_74_value = table->f88;
     const u32 height = count * row_height;
-    const u32 step = table->f7C;
+    const u32 step = table->step_b;
     const u32 field_80 = table->f80;
-    const u32 field_78 = table->f78;
+    const u32 field_78 = table->extent_b;
     const u32 field_84 = table->f84;
     const u32 extra = step * count;
     const u32 rest = field_78 - extra;
@@ -133,9 +133,9 @@ GT_FUNCTION(0x08865A04u, lay_out_replay_menu, Void,
     carve_buffers_and_share_members(game, self, count, field_70_value, field_84);
     create_shared_objects_and_copy(game, self, top, rest);
     func_088638A8(game, self, field_74_value);
-    const Ptr<Object_08863348> owner = self->f0;
-    notify_menu_layout_change(game, owner->f5AC, top, height, field_6c_value, field_70_value, field_74_value, count);
-    func_088921D8(game, address_of(self->f0->f3F80));
+    const Ptr<Object_08863348> owner = self->shared_objects;
+    notify_menu_layout_change(game, owner->shared_object, top, height, field_6c_value, field_70_value, field_74_value, count);
+    func_088921D8(game, address_of(self->shared_objects->f3F80));
 }
 
 // Lays out a list of `count` rows (argument 1); zero sizes (arguments 2-6) take the defaults of the table at word(self).
@@ -147,16 +147,16 @@ GT_FUNCTION(0x08865B98u, lay_out_list_screen, Void,
         GT_FRAME(0x40u);
         GT_LOCAL(u32, local_0, 0u);
         local_0 = selection;
-        const Ptr<Object_08863348> table = self->f0;
-        if (bottom == 0u) bottom = table->f68;
-        if (row_height == 0u) row_height = table->f6C;
+        const Ptr<Object_08863348> table = self->shared_objects;
+        if (bottom == 0u) bottom = table->extent_a;
+        if (row_height == 0u) row_height = table->step_a;
         if (field_6c_value == 0u) field_6c_value = table->f70;
         if (field_70_value == 0u) field_70_value = table->f74;
         if (field_74_value == 0u) field_74_value = table->f88;
         const u32 height = row_height * count;
-        const u32 step = table->f7C;
+        const u32 step = table->step_b;
         const u32 field_80 = table->f80;
-        const u32 field_78 = table->f78;
+        const u32 field_78 = table->extent_b;
         const u32 field_84 = table->f84;
         const u32 extra = step * count;
         const u32 top = bottom - height;
@@ -165,8 +165,8 @@ GT_FUNCTION(0x08865B98u, lay_out_list_screen, Void,
         carve_buffers_and_share_members(game, self, count, field_70_value, field_84);
         create_shared_objects_and_copy(game, self, top, rest);
         func_088638A8(game, self, field_74_value);
-        const Ptr<Object_08863348> owner = self->f0;
-        notify_menu_layout_change(game, owner->f5AC, top, height, field_6c_value, field_70_value, field_74_value, count);
+        const Ptr<Object_08863348> owner = self->shared_objects;
+        notify_menu_layout_change(game, owner->shared_object, top, height, field_6c_value, field_70_value, field_74_value, count);
         kept = local_0;
         if (signed_of(kept) < 0) return;
     }
@@ -177,8 +177,8 @@ GT_FUNCTION(0x08865B98u, lay_out_list_screen, Void,
 // hands it to 0x08889F64 and 0x08916EFC.
 GT_FUNCTION(0x08866CD0u, apply_amount_to_race_record, Word, (Game &game, Ptr<Object_0885DD70> self, float amount)) {
     GT_FRAME(0x60u);
-    const Ptr<Object_088FBB70> player = address_of(self->f458C);
-    const Ptr<Object_08867D0C_1> slot = address_of(self->f45D4);
+    const Ptr<Object_088FBB70> player = address_of(self->player);
+    const Ptr<Object_08867D0C_1> slot = address_of(self->area);
     const Ptr<Object_08865F04_2> owner = self->f5AC;
     if (owner == 0u) {
         return 0u;
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08866CD0u, apply_amount_to_race_record, Word, (Game &game, Ptr<Obj
     const Ptr<Object_0888E77C_2> entry = owner->f5C8;
     const u32 handle = get_accepted_record_member(game, pointer_cast<Object_088FC1B4>(player));
     put(game, frame.at(0xCu), handle);
-    const Ptr<Object_08867DE8_2> record = address_of(entry->f1C);
+    const Ptr<Object_08867DE8_2> record = address_of(entry->name);
     put(game, frame.at(0u), self + 0x44A0u);
     put(game, frame.at(4u), self + 0x44DCu);
     put(game, frame.at(8u), self + 0x44BCu);
@@ -197,9 +197,9 @@ GT_FUNCTION(0x08866CD0u, apply_amount_to_race_record, Word, (Game &game, Ptr<Obj
     put(game, frame.at(0x20u), 0u);
     put8(game, frame.at(0x24u), 0u);
     put8(game, frame.at(0x25u), 0u);
-    const float level = func_088936C0(game, address_of(self->f600));
+    const float level = func_088936C0(game, address_of(self->session));
     apply_value_to_accepted_record(game, player, level);
-    bind_member_slot_twenty_four(game, address_of(self->f4584), frame.at(0u), slot);
+    bind_member_slot_twenty_four(game, address_of(self->node_list), frame.at(0u), slot);
     return update_cached_nodes(game, self + 0x45DCu, frame.at(0u), slot, record);
 }
 
@@ -243,17 +243,17 @@ GT_FUNCTION(0x08869254u, create_and_start_child_objects, Void, (Game &game, Ptr<
     u32 target = 0u;
     {
         GT_FRAME(0x10u);
-        owner->f1BC = create_instance(game, text_08C9F618, 0x100u);
+        owner->first_child = create_instance(game, text_08C9F618, 0x100u);
         const Ptr<Object_08869CCC_1> created = create_instance(game, text_08C9F628, 0x100u);
-        const Ptr<Object_08869CCC_1> first = owner->f1BC;
-        owner->f1C0 = created;
+        const Ptr<Object_08869CCC_1> first = owner->first_child;
+        owner->second_child = created;
         call_virtual(game, first, 0xCu, {first, first});
-        const Ptr<Object_08869CCC_1> second = owner->f1C0;
+        const Ptr<Object_08869CCC_1> second = owner->second_child;
         call_virtual(game, second, 0xCu, {second});
-        const Ptr<Object_08869CCC_1> again = owner->f1BC;
+        const Ptr<Object_08869CCC_1> again = owner->first_child;
         call_virtual(game, again, 0x30u, {again, 0u});
-        last = owner->f1C0;
-        const Ptr<Object_08869254_table> table = last->f0;
+        last = owner->second_child;
+        const Ptr<Object_08869254_table> table = last->method_table;
         target = table->f30;
     }
     call_address(game, target, {last, 0u});
@@ -264,21 +264,21 @@ GT_FUNCTION(0x08869254u, create_and_start_child_objects, Void, (Game &game, Ptr<
 GT_FUNCTION(0x08869444u, update_menu, Void, (Game &game, Ptr<Object_08869254> self, float step)) {
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_08869D1C_1> name = address_of(self->f1A0);
+        const Ptr<Object_08869D1C_1> name = address_of(self->name);
         func_08AF2640(game, pointer_cast<Object_08AF2640>(name));
-        self->f90.f34 = pointer_cast<Object_08AF1274_1>(name);
+        self->f90.shared = pointer_cast<Object_08AF1274_1>(name);
         func_0886A280(game, address_of(self->f1B0), step);
         func_0887AC3C(game, address_of(self->f74), 0u, step);
         func_08B046B8(game, address_of(self->f80), step);
-        Ptr<Object_08869CCC_1> child = self->f1BC;
+        Ptr<Object_08869CCC_1> child = self->first_child;
         call_virtual(game, child, 0x30u, {child, 0u});
-        child = self->f1BC;
+        child = self->first_child;
         call_virtual(game, child, 0x20u, {child}, {step});
         gt_libc_page_heap_heap_lock(game, self);
-        child = self->f1BC;
+        child = self->first_child;
         call_virtual(game, child, 0x14u, {child});
         gt_libc_page_heap_heap_unlock(game, self);
-        child = self->f1BC;
+        child = self->first_child;
         call_virtual(game, child, 0x30u, {child, 0u});
     }
     purge_unlinked_entries(game, address_of(self->f28));
@@ -308,8 +308,8 @@ GT_FUNCTION(0x0886968Cu, render_menu_view, Void, (Game &game, Ptr<Object_0886925
     func_0890B4FC(game);
     part->fE0 = 0u;
     update_menu_view_from_source(game, self);
-    const u32 skip = self->f1C4;
-    if (skip == 0u) set_three_bytes(game, part->f20.f0, 0u, 1u, 1u);
+    const u32 skip = self->skip;
+    if (skip == 0u) set_three_bytes(game, part->target_slot.f0, 0u, 1u, 1u);
     render_view(game, part, copy, 0u);
     const u32 first = word(game, copy);
     call_virtual(game, first, 0x18u, {first});

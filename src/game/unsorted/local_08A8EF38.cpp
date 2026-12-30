@@ -103,7 +103,7 @@ GT_FUNCTION(0x08A8EF38u, emit_symbol_access, Word, (Game &game, Ptr<Object_08A19
     GT_LOCAL(u32, key, 0x1Cu);
     copy_last_symbol(game, &key, pointer_cast<Object_08A75A14_1>(list));  // a copy of the list's last element
 
-    const s32 count = signed_of(self->f48 - self->f44) >> 2;
+    const s32 count = signed_of(self->end - self->begin) >> 2;
     const s32 last = count - 1;
     bool found = false;
     Ptr<Object_08A8EF38_answer> answer = 0u;
@@ -112,9 +112,9 @@ GT_FUNCTION(0x08A8EF38u, emit_symbol_access, Word, (Game &game, Ptr<Object_08A19
         u32 offset = static_cast<u32>(last) << 2;
         s32 index = 0;
         for (;;) {
-            const u32 element = word(game, self->f44 + offset);
+            const u32 element = word(game, self->begin + offset);
             answer = func_08C2AFBC(game, element, &key);
-            const Ptr<Object_08A8EF38_again> again = word(game, self->f44 + offset);
+            const Ptr<Object_08A8EF38_again> again = word(game, self->begin + offset);
             const bool differs = last != index;
             ++index;
             offset -= 4u;
@@ -130,16 +130,16 @@ GT_FUNCTION(0x08A8EF38u, emit_symbol_access, Word, (Game &game, Ptr<Object_08A19
 
     u32 result = 0u;
     if (!answered) {
-        Ptr<u32> end = list->f4;
-        Ptr<u32> begin = list->f0;
+        Ptr<u32> end = list->end;
+        Ptr<u32> begin = list->begin;
         if (static_cast<u32>(signed_of(end - begin) >> 2) < 2u && flag != 0u) {
             duplicate_single_symbol(game, list);
-            end = list->f4;
-            begin = list->f0;
+            end = list->end;
+            begin = list->begin;
         }
         const bool fewer_than_two = static_cast<u32>(signed_of(end - begin) >> 2) < 2u;
         u32 kind = fewer_than_two ? 3u : 8u;
-        const Ptr<Object_08A8EF38_control> control = self->f70;
+        const Ptr<Object_08A8EF38_control> control = self->control;
         if (control->f8 != 0u && !fewer_than_two) {
             resolve_symbol_path(game, pointer_cast<Object_08A8CE2C>(&local_80), self, pointer_cast<Object_08A8CE2C_2>(list));
             const Ptr<Object_08A8EF38_node> node = local_80;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A8EF38u, emit_symbol_access, Word, (Game &game, Ptr<Object_08A19
     } else {
         const Ptr<Object_08A8EF38_node_v2> node = address_of(answer->f14);
         const u32 node_kind = node->f4;
-        const s32 list_count = signed_of(list->f4 - list->f0) >> 2;
+        const s32 list_count = signed_of(list->end - list->begin) >> 2;
         if (static_cast<u32>(list_count) < 2u) {
             if (!found) {
                 if (node_kind != 3u) duplicate_single_symbol(game, list);

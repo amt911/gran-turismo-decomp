@@ -25,20 +25,20 @@ GT_FUNCTION(0x08C74458u, clone_string_data, Word, (Game &game, Ptr<Object_08C744
     const Ptr<Object_0880D054_2> area = address_of(block->fC);
     u32 terminator;
     if (length == 1u) {
-        const u32 only_byte = string->fC.f0[0u];
+        const u32 only_byte = string->fC.buffer[0u];
         terminator = g_08CDBE28;
-        area->f0[0u] = only_byte;
+        area->buffer[0u] = only_byte;
         length = string->f0;
     } else {
         if (length != 0u) {
-            gt_libc_memcpy(game, area, address_of(string->fC.f0[0u]), length);
+            gt_libc_memcpy(game, area, address_of(string->fC.buffer[0u]), length);
             length = string->f0;
         }
         terminator = g_08CDBE28;
     }
     block->f0 = length;
     block->f8 = 0u;
-    area->f0[length] = terminator;
+    area->buffer[length] = terminator;
     return area;
 }
 

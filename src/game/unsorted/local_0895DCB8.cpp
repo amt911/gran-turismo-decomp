@@ -40,7 +40,7 @@ u32 first_accepting(Game &game, u32 argument_value) {
 // a0 + 0x14 is 1.0 that halfword is the result. Otherwise the result is trunc(that float * the halfword as a float, a negative
 // halfword folded as (h >> 1 | h & 1) doubled, as the asm does).
 GT_FUNCTION(0x0895DCB8u, get_scaled_entry_halfword, Word, (Game &game, Ptr<Car> self, u32 index)) {
-    const float scale = self->f14->f8;
+    const float scale = self->telemetry->f8;
     const u32 entry = (index << 1) + self->record;
     const u32 half = u16_at(game, entry + 0x2B4u);
     u32 result = half;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x0895DCB8u, get_scaled_entry_halfword, Word, (Game &game, Ptr<Car> 
 // a0 + 0x14 is 1.0 that halfword is the result. Otherwise the result is trunc(that float * the halfword as a float, a negative
 // halfword folded as (h >> 1 | h & 1) doubled, as the asm does).
 GT_FUNCTION(0x0895DD1Cu, get_scaled_gear_value_a, Word, (Game &game, Ptr<Car> self, u32 index)) {
-    const float scale = self->f14->f8;
+    const float scale = self->telemetry->f8;
     const u32 entry = (index << 1) + self->record;
     const u32 half = u16_at(game, entry + 0x2A6u);
     u32 result = half;

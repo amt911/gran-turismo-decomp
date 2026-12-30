@@ -121,7 +121,7 @@ GT_FUNCTION(0x08BDA9C8u, sort_heap_by_string, Void, (Game &game, Ptr<Object_08BD
     GT_LOCAL(Object_08BDA87C_3, local_0, 0u);
     s32 bytes = signed_of(last - first);
     while (bytes >= 16) {
-        const Ptr<u8> top_low = first->f0;
+        const Ptr<u8> top_low = first->key;
         const u32 top_high = first->f4;
         last -= 8u;
         const u32 low = word(game, last);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08BDA9C8u, sort_heap_by_string, Void, (Game &game, Ptr<Object_08BD
         put(game, last + 4u, top_high);
         bytes -= 8;
         local_0.f4 = high;
-        local_0.f0 = low;
+        local_0.key = low;
         adjust_heap_by_string(game, first, 0u, static_cast<u32>(bytes >> 3), &local_0, last + 4u);
     }
 }
@@ -178,9 +178,9 @@ GT_FUNCTION(0x08BDBA80u, partial_sort_int64, Void, (Game &game, Ptr<Object_08BDB
             const s32 count = signed_of(middle - first) >> 3;
             for (Ptr<Object_08BDB740_1> current = middle; current < last; ++current) {
                 const u32 high = current->f4;
-                const u32 top_high = first->f4;
+                const u32 top_high = first->high;
                 const u32 low = current->f0;
-                const u32 top_low = first->f0;
+                const u32 top_low = first->low;
                 if (signed_of(high) < signed_of(top_high) || (high == top_high && low < top_low)) {
                     current->f0 = top_low;
                     current->f4 = top_high;

@@ -239,7 +239,7 @@ GT_FUNCTION(0x08A14B14u, run_project_load_loop, Word, (Game &game, Ptr<Object_08
         wait_for_signal_locked(game, self + 0xD8u);
         if (word(game, self + 0x108u) != 0u) {
             call_slot(game, factory, 0x12Cu, {factory});
-            mProject_new_object(game, &local_10.f0);
+            mProject_new_object(game, &local_10.object_handle);
             gt_libc_snprintf(game, address_of(local_14), 0x80u, text_08CA9B18, self + 0x10Du, self + 0x18Du, self + 0x18Du);
             context = local_C;
             if (context == 0u) gt_core_null_object_check(game);
@@ -251,11 +251,11 @@ GT_FUNCTION(0x08A14B14u, run_project_load_loop, Word, (Game &game, Ptr<Object_08
                 if (static_cast<s32>(left) <= 0) String_free_block(game, text - 0xCu);
             }
             if (opened != 0u) {
-                Ptr<Object_08A14B14_object> object = local_10.f0;
+                Ptr<Object_08A14B14_object> object = local_10.object_handle;
                 if (object == 0u) gt_core_null_object_check(game);
                 call_pointer(game, object->f0->f158, {object, factory});
                 run_nested_event_loop(game, factory);
-                object = local_10.f0;
+                object = local_10.object_handle;
                 if (object == 0u) gt_core_null_object_check(game);
                 call_pointer(game, object->f0->f15C, {object, factory});
                 context = local_C;
@@ -265,8 +265,8 @@ GT_FUNCTION(0x08A14B14u, run_project_load_loop, Word, (Game &game, Ptr<Object_08
                 gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(&local_10), local_4);
                 gt_core_holder_destroy(game, &local_4);
             }
-            call_pointer(game, factory->f0->f130, {factory});
-            gt_core_holder_destroy(game, &local_10.f0);
+            call_pointer(game, factory->method_table->f130, {factory});
+            gt_core_holder_destroy(game, &local_10.object_handle);
         }
         RecursiveLock_acquire(game, address_of(self->fAC));
         put(game, self + 0x108u, 0u);
@@ -311,9 +311,9 @@ GT_FUNCTION(0x08A1511Cu, MMenuGameObjectManager_start, Void, (Game &game, u32, u
 }
 
 GT_FUNCTION(0x08A155A4u, func_08A155A4, Void, (Game &game, Ptr<Object_08A15534> state)) {
-    const Ptr<Object_08C16984> container = address_of(state->f3C);
-    const Ptr<Object_08C15F9C> answer = container->f4 - 0x10u;
-    container->f4 = answer;
+    const Ptr<Object_08C16984> container = address_of(state->entry_list);
+    const Ptr<Object_08C15F9C> answer = container->end - 0x10u;
+    container->end = answer;
 }
 
 // Orders two 2-row blocks (first, second) in self's space; returns 1 when first comes first. mode (low byte) flips the
@@ -337,29 +337,29 @@ GT_FUNCTION(0x08A15800u, is_ordered_before, Word, (Game &game, Ptr<Object_08A155
         put_float(game, frame.at(0x10u + 4u * index), index % 2u == 0u ? expand + block[index] : block[index] + 0.0f);
     }
     u32 first_tested = 0u;
-    if (first->f0 != self->f34) {
+    if (first->owner != self->focused_node) {
         const u32 tested = measure_distance_and_angle(game, self, frame.at(0x10u), &local_20, &local_0, &local_4);
         first_tested = tested != 0u ? 1u : 0u;
     }
     u32 second_tested = 0u;
-    if (second->f0 != self->f34) {
+    if (second->owner != self->focused_node) {
         const u32 tested = measure_distance_and_angle(game, self, frame.at(0x30u), &local_40, &local_8, &local_C);
         second_tested = tested != 0u ? 1u : 0u;
     }
     if (first_tested == 0u) {
         if (second_tested != 0u) return 0u;
         if (self->f11 == 0u || mode != 0u) {
-            const Ptr<Object_08808D54> self_key = self->f34;
-            const Ptr<Object_08808D54> first_word = first->f0;
+            const Ptr<Object_08808D54> self_key = self->focused_node;
+            const Ptr<Object_08808D54> first_word = first->owner;
             if (first_word == self_key) return 1u;
-            if (self_key != second->f0) return first_word < second->f0 ? 1u : 0u;
+            if (self_key != second->owner) return first_word < second->owner ? 1u : 0u;
             return 0u;
         }
         return is_ordered_before(game, self, first, second, 1u);
     }
     if (second_tested == 0u) return 1u;
-    const u32 first_key = first->f4;
-    const u32 second_key = second->f4;
+    const u32 first_key = first->first_key;
+    const u32 second_key = second->first_key;
     if (mode == 0u) {
         if (signed_of(second_key) < signed_of(first_key)) return 1u;
         if (signed_of(first_key) < signed_of(second_key)) return 0u;
@@ -376,8 +376,8 @@ GT_FUNCTION(0x08A15800u, is_ordered_before, Word, (Game &game, Ptr<Object_08A155
     if (left < right) return 1u;
     if (right < left) return 0u;
     const float first_low = float_at(game, frame.at(0x14u));
-    const float self_high = self->f20;
-    const float self_low = self->f18;
+    const float self_high = self->upper_limit;
+    const float self_low = self->limit;
     const float first_high = float_at(game, frame.at(0x1Cu));
     const float second_low = float_at(game, frame.at(0x34u));
     const float second_high = float_at(game, frame.at(0x3Cu));
@@ -388,7 +388,7 @@ GT_FUNCTION(0x08A15800u, is_ordered_before, Word, (Game &game, Ptr<Object_08A155
     if (second_span < 0.0f) second_span = -second_span;
     if (first_span < second_span) return 1u;
     if (second_span < first_span) return 0u;
-    return first->f0 < second->f0 ? 1u : 0u;
+    return first->owner < second->owner ? 1u : 0u;
 }
 
 // collect_focus_entries(state, entries, node, index, x, y): collects the focus entries of a node tree for move_focus.
@@ -462,23 +462,23 @@ GT_FUNCTION(0x08A15F08u, collect_focus_entries, Word, (Game &game, Ptr<Object_08
             add = 0.0f < right - left && 0.0f < bottom - top;
         }
         if (add) {
-            rotate_two_box_bounds(game, address_of(state->f0), rect_a, rect_b);
+            rotate_two_box_bounds(game, address_of(state->rotation), rect_a, rect_b);
             const u32 entry = frame.at(0x58u);
             put(game, entry, node);
             put(game, entry + 4u, state->f48);
             for (u32 k = 0u; k != 0x10u; k += 4u) put(game, entry + 8u + k, word(game, rect_a + k));
             for (u32 k = 0u; k != 0x10u; k += 4u) put(game, entry + 0x18u + k, word(game, rect_b + k));
             put(game, entry + 0x28u, index);
-            const Ptr<Object_08A15800_1> end = entries->f4;
-            if (end != entries->f8) {
+            const Ptr<Object_08A15800_1> end = entries->end;
+            if (end != entries->capacity) {
                 if (end != 0u) {
                     for (u32 k = 0u; k != 0x2Cu; k += 4u) put(game, end + k, word(game, entry + k));
                 }
-                entries->f4 = entries->f4 + 0x2Cu;
+                entries->end = entries->end + 0x2Cu;
             } else {
                 insert_record_into_vector(game, entries, end, entry);
             }
-            if (node == state->f34) {
+            if (node == state->focused_node) {
                 for (u32 k = 0u; k != 0x10u; k += 4u) put(game, state + 0x14u + k, word(game, rect_a + k));
                 for (u32 k = 0u; k != 0x10u; k += 4u) put(game, state + 0x24u + k, word(game, rect_b + k));
             }
@@ -493,8 +493,8 @@ GT_FUNCTION(0x08A15F08u, collect_focus_entries, Word, (Game &game, Ptr<Object_08
     }
     if (mWidget_get_visible(game, pointer_cast<mWidget>(node)) == 0u) return 0u;
     if (static_cast<s32>(node->fE8.f8) <= 0) return 0u;
-    if (bits(state->f0.x) == 0u) {
-        if (node == state->f38) {
+    if (bits(state->rotation.x) == 0u) {
+        if (node == state->node) {
             get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(node), 0u, 0u, &local_4, &local_0);
             const float right = add_first(x, local_4);
             const float bottom = add_first(local_0, y);
@@ -503,16 +503,16 @@ GT_FUNCTION(0x08A15F08u, collect_focus_entries, Word, (Game &game, Ptr<Object_08
             rect.y = y;
             rect.z = right;
             rect.w = bottom;
-            const Ptr<Object_08C16984> list = address_of(state->f3C);
-            const Ptr<Object_08C15F9C> end = list->f4;
-            if (end != list->f8) {
+            const Ptr<Object_08C16984> list = address_of(state->entry_list);
+            const Ptr<Object_08C15F9C> end = list->end;
+            if (end != list->capacity) {
                 if (end != 0u) {
                     end->fC = bottom;
                     end->f8 = right;
                     end->f0[0u] = std::bit_cast<u32>(x);
                     end->f4 = y;
                 }
-                list->f4 = list->f4 + 0x10u;
+                list->end = list->end + 0x10u;
             } else {
                 insert_element_into_vector(game, list, end, &rect);
             }
@@ -538,10 +538,10 @@ GT_FUNCTION(0x08A15F08u, collect_focus_entries, Word, (Game &game, Ptr<Object_08
         if (collect_focus_entries(game, state, entries, child, position, child_x, child_y) != 0u) found = 1u;
         child = func_08968A38(game, child);
     }
-    if (bits(state->f0.x) != 0u) return found;
+    if (bits(state->rotation.x) != 0u) return found;
     if (call_virtual(game, node, 0x198u, {node, found}).v0 != 0u) func_08A155A4(game, state);
-    if (node == state->f38) {
-        state->f3C.f4 = state->f3C.f4 - 0x10u;
+    if (node == state->node) {
+        state->entry_list.end = state->entry_list.end - 0x10u;
         state->f48 -= 1u;
     }
     return found;
@@ -597,8 +597,8 @@ GT_FUNCTION(0x08A16CF0u, func_08A16CF0, Void, (Game &game, Ptr<Object_08A16CF0> 
 }
 
 GT_FUNCTION(0x08A16CFCu, func_08A16CFC, Void, (Game &game, Ptr<Object_08A16CFC> self)) {
-    self->f4 = 0u;
-    self->f0 = 0u;
+    self->height = 0u;
+    self->width = 0u;
 }
 
 // grow_extent_to_fit(float extent[2], x): extent grows to cover x's far corner (its position get_size_2 plus
@@ -833,7 +833,7 @@ GT_FUNCTION(0x08A17BD0u, construct_bound_accumulator, Void, (Game &game, Ptr<Obj
 }
 
 GT_FUNCTION(0x08A17C80u, get_second_float_pair_oriented, Void, (Game &game, Ptr<Object_08A17C80> self, Ptr<Object_08966DA4> a, u32 b, u32 c)) {
-    const Ptr<Object_08A17C80_answer> answer = self->f0;
+    const Ptr<Object_08A17C80_answer> answer = self->answer;
     const u32 value = answer->f0;
     if (value != 0u) get_second_float_pair(game, a, c, b);
     else get_second_float_pair(game, a, b, c);
@@ -847,7 +847,7 @@ GT_FUNCTION(0x08A17CACu, get_size_oriented, Void, (Game &game, Ptr<Object_08A17C
 }
 
 GT_FUNCTION(0x08A17D24u, get_optional_values_in_order, Void, (Game &game, Ptr<Object_08A17B38> self, Ptr<Object_08808D54> a, u32 b, u32 c)) {
-    const Ptr<Object_08A17D24_answer> answer = self->f0;
+    const Ptr<Object_08A17D24_answer> answer = self->answer;
     const u32 value = answer->f0;
     if (value != 0u) get_two_optional_values(game, a, c, b);
     else get_two_optional_values(game, a, b, c);
@@ -881,23 +881,23 @@ GT_FUNCTION(0x08A17D7Cu, add_item_to_line, Void, (Game &game, Ptr<Object_08A17D7
     float height = down + local_8;
     local_4 = width;
     local_8 = height;
-    const Ptr<Object_08A17D7C_page> page = self->f0;
+    const Ptr<Object_08A17D7C_page> page = self->page;
     if (page->f10 < width) {
         page->f10 = width;
         height = local_8;
         width = local_4;
     }
-    self->f4 += width;
-    if (self->f8 < height) self->f8 = height;
+    self->width += width;
+    if (self->height < height) self->height = height;
     if (local_0 != 0u) page->fC += 1u;
-    const u32 answer = self->fC + 1u;
-    self->fC = answer;
+    const u32 answer = self->item_count + 1u;
+    self->item_count = answer;
 }
 
 // 0x08A17E90 (a0 = object, a1 / a2 / a3 = arguments): with word(word(a0)) zero the arguments go on as (a1, a2, a3), else as
 // (a1, a3, a2) with a3 unchanged; both paths tail-call get_end_flags with a0 = the first argument.
 GT_FUNCTION(0x08A17E90u, get_end_flags_in_order, Void, (Game &game, Ptr<Object_08A17B38> self, Ptr<Object_08808D54> second, u32 third, u32 fourth)) {
-    const Ptr<Object_08A17D24_answer> table = self->f0;
+    const Ptr<Object_08A17D24_answer> table = self->answer;
     const u32 flag = table->f0;
     if (flag == 0u) {
         get_end_flags(game, second, third, fourth);

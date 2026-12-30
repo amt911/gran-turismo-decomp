@@ -37,8 +37,8 @@ GT_FUNCTION(0x0888D2E8u, Class_08CC1B78_apply_or_forward_each_key, Void, (Game &
     for (u32 index = 0u; index != count; ++index) {
         const u32 key = keys[index];
         put16(game, slot, key);
-        if (is_mask_bit_set_2(game, self->f4, key) != 0u) {
-            const Ptr<Object_0888D2E8_entry> entry = get_slot_subobject(game, self->f4, key);
+        if (is_mask_bit_set_2(game, self->entry_list, key) != 0u) {
+            const Ptr<Object_0888D2E8_entry> entry = get_slot_subobject(game, self->entry_list, key);
             check_limit_then_call_virtual(game, self, second, key, entry->f70, 1u);
         } else {
             call_virtual(game, self, 0x6Cu, {self, second, slot, 1u, low, high});
@@ -52,33 +52,33 @@ GT_FUNCTION(0x0888D82Cu, Class_08CC1B78_flag_entry_by_mode, Word, (Game &game, P
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0xB0u);
     if (flag == 0u) {
-        const Ptr<Object_0888D82C_object> object = get_slot_subobject(game, self->f4, first);
+        const Ptr<Object_0888D82C_object> object = get_slot_subobject(game, self->entry_list, first);
         object->f198 |= 1u;
         return object;
     }
-    const Ptr<Object_0888D82C_object_v2> object = get_slot_subobject(game, self->f4, first);
+    const Ptr<Object_0888D82C_object_v2> object = get_slot_subobject(game, self->entry_list, first);
     object->f198 |= 2u;
     put(game, frame.at(0u), 0x18u);
     put(game, frame.at(8u), second);
     put(game, frame.at(0xCu), first);
-    return invoke_object_callback(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
+    return invoke_object_callback(game, pointer_cast<Object_088936A4>(self->callback_target), frame.at(0u));
 }
 
 // Initializes self: vtable 0x08CC1B78 at +0, the six arguments at +4..+0x18, and zeros at +0x34 and +0x1C..+0x2C.
 GT_FUNCTION(0x0888E77Cu, Class_08CC1B78_construct, Void, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_08865F04_2> field_4, Ptr<Object_0888E77C_2> field_8, u32 field_C, Ptr<Object_0888E77C_4> field_10, Ptr<Object_08865F04_2> field_14, Ptr<Object_08865F04_4> field_18)) {
-    self->f0 = pointer_cast<Object_0888D088_table>(methods_08CC1B78);
-    self->f4 = field_4;
-    self->f8 = field_8;
+    self->method_table = pointer_cast<Object_0888D088_table>(methods_08CC1B78);
+    self->entry_list = field_4;
+    self->race_manager = field_8;
     self->fC = field_C;
     self->f10 = field_10;
     self->f14 = field_14;
-    self->f18 = field_18;
-    self->f34 = 0u;
-    self->f1C = 0u;
-    self->f20 = 0u;
-    self->f24 = 0u;
-    self->f28 = 0u;
-    self->f2C = 0u;
+    self->callback_target = field_18;
+    self->record_table = 0u;
+    self->state = 0u;
+    self->notify_callback = 0u;
+    self->close_callback = 0u;
+    self->message_handler = 0u;
+    self->hook_callback = 0u;
 }
 
 // Calls 0x0888FF7C(a0, a1); when non-zero, 0x0888FE78(a0, a1) runs and the answer is 1 when signed a2 is below
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08890288u, attach_replay_buffer, Word, (Game &game, Ptr<Object_088
     if (is_replay_header_valid(game, first) == 0u) {
         return 0u;
     }
-    object->f0 = first;
+    object->header = first;
     object->f4 = second;
     relocate_file_pointers(game, object);
     return 1u;

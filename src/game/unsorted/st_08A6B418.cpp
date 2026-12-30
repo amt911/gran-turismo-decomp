@@ -51,9 +51,9 @@ using namespace st_08A6B418;
 // 0x08B60804 / 0x08B8542C unless it is the list head 0x08D74FD0), then 0x08A72308(self) and frees self (0x24 bytes).
 GT_FUNCTION(0x08A6B418u, hStringStream_destroy_and_free, Void, (Game &game, Ptr<hStringStream> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CD2338;
+    self->method_table = methods_08CD2338;
     clear_buffer(game, self);
-    const u32 link = self->f1C;
+    const u32 link = self->buffer;
     const u32 node = link - 0xCu;
     if (node != &g_08D74FD0) {
         if (signed_of(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A7051Cu, hStreamWriter_stream, Word, (Game &game, u32 target, u3
 // list head), destroys self+0x14, runs 0x08A780B0(self) and frees self (0x1C bytes).
 GT_FUNCTION(0x08A70940u, hStreamWriter_destroy_and_free, Void, (Game &game, Ptr<hStreamWriter> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CCD860;
+    self->method_table = methods_08CCD860;
     const u32 link = self->f18;
     const u32 node = link - 0xCu;
     if (node != &g_08D74FD0) {
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08A709CCu, hStreamWriter_destroy, Word, (Game &game, Ptr<hStreamWr
     GT_FRAME(0x20u);
     const u32 link = self->f18;
     const u32 node = link - 0xCu;
-    self->f0 = methods_08CCD860;
+    self->method_table = methods_08CCD860;
     if (node != &g_08D74FD0) {
         if (signed_of(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, node);
@@ -219,9 +219,9 @@ GT_FUNCTION(0x08A71294u, hStreamReader_stream, Word, (Game &game, u32 target, u3
 // the array at self+0x18 when set, destroys self+0x14, runs 0x08A780B0(self) and frees self (0x24 bytes).
 GT_FUNCTION(0x08A7161Cu, hStreamReader_destroy_and_free, Void, (Game &game, Ptr<hStreamReader> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CCD748;
-    destroy_byte_range(game, self->f18, self->f1C);
-    const u32 first = self->f18;
+    self->method_table = methods_08CCD748;
+    destroy_byte_range(game, self->byte_range_begin, self->byte_range_end);
+    const u32 first = self->byte_range_begin;
     if (first != 0u) free_memory(game, first);
     gt_core_holder_destroy(game, address_of(self->f14));
     SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));

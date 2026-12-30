@@ -18,16 +18,16 @@ using namespace structured;
 // node, copies the payload into it (+8), links it with 0x08B5C078(node, extra) and removes the old node. v0 = next node.
 GT_FUNCTION(0x08BEDE74u, move_matching_nodes, Void, (Game &game, Ptr<Object_089FD5AC> list, u32 key, Ptr<Object_089613A8> extra)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08BEDE24_1> next = list->f0;
+    const Ptr<Object_08BEDE24_1> next = list->head;
     if (next == list) {
         return;
     }
     Ptr<Object_08BEDE24_1> node = next;
     for (;;) {
-        const Ptr<Object_08BEDE24_1> following = node->f0;
-        if (dispatch_to_class_handler(game, key, node->f8) != 0u) {
+        const Ptr<Object_08BEDE24_1> following = node->next;
+        if (dispatch_to_class_handler(game, key, node->element_holder) != 0u) {
             const u32 created = allocate_memory(game, 0xCu, 4u);
-            if (created + 8u != 0u) func_089FDAC8(game, created + 8u, address_of(node->f8));
+            if (created + 8u != 0u) func_089FDAC8(game, created + 8u, address_of(node->element_holder));
             ListNode_hook(game, pointer_cast<Object_089613A8>(Ptr<Object_08BEDE74_created>(created)), extra);
             destroy_holder_node(game, list, node);
         }

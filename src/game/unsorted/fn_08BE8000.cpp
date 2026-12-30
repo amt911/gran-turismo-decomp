@@ -39,12 +39,12 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08BE8294u, mEnterEvent_destroy, Word, (Game &game, Ptr<mEnterEvent> self)) {
-    self->f0 = methods_08CC75A8;
+    self->method_table = methods_08CC75A8;
     return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x08BE82A4u, mEnterEvent_destroy_and_free, Void, (Game &game, Ptr<mEnterEvent> self)) {
-    self->f0 = methods_08CC75A8;
+    self->method_table = methods_08CC75A8;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -54,17 +54,17 @@ GT_FUNCTION(0x08BE82A4u, mEnterEvent_destroy_and_free, Void, (Game &game, Ptr<mE
 }
 
 GT_FUNCTION(0x08BE82E0u, mLeaveEvent_destroy, Word, (Game &game, Ptr<mLeaveEvent> self)) {
-    self->f0 = methods_08CC75A8;
+    self->method_table = methods_08CC75A8;
     return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x08BE82F0u, mButtonPressEvent_destroy, Word, (Game &game, Ptr<mButtonPressEvent> self)) {
-    self->f0 = methods_08CC6CE0;
+    self->method_table = methods_08CC6CE0;
     return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x08BE8300u, mButtonPressEvent_destroy_and_free, Void, (Game &game, Ptr<mButtonPressEvent> self)) {
-    self->f0 = methods_08CC6CE0;
+    self->method_table = methods_08CC6CE0;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08BE8300u, mButtonPressEvent_destroy_and_free, Void, (Game &game, 
 }
 
 GT_FUNCTION(0x08BE833Cu, mButtonReleaseEvent_destroy, Word, (Game &game, Ptr<mButtonReleaseEvent> self)) {
-    self->f0 = methods_08CC6CE0;
+    self->method_table = methods_08CC6CE0;
     return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
@@ -126,8 +126,8 @@ GT_FUNCTION(0x08BE8700u, insert_40byte_element_copies, Void, (Game &game, Ptr<Ob
     constexpr u32 kVtable = methods_08CCFC90;
     local_50 = count;
     if (count == 0u) return;
-    const Ptr<Object_08BE7828_1> end = pointer_cast<Object_08BE7828_1>(vector->f4);
-    const u32 room = static_cast<u32>(signed_of(vector->f8 - end) >> 6);
+    const Ptr<Object_08BE7828_1> end = pointer_cast<Object_08BE7828_1>(vector->end);
+    const u32 room = static_cast<u32>(signed_of(vector->capacity - end) >> 6);
     if (!(room < count)) {
         const u32 temp = frame.at(0xCu);
         const u32 first_object = frame.at(0x2Cu);
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08BE8700u, insert_40byte_element_copies, Void, (Game &game, Ptr<Ob
             copy_40byte_record_range(game, end - bytes, end, end);
             const Ptr<Object_08BE8700_source> source_end = end - bytes;
             const u32 middle = static_cast<u32>(signed_of(source_end - position) >> 6);
-            vector->f4 = vector->f4 + bytes;
+            vector->end = vector->end + bytes;
             if (signed_of(middle) > 0) {
                 u32 source = source_end;
                 u32 destination = end;
@@ -165,10 +165,10 @@ GT_FUNCTION(0x08BE8700u, insert_40byte_element_copies, Void, (Game &game, Ptr<Ob
             fill_64byte_record_slots(game, position, position + bytes, temp);
         } else {
             construct_record_copies_2(game, end, count - after, temp);
-            const Ptr<Object_08BE7828_1> new_end = vector->f4 + ((count - after) << 6);
-            vector->f4 = pointer_cast<Object_08BECEAC_2>(new_end);
+            const Ptr<Object_08BE7828_1> new_end = vector->end + ((count - after) << 6);
+            vector->end = pointer_cast<Object_08BECEAC_2>(new_end);
             copy_entry_range_2(game, position, end, new_end);
-            vector->f4 = vector->f4 + (after << 6);
+            vector->end = vector->end + (after << 6);
             fill_64byte_record_slots(game, position, end, temp);
         }
         put(game, temp, kVtable);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08BE8700u, insert_40byte_element_copies, Void, (Game &game, Ptr<Ob
         func_089D6684(game, temp);
         return;
     }
-    const Ptr<Object_08BE5988> begin = pointer_cast<Object_08BE5988>(vector->f0);
+    const Ptr<Object_08BE5988> begin = pointer_cast<Object_08BE5988>(vector->begin);
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 6);
     put(game, frame.at(8u), size);
     if (0x03FFFFFFu - size < count) throw_length_error(game, text_08CA2338);
@@ -186,15 +186,15 @@ GT_FUNCTION(0x08BE8700u, insert_40byte_element_copies, Void, (Game &game, Ptr<Ob
     u32 bytes = 0xFFFFFFC0u;
     if (!(total < size)) bytes = total << 6;
     const Ptr<Object_08BE5988> block = allocate_memory(game, bytes, 4u);
-    const Ptr<Object_08BE5988> front = copy_entry_range_3(game, pointer_cast<Object_08BE7828>(vector->f0), position, block);
+    const Ptr<Object_08BE5988> front = copy_entry_range_3(game, pointer_cast<Object_08BE7828>(vector->begin), position, block);
     fill_construct_records_3(game, front, count, value);
-    const Ptr<Object_08BE7828_1> back = copy_entry_range_3(game, position, vector->f4, front + (count << 6));
-    destroy_face_color_interpolator_elements(game, pointer_cast<Object_08BE5B74>(vector->f0), vector->f4, frame.at(0u));
-    const Ptr<Object_08BE5988> old_block = pointer_cast<Object_08BE5988>(vector->f0);
+    const Ptr<Object_08BE7828_1> back = copy_entry_range_3(game, position, vector->end, front + (count << 6));
+    destroy_face_color_interpolator_elements(game, pointer_cast<Object_08BE5B74>(vector->begin), vector->end, frame.at(0u));
+    const Ptr<Object_08BE5988> old_block = pointer_cast<Object_08BE5988>(vector->begin);
     if (old_block != 0u) free_memory(game, old_block);
-    vector->f8 = block + bytes;
-    vector->f4 = pointer_cast<Object_08BECEAC_2>(back);
-    vector->f0 = pointer_cast<Object_089A0774>(block);
+    vector->capacity = block + bytes;
+    vector->end = pointer_cast<Object_08BECEAC_2>(back);
+    vector->begin = pointer_cast<Object_089A0774>(block);
 }
 
 // mKeyPressEvent_destroy_and_free(this): this[0] = vtable 0x08CC9628; when this[0x24] is not null gt_core_object_release_weak(this[0x24]); mWidgetEvent_destroy_2(this); then the tail call
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08BE8B78u, mKeyPressEvent_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         const u32 held = self->f24;
-        self->f0 = methods_08CC9628;
+        self->method_table = methods_08CC9628;
         if (held != 0u) (void)gt_core_object_release_weak(game, held);
         (void)mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
     }
@@ -346,7 +346,7 @@ GT_FUNCTION(0x08BE8D64u, func_08BE8D64, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08BE8D6Cu, hStream_get_class, Word, (Game &game, Ptr<hStream> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->class_id;
     if (value == 0u) return hStream_the_class(game);
     return value;
 }
@@ -360,7 +360,7 @@ GT_FUNCTION(0x08BE8D94u, hStreamReader_object_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BE8D9Cu, hStreamReader_get_class, Word, (Game &game, Ptr<hStreamReader> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->class_id;
     if (value == 0u) return hStreamReader_the_class(game);
     return value;
 }
@@ -374,7 +374,7 @@ GT_FUNCTION(0x08BE8DC4u, hStreamWriter_object_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BE8DCCu, hStreamWriter_get_class, Word, (Game &game, Ptr<hStreamWriter> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->class_id;
     if (value == 0u) return hStreamWriter_the_class(game);
     return value;
 }
@@ -555,7 +555,7 @@ GT_FUNCTION(0x08BE9098u, read_float_pair, Void, (Game &game, Ptr<Object_089761DC
 
 // Copies the two floats at address 0 into a0[0] and a0[4]; returns a0.
 GT_FUNCTION(0x08BE90C0u, func_08BE90C0, Word, (Game &game, Ptr<Object_08BE8F40> self)) {
-    self->f0 = float_at(game, 0x0u);
+    self->method_table = float_at(game, 0x0u);
     self->f4 = float_at(game, 0x4u);
     return self;
 }
@@ -610,12 +610,12 @@ GT_FUNCTION(0x08BE9838u, Class_08CCDDD8_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08BE9874u, func_08BE9874, Word, (Game &game, Ptr<Object_08BE8E70> self)) {
-    self->f0 = methods_08CCDDD8;
-    return func_08A5BB5C(game, address_of(self->f0));
+    self->method_table = methods_08CCDDD8;
+    return func_08A5BB5C(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08BE9884u, Class_08CCDDB0_destroy_and_free, Void, (Game &game, Ptr<Object_08BE8E70> self)) {
-    self->f0 = methods_08CCDDD8;
+    self->method_table = methods_08CCDDD8;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -700,12 +700,12 @@ GT_FUNCTION(0x08BE9A00u, Class_08CCDB70_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08BE9A3Cu, Class_08CCDAE0_destroy, Word, (Game &game, Ptr<Object_08BE8F40> self)) {
-    self->f0 = float_of(methods_08CCDAE0);
+    self->method_table = float_of(methods_08CCDAE0);
     return func_08A982D4(game, pointer_cast<u32>(self));
 }
 
 GT_FUNCTION(0x08BE9A4Cu, Class_08CCDAE0_destroy_and_free, Void, (Game &game, Ptr<Object_08BE8F40> self)) {
-    self->f0 = float_of(methods_08CCDAE0);
+    self->method_table = float_of(methods_08CCDAE0);
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -719,9 +719,9 @@ GT_FUNCTION(0x08BE9A88u, Class_08CCD990_destroy_and_free, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08BE9A88> self = value;
-        const u32 characters = self->f4;
+        const u32 characters = self->text;
         const u32 header = characters - 0xCu;
-        self->f0 = methods_08CCD990;
+        self->method_table = methods_08CCD990;
         if (header != &g_08D74FD0) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);
@@ -731,10 +731,10 @@ GT_FUNCTION(0x08BE9A88u, Class_08CCD990_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08BE9AFCu, Class_08CCD990_destroy, Void, (Game &game, Ptr<Object_08BE9A88> self)) {
-    const u32 text = self->f4;
+    const u32 text = self->text;
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
-    self->f0 = methods_08CCD990;
+    self->method_table = methods_08CCD990;
     if (rep == &g_08D74FD0) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
@@ -744,9 +744,9 @@ GT_FUNCTION(0x08BE9B60u, StringTree_erase_subtree, Void, (Game &game, Ptr<Object
     GT_FRAME(0x30u);
     if (node != 0u) {
         do {
-            StringTree_erase_subtree(game, owner, node->fC.f0);
-            const Ptr<Object_08838DA8_1> data = node->f10.f0;
-            const Ptr<Object_08B5F174> next = node->f8.f0;
+            StringTree_erase_subtree(game, owner, node->rightmost.f0);
+            const Ptr<Object_08838DA8_1> data = node->entry.f0;
+            const Ptr<Object_08B5F174> next = node->leftmost.f0;
             const u32 representation = data - 0xCu;
             if (representation != &g_08D74FD0) {
                 const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
@@ -848,12 +848,12 @@ GT_FUNCTION(0x08BEA9E4u, Class_08CCDA50_destroy, Void, (Game &game, Ptr<u32> sel
 }
 
 GT_FUNCTION(0x08BEAA20u, func_08BEAA20, Word, (Game &game, Ptr<Object_08BE8F40> self)) {
-    self->f0 = float_of(methods_08CCDAE0);
+    self->method_table = float_of(methods_08CCDAE0);
     return func_08A982D4(game, pointer_cast<u32>(self));
 }
 
 GT_FUNCTION(0x08BEAA30u, Class_08CCDB28_destroy, Void, (Game &game, Ptr<Object_08BE8F40> self)) {
-    self->f0 = float_of(methods_08CCDAE0);
+    self->method_table = float_of(methods_08CCDAE0);
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -863,12 +863,12 @@ GT_FUNCTION(0x08BEAA30u, Class_08CCDB28_destroy, Void, (Game &game, Ptr<Object_0
 }
 
 GT_FUNCTION(0x08BEABE8u, func_08BEABE8, Word, (Game &game, Ptr<Object_08BE8F40> self)) {
-    self->f0 = float_of(methods_08CCDAE0);
+    self->method_table = float_of(methods_08CCDAE0);
     return func_08A982D4(game, pointer_cast<u32>(self));
 }
 
 GT_FUNCTION(0x08BEABF8u, Class_08CCDA98_destroy, Void, (Game &game, Ptr<Object_08BE8F40> self)) {
-    self->f0 = float_of(methods_08CCDAE0);
+    self->method_table = float_of(methods_08CCDAE0);
     GuestResult result;
     {
         GT_FRAME(0x10u);

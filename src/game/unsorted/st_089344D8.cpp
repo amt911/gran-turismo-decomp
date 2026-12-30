@@ -25,18 +25,18 @@ using namespace st_089344D8;
 GT_FUNCTION(0x0893C2C0u, copy_bytes_with_defaults, Void, (Game &game, Ptr<Object_0893C2C0> source, Ptr<CarRecord> dest)) {
     const u32 flag = source->f110;
     if (flag != 0u) {
-        dest->f140C = flag;
+        dest->hundreds_value = flag;
     } else {
-        const u32 scaled = static_cast<u32>(high_product(dest->f270.f36[0u], 0x51EB851Fu) >> 5);
-        dest->f140C = scaled;
+        const u32 scaled = static_cast<u32>(high_product(dest->vehicle_state.rpm_offsets[0u], 0x51EB851Fu) >> 5);
+        dest->hundreds_value = scaled;
     }
     const u32 second = source->f111;
     if (second != 0u) {
-        dest->f140D = second;
+        dest->thousands_value = second;
     } else {
-        const s32 value = static_cast<s32>(dest->f170.fCC) + 0x384;
+        const s32 value = static_cast<s32>(dest->engine.limit) + 0x384;
         const u32 result = static_cast<u32>(high_product_signed(value, 0x10624DD3) >> 6);
-        dest->f140D = result;
+        dest->thousands_value = result;
     }
 }
 

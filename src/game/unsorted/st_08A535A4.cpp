@@ -58,10 +58,10 @@ GT_FUNCTION(0x08A535A4u, define_member, Void, (Game &game, Ptr<Object_0881B068> 
     if (signed_of(flag) >= 0) return;
     GT_LOCAL(Object_08A5BAD8, value, 0x10u);
     GT_LOCAL(Object_08A5BAB8, handle, 0x14u);
-    func_08A52A98(game, &value.f0, third);
+    func_08A52A98(game, &value.core, third);
     if (signed_of(count) >= 0) {
         const Ptr<stArray> block = allocate_memory(game, 0x44u, 4u);
-        stArray_construct(game, block, &value.f0, count);
+        stArray_construct(game, block, &value.core, count);
         local_8 = block;
         Holder_copy_6(game, address_of(local_C), address_of(local_8));
         if (address_of(value) != address_of(local_C))
@@ -70,21 +70,21 @@ GT_FUNCTION(0x08A535A4u, define_member, Void, (Game &game, Ptr<Object_0881B068> 
     }
     const Ptr<Object_08C1D0C8> node = allocate_memory(game, 0x18u, 4u);
     Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(node));
-    node->f0 = methods_08CD1F48;
-    func_08A52A98(game, address_of(node->fC), &value.f0);
-    node->f10 = extra;
+    node->method_table = methods_08CD1F48;
+    func_08A52A98(game, address_of(node->core_holder), &value.core);
+    node->extra = extra;
     node->f14 = 0xFFFFFFFFu;
-    const Ptr<Object_089BA6E8_2> map = address_of(self->f38);
+    const Ptr<Object_089BA6E8_2> map = address_of(self->member_map);
     const u32 map_end = self + 0x3Cu;
     local_4.f0 = node;
     gt_core_holder_copy_2(game, &handle, &local_4);
     const Ptr<Object_08B5F174> entry = find_structure_member_for_define(game, map, key);
-    const Ptr<Object_08A535A4_holder> holder = handle.f0;
+    const Ptr<Object_08A535A4_holder> holder = handle.core_holder;
     if (map_end != entry) {
         const Ptr<u32> slot = entry + 0x14u;
         GT_LOCAL(u32, copy, 0x18u);
         func_08A590CC(game, address_of(copy), slot);
-        const Ptr<Object_08A535A4_target> target = handle.f0;
+        const Ptr<Object_08A535A4_target> target = handle.core_holder;
         Ptr<Object_08A535A4_source> source = copy;
         if (target == 0u) {
             gt_core_null_object_check(game);
@@ -93,17 +93,17 @@ GT_FUNCTION(0x08A535A4u, define_member, Void, (Game &game, Ptr<Object_0881B068> 
         if (source == 0u) gt_core_null_object_check(game);
         const u32 payload = source->f14;
         target->f14 = payload;
-        if (slot != address_of(handle)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), handle.f0);
+        if (slot != address_of(handle)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), handle.core_holder);
         gt_core_holder_destroy(game, &copy);
     } else {
         if (holder == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_089BA6E8_2> payload = map->f4.f10;
+        const Ptr<Object_089BA6E8_2> payload = map->member_list.key;
         holder->f14 = payload;
         const Ptr<Object_08B5F174> lower = lower_bound_structure_member(game, map, key);
         Ptr<Object_08B5F174> result = lower;
         bool missing = map_end == lower;
         if (!missing) {
-            const Ptr<Object_08838DA8_1> found = lower->f10.f0;
+            const Ptr<Object_08838DA8_1> found = lower->entry.f0;
             missing = *key < found;
         }
         if (missing) {
@@ -116,13 +116,13 @@ GT_FUNCTION(0x08A535A4u, define_member, Void, (Game &game, Ptr<Object_0881B068> 
             result = insert_structure_member_with_hint(game, map, lower, address_of(inserted));
             gt_core_holder_destroy(game, &text);
             Symbol_release(game, &inserted);
-            gt_core_holder_destroy(game, &empty.f0);
+            gt_core_holder_destroy(game, &empty.core_holder);
         }
         const Ptr<u32> slot = result + 0x14u;
-        if (slot != address_of(handle)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), handle.f0);
+        if (slot != address_of(handle)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), handle.core_holder);
     }
-    gt_core_holder_destroy(game, &handle.f0);
-    gt_core_holder_destroy(game, &value.f0);
+    gt_core_holder_destroy(game, &handle.core_holder);
+    gt_core_holder_destroy(game, &value.core);
 }
 
 // Constructor (self, owner): sets the vtable 0x08CB7730, initialises the member at +0x14 with `owner`, stores the result of the
@@ -142,19 +142,19 @@ GT_FUNCTION(0x08A58394u, stRecord_construct_2, Void, (Game &game, Ptr<Object_08A
 // releases the weak reference at +0x1C, runs the base destructor 0x08A780B0 and frees self (0x5C bytes).
 GT_FUNCTION(0x08A63B5Cu, hThread_destroy_and_free, Void, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CCB980;
+    self->method_table = methods_08CCB980;
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);
-    while (signed_of(vector->f4 - self->f24.f0) >> 2 != 0) {
-        const u32 object = word(game, vector->f4 - 4u);
+    while (signed_of(vector->end - self->f24.begin) >> 2 != 0) {
+        const u32 object = word(game, vector->end - 4u);
         call_virtual(game, object, 0xCu, {object, self});
         call_virtual(game, object, 4u, {object});
-        vector->f4 -= 4u;
+        vector->end -= 4u;
     }
-    reset_and_free_entries(game, self->f3C);
+    reset_and_free_entries(game, self->group);
     gt_core_holder_destroy(game, self + 0x54u);
     gt_core_holder_destroy(game, address_of(self->f4C));
-    func_08C1FBC4(game, self->f24.f0, vector->f4);
-    const u32 data = self->f24.f0;
+    func_08C1FBC4(game, self->f24.begin, vector->end);
+    const u32 data = self->f24.begin;
     if (data != 0u) free_memory(game, data);
     const u32 weak = self->f1C;
     if (weak != 0u) gt_core_object_release_weak(game, weak);

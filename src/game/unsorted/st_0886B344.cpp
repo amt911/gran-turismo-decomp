@@ -59,8 +59,8 @@ using namespace st_0886B344;
 // Copies the two words at argument 1 to +0x74 and +0x78 of the object held at argument 0 + 4.
 GT_FUNCTION(0x0886B344u, func_0886B344, Void, (Game &game, Ptr<Object_0886B344> self, Ptr<Object_0886924C_1> source)) {
     const Ptr<Object_0886B344_object> object = self->f4;
-    const u32 second = source->f4;
-    const u32 first = source->f0;
+    const u32 second = source->self;
+    const u32 first = source->handler;
     object->f78 = second;
     object->f74 = first;
 }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x0886CBE8u, invoke_method_by_dotted_path, Word, (Game &game, Ptr<Ob
     bool has_colon = true;
     if (colon == 0xFFFFFFFFu) {
         has_colon = false;
-        colon = word(game, whole.f0 - 0xCu);
+        colon = word(game, whole.string_data - 0xCu);
     }
     u32 object;
     if (dot == 0xFFFFFFFFu || dot >= colon) {
@@ -131,7 +131,7 @@ GT_FUNCTION(0x0886CBE8u, invoke_method_by_dotted_path, Word, (Game &game, Ptr<Ob
         copy_source_substring_range(game, address_of(local_C), address_of(whole), 0u, dot);
         const u32 start = dot + 1u;
         const u32 count = colon - dot - 1u;
-        if (word(game, whole.f0 - 0xCu) < start) {
+        if (word(game, whole.string_data - 0xCu) < start) {
             func_08B5AEDC(game, text_08C9F728);
         }
         copy_source_substring_range(game, frame.at(0x10u), address_of(whole), start, count);
@@ -150,14 +150,14 @@ GT_FUNCTION(0x0886CBE8u, invoke_method_by_dotted_path, Word, (Game &game, Ptr<Ob
         high_word_before(game, method);
         result = call_address(game, method, {object, out, rest}).v0;
     }
-    release_string_716(game.rt, game.ctx, whole.f0, frame.at(0u));
+    release_string_716(game.rt, game.ctx, whole.string_data, frame.at(0u));
     return result;
 }
 
 // Updates the range block at argument 0 + 0x24 for the step in float argument 0. While lower (+0x14) <= upper (+0x1C) the value
 // takes +0x10; otherwise it is interpolated from +8 to +0x10 by the (optionally cosine-eased) ratio raised through 0x08B67720.
 GT_FUNCTION(0x08872054u, update_eased_value, Void, (Game &game, Ptr<Object_08872054> self, float step)) {
-    const Ptr<Object_08872054_block> block = address_of(self->f24);
+    const Ptr<Object_08872054_block> block = address_of(self->easing);
     GT_FRAME(0x20u);
     const float upper = block->f1C;
     const float lower = block->f14;
@@ -191,16 +191,16 @@ GT_FUNCTION(0x08872054u, update_eased_value, Void, (Game &game, Ptr<Object_08872
 GT_FUNCTION(0x088741E4u, Class_08CBFA98_destroy_and_free, Void, (Game &game, Ptr<Object_088738E8> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088737EC> held = object->fC;
-        object->f0 = methods_08CBFA98;
+        const Ptr<Object_088737EC> held = object->held_object;
+        object->method_table = methods_08CBFA98;
         clear_record_holders(game, held);
         const u32 owner = object->f10;
         if (owner != 0u) {
-            call_virtual(game, owner, 0u, {owner, object->fC});
+            call_virtual(game, owner, 0u, {owner, object->held_object});
             object->f10 = 0u;
-            object->fC = 0u;
+            object->held_object = 0u;
         }
-        object->f0 = methods_08CBF428;
+        object->method_table = methods_08CBF428;
     }
     operator_delete(game, object);
 }

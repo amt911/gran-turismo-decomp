@@ -52,9 +52,9 @@ GT_FUNCTION(0x08A887F4u, make_float_copy, Word, (Game &game, Ptr<Object_08A887F4
 GT_FUNCTION(0x08A88F54u, hFileStream_seek_and_reset_buffer, Word, (Game &game, Ptr<Object_08A88C48> self, u32 arg)) {
     GT_FRAME(0x10u);
     call_virtual(game, self, 0x120u, {self, arg});
-    const u32 result = static_cast<u32>(seek_file(game, address_of(self->f20), 0u, arg, 0u));
-    if ((self->f18 & 1u) != 0u) {
-        self->f20.f20.fF8.f4 = 0u;
+    const u32 result = static_cast<u32>(seek_file(game, address_of(self->buffer), 0u, arg, 0u));
+    if ((self->flags & 1u) != 0u) {
+        self->buffer.archive_data.file_request.f4 = 0u;
         put(game, self + 0x140u, 0u);
     }
     return result;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A88F54u, hFileStream_seek_and_reset_buffer, Word, (Game &game, P
 GT_FUNCTION(0x08A8A464u, hElementVariable_get_element_value, Word, (Game &game, Ptr<hElementVariable> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A8A464_child> child = self->f18;
+    const Ptr<Object_08A8A464_child> child = self->element_value;
     if (child == 0u) gt_core_null_object_check(game);
     call_virtual(game, child, 0x70u, {address_of(local_0), child, self + 0x1Cu});
     if (out != address_of(local_0)) {
