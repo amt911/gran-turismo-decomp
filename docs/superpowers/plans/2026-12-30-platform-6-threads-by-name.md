@@ -27,21 +27,21 @@ of the vblank, the callback of the drawing, the packets of a film) is a normal c
 ## Files
 
 - Create `host/platform/turns.hpp`, `turns.cpp`: the stacks and the turn. `host/tests/turns_test.cpp`.
-- Modify `host/platform/threads.hpp`, `threads.cpp`: the records without registers, and the 24 answers that give the turn. `clock.cpp`, `channels.cpp`, `films.cpp`, `screen.cpp`: the other 10, each one with
+- Modify `host/platform/threads.hpp`, `threads.cpp`: the records without registers. Create `scheduler.hpp`, `scheduler.cpp`: who runs; `waits.cpp`: the 24 answers that give the turn. `clock.cpp`, `channels.cpp`, `films.cpp`, `screen.cpp`: the other 10, each one with
   its subject. `host/gt_kernel.cpp` keeps the drawing thread and the measures.
 - Modify `host/guest_call.cpp`, `direct_call.cpp`, `diff_harness.cpp`: no stack for each call. Delete `host/fiber.*` at the end.
 - `tools/host_names.py`: `WAITS` is empty. `tools/turns_compare.py`: two logs of turns.
 
 ## Tasks
 
-- [ ] 1. `tools/turns_compare.py` with its tests: two logs of `GT_SCHED_LOG`, equal but for the address, or the first line that is not. Before anything changes: the logs, the sound and the memory of six routes
-  (boot, garage, race, saved game, film, dealer) with the build of `main`, kept outside the repo.
-- [ ] 2. `turns.hpp`: `void start(s32 thread, std::function<void()> body)`, `void switch_to(s32 thread)`, `void ended(s32 thread)`, `void stacks_from(std::span<std::uint8_t>)`, `std::size_t in_use()`. Tests: two threads
+- [x] 1. `tools/turns_compare.py` with its tests: two logs of `GT_SCHED_LOG`, equal but for the address, or the first line that is not. `tools/both_forms.sh` uses it, so what the program
+  before leaves needs no copy: it plays each route with both.
+- [x] 2. `turns.hpp`: `start`, `give`, `forget`, `run`, `leave`, `stacks_from`. Tests: two threads
   that take turns keep their variables; one deleted while it waits; one that ends itself; an exception does not leave its stack; the depth of a stack, and its overflow in a child process.
-- [ ] 3. The scheduler without registers: `ready(thread, answer)`, `wait(reason) -> u32` (gives the turn and comes back with the answer that whoever woke it left), `give_turn_if_higher(reason)`. The 34 answers are C++
-  functions with arguments and a result, in the file of their subject; those of the game's own handlers use `call_game(function, {…})`. Tests by name, in the ones there are (`platform_names_test.cpp`), for
+- [x] 3. The scheduler without registers (`host/platform/scheduler.hpp`): `ready(thread, answer)`, `wait(as, reason) -> u32` (gives the turn and comes back with the answer that whoever woke it left), `give_turn_if_outranked(reason)`. The 34 answers are C++
+  functions with arguments and a result, in the file of their subject; those of the game's own handlers use `call_game(function, {…})`. Tests by name (`host/tests/platform_waits_test.cpp`), for
   each one: it waits, it is woken, the time runs out, it is deleted meanwhile.
-- [ ] 4. The threads run from their own loop (`run_thread`: the function at `pc` until the thread returns), the first one too. `call_guest`, a direct call and the harness lose their return addresses and their suspensions.
+- [x] 4. The threads run from their own loop (`run_thread`: the function at `pc` until the thread returns), the first one too. `call_guest`, a direct call and the harness lose their return addresses and their suspensions.
   `fiber.*` is deleted.
 - [ ] 5. Against the logs of task 1: turns, sound, memory and files the same; `both_forms.sh`; the time of a race. Sabotage: `ready` that puts a thread one place further back changes the log.
 - [ ] 6. FACTS, ROADMAP, README, the design's table; a verdict with every function; the PR.

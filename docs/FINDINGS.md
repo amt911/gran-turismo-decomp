@@ -5046,3 +5046,16 @@ once, without going through the reader's draw command, so with the graphics card
 sees it: the picture is right. Whoever adds a shortcut to `host/gt_ge_exec.cpp` has to look for what hangs from command `0x04`. The dump turns the groups off.
 
 Found: 2026-12-30 · host/gt_ge_exec.cpp, host/tests/direct_draw_test.cpp, before it reached main
+
+## The clock of the console goes on with the calls, so a change of the scheduler moves it (2026-12-30)
+
+The virtual time advances one microsecond for each so many calls (`Runtime::dispatch_boundary`), and who has waited enough runs at that moment. When the threads were copies of the
+registers, each change of turn went back to the dispatcher twice and counted two calls. With one C++ stack for each thread nothing goes back, those two calls are missing, and every later turn
+comes at another time: another order, other pictures. `host/platform/scheduler.cpp` (`arrive`) still counts them, before the thread that got the turn goes on.
+
+What the game's `longjmp` does (gzip, `08B25968` to `08B181E0`) is no longer a call that never returns: the return address of each nested call is another one (`0x0BAE0000 + 4 * depth`), so
+the call that is reached is known, and a C++ exception (`JumpedOut`) ends the ones in between.
+
+Three mistakes of the old scheduler that the new tests showed, none of them seen in the game: a thread suspended by another one while it slept for a time stopped the program with "deadlock" if it
+was the first to wake; a thread that waited for a semaphore could be woken by `sceKernelWakeupThread`; and a case of the harness that went on for real gave back the return address
+of another case that had begun inside it.
