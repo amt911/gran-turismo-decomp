@@ -1,0 +1,13 @@
+# Functions of one shape (the same instructions with other constants) that do the same for the class of the function they call (tools/shape_names.py).
+# example	calls	word	evidence
+08808524	the_class	holder_class	goes on in the_class, for the functions that check what a holder holds
+08804560	enlist_class	enlist_at_start	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start
+0880456C	enlist_class	enlist_at_end	calls enlist_class with 0 and 0xFFFF, as the program does for its globals at the end
+088087B0	holder_class	take_if_class	gives the holder the object of the other when it is of the class, and says if it did
+0880881C	holder_class	take_or_empty	take_if_class, but nothing is right too
+088088C8	take_or_empty	holder_from	empties the holder and then calls take_or_empty
+0880A414	construct	new_object	memory for an object, its constructor, and a holder for it
+0881A664	construct	new_object_for	new_object, with one more value received
+0880A464	new_object	new_into	makes one with new_object and gives it to the holder received
+08BFD308	destroy	destroy_from_part	destroy, for who knows the object by a part inside it
+08BFD308	destroy_and_free	destroy_and_free_from_part	destroy_and_free, for who knows the object by a part inside it

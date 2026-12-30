@@ -10,7 +10,7 @@ import argparse
 import re
 import sys
 from collections import Counter, defaultdict
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -145,8 +145,8 @@ def place_names(places: Mapping[tuple[str, int], tuple[str, str]], tables: Mappi
     return out
 
 
-def _puts(program: Program, function: int) -> int | None:
-    """The first method table that a function puts in the object it receives: at its start, where a0 or a copy of it points."""
+def tables_put(program: Program, function: int) -> Iterator[int | None]:
+    """The method tables that a function puts in the object it receives, in order: at its start, where a0 or a copy of it points."""
     known, objects = {0: 0}, {4}
     for address in range(function, function + program.functions[function], 4):
         word = program.word(address)
@@ -156,7 +156,7 @@ def _puts(program: Program, function: int) -> int | None:
         operation, source, target, result = word >> 26, word >> 21 & 31, word >> 16 & 31, word >> 11 & 31
         if operation == 43:  # sw
             if source in objects and word & 0xFFFF == 0:
-                return known.get(target)
+                yield known.get(target)
             continue
         value, copies = None, False
         if operation == 15:
@@ -175,7 +175,6 @@ def _puts(program: Program, function: int) -> int | None:
             objects.add(target)
         if value is not None:
             known[target] = value
-    return None
 
 
 def destructors(program: Program, starts: Iterable[int], classes: Mapping[int, str], frees: Collection[int], others: Collection[int]) -> list[Name]:
@@ -185,7 +184,7 @@ def destructors(program: Program, starts: Iterable[int], classes: Mapping[int, s
     for table in sorted(starts):
         for place, word in ((0, "destroy"), (4, "destroy_and_free")):
             function = program.pointers.get(table + place)
-            if function not in program.functions or function in others or in_places[function] > 1 or _puts(program, function) != table:
+            if function not in program.functions or function in others or in_places[function] > 1 or next(tables_put(program, function), None) != table:
                 continue
             if place and not any(called in frees for called, _ in program.calls(function)):
                 continue
@@ -234,6 +233,11 @@ def of_the_game(program: Program, others: Mapping[int, str]) -> tuple[list[Name]
     return names + destructors(program, starts, {t: c.name for t, c in classes.items()}, FREES, taken), left
 
 
+def older_names() -> dict[int, str]:  # pragma: no cover
+    """config/symbol_addrs.txt without what comes from config/names.tsv."""
+    return {int(m[2], 16): m[1] for m in re.finditer(r"^(\S+) = 0x([0-9A-F]{8});(?!.*config/names\.tsv)", SYMBOLS.read_text(), re.MULTILINE)}
+
+
 def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over the whole game
     parser = argparse.ArgumentParser(prog="tools.registered", description=__doc__.splitlines()[0])
     parser.add_argument("--write", action="store_true", help="put them in config/names.tsv; without it, count them")
@@ -242,8 +246,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over t
     args = parser.parse_args(argv)
     table = read_table(TABLE.read_text())
     program = load_program(args.elf, args.functions)
-    older = {int(m[2], 16): m[1] for m in re.finditer(r"^(\S+) = 0x([0-9A-F]{8});(?!.*config/names\.tsv)", SYMBOLS.read_text(), re.MULTILINE)}
-    names, left = of_the_game(program, older)
+    names, left = of_the_game(program, older_names())
     new = {n.address: n for n in names if n.address not in table}
     print("\n".join(f"{address:08X} {why}" for address, why in left))
     print(f"{len(names)} names ({sum(n.kind == 'game' for n in names)} of the game), {len(new)} not in the table, {len(left)} left")
