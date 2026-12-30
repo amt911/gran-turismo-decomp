@@ -20,13 +20,13 @@ namespace gt::game {
 using namespace structured;
 
 // Asks 0x08C03524 for an object and, while its field_14 is zero, hands self on to 0x089959D4.
-GT_FUNCTION(0x089D0358u, func_089D0358, Word, (Game &game, Ptr<Object_0896E9F4_1> self)) {
+GT_FUNCTION(0x089D0358u, mListBox_property_map, Word, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089D0358_object> object = func_08C03524(game);
         if (object->f14 != 0u) return object;
     }
-    return func_089959D4(game, pointer_cast<mScrollRange>(self));
+    return mScrollRange_property_map(game, pointer_cast<mScrollRange>(self));
 }
 
 // (destination, unused, mode, source handle): mode 0 assigns destination a new float object made from the float at +0x138 of the

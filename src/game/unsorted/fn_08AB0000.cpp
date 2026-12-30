@@ -286,7 +286,7 @@ GT_FUNCTION(0x08AB14F4u, hUByte_to_float, Float, (Game &game, Ptr<hUByte> self))
     return static_cast<float>(value);
 }
 
-GT_FUNCTION(0x08AB1548u, func_08AB1548, Word, (Game &game, Ptr<hUByte> self, u32 index)) {
+GT_FUNCTION(0x08AB1548u, hUByte_byte_address, Word, (Game &game, Ptr<hUByte> self, u32 index)) {
     u32 count;
     {
         GT_FRAME(0x10u);

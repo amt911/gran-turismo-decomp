@@ -16,6 +16,7 @@
 
 - [x] 1. The first two places of the 1,706 method tables: 1,173 destructors.
 - [x] 2. Constructors (167), the functions that register the members of a class (199), and 11 rules for shapes (1,620).
-- [ ] 3. `same_code` over all the sources, tests, verdict.
-- [ ] 4. The places of the tables that only a family has (windows, actors, events), in `config/class_places.tsv`: read in several classes, as the first 30.
+- [x] 3. `same_code` over all the sources, tests, verdict.
+- [x] 4. The places of the tables that only a family has (windows, actors, events), in `config/class_places.tsv`: read in several classes, as the first 30. 15 more places, 230 methods. About 950 methods are left in 231 places, most of them with one to three methods each: the model
+  of step 5 names those better, one by one. Clear in part and left out: F0 and F4 of `hObject`, 148, 14C, 188 and 18C of `mNode`, 20C, 214 and 224 of `mWidget`.
 - [ ] 5. Shapes with no class to take: what gives a field, a global or a constant. First decide what they are called: the name has to say more than the code does, or they stay with their address and count as such.

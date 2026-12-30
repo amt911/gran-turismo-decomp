@@ -274,7 +274,7 @@ GT_FUNCTION(0x08A79AACu, func_08A79AAC, Word, (Game &game, u32 out, u32 a1, u32 
     return gt_core_holder_destroy(game, &made);
 }
 
-// func_08A79D80(x, out): out = a value Holder_copy_2 builds from &x; func_08A531C0(this, _, x) -> this
+// func_08A79D80(x, out): out = a value Holder_copy_2 builds from &x; stStructure_get_value(this, _, x) -> this
 // = a value func_08A577FC builds from &x.
 GT_FUNCTION(0x08A79D80u, func_08A79D80, Void, (Game &game, u32 x, u32 out)) {
     GT_FRAME(0x20u);
@@ -868,7 +868,7 @@ GT_FUNCTION(0x08A7BF7Cu, func_08A7BF7C, Word, (Game &game, Ptr<Object_089B3448> 
     return value;
 }
 
-GT_FUNCTION(0x08A7BFC8u, func_08A7BFC8, Word, (Game &game, Ptr<Object_089B3448> self)) {
+GT_FUNCTION(0x08A7BFC8u, hModule_key_count, Word, (Game &game, Ptr<Object_089B3448> self)) {
     return func_08A7BF7C(game, self);
 }
 

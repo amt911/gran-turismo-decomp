@@ -899,7 +899,7 @@ GT_FUNCTION(0x08A8AB78u, hDouble_to_double, DoubleWord, (Game &game, Ptr<hDouble
     return pair(self->f18, self->f1C);
 }
 
-GT_FUNCTION(0x08A8AB84u, func_08A8AB84, Word, (Game &game, Ptr<hDouble> self, u32 index)) {
+GT_FUNCTION(0x08A8AB84u, hDouble_byte_address, Word, (Game &game, Ptr<hDouble> self, u32 index)) {
     u32 count;
     {
         GT_FRAME(0x10u);

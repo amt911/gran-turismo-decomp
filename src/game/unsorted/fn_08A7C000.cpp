@@ -140,9 +140,9 @@ GT_FUNCTION(0x08A7C3E4u, hModule_holder_from_2, Word, (Game &game, Ptr<u32> obje
     return hModule_take_or_empty(game, object, argument_value);
 }
 
-// func_08A7C424(this, holder) -> whether this's virtual +0x10C(&result, &key) leaves a result, for the key
+// hModule_has_key(this, holder) -> whether this's virtual +0x10C(&result, &key) leaves a result, for the key
 // the held object's virtual +0x5C builds.
-GT_FUNCTION(0x08A7C424u, func_08A7C424, Word, (Game &game, Ptr<Object_08A7C424> self, Ptr<Object_08A7C424_1> holder)) {
+GT_FUNCTION(0x08A7C424u, hModule_has_key, Word, (Game &game, Ptr<Object_08A7C424> self, Ptr<Object_08A7C424_1> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

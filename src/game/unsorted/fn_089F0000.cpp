@@ -412,7 +412,7 @@ GT_FUNCTION(0x089F177Cu, func_089F177C, Word, (Game &game, Ptr<Object_089E1C90> 
     return call_address(game, table->f230, {self, 1u}).v0;
 }
 
-GT_FUNCTION(0x089F17B0u, func_089F17B0, Word, (Game &game, Ptr<Object_089E1C90> self, Ptr<Object_089F17B0_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089F17B0u, mFrameImageFace_call_member, Word, (Game &game, Ptr<Object_089E1C90> self, Ptr<Object_089F17B0_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089F17B0_object> object = self + adjustment;

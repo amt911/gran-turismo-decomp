@@ -111,13 +111,13 @@ GT_FUNCTION(0x089CAF80u, mMBox_fill_class, Word, (Game &game)) {
 }
 
 // Calls 0x08C021D0; when the word at result + 0x14 is zero, tail-calls 0x08A0E050 with a0 (self). Otherwise returns.
-GT_FUNCTION(0x089CB0C0u, func_089CB0C0, Word, (Game &game, Ptr<Object_08966DA4> self)) {
+GT_FUNCTION(0x089CB0C0u, mMBox_property_map, Word, (Game &game, Ptr<Object_08966DA4> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089CB0C0_found> found = func_08C021D0(game);
         if (found->f14 != 0u) return found;
     }
-    return func_08A0E050(game, self);
+    return mBox_property_map(game, self);
 }
 
 // Tail-calls 0x089CBF78 with a0 = 1 and a1 = 0xFFFF.

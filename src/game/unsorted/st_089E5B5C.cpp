@@ -92,13 +92,13 @@ GT_FUNCTION(0x089E6460u, MIconBox_enterDragMode, Word, (Game &game, u32, u32 nam
 }
 
 // Calls 0x0899B180 on the object unless the record returned by 0x08C098CC has a non-zero word at +0x14.
-GT_FUNCTION(0x089E6758u, func_089E6758, Word, (Game &game, Ptr<mIconBox> object)) {
+GT_FUNCTION(0x089E6758u, mIconBox_property_map, Word, (Game &game, Ptr<mIconBox> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089E6758_record> record = func_08C098CC(game);
         if (record->f14 != 0u) return record;
     }
-    return func_0899B180(game, pointer_cast<mScrollArea>(object));
+    return mScrollArea_property_map(game, pointer_cast<mScrollArea>(object));
 }
 
 // Number of 4-byte elements in the vector of the current entry (index at object+0x180, 12-byte entries from object+0x160).

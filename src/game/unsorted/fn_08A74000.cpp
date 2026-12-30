@@ -807,11 +807,11 @@ GT_FUNCTION(0x08A76BF8u, func_08A76BF8, Word, (Game &game, u32 self)) {
     return self;
 }
 
-GT_FUNCTION(0x08A76C20u, func_08A76C20, Word, (Game &)) {
+GT_FUNCTION(0x08A76C20u, hObject_key_count, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08A76C28u, func_08A76C28, Word, (Game &)) {
+GT_FUNCTION(0x08A76C28u, hObject_has_key, Word, (Game &)) {
     return 0u;
 }
 
@@ -848,17 +848,17 @@ GT_FUNCTION(0x08A76CB8u, func_08A76CB8, Word, (Game &game, u32 value)) {
     }
 }
 
-GT_FUNCTION(0x08A76CE8u, func_08A76CE8, Word, (Game &)) {
+GT_FUNCTION(0x08A76CE8u, hObject_byte_address, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08A76CF0u, func_08A76CF0, Void, (Game &)) {
+GT_FUNCTION(0x08A76CF0u, hObject_copy_bytes, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08A76CF8u, func_08A76CF8, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08A76D68u, func_08A76D68, Void, (Game &)) {
+GT_FUNCTION(0x08A76D68u, hObject_assign_value, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08A76D70u, hObject_converted, Word, (Game &game, u32 self)) {

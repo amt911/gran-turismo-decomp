@@ -121,7 +121,7 @@ GT_FUNCTION(0x0898D8A0u, func_0898D8A0, Word, (Game &game, Ptr<mTextBoxFace> sel
 // 0x0898D910 (a0 = the object, a1 = ?, a2 = a holder; v0 = 0 by default, else 2): the holder's code at +0x28 selects a step: 0xFF52 and 0xFF97 run
 // 0x0898D854(object, 1), 0xFF54 and 0xFF99 run 0x0898D8A0(object, 1), 0xFF55 runs 0x0898D854(object, 0x10) and 0xFF56 runs 0x0898D8A0(object,
 // 0x10); every one of them answers 2. Code 0xFF1B clears the object's word +0x4BC and byte +0x4C0 when that byte is set, also answering 2.
-GT_FUNCTION(0x0898D910u, func_0898D910, Word, (Game &game, Ptr<mTextBoxFace> object, u32, Ptr<Object_0898D910_2> holder)) {
+GT_FUNCTION(0x0898D910u, mTextBoxFace_key_pressed, Word, (Game &game, Ptr<mTextBoxFace> object, u32, Ptr<Object_0898D910_2> holder)) {
     GT_FRAME(0x10u);
     const u32 code = holder->f28;
     u32 answer = 0u;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x0898D9E8u, func_0898D9E8, Void, (Game &game, Ptr<mTextBoxFace>, Pt
     if (static_cast<s32>(value) < 0) address->f0 = modulus + value;
 }
 
-GT_FUNCTION(0x0898DA18u, func_0898DA18, Word, (Game &game, Ptr<mTextBoxFace> self, Ptr<Object_0898DA18_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x0898DA18u, mTextBoxFace_call_member, Word, (Game &game, Ptr<mTextBoxFace> self, Ptr<Object_0898DA18_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_0898DA18_object> object = self + adjustment;

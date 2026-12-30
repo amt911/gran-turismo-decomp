@@ -575,7 +575,7 @@ GT_FUNCTION(0x08A85674u, hInt_copy_from, Void, (Game &game, Ptr<hInt> value, Ptr
     }
 }
 
-GT_FUNCTION(0x08A856B4u, func_08A856B4, Word, (Game &game, Ptr<hInt> self, u32 index)) {
+GT_FUNCTION(0x08A856B4u, hInt_byte_address, Word, (Game &game, Ptr<hInt> self, u32 index)) {
     u32 count;
     {
         GT_FRAME(0x10u);
@@ -1260,7 +1260,7 @@ GT_FUNCTION(0x08A8798Cu, hFloat_to_double, Word, (Game &game, Ptr<hFloat> self))
     return static_cast<u32>(func_08B70F28(game, self->f14));
 }
 
-GT_FUNCTION(0x08A879E8u, func_08A879E8, Word, (Game &game, Ptr<hFloat> self, u32 index)) {
+GT_FUNCTION(0x08A879E8u, hFloat_byte_address, Word, (Game &game, Ptr<hFloat> self, u32 index)) {
     u32 count;
     {
         GT_FRAME(0x10u);

@@ -37,9 +37,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_089DFA40 for a caller that holds the address 0x38 bytes past the start of the object
+// mImageFace_call_member for a caller that holds the address 0x38 bytes past the start of the object
 GT_FUNCTION(0x08C08004u, func_08C08004, Word, (Game &game, u32 inner, Ptr<Object_089DFA40_1> pointer, u32 argument_value)) {
-    return func_089DFA40(game, inner + 0xFFFFFFC8u, pointer, argument_value);
+    return mImageFace_call_member(game, inner + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C08028u, func_08C08028, Word, (Game &)) {
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08C08F74u, mImageFace_destroy_and_free_from_part, Void, (Game &gam
 }
 
 GT_FUNCTION(0x08C0921Cu, func_08C0921C, Word, (Game &game, u32 self)) {
-    return func_089E2EE4(game, self + 0xFFFFFFC8u);
+    return mImageFace_property_map(game, self + 0xFFFFFFC8u);
 }
 
 // Resizes a list of 8-byte entries to match the object's count, telling the listener about each one.
@@ -410,9 +410,9 @@ GT_FUNCTION(0x08C09670u, func_08C09670, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D76EA0;
 }
 
-// func_089E5084 for a caller that holds the address 0x38 bytes past the start of the object
+// mIconBox_call_member for a caller that holds the address 0x38 bytes past the start of the object
 GT_FUNCTION(0x08C0968Cu, func_08C0968C, Word, (Game &game, u32 inner, Ptr<Object_089E5084_1> pointer, u32 argument_value)) {
-    return func_089E5084(game, inner + 0xFFFFFFC8u, pointer, argument_value);
+    return mIconBox_call_member(game, inner + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 // func_08C02440 with other constants:
@@ -522,7 +522,7 @@ GT_FUNCTION(0x08C098CCu, func_08C098CC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C0994Cu, func_08C0994C, Word, (Game &game, u32 self)) {
-    return func_089E6758(game, self + 0xFFFFFFC8u);
+    return mIconBox_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C09954u, mIconBox_destroy_from_part, Word, (Game &game, u32 self)) {
@@ -745,9 +745,9 @@ GT_FUNCTION(0x08C0AAA0u, func_08C0AAA0, Word, (Game &game, Ptr<Object_08C0AAA0> 
     return g_08D76EC8;
 }
 
-// func_089EDBFC for a caller that holds the address 0x38 bytes past the start of the object
+// mGraphFace_call_member for a caller that holds the address 0x38 bytes past the start of the object
 GT_FUNCTION(0x08C0AABCu, func_08C0AABC, Word, (Game &game, u32 inner, Ptr<Object_089EDBFC_1> pointer, u32 argument_value)) {
-    return func_089EDBFC(game, inner + 0xFFFFFFC8u, pointer, argument_value);
+    return mGraphFace_call_member(game, inner + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0AAC4u, func_08C0AAC4, Void, (Game &game, Ptr<Object_08C0AAA0> self, u32 text, Ptr<Object_08C0AAC4_2> pair)) {
@@ -951,7 +951,7 @@ GT_FUNCTION(0x08C0B2D8u, func_08C0B2D8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C0B358u, func_08C0B358, Word, (Game &game, u32 self)) {
-    return func_089EF1F4(game, self + 0xFFFFFFC8u);
+    return mGraphFace_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0B360u, mGraphFace_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
@@ -1018,9 +1018,9 @@ GT_FUNCTION(0x08C0B428u, func_08C0B428, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D76EF0;
 }
 
-// func_089F17B0 for the object that starts 0x38 bytes before `subobject`
+// mFrameImageFace_call_member for the object that starts 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C0B444u, func_08C0B444, Word, (Game &game, u32 subobject, Ptr<Object_089F17B0_1> pointer, u32 argument_value)) {
-    return func_089F17B0(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mFrameImageFace_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0B468u, mFrameImageFace_destroy_from_part, Word, (Game &game, u32 self)) {
@@ -1032,7 +1032,7 @@ GT_FUNCTION(0x08C0B470u, mFrameImageFace_destroy_and_free_from_part, Void, (Game
 }
 
 GT_FUNCTION(0x08C0B4F8u, func_08C0B4F8, Word, (Game &game, u32 self)) {
-    return func_089F4640(game, self + 0xFFFFFFC8u);
+    return mFrameImageFace_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0B500u, func_08C0B500, Word, (Game &)) {
@@ -1089,9 +1089,9 @@ GT_FUNCTION(0x08C0B560u, func_08C0B560, Word, (Game &game, Ptr<Object_08C0B560> 
     return g_08D76F18;
 }
 
-// func_089F6300 for the object that starts 0x38 bytes before `subobject`
+// mFadeActor_call_member for the object that starts 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C0B57Cu, func_08C0B57C, Word, (Game &game, u32 subobject, Ptr<Object_089F6300_1> pointer, u32 argument_value)) {
-    return func_089F6300(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mFadeActor_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0B584u, func_08C0B584, Word, (Game &game, Ptr<Object_08C0B560> self, u32 value, Ptr<Object_08C0B584_2> pair)) {

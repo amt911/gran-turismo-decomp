@@ -552,7 +552,7 @@ GT_FUNCTION(0x089F62F4u, func_089F62F4, Void, (Game &game, Ptr<mFadeActor> self,
     self->f98 = static_cast<u8>(flag ^ 0x1u);
 }
 
-GT_FUNCTION(0x089F6300u, func_089F6300, Word, (Game &game, Ptr<mFadeActor> self, Ptr<Object_089F6300_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089F6300u, mFadeActor_call_member, Word, (Game &game, Ptr<mFadeActor> self, Ptr<Object_089F6300_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089F6300_object> object = self + adjustment;
@@ -647,7 +647,7 @@ GT_FUNCTION(0x089F66DCu, func_089F66DC, Float, (Game &game, Ptr<mFadeActor> self
     return aim;
 }
 
-// func_089F6748(self, argument): a scrolling value. step = self[0x88] * func_089A8E8C(argument); start / end = self[0x80], self[0x84]. With the byte
+// mFadeActor_advance(self, argument): a scrolling value. step = self[0x88] * func_089A8E8C(argument); start / end = self[0x80], self[0x84]. With the byte
 // self[0x98] set the limit is self[0x84] + |self[0x94]| and the signed step is +step when self[0x80] < self[0x84], else the limit is
 // self[0x84] - |self[0x94]| and the signed step -step; with it clear the limit is self[0x80] - |self[0x90]| and the signed step -step when
 // self[0x80] < self[0x84], else self[0x80] + |self[0x90]| and +step.
@@ -662,7 +662,7 @@ GT_FUNCTION(0x089F66DCu, func_089F66DC, Float, (Game &game, Ptr<mFadeActor> self
 // delay slots included): `if (start < end) {`; `} else if (start < end) {`; `if (self->f99 != 0u) {`;
 // `const float lo = start < end ? start : end, hi = start < end ? end : start;`; `if (!(lo < value)) value = lo;`;
 // `if (offset == 0.0f || self->f9C == 0u) {`; `const auto shifted = [&]() { return plus ? self->f7C + std::fabs(float(self->f8C)) : ...`
-GT_FUNCTION(0x089F6748u, func_089F6748, Word, (Game &game, Ptr<mFadeActor> self, Ptr<Object_08809BB0_1> argument)) {
+GT_FUNCTION(0x089F6748u, mFadeActor_advance, Word, (Game &game, Ptr<mFadeActor> self, Ptr<Object_08809BB0_1> argument)) {
     const float scale = self->f88;
     const float step = hot::psp_mul(scale, func_089A8E8C(game, argument));
     const u32 reversing = self->f98;
@@ -915,7 +915,7 @@ GT_FUNCTION(0x089F78A4u, func_089F78A4, Word, (Game &game, Ptr<mFaceColorInterpo
     return result;
 }
 
-GT_FUNCTION(0x089F78CCu, func_089F78CC, Word, (Game &game, Ptr<mFaceColorInterpolator> self, Ptr<Object_089F78CC_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089F78CCu, mFaceColorInterpolator_call_member, Word, (Game &game, Ptr<mFaceColorInterpolator> self, Ptr<Object_089F78CC_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089F78CC_object> object = self + adjustment;

@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A3FE08u, mGamePort_data, Word, (Game &game, u32 out, u32 source_
 
 // (object, list, slot): with an empty slot, hands each of the object's +0x3C entries to 0x08A56824 with the slot; otherwise, when the
 // slot value's virtual +0x78 is true, stores up to that many items (virtual +0x7C / +0x84) into the list.
-GT_FUNCTION(0x08A5AB64u, func_08A5AB64, Word, (Game &game, Ptr<stArray> self, Ptr<Object_08A54104_1> list, Ptr<Object_08A5AB64_2> slot)) {
+GT_FUNCTION(0x08A5AB64u, stArray_set_value, Word, (Game &game, Ptr<stArray> self, Ptr<Object_08A54104_1> list, Ptr<Object_08A5AB64_2> slot)) {
     u32 result = 0u;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);

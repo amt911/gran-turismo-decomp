@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A5670Cu, func_08A5670C, Word, (Game &game, Ptr<Object_08A54104_1
 
 // (object, slot): when the handler at object+0x14 answers non-zero at vtable+0x164, fills a stack record from the object in
 // `slot` (vtable+0x5C), passes it to 0x08A566A8 and releases it; returns 1 if 0x08A566A8 answered non-zero, else 0.
-GT_FUNCTION(0x08A56DDCu, func_08A56DDC, Word, (Game &game, Ptr<Object_08A54104_1> object, Ptr<Object_08A56DDC_1> slot)) {
+GT_FUNCTION(0x08A56DDCu, stRecord_has_key, Word, (Game &game, Ptr<Object_08A54104_1> object, Ptr<Object_08A56DDC_1> slot)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A56358_result> handler = object->f14;

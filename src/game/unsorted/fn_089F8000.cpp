@@ -75,14 +75,14 @@ GT_FUNCTION(0x089F8A68u, func_089F8A68, Void, (Game &game)) {
     func_089F88A0(game, object);
 }
 
-GT_FUNCTION(0x089F8A88u, func_089F8A88, Word, (Game &game, Ptr<mFaceColorInterpolator> self)) {
+GT_FUNCTION(0x089F8A88u, mFaceColorInterpolator_property_map, Word, (Game &game, Ptr<mFaceColorInterpolator> self)) {
     u32 record;
     {
         GT_FRAME(0x10u);
         record = func_08C0C820(game);
     }
     const Ptr<Object_089F8A88_record> result = record;
-    if (Ptr<Object_089F8A88_record>(record)->f14 == 0u) return func_089D8EB8(game, pointer_cast<mInterpolator>(self));
+    if (Ptr<Object_089F8A88_record>(record)->f14 == 0u) return mInterpolator_property_map(game, pointer_cast<mInterpolator>(self));
     return result;
 }
 

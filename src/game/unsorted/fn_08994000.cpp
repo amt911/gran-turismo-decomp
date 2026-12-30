@@ -331,7 +331,7 @@ GT_FUNCTION(0x08995064u, func_08995064, Void, (Game &game, Ptr<Object_0898D9C0> 
     if (answer != 0u) func_08A0E918(game, answer, x, y, z, w);
 }
 
-GT_FUNCTION(0x089950FCu, func_089950FC, Word, (Game &game, Ptr<mScrollRange> self, Ptr<Object_089950FC_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089950FCu, mScrollRange_call_member, Word, (Game &game, Ptr<mScrollRange> self, Ptr<Object_089950FC_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089950FC_object> object = self + adjustment;
@@ -561,7 +561,7 @@ GT_FUNCTION(0x08995DA8u, func_08995DA8, Word, (Game &, Ptr<Object_08995DA8> self
     return self + 384u;
 }
 
-GT_FUNCTION(0x08995EA0u, func_08995EA0, Word, (Game &game, Ptr<Object_089699D8> self, Ptr<Object_08995EA0_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x08995EA0u, mScrollClip_call_member, Word, (Game &game, Ptr<Object_089699D8> self, Ptr<Object_08995EA0_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08995EA0_object> object = self + adjustment;

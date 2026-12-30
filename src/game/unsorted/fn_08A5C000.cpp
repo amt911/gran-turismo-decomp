@@ -446,7 +446,7 @@ GT_FUNCTION(0x08A5D944u, hULong_to_uint64, DoubleWord, (Game &game, Ptr<hULong> 
 }
 
 // Templates of their families (the members are the batch 148 rows below).
-GT_FUNCTION(0x08A5DA68u, func_08A5DA68, Word, (Game &game, Ptr<hULong> self, u32 index)) {
+GT_FUNCTION(0x08A5DA68u, hULong_byte_address, Word, (Game &game, Ptr<hULong> self, u32 index)) {
     u32 count;
     {
         GT_FRAME(0x10u);
@@ -878,7 +878,7 @@ GT_FUNCTION(0x08A5F5E4u, hUInt_copy_from, Void, (Game &game, Ptr<hUInt> value, P
     }
 }
 
-GT_FUNCTION(0x08A5F624u, func_08A5F624, Word, (Game &game, Ptr<hUInt> self, u32 index)) {
+GT_FUNCTION(0x08A5F624u, hUInt_byte_address, Word, (Game &game, Ptr<hUInt> self, u32 index)) {
     u32 count;
     {
         GT_FRAME(0x10u);

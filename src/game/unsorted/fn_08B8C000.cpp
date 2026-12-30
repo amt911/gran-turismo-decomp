@@ -628,7 +628,7 @@ GT_FUNCTION(0x08B8DFD8u, stObject_object_size, Word, (Game &)) {
     return 60u;
 }
 
-GT_FUNCTION(0x08B8DFE0u, func_08B8DFE0, Word, (Game &)) {
+GT_FUNCTION(0x08B8DFE0u, stObject_value_size, Word, (Game &)) {
     return 4u;
 }
 

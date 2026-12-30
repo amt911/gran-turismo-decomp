@@ -372,7 +372,7 @@ GT_FUNCTION(0x08965D98u, func_08965D98, Word, (Game &game, Ptr<Object_08965D98> 
 }
 
 // Calls a C++ member function pointer {this adjustment and virtual bit, target or slot} with one argument.
-GT_FUNCTION(0x08965DA0u, func_08965DA0, Word, (Game &game, u32 self, Ptr<Object_08965DA0_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x08965DA0u, mWidget_call_member, Word, (Game &game, u32 self, Ptr<Object_08965DA0_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08965DA0_object> object = self + adjustment;

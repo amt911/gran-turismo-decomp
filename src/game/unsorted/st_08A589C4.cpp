@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A596C4u, stInt_enlist_at_start, Word, (Game &game)) {
 
 // target = a1's slot at +0x1C, or +0xC of the object at a1+0x18 (reported as 0x08CAF9AC if null through 0x08A5BB7C);
 // if *a2 is non-null, stores virtual slot 0x3C of it into *target.
-GT_FUNCTION(0x08A598FCu, func_08A598FC, Void, (Game &game, Ptr<stInt>, Ptr<Object_08A598FC_1> owner, Ptr<Object_08A598FC_2> source_holder)) {
+GT_FUNCTION(0x08A598FCu, stInt_set_value, Void, (Game &game, Ptr<stInt>, Ptr<Object_08A598FC_1> owner, Ptr<Object_08A598FC_2> source_holder)) {
     GT_FRAME(0x10u);
     Ptr<Object_08A598FC_target> target = owner->f1C;
     if (target == 0u) {

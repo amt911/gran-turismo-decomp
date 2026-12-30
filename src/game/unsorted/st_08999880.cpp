@@ -59,13 +59,13 @@ GT_FUNCTION(0x0899A654u, mScrollBox_fill_class, Word, (Game &game)) {
 }
 
 // Passes the object to 0x08A0E050 unless the word at +0x14 of what 0x08BF3384 returns is set.
-GT_FUNCTION(0x0899A794u, func_0899A794, Word, (Game &game, Ptr<mScrollBox> object)) {
+GT_FUNCTION(0x0899A794u, mScrollBox_property_map, Word, (Game &game, Ptr<mScrollBox> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0899A794_state> state = func_08BF3384(game);
         if (state->f14 != 0u) return state;
     }
-    return func_08A0E050(game, object);
+    return mBox_property_map(game, object);
 }
 
 // Calls 0x0899AAD0 with the fixed arguments (1, 0xFFFF).
@@ -74,13 +74,13 @@ GT_FUNCTION(0x0899AC90u, mScrollArea_enlist_at_start, Word, (Game &game)) {
 }
 
 // Passes the object to 0x08A027C8 unless the word at +0x14 of what 0x08BF37C0 returns is set.
-GT_FUNCTION(0x0899B180u, func_0899B180, Word, (Game &game, Ptr<mScrollArea> object)) {
+GT_FUNCTION(0x0899B180u, mScrollArea_property_map, Word, (Game &game, Ptr<mScrollArea> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0899B180_state> state = func_08BF37C0(game);
         if (state->f14 != 0u) return state;
     }
-    return func_08A027C8(game, object);
+    return mComposite_property_map(game, object);
 }
 
 // Calls 0x0899B224 on the object whose pointer is stored at 0x08CF4648.

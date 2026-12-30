@@ -343,7 +343,7 @@ GT_FUNCTION(0x08A80F28u, hMap_enlist_class, Word, (Game &game, u32 phase, u32 pr
     return 0xFFFFu;
 }
 
-GT_FUNCTION(0x08A80F84u, func_08A80F84, Word, (Game &game, Ptr<Object_08A80F84> self)) {
+GT_FUNCTION(0x08A80F84u, hMap_key_count, Word, (Game &game, Ptr<Object_08A80F84> self)) {
     return self->f14.f4.f10;
 }
 
@@ -1025,7 +1025,7 @@ GT_FUNCTION(0x08A82CC0u, hLong_to_double, Word, (Game &game, Ptr<hLong> self)) {
     return static_cast<u32>(func_08B6EE80(game, self->f18, self->f1C));
 }
 
-GT_FUNCTION(0x08A82CE0u, func_08A82CE0, Word, (Game &game, Ptr<hLong> self, u32 index)) {
+GT_FUNCTION(0x08A82CE0u, hLong_byte_address, Word, (Game &game, Ptr<hLong> self, u32 index)) {
     u32 count;
     {
         GT_FRAME(0x10u);

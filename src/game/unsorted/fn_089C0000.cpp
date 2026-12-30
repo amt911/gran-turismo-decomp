@@ -396,7 +396,7 @@ GT_FUNCTION(0x089C1760u, func_089C1760, Word, (Game &game, Ptr<mMoveActor> self)
     return func_08A105B8(game, pointer_cast<Object_08A105B8>(self));
 }
 
-GT_FUNCTION(0x089C1778u, func_089C1778, Word, (Game &game, Ptr<mMoveActor> self, Ptr<Object_089C1778_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089C1778u, mMoveActor_call_member, Word, (Game &game, Ptr<mMoveActor> self, Ptr<Object_089C1778_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089C1778_object> object = self + adjustment;

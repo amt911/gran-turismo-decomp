@@ -338,7 +338,7 @@ GT_FUNCTION(0x089996ACu, mScrollBox_forget_class, Word, (Game &game)) {
     return ((data_08CFC5E4) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08999708u, func_08999708, Word, (Game &game, Ptr<mScrollBox> self, Ptr<Object_08999708_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x08999708u, mScrollBox_call_member, Word, (Game &game, Ptr<mScrollBox> self, Ptr<Object_08999708_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08999708_object> object = self + adjustment;
@@ -682,7 +682,7 @@ GT_FUNCTION(0x0899A9D8u, func_0899A9D8, Word, (Game &game, u32 target)) {
     return func_089948F4(game, target, &g_08CF6ED8);
 }
 
-GT_FUNCTION(0x0899AA2Cu, func_0899AA2C, Word, (Game &game, Ptr<mScrollArea> self, Ptr<Object_0899AA2C_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x0899AA2Cu, mScrollArea_call_member, Word, (Game &game, Ptr<mScrollArea> self, Ptr<Object_0899AA2C_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_0899AA2C_object> object = self + adjustment;

@@ -68,9 +68,9 @@ GT_FUNCTION(0x08BF409Cu, func_08BF409C, Word, (Game &game, Ptr<Object_08BF409C> 
     return g_08D76C28;
 }
 
-// func_0899D5D4 for the object that starts 0x38 bytes before `part`
+// mScaleBar_call_member for the object that starts 0x38 bytes before `part`
 GT_FUNCTION(0x08BF40B8u, func_08BF40B8, Word, (Game &game, u32 part, Ptr<Object_0899D5D4_1> pointer, u32 argument_value)) {
-    return func_0899D5D4(game, part - 0x38u, pointer, argument_value);
+    return mScaleBar_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BF40C0u, func_08BF40C0, Word, (Game &game, Ptr<Object_08BF409C> self, u32 value, Ptr<Object_08BF40C0_2> pair)) {
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08BF4318u, func_08BF4318, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BF4398u, func_08BF4398, Word, (Game &game, u32 self)) {
-    return func_0899E1A8(game, self + 0xFFFFFFC8u);
+    return mScaleBar_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BF43A0u, mScaleBar_destroy_from_part, Word, (Game &game, u32 self)) {
@@ -167,9 +167,9 @@ GT_FUNCTION(0x08BF4688u, func_08BF4688, Word, (Game &game, Ptr<Object_08BF4688> 
     return g_08D76C58;
 }
 
-// func_089A0738 for a pointer to the part 0x38 bytes into the object
+// mScalarInterpolator_call_member for a pointer to the part 0x38 bytes into the object
 GT_FUNCTION(0x08BF46A4u, func_08BF46A4, Word, (Game &game, u32 part, Ptr<Object_089A0738_1> pointer, u32 argument_value)) {
-    return func_089A0738(game, part - 0x38u, pointer, argument_value);
+    return mScalarInterpolator_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BF46ACu, func_08BF46AC, Void, (Game &game, Ptr<Object_08BF4688> self, u32 value, Ptr<Object_08BF46AC_2> pair)) {
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08BF4B20u, func_08BF4B20, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 GT_FUNCTION(0x08BF4C68u, func_08BF4C68, Word, (Game &game, u32 self)) {
-    return func_089A1628(game, self + 0xFFFFFFC8u);
+    return mScalarInterpolator_property_map(game, self + 0xFFFFFFC8u);
 }
 
 // 0x08BF4C70 (a0 = begin, a1 = end of 0x28-byte records, a2 = a destination): each record is copied (words +4 / +8, floats
@@ -487,9 +487,9 @@ GT_FUNCTION(0x08BF5A9Cu, func_08BF5A9C, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D76C98;
 }
 
-// func_089A2BAC for a pointer to the part 0x38 bytes into the object
+// mRootWindow_call_member for a pointer to the part 0x38 bytes into the object
 GT_FUNCTION(0x08BF5AB8u, func_08BF5AB8, Word, (Game &game, u32 part, Ptr<Object_089A2BAC_1> pointer, u32 argument_value)) {
-    return func_089A2BAC(game, part - 0x38u, pointer, argument_value);
+    return mRootWindow_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 // func_08BF5ADC(head): frees (free_memory(node, 12, 4)) each node {next, ...} of the circular list that starts at head[0], up to the head.
@@ -640,7 +640,7 @@ GT_FUNCTION(0x08BF6DC0u, func_08BF6DC0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BF6E40u, func_08BF6E40, Word, (Game &game, u32 self)) {
-    return func_089A4C18(game, self + 0xFFFFFFC8u);
+    return mRootWindow_property_map(game, self + 0xFFFFFFC8u);
 }
 
 // 0x08BF7980 (a0 = an owner passed on, a1 = a list node): a recursive free of a singly linked list. Each node's chain

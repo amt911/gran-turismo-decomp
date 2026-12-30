@@ -423,10 +423,10 @@ GT_FUNCTION(0x089B522Cu, func_089B522C, Void, (Game &game, Ptr<Object_089B5008> 
     self->f9C = 0u;
 }
 
-// func_089B530C(this, x) -> 1 unless this is gated (+0x60 bit 18): then each child (+0x84, next +0x54) is
+// mParallelActor_advance(this, x) -> 1 unless this is gated (+0x60 bit 18): then each child (+0x84, next +0x54) is
 // asked (virtual +0x1AC(x), virtual +0x1B8 when it agrees); when all agreed and the retry count (+0x9C, of
 // +0x94) has room, func_089B527C(this) and 0; 0 when one refused, 1 when out of retries.
-GT_FUNCTION(0x089B530Cu, func_089B530C, Word, (Game &game, Ptr<Object_089B5008> self, u32 x)) {
+GT_FUNCTION(0x089B530Cu, mParallelActor_advance, Word, (Game &game, Ptr<Object_089B5008> self, u32 x)) {
     if ((self->f60 & 0x40000u) == 0u) {
         return 1u;
     }
@@ -599,7 +599,7 @@ GT_FUNCTION(0x089B5830u, func_089B5830, Void, (Game &game, Ptr<Object_0896F9DC> 
     func_0896A9C4(game, marker, &local_1C, &local_18, &local_14, &local_10);
 }
 
-GT_FUNCTION(0x089B5994u, func_089B5994, Word, (Game &game, Ptr<Object_0896F9DC> self, Ptr<Object_089B5994_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089B5994u, mOptionMenu_call_member, Word, (Game &game, Ptr<Object_0896F9DC> self, Ptr<Object_089B5994_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089B5994_object> object = self + adjustment;

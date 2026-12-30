@@ -50,7 +50,7 @@ GT_FUNCTION(0x08C0C010u, func_08C0C010, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C0C090u, func_08C0C090, Word, (Game &game, u32 self)) {
-    return func_089F6EF0(game, self + 0xFFFFFFC8u);
+    return mFadeActor_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0C098u, func_08C0C098, Word, (Game &game, Ptr<Object_08BEB08C> self)) {
@@ -118,9 +118,9 @@ GT_FUNCTION(0x08C0C30Cu, func_08C0C30C, Word, (Game &game, Ptr<Object_08C0C30C> 
     return g_08D76F48;
 }
 
-// func_089F78CC for the object that starts 0x38 bytes before `subobject`
+// mFaceColorInterpolator_call_member for the object that starts 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C0C328u, func_08C0C328, Word, (Game &game, u32 subobject, Ptr<Object_089F78CC_1> pointer, u32 argument_value)) {
-    return func_089F78CC(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mFaceColorInterpolator_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0C330u, func_08C0C330, Void, (Game &game, Ptr<Object_08C0C30C> self, u32 value, Ptr<Object_08C0C330_2> pair)) {
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08C0C820u, func_08C0C820, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C0C8A0u, func_08C0C8A0, Word, (Game &game, u32 self)) {
-    return func_089F8A88(game, self + 0xFFFFFFC8u);
+    return mFaceColorInterpolator_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0C8A8u, func_08C0C8A8, Word, (Game &game, Ptr<Object_08C0C3EC> self)) {
@@ -626,9 +626,9 @@ GT_FUNCTION(0x08C0ECACu, func_08C0ECAC, Word, (Game &game, Ptr<Object_08C0ECAC> 
     return g_08D76F88;
 }
 
-// func_089FC908 for the object that starts 0x38 bytes before `subobject`
+// mExternalNode_call_member for the object that starts 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C0ECC8u, func_08C0ECC8, Word, (Game &game, u32 subobject, Ptr<Object_089FC908_1> pointer, u32 argument_value)) {
-    return func_089FC908(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mExternalNode_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0ECD0u, func_08C0ECD0, Word, (Game &game, Ptr<Object_08C0ECAC> self, u32 name, Ptr<Object_08C0ECD0_2> pair)) {
@@ -666,7 +666,7 @@ GT_FUNCTION(0x08C0ECFCu, func_08C0ECFC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C0ED7Cu, func_08C0ED7C, Word, (Game &game, u32 self)) {
-    return func_089FD3F4(game, self + 0xFFFFFFC8u);
+    return mExternalNode_property_map(game, self + 0xFFFFFFC8u);
 }
 
 // func_08C0ED84(list, pos, x): a 12-byte node (allocate_memory(12, 4)) whose holder at +8 is set by func_089FDAC8(node + 8, x) (skipped when
@@ -695,9 +695,9 @@ GT_FUNCTION(0x08C0EE58u, func_08C0EE58, Word, (Game &game, Ptr<Object_08C0ECAC> 
     return g_08D76FB0;
 }
 
-// func_089FE4F8 for the object that starts 0x38 bytes before `subobject`
+// mDBox_call_member for the object that starts 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C0EE74u, func_08C0EE74, Word, (Game &game, u32 subobject, Ptr<Object_089FE4F8_1> pointer, u32 argument_value)) {
-    return func_089FE4F8(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mDBox_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0EE7Cu, func_08C0EE7C, Word, (Game &game, Ptr<Object_08C0ECAC> self, u32 name, Ptr<Object_08C0ECD0_2> pair)) {
@@ -719,7 +719,7 @@ GT_FUNCTION(0x08C0EEA0u, mDBox_destroy_and_free_from_part, Void, (Game &game, u3
 }
 
 GT_FUNCTION(0x08C0EF28u, func_08C0EF28, Word, (Game &game, u32 self)) {
-    return func_089FEC18(game, self + 0xFFFFFFC8u);
+    return mDBox_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0EF30u, func_08C0EF30, Word, (Game &game, Ptr<Object_08C0EF30> self)) {
@@ -738,9 +738,9 @@ GT_FUNCTION(0x08C0EF40u, func_08C0EF40, Word, (Game &game, Ptr<Object_08C0ECAC> 
     return g_08D76FD8;
 }
 
-// func_089FF214 for the object that starts 0x38 bytes before `subobject`
+// mCompositeActor_call_member for the object that starts 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C0EF5Cu, func_08C0EF5C, Word, (Game &game, u32 subobject, Ptr<Object_089FF214_1> pointer, u32 argument_value)) {
-    return func_089FF214(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mCompositeActor_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0EF64u, func_08C0EF64, Word, (Game &game, Ptr<Object_08C0ECAC> self, u32 name, Ptr<Object_08C0ECD0_2> pair)) {
@@ -797,7 +797,7 @@ GT_FUNCTION(0x08C0F084u, func_08C0F084, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C0F104u, func_08C0F104, Word, (Game &game, u32 self)) {
-    return func_089FFF6C(game, self + 0xFFFFFFC8u);
+    return mCompositeActor_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0F498u, func_08C0F498, Word, (Game &game, Ptr<u32> self)) {
@@ -849,9 +849,9 @@ GT_FUNCTION(0x08C0F5BCu, func_08C0F5BC, Word, (Game &game, Ptr<Object_08C0F5BC> 
     return g_08D77000;
 }
 
-// func_08A0048C for the object that starts 0x38 bytes before `subobject`
+// mComposite_call_member for the object that starts 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C0F5D8u, func_08C0F5D8, Word, (Game &game, u32 subobject, Ptr<Object_08A0048C_1> pointer, u32 argument_value)) {
-    return func_08A0048C(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mComposite_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0F5E0u, func_08C0F5E0, Word, (Game &game, Ptr<Object_08C0F5BC> self, u32 value, Ptr<Object_08C0F5E0_2> pair)) {
@@ -915,7 +915,7 @@ GT_FUNCTION(0x08C0FAB4u, func_08C0FAB4, Void, (Game &game, Ptr<u32> self)) {
 }
 
 GT_FUNCTION(0x08C0FB70u, func_08C0FB70, Word, (Game &game, u32 self)) {
-    return func_08A027C8(game, self + 0xFFFFFFC8u);
+    return mComposite_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0FDA0u, mComposite_destroy_and_free_from_part, Void, (Game &game, u32 self)) {

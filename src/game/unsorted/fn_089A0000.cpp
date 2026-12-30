@@ -76,7 +76,7 @@ GT_FUNCTION(0x089A0710u, func_089A0710, Word, (Game &game, Ptr<mScalarInterpolat
     return result;
 }
 
-GT_FUNCTION(0x089A0738u, func_089A0738, Word, (Game &game, Ptr<mScalarInterpolator> self, Ptr<Object_089A0738_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089A0738u, mScalarInterpolator_call_member, Word, (Game &game, Ptr<mScalarInterpolator> self, Ptr<Object_089A0738_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089A0738_object> object = self + adjustment;
@@ -639,7 +639,7 @@ GT_FUNCTION(0x089A2B9Cu, MRootWindow_fadeout, Void, (Game &)) {
 GT_FUNCTION(0x089A2BA4u, MRootWindow_crossfade, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x089A2BACu, func_089A2BAC, Word, (Game &game, Ptr<Object_08968668> self, Ptr<Object_089A2BAC_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089A2BACu, mRootWindow_call_member, Word, (Game &game, Ptr<Object_08968668> self, Ptr<Object_089A2BAC_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089A2BAC_object> object = self + adjustment;
@@ -850,12 +850,12 @@ GT_FUNCTION(0x089A3868u, func_089A3868, Word, (Game &game, Ptr<Object_08968668> 
     return result;
 }
 
-// Key handling of a focus view; func_0896ED94(self, input, event) answers first (non-zero = handled). The key code event+0x28 uses
+// Key handling of a focus view; mWidget_key_pressed(self, input, event) answers first (non-zero = handled). The key code event+0x28 uses
 // X11 keysym values: Return (0xFF0D) and Escape (0xFF1B) activate the target view and answer 2 or 0; arrows, diagonals, pointer motion
 // (0xFEFA) and Tab move the focus with func_089A3868 and answer 1 once it ran. Other keys answer 0.
-GT_FUNCTION(0x089A3930u, func_089A3930, Word, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08809BB0_1> input, Ptr<Object_089A3930_2> event)) {
+GT_FUNCTION(0x089A3930u, mRootWindow_key_pressed, Word, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08809BB0_1> input, Ptr<Object_089A3930_2> event)) {
     GT_FRAME(0x50u);
-    const u32 handled = func_0896ED94(game, pointer_cast<Object_0896ED94>(self), input, event);
+    const u32 handled = mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), input, event);
     if (handled != 0u) return handled;
     const auto locked = [&] { return func_089AA910(game, input) != 0u && (word(game, self + 0x138u) & 0x80u) != 0u; };
     const auto move = [&](u32 mode, float dx, float dy, u32 holder_offset) -> u32 {

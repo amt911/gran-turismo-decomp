@@ -33,7 +33,7 @@ static void fill_floats(Game &game, u32 out, u32 count, u32 source) {
 
 // The slot is holder's float slot at +0x1C, or +0xC of the object at holder+0x18. When *out is non-null, the float result of
 // its virtual +0x54 is stored in the slot. Returns what that call leaves, or 0.
-GT_FUNCTION(0x08A59DC4u, func_08A59DC4, Word, (Game &game, Ptr<stFloat>, Ptr<Object_08A59DC4_1> holder, Ptr<Object_08A59DC4_2> out)) {
+GT_FUNCTION(0x08A59DC4u, stFloat_set_value, Word, (Game &game, Ptr<stFloat>, Ptr<Object_08A59DC4_1> holder, Ptr<Object_08A59DC4_2> out)) {
     GT_FRAME(0x10u);
     Ptr<float> slot = holder->f1C;
     if (slot == 0u) {

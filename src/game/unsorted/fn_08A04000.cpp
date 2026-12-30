@@ -197,7 +197,7 @@ GT_FUNCTION(0x08A04C14u, func_08A04C14, Word, (Game &game, Ptr<mColorInterpolato
     return result;
 }
 
-GT_FUNCTION(0x08A04C3Cu, func_08A04C3C, Word, (Game &game, Ptr<mColorInterpolator> self, Ptr<Object_08A04C3C_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x08A04C3Cu, mColorInterpolator_call_member, Word, (Game &game, Ptr<mColorInterpolator> self, Ptr<Object_08A04C3C_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08A04C3C_object> object = self + adjustment;
@@ -508,14 +508,14 @@ GT_FUNCTION(0x08A05C78u, func_08A05C78, Void, (Game &game)) {
     func_08A05AB0(game, object);
 }
 
-GT_FUNCTION(0x08A05C98u, func_08A05C98, Word, (Game &game, Ptr<mColorInterpolator> self)) {
+GT_FUNCTION(0x08A05C98u, mColorInterpolator_property_map, Word, (Game &game, Ptr<mColorInterpolator> self)) {
     u32 record;
     {
         GT_FRAME(0x10u);
         record = func_08C10E60(game);
     }
     const Ptr<Object_08A05C98_record> result = record;
-    if (Ptr<Object_08A05C98_record>(record)->f14 == 0u) return func_089D8EB8(game, pointer_cast<mInterpolator>(self));
+    if (Ptr<Object_08A05C98_record>(record)->f14 == 0u) return mInterpolator_property_map(game, pointer_cast<mInterpolator>(self));
     return result;
 }
 
@@ -694,7 +694,7 @@ GT_FUNCTION(0x08A06E50u, mColorFace_holder_class, Word, (Game &game)) {
     return mColorFace_the_class(game);
 }
 
-GT_FUNCTION(0x08A06E58u, func_08A06E58, Word, (Game &game, Ptr<Object_089E1F4C> self, Ptr<Object_08A06E58_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x08A06E58u, mColorFace_call_member, Word, (Game &game, Ptr<Object_089E1F4C> self, Ptr<Object_08A06E58_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08A06E58_object> object = self + adjustment;

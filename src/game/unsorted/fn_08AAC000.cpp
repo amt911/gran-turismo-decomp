@@ -82,7 +82,7 @@ GT_FUNCTION(0x08AAC1ECu, func_08AAC1EC, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_6(game, target, source);
 }
 
-GT_FUNCTION(0x08AAC1F4u, func_08AAC1F4, Word, (Game &game, Ptr<stUByte> output, u32, Ptr<Object_08AAC1F4_2> field)) {
+GT_FUNCTION(0x08AAC1F4u, stUByte_get_value, Word, (Game &game, Ptr<stUByte> output, u32, Ptr<Object_08AAC1F4_2> field)) {
     // Builds the formatted text of the field's value and assigns it to the output string.
     GT_FRAME(0x20);
     GT_LOCAL(u32, local_0, 0u);
@@ -98,8 +98,8 @@ GT_FUNCTION(0x08AAC1F4u, func_08AAC1F4, Word, (Game &game, Ptr<stUByte> output, 
     return output;
 }
 
-// func_08AAC26C(_, a, b): the byte at (a's +0x1C, or the +0xC of a's +0x18) = the virtual +0x44 of the object *b (when set).
-GT_FUNCTION(0x08AAC26Cu, func_08AAC26C, Void, (Game &game, Ptr<stUByte>, Ptr<Object_08AAC26C_1> a, Ptr<Object_08AAC26C_2> b)) {
+// stUByte_set_value(_, a, b): the byte at (a's +0x1C, or the +0xC of a's +0x18) = the virtual +0x44 of the object *b (when set).
+GT_FUNCTION(0x08AAC26Cu, stUByte_set_value, Void, (Game &game, Ptr<stUByte>, Ptr<Object_08AAC26C_1> a, Ptr<Object_08AAC26C_2> b)) {
     GT_FRAME(0x10u);
     Ptr<u8> target = a->f1C;
     if (target == 0u) {
@@ -1146,7 +1146,7 @@ GT_FUNCTION(0x08AAFD70u, hUShort_to_float, Float, (Game &game, Ptr<hUShort> self
     return static_cast<float>(value);
 }
 
-GT_FUNCTION(0x08AAFDC4u, func_08AAFDC4, Word, (Game &game, Ptr<hUShort> self, u32 index)) {
+GT_FUNCTION(0x08AAFDC4u, hUShort_byte_address, Word, (Game &game, Ptr<hUShort> self, u32 index)) {
     u32 count;
     {
         GT_FRAME(0x10u);

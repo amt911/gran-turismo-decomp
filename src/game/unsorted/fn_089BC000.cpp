@@ -490,7 +490,7 @@ GT_FUNCTION(0x089BE864u, MMovieFace_setPause, Void, (Game &)) {
 GT_FUNCTION(0x089BE86Cu, func_089BE86C, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x089BE884u, func_089BE884, Word, (Game &game, Ptr<Object_089BE884> self, Ptr<Object_089BE884_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089BE884u, mMovieFace_call_member, Word, (Game &game, Ptr<Object_089BE884> self, Ptr<Object_089BE884_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089BE884_object> object = self + adjustment;

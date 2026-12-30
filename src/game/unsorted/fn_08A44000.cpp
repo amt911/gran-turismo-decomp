@@ -120,12 +120,12 @@ GT_FUNCTION(0x08A44598u, func_08A44598, Void, (Game &game, Ptr<mBlob> self, Ptr<
     self->f18 = size;
 }
 
-GT_FUNCTION(0x08A445ECu, func_08A445EC, Word, (Game &game, Ptr<mBlob> self)) {
+GT_FUNCTION(0x08A445ECu, mBlob_byte_count, Word, (Game &game, Ptr<mBlob> self)) {
     return self->f18;
 }
 
 // Address of byte `a1` of the buffer at +0x14, or 0 past its size at +0x18.
-GT_FUNCTION(0x08A445F4u, func_08A445F4, Word, (Game &game, Ptr<mBlob> self, u32 index)) {
+GT_FUNCTION(0x08A445F4u, mBlob_byte_address, Word, (Game &game, Ptr<mBlob> self, u32 index)) {
     u32 address = 0u;
     if (index < self->f18) address = self->f14 + index;
     return address;

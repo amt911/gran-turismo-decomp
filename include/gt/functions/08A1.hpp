@@ -12,7 +12,7 @@ using s32 = std::int32_t;
 
 GT_DECLARE(0x08A10020u, func_08A10020, Void, (Game &game, Ptr<Object_0896BF44> self), (game, self))
 GT_DECLARE(0x08A10144u, func_08A10144, Void, (Game &game), (game))
-GT_DECLARE(0x08A10154u, func_08A10154, Word, (Game &game, Ptr<mNode> object), (game, object))
+GT_DECLARE(0x08A10154u, mActor_property_map, Word, (Game &game, Ptr<mNode> object), (game, object))
 GT_DECLARE(0x08A10194u, func_08A10194, Word, (Game &game), (game))
 GT_DECLARE(0x08A101D8u, func_08A101D8, Void, (Game &game), (game))
 GT_DECLARE(0x08A101F8u, func_08A101F8, Word, (Game &game, Ptr<mActor> self), (game, self))

@@ -21,7 +21,7 @@ using namespace structured;
 
 // Takes the object at self+0x1C (when null, checks the default 0x08CB208C via 0x08A5BB7C),
 // then tail-jumps to its slot 0xD8 with a0 = the object.
-GT_FUNCTION(0x08A939B0u, func_08A939B0, Word, (Game &game, Ptr<hByteStream> self)) {
+GT_FUNCTION(0x08A939B0u, hByteStream_byte_count, Word, (Game &game, Ptr<hByteStream> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0881B068> object = self->f1C;
     if (object == 0u) gt_core_null_object_check(game);

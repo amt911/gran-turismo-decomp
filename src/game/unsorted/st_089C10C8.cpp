@@ -55,13 +55,13 @@ GT_FUNCTION(0x089C1AD4u, func_089C1AD4, Void, (Game &game, Ptr<mMoveActor> objec
 }
 
 // Asks 0x08C00754 for its record; when the record's word at +0x14 is zero, jumps to 0x08A10154 with the object (a0).
-GT_FUNCTION(0x089C2CA8u, func_089C2CA8, Word, (Game &game, Ptr<mMoveActor> object)) {
+GT_FUNCTION(0x089C2CA8u, mMoveActor_property_map, Word, (Game &game, Ptr<mMoveActor> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089C2CA8_record> record = func_08C00754(game);
         if (record->f14 != 0u) return record;
     }
-    return func_08A10154(game, pointer_cast<mNode>(object));
+    return mActor_property_map(game, pointer_cast<mNode>(object));
 }
 
 // Jumps to 0x089C2D2C with the global object at 0x08CF4DA4.

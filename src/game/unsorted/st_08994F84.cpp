@@ -52,13 +52,13 @@ GT_FUNCTION(0x08995894u, mScrollRange_fill_class, Word, (Game &game)) {
 }
 
 // Calls 0x08BF0A98(); if the word at result+0x14 is null, tail-calls 0x08A027C8(object).
-GT_FUNCTION(0x089959D4u, func_089959D4, Word, (Game &game, Ptr<mScrollRange> object)) {
+GT_FUNCTION(0x089959D4u, mScrollRange_property_map, Word, (Game &game, Ptr<mScrollRange> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089959D4_answer> answer = func_08BF0A98(game);
         if (answer->f14 != 0u) return answer;
     }
-    return func_08A027C8(game, object);
+    return mComposite_property_map(game, object);
 }
 
 // Tail-calls 0x08995F54 with (1, 0xFFFF).
@@ -87,13 +87,13 @@ GT_FUNCTION(0x089969BCu, func_089969BC, Void, (Game &game, Ptr<Object_089699D8> 
 }
 
 // Calls 0x08BF19D4(); if the word at result+0x14 is null, tail-calls 0x08A027C8(object).
-GT_FUNCTION(0x089978C8u, func_089978C8, Word, (Game &game, Ptr<Object_089699D8> object)) {
+GT_FUNCTION(0x089978C8u, mScrollClip_property_map, Word, (Game &game, Ptr<Object_089699D8> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089978C8_answer> answer = func_08BF19D4(game);
         if (answer->f14 != 0u) return answer;
     }
-    return func_08A027C8(game, object);
+    return mComposite_property_map(game, object);
 }
 
 // Destructor (a0 = object): writes the vtables 0x08CCBE20 (+0) and 0x08CCC078 (+0x38), destroys the members at +0x184

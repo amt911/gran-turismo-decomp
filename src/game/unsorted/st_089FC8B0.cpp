@@ -32,13 +32,13 @@ GT_FUNCTION(0x089FD2B4u, mExternalNode_fill_class, Word, (Game &game)) {
 }
 
 // Creates an object with 0x08C0ECFC and, unless its field at +0x14 is set, forwards the call to 0x089BCC58 with the self pointer.
-GT_FUNCTION(0x089FD3F4u, func_089FD3F4, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x089FD3F4u, mExternalNode_property_map, Word, (Game &game, Ptr<Object_08808D54> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089FD3F4_object> object = func_08C0ECFC(game);
         if (object->f14 != 0u) return object;
     }
-    return func_089BCC58(game, pointer_cast<mNode>(self));
+    return mNode_property_map(game, pointer_cast<mNode>(self));
 }
 
 // Tails into 0x089FD9E8 with the constants 1 and 0xFFFF.

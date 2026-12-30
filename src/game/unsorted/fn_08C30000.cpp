@@ -130,7 +130,7 @@ GT_FUNCTION(0x08C3049Cu, stBool_object_size, Word, (Game &)) {
     return 56u;
 }
 
-GT_FUNCTION(0x08C304A4u, func_08C304A4, Word, (Game &)) {
+GT_FUNCTION(0x08C304A4u, stBool_value_size, Word, (Game &)) {
     return 1u;
 }
 
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08C304E0u, stUByte_object_size, Word, (Game &)) {
     return 56u;
 }
 
-GT_FUNCTION(0x08C304E8u, func_08C304E8, Word, (Game &)) {
+GT_FUNCTION(0x08C304E8u, stUByte_value_size, Word, (Game &)) {
     return 1u;
 }
 
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08C30524u, stUShort_object_size, Word, (Game &)) {
     return 56u;
 }
 
-GT_FUNCTION(0x08C3052Cu, func_08C3052C, Word, (Game &)) {
+GT_FUNCTION(0x08C3052Cu, stUShort_value_size, Word, (Game &)) {
     return 2u;
 }
 

@@ -398,7 +398,7 @@ GT_FUNCTION(0x08A55AC8u, func_08A55AC8, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_6(game, target, source);
 }
 
-GT_FUNCTION(0x08A55AD0u, func_08A55AD0, Word, (Game &game, Ptr<stShort> output, u32, Ptr<Object_08A55AD0_2> field)) {
+GT_FUNCTION(0x08A55AD0u, stShort_get_value, Word, (Game &game, Ptr<stShort> output, u32, Ptr<Object_08A55AD0_2> field)) {
     // Builds the formatted text of the field's value and assigns it to the output string.
     GT_FRAME(0x20);
     GT_LOCAL(u32, local_0, 0u);
@@ -621,8 +621,8 @@ GT_FUNCTION(0x08A56450u, func_08A56450, Word, (Game &game, Ptr<Object_08A54104_1
     return self;
 }
 
-// func_08A564C0(this): the virtual +0x168 of the object at +0x14 (gt_core_null_object_check(message) when null; tail call).
-GT_FUNCTION(0x08A564C0u, func_08A564C0, Void, (Game &game, Ptr<Object_08A54104_1> self)) {
+// stRecord_key_count(this): the virtual +0x168 of the object at +0x14 (gt_core_null_object_check(message) when null; tail call).
+GT_FUNCTION(0x08A564C0u, stRecord_key_count, Void, (Game &game, Ptr<Object_08A54104_1> self)) {
     const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) {
         GT_FRAME(0x10u);

@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A582C4u, stRecord_fill_class, Word, (Game &game)) {
 
 // (stream, offset, destination, length): copies from the stream's data (+0x1C, else +0xC of the object at +0x18) at
 // offset to destination, cutting the length to the size from virtual +0x120 of the object at +0x14.
-GT_FUNCTION(0x08A58794u, func_08A58794, Word, (Game &game, Ptr<Object_08A54104_1> stream, u32 offset, Ptr<u8> destination, u32 length)) {
+GT_FUNCTION(0x08A58794u, stRecord_copy_bytes, Word, (Game &game, Ptr<Object_08A54104_1> stream, u32 offset, Ptr<u8> destination, u32 length)) {
     u32 data;
     {
         GT_FRAME(0x20u);

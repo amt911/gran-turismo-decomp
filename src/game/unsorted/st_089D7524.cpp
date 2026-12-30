@@ -40,13 +40,13 @@ GT_FUNCTION(0x089D86DCu, mInterpolator_enlist_at_start, Word, (Game &game)) {
 }
 
 // Calls 0x08C04F64 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x08A10154 with self.
-GT_FUNCTION(0x089D8EB8u, func_089D8EB8, Word, (Game &game, Ptr<mInterpolator> self)) {
+GT_FUNCTION(0x089D8EB8u, mInterpolator_property_map, Word, (Game &game, Ptr<mInterpolator> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089D8EB8_answer> answer = func_08C04F64(game);
         if (answer->f14 != 0u) return answer;
     }
-    return func_08A10154(game, pointer_cast<mNode>(self));
+    return mActor_property_map(game, pointer_cast<mNode>(self));
 }
 
 // Returns 0x08CF0000 and tail-calls 0x089D9080 with the word at 0x08CF5294.
@@ -114,13 +114,13 @@ GT_FUNCTION(0x089DB5CCu, func_089DB5CC, Void, (Game &game, Ptr<mImageShape> self
 }
 
 // Calls 0x08C07064 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x0896BA38 with self.
-GT_FUNCTION(0x089DB74Cu, func_089DB74C, Word, (Game &game, Ptr<mImageShape> self)) {
+GT_FUNCTION(0x089DB74Cu, mImageShape_property_map, Word, (Game &game, Ptr<mImageShape> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089DB74C_answer> answer = func_08C07064(game);
         if (answer->f14 != 0u) return answer;
     }
-    return func_0896BA38(game, pointer_cast<mNode>(self));
+    return mWidget_property_map(game, pointer_cast<mNode>(self));
 }
 
 } // namespace gt::game

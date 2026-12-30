@@ -573,7 +573,7 @@ GT_FUNCTION(0x08B85084u, hObject_has_elements, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08B8508Cu, func_08B8508C, Word, (Game &)) {
+GT_FUNCTION(0x08B8508Cu, hObject_has_keys, Word, (Game &)) {
     return 0u;
 }
 
@@ -589,11 +589,11 @@ GT_FUNCTION(0x08B85110u, func_08B85110, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08B85118u, func_08B85118, Word, (Game &)) {
+GT_FUNCTION(0x08B85118u, hObject_has_bytes, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08B85120u, func_08B85120, Word, (Game &)) {
+GT_FUNCTION(0x08B85120u, hObject_byte_count, Word, (Game &)) {
     return 0u;
 }
 
@@ -651,7 +651,7 @@ GT_FUNCTION(0x08B851B8u, hModule_object_size, Word, (Game &)) {
     return 56u;
 }
 
-GT_FUNCTION(0x08B851C0u, func_08B851C0, Word, (Game &)) {
+GT_FUNCTION(0x08B851C0u, hModule_has_keys, Word, (Game &)) {
     return 1u;
 }
 
@@ -753,7 +753,7 @@ GT_FUNCTION(0x08B8532Cu, hString_has_elements, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B85334u, func_08B85334, Word, (Game &)) {
+GT_FUNCTION(0x08B85334u, hString_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
@@ -954,7 +954,7 @@ GT_FUNCTION(0x08B864ECu, func_08B864EC, Void, (Game &game, Ptr<u32> self, u32 wa
     *self = fresh;
 }
 
-// func_08A7004C with other constants:
+// hString_assign_value with other constants:
 GT_FUNCTION(0x08B86708u, func_08B86708, Void, (Game &game, Ptr<hString> self, Ptr<Object_08B86708_1> object)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     const Ptr<Object_08B86708_held> held = object->f0;
@@ -1025,7 +1025,7 @@ GT_FUNCTION(0x08B86834u, func_08B86834, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B8683Cu, func_08B8683C, Word, (Game &game, Ptr<stStructure> self)) {
+GT_FUNCTION(0x08B8683Cu, stStructure_value_size, Word, (Game &game, Ptr<stStructure> self)) {
     return self->f38.f4.f14;
 }
 
@@ -1043,7 +1043,7 @@ GT_FUNCTION(0x08B8686Cu, stRecord_object_size, Word, (Game &)) {
     return 32u;
 }
 
-GT_FUNCTION(0x08B86874u, func_08B86874, Word, (Game &)) {
+GT_FUNCTION(0x08B86874u, stRecord_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
@@ -1065,7 +1065,7 @@ GT_FUNCTION(0x08B868ACu, stByte_object_size, Word, (Game &)) {
     return 56u;
 }
 
-GT_FUNCTION(0x08B868B4u, func_08B868B4, Word, (Game &)) {
+GT_FUNCTION(0x08B868B4u, stByte_value_size, Word, (Game &)) {
     return 1u;
 }
 
@@ -1087,7 +1087,7 @@ GT_FUNCTION(0x08B868F0u, stInt_object_size, Word, (Game &)) {
     return 56u;
 }
 
-GT_FUNCTION(0x08B868F8u, func_08B868F8, Word, (Game &)) {
+GT_FUNCTION(0x08B868F8u, stInt_value_size, Word, (Game &)) {
     return 4u;
 }
 
@@ -1109,7 +1109,7 @@ GT_FUNCTION(0x08B86934u, stUInt_object_size, Word, (Game &)) {
     return 56u;
 }
 
-GT_FUNCTION(0x08B8693Cu, func_08B8693C, Word, (Game &)) {
+GT_FUNCTION(0x08B8693Cu, stUInt_value_size, Word, (Game &)) {
     return 4u;
 }
 
@@ -1131,7 +1131,7 @@ GT_FUNCTION(0x08B86978u, stLong_object_size, Word, (Game &)) {
     return 56u;
 }
 
-GT_FUNCTION(0x08B86980u, func_08B86980, Word, (Game &)) {
+GT_FUNCTION(0x08B86980u, stLong_value_size, Word, (Game &)) {
     return 8u;
 }
 
@@ -1153,7 +1153,7 @@ GT_FUNCTION(0x08B869BCu, stULong_object_size, Word, (Game &)) {
     return 56u;
 }
 
-GT_FUNCTION(0x08B869C4u, func_08B869C4, Word, (Game &)) {
+GT_FUNCTION(0x08B869C4u, stULong_value_size, Word, (Game &)) {
     return 8u;
 }
 
@@ -1175,7 +1175,7 @@ GT_FUNCTION(0x08B86A00u, stShort_object_size, Word, (Game &)) {
     return 56u;
 }
 
-GT_FUNCTION(0x08B86A08u, func_08B86A08, Word, (Game &)) {
+GT_FUNCTION(0x08B86A08u, stShort_value_size, Word, (Game &)) {
     return 2u;
 }
 
@@ -1197,7 +1197,7 @@ GT_FUNCTION(0x08B86A44u, stFloat_object_size, Word, (Game &)) {
     return 56u;
 }
 
-GT_FUNCTION(0x08B86A4Cu, func_08B86A4C, Word, (Game &)) {
+GT_FUNCTION(0x08B86A4Cu, stFloat_value_size, Word, (Game &)) {
     return 4u;
 }
 
@@ -1219,7 +1219,7 @@ GT_FUNCTION(0x08B86A88u, stString_object_size, Word, (Game &)) {
     return 60u;
 }
 
-GT_FUNCTION(0x08B86A90u, func_08B86A90, Word, (Game &game, Ptr<stString> self)) {
+GT_FUNCTION(0x08B86A90u, stString_value_size, Word, (Game &game, Ptr<stString> self)) {
     return self->f38;
 }
 
@@ -1286,11 +1286,11 @@ GT_FUNCTION(0x08B86B38u, func_08B86B38, Word, (Game &game, Ptr<hInt> self, u32 v
     return self;
 }
 
-GT_FUNCTION(0x08B86BBCu, func_08B86BBC, Word, (Game &)) {
+GT_FUNCTION(0x08B86BBCu, hInt_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B86BC4u, func_08B86BC4, Word, (Game &)) {
+GT_FUNCTION(0x08B86BC4u, hInt_byte_count, Word, (Game &)) {
     return 4u;
 }
 
@@ -1304,7 +1304,7 @@ GT_FUNCTION(0x08B86C54u, func_08B86C54, Word, (Game &game, Ptr<stStructure> self
     return self->f38.f4.f10;
 }
 
-// func_08A564C0 with other constants:
+// stRecord_key_count with other constants:
 GT_FUNCTION(0x08B86DB8u, func_08B86DB8, Void, (Game &game, Ptr<Object_08A54104_1> self)) {
     const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) {
@@ -1315,7 +1315,7 @@ GT_FUNCTION(0x08B86DB8u, func_08B86DB8, Void, (Game &game, Ptr<Object_08A54104_1
 }
 
 // The count at +0x3C times the virtual size of the object at +0x38.
-GT_FUNCTION(0x08B86DFCu, func_08B86DFC, Word, (Game &game, Ptr<stArray> self)) {
+GT_FUNCTION(0x08B86DFCu, stArray_value_size, Word, (Game &game, Ptr<stArray> self)) {
     GT_FRAME(0x10u);
     const Ptr<stArray> object = self->f38;
     const u32 count = self->f3C;
@@ -1577,11 +1577,11 @@ GT_FUNCTION(0x08B874A8u, func_08B874A8, Word, (Game &game)) {
     return g_08CDF7E0;
 }
 
-GT_FUNCTION(0x08B874B4u, func_08B874B4, Word, (Game &)) {
+GT_FUNCTION(0x08B874B4u, hULong_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B874BCu, func_08B874BC, Word, (Game &)) {
+GT_FUNCTION(0x08B874BCu, hULong_byte_count, Word, (Game &)) {
     return 8u;
 }
 
@@ -1615,7 +1615,7 @@ GT_FUNCTION(0x08B8750Cu, hMap_has_items, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B87554u, func_08B87554, Word, (Game &)) {
+GT_FUNCTION(0x08B87554u, hMap_has_keys, Word, (Game &)) {
     return 1u;
 }
 

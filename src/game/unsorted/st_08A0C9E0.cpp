@@ -73,14 +73,14 @@ GT_FUNCTION(0x08A0DF10u, mBox_fill_class, Word, (Game &game)) {
 
 // If 0x08C14764() returns a pointer whose +0x14 word is nonzero, returns (v0 = that pointer); otherwise tail calls
 // 0x08A027C8(self) with self = a0.
-GT_FUNCTION(0x08A0E050u, func_08A0E050, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A0E050u, mBox_property_map, Word, (Game &game, u32 self)) {
     {
         Frame frame(game, 0x10u);
         Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         const Ptr<Object_08A0E050_answer> answer = func_08C14764(game);
         if (answer->f14 != 0u) return answer;
     }
-    return func_08A027C8(game, self);
+    return mComposite_property_map(game, self);
 }
 
 // Constructor of self (a0): calls 0x08A76ACC(self), then stores vtable 0x08CC6BD0 at +0, 1.0f at +0x18, 0 at +0x14 and

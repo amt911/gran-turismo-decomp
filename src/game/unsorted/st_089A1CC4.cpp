@@ -60,13 +60,13 @@ GT_FUNCTION(0x089A4AD8u, mRootWindow_fill_class, Word, (Game &game)) {
 }
 
 // Runs 0x08A0E050 on the object unless field +0x14 of what 0x08BF6DC0 returns is set.
-GT_FUNCTION(0x089A4C18u, func_089A4C18, Word, (Game &game, Ptr<Object_08968668> object)) {
+GT_FUNCTION(0x089A4C18u, mRootWindow_property_map, Word, (Game &game, Ptr<Object_08968668> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089A4C18_state> state = func_08BF6DC0(game);
         if (state->f14 != 0u) return state;
     }
-    return func_08A0E050(game, object);
+    return mBox_property_map(game, object);
 }
 
 // Calls 0x089A698C with the constants (1, 0xFFFF).

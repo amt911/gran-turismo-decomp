@@ -214,7 +214,7 @@ GT_FUNCTION(0x08A58C2Cu, func_08A58C2C, Void, (Game &game, u32, u32 a, u32 mode,
     gt_core_holder_destroy(game, &local_4);
 }
 
-GT_FUNCTION(0x08A58DECu, func_08A58DEC, Word, (Game &game, Ptr<stObject> output, Ptr<Object_08A58DEC_1> owner, Ptr<Object_08A58DEC_2> field)) {
+GT_FUNCTION(0x08A58DECu, stObject_get_value, Word, (Game &game, Ptr<stObject> output, Ptr<Object_08A58DEC_1> owner, Ptr<Object_08A58DEC_2> field)) {
     // Calls the formatter object's virtual +0x10 on the field's value, writing to the output.
     GT_FRAME(0x10);
     Ptr<Object_08A58DEC_value> value = field->f1C;
@@ -384,8 +384,8 @@ GT_FUNCTION(0x08A593B0u, func_08A593B0, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_6(game, target, source);
 }
 
-// func_08A51EE0 with other constants:
-GT_FUNCTION(0x08A593B8u, func_08A593B8, Word, (Game &game, Ptr<stLong> output, u32 format, Ptr<Object_08A593B8_2> field)) {
+// stULong_get_value with other constants:
+GT_FUNCTION(0x08A593B8u, stLong_get_value, Word, (Game &game, Ptr<stLong> output, u32 format, Ptr<Object_08A593B8_2> field)) {
     // Builds the formatted text of the field's value and assigns it to the output string.
     GT_FRAME(0x20);
     GT_LOCAL(u32, local_0, 0u);
@@ -496,8 +496,8 @@ GT_FUNCTION(0x08A59880u, func_08A59880, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_6(game, target, source);
 }
 
-// func_08A523B0 with other constants:
-GT_FUNCTION(0x08A59888u, func_08A59888, Word, (Game &game, Ptr<stInt> result, u32, Ptr<Object_08A59888_2> request)) {
+// stUInt_get_value with other constants:
+GT_FUNCTION(0x08A59888u, stInt_get_value, Word, (Game &game, Ptr<stInt> result, u32, Ptr<Object_08A59888_2> request)) {
     Ptr<Object_08A59888_text> text = request->f1C;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -604,7 +604,7 @@ GT_FUNCTION(0x08A59D44u, func_08A59D44, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_6(game, target, source);
 }
 
-GT_FUNCTION(0x08A59D4Cu, func_08A59D4C, Word, (Game &game, Ptr<stFloat> output, u32, Ptr<Object_08A59D4C_2> field)) {
+GT_FUNCTION(0x08A59D4Cu, stFloat_get_value, Word, (Game &game, Ptr<stFloat> output, u32, Ptr<Object_08A59D4C_2> field)) {
     // Builds the formatted text of the field's value and assigns it to the output string.
     GT_FRAME(0x20);
     GT_LOCAL(u32, local_0, 0u);
@@ -711,7 +711,7 @@ GT_FUNCTION(0x08A5A20Cu, func_08A5A20C, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_6(game, target, source);
 }
 
-GT_FUNCTION(0x08A5A214u, func_08A5A214, Word, (Game &game, Ptr<stByte> output, u32, Ptr<Object_08A5A214_2> field)) {
+GT_FUNCTION(0x08A5A214u, stByte_get_value, Word, (Game &game, Ptr<stByte> output, u32, Ptr<Object_08A5A214_2> field)) {
     // Builds the formatted text of the field's value and assigns it to the output string.
     GT_FRAME(0x20);
     GT_LOCAL(u32, local_0, 0u);
@@ -729,7 +729,7 @@ GT_FUNCTION(0x08A5A214u, func_08A5A214, Word, (Game &game, Ptr<stByte> output, u
 
 // 0x08A5A28C (a1 = a holder, a2 = a pointer to an object): the byte at the holder's +0x1C member (else the +0x18 member's
 // +0xC member, asserted, message 0x08CAFA9C) is set from the object's virtual slot 0x34 when the pointer is non-null.
-GT_FUNCTION(0x08A5A28Cu, func_08A5A28C, Void, (Game &game, Ptr<stByte>, Ptr<Object_08A5A28C_1> holder, Ptr<Object_08A5A28C_2> pointer)) {
+GT_FUNCTION(0x08A5A28Cu, stByte_set_value, Void, (Game &game, Ptr<stByte>, Ptr<Object_08A5A28C_1> holder, Ptr<Object_08A5A28C_2> pointer)) {
     GT_FRAME(0x10u);
     Ptr<u8> target = holder->f1C;
     if (target == 0u) {
@@ -875,9 +875,9 @@ GT_FUNCTION(0x08A5A724u, stArray_holder_from_2, Word, (Game &game, u32 object, u
     return stArray_take_or_empty(game, object, argument_value);
 }
 
-// func_08A5A7D4(this, _, x) -> this = a value func_08A577FC builds from &x (as func_08A531C0);
+// stArray_get_value(this, _, x) -> this = a value func_08A577FC builds from &x (as stStructure_get_value);
 // func_08AA20B0(this, flag) -> this = adhoc_new_bool_object(flag).
-GT_FUNCTION(0x08A5A7D4u, func_08A5A7D4, Word, (Game &game, Ptr<stArray> self, u32, u32 value)) {
+GT_FUNCTION(0x08A5A7D4u, stArray_get_value, Word, (Game &game, Ptr<stArray> self, u32, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

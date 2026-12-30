@@ -116,13 +116,13 @@ GT_FUNCTION(0x089B367Cu, mProject_enlist_at_start, Word, (Game &game)) {
 }
 
 // Unless the word at +0x14 of what 0x08BFD278 returns is set, hands the object in a0 to 0x08A027C8.
-GT_FUNCTION(0x089B3A18u, func_089B3A18, Word, (Game &game, Ptr<Object_089B3448> self)) {
+GT_FUNCTION(0x089B3A18u, mProject_property_map, Word, (Game &game, Ptr<Object_089B3448> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089B3A18_state> state = func_08BFD278(game);
         if (state->f14 != 0u) return state;
     }
-    return func_08A027C8(game, self);
+    return mComposite_property_map(game, self);
 }
 
 // Tail call of 0x089B3BB0 on the global object at 0x08CF4B8C.

@@ -183,7 +183,7 @@ GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, Ptr<hStringStream> se
 
 // Copies `size` (a3) bytes from `source` (a2) to `offset` (a1) of the string at self+0x1C (a0), growing and unsharing it
 // first; ends in memcpy.
-GT_FUNCTION(0x08A6B880u, func_08A6B880, Word, (Game &game, Ptr<hStringStream> self, u32 offset, Ptr<u8> source, u32 size)) {
+GT_FUNCTION(0x08A6B880u, hStringStream_copy_bytes, Word, (Game &game, Ptr<hStringStream> self, u32 offset, Ptr<u8> source, u32 size)) {
     u32 text;
     {
         GT_FRAME(0x20u);

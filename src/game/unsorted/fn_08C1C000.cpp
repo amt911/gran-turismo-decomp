@@ -596,11 +596,11 @@ GT_FUNCTION(0x08C1E01Cu, func_08C1E01C, Word, (Game &game, Ptr<hShort> self, u32
     return self;
 }
 
-GT_FUNCTION(0x08C1E0A0u, func_08C1E0A0, Word, (Game &)) {
+GT_FUNCTION(0x08C1E0A0u, hShort_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C1E0A8u, func_08C1E0A8, Word, (Game &)) {
+GT_FUNCTION(0x08C1E0A8u, hShort_byte_count, Word, (Game &)) {
     return 2u;
 }
 
@@ -721,11 +721,11 @@ GT_FUNCTION(0x08C1E428u, func_08C1E428, Word, (Game &game, Ptr<hByte> self, u32 
     return self;
 }
 
-GT_FUNCTION(0x08C1E4ACu, func_08C1E4AC, Word, (Game &)) {
+GT_FUNCTION(0x08C1E4ACu, hByte_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C1E4B4u, func_08C1E4B4, Word, (Game &)) {
+GT_FUNCTION(0x08C1E4B4u, hByte_byte_count, Word, (Game &)) {
     return 1u;
 }
 
@@ -807,7 +807,7 @@ GT_FUNCTION(0x08C1EC04u, hStringStream_object_size, Word, (Game &)) {
     return 36u;
 }
 
-GT_FUNCTION(0x08C1EC0Cu, func_08C1EC0C, Word, (Game &)) {
+GT_FUNCTION(0x08C1EC0Cu, hStringStream_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
@@ -1392,11 +1392,11 @@ GT_FUNCTION(0x08C1FA00u, func_08C1FA00, Word, (Game &game, Ptr<hDouble> self, u3
     return self;
 }
 
-GT_FUNCTION(0x08C1FA30u, func_08C1FA30, Word, (Game &)) {
+GT_FUNCTION(0x08C1FA30u, hDouble_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C1FA38u, func_08C1FA38, Word, (Game &)) {
+GT_FUNCTION(0x08C1FA38u, hDouble_byte_count, Word, (Game &)) {
     return 8u;
 }
 

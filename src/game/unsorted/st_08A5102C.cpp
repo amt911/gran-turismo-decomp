@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A52AB8u, func_08A52AB8, Void, (Game &game, Ptr<u32> result, u32 
 // merges it into *holder with func_08A56824. Otherwise asks *holder's slot 0x90, opens an
 // iterator (slot 0xA8), drains it (slots +8 / +0xC) and hands each element's slots 0x84, 0x5C
 // and 0x84(1) to func_08A565C0, then releases the iterator.
-GT_FUNCTION(0x08A54104u, func_08A54104, Word, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54104_1> object, Ptr<Object_08A54104_2> holder)) {
+GT_FUNCTION(0x08A54104u, stStructure_set_value, Word, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54104_1> object, Ptr<Object_08A54104_2> holder)) {
     Ptr<Object_08B5F174> result = 0u;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08A55A70u, stShort_holder_from_2, Word, (Game &game, u32 self, u32
 
 // Stores the halfword returned by the virtual slot 0x38 of the object *(a2) (when not null)
 // at *(a1+0x1C), or at *(*(a1+0x18)+0xC) when that word is null.
-GT_FUNCTION(0x08A55B48u, func_08A55B48, Void, (Game &game, Ptr<stShort>, Ptr<Object_08A55B48_1> owner, Ptr<Object_08A55B48_2> handle)) {
+GT_FUNCTION(0x08A55B48u, stShort_set_value, Void, (Game &game, Ptr<stShort>, Ptr<Object_08A55B48_1> owner, Ptr<Object_08A55B48_2> handle)) {
     GT_FRAME(0x10u);
     Ptr<u16> dest = owner->f1C;
     if (dest == 0u) {
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08A560DCu, func_08A560DC, Word, (Game &game, Ptr<Object_08A56018> 
 
 // Tail-calls the virtual slot 0x12C of the object at *(a0+0x14) with (object, a0, a1); v0 holds
 // the vtable when the callee starts.
-GT_FUNCTION(0x08A5623Cu, func_08A5623C, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
+GT_FUNCTION(0x08A5623Cu, stRecord_assign_value, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) gt_core_null_object_check(game);

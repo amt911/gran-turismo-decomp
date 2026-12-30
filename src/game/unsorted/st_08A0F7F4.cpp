@@ -23,13 +23,13 @@ GT_FUNCTION(0x08A0F7F4u, mActor_enlist_at_end, Word, (Game &game)) {
 }
 
 // Calls 0x08C149AC on object; unless the result has a non-zero word at +0x14, tail-calls 0x089BCC58 with object.
-GT_FUNCTION(0x08A10154u, func_08A10154, Word, (Game &game, Ptr<mNode> object)) {
+GT_FUNCTION(0x08A10154u, mActor_property_map, Word, (Game &game, Ptr<mNode> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A10154_found> found = func_08C149AC(game);
         if (found->f14 != 0u) return found;
     }
-    return func_089BCC58(game, object);
+    return mNode_property_map(game, object);
 }
 
 // Sets bit 19 of the flags at object+0x60; if bit 18 was set, clears it and tail-calls 0x08A10A88 with object and the

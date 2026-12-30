@@ -1036,8 +1036,8 @@ GT_FUNCTION(0x08A6A23Cu, func_08A6A23C, Word, (Game &game, Ptr<u32> to, Ptr<Obje
     return to;
 }
 
-// func_08A6A2A0(this, holder): the key +0x14 = the key the held object's virtual +0x5C builds.
-GT_FUNCTION(0x08A6A2A0u, func_08A6A2A0, Void, (Game &game, Ptr<hSymbol> self, Ptr<Object_08A6A2A0_1> key_holder)) {
+// hSymbol_assign_value(this, holder): the key +0x14 = the key the held object's virtual +0x5C builds.
+GT_FUNCTION(0x08A6A2A0u, hSymbol_assign_value, Void, (Game &game, Ptr<hSymbol> self, Ptr<Object_08A6A2A0_1> key_holder)) {
     const Ptr<Object_08A6A2A0_object> object = key_holder->f0;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A6A23C_1, local_0, 0u);
@@ -1154,13 +1154,13 @@ GT_FUNCTION(0x08A6ACFCu, hStringStream_enlist_class, Word, (Game &game, u32 phas
 }
 
 // Field -0xCu of the object at +0x1C.
-GT_FUNCTION(0x08A6AD58u, func_08A6AD58, Word, (Game &game, Ptr<hStringStream> self)) {
+GT_FUNCTION(0x08A6AD58u, hStringStream_byte_count, Word, (Game &game, Ptr<hStringStream> self)) {
     const u32 object = self->f1C;
     return word(game, object + -0xCu);
 }
 
 // Address of an element of a counted array, or null when out of range.
-GT_FUNCTION(0x08A6AD64u, func_08A6AD64, Word, (Game &game, Ptr<hStringStream> self, u32 index)) {
+GT_FUNCTION(0x08A6AD64u, hStringStream_byte_address, Word, (Game &game, Ptr<hStringStream> self, u32 index)) {
     const u32 data = self->f1C;
     const bool inside = index < word(game, data - 0xCu);
     return inside ? data + index : 0u;
@@ -1398,13 +1398,13 @@ GT_FUNCTION(0x08A6BFCCu, func_08A6BFCC, Word, (Game &game, Ptr<Object_08A6BFCC> 
 }
 
 // Field -0xCu of the object at +0x14.
-GT_FUNCTION(0x08A6BFD8u, func_08A6BFD8, Word, (Game &game, Ptr<hString> self)) {
+GT_FUNCTION(0x08A6BFD8u, hString_byte_count, Word, (Game &game, Ptr<hString> self)) {
     const Ptr<Object_08838DA8_1> object = self->f14;
     return word(game, object + -0xCu);
 }
 
-// func_08A6AD64 with other constants:
-GT_FUNCTION(0x08A6BFE4u, func_08A6BFE4, Word, (Game &game, Ptr<hString> self, u32 index)) {
+// hStringStream_byte_address with other constants:
+GT_FUNCTION(0x08A6BFE4u, hString_byte_address, Word, (Game &game, Ptr<hString> self, u32 index)) {
     const Ptr<Object_08838DA8_1> data = self->f14;
     const bool inside = index < word(game, data - 0xCu);
     return inside ? data + index : 0u;

@@ -786,7 +786,7 @@ GT_FUNCTION(0x0897E444u, func_0897E444, Void, (Game &game, Ptr<mToolTipFace> sel
     }
 }
 
-GT_FUNCTION(0x0897E4F0u, func_0897E4F0, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_0897E4F0_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x0897E4F0u, mToolTipFace_call_member, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_0897E4F0_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_0897E4F0_object> object = self + adjustment;

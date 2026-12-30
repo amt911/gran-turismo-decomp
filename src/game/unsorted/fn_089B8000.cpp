@@ -422,7 +422,7 @@ GT_FUNCTION(0x089B92DCu, mNodeGroup_forget_class, Word, (Game &game)) {
     return ((data_08CFCC7C) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x089B9370u, func_089B9370, Word, (Game &game, Ptr<mNodeGroup> self, Ptr<Object_089B9370_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089B9370u, mNodeGroup_call_member, Word, (Game &game, Ptr<mNodeGroup> self, Ptr<Object_089B9370_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089B9370_object> object = self + adjustment;
@@ -814,7 +814,7 @@ GT_FUNCTION(0x089BA4D8u, func_089BA4D8, Void, (Game &game, u32 self, Ptr<Object_
     call_slot(game, self, 0x154u, {self, object});
 }
 
-GT_FUNCTION(0x089BA54Cu, func_089BA54C, Word, (Game &game, Ptr<mNode> self, Ptr<Object_089BA54C_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089BA54Cu, mNode_call_member, Word, (Game &game, Ptr<mNode> self, Ptr<Object_089BA54C_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089BA54C_object> object = self + adjustment;

@@ -27,13 +27,13 @@ GT_FUNCTION(0x08A0761Cu, func_08A0761C, Word, (Game &game, Ptr<Object_08A0761C> 
 
 // self: if the object returned by 0x08C12FF8 has a non-zero field at +0x14, return;
 // otherwise tail-call 0x0896BA38(self).
-GT_FUNCTION(0x08A08EF8u, func_08A08EF8, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
+GT_FUNCTION(0x08A08EF8u, mColorFace_property_map, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A08EF8_object> object = func_08C12FF8(game);
         if (object->f14 != 0u) return object;
     }
-    return func_0896BA38(game, pointer_cast<mNode>(self));
+    return mWidget_property_map(game, pointer_cast<mNode>(self));
 }
 
 // Tail-calls 0x08A08F7C with the object stored at global 0x08CF5E44.

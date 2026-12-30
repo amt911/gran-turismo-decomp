@@ -88,11 +88,11 @@ GT_FUNCTION(0x08C24488u, func_08C24488, Word, (Game &game)) {
     return g_08CDF7EC;
 }
 
-GT_FUNCTION(0x08C24494u, func_08C24494, Word, (Game &)) {
+GT_FUNCTION(0x08C24494u, hUByte_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C2449Cu, func_08C2449C, Word, (Game &)) {
+GT_FUNCTION(0x08C2449Cu, hUByte_byte_count, Word, (Game &)) {
     return 1u;
 }
 
@@ -122,11 +122,11 @@ GT_FUNCTION(0x08C244E4u, func_08C244E4, Word, (Game &game)) {
     return g_08CDF7E8;
 }
 
-GT_FUNCTION(0x08C244F0u, func_08C244F0, Word, (Game &)) {
+GT_FUNCTION(0x08C244F0u, hUShort_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C244F8u, func_08C244F8, Word, (Game &)) {
+GT_FUNCTION(0x08C244F8u, hUShort_byte_count, Word, (Game &)) {
     return 2u;
 }
 
@@ -462,7 +462,7 @@ GT_FUNCTION(0x08C25920u, hByteStream_object_size, Word, (Game &)) {
     return 40u;
 }
 
-GT_FUNCTION(0x08C25928u, func_08C25928, Word, (Game &)) {
+GT_FUNCTION(0x08C25928u, hByteStream_has_bytes, Word, (Game &)) {
     return 1u;
 }
 

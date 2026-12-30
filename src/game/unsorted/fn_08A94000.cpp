@@ -145,17 +145,17 @@ GT_FUNCTION(0x08A948A8u, func_08A948A8, Word, (Game &game, Ptr<hByteData> self, 
     return result;
 }
 
-// func_08A445F4 with other constants:
-GT_FUNCTION(0x08A94928u, func_08A94928, Word, (Game &game, Ptr<hByteData> self, u32 index)) {
+// mBlob_byte_address with other constants:
+GT_FUNCTION(0x08A94928u, hByteData_byte_address, Word, (Game &game, Ptr<hByteData> self, u32 index)) {
     u32 address = 0u;
     if (index < self->f1C) address = self->f14 + index;
     return address;
 }
 
-// func_08A94948(buffer, offset, const void *data, length): grows the buffer (+0x14 storage via gt_libc_memalign
+// hByteData_copy_bytes(buffer, offset, const void *data, length): grows the buffer (+0x14 storage via gt_libc_memalign
 // of +0x20, +0x18 capacity, +0x1C used; the old contents copied and freed) to offset + length, then copies
 // data in.
-GT_FUNCTION(0x08A94948u, func_08A94948, Void, (Game &game, Ptr<hByteData> buffer, u32 offset, Ptr<u8> data, u32 length)) {
+GT_FUNCTION(0x08A94948u, hByteData_copy_bytes, Void, (Game &game, Ptr<hByteData> buffer, u32 offset, Ptr<u8> data, u32 length)) {
     const u32 needed = offset + length;
     {
         GT_FRAME(0x20u);
@@ -498,7 +498,7 @@ GT_FUNCTION(0x08A95C3Cu, hByte_to_double, Word, (Game &game, Ptr<hByte> self)) {
     return static_cast<u32>(func_08B71CE0(game, static_cast<u32>(static_cast<s32>(static_cast<s8>(self->f14)))));
 }
 
-GT_FUNCTION(0x08A95C58u, func_08A95C58, Word, (Game &game, Ptr<hByte> self, u32 index)) {
+GT_FUNCTION(0x08A95C58u, hByte_byte_address, Word, (Game &game, Ptr<hByte> self, u32 index)) {
     u32 count;
     {
         GT_FRAME(0x10u);
@@ -585,9 +585,9 @@ GT_FUNCTION(0x08A95F3Cu, func_08A95F3C, Word, (Game &game, Ptr<u32> self, u32 ar
     return func_08A95E4C(game, self, argument_value);
 }
 
-// func_08A9600C(this, holder): the byte +0x14 = the virtual +0x34 of the object *holder (gt_core_null_object_check(message) when
+// hByte_assign_value(this, holder): the byte +0x14 = the virtual +0x34 of the object *holder (gt_core_null_object_check(message) when
 // null).
-GT_FUNCTION(0x08A9600Cu, func_08A9600C, Void, (Game &game, Ptr<hByte> self, Ptr<Object_08A9600C_1> holder)) {
+GT_FUNCTION(0x08A9600Cu, hByte_assign_value, Void, (Game &game, Ptr<hByte> self, Ptr<Object_08A9600C_1> holder)) {
     const Ptr<Object_08A9600C_object> object = holder->f0;
     GT_FRAME(0x10u);
     if (object == 0u) (void)gt_core_null_object_check(game);
@@ -859,7 +859,7 @@ GT_FUNCTION(0x08A97524u, hBool_to_float, Float, (Game &game, Ptr<hBool> self)) {
     return static_cast<float>(value);
 }
 
-GT_FUNCTION(0x08A97578u, func_08A97578, Word, (Game &game, Ptr<hBool> self, u32 index)) {
+GT_FUNCTION(0x08A97578u, hBool_byte_address, Word, (Game &game, Ptr<hBool> self, u32 index)) {
     u32 count;
     {
         GT_FRAME(0x10u);

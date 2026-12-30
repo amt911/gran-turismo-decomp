@@ -200,9 +200,9 @@ GT_FUNCTION(0x08C10974u, func_08C10974, Word, (Game &game, Ptr<Object_08C10974> 
     return g_08D77030;
 }
 
-// func_08A04C3C for the object that starts 0x38 bytes before `subobject`
+// mColorInterpolator_call_member for the object that starts 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C10990u, func_08C10990, Word, (Game &game, u32 subobject, Ptr<Object_08A04C3C_1> pointer, u32 argument_value)) {
-    return func_08A04C3C(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mColorInterpolator_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C10998u, func_08C10998, Void, (Game &game, Ptr<Object_08C10974> self, u32 value, Ptr<Object_08C10998_2> pair)) {
@@ -329,7 +329,7 @@ GT_FUNCTION(0x08C10E60u, func_08C10E60, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C10EE0u, func_08C10EE0, Word, (Game &game, u32 self)) {
-    return func_08A05C98(game, self + 0xFFFFFFC8u);
+    return mColorInterpolator_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C10FE4u, func_08C10FE4, Word, (Game &game, Ptr<u32> self)) {
@@ -513,9 +513,9 @@ GT_FUNCTION(0x08C12020u, func_08C12020, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D77070;
 }
 
-// func_08A06E58 for the object that starts 0x38 bytes before `subobject`
+// mColorFace_call_member for the object that starts 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C1203Cu, func_08C1203C, Word, (Game &game, u32 subobject, Ptr<Object_08A06E58_1> pointer, u32 argument_value)) {
-    return func_08A06E58(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mColorFace_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 // func_08C12060(first, last): func_089F9B74(p) for each 16-byte element p of [first, last).
@@ -720,7 +720,7 @@ GT_FUNCTION(0x08C12BA0u, func_08C12BA0, Void, (Game &game, Ptr<u32> self)) {
 }
 
 GT_FUNCTION(0x08C13078u, func_08C13078, Word, (Game &game, u32 self)) {
-    return func_08A08EF8(game, self + 0xFFFFFFC8u);
+    return mColorFace_property_map(game, self + 0xFFFFFFC8u);
 }
 
 // Reads a value through two member-function pointers, formats it with a temporary into a1.

@@ -369,15 +369,15 @@ GT_FUNCTION(0x089B90B4u, func_089B90B4, Void, (Game &game, Ptr<Object_089B90B4> 
     func_089EC958(game, object, 0x7Du);
 }
 
-// func_089D2C68(this, item, packet): the result of func_0896ED94(this, item, packet) is returned when it is non-zero. Otherwise with k = packet[0x28] and "known" = func_089CD228(this, k) || func_089CC960(this, k): when known and packet[0x3C] is 0, this[0x1A8] = this[0x198]; the step s2 = this[0x12C] when |this[0x198] - this[0x1A8]| < 10 (signed) and this[0x130] otherwise;
+// mListBox_key_pressed(this, item, packet): the result of mWidget_key_pressed(this, item, packet) is returned when it is non-zero. Otherwise with k = packet[0x28] and "known" = func_089CD228(this, k) || func_089CC960(this, k): when known and packet[0x3C] is 0, this[0x1A8] = this[0x198]; the step s2 = this[0x12C] when |this[0x198] - this[0x1A8]| < 10 (signed) and this[0x130] otherwise;
 // gt_libc_page_heap_heap_lock(D_08CF5134) (0x08CF5134) takes the lock, then s0 = func_089CF9D4(this, s2) when func_089CD228(this, k) is non-zero, otherwise func_089CFAB8(this, s2) when func_089CC960(this, k) is non-zero (0 when neither), and gt_libc_page_heap_heap_unlock(D_08CF5134) releases it. With s0 == 0: s0 = 0 and this[0x1A8] = this[0x198].
 // With s0 != 0: func_089D291C(this, item), this[0x1C0] = 1, a string sp[8] = String_copy(sp + 8, this + 0x150), and when it is empty (the length word at data - 0xC) func_089BD4DC(this) = o (non-zero: String_assign(sp + 8, o + 0x128) appends); a non-empty one is handed to func_08A36C3C(sp + 4) = h (null: gt_core_null_object_check(D_08CA6A5C) first) and func_08A34DA8(h, sp[8]), then gt_core_holder_destroy(sp + 4);
 // the string is released (release_cell, flag sp) and s0 = 1. Last, known (the two calls again, k) with packet[0x3C] non-zero gives s0 = 1; v0 = s0 on every path.
 // The delay slots: v1 = this[0x198] before the max in every path; s2 and the lock calls follow the compare.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (result != 0u) {`; `if (!known) known = call_set(rt, ctx, 0x089CC960u, {self, key}) != 0u;`; `if (known && byte_u(rt, packet + 0x3Cu) == 0u) put(rt, self + 0x1A8u, word(rt, self + 0x198u));`; `const u32 step = std::max(distance, signed_of(0u - static_cast<u32>(distance))) < 10 ? ...`; `if (call_set(rt, ctx, 0x089CD228u, {self, key}) != 0u) {`; `if (word(rt, word(rt, text) - 0xCu) == 0u) {`; `if (source != 0u) (void)call_set(rt, ctx, 0x08B855E0u, {text, source + 0x128u});`; `if (word(rt, word(rt, text) - 0xCu) != 0u) {`; `if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6A5Cu});`; `if (!again) again = call_set(rt, ctx, 0x089CC960u, {self, key}) != 0u;`; `if (again && byte_u(rt, packet + 0x3Cu) != 0u) result = 1u;`
-GT_FUNCTION(0x089D2C68u, func_089D2C68, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 item, Ptr<Object_089D2C68_2> packet)) {
+GT_FUNCTION(0x089D2C68u, mListBox_key_pressed, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 item, Ptr<Object_089D2C68_2> packet)) {
     GT_FRAME(0x30u);
-    u32 result = func_0896ED94(game, pointer_cast<Object_0896ED94>(self), item, packet);
+    u32 result = mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), item, packet);
     if (result != 0u) {
         return result;
     }

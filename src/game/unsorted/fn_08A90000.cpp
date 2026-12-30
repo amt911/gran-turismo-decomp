@@ -959,7 +959,7 @@ GT_FUNCTION(0x08A9378Cu, func_08A9378C, Word, (Game &game, Ptr<hByteStream> self
     return func_08A93704(game, self);
 }
 
-GT_FUNCTION(0x08A93794u, func_08A93794, Word, (Game &game, Ptr<hByteStream> self, u32 a, u32 b, u32 c)) {
+GT_FUNCTION(0x08A93794u, hByteStream_copy_bytes, Word, (Game &game, Ptr<hByteStream> self, u32 a, u32 b, u32 c)) {
     const Ptr<hByteData> object = self->f20;
     if (object == 0u) {
         GT_FRAME(0x20u);
@@ -1004,7 +1004,7 @@ GT_FUNCTION(0x08A93838u, func_08A93838, Word, (Game &game, Ptr<hByteStream> self
 }
 
 // Forwards a1 to the virtual at +0xDC of the object at +0x1C.
-GT_FUNCTION(0x08A939F4u, func_08A939F4, Word, (Game &game, Ptr<hByteStream> self, u32 argument_value)) {
+GT_FUNCTION(0x08A939F4u, hByteStream_byte_address, Word, (Game &game, Ptr<hByteStream> self, u32 argument_value)) {
     Ptr<Object_0881B068> object = 0u;
     u32 target = 0u;
     {

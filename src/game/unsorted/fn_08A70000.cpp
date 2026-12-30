@@ -1029,7 +1029,7 @@ GT_FUNCTION(0x08A72EC8u, hShort_to_double, Word, (Game &game, Ptr<hShort> self))
     return static_cast<u32>(func_08B71CE0(game, static_cast<u32>(static_cast<s32>(static_cast<s16>(self->f14)))));
 }
 
-GT_FUNCTION(0x08A72EE4u, func_08A72EE4, Word, (Game &game, Ptr<hShort> self, u32 index)) {
+GT_FUNCTION(0x08A72EE4u, hShort_byte_address, Word, (Game &game, Ptr<hShort> self, u32 index)) {
     u32 count;
     {
         GT_FRAME(0x10u);
@@ -1091,7 +1091,7 @@ GT_FUNCTION(0x08A731C8u, func_08A731C8, Word, (Game &game, Ptr<u32> self, u32 ar
     return func_08A730D8(game, self, argument_value);
 }
 
-GT_FUNCTION(0x08A73298u, func_08A73298, Word, (Game &game, Ptr<hShort> self, Ptr<Object_08A73298_1> source)) {
+GT_FUNCTION(0x08A73298u, hShort_assign_value, Word, (Game &game, Ptr<hShort> self, Ptr<Object_08A73298_1> source)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_08A73298_object> object = source->f0;

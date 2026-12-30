@@ -271,7 +271,7 @@ GT_FUNCTION(0x08BEC8A8u, func_08BEC8A8, Word, (Game &game, Ptr<Object_08BEC8A8> 
 }
 
 GT_FUNCTION(0x08BEC8C4u, func_08BEC8C4, Word, (Game &game, u32 self, Ptr<Object_08974310_1> pointer, u32 argument_value)) {
-    return func_08974310(game, self + 0xFFFFFFC8u, pointer, argument_value);
+    return mVectorInterpolator_call_member(game, self + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 // func_XXXXXXXX (node initialiser: see node_init_then (the tail target).)
@@ -385,7 +385,7 @@ GT_FUNCTION(0x08BECE24u, func_08BECE24, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BECEA4u, func_08BECEA4, Word, (Game &game, u32 self)) {
-    return func_08975270(game, self + 0xFFFFFFC8u);
+    return mVectorInterpolator_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BED1A8u, func_08BED1A8, Word, (Game &game, Ptr<u32> self)) {
@@ -908,7 +908,7 @@ GT_FUNCTION(0x08BEEA3Cu, func_08BEEA3C, Word, (Game &game, Ptr<Object_08BEEA3C> 
 }
 
 GT_FUNCTION(0x08BEEA58u, func_08BEEA58, Word, (Game &game, u32 self, Ptr<Object_0897E4F0_1> pointer, u32 argument_value)) {
-    return func_0897E4F0(game, self + 0xFFFFFFC8u, pointer, argument_value);
+    return mToolTipFace_call_member(game, self + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BEEA60u, func_08BEEA60, Word, (Game &game, Ptr<Object_08BEEA3C> self, u32 text_08CA33C8, Ptr<Object_08BEEA60_2> pair)) {
@@ -1066,7 +1066,7 @@ GT_FUNCTION(0x08BEEFA0u, func_08BEEFA0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BEF020u, func_08BEF020, Word, (Game &game, u32 self)) {
-    return func_0897FC48(game, self + 0xFFFFFFC8u);
+    return mToolTipFace_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BEF028u, mToolTipFace_destroy_from_part, Word, (Game &game, u32 self)) {
@@ -1235,9 +1235,9 @@ GT_FUNCTION(0x08BEFCDCu, func_08BEFCDC, Word, (Game &game, Ptr<Object_08BEFCDC> 
     return g_08D76B10;
 }
 
-// func_08988FBC for the object that starts 0x38 bytes before `part`
+// mTextFace_call_member for the object that starts 0x38 bytes before `part`
 GT_FUNCTION(0x08BEFCF8u, func_08BEFCF8, Word, (Game &game, u32 part, Ptr<Object_08988FBC_1> pointer, u32 argument_value)) {
-    return func_08988FBC(game, part - 0x38u, pointer, argument_value);
+    return mTextFace_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 // func_08988FF8 for the object that starts 0x38 bytes before `part`

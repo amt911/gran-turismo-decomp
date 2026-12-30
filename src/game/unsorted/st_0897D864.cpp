@@ -64,14 +64,14 @@ GT_FUNCTION(0x0897F128u, mToolTipFace_fill_class, Word, (Game &game)) {
 }
 
 // (a0 = object): calls 0x08BEEFA0(); if the word at result + 0x14 is zero, tail-calls 0x0896BA38(object).
-GT_FUNCTION(0x0897FC48u, func_0897FC48, Word, (Game &game, Ptr<mToolTipFace> self)) {
+GT_FUNCTION(0x0897FC48u, mToolTipFace_property_map, Word, (Game &game, Ptr<mToolTipFace> self)) {
     u32 result = 0u;
     u32 field_14;
     {
         GT_FRAME(0x10u);
         field_14 = word(game, (result = func_08BEEFA0(game)) + 0x14u);
     }
-    if (field_14 == 0u) return func_0896BA38(game, pointer_cast<mNode>(self));
+    if (field_14 == 0u) return mWidget_property_map(game, pointer_cast<mNode>(self));
     return result;
 }
 

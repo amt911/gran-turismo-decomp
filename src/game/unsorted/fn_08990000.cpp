@@ -491,12 +491,12 @@ GT_FUNCTION(0x08991E44u, func_08991E44, Word, (Game &game, Ptr<mSequenceActor> s
     return stored;
 }
 
-// func_08991EC4(this, x) -> whether the step is done: with the flag 0x40000 of +0x60, the current child
+// mSequenceActor_advance(this, x) -> whether the step is done: with the flag 0x40000 of +0x60, the current child
 // (+0x9C) is prepared (virtual +0x1B4 / +0x1B0 by the flag 0x80000, unless its own 0x40000 is set) and
 // stepped (virtual +0x1AC); a finished child is closed (+0x1B8) and the next one (+0x50 / +0x54 by this's
 // virtual +0x1A4) taken. With no child left, the repeat count +0xA0 against +0x94 restarts it
 // (func_08991E44).
-GT_FUNCTION(0x08991EC4u, func_08991EC4, Word, (Game &game, Ptr<mSequenceActor> self, u32 x)) {
+GT_FUNCTION(0x08991EC4u, mSequenceActor_advance, Word, (Game &game, Ptr<mSequenceActor> self, u32 x)) {
     const u32 flags = self->f60;
     if ((flags & 0x40000u) == 0u) return 1u;
     GT_FRAME(0x10u);
@@ -1005,7 +1005,7 @@ GT_FUNCTION(0x0899326Cu, mScrollbar_forget_class, Word, (Game &game)) {
     return ((data_08CFC3F4) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08993278u, func_08993278, Word, (Game &game, u32 self, Ptr<Object_08993278_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x08993278u, mScrollbar_call_member, Word, (Game &game, u32 self, Ptr<Object_08993278_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08993278_object> object = self + adjustment;

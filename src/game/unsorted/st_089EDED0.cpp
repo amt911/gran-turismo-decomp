@@ -25,13 +25,13 @@ GT_FUNCTION(0x089EDED0u, mGraphFace_enlist_at_end, Void, (Game &game)) {
 }
 
 // Calls 0x08C0B2D8 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x089E2EE4 with self.
-GT_FUNCTION(0x089EF1F4u, func_089EF1F4, Word, (Game &game, Ptr<mGraphFace> self)) {
+GT_FUNCTION(0x089EF1F4u, mGraphFace_property_map, Word, (Game &game, Ptr<mGraphFace> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089EF1F4_answer> answer = func_08C0B2D8(game);
         if (answer->f14 != 0u) return answer;
     }
-    return func_089E2EE4(game, pointer_cast<Object_089E1F4C>(self));
+    return mImageFace_property_map(game, pointer_cast<Object_089E1F4C>(self));
 }
 
 // Tail-calls 0x089EF278 with the word at 0x08CF57E4 (the base 0x08CF0000 stays in v0 as the asm leaves it).
@@ -81,13 +81,13 @@ GT_FUNCTION(0x089F4500u, mFrameImageFace_fill_class, Word, (Game &game)) {
 }
 
 // Calls 0x08C0B478 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x089E2EE4 with self.
-GT_FUNCTION(0x089F4640u, func_089F4640, Word, (Game &game, Ptr<Object_089E1C90> self)) {
+GT_FUNCTION(0x089F4640u, mFrameImageFace_property_map, Word, (Game &game, Ptr<Object_089E1C90> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089F4640_answer> answer = func_08C0B478(game);
         if (answer->f14 != 0u) return answer;
     }
-    return func_089E2EE4(game, pointer_cast<Object_089E1F4C>(self));
+    return mImageFace_property_map(game, pointer_cast<Object_089E1F4C>(self));
 }
 
 // Tail-calls 0x089F54AC with (1, 0xFFFF).

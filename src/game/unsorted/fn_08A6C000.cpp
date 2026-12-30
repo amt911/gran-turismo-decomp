@@ -172,7 +172,7 @@ GT_FUNCTION(0x08A6C4FCu, hString_to_string, Word, (Game &game, Ptr<hString> out,
 
 // 0x08A6C528 (a0 = vector, a1 = offset, a2 = source, a3 = length): grow the a0+0x14 vector when needed
 // and tail-call 0x08B79A88(data + a1, source, length).
-GT_FUNCTION(0x08A6C528u, func_08A6C528, Word, (Game &game, Ptr<hString> self, u32 offset, Ptr<u8> source, u32 length)) {
+GT_FUNCTION(0x08A6C528u, hString_copy_bytes, Word, (Game &game, Ptr<hString> self, u32 offset, Ptr<u8> source, u32 length)) {
     GT_FRAME(0x20u);
     const u32 end = offset + length;
     Ptr<Object_08838DA8_1> table = self->f14;

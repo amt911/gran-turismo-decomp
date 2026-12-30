@@ -156,7 +156,7 @@ GT_FUNCTION(0x089FC900u, func_089FC900, Word, (Game &, u32 self)) {
     return self + 100u;
 }
 
-GT_FUNCTION(0x089FC908u, func_089FC908, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_089FC908_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089FC908u, mExternalNode_call_member, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_089FC908_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089FC908_object> object = self + adjustment;
@@ -745,7 +745,7 @@ GT_FUNCTION(0x089FE458u, func_089FE458, Void, (Game &game, Ptr<mDBox> self, u32 
     func_08A17B10(game, address_of(self->f120), x);
 }
 
-GT_FUNCTION(0x089FE4F8u, func_089FE4F8, Word, (Game &game, u32 self, Ptr<Object_089FE4F8_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089FE4F8u, mDBox_call_member, Word, (Game &game, u32 self, Ptr<Object_089FE4F8_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089FE4F8_object> object = self + adjustment;
@@ -1005,7 +1005,7 @@ GT_FUNCTION(0x089FF16Cu, func_089FF16C, Void, (Game &game, Ptr<mCompositeActor> 
     self->f98 = 0u;
 }
 
-GT_FUNCTION(0x089FF214u, func_089FF214, Word, (Game &game, u32 self, Ptr<Object_089FF214_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089FF214u, mCompositeActor_call_member, Word, (Game &game, u32 self, Ptr<Object_089FF214_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089FF214_object> object = self + adjustment;

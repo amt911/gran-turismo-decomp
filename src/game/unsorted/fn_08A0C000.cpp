@@ -430,7 +430,7 @@ GT_FUNCTION(0x08A0D024u, func_08A0D024, Word, (Game &game, Ptr<mVBox> self, u32 
     return current;
 }
 
-GT_FUNCTION(0x08A0D090u, func_08A0D090, Word, (Game &game, u32 self, Ptr<Object_08A0D090_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x08A0D090u, mBox_call_member, Word, (Game &game, u32 self, Ptr<Object_08A0D090_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08A0D090_object> object = self + adjustment;
@@ -800,7 +800,7 @@ GT_FUNCTION(0x08A0F074u, mActor_forget_class, Word, (Game &game)) {
     return ((data_08CFE140) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08A0F080u, func_08A0F080, Word, (Game &game, u32 self, Ptr<Object_08A0F080_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x08A0F080u, mActor_call_member, Word, (Game &game, u32 self, Ptr<Object_08A0F080_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08A0F080_object> object = self + adjustment;

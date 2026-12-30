@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B86CECu, stRecord_has_elements, Word, (Game &game, Ptr<Object_08
 }
 
 // Calls virtual slot 0x164 of the object at holder+0x14 (checking it with 0x08A5BB7C(0x08C97DC4)).
-GT_FUNCTION(0x08B86D30u, func_08B86D30, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
+GT_FUNCTION(0x08B86D30u, stRecord_has_keys, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     const Ptr<Object_08A56358_result> object = self->f14;
     GT_FRAME(0x10u);
     if (object == 0u) gt_core_null_object_check(game);

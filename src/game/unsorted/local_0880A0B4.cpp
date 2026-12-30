@@ -4780,9 +4780,9 @@ GT_FUNCTION(0x08A53C58u, func_08A53C58, Void, (Game &game, u32, u32 source, u32 
     gt_core_holder_destroy(game, &local_8);
 }
 
-// func_08A55690(holder *out, x, y) -> out: the value StringObject_make makes of a string — 0x08C8E9C8 when x has
+// stString_get_value(holder *out, x, y) -> out: the value StringObject_make makes of a string — 0x08C8E9C8 when x has
 // no +0x38, else y's +0x1C or its +0x18's +0xC (Holder_copy_3).
-GT_FUNCTION(0x08A55690u, func_08A55690, Word, (Game &game, Ptr<stString> out, Ptr<stString> x, Ptr<Object_08A54104_1> y)) {
+GT_FUNCTION(0x08A55690u, stString_get_value, Word, (Game &game, Ptr<stString> out, Ptr<stString> x, Ptr<Object_08A54104_1> y)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -5156,8 +5156,8 @@ GT_FUNCTION(0x08A6E3D0u, adhoc_init_26B010_beginWith, Void, (Game &game, u32 out
     gt_core_holder_destroy(game, &local_4);
 }
 
-// func_08A7004C(this, holder): the string +0x14 takes the held object's string (virtual +0xC).
-GT_FUNCTION(0x08A7004Cu, func_08A7004C, Void, (Game &game, Ptr<hString> self, Ptr<Object_08A7004C_1> object)) {
+// hString_assign_value(this, holder): the string +0x14 takes the held object's string (virtual +0xC).
+GT_FUNCTION(0x08A7004Cu, hString_assign_value, Void, (Game &game, Ptr<hString> self, Ptr<Object_08A7004C_1> object)) {
     const Ptr<Object_08A7004C_held> held = object->f0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);

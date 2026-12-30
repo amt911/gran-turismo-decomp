@@ -529,7 +529,7 @@ GT_FUNCTION(0x08AABD24u, func_08AABD24, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_6(game, target, source);
 }
 
-GT_FUNCTION(0x08AABD2Cu, func_08AABD2C, Word, (Game &game, Ptr<stUShort> output, u32, Ptr<Object_08AABD2C_2> field)) {
+GT_FUNCTION(0x08AABD2Cu, stUShort_get_value, Word, (Game &game, Ptr<stUShort> output, u32, Ptr<Object_08AABD2C_2> field)) {
     // Builds the formatted text of the field's value and assigns it to the output string.
     GT_FRAME(0x20);
     GT_LOCAL(u32, local_0, 0u);

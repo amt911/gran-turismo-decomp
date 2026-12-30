@@ -174,9 +174,9 @@ GT_FUNCTION(0x08BFD1E4u, func_08BFD1E4, Word, (Game &game, Ptr<Object_08BFD1E4> 
     return g_08D76CC0;
 }
 
-// func_089B3448 for a pointer to the part 0x38 bytes into the object
+// mProject_call_member for a pointer to the part 0x38 bytes into the object
 GT_FUNCTION(0x08BFD200u, func_08BFD200, Word, (Game &game, u32 part, Ptr<Object_089B3448_1> pointer, u32 argument_value)) {
-    return func_089B3448(game, part - 0x38u, pointer, argument_value);
+    return mProject_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 // func_XXXXXXXX (node initialiser: see node_init_then (the tail target).)
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08BFD278u, func_08BFD278, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BFD2F8u, func_08BFD2F8, Word, (Game &game, u32 self)) {
-    return func_089B3A18(game, self + 0xFFFFFFC8u);
+    return mProject_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFD300u, mProject_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
@@ -439,9 +439,9 @@ GT_FUNCTION(0x08BFDEDCu, func_08BFDEDC, Word, (Game &game, Ptr<Object_08BFDEDC> 
     return g_08D76CE8;
 }
 
-// func_089B5994 for a pointer to the part 0x38 bytes into the object
+// mOptionMenu_call_member for a pointer to the part 0x38 bytes into the object
 GT_FUNCTION(0x08BFDEF8u, func_08BFDEF8, Word, (Game &game, u32 part, Ptr<Object_089B5994_1> pointer, u32 argument_value)) {
-    return func_089B5994(game, part - 0x38u, pointer, argument_value);
+    return mOptionMenu_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BFDF00u, func_08BFDF00, Word, (Game &game, Ptr<Object_08BFDEDC> self, u32 value, Ptr<Object_08BFDF00_2> pair)) {
@@ -564,7 +564,7 @@ GT_FUNCTION(0x08BFE51Cu, func_08BFE51C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BFE59Cu, func_08BFE59C, Word, (Game &game, u32 self)) {
-    return func_089B72F4(game, self + 0xFFFFFFC8u);
+    return mOptionMenu_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFE5A4u, func_08BFE5A4, Word, (Game &game, Ptr<Object_08BFE5A4> node)) {
@@ -575,9 +575,9 @@ GT_FUNCTION(0x08BFE5A4u, func_08BFE5A4, Word, (Game &game, Ptr<Object_08BFE5A4> 
     return g_08D76D10;
 }
 
-// func_089B9370 for a pointer to the part 0x38 bytes into the object
+// mNodeGroup_call_member for a pointer to the part 0x38 bytes into the object
 GT_FUNCTION(0x08BFE5C0u, func_08BFE5C0, Word, (Game &game, u32 part, Ptr<Object_089B9370_1> pointer, u32 argument_value)) {
-    return func_089B9370(game, part - 0x38u, pointer, argument_value);
+    return mNodeGroup_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BFE5C8u, func_08BFE5C8, Word, (Game &game, Ptr<Object_08BFE5A4> self, u32 value, Ptr<Object_08BFE5C8_2> pair)) {
@@ -615,7 +615,7 @@ GT_FUNCTION(0x08BFE5F4u, func_08BFE5F4, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BFE674u, func_08BFE674, Word, (Game &game, u32 self)) {
-    return func_089B9C7C(game, self + 0xFFFFFFC8u);
+    return mNodeGroup_property_map(game, self + 0xFFFFFFC8u);
 }
 
 // Bit field of the word at self+0x60.
@@ -650,9 +650,9 @@ GT_FUNCTION(0x08BFE6BCu, func_08BFE6BC, Word, (Game &game, Ptr<Object_08BFE6BC> 
     return g_08D76D38;
 }
 
-// func_089BA54C for a pointer to the part 0x38 bytes into the object
+// mNode_call_member for a pointer to the part 0x38 bytes into the object
 GT_FUNCTION(0x08BFE6D8u, func_08BFE6D8, Word, (Game &game, u32 part, Ptr<Object_089BA54C_1> pointer, u32 argument_value)) {
-    return func_089BA54C(game, part - 0x38u, pointer, argument_value);
+    return mNode_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BFE6E0u, func_08BFE6E0, Word, (Game &game, Ptr<Object_08BFE6BC> self, u32 name, Ptr<Object_08BFE6E0_2> pair)) {
@@ -762,7 +762,7 @@ GT_FUNCTION(0x08BFF624u, func_08BFF624, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BFF6A4u, func_08BFF6A4, Word, (Game &game, u32 self)) {
-    return func_089BCC58(game, self + 0xFFFFFFC8u);
+    return mNode_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFF8D4u, func_08BFF8D4, Word, (Game &game, Ptr<u32> self)) {
@@ -825,9 +825,9 @@ GT_FUNCTION(0x08BFFAD0u, func_08BFFAD0, Word, (Game &game, Ptr<Object_08BFFAD0> 
     return g_08D76D60;
 }
 
-// func_089BE884 for a pointer to the part 0x38 bytes into the object
+// mMovieFace_call_member for a pointer to the part 0x38 bytes into the object
 GT_FUNCTION(0x08BFFAECu, func_08BFFAEC, Word, (Game &game, u32 part, Ptr<Object_089BE884_1> pointer, u32 argument_value)) {
-    return func_089BE884(game, part - 0x38u, pointer, argument_value);
+    return mMovieFace_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 // func_089BE8C0 for a pointer to the part 0x38 bytes into the object
@@ -880,7 +880,7 @@ GT_FUNCTION(0x08BFFCE4u, func_08BFFCE4, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BFFD64u, func_08BFFD64, Word, (Game &game, u32 self)) {
-    return func_089C063C(game, self + 0xFFFFFFC8u);
+    return mMovieFace_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFFD6Cu, func_08BFFD6C, Word, (Game &)) {
@@ -931,9 +931,9 @@ GT_FUNCTION(0x08BFFDC0u, func_08BFFDC0, Word, (Game &game, Ptr<Object_08BFFDC0> 
     return g_08D76D88;
 }
 
-// calls func_089C1778 on the object that begins 0x38 bytes before `subobject`
+// calls mMoveActor_call_member on the object that begins 0x38 bytes before `subobject`
 GT_FUNCTION(0x08BFFDDCu, func_08BFFDDC, Word, (Game &game, u32 subobject, Ptr<Object_089C1778_1> pointer, u32 argument_value)) {
-    return func_089C1778(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mMoveActor_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BFFDE4u, func_08BFFDE4, Word, (Game &game, Ptr<Object_08BFFDC0> self, u32 name, Ptr<Object_08BFFDE4_2> pair)) {

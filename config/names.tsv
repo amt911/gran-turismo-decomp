@@ -216,6 +216,7 @@
 08835168	copy_from	mRaceFadeActor	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 088351BC	enlist_class	mRaceFadeActor	ours	calls ClassRecord_enlist for the record 08CE2B94
 0883520C	enlist_at_start	mRaceFadeActor	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 088351BC, and has the shape of 08804560
+08835218	advance	mRaceFadeActor	ours	place 1AC of the method table: moves the value by the time of the update context, and says if it has ended
 08835334	take_or_empty	mRaceFadeActor	ours	take_if_class, but nothing is right too; it calls 088350AC, and has the shape of 0880881C
 088353E0	take_if_class	mRaceFadeActor	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 088350AC, and has the shape of 088087B0
 0883546C	holder_from	mRaceFadeActor	ours	empties the holder and then calls take_or_empty; it calls 08835334, and has the shape of 088088C8
@@ -722,6 +723,7 @@
 08965B94	holder_class	mWidget	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08965B18, and has the shape of 08808524
 08965B9C	make_class	mWidget	ours	the first function in the record 08CF3A64 of the class, by ClassRecord_enlist
 08965BC0	forget_class	mWidget	ours	the third function in the record 08CF3A64 of the class, by ClassRecord_enlist
+08965DA0	call_member	mWidget	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089675C8	enlist_class	mWidget	ours	calls ClassRecord_enlist for the record 08CF3A64
 0896852C	enlist_at_start	mWidget	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089675C8, and has the shape of 08804560
 08968538	enlist_at_end	mWidget	ours	calls enlist_class with 0 and 0xFFFF, as the program does for its globals at the end; it calls 089675C8, and has the shape of 0880456C
@@ -730,6 +732,7 @@
 08969244	holder_from	mWidget	ours	empties the holder and then calls take_or_empty; it calls 08969198, and has the shape of 088088C8
 08969284	holder_from_2	mWidget	ours	empties the holder and then calls take_or_empty; it calls 08969198, and has the shape of 088088C8
 089692C4	take_if_class	mWidget	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08965B94, and has the shape of 088087B0
+0896BA38	property_map	mWidget	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 0896BABC	destroy_and_free	mWidget	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 0896BB6C	destroy	mWidget	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 0896C088	register_members	mWidget	ours	what 0896D650, that fills the class, goes on in: it registers its name, its parent and its members
@@ -746,6 +749,7 @@
 0896E380	navigate_target	mWidget	game	the text at 08CA2608, an attribute that 0896C088 registers for mWidget; also navigate_box
 0896E614	pack_pad	mWidget	game	the text at 08CA2A84, an attribute that 0896C088 registers for mWidget
 0896E9F4	copy_from	mWidget	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
+0896ED94	key_pressed	mWidget	ours	place 1D4 of the method table: compares the code of the event with those of the arrow and page keys (FF52, FF54, FF55, FF56)
 08973B48	the_class	mWatcher	ours	gives the word 08CF3F7C, where the class is kept
 08973B54	holder_class	mWatcher	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08973B48, and has the shape of 08808524
 08973B5C	make_class	mWatcher	ours	the first function in the record 08CF3F68 of the class, by ClassRecord_enlist
@@ -765,6 +769,7 @@
 089742B0	holder_class	mVectorInterpolator	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089742A4, and has the shape of 08808524
 089742B8	make_class	mVectorInterpolator	ours	the first function in the record 08CF3FA4 of the class, by ClassRecord_enlist
 089742DC	forget_class	mVectorInterpolator	ours	the third function in the record 08CF3FA4 of the class, by ClassRecord_enlist
+08974310	call_member	mVectorInterpolator	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 08974388	enlist_class	mVectorInterpolator	ours	calls ClassRecord_enlist for the record 08CF3FA4
 0897454C	enlist_at_start	mVectorInterpolator	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08974388, and has the shape of 08804560
 089747C0	take_if_class	mVectorInterpolator	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 089742B0, and has the shape of 088087B0
@@ -775,6 +780,7 @@
 08974D24	end_value	mVectorInterpolator	game	the text at 08CA2CCC, an attribute that 089757A4 registers for mVectorInterpolator
 08974E28	destroy_and_free	mVectorInterpolator	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08974E9C	destroy	mVectorInterpolator	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
+08975270	property_map	mVectorInterpolator	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 0897557C	copy_from	mVectorInterpolator	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 089757A4	register_members	mVectorInterpolator	ours	what 0897596C, that fills the class, goes on in: it registers its name, its parent and its members
 0897596C	fill_class	mVectorInterpolator	ours	the second function in the record 08CF3FA4 of the class, by ClassRecord_enlist
@@ -863,6 +869,7 @@
 0897E298	make_class	mToolTipFace	ours	the first function in the record 08CF40D4 of the class, by ClassRecord_enlist
 0897E2BC	forget_class	mToolTipFace	ours	the third function in the record 08CF40D4 of the class, by ClassRecord_enlist
 0897E2D0	lock	mToolTipFace	game	the text at 08CA34B4, an attribute that 0897EBCC registers for mToolTipFace
+0897E4F0	call_member	mToolTipFace	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 0897E594	enlist_class	mToolTipFace	ours	calls ClassRecord_enlist for the record 08CF40D4
 0897E68C	enlist_at_start	mToolTipFace	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 0897E594, and has the shape of 08804560
 0897E698	enlist_at_end	mToolTipFace	ours	calls enlist_class with 0 and 0xFFFF, as the program does for its globals at the end; it calls 0897E594, and has the shape of 0880456C
@@ -874,6 +881,7 @@
 0897EA6C	destroy_and_free	mToolTipFace	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 0897EBCC	register_members	mToolTipFace	ours	what 0897F128, that fills the class, goes on in: it registers its name, its parent and its members
 0897F128	fill_class	mToolTipFace	ours	the second function in the record 08CF40D4 of the class, by ClassRecord_enlist
+0897FC48	property_map	mToolTipFace	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 0897FDE0	value	mToolTipFace	game	the text at 08CA34AC, an attribute that 0897EBCC registers for mToolTipFace
 0897FEBC	action_type	mToolTipFace	game	the text at 08CA34BC, an attribute that 0897EBCC registers for mToolTipFace
 0897FFA4	localized_text_page	mToolTipFace	game	the text at 08CA33C8, an attribute that 0897EBCC registers for mToolTipFace
@@ -919,6 +927,7 @@
 08988EE4	holder_class	mTextFace	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08988ED8, and has the shape of 08808524
 08988EEC	make_class	mTextFace	ours	the first function in the record 08CF42E0 of the class, by ClassRecord_enlist
 08988F10	forget_class	mTextFace	ours	the third function in the record 08CF42E0 of the class, by ClassRecord_enlist
+08988FBC	call_member	mTextFace	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089890C8	enlist_class	mTextFace	ours	calls ClassRecord_enlist for the record 08CF42E0
 08989258	enlist_at_start	mTextFace	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089890C8, and has the shape of 08804560
 08989264	copy_from	mTextFace	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
@@ -929,6 +938,7 @@
 089899EC	destroy_and_free	mTextFace	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08989B34	register_members	mTextFace	ours	what 0898A0C0, that fills the class, goes on in: it registers its name, its parent and its members
 0898A0C0	fill_class	mTextFace	ours	the second function in the record 08CF42E0 of the class, by ClassRecord_enlist
+0898AA8C	property_map	mTextFace	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 0898AB30	localized_text_page	mTextFace	game	the text at 08CA397C, an attribute that 08989B34 registers for mTextFace
 0898ACF0	key	mTextFace	game	the text at 08CA3990, an attribute that 08989B34 registers for mTextFace
 0898AEA8	value	mTextFace	game	the text at 08CA3A6C, an attribute that 08989B34 registers for mTextFace
@@ -967,6 +977,8 @@
 0898D81C	holder_class	mTextBoxFace	ours	goes on in the_class, for the functions that check what a holder holds; it calls 0898D810, and has the shape of 08808524
 0898D824	make_class	mTextBoxFace	ours	the first function in the record 08CF435C of the class, by ClassRecord_enlist
 0898D848	forget_class	mTextBoxFace	ours	the third function in the record 08CF435C of the class, by ClassRecord_enlist
+0898D910	key_pressed	mTextBoxFace	ours	place 1D4 of the method table: compares the code of the event with those of the arrow and page keys (FF52, FF54, FF55, FF56)
+0898DA18	call_member	mTextBoxFace	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 0898DABC	enlist_class	mTextBoxFace	ours	calls ClassRecord_enlist for the record 08CF435C
 0898DB4C	enlist_at_start	mTextBoxFace	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 0898DABC, and has the shape of 08804560
 0898DF5C	copy_from	mTextBoxFace	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
@@ -1001,6 +1013,7 @@
 0898FC74	line_height	mTextBoxFace	game	the text at 08CA3E78, an attribute that 08990190 registers for mTextBoxFace
 0898FD68	parse_enable	mTextBoxFace	game	the text at 08CA3E84, an attribute that 08990190 registers for mTextBoxFace
 0898FE70	wordwrap	mTextBoxFace	game	the text at 08CA3E94, an attribute that 08990190 registers for mTextBoxFace
+0898FF88	property_map	mTextBoxFace	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 08990190	register_members	mTextBoxFace	ours	what 089905C0, that fills the class, goes on in: it registers its name, its parent and its members
 089905C0	fill_class	mTextBoxFace	ours	the second function in the record 08CF435C of the class, by ClassRecord_enlist
 089905CC	font	mTextBoxFace	game	the text at 08CA3D44, an attribute that 08990190 registers for mTextBoxFace
@@ -1035,6 +1048,7 @@
 08991CA0	take_or_empty	mSequenceActor	ours	take_if_class, but nothing is right too; it calls 08991AD8, and has the shape of 0880881C
 08991D6C	holder_from	mSequenceActor	ours	empties the holder and then calls take_or_empty; it calls 08991CA0, and has the shape of 088088C8
 08991DAC	holder_from_2	mSequenceActor	ours	empties the holder and then calls take_or_empty; it calls 08991CA0, and has the shape of 088088C8
+08991EC4	advance	mSequenceActor	ours	place 1AC of the method table: moves the value by the time of the update context, and says if it has ended
 08992090	new_object	mSequenceActor	ours	memory for an object, its constructor, and a holder for it; it calls 08991B54, and has the shape of 0880A414
 089920E0	new_object_2	mSequenceActor	ours	memory for an object, its constructor, and a holder for it; it calls 08991B54, and has the shape of 0880A414
 08992130	new_into	mSequenceActor	ours	makes one with new_object and gives it to the holder received; it calls 089920E0, and has the shape of 0880A464
@@ -1064,6 +1078,7 @@
 08993240	holder_class	mScrollbar	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08993234, and has the shape of 08808524
 08993248	make_class	mScrollbar	ours	the first function in the record 08CF43E0 of the class, by ClassRecord_enlist
 0899326C	forget_class	mScrollbar	ours	the third function in the record 08CF43E0 of the class, by ClassRecord_enlist
+08993278	call_member	mScrollbar	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089932B4	copy_from	mScrollbar	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 08993304	enlist_class	mScrollbar	ours	calls ClassRecord_enlist for the record 08CF43E0
 08993468	enlist_at_start	mScrollbar	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08993304, and has the shape of 08804560
@@ -1077,6 +1092,7 @@
 08993F6C	destroy_and_free	mScrollbar	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08993FCC	register_members	mScrollbar	ours	what 089940B0, that fills the class, goes on in: it registers its name, its parent and its members
 089940B0	fill_class	mScrollbar	ours	the second function in the record 08CF43E0 of the class, by ClassRecord_enlist
+089941F0	property_map	mScrollbar	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 08994488	the_class	mScrollable	ours	gives the word 08CF4468, where the class is kept
 08994494	holder_class	mScrollable	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08994488, and has the shape of 08808524
 0899449C	make_class	mScrollable	ours	the first function in the record 08CF4454 of the class, by ClassRecord_enlist
@@ -1102,6 +1118,7 @@
 08994F9C	holder_class	mScrollRange	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08994F90, and has the shape of 08808524
 08994FA4	make_class	mScrollRange	ours	the first function in the record 08CF44A8 of the class, by ClassRecord_enlist
 08994FC8	forget_class	mScrollRange	ours	the third function in the record 08CF44A8 of the class, by ClassRecord_enlist
+089950FC	call_member	mScrollRange	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 08995138	copy_from	mScrollRange	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 08995188	enlist_class	mScrollRange	ours	calls ClassRecord_enlist for the record 08CF44A8
 089952B0	enlist_at_start	mScrollRange	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08995188, and has the shape of 08804560
@@ -1115,10 +1132,12 @@
 0899574C	destroy_and_free	mScrollRange	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08995794	register_members	mScrollRange	ours	what 08995894, that fills the class, goes on in: it registers its name, its parent and its members
 08995894	fill_class	mScrollRange	ours	the second function in the record 08CF44A8 of the class, by ClassRecord_enlist
+089959D4	property_map	mScrollRange	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 08995C6C	the_class	mScrollClip	ours	gives the word 08CF4518, where the class is kept
 08995C78	holder_class	mScrollClip	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08995C6C, and has the shape of 08808524
 08995C80	make_class	mScrollClip	ours	the first function in the record 08CF4504 of the class, by ClassRecord_enlist
 08995CA4	forget_class	mScrollClip	ours	the third function in the record 08CF4504 of the class, by ClassRecord_enlist
+08995EA0	call_member	mScrollClip	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 08995EE4	copy_from	mScrollClip	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 08995F54	enlist_class	mScrollClip	ours	calls ClassRecord_enlist for the record 08CF4504
 0899619C	enlist_at_start	mScrollClip	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08995F54, and has the shape of 08804560
@@ -1128,6 +1147,7 @@
 08996570	holder_from	mScrollClip	ours	empties the holder and then calls take_or_empty; it calls 089964C4, and has the shape of 088088C8
 089965B0	holder_from_2	mScrollClip	ours	empties the holder and then calls take_or_empty; it calls 089964C4, and has the shape of 088088C8
 08996F6C	on_follow_path_end	mScrollClip	game	the text at 08CA44D0, an attribute that 08998CF4 registers for mScrollClip
+089978C8	property_map	mScrollClip	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 08997A4C	destroy	mScrollClip	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08997B2C	destroy_and_free	mScrollClip	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 0899865C	construct	mScrollClip	ours	called with 400 bytes of new memory, the size of the class, and puts the table 08CCBE20 in it
@@ -1140,6 +1160,7 @@
 08999680	holder_class	mScrollBox	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08999674, and has the shape of 08808524
 08999688	make_class	mScrollBox	ours	the first function in the record 08CF45D0 of the class, by ClassRecord_enlist
 089996AC	forget_class	mScrollBox	ours	the third function in the record 08CF45D0 of the class, by ClassRecord_enlist
+08999708	call_member	mScrollBox	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 08999744	copy_from	mScrollBox	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 08999784	enlist_class	mScrollBox	ours	calls ClassRecord_enlist for the record 08CF45D0
 08999880	enlist_at_start	mScrollBox	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08999784, and has the shape of 08804560
@@ -1157,10 +1178,12 @@
 0899A4E0	destroy_and_free	mScrollBox	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 0899A540	register_members	mScrollBox	ours	what 0899A654, that fills the class, goes on in: it registers its name, its parent and its members
 0899A654	fill_class	mScrollBox	ours	the second function in the record 08CF45D0 of the class, by ClassRecord_enlist
+0899A794	property_map	mScrollBox	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 0899A8EC	the_class	mScrollArea	ours	gives the word 08CF4648, where the class is kept
 0899A8F8	holder_class	mScrollArea	ours	goes on in the_class, for the functions that check what a holder holds; it calls 0899A8EC, and has the shape of 08808524
 0899A900	make_class	mScrollArea	ours	the first function in the record 08CF4634 of the class, by ClassRecord_enlist
 0899A924	forget_class	mScrollArea	ours	the third function in the record 08CF4634 of the class, by ClassRecord_enlist
+0899AA2C	call_member	mScrollArea	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 0899AA68	copy_from	mScrollArea	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 0899AAD0	enlist_class	mScrollArea	ours	calls ClassRecord_enlist for the record 08CF4634
 0899AC90	enlist_at_start	mScrollArea	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 0899AAD0, and has the shape of 08804560
@@ -1170,6 +1193,7 @@
 0899AF8C	holder_from_2	mScrollArea	ours	empties the holder and then calls take_or_empty; it calls 0899AEA0, and has the shape of 088088C8
 0899AFE8	destroy	mScrollArea	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 0899B004	destroy_and_free	mScrollArea	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
+0899B180	property_map	mScrollArea	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 0899B224	register_members	mScrollArea	ours	what 0899B490, that fills the class, goes on in: it registers its name, its parent and its members
 0899B490	fill_class	mScrollArea	ours	the second function in the record 08CF4634 of the class, by ClassRecord_enlist
 0899B8AC	the_class	mScriptWatcher	ours	gives the word 08CF46C4, where the class is kept
@@ -1208,6 +1232,7 @@
 0899D00C	holder_class	mScaleBar	ours	goes on in the_class, for the functions that check what a holder holds; it calls 0899D000, and has the shape of 08808524
 0899D014	make_class	mScaleBar	ours	the first function in the record 08CF46F8 of the class, by ClassRecord_enlist
 0899D038	forget_class	mScaleBar	ours	the third function in the record 08CF46F8 of the class, by ClassRecord_enlist
+0899D5D4	call_member	mScaleBar	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 0899D610	copy_from	mScaleBar	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 0899D690	enlist_class	mScaleBar	ours	calls ClassRecord_enlist for the record 08CF46F8
 0899D8B8	enlist_at_start	mScaleBar	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 0899D690, and has the shape of 08804560
@@ -1218,6 +1243,7 @@
 0899DF68	take_if_class	mScaleBar	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 0899D00C, and has the shape of 088087B0
 0899DFD4	new_object	mScaleBar	ours	memory for an object, its constructor, and a holder for it; it calls 0899D908, and has the shape of 0880A414
 0899E024	new_object_2	mScaleBar	ours	memory for an object, its constructor, and a holder for it; it calls 0899D908, and has the shape of 0880A414
+0899E1A8	property_map	mScaleBar	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 0899E2A8	destroy	mScaleBar	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 0899E304	destroy_and_free	mScaleBar	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 0899E370	register_members	mScaleBar	ours	what 0899E65C, that fills the class, goes on in: it registers its name, its parent and its members
@@ -1237,10 +1263,12 @@
 0899F3D4	step_factor	mScaleBar	game	the text at 08CA48F4, an attribute that 0899E370 registers for mScaleBar
 0899F4C8	popup	mScaleBar	game	the text at 08CA4950, an attribute that 0899E370 registers for mScaleBar
 0899F5CC	cancel	mScaleBar	game	the text at 08CA49C0, an attribute that 0899E370 registers for mScaleBar
+0899FED4	key_pressed	mScaleBar	ours	place 1D4 of the method table: compares the code of the event with those of the arrow and page keys (FF52, FF54, FF55, FF56)
 089A06CC	the_class	mScalarInterpolator	ours	gives the word 08CF47C8, where the class is kept
 089A06D8	holder_class	mScalarInterpolator	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089A06CC, and has the shape of 08808524
 089A06E0	make_class	mScalarInterpolator	ours	the first function in the record 08CF47B4 of the class, by ClassRecord_enlist
 089A0704	forget_class	mScalarInterpolator	ours	the third function in the record 08CF47B4 of the class, by ClassRecord_enlist
+089A0738	call_member	mScalarInterpolator	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089A07B0	enlist_class	mScalarInterpolator	ours	calls ClassRecord_enlist for the record 08CF47B4
 089A0974	enlist_at_start	mScalarInterpolator	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089A07B0, and has the shape of 08804560
 089A0BD0	take_if_class	mScalarInterpolator	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 089A06D8, and has the shape of 088087B0
@@ -1251,6 +1279,7 @@
 089A1084	end_value	mScalarInterpolator	game	the text at 08CA4A68, an attribute that 089A1AFC registers for mScalarInterpolator
 089A1180	destroy_and_free	mScalarInterpolator	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089A1214	destroy	mScalarInterpolator	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
+089A1628	property_map	mScalarInterpolator	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089A1934	copy_from	mScalarInterpolator	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 089A1AFC	register_members	mScalarInterpolator	ours	what 089A1CC4, that fills the class, goes on in: it registers its name, its parent and its members
 089A1CC4	fill_class	mScalarInterpolator	ours	the second function in the record 08CF47B4 of the class, by ClassRecord_enlist
@@ -1280,6 +1309,7 @@
 089A2B5C	holder_class	mRootWindow	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089A2B50, and has the shape of 08808524
 089A2B64	make_class	mRootWindow	ours	the first function in the record 08CF484C of the class, by ClassRecord_enlist
 089A2B88	forget_class	mRootWindow	ours	the third function in the record 08CF484C of the class, by ClassRecord_enlist
+089A2BAC	call_member	mRootWindow	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089A2C00	enlist_class	mRootWindow	ours	calls ClassRecord_enlist for the record 08CF484C
 089A2FB4	enlist_at_start	mRootWindow	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089A2C00, and has the shape of 08804560
 089A2FC0	enlist_at_end	mRootWindow	ours	calls enlist_class with 0 and 0xFFFF, as the program does for its globals at the end; it calls 089A2C00, and has the shape of 0880456C
@@ -1287,9 +1317,11 @@
 089A34A0	take_or_empty	mRootWindow	ours	take_if_class, but nothing is right too; it calls 089A2B5C, and has the shape of 0880881C
 089A354C	holder_from	mRootWindow	ours	empties the holder and then calls take_or_empty; it calls 089A34A0, and has the shape of 088088C8
 089A3704	holder_from_2	mRootWindow	ours	empties the holder and then calls take_or_empty; it calls 089A34A0, and has the shape of 088088C8
+089A3930	key_pressed	mRootWindow	ours	place 1D4 of the method table: compares the code of the event with those of the arrow and page keys (FF52, FF54, FF55, FF56)
 089A42E8	copy_from	mRootWindow	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 089A4648	register_members	mRootWindow	ours	what 089A4AD8, that fills the class, goes on in: it registers its name, its parent and its members
 089A4AD8	fill_class	mRootWindow	ours	the second function in the record 08CF484C of the class, by ClassRecord_enlist
+089A4C18	property_map	mRootWindow	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089A5868	destroy_and_free	mRootWindow	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089A5AB0	destroy	mRootWindow	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 089A5BCC	construct	mRootWindow	ours	called with 400 bytes of new memory, the size of the class, and puts the table 08CBAD20 in it
@@ -1338,12 +1370,14 @@
 089B3410	holder_class	mProject	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089B3404, and has the shape of 08808524
 089B3418	make_class	mProject	ours	the first function in the record 08CF4B78 of the class, by ClassRecord_enlist
 089B343C	forget_class	mProject	ours	the third function in the record 08CF4B78 of the class, by ClassRecord_enlist
+089B3448	call_member	mProject	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089B35BC	enlist_class	mProject	ours	calls ClassRecord_enlist for the record 08CF4B78
 089B367C	enlist_at_start	mProject	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089B35BC, and has the shape of 08804560
 089B3698	take_if_class	mProject	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 089B3410, and has the shape of 088087B0
 089B3744	take_or_empty	mProject	ours	take_if_class, but nothing is right too; it calls 089B3410, and has the shape of 0880881C
 089B3840	holder_from	mProject	ours	empties the holder and then calls take_or_empty; it calls 089B3744, and has the shape of 088088C8
 089B390C	holder_from_2	mProject	ours	empties the holder and then calls take_or_empty; it calls 089B3744, and has the shape of 088088C8
+089B3A18	property_map	mProject	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089B3BB0	register_members	mProject	ours	what 089B3CD8, that fills the class, goes on in: it registers its name, its parent and its members
 089B3CD8	fill_class	mProject	ours	the second function in the record 08CF4B78 of the class, by ClassRecord_enlist
 089B3ED8	destroy_and_free	mProject	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
@@ -1378,6 +1412,7 @@
 089B5048	construct	mParallelActor	ours	called with 160 bytes of new memory, the size of the class, and puts the table 08CCAE88 in it
 089B50E4	enlist_class	mParallelActor	ours	calls ClassRecord_enlist for the record 08CF4BC0
 089B5134	enlist_at_start	mParallelActor	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089B50E4, and has the shape of 08804560
+089B530C	advance	mParallelActor	ours	place 1AC of the method table: moves the value by the time of the update context, and says if it has ended
 089B53E0	take_if_class	mParallelActor	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 089B4FD0, and has the shape of 088087B0
 089B544C	take_or_empty	mParallelActor	ours	take_if_class, but nothing is right too; it calls 089B4FD0, and has the shape of 0880881C
 089B5518	holder_from	mParallelActor	ours	empties the holder and then calls take_or_empty; it calls 089B544C, and has the shape of 088088C8
@@ -1393,6 +1428,7 @@
 089B57F0	holder_class	mOptionMenu	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089B57E4, and has the shape of 08808524
 089B57F8	make_class	mOptionMenu	ours	the first function in the record 08CF4BEC of the class, by ClassRecord_enlist
 089B581C	forget_class	mOptionMenu	ours	the third function in the record 08CF4BEC of the class, by ClassRecord_enlist
+089B5994	call_member	mOptionMenu	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089B59D0	copy_from	mOptionMenu	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 089B5A3C	enlist_class	mOptionMenu	ours	calls ClassRecord_enlist for the record 08CF4BEC
 089B5B30	enlist_at_start	mOptionMenu	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089B5A3C, and has the shape of 08804560
@@ -1400,6 +1436,7 @@
 089B60F8	take_or_empty	mOptionMenu	ours	take_if_class, but nothing is right too; it calls 089B57F0, and has the shape of 0880881C
 089B61C4	holder_from	mOptionMenu	ours	empties the holder and then calls take_or_empty; it calls 089B60F8, and has the shape of 088088C8
 089B6204	holder_from_2	mOptionMenu	ours	empties the holder and then calls take_or_empty; it calls 089B60F8, and has the shape of 088088C8
+089B6408	key_pressed	mOptionMenu	ours	place 1D4 of the method table: compares the code of the event with those of the arrow and page keys (FF52, FF54, FF55, FF56)
 089B6698	construct	mOptionMenu	ours	called with 384 bytes of new memory, the size of the class, and puts the table 08CCAC10 in it
 089B67AC	new_object	mOptionMenu	ours	memory for an object, its constructor, and a holder for it; it calls 089B6698, and has the shape of 0880A414
 089B67FC	new_object_2	mOptionMenu	ours	memory for an object, its constructor, and a holder for it; it calls 089B6698, and has the shape of 0880A414
@@ -1408,6 +1445,7 @@
 089B6BEC	copy_selected_item	mOptionMenu	game	the text at 08CA58D0, an attribute that 089B837C registers for mOptionMenu
 089B7178	destroy	mOptionMenu	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 089B71CC	destroy_and_free	mOptionMenu	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
+089B72F4	property_map	mOptionMenu	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089B837C	register_members	mOptionMenu	ours	what 089B8574, that fills the class, goes on in: it registers its name, its parent and its members
 089B8574	fill_class	mOptionMenu	ours	the second function in the record 08CF4BEC of the class, by ClassRecord_enlist
 089B8884	destroy	Class_08CCEF10	ours	place 00 of the method table 08CCEF10, which it puts in the object first
@@ -1417,6 +1455,7 @@
 089B92B8	make_class	mNodeGroup	ours	the first function in the record 08CF4C68 of the class, by ClassRecord_enlist
 089B92DC	forget_class	mNodeGroup	ours	the third function in the record 08CF4C68 of the class, by ClassRecord_enlist
 089B932C	construct	mNodeGroup	ours	called with 128 bytes of new memory, the size of the class, and puts the table 08CCA7C8 in it
+089B9370	call_member	mNodeGroup	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089B93AC	enlist_class	mNodeGroup	ours	calls ClassRecord_enlist for the record 08CF4C68
 089B94A0	enlist_at_start	mNodeGroup	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089B93AC, and has the shape of 08804560
 089B94AC	copy_from	mNodeGroup	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
@@ -1431,6 +1470,7 @@
 089B9990	destroy_and_free	mNodeGroup	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089B99E4	register_members	mNodeGroup	ours	what 089B9B3C, that fills the class, goes on in: it registers its name, its parent and its members
 089B9B3C	fill_class	mNodeGroup	ours	the second function in the record 08CF4C68 of the class, by ClassRecord_enlist
+089B9C7C	property_map	mNodeGroup	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089B9E60	the_class	mNodeEvent	ours	gives the word 08CF4CB8, where the class is kept
 089B9E6C	make_class	mNodeEvent	ours	the first function in the record 08CF4CA4 of the class, by ClassRecord_enlist
 089B9E90	forget_class	mNodeEvent	ours	the third function in the record 08CF4CA4 of the class, by ClassRecord_enlist
@@ -1450,6 +1490,7 @@
 089BA3E8	holder_class	mNode	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089BA3DC, and has the shape of 08808524
 089BA3F0	make_class	mNode	ours	the first function in the record 08CF4CD0 of the class, by ClassRecord_enlist
 089BA414	forget_class	mNode	ours	the third function in the record 08CF4CD0 of the class, by ClassRecord_enlist
+089BA54C	call_member	mNode	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089BA75C	enlist_class	mNode	ours	calls ClassRecord_enlist for the record 08CF4CD0
 089BA91C	enlist_at_start	mNode	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089BA75C, and has the shape of 08804560
 089BB290	take_if_class	mNode	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 089BA3E8, and has the shape of 088087B0
@@ -1460,6 +1501,7 @@
 089BBBB0	destroy_and_free	mNode	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089BBD28	next	mNode	game	the text at 08CA5DC8, an attribute that 089BE4BC registers for mNode; also next_node
 089BBDB0	prev	mNode	game	the text at 08CA5DD0, an attribute that 089BE4BC registers for mNode; also prev_node
+089BCC58	property_map	mNode	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089BD1E0	copy_from	mNode	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 089BDF0C	root_window	mNode	game	the text at 08CA5E00, an attribute that 089BE4BC registers for mNode
 089BE4BC	register_members	mNode	ours	what 089BE7E4, that fills the class, goes on in: it registers its name, its parent and its members
@@ -1468,6 +1510,7 @@
 089BE7FC	holder_class	mMovieFace	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089BE7F0, and has the shape of 08808524
 089BE804	make_class	mMovieFace	ours	the first function in the record 08CF4D60 of the class, by ClassRecord_enlist
 089BE828	forget_class	mMovieFace	ours	the third function in the record 08CF4D60 of the class, by ClassRecord_enlist
+089BE884	call_member	mMovieFace	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089BE928	copy_from	mMovieFace	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 089BE978	enlist_class	mMovieFace	ours	calls ClassRecord_enlist for the record 08CF4D60
 089BEA08	enlist_at_start	mMovieFace	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089BE978, and has the shape of 08804560
@@ -1484,6 +1527,7 @@
 089C0270	AC3	mMovieFace	game	the text at 08CA6010, an attribute that 089C09AC registers for mMovieFace
 089C0360	audio_level	mMovieFace	game	the text at 08CA6014, an attribute that 089C09AC registers for mMovieFace
 089C0450	audio_track	mMovieFace	game	the text at 08CA6020, an attribute that 089C09AC registers for mMovieFace
+089C063C	property_map	mMovieFace	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089C09AC	register_members	mMovieFace	ours	what 089C0D9C, that fills the class, goes on in: it registers its name, its parent and its members
 089C0D9C	fill_class	mMovieFace	ours	the second function in the record 08CF4D60 of the class, by ClassRecord_enlist
 089C0EA8	movie_name	mMovieFace	game	the text at 08CA5F74, an attribute that 089C09AC registers for mMovieFace
@@ -1493,6 +1537,7 @@
 089C16F4	holder_class	mMoveActor	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089C16E8, and has the shape of 08808524
 089C16FC	make_class	mMoveActor	ours	the first function in the record 08CF4D90 of the class, by ClassRecord_enlist
 089C1720	forget_class	mMoveActor	ours	the third function in the record 08CF4D90 of the class, by ClassRecord_enlist
+089C1778	call_member	mMoveActor	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089C17B4	enlist_class	mMoveActor	ours	calls ClassRecord_enlist for the record 08CF4D90
 089C19DC	enlist_at_start	mMoveActor	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089C17B4, and has the shape of 08804560
 089C1B68	copy_from	mMoveActor	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
@@ -1501,11 +1546,13 @@
 089C218C	take_or_empty	mMoveActor	ours	take_if_class, but nothing is right too; it calls 089C16F4, and has the shape of 0880881C
 089C2238	holder_from	mMoveActor	ours	empties the holder and then calls take_or_empty; it calls 089C218C, and has the shape of 088088C8
 089C2310	holder_from_2	mMoveActor	ours	empties the holder and then calls take_or_empty; it calls 089C218C, and has the shape of 088088C8
+089C2554	advance	mMoveActor	ours	place 1AC of the method table: moves the value by the time of the update context, and says if it has ended
 089C29E8	new_object	mMoveActor	ours	memory for an object, its constructor, and a holder for it; it calls 089C1D64, and has the shape of 0880A414
 089C2A38	new_object_2	mMoveActor	ours	memory for an object, its constructor, and a holder for it; it calls 089C1D64, and has the shape of 0880A414
 089C2A88	new_into	mMoveActor	ours	makes one with new_object and gives it to the holder received; it calls 089C2A38, and has the shape of 0880A464
 089C2AC8	destinationX	mMoveActor	game	the text at 08CA61D4, an attribute that 089C2D2C registers for mMoveActor
 089C2BB0	destinationY	mMoveActor	game	the text at 08CA61E4, an attribute that 089C2D2C registers for mMoveActor
+089C2CA8	property_map	mMoveActor	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089C2D2C	register_members	mMoveActor	ours	what 089C2FA0, that fills the class, goes on in: it registers its name, its parent and its members
 089C2FA0	fill_class	mMoveActor	ours	the second function in the record 08CF4D90 of the class, by ClassRecord_enlist
 089C35F0	the_class	mMotionEvent	ours	gives the word 08CF4E40, where the class is kept
@@ -1567,6 +1614,7 @@
 089CA6CC	holder_class	mMBox	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089CA6C0, and has the shape of 08808524
 089CA6D4	make_class	mMBox	ours	the first function in the record 08CF4ED0 of the class, by ClassRecord_enlist
 089CA6F8	forget_class	mMBox	ours	the third function in the record 08CF4ED0 of the class, by ClassRecord_enlist
+089CA724	call_member	mMBox	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089CA760	copy_from	mMBox	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 089CA7B0	enlist_class	mMBox	ours	calls ClassRecord_enlist for the record 08CF4ED0
 089CA940	enlist_at_start	mMBox	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089CA7B0, and has the shape of 08804560
@@ -1576,6 +1624,7 @@
 089CAE00	holder_from_2	mMBox	ours	empties the holder and then calls take_or_empty; it calls 089CACF4, and has the shape of 088088C8
 089CAEA0	register_members	mMBox	ours	what 089CAF80, that fills the class, goes on in: it registers its name, its parent and its members
 089CAF80	fill_class	mMBox	ours	the second function in the record 08CF4ED0 of the class, by ClassRecord_enlist
+089CB0C0	property_map	mMBox	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089CB164	destroy_and_free	mMBox	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089CB2B4	destroy	mMBox	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 089CBAB4	construct	mMBox	ours	called with 368 bytes of new memory, the size of the class, and puts the table 08CC9FD8 in it
@@ -1588,6 +1637,7 @@
 089CC8A4	make_class	mListBox	ours	the first function in the record 08CF4F78 of the class, by ClassRecord_enlist
 089CC8C8	forget_class	mListBox	ours	the third function in the record 08CF4F78 of the class, by ClassRecord_enlist
 089CC8D4	holder_class	mListBox	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089CC898, and has the shape of 08808524
+089CCA5C	call_member	mListBox	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089CCAA4	enlist_class	mListBox	ours	calls ClassRecord_enlist for the record 08CF4F78
 089CD048	enlist_at_start	mListBox	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089CCAA4, and has the shape of 08804560
 089CD054	enlist_at_end	mListBox	ours	calls enlist_class with 0 and 0xFFFF, as the program does for its globals at the end; it calls 089CCAA4, and has the shape of 0880456C
@@ -1596,6 +1646,7 @@
 089CD580	take_or_empty	mListBox	ours	take_if_class, but nothing is right too; it calls 089CC8D4, and has the shape of 0880881C
 089CD62C	holder_from	mListBox	ours	empties the holder and then calls take_or_empty; it calls 089CD580, and has the shape of 088088C8
 089CD66C	holder_from_2	mListBox	ours	empties the holder and then calls take_or_empty; it calls 089CD580, and has the shape of 088088C8
+089D0358	property_map	mListBox	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089D03DC	destroy_and_free	mListBox	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089D04F4	destroy	mListBox	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 089D0704	construct	mListBox	ours	called with 464 bytes of new memory, the size of the class, and puts the table 08CC9D60 in it
@@ -1604,6 +1655,7 @@
 089D0BA0	new_into	mListBox	ours	makes one with new_object and gives it to the holder received; it calls 089D0860, and has the shape of 0880A464
 089D0BE0	magnify_type_name	mListBox	game	the text at 08CA6890, an attribute that 089D31C0 registers for mListBox
 089D15E0	magnify_ratio	mListBox	game	the text at 08CA68B4, an attribute that 089D31C0 registers for mListBox
+089D2C68	key_pressed	mListBox	ours	place 1D4 of the method table: compares the code of the event with those of the arrow and page keys (FF52, FF54, FF55, FF56)
 089D2EC4	update_notify	mListBox	game	the text at 08CA6A90, an attribute that 089D31C0 registers for mListBox
 089D2FCC	visible_notify	mListBox	game	the text at 08CA6AA0, an attribute that 089D31C0 registers for mListBox; also visible_callback
 089D30D4	focus_notify	mListBox	game	the text at 08CA6AB0, an attribute that 089D31C0 registers for mListBox; also focus_callback
@@ -1668,6 +1720,7 @@
 089D8380	holder_class	mInterpolator	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089D8374, and has the shape of 08808524
 089D8388	make_class	mInterpolator	ours	the first function in the record 08CF5280 of the class, by ClassRecord_enlist
 089D83AC	forget_class	mInterpolator	ours	the third function in the record 08CF5280 of the class, by ClassRecord_enlist
+089D83B8	call_member	mInterpolator	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089D84E8	enlist_class	mInterpolator	ours	calls ClassRecord_enlist for the record 08CF5280
 089D86DC	enlist_at_start	mInterpolator	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089D84E8, and has the shape of 08804560
 089D8974	copy_from	mInterpolator	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
@@ -1677,12 +1730,15 @@
 089D8B78	holder_from_2	mInterpolator	ours	empties the holder and then calls take_or_empty; it calls 089D8A8C, and has the shape of 088088C8
 089D8C20	destroy_and_free	mInterpolator	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089D8CB0	destroy	mInterpolator	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
+089D8EB8	property_map	mInterpolator	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089D9080	register_members	mInterpolator	ours	what 089D95C4, that fills the class, goes on in: it registers its name, its parent and its members
 089D95C4	fill_class	mInterpolator	ours	the second function in the record 08CF5280 of the class, by ClassRecord_enlist
+089D9D2C	advance	mInterpolator	ours	place 1AC of the method table: moves the value by the time of the update context, and says if it has ended
 089DA8B0	the_class	mImageShape	ours	gives the word 08CF5330, where the class is kept
 089DA8BC	holder_class	mImageShape	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089DA8B0, and has the shape of 08808524
 089DA8C4	make_class	mImageShape	ours	the first function in the record 08CF531C of the class, by ClassRecord_enlist
 089DA8E8	forget_class	mImageShape	ours	the third function in the record 08CF531C of the class, by ClassRecord_enlist
+089DA950	call_member	mImageShape	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089DA994	enlist_class	mImageShape	ours	calls ClassRecord_enlist for the record 08CF531C
 089DAD84	enlist_at_start	mImageShape	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089DA994, and has the shape of 08804560
 089DAD90	enlist_at_end	mImageShape	ours	calls enlist_class with 0 and 0xFFFF, as the program does for its globals at the end; it calls 089DA994, and has the shape of 0880456C
@@ -1690,6 +1746,7 @@
 089DB308	take_or_empty	mImageShape	ours	take_if_class, but nothing is right too; it calls 089DA8BC, and has the shape of 0880881C
 089DB3B4	holder_from	mImageShape	ours	empties the holder and then calls take_or_empty; it calls 089DB308, and has the shape of 088088C8
 089DB3F4	holder_from_2	mImageShape	ours	empties the holder and then calls take_or_empty; it calls 089DB308, and has the shape of 088088C8
+089DB74C	property_map	mImageShape	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089DB7D0	register_members	mImageShape	ours	what 089DBB5C, that fills the class, goes on in: it registers its name, its parent and its members
 089DBB5C	fill_class	mImageShape	ours	the second function in the record 08CF531C of the class, by ClassRecord_enlist
 089DBB68	destroy_and_free	mImageShape	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
@@ -1710,6 +1767,7 @@
 089DF9F0	holder_class	mImageFace	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089DF9E4, and has the shape of 08808524
 089DF9F8	make_class	mImageFace	ours	the first function in the record 08CF5460 of the class, by ClassRecord_enlist
 089DFA1C	forget_class	mImageFace	ours	the third function in the record 08CF5460 of the class, by ClassRecord_enlist
+089DFA40	call_member	mImageFace	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089DFAD4	enlist_class	mImageFace	ours	calls ClassRecord_enlist for the record 08CF5460
 089E0074	enlist_at_start	mImageFace	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089DFAD4, and has the shape of 08804560
 089E0080	enlist_at_end	mImageFace	ours	calls enlist_class with 0 and 0xFFFF, as the program does for its globals at the end; it calls 089DFAD4, and has the shape of 0880456C
@@ -1729,6 +1787,7 @@
 089E2660	destroy_and_free	mImageFace	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089E2860	register_members	mImageFace	ours	what 089E2DA4, that fills the class, goes on in: it registers its name, its parent and its members
 089E2DA4	fill_class	mImageFace	ours	the second function in the record 08CF5460 of the class, by ClassRecord_enlist
+089E2EE4	property_map	mImageFace	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089E30BC	emission_path	mImageFace	game	the text at 08CA7864, an attribute that 089E2860 registers for mImageFace
 089E35AC	shadow_path	mImageFace	game	the text at 08CA7874, an attribute that 089E2860 registers for mImageFace
 089E4B7C	destroy_and_free	Class_08CCF8B0	ours	place 04 of the method table 08CCF8B0, which it puts in the object first, and then it frees the object
@@ -1737,6 +1796,7 @@
 089E4D24	make_class	mIconBox	ours	the first function in the record 08CF5638 of the class, by ClassRecord_enlist
 089E4D48	forget_class	mIconBox	ours	the third function in the record 08CF5638 of the class, by ClassRecord_enlist
 089E4D54	holder_class	mIconBox	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089E4D18, and has the shape of 08808524
+089E5084	call_member	mIconBox	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089E50C0	copy_from	mIconBox	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 089E519C	enlist_class	mIconBox	ours	calls ClassRecord_enlist for the record 08CF5638
 089E5554	enlist_at_start	mIconBox	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089E519C, and has the shape of 08804560
@@ -1745,6 +1805,7 @@
 089E5AB0	take_or_empty	mIconBox	ours	take_if_class, but nothing is right too; it calls 089E4D54, and has the shape of 0880881C
 089E5E10	holder_from	mIconBox	ours	empties the holder and then calls take_or_empty; it calls 089E5AB0, and has the shape of 088088C8
 089E5E50	holder_from_2	mIconBox	ours	empties the holder and then calls take_or_empty; it calls 089E5AB0, and has the shape of 088088C8
+089E6758	property_map	mIconBox	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089E68F8	destroy	mIconBox	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 089E69F4	destroy_and_free	mIconBox	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089E8ADC	construct	mIconBox	ours	called with 496 bytes of new memory, the size of the class, and puts the table 08CC93B0 in it
@@ -1753,6 +1814,7 @@
 089E8CF4	register_members	mIconBox	ours	what 089E94F8, that fills the class, goes on in: it registers its name, its parent and its members
 089E94F8	fill_class	mIconBox	ours	the second function in the record 08CF5638 of the class, by ClassRecord_enlist
 089E9504	new_into	mIconBox	ours	makes one with new_object and gives it to the holder received; it calls 089E8C54, and has the shape of 0880A464
+089EB580	key_pressed	mIconBox	ours	place 1D4 of the method table: compares the code of the event with those of the arrow and page keys (FF52, FF54, FF55, FF56)
 089EBB1C	update_notify	mIconBox	game	the text at 08CA7A88, an attribute that 089E8CF4 registers for mIconBox; also update_callback
 089EBC24	visible_notify	mIconBox	game	the text at 08CA7A98, an attribute that 089E8CF4 registers for mIconBox; also visible_callback
 089EBD2C	focus_notify	mIconBox	game	the text at 08CA7AA8, an attribute that 089E8CF4 registers for mIconBox; also focus_callback
@@ -1798,6 +1860,7 @@
 089ED9F0	holder_class	mGraphFace	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089ED9E4, and has the shape of 08808524
 089ED9F8	make_class	mGraphFace	ours	the first function in the record 08CF57D0 of the class, by ClassRecord_enlist
 089EDA1C	forget_class	mGraphFace	ours	the third function in the record 08CF57D0 of the class, by ClassRecord_enlist
+089EDBFC	call_member	mGraphFace	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089EDC38	enlist_class	mGraphFace	ours	calls ClassRecord_enlist for the record 08CF57D0
 089EDEC4	enlist_at_start	mGraphFace	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089EDC38, and has the shape of 08804560
 089EDED0	enlist_at_end	mGraphFace	ours	calls enlist_class with 0 and 0xFFFF, as the program does for its globals at the end; it calls 089EDC38, and has the shape of 0880456C
@@ -1808,6 +1871,7 @@
 089EE874	line_width	mGraphFace	game	the text at 08CA7E2C, an attribute that 089EF278 registers for mGraphFace
 089EE95C	index	mGraphFace	game	the text at 08CA7F98, an attribute that 089EF278 registers for mGraphFace
 089EED04	points	mGraphFace	game	the text at 08CA7DC8, an attribute that 089EF278 registers for mGraphFace
+089EF1F4	property_map	mGraphFace	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089EF278	register_members	mGraphFace	ours	what 089EF564, that fills the class, goes on in: it registers its name, its parent and its members
 089EF564	fill_class	mGraphFace	ours	the second function in the record 08CF57D0 of the class, by ClassRecord_enlist
 089EF570	action_type	mGraphFace	game	the text at 08CA7F5C, an attribute that 089EF278 registers for mGraphFace
@@ -1841,6 +1905,7 @@
 089F16F4	make_class	mFrameImageFace	ours	the first function in the record 08CF58D8 of the class, by ClassRecord_enlist
 089F1718	forget_class	mFrameImageFace	ours	the third function in the record 08CF58D8 of the class, by ClassRecord_enlist
 089F1724	holder_class	mFrameImageFace	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089F16E8, and has the shape of 08808524
+089F17B0	call_member	mFrameImageFace	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089F1850	enlist_class	mFrameImageFace	ours	calls ClassRecord_enlist for the record 08CF58D8
 089F1AE0	enlist_at_start	mFrameImageFace	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089F1850, and has the shape of 08804560
 089F23A0	take_if_class	mFrameImageFace	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 089F1724, and has the shape of 088087B0
@@ -1856,6 +1921,7 @@
 089F4140	destroy_and_free	mFrameImageFace	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089F4360	register_members	mFrameImageFace	ours	what 089F4500, that fills the class, goes on in: it registers its name, its parent and its members
 089F4500	fill_class	mFrameImageFace	ours	the second function in the record 08CF58D8 of the class, by ClassRecord_enlist
+089F4640	property_map	mFrameImageFace	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089F53F0	destroy	Class_08CCFB80	ours	place 00 of the method table 08CCFB80, which it puts in the object first
 089F5400	destroy_and_free	Class_08CCFB80	ours	place 04 of the method table 08CCFB80, which it puts in the object first, and then it frees the object
 089F543C	the_class	mFocusLeaveEvent	ours	gives the word 08CF59AC, where the class is kept
@@ -1893,9 +1959,11 @@
 089F60F8	make_class	mFadeActor	ours	the first function in the record 08CF59E0 of the class, by ClassRecord_enlist
 089F611C	forget_class	mFadeActor	ours	the third function in the record 08CF59E0 of the class, by ClassRecord_enlist
 089F61A0	construct	mFadeActor	ours	called with 160 bytes of new memory, the size of the class, and puts the table 08CC7E40 in it
+089F6300	call_member	mFadeActor	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089F633C	copy_from	mFadeActor	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 089F63BC	enlist_class	mFadeActor	ours	calls ClassRecord_enlist for the record 08CF59E0
 089F65E4	enlist_at_start	mFadeActor	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089F63BC, and has the shape of 08804560
+089F6748	advance	mFadeActor	ours	place 1AC of the method table: moves the value by the time of the update context, and says if it has ended
 089F6A7C	take_if_class	mFadeActor	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 089F60F0, and has the shape of 088087B0
 089F6AE8	take_or_empty	mFadeActor	ours	take_if_class, but nothing is right too; it calls 089F60F0, and has the shape of 0880881C
 089F6B94	holder_from	mFadeActor	ours	empties the holder and then calls take_or_empty; it calls 089F6AE8, and has the shape of 088088C8
@@ -1903,12 +1971,14 @@
 089F6E00	new_object	mFadeActor	ours	memory for an object, its constructor, and a holder for it; it calls 089F61A0, and has the shape of 0880A414
 089F6E50	new_object_2	mFadeActor	ours	memory for an object, its constructor, and a holder for it; it calls 089F61A0, and has the shape of 0880A414
 089F6EA0	new_into	mFadeActor	ours	makes one with new_object and gives it to the holder received; it calls 089F6E50, and has the shape of 0880A464
+089F6EF0	property_map	mFadeActor	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089F7298	register_members	mFadeActor	ours	what 089F7534, that fills the class, goes on in: it registers its name, its parent and its members
 089F7534	fill_class	mFadeActor	ours	the second function in the record 08CF59E0 of the class, by ClassRecord_enlist
 089F7860	the_class	mFaceColorInterpolator	ours	gives the word 08CF5AB0, where the class is kept
 089F786C	make_class	mFaceColorInterpolator	ours	the first function in the record 08CF5A9C of the class, by ClassRecord_enlist
 089F7890	forget_class	mFaceColorInterpolator	ours	the third function in the record 08CF5A9C of the class, by ClassRecord_enlist
 089F789C	holder_class	mFaceColorInterpolator	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089F7860, and has the shape of 08808524
+089F78CC	call_member	mFaceColorInterpolator	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089F7944	enlist_class	mFaceColorInterpolator	ours	calls ClassRecord_enlist for the record 08CF5A9C
 089F7B08	enlist_at_start	mFaceColorInterpolator	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089F7944, and has the shape of 08804560
 089F7D44	take_if_class	mFaceColorInterpolator	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 089F789C, and has the shape of 088087B0
@@ -1919,6 +1989,7 @@
 089F84C4	end_value	mFaceColorInterpolator	game	the text at 08CA84D8, an attribute that 089F8F9C registers for mFaceColorInterpolator
 089F85E0	destroy_and_free	mFaceColorInterpolator	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089F8674	destroy	mFaceColorInterpolator	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
+089F8A88	property_map	mFaceColorInterpolator	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089F8F9C	register_members	mFaceColorInterpolator	ours	what 089F9164, that fills the class, goes on in: it registers its name, its parent and its members
 089F9164	fill_class	mFaceColorInterpolator	ours	the second function in the record 08CF5A9C of the class, by ClassRecord_enlist
 089F951C	copy_from	mFaceColorInterpolator	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
@@ -1948,6 +2019,7 @@
 089FC8C8	holder_class	mExternalNode	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089FC8BC, and has the shape of 08808524
 089FC8D0	make_class	mExternalNode	ours	the first function in the record 08CF5B74 of the class, by ClassRecord_enlist
 089FC8F4	forget_class	mExternalNode	ours	the third function in the record 08CF5B74 of the class, by ClassRecord_enlist
+089FC908	call_member	mExternalNode	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089FC944	enlist_class	mExternalNode	ours	calls ClassRecord_enlist for the record 08CF5B74
 089FCA04	enlist_at_start	mExternalNode	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089FC944, and has the shape of 08804560
 089FCA20	copy_from	mExternalNode	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
@@ -1962,6 +2034,7 @@
 089FD040	destroy_and_free	mExternalNode	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089FD1BC	register_members	mExternalNode	ours	what 089FD2B4, that fills the class, goes on in: it registers its name, its parent and its members
 089FD2B4	fill_class	mExternalNode	ours	the second function in the record 08CF5B74 of the class, by ClassRecord_enlist
+089FD3F4	property_map	mExternalNode	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089FD794	destroy_and_free	Class_08CCFD88	ours	place 04 of the method table 08CCFD88, which it puts in the object first, and then it frees the object
 089FD8B0	destroy	Class_08CCFD88	ours	place 00 of the method table 08CCFD88, which it puts in the object first
 089FD934	the_class	mEvent	ours	gives the word 08CF5BBC, where the class is kept
@@ -1998,6 +2071,7 @@
 089FE420	holder_class	mDBox	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089FE414, and has the shape of 08808524
 089FE428	make_class	mDBox	ours	the first function in the record 08CF5BF4 of the class, by ClassRecord_enlist
 089FE44C	forget_class	mDBox	ours	the third function in the record 08CF5BF4 of the class, by ClassRecord_enlist
+089FE4F8	call_member	mDBox	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089FE534	copy_from	mDBox	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 089FE61C	enlist_class	mDBox	ours	calls ClassRecord_enlist for the record 08CF5BF4
 089FE710	enlist_at_start	mDBox	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089FE61C, and has the shape of 08804560
@@ -2009,6 +2083,7 @@
 089FE9C8	destroy_and_free	mDBox	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089FEA10	register_members	mDBox	ours	what 089FEAD8, that fills the class, goes on in: it registers its name, its parent and its members
 089FEAD8	fill_class	mDBox	ours	the second function in the record 08CF5BF4 of the class, by ClassRecord_enlist
+089FEC18	property_map	mDBox	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 089FEDFC	the_class	mCrossingEvent	ours	gives the word 08CF5C44, where the class is kept
 089FEE08	make_class	mCrossingEvent	ours	the first function in the record 08CF5C30 of the class, by ClassRecord_enlist
 089FEE2C	forget_class	mCrossingEvent	ours	the third function in the record 08CF5C30 of the class, by ClassRecord_enlist
@@ -2025,6 +2100,7 @@
 089FF134	holder_class	mCompositeActor	ours	goes on in the_class, for the functions that check what a holder holds; it calls 089FF128, and has the shape of 08808524
 089FF13C	make_class	mCompositeActor	ours	the first function in the record 08CF5C5C of the class, by ClassRecord_enlist
 089FF160	forget_class	mCompositeActor	ours	the third function in the record 08CF5C5C of the class, by ClassRecord_enlist
+089FF214	call_member	mCompositeActor	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 089FF260	enlist_class	mCompositeActor	ours	calls ClassRecord_enlist for the record 08CF5C5C
 089FF388	enlist_at_start	mCompositeActor	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 089FF260, and has the shape of 08804560
 089FF434	take_if_class	mCompositeActor	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 089FF134, and has the shape of 088087B0
@@ -2035,12 +2111,14 @@
 089FFC9C	new_into_2	mParallelActor	ours	makes one with new_object and gives it to the holder received; it calls 089B55E8, and has the shape of 0880A464
 089FFDA0	destroy	mCompositeActor	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 089FFDE4	destroy_and_free	mCompositeActor	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
+089FFF6C	property_map	mCompositeActor	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 08A00010	register_members	mCompositeActor	ours	what 08A001C8, that fills the class, goes on in: it registers its name, its parent and its members
 08A001C8	fill_class	mCompositeActor	ours	the second function in the record 08CF5C5C of the class, by ClassRecord_enlist
 08A003B4	the_class	mComposite	ours	gives the word 08CF5CCC, where the class is kept
 08A003C0	holder_class	mComposite	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08A003B4, and has the shape of 08808524
 08A003C8	make_class	mComposite	ours	the first function in the record 08CF5CB8 of the class, by ClassRecord_enlist
 08A003EC	forget_class	mComposite	ours	the third function in the record 08CF5CB8 of the class, by ClassRecord_enlist
+08A0048C	call_member	mComposite	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 08A00648	enlist_class	mComposite	ours	calls ClassRecord_enlist for the record 08CF5CB8
 08A00844	enlist_at_start	mComposite	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A00648, and has the shape of 08804560
 08A00850	enlist_at_end	mComposite	ours	calls enlist_class with 0 and 0xFFFF, as the program does for its globals at the end; it calls 08A00648, and has the shape of 0880456C
@@ -2053,6 +2131,7 @@
 08A024C8	last	mComposite	game	the text at 08CA8C70, an attribute that 08A02D70 registers for mComposite
 08A0255C	first_window	mComposite	game	the text at 08CA8C78, an attribute that 08A02D70 registers for mComposite
 08A025F4	last_window	mComposite	game	the text at 08CA8C88, an attribute that 08A02D70 registers for mComposite
+08A027C8	property_map	mComposite	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 08A0284C	destroy_and_free	mComposite	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08A028F4	destroy	mComposite	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08A02A24	construct	mComposite	ours	called with 288 bytes of new memory, the size of the class, and puts the table 08CB9A00 in it
@@ -2108,6 +2187,7 @@
 08A04BDC	holder_class	mColorInterpolator	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08A04BD0, and has the shape of 08808524
 08A04BE4	make_class	mColorInterpolator	ours	the first function in the record 08CF5DB4 of the class, by ClassRecord_enlist
 08A04C08	forget_class	mColorInterpolator	ours	the third function in the record 08CF5DB4 of the class, by ClassRecord_enlist
+08A04C3C	call_member	mColorInterpolator	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 08A04CB4	enlist_class	mColorInterpolator	ours	calls ClassRecord_enlist for the record 08CF5DB4
 08A04E78	enlist_at_start	mColorInterpolator	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A04CB4, and has the shape of 08804560
 08A04FEC	take_if_class	mColorInterpolator	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A04BDC, and has the shape of 088087B0
@@ -2118,6 +2198,7 @@
 08A056D8	end_value	mColorInterpolator	game	the text at 08CA8E38, an attribute that 08A06244 registers for mColorInterpolator
 08A057F0	destroy_and_free	mColorInterpolator	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08A05884	destroy	mColorInterpolator	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
+08A05C98	property_map	mColorInterpolator	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 08A06244	register_members	mColorInterpolator	ours	what 08A0640C, that fills the class, goes on in: it registers its name, its parent and its members
 08A0640C	fill_class	mColorInterpolator	ours	the second function in the record 08CF5DB4 of the class, by ClassRecord_enlist
 08A06444	copy_from	mColorInterpolator	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
@@ -2129,6 +2210,7 @@
 08A06E20	make_class	mColorFace	ours	the first function in the record 08CF5E30 of the class, by ClassRecord_enlist
 08A06E44	forget_class	mColorFace	ours	the third function in the record 08CF5E30 of the class, by ClassRecord_enlist
 08A06E50	holder_class	mColorFace	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08A06E14, and has the shape of 08808524
+08A06E58	call_member	mColorFace	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 08A06FC0	enlist_class	mColorFace	ours	calls ClassRecord_enlist for the record 08CF5E30
 08A073D4	enlist_at_start	mColorFace	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A06FC0, and has the shape of 08804560
 08A080F0	take_if_class	mColorFace	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A06E50, and has the shape of 088087B0
@@ -2142,6 +2224,7 @@
 08A08E08	new_object	mColorFace	ours	memory for an object, its constructor, and a holder for it; it calls 08A08D14, and has the shape of 0880A414
 08A08E58	new_into	mColorFace	ours	makes one with new_object and gives it to the holder received; it calls 08A08E08, and has the shape of 0880A464
 08A08E98	new_object_2	mColorFace	ours	memory for an object, its constructor, and a holder for it; it calls 08A08D14, and has the shape of 0880A414
+08A08EF8	property_map	mColorFace	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 08A08F7C	register_members	mColorFace	ours	what 08A09268, that fills the class, goes on in: it registers its name, its parent and its members
 08A09268	fill_class	mColorFace	ours	the second function in the record 08CF5E30 of the class, by ClassRecord_enlist
 08A09274	blend_func_name	mColorFace	game	the text at 08CA8FB0, an attribute that 08A08F7C registers for mColorFace
@@ -2202,6 +2285,7 @@
 08A0CF94	make_class	mBox	ours	the first function in the record 08CF6044 of the class, by ClassRecord_enlist
 08A0CFB8	forget_class	mBox	ours	the third function in the record 08CF6044 of the class, by ClassRecord_enlist
 08A0CFC4	construct	mBox	ours	called with 288 bytes of new memory, the size of the class, and puts the table 08CBA830 in it
+08A0D090	call_member	mBox	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 08A0D0CC	copy_from	mBox	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 08A0D214	enlist_class	mBox	ours	calls ClassRecord_enlist for the record 08CF6044
 08A0D4A4	enlist_at_start	mBox	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A0D214, and has the shape of 08804560
@@ -2220,6 +2304,7 @@
 08A0DD78	destroy_and_free	mBox	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08A0DDC0	register_members	mBox	ours	what 08A0DF10, that fills the class, goes on in: it registers its name, its parent and its members
 08A0DF10	fill_class	mBox	ours	the second function in the record 08CF6044 of the class, by ClassRecord_enlist
+08A0E050	property_map	mBox	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 08A0E844	the_class	mAdjustment	ours	gives the word 08CF6114, where the class is kept
 08A0E850	holder_class	mAdjustment	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08A0E844, and has the shape of 08808524
 08A0E858	make_class	mAdjustment	ours	the first function in the record 08CF6100 of the class, by ClassRecord_enlist
@@ -2242,6 +2327,7 @@
 08A0F048	holder_class	mActor	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08A0F03C, and has the shape of 08808524
 08A0F050	make_class	mActor	ours	the first function in the record 08CF612C of the class, by ClassRecord_enlist
 08A0F074	forget_class	mActor	ours	the third function in the record 08CF612C of the class, by ClassRecord_enlist
+08A0F080	call_member	mActor	ours	place 124 of the method table: calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
 08A0F560	copy_from	mActor	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 08A0F5D4	enlist_class	mActor	ours	calls ClassRecord_enlist for the record 08CF612C
 08A0F7E8	enlist_at_start	mActor	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A0F5D4, and has the shape of 08804560
@@ -2250,6 +2336,7 @@
 08A0FC74	take_or_empty	mActor	ours	take_if_class, but nothing is right too; it calls 08A0F048, and has the shape of 0880881C
 08A0FD40	holder_from	mActor	ours	empties the holder and then calls take_or_empty; it calls 08A0FC74, and has the shape of 088088C8
 08A0FD80	holder_from_2	mActor	ours	empties the holder and then calls take_or_empty; it calls 08A0FC74, and has the shape of 088088C8
+08A10154	property_map	mActor	ours	place 120 of the method table: the map of the class, or the one of the parent when it is empty
 08A10268	destroy	mActor	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08A102D8	destroy_and_free	mActor	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08A10358	next_actor	mActor	game	the text at 08CA97FC, an attribute that 08A11180 registers for mActor
@@ -2896,6 +2983,9 @@
 08A4441C	holder_class	mBlob	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08A443E0, and has the shape of 08808524
 08A44460	construct	mBlob	ours	called with 32 bytes of new memory, the size of the class, and puts the table 08CBE340 in it
 08A444FC	construct_2	mBlob	ours	called with 32 bytes of new memory, the size of the class, and puts the table 08CBE340 in it
+08A445EC	byte_count	mBlob	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
+08A445F4	byte_address	mBlob	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08A44614	copy_bytes	mBlob	ours	place E0 of the method table: receives a position, a buffer and a count
 08A446B4	enlist_class	mBlob	ours	calls ClassRecord_enlist for the record 08CF689C
 08A44704	enlist_at_start	mBlob	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A446B4, and has the shape of 08804560
 08A44734	take_if_class	mBlob	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A4441C, and has the shape of 088087B0
@@ -2923,6 +3013,8 @@
 08A51D94	take_or_empty	stULong	ours	take_if_class, but nothing is right too; it calls 08A51C94, and has the shape of 0880881C
 08A51E40	holder_from	stULong	ours	empties the holder and then calls take_or_empty; it calls 08A51D94, and has the shape of 088088C8
 08A51E80	holder_from_2	stULong	ours	empties the holder and then calls take_or_empty; it calls 08A51D94, and has the shape of 088088C8
+08A51EE0	get_value	stULong	ours	place 128 of the method table: a new object with the value that is in the memory of the record
+08A51F5C	set_value	stULong	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08A51FD0	register_members	stULong	ours	what 08A520B0, that fills the class, goes on in: it registers its name, its parent and its members
 08A520B0	fill_class	stULong	ours	the second function in the record 08CF6D64 of the class, by ClassRecord_enlist
 08A52158	the_class	stUInt	ours	gives the word 08CF6D94, where the class is kept
@@ -2935,12 +3027,16 @@
 08A52264	take_or_empty	stUInt	ours	take_if_class, but nothing is right too; it calls 08A52164, and has the shape of 0880881C
 08A52310	holder_from	stUInt	ours	empties the holder and then calls take_or_empty; it calls 08A52264, and has the shape of 088088C8
 08A52350	holder_from_2	stUInt	ours	empties the holder and then calls take_or_empty; it calls 08A52264, and has the shape of 088088C8
+08A523B0	get_value	stUInt	ours	place 128 of the method table: a new object with the value that is in the memory of the record
+08A52424	set_value	stUInt	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08A52494	register_members	stUInt	ours	what 08A52574, that fills the class, goes on in: it registers its name, its parent and its members
 08A52574	fill_class	stUInt	ours	the second function in the record 08CF6D80 of the class, by ClassRecord_enlist
 08A5261C	the_class	stType	ours	gives the word 08CF6DB0, where the class is kept
 08A52628	holder_class	stType	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08A5261C, and has the shape of 08808524
 08A52630	make_class	stType	ours	the first function in the record 08CF6D9C of the class, by ClassRecord_enlist
 08A52654	forget_class	stType	ours	the third function in the record 08CF6D9C of the class, by ClassRecord_enlist
+08A526C0	get_value	stType	ours	place 128 of the method table: a new object with the value that is in the memory of the record
+08A526E8	set_value	stType	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08A52868	enlist_class	stType	ours	calls ClassRecord_enlist for the record 08CF6D9C
 08A528B8	enlist_at_start	stType	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A52868, and has the shape of 08804560
 08A52900	take_if_class	stType	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A52628, and has the shape of 088087B0
@@ -2956,12 +3052,14 @@
 08A530AC	forget_class	stStructure	ours	the third function in the record 08CF6DB8 of the class, by ClassRecord_enlist
 08A530D8	enlist_class	stStructure	ours	calls ClassRecord_enlist for the record 08CF6DB8
 08A53128	enlist_at_start	stStructure	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A530D8, and has the shape of 08804560
+08A531C0	get_value	stStructure	ours	place 128 of the method table: a new object with the value that is in the memory of the record
 08A53234	take_if_class	stStructure	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A53080, and has the shape of 088087B0
 08A532A0	take_or_empty	stStructure	ours	take_if_class, but nothing is right too; it calls 08A53080, and has the shape of 0880881C
 08A5334C	holder_from	stStructure	ours	empties the holder and then calls take_or_empty; it calls 08A532A0, and has the shape of 088088C8
 08A5338C	holder_from_2	stStructure	ours	empties the holder and then calls take_or_empty; it calls 08A532A0, and has the shape of 088088C8
 08A53D4C	register_members	stStructure	ours	what 08A53EA4, that fills the class, goes on in: it registers its name, its parent and its members
 08A53EA4	fill_class	stStructure	ours	the second function in the record 08CF6DB8 of the class, by ClassRecord_enlist
+08A54104	set_value	stStructure	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08A54F3C	construct	stStructure	ours	called with 92 bytes of new memory, the size of the class, and puts the table 08CB75B8 in it
 08A550A0	destroy	stStructure	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08A550E8	destroy_and_free	stStructure	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
@@ -2975,6 +3073,8 @@
 08A5524C	take_or_empty	stString	ours	take_if_class, but nothing is right too; it calls 08A5514C, and has the shape of 0880881C
 08A552F8	holder_from	stString	ours	empties the holder and then calls take_or_empty; it calls 08A5524C, and has the shape of 088088C8
 08A55338	holder_from_2	stString	ours	empties the holder and then calls take_or_empty; it calls 08A5524C, and has the shape of 088088C8
+08A554BC	set_value	stString	ours	place 12C of the method table: stores the value of an object in the memory of the record
+08A55690	get_value	stString	ours	place 128 of the method table: a new object with the value that is in the memory of the record
 08A55774	register_members	stString	ours	what 08A5586C, that fills the class, goes on in: it registers its name, its parent and its members
 08A5586C	fill_class	stString	ours	the second function in the record 08CF6DD4 of the class, by ClassRecord_enlist
 08A55878	the_class	stShort	ours	gives the word 08CF6E04, where the class is kept
@@ -2987,6 +3087,8 @@
 08A55984	take_or_empty	stShort	ours	take_if_class, but nothing is right too; it calls 08A55884, and has the shape of 0880881C
 08A55A30	holder_from	stShort	ours	empties the holder and then calls take_or_empty; it calls 08A55984, and has the shape of 088088C8
 08A55A70	holder_from_2	stShort	ours	empties the holder and then calls take_or_empty; it calls 08A55984, and has the shape of 088088C8
+08A55AD0	get_value	stShort	ours	place 128 of the method table: a new object with the value that is in the memory of the record
+08A55B48	set_value	stShort	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08A55BB8	register_members	stShort	ours	what 08A55C98, that fills the class, goes on in: it registers its name, its parent and its members
 08A55C98	fill_class	stShort	ours	the second function in the record 08CF6DF0 of the class, by ClassRecord_enlist
 08A55FA0	destroy	Class_08CD20C0	ours	place 00 of the method table 08CD20C0, which it puts in the object first
@@ -2998,8 +3100,10 @@
 08A561D8	resize	stRecord	ours	place 80 of the method table: hArray: resizes its vector to a count
 08A561E0	enlist_class	stRecord	ours	calls ClassRecord_enlist for the record 08CF6E10
 08A56230	enlist_at_start	stRecord	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A561E0, and has the shape of 08804560
+08A5623C	assign_value	stRecord	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08A562F0	copy_of_value	stRecord	ours	place 60 of the method table: the simple values give a new object with the same value; the others give themselves
 08A56358	is_simple_value	stRecord	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
+08A564C0	key_count	stRecord	ours	place 94 of the method table: hMap: the count of its tree
 08A5657C	length	stRecord	ours	place 7C of the method table: hString: the length of its text; mColorObject: 4
 08A5677C	set_element	stRecord	ours	place 88 of the method table: place 84, but it stores
 08A567FC	get_element	stRecord	ours	place 84 of the method table: a new object with the element of a number: a letter, a byte, one of the 4 floats of a colour
@@ -3008,6 +3112,7 @@
 08A56B28	take_or_empty	stRecord	ours	take_if_class, but nothing is right too; it calls 08A561A0, and has the shape of 0880881C
 08A56BD4	get_item	stRecord	ours	place 70 of the method table: hArray: the element of an index object; hMap: of a key
 08A56CD8	set_item	stRecord	ours	place 74 of the method table: place 70, but it stores
+08A56DDC	has_key	stRecord	ours	place 98 of the method table: hMap: looks the key up and says if it was found
 08A57034	to_bool	stRecord	ours	place 30 of the method table: in hLong: is it not 0
 08A570C0	to_int8	stRecord	ours	place 34 of the method table: in hLong: the low byte with its sign
 08A5714C	to_int16	stRecord	ours	place 38 of the method table: in hLong: the low half with its sign; hShort makes its value from it
@@ -3028,11 +3133,13 @@
 08A57F78	destroy_and_free	Class_08CD2100	ours	place 04 of the method table 08CD2100, which it puts in the object first, and then it frees the object
 08A58014	destroy	stRecord	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08A58054	destroy_and_free	stRecord	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
+08A580A4	byte_address	stRecord	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
 08A58118	register_members	stRecord	ours	what 08A582C4, that fills the class, goes on in: it registers its name, its parent and its members
 08A582C4	fill_class	stRecord	ours	the second function in the record 08CF6E10 of the class, by ClassRecord_enlist
 08A58394	construct_2	stRecord	ours	called with 32 bytes of new memory, the size of the class, and puts the table 08CB7730 in it
 08A58458	new_object_for	stRecord	ours	new_object, with one more value received; it calls 08A58394, and has the shape of 0881A664
 08A584B8	new_object_for_2	stRecord	ours	new_object, with one more value received; it calls 08A58394, and has the shape of 0881A664
+08A58794	copy_bytes	stRecord	ours	place E0 of the method table: receives a position, a buffer and a count
 08A588CC	the_class	stObject	ours	gives the word 08CF6E40, where the class is kept
 08A588D8	holder_class	stObject	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08A588CC, and has the shape of 08808524
 08A588E0	make_class	stObject	ours	the first function in the record 08CF6E2C of the class, by ClassRecord_enlist
@@ -3045,6 +3152,8 @@
 08A58B78	holder_from_2	stObject	ours	empties the holder and then calls take_or_empty; it calls 08A58A8C, and has the shape of 088088C8
 08A58CE8	register_members	stObject	ours	what 08A58DE0, that fills the class, goes on in: it registers its name, its parent and its members
 08A58DE0	fill_class	stObject	ours	the second function in the record 08CF6E2C of the class, by ClassRecord_enlist
+08A58DEC	get_value	stObject	ours	place 128 of the method table: a new object with the value that is in the memory of the record
+08A58E68	set_value	stObject	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08A59160	the_class	stLong	ours	gives the word 08CF6E60, where the class is kept
 08A5916C	holder_class	stLong	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08A59160, and has the shape of 08808524
 08A59174	make_class	stLong	ours	the first function in the record 08CF6E4C of the class, by ClassRecord_enlist
@@ -3055,6 +3164,8 @@
 08A5926C	take_or_empty	stLong	ours	take_if_class, but nothing is right too; it calls 08A5916C, and has the shape of 0880881C
 08A59318	holder_from	stLong	ours	empties the holder and then calls take_or_empty; it calls 08A5926C, and has the shape of 088088C8
 08A59358	holder_from_2	stLong	ours	empties the holder and then calls take_or_empty; it calls 08A5926C, and has the shape of 088088C8
+08A593B8	get_value	stLong	ours	place 128 of the method table: a new object with the value that is in the memory of the record
+08A59434	set_value	stLong	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08A594A8	register_members	stLong	ours	what 08A59588, that fills the class, goes on in: it registers its name, its parent and its members
 08A59588	fill_class	stLong	ours	the second function in the record 08CF6E4C of the class, by ClassRecord_enlist
 08A59630	the_class	stInt	ours	gives the word 08CF6E7C, where the class is kept
@@ -3067,6 +3178,8 @@
 08A5973C	take_or_empty	stInt	ours	take_if_class, but nothing is right too; it calls 08A5963C, and has the shape of 0880881C
 08A597E8	holder_from	stInt	ours	empties the holder and then calls take_or_empty; it calls 08A5973C, and has the shape of 088088C8
 08A59828	holder_from_2	stInt	ours	empties the holder and then calls take_or_empty; it calls 08A5973C, and has the shape of 088088C8
+08A59888	get_value	stInt	ours	place 128 of the method table: a new object with the value that is in the memory of the record
+08A598FC	set_value	stInt	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08A5996C	register_members	stInt	ours	what 08A59A4C, that fills the class, goes on in: it registers its name, its parent and its members
 08A59A4C	fill_class	stInt	ours	the second function in the record 08CF6E68 of the class, by ClassRecord_enlist
 08A59AF4	the_class	stFloat	ours	gives the word 08CF6E98, where the class is kept
@@ -3079,6 +3192,8 @@
 08A59C00	take_or_empty	stFloat	ours	take_if_class, but nothing is right too; it calls 08A59B00, and has the shape of 0880881C
 08A59CAC	holder_from	stFloat	ours	empties the holder and then calls take_or_empty; it calls 08A59C00, and has the shape of 088088C8
 08A59CEC	holder_from_2	stFloat	ours	empties the holder and then calls take_or_empty; it calls 08A59C00, and has the shape of 088088C8
+08A59D4C	get_value	stFloat	ours	place 128 of the method table: a new object with the value that is in the memory of the record
+08A59DC4	set_value	stFloat	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08A59E34	register_members	stFloat	ours	what 08A59F14, that fills the class, goes on in: it registers its name, its parent and its members
 08A59F14	fill_class	stFloat	ours	the second function in the record 08CF6E84 of the class, by ClassRecord_enlist
 08A59FBC	the_class	stByte	ours	gives the word 08CF6EB4, where the class is kept
@@ -3091,6 +3206,8 @@
 08A5A0C8	take_or_empty	stByte	ours	take_if_class, but nothing is right too; it calls 08A59FC8, and has the shape of 0880881C
 08A5A174	holder_from	stByte	ours	empties the holder and then calls take_or_empty; it calls 08A5A0C8, and has the shape of 088088C8
 08A5A1B4	holder_from_2	stByte	ours	empties the holder and then calls take_or_empty; it calls 08A5A0C8, and has the shape of 088088C8
+08A5A214	get_value	stByte	ours	place 128 of the method table: a new object with the value that is in the memory of the record
+08A5A28C	set_value	stByte	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08A5A2FC	register_members	stByte	ours	what 08A5A3DC, that fills the class, goes on in: it registers its name, its parent and its members
 08A5A3DC	fill_class	stByte	ours	the second function in the record 08CF6EA0 of the class, by ClassRecord_enlist
 08A5A484	the_class	stArray	ours	gives the word 08CF6ED0, where the class is kept
@@ -3103,8 +3220,10 @@
 08A5A638	take_or_empty	stArray	ours	take_if_class, but nothing is right too; it calls 08A5A490, and has the shape of 0880881C
 08A5A6E4	holder_from	stArray	ours	empties the holder and then calls take_or_empty; it calls 08A5A638, and has the shape of 088088C8
 08A5A724	holder_from_2	stArray	ours	empties the holder and then calls take_or_empty; it calls 08A5A638, and has the shape of 088088C8
+08A5A7D4	get_value	stArray	ours	place 128 of the method table: a new object with the value that is in the memory of the record
 08A5AA18	register_members	stArray	ours	what 08A5AB58, that fills the class, goes on in: it registers its name, its parent and its members
 08A5AB58	fill_class	stArray	ours	the second function in the record 08CF6EBC of the class, by ClassRecord_enlist
+08A5AB64	set_value	stArray	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08A5B70C	construct	stArray	ours	called with 68 bytes of new memory, the size of the class, and puts the table 08CB8400 in it
 08A5B898	destroy_and_free	Class_08CD2318	ours	place 04 of the method table 08CD2318, which it puts in the object first, and then it frees the object
 08A5BB6C	destroy	Class_08CD2318	ours	place 00 of the method table 08CD2318, which it puts in the object first
@@ -3144,8 +3263,11 @@
 08A5D944	to_uint64	hULong	ours	place 50 of the method table: in hLong: both words; hULong makes its value from it
 08A5D950	to_float	hULong	ours	place 54 of the method table: hFloat makes its value from it
 08A5D9D4	to_double	hULong	ours	place 58 of the method table: in hLong: calls the conversion of a long into a double
+08A5DA68	byte_address	hULong	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08A5DAB8	copy_bytes	hULong	ours	place E0 of the method table: receives a position, a buffer and a count
 08A5DB74	enlist_class	hULong	ours	calls ClassRecord_enlist for the record 08CFF188
 08A5DBC4	enlist_at_start	hULong	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A5DB74, and has the shape of 08804560
+08A5DBF0	assign_value	hULong	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08A5DE0C	take_if_class	hULong	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A5D718, and has the shape of 088087B0
 08A5DF58	converted	hULong	ours	place 68 of the method table: gives a new object of the class with the value of the one received, by its to_ method of that type
 08A5DFD0	copy_of_value	hULong	ours	place 60 of the method table: the simple values give a new object with the same value; the others give themselves
@@ -3173,8 +3295,11 @@
 08A5F570	to_float	hUInt	ours	place 54 of the method table: hFloat makes its value from it
 08A5F5A0	to_double	hUInt	ours	place 58 of the method table: in hLong: calls the conversion of a long into a double
 08A5F5E4	copy_from	hUInt	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
+08A5F624	byte_address	hUInt	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08A5F674	copy_bytes	hUInt	ours	place E0 of the method table: receives a position, a buffer and a count
 08A5F730	enlist_class	hUInt	ours	calls ClassRecord_enlist for the record 08CFF1A4
 08A5F780	enlist_at_start	hUInt	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A5F730, and has the shape of 08804560
+08A5F7AC	assign_value	hUInt	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08A5F9C0	take_if_class	hUInt	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A5F380, and has the shape of 088087B0
 08A5FA2C	new_object_for	hUInt	ours	new_object, with one more value received; it calls 08A5F3F8, and has the shape of 0881A664
 08A5FA8C	new_object_for_2	hUInt	ours	new_object, with one more value received; it calls 08A5F3F8, and has the shape of 0881A664
@@ -3311,6 +3436,7 @@
 08A69B3C	from_text	Symbol	ours	looks the text up in the table of texts at 08CFF060, which adds it when it is new; 0 for an empty one
 08A69D68	release	Symbol	ours	one user less of the entry that Symbol::from_text gives; the last one deletes it
 08A69D84	converted	hSymbol	ours	place 68 of the method table: gives a new object of the class with the value of the one received, by its to_ method of that type
+08A6A2A0	assign_value	hSymbol	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08A6A94C	register_members	hSymbol	ours	what 08A6AB5C, that fills the class, goes on in: it registers its name, its parent and its members
 08A6AB5C	fill_class	hSymbol	ours	the second function in the record 08CFF30C of the class, by ClassRecord_enlist
 08A6AC10	copy_of_value	hSymbol	ours	place 60 of the method table: the simple values give a new object with the same value; the others give themselves
@@ -3320,6 +3446,8 @@
 08A6ACE4	holder_class	hStringStream	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08A6ACA8, and has the shape of 08808524
 08A6ACFC	enlist_class	hStringStream	ours	calls ClassRecord_enlist for the record 08CFF328
 08A6AD4C	enlist_at_start	hStringStream	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A6ACFC, and has the shape of 08804560
+08A6AD58	byte_count	hStringStream	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
+08A6AD64	byte_address	hStringStream	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
 08A6ADD0	take_if_class	hStringStream	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A6ACE4, and has the shape of 088087B0
 08A6AE3C	take_or_empty	hStringStream	ours	take_if_class, but nothing is right too; it calls 08A6ACE4, and has the shape of 0880881C
 08A6AF08	holder_from	hStringStream	ours	empties the holder and then calls take_or_empty; it calls 08A6AE3C, and has the shape of 088088C8
@@ -3332,12 +3460,15 @@
 08A6B590	construct	hStringStream	ours	called with 36 bytes of new memory, the size of the class, and puts the table 08CD2338 in it
 08A6B5E0	new_object_for	hStringStream	ours	new_object, with one more value received; it calls 08A6B590, and has the shape of 0881A664
 08A6B6E8	new_object_for_2	hStringStream	ours	new_object, with one more value received; it calls 08A6B590, and has the shape of 0881A664
+08A6B880	copy_bytes	hStringStream	ours	place E0 of the method table: receives a position, a buffer and a count
 08A6BF34	the_class	hString	ours	gives the word 08CFF360, where the class is kept
 08A6BF40	holder_class	hString	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08A6BF34, and has the shape of 08808524
 08A6BF48	make_class	hString	ours	the first function in the record 08CFF34C of the class, by ClassRecord_enlist
 08A6BF6C	forget_class	hString	ours	the third function in the record 08CFF34C of the class, by ClassRecord_enlist
 08A6BF78	value	hString	game	the text at 08CB07D4, an attribute that 08A6F010 registers for hString
 08A6BF88	to_symbol	hString	ours	place 5C of the method table: in hObject: the empty symbol; in the others: the symbol of the text that place 0C gives
+08A6BFD8	byte_count	hString	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
+08A6BFE4	byte_address	hString	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
 08A6C004	to_bool	hString	ours	place 30 of the method table: in hLong: is it not 0
 08A6C028	to_int8	hString	ours	place 34 of the method table: in hLong: the low byte with its sign
 08A6C050	to_int16	hString	ours	place 38 of the method table: in hLong: the low half with its sign; hShort makes its value from it
@@ -3354,6 +3485,7 @@
 08A6C334	enlist_at_start	hString	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A6C258, and has the shape of 08804560
 08A6C490	take_if_class	hString	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A6BF40, and has the shape of 088087B0
 08A6C4FC	to_string	hString	ours	place 0C of the method table: String_copy to `out`: "(", the class, ": ", the address; the number, in the numbers
+08A6C528	copy_bytes	hString	ours	place E0 of the method table: receives a position, a buffer and a count
 08A6C5D0	copy_from	hString	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
 08A6C620	size	hString	game	the text at 08CB07DC, an attribute that 08A6F010 registers for hString
 08A6D290	construct	hString	ours	called with 24 bytes of new memory, the size of the class, and puts the table 08CB7328 in it
@@ -3366,6 +3498,7 @@
 08A6F4CC	fill_class	hString	ours	the second function in the record 08CFF34C of the class, by ClassRecord_enlist
 08A6FC50	get_element	hString	ours	place 84 of the method table: a new object with the element of a number: a letter, a byte, one of the 4 floats of a colour
 08A6FD00	set_element	hString	ours	place 88 of the method table: place 84, but it stores
+08A7004C	assign_value	hString	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08A700F0	converted	hString	ours	place 68 of the method table: gives a new object of the class with the value of the one received, by its to_ method of that type
 08A701B8	the_class	hStreamWriter	ours	gives the word 08CFF37C, where the class is kept
 08A701C4	holder_class	hStreamWriter	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08A701B8, and has the shape of 08808524
@@ -3431,9 +3564,12 @@
 08A72EA8	to_uint64	hShort	ours	place 50 of the method table: in hLong: both words; hULong makes its value from it
 08A72EB8	to_float	hShort	ours	place 54 of the method table: hFloat makes its value from it
 08A72EC8	to_double	hShort	ours	place 58 of the method table: in hLong: calls the conversion of a long into a double
+08A72EE4	byte_address	hShort	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08A72F34	copy_bytes	hShort	ours	place E0 of the method table: receives a position, a buffer and a count
 08A72FF0	enlist_class	hShort	ours	calls ClassRecord_enlist for the record 08CFF3C4
 08A73040	enlist_at_start	hShort	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A72FF0, and has the shape of 08804560
 08A7306C	take_if_class	hShort	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A72CC0, and has the shape of 088087B0
+08A73298	assign_value	hShort	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08A733AC	converted	hShort	ours	place 68 of the method table: gives a new object of the class with the value of the one received, by its to_ method of that type
 08A73420	copy_of_value	hShort	ours	place 60 of the method table: the simple values give a new object with the same value; the others give themselves
 08A7355C	destroy	hShort	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
@@ -3466,6 +3602,11 @@
 08A76BC0	resize	hObject	ours	place 80 of the method table: hArray: resizes its vector to a count
 08A76BC8	get_element	hObject	ours	place 84 of the method table: a new object with the element of a number: a letter, a byte, one of the 4 floats of a colour
 08A76BF0	set_element	hObject	ours	place 88 of the method table: place 84, but it stores
+08A76C20	key_count	hObject	ours	place 94 of the method table: hMap: the count of its tree
+08A76C28	has_key	hObject	ours	place 98 of the method table: hMap: looks the key up and says if it was found
+08A76CE8	byte_address	hObject	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08A76CF0	copy_bytes	hObject	ours	place E0 of the method table: receives a position, a buffer and a count
+08A76D68	assign_value	hObject	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08A76D70	converted	hObject	ours	place 68 of the method table: gives a new object of the class with the value of the one received, by its to_ method of that type
 08A76DA8	to_bool	hObject	ours	place 30 of the method table: in hLong: is it not 0
 08A76DB0	to_int8	hObject	ours	place 34 of the method table: in hLong: the low byte with its sign
@@ -3519,11 +3660,13 @@
 08A7BD0C	enlist_class	hModule	ours	calls ClassRecord_enlist for the record 08CFF434
 08A7BD98	enlist_at_start	hModule	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A7BD0C, and has the shape of 08804560
 08A7BDA4	enlist_at_end	hModule	ours	calls enlist_class with 0 and 0xFFFF, as the program does for its globals at the end; it calls 08A7BD0C, and has the shape of 0880456C
+08A7BFC8	key_count	hModule	ours	place 94 of the method table: hMap: the count of its tree
 08A7C0D8	copy_5	Holder	ours	calls Holder::copy with nothing else
 08A7C28C	take_if_class	hModule	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A7BC88, and has the shape of 088087B0
 08A7C2F8	take_or_empty	hModule	ours	take_if_class, but nothing is right too; it calls 08A7BC88, and has the shape of 0880881C
 08A7C3A4	holder_from	hModule	ours	empties the holder and then calls take_or_empty; it calls 08A7C2F8, and has the shape of 088088C8
 08A7C3E4	holder_from_2	hModule	ours	empties the holder and then calls take_or_empty; it calls 08A7C2F8, and has the shape of 088088C8
+08A7C424	has_key	hModule	ours	place 98 of the method table: hMap: looks the key up and says if it was found
 08A7D53C	destroy	hModule	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08A7D594	destroy_and_free	hModule	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08A7E914	construct	hModule	ours	called with 56 bytes of new memory, the size of the class, and puts the table 08CB6DA8 in it
@@ -3556,6 +3699,7 @@
 08A80F08	forget_class	hMap	ours	the third function in the record 08CFF498 of the class, by ClassRecord_enlist
 08A80F28	enlist_class	hMap	ours	calls ClassRecord_enlist for the record 08CFF498
 08A80F78	enlist_at_start	hMap	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A80F28, and has the shape of 08804560
+08A80F84	key_count	hMap	ours	place 94 of the method table: hMap: the count of its tree
 08A81048	take_or_empty	hMap	ours	take_if_class, but nothing is right too; it calls 08A80EDC, and has the shape of 0880881C
 08A810F4	holder_from	hMap	ours	empties the holder and then calls take_or_empty; it calls 08A81048, and has the shape of 088088C8
 08A81134	holder_from_2	hMap	ours	empties the holder and then calls take_or_empty; it calls 08A81048, and has the shape of 088088C8
@@ -3567,6 +3711,7 @@
 08A81444	new_object_2	hMap	ours	memory for an object, its constructor, and a holder for it; it calls 08A81380, and has the shape of 0880A414
 08A81508	new_into	hMap	ours	makes one with new_object and gives it to the holder received; it calls 08A813F4, and has the shape of 0880A464
 08A8163C	size	hMap	game	the text at 08CB165C, an attribute that 08A823E4 registers for hMap
+08A81BF4	has_key	hMap	ours	place 98 of the method table: hMap: looks the key up and says if it was found
 08A823E4	register_members	hMap	ours	what 08A82588, that fills the class, goes on in: it registers its name, its parent and its members
 08A82588	fill_class	hMap	ours	the second function in the record 08CFF498 of the class, by ClassRecord_enlist
 08A82594	to_string	hMap	ours	place 0C of the method table: String_copy to `out`: "(", the class, ": ", the address; the number, in the numbers
@@ -3587,8 +3732,11 @@
 08A82C94	to_uint64	hLong	ours	place 50 of the method table: in hLong: both words; hULong makes its value from it
 08A82CA0	to_float	hLong	ours	place 54 of the method table: hFloat makes its value from it
 08A82CC0	to_double	hLong	ours	place 58 of the method table: in hLong: calls the conversion of a long into a double
+08A82CE0	byte_address	hLong	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08A82D30	copy_bytes	hLong	ours	place E0 of the method table: receives a position, a buffer and a count
 08A82DEC	enlist_class	hLong	ours	calls ClassRecord_enlist for the record 08CFF4B4
 08A82E3C	enlist_at_start	hLong	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A82DEC, and has the shape of 08804560
+08A82E68	assign_value	hLong	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08A83084	take_if_class	hLong	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A82A68, and has the shape of 088087B0
 08A831D0	converted	hLong	ours	place 68 of the method table: gives a new object of the class with the value of the one received, by its to_ method of that type
 08A83248	copy_of_value	hLong	ours	place 60 of the method table: the simple values give a new object with the same value; the others give themselves
@@ -3648,8 +3796,11 @@
 08A8564C	to_float	hInt	ours	place 54 of the method table: hFloat makes its value from it
 08A85658	to_double	hInt	ours	place 58 of the method table: in hLong: calls the conversion of a long into a double
 08A85674	copy_from	hInt	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
+08A856B4	byte_address	hInt	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08A85704	copy_bytes	hInt	ours	place E0 of the method table: receives a position, a buffer and a count
 08A857C0	enlist_class	hInt	ours	calls ClassRecord_enlist for the record 08CFF508
 08A85810	enlist_at_start	hInt	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A857C0, and has the shape of 08804560
+08A8583C	assign_value	hInt	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08A85A50	take_if_class	hInt	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A85454, and has the shape of 088087B0
 08A85B7C	converted	hInt	ours	place 68 of the method table: gives a new object of the class with the value of the one received, by its to_ method of that type
 08A85BF0	copy_of_value	hInt	ours	place 60 of the method table: the simple values give a new object with the same value; the others give themselves
@@ -3695,9 +3846,12 @@
 08A87984	to_float	hFloat	ours	place 54 of the method table: hFloat makes its value from it
 08A8798C	to_double	hFloat	ours	place 58 of the method table: in hLong: calls the conversion of a long into a double
 08A879A8	copy_from	hFloat	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
+08A879E8	byte_address	hFloat	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08A87A38	copy_bytes	hFloat	ours	place E0 of the method table: receives a position, a buffer and a count
 08A87AF4	enlist_class	hFloat	ours	calls ClassRecord_enlist for the record 08CFF544
 08A87B44	enlist_at_start	hFloat	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A87AF4, and has the shape of 08804560
 08A87B50	to_string	hFloat	ours	place 0C of the method table: String_copy to `out`: "(", the class, ": ", the address; the number, in the numbers
+08A87BD4	assign_value	hFloat	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08A87D58	take_if_class	hFloat	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A87690, and has the shape of 088087B0
 08A87F4C	converted	hFloat	ours	place 68 of the method table: gives a new object of the class with the value of the one received, by its to_ method of that type
 08A87FC0	copy_of_value	hFloat	ours	place 60 of the method table: the simple values give a new object with the same value; the others give themselves
@@ -3772,9 +3926,12 @@
 08A8AB38	to_uint64	hDouble	ours	place 50 of the method table: in hLong: both words; hULong makes its value from it
 08A8AB58	to_float	hDouble	ours	place 54 of the method table: hFloat makes its value from it
 08A8AB78	to_double	hDouble	ours	place 58 of the method table: in hLong: calls the conversion of a long into a double
+08A8AB84	byte_address	hDouble	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08A8ABD4	copy_bytes	hDouble	ours	place E0 of the method table: receives a position, a buffer and a count
 08A8AC90	enlist_class	hDouble	ours	calls ClassRecord_enlist for the record 08CFF5B4
 08A8ACE0	enlist_at_start	hDouble	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A8AC90, and has the shape of 08804560
 08A8ACEC	to_string	hDouble	ours	place 0C of the method table: String_copy to `out`: "(", the class, ": ", the address; the number, in the numbers
+08A8AD68	assign_value	hDouble	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08A8AEF0	take_if_class	hDouble	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A8A800, and has the shape of 088087B0
 08A8B108	converted	hDouble	ours	place 68 of the method table: gives a new object of the class with the value of the one received, by its to_ method of that type
 08A8B180	copy_of_value	hDouble	ours	place 60 of the method table: the simple values give a new object with the same value; the others give themselves
@@ -3835,7 +3992,10 @@
 08A93690	holder_class	hByteStream	ours	goes on in the_class, for the functions that check what a holder holds; it calls 08A93654, and has the shape of 08808524
 08A936A8	enlist_class	hByteStream	ours	calls ClassRecord_enlist for the record 08CFF634
 08A936F8	enlist_at_start	hByteStream	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A936A8, and has the shape of 08804560
+08A93794	copy_bytes	hByteStream	ours	place E0 of the method table: receives a position, a buffer and a count
 08A93944	take_if_class	hByteStream	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A93690, and has the shape of 088087B0
+08A939B0	byte_count	hByteStream	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
+08A939F4	byte_address	hByteStream	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
 08A93B7C	take_or_empty	hByteStream	ours	take_if_class, but nothing is right too; it calls 08A93690, and has the shape of 0880881C
 08A93C48	holder_from	hByteStream	ours	empties the holder and then calls take_or_empty; it calls 08A93B7C, and has the shape of 088088C8
 08A93C88	holder_from_2	hByteStream	ours	empties the holder and then calls take_or_empty; it calls 08A93B7C, and has the shape of 088088C8
@@ -3856,6 +4016,8 @@
 08A9448C	forget_class	hByteData	ours	the third function in the record 08CFF650 of the class, by ClassRecord_enlist
 08A94564	construct	hByteData	ours	called with 36 bytes of new memory, the size of the class, and puts the table 08CBE0E0 in it
 08A948DC	get_element	hByteData	ours	place 84 of the method table: a new object with the element of a number: a letter, a byte, one of the 4 floats of a colour
+08A94928	byte_address	hByteData	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08A94948	copy_bytes	hByteData	ours	place E0 of the method table: receives a position, a buffer and a count
 08A94AC8	enlist_class	hByteData	ours	calls ClassRecord_enlist for the record 08CFF650
 08A94B18	enlist_at_start	hByteData	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A94AC8, and has the shape of 08804560
 08A94B24	take_if_class	hByteData	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A94460, and has the shape of 088087B0
@@ -3885,9 +4047,12 @@
 08A95C1C	to_uint64	hByte	ours	place 50 of the method table: in hLong: both words; hULong makes its value from it
 08A95C2C	to_float	hByte	ours	place 54 of the method table: hFloat makes its value from it
 08A95C3C	to_double	hByte	ours	place 58 of the method table: in hLong: calls the conversion of a long into a double
+08A95C58	byte_address	hByte	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08A95CA8	copy_bytes	hByte	ours	place E0 of the method table: receives a position, a buffer and a count
 08A95D64	enlist_class	hByte	ours	calls ClassRecord_enlist for the record 08CFF66C
 08A95DB4	enlist_at_start	hByte	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A95D64, and has the shape of 08804560
 08A95DE0	take_if_class	hByte	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A95A34, and has the shape of 088087B0
+08A9600C	assign_value	hByte	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08A96120	converted	hByte	ours	place 68 of the method table: gives a new object of the class with the value of the one received, by its to_ method of that type
 08A96194	copy_of_value	hByte	ours	place 60 of the method table: the simple values give a new object with the same value; the others give themselves
 08A962D0	destroy	hByte	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
@@ -3912,9 +4077,12 @@
 08A97518	to_uint64	hBool	ours	place 50 of the method table: in hLong: both words; hULong makes its value from it
 08A97524	to_float	hBool	ours	place 54 of the method table: hFloat makes its value from it
 08A97534	to_double	hBool	ours	place 58 of the method table: in hLong: calls the conversion of a long into a double
+08A97578	byte_address	hBool	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08A975C8	copy_bytes	hBool	ours	place E0 of the method table: receives a position, a buffer and a count
 08A97684	enlist_class	hBool	ours	calls ClassRecord_enlist for the record 08CFF690
 08A976D4	enlist_at_start	hBool	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08A97684, and has the shape of 08804560
 08A97728	to_string	hBool	ours	place 0C of the method table: String_copy to `out`: "(", the class, ": ", the address; the number, in the numbers
+08A97790	assign_value	hBool	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08A979A0	take_if_class	hBool	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08A97344, and has the shape of 088087B0
 08A97ACC	converted	hBool	ours	place 68 of the method table: gives a new object of the class with the value of the one received, by its to_ method of that type
 08A97B40	copy_of_value	hBool	ours	place 60 of the method table: the simple values give a new object with the same value; the others give themselves
@@ -3981,6 +4149,8 @@
 08AABBE0	take_or_empty	stUShort	ours	take_if_class, but nothing is right too; it calls 08AABAE0, and has the shape of 0880881C
 08AABC8C	holder_from	stUShort	ours	empties the holder and then calls take_or_empty; it calls 08AABBE0, and has the shape of 088088C8
 08AABCCC	holder_from_2	stUShort	ours	empties the holder and then calls take_or_empty; it calls 08AABBE0, and has the shape of 088088C8
+08AABD2C	get_value	stUShort	ours	place 128 of the method table: a new object with the value that is in the memory of the record
+08AABDA4	set_value	stUShort	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08AABE14	register_members	stUShort	ours	what 08AABEF4, that fills the class, goes on in: it registers its name, its parent and its members
 08AABEF4	fill_class	stUShort	ours	the second function in the record 08CFF820 of the class, by ClassRecord_enlist
 08AABF9C	the_class	stUByte	ours	gives the word 08CFF850, where the class is kept
@@ -3993,6 +4163,8 @@
 08AAC0A8	take_or_empty	stUByte	ours	take_if_class, but nothing is right too; it calls 08AABFA8, and has the shape of 0880881C
 08AAC154	holder_from	stUByte	ours	empties the holder and then calls take_or_empty; it calls 08AAC0A8, and has the shape of 088088C8
 08AAC194	holder_from_2	stUByte	ours	empties the holder and then calls take_or_empty; it calls 08AAC0A8, and has the shape of 088088C8
+08AAC1F4	get_value	stUByte	ours	place 128 of the method table: a new object with the value that is in the memory of the record
+08AAC26C	set_value	stUByte	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08AAC2DC	register_members	stUByte	ours	what 08AAC3BC, that fills the class, goes on in: it registers its name, its parent and its members
 08AAC3BC	fill_class	stUByte	ours	the second function in the record 08CFF83C of the class, by ClassRecord_enlist
 08AAC464	the_class	stBool	ours	gives the word 08CFF86C, where the class is kept
@@ -4005,6 +4177,8 @@
 08AAC570	take_or_empty	stBool	ours	take_if_class, but nothing is right too; it calls 08AAC470, and has the shape of 0880881C
 08AAC63C	holder_from	stBool	ours	empties the holder and then calls take_or_empty; it calls 08AAC570, and has the shape of 088088C8
 08AAC67C	holder_from_2	stBool	ours	empties the holder and then calls take_or_empty; it calls 08AAC570, and has the shape of 088088C8
+08AAC6BC	get_value	stBool	ours	place 128 of the method table: a new object with the value that is in the memory of the record
+08AAC738	set_value	stBool	ours	place 12C of the method table: stores the value of an object in the memory of the record
 08AAC7A8	register_members	stBool	ours	what 08AAC888, that fills the class, goes on in: it registers its name, its parent and its members
 08AAC888	fill_class	stBool	ours	the second function in the record 08CFF858 of the class, by ClassRecord_enlist
 08AAE7D4	destroy_and_free	Class_08CD55E8	ours	place 04 of the method table 08CD55E8, which it puts in the object first, and then it frees the object
@@ -4042,9 +4216,12 @@
 08AAFD64	to_uint64	hUShort	ours	place 50 of the method table: in hLong: both words; hULong makes its value from it
 08AAFD70	to_float	hUShort	ours	place 54 of the method table: hFloat makes its value from it
 08AAFD80	to_double	hUShort	ours	place 58 of the method table: in hLong: calls the conversion of a long into a double
+08AAFDC4	byte_address	hUShort	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08AAFE14	copy_bytes	hUShort	ours	place E0 of the method table: receives a position, a buffer and a count
 08AAFED0	enlist_class	hUShort	ours	calls ClassRecord_enlist for the record 08CFF8A0
 08AAFF20	enlist_at_start	hUShort	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08AAFED0, and has the shape of 08804560
 08AAFF4C	take_if_class	hUShort	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08AAFB80, and has the shape of 088087B0
+08AB0178	assign_value	hUShort	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08AB028C	converted	hUShort	ours	place 68 of the method table: gives a new object of the class with the value of the one received, by its to_ method of that type
 08AB0300	copy_of_value	hUShort	ours	place 60 of the method table: the simple values give a new object with the same value; the others give themselves
 08AB043C	destroy	hUShort	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
@@ -4070,9 +4247,12 @@
 08AB14E8	to_uint64	hUByte	ours	place 50 of the method table: in hLong: both words; hULong makes its value from it
 08AB14F4	to_float	hUByte	ours	place 54 of the method table: hFloat makes its value from it
 08AB1504	to_double	hUByte	ours	place 58 of the method table: in hLong: calls the conversion of a long into a double
+08AB1548	byte_address	hUByte	ours	place DC of the method table: where the byte of an index is, or 0 when the index is not under place D8
+08AB1598	copy_bytes	hUByte	ours	place E0 of the method table: receives a position, a buffer and a count
 08AB1654	enlist_class	hUByte	ours	calls ClassRecord_enlist for the record 08CFF8BC
 08AB16A4	enlist_at_start	hUByte	ours	calls enlist_class with 1 and 0xFFFF, as the program does for its globals at the start; it calls 08AB1654, and has the shape of 08804560
 08AB16D0	take_if_class	hUByte	ours	gives the holder the object of the other when it is of the class, and says if it did; it calls 08AB1304, and has the shape of 088087B0
+08AB18FC	assign_value	hUByte	ours	place 64 of the method table: the numbers store the value of the object in the holder received, by its to_ method of their type
 08AB1A10	converted	hUByte	ours	place 68 of the method table: gives a new object of the class with the value of the one received, by its to_ method of that type
 08AB1A84	copy_of_value	hUByte	ours	place 60 of the method table: the simple values give a new object with the same value; the others give themselves
 08AB1BC0	destroy	hUByte	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
@@ -4446,6 +4626,9 @@
 08B85074	number_rank	hObject	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
 08B8507C	has_items	hObject	ours	place 6C of the method table: 1 in the classes with their own places 70 and 74
 08B85084	has_elements	hObject	ours	place 78 of the method table: 1 in the classes with their own places 7C to 88
+08B8508C	has_keys	hObject	ours	place 90 of the method table: 1 in the modules and in hMap; stRecord asks its type
+08B85118	has_bytes	hObject	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+08B85120	byte_count	hObject	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
 08B85138	empty_text	hSymbol	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B85144	object_size	hSymbol	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B8514C	is_simple_value	hSymbol	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
@@ -4455,6 +4638,7 @@
 08B85190	get_class	hCode	ours	place 24 of the method table: the class that the object says, or this one
 08B851AC	empty_text	hModule	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B851B8	object_size	hModule	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08B851C0	has_keys	hModule	ours	place 90 of the method table: 1 in the modules and in hMap; stRecord asks its type
 08B851C8	has_items	hModule	ours	place 6C of the method table: 1 in the classes with their own places 70 and 74
 08B851D0	get_item	hModule	ours	place 70 of the method table: hArray: the element of an index object; hMap: of a key
 08B85200	set_item	hModule	ours	place 74 of the method table: place 70, but it stores
@@ -4478,6 +4662,7 @@
 08B8531C	is_simple_value	hString	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08B85324	has_items	hString	ours	place 6C of the method table: 1 in the classes with their own places 70 and 74
 08B8532C	has_elements	hString	ours	place 78 of the method table: 1 in the classes with their own places 7C to 88
+08B85334	has_bytes	hString	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
 08B85378	get_class	hString	ours	place 24 of the method table: the class that the object says, or this one
 08B85420	length	hString	ours	place 7C of the method table: hString: the length of its text; mColorObject: 4
 08B8542C	free_block	String	ours	gives back the block of a string: 08B855E0 passes it to string_assign for that
@@ -4501,34 +4686,44 @@
 08B86804	get_class	stType	ours	place 24 of the method table: the class that the object says, or this one
 08B86820	empty_text	stStructure	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B8682C	object_size	stStructure	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08B8683C	value_size	stStructure	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08B86844	get_class	stStructure	ours	place 24 of the method table: the class that the object says, or this one
 08B86860	empty_text	stRecord	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B8686C	object_size	stRecord	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08B86874	has_bytes	stRecord	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
 08B8687C	has_items	stRecord	ours	place 6C of the method table: 1 in the classes with their own places 70 and 74
 08B86884	get_class	stRecord	ours	place 24 of the method table: the class that the object says, or this one
 08B868A0	empty_text	stByte	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B868AC	object_size	stByte	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08B868B4	value_size	stByte	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08B868C8	get_class	stByte	ours	place 24 of the method table: the class that the object says, or this one
 08B868E4	empty_text	stInt	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B868F0	object_size	stInt	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08B868F8	value_size	stInt	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08B8690C	get_class	stInt	ours	place 24 of the method table: the class that the object says, or this one
 08B86928	empty_text	stUInt	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B86934	object_size	stUInt	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08B8693C	value_size	stUInt	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08B86950	get_class	stUInt	ours	place 24 of the method table: the class that the object says, or this one
 08B8696C	empty_text	stLong	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B86978	object_size	stLong	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08B86980	value_size	stLong	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08B86994	get_class	stLong	ours	place 24 of the method table: the class that the object says, or this one
 08B869B0	empty_text	stULong	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B869BC	object_size	stULong	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08B869C4	value_size	stULong	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08B869D8	get_class	stULong	ours	place 24 of the method table: the class that the object says, or this one
 08B869F4	empty_text	stShort	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B86A00	object_size	stShort	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08B86A08	value_size	stShort	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08B86A1C	get_class	stShort	ours	place 24 of the method table: the class that the object says, or this one
 08B86A38	empty_text	stFloat	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B86A44	object_size	stFloat	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08B86A4C	value_size	stFloat	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08B86A60	get_class	stFloat	ours	place 24 of the method table: the class that the object says, or this one
 08B86A7C	empty_text	stString	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B86A88	object_size	stString	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08B86A90	value_size	stString	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08B86AAC	get_class	stString	ours	place 24 of the method table: the class that the object says, or this one
 08B86AC8	empty_text	stArray	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B86AD4	object_size	stArray	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
@@ -4537,8 +4732,13 @@
 08B86B14	object_size	hInt	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B86B1C	is_simple_value	hInt	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08B86B24	number_rank	hInt	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
+08B86BBC	has_bytes	hInt	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+08B86BC4	byte_count	hInt	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
 08B86BCC	get_class	hInt	ours	place 24 of the method table: the class that the object says, or this one
 08B86CEC	has_elements	stRecord	ours	place 78 of the method table: 1 in the classes with their own places 7C to 88
+08B86D30	has_keys	stRecord	ours	place 90 of the method table: 1 in the modules and in hMap; stRecord asks its type
+08B86D74	byte_count	stRecord	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
+08B86DFC	value_size	stArray	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08B87140	destroy	stType	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08B87150	destroy_and_free	stType	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08B8718C	destroy_and_free	stArray	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
@@ -4563,12 +4763,15 @@
 08B87490	object_size	hULong	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B87498	is_simple_value	hULong	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08B874A0	number_rank	hULong	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
+08B874B4	has_bytes	hULong	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+08B874BC	byte_count	hULong	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
 08B874C4	get_class	hULong	ours	place 24 of the method table: the class that the object says, or this one
 08B874F8	empty_text	hMap	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B87504	object_size	hMap	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B8750C	has_items	hMap	ours	place 6C of the method table: 1 in the classes with their own places 70 and 74
 08B87514	get_item	hMap	ours	place 70 of the method table: hArray: the element of an index object; hMap: of a key
 08B87544	set_item	hMap	ours	place 74 of the method table: place 70, but it stores
+08B87554	has_keys	hMap	ours	place 90 of the method table: 1 in the modules and in hMap; stRecord asks its type
 08B87598	get_class	hMap	ours	place 24 of the method table: the class that the object says, or this one
 08B875B4	empty_text	mDomNode	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B875C0	object_size	mDomNode	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
@@ -4680,6 +4883,8 @@
 08B885BC	object_size	hLong	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B885C4	is_simple_value	hLong	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08B885CC	number_rank	hLong	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
+08B885E0	has_bytes	hLong	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+08B885E8	byte_count	hLong	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
 08B885F0	get_class	hLong	ours	place 24 of the method table: the class that the object says, or this one
 08B8860C	empty_text	mColorObject	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B88618	object_size	mColorObject	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
@@ -4691,6 +4896,8 @@
 08B88660	object_size	hFloat	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B88668	is_simple_value	hFloat	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08B88670	number_rank	hFloat	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
+08B88684	has_bytes	hFloat	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+08B8868C	byte_count	hFloat	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
 08B88694	get_class	hFloat	ours	place 24 of the method table: the class that the object says, or this one
 08B886B0	empty_text	mTextFace	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B886BC	object_size	mTextFace	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
@@ -4715,6 +4922,8 @@
 08B88A58	empty_text	hBool	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B88A64	object_size	hBool	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B88A6C	is_simple_value	hBool	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
+08B88B08	has_bytes	hBool	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+08B88B10	byte_count	hBool	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
 08B88B18	get_class	hBool	ours	place 24 of the method table: the class that the object says, or this one
 08B88B34	destroy	Class_08CBCDC0	ours	place 00 of the method table 08CBCDC0, which it puts in the object first
 08B88B44	destroy_and_free	Class_08CBCDC0	ours	place 04 of the method table 08CBCDC0, which it puts in the object first, and then it frees the object
@@ -4789,6 +4998,8 @@
 08B89B44	object_size	hUInt	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B89B4C	is_simple_value	hUInt	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08B89B54	number_rank	hUInt	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
+08B89B68	has_bytes	hUInt	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+08B89B70	byte_count	hUInt	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
 08B89B78	get_class	hUInt	ours	place 24 of the method table: the class that the object says, or this one
 08B89B94	empty_text	hByteData	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B89BA0	object_size	hByteData	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
@@ -4796,6 +5007,8 @@
 08B89BB0	set_item	hByteData	ours	place 74 of the method table: place 70, but it stores
 08B89C2C	has_elements	hByteData	ours	place 78 of the method table: 1 in the classes with their own places 7C to 88
 08B89C34	resize	hByteData	ours	place 80 of the method table: hArray: resizes its vector to a count
+08B89C3C	has_bytes	hByteData	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+08B89C44	byte_count	hByteData	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
 08B89C88	get_class	hByteData	ours	place 24 of the method table: the class that the object says, or this one
 08B89CA4	empty_text	mCalendar	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B89CB0	object_size	mCalendar	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
@@ -4806,6 +5019,7 @@
 08B89E7C	get_item	hByteData	ours	place 70 of the method table: hArray: the element of an index object; hMap: of a key
 08B8A1FC	empty_text	mBlob	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B8A208	object_size	mBlob	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08B8A210	has_bytes	mBlob	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
 08B8A254	get_class	mBlob	ours	place 24 of the method table: the class that the object says, or this one
 08B8A270	empty_text	mCarCollection	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B8A27C	object_size	mCarCollection	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
@@ -4832,6 +5046,7 @@
 08B8D588	destroy_and_free	Class_08CBEB68	ours	place 04 of the method table 08CBEB68, which it puts in the object first, and then it frees the object
 08B8DFCC	empty_text	stObject	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B8DFD8	object_size	stObject	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08B8DFE0	value_size	stObject	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08B8DFF4	get_class	stObject	ours	place 24 of the method table: the class that the object says, or this one
 08B8E010	empty_text	hFunctionObject	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B8E01C	object_size	hFunctionObject	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
@@ -5718,6 +5933,8 @@
 08C1DFF8	object_size	hShort	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C1E000	is_simple_value	hShort	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08C1E008	number_rank	hShort	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
+08C1E0A0	has_bytes	hShort	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+08C1E0A8	byte_count	hShort	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
 08C1E0B0	get_class	hShort	ours	place 24 of the method table: the class that the object says, or this one
 08C1E3B8	destroy	Class_08CD2188	ours	place 00 of the method table 08CD2188, which it puts in the object first
 08C1E3C8	destroy_and_free	Class_08CD2188	ours	place 04 of the method table 08CD2188, which it puts in the object first, and then it frees the object
@@ -5725,11 +5942,14 @@
 08C1E404	object_size	hByte	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C1E40C	is_simple_value	hByte	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08C1E414	number_rank	hByte	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
+08C1E4AC	has_bytes	hByte	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+08C1E4B4	byte_count	hByte	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
 08C1E4BC	get_class	hByte	ours	place 24 of the method table: the class that the object says, or this one
 08C1EB1C	destroy	Class_08CD22B8	ours	place 00 of the method table 08CD22B8, which it puts in the object first
 08C1EB60	destroy_and_free	Class_08CD22B8	ours	place 04 of the method table 08CD22B8, which it puts in the object first, and then it frees the object
 08C1EBF8	empty_text	hStringStream	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C1EC04	object_size	hStringStream	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08C1EC0C	has_bytes	hStringStream	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
 08C1EC14	get_class	hStringStream	ours	place 24 of the method table: the class that the object says, or this one
 08C1EC30	empty_text	hThreadGroup	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C1EC3C	object_size	hThreadGroup	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
@@ -5749,6 +5969,8 @@
 08C1F9DC	object_size	hDouble	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C1F9E4	is_simple_value	hDouble	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08C1F9EC	number_rank	hDouble	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
+08C1FA30	has_bytes	hDouble	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+08C1FA38	byte_count	hDouble	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
 08C1FA40	get_class	hDouble	ours	place 24 of the method table: the class that the object says, or this one
 08C1FA74	empty_text	hElementVariable	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C1FA80	object_size	hElementVariable	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
@@ -5763,17 +5985,22 @@
 08C24470	object_size	hUByte	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C24478	is_simple_value	hUByte	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08C24480	number_rank	hUByte	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
+08C24494	has_bytes	hUByte	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+08C2449C	byte_count	hUByte	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
 08C244A4	get_class	hUByte	ours	place 24 of the method table: the class that the object says, or this one
 08C244C0	empty_text	hUShort	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C244CC	object_size	hUShort	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C244D4	is_simple_value	hUShort	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08C244DC	number_rank	hUShort	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
+08C244F0	has_bytes	hUShort	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+08C244F8	byte_count	hUShort	ours	place D8 of the method table: the numbers give the size of their type: 1, 2, 4 or 8
 08C24500	get_class	hUShort	ours	place 24 of the method table: the class that the object says, or this one
 08C258E4	empty_text	hObject	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C258F0	object_size	hObject	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C258F8	get_class	hObject	ours	place 24 of the method table: the class that the object says, or this one
 08C25914	empty_text	hByteStream	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C25920	object_size	hByteStream	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08C25928	has_bytes	hByteStream	ours	place D4 of the method table: 1 in the numbers, the texts and the byte data, that have their own places D8 to E0
 08C25930	get_class	hByteStream	ours	place 24 of the method table: the class that the object says, or this one
 08C2815C	destroy	Class_08CD4108	ours	place 00 of the method table 08CD4108, which it puts in the object first
 08C281AC	destroy_and_free	Class_08CD4108	ours	place 04 of the method table 08CD4108, which it puts in the object first, and then it frees the object
@@ -5798,12 +6025,15 @@
 08C30474	get_class	hRegexp	ours	place 24 of the method table: the class that the object says, or this one
 08C30490	empty_text	stBool	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C3049C	object_size	stBool	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08C304A4	value_size	stBool	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08C304B8	get_class	stBool	ours	place 24 of the method table: the class that the object says, or this one
 08C304D4	empty_text	stUByte	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C304E0	object_size	stUByte	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08C304E8	value_size	stUByte	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08C304FC	get_class	stUByte	ours	place 24 of the method table: the class that the object says, or this one
 08C30518	empty_text	stUShort	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C30524	object_size	stUShort	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
+08C3052C	value_size	stUShort	ours	place 120 of the method table: 1, 2, 4 or 8 bytes in the types of number, as each one is called
 08C30540	get_class	stUShort	ours	place 24 of the method table: the class that the object says, or this one
 08C306D0	destroy_and_free	stUShort	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08C3070C	destroy	stBool	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields

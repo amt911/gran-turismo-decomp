@@ -76,7 +76,7 @@ GT_DECLARE(0x0883515Cu, func_0883515C, Void, (Game &game, Ptr<mRaceFadeActor> se
 GT_DECLARE(0x08835168u, mRaceFadeActor_copy_from, Void, (Game &game, Ptr<mRaceFadeActor> target, Ptr<Object_08835168_1> source), (game, target, source))
 GT_DECLARE(0x088351BCu, mRaceFadeActor_enlist_class, Word, (Game &game, u32 phase, u32 priority), (game, phase, priority))
 GT_DECLARE(0x0883520Cu, mRaceFadeActor_enlist_at_start, Word, (Game &game), (game))
-GT_DECLARE(0x08835218u, func_08835218, Word, (Game &game, Ptr<mRaceFadeActor> effect), (game, effect))
+GT_DECLARE(0x08835218u, mRaceFadeActor_advance, Word, (Game &game, Ptr<mRaceFadeActor> effect), (game, effect))
 GT_DECLARE(0x08835300u, func_08835300, Word, (Game &game, Ptr<mRaceFadeActor> object), (game, object))
 GT_DECLARE(0x08835334u, mRaceFadeActor_take_or_empty, Void, (Game &game, u32 destination, u32 source), (game, destination, source))
 GT_DECLARE(0x088353E0u, mRaceFadeActor_take_if_class, Word, (Game &game, u32 self, u32 slot), (game, self, slot))

@@ -147,7 +147,7 @@ GT_FUNCTION(0x089CCA54u, func_089CCA54, Word, (Game &game, Ptr<Object_0896E9F4_1
     return self->fF0.fA8;
 }
 
-GT_FUNCTION(0x089CCA5Cu, func_089CCA5C, Word, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_089CCA5C_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089CCA5Cu, mListBox_call_member, Word, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_089CCA5C_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089CCA5C_object> object = self + adjustment;

@@ -132,7 +132,7 @@ GT_FUNCTION(0x08A00448u, func_08A00448, Word, (Game &game, Ptr<Object_08965BE0> 
     return result;
 }
 
-GT_FUNCTION(0x08A0048Cu, func_08A0048C, Word, (Game &game, u32 self, Ptr<Object_08A0048C_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x08A0048Cu, mComposite_call_member, Word, (Game &game, u32 self, Ptr<Object_08A0048C_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08A0048C_object> object = self + adjustment;

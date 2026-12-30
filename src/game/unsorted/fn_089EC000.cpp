@@ -494,7 +494,7 @@ GT_FUNCTION(0x089EDBE8u, func_089EDBE8, Void, (Game &game, Ptr<Object_089EDBE8> 
     self->f25C = seconds;
 }
 
-GT_FUNCTION(0x089EDBFCu, func_089EDBFC, Word, (Game &game, Ptr<mGraphFace> self, Ptr<Object_089EDBFC_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089EDBFCu, mGraphFace_call_member, Word, (Game &game, Ptr<mGraphFace> self, Ptr<Object_089EDBFC_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089EDBFC_object> object = self + adjustment;

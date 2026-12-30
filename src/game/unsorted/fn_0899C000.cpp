@@ -328,7 +328,7 @@ GT_FUNCTION(0x0899D5C0u, func_0899D5C0, Word, (Game &game, Ptr<Object_0899D5C0> 
     return value;
 }
 
-GT_FUNCTION(0x0899D5D4u, func_0899D5D4, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_0899D5D4_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x0899D5D4u, mScaleBar_call_member, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_0899D5D4_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_0899D5D4_object> object = self + adjustment;

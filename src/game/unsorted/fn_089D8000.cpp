@@ -56,7 +56,7 @@ GT_FUNCTION(0x089D83ACu, mInterpolator_forget_class, Word, (Game &game)) {
     return ((data_08CFD294) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x089D83B8u, func_089D83B8, Word, (Game &game, Ptr<mInterpolator> self, Ptr<Object_089D83B8_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089D83B8u, mInterpolator_call_member, Word, (Game &game, Ptr<mInterpolator> self, Ptr<Object_089D83B8_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089D83B8_object> object = self + adjustment;
@@ -353,9 +353,9 @@ GT_FUNCTION(0x089D9850u, func_089D9850, Void, (Game &game, Ptr<Object_089D86E8> 
     }
 }
 
-// func_089D9D2C(this) -> func_089D9B90(this) (0 when bit 19 of +0x60 is set); 1 unless bit 18 is set, in
+// mInterpolator_advance(this) -> func_089D9B90(this) (0 when bit 19 of +0x60 is set); 1 unless bit 18 is set, in
 // which case the virtual +0x1C4 (this, 1) runs first.
-GT_FUNCTION(0x089D9D2Cu, func_089D9D2C, Word, (Game &game, Ptr<Object_089D83F4> self, Ptr<Object_08809BB0_1> a1)) {
+GT_FUNCTION(0x089D9D2Cu, mInterpolator_advance, Word, (Game &game, Ptr<Object_089D83F4> self, Ptr<Object_08809BB0_1> a1)) {
     GT_FRAME(0x10u);
     u32 result = 0u;
     if ((self->f60 & 0x80000u) == 0u) result = func_089D9B90(game, self, a1);
@@ -637,7 +637,7 @@ GT_FUNCTION(0x089DA904u, func_089DA904, Word, (Game &, Ptr<Object_089DA904> self
     return self + 368u;
 }
 
-GT_FUNCTION(0x089DA950u, func_089DA950, Word, (Game &game, Ptr<mImageShape> self, Ptr<Object_089DA950_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089DA950u, mImageShape_call_member, Word, (Game &game, Ptr<mImageShape> self, Ptr<Object_089DA950_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089DA950_object> object = self + adjustment;

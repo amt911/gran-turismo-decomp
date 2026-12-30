@@ -22,13 +22,13 @@ namespace gt::game {
 using namespace structured;
 
 // Calls 0x08A0E050(object) unless the word at +0x14 of what 0x08C0EEA8 returns is set (then returns that pointer).
-GT_FUNCTION(0x089FEC18u, func_089FEC18, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089FEC18u, mDBox_property_map, Word, (Game &game, u32 object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089FEC18_state> state = func_08C0EEA8(game);
         if (state->f14 != 0u) return state;
     }
-    return func_08A0E050(game, object);
+    return mBox_property_map(game, object);
 }
 
 // Tail call of 0x089FEE40(1, 0xFFFF).
@@ -58,13 +58,13 @@ GT_FUNCTION(0x089FFDA0u, mCompositeActor_destroy, Word, (Game &game, Ptr<mCompos
 }
 
 // Calls 0x08A10154(object) unless the word at +0x14 of what 0x08C0F084 returns is set (then returns that pointer).
-GT_FUNCTION(0x089FFF6Cu, func_089FFF6C, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089FFF6Cu, mCompositeActor_property_map, Word, (Game &game, u32 object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089FFF6C_state> state = func_08C0F084(game);
         if (state->f14 != 0u) return state;
     }
-    return func_08A10154(game, object);
+    return mActor_property_map(game, object);
 }
 
 // Passes the word at 0x08CF5C70 to 0x08A00010.
@@ -125,13 +125,13 @@ GT_FUNCTION(0x08A01A24u, MComposite_replaceChild, Word, (Game &game, u32, u32 so
 }
 
 // Calls 0x0896BA38(object) unless the word at +0x14 of what 0x08C0FAF0 returns is set (then returns that pointer).
-GT_FUNCTION(0x08A027C8u, func_08A027C8, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A027C8u, mComposite_property_map, Word, (Game &game, u32 object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A027C8_state> state = func_08C0FAF0(game);
         if (state->f14 != 0u) return state;
     }
-    return func_0896BA38(game, object);
+    return mWidget_property_map(game, object);
 }
 
 // Passes the word at 0x08CF5CCC to 0x08A02D70.

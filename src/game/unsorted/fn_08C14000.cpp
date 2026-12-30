@@ -121,9 +121,9 @@ GT_FUNCTION(0x08C14714u, func_08C14714, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D77098;
 }
 
-// func_08A0D090 for the object that starts 0x38 bytes before `subobject`
+// mBox_call_member for the object that starts 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C14730u, func_08C14730, Word, (Game &game, u32 subobject, Ptr<Object_08A0D090_1> pointer, u32 argument_value)) {
-    return func_08A0D090(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mBox_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C14754u, mBox_destroy_from_part, Word, (Game &game, u32 self)) {
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08C1475Cu, mBox_destroy_and_free_from_part, Void, (Game &game, u32
 }
 
 GT_FUNCTION(0x08C147E4u, func_08C147E4, Word, (Game &game, u32 self)) {
-    return func_08A0E050(game, self + 0xFFFFFFC8u);
+    return mBox_property_map(game, self + 0xFFFFFFC8u);
 }
 
 // Low bit of the halfword at self+0x62.
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08C1482Cu, func_08C1482C, Word, (Game &game, Ptr<Object_08C1482C> 
 }
 
 GT_FUNCTION(0x08C14848u, func_08C14848, Word, (Game &game, u32 self, Ptr<Object_08A0F080_1> pointer, u32 argument_value)) {
-    return func_08A0F080(game, self + 0xFFFFFFC8u, pointer, argument_value);
+    return mActor_call_member(game, self + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C14850u, func_08C14850, Word, (Game &game, Ptr<Object_08C1482C> self, u32 value, Ptr<Object_08C14850_2> pair)) {
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08C149ACu, func_08C149AC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C14A2Cu, func_08C14A2C, Word, (Game &game, u32 self)) {
-    return func_08A10154(game, self + 0xFFFFFFC8u);
+    return mActor_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C14A34u, mActor_destroy_from_part, Word, (Game &game, u32 self)) {

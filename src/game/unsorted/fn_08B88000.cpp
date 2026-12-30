@@ -415,11 +415,11 @@ GT_FUNCTION(0x08B885D4u, func_08B885D4, Word, (Game &game)) {
     return g_08CDF7F0;
 }
 
-GT_FUNCTION(0x08B885E0u, func_08B885E0, Word, (Game &)) {
+GT_FUNCTION(0x08B885E0u, hLong_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B885E8u, func_08B885E8, Word, (Game &)) {
+GT_FUNCTION(0x08B885E8u, hLong_byte_count, Word, (Game &)) {
     return 8u;
 }
 
@@ -474,11 +474,11 @@ GT_FUNCTION(0x08B88678u, func_08B88678, Word, (Game &game)) {
     return g_08CDF7DC;
 }
 
-GT_FUNCTION(0x08B88684u, func_08B88684, Word, (Game &)) {
+GT_FUNCTION(0x08B88684u, hFloat_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B8868Cu, func_08B8868C, Word, (Game &)) {
+GT_FUNCTION(0x08B8868Cu, hFloat_byte_count, Word, (Game &)) {
     return 4u;
 }
 
@@ -688,11 +688,11 @@ GT_FUNCTION(0x08B88AB0u, func_08B88AB0, Word, (Game &game, Ptr<hBool> self, Ptr<
     return flag;
 }
 
-GT_FUNCTION(0x08B88B08u, func_08B88B08, Word, (Game &)) {
+GT_FUNCTION(0x08B88B08u, hBool_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B88B10u, func_08B88B10, Word, (Game &)) {
+GT_FUNCTION(0x08B88B10u, hBool_byte_count, Word, (Game &)) {
     return 1u;
 }
 
@@ -1267,11 +1267,11 @@ GT_FUNCTION(0x08B89B5Cu, func_08B89B5C, Word, (Game &game)) {
     return g_08CDF7E4;
 }
 
-GT_FUNCTION(0x08B89B68u, func_08B89B68, Word, (Game &)) {
+GT_FUNCTION(0x08B89B68u, hUInt_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B89B70u, func_08B89B70, Word, (Game &)) {
+GT_FUNCTION(0x08B89B70u, hUInt_byte_count, Word, (Game &)) {
     return 4u;
 }
 
@@ -1301,11 +1301,11 @@ GT_FUNCTION(0x08B89C34u, hByteData_resize, Word, (Game &game, Ptr<hByteData> sel
     return func_08A948A8(game, self, a1);
 }
 
-GT_FUNCTION(0x08B89C3Cu, func_08B89C3C, Word, (Game &)) {
+GT_FUNCTION(0x08B89C3Cu, hByteData_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B89C44u, func_08B89C44, Word, (Game &game, Ptr<hByteData> self)) {
+GT_FUNCTION(0x08B89C44u, hByteData_byte_count, Word, (Game &game, Ptr<hByteData> self)) {
     return self->f1C;
 }
 
@@ -1490,7 +1490,7 @@ GT_FUNCTION(0x08B8A208u, mBlob_object_size, Word, (Game &)) {
     return 32u;
 }
 
-GT_FUNCTION(0x08B8A210u, func_08B8A210, Word, (Game &)) {
+GT_FUNCTION(0x08B8A210u, mBlob_has_bytes, Word, (Game &)) {
     return 1u;
 }
 

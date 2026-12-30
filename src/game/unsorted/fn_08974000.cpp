@@ -97,8 +97,8 @@ GT_FUNCTION(0x089742E8u, func_089742E8, Word, (Game &game, Ptr<mVectorInterpolat
     return result;
 }
 
-// func_08965DA0 with other constants:
-GT_FUNCTION(0x08974310u, func_08974310, Word, (Game &game, Ptr<mVectorInterpolator> self, Ptr<Object_08974310_1> pointer, u32 argument_value)) {
+// mWidget_call_member with other constants:
+GT_FUNCTION(0x08974310u, mVectorInterpolator_call_member, Word, (Game &game, Ptr<mVectorInterpolator> self, Ptr<Object_08974310_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08974310_object> object = self + adjustment;
@@ -400,14 +400,14 @@ GT_FUNCTION(0x08975250u, func_08975250, Void, (Game &game)) {
     func_08975088(game, object);
 }
 
-GT_FUNCTION(0x08975270u, func_08975270, Word, (Game &game, Ptr<mVectorInterpolator> self)) {
+GT_FUNCTION(0x08975270u, mVectorInterpolator_property_map, Word, (Game &game, Ptr<mVectorInterpolator> self)) {
     u32 record;
     {
         GT_FRAME(0x10u);
         record = func_08BECE24(game);
     }
     const Ptr<Object_08975270_record> result = record;
-    if (Ptr<Object_08975270_record>(record)->f14 == 0u) return func_089D8EB8(game, pointer_cast<mInterpolator>(self));
+    if (Ptr<Object_08975270_record>(record)->f14 == 0u) return mInterpolator_property_map(game, pointer_cast<mInterpolator>(self));
     return result;
 }
 
