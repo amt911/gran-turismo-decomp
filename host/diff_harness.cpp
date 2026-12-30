@@ -726,8 +726,9 @@ void run_decompiled(Entry &entry, psprecomp::Runtime &rt, psprecomp::AllegrexCon
     g_sentinel = g_free_sentinels.back();
     g_free_sentinels.pop_back();
     struct SentinelBack {  // back to the pool when the case ends, unless it continues live
+        const std::uint32_t mine = g_sentinel;  // a call that runs for real below may have cases inside, of this thread or of another one
         bool keep = false;
-        ~SentinelBack() { if (!keep) g_free_sentinels.push_back(g_sentinel); }
+        ~SentinelBack() { if (!keep) g_free_sentinels.push_back(mine); }
     } sentinel_back;
     const psprecomp::AllegrexContext entry_ctx = ctx;
     std::uint8_t *const ram = rt.memory().raw_pointer(kRamBase, kRamSize);
