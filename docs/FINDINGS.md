@@ -5053,6 +5053,10 @@ The virtual time advances one microsecond for each so many calls (`Runtime::disp
 registers, each change of turn went back to the dispatcher twice and counted two calls. With one C++ stack for each thread nothing goes back, those two calls are missing, and every later turn
 comes at another time: another order, other pictures. `host/platform/scheduler.cpp` (`arrive`) still counts them, before the thread that got the turn goes on.
 
+Three more places count in a way of their own, and each was found by comparing the two programs count by count (thread, place, stack pointer), not by reading. A callback that the console
+calls counts one less at its end if the turn was lost right at that call or at its return. A function that jumps to another one after the turn changed inside it counts once more
+(`call_guest`, `counted_from_outside`): the old dispatcher went on with it from outside of all its calls. A `longjmp` over several calls counts once, where it is seen, and not again where it lands.
+
 What the game's `longjmp` does (gzip, `08B25968` to `08B181E0`) is no longer a call that never returns: the return address of each nested call is another one (`0x0BAE0000 + 4 * depth`), so
 the call that is reached is known, and a C++ exception (`JumpedOut`) ends the ones in between.
 
