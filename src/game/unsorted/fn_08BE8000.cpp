@@ -225,85 +225,85 @@ GT_FUNCTION(0x08BE8C40u, func_08BE8C40, Word, (Game &)) {
 }
 
 // Bit field of the word at self+0xE0.
-GT_FUNCTION(0x08BE8C48u, mWidget_get_is_face, Word, (Game &game, Ptr<Object_08BE8C48> self)) {
+GT_FUNCTION(0x08BE8C48u, mWidget_get_is_face, Word, (Game &game, Ptr<mWidget> self)) {
     const u32 flags = self->fE0;
     return (flags >> 12u) & 0x1u;
 }
 
 // Sets flag bit 12 of the word at +0xE0 from enabled.
-GT_FUNCTION(0x08BE8C54u, mWidget_set_is_face, Word, (Game &game, Ptr<Object_08BE8C54> self, u32 enabled)) {
+GT_FUNCTION(0x08BE8C54u, mWidget_set_is_face, Word, (Game &game, Ptr<mWidget> self, u32 enabled)) {
     const u32 flags = (self->fE0 & ~(1u << 12u)) | ((enabled & 1u) << 12u);
     self->fE0 = flags;
     return flags;
 }
 
 // Bit field of the word at self+0xE0.
-GT_FUNCTION(0x08BE8C68u, mWidget_get_is_mask, Word, (Game &game, Ptr<Object_08BE8C68> self)) {
+GT_FUNCTION(0x08BE8C68u, mWidget_get_is_mask, Word, (Game &game, Ptr<mWidget> self)) {
     const u32 flags = self->fE0;
     return (flags >> 13u) & 0x1u;
 }
 
 // Sets flag bit 13 of the word at +0xE0 from enabled.
-GT_FUNCTION(0x08BE8C74u, mWidget_set_is_mask, Word, (Game &game, Ptr<Object_08BE8C74> self, u32 enabled)) {
+GT_FUNCTION(0x08BE8C74u, mWidget_set_is_mask, Word, (Game &game, Ptr<mWidget> self, u32 enabled)) {
     const u32 flags = (self->fE0 & ~(1u << 13u)) | ((enabled & 1u) << 13u);
     self->fE0 = flags;
     return flags;
 }
 
 // Bit field of the word at self+0xE0.
-GT_FUNCTION(0x08BE8C88u, mWidget_get_need_update, Word, (Game &game, Ptr<Object_08BE8C88> self)) {
+GT_FUNCTION(0x08BE8C88u, mWidget_get_need_update, Word, (Game &game, Ptr<mWidget> self)) {
     const u32 flags = self->fE0;
     return (flags >> 19u) & 0x1u;
 }
 
 // Sets flag bit 19 of the word at +0xE0 from enabled.
-GT_FUNCTION(0x08BE8C94u, mWidget_set_need_update, Word, (Game &game, Ptr<Object_08BE8C94> self, u32 enabled)) {
+GT_FUNCTION(0x08BE8C94u, mWidget_set_need_update, Word, (Game &game, Ptr<mWidget> self, u32 enabled)) {
     const u32 flags = (self->fE0 & ~(1u << 19u)) | ((enabled & 1u) << 19u);
     self->fE0 = flags;
     return flags;
 }
 
 // Sets flag bit 14 of the word at +0xE0 from enabled.
-GT_FUNCTION(0x08BE8CA8u, mWidget_set_visible, Word, (Game &game, Ptr<Object_08BE8CA8> self, u32 enabled)) {
+GT_FUNCTION(0x08BE8CA8u, mWidget_set_visible, Word, (Game &game, Ptr<mWidget> self, u32 enabled)) {
     const u32 flags = (self->fE0 & ~(1u << 14u)) | ((enabled & 1u) << 14u);
     self->fE0 = flags;
     return flags;
 }
 
 // Sets flag bit 17 of the word at +0xE0 from enabled.
-GT_FUNCTION(0x08BE8CBCu, mWidget_set_can_focus, Word, (Game &game, Ptr<Object_08BE8CBC> self, u32 enabled)) {
+GT_FUNCTION(0x08BE8CBCu, mWidget_set_can_focus, Word, (Game &game, Ptr<mWidget> self, u32 enabled)) {
     const u32 flags = (self->fE0 & ~(1u << 17u)) | ((enabled & 1u) << 17u);
     self->fE0 = flags;
     return flags;
 }
 
 // Bit field of the word at self+0xE0.
-GT_FUNCTION(0x08BE8CD0u, mWidget_get_can_default, Word, (Game &game, Ptr<Object_08BE8CD0> self)) {
+GT_FUNCTION(0x08BE8CD0u, mWidget_get_can_default, Word, (Game &game, Ptr<mWidget> self)) {
     const u32 flags = self->fE0;
     return (flags >> 18u) & 0x1u;
 }
 
 // Sets flag bit 18 of the word at +0xE0 from enabled.
-GT_FUNCTION(0x08BE8CDCu, mWidget_set_can_default, Word, (Game &game, Ptr<Object_08BE8CDC> self, u32 enabled)) {
+GT_FUNCTION(0x08BE8CDCu, mWidget_set_can_default, Word, (Game &game, Ptr<mWidget> self, u32 enabled)) {
     const u32 flags = (self->fE0 & ~(1u << 18u)) | ((enabled & 1u) << 18u);
     self->fE0 = flags;
     return flags;
 }
 
 // Bit field of the word at self+0xE0.
-GT_FUNCTION(0x08BE8CF0u, mWidget_get_tooltip, Word, (Game &game, Ptr<Object_08BE8CF0> self)) {
+GT_FUNCTION(0x08BE8CF0u, mWidget_get_tooltip, Word, (Game &game, Ptr<mWidget> self)) {
     const u32 flags = self->fE0;
     return (flags >> 23u) & 0x1u;
 }
 
 // Sets flag bit 23 of the word at +0xE0 from enabled.
-GT_FUNCTION(0x08BE8CFCu, mWidget_set_tooltip, Word, (Game &game, Ptr<Object_08BE8CFC> self, u32 enabled)) {
+GT_FUNCTION(0x08BE8CFCu, mWidget_set_tooltip, Word, (Game &game, Ptr<mWidget> self, u32 enabled)) {
     const u32 flags = (self->fE0 & ~(1u << 23u)) | ((enabled & 1u) << 23u);
     self->fE0 = flags;
     return flags;
 }
 
-GT_FUNCTION(0x08BE8D10u, mWidget_get_cursor_align_x, Float, (Game &game, Ptr<Object_08BE8D10> self)) {
+GT_FUNCTION(0x08BE8D10u, mWidget_get_cursor_align_x, Float, (Game &game, Ptr<mWidget> self)) {
     return self->fD4;
 }
 
@@ -311,7 +311,7 @@ GT_FUNCTION(0x08BE8D18u, mWidget_set_cursor_align_x, Void, (Game &game, Ptr<Obje
     self->fD4 = std::bit_cast<u32>(value);
 }
 
-GT_FUNCTION(0x08BE8D20u, mWidget_get_cursor_align_y, Float, (Game &game, Ptr<Object_08BE8D20> self)) {
+GT_FUNCTION(0x08BE8D20u, mWidget_get_cursor_align_y, Float, (Game &game, Ptr<mWidget> self)) {
     return self->fD8;
 }
 
@@ -319,7 +319,7 @@ GT_FUNCTION(0x08BE8D28u, mWidget_set_cursor_align_y, Void, (Game &game, Ptr<Obje
     self->fD8 = std::bit_cast<u32>(value);
 }
 
-GT_FUNCTION(0x08BE8D30u, mWidget_get_cursor_angle, Float, (Game &game, Ptr<Object_08BE8D30> self)) {
+GT_FUNCTION(0x08BE8D30u, mWidget_get_cursor_angle, Float, (Game &game, Ptr<mWidget> self)) {
     return self->fDC;
 }
 

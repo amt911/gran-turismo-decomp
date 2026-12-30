@@ -420,7 +420,7 @@ GT_FUNCTION(0x08A7D24Cu, clear_entries_and_evict_cache, Void, (Game &game, Ptr<O
 GT_FUNCTION(0x08A7D398u, hModule_clear_and_detach_object, Word, (Game &game, Ptr<Object_089675A0> self)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08A77FF8(game, pointer_cast<Object_08A77FF8>(self));
+        (void)func_08A77FF8(game, pointer_cast<hObject>(self));
         (void)clear_entries_and_evict_cache(game, self);
     }
     return set_attached_object(game, pointer_cast<Object_08A7BE18>(self), 0u);

@@ -944,7 +944,7 @@ GT_FUNCTION(0x08A03B64u, mColorObject_construct, Void, (Game &game, Ptr<mColorOb
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBBE10;
-    const Ptr<Object_08A03B64_grid> grid = address_of(self->f20);
+    const Ptr<Object_08A0ADE8> grid = address_of(self->f20);
     grid->fC = float_of(0x3F800000u);
     grid->f8 = float_of(0x3F800000u);
     grid->f4 = float_of(0x3F800000u);

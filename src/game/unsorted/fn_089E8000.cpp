@@ -290,7 +290,7 @@ GT_FUNCTION(0x089E9620u, MIconBox_moveRight, Word, (Game &game, u32 result_slot,
 GT_FUNCTION(0x089EB580u, mIconBox_key_pressed, Word, (Game &game, Ptr<mIconBox> self, u32 input, Ptr<Object_089EB580_2> event)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 handled = mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), input, event);
+    const u32 handled = mWidget_key_pressed(game, pointer_cast<mWidget>(self), input, event);
     if (handled != 0u) {
         low_word_before(game, handled); return handled;
     }

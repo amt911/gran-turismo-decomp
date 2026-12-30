@@ -759,7 +759,7 @@ GT_FUNCTION(0x089BFB20u, mMovieFace_new_object_2, Word, (Game &game, u32 out)) {
 // 0x08CF6ED8) makes; the lock released.
 GT_FUNCTION(0x089BFBE4u, mMovieFace_reset_value_and_destroy_tree, Void, (Game &game, Ptr<Object_089BE884> self, u32 a1)) {
     GT_FRAME(0x20u);
-    (void)mImageFace_reset_value_and_destroy_tree(game, pointer_cast<Object_089E1ABC>(self), a1);
+    (void)mImageFace_reset_value_and_destroy_tree(game, pointer_cast<mImageFace>(self), a1);
     (void)gt_libc_page_heap_heap_lock(game, self + 688u);
     (void)func_089C15FC(game, frame.at(0u), &g_08CF6ED8);
     {

@@ -735,11 +735,11 @@ GT_FUNCTION(0x08C1E4BCu, hByte_get_class, Word, (Game &game, Ptr<hByte> self)) {
     return value;
 }
 
-GT_FUNCTION(0x08C1E4D8u, stArray_get_archive_byte_data, Word, (Game &game, Ptr<Object_08C1E4D8> self)) {
+GT_FUNCTION(0x08C1E4D8u, stArray_get_archive_byte_data, Word, (Game &game, Ptr<stArray> self)) {
     return self->f40;
 }
 
-GT_FUNCTION(0x08C1E4E0u, stArray_set_archive_byte_data, Void, (Game &game, Ptr<Object_08C1E4E0> self, u32 value)) {
+GT_FUNCTION(0x08C1E4E0u, stArray_set_archive_byte_data, Void, (Game &game, Ptr<stArray> self, u32 value)) {
     self->f40 = value;
 }
 

@@ -687,7 +687,7 @@ GT_FUNCTION(0x089EE2E4u, mGraphFace_set_owner_and_load_images, Word, (Game &game
 GT_FUNCTION(0x089EE408u, mGraphFace_reset_value_and_destroy_tree, Word, (Game &game, Ptr<mGraphFace> self, u32 context)) {
     constexpr u32 kSource = &g_08CF6ED8;
     GT_FRAME(0x30u);
-    mImageFace_reset_value_and_destroy_tree(game, pointer_cast<Object_089E1ABC>(self), context);
+    mImageFace_reset_value_and_destroy_tree(game, pointer_cast<mImageFace>(self), context);
     func_089E4C14(game, frame.at(4u), kSource);
     {
         Ptr<u32> target = self + 0x240u;

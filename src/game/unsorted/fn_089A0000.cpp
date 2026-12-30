@@ -525,7 +525,7 @@ GT_FUNCTION(0x089A2650u, mSBox_enlist_class, Word, (Game &game, u32 phase, u32 p
     return 0xFFFFu;
 }
 
-GT_FUNCTION(0x089A26ACu, mSBox_update_size_from_children, Void, (Game &game, Ptr<Object_089A26AC> self, Ptr<Object_08809BB0_1> a1)) {
+GT_FUNCTION(0x089A26ACu, mSBox_update_size_from_children, Void, (Game &game, Ptr<mSBox> self, Ptr<Object_08809BB0_1> a1)) {
     // Walks the chain that starts at +0xF4, collecting into a small record on the stack.
     GT_FRAME(0x20u);
     mComposite_update_children_inherit_flags(game, pointer_cast<Object_08A00AB0>(self), a1);
@@ -855,7 +855,7 @@ GT_FUNCTION(0x089A3868u, move_focus_in_direction, Word, (Game &game, Ptr<Object_
 // (0xFEFA) and Tab move the focus with move_focus_in_direction and answer 1 once it ran. Other keys answer 0.
 GT_FUNCTION(0x089A3930u, mRootWindow_key_pressed, Word, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08809BB0_1> input, Ptr<Object_089A3930_2> event)) {
     GT_FRAME(0x50u);
-    const u32 handled = mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), input, event);
+    const u32 handled = mWidget_key_pressed(game, pointer_cast<mWidget>(self), input, event);
     if (handled != 0u) return handled;
     const auto locked = [&] { return mRenderContext_get_cursor_visible(game, input) != 0u && (word(game, self + 0x138u) & 0x80u) != 0u; };
     const auto move = [&](u32 mode, float dx, float dy, u32 holder_offset) -> u32 {

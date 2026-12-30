@@ -377,7 +377,7 @@ GT_FUNCTION(0x089B90B4u, Class_08CCD9A8_parse_child_items, Void, (Game &game, Pt
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (result != 0u) {`; `if (!known) known = call_set(rt, ctx, 0x089CC960u, {self, key}) != 0u;`; `if (known && byte_u(rt, packet + 0x3Cu) == 0u) put(rt, self + 0x1A8u, word(rt, self + 0x198u));`; `const u32 step = std::max(distance, signed_of(0u - static_cast<u32>(distance))) < 10 ? ...`; `if (call_set(rt, ctx, 0x089CD228u, {self, key}) != 0u) {`; `if (word(rt, word(rt, text) - 0xCu) == 0u) {`; `if (source != 0u) (void)call_set(rt, ctx, 0x08B855E0u, {text, source + 0x128u});`; `if (word(rt, word(rt, text) - 0xCu) != 0u) {`; `if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6A5Cu});`; `if (!again) again = call_set(rt, ctx, 0x089CC960u, {self, key}) != 0u;`; `if (again && byte_u(rt, packet + 0x3Cu) != 0u) result = 1u;`
 GT_FUNCTION(0x089D2C68u, mListBox_key_pressed, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 item, Ptr<Object_089D2C68_2> packet)) {
     GT_FRAME(0x30u);
-    u32 result = mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), item, packet);
+    u32 result = mWidget_key_pressed(game, pointer_cast<mWidget>(self), item, packet);
     if (result != 0u) {
         return result;
     }

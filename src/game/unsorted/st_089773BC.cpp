@@ -99,7 +99,7 @@ GT_FUNCTION(0x08977760u, count_nonzero_slots, Word, (Game &game, Ptr<Object_0897
 
 // Unless the byte at +0x1B4 of the object is set, takes the target from 0x08977260 and, when its byte at +0x6E is set, passes it
 // and the float argument to 0x089AA708.
-GT_FUNCTION(0x08977790u, mUpdateContext_advance_target_position, Void, (Game &game, Ptr<Object_08977790> self, float value)) {
+GT_FUNCTION(0x08977790u, mUpdateContext_advance_target_position, Void, (Game &game, Ptr<mUpdateContext> self, float value)) {
     u32 target;
     {
         GT_FRAME(0x20u);

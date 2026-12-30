@@ -39,7 +39,7 @@ GT_FUNCTION(0x08A03BB8u, mColorObject_construct_2, Void, (Game &game, Ptr<mColor
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBBE10;
-    const Ptr<Object_08A03B64_grid> sub = address_of(self->f20);
+    const Ptr<Object_08A0ADE8> sub = address_of(self->f20);
     copy_vec4_over_default_2(game, sub, other);
     const u32 value = other->f10;
     sub->f10 = value;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A03CFCu, mColorObject_construct_4, Word, (Game &game, Ptr<mColor
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBBE10;
-    const Ptr<Object_08A03B64_grid> sub = address_of(self->f20);
+    const Ptr<Object_08A0ADE8> sub = address_of(self->f20);
     copy_vec4_over_default_2(game, sub, other);
     const u32 value = other->f10;
     sub->f10 = value;

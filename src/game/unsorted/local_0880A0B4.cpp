@@ -2346,7 +2346,7 @@ GT_FUNCTION(0x08970898u, mWidget_load_center, Void, (Game &game, u32 self, Ptr<O
     visit_property_void(game, self, visitor, methods_08CCDA08, 164u);
 }
 
-GT_FUNCTION(0x089709D8u, mWidget_load_visible_condition, Void, (Game &game, Ptr<Object_089709D8> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089709D8u, mWidget_load_visible_condition, Void, (Game &game, Ptr<mWidget> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD978, false);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(15u << 4u)) | ((value & 15u) << 4u);
@@ -2395,7 +2395,7 @@ GT_FUNCTION(0x0897134Cu, mWidget_load_pack_side, Void, (Game &game, Ptr<Object_0
     mWidget_set_pack_side(game, self, value);
 }
 
-GT_FUNCTION(0x08971404u, mWidget_load_visible_compare, Void, (Game &game, Ptr<Object_08971404> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08971404u, mWidget_load_visible_compare, Void, (Game &game, Ptr<mWidget> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD978, false);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(15u << 8u)) | ((value & 15u) << 8u);
@@ -2404,13 +2404,13 @@ GT_FUNCTION(0x08971404u, mWidget_load_visible_compare, Void, (Game &game, Ptr<Ob
 // Property readers into flag bits (offset, bit): mWidget_load_visible (+0xE0, 14), mWidget_load_can_focus (+0xE0, 17),
 // mWidget_load_is_face (+0xE0, 12), mActor_load_initial_pause (+0x60, 17), mActor_load_initial_playing (+0x60, 16); four-bit fields from int
 // properties: mWidget_load_visible_compare (+0xE0 bits 8-11), mWidget_load_visible_condition (+0xE0 bits 4-7).
-GT_FUNCTION(0x089717D0u, mWidget_load_visible, Void, (Game &game, Ptr<Object_089717D0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089717D0u, mWidget_load_visible, Void, (Game &game, Ptr<mWidget> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(1u << 14u)) | ((value & 1u) << 14u);
 }
 
-GT_FUNCTION(0x0897188Cu, mWidget_load_tooltip, Void, (Game &game, Ptr<Object_0897188C> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x0897188Cu, mWidget_load_tooltip, Void, (Game &game, Ptr<mWidget> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(1u << 23u)) | ((value & 1u) << 23u);
@@ -2521,7 +2521,7 @@ GT_FUNCTION(0x08972368u, mWidget_load_packable, Void, (Game &game, Ptr<Object_08
     mWidget_set_packable(game, self, value);
 }
 
-GT_FUNCTION(0x08972594u, mWidget_load_is_face, Void, (Game &game, Ptr<Object_08972594> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08972594u, mWidget_load_is_face, Void, (Game &game, Ptr<mWidget> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(1u << 12u)) | ((value & 1u) << 12u);
@@ -2536,13 +2536,13 @@ GT_FUNCTION(0x08972708u, mWidget_load_focus, Void, (Game &game, Ptr<Object_08808
 }
 
 // Property readers: mWidget_load_cursor_target (byte into +0xE0 bit 24), mWidget_load_pack_children (byte, mWidget_set_pack_children).
-GT_FUNCTION(0x0897287Cu, mWidget_load_cursor_target, Void, (Game &game, Ptr<Object_0897287C> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x0897287Cu, mWidget_load_cursor_target, Void, (Game &game, Ptr<mWidget> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(1u << 24u)) | ((value & 1u) << 24u);
 }
 
-GT_FUNCTION(0x08972938u, mWidget_load_can_focus, Void, (Game &game, Ptr<Object_08972938> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08972938u, mWidget_load_can_focus, Void, (Game &game, Ptr<mWidget> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(1u << 17u)) | ((value & 1u) << 17u);
@@ -2583,7 +2583,7 @@ GT_FUNCTION(0x08973134u, mWidget_load_y, Void, (Game &game, Ptr<mComposite> self
     (void)func_08966040(game, pointer_cast<Object_08966040>(self), 0u);
 }
 
-GT_FUNCTION(0x089731F4u, mWidget_load_x, Void, (Game &game, Ptr<Object_089731F4> self, u32 visitor)) {
+GT_FUNCTION(0x089731F4u, mWidget_load_x, Void, (Game &game, Ptr<mWidget> self, u32 visitor)) {
     self->f70 = read_property(game, visitor, methods_08CCD9F0, false);
     GT_FRAME(0x30u);
     (void)func_08966040(game, pointer_cast<Object_08966040>(self), 0u);
@@ -2945,7 +2945,7 @@ GT_FUNCTION(0x089899ECu, mTextFace_destroy_and_free, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x0898A314u, mTextFace_refresh_text_from_view, Void, (Game &game, Ptr<Object_08969B48> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
-    (void)mNode_set_low_flags_to_one(game, pointer_cast<Object_089BA59C>(self));
+    (void)mNode_set_low_flags_to_one(game, pointer_cast<mNode>(self));
     Ptr<Object_089CBF70> view = self->f1E0;
     if (view == 0u) (void)gt_core_null_object_check(game);
     (void)make_string_locked(game, address_of(local_4), view);
@@ -3644,14 +3644,14 @@ GT_FUNCTION(0x089BD1E0u, mNode_copy_from, Void, (Game &game, Ptr<mNode> self, Pt
       // the last value the original keeps in v0
 }
 
-GT_FUNCTION(0x089BE1B0u, mNode_load_is_component, Void, (Game &game, Ptr<Object_089BE1B0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089BE1B0u, mNode_load_is_component, Void, (Game &game, Ptr<mNode> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->f60;
     self->f60 = (flags & ~(1u << 3u)) | ((value & 1u) << 3u);
 }
 
 // mNode_load_has_script: a byte property into bit 2 of +0x60; a set one also marks the visitor (+0x2C = 1).
-GT_FUNCTION(0x089BE32Cu, mNode_load_has_script, Void, (Game &game, Ptr<Object_089BE32C> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089BE32Cu, mNode_load_has_script, Void, (Game &game, Ptr<mNode> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true, 0x40u);
     self->f60 = (self->f60 & ~4u) | ((value & 1u) << 2);
     if (value != 0u) put8(game, visitor + 44u, 1u);
@@ -4518,13 +4518,13 @@ GT_FUNCTION(0x08A10A3Cu, mActor_clear_flag_bit_19, Void, (Game &game, Ptr<Object
     update_flags(game, self, false);
 }
 
-GT_FUNCTION(0x08A10E90u, mActor_load_initial_pause, Void, (Game &game, Ptr<Object_08A10E90> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08A10E90u, mActor_load_initial_pause, Void, (Game &game, Ptr<mActor> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->f60;
     self->f60 = (flags & ~(1u << 17u)) | ((value & 1u) << 17u);
 }
 
-GT_FUNCTION(0x08A11008u, mActor_load_initial_playing, Void, (Game &game, Ptr<Object_08A11008> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08A11008u, mActor_load_initial_playing, Void, (Game &game, Ptr<mActor> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->f60;
     self->f60 = (flags & ~(1u << 16u)) | ((value & 1u) << 16u);
@@ -5215,7 +5215,7 @@ GT_FUNCTION(0x08A75F54u, read_symbol_vector, Void, (Game &game, Ptr<u32> vector,
 }
 
 // func_08A77FF8(this): func_08A5B8B8(this), then the block at +0x10 released (as destroy_tree).
-GT_FUNCTION(0x08A77FF8u, func_08A77FF8, Void, (Game &game, Ptr<Object_08A77FF8> self)) {
+GT_FUNCTION(0x08A77FF8u, func_08A77FF8, Void, (Game &game, Ptr<hObject> self)) {
     {
         GT_FRAME(0x10u);
         func_08A5B8B8(game);

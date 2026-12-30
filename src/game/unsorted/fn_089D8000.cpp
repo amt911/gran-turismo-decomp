@@ -328,7 +328,7 @@ GT_FUNCTION(0x089D95D0u, visit_bool_member, Void, (Game &game, u32 self, Ptr<Obj
 // shared reference block, -1 at +0x10, its own address at +0x14) on the source's virtual +8, then runs 0x089D86E8 with the
 // destination and the wrapper, releasing both reference blocks the way the smart-pointer temporaries are. v0 is the last
 // release call's result, else the wrapper's first word.
-GT_FUNCTION(0x089D9850u, mInterpolator_load_operation_type_name, Void, (Game &game, Ptr<Object_089D86E8> destination, Ptr<Object_089D9850_1> holder)) {
+GT_FUNCTION(0x089D9850u, mInterpolator_load_operation_type_name, Void, (Game &game, Ptr<mInterpolator> destination, Ptr<Object_089D9850_1> holder)) {
     constexpr u32 kEmptyBlock = &g_08D74FD0;
     GT_FRAME(0x40u);
     const u32 wrapper = frame.at(4u);

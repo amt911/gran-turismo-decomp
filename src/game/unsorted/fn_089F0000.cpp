@@ -763,7 +763,7 @@ GT_FUNCTION(0x089F3108u, mFrameImageFace_reload_images, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x089F3610u, mFrameImageFace_reset_value_and_destroy_tree, Void, (Game &game, Ptr<Object_089E1C90> self, u32 context)) {
     constexpr u32 kNullValue = &g_08CF6ED8;
     GT_FRAME(0x40u);
-    (void)mImageFace_reset_value_and_destroy_tree(game, pointer_cast<Object_089E1ABC>(self), context);
+    (void)mImageFace_reset_value_and_destroy_tree(game, pointer_cast<mImageFace>(self), context);
     for (u32 k = 0u; k < 8u; ++k) {
         const u32 local = frame.at(28u - 4u * k);
         const Ptr<Object_089F3108_slot> field = address_of(self->f24C[k]);

@@ -93,7 +93,7 @@ GT_FUNCTION(0x0896D850u, update_node_tree, Word, (Game &game, Ptr<Object_08808D5
         flags &= ~0x8000u;
         self->fE0 = flags;
         self->fE4 = more & ~0xC0u;
-        visible = mWidget_get_visible(game, pointer_cast<Object_08968C38>(self));
+        visible = mWidget_get_visible(game, pointer_cast<mWidget>(self));
         if (value != 0u) {
             const Ptr<Object_0896D850_children> children = address_of(self->f84);
             if ((visible != 0u || (flags & 0x80000u) != 0u) && children->f8 != 0u) {

@@ -275,7 +275,7 @@ GT_FUNCTION(0x089A5450u, mRootWindow_reload_and_clear_tree, Void, (Game &game, P
 GT_FUNCTION(0x089A57D0u, mRootWindow_reload_name_and_resource, Void, (Game &game, Ptr<Object_08968668> self)) {
     {
         GT_FRAME(0x10u);
-        (void)mNode_set_low_flags_to_one(game, pointer_cast<Object_089BA59C>(self));
+        (void)mNode_set_low_flags_to_one(game, pointer_cast<mNode>(self));
         const Ptr<u8> text = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(self));
         const u32 length = gt_libc_strlen(game, text);
         (void)assign_chars(game, self + 304u, text, length);

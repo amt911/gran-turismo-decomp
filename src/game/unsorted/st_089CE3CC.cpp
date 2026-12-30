@@ -55,7 +55,7 @@ GT_FUNCTION(0x089CE3CCu, mListBox_draw_visible_items, Word, (Game &game, Ptr<Obj
     {
         GT_FRAME(0x20u);
         mComposite_apply_to_each_child(game, pointer_cast<Object_08A01C30>(object), target);
-        if ((result = mWidget_get_visible(game, pointer_cast<Object_08968C38>(object))) == 0u) return result;
+        if ((result = mWidget_get_visible(game, pointer_cast<mWidget>(object))) == 0u) return result;
         gt_libc_page_heap_heap_lock(game, lock);
         s32 current = signed_of(object->fF0.fA8);
         if (signed_of(normalize_entry_index(game, object, static_cast<u32>(current))) >= 0) {

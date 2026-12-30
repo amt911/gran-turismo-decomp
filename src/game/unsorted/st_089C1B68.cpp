@@ -215,7 +215,7 @@ GT_FUNCTION(0x089CBF78u, init_or_destroy_mutex, Word, (Game &game, u32 phase, u3
 // if handled, copies object+0x198 to +0x1A8 and returns 1, else 0.
 GT_FUNCTION(0x089CD2C8u, mListBox_handle_item_key_event, Word, (Game &game, Ptr<Object_0896E9F4_1> object, u32 event, Ptr<Object_089CD2C8_2> record)) {
     GT_FRAME(0x10u);
-    const u32 answer = mWidget_dispatch_top_bit_event(game, pointer_cast<Object_0896ED94>(object), event, record);
+    const u32 answer = mWidget_dispatch_top_bit_event(game, pointer_cast<mWidget>(object), event, record);
     if (answer != 0u) {
         return answer;
     }

@@ -65,11 +65,11 @@ GT_FUNCTION(0x08C0453Cu, mInterpolator_get_attribute_name, Word, (Game &, u32 se
     return self + 120u;
 }
 
-GT_FUNCTION(0x08C04544u, mInterpolator_get_loop_count, Word, (Game &game, Ptr<Object_08C04544> self)) {
+GT_FUNCTION(0x08C04544u, mInterpolator_get_loop_count, Word, (Game &game, Ptr<mInterpolator> self)) {
     return self->f80;
 }
 
-GT_FUNCTION(0x08C0454Cu, mInterpolator_set_loop_count, Void, (Game &game, Ptr<Object_08C0454C> self, u32 value)) {
+GT_FUNCTION(0x08C0454Cu, mInterpolator_set_loop_count, Void, (Game &game, Ptr<mInterpolator> self, u32 value)) {
     self->f80 = value;
 }
 
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08C04640u, func_08C04640, Word, (Game &)) {
     return 44u;
 }
 
-GT_FUNCTION(0x08C046E0u, mInterpolator_set_attribute_name, Word, (Game &game, Ptr<Object_08C046E0> self, Ptr<u32> a1)) {
+GT_FUNCTION(0x08C046E0u, mInterpolator_set_attribute_name, Word, (Game &game, Ptr<mInterpolator> self, Ptr<u32> a1)) {
     return String_assign(game, address_of(self->f78), a1);
 }
 
@@ -377,29 +377,29 @@ GT_FUNCTION(0x08C053ACu, Class_08CCF5C8_destroy, Void, (Game &game, Ptr<u32> sel
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C063D8u, mImageShape_get_outline, Word, (Game &game, Ptr<Object_08C063D8> self)) {
+GT_FUNCTION(0x08C063D8u, mImageShape_get_outline, Word, (Game &game, Ptr<mImageShape> self)) {
     return (self->f140 >> 3) & 1u;
 }
 
-GT_FUNCTION(0x08C063E4u, mImageShape_set_outline, Word, (Game &game, Ptr<Object_08C063E4> self, u32 enabled)) {
+GT_FUNCTION(0x08C063E4u, mImageShape_set_outline, Word, (Game &game, Ptr<mImageShape> self, u32 enabled)) {
     const u32 flags = (self->f140 & ~(1u << 3u)) | ((enabled & 1u) << 3u);
     self->f140 = flags;
     return flags;
 }
 
-GT_FUNCTION(0x08C063F8u, mImageShape_get_has_shadow, Word, (Game &game, Ptr<Object_08C063F8> self)) {
+GT_FUNCTION(0x08C063F8u, mImageShape_get_has_shadow, Word, (Game &game, Ptr<mImageShape> self)) {
     const u32 flags = self->f140;
     return (flags >> 4u) & 0x1u;
 }
 
-GT_FUNCTION(0x08C06404u, mImageShape_set_has_shadow, Word, (Game &game, Ptr<Object_08C06404> self, u32 flag)) {
+GT_FUNCTION(0x08C06404u, mImageShape_set_has_shadow, Word, (Game &game, Ptr<mImageShape> self, u32 flag)) {
     const u32 bit = flag & 1u;
     const u32 value = (self->f140 & ~(1u << 4)) | (bit << 4);
     self->f140 = value;
     return value;
 }
 
-GT_FUNCTION(0x08C06418u, mImageShape_get_shadow_dx, Float, (Game &game, Ptr<Object_08C06418> self)) {
+GT_FUNCTION(0x08C06418u, mImageShape_get_shadow_dx, Float, (Game &game, Ptr<mImageShape> self)) {
     return self->f1B0;
 }
 
@@ -407,7 +407,7 @@ GT_FUNCTION(0x08C06420u, mImageShape_set_shadow_dx, Void, (Game &game, Ptr<Objec
     self->f1B0 = std::bit_cast<u32>(value);
 }
 
-GT_FUNCTION(0x08C06428u, mImageShape_get_shadow_dy, Float, (Game &game, Ptr<Object_08C06428> self)) {
+GT_FUNCTION(0x08C06428u, mImageShape_get_shadow_dy, Float, (Game &game, Ptr<mImageShape> self)) {
     return self->f1B4;
 }
 
@@ -627,7 +627,7 @@ GT_FUNCTION(0x08C07FC8u, mImageFace_get_tex_blur_x, Float, (Game &game, Ptr<Obje
     return self->f1E0;
 }
 
-GT_FUNCTION(0x08C07FD0u, mImageFace_set_tex_blur_x, Void, (Game &game, Ptr<Object_08C07FD0> self, float value)) {
+GT_FUNCTION(0x08C07FD0u, mImageFace_set_tex_blur_x, Void, (Game &game, Ptr<mImageFace> self, float value)) {
     self->f1E0 = std::bit_cast<u32>(value);
 }
 
@@ -635,7 +635,7 @@ GT_FUNCTION(0x08C07FD8u, mImageFace_get_tex_blur_y, Float, (Game &game, Ptr<Obje
     return self->f1E4;
 }
 
-GT_FUNCTION(0x08C07FE0u, mImageFace_set_tex_blur_y, Void, (Game &game, Ptr<Object_08C07FE0> self, float value)) {
+GT_FUNCTION(0x08C07FE0u, mImageFace_set_tex_blur_y, Void, (Game &game, Ptr<mImageFace> self, float value)) {
     self->f1E4 = std::bit_cast<u32>(value);
 }
 

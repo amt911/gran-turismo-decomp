@@ -364,27 +364,27 @@ GT_FUNCTION(0x08BE4DECu, func_08BE4DEC, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08BE4DF4u, func_08BE4DF4, Word, (Game &game, Ptr<Object_08BE4DF4> self)) {
+GT_FUNCTION(0x08BE4DF4u, func_08BE4DF4, Word, (Game &game, Ptr<mCompositeActor> self)) {
     return self->f98;
 }
 
-GT_FUNCTION(0x08BE4DFCu, func_08BE4DFC, Word, (Game &game, Ptr<Object_08BE4DFC> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object, Ptr<Object_08808D54> extra)) {
+GT_FUNCTION(0x08BE4DFCu, func_08BE4DFC, Word, (Game &game, Ptr<mCompositeActor> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object, Ptr<Object_08808D54> extra)) {
     return attach_child_before(game, address_of(self->f78), flag, object, extra);
 }
 
-GT_FUNCTION(0x08BE4E04u, func_08BE4E04, Word, (Game &game, Ptr<Object_08BE4E04> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08BE4E04u, func_08BE4E04, Word, (Game &game, Ptr<mCompositeActor> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object)) {
     return func_089B8BB4(game, address_of(self->f78), flag, object);
 }
 
-GT_FUNCTION(0x08BE4E0Cu, func_08BE4E0C, Word, (Game &game, Ptr<Object_08BE4E0C> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08BE4E0Cu, func_08BE4E0C, Word, (Game &game, Ptr<mCompositeActor> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object)) {
     return func_089B8EDC(game, address_of(self->f78), flag, object);
 }
 
-GT_FUNCTION(0x08BE4E14u, func_08BE4E14, Word, (Game &game, Ptr<Object_08BE4E14> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object, Ptr<Object_08808D54> extra)) {
+GT_FUNCTION(0x08BE4E14u, func_08BE4E14, Word, (Game &game, Ptr<mCompositeActor> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object, Ptr<Object_08808D54> extra)) {
     return replace_child(game, address_of(self->f78), flag, object, extra);
 }
 
-GT_FUNCTION(0x08BE4E1Cu, func_08BE4E1C, Void, (Game &game, Ptr<Object_08BE4E1C> self, Ptr<Object_08809BB0_1> a1)) {
+GT_FUNCTION(0x08BE4E1Cu, func_08BE4E1C, Void, (Game &game, Ptr<mCompositeActor> self, Ptr<Object_08809BB0_1> a1)) {
     process_list_nodes(game, address_of(self->f78), a1);
 }
 

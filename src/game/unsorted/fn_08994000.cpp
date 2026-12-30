@@ -1227,7 +1227,7 @@ GT_FUNCTION(0x08997D38u, mScrollClip_update_scroll_position, Void, (Game &game, 
             set_position(sp(0x24u), sp(0x20u));
             return;
         }
-        if (mWidget_get_focus(game, pointer_cast<Object_08969330>(self)) != 0u) return;
+        if (mWidget_get_focus(game, pointer_cast<mWidget>(self)) != 0u) return;
         const Ptr<Object_08808D54> owned = self->f150.f4;
         if (owned != 0u) gt_core_object_release_weak(game, owned);
         self->f150.f4 = 0u;

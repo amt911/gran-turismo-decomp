@@ -160,7 +160,7 @@ GT_FUNCTION(0x0899D540u, mScaleBar_handle_arrow_key_event, Word, (Game &game, Pt
             func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
         }
     }
-    return mWidget_dispatch_top_bit_event(game, pointer_cast<Object_0896ED94>(self), arg1, event);
+    return mWidget_dispatch_top_bit_event(game, pointer_cast<mWidget>(self), arg1, event);
 }
 
 // Property accessor of bit 3 of the word at +0x13C of the object 0x0899DD60 finds: mode 0 stores it into the holder `out`
@@ -251,7 +251,7 @@ GT_FUNCTION(0x0899FD68u, func_0899FD68, Void, (Game &game, Ptr<Object_0899D06C> 
 
 // Asks the value `source` (virtual +8) to fill a record on the frame, frees the record's string and calls
 // 0x0899D5C0(self, the flag the callee wrote is zero).
-GT_FUNCTION(0x089A0610u, mScaleBar_load_scale_direction, Word, (Game &game, Ptr<Object_0899D5C0> self, Ptr<Object_089A0610_1> source)) {
+GT_FUNCTION(0x089A0610u, mScaleBar_load_scale_direction, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_089A0610_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, flag, 4u);
     const u32 record = frame.at(8u);

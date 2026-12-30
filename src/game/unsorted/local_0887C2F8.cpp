@@ -77,7 +77,7 @@ GT_FUNCTION(0x0887C2F8u, push_object_entry, Word, (Game &game, Ptr<Object_0887C2
     return count;
 }
 
-GT_FUNCTION(0x08973898u, mWidget_load_rotate, Void, (Game &game, Ptr<Object_08973898> self, u32 stream)) {
+GT_FUNCTION(0x08973898u, mWidget_load_rotate, Void, (Game &game, Ptr<mWidget> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD9F0);
     self->fC4 = value;
 }
@@ -105,19 +105,19 @@ GT_FUNCTION(0x0899A838u, read_integer_property_2, Word, (Game &game, Ptr<Object_
     return value;
 }
 
-GT_FUNCTION(0x0899B5DCu, mScrollArea_load_inner_pad_top, Word, (Game &game, Ptr<Object_0899B5DC> self, u32 stream)) {
+GT_FUNCTION(0x0899B5DCu, mScrollArea_load_inner_pad_top, Word, (Game &game, Ptr<mScrollArea> self, u32 stream)) {
     const u32 value = sext(extract_value(game, stream, methods_08CCD978), 16u);
     self->f124 = value;
     return value;
 }
 
-GT_FUNCTION(0x0899B690u, mScrollArea_load_inner_pad_right, Word, (Game &game, Ptr<Object_0899B690> self, u32 stream)) {
+GT_FUNCTION(0x0899B690u, mScrollArea_load_inner_pad_right, Word, (Game &game, Ptr<mScrollArea> self, u32 stream)) {
     const u32 value = sext(extract_value(game, stream, methods_08CCD978), 16u);
     self->f122 = value;
     return value;
 }
 
-GT_FUNCTION(0x0899B744u, mScrollArea_load_inner_pad_left, Word, (Game &game, Ptr<Object_0899B744> self, u32 stream)) {
+GT_FUNCTION(0x0899B744u, mScrollArea_load_inner_pad_left, Word, (Game &game, Ptr<mScrollArea> self, u32 stream)) {
     const u32 value = sext(extract_value(game, stream, methods_08CCD978), 16u);
     self->f120 = value;
     return value;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x089DF7D4u, mImageShape_load_blend_func, Word, (Game &game, Ptr<Obj
     return value;
 }
 
-GT_FUNCTION(0x089E44A4u, mImageFace_load_blur_x, Void, (Game &game, Ptr<Object_089E44A4> self, u32 stream)) {
+GT_FUNCTION(0x089E44A4u, mImageFace_load_blur_x, Void, (Game &game, Ptr<mImageFace> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD9F0);
     self->f1E0 = value;
 }
@@ -145,12 +145,12 @@ GT_FUNCTION(0x089F0650u, mGraphFace_load_head_ratio, Void, (Game &game, Ptr<Obje
     self->f24C = value;
 }
 
-GT_FUNCTION(0x089F0704u, mGraphFace_load_head_length, Void, (Game &game, Ptr<Object_089F0704> self, u32 stream)) {
+GT_FUNCTION(0x089F0704u, mGraphFace_load_head_length, Void, (Game &game, Ptr<mGraphFace> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD9F0);
     self->f248 = value;
 }
 
-GT_FUNCTION(0x089F086Cu, mGraphFace_load_graph_type, Word, (Game &game, Ptr<Object_089F086C> self, u32 stream)) {
+GT_FUNCTION(0x089F086Cu, mGraphFace_load_graph_type, Word, (Game &game, Ptr<mGraphFace> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
     self->f22C = value;
     return value;

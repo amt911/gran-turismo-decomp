@@ -37,7 +37,7 @@ using namespace structured;
 // 0xFEE4-0xFEE7/0xFF52/0xFF54/0xFF97/0xFF99 stores self[0x1B0] = func_089E4EC8(self); returns 1 if either was stored, else 0.
 GT_FUNCTION(0x089E4F44u, mIconBox_handle_direction_key, Word, (Game &game, Ptr<mIconBox> self, u32 item, Ptr<Object_089E4F44_2> event)) {
     GT_FRAME(0x10u);
-    const u32 busy = mWidget_dispatch_top_bit_event(game, pointer_cast<Object_0896ED94>(self), item, event);
+    const u32 busy = mWidget_dispatch_top_bit_event(game, pointer_cast<mWidget>(self), item, event);
     if (busy != 0u) {
         return busy;
     }

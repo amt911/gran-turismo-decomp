@@ -783,7 +783,7 @@ GT_FUNCTION(0x08A7BCC8u, func_08A7BCC8, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Builds a temporary on the stack, assigns it to +0x18 and destroys it.
-GT_FUNCTION(0x08A7BCD0u, hModule_set_interned_member_name, Void, (Game &game, Ptr<Object_08A7BCD0> self, u32 key)) {
+GT_FUNCTION(0x08A7BCD0u, hModule_set_interned_member_name, Void, (Game &game, Ptr<hModule> self, u32 key)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A6A23C_1, local_0, 0u);
     set_interned_name(game, pointer_cast<Object_08A69654>(&local_0), key);

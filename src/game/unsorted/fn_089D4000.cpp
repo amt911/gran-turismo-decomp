@@ -388,7 +388,7 @@ GT_FUNCTION(0x089D5C34u, mKeyEvent_enlist_class, Word, (Game &game, u32 phase, u
 }
 
 // Hands two values of this object to the target at +0x1C.
-GT_FUNCTION(0x089D5C90u, mKeyEvent_pass_event_classes_to_target, Void, (Game &game, Ptr<Object_089D5C90> self)) {
+GT_FUNCTION(0x089D5C90u, mKeyEvent_pass_event_classes_to_target, Void, (Game &game, Ptr<mKeyEvent> self)) {
     Ptr<Object_089A930C> target = 0u;
     u32 value = 0u;
     {

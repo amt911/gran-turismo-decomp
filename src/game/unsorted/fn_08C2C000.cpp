@@ -151,15 +151,15 @@ GT_FUNCTION(0x08C2C8B8u, func_08C2C8B8, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08C2C8C0u, hByteData_get_size, Word, (Game &game, Ptr<Object_08C2C8C0> self)) {
+GT_FUNCTION(0x08C2C8C0u, hByteData_get_size, Word, (Game &game, Ptr<hByteData> self)) {
     return self->f1C;
 }
 
-GT_FUNCTION(0x08C2C8C8u, hByteData_get_align, Word, (Game &game, Ptr<Object_08C2C8C8> self)) {
+GT_FUNCTION(0x08C2C8C8u, hByteData_get_align, Word, (Game &game, Ptr<hByteData> self)) {
     return self->f20;
 }
 
-GT_FUNCTION(0x08C2C8D0u, hByteData_set_align, Void, (Game &game, Ptr<Object_08C2C8D0> self, u32 value)) {
+GT_FUNCTION(0x08C2C8D0u, hByteData_set_align, Void, (Game &game, Ptr<hByteData> self, u32 value)) {
     self->f20 = value;
 }
 

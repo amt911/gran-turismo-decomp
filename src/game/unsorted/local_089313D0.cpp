@@ -90,7 +90,7 @@ GT_FUNCTION(0x08970938u, mWidget_load_me_h_grid, Void, (Game &game, u32, Ptr<Obj
 
 // Reads a word from the stream (a1) through its virtual +8 and passes it to 0x08965DF8(object, 2, value); marks flag 0x20 of
 // object+0xE4, and the first time sets bits 4-7 of object+0xE0. Returns the flags word.
-GT_FUNCTION(0x08970B80u, mWidget_load_cond_focus, Word, (Game &game, Ptr<Object_08965DF8> object, Ptr<Object_08970B80_1> stream)) {
+GT_FUNCTION(0x08970B80u, mWidget_load_cond_focus, Word, (Game &game, Ptr<mWidget> object, Ptr<Object_08970B80_1> stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {31u, 0x2Cu}});

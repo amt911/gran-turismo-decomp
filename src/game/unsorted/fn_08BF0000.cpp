@@ -762,27 +762,27 @@ GT_FUNCTION(0x08BF3404u, func_08BF3404, Word, (Game &game, u32 self)) {
     return mScrollBox_property_map(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF3414u, mScrollArea_set_inner_pad_left, Void, (Game &game, Ptr<Object_08BF3414> self, u32 value)) {
+GT_FUNCTION(0x08BF3414u, mScrollArea_set_inner_pad_left, Void, (Game &game, Ptr<mScrollArea> self, u32 value)) {
     self->f120 = static_cast<u16>(value);
 }
 
-GT_FUNCTION(0x08BF3424u, mScrollArea_set_inner_pad_right, Void, (Game &game, Ptr<Object_08BF3424> self, u32 value)) {
+GT_FUNCTION(0x08BF3424u, mScrollArea_set_inner_pad_right, Void, (Game &game, Ptr<mScrollArea> self, u32 value)) {
     self->f122 = static_cast<u16>(value);
 }
 
-GT_FUNCTION(0x08BF3434u, mScrollArea_set_inner_pad_top, Void, (Game &game, Ptr<Object_08BF3434> self, u32 value)) {
+GT_FUNCTION(0x08BF3434u, mScrollArea_set_inner_pad_top, Void, (Game &game, Ptr<mScrollArea> self, u32 value)) {
     self->f124 = static_cast<u16>(value);
 }
 
-GT_FUNCTION(0x08BF3444u, mScrollArea_set_inner_pad_bottom, Void, (Game &game, Ptr<Object_08BF3444> self, u32 value)) {
+GT_FUNCTION(0x08BF3444u, mScrollArea_set_inner_pad_bottom, Void, (Game &game, Ptr<mScrollArea> self, u32 value)) {
     self->f126 = static_cast<u16>(value);
 }
 
-GT_FUNCTION(0x08BF3454u, mScrollArea_set_h_scacing, Void, (Game &game, Ptr<Object_08BF3454> self, u32 value)) {
+GT_FUNCTION(0x08BF3454u, mScrollArea_set_h_scacing, Void, (Game &game, Ptr<mScrollArea> self, u32 value)) {
     self->f128 = static_cast<u16>(value);
 }
 
-GT_FUNCTION(0x08BF3464u, mScrollArea_set_v_scacing, Void, (Game &game, Ptr<Object_08BF3464> self, u32 value)) {
+GT_FUNCTION(0x08BF3464u, mScrollArea_set_v_scacing, Void, (Game &game, Ptr<mScrollArea> self, u32 value)) {
     self->f12A = static_cast<u16>(value);
 }
 
@@ -897,11 +897,11 @@ GT_FUNCTION(0x08BF3A74u, Class_08CCE498_destroy_and_free, Void, (Game &game, Ptr
     }
 }
 
-GT_FUNCTION(0x08BF3AE8u, mScriptWatcher_get_count, Word, (Game &game, Ptr<Object_08BF3AE8> self)) {
+GT_FUNCTION(0x08BF3AE8u, mScriptWatcher_get_count, Word, (Game &game, Ptr<mScriptWatcher> self)) {
     return self->f40;
 }
 
-GT_FUNCTION(0x08BF3AF0u, mScriptWatcher_set_count, Void, (Game &game, Ptr<Object_08BF3AF0> self, u32 value)) {
+GT_FUNCTION(0x08BF3AF0u, mScriptWatcher_set_count, Void, (Game &game, Ptr<mScriptWatcher> self, u32 value)) {
     self->f40 = value;
 }
 

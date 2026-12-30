@@ -42,7 +42,7 @@ using namespace structured;
 
 // mImageFace_set_tex_func_name(this, p): bit 9 of +0x1B0 = get_value_or_default(&key, *p, 0) for key = set_entries_and_count_2(&key,
 // the name at 0x08C8D41C).
-GT_FUNCTION(0x089E008Cu, mImageFace_set_tex_func_name, Void, (Game &game, Ptr<Object_089E008C> self, Ptr<Object_089E008C_1> p)) {
+GT_FUNCTION(0x089E008Cu, mImageFace_set_tex_func_name, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_089E008C_1> p)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
     (void)set_entries_and_count_2(game, &local_0, data_08C8D41C);
@@ -94,13 +94,13 @@ GT_FUNCTION(0x089E0288u, mImageFace_set_owner_value_and_mark_dirty, Word, (Game 
 }
 
 // Base step, then forwards the three option bits of +0x1B0 when the name at +0x1A4 is not empty.
-GT_FUNCTION(0x089E0478u, mImageFace_cache_named_image, Word, (Game &game, Ptr<Object_089E0478> self)) {
+GT_FUNCTION(0x089E0478u, mImageFace_cache_named_image, Word, (Game &game, Ptr<mImageFace> self)) {
     const Ptr<u32> name = address_of(self->f1A4);
     u32 handle;
     u32 options;
     {
         GT_FRAME(0x10u);
-        mNode_set_low_flags_to_one(game, pointer_cast<Object_089BA59C>(self));
+        mNode_set_low_flags_to_one(game, pointer_cast<mNode>(self));
         const u32 length = word(game, self->f1A4 - 0xCu);
         if (length == 0u) return length;
         handle = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
@@ -334,7 +334,7 @@ GT_FUNCTION(0x089E17B8u, mImageFace_cache, Void, (Game &game, u32 out, u32 a1, u
 
 // mImageFace_reset_value_and_destroy_tree(this): after mWidget_reset_value_and_destroy_tree, clears +0x224 / +0x228 and resets the six textures
 // +0x20C..+0x220 to null values (func_089E4C14).
-GT_FUNCTION(0x089E1ABCu, mImageFace_reset_value_and_destroy_tree, Void, (Game &game, Ptr<Object_089E1ABC> self, u32 a1)) {
+GT_FUNCTION(0x089E1ABCu, mImageFace_reset_value_and_destroy_tree, Void, (Game &game, Ptr<mImageFace> self, u32 a1)) {
     constexpr u32 kNullValue = &g_08CF6ED8;
     GT_FRAME(0x40u);
     (void)mWidget_reset_value_and_destroy_tree(game, pointer_cast<Object_08969B48>(self), a1);

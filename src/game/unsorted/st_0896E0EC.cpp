@@ -125,7 +125,7 @@ using namespace st_0896E0EC;
 
 // Sends the event named at 0x08CA2B20 to the object (a0) with the values a1 and a2, when its two enable bits are set.
 // Returns the handler's result, or 1.
-GT_FUNCTION(0x0896F5ACu, mWidget_send_event_if_enabled, Word, (Game &game, Ptr<Object_0896F5AC> object, u32 first, u32 second)) {
+GT_FUNCTION(0x0896F5ACu, mWidget_send_event_if_enabled, Word, (Game &game, Ptr<mWidget> object, u32 first, u32 second)) {
     Frame frame(game, 0x50u);
     if ((object->f60 & 4u) == 0u || (object->fE0 & 0x04000000u) == 0u) {
         return 1u;

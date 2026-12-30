@@ -206,7 +206,7 @@ GT_FUNCTION(0x0896E9F4u, mWidget_copy_from, Void, (Game &game, Ptr<Object_08808D
 
 // When `self` has flag 4 at +0x60 and bit 27 at +0xE0, builds an object from a fixed name, hands it `item` and `value` through slot 0xCC
 // and returns what slot 0x3C of the child it gives back answers. Returns 1 otherwise; bit 27 is cleared when no object could be built.
-GT_FUNCTION(0x0896F7C4u, mWidget_call_named_method_with_two_values, Word, (Game &game, Ptr<Object_0896F7C4> self, u32 item, u32 value)) {
+GT_FUNCTION(0x0896F7C4u, mWidget_call_named_method_with_two_values, Word, (Game &game, Ptr<mWidget> self, u32 item, u32 value)) {
     GT_FRAME(0x50u);
     if ((self->f60 & 4u) == 0u || (self->fE0 & 0x08000000u) == 0u) return 1u;
     GT_LOCAL(u32, item_slot, 8u);

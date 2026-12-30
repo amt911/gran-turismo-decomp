@@ -263,7 +263,7 @@ GT_FUNCTION(0x089D27A8u, mListBox_update_visible_rows, Void, (Game &game, Ptr<Ob
     {
         GT_FRAME(0x20u);
         (void)mComposite_update_children_inherit_flags(game, pointer_cast<Object_08A00AB0>(self), x);
-        if (mWidget_get_visible(game, pointer_cast<Object_08968C38>(self)) == 0u) return;
+        if (mWidget_get_visible(game, pointer_cast<mWidget>(self)) == 0u) return;
         (void)gt_libc_page_heap_heap_lock(game, kLock);
         if (static_cast<s32>(normalize_entry_index(game, self, self->fF0.fA8)) >= 0) {
             (void)update_list_scroll(game, self, x);
@@ -274,7 +274,7 @@ GT_FUNCTION(0x089D27A8u, mListBox_update_visible_rows, Void, (Game &game, Ptr<Ob
                     const Ptr<Object_08808D54> header = self->fF0.f64;
                     if (header == 0u || item != header) (void)update_child_and_inherit_flags(game, pointer_cast<Object_08A009CC>(self), x, item);
                 }
-                if (mWidget_get_focus(game, pointer_cast<Object_08969330>(self)) == 0u || index != self->fF0.fA8) continue;
+                if (mWidget_get_focus(game, pointer_cast<mWidget>(self)) == 0u || index != self->fF0.fA8) continue;
                 if (self->fF0.fCC.f4 != 0u && (self->fE0 & 0x1000000u) == 0u) {
                     if (const Ptr<Object_08808D54> target = self->fF0.f98; target != 0u) item = target;
                     if (item != 0u && mWidget_get_can_focus(game, item) != 0u) (void)func_089AFF3C(game, x, item);

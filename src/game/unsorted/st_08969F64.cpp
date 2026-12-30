@@ -259,7 +259,7 @@ GT_FUNCTION(0x0896E614u, mWidget_pack_pad, Word, (Game &game, u32 out, Ptr<Objec
 
 // When bit 2 of self+0x60 is set, calls the method found under the name at 0x08CA2B3C with the arguments (a1, a2, self) and
 // returns the number it gives (virtual +0x3C of the result), else 0.
-GT_FUNCTION(0x0896FC0Cu, mWidget_call_named_method_with_self, Word, (Game &game, Ptr<Object_0896FC0C> self, u32 first, u32 second)) {
+GT_FUNCTION(0x0896FC0Cu, mWidget_call_named_method_with_self, Word, (Game &game, Ptr<mWidget> self, u32 first, u32 second)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_8, 8u);

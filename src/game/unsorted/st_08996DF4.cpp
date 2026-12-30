@@ -144,7 +144,7 @@ GT_FUNCTION(0x08996F6Cu, mScrollClip_on_follow_path_end, Word, (Game &game, u32 
 // When 0x08969330 says so, the node is first replaced by the first one of the list that 0x08968C84 accepts.
 GT_FUNCTION(0x08997C1Cu, compute_focused_scroll_position, Word, (Game &game, Ptr<Object_089699D8> self, Ptr<float> first, Ptr<float> second)) {
     GT_FRAME(0x20u);
-    if (mWidget_get_focus(game, pointer_cast<Object_08969330>(self)) == 0u) {
+    if (mWidget_get_focus(game, pointer_cast<mWidget>(self)) == 0u) {
         const Ptr<Object_08808D54> head = self->f150.f4;
         if (head == 0u || head->f4 == 0u) {
             return 0u;

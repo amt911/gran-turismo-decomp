@@ -215,7 +215,7 @@ GT_FUNCTION(0x08969770u, MWidget_removeActor, Word, (Game &game, u32, Ptr<Object
 
 // Has `reader` (virtual +8) fill a string through a stack record, applies it to `object` with 0x08965DF8 and sets flag
 // 0x20 at +0xE4; the first time it also sets the nibble at bits 4-7 of +0xE0. Returns the new flags.
-GT_FUNCTION(0x08970A94u, mWidget_load_cond_active, Word, (Game &game, Ptr<Object_08965DF8> object, Ptr<Object_08970A94_1> reader)) {
+GT_FUNCTION(0x08970A94u, mWidget_load_cond_active, Word, (Game &game, Ptr<mWidget> object, Ptr<Object_08970A94_1> reader)) {
     GT_FRAME(0x30u);
     const u32 empty_text = &g_08D74FDC;
     if ((object->fE4 & 0x20u) == 0u) {

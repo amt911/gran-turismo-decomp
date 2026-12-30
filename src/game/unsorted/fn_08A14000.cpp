@@ -491,7 +491,7 @@ GT_FUNCTION(0x08A15F08u, collect_focus_entries, Word, (Game &game, Ptr<Object_08
     } else if (call_virtual(game, node, 0x19Cu, {node}).v0 == 0u) {
         return 0u;
     }
-    if (mWidget_get_visible(game, pointer_cast<Object_08968C38>(node)) == 0u) return 0u;
+    if (mWidget_get_visible(game, pointer_cast<mWidget>(node)) == 0u) return 0u;
     if (static_cast<s32>(node->fE8.f8) <= 0) return 0u;
     if (bits(state->f0.x) == 0u) {
         if (node == state->f38) {
@@ -642,7 +642,7 @@ GT_FUNCTION(0x08A16DC0u, add_margins_to_size, Void, (Game &game, Ptr<Object_08A1
     if (height < 0.0f) size->f4 = 0.0f;
 }
 
-GT_FUNCTION(0x08A16E88u, func_08A16E88, Void, (Game &game, u32, Ptr<Object_089A26AC> self, float x, float y)) {
+GT_FUNCTION(0x08A16E88u, func_08A16E88, Void, (Game &game, u32, Ptr<mSBox> self, float x, float y)) {
     set_second_float_pair(game, pointer_cast<Object_08965BE0>(self), x, y);
 }
 

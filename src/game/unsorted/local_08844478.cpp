@@ -276,7 +276,7 @@ GT_FUNCTION(0x08857BECu, mCarParameter_construct_2, Void, (Game &game, Ptr<Objec
     }
 }
 
-GT_FUNCTION(0x08970E44u, mWidget_load_cursor_align, Word, (Game &game, Ptr<Object_08965ED4> self, Ptr<Object_08970E44_1> input_stream)) {
+GT_FUNCTION(0x08970E44u, mWidget_load_cursor_align, Word, (Game &game, Ptr<mWidget> self, Ptr<Object_08970E44_1> input_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -381,7 +381,7 @@ GT_FUNCTION(0x08972650u, mWidget_load_insensitive, Word, (Game &game, Ptr<Object
     return set_flag_bit_three(game, self, value);
 }
 
-GT_FUNCTION(0x089A0558u, mScaleBar_load_adjust_popup_size, Word, (Game &game, Ptr<Object_0899D050> self, Ptr<Object_089A0558_1> input_stream)) {
+GT_FUNCTION(0x089A0558u, mScaleBar_load_adjust_popup_size, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_089A0558_1> input_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {

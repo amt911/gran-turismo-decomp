@@ -128,7 +128,7 @@ GT_FUNCTION(0x089E2788u, load_image_from_source, Void, (Game &game, u32, u32 des
 
 // Formats into the frame through the virtual +8 of the object (a1) with the descriptor at frame +0xC, 0x089ECF44 builds
 // a string from the result into frame +4, 0x08B855E0 stores it at self + 0x1AC and the three temporaries are released.
-GT_FUNCTION(0x089E3AC0u, mImageFace_load_MImageFace_shadow_path, Void, (Game &game, Ptr<Object_089E3AC0> self, Ptr<Object_089E3AC0_1> object)) {
+GT_FUNCTION(0x089E3AC0u, mImageFace_load_MImageFace_shadow_path, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_089E3AC0_1> object)) {
     const Ptr<u32> target = address_of(self->f1AC);
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first, 4u);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x089E3AC0u, mImageFace_load_MImageFace_shadow_path, Void, (Game &ga
 }
 
 // The same as 0x089E3AC0 with the object's +0x1A8 as the target of the formatted text.
-GT_FUNCTION(0x089E3C0Cu, mImageFace_load_MImageFace_emission_path, Void, (Game &game, Ptr<Object_089E3C0C> self, Ptr<Object_089E3C0C_1> object)) {
+GT_FUNCTION(0x089E3C0Cu, mImageFace_load_MImageFace_emission_path, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_089E3C0C_1> object)) {
     const Ptr<u32> target = address_of(self->f1A8);
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first, 4u);

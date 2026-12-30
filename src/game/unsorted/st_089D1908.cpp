@@ -68,7 +68,7 @@ using namespace st_089D1908;
 GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08809BB0_1> target)) {
     GT_FRAME(0xA0u);
 
-    const u32 mark_cursor = mWidget_get_focus(game, pointer_cast<Object_08969330>(self));
+    const u32 mark_cursor = mWidget_get_focus(game, pointer_cast<mWidget>(self));
     const u32 pending = self->fF0.fB4;
     if (signed_of(pending) >= 0) {
         set_current_item_index(game, self, pending);

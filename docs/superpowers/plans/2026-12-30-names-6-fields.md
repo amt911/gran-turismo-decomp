@@ -35,16 +35,19 @@ function must receive the struct of its class, so the structs of one class are j
 ## Task 1: the class of the registered functions
 
 **Files:** `tools/classes.py`, `tools/tests/test_classes.py`. `classes_of_functions` also takes what `config/names.tsv` says that the game registers for a class. The tables win.
-- [ ] Test: a registered function that no table has is of its class; one that a table gives to another class stays with the table; a class that is not in `config/classes.tsv` gives nothing.
-- [ ] `tools.progress` counts them.
+- [x] Test: a registered function that no table has is of its class; one that a table gives to another class stays with the table; a class that is not in `config/classes.tsv` gives nothing.
+- [x] `tools.progress` counts them.
 
 ## Task 2: the other structs of a class
 
 **Interfaces:** `joins(classes, whose, types) -> tuple[list[str], list[str]]`: `join` lines for `types_by_hand.tsv`, and the contradictions. `renamed` accepts that several structs become one that has the fields of all.
-- [ ] Tests: two that agree join; one with another kind in a place, one that overlaps, one that is too long do not; a struct that a child receives joins the one of the child.
-- [ ] Over the game; `tools.types --check`; `tools.same_code` over every changed source.
+- [x] Tests: two that agree join; one with another kind in a place, one that overlaps, one that is too long do not; a struct that a child receives joins the one of the child.
+- [x] 233 joins (5,038 functions, all the same). Over the game; `tools.types --check`; `tools.same_code` over every changed source.
 
 ## Task 3: objects received as a number
+
+**Measured again after task 2:** nearly all of the 477 are bridges for the scripts: `(out, source, mode, arguments)`. They do not receive the object, so there is nothing to convert. What is left are about
+twenty that give the address of a field (`return self + 204u`), and task 4 reads those as they are.
 
 The 477 functions with `u32 self`: the parameter gets the type, and `word(game, self + 0x80u)` becomes `self->f80`, as in the typed-memory stage.
 - [ ] By script where the access is one of the known ones; the rest listed.

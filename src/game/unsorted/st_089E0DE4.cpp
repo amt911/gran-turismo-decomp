@@ -167,12 +167,12 @@ GT_FUNCTION(0x089E35ACu, mImageFace_shadow_path, Word, (Game &game, u32 object, 
 }
 
 // (self, source): reads a float from `source` into self+0x1E4.
-GT_FUNCTION(0x089E4558u, mImageFace_load_tex_blur_y, Void, (Game &game, Ptr<Object_089E4558> self, u32 source)) {
+GT_FUNCTION(0x089E4558u, mImageFace_load_tex_blur_y, Void, (Game &game, Ptr<mImageFace> self, u32 source)) {
     read_float_into_1E4_075(game, self, source);
 }
 
 // (self, source): reads a float from `source` into self+0x1E4 (same code as 0x089E4558).
-GT_FUNCTION(0x089E4854u, mImageFace_load_blur_y, Void, (Game &game, Ptr<Object_089E4558> self, u32 source)) {
+GT_FUNCTION(0x089E4854u, mImageFace_load_blur_y, Void, (Game &game, Ptr<mImageFace> self, u32 source)) {
     read_float_into_1E4_075(game, self, source);
 }
 

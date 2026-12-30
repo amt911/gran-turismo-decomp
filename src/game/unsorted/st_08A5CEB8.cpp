@@ -152,7 +152,7 @@ GT_FUNCTION(0x08A60E5Cu, hThreadGroup_reset, Void, (Game &game, Ptr<hThreadGroup
     const Ptr<Object_08C1F510> list = self + 0x18u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A77FF8(game, pointer_cast<Object_08A77FF8>(self));
+    func_08A77FF8(game, pointer_cast<hObject>(self));
     func_08A61BC0(game, &local_0, &g_08CF6ED8);
     if (holder != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), local_0);
     gt_core_holder_destroy(game, &local_0);

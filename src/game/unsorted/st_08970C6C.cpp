@@ -96,17 +96,17 @@ static u32 load_flag_341(Game &game, u32 object, u32 reader, unsigned position) 
 }
 
 // Reads a string from the reader (second argument) and passes it to 0x08965DF8 of the object (first) as kind 8.
-GT_FUNCTION(0x08970C6Cu, mWidget_load_cond_insensitive, Word, (Game &game, Ptr<Object_08965DF8> object, u32 reader)) {
+GT_FUNCTION(0x08970C6Cu, mWidget_load_cond_insensitive, Word, (Game &game, Ptr<mWidget> object, u32 reader)) {
     return load_text_341(game, object, reader, 8u);
 }
 
 // Reads a string from the reader (second argument) and passes it to 0x08965DF8 of the object (first) as kind 4.
-GT_FUNCTION(0x08970D58u, mWidget_load_cond_prelight, Word, (Game &game, Ptr<Object_08965DF8> object, u32 reader)) {
+GT_FUNCTION(0x08970D58u, mWidget_load_cond_prelight, Word, (Game &game, Ptr<mWidget> object, u32 reader)) {
     return load_text_341(game, object, reader, 4u);
 }
 
 // Reads a boolean from the reader (second argument) into bit 18 of the object's word at +0xE0.
-GT_FUNCTION(0x089729F4u, mWidget_load_can_default, Word, (Game &game, Ptr<Object_089729F4> object, u32 reader)) {
+GT_FUNCTION(0x089729F4u, mWidget_load_can_default, Word, (Game &game, Ptr<mWidget> object, u32 reader)) {
     return load_flag_341(game, object, reader, 18u);
 }
 
@@ -145,7 +145,7 @@ GT_FUNCTION(0x089735A0u, mWidget_load_navigate_box, Word, (Game &game, Ptr<Objec
 }
 
 // Reads a boolean from the reader (second argument) into bit 19 of the object's word at +0xE0.
-GT_FUNCTION(0x089739ECu, mWidget_load_need_update, Word, (Game &game, Ptr<Object_089729F4> object, u32 reader)) {
+GT_FUNCTION(0x089739ECu, mWidget_load_need_update, Word, (Game &game, Ptr<mWidget> object, u32 reader)) {
     return load_flag_341(game, object, reader, 19u);
 }
 

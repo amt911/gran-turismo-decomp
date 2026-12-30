@@ -691,27 +691,27 @@ GT_FUNCTION(0x08BEDD00u, func_08BEDD00, Word, (Game &game, Ptr<Object_08BEDD00> 
     return 4294967295u;
 }
 
-GT_FUNCTION(0x08BEDD0Cu, mUpdateContext_get_zoom_for_SD, Word, (Game &game, Ptr<Object_08BEDD0C> self)) {
+GT_FUNCTION(0x08BEDD0Cu, mUpdateContext_get_zoom_for_SD, Word, (Game &game, Ptr<mUpdateContext> self)) {
     return self->f202;
 }
 
-GT_FUNCTION(0x08BEDD14u, mUpdateContext_set_zoom_for_SD, Void, (Game &game, Ptr<Object_08BEDD14> self, u32 value)) {
+GT_FUNCTION(0x08BEDD14u, mUpdateContext_set_zoom_for_SD, Void, (Game &game, Ptr<mUpdateContext> self, u32 value)) {
     self->f202 = value;
 }
 
-GT_FUNCTION(0x08BEDD1Cu, mUpdateContext_get_is_SD, Word, (Game &game, Ptr<Object_08BEDD1C> self)) {
+GT_FUNCTION(0x08BEDD1Cu, mUpdateContext_get_is_SD, Word, (Game &game, Ptr<mUpdateContext> self)) {
     return self->f203;
 }
 
-GT_FUNCTION(0x08BEDD24u, mUpdateContext_set_is_SD, Void, (Game &game, Ptr<Object_08BEDD24> self, u32 value)) {
+GT_FUNCTION(0x08BEDD24u, mUpdateContext_set_is_SD, Void, (Game &game, Ptr<mUpdateContext> self, u32 value)) {
     self->f203 = value;
 }
 
-GT_FUNCTION(0x08BEDD2Cu, mUpdateContext_get_is_4x3, Word, (Game &game, Ptr<Object_08BEDD2C> self)) {
+GT_FUNCTION(0x08BEDD2Cu, mUpdateContext_get_is_4x3, Word, (Game &game, Ptr<mUpdateContext> self)) {
     return self->f204;
 }
 
-GT_FUNCTION(0x08BEDD34u, mUpdateContext_set_is_4x3, Void, (Game &game, Ptr<Object_08BEDD34> self, u32 value)) {
+GT_FUNCTION(0x08BEDD34u, mUpdateContext_set_is_4x3, Void, (Game &game, Ptr<mUpdateContext> self, u32 value)) {
     self->f204 = value;
 }
 

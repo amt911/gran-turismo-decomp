@@ -55,7 +55,7 @@ using namespace structured;
 using namespace st_089B139C;
 
 // Teardown of `self`: tells the object at +0xBC (virtual +0x164), then empties and frees the vectors at +0x18, +0x24 and +0x30.
-GT_FUNCTION(0x089B139Cu, mRenderContext_clear_and_free_lists, Void, (Game &game, Ptr<Object_089B139C> self)) {
+GT_FUNCTION(0x089B139Cu, mRenderContext_clear_and_free_lists, Void, (Game &game, Ptr<mRenderContext> self)) {
     GT_FRAME(0x40u);
     const u32 object = self->fBC;
     if (object != 0u) call_virtual(game, object, 0x164u, {object, self});

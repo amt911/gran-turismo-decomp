@@ -195,7 +195,7 @@ GT_FUNCTION(0x0899D044u, func_0899D044, Word, (Game &game, Ptr<mScaleBar> self))
     return (self->f13C >> 1) & 1u;
 }
 
-GT_FUNCTION(0x0899D050u, func_0899D050, Word, (Game &game, Ptr<Object_0899D050> self, u32 flag)) {
+GT_FUNCTION(0x0899D050u, func_0899D050, Word, (Game &game, Ptr<mScaleBar> self, u32 flag)) {
     const u32 bit = flag & 1u;
     const u32 value = (self->f13C & ~(1u << 1)) | (bit << 1);
     self->f13C = value;
@@ -280,7 +280,7 @@ GT_FUNCTION(0x0899D16Cu, func_0899D16C, Void, (Game &game, Ptr<Object_0899D16C> 
 // symbols of 0x08CA4864, 0x08CA4870, 0x08CA4880 and 0x08CA4890.
 GT_FUNCTION(0x0899D2B4u, mScaleBar_bind_named_members, Void, (Game &game, Ptr<mScaleBar> self)) {
     GT_FRAME(0x20u);
-    (void)mNode_set_low_flags_to_one(game, pointer_cast<Object_089BA59C>(self));
+    (void)mNode_set_low_flags_to_one(game, pointer_cast<mNode>(self));
     const u32 names[4] = {text_08CA4864, text_08CA4870, text_08CA4880, text_08CA4890};
     for (u32 i = 0; i < 4u; ++i) {
         const u32 symbol = frame.at(12u - 4u * i);
@@ -321,7 +321,7 @@ GT_FUNCTION(0x0899D3D8u, is_left_or_up_key, Word, (Game &game, Ptr<mScaleBar> se
     return result;
 }
 
-GT_FUNCTION(0x0899D5C0u, mScaleBar_set_horizontal, Word, (Game &game, Ptr<Object_0899D5C0> self, u32 flag)) {
+GT_FUNCTION(0x0899D5C0u, mScaleBar_set_horizontal, Word, (Game &game, Ptr<mScaleBar> self, u32 flag)) {
     const u32 bit = flag & 1u;
     const u32 value = (self->f13C & ~(1u << 0)) | (bit << 0);
     self->f13C = value;

@@ -80,7 +80,7 @@ GT_FUNCTION(0x089E5BF4u, mIconBox_draw_visible_cells, Word, (Game &game, Ptr<mIc
     {
         GT_FRAME(0x20u);
         mComposite_apply_to_each_child(game, pointer_cast<Object_08A01C30>(self), target);
-        if ((result = mWidget_get_visible(game, pointer_cast<Object_08968C38>(self))) == 0u) return result;
+        if ((result = mWidget_get_visible(game, pointer_cast<mWidget>(self))) == 0u) return result;
         const s32 current = s32_at(game, self + 0x19Cu);
         if (current < 0) {
             return static_cast<u32>(current);

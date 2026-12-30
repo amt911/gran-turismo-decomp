@@ -832,14 +832,14 @@ GT_FUNCTION(0x089BA54Cu, mNode_call_member, Word, (Game &game, Ptr<mNode> self, 
 }
 
 // Sets flag bit 8 and clears bit 9 at +0x60.
-GT_FUNCTION(0x089BA588u, func_089BA588, Word, (Game &game, Ptr<Object_089BA588> self)) {
+GT_FUNCTION(0x089BA588u, func_089BA588, Word, (Game &game, Ptr<mNode> self)) {
     const u32 flags = (self->f60 | 0x100u) & ~0x200u;
     self->f60 = flags;
     return flags;
 }
 
 // mNode_set_low_flags_to_one(this): when func_08A76E88(this) is 0, sets the low two bits of +0x60 to 1.
-GT_FUNCTION(0x089BA59Cu, mNode_set_low_flags_to_one, Word, (Game &game, Ptr<Object_089BA59C> self)) {
+GT_FUNCTION(0x089BA59Cu, mNode_set_low_flags_to_one, Word, (Game &game, Ptr<mNode> self)) {
     u32 result;
     {
         GT_FRAME(0x10u);

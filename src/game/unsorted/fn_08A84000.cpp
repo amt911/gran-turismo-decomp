@@ -211,7 +211,7 @@ GT_FUNCTION(0x08A849CCu, hLocalVariable_clear_held_values, Void, (Game &game, Pt
         if (self + offset != frame.at(local)) gt_core_holder_reset(game, self + offset, word(game, frame.at(local)));
         gt_core_holder_destroy(game, frame.at(local));
     }
-    func_08A77FF8(game, pointer_cast<Object_08A77FF8>(self));
+    func_08A77FF8(game, pointer_cast<hObject>(self));
 }
 
 GT_FUNCTION(0x08A84A58u, hLocalVariable_destroy_2, Word, (Game &game, Ptr<hLocalVariable> self)) {
@@ -293,7 +293,7 @@ GT_FUNCTION(0x08A84D10u, hIterator_construct, Void, (Game &game, Ptr<hIterator> 
 GT_FUNCTION(0x08A84D50u, hIterator_delete_held_object, Void, (Game &game, Ptr<hIterator> self)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08A77FF8(game, pointer_cast<Object_08A77FF8>(self));
+        (void)func_08A77FF8(game, pointer_cast<hObject>(self));
         const Ptr<Object_08A84CD0_1> object = self->f14;
         low_word_before(game, object);
         if (object != 0u) (void)call_address(game, object->f0->f4, {object});

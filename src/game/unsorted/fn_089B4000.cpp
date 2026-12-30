@@ -145,7 +145,7 @@ GT_FUNCTION(0x089B44E4u, load_localized_sibling_file, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x089B45ECu, mProject_init_and_load_localized_file, Void, (Game &game, Ptr<Object_089B3448> self)) {
     {
         GT_FRAME(0x10u);
-        mNode_set_low_flags_to_one(game, pointer_cast<Object_089BA59C>(self));
+        mNode_set_low_flags_to_one(game, pointer_cast<mNode>(self));
     }
     load_localized_sibling_file(game, self);
 }

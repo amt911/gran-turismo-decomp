@@ -202,7 +202,7 @@ GT_FUNCTION(0x0899FED4u, mScaleBar_key_pressed, Word, (Game &game, Ptr<mScaleBar
             func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
         }
     }
-    const u32 handled = mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), context, event);
+    const u32 handled = mWidget_key_pressed(game, pointer_cast<mWidget>(self), context, event);
     if (handled != 0u) {
         return handled;
     }
@@ -263,7 +263,7 @@ GT_FUNCTION(0x089A02ACu, mScaleBar_load_min, Void, (Game &game, Ptr<Object_089A0
 }
 
 // Reads a byte from the stream in a1 and gives it to 0x0899D5C0 for the object in a0.
-GT_FUNCTION(0x089A04A0u, mScaleBar_load_horizontal, Word, (Game &game, Ptr<Object_0899D5C0> self, Ptr<Object_089A04A0_1> stream)) {
+GT_FUNCTION(0x089A04A0u, mScaleBar_load_horizontal, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_089A04A0_1> stream)) {
     GT_FRAME(0x30u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(4u), methods_08CCD9C0, frame.at(1u));

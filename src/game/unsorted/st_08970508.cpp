@@ -120,12 +120,12 @@ static u32 add_record_055(Game &game, u32 self, s32 index, u32 source_offset) {
 }
 
 // Shows the value (a1) as text on the object (a0) when its flag 4 is set, using the format at 0x08CA2B74.
-GT_FUNCTION(0x08970508u, mWidget_show_value_with_first_format, Word, (Game &game, Ptr<Object_08970508> object, u32 value)) {
+GT_FUNCTION(0x08970508u, mWidget_show_value_with_first_format, Word, (Game &game, Ptr<mWidget> object, u32 value)) {
     return show_value_text_055(game, object, value, text_08CA2B74);
 }
 
 // Shows the value (a1) as text on the object (a0) when its flag 4 is set, using the format at 0x08CA2B84.
-GT_FUNCTION(0x08970630u, mWidget_show_value_with_second_format, Word, (Game &game, Ptr<Object_08970508> object, u32 value)) {
+GT_FUNCTION(0x08970630u, mWidget_show_value_with_second_format, Word, (Game &game, Ptr<mWidget> object, u32 value)) {
     return show_value_text_055(game, object, value, text_08CA2B84);
 }
 

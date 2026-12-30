@@ -2031,26 +2031,26 @@ GT_FUNCTION(0x08B87E94u, func_08B87E94, Word, (Game &)) {
 }
 
 // attach_child_before on the member at +0x84
-GT_FUNCTION(0x08B87E9Cu, func_08B87E9C, Word, (Game &game, Ptr<Object_08B87E9C> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object, Ptr<Object_08808D54> extra)) {
+GT_FUNCTION(0x08B87E9Cu, func_08B87E9C, Word, (Game &game, Ptr<mWidget> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object, Ptr<Object_08808D54> extra)) {
     return attach_child_before(game, address_of(self->f84), flag, object, extra);
 }
 
 // func_089B8BB4 on the member at +0x84
-GT_FUNCTION(0x08B87EA4u, func_08B87EA4, Word, (Game &game, Ptr<Object_08B87EA4> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08B87EA4u, func_08B87EA4, Word, (Game &game, Ptr<mWidget> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object)) {
     return func_089B8BB4(game, address_of(self->f84), flag, object);
 }
 
 // func_089B8EDC on the member at +0x84
-GT_FUNCTION(0x08B87EACu, func_08B87EAC, Word, (Game &game, Ptr<Object_08B87EAC> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08B87EACu, func_08B87EAC, Word, (Game &game, Ptr<mWidget> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object)) {
     return func_089B8EDC(game, address_of(self->f84), flag, object);
 }
 
 // replace_child on the member at +0x84
-GT_FUNCTION(0x08B87EB4u, func_08B87EB4, Word, (Game &game, Ptr<Object_08B87EB4> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object, Ptr<Object_08808D54> other)) {
+GT_FUNCTION(0x08B87EB4u, func_08B87EB4, Word, (Game &game, Ptr<mWidget> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object, Ptr<Object_08808D54> other)) {
     return replace_child(game, address_of(self->f84), flag, object, other);
 }
 
-GT_FUNCTION(0x08B87EBCu, func_08B87EBC, Void, (Game &game, Ptr<Object_08B87EBC> self, Ptr<Object_08809BB0_1> a1)) {
+GT_FUNCTION(0x08B87EBCu, func_08B87EBC, Void, (Game &game, Ptr<mWidget> self, Ptr<Object_08809BB0_1> a1)) {
     process_list_nodes(game, address_of(self->f84), a1);
 }
 

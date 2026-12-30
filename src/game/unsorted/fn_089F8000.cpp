@@ -583,7 +583,7 @@ GT_FUNCTION(0x089FB954u, mFBox_construct, Void, (Game &game, Ptr<mBox> self)) {
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only
 // review, branch targets and delay slots included): `if (child != 0u) {`; `if (call_set(rt, ctx, 0x08A00448u, {self, child}) != 0u) {`;
 // `if (kind == 1u || kind == 2u) {`; `if (f20 < h) f20 = h;`; `else if (kind == 0u || kind == 3u) {`; `if (0.0f < f21 || 0.0f < f20) {`.
-GT_FUNCTION(0x089FB990u, mFBox_update_size_from_children, Void, (Game &game, Ptr<Object_089FB990> self, Ptr<Object_08809BB0_1> arg)) {
+GT_FUNCTION(0x089FB990u, mFBox_update_size_from_children, Void, (Game &game, Ptr<mFBox> self, Ptr<Object_08809BB0_1> arg)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

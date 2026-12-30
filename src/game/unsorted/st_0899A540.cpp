@@ -132,7 +132,7 @@ GT_FUNCTION(0x0899A540u, mScrollBox_register_members, Word, (Game &game, Ptr<Obj
 }
 
 // Has the virtual +8 of `item` fill a descriptor on the stack and stores the halfword it receives at self+0x126.
-GT_FUNCTION(0x0899B7F8u, mScrollArea_load_inner_pad_bottom, Word, (Game &game, Ptr<Object_0899B7F8> self, Ptr<Object_0899B7F8_1> item)) {
+GT_FUNCTION(0x0899B7F8u, mScrollArea_load_inner_pad_bottom, Word, (Game &game, Ptr<mScrollArea> self, Ptr<Object_0899B7F8_1> item)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0899B7F8_table> table = item->f0;
     put(game, frame.at(0xCu), &g_08D74FDC);
@@ -271,7 +271,7 @@ GT_FUNCTION(0x0899E6A8u, mScaleBar_adjust_popup_size, Word, (Game &game, u32 out
     }
     if (mode != 1u) return 1u;
     mScaleBar_holder_from(game, address_of(local_4), source);
-    const Ptr<Object_0899D050> holder = local_4;
+    const Ptr<mScaleBar> holder = local_4;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = objects->f0;
     if (object == 0u) gt_core_null_object_check(game);

@@ -43,14 +43,14 @@ GT_FUNCTION(0x0896855Cu, mWidget_set_center_y, Word, (Game &game, Ptr<Object_089
     return flags;
 }
 
-GT_FUNCTION(0x08968574u, mWidget_set_skew_x, Word, (Game &game, Ptr<Object_08968574> self, float value)) {
+GT_FUNCTION(0x08968574u, mWidget_set_skew_x, Word, (Game &game, Ptr<mWidget> self, float value)) {
     const u32 flags = self->fE0 | 0x100000u;
     self->fAC = std::bit_cast<u32>(value);
     self->fE0 = flags;
     return flags;
 }
 
-GT_FUNCTION(0x0896858Cu, mWidget_set_skew_y, Word, (Game &game, Ptr<Object_0896858C> self, float value)) {
+GT_FUNCTION(0x0896858Cu, mWidget_set_skew_y, Word, (Game &game, Ptr<mWidget> self, float value)) {
     const u32 flags = self->fE0 | 0x100000u;
     self->fB0 = std::bit_cast<u32>(value);
     self->fE0 = flags;
@@ -72,25 +72,25 @@ GT_FUNCTION(0x089685BCu, mWidget_set_scale_y, Word, (Game &game, Ptr<Object_0880
     return flags;
 }
 
-GT_FUNCTION(0x089685D4u, mWidget_set_translate_x, Word, (Game &game, Ptr<Object_089685D4> self, float value)) {
+GT_FUNCTION(0x089685D4u, mWidget_set_translate_x, Word, (Game &game, Ptr<mWidget> self, float value)) {
     const u32 flags = self->fE0 | 0x100000u;
     self->fBC = std::bit_cast<u32>(value);
     self->fE0 = flags;
     return flags;
 }
 
-GT_FUNCTION(0x089685ECu, mWidget_set_translate_y, Word, (Game &game, Ptr<Object_089685EC> self, float value)) {
+GT_FUNCTION(0x089685ECu, mWidget_set_translate_y, Word, (Game &game, Ptr<mWidget> self, float value)) {
     const u32 flags = self->fE0 | 0x100000u;
     self->fC0 = std::bit_cast<u32>(value);
     self->fE0 = flags;
     return flags;
 }
 
-GT_FUNCTION(0x08968604u, mWidget_get_center_x, Float, (Game &game, Ptr<Object_08968604> self)) {
+GT_FUNCTION(0x08968604u, mWidget_get_center_x, Float, (Game &game, Ptr<mWidget> self)) {
     return self->fA4;
 }
 
-GT_FUNCTION(0x0896860Cu, mWidget_get_center_y, Float, (Game &game, Ptr<Object_0896860C> self)) {
+GT_FUNCTION(0x0896860Cu, mWidget_get_center_y, Float, (Game &game, Ptr<mWidget> self)) {
     return self->fA8;
 }
 
@@ -102,7 +102,7 @@ GT_FUNCTION(0x0896861Cu, mWidget_get_skew_y, Float, (Game &game, Ptr<Object_0896
     return self->fB0;
 }
 
-GT_FUNCTION(0x08968624u, mWidget_get_scale_x, Float, (Game &game, Ptr<Object_08968624> self)) {
+GT_FUNCTION(0x08968624u, mWidget_get_scale_x, Float, (Game &game, Ptr<mWidget> self)) {
     return self->fB4;
 }
 
@@ -111,7 +111,7 @@ GT_FUNCTION(0x0896862Cu, mWidget_get_scale_y, Float, (Game &game, Ptr<Object_088
 }
 
 // mWidget_set_scale with other constants:
-GT_FUNCTION(0x08968634u, mWidget_set_translate, Void, (Game &game, Ptr<Object_08968634> self, Ptr<Object_08968634_1> v)) {
+GT_FUNCTION(0x08968634u, mWidget_set_translate, Void, (Game &game, Ptr<mWidget> self, Ptr<Object_08968634_1> v)) {
     self->fBC = v->f0;
     const u32 flags = self->fE0 | 0x100000u;
     self->fE0 = flags;
@@ -277,7 +277,7 @@ GT_FUNCTION(0x08968B9Cu, visit_tree_attachments_first, Void, (Game &game, Ptr<Ob
 // mWidget_get_visible(this) -> a test of the nibbles of the flags at +0xE0: 0 unless bit 14 is set; then,
 // with the 0xF00 nibble clear, 1 unless the 0xF0 nibble shares no bit with the low one; otherwise
 // whether the 0xF00 nibble shares no bit with (the 0xF0 nibble ^ the low byte).
-GT_FUNCTION(0x08968C38u, mWidget_get_visible, Word, (Game &game, Ptr<Object_08968C38> self)) {
+GT_FUNCTION(0x08968C38u, mWidget_get_visible, Word, (Game &game, Ptr<mWidget> self)) {
     const u32 x = self->fE0;
     u32 result = 0u;
     if ((x & 0x4000u) != 0u) {
@@ -297,7 +297,7 @@ GT_FUNCTION(0x08968C84u, mWidget_get_can_focus, Word, (Game &game, Ptr<Object_08
     u32 ok;
     {
         GT_FRAME(0x10u);
-        ok = mWidget_get_visible(game, pointer_cast<Object_08968C38>(self));
+        ok = mWidget_get_visible(game, pointer_cast<mWidget>(self));
     }
     return ok != 0u && (self->fE0 & 0x20000u) != 0u ? 1u : 0u;
 }
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08968C84u, mWidget_get_can_focus, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08968CCCu, func_08968CCC, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08809BB0_1> x)) {
     {
         GT_FRAME(0x10u);
-        if (mWidget_get_visible(game, pointer_cast<Object_08968C38>(self)) == 0u) {
+        if (mWidget_get_visible(game, pointer_cast<mWidget>(self)) == 0u) {
             return;
         }
         const u32 mode = func_089A91CC(game, x);
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08968ED8u, mWidget_set_center, Word, (Game &game, Ptr<Object_08968
     return 0x100000u;
 }
 
-GT_FUNCTION(0x08968EFCu, mWidget_set_skew, Void, (Game &game, Ptr<Object_08968EFC> self, Ptr<Object_08968EFC_1> v)) {
+GT_FUNCTION(0x08968EFCu, mWidget_set_skew, Void, (Game &game, Ptr<mWidget> self, Ptr<Object_08968EFC_1> v)) {
     self->fAC = v->f0;
     const u32 flags = self->fE0 | 0x100000u;
     self->fE0 = flags;
@@ -496,7 +496,7 @@ GT_FUNCTION(0x08969284u, mWidget_holder_from_2, Word, (Game &game, u32 self, u32
 }
 
 // mWidget_get_focus(this) -> bit 1 of the flags at +0xE0, read under the lock at 0x08CF3F18.
-GT_FUNCTION(0x08969330u, mWidget_get_focus, Word, (Game &game, Ptr<Object_08969330> self)) {
+GT_FUNCTION(0x08969330u, mWidget_get_focus, Word, (Game &game, Ptr<mWidget> self)) {
     constexpr u32 kFlagsLock = &g_08CF3F18;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kFlagsLock);
@@ -785,7 +785,7 @@ GT_FUNCTION(0x0896B7ACu, get_size_2, Void, (Game &game, Ptr<Object_08965BE0> sel
 
 // mWidget_set_offset_x(this, x): +0x1BC = x * the first value get_rectangle_by_mode(this, 0, 0, &out, 0) writes, and
 // bit 20 of +0xE0.
-GT_FUNCTION(0x0896B9CCu, mWidget_set_offset_x, Void, (Game &game, Ptr<Object_0896B9CC> self, float x)) {
+GT_FUNCTION(0x0896B9CCu, mWidget_set_offset_x, Void, (Game &game, Ptr<mWidget> self, float x)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     (void)get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_0, 0u);

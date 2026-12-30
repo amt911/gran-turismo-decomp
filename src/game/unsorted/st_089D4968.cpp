@@ -48,7 +48,7 @@ GT_FUNCTION(0x089D5970u, mKeyPressEvent_register_members, Word, (Game &game, Ptr
 }
 
 // Builds the formatter 0x08C8D174 on the frame slot and parses word(a1) into self+0x7C (08B20920 / 08B20A54).
-GT_FUNCTION(0x089D86E8u, mInterpolator_set_operation_type_name, Word, (Game &game, Ptr<Object_089D86E8> self, Ptr<Object_089D86E8_1> holder)) {
+GT_FUNCTION(0x089D86E8u, mInterpolator_set_operation_type_name, Word, (Game &game, Ptr<mInterpolator> self, Ptr<Object_089D86E8_1> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
     set_entries_and_count_2(game, &local_0, data_08C8D174);

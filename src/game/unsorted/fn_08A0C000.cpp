@@ -245,7 +245,7 @@ GT_FUNCTION(0x08A0C954u, mButtonEvent_holder_class, Word, (Game &game)) {
 }
 
 // Passes what 08A0C918 answers to 089A930C, on the object at +0x1C.
-GT_FUNCTION(0x08A0C95Cu, mButtonEvent_pass_class_to_member, Word, (Game &game, Ptr<Object_08A0C95C> self)) {
+GT_FUNCTION(0x08A0C95Cu, mButtonEvent_pass_class_to_member, Word, (Game &game, Ptr<mButtonEvent> self)) {
     Ptr<Object_089A930C> object = 0u;
     u32 value = 0u;
     {
@@ -930,7 +930,7 @@ GT_FUNCTION(0x08A0F8C8u, query_first_unflagged_object, Word, (Game &game, Ptr<Ob
 
 // mActor_set_focus_enter_action_name(this, p) -> get_value_or_default(&f, *p, 0) after set_entries_and_count_2(&f, 0x08C8E004); its low 4 bits go to bits
 // 20-23 of this->+0x60.
-GT_FUNCTION(0x08A0F938u, mActor_set_focus_enter_action_name, Word, (Game &game, Ptr<Object_08A0F938> self, Ptr<Object_08A0F938_1> p)) {
+GT_FUNCTION(0x08A0F938u, mActor_set_focus_enter_action_name, Word, (Game &game, Ptr<mActor> self, Ptr<Object_08A0F938_1> p)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
     set_entries_and_count_2(game, &local_0, data_08C8E004);

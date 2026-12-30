@@ -104,7 +104,7 @@ GT_FUNCTION(0x08975FDCu, read_and_set_start_values, Word, (Game &game, Ptr<Objec
     return set_all_start_values(game, self, frame.at(4u));
 }
 
-GT_FUNCTION(0x089EBF78u, mIconBox_load_adjust_scale, Word, (Game &game, Ptr<Object_089EBF78> self, u32 stream)) {
+GT_FUNCTION(0x089EBF78u, mIconBox_load_adjust_scale, Word, (Game &game, Ptr<mIconBox> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x089EBF78u, mIconBox_load_adjust_scale, Word, (Game &game, Ptr<Obje
     return flag;
 }
 
-GT_FUNCTION(0x089EC038u, mIconBox_load_keep_scroll_point, Word, (Game &game, Ptr<Object_089EC038> self, u32 stream)) {
+GT_FUNCTION(0x089EC038u, mIconBox_load_keep_scroll_point, Word, (Game &game, Ptr<mIconBox> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x089EC038u, mIconBox_load_keep_scroll_point, Word, (Game &game, Ptr
     return flag;
 }
 
-GT_FUNCTION(0x089EC0F8u, mIconBox_load_repeat, Word, (Game &game, Ptr<Object_089EC0F8> self, u32 stream)) {
+GT_FUNCTION(0x089EC0F8u, mIconBox_load_repeat, Word, (Game &game, Ptr<mIconBox> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x089EC0F8u, mIconBox_load_repeat, Word, (Game &game, Ptr<Object_089
 
 // Reads a byte from the stream stream into bit 0 of the word at self + 0x150 (the flag helper).
 // Reads a byte from the stream stream (tag 0x08CCD9C0) and sets bit 0 of the word at self + 0x150 to (byte != 0).
-GT_FUNCTION(0x089EC1B8u, mIconBox_load_focus_active, Word, (Game &game, Ptr<Object_089EC1B8> self, u32 stream)) {
+GT_FUNCTION(0x089EC1B8u, mIconBox_load_focus_active, Word, (Game &game, Ptr<mIconBox> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;

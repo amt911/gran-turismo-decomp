@@ -137,7 +137,7 @@ GT_FUNCTION(0x0896553Cu, func_0896553C, Word, (Game &)) {
 }
 
 // func_088FBAEC with other constants:
-GT_FUNCTION(0x08965544u, func_08965544, Word, (Game &game, Ptr<Object_08965544> self)) {
+GT_FUNCTION(0x08965544u, func_08965544, Word, (Game &game, Ptr<mWidgetEvent> self)) {
     const Ptr<Object_08965544_vtable> vtable = self->f0;
     const u32 method = vtable->f118;
     low_word_before(game, method);
@@ -239,7 +239,7 @@ GT_FUNCTION(0x0896585Cu, mWidgetEvent_widget, Word, (Game &game, u32 destination
 
 // mWidgetEvent_get_unflagged_live_object(this) -> the live object at +0x20 (its +0x4 set) whose resolve_cached_live_target record lacks bit 9
 // of +0x138; else 0.
-GT_FUNCTION(0x089658F0u, mWidgetEvent_get_unflagged_live_object, Word, (Game &game, Ptr<Object_089658F0> self)) {
+GT_FUNCTION(0x089658F0u, mWidgetEvent_get_unflagged_live_object, Word, (Game &game, Ptr<mWidgetEvent> self)) {
     const Ptr<Object_089658F0_result> object = self->f20;
     if (object == 0u || object->f4 == 0u) return 0u;
     u32 record;
@@ -392,7 +392,7 @@ GT_FUNCTION(0x08965DA0u, mWidget_call_member, Word, (Game &game, u32 self, Ptr<O
 // Edits the 4-bit fields at bits 4-7 and 8-11 of the word at +0xE0 of a0 under the mask a1, by mode a2: 0 clears the mask's bits
 // in both fields, 1 sets them in the low field and clears them in the high, 2 clears in the low and sets in the high, 3 sets in
 // both. Other modes change nothing; v0 is 1 below 0 and 3 above 3, as the asm leaves it.
-GT_FUNCTION(0x08965DF8u, edit_two_flag_fields, Void, (Game &game, Ptr<Object_08965DF8> object, u32 mask, s32 mode)) {
+GT_FUNCTION(0x08965DF8u, edit_two_flag_fields, Void, (Game &game, Ptr<mWidget> object, u32 mask, s32 mode)) {
     if (mode < 0 || mode > 3) {
         return;
     }
@@ -412,7 +412,7 @@ GT_FUNCTION(0x08965DF8u, edit_two_flag_fields, Void, (Game &game, Ptr<Object_089
 // +0xDC of the object (selector 3 uses the out-of-range default). Only one selector's path stores the fields in a
 // different order; the values are 45.0, 22.5, 0.5, 1.0, -45.0 and -22.5, and a selector of 9 or more takes the default
 // (-22.5, 1.0, 1.0). v0 keeps the table entry address (+4*selector, 0 out of range).
-GT_FUNCTION(0x08965ED4u, set_three_floats_by_selector, Word, (Game &game, Ptr<Object_08965ED4> object, u32 selector)) {
+GT_FUNCTION(0x08965ED4u, set_three_floats_by_selector, Word, (Game &game, Ptr<mWidget> object, u32 selector)) {
     if (selector >= 9u) {
         object->fDC = -22.5f;
         object->fD8 = 1.0f;
@@ -529,7 +529,7 @@ GT_FUNCTION(0x089660F4u, is_owner_flagged_or_unset, Word, (Game &game, Ptr<Objec
 }
 
 // mScaleBar_get_horizontal with other constants:
-GT_FUNCTION(0x0896615Cu, mWidget_get_active, Word, (Game &game, Ptr<Object_0896615C> self)) {
+GT_FUNCTION(0x0896615Cu, mWidget_get_active, Word, (Game &game, Ptr<mWidget> self)) {
     return self->fE0 & 1u;
 }
 
@@ -979,7 +979,7 @@ GT_FUNCTION(0x08967508u, mWidget_get_rotate, Float, (Game &game, Ptr<Object_0896
     return self->fC4;
 }
 
-GT_FUNCTION(0x08967510u, mWidget_set_rotate, Word, (Game &game, Ptr<Object_08967510> self, float value)) {
+GT_FUNCTION(0x08967510u, mWidget_set_rotate, Word, (Game &game, Ptr<mWidget> self, float value)) {
     const u32 flags = self->fE0 | 0x100000u;
     self->fC4 = std::bit_cast<u32>(value);
     self->fE0 = flags;

@@ -161,10 +161,10 @@ GT_FUNCTION(0x089B6408u, mOptionMenu_key_pressed, Word, (Game &game, Ptr<Object_
     GT_LOCAL(u32, local_0, 0u);
     const u32 enabled = u8_at(game, self + 0x158u);
     if (enabled == 0u) {
-        return mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), input, event);
+        return mWidget_key_pressed(game, pointer_cast<mWidget>(self), input, event);
     }
     const u32 selection = word(game, self + 0x138u);
-    if (mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), input, event) == 0u) {
+    if (mWidget_key_pressed(game, pointer_cast<mWidget>(self), input, event) == 0u) {
         const u32 key = event->f28;
         if (key == 0xFF52u || key == 0xFF97u) {
             mOptionMenu_incIndex(game, self, 0xFFFFFFFFu);

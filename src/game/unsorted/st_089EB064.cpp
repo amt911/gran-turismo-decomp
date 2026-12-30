@@ -78,7 +78,7 @@ GT_FUNCTION(0x089EB064u, mIconBox_update_visible_cell_items, Word, (Game &game, 
     {
         GT_FRAME(0x30u);
         mComposite_update_children_inherit_flags(game, pointer_cast<Object_08A00AB0>(self), target);
-        if ((result = mWidget_get_visible(game, pointer_cast<Object_08968C38>(self))) == 0u) return result;
+        if ((result = mWidget_get_visible(game, pointer_cast<mWidget>(self))) == 0u) return result;
         const s32 selected_state = s32_at(game, self + 0x19Cu);
         if (selected_state < 0) return static_cast<u32>(selected_state);
         gt_libc_page_heap_heap_lock(game, lock);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x089EB064u, mIconBox_update_visible_cell_items, Word, (Game &game, 
                                 const u32 known = self->f15C;
                                 if (known == 0u || object != known) update_child_and_inherit_flags(game, pointer_cast<Object_08A009CC>(self), target, object);
                             }
-                            const bool active = mWidget_get_focus(game, pointer_cast<Object_08969330>(self)) != 0u;
+                            const bool active = mWidget_get_focus(game, pointer_cast<mWidget>(self)) != 0u;
                             if (active && cell == word(game, self + 0x19Cu)) {
                                 if (self->f1D8 != 0u && (self->fE0 & 0x01000000u) == 0u) {
                                     const Ptr<Object_08808D54> preferred = self->f190;

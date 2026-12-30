@@ -407,7 +407,7 @@ GT_FUNCTION(0x08A9997Cu, hArray_get_item, Word, (Game &game, Ptr<hArray> out, Pt
 GT_FUNCTION(0x08A99A64u, hArray_clear_elements_once, Void, (Game &game, Ptr<hArray> self)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08A77FF8(game, pointer_cast<Object_08A77FF8>(self));
+        (void)func_08A77FF8(game, pointer_cast<hObject>(self));
     }
     const u32 answer = self->f20;
     if (answer != 0u) return;
