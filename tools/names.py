@@ -106,9 +106,9 @@ def problems(table: Mapping[int, Name], defined: Mapping[int, str], others: Mapp
             said.append(f"{where}: the game has no such function")
         if not n.evidence:
             said.append(f"{where}: no evidence")
-        if not re.fullmatch(r"[a-z][a-z0-9_]*", n.name) or n.identifier in _RESERVED:
+        if not re.fullmatch(r"[A-Za-z]\w*" if n.kind == "game" else r"[a-z][a-z0-9_]*", n.name) or n.identifier in _RESERVED:
             said.append(f"{where}: {n.name} is no name")
-        if n.owner != "-" and not re.fullmatch(r"[A-Z]\w*", n.owner):
+        if n.owner != "-" and not re.fullmatch(r"[A-Za-z]\w*", n.owner):
             said.append(f"{where}: {n.owner} is no class")
         if address in others:
             said.append(f"{where}: another table calls it {others[address]}")
