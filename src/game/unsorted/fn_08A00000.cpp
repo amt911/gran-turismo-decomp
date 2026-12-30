@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A00010u, mCompositeActor_register_members, Word, (Game &game, Pt
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_8, 8u);
     const u32 name = frame.at(4u);
-    const u32 method = self->f0->f108;
+    const u32 method = self->method_table->f108;
     String_from_text(game, name, text_08CA8A30, frame.at(1u));
     call_address(game, method, {self, name});
     const u32 data = word(game, name);
@@ -262,9 +262,9 @@ GT_FUNCTION(0x08A00648u, mComposite_enlist_class, Word, (Game &game, u32 initial
 GT_FUNCTION(0x08A0085Cu, find_first_unflagged_child, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x10u);
     {
-        Ptr<Object_08808D54> object = self->fE8.fC;
+        Ptr<Object_08808D54> object = self->child_list.fC;
         if (object != 0u) {
-            while ((object->fE0 & 0x1000u) != 0u) {
+            while ((object->state_flags & 0x1000u) != 0u) {
                 object = func_08968E68(game, object);
                 if (object == 0u) break;
             }
@@ -308,7 +308,7 @@ GT_FUNCTION(0x08A0095Cu, find_last_unflagged_child, Word, (Game &game, Ptr<Objec
     {
         Ptr<Object_08808D54> object = self->fF8;
         if (object != 0u) {
-            while ((object->fE0 & 0x1000u) != 0u) {
+            while ((object->state_flags & 0x1000u) != 0u) {
                 object = func_08965BCC(game, object);
                 if (object == 0u) break;
             }
@@ -329,8 +329,8 @@ GT_FUNCTION(0x08A009CCu, update_child_and_inherit_flags, Void, (Game &game, Ptr<
     GT_FRAME(0x10u);
     (void)update_node_tree(game, x, value);
     if (func_089673DC(game, x) != 0u) self->fE4 |= 8u;
-    if ((x->fE0 & 0x8000u) != 0u || (x->fE4 & 64u) != 0u) self->fE4 |= 64u;
-    const u32 answer = x->fE0 & 0x2000u;
+    if ((x->state_flags & 0x8000u) != 0u || (x->layout_flags & 64u) != 0u) self->fE4 |= 64u;
+    const u32 answer = x->state_flags & 0x2000u;
     if (answer != 0u) {
         const u32 answer_2 = self->fE4 | 128u;
         self->fE4 = answer_2;
@@ -347,8 +347,8 @@ GT_FUNCTION(0x08A00A64u, mComposite_update_layout_with_children, Void, (Game &ga
     }
     {
         GT_FRAME(0x10u);
-        for (Ptr<Object_08808D54> child = self->fE8.fC; child != 0u; child = child->f54)
-            call_pointer(game, child->f0->f12C, {child});
+        for (Ptr<Object_08808D54> child = self->child_list.fC; child != 0u; child = child->next_sibling)
+            call_pointer(game, child->method_table->f12C, {child});
     }
 }
 
@@ -369,7 +369,7 @@ GT_FUNCTION(0x08A00B0Cu, find_first_unflagged_child_2, Word, (Game &game, Ptr<Ob
     {
         Ptr<Object_08808D54> object = self->fF4;
         if (object != 0u) {
-            while ((object->fE0 & 0x1000u) != 0u) {
+            while ((object->state_flags & 0x1000u) != 0u) {
                 object = func_08968A38(game, object);
                 if (object == 0u) break;
             }
@@ -712,7 +712,7 @@ GT_FUNCTION(0x08A02D70u, mComposite_register_members, Word, (Game &game, Ptr<Obj
     GT_LOCAL(Object_08C100A0_2, local_10, 0x10u);
     GT_LOCAL(u32[2], local_18, 0x18u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CA8B14, frame.at(1u));
     call_address(game, method, {object, text});
 

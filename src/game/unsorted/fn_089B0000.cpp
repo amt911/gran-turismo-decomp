@@ -738,7 +738,7 @@ GT_FUNCTION(0x089B22A4u, replace_pages, Void, (Game &game, Ptr<Object_08809BB0_1
 GT_FUNCTION(0x089B25B4u, mRenderContext_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x100u);
     const u32 name_slot = frame.at(4u);
-    const u32 virtual_method = self->f0->f108;
+    const u32 virtual_method = self->method_table->f108;
     String_from_text(game, name_slot, text_08CA50C4, frame.at(1u));
     call_pointer(game, virtual_method, {self, name_slot});
     const u32 text = word(game, name_slot);
@@ -908,7 +908,7 @@ GT_FUNCTION(0x089B34F8u, has_flagged_node, Word, (Game &game, Ptr<Object_089B34F
         return 0u;
     }
     for (;;) {
-        if ((node->f60 & 0x10u) != 0u) {
+        if ((node->flags & 0x10u) != 0u) {
             return 1u;
         }
         const Ptr<Object_08808D54> next = func_08968E68(game, node);
@@ -1048,11 +1048,11 @@ GT_FUNCTION(0x089B396Cu, set_and_define_held_object, Void, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x10u);
         if (self + 284u != h) (void)gt_core_holder_reset(game, self + 284u, h->f0);
-        const Ptr<Object_08808D54> object = self->f11C.f0;
+        const Ptr<Object_08808D54> object = self->held_object.f0;
         if (object == 0u) return;
-        (void)set_reference_and_cached_word(game, object, address_of(self->fE8));
+        (void)set_reference_and_cached_word(game, object, address_of(self->child_list));
     }
-    define_holder_by_name(game, self, address_of(self->f11C));
+    define_holder_by_name(game, self, address_of(self->held_object));
 }
 
 GT_FUNCTION(0x089B39DCu, get_string_member, Void, (Game &game, u32 self, Ptr<Object_089B3448> object)) {

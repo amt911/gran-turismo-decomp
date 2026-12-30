@@ -853,7 +853,7 @@ GT_FUNCTION(0x08A0F514u, call_virtual_if_allowed, Void, (Game &game, Ptr<Object_
     u32 holds;
     {
         GT_FRAME(0x10u);
-        holds = call_pointer(game, self->f0->f1AC, {self, a1}).v0;
+        holds = call_pointer(game, self->method_table->f1AC, {self, a1}).v0;
     }
     if (holds != 0u) call_slot(game, self, 0x1B8u, {self});
 }

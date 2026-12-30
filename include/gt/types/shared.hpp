@@ -1582,10 +1582,10 @@ GT_STRUCT(Object_0886CBE8_1, 0xbc) {
     GT_MEMBER(float, m23, 0x2c);
     GT_MEMBER(Object_08AF43B4_1, rotation_vector, 0x30);
     GT_MEMBER(float, rotation_w, 0x3c);
-    GT_MEMBER(Vector3, f40, 0x40);
-    GT_MEMBER(float, f50, 0x50);
-    GT_MEMBER(float, f54, 0x54);
-    GT_MEMBER(float, f58, 0x58);
+    GT_MEMBER(Vector3, position, 0x40);
+    GT_MEMBER(float, rotation_x, 0x50);
+    GT_MEMBER(float, rotation_y, 0x54);
+    GT_MEMBER(float, rotation_z, 0x58);
     GT_MEMBER(Ptr<Object_08870218_child>, child, 0x80);
     GT_MEMBER(u32, f84, 0x84);
     GT_MEMBER(u32, text, 0x88);

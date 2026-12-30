@@ -129,7 +129,7 @@ GT_FUNCTION(0x0894106Cu, place_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
         }
     }
     state->grounded_count = flagged_count;
-    state->fC &= ~0x10u;
+    state->state_flags &= ~0x10u;
     state->flagged_count = low_bit_count;
     for (u32 index = 0u; index != 4u; ++index) {
         const Ptr<Object_0894106C_record_v2> wheel = get_indexed_state_member(game, self, index);
@@ -159,15 +159,15 @@ GT_FUNCTION(0x0894106Cu, place_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
     compute_rotation_axes(game, word(game, frame.at(0x54u)), word(game, frame.at(0x50u)), word(game, frame.at(0x4Cu)), word(game, frame.at(0x40u)),
                   word(game, frame.at(0x48u)), word(game, frame.at(0x44u)));
     const float rise = spec->roll_height / state->up.z;
-    state->position[2u] = add_zr451(state->f48, rise);
+    state->position[2u] = add_zr451(state->ground_height, rise);
     compute_wheel_offsets(game, self);
     state->f770 = state->first_wheel_surface;
     state->f774 = state->second_wheel_surface;
-    state->x = state->f40;
-    state->y = state->f44;
-    state->z = state->f48;
-    if (state->f3 != 4)
-        cycle_entry_counter(game, self->world, state->f0[0u]);
+    state->x = state->ground_x;
+    state->y = state->ground_y;
+    state->z = state->ground_height;
+    if (state->balance_mode != 4)
+        cycle_entry_counter(game, self->world, state->slot_state[0u]);
 }
 
 // Passes three scale calls for the object (a0) and x (f12): 0x08947B98 gives a limit, 0x08947B50 takes -x and

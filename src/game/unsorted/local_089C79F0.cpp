@@ -88,12 +88,12 @@ GT_FUNCTION(0x089C79F0u, register_tree_by_path, Void, (Game &game, Ptr<mManager>
         gt_core_holder_destroy(game, holder);
     }
     String_append_text(game, pointer_cast<Object_08BEED1C>(&key), text_08CA65F0, 2u);
-    Ptr<Object_089B8804> node = tree->f44;
+    Ptr<Object_089B8804> node = tree->tree_root;
     while (node != 0u) {
         Ptr<Object_08808D54> child = node->head;
         while (child != 0u) {
             register_tree_by_path(game, self, flags | 8u, child, &key);
-            child = child->f54;
+            child = child->next_sibling;
         }
         node = node->next_node;
     }

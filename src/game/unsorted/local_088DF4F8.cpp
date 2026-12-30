@@ -22,7 +22,7 @@ GT_FUNCTION(0x088DF4F8u, run_slot_setup_task, Word, (Game &game, Ptr<Object_088D
     GT_FRAME(0x20u);
     const u32 index = record->f0;
     const Ptr<Object_08865F04_2> session = record->f4;
-    const Ptr<Object_088E7E94> slot = address_of(session->fC0->f0[index]);
+    const Ptr<Object_088E7E94> slot = address_of(session->slot_table->f0[index]);
     const Ptr<Object_08ACD7F4_1> queue = session + 0xF0u;
     while (slot->busy_flag != 0u) {
         const u32 status = query_exit_game_flag(game);
@@ -35,11 +35,11 @@ GT_FUNCTION(0x088DF4F8u, run_slot_setup_task, Word, (Game &game, Ptr<Object_088D
         sleep_microseconds(game, 0x1F4u);
     }
     const Ptr<Object_08891080_2> handler = word(game, session + 0x148u);
-    const Ptr<Object_08ACD7F4_1> lock = address_of(session->fC8);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(session->lock);
     call_virtual(game, handler, 0x2Cu, {handler, index});
     gt_libc_page_heap_heap_lock(game, lock);
     slot->f2C8 = 3u;
-    const u64 answer = func_088D9C24(game, session, index, session->f90, session->f94);
+    const u64 answer = func_088D9C24(game, session, index, session->timestamp_low, session->timestamp_high);
     slot->timestamp_low = static_cast<u32>(answer);
     slot->timestamp_high = static_cast<u32>(answer >> 32);
     slot->pending_flag = 0u;

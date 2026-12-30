@@ -46,7 +46,7 @@ GT_FUNCTION(0x0888D5E4u, Class_08CC1B78_add_speed_scaled_values, Void, (Game &ga
                 const u32 object = get_entry_vehicle(game, manager->entry_list, id);
                 call_virtual(game, object, 0xA0u, {object, frame.at(0u), static_cast<u32>(sample)});
                 const float value =
-                    get_clamped_track_position(game, pointer_cast<Object_088D2C8C>(manager->entry_list->f5E8.channel.tail), frame.at(0u), measured);
+                    get_clamped_track_position(game, pointer_cast<Object_088D2C8C>(manager->entry_list->race_session.channel.tail), frame.at(0u), measured);
                 if (value < low) put(game, frame.at(0x10u), 0u);
                 if (high < value) put(game, frame.at(0x10u), 0u);
             }
@@ -64,7 +64,7 @@ GT_FUNCTION(0x0888D5E4u, Class_08CC1B78_add_speed_scaled_values, Void, (Game &ga
         const u32 second = is_mask_bit_set_2(game, manager->entry_list, id);
         sum += static_cast<u32>(scaled);
         set_value_and_update_table(game, manager, record, sum, second);
-        put8(game, manager->entry_list->f5E8.channel.head, 0u);
+        put8(game, manager->entry_list->race_session.channel.head, 0u);
         check_limit_then_call_virtual(game, manager, holder, id, sum, 0u);
     }
 }

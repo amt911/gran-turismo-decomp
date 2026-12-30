@@ -36,10 +36,10 @@ GT_FUNCTION(0x08A2C594u, register_dynamic_resource_methods, Void, (Game &game, P
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CAC160);
     const Ptr<hModule> holder = allocate_memory(game, 0x38u, 0x4u);
-    hModule_construct(game, holder, &local_0.f0);
+    hModule_construct(game, holder, &local_0.symbol);
     put(game, frame.at(0x4u), holder);
     Holder_copy(game, object, frame.at(0x4u));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     const std::pair<u32, u32> entries[7] = {
         {text_08CAC170, 0x08A2CF30u}, {text_08CAC180, 0x08A2CDFCu}, {text_08CAC18C, 0x08A2CCC8u},
         {text_08CAC198, 0x08A2CB48u}, {text_08CAC1A4, 0x08A2C9A4u}, {text_08CAC1B0, 0x08A2C87Cu},

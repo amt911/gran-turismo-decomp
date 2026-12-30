@@ -121,7 +121,7 @@ GT_FUNCTION(0x088983DCu, Class_08CC20A8_destroy, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088C4D5C> first = word(game, self + 0x38u);
-        self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);
+        self->replay = pointer_cast<Object_088910E4>(methods_08CC20A8);
         if (first != 0u) {
             const Ptr<Object_088983DC_table_v2> table = first->method_table;
             low_word_before(game, table);

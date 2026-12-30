@@ -411,7 +411,7 @@ GT_FUNCTION(0x0899DA34u, mScaleBar_reload_and_bind_bar_widgets, Void, (Game &gam
     func_08969160(game, &owner);
     Symbol_from_text(game, &root_name, text_08CA4950);
     lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), address_of(owner), address_of(root_name));
-    Symbol_release(game, &root_name.f0);
+    Symbol_release(game, &root_name.symbol);
     const Ptr<mScaleBar> main = owner;
     if (main != 0u) {
         self->main_bar = main;
@@ -421,13 +421,13 @@ GT_FUNCTION(0x0899DA34u, mScaleBar_reload_and_bind_bar_widgets, Void, (Game &gam
         self->track_bar = parent;
         Symbol_from_text(game, &main_name, text_08CA4958);
         lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(parent), address_of(owner), address_of(main_name));
-        Symbol_release(game, &main_name.f0);
+        Symbol_release(game, &main_name.symbol);
         const Ptr<mScaleBar> inner = owner;
         if (inner != 0u) {
             self->track_bar = inner;
             Symbol_from_text(game, &extra_name, text_08CA4960);
             lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(inner), address_of(owner), address_of(extra_name));
-            Symbol_release(game, &extra_name.f0);
+            Symbol_release(game, &extra_name.symbol);
             const Ptr<mScaleBar> leaf = owner;
             if (leaf != 0u) self->track_bar = leaf;
         }
@@ -435,7 +435,7 @@ GT_FUNCTION(0x0899DA34u, mScaleBar_reload_and_bind_bar_widgets, Void, (Game &gam
     const Ptr<mScaleBar> holder = self->track_bar;
     Symbol_from_text(game, &local_0, text_08CA4964);
     lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(holder), address_of(owner), address_of(local_0));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     const Ptr<mScaleBar> last = owner;
     if (last != 0u) self->last_bar = last;
     const u32 flags = self->flags;
@@ -588,7 +588,7 @@ GT_FUNCTION(0x0899E370u, mScaleBar_register_members, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_8, 8u);
     const u32 text = frame.at(4u);
-    const u32 set_name = object->f0->f108;
+    const u32 set_name = object->method_table->f108;
     String_from_text(game, text, text_08CA496C, frame.at(1u));
     call_address(game, set_name, {object, text});
     const u32 data = word(game, text);

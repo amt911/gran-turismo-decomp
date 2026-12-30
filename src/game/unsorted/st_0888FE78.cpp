@@ -106,7 +106,7 @@ GT_FUNCTION(0x08891710u, copy_in_replay_data, Word, (Game &game, Ptr<Object_0889
 // slot (+0x74), the two slot indices (+0x70, +0x74) swap and 0x088DF160 fills the other slot (+0x5C, +0x50). Returns 0.
 GT_FUNCTION(0x088918F8u, swap_slots_at_limit, Void, (Game &game, Ptr<Object_08891014> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088CEA34> list = pointer_cast<Object_088CEA34>(self->f4->f5E8.channel.owner_thread);
+    const Ptr<Object_088CEA34> list = pointer_cast<Object_088CEA34>(self->f4->race_session.channel.owner_thread);
     if (list != 0u) {
         const u32 value = func_088CEF70(game, list);
         const u32 index = self->current_index;

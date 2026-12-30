@@ -179,10 +179,10 @@ GT_FUNCTION(0x088089D4u, define_module_with_methods, Void, (Game &game, Ptr<Obje
     GT_LOCAL(Object_08A69B3C, text, 0u);
     Symbol_from_text(game, &text, text_08C9802C);
     const Ptr<hModule> block = allocate_memory(game, 0x38u, 0x4u);
-    hModule_construct(game, block, &text.f0);
+    hModule_construct(game, block, &text.symbol);
     local_4 = block;
     Holder_copy(game, &handle_slot, address_of(local_4));
-    Symbol_release(game, &text.f0);
+    Symbol_release(game, &text.symbol);
     Ptr<Object_08808D54> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 created = hMapArray_the_class(game);

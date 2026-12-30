@@ -834,7 +834,7 @@ GT_FUNCTION(0x088E7284u, Class_08CC3778_get_best_lap_time, Word, (Game &game, Pt
     const u32 second = self->entry_index;
     {
         GT_FRAME(0x10u);
-        answer = func_08917888(game, owner->f5C8);
+        answer = func_08917888(game, owner->observer);
     }
     return get_best_lap_time(game, owner, second, answer);
 }
@@ -1015,7 +1015,7 @@ GT_FUNCTION(0x088E77C8u, func_088E77C8, Void, (Game &)) {
 // then +0x10 called with (it, 1); v0 = the last of them.
 GT_FUNCTION(0x088E7A04u, place_entry_at_start_pose, Void, (Game &game, Ptr<Object_088E7790> self, u32 argument_value)) {
     GT_FRAME(0x40u);
-    get_start_pose_by_kind(game, frame.at(0u), pointer_cast<Object_088D2A74>(self->owner->f5E8.channel.first_node), argument_value, 2u);
+    get_start_pose_by_kind(game, frame.at(0u), pointer_cast<Object_088D2A74>(self->owner->race_session.channel.first_node), argument_value, 2u);
     if (u8_at(game, frame.at(0x20u)) == 0u) {
         // The asm's delay slot of `beqz` sets $a3 = sp + 0xC before both branches.
         set_up_slot_at_distance(game, self, argument_value, 0.0f, 0.0f);
@@ -1044,7 +1044,7 @@ GT_FUNCTION(0x088E7BECu, update_entry_switch_countdowns, Void, (Game &game, Ptr<
             run_first = first_counter == 0;
         }
         if (run_first) {
-            func_08917E80(game, pointer_cast<Object_08917E80>(self->owner->f5C8), 0u, 0u, 0u);
+            func_08917E80(game, pointer_cast<Object_08917E80>(self->owner->observer), 0u, 0u, 0u);
             const u32 entry_index = self->slot_index;
             const u32 entry_next = entry_index + 1u;
             const Ptr<Object_088E7BEC_table_first> table_first = get_entry_vehicle(game, self->owner, self->entry_index);
@@ -1062,7 +1062,7 @@ GT_FUNCTION(0x088E7BECu, update_entry_switch_countdowns, Void, (Game &game, Ptr<
             place_entry_at_start_pose(game, self, entry_index);
             const Ptr<Object_088E7BEC_current> current = get_slot_subobject(game, self->owner, self->entry_index);
             const float base = current->f0;
-            float extent = get_table_entry_as_float(game, address_of(self->owner->f4[0u]), entry_next);
+            float extent = get_table_entry_as_float(game, address_of(self->owner->course_codes[0u]), entry_next);
             if (extent == 0.0f) extent = float_of(0x42480000u);
             extent = extent + base;
             float_before(game, 0.0f);
@@ -1091,7 +1091,7 @@ GT_FUNCTION(0x088E7BECu, update_entry_switch_countdowns, Void, (Game &game, Ptr<
         const u32 index = self->entry_index;
         const Ptr<Object_088E7BEC_found> found = get_selected_slot_object(game, word(game, player + 0x14Cu), index);
         call_pointer(game, found->f0->f1C, {found, 0u});
-        put8(game, self->owner->f5E8.channel.head, 1u);
+        put8(game, self->owner->race_session.channel.head, 1u);
     }
     const Ptr<Object_0888B208> owner = self->next;
     call_slot(game, owner, 0x7Cu, {owner, self->entry_index});

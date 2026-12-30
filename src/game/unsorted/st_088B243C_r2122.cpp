@@ -85,7 +85,7 @@ GT_FUNCTION(0x088B243Cu, redraw_ascii_characters, Void, (Game &game, Ptr<Object_
 // hidden (hidden_flag, byte) skips the on-screen updates and quiet (t0, byte) skips the last view notification.
 GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 index, u32 kind, u32 hidden_flag, u32 quiet_flag)) {
     Frame frame(game, 0xA0u);
-    const Ptr<Object_088E7E94> car = address_of(self->fC0->f0[index]);
+    const Ptr<Object_088E7E94> car = address_of(self->slot_table->f0[index]);
     const u32 is_one_at = frame.at(0x50u);
     const u32 entry_at = frame.at(0x54u);
     const u32 hidden_at = frame.at(0x58u);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
     enter_state_three(game, car);
     if (can_act(game, car, word(game, hidden_at)) == 0u) return;
 
-    const Ptr<Object_08861CB0_1> race = address_of(self->f4[0u]);
+    const Ptr<Object_08861CB0_1> race = address_of(self->course_codes[0u]);
     u32 mode = RaceParameter_start_type(game, race);
     put(game, entry_at, get_selected_slot_object(game, word(game, self + 0x14Cu), index));
     put(game, is_one_at, car->is_player == 1u ? 1u : 0u);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
         full = u8_at(game, word(game, self + 0x130u) + 0x18u) != 0u ? 1u : 0u;
     }
     if (word(game, is_one_at) != 0u) {
-        const Ptr<Object_088DE24C_2> source = self->f5E8.channel.node.f4;
+        const Ptr<Object_088DE24C_2> source = self->race_session.channel.node.f4;
         if (source != 0u && func_088E4860(game, source, index) != 0u) full = 1u;
     }
     const u32 info = frame.at(0x24u);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
         } else {
             set_mode(game, car, 7u);
         }
-        get_start_pose_by_kind(game, frame.at(0u), pointer_cast<Object_088D2A74>(self->f5E8.channel.first_node), kind, mode);
+        get_start_pose_by_kind(game, frame.at(0u), pointer_cast<Object_088D2A74>(self->race_session.channel.first_node), kind, mode);
         copy_contact_record(game, info, frame.at(0u));
         laps = s32_at(game, frame.at(0x40u));
         set_attached_vector(game, car, info, info_2);
@@ -132,21 +132,21 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
         get_attached_vector(game, car, info, info_2);
     }
     reset_car_entry_state(game, car);
-    self->f598[index].f0 = 1u;
+    self->entry_flags[index].f0 = 1u;
     if (word(game, hidden_at) == 0u) {
         const Ptr<Object_08891080_2> view = word(game, self + 0x148u);
         call_virtual(game, view, 0x24u, {view, index});
     }
 
     const Ptr<Object_088DC180> screen = word(game, self + 0x130u);
-    const Ptr<Object_088D9B9C_table> cars = self->fC0;
+    const Ptr<Object_088D9B9C_table> cars = self->slot_table;
     const Ptr<Object_08891080_2> view = word(game, self + 0x148u);
     const s32 other = screen->other_slots[index];
     const Ptr<Object_0887B1F4_table_v2> view_table = view->method_table;
     const u32 other_state = cars->f0[other].is_player;
     const u32 pick = is_entry_value_below_minus_one(game, self, index);
     const u32 other_is_one = other_state == 1u ? 1u : 0u;
-    call_address(game, view_table->f30, {view, index, info, info_2, other_is_one, pick, word(game, entry_at), self->f5D0});
+    call_address(game, view_table->f30, {view, index, info, info_2, other_is_one, pick, word(game, entry_at), self->list_table});
 
     if (mode != 12u && laps > 0) {
         const Ptr<Object_08865F04_2> board = word(game, self + 0x14Cu);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
         clear_slot_flags_and_object(game, self, index);
     }
     const Ptr<Object_088CEF14_4> clock_source = word(game, self + 0x14u);
-    const Ptr<Object_088D1858_2> timer = pointer_cast<Object_088D1858_2>(self->f5E8.channel.head);
+    const Ptr<Object_088D1858_2> timer = pointer_cast<Object_088D1858_2>(self->race_session.channel.head);
     const Ptr<Object_08898918_1> clock = func_088FE518(game, pointer_cast<Object_088FE518>(clock_source));
     const float level = float_at(game, frame.at(0x3Cu));
     u32 running = 1u;

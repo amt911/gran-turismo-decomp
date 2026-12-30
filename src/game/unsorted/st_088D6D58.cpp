@@ -27,7 +27,7 @@ GT_FUNCTION(0x088D6D58u, is_entry_set_or_count_reached, Word, (Game &game, Ptr<O
     if (count >= limit) {
         return 1u;
     }
-    return (object->f58[index].f0 | object->f58[index].f4) != 0u ? 1u : 0u;
+    return (object->entry_slots[index].f0 | object->entry_slots[index].f4) != 0u ? 1u : 0u;
 }
 
 // Acts on the 760-byte record `index` of the object (0 when the index is out of range) and returns the record's flag byte +0x2B4.
@@ -37,13 +37,13 @@ GT_FUNCTION(0x088D6ECCu, stamp_entry_end_time, Void, (Game &game, Ptr<Object_088
     if (signed_of(index) < 0 || signed_of(index) >= signed_of(func_088D9F80(game, object))) {
         return;
     }
-    set_mask_bit(game, pointer_cast<Object_088D1858_2>(object->f5E8.channel.head), index, 0u);
-    const Ptr<Object_088E7E94> record = address_of(object->fC0->f0[index]);
+    set_mask_bit(game, pointer_cast<Object_088D1858_2>(object->race_session.channel.head), index, 0u);
+    const Ptr<Object_088E7E94> record = address_of(object->slot_table->f0[index]);
     acquire_lock_and_set_object(game, object, 1u, 0u);
     const u32 flag = record->pending_flag;
     if (flag != 0u && record->entry_type == 1u) {
         record->f2C8 = 0u;
-        const u64 pair = func_088D9C24(game, object, 0u, object->f90, object->f94);
+        const u64 pair = func_088D9C24(game, object, 0u, object->timestamp_low, object->timestamp_high);
         record->timestamp_low = static_cast<u32>(pair);
         record->timestamp_high = static_cast<u32>(pair >> 32);
         record->pending_flag = 0u;
@@ -59,14 +59,14 @@ GT_FUNCTION(0x088D74DCu, forward_slot_event_to_listener, Word, (Game &game, Ptr<
     u32 detail = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088DE24C_2> present = object->f5E8.channel.node.f4;
+        const Ptr<Object_088DE24C_2> present = object->race_session.channel.node.f4;
         if (present == 0u) {
             return 0u;
         }
         const Ptr<Object_088D74DC_record> record = get_slot(game, object, value);
         const u32 kind = record->f1C;
         if (kind != 1u) return 1u;
-        listener = object->f5E8.channel.node.f4;
+        listener = object->race_session.channel.node.f4;
         detail = record->f2E4;
     }
     return func_088E46F0(game, listener, forwarded, detail, flag);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x088D9D50u, is_race_unlimited, Word, (Game &game, u32 owner)) {
 // Goes on to 0x088E7EDC with the 760-byte record `index` of the object, a3 and a2; a2 == -1 stands for the index itself.
 GT_FUNCTION(0x088DA550u, set_slot_mirrored_byte_pair, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 index, u32 target, u32 extra)) {
     const u32 offset = index * 760u;
-    const Ptr<Object_088E7EDC> record = object->fC0 + offset;
+    const Ptr<Object_088E7EDC> record = object->slot_table + offset;
     set_mirrored_byte_pair(game, record, extra, target == 0xFFFFFFFFu ? index : target);
 }
 
@@ -127,7 +127,7 @@ GT_FUNCTION(0x088DA964u, clear_slot_flags_and_object, Word, (Game &game, Ptr<Obj
     {
         GT_FRAME(0x10u);
         if ((result = func_088D9F80(game, object)) == 0u) return result;
-        clear_flag_pair_if_set(game, address_of(object->fC0->f0[index]));
+        clear_flag_pair_if_set(game, address_of(object->slot_table->f0[index]));
         found = (result = get_selected_slot_object(game, word(game, object + 0x14Cu), index));
         if (found == 0u) return result;
     }
@@ -156,21 +156,21 @@ GT_FUNCTION(0x088DB810u, wait_for_count_or_timeout, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x088DBE80u, handle_pending_session_result, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_088E48B0_1, local_0, 0u);
-    const Ptr<Object_088DE24C_2> source = object->f5E8.channel.node.f4;
+    const Ptr<Object_088DE24C_2> source = object->race_session.channel.node.f4;
     object->fB0 = 0u;
     if (func_088E48DC(game, source) == 0u) return;
-    if (get_flagged_value_pair(game, object->f5E8.channel.node.f4, &local_0) == 0u) {
+    if (get_flagged_value_pair(game, object->race_session.channel.node.f4, &local_0) == 0u) {
         const Ptr<Object_088DC180> record = word(game, object + 0x130u);
         record->session_result = record->state_records[0u].f1;
-        object->f5BF = 1u;
-        object->f5C4 = 1u;
+        object->network_finish_enabled = 1u;
+        object->network_finish_state = 1u;
     } else {
         const Ptr<Object_0888B208> hook = word(game, object + 0x134u);
         if (hook != 0u) {
             call_virtual(game, hook, 0x3Cu, {hook, address_of(local_0), local_0.f0, local_0.f4});
         }
     }
-    func_088E4910(game, object->f5E8.channel.node.f4);
+    func_088E4910(game, object->race_session.channel.node.f4);
 }
 
 // Forwards an event (first, second, third, fourth) of `owner` (fifth argument) to the node at owner + 0x134: second == -1 goes

@@ -77,12 +77,12 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
     if (countdown != 0u) {
         gear = (countdown - 1u) & 0xFFu;
         car->f512 = gear;
-        if (func_0895DC6C(game) == 2u && gear == 0u && car->f511 != 0) {
+        if (func_0895DC6C(game) == 2u && gear == 0u && car->rearm_flag != 0) {
             car->f512 = 1u;
         }
         return keep;
     }
-    if (car->f510 != 0) {
+    if (car->drive_direction != 0) {
         return gear != 0u ? 0u : keep;
     }
     if (func_089557BC(game, self) != 0u) {
@@ -111,11 +111,11 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
 
     const u32 kind = func_0895DC6C(game);
     if (kind == 1u) {
-        if (car->f511 != 0) {
+        if (car->rearm_flag != 0) {
             return keep;
         }
     } else if (kind == 2u) {
-        const s32 request = car->f511;
+        const s32 request = car->rearm_flag;
         if (request > 0 && signed_of(gear) < signed_of(state->vehicle_state.gear_count)) {
             car->f512 = 1u;
             return gear + 1u;
@@ -286,7 +286,7 @@ GT_FUNCTION(0x089668D8u, set_padding, Word, (Game &game, Ptr<Object_08808D54> se
     if ((returned = mWidget_get_packing(game, pointer_cast<Object_08965BE0>(self))) == 0u) return returned;
     const s32 values[4] = {first > 0 ? first : 0, second > 0 ? second : 0, third > 0 ? third : 0,
                            fourth > 0 ? fourth : 0};
-    Ptr<Object_0896B0E4_result> data = self->f80;
+    Ptr<Object_0896B0E4_result> data = self->pack_options;
     Ptr<Object_0896B0E4_result> result = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<s16> field = address_of(data->padding[i]);
@@ -294,9 +294,9 @@ GT_FUNCTION(0x089668D8u, set_padding, Word, (Game &game, Ptr<Object_08808D54> se
         result = static_cast<u32>(current);
         if (values[i] == current) continue;
         *field = static_cast<u32>(values[i]);
-        result = self->fE4 | 4u;
-        if (i < 3u) data = self->f80;
-        self->fE4 = result;
+        result = self->layout_flags | 4u;
+        if (i < 3u) data = self->pack_options;
+        self->layout_flags = result;
     }
     return result;
 }

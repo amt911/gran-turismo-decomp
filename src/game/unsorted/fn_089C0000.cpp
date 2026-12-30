@@ -92,7 +92,7 @@ GT_FUNCTION(0x089C067Cu, func_089C067C, Word, (Game &game)) {
 // The object is the registration owner; the frame holds the temporary string and slot buffer.
 GT_FUNCTION(0x089C09ACu, mMovieFace_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0880FA20_table> table = object->f0;
+    const Ptr<Object_0880FA20_table> table = object->method_table;
     const u32 slot_target = table->f108;
     String_from_text(game, frame.at(4u), text_08CA5EB4, frame.at(1u));
     call_pointer(game, slot_target, {object, frame.at(4u)});
@@ -733,7 +733,7 @@ GT_FUNCTION(0x089C2D2Cu, mMoveActor_register_members, Word, (Game &game, Ptr<Obj
     GT_LOCAL(u32[2], local_30, 0x30u);
     GT_LOCAL(u32[2], local_38, 0x38u);
     const u32 name = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, name, text_08CA6164, frame.at(1u));
     call_address(game, method, {object, name});
     const u32 data = word(game, name);
@@ -818,7 +818,7 @@ GT_FUNCTION(0x089C3754u, mMotionEvent_enlist_class, Word, (Game &game, u32 phase
 // Opens a widget: runs its virtual hook with a name, swaps its resource and registers two handlers.
 GT_FUNCTION(0x089C37B0u, mMotionEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 hook = table->f108;
     String_from_text(game, frame.at(4u), text_08CA62A0, frame.at(1u));
     call_address(game, hook, {self, frame.at(4u)});

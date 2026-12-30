@@ -693,7 +693,7 @@ GT_FUNCTION(0x08A9B404u, hArray_register_members, Word, (Game &game, Ptr<Object_
     GT_LOCAL(Object_08C2F7AC_2, local_18, 0x18u);
     GT_LOCAL(Object_08C2F948_2, local_20, 0x20u);
     const u32 name = frame.at(4u);
-    const u32 set_name = object->f0->f108;
+    const u32 set_name = object->method_table->f108;
     String_from_text(game, name, text_08CB2428, frame.at(1u));
     call_address(game, set_name, {object, name});
     const u32 text = word(game, name);

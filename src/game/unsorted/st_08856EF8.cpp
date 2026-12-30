@@ -96,7 +96,7 @@ GT_FUNCTION(0x088570F8u, MCarParameter_quicktune_maxspeed, Word, (Game &game, u3
 GT_FUNCTION(0x08858AC4u, mCarObject_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = self->f0->f108;
+    const u32 method = self->method_table->f108;
     String_from_text(game, text, text_08C9E5D0, frame.at(1u));
     call_address(game, method, {self, text});
     const u32 characters = word(game, text);

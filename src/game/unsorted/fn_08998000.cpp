@@ -136,7 +136,7 @@ GT_FUNCTION(0x08998CF4u, mScrollClip_register_members, Word, (Game &game, Ptr<Ob
     GT_LOCAL(Object_08BF3104_2, local_D8, 0xD8u);
 
     const u32 name = frame.at(4u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 set_name = table->f108;
     String_from_text(game, name, text_08CA43BC, frame.at(1u));
     call_pointer(game, set_name, {self, name});
@@ -512,7 +512,7 @@ GT_FUNCTION(0x0899A048u, mScrollBox_layout_children, Void, (Game &game, Ptr<mScr
     Ptr<Object_08808D54> second = self->second_child;
     const float high = record->f18;
     const float low = record->f14;
-    const u32 mode = holder->f120;
+    const u32 mode = holder->layout_mode;
     float base = 0.0f;
     float scale;
     if (second != 0u) {
@@ -550,9 +550,9 @@ GT_FUNCTION(0x0899A048u, mScrollBox_layout_children, Void, (Game &game, Ptr<mScr
     }
     if (second != 0u) {
         const u32 kind = self->kind;
-        const u32 flags = second->fE0;
+        const u32 flags = second->state_flags;
         const u32 bit = kind == 1u ? (high < 1.0f ? 1u : 0u) : (kind < 1u ? 1u : 0u);
-        second->fE0 = (flags & ~(1u << 14)) | (bit << 14);
+        second->state_flags = (flags & ~(1u << 14)) | (bit << 14);
     }
     finish();
 }

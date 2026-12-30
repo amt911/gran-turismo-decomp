@@ -49,21 +49,21 @@ GT_FUNCTION(0x089939D4u, assign_named_child_slots, Void, (Game &game, Ptr<Object
         if (entry == skip) continue;
         if (object->f138 == 0u) {
             const Ptr<u32> record = func_08A7BCC0(game, entry);
-            if (*record == first_name.f0) {
+            if (*record == first_name.symbol) {
                 object->f138 = entry;
                 continue;
             }
         }
         if (object->f13C == 0u) {
             const Ptr<u32> record = func_08A7BCC0(game, entry);
-            if (*record == second_name.f0) {
+            if (*record == second_name.symbol) {
                 object->f13C = entry;
                 continue;
             }
         }
         if (object->f140 == 0u) {
             const Ptr<u32> record = func_08A7BCC0(game, entry);
-            if (*record == third_name.f0) object->f140 = entry;
+            if (*record == third_name.symbol) object->f140 = entry;
         }
     }
     const Ptr<Object_08808D54> first = object->f138;
@@ -77,9 +77,9 @@ GT_FUNCTION(0x089939D4u, assign_named_child_slots, Void, (Game &game, Ptr<Object
             mWidget_set_pack_fill_x(game, chosen, 1u);
         }
     }
-    Symbol_release(game, &third_name.f0);
-    Symbol_release(game, &second_name.f0);
-    Symbol_release(game, &first_name.f0);
+    Symbol_release(game, &third_name.symbol);
+    Symbol_release(game, &second_name.symbol);
+    Symbol_release(game, &first_name.symbol);
 }
 
 // With a target (+0x130), sets the two scroll bars' windows from the sizes of the object and target and the target's

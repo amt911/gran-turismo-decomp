@@ -184,15 +184,15 @@ GT_FUNCTION(0x089CD060u, mListBox_reload_and_reset_list, Void, (Game &game, Ptr<
     self->style.fC8 = 0u;
     Symbol_from_text(game, &first, text_08CA6918);
     lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), self + 0x17Cu, address_of(first));
-    Symbol_release(game, &first.f0);
+    Symbol_release(game, &first.symbol);
     GT_LOCAL(Object_08A69B3C, second, 8u);
     Symbol_from_text(game, &second, text_08CA6928);
     lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), self + 0x180u, address_of(second));
-    Symbol_release(game, &second.f0);
+    Symbol_release(game, &second.symbol);
     GT_LOCAL(Object_08A69B3C, third, 4u);
     Symbol_from_text(game, &third, text_08CA6938);
     lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), extra, address_of(third));
-    Symbol_release(game, &third.f0);
+    Symbol_release(game, &third.symbol);
     const Ptr<Object_089CD060_present> present = self->style.f94;
     if (present != 0u) {
         return;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x089CD060u, mListBox_reload_and_reset_list, Void, (Game &game, Ptr<
     GT_LOCAL(Object_08A69B3C, fourth, 0u);
     Symbol_from_text(game, &fourth, text_08CA6948);
     lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), extra, address_of(fourth));
-    Symbol_release(game, &fourth.f0);
+    Symbol_release(game, &fourth.symbol);
 }
 
 GT_FUNCTION(0x089CD180u, get_list_item_height, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
@@ -350,7 +350,7 @@ GT_FUNCTION(0x089CDDF8u, replace_selected_object, Void, (Game &game, Ptr<Object_
         set_reference_and_cached_word(game, object, self + 0xE8u);
         object = holder;
         if (object == 0u) gt_core_null_object_check(game);
-        object->fE0 &= ~(1u << 14);
+        object->state_flags &= ~(1u << 14);
         if (handle != 0u) {
             object = holder;
             if (object == 0u) gt_core_null_object_check(game);

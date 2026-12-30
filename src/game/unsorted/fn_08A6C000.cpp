@@ -398,7 +398,7 @@ GT_FUNCTION(0x08A6E7B8u, adhoc_init_26B010_removeLastOf, Void, (Game &game, u32 
 GT_FUNCTION(0x08A6F010u, hString_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x60u);
     const u32 name = frame.at(4u);
-    const u32 set_name = self->f0->f108;
+    const u32 set_name = self->method_table->f108;
     String_from_text(game, name, text_08CB07CC, frame.at(1u));
     call_address(game, set_name, {self, name});
     const u32 data = word(game, name);

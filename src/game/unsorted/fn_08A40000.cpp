@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A40324u, mGamePort_construct_2, Word, (Game &game, Ptr<mGamePort
 // Opens a widget: runs its virtual hook with a name, swaps its resource and registers three handlers.
 GT_FUNCTION(0x08A40524u, mGameInputData_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 hook = table->f108;
     String_from_text(game, frame.at(4u), text_08CADA84, frame.at(1u));
     call_address(game, hook, {self, frame.at(4u)});
@@ -517,7 +517,7 @@ GT_FUNCTION(0x08A41B28u, MDomNode_getAttributeMap, Void, (Game &game, u32 out, u
 // Builds a child through the object's virtual factory from a string and installs it with its callbacks.
 GT_FUNCTION(0x08A4221Cu, mDomNodeList_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x30u);
-    const u32 factory = self->f0->f108;
+    const u32 factory = self->method_table->f108;
     String_from_text(game, frame.at(0x4u), text_08CADBCC, frame.at(0x1u));
     call_pointer(game, factory, {self, frame.at(0x4u)});
     const u32 text = word(game, frame.at(0x4u));

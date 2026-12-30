@@ -64,7 +64,7 @@ GT_FUNCTION(0x0893E0FCu, update_body_motion, Void, (Game &game, Ptr<Car> car)) {
     const Ptr<CarRecord> axles = car->record;
     for (u32 offset = 0u; offset < 16u; offset += 4u) put(game, load + offset, 0u);
     const Ptr<CarState> info = car->state;
-    const bool alternate = info->f3 == 2 || info->fE != 0u;
+    const bool alternate = info->balance_mode == 2 || info->override_flag != 0u;
     const bool per_wheel = u8_at(game, settings + (alternate ? 0x15Au : 0x159u)) == 2u;
     put(game, loads_flag, per_wheel ? 1u : 0u);
 
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0893E0FCu, update_body_motion, Void, (Game &game, Ptr<Car> car)) {
         }
         const float moment = sub_r3212(mul_first_r3212(float_at(game, vector), state->front_moment_factor), mul_first_r3212(float_at(game, vector + 4u), state->rear_moment_factor));
         float pitch = add_second_r3212(constants->body_pitch_rate, mul_second_r3212(dt, add_first_r3212(moment, pitch_sum)));
-        if (constants->f3 == 4) pitch = ease_pitch_input(game, car, pitch);
+        if (constants->balance_mode == 4) pitch = ease_pitch_input(game, car, pitch);
         const float pitch_limit = float_of(0x3FC90FDBu);
         if (pitch_limit < pitch) {
             pitch = pitch_limit;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x0893E0FCu, update_body_motion, Void, (Game &game, Ptr<Car> car)) {
         } else if (roll < -roll_limit) {
             roll = -roll_limit;
         }
-        if (body->f3 == 4) roll = ease_roll_input(game, car, roll);
+        if (body->balance_mode == 4) roll = ease_roll_input(game, car, roll);
         store(address_of(body->roll_rate), roll);
     }
 
@@ -215,7 +215,7 @@ GT_FUNCTION(0x0893E0FCu, update_body_motion, Void, (Game &game, Ptr<Car> car)) {
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, force + offset, 0u);
     for (u32 index = 0u; index < 4u; ++index) {
         // The push axis: the wheel's geometry in mode 2, else the vector at constants+0x64.
-        Ptr<Object_0893C3E4_2> axis = address_of(constants->f64);
+        Ptr<Object_0893C3E4_2> axis = address_of(constants->ground_normal);
         if (push_mode == 2u) {
             const Ptr<Object_0893CF04_normal> geometry = func_0893C780(game, car, index);
             axis = vector;
@@ -235,7 +235,7 @@ GT_FUNCTION(0x0893E0FCu, update_body_motion, Void, (Game &game, Ptr<Car> car)) {
     }
     float lift = sub_r3212(heave, add_first_r3212(constants->suspension_offsets[0u], constants->suspension_offsets[1u]));
     if (state->aid_mode == 7u) {
-        const float gap = sub_r3212(sub_r3212(constants->position[2u], constants->f48), add_first_r3212(state->roll_height, 0.1f));
+        const float gap = sub_r3212(sub_r3212(constants->position[2u], constants->ground_height), add_first_r3212(state->roll_height, 0.1f));
         const float ride = state->ride_force;
         if (gap <= 0.0f) {
             lift = sub_r3212(lift, ride);
@@ -256,7 +256,7 @@ GT_FUNCTION(0x0893E0FCu, update_body_motion, Void, (Game &game, Ptr<Car> car)) {
         vertical = add_second_r3212(vertical, mul_first_r3212(accel, float_at(game, up + offset)));
         store(constants + 0x6CCu + offset, speed);
     }
-    if (constants->f3 == 4) {
+    if (constants->balance_mode == 4) {
         store(address_of(constants->velocity.f0[2u]), reduce_by_velocity_projection(game, car, constants->velocity.f0[2u]));
     }
     store(address_of(constants->vertical_offset), vertical);

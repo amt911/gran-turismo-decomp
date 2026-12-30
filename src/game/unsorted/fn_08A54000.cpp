@@ -322,7 +322,7 @@ GT_FUNCTION(0x08A555F0u, create_string_type, Void, (Game &game, u32 out)) {
     const Ptr<stString> node = allocate_memory(game, 60u, 4u);
     (void)Symbol_from_text(game, &local_0, text_08CAF654);
     (void)stType_construct_5(game, pointer_cast<Object_08A52660>(node), address_of(local_0));
-    (void)Symbol_release(game, &local_0.f0);
+    (void)Symbol_release(game, &local_0.symbol);
     node->method_table = methods_08CB8288;
     node->value_size = 0u;
     local_4 = node;
@@ -423,7 +423,7 @@ GT_FUNCTION(0x08A55CA4u, create_short_type, Word, (Game &game, u32 out)) {
     const Ptr<stShort> object = allocate_memory(game, 0x38u, 4u);
     Symbol_from_text(game, &local_0, text_08CAF740);
     stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     object->method_table = methods_08CB7F98;
     local_4 = object;
     Holder_copy_6(game, address_of(local_8), address_of(local_4));

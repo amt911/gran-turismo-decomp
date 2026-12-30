@@ -36,30 +36,30 @@ void release_counted(Game &game, u32 pointer, u32 marker) {
 GT_FUNCTION(0x089B8F38u, replace_node, Void, (Game &game, Ptr<Object_089B8F38> self, Ptr<Object_08808D54> node, Ptr<Object_08808D54> holder)) {
     GT_FRAME(0x30u);
     gt_core_object_retain(game, node);
-    if (node->f48 != 0u) func_089B8BAC(game, pointer_cast<Object_089B8804>(node->f48), node);
+    if (node->parent_container != 0u) func_089B8BAC(game, pointer_cast<Object_089B8804>(node->parent_container), node);
     const Ptr<Object_08808D54> manager = self->f4;
-    call_pointer(game, manager->f0->f18C, {manager, holder});
+    call_pointer(game, manager->method_table->f18C, {manager, holder});
     lock_recursive_mutex(game, &g_08CF4C2C);
-    const Ptr<Object_08808D54> next = holder->f50;
-    const Ptr<Object_08808D54> previous = holder->f54;  // the asm tests this before the stores below
+    const Ptr<Object_08808D54> next = holder->prev_sibling;
+    const Ptr<Object_08808D54> previous = holder->next_sibling;  // the asm tests this before the stores below
     if (next != 0u) {
-        next->f54 = node;
+        next->next_sibling = node;
     } else {
         self->fC = node;
     }
     if (previous != 0u) {
-        previous->f50 = node;
+        previous->prev_sibling = node;
     } else {
         self->f10 = node;
     }
     // The asm reloads both holder words after those stores, then stores them into node before the call.
-    const Ptr<Object_08808D54> holder_previous = holder->f54;
-    const Ptr<Object_08808D54> holder_next = holder->f50;
-    node->f54 = holder_previous;
-    node->f50 = holder_next;
+    const Ptr<Object_08808D54> holder_previous = holder->next_sibling;
+    const Ptr<Object_08808D54> holder_next = holder->prev_sibling;
+    node->next_sibling = holder_previous;
+    node->prev_sibling = holder_next;
     set_reference_and_cached_word(game, node, self);
-    holder->f50 = 0u;
-    holder->f54 = 0u;
+    holder->prev_sibling = 0u;
+    holder->next_sibling = 0u;
     set_reference_and_cached_word(game, holder, 0u);
     unlock_mutex_2(game, pointer_cast<Object_08B34584>(&g_08CF4C2C));
     const Ptr<Object_08808D54> object = self->f4;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x089B8F38u, replace_node, Void, (Game &game, Ptr<Object_089B8F38> s
     remove_registry_entry_by_key(game, object, described);
     gt_core_object_release(game, pointer_cast<Object_08A5B970>(holder));
     // The asm loads the function from node's vtable before 0x08A7BDB0 runs (its delay slot), not from the answer.
-    const u32 function = node->f0->f108;
+    const u32 function = node->method_table->f108;
     const u32 registry = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
     String_from_text(game, frame.at(4u), registry, frame.at(1u));
     // `jalr $s0` (9040) does not load v0: the callee starts with v0 = 0x08B85EB8's answer, so this is a plain `call`,
@@ -75,7 +75,7 @@ GT_FUNCTION(0x089B8F38u, replace_node, Void, (Game &game, Ptr<Object_089B8F38> s
     call_address(game, function, {node, frame.at(4u)});
     release_counted(game, word(game, frame.at(4u)), frame.at(0u));
     const Ptr<Object_08808D54> other = self->f4;
-    call_pointer(game, other->f0->f188, {other, node});
+    call_pointer(game, other->method_table->f188, {other, node});
 }
 
 } // namespace gt::game

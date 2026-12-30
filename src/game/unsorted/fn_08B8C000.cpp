@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B8C1E4u, add_int_node, Void, (Game &game, u32 owner)) {
     const Ptr<stInt> node = allocate_memory(game, 0x38u, 4u);
     (void)Symbol_from_text(game, &local_0, text_08C99740);
     (void)stType_construct_5(game, pointer_cast<Object_08A52660>(node), address_of(local_0));
-    (void)Symbol_release(game, &local_0.f0);
+    (void)Symbol_release(game, &local_0.symbol);
     node->method_table = methods_08CB79B8;
     put(game, frame.at(4u), node);
     Holder_copy_6(game, owner, frame.at(4u));
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B8C25Cu, add_short_node, Void, (Game &game, u32 owner)) {
     const Ptr<stShort> node = allocate_memory(game, 0x38u, 4u);
     (void)Symbol_from_text(game, &local_0, text_08C99748);
     (void)stType_construct_5(game, pointer_cast<Object_08A52660>(node), address_of(local_0));
-    (void)Symbol_release(game, &local_0.f0);
+    (void)Symbol_release(game, &local_0.symbol);
     node->method_table = methods_08CB7F98;
     put(game, frame.at(4u), node);
     Holder_copy_6(game, owner, frame.at(4u));
@@ -447,7 +447,7 @@ GT_FUNCTION(0x08B8D810u, call_named_method_with_argument_2, Void, (Game &game, P
     (void)gt_core_holder_destroy(game, &local_C.value_holder);
     (void)gt_core_holder_destroy(game, &local_4);
     (void)gt_core_holder_destroy(game, &local_0);
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
 }
 
 GT_FUNCTION(0x08B8D9CCu, func_08B8D9CC, Word, (Game &game, Ptr<u32> self)) {

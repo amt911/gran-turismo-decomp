@@ -129,7 +129,7 @@ GT_FUNCTION(0x08C0C0E4u, build_fade_actor_property_node, Word, (Game &game, Ptr<
     node->f14 = first;
     node->second_flags = fourth;
     node->slot_offset = third;
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
     local_0 = node;
     func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, destination, &local_4);

@@ -22,7 +22,7 @@ GT_FUNCTION(0x088E798Cu, set_up_slot_at_distance, Void, (Game &game, Ptr<Object_
     GT_FRAME(0x40u);
     GT_LOCAL(Vector3, local_C, 0xCu);
     const Ptr<Object_08865F04_2> owner = self->owner;
-    compute_view_from_track(game, pointer_cast<Object_088C9544_1>(owner->f5E8.channel.tail), frame.at(0u), &local_C, 6u, ahead, 0.0f);
+    compute_view_from_track(game, pointer_cast<Object_088C9544_1>(owner->race_session.channel.tail), frame.at(0u), &local_C, 6u, ahead, 0.0f);
     set_up_slot_with_speed(game, self, value, frame.at(0u), address_of(local_C), weight);
 }
 

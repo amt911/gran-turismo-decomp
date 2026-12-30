@@ -196,7 +196,7 @@ GT_FUNCTION(0x089FCD60u, mExternalNode_construct, Void, (Game &game, Ptr<Object_
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     mNode_construct(game, pointer_cast<mNode>(object));
-    object->f0 = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
+    object->method_table = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
     put(game, object + 0x38u, methods_08CC79A4);
     String_from_text(game, object + 0x64u, source, frame.at(2u));
     func_08A5D414(game, object + 0x68u, &g_08CF6ED8);

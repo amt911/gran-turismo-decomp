@@ -140,13 +140,13 @@ GT_FUNCTION(0x08A00E2Cu, mComposite_adjustSize, Void, (Game &game, Ptr<Object_08
     const u32 width_slot = frame.at(4u);
     float left = 0.0f, top = 0.0f, width = 0.0f, height = 0.0f;
     for (Ptr<Object_08808D54> child = object->fF4; child != 0u; child = func_08968A38(game, child)) {
-        const u32 flags = child->fE0 & 0x1000u;
+        const u32 flags = child->state_flags & 0x1000u;
         if (flags == 0u) continue;
         put(game, frame.at(0x10u), 0u);
         put(game, frame.at(0x14u), 0u);
         bits(local_18) = 0u;
         put(game, frame.at(0x1Cu), 0u);
-        const Ptr<Object_0880FA20_table> vtable = child->f0;
+        const Ptr<Object_0880FA20_table> vtable = child->method_table;
         low_word_before(game, vtable);
         call_address(game, vtable->f1A8, {child, address_of(local_18), frame.at(0x1Cu)});
         bits(height_slot) = 0u;

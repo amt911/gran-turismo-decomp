@@ -48,7 +48,7 @@ GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> 
 // 0x088DD144(object, index, value, 0, 0); every path runs 0x088E06E8(object) and tail-calls 0x088DF63C(object).
 GT_FUNCTION(0x088E1310u, update_race_state, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     GT_FRAME(0x10u);
-    if (object->f5E8.channel.node.f4 != 0u) {
+    if (object->race_session.channel.node.f4 != 0u) {
         update_network_finish_sequence(game, object);
         handle_pending_session_result(game, object);
         process_pending_entries(game, object);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x088E1310u, update_race_state, Void, (Game &game, Ptr<Object_08865F
     for (u32 index = 0u;; ++index) {
         const s32 count = static_cast<s32>(func_088D9F80(game, object));
         if (!(static_cast<s32>(index) < count)) break;
-        const u32 value = get_race_entry_kind(game, address_of(object->f4[0u]), index);
+        const u32 value = get_race_entry_kind(game, address_of(object->course_codes[0u]), index);
         set_up_race_entry(game, object, index, value, 0u, 0u);
     }
     finish();

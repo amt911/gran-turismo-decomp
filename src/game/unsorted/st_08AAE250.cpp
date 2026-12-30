@@ -65,7 +65,7 @@ GT_FUNCTION(0x08AAE250u, Class_08CD55E8_release_weak_reference, Word, (Game &gam
 GT_FUNCTION(0x08AB3034u, hTextReader_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 method = table->f108;  // read before the formatting call
     String_from_text(game, text, text_08CB3BD8, frame.at(1u));
     call_address(game, method, {self, text});

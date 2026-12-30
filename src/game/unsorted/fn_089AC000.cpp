@@ -288,7 +288,7 @@ GT_FUNCTION(0x089AD0E0u, push_car_history_entry, Void, (Game &game, Ptr<Object_0
     if (shape != 0u) func_08B4EBE0(game, address_of(entry->f10), address_of(shape->f14));
     if (self->cursor_visible != 0u && self->first_locked == 0u && self->second_locked == 0u)
         set_object_if_point_inside(game, self, car);
-    if ((car->fE0 & 0x2000u) != 0u || (car->fE4 & 0x80u) != 0u) {
+    if ((car->state_flags & 0x2000u) != 0u || (car->layout_flags & 0x80u) != 0u) {
         if (self->f13C == 0u) call_virtual(game, self, 0x124u, {self});
         self->f13C += 1u;
     }

@@ -220,7 +220,7 @@ GT_FUNCTION(0x0895900Cu, clear_entry_and_notify_listener, Void, (Game &game, Ptr
     GT_LOCAL(Object_0895A0D8_1, local_0, 0u);
     (void)clear_entry_block(game, self, i);
     const Ptr<Car> car = get_entry_member_2010(game, self, i);
-    if (static_cast<s8>(u8(car->state->f3)) == 4) return;
+    if (static_cast<s8>(u8(car->state->balance_mode)) == 4) return;
     if (self->handler == 0u) return;
     (void)pack_car_state_record(game, car, &local_0, func_08958D40(game, self));
     const Ptr<Object_088A11F8> listener = self->handler;
@@ -368,7 +368,7 @@ GT_FUNCTION(0x08959B58u, step_entry_damped_values, Void, (Game &game, Ptr<Car> o
     GT_FRAME(0x40u);
     const float k = std::bit_cast<float>(0x3C88AB7Cu);
     const Ptr<CarState> state = object->state;
-    const u32 state_byte = state->f0[0u];
+    const u32 state_byte = state->slot_state[0u];
     for (u32 i = 0; i < 3u; ++i) {
         float target = 0.0f;
         if (i == 0u) target = func_089564E4(game, object); else if (i == 1u) target = func_089564D8(game, object); else {
@@ -522,8 +522,8 @@ GT_FUNCTION(0x0895B744u, compute_slip_feedback, Word, (Game &game, Ptr<Car> self
     }
     if (word(game, kSettings) == 0u) return 0u;
     const Ptr<CarState> record = self->state;
-    if (record->f3 == 2) return 0u;
-    if (record->fE != 0u) return 0u;
+    if (record->balance_mode == 2) return 0u;
+    if (record->override_flag != 0u) return 0u;
     const Ptr<Object_089481B8_record> target = record + 1912u;
     const u32 present = bits(record->f778.f0);
     target->fC = 0.0f;
@@ -548,8 +548,8 @@ GT_FUNCTION(0x0895B744u, compute_slip_feedback, Word, (Game &game, Ptr<Car> self
         out_b = 0.0f;
         out_a = hot::psp_mul(rest, float_at(game, kSettings + 32u));
     }
-    if (record->f3 == 2) return 0u;
-    if (record->fE != 0u) return 0u;
+    if (record->balance_mode == 2) return 0u;
+    if (record->override_flag != 0u) return 0u;
     *a = out_a;
     *b = out_b;
     return 1u;
@@ -736,7 +736,7 @@ GT_FUNCTION(0x0895BD2Cu, update_launch_follow_factor, Float, (Game &game, Ptr<Ca
             if (!small) target = table->gear_ratios[kind];
             factor = (target < current) ? g_08CDE4F4 : g_08CDE4F0;
             may_flag = 1u;
-            if (static_cast<u8>(static_cast<u8>(state->fE)) == 0u) may_flag = (static_cast<u8>(static_cast<u8>(state->f4)) != 0u) ? 0u : 1u;
+            if (static_cast<u8>(static_cast<u8>(state->override_flag)) == 0u) may_flag = (static_cast<u8>(static_cast<u8>(state->transmission_type)) != 0u) ? 0u : 1u;
         }
         const float step = hot::psp_mul(factor, scale);  // f1
         if (!(current == target)) {

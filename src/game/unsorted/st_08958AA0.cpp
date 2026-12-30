@@ -39,7 +39,7 @@ GT_FUNCTION(0x08958F20u, update_recorded_pose_entries, Void, (Game &game, Ptr<Wo
         if (element->present == 0u) continue;
         const Ptr<Car> entry = get_entry_member_2010(game, object, static_cast<u32>(index));
         const Ptr<CarState> data = entry->state;
-        if (data->f3 != 4) continue;
+        if (data->balance_mode != 4) continue;
         const Ptr<Object_088A11F8> handler = object->handler;
         if (handler != 0u &&
             call_virtual(game, handler, 0xCu, {handler, static_cast<u32>(index), address_of(local_0)}).v0 != 0u) {
@@ -61,7 +61,7 @@ GT_FUNCTION(0x089590A4u, send_all_state_records, Void, (Game &game, Ptr<World> o
         const Ptr<Object_08BDFFB0> element = func_0894CF40(game, object, static_cast<u32>(index));
         if (element->present == 0u) continue;
         const Ptr<Car> entry = get_entry_member_2010(game, object, static_cast<u32>(index));
-        const s32 kind = entry->state->f3;
+        const s32 kind = entry->state->balance_mode;
         if (kind == 4) continue;
         step_entry_damped_values(game, entry);
         const u32 value = func_08958D40(game, object);
@@ -115,15 +115,15 @@ GT_FUNCTION(0x089599F0u, reduce_by_velocity_projection, Float, (Game &game, Ptr<
     GT_FRAME(0x20u);
     const Ptr<CarState> state = object->state;
     const Ptr<CarRecord> limits = object->record;
-    const float gap = state->position[2u] - state->f48;
+    const float gap = state->position[2u] - state->ground_height;
     if (limits->roll_height < gap) {
-        const float weight = state->f64.f0[2u];
-        const float sum = psp_mul(state->velocity.f0[0u], state->f64.f0[0u]) +
-                          psp_mul(state->velocity.f0[1u], state->f64.f0[1u]) +
+        const float weight = state->ground_normal.f0[2u];
+        const float sum = psp_mul(state->velocity.f0[0u], state->ground_normal.f0[0u]) +
+                          psp_mul(state->velocity.f0[1u], state->ground_normal.f0[1u]) +
                           psp_mul(state->velocity.f0[2u], weight);
         if (0.0f < sum) {
             float scaled = psp_mul(weight, sum);
-            const Ptr<Object_089599F0_settings> settings = get_indexed_entry_block(game, object->world, state->f0[0u]);
+            const Ptr<Object_089599F0_settings> settings = get_indexed_entry_block(game, object->world, state->slot_state[0u]);
             const u32 boosted = settings->f77;
             const float rate = g_08CF3540;
             if (boosted != 0u) scaled = psp_mul(scaled, 5.0f);

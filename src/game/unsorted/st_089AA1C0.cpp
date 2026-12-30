@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A00D00u, mComposite_getChildrenRegion, Word, (Game &game, Ptr<Ve
     bounds->y = 0.0f;
     bounds->z = 0.0f;
     bounds->w = 0.0f;
-    Ptr<Object_08808D54> node = owner->fE8.fC;
+    Ptr<Object_08808D54> node = owner->child_list.fC;
     while (node != 0u) {
         bits(local_0) = 0u;
         bits(local_4) = 0u;

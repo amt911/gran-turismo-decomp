@@ -198,7 +198,7 @@ GT_FUNCTION(0x0893CF04u, update_downforce_shares, Void, (Game &game, Ptr<Car> se
     } else {
         float share = 0.0f;
         car->downforce_share = share;
-        for (u32 i = 0u; i < 3u; ++i) share = share + hot::psp_mul(car->f64.f0[i], float_at(game, car + 52u + i * 4u));
+        for (u32 i = 0u; i < 3u; ++i) share = share + hot::psp_mul(car->ground_normal.f0[i], float_at(game, car + 52u + i * 4u));
         car->downforce_share = share;
         if (share < 0.5f) car->downforce_share = 0.5f;
     }
@@ -272,7 +272,7 @@ GT_FUNCTION(0x0893D188u, update_wheel_surface_state, Void, (Game &game, Ptr<Car>
     GT_FRAME(0x70u);
     GT_LOCAL(u32, grounded_slot, 0u);
     const Ptr<CarState> state = self->state;
-    const bool driven = !(state->f0[1u] < 0x7Du);
+    const bool driven = !(state->slot_state[1u] < 0x7Du);
     state->wheel_load = 0.0f;
     if (func_089557BC(game, self) != 0u) {
         const Ptr<Object_08954618> wheel = func_0893C780(game, self, 0u);
@@ -396,11 +396,11 @@ GT_FUNCTION(0x0893D188u, update_wheel_surface_state, Void, (Game &game, Ptr<Car>
         state->wheel_load = stored;
     }
     const Ptr<Object_0893D188_wheel> wheel = func_0893C780(game, self, 0u);
-    const u32 flags = state->fC & ~0x10u;
+    const u32 flags = state->state_flags & ~0x10u;
     const u32 x = wheel->f30;
     const u32 y = wheel->f34;
     const u32 grounded = grounded_slot;
-    state->fC = flags;
+    state->state_flags = flags;
     state->grounded_count = grounded;
     state->first_wheel_surface = x;
     state->second_wheel_surface = y;
@@ -565,7 +565,7 @@ GT_FUNCTION(0x0893D9ACu, update_suspension, Void, (Game &game, Ptr<Car> car)) {
             const float compression = held - axle->position_thresholds[0u];
             spring = hot::psp_mul(spring, -held);
             if (compression < 0.0f) spring = spring + hot::psp_mul(hot::psp_mul(compression, compression), axle->accel_divisor[0u]);
-            float follow = hot::psp_mul(params->f4F8, ground - travel);
+            float follow = hot::psp_mul(params->suspension_factor, ground - travel);
             wheel->fD4 = follow;
             float damper = map_input_through_curve(game, axle, axle_index, follow);
             if (follow < 0.0f && compression < 0.0f) {

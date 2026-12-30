@@ -1036,7 +1036,7 @@ GT_FUNCTION(0x088CE820u, func_088CE820, Word, (Game &game, Ptr<Object_08867D0C_1
 GT_FUNCTION(0x088CE828u, Class_08CC3660_call_routine_on_submember, Word, (Game &game, Ptr<Object_08867D0C_1> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08865F04_2> owner = self->owner;
-    return func_08917888(game, owner->f5C8);
+    return func_08917888(game, owner->observer);
 }
 
 // Class_08CC3660_is_online_on(this) -> race_parameter::online_on(&this->ptr4->member4).
@@ -1066,7 +1066,7 @@ GT_FUNCTION(0x088CE870u, Class_08CC3660_get_remaining_or_elapsed_ms, Word, (Game
 // Follows self+4, then +0x618, and reads +0x230.
 GT_FUNCTION(0x088CE8A4u, func_088CE8A4, Word, (Game &game, Ptr<Object_08867D0C_1> self)) {
     const Ptr<Object_08865F04_2> first = self->owner;
-    const Ptr<Object_088D1858_2> second = pointer_cast<Object_088D1858_2>(first->f5E8.channel.head);
+    const Ptr<Object_088D1858_2> second = pointer_cast<Object_088D1858_2>(first->race_session.channel.head);
     return second->threshold_entry.f4;
 }
 
@@ -1098,7 +1098,7 @@ GT_FUNCTION(0x088CE914u, func_088CE914, Word, (Game &game, Ptr<Object_08867D0C_1
     GT_FRAME(0x10u);
     u32 result = 0u;
     if (func_088D9E58(game, self->owner) != 0u &&
-        self->owner->f5B8 == 0u) {
+        self->owner->gated_state == 0u) {
         result = 1u;
     }
     return result;
@@ -1106,7 +1106,7 @@ GT_FUNCTION(0x088CE914u, func_088CE914, Word, (Game &game, Ptr<Object_08867D0C_1
 
 GT_FUNCTION(0x088CE95Cu, func_088CE95C, Word, (Game &game, Ptr<Object_08867D0C_1> self)) {
     const Ptr<Object_08865F04_2> inner = self->owner;
-    return inner->f5B6;
+    return inner->first_busy_flag;
 }
 
 GT_FUNCTION(0x088CE968u, func_088CE968, Word, (Game &game, Ptr<Object_08867D0C_1> self)) {
@@ -1134,7 +1134,7 @@ GT_FUNCTION(0x088CE9A0u, Class_08CC3660_count_entries_matching_own_value, Word, 
     u32 value;
     {
         GT_FRAME(0x10u);
-        value = func_088D4FC0(game, address_of(object->f4[0u]));
+        value = func_088D4FC0(game, address_of(object->course_codes[0u]));
     }
     return count_entries_by_object_value(game, object, value);
 }
@@ -1161,7 +1161,7 @@ GT_FUNCTION(0x088CEA08u, func_088CEA08, Word, (Game &game, Ptr<Object_08867D0C_1
 GT_FUNCTION(0x088CEA14u, Class_08CC3660_call_second_submember_routine, Word, (Game &game, Ptr<Object_08867D0C_1> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08865F04_2> owner = self->owner;
-    return func_08917898(game, owner->f5C8);
+    return func_08917898(game, owner->observer);
 }
 
 // 0x088CEA34: initialise the fields at +0xE8 (1.0f) and +0x130 (0x78) and clear the five words at
@@ -1576,7 +1576,7 @@ GT_FUNCTION(0x088CFEB0u, update_track_progress_measures, Void, (Game &game, Ptr<
     // `jr $ra` stub): each call below is written through callf (no float argument, the repo's call_setf(..., {})) so the
     // three registers carry the callee's answer, not the value the previous call left.
     const Ptr<Object_088CFEB0_first> first = get_slot_subobject(game, self->context_object, self->slot_key);
-    const Ptr<Object_088C9544_1> task = pointer_cast<Object_088C9544_1>(self->context_object->f5E8.channel.tail);
+    const Ptr<Object_088C9544_1> task = pointer_cast<Object_088C9544_1>(self->context_object->race_session.channel.tail);
     u32 state = func_088FE518(game, pointer_cast<Object_088FE518>(self->fourth_context));
     Ptr<Object_088CFEB0_table> table = source->f0;
     u32 target = table->f38;

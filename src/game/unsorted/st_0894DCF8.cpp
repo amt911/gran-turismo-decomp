@@ -124,14 +124,14 @@ GT_FUNCTION(0x089525ECu, update_release_factor_and_flags, Void, (Game &game, Ptr
     const u32 kind = input->vehicle_state.gearbox_type;
     const Ptr<CarState> state = self->state;
     if (kind == 4u) {
-        const u32 held = state->fD;
+        const u32 held = state->engine_stopped;
         if (held != 0u) state->throttle = 0.0f;
         state->f5EC = 1.0f;
         return;
     }
     const Ptr<Object_0893EB08> sensor = address_of(input->vehicle_state);
     if (func_0893EB40(game, sensor) != 0u) {
-        const u32 held = state->fD;
+        const u32 held = state->engine_stopped;
         if (held != 0u) {
             state->f5EC = 0.0f;
         } else {
@@ -157,12 +157,12 @@ GT_FUNCTION(0x089525ECu, update_release_factor_and_flags, Void, (Game &game, Ptr
             state->throttle = blend_value_towards_one(game, amount, lean);
         }
         if (allow_flag == 0u) return;
-        if (state->speed < -limit) state->f510 = 1u;
+        if (state->speed < -limit) state->drive_direction = 1u;
         return;
     }
 
     const Ptr<CarState> current = self->state;
-    const u32 paused = current->fD;
+    const u32 paused = current->engine_stopped;
     const Ptr<CarRecord> controls = self->record;
     if (paused != 0u) {
         current->f5EC = 0.0f;
@@ -172,8 +172,8 @@ GT_FUNCTION(0x089525ECu, update_release_factor_and_flags, Void, (Game &game, Ptr
         const float rest = 1.0f - reading;
         current->f5EC = rest;
         if (!(rest == 0.0f)) {
-            current->f510 = 0u;
-            current->f511 = 0u;
+            current->drive_direction = 0u;
+            current->rearm_flag = 0u;
         }
     } else if (force_zero != 0u) {
         current->f5EC = 0.0f;
@@ -229,7 +229,7 @@ GT_FUNCTION(0x089525ECu, update_release_factor_and_flags, Void, (Game &game, Ptr
     if (state->throttle < target) state->throttle = target;
     if (allow_flag == 0u) return;
     const u32 reversed = state->gear;
-    if (reversed == 0u) state->f510 = 1u;
+    if (reversed == 0u) state->drive_direction = 1u;
 }
 
 // Resets the record that 0x08959180 gives for (`self`, `index`), then tail-calls 0x0895A0D8 with the block of 0x0894CFF8, the

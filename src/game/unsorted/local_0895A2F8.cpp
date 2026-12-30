@@ -55,7 +55,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
 
     // 0x0895A340: the first record and the two fields the state machine compares.
     Ptr<CarState> state = object->state;
-    Ptr<Object_089593B8> record = get_indexed_entry_block(game, object->world, state->f0[0u]);
+    Ptr<Object_089593B8> record = get_indexed_entry_block(game, object->world, state->slot_state[0u]);
     const Ptr<Object_0895A0D8_1> first_sample = address_of(record->first_sample);
     const Ptr<Object_08959704_2> second_sample = address_of(record->second_sample);
 
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
         const u32 current = record->f76;
         const u32 reference = first_sample->f7;
         if (current != reference && jump_too_far(current, reference)) {
-            const u32 enabled = state->fD;
+            const u32 enabled = state->engine_stopped;
             if (enabled == 0u) {
                 return;
             }
@@ -160,7 +160,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
 
     // 0x0895A678: the record the state now points at.
     state = object->state;
-    record = get_indexed_entry_block(game, object->world, state->f0[0u]);
+    record = get_indexed_entry_block(game, object->world, state->slot_state[0u]);
     const u32 used_before = record->used_before;
     const u32 stop_index = record->stop;
     record->used_before = 1u;
@@ -192,10 +192,10 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
                               float_at(game, frame.at(kPoseA + 0x10u)));
             }
             // 0x0895A744: the sampled velocity, and the vertical part that keeps it on the plane whose normal is f64.
-            const float normal_z = state->f64.f0[2u];
+            const float normal_z = state->ground_normal.f0[2u];
             state->velocity.f0[0u] = float_at(game, frame.at(kPoseA + 0x14u));
             state->velocity.f0[1u] = float_at(game, frame.at(kPoseA + 0x18u));
-            const float along_normal = state->f64.f0[0u] * state->velocity.f0[0u] + state->f64.f0[1u] * state->velocity.f0[1u];
+            const float along_normal = state->ground_normal.f0[0u] * state->velocity.f0[0u] + state->ground_normal.f0[1u] * state->velocity.f0[1u];
             const float scaled = normal_z * along_normal;
             if (0.5f <= normal_z) state->velocity.f0[2u] = -scaled / (normal_z * normal_z);
             // 0x0895A7A4: the new yaw value is the sampled float at pose +0x1C.
@@ -228,7 +228,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
             command = shifted < wanted ? wanted : shifted;
         }
         state->steering_angle = command;
-        state->f518 = scale_and_clamp_unit(game, command);
+        state->scaled_input = scale_and_clamp_unit(game, command);
     }
     update_wheel_angles(game, object);
 
@@ -334,10 +334,10 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
                 place_at_pose(game, object, 0u, first, second, 0u, sample->f8[0u], sample->f8[1u], 100.0f + z, sample->f10);
             }
             // 0x0895ABC0: the same velocity update as 0x0895A744, with the sample's own float +0x1C.
-            const float normal_z = state->f64.f0[2u];
+            const float normal_z = state->ground_normal.f0[2u];
             state->velocity.f0[0u] = float_at(game, frame.at(kPoseA + 0x14u));
             state->velocity.f0[1u] = float_at(game, frame.at(kPoseA + 0x18u));
-            const float along_normal = state->f64.f0[0u] * state->velocity.f0[0u] + state->f64.f0[1u] * state->velocity.f0[1u];
+            const float along_normal = state->ground_normal.f0[0u] * state->velocity.f0[0u] + state->ground_normal.f0[1u] * state->velocity.f0[1u];
             const float scaled = normal_z * along_normal;
             state->body_yaw_rate = sample->f1C;
             if (0.5f <= normal_z) state->velocity.f0[2u] = -scaled / (normal_z * normal_z);
@@ -350,7 +350,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
         pose_valid = past_window;
         if (past_window) {
             const Ptr<Object_08898FF8> holder = object->world->manager;
-            if (holder == 0u || state->fD != 0u) {
+            if (holder == 0u || state->engine_stopped != 0u) {
                 // 0x0895AD54: no correction, the state's own angle is the target.
                 local_4 = state->euler[2u];
             } else {
@@ -358,7 +358,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
                 put_float(game, frame.at(kPoseB + 4u), state->position[1u]);
                 put_float(game, frame.at(kPoseB + 8u), state->position[2u] + 1.0f);
                 const u32 method = holder->method_table->f14;
-                const u32 answered = call_pointer(game, method, {holder, state->f0[0u], frame.at(kPoseB), frame.at(0x20u), frame.at(0xCu)}).v0;
+                const u32 answered = call_pointer(game, method, {holder, state->slot_state[0u], frame.at(kPoseB), frame.at(0x20u), frame.at(0xCu)}).v0;
                 if (answered != 0u) {
                     const float direction = compute_arctangent2(game, -float_at(game, frame.at(0x20u)), float_at(game, frame.at(0x24u)));
                     local_8 = direction;
@@ -445,7 +445,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
             }
             // 0x0895AFD8: the ahead offset, clamped to its own limit.
             const float reach = g_08CF355C;
-            const float side_turn = side_accel * state->f58.z;
+            const float side_turn = side_accel * state->side_axis.z;
             const float next_side_speed = side_speed + side_accel * kRate;
             float clamped_ahead;
             float turn_accel = side_turn + 0.0f;
@@ -476,7 +476,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
             const float next_ahead_speed = ahead_speed + ahead_accel * kRate;
             const float next_velocity_x = next_side_speed * float_at(game, frame.at(0xCu)) - local_8 * next_ahead_speed;
             state->velocity.f0[0u] = next_velocity_x;
-            turn_accel = turn_accel + ahead_accel * state->f4C.z;
+            turn_accel = turn_accel + ahead_accel * state->forward_axis.z;
             state->velocity.f0[1u] = next_ahead_speed * float_at(game, frame.at(0xCu)) + next_side_speed * local_8;
             if (turn_accel <= 0.0f) {
                 state->velocity.f0[2u] += turn_accel * kRate;
@@ -488,7 +488,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
 
     // 0x0895B144: the height block of the second sample goes to the state, then the wheels.
     const float height = float_at(game, frame.at(kPoseA + 0x20u));
-    if (pose_valid && state->fD != 0u) {
+    if (pose_valid && state->engine_stopped != 0u) {
         state->velocity.f0[0u] = 0.0f;
         state->velocity.f0[1u] = 0.0f;
         state->body_yaw_rate = 0.0f;

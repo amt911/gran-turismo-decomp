@@ -69,7 +69,7 @@ GT_FUNCTION(0x089B34B0u, set_flag_on_list_nodes, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x089B3BB0u, mProject_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, name, text_08CA567C, frame.at(1u));
     call_address(game, method, {object, name});
     release_string_348(game.rt, game.ctx, word(game, name), frame.at(0u));
@@ -230,7 +230,7 @@ GT_FUNCTION(0x089B88A4u, init_or_destroy_static_lock, Word, (Game &game, u32 pha
 GT_FUNCTION(0x089B99E4u, mNodeGroup_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     const u32 name = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, name, text_08CA5B6C, frame.at(1u));
     call_address(game, method, {object, name});
     release_string_348(game.rt, game.ctx, word(game, name), frame.at(0u));

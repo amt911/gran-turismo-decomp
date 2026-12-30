@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A1B34Cu, initialize_static_pair_and_slot_2, Void, (Game &game, P
 GT_FUNCTION(0x08A1C5CCu, mUsbPspCommPSP_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(0x4u);
-    const u32 handler = self->f0->f108;
+    const u32 handler = self->method_table->f108;
     String_from_text(game, name, text_08CAA224, frame.at(0x1u));
     call_address(game, handler, {self, name});
     const u32 text = word(game, name);

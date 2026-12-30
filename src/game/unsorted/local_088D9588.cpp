@@ -88,33 +88,33 @@ GT_FUNCTION(0x088D9588u, reset_shared_members_after_deadline, Word, (Game &game,
     const u32 deadline_high = word(game, self + 0x714u);
     bool wait = false;
     if ((deadline_low | deadline_high) != 0u) {
-        const u32 high = self->f94;
+        const u32 high = self->timestamp_high;
         if (static_cast<s32>(high) < static_cast<s32>(deadline_high)) {
             return 0u;
         }
-        const u32 low = self->f90;
+        const u32 low = self->timestamp_low;
         if (high == deadline_high && low < deadline_low) {
             return 0u;
         }
     } else {
-        const u64 target = func_088D9C24(game, self, flag_word, self->f90, self->f94);
+        const u64 target = func_088D9C24(game, self, flag_word, self->timestamp_low, self->timestamp_high);
         high_word_before(game, static_cast<u32>(target >> 32));
         put(game, self + 0x710u, static_cast<u32>(target));
         put(game, self + 0x714u, static_cast<u32>(target >> 32));
         if (flag == 0u) {
             return 0u;
         }
-        const u32 high = self->f94;
-        const u32 low = self->f90;
+        const u32 high = self->timestamp_high;
+        const u32 low = self->timestamp_low;
         wait = static_cast<s32>(high) < static_cast<s32>(static_cast<u32>(target >> 32)) || (high == static_cast<u32>(target >> 32) && low < static_cast<u32>(target));
     }
     while (wait) {
         if (query_exit_game_flag(game) != 0u) break;
         sleep_microseconds(game, 0x2710u);
         const u32 high_target = word(game, self + 0x714u);
-        const u32 high = self->f94;
+        const u32 high = self->timestamp_high;
         const u32 low_target = word(game, self + 0x710u);
-        const u32 low = self->f90;
+        const u32 low = self->timestamp_low;
         if (static_cast<s32>(high) < static_cast<s32>(high_target)) continue;
         if (high != high_target) break;
         if (low < low_target) continue;

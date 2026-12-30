@@ -65,7 +65,7 @@ using namespace st_08A11180;
 GT_FUNCTION(0x08A11180u, mActor_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x100u);
     const u32 name_slot = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, name_slot, text_08CA97A4, frame.at(1u));
     call_pointer(game, method, {object, name_slot});
 
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08A11A98u, assign_target_value_and_weak_handle, Word, (Game &game,
 GT_FUNCTION(0x08A123E8u, mStream_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 name_slot = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, name_slot, text_08CA9930, frame.at(1u));
     call_pointer(game, method, {object, name_slot});
 

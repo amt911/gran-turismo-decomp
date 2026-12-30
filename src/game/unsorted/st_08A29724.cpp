@@ -44,10 +44,10 @@ GT_FUNCTION(0x08A2982Cu, register_nine_script_class_methods, Void, (Game &game, 
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CABA2C);
     const Ptr<hModule> block = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, block, &local_0.f0);
+    hModule_construct(game, block, &local_0.symbol);
     put(game, frame.at(4u), block);
     Holder_copy(game, self, frame.at(4u));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     struct Pair {
         u32 name;
         u32 handler;

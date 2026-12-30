@@ -173,18 +173,18 @@ GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> ob
 
     Symbol_from_text(game, &first_name, text_08CA63AC);
     const Ptr<hModule> first_block = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, first_block, &first_name.f0);
+    hModule_construct(game, first_block, &first_name.symbol);
     put(game, frame.at(0xCu), first_block);
     Holder_copy(game, object + 0x3Cu, frame.at(0xCu));
-    Symbol_release(game, &first_name.f0);
+    Symbol_release(game, &first_name.symbol);
 
     GT_LOCAL(Object_08A69B3C, second_name, 0u);
     Symbol_from_text(game, &second_name, text_08CA63BC);
     const Ptr<hModule> second_block = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, second_block, &second_name.f0);
+    hModule_construct(game, second_block, &second_name.symbol);
     local_4 = second_block;
     Holder_copy(game, object + 0x40u, address_of(local_4));
-    Symbol_release(game, &second_name.f0);
+    Symbol_release(game, &second_name.symbol);
 
     constexpr Ptr<Object_089C99DC_defaults> defaults = pointer_cast<Object_089C99DC_defaults>(&g_08C8CC74);
     const u32 last_default = defaults->f1C;

@@ -554,7 +554,7 @@ GT_FUNCTION(0x08AABF00u, create_ushort, Word, (Game &game, u32 out)) {
     const Ptr<stUShort> object = allocate_memory(game, 0x38u, 4u);
     Symbol_from_text(game, &local_0, text_08CB322C);
     stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     object->method_table = methods_08CD4E58;
     local_4 = object;
     Holder_copy_6(game, address_of(local_8), address_of(local_4));

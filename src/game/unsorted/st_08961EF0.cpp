@@ -152,7 +152,7 @@ GT_FUNCTION(0x0896545Cu, find_first_candidate_answer, Word, (Game &game, Ptr<mWi
 // 0x089B9E60 and registers the handler 0x0896585C on the object.
 GT_FUNCTION(0x089655B4u, mWidgetEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, frame.at(4u), text_08CA2498, frame.at(1u));
     call_pointer(game, method, {object, frame.at(4u)});
     release_string_340(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));

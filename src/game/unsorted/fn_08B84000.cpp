@@ -1243,7 +1243,7 @@ GT_FUNCTION(0x08B86E98u, call_named_method_with_argument, Void, (Game &game, Ptr
     (void)gt_core_holder_destroy(game, &local_C.value_holder);
     (void)gt_core_holder_destroy(game, &local_4);
     (void)gt_core_holder_destroy(game, &local_0);
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
 }
 
 // create_named_structure_2(target, text, a2): a holder on the frame is filled (Symbol_from_text(&holder)), a 0x5C-byte object from allocate_memory(0x5C, 4) is built by stStructure_construct(object, &holder, a2), its
@@ -1257,7 +1257,7 @@ GT_FUNCTION(0x08B86F3Cu, create_named_structure_2, Void, (Game &game, u32 target
     stStructure_construct(game, object, address_of(holder), third);
     put(game, slot, object);
     Holder_copy_6(game, target, slot);
-    Symbol_release(game, &holder.f0);
+    Symbol_release(game, &holder.symbol);
 }
 
 // func_XXXXXXXX (new_holder_temp_a2): see new_holder_temp (constructor, vtable); the extra argument is a2.
@@ -1271,7 +1271,7 @@ GT_FUNCTION(0x08B86FB0u, register_named_method, Word, (Game &game, Ptr<Object_08
     Class_08CD42B8_construct(game, address_of(object->method_table), address_of(local_8));
     object->method_table = methods_08CD4658;
     object->callback = extra;
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
     local_0 = object;
     func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, target, &local_4);
@@ -1289,7 +1289,7 @@ GT_FUNCTION(0x08B8705Cu, register_named_member, Word, (Game &game, Ptr<Object_08
     Class_08CD4120_construct(game, address_of(object->method_table), address_of(local_8));
     object->method_table = methods_08CD45C8;
     object->callback = extra;
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
     local_0 = object;
     func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, target, &local_4);

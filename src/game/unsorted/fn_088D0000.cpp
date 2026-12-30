@@ -392,7 +392,7 @@ GT_FUNCTION(0x088D0DC4u, record_mark_crossing_times, Void, (Game &game, Ptr<Obje
     if (measure < limit) return;
 
     for (u32 index = 0u; index != 4u; ++index) {
-        const u32 raw = get_big_endian_table_value(game, address_of(source->f4[0u]), index);
+        const u32 raw = get_big_endian_table_value(game, address_of(source->course_codes[0u]), index);
         const float value = static_cast<float>(signed_of(raw));
         if (value < 0.0f) continue;
         const float scaled = wrap_by_period_3(game, converter, value);
@@ -980,7 +980,7 @@ GT_FUNCTION(0x088D3020u, apply_table_event, Void, (Game &game, Ptr<Object_088D2A
     const Ptr<Object_088D3020_entry> entry = kEventTable + 24u * state;
     const Ptr<Object_08865F04_2> object = self->header;
     const u32 flag = entry->f10;
-    if (flag == 1u) put8(game, object->f5E8.channel.head, flag);
+    if (flag == 1u) put8(game, object->race_session.channel.head, flag);
     if (entry->f8 != 2u) return;
     GT_FRAME(0x10u);
     if (RaceParameter_race_type(game, object + 4u) == 0u) return;
@@ -1038,7 +1038,7 @@ GT_FUNCTION(0x088D3E98u, set_start_grid_pose, Void, (Game &game, Ptr<Object_088D
     clear_contact_record(game, out);
     const Ptr<Object_08865F04_2> header = obj->header;
     const u32 count = signed_of(arg3) < 0 ? arg2 : arg2 - arg3;
-    const Ptr<Object_088C9544_1> owner = pointer_cast<Object_088C9544_1>(header->f5E8.channel.tail);
+    const Ptr<Object_088C9544_1> owner = pointer_cast<Object_088C9544_1>(header->race_session.channel.tail);
     const Ptr<Object_088D2B34_result> record = get_value_with_override(game, obj);
     float spacing;
     float base_offset = std::bit_cast<float>(0xC3C80000u);

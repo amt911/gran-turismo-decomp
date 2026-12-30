@@ -279,10 +279,10 @@ GT_FUNCTION(0x08A26B98u, register_script_method, Void, (Game &game, Ptr<u32> sel
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     (void)Symbol_from_text(game, &local_0, text_08CAB304);
     const Ptr<hModule> object = allocate_memory(game, 56u, 4u);
-    (void)hModule_construct(game, object, &local_0.f0);
+    (void)hModule_construct(game, object, &local_0.symbol);
     put(game, frame.at(4u), object);
     (void)Holder_copy(game, self, frame.at(4u));
-    (void)Symbol_release(game, &local_0.f0);
+    (void)Symbol_release(game, &local_0.symbol);
     const Ptr<Object_08A8220C> target = *self;
     if (target == 0u) (void)gt_core_null_object_check(game);
     (void)register_named_method(game, pointer_cast<Object_08808D54>(target), text_08CAB314, 0x08A26C38u);
@@ -476,10 +476,10 @@ GT_FUNCTION(0x08A278B0u, register_product_info_methods, Void, (Game &game, Ptr<u
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CAB578);
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, object, &local_0.f0);
+    hModule_construct(game, object, &local_0.symbol);
     put(game, frame.at(4u), object);
     Holder_copy(game, holder, frame.at(4u));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     for (const auto &method : methods) {
         const Ptr<Object_08A8220C> target = *holder;
         if (target == 0u) gt_core_null_object_check(game);

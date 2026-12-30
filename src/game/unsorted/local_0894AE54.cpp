@@ -110,7 +110,7 @@ GT_FUNCTION(0x0894AE54u, accumulate_wheel_forces, Void, (Game &game, Ptr<Car> se
         const float torque = fsub(fmul(force_y, contact->f14), fmul(force_x, contact->f18));
         sum_y = fadd(sum_y, torque);
     }
-    const u32 flags = state->f0[1u];
+    const u32 flags = state->slot_state[1u];
     if (flags >= 0x7Du) {
         const float load = state->wheel_load;
         if (0.0f < load) {

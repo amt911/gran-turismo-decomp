@@ -37,7 +37,7 @@ GT_FUNCTION(0x0888DD84u, Class_08CC1B78_update_race_states, Word, (Game &game, P
     GT_LOCAL(Object_0888B24C_3, local_C, 0xCu);
     GT_LOCAL(Object_0888B24C_3, local_14, 0x14u);
     const s32 count = static_cast<s32>(count_argument);
-    const Ptr<Object_088D1858_2> scene = pointer_cast<Object_088D1858_2>(self->entry_list->f5E8.channel.head);
+    const Ptr<Object_088D1858_2> scene = pointer_cast<Object_088D1858_2>(self->entry_list->race_session.channel.head);
     put(game, frame.at(0x290u), scene);
     put(game, frame.at(0x294u), ids);
     const u32 record_copy = frame.at(0xB8u);

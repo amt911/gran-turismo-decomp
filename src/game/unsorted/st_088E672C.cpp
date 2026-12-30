@@ -109,7 +109,7 @@ GT_FUNCTION(0x088E9520u, sort_entry_indices, Void, (Game &game, Ptr<Object_08865
             const Ptr<u16> cell = word(game, object + 0x138u) + offset;
             const u32 previous = u16_at(game, cell - 2u);
             const u32 current = *cell;
-            const Ptr<Object_088D9B9C_table> entries = object->fC0;
+            const Ptr<Object_088D9B9C_table> entries = object->slot_table;
             if (compare_by_sort_key(game, address_of(entries->f0[current]), context, address_of(entries->f0[previous])) != 0u) {
                 const Ptr<u16> swap_cell = word(game, object + 0x138u) + offset;
                 const u32 left = u16_at(game, swap_cell - 2u);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x088E9A6Cu, update_boost_ratios, Void, (Game &game, Ptr<Object_0886
         return;
     }
     for (s32 index = 0; index < signed_of(func_088D9F80(game, object)); ++index) {
-        const Ptr<Object_088E7E94> entry = address_of(object->fC0->f0[index]);
+        const Ptr<Object_088E7E94> entry = address_of(object->slot_table->f0[index]);
         if (entry->linked_object == 0u || entry->entry_type != 1u) continue;
         if (is_effective_flag_set(game, entry) != 0u) {
             update_boost_ratio(game, object, start, static_cast<u32>(index));

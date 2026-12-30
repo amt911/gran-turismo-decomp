@@ -156,7 +156,7 @@ GT_FUNCTION(0x088DC974u, sort_grid_order, Void, (Game &game, Ptr<Object_08865F04
         const u32 rank = static_cast<u32>(i);
         store16(game, frame.at(8u) + slot * 2u, ((rank & 0x00FF00FFu) << 8u) | ((rank >> 8u) & 0x00FF00FFu));
     }
-    set_grid_list(game, address_of(owner->f4[0u]), frame.at(8u));
+    set_grid_list(game, address_of(owner->course_codes[0u]), frame.at(8u));
 }
 
 } // namespace gt::game

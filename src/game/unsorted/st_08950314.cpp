@@ -66,7 +66,7 @@ using namespace st_08950314;
 GT_FUNCTION(0x08950314u, step_damped_value, Void, (Game &game, Ptr<Car> owner)) {
     GT_FRAME(0x20u);
     const Ptr<CarState> sub = owner->state;
-    const u32 mode = sub->f50C;
+    const u32 mode = sub->gear_state;
     const float scale = sub->steering_angle;
     float blend = 0.0f;
     if (mode == 3u) {
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08959C9Cu, record_entry_event, Void, (Game &game, Ptr<Car> owner, 
     if (packet->f0 + 1u < 2u) {
         return;
     }
-    const Ptr<Object_089593B8> record = get_indexed_entry_block(game, owner->world, owner->state->f0[0u]);
+    const Ptr<Object_089593B8> record = get_indexed_entry_block(game, owner->world, owner->state->slot_state[0u]);
     const u32 previous_id = record->first_sample.f0;
     const u32 packet_id = packet->f0;
     if (previous_id == packet_id) {

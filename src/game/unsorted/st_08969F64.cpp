@@ -92,24 +92,24 @@ GT_FUNCTION(0x0896A09Cu, refresh_tree_kind_one, Void, (Game &game, Ptr<Object_08
 // fields, skipping the parts that are identity. a0 = the object.
 GT_FUNCTION(0x0896AD58u, rebuild_transform_matrix, Void, (Game &game, Ptr<Object_08808D54> self)) {
     constexpr u32 matrix_name = text_08CA28B4;
-    const Ptr<Object_0896AD58_slot> slot = address_of(self->fA0);
+    const Ptr<Object_0896AD58_slot> slot = address_of(self->matrix);
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
-    const u32 flags = self->fE0;
+    const u32 flags = self->state_flags;
     const Ptr<Object_0897D738> current = slot->f0;
-    self->fE0 = with_bit_field(flags, 0u, 20u, 1u);
+    self->state_flags = with_bit_field(flags, 0u, 20u, 1u);
     if (current != 0u) set_identity(game, current);
 
     const float epsilon = float_of(0x34000000u);
-    const float x = self->fBC;
-    const float y = self->fC0;
-    const float scale_x = self->fB4;
-    const float scale_y = self->fB8;
-    const float shear_first = self->fAC;
-    const float shear_second = self->fB0;
-    const float angle = self->fC4;
+    const float x = self->position_x;
+    const float y = self->position_y;
+    const float scale_x = self->scale_x;
+    const float scale_y = self->scale_y;
+    const float shear_first = self->shear_first;
+    const float shear_second = self->shear_second;
+    const float angle = self->angle;
     const bool translated = epsilon <= std::fabs(x) || epsilon <= std::fabs(y);
     const bool rotated = epsilon <= std::fabs(angle);
     const bool scaled = epsilon <= std::fabs(scale_x - 1.0f) || epsilon <= std::fabs(scale_y - 1.0f);
@@ -129,8 +129,8 @@ GT_FUNCTION(0x0896AD58u, rebuild_transform_matrix, Void, (Game &game, Ptr<Object
     if (!around_pivot) return;
 
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_4, &local_8);
-    const float pivot_x = psp_mul(self->fA4, local_4);
-    const float pivot_y = psp_mul(self->fA8, local_8);
+    const float pivot_x = psp_mul(self->pivot_x, local_4);
+    const float pivot_y = psp_mul(self->pivot_y, local_8);
     u32 matrix = checked_054(game.rt, game.ctx, slot->f0, matrix_name);
     func_0897D7F4(game, matrix, pivot_x, pivot_y);
     if (rotated) {
@@ -274,7 +274,7 @@ GT_FUNCTION(0x0896FC0Cu, mWidget_call_named_method_with_self, Word, (Game &game,
     Holder_make_empty(game, address_of(method));
     Symbol_from_text(game, &name, text_08CA2B3C);
     lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), address_of(method), address_of(name));
-    Symbol_release(game, &name.f0);
+    Symbol_release(game, &name.symbol);
     if (method == 0u) {
         gt_core_holder_destroy(game, &method);
         return 0u;

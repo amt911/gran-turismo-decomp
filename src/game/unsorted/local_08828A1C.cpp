@@ -44,7 +44,7 @@ GT_FUNCTION(0x088DCFD0u, run_pending_car_request, Word, (Game &game, Ptr<Object_
     const Ptr<Object_08865F04_2> object = request->f28;
     const u32 id = request->f20;
     const Ptr<Object_088E7E94> holder = request->f1C;
-    const Ptr<Object_08ACD7F4_1> lock = address_of(object->fC8);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(object->lock);
     gt_libc_page_heap_heap_lock(game, lock);
     if (check_entry_id_active(game, object, id) != 0u) {
         gt_libc_page_heap_heap_unlock(game, lock);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x088DCFD0u, run_pending_car_request, Word, (Game &game, Ptr<Object_
             return mark_linked_entry_flag(game, holder);
         }
         holder->f2C8 = 3u;
-        const u64 answer = func_088D9C24(game, object, lookup.a1, object->f90, object->f94);
+        const u64 answer = func_088D9C24(game, object, lookup.a1, object->timestamp_low, object->timestamp_high);
         holder->timestamp_low = static_cast<u32>(answer);
         holder->timestamp_high = static_cast<u32>(answer >> 32);
         holder->pending_flag = 0u;

@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A16708u, move_focus, Word, (Game &game, Ptr<Object_08A15534> sta
     const Ptr<Object_08808D54> focused = find_outermost_focused_match(game, view);
     state->focused_node = focused;
     for (Ptr<Object_08808D54> node = get_focused_widget(game, view); node != 0u; node = func_08965CE0(game, node)) {
-        if ((node->fE0 & 0x02000000u) != 0u) {
+        if ((node->state_flags & 0x02000000u) != 0u) {
             state->node = node;
             break;
         }

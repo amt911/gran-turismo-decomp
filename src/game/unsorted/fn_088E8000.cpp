@@ -535,18 +535,18 @@ GT_FUNCTION(0x088E9838u, update_boost_ratio, Void, (Game &game, Ptr<Object_08865
             sign = 0u;
         }
         if (signed_of(count) > 0) {
-            value = get_first_boost_ratio(game, address_of(self->f4[0u]), sign) + 1.0f;
+            value = get_first_boost_ratio(game, address_of(self->course_codes[0u]), sign) + 1.0f;
         } else {
-            const float limit = get_third_boost_value(game, address_of(self->f4[0u]), sign);
+            const float limit = get_third_boost_value(game, address_of(self->course_codes[0u]), sign);
             if (limit <= magnitude) {
-                value = get_first_boost_ratio(game, address_of(self->f4[0u]), sign) + 1.0f;
+                value = get_first_boost_ratio(game, address_of(self->course_codes[0u]), sign) + 1.0f;
             } else {
-                const float second_limit = get_second_boost_value(game, address_of(self->f4[0u]), sign);
+                const float second_limit = get_second_boost_value(game, address_of(self->course_codes[0u]), sign);
                 if (second_limit < magnitude) {
-                    const float a = get_second_boost_value(game, address_of(self->f4[0u]), sign);
-                    const float b = get_third_boost_value(game, address_of(self->f4[0u]), sign);
-                    const float c = get_second_boost_value(game, address_of(self->f4[0u]), sign);
-                    const float d = get_first_boost_ratio(game, address_of(self->f4[0u]), sign);
+                    const float a = get_second_boost_value(game, address_of(self->course_codes[0u]), sign);
+                    const float b = get_third_boost_value(game, address_of(self->course_codes[0u]), sign);
+                    const float c = get_second_boost_value(game, address_of(self->course_codes[0u]), sign);
+                    const float d = get_first_boost_ratio(game, address_of(self->course_codes[0u]), sign);
                     value = ((magnitude - a) / (b - c)) * d + 1.0f;
                 } else {
                     value = 1.0f;
@@ -567,12 +567,12 @@ GT_FUNCTION(0x088E9B90u, update_race_events, Void, (Game &game, Ptr<Object_08865
     put(game, frame.at(0x28u), time_lo);
     put(game, frame.at(0x2Cu), time_hi);
     if (word(game, race + 0x148u) == 0u) return;
-    const Ptr<Object_08861CB0_1> rules = address_of(race->f4[0u]);
+    const Ptr<Object_08861CB0_1> rules = address_of(race->course_codes[0u]);
     // Counters and results that the original keeps in its frame and reads back after the calls.
     const auto kept = [&](u32 offset) { return word(game, frame.at(offset)); };
     const auto keep = [&](u32 offset, u32 value) { put(game, frame.at(offset), value); };
     const auto key_at = [&](u32 index) { return u16_at(game, word(game, race + 0x138u) + index * 2u); };
-    const auto car_of = [&](u32 key) { return race->fC0 + key * 0x2F8u; };
+    const auto car_of = [&](u32 key) { return race->slot_table + key * 0x2F8u; };
     const auto keys = [&]() { return word(game, race + 0x13Cu); };
     const auto listener = [&]() { return word(game, race + 0x134u); };
     const auto skipped = [&](Ptr<Object_088E7E94> car) {
@@ -590,14 +590,14 @@ GT_FUNCTION(0x088E9B90u, update_race_events, Void, (Game &game, Ptr<Object_08865
             const Ptr<Object_088E7E94> car = car_of(key);
             if (car->is_player != 0u) continue;
             const Ptr<Object_0888C228_1> state = address_of(car->track_progress);
-            const Ptr<Object_088E5C88_entry> record = get_table_record(game, race->f5E8.channel.node.f4, key);
+            const Ptr<Object_088E5C88_entry> record = get_table_record(game, race->race_session.channel.node.f4, key);
             const u32 slot = state->f30;
             record->key = key;
             put16(game, record + 2u, state->f10);
             put8(game, record + 4u, slot);
             put8(game, record + 5u, started ? 1u : 0u);
             put(game, record + slot * 4u + 0x10u, get_entry_difference(game, state, slot));
-            const u32 body = race->fC0->f0[key].linked_object;
+            const u32 body = race->slot_table->f0[key].linked_object;
             const float velocity = call_virtual(game, body, 0x1Cu, {body}).f0;
             const u32 speed = truncated_word(psp_mul(velocity, float_of(0x40666666u)));
             if (started) {
@@ -613,7 +613,7 @@ GT_FUNCTION(0x088E9B90u, update_race_events, Void, (Game &game, Ptr<Object_08865
             }
             put(game, record + 0x78u, race->f80);
             put(game, record + 0x7Cu, race->f84);
-            mark_table_entry(game, race->f5E8.channel.node.f4, key);
+            mark_table_entry(game, race->race_session.channel.node.f4, key);
         }
     };
 
@@ -639,7 +639,7 @@ GT_FUNCTION(0x088E9B90u, update_race_events, Void, (Game &game, Ptr<Object_08865
     for (u32 index = 0u; any && index != count; ++index) {
         const u32 key = key_at(index);
         const Ptr<Object_088E7E94> car = car_of(key);
-        if (skipped(car) || u8_at(game, race->f5E8.channel.head) == 0u) continue;
+        if (skipped(car) || u8_at(game, race->race_session.channel.head) == 0u) continue;
         if (car->is_player != 0u || car->track_progress.current_value == 0u || car->track_progress.previous_value != 0u) continue;
         Ptr<u16>{keys()}[collected] = key;
         ++collected;
@@ -667,7 +667,7 @@ GT_FUNCTION(0x088E9B90u, update_race_events, Void, (Game &game, Ptr<Object_08865
         }
         if (kept(0x4u) != 0u) {
             notify(0x5Cu, kept(0x4u));
-            if (race->f5E8.channel.node.f4 != 0u && u8_at(game, race + 0x27u) != 0u) record_cars(0x4u, false);
+            if (race->race_session.channel.node.f4 != 0u && u8_at(game, race + 0x27u) != 0u) record_cars(0x4u, false);
         }
     }
 
@@ -729,7 +729,7 @@ GT_FUNCTION(0x088E9B90u, update_race_events, Void, (Game &game, Ptr<Object_08865
             }
         }
         if (func_088DAA84(game, race) != 0u && listener() != 0u && state->f44 != state->f40) {
-            const Ptr<Object_088E7790> viewer = pointer_cast<Object_088E7790>(race->f5E8.channel.depth);
+            const Ptr<Object_088E7790> viewer = pointer_cast<Object_088E7790>(race->race_session.channel.depth);
             const u32 behind = car->track_progress.f40;
             const u32 ahead = car->track_progress.f44;
             if (viewer != 0u && signed_of(behind) < signed_of(ahead)) record_delta_at_key(game, viewer, key, key_at(ahead));
@@ -741,7 +741,7 @@ GT_FUNCTION(0x088E9B90u, update_race_events, Void, (Game &game, Ptr<Object_08865
     if (listener() != 0u) {
         if (kept(0x0u) != 0u) {
             notify(0x50u, kept(0x0u));
-            if (race->f5E8.channel.node.f4 != 0u && u8_at(game, race + 0x27u) != 0u) record_cars(0x0u, true);
+            if (race->race_session.channel.node.f4 != 0u && u8_at(game, race + 0x27u) != 0u) record_cars(0x0u, true);
         }
         if (kept(0x10u) != 0u) {
             const Ptr<Object_0888B208> object = listener();

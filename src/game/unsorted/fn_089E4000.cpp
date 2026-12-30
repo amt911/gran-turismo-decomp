@@ -290,7 +290,7 @@ GT_FUNCTION(0x089E583Cu, place_item_widget, Word, (Game &game, Ptr<Object_089699
     set_bounds_2(game, child, &local_C, &local_8, &local_4, &local_0);
     const u32 flags = Ptr<Object_089E583C_given>(get_current_array_element(game, self, index))->f20;
     const u32 locked = ((flags & 0x10000u) != 0u && (flags & 0x20000u) != 0u) ? 1u : 0u;
-    child->fE0 = (child->fE0 & ~(1u << 14)) | (locked << 14);
+    child->state_flags = (child->state_flags & ~(1u << 14)) | (locked << 14);
     record = get_current_array_element(game, self, index);
     mWidget_set_active(game, child, (Ptr<Object_089E583C_record_v2>(record)->f20 >> 19) & 1u);
     record = get_current_array_element(game, self, index);
@@ -450,7 +450,7 @@ GT_FUNCTION(0x089E778Cu, set_item_widget, Void, (Game &game, Ptr<Object_089699D8
         mWidget_set_insensitive(game, temporary, value);
         temporary = local_4;
         if (temporary == 0u) gt_core_null_object_check(game);
-        temporary->f60 |= 8u;
+        temporary->flags |= 8u;
         if (flag != 0u) {
             temporary = local_4;
             if (temporary == 0u) gt_core_null_object_check(game);

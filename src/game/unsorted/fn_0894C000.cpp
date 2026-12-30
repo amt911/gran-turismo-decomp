@@ -451,10 +451,10 @@ GT_FUNCTION(0x0894DD9Cu, step_car_physics, Word, (Game &game, Ptr<World> world))
         const Ptr<Car> car = car_of(index);
         const Ptr<CarState> constants = car->state;
         clear_feedback_level_if_allowed(game, car);
-        constants->fD = 0u;
+        constants->engine_stopped = 0u;
         const Ptr<Object_08898FF8> active = world->manager;
         if (active != 0u && vcall(active, 0x1Cu, {active, index}).v0 != 0u) {
-            constants->fD = 1u;
+            constants->engine_stopped = 1u;
         }
         update_feedback_scale(game, car, constants->speed);
         clear_flags_and_counters(game, &input);
@@ -462,7 +462,7 @@ GT_FUNCTION(0x0894DD9Cu, step_car_physics, Word, (Game &game, Ptr<World> world))
         put_float(game, frame.at(0x18u), 1.0f);
         const Ptr<Object_0894CFD8_result> drive = car->telemetry;
         drive->f8 = 1.0f;
-        constants->fE = 0u;
+        constants->override_flag = 0u;
         const Ptr<Object_08898FF8> controller = world->manager;
         const auto gear_request = [&] {
             vcall(world->manager, 0x24u, {world->manager, index, constants + 0x764u});
@@ -481,7 +481,7 @@ GT_FUNCTION(0x0894DD9Cu, step_car_physics, Word, (Game &game, Ptr<World> world))
         } else {
             const u32 mode = vcall(controller, 8u, {controller, index}).v0;
             if (mode == 0u) {
-                if (constants->f3 == 4) {
+                if (constants->balance_mode == 4) {
                     save_and_clear_state(game, car);
                 } else {
                     vcall(world->manager, 0xCu, {world->manager, index, address_of(input)});
@@ -493,8 +493,8 @@ GT_FUNCTION(0x0894DD9Cu, step_car_physics, Word, (Game &game, Ptr<World> world))
             } else if (mode == 1u) {
                 vcall(world->manager, 0x10u, {world->manager, index, frame.at(4u)});
                 const float grip = float_at(game, frame.at(0x18u));
-                if (constants->f3 == 0u) {
-                    constants->fE = 1u;
+                if (constants->balance_mode == 0u) {
+                    constants->override_flag = 1u;
                 } else {
                     drive->f8 = grip;
                     if (grip == 0.0f) drive->f8 = 1.0f;
@@ -505,7 +505,7 @@ GT_FUNCTION(0x0894DD9Cu, step_car_physics, Word, (Game &game, Ptr<World> world))
                 save_and_clear_state(game, car);
             }
         }
-        if (car->state->f3 != 4) {
+        if (car->state->balance_mode != 4) {
             update_wheel_angles(game, car);
             compute_wheel_drive_forces(game, car);
             update_wheel_slip_ratios(game, car);
@@ -761,8 +761,8 @@ GT_FUNCTION(0x0894F6C8u, update_driving_assists, Void, (Game &game, Ptr<Car> sel
     constexpr u32 kTable = &g_08CDE508;
     bits(sp[0]) = 0u;
     bits(sp[1]) = 0u;
-    const s32 mode = state->f3;
-    const bool alternate = mode == 2 || state->fE != 0u;
+    const s32 mode = state->balance_mode;
+    const bool alternate = mode == 2 || state->override_flag != 0u;
     do {
         if (state->speed <= 0.0f) break;
         float sum = 0.0f;
@@ -888,10 +888,10 @@ GT_FUNCTION(0x0894F6C8u, update_driving_assists, Void, (Game &game, Ptr<Car> sel
     bits(state->drive_slip_position) = bits(sp[1]);
     state->assist_mode = 0u;
     apply_throttle_limits(game, self);
-    const s32 end_mode = state->f3;
+    const s32 end_mode = state->balance_mode;
     bool finish_with_0894F63C = false; // true: 0x0894F63C, false: 0x0894F5D0
     if (end_mode == 0) {
-        finish_with_0894F63C = state->fE != 0u && state->fD == 0u;
+        finish_with_0894F63C = state->override_flag != 0u && state->engine_stopped == 0u;
     } else if (end_mode == 2) {
         finish_with_0894F63C = true;
     } else {

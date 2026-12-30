@@ -133,10 +133,10 @@ GT_FUNCTION(0x089B5BD8u, find_unflagged_index_from, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     const Ptr<Object_08808D54> head = self->child_list;
     if (head != 0u) {
-        Ptr<Object_08808D54> object = head->fE8.fC;
+        Ptr<Object_08808D54> object = head->child_list.fC;
         s32 index = 0;
         while (object != 0u) {
-            const u32 flag = object->fE0 & 0x1000u;
+            const u32 flag = object->state_flags & 0x1000u;
             if (flag == 0u) {
                 if (index >= limit) {
                     return static_cast<u32>(index);
@@ -156,9 +156,9 @@ GT_FUNCTION(0x089B5CD4u, get_unflagged_child_index, Word, (Game &game, Ptr<Objec
     s32 index = -1;
     const Ptr<Object_08808D54> head = self->child_list;
     if (head != 0u) {
-        Ptr<Object_08808D54> object = head->fE8.fC;
+        Ptr<Object_08808D54> object = head->child_list.fC;
         while (object != 0u) {
-            const u32 flag = object->fE0 & 0x1000u;
+            const u32 flag = object->state_flags & 0x1000u;
             if (flag == 0u) {
                 ++index;
                 if (object == target) break;

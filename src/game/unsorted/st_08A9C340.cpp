@@ -187,7 +187,7 @@ GT_FUNCTION(0x08A9FA9Cu, get_global_value_by_name, Void, (Game &game, Ptr<u32> o
     const u32 object = required_102(game.rt, game.ctx, *slot, text_08CB2784);
     Symbol_from_text(game, &name, input);
     lookup_named_value_by_key(game, object, address_of(result), address_of(name));
-    Symbol_release(game, &name.f0);
+    Symbol_release(game, &name.symbol);
     Holder_copy_3(game, out, &result);
     gt_core_holder_destroy(game, &result);
     gt_core_holder_destroy(game, &owner);
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08AA027Cu, get_float_global_by_name, Void, (Game &game, Ptr<float>
     const u32 object = required_102(game.rt, game.ctx, *slot, text_08CB2784);
     Symbol_from_text(game, &key, source);
     lookup_named_value_by_key(game, object, address_of(number), address_of(key));
-    Symbol_release(game, &key.f0);
+    Symbol_release(game, &key.symbol);
 
     const Ptr<Object_08A87824> result = number;
     if (result != 0u) {

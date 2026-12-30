@@ -249,7 +249,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
     const GuestResult both_2 = call_virtual(game, event, 0x38u, {event, admin});
     const u32 pair_low = both_2.v0;
     const u32 pair_high = both_2.v1;
-    const Ptr<Object_08861CB0_1> rules = address_of(admin->f4[0u]);
+    const Ptr<Object_08861CB0_1> rules = address_of(admin->course_codes[0u]);
     table->pair_high = pair_high;
     table->pair_low = pair_low;
     table->race_type = RaceParameter_race_type(game, rules);
@@ -485,7 +485,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
 
         if (RaceParameter_race_type(game, self->f5AC + 4u) == 2u) {
             record->f146 = 1u;
-            const Ptr<Object_088CEA34> setup = pointer_cast<Object_088CEA34>(self->f5AC->f5E8.channel.owner_thread);
+            const Ptr<Object_088CEA34> setup = pointer_cast<Object_088CEA34>(self->f5AC->race_session.channel.owner_thread);
             if (setup != 0u) copy_setup_r2004(game.rt, game.ctx, record, setup);
         } else {
             record->f146 = 0u;

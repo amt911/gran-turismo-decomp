@@ -645,10 +645,10 @@ GT_FUNCTION(0x089B5B3Cu, find_child_position_at_or_before, Word, (Game &game, Pt
     s32 position = -1;
     if (self->child_list != 0u) {
         position = static_cast<s32>(count_unflagged_children(game, self->child_list)) - 1;
-        Ptr<Object_08808D54> node = self->child_list->fE8.f10;
+        Ptr<Object_08808D54> node = self->child_list->child_list.f10;
         bool found = false;
         while (node != 0u) {
-            if ((node->fE0 & 0x1000u) == 0u) {
+            if ((node->state_flags & 0x1000u) == 0u) {
                 if (!(limit < position) && mWidget_get_insensitive(game, node) == 0u) {
                     found = true;
                     break;
@@ -669,10 +669,10 @@ GT_FUNCTION(0x089B5D48u, get_unflagged_child_at, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x10u);
     Ptr<Object_08808D54> object = 0u;
     const Ptr<Object_08808D54> head = self->child_list;
-    if (head != 0u) object = head->fE8.fC;
+    if (head != 0u) object = head->child_list.fC;
     u32 count = 0u;
     while (object != 0u) {
-        if ((object->fE0 & 0x1000u) == 0u) {
+        if ((object->state_flags & 0x1000u) == 0u) {
             const bool at_limit = count == limit;
             ++count;
             if (at_limit) break;
@@ -1039,7 +1039,7 @@ GT_FUNCTION(0x089B7A08u, build_labelled_option_item, Void, (Game &game, Ptr<Obje
         Symbol_from_text(game, &name, text_08CA59BC);
         lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(object), address_of(holder), address_of(name));
         visible.set(0u, address_of(item));
-        Symbol_release(game, &name.f0);
+        Symbol_release(game, &name.symbol);
         visible.set(8u, address_of(child_slot));
         clone_object(game, pointer_cast<Object_08A77444>(&item), pointer_cast<Object_08A77444_1>(handle));
         mWidget_holder_from(game, address_of(child_slot), &item);
@@ -1078,8 +1078,8 @@ GT_FUNCTION(0x089B7A08u, build_labelled_option_item, Void, (Game &game, Ptr<Obje
         child = child_of_slot();
         mWidget_set_active(game, child, 0u);
         child = child_of_slot();
-        const u32 flags = with_bit_field(child->fE0, 0u, 17u, 1u);
-        child->fE0 = flags;
+        const u32 flags = with_bit_field(child->state_flags, 0u, 17u, 1u);
+        child->state_flags = flags;
         low_word_before(game, flags);
         child = child_of_slot();
         mWidget_set_packing(game, child, 1u);

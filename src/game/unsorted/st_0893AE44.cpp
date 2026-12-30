@@ -49,15 +49,15 @@ GT_FUNCTION(0x08940154u, get_level_in_eighths, Word, (Game &game, Ptr<Car> self)
 GT_FUNCTION(0x08940290u, apply_request_modes, Void, (Game &game, Ptr<Car> self, Ptr<Object_08940218_1> source)) {
     GT_FRAME(0x10u);
     const Ptr<CarState> owner = self->state;
-    owner->f8 = source->f8;
+    owner->tire_offset = source->f8;
     const s32 index = source->index;
     const u32 answer = get_mode_code(game, self->world);
     if (answer != 0u) {
-        owner->f9 = 0u;
+        owner->side_mode = 0u;
     } else if (index == -1) {
-        owner->f9 = owner->f8;
+        owner->side_mode = owner->tire_offset;
     } else {
-        owner->f9 = static_cast<u32>(index) & 0xFFu;
+        owner->side_mode = static_cast<u32>(index) & 0xFFu;
     }
     const s32 mode = source->mode;
     if (mode == 1 || mode == 3) {
@@ -85,7 +85,7 @@ GT_FUNCTION(0x0894052Cu, apply_mode_from_record, Void, (Game &game, Ptr<Car> sel
     const Ptr<CarState> target = self->state;
     func_089525D4(game, self, mode);
     const u32 value = record->fD;
-    target->fB = value;
+    target->action_mask = value;
 }
 
 // (value): returns 100.0f / float(value & 0xFF).

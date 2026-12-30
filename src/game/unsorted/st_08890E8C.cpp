@@ -69,7 +69,7 @@ GT_FUNCTION(0x08890E8Cu, update_replay_header_for_entries, Void, (Game &game, Pt
         const u32 half = find_position_of_id(game, source, entry);
         block->f70[entry] = __builtin_bswap16(static_cast<u16>(half));
     }
-    const Ptr<Object_088CEA34> handle = pointer_cast<Object_088CEA34>(source->f5E8.channel.owner_thread);
+    const Ptr<Object_088CEA34> handle = pointer_cast<Object_088CEA34>(source->race_session.channel.owner_thread);
     u32 value = 0u;
     if (flag != 0u && handle != 0u) value = __builtin_bswap32(func_088CEF68(game, handle));
     block->f6C = value;

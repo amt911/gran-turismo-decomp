@@ -619,7 +619,7 @@ GT_FUNCTION(0x089C5A28u, unload_and_remove_entry, Void, (Game &game, Ptr<Object_
         if ((flag & 255u) != 0u) {
             const Ptr<Object_08808D54> object = holder->f0;
             if (object == 0u) (void)gt_core_null_object_check(game);
-            call_pointer(game, object->f0->f154, {object, self});
+            call_pointer(game, object->method_table->f154, {object, self});
         }
         (void)clear_caches_recursively(game, pointer_cast<Object_089675A0>(holder->f0));
         target = self->f30.fC;

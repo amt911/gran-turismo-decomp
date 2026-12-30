@@ -898,7 +898,7 @@ GT_FUNCTION(0x089EF234u, func_089EF234, Word, (Game &game)) {
 GT_FUNCTION(0x089EF278u, mGraphFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 set_name = self->f0->f108;
+    const u32 set_name = self->method_table->f108;
     String_from_text(game, text, text_08CA7EB4, frame.at(1u));
     call_address(game, set_name, {self, text});
     const u32 data = word(game, text);

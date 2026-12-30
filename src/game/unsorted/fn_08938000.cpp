@@ -941,12 +941,12 @@ GT_FUNCTION(0x0893B494u, update_level_bytes, Void, (Game &game, Ptr<Object_0893B
 GT_FUNCTION(0x0893B824u, apply_group_collision_impact, Void, (Game &game, Ptr<Car> self, u32 mode, u32 argument_value, float value)) {
     GT_FRAME(0x30u);
     const Ptr<CarState> record = self->state;
-    s32 kind = record->f3;
+    s32 kind = record->balance_mode;
     if (kind == 4 && mode == 0u) {
-        start_entry_countdown(game, self->world, record->f0[0u]);
-        kind = record->f3;
+        start_entry_countdown(game, self->world, record->slot_state[0u]);
+        kind = record->balance_mode;
     }
-    if (kind == 4 && mode < 2u) set_entry_value_if_unset(game, self->world, record->f0[0u]);
+    if (kind == 4 && mode < 2u) set_entry_value_if_unset(game, self->world, record->slot_state[0u]);
 
     float scaled = value;
     if (mode == 0u) {
@@ -1160,7 +1160,7 @@ GT_FUNCTION(0x0893BE1Cu, update_wheel_spring_blend, Void, (Game &game, Ptr<Car> 
     float fE0_sum = 0.0f, f54_sum = 0.0f;
     for (u32 index = 0u; index != 4u; ++index) {
         const Ptr<Object_0893BB3C_wheel> record = get_indexed_state_member(game, self, index);
-        if (state->fD != 0u) continue;
+        if (state->engine_stopped != 0u) continue;
         const float fE0 = record->fE0;
         const bool first_pair = index < 2u;
         if (0.0f < fE0) {

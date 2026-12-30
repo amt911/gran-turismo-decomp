@@ -107,10 +107,10 @@ GT_FUNCTION(0x08858298u, mCarParameter_serialize_to_map, Word, (Game &game, Ptr<
     u32 block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(Ptr<Object_08858298_block>(block)));
     Ptr<Object_08858298_block>(block)->f0 = kBlockVtable;
-    Symbol_copy(game, address_of(Ptr<Object_08858298_block>(block)->f14), &local_8.f0);
+    Symbol_copy(game, address_of(Ptr<Object_08858298_block>(block)->f14), &local_8.symbol);
     local_C = block;  // the delay slot of the jal
     Holder_copy(game, &local_18, address_of(local_C));
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
     const u32 found = func_088A747C(game, scene);
     adhoc_new_integer_object(game, address_of(local_14), found);
     call_address(game, callback, {target, address_of(local_18), address_of(local_14)});
@@ -126,10 +126,10 @@ GT_FUNCTION(0x08858298u, mCarParameter_serialize_to_map, Word, (Game &game, Ptr<
     block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(Ptr<Object_08858298_block_v2>(block)));
     Ptr<Object_08858298_block_v2>(block)->f0 = kBlockVtable;
-    Symbol_copy(game, address_of(Ptr<Object_08858298_block_v2>(block)->f14), &local_0.f0);
+    Symbol_copy(game, address_of(Ptr<Object_08858298_block_v2>(block)->f14), &local_0.symbol);
     local_4 = block;  // the delay slot of the jal
     Holder_copy(game, &local_10, address_of(local_4));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     call_address(game, callback, {target, address_of(local_10), address_of(local_20)});
     gt_core_holder_destroy(game, &local_10);
     Holder_copy_3(game, out, &holder);

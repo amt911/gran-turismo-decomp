@@ -116,7 +116,7 @@ GT_FUNCTION(0x089A89A0u, relink_to_owner, Void, (Game &game, Ptr<Object_08809BB0
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089A8990_1> mode = func_089A8988(game, self);
-        if ((owner->fE0 & 0x8000u) != 0u || (owner->fE4 & 64u) != 0u) {
+        if ((owner->state_flags & 0x8000u) != 0u || (owner->layout_flags & 64u) != 0u) {
             (void)func_089A8990(game, self, 0u);
             (void)func_089A8998(game, self, 1u);
             (void)relink_child_to_owner(game, owner, self);
@@ -412,13 +412,13 @@ GT_FUNCTION(0x089A9570u, clear_list_locked, Void, (Game &game, Ptr<Object_08809B
 // find_flagged_descendant(node) -> the first node at or under node (children +0xF4, next func_08968A38, only while
 // virtual +0x19C allows) with bit 24 of +0xE0 set, else 0.
 GT_FUNCTION(0x089A95D0u, find_flagged_descendant, Word, (Game &game, Ptr<Object_08808D54> node)) {
-    if ((node->fE0 & 0x1000000u) != 0u) {
+    if ((node->state_flags & 0x1000000u) != 0u) {
         return node;
     }
     GT_FRAME(0x10u);
     u32 result = 0u;
-    if (call_pointer(game, node->f0->f19C, {node}).v0 != 0u) {
-        for (Ptr<Object_08808D54> child = node->fE8.fC; child != 0u; child = func_08968A38(game, child)) {
+    if (call_pointer(game, node->method_table->f19C, {node}).v0 != 0u) {
+        for (Ptr<Object_08808D54> child = node->child_list.fC; child != 0u; child = func_08968A38(game, child)) {
             if (const u32 found = find_flagged_descendant(game, child); found != 0u) {
                 result = found;
                 break;
@@ -865,7 +865,7 @@ GT_FUNCTION(0x089AAD34u, follow_focused_element_box, Void, (Game &game, Ptr<Obje
     const u32 first = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(obj));
     if (first != mRenderContext_getRootWindow(game, self)) return;
     bool changed = false;
-    if ((obj->fE0 & 0x01000000u) != 0u && func_08965CE0(game, obj) != 0u) {
+    if ((obj->state_flags & 0x01000000u) != 0u && func_08965CE0(game, obj) != 0u) {
         for (u32 offset = 8u; offset <= 0x14u; offset += 4u) put(game, frame.at(offset), 0u);
         get_screen_box(game, pointer_cast<Object_08965BE0>(obj), &local_8, &local_C, &local_10, &local_14);
         const float right = local_10 + local_8;
@@ -1160,7 +1160,7 @@ GT_FUNCTION(0x089ABB0Cu, find_style_by_name, Word, (Game &game, Ptr<Object_089AB
     if (sheet == 0u) (void)gt_core_null_object_check(game);
     (void)Symbol_from_text(game, &local_0, name);
     (void)lookup_named_value_by_key(game, sheet, address_of(local_4), address_of(local_0));
-    (void)Symbol_release(game, &local_0.f0);
+    (void)Symbol_release(game, &local_0.symbol);
     const u32 style = local_4;
     (void)gt_core_holder_destroy(game, &local_4);
     return style;

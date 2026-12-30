@@ -95,7 +95,7 @@ GT_FUNCTION(0x08959704u, extrapolate_motion_from_sample, Void, (Game &game, Ptr<
         chunk_float = 1.0f;
     }
     const s32 segments = g_08CDE1FA != 0u ? static_cast<s32>(g_08CDE1FA) * 6 : chunk;
-    const float rate = ordered_mul(ordered_div(total_span, chunk_float), object->f4F0);
+    const float rate = ordered_mul(ordered_div(total_span, chunk_float), object->rate_factor);
     if (chunk <= 0) return;
     float spin = state->f1C;
     float scale = 1.0f;

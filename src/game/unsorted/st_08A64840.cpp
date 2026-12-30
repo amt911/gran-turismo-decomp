@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A66D24u, Class_08CD2E08_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08A69208u, hTextWriter_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 buffer = frame.at(4u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 method = table->f108;
     String_from_text(game, buffer, text_08CB0428, frame.at(0x1u));
     call_pointer(game, method, {self, buffer});

@@ -187,14 +187,14 @@ GT_FUNCTION(0x08918CDCu, interpolate_values_by_key, Void, (Game &game, Ptr<float
 GT_FUNCTION(0x0891A8F0u, set_view_from_track_position, Void, (Game &game, Ptr<Object_0891A698> record, Ptr<Object_0886CBE8_1> block, Ptr<Object_08865F04_2> owner)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Vector3, local_C, 0xCu);
-    compute_view_from_track(game, pointer_cast<Object_088C9544_1>(owner->f5E8.channel.tail), frame.at(0u), &local_C, 6u, record->fC, 0.0f);
-    block->f40.x = float_at(game, frame.at(0u));
-    block->f40.y = float_at(game, frame.at(4u));
-    block->f40.z = float_at(game, frame.at(8u));
-    block->f50 = local_C.x;
-    block->f54 = local_C.y;
-    block->f58 = local_C.z;
-    const float value = wrap_by_selected_period(game, pointer_cast<Object_088C9544_1>(owner->f5E8.channel.tail), record->fC);
+    compute_view_from_track(game, pointer_cast<Object_088C9544_1>(owner->race_session.channel.tail), frame.at(0u), &local_C, 6u, record->fC, 0.0f);
+    block->position.x = float_at(game, frame.at(0u));
+    block->position.y = float_at(game, frame.at(4u));
+    block->position.z = float_at(game, frame.at(8u));
+    block->rotation_x = local_C.x;
+    block->rotation_y = local_C.y;
+    block->rotation_z = local_C.z;
+    const float value = wrap_by_selected_period(game, pointer_cast<Object_088C9544_1>(owner->race_session.channel.tail), record->fC);
     record->fC = value;
 }
 

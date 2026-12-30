@@ -107,7 +107,7 @@ GT_FUNCTION(0x0888CFCCu, Class_08CC1B78_post_car_record_and_notify, Word, (Game 
 // 0x0888D088(self, a, b, race->0x74, 1); otherwise posts a {0xE, b, c, d} record through 0x088936A4(self->0x18).
 GT_FUNCTION(0x0888D20Cu, Class_08CC1B78_dispatch_or_post_message, Void, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0xC0u);
-    const Ptr<Object_088E7790> session = pointer_cast<Object_088E7790>(self->entry_list->f5E8.channel.depth);
+    const Ptr<Object_088E7790> session = pointer_cast<Object_088E7790>(self->entry_list->race_session.channel.depth);
     if (session != 0u) {
         const Ptr<Object_0888D20C_message> message = func_0889414C(game, self->fC);
         if (message->f0 == 9u && !(signed_of(session->slot_index) < signed_of(message->f4))) {

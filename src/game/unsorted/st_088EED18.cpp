@@ -99,7 +99,7 @@ GT_FUNCTION(0x088F0F68u, is_record_marked_2, Word, (Game &game, Ptr<Object_088F0
 // v0 is left as the word offset when the index is 4 or more, and as the new word after the store.
 GT_FUNCTION(0x088F8A20u, mask_slot, Void, (Game &game, Ptr<Object_08865F04_2> this_object, s32 index)) {
     if (index < 0) return;
-    const Ptr<Object_088F8A20_slot> slot = address_of(this_object->f2C[index >> 5]);
+    const Ptr<Object_088F8A20_slot> slot = address_of(this_object->slot_mask[index >> 5]);
     if (index >= 4) {
         return;
     }

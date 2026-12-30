@@ -64,7 +64,7 @@ GT_FUNCTION(0x0887BB3Cu, build_missing_child_objects, Word, (Game &game, Ptr<Obj
         put(game, self + 4u, made);
         func_08898664(game, made, owner->world);
         last = word(game, self + 4u);
-        table = last->f0;
+        table = last->replay;
         target = table->replay_stream.head;
         low_word_before(game, table);
     }

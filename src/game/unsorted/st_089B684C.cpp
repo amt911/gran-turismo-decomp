@@ -76,7 +76,7 @@ GT_FUNCTION(0x089B8EE4u, insert_child_at_index, Void, (Game &game, Ptr<Object_08
         if (node != 0u) {
             s32 position = 0;
             while (position != index) {
-                node = node->f54;
+                node = node->next_sibling;
                 ++position;
                 if (node == 0u) break;
             }

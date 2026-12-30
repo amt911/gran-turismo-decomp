@@ -38,7 +38,7 @@ GT_FUNCTION(0x0888D088u, check_limit_then_call_virtual, Word, (Game &game, Ptr<O
         if (bound == 0u) bound = entry->f4;
         use_seventieth = static_cast<s32>(bound) > 0 && static_cast<s32>(bound) < static_cast<s32>(count);
     } else if (kind == 4u) {
-        const Ptr<Object_088CEA34> inner = pointer_cast<Object_088CEA34>(self->entry_list->f5E8.channel.owner_thread);
+        const Ptr<Object_088CEA34> inner = pointer_cast<Object_088CEA34>(self->entry_list->race_session.channel.owner_thread);
         u32 count = 0u;
         if (inner != 0u) count = func_088CEF68(game, inner);
         u32 bound = entry->fC;

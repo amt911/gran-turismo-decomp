@@ -95,24 +95,24 @@ GT_FUNCTION(0x0894FCA8u, apply_throttle_limits, Void, (Game &game, Ptr<Car> obje
     const Ptr<CarState> record = object->state;
     const Ptr<Object_08898FF8> manager = base->manager;
     if (manager != 0u) {
-        const u32 count = call_virtual(game, manager, 0x20u, {manager, record->f0[0u]}).v0;
+        const u32 count = call_virtual(game, manager, 0x20u, {manager, record->slot_state[0u]}).v0;
         if (signed_of(count) > 0) {
             const float drive_limit = compute_load_ratio(game, object, psp_mul(static_cast<float>(signed_of(count)), float_of(0x3E8E38E4u)));
             if (drive_limit < record->throttle_input) {
-                const bool flag_a = record->f510 == 0;
+                const bool flag_a = record->drive_direction == 0;
                 const bool flag_b = u32(record->gear) == 0;
                 if (flag_a != flag_b) record->throttle_input = drive_limit;
             }
         }
     }
-    if ((record->f7 & 2u) == 0u) {
+    if ((record->option_flags & 2u) == 0u) {
         return;
     }
-    const s32 signed_3 = record->f3;
+    const s32 signed_3 = record->balance_mode;
     if (signed_3 != 0) {
         return;
     }
-    const u32 byte_e = record->fE;
+    const u32 byte_e = record->override_flag;
     if (byte_e != 0u) {
         return;
     }

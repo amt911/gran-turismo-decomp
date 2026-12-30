@@ -99,7 +99,7 @@ GT_FUNCTION(0x0889836Cu, destroy_screen_subobject_pair, Word, (Game &game, Ptr<O
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088C4D5C> first = word(game, self + 0x38u);
-        self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);
+        self->replay = pointer_cast<Object_088910E4>(methods_08CC20A8);
         if (first != 0u) call_virtual(game, first, 4u, {first});
         const Ptr<Object_08898FF8> second = word(game, self + 0x30u);
         put(game, self + 0x38u, 0u);

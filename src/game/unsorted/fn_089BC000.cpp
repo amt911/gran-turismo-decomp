@@ -145,7 +145,7 @@ GT_FUNCTION(0x089BD330u, mNode_run_initialize_event, Void, (Game &game, Ptr<Obje
     Holder_make_empty(game, address_of(handler));
     Symbol_from_text(game, &key, text_08CA5DAC);
     lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), address_of(handler), address_of(key));
-    Symbol_release(game, &key.f0);
+    Symbol_release(game, &key.symbol);
     if (handler != 0u) {
         GT_LOCAL(u32, result, 0x10u);
         GT_LOCAL(Object_08A5BAD8, values, 0x14u);
@@ -270,7 +270,7 @@ GT_FUNCTION(0x089BD694u, unload_external_node, Void, (Game &game, Ptr<Object_089
         const Ptr<Object_08808D54> owner = again;
         checked(again, text_08CA5CB0);
         if (again == 0u) again = record_slot;
-        replace_node(game, owner->f48, first_slot, again);
+        replace_node(game, owner->parent_container, first_slot, again);
         const u32 holder = first_slot;
         checked(holder, text_08CA5CE4);
         func_08A5D414(game, &local_0, &g_08CF6ED8);
@@ -397,7 +397,7 @@ GT_FUNCTION(0x089BD8ECu, load_external_node, Void, (Game &game, Ptr<Object_08968
 GT_FUNCTION(0x089BE4BCu, mNode_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x60u);
     const u32 name = frame.at(0x4u);
-    const u32 name_method = object->f0->f108;
+    const u32 name_method = object->method_table->f108;
     String_from_text(game, name, text_08CA5CB0, frame.at(0x1u));
     call_address(game, name_method, {object, name});
     const u32 text = word(game, name);

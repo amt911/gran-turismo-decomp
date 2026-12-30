@@ -293,10 +293,10 @@ GT_FUNCTION(0x08A467F0u, define_four_constant_table, Word, (Game &game, Ptr<Obje
     GT_LOCAL(u32, local_C, 0xCu);
     Symbol_from_text(game, &local_0, kMessage);
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, object, &local_0.f0);
+    hModule_construct(game, object, &local_0.symbol);
     local_4 = object;
     Holder_copy(game, &local_C, address_of(local_4));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     Ptr<Object_08A467F0_entry> entry = kTable;
     do {
         const Ptr<Object_08808D54> list = local_C;

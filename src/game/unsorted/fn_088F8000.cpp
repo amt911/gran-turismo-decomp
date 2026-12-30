@@ -354,10 +354,10 @@ GT_FUNCTION(0x088F8A9Cu, func_088F8A9C, Word, (Game &)) {
 // masked in the bit set +0x2C.
 GT_FUNCTION(0x088F8AA4u, count_slot_objects, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 value)) {
     const auto i = static_cast<s32>(value);
-    if (0 <= i && i < 4 && ((static_cast<s32>(self->f2C[i >> 5].f0[0u]) >> (i & 31)) & 1) != 0) {
+    if (0 <= i && i < 4 && ((static_cast<s32>(self->slot_mask[i >> 5].f0[0u]) >> (i & 31)) & 1) != 0) {
         return 0u;
     }
-    const Ptr<Object_08861CB0_1> entry = address_of(self->f4[i]);
+    const Ptr<Object_08861CB0_1> entry = address_of(self->course_codes[i]);
     return (entry->inner != 0u ? 1u : 0u) + (entry->owner != 0u ? 1u : 0u);
 }
 
@@ -366,7 +366,7 @@ GT_FUNCTION(0x088F8B18u, count_unmasked_slot_objects, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x20u);
     u32 total = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
-        const u32 bits = self->f2C[0u].f0[0u];
+        const u32 bits = self->slot_mask[0u].f0[0u];
         if (((bits >> i) & 1u) == 0u) total += count_slot_objects(game, self, i);
     }
     return total;
@@ -376,7 +376,7 @@ GT_FUNCTION(0x088F8B18u, count_unmasked_slot_objects, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x088F8CC0u, get_slot_object, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 pair_index, u32 word_index)) {
     const auto i = static_cast<s32>(pair_index);
     const u32 at = self + ((pair_index * 2u + word_index) << 2);
-    if (i >= 0 && i < 4 && ((self->f2C[static_cast<u32>(i) >> 5].f0[0u] >> (i & 31)) & 1u) != 0u) {
+    if (i >= 0 && i < 4 && ((self->slot_mask[static_cast<u32>(i) >> 5].f0[0u] >> (i & 31)) & 1u) != 0u) {
         return 0u;
     }
     return word(game, at + 4u);
@@ -387,7 +387,7 @@ GT_FUNCTION(0x088F8CC0u, get_slot_object, Word, (Game &game, Ptr<Object_08865F04
 GT_FUNCTION(0x088F8D0Cu, get_slot_entry_2, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 value, u32 index)) {
     const auto i = static_cast<s32>(value);
     if (i >= 0 && i < 4 &&
-        ((self->f2C[i >> 5].f0[0u] >> (i & 31)) & 1u) != 0u) {
+        ((self->slot_mask[i >> 5].f0[0u] >> (i & 31)) & 1u) != 0u) {
         return 0u;
     }
     return word(game, (static_cast<u32>(i) * 2u + index) * 4u + self + 0x4u);
@@ -399,7 +399,7 @@ GT_FUNCTION(0x088F8D0Cu, get_slot_entry_2, Word, (Game &game, Ptr<Object_08865F0
 GT_FUNCTION(0x088F8D58u, get_selected_slot_object, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 value)) {
     const auto i = static_cast<s32>(value);
     if (i >= 0 && i < 4) {
-        const u32 mask = self->f2C[i >> 5].f0[0u];
+        const u32 mask = self->slot_mask[i >> 5].f0[0u];
         if (((mask >> (i & 31)) & 1u) != 0u) {
             return 0u;
         }
@@ -411,7 +411,7 @@ GT_FUNCTION(0x088F8D58u, get_selected_slot_object, Word, (Game &game, Ptr<Object
 // 0x088F8DB4: for an index a1 in 0..3, the bit a1 of the word at a0 + 0x2C + 4 * (a1 >> 5) makes the result 0. Otherwise the signed
 // byte at a0 + a1 + 0x24 (negative: result 0) selects the word at 4 * (2 * a1 + byte) + a0 + 4.
 GT_FUNCTION(0x088F8DB4u, find_selected_slot_object, Word, (Game &game, Ptr<Object_08865F04_2> base, u32 index)) {
-    const Ptr<Object_088F8A20_slot> table = address_of(base->f2C[0u]);
+    const Ptr<Object_088F8A20_slot> table = address_of(base->slot_mask[0u]);
     if (static_cast<s32>(index) >= 0 && static_cast<s32>(index) < 4) {
         const u32 bits = table->f0[static_cast<s32>(index) >> 5u];
         if ((static_cast<u32>(static_cast<s32>(bits) >> (index & 31u)) & 1u) != 0u) {
@@ -431,7 +431,7 @@ GT_FUNCTION(0x088F8DB4u, find_selected_slot_object, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x088F9350u, call_unmasked_slot_objects, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x20u);
     for (u32 i = 0; i < 4u; ++i) {
-        if (((self->f2C[i >> 5].f0[0u] >> (i & 31u)) & 1u) != 0u) continue;
+        if (((self->slot_mask[i >> 5].f0[0u] >> (i & 31u)) & 1u) != 0u) continue;
         const u32 entry = get_selected_slot_object(game, self, i);
         if (entry != 0u) call_slot(game, entry, 0x30u, {entry});
     }
@@ -457,7 +457,7 @@ GT_FUNCTION(0x088F946Cu, func_088F946C, Void, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x088F9480u, set_slot_object, Void, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_088F8924> value, u32 bit, u32 index)) {
     put(game, self + bit * 8u + index * 4u + 4u, value);
     const s32 signed_bit = static_cast<s32>(bit);
-    const Ptr<Object_088F8A20_slot> at = address_of(self->f2C[signed_bit >> 5]);
+    const Ptr<Object_088F8A20_slot> at = address_of(self->slot_mask[signed_bit >> 5]);
     if (value != 0u) {
         at->f0[0u] &= ~(1u << (bit & 31u));
         return;

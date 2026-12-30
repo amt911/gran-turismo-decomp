@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A97ACCu, hBool_converted, Word, (Game &game, Ptr<hBool> value, u
 GT_FUNCTION(0x08A97FF8u, hBool_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x90u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CB2310, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 characters = word(game, text);

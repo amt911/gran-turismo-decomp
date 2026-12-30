@@ -147,7 +147,7 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
         torque = hot::psp_mul(curve(game, self, driven_rate), demand);
     }
     if (brake_and_throttle != 0u) torque = 0.0f;
-    if (state->fD != 0u) torque = 0.0f;
+    if (state->engine_stopped != 0u) torque = 0.0f;
     if (slide != 0u) torque = 0.0f;
 
     const float driven_rpm = hot::psp_mul(driven_rate, kSixty) / kTwoPi;

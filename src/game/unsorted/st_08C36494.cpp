@@ -43,7 +43,7 @@ static void make_paired_205(Game &game, u32 owner, u32 text, u32 pair, u32 other
     put(game, object + 0x14u, first);
     put(game, object + 0x20u, other_second);
     put(game, object + 0x1Cu, other_first);
-    Symbol_release(game, &temporary.f0);
+    Symbol_release(game, &temporary.symbol);
     pointer_slot = object;
     func_08A5D414(game, &holder.value_holder, address_of(pointer_slot));
     call_method_with_resolved_value(game, owner, &holder);

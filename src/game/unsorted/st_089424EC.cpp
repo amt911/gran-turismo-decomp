@@ -193,14 +193,14 @@ GT_FUNCTION(0x0894D9D0u, set_entry_type, Word, (Game &game, Ptr<World> list, u32
     const Ptr<Car> entry = get_entry_member_2010(game, list, index);
     const Ptr<CarState> state = entry->state;
     const u32 type = keep_two_or_four(game, type_source);
-    const s32 old_type = state->f3;
+    const s32 old_type = state->balance_mode;
     if (type != static_cast<u32>(old_type)) {
         if (old_type == 4) {
             send_entry_state_record(game, list, index);
         } else if (type == 4u) {
             reset_entry_state_record(game, list, index);
         }
-        state->f3 = type;
+        state->balance_mode = type;
     }
     if (extra != 0u) {
         apply_car_mode_balance_feedback(game, entry, extra, extra_option);

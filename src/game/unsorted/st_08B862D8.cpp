@@ -47,8 +47,8 @@ GT_FUNCTION(0x08B86BE8u, define_member_by_name, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A69B3C, holder, 0u);
     Symbol_from_text(game, &holder, text);
-    define_member(game, first, &holder.f0, third, fourth, fifth);
-    Symbol_release(game, &holder.f0);
+    define_member(game, first, &holder.symbol, third, fourth, fifth);
+    Symbol_release(game, &holder.symbol);
 }
 
 // Forwards the call to the object at self+0x14: its vtable method at +0x120 (checked with 0x08A5BB7C when null), tail call.
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B8782Cu, register_two_value_member, Word, (Game &game, Ptr<Objec
     object->method_table = methods_08CB8CE8;
     object->callback = count;
     object->handler = extra;
-    Symbol_release(game, &scratch.f0);
+    Symbol_release(game, &scratch.symbol);
     local_0 = object;
     func_08A5D414(game, &slot.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, owner, &slot);

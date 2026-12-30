@@ -797,11 +797,11 @@ GT_FUNCTION(0x0895E3F4u, get_requested_gear, Word, (Game &game, Ptr<Car> self)) 
     GT_FRAME(0x10u);
     const Ptr<CarState> record = self->state;
     const u32 wait = u16_at(game, record + 0x50Cu) != 3u ? 1u : 0xCu;
-    if (record->fE != 0u) {
+    if (record->override_flag != 0u) {
         frame.close();
         return choose_gear(game, self, 0u);
     }
-    const u32 state = record->f4;
+    const u32 state = record->transmission_type;
     if (state >= 7u) return 0xFFFFFFFFu;
     const Ptr<CarRecord> list = self->record;
     if (state == 0u || state == 2u) {
@@ -810,7 +810,7 @@ GT_FUNCTION(0x0895E3F4u, get_requested_gear, Word, (Game &game, Ptr<Car> self)) 
     }
     const u32 item = record->gear;
     if (state == 1u) {
-        if (record->f510 != 0) return item != 0u ? 0u : 0xFFFFFFFFu;
+        if (record->drive_direction != 0) return item != 0u ? 0u : 0xFFFFFFFFu;
         if (item == 0u && 0.0f < record->throttle) {
             const u32 answer = get_gear_for_engine_speed(game, self, 0u, record->speed);
             return answer != 0u ? answer : 1u;
@@ -820,17 +820,17 @@ GT_FUNCTION(0x0895E3F4u, get_requested_gear, Word, (Game &game, Ptr<Car> self)) 
         const u32 timer = (record->f512 - 1u) & 0xFFu;
         record->f512 = timer;
         if (timer == 0u) {
-            const bool rearm = state == 1u || state == 5u ? record->f511 != 0 : u16_at(game, record + 0x510u) != 0u;
+            const bool rearm = state == 1u || state == 5u ? record->rearm_flag != 0 : u16_at(game, record + 0x510u) != 0u;
             if (rearm) record->f512 = 1u;
         }
         return 0xFFFFFFFFu;
     }
-    if (state != 1u && state != 5u && record->f510 != 0) {
+    if (state != 1u && state != 5u && record->drive_direction != 0) {
         if (item == 0u) return 0xFFFFFFFFu;
         record->f512 = wait;
         return 0u;
     }
-    const s32 direction = record->f511;
+    const s32 direction = record->rearm_flag;
     if (direction > 0 && item < u32(list->vehicle_state.gear_count)) {
         record->f512 = wait;
         return item + 1u;
@@ -1250,7 +1250,7 @@ GT_FUNCTION(0x0895FFBCu, update_wheel_drive_brake_factors, Void, (Game &game, Pt
         if (tyre->f250 != 1u) continue;
         float target = 0.0f;
         u32 source = 2u;
-        if (signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(constants->f3))))) == 2 || constants->fE != 0u) {
+        if (signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(constants->balance_mode))))) == 2 || constants->override_flag != 0u) {
             source = 1u;
             target = hot::psp_mul(evaluate_positive_curve_at(game, address_of(tyre->f1AC), wheel->f6C), course->multiplier);
         }
@@ -1294,7 +1294,7 @@ GT_FUNCTION(0x0895FFBCu, update_wheel_drive_brake_factors, Void, (Game &game, Pt
     if (active != 0u) {
         bool assisted = true;
         bool armed = true;
-        if (!(signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(settings->f3))))) == 2 || settings->fE != 0u)) {
+        if (!(signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(settings->balance_mode))))) == 2 || settings->override_flag != 0u)) {
             assisted = false;
             armed = signed_of(is_action_allowed(game, car, 3u)) > 0 &&
                     signed_of(get_balance_and_limits(game, car, 3u, 0u, 0u)) > 0;

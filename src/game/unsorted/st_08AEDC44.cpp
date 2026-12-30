@@ -104,10 +104,10 @@ GT_FUNCTION(0x08AF1378u, update_matrix_once, Void, (Game &game, Ptr<Object_08AF1
     } else {
         render::get_matrix(game, 6u, block, 0u, 1u);
     }
-    self->f2C0.f40.x = -block->m20;
-    self->f2C0.f40.y = -block->m21;
+    self->f2C0.position.x = -block->m20;
+    self->f2C0.position.y = -block->m21;
     put(game, self + 0x30Cu, 0u);
-    self->f2C0.f40.z = -block->m22;
+    self->f2C0.position.z = -block->m22;
 }
 
 // Switches the graphics state around a draw: fills a 0x40-byte frame block, scales its +0x38 float by this[0x20], hands it

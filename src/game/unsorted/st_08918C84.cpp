@@ -108,7 +108,7 @@ GT_FUNCTION(0x0891B64Cu, compute_offset_track_point, Void, (Game &game, Ptr<Obje
     const u32 result = frame.at(0x28u);
     const u32 matrix = frame.at(0x40u);
     const u32 local = frame.at(0x80u);
-    const Ptr<Object_088C9544_1> path = pointer_cast<Object_088C9544_1>(holder->f8->f5E8.channel.tail);
+    const Ptr<Object_088C9544_1> path = pointer_cast<Object_088C9544_1>(holder->f8->race_session.channel.tail);
     compute_view_from_track(game, path, position, &angles, 6u, source->f4, 0.0f);
     func_08B4E648(game, matrix);
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, local + 0x30u + offset, word(game, position + offset));

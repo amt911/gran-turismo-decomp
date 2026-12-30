@@ -51,7 +51,7 @@ using namespace st_088DE8D4;
 // Returns 0 when it is 3 or 0x088DE24C answers 0, else 1.
 GT_FUNCTION(0x088DE8D4u, withdraw_entry, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088E7E94> record = address_of(object->fC0->f0[index]);
+    const Ptr<Object_088E7E94> record = address_of(object->slot_table->f0[index]);
     if (record->entry_type == 3u) {
         return 0u;
     }
@@ -59,12 +59,12 @@ GT_FUNCTION(0x088DE8D4u, withdraw_entry, Word, (Game &game, Ptr<Object_08865F04_
         return 0u;
     }
     release_slot_entry(game, object, index);
-    const Ptr<Object_088DE24C_2> field_640 = object->f5E8.channel.node.f4;
+    const Ptr<Object_088DE24C_2> field_640 = object->race_session.channel.node.f4;
     if (field_640 != 0u && record->is_player == 0u) forward_inactive_slot_to_session(game, field_640, index);
     if (record->pending_flag != 0u) {
         record->f2C8 = 3u;
-        const u32 field_90 = object->f90;
-        const u32 field_94 = object->f94;
+        const u32 field_90 = object->timestamp_low;
+        const u32 field_94 = object->timestamp_high;
         const u64 result = func_088D9C24(game, object, 0u, field_90, field_94);
         record->timestamp_low = static_cast<u32>(result);
         record->timestamp_high = static_cast<u32>(result >> 32);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x088DF220u, query_idle_entries, Void, (Game &game, Ptr<Object_08865
     u32 found = 0u;
     u32 offset = 0u;
     for (s32 index = 0; index < signed_of(func_088D9F80(game, object)); ++index, offset += 0x2F8u) {
-        const Ptr<Object_088E7E94> entry = object->fC0 + offset;
+        const Ptr<Object_088E7E94> entry = object->slot_table + offset;
         if (entry->busy_flag != 0u) {
             start_pending_busy_state(game, entry);
         } else if (entry->is_loaded == 0u) {
@@ -111,7 +111,7 @@ GT_FUNCTION(0x088E060Cu, copy_entry_object_quad, Word, (Game &game, Ptr<Object_0
     if (signed_of(index) < 0 || !(signed_of(index) < signed_of(func_088D9F80(game, object)))) {
         return 0u;
     }
-    const u32 child = object->fC0->f0[index].linked_object;
+    const u32 child = object->slot_table->f0[index].linked_object;
     if (child == 0u) {
         return 0u;
     }
@@ -124,7 +124,7 @@ GT_FUNCTION(0x088E060Cu, copy_entry_object_quad, Word, (Game &game, Ptr<Object_0
 // every 0x30-byte entry of each record with a non-negative state to 0x088E0984.
 GT_FUNCTION(0x088E0A58u, add_items_from_list_records, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     GT_FRAME(0x20u);
-    if (object->f5D0 == 0u || object->f5D4 == 0u) {
+    if (object->list_table == 0u || object->member_table == 0u) {
         return;
     }
     const Ptr<Object_08900058> list = func_088FE398(game, word(game, object + 0x14u));
@@ -157,13 +157,13 @@ GT_FUNCTION(0x088E1404u, queue_pending_entry_tasks, Void, (Game &game, Ptr<Objec
     const Ptr<Object_088E884C_1> list_begin = word(game, owner + 0x65Cu);
     const s32 room = signed_of(list_end - list_begin) >> 4;
     if (room < signed_of(func_088DAA8C(game, owner))) return;
-    const Ptr<Object_08ACD7F4_1> lock = address_of(owner->fC8);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(owner->lock);
     u32 state_offset = 0u;
     u32 entry_offset = 0u;
     for (s32 index = 0; index < signed_of(func_088D9F80(game, owner));
          ++index, state_offset += 0x2F8u, entry_offset += 0x38u) {
         const Ptr<Object_088E1404_entry> entry = word(game, owner + 0x77Cu) + entry_offset;
-        const Ptr<Object_088E7E94> state = owner->fC0 + state_offset;
+        const Ptr<Object_088E7E94> state = owner->slot_table + state_offset;
         gt_libc_page_heap_heap_lock(game, lock);
         const u32 id = entry->f20;
         const bool pending = entry->f2C == 0u && id != 0xFFFFFFFFu;

@@ -81,7 +81,7 @@ GT_FUNCTION(0x088EA900u, send_newly_ready_entries, Void, (Game &game, Ptr<Object
     for (u32 index = 0u;; ++index) {
         if (signed_of(index) >= signed_of(func_088D9F80(game, self))) break;
         const u32 key = u16_at(game, word(game, self + 0x138u) + index * 2u);
-        const Ptr<Object_088E7E94> record = address_of(self->fC0->f0[key]);
+        const Ptr<Object_088E7E94> record = address_of(self->slot_table->f0[key]);
         if (record->linked_object == 0u || record->entry_type != 1u) continue;
         if (is_effective_flag_set(game, record) == 0u) continue;
         if (record->track_progress.f25 != 0u || u8_at(game, record + 0x56u) != 0u) continue;

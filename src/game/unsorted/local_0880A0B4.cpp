@@ -3481,7 +3481,7 @@ GT_FUNCTION(0x089A8D6Cu, step_index_back, Void, (Game &game, Ptr<Object_08809BB0
             GT_FRAME(0x10u);
             (void)notify_delegate_step_back(game, self, other);
         }
-        const bool flagged = (other->fE0 & 0x2000u) != 0u || (other->fE4 & 0x80u) != 0u;
+        const bool flagged = (other->state_flags & 0x2000u) != 0u || (other->layout_flags & 0x80u) != 0u;
         if (flagged) {
             const u32 counter = self->f13C;
             index = self->history_count;
@@ -3560,22 +3560,22 @@ GT_FUNCTION(0x089B8C6Cu, insert_child_before, Void, (Game &game, Ptr<Object_089B
     if (node == 0u) return;
     GT_FRAME(0x30u);
     (void)gt_core_object_retain(game, node);
-    if (const Ptr<Object_089B8F38> parent = node->f48; parent != 0u) (void)func_089B8BAC(game, pointer_cast<Object_089B8804>(parent), node);
+    if (const Ptr<Object_089B8F38> parent = node->parent_container; parent != 0u) (void)func_089B8BAC(game, pointer_cast<Object_089B8804>(parent), node);
     (void)lock_recursive_mutex(game, kNestedLockMutex);
-    const Ptr<Object_08808D54> previous = before != 0u ? Ptr<Object_08808D54>(before->f50) : Ptr<Object_08808D54>(list->tail);
+    const Ptr<Object_08808D54> previous = before != 0u ? Ptr<Object_08808D54>(before->prev_sibling) : Ptr<Object_08808D54>(list->tail);
     put(game, previous != 0u ? previous + 84u : list + 12u, node);
     put(game, before != 0u ? before + 80u : list + 16u, node);
-    node->f50 = previous;
-    node->f54 = before;
+    node->prev_sibling = previous;
+    node->next_sibling = before;
     (void)set_reference_and_cached_word(game, node, pointer_cast<Object_089B8F38>(list));
     list->node_count += 1u;
     (void)unlock_mutex_2(game, kNestedLockMutex);
-    const u32 named = node->f0->f108;
+    const u32 named = node->method_table->f108;
     (void)String_from_text(game, frame.at(4u), func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node)), frame.at(1u));
     (void)call_address(game, named, {node, frame.at(4u)});
     release_string(game, word(game, frame.at(4u)));
     const Ptr<Object_08808D54> owner = list->owner;
-    call_pointer(game, owner->f0->f188, {owner, node});
+    call_pointer(game, owner->method_table->f188, {owner, node});
 }
 
 GT_FUNCTION(0x089B9D20u, func_089B9D20, Void, (Game &game, u32 self, u32 visitor)) {
@@ -5038,17 +5038,17 @@ GT_FUNCTION(0x08A673A4u, Class_08CD2EA8_destroy_and_free, Void, (Game &game, Ptr
 // Symbol_from_text(holder *out, const char *text): out = the interned symbol find_or_create_name_entry(0x08CFF060, text)
 // gives (the shared default at 0x08CFF0E0 for an empty text), retained (kRetain).
 GT_FUNCTION(0x08A69B3Cu, Symbol_from_text, Void, (Game &game, Ptr<Object_08A69B3C> out, Ptr<u8> text)) {
-    out->f0 = 0u;
+    out->symbol = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     if (text != 0u && *text != 0u) {
         (void)String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), text, frame.at(1u));
-        out->f0 = find_or_create_name_entry(game, &g_08CFF060, &local_4);
+        out->symbol = find_or_create_name_entry(game, &g_08CFF060, &local_4);
         release_string(game, local_4);
     } else {
-        out->f0 = g_08CFF0E0;
+        out->symbol = g_08CFF0E0;
     }
-    const u32 symbol = out->f0;
+    const u32 symbol = out->symbol;
     if (symbol != 0u) increment_reference_count(game, symbol);
 }
 
@@ -5457,7 +5457,7 @@ GT_FUNCTION(0x08AAD8BCu, find_cached_holder, Word, (Game &game, u32 kRegistry, u
     u32 hit = 0u;
     if (key != 0u) {
         const Ptr<Object_08AAD8BC_slot> slot = cache_slot(game, kRegistry, key, stamp);
-        if (slot->f0 == key && slot->f4 == key->f14 &&
+        if (slot->f0 == key && slot->f4 == key->cache_key &&
             slot->f8 == *stamp) {
             hit = 1u;
             if (out != slot + 0xCu) {
@@ -5475,7 +5475,7 @@ GT_FUNCTION(0x08AAD93Cu, store_cache_entry, Void, (Game &game, u32 table, Ptr<Ob
     if (key == 0u) return;
     const Ptr<Object_08AAD93C_slot> slot = cache_slot(game, table, key, stamp);
     slot->f0 = key;
-    slot->f4 = key->f14;
+    slot->f4 = key->cache_key;
     {
         GT_FRAME(0x10u);
         assign_reference_2(game, address_of(slot->f8), stamp);

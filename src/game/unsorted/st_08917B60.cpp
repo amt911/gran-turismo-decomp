@@ -104,7 +104,7 @@ GT_FUNCTION(0x0891E93Cu, advance_timed_row_pose, Void, (Game &game, Ptr<float> r
     }
     float level = x->elapsed_time;
     if (!(level < 30.0f)) {
-        if (is_entry_flag_set_2(game, y->f5C8) != 0u) x->f22C = 1u;
+        if (is_entry_flag_set_2(game, y->observer) != 0u) x->f22C = 1u;
         level = x->elapsed_time;
     }
     const bool flagged = !(level < 180.0f) && x->f22C != 0u;

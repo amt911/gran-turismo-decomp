@@ -42,7 +42,7 @@ GT_FUNCTION(0x088E06E8u, update_race_slot_entries, Void, (Game &game, Ptr<Object
     }
 
     // Pass 1: while index < func_088D9F80(self), call get_known_value_pair on each slot (out words at sp+0, sp+4).
-    const Ptr<Object_088DE24C_2> listener = self->f5E8.channel.node.f4;
+    const Ptr<Object_088DE24C_2> listener = self->race_session.channel.node.f4;
     bool run_first = true;
     if (listener != 0u) {
         run_first = is_match_confirmed(game, pointer_cast<u32>(listener)) != 0u;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x088E06E8u, update_race_slot_entries, Void, (Game &game, Ptr<Object
             if (!(index < n)) {
                 break;
             }
-            const Ptr<Object_088D9B9C_table> base = self->fC0;
+            const Ptr<Object_088D9B9C_table> base = self->slot_table;
             const u32 flag = get_known_value_pair(game, base + offset, &local_0, &local_4);
             offset += 0x2F8u;
             const s32 slot = index;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088E06E8u, update_race_slot_entries, Void, (Game &game, Ptr<Object
         if (!(static_cast<s32>(slot) < n)) {
             return;
         }
-        const Ptr<Object_088E7E94> e = self->fC0 + entry;
+        const Ptr<Object_088E7E94> e = self->slot_table + entry;
         if (e->entry_type != 1u) {
             continue;
         }
@@ -92,7 +92,7 @@ GT_FUNCTION(0x088E06E8u, update_race_slot_entries, Void, (Game &game, Ptr<Object
         const Ptr<Object_088E06E8_s7> next = get_selected_slot_object(game, word(game, self + 0x14Cu), slot);
 
         // Virtual call on the object at self+0x148, with the entry picked by other_slot (stride 0x2F8).
-        const Ptr<Object_088E7E94> other = address_of(self->fC0->f0[other_slot]);
+        const Ptr<Object_088E7E94> other = address_of(self->slot_table->f0[other_slot]);
         const Ptr<Object_08891080_2> target = word(game, self + 0x148u);
         const Ptr<Object_0887B1F4_table_v2> target_table = target->method_table;
         const u32 method = target_table->f60;
@@ -134,11 +134,11 @@ GT_FUNCTION(0x088E06E8u, update_race_slot_entries, Void, (Game &game, Ptr<Object
 // bumped, and +0x5C1 / +0x23 / +0x22 are cleared; the answer is that bumped counter.
 GT_FUNCTION(0x088E0CB8u, reset_and_set_up_race, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     constexpr u32 kLateFinishes = &g_08CE9C34;
-    const Ptr<Object_08861CB0_1> body = address_of(self->f4[0u]);  // s2: the object every func_088D4C.. / func_088D6.. call gets
+    const Ptr<Object_08861CB0_1> body = address_of(self->course_codes[0u]);  // s2: the object every func_088D4C.. / func_088D6.. call gets
     GT_FRAME(0x20u);
 
     if (func_088DA0BC(game, self) != 0u) return;  // v0 = its answer
-    if (self->f5C1 != 0u) {
+    if (self->race_finished != 0u) {
         if (func_088DA0B4(game) == 0u) {
             return;
         }
@@ -160,24 +160,24 @@ GT_FUNCTION(0x088E0CB8u, reset_and_set_up_race, Void, (Game &game, Ptr<Object_08
 
     notify_flagged_slots(game, self);
     release_all_entries_locked(game, self);
-    reset_fully_free_tables(game, self->f5D0);
+    reset_fully_free_tables(game, self->list_table);
     put(game, kLateFinishes, 0u);
-    const Ptr<Object_088D1858_2> timing = pointer_cast<Object_088D1858_2>(self->f5E8.channel.head);
+    const Ptr<Object_088D1858_2> timing = pointer_cast<Object_088D1858_2>(self->race_session.channel.head);
     put(game, self + 0x38u, 0u);
     put(game, self + 0x3Cu, 0u);
     reset_entries_and_buttons(game, timing);
 
     const u64 clock = get_time_milliseconds(game, self);
-    self->fB8 = static_cast<u32>(clock);
-    self->fBC = static_cast<u32>(clock >> 32);
-    self->f2C[0u].f0[0u] = 0xFFFFFFFFu;
+    self->frame_time_low = static_cast<u32>(clock);
+    self->frame_time_high = static_cast<u32>(clock >> 32);
+    self->slot_mask[0u].f0[0u] = 0xFFFFFFFFu;
     put8(game, self + 0x45u, 0u);
     put8(game, self + 0x50u, 0u);
     put8(game, self + 0x26u, 0u);  // the delay slot of the next call
     set_state_byte(game, self, 0u);
 
     put8(game, self + 0x1Fu, 0u);
-    self->f5B9 = 0u;
+    self->race_blocked = 0u;
     const u32 opened = RaceParameter_course_layout_no(game, body);
     func_088FD974(game, opened);
 
@@ -188,7 +188,7 @@ GT_FUNCTION(0x088E0CB8u, reset_and_set_up_race, Void, (Game &game, Ptr<Object_08
         const Ptr<Object_088CEF14_4> context = word(game, self + 0x14u);
         const u32 entry = RaceParameter_course_layout_no(game, body);
         update_race_table_result(game, context, entry);
-        const Ptr<Object_0888E77C_2> observer = self->f5C8;
+        const Ptr<Object_0888E77C_2> observer = self->observer;
         if (observer != 0u) {
             const u32 slot = observer->method_table->f34;
             const u32 a = get_inner_first_word(game, word(game, self + 0x14u));
@@ -201,20 +201,20 @@ GT_FUNCTION(0x088E0CB8u, reset_and_set_up_race, Void, (Game &game, Ptr<Object_08
         }
     }
 
-    const Ptr<Object_088CEA34> session = pointer_cast<Object_088CEA34>(self->f5E8.channel.owner_thread);
+    const Ptr<Object_088CEA34> session = pointer_cast<Object_088CEA34>(self->race_session.channel.owner_thread);
     if (session != 0u) {
         func_088CEF38(game, session, 0u);
         const u32 value = RaceParameter_endless(game, body);
-        func_088CEF50(game, pointer_cast<Object_088CEA34>(self->f5E8.channel.owner_thread), value);
-        func_088CEF58(game, pointer_cast<Object_088CEA34>(self->f5E8.channel.owner_thread), value);
-        if (func_088CEF48(game, pointer_cast<Object_088CEA34>(self->f5E8.channel.owner_thread)) != 0u) {
+        func_088CEF50(game, pointer_cast<Object_088CEA34>(self->race_session.channel.owner_thread), value);
+        func_088CEF58(game, pointer_cast<Object_088CEA34>(self->race_session.channel.owner_thread), value);
+        if (func_088CEF48(game, pointer_cast<Object_088CEA34>(self->race_session.channel.owner_thread)) != 0u) {
             const u32 stream = get_forwarded_static_instance(game);
             func_088C97A4(game, stream, 0u, 0u);
         } else {
             const u32 stream = get_forwarded_static_instance(game);
             func_088C97A4(game, stream, 0u, 1u);
         }
-        reset_car_driver_parameter_state(game, pointer_cast<Object_088CEA34>(self->f5E8.channel.owner_thread));
+        reset_car_driver_parameter_state(game, pointer_cast<Object_088CEA34>(self->race_session.channel.owner_thread));
     } else {
         const u32 stream = get_forwarded_static_instance(game);
         func_088C97A4(game, stream, 0u, 0u);
@@ -282,7 +282,7 @@ GT_FUNCTION(0x088E0CB8u, reset_and_set_up_race, Void, (Game &game, Ptr<Object_08
 
     if (RaceParameter_auto_start_with_session(game, body) != 0u) {
         schedule_race_start(game, self, 0xFFFFFFFFu);
-        if (self->f5E8.channel.node.f4 != 0u) {
+        if (self->race_session.channel.node.f4 != 0u) {
             // a1 is still the -1 of the call above: the asm never reloads it.
             set_deadline_after_seconds(game, self, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu);
         } else {
@@ -296,33 +296,33 @@ GT_FUNCTION(0x088E0CB8u, reset_and_set_up_race, Void, (Game &game, Ptr<Object_08
     put8(game, self + 0x24u, 1u);  // the delay slot of the call below
     const u32 state = RaceParameter_race_type(game, body);
     put8(game, self + 0x27u, state != 2u ? 1u : 0u);  // xori 2 + sltu
-    const Ptr<Object_088E7790> viewer = pointer_cast<Object_088E7790>(self->f5E8.channel.depth);
+    const Ptr<Object_088E7790> viewer = pointer_cast<Object_088E7790>(self->race_session.channel.depth);
     if (viewer != 0u) (void)reset_and_configure_entries(game, viewer);
 
-    if (self->f5E8.channel.node.f4 != 0u) {
+    if (self->race_session.channel.node.f4 != 0u) {
         const u32 a = RaceParameter_over_entry_max(game, body);
-        func_088E4360(game, self->f5E8.channel.node.f4);
+        func_088E4360(game, self->race_session.channel.node.f4);
         const u32 b = RaceParameter_race_type(game, body);
-        func_088E4360(game, self->f5E8.channel.node.f4);
+        func_088E4360(game, self->race_session.channel.node.f4);
         RaceParameter_disable_collision(game, body);
-        func_088E4360(game, self->f5E8.channel.node.f4);
+        func_088E4360(game, self->race_session.channel.node.f4);
         func_088DA160(game, self);
-        func_088E4360(game, self->f5E8.channel.node.f4);
+        func_088E4360(game, self->race_session.channel.node.f4);
         func_088DA168(game, self);
-        func_088E4360(game, self->f5E8.channel.node.f4);
-        func_088E4360(game, self->f5E8.channel.node.f4);
+        func_088E4360(game, self->race_session.channel.node.f4);
+        func_088E4360(game, self->race_session.channel.node.f4);
 
         const Ptr<Object_088DC180> deadline = word(game, self + 0x130u);
         const u32 due_hi = deadline->timeout_deadline_high;
         const u64 now = get_time_milliseconds(game, self);
-        func_088E4360(game, self->f5E8.channel.node.f4);
+        func_088E4360(game, self->race_session.channel.node.f4);
 
         if (is_race_unlimited(game, self) == 0u)
-            send_state_to_channel(game, self->f5E8.channel.node.f4, 2u);
+            send_state_to_channel(game, self->race_session.channel.node.f4, 2u);
         const u32 flag = u8_at(game, self + 0x27u) ^ 1u;
-        func_088E4BBC(game, self->f5E8.channel.node.f4, flag);
-        func_088E4DD4(game, self->f5E8.channel.node.f4, 0x088DCF58u, self);
-        func_088E4DE8(game, self->f5E8.channel.node.f4, 0x088DAFECu, self);
+        func_088E4BBC(game, self->race_session.channel.node.f4, flag);
+        func_088E4DD4(game, self->race_session.channel.node.f4, 0x088DCF58u, self);
+        func_088E4DE8(game, self->race_session.channel.node.f4, 0x088DAFECu, self);
     }
 
     const Ptr<Object_088DC180> counters = word(game, self + 0x130u);
@@ -333,7 +333,7 @@ GT_FUNCTION(0x088E0CB8u, reset_and_set_up_race, Void, (Game &game, Ptr<Object_08
     const Ptr<Object_088DC180> table_end = word(game, self + 0x130u);
     const u32 bumped = table_end->counter + 1u;
     table_end->counter = bumped;
-    self->f5C1 = 0u;
+    self->race_finished = 0u;
     put8(game, self + 0x23u, 0u);
     put8(game, self + 0x22u, 0u);
 }
@@ -343,16 +343,16 @@ GT_FUNCTION(0x088E0CB8u, reset_and_set_up_race, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x088E1808u, poll_race_car_entries, Void, (Game &game, Ptr<Object_08865F04_2> race)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_088E8394_1, local_0, 0u);
-    if (is_query_true_and_both_flagged(game, race->f5E8.channel.node.f4) == 0u) return;
+    if (is_query_true_and_both_flagged(game, race->race_session.channel.node.f4) == 0u) return;
     const s32 completed = signed_of(word(game, race + 0x660u) - word(game, race + 0x65Cu)) >> 4;
     if (completed < signed_of(func_088DAA8C(game, race))) return;
-    if (race->f5B5 == 0u) set_low_flag_bits(game, race, 1u);
-    race->f5B5 = 1u;
+    if (race->ready_flag == 0u) set_low_flag_bits(game, race, 1u);
+    race->ready_flag = 1u;
     RaceParameter_race_type(game, race + 4u);
     const u32 active = func_088D9E58(game, race);
     if (active != 0u) {
         const Ptr<Object_088DC180> session = word(game, race + 0x130u);
-        set_course_code(game, address_of(race->f4[0u]), 0u, session->course_code_low, session->course_code_high, 0u);
+        set_course_code(game, address_of(race->course_codes[0u]), 0u, session->course_code_low, session->course_code_high, 0u);
     }
     const u64 now = get_time_milliseconds(game, race);
     const u32 now_low = static_cast<u32>(now);
@@ -360,21 +360,21 @@ GT_FUNCTION(0x088E1808u, poll_race_car_entries, Void, (Game &game, Ptr<Object_08
     for (s32 index = 0;; ++index) {
         if (!(index < signed_of(func_088D9F80(game, race)))) return;
         const u32 number = static_cast<u32>(index);
-        const Ptr<Object_088E7E94> car = address_of(race->fC0->f0[number]);
-        if (race->f5E8.channel.node.f4 != 0u) {
+        const Ptr<Object_088E7E94> car = address_of(race->slot_table->f0[number]);
+        if (race->race_session.channel.node.f4 != 0u) {
             if (func_088D9E58(game, race) != 0u && car->linked_object != 0u) {
                 if (car->entry_type == 1u && is_effective_flag_set(game, car) != 0u) {
-                    const u64 started_at = func_088E4860(game, race->f5E8.channel.node.f4, number);
+                    const u64 started_at = func_088E4860(game, race->race_session.channel.node.f4, number);
                     const u32 low = static_cast<u32>(started_at);
                     const u32 high = static_cast<u32>(started_at >> 32);
                     const bool started = signed_of(high) > 0 || (high == 0u && low != 0u);
                     if (started && (signed_of(high) < signed_of(now_high) || (high == now_high && low < now_low))) {
-                        const u32 found = get_locked_byte(game, race->f5E8.channel.node.f4, number);
+                        const u32 found = get_locked_byte(game, race->race_session.channel.node.f4, number);
                         const u32 value = found != 0xFFFFFFFFu ? found : 0u;
                         func_088F8A84(game, word(game, race + 0x14Cu), number, value);
                         const u32 produced = func_088E7F14(game, car);
                         set_up_race_entry_if_allowed(game, race, number, produced);
-                        clear_locked_wide_entry(game, race->f5E8.channel.node.f4, number);
+                        clear_locked_wide_entry(game, race->race_session.channel.node.f4, number);
                     }
                 }
             }
@@ -399,7 +399,7 @@ GT_FUNCTION(0x088E1808u, poll_race_car_entries, Void, (Game &game, Ptr<Object_08
         record->f28 = race;
         record->f2C = 0u;
         record->f0 = car->is_player;
-        record->f4 = race->fC8.channel.node.f8.f0;
+        record->f4 = race->lock.channel.node.f8.f0;
         record->f8 = car->linked_entry_id;
         record->fC = car->linked_value;
         const u32 field_2c = car->f2C;
@@ -415,7 +415,7 @@ GT_FUNCTION(0x088E1808u, poll_race_car_entries, Void, (Game &game, Ptr<Object_08
 // r->+0x10 are both set; 2 when r->+0xC is 0, r->+4 is not 1, or is_effective_flag_set(r) is 0 (asked only otherwise); 4 when a
 // second is_effective_flag_set(r) is 0; 8 when the signed r->+0x1FC is below -1.
 GT_FUNCTION(0x088E1ADCu, get_record_status_flags, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
-    const Ptr<Object_088E7E94> record = address_of(self->fC0->f0[index]);
+    const Ptr<Object_088E7E94> record = address_of(self->slot_table->f0[index]);
     GT_FRAME(0x10u);
     const Ptr<Object_088A3710> linked = record->linked_object;
     u32 flags = linked != 0u && record->is_loaded != 0u ? 0u : 1u;
@@ -428,7 +428,7 @@ GT_FUNCTION(0x088E1ADCu, get_record_status_flags, Word, (Game &game, Ptr<Object_
 // is_entry_ready(this, i) -> whether entry i (760 bytes, +0xC0) is ready: with +0x1FC below -1, both bytes
 // +0x14 / +0x15 set; otherwise get_record_status_flags(this, i) failing.
 GT_FUNCTION(0x088E1B90u, is_entry_ready, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 i)) {
-    const Ptr<Object_088E7E94> entry = address_of(self->fC0->f0[i]);
+    const Ptr<Object_088E7E94> entry = address_of(self->slot_table->f0[i]);
     u32 result;
     if (static_cast<s32>(entry->f1FC) < -1) {
         result = entry->first_ready_flag != 0u && entry->second_ready_flag != 0u ? 1u : 0u;
@@ -457,25 +457,25 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
         delta = truncated_word(psp_mul(step->f0, float_of(0x453B8000u)));
         put(game, frame.at(0xCu), step->fC);
     }
-    if (race->f5E8.channel.node.f4 != 0u) delta = (now_low - race->fB8) * 3u;
+    if (race->race_session.channel.node.f4 != 0u) delta = (now_low - race->frame_time_low) * 3u;
     const Ptr<Object_08ACD7F4_1> lock = race + 0xF0u;
     put(game, frame.at(0x10u), lock);
-    race->fB8 = now_low;
-    race->fBC = now_high;
+    race->frame_time_low = now_low;
+    race->frame_time_high = now_high;
     gt_libc_page_heap_heap_lock(game, lock);
 
-    const auto session = [&] { return u32(race->f5E8.channel.node.f4); };
+    const auto session = [&] { return u32(race->race_session.channel.node.f4); };
     // True when a new session event was opened: the frame ends there.
     const auto open_event = [&] {
-        if (session() == 0u || race->f5B9 != 0u) return false;
+        if (session() == 0u || race->race_blocked != 0u) return false;
         copy_shared_state(game, session(), word(game, race + 0x130u), word(game, race + 0x30u));
         poll_race_car_entries(game, race);
-        if (race->f5BB != 0u || race->f5B5 == 0u) return false;
+        if (race->race_stopped != 0u || race->ready_flag == 0u) return false;
         const u32 opened = get_start_blocking_reason(game, race);
-        race->f5B0 = opened;
+        race->opened_flag = opened;
         if (opened == 0u) return false;
-        race->f5BC = 0u;
-        race->f5BB = post_type_two_event(game, session(), opened);
+        race->online_link_ready = 0u;
+        race->race_stopped = post_type_two_event(game, session(), opened);
         const Ptr<Object_088DC180> deadline = word(game, race + 0x130u);
         const s64 due = static_cast<s64>(pair(deadline->timeout_deadline_low, deadline->timeout_deadline_high));
         if (due > 0) {
@@ -490,13 +490,13 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
     // A replay-like mode only updates its viewers.
     const auto watch = [&] {
         u32 watching = 0u;
-        if (race->f5E8.channel.depth != 0u) watching = func_088E77B4(game, pointer_cast<Object_088E7790>(race->f5E8.channel.depth));
+        if (race->race_session.channel.depth != 0u) watching = func_088E77B4(game, pointer_cast<Object_088E7790>(race->race_session.channel.depth));
         if (func_088D9CC4(game) != 0u) {
             forward_to_attached_object(game, race, step);
-        } else if (watching != 0u && race->f5C8 != 0u) {
-            if (get_second_element_value(game, race->f5C8) == 7u) return;
-            if (get_second_element_value(game, race->f5C8) == 6u) return;
-            const Ptr<Object_0888E77C_2> view = race->f5C8;
+        } else if (watching != 0u && race->observer != 0u) {
+            if (get_second_element_value(game, race->observer) == 7u) return;
+            if (get_second_element_value(game, race->observer) == 6u) return;
+            const Ptr<Object_0888E77C_2> view = race->observer;
             call_virtual(game, view, 0x30u, {view, race, step});
         }
         if (word(game, race + 0x14Cu) != 0u) call_unmasked_slot_objects(game, word(game, race + 0x14Cu));
@@ -517,9 +517,9 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
             if (camera != 0u) second = call_virtual(game, camera, 0x24u, {camera, second, time_low, time_high, 0x088DC850u, race}).a1;
             const Ptr<Object_08891080_2> next_world = word(game, race + 0x148u);
             call_virtual(game, next_world, 0x18u, {next_world, second, time_low, time_high}, {seconds});
-            if (race->f5D0 != 0u) {
+            if (race->list_table != 0u) {
                 gt_libc_page_heap_heap_lock(game, race + 0x5E8u);
-                func_08B046B8(game, race->f5D0, seconds);
+                func_08B046B8(game, race->list_table, seconds);
                 gt_libc_page_heap_heap_unlock(game, race + 0x5E8u);
             }
         }
@@ -529,8 +529,8 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
         local_0 = 0u;
         local_4 = func_088FE518(game, word(game, race + 0x14u));
         for (u32 index = 0u; signed_of(index) < signed_of(func_088D9F80(game, race)); ++index, next_record()) {
-            const Ptr<Object_088E7E94> car = address_of(race->fC0->f0[index]);
-            update_shown_object_state(game, car, pointer_cast<Object_088D1858_2>(race->f5E8.channel.head), local_4, race, index);
+            const Ptr<Object_088E7E94> car = address_of(race->slot_table->f0[index]);
+            update_shown_object_state(game, car, pointer_cast<Object_088D1858_2>(race->race_session.channel.head), local_4, race, index);
             if (car->linked_object == 0u || car->entry_type != 1u || is_effective_flag_set(game, car) == 0u) continue;
             if (car->is_player == 0u) {
                 const Ptr<Object_088A3710> driver = car->linked_object;
@@ -542,7 +542,7 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
             }
             if (session() == 0u) continue;
             const Ptr<Object_08891080_2> world = word(game, race + 0x148u);
-            const Ptr<Object_088E1C04_entry> entry = race->f5E8.channel.node.f8.f0 + local_0;
+            const Ptr<Object_088E1C04_entry> entry = race->race_session.channel.node.f8.f0 + local_0;
             if (call_virtual(game, world, 0x78u, {world, index, entry}).v0 == 0u || word(game, race + 0x38u) != 0x384u) continue;
             for (u32 offset = 0u; offset != 0x18u; offset += 4u) put(game, entry + 0x18u + offset, word(game, entry + offset));
             entry->f30 = static_cast<u32>(get_elapsed_time_2(game, race));
@@ -550,7 +550,7 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
     };
     const auto update_race = [&] {
         update_race_state(game, race);
-        add_if_enabled(game, pointer_cast<Object_088D1858_2>(race->f5E8.channel.head), delta);
+        add_if_enabled(game, pointer_cast<Object_088D1858_2>(race->race_session.channel.head), delta);
         bool substep = true;
         if (session() != 0u) {
             substep = func_088DA0BC(game, race) != 0u;
@@ -569,17 +569,17 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
             const Ptr<Object_088DB5CC_1> object = race->f5CC;
             call_virtual(game, object, 0x24u, {object});
         }
-        if (race->f5E8.channel.owner_thread != 0u) update_car_track_progress_state(game, pointer_cast<Object_088CEA34>(race->f5E8.channel.owner_thread), pointer_cast<u8>(race->f5E8.channel.head));
-        if (race->f5E8.channel.depth != 0u) func_088E77AC(game);
-        if (race->f5C8 != 0u && local_8 != 0u) {
+        if (race->race_session.channel.owner_thread != 0u) update_car_track_progress_state(game, pointer_cast<Object_088CEA34>(race->race_session.channel.owner_thread), pointer_cast<u8>(race->race_session.channel.head));
+        if (race->race_session.channel.depth != 0u) func_088E77AC(game);
+        if (race->observer != 0u && local_8 != 0u) {
             if (is_busy(game, race) == 0u || u8_at(game, race + 0x44u) != 0u) {
-                const Ptr<Object_0888E77C_2> view = race->f5C8;
+                const Ptr<Object_0888E77C_2> view = race->observer;
                 call_virtual(game, view, 0x30u, {view, race, step});
             }
         }
-        if (race->f594 != 0u) func_088E7698(game);
+        if (race->holder != 0u) func_088E7698(game);
         if (func_088DA0BC(game, race) != 0u) {
-            const Ptr<Object_08861CB0_1> state = address_of(race->f4[0u]);
+            const Ptr<Object_08861CB0_1> state = address_of(race->course_codes[0u]);
             if (RaceParameter_race_type(game, state) != 0u && RaceParameter_race_type(game, state) != 4u &&
                 word(game, race + 0x30u) == 2u) {
                 send_newly_ready_entries(game, race);
@@ -600,7 +600,7 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
         if (update_race_by_state(game, race) != 0u) {
             if (u8_at(game, race + 0x22u) != 0u || (word(game, race + 0x30u) == 2u && u8_at(game, race + 0x1Fu) != 0u))
                 set_second_busy_flag(game, race, 0u);
-            const Ptr<Object_088E7790> viewer = pointer_cast<Object_088E7790>(race->f5E8.channel.depth);
+            const Ptr<Object_088E7790> viewer = pointer_cast<Object_088E7790>(race->race_session.channel.depth);
             if (viewer != 0u && func_088D9CC4(game) == 0u) update_entry_switch_countdowns(game, viewer);
             if (is_busy(game, race) != 0u) {
                 watch();
@@ -646,7 +646,7 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
         }
     }
     update_race_frame(game, race, second, now_low, now_high, word(game, frame.at(0xCu)));
-    if (race->f5BC == 0u && session() != 0u) shut_down_race_members(game, race);
+    if (race->online_link_ready == 0u && session() != 0u) shut_down_race_members(game, race);
     const u32 held = word(game, frame.at(0x10u));
     frame.close();
     gt_libc_page_heap_heap_unlock(game, held);

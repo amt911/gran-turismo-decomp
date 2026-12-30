@@ -65,10 +65,10 @@ GT_FUNCTION(0x08966B20u, get_padding, Void, (Game &game, Ptr<Object_08808D54> se
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x14u}});
     if (mWidget_get_packing(game, pointer_cast<Object_08965BE0>(self)) != 0u) {
-        if (out0 != 0u) *out0 = static_cast<u32>(self->f80->padding[0u]);
-        if (out1 != 0u) *out1 = static_cast<u32>(self->f80->padding[1u]);
-        if (out2 != 0u) *out2 = static_cast<u32>(self->f80->padding[2u]);
-        if (out3 != 0u) *out3 = static_cast<u32>(self->f80->padding[3u]);
+        if (out0 != 0u) *out0 = static_cast<u32>(self->pack_options->padding[0u]);
+        if (out1 != 0u) *out1 = static_cast<u32>(self->pack_options->padding[1u]);
+        if (out2 != 0u) *out2 = static_cast<u32>(self->pack_options->padding[2u]);
+        if (out3 != 0u) *out3 = static_cast<u32>(self->pack_options->padding[3u]);
     } else {
         if (out0 != 0u) *out0 = 0u;
         if (out1 != 0u) *out1 = 0u;

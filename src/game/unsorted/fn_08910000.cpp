@@ -649,7 +649,7 @@ GT_FUNCTION(0x0891179Cu, initialize_sound_global_tables, Word, (Game &game)) {
             if (owner == 0u) gt_core_null_object_check(game);
             Symbol_from_text(game, &local_0, text_08CA1954);
             lookup_named_value_by_key(game, owner, address_of(list), address_of(local_0));
-            Symbol_release(game, &local_0.f0);
+            Symbol_release(game, &local_0.symbol);
             if (list.f0 != 0u) {
                 GT_LOCAL(u32, outer, 0x14u);
                 GT_LOCAL(u32, inner, 0x18u);

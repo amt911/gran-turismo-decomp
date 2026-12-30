@@ -47,8 +47,8 @@ GT_FUNCTION(0x08940328u, configure_balance_values, Void, (Game &game, Ptr<Car> w
     set_balance_value(game, writer, 5u, static_cast<u32>(owner->balance_value_5));
     set_balance_value(game, writer, 6u, static_cast<u32>(owner->balance_value_6));
     set_balance_value(game, writer, 4u, static_cast<u32>(owner->balance_value_4));
-    const Ptr<u8> flags = address_of(target->f7);
-    const s32 locked = target->f3;
+    const Ptr<u8> flags = address_of(target->option_flags);
+    const s32 locked = target->balance_mode;
     *flags = 0u;
     if (locked != 0) return;
     if (byte2 != 0) *flags = 1u;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08940A98u, reset_wheel_record, Void, (Game &game, Ptr<Car> object,
 GT_FUNCTION(0x0894A01Cu, update_drive_direction, Void, (Game &game, Ptr<Car> object)) {
     GT_FRAME(0x10u);
     const Ptr<CarState> car = object->state;
-    const s32 mode = car->f510;
+    const s32 mode = car->drive_direction;
     const u32 current = car->gear;
     u32 direction = 0u;
     if (mode == 0) {

@@ -72,7 +72,7 @@ GT_FUNCTION(0x0891ABC4u, Class_08CC5C48_update_steering, Void, (Game &game, Ptr<
         third = add_to(third, psp_mul(scale2, float_of(0x3C8EFA35u)));  // degrees to radians
         self->f200 = first;
     } else if (kind != 2u) {
-        const float converted = wrap_by_selected_period(game, pointer_cast<Object_088C9544_1>(other->f5E8.channel.tail), self->f200);
+        const float converted = wrap_by_selected_period(game, pointer_cast<Object_088C9544_1>(other->race_session.channel.tail), self->f200);
         self->f200 = converted;
         const float range = get_course_length(game, other);
         const float distance = std::fabs(converted - first);

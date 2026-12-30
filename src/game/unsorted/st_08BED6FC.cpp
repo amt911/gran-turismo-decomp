@@ -112,7 +112,7 @@ GT_FUNCTION(0x08BEEB08u, register_function_member, Void, (Game &game, Ptr<Object
     Class_08CD4730_construct(game, address_of(object->method_table), address_of(record));
     object->method_table = methods_08CCE118;
     object->callback = value;
-    Symbol_release(game, &record.f0);
+    Symbol_release(game, &record.symbol);
     local_0 = object;
     func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, owner, &local_4);

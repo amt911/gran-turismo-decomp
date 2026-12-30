@@ -1058,7 +1058,7 @@ GT_FUNCTION(0x08A6A94Cu, hSymbol_register_members, Word, (Game &game, Ptr<Object
     GT_LOCAL(Object_08C2441C_2, local_28, 0x28u);
     GT_LOCAL(Object_08C2441C_2, local_30, 0x30u);
     const u32 slot = frame.at(4u);
-    const Ptr<Object_0880FA20_table> vtable = self->f0;
+    const Ptr<Object_0880FA20_table> vtable = self->method_table;
     const u32 method = vtable->f108;
     String_from_text(game, slot, text_08CB04F4, frame.at(1u));
     call_pointer(game, method, {self, slot});

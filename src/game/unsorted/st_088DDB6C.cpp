@@ -51,7 +51,7 @@ GT_FUNCTION(0x088DEDE0u, release_car_slot, Word, (Game &game, Ptr<Object_08865F0
     if (acquire_lock_and_set_object(game, object, 0u, 0u) == 0u) {
         return 0u;
     }
-    const Ptr<Object_088E7E94> slot = address_of(object->fC0->f0[index]);
+    const Ptr<Object_088E7E94> slot = address_of(object->slot_table->f0[index]);
     u32 state = slot->entry_type;
     if (state == 1u) {
         if (remove_running_entry(game, object, index) == 0u) {
@@ -61,10 +61,10 @@ GT_FUNCTION(0x088DEDE0u, release_car_slot, Word, (Game &game, Ptr<Object_08865F0
         state = slot->entry_type;
     }
     if (state != 3u) {
-        const u32 callback = object->fC8.channel.node.f0;
+        const u32 callback = object->lock.channel.node.f0;
         if (callback != 0u) {
             const u32 first = slot->slot_id;
-            const Ptr<Object_08862C90> context_word = object->fC8.channel.node.f8.f4;
+            const Ptr<Object_08862C90> context_word = object->lock.channel.node.f8.f4;
             put(game, frame.at(0u), first);
             const u32 field_1C = slot->is_player;
             put(game, frame.at(8u), context_word);
@@ -72,10 +72,10 @@ GT_FUNCTION(0x088DEDE0u, release_car_slot, Word, (Game &game, Ptr<Object_08865F0
             put(game, frame.at(0xCu), 0u);
             call_address(game, callback, {index, frame.at(0u), callback});
         }
-        if (notify != 0u && object->f5E8.channel.node.f4 != 0u) {
+        if (notify != 0u && object->race_session.channel.node.f4 != 0u) {
             const Ptr<Object_08891080_2> world = word(game, object + 0x148u);
             call_virtual(game, world, 0x2Cu, {world, index});
-            queue_byte_record(game, object->f5E8.channel.node.f4, address_of(slot->attached_vector->driver_index));
+            queue_byte_record(game, object->race_session.channel.node.f4, address_of(slot->attached_vector->driver_index));
         }
         reset_and_release_owner(game, pointer_cast<Object_088E8184>(slot));
     }

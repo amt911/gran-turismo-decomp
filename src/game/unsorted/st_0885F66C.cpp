@@ -179,9 +179,9 @@ GT_FUNCTION(0x08861CB0u, start_session, Word, (Game &game, Ptr<Object_0885E41C> 
     const u32 result_edbc_2 = func_0885EDBC(game, self);
     func_088CA2B0(game, result_ca548, result_da4b0, result_edbc_2);
     const u32 camera = get_static_zero_flag_instance(game);
-    func_08916188(game, camera, pointer_cast<Object_088C9544_1>(view->f5E8.channel.tail));
+    func_08916188(game, camera, pointer_cast<Object_088C9544_1>(view->race_session.channel.tail));
     const u32 sky = func_088C7F64(game);
-    func_088C95C4(game, sky, pointer_cast<Object_088C9544_1>(view->f5E8.channel.tail), region);
+    func_088C95C4(game, sky, pointer_cast<Object_088C9544_1>(view->race_session.channel.tail), region);
     if (flag_c != 0u) self->owner->f5A9 = 0u;
     release_owned_object(game, frame.at(0u));
     return result;

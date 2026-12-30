@@ -27,7 +27,7 @@ using namespace structured;
 // the value back (releasing the temporary), registers it at +0x38 (08A5BA08/08A5B930) and sets the object's three callbacks.
 GT_FUNCTION(0x089D5970u, mKeyPressEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const u32 method = self->f0->f108;
+    const u32 method = self->method_table->f108;
     String_from_text(game, frame.at(4u), text_08CA6DB0, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 cell = word(game, frame.at(4u));

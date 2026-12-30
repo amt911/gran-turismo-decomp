@@ -236,7 +236,7 @@ GT_FUNCTION(0x089FCBA0u, mExternalNode_add_name_and_mark, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_089BB9DC_1, holder, 4u);
-    const Ptr<Object_08808D54> member = self->f4C;
+    const Ptr<Object_08808D54> member = self->parent;
     if (member != 0u) {
         local_0 = self;
         func_089FCB98(game, address_of(holder), address_of(local_0));
@@ -274,7 +274,7 @@ GT_FUNCTION(0x089FCC98u, mExternalNode_construct_2, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     GT_LOCAL(u32, first, 4u);
     mNode_construct(game, pointer_cast<mNode>(self));
-    self->f0 = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
+    self->method_table = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
     put(game, self + 0x38u, methods_08CC79A4);
     String_from_text(game, self + 0x64u, arg, frame.at(2u));
     func_08A5D414(game, self + 0x68u, &g_08CF6ED8);
@@ -321,7 +321,7 @@ GT_FUNCTION(0x089FCE88u, create_external_node, Void, (Game &game, u32 self)) {
 // -1) and, unless that answered positive, String_free_block(block - 0xC, sp)); mNode_destroy_2(self) ends it.
 GT_FUNCTION(0x089FCF30u, mExternalNode_destroy_2, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    self->f0 = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
+    self->method_table = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
     put(game, self + 0x38u, methods_08CC79A4);
     gt_core_holder_destroy(game, self + 0x68u);
     const u32 block = word(game, self + 0x64u);
@@ -339,7 +339,7 @@ GT_FUNCTION(0x089FCF30u, mExternalNode_destroy_2, Word, (Game &game, Ptr<Object_
 // non-positive through String_free_block(block - 0xC, temporary); mNode_destroy_2(self) ends it.
 GT_FUNCTION(0x089FCFB8u, mExternalNode_destroy, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    self->f0 = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
+    self->method_table = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
     put(game, self + 0x38u, methods_08CC79A4);
     gt_core_holder_destroy(game, self + 0x68u);
     const u32 data = word(game, self + 0x64u);
@@ -1034,7 +1034,7 @@ GT_FUNCTION(0x089FF394u, mCompositeActor_mark_and_notify_children, Void, (Game &
     }
     {
         GT_FRAME(0x10u);
-        for (Ptr<Object_089FF394_child> child = self->f84.f0; child != 0u; child = child->f54)
+        for (Ptr<Object_089FF394_child> child = self->children.f0; child != 0u; child = child->f54)
             call_pointer(game, child->f0->f12C, {child});
     }
 }

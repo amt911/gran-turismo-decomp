@@ -109,7 +109,7 @@ GT_FUNCTION(0x08AA03E8u, read_global_value_by_name, Word, (Game &game, u32 self,
         GT_LOCAL(Object_08A69B3C, name, 4u);
         Symbol_from_text(game, &name, key);
         lookup_named_value_by_key(game, loader, address_of(result), address_of(name));
-        Symbol_release(game, &name.f0);
+        Symbol_release(game, &name.symbol);
         const Ptr<Object_08A855D8> object = result;
         if (object != 0u) {
             func_08A855D8(game, object, self);

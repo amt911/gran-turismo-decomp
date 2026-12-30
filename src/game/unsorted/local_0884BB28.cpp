@@ -87,7 +87,7 @@ GT_FUNCTION(0x088AF1D0u, Class_08CC2F18_destroy, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08920470u, Class_08CC6020_check_record_and_copy_table, Word, (Game &game, Ptr<Object_08920470> self, Ptr<Object_08865F04_2> record, u32, u32 fourth)) {
     GT_FRAME(0x10u);
     if (is_entry_vehicle_with_flag(game, self, record, fourth) != 0u) {
-        set_flags_and_record_list(game, record->f5C8, 0u, 0u, 0u);
+        set_flags_and_record_list(game, record->observer, 0u, 0u, 0u);
         frame.close();
         return set_mode_and_apply(game, self->f1E0, 0u);
     }

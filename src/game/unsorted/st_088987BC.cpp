@@ -71,7 +71,7 @@ GT_FUNCTION(0x088987E0u, Class_08CC20A8_forward_to_child_second, Word, (Game &ga
 GT_FUNCTION(0x08898DB4u, construct_pair_return_second, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     func_088F946C(game, pointer_cast<u32>(self));
-    self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);
+    self->replay = pointer_cast<Object_088910E4>(methods_08CC20A8);
     put(game, self + 0x30u, 0u);
     put(game, self + 0x34u, 0u);
     put(game, self + 0x38u, 0u);

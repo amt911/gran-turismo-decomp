@@ -200,17 +200,17 @@ GT_FUNCTION(0x08891544u, attach_held_replay_buffer, Word, (Game &game, Ptr<Objec
 // 0x0885F428: j 0x0885F3FC; lw self, 0x0(self)
 // 0x08891560: j 0x088910E4; lw self, 0x0(self)
 GT_FUNCTION(0x08891560u, func_08891560, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
-    reset_object_and_call_virtual(game, self->f0);
+    reset_object_and_call_virtual(game, self->replay);
 }
 
 GT_FUNCTION(0x08891568u, func_08891568, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    const Ptr<Object_088910E4> inner = self->f0;
+    const Ptr<Object_088910E4> inner = self->replay;
     return u8_at(game, inner + 160u);
 }
 
 GT_FUNCTION(0x088915A8u, is_current_value_set, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
-    return is_current_slot_value_set(game, address_of(self->f0->replay_stream));
+    return is_current_slot_value_set(game, address_of(self->replay->replay_stream));
 }
 
 GT_FUNCTION(0x088915C8u, func_088915C8, Word, (Game &game, Ptr<Object_088915C8> self)) {
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08891608u, has_valid_replay_header_2, Word, (Game &game, Ptr<Objec
 
 GT_FUNCTION(0x08891624u, is_current_value_set_2, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
-    return is_current_slot_value_set(game, address_of(self->f0->replay_stream));
+    return is_current_slot_value_set(game, address_of(self->replay->replay_stream));
 }
 
 GT_FUNCTION(0x08891644u, func_08891644, Word, (Game &game, Ptr<Object_08891534> self)) {
@@ -363,13 +363,13 @@ GT_FUNCTION(0x08891D60u, flush_pending_replay_stream, Void, (Game &game, Ptr<Obj
 
 // func_08891EF8(holder, byte) -> tail jump to finish_replay_recording(holder->+0, byte & 0xFF).
 GT_FUNCTION(0x08891EF8u, func_08891EF8, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    finish_replay_recording(game, self->f0, a1 & 0xFFu);
+    finish_replay_recording(game, self->replay, a1 & 0xFFu);
 }
 
 // 0x08892084 (self = pointer to the object): 0x08891F04(*self); v0 = its result.
 GT_FUNCTION(0x08892084u, start_replay_recording_2, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
-    start_replay_recording(game, self->f0);
+    start_replay_recording(game, self->replay);
 }
 
 // 0x088920A0 (a0 = object): when 0x08891290(object) reports 0 nothing else happens and v0 = 0; otherwise the word at
@@ -423,7 +423,7 @@ GT_FUNCTION(0x08892140u, rebuild_entries_from_table, Void, (Game &game, Ptr<Obje
 }
 
 GT_FUNCTION(0x08892678u, rebuild_owned_replay_entry, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
-    rebuild_current_replay_entry(game, address_of(self->f0->replay_stream));
+    rebuild_current_replay_entry(game, address_of(self->replay->replay_stream));
 }
 
 GT_FUNCTION(0x088928FCu, load_entry_cars_from_table, Word, (Game &game, Ptr<Object_088910E4> self)) {
@@ -441,7 +441,7 @@ GT_FUNCTION(0x088928FCu, load_entry_cars_from_table, Word, (Game &game, Ptr<Obje
 }
 
 GT_FUNCTION(0x08892988u, func_08892988, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    return load_entry_cars_from_table(game, self->f0);
+    return load_entry_cars_from_table(game, self->replay);
 }
 
 GT_FUNCTION(0x08892BA4u, clear_and_reset_2, Void, (Game &game, Ptr<Object_08892BA4> self)) {

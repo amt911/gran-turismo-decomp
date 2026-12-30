@@ -54,7 +54,7 @@ GT_FUNCTION(0x08862A90u, is_replay_matching_entries, Word, (Game &game, Ptr<Obje
     Class_08CC36F8_construct(game, &scratch);
     read_header_front_part(game, source, &scratch);
     u32 result = 0u;
-    if (is_same_course(game, address_of(table->f4[0u]), pointer_cast<Object_088D6114_1>(&scratch)) != 0u) {
+    if (is_same_course(game, address_of(table->course_codes[0u]), pointer_cast<Object_088D6114_1>(&scratch)) != 0u) {
         const u32 raw = Ptr<Object_08862A90_given>(func_088915D4(game, group))->fD8;
         const u32 count = __builtin_bswap32(raw);
         if (count == count_valid_type_one_entries(game, table)) {
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08866CD0u, apply_amount_to_race_record, Word, (Game &game, Ptr<Obj
     if (owner == 0u) {
         return 0u;
     }
-    const Ptr<Object_0888E77C_2> entry = owner->f5C8;
+    const Ptr<Object_0888E77C_2> entry = owner->observer;
     const u32 handle = get_accepted_record_member(game, pointer_cast<Object_088FC1B4>(player));
     put(game, frame.at(0xCu), handle);
     const Ptr<Object_08867DE8_2> record = address_of(entry->name);

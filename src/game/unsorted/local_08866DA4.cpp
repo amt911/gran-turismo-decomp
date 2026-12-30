@@ -61,7 +61,7 @@ using namespace structured;
 // Passes `amount` on to apply_amount_to_race_record, or 0 when the owner's byte +0x5B6 is set or func_08866960 holds.
 GT_FUNCTION(0x08866DA4u, Class_08CBF5E8_forward_amount_unless_blocked, Word, (Game &game, Ptr<Object_0885DD70> self, float amount)) {
     float value = amount;
-    if (self->f5AC->f5B6 != 0u) {
+    if (self->f5AC->first_busy_flag != 0u) {
         value = 0.0f;
     } else {
         GT_FRAME(0x20u);
@@ -177,9 +177,9 @@ GT_FUNCTION(0x088C52A0u, skip_marked_records_backward, Word, (Game &game, Ptr<u3
 
 // func_088E43A8 on the object at +0x640 with the byte +0x5B5, or without it divide_unsigned_int64 of the word +0x98 * 50.
 GT_FUNCTION(0x088D9C70u, get_time_milliseconds, DoubleWord, (Game &game, Ptr<Object_08865F04_2> self)) {
-    const Ptr<Object_088DE24C_2> object = self->f5E8.channel.node.f4;
-    if (object != 0u) return func_088E43A8(game, object, self->f5B5);
-    const u64 product = static_cast<u64>(self->f98) * 50u;
+    const Ptr<Object_088DE24C_2> object = self->race_session.channel.node.f4;
+    if (object != 0u) return func_088E43A8(game, object, self->ready_flag);
+    const u64 product = static_cast<u64>(self->elapsed_ticks) * 50u;
     GT_FRAME(0x10u);
     return divide_unsigned_int64(game, static_cast<u32>(product), static_cast<u32>(product >> 32), 3u, 0u);
 }

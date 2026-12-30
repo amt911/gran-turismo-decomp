@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A670C0u, Class_08CD2E80_construct_2, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08A71844u, hStreamReader_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CB0A24, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A71844u, hStreamReader_register_members, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08A72364u, hStream_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CB0AC8, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);

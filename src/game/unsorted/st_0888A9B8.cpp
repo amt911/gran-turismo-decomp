@@ -86,7 +86,7 @@ GT_FUNCTION(0x0888B4E0u, Class_08CC1B78_apply_start_type_to_cars, Void, (Game &g
     do {
         const Ptr<Object_08865F04_2> pool = object->entry_list;
         const u32 id = *cursor;
-        const Ptr<Object_088D2A74> slot_object = pointer_cast<Object_088D2A74>(pool->f5E8.channel.first_node);
+        const Ptr<Object_088D2A74> slot_object = pointer_cast<Object_088D2A74>(pool->race_session.channel.first_node);
         const u32 type = RaceParameter_start_type(game, handle);
         apply_table_entry_to_slot(game, slot_object, id, type);
         const Ptr<Object_088D089C> found = get_slot_subobject(game, object->entry_list, id);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x0888E81Cu, Class_08CC1B78_dispatch_qualifying_pair, Word, (Game &g
     GT_LOCAL(u32, local_20, 0x20u);
     const Ptr<Object_0888E81C_record> record = func_0889417C(game, object->fC);
     const u32 flags = record->f0;
-    const Ptr<Object_088D1858_2> enabled_byte = pointer_cast<Object_088D1858_2>(object->entry_list->f5E8.channel.head);
+    const Ptr<Object_088D1858_2> enabled_byte = pointer_cast<Object_088D1858_2>(object->entry_list->race_session.channel.head);
     if ((flags & 0x18u) == 0u) {
         return 0u;
     }
@@ -177,7 +177,7 @@ GT_FUNCTION(0x0888E81Cu, Class_08CC1B78_dispatch_qualifying_pair, Word, (Game &g
         ++collected;
     }
     if (collected <= 0) return 2u;
-    put8(game, object->entry_list->f5E8.channel.head, 0u);
+    put8(game, object->entry_list->race_session.channel.head, 0u);
     return call_slot(game, object, 0x70u, {object, object->entry_list + 4u, frame.at(0u), static_cast<u32>(collected), 0u, 0u}).v0;
 }
 

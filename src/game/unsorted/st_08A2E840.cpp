@@ -216,7 +216,7 @@ GT_FUNCTION(0x08A31A18u, mHttp3_destroy_and_free, Void, (Game &game, Ptr<mHttp3>
 GT_FUNCTION(0x08A31B54u, mHttp3_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 method = table->f108;
     String_from_text(game, text, text_08CACA44, frame.at(1u));
     call_address(game, method, {self, text});

@@ -151,7 +151,7 @@ GT_FUNCTION(0x08815DBCu, update_race_display, Void, (Game &game, Ptr<Object_0880
         lookup_named_value_by_key(game, dictionary, address_of(result_ref), address_of(name_ref));
         Ptr<mImageShape> found = result_ref;
         gt_core_holder_destroy(game, &result_ref);
-        Symbol_release(game, &name_ref.f0);
+        Symbol_release(game, &name_ref.symbol);
         if (found != 0u) {
             if (static_cast<s32>(p->level) > 0)
                 draw_number_digits(game, s, found, s->counter, s->color);

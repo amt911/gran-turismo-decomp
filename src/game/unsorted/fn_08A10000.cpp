@@ -232,9 +232,9 @@ GT_FUNCTION(0x08A11924u, mActivateEvent_dispatch_to_node, Word, (Game &game, Ptr
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (mWidget_get_insensitive(game, node) == 0u) {
-        return call_pointer(game, node->f0->f1F0, {node, a, self}).v0;
+        return call_pointer(game, node->method_table->f1F0, {node, a, self}).v0;
     }
-    const u32 result = call_pointer(game, node->f0->f1F4, {node, a, self}).v0;
+    const u32 result = call_pointer(game, node->method_table->f1F4, {node, a, self}).v0;
     if (result == 0u) {
         (void)get_shared_instance(game, address_of(local_0));
         const Ptr<Object_08A34DA8> shared = local_0;

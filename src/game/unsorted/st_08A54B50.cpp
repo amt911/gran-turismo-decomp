@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A54B50u, stStructure_read_value, Word, (Game &game, Ptr<stStruct
 GT_FUNCTION(0x08A58CE8u, stObject_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(0x4u);
-    const u32 set_title = object->f0->f108;  // read before the text is formatted
+    const u32 set_title = object->method_table->f108;  // read before the text is formatted
     String_from_text(game, text, text_08CAF8D8, frame.at(0x1u));
     call_address(game, set_title, {object, text});
     const u32 data = word(game, text);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08A5AA18u, stArray_register_members, Word, (Game &game, Ptr<Object
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_8, 8u);
     const u32 text = frame.at(0x4u);
-    const u32 set_title = object->f0->f108;  // read before the text is formatted
+    const u32 set_title = object->method_table->f108;  // read before the text is formatted
     String_from_text(game, text, text_08CAFB60, frame.at(0x1u));
     call_address(game, set_title, {object, text});
     const u32 data = word(game, text);
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08A5DD38u, dispatch_variant, Word, (Game &game, u32, u32 source, u
 GT_FUNCTION(0x08A61310u, hThreadGroup_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 set_title = self->f0->f108;  // read before the text is formatted
+    const u32 set_title = self->method_table->f108;  // read before the text is formatted
     String_from_text(game, text, text_08CB01F0, frame.at(1u));
     call_address(game, set_title, {self, text});
     const u32 data = word(game, text);
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08A61310u, hThreadGroup_register_members, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x08A62010u, hThread_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
-    const u32 set_title = self->f0->f108;  // read before the text is formatted
+    const u32 set_title = self->method_table->f108;  // read before the text is formatted
     String_from_text(game, text, text_08CB033C, frame.at(1u));
     call_address(game, set_title, {self, text});
     const u32 data = word(game, text);

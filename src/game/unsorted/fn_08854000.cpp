@@ -66,13 +66,13 @@ GT_FUNCTION(0x08854000u, define_static_members, Void, (Game &game, Ptr<Object_08
             const Ptr<stLong> object = allocate_memory(game, 0x38u, 4u);
             Symbol_from_text(game, &local_8, text_08C9D7EC);
             stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_8));
-            Symbol_release(game, &local_8.f0);
+            Symbol_release(game, &local_8.symbol);
             object->method_table = methods_08CB7CA8;
             local_C = object;
             Holder_copy_6(game, address_of(local_18), address_of(local_C));
-            define_member(game, owner, &local_1C.f0, &local_18, 0xFFFFFFFFu, field8);
+            define_member(game, owner, &local_1C.symbol, &local_18, 0xFFFFFFFFu, field8);
             gt_core_holder_destroy(game, &local_18);
-            Symbol_release(game, &local_1C.f0);
+            Symbol_release(game, &local_1C.symbol);
         } else if (type == 0u) {
             const Ptr<Object_0881B068> owner = self->f0;
             if (owner == 0u) gt_core_null_object_check(game);
@@ -80,13 +80,13 @@ GT_FUNCTION(0x08854000u, define_static_members, Void, (Game &game, Ptr<Object_08
             const Ptr<stInt> object = allocate_memory(game, 0x38u, 4u);
             Symbol_from_text(game, &local_0, text_08C9D7F4);
             stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
-            Symbol_release(game, &local_0.f0);
+            Symbol_release(game, &local_0.symbol);
             object->method_table = methods_08CB79B8;
             local_4 = object;
             Holder_copy_6(game, address_of(local_10), address_of(local_4));
-            define_member(game, owner, &local_14.f0, &local_10, 0xFFFFFFFFu, field8);
+            define_member(game, owner, &local_14.symbol, &local_10, 0xFFFFFFFFu, field8);
             gt_core_holder_destroy(game, &local_10);
-            Symbol_release(game, &local_14.f0);
+            Symbol_release(game, &local_14.symbol);
         }
         // The next type is read after this entry's calls.
         ++entry;

@@ -106,7 +106,7 @@ GT_FUNCTION(0x089AF6A0u, mRenderContext_create_root_window_widgets, Word, (Game 
     if (owner == 0u) gt_core_null_object_check(game);
     Symbol_from_text(game, &n1, text_08CA51EC);
     lookup_named_value_by_key(game, owner, address_of(b), address_of(n1));
-    Symbol_release(game, &n1.f0);
+    Symbol_release(game, &n1.symbol);
 
     self->fBC = b;
     mImageFace_new_object(game, address_of(c));
@@ -114,7 +114,7 @@ GT_FUNCTION(0x089AF6A0u, mRenderContext_create_root_window_widgets, Word, (Game 
     if (target == 0u) gt_core_null_object_check(game);
     Symbol_from_text(game, &n2, text_08CA51F8);
     lookup_named_value_by_key(game, target, address_of(c), address_of(n2));
-    Symbol_release(game, &n2.f0);
+    Symbol_release(game, &n2.symbol);
 
     const Ptr<Object_08808D54> holder = c;
     if (holder != 0u) {

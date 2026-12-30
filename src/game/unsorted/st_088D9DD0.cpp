@@ -32,13 +32,13 @@ GT_FUNCTION(0x088D9DD0u, forward_to_attached_object, Void, (Game &game, Ptr<Obje
     Ptr<Object_0888E77C_2> object = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_0888E77C_2> first = self->f5C8;
+        const Ptr<Object_0888E77C_2> first = self->observer;
         if (first == 0u) return;
         const u32 state = get_second_element_value(game, first);
         if (state == 7u) return;
-        const u32 again = get_second_element_value(game, self->f5C8);
+        const u32 again = get_second_element_value(game, self->observer);
         if (again == 6u) return;
-        object = self->f5C8;
+        object = self->observer;
         target = object->method_table->f30;
     }
     call_address(game, target, {object, self, extra});
@@ -69,7 +69,7 @@ GT_FUNCTION(0x088DA9E0u, get_slot_value_or_minus_one, Word, (Game &game, Ptr<Obj
     const u32 offset = index * 760u;
     u32 best = 0xFFFFFFFFu;
     if (func_088D9F80(game, self) != 0u) {
-        const Ptr<Object_088DA9E0_entry> entry = self->fC0 + offset;
+        const Ptr<Object_088DA9E0_entry> entry = self->slot_table + offset;
         const u32 value = entry->f1FC;
         best = signed_of(value) > signed_of(best) ? value : best;
     }
@@ -102,13 +102,13 @@ GT_FUNCTION(0x088DAC34u, get_time_until_start, DoubleWord, (Game &game, Ptr<Obje
 // cleared; then word(self + 0x640), when present, is tail-called as 0x088E4360(object, 0xB, 1, 0), else v0 = 0.
 GT_FUNCTION(0x088DC718u, update_ready_count_target, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
-    if (is_query_true_and_both_flagged(game, self->f5E8.channel.node.f4) != 0u) {
+    if (is_query_true_and_both_flagged(game, self->race_session.channel.node.f4) != 0u) {
         const Ptr<Object_088DC180> record = word(game, self + 0x130u);
         record->state_records[0u].fA = record->target_count;
     } else {
         put16(game, word(game, self + 0x130u) + 0xAu, 0u);
     }
-    const Ptr<Object_088DE24C_2> object = self->f5E8.channel.node.f4;
+    const Ptr<Object_088DE24C_2> object = self->race_session.channel.node.f4;
     if (object == 0u) {
         return;
     }

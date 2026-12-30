@@ -183,7 +183,7 @@ GT_FUNCTION(0x088619A8u, join_race_session, Word, (Game &game, Ptr<Object_088619
     const Ptr<Object_088618E8> owner = self->f0;
     state.f80 = flag;
     reset_race_session_state(game, owner, 0u);
-    if (title != 0u) copy_race_parameter(game, address_of(self->f0->session->f4[0u]), title);
+    if (title != 0u) copy_race_parameter(game, address_of(self->f0->session->course_codes[0u]), title);
     const u32 session = join_race_with_key(game, self->f0->session, pointer_cast<Object_088D46B8>(&state), 1u);
     if (session != 0u) install_callbacks_020(game.rt, game.ctx, self);
     destroy_element_array(game, address_of(state));
@@ -253,7 +253,7 @@ GT_FUNCTION(0x088622CCu, wait_until_cars_ready, Word, (Game &game, Ptr<Object_08
         if (query_exit_game_flag(game) != 0u) break;
         const u32 online = RaceParameter_online_on(game, self->owner->session + 4u);
         Ptr<Object_088618E8> owner = self->owner;
-        if (online != 0u && owner->session->f5BC == 0u) break;
+        if (online != 0u && owner->session->online_link_ready == 0u) break;
         Ptr<Object_08862150_holder> table = owner->request_table;
         if (signed_of(table->f4) <= 0) {
             return 1u;

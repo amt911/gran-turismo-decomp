@@ -484,7 +484,7 @@ GT_FUNCTION(0x089E2860u, mImageFace_register_members, Word, (Game &game, Ptr<Obj
     GT_FRAME(0xC0u);
     GT_LOCAL(Object_08C08714_2, local_A8, 0xA8u);
 
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 method = table->f108;
     String_from_text(game, frame.at(4u), text_08CA77A4, frame.at(1u));
     call_pointer(game, method, {self, frame.at(4u)});

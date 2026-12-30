@@ -126,7 +126,7 @@ GT_FUNCTION(0x088D13E0u, update_passage_state_machine, Void, (Game &game, Ptr<Ob
     bits(local_4) = 0u;
     bits(local_8) = 0u;
     const u32 list = call_virtual(game, inner, 0x2Cu, {inner}).v0;
-    put(game, frame.at(0x30u), context->f5E8.channel.tail);
+    put(game, frame.at(0x30u), context->race_session.channel.tail);
 
     s32 inside = 0;
     for (s32 index = 0; index < count; ++index) {

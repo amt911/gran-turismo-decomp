@@ -211,7 +211,7 @@ GT_FUNCTION(0x089D2FCCu, mListBox_visible_notify, Word, (Game &game, u32 destina
 GT_FUNCTION(0x089D64B8u, mKeyEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(0x4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CA6E2C, frame.at(0x1u));
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);

@@ -83,30 +83,30 @@ GT_FUNCTION(0x0896D850u, update_node_tree, Word, (Game &game, Ptr<Object_08808D5
     u32 visible;
     {
         GT_FRAME(0x20u);
-        u32 flags = self->fE0;
+        u32 flags = self->state_flags;
         if ((flags & 0x1000u) != 0u) {
             const Ptr<Object_0896D850_owner> owner = func_08965CE0(game, self);
             flags = (flags & ~0xFu) | (owner->fE0 & 0xFu);
-            self->fE0 = flags;
+            self->state_flags = flags;
         }
-        const Ptr<Object_0896B0E4_result> more = self->fE4;
+        const Ptr<Object_0896B0E4_result> more = self->layout_flags;
         flags &= ~0x8000u;
-        self->fE0 = flags;
-        self->fE4 = more & ~0xC0u;
+        self->state_flags = flags;
+        self->layout_flags = more & ~0xC0u;
         visible = mWidget_get_visible(game, pointer_cast<mWidget>(self));
         if (value != 0u) {
-            const Ptr<Object_0896D850_children> children = address_of(self->f84);
+            const Ptr<Object_0896D850_children> children = address_of(self->children);
             if ((visible != 0u || (flags & 0x80000u) != 0u) && children->f8 != 0u) {
                 enter_nested_lock(game);
-                for (Ptr<Object_08808D54> child = children->fC; child != 0u; child = child->f54) {
+                for (Ptr<Object_08808D54> child = children->fC; child != 0u; child = child->next_sibling) {
                     call_virtual_if_allowed(game, child, value);
                 }
                 leave_nested_lock(game);
             }
-            const Ptr<Object_08965B24> attachment = self->fD0;
+            const Ptr<Object_08965B24> attachment = self->transform;
             if (attachment != 0u) tick_timer_and_post_event(game, attachment, value, self);
         }
-        if (visible == 0u && (self->fE0 & 0x80000u) == 0u) return 0u;
+        if (visible == 0u && (self->state_flags & 0x80000u) == 0u) return 0u;
     }
     return call_slot(game, self, 548u, {self, value}).v0;
 }

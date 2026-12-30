@@ -270,7 +270,7 @@ GT_FUNCTION(0x08A59014u, create_object_type, Void, (Game &game, u32 out)) {
     const Ptr<stObject> node = allocate_memory(game, 60u, 4u);
     (void)Symbol_from_text(game, &local_0, text_08CAF8D8);
     (void)stType_construct_5(game, pointer_cast<Object_08A52660>(node), address_of(local_0));
-    (void)Symbol_release(game, &local_0.f0);
+    (void)Symbol_release(game, &local_0.symbol);
     node->method_table = methods_08CBEDF8;
     node->child = 0u;
     local_4 = node;
@@ -412,7 +412,7 @@ GT_FUNCTION(0x08A59594u, create_long_type, Word, (Game &game, u32 out)) {
     const Ptr<stLong> object = allocate_memory(game, 0x38u, 4u);
     Symbol_from_text(game, &local_0, text_08CAF980);
     stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     object->method_table = methods_08CB7CA8;
     local_4 = object;
     Holder_copy_6(game, address_of(local_8), address_of(local_4));
@@ -521,7 +521,7 @@ GT_FUNCTION(0x08A59A58u, create_int_type, Word, (Game &game, u32 out)) {
     const Ptr<stInt> object = allocate_memory(game, 0x38u, 4u);
     Symbol_from_text(game, &local_0, text_08CAF9F8);
     stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     object->method_table = methods_08CB79B8;
     local_4 = object;
     Holder_copy_6(game, address_of(local_8), address_of(local_4));
@@ -629,7 +629,7 @@ GT_FUNCTION(0x08A59F20u, create_named_object, Word, (Game &game, u32 out)) {
     const Ptr<stFloat> object = allocate_memory(game, 0x38u, 4u);
     Symbol_from_text(game, &local_0, text_08CAFA70);
     stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     object->method_table = methods_08CB8110;
     local_4 = object;
     Holder_copy_6(game, address_of(local_8), address_of(local_4));
@@ -750,7 +750,7 @@ GT_FUNCTION(0x08A5A3E8u, create_named_object_2, Word, (Game &game, u32 out)) {
     const Ptr<stByte> object = allocate_memory(game, 0x38u, 4u);
     Symbol_from_text(game, &local_0, text_08CAFAE8);
     stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     object->method_table = methods_08CB7840;
     local_4 = object;
     Holder_copy_6(game, address_of(local_8), address_of(local_4));
@@ -1043,7 +1043,7 @@ GT_FUNCTION(0x08A5B690u, stArray_construct_2, Word, (Game &game, Ptr<stArray> se
     GT_LOCAL(Object_08A69B3C, sp, 0u);
     Symbol_from_text(game, &sp, text_08CAFB60);
     stType_construct_5(game, pointer_cast<Object_08A52660>(self), address_of(sp));
-    Symbol_release(game, &sp.f0);
+    Symbol_release(game, &sp.symbol);
     self->method_table = pointer_cast<Object_08B86DFC_table>(methods_08CB8400);
     const u32 result = func_08A52A98(game, address_of(self->holder), source);
     self->count = value;
@@ -1059,7 +1059,7 @@ GT_FUNCTION(0x08A5B70Cu, stArray_construct, Void, (Game &game, Ptr<stArray> self
         GT_LOCAL(Object_08A69B3C, local_0, 0u);
         (void)Symbol_from_text(game, &local_0, text_08CAFB60);
         (void)stType_construct_5(game, pointer_cast<Object_08A52660>(self), address_of(local_0));
-        (void)Symbol_release(game, &local_0.f0);
+        (void)Symbol_release(game, &local_0.symbol);
         self->method_table = pointer_cast<Object_08B86DFC_table>(methods_08CB8400);
         func_08A52A98(game, address_of(self->holder), a);
     }

@@ -6739,3 +6739,113 @@ field	08945654.0	0x6f8	body_yaw_rate	read by a model: turns into the rates of th
 field	08945654.0	0x6e8	euler_roll_rate	read by a model: the rate of the second of the three angles, from the three rates of the body (0x08946598)
 field	089BE884.0	0x1e0	tex_blur_x	the attribute of mImageFace that 08C07FC8 reads (config/names.tsv)
 field	08C07FC8.0	0x1e0	tex_blur_x	the attribute of mImageFace that 08C07FC8 reads (config/names.tsv)
+field	08808D54.0	0x0	method_table	read by a model: call_pointer invokes its f194; register functions read f108
+field	08808D54.0	0xc	class_id	read by a model: returned by mExternalNode_get_class
+field	08808D54.0	0x14	cache_key	read by a model: copied from key f14 and compared in lookup
+field	08808D54.0	0x18	reference	read by a model: passed by address to assign_reference_2
+field	08808D54.0	0x1c	attached_object	read by a model: read as object by get_live_attached_object_2
+field	08808D54.0	0x3c	model	read by a model: read as model in mNode_dispatch_head_node_insert
+field	08808D54.0	0x44	tree_root	read by a model: read as tree node and list head
+field	08808D54.0	0x48	parent_container	read by a model: passed as parent to insert and replace helpers
+field	08808D54.0	0x4c	parent	read by a model: ancestor walks follow it via f4C
+field	08808D54.0	0x50	prev_sibling	read by a model: read as previous in insert and remove operations
+field	08808D54.0	0x54	next_sibling	read by a model: iterated as next in child walks
+field	08808D54.0	0x58	alias_name	read by a model: passed to set_alias_name and has_alias_name
+field	08808D54.0	0x5c	object_name_list	read by a model: passed to add_object_name_to_list as list
+field	08808D54.0	0x60	flags	read by a model: masked and set by node flag functions
+field	08808D54.0	0x70	rect	read by a model: y, width, height set by setters
+field	08808D54.0	0x80	pack_options	read by a model: pack alignment, fill and allocate functions use it
+field	08808D54.0	0x84	children	read by a model: child lists iterated and updated through it
+field	08808D54.0	0xa0	matrix	read by a model: rebuilt transform matrix read by matrix rebuild getter
+field	08808D54.0	0xa4	pivot_x	read by a model: multiplied into pivot_x in rebuild_transform_matrix
+field	08808D54.0	0xa8	pivot_y	read by a model: multiplied into pivot_y in rebuild_transform_matrix
+field	08808D54.0	0xac	shear_first	read by a model: read as shear_first in rebuild_transform_matrix
+field	08808D54.0	0xb0	shear_second	read by a model: read as shear_second in rebuild_transform_matrix
+field	08808D54.0	0xb4	scale_x	read by a model: read as scale_x in rebuild_transform_matrix
+field	08808D54.0	0xb8	scale_y	read by a model: set and returned by scale_y accessors
+field	08808D54.0	0xbc	position_x	read by a model: used as x in rebuild_transform_matrix
+field	08808D54.0	0xc0	position_y	read by a model: used as y in rebuild_transform_matrix
+field	08808D54.0	0xc4	angle	read by a model: read as angle in rebuild_transform_matrix
+field	08808D54.0	0xc8	opacity	read by a model: get and set by opacity accessors
+field	08808D54.0	0xcc	tooltip_key	read by a model: written by set_tooltip_key string assign
+field	08808D54.0	0xd0	transform	read by a model: created by create_transform and used for named values
+field	08808D54.0	0xe0	state_flags	read by a model: bit state tested by window and insensitive functions
+field	08808D54.0	0xe4	layout_flags	read by a model: set_y and pack setters set bit four
+field	08808D54.0	0xe8	child_list	read by a model: descendant walks start from its child pointer
+field	08808D54.0	0x11c	held_object	read by a model: f0 read as object by set_and_define_held_object
+field	08808D54.0	0x120	layout_mode	read by a model: read as mode by mScrollBox_layout_children
+field	08808D54.0	0x134	render_order	read by a model: compared to sort entries in render list
+field	08808D54.0	0x144	node_slot	read by a model: passed to set_node as its slot
+field	08891560.0	0x0	replay	read by a model: passed to replay recording and entry rebuild functions
+field	08891560.0	0x4	course_codes	read by a model: read and written by get and set_course_code
+field	08891560.0	0x2c	slot_mask	read by a model: bitmask tested by count and get_slot_object
+field	08891560.0	0x58	entry_slots	read by a model: per-entry state used by enter, start and release
+field	08891560.0	0x88	start_time_low	read by a model: low half of start timestamp for elapsed time
+field	08891560.0	0x8c	start_time_high	read by a model: high half of start timestamp for elapsed time
+field	08891560.0	0x90	timestamp_low	read by a model: low half of time recorded by record_current_time
+field	08891560.0	0x94	timestamp_high	read by a model: high half of time recorded by record_current_time
+field	08891560.0	0x98	elapsed_ticks	read by a model: accumulates duration and scales to milliseconds
+field	08891560.0	0xa0	time_scale	read by a model: read as scale or rate by deadline setters
+field	08891560.0	0xa4	deadline_extra	read by a model: read as extra in deadline setters and cleared
+field	08891560.0	0xa8	deadline_low	read by a model: low half of deadline set and checked
+field	08891560.0	0xac	deadline_high	read by a model: high half of deadline set and checked
+field	08891560.0	0xb8	frame_time_low	read by a model: low half of last race frame clock
+field	08891560.0	0xbc	frame_time_high	read by a model: high half of last race frame clock
+field	08891560.0	0xc0	slot_table	read by a model: indexed for slot state, mode and flags
+field	08891560.0	0xc4	slot_cursor	read by a model: cursor read by claim_next_free_car
+field	08891560.0	0xc8	lock	read by a model: named lock and passed to acquire_lock_and_set_object
+field	08891560.0	0x594	holder	read by a model: nonzero holder checked in run and stop functions
+field	08891560.0	0x598	entry_flags	read by a model: per-entry flag set by finish_race and set_up_race_entry
+field	08891560.0	0x5a0	not_three_count	read by a model: tallied as not_three in tally_entries_by_type
+field	08891560.0	0x5a4	kind_one_count	read by a model: tallied as kind_one in tally_entries_by_type
+field	08891560.0	0x5a8	not_three_zero	read by a model: tallied as not_three_zero in tally_entries_by_type
+field	08891560.0	0x5ac	kind_one_zero	read by a model: tallied as kind_one_zero in tally_entries_by_type
+field	08891560.0	0x5b0	opened_flag	read by a model: assigned from opened and checked in finish_race
+field	08891560.0	0x5b4	lock_busy	read by a model: set from busy in acquire_lock_and_set_object
+field	08891560.0	0x5b5	ready_flag	read by a model: gates run_race_frame and set by setup and course send
+field	08891560.0	0x5b6	first_busy_flag	read by a model: set and tested by first busy flag functions
+field	08891560.0	0x5b7	second_busy_flag	read by a model: set and tested by second busy flag functions
+field	08891560.0	0x5b8	gated_state	read by a model: returned by get_gated_state_byte and tested in gating
+field	08891560.0	0x5b9	race_blocked	read by a model: nonzero makes run_race_frame return false
+field	08891560.0	0x5bb	race_stopped	read by a model: nonzero makes run_race_frame return false
+field	08891560.0	0x5bc	online_link_ready	read by a model: returned by is_online_link_ready and gates online mode
+field	08891560.0	0x5bf	network_finish_enabled	read by a model: read as enabled by update_network_finish_sequence
+field	08891560.0	0x5c1	race_finished	read by a model: set to one by finish_race and checked on reset
+field	08891560.0	0x5c4	network_finish_state	read by a model: state read by update_network_finish_sequence
+field	08891560.0	0x5c8	observer	read by a model: used as observer and watcher in race frame
+field	08891560.0	0x5d0	list_table	read by a model: cleared by clear_all_lists and checked by list functions
+field	08891560.0	0x5d4	member_table	read by a model: queried for members and entries released
+field	08891560.0	0x5e8	race_session	read by a model: holds placements, slots, and entry listener state
+field	08945654.0	0x0	slot_state	read by a model: first byte indexes world entry, second holds flags
+field	08945654.0	0x3	balance_mode	read by a model: compared to two in balance and assist checks
+field	08945654.0	0x4	transmission_type	read by a model: read as transmission selector in tire and engine updates
+field	08945654.0	0x7	option_flags	read by a model: masked for throttle limits and indexed into params
+field	08945654.0	0x8	tire_offset	read by a model: signed value scaled by four in tire update
+field	08945654.0	0x9	side_mode	read by a model: compared with one to choose side in drive forces
+field	08945654.0	0xb	action_mask	read by a model: masked by is_action_allowed to reject actions
+field	08945654.0	0xc	state_flags	read by a model: bits tested and cleared in surface and input updates
+field	08945654.0	0xd	engine_stopped	read by a model: nonzero forces engine torque to zero in step_engine
+field	08945654.0	0xe	override_flag	read by a model: nonzero selects alternate path in balance and engine logic
+field	08945654.0	0xf	angle_reset_flag	read by a model: nonzero zeroes angle in advance_and_wrap_angles
+field	08945654.0	0x40	ground_x	read by a model: assigned body position x in update_ground_height_and_tilt
+field	08945654.0	0x44	ground_y	read by a model: assigned body position y in update_ground_height_and_tilt
+field	08945654.0	0x48	ground_height	read by a model: used as ground height for position z
+field	08945654.0	0x4c	forward_axis	read by a model: z multiplies ahead acceleration in pose samples
+field	08945654.0	0x58	side_axis	read by a model: z multiplies side acceleration in pose samples
+field	08945654.0	0x64	ground_normal	read by a model: normal z used as weight in body motion
+field	08945654.0	0x4f0	rate_factor	read by a model: used as rate and initialized to one
+field	08945654.0	0x4f4	per_frame_rate	read by a model: assigned per_frame and returned by getter
+field	08945654.0	0x4f8	suspension_factor	read by a model: scales ground travel follow in update_suspension
+field	08945654.0	0x508	input_value	read by a model: scaled and returned by get_input_value
+field	08945654.0	0x50b	brake_active	read by a model: set when brake_amount is nonzero
+field	08945654.0	0x50c	gear_state	read by a model: returned as gear and used as mode
+field	08945654.0	0x50e	previous_bits	read by a model: previous bits used to compute rising edge bits
+field	08945654.0	0x50f	new_bits	read by a model: state bits not present in previous bits
+field	08945654.0	0x510	drive_direction	read by a model: read as mode by update_drive_direction and gear selection
+field	08945654.0	0x511	rearm_flag	read by a model: tested as rearm in get_requested_gear and choose_gear
+field	08945654.0	0x518	scaled_input	read by a model: scaled unit input assigned from command or f520
+field	08A69B3C.0	0x0	symbol	read by a model: passed to Symbol_copy and Symbol_release
+field	08917520.0	0x40	position	read by a model: address stored as position and matrix translation
+field	08917520.0	0x50	rotation_x	read by a model: passed to rotate_about_x
+field	08917520.0	0x54	rotation_y	read by a model: passed to rotate_about_y
+field	08917520.0	0x58	rotation_z	read by a model: passed to rotate_about_z

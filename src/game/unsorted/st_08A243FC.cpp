@@ -299,10 +299,10 @@ GT_FUNCTION(0x08A2A724u, define_object_with_attribute, Word, (Game &game, Ptr<Ob
     GT_LOCAL(u32, holder, 0xCu);
     Symbol_from_text(game, &name, text_08CABD04);
     const Ptr<hModule> block = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, block, &name.f0);
+    hModule_construct(game, block, &name.symbol);
     raw = block;
     Holder_copy(game, &holder, address_of(raw));
-    Symbol_release(game, &name.f0);
+    Symbol_release(game, &name.symbol);
 
     const Ptr<Object_08808D54> object = holder;
     if (object == 0u) gt_core_null_object_check(game);

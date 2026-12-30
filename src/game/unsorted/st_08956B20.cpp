@@ -76,7 +76,7 @@ GT_FUNCTION(0x08956B20u, advance_and_wrap_angles, Void, (Game &game, Ptr<Car> se
             const Ptr<Object_08956B20_entry> entry = get_indexed_state_member(game, self, i);
             const float weight = table->vehicle_state.inverse_spring[i >> 1];
             float angle = psp_mul(factor, psp_mul(entry->f34, weight));
-            if (state->fF != 0u) angle = 0.0f;
+            if (state->angle_reset_flag != 0u) angle = 0.0f;
             angle = angle + entry->f20;
             for (rounds_left = 2u; rounds_left != 0u; --rounds_left) {
                 const float shift = wrap_shift_760(angle);

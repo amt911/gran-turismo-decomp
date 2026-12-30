@@ -105,7 +105,7 @@ GT_FUNCTION(0x0888C750u, Class_08CC1B78_report_finished_entries, Word, (Game &ga
     put(game, frame.at(0xA0u), key);
     put(game, frame.at(0xA4u), given_count);
     put(game, frame.at(0xA8u), given_mode);
-    const u32 checked = RaceParameter_endless(game, address_of(self->entry_list->f4[0u]));
+    const u32 checked = RaceParameter_endless(game, address_of(self->entry_list->course_codes[0u]));
     const s32 count = s32_at(game, frame.at(0xA4u));
     if (count <= 0) return static_cast<u32>(count);
     if (checked == 0u) {
@@ -157,7 +157,7 @@ GT_FUNCTION(0x0888C750u, Class_08CC1B78_report_finished_entries, Word, (Game &ga
                         else if (!(static_cast<s32>(limits->fC) < bound)) code = 0x25u;
                     } else if (kind == 4u) {
                         s32 bound = 0;
-                        const Ptr<Object_088CEA34> source = pointer_cast<Object_088CEA34>(self->entry_list->f5E8.channel.owner_thread);
+                        const Ptr<Object_088CEA34> source = pointer_cast<Object_088CEA34>(self->entry_list->race_session.channel.owner_thread);
                         if (source != 0u) bound = static_cast<s32>(func_088CEF68(game, source));
                         if (!(bound < static_cast<s32>(limits->f4))) code = 0x23u;
                         else if (!(bound < static_cast<s32>(limits->f8))) code = 0x24u;

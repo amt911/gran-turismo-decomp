@@ -182,7 +182,7 @@ GT_FUNCTION(0x08A50B8Cu, begin_drawing, Void, (Game &game, Ptr<Object_08A4CDD8> 
 // weakly held object at +0x38 with a new one and registers three handlers.
 GT_FUNCTION(0x08A52C1Cu, stType_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x30u);
-    const u32 method = self->f0->f108;
+    const u32 method = self->method_table->f108;
     const u32 string = frame.at(4u);
     String_from_text(game, string, text_08CAF4A8, frame.at(1u));
     call_pointer(game, method, {self, string});

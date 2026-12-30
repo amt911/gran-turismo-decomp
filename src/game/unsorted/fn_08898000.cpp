@@ -102,7 +102,7 @@ GT_FUNCTION(0x088982A8u, query_member_2, Void, (Game &game, Ptr<Object_088982A8>
 GT_FUNCTION(0x088982C4u, construct_screen_subobject_pair, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     (void)func_088F946C(game, pointer_cast<u32>(self));
-    self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);
+    self->replay = pointer_cast<Object_088910E4>(methods_08CC20A8);
     for (const u32 offset : {48u, 52u, 56u, 60u, 64u}) put(game, self + offset, 0u);
     const Ptr<Object_08898FF8> first = static_cast<u32>(operator_new(game, 16u));
     first->method_table = pointer_cast<Object_088983DC_table>(methods_08CC2220);

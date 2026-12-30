@@ -133,7 +133,7 @@ GT_FUNCTION(0x08C15B68u, register_24_byte_property, Word, (Game &game, Ptr<Objec
     object->f14 = first;
     object->second_flags = field_20;
     object->offset = field_1C;
-    Symbol_release(game, &name.f0);
+    Symbol_release(game, &name.symbol);
     local_0 = object;
     func_08A5D414(game, &holder.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, owner, &holder);

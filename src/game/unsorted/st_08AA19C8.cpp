@@ -138,10 +138,10 @@ GT_FUNCTION(0x08AA30ECu, create_module_with_methods, Void, (Game &game, Ptr<u32>
     const u32 slot = frame.at(4u);
     Symbol_from_text(game, &list, text_08CB2BCC);
     const Ptr<hModule> allocated = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, allocated, &list.f0);
+    hModule_construct(game, allocated, &list.symbol);
     put(game, slot, allocated);
     Holder_copy(game, self, slot);
-    Symbol_release(game, &list.f0);
+    Symbol_release(game, &list.symbol);
     const Handler handlers[18] = {
         {text_08CB2BDC, 0x08AA34F0u}, {text_08CB2BE0, 0x08AA3568u}, {text_08CB2BE4, 0x08AA35E4u}, {text_08CB2BE8, 0x08AA3660u},
         {text_08CB2BEC, 0x08AA36DCu}, {text_08CB2BF4, 0x08AA3758u}, {text_08CB2BFC, 0x08AA37D4u}, {text_08CB2C04, 0x08AA3850u},

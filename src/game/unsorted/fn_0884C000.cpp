@@ -62,10 +62,10 @@ GT_FUNCTION(0x0884C03Cu, mRaceParameter_serialize_to_map, Word, (Game &game, Ptr
     const Ptr<hSymbol> made = allocate_memory(game, 0x18u, 0x4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(made));
     made->method_table = pointer_cast<u8>(methods_08CB6B88);
-    Symbol_copy(game, address_of(made->symbol_value), &local_8.f0);
+    Symbol_copy(game, address_of(made->symbol_value), &local_8.symbol);
     local_C = made;
     Holder_copy(game, &local_18, address_of(local_C));
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
     const u32 prepared = func_088D5018(game, first);
     adhoc_new_integer_object(game, address_of(local_14), prepared);
     call_address(game, virtual_call, {target, address_of(local_18), address_of(local_14)});
@@ -81,10 +81,10 @@ GT_FUNCTION(0x0884C03Cu, mRaceParameter_serialize_to_map, Word, (Game &game, Ptr
     const Ptr<hSymbol> second_made = allocate_memory(game, 0x18u, 0x4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(second_made));
     second_made->method_table = pointer_cast<u8>(methods_08CB6B88);
-    Symbol_copy(game, address_of(second_made->symbol_value), &local_0.f0);
+    Symbol_copy(game, address_of(second_made->symbol_value), &local_0.symbol);
     local_4 = second_made;
     Holder_copy(game, &local_10, address_of(local_4));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     call_address(game, second_virtual, {second_target, address_of(local_10), address_of(local_20)});
     gt_core_holder_destroy(game, &local_10);
     Holder_copy_3(game, object, &local_1C);

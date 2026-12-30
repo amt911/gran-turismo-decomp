@@ -49,7 +49,7 @@ u32 query_object(Game &game, u32 self, u32 first_word, u32 second_word, u32 text
     Holder_make_empty(game, address_of(found));
     Symbol_from_text(game, &local_10, text);
     lookup_named_value_by_key(game, self, address_of(found), address_of(local_10));
-    Symbol_release(game, &local_10.f0);
+    Symbol_release(game, &local_10.symbol);
     if (found == 0u) {
         gt_core_holder_destroy(game, &found);
         return 0u;

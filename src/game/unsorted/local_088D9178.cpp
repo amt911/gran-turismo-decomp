@@ -63,12 +63,12 @@ GT_FUNCTION(0x088D9178u, take_entries_after_deadline, Word, (Game &game, Ptr<Obj
     bool wait = false;
     if ((deadline_lo | deadline_hi) == 0u) {
         for (u32 offset = 0u;;) {
-            const Ptr<Object_088D9178_cell> cell = object->fC0 + offset;
+            const Ptr<Object_088D9178_cell> cell = object->slot_table + offset;
             offset += 0x2F8u;
             cell->f10 = 0u;
             if (offset == 0xBE0u) break;
         }
-        const u64 deadline = func_088D9C24(game, object, argument1, object->f90, object->f94);
+        const u64 deadline = func_088D9C24(game, object, argument1, object->timestamp_low, object->timestamp_high);
         deadline_lo = static_cast<u32>(deadline);
         deadline_hi = static_cast<u32>(deadline >> 32);
         put(game, object + 0x708u, deadline_lo);
@@ -76,19 +76,19 @@ GT_FUNCTION(0x088D9178u, take_entries_after_deadline, Word, (Game &game, Ptr<Obj
         if (flag == 0u) {
             return 0u;
         }
-        const u32 current_hi = object->f94;
+        const u32 current_hi = object->timestamp_high;
         if (static_cast<s32>(current_hi) < static_cast<s32>(deadline_hi)) {
             wait = true;
-        } else if (current_hi == deadline_hi && object->f90 < deadline_lo) {
+        } else if (current_hi == deadline_hi && object->timestamp_low < deadline_lo) {
             wait = true;
         }
     } else {
-        const u32 current_hi = object->f94;
+        const u32 current_hi = object->timestamp_high;
         if (static_cast<s32>(current_hi) < static_cast<s32>(deadline_hi)) {
             high_word_before(game, deadline_hi);
             return 0u;
         }
-        if (current_hi == deadline_hi && object->f90 < deadline_lo) {
+        if (current_hi == deadline_hi && object->timestamp_low < deadline_lo) {
             high_word_before(game, deadline_hi);
             return 0u;
         }
@@ -99,9 +99,9 @@ GT_FUNCTION(0x088D9178u, take_entries_after_deadline, Word, (Game &game, Ptr<Obj
             if (ready != 0u) break;
             sleep_microseconds(game, 0x2710u);
             deadline_hi = word(game, object + 0x70Cu);
-            const u32 current_hi = object->f94;
+            const u32 current_hi = object->timestamp_high;
             deadline_lo = word(game, object + 0x708u);
-            const u32 current_lo = object->f90;
+            const u32 current_lo = object->timestamp_low;
             if (static_cast<s32>(current_hi) < static_cast<s32>(deadline_hi)) continue;
             if (current_hi != deadline_hi) break;
             if (current_lo < deadline_lo) continue;

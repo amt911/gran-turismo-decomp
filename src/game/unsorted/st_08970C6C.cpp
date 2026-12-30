@@ -154,7 +154,7 @@ GT_FUNCTION(0x089739ECu, mWidget_load_need_update, Word, (Game &game, Ptr<mWidge
 GT_FUNCTION(0x08974180u, mWatcher_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const u32 method = self->f0->f108;
+    const u32 method = self->method_table->f108;
     String_from_text(game, name, text_08CA2BF0, frame.at(1u));
     call_address(game, method, {self, name});
     const u32 text = word(game, name);

@@ -19,36 +19,36 @@ GT_FUNCTION(0x088DBF0Cu, update_network_finish_sequence, Void, (Game &game, Ptr<
     Ptr<Object_088DE24C_2> player = 0u;
     {
         GT_FRAME(0x10u);
-        const u32 enabled = self->f5BF;
+        const u32 enabled = self->network_finish_enabled;
         if (enabled == 0u) {
             return;
         }
-        const u32 state = self->f5C4;
+        const u32 state = self->network_finish_state;
         if (state >= 6u) {
             return;
         }
         switch (state) {
         case 0u: {
             const Ptr<Object_088DC180> inner = word(game, self + 0x130u);
-            self->f5BF = 0u;
+            self->network_finish_enabled = 0u;
             inner->f18 = 0u;
             const Ptr<Object_088DC180> timed = word(game, self + 0x130u);
             timed->f28 = 0u;
             timed->f2C = 0u;
             const Ptr<Object_088DC180> last = word(game, self + 0x130u);
             last->finish_flag = 0u;
-            player = self->f5E8.channel.node.f4;
+            player = self->race_session.channel.node.f4;
             break;
         }
         case 1u: {
             const Ptr<Object_088DC180> inner = word(game, self + 0x130u);
             if (inner->match_confirmed_flag == 0u) return;
-            const u32 ready = func_088E48A4(game, self->f5E8.channel.node.f4);
+            const u32 ready = func_088E48A4(game, self->race_session.channel.node.f4);
             if (ready == 0u) {
-                self->f5C4 = 2u;
+                self->network_finish_state = 2u;
                 return;
             }
-            const u64 deadline = get_ready_wide_value(game, self->f5E8.channel.node.f4);
+            const u64 deadline = get_ready_wide_value(game, self->race_session.channel.node.f4);
             const u32 low = static_cast<u32>(deadline);
             const u32 high = static_cast<u32>(deadline >> 32);
             if ((low | high) == 0u) {
@@ -58,14 +58,14 @@ GT_FUNCTION(0x088DBF0Cu, update_network_finish_sequence, Void, (Game &game, Ptr<
             const u32 carried = low + 0x3E8u;
             const u32 limit_high = high + (carried < low ? 1u : 0u);
             if (limit_high < static_cast<u32>(now >> 32) || (limit_high == static_cast<u32>(now >> 32) && carried < static_cast<u32>(now))) {
-                self->f5C4 = 2u;
+                self->network_finish_state = 2u;
                 return;
             }
             return;
         }
         case 2u:
             request_race_finish(game, self, 0u);
-            self->f5C4 = 3u;
+            self->network_finish_state = 3u;
             return;
         case 3u: {
             if (func_088DA0BC(game, self) != 0u) return;
@@ -79,14 +79,14 @@ GT_FUNCTION(0x088DBF0Cu, update_network_finish_sequence, Void, (Game &game, Ptr<
             const u32 carried = static_cast<u32>(now) + 0x5DCu;
             inner->f28 = carried;
             inner->f2C = static_cast<u32>(now >> 32) + (carried < static_cast<u32>(now) ? 1u : 0u);
-            self->f5C4 = 4u;
+            self->network_finish_state = 4u;
             return;
         }
         case 4u: {
             const Ptr<Object_088DC180> inner = word(game, self + 0x130u);
             inner->f18 = 1u;
             const u32 started = start_race_once(game, self, 0u, 0u);
-            if (started != 0u) self->f5C4 = 5u;
+            if (started != 0u) self->network_finish_state = 5u;
             return;
         }
         default: {
@@ -98,7 +98,7 @@ GT_FUNCTION(0x088DBF0Cu, update_network_finish_sequence, Void, (Game &game, Ptr<
             }
             set_record_byte_if_confirmed(game, self, 1u);
             const Ptr<Object_088DC180> inner = word(game, self + 0x130u);
-            if (inner->session_result != 3u) self->f5C4 = 0u;
+            if (inner->session_result != 3u) self->network_finish_state = 0u;
             return;
         }
         }

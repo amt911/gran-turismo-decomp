@@ -35,7 +35,7 @@ u32 put_table(Game &game, u32 object, u32 table) {
 // Race type 4 or 0 runs steps 2, 1, 4, 5 and 0; any other type runs steps 3 and 0.
 GT_FUNCTION(0x088E9614u, sort_and_assign_entry_order, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08861CB0_1> handle = address_of(self->f4[0u]);
+    const Ptr<Object_08861CB0_1> handle = address_of(self->course_codes[0u]);
     if (RaceParameter_race_type(game, handle) != 0u && RaceParameter_race_type(game, handle) != 4u) {
         sort_entry_indices(game, self, 3u);
     } else {

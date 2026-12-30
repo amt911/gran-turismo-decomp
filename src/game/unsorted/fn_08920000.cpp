@@ -762,9 +762,9 @@ GT_FUNCTION(0x08922F70u, Class_08CC5E40_build_matrix_from_object_pose, Word, (Ga
     GT_FRAME(0x50u);
     {
         u32 at_given = frame.at(0u);
-        float x = object->f40.x;
-        float y = object->f40.y;
-        float z = object->f40.z;
+        float x = object->position.x;
+        float y = object->position.y;
+        float z = object->position.z;
         for (u32 i = 0; i < 16u; ++i) put(game, at_given + 4u * i, 0u);
         const u32 one = std::bit_cast<u32>(1.0f);
         put(game, at_given + 0x0u, one);
@@ -776,8 +776,8 @@ GT_FUNCTION(0x08922F70u, Class_08CC5E40_build_matrix_from_object_pose, Word, (Ga
         put(game, at_given + 0x38u, std::bit_cast<u32>(z));
         (void)func_08B4E9D4(game, object, at_given);
     }
-    (void)rotate_about_y(game, object, object->f54);
-    return rotate_about_x(game, object, object->f50);
+    (void)rotate_about_y(game, object, object->rotation_y);
+    return rotate_about_x(game, object, object->rotation_x);
 }
 
 // Camera matrices: Class_08CC5E60_set_fixed_view_matrix(_, object) (translation (0, 4, 10), then

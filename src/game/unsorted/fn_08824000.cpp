@@ -296,7 +296,7 @@ GT_FUNCTION(0x0882506Cu, mRaceOperator_register_members, Word, (Game &game, Ptr<
     };
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const u32 set_name = self->f0->f108;
+    const u32 set_name = self->method_table->f108;
     String_from_text(game, name, text_08C99B4C, frame.at(1u));
     call_pointer(game, set_name, {self, name});
     const u32 text = word(game, name);

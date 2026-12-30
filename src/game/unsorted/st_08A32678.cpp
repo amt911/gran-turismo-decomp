@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A32678u, mXml_parse, Void, (Game &game, u32, u32 source, s32 cou
 // and registers its members.
 GT_FUNCTION(0x08A32BF4u, mXml_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const u32 method = self->f0->f108;
+    const u32 method = self->method_table->f108;
     String_from_text(game, frame.at(4u), text_08CACBA8, frame.at(1u));
     call_pointer(game, method, {self, frame.at(4u)});
     const u32 text = word(game, frame.at(4u));

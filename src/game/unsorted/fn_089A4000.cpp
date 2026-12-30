@@ -61,7 +61,7 @@ GT_FUNCTION(0x089A4648u, mRootWindow_register_members, Word, (Game &game, Ptr<Ob
     Game &context_game = game;
     SavedAndReloaded saved(context_game.rt, context_game.ctx, frame,
                            {{31, 0x9Cu}, {18, 0x98u}, {16, 0x90u}, {17, 0x94u}});
-    const Ptr<Object_0880FA20_table> vtable = object->f0;
+    const Ptr<Object_0880FA20_table> vtable = object->method_table;
     const u32 handler = vtable->f108;
     const u32 slot = frame.at(4u);
     String_from_text(game, slot, text_08CA4D28, frame.at(1u));

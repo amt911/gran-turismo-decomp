@@ -773,7 +773,7 @@ GT_FUNCTION(0x089DB7D0u, mImageShape_register_members, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08C06A78_2, local_8, 8u);
     const u32 name = frame.at(4u);
-    const u32 set_name = object->f0->f108;
+    const u32 set_name = object->method_table->f108;
     String_from_text(game, name, text_08CA752C, frame.at(1u));
     call_address(game, set_name, {object, name});
 

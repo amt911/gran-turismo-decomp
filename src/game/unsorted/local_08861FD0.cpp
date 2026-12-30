@@ -24,7 +24,7 @@ GT_FUNCTION(0x08861FD0u, commit_session_entries, Word, (Game &game, Ptr<Object_0
     u32 carried = 0u;
     if (owner->f3FDB != 0u) {
         carried = owner->f3FD9;
-        start_session(game, self, address_of(owner->race_parameters->f4[0u]), owner->f3FD8, carried, owner->f3FDA, 1u);
+        start_session(game, self, address_of(owner->race_parameters->course_codes[0u]), owner->f3FD8, carried, owner->f3FDA, 1u);
     }
     for (u32 i = 0u; i < 8u; ++i) owner->slot_tables[i].f0 = 0xFFu;
     const u32 side = owner->bank ^ 1u;

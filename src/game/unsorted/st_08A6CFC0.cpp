@@ -253,7 +253,7 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Pt
 // Initialises the object `self`: takes a new object for +0x38 (weak reference) and registers three named entries.
 GT_FUNCTION(0x08A70820u, hStreamWriter_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 name = frame.at(4u);
     const u32 method = table->f108;
     String_from_text(game, name, text_08CB0964, frame.at(1u));

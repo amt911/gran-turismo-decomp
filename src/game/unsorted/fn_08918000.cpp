@@ -334,7 +334,7 @@ GT_FUNCTION(0x089193B8u, Class_08CC5AE8_update_replay_camera, Word, (Game &game,
             if (signed_of(cut) < 0) {
                 self->block->f8 = car;
                 self->timer += 0.2f;
-                const float speed = wrap_by_selected_period(game, pointer_cast<Object_088C9544_1>(car->f5E8.channel.tail), self->timer);
+                const float speed = wrap_by_selected_period(game, pointer_cast<Object_088C9544_1>(car->race_session.channel.tail), self->timer);
                 self->f10.f70 = 38.0f;
                 self->timer = speed;
                 set_pair_keeping_previous(game, self->block, speed, 0.0f);
@@ -1166,11 +1166,11 @@ GT_FUNCTION(0x0891B028u, Class_08CC5B98_update_transform_from_pad, Word, (Game &
 // The frame is 0x2E0 and the callees take addresses of its blocks, so every block is written where the original writes it.
 GT_FUNCTION(0x0891B7D0u, Class_08CC5CA0_update_orientation_and_position, Void, (Game &game, Ptr<Object_0891A698> state, Ptr<Object_0886CBE8_1> world)) {
     GT_FRAME(0x2E0u);
-    const Ptr<float> incoming = address_of(world->f50);  // the incoming orientation
+    const Ptr<float> incoming = address_of(world->rotation_x);  // the incoming orientation
     const Ptr<Object_08926784> angle_x = address_of(state->angle_x);
     const Ptr<Object_08926784> angle_z = address_of(state->angle_z);
     const Ptr<float> angles = address_of(state->angles);
-    const Ptr<Vector3> position = address_of(world->f40);  // the incoming position
+    const Ptr<Vector3> position = address_of(world->position);  // the incoming position
     const auto slot = [&](u32 offset) { return frame.at(offset); };
     const auto load = [&](u32 offset) { return word(game, slot(offset)); };
     const auto store = [&](u32 offset, u32 value) { put(game, slot(offset), value); };
@@ -1261,7 +1261,7 @@ GT_FUNCTION(0x0891B7D0u, Class_08CC5CA0_update_orientation_and_position, Void, (
         store_f(0x8Cu, load_f(0x5Cu));
         store_f(0x90u, load_f(0x60u));
         store_f(0x94u, load_f(0x64u));
-        sweep_against_track_edges(game, slot(0x158u), pointer_cast<Object_088C9544_1>(state->f8->f5E8.channel.tail), slot(0x80u), slot(0x8Cu));
+        sweep_against_track_edges(game, slot(0x158u), pointer_cast<Object_088C9544_1>(state->f8->race_session.channel.tail), slot(0x80u), slot(0x8Cu));
         store_f(0x188u, load_f(0x158u));
         store_f(0x18Cu, load_f(0x15Cu));
         store_f(0x190u, load_f(0x160u));
@@ -1338,7 +1338,7 @@ GT_FUNCTION(0x0891B7D0u, Class_08CC5CA0_update_orientation_and_position, Void, (
         store_f(0x98u, position->x);
         store_f(0x9Cu, world_f(0x44u) + 100.0f);
         store_f(0xA0u, world_f(0x48u));
-        if (cast_down_to_course_floor(game, pointer_cast<Object_088D2D10>(state->f8->f5E8.channel.tail), slot(0x1C0u), slot(0x98u)) != 0u) {
+        if (cast_down_to_course_floor(game, pointer_cast<Object_088D2D10>(state->f8->race_session.channel.tail), slot(0x1C0u), slot(0x98u)) != 0u) {
             store_f(0xA4u, load_f(0x1C0u));
             store_f(0xA8u, load_f(0x1C4u));
             store_f(0xACu, load_f(0x1C8u));

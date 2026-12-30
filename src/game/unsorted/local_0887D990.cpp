@@ -332,7 +332,7 @@ GT_FUNCTION(0x08998838u, mScrollClip_reload_and_reset_scroll_clip, Word, (Game &
     Holder_make_empty(game, address_of(slot[0]));
     Symbol_from_text(game, &name, text_08CA4408);
     lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), address_of(slot[0]), address_of(name));
-    Symbol_release(game, &name.f0);
+    Symbol_release(game, &name.symbol);
     if (slot[0] != 0u) {
         GT_LOCAL(u32, made, 0x14u);
         mComposite_holder_from(game, address_of(made), address_of(slot[0]));
@@ -365,7 +365,7 @@ GT_FUNCTION(0x08998838u, mScrollClip_reload_and_reset_scroll_clip, Word, (Game &
     self->f17C = 0u;
     Symbol_from_text(game, &local_10, text_08CA4410);
     lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), self + 0x180u, address_of(local_10));
-    Symbol_release(game, &local_10.f0);
+    Symbol_release(game, &local_10.symbol);
     const Ptr<u32> slot_target = self + 0x184u;
     Ptr<Object_08998838_entry> entry = self->entry;
     while (entry != 0u) {

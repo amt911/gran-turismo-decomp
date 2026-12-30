@@ -56,7 +56,7 @@ GT_FUNCTION(0x08AA0134u, set_float_global_by_name, Word, (Game &game, u32 name, 
         if (container == 0u) gt_core_null_object_check(game);
         Symbol_from_text(game, &local_4, name);
         lookup_named_value_by_key(game, container, frame.at(0x10u), address_of(local_4));
-        Symbol_release(game, &local_4.f0);
+        Symbol_release(game, &local_4.symbol);
         const Ptr<Object_08A87814> entry = word(game, frame.at(0x10u));
         if (entry != 0u) {
             func_08A87814(game, entry, value);

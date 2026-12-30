@@ -22,7 +22,7 @@ GT_FUNCTION(0x089445D8u, is_action_allowed, Word, (Game &game, Ptr<Car> self, u3
     if (signed_of(kind) <= 0) return 6u;
     if (signed_of(kind) >= 7) return 0xFFFFFFFFu;
     const Ptr<CarState> record = self->state;
-    if (record->f3 == 2 || record->fE != 0u) return 0u;
+    if (record->balance_mode == 2 || record->override_flag != 0u) return 0u;
     u32 mask = 0u;
     switch (kind) {
     case 1u: mask = 1u; break;
@@ -31,7 +31,7 @@ GT_FUNCTION(0x089445D8u, is_action_allowed, Word, (Game &game, Ptr<Car> self, u3
     case 4u: mask = 8u; break;
     default: mask = 0x10u; break;
     }
-    if ((record->fB & mask) != 0u) return 0u;
+    if ((record->action_mask & mask) != 0u) return 0u;
     if (kind == 3u) return has_balance_or_override(game, self) != 0u ? 1u : 0u;
     if (kind == 2u) return record->balance[1u] != 0 ? 1u : 0u;
     return 1u;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x089445D8u, is_action_allowed, Word, (Game &game, Ptr<Car> self, u3
 GT_FUNCTION(0x089448D4u, get_level_table_override, Float, (Game &game, Ptr<Car> self, float otherwise)) {
     GT_FRAME(0x20u);
     const Ptr<CarState> record = self->state;
-    if (record->f3 == 2 || record->fE != 0u) return otherwise;
+    if (record->balance_mode == 2 || record->override_flag != 0u) return otherwise;
     if (signed_of(is_action_allowed(game, self, 2u)) <= 0) return otherwise;
     const s32 level = signed_of(get_balance_and_limits(game, self, 2u, 0u, 0u));
     s32 above = 0;
@@ -73,12 +73,12 @@ GT_FUNCTION(0x08940218u, apply_feedback_request, Void, (Game &game, Ptr<Car> sel
     {
         GT_FRAME(0x10u);
         const Ptr<CarState> record = self->state;
-        const s32 kind = record->f3;
+        const s32 kind = record->balance_mode;
         const u32 setting = static_cast<u32>(request->setting);
         if (kind == 2) {
-            record->f4 = 0u;
+            record->transmission_type = 0u;
         } else if (kind == 4 || kind == 0) {
-            record->f4 = setting;
+            record->transmission_type = setting;
         }
         const u32 enabled = request->enabled != 0 ? 1u : 0u;
         set_feedback_flag(game, self, enabled);
@@ -136,13 +136,13 @@ GT_FUNCTION(0x0894AA7Cu, update_standstill_state, Void, (Game &game, Ptr<Car> ob
     const Ptr<CarState> state = object->state;
     const float step_time = func_0895549C(game, object);
     if (flag != 0u) {
-        state->fF = 0u;
+        state->angle_reset_flag = 0u;
         return;
     }
     bool resting = false;
-    if (state->fD != 0u) {
+    if (state->engine_stopped != 0u) {
         resting = true;
-    } else if (state->fE == 0u && state->f3 != 2) {
+    } else if (state->override_flag == 0u && state->balance_mode != 2) {
         const float speed = state->speed;
         if (float_of(0xBE8E38E4u) < speed && speed < float_of(0x3E8E38E4u)) {
             bool stopped = true;
@@ -157,7 +157,7 @@ GT_FUNCTION(0x0894AA7Cu, update_standstill_state, Void, (Game &game, Ptr<Car> ob
             resting = stopped && held;
         }
     }
-    state->fF = resting ? 1u : 0u;
+    state->angle_reset_flag = resting ? 1u : 0u;
     if (resting) {
         for (const u32 offset : {0x6C8u, 0x6F8u, 0x6CCu, 0x6D0u, 0x6A4u, 0x6B4u, 0x6B8u, 0x6C0u, 0x6C4u}) {
             put(game, state + offset, 0u);

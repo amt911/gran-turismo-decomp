@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A812D4u, register_native_function, Void, (Game &game, Ptr<u32> s
     hFunctionObject_construct(game, wrapper, node);
     put(game, holder, wrapper);
     Holder_copy(game, self, holder);
-    Symbol_release(game, &name.f0);
+    Symbol_release(game, &name.symbol);
 }
 
 // Looks up (a1, a2) and, when the result is held and found in the map at a1+0x14, copies the entry's two holders into the
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A87558u, hFunctionObject_register_members, Word, (Game &game, Pt
     GT_LOCAL(Object_08C2A53C_2, local_8, 8u);
     GT_LOCAL(Object_08C2A53C_2, local_10, 0x10u);
     const u32 text = frame.at(0x4u);
-    const Ptr<Object_0880FA20_table> table = object->f0;
+    const Ptr<Object_0880FA20_table> table = object->method_table;
     const u32 method = table->f108;
     String_from_text(game, text, text_08CB194C, frame.at(0x1u));
     call_address(game, method, {object, text});

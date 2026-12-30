@@ -76,7 +76,7 @@ GT_FUNCTION(0x088D10E4u, update_current_timing_entry, Void, (Game &game, Ptr<Obj
     }
     const u32 entry = func_088D0974(game, record, position, record->position);
     record->accumulated_value = entry;
-    const s32 interval = signed_of(get_big_endian_table_value(game, address_of(race->f4[0u]), 0u));
+    const s32 interval = signed_of(get_big_endian_table_value(game, address_of(race->course_codes[0u]), 0u));
     const u32 mode = record->f24;
     if (mode != 1u) {
         return;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x088D10E4u, update_current_timing_entry, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x088D2E78u, apply_table_entry_to_slot, Void, (Game &game, Ptr<Object_088D2A74> self, u32 id, u32 kind)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088D2E78_object> object = get_slot_selected_object(game, self->header, id);
-    const Ptr<Object_08861CB0_1> race = address_of(self->header->f4[0u]);
+    const Ptr<Object_08861CB0_1> race = address_of(self->header->course_codes[0u]);
     const Ptr<Object_088D2E78_entry> entry = data_08CDD244 + kind * 24u;
     if (object == 0u) return;
     const u32 mode = entry->f8;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x088D2E78u, apply_table_entry_to_slot, Void, (Game &game, Ptr<Objec
     }
     if (entry->f10 == 0u) {
         const Ptr<Object_08865F04_2> owner = self->header;
-        put8(game, owner->f5E8.channel.head, 1u);
+        put8(game, owner->race_session.channel.head, 1u);
     }
     object->f10 = 0u;
 }
@@ -143,7 +143,7 @@ GT_FUNCTION(0x088D3424u, construct_floor_snapped_pose, Void, (Game &game, Ptr<Ob
     clear_contact_record(game, pointer_cast<Object_088D2F9C>(self));
     const Ptr<Object_08865F04_2> head = owner->header;
     const Ptr<Object_088CEF14_4> manager = word(game, head + 0x14u);
-    const Ptr<Object_088C9544_1> listener = pointer_cast<Object_088C9544_1>(head->f5E8.channel.tail);
+    const Ptr<Object_088C9544_1> listener = pointer_cast<Object_088C9544_1>(head->race_session.channel.tail);
     if (flag != 0u) {
         self->pose_kind = get_second_table_pose(game, manager, value, pointer_cast<Object_088FE470_2>(self), address_of(self->second_table_pose));
     } else {
@@ -172,7 +172,7 @@ GT_FUNCTION(0x088D3D10u, set_pose_from_current_entry, Void, (Game &game, Ptr<Obj
         const float value = get_current_entry_third_float(game, item);
         object->distance = value;
         const Ptr<Object_08865F04_2> head = record->header;
-        compute_view_from_track(game, pointer_cast<Object_088C9544_1>(head->f5E8.channel.tail), object, address_of(object->fC), 6u, value, 0.0f);
+        compute_view_from_track(game, pointer_cast<Object_088C9544_1>(head->race_session.channel.tail), object, address_of(object->fC), 6u, value, 0.0f);
         const u32 result = get_current_entry_byte(game, item);
         object->f20 = 1u;
         object->f1C = result;
@@ -236,15 +236,15 @@ GT_FUNCTION(0x088D7794u, schedule_race_start, Word, (Game &game, Ptr<Object_0886
     if (func_088DAAC4(game, self) != 0u) {
         return 1u;
     }
-    const Ptr<Object_088DE24C_2> network = self->f5E8.channel.node.f4;
+    const Ptr<Object_088DE24C_2> network = self->race_session.channel.node.f4;
     if (network != 0u && is_match_confirmed_and_ready(game, network) == 0u) {
         return 0u;
     }
-    const Ptr<Object_088D2A74> manager = pointer_cast<Object_088D2A74>(self->f5E8.channel.first_node);
-    const Ptr<Object_08861CB0_1> race = address_of(self->f4[0u]);
+    const Ptr<Object_088D2A74> manager = pointer_cast<Object_088D2A74>(self->race_session.channel.first_node);
+    const Ptr<Object_08861CB0_1> race = address_of(self->course_codes[0u]);
     const u32 type = RaceParameter_start_type(game, race);
     const u32 known = is_kind_in_set(game, manager, type);
-    const Ptr<Object_088DE24C_2> online = self->f5E8.channel.node.f4;
+    const Ptr<Object_088DE24C_2> online = self->race_session.channel.node.f4;
     if (known != 0u) delay = 0;
     if (online != 0u && !(u16_at(game, word(game, self + 0x130u) + 0xAu) < 2u)) {
         delay = signed_of(static_cast<u32>(delay) + 60000u);

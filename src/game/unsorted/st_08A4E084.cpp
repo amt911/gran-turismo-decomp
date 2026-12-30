@@ -170,7 +170,7 @@ GT_FUNCTION(0x08A508E0u, erase_by_name, Void, (Game &game, Ptr<Object_08A508E0> 
 GT_FUNCTION(0x08A55774u, stString_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 record = frame.at(4u);
-    const Ptr<Object_0880FA20_table> vtable = self->f0;
+    const Ptr<Object_0880FA20_table> vtable = self->method_table;
     const u32 method = vtable->f108;
     String_from_text(game, record, text_08CAF654, frame.at(1u));
     call_pointer(game, method, {self, record});

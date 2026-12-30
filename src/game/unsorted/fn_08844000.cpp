@@ -196,7 +196,7 @@ GT_FUNCTION(0x088448E4u, mGadgetCondition_holder_from_2, Word, (Game &game, Ptr<
 // handlers (0x08B87108) on it. v0 = the last call's.
 GT_FUNCTION(0x08844EF0u, mGadgetCondition_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const u32 target = self->f0->f108;
+    const u32 target = self->method_table->f108;
     String_from_text(game, frame.at(4), text_08C9C948, frame.at(1));
     call_pointer(game, target, {self, frame.at(4)});
     const u32 text = word(game, frame.at(4));
@@ -682,7 +682,7 @@ GT_FUNCTION(0x08847AC8u, mRaceParameter_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08847C90u, mRaceParameter_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const u32 set_name = object->f0->f108;
+    const u32 set_name = object->method_table->f108;
     String_from_text(game, name, text_08C9CBBC, frame.at(1u));
     call_pointer(game, set_name, {object, name});
     const u32 text = word(game, name);

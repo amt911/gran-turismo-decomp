@@ -89,7 +89,7 @@ GT_FUNCTION(0x088D69D0u, forward_or_set_up_race_entry, Void, (Game &game, Ptr<Ob
     u32 mapped;
     {
         GT_FRAME(0x20u);
-        slot = object->f5E8.channel.node.f4;
+        slot = object->race_session.channel.node.f4;
         if (slot != 0u) {
             active = true;
             mapped = func_088F8A14(game, word(game, object + 0x14Cu), first);
@@ -129,14 +129,14 @@ GT_FUNCTION(0x088D7658u, forward_slot_call_to_listener, Word, (Game &game, Ptr<O
     u32 offset;
     {
         GT_FRAME(0x20u);
-        slot = object->f5E8.channel.node.f4;
+        slot = object->race_session.channel.node.f4;
         if (slot == 0u) {
             return 0u;
         }
         const Ptr<Object_088D7658_record> record = get_slot(game, object, first); result = record;
         if (record->f1C == 1u) {
             tail = true;
-            slot = object->f5E8.channel.node.f4;
+            slot = object->race_session.channel.node.f4;
             offset = record->f2E4;
         } else {
             result = 1u;
@@ -154,9 +154,9 @@ GT_FUNCTION(0x088D7D04u, withdraw_entry_and_linked, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     if (signed_of(index) >= 0 && signed_of(index) < signed_of(func_088D9F80(game, object))) {
         const u32 scaled = ((index << 7) - (index << 5) - index) << 3;
-        const Ptr<Object_088D7D04_record> record = object->fC0 + scaled;
+        const Ptr<Object_088D7D04_record> record = object->slot_table + scaled;
         bool blocked = false;
-        if (object->f5E8.channel.node.f4 != 0u && record->f1C == 1u) blocked = true;
+        if (object->race_session.channel.node.f4 != 0u && record->f1C == 1u) blocked = true;
         if (!blocked && !(record->f2B4 == 0u && record->f2C8 != 1u)) {
             const s32 selector = record->f1FC;
             if (selector >= 0) {
@@ -188,9 +188,9 @@ GT_FUNCTION(0x088D9BBCu, stop_race_session_and_unlock, Void, (Game &game, Ptr<Ob
     bool tail = false;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088DE24C_2> old = object->f5E8.channel.node.f4;
-        object->f5B4 = 0u;
-        if (clear != 0u) object->f5E8.channel.node.f4 = 0u;
+        const Ptr<Object_088DE24C_2> old = object->race_session.channel.node.f4;
+        object->lock_busy = 0u;
+        if (clear != 0u) object->race_session.channel.node.f4 = 0u;
         gt_libc_page_heap_heap_unlock(game, object + 0xC8u);
         tail = old != 0u && stop == 0u;
     }

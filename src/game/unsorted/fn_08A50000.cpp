@@ -335,7 +335,7 @@ GT_FUNCTION(0x08A520BCu, create_ulong_type, Word, (Game &game, u32 out)) {
     const Ptr<stULong> object = allocate_memory(game, 0x38u, 4u);
     Symbol_from_text(game, &local_0, text_08CAF428);
     stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     object->method_table = methods_08CB7E20;
     local_4 = object;
     Holder_copy_6(game, address_of(local_8), address_of(local_4));
@@ -461,7 +461,7 @@ GT_FUNCTION(0x08A52580u, create_uint_type, Word, (Game &game, u32 out)) {
     const Ptr<stUInt> object = allocate_memory(game, 0x38u, 4u);
     Symbol_from_text(game, &local_0, text_08CAF4A0);
     stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     object->method_table = methods_08CB7B30;
     local_4 = object;
     Holder_copy_6(game, address_of(local_8), address_of(local_4));

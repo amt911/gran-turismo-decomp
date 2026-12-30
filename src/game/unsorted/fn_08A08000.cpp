@@ -222,7 +222,7 @@ GT_FUNCTION(0x08A08F7Cu, mColorFace_register_members, Word, (Game &game, Ptr<Obj
     GT_LOCAL(u32[2], local_40, 0x40u);
     GT_LOCAL(u32[2], local_48, 0x48u);
     const u32 slot = frame.at(4u);
-    const Ptr<Object_0880FA20_table> vtable = self->f0;
+    const Ptr<Object_0880FA20_table> vtable = self->method_table;
     const u32 setup = vtable->f108;
     String_from_text(game, slot, text_08CA90C0, frame.at(1u));
     call_pointer(game, setup, {self, slot});

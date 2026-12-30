@@ -50,7 +50,7 @@ u32 make_native_method_u32(Game &game, u32 owner, u32 text, u32 method_pair, u32
     put(game, object + 0x14u, method);
     put(game, object + 0x20u, data_adjust);
     put(game, object + 0x1Cu, data);
-    Symbol_release(game, &holder.f0);  // text / method_pair as the original leaves them (the method,
+    Symbol_release(game, &holder.symbol);  // text / method_pair as the original leaves them (the method,
                                                                       // the `lui` of 0x08B867AC)
     slot = object;
     func_08A5D414(game, &wrapped.value_holder, address_of(slot));
@@ -81,7 +81,7 @@ void make_native_method_void(Game &game, u32 owner, u32 text, u32 method_pair, u
     put(game, object + 0x14u, method);
     put(game, object + 0x20u, data_adjust);
     put(game, object + 0x1Cu, data);
-    Symbol_release(game, &holder.f0);  // text / method_pair as the original leaves them (the method,
+    Symbol_release(game, &holder.symbol);  // text / method_pair as the original leaves them (the method,
                                                                       // the `lui` of 0x08B867AC)
     slot = object;
     func_08A5D414(game, &wrapped.value_holder, address_of(slot));

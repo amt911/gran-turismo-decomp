@@ -224,7 +224,7 @@ GT_FUNCTION(0x08C3062Cu, define_value_by_name_2, Void, (Game &game, Ptr<Object_0
     (void)gt_core_holder_destroy(game, &local_C.value_holder);
     (void)gt_core_holder_destroy(game, &local_4);
     (void)gt_core_holder_destroy(game, &local_0);
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
 }
 
 GT_FUNCTION(0x08C3070Cu, stBool_destroy, Word, (Game &game, Ptr<stBool> self)) {
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08C307DCu, register_function_member_2, Void, (Game &game, Ptr<Obje
     Class_08CD3990_construct(game, address_of(object->method_table), address_of(local_8));
     object->method_table = methods_08CD4FD0;
     object->method = extra;
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
     local_0 = object;
     func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, pointer_cast<Object_08808D54>(target), &local_4);

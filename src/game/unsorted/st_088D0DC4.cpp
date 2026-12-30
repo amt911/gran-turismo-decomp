@@ -82,7 +82,7 @@ GT_FUNCTION(0x088D2D2Cu, get_point_beside_course, Word, (Game &game, Ptr<Object_
 // (+0x1A times 5 for start type 3, +0x24 otherwise), else 0x50.
 GT_FUNCTION(0x088D30B0u, get_start_type_dependent_value, Word, (Game &game, Ptr<Object_088D2A74> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08861CB0_1> settings = address_of(self->header->f4[0u]);
+    const Ptr<Object_08861CB0_1> settings = address_of(self->header->course_codes[0u]);
     get_value_with_override(game, self);
     Ptr<Object_088D2B34_result> found = self->f4->f0->f8;
     if (func_088B1330(game) != 0u) {
@@ -237,8 +237,8 @@ GT_FUNCTION(0x088D3DA0u, set_pose_from_table_entry, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     clear_contact_record(game, self);
     const Ptr<Object_08865F04_2> object = holder->header;
-    const Ptr<Object_088C9544_1> course = pointer_cast<Object_088C9544_1>(object->f5E8.channel.tail);
-    const Ptr<Object_08861CB0_1> settings = address_of(object->f4[0u]);
+    const Ptr<Object_088C9544_1> course = pointer_cast<Object_088C9544_1>(object->race_session.channel.tail);
+    const Ptr<Object_08861CB0_1> settings = address_of(object->course_codes[0u]);
     if (kind != 10u && kind != 13u && kind != 14u && func_088D4E08(game, settings) == 0u) {
         return;
     }

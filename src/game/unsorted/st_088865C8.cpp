@@ -224,7 +224,7 @@ GT_FUNCTION(0x0888B88Cu, Class_08CC1B78_use_item_or_post_request, Word, (Game &g
     const Ptr<u32> state = func_0889417C(game, self->fC);
     if ((*state & 2u) != 0u && is_mask_bit_set_2(game, self->entry_list, index) != 0u) {
         put16(game, frame.at(0u), index);
-        put8(game, self->entry_list->f5E8.channel.head, 0u);
+        put8(game, self->entry_list->race_session.channel.head, 0u);
         return call_virtual(game, self, 0x70u, {self, self->entry_list + 4u, frame.at(0u), 1u, 0u, 0u}).v0;
     }
     const Ptr<Object_0888B88C_uses> uses = address_of(self->record_table->counters[index]);

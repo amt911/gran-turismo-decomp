@@ -610,7 +610,7 @@ GT_FUNCTION(0x08AB5AF0u, hBinaryWriter_destroy_and_free, Void, (Game &game, Ptr<
 GT_FUNCTION(0x08AB5B2Cu, hBinaryWriter_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x80u);
     const u32 name = frame.at(4u);
-    const u32 set_name = object->f0->f108;
+    const u32 set_name = object->method_table->f108;
     String_from_text(game, name, text_08CB3F4C, frame.at(1u));
     call_address(game, set_name, {object, name});
 
@@ -892,10 +892,10 @@ GT_FUNCTION(0x08AB69B0u, create_module_with_method, Void, (Game &game, Ptr<u32> 
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     (void)Symbol_from_text(game, &local_0, text_08CB4170);
     const Ptr<hModule> object = allocate_memory(game, 56u, 4u);
-    (void)hModule_construct(game, object, &local_0.f0);
+    (void)hModule_construct(game, object, &local_0.symbol);
     put(game, frame.at(4u), object);
     (void)Holder_copy(game, self, frame.at(4u));
-    (void)Symbol_release(game, &local_0.f0);
+    (void)Symbol_release(game, &local_0.symbol);
     const Ptr<Object_08A8220C> target = *self;
     if (target == 0u) (void)gt_core_null_object_check(game);
     (void)register_named_method(game, pointer_cast<Object_08808D54>(target), text_08CB4180, 0x08AB6964u);

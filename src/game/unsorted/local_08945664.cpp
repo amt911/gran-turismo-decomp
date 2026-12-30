@@ -34,10 +34,10 @@ GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car
     const Ptr<CarState> constants = car->state;
     const u32 active = is_value_nonzero(game, control);
     const Ptr<CarRecord> state = car->record;
-    const s32 kind = constants->f3;
+    const s32 kind = constants->balance_mode;
     constants->traction_active = active;
     const Ptr<Object_0893EB08> drivetrain = address_of(state->vehicle_state);
-    const bool assisted = kind == 2 || constants->fE != 0u;
+    const bool assisted = kind == 2 || constants->override_flag != 0u;
     follower_slot = 0u;
     lead_slot = 0u;
     const u32 opponent = get_mode_code(game, car->world);

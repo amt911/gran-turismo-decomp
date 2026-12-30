@@ -1016,7 +1016,7 @@ GT_STRUCT(Object_08A69A0C_1, 0x4) {
 
 GT_STRUCT(Object_08A69B3C, 0x4) {
     GT_STRUCT_BEGIN(Object_08A69B3C, 0x4)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, symbol, 0x0);
 };
 
 GT_STRUCT(Object_08A69BFC, 0x4) {

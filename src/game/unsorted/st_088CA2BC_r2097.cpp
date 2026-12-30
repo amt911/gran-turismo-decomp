@@ -64,36 +64,36 @@ GT_FUNCTION(0x088DB2E4u, find_first_masked_index, Word, (Game &game, Ptr<Object_
 // Returns 1 when the object's slot at +0x640 is already set. Otherwise the slot is refilled from +0x63C under the heap lock;
 // when it is then set, 0x088E58DC(slot) decides: 0 releases the slot (result 0), else it is finished and set up (result 1).
 GT_FUNCTION(0x088DC1F0u, ensure_pending_object_ready, Word, (Game &game, Ptr<Object_08865F04_2> object)) {
-    const Ptr<Object_08ACD7F4_1> pending = address_of(object->fC8);
+    const Ptr<Object_08ACD7F4_1> pending = address_of(object->lock);
     u32 result = 1u;
     GT_FRAME(0x10u);
-    if (object->f5E8.channel.node.f4 == 0u) {
-        object->f5BC = 1u;
-        object->f5B0 = 0u;
+    if (object->race_session.channel.node.f4 == 0u) {
+        object->online_link_ready = 1u;
+        object->opened_flag = 0u;
         lock_global_mutex_2(game, 1u);
         gt_libc_page_heap_heap_lock(game, pending);
-        const Ptr<Object_088DE24C_2> loaded = object->f5E8.channel.node.f0;
-        object->f5E8.channel.node.f4 = loaded;
+        const Ptr<Object_088DE24C_2> loaded = object->race_session.channel.node.f0;
+        object->race_session.channel.node.f4 = loaded;
         gt_libc_page_heap_heap_unlock(game, pending);
         func_088E4160(game);
-        const Ptr<Object_088DE24C_2> slot = object->f5E8.channel.node.f4;
+        const Ptr<Object_088DE24C_2> slot = object->race_session.channel.node.f4;
         result = 0u;
         if (slot != 0u) {
             if (activate_pending_object_pair(game, pointer_cast<u32>(slot)) == 0u) {
                 const Ptr<Object_08891080_2> owner = word(game, object + 0x148u);
-                const Ptr<Object_088DE24C_2> released = object->f5E8.channel.node.f4;
+                const Ptr<Object_088DE24C_2> released = object->race_session.channel.node.f4;
                 const u32 value = call_virtual(game, owner, 0x70u, {owner}).v0;
                 func_088E49D0(game, released, value);
-                object->f5E8.channel.node.f4 = 0u;
+                object->race_session.channel.node.f4 = 0u;
             } else {
-                set_callbacks_and_contexts(game, object->f5E8.channel.node.f4, 0x088DE6F8u, 0x088DB990u, 0x088E15BCu, object, object->fC8.channel.node.f8.f0);
-                func_088E4B34(game, object->f5E8.channel.node.f4, 0x088DC128u, object);
+                set_callbacks_and_contexts(game, object->race_session.channel.node.f4, 0x088DE6F8u, 0x088DB990u, 0x088E15BCu, object, object->lock.channel.node.f8.f0);
+                func_088E4B34(game, object->race_session.channel.node.f4, 0x088DC128u, object);
                 const Ptr<Object_08891080_2> owner = word(game, object + 0x148u);
-                const Ptr<Object_088DE24C_2> finished = object->f5E8.channel.node.f4;
+                const Ptr<Object_088DE24C_2> finished = object->race_session.channel.node.f4;
                 const Ptr<Object_088E49C8_1> value = call_virtual(game, owner, 0x70u, {owner}).v0;
                 func_088E49C8(game, finished, value);
-                set_halfword_data(game, object->f5E8.channel.node.f4, 0u, 0u);
-                func_088E4718(game, object->f5E8.channel.node.f4, 0x088DCBD4u, object);
+                set_halfword_data(game, object->race_session.channel.node.f4, 0u, 0u);
+                func_088E4718(game, object->race_session.channel.node.f4, 0x088DCBD4u, object);
                 result = 1u;
             }
         }

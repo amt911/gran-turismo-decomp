@@ -31,10 +31,10 @@ GT_FUNCTION(0x08891E08u, prepare_replay_entry_with_flag, Word, (Game &game, Ptr<
     {
         GT_FRAME(0x10u);
         if ((result = func_08891568(game, self)) == 0u) return result;
-        const Ptr<Object_088910E4> object = self->f0;
+        const Ptr<Object_088910E4> object = self->replay;
         flush_pending_replay_stream(game, address_of(object->replay_stream), 1u);
-        dispatch_on_mode_flag(game, address_of(self->f0->replay_stream), flag);
-        answer = address_of(self->f0->replay_stream);
+        dispatch_on_mode_flag(game, address_of(self->replay->replay_stream), flag);
+        answer = address_of(self->replay->replay_stream);
     }
     return prepare_current_replay_entry(game, answer);
 }
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08891E08u, prepare_replay_entry_with_flag, Word, (Game &game, Ptr<
 GT_FUNCTION(0x0889844Cu, Class_08CC20A8_destroy_and_free, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);
+        self->replay = pointer_cast<Object_088910E4>(methods_08CC20A8);
         const Ptr<Object_088C4D5C> first = word(game, self + 0x38u);
         if (first != 0u) call_virtual(game, first, 4u, {first});
         put(game, self + 0x38u, 0u);

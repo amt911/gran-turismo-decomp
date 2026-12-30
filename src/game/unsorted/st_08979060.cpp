@@ -188,7 +188,7 @@ GT_FUNCTION(0x0897D76Cu, mTransform_construct, Void, (Game &game, Ptr<mTransform
 GT_FUNCTION(0x0897E0ACu, mTransform_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
-    const Ptr<Object_0880FA20_table> table = object->f0;
+    const Ptr<Object_0880FA20_table> table = object->method_table;
     const u32 set_text = table->f108;
     String_from_text(game, &text, text_08CA334C, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});

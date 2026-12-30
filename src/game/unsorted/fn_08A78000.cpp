@@ -779,7 +779,7 @@ GT_FUNCTION(0x08A7BCC0u, func_08A7BCC0, Word, (Game &, Ptr<Object_08808D54> self
 
 // func_08A7BCC8(this, from): the counted-pointer assignment (assign_reference_2) of the member at +0x18.
 GT_FUNCTION(0x08A7BCC8u, func_08A7BCC8, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08A6A23C_1> from)) {
-    assign_reference_2(game, address_of(self->f18), from);
+    assign_reference_2(game, address_of(self->reference), from);
 }
 
 // Builds a temporary on the stack, assigns it to +0x18 and destroys it.

@@ -343,7 +343,7 @@ GT_FUNCTION(0x08C23158u, Class_08CD29A8_open_or_define_class, Word, (Game &game,
     func_08A5D438(game, &b);
     Holder_copy_5(game, &c, &g_08CF6ED8);
     const Ptr<Object_08808D54> object = func_08A61624(game, holder);
-    const Ptr<Object_0880FA20_table> inner = object->f0;
+    const Ptr<Object_0880FA20_table> inner = object->method_table;
     const u32 answer = word(game, inner + 0x10Cu);
     call_pointer(game, answer, {object, address_of(b), self + 8u});
     if (is_held_object_alive(game, &b) != 0u) {

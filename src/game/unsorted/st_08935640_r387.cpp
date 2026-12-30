@@ -105,12 +105,12 @@ GT_FUNCTION(0x089408D0u, build_car_physics, Void,
         reset_block(game, answer);
         answer_2 = 0x7Fu;
     }
-    block->f0[1u] = answer_2;
+    block->slot_state[1u] = answer_2;
     apply_mode_from_record(game, owner, arg5);
-    block->f0[0u] = arg4;
+    block->slot_state[0u] = arg4;
     block->f2 = arg3;
-    block->f3 = arg2;
-    block->fE = 0u;
+    block->balance_mode = arg2;
+    block->override_flag = 0u;
     reset_balance_to_default(game, owner);
     configure_balance_values(game, owner, arg5, pointer_cast<Object_088A6068_1>(record));
     const u32 index = record->f1F0[15u];
@@ -126,7 +126,7 @@ GT_FUNCTION(0x089408D0u, build_car_physics, Void,
         record->front_tyre_parameters.f64[(index + 3u) * 192u + 5u] = record->front_tyre_parameters.f64[(index + 3u) * 192u + 15u];
     }
     // The owner's word and the flag byte are read back from the frame, as are the three saved bytes below.
-    build_physics_from_record(game, local_C, record, static_cast<u32>(block->f3), 0u, local_10, address_of(object->parameters_and_tables), arg6);
+    build_physics_from_record(game, local_C, record, static_cast<u32>(block->balance_mode), 0u, local_10, address_of(object->parameters_and_tables), arg6);
     apply_request_modes(game, owner, arg5);
     if (get_mode_code(game, object) == 2u) {
         record->f1F0[5u] = local_8;

@@ -45,7 +45,7 @@ GT_FUNCTION(0x0888BD14u, Class_08CC1B78_activate_slots_and_schedule_finish, Word
     const u32 flag_a = flag_a_word & 0xFFu;
     const u32 flag_b = flag_b_word & 0xFFu;
     GT_FRAME(0xE0u);
-    const u32 found = RaceParameter_endless(game, address_of(self->entry_list->f4[0u]));
+    const u32 found = RaceParameter_endless(game, address_of(self->entry_list->course_codes[0u]));
     if (found == 0u) {
         if (count <= 0) return found;
         for (s32 i = 0; i < count; ++i) {

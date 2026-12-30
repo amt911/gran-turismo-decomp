@@ -180,7 +180,7 @@ GT_FUNCTION(0x08808CC8u, create_object_for_owner_2, Word, (Game &game, u32 owner
 // registers its handlers.
 GT_FUNCTION(0x0880AFACu, mSpectatorDisplayFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const u32 handler = self->f0->f108;
+    const u32 handler = self->method_table->f108;
     String_from_text(game, frame.at(4u), text_08C98334, frame.at(1u));
     call_pointer(game, handler, {self, frame.at(4u)});
     const u32 text = word(game, frame.at(4u));

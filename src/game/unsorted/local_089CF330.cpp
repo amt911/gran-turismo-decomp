@@ -54,7 +54,7 @@ GT_FUNCTION(0x089CF330u, set_item_widget_2, Void, (Game &game, Ptr<Object_0896E9
         const u32 second = get_record_flag_bit20_locked(game, self, key);
         mWidget_set_insensitive(game, node, second);
         node = node_of(game, address_of(temporary));
-        node->f60 |= 8u;
+        node->flags |= 8u;
         if (value != 0u) {
             node = node_of(game, address_of(temporary));
             notify_attached_listener(game, node, value);

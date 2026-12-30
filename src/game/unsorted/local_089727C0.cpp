@@ -69,7 +69,7 @@ GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game 
         visible.set(0u, address_of(name));
         Symbol_from_text(game, &name, text_08CA5978);
         lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(object), address_of(found), address_of(name));
-        Symbol_release(game, &name.f0);
+        Symbol_release(game, &name.symbol);
         const u32 value = found.f0;
         if (value != 0u) {
             visible.set(5u, address_of(wrapped));
@@ -94,7 +94,7 @@ GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game 
         visible.set(0u, address_of(name));
         Symbol_from_text(game, &name, text_08CA5980);
         lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(owner), address_of(found), address_of(name));
-        Symbol_release(game, &name.f0);
+        Symbol_release(game, &name.symbol);
         const u32 value = found;
         if (value != 0u) {
             visible.set(4u, address_of(wrapped));
@@ -119,7 +119,7 @@ GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game 
         visible.set(0u, address_of(name));
         Symbol_from_text(game, &name, text_08CA5988);
         lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(owner), address_of(found), address_of(name));
-        Symbol_release(game, &name.f0);
+        Symbol_release(game, &name.symbol);
         const u32 value = found.f0;
         visible.set(5u, address_of(wrapped));
         if (value != 0u) {
@@ -140,14 +140,14 @@ GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game 
         visible.set(0u, address_of(first_name));
         Symbol_from_text(game, &first_name, text_08CA5990);
         lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(object), object + 0x12Cu, address_of(first_name));
-        Symbol_release(game, &first_name.f0);
+        Symbol_release(game, &first_name.symbol);
         visible.set(0u, address_of(second_name));
         Symbol_from_text(game, &second_name, text_08CA599C);
         lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(object), object + 0x130u, address_of(second_name));
-        Symbol_release(game, &second_name.f0);
+        Symbol_release(game, &second_name.symbol);
         Symbol_from_text(game, &third_name, text_08CA59AC);
         lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(object), object + 0x134u, address_of(third_name));
-        Symbol_release(game, &third_name.f0);
+        Symbol_release(game, &third_name.symbol);
     }
     return call_virtual(game, object, 0x250u, {object, parameter}).v0;
 }

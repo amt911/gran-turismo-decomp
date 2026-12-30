@@ -492,7 +492,7 @@ GT_FUNCTION(0x08A15F08u, collect_focus_entries, Word, (Game &game, Ptr<Object_08
         return 0u;
     }
     if (mWidget_get_visible(game, pointer_cast<mWidget>(node)) == 0u) return 0u;
-    if (static_cast<s32>(node->fE8.f8) <= 0) return 0u;
+    if (static_cast<s32>(node->child_list.f8) <= 0) return 0u;
     if (bits(state->rotation.x) == 0u) {
         if (node == state->node) {
             get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(node), 0u, 0u, &local_4, &local_0);
@@ -530,7 +530,7 @@ GT_FUNCTION(0x08A15F08u, collect_focus_entries, Word, (Game &game, Ptr<Object_08
     }
     u32 found = 0u;
     u32 position = 0u;
-    for (Ptr<Object_08808D54> child = node->fE8.fC; child != 0u; ++position) {
+    for (Ptr<Object_08808D54> child = node->child_list.fC; child != 0u; ++position) {
         get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(child), &local_4, 0u, 0u, 0u);
         const float child_x = add_first(local_4, x);
         get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(child), 0u, &local_4, 0u, 0u);

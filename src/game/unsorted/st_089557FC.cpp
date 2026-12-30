@@ -91,7 +91,7 @@ GT_FUNCTION(0x0895B668u, get_slip_feedback_outputs, Word, (Game &game, Ptr<Car> 
     u32 result = 0u;
     if (ready != 0u && g_08CF35A0->f0 != 0u) {
         const Ptr<CarState> state = object->state;
-        if (state->f3 != 2 && state->fE == 0u && state->f564 != 1.0f &&
+        if (state->balance_mode != 2 && state->override_flag == 0u && state->f564 != 1.0f &&
             bits(state->f778.f0) != 0u) {
             const Ptr<Object_0893EEC4_record> slip = state + 0x778u;
             const float first = slip->fC;

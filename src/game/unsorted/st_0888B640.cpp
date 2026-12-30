@@ -94,7 +94,7 @@ GT_FUNCTION(0x0888BC00u, Class_08CC1B78_close_screen, Word, (Game &game, Ptr<Obj
         if (state == 1u) func_08891EF8(game, self->f14, 0u);
     }
     func_089178AC(game);
-    if (RaceParameter_endless(game, address_of(self->entry_list->f4[0u])) == 0u) {
+    if (RaceParameter_endless(game, address_of(self->entry_list->course_codes[0u])) == 0u) {
         const s32 count = signed_of(func_088D9F80(game, self->entry_list));
         for (s32 index = 0; index < count; ++index) {
             const u32 object = get_slot_selected_object(game, self->entry_list, static_cast<u32>(index));
@@ -117,7 +117,7 @@ GT_FUNCTION(0x0888C0E4u, Class_08CC1B78_trigger_pending_entry_slot, Word, (Game 
     GT_FRAME(0x30u);
     const Ptr<Object_0888C0E4_flags> flags = func_0889417C(game, self->fC);
     const u32 flag_bits = flags->f0;
-    const Ptr<Object_088D1858_2> pending = pointer_cast<Object_088D1858_2>(self->entry_list->f5E8.channel.head);
+    const Ptr<Object_088D1858_2> pending = pointer_cast<Object_088D1858_2>(self->entry_list->race_session.channel.head);
     if ((flag_bits & 0x20u) == 0u) return flags;
     const Ptr<u8> entry = get_slot_subobject(game, self->entry_list, key);
     for (const u32 offset : {0x25u, 0x27u, 0x26u}) {
@@ -133,7 +133,7 @@ GT_FUNCTION(0x0888C0E4u, Class_08CC1B78_trigger_pending_entry_slot, Word, (Game 
         index != (result = find_element_index_by_key_2(game, self->entry_list, text_08CA0780)))
         return result;
     put16(game, frame.at(0u), key);
-    put8(game, self->entry_list->f5E8.channel.head, 0u);
+    put8(game, self->entry_list->race_session.channel.head, 0u);
     return call_slot(game, self, 0x70u, {self, self->entry_list + 4u, frame.at(0u), 1u, 0u, 0u}).v0;
 }
 
@@ -146,7 +146,7 @@ GT_FUNCTION(0x0888C228u, set_value_and_update_table, Void, (Game &game, Ptr<Obje
         GT_FRAME(0x10u);
         set_value_and_track_lowest(game, object, value, 1u);
         if (self->state != 1u) return;
-        table = pointer_cast<Object_088D1858_2>(self->entry_list->f5E8.channel.head);
+        table = pointer_cast<Object_088D1858_2>(self->entry_list->race_session.channel.head);
         if (flag == 0u) return;
         const bool below = value < table->threshold_entry.f4;
         if (!below) return;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x0888CAFCu, get_entry_differences, DoubleWord, (Game &game, Ptr<Obj
     const u32 reverse = reverse_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_08865F04_2> world = self->entry_list;
-    const Ptr<Object_088D1858_2> table = pointer_cast<Object_088D1858_2>(world->f5E8.channel.head);
+    const Ptr<Object_088D1858_2> table = pointer_cast<Object_088D1858_2>(world->race_session.channel.head);
     const Ptr<Object_0888C228_1> record = get_slot_subobject(game, world, key);
     u32 table_time = 0u;
     u32 object_word = 0u;
@@ -190,7 +190,7 @@ GT_FUNCTION(0x0888E62Cu, Class_08CC1B78_try_dispatch_flagged_entry, Word, (Game 
     GT_FRAME(0x40u);
     const Ptr<Object_0888E62C_flags> flags = func_0889417C(game, self->fC);
     const u32 flag_bits = flags->f0;
-    const Ptr<Object_088D1858_2> pending = pointer_cast<Object_088D1858_2>(self->entry_list->f5E8.channel.head);
+    const Ptr<Object_088D1858_2> pending = pointer_cast<Object_088D1858_2>(self->entry_list->race_session.channel.head);
     if ((flag_bits & 0x40u) == 0u) {
         if ((flag_bits & 4u) == 0u) return flag_bits & 4u;
     }
@@ -209,7 +209,7 @@ GT_FUNCTION(0x0888E62Cu, Class_08CC1B78_try_dispatch_flagged_entry, Word, (Game 
     const u32 timed = flags->f0 & 4u;
     if (timed != 0u && !(5.0f <= time / duration)) return timed;
     put16(game, frame.at(0u), key);
-    put8(game, self->entry_list->f5E8.channel.head, 0u);
+    put8(game, self->entry_list->race_session.channel.head, 0u);
     return call_slot(game, self, 0x70u, {self, self->entry_list + 4u, frame.at(0u), 1u, 0u, 0u}).v0;
 }
 

@@ -42,7 +42,7 @@ u32 make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 f
     put(game, object + 0x20u, third_second);
     put(game, object + 0x24u, fourth_first);
     put(game, object + 0x28u, fourth_second);
-    Symbol_release(game, &temp.f0);
+    Symbol_release(game, &temp.symbol);
     local_0 = object;
     func_08A5D414(game, &slot.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, self, &slot);
@@ -73,7 +73,7 @@ void make_holder_void(Game &game, u32 self, u32 text, u32 pair_value, u32 third,
     put(game, object + 0x20u, third_second);
     put(game, object + 0x24u, fourth_first);
     put(game, object + 0x28u, fourth_second);
-    Symbol_release(game, &temp.f0);
+    Symbol_release(game, &temp.symbol);
     local_0 = object;
     func_08A5D414(game, &slot.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, self, &slot);

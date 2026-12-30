@@ -70,7 +70,7 @@ static u32 show_value_text_055(Game &game, u32 object, u32 value, u32 format) {
     Holder_make_empty(game, address_of(name));
     Symbol_from_text(game, &pattern, format);
     lookup_named_value_by_key(game, object, address_of(name), address_of(pattern));
-    Symbol_release(game, &pattern.f0);
+    Symbol_release(game, &pattern.symbol);
     const u32 found = name;
     if (found != 0u) {
         GT_LOCAL(u32, label, 0x10u);

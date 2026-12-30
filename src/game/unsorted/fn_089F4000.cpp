@@ -714,7 +714,7 @@ GT_FUNCTION(0x089F6748u, mFadeActor_advance, Word, (Game &game, Ptr<mFadeActor> 
     } else {
         const auto invoke = [&](u32 index, float value) {
             const Ptr<Object_08808D54> object = self->stored_item;
-            const u32 target = object->f0->f1B8;
+            const u32 target = object->method_table->f1B8;
             call_pointer(game, target, {object, index}, {clamp(value)});
         };
         const bool plus = signed_step < 0.0f;

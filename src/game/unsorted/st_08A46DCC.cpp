@@ -66,10 +66,10 @@ GT_FUNCTION(0x08A46DCCu, register_hmodule_methods, Void, (Game &game, Ptr<Object
     GT_LOCAL(u32, local_8, 8u);
     Symbol_from_text(game, &local_0, text_08CAEAA4);
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, object, &local_0.f0);
+    hModule_construct(game, object, &local_0.symbol);
     local_4 = object;
     Holder_copy(game, &local_8, address_of(local_4));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     struct Binding {
         u32 name;
         u32 callback;

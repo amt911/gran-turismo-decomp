@@ -215,7 +215,7 @@ GT_FUNCTION(0x08C2D27Cu, construct_byte_data_property_object, Void, (Game &game,
     object->first_adjust = first_pair_0;
     object->second_step = second_pair_4;
     object->second_adjust = second_pair_0;
-    Symbol_release(game, &name.f0);
+    Symbol_release(game, &name.symbol);
     object_slot = object;
     func_08A5D414(game, &holder.value_holder, address_of(object_slot));
     call_method_with_resolved_value(game, self, &holder);

@@ -19,7 +19,7 @@ GT_FUNCTION(0x088DD870u, count_valid_type_one_entries, Word, (Game &game, Ptr<Ob
     const s32 count = signed_of(func_088D9F80(game, self));
     u32 matched = 0u;
     for (s32 index = 0; index < count; ++index) {
-        const Ptr<Object_088E7E94> entry = address_of(self->fC0->f0[index]);
+        const Ptr<Object_088E7E94> entry = address_of(self->slot_table->f0[index]);
         if (entry->entry_type == 1u && signed_of(entry->f1FC) >= -1) ++matched;
     }
     return matched;
@@ -36,7 +36,7 @@ GT_FUNCTION(0x088DD8E0u, tally_entries_by_type, Void, (Game &game, Ptr<Object_08
     u32 not_three = 0u;
     u32 not_three_zero = 0u;
     for (s32 index = 0; index < count; ++index) {
-        const Ptr<Object_088E7E94> entry = address_of(block->fC0->f0[index]);
+        const Ptr<Object_088E7E94> entry = address_of(block->slot_table->f0[index]);
         const u32 kind = entry->entry_type;
         if (kind == 1u) {
             kind_one += 1u;
@@ -47,10 +47,10 @@ GT_FUNCTION(0x088DD8E0u, tally_entries_by_type, Void, (Game &game, Ptr<Object_08
             if (entry->is_player == 0u) not_three_zero += 1u;
         }
     }
-    block->f5AC = kind_one_zero;
-    block->f5A0 = not_three;
-    block->f5A4 = kind_one;
-    block->f5A8 = not_three_zero;
+    block->kind_one_zero = kind_one_zero;
+    block->not_three_count = not_three;
+    block->kind_one_count = kind_one;
+    block->not_three_zero = not_three_zero;
 }
 
 } // namespace gt::game

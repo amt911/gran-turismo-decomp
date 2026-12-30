@@ -76,7 +76,7 @@ GT_FUNCTION(0x088D0B0Cu, advance_track_position_and_count, Void, (Game &game, Pt
 // (self, index): tail-calls 0x088E845C with slot `index` (0x2F8 bytes each) of the array at self + 0xC0.
 GT_FUNCTION(0x088DAA64u, forward_slot_query, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
     const u32 offset = index * 0x2F8u;
-    return func_088E845C(game, self->fC0 + offset);
+    return func_088E845C(game, self->slot_table + offset);
 }
 
 // Walks the 0x2F8-byte slots of `object` (count from 0x088D9F80, asked every step) and sets up the trackers:
@@ -92,12 +92,12 @@ GT_FUNCTION(0x088DF63Cu, update_slot_trackers, Void, (Game &game, Ptr<Object_088
         return;
     }
     for (u32 index = 0u; signed_of(index) < signed_of(func_088D9F80(game, object)); ++index) {
-        const Ptr<Object_088D9B9C_table> slots = object->fC0;
+        const Ptr<Object_088D9B9C_table> slots = object->slot_table;
         const Ptr<Object_088E7E94> slot = address_of(slots->f0[index]);
         const Ptr<Object_088DF63C_tracker> tracker = get_selected_slot_object(game, word(game, object + 0x14Cu), index);
         const u32 kind = get_effective_mode(game, slot);
         if (kind == 4u) {
-            const Ptr<Object_088E4B6C_2> flag = object->f598 + index * 8u;
+            const Ptr<Object_088E4B6C_2> flag = object->entry_flags + index * 8u;
             if (flag->f0 == 0u) {
                 set_mode(game, slot, 5u);
                 const Ptr<Object_0888B208> first = word(game, object + 0x134u);

@@ -40,7 +40,7 @@ GT_FUNCTION(0x08A957C4u, hByteData_register_members, Word, (Game &game, Ptr<Obje
     GT_LOCAL(Object_08C2D384_2, local_20, 0x20u);
     GT_LOCAL(Object_08C2D520_2, local_28, 0x28u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CB21BC, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 characters = word(game, text);

@@ -142,7 +142,7 @@ GT_FUNCTION(0x0897006Cu, mWidget_notify_object_of_child, Word, (Game &game, Ptr<
         if (found != 0u) update_tooltip_label(game, found);
         visit_tree_attachments_first(game, child, object);
     }
-    if ((object->f60 & 4u) == 0u || (object->fE0 & 0x10000000u) == 0u) {
+    if ((object->flags & 4u) == 0u || (object->state_flags & 0x10000000u) == 0u) {
         return 0u;
     }
     return dispatch_event_r508(game.rt, game.ctx, frame, object, child, sender, text_08CA2B54, 0x10000000u, 0u);

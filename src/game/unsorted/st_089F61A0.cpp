@@ -174,7 +174,7 @@ GT_FUNCTION(0x08A01014u, measure_largest_child_size, Word, (Game &game, Ptr<Obje
     u32 count = 0u;
     Ptr<Object_08808D54> node = object->fF4;
     while (node != 0u) {
-        if ((node->fE0 & 0x1000u) == 0u) {
+        if ((node->state_flags & 0x1000u) == 0u) {
             ++count;
             get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(node), 0u, 0u, &local_0, &local_4);
             float first = *largest_first;

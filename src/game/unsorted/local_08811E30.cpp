@@ -62,7 +62,7 @@ GT_FUNCTION(0x08811E30u, update_elapsed_time_display, Void, (Game &game, Ptr<Obj
     lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(overlay), address_of(record), address_of(local_0));
     const Ptr<mImageShape> window = record;
     gt_core_holder_destroy(game, &record);
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     if (window == 0u) return;
     const Ptr<u32> list = address_of(self->f224);
     if (get_vertex_count(game, window) != 0xAu) {

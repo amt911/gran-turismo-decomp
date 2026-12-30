@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A04860u, mColorObject_register_members, Word, (Game &game, Ptr<O
     GT_LOCAL(u32[2], local_60, 0x60u);
     GT_LOCAL(u32[2], local_68, 0x68u);
     GT_LOCAL(u32[2], local_70, 0x70u);
-    const Ptr<Object_0880FA20_table> vtable = self->f0;
+    const Ptr<Object_0880FA20_table> vtable = self->method_table;
     const u32 target = vtable->f108;
     String_from_text(game, frame.at(4u), text_08CA8D40, frame.at(1u));
     low_word_before(game, vtable);

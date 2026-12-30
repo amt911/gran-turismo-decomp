@@ -431,7 +431,7 @@ GT_FUNCTION(0x08BE4EACu, mExternalNode_object_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BE4EB4u, mExternalNode_get_class, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->class_id;
     if (value == 0u) return mExternalNode_the_class(game);
     return value;
 }
@@ -1382,7 +1382,7 @@ GT_FUNCTION(0x08BE6098u, register_named_method_object, Void, (Game &game, Ptr<Ob
     object->method_table = methods_08CCD5D8;
     object->method = third;
     object->callback = fourth;
-    Symbol_release(game, &holder.f0);
+    Symbol_release(game, &holder.symbol);
     slot = object;
     func_08A5D414(game, &pointer.value_holder, address_of(slot));
     call_method_with_resolved_value(game, target, &pointer);
@@ -1399,7 +1399,7 @@ GT_FUNCTION(0x08BE6154u, register_method, Void, (Game &game, Ptr<Object_08808D54
     Class_08CD3990_construct(game, address_of(object->method_table), address_of(local_8));
     object->method_table = methods_08CCD598;
     object->method = extra;
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
     local_0 = object;
     func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, target, &local_4);

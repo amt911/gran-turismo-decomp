@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AA0690u, query_named_global_with_keys, Word, (Game &game, u32 ev
         if (handler == 0u) gt_core_null_object_check(game);
         Symbol_from_text(game, &local_4, name);
         lookup_named_value_by_key(game, handler, address_of(local_10), address_of(local_4));
-        Symbol_release(game, &local_4.f0);
+        Symbol_release(game, &local_4.symbol);
         const u32 target = local_10;
         if (target != 0u) {
             invoked = 1u;

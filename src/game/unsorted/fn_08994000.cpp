@@ -373,14 +373,14 @@ GT_FUNCTION(0x089952BCu, get_oriented_adjustment_word, Word, (Game &game, Ptr<Ob
 }
 
 GT_FUNCTION(0x089952D8u, get_oriented_adjustment, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    low_word_before(game, self->f120);
-    const u32 answer = self->f120;
+    low_word_before(game, self->layout_mode);
+    const u32 answer = self->layout_mode;
     low_word_before(game, answer);
     return call_address(game, answer != 0u ? 0x089948A8u : 0x08994810u, {self}).v0;
 }
 
 GT_FUNCTION(0x089952F4u, set_oriented_adjustment, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1)) {
-    const u32 answer = self->f120;
+    const u32 answer = self->layout_mode;
     call_address(game, answer != 0u ? 0x08994574u : 0x08994C00u, {self, a1});
 }
 

@@ -29,28 +29,28 @@ using namespace structured;
 // if `flag` is set, waited for frame by frame. Returns 1 when started (now or before), 0 when the deadline is not waited out.
 GT_FUNCTION(0x088D8918u, start_when_deadline_reached, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag)) {
     GT_FRAME(0x10u);
-    if (self->f5E8.channel.fE8 != 0u) return 1u;
+    if (self->race_session.channel.fE8 != 0u) return 1u;
     if (func_088D9E58(game, self) != 0u) set_flag_if_state_holds(game, self);
 
     const u32 stored_low = word(game, self + 0x700u);
     const u32 stored_high = word(game, self + 0x704u);
     bool fire = true;
     if ((stored_low | stored_high) != 0u) {
-        const u32 now_high = self->f94;
+        const u32 now_high = self->timestamp_high;
         if (static_cast<s32>(now_high) < static_cast<s32>(stored_high)) return 0u;
-        if (now_high == stored_high && self->f90 < stored_low) return 0u;
+        if (now_high == stored_high && self->timestamp_low < stored_low) return 0u;
     } else {
-        const u64 deadline = func_088D9C24(game, self, stored_high, self->f90, self->f94);
+        const u64 deadline = func_088D9C24(game, self, stored_high, self->timestamp_low, self->timestamp_high);
         const u32 low = static_cast<u32>(deadline);
         const u32 high = static_cast<u32>(deadline >> 32);
         put(game, self + 0x700u, low);
         put(game, self + 0x704u, high);
         if ((flag & 0xFFu) == 0u) return 0u;
-        const u32 now_high = self->f94;
+        const u32 now_high = self->timestamp_high;
         if (static_cast<s32>(now_high) < static_cast<s32>(high)) {
             fire = false;
         } else if (now_high == high) {
-            fire = self->f90 >= low;
+            fire = self->timestamp_low >= low;
         }
     }
     if (!fire) {
@@ -58,9 +58,9 @@ GT_FUNCTION(0x088D8918u, start_when_deadline_reached, Word, (Game &game, Ptr<Obj
         while (query_exit_game_flag(game) == 0u) {
             sleep_microseconds(game, 0x2710u);
             const u32 deadline_high = word(game, self + 0x704u);
-            const u32 now_high = self->f94;
+            const u32 now_high = self->timestamp_high;
             const u32 deadline_low = word(game, self + 0x700u);
-            const u32 now_low = self->f90;
+            const u32 now_low = self->timestamp_low;
             if (static_cast<s32>(now_high) < static_cast<s32>(deadline_high)) continue;
             if (now_high == deadline_high && now_low < deadline_low) continue;
             break;
@@ -68,12 +68,12 @@ GT_FUNCTION(0x088D8918u, start_when_deadline_reached, Word, (Game &game, Ptr<Obj
     }
 
     release_shared_slots(game, word(game, self + 0x14u));
-    const u32 started = self->f5E8.channel.fE8;
+    const u32 started = self->race_session.channel.fE8;
     put(game, self + 0x6C0u, 0xFFFFFFFFu);
     put(game, self + 0x6C4u, 0xFFFFFFFFu);
     if (started == 0u) {
         const Ptr<Object_088CEF14_4> stream = word(game, self + 0x14u);
-        self->f5E8.channel.fE8 = 1u;
+        self->race_session.channel.fE8 = 1u;
         func_088FE2EC(game, stream);
         signal_waiter_locked(game, self + 0x6CCu);
         destroy_and_delete_global_thread(game, word(game, self + 0x6C8u));
@@ -81,9 +81,9 @@ GT_FUNCTION(0x088D8918u, start_when_deadline_reached, Word, (Game &game, Ptr<Obj
     }
     reset_contents_under_lock(game, word(game, self + 0x14u));
     destroy_two_shared_pointer_members(game, self + 0x6A4u);
-    const Ptr<Object_088D8918_holder> holder = self->f5E8.channel.fA8;
+    const Ptr<Object_088D8918_holder> holder = self->race_session.channel.fA8;
     put(game, self + 0x6B4u, 0u);
-    self->f5E8.channel.fA8 = 0u;
+    self->race_session.channel.fA8 = 0u;
     release_block(game, holder);
     put(game, self + 0x700u, 0u);
     put(game, self + 0x704u, 0u);

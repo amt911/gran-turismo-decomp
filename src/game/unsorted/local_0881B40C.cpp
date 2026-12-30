@@ -103,7 +103,7 @@ GT_FUNCTION(0x088223A4u, define_structure_with_seven_members, Word, (Game &game,
     stStructure_construct(game, root, address_of(local_38), 0xA8u);
     put(game, frame.at(0x3Cu), root);
     Holder_copy_6(game, address_of(local_78), frame.at(0x3Cu));
-    Symbol_release(game, &local_38.f0);
+    Symbol_release(game, &local_38.symbol);
 
     static constexpr WidgetSpec kWidgets[7] = {
         {0x74u, text_08C99760, 0x30u, text_08C99768, 0x34u, 0x70u, 0x3Cu, methods_08CB8288, 0xFFFFFFFFu, 0u},

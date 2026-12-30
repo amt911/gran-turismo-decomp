@@ -42,7 +42,7 @@ GT_FUNCTION(0x089D31C0u, mListBox_register_members, Word, (Game &game, Ptr<Objec
     GT_LOCAL(Object_08C034DC_2, local_88, 0x88u);
     GT_LOCAL(Object_08C0333C_2, local_190, 0x190u);
     const u32 text = frame.at(4u);
-    const u32 setup = object->f0->f108;
+    const u32 setup = object->method_table->f108;
     String_from_text(game, text, text_08CA69B8, frame.at(1u));
     call_pointer(game, setup, {object, text});
     const u32 characters = word(game, text);

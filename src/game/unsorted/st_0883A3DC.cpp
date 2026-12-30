@@ -167,7 +167,7 @@ GT_FUNCTION(0x08843464u, mRaceBuildParameter_enlist_at_start, Word, (Game &game)
 GT_FUNCTION(0x08843F8Cu, mRaceBuildParameter_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 set_name = table->f108;
     String_from_text(game, name, text_08C9C7CC, frame.at(1u));
     call_pointer(game, set_name, {self, name});

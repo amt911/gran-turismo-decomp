@@ -37,8 +37,8 @@ u32 first_result(Game &game, auto first, u32 left, u32 right) {
 GT_FUNCTION(0x088DA0CCu, set_deadline_after_seconds, Void, (Game &game, Ptr<Object_08865F04_2> self, u32, u32 rate, u32 extra)) {
     GT_FRAME(0x10u);
     if (static_cast<s32>(extra) < 0) {
-        rate = self->fA0;
-        extra = self->fA4;
+        rate = self->time_scale;
+        extra = self->deadline_extra;
     }
     const u64 base = get_time_milliseconds(game, self);
     const u32 base_low = static_cast<u32>(base);
@@ -47,8 +47,8 @@ GT_FUNCTION(0x088DA0CCu, set_deadline_after_seconds, Void, (Game &game, Ptr<Obje
     const u32 low = base_low + static_cast<u32>(product);
     const u32 carry = low < base_low ? 1u : 0u;
     const u32 upper = static_cast<u32>(product >> 32) + extra * 1000u;
-    self->fA8 = low;
-    self->fAC = base_high + upper + carry;
+    self->deadline_low = low;
+    self->deadline_high = base_high + upper + carry;
 }
 
 // Passes the result of get_entry_data(first, second) on to copy_record_to_buffer with `dest`.

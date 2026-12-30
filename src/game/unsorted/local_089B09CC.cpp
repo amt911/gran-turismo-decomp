@@ -88,7 +88,7 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     while (item != end) {
         const Ptr<Object_08808D54> entry = *item;
         if (reference != 0u &&
-            static_cast<s32>(reference->f134) < static_cast<s32>(entry->f134)) {
+            static_cast<s32>(reference->f134) < static_cast<s32>(entry->render_order)) {
             stopped = true;
             break;
         }
@@ -110,14 +110,14 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     if (current != 0u) {
         const u32 wanted = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(current));
         if (wanted == mRenderContext_getRootWindow(game, self)) {
-            current->fE0 |= 0x4000u;
+            current->state_flags |= 0x4000u;
             set_absolute_layout_mode(game, current, 0u);
             const Ptr<Vector4> value = func_089A8A68(game, self);
             push_clip_box(game, self, value);
             relink_to_owner(game, self, current);
             pop_stacked_item(game, self);
             apply_layout_mode(game, current, 0u);
-            current->fE0 &= ~0x4000u;
+            current->state_flags &= ~0x4000u;
         }
     }
 
@@ -174,9 +174,9 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
         const Ptr<Object_08808D54> target = self->cursor;
         if (source != 0u) {
             const u32 bits = source->fE0;
-            target->fE0 = (target->fE0 & ~0xFu) | (bits & 0xFu);
+            target->state_flags = (target->state_flags & ~0xFu) | (bits & 0xFu);
         } else {
-            target->fE0 &= ~0xFu;
+            target->state_flags &= ~0xFu;
         }
         own_call_float(game, 0x0896855Cu, {self->cursor}, 0.0f);
         own_call_float(game, 0x08967510u, {self->cursor}, self->third_vector.f8);

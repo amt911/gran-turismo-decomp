@@ -336,7 +336,7 @@ GT_FUNCTION(0x08949AECu, func_08949AEC, Void, (Game &game, Ptr<Object_08949AC4> 
 
 // func_08949AF4(args) -> get_entry_member_2000(args->first, *args->ptr8 as a byte).
 GT_FUNCTION(0x08949AF4u, func_08949AF4, Word, (Game &game, Ptr<Car> args)) {
-    return get_entry_member_2000(game, args->world, args->state->f0[0u]);
+    return get_entry_member_2000(game, args->world, args->state->slot_state[0u]);
 }
 
 // Float angle to a sign: x = f12. Writes to sign_out the float +1.0 when x < -pi/2 or 0 <= x < pi/2, else -1.0 (ranges
@@ -642,7 +642,7 @@ GT_FUNCTION(0x0894A600u, update_engine_speed, Void, (Game &game, Ptr<Car> car)) 
             state->engine_speed = candidate;
             code = state->f5F9;
         } else if (code == 2u || code == 3u) {
-            const u32 selector = state->fE != 0u ? 0u : u32(state->f4);
+            const u32 selector = state->override_flag != 0u ? 0u : u32(state->transmission_type);
             if ((selector == 3u || selector == 6u) && state->f5EC == 1.0f) {
                 const float base = state->engine_speed;
                 const u32 index = state->gear;
@@ -698,7 +698,7 @@ GT_FUNCTION(0x0894A600u, update_engine_speed, Void, (Game &game, Ptr<Car> car)) 
             } else if (code == 2u) {
                 const Ptr<CarState> other = self->state;
                 const Ptr<CarRecord> vehicle = self->record;
-                bool reached = other->fD != 0u;
+                bool reached = other->engine_stopped != 0u;
                 if (!reached) {
                     if (float_of(0x3F400000u) < other->brake) {
                         reached = true;
@@ -768,8 +768,8 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
     const auto curve = [&](Ptr<Object_0894161C> table, float x) { return evaluate_curve_at(game, table, x); };
     const auto ellipse = [&](Ptr<Object_0894161C> table, float x) { return evaluate_curve_by_bisection(game, table, x); };
     const auto grip_table = [&](Ptr<CarState> settings, Ptr<Object_0893D188_surfaces> course, u32 same_offset, u32 by_kind) {
-        if (signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(settings->f3))))) == 2 || settings->fE != 0u) return course + same_offset;
-        return course + static_cast<u32>(static_cast<s32>(static_cast<s8>(settings->f8))) * 4u + by_kind;
+        if (signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(settings->balance_mode))))) == 2 || settings->override_flag != 0u) return course + same_offset;
+        return course + static_cast<u32>(static_cast<s32>(static_cast<s8>(settings->tire_offset))) * 4u + by_kind;
     };
     GT_LOCAL(float, sign, 0u);
     float slip[4];
@@ -863,8 +863,8 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
         }
         if (((clutch - 2u) & 0xFFu) < 2u) {
             bool cut = true;
-            if (settings->fE == 0u) {
-                const u32 transmission = settings->f4;
+            if (settings->override_flag == 0u) {
+                const u32 transmission = settings->transmission_type;
                 if (transmission == 3u || transmission == 6u) cut = false;
             }
             settings->engine_speed_upper = settings->engine_speed;
@@ -921,11 +921,11 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
     {
         const Ptr<CarState> settings_now = car->state;
         const Ptr<Object_0893D188_surfaces> grip_course = car->world + 0xE4u;
-        if (signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(settings_now->f3))))) == 2 || settings_now->fE != 0u) {
+        if (signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(settings_now->balance_mode))))) == 2 || settings_now->override_flag != 0u) {
             boost_rear = grip_course->f70;
             boost_front = grip_course->f6C;
         } else {
-            const u32 row = grip_course + static_cast<u32>(static_cast<s32>(static_cast<s8>(settings_now->f8))) * 4u;
+            const u32 row = grip_course + static_cast<u32>(static_cast<s32>(static_cast<s8>(settings_now->tire_offset))) * 4u;
             boost_rear = float_at(game, row + 0x60u);
             boost_front = float_at(game, row + 0x58u);
         }

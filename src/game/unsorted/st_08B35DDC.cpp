@@ -170,7 +170,7 @@ GT_FUNCTION(0x08A9FFD0u, copy_string_global_by_name, Void, (Game &game, Ptr<u8> 
     const u32 object = required_102(game.rt, game.ctx, *slot, text_08CB2784);
     Symbol_from_text(game, &key, name);
     lookup_named_value_by_key(game, object, address_of(found), address_of(key));
-    Symbol_release(game, &key.f0);
+    Symbol_release(game, &key.symbol);
 
     const Ptr<Object_08A6BFFC> pending = found;
     if (pending != 0u) {

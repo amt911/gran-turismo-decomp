@@ -36,7 +36,7 @@ void make_paired_object(Game &game, u32 self, u32 text, u32 first, u32 second, u
     put(game, object + 0x14u, first_low);
     put(game, object + 0x20u, second_high);
     put(game, object + 0x1Cu, second_low);
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
     local_0 = object;
     func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, self, &local_4);

@@ -264,7 +264,7 @@ GT_FUNCTION(0x08979D50u, mUpdateContext_register_members, Word, (Game &game, Ptr
     GT_LOCAL(Object_08BEE500_2, local_38, 0x38u);
 
     const u32 name_text = frame.at(4u);
-    const u32 lookup_method = self->f0->f108;
+    const u32 lookup_method = self->method_table->f108;
     String_from_text(game, name_text, text_08CA2F94, frame.at(1u));
     call_address(game, lookup_method, {self, name_text});
     const u32 text = word(game, name_text);

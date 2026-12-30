@@ -37,7 +37,7 @@ GT_FUNCTION(0x089702C8u, mWidget_notify_item_and_call_handler, Word, (Game &game
     if (answer.v0 == self && item != 0u) {
         visit_tree_attachments_second(game, item, self);
     }
-    if ((self->f60 & 4u) == 0u || (self->fE0 & 0x20000000u) == 0u) {
+    if ((self->flags & 4u) == 0u || (self->state_flags & 0x20000000u) == 0u) {
         return 0u;
     }
     GT_LOCAL(u32, first, 0x14u);
@@ -47,10 +47,10 @@ GT_FUNCTION(0x089702C8u, mWidget_notify_item_and_call_handler, Word, (Game &game
     Holder_make_empty(game, address_of(first));
     Symbol_from_text(game, &local_10, text_08CA2B64);
     lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), address_of(first), address_of(local_10));
-    Symbol_release(game, &local_10.f0);
+    Symbol_release(game, &local_10.symbol);
     const u32 made = first;
     if (made == 0u) {
-        self->fE0 &= ~0x20000000u;
+        self->state_flags &= ~0x20000000u;
         gt_core_holder_destroy(game, &first);
         return 0u;
     }

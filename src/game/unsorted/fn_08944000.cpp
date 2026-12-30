@@ -114,7 +114,7 @@ GT_FUNCTION(0x089444F8u, get_balance_and_limits, Word, (Game &game, Ptr<Car> sel
 GT_FUNCTION(0x08944588u, has_balance_or_override, Word, (Game &game, Ptr<Car> self)) {
     const Ptr<CarState> q = self->state;
     u32 result = 1u;
-    if (q->f3 != 2 && q->fE == 0u) {
+    if (q->balance_mode != 2 && q->override_flag == 0u) {
         GT_FRAME(0x10u);
         result = static_cast<s32>(get_balance_and_limits(game, self, 4u, 0u, 0u)) > 0 ? 1u : 0u;
     }
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08944588u, has_balance_or_override, Word, (Game &game, Ptr<Car> se
 // parts (is_action_allowed) the factor of the table at 0x08CF2AF8 for get_balance_and_limits's count (0..10).
 GT_FUNCTION(0x089446C0u, get_balance_level_factor, Float, (Game &game, Ptr<Car> self, float result)) {
     const Ptr<CarState> state = self->state;
-    if (state->f3 != 2 && state->fE == 0u) {
+    if (state->balance_mode != 2 && state->override_flag == 0u) {
         GT_FRAME(0x20u);
         if (static_cast<s32>(is_action_allowed(game, self, 4u)) > 0) {
             auto count = static_cast<s32>(get_balance_and_limits(game, self, 4u, 0u, 0u));
@@ -142,8 +142,8 @@ GT_FUNCTION(0x089446C0u, get_balance_level_factor, Float, (Game &game, Ptr<Car> 
 // state 2 or flagged (+0xE), or when is_action_allowed finds no surface.
 GT_FUNCTION(0x08944768u, scale_grip_by_balance_level, Float, (Game &game, Ptr<Car> self, u32 braking, float x)) {
     const Ptr<CarState> record = self->state;
-    if (record->f3 == 2) return x;
-    if (record->fE != 0u) return x;
+    if (record->balance_mode == 2) return x;
+    if (record->override_flag != 0u) return x;
     GT_FRAME(0x20u);
     const u32 kind = braking != 0u ? 6u : 5u;
     if (static_cast<s32>(is_action_allowed(game, self, kind)) <= 0) return x;
@@ -280,11 +280,11 @@ GT_FUNCTION(0x08945F6Cu, update_ground_height_and_tilt, Void, (Game &game, Ptr<C
         part[i] = entry->fBC;
         put_float(game, frame.at(i * 4u), part[i]);
     }
-    body->f40 = body->position[0u];
-    body->f44 = body->position[1u];
+    body->ground_x = body->position[0u];
+    body->ground_y = body->position[1u];
     if (func_0894CCB8(game) != 0u && func_089557BC(game, self) != 0u) {
         const Ptr<Object_08945F6C_point> point = func_0893C780(game, self, 0u);
-        body->f48 = point->fC;
+        body->ground_height = point->fC;
     } else {
         const float scale = limits->axle_shares[0u];
         const float across = hot::psp_mul(part[2] - part[0], scale);
@@ -301,10 +301,10 @@ GT_FUNCTION(0x08945F6Cu, update_ground_height_and_tilt, Void, (Game &game, Ptr<C
         if (height < 0.0f) height = -height;
         body->ground_pitch[0u] = std::bit_cast<u32>(compute_arctangent2(game, hot::psp_mul(first_sum - second_sum, 0.5f), width));
         body->ground_roll = compute_arctangent2(game, x - y, height);
-        body->f48 = hot::psp_mul(x + y, 0.5f);
+        body->ground_height = hot::psp_mul(x + y, 0.5f);
     }
     frame.close();
-    compute_rotation_axes(game, address_of(body->f4C), address_of(body->f58), address_of(body->f64), body + 0x708u, address_of(body->ground_roll), address_of(body->euler[2u]));
+    compute_rotation_axes(game, address_of(body->forward_axis), address_of(body->side_axis), address_of(body->ground_normal), body + 0x708u, address_of(body->ground_roll), address_of(body->euler[2u]));
 }
 
 // update_euler_angle_rates(this): the car state's (+0x8) steering geometry from the angles +0x6FC / +0x700 (compute_sine_cosine
@@ -570,7 +570,7 @@ GT_FUNCTION(0x08946EC0u, compute_wheel_drive_forces, Void, (Game &game, Ptr<Car>
     constexpr float kFine = std::bit_cast<float>(0x427F999Au);
     constexpr float kCoarse = std::bit_cast<float>(0x41FF3333u);
     bool grip_scaled = false;
-    if ((slip_mode() || lock_mode()) && (constants->fC & 0x10u) == 0u) {
+    if ((slip_mode() || lock_mode()) && (constants->state_flags & 0x10u) == 0u) {
         if (slip_mode()) {
             for (u32 index = 0u; index < 4u; ++index) {
                 const Ptr<Object_08946EC0_wheel> wheel = wheel_of(index);
@@ -663,7 +663,7 @@ GT_FUNCTION(0x08946EC0u, compute_wheel_drive_forces, Void, (Game &game, Ptr<Car>
         }
         grip_scaled = true;
     }
-    const bool use_side = constants->f9 == 1u && update_surface_coefficients(game, car) != 0u;
+    const bool use_side = constants->side_mode == 1u && update_surface_coefficients(game, car) != 0u;
     const float toe = constants->euler[1u] - constants->ground_roll;
     for (u32 index = 0u; index < 4u; ++index) {
         const u32 axle = index >> 1;

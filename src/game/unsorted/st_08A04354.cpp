@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A056D8u, mColorInterpolator_end_value, Word, (Game &game, u32 re
 GT_FUNCTION(0x08A06244u, mColorInterpolator_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x40u);
     const u32 name = frame.at(4u);
-    const u32 set_name = self->f0->f108;
+    const u32 set_name = self->method_table->f108;
     String_from_text(game, name, text_08CA8EB0, frame.at(1u));
     call_address(game, set_name, {self, name});
     release_string_082(game.rt, game.ctx, word(game, name), frame.at(0u));

@@ -1487,8 +1487,8 @@ GT_FUNCTION(0x0885FD54u, reload_course, Word, (Game &game, Ptr<Object_0885E9B8> 
     set_flag_if_state_holds(game, handle);
     while (func_0885E9B8(game, self) != 0u) sleep_microseconds(game, 0x3E80u);
     func_08B1C47C(game);
-    set_course_code(game, address_of(handle->f4[0u]), 0u, third, fourth, 0u);
-    if (is_online_link_ready(game, handle) != 0u) forward_to_child_with_default(game, handle, address_of(handle->f4[0u]));
+    set_course_code(game, address_of(handle->course_codes[0u]), 0u, third, fourth, 0u);
+    if (is_online_link_ready(game, handle) != 0u) forward_to_child_with_default(game, handle, address_of(handle->course_codes[0u]));
     store_course_code_and_signal(game, handle);
     return 1u;
 }
@@ -1502,7 +1502,7 @@ GT_FUNCTION(0x0885FE4Cu, wait_and_start_race, Word, (Game &game, Ptr<Object_0885
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     const Ptr<Object_08865F04_2> control = self->owner->f5AC;
-    const Ptr<Object_08861CB0_1> queue = address_of(control->f4[0u]);
+    const Ptr<Object_08861CB0_1> queue = address_of(control->course_codes[0u]);
     u32 result = 0u;
     if (flag == 0u) {
         mark_course_entry_pending(game, control);

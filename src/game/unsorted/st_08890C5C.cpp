@@ -66,7 +66,7 @@ GT_FUNCTION(0x088910E4u, reset_object_and_call_virtual, Void, (Game &game, Ptr<O
         func_088DAD00(game, object->f8C, 0u);
     }
     const Ptr<Object_08865F04_2> target = object->f94;
-    const Ptr<Object_088910E4> vtable = target->f0;
+    const Ptr<Object_088910E4> vtable = target->replay;
     call_address(game, vtable->replay_stream.fC, {target});
 }
 

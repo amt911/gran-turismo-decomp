@@ -161,7 +161,7 @@ GT_FUNCTION(0x089D503Cu, mKeyReleaseEvent_dispatch_to_target, Word, (Game &game,
     {
         GT_FRAME(0x10u);
         if (object != 0u && mWidget_get_insensitive(game, object) == 0u) {
-            method = object->f0->f1D8;
+            method = object->method_table->f1D8;
             forward = true;
         }
     }
@@ -179,7 +179,7 @@ GT_FUNCTION(0x089D549Cu, mKeyPressEvent_dispatch_to_target, Word, (Game &game, P
     {
         GT_FRAME(0x10u);
         if (object != 0u && mWidget_get_insensitive(game, object) == 0u) {
-            method = object->f0->f1D4;
+            method = object->method_table->f1D4;
             forward = true;
         }
     }

@@ -116,7 +116,7 @@ GT_FUNCTION(0x08941510u, reset_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
     const Ptr<CarRecord> setup = self->record;
     {
         GT_FRAME(0x10u);
-        state->fC = 0u;
+        state->state_flags = 0u;
         state->f578 = 0u;
         state->grounded_count = 0u;
         state->flagged_count = 0u;
@@ -131,8 +131,8 @@ GT_FUNCTION(0x08941510u, reset_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
         func_08957148(game, self);
         reset_feedback_record(game, self);
         update_rate_factors(game, self);
-        state->fD = 0u;
-        state->fF = 0u;
+        state->engine_stopped = 0u;
+        state->angle_reset_flag = 0u;
         func_08945654(game, state);
         reset_and_build_power_table(game, self);
         if (setup->layout == 8u) init_state_from_speed(game, self);

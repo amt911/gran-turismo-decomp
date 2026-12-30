@@ -200,7 +200,7 @@ GT_FUNCTION(0x08C0C8F4u, func_08C0C8F4, Word, (Game &game, Ptr<Object_08808D54> 
     object->first_member = first;
     object->second_adjust = third_second;
     object->table_offset = third_first;
-    Symbol_release(game, &name.f0);
+    Symbol_release(game, &name.symbol);
     local_0 = object;
     func_08A5D414(game, &holder.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, owner, &holder);

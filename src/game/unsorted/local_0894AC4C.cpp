@@ -112,7 +112,7 @@ GT_FUNCTION(0x0894AC4Cu, integrate_drive_speed, Void, (Game &game, Ptr<Car> self
         target->f6B4 = scaled + target->f6B4;
     } else {
         // The step would reverse the drive: take the loss off the resistance instead and stop the drive.
-        target->f6B4 -= hot::psp_mul(current, target->f4F8);
+        target->f6B4 -= hot::psp_mul(current, target->suspension_factor);
         next = 0.0f;
     }
     target->speed = next;

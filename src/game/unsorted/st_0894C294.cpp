@@ -186,9 +186,9 @@ GT_FUNCTION(0x08952A5Cu, reset_state_from_settings, Void, (Game &game, Ptr<Car> 
     GT_LOCAL(float, local_C, 0xCu);
     const Ptr<CarState> state = object->state;
     const u32 previous = state->f500;
-    state->f50F = 0u;
+    state->new_bits = 0u;
     state->f502 = previous;
-    state->f50E = 0u;
+    state->previous_bits = 0u;
     state->f50A = 0u;
     state->f500 = 0u;
     update_release_factor_and_flags(game, object, 0u, 0u, 0u);
@@ -199,11 +199,11 @@ GT_FUNCTION(0x08952A5Cu, reset_state_from_settings, Void, (Game &game, Ptr<Car> 
     state->brake = settings->f4;
     func_089567B4(game, object, settings->f4);
     const float field_53C = settings->fC;
-    state->f510 = 0u;
+    state->drive_direction = 0u;
     state->brake_input = field_53C;
     u32 kind = settings->f10;
     if (kind == 2u) {
-        state->f510 = 1u;
+        state->drive_direction = 1u;
         kind = settings->f10;
     }
     if (kind == 1u) state->f512 = kind;
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08952A5Cu, reset_state_from_settings, Void, (Game &game, Ptr<Car> 
     const float clamped = scale_and_clamp_unit(game, range);
     const float scaled = clamped * float_of(0x3F2AACDAu);
     state->steering_range = range;
-    state->f518 = scaled;
+    state->scaled_input = scaled;
     compute_yaw_ratio_and_gain(game, object, &local_4, &local_0, frame.at(8u), &local_C, 0.0f);
     state->sensitivity = local_4;
 }
@@ -239,13 +239,13 @@ GT_FUNCTION(0x08956930u, update_lean_flag_byte, Void, (Game &game, Ptr<Car> obje
         GT_FRAME(0x30u);
         if (func_0894CCB8(game) != 0u) {
             const Ptr<CarState> state = object->state;
-            const float weight = state->f64.f0[2u];
+            const float weight = state->ground_normal.f0[2u];
             float value;
             if (weight < 0.5f) {
                 value = state->up.z;
             } else {
-                const float first = psp_mul(state->up.x, state->f64.f0[0u]);
-                const float second = psp_mul(state->up.y, state->f64.f0[1u]);
+                const float first = psp_mul(state->up.x, state->ground_normal.f0[0u]);
+                const float second = psp_mul(state->up.y, state->ground_normal.f0[1u]);
                 value = (first + second) + psp_mul(weight, state->up.z);
             }
             const Ptr<u8> flags_address = address_of(state->flags);

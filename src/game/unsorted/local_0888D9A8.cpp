@@ -104,7 +104,7 @@ GT_FUNCTION(0x0888D9A8u, Class_08CC1B78_apply_entry_record_update, Word, (Game &
         put(game, base, index_after);
         put(game, base + 4u, request_word);
         put(game, base + 8u, count_after);
-        moved->extra_input_step = get_extra_input_step(game, pointer_cast<Object_088D1858_2>(holder->f5E8.channel.head), base);
+        moved->extra_input_step = get_extra_input_step(game, pointer_cast<Object_088D1858_2>(holder->race_session.channel.head), base);
         const u32 word_after = request->f70;
         const u32 byte_after = static_cast<u32>(static_cast<s8>(static_cast<u8>(request->f4)));
         record_sample_and_best_delta(game, moved, byte_after, word_after);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x0888D9A8u, Class_08CC1B78_apply_entry_record_update, Word, (Game &
         put(game, base + 8u, count_after);
         put(game, base, index);
         const u32 byte_at_call = static_cast<u32>(static_cast<s8>(static_cast<u8>(request->f4)));
-        moved->extra_input_step = get_input_edge_state(game, pointer_cast<Object_088D1858_2>(holder->f5E8.channel.head), base, byte_at_call);
+        moved->extra_input_step = get_input_edge_state(game, pointer_cast<Object_088D1858_2>(holder->race_session.channel.head), base, byte_at_call);
         const u32 byte_after = static_cast<u32>(static_cast<s8>(static_cast<u8>(request->f4)));
         record_sample_and_best_delta(game, moved, byte_after, request->f70);
     }
@@ -145,11 +145,11 @@ GT_FUNCTION(0x0888D9A8u, Class_08CC1B78_apply_entry_record_update, Word, (Game &
     buffer->fB4 = second;
     u32 selected;
     if (fresh != 0u) {
-        selected = word(game, self->entry_list->f5E8.channel.head + 0x20Cu);
+        selected = word(game, self->entry_list->race_session.channel.head + 0x20Cu);
     } else {
         // 0x0888DCE8: the compiler reaches the slot as `base + 12 * slot - 12`, then loads at +0xC.
         const u32 slot_index = moved->slot_index;
-        selected = word(game, self->entry_list->f5E8.channel.head + slot_index * 12u);
+        selected = word(game, self->entry_list->race_session.channel.head + slot_index * 12u);
     }
     if (is_value_matching(game, self->race_manager, selected, 0u) == 0u) return finish();
     if (word(game, base + 4u) != 0u) return finish();  // read again from the block after the call

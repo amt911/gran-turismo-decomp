@@ -121,10 +121,10 @@ GT_FUNCTION(0x08952400u, classify_three_floats, Word, (Game &, u32 flag_word, fl
 GT_FUNCTION(0x089525A0u, save_and_clear_state, Void, (Game &game, Ptr<Car> car)) {
     const Ptr<CarState> object = car->state;
     const u32 previous = object->f500;
-    object->f50F = 0u;
+    object->new_bits = 0u;
     object->f500 = 0u;
     object->f502 = previous;
-    object->f50E = 0u;
+    object->previous_bits = 0u;
     object->f50A = 0u;
 }
 
@@ -175,8 +175,8 @@ GT_FUNCTION(0x08955324u, func_08955324, DoubleWord, (Game &game, Ptr<Object_0895
 // to +-1, else the signed halfword +0x508 / 8192. A non-null a1 receives the owner's byte +0x50C.
 GT_FUNCTION(0x089558C8u, get_input_value, Float, (Game &game, Ptr<Car> self, Ptr<u8> gear)) {
     const Ptr<CarState> owner = self->state;
-    if (gear != 0u) *gear = owner->f50C;
-    if (owner->f3 == 2 || owner->fE != 0u) {
+    if (gear != 0u) *gear = owner->gear_state;
+    if (owner->balance_mode == 2 || owner->override_flag != 0u) {
         float value = owner->damped_x * float_of(0x3F12AD5Du);
         if (1.0f < value) {
             value = 1.0f;
@@ -185,7 +185,7 @@ GT_FUNCTION(0x089558C8u, get_input_value, Float, (Game &game, Ptr<Car> self, Ptr
         }
         return value;
     }
-    return static_cast<float>(owner->f508) * float_of(0x39000000u);
+    return static_cast<float>(owner->input_value) * float_of(0x39000000u);
 }
 
 // Forwards its integer arguments to 0x0895601C with the float argument 1.0.

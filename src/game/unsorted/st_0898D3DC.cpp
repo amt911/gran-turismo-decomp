@@ -93,10 +93,10 @@ GT_FUNCTION(0x08991490u, construct_and_register_methods, Void, (Game &game, Ptr<
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CA3F0C);
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, object, &local_0.f0);
+    hModule_construct(game, object, &local_0.symbol);
     put(game, frame.at(0x4u), object);
     Holder_copy(game, self, frame.at(0x4u));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     struct Pair {
         u32 name;
         u32 callback;

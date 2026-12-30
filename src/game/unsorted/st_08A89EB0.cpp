@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A89EB0u, hException_new_object_for_2, Word, (Game &game, Ptr<u32
 GT_FUNCTION(0x08A8BD64u, hDouble_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x120u);
     const u32 name_slot = frame.at(4u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 query = table->f108;
     String_from_text(game, name_slot, text_08CB1C58, frame.at(1u));
     call_address(game, query, {self, name_slot});

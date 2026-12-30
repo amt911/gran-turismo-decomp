@@ -22,7 +22,7 @@ using namespace structured;
 GT_FUNCTION(0x08808D54u, hMapArray_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 slot = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, slot, text_08C980C0, frame.at(1u));
     call_address(game, method, {object, slot});
     const u32 text = word(game, slot);

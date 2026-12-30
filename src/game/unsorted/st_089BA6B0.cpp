@@ -29,10 +29,10 @@ using namespace structured;
 // Links `node` (a1) into the list headed by object+0x44 (a0): node->next = old head, old head->prev = node when non-null,
 // head = node. v0 = the old head.
 GT_FUNCTION(0x089BA6B0u, push_node_to_front, Word, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_089B8804> node)) {
-    const Ptr<Object_089B8804> head = object->f44;
+    const Ptr<Object_089B8804> head = object->tree_root;
     node->next_node = head;
     if (head != 0u) head->prev_node = node;
-    object->f44 = node;
+    object->tree_root = node;
     return head;
 }
 
@@ -44,7 +44,7 @@ GT_FUNCTION(0x089BA91Cu, mNode_enlist_at_start, Word, (Game &game)) {
 // Whether object (a0) +0x58 differs from the word at 0x08CF6FDC.
 GT_FUNCTION(0x089BAF28u, mNode_has_alias_name, Word, (Game &game, Ptr<Object_08808D54> object)) {
     const u32 stored = g_08CF6FDC;
-    const Ptr<Object_089BAF28_field> field = object->f58;
+    const Ptr<Object_089BAF28_field> field = object->alias_name;
     return (field ^ stored) != 0u ? 1u : 0u;
 }
 
@@ -59,7 +59,7 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
     hModule_dispatch_head_node_insert(game, self, context, map, pointer_cast<Object_08A76E94_3>(list));
     const Ptr<Object_089BC7E4_first> first = list->f0;
     if (first == list) {
-        Ptr<Object_089BC7E4_model> model = self->f3C;
+        Ptr<Object_089BC7E4_model> model = self->model;
         if (model == 0u) return;
         if (model->f4 == 0u) return;
         GT_LOCAL(u32, key, 0x20u);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
             gt_core_holder_destroy(game, &blank);
         }
         const u32 value_slot = entry + 0x14u;
-        model = self->f3C;
+        model = self->model;
         Ptr<Object_089BC7E4_model> valid = 0u;
         if (model != 0u && model->f4 != 0u) valid = model;
         local_14 = valid;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
         String_free_block(game, string_block);
     if (order != 0) return;
 
-    Ptr<Object_089BC7E4_model> model = self->f3C;
+    Ptr<Object_089BC7E4_model> model = self->model;
     if (model == 0u) return;
     if (model->f4 == 0u) return;
     const Ptr<Object_089BC7E4_first> head = list->f0;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
         String_free_block(game, head_block);
     free_memory(game, head);
 
-    model = self->f3C;
+    model = self->model;
     Ptr<Object_089BC7E4_model> target = 0u;
     if (model != 0u && model->f4 != 0u) target = model;
     const Ptr<Object_089BC7E4_table> table = target->f0;

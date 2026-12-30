@@ -159,7 +159,7 @@ GT_FUNCTION(0x089F2028u, draw_textured_vertices, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x089F4360u, mFrameImageFace_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CA8158, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));
@@ -231,7 +231,7 @@ GT_FUNCTION(0x089F6218u, set_item, Void, (Game &game, Ptr<mFadeActor> self, Ptr<
 GT_FUNCTION(0x089F7298u, mFadeActor_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x70u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CA83EC, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));

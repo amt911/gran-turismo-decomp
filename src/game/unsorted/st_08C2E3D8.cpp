@@ -209,7 +209,7 @@ GT_FUNCTION(0x08C2F6A4u, construct_array_property_object, Void, (Game &game, Ptr
     object->first_low = first_low;
     object->second_high = second_high;
     object->second_low = second_low;
-    Symbol_release(game, &name.f0);
+    Symbol_release(game, &name.symbol);
     local_0 = object;
     func_08A5D414(game, &shared.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, self, &shared);

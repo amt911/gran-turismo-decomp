@@ -94,7 +94,7 @@ GT_FUNCTION(0x08990144u, MTextBoxFace_clear, Word, (Game &game, u32, u32 source)
 GT_FUNCTION(0x08990190u, mTextBoxFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 slot = frame.at(4u);
-    const u32 virtual_target = self->f0->f108;
+    const u32 virtual_target = self->method_table->f108;
     String_from_text(game, slot, text_08CA3CB8, frame.at(1u));
     call_address(game, virtual_target, {self, slot});
     const u32 data = word(game, frame.at(4u));
@@ -1067,7 +1067,7 @@ GT_FUNCTION(0x08993480u, set_node, Void, (Game &game, Ptr<Object_08808D54> self,
     {
         GT_FRAME(0x10u);
         {
-            Ptr<Object_08993480_slot> slot = address_of(self->f144);
+            Ptr<Object_08993480_slot> slot = address_of(self->node_slot);
             gt_libc_page_heap_heap_lock(game, &g_08CF442C);
             if (value != 0u) gt_core_object_retain_weak(game, value);
             const u32 old = slot->f0;

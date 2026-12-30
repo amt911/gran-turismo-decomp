@@ -95,7 +95,7 @@ GT_FUNCTION(0x08C38B2Cu, set_two_pair_object, Void, (Game &game, Ptr<Object_0880
     object->entry = first_low;
     object->next_adjust = second_high;
     object->second_low = second_low;
-    Symbol_release(game, &text.f0);
+    Symbol_release(game, &text.symbol);
     raw = object;
     func_08A5D414(game, &pointer.value_holder, address_of(raw));
     call_method_with_resolved_value(game, self, &pointer);

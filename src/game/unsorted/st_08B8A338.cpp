@@ -103,7 +103,7 @@ GT_FUNCTION(0x08B8D470u, register_named_value_member, Word, (Game &game, Ptr<Obj
     Class_08CD4730_construct(game, address_of(object->method_table), address_of(name));
     object->method_table = methods_08CBEB68;
     object->f14 = value;
-    Symbol_release(game, &name.f0);
+    Symbol_release(game, &name.symbol);
     local_0 = object;
     func_08A5D414(game, &holder.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, owner, &holder);

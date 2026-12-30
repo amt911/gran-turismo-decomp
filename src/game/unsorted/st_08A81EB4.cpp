@@ -163,7 +163,7 @@ GT_FUNCTION(0x08A84B28u, hLocalVariable_register_members, Word, (Game &game, Ptr
 GT_FUNCTION(0x08A84DF0u, hIterator_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CB17F0, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 record = word(game, text);

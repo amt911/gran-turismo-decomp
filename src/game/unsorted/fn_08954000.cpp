@@ -417,7 +417,7 @@ GT_FUNCTION(0x089552E8u, func_089552E8, Float, (Game &game, Ptr<Car> self)) {
 
 // func_089552F4(this) -> the first byte of the object at +0x8; func_08945ECC(this) -> its +0x4D0.
 GT_FUNCTION(0x089552F4u, func_089552F4, Word, (Game &game, Ptr<Car> self)) {
-    return self->state->f0[0u];
+    return self->state->slot_state[0u];
 }
 
 // get_indexed_state_member(this, i) -> &this->array8[i].member70 (stride 0x118).
@@ -445,7 +445,7 @@ GT_FUNCTION(0x08955358u, get_velocity, Word, (Game &game, Ptr<Car> self, Ptr<Obj
 
 // func_08955380(this) -> whether this->ptr8's byte at +0xF is non-zero.
 GT_FUNCTION(0x08955380u, func_08955380, Word, (Game &game, Ptr<Car> self)) {
-    return self->state->fF != 0u ? 1u : 0u;
+    return self->state->angle_reset_flag != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08955390u, func_08955390, Word, (Game &game, Ptr<Object_08955390> self)) {
@@ -499,23 +499,23 @@ GT_FUNCTION(0x0895545Cu, update_rate_factors, Void, (Game &game, Ptr<Car> self))
     constexpr float kRefreshPeriod = std::bit_cast<float>(0x3C88AB7Cu);
     constexpr float kRefreshRate = std::bit_cast<float>(0x426FC29Fu);
     const Ptr<CarState> object = self->state;
-    const float rate = object->f4F0;
+    const float rate = object->rate_factor;
     const float per_frame = hot::psp_mul(rate, kRefreshPeriod);
     const float frames = kRefreshRate / rate;
-    object->f4F4 = per_frame;
-    object->f4F8 = frames;
+    object->per_frame_rate = per_frame;
+    object->suspension_factor = frames;
 }
 
 GT_FUNCTION(0x08955490u, func_08955490, Void, (Game &game, Ptr<Car> self, float rate)) {
     const Ptr<CarState> object = self->state;
-    object->f4F0 = rate;
+    object->rate_factor = rate;
     update_rate_factors(game, self);
 }
 
 // func_0895549C(this) -> the float at +0x4F4 of the object at +0x8.
 GT_FUNCTION(0x0895549Cu, func_0895549C, Float, (Game &game, Ptr<Car> self)) {
     const Ptr<CarState> object = self->state;
-    return object->f4F4;
+    return object->per_frame_rate;
 }
 
 // get_indexed_member(this, i) -> &this->array14[i].member20 (stride 0x24).
@@ -562,7 +562,7 @@ GT_FUNCTION(0x089555B4u, bind_car_to_world_slot, Void, (Game &game, Ptr<Car> sel
     (void)gt_libc_memset(game, setup, 0u, 5280u);
     const Ptr<CarState> state = get_entry_member_14e0(game, world, i);
     self->body = state;
-    (void)gt_libc_memset(game, address_of(state->f0[0u]), 0u, 2448u);
+    (void)gt_libc_memset(game, address_of(state->slot_state[0u]), 0u, 2448u);
     self->state = self->body;
     self->contacts = address_of(Ptr<Object_08BDFFB0>(func_0894CF40(game, world, i))->f1E70[0u]);
     const Ptr<Object_0894CFD8_result> telemetry = get_entry_member_1f50(game, world, i);

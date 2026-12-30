@@ -67,7 +67,7 @@ GT_FUNCTION(0x08940BF8u, reset_car_race_state_records, Void, (Game &game, Ptr<Ca
     const u32 kind = other->vehicle_state.drivetrain_type;
     const bool special = static_cast<u8>(kind - 4u) < 3u || kind == 9u || kind == 0xAu || kind == 0xBu;
     main->f5FA = special ? 1u : 0u;
-    main->f4F0 = 1.0f;
+    main->rate_factor = 1.0f;
     main->drive_torque = 0.0f;
     main->body_yaw_rate = 0.0f;
     main->body_pitch_rate = 0.0f;
@@ -97,8 +97,8 @@ GT_FUNCTION(0x08940BF8u, reset_car_race_state_records, Void, (Game &game, Ptr<Ca
     main->velocity.f0[0u] = 0.0f;
     main->velocity.f0[1u] = 0.0f;
     main->velocity.f0[2u] = 0.0f;
-    main->f518 = 0.0f;
-    main->f508 = 0u;
+    main->scaled_input = 0.0f;
+    main->input_value = 0u;
     main->throttle = 0.0f;
     main->throttle_input = 0.0f;
     main->throttle_snapshot = 0u;
@@ -176,12 +176,12 @@ GT_FUNCTION(0x08940BF8u, reset_car_race_state_records, Void, (Game &game, Ptr<Ca
     main->f5F9 = 0u;
     main->f5EC = 0.0f;
     main->engine_speed = 0.0f;
-    main->f50E = 0u;
-    main->f50F = 0u;
+    main->previous_bits = 0u;
+    main->new_bits = 0u;
     main->planar_speed = 0.0f;
     main->wheels_below_limit = 0u;
-    main->f50B = 0u;
-    main->f50C = 0u;
+    main->brake_active = 0u;
+    main->gear_state = 0u;
     main->f50D = 0u;
     main->slope_force = 0.0f;
     main->suspension_offsets[0u] = 0.0f;

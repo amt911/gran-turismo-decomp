@@ -924,7 +924,7 @@ GT_FUNCTION(0x0897EBCCu, mToolTipFace_register_members, Word, (Game &game, Ptr<O
     const u32 scratch = frame.at(1u);
 
     // The helper object: the virtual +0x108 (looked up before the helper is built) runs on it.
-    const u32 method = self->f0->f108;
+    const u32 method = self->method_table->f108;
     String_from_text(game, helper, text_08CA3400, scratch);
     call_pointer(game, method, {self, helper});
 

@@ -86,7 +86,7 @@ GT_FUNCTION(0x0880C0ACu, set_signal_handler, Void, (Game &game, Ptr<Object_0880C
 GT_FUNCTION(0x0880C3A8u, mSceneFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const u32 declare = self->f0->f108;
+    const u32 declare = self->method_table->f108;
     String_from_text(game, name, text_08C9848C, frame.at(1u));
     call_address(game, declare, {self, name});
     const u32 data = word(game, name);
@@ -791,7 +791,7 @@ GT_FUNCTION(0x0880F7E0u, enter_race_display_high_mode, Void, (Game &game, Ptr<Ob
 // Sets up a screen: asks for its name, releases the old child, takes the new one and registers its script methods.
 GT_FUNCTION(0x0880FA20u, mRaceDisplayFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 name = frame.at(0x4u);
     const u32 name_method = table->f108;
     String_from_text(game, name, text_08C986F4, frame.at(0x1u));

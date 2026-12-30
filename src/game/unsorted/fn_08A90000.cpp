@@ -653,7 +653,7 @@ GT_FUNCTION(0x08A923F4u, build_first_unset_node_value, Void, (Game &game, Ptr<Ob
     (void)Holder_make_empty(game, out);
     if (start == 0u) return;
     Ptr<Object_08808D54> node = start;
-    while (node->fC != 0u) {
+    while (node->class_id != 0u) {
         node = word(game, node + 56u);
         if (node == 0u || node->f4 == 0u) return;
     }

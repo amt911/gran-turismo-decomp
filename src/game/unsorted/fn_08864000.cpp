@@ -435,11 +435,11 @@ GT_FUNCTION(0x08866DF8u, update_race_record_view, Void, (Game &game, Ptr<Object_
     GT_LOCAL(u32[2], local_0, 0u);
     const Ptr<Object_08865F04_2> child = object->f5AC;
     if (child == 0u) return;
-    const Ptr<Object_0888E77C_2> record = child->f5C8;
+    const Ptr<Object_0888E77C_2> record = child->observer;
     const Ptr<Object_08867D0C_1> area = address_of(object->area);
     const Ptr<Object_088FBB70> source = address_of(object->player);
     const Ptr<Object_08867DE8_2> name = address_of(record->name);
-    if (child->f5B7 == 0u) {
+    if (child->second_busy_flag == 0u) {
         const u32 value = get_member_of_flagged_object(game, source);
         build_race_session_data(game, object, pointer_cast<u32>(area), name, value);
     }
@@ -491,7 +491,7 @@ GT_FUNCTION(0x08866FBCu, Class_08CBF5E8_update_race_screen, Void, (Game &game, P
     GT_FRAME(0x50u);
     (void)set_second_busy_flag(game, self->f5AC, 0u);
     float step = 0.0f;
-    if (self->f5AC->f5B6 == 0u)
+    if (self->f5AC->first_busy_flag == 0u)
         step = func_08866960(game) != 0u ? 0.0f : std::bit_cast<float>(0x3C88AB86u);
     const bool slow = func_08B2DC70(game) == 222u;
     const u32 factor = slow ? 2u : 1u;
@@ -580,7 +580,7 @@ GT_FUNCTION(0x08867268u, Class_08CBF5E8_render_owner_view, Void, (Game &game, Pt
         const Ptr<Object_08869D04_1> current = self->current_view;
         func_08AF26C0(game, current->root, g_08CE2E00);
     }
-    const Ptr<Object_0888E77C_2> owner_object = self->f5AC->f5C8;
+    const Ptr<Object_0888E77C_2> owner_object = self->f5AC->observer;
     const u32 found = call_virtual(game, owner_object + 0x1Cu, 0xCu, {owner_object + 0x1Cu, 0u, 0u}).v0;
     if (found == 0u) return;
     if (call_virtual(game, found, 8u, {found}).v0 == 0u) return;

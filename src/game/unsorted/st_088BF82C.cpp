@@ -290,7 +290,7 @@ GT_FUNCTION(0x088CE544u, Class_08CC3528_get_record_word_value, DoubleWord, (Game
 GT_FUNCTION(0x088CFA9Cu, get_track_view_angle_error, Float, (Game &game, Ptr<Object_088CEA34> self, float target, float other)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Vector3, local_C, 0xCu);
-    const Ptr<Object_088C9544_1> block = pointer_cast<Object_088C9544_1>(self->context_object->f5E8.channel.tail);
+    const Ptr<Object_088C9544_1> block = pointer_cast<Object_088C9544_1>(self->context_object->race_session.channel.tail);
     compute_view_from_track(game, block, frame.at(0u), &local_C, 6u, other, 0.0f);
     float result = normalize_angle(game, target - local_C.y);
     if (result < 0.0f) result = -result;
