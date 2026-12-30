@@ -109,9 +109,9 @@ s32 choose(const std::string &reason) {  // -1: nobody can run, now or later
     thread_table.ready.erase(chosen);
     // GT_SCHED_LOG: a line for each turn, as PPSSPP's "Context switch: A -> B (... reason)"; tools/turns_compare.py compares two of them.
     static const bool log = std::getenv("GT_SCHED_LOG") != nullptr;
-    if (log)
-        std::cerr << "[sched] " << name_of(thread_table.current_uid) << " -> " << name_of(next) << " (" << thread_table.current_uid << "->" << next << ", " << reason
-                  << ") prio=" << thread_priority(next) << " t=" << virtual_time_us << "\n";
+    if (log)  // in one piece: another thread of the program writes there too
+        std::cerr << "[sched] " + name_of(thread_table.current_uid) + " -> " + name_of(next) + " (" + std::to_string(thread_table.current_uid) + "->" + std::to_string(next) + ", " + reason +
+                         ") prio=" + std::to_string(thread_priority(next)) + " t=" + std::to_string(virtual_time_us) + "\n";
     ThreadRecord &thread = thread_table.threads.at(next);
     thread.state = ThreadState::Running;
     thread_table.current_uid = next;
