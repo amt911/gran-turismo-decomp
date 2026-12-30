@@ -731,7 +731,7 @@ GT_FUNCTION(0x08ACDD14u, tear_down_mpeg_player, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08ACDEF0u, open_movie_stream, Void, (Game &game, Ptr<Object_08ACCB50> self, u32 open_first, Ptr<Object_08AC04B4_4> open_second)) {
     constexpr u32 kHeaderSize = 0x800u;
     constexpr u32 kRingbufferCallback = 0x08ACCDB4u;
-    GT_FRAME(0x8E0u);
+    GT_SHARED_FRAME(0x8E0u);  // the disc is read into it, and its place within 64 bytes says how many calls clean the cache (08B33D3C)
     const u32 sp = frame.at(0u);
     const u32 header = sp + 0x90u;  // 0x800 bytes
     const Ptr<Object_08AC0290_1> file = address_of(self->f40);

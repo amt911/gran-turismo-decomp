@@ -5047,6 +5047,13 @@ sees it: the picture is right. Whoever adds a shortcut to `host/gt_ge_exec.cpp` 
 
 Found: 2026-12-30 · host/gt_ge_exec.cpp, host/tests/direct_draw_test.cpp, before it reached main
 
+## A variable that the disc is read into: its place within 64 bytes moves the clock (2026-12-30)
+
+`08B33D3C` cleans the cache around what it reads: one call for the whole lines, and one more for each end that is not at a multiple of 64. `open_movie_stream` reads 2,048 bytes into a variable of its own, which on the
+PSP is 48 bytes past such a multiple. In the plain form it is in the C++ stack, and with the new stacks of the threads it came to a multiple of 64: one call less, so the clock 64 us behind, and
+from there other turns (`race`: one turn; `save_garage`: other pictures). With the stacks 16, 32 or 48 bytes lower the two forms were equal, which is why it had never been seen. The frame of that function
+stays in the emulated stack now (`GT_SHARED_FRAME`). Compare the forms with the pattern builds (`-DGT_FRAME_PATTERN=ON`, `GT_FRAME_PATTERN=0x5A`), or garbage of the host hides this.
+
 ## The clock of the console goes on with the calls, so a change of the scheduler moves it (2026-12-30)
 
 The virtual time advances one microsecond for each so many calls (`Runtime::dispatch_boundary`), and who has waited enough runs at that moment. When the threads were copies of the
