@@ -74,7 +74,7 @@ GT_FUNCTION(0x088F1588u, update_follow_state, Void, (Game &game, Ptr<Object_088F
     result->fC = scaled_cos;
     result->f8 = scaled_sin;
     get_car_velocity(game, &local_0, object);
-    const float up = -float_of(local_0.down);
+    const float up = -float_of(local_0.f8);
     const float x = float_of(local_0.x);
     const float z = float_of(local_0.z);
     const float length = first_nan_add(first_nan_add(psp_mul(x, x), nan_keeping_square(up)), psp_mul(z, z));

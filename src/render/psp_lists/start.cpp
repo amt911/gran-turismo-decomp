@@ -28,7 +28,7 @@ GT_FUNCTION(0x08B5A344u, PspLists_start_library, Void, (Game &game)) {
     platform::change_current_thread_attr(game, 0u, 0x4000u);
     gt_libc_memset(game, pointer_cast<u8>(state), 0u, 0x12F0u);
 
-    const float scale = g_08CB620C;
+    const float scale = g_library_start_scale;
     state->switches = 0x20u;
     state->depth_test = 4u;
     state->depth_far = scale;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B5A344u, PspLists_start_library, Void, (Game &game)) {
     state->f12E0 = 0u;
     state->f12E4 = 0u;
     platform::display_set_mode(game, 0, 0x1E0, 0x110);
-    platform::ge_list_enqueue(game, data_08C95980, 0u, -1, 0u);
+    platform::ge_list_enqueue(game, data_psp_list_item, 0u, -1, 0u);
     const u32 field_2C = platform::ge_edram_get_size(game);
     state->video_memory_bytes = field_2C;
     const u32 field_28 = platform::ge_edram_get_addr(game);

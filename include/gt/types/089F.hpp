@@ -1163,7 +1163,7 @@ GT_STRUCT(mCompositeActor, 0x9c) {
     GT_STRUCT_BEGIN(mCompositeActor, 0x9c)
     GT_MEMBER(u32, method_table, 0x0);
     GT_MEMBER(u32, type_id, 0xc);
-    GT_MEMBER(u32, secondary_method_table, 0x38);
+    GT_MEMBER(u32, f38, 0x38);
     GT_MEMBER(Object_089B8804, child_list, 0x78);
     GT_MEMBER(u32, loop_count, 0x94);
     GT_MEMBER(u8, f98, 0x98);

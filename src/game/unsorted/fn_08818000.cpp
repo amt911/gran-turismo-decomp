@@ -340,7 +340,7 @@ GT_FUNCTION(0x0881B030u, mCarCollection_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0881B054u, mCarCollection_forget_class, Word, (Game &game)) {
     g_mcarcollection_class = 0u;
-    return ((data_08CEAAC0) & 0xFFFF0000u);
+    return ((data_car_collection_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0881B060u, mCarCollection_holder_class, Word, (Game &game)) {
@@ -361,7 +361,7 @@ GT_FUNCTION(0x0881B07Cu, mCarCollection_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2AAC, text_08C98F04, 0x1Cu, 0x0881B030u, 0x0881C890u, 0x0881B054u);
+        return ClassRecord_enlist(game, &g_car_collection_class_record, text_08C98F04, 0x1Cu, 0x0881B030u, 0x0881C890u, 0x0881B054u);
     }
     return 0xFFFFu;
 }

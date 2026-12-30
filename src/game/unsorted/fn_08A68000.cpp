@@ -510,7 +510,7 @@ GT_FUNCTION(0x08A68CE8u, hTextWriter_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A68D0Cu, hTextWriter_forget_class, Word, (Game &game)) {
     g_htextwriter_class = 0u;
-    return ((data_08D07304) & 0xFFFF0000u);
+    return ((data_text_writer_class_id) & 0xFFFF0000u);
 }
 
 // 0x08A68D18: base ctor(this), *this = vtable 0x08CCDEE0, v0 = vtable.
@@ -543,7 +543,7 @@ GT_FUNCTION(0x08A68DA4u, hTextWriter_enlist_class, Word, (Game &game, u32 phase,
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF2F0, text_08CB03C0, 0x1Cu, 0x08A68CE8u, 0x08A69330u, 0x08A68D0Cu);
+        return ClassRecord_enlist(game, &g_h_text_writer_class_record, text_08CB03C0, 0x1Cu, 0x08A68CE8u, 0x08A69330u, 0x08A68D0Cu);
     }
     return 0xFFFFu;
 }
@@ -694,7 +694,7 @@ GT_FUNCTION(0x08A69560u, hSymbol_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A69584u, hSymbol_forget_class, Word, (Game &game)) {
     g_hsymbol_class = 0u;
-    return ((data_08D07320) & 0xFFFF0000u);
+    return ((data_h_symbol_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A69590u, hSymbol_holder_class, Word, (Game &game)) {
@@ -710,7 +710,7 @@ GT_FUNCTION(0x08A695A0u, hSymbol_enlist_class, Word, (Game &game, u32 phase, u32
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF30C, text_08CB0454, 0x18u, 0x08A69560u, 0x08A6AB5Cu, 0x08A69584u);
+        return ClassRecord_enlist(game, &g_h_symbol_class_record, text_08CB0454, 0x18u, 0x08A69560u, 0x08A6AB5Cu, 0x08A69584u);
     }
     return 0xFFFFu;
 }
@@ -1127,7 +1127,7 @@ GT_FUNCTION(0x08A6ACB4u, hStringStream_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A6ACD8u, hStringStream_forget_class, Word, (Game &game)) {
     g_hstringstream_class = 0u;
-    return ((data_08D0733C) & 0xFFFF0000u);
+    return ((data_string_stream_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A6ACE4u, hStringStream_holder_class, Word, (Game &game)) {
@@ -1148,7 +1148,7 @@ GT_FUNCTION(0x08A6ACFCu, hStringStream_enlist_class, Word, (Game &game, u32 phas
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF328, text_08CB050C, 0x24u, 0x08A6ACB4u, 0x08A6B154u, 0x08A6ACD8u);
+        return ClassRecord_enlist(game, &g_h_string_stream_class_record, text_08CB050C, 0x24u, 0x08A6ACB4u, 0x08A6B154u, 0x08A6ACD8u);
     }
     return 0xFFFFu;
 }
@@ -1364,7 +1364,7 @@ GT_FUNCTION(0x08A6BF48u, hString_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A6BF6Cu, hString_forget_class, Word, (Game &game)) {
     g_hstring_class = 0u;
-    return ((data_08D07360) & 0xFFFF0000u);
+    return ((data_h_string_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A6BF78u, hString_value, Void, (Game &)) {

@@ -168,7 +168,7 @@ GT_FUNCTION(0x08A40AF0u, mDomNode_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A40B14u, mDomNode_forget_class, Word, (Game &game)) {
     g_mdomnode_class = 0u;
-    return ((data_08CFE878) & 0xFFFF0000u);
+    return ((data_dom_node_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A40B20u, mDomNodeList_holder_class, Word, (Game &game)) {
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08A40B28u, mDomNodeList_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A40B4Cu, mDomNodeList_forget_class, Word, (Game &game)) {
     g_mdomnodelist_class = 0u;
-    return ((data_08CFE860) & 0xFFFF0000u);
+    return ((data_dom_list_class_id) & 0xFFFF0000u);
 }
 
 // func_08A40BF8(this) -> the number of words between +0x14 and +0x18 (a vector's size).
@@ -651,7 +651,7 @@ GT_FUNCTION(0x08A43CA4u, mCipher_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A43CC8u, mCipher_forget_class, Word, (Game &game)) {
     g_mcipher_class = 0u;
-    return ((data_08CFE894) & 0xFFFF0000u);
+    return ((data_cipher_class_id) & 0xFFFF0000u);
 }
 
 // 0x08A43CD4: 0x08A76ACC(a0) then the vtable 0x08CD0E60 at +0.
@@ -676,7 +676,7 @@ GT_FUNCTION(0x08A43D34u, mCipher_enlist_class, Word, (Game &game, u32 phase, u32
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6880, text_08CADD30, 0x14u, 0x08A43CA4u, 0x08A443D4u, 0x08A43CC8u);
+        return ClassRecord_enlist(game, &g_cipher_class_record, text_08CADD30, 0x14u, 0x08A43CA4u, 0x08A443D4u, 0x08A43CC8u);
     }
     return 0xFFFFu;
 }

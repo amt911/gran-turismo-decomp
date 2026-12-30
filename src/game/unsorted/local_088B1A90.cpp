@@ -131,14 +131,14 @@ GT_FUNCTION(0x08AA20B0u, assign_bool_object, Void, (Game &game, u32 self, u32 va
 GT_FUNCTION(0x08B821A4u, get_power_of_ten, DoubleWord, (Game &game, u32 index)) {
     GT_FRAME(0x20u);
     if (static_cast<s32>(index) < 0x18) {
-        const Ptr<Object_08B821A4_entry> entry = data_08C97640 + (index << 3u);
+        const Ptr<Object_08B821A4_entry> entry = data_power_of_ten_entries + (index << 3u);
         const u32 low = entry->f0;
         return pair(low, entry->f4);
     }
-    u32 low = g_08CB6998;
-    u32 high = g_08CB699C;
-    const u32 key_low = g_08CB69A0;
-    const u32 key_high = g_08CB69A4;
+    u32 low = g_power_of_ten_low;
+    u32 high = g_power_of_ten_high;
+    const u32 key_low = g_pow10_key_low;
+    const u32 key_high = g_pow10_key_high;
     for (u32 i = 0u; i != index; ++i) {
         const u64 next = multiply_doubles(game, low, high, key_low, key_high);
         low = static_cast<u32>(next);

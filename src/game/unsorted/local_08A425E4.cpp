@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A425E4u, serialize_to_xml, Void, (Game &game, Ptr<u32> out, Ptr<
     append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&indent));
     // The opening tag.
     GT_LOCAL(Object_08B89054_1, opening, 0x38u);
-    concatenate_text_and_string(game, pointer_cast<u32>(&opening), table_08CADD08, word(game, frame.at(0xA0u)));
+    concatenate_text_and_string(game, pointer_cast<u32>(&opening), table_xml_opening_text, word(game, frame.at(0xA0u)));
     append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), &opening);
     release_string(game, address_of(opening), frame.at(0xBu));
     // The attributes: name, "=\"", value, "\"".
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A425E4u, serialize_to_xml, Void, (Game &game, Ptr<u32> out, Ptr<
         const u32 attribute = element(&attrs, i);
         if (attribute == 0u) (void)gt_core_null_object_check(game);
         call_name(game, attribute, frame.at(0x54u));
-        concatenate_text_and_string(game, &local_30, table_08CADD0C, frame.at(0x54u));
+        concatenate_text_and_string(game, &local_30, table_xml_local_text, frame.at(0x54u));
         String_copy(game, &local_34, &local_30);
         String_append_text(game, pointer_cast<Object_08BEED1C>(&local_34), text_08CADD10, 2u);
         append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_34));
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A425E4u, serialize_to_xml, Void, (Game &game, Ptr<u32> out, Ptr<
         append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_2C));
         release_string(game, address_of(local_2C), frame.at(8u));
         gt_core_holder_destroy(game, &local_28);
-        String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_08CADD14, 1u);
+        String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_xml_output_text_1, 1u);
         release_string(game, frame.at(0x54u), frame.at(7u));
     }
     // The value and the children decide whether the tag opens or closes itself.
@@ -147,11 +147,11 @@ GT_FUNCTION(0x08A425E4u, serialize_to_xml, Void, (Game &game, Ptr<u32> out, Ptr<
     if (!content) {
         String_append_text(game, pointer_cast<Object_08BEED1C>(out), text_08CADD28, 4u);
     } else {
-        String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_08CADD18, 1u);
+        String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_xml_output_text_2, 1u);
         String_copy(game, &local_20, member);
         append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_20));
         release_string(game, address_of(local_20), frame.at(5u));
-        if (count(&kids) != 0u) (void)String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_08CADD1C, 1u);
+        if (count(&kids) != 0u) (void)String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_xml_output_text_3, 1u);
         for (u32 i = 0u; i < count(&kids); ++i) {
             const u32 child = element(&kids, i);
             if (child == 0u) (void)gt_core_null_object_check(game);

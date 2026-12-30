@@ -60,7 +60,7 @@ GT_FUNCTION(0x0895B5B0u, get_third_feedback_value, Word, (Game &game, Ptr<Car> o
     GT_FRAME(0x10u);
     const u32 called_ok = func_0895B59C(game, object);
     u32 result = 0u;
-    if (called_ok != 0u && g_08CF35DC != 0u) {
+    if (called_ok != 0u && g_third_feedback_enabled != 0u) {
         const float value = object->state->f778.f8;
         *out = value;
         result = 1u;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x0895B60Cu, get_second_feedback_value, Word, (Game &game, Ptr<Car> 
     GT_FRAME(0x10u);
     const u32 called_ok = func_0895B59C(game, object);
     u32 result = 0u;
-    if (called_ok != 0u && g_08CF35CC != 0u) {
+    if (called_ok != 0u && g_second_feedback_enabled != 0u) {
         const float value = object->state->f778.f4;
         *out = value;
         result = 1u;
@@ -98,8 +98,8 @@ GT_FUNCTION(0x0895B668u, get_slip_feedback_outputs, Word, (Game &game, Ptr<Car> 
             const float second = slip->f10;
             *outA = first;
             *outB = second;
-            *outC = g_08CF35C4;
-            *outD = g_08CF35C8;
+            *outC = g_slip_feedback_output_c;
+            *outD = g_slip_feedback_output_d;
             result = 1u;
         }
     }

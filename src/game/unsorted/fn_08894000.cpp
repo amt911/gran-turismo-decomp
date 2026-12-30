@@ -306,7 +306,7 @@ GT_FUNCTION(0x08894B68u, func_08894B68, Word, (Game &, u32 first)) {
 // read_packed_halfword(self) -> a signed halfword from three reads of the bit reader at self + 0x28 (read_bits(reader, bits)):
 // k = 3 bits, sign = 1 bit, then table[k] + (2k + 1 bits), with table the halfwords at 0x08CDD07C; negated when sign.
 GT_FUNCTION(0x08894D88u, read_packed_halfword, Word, (Game &game, Ptr<Object_08894B70> self)) {
-    constexpr u32 kTable = data_08CDD07C;
+    constexpr u32 kTable = data_packed_halfword_table;
     const Ptr<Object_08B1C920> reader = address_of(self->bit_stream);
     GT_FRAME(0x20u);
     const u32 twice = static_cast<u32>(read_bits(game, reader, 3u)) << 1;

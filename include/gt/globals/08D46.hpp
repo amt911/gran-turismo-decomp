@@ -5,6 +5,6 @@
 
 namespace gt::game {
 
-GT_TABLE(u8, data_08D46040, 0x08D46040u);
+GT_TABLE(u8, data_voice_mix_constant, 0x08D46040u);
 
 }  // namespace gt::game

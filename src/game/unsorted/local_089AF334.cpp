@@ -99,9 +99,9 @@ GT_FUNCTION(0x089D7300u, initialize_static_tables_3, Word, (Game &game, u32 mode
     if (mode != 1u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0x50u);
-    func_08B2095C(game, &g_08CF5268, data_easing_type_names, 0x29u);
-    func_08B2095C(game, &g_08CF5260, data_value_name_table, 2u);
-    func_0897D534(game, &g_08CF51CC, text_08CA70D4, 0x089D7D98u, 0x089D7D54u);
+    func_08B2095C(game, &g_easing_type_names, data_easing_type_names, 0x29u);
+    func_08B2095C(game, &g_value_name_table_record, data_value_name_table, 2u);
+    func_0897D534(game, &g_static_table_class_info, text_08CA70D4, 0x089D7D98u, 0x089D7D54u);
     struct Entry {
         u32 source;
         u32 slot;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A0D214u, mBox_enlist_class, Word, (Game &game, u32 mode, u32 val
     if (mode != 1u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0x60u);
-    ClassRecord_enlist(game, &g_08CF6044, text_08CA948C, 0x120u, 0x08A0CF94u, 0x08A0DF10u, 0x08A0CFB8u);
+    ClassRecord_enlist(game, &g_box_class_record, text_08CA948C, 0x120u, 0x08A0CF94u, 0x08A0DF10u, 0x08A0CFB8u);
     func_0897D534(game, &g_08CF6034, text_08CA948C, 0x08A0E0D4u, 0x08A0E090u);
     struct Entry {
         u32 source;
@@ -141,16 +141,16 @@ GT_FUNCTION(0x08A0D214u, mBox_enlist_class, Word, (Game &game, u32 mode, u32 val
         u32 name;
         u32 label;
     };
-    const Entry entries[] = {{method_08C8DFE8, 0x48u, data_08CF60F0, text_08CA9494},
-                             {method_08C8DFE0, 0x40u, data_08CF60E0, text_08CA94A4},
-                             {method_08C8DFD8, 0x38u, data_08CF60D0, text_08CA94B4},
-                             {method_08C8DFD0, 0x30u, data_08CF60C0, text_08CA94C4},
-                             {method_08C8DFC8, 0x28u, data_08CF60B0, text_08CA94D8},
-                             {method_08C8DFC0, 0x20u, data_08CF60A0, text_08CA94E4},
-                             {method_08C8DFB8, 0x18u, data_08CF6090, text_08CA94F0},
-                             {method_08C8DFB0, 0x10u, data_08CF6080, text_08CA94F8},
-                             {method_08C8DFA8, 0x08u, data_08CF6070, text_08CA9504},
-                             {method_08C8DFA0, 0x00u, data_08CF6060, text_08CA9514}};
+    const Entry entries[] = {{method_08C8DFE8, 0x48u, data_box_48_symbol, text_08CA9494},
+                             {method_08C8DFE0, 0x40u, data_box_40_symbol, text_08CA94A4},
+                             {method_08C8DFD8, 0x38u, data_box_38_symbol, text_08CA94B4},
+                             {method_08C8DFD0, 0x30u, data_box_30_symbol, text_08CA94C4},
+                             {method_08C8DFC8, 0x28u, data_box_28_symbol, text_08CA94D8},
+                             {method_08C8DFC0, 0x20u, data_box_20_symbol, text_08CA94E4},
+                             {method_08C8DFB8, 0x18u, data_box_18_symbol, text_08CA94F0},
+                             {method_08C8DFB0, 0x10u, data_box_10_symbol, text_08CA94F8},
+                             {method_08C8DFA8, 0x08u, data_box_08_symbol, text_08CA9504},
+                             {method_08C8DFA0, 0x00u, data_box_00_symbol, text_08CA9514}};
     u32 result = 0u;
     for (const Entry &entry : entries) {
         const u32 first = word(game, entry.source);

@@ -61,7 +61,7 @@ inline void register_table_a(Game &game, u32 self, u32 text, u32 begin, u32 end,
 
 // Class registration functions, variant a (10: the template func_08858E20 and 9 more).
 GT_FUNCTION(0x08858E20u, func_08858E20, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, text_08C9E618, data_08CDC618, data_registered_table_1, text_08C9E62C);
+    register_table_a(game, self, text_08C9E618, data_registered_table_a, data_registered_table_1, text_08C9E62C);
 }
 
 // Registers the class table on self for this range.
@@ -86,7 +86,7 @@ GT_FUNCTION(0x0885B274u, func_0885B274, Void, (Game &game, Ptr<Object_08858E20> 
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x08A2A824u, register_class_table_for_range, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, text_08CABD3C, data_08CDEC4C, data_method_table_start, text_08CABCEC);
+    register_table_a(game, self, text_08CABD3C, data_class_table_for_range, data_method_table_start, text_08CABCEC);
 }
 
 // Registers the class table on self for this range.

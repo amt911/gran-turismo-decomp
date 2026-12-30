@@ -546,7 +546,7 @@ GT_FUNCTION(0x0891F6CCu, Class_08CC5D70_update_camera, Word, (Game &game, Ptr<Ob
     const float pi = std::bit_cast<float>(0x40490FDBu);
     const float two_pi = std::bit_cast<float>(0x40C90FDBu);
     self->elapsed_time += static_cast<float>(signed_of(info->fC));
-    for (u32 i = 0u; i < 5u; ++i) put(game, at(0x2Cu + i * 4u), table_08C8A620[i]);
+    for (u32 i = 0u; i < 5u; ++i) put(game, at(0x2Cu + i * 4u), table_camera_parameters[i]);
     u32 listed = 0u;
     for (u32 i = 0u; i < 5u; ++i) {
         const Ptr<u8> name = func_088DA458(game, car);

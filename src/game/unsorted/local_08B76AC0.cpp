@@ -34,7 +34,7 @@ GT_FUNCTION(0x08B76AC0u, find_frame_record_in_object, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x80u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<u32> sentinel = table_08D72CF0;
+    const Ptr<u32> sentinel = table_frame_record_sentinel;
     const auto lookup = [&](u32 flags) -> u32 {
         Ptr<Object_08B7634C_1> found = 0u;
         if (flags & 1u) {

@@ -147,7 +147,7 @@ GT_FUNCTION(0x08B28768u, compress_next_chunk, Word, (Game &game, Ptr<Object_08B2
         reset_match_table(game, self);
         pending = self->f56;
     }
-    const u32 mode_entry = table_08C93798[self->compression_mode];
+    const u32 mode_entry = table_compression_mode_entries[self->compression_mode];
     const Ptr<u8> buffer = self->buffer_start;
     const u32 end = buffer + self->buffer_length;
     self->budget = mode_entry;
@@ -567,12 +567,12 @@ GT_FUNCTION(0x08B29320u, get_64bit_value, DoubleWord, (Game &game, Ptr<Object_08
 
 GT_FUNCTION(0x08B2933Cu, func_08B2933C, Void, (Game &game, Ptr<Object_08B2933C> self, Ptr<u8>, u32 low, u32 high)) {
     self->counter_high = high;
-    self->counter_low = low;
+    self->f20 = low;
 }
 
 GT_FUNCTION(0x08B29348u, increment_64bit_counter, Void, (Game &game, Ptr<Object_08B2933C> self)) {
-    const u32 answer = self->counter_low + 1u;
-    self->counter_low = answer;
+    const u32 answer = self->f20 + 1u;
+    self->f20 = answer;
     if (answer != 0u) return;
     const u32 answer_2 = self->counter_high + 1u;
     self->counter_high = answer_2;
@@ -634,15 +634,15 @@ GT_FUNCTION(0x08B29930u, set_salsa20_key, Void, (Game &game, Ptr<Object_08B29930
     GT_LOCAL(u8[32], scratch, 0u);
     gt_libc_memset(game, &scratch[0], 0u, 0x20u);
     gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(&scratch[0]), name, length);
-    const u32 salt = g_08C95428;
-    const Ptr<Object_08B29930_finger> finger = &g_08C95418;
+    const u32 salt = g_salsa20_salt;
+    const Ptr<Object_08B29930_finger> finger = &g_salsa20_finger;
 
     if (length < 0x11u) {
         const u32 packed0 = ((scratch[0] & 0xFFu) | ((scratch[1] & 0xFFu) << 8) | ((scratch[2] & 0xFFu) << 16) | ((scratch[3] & 0xFFu) << 24));
         const u32 packed1 = ((scratch[4] & 0xFFu) | ((scratch[5] & 0xFFu) << 8) | ((scratch[6] & 0xFFu) << 16) | ((scratch[7] & 0xFFu) << 24));
         const u32 packed2 = ((scratch[8] & 0xFFu) | ((scratch[9] & 0xFFu) << 8) | ((scratch[10] & 0xFFu) << 16) | ((scratch[11] & 0xFFu) << 24));
         const u32 packed3 = ((scratch[12] & 0xFFu) | ((scratch[13] & 0xFFu) << 8) | ((scratch[14] & 0xFFu) << 16) | ((scratch[15] & 0xFFu) << 24));
-        const Ptr<Object_08B29930_constants> constants = &g_08C95408;
+        const Ptr<Object_08B29930_constants> constants = &g_salsa20_constants;
         output->f0 = salt ^ constants->f0;
         output->f14 = salt ^ constants->f4;
         output->f28 = salt ^ constants->f8;
@@ -687,7 +687,7 @@ GT_FUNCTION(0x08B29930u, set_salsa20_key, Void, (Game &game, Ptr<Object_08B29930
 // entry of the table at 0x08CD9688 indexed by (byte ^ lo) & 0xFF, after shifting the state right by 8 bits.
 // Returns v0 = lo and v1 = hi.
 GT_FUNCTION(0x08B29D9Cu, compute_crc64, DoubleWord, (Game &game, Ptr<u8> begin, u32 byte_count)) {
-    constexpr u32 kTable = data_08CD9688;
+    constexpr u32 kTable = data_crc64_table;
     const u32 end = begin + byte_count;
     u32 lo = 0u;
     u32 hi = 0u;

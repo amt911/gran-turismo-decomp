@@ -1277,7 +1277,7 @@ GT_STRUCT(Object_0880F6B0_1, 0x114) {
     GT_MEMBER(u32, flag_b, 0x9c);
     GT_MEMBER(u32, limit, 0xa0);
     GT_MEMBER(u32, count, 0xa4);
-    GT_MEMBER(u32, display_mode, 0xa8);
+    GT_MEMBER(u32, fA8, 0xa8);
     GT_MEMBER(u32, mode, 0xac);
     GT_MEMBER(float, fB0, 0xb0);
     GT_MEMBER(u8, mode_flag, 0x108);
@@ -1424,7 +1424,7 @@ GT_STRUCT(mSceneFace, 0xf0) {
     GT_MEMBER(u32, method_table, 0x0);
     GT_MEMBER(u32, class_id, 0xc);
     GT_MEMBER(u32, secondary_method_table, 0x38);
-    GT_MEMBER(Object_0880D564_member, current_object, 0xe8);
+    GT_MEMBER(Object_0880D564_member, fE8, 0xe8);
 };
 
 GT_STRUCT(mSpectatorDisplayFace, 0xf0) {

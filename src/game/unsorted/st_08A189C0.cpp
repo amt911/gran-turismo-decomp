@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
         read_and_store_token(game, other, text);
         if (read_and_store_token(game, other, text) == 0x102u) {
             get_directory_part(game, address_of(item), address_of(other->directory));
-            String_append_text(game, pointer_cast<Object_08BEED1C>(&item), table_08CA9C58, 1u);
+            String_append_text(game, pointer_cast<Object_08BEED1C>(&item), table_named_item_text, 1u);
             append_byte_string_in_place(game, pointer_cast<Object_08B89054>(&item), text);
             String_append_text(game, pointer_cast<Object_08BEED1C>(&item), text_08CA9C5C, 8u);
             if (load_object_from_file(game, &item, self->object_id) != 0u) {

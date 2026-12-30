@@ -570,7 +570,7 @@ GT_FUNCTION(0x08A6E974u, adhoc_init_26B010_trim, Void, (Game &game, u32 out, Ptr
     if (object == 0u) (void)gt_core_null_object_check(game);
     GT_LOCAL(Object_08B8D8B4_1, text, 0x10u);
     call_slot(game, object, 0xCu, {address_of(text), object});
-    const Ptr<u8> needle = table_08CB07C0;
+    const Ptr<u8> needle = table_trim_needle;
     const u32 first = find_first_not_of_2(game, pointer_cast<Object_08C24530>(&text), needle, 0u, 1u);
     if (first == 0xFFFFFFFFu) {
         GT_LOCAL(u32, made, 8u);

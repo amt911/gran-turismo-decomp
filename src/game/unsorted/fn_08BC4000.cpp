@@ -158,10 +158,10 @@ GT_FUNCTION(0x08BC48A4u, func_08BC48A4, Void, (Game &game, Ptr<Object_08B9BD70> 
 // (0x08CC4FB0), the two vtables (0x08C8A47C at +8, 0) and its counted words are stored, cxa_guard_release ends the
 // construction and v0 = 0x08D765D4 on every path.
 GT_FUNCTION(0x08BC48B4u, get_unsigned_char_type, Word, (Game &game)) {
-    constexpr u32 kStatic = &g_08D765D4;
+    constexpr u32 kStatic = &g_unsigned_char_type_static;
     GT_FRAME(0x10u);
-    if (g_08D76190 == 0) {
-        if (static_cast<u32>(cxa_guard_acquire(game, &g_08D76190)) != 0u) {
+    if (g_unsigned_char_type_is_ready == 0) {
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_unsigned_char_type_is_ready)) != 0u) {
             put(game, kStatic + 8u, data_static_type_descriptor);
             put(game, kStatic + 4u, 0u);
             put(game, kStatic + 0xCu, 0u);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08BC48B4u, get_unsigned_char_type, Word, (Game &game)) {
             put(game, kStatic + 0x2Cu, 0u);
             put(game, kStatic, methods_08CC4FB0);
             put(game, kStatic + 0x30u, 0u);
-            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76190));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_unsigned_char_type_is_ready));
         }
     }
     return kStatic;
@@ -623,7 +623,7 @@ GT_FUNCTION(0x08BC6534u, func_08BC6534, DoubleWord, (Game &game)) {
 // Branches the routes do not take (checked against the asm by hand): the contended guard (cxa_guard_acquire answering zero).
 GT_FUNCTION(0x08BC6550u, register_static_object_once_2, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    constexpr u32 kGuard = &g_08D76288;
+    constexpr u32 kGuard = &g_static_object_guard;
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, kGuard)))) != 0u) return;
     if (static_cast<u32>(cxa_guard_acquire(game, kGuard)) == 0u) return;
     const u32 first_value = static_cast<u32>(func_08B9E208(game));

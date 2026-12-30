@@ -21,8 +21,8 @@ using namespace structured;
 // argument, and finally tail-calls the finalizer at 0x08D68A28 when there is one. v0 ends as the finalizer address.
 GT_FUNCTION(0x08B1A9E4u, run_shutdown_callbacks, Void, (Game &game)) {
     constexpr u32 kShutdownLock = &g_shutdown_lock;
-    constexpr u32 kShutdownFlag = &g_08D689E0;
-    constexpr u32 kWalkedFlag = &g_08D68A2F;
+    constexpr u32 kShutdownFlag = &g_shutdown_flag;
+    constexpr u32 kWalkedFlag = &g_shutdown_walked_flag;
     constexpr u32 kShutdownList = &g_shutdown_callbacks;
     constexpr u32 kFinalizer = &g_shutdown_finalizer;
     GT_FRAME(0x10u);

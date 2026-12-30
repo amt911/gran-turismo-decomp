@@ -53,7 +53,7 @@ GT_FUNCTION(0x08B81874u, multiply_by_power_of_five, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     const u32 low_bits = exponent & 3u;
     if (low_bits != 0u) {
-        value = multiply_add_big_integer(game, context, pointer_cast<Object_08B81378_1>(value), word(game, data_08C97708 + low_bits * 4u - 4u), 0u);
+        value = multiply_add_big_integer(game, context, pointer_cast<Object_08B81378_1>(value), word(game, data_power_of_five_multipliers + low_bits * 4u - 4u), 0u);
     }
     s32 rest = signed_of(exponent) >> 2;
     if (rest != 0) {

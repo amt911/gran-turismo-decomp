@@ -142,7 +142,7 @@ GT_FUNCTION(0x08ADBA04u, release_record_by_id, Void, (Game &game, u32 id)) {
     const Ptr<Object_08ADD674> next = node->f0;
     move_to_front(game, node, &g_release_record_list);
     const u32 child = node->f70;
-    release_pending_counts(game, node, next, &g_08D40000, &g_release_record_list);
+    release_pending_counts(game, node, next, &g_pending_counts, &g_release_record_list);
     call_leave_hook(game);
     if (child != 0u) update_all_chain_entries(game, 1u);
 }

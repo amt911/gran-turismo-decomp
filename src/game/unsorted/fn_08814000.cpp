@@ -95,8 +95,8 @@ GT_FUNCTION(0x088173A4u, func_088173A4, Void, (Game &)) {
 // --- 0x088175B8 (a0 = a host object): builds the table of 17 subsystem handles at 0x08CE2A38 once, registers each with the host and
 // runs the host's per-subsystem set-up calls ---------------------------------------------------------------------------------------------
 GT_FUNCTION(0x088175B8u, register_subsystems, Word, (Game &game, Ptr<Object_088175B8> host)) {
-    constexpr u32 kGuard = &g_08CE2A30;
-    constexpr u32 kTable = &g_08CE2A38;
+    constexpr u32 kGuard = &g_subsystem_registration_guard;
+    constexpr u32 kTable = &g_subsystem_registration_table;
     constexpr u32 kBuilders[] = {0x0884D394u, 0x088586B4u, 0x08854634u, 0x0884C458u, 0x088292D0u, 0x0882462Cu,
                                  0x088350A0u, 0x08846E0Cu, 0x08845754u, 0x088445F0u, 0x088433C0u, 0x08841738u,
                                  0x08835934u, 0x088373F4u, 0x08838D64u, 0x0881A768u, 0x08817918u};
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08817A1Cu, mCalendar_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08817A40u, mCalendar_forget_class, Word, (Game &game)) {
     g_mcalendar_class = 0u;
-    return ((data_08CEAA94) & 0xFFFF0000u);
+    return ((data_calendar_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08817A4Cu, mCalendar_holder_class, Word, (Game &game)) {

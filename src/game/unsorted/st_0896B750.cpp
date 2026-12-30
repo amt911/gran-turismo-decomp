@@ -163,9 +163,9 @@ GT_FUNCTION(0x089776D8u, mUpdateContext_enlist_class, Void, (Game &game, u32 ini
             return;
         }
         if (priority != 0xFFFFu) return;
-        ClassRecord_enlist(game, &g_08CF404C, text_08CA2F48, 0x210u, 0x08977228u, 0x0897A238u, 0x0897724Cu);
+        ClassRecord_enlist(game, &g_update_context_class_record, text_08CA2F48, 0x210u, 0x08977228u, 0x0897A238u, 0x0897724Cu);
     }
-    func_08B2095C(game, &g_08CF4068, data_narrowing_mode_names, 2u);
+    func_08B2095C(game, &g_narrowing_mode_registry, data_narrowing_mode_names, 2u);
 }
 
 } // namespace gt::game

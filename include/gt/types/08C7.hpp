@@ -1175,7 +1175,7 @@ GT_STRUCT(Object_08C76A6C, 0x28) {
 GT_STRUCT(Object_08C76AFC, 0xa4) {
     GT_STRUCT_BEGIN(Object_08C76AFC, 0xa4)
     GT_MEMBER(Ptr<Object_08C76AFC_0>, method_table, 0x0);
-    GT_MEMBER(u32, begin, 0x4);
+    GT_MEMBER(u32, f4, 0x4);
     GT_MEMBER(u32, f8, 0x8);
     GT_MEMBER(u32, fC, 0xc);
     GT_MEMBER(u32, f10, 0x10);
@@ -1192,10 +1192,10 @@ GT_STRUCT(Object_08C76AFC, 0xa4) {
     GT_MEMBER(u8, f82, 0x82);
     GT_MEMBER(u8, needs_cursor_rotation, 0x8c);
     GT_MEMBER(Ptr<Object_08C76B7C_current>, host, 0x90);
-    GT_MEMBER(Ptr<u8>, buffer_base, 0x94);
+    GT_MEMBER(Ptr<u8>, f94, 0x94);
     GT_MEMBER(u32, f98, 0x98);
     GT_MEMBER(Ptr<u8>, f9C, 0x9c);
-    GT_MEMBER(Ptr<u8>, buffer_end, 0xa0);
+    GT_MEMBER(Ptr<u8>, fA0, 0xa0);
 };
 
 GT_STRUCT(Object_08C76AFC_0, 0x38) {

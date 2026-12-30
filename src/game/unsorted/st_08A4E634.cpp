@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A4F8B4u, open_font_2, Word, (Game &game, Ptr<Object_08A4F76C> ob
         result = platform::font_open_user_file(game, handle, option, 0u, address_of(status));
         if (status != 0u) result = 0u;
     } else {
-        constexpr Ptr<Object_08A4F8B4_entry> table = &g_08CDF64C;  // entries of 0x14 bytes, the key at +0x10
+        constexpr Ptr<Object_08A4F8B4_entry> table = &g_font_entry_table;  // entries of 0x14 bytes, the key at +0x10
         gt_libc_memset(game, block, 0u, 0xA8u);
         Ptr<Object_08838DA8_1> key = table->f10;
         put(game, block, 0x41200000u);  // 10.0f

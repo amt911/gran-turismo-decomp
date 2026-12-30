@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B3412Cu, func_08B3412C, Word, (Game &game)) {
 GT_FUNCTION(0x08B34158u, register_static_power_listener, Word, (Game &game, u32 initialize, u32 priority)) {
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    return register_power_listener(game, &g_08D69260, 0x08B3419Cu, 0u);
+    return register_power_listener(game, &g_power_listener_object, 0x08B3419Cu, 0u);
 }
 
 // For events in bits 16-19: counts them under a lock and flips the sign of the flag's copy.
@@ -377,7 +377,7 @@ GT_FUNCTION(0x08B34DC0u, is_headphone_connected, Word, (Game &game)) {
 // 08B35184: walks the global list at 0x08D69408; each node's array gets 08C7A938 per element, then the node's own call.
 // v0 is the last callee's answer, or the high half of the list address when the list is empty.
 GT_FUNCTION(0x08B35184u, free_all_memory_blocks, Word, (Game &game)) {
-    constexpr u32 kHead = &g_08D69408;
+    constexpr u32 kHead = &g_memory_block_list_head;
     u32 result = 0x08D70000u;
     {
         GT_FRAME(0x20u);

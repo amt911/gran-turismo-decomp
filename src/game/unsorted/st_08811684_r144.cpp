@@ -35,10 +35,10 @@ GT_FUNCTION(0x08817A68u, mCalendar_enlist_class, Word, (Game &game, u32 selector
             return 1u;
         }
         if (code != 0xFFFFu) return 0xFFFFu;
-        func_08B2095C(game, &g_mcalendar_garage_event_map, data_08C87DD0, 5u);
-        func_08B2095C(game, &g_mcalendar_run_course_event_map, data_08C87DA8, 5u);
+        func_08B2095C(game, &g_mcalendar_garage_event_map, data_garage_event_entries, 5u);
+        func_08B2095C(game, &g_mcalendar_run_course_event_map, data_run_course_event_entries, 5u);
     }
-    return ClassRecord_enlist(game, &g_08CE2A80, text_08C98D3C, 0x1Cu, 0x08817A1Cu, 0x08818C2Cu, 0x08817A40u);
+    return ClassRecord_enlist(game, &g_calendar_class_record, text_08C98D3C, 0x1Cu, 0x08817A1Cu, 0x08818C2Cu, 0x08817A40u);
 }
 
 // For every row (0x22 bytes, pointer at table + 0x30, row count at table + 0) and each of its 32 entries with a flag nibble set, counts

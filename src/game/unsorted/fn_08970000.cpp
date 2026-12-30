@@ -111,7 +111,7 @@ GT_FUNCTION(0x08973B5Cu, mWatcher_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08973B80u, mWatcher_forget_class, Word, (Game &game)) {
     g_watcher_class = 0u;
-    return ((data_08CFBF7C) & 0xFFFF0000u);
+    return ((data_watcher_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08973B8Cu, func_08973B8C, Void, (Game &game, Ptr<Object_08973B8C> self, u32 value)) {
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08973CD0u, mWatcher_enlist_class, Word, (Game &game, u32 phase, u3
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF3F68, text_08CA2BAC, 0x28u, 0x08973B5Cu, 0x08974298u, 0x08973B80u);
+        return ClassRecord_enlist(game, &g_watcher_class_record, text_08CA2BAC, 0x28u, 0x08973B5Cu, 0x08974298u, 0x08973B80u);
     }
     return 0xFFFFu;
 }

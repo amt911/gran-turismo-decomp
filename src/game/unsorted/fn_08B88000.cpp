@@ -655,7 +655,7 @@ GT_FUNCTION(0x08B88A50u, mSpectatorDisplayFace_destroy_and_free_from_part, Void,
 }
 
 GT_FUNCTION(0x08B88A58u, hBool_empty_text, Word, (Game &)) {
-    return data_08C87D44;
+    return data_empty_text_20;
 }
 
 GT_FUNCTION(0x08B88A64u, hBool_object_size, Word, (Game &)) {
@@ -932,7 +932,7 @@ GT_FUNCTION(0x08B8916Cu, mPaintingBooth_destroy_and_free_from_part, Void, (Game 
 }
 
 GT_FUNCTION(0x08B89174u, mInterpolator_empty_text, Word, (Game &)) {
-    return data_08C87D54;
+    return data_empty_text_21;
 }
 
 GT_FUNCTION(0x08B89180u, mInterpolator_object_size, Word, (Game &)) {

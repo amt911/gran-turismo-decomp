@@ -124,14 +124,14 @@ GT_FUNCTION(0x0896429Cu, access_global_integer, Word, (Game &game, u32 out, u32 
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, holder, 0u);
-        adhoc_new_integer_object(game, address_of(holder), g_08CF38F4);
+        adhoc_new_integer_object(game, address_of(holder), g_global_integer_value);
         if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
         return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;
     const u32 object = in->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    g_08CF38F4 = (result = call_virtual(game, object, 0x3Cu, {object}).v0);
+    g_global_integer_value = (result = call_virtual(game, object, 0x3Cu, {object}).v0);
     return result;
 }
 

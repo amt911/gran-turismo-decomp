@@ -57,15 +57,15 @@ using namespace st_0895BC94;
 // 0x08CDE4F8) by 0.01 into the floats at 0x08CDE500, 0x08CDE4FC, 0x08CDE4F4, 0x08CDE4F0, sets the flag and answers 1;
 // once set, answers 0x08CE0000.
 GT_FUNCTION(0x0895BC94u, init_scaled_byte_constants, Void, (Game &game)) {
-    const Ptr<u8> flag = table_08CF35EC;
+    const Ptr<u8> flag = table_scaled_byte_constants_is_ready;
     const float scale = float_of(0x3C23D70Au);
     if (*flag != 0u) {
         return;
     }
-    g_launch_follow_high = static_cast<float>(g_08CDE505) * scale;
-    g_launch_follow_low = static_cast<float>(g_08CDE504) * scale;
+    g_launch_follow_high = static_cast<float>(g_launch_follow_high_source) * scale;
+    g_launch_follow_low = static_cast<float>(g_launch_follow_low_source) * scale;
     g_08CDE4F4 = static_cast<float>(g_08CDE4F9) * scale;
-    g_launch_follow_rise_factor = static_cast<float>(g_08CDE4F8) * scale;
+    g_launch_follow_rise_factor = static_cast<float>(g_launch_follow_rise_source) * scale;
     *flag = 1u;
 }
 

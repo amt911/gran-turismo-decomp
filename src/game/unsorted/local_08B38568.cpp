@@ -291,7 +291,7 @@ GT_FUNCTION(0x08B5C4B0u, build_name_value_string, Word, (Game &game, Ptr<Object_
         return out;
     }
     reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(out), 0x80u);
-    const Ptr<Object_08B5C4B0_static_names> static_names = g_08C95ED8;
+    const Ptr<Object_08B5C4B0_static_names> static_names = g_static_names;
     {
         const u32 name = static_names->f0;
         const u32 length = gt_libc_strlen(game, name);
@@ -305,7 +305,7 @@ GT_FUNCTION(0x08B5C4B0u, build_name_value_string, Word, (Game &game, Ptr<Object_
     }
     for (u32 offset = 4u; offset != 0x18u; offset += 4u) {
         string_push_back(game, out, 0x3Bu);  // ';'
-        const u32 name = word(game, g_08C95ED8 + offset);
+        const u32 name = word(game, g_static_names + offset);
         const u32 length = gt_libc_strlen(game, name);
         func_08C75AF8(game, out, name, length);
         string_push_back(game, out, 0x3Du);  // '='

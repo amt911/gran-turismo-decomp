@@ -83,7 +83,7 @@ GT_FUNCTION(0x0889ED00u, Class_08CC2420_destroy_and_free, Void, (Game &game, Ptr
         self->view.f0 = 0u;
     }
     release_shared_pointer(game, address_of(self->f28));
-    const Ptr<Object_0889ED00_record> record = pointer_cast<Object_0889ED00_record>(self->record.f0);
+    const Ptr<Object_0889ED00_record> record = pointer_cast<Object_0889ED00_record>(self->f24.f0);
     RecursiveLock_acquire(game, address_of(record->f0));
     if (record->f0.node.f0 == 0u) {
         RecursiveLock_release(game, address_of(record->f0));

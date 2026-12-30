@@ -1241,7 +1241,7 @@ GT_STRUCT(Object_08B29320, 0x28) {
 GT_STRUCT(Object_08B2933C, 0x28) {
     GT_STRUCT_BEGIN(Object_08B2933C, 0x28)
     GT_MEMBER(u32, salsa20_state, 0x0);
-    GT_MEMBER(u32, counter_low, 0x20);
+    GT_MEMBER(u32, f20, 0x20);
     GT_MEMBER(u32, counter_high, 0x24);
 };
 

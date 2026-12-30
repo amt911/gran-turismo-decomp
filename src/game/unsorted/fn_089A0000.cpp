@@ -62,7 +62,7 @@ GT_FUNCTION(0x089A06E0u, mScalarInterpolator_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089A0704u, mScalarInterpolator_forget_class, Word, (Game &game)) {
     g_scalar_interpolator_class = 0u;
-    return ((data_08CFC7C8) & 0xFFFF0000u);
+    return ((data_scalar_interpolator_class_id) & 0xFFFF0000u);
 }
 
 // mScalarInterpolator_release_references_and_clear(this) -> mActor_release_references(this), after which the word at +0xB4 is cleared.
@@ -120,34 +120,34 @@ GT_FUNCTION(0x089A07B0u, mScalarInterpolator_enlist_class, Word, (Game &game, u3
     GT_LOCAL(Object_08BF46AC_2, local_20, 0x20u);
     if (initialise != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    ClassRecord_enlist(game, &g_08CF47B4, text_08CA4A48, 0xB8u, 0x089A06E0u, 0x089A1CC4u, 0x089A0704u);
-    func_0897D534(game, &g_08CF47A4, text_08CA4A48, 0x089A16ACu, 0x089A1668u);
+    ClassRecord_enlist(game, &g_scalar_interpolator_class_record, text_08CA4A48, 0xB8u, 0x089A06E0u, 0x089A1CC4u, 0x089A0704u);
+    func_0897D534(game, &g_scalar_interpolator_alt_info, text_08CA4A48, 0x089A16ACu, 0x089A1668u);
     u32 first = method_08C8C510[0u];
     u32 second = g_08C8C514;
     local_20.f0 = first;
     local_20.f4 = second;
-    init_scalar_interpolator_member_node(game, &g_08CF4810, text_08CA4A5C, &local_20);
+    init_scalar_interpolator_member_node(game, &g_scalar_interpolator_member_node3, text_08CA4A5C, &local_20);
     first = method_08C8C508[0u];
     second = g_08C8C50C;
     local_18.f0 = first;
     local_18.f4 = second;
-    init_scalar_interpolator_member_node(game, &g_08CF4800, text_08CA4A68, &local_18);
+    init_scalar_interpolator_member_node(game, &g_scalar_interpolator_member_node2, text_08CA4A68, &local_18);
     first = method_08C8C500[0u];
     second = g_08C8C504;
     local_10.f0 = first;
     local_10.f4 = second;
-    init_scalar_interpolator_member_node(game, &g_08CF47F0, text_08CA4A74, &local_10);
+    init_scalar_interpolator_member_node(game, &g_scalar_interpolator_member_node1, text_08CA4A74, &local_10);
     func_0897D534(game, &g_08CF4794, text_08CA4A7C, 0x089A1608u, 0x089A15C4u);
     first = method_08C8C4F8[0u];
     second = g_08C8C4FC;
     local_8.f0 = first;
     local_8.f4 = second;
-    initialize_global_node_3(game, &g_08CF47E0, text_08CA4A5C, &local_8);
+    initialize_global_node_3(game, &g_scalar_interpolator_global_node2, text_08CA4A5C, &local_8);
     first = method_08C8C4F0[0u];
     second = g_08C8C4F4;
     local_0.f0 = first;
     local_0.f4 = second;
-    return initialize_global_node_3(game, &g_08CF47D0, text_08CA4A68, &local_0);
+    return initialize_global_node_3(game, &g_scalar_interpolator_global_node1, text_08CA4A68, &local_0);
 }
 
 // mVectorInterpolator_set_style_and_load_value with other constants:
@@ -469,7 +469,7 @@ GT_FUNCTION(0x089A24F8u, mSBox_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089A251Cu, mSBox_forget_class, Word, (Game &game)) {
     g_sbox_class = 0u;
-    return ((data_08CFC834) & 0xFFFF0000u);
+    return ((data_sbox_class_id) & 0xFFFF0000u);
 }
 
 // construct_box_base(this): the base constructor mBox_construct_2(this), then the vtables at +0x38 and +0x0;
@@ -520,7 +520,7 @@ GT_FUNCTION(0x089A2650u, mSBox_enlist_class, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF4820, text_08CA4B7C, 0x120u, 0x089A24F8u, 0x089A2B44u, 0x089A251Cu);
+        return ClassRecord_enlist(game, &g_sbox_class_record, text_08CA4B7C, 0x120u, 0x089A24F8u, 0x089A2B44u, 0x089A251Cu);
     }
     return 0xFFFFu;
 }
@@ -627,7 +627,7 @@ GT_FUNCTION(0x089A2B64u, mRootWindow_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089A2B88u, mRootWindow_forget_class, Word, (Game &game)) {
     g_root_window_class = 0u;
-    return ((data_08CFC860) & 0xFFFF0000u);
+    return ((data_root_window_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089A2B94u, MRootWindow_fadein, Void, (Game &)) {

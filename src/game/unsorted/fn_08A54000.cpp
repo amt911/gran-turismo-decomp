@@ -226,7 +226,7 @@ GT_FUNCTION(0x08A55154u, stString_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A55178u, stString_forget_class, Word, (Game &game)) {
     g_ststring_class = 0u;
-    return ((data_08CFEDE8) & 0xFFFF0000u);
+    return ((data_st_string_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A55184u, stString_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08A55184u, stString_enlist_class, Word, (Game &game, u32 phase, u3
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6DD4, text_08CAF614, 0x3Cu, 0x08A55154u, 0x08A5586Cu, 0x08A55178u);
+        return ClassRecord_enlist(game, &g_st_string_class_record, text_08CAF614, 0x3Cu, 0x08A55154u, 0x08A5586Cu, 0x08A55178u);
     }
     return 0xFFFFu;
 }
@@ -348,7 +348,7 @@ GT_FUNCTION(0x08A5588Cu, stShort_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A558B0u, stShort_forget_class, Word, (Game &game)) {
     g_stshort_class = 0u;
-    return ((data_08CFEE04) & 0xFFFF0000u);
+    return ((data_st_short_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A558BCu, stShort_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -357,7 +357,7 @@ GT_FUNCTION(0x08A558BCu, stShort_enlist_class, Word, (Game &game, u32 phase, u32
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6DF0, text_08CAF6D8, 0x38u, 0x08A5588Cu, 0x08A55C98u, 0x08A558B0u);
+        return ClassRecord_enlist(game, &g_st_short_class_record, text_08CAF6D8, 0x38u, 0x08A5588Cu, 0x08A55C98u, 0x08A558B0u);
     }
     return 0xFFFFu;
 }
@@ -551,7 +551,7 @@ GT_FUNCTION(0x08A561A8u, stRecord_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A561CCu, stRecord_forget_class, Word, (Game &game)) {
     g_strecord_class = 0u;
-    return ((data_08CFEE24) & 0xFFFF0000u);
+    return ((data_st_record_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A561D8u, stRecord_resize, Void, (Game &)) {
@@ -563,7 +563,7 @@ GT_FUNCTION(0x08A561E0u, stRecord_enlist_class, Word, (Game &game, u32 phase, u3
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6E10, text_08CAF780, 0x20u, 0x08A561A8u, 0x08A582C4u, 0x08A561CCu);
+        return ClassRecord_enlist(game, &g_st_record_class_record, text_08CAF780, 0x20u, 0x08A561A8u, 0x08A582C4u, 0x08A561CCu);
     }
     return 0xFFFFu;
 }

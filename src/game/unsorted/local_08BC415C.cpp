@@ -151,7 +151,7 @@ GT_FUNCTION(0x08BC415Cu, func_08BC415C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BC42D4u, get_signed_int_type, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D76170, data_08D76504, data_static_type_descriptor, methods_08CC50D0);
+    return static_object_record_u32(game, data_signed_int_type_is_ready, data_signed_int_type_storage, data_static_type_descriptor, methods_08CC50D0);
 }
 
 GT_FUNCTION(0x08BC444Cu, func_08BC444C, Word, (Game &game)) {
@@ -159,11 +159,11 @@ GT_FUNCTION(0x08BC444Cu, func_08BC444C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BC45C4u, get_signed_short_type, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D76180, data_08D7656C, data_static_type_descriptor, methods_08CC5040);
+    return static_object_record_u32(game, data_signed_short_type_is_ready, data_signed_short_type_storage, data_static_type_descriptor, methods_08CC5040);
 }
 
 GT_FUNCTION(0x08BC473Cu, get_signed_char_type, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D76188, data_08D765A0, data_static_type_descriptor, methods_08CC4FF8);
+    return static_object_record_u32(game, data_signed_char_type_is_ready, data_signed_char_type_storage, data_static_type_descriptor, methods_08CC4FF8);
 }
 
 GT_FUNCTION(0x08BC4A2Cu, func_08BC4A2C, Word, (Game &game)) {

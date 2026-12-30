@@ -115,7 +115,7 @@ GT_FUNCTION(0x0887C4C4u, Class_08CBFE88_push_entry_if_unhandled, Word, (Game &ga
     {
         GT_FRAME(0x10u);
         if ((result = call_virtual(game, object, 0x28u, {object, value}).v0) != 0u) return result;
-        member = owner->holder;
+        member = owner->f4;
     }
     return push_object_entry(game, member, object, value);
 }
@@ -128,9 +128,9 @@ GT_FUNCTION(0x0887C538u, Class_08CBFE88_destroy_and_free, Void, (Game &game, Ptr
         self->method_table = methods_08CBFE88;
         const Ptr<u32> next = self->instance;
         if (next != 0u) {
-            call_virtual(game, next, 0u, {next, self->holder});
+            call_virtual(game, next, 0u, {next, self->f4});
             self->instance = 0u;
-            self->holder = 0u;
+            self->f4 = 0u;
         }
         self->method_table = methods_08CBFEB0;
     }

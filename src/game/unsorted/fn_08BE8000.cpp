@@ -381,10 +381,10 @@ GT_FUNCTION(0x08BE8DCCu, hStreamWriter_get_class, Word, (Game &game, Ptr<hStream
 
 GT_FUNCTION(0x08BE8DE8u, push_free_node, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
     if (node != 0u) {
-        node->fC = g_08D76A30;
-        g_08D76A30 = node;
+        node->fC = g_free_node_list_head;
+        g_free_node_list_head = node;
     }
-    return g_08D76A30;
+    return g_free_node_list_head;
 }
 
 GT_FUNCTION(0x08BE8E04u, func_08BE8E04, Word, (Game &game, u32 self, Ptr<Object_08965DA0_1> pointer, u32 argument_value)) {
@@ -762,13 +762,13 @@ GT_FUNCTION(0x08BE9B60u, StringTree_erase_subtree, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08BE9C08u, get_mwidget_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76A28 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76A28)) != 0u) {
-            g_08D76A44 = &g_08D76A38;
+        if (g_mwidget_property_map_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_mwidget_property_map_is_ready)) != 0u) {
+            g_mwidget_property_map_end = &g_mwidget_property_map_root;
             g_08D76A48 = 0u;
-            g_08D76A38 = 0u;
+            g_mwidget_property_map_root = 0u;
             g_08D76A3C = 0u;
-            g_08D76A40 = &g_08D76A38;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76A28));
+            g_mwidget_property_map_begin = &g_mwidget_property_map_root;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_mwidget_property_map_is_ready));
             (void)libc_atexit(game, 0x0896BA28u);
         }
     }

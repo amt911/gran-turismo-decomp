@@ -136,7 +136,7 @@ GT_FUNCTION(0x089E4D24u, mIconBox_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089E4D48u, mIconBox_forget_class, Word, (Game &game)) {
     g_m_icon_box_class = 0u;
-    return ((data_08CFD64C) & 0xFFFF0000u);
+    return ((data_icon_box_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089E4D54u, mIconBox_holder_class, Word, (Game &game)) {

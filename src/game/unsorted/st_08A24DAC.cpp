@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A2703Cu, run_callback_and_record_result, Word, (Game &game, Ptr<
 
 // One-time setup of the static entry at 0x08CF65B0, guarded by the byte at 0x08CF65A8; returns the entry.
 GT_FUNCTION(0x08A2C248u, get_static_entry_2, Word, (Game &game)) {
-    const Ptr<s8> guard = table_08CF65A8;
+    const Ptr<s8> guard = table_static_entry_2_is_ready;
     const u32 entry = &g_08CF65B0;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {

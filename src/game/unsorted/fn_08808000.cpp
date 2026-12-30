@@ -63,7 +63,7 @@ GT_FUNCTION(0x0880852Cu, hMapArray_make_class, Word, (Game &game)) {
 // func_0894CCAC with other constants:
 GT_FUNCTION(0x08808550u, hMapArray_forget_class, Word, (Game &game)) {
     g_hmap_array_class = 0u;
-    return ((data_08CEA8FC) & 0xFFFF0000u);
+    return ((data_hmaparray_class) & 0xFFFF0000u);
 }
 
 // Static constructor entry: for (1, 0xFFFF) registers the class through 0x08A92114.
@@ -73,7 +73,7 @@ GT_FUNCTION(0x0880855Cu, hMapArray_enlist_class, Word, (Game &game, u32 phase, u
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE28E8, text_08C97FC0, 0x1Cu, 0x0880852Cu, 0x08808E54u, 0x08808550u);
+        return ClassRecord_enlist(game, &g_hmap_array_class_record, text_08C97FC0, 0x1Cu, 0x0880852Cu, 0x08808E54u, 0x08808550u);
     }
     return 0xFFFFu;
 }
@@ -312,7 +312,7 @@ GT_FUNCTION(0x08809AF8u, mRenderControl_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08809B1Cu, mRenderControl_forget_class, Word, (Game &game)) {
     g_render_control_class = 0u;
-    return ((data_08CEA940) & 0xFFFF0000u);
+    return ((data_render_control_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08809B28u, mRenderControl_holder_class, Word, (Game &game)) {
@@ -326,7 +326,7 @@ GT_FUNCTION(0x08809B30u, mRenderControl_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE292C, text_08C981EC, 0x120u, 0x08809AF8u, 0x0880A240u, 0x08809B1Cu);
+        return ClassRecord_enlist(game, &g_render_control_class_record, text_08C981EC, 0x120u, 0x08809AF8u, 0x0880A240u, 0x08809B1Cu);
     }
     return 0xFFFFu;
 }
@@ -485,7 +485,7 @@ GT_FUNCTION(0x0880A500u, mRenderControlFace_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0880A524u, mRenderControlFace_forget_class, Word, (Game &game)) {
     g_render_control_face_class = 0u;
-    return ((data_08CEA95C) & 0xFFFF0000u);
+    return ((data_render_control_face_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0880A530u, mRenderControlFace_holder_class, Word, (Game &game)) {
@@ -520,7 +520,7 @@ GT_FUNCTION(0x0880A5B0u, mRenderControlFace_enlist_class, Word, (Game &game, u32
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2948, text_08C98278, 0xF0u, 0x0880A500u, 0x0880AA04u, 0x0880A524u);
+        return ClassRecord_enlist(game, &g_render_control_face_record, text_08C98278, 0xF0u, 0x0880A500u, 0x0880AA04u, 0x0880A524u);
     }
     return 0xFFFFu;
 }
@@ -623,7 +623,7 @@ GT_FUNCTION(0x0880AA1Cu, mSpectatorDisplayFace_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0880AA40u, mSpectatorDisplayFace_forget_class, Word, (Game &game)) {
     g_spectator_display_face_class = 0u;
-    return ((data_08CEA978) & 0xFFFF0000u);
+    return ((data_spectator_display_face_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0880AA4Cu, mSpectatorDisplayFace_holder_class, Word, (Game &game)) {
@@ -649,7 +649,7 @@ GT_FUNCTION(0x0880AAB8u, mSpectatorDisplayFace_enlist_class, Word, (Game &game, 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2964, text_08C982F0, 0xF0u, 0x0880AA1Cu, 0x0880B0ECu, 0x0880AA40u);
+        return ClassRecord_enlist(game, &g_spectator_display_face_record, text_08C982F0, 0xF0u, 0x0880AA1Cu, 0x0880B0ECu, 0x0880AA40u);
     }
     return 0xFFFFu;
 }
@@ -852,7 +852,7 @@ GT_FUNCTION(0x0880B648u, mSceneFace_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0880B66Cu, mSceneFace_forget_class, Word, (Game &game)) {
     g_scene_face_class = 0u;
-    return ((data_08CEA994) & 0xFFFF0000u);
+    return ((data_scene_face_class) & 0xFFFF0000u);
 }
 
 // --- 36 bytes
@@ -936,7 +936,7 @@ GT_FUNCTION(0x0880B8F8u, mSceneFace_holder_from_2, Void, (Game &game, u32 out, u
 }
 
 GT_FUNCTION(0x0880B9D0u, func_0880B9D0, Word, (Game &game, Ptr<mSceneFace> self)) {
-    return update_menu_locked(game, pointer_cast<Object_0880B5E8>(self->current_object.f0));
+    return update_menu_locked(game, pointer_cast<Object_0880B5E8>(self->fE8.f0));
 }
 
 GT_FUNCTION(0x0880B9D8u, render_menu_locked, Word, (Game &game, Ptr<Object_0880B5E8> self)) {
@@ -965,7 +965,7 @@ GT_FUNCTION(0x0880B9D8u, render_menu_locked, Word, (Game &game, Ptr<Object_0880B
 }
 
 GT_FUNCTION(0x0880BA90u, func_0880BA90, Word, (Game &game, Ptr<mSceneFace> self)) {
-    return render_menu_locked(game, pointer_cast<Object_0880B5E8>(self->current_object.f0));
+    return render_menu_locked(game, pointer_cast<Object_0880B5E8>(self->fE8.f0));
 }
 
 // find_object_value_locked(o, p, q) -> r: under the lock o (libc::page_heap::heap_lock / heap_unlock), r = find_object_and_get_value(o + 48, *p, *q).
@@ -982,8 +982,8 @@ GT_FUNCTION(0x0880BC34u, mSceneFace_construct, Void, (Game &game, Ptr<mSceneFace
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
     self->method_table = methods_of_mSceneFace;
     self->secondary_method_table = methods_08CBA380;
-    self->current_object.f4 = 0u;
-    self->current_object.f0 = 0u;
+    self->fE8.f4 = 0u;
+    self->fE8.f0 = 0u;
 }
 
 GT_FUNCTION(0x0880BC78u, mSceneFace_new_object, Void, (Game &game, u32 out)) {
@@ -1009,11 +1009,11 @@ GT_FUNCTION(0x0880BE34u, mSceneFace_destroy_and_free, Void, (Game &game, Ptr<mSc
     self->secondary_method_table = methods_08CBA380;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_0880BE34_owner> owner = pointer_cast<Object_0880BE34_owner>(self->current_object.f4);
+        const Ptr<Object_0880BE34_owner> owner = pointer_cast<Object_0880BE34_owner>(self->fE8.f4);
         if (owner != 0u) {
-            call_pointer(game, *owner->f0, {owner, self->current_object.f0});
-            self->current_object.f4 = 0u;
-            self->current_object.f0 = 0u;
+            call_pointer(game, *owner->f0, {owner, self->fE8.f0});
+            self->fE8.f4 = 0u;
+            self->fE8.f0 = 0u;
         }
         (void)mWidget_destroy_2(game, pointer_cast<mWidget>(self));
     }

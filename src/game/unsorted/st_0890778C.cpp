@@ -166,7 +166,7 @@ GT_FUNCTION(0x08915970u, get_wheel_factors_by_kind, Void, (Game &game, Ptr<Car> 
         const Ptr<Wheel> object = get_indexed_state_member(game, first, third);
         *out_a = 0.0f;
         *out_b = 1.0f;
-        const Ptr<Object_08915970_entry> entry = data_08CDD93C + kind * 4u;
+        const Ptr<Object_08915970_entry> entry = data_wheel_factor_table + kind * 4u;
         const u32 type = object->kind;
         const u32 allowed = entry->f0;
         const u32 bit = 1u << (type & 31u);

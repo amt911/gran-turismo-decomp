@@ -106,7 +106,7 @@ GT_FUNCTION(0x0884C464u, mCarThin_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0884C488u, mCarThin_forget_class, Word, (Game &game)) {
     g_mcarthin_class = 0u;
-    return ((data_08CEACC4) & 0xFFFF0000u);
+    return ((data_car_thin_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0884C494u, mCarThin_holder_class, Word, (Game &game)) {
@@ -143,7 +143,7 @@ GT_FUNCTION(0x0884C6D4u, mCarThin_enlist_class, Word, (Game &game, u32 phase, u3
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2CB0, text_08C9D05C, 0x28u, 0x0884C464u, 0x0884CF6Cu, 0x0884C488u);
+        return ClassRecord_enlist(game, &g_car_thin_class_record, text_08C9D05C, 0x28u, 0x0884C464u, 0x0884CF6Cu, 0x0884C488u);
     }
     return 0xFFFFu;
 }
@@ -362,7 +362,7 @@ GT_FUNCTION(0x0884D3A0u, mCarDriverParameter_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0884D3C4u, mCarDriverParameter_forget_class, Word, (Game &game)) {
     g_mcardriverparameter_class = 0u;
-    return ((data_08CEACE0) & 0xFFFF0000u);
+    return ((data_car_driver_parameter_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0884D3D0u, mCarDriverParameter_holder_class, Word, (Game &game)) {
@@ -383,7 +383,7 @@ GT_FUNCTION(0x0884D3ECu, mCarDriverParameter_enlist_class, Word, (Game &game, u3
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2CCC, text_08C9D160, 0x1Cu, 0x0884D3A0u, 0x0884ED38u, 0x0884D3C4u);
+        return ClassRecord_enlist(game, &g_car_driver_parameter_class_record, text_08C9D160, 0x1Cu, 0x0884D3A0u, 0x0884ED38u, 0x0884D3C4u);
     }
     return 0xFFFFu;
 }

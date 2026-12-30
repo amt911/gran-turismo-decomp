@@ -221,7 +221,7 @@ GT_FUNCTION(0x0880C840u, MSceneFace_isEntityRenderable, Void, (Game &game, u32 o
 GT_FUNCTION(0x0880D564u, mSceneFace_reset_widget_and_member_holder, Word, (Game &game, Ptr<mSceneFace> self, u32 argument_value)) {
     GT_FRAME(0x10u);
     mWidget_reset_value_and_destroy_tree(game, pointer_cast<Object_08969B48>(self), argument_value);
-    const Ptr<Object_0880D564_member> member = address_of(self->current_object);
+    const Ptr<Object_0880D564_member> member = address_of(self->fE8);
     u32 result = reset_locked_member_state(game, member->f0);
     const Ptr<Object_0880C020> current = member->f0;
     if (current == 0u) return result;
@@ -261,7 +261,7 @@ GT_FUNCTION(0x0880D638u, mPaintingBooth_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0880D65Cu, mPaintingBooth_forget_class, Word, (Game &game)) {
     g_painting_booth_class = 0u;
-    return ((data_08CEA9CC) & 0xFFFF0000u);
+    return ((data_painting_booth_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0880D668u, mPaintingBooth_holder_class, Word, (Game &game)) {
@@ -295,7 +295,7 @@ GT_FUNCTION(0x0880D6E8u, mPaintingBooth_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE29B8, text_08C985D0, 0xF0u, 0x0880D638u, 0x0880DB3Cu, 0x0880D65Cu);
+        return ClassRecord_enlist(game, &g_painting_booth_class_record, text_08C985D0, 0xF0u, 0x0880D638u, 0x0880DB3Cu, 0x0880D65Cu);
     }
     return 0xFFFFu;
 }
@@ -402,7 +402,7 @@ GT_FUNCTION(0x0880DB54u, mRaceDisplayFace_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0880DB78u, mRaceDisplayFace_forget_class, Word, (Game &game)) {
     g_race_display_face_class = 0u;
-    return ((data_08CEA9E8) & 0xFFFF0000u);
+    return ((data_race_display_face_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0880DB84u, mRaceDisplayFace_holder_class, Word, (Game &game)) {
@@ -432,7 +432,7 @@ GT_FUNCTION(0x0880DDC0u, mRaceDisplayFace_enlist_class, Word, (Game &game, u32 i
         const u32 second = value;
         result = 0xFFFFu;
         if (second == 0xFFFFu) {
-            ClassRecord_enlist(game, &g_08CE29D4, text_08C986A4, 0xF0u, 0x0880DB54u, 0x0880FBF4u, 0x0880DB78u);
+            ClassRecord_enlist(game, &g_race_display_face_class_record, text_08C986A4, 0xF0u, 0x0880DB54u, 0x0880FBF4u, 0x0880DB78u);
             const Ptr<Object_0880DDC0_result> block = pointer_cast<Object_0880DDC0_result>(&g_blank_display_record);
             block->fC = 0u;
             block->f0 = 0u;

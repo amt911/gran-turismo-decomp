@@ -353,7 +353,7 @@ GT_FUNCTION(0x08C5DB58u, Timepunct_construct, Word, (Game &game, Ptr<Object_08B6
     self->method_table = methods_08CDB7F0;
     self->string_table = 0u;
     const Ptr<Object_0880D054_2> answer = func_08B5C274(game);
-    self->previous_object = answer;
+    self->f10 = answer;
     return initialize_string_table(game, self);
 }
 
@@ -365,7 +365,7 @@ GT_FUNCTION(0x08C5DBC0u, Timepunct_construct_2, Word, (Game &game, Ptr<Object_08
     self->method_table = methods_08CDB7F0;
     self->string_table = 0u;
     const Ptr<Object_0880D054_2> answer = func_08B5C274(game);
-    self->previous_object = answer;
+    self->f10 = answer;
     return initialize_string_table(game, self);
 }
 
@@ -378,7 +378,7 @@ GT_FUNCTION(0x08C5DC28u, Timepunct_construct_3, Word, (Game &game, Ptr<Object_08
     self->method_table = methods_08CDB7F0;
     self->string_table = value;
     const Ptr<Object_0880D054_2> answer = func_08B5C274(game);
-    self->previous_object = answer;
+    self->f10 = answer;
     return initialize_string_table(game, self);
 }
 

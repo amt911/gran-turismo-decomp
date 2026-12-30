@@ -332,11 +332,11 @@ GT_FUNCTION(0x08BAA56Cu, call_method_on_each, Word, (Game &game, Ptr<Object_08BA
 // 0x08BAA61C
 GT_FUNCTION(0x08BAA61Cu, func_08BAA61C, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D75E70 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D75E70)) != 0u) {
-        g_08D75E80 = methods_08CC1B18;
-        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75E70));
+    if (g_methods_table_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_methods_table_is_ready)) != 0u) {
+        g_methods_table = methods_08CC1B18;
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_methods_table_is_ready));
     }
-    return &g_08D75E80;
+    return &g_methods_table;
 }
 
 // 0x08BAA694

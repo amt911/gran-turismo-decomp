@@ -72,14 +72,14 @@ GT_FUNCTION(0x08B12490u, init_or_destroy_globals_3, Word, (Game &game, u32 const
         if (priority != 0xFFFFu) return 0xFFFFu;
         LightMutex_create(game, &g_file_request_mutex);
         Class_08CD7EB0_construct(game, pointer_cast<Object_08C4C920>(&g_08D477D4), data_08D47554, 0x280u, 0x14u);
-        Class_08CB6AC8_construct(game, &g_08D47540, text_08CB4B60, table_save_key_block);
+        Class_08CB6AC8_construct(game, &g_save_key_block_object, text_08CB4B60, table_save_key_block);
         frame.close();
         return Class_08CB6AF8_construct(game, &g_08D474C0, text_08CB4B74, 0x40u);
     }
     if (construct != 0u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     Class_08CB6AF8_destroy(game, &g_08D474C0);
-    Class_08CB6AC8_destroy(game, &g_08D47540);
+    Class_08CB6AC8_destroy(game, &g_save_key_block_object);
     Class_08CD7EB0_destroy(game, pointer_cast<Object_08C4C920>(&g_08D477D4));
     frame.close();
     return LightMutex_delete_mutex(game, &g_file_request_mutex);

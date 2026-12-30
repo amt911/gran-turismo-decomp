@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A867C8u, int_value_shift_left, Void, (Game &game, u32 self, u32 
 // Starts the subsystem: opens `name` with 0x08B83CE8, sets up 0x08B8443C/0x08B844D0, allocates `count` records of 0x6C bytes
 // and gets a handle from platform::create_semaphore. Returns 1, or 0 after cleanup (logs when 0x08CDFB3C & 1).
 GT_FUNCTION(0x08AEC030u, initialize_sas_system, Word, (Game &game, u32 count, u32 name)) {
-    constexpr Ptr<Object_08AEC030_handle_address> handle_address = &g_08D41F6C;
+    constexpr Ptr<Object_08AEC030_handle_address> handle_address = &g_sas_handle_address;
     constexpr Ptr<Object_08AEC030_records_address> records_address = &g_records_address;
     GT_FRAME(0x10u);
     const auto log = [&](u32 line, u32 message) {
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08AEC030u, initialize_sas_system, Word, (Game &game, u32 count, u3
     }
     sound::switch_echo(game, 1u, 0u);
     sound::set_echo_volume(game, 0u, 0u);
-    g_08D41F84 = count;
+    g_sas_system_count = count;
     const u32 records = allocate_aligned_block_2(game, count * 0x6Cu, 1u);
     records_address->f0 = records;
     if (records == 0u) return cleanup();
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08AEC030u, initialize_sas_system, Word, (Game &game, u32 count, u3
         log(0x569u, text_08C9209C);
         return cleanup();
     }
-    g_08D41F64 = 1u;
+    g_sas_system_is_ready = 1u;
     return 1u;
 }
 

@@ -83,8 +83,8 @@ GT_FUNCTION(0x0894FE10u, compute_yaw_ratio_and_gain, Void,
         float current = data->steering_range;
         const u32 boosted = is_feedback_switch_on(game, self);
         if (boosted != 0u) {
-            if (0.0f < current * input) current = current + psp_mul(input, g_08CF2F58);
-            else current = current + psp_mul(input, g_08CF2F5C);
+            if (0.0f < current * input) current = current + psp_mul(input, g_yaw_gain_positive);
+            else current = current + psp_mul(input, g_yaw_gain_negative);
         }
 
         const float sine = compute_tangent(game, current * 0.5f);
@@ -120,14 +120,14 @@ GT_FUNCTION(0x0894FE10u, compute_yaw_ratio_and_gain, Void,
                 const float extent = magnitude_zr902(scale * (limit_span - ratio) * 4.0f / total);
                 gain = gain_curve_zr902(game, extent, 0x1Cu, 0x18u, 0x20u);
             } else {
-                const u32 mode = g_08CF2F78;
+                const u32 mode = g_yaw_ratio_mode;
                 gain = limit_span / ratio;
                 if (mode != 0u) {
                     const float raw = magnitude_zr902(ratio * scale * 4.0f / total);
-                    const float low = g_08CF2F7C;
+                    const float low = g_yaw_ratio_low;
                     float curve = 0.0f;
                     if (!(raw < low)) {
-                        const float high = g_08CF2F80;
+                        const float high = g_yaw_ratio_high;
                         if (high < raw) curve = 1.0f;
                         else curve = (raw - low) / (high - low);
                     }

@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 scrip
                 const u32 text = field.getter(game, table, name, track);
                 const auto [map, store] = begin_entry(field.key, field.slot, field.scratch);
                 const u32 value = field.slot - 8u;
-                String_from_text(game, frame.at(value), text != 0u ? text : data_08C8E7CC.address, frame.at(field.scratch - 1u));
+                String_from_text(game, frame.at(value), text != 0u ? text : data_default_music_text.address, frame.at(field.scratch - 1u));
                 StringObject_make(game, frame.at(value + 4u), frame.at(value));
                 call_address(game, store, {map, frame.at(field.slot + 4u), frame.at(value + 4u)});
                 gt_core_holder_destroy(game, frame.at(value + 4u));

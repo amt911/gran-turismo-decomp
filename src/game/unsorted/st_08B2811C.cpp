@@ -64,7 +64,7 @@ using namespace st_08B2811C;
 GT_FUNCTION(0x08B29070u, get_decimal_magnitude, Word, (Game &game, u32 lo, u32 hi)) {
     u32 result;
     if (hi == 0u) {
-        const Ptr<Object_08B29070_table> table = &g_08C93A00;
+        const Ptr<Object_08B29070_table> table = &g_decimal_magnitude_table;
         if (lo < table->f14) {
             if (lo < 100u) result = lo >= 10u ? 1u : 0u;
             else if (lo >= 10000u) result = 4u;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B29070u, get_decimal_magnitude, Word, (Game &game, u32 lo, u32 h
 GT_FUNCTION(0x08B29E00u, update_crc_msb_first, Word, (Game &game, u32 crc, Ptr<u8> label, u32 length)) {
     const u32 end = label + length;
     for (u32 cursor = label; cursor != end; ++cursor) {
-        crc = word(game, data_08CD9E88 + (u32(*Ptr<u8>{cursor}) ^ (crc >> 24)) * 4u) ^ (crc << 8);
+        crc = word(game, data_crc_msb_first_table + (u32(*Ptr<u8>{cursor}) ^ (crc >> 24)) * 4u) ^ (crc << 8);
     }
     return crc;
 }

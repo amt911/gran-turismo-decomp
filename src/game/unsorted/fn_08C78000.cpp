@@ -167,7 +167,7 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         const u32 stream = self->f78;
         self->f14 = 0u;
         self->fC = stream;
-        self->begin = stream;
+        self->f4 = stream;
         self->f8 = stream;
         self->f10 = 0u;
         self->f18 = 0u;
@@ -183,19 +183,19 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         return reset_area();
     };
     const auto fill_area = [&]() -> u32 {
-        const Ptr<u8> base = self->buffer_base;
+        const Ptr<u8> base = self->f94;
         const Ptr<Object_08C76B7C_current> object = self->host;
         const u32 read = call_virtual(game, object, 0x1Cu, {object, self + 0x60u, base, self->f9C,
-                                       self->f8 - self->begin}).v0;
+                                       self->f8 - self->f4}).v0;
         const Ptr<u8> position = base + read;
         self->f9C = position;
-        u32 count = self->buffer_end - position;
+        u32 count = self->fA0 - position;
         if (count != 0u) {
-            gt_libc_memmove(game, self->buffer_base, position, count);
+            gt_libc_memmove(game, self->f94, position, count);
         } else {
             count = 0u;
         }
-        const Ptr<u8> start = self->buffer_base;
+        const Ptr<u8> start = self->f94;
         const u32 stream = self->f78;
         const u32 w0 = self->f30[0u];
         const u32 w1 = self->f30[1u];
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         const u32 w3 = self->f30[3u];
         const u32 w4 = self->f30[4u];
         const u32 w5 = self->f30[5u];
-        self->buffer_end = address_of(start[count]);
+        self->fA0 = address_of(start[count]);
         self->fC = stream;
         self->f60[0u] = w0;
         self->f60[1u] = w1;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         self->f60[4u] = w4;
         self->f60[5u] = w5;
         self->f9C = start;
-        self->begin = stream;
+        self->f4 = stream;
         self->f8 = stream;
         self->f14 = 0u;
         self->f10 = 0u;

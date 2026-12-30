@@ -142,8 +142,8 @@ GT_FUNCTION(0x08B17CBCu, Class_08CD91C8_destroy, Void, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         self->method_table = methods_08CD91C8;
-        self->record_link.method_table = methods_08CD7C98;
-        func_08B1FD74(game, address_of(self->record_link));
+        self->fA0.method_table = methods_08CD7C98;
+        func_08B1FD74(game, address_of(self->fA0));
     }
     destroy_base_object_and_members(game, pointer_cast<Object_08B11830>(self));
 }

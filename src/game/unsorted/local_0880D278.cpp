@@ -115,7 +115,7 @@ GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, 
         if (character == 0x2Fu) {
             // keeps the shared empty representation in place of a copy
         } else {
-            String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), table_08C985CC, frame.at(0x3));
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), table_preview_path_text, frame.at(0x3));
             concatenate_strings(game, copy_slot, &text, &local_8);
             String_assign(game, &text, copy_slot);
             release_string(game, word(game, frame.at(0xC)), kEmpty, frame.at(0x2));

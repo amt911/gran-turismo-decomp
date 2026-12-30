@@ -338,7 +338,7 @@ GT_FUNCTION(0x08875524u, func_08875524, Word, (Game &, Ptr<Object_08875524> self
 GT_FUNCTION(0x0887552Cu, is_text_either_match, Word, (Game &game, u32, Ptr<u8> text)) {
     GT_FRAME(0x10u);
     u32 result = 1u;
-    if (static_cast<u32>(libc_strcasecmp(game, text, text_08C9FF84)) != 0u) result = gt_libc_strcmp(game, text, table_08C9FF8C) == 0u ? 1u : 0u;
+    if (static_cast<u32>(libc_strcasecmp(game, text, text_08C9FF84)) != 0u) result = gt_libc_strcmp(game, text, table_alternate_match_text) == 0u ? 1u : 0u;
     return result;
 }
 

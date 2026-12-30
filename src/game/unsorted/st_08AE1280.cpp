@@ -155,7 +155,7 @@ GT_FUNCTION(0x08AE2D38u, initialize_manager_pools, Word, (Game &game, Ptr<s8> co
         manager->f14.f8 = 0xFFFFFFFFu;
         manager->f14.fC = 0u;
         manager->f4 = manager + 4u;
-        manager->f14.head = address_of(manager->f14);
+        manager->f14.f0 = address_of(manager->f14);
         append_nodes_to_list(game, address_of(manager->f14), records, record_count, 0x24u);
         const u32 voices = allocate_aligned_block_2(game, manager->f40.count * 0x8Cu, 1u);
         manager->f3C = voices;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08AE2D38u, initialize_manager_pools, Word, (Game &game, Ptr<s8> co
             manager->f2C.f8 = 0xFFFFFFFFu;
             manager->f2C.tail = address_of(manager->f2C);
             manager->f2C.fC = 0u;
-            manager->f2C.head = address_of(manager->f2C);
+            manager->f2C.f0 = address_of(manager->f2C);
             append_nodes_to_list(game, address_of(manager->f2C), voices, voice_count, 0x8Cu);
             manager->f0 = 1u;
             return 1u;

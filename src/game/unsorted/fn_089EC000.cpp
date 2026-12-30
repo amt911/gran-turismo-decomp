@@ -167,7 +167,7 @@ GT_FUNCTION(0x089ECFB0u, mHScrollbar_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089ECFD4u, mHScrollbar_forget_class, Word, (Game &game)) {
     g_m_h_scrollbar_class = 0u;
-    return ((data_08CFD79C) & 0xFFFF0000u);
+    return ((data_hscrollbar_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089ED020u, mHScrollbar_construct, Void, (Game &game, Ptr<mHScrollbar> value)) {
@@ -186,7 +186,7 @@ GT_FUNCTION(0x089ED060u, mHScrollbar_enlist_class, Word, (Game &game, u32 phase,
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF5788, text_08CA7CF8, 0x150u, 0x089ECFB0u, 0x089ED4B4u, 0x089ECFD4u);
+        return ClassRecord_enlist(game, &g_h_scrollbar_class_record, text_08CA7CF8, 0x150u, 0x089ECFB0u, 0x089ED4B4u, 0x089ECFD4u);
     }
     return 0xFFFFu;
 }
@@ -289,7 +289,7 @@ GT_FUNCTION(0x089ED4D4u, mHBox_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089ED4F8u, mHBox_forget_class, Word, (Game &game)) {
     g_m_h_box_class = 0u;
-    return ((data_08CFD7B8) & 0xFFFF0000u);
+    return ((data_hbox_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089ED544u, mHBox_construct, Void, (Game &game, Ptr<mHBox> value)) {
@@ -308,7 +308,7 @@ GT_FUNCTION(0x089ED584u, mHBox_enlist_class, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF57A4, text_08CA7D68, 0x140u, 0x089ED4D4u, 0x089ED9D8u, 0x089ED4F8u);
+        return ClassRecord_enlist(game, &g_h_box_class_record, text_08CA7D68, 0x140u, 0x089ED4D4u, 0x089ED9D8u, 0x089ED4F8u);
     }
     return 0xFFFFu;
 }
@@ -410,7 +410,7 @@ GT_FUNCTION(0x089ED9F8u, mGraphFace_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089EDA1Cu, mGraphFace_forget_class, Word, (Game &game)) {
     g_m_graph_face_class = 0u;
-    return ((data_08CFD7E4) & 0xFFFF0000u);
+    return ((data_graph_face_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089EDA28u, func_089EDA28, Void, (Game &game, Ptr<Object_089EDA28> self, u32 value)) {
@@ -517,11 +517,11 @@ GT_FUNCTION(0x089EDC38u, mGraphFace_enlist_class, Void, (Game &game, u32 phase, 
         if (priority != 0xFFFF) return;
         GT_FRAME(0x50);
         const u32 sp = frame.at(0);
-        ClassRecord_enlist(game, &g_08CF57D0, text_08CA7E14, 0xE70u, 0x089ED9F8u, 0x089EF564u, 0x089EDA1Cu);
+        ClassRecord_enlist(game, &g_graph_face_class_record, text_08CA7E14, 0xE70u, 0x089ED9F8u, 0x089EF564u, 0x089EDA1Cu);
         RecursiveLock_reset(game, &g_m_graph_face_point_lock);
-        set_entries_and_count_2(game, &g_m_graph_face_type_map, data_08C8D7DC);
-        set_entries_and_count_2(game, &g_m_graph_face_action_type_map, data_08C8D7CC);
-        func_0897D534(game, &g_08CF57C0, text_08CA7E14, 0x089EFE94u, 0x089EF234u);
+        set_entries_and_count_2(game, &g_m_graph_face_type_map, data_graph_face_type_entries);
+        set_entries_and_count_2(game, &g_m_graph_face_action_type_map, data_graph_face_action_entries);
+        func_0897D534(game, &g_graph_face_class_info, text_08CA7E14, 0x089EFE94u, 0x089EF234u);
         const auto add = [&](Ptr<Object_089EDC38_pair_value_add> pair_value, Ptr<Object_08C0AAC4_2> slot, Ptr<Object_08C0AAA0> object, u32 text) {
             const u32 high = pair_value->f4;
             const u32 low = pair_value->f0;

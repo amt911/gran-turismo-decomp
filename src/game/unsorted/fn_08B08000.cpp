@@ -406,8 +406,8 @@ GT_FUNCTION(0x08B094ACu, release_global_objects, Void, (Game &game)) {
     g_thread_flag = 0u;
       // `lui` of the slots: kept when the release writes no v0
     if (first != 0u) destroy_and_delete_global_thread(game, first);
-    gt_libc_free(game, g_08D47448);
-    g_08D47448 = 0u;
+    gt_libc_free(game, g_global_objects_memory);
+    g_global_objects_memory = 0u;
 }
 
 GT_FUNCTION(0x08B094F4u, func_08B094F4, Void, (Game &)) {

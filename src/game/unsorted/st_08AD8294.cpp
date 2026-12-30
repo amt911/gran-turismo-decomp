@@ -157,7 +157,7 @@ GT_FUNCTION(0x08ADB138u, flag_entry_without_overlap, Word, (Game &game, u32 id))
     const s32 begin = record->f1C;
     call_enter_hook(game);
     const s32 end = signed_of(static_cast<u32>(begin) + size);
-    Ptr<Object_08ADB138_next> node = g_08D40604;
+    Ptr<Object_08ADB138_next> node = g_entry_node_head;
     if (signed_of(node->f8) < 0) node = 0u;
     bool overlapped = false;
     while (node != 0u) {

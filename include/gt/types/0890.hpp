@@ -295,7 +295,7 @@ GT_STRUCT(Object_08902C00, 0x8) {
 GT_STRUCT(Object_08902C00_3, 0x28) {
     GT_STRUCT_BEGIN(Object_08902C00_3, 0x28)
     GT_MEMBER(Object_08905594_2, first_point, 0x0);
-    GT_MEMBER(Object_08905594_2, second_point, 0xc);
+    GT_MEMBER(Object_08905594_2, fC, 0xc);
     GT_MEMBER(Vector3, third_point, 0x18);
     GT_MEMBER(float, angle, 0x24);
 };

@@ -81,14 +81,14 @@ void insert_sorted(Game &game, u32 head, u32 node) {
 } // namespace
 
 GT_FUNCTION(0x08B54810u, allocate_node_2, Word, (Game &game, Ptr<Object_08B54810> pool)) {
-    Ptr<Object_08B54858_1> node = pool->free_list.f8;
+    Ptr<Object_08B54858_1> node = pool->f10.f8;
     if (node != 0u) {
-        pool->free_list.f8 = node->prev.f0;
+        pool->f10.f8 = node->prev.f0;
         return node;
     }
-    const u32 index = pool->free_list.f0;
+    const u32 index = pool->f10.f0;
     if (static_cast<s32>(index) < 0x200) {
-        pool->free_list.f0 = index + 1u;
+        pool->f10.f0 = index + 1u;
         node = index * 28u + pool + 0x1Cu;
     }
     return node;
@@ -104,13 +104,13 @@ GT_FUNCTION(0x08B54858u, free_node, Void, (Game &game, Ptr<Object_08B54810> head
     node->user = 0u;
     node->next.f0 = 0u;
     node->f18 = 0u;
-    const Ptr<Object_08B54858_1> previous = head->free_list.f8;
+    const Ptr<Object_08B54858_1> previous = head->f10.f8;
     node->prev.f0 = previous;
-    head->free_list.f8 = node;
+    head->f10.f8 = node;
 }
 
 GT_FUNCTION(0x08B54884u, find_best_fit_node, Word, (Game &game, Ptr<Object_08B54810> pool, u32 key)) {
-    Ptr<Object_08B54858_1> node = pool->free_list.f4;
+    Ptr<Object_08B54858_1> node = pool->f10.f4;
     Ptr<Object_08B54858_1> remembered = 0u;
     while (node != 0u && key != node->size) {
         if (key < node->size) {
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08B54984u, allocate_block_2, Word, (Game &game, Ptr<Object_08B5481
 GT_FUNCTION(0x08B54A64u, release_stale_blocks, Void, (Game &game, Ptr<Object_08B54810> pool, u32 limit)) {
     GT_FRAME(0x820u);
     u32 released = 0u;
-    for (s32 index = 0; index < signed_of(pool->free_list.f0); ++index) {
+    for (s32 index = 0; index < signed_of(pool->f10.f0); ++index) {
         const Ptr<Object_08B54A64_entry> entry = pool + 0x10u + static_cast<u32>(index) * 0x1Cu;
         const Ptr<Object_08B54858_1> block = address_of(entry->fC);
         const Ptr<Object_08B53258> user = block->user;
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08B54A64u, release_stale_blocks, Void, (Game &game, Ptr<Object_08B
 
     // block+4 is its address, +8 its size, +0x18 the in-use flag.
     s32 kept = 0;
-    for (s32 index = 0; index < signed_of(pool->free_list.f0); ++index) {
+    for (s32 index = 0; index < signed_of(pool->f10.f0); ++index) {
         Ptr<Object_08B54858_1> block = pool + 0x1Cu + static_cast<u32>(index) * 0x1Cu;
         if (block->f18 == 0u) continue;
         if (kept != 0) {
@@ -330,16 +330,16 @@ GT_FUNCTION(0x08B54E98u, initialize_block_pool, Word, (Game &game, Ptr<Object_08
             record += 0x1Cu;
         }
     }
-    object->free_list.f8 = 0u;
+    object->f10.f8 = 0u;
     object->age = 0u;
-    object->free_list.f0 = 0u;
+    object->f10.f0 = 0u;
     const Ptr<Object_08B54858_1> node = allocate_node_2(game, object);
-    object->free_list.f4 = node;
+    object->f10.f4 = node;
     node->f18 = object + 0x14u;
     const u32 first = object->pool_start;
-    put(game, object->free_list.f4 + 4u, first);
+    put(game, object->f10.f4 + 4u, first);
     const u32 second = object->pool_size;
-    const Ptr<Object_08B54858_1> linked = object->free_list.f4;
+    const Ptr<Object_08B54858_1> linked = object->f10.f4;
     linked->size = second;
     return linked;
 }

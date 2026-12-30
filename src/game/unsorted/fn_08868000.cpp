@@ -757,10 +757,10 @@ GT_FUNCTION(0x0886B368u, func_0886B368, Void, (Game &game)) {
 // The 68-byte record at an index, or the static default one (built on first use).
 GT_FUNCTION(0x0886B374u, get_record_or_default, Word, (Game &game, Ptr<Object_0886B374> self, u32 index)) {
     GT_FRAME(0x10u);
-    if (g_08CE2E90->f0 == 0u) {
-        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08CE2E90))) != 0u) {
+    if (g_record_or_default_is_ready->f0 == 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_record_or_default_is_ready))) != 0u) {
             func_0887C020(game, &g_08CE2E98);
-            cxa_guard_release(game, &g_08CE2E90);
+            cxa_guard_release(game, &g_record_or_default_is_ready);
             libc_atexit(game, 0x0886B368u);
         }
     }

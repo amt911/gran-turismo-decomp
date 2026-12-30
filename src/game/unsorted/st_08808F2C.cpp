@@ -284,7 +284,7 @@ GT_FUNCTION(0x0880B678u, mSceneFace_enlist_class, Word, (Game &game, u32 mode, u
         GT_FRAME(0x10u);
         if (mode == 1u) {
             if (flag != 0xFFFFu) return 0xFFFFu;
-            Class_08CBCD30_construct(game, &g_08CE2998, text_08C98420, 0u);
+            Class_08CBCD30_construct(game, &g_scene_face_class_record, text_08C98420, 0u);
             tail = 0x08A92114u;
         } else if (mode == 0u) {
             if (flag != 0xFFFFu) return 0xFFFFu;
@@ -293,8 +293,8 @@ GT_FUNCTION(0x0880B678u, mSceneFace_enlist_class, Word, (Game &game, u32 mode, u
             return 1u;
         }
     }
-    if (tail == 0x08A92114u) return call_address(game, tail, {data_08CE2980, text_08C98430, 0xF0u, 0x0880B648u, 0x0880C578u, 0x0880B66Cu}).v0;
-    else return call_address(game, tail, {&g_08CE2998, 0xFFFFu}).v0;
+    if (tail == 0x08A92114u) return call_address(game, tail, {data_scene_face_enlist_record, text_08C98430, 0xF0u, 0x0880B648u, 0x0880C578u, 0x0880B66Cu}).v0;
+    else return call_address(game, tail, {&g_scene_face_class_record, 0xFFFFu}).v0;
 }
 
 } // namespace gt::game

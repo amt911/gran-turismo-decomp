@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AD84B4u, allocate_aligned_block_2, Word, (Game &game, u32 size, 
         return 0u;
     }
     if (clear != 0u) (void)gt_libc_memset(game, block, 0u, size);
-    g_08D405E0 = g_08D405E0 + size;
+    g_aligned_block_cursor = g_aligned_block_cursor + size;
     return block;
 }
 
@@ -476,8 +476,8 @@ GT_FUNCTION(0x08AD986Cu, compute_fixed_point_sine, Word, (Game &game, u32 value)
     const s32 sign = angle < 0 ? -1 : 1;
     const s32 fine = (magnitude & 127) * sign;
     const s32 coarse = (magnitude >> 7) * sign;
-    const auto f = static_cast<s32>(static_cast<s16>(u16_at(game, data_08CDFF9C + static_cast<u32>(fine << 1) + 256u)));
-    const auto c = static_cast<s32>(word(game, data_08CDFE18 + static_cast<u32>(coarse << 2) + 192u));
+    const auto f = static_cast<s32>(static_cast<s16>(u16_at(game, data_sine_fine_table + static_cast<u32>(fine << 1) + 256u)));
+    const auto c = static_cast<s32>(word(game, data_sine_coarse_table + static_cast<u32>(coarse << 2) + 192u));
     return static_cast<u32>(static_cast<s32>(static_cast<u32>(f * c)) >> 12);
 }
 
@@ -695,7 +695,7 @@ GT_FUNCTION(0x08ADB114u, collect_list_values, Word, (Game &game, Ptr<u32> buffer
 GT_FUNCTION(0x08ADB278u, get_live_record, Word, (Game &game, u32 value, u32 complain)) {
     const auto i = static_cast<s32>(value);
     if (i >= 0 && i <= static_cast<s32>(g_entry_count) - 1) {
-        const Ptr<Object_08ADB278_result> record = g_08D4062C + static_cast<u32>(i) * 424u;
+        const Ptr<Object_08ADB278_result> record = g_live_record_array + static_cast<u32>(i) * 424u;
         if ((record->fC & 1u) != 0u) {
             return record;
         }
@@ -820,8 +820,8 @@ GT_FUNCTION(0x08ADBE98u, get_slot_descriptor, Word, (Game &game, u32 i, u32 slot
     if (record != 0u) {
         if (base != 0u) base->f0 = record + 140u;
         if (slot + 1000u < 65u) {
-            g_08CDFB5C = slot + 1000u;
-            result = &g_08CDFB4C;
+            g_slot_descriptor_id = slot + 1000u;
+            result = &g_slot_descriptor;
         } else if (const Ptr<Object_08ADBE98_table> table = Ptr<Object_08ADBE98_record>(record)->f24;
                    table != 0u && static_cast<s32>(slot) >= 0 &&
                    !(static_cast<s32>(Ptr<Object_08ADBE98_record>(record)->f30 - 1u) < static_cast<s32>(slot))) {

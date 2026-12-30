@@ -726,7 +726,7 @@ GT_FUNCTION(0x089DF9F8u, mImageFace_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089DFA1Cu, mImageFace_forget_class, Word, (Game &game)) {
     g_m_image_face_class = 0u;
-    return ((data_08CFD474) & 0xFFFF0000u);
+    return ((data_image_face_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089DFA28u, func_089DFA28, Word, (Game &, u32 self)) {

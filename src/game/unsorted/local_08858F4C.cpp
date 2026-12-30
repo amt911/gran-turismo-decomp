@@ -211,7 +211,7 @@ GT_FUNCTION(0x0885B850u, func_0885B850, Void, (Game &game, Ptr<Object_08858E20> 
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x08A2A5F8u, register_method_table, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08CABCD8, data_08CDEC04, &g_object_attribute_key, text_08CABCEC);
+    register_table_b(game, self, text_08CABCD8, data_object_attribute_method_table, &g_object_attribute_key, text_08CABCEC);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08A2A950u, register_method_table_2, Void, (Game &game, Ptr<Object_
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x08A45404u, func_08A45404, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08CADEF0, data_08CDED48, data_08CDED60, text_08CADF00);
+    register_table_b(game, self, text_08CADEF0, data_registered_table_b, data_08CDED60, text_08CADF00);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.

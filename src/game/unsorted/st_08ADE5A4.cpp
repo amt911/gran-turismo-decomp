@@ -90,7 +90,7 @@ GT_FUNCTION(0x08ADE5A4u, update_active_entries_2, Void, (Game &game, float dt)) 
         if (duration <= elapsed) {
             entry->elapsed = 0.0f;
             entry->duration = 0.0f;
-            ratio = g_08CB6074;
+            ratio = g_active_entry_ratio;
         }
         const u32 start = entry->start_level;
         const s32 span = entry->target_level - static_cast<s16>(start);

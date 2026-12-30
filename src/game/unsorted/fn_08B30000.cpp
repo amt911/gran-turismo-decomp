@@ -467,7 +467,7 @@ GT_FUNCTION(0x08B327ACu, Class_08CDA730_switch_network_mode, Word, (Game &game, 
     u32 result = 1u;
     bool proceed = false;
     if (kind == 0u) {
-        set_clock_frequency(game, g_08CE0C80);
+        set_clock_frequency(game, g_network_clock_frequency);
     } else if (kind == 1u) {
         if (start_service_2(game) != 0u) {
             proceed = true;
@@ -485,8 +485,8 @@ GT_FUNCTION(0x08B327ACu, Class_08CDA730_switch_network_mode, Word, (Game &game, 
     }
     if (proceed) {
         const s32 value = static_cast<s32>(func_08B2DC70(game));
-        const s32 current = static_cast<s32>(g_08CE0C80);
-        g_08CE0C80 = static_cast<u32>(value < current ? current : value);
+        const s32 current = static_cast<s32>(g_network_clock_frequency);
+        g_network_clock_frequency = static_cast<u32>(value < current ? current : value);
         set_clock_frequency(game, 0xDEu);
         g_network_mode = kind;
         result = 1u;
@@ -678,13 +678,13 @@ GT_FUNCTION(0x08B33218u, start_controller_sampling_thread, Void, (Game &game)) {
 // again) and clear it. v0 = 0x00090000 on the empty path, the last call's result otherwise.
 GT_FUNCTION(0x08B33294u, stop_and_delete_thread, Void, (Game &game)) {
       // the `lui v0` (relocated HI of 0x08D691D8, carry-adjusted for LO 0x91D8): the early exit answers with it
-    const Ptr<u32> object = g_08D691E0;
+    const Ptr<u32> object = g_thread_object;
     GT_FRAME(0x10u);
     if (object == 0u) return;
-    g_08D691E4 = 1u;
+    g_thread_stopped_flag = 1u;
     func_08B2E224(game, object);
-    destroy_and_delete_thread(game, g_08D691E0);
-    g_08D691E0 = 0u;
+    destroy_and_delete_thread(game, g_thread_object);
+    g_thread_object = 0u;
 }
 
 // Controller polling loop: reads the pad, tracks the headphone-like bit and the analog stick until the stop flag is set.
@@ -843,9 +843,9 @@ GT_FUNCTION(0x08B33790u, activate_umd_drive, Void, (Game &game, Ptr<u8> argument
     }
     for (;;) {
         if (platform::umd_check_medium(game) == 0 && platform::umd_wait_drive_stat(game, 2u) != 0) continue;
-        if (g_08D69210 == 0u) {
+        if (g_umd_drive_is_ready == 0u) {
             if (platform::umd_activate(game, 1, text_08CB54E0) != 0) continue;
-            g_08D69210 = 1u;
+            g_umd_drive_is_ready = 1u;
         }
         if (platform::umd_wait_drive_stat(game, 0x20u) != 0) continue;
         local_0[0] = 8u;
@@ -877,7 +877,7 @@ GT_FUNCTION(0x08B33898u, find_key_position, Word, (Game &game, u32 key)) {
         return 0u;
     }
     u32 position = 0u;
-    Ptr<u32> pointer = table_08D69220;
+    Ptr<u32> pointer = table_key_positions;
     for (;;) {
         position += 1u;
         if (position == count) {

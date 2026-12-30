@@ -274,7 +274,7 @@ GT_FUNCTION(0x08AF0E20u, get_channel_long_value, DoubleWord, (Game &game, u32 se
 // (from 0x400 on, from the next entries), negated from 0x800 and read from the far end from 0xC00 on, as the original's
 // four ranges do.
 GT_FUNCTION(0x08AF0E9Cu, interpolate_sine_table, Word, (Game &game, u32 angle)) {
-    constexpr Ptr<u16> table = table_08CE019C;
+    constexpr Ptr<u16> table = table_sine_values;
     const u32 phase = angle & 0xFFFu;
     const u32 index = phase >> 3;
     const u32 fraction = phase & 7u;

@@ -315,7 +315,7 @@ GT_FUNCTION(0x088BDC24u, choose_nearest_candidate_id, Word, (Game &game, Ptr<Obj
     float best_x = 0.0f;
     float best_y = 0.0f;
     s32 pick = -1;
-    Ptr<u32> table = table_08C89DE0;
+    Ptr<u32> table = table_nearest_candidate_ids;
     do {
         const u32 id = *table;
         ++table;
@@ -333,7 +333,7 @@ GT_FUNCTION(0x088BDC24u, choose_nearest_candidate_id, Word, (Game &game, Ptr<Obj
             best_y = float_at(game, frame.at(0x2Cu));
             pick = static_cast<s32>(id);
         }
-    } while (table != data_08C89DF4);
+    } while (table != data_nearest_candidate_table_end);
     if (pick == 9) {
         pick = static_cast<s32>(call_virtual(game, self, 0x24u, {self, 2u}).v0);
     } else if (pick == 8) {

@@ -717,7 +717,7 @@ GT_FUNCTION(0x08A0B9C4u, mCancelEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A0B9E8u, mCancelEvent_forget_class, Word, (Game &game)) {
     g_m_cancel_event_class = 0u;
-    return ((data_08CFDFD8) & 0xFFFF0000u);
+    return ((data_cancel_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A0B9F4u, mCancelEvent_holder_class, Word, (Game &game)) {
@@ -743,7 +743,7 @@ GT_FUNCTION(0x08A0BADCu, mCancelEvent_enlist_class, Word, (Game &game, u32 phase
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF5FC4, text_08CA9280, 0x24u, 0x08A0B9C4u, 0x08A0C054u, 0x08A0B9E8u);
+        return ClassRecord_enlist(game, &g_cancel_event_class_record, text_08CA9280, 0x24u, 0x08A0B9C4u, 0x08A0C054u, 0x08A0B9E8u);
     }
     return 0xFFFFu;
 }

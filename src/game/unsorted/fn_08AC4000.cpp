@@ -928,7 +928,7 @@ GT_FUNCTION(0x08AC6C60u, manage_global_entry_table, Word, (Game &game, u32 const
             entry->f10 = 0u;
             entry->f14 = 0u;
             ++entry;
-        } while (entry != data_08CFFE38);
+        } while (entry != data_global_entry_table_end);
         Class_08CD6090_construct(game, &g_stream_pool_config, text_08CB4760, 2u);
         Class_08CD60A8_construct(game, pointer_cast<Object_08C3C1B4>(&g_stream_pool));
         frame.close();

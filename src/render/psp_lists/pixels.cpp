@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B581BCu, PspLists_set_clear_depth, Void, (Game &game, float dept
     if (depth < bound) {
         depth = bound;
     } else {
-        bound = g_08CB61D0;
+        bound = g_clear_depth_bound;
         if (bound < depth) depth = bound;
     }
     render_state->clear_depth = depth;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08B58218u, PspLists_clear, Word, (Game &game, u32 what)) {
     u32 depth_value = 0u;
     if ((what & 4u) != 0u) {
         float product = hot::psp_mul(render_state->clear_depth, render_state->depth_units);
-        const float limit = g_08CB61D4;
+        const float limit = g_clear_limit;
         clear_flags |= 0x400u;
         u32 converted;
         if (limit <= product) {
@@ -339,7 +339,7 @@ GT_FUNCTION(0x08B5853Cu, apply_blend_preset, Void, (Game &game, u32 which, u32 v
 
 // PspLists_set_blend_preset(x): apply_blend_preset(a0, clamp(trunc(x * K), 0, 255)), K the float at 0x08CB61D8 (tail call).
 GT_FUNCTION(0x08B58718u, PspLists_set_blend_preset, Void, (Game &game, u32 which, float amount)) {
-    const float scaled = hot::psp_mul(amount, g_08CB61D8);
+    const float scaled = hot::psp_mul(amount, g_blend_preset_scale);
     const auto truncated = static_cast<s32>(truncated_word(scaled));
     const s32 clamped = truncated > 0 ? (truncated < 255 ? truncated : 255) : 0;
     apply_blend_preset(game, which, static_cast<u32>(clamped) & 255u);
@@ -356,7 +356,7 @@ GT_FUNCTION(0x08B58744u, PspLists_set_alpha_test, Void, (Game &game, u32 compari
 
 // PspLists_set_alpha_test_scaled(x): PspLists_set_alpha_test(a0, clamp(trunc(x * K), 0, 255), 255), K the float at 0x08CB61DC (tail call).
 GT_FUNCTION(0x08B5877Cu, PspLists_set_alpha_test_scaled, Void, (Game &game, u32 comparison, float value)) {
-    const float scaled = hot::psp_mul(value, g_08CB61DC);
+    const float scaled = hot::psp_mul(value, g_alpha_test_scale);
     const auto truncated = static_cast<s32>(truncated_word(scaled));
     const s32 clamped = truncated > 0 ? (truncated < 255 ? truncated : 255) : 0;
     PspLists_set_alpha_test(game, comparison, static_cast<u32>(clamped), 255u);
@@ -475,10 +475,10 @@ GT_FUNCTION(0x08B589A0u, update_viewport_transform, Void, (Game &game, Ptr<rende
     const u32 y = u32(self->screen_offset_y) + (sext(self->view_y, 16) << 4);
     const float fx = static_cast<float>(static_cast<s32>(x));
     const float fy = static_cast<float>(static_cast<s32>(y));
-    const float position_scale = g_08CB61E0;
-    const float half_scale = g_08CB61E4;
-    const float height_scale = g_08CB61E8;
-    const float flat_scale_factor = g_08CB61EC;
+    const float position_scale = g_viewport_position_scale;
+    const float half_scale = g_viewport_half_scale;
+    const float height_scale = g_viewport_height_scale;
+    const float flat_scale_factor = g_viewport_flat_scale_factor;
     const u32 flags = self->pending | render::Pending::Scissor | render::Pending::ScreenScale;
     const float f110 = hot::psp_mul(f134, half_scale);
     self->pending = flags;
@@ -543,7 +543,7 @@ GT_FUNCTION(0x08B58B5Cu, update_depth_range, Void, (Game &game, Ptr<render::Stat
     const float scale = self->depth_units;
     const float lower = self->depth_near;
     const float upper = self->depth_far;
-    const float k = g_08CB61F0;
+    const float k = g_depth_range_scale;
     const float a = hot::psp_mul(scale, lower);
     const float b = hot::psp_mul(scale, upper);
     const float c = hot::psp_mul(scale, self->depth_offset);
@@ -552,8 +552,8 @@ GT_FUNCTION(0x08B58B5Cu, update_depth_range, Void, (Game &game, Ptr<render::Stat
     self->screen_scale_z = hot::psp_mul(difference, k);
     self->screen_centre_z = c + hot::psp_mul(a + b, k);
     self->flat_offset.z = a + c;
-    const float limit = g_08CB61F4;
-    const float wrap = g_08CB61F8;
+    const float limit = g_depth_range_limit;
+    const float wrap = g_depth_range_wrap;
     const auto fixed_point = [&](float value) {
         float scaled = hot::psp_mul(value, scale);
         if (wrap <= scaled) return trunc_to_word(scaled - wrap) | 0x80000000u;
@@ -581,7 +581,7 @@ GT_FUNCTION(0x08B58B5Cu, update_depth_range, Void, (Game &game, Ptr<render::Stat
 // depth_width, +0xD2 depth_height, +0xD4 (depth_width + 63) & ~63), appends two commands (0x9E000000 | depth, 0x9F000000 | depth's top byte << 16 | the low 11 bits of the rounded depth_width) and
 // tail calls update_depth_range(state, the new write pointer, depth_width, depth_height, the second command, the rounded depth_width, the first command, the old write pointer).
 GT_FUNCTION(0x08B58C9Cu, set_depth_buffer, Void, (Game &game, u32 depth, u32 depth_format, u32 depth_width, u32 depth_height)) {
-    const float value = g_08CB61FC;
+    const float value = g_depth_buffer_value;
     const u32 rounded = (depth_width + 0x3Fu) & ~0x3Fu;
     const u32 second = render::command(Command::DepthWidth, ((depth >> 24) << 16) | (rounded & 0x7FFu));
     const u32 first = render::command(Command::Depth, depth);

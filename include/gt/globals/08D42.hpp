@@ -15,6 +15,6 @@ GT_GLOBAL(u32, g_channel_list_head, 0x08D42018u);
 GT_GLOBAL(u32, g_channel_free_list, 0x08D42028u);
 GT_GLOBAL(u32, g_interrupt_suspend_count, 0x08D42038u);
 GT_GLOBAL(u32, g_interrupt_handle, 0x08D4203Cu);
-GT_TABLE(u8, data_08D42040, 0x08D42040u);
+GT_TABLE(u8, data_voice_mix_table, 0x08D42040u);
 
 }  // namespace gt::game

@@ -51,11 +51,11 @@ u32 static_guard(Game &game, u32 flag, u32 slot, u32 ctor) {
 
 // func_08BAD4C8 with other constants:
 GT_FUNCTION(0x08B88464u, func_08B88464, Word, (Game &game)) {
-    return static_guard(game, &g_08D74FE0, &g_08D74FE8, methods_08CBBCD0);
+    return static_guard(game, &g_static_guard_flag_a, &g_static_guard_storage_a, methods_08CBBCD0);
 }
 
 GT_FUNCTION(0x08B8A2C0u, func_08B8A2C0, Word, (Game &game)) {
-    return static_guard(game, &g_08D75128, &g_08D75130, methods_08CBE560);
+    return static_guard(game, &g_static_guard_flag_b, &g_static_guard_storage_b, methods_08CBE560);
 }
 
 GT_FUNCTION(0x08B8C324u, func_08B8C324, Word, (Game &game)) {

@@ -51,7 +51,7 @@ GT_FUNCTION(0x08904970u, intersect_segment_2, Word, (Game &game, Ptr<Object_0890
     u32 result = 0u;
     if (copy_and_clip_segment(game, inner, &near_point, &far_point, third, fourth) != 0u) {
         const u32 top_level = self->level_count - 1u;
-        result = intersect_segment_with_tree_3(game, self, query, inner, &near_point.f0, &far_point.point, 0u, top_level, 0u);
+        result = intersect_segment_with_tree_3(game, self, query, inner, &near_point.f0, &far_point.f0, 0u, top_level, 0u);
     }
     return result;
 }

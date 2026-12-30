@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B38D70u, Class_08CDA928_destroy, Word, (Game &game, Ptr<Object_0
     Class_08CDA908_destroy(game, address_of(self->f1C));
     Class_08CDA908_destroy(game, address_of(self->f14));
     const Ptr<Object_08C4F1B4> counted = self->buffer;
-    self->method = methods_08CDA8F8;
+    self->fC = methods_08CDA8F8;
     if (counted != 0u) {
         const u32 references = counted->reference_count - 1u;
         counted->reference_count = references;

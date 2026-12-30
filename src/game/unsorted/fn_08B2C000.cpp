@@ -530,14 +530,14 @@ GT_FUNCTION(0x08B2D584u, shut_down_usb_transfer, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
         while (g_usb_transfer_busy != 0u) platform::delay_thread(game, 0x64u);
-        platform::devctl(game, text_08CB542C, 0x03415002u, &g_08D68D48, 4, 0u, 0);
+        platform::devctl(game, text_08CB542C, 0x03415002u, &g_usb_transfer_thread, 4, 0u, 0);
         stop_usb_drivers(game);
-        if (g_08D68D44 != 0u) {
-            unload_module_2(game, g_08D68D44);
-            operator_delete(game, g_08D68D44);
+        if (g_usb_transfer_module != 0u) {
+            unload_module_2(game, g_usb_transfer_module);
+            operator_delete(game, g_usb_transfer_module);
         }
     }
-    platform::terminate_delete_thread(game, g_08D68D48);
+    platform::terminate_delete_thread(game, g_usb_transfer_thread);
 }
 
 GT_FUNCTION(0x08B2DBD8u, func_08B2DBD8, Void, (Game &game, u32 tick_type)) {
@@ -736,7 +736,7 @@ GT_FUNCTION(0x08B2E250u, start_global_thread, Void, (Game &game)) {
     put(game, local, 0x08B2E230u);
     put(game, local + 4u, 0u);
     const u32 handle = create_thread_record_with_empty_callback(game, local, 0u, 1u);
-    g_08D68D84 = handle;
+    g_global_thread_handle = handle;
 }
 
 // destroy_and_delete_thread(slot = self): free_thread_slot(slot, 0), then the tail jump to the import stub platform::delete_thread (sceKernelDeleteThread) with self = *slot (the thread id; the load sits in the delay slot of the jal). v0 / v1 are the import's.

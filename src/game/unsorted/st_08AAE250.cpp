@@ -158,8 +158,8 @@ GT_FUNCTION(0x08ABA6A4u, init_or_destroy_static_pair_mutex, Word, (Game &game, u
 // address at 0x08CFFB24.
 GT_FUNCTION(0x08ABDCBCu, set_product_number, Void, (Game &game, Ptr<u8> self)) {
     GT_FRAME(0x10u);
-    libc_strncpy(game, table_08CFFB2C, self, 0x10u);
-    g_product_number_table = table_08CFFB2C;
+    libc_strncpy(game, table_product_number_buffer, self, 0x10u);
+    g_product_number_table = table_product_number_buffer;
 }
 
 } // namespace gt::game

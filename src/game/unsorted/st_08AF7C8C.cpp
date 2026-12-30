@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B06C10u, build_two_body_axis_constraints, Word,
         block->length = sample;
         const float result = sum_products_minus_offset(game, block, left, right, scale, cap, weight);
         const u32 packed = block->index;
-        block->scale = result;
+        block->f64 = result;
         const u32 low_field = with_bit_field(packed, 0xFFFu, 0u, 12u);
         const u32 middle_field = with_bit_field(low_field, word(game, frame.at(0xA8u)), 12u, 10u);
         block->index = with_bit_field(middle_field, word(game, frame.at(0xACu)), 22u, 10u);

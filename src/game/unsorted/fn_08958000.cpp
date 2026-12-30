@@ -46,7 +46,7 @@ GT_FUNCTION(0x0895834Cu, func_0895834C, Word, (Game &game, u32 self)) {
 // +0x10 = byte4 * 0.2777778f, +0x14 = byte5 * 0.2777778f. v0 = byte0 of the last record.
 // Branches the routes do not take: none (a counted loop of six rounds).
 GT_FUNCTION(0x08958354u, unpack_six_byte_records, Void, (Game &game)) {
-    Ptr<Object_08958354_source> source = &g_08CDE1B4;
+    Ptr<Object_08958354_source> source = &g_six_byte_records_source;
     Ptr<Object_08958354_target> target = &g_suspension_record_table;
     const float milli = float_of(0x3A83126Fu), hundred = float_of(0x42C80000u), ninth = float_of(0x3E8E38E4u);
     for (int record = 0; record < 6; ++record) {
@@ -300,8 +300,8 @@ GT_FUNCTION(0x089593DCu, reset_entry_records, Void, (Game &game, Ptr<World> self
 GT_FUNCTION(0x089594D8u, load_byte_tables_as_floats, Void, (Game &game)) {
     const auto as_float = [](u32 integer) { return static_cast<float>(static_cast<s32>(integer)); };
     for (u32 i = 0u; i < 6u; ++i) {
-        const u32 first = table_08CDE218[i];
-        const u32 second = u8_at(game, table_08CDE218 + i + 8u);
+        const u32 first = table_byte_tables_as_floats[i];
+        const u32 second = u8_at(game, table_byte_tables_as_floats + i + 8u);
         put_float(game, data_spring_gain_rate + 4u * i, as_float(second));
         put_float(game, data_spring_gain_position + 4u * i, as_float(first * 10u));
     }
@@ -328,7 +328,7 @@ GT_FUNCTION(0x089594D8u, load_byte_tables_as_floats, Void, (Game &game)) {
     const float byte_1C = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f1C))));
     const float byte_1D = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f1D))));
     const float byte_1E = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f1E))));
-    g_08CDE22C = percent_0B;
+    g_byte_table_percent_0b = percent_0B;
     g_pitch_input_ease = byte_1C;
     g_roll_input_ease = byte_1D;
     g_velocity_projection_rate = byte_1E;

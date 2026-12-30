@@ -37,7 +37,7 @@ GT_FUNCTION(0x08824638u, mRaceOperator_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0882465Cu, mRaceOperator_forget_class, Word, (Game &game)) {
     g_mraceoperator_class = 0u;
-    return ((data_08CEAB34) & 0xFFFF0000u);
+    return ((data_race_operator_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08824668u, mRaceOperator_holder_class, Word, (Game &game)) {
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08824718u, mRaceOperator_enlist_class, Word, (Game &game, u32 phas
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2B20, text_08C99B08, 0x18u, 0x08824638u, 0x088257FCu, 0x0882465Cu);
+        return ClassRecord_enlist(game, &g_race_operator_class_record, text_08C99B08, 0x18u, 0x08824638u, 0x088257FCu, 0x0882465Cu);
     }
     return 0xFFFFu;
 }

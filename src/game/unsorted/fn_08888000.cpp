@@ -576,7 +576,7 @@ GT_FUNCTION(0x0888A048u, func_0888A048, Word, (Game &game, Ptr<Object_0888A048> 
 // 20-byte result from it, whose five words are copied, and for_each_node_2 gets the two slots and that copy.
 // The return value is the last call's.
 GT_FUNCTION(0x0888A058u, build_request_for_each_node, Word, (Game &game, Ptr<Object_08889BB4> self, u32 first, u32 area, u32 last)) {
-    constexpr u32 kPair = &g_08C89A6C;
+    constexpr u32 kPair = &g_node_request_pair;
     GT_FRAME(0x90u);
     GT_LOCAL(Object_08BAA488_4, local_0, 0u);
     GT_LOCAL(Object_08BAA850_3, local_18, 0x18u);
@@ -619,7 +619,7 @@ GT_FUNCTION(0x0888A0F4u, dispatch_object_to_handler, Word, (Game &game, Ptr<Obje
         GT_FRAME(0xA0u);
         GT_LOCAL(Object_08BAA464_4, local_0, 0u);
         if (call_pointer(game, object->method_table->f78, {object, a}).v0 != 0u) {
-            const Ptr<Object_0888A0F4_origin> origin = &g_08C89A74;
+            const Ptr<Object_0888A0F4_origin> origin = &g_dispatch_origin;
             const Ptr<Object_0888A0F4_position> position = pointer_cast<Object_0888A0F4_position>(self->f0);
             put(game, frame.at(20u), 0u);
             put(game, frame.at(16u), position->f0);

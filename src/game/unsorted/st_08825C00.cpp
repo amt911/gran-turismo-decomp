@@ -78,7 +78,7 @@ GT_FUNCTION(0x0883A45Cu, MSpecDB_loadMenuInfo, Word, (Game &game)) {
 // (out, count, value): with count > 0 loads the spec of the car `value` names and puts into `out` a text: the default one, or the
 // entry of a five-name table chosen by 0x08932890.
 GT_FUNCTION(0x0883C5BCu, MSpecDB_getCarDriveTrain, Void, (Game &game, u32 out, s32 count, u32 value)) {
-    constexpr Ptr<Object_0883C5BC_table> table = &g_08C8832C;
+    constexpr Ptr<Object_0883C5BC_table> table = &g_car_drive_train_table;
     constexpr u32 empty_text = &g_empty_string_sentinel;
     const u32 name0 = table->f0;
     const u32 name1 = table->f4;

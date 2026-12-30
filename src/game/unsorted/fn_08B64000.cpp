@@ -523,7 +523,7 @@ GT_FUNCTION(0x08B661E8u, ceil_float_2, Float, (Game &game, float x)) {
     } else if (exponent >= 0) {
         const u32 fraction_mask = 0x7FFFFFu >> exponent;
         if ((raw & fraction_mask) != 0u) {
-            const float probe = x + g_08CB62AC;
+            const float probe = x + g_ceil_probe_offset;
             if (0.0f < probe) {
                 u32 result = raw;
                 if (static_cast<s32>(result) > 0) result += 0x800000u >> exponent;
@@ -532,7 +532,7 @@ GT_FUNCTION(0x08B661E8u, ceil_float_2, Float, (Game &game, float x)) {
             }
         }
     } else {
-        const float probe = x + g_08CB62AC;
+        const float probe = x + g_ceil_probe_offset;
         if (0.0f < probe) {
             if (static_cast<s32>(raw) < 0) x = float_of(0x80000000u);
             else if (magnitude != 0u) x = float_of(0x3F800000u);
@@ -747,8 +747,8 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
     const auto record_three = [&]() {
         build_record(3u);
         if (mode == 0u) {
-            const u32 factor_low = g_08CB65F0;
-            const u32 factor_high = g_08CB65F4;
+            const u32 factor_low = g_power_factor_low;
+            const u32 factor_high = g_power_factor_high;
             local_18 = g_08CB65E8;
             local_1C = g_08CB65EC;
             const u64 inner = multiply_doubles(game, second_low, second_high, factor_low, factor_high);
@@ -771,7 +771,7 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
         local_34 = g_math_constant_high;
         local_18 = local_30;
         local_1C = local_34;
-        const u64 inner = multiply_doubles(game, second_low, second_high, g_08CB65F0, g_08CB65F4);
+        const u64 inner = multiply_doubles(game, second_low, second_high, g_power_factor_low, g_power_factor_high);
         if (static_cast<s32>(compare_double_sign_or_threshold(game, first_low, first_high, 0u, 0u)) >= 0) {
             if (mode == 2u) finish_with_einval();
             else finish_with_check();
@@ -885,7 +885,7 @@ GT_FUNCTION(0x08B66D54u, compute_arccosine_checked, Float, (Game &game, float va
         return result;
     }
     const float probe = func_08B663A4(game, value);
-    if (!(g_08CB62B4 < probe)) {
+    if (!(g_arccosine_probe_limit < probe)) {
         return result;
     }
     local_0 = 1u;
@@ -926,7 +926,7 @@ GT_FUNCTION(0x08B66E88u, compute_arcsine_checked, Float, (Game &game, float x)) 
         return result;
     }
     const float answer_2 = func_08B663A4(game, x);
-    if (!(g_08CB62B8 < answer_2)) {
+    if (!(g_arcsine_probe_limit < answer_2)) {
         return result;
     }
     const u32 record = frame.at(0u);
@@ -1085,7 +1085,7 @@ GT_FUNCTION(0x08B67720u, raise_to_power_checked, Float, (Game &game, float x, fl
             huge_high = g_math_constant_high;
             retval(huge_low, huge_high);
         }
-        const float half = psp_mul(y, g_08CB62C4);
+        const float half = psp_mul(y, g_power_half_scale);
         if (x < 0.0f) {
             const u64 half_bits = float_to_double(game, half);
             const u32 low = static_cast<u32>(half_bits);
@@ -1208,7 +1208,7 @@ GT_FUNCTION(0x08B67E04u, compute_double_arcsine, DoubleWord, (Game &game, u32 lo
         const u32 second = address->f4;
         return pair(first, second);
     };
-    const auto constant = [&](u32 offset) { return load(data_08CB6640 + offset); };
+    const auto constant = [&](u32 offset) { return load(data_double_arcsine_table + offset); };
 
     const u64 x = pair(low, high);
     const s32 magnitude = static_cast<s32>(high & 0x7FFFFFFFu);

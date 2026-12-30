@@ -301,8 +301,8 @@ GT_FUNCTION(0x08B47530u, Class_08CDAAB8_service_connections_and_count, Word, (Ga
     poll_and_service_connections(game, self);
     const Ptr<Object_08B400F0_table> again = self->method_table;
     call_pointer(game, again->f18, {self});
-    const u32 count = g_08D69508 + 1u;
-    g_08D69508 = count;
+    const u32 count = g_connection_count + 1u;
+    g_connection_count = count;
     return count;
 }
 

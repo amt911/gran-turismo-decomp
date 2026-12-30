@@ -244,7 +244,7 @@ GT_FUNCTION(0x08AA0AA4u, create_root_module, Void, (Game &game, Ptr<u32> out)) {
     const Ptr<Object_08808D54> named = required_102(game.rt, game.ctx, *out, text_08CB28AC);
     GT_LOCAL(u32, first_text, 0x10u);
     GT_LOCAL(u32, second_text, 0xCu);
-    String_from_text(game, pointer_cast<Object_08B85EB8>(&first_text), table_08CB28B4, frame.at(3u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&first_text), table_root_module_text, frame.at(3u));
     String_from_text(game, pointer_cast<Object_08B85EB8>(&second_text), text_08CB28B8, frame.at(2u));
     add_missing_entries_by_names(game, named, pointer_cast<Object_08A7E99C_1>(&record), address_of(first_text), address_of(second_text));
     release_string_102(game.rt, game.ctx, second_text, frame.at(1u));

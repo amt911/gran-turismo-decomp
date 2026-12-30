@@ -39,10 +39,10 @@ GT_FUNCTION(0x08B6ECC4u, scale_by_power_of_two, Float, (Game &game, u32 shift, f
     if (magnitude > 0x007FFFFFu) {
         combined = static_cast<s32>(exponent) + n;
     } else {
-        x = multiply_float(x, g_08CB65BC);
+        x = multiply_float(x, g_power_of_two_scale);
         pattern = std::bit_cast<u32>(x);
         const s32 scaled_exponent = static_cast<s32>((pattern >> 23) & 0xFFu) - 25;
-        if (n < -50000) return multiply_float(x, g_08CB65C0);
+        if (n < -50000) return multiply_float(x, g_power_scale_nonoverflow_constant);
         combined = scaled_exponent + n;
     }
     bool overflow = false;
@@ -54,13 +54,13 @@ GT_FUNCTION(0x08B6ECC4u, scale_by_power_of_two, Float, (Game &game, u32 shift, f
         }
         if (combined < -22) {
             overflow = 50000 < n;
-            constant = float_at(game, overflow ? (&g_08CB65C4).address : (&g_08CB65C0).address);
+            constant = float_at(game, overflow ? (&g_power_scale_overflow_constant).address : (&g_power_scale_nonoverflow_constant).address);
         } else {
             pattern = (pattern & ~(0xFFu << 23)) | (static_cast<u32>(combined + 25) << 23);
-            return multiply_float(std::bit_cast<float>(pattern), g_08CB65C8);
+            return multiply_float(std::bit_cast<float>(pattern), g_power_scale_result_factor);
         }
     } else {
-        constant = g_08CB65C4;
+        constant = g_power_scale_overflow_constant;
     }
     const float adjusted = copy_sign_float(game, constant, x);
     return multiply_float(adjusted, constant);

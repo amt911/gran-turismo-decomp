@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A15DA8u, push_intersected_rectangle, Void, (Game &game, Ptr<Obje
     const Ptr<Object_08C15F9C> end = vector->end;
     const Ptr<Object_08C15F9C> begin = vector->begin;
     if (signed_of(end - begin) >> 4 == 0) {
-        const u32 capacity = vector->capacity;
+        const u32 capacity = vector->f8;
         if (end == capacity) {
             insert_element_into_vector(game, vector, end, record);
             return;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08A15DA8u, push_intersected_rectangle, Void, (Game &game, Ptr<Obje
         z = x;
         w = y;
     }
-    const u32 capacity = vector->capacity;
+    const u32 capacity = vector->f8;
     local_0.x = x;
     local_0.y = y;
     local_0.z = z;

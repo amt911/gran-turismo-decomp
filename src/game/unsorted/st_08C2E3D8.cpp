@@ -74,7 +74,7 @@ GT_FUNCTION(0x08C2E7C4u, insertion_sort_holders, Void, (Game &game, Ptr<Object_0
             GT_LOCAL(Object_08C2E724_1, copy, 0u);
             Holder_copy_3(game, address_of(copy), &held);
             insert_holder_backward(game, current, &copy, owner);
-            gt_core_holder_destroy(game, &copy.holder);
+            gt_core_holder_destroy(game, &copy.f0);
         }
         gt_core_holder_destroy(game, &held);
     }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08C2E8F4u, insertion_sort_holder_range, Void, (Game &game, Ptr<Obj
         Holder_copy_3(game, address_of(copy), current);
         insert_holder_backward(game, current, &copy, owner);
         current += 4u;
-        gt_core_holder_destroy(game, &copy.holder);
+        gt_core_holder_destroy(game, &copy.f0);
     }
 }
 

@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B0AC14u, init_or_destroy_light_mutex_group, Word, (Game &game, u
             GT_FRAME(0x10u);
             g_global_list->method_table = methods_08CD7B10;
             destroy_class_base_with_light_mutex(game, &g_global_list);
-            LightMutex_delete_mutex(game, data_08D47394);
+            LightMutex_delete_mutex(game, data_light_mutex);
             LightMutex_delete_mutex(game, &g_record_mutex);
         }
         return LightMutex_delete_mutex(game, &g_session_mutex);

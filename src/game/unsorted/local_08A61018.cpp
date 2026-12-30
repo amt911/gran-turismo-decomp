@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A61018u, func_08A61018, Void, (Game &game, u32 result, Ptr<Objec
             const Ptr<Object_08A61584> object = current_object(game, list);
             Holder_make_empty(game, address_of(local_0));
             assign_member_holder_from_argument(game, object, &local_0);
-            gt_core_holder_destroy(game, &local_0.holder);
+            gt_core_holder_destroy(game, &local_0.f0);
         }
         node = pointer_cast<Object_08A61018_node>(sentinel->next);
     }

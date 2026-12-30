@@ -796,7 +796,7 @@ GT_FUNCTION(0x088F2D98u, update_particles, Void, (Game &game, Ptr<Object_088F2BA
     if (index < 0) return;
     const float gravity = std::bit_cast<float>(0xC11CF5C3u);
     const float gravity_step = time_step * gravity;
-    const Ptr<float> speed_table = table_08C8A364;
+    const Ptr<float> speed_table = table_speed_values;
     const float f8_rate_unit = std::bit_cast<float>(0x3C000000u);
     const float fC_rate_unit = std::bit_cast<float>(0xBB800000u);
     const float f8_weight = std::bit_cast<float>(0x3F9A827Au);
@@ -1012,7 +1012,7 @@ GT_FUNCTION(0x088F381Cu, draw_clipped_particle, Void, (Game &game, Ptr<Object_08
     const float distance = float_at(game, plane + 0xCu);
     const u32 kind = u32(item->f2) >> 6;
     self->plane = plane;
-    self->scale = data_08C8A220 + kind * 0x20u;
+    self->scale = data_particle_scales + kind * 0x20u;
     self->corners = corners;
 
     if (distance < 0.0f) {

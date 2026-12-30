@@ -51,14 +51,14 @@ GT_FUNCTION(0x08B2008Cu, func_08B2008C, Word, (Game &game, Ptr<Object_08B2008C> 
 }
 
 GT_FUNCTION(0x08B200F0u, get_instance_with_methods_08_2, Word, (Game &game)) {
-    const u32 value = static_cast<u32>(g_08D68B40);
+    const u32 value = static_cast<u32>(g_instance_08b_is_ready);
     if (value == 0u) {
         GT_FRAME(0x10u);
-        if (static_cast<u32>(cxa_guard_acquire(game, &g_08D68B40)) != 0u) {
-            if (true) put8(game, &g_08D68B4C, static_cast<u8>(1u));
-            else g_08D68B4C = 1u;
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_instance_08b_is_ready)) != 0u) {
+            if (true) put8(game, &g_instance_08b_init_flag, static_cast<u8>(1u));
+            else g_instance_08b_init_flag = 1u;
             g_methods_instance_2 = methods_08CD94A8;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D68B40));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_instance_08b_is_ready));
             (void)libc_atexit(game, 0x08B20678u);
         }
     }

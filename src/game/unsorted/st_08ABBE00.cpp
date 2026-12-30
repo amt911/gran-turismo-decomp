@@ -63,10 +63,10 @@ GT_FUNCTION(0x08ABD79Cu, get_svn_revision, Word, (Game &game)) {
     Ptr<u8> cached = 0u;
     {
         GT_FRAME(0x10u);
-        Ptr<u8> object = g_08CFFADC;
+        Ptr<u8> object = g_svn_revision;
         if (object == 0u) {
-            object = get_string_or_default(game, text_08CB43D0, data_08CB43E4);
-            g_08CFFADC = object;
+            object = get_string_or_default(game, text_08CB43D0, data_svn_revision_default);
+            g_svn_revision = object;
             cached = object;
             if (object == 0u) {
                 return 0u;

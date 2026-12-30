@@ -197,10 +197,10 @@ GT_FUNCTION(0x08C76AFCu, free_buffers_2, Void, (Game &game, Ptr<Object_08C76AFC>
         object->f78 = 0u;
         object->has_buffers = 0u;
     }
-    const Ptr<u8> second = object->buffer_base;
+    const Ptr<u8> second = object->f94;
     if (second != 0u) operator_delete_array(game, second);
-    object->buffer_end = 0u;
-    object->buffer_base = 0u;
+    object->fA0 = 0u;
+    object->f94 = 0u;
     object->f98 = 0u;
     object->f9C = 0u;
 }

@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A1C0C4u, mUsbPspCommPSP_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A1C0E8u, mUsbPspCommPSP_forget_class, Word, (Game &game)) {
     g_m_usb_psp_comm_psp_class = 0u;
-    return ((data_08CFE444) & 0xFFFF0000u);
+    return ((data_psp_comm_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A1C0F4u, func_08A1C0F4, Word, (Game &game, Ptr<Object_08A1C0F4> self)) {
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A1C184u, mUsbPspCommPSP_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6430, text_08CAA1E8, 0x1Cu, 0x08A1C0C4u, 0x08A1C6F8u, 0x08A1C0E8u);
+        return ClassRecord_enlist(game, &g_usb_psp_comm_psp_class_record, text_08CAA1E8, 0x1Cu, 0x08A1C0C4u, 0x08A1C6F8u, 0x08A1C0E8u);
     }
     return 0xFFFFu;
 }
@@ -284,7 +284,7 @@ GT_FUNCTION(0x08A1CAE4u, mSaveDataUtilPSP_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A1CB08u, mSaveDataUtilPSP_forget_class, Word, (Game &game)) {
     g_m_save_data_util_psp_class = 0u;
-    return ((data_08CFE460) & 0xFFFF0000u);
+    return ((data_save_util_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A1CB14u, func_08A1CB14, Word, (Game &game, Ptr<Object_08A1CB14> self)) {
@@ -297,7 +297,7 @@ GT_FUNCTION(0x08A1CD60u, mSaveDataUtilPSP_enlist_class, Word, (Game &game, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF644C, text_08CAA2EC, 0x1Cu, 0x08A1CAE4u, 0x08A1D904u, 0x08A1CB08u);
+        return ClassRecord_enlist(game, &g_save_data_util_psp_class_record, text_08CAA2EC, 0x1Cu, 0x08A1CAE4u, 0x08A1D904u, 0x08A1CB08u);
     }
     return 0xFFFFu;
 }

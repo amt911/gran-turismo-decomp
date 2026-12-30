@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A7FA70u, hModule_build_qualified_name_string, Word, (Game &game,
     const u32 stream = append_c_string_3(game, address_of(builder), text_08CB14A8);
     build_qualified_path(game, &text, source, value_holder, text_08CB14B4);
     const u32 appended = append_text_3(game, stream, address_of(text));
-    append_c_string_3(game, appended, table_08CB14B8);
+    append_c_string_3(game, appended, table_qualified_name_text);
     release_text_099(game.rt, game.ctx, text, frame.at(0x1u));
 
     const Ptr<u32> result = func_08AAB540(game, &builder);
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08A889E4u, hFloat_register_members, Word, (Game &game, Ptr<Object_
     register_attribute(game, object, text_08CB19D4, 0x08A8781Cu, 0x08A8781Cu);
 
     for (u32 offset = 0u; offset < 0xF0u; offset += 4u) {
-        put(game, frame.at(0x8u + offset), word(game, data_08C8F518 + offset));
+        put(game, frame.at(0x8u + offset), word(game, data_hfloat_member_entries + offset));
     }
     u32 entry = frame.at(0x8u);
     Ptr<Object_08C2A6F4_1> name = word(game, entry);

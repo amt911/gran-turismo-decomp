@@ -62,7 +62,7 @@ static void call_with_constant_pair_061(Runtime &rt, AllegrexContext &ctx, u32 t
     put(rt, copy, low);
     put(rt, copy + 4u, high);
     give(ctx, table);
-    call(rt, ctx, 0x08BF0A6Cu, {object, name, copy, &g_08CF4498, low, high});
+    call(rt, ctx, 0x08BF0A6Cu, {object, name, copy, &g_scroll_range_registry_entry, low, high});
 }
 
 // sum = from * (1 - t) + to * t for pairs of floats; `left` and `right` are the blocks holding the two scaled pairs.

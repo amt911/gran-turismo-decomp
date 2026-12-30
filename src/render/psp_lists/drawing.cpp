@@ -151,7 +151,7 @@ GT_FUNCTION(0x08B55140u, PspLists_get_light, Void, (Game &game, u32 number, u32 
     values->f0 = bits(light->given.x);
     values->f4 = bits(light->given.y);
     values->f8 = bits(light->given.z);
-    values->fC = light->near != 0u ? u32(g_08CB61A0) : 0u;
+    values->fC = light->near != 0u ? u32(g_light_near_value) : 0u;
 }
 
 GT_FUNCTION(0x08B551A8u, PspLists_get_depth_range, Void, (Game &game, Ptr<u32> nearest, Ptr<u32> farthest)) {
@@ -298,12 +298,12 @@ GT_FUNCTION(0x08B554D4u, set_flat_depth_2, Word, (Game &game, float amount)) {
     if (amount < 0.0f) {
         amount = 0.0f;
     } else {
-        const float limit = g_08CB61A4;
+        const float limit = g_flat_depth_limit;
         if (limit < amount) amount = limit;
     }
     float value = hot::psp_mul(amount, scale);
     value = value + render_state->flat_offset.z;
-    const float wrap = g_08CB61A8;
+    const float wrap = g_flat_depth_wrap;
     u32 result = 0u;
     if (wrap <= value) {
         value = value - wrap;

@@ -1206,7 +1206,7 @@ GT_STRUCT(Object_088EB088, 0x5bc) {
     GT_MEMBER(u32, second_id, 0x580);
     GT_MEMBER(u32, fourth_id, 0x584);
     GT_MEMBER(u8, done, 0x588);
-    GT_MEMBER(u32, sixth_id, 0x58c);
+    GT_MEMBER(u32, f58C, 0x58c);
     GT_MEMBER(u32, detail, 0x590);
     GT_MEMBER(u32, detail_value, 0x594);
     GT_MEMBER(u32[4], f598, 0x598);

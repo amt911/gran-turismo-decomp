@@ -96,7 +96,7 @@ GT_FUNCTION(0x08AA0DACu, build_builtin_module, Void, (Game &game, Ptr<u32> self)
     }
     {
         GT_LOCAL(Object_08B85EB8, built, 0x20u);
-        String_from_text(game, &built, table_08CB2970, frame.at(1u));
+        String_from_text(game, &built, table_builtin_module_text, frame.at(1u));
         StringObject_make(game, &text_b, pointer_cast<u32>(&built));
         release_string(game, address_of(built), frame.at(0u));
         const Ptr<Object_08808D54> owner = owner_of(game, self);
@@ -107,8 +107,8 @@ GT_FUNCTION(0x08AA0DACu, build_builtin_module, Void, (Game &game, Ptr<u32> self)
     }
 
     // the once-only table (a function-local static: guard byte, acquire, fill, release)
-    constexpr u32 kGuard = &g_08CFF708;
-    constexpr u32 kTable = &g_08CFF710;
+    constexpr u32 kGuard = &g_builtin_module_guard;
+    constexpr u32 kTable = &g_builtin_module_table;
     static const u32 kProviders[] = {
         0x08A98330u, 0x08A97338u, 0x08A95A28u, 0x08A94454u, 0x08A9219Cu, 0x08A8A7F4u, 0x08A898C8u, 0x08A87684u, 0x08A86D80u, 0x08A85448u,
         0x08A82A5Cu, 0x08A80ED0u, 0x08A7BC7Cu, 0x08A76A94u, 0x08AB3D48u, 0x08A72CB4u, 0x08A6BF34u, 0x08A6ACA8u, 0x08A69514u, 0x08A61578u,

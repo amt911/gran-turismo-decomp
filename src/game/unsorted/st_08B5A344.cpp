@@ -232,7 +232,7 @@ GT_FUNCTION(0x08B61CDCu, parse_double_c_locale, Void, (Game &game, Ptr<u8> text,
 // suspended; any other goes to free() from 0x50 bytes before.
 GT_FUNCTION(0x08B61DF4u, free_pooled_block, Void, (Game &game, u32 block)) {
     constexpr u32 pool_begin = data_exception_pool;
-    constexpr u32 pool_end = data_08D721A0;
+    constexpr u32 pool_end = data_pool_end;
     constexpr Ptr<Object_08B61DF4_used_mask> used_mask = &g_pool_used_mask;
     {
         GT_FRAME(0x10u);

@@ -147,8 +147,8 @@ GT_FUNCTION(0x08A0CDA4u, mButtonEvent_register_members, Word, (Game &game, Ptr<O
         u32 add;
     };
     const Entry entries[] = {
-        {method_08C8DF94, data_08CA9464, 0x28u, 0x08C145E4u},
-        {method_08C8DF8C, data_08CA9468, 0x20u, 0x08C145E4u},
+        {method_08C8DF94, data_button_event_member_28, 0x28u, 0x08C145E4u},
+        {method_08C8DF8C, data_button_event_member_20, 0x20u, 0x08C145E4u},
         {method_08C8DF84, text_08CA946C, 0x18u, 0x08C1433Cu},
         {method_08C8DF7C, text_08CA9474, 0x10u, 0x08C14490u},
         {method_08C8DF74, text_08CA947C, 0x8u, 0x08C1433Cu},

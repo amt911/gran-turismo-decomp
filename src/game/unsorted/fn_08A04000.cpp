@@ -131,37 +131,37 @@ GT_FUNCTION(0x08A04860u, mColorObject_register_members, Word, (Game &game, Ptr<O
     put(game, frame.at(0x7Cu), g_08C8DD14);
     local_70[0] = method_08C8DD08[0u];
     local_70[1] = g_08C8DD0C;
-    register_color_object_bound_member(game, self, data_08CA8DCC, frame.at(0x78u), address_of(local_70[0]));
+    register_color_object_bound_member(game, self, data_color_member_78, frame.at(0x78u), address_of(local_70[0]));
     local_68[0] = method_08C8DD00[0u];
     local_68[1] = g_08C8DD04;
     local_60[0] = method_08C8DCF8[0u];
     local_60[1] = g_08C8DCFC;
-    register_color_object_bound_member(game, self, data_08CA8DD0, address_of(local_68[0]), address_of(local_60[0]));
+    register_color_object_bound_member(game, self, data_color_member_68, address_of(local_68[0]), address_of(local_60[0]));
     local_58[0] = method_08C8DCF0[0u];
     local_58[1] = g_08C8DCF4;
     local_50[0] = method_08C8DCE8[0u];
     local_50[1] = g_08C8DCEC;
-    register_color_object_bound_member(game, self, data_08CA8DD4, address_of(local_58[0]), address_of(local_50[0]));
+    register_color_object_bound_member(game, self, data_color_member_58, address_of(local_58[0]), address_of(local_50[0]));
     local_48[0] = method_08C8DCE0[0u];
     local_48[1] = g_08C8DCE4;
     local_40[0] = method_08C8DCD8[0u];
     local_40[1] = g_08C8DCDC;
-    register_color_object_bound_member(game, self, data_08CA8DD8, address_of(local_48[0]), address_of(local_40[0]));
+    register_color_object_bound_member(game, self, data_color_member_48, address_of(local_48[0]), address_of(local_40[0]));
     local_38[0] = method_08C8DCD0[0u];
     local_38[1] = g_08C8DCD4;
     local_30[0] = method_08C8DCC8[0u];
     local_30[1] = g_08C8DCCC;
-    register_color_object_bound_member(game, self, data_08CA8DDC, address_of(local_38[0]), address_of(local_30[0]));
+    register_color_object_bound_member(game, self, data_color_member_38, address_of(local_38[0]), address_of(local_30[0]));
     local_28[0] = method_08C8DCC0[0u];
     local_28[1] = g_08C8DCC4;
     local_20[0] = method_08C8DCB8[0u];
     local_20[1] = g_08C8DCBC;
-    register_color_object_bound_member(game, self, data_08CA8DE0, address_of(local_28[0]), address_of(local_20[0]));
+    register_color_object_bound_member(game, self, data_color_member_28, address_of(local_28[0]), address_of(local_20[0]));
     local_18[0] = method_08C8DCB0[0u];
     local_18[1] = g_08C8DCB4;
     local_10[0] = method_08C8DCA8[0u];
     local_10[1] = g_08C8DCAC;
-    register_color_object_bound_member(game, self, data_08CA8DE4, address_of(local_18[0]), address_of(local_10[0]));
+    register_color_object_bound_member(game, self, data_color_member_18, address_of(local_18[0]), address_of(local_10[0]));
     register_attribute(game, self, text_08CA8DE8, 0x08A04704u, 0x08A04704u);
     register_attribute(game, self, text_08CA8DF4, 0x08A04570u, 0x08A04570u);
     local_8.f0 = method_08C8DCA0[0u];
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A04BE4u, mColorInterpolator_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A04C08u, mColorInterpolator_forget_class, Word, (Game &game)) {
     g_m_color_interpolator_class = 0u;
-    return ((data_08CFDDC8) & 0xFFFF0000u);
+    return ((data_color_interpolator_class_id) & 0xFFFF0000u);
 }
 
 // mColorInterpolator_release_references(this) -> mActor_release_references(this), then this->+0xB4 = 0.
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08A04CB4u, mColorInterpolator_enlist_class, Word, (Game &game, u32
     GT_LOCAL(Object_08C10998_2, local_20, 0x20u);
     if (initialise != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    ClassRecord_enlist(game, &g_08CF5DB4, text_08CA8E18, 0xB8u, 0x08A04BE4u, 0x08A0640Cu, 0x08A04C08u);
+    ClassRecord_enlist(game, &g_color_interpolator_class_record, text_08CA8E18, 0xB8u, 0x08A04BE4u, 0x08A0640Cu, 0x08A04C08u);
     func_0897D534(game, &g_08CF5DA4, text_08CA8E18, 0x08A05D1Cu, 0x08A05CD8u);
     u32 first = method_08C8DD44[0u];
     u32 second = g_08C8DD48;
@@ -687,7 +687,7 @@ GT_FUNCTION(0x08A06E20u, mColorFace_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A06E44u, mColorFace_forget_class, Word, (Game &game)) {
     g_m_color_face_class = 0u;
-    return ((data_08CFDE44) & 0xFFFF0000u);
+    return ((data_color_face_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A06E50u, mColorFace_holder_class, Word, (Game &game)) {
@@ -765,8 +765,8 @@ GT_FUNCTION(0x08A06FC0u, mColorFace_enlist_class, Word, (Game &game, u32 command
     if (value != 0xFFFFu) return 0xFFFFu;
 
     GT_FRAME(0xA0u);
-    func_08B2095C(game, &g_08CF5F5C, data_blend_func_names, 3u);
-    ClassRecord_enlist(game, &g_08CF5E30, text_08CA8F54, 0x1B0u, 0x08A06E20u, 0x08A09268u, 0x08A06E44u);
+    func_08B2095C(game, &g_blend_func_name_table, data_blend_func_names, 3u);
+    ClassRecord_enlist(game, &g_color_face_class_record, text_08CA8F54, 0x1B0u, 0x08A06E20u, 0x08A09268u, 0x08A06E44u);
     func_0897D534(game, &g_08CF5E20, text_08CA8F54, 0x08A09510u, 0x08A08F38u);
 
     struct Entry {
@@ -776,10 +776,10 @@ GT_FUNCTION(0x08A06FC0u, mColorFace_enlist_class, Word, (Game &game, u32 command
         u32 key;     // second argument of the registration call
     };
     static constexpr Entry kEntries[] = {
-        {method_08C8DE50, 0x80u, data_08CF5F4C, text_08CA8F60}, {method_08C8DE48, 0x78u, data_08CF5F3C, text_08CA8F70},
-        {method_08C8DE40, 0x70u, data_08CF5F2C, text_08CA8F7C}, {method_08C8DE38, 0x68u, data_08CF5F1C, text_08CA8F88},
-        {method_08C8DE30, 0x60u, data_08CF5F0C, text_08CA8F98}, {method_08C8DE28, 0x58u, data_08CF5EFC, text_08CA8FA0},
-        {method_08C8DE20, 0x50u, data_08CF5EEC, text_08CA8FA8}, {method_08C8DE18, 0x48u, data_08CF5EDC, text_08CA8FB0},
+        {method_08C8DE50, 0x80u, data_color_face_80_symbol, text_08CA8F60}, {method_08C8DE48, 0x78u, data_color_face_78_symbol, text_08CA8F70},
+        {method_08C8DE40, 0x70u, data_color_face_70_symbol, text_08CA8F7C}, {method_08C8DE38, 0x68u, data_color_face_68_symbol, text_08CA8F88},
+        {method_08C8DE30, 0x60u, data_color_face_60_symbol, text_08CA8F98}, {method_08C8DE28, 0x58u, data_color_face_58_symbol, text_08CA8FA0},
+        {method_08C8DE20, 0x50u, data_color_face_50_symbol, text_08CA8FA8}, {method_08C8DE18, 0x48u, data_08CF5EDC, text_08CA8FB0},
         {method_08C8DE10, 0x40u, data_08CF5ECC, text_08CA8FC0}, {method_08C8DE08, 0x38u, data_08CF5EBC, text_08CA8FD0},
         {method_08C8DE00, 0x30u, data_08CF5EAC, text_08CA8FE8}, {method_08C8DDF8, 0x28u, data_08CF5E9C, text_08CA9004},
         {method_08C8DDF0, 0x20u, data_08CF5E8C, text_08CA9014}, {method_08C8DDE8, 0x18u, data_08CF5E7C, text_08CA902C},

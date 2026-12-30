@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A3CB44u, mMonitor_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A3CB68u, mMonitor_forget_class, Word, (Game &game)) {
     g_mmonitor_class = 0u;
-    return ((data_08CFE7BC) & 0xFFFF0000u);
+    return ((data_monitor_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A3CB74u, mMonitor_holder_class, Word, (Game &game)) {
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A3CBE4u, mMonitor_enlist_class, Word, (Game &game, u32 phase, u3
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF67A8, text_08CAD6FC, 0x40u, 0x08A3CB44u, 0x08A3D388u, 0x08A3CB68u);
+        return ClassRecord_enlist(game, &g_monitor_class_record, text_08CAD6FC, 0x40u, 0x08A3CB44u, 0x08A3D388u, 0x08A3CB68u);
     }
     return 0xFFFFu;
 }
@@ -313,7 +313,7 @@ GT_FUNCTION(0x08A3D6E0u, mGpb_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A3D704u, mGpb_forget_class, Word, (Game &game)) {
     g_mgpb_class = 0u;
-    return ((data_08CFE7DC) & 0xFFFF0000u);
+    return ((data_gpb_class_id) & 0xFFFF0000u);
 }
 
 // 0x088057A0: j 0x08A4D37C; nop
@@ -337,7 +337,7 @@ GT_FUNCTION(0x08A3D788u, mGpb_enlist_class, Word, (Game &game, u32 phase, u32 pr
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF67C8, text_08CAD8A0, 0x1Cu, 0x08A3D6E0u, 0x08A3DE10u, 0x08A3D704u);
+        return ClassRecord_enlist(game, &g_gpb_class_record, text_08CAD8A0, 0x1Cu, 0x08A3D6E0u, 0x08A3DE10u, 0x08A3D704u);
     }
     return 0xFFFFu;
 }
@@ -583,7 +583,7 @@ GT_FUNCTION(0x08A3E9B0u, mGameInputAnalog_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A3E9D4u, mGameInputAnalog_forget_class, Word, (Game &game)) {
     g_mgameinputanalog_class = 0u;
-    return ((data_08CFE840) & 0xFFFF0000u);
+    return ((data_input_analog_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A3E9E0u, mGameInputAnalog_set_item, Void, (Game &)) {
@@ -623,7 +623,7 @@ GT_FUNCTION(0x08A3EA68u, mGameInputButton_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A3EA8Cu, mGameInputButton_forget_class, Word, (Game &game)) {
     g_mgameinputbutton_class = 0u;
-    return ((data_08CFE828) & 0xFFFF0000u);
+    return ((data_input_button_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A3EA98u, mGameInputButton_set_item, Void, (Game &)) {
@@ -662,7 +662,7 @@ GT_FUNCTION(0x08A3EB20u, mGameInputData_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A3EB44u, mGameInputData_forget_class, Word, (Game &game)) {
     g_mgameinputdata_class = 0u;
-    return ((data_08CFE810) & 0xFFFF0000u);
+    return ((data_input_data_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A3EBD8u, mGameInputData_holder_class, Word, (Game &game)) {
@@ -678,7 +678,7 @@ GT_FUNCTION(0x08A3EBE0u, mGamePort_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A3EC04u, mGamePort_forget_class, Word, (Game &game)) {
     g_mgameport_class = 0u;
-    return ((data_08CFE7F8) & 0xFFFF0000u);
+    return ((data_game_port_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A3ED6Cu, mGamePort_holder_class, Word, (Game &game)) {

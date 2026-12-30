@@ -338,10 +338,10 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         if (0.0f < float_at(game, frame.at(0x98u))) {
             const u32 message = word(game, mode_slot) != 0u ? text_08CA1A18.address : text_08CA1A10.address;
             fill_pointer_and_call_slot_two(game, word(game, helper_slot), self + 0x10Cu, message);
-            const u32 previous = g_08CF1BA0;
+            const u32 previous = g_helper_owner_toggle;
             const float amount = psp_mul(float_at(game, frame.at(0x98u)), row->f14);
             const float fade = previous == 0u ? 1.05f : 0.95f;
-            g_08CF1BA0 = previous ^ 1u;
+            g_helper_owner_toggle = previous ^ 1u;
             if (0.0f < amount) {
                 const u32 target = self->mutex.channel.reference;
                 if (target != 0u) start_child(game, target, amount, fade);
@@ -367,7 +367,7 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         const u32 mode_128 = word(game, mode_slot) << 7;
         const Ptr<Object_08914268_row_v3> row = data_decibel_gain_tables + mode_128 - (word(game, mode_slot) << 5);
         const u32 mode_24 = (word(game, mode_slot) << 5) - (word(game, mode_slot) << 3);
-        const u32 snapshot = g_08CDD91C;
+        const u32 snapshot = g_object_update_snapshot;
         for (u32 group = 0; group != 4u; ++group) {
             const Ptr<Object_08911FAC_low> block = self + 0x800u + (group << 6);
             put(game, frame.at(0xFCu), &g_08CF1BA8 + 0xCu * group);
@@ -413,7 +413,7 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
             put(game, frame.at(0x60u), snapshot);
             put_float(game, frame.at(0x78u), call_virtual(game, object_b, 0x34u, {object_b}).f0);
             put_float(game, frame.at(0x7Cu), call_virtual(game, object_b, 0x38u, {object_b}).f0);
-            put(game, frame.at(0x5Cu), g_08CDD918);
+            put(game, frame.at(0x5Cu), g_frame_field_5c);
             put(game, frame.at(0x50u), block + 0x10u);
             put(game, frame.at(0x58u), block + 0x20u);
             put(game, frame.at(0x48u), block);

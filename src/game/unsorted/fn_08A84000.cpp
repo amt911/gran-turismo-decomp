@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A844D8u, hLocalVariable_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A844FCu, hLocalVariable_forget_class, Word, (Game &game)) {
     g_local_variable_class_handle = 0u;
-    return ((data_08D074E4) & 0xFFFF0000u);
+    return ((data_h_local_variable_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A84508u, func_08A84508, Word, (Game &)) {
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A84510u, hLocalVariable_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF4D0, text_08CB1710, 0x20u, 0x08A844D8u, 0x08A84C80u, 0x08A844FCu);
+        return ClassRecord_enlist(game, &g_class_record_local_variable, text_08CB1710, 0x20u, 0x08A844D8u, 0x08A84C80u, 0x08A844FCu);
     }
     return 0xFFFFu;
 }
@@ -264,7 +264,7 @@ GT_FUNCTION(0x08A84CA0u, hIterator_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A84CC4u, hIterator_forget_class, Word, (Game &game)) {
     g_iterator_class_handle = 0u;
-    return ((data_08D07500) & 0xFFFF0000u);
+    return ((data_h_iterator_class) & 0xFFFF0000u);
 }
 
 // 0x08A84730: call 0x08A5D190; tail 0x08A84644.
@@ -296,7 +296,7 @@ GT_FUNCTION(0x08A84D50u, hIterator_delete_held_object, Void, (Game &game, Ptr<hI
         (void)hObject_release_block576_tree(game, pointer_cast<hObject>(self));
         const Ptr<Object_08A84CD0_1> object = self->held_object;
         low_word_before(game, object);
-        if (object != 0u) (void)call_address(game, object->method_table->f4, {object});
+        if (object != 0u) (void)call_address(game, object->f0->f4, {object});
     }
     self->held_object = 0u;
 }
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08A84D94u, hIterator_enlist_class, Word, (Game &game, u32 phase, u
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF4EC, text_08CB1794, 0x18u, 0x08A84CA0u, 0x08A84ED4u, 0x08A84CC4u);
+        return ClassRecord_enlist(game, &g_class_record_iterator, text_08CB1794, 0x18u, 0x08A84CA0u, 0x08A84ED4u, 0x08A84CC4u);
     }
     return 0xFFFFu;
 }
@@ -393,9 +393,9 @@ GT_FUNCTION(0x08A850C8u, hIterator_store_next_value, Void, (Game &game, Ptr<hIte
     GT_LOCAL(Object_08A61584_1, local_0, 0u);
     (void)Holder_make_empty(game, address_of(local_0));
     const Ptr<Object_08A84CD0_1> source = self->held_object;
-    if (call_pointer(game, source->method_table->f8, {source}).v0 != 0u) {
+    if (call_pointer(game, source->f0->f8, {source}).v0 != 0u) {
         const Ptr<Object_08A84CD0_1> again = self->held_object;
-        call_pointer(game, again->method_table->fC, {again});
+        call_pointer(game, again->f0->fC, {again});
         call_pointer(game, self->method_table->fC0, {self, address_of(local_0)});
     }
     const Ptr<Object_08A61584> held = holder->f0;
@@ -429,7 +429,7 @@ GT_FUNCTION(0x08A8522Cu, hIterator_destroy_2, Word, (Game &game, Ptr<hIterator> 
         self->method_table = pointer_cast<Object_08A84CD0_0>(methods_of_hIterator);
         const Ptr<Object_08A84CD0_1> member = self->held_object;
         if (member != 0u) {
-            call_pointer(game, member->method_table->f4, {member});
+            call_pointer(game, member->f0->f4, {member});
         }
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -485,7 +485,7 @@ GT_FUNCTION(0x08A8545Cu, hInt_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A85480u, hInt_forget_class, Word, (Game &game)) {
     g_int_class_handle = 0u;
-    return ((data_08D0751C) & 0xFFFF0000u);
+    return ((data_h_int_class) & 0xFFFF0000u);
 }
 
 // 0x08A8548C: object initialiser, vtable 0x08CB8578.
@@ -591,7 +591,7 @@ GT_FUNCTION(0x08A857C0u, hInt_enlist_class, Word, (Game &game, u32 phase, u32 pr
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF508, text_08CB1824, 0x18u, 0x08A8545Cu, 0x08A86AB0u, 0x08A85480u);
+        return ClassRecord_enlist(game, &g_class_record_int, text_08CB1824, 0x18u, 0x08A8545Cu, 0x08A86AB0u, 0x08A85480u);
     }
     return 0xFFFFu;
 }
@@ -989,7 +989,7 @@ GT_FUNCTION(0x08A86D94u, hFunctionObject_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A86DB8u, hFunctionObject_forget_class, Word, (Game &game)) {
     g_function_object_class_handle = 0u;
-    return ((data_08D0753C) & 0xFFFF0000u);
+    return ((data_h_function_object_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A86DC4u, hFunctionObject_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -998,7 +998,7 @@ GT_FUNCTION(0x08A86DC4u, hFunctionObject_enlist_class, Word, (Game &game, u32 ph
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF528, text_08CB18A4, 0x18u, 0x08A86D94u, 0x08A87678u, 0x08A86DB8u);
+        return ClassRecord_enlist(game, &g_class_record_function_object, text_08CB18A4, 0x18u, 0x08A86D94u, 0x08A87678u, 0x08A86DB8u);
     }
     return 0xFFFFu;
 }
@@ -1199,7 +1199,7 @@ GT_FUNCTION(0x08A87698u, hFloat_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A876BCu, hFloat_forget_class, Word, (Game &game)) {
     g_float_class_handle = 0u;
-    return ((data_08D07558) & 0xFFFF0000u);
+    return ((data_h_float_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A87814u, func_08A87814, Void, (Game &game, Ptr<Object_08A87814> self, float value)) {
@@ -1276,7 +1276,7 @@ GT_FUNCTION(0x08A87AF4u, hFloat_enlist_class, Word, (Game &game, u32 phase, u32 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF544, text_08CB1964, 0x18u, 0x08A87698u, 0x08A88B74u, 0x08A876BCu);
+        return ClassRecord_enlist(game, &g_class_record_float, text_08CB1964, 0x18u, 0x08A87698u, 0x08A88B74u, 0x08A876BCu);
     }
     return 0xFFFFu;
 }

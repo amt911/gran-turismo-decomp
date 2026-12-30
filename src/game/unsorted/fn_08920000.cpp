@@ -889,7 +889,7 @@ GT_FUNCTION(0x0892331Cu, Class_08CC5EC0_apply_body_tilt, Void, (Game &game, Ptr<
     call_virtual(game, owner, 0x24u, {at(0x30u), owner});
     const float speed = call_slot(game, owner, 0x14u, {owner}).f0;
     const Ptr<Object_0892331C_tuning> tuning = pointer_cast<Object_0892331C_tuning>(&g_tuning_parameters);
-    const Ptr<Object_0892331C_table> table = &g_08CDDD38;
+    const Ptr<Object_0892331C_table> table = &g_body_tilt_table;
     put(game, at(0x7Cu), table->fC);
     put(game, at(0x80u), table->f10);
     put(game, at(0x84u), table->f14);

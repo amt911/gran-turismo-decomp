@@ -82,16 +82,16 @@ GT_FUNCTION(0x08AE740Cu, release_voice_group, Word, (Game &game, Ptr<Object_08AE
     self->fC = 0u;
     const Ptr<Object_08AE740C> next = self->next;
     if (next != self) {
-        next->previous = self->previous;
-        const Ptr<Object_08AE740C> previous = self->previous;
-        self->previous = self;
+        next->f4 = self->f4;
+        const Ptr<Object_08AE740C> previous = self->f4;
+        self->f4 = self;
         previous->next = next;
         self->next = self;
     }
     const Ptr<Object_08AE740C> head = ring_head->next;
-    self->previous = ring_head;
-    head->previous = self;
-    const Ptr<Object_08AE740C> tail = self->previous;
+    self->f4 = ring_head;
+    head->f4 = self;
+    const Ptr<Object_08AE740C> tail = self->f4;
     self->next = head;
     tail->next = self;
     return tail;

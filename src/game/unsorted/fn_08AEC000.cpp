@@ -266,7 +266,7 @@ GT_FUNCTION(0x08AEDC78u, get_record_state_flags, Word, (Game &game, u32 index)) 
 }
 
 GT_FUNCTION(0x08AEE130u, func_08AEE130, Word, (Game &game, u32 value)) {
-    Ptr<Object_08AEE130_slot> slot = &g_08D41F60;
+    Ptr<Object_08AEE130_slot> slot = &g_slot;
     const u32 result = slot->f0;
     slot->f0 = value;
     return result;
@@ -411,7 +411,7 @@ GT_FUNCTION(0x08AEF958u, get_record_envelope_height, Float, (Game &game, u32 ind
     if (found != 0u && local_0.f0 == 1u) {
         const u32 scaled = sound::envelope_height(game, local_4.f0);
         const float unscaled_value = static_cast<float>(static_cast<s32>(scaled) >> 16);
-        return hot::psp_mul(unscaled_value, g_08CB6158);
+        return hot::psp_mul(unscaled_value, g_record_envelope_scale);
     }
     return 0.0f;
 }
@@ -441,7 +441,7 @@ GT_FUNCTION(0x08AEFA5Cu, get_record_scaled_value, Float, (Game &game, u32 index)
         const u32 second = local_4.f0;
         const Ptr<Object_08AEFA5C_entry> entry = &g_08D41AD0 + ((first << 5) + second) * 2u;
         const float unscaled_value = static_cast<float>(static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->f3A4)))));
-        return hot::psp_mul(unscaled_value, g_08CB6160);
+        return hot::psp_mul(unscaled_value, g_record_value_scale);
     }
     return 0.0f;
 }
@@ -490,8 +490,8 @@ GT_FUNCTION(0x08AEFC14u, set_clamped_reverb_volume, Void, (Game &game, u32, u32 
     const auto clamp = [](u32 v) { const auto s = static_cast<s32>(v); return s < 0 ? 0u : (s < 128 ? v : 128u); };
     const u32 x = clamp(requested_x) << 5;
     const u32 y = clamp(requested_y) << 5;
-    g_08D41F70 = x;
-    g_08D41F74 = y;
+    g_clamped_reverb_volume_x = x;
+    g_clamped_reverb_volume_y = y;
     GT_FRAME(0x10u);
     sound::set_echo_volume(game, x, y);
 }
@@ -499,7 +499,7 @@ GT_FUNCTION(0x08AEFC14u, set_clamped_reverb_volume, Void, (Game &game, u32, u32 
 // set_reverb_param(_, channel, level): channel 0 or 1 stores level (clamped to 0..127) in the pair at
 // 0x08D41F78 / 0x08D41F7C and hands both to sound::set_echo_delay; other channels are ignored.
 GT_FUNCTION(0x08AEFC74u, set_reverb_param, Void, (Game &game, u32, u32 channel, u32 value)) {
-    constexpr Ptr<Object_08AEFC74_kPair> kPair = &g_08D41F78;
+    constexpr Ptr<Object_08AEFC74_kPair> kPair = &g_reverb_param_pair;
     const auto level = static_cast<s32>(value);
     if (channel > 1u) {
         return;

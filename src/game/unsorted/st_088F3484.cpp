@@ -158,7 +158,7 @@ GT_FUNCTION(0x088F6FC8u, update_from_viewport, Void, (Game &game, Ptr<Object_088
     render::store_matrix(game, camera + 0x80u);
     render::pop_matrix(game);
 
-    constexpr Ptr<Object_088F6FC8_origin> origin = &g_08C8A420;
+    constexpr Ptr<Object_088F6FC8_origin> origin = &g_viewport_origin;
     const u32 origin_x = origin->f0;
     const u32 origin_y = origin->f4;
     const u32 origin_z = origin->f8;
@@ -331,7 +331,7 @@ GT_FUNCTION(0x088F9CE4u, add_item_and_record_id, Word, (Game &game, Ptr<Object_0
     put(game, frame.at(4u), 0x1000u);
     put(game, frame.at(8u), 1u);
     put(game, frame.at(0u), 0u);
-    const u32 id = add_item_and_get_index(game, pool, record, pair, name != 0u ? name : data_08C8A444.address, first_option, second_option, mode & 0xFFu, 0u);
+    const u32 id = add_item_and_get_index(game, pool, record, pair, name != 0u ? name : data_default_item_name.address, first_option, second_option, mode & 0xFFu, 0u);
     if (signed_of(id) < 0) {
         return 0u;
     }

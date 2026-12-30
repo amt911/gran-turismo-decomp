@@ -169,7 +169,7 @@ GT_STRUCT(Object_089E1C90, 0x26c) {
     GT_MEMBER(u32, f1A8, 0x1a8);
     GT_MEMBER(u32, f1AC, 0x1ac);
     GT_MEMBER(u32, f1B0, 0x1b0);
-    GT_MEMBER(u32, texture_update_pending, 0x224);
+    GT_MEMBER(u32, f224, 0x224);
     GT_MEMBER(u32[8], names, 0x22c);
     GT_MEMBER(Object_089F3108_slot[8], slots, 0x24c);
 };

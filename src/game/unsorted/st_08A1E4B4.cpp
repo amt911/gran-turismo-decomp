@@ -113,9 +113,9 @@ GT_FUNCTION(0x08A20858u, detach_and_stop_playback, Void, (Game &game, Ptr<mStrea
     {
         GT_FRAME(0x10u);
         count = self->count;
-        object = self->source_object;
+        object = self->f14;
         self->count = 0u;
-        self->source_object = 0u;
+        self->f14 = 0u;
         if (count == 0u) return;
         call_virtual(game, object, 0x34u, {object, count}, {0.0f});
         next = object->f0->f38;
@@ -169,10 +169,10 @@ GT_FUNCTION(0x08A21EE4u, mSoundContext_enlist_class, Void, (Game &game, u32 mode
             return;
         }
         if (priority != 0xFFFFu) return;
-        ClassRecord_enlist(game, &g_08CF64A8, text_08CAAA50, 0x18u, 0x08A21E3Cu, 0x08A2310Cu, 0x08A21E60u);
-        func_08B2095C(game, &g_m_sound_context_spu_effect_type_map, data_08C8E518, 0xAu);
+        ClassRecord_enlist(game, &g_sound_context_class_record, text_08CAAA50, 0x18u, 0x08A21E3Cu, 0x08A2310Cu, 0x08A21E60u);
+        func_08B2095C(game, &g_m_sound_context_spu_effect_type_map, data_spu_effect_type_entries, 0xAu);
     }
-    func_08B2095C(game, &g_m_sound_context_output_mode_map, data_08C8E4D8, 8u);
+    func_08B2095C(game, &g_m_sound_context_output_mode_map, data_sound_output_mode_entries, 8u);
 }
 
 // Destructor of `self`: releases its helper, then tail calls the base destructor 0x08A780B0.

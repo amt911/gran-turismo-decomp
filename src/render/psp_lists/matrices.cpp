@@ -127,11 +127,11 @@ GT_FUNCTION(0x08B55E30u, build_ortho_matrix_2, Void, (Game &game, Ptr<Object_08B
     const float x0 = left, x1 = value;
     const float y0 = bottom, y1 = top;
     const float z0 = nearest, z1 = farthest;
-    const float one = g_08CB61B0;
+    const float one = g_ortho_matrix_one;
     const float inverse_x = one / (x0 - x1);
     const float inverse_y = one / (y0 - y1);
     const float inverse_z = one / (z0 - z1);
-    const float scale = g_08CB61B4;
+    const float scale = g_ortho_matrix_scale;
     matrix->f3C = one;
     for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u, 0x18u, 0x1Cu, 0x20u}) put(game, matrix + offset, 0u);
     matrix->f30 = psp_mul(inverse_x, x0 + x1);
@@ -659,8 +659,8 @@ GT_FUNCTION(0x08B569A0u, PspLists_push_matrix, Word, (Game &game)) {
 // the word of table 0x08C9565C (index 4*a1) to +0xD24. v0 = that word (its address when unchanged), v1 = the halfword (or 0x08C9566C).
 GT_FUNCTION(0x08B569ACu, select_matrices_2, Void, (Game &game, Ptr<render::Matrices> self, u32 index)) {
     const u32 cached = self->stack;
-    const Ptr<Object_08B569AC_word_entry> word_entry = (index << 2) + data_08C9565C;
-    const Ptr<u16> half_entry = (index << 1) + data_08C9566C;
+    const Ptr<Object_08B569AC_word_entry> word_entry = (index << 2) + data_matrix_word_entries;
+    const Ptr<u16> half_entry = (index << 1) + data_matrix_half_entries;
     if (index != cached) {
         const u32 half = *half_entry;
         const u32 value = word_entry->f0;
@@ -678,10 +678,10 @@ GT_FUNCTION(0x08B56A00u, PspLists_select_matrices, Void, (Game &game, u32 which)
 
 GT_FUNCTION(0x08B56A10u, reset_two_floats_and_word, Void, (Game &game, Ptr<Object_08B56A10> self)) {
     float initial_value = 0.0f;
-    initial_value = g_08CB61B8;
+    initial_value = g_reset_first_initial_value;
     self->f10 = 0u;
     self->f0 = bits_of(initial_value);
-    initial_value = g_08CB61BC;
+    initial_value = g_reset_second_initial_value;
     self->f4 = bits_of(initial_value);
 }
 

@@ -28,14 +28,14 @@ u32 seconds_of(Game &game, u32 sp) {
 // Sets the time zone names, offsets and daylight rules from the TZ environment variable (newlib's tzset).
 // `reent` is the C library's reentrancy structure.
 GT_FUNCTION(0x08B7E8D8u, set_time_zone_from_environment, Void, (Game &game, u32 reent)) {
-    constexpr u32 kTzNames = &g_08CE1238;
-    constexpr u32 kDaylight = &g_08D72E24;
+    constexpr u32 kTzNames = &g_timezone_names;
+    constexpr u32 kDaylight = &g_timezone_daylight;
     constexpr u32 kHasDaylight = &g_has_daylight_saving;
-    constexpr u32 kPrevious = &g_08D72E2C;
+    constexpr u32 kPrevious = &g_timezone_previous;
     constexpr u32 kRules = &g_timezone_rules;
     constexpr u32 kRuleYear = &g_time_zone_rule_year;
-    constexpr u32 kZoneName = data_08D72E3C;
-    constexpr u32 kStandardName = data_08D72E30;
+    constexpr u32 kZoneName = data_time_zone_name;
+    constexpr u32 kStandardName = data_time_zone_standard_name;
     constexpr u32 kNameFormat = text_08CB6010;
 
     GT_SHARED_FRAME(0x50u);

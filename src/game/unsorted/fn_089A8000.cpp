@@ -69,7 +69,7 @@ GT_FUNCTION(0x089A88C4u, mRenderContext_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089A88E8u, mRenderContext_forget_class, Word, (Game &game)) {
     g_render_context_class = 0u;
-    return ((data_08CFC9D4) & 0xFFFF0000u);
+    return ((data_render_context_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089A88F4u, mRenderContext_holder_class, Word, (Game &game)) {
@@ -485,11 +485,11 @@ GT_FUNCTION(0x089A9654u, draw_rounded_rectangle, Void, (Game &game, Ptr<Object_0
     if (!(radius < limit)) radius = limit;
     const float inner_width = width - radius;
     const float inner_height = height - radius;
-    if (static_cast<std::int8_t>(g_08CF4B00->f0) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08CF4B00))) != 0u) {
-        cxa_guard_release(game, &g_08CF4B00);
+    if (static_cast<std::int8_t>(g_rounded_rect2_is_ready->f0) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_rounded_rect2_is_ready))) != 0u) {
+        cxa_guard_release(game, &g_rounded_rect2_is_ready);
     }
-    if (static_cast<std::int8_t>(g_08CF4AF8->f0) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08CF4AF8))) != 0u) {
-        constexpr std::uint32_t kTable = &g_08CF4B0C;
+    if (static_cast<std::int8_t>(g_rounded_rect_is_ready->f0) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_rounded_rect_is_ready))) != 0u) {
+        constexpr std::uint32_t kTable = &g_rounded_rectangle_table_data;
         put_float(game, kTable + 4u, 0.0f);
         put_float(game, kTable, 0.0f);
         float angle = 0.0f;
@@ -502,8 +502,8 @@ GT_FUNCTION(0x089A9654u, draw_rounded_rectangle, Void, (Game &game, Ptr<Object_0
         }
         put_float(game, kTable + 0x4Cu, 1.0f);
         put(game, kTable + 0x48u, 0u);
-        g_08CF4B08 = kTable;
-        cxa_guard_release(game, &g_08CF4AF8);
+        g_rounded_rectangle_table_ptr = kTable;
+        cxa_guard_release(game, &g_rounded_rect_is_ready);
     }
     put(game, sp(0x1F8u), sp(0x110u));
     put(game, sp(0x1FCu), g_rounded_rect_texture);
@@ -519,7 +519,7 @@ GT_FUNCTION(0x089A9654u, draw_rounded_rectangle, Void, (Game &game, Ptr<Object_0
         const std::uint32_t colour_out = word(game, sp(0x1F8u));
         const std::uint32_t sign = data_corner_signs + corner * 8u;
         for (std::uint32_t i = 0u; i < 10u; ++i) {
-            const std::uint32_t entry = g_08CF4B08 + i * 8u;
+            const std::uint32_t entry = g_rounded_rectangle_table_ptr + i * 8u;
             const float x = psp_mul(psp_mul(radius, float_at(game, entry)), float_at(game, sign)) + cx;
             const float y = psp_mul(psp_mul(float_at(game, entry + 4u), radius), float_at(game, sign + 4u)) + cy;
             put_float(game, points + i * 8u, x);

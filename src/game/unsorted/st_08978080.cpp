@@ -179,7 +179,7 @@ GT_FUNCTION(0x0897C460u, push_held_direction_key_event, Word, (Game &game, Ptr<O
     get_locked_float_pair(game, asked, &local_8, &local_C);
     const float first = float_of(local_8.x);
     const float second = float_of(local_C.y);
-    const u32 entry = table_08CDE768[direction];
+    const u32 entry = table_direction_key_entries[direction];
     const Ptr<mKeyPressEvent> block = allocate_memory(game, 0x40u, 4u);
     construct_key_event(game, pointer_cast<mKeyEvent>(block), asked, record_object, entry, offset, 0u, first, second);
     block->method_table = methods_of_mKeyPressEvent;

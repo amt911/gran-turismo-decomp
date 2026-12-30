@@ -88,13 +88,13 @@ GT_FUNCTION(0x08B188D4u, register_name_tables, Void, (Game &game, u32 construct,
     if (priority != 0xFFFFu) {
         return;
     }
-    func_08B2095C(game, &g_name_table_7, data_08C93130, 7u);
-    func_08B2095C(game, &g_name_table_8, data_08C930F0, 8u);
-    func_08B2095C(game, &g_name_table_4, data_08C930D0, 4u);
-    func_08B2095C(game, &g_name_table_43, data_08C92F78, 0x2Bu);
-    func_08B2095C(game, &g_name_table_75, data_08C92D20, 0x4Bu);
+    func_08B2095C(game, &g_name_table_7, data_name_table_7_names, 7u);
+    func_08B2095C(game, &g_name_table_8, data_name_table_8_names, 8u);
+    func_08B2095C(game, &g_name_table_4, data_name_table_4_names, 4u);
+    func_08B2095C(game, &g_name_table_43, data_name_table_43_names, 0x2Bu);
+    func_08B2095C(game, &g_name_table_75, data_name_table_75_names, 0x4Bu);
     frame.close();
-    func_08B2095C(game, pointer_cast<Object_08B2095C>(&g_name_table_12), data_08C92CC0, 0xCu);
+    func_08B2095C(game, pointer_cast<Object_08B2095C>(&g_name_table_12), data_name_table_12_names, 0xCu);
 }
 
 GT_FUNCTION(0x08B189A4u, func_08B189A4, Word, (Game &game, Ptr<u8> name)) {

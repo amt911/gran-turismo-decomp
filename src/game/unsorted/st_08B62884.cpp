@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B64F08u, Ctype_destroy_and_free, Void, (Game &game, Ptr<Object_0
 // Calls 0x08B60804(0x08D72B98, 1) and returns its result plus 4.
 GT_FUNCTION(0x08B655C4u, reserve_next_index, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return exchange_and_add(game, &g_08D72B98, 1u) + 4u;
+    return exchange_and_add(game, &g_next_index_counter, 1u) + 4u;
 }
 
 // (a0, high_word): returns the pair v0 = a0, v1 = a3 = high_word & 0x7FFFFFFF.

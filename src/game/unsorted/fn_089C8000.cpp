@@ -114,11 +114,11 @@ GT_FUNCTION(0x089C946Cu, release_and_clear_items, Void, (Game &game, Ptr<mManage
         func_089F0AFC(game, item);
         node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
     }
-    destroy_mmanager_item_subtree(game, ring, ring->child);
+    destroy_mmanager_item_subtree(game, ring, ring->f8);
     ring->tail = sentinel;
     ring->f14 = 0u;
     ring->head = sentinel;
-    ring->child = 0u;
+    ring->f8 = 0u;
     frame.close();
     gt_libc_page_heap_heap_unlock(game, &g_entries_mutex);
 }
@@ -140,7 +140,7 @@ GT_FUNCTION(0x089C9528u, mManager_destroy_and_free, Void, (Game &game, Ptr<mMana
         array->string_tree.entry.f0 = 0u;  // in 0x089C946C's delay slot: before it runs
         release_and_clear_items(game, self);
         const Ptr<Object_08C01C34> record = address_of(self->ring);  // its word at +8 was the a1 below
-        destroy_mmanager_item_subtree(game, record, record->child);
+        destroy_mmanager_item_subtree(game, record, record->f8);
         gt_core_holder_destroy(game, self + 0x40u);
         gt_core_holder_destroy(game, self + 0x3Cu);
         gt_core_holder_destroy(game, address_of(self->holder));
@@ -166,7 +166,7 @@ GT_FUNCTION(0x089C95D4u, mManager_destroy, Word, (Game &game, Ptr<mManager> self
         list->string_tree.parent.root = 0u;
         list->string_tree.entry.f0 = 0u;  // the delay slot of the call below
         release_and_clear_items(game, self);
-        destroy_mmanager_item_subtree(game, address_of(self->ring), self->ring.child);
+        destroy_mmanager_item_subtree(game, address_of(self->ring), self->ring.f8);
         gt_core_holder_destroy(game, self + 0x40u);
         gt_core_holder_destroy(game, self + 0x3Cu);
         gt_core_holder_destroy(game, address_of(self->holder));
@@ -194,7 +194,7 @@ GT_FUNCTION(0x089C9670u, mManager_destroy_2, Word, (Game &game, Ptr<mManager> se
     list->string_tree.parent.root = 0u;
     list->string_tree.entry.f0 = 0u;
     release_and_clear_items(game, self);
-    destroy_mmanager_item_subtree(game, address_of(self->ring), self->ring.child);
+    destroy_mmanager_item_subtree(game, address_of(self->ring), self->ring.f8);
     gt_core_holder_destroy(game, self + 0x40u);
     gt_core_holder_destroy(game, self + 0x3Cu);
     gt_core_holder_destroy(game, address_of(self->holder));
@@ -262,7 +262,7 @@ GT_FUNCTION(0x089C9834u, mManager_construct_2, Word, (Game &game, Ptr<mManager> 
     block->tail = list;
     block->f14 = 0u;
     block->f4 = 0u;
-    block->child = 0u;
+    block->f8 = 0u;
     block->head = list;
     put(game, self + 0x7Cu, word7);
     put(game, self + 0x60u, word0);
@@ -307,7 +307,7 @@ GT_FUNCTION(0x089CA6D4u, mMBox_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089CA6F8u, mMBox_forget_class, Word, (Game &game)) {
     g_mbox_class = 0u;
-    return ((data_08CFCEE4) & 0xFFFF0000u);
+    return ((data_mbox_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089CA704u, func_089CA704, Word, (Game &game, Ptr<Object_089CA704> self)) {

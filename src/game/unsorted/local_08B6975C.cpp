@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B6975Cu, reduce_angle_modulo_half_pi, Word, (Game &game, u32 low
         const u32 frame_quadrant = word(game, frame.at(0x2Cu));
         bool refine = true;
         if (static_cast<s32>(frame_quadrant) < 0x20) {
-            refine = ix == word(game, data_08C96180 + (frame_quadrant << 2) - 4u);
+            refine = ix == word(game, data_quadrant_reference_values + (frame_quadrant << 2) - 4u);
         }
         if (!refine) {
             put_dbl(game, out, dbl_sub(game, remainder, tail_term));

@@ -61,8 +61,8 @@ using namespace st_08AEDD28;
 // overwrites the output, then 0x08AED010 ends the voice. Returns the caller's mode word from stack slot 8.
 GT_FUNCTION(0x08AEDD28u, mix_active_voices, Word, (Game &game, Ptr<Object_08AEC210> output, u32 frames_in, u32 value)) {
     constexpr u32 kBlock = &g_08D41AD0;
-    constexpr u32 kTable = data_08D42040;
-    constexpr u32 kMix = data_08D46040;
+    constexpr u32 kTable = data_voice_mix_table;
+    constexpr u32 kMix = data_voice_mix_constant;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

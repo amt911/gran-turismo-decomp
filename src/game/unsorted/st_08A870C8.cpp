@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A8A690u, hElementVariable_destroy, Word, (Game &game, Ptr<hEleme
         GT_FRAME(0x10u);
         self->method_table = methods_of_hElementVariable;
         gt_core_holder_destroy(game, self + 0x1Cu);
-        gt_core_holder_destroy(game, address_of(self->element_value));
+        gt_core_holder_destroy(game, address_of(self->f18));
     }
     return hVariable_destroy_2(game, pointer_cast<hVariable>(self));
 }

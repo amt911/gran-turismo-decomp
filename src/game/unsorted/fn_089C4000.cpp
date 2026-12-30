@@ -66,7 +66,7 @@ GT_FUNCTION(0x089C40ACu, mManager_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089C40D0u, mManager_forget_class, Word, (Game &game)) {
     g_manager_class = 0u;
-    return ((data_08CFCE90) & 0xFFFF0000u);
+    return ((data_manager_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089C40DCu, mManager_holder_class, Word, (Game &game)) {
@@ -96,7 +96,7 @@ GT_FUNCTION(0x089C410Cu, mUpdateContextPSP_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089C4130u, mUpdateContextPSP_forget_class, Word, (Game &game)) {
     g_update_context_psp_class = 0u;
-    return ((data_08CFCE78) & 0xFFFF0000u);
+    return ((data_update_context_psp_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089C413Cu, mUpdateContextPSP_holder_class, Word, (Game &game)) {
@@ -224,7 +224,7 @@ GT_FUNCTION(0x089C4560u, mRenderContextPSP_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089C4584u, mRenderContextPSP_forget_class, Word, (Game &game)) {
     g_render_context_psp_class = 0u;
-    return ((data_08CFCE60) & 0xFFFF0000u);
+    return ((data_render_context_psp_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089C460Cu, func_089C460C, Word, (Game &game, Ptr<Object_089C460C> self)) {
@@ -426,11 +426,11 @@ GT_FUNCTION(0x089C4CD0u, init_static_objects, Word, (Game &game, u32 initialize,
         if (priority != 0xFFFFu) return 0xFFFFu;
         {
             GT_FRAME(0x10u);
-            ClassRecord_enlist(game, &g_08CF4E7C, text_08CA630C, 0x80u, 0x089C40ACu, 0x089C79E4u, 0x089C40D0u);
+            ClassRecord_enlist(game, &g_static_class_record_3, text_08CA630C, 0x80u, 0x089C40ACu, 0x089C79E4u, 0x089C40D0u);
             LightMutex_create(game, &g_entries_mutex);
-            ClassRecord_enlist(game, &g_08CF4E64, text_08CA6318, 0x4D0u, 0x089C410Cu, 0x089C85A0u, 0x089C4130u);
+            ClassRecord_enlist(game, &g_static_class_record_2, text_08CA6318, 0x4D0u, 0x089C410Cu, 0x089C85A0u, 0x089C4130u);
         }
-        return ClassRecord_enlist(game, &g_08CF4E4C, text_08CA632C, 0x260u, 0x089C4560u, 0x089C8674u, 0x089C4584u);
+        return ClassRecord_enlist(game, &g_static_class_record_1, text_08CA632C, 0x260u, 0x089C4560u, 0x089C8674u, 0x089C4584u);
     }
     if (initialize != 0u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;

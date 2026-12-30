@@ -210,7 +210,7 @@ GT_FUNCTION(0x08A74B34u, Class_08CD3A58_build_state_description, Word, (Game &ga
     const u32 separated = append_c_string_3(game, after_item, text_08CB0CAC);
     const u32 state_text = func_08A5D454(game, pointer_cast<Object_08A5D454>(state));
     const u32 after_state = append_c_string_3(game, separated, state_text);
-    append_c_string_3(game, after_state, table_08CB0CB0);
+    append_c_string_3(game, after_state, table_state_description_text);
     const Ptr<u32> result = func_08AAB540(game, &stream);
     String_copy(game, pointer_cast<Object_08B88F44>(out), result);
     release_string_594(game.rt, game.ctx, stream, frame.at(0u));

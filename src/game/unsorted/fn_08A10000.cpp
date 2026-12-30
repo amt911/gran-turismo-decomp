@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A11718u, mActivateEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A1173Cu, mActivateEvent_forget_class, Word, (Game &game)) {
     g_m_activate_event_class = 0u;
-    return ((data_08CFE1EC) & 0xFFFF0000u);
+    return ((data_activate_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A11748u, mActivateEvent_holder_class, Word, (Game &game)) {
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08A117B0u, mActivateEvent_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF61D8, text_08CA986C, 0x24u, 0x08A11718u, 0x08A11DFCu, 0x08A1173Cu);
+        return ClassRecord_enlist(game, &g_activate_event_class_record, text_08CA986C, 0x24u, 0x08A11718u, 0x08A11DFCu, 0x08A1173Cu);
     }
     return 0xFFFFu;
 }
@@ -350,7 +350,7 @@ GT_FUNCTION(0x08A11E44u, mStream_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A11E68u, mStream_forget_class, Word, (Game &game)) {
     g_m_stream_class = 0u;
-    return ((data_08CFE20C) & 0xFFFF0000u);
+    return ((data_stream_class_id) & 0xFFFF0000u);
 }
 
 // mStream_construct (a0 = the object built here).
@@ -424,7 +424,7 @@ GT_FUNCTION(0x08A11FA4u, mStream_enlist_class, Word, (Game &game, u32 phase, u32
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF61F8, text_08CA98FC, 0x24u, 0x08A11E44u, 0x08A124F0u, 0x08A11E68u);
+        return ClassRecord_enlist(game, &g_stream_class_record, text_08CA98FC, 0x24u, 0x08A11E44u, 0x08A124F0u, 0x08A11E68u);
     }
     return 0xFFFFu;
 }

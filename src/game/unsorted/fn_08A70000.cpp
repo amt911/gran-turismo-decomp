@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A701CCu, hStreamWriter_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A701F0u, hStreamWriter_forget_class, Word, (Game &game)) {
     g_hstreamwriter_class = 0u;
-    return ((data_08D0737C) & 0xFFFF0000u);
+    return ((data_stream_writer_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A701FCu, hStreamWriter_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A701FCu, hStreamWriter_enlist_class, Word, (Game &game, u32 phas
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF368, text_08CB08EC, 0x1Cu, 0x08A701CCu, 0x08A70934u, 0x08A701F0u);
+        return ClassRecord_enlist(game, &g_h_stream_writer_class_record, text_08CB08EC, 0x1Cu, 0x08A701CCu, 0x08A70934u, 0x08A701F0u);
     }
     return 0xFFFFu;
 }
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08A70C58u, hStreamReader_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A70C7Cu, hStreamReader_forget_class, Word, (Game &game)) {
     g_hstreamreader_class = 0u;
-    return ((data_08D07398) & 0xFFFF0000u);
+    return ((data_stream_reader_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A70C88u, hStreamReader_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -279,7 +279,7 @@ GT_FUNCTION(0x08A70C88u, hStreamReader_enlist_class, Word, (Game &game, u32 phas
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF384, text_08CB0994, 0x24u, 0x08A70C58u, 0x08A719A0u, 0x08A70C7Cu);
+        return ClassRecord_enlist(game, &g_h_stream_reader_class_record, text_08CB0994, 0x24u, 0x08A70C58u, 0x08A719A0u, 0x08A70C7Cu);
     }
     return 0xFFFFu;
 }
@@ -289,7 +289,7 @@ GT_FUNCTION(0x08A70CE4u, get_source_text_or_default, Word, (Game &game, u32 self
     GT_FRAME(0x20u);
     const Ptr<Object_08A70CE4_source> source = object->f14;
     if (source == 0u) {
-        String_from_text(game, self, table_08C8EE78, frame.at(0u));
+        String_from_text(game, self, table_source_text, frame.at(0u));
     } else {
         call_pointer(game, source->f0->f108, {self, source, frame.at(0u)});
     }
@@ -480,7 +480,7 @@ GT_FUNCTION(0x08A719C0u, hStream_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A719E4u, hStream_forget_class, Word, (Game &game)) {
     g_hstream_class = 0u;
-    return ((data_08D073B4) & 0xFFFF0000u);
+    return ((data_h_stream_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A719F0u, hStream_construct, Void, (Game &game, Ptr<Object_08A719F0> self)) {
@@ -565,7 +565,7 @@ GT_FUNCTION(0x08A71C9Cu, hStream_enlist_class, Word, (Game &game, u32 phase, u32
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF3A0, text_08CB0A68, 0x1Cu, 0x08A719C0u, 0x08A724A8u, 0x08A719E4u);
+        return ClassRecord_enlist(game, &g_h_stream_class_record, text_08CB0A68, 0x1Cu, 0x08A719C0u, 0x08A724A8u, 0x08A719E4u);
     }
     return 0xFFFFu;
 }
@@ -955,7 +955,7 @@ GT_FUNCTION(0x08A72CC8u, hShort_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A72CECu, hShort_forget_class, Word, (Game &game)) {
     g_hshort_class = 0u;
-    return ((data_08D073D8) & 0xFFFF0000u);
+    return ((data_h_short_class) & 0xFFFF0000u);
 }
 
 // 0x08A72CF8: func_272ACC(this, value); halfword this+0x14 = value (seh then sh: the low 16 bits); this+0 = 0x08CD1FB0; v0 = 0x08CD1FB0.
@@ -1045,7 +1045,7 @@ GT_FUNCTION(0x08A72FF0u, hShort_enlist_class, Word, (Game &game, u32 phase, u32 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF3C4, text_08CB0BB0, 0x18u, 0x08A72CC8u, 0x08A742ECu, 0x08A72CECu);
+        return ClassRecord_enlist(game, &g_h_short_class_record, text_08CB0BB0, 0x18u, 0x08A72CC8u, 0x08A742ECu, 0x08A72CECu);
     }
     return 0xFFFFu;
 }

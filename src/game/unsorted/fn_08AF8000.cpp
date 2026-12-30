@@ -535,7 +535,7 @@ GT_FUNCTION(0x08AF961Cu, init_static_globals, Word, (Game &game, u32 construct, 
         put(game, entry + 8u, 0u);
         put(game, entry + 0xCu, 0u);
     }
-    for (u32 entry = &g_08D470F8; entry != &g_current_track; entry += 0xCu) {
+    for (u32 entry = &g_static_globals_start; entry != &g_current_track; entry += 0xCu) {
         put(game, entry, 0u);
         put(game, entry + 4u, 0u);
         put(game, entry + 8u, 0u);
@@ -978,7 +978,7 @@ GT_FUNCTION(0x08AFA974u, Class_08CD78F8_describe_textured_picture, Void, (Game &
     record->f0 = block;
     record->f4 = object->fD8;
     record->fC = static_cast<float>(static_cast<s32>(object->x));
-    record->f10 = static_cast<float>(static_cast<s32>(object->y));
+    record->f10 = static_cast<float>(static_cast<s32>(object->f8));
     record->f8 = object->fDC;
 }
 

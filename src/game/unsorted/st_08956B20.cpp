@@ -190,7 +190,7 @@ GT_FUNCTION(0x089582ACu, add_amount_for_device_types, Void, (Game &game, Ptr<Car
 // 0x08946734. No arguments; returns the float block.
 GT_FUNCTION(0x0895871Cu, load_feedback_settings, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<u8> source = table_08CDE1D8;
+    const Ptr<u8> source = table_feedback_settings;
     const Ptr<float> output = &g_feedback_settings;
     const float ninth = float_of(0x3E8E38E4u), small = float_of(0x3AE4C388u);
     const float first = static_cast<float>(*source);

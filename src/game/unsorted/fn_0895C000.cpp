@@ -266,7 +266,7 @@ GT_FUNCTION(0x0895C394u, step_drivetrain, Void, (Game &game, Ptr<Car> car)) {
         } else if (layout == 5u) {
             const Ptr<CarRecord> lsd_state = car->record;
             const u32 kind = lsd_state->vehicle_state.f1;
-            const u32 model = table_08CDE0C8[kind];
+            const u32 model = table_drivetrain_models[kind];
             const Ptr<CarState> lsd = car->state;
             float sense;
             if (model == 1u) {
@@ -284,7 +284,7 @@ GT_FUNCTION(0x0895C394u, step_drivetrain, Void, (Game &game, Ptr<Car> car)) {
             } else {
                 sense = 0.0f;
             }
-            const bool one_way = hot::psp_mul(sense, lsd->steering_angle) < 0.0f && table_08CF2F84[kind] != 0u;
+            const bool one_way = hot::psp_mul(sense, lsd->steering_angle) < 0.0f && table_one_way_flags[kind] != 0u;
             if (sense < 0.0f) sense = -sense;
             const float threshold = table_drivetrain_threshold[kind];
             float preload = 1.0f;

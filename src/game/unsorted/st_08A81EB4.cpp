@@ -191,7 +191,7 @@ GT_FUNCTION(0x08A86E70u, hFunctionObject_to_string, Word, (Game &game, Ptr<hFunc
     if (member == 0u) gt_core_null_object_check(game);
     const u32 rendered = func_08A5D454(game, member);
     const u32 with_member = append_c_string_3(game, beginning, rendered);
-    append_c_string_3(game, with_member, table_08CB191C);
+    append_c_string_3(game, with_member, table_function_object_member_text);
     const Ptr<u32> finished = func_08AAB540(game, &text);
     String_copy(game, pointer_cast<Object_08B88F44>(object), finished);
     const u32 data = text;

@@ -96,14 +96,14 @@ GT_FUNCTION(0x089B5A3Cu, mOptionMenu_enlist_class, Word, (Game &game, u32 initia
         return 1u;
     }
     if (priority != 0xFFFFu) return 0xFFFFu;
-    ClassRecord_enlist(game, &g_08CF4BEC, text_08CA58BC, 0x180u, 0x089B57F8u, 0x089B8574u, 0x089B581Cu);
-    func_0897D534(game, &g_08CF4BDC, text_08CA58BC, 0x089B86A4u, 0x089B7334u);
+    ClassRecord_enlist(game, &g_option_menu_class_record, text_08CA58BC, 0x180u, 0x089B57F8u, 0x089B8574u, 0x089B581Cu);
+    func_0897D534(game, &g_option_menu_class_info, text_08CA58BC, 0x089B86A4u, 0x089B7334u);
 
     copy_pair_068(game, address_of(local_8), method_08C8C988);
-    init_moptionmenu_global_node(game, &g_08CF4C18, text_08CA58C8, &local_8);
+    init_moptionmenu_global_node(game, &g_option_menu_global_node2, text_08CA58C8, &local_8);
 
     copy_pair_068(game, address_of(local_0), method_08C8C980);
-    return init_moptionmenu_global_node(game, &g_08CF4C08, text_08CA58D0, &local_0);
+    return init_moptionmenu_global_node(game, &g_option_menu_global_node1, text_08CA58D0, &local_0);
 }
 
 // Runs 0x089687D8(child, 0) on every child of the object at +0x124 whose flag 0x1000 is clear, then

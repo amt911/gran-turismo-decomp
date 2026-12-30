@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A443ECu, mBlob_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A44410u, mBlob_forget_class, Word, (Game &game)) {
     g_mblob_class = 0u;
-    return ((data_08CFE8B0) & 0xFFFF0000u);
+    return ((data_blob_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A4441Cu, mBlob_holder_class, Word, (Game &game)) {
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A446B4u, mBlob_enlist_class, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF689C, text_08CADDFC, 0x20u, 0x08A443ECu, 0x08A45324u, 0x08A44410u);
+        return ClassRecord_enlist(game, &g_blob_class_record, text_08CADDFC, 0x20u, 0x08A443ECu, 0x08A45324u, 0x08A44410u);
     }
     return 0xFFFFu;
 }

@@ -117,7 +117,7 @@ GT_FUNCTION(0x08C54A7Cu, Ios_init, Word, (Game &game, Ptr<Object_08B658FC> self,
     self->f70 = 0u;
     self->f10 = 0u;
     self->f78 = argument;
-    const u32 value = word(game, argument != 0u ? data_08C95F64.address : data_08C95F70.address);
+    const u32 value = word(game, argument != 0u ? data_ios_init_value_true.address : data_ios_init_value_false.address);
     self->f14 = value;
     return value;
 }

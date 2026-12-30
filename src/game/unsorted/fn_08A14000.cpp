@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A1425Cu, mMenuGameObjectManager_enlist_class, Word, (Game &game,
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF621C, text_08CA99F0, 0x1B0u, 0x08A141B8u, 0x08A14B08u, 0x08A141DCu);
+        return ClassRecord_enlist(game, &g_menu_game_object_manager_class_record, text_08CA99F0, 0x1B0u, 0x08A141B8u, 0x08A14B08u, 0x08A141DCu);
     }
     return 0xFFFFu;
 }
@@ -505,7 +505,7 @@ GT_FUNCTION(0x08A15F08u, collect_focus_entries, Word, (Game &game, Ptr<Object_08
             rect.w = bottom;
             const Ptr<Object_08C16984> list = address_of(state->entry_list);
             const Ptr<Object_08C15F9C> end = list->end;
-            if (end != list->capacity) {
+            if (end != list->f8) {
                 if (end != 0u) {
                     end->fC = bottom;
                     end->f8 = right;

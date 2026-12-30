@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A2D11Cu, mPDINetworkUserId_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A2D140u, mPDINetworkUserId_forget_class, Word, (Game &game)) {
     g_m_pdi_network_user_id_class = 0u;
-    return ((data_08CFE624) & 0xFFFF0000u);
+    return ((data_pdi_userid_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A2D14Cu, func_08A2D14C, Word, (Game &game, Ptr<Object_08A2D14C> self)) {
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08A2D15Cu, mPDINetworkUserId_enlist_class, Word, (Game &game, u32 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6610, text_08CAC268, 0x1Cu, 0x08A2D11Cu, 0x08A2D758u, 0x08A2D140u);
+        return ClassRecord_enlist(game, &g_pdi_network_user_id_class_record, text_08CAC268, 0x1Cu, 0x08A2D11Cu, 0x08A2D758u, 0x08A2D140u);
     }
     return 0xFFFFu;
 }
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08A2DDB4u, mPDINetwork_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A2DDD8u, mPDINetwork_forget_class, Word, (Game &game)) {
     g_m_pdi_network_class = 0u;
-    return ((data_08CFE640) & 0xFFFF0000u);
+    return ((data_pdi_network_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A2DE58u, func_08A2DE58, Word, (Game &game)) {
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08A2E02Cu, mPDINetwork_enlist_class, Word, (Game &game, u32 phase,
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF662C, text_08CAC348, 0x14u, 0x08A2DDB4u, 0x08A2EDD8u, 0x08A2DDD8u);
+        return ClassRecord_enlist(game, &g_pdi_network_class_record, text_08CAC348, 0x14u, 0x08A2DDB4u, 0x08A2EDD8u, 0x08A2DDD8u);
     }
     return 0xFFFFu;
 }

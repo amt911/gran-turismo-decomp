@@ -158,7 +158,7 @@ GT_FUNCTION(0x089F0BFCu, mFunctionEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089F0C20u, mFunctionEvent_forget_class, Word, (Game &game)) {
     g_m_function_event_class = 0u;
-    return ((data_08CFD8C0) & 0xFFFF0000u);
+    return ((data_function_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089F0C2Cu, mFunctionEvent_holder_class, Word, (Game &game)) {
@@ -171,7 +171,7 @@ GT_FUNCTION(0x089F0C34u, mFunctionEvent_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF58AC, text_08CA7FF0, 0x2Cu, 0x089F0BFCu, 0x089F1054u, 0x089F0C20u);
+        return ClassRecord_enlist(game, &g_function_event_class_record, text_08CA7FF0, 0x2Cu, 0x089F0BFCu, 0x089F1054u, 0x089F0C20u);
     }
     return 0xFFFFu;
 }
@@ -354,7 +354,7 @@ GT_FUNCTION(0x089F16F4u, mFrameImageFace_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089F1718u, mFrameImageFace_forget_class, Word, (Game &game)) {
     g_m_frame_image_face_class = 0u;
-    return ((data_08CFD8EC) & 0xFFFF0000u);
+    return ((data_frame_image_face_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089F1724u, mFrameImageFace_holder_class, Word, (Game &game)) {
@@ -435,7 +435,7 @@ GT_FUNCTION(0x089F1850u, mFrameImageFace_enlist_class, Word, (Game &game, u32 co
     if (command != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0x60u);
-    ClassRecord_enlist(game, &g_08CF58D8, text_08CA808C, 0x280u, 0x089F16F4u, 0x089F4500u, 0x089F1718u);
+    ClassRecord_enlist(game, &g_frame_image_face_class_record, text_08CA808C, 0x280u, 0x089F16F4u, 0x089F4500u, 0x089F1718u);
     func_0897D534(game, &g_08CF58C8, text_08CA808C, 0x089F46C4u, 0x089F4680u);
     struct Row {
         u32 pair_address;
@@ -543,12 +543,12 @@ GT_FUNCTION(0x089F25E0u, mFrameImageFace_draw_nine_slice_frame, Word, (Game &gam
         const float ratio_x = corner_width / item_width;
         const float far_x = total_x - corner_width;
         const float ratio_y = corner_height / item_height;
-        const u32 x_first = g_08CDEB30;
-        const u32 x_fifth = g_08CDEB40;
-        const u32 x_last = g_08CDEB4C;
-        const u32 y_first = g_08CDEB10;
-        const u32 y_last = g_08CDEB2C;
-        const u32 y_fifth = g_08CDEB20;
+        const u32 x_first = g_nine_slice_x_first;
+        const u32 x_fifth = g_nine_slice_x_fifth;
+        const u32 x_last = g_nine_slice_x_last;
+        const u32 y_first = g_nine_slice_y_first;
+        const u32 y_last = g_nine_slice_y_last;
+        const u32 y_fifth = g_nine_slice_y_fifth;
         const u32 record = frame.at(4u);
         put(game, frame.at(4u), x_first);
         put(game, frame.at(0x14u), x_fifth);

@@ -56,7 +56,7 @@ GT_FUNCTION(0x088374A8u, get_object_by_selector, Word, (Game &game, u32 selector
     } else {
         answer = (result = func_08B18A28(game, selector));
     }
-    if (answer == 0u) return g_08CDC60C;
+    if (answer == 0u) return g_object_selector_fallback;
     return result;
 }
 
@@ -280,7 +280,7 @@ GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32
                 const Ptr<u8> name = get_object_by_selector(game, record->f0);
                 if (gt_libc_strcmp(game, name, local_C) != 0u) continue;
                 const Ptr<Object_08838990_bytes> bytes = flag != 0u ? address_of(record->f10) : address_of(record->f4);
-                const Ptr<u16> source = flag != 0u ? data_08CDC610.address : data_08CDC614.address;
+                const Ptr<u16> source = flag != 0u ? data_mcontroller_declare_true_source.address : data_mcontroller_declare_false_source.address;
                 const u32 grow = flag != 0u ? 0x08B8D028u : 0x08B8D1C8u;
                 bool found_byte = false;
                 for (Ptr<Object_08838990_at_> at = bytes->f0; at != bytes->f4; ++at) {

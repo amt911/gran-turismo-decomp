@@ -222,11 +222,11 @@ GT_FUNCTION(0x08B32DA0u, construct_or_destroy_static_objects_2, Void, (Game &gam
     }
     if (selector == 1u) {
         Class_08CDA820_construct(game, &g_static_object_slot_0, &g_id_request_packet);
-        func_08B218D4(game, &g_08D691AC, g_08CE0C8C, &g_static_object_slot_0);
+        func_08B218D4(game, &g_static_object_instance, g_08CE0C8C, &g_static_object_slot_0);
         const u32 old = g_value_chain_head;
-        g_value_chain_head = &g_08D691A4;
-        g_08D691A4 = old;
-        g_08D691A8 = &g_08D691AC;
+        g_value_chain_head = &g_static_object_chain_node;
+        g_static_object_chain_node = old;
+        g_static_object_handle = &g_static_object_instance;
         frame.close();
         func_08B20BE0(game, &g_static_object_list_node, 0x08B32A3Cu, 0x08B32A54u, 0x08B32A6Cu);
     } else {

@@ -199,7 +199,7 @@ GT_FUNCTION(0x08875AD8u, run_script_commands, Word, (Game &game, u32 object, u32
             const u32 piece = get_next_token(game, reader, 1u);
             if (piece == 0u) break;
             append_c_string_at_end(game, line, piece);
-            append_c_string_at_end(game, line, data_08C9FFB0);
+            append_c_string_at_end(game, line, data_script_command_suffix);
             if (s8_at(game, reader + 0xCu) == ';') break;
         }
         if (s8_at(game, line) == 0) {
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08875AD8u, run_script_commands, Word, (Game &game, u32 object, u32
                 outcome = Outcome::handled;
             }
         }
-        empty_header = g_08CB6054;
+        empty_header = g_empty_script_header;
         release_string_311(game.rt, game.ctx, text.f0, empty_header, frame.at(1u));
         if (outcome != Outcome::handled) {
             result = outcome == Outcome::stop ? 1u : 0u;

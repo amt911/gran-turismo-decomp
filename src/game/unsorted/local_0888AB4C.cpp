@@ -30,7 +30,7 @@ GT_FUNCTION(0x0888AB4Cu, initialize_entry_table_2, Word, (Game &game, Ptr<Object
     object->fD70 = 0u;
     u32 result = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
-        result = initialize_entry(game, object, i, table_08C89A84, fourth, 0u, 0u, 1u);
+        result = initialize_entry(game, object, i, table_entry_initialization_data, fourth, 0u, 0u, 1u);
         object->layout_indices[i] = 0u;
         object->f1558[i] = 0xFFFFu;
         object->f1C20[i] = 0u;
@@ -95,10 +95,10 @@ GT_FUNCTION(0x08B73D9Cu, install_unwind_context, Word, (Game &game, Ptr<Object_0
         put(game, frame.at(0u), holder->f4CC);
         holder->f74 = frame.at(0u);
     }
-    visible.set(3u, data_08D72CE6);
+    visible.set(3u, data_bytecode_kinds_end);
     u32 target = scene;
     u32 source = holder;
-    for (u32 size = table_bytecode_kinds; size != data_08D72CE6; ++size, target += 4u, source += 4u) {
+    for (u32 size = table_bytecode_kinds; size != data_bytecode_kinds_end; ++size, target += 4u, source += 4u) {
         const Ptr<u8> from = word(game, source);
         const Ptr<Object_0880D054_2> to = word(game, target);
         if (from != 0u && to != 0u && to != from) {
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08B73D9Cu, install_unwind_context, Word, (Game &game, Ptr<Object_0
     }
     visible.set(0u, source);
     visible.set(1u, target);
-    visible.set(2u, data_08D72CE6);
+    visible.set(2u, data_bytecode_kinds_end);
     if (scene->f74 != 0u) {
         frame.~Frame();
         visible.~VisibleRegisters();

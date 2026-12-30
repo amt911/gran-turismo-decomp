@@ -161,7 +161,7 @@ GT_FUNCTION(0x089F5448u, mFocusLeaveEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089F546Cu, mFocusLeaveEvent_forget_class, Word, (Game &game)) {
     g_m_focus_leave_event_class = 0u;
-    return ((data_08CFD9AC) & 0xFFFF0000u);
+    return ((data_focus_leave_event_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089F5478u, mFocusLeaveEvent_holder_class, Word, (Game &game)) {
@@ -185,7 +185,7 @@ GT_FUNCTION(0x089F54ACu, mFocusLeaveEvent_enlist_class, Word, (Game &game, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF5998, text_08CA8278, 0x24u, 0x089F5448u, 0x089F58A0u, 0x089F546Cu);
+        return ClassRecord_enlist(game, &g_focus_leave_event_class_record, text_08CA8278, 0x24u, 0x089F5448u, 0x089F58A0u, 0x089F546Cu);
     }
     return 0xFFFFu;
 }
@@ -310,7 +310,7 @@ GT_FUNCTION(0x089F5A9Cu, mFocusEnterEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089F5AC0u, mFocusEnterEvent_forget_class, Word, (Game &game)) {
     g_m_focus_enter_event_class = 0u;
-    return ((data_08CFD9C8) & 0xFFFF0000u);
+    return ((data_focus_enter_event_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089F5ACCu, mFocusEnterEvent_holder_class, Word, (Game &game)) {
@@ -333,7 +333,7 @@ GT_FUNCTION(0x089F5B00u, mFocusEnterEvent_enlist_class, Word, (Game &game, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF59B4, text_08CA82F4, 0x24u, 0x089F5A9Cu, 0x089F5EF4u, 0x089F5AC0u);
+        return ClassRecord_enlist(game, &g_focus_enter_event_class_record, text_08CA82F4, 0x24u, 0x089F5A9Cu, 0x089F5EF4u, 0x089F5AC0u);
     }
     return 0xFFFFu;
 }
@@ -505,7 +505,7 @@ GT_FUNCTION(0x089F60F8u, mFadeActor_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089F611Cu, mFadeActor_forget_class, Word, (Game &game)) {
     g_m_fade_actor_class = 0u;
-    return ((data_08CFD9F4) & 0xFFFF0000u);
+    return ((data_fade_actor_class_id) & 0xFFFF0000u);
 }
 
 // 0x089F6128 (a0 = this): the vtables, the 1.0 / 2.0 floats at +0x80 / +0x88, the zeroed fields. v0 = 0x08CC7E40.
@@ -900,7 +900,7 @@ GT_FUNCTION(0x089F786Cu, mFaceColorInterpolator_make_class, Word, (Game &game)) 
 
 GT_FUNCTION(0x089F7890u, mFaceColorInterpolator_forget_class, Word, (Game &game)) {
     g_m_face_color_interpolator_class = 0u;
-    return ((data_08CFDAB0) & 0xFFFF0000u);
+    return ((data_face_color_interpolator_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089F789Cu, mFaceColorInterpolator_holder_class, Word, (Game &game)) {
@@ -958,7 +958,7 @@ GT_FUNCTION(0x089F7944u, mFaceColorInterpolator_enlist_class, Word, (Game &game,
     GT_LOCAL(Object_08C0C330_2, local_20, 0x20u);
     if (initialise != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    ClassRecord_enlist(game, &g_08CF5A9C, text_08CA84B4, 0xB8u, 0x089F786Cu, 0x089F9164u, 0x089F7890u);
+    ClassRecord_enlist(game, &g_face_color_interpolator_class_record, text_08CA84B4, 0xB8u, 0x089F786Cu, 0x089F9164u, 0x089F7890u);
     func_0897D534(game, &g_08CF5A8C, text_08CA84B4, 0x089F8B0Cu, 0x089F8AC8u);
     u32 first = method_08C8DA88[0u];
     u32 second = g_08C8DA8C;

@@ -52,11 +52,11 @@ GT_FUNCTION(0x08B330E0u, func_08B330E0, Word, (Game &game, u32 what, u32 priorit
     if (what == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
         Class_08CDA840_construct(game, pointer_cast<Object_08B32EC4>(&g_id_request_packet));
-        func_08B218D4(game, &g_08D691D0, g_08CE0D9C, &g_id_request_packet);
+        func_08B218D4(game, &g_id_request_object, g_08CE0D9C, &g_id_request_packet);
         const u32 head = g_value_chain_head;
         g_value_chain_head = &g_08D691C8;
         g_08D691C8 = head;
-        g_08D691CC = &g_08D691D0;
+        g_id_request_handle = &g_id_request_object;
         return 0x08D70000u;
     }
     if (what != 0u) return 1u;

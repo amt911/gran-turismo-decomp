@@ -59,7 +59,7 @@ GT_FUNCTION(0x0887C0A8u, update_input_state, Word, (Game &game, Ptr<Object_0887C
     // Three flag words: a shared bit forces the slot to 0x1C and marks +0x24; a slot only this side owns counts down
     // to zero and is then set to 9.
     for (u32 i = 0u; i < 3u; ++i) {
-        const u32 mask = word(game, data_08C8983C + 4u * i);
+        const u32 mask = word(game, data_input_state_masks + 4u * i);
         const u32 own = mask & flags;
         if ((shared & mask) != 0u) {
             self->f24 |= own;

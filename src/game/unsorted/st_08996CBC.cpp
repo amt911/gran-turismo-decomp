@@ -141,7 +141,7 @@ GT_FUNCTION(0x0899CD50u, create_script_event_3, Void, (Game &game, u32 out)) {
     GT_LOCAL(Object_08B85EB8, text, 8u);
     GT_LOCAL(u32, name, 4u);
     GT_LOCAL(u32, result, 0xCu);
-    String_from_text(game, &text, table_08C8C454, frame.at(1u));
+    String_from_text(game, &text, table_script_event_3_text, frame.at(1u));
     hArray_new_object(game, &name);
     add_new_script_event(game, address_of(result), 0u, 0u, address_of(text), address_of(name));
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);

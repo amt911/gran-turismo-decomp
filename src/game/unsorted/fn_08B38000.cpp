@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B38C00u, func_08B38C00, Word, (Game &game, Ptr<Object_08B38C00> 
     self->f8 = static_cast<u16>(half);
     self->reference_count = 0u;
     self->buffer = 0u;
-    self->method = methods_08CDA8E8;
+    self->fC = methods_08CDA8E8;
     self->f14.method_table = methods_08CDA8F8;
     self->f14.owner = pointer_cast<Object_08B38C00>(first);
     u32 result = methods_08CDA8E8;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08B38C78u, func_08B38C78, Void, (Game &game, Ptr<Object_08B38C00> 
     self->f8 = static_cast<u16>(half);
     self->reference_count = 0u;
     self->buffer = 0u;
-    self->method = methods_08CDA8E8;
+    self->fC = methods_08CDA8E8;
     self->f14.method_table = methods_08CDA8F8;
     self->f14.owner = pointer_cast<Object_08B38C00>(first);
     if (first != 0u) {

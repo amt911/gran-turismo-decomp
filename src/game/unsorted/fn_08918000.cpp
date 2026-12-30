@@ -59,7 +59,7 @@ GT_FUNCTION(0x08918298u, set_flags_and_record_list, Void, (Game &game, Ptr<Objec
         GT_FRAME(0x20u);
         (void)set_flags_and_reset_state(game, self->element_refs[0u], first_byte, second_byte, third_byte);
         const u32 level = func_08917840(game, pointer_cast<Object_08917840>(self));
-        const Ptr<Object_08927350_2> table = static_cast<s32>(level) < 2 ? (&g_low_level_record_table).address : data_08CDDAA8.address;
+        const Ptr<Object_08927350_2> table = static_cast<s32>(level) < 2 ? (&g_low_level_record_table).address : data_high_level_record_table.address;
         (void)set_record_list(game, self->element_refs[0u], 0u, table);
         self->f18 = first_byte;
     }
@@ -441,7 +441,7 @@ GT_FUNCTION(0x089193B8u, Class_08CC5AE8_update_replay_camera, Word, (Game &game,
         // f12 as the original leaves it at this call.
         const Ptr<Vector4> own = call_virtual(game, director, 0x38u, {director}, {(mode & 0x200u) != 0u ? t : last_spring}).v0;
         put_float(game, target, own->x);
-        put_float(game, target + 4u, own->y + g_08CDDBB4);
+        put_float(game, target + 4u, own->y + g_replay_camera_y_offset);
         put_float(game, target + 8u, own->z);
         put_float(game, target + 0xCu, own->w);
     }
@@ -507,10 +507,10 @@ GT_FUNCTION(0x089193B8u, Class_08CC5AE8_update_replay_camera, Word, (Game &game,
     }
     if ((shot->flags & 0xCu) == 4u) {
         const float pitch = self->f10.f50;
-        const float lead = compute_half_scaled_cosine(game, pitch, psp_mul(self->f10.f70, kDegree), g_08CDDBB0);
+        const float lead = compute_half_scaled_cosine(game, pitch, psp_mul(self->f10.f70, kDegree), g_replay_camera_lead);
         self->f10.f50 = pitch + lead;
     }
-    const float scale = g_08C8A88C;
+    const float scale = g_replay_camera_scale;
     const float fov_now = self->f10.f70;
     const Ptr<float> heading = word(game, yaw_slot);
     *heading += psp_mul(psp_mul(psp_mul(float_at(game, frame.at(0x94u)), fov_now), 0.5f), kDegree);
@@ -522,7 +522,7 @@ GT_FUNCTION(0x089193B8u, Class_08CC5AE8_update_replay_camera, Word, (Game &game,
     if (far_plane < near_limit) self->f10.f74 = near_limit;
     if (1000.0f < self->f10.f74) self->f10.f74 = 1000.0f;
     const float tangent = compute_tangent_2(game, psp_mul(angle, 0.5f));
-    const float lens = psp_mul(g_08C8A888 / (tangent + tangent), g_08C8A880);
+    const float lens = psp_mul(g_replay_camera_lens_numerator / (tangent + tangent), g_replay_camera_lens_factor);
     self->f10.f7C = truncated_word(lens);
     func_08B4E648(game, view);
     const u32 matrix = frame.at(0xC0u);

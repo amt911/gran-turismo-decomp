@@ -259,8 +259,8 @@ GT_FUNCTION(0x0890B92Cu, render_view, Word, (Game &game, Ptr<Object_08869D04_1> 
     if (call_child_virtual(game, pointer_cast<Object_08BDADF8>(&g_view_object)) != 0u) {
         const float ratio = hot::psp_mul(static_cast<float>(signed_of(owner->fF0)), std::bit_cast<float>(0x358637BDu));
         if (!(std::bit_cast<float>(0x3C8CA11Cu) <= ratio)) {
-            const u32 toggled = (g_08CDD7F0 ^ 1u) != 0u ? 1u : 0u;
-            g_08CDD7F0 = toggled;
+            const u32 toggled = (g_render_view_toggle ^ 1u) != 0u ? 1u : 0u;
+            g_render_view_toggle = toggled;
             float scale_x = 0.0f;
             float scale_y = 0.0f;
             if (toggled != 0u) {
@@ -751,7 +751,7 @@ GT_FUNCTION(0x08C227FCu, Class_08CD2CA0_import_module_or_build_error, Word, (Gam
             String_append_text(game, message, text_08CB03A0, 4u);
             GT_LOCAL(u32, piece, 4u);
             for (u32 index = 0u; index != count;) {
-                String_append_text(game, message, table_08CB03A8, 1u);
+                String_append_text(game, message, table_module_import_error_text, 1u);
                 const u32 element = checked(game, word(game, word(game, list_slot + 0x14u) + index * 4u), text_08CB0284);
                 ++index;
                 call_virtual(game, element, 0xCu, {address_of(piece), element});

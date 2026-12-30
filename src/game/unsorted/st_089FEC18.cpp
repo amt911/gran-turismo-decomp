@@ -51,7 +51,7 @@ GT_FUNCTION(0x089FFDA0u, mCompositeActor_destroy, Word, (Game &game, Ptr<mCompos
     {
         GT_FRAME(0x10u);
         object->method_table = methods_of_mCompositeActor;
-        object->secondary_method_table = methods_08CC7588;
+        object->f38 = methods_08CC7588;
         Class_08CCEF10_destroy(game, address_of(object->child_list));
     }
     return mActor_destroy_2(game, pointer_cast<mActor>(object));

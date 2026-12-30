@@ -18,7 +18,7 @@ using namespace structured;
 GT_FUNCTION(0x08B80874u, store_wide_char_checked, Word, (Game &game, Ptr<u32> self, Ptr<u16> second, Ptr<u8> name, u32 fourth, Ptr<u32> out)) {
     GT_FRAME(0x10u);
     if (name == 0u) {
-        name = table_08C97584;
+        name = table_wide_char_name;
         second = 0u;
         fourth = 1u;
     }

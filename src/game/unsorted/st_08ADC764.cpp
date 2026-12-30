@@ -157,7 +157,7 @@ GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id
     found->duration = 0.0f;
     found->stage = 0u;
     found->name = node_arg;
-    found->callback_table = table_08CDFBB4[kind];
+    found->callback_table = table_pool_object_callbacks[kind];
     for (u32 i = 0u; i != 3u; ++i) {
         found->sound_parameters[i].f0 = 0u;
         found->sound_parameters[i].f2 = 0u;
@@ -204,8 +204,8 @@ GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id
     unlink_node_r2115(game, found);
     // link at the front of the list at 0x08D40678
     {
-        const Ptr<Object_08ADDF88> head = g_08D40678;
-        found->f4 = pointer_cast<Object_08ADDF88>(&g_08D40678);
+        const Ptr<Object_08ADDF88> head = g_pool_object_list_head;
+        found->f4 = pointer_cast<Object_08ADDF88>(&g_pool_object_list_head);
         head->f4 = found;
         found->next = head;
         found->f4->next = found;

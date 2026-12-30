@@ -197,7 +197,7 @@ GT_FUNCTION(0x08BEC640u, Class_08CCD9C0_destroy_and_delete, Void, (Game &game, P
 }
 
 GT_FUNCTION(0x08BEC6B4u, Class_08CCD9A8_destroy, Void, (Game &game, Ptr<Object_089B90B4> self)) {
-    const u32 text = self->text;
+    const u32 text = self->f4;
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
     self->method_table = methods_08CCD990;
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08BEC718u, Class_08CCD9A8_destroy_and_delete, Void, (Game &game, P
     GT_FRAME(0x20u);
     {
         const Ptr<Object_089B90B4> self = value;
-        const u32 characters = self->text;
+        const u32 characters = self->f4;
         const u32 header = characters - 0xCu;
         self->method_table = methods_08CCD990;
         if (header != &g_empty_string_sentinel) {
@@ -287,10 +287,10 @@ GT_FUNCTION(0x08BEC8CCu, initialize_vector_interpolator_node, Void, (Game &game,
 
 GT_FUNCTION(0x08BEC8E8u, push_listed_name_node, Word, (Game &game, Ptr<Object_08BEC8E8> node)) {
     if (node != 0u) {
-        node->fC = g_08D76A64;
-        g_08D76A64 = node;
+        node->fC = g_listed_name_free_list_head;
+        g_listed_name_free_list_head = node;
     }
-    return g_08D76A64;
+    return g_listed_name_free_list_head;
 }
 
 GT_FUNCTION(0x08BEC904u, initialize_global_node, Word, (Game &game, Ptr<Object_08BEC8E8> self, u32 value, Ptr<Object_08BEC904_2> pair)) {
@@ -355,13 +355,13 @@ GT_FUNCTION(0x08BECD5Cu, make_void_native_method_3, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08BECDA4u, get_listed_names_tree, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76A50 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76A50)) != 0u) {
-            g_08D76A78 = &g_08D76A6C;
+        if (g_listed_names_tree_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_listed_names_tree_is_ready)) != 0u) {
+            g_listed_names_tree_end = &g_listed_names_tree_root;
             g_08D76A7C = 0u;
-            g_08D76A6C = 0u;
+            g_listed_names_tree_root = 0u;
             g_08D76A70 = 0u;
-            g_08D76A74 = &g_08D76A6C;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76A50));
+            g_listed_names_tree_begin = &g_listed_names_tree_root;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_listed_names_tree_is_ready));
             (void)libc_atexit(game, 0x089751ACu);
         }
     }
@@ -371,13 +371,13 @@ GT_FUNCTION(0x08BECDA4u, get_listed_names_tree, Word, (Game &game)) {
 GT_FUNCTION(0x08BECE24u, get_mvectorinterpolator_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76A58 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76A58)) != 0u) {
-            g_08D76A90 = &g_08D76A84;
+        if (g_mvectorinterpolator_property_map_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_mvectorinterpolator_property_map_is_ready)) != 0u) {
+            g_mvectorinterpolator_property_map_end = &g_mvectorinterpolator_property_map_root;
             g_08D76A94 = 0u;
-            g_08D76A84 = 0u;
+            g_mvectorinterpolator_property_map_root = 0u;
             g_08D76A88 = 0u;
-            g_08D76A8C = &g_08D76A84;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76A58));
+            g_mvectorinterpolator_property_map_begin = &g_mvectorinterpolator_property_map_root;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_mvectorinterpolator_property_map_is_ready));
             (void)libc_atexit(game, 0x089751BCu);
         }
     }
@@ -886,13 +886,13 @@ GT_FUNCTION(0x08BEE82Cu, remove_matching_nodes, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08BEE9BCu, get_empty_container, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76A98 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76A98)) != 0u) {
-            g_08D76AB0 = &g_08D76AA4;
+        if (g_empty_container_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_empty_container_is_ready)) != 0u) {
+            g_empty_container_end = &g_empty_container_root;
             g_08D76AB4 = 0u;
-            g_08D76AA4 = 0u;
+            g_empty_container_root = 0u;
             g_08D76AA8 = 0u;
-            g_08D76AAC = &g_08D76AA4;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76A98));
+            g_empty_container_begin = &g_empty_container_root;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_empty_container_is_ready));
             (void)libc_atexit(game, 0x0897D65Cu);
         }
     }
@@ -901,10 +901,10 @@ GT_FUNCTION(0x08BEE9BCu, get_empty_container, Word, (Game &game)) {
 
 GT_FUNCTION(0x08BEEA3Cu, push_text_pair_node, Word, (Game &game, Ptr<Object_08BEEA3C> node)) {
     if (node != 0u) {
-        node->fC = g_08D76AC0;
-        g_08D76AC0 = node;
+        node->fC = g_text_pair_free_list_head;
+        g_text_pair_free_list_head = node;
     }
-    return g_08D76AC0;
+    return g_text_pair_free_list_head;
 }
 
 GT_FUNCTION(0x08BEEA58u, func_08BEEA58, Word, (Game &game, u32 self, Ptr<Object_0897E4F0_1> pointer, u32 argument_value)) {
@@ -1052,13 +1052,13 @@ GT_FUNCTION(0x08BEEF60u, swap_strings, Void, (Game &game, Ptr<Object_08BEEF60> p
 GT_FUNCTION(0x08BEEFA0u, get_empty_tooltip_face_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76AB8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76AB8)) != 0u) {
-            g_08D76AD4 = &g_08D76AC8;
+        if (g_empty_tooltip_face_property_map_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_empty_tooltip_face_property_map_is_ready)) != 0u) {
+            g_empty_tooltip_face_property_map_end = &g_empty_tooltip_face_property_map_root;
             g_08D76AD8 = 0u;
-            g_08D76AC8 = 0u;
+            g_empty_tooltip_face_property_map_root = 0u;
             g_08D76ACC = 0u;
-            g_08D76AD0 = &g_08D76AC8;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76AB8));
+            g_empty_tooltip_face_property_map_begin = &g_empty_tooltip_face_property_map_root;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_empty_tooltip_face_property_map_is_ready));
             (void)libc_atexit(game, 0x0897FC38u);
         }
     }

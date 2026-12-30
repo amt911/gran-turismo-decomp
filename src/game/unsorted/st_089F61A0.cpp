@@ -143,7 +143,7 @@ GT_FUNCTION(0x089FF1C0u, mCompositeActor_construct_2, Word, (Game &game, Ptr<mCo
     GT_FRAME(0x10u);
     mActor_construct(game, pointer_cast<mActor>(object));
     object->method_table = methods_of_mCompositeActor;
-    object->secondary_method_table = methods_08CC7588;
+    object->f38 = methods_08CC7588;
     Class_08CCEF10_construct_2(game, address_of(object->child_list), pointer_cast<Object_08808D54>(object));
     object->loop_count = 1u;
     object->f98 = 0u;

@@ -185,12 +185,12 @@ GT_FUNCTION(0x08B60DB8u, initialize_number_punctuation, Word, (Game &game, Ptr<O
     }
     object->f24 = 0x2Eu;
     const Ptr<Object_08C595BC> stored = self->f8;
-    object->f8 = data_08C95DFC;
+    object->f8 = data_number_punctuation;
     stored->f25 = 0x2Cu;
     object->fC = 0u;
     object->f10 = 0u;
     for (u32 i = 0u; i != 0x24u; ++i) {
-        const Ptr<u8> from = g_08CE0E10 + i;
+        const Ptr<u8> from = g_number_punctuation_source + i;
         const Ptr<Object_08C595BC> target = self->f8;
         target->f26[i] = *from;
     }

@@ -41,7 +41,7 @@ GT_FUNCTION(0x0893B160u, get_wheel_curve_outputs, Void, (Game &game, Ptr<Car> se
     const Ptr<CarRecord> inputs = self->record;
     const Ptr<Object_0893B160_entry> entry = get_indexed_state_member(game, self, static_cast<u32>(key));
     if (entry->f10C == 0u) {
-        bits(*out_value) = g_08CF29D8;
+        bits(*out_value) = g_wheel_curve_output_bits;
         *out_scale = 0.0f;
         return;
     }

@@ -271,11 +271,11 @@ GT_FUNCTION(0x08ACCD2Cu, func_08ACCD2C, Void, (Game &game, Ptr<Object_08ACCB50> 
 // 0x08ACCD34 (a0, a1 = object, value = a word, a3 = an argument): value is stored at the global 0x08D00408 and its address becomes
 // a3; the tail call func_08C7AD20 gets word(a1+0xB4), word(a1+0xBC), word(a1+0xD0), 0x08D00408 and a3 as t0.
 GT_FUNCTION(0x08ACCD34u, decode_avc_frame, Word, (Game &game, Ptr<Object_08ACCD34>, Ptr<Object_08ACCD34_1> object, Ptr<u8> value, u32 last)) {
-    g_08D00408 = value;
+    g_avc_decode_result = value;
     const u32 argument3 = word(game, object + 0xD0u);
     const u32 argument0 = word(game, object + 0xB4u);
     const Ptr<Object_08ACCD34_argument1> argument1 = object->f0.fBC;  // the jump's delay slot runs before the tail call
-    return platform::mpeg_avc_decode(game, argument0, argument1, argument3, &g_08D00408, last);
+    return platform::mpeg_avc_decode(game, argument0, argument1, argument3, &g_avc_decode_result, last);
 }
 
 // 0x08ACCD54 (a1 = object, init_flag = a pointer to a word): tail jump into platform::mpeg_atrac_decode(object[0xB0], object[0xB8], output_buffer, *init_flag)

@@ -150,8 +150,8 @@ GT_FUNCTION(0x08B93734u, cast_to_static_type_2, Word, (Game &game, u32 self)) {
             cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_static_node_family_is_ready_b));
         }
         if (g_static_node_family_is_ready_a == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_static_node_family_is_ready_a)) != 0u) {
-            g_08D752C0 = data_static_type_info_table;
-            g_08D752BC = &g_08D752C4;
+            g_static_type_info_table = data_static_type_info_table;
+            g_static_type_object = &g_08D752C4;
             g_08D752B8 = 0u;
             cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_static_node_family_is_ready_a));
         }

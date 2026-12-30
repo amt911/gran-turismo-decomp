@@ -286,7 +286,7 @@ GT_FUNCTION(0x08B48DCCu, UnitSystem_get_unit_of_temperature, Word, (Game &game, 
     switch (self->f14) {
     case 1u: return text_08CB56F4;
     case 2u: return text_08CB56E8;
-    case 0u: return data_08CB56F0;
+    case 0u: return data_temperature_unit_0;
     default: return text_08CB5694;
     }
 }
@@ -440,7 +440,7 @@ GT_FUNCTION(0x08B49688u, func_08B49688, Word, (Game &, u32 category)) {
 // otherwise x mod 10 of 1, 2, 3 gives 0x08CB575C, 0x08CB5760, 0x08CB5764 and any other remainder 0x08CB5758. For any
 // other n the result is 0x08C955B4. v0 = the result (the remainders are signed, from multiply-high by reciprocals).
 GT_FUNCTION(0x08B496C0u, get_ordinal_suffix, Word, (Game &, u32 n, s32 x)) {
-    constexpr u32 kDefault = data_08C955B4;
+    constexpr u32 kDefault = data_default_ordinal_suffix;
     if (n != 1u && n != 2u) {
         return kDefault;
     }

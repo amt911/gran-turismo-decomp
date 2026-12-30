@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B38DF0u, Class_08CDA928_destroy_and_free, Void, (Game &game, Ptr
         Class_08CDA908_destroy(game, address_of(object->f1C));
         Class_08CDA908_destroy(game, address_of(object->f14));
         const Ptr<Object_08C4F1B4> buffer = object->buffer;
-        object->method = methods_08CDA8F8;
+        object->fC = methods_08CDA8F8;
         if (buffer != 0u) {
             const u32 references = buffer->reference_count - 1u;
             buffer->reference_count = references;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08B3E280u, init_object_with_1000, Word, (Game &game, Ptr<Object_08
     object->f15 = 0u;
     object->f2C = 0u;
     object->f30 = 0u;
-    const u32 result = gt_libc_memset(game, address_of(object->name), 0u, 0x20u);
+    const u32 result = gt_libc_memset(game, address_of(object->f34), 0u, 0x20u);
     object->heap = 0u;
     object->f54 = 0u;
     object->f58 = 0u;

@@ -393,7 +393,7 @@ GT_FUNCTION(0x088C97DCu, init_or_destroy_global_mutex, Word, (Game &game, u32 co
         state->f18 = 0u;
         state->f28 = 0u;
         state->f0 = 0xFFFFFFFFu;
-        LightMutex_create(game, &g_08CE3C08);
+        LightMutex_create(game, &g_global_mutex);
         // The original then spins in an empty delay loop, which leaves these values.
         return 0xFFFFFFFFu;
     }
@@ -401,7 +401,7 @@ GT_FUNCTION(0x088C97DCu, init_or_destroy_global_mutex, Word, (Game &game, u32 co
         return 0xFFFFu;
     }
     if (priority != 0xFFFFu) return 0xFFFFu;
-    return LightMutex_delete_mutex(game, &g_08CE3C08);
+    return LightMutex_delete_mutex(game, &g_global_mutex);
 }
 
 // 0x088C98F0: same as 0x088C7920 — copies the 3-float vector at source into dest and sets dest.w = 1.0f (f0 = 1.0f).
@@ -501,14 +501,14 @@ GT_FUNCTION(0x088CA2B0u, func_088CA2B0, Void, (Game &game, u32, u32 value, u32 c
 }
 
 GT_FUNCTION(0x088CA548u, get_forwarded_static_instance, Word, (Game &game)) {
-    const u32 value = static_cast<u32>(g_08CE6DF0);
+    const u32 value = static_cast<u32>(g_forwarded_static_instance_is_ready);
     if (value == 0u) {
         GT_FRAME(0x10u);
-        if (static_cast<u32>(cxa_guard_acquire(game, &g_08CE6DF0)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_forwarded_static_instance_is_ready)) != 0u) {
             if (false) put8(game, &g_08CE6DFC, static_cast<u8>(0u));
             else g_08CE6DFC = 0u;
             g_forwarded_static_instance = methods_08CC3488;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08CE6DF0));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_forwarded_static_instance_is_ready));
             (void)libc_atexit(game, 0x088CA654u);
         }
     }
@@ -880,8 +880,8 @@ GT_FUNCTION(0x088CBC70u, init_or_destroy_static_blocks, Word, (Game &game, u32 s
             return 0xFFFFu;
         }
         for (u32 block = 0; block < 4u; ++block) {
-            const Ptr<Object_088CBC70_base> base = data_08CE6E10 + 0xB60u * block;
-            const Ptr<Object_088CBC70_words> words = data_08CE6E38 + 0xB60u * block;
+            const Ptr<Object_088CBC70_base> base = data_static_block_base_table + 0xB60u * block;
+            const Ptr<Object_088CBC70_words> words = data_static_block_words_table + 0xB60u * block;
             LightMutex_create(game, address_of(base->f0));
             words->f0 = 0u;
             words->f4 = 0xFFFFFFFFu;
@@ -933,7 +933,7 @@ GT_FUNCTION(0x088CBC70u, init_or_destroy_static_blocks, Word, (Game &game, u32 s
     }
     u32 result = 0xFFFFu;
     for (u32 block = 0; block < 4u; ++block) {
-        const Ptr<Object_088CBBC8> base = data_08CE9030 - 0xB60u * block;
+        const Ptr<Object_088CBBC8> base = data_static_block_secondary_base - 0xB60u * block;
         reset_record_tables(game, base);
         result = LightMutex_delete_mutex(game, base);
     }
@@ -978,7 +978,7 @@ GT_FUNCTION(0x088CBEB0u, wrap_angles_and_steps, Void, (Game &game, Ptr<Object_08
 // destructor. v0 = the object's address.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the guard byte already set and cxa_guard_acquire answering 0 (both land on the epilogue with v0 = the object's address): the compared cases always build.
 GT_FUNCTION(0x088CBFD4u, get_driving_line_disp_flags, Word, (Game &game)) {
-    constexpr Ptr<s8> guard = table_08CE9B98;
+    constexpr Ptr<s8> guard = table_driving_line_flags_guard;
     constexpr Ptr<Object_088CB414> object = &g_driving_line_display_object;
     GT_FRAME(0x10u);
     const u32 flag = static_cast<u32>(*guard);

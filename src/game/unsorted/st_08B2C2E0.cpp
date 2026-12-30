@@ -65,8 +65,8 @@ GT_FUNCTION(0x08B2DE00u, func_08B2DE00, Word, (Game &game)) {
 GT_FUNCTION(0x08B2DE6Cu, store_wide_result, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u64 result = func_08B2E05C(game);
-    g_08D68D68 = static_cast<u32>(result);
-    g_08D68D6C = static_cast<u32>(result >> 32);
+    g_wide_result_low = static_cast<u32>(result);
+    g_wide_result_high = static_cast<u32>(result >> 32);
     return static_cast<u32>(result);
 }
 

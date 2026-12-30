@@ -259,13 +259,13 @@ GT_FUNCTION(0x089161F0u, init_or_destroy_static_record, Word, (Game &game, u32 r
         record->f10 = 0u;
         record->f14 = 0u;
         record->f0 = 0u;
-        LightMutex_create(game, &g_08CF2094);
+        LightMutex_create(game, &g_static_record_mutex);
         record->f34 = 1.0f;
         for (u32 offset = 0x1Cu; offset <= 0x30u; offset += 4u) put(game, record + offset, 0u);
-        for (u32 address = data_08CF2064; address != data_08CF2068; ++address) *Ptr<u8>{address} = 0u;
+        for (u32 address = data_static_record_start; address != data_static_record_end; ++address) *Ptr<u8>{address} = 0u;
         return record;
     }
-    if (request == 0u && selector == 0xFFFFu) return LightMutex_delete_mutex(game, &g_08CF2094);
+    if (request == 0u && selector == 0xFFFFu) return LightMutex_delete_mutex(game, &g_static_record_mutex);
     return 0xFFFFu;
 }
 

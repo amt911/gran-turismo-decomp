@@ -51,7 +51,7 @@ GT_FUNCTION(0x0881A968u, store_car_if_owned, Word, (Game &game, Ptr<Object_0881A
     if (signed_of(answer) <= 0) {
         return 0u;
     }
-    object->entry_header[0u].fC = fourth;
+    object->f0[0u].fC = fourth;
     object->id_low = second;
     object->id_high = third;
     return 1u;

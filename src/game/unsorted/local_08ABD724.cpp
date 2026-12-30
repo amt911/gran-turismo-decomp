@@ -62,7 +62,7 @@ GT_FUNCTION(0x08ABD724u, get_lower_of_two_results, DoubleWord, (Game &game)) {
 
 // Copies the chain at the global 0x08D40638 into the array at out; returns the count.
 GT_FUNCTION(0x08ADB39Cu, copy_chain_to_array, Word, (Game &game, Ptr<u32> out)) {
-    return copy_chain(game, out, table_08D40638);
+    return copy_chain(game, out, table_chain);
 }
 
 // Copies the chain at the global 0x08D4067C into the array at out; returns the count.

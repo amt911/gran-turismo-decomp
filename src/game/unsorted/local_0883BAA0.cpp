@@ -218,7 +218,7 @@ GT_FUNCTION(0x08A6B640u, assign_constant_string, Void, (Game &game, u32 destinat
 
 // Assigns a0 the string made by 0x08B85EB8 from 0x08C8F614 (copied by 0x08A89DA8), releasing the old text.
 GT_FUNCTION(0x08A89E08u, assign_global_string, Void, (Game &game, u32 destination)) {
-    assign_string_from(game, destination, table_08C8F614, 0x08A89DA8u);
+    assign_string_from(game, destination, table_global_string_text, 0x08A89DA8u);
 }
 
 GT_FUNCTION(0x08BAD614u, Class_08CC2530_destroy, Word, (Game &game, Ptr<Object_08BAD540> self)) {

@@ -745,7 +745,7 @@ GT_STRUCT(Object_0886B5A4, 0x18) {
 GT_STRUCT(Object_0887C4B4, 0xc) {
     GT_STRUCT_BEGIN(Object_0887C4B4, 0xc)
     GT_MEMBER(u32, method_table, 0x0);
-    GT_MEMBER(Ptr<Object_0887C2BC>, holder, 0x4);
+    GT_MEMBER(Ptr<Object_0887C2BC>, f4, 0x4);
     GT_MEMBER(Ptr<u32>, instance, 0x8);
 };
 
@@ -3752,7 +3752,7 @@ GT_STRUCT(Object_0895E63C, 0x6c) {
     GT_MEMBER(float, negative_slip_threshold, 0x0);
     GT_MEMBER(float, reduction_factor, 0x4);
     GT_MEMBER(float, upper_slip_threshold, 0x8);
-    GT_MEMBER(float, base_value, 0xc);
+    GT_MEMBER(float, fC, 0xc);
     GT_MEMBER(float, lower_slip_threshold, 0x10);
     GT_MEMBER(float, base_value_2, 0x14);
     GT_MEMBER(float, top_value, 0x18);
@@ -4446,7 +4446,7 @@ GT_STRUCT(Object_08C16984, 0xc) {
     GT_STRUCT_BEGIN(Object_08C16984, 0xc)
     GT_MEMBER(Ptr<Object_08C15F9C>, begin, 0x0);
     GT_MEMBER(Ptr<Object_08C15F9C>, end, 0x4);
-    GT_MEMBER(u32, capacity, 0x8);
+    GT_MEMBER(u32, f8, 0x8);
 };
 
 GT_STRUCT(Object_08A15800_1, 0x2c) {
@@ -5005,7 +5005,7 @@ GT_STRUCT(Object_08AD8960_2, 0x4) {
 
 GT_STRUCT(Object_08AD8C18, 0x10) {
     GT_STRUCT_BEGIN(Object_08AD8C18, 0x10)
-    GT_MEMBER(Ptr<Object_08AD8C18>, head, 0x0);
+    GT_MEMBER(Ptr<Object_08AD8C18>, f0, 0x0);
     GT_MEMBER(Ptr<Object_08AD8C18>, tail, 0x4);
     GT_MEMBER(u32, f8, 0x8);
     GT_MEMBER(u32, fC, 0xc);
@@ -5718,7 +5718,7 @@ GT_STRUCT(Object_08BEF140, 0x4) {
 GT_STRUCT(Object_08C01C34, 0x18) {
     GT_STRUCT_BEGIN(Object_08C01C34, 0x18)
     GT_MEMBER(u32, f4, 0x4);
-    GT_MEMBER(Ptr<Object_08C01C34_1>, child, 0x8);
+    GT_MEMBER(Ptr<Object_08C01C34_1>, f8, 0x8);
     GT_MEMBER(Ptr<Object_089C946C_node>, head, 0xc);
     GT_MEMBER(Ptr<Object_089C946C_node>, tail, 0x10);
     GT_MEMBER(u32, f14, 0x14);

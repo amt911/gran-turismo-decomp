@@ -30,10 +30,10 @@ using namespace structured;
 GT_FUNCTION(0x088F574Cu, init_suspension_records, Word, (Game &game)) {
     GT_FRAME(0x30u);
     const float scale = float_of(0x451F6000u);
-    for (u32 index = 0u; index != 4u; ++index) reset_and_cap_bytes(game, &g_08CDD6E4 + index * 0x28u, 0u);
-    Ptr<Object_0893A854_1> name = &g_08CDD6E4;
+    for (u32 index = 0u; index != 4u; ++index) reset_and_cap_bytes(game, &g_suspension_records + index * 0x28u, 0u);
+    Ptr<Object_0893A854_1> name = &g_suspension_records;
     Ptr<Object_0893A854> record = &g_suspension_record;
-    Ptr<Object_088F574C_table> table = &g_08CDD700;
+    Ptr<Object_088F574C_table> table = &g_suspension_table;
     u32 attached = 0u;
     for (u32 step = 0u; step != 4u; ++step) {
         gt_libc_memset(game, pointer_cast<u8>(record), 0u, 0x84u);

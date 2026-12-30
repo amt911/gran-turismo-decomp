@@ -616,7 +616,7 @@ GT_FUNCTION(0x08BB3490u, free_heap_block, Void, (Game &game, Ptr<Object_08BB3490
         g_08D75F6C = 0u;
         g_08D75F60 = 0u;
         g_08D75F64 = 0u;
-        g_08D75F70 = &g_pool_list_sentinel;
+        g_pool_list_head = &g_pool_list_sentinel;
         g_08D75F78 = 0u;
         g_08D75F7C = 0u;
         g_08D75F80 = 0u;
@@ -624,7 +624,7 @@ GT_FUNCTION(0x08BB3490u, free_heap_block, Void, (Game &game, Ptr<Object_08BB3490
         cxa_guard_release(game, &g_pool_state_is_ready);
         libc_atexit(game, 0x088B8234u);
     }
-    Ptr<Object_08BB3490_after> previous = g_08D75F70;
+    Ptr<Object_08BB3490_after> previous = g_pool_list_head;
     block -= 8u;
     for (;;) {
         const Ptr<Object_08BB3490_after> next = previous->f0;
@@ -653,7 +653,7 @@ GT_FUNCTION(0x08BB3490u, free_heap_block, Void, (Game &game, Ptr<Object_08BB3490
     } else {
         previous->f0 = block;
     }
-    g_08D75F70 = previous;
+    g_pool_list_head = previous;
 }
 
 } // namespace gt::game

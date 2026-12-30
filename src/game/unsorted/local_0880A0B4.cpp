@@ -4786,7 +4786,7 @@ GT_FUNCTION(0x08A55690u, stString_get_value, Word, (Game &game, Ptr<stString> ou
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    u32 text = &g_08C8E9C8;
+    u32 text = &g_st_string_text;
     if (x->value_size != 0u) {
         text = y->f1C;
         if (text == 0u) {
@@ -5640,7 +5640,7 @@ GT_FUNCTION(0x08ABDD54u, initialize_value_once, Word, (Game &game)) {
     const u32 answer = g_once_initialized_value;
     const u32 result = answer;
     if (answer != 0u) return result;
-    return init_once(game, table_08CFFB48, text_08CB45D4, text_08CB45EC);
+    return init_once(game, table_once_initialized_value, text_08CB45D4, text_08CB45EC);
 }
 
 // make_object_static_pair_2(out): out = {a new 1-byte object, the guarded static}.
@@ -5733,7 +5733,7 @@ GT_FUNCTION(0x08AE28E0u, refresh_status_2, Void, (Game &game, Ptr<Object_08AE28E
 // next sound also drops bit 1.
 GT_FUNCTION(0x08AE63E0u, update_voice_volumes, Void, (Game &game, float master_volume)) {
     const u32 head = g_voice_list;
-    const auto volume = static_cast<u32>(trunc_word(hot::psp_mul(master_volume, g_08CB6134)));
+    const auto volume = static_cast<u32>(trunc_word(hot::psp_mul(master_volume, g_master_volume_scale)));
     auto live = [&](Ptr<Object_08AE63E0_node_live> node) { return static_cast<s32>(node->f8) < 0 ? 0u : node.address; };
     GT_FRAME(0x10u);
     for (Ptr<Object_08AE6268> node = live(head); node != 0u; node = live(node->f4)) {
@@ -5761,13 +5761,13 @@ GT_FUNCTION(0x08AF0A74u, set_channel_volumes_from_floats, Void, (Game &game, u32
     if (entry == 0u) return;
     const u32 answer = try_add_use(game, entry);
     if (answer == 0u) return;
-    const float limit = g_08CB6164;
+    const float limit = g_channel_volume_limit;
     auto clamp = [&](float value) {
         if (!(value < limit)) return limit;
         if (value < 0.0f) return 0.0f;
         return value;
     };
-    const float scale = g_08CB6168;
+    const float scale = g_channel_volume_scale;
     const float cy = hot::psp_mul(clamp(y), scale), cx = hot::psp_mul(clamp(x), scale);
     entry->volume_low = static_cast<u16>(trunc_word(cy));
     entry->volume_high = static_cast<u16>(trunc_word(cx));

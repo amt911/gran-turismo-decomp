@@ -175,7 +175,7 @@ GT_FUNCTION(0x089C5FE0u, mRenderContextPSP_draw_textured_points, Void, (Game &ga
         return;
     }
     if (self->f152 == 1) {
-        const Ptr<Object_089C5FE0_record> record = &g_08C8CC54;
+        const Ptr<Object_089C5FE0_record> record = &g_psp_textured_points_record;
         local_0.picture[0].fC = record->fC;
         local_0.picture[0].f8 = record->f8;
         local_0.picture[0].f4 = record->f4;

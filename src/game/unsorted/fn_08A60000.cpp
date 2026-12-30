@@ -171,7 +171,7 @@ GT_FUNCTION(0x08A60BBCu, hThreadGroup_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A60BE0u, hThreadGroup_forget_class, Word, (Game &game)) {
     g_hthreadgroup_class = 0u;
-    return ((data_08D071D4) & 0xFFFF0000u);
+    return ((data_thread_group_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A60BECu, hThreadGroup_holder_class, Word, (Game &game)) {
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08A60BFCu, hThreadGroup_enlist_class, Word, (Game &game, u32 phase
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF1C0, text_08CB017C, 0x20u, 0x08A60BBCu, 0x08A61438u, 0x08A60BE0u);
+        return ClassRecord_enlist(game, &g_h_thread_group_class_record, text_08CB017C, 0x20u, 0x08A60BBCu, 0x08A61438u, 0x08A60BE0u);
     }
     return 0xFFFFu;
 }
@@ -374,7 +374,7 @@ GT_FUNCTION(0x08A615E4u, hThread_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A61608u, hThread_forget_class, Word, (Game &game)) {
     g_hthread_class = 0u;
-    return ((data_08D071F4) & 0xFFFF0000u);
+    return ((data_h_thread_class_id) & 0xFFFF0000u);
 }
 
 // func_08B1A8D4 with other constants:
@@ -699,7 +699,7 @@ GT_FUNCTION(0x08A61DD4u, set_cursor_to_index, Word, (Game &game, Ptr<Object_08A6
 GT_FUNCTION(0x08A61E3Cu, assign_member_holder_from_argument, Word, (Game &game, Ptr<Object_08A61584> self, Ptr<Object_08A61E3C_1> object)) {
     const Ptr<Object_08A61E3C_mine> mine = address_of(self->pending_result);
       // v0 holds the address when it returns, and at the tail call
-    if (mine != object) return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(mine), object->holder);
+    if (mine != object) return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(mine), object->f0);
     return mine;
 }
 

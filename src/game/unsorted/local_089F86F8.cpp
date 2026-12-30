@@ -80,7 +80,7 @@ GT_FUNCTION(0x08AE753Cu, release_matching_voice_groups, Word, (Game &game, Ptr<O
     Ptr<Object_08AE740C> result = signed_of(link->f8) < 0 ? 1u : 0u;
     Ptr<Object_08AE740C> node = result == 0u ? link : nullptr;
     while (node != 0u) {
-        const Ptr<Object_08AE740C> next = node->previous;
+        const Ptr<Object_08AE740C> next = node->f4;
         const u32 value = static_cast<u32>(signed_of(node->f8) >> (shift & 31u));
         result = signed_of(next->f8) < 0 ? 1u : 0u;
         const Ptr<Object_08AE740C> following = result == 0u ? next : nullptr;

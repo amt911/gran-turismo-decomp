@@ -30,7 +30,7 @@ GT_FUNCTION(0x089377C4u, build_display_text, Void, (Game &game, Ptr<Object_08936
         self->previous_value = part + previous;
     };
     append_c_string_at_end(game, text, name != 0u ? name : text_08CA21A8.address);
-    append_c_string_at_end(game, text, data_08CA221C);
+    append_c_string_at_end(game, text, data_display_text_suffix);
     self->previous_value = 0u;
     for (u32 index = 0u; index != 0x2Cu; ++index) add(load_indexed_database(game, self, index));
     u32 cursor = data_page_items;

@@ -97,7 +97,7 @@ GT_FUNCTION(0x0885D480u, set_string_or_clear, Void, (Game &game, Ptr<Object_0885
     if (source != 0u) {
         GT_FRAME(0x10u);
         libc_strncpy(game, address_of(self->text), source, 0x10u);
-        self->terminator = 0u;
+        self->f13 = 0u;
         return;
     }
     gt_libc_memset(game, address_of(self->text), 0u, 0x11u);

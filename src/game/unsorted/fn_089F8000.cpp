@@ -547,7 +547,7 @@ GT_FUNCTION(0x089FB8E8u, mFBox_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089FB90Cu, mFBox_forget_class, Word, (Game &game)) {
     g_m_f_box_class = 0u;
-    return ((data_08CFDB5C) & 0xFFFF0000u);
+    return ((data_fbox_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089FB918u, construct_scroll_box_base, Void, (Game &game, Ptr<mScrollBox> self)) {

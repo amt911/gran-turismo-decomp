@@ -419,7 +419,7 @@ GT_FUNCTION(0x089B92B8u, mNodeGroup_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089B92DCu, mNodeGroup_forget_class, Word, (Game &game)) {
     g_node_group_class = 0u;
-    return ((data_08CFCC7C) & 0xFFFF0000u);
+    return ((data_node_group_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089B9370u, mNodeGroup_call_member, Word, (Game &game, Ptr<mNodeGroup> self, Ptr<Object_089B9370_1> pointer, u32 argument_value)) {
@@ -617,7 +617,7 @@ GT_FUNCTION(0x089B9E6Cu, mNodeEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089B9E90u, mNodeEvent_forget_class, Word, (Game &game)) {
     g_node_event_class = 0u;
-    return ((data_08CFCCB8) & 0xFFFF0000u);
+    return ((data_node_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089B9E9Cu, mNodeEvent_holder_class, Word, (Game &game)) {
@@ -650,7 +650,7 @@ GT_FUNCTION(0x089B9F24u, mNodeEvent_enlist_class, Word, (Game &game, u32 phase, 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF4CA4, text_08CA5BAC, 0x20u, 0x089B9E6Cu, 0x089BA0A0u, 0x089B9E90u);
+        return ClassRecord_enlist(game, &g_node_event_class_record, text_08CA5BAC, 0x20u, 0x089B9E6Cu, 0x089BA0A0u, 0x089B9E90u);
     }
     return 0xFFFFu;
 }
@@ -772,7 +772,7 @@ GT_FUNCTION(0x089BA3F0u, mNode_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089BA414u, mNode_forget_class, Word, (Game &game)) {
     g_node_class = 0u;
-    return ((data_08CFCCE4) & 0xFFFF0000u);
+    return ((data_node_class_id) & 0xFFFF0000u);
 }
 
 // 0x089BA420 (a0 = object, a1 = a second object read through its vtable): when the object's virtual +0x178 answers
@@ -1203,7 +1203,7 @@ GT_FUNCTION(0x089BB504u, query_and_store_flag, Word, (Game &game, u32, u32 selec
         if (object == 0u) gt_core_null_object_check(game);
         const u32 flag = call_pointer(game, object->f0->f3C, {object}).v0 != 0u ? 1u : 0u;
         result = flag;
-        g_08CF4D4C = flag;
+        g_stored_flag = flag;
     }
     return result;
 }

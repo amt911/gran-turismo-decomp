@@ -100,19 +100,19 @@ GT_FUNCTION(0x08B224BCu, func_08B224BC, Word, (Game &game, Ptr<Object_0892B9DC> 
 GT_FUNCTION(0x08B23E50u, has_newer_path_match, Word, (Game &game, u32 value)) {
     {
         GT_FRAME(0x20u);
-        gt_libc_page_heap_heap_lock(game, data_08D68C98);
+        gt_libc_page_heap_heap_lock(game, data_path_match_heap_lock);
         const u64 both = func_08B2E05C(game);
         const u32 answer_v0 = static_cast<u32>(both);
         const u32 answer_v1 = static_cast<u32>(both >> 32);
         u32 answer = 0u;
-        for (Ptr<Object_08B23E50_node> node = g_08D68C90; node != 0u; node = node->f8) {
+        for (Ptr<Object_08B23E50_node> node = g_path_match_node_head; node != 0u; node = node->f8) {
             const u32 answer_2 = is_newer_path_match(game, node->f0, value, answer_v0, answer_v1);
             if (answer_2 != 0u) {
                 answer = 1u;
                 break;
             }
         }
-        gt_libc_page_heap_heap_unlock(game, data_08D68C98);
+        gt_libc_page_heap_heap_unlock(game, data_path_match_heap_lock);
         return answer;
     }
 }

@@ -335,7 +335,7 @@ GT_FUNCTION(0x08999688u, mScrollBox_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089996ACu, mScrollBox_forget_class, Word, (Game &game)) {
     g_scroll_box_class = 0u;
-    return ((data_08CFC5E4) & 0xFFFF0000u);
+    return ((data_scroll_box_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08999708u, mScrollBox_call_member, Word, (Game &game, Ptr<mScrollBox> self, Ptr<Object_08999708_1> pointer, u32 argument_value)) {
@@ -379,12 +379,12 @@ GT_FUNCTION(0x08999784u, mScrollBox_enlist_class, Word, (Game &game, u32 selecto
         frame.close();
         return LightMutex_delete_mutex(game, &g_scroll_box_object_mutex);
     }
-    ClassRecord_enlist(game, &g_08CF45D0, text_08CA4530, 0x140u, 0x08999688u, 0x0899A654u, 0x089996ACu);
+    ClassRecord_enlist(game, &g_scroll_box_class_record, text_08CA4530, 0x140u, 0x08999688u, 0x0899A654u, 0x089996ACu);
     LightMutex_create(game, &g_scroll_box_object_mutex);
-    func_0897D534(game, &g_08CF45C0, text_08CA4530, 0x0899A818u, 0x0899A7D4u);
+    func_0897D534(game, &g_scroll_box_class_info, text_08CA4530, 0x0899A818u, 0x0899A7D4u);
     local_0.f0 = method_08C8C35C[0u];
     local_0.f4 = g_08C8C360;
-    return initialize_list_node_2(game, &g_08CF45EC, text_08CA453C, &local_0);
+    return initialize_list_node_2(game, &g_scroll_box_list_node, text_08CA453C, &local_0);
 }
 
 // Holder swap under the lock 0x08CF45FC: replace_holder on the object's +0x138 with a1, then tail-call the unlock 0x08B3457C.
@@ -520,7 +520,7 @@ GT_FUNCTION(0x0899A048u, mScrollBox_layout_children, Void, (Game &game, Ptr<mScr
         else get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(second), 0u, 0u, &slot, 0u);
         scale = slot;
     } else {
-        second = self->third_child;
+        second = self->f12C;
         if (mode == 1u) {
             get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(holder), 0u, &slot, 0u, 0u);
             base = slot;
@@ -532,7 +532,7 @@ GT_FUNCTION(0x0899A048u, mScrollBox_layout_children, Void, (Game &game, Ptr<mScr
         }
         scale = slot;
     }
-    const Ptr<Object_08808D54> lever = self->third_child;
+    const Ptr<Object_08808D54> lever = self->f12C;
     if (lever != 0u) {
         const float first = base + hot::psp_mul(scale, low);
         const float next = hot::psp_mul(scale, high);
@@ -540,12 +540,12 @@ GT_FUNCTION(0x0899A048u, mScrollBox_layout_children, Void, (Game &game, Ptr<mScr
             slot = first;
             set_bounds_2(game, lever, &slot, 0u, 0u, 0u);
             slot = next;
-            set_bounds_2(game, self->third_child, 0u, 0u, &slot, 0u);
+            set_bounds_2(game, self->f12C, 0u, 0u, &slot, 0u);
         } else if (mode == 1u) {
             slot = first;
             set_bounds_2(game, lever, 0u, &slot, 0u, 0u);
             slot = next;
-            set_bounds_2(game, self->third_child, 0u, 0u, 0u, &slot);
+            set_bounds_2(game, self->f12C, 0u, 0u, 0u, &slot);
         }
     }
     if (second != 0u) {
@@ -663,7 +663,7 @@ GT_FUNCTION(0x0899A900u, mScrollArea_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0899A924u, mScrollArea_forget_class, Word, (Game &game)) {
     g_scroll_area_class = 0u;
-    return ((data_08CFC648) & 0xFFFF0000u);
+    return ((data_scroll_area_class_id) & 0xFFFF0000u);
 }
 
 // mScrollArea_construct(this): constructor — base mScrollable_construct_2, vtables 0x08CC9138 / 0x08CC9390, six halves
@@ -846,7 +846,7 @@ GT_FUNCTION(0x0899B8C0u, mScriptWatcher_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0899B8E4u, mScriptWatcher_forget_class, Word, (Game &game)) {
     g_script_watcher_class = 0u;
-    return ((data_08CFC6C4) & 0xFFFF0000u);
+    return ((data_script_watcher_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0899B8F0u, mScriptWatcher_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -855,7 +855,7 @@ GT_FUNCTION(0x0899B8F0u, mScriptWatcher_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF46B0, text_08CA46D0, 0x48u, 0x0899B8C0u, 0x0899C204u, 0x0899B8E4u);
+        return ClassRecord_enlist(game, &g_script_watcher_class_record, text_08CA46D0, 0x48u, 0x0899B8C0u, 0x0899C204u, 0x0899B8E4u);
     }
     return 0xFFFFu;
 }

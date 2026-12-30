@@ -82,9 +82,9 @@ GT_FUNCTION(0x0881B40Cu, deserialize_from_buffer, Word, (Game &game, Ptr<Object_
     copy_blocks(game, self, source, 0x30u);
 
     const Ptr<Object_0881B40C_first> first = address_of(source->f30);
-    u32 result = gt_libc_memcpy(game, self->entries, address_of(first->f0), self->entry_header[0u].f0 * 34u);
+    u32 result = gt_libc_memcpy(game, self->entries, address_of(first->f0), self->f0[0u].f0 * 34u);
 
-    const u32 records = first + self->entry_header[0u].f0 * 34u;
+    const u32 records = first + self->f0[0u].f0 * 34u;
     copy_blocks(game, self + 0x34u, records, 0x190u);
     copy_blocks(game, self + 0x1C4u, records + 0x190u, 0x190u);
 
@@ -141,8 +141,8 @@ GT_FUNCTION(0x088223A4u, define_structure_with_seven_members, Word, (Game &game,
 }
 
 GT_FUNCTION(0x089645C4u, register_methods_and_classes, Word, (Game &game, Ptr<Object_089645C4> handle)) {
-    constexpr u32 kGuardFlag = &g_08CF3900;
-    constexpr u32 kTypeTable = &g_08CF3908;
+    constexpr u32 kGuardFlag = &g_class_registration_guard_flag;
+    constexpr u32 kTypeTable = &g_class_registration_type_table;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A7CE50_1, local_0, 0u);
     Ptr<Object_08808D54> object = checked_object(game, handle);

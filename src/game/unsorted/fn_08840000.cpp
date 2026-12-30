@@ -162,7 +162,7 @@ GT_FUNCTION(0x08841744u, mReplayInfo_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08841768u, mReplayInfo_forget_class, Word, (Game &game)) {
     g_mreplayinfo_class = 0u;
-    return ((data_08CEAC38) & 0xFFFF0000u);
+    return ((data_replay_info_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08841774u, mReplayInfo_holder_class, Word, (Game &game)) {
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08841784u, mReplayInfo_enlist_class, Word, (Game &game, u32 phase,
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2C24, text_08C9C528, 0x1Cu, 0x08841744u, 0x08842CACu, 0x08841768u);
+        return ClassRecord_enlist(game, &g_replay_info_class_record, text_08C9C528, 0x1Cu, 0x08841744u, 0x08842CACu, 0x08841768u);
     }
     return 0xFFFFu;
 }
@@ -605,7 +605,7 @@ GT_FUNCTION(0x088433CCu, mRaceBuildParameter_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x088433F0u, mRaceBuildParameter_forget_class, Word, (Game &game)) {
     g_mracebuildparameter_class = 0u;
-    return ((data_08CEAC54) & 0xFFFF0000u);
+    return ((data_race_build_parameter_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x088433FCu, mRaceBuildParameter_holder_class, Word, (Game &game)) {
@@ -625,7 +625,7 @@ GT_FUNCTION(0x08843414u, mRaceBuildParameter_enlist_class, Word, (Game &game, u3
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2C40, text_08C9C78C, 0x1Cu, 0x088433CCu, 0x08844174u, 0x088433F0u);
+        return ClassRecord_enlist(game, &g_race_build_parameter_class_record, text_08C9C78C, 0x1Cu, 0x088433CCu, 0x08844174u, 0x088433F0u);
     }
     return 0xFFFFu;
 }

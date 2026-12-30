@@ -328,7 +328,7 @@ GT_FUNCTION(0x089A6934u, mRootTransition_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089A6958u, mRootTransition_forget_class, Word, (Game &game)) {
     g_root_transition_class = 0u;
-    return ((data_08CFC98C) & 0xFFFF0000u);
+    return ((data_root_transition_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089A6964u, MRootTransition_start, Void, (Game &)) {

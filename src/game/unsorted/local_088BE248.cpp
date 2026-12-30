@@ -61,8 +61,8 @@ void assign_reference(Game &game, u32 slot, u32 control) {
 GT_FUNCTION(0x088BE248u, compute_steering_angle, Float, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Vector4> input, Ptr<float> out)) {
     GT_FRAME(0x60u);
     const u32 stack = frame.at(0u);
-    init_static_float(game, data_08CE3070, &g_08CE30B8, 0x3F490FDBu);
-    init_static_float(game, data_08CE3068, &g_08CE30B4, 0x3F060A92u);
+    init_static_float(game, data_steering_angle_init_3, &g_steering_limit, 0x3F490FDBu);
+    init_static_float(game, data_steering_angle_init_2, &g_08CE30B4, 0x3F060A92u);
     const Ptr<Object_088BC9A8> pair = address_of(self->f4);
     const Ptr<Object_088BB57C> extra = self->state;
     const float lean = pair->scale_object->f6C4;
@@ -196,7 +196,7 @@ GT_FUNCTION(0x088BE248u, compute_steering_angle, Float, (Game &game, Ptr<Object_
                     }
                 }
             }
-            const float limit = g_08CE30B8;
+            const float limit = g_steering_limit;
             if (limit < value) {
                 value = limit;
             } else {
@@ -204,8 +204,8 @@ GT_FUNCTION(0x088BE248u, compute_steering_angle, Float, (Game &game, Ptr<Object_
                 if (value < negative_limit) value = negative_limit;
             }
         } else {
-            init_static_float(game, data_08CE3060, &g_08CE30B0, 0x3EB2B8C2u);
-            const float full_input = g_08CE30B0;
+            init_static_float(game, data_steering_angle_init_1, &g_steering_full_input, 0x3EB2B8C2u);
+            const float full_input = g_steering_full_input;
             value = input->z;
             if (value < -full_input) {
                 value = -g_08CE30B4;

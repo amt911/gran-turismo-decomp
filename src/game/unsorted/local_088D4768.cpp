@@ -62,7 +62,7 @@ GT_FUNCTION(0x088D4768u, copy_ring_entry_out, Word, (Game &game, Ptr<Object_088D
 // (0x08B64494 ends the init and 0x08B77B1C registers 0x08A17704). v0 = 0x08CF6280 on every path.
 GT_FUNCTION(0x08A17698u, get_static_ring, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<u8> once = table_08CF6278;
+    const Ptr<u8> once = table_static_ring_is_ready;
     if (sext(*once, 8u) == 0u) {
         const u32 guard = static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(once)));
         if (guard != 0u) {

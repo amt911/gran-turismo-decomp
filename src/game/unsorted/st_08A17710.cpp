@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A1917Cu, Class_08CD0618_describe_object, Word, (Game &game, Ptr<
     append_c_string_3(game, address_of(text), text_08CA9CB0);
     const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 stream = append_c_string_3(game, address_of(text), name);
-    append_c_string_3(game, stream, table_08CA9CBC);
+    append_c_string_3(game, stream, table_describe_object_stream_text);
     const u32 member = object->f14;
     if (member == 0u) {
         append_c_string_3(game, address_of(text), text_08CA9CC0);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A1917Cu, Class_08CD0618_describe_object, Word, (Game &game, Ptr<
         append_text_3(game, address_of(text), address_of(member_text));
         release_string_085(game.rt, game.ctx, member_text, frame.at(1u));
     }
-    append_c_string_3(game, address_of(text), table_08CA9CC8);
+    append_c_string_3(game, address_of(text), table_describe_object_local_text);
     const Ptr<u32> characters = func_08AAB540(game, &text);
     String_copy(game, pointer_cast<Object_08B88F44>(result), characters);
     release_string_085(game.rt, game.ctx, text, frame.at(0u));
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08A1917Cu, Class_08CD0618_describe_object, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08A19698u, get_cached_path, Word, (Game &game)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u8, local_6, 6u);
-    const Ptr<Object_08A19698_cache> cache = &g_08CF63CC;
+    const Ptr<Object_08A19698_cache> cache = &g_cached_path;
     const u32 cached = cache->f0;
     if (cached != 0u) return cached;
     const Ptr<Object_08A19698_initial> initial = pointer_cast<Object_08A19698_initial>(text_08C8E350);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A19698u, get_cached_path, Word, (Game &game)) {
     put(game, directory, head);
     gt_libc_memset(game, &local_6, 0u, 0x7Au);
     copy_string_global_by_name(game, directory, 0x80u, text_08CA9CF8);
-    const u32 path = data_08CF634C;
+    const u32 path = data_cached_path;
     gt_libc_snprintf(game, path, 0x80u, text_08CA9D0C, directory);
     cache->f0 = path;
     return path;

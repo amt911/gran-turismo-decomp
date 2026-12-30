@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A38A40u, mProgress_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A38A64u, mProgress_forget_class, Word, (Game &game)) {
     g_mprogress_class = 0u;
-    return ((data_08CFE768) & 0xFFFF0000u);
+    return ((data_progress_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A38B14u, func_08A38B14, Void, (Game &game, Ptr<Object_08A38B14> self)) {
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08A38CCCu, mProgress_enlist_class, Word, (Game &game, u32 phase, u
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6754, text_08CAD340, 0xD8u, 0x08A38A40u, 0x08A398A4u, 0x08A38A64u);
+        return ClassRecord_enlist(game, &g_progress_class_record, text_08CAD340, 0xD8u, 0x08A38A40u, 0x08A398A4u, 0x08A38A64u);
     }
     return 0xFFFFu;
 }
@@ -376,7 +376,7 @@ GT_FUNCTION(0x08A398C4u, mPipe_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A398E8u, mPipe_forget_class, Word, (Game &game)) {
     g_mpipe_class = 0u;
-    return ((data_08CFE784) & 0xFFFF0000u);
+    return ((data_pipe_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A398F4u, mPipe_construct, Void, (Game &game, Ptr<Object_08A398F4> self)) {
@@ -405,7 +405,7 @@ GT_FUNCTION(0x08A3995Cu, mPipe_enlist_class, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6770, text_08CAD44C, 0x14Cu, 0x08A398C4u, 0x08A3A0E4u, 0x08A398E8u);
+        return ClassRecord_enlist(game, &g_pipe_class_record, text_08CAD44C, 0x14Cu, 0x08A398C4u, 0x08A3A0E4u, 0x08A398E8u);
     }
     return 0xFFFFu;
 }
@@ -584,7 +584,7 @@ GT_FUNCTION(0x08A3A2E0u, mMusic_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A3A304u, mMusic_forget_class, Word, (Game &game)) {
     g_mmusic_class = 0u;
-    return ((data_08CFE7A0) & 0xFFFF0000u);
+    return ((data_music_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A3A310u, func_08A3A310, Word, (Game &game, Ptr<Object_08A3A310> self)) {
@@ -631,7 +631,7 @@ GT_FUNCTION(0x08A3A83Cu, mMusic_enlist_class, Word, (Game &game, u32 phase, u32 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF678C, text_08CAD510, 0x38u, 0x08A3A2E0u, 0x08A3B8B8u, 0x08A3A304u);
+        return ClassRecord_enlist(game, &g_music_class_record, text_08CAD510, 0x38u, 0x08A3A2E0u, 0x08A3B8B8u, 0x08A3A304u);
     }
     return 0xFFFFu;
 }

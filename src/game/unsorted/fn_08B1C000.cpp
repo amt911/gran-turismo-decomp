@@ -135,7 +135,7 @@ GT_FUNCTION(0x08B1C47Cu, func_08B1C47C, Void, (Game &game)) {
 
 // func_08B1C490() -> the u64 at 0x08D68A80 (v0:v1).
 GT_FUNCTION(0x08B1C490u, func_08B1C490, DoubleWord, (Game &game)) {
-    constexpr u32 kClockValue = &g_08D68A80;
+    constexpr u32 kClockValue = &g_clock_value;
     return pair(word(game, kClockValue), word(game, kClockValue + 0x4u));
 }
 
@@ -655,7 +655,7 @@ GT_FUNCTION(0x08B1D7F0u, get_string_or_default, Word, (Game &game, u32 key, u32 
             return value->f8;
         }
     }
-    return fallback != 0u ? fallback : data_08C932C4.address;
+    return fallback != 0u ? fallback : data_default_string.address;
 }
 
 // 0x08B1D860 (path = id, a1 = fallback): look the id up through 0x08B1DEB4 and decode the record's
@@ -1118,14 +1118,14 @@ GT_FUNCTION(0x08B1EFF8u, convert_bits_to_unit_float, Float, (Game &, u32 bits)) 
 }
 
 GT_FUNCTION(0x08B1F028u, get_instance_with_methods_08, Word, (Game &game)) {
-    const u32 value = static_cast<u32>(g_08D68B30);
+    const u32 value = static_cast<u32>(g_instance_08_is_ready);
     if (value == 0u) {
         GT_FRAME(0x10u);
-        if (static_cast<u32>(cxa_guard_acquire(game, &g_08D68B30)) != 0u) {
-            if (true) put8(game, &g_08D68B3C, static_cast<u8>(1u));
-            else g_08D68B3C = 1u;
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_instance_08_is_ready)) != 0u) {
+            if (true) put8(game, &g_instance_08_init_flag, static_cast<u8>(1u));
+            else g_instance_08_init_flag = 1u;
             g_methods_instance_1 = methods_08CD9438;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D68B30));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_instance_08_is_ready));
             (void)libc_atexit(game, 0x08B1F118u);
         }
     }

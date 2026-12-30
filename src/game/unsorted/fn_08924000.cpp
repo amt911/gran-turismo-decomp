@@ -770,7 +770,7 @@ GT_FUNCTION(0x08926514u, Class_08CC6198_set_values_and_reset_extra, Word, (Game 
         GT_FRAME(0x10u);
         set_values_and_notify(game, pointer_cast<Object_08926488>(self), src, notify & 0xFFu);
     }
-    return Class_08CC6150_set_values_and_clear_field(game, address_of(self->extra_value), &g_08CDDD50);
+    return Class_08CC6150_set_values_and_clear_field(game, address_of(self->extra_value), &g_extra_value_reset);
 }
 
 // Stores three floats, the first scaled by a global factor.
@@ -1231,7 +1231,7 @@ GT_FUNCTION(0x0892795Cu, get_masked_flags, Word, (Game &game, Ptr<Object_0891FC3
     GT_FRAME(0x10u);
     const Ptr<Object_0892795C_object> object = func_089277B4(game, self);
     const u32 value = call_pointer(game, object->f0->f28, {object}).v0;
-    return value & ~table_08CDDD6C[self->mask_index];
+    return value & ~table_flag_masks[self->mask_index];
 }
 
 // Unless the time is below 1e-6, forwards the float to the child object's method at +0x40.

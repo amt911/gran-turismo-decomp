@@ -79,7 +79,7 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
         return 0xFFFFFFFFu;
     }
     call_enter_hook(game);
-    const Ptr<Object_08ADD2C4_1> head = g_08D40648;
+    const Ptr<Object_08ADD2C4_1> head = g_sgxd_bank_list_head;
     const Ptr<Object_08ADD2C4_1> block = signed_of(head->f8) >= 0 ? head : nullptr;
     if (block != 0u) unlink(block);
     call_leave_hook(game);

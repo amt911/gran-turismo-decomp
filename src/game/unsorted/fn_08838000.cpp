@@ -38,7 +38,7 @@ GT_FUNCTION(0x08838D70u, mRaceSpec_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08838D94u, mRaceSpec_forget_class, Word, (Game &game)) {
     g_mracespec_class = 0u;
-    return ((data_08CEAC14) & 0xFFFF0000u);
+    return ((data_race_spec_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08838DA0u, mRaceSpec_holder_class, Word, (Game &game)) {
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08838DCCu, mRaceSpec_enlist_class, Word, (Game &game, u32 phase, u
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2C00, text_08C9BB9C, 0x1Cu, 0x08838D70u, 0x08839FD0u, 0x08838D94u);
+        return ClassRecord_enlist(game, &g_race_spec_class_record, text_08C9BB9C, 0x1Cu, 0x08838D70u, 0x08839FD0u, 0x08838D94u);
     }
     return 0xFFFFu;
 }

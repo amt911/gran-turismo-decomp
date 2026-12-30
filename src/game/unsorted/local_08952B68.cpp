@@ -67,18 +67,18 @@ inline Single single_at(Game &game, u32 address) { return Single(float_at(game, 
 inline void put_single(Game &game, u32 address, Single value) { put_float(game, address, value.v); }
 inline Single arc_tangent(Game &game, Single a, Single b) { return Single(compute_arctangent2(game, a.v, b.v)); }
 inline constexpr u32 kState = data_tuning_config_table;
-inline constexpr u32 kParamsA = &g_08CF323C;
-inline constexpr u32 kParamsB = &g_08CF312C;
-inline constexpr u32 kParamsC = &g_08CF301C;
+inline constexpr u32 kParamsA = &g_parameter_block_3;
+inline constexpr u32 kParamsB = &g_parameter_block_2;
+inline constexpr u32 kParamsC = &g_parameter_block_1;
 inline constexpr u32 kTableA = &g_08CF2FEC;
-inline constexpr u32 kTableB = data_08CDE10C;  // the disasm tool shows 0x08CEE10C (a [LO] annotation 0x10000 too high); the original loads 0x08CDE10C
-inline constexpr u32 kTwoPointSeven = &g_08CF3018;
-inline constexpr u32 kLimitA = &g_08CF3010;
+inline constexpr u32 kTableB = data_tuning_factor_table;  // the disasm tool shows 0x08CEE10C (a [LO] annotation 0x10000 too high); the original loads 0x08CDE10C
+inline constexpr u32 kTwoPointSeven = &g_speed_a_clamped;
+inline constexpr u32 kLimitA = &g_speed_b_clamped;
 inline constexpr u32 kLimitB = &g_08CF3014;
 inline constexpr u32 kK3 = &g_08CF300C;
-inline constexpr u32 kK4 = &g_08CF3004;
+inline constexpr u32 kK4 = &g_heading_angle;
 inline constexpr u32 kK5 = &g_08CF3008;
-inline constexpr u32 kBlend = &g_08CDE108;
+inline constexpr u32 kBlend = &g_config_00_percent;
 constexpr Single kTwoPointSevenValue = std::bit_cast<float>(0x4031C71Du);   // 2.7777778
 constexpr Single kFivePointFiveValue = std::bit_cast<float>(0x40B1C71Du);   // 5.5555556
 constexpr Single kNegativeTwo = std::bit_cast<float>(0xC0000000u);          // -2.0

@@ -51,13 +51,13 @@ GT_FUNCTION(0x08AE1498u, set_float_levels_by_formatted_name, Void,
     message[5] = extra6;
     message[6] = extra7;
     gt_libc_vsprintf(game, address_of(buffer), format, address_of(message[0]));
-    const float lowest = g_08CB60DC;
+    const float lowest = g_float_levels_lowest;
     float level = lowest;
     if (volume < lowest) {
-        const float other = g_08CB60E0;
+        const float other = g_float_levels_other;
         level = volume < other ? other : volume;
     }
-    const float scaled = level * g_08CB60E4;
+    const float scaled = level * g_float_levels_scale;
     const u32 truncated = static_cast<u32>(gt::trunc_word(scaled));
     set_levels_by_name(game, &buffer, truncated, value);
 }
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08AE3110u, read_byte_from_ring_buffer, Word, (Game &game, Ptr<Obje
 // Calls 0x08AE4120 on self with f12 = the float at 0x08CB6128 and adds its result to the word at self +0x4C.
 GT_FUNCTION(0x08AE4144u, add_scaled_time, Void, (Game &game, Ptr<Object_08AE3678> self, u32 time)) {
     GT_FRAME(0x10u);
-    const u32 result = scale_time_by_factor(game, self, time, g_08CB6128);
+    const u32 result = scale_time_by_factor(game, self, time, g_add_scaled_time_factor);
     self->clock += result;
 }
 

@@ -239,7 +239,7 @@ GT_FUNCTION(0x08AED0ACu, run_stream_thread, Word, (Game &game, u32, Ptr<Object_0
     }
     if ((word(game, kDebugFlags) & 4u) != 0u) {
         const u32 value = platform::get_thread_stack_free_size(game, 0);
-        print_formatted_message(game, text_08C92260, value, static_cast<u32>(g_08D41F40));
+        print_formatted_message(game, text_08C92260, value, static_cast<u32>(g_stream_thread_message_value));
     }
     return 0u;
 }

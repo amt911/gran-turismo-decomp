@@ -71,7 +71,7 @@ GT_FUNCTION(0x088292DCu, mOrganizer_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08829300u, mOrganizer_forget_class, Word, (Game &game)) {
     g_morganizer_class = 0u;
-    return ((data_08CEAB54) & 0xFFFF0000u);
+    return ((data_organizer_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0882930Cu, mOrganizer_holder_class, Word, (Game &game)) {

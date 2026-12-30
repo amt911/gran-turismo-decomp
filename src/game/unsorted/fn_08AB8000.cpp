@@ -107,7 +107,7 @@ GT_FUNCTION(0x08AB8430u, get_next_token, Word, (Game &game, Ptr<Object_088755E4_
 GT_FUNCTION(0x08AB856Cu, Tokenizer_next_word, Word, (Game &game, Ptr<Object_088755E4_2> tokenizer)) {
     GT_FRAME(0x10u);
     const u32 result = get_next_token(game, tokenizer, 0u);
-    return result != 0u ? result : data_08C90518.address;
+    return result != 0u ? result : data_default_token_word.address;
 }
 
 GT_FUNCTION(0x08AB8594u, func_08AB8594, Word, (Game &game, Ptr<Object_08AB8594> self)) {
@@ -873,8 +873,8 @@ GT_FUNCTION(0x08AB9A94u, func_08AB9A94, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08AB9A9Cu, run_second_callback_list, Void, (Game &game)) {
-    constexpr Ptr<Object_08AB9A9C_kListHeadB> kListHeadB = &g_08CFF98C;
-    constexpr u32 kListLockB = data_08CFF994;
+    constexpr Ptr<Object_08AB9A9C_kListHeadB> kListHeadB = &g_second_callback_list_head;
+    constexpr u32 kListLockB = data_callback_list_lock_b;
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, kListLockB);
@@ -892,8 +892,8 @@ GT_FUNCTION(0x08AB9A9Cu, run_second_callback_list, Void, (Game &game)) {
 // run_first_callback_list / run_second_callback_list(): run the callbacks of two global lists ({function, argument}
 // entries, next at +8), each under its lock.
 GT_FUNCTION(0x08AB9C48u, run_first_callback_list, Void, (Game &game)) {
-    constexpr Ptr<Object_08AB9C48_kListHeadA> kListHeadA = &g_08CFF9C0;
-    constexpr u32 kListLockA = data_08CFF9C8;
+    constexpr Ptr<Object_08AB9C48_kListHeadA> kListHeadA = &g_first_callback_list_head;
+    constexpr u32 kListLockA = data_callback_list_lock_a;
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, kListLockA);
@@ -1161,8 +1161,8 @@ GT_FUNCTION(0x08ABA5A8u, Class_08CD6018_open_if_name_matches, Word, (Game &game,
     GT_FRAME(0x10u);
     u32 value = 0u;
     if (gt_libc_strcmp(game, name, text_08CB4328) == 0u) {
-        g_08CFFA8C = self;
-        value = pointer_cast<Object_08AB8864_kept_v1>(&g_08CFFA8C);
+        g_kept_object = self;
+        value = pointer_cast<Object_08AB8864_kept_v1>(&g_kept_object);
         g_08CFFA90 = 0u;
     }
     return value;

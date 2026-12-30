@@ -120,7 +120,7 @@ GT_FUNCTION(0x0892C974u, init_static_entry_lists, Word, (Game &game, u32 initial
         set_entries_and_count_2(game, &g_keyed_value_entry_list, data_maker_size);
         set_entries_and_count_2(game, &g_tuner_id_entry_list, data_tuner_size);
     }
-    return set_entries_and_count_2(game, &g_named_key_entry_list, data_08C8AAA4);
+    return set_entries_and_count_2(game, &g_named_key_entry_list, data_named_key_entries);
 }
 
 // copy_three_section_bytes(source, out, buffer): one of build_parameters_from_spec's section parsers: copies 3 fields of the loaded section into `out` (a leaf).

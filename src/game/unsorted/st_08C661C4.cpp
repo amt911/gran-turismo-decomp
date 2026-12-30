@@ -104,7 +104,7 @@ void func_08C661C4(Runtime &rt, AllegrexContext &ctx) {
     put8(rt, self + 0x25u, call_virtual(rt, ctx, facet, 0xCu, {facet}));
 
     const u32 ctype = call(rt, ctx, 0x08B64C80u, {source});
-    const u32 out_digits = word(rt, &g_08CE0E10);
+    const u32 out_digits = word(rt, &g_number_punctuation_source);
     widen_zr903(rt, ctx, ctype, out_digits, out_digits + 0x24u, self + 0x26u, frame.at(0x24u), frame.at(0x124u));
     const u32 in_digits = word(rt, &g_number_punctuation);
     widen_zr903(rt, ctx, ctype, in_digits, in_digits + 0x1Au, self + 0x4Au, frame.at(0x24u), frame.at(0x124u));

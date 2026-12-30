@@ -121,7 +121,7 @@ GT_FUNCTION(0x08AE78E8u, create_voice_group_chain_for_level, Word, (Game &game, 
                     if (!(signed_of(i) < signed_of(entries))) break;
                 }
             }
-            const Ptr<Object_08AE740C> parent = chain->previous;
+            const Ptr<Object_08AE740C> parent = chain->f4;
             chain = signed_of(parent->f8) < 0 ? nullptr : parent;
             if (chain == 0u) break;
         }

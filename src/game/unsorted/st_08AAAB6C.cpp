@@ -161,7 +161,7 @@ GT_FUNCTION(0x08AB27D8u, hUByte_register_members, Word, (Game &game, Ptr<Object_
     register_attribute(game, object, text_08CB3B60, 0x08AB1490u, 0x08AB1490u);
 
     const u32 table = frame.at(8u);
-    for (u32 offset = 0u; offset < 0x138u; offset += 4u) put(game, table + offset, word(game, data_08C9016C + offset));
+    for (u32 offset = 0u; offset < 0x138u; offset += 4u) put(game, table + offset, word(game, data_hubyte_member_entries + offset));
     for (Ptr<Object_08AB27D8_entry> entry = table; word(game, entry->f0) != g_empty_symbol; ++entry) {
         func_08C379F8(game, object, entry->f0, address_of(entry->f4));
     }

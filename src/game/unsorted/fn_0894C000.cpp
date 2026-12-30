@@ -66,8 +66,8 @@ GT_FUNCTION(0x0894C460u, build_engine_curve, Void, (Game &game, Ptr<Object_0894B
     float scale_b;  // f22
     if (mode != 0) {
         const float k = static_cast<float>(mode) / float_of(0x42C80000u);
-        const float first = static_cast<float>((static_cast<s32>(g_08CDE096))) / float_of(0xC2C80000u);
-        const float second = static_cast<float>((static_cast<s32>(g_08CDE097))) / float_of(0x42C80000u);
+        const float first = static_cast<float>((static_cast<s32>(g_engine_curve_first_percent))) / float_of(0xC2C80000u);
+        const float second = static_cast<float>((static_cast<s32>(g_engine_curve_second_percent))) / float_of(0x42C80000u);
         scale_a = hot::psp_mul(k, first) + float_of(0x3F800000u);
         scale_b = hot::psp_mul(k, second) + float_of(0x3F800000u);
     } else {
@@ -86,7 +86,7 @@ GT_FUNCTION(0x0894C460u, build_engine_curve, Void, (Game &game, Ptr<Object_0894B
     const u32 percent = in->engine_percent;
     if (percent != 0u && percent != 0x64u) factor = hot::psp_mul(factor, static_cast<float>((static_cast<s32>(percent))) / float_of(0x42C80000u));
     const u32 kind = in->engine_kind;
-    const float floor_factor = hot::psp_mul(factor, static_cast<float>((static_cast<s32>(g_08CDE095))) / float_of(0x42C80000u));  // f26
+    const float floor_factor = hot::psp_mul(factor, static_cast<float>((static_cast<s32>(g_floor_factor_percent))) / float_of(0x42C80000u));  // f26
     set_one_pole_filter(game, scratch, kind < 3u ? kind : 0u, g_08CDE094);
     if (points > 0) {
         last_point = last_point - first_point;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x0894C460u, build_engine_curve, Void, (Game &game, Ptr<Object_0894B
     out->soft_limit = 0.0f;
     if (count > 0) {
         out->soft_limit_enabled = 1u;
-        const u32 level = g_08CDE510;
+        const u32 level = g_engine_curve_level;
         float swing = hot::psp_mul(static_cast<float>(count), float_of(0x411CCCCDu));
         swing = hot::psp_mul(swing, float_of(0x44330CCDu));
         swing = hot::psp_mul(swing, float_of(0x40C90FDBu));
@@ -676,8 +676,8 @@ GT_FUNCTION(0x0894E678u, load_float_triples, Void, (Game &game)) {
     u32 selected = base->f139;
     state->f0 = selected;
     state->f4 = base->f13A;
-    Ptr<float> out = table_08CF2F14;
-    for (u32 entry = pointer_cast<Object_08BDFFB0>(data_08CDE643); entry != data_08CDE645; ++entry) {
+    Ptr<float> out = table_triple_values;
+    for (u32 entry = pointer_cast<Object_08BDFFB0>(data_float_triples_start); entry != data_float_triples_end; ++entry) {
         const u32 last = *Ptr<u8>{entry};
         const u32 green = Ptr<u8>{entry}[2u];
         const u32 blue = Ptr<u8>{entry}[4u];

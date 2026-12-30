@@ -256,7 +256,7 @@ GT_STRUCT(Object_08B109F0_table_v2, 0x84) {
 GT_STRUCT(Object_08B10A7C, 0x104) {
     GT_STRUCT_BEGIN(Object_08B10A7C, 0x104)
     GT_MEMBER(Ptr<Object_08B10D34_methods>, method_table, 0x0);
-    GT_MEMBER(Object_08ACD404_1, lock, 0x14);
+    GT_MEMBER(Object_08ACD404_1, f14, 0x14);
 };
 
 GT_STRUCT(Object_08B10A7C_list, 0x8) {
@@ -894,7 +894,7 @@ GT_STRUCT(Object_08B17118, 0x19c4) {
     GT_MEMBER(u32, f18, 0x18);
     GT_MEMBER(u32, end, 0x1c);
     GT_MEMBER(Object_08B17118_1864[2], f1864, 0x1864);
-    GT_MEMBER(u32, pair_index, 0x1874);
+    GT_MEMBER(u32, f1874, 0x1874);
     GT_MEMBER(Object_08ACD404_1, recursive_lock, 0x18d4);
 };
 
@@ -928,7 +928,7 @@ GT_STRUCT(Object_08B17744_2, 0x8) {
 GT_STRUCT(Object_08B179F0, 0xac) {
     GT_STRUCT_BEGIN(Object_08B179F0, 0xac)
     GT_MEMBER(u32, method_table, 0x0);
-    GT_MEMBER(Object_08B1F928, record_link, 0xa0);
+    GT_MEMBER(Object_08B1F928, fA0, 0xa0);
 };
 
 GT_STRUCT(Object_08B17A20_answer, 0x1c) {

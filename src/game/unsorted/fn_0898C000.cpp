@@ -81,7 +81,7 @@ GT_FUNCTION(0x0898D824u, mTextBoxFace_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0898D848u, mTextBoxFace_forget_class, Word, (Game &game)) {
     g_text_box_face_class = 0u;
-    return ((data_08CFC370) & 0xFFFF0000u);
+    return ((data_textbox_face_class_id) & 0xFFFF0000u);
 }
 
 // 0x0898D854: available = word(a0+0x4A8) - word(a0+0x4BC) - word(a0+0x4AC); not positive returns 0. Otherwise the

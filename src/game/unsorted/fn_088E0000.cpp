@@ -133,7 +133,7 @@ GT_FUNCTION(0x088E06E8u, update_race_slot_entries, Void, (Game &game, Ptr<Object
 // "not in state 2" flag. Last the race's counters at (+0x130)+0x30..0x34 / +0x13 / +0xF are cleared, (+0x130)+0x14 is
 // bumped, and +0x5C1 / +0x23 / +0x22 are cleared; the answer is that bumped counter.
 GT_FUNCTION(0x088E0CB8u, reset_and_set_up_race, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
-    constexpr u32 kLateFinishes = &g_08CE9C34;
+    constexpr u32 kLateFinishes = &g_late_finishes;
     const Ptr<Object_08861CB0_1> body = address_of(self->course_codes[0u]);  // s2: the object every func_088D4C.. / func_088D6.. call gets
     GT_FRAME(0x20u);
 

@@ -219,9 +219,9 @@ GT_FUNCTION(0x08C5A1C4u, Timepunct_destroy_and_free, Void, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x10u);
         object->method_table = methods_08CDB7F0;
-        const Ptr<Object_0880D054_2> previous = object->previous_object;
+        const Ptr<Object_0880D054_2> previous = object->f10;
         if (previous != func_08B5C274(game)) {
-            const Ptr<Object_0880D054_2> owned = object->previous_object;
+            const Ptr<Object_0880D054_2> owned = object->f10;
             if (owned != 0u) operator_delete_array(game, owned);
         }
         const Ptr<Object_08C5A260> member = object->string_table;

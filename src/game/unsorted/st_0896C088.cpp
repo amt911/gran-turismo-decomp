@@ -97,10 +97,10 @@ GT_FUNCTION(0x0896C088u, mWidget_register_members, Word, (Game &game, Ptr<Object
     bind_property_465(game.rt, game.ctx, 0x08BEA978u, object, text_08CA24C4, method_08C8BCA4, frame.at(0x3D8u));
     bind_property_465(game.rt, game.ctx, 0x08BEA978u, object, text_08CA2580, method_08C8BC94, frame.at(0x3C8u));
     bind_property_465(game.rt, game.ctx, 0x08BEA978u, object, text_08CA25AC, method_08C8BC84, frame.at(0x3B8u));
-    bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, data_08CA2594, method_08C8BC74, frame.at(0x3A8u));
-    bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, data_08CA2598, method_08C8BC64, frame.at(0x398u));
-    bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, data_08CA29A8, method_08C8BC54, frame.at(0x388u));
-    bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, data_08CA29AC, method_08C8BC44, frame.at(0x378u));
+    bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, data_widget_property_3a8, method_08C8BC74, frame.at(0x3A8u));
+    bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, data_widget_property_398, method_08C8BC64, frame.at(0x398u));
+    bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, data_widget_property_388, method_08C8BC54, frame.at(0x388u));
+    bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, data_widget_property_378, method_08C8BC44, frame.at(0x378u));
     bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, text_08CA29B0, method_08C8BC34, frame.at(0x368u));
     bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, text_08CA29B4, method_08C8BC24, frame.at(0x358u));
     bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, text_08CA29B8, method_08C8BC14, frame.at(0x348u));

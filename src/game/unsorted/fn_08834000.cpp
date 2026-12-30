@@ -70,7 +70,7 @@ GT_FUNCTION(0x088350B4u, mRaceFadeActor_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x088350D8u, mRaceFadeActor_forget_class, Word, (Game &game)) {
     g_mracefadeactor_class = 0u;
-    return ((data_08CEABA8) & 0xFFFF0000u);
+    return ((data_race_fade_actor_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x088350E4u, func_088350E4, Void, (Game &game, Ptr<mRaceFadeActor> self, Ptr<Object_08808D54> value)) {
@@ -115,7 +115,7 @@ GT_FUNCTION(0x088351BCu, mRaceFadeActor_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2B94, text_08C9B570, 0x88u, 0x088350B4u, 0x08835928u, 0x088350D8u);
+        return ClassRecord_enlist(game, &g_race_fade_actor_class_record, text_08C9B570, 0x88u, 0x088350B4u, 0x08835928u, 0x088350D8u);
     }
     return 0xFFFFu;
 }
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08835948u, mRaceSound_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0883596Cu, mRaceSound_forget_class, Word, (Game &game)) {
     g_mracesound_class = 0u;
-    return ((data_08CEABC4) & 0xFFFF0000u);
+    return ((data_race_sound_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08835978u, mRaceSound_construct, Void, (Game &game, Ptr<mRaceSound> self)) {
@@ -230,11 +230,11 @@ GT_FUNCTION(0x088359E8u, mRaceSound_enlist_class, Void, (Game &game, u32 initial
     if (initialize != 1u || priority != 0xFFFFu) return;
     {
         GT_FRAME(0x10u);
-        func_08B2095C(game, pointer_cast<Object_08B2095C>(&g_racesound_camera_se_volume_first_map), data_08C881BC, 5u);
-        func_08B2095C(game, pointer_cast<Object_08B2095C>(&g_racesound_camera_se_volume_second_map), data_08C880FC, 0x18u);
-        ClassRecord_enlist(game, &g_08CE2BB0, text_08C9B780, 0xC0u, 0x08835948u, 0x08836838u, 0x0883596Cu);
+        func_08B2095C(game, pointer_cast<Object_08B2095C>(&g_racesound_camera_se_volume_first_map), data_racesound_volume_first_entries, 5u);
+        func_08B2095C(game, pointer_cast<Object_08B2095C>(&g_racesound_camera_se_volume_second_map), data_racesound_volume_second_entries, 0x18u);
+        ClassRecord_enlist(game, &g_race_sound_class_record, text_08C9B780, 0xC0u, 0x08835948u, 0x08836838u, 0x0883596Cu);
     }
-    func_08B2095C(game, &g_racesound_value_map, data_08C880DC, 4u);
+    func_08B2095C(game, &g_racesound_value_map, data_racesound_value_entries, 4u);
 }
 
 GT_FUNCTION(0x08835AA0u, func_08835AA0, Word, (Game &game, Ptr<u32> target, u32 source)) {
@@ -597,7 +597,7 @@ GT_FUNCTION(0x08837400u, mController_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08837424u, mController_forget_class, Word, (Game &game)) {
     g_mcontroller_class = 0u;
-    return ((data_08CEABF8) & 0xFFFF0000u);
+    return ((data_controller_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08837430u, mController_holder_class, Word, (Game &game)) {
@@ -635,7 +635,7 @@ GT_FUNCTION(0x08837518u, mController_enlist_class, Word, (Game &game, u32 phase,
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2BE4, text_08C9BA20, 0x14u, 0x08837400u, 0x08837DA4u, 0x08837424u);
+        return ClassRecord_enlist(game, &g_controller_class_record, text_08C9BA20, 0x14u, 0x08837400u, 0x08837DA4u, 0x08837424u);
     }
     return 0xFFFFu;
 }

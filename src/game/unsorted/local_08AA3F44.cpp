@@ -169,7 +169,7 @@ GT_FUNCTION(0x08AB398Cu, build_keyed_string_from_holder, Void, (Game &game, u32 
     constexpr u32 kNullHolder = text_08CB3D04;
     put(game, frame.at(0x30u), target);
     GT_LOCAL(Object_08A6F4D8_2, first_string, 0x14u);
-    String_from_text(game, pointer_cast<Object_08B85EB8>(&first_string), table_08CB3CF4, frame.at(6u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&first_string), table_keyed_string_text, frame.at(6u));
     split_string(game, &local_18, key, &first_string);
     release_string(game, address_of(first_string), kEmptyRep, kRelease, frame.at(4u));
     GT_LOCAL(Object_08B89054, result, 0x1Cu);
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08AB398Cu, build_keyed_string_from_holder, Void, (Game &game, u32 
         convert_to_string(game, &entry_copy, object->f14 + static_cast<u32>(index) * 4u);
         Ptr<Object_08A6BFFC> entry = checked(game, entry_copy, text_08CB3CF8);
         GT_LOCAL(Object_08A6F4D8_2, literal, 0x10u);
-        String_from_text(game, pointer_cast<Object_08B85EB8>(&literal), table_08CB3D00, frame.at(5u));
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&literal), table_keyed_string_literal, frame.at(5u));
         split_string(game, second_object, entry, &literal);
         release_string(game, address_of(literal), kEmptyRep, kRelease, frame.at(3u));
         object = word(game, second_object);

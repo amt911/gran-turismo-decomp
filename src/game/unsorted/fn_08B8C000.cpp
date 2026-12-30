@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B8C25Cu, add_short_node, Void, (Game &game, u32 owner)) {
 }
 
 GT_FUNCTION(0x08B8C2D4u, mSoundContext_empty_text, Word, (Game &)) {
-    return data_08C87FDC;
+    return data_empty_text_22;
 }
 
 GT_FUNCTION(0x08B8C2E0u, mSoundContext_object_size, Word, (Game &)) {
@@ -275,7 +275,7 @@ GT_FUNCTION(0x08B8CA10u, Class_08CBE938_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08B8CF08u, hIterator_empty_text, Word, (Game &)) {
-    return data_08C881F0;
+    return data_empty_text_23;
 }
 
 GT_FUNCTION(0x08B8CF14u, hIterator_object_size, Word, (Game &)) {
@@ -1179,14 +1179,14 @@ GT_FUNCTION(0x08B8F080u, cast_to_static_type, Word, (Game &game, Ptr<Object_08B8
             record(&g_08D75264, &g_08D75270, data_static_type_info);
             release(kE);
         }
-        g_08D75288 = &g_08D75264;
+        g_at_record_target = &g_08D75264;
         release(kG1);
     }
     if (guarded(kF)) {
-        record(&g_08D7527C, &g_08D75288, data_08CBF5C8);
+        record(&g_at_record, &g_at_record_target, data_static_type_record);
         release(kF);
     }
-    return find_tree_node_with_extra(game, obj, virtual_result, &g_08D7527C, 0u);
+    return find_tree_node_with_extra(game, obj, virtual_result, &g_at_record, 0u);
 }
 
 } // namespace gt::game

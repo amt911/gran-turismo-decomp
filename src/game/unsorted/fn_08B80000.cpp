@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B80438u, write_file_storing_errno, Word, (Game &game, Ptr<Object
 // pointer array word(word(0x08CE1240)) of "NAME=value" strings for the entry whose first n characters equal the name (0x08B7C6BC(entry, name, n), n = the length of the name up to its
 // first '=' or end) and whose next character is '='; the index of the entry goes to *a2 and v0 is the text after the '='. No entry (or an empty table) gives 0.
 GT_FUNCTION(0x08B80668u, find_environment_value, Word, (Game &game, u32 lock_argument, Ptr<u8> name, Ptr<u32> index_out)) {
-    constexpr u32 kEnvironment = &g_08CE1240;
+    constexpr u32 kEnvironment = &g_environment_table;
     GT_FRAME(0x30u);
     func_08B823BC(game);
     Ptr<u32> slot = word(game, word(game, kEnvironment));
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08B80C58u, convert_to_calendar_time, Word, (Game &game, Ptr<u32> t
     if (days >= 0) {
         for (;;) {
             leap = is_leap(year) ? 1u : 0u;
-            const s32 length = static_cast<s32>(table_08C975E8[leap]);
+            const s32 length = static_cast<s32>(table_leap_year_lengths[leap]);
             if (days < length) break;
             days -= length;
             ++year;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B80C58u, convert_to_calendar_time, Word, (Game &game, Ptr<u32> t
         do {
             --year;
             leap = is_leap(year) ? 1u : 0u;
-            days = static_cast<s32>(static_cast<u32>(days) + table_08C975E8[leap]);
+            days = static_cast<s32>(static_cast<u32>(days) + table_leap_year_lengths[leap]);
         } while (days < 0);
     }
 
@@ -194,12 +194,12 @@ GT_FUNCTION(0x08B80C58u, convert_to_calendar_time, Word, (Game &game, Ptr<u32> t
     } else {
         const u32 north = g_timezone_north_flag;
         const s32 now = static_cast<s32>(*time);
-        const bool after_start = now >= static_cast<s32>(g_08CE1210);
+        const bool after_start = now >= static_cast<s32>(g_daylight_start_time);
         u32 daylight = 0u;
         if (north != 0u) {
-            if (after_start && now < static_cast<s32>(g_08CE122C)) daylight = 1u;
+            if (after_start && now < static_cast<s32>(g_daylight_end_time)) daylight = 1u;
         } else {
-            if (after_start || now < static_cast<s32>(g_08CE122C)) daylight = 1u;
+            if (after_start || now < static_cast<s32>(g_daylight_end_time)) daylight = 1u;
         }
         out->f20 = daylight;
     }

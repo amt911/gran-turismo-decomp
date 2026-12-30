@@ -228,7 +228,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
     }
     u32 index = 0u;
     Ptr<u32> table = table_named_entries;
-    if (g_08CDF7C0 != 0u) {
+    if (g_named_entry_count != 0u) {
         do {
             String_from_text(game, &local_24, *table, frame.at(0x12u));
             const Ptr<Object_08AAA2C0_cell_v10> cell = find_or_insert_string_key(game, map, pointer_cast<u32>(&local_24));
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
             release_string(game, address_of(local_24), frame.at(0u));
             ++index;
             ++table;
-        } while (index < g_08CDF7C0);
+        } while (index < g_named_entry_count);
     }
 }
 

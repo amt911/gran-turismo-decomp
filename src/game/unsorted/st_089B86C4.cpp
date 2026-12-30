@@ -127,20 +127,20 @@ GT_FUNCTION(0x089B93ACu, mNodeGroup_enlist_class, Word, (Game &game, u32 initial
     GT_LOCAL(Object_08BFE5C8_2, local_8, 8u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    ClassRecord_enlist(game, &g_08CF4C68, text_08CA5B00, 0x80u, 0x089B92B8u, 0x089B9B3Cu, 0x089B92DCu);
-    func_0897D534(game, &g_08CF4C58, text_08CA5B00, 0x089B9D00u, 0x089B9CBCu);
+    ClassRecord_enlist(game, &g_node_group_class_record, text_08CA5B00, 0x80u, 0x089B92B8u, 0x089B9B3Cu, 0x089B92DCu);
+    func_0897D534(game, &g_node_group_class_info, text_08CA5B00, 0x089B9D00u, 0x089B9CBCu);
 
     const u32 first_low = method_08C8C9E0[0u];
     const u32 first_high = g_08C8C9E4;
     local_8.f0 = first_low;
     local_8.f4 = first_high;
-    init_mnodegroup_global_node(game, &g_08CF4C94, text_08CA5B0C, &local_8);
+    init_mnodegroup_global_node(game, &g_node_group_global_node2, text_08CA5B0C, &local_8);
 
     const u32 second_low = method_08C8C9D8[0u];
     const u32 second_high = g_08C8C9DC;
     local_0.f0 = second_low;
     local_0.f4 = second_high;
-    return init_mnodegroup_global_node(game, &g_08CF4C84, text_08CA5B14, &local_0);
+    return init_mnodegroup_global_node(game, &g_node_group_global_node1, text_08CA5B14, &local_0);
 }
 
 // The first time (bit 5 of +0x60) it runs virtual +0x138 of self; then virtual +0x150(value) on every child of every node of

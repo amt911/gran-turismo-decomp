@@ -334,10 +334,10 @@ GT_FUNCTION(0x08872470u, func_08872470, Void, (Game &game, Ptr<Object_08872470> 
 // the function leaves through the `j` with v0 = out. The routes only reach the single call with the destination `out`.
 GT_FUNCTION(0x08872484u, Class_08CBFA00_build_view_matrix, Word, (Game &game, Ptr<Object_08872150> out, Ptr<Object_0886F0E0> obj)) {
     GT_FRAME(0x90u);
-    const u32 flags = obj->source_matrix->f100;
+    const u32 flags = obj->f5C->f100;
     if ((flags & 1u) != 0u && ((flags >> 1) & 1u) != 0u) {
         (void)Class_08CD72C0_build_look_at_from_fields(game, frame.at(0u), address_of(obj->view_matrix));
-        const u32 basis = obj->source_matrix + 0x130u;
+        const u32 basis = obj->f5C + 0x130u;
         (void)multiply_matrix4(game, frame.at(0x40u), frame.at(0u), basis);
         (void)copy_matrix4_vfpu(game, out, frame.at(0x40u));
     } else {
@@ -408,7 +408,7 @@ GT_FUNCTION(0x088725E4u, set_value_transition, Void, (Game &game, Ptr<Object_088
 
 // 0x088728B0: tail call copy_two_matrices(word(a0 + 0x5C), a0 + 0xC).
 GT_FUNCTION(0x088728B0u, func_088728B0, Void, (Game &game, Ptr<Object_0886F0E0> self)) {
-    copy_two_matrices(game, self->source_matrix, address_of(self->view_matrix));
+    copy_two_matrices(game, self->f5C, address_of(self->view_matrix));
 }
 
 GT_FUNCTION(0x08872940u, Class_08CBFA00_get_target_position, Word, (Game &game, Ptr<Object_08872150> output, Ptr<Object_08872940_1> self)) {

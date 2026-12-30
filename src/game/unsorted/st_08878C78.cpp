@@ -246,7 +246,7 @@ GT_FUNCTION(0x0887C6ACu, func_0887C6AC, Word, (Game &game, Ptr<Object_0887C4B4> 
     for (u32 i = 0u; i < 0x30u; ++i, slot += 0xCu) func_08AC26A4(game, address_of(Ptr<Object_0887C6AC_slot_v2>(slot)->f8), 0u);
     table->value_count = 0u;
     table->object_count = 0u;
-    self->holder = table;
+    self->f4 = table;
     const Ptr<s8> guard = table_08D753F8;
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         g_static_instance_methods = methods_08CBFED8;

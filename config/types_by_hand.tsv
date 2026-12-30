@@ -3028,7 +3028,6 @@ field	08B2C42C.1	0x8	previous_free	read by a model: previous link in free block 
 field	08B2C42C.1	0xc	next_free	read by a model: next link in free block list
 field	08B38C00.0	0x0	method_table	read by a model: set to methods_08CDA928 in destructors
 field	08B38C00.0	0x4	reference_count	read by a model: incremented in parse, decremented on destroy
-field	08B38C00.0	0xc	method	read by a model: assigned methods_08CDA8E8 and methods_08CDA8F8
 field	08B38C00.0	0x10	buffer	read by a model: destroyed as counted buffer in destroy
 field	08B3EBF4.0	0x0	slots	read by a model: indexed slot map heads
 field	08B3EBF4.0	0x10	seen	read by a model: indexed to record seen values
@@ -3042,7 +3041,6 @@ field	08A80468.0	0x14	held_object	read by a model: set_held_object and gt_core_h
 field	08A80468.0	0x18	bound_object	read by a model: object used by invoke_bound_method
 field	089FF16C.0	0x0	method_table	read by a model: set to methods_08CC73A8 in constructors
 field	089FF16C.0	0xc	type_id	read by a model: returned by mCompositeActor_get_class
-field	089FF16C.0	0x38	secondary_method_table	read by a model: set to methods_08CC7588 in constructors
 field	089FF16C.0	0x78	child_list	read by a model: attach_child_before takes its address
 field	089B92E8.0	0x0	method_table	read by a model: set to methods_08CCA7C8 in constructors
 field	089B92E8.0	0xc	type_id	read by a model: returned by mNodeGroup_get_class
@@ -3115,7 +3113,6 @@ field	088EB088.0	0x57c	third_id	read by a model: registration call result matche
 field	088EB088.0	0x580	second_id	read by a model: registration call result matches second_id in sibling
 field	088EB088.0	0x584	fourth_id	read by a model: registration call result matches fourth_id in sibling
 field	088EB088.0	0x588	done	read by a model: checked for zero and named done elsewhere
-field	088EB088.0	0x58c	sixth_id	read by a model: registration call result matches sixth_id in sibling
 field	088EB088.0	0x590	detail	read by a model: read into local detail
 field	088EB088.0	0x594	detail_value	read by a model: read into local detail_value
 field	0891A6BC.0	0x0	method_table	read by a model: assigned methods_08CC5C48
@@ -3132,7 +3129,6 @@ field	08968ED8.0	0x22c	core_handle	read by a model: destroyed by gt_core_holder_
 field	089E1C90.0	0x0	method_table	read by a model: assigned methods_08CC8288
 field	089E1C90.0	0xc	class_id	read by a model: returned by mFrameImageFace_get_class
 field	089E1C90.0	0x38	secondary_method_table	read by a model: assigned methods_08CC84C4
-field	089E1C90.0	0x224	texture_update_pending	read by a model: set by reload_images and checked by update_pending_textures
 field	089E1C90.0	0x22c	names	read by a model: reload_images takes address of element as name
 field	089E1C90.0	0x24c	slots	read by a model: reload_images and copy use elements as slots
 field	08A18764.0	0x0	method_table	read by a model: assigned methods_08CD05F0
@@ -3142,7 +3138,6 @@ field	08A18764.0	0x260	header	read by a model: initialized by initialize_halfwor
 field	08A18764.0	0x280	low	read by a model: compared against low when high words match
 field	08A18764.0	0x284	high	read by a model: saved as high and compared with high
 field	08A8C174.0	0x20	path	read by a model: used by path resolution and entry tree functions
-field	08A8C174.0	0x24	source	read by a model: named source in both path resolution functions
 field	08A8C174.0	0x30	first_node	read by a model: used as first or node in take_next functions
 field	08A8C174.0	0x44	begin	read by a model: begin of array whose end is f48
 field	08A8C174.0	0x48	end	read by a model: count computed as end minus begin
@@ -3218,7 +3213,6 @@ field	08999708.0	0xf4	child_list	read by a model: bind_scroll_box_children trave
 field	08999708.0	0x120	kind	read by a model: named kind; copied from answer
 field	08999708.0	0x124	holder	read by a model: named holder; cleared in bind_scroll_box_children
 field	08999708.0	0x128	second_child	read by a model: named second; cleared in bind_scroll_box_children
-field	08999708.0	0x12c	third_child	read by a model: named second in layout; cleared in bind
 field	08999708.0	0x130	first_widget	read by a model: mWidget_set_active called on it with record flag
 field	08999708.0	0x134	second_widget	read by a model: mWidget_set_active called on it with record flag
 field	08999708.0	0x138	weak_slot	read by a model: set_weak_held_object operates on it; destroy reads child
@@ -3264,7 +3258,6 @@ field	0888A878.0	0x24	key_high	read by a model: named key_high, pivot_high, stor
 field	0888A878.0	0x28	time_gaps	read by a model: update_entry_time_gaps writes built values by level
 field	0888A878.0	0x68	scaled_time_gaps	read by a model: update_entry_time_gaps writes scaled values by level
 field	0889DB2C.0	0x0	method_table	read by a model: assigned methods_08CC2420 and called through table
-field	0889DB2C.0	0x24	record	read by a model: cast to record and its state checked
 field	0889DB2C.0	0x30	view	read by a model: local view is address of this field
 field	0889DB2C.0	0x38	vector	read by a model: written as Vector4 and returned by get_vector
 field	088AA698.0	0x0	owner	read by a model: passed as owner and cast to base
@@ -3340,7 +3333,6 @@ field	08B51508.0	0xc20	node	read by a model: node pointer used in token traversa
 field	08B54810.0	0x0	pool_start	read by a model: pool initialized with start address
 field	08B54810.0	0x4	pool_size	read by a model: pool initialized with byte count
 field	08B54810.0	0x8	age	read by a model: incremented by release_stale_and_advance_age
-field	08B54810.0	0x10	free_list	read by a model: allocator node operations read this record
 field	08B60910.0	0x0	method_table	read by a model: assigned methods_08CDB838 in constructors
 field	08B60910.0	0x8	money_punctuation	read by a model: initialize_money_punctuation uses it as object
 field	08B81B0C.0	0x0	next	read by a model: destroy_arena follows node->f0
@@ -3407,7 +3399,6 @@ field	0880DBCC.0	0x29c	older	read by a model: update_race_display reads older fr
 field	0880DBCC.0	0x2a0	previous	read by a model: update_race_display reads previous from it
 field	0880DBCC.0	0x2a4	saved_previous	read by a model: assigned previous in update_race_display
 field	0880DBCC.0	0x2d4	scale	read by a model: used as scale in sound and color functions
-field	0881A774.0	0x0	entry_header	read by a model: holds entry count and riding car value
 field	0881A774.0	0x10	id_low	read by a model: read as low half in getRidingCar
 field	0881A774.0	0x14	id_high	read by a model: read as high half in getRidingCar
 field	0881A774.0	0x30	entries	read by a model: initialize_entry_table stores entries pointer there
@@ -3458,9 +3449,7 @@ field	08A15534.0	0x38	node	read by a model: assigned node and compared in collec
 field	08A15534.0	0x3c	entry_list	read by a model: vector of entries passed to push_intersected_rectangle
 field	08AB9E30.0	0x0	method_table	read by a model: assigned methods_08CD5FB8 in constructors and destroy
 field	08AB9E30.0	0x4	node	read by a model: constructors initialize embedded node at this address
-field	08AB9E30.0	0x569	done_flag	read by a model: inverted to produce done in get_stream_status
 field	08AB9E30.0	0x5a8	sample_count	read by a model: divided by 44100 to produce seconds
-field	08AB9E30.0	0x25b4	playback_flag	read by a model: inverted to produce flag in get_playback_status
 field	08AB9E30.0	0x25e4	tick_count	read by a model: converted to ticks in get_playback_status
 field	08AC2D10.0	0x0	stream	read by a model: passed as stream and checked for handle validity
 field	08AC2D10.0	0x4	entry_count	read by a model: read by get_directory_entry_count and reset invalid
@@ -3559,7 +3548,6 @@ field	0886B5A4.0	0x4	prev	read by a model: previous link used when inserting
 field	0886B5A4.0	0x8	next	read by a model: next link traversed in list
 field	0886B5A4.0	0xc	key	read by a model: indexed key compared in sorted insertion
 field	0887C4B4.0	0x0	method_table	read by a model: assigned methods pointer in constructors and destroy
-field	0887C4B4.0	0x4	holder	read by a model: passed to release_holder and push_value
 field	0887C4B4.0	0x8	instance	read by a model: set to instance by constructor function
 field	0889464C.0	0x0	method_table	read by a model: assigned methods pointer in constructors and destroy
 field	0889464C.0	0x54	count	read by a model: serialized count and used as count+1
@@ -3652,7 +3640,6 @@ field	08A91914.0	0x14	held_class	read by a model: set by set_held_class; declare
 field	08AC6A10.0	0x0	method_table	read by a model: assigned methods_08CD6740 in all constructors and destroy
 field	08AC84E4.0	0x0	method_table	read by a model: assigned methods_08CD67A0 in constructors and destroy
 field	08AE740C.0	0x0	next	read by a model: release_voice_group reads it as next link
-field	08AE740C.0	0x4	previous	read by a model: rewired by next->f4 assignment during unlink
 field	08AE740C.0	0x10	owner	read by a model: assigned owner pointer in create_voice_group
 field	08AE740C.0	0x14	fade_node	read by a model: passed to release_all_fade_nodes; subfield set in chain
 field	08AE740C.0	0x5c	header_and_entries	read by a model: address passed to reset_header_and_entries
@@ -3700,7 +3687,6 @@ field	08C28648.0	0x4	header	read by a model: embedded list header addressed in e
 field	08C5A260.0	0x0	method_table	read by a model: assigned methods_08CDB7E0 in constructors and destroy
 field	08A8A1B0.0	0x0	method_table	read by a model: assigned methods_08CD3438 in constructors and destroy
 field	08A8A1B0.0	0xc	class_id	read by a model: returned by hElementVariable_get_class
-field	08A8A1B0.0	0x18	element_value	read by a model: read as child in get_element_value; holder destroyed
 field	08A7BCD0.0	0x0	method_table	read by a model: assigned methods_08CB6DA8 in constructors and destructors
 field	08A7BCD0.0	0xc	class_id	read by a model: returned by hModule_get_class
 field	08A7BCD0.0	0x14	id	read by a model: assigned from id parameter in constructors
@@ -3717,14 +3703,12 @@ field	08A03ABC.0	0xc	class_id	read by a model: returned by mColorObject_get_clas
 field	0880B9D0.0	0x0	method_table	read by a model: assigned methods_08CBA148 in constructors and destructors
 field	0880B9D0.0	0xc	class_id	read by a model: returned by mSceneFace_get_class
 field	0880B9D0.0	0x38	secondary_method_table	read by a model: assigned methods_08CBA380 as second method table
-field	0880B9D0.0	0xe8	current_object	read by a model: cast as current object in replace_current_object and menu calls
 field	08A2150C.0	0x0	method_table	read by a model: assigned methods_08CD0808 in constructors and destructors
 field	08A2150C.0	0xc	class_id	read by a model: returned by mSoundEffect_get_class
 field	08A2150C.0	0x14	second_sound	read by a model: named second in release_held_sound_objects, replaced by replace_held_sound_2
 field	08A2150C.0	0x18	first_sound	read by a model: named first in release_held_sound_objects and cleared
 field	08A20858.0	0x0	method_table	read by a model: assigned methods_08CD0918 in constructors and destructors
 field	08A20858.0	0xc	class_id	read by a model: returned by mStreamPlayer_get_class
-field	08A20858.0	0x14	source_object	read by a model: assigned from load_from_source result and detached on stop
 field	08A20858.0	0x18	count	read by a model: read as count in detach_and_stop_playback
 field	0897D76C.0	0x0	method_table	read by a model: assigned methods_08CB8E48 in constructors and destructors
 field	0897D76C.0	0xc	class_id	read by a model: returned by mTransform_get_class
@@ -3740,7 +3724,6 @@ field	08854CAC.0	0x0	method_table	read by a model: assigned methods_08CBF710 in 
 field	08854CAC.0	0x44	name	read by a model: filled with text or name via strncpy
 field	0885D480.0	0x0	parameter_text	read by a model: filled from parameter by copy_three_char_string
 field	0885D480.0	0x4	text	read by a model: filled from source by set_string_or_clear, checked for empty
-field	0885D480.0	0x13	terminator	read by a model: zeroed after copying the 16-byte string
 field	0885D480.0	0x1c	pending	read by a model: read as pending in load_ghost_replay, reset to sentinel
 field	0885D480.0	0x38	id_low	read by a model: assigned low 32 bits of id in add_reservation
 field	0885D480.0	0x3c	id_high	read by a model: assigned high bits of id plus used flag
@@ -3749,7 +3732,6 @@ field	0885D480.0	0x58	items	read by a model: array assigned from item or source
 field	0885D480.0	0x120	parameter_copy	read by a model: receives CarParameter_deep_copy from f50
 field	0885E41C.0	0x0	owner	read by a model: read as owner in commit_session_entries and data in sort
 field	0885E4AC.0	0x0	state	read by a model: reset and torn down by state functions
-field	0885F3C0.0	0x5ac	source	read by a model: first argument copied into f44BC, f44DC and f44A0
 field	0885F3C0.0	0x44a0	holder	read by a model: assigned by assign_holder_2 and read as first
 field	0885F3C0.0	0x44bc	four_fields	read by a model: destination of copy_four_fields and reset by func_0896275C
 field	0885F3C0.0	0x44cc	held_members	read by a model: reset by reset_held_members via func_0896275C
@@ -3913,7 +3895,6 @@ field	08B03CE4.0	0x7c	table	read by a model: assigned to table in visit_linked_e
 field	08B165AC.0	0x0	method_table	read by a model: constructor stores methods_08CD90B8
 field	08B17118.0	0x0	method_table	read by a model: constructors store methods_08CD91A0
 field	08B17118.0	0x1c	end	read by a model: submit_buffer_request sets start plus size
-field	08B17118.0	0x1874	pair_index	read by a model: shifted and added to self for pair entry
 field	08B17118.0	0x18d4	recursive_lock	read by a model: reset by RecursiveLock_reset, used to signal waiter
 field	08B1C500.0	0x0	method_table	read by a model: constructors store methods_08CD9340
 field	08B1C500.0	0x4	critical_section	read by a model: passed to enter_critical_section
@@ -3988,7 +3969,6 @@ field	08BA6068.0	0x18	third_method_table	read by a model: set to methods_08CC3FB
 field	08BAEEBC.0	0x0	method_table	read by a model: set to methods_08CC2F90 in constructors and destructors
 field	08BBA578.0	0x0	method_table	read by a model: assigned methods_08CC3F68 in constructors
 field	08BBA578.0	0x4	method_table_2	read by a model: assigned methods_08CC3FA0 in constructors
-field	08BBA578.0	0xc	node	read by a model: receives node in func_088F957C
 field	08BBA578.0	0x10	helper	read by a model: read into helper in reload_entry_list
 field	08BBA578.0	0x18	method_table_3	read by a model: assigned methods_08CC3FBC in constructors
 field	08BBA578.0	0x1c	entries	read by a model: array iterated to f40 as old_vector
@@ -4007,14 +3987,11 @@ field	08C5A530.0	0x0	method_table	read by a model: TimeGet destructors store met
 field	08C5A5F4.0	0x0	method_table	read by a model: Messages constructors store methods_08CDB870
 field	08C5A5F4.0	0x8	member	read by a model: copied from member and destroyed by helper
 field	08C76AFC.0	0x0	method_table	read by a model: virtual call through f0 f34
-field	08C76AFC.0	0x4	begin	read by a model: read as begin in Filebuf_seekoff
 field	08C76AFC.0	0x24	stream	read by a model: passed to write and close stream helpers
 field	08C76AFC.0	0x80	has_buffers	read by a model: checked in free_buffers_2
 field	08C76AFC.0	0x81	is_buffered	read by a model: read as buffered in Filebuf_seekoff
 field	08C76AFC.0	0x8c	needs_cursor_rotation	read by a model: nonzero triggers rotate_cursor_453 in seeks
 field	08C76AFC.0	0x90	host	read by a model: host pointer read and cleared by filebuf
-field	08C76AFC.0	0x94	buffer_base	read by a model: base pointer used in buffer read call
-field	08C76AFC.0	0xa0	buffer_end	read by a model: subtracted from position to compute remaining count
 field	08A60E10.0	0x0	method_table	read by a model: constructors and destructors store methods_08CD2468
 field	08A60E10.0	0xc	class_id	read by a model: returned by get_class
 field	08A60E10.0	0x14	holder	read by a model: destroyed and reset through holder helpers
@@ -4137,7 +4114,6 @@ field	088CB668.0	0x30	mode	read by a model: named mode and kind, compared as mod
 field	088CB668.0	0x64	cursor	read by a model: address of field used as cursor pointer
 field	088CB668.0	0x5d8	index	read by a model: used as index in scroll_entry_window
 field	088CB668.0	0x5dc	count	read by a model: incremented to next_count in scroll_entry_window
-field	088CB668.0	0x608	scale	read by a model: named scale in build and width in scroll
 field	088CB668.0	0x63c	state	read by a model: named state, stepper and controller
 field	088D1D90.0	0x0	key	read by a model: assigned first in store_if_key_greater
 field	088D2F9C.0	0x0	x	read by a model: written from point_x and read as w0
@@ -4201,7 +4177,6 @@ field	0894161C.0	0x4	keys	read by a model: read as keys in evaluate_curve_at
 field	0895E63C.0	0x0	negative_slip_threshold	read by a model: compared with slip and loaded with negative scale
 field	0895E63C.0	0x4	reduction_factor	read by a model: subtracted from one after multiplication by t
 field	0895E63C.0	0x8	upper_slip_threshold	read by a model: compared with slip in positive branch
-field	0895E63C.0	0xc	base_value	read by a model: named base in compute_wheel_drive_forces
 field	0895E63C.0	0x10	lower_slip_threshold	read by a model: compared with slip in later branch
 field	0895E63C.0	0x14	base_value_2	read by a model: named base in compute_wheel_drive_forces
 field	0895E63C.0	0x18	top_value	read by a model: named top in compute_wheel_drive_forces
@@ -4380,13 +4355,11 @@ field	08B0CE8C.0	0x0	method_table	read by a model: set to methods_08CD7B98 and u
 field	08B0CE8C.0	0x4	next	read by a model: assigned from next in construct_and_register_2
 field	08B0CE8C.0	0x8	self_ref	read by a model: assigned self in construct_and_register_2
 field	08B179F0.0	0x0	method_table	read by a model: set to methods_08CD91C8 in constructors and destroy
-field	08B179F0.0	0xa0	record_link	read by a model: embedded object linked to records in link_records_to_owner
 field	08B18A58.0	0x0	target_object	read by a model: loaded as object and passed to find_node_by_name_2
 field	08B19FF4.0	0x8	member	read by a model: embedded object addressed as member in set_pair
 field	08B19FF4.0	0x14	shared_ref	read by a model: copied as shared in drain_reference_queue
 field	08B19FF4.0	0x18	slot	read by a model: embedded slot addressed in func_08B19FF4
 field	08B2933C.0	0x0	salsa20_state	read by a model: state passed to compute_salsa20_block
-field	08B2933C.0	0x20	counter_low	read by a model: low half incremented in increment_64bit_counter
 field	08B2933C.0	0x24	counter_high	read by a model: high half incremented in increment_64bit_counter
 field	08B2BEE0.1	0x0	block_size	read by a model: read as node_size and payload, written as size
 field	08B2BEE0.1	0x4	next	read by a model: followed as next link in allocate_first_fit and insert_free_block
@@ -4399,7 +4372,6 @@ field	08B5B3DC.0	0x0	method_table	read by a model: set to methods_08CDAE40 in co
 field	08B5B3DC.0	0x4	message	read by a model: returned by IosFailure_what and freed as characters
 field	08B610C0.0	0x0	method_table	read by a model: set to methods_08CDB7F0 in constructors and destroy
 field	08B610C0.0	0x8	string_table	read by a model: used as table in initialize_string_table
-field	08B610C0.0	0x10	previous_object	read by a model: loaded as previous in Timepunct_destroy_and_free
 field	08B646D8.0	0x0	method_table	read by a model: set to methods_08CDC110 in constructors and destroy
 field	08B646D8.0	0x8	global_word	read by a model: assigned from get_or_init_global_word in constructor
 field	08B72314.1	0x0	value_class	read by a model: named value_class and set to 4 in unpack_double
@@ -4440,7 +4412,6 @@ field	08BBB630.0	0xc	request_result	read by a model: filled with answer by reque
 field	08BBB630.0	0x10	source	read by a model: read as source in update_flag_from_source
 field	08BD2DF4.0	0x0	method_table	read by a model: assigned methods_08CC54A8 in construct
 field	08BD2DF4.0	0x4	holder	read by a model: named holder in selected track entry functions
-field	08BD2DF4.0	0xc	entry_index	read by a model: used as index and value for entries
 field	08BD2DF4.0	0x10	kind	read by a model: named kind and compared with one
 field	08BD2DF4.0	0x14	flags	read by a model: read and initialized as flags
 field	08BD2DF4.0	0x18	weight	read by a model: passed to append_weighted_value
@@ -4812,7 +4783,6 @@ field	08A17B38.0	0xc	far_edge	read by a model: assigned to far_edge in place_ite
 field	08A17B38.0	0x10	top	read by a model: assigned to top in place_item_in_line
 field	08A17B38.0	0x14	bottom	read by a model: subtracted by top in spare height calculation
 field	08A1A720.0	0x0	method_table	read by a model: assigned methods_08CD0678 in constructors and destroy
-field	08A1A720.0	0xc	lookup_table	read by a model: initialized with kLookupTable and destroyed as core holder
 field	08A237A8.0	0x0	low	read by a model: copied from low in copy_pair_and_reversed
 field	08A237A8.0	0x4	high	read by a model: copied from high in copy_pair_and_reversed
 field	08A237A8.0	0x8	second_high	read by a model: copied from second_high in copy_pair_and_reversed
@@ -4938,7 +4908,6 @@ field	08B05F9C.0	0x0	first_vector	read by a model: dot products call it first an
 field	08B05F9C.0	0xc	second_vector	read by a model: dot products call it second and along_second
 field	08B05F9C.0	0x18	vector_array	read by a model: constraint scales and dots this array
 field	08B05F9C.0	0x60	length	read by a model: one-body constraint reads it as length
-field	08B05F9C.0	0x64	scale	read by a model: one-body constraint multiplies it by scale
 field	08B05F9C.0	0x6c	index	read by a model: bit_field extracts a ten-bit index from it
 field	08B08420.0	0x0	method_table	read by a model: construct and destroy assign methods table
 field	08B0B1D8.0	0x0	offset	read by a model: relocate_swapped_offset byte-swaps and returns it
@@ -4988,7 +4957,6 @@ field	08B3E280.0	0xc	size	read by a model: initialized from size and cleared
 field	08B3E280.0	0x10	x	read by a model: initialized from x and reset to 1000
 field	08B3E280.0	0x16	channel_key	read by a model: used as channel_key in create_voice_from_message
 field	08B3E280.0	0x28	voice_group	read by a model: used as voice_group in create_voice
-field	08B3E280.0	0x34	name	read by a model: string copied from name argument and cleared
 field	08B3E280.0	0x5c	heap	read by a model: initialized from heap and cleared
 field	08B3E65C.0	0x0	number	read by a model: used as number in handle_sync_request
 field	08B3E65C.0	0x4	buffer	read by a model: compared with copy and copied into it
@@ -5194,7 +5162,6 @@ field	088618E8.0	0x401c	slot_buffer	read by a model: address passed to claim_buf
 field	0892BA30.0	0x60	record	read by a model: named record in get_normalized_record_value
 field	0892BA30.0	0x260	state	read by a model: named state in set_up_resources_from_value
 field	0886F0E0.0	0xc	view_matrix	read by a model: built as look-at view matrix and copied to
-field	0886F0E0.0	0x5c	source_matrix	read by a model: source in copy_two_matrices, flags read for view
 field	08872054.0	0x24	easing	read by a model: block used by update_eased_value
 field	08872054.0	0x48	eye	read by a model: named saved_eye in blend_look_at_view
 field	08872054.0	0x54	target	read by a model: named saved_target in blend_look_at_view
@@ -5427,7 +5394,6 @@ field	08A4DC8C.0	0x7	record_count	read by a model: binary search high is f7 minu
 field	08A4DC8C.0	0x8	answer	read by a model: local answer points to it
 field	08A4DC8C.0	0xc	record_table	read by a model: find_record_by_key names it table
 field	08A4EE1C.1	0x0	kind	read by a model: layout_next_character reads it as kind
-field	08A4EE1C.1	0x2	answer	read by a model: func_08A4F73C reads it as answer
 field	08A4F73C.0	0x0	name	read by a model: strcmp compares it with key in select_entry_by_name
 field	08A4F73C.0	0x8	base	read by a model: func_08A4F750 names it base
 field	08A4F73C.0	0x12	size	read by a model: func_08A4F750 names it size
@@ -5504,7 +5470,6 @@ field	08AD393C.0	0x10	record_count	read by a model: bounds record index and coun
 field	08AD393C.0	0x14	records	read by a model: indexed by record index and returns record
 field	08AD393C.0	0x18	table_count	read by a model: bounds table word index and string search count
 field	08AD393C.0	0x1c	table	read by a model: pointer used to read table words and scan entries
-field	08AD8C18.0	0x0	head	read by a model: initialized to itself as list head
 field	08AD8C18.0	0x4	tail	read by a model: used as list tail in append_nodes_to_list
 field	08ADCF48.0	0xa	steps	read by a model: read as steps in clamp_or_wrap_value
 field	08ADCF48.0	0xc	slot_value	read by a model: read by slot value ratio and scaled functions
@@ -5523,7 +5488,6 @@ field	08ADD41C.0	0x48	name_table	read by a model: points into name table when se
 field	08ADD41C.0	0x50	adsr	read by a model: assigned adsr lookup result
 field	08ADD41C.0	0x70	answer	read by a model: match functions read and test it
 field	08ADD41C.0	0x78	lock	read by a model: address used as lock in find_matches_in_all_entries
-field	08AE3158.0	0xc	flags	read by a model: read as flags in func_08AE3158
 field	08AE3158.0	0x10	owner	read by a model: read as owner pointer in start_tagged_node
 field	08AE3158.0	0x14	owner_list	read by a model: passed as owner_list in func_08AE3158
 field	08AEF1D0.0	0x4	flags	read by a model: masked as flags and modified as state bits
@@ -5553,7 +5517,6 @@ field	08AF6FE0.0	0x10	ratio	read by a model: named ratio in blended keyframe
 field	08B0C1D8.0	0x0	method_table	read by a model: assigned methods pointers in constructors and destructors
 field	08B0DBF8.0	0x0	method_table	read by a model: assigned methods pointers in constructors and destructors
 field	08B10A7C.0	0x0	method_table	read by a model: dispatched and called through method table
-field	08B10A7C.0	0x14	lock	read by a model: addressed as lock in keyed queue
 field	08B11830.0	0x0	method_table	read by a model: assigned methods pointers in constructors and destructors
 field	08B11830.0	0x64	recursive_lock	read by a model: reset through RecursiveLock_reset
 field	08B1297C.1	0x10	state	read by a model: pointer to stream state object
@@ -5693,7 +5656,6 @@ field	08BD0B30.0	0x10	callback	read by a model: assigned function address in bin
 field	08BD0B30.0	0x14	self	read by a model: set to self in bind_callbacks
 field	08BD2F04.0	0x0	method_table	read by a model: takes methods_08CC5500 in constructors and destroy
 field	08BD2F04.0	0x4	owner	read by a model: stored as owner; forwarded to forward_pair_to_table
-field	08BD2F04.0	0x8	kind	read by a model: read as kind in forward_pair_to_table
 field	08BD2F48.0	0x0	method_table	read by a model: takes methods_08CC54C8 in constructors and destroy
 field	08BD2F48.0	0x4	owner	read by a model: stored as owner in create_word_holder
 field	08BD31AC.1	0x68	answer	read by a model: read as answer in func_08BD31AC and func_08BD31C0
@@ -5755,7 +5717,6 @@ field	08C1486C.0	0x1c	offset	read by a model: read as offset in call_chained_met
 field	08C1486C.0	0x20	second_flags	read by a model: read as second_flags in call_chained_method_with_byte
 field	08C16984.0	0x0	begin	read by a model: begin pointer of vector
 field	08C16984.0	0x4	end	read by a model: end pointer of vector
-field	08C16984.0	0x8	capacity	read by a model: compared with end and used as capacity
 field	08C1A348.0	0x0	method_table	read by a model: assigned methods_08CD1DE8 in constructors
 field	08C1A348.0	0xc	owner	read by a model: read as owner and passed to construct
 field	08C1A39C.0	0x0	method_table	read by a model: assigned methods_08CD1DD0 in constructors
@@ -5767,7 +5728,6 @@ field	08C1D198.0	0x0	method_table	read by a model: assigned methods_08CD1F18 and
 field	08C1D198.0	0x4	holder	read by a model: destroyed as core holder with address_of
 field	08C1D198.0	0x8	part	read by a model: read as part in func_08C1DD98
 field	08C1D198.0	0xc	member	read by a model: stored from member in stStructure_create_iterator
-field	08C1F510.0	0x0	head	read by a model: first node read in func_08C1F510
 field	08C1F510.0	0x4	next	read by a model: initialized to self for circular list
 field	08C1F65C.0	0x0	method_table	read by a model: assigned methods_08CD36A0 and methods_08CD3680
 field	08C25A28.0	0x0	method_table	read by a model: assigned methods_08CD4610 in destructor
@@ -5901,7 +5861,6 @@ field	0880F6B0.1	0x98	newest	read by a model: read as newest in race display
 field	0880F6B0.1	0x9c	flag_b	read by a model: read as flag_b in race display
 field	0880F6B0.1	0xa0	limit	read by a model: passed to update_count_and_limit_digits
 field	0880F6B0.1	0xa4	count	read by a model: passed to update_count_and_limit_digits
-field	0880F6B0.1	0xa8	display_mode	read by a model: read as mode in update_race_display
 field	0880F6B0.1	0xac	mode	read by a model: read as mode when copying source fields
 field	0880F6B0.1	0x108	mode_flag	read by a model: read as mode_flag in race display
 field	0880F6B0.1	0x110	level	read by a model: read as level in race display
@@ -6004,7 +5963,6 @@ field	088A35C8.0	0x4	secondary_method_table	read by a model: assigned another me
 field	088A35C8.0	0x58	member_slot	read by a model: address taken as member_slot in constructor
 field	088A444C.0	0x0	x	read by a model: named x in get_speed_kmh and update_follow_state
 field	088A444C.0	0x4	z	read by a model: named z in update_follow_state, though get_speed labels y
-field	088A444C.0	0x8	down	read by a model: negated to obtain up and from y in get_velocity
 field	088A532C.0	0x0	method_table	read by a model: assigned methods table
 field	088A7C20.0	0x9a	entry_count	read by a model: passed with table and key to keyed lookup
 field	088A7C20.0	0x9c	entries_base	read by a model: index computed from difference; returns base plus index*128
@@ -6110,7 +6068,6 @@ field	088FAD1C.0	0x0	begin	read by a model: start of range read in is_point_near
 field	088FAD1C.0	0x4	cursor	read by a model: cursor read in is_point_near_segments
 field	088FAD1C.0	0x8	end	read by a model: end read in is_point_near_segments
 field	088FB728.1	0x0	point	read by a model: vector point passed to intersection and clip functions
-field	088FB8F8.2	0x0	point	read by a model: passed as point to segment bounds and clip
 field	088FBA1C.2	0x0	low	read by a model: assigned low in get_query_track_distance
 field	088FBA1C.2	0x4	high	read by a model: assigned high in get_query_track_distance
 field	088FBB70.0	0x8	first_method_table	read by a model: assigned methods_08CC4250 in Class_08CBF5E8_destroy
@@ -6129,7 +6086,6 @@ field	088FC794.0	0x534	pair_v1	read by a model: stores pair.v1
 field	088FC794.0	0x540	ring_list	read by a model: freed by free_ring_nodes; named list
 field	0890265C.2	0x4	requested	read by a model: signed_of read into requested in get_distance_along_track
 field	08902C00.3	0x0	first_point	read by a model: passed as point to locate_point_in_quad
-field	08902C00.3	0xc	second_point	read by a model: passed to locate_point_in_quad and put_float
 field	08902C00.3	0x18	third_point	read by a model: Vector3 passed to locate_point_in_quad
 field	08902C00.3	0x24	angle	read by a model: assigned to angle in get_point_beside_track
 field	08904E08.2	0x0	found	read by a model: assigned found in get_distance_along_track_2
@@ -6193,7 +6149,6 @@ field	0893A854.1	0x1	count	read by a model: read as n for curve building
 field	0893A854.1	0x2	first_count	read by a model: read as first in two-sided builder
 field	0893A854.1	0x3	second_count	read by a model: read as second in two-sided builder
 field	0893A854.1	0x4	x_curve	read by a model: curve bytes multiplied by x
-field	0893A854.1	0x8	y_curve	read by a model: curve bytes multiplied by y
 field	0893A854.1	0x14	two_sided_x_values	read by a model: two-sided bytes multiplied by x
 field	0893A854.1	0x18	two_sided_z_values	read by a model: two-sided bytes multiplied by z
 field	0893A854.1	0x20	suspension_a	read by a model: setup value used in compute_suspension_terms
@@ -6232,7 +6187,6 @@ field	08BEF574.0	0x0	begin	read by a model: named begin and passed to vector des
 field	08BEF574.0	0x4	end	read by a model: named end and passed to vector destroy
 field	08BEF574.0	0x8	storage_end	read by a model: capacity computed from it minus begin
 field	089B90B4.0	0x0	method_table	read by a model: assigned methods_08CCD990 on destroy
-field	089B90B4.0	0x4	text	read by a model: copied as text and characters
 field	089BA708.0	0x3c	weak_reference	read by a model: previous value read in set_weak_reference
 field	089BA708.0	0x44	list	read by a model: loaded as list pointer in weak reference routines
 field	089BA708.0	0x54	next_child	read by a model: traversed as child in recursive routines
@@ -6287,7 +6241,6 @@ field	08A50EC0.0	0xc	strip	read by a model: freed and assigned strip
 field	08A50EC0.0	0x10	table	read by a model: freed and assigned table
 field	08A50EC0.0	0x15	inner_height	read by a model: assigned height minus below
 field	08A50EC0.0	0x16	width_byte	read by a model: assigned width_byte
-field	08A50EC0.0	0x17	height_byte	read by a model: assigned height_byte
 field	08A50EC0.0	0x1c	line_count	read by a model: read as lines and initialized to 0x400
 field	08A50EC0.0	0x1e	row_bytes	read by a model: assigned row_bytes
 field	08A50EC0.0	0x24	last_index	read by a model: assigned count minus one
@@ -6298,14 +6251,12 @@ field	08A615B4.0	0x24	stack_base	read by a model: entries counted from top minus
 field	08A615B4.0	0x28	stack_top	read by a model: assigned to top in pop_excess_stack_entries
 field	08A615B4.0	0x3c	frame	read by a model: passed as frame argument to pop_values_to_frame and release
 field	08A615B4.0	0x48	entry_limit	read by a model: added to kept to form limit
-field	08A61E3C.1	0x0	holder	read by a model: destroyed and reset via core holder functions
 field	08A69528.0	0x0	reference_count	read by a model: read in release_name_reference as value
 field	08A69528.0	0x4	name_buffer	read by a model: copied by String_copy and freed as buffer
 field	08A6A23C.1	0x0	reference	read by a model: incremented via increment_reference_count when non-null
 field	08A75ED8.0	0x0	begin	read by a model: local begin reads vector start pointer
 field	08A75ED8.0	0x4	end	read by a model: local end reads vector end pointer
 field	08A75ED8.0	0x8	capacity	read by a model: compared with end and local capacity
-field	08A84CD0.1	0x0	method_table	read by a model: methods called through f0->f4 and f0->f8
 field	08A8BFE8.0	0x44	stack	read by a model: addressed as stack in pop_stack_item
 field	08A8BFE8.0	0x50	kept_item	read by a model: read as old_item and inner
 field	08A8BFE8.0	0x58	top_node	read by a model: read as node in pop_and_free_top_node
@@ -6397,7 +6348,6 @@ field	08AE8EAC.0	0x10	link	read by a model: read as link pointer
 field	08AE8EAC.0	0x14	fade_node	read by a model: passed to advance_fade_nodes
 field	08AE8EAC.0	0x5c	record	read by a model: address taken as record pointer
 field	08AEDBF8.1	0x24	member	read by a model: read as member in set_channel_parameter
-field	08AEDBF8.1	0x2c	member_offset	read by a model: read as member_offset in set_channel_parameter
 field	08AEDBF8.1	0x40	high	read by a model: used as high when f38 nonnegative
 field	08AEDBF8.1	0x48	holder	read by a model: read as holder pointer
 field	08AEE6E0.0	0x0	stop_flag	read by a model: tested nonzero to stop file retries
@@ -6415,7 +6365,6 @@ field	08AF8624.0	0x7	count	read by a model: read into count
 field	08AF8624.0	0x10	first_video_copy	read by a model: freed by free_video_copy in release_record_resources
 field	08AF8624.0	0x1c	second_video_copy	read by a model: also freed by free_video_copy in release_record_resources
 field	08AFA88C.0	0x4	x	read by a model: converted to float into record position
-field	08AFA88C.0	0x8	y	read by a model: converted to float into record position
 field	08AFCE94.0	0x0	source	read by a model: assigned source and read for source fields
 field	08AFCE94.0	0xc	left	read by a model: read as left coordinate in apply_scaled_rectangle
 field	08AFCE94.0	0x10	top	read by a model: read as top coordinate in apply_scaled_rectangle
@@ -6425,7 +6374,6 @@ field	08AFCE94.1	0x0	table	read by a model: read as table in apply_scaled_rectan
 field	08AFCE94.1	0x4	y	read by a model: assigned from y in apply_scaled_size
 field	08AFCE94.1	0x8	x	read by a model: assigned from x in apply_scaled_size
 field	08AFCE94.1	0x10	left	read by a model: copied into left field by set_source
-field	08AFCE94.1	0x14	top	read by a model: copied into top field by set_source
 field	08AFCE94.1	0x18	width	read by a model: copied into width field by set_source
 field	08AFCE94.1	0x1c	height	read by a model: copied into height field by set_source
 field	08B03CE4.3	0x2	key	read by a model: compared with key in visit_nodes_matching_key
@@ -6596,7 +6544,6 @@ field	08BD2D60.0	0x8	shared_a	read by a model: initialized from counted_a and re
 field	08BD2D60.0	0x10	shared_b	read by a model: initialized from counted_b and released
 field	08BD2D60.0	0x18	shared_c	read by a model: zeroed then released as shared
 field	08BD2D60.0	0x13c	helper	read by a model: released as helper and member
-field	08BD2D60.0	0x140	shared_block	read by a model: released as shared block
 field	08BD2D60.0	0x144	resources	read by a model: address passed to release_resources_2
 field	08BD2EB4.1	0x0	index	read by a model: assigned index and entry_index, read as value
 field	08BD5ED8.0	0x0	method_table	read by a model: set to methods_08CC5648 in load and destroy
@@ -6649,7 +6596,6 @@ field	08BF8D48.0	0x0	method_table	read by a model: set to methods_08CCEAA0
 field	08BF8D48.0	0x4	offset	read by a model: read as offset in call_bound_member
 field	08BF8D48.0	0x8	adjust	read by a model: read as adjust in call_bound_member
 field	08C00860.0	0x4	tree	read by a model: nested node pointer passed to erase_subtree
-field	08C01C34.0	0x8	child	read by a model: passed recursively to release and destroy
 field	08C01C34.0	0xc	head	read by a model: read as node and assigned list
 field	08C01C34.0	0x10	tail	read by a model: reset to sentinel and assigned list
 field	08C09224.0	0x0	method_table	read by a model: set to methods_08CCD990
@@ -6692,7 +6638,6 @@ field	08C2B010.1	0x0	key	read by a model: read as key in func_08C2B010
 field	08C2C09C.1	0x0	record	read by a model: stores record pointer in list operations
 field	08C2DE50.0	0x0	method_table	read by a model: methods pointer assigned in destroy functions
 field	08C2DE50.0	0x4	core_holder	read by a model: destroyed by gt_core_holder_destroy and passed as object
-field	08C2E724.1	0x0	holder	read by a model: reset and destroyed by gt_core_holder functions
 field	08C2F9A4.0	0x0	head	read by a model: read as head in shut_down and free_list_nodes
 field	08C35920.0	0x0	records	read by a model: inline array of records
 field	08C35920.0	0x14	rank	read by a model: compared with rank in insertion_sort_by_rank_and_text

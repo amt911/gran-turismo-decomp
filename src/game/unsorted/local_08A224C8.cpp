@@ -263,7 +263,7 @@ GT_FUNCTION(0x08B9FC30u, func_08B9FC30, Void, (Game &game)) {
 }
 
 GT_FUNCTION(0x08B9FE44u, func_08B9FE44, Void, (Game &game)) {
-    guarded_static_sized(game, data_08D75458, data_08D75BD0, text_08CA019C, 0x08B9FE00u, 4u, methods_08CC0BD0, 0x08B9D648u);
+    guarded_static_sized(game, data_static_sized_record_1, data_08D75BD0, text_08CA019C, 0x08B9FE00u, 4u, methods_08CC0BD0, 0x08B9D648u);
 }
 
 GT_FUNCTION(0x08BA1704u, func_08BA1704, Void, (Game &game)) {
@@ -284,15 +284,15 @@ GT_FUNCTION(0x08BB8D60u, call_element_member_void, Void, (Game &game, u32 first,
 }
 
 GT_FUNCTION(0x08BBA094u, init_default_color_values, Void, (Game &game)) {
-    guarded_static_sized(game, data_08D76060, data_08D76100, text_08CA0BB8, 0x08BB976Cu, 4u, methods_08CC3D30, 0x08BB97B0u);
+    guarded_static_sized(game, data_default_color_values_is_ready, data_default_color_values_storage, text_08CA0BB8, 0x08BB976Cu, 4u, methods_08CC3D30, 0x08BB97B0u);
 }
 
 GT_FUNCTION(0x08BC5B70u, init_static_sized_once, Void, (Game &game)) {
-    guarded_static_sized(game, data_08D76280, data_08D76788, text_08CA0E48, 0x08BC5A9Cu, 4u, methods_08CC4918, 0x08BC5AE0u);
+    guarded_static_sized(game, data_static_sized_once_is_ready, data_static_sized_once_storage, text_08CA0E48, 0x08BC5A9Cu, 4u, methods_08CC4918, 0x08BC5AE0u);
 }
 
 GT_FUNCTION(0x08BC624Cu, init_static_sized_once_2, Void, (Game &game)) {
-    guarded_static_sized(game, data_08D76278, data_08D7681C, text_08CA0E8C, 0x08BC6178u, 4u, methods_08CC4400, 0x08BC61BCu);
+    guarded_static_sized(game, data_sized_once_2_is_ready, data_sized_once_2_storage, text_08CA0E8C, 0x08BC6178u, 4u, methods_08CC4400, 0x08BC61BCu);
 }
 
 GT_FUNCTION(0x08BD368Cu, assign_counted_reference_2, Void, (Game &game, u32 source, u32 dest, u32 value)) {

@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A5CF88u, hVariable_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A5CFACu, hVariable_forget_class, Word, (Game &game)) {
     g_hvariable_class = 0u;
-    return ((data_08D0717C) & 0xFFFF0000u);
+    return ((data_h_variable_class_id) & 0xFFFF0000u);
 }
 
 // hVariable_construct(this, x): SlotObject_construct(this, x), the vtable, then Symbol_copy(this + 0x14, x).
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08A5D060u, hVariable_enlist_class, Word, (Game &game, u32 phase, u
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF168, text_08CB0008, 0x18u, 0x08A5CF88u, 0x08A5D184u, 0x08A5CFACu);
+        return ClassRecord_enlist(game, &g_h_variable_class_record, text_08CB0008, 0x18u, 0x08A5CF88u, 0x08A5D184u, 0x08A5CFACu);
     }
     return 0xFFFFu;
 }
@@ -364,7 +364,7 @@ GT_FUNCTION(0x08A5D720u, hULong_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A5D744u, hULong_forget_class, Word, (Game &game)) {
     g_hulong_class = 0u;
-    return ((data_08D0719C) & 0xFFFF0000u);
+    return ((data_h_ulong_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A5D750u, hULong_construct, Word, (Game &game, Ptr<hULong> self, u32, Ptr<u32> second, u32 third)) {
@@ -462,7 +462,7 @@ GT_FUNCTION(0x08A5DB74u, hULong_enlist_class, Word, (Game &game, u32 phase, u32 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF188, text_08CB0088, 0x20u, 0x08A5D720u, 0x08A5F244u, 0x08A5D744u);
+        return ClassRecord_enlist(game, &g_h_ulong_class_record, text_08CB0088, 0x20u, 0x08A5D720u, 0x08A5F244u, 0x08A5D744u);
     }
     return 0xFFFFu;
 }
@@ -767,7 +767,7 @@ GT_FUNCTION(0x08A5F388u, hUInt_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A5F3ACu, hUInt_forget_class, Word, (Game &game)) {
     g_huint_class = 0u;
-    return ((data_08D071B8) & 0xFFFF0000u);
+    return ((data_h_uint_class_id) & 0xFFFF0000u);
 }
 
 // 0x08A5F3B8: func_272ACC(this, a1); this+0x14 = a1; this+0 = 0x08CBDFD0; v0 = 0x08CBDFD0.
@@ -894,7 +894,7 @@ GT_FUNCTION(0x08A5F730u, hUInt_enlist_class, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF1A4, text_08CB0100, 0x18u, 0x08A5F388u, 0x08A60A84u, 0x08A5F3ACu);
+        return ClassRecord_enlist(game, &g_h_uint_class_record, text_08CB0100, 0x18u, 0x08A5F388u, 0x08A60A84u, 0x08A5F3ACu);
     }
     return 0xFFFFu;
 }

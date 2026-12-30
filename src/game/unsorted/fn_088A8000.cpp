@@ -1137,19 +1137,19 @@ GT_FUNCTION(0x088AB4A4u, is_pair_flag_set, Word, (Game &game, Ptr<Object_088AB4A
     if (owner == 0u) {
         if (self->f43A != 0u) {
             bit = self->f3E8;
-            table = table_08C89D08;
+            table = table_pair_flags_2;
         } else if (self->f43B != 0u) {
             bit = self->f3DC;
-            table = table_08C89CF8;
+            table = table_pair_flags;
         } else {
             hit = false;
         }
     } else if (self->f439 != 0u && owner == self->f3D4) {
         bit = self->f3CC;
-        table = table_08C89CF8;
+        table = table_pair_flags;
     } else if (owner->f439 != 0u && owner->f3D4 == self) {
         bit = owner->f3D0;
-        table = table_08C89D08;
+        table = table_pair_flags_2;
     } else {
         hit = false;
     }

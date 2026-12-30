@@ -30,7 +30,7 @@ GT_TABLE(u32, methods_08CBF578, 0x08CBF578u);
 GT_TABLE(u32, methods_08CBF598, 0x08CBF598u);
 GT_TABLE(u32, methods_08CBF5B0, 0x08CBF5B0u);
 GT_TABLE(u8, data_static_type_info, 0x08CBF5C0u);
-GT_TABLE(u8, data_08CBF5C8, 0x08CBF5C8u);
+GT_TABLE(u8, data_static_type_record, 0x08CBF5C8u);
 GT_TABLE(u32, methods_08CBF5D8, 0x08CBF5D8u);
 GT_TABLE(u32, methods_08CBF5E8, 0x08CBF5E8u);
 GT_TABLE(u32, methods_08CBF654, 0x08CBF654u);

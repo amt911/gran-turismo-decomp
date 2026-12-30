@@ -107,13 +107,13 @@ GT_FUNCTION(0x088541F0u, define_seven_structures, Void, (Game &game, Ptr<Object_
         u32 global;
     };
     static constexpr Class kClasses[] = {
-        {0x30u, text_08C9E0B0, 0x38u, 0x34u, data_08C88ED4, table_generic_car_setting_descriptor},
-        {0x28u, text_08C9E0D0, 0x1B0u, 0x2Cu, data_08C889B8, &g_setting_info_suspension_class},
-        {0x20u, text_08C9E0E8, 0x60u, 0x24u, data_08C8888C, &g_setting_info_racing_modify_class},
-        {0x18u, text_08C9E100, 0x10u, 0x1Cu, data_08C88850, &g_setting_info_steer_class},
-        {0x10u, text_08C9E114, 0x38u, 0x14u, data_08C8879C, table_drivetrain_setting_descriptor},
-        {0x8u, text_08C9E12C, 0x70u, 0xCu, data_08C88640, table_gear_setting_descriptor},
-        {0x0u, text_08C9E13C, 0x18u, 0x4u, data_08C885F8, table_wing_setting_descriptor},
+        {0x30u, text_08C9E0B0, 0x38u, 0x34u, data_generic_car_setting_entries, table_generic_car_setting_descriptor},
+        {0x28u, text_08C9E0D0, 0x1B0u, 0x2Cu, data_suspension_setting_entries, &g_setting_info_suspension_class},
+        {0x20u, text_08C9E0E8, 0x60u, 0x24u, data_racing_modify_setting_entries, &g_setting_info_racing_modify_class},
+        {0x18u, text_08C9E100, 0x10u, 0x1Cu, data_steer_setting_entries, &g_setting_info_steer_class},
+        {0x10u, text_08C9E114, 0x38u, 0x14u, data_drivetrain_setting_entries, table_drivetrain_setting_descriptor},
+        {0x8u, text_08C9E12C, 0x70u, 0xCu, data_gear_setting_entries, table_gear_setting_descriptor},
+        {0x0u, text_08C9E13C, 0x18u, 0x4u, data_wing_setting_entries, table_wing_setting_descriptor},
     };
     GT_FRAME(0x60u);
     GT_LOCAL(u32, handle, 0x38u);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08854640u, mCarParameter_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08854664u, mCarParameter_forget_class, Word, (Game &game)) {
     g_mcarparameter_class = 0u;
-    return ((data_08CEAD20) & 0xFFFF0000u);
+    return ((data_car_parameter_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08854670u, mCarParameter_holder_class, Word, (Game &game)) {
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08854694u, mCarParameter_enlist_class, Word, (Game &game, u32 phas
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2D0C, text_08C9E154, 0x1Cu, 0x08854640u, 0x088554CCu, 0x08854664u);
+        return ClassRecord_enlist(game, &g_car_parameter_class_record, text_08C9E154, 0x1Cu, 0x08854640u, 0x088554CCu, 0x08854664u);
     }
     return 0xFFFFu;
 }

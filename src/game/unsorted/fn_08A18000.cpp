@@ -263,7 +263,7 @@ GT_FUNCTION(0x08A197F8u, Class_08CD0658_invoke_member_pointer, Word, (Game &game
 GT_FUNCTION(0x08A19A9Cu, build_file_path, Void, (Game &game, Ptr<Object_08A19728> self, u32 out, u32 limit)) {
     const u32 text = self->f4;
     if (word(game, text - 12u) == 0u) return;
-    const u32 extra = self->f34 == 0u ? data_08C8E34C.address : 0u;
+    const u32 extra = self->f34 == 0u ? data_default_file_path_extra.address : 0u;
     GT_FRAME(0x10u);
     join_path_parts(game, self, out, limit, text, extra);
 }
@@ -413,7 +413,7 @@ GT_FUNCTION(0x08A1A720u, Class_08CD0678_construct, Void, (Game &game, Ptr<Object
         GT_FRAME(0x10u);
         (void)Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
         self->method_table = methods_08CD0678;
-        (void)func_08969188(game, address_of(self->lookup_table), kLookupTable);
+        (void)func_08969188(game, address_of(self->fC), kLookupTable);
     }
     put16(game, self + 0x20u, 0u);
     const u32 flags = ((word(game, self + 0x20u) & ~0x10000u) | 0x20000u | 0x40000u) & ~0x180000u;
@@ -430,7 +430,7 @@ GT_FUNCTION(0x08A1A794u, Class_08CD0678_construct_2, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x10u);
     Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
     self->method_table = methods_08CD0678;
-    func_08969188(game, address_of(self->lookup_table), &g_empty_holder);
+    func_08969188(game, address_of(self->fC), &g_empty_holder);
     put16(game, self + 0x20u, 0u);
     self->f10 = 0u;
     u32 flags = word(game, self + 0x20u);
@@ -449,7 +449,7 @@ GT_FUNCTION(0x08A1A808u, func_08A1A808, Word, (Game &game, Ptr<Object_08A1A720> 
     {
         GT_FRAME(0x10u);
         self->method_table = methods_08CD0678;
-        gt_core_holder_destroy(game, address_of(self->lookup_table));
+        gt_core_holder_destroy(game, address_of(self->fC));
     }
     return func_08A5BB5C(game, address_of(self->method_table));
 }
@@ -458,7 +458,7 @@ GT_FUNCTION(0x08A1A840u, Class_08CD0678_destroy, Word, (Game &game, Ptr<Object_0
     self->method_table = methods_08CD0678;
     {
         GT_FRAME(0x10u);
-        gt_core_holder_destroy(game, address_of(self->lookup_table));
+        gt_core_holder_destroy(game, address_of(self->fC));
     }
     return func_08A5BB5C(game, address_of(self->method_table));
 }
@@ -468,7 +468,7 @@ GT_FUNCTION(0x08A1A878u, Class_08CD0678_destroy_and_free, Void, (Game &game, Ptr
     self->method_table = methods_08CD0678;
     {
         GT_FRAME(0x10u);
-        (void)gt_core_holder_destroy(game, address_of(self->lookup_table));
+        (void)gt_core_holder_destroy(game, address_of(self->fC));
         func_08A5BB5C(game, address_of(self->method_table));
     }
     free_memory(game, self);
@@ -538,7 +538,7 @@ GT_FUNCTION(0x08A1B2E8u, mVoucher_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A1B30Cu, mVoucher_forget_class, Word, (Game &game)) {
     g_m_voucher_class = 0u;
-    return ((data_08CFE428) & 0xFFFF0000u);
+    return ((data_voucher_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A1B318u, mVoucher_holder_class, Word, (Game &game)) {
@@ -597,7 +597,7 @@ GT_FUNCTION(0x08A1B3D4u, mVoucher_enlist_class, Word, (Game &game, u32 phase, u3
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6414, text_08CAA0A8, 0x1Cu, 0x08A1B2E8u, 0x08A1BE64u, 0x08A1B30Cu);
+        return ClassRecord_enlist(game, &g_voucher_class_record, text_08CAA0A8, 0x1Cu, 0x08A1B2E8u, 0x08A1BE64u, 0x08A1B30Cu);
     }
     return 0xFFFFu;
 }

@@ -216,7 +216,7 @@ GT_FUNCTION(0x089C10C8u, unload_movie, Void, (Game &game, Ptr<Object_089BE884> s
     func_089C15FC(game, &local_8, &g_empty_holder);
     if (self + 0x264u != address_of(local_8)) gt_core_holder_reset(game, self + 0x264u, local_8);
     gt_core_holder_destroy(game, &local_8);
-    String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), table_08C8CAE8, frame.at(1u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), table_unload_movie_text, frame.at(1u));
     String_assign(game, address_of(self->movie_data.f4), &local_4);
     const u32 temporary = local_4;
     const u32 head = temporary - 0xCu;
@@ -377,7 +377,7 @@ GT_FUNCTION(0x089C16FCu, mMoveActor_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089C1720u, mMoveActor_forget_class, Word, (Game &game)) {
     g_move_actor_class = 0u;
-    return ((data_08CFCDA4) & 0xFFFF0000u);
+    return ((data_move_actor_class_id) & 0xFFFF0000u);
 }
 
 // func_0883515C with other constants:
@@ -419,8 +419,8 @@ GT_FUNCTION(0x089C17B4u, mMoveActor_enlist_class, Word, (Game &game, u32 initial
     if (initialise != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0x50u);
-    ClassRecord_enlist(game, &g_08CF4D90, text_08CA60E4, 0xE0u, 0x089C16FCu, 0x089C2FA0u, 0x089C1720u);
-    func_0897D534(game, &g_08CF4D80, text_08CA60E4, 0x089C30D0u, 0x089C2CE8u);
+    ClassRecord_enlist(game, &g_move_actor_class_record, text_08CA60E4, 0xE0u, 0x089C16FCu, 0x089C2FA0u, 0x089C1720u);
+    func_0897D534(game, &g_move_actor_class_info, text_08CA60E4, 0x089C30D0u, 0x089C2CE8u);
     const auto entry = [&](Ptr<Object_08BFFDC0> object, u32 name, Ptr<Object_089C17B4_source_entry> source, u32 slot) {
         const u32 second = source->f4;
         const u32 first = source->f0;
@@ -428,14 +428,14 @@ GT_FUNCTION(0x089C17B4u, mMoveActor_enlist_class, Word, (Game &game, u32 initial
         put(game, frame.at(slot + 4u), second);
         return init_mmoveactor_global_node(game, object, name, frame.at(slot));
     };
-    entry(&g_08CF4E1C, text_08CA60F0, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB54), 0x38u);
-    entry(&g_08CF4E0C, text_08CA60F8, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB4C), 0x30u);
-    entry(&g_08CF4DFC, text_08CA6104, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB44), 0x28u);
-    entry(&g_08CF4DEC, text_08CA6114, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB3C), 0x20u);
-    entry(&g_08CF4DDC, text_08CA611C, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB34), 0x18u);
-    entry(&g_08CF4DCC, text_08CA6120, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB2C), 0x10u);
-    entry(&g_08CF4DBC, text_08CA6128, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB24), 0x8u);
-    return entry(&g_08CF4DAC, text_08CA6130, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB1C), 0x0u);
+    entry(&g_move_actor_entry_7, text_08CA60F0, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB54), 0x38u);
+    entry(&g_move_actor_entry_6, text_08CA60F8, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB4C), 0x30u);
+    entry(&g_move_actor_entry_5, text_08CA6104, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB44), 0x28u);
+    entry(&g_move_actor_entry_4, text_08CA6114, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB3C), 0x20u);
+    entry(&g_move_actor_entry_3, text_08CA611C, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB34), 0x18u);
+    entry(&g_move_actor_entry_2, text_08CA6120, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB2C), 0x10u);
+    entry(&g_move_actor_entry_1, text_08CA6128, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB24), 0x8u);
+    return entry(&g_move_actor_entry_0, text_08CA6130, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB1C), 0x0u);
 }
 
 // Copies the 4-float vector at `source` into self+0x90 unless `source` already points there, then stores `factor` at self+0xA0.
@@ -797,7 +797,7 @@ GT_FUNCTION(0x089C35FCu, mMotionEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089C3620u, mMotionEvent_forget_class, Word, (Game &game)) {
     g_motion_event_class = 0u;
-    return ((data_08CFCE40) & 0xFFFF0000u);
+    return ((data_motion_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089C362Cu, mMotionEvent_holder_class, Word, (Game &game)) {
@@ -810,7 +810,7 @@ GT_FUNCTION(0x089C3754u, mMotionEvent_enlist_class, Word, (Game &game, u32 phase
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF4E2C, text_08CA6240, 0x2Cu, 0x089C35FCu, 0x089C38B0u, 0x089C3620u);
+        return ClassRecord_enlist(game, &g_motion_event_class_record, text_08CA6240, 0x2Cu, 0x089C35FCu, 0x089C38B0u, 0x089C3620u);
     }
     return 0xFFFFu;
 }
@@ -833,8 +833,8 @@ GT_FUNCTION(0x089C37B0u, mMotionEvent_register_members, Word, (Game &game, Ptr<O
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, resource);
-    register_attribute_with_one_handler(game, self, table_08CA62B0, 0x089C3AF4u, 0u);
-    return register_attribute_with_one_handler(game, self, table_08CA62B4, 0x089C3A14u, 0u);
+    register_attribute_with_one_handler(game, self, table_motion_event_attribute_0, 0x089C3AF4u, 0u);
+    return register_attribute_with_one_handler(game, self, table_motion_event_attribute_1, 0x089C3A14u, 0u);
 }
 
 GT_FUNCTION(0x089C38BCu, mMotionEvent_take_if_class, Word, (Game &game, u32 out, Ptr<Object_089C38BC_1> source)) {

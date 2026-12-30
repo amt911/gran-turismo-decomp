@@ -177,7 +177,7 @@ GT_FUNCTION(0x088853F0u, set_source_object_3, Void, (Game &game, Ptr<Object_0887
         if (source == 0u) return;
         const Ptr<Object_08AF7FF8_1> created = get_or_init_descriptor(game, source, 0x08884EE8u);
         bits(self->container.fC) = created;
-        initialize_playback_state(game, created->header, created, &g_08C89A00, 2u);
+        initialize_playback_state(game, created->header, created, &g_source_object_playback_state, 2u);
         const Ptr<Object_08AF7FF8_1> object = bits(self->container.fC);
         object->bytecode = self + 0x50u;
         const s32 field_78 = signed_of(word(game, self + 0x78u) << 20) >> 20;  // signed 12 bits

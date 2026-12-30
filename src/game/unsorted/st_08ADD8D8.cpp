@@ -73,7 +73,7 @@ GT_FUNCTION(0x08AE2FE8u, release_active_record, Void, (Game &game, u32 self, u32
     GT_FRAME(0x10u);
     const Ptr<Object_08AE2FE8_after> node = get_active_record(game, self, 0u);
     if (node == 0u) return;
-    dispatch_message_by_code(game, self, &g_08CDFC6C);
+    dispatch_message_by_code(game, self, &g_active_record_release_message);
     const Ptr<Object_08AE2FE8_after> next = node->f0;
     node->fC = 0u;
     if (next != node) {
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08AE3708u, advance_control_change_slot, Word, (Game &game, Ptr<Obj
         const s32 limit = slots->fEC;
         slot = limit < signed_of(answer);
         if (slot) {
-            const float share = psp_mul(slots->fF0, g_08CB6124);
+            const float share = psp_mul(slots->fF0, g_control_change_share);
             const u32 amount = static_cast<u32>(gt::trunc_word(share));
             const u32 total = self->clock;
             const Ptr<Object_08AE3708_current_entry> current_entry = self->current_entry;  // read again after the call

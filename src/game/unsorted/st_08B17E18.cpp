@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B1B420u, convert_days_to_date, Word, (Game &game, u32 day_count)
         leap_group = day_of_century / 1461;
         day_of_group = static_cast<u32>(day_of_century % 1461);
     }
-    const Ptr<u16> year_starts = table_08C932A0;
+    const Ptr<u16> year_starts = table_year_starts;
     const Ptr<Object_08B1B420_year_in_group> year_in_group = search_sorted_halfword_table(game, day_of_group, year_starts, 5u);
     bool leap = year_in_group == 3u;
     if (leap_group == 24) leap = leap && century == 3;

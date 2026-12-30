@@ -98,7 +98,7 @@ GT_FUNCTION(0x08ADB3E8u, initialize_node_pool, Word, (Game &game, Ptr<s8> object
         first->f8 = 0xFFFFFFFFu;
         first->fC = 0u;
         second->f4 = second;
-        header->f1C.head = first;
+        header->f1C.f0 = first;
         header->fC.f0 = second;
         append_nodes_to_list(game, first, block, count, 0x1A8u);
         header->f0 = 1u;

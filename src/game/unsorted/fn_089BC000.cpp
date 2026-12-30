@@ -337,7 +337,7 @@ GT_FUNCTION(0x089BD8ECu, load_external_node, Void, (Game &game, Ptr<Object_08968
     get_directory_part(game, address_of(local_10), &local_20);
     String_assign(game, &local_20, &local_10);
     string_release(local_10);
-    String_append_text(game, pointer_cast<Object_08BEED1C>(&local_20), table_08CA5DBC, 1u);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(&local_20), table_external_node_text, 1u);
     u32 object = entry_slot;
     check_not_null(object);
     const u32 name = func_089FC900(game, object);
@@ -463,7 +463,7 @@ GT_FUNCTION(0x089BE804u, mMovieFace_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089BE828u, mMovieFace_forget_class, Word, (Game &game)) {
     g_movie_face_class = 0u;
-    return ((data_08CFCD74) & 0xFFFF0000u);
+    return ((data_movie_face_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089BE834u, MMovieFace_initialize, Void, (Game &)) {

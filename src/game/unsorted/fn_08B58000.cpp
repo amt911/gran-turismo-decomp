@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B5B714u, flush_streams_on_last_release_2, Word, (Game &game)) {
 // the same guard routine that started it (0x08B6085C -> 0x08B60804).
 GT_FUNCTION(0x08B5B78Cu, initialize_standard_streams_2, Word, (Game &game)) {
     u32 result = 0u;
-    const u32 module = g_08CB625C;
+    const u32 module = g_standard_stream_module;
     {
         GT_FRAME(0x30u);
         if ((result = exchange_and_add(game, module, 1u)) != 0u) return result;
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08B5B78Cu, initialize_standard_streams_2, Word, (Game &game)) {
         g_08D729F4 = 0x2000u;
     }
     // The tail call hands the freshly read module word and the two table words on, as the original's a0-a3 do.
-    return func_08B6085C(game, g_08CB625C, 1u);
+    return func_08B6085C(game, g_standard_stream_module, 1u);
 }
 
 // initialize_standard_streams_3(): one-time initialisation of five static record groups, a no-op (it returns that answer) when exchange_and_add([0x08CB6260], 1) is non-zero.
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08B5B78Cu, initialize_standard_streams_2, Word, (Game &game)) {
 // Branches the compared cases do not take: none (the coverage run of the fast gate ran every branch and region).
 GT_FUNCTION(0x08B5BB0Cu, initialize_standard_streams_3, Word, (Game &game)) {
     GT_FRAME(0x30u);
-    constexpr u32 kLock = &g_08CB6260;
+    constexpr u32 kLock = &g_standard_stream_lock;
     const u32 already_done = exchange_and_add(game, word(game, kLock), 1u);
     if (already_done != 0u) return already_done;
     g_streams_initializing = 1u;
@@ -319,15 +319,15 @@ GT_FUNCTION(0x08B5BE8Cu, sync_with_stdio, Word, (Game &game, u32 force_word)) {
     g_third_stream_record->f0 = methods_08CDBDF0;
     release_reference_3(game, &g_member_object_c_reference);
     u32 object = libc_reent(game);
-    construct_standard_stream_buffer(game, &g_08D7283C, Ptr<Object_08B5BE8C_object>(object)->f8, 0x10u, 0x400u);
+    construct_standard_stream_buffer(game, &g_stream_buffer_a, Ptr<Object_08B5BE8C_object>(object)->f8, 0x10u, 0x400u);
     object = libc_reent(game);
-    construct_standard_stream_buffer(game, &g_08D72798, Ptr<Object_08B5BE8C_object_v2>(object)->f4, 8u, 0x400u);
+    construct_standard_stream_buffer(game, &g_stream_buffer_b, Ptr<Object_08B5BE8C_object_v2>(object)->f4, 8u, 0x400u);
     object = libc_reent(game);
-    construct_standard_stream_buffer(game, &g_08D726F4, Ptr<Object_08B5BE8C_object_v3>(object)->fC, 0x10u, 0x400u);
-    set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_view_object_a), &g_08D7283C);
-    set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_view_object_b), &g_08D72798);
-    set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_view_object_c), &g_08D726F4);
-    set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_view_object_d), &g_08D726F4);
+    construct_standard_stream_buffer(game, &g_stream_buffer_c, Ptr<Object_08B5BE8C_object_v3>(object)->fC, 0x10u, 0x400u);
+    set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_view_object_a), &g_stream_buffer_a);
+    set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_view_object_b), &g_stream_buffer_b);
+    set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_view_object_c), &g_stream_buffer_c);
+    set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_view_object_d), &g_stream_buffer_c);
     flush_streams_on_last_release_2(game);
     return pending;
 }

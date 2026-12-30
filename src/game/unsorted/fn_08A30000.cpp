@@ -316,7 +316,7 @@ GT_FUNCTION(0x08A31604u, mHttp3_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A31628u, mHttp3_forget_class, Word, (Game &game)) {
     g_m_http3_class = 0u;
-    return ((data_08CFE668) & 0xFFFF0000u);
+    return ((data_http3_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A31634u, mHttp3_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -325,7 +325,7 @@ GT_FUNCTION(0x08A31634u, mHttp3_enlist_class, Word, (Game &game, u32 phase, u32 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6654, text_08CAC9CC, 0x1Cu, 0x08A31604u, 0x08A31CB0u, 0x08A31628u);
+        return ClassRecord_enlist(game, &g_http3_class_record, text_08CAC9CC, 0x1Cu, 0x08A31604u, 0x08A31CB0u, 0x08A31628u);
     }
     return 0xFFFFu;
 }
@@ -430,7 +430,7 @@ GT_FUNCTION(0x08A31CD0u, mNetworkPlatform_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A31CF4u, mNetworkPlatform_forget_class, Word, (Game &game)) {
     g_m_network_platform_class = 0u;
-    return ((data_08CFE684) & 0xFFFF0000u);
+    return ((data_network_platform_class_id) & 0xFFFF0000u);
 }
 
 // 0x08A31D00: 0x08A76ACC(a0) then the vtable 0x08CD15D0 at +0.
@@ -456,7 +456,7 @@ GT_FUNCTION(0x08A31D68u, mNetworkPlatform_enlist_class, Word, (Game &game, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6670, text_08CACACC, 0x14u, 0x08A31CD0u, 0x08A320B8u, 0x08A31CF4u);
+        return ClassRecord_enlist(game, &g_network_platform_class_record, text_08CACACC, 0x14u, 0x08A31CD0u, 0x08A320B8u, 0x08A31CF4u);
     }
     return 0xFFFFu;
 }
@@ -587,7 +587,7 @@ GT_FUNCTION(0x08A32278u, mXml_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A3229Cu, mXml_forget_class, Word, (Game &game)) {
     g_m_xml_class = 0u;
-    return ((data_08CFE6A0) & 0xFFFF0000u);
+    return ((data_xml_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A3233Cu, func_08A3233C, Word, (Game &game, Ptr<Object_08A3233C> self)) {
@@ -616,7 +616,7 @@ GT_FUNCTION(0x08A32404u, mXml_enlist_class, Word, (Game &game, u32 phase, u32 pr
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF668C, text_08CACB74, 0x430u, 0x08A32278u, 0x08A32D08u, 0x08A3229Cu);
+        return ClassRecord_enlist(game, &g_xml_class_record, text_08CACB74, 0x430u, 0x08A32278u, 0x08A32D08u, 0x08A3229Cu);
     }
     return 0xFFFFu;
 }
@@ -833,7 +833,7 @@ GT_FUNCTION(0x08A330A8u, mTime_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A330CCu, mTime_forget_class, Word, (Game &game)) {
     g_m_time_class = 0u;
-    return ((data_08CFE6BC) & 0xFFFF0000u);
+    return ((data_time_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A330D8u, mTime_holder_class, Word, (Game &game)) {
@@ -902,7 +902,7 @@ GT_FUNCTION(0x08A33274u, mTime_enlist_class, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF66A8, text_08CACCA4, 0x20u, 0x08A330A8u, 0x08A33FA0u, 0x08A330CCu);
+        return ClassRecord_enlist(game, &g_time_class_record, text_08CACCA4, 0x20u, 0x08A330A8u, 0x08A33FA0u, 0x08A330CCu);
     }
     return 0xFFFFu;
 }
@@ -916,7 +916,7 @@ GT_FUNCTION(0x08A332D0u, get_weekday_table_entry, Word, (Game &game, Ptr<Object_
     const u32 high = static_cast<u32>(static_cast<u64>(product) >> 32);
     const u32 quotient = static_cast<u32>(static_cast<s32>((high + dividend)) >> 2u) - static_cast<u32>(static_cast<s32>(dividend) >> 31u);
     const u32 remainder = dividend - ((quotient << 3) - quotient);
-    return table_08CDED2C[remainder];
+    return table_weekday_entries[remainder];
 }
 
 // 0x08A33330 (a0 = output object, a1 = value): a leaf that splits the value into the fixed-point digits the asm computes with the
@@ -1056,7 +1056,7 @@ GT_FUNCTION(0x08A33850u, format_date_time, Void, (Game &game, u32 self, Ptr<Obje
     GT_LOCAL(u32, local_4, 4u);
     const u32 flag_slot = frame.at(0x11u);
     GT_LOCAL(u8, cursor, 0x12u);
-    const u32 text = &g_08C8E69C;
+    const u32 text = &g_date_time_text;
     const u64 both = get_total_seconds(game, address_of(record->date_time));
     const u32 combined = static_cast<u32>(both) | static_cast<u32>(both >> 32);
     if (combined == 0u) {

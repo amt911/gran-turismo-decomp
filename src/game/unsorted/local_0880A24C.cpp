@@ -90,8 +90,8 @@ u32 construct_with_member(Game &game, u32 self) {
     u32 result = 0u;
     u32 answer = 0u;
     GT_FRAME(0x20u);
-    constexpr u32 kGuard = &g_08D74FE0;
-    constexpr u32 kRecord = &g_08D74FE8;
+    constexpr u32 kGuard = &g_static_guard_flag_a;
+    constexpr u32 kRecord = &g_static_guard_storage_a;
     mComposite_construct_2(game, self);
     put(game, self, methods_of_mRenderControl);
     put(game, self + 0x38u, methods_08CB9ED0);
@@ -121,8 +121,8 @@ u32 construct_with_member(Game &game, u32 self) {
 void construct_with_member_void(Game &game, u32 self) {
     u32 answer = 0u;
     GT_FRAME(0x20u);
-    constexpr u32 kGuard = &g_08D74FE0;
-    constexpr u32 kRecord = &g_08D74FE8;
+    constexpr u32 kGuard = &g_static_guard_flag_a;
+    constexpr u32 kRecord = &g_static_guard_storage_a;
     mComposite_construct_2(game, self);
     put(game, self, methods_of_mRenderControl);
     put(game, self + 0x38u, methods_08CB9ED0);

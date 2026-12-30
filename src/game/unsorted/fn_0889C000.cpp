@@ -214,7 +214,7 @@ GT_FUNCTION(0x0889DD0Cu, func_0889DD0C, Word, (Game &, u32 self)) {
 // held at +0x28 is set.
 GT_FUNCTION(0x0889DD14u, Class_08CC2420_test_member_null_and_flag, Word, (Game &game, Ptr<Object_0889DB2C> self)) {
     u32 result = 0u;
-    if (self->record.f0->f0.node.f0 == 0u) {
+    if (self->f24.f0->f0.node.f0 == 0u) {
         GT_FRAME(0x10u);
         result = func_08899E34(game, address_of(self->f28)) != 0u ? 1u : 0u;
     }

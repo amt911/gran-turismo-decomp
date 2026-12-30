@@ -127,7 +127,7 @@ GT_FUNCTION(0x0897C698u, dispatch_button_events, Word, (Game &game, Ptr<Object_0
             const u32 key = table_mask | (released & 0xFu);
             if ((held & 0x800000u) != 0u) {
                 // 0x0897C818: the four released-mask entries of 0x08CDE83C.
-                for (Ptr<Object_0897C698_entry> entry = &g_08CDE83C; entry != &g_08CDE85C; ++entry) {
+                for (Ptr<Object_0897C698_entry> entry = &g_button_event_entries_1; entry != &g_button_event_entries_2; ++entry) {
                     if ((released & entry->f0) != 0u) {
                         spawn_40(entry->f4, 0x34u, 0u);
                         func_08977558(game, self, index);
@@ -137,7 +137,7 @@ GT_FUNCTION(0x0897C698u, dispatch_button_events, Word, (Game &game, Ptr<Object_0
                 bool found = false;
                 if ((word(game, context + 0x138u) & 0x20u) != 0u) {
                     // 0x0897C8F4: the held-button entries at 0x08CDE85C, matched on the key itself.
-                    for (Ptr<Object_0897C698_entry_v2> entry = &g_08CDE85C; entry != data_corner_signs; ++entry) {
+                    for (Ptr<Object_0897C698_entry_v2> entry = &g_button_event_entries_2; entry != data_corner_signs; ++entry) {
                         if (entry->f0 == key) {
                             spawn_40(entry->f4, 0x30u, 0u);
                             func_08977558(game, self, index);
@@ -154,7 +154,7 @@ GT_FUNCTION(0x0897C698u, dispatch_button_events, Word, (Game &game, Ptr<Object_0
                         func_089775C8(game, self, index, key);
                         held_state &= ~key;
                     } else {
-                        for (Ptr<Object_0897C698_entry_v3> entry = pointer_cast<Object_0897C698_entry_v3>(&g_08CDE83C); entry != &g_08CDE85C; ++entry) {
+                        for (Ptr<Object_0897C698_entry_v3> entry = pointer_cast<Object_0897C698_entry_v3>(&g_button_event_entries_1); entry != &g_button_event_entries_2; ++entry) {
                             if ((key & entry->f0) != 0u) {
                                 spawn_40(entry->f4, 0x2Cu, 0u);
                                 func_08977558(game, self, index);
@@ -167,14 +167,14 @@ GT_FUNCTION(0x0897C698u, dispatch_button_events, Word, (Game &game, Ptr<Object_0
 
         // 0x0897CA98: the four button entries tested against the pressed mask; the small holder.
         if ((pressed & 0xFu) != 0u) {
-            for (Ptr<Object_0897C698_entry_v4> entry = pointer_cast<Object_0897C698_entry_v4>(&g_08CDE83C); entry != &g_08CDE85C; ++entry) {
+            for (Ptr<Object_0897C698_entry_v4> entry = pointer_cast<Object_0897C698_entry_v4>(&g_button_event_entries_1); entry != &g_button_event_entries_2; ++entry) {
                 if ((pressed & entry->f0) != 0u) spawn_3c(entry->f4, 0x28u);
             }
         }
 
         // 0x0897CB44: the released effect table at 0x08CDE7C8 (guarded by the word at 0x08CDE7C0).
-        if (released != 0u && g_08CDE7C0 != 0x00FFFFFFu) {
-            Ptr<Object_0897C698_cursor> cursor = &g_08CDE7C8;
+        if (released != 0u && g_button_event_id != 0x00FFFFFFu) {
+            Ptr<Object_0897C698_cursor> cursor = &g_button_event_cursor;
             for (;;) {
                 const u32 entry_mask = word(game, cursor - 0xCu);
                 bool fire;
@@ -194,9 +194,9 @@ GT_FUNCTION(0x0897C698u, dispatch_button_events, Word, (Game &game, Ptr<Object_0
         }
 
         // 0x0897CC24: the pressed pass over the same effect table at 0x08CDE7C8 (the disassembler pairs this lui/addiu with 0x08CC62C8, a mismatch: the guard word below uses the same low half); its first id is the guard word at 0x08CDE7C0.
-        if (pressed != 0u && g_08CDE7C0 != 0x00FFFFFFu) {
-            Ptr<Object_0897C698_cursor_v2> cursor = pointer_cast<Object_0897C698_cursor_v2>(&g_08CDE7C8);
-            u32 id = g_08CDE7C0;
+        if (pressed != 0u && g_button_event_id != 0x00FFFFFFu) {
+            Ptr<Object_0897C698_cursor_v2> cursor = pointer_cast<Object_0897C698_cursor_v2>(&g_button_event_cursor);
+            u32 id = g_button_event_id;
             for (;;) {
                 const u32 entry_mask = word(game, cursor - 0xCu);
                 bool fire;
@@ -218,18 +218,18 @@ GT_FUNCTION(0x0897C698u, dispatch_button_events, Word, (Game &game, Ptr<Object_0
         const u32 count = (word(game, context + 0x138u) & 0x20u) != 0u ? 8u : 4u;
         u32 found_index = 0u;
         bool found = false;
-        if (g_08CDE83C->f0 == want) {
+        if (g_button_event_entries_1->f0 == want) {
             found = true;
         } else {
             for (u32 i = 1u; i < count; ++i) {
-                if (word(game, &g_08CDE83C + 8u * i) == want) {
+                if (word(game, &g_button_event_entries_1 + 8u * i) == want) {
                     found_index = i;
                     found = true;
                     break;
                 }
             }
         }
-        if (found) spawn_40(word(game, &g_08CDE83C + 8u * found_index + 4u), 0x1Cu, 1u);
+        if (found) spawn_40(word(game, &g_button_event_entries_1 + 8u * found_index + 4u), 0x1Cu, 1u);
     }
 
     func_08977358(game, self, index, held_state);
@@ -419,16 +419,16 @@ GT_FUNCTION(0x0897D4ACu, push_global_list_entry, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         if (g_global_list_guard == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_global_list_guard)) != 0u) {
-            g_08CF40A0 = 0u;
+            g_global_list_entry_index = 0u;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_global_list_guard));
         }
     }
-    const u32 old = g_08CF40A0;
+    const u32 old = g_global_list_entry_index;
     if (x != 0u) {
         x->fC = old;
-        g_08CF40A0 = x;
+        g_global_list_entry_index = x;
     }
-    return g_08CF40A0;
+    return g_global_list_entry_index;
 }
 
 // func_0897D534 with other constants:
@@ -477,7 +477,7 @@ GT_FUNCTION(0x0897D580u, run_static_constructor, Word, (Game &game, u32 phase, u
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return func_0897D534(game, &g_08CF4080, text_08CA32D8, 0x0897D6B8u, 0x0897D674u);
+        return func_0897D534(game, &g_static_constructor_registry_entry, text_08CA32D8, 0x0897D6B8u, 0x0897D674u);
     }
     return 0xFFFFu;
 }
@@ -538,7 +538,7 @@ GT_FUNCTION(0x0897D6D4u, mTransform_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0897D6F8u, mTransform_forget_class, Word, (Game &game)) {
     g_transform_class = 0u;
-    return ((data_08CFC0BC) & 0xFFFF0000u);
+    return ((data_transform_class_id) & 0xFFFF0000u);
 }
 
 // scale_matrix_2d(sx in $f12, sy in $f13, matrix): scales the 2D part of the matrix at +0x14
@@ -592,7 +592,7 @@ GT_FUNCTION(0x0897D814u, mTransform_enlist_class, Word, (Game &game, u32 phase, 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF40A8, text_08CA32F4, 0x38u, 0x0897D6D4u, 0x0897E21Cu, 0x0897D6F8u);
+        return ClassRecord_enlist(game, &g_transform_class_record, text_08CA32F4, 0x38u, 0x0897D6D4u, 0x0897E21Cu, 0x0897D6F8u);
     }
     return 0xFFFFu;
 }
@@ -759,7 +759,7 @@ GT_FUNCTION(0x0897E298u, mToolTipFace_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0897E2BCu, mToolTipFace_forget_class, Word, (Game &game)) {
     g_tooltip_face_class = 0u;
-    return ((data_08CFC0E8) & 0xFFFF0000u);
+    return ((data_tooltip_face_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0897E2C8u, func_0897E2C8, Word, (Game &, u32 self)) {

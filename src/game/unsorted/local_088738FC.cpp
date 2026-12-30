@@ -97,7 +97,7 @@ GT_FUNCTION(0x088738FCu, update_sprite_slices, Word, (Game &game, Ptr<Object_088
 
 // Static record at 0x08D75884, built once.
 GT_FUNCTION(0x08B9BCB8u, get_global_list_record, DoubleWord, (Game &game)) {
-    return static_object_record(game, data_08D75440, data_08D75884, data_record_type_descriptor, methods_08CBFF28);
+    return static_object_record(game, data_global_list_record, data_08D75884, data_record_type_descriptor, methods_08CBFF28);
 }
 
 // Static record at 0x08D758F4, built once.

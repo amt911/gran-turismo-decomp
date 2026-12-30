@@ -53,7 +53,7 @@ GT_FUNCTION(0x089D8388u, mInterpolator_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089D83ACu, mInterpolator_forget_class, Word, (Game &game)) {
     g_m_interpolator_class = 0u;
-    return ((data_08CFD294) & 0xFFFF0000u);
+    return ((data_interpolator_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089D83B8u, mInterpolator_call_member, Word, (Game &game, Ptr<mInterpolator> self, Ptr<Object_089D83B8_1> pointer, u32 argument_value)) {
@@ -92,8 +92,8 @@ GT_FUNCTION(0x089D84E8u, mInterpolator_enlist_class, Word, (Game &game, u32 phas
     GT_FRAME(0x50u);
     if (phase != 1u) return 1u;
     if (magic != 0xFFFFu) return 0xFFFFu;
-    u32 result = ClassRecord_enlist(game, &g_08CF5280, text_08CA71C8, 0xA8u, 0x089D8388u, 0x089D95C4u, 0x089D83ACu);
-    result = func_0897D534(game, &g_08CF5270, text_08CA71C8, 0x089D9060u, 0x089D8EF8u);
+    u32 result = ClassRecord_enlist(game, &g_interpolator_class_record, text_08CA71C8, 0xA8u, 0x089D8388u, 0x089D95C4u, 0x089D83ACu);
+    result = func_0897D534(game, &g_interpolator_class_info, text_08CA71C8, 0x089D9060u, 0x089D8EF8u);
     struct Member {
         u32 destination;
         u32 name;
@@ -622,7 +622,7 @@ GT_FUNCTION(0x089DA8C4u, mImageShape_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089DA8E8u, mImageShape_forget_class, Word, (Game &game)) {
     g_m_image_shape_class = 0u;
-    return ((data_08CFD330) & 0xFFFF0000u);
+    return ((data_image_shape_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089DA8F4u, func_089DA8F4, Word, (Game &, Ptr<Object_089DA8F4> self)) {

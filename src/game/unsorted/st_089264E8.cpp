@@ -221,7 +221,7 @@ GT_FUNCTION(0x08929F14u, init_or_destroy_static_globals, Void, (Game &game, u32 
         func_08929D88(game, table_class_methods);
         func_0892A7D0(game, &g_static_global_object);
     } else {
-        destroy_vector_range(game, g_static_global_object->f0, g_08CF2904);
+        destroy_vector_range(game, g_static_global_object->f0, g_static_global_vector_end);
         const u32 block = g_static_global_object->f0;
         if (block != 0u) gt_libc_free(game, block);
         Class_08CC6318_destroy(game, table_class_methods);

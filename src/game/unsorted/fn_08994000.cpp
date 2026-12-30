@@ -84,7 +84,7 @@ GT_FUNCTION(0x0899449Cu, mScrollable_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089944C0u, mScrollable_forget_class, Word, (Game &game)) {
     g_scrollable_class = 0u;
-    return ((data_08CFC468) & 0xFFFF0000u);
+    return ((data_scrollable_class_id) & 0xFFFF0000u);
 }
 
 // set_v_adjustment(this, x): under kGlobalLock4470, +0x11C = the value func_08A0EB5C wraps x in.
@@ -305,7 +305,7 @@ GT_FUNCTION(0x08994FA4u, mScrollRange_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08994FC8u, mScrollRange_forget_class, Word, (Game &game)) {
     g_scroll_range_class = 0u;
-    return ((data_08CFC4BC) & 0xFFFF0000u);
+    return ((data_scroll_range_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08994FD4u, mScrollRange_construct, Void, (Game &game, Ptr<mScrollRange> self)) {
@@ -501,7 +501,7 @@ GT_FUNCTION(0x08995C80u, mScrollClip_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08995CA4u, mScrollClip_forget_class, Word, (Game &game)) {
     g_scroll_clip_class = 0u;
-    return ((data_08CFC518) & 0xFFFF0000u);
+    return ((data_scroll_clip_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08995CB0u, func_08995CB0, Float, (Game &game, Ptr<Object_08995CB0> self)) {
@@ -613,31 +613,31 @@ GT_FUNCTION(0x08995F54u, mScrollClip_enlist_class, Word, (Game &game, u32 comman
             return 0xFFFFu;
         }
         LightMutex_create(game, &g_scroll_clip_mutex);
-        ClassRecord_enlist(game, &g_08CF4504, text_08CA42E8, 0x190u, 0x08995C80u, 0x08999208u, 0x08995CA4u);
-        func_08B2095C(game, &g_08CF4590, data_scroll_mode_names, 4u);
-        func_0897D534(game, &g_08CF44F4, text_08CA42E8, 0x0899794Cu, 0x08997908u);
+        ClassRecord_enlist(game, &g_scroll_clip_class_record, text_08CA42E8, 0x190u, 0x08995C80u, 0x08999208u, 0x08995CA4u);
+        func_08B2095C(game, &g_scroll_clip_mode_names, data_scroll_mode_names, 4u);
+        func_0897D534(game, &g_scroll_clip_registry_entry, text_08CA42E8, 0x0899794Cu, 0x08997908u);
         u32 value;
         local_30.f0 = method_08C8C220[0u];
         local_30.f4 = g_08C8C224;
-        value = init_scroll_clip_member_node(game, &g_08CF4580, text_08CA42F4, &local_30);
+        value = init_scroll_clip_member_node(game, &g_scroll_clip_member_node_7, text_08CA42F4, &local_30);
         local_28.f0 = method_08C8C218[0u];
         local_28.f4 = g_08C8C21C;
-        value = init_scroll_clip_member_node(game, &g_08CF4570, text_08CA4300, &local_28);
+        value = init_scroll_clip_member_node(game, &g_scroll_clip_member_node_6, text_08CA4300, &local_28);
         local_20.f0 = method_08C8C210[0u];
         local_20.f4 = g_08C8C214;
-        value = init_scroll_clip_member_node(game, &g_08CF4560, text_08CA4314, &local_20);
+        value = init_scroll_clip_member_node(game, &g_scroll_clip_member_node_5, text_08CA4314, &local_20);
         local_18.f0 = method_08C8C208[0u];
         local_18.f4 = g_08C8C20C;
-        value = init_scroll_clip_member_node(game, &g_08CF4550, text_08CA4328, &local_18);
+        value = init_scroll_clip_member_node(game, &g_scroll_clip_member_node_4, text_08CA4328, &local_18);
         local_10.f0 = method_08C8C200[0u];
         local_10.f4 = g_08C8C204;
-        value = init_scroll_clip_member_node(game, &g_08CF4540, text_08CA433C, &local_10);
+        value = init_scroll_clip_member_node(game, &g_scroll_clip_member_node_3, text_08CA433C, &local_10);
         local_8.f0 = method_08C8C1F8[0u];
         local_8.f4 = g_08C8C1FC;
-        value = init_scroll_clip_member_node(game, &g_08CF4530, text_08CA434C, &local_8);
+        value = init_scroll_clip_member_node(game, &g_scroll_clip_member_node_2, text_08CA434C, &local_8);
         local_0.f0 = method_08C8C1F0[0u];
         local_0.f4 = g_08C8C1F4;
-        value = init_scroll_clip_member_node(game, &g_08CF4520, text_08CA435C, &local_0);
+        value = init_scroll_clip_member_node(game, &g_scroll_clip_member_node_1, text_08CA435C, &local_0);
         return value;
     }
     if (command == 0u && parameter == 0xFFFFu) { frame.close(); return LightMutex_delete_mutex(game, &g_scroll_clip_mutex); }

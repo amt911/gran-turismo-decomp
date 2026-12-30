@@ -79,7 +79,7 @@ GT_FUNCTION(0x08C1C854u, register_u32_member, Word, (Game &game, Ptr<Object_0880
 GT_FUNCTION(0x08C1C8F0u, encode_base64, Word, (Game &game, u32, u32 out, Ptr<Object_08C1C8F0_2> in, u32 remaining)) {
     u32 written = 0u;
     while (remaining >= 3u) {
-        const u32 table = g_08CE1298;
+        const u32 table = g_base64_table;
         const u32 bits = (u32(in->f0) << 16) | (u32(in->f1) << 8) | u32(in->f2);
         put8(game, out, u8_at(game, table + (bits >> 18)));
         put8(game, out + 1u, u8_at(game, table + ((bits >> 12) & 0x3Fu)));
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08C1C8F0u, encode_base64, Word, (Game &game, u32, u32 out, Ptr<Obj
     if (remaining != 0u) {
         u32 bits = static_cast<u32>(s8(in->f0)) << 16;
         if (remaining == 2u) bits |= static_cast<u32>(static_cast<s32>(static_cast<s8>(in->f1))) << 8;
-        const u32 table = g_08CE1298;
+        const u32 table = g_base64_table;
         put8(game, out, u8_at(game, table + ((bits >> 18) & 0x3Fu)));
         put8(game, out + 1u, u8_at(game, table + ((bits >> 12) & 0x3Fu)));
         if (remaining == 2u) put8(game, out + 2u, u8_at(game, table + ((bits >> 6) & 0x3Fu)));
@@ -110,13 +110,13 @@ GT_FUNCTION(0x08C1CA2Cu, decode_base64, Word, (Game &game, u32, Ptr<Object_08C1C
     u32 written = 0u;
     constexpr u32 failed = 0xFFFFFFFFu;
     while (remaining >= 5u) {
-        const s32 first = s8_at(game, data_08CE129C + static_cast<u32>(input->f0));
+        const s32 first = s8_at(game, data_base64_decode_table + static_cast<u32>(input->f0));
         if (first == -1) return failed;
-        const s32 second = s8_at(game, data_08CE129C + static_cast<u32>(input->f1));
+        const s32 second = s8_at(game, data_base64_decode_table + static_cast<u32>(input->f1));
         if (second == -1) return failed;
-        const s32 third = s8_at(game, data_08CE129C + static_cast<u32>(input->f2));
+        const s32 third = s8_at(game, data_base64_decode_table + static_cast<u32>(input->f2));
         if (third == -1) return failed;
-        const s32 fourth = s8_at(game, data_08CE129C + static_cast<u32>(input->f3));
+        const s32 fourth = s8_at(game, data_base64_decode_table + static_cast<u32>(input->f3));
         if (fourth == -1) return failed;
         const u32 bits = static_cast<u32>(first) << 18 | static_cast<u32>(second) << 12 | static_cast<u32>(third) << 6 |
                          static_cast<u32>(fourth);
@@ -129,9 +129,9 @@ GT_FUNCTION(0x08C1CA2Cu, decode_base64, Word, (Game &game, u32, Ptr<Object_08C1C
         ++output;
     }
     if (remaining != 4u) return failed;
-    const s32 first = s8_at(game, data_08CE129C + static_cast<u32>(input->f0));
+    const s32 first = s8_at(game, data_base64_decode_table + static_cast<u32>(input->f0));
     if (first == -1) return failed;
-    const s32 second = s8_at(game, data_08CE129C + static_cast<u32>(input->f1));
+    const s32 second = s8_at(game, data_base64_decode_table + static_cast<u32>(input->f1));
     if (second == -1) return failed;
     u32 bits = static_cast<u32>(first) << 18 | static_cast<u32>(second) << 12;
     u32 count = 3u;
@@ -140,14 +140,14 @@ GT_FUNCTION(0x08C1CA2Cu, decode_base64, Word, (Game &game, u32, Ptr<Object_08C1C
         if (input->f3 != '=') return failed;
         count = 1u;
     } else {
-        const s32 third = s8_at(game, data_08CE129C + static_cast<u32>(third_char));
+        const s32 third = s8_at(game, data_base64_decode_table + static_cast<u32>(third_char));
         if (third == -1) return failed;
         const s32 fourth_char = input->f3;
         bits |= static_cast<u32>(third) << 6;
         if (fourth_char == '=') {
             count = 2u;
         } else {
-            const s32 fourth = s8_at(game, data_08CE129C + static_cast<u32>(fourth_char));
+            const s32 fourth = s8_at(game, data_base64_decode_table + static_cast<u32>(fourth_char));
             if (fourth == -1) return failed;
             bits |= static_cast<u32>(fourth);
         }
@@ -570,7 +570,7 @@ GT_FUNCTION(0x08C1DFB0u, Class_08CD1F68_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08C1DFECu, hShort_empty_text, Word, (Game &)) {
-    return data_08C8E9D4;
+    return data_empty_text_26;
 }
 
 GT_FUNCTION(0x08C1DFF8u, hShort_object_size, Word, (Game &)) {
@@ -695,7 +695,7 @@ GT_FUNCTION(0x08C1E3E8u, func_08C1E3E8, Word, (Game &game, Ptr<Object_08A58910> 
 }
 
 GT_FUNCTION(0x08C1E3F8u, hByte_empty_text, Word, (Game &)) {
-    return data_08C8EA34;
+    return data_empty_text_27;
 }
 
 GT_FUNCTION(0x08C1E404u, hByte_object_size, Word, (Game &)) {

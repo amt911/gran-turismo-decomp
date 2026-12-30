@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B5DF40u, set_global_locale, Word, (Game &game, Ptr<Object_08B5C1
     func_08B6085C(game, pointer->f0, 1u);
     g_global_locale = pointer->f0;
     build_name_value_string(game, frame.at(4u), pointer_cast<Object_08B5C4B0_1>(pointer));
-    if (compare_with_c_string_2(game, frame.at(4u), &g_08CB57CC) != 0u) {
+    if (compare_with_c_string_2(game, frame.at(4u), &g_locale_name) != 0u) {
         set_name_if_known(game, 0u, word(game, frame.at(4u)));
     }
     const u32 object = word(game, frame.at(4u));

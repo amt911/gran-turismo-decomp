@@ -257,7 +257,7 @@ GT_FUNCTION(0x08991604u, mSyncTimer_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08991628u, mSyncTimer_forget_class, Word, (Game &game)) {
     g_sync_timer_class = 0u;
-    return ((data_08CFC390) & 0xFFFF0000u);
+    return ((data_sync_timer_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0899166Cu, mSyncTimer_construct, Void, (Game &game, Ptr<mSyncTimer> self)) {
@@ -293,7 +293,7 @@ GT_FUNCTION(0x089916E8u, mSyncTimer_enlist_class, Word, (Game &game, u32 phase, 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF437C, text_08CA3F64, 0x1Cu, 0x08991604u, 0x0899185Cu, 0x08991628u);
+        return ClassRecord_enlist(game, &g_sync_timer_class_record, text_08CA3F64, 0x1Cu, 0x08991604u, 0x0899185Cu, 0x08991628u);
     }
     return 0xFFFFu;
 }
@@ -398,7 +398,7 @@ GT_FUNCTION(0x08991AE0u, mSequenceActor_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08991B04u, mSequenceActor_forget_class, Word, (Game &game)) {
     g_sequence_actor_class = 0u;
-    return ((data_08CFC3AC) & 0xFFFF0000u);
+    return ((data_sequence_actor_class_id) & 0xFFFF0000u);
 }
 
 // mSequenceActor_forward_to_child_and_base(this): the virtual +0x1B8 of the object at +0x9C when set, then mActor_set_flag_clear_lower_flag(this).
@@ -417,7 +417,7 @@ GT_FUNCTION(0x08991BD8u, mSequenceActor_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF4398, text_08CA3FD4, 0xA4u, 0x08991AE0u, 0x089922D0u, 0x08991B04u);
+        return ClassRecord_enlist(game, &g_sequence_actor_class_record, text_08CA3FD4, 0xA4u, 0x08991AE0u, 0x089922D0u, 0x08991B04u);
     }
     return 0xFFFFu;
 }
@@ -604,7 +604,7 @@ GT_FUNCTION(0x089922F0u, mScrolledWindow_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08992314u, mScrolledWindow_forget_class, Word, (Game &game)) {
     g_scrolled_window_class = 0u;
-    return ((data_08CFC3C8) & 0xFFFF0000u);
+    return ((data_scrolled_window_class_id) & 0xFFFF0000u);
 }
 
 // Lays out the children of a panel inside its margins, leaving room for the two anchors (self[0x124] takes a band at the top or bottom, self[0x128] one
@@ -708,7 +708,7 @@ GT_FUNCTION(0x0899268Cu, mScrolledWindow_enlist_class, Word, (Game &game, u32 ph
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF43B4, text_08CA404C, 0x140u, 0x089922F0u, 0x08992F5Cu, 0x08992314u);
+        return ClassRecord_enlist(game, &g_scrolled_window_class_record, text_08CA404C, 0x140u, 0x089922F0u, 0x08992F5Cu, 0x08992314u);
     }
     return 0xFFFFu;
 }
@@ -1002,7 +1002,7 @@ GT_FUNCTION(0x08993248u, mScrollbar_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0899326Cu, mScrollbar_forget_class, Word, (Game &game)) {
     g_scrollbar_class = 0u;
-    return ((data_08CFC3F4) & 0xFFFF0000u);
+    return ((data_scrollbar_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08993278u, mScrollbar_call_member, Word, (Game &game, u32 self, Ptr<Object_08993278_1> pointer, u32 argument_value)) {
@@ -1041,9 +1041,9 @@ GT_FUNCTION(0x08993304u, mScrollbar_enlist_class, Word, (Game &game, u32 mode, u
     GT_FRAME(0x30u);
     if (mode == 1u) {
         if (value != 0xFFFFu) return 0xFFFFu;
-        ClassRecord_enlist(game, &g_08CF43E0, text_08CA40C0, 0x150u, 0x08993248u, 0x089940B0u, 0x0899326Cu);
+        ClassRecord_enlist(game, &g_scrollbar_class_record, text_08CA40C0, 0x150u, 0x08993248u, 0x089940B0u, 0x0899326Cu);
         LightMutex_create(game, &g_scrollbar_node_mutex);
-        func_0897D534(game, &g_08CF43D0, text_08CA40C0, 0x08994274u, 0x08994230u);
+        func_0897D534(game, &g_scrollbar_registry_entry, text_08CA40C0, 0x08994274u, 0x08994230u);
         // each call gets a copy, on the frame, of a pair of words
         const auto add_entry = [&](Ptr<Object_08993304_source_add_entry> source, u32 slot, Ptr<Object_08BF0960> name, u32 label) {
             const u32 first = source->f0;
@@ -1052,9 +1052,9 @@ GT_FUNCTION(0x08993304u, mScrollbar_enlist_class, Word, (Game &game, u32 mode, u
             put(game, frame.at(slot + 4u), second);
             return initialize_list_node(game, name, label, frame.at(slot));
         };
-        add_entry(pointer_cast<Object_08993304_source_add_entry>(method_08C8C184), 0x10u, &g_08CF441C, text_08CA40CC);
-        add_entry(pointer_cast<Object_08993304_source_add_entry>(method_08C8C17C), 0x8u, &g_08CF440C, text_08CA40D8);
-        return add_entry(pointer_cast<Object_08993304_source_add_entry>(method_08C8C174), 0x0u, &g_08CF43FC, text_08CA40E0);
+        add_entry(pointer_cast<Object_08993304_source_add_entry>(method_08C8C184), 0x10u, &g_scrollbar_source_entry_3, text_08CA40CC);
+        add_entry(pointer_cast<Object_08993304_source_add_entry>(method_08C8C17C), 0x8u, &g_scrollbar_source_entry_2, text_08CA40D8);
+        return add_entry(pointer_cast<Object_08993304_source_add_entry>(method_08C8C174), 0x0u, &g_scrollbar_source_entry_1, text_08CA40E0);
     }
     if (mode != 0u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;

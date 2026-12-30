@@ -179,8 +179,8 @@ GT_FUNCTION(0x0899AAD0u, mScrollArea_enlist_class, Word, (Game &game, u32 initia
         return 0xFFFFu;
     }
     GT_FRAME(0x40u);
-    ClassRecord_enlist(game, &g_08CF4634, text_08CA45F4, 0x130u, 0x0899A900u, 0x0899B490u, 0x0899A924u);
-    u32 result = func_0897D534(game, &g_08CF4624, text_08CA45F4, 0x0899B204u, 0x0899B1C0u);
+    ClassRecord_enlist(game, &g_scroll_area_class_record, text_08CA45F4, 0x130u, 0x0899A900u, 0x0899B490u, 0x0899A924u);
+    u32 result = func_0897D534(game, &g_scroll_area_class_info, text_08CA45F4, 0x0899B204u, 0x0899B1C0u);
 
     static constexpr u32 names[6] = {text_08CA4650, text_08CA4644, text_08CA4630, text_08CA4620, text_08CA4610, text_08CA4600};
     for (s32 index = 5; index >= 0; --index) {
@@ -190,7 +190,7 @@ GT_FUNCTION(0x0899AAD0u, mScrollArea_enlist_class, Word, (Game &game, u32 initia
         const u32 high = entry->f4;
         put(game, copy, low);
         put(game, copy + 4u, high);
-        const Ptr<Object_08BF346C> slot = data_08CF4650 + static_cast<u32>(index) * 0x10u;
+        const Ptr<Object_08BF346C> slot = data_scroll_area_slots + static_cast<u32>(index) * 0x10u;
         result = initialize_global_node_2(game, slot, names[index], copy);
     }
     return result;

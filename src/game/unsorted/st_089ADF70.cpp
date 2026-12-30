@@ -266,14 +266,14 @@ GT_FUNCTION(0x089B35BCu, mProject_enlist_class, Word, (Game &game, u32 initialis
         return 1u;
     }
     if (priority != 0xFFFFu) return 0xFFFFu;
-    ClassRecord_enlist(game, &g_08CF4B78, text_08CA5630, 0x130u, 0x089B3418u, 0x089B3CD8u, 0x089B343Cu);
-    func_0897D534(game, &g_08CF4B68, text_08CA5630, 0x089B437Cu, 0x089B3A58u);
+    ClassRecord_enlist(game, &g_project_class_record, text_08CA5630, 0x130u, 0x089B3418u, 0x089B3CD8u, 0x089B343Cu);
+    func_0897D534(game, &g_project_class_info, text_08CA5630, 0x089B437Cu, 0x089B3A58u);
     const u32 high = g_08C8C918;
     const u32 low = method_08C8C914[0u];
     GT_LOCAL(Object_08BFD208_2, pair, 0u);
     pair.f0 = low;
     pair.f4 = high;
-    return init_mproject_global_node(game, &g_08CF4B94, text_08CA563C, &pair);
+    return init_mproject_global_node(game, &g_project_global_node, text_08CA563C, &pair);
 }
 
 // When argument 2 is positive: gets an object from 0x089B3840 and passes it to 0x089B34B0 with whether virtual +0x3C of

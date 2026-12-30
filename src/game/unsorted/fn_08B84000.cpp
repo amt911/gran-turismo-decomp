@@ -72,8 +72,8 @@ GT_FUNCTION(0x08B846C0u, compute_natural_log_2, Float, (Game &game, float value)
     const u32 product = static_cast<u32>(static_cast<s64>(step) * static_cast<s64>(static_cast<s32>((0x00B10000u | 0x7218u))));
     const float coefficient = static_cast<float>(static_cast<s32>(product + (0xA8A90000u | 0xD830u)));
     const float square = hot::psp_mul(ratio, ratio);
-    const float scaled = hot::psp_mul(coefficient, g_08CB6210);
-    const float cubic = hot::psp_mul(hot::psp_mul(hot::psp_mul(square, g_08CB6214) + g_08CB6218, square) + g_08CB621C, ratio);
+    const float scaled = hot::psp_mul(coefficient, g_log_coefficient_scale);
+    const float cubic = hot::psp_mul(hot::psp_mul(hot::psp_mul(square, g_natural_log_coeff_a) + g_natural_log_coeff_b, square) + g_natural_log_coeff_c, ratio);
     return scaled + cubic;
 }
 
@@ -104,8 +104,8 @@ GT_FUNCTION(0x08B847A8u, compute_log2, Float, (Game &game, float x)) {
     const u32 biased_exponent = static_cast<u32>(static_cast<s32>(exponent_word) >> 23);
     const float exponent = static_cast<float>(static_cast<s32>((biased_exponent - 0x7Eu)));
     const float squared = hot::psp_mul(quotient, quotient);
-    const float inner = hot::psp_mul(squared, g_08CB6220) + g_08CB6224;
-    const float polynomial = hot::psp_mul(inner, squared) + g_08CB6228;
+    const float inner = hot::psp_mul(squared, g_log2_coeff_a) + g_log2_coeff_b;
+    const float polynomial = hot::psp_mul(inner, squared) + g_log2_coeff_c;
     return exponent + hot::psp_mul(quotient, polynomial);
 }
 
@@ -131,9 +131,9 @@ GT_FUNCTION(0x08B8486Cu, compute_log10, Float, (Game &game, float value)) {
     const float ratio = top / bottom;
     const float whole = static_cast<float>(static_cast<s32>(exponent * 0x004D104Du + 0xDA11FA1Au));
     const float square = hot::psp_mul(ratio, ratio);
-    const float scaled = hot::psp_mul(whole, g_08CB622C);
-    float series = hot::psp_mul(square, g_08CB6230) + g_08CB6234;
-    series = hot::psp_mul(series, square) + g_08CB6238;
+    const float scaled = hot::psp_mul(whole, g_log10_whole_scale);
+    float series = hot::psp_mul(square, g_log10_series_coeff_a) + g_log10_series_coeff_b;
+    series = hot::psp_mul(series, square) + g_log10_series_coeff_c;
     return scaled + hot::psp_mul(ratio, series);
 }
 
@@ -150,9 +150,9 @@ GT_FUNCTION(0x08B84954u, compute_exponential, Float, (Game &game, float x)) {
         else if (x < 0.0f) return 0.0f;
         else return float_of(0x7F800000u);
     }
-    const float per_ln2 = g_08CB623C;
+    const float per_ln2 = g_exponential_per_ln2;
     const float scaled = hot::psp_mul(float_of(magnitude), per_ln2);
-    const float one = g_08CB6244;
+    const float one = g_exponential_one;
     const float whole = static_cast<float>(static_cast<s32>(nearest_word(scaled)));
     u32 power = truncated_word(whole);
     float rest = scaled - whole;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08B84954u, compute_exponential, Float, (Game &game, float x)) {
         rest = -rest;
         power = 0u - power;
     }
-    const float over_1 = g_08CB6240, over_2 = g_08CB6248, under_1 = g_08CB624C;
+    const float over_1 = g_exponential_over_1, over_2 = g_exponential_over_2, under_1 = g_exponential_under_1;
     const float over = hot::psp_mul(rest, over_1) + one + hot::psp_mul(hot::psp_mul(rest, over_2), rest);
     const float under = one - hot::psp_mul(rest, under_1);
     const float fourth_root = over / under;
@@ -174,13 +174,13 @@ GT_FUNCTION(0x08B84954u, compute_exponential, Float, (Game &game, float x)) {
 GT_FUNCTION(0x08B84A2Cu, compute_power, Float, (Game &game, float x, float y)) {
     GT_FRAME(0x20u);
     if (y == 0.0f) {
-        return g_08CB6250;
+        return g_power_special_value;
     }
     if (x == 0.0f) {
         return 0.0f;
     }
     float r = std::bit_cast<float>(std::bit_cast<u32>(x) & 0x7FFFFFFFu);
-    if (!(r == g_08CB6250)) {
+    if (!(r == g_power_special_value)) {
         const float logarithm = compute_natural_log_2(game, r);
         r = compute_exponential(game, hot::psp_mul(y, logarithm));
     }
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08B84A2Cu, compute_power, Float, (Game &game, float x, float y)) {
 
 // Calls the two-float routine with a global constant first and f12 second.
 GT_FUNCTION(0x08B84B0Cu, raise_constant_to_power, Float, (Game &game, float input)) {
-    const float constant = g_08CB6254;
+    const float constant = g_constant_power_base;
     GT_FRAME(0x10u);
     const float result = compute_power(game, constant, input);
     return result;
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08B84B0Cu, raise_constant_to_power, Float, (Game &game, float inpu
 
 // raise_constant_to_power with other constants:
 GT_FUNCTION(0x08B84B34u, raise_other_constant_to_power, Float, (Game &game, float input)) {
-    const float constant = g_08CB6258;
+    const float constant = g_other_constant_power_base;
     GT_FRAME(0x10u);
     const float result = compute_power(game, constant, input);
     return result;

@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A0C06Cu, mButtonReleaseEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A0C090u, mButtonReleaseEvent_forget_class, Word, (Game &game)) {
     g_m_button_release_event_class = 0u;
-    return ((data_08CFDFF4) & 0xFFFF0000u);
+    return ((data_button_release_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A0C09Cu, mButtonReleaseEvent_holder_class, Word, (Game &game)) {
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A0C124u, mButtonReleaseEvent_enlist_class, Word, (Game &game, u3
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF5FE0, text_08CA92F8, 0x34u, 0x08A0C06Cu, 0x08A0C418u, 0x08A0C090u);
+        return ClassRecord_enlist(game, &g_button_release_event_class_record, text_08CA92F8, 0x34u, 0x08A0C06Cu, 0x08A0C418u, 0x08A0C090u);
     }
     return 0xFFFFu;
 }
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A0C4C8u, mButtonPressEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A0C4ECu, mButtonPressEvent_forget_class, Word, (Game &game)) {
     g_m_button_press_event_class = 0u;
-    return ((data_08CFE010) & 0xFFFF0000u);
+    return ((data_button_press_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A0C4F8u, mButtonPressEvent_holder_class, Word, (Game &game)) {
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08A0C580u, mButtonPressEvent_enlist_class, Word, (Game &game, u32 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF5FFC, text_08CA9378, 0x34u, 0x08A0C4C8u, 0x08A0C874u, 0x08A0C4ECu);
+        return ClassRecord_enlist(game, &g_button_press_event_class_record, text_08CA9378, 0x34u, 0x08A0C4C8u, 0x08A0C874u, 0x08A0C4ECu);
     }
     return 0xFFFFu;
 }
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08A0C924u, mButtonEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A0C948u, mButtonEvent_forget_class, Word, (Game &game)) {
     g_m_button_event_class = 0u;
-    return ((data_08CFE02C) & 0xFFFF0000u);
+    return ((data_button_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A0C954u, mButtonEvent_holder_class, Word, (Game &game)) {
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08A0C990u, mButtonEvent_enlist_class, Word, (Game &game, u32 phase
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6018, text_08CA93F4, 0x34u, 0x08A0C924u, 0x08A0CF74u, 0x08A0C948u);
+        return ClassRecord_enlist(game, &g_button_event_class_record, text_08CA93F4, 0x34u, 0x08A0C924u, 0x08A0CF74u, 0x08A0C948u);
     }
     return 0xFFFFu;
 }
@@ -416,7 +416,7 @@ GT_FUNCTION(0x08A0CF94u, mBox_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A0CFB8u, mBox_forget_class, Word, (Game &game)) {
     g_m_box_class = 0u;
-    return ((data_08CFE058) & 0xFFFF0000u);
+    return ((data_box_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A0D024u, set_height_2, Word, (Game &game, Ptr<mVBox> self, u32 value)) {
@@ -642,7 +642,7 @@ GT_FUNCTION(0x08A0E858u, mAdjustment_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A0E87Cu, mAdjustment_forget_class, Word, (Game &game)) {
     g_m_adjustment_class = 0u;
-    return ((data_08CFE114) & 0xFFFF0000u);
+    return ((data_adjustment_class_id) & 0xFFFF0000u);
 }
 
 // set_fade_window(this, start, end, length, margin): a fade window of a track — +0x14 / +0x18 = start / end
@@ -680,7 +680,7 @@ GT_FUNCTION(0x08A0E9E0u, mAdjustment_enlist_class, Word, (Game &game, u32 phase,
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6100, text_08CA9588, 0x20u, 0x08A0E858u, 0x08A0F030u, 0x08A0E87Cu);
+        return ClassRecord_enlist(game, &g_adjustment_class_record, text_08CA9588, 0x20u, 0x08A0E858u, 0x08A0F030u, 0x08A0E87Cu);
     }
     return 0xFFFFu;
 }
@@ -797,7 +797,7 @@ GT_FUNCTION(0x08A0F050u, mActor_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A0F074u, mActor_forget_class, Word, (Game &game)) {
     g_m_actor_class = 0u;
-    return ((data_08CFE140) & 0xFFFF0000u);
+    return ((data_actor_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A0F080u, mActor_call_member, Word, (Game &game, u32 self, Ptr<Object_08A0F080_1> pointer, u32 argument_value)) {
@@ -888,9 +888,9 @@ GT_FUNCTION(0x08A0F5D4u, mActor_enlist_class, Word, (Game &game, u32 mode, u32 s
         if (selector != 0xFFFFu) {
             return 0xFFFFu;
         }
-        ClassRecord_enlist(game, &g_08CF612C, text_08CA96B4, 0x78u, 0x08A0F050u, 0x08A11700u, 0x08A0F074u);
+        ClassRecord_enlist(game, &g_actor_class_record, text_08CA96B4, 0x78u, 0x08A0F050u, 0x08A11700u, 0x08A0F074u);
         LightMutex_create(game, &g_m_actor_effect_mutex);
-        func_08B2095C(game, &g_08CF61A8, data_focus_action_names, 0x10u);
+        func_08B2095C(game, &g_focus_action_name_table, data_focus_action_names, 0x10u);
         u32 result = func_0897D534(game, &g_08CF611C, text_08CA96B4, 0x08A101D8u, 0x08A10194u);
         static constexpr u32 kValues[] = {method_08C8E138, method_08C8E130, method_08C8E128,
                                           method_08C8E120, method_08C8E118, method_08C8E110};

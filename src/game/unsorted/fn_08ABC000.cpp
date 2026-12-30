@@ -724,7 +724,7 @@ GT_FUNCTION(0x08ABD820u, func_08ABD820, Word, (Game &game)) {
     u32 result = answer;  // v0 ends as the word, or as the lookup's result
     if (answer != 0u) return result;
     GT_FRAME(0x10u);
-    const u32 answer_2 = get_string_or_default(game, text_08CB43F0, data_08C906B8);
+    const u32 answer_2 = get_string_or_default(game, text_08CB43F0, data_fallback_text);
     result = answer_2;
     g_08CFFAE0 = answer_2;
     return result;
@@ -776,20 +776,20 @@ GT_FUNCTION(0x08ABD930u, func_08ABD930, Word, (Game &game)) {
 
 // get_product_version(): the word 0x08CFFAF4 = get_string_or_default(0x08CB446C, 0x08CB447C) the first time.
 GT_FUNCTION(0x08ABD974u, get_product_version, Word, (Game &game)) {
-    const u32 answer = g_08CFFAF4;
+    const u32 answer = g_product_version;
     u32 result = answer;  // v0 ends as the word, or as the lookup's result
     if (answer != 0u) return result;
     GT_FRAME(0x10u);
     const u32 answer_2 = get_string_or_default(game, text_08CB446C, text_08CB447C);
     result = answer_2;
-    g_08CFFAF4 = answer_2;
+    g_product_version = answer_2;
     return result;
 }
 
 // get_version_branch() -> the object cached at 0x08CFFAF8, made on first use by get_string_or_default(0x08CB4488,
 // 0x08CB4498).
 GT_FUNCTION(0x08ABD9B8u, get_version_branch, Word, (Game &game)) {
-    constexpr u32 kCache = &g_08CFFAF8;
+    constexpr u32 kCache = &g_version_branch_cache;
     const u32 answer = word(game, kCache);
     u32 result = answer;
     if (answer != 0u) return result;
@@ -824,12 +824,12 @@ GT_FUNCTION(0x08ABDA40u, func_08ABDA40, Word, (Game &game)) {
 
 // get_parental_level() -> the word 0x08CFFB08, get_integer_or_default(0x08CB44DC, -1) the first time (byte 0x08CFFB04).
 GT_FUNCTION(0x08ABDA84u, get_parental_level, Word, (Game &game)) {
-    if (g_08CFFB04 == 0) {
-        g_08CFFB04 = 1u;
+    if (g_parental_level_is_ready == 0) {
+        g_parental_level_is_ready = 1u;
         GT_FRAME(0x10u);
-        g_08CFFB08 = get_integer_or_default(game, text_08CB44DC, 0xFFFFFFFFu);
+        g_parental_level_value = get_integer_or_default(game, text_08CB44DC, 0xFFFFFFFFu);
     }
-    return g_08CFFB08;
+    return g_parental_level_value;
 }
 
 GT_FUNCTION(0x08ABDAD4u, func_08ABDAD4, Word, (Game &game)) {
@@ -889,13 +889,13 @@ GT_FUNCTION(0x08ABDBE4u, func_08ABDBE4, Word, (Game &game)) {
 
 // get_game_region_code(): the global 0x08CFFB20 = get_string_or_default(0x08CB457C, 0x08CB458C) when it isn't set yet.
 GT_FUNCTION(0x08ABDC28u, get_game_region_code, Word, (Game &game)) {
-    const u32 answer = g_08CFFB20;
+    const u32 answer = g_game_region_code;
     u32 result = answer;
     if (answer != 0u) return result;
     GT_FRAME(0x10u);
     const u32 answer_2 = get_string_or_default(game, text_08CB457C, text_08CB458C);
     result = answer_2;
-    g_08CFFB20 = answer_2;
+    g_game_region_code = answer_2;
     return result;
 }
 
@@ -906,13 +906,13 @@ GT_FUNCTION(0x08ABDC6Cu, get_product_number_short, Word, (Game &game)) {
     if (done != 0u) {
         return done;
     }
-    const u32 cached = g_08CFFB28;
+    const u32 cached = g_product_number_short_cache;
     if (cached != 0u) {
         return cached;
     }
     GT_FRAME(0x10u);
     const u32 found = get_string_or_default(game, text_08CB4590, text_08CB45A8);
-    g_08CFFB28 = found;
+    g_product_number_short_cache = found;
     return found;
 }
 
@@ -923,9 +923,9 @@ GT_FUNCTION(0x08ABDCF8u, get_overridable_cached_string, Word, (Game &game)) {
         const u32 answer = g_overridable_cached_string;
         result = answer;
         if (answer == 0u) {
-            const u32 answer_2 = g_08CFFB40;
+            const u32 answer_2 = g_overridable_cached_string_first;
             result = answer_2;
-            if (answer_2 == 0u) g_08CFFB40 = (result = get_string_or_default(game, text_08CB45B4, text_08CB45C8));
+            if (answer_2 == 0u) g_overridable_cached_string_first = (result = get_string_or_default(game, text_08CB45B4, text_08CB45C8));
         }
     }
     return result;
@@ -946,9 +946,9 @@ GT_FUNCTION(0x08ABDDB0u, get_overridable_cached_string_2, Word, (Game &game)) {
         const u32 answer = g_overridable_cached_string_2;
         result = answer;
         if (answer == 0u) {
-            const u32 answer_2 = g_08CFFB50;
+            const u32 answer_2 = g_overridable_cached_string_second;
             result = answer_2;
-            if (answer_2 == 0u) g_08CFFB50 = (result = get_string_or_default(game, text_08CB45F8, text_08CB460C));
+            if (answer_2 == 0u) g_overridable_cached_string_second = (result = get_string_or_default(game, text_08CB45F8, text_08CB460C));
         }
     }
     return result;
@@ -959,13 +959,13 @@ GT_FUNCTION(0x08ABDE00u, func_08ABDE00, Void, (Game &game, u32 value)) {
 }
 
 GT_FUNCTION(0x08ABDE0Cu, get_fallback_pdi_version_string, Word, (Game &game)) {
-    const u32 answer = g_08CFFB54;
+    const u32 answer = g_fallback_pdi_version_string;
     u32 result = answer;  // v0 ends as the word, or as the lookup's result
     if (answer != 0u) return result;
     GT_FRAME(0x10u);
     const u32 answer_2 = get_string_or_default(game, text_08CB4618, text_08CB4624);
     result = answer_2;
-    g_08CFFB54 = answer_2;
+    g_fallback_pdi_version_string = answer_2;
     return result;
 }
 

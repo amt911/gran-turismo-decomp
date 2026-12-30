@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A3ED98u, init_or_release_statics, Void, (Game &game, u32 mode, u
     ClassRecord_enlist(game, &g_08CF6814, text_08CADA18, 0x38u, 0x08A3EA68u, 0x08A40850u, 0x08A3EA8Cu);
     ClassRecord_enlist(game, &g_08CF67FC, text_08CADA2C, 0x108u, 0x08A3EB20u, 0x08A40640u, 0x08A3EB44u);
     ClassRecord_enlist(game, &g_08CF67E4, text_08CADA3C, 0x10Cu, 0x08A3EBE0u, 0x08A40518u, 0x08A3EC04u);
-    String_from_text(game, pointer_cast<Object_08B85EB8>(&g_gameport_string), table_08C8E804, frame.at(0x1u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&g_gameport_string), table_gameport_string_text, frame.at(0x1u));
 }
 
 // Tail call to 0x08A3ED98(0, 0xFFFF).

@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A4F4D8u, compute_range_start_offsets, Void, (Game &game)) {
           // the upper half of the table's address, loaded in the branch's delay slot
         return;
     }
-    Ptr<Object_08A4F4D8_entry> entry = &g_08CDF574;
+    Ptr<Object_08A4F4D8_entry> entry = &g_range_start_offset_entry;
     u32 sum = 0u;
     for (u32 done = 0u; done != count; ++done) {
         const u32 next = u16_at(game, entry - 2u);

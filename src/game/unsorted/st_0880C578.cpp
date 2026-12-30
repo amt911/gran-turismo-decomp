@@ -84,7 +84,7 @@ GT_FUNCTION(0x0880FBF4u, mRaceDisplayFace_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x08817934u, get_entry_for_kind, Word, (Game &game, Ptr<Object_08817934> object)) {
     const u32 kind = object->f4;
     u32 value = 0u;
-    if (kind < 4u) value = table_08CDC5FC[kind];
+    if (kind < 4u) value = table_kind_entries[kind];
     return value;
 }
 

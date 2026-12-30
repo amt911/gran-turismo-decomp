@@ -174,7 +174,7 @@ GT_FUNCTION(0x089B4808u, mProgressFace_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089B482Cu, mProgressFace_forget_class, Word, (Game &game)) {
     g_progress_face_class = 0u;
-    return ((data_08CFCBB8) & 0xFFFF0000u);
+    return ((data_progress_face_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089B4838u, mProgressFace_final_width, Void, (Game &)) {
@@ -186,7 +186,7 @@ GT_FUNCTION(0x089B4840u, mProgressFace_enlist_class, Word, (Game &game, u32 phas
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF4BA4, text_08CA5748, 0x240u, 0x089B4808u, 0x089B4FB8u, 0x089B482Cu);
+        return ClassRecord_enlist(game, &g_progress_face_class_record, text_08CA5748, 0x240u, 0x089B4808u, 0x089B4FB8u, 0x089B482Cu);
     }
     return 0xFFFFu;
 }
@@ -334,7 +334,7 @@ GT_FUNCTION(0x089B4FD8u, mParallelActor_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089B4FFCu, mParallelActor_forget_class, Word, (Game &game)) {
     g_parallel_actor_class = 0u;
-    return ((data_08CFCBD4) & 0xFFFF0000u);
+    return ((data_parallel_actor_class_id) & 0xFFFF0000u);
 }
 
 // 0x089B5008 (a0 = this, a1 kept for the callee): 0x089FF16C(this, a1); then v0 = the vtable 0x08CCAE88 stored
@@ -376,7 +376,7 @@ GT_FUNCTION(0x089B50E4u, mParallelActor_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF4BC0, text_08CA5850, 0xA0u, 0x089B4FD8u, 0x089B57D8u, 0x089B4FFCu);
+        return ClassRecord_enlist(game, &g_parallel_actor_class_record, text_08CA5850, 0xA0u, 0x089B4FD8u, 0x089B57D8u, 0x089B4FFCu);
     }
     return 0xFFFFu;
 }
@@ -544,7 +544,7 @@ GT_FUNCTION(0x089B57F8u, mOptionMenu_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089B581Cu, mOptionMenu_forget_class, Word, (Game &game)) {
     g_option_menu_class = 0u;
-    return ((data_08CFCC00) & 0xFFFF0000u);
+    return ((data_option_menu_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089B5828u, func_089B5828, Word, (Game &game, Ptr<Object_089B5828> self)) {

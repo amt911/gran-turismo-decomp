@@ -85,7 +85,7 @@ GT_FUNCTION(0x088CCE44u, scroll_entry_window, Void, (Game &game, Ptr<Object_088C
         const float window = call_virtual(game, found, 0x50u, {found}).f0;
 
         const float high = state->f5E8;
-        const float width = state->scale;
+        const float width = state->f608;
         const float upper = add_ordered(high, width);
         const float lower = sub_ordered(high, width);
         float value = window;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x088CCE44u, scroll_entry_window, Void, (Game &game, Ptr<Object_088C
 
         if (upper <= value) {
             gt_libc_page_heap_heap_lock(game, state);
-            const float delta = state->scale;
+            const float delta = state->f608;
             const u32 index = state->index;
             const float sample = state->f3C[index].f0;
             const float first = add_ordered(state->f5E0, delta);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x088CCE44u, scroll_entry_window, Void, (Game &game, Ptr<Object_088C
             gt_libc_page_heap_heap_unlock(game, state);
         } else if (value < lower) {
             gt_libc_page_heap_heap_lock(game, state);
-            const float delta = state->scale;
+            const float delta = state->f608;
             const u32 index = state->count;
             const float sample = state->f3C[index].f0;
             const float first = sub_ordered(state->f5E0, delta);

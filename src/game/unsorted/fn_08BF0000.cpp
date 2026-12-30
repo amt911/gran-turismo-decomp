@@ -71,10 +71,10 @@ GT_FUNCTION(0x08BF0874u, mTextFace_destroy_from_part, Word, (Game &game, u32 sel
 
 GT_FUNCTION(0x08BF087Cu, push_list_node_2, Word, (Game &game, Ptr<Object_08BF087C> node)) {
     if (node != 0u) {
-        node->fC = g_08D76B38;
-        g_08D76B38 = node;
+        node->fC = g_list_node_2_head;
+        g_list_node_2_head = node;
     }
-    return g_08D76B38;
+    return g_list_node_2_head;
 }
 
 // mTextBoxFace_call_member for the object that starts 0x38 bytes before `part`
@@ -91,13 +91,13 @@ GT_FUNCTION(0x08BF08A0u, func_08BF08A0, Word, (Game &game, u32 part, u32 first, 
 GT_FUNCTION(0x08BF08A8u, get_empty_textbox_face_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76B30 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76B30)) != 0u) {
-            g_08D76B4C = &g_08D76B40;
-            g_08D76B50 = 0u;
-            g_08D76B40 = 0u;
+        if (g_textbox_face_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_textbox_face_is_ready)) != 0u) {
+            g_textbox_face_map_right = &g_textbox_face_map_color;
+            g_textbox_face_map_count = 0u;
+            g_textbox_face_map_color = 0u;
             g_08D76B44 = 0u;
-            g_08D76B48 = &g_08D76B40;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76B30));
+            g_textbox_face_map_left = &g_textbox_face_map_color;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_textbox_face_is_ready));
             (void)libc_atexit(game, 0x0898FF78u);
         }
     }
@@ -134,10 +134,10 @@ GT_FUNCTION(0x08BF0958u, mScrolledWindow_destroy_and_free_from_part, Void, (Game
 
 GT_FUNCTION(0x08BF0960u, push_list_node_3, Word, (Game &game, Ptr<Object_08BF0960> node)) {
     if (node != 0u) {
-        node->fC = g_08D76B60;
-        g_08D76B60 = node;
+        node->fC = g_list_node_3_head;
+        g_list_node_3_head = node;
     }
-    return g_08D76B60;
+    return g_list_node_3_head;
 }
 
 // mScrollbar_call_member for the object that starts 0x38 bytes before `part`
@@ -166,13 +166,13 @@ GT_FUNCTION(0x08BF09A8u, mScrollbar_destroy_and_free_from_part, Void, (Game &gam
 GT_FUNCTION(0x08BF09B0u, get_empty_scrollbar_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76B58 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76B58)) != 0u) {
-            g_08D76B74 = &g_08D76B68;
-            g_08D76B78 = 0u;
-            g_08D76B68 = 0u;
+        if (g_scrollbar_map_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_scrollbar_map_is_ready)) != 0u) {
+            g_scrollbar_map_right = &g_scrollbar_map_color;
+            g_scrollbar_map_count = 0u;
+            g_scrollbar_map_color = 0u;
             g_08D76B6C = 0u;
-            g_08D76B70 = &g_08D76B68;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76B58));
+            g_scrollbar_map_left = &g_scrollbar_map_color;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_scrollbar_map_is_ready));
             (void)libc_atexit(game, 0x089941E0u);
         }
     }
@@ -193,10 +193,10 @@ GT_FUNCTION(0x08BF0A40u, mScrollable_destroy_and_free_from_part, Void, (Game &ga
 
 GT_FUNCTION(0x08BF0A48u, push_list_node_4, Word, (Game &game, Ptr<Object_08BF0A48> node)) {
     if (node != 0u) {
-        node->fC = g_08D76B88;
-        g_08D76B88 = node;
+        node->fC = g_list_node_4_head;
+        g_list_node_4_head = node;
     }
-    return g_08D76B88;
+    return g_list_node_4_head;
 }
 
 // mScrollRange_call_member for the object that starts 0x38 bytes before `part`
@@ -225,13 +225,13 @@ GT_FUNCTION(0x08BF0A90u, mScrollRange_destroy_and_free_from_part, Void, (Game &g
 GT_FUNCTION(0x08BF0A98u, get_empty_scroll_range_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76B80 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76B80)) != 0u) {
-            g_08D76B9C = &g_08D76B90;
-            g_08D76BA0 = 0u;
-            g_08D76B90 = 0u;
+        if (g_scroll_range_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_scroll_range_is_ready)) != 0u) {
+            g_scroll_range_map_right = &g_scroll_range_map_color;
+            g_scroll_range_map_count = 0u;
+            g_scroll_range_map_color = 0u;
             g_08D76B94 = 0u;
-            g_08D76B98 = &g_08D76B90;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76B80));
+            g_scroll_range_map_left = &g_scroll_range_map_color;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_scroll_range_is_ready));
             (void)libc_atexit(game, 0x089959C4u);
         }
     }
@@ -312,10 +312,10 @@ GT_FUNCTION(0x08BF0BA8u, mScrollClip_set_manual_target_h, Void, (Game &game, Ptr
 
 GT_FUNCTION(0x08BF0BB0u, push_registered_name_node, Word, (Game &game, Ptr<Object_08BF0BB0> node)) {
     if (node != 0u) {
-        node->fC = g_08D76BB0;
-        g_08D76BB0 = node;
+        node->fC = g_registered_name_node_head;
+        g_registered_name_node_head = node;
     }
-    return g_08D76BB0;
+    return g_registered_name_node_head;
 }
 
 // mScrollClip_call_member for the object that starts 0x38 bytes before `part`
@@ -539,13 +539,13 @@ GT_FUNCTION(0x08BF1250u, func_08BF1250, DoubleWord, (Game &game, Ptr<Object_08BF
 GT_FUNCTION(0x08BF19D4u, get_empty_scroll_clip_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76BA8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76BA8)) != 0u) {
-            g_08D76BC4 = &g_08D76BB8;
-            g_08D76BC8 = 0u;
-            g_08D76BB8 = 0u;
+        if (g_scroll_clip_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_scroll_clip_is_ready)) != 0u) {
+            g_scroll_clip_map_right = &g_scroll_clip_map_color;
+            g_scroll_clip_map_count = 0u;
+            g_scroll_clip_map_color = 0u;
             g_08D76BBC = 0u;
-            g_08D76BC0 = &g_08D76BB8;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76BA8));
+            g_scroll_clip_map_left = &g_scroll_clip_map_color;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_scroll_clip_is_ready));
             (void)libc_atexit(game, 0x089978B8u);
         }
     }
@@ -713,10 +713,10 @@ GT_FUNCTION(0x08BF32F8u, Class_08CCE2A0_destroy, Void, (Game &game, Ptr<u32> sel
 
 GT_FUNCTION(0x08BF3334u, push_name_list_node, Word, (Game &game, Ptr<Object_08BF3334> node)) {
     if (node != 0u) {
-        node->fC = g_08D76BD8;
-        g_08D76BD8 = node;
+        node->fC = g_name_list_node_head;
+        g_name_list_node_head = node;
     }
-    return g_08D76BD8;
+    return g_name_list_node_head;
 }
 
 // mScrollBox_call_member for the object that starts 0x38 bytes before `part`
@@ -745,13 +745,13 @@ GT_FUNCTION(0x08BF337Cu, mScrollBox_destroy_and_free_from_part, Void, (Game &gam
 GT_FUNCTION(0x08BF3384u, get_scroll_box_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76BD0 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76BD0)) != 0u) {
-            g_08D76BEC = &g_08D76BE0;
-            g_08D76BF0 = 0u;
-            g_08D76BE0 = 0u;
+        if (g_scroll_box_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_scroll_box_is_ready)) != 0u) {
+            g_scroll_box_map_right = &g_scroll_box_map_color;
+            g_scroll_box_map_count = 0u;
+            g_scroll_box_map_color = 0u;
             g_scroll_box_map_root = 0u;
-            g_08D76BE8 = &g_08D76BE0;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76BD0));
+            g_scroll_box_map_left = &g_scroll_box_map_color;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_scroll_box_is_ready));
             (void)libc_atexit(game, 0x0899A784u);
         }
     }
@@ -788,10 +788,10 @@ GT_FUNCTION(0x08BF3464u, mScrollArea_set_v_scacing, Void, (Game &game, Ptr<mScro
 
 GT_FUNCTION(0x08BF346Cu, func_08BF346C, Word, (Game &game, Ptr<Object_08BF346C> node)) {
     if (node != 0u) {
-        node->fC = g_08D76C00;
-        g_08D76C00 = node;
+        node->fC = g_list_node_head_a;
+        g_list_node_head_a = node;
     }
-    return g_08D76C00;
+    return g_list_node_head_a;
 }
 
 // mScrollArea_call_member for the object that starts 0x38 bytes before `part`
@@ -839,13 +839,13 @@ GT_FUNCTION(0x08BF35A8u, mScrollArea_destroy_and_free_from_part, Void, (Game &ga
 GT_FUNCTION(0x08BF37C0u, get_scroll_area_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76BF8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76BF8)) != 0u) {
-            g_08D76C14 = &g_08D76C08;
-            g_08D76C18 = 0u;
-            g_08D76C08 = 0u;
+        if (g_scroll_area_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_scroll_area_is_ready)) != 0u) {
+            g_scroll_area_map_right = &g_scroll_area_map_color;
+            g_scroll_area_map_count = 0u;
+            g_scroll_area_map_color = 0u;
             g_scroll_area_map_root = 0u;
-            g_08D76C10 = &g_08D76C08;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76BF8));
+            g_scroll_area_map_left = &g_scroll_area_map_color;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_scroll_area_is_ready));
             (void)libc_atexit(game, 0x0899B170u);
         }
     }

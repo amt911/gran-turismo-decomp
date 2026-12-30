@@ -718,12 +718,12 @@ GT_FUNCTION(0x08BB918Cu, func_08BB918C, Void, (Game &)) {
 GT_FUNCTION(0x08BB9194u, get_data_08, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76030 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76030)) != 0u) {
+        if (g_data_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_data_is_ready)) != 0u) {
             g_08D7606C = data_08C8A21C;
             g_08D76070 = 0u;
             g_08D76068 = 0u;
             (void)append_to_global_list_2(game, pointer_cast<Object_08B18E40>(&g_08D76068));
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76030));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_data_is_ready));
         }
     }
     return &g_08D76068;

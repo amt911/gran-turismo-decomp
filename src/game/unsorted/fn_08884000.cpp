@@ -439,7 +439,7 @@ GT_FUNCTION(0x0888619Cu, refresh_from_entity_records, Void, (Game &game, Ptr<Obj
                         const u32 result = call_virtual(game, chooser, method, {chooser, text}).v0;
                         put16(game, target + 2u, static_cast<u16>(result));
                         target += 2u;
-                        if (cursor == data_08CDD050) break;
+                        if (cursor == data_entity_records_end) break;
                     }
                 }
             }

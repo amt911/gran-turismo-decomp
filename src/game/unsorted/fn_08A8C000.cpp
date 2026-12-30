@@ -39,7 +39,7 @@ GT_FUNCTION(0x08A8C010u, hCompiler_enlist_class, Word, (Game &game, u32 phase, u
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF5D0, text_08CB1C68, 0x7Cu, 0x08A8BF98u, 0x08A8E634u, 0x08A8BFBCu);
+        return ClassRecord_enlist(game, &g_class_record_compiler, text_08CB1C68, 0x7Cu, 0x08A8BF98u, 0x08A8E634u, 0x08A8BFBCu);
     }
     return 0xFFFFu;
 }
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08A8CE2Cu, resolve_symbol_path, Void, (Game &game, Ptr<Object_08A8
         if (self == source + 0x24u) {
             state = self->f0;
         } else {
-            gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(self), source->source.f0);
+            gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(self), source->f24.f0);
             state = self->f0;
         }
     } else {

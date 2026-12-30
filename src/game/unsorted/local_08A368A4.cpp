@@ -163,10 +163,10 @@ GT_FUNCTION(0x08B12D50u, verify_block_checksum, Word, (Game &game, Ptr<Object_08
                         break;
                     }
                     const u32 source = word(game, state + 0x270u);
-                    third = crc_chain(game, source, third, g_08CB616C);
-                    second = crc_chain(game, source, second, g_08CB6170);
-                    first = crc_chain(game, source, first, g_08CB6174);
-                    fourth = crc_chain(game, source, fourth, g_08CB6178);
+                    third = crc_chain(game, source, third, g_checksum_third_seed);
+                    second = crc_chain(game, source, second, g_checksum_second_seed);
+                    first = crc_chain(game, source, first, g_checksum_first_seed);
+                    fourth = crc_chain(game, source, fourth, g_checksum_fourth_seed);
                 }
                 if (matched) {
                     close_handle_with_retry(game, handle);

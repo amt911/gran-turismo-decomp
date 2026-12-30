@@ -632,7 +632,7 @@ GT_FUNCTION(0x0893A854u, build_curve_from_bytes, Void, (Game &game, Ptr<Object_0
     const u32 n = curve->count;
     for (u32 i = 0; i < n; ++i) {
         self->x_values[i] = std::bit_cast<u32>(hot::psp_mul(static_cast<float>(static_cast<s32>(curve->x_curve[i])), x));
-        self->y_values[i] = std::bit_cast<u32>(hot::psp_mul(static_cast<float>(static_cast<s32>(curve->y_curve[i])), y));
+        self->y_values[i] = std::bit_cast<u32>(hot::psp_mul(static_cast<float>(static_cast<s32>(curve->f8[i])), y));
     }
     check_three_conditions_and_clear(game, address_of(self->f20), n, pointer_cast<float>(self), self + 16u);
 }
@@ -987,15 +987,15 @@ GT_FUNCTION(0x0893B9C8u, keep_bytes_ordered, Void, (Game &game, Ptr<u8> high, Pt
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x0893BA0Cu, initialize_global_tables, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    constexpr u32 kBlock = &g_08CDDEF8;
+    constexpr u32 kBlock = &g_global_tables_block;
     constexpr u32 kOut = &g_load_speed_factors;
-    keep_bytes_ordered(game, table_08CDDF03, table_08CDDF04);
+    keep_bytes_ordered(game, table_ordered_bytes_start, table_ordered_bytes_end);
     for (u32 row = 0u; row != 2u; ++row) {
         const Ptr<Object_0893BA0C_r> entry = kBlock + 0x10u + 0x10u * row;
         keep_bytes_ordered(game, address_of(entry->f2), address_of(entry->f3));
         keep_bytes_ordered(game, address_of(entry->fA), address_of(entry->fB));
     }
-    keep_bytes_ordered(game, table_08CDDF2D, table_08CDDF2F);
+    keep_bytes_ordered(game, table_ordered_bytes_start_2, table_ordered_bytes_end_2);
     if (u8_at(game, kBlock + 2u) == 0u) put8(game, kBlock + 2u, 1u);
     decode_record_to_floats(game, kBlock);
     const float tenth = std::bit_cast<float>(0x3DCCCCCDu);

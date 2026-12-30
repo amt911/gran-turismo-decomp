@@ -137,7 +137,7 @@ GT_STRUCT(Object_08A50EC0, 0x120) {
     GT_MEMBER(u8, f14, 0x14);
     GT_MEMBER(u8, inner_height, 0x15);
     GT_MEMBER(u8, width_byte, 0x16);
-    GT_MEMBER(u8, height_byte, 0x17);
+    GT_MEMBER(u8, f17, 0x17);
     GT_MEMBER(u16, f18, 0x18);
     GT_MEMBER(u16, f1A, 0x1a);
     GT_MEMBER(u16, line_count, 0x1c);

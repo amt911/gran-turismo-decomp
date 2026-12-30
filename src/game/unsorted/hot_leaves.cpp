@@ -80,7 +80,7 @@ std::uint32_t current_entry(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
 namespace gt::game {
 namespace {
 
-constexpr std::uint32_t kBigRecords = data_08CE6E10;      // 0xB60-byte records
+constexpr std::uint32_t kBigRecords = data_static_block_base_table;      // 0xB60-byte records
 
 } // namespace
 

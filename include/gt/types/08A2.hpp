@@ -1182,7 +1182,7 @@ GT_STRUCT(mStreamPlayer, 0x20) {
     GT_STRUCT_BEGIN(mStreamPlayer, 0x20)
     GT_MEMBER(u32, method_table, 0x0);
     GT_MEMBER(u32, class_id, 0xc);
-    GT_MEMBER(Ptr<Object_08A20858_object>, source_object, 0x14);
+    GT_MEMBER(Ptr<Object_08A20858_object>, f14, 0x14);
     GT_MEMBER(u32, count, 0x18);
     GT_MEMBER(u32, f1C, 0x1c);
 };

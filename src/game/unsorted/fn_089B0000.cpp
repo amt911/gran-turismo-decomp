@@ -801,8 +801,8 @@ GT_FUNCTION(0x089B25B4u, mRenderContext_register_members, Word, (Game &game, Ptr
     method(text_08CA52FC, 0x089AB3ECu);
     method(text_08CA530C, 0x089AF064u);
     method(text_08CA5318, 0x089AF1CCu);
-    func_08BFCC68(game, self, text_08CA5324, property(0xC0u, &g_08C8C8B8));
-    func_08BFCC68(game, self, text_08CA5334, property(0xB8u, &g_08C8C8B0));
+    func_08BFCC68(game, self, text_08CA5324, property(0xC0u, &g_render_context_source_property_b));
+    func_08BFCC68(game, self, text_08CA5334, property(0xB8u, &g_render_context_source_property_a));
     method(text_08CA5344, 0x089AEB0Cu);
     method(text_08CA5350, 0x089AD804u);
     register_attribute_with_one_handler(game, self, text_08CA5364, 0x089AD804u, 0u);
@@ -875,7 +875,7 @@ GT_FUNCTION(0x089B3418u, mProject_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089B343Cu, mProject_forget_class, Word, (Game &game)) {
     g_project_class = 0u;
-    return ((data_08CFCB8C) & 0xFFFF0000u);
+    return ((data_project_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089B3448u, mProject_call_member, Word, (Game &game, Ptr<Object_089B3448> self, Ptr<Object_089B3448_1> pointer, u32 argument_value)) {

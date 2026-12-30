@@ -92,7 +92,7 @@ GT_FUNCTION(0x088445FCu, mGadgetCondition_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08844620u, mGadgetCondition_forget_class, Word, (Game &game)) {
     g_mgadgetcondition_class = 0u;
-    return ((data_08CEAC70) & 0xFFFF0000u);
+    return ((data_gadget_condition_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0884462Cu, mGadgetCondition_holder_class, Word, (Game &game)) {
@@ -115,7 +115,7 @@ GT_FUNCTION(0x0884464Cu, mGadgetCondition_enlist_class, Word, (Game &game, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2C5C, text_08C9C910, 0x1Cu, 0x088445FCu, 0x08845090u, 0x08844620u);
+        return ClassRecord_enlist(game, &g_gadget_condition_class_record, text_08C9C910, 0x1Cu, 0x088445FCu, 0x08845090u, 0x08844620u);
     }
     return 0xFFFFu;
 }
@@ -314,7 +314,7 @@ GT_FUNCTION(0x08845760u, mGameCondition_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08845784u, mGameCondition_forget_class, Word, (Game &game)) {
     g_mgamecondition_class = 0u;
-    return ((data_08CEAC8C) & 0xFFFF0000u);
+    return ((data_game_condition_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08845790u, mGameCondition_holder_class, Word, (Game &game)) {
@@ -331,7 +331,7 @@ GT_FUNCTION(0x088457A0u, mGameCondition_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2C78, text_08C9CA5C, 0x1Cu, 0x08845760u, 0x08846070u, 0x08845784u);
+        return ClassRecord_enlist(game, &g_game_condition_class_record, text_08C9CA5C, 0x1Cu, 0x08845760u, 0x08846070u, 0x08845784u);
     }
     return 0xFFFFu;
 }
@@ -540,7 +540,7 @@ GT_FUNCTION(0x08846E18u, mRaceParameter_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08846E3Cu, mRaceParameter_forget_class, Word, (Game &game)) {
     g_mraceparameter_class = 0u;
-    return ((data_08CEACA8) & 0xFFFF0000u);
+    return ((data_race_parameter_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08846E48u, mRaceParameter_holder_class, Word, (Game &game)) {
@@ -564,7 +564,7 @@ GT_FUNCTION(0x08846E6Cu, mRaceParameter_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2C94, text_08C9CB88, 0x1Cu, 0x08846E18u, 0x0884838Cu, 0x08846E3Cu);
+        return ClassRecord_enlist(game, &g_race_parameter_class_record, text_08C9CB88, 0x1Cu, 0x08846E18u, 0x0884838Cu, 0x08846E3Cu);
     }
     return 0xFFFFu;
 }

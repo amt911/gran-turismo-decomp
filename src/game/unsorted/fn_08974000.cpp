@@ -84,7 +84,7 @@ GT_FUNCTION(0x089742B8u, mVectorInterpolator_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089742DCu, mVectorInterpolator_forget_class, Word, (Game &game)) {
     g_vector_interpolator_class = 0u;
-    return ((data_08CFBFB8) & 0xFFFF0000u);
+    return ((data_vector_interpolator_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089742E8u, mVectorInterpolator_release_references_and_clear_field, Word, (Game &game, Ptr<mVectorInterpolator> self)) {
@@ -142,34 +142,34 @@ GT_FUNCTION(0x08974388u, mVectorInterpolator_enlist_class, Word, (Game &game, u3
     GT_LOCAL(Object_08BEC8CC_2, local_20, 0x20u);
     if (initialise != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    ClassRecord_enlist(game, &g_08CF3FA4, text_08CA2CAC, 0xB8u, 0x089742B8u, 0x0897596Cu, 0x089742DCu);
-    func_0897D534(game, &g_08CF3F94, text_08CA2CAC, 0x089752F4u, 0x089752B0u);
+    ClassRecord_enlist(game, &g_vector_interpolator_class_record, text_08CA2CAC, 0xB8u, 0x089742B8u, 0x0897596Cu, 0x089742DCu);
+    func_0897D534(game, &g_vector_interpolator_registry_entry_2, text_08CA2CAC, 0x089752F4u, 0x089752B0u);
     u32 first = method_08C8BD44[0u];
     u32 second = g_08C8BD48;
     local_20.f0 = first;
     local_20.f4 = second;
-    initialize_vector_interpolator_node(game, &g_08CF4000, text_08CA2CC0, &local_20);
+    initialize_vector_interpolator_node(game, &g_vector_interpolator_node_3, text_08CA2CC0, &local_20);
     first = method_08C8BD3C[0u];
     second = g_08C8BD40;
     local_18.f0 = first;
     local_18.f4 = second;
-    initialize_vector_interpolator_node(game, &g_08CF3FF0, text_08CA2CCC, &local_18);
+    initialize_vector_interpolator_node(game, &g_vector_interpolator_node_2, text_08CA2CCC, &local_18);
     first = method_08C8BD34[0u];
     second = g_08C8BD38;
     local_10.f0 = first;
     local_10.f4 = second;
-    initialize_vector_interpolator_node(game, &g_08CF3FE0, text_08CA2CD8, &local_10);
-    func_0897D534(game, &g_08CF3F84, text_08CA2CE0, 0x08975250u, 0x0897520Cu);
+    initialize_vector_interpolator_node(game, &g_vector_interpolator_node_1, text_08CA2CD8, &local_10);
+    func_0897D534(game, &g_vector_interpolator_registry_entry_1, text_08CA2CE0, 0x08975250u, 0x0897520Cu);
     first = method_08C8BD2C[0u];
     second = g_08C8BD30;
     local_8.f0 = first;
     local_8.f4 = second;
-    initialize_global_node(game, &g_08CF3FD0, text_08CA2CC0, &local_8);
+    initialize_global_node(game, &g_vector_interpolator_global_node_2, text_08CA2CC0, &local_8);
     first = method_08C8BD24[0u];
     second = g_08C8BD28;
     local_0.f0 = first;
     local_0.f4 = second;
-    return initialize_global_node(game, &g_08CF3FC0, text_08CA2CCC, &local_0);
+    return initialize_global_node(game, &g_vector_interpolator_global_node_1, text_08CA2CCC, &local_0);
 }
 
 // Builds a temporary resource from the object at +0x78, and stores one of its values at +0xB4.
@@ -671,7 +671,7 @@ GT_FUNCTION(0x089763C0u, parse_float_triple_if_named, Void, (Game &game, Ptr<Obj
 
     put(game, sp + 0x14u, kEmptyRep + 0x0Cu);
     read_and_store_token(game, stream, sp + 0x14u);
-    constexpr u32 kDefaultTriple = data_08C8BD90;
+    constexpr u32 kDefaultTriple = data_default_triple;
     put(game, sp + 0x18u, word(game, kDefaultTriple + 0x00u));
     put(game, sp + 0x1Cu, word(game, kDefaultTriple + 0x04u));
     put(game, sp + 0x20u, word(game, kDefaultTriple + 0x08u));
@@ -724,7 +724,7 @@ GT_FUNCTION(0x089767C0u, mVScrollbar_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089767E4u, mVScrollbar_forget_class, Word, (Game &game)) {
     g_vscrollbar_class = 0u;
-    return ((data_08CFC028) & 0xFFFF0000u);
+    return ((data_vscrollbar_class_id) & 0xFFFF0000u);
 }
 
 // 0x089767F0 (a0 = object): base constructor with (a0, 1), then +0x38 and +0 get their tables; v0 = the +0x38 one.
@@ -754,7 +754,7 @@ GT_FUNCTION(0x08976870u, mVScrollbar_enlist_class, Word, (Game &game, u32 phase,
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF4014, text_08CA2E60, 0x150u, 0x089767C0u, 0x08976CC4u, 0x089767E4u);
+        return ClassRecord_enlist(game, &g_vscrollbar_class_record, text_08CA2E60, 0x150u, 0x089767C0u, 0x08976CC4u, 0x089767E4u);
     }
     return 0xFFFFu;
 }
@@ -867,7 +867,7 @@ GT_FUNCTION(0x08976CE4u, mVBox_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08976D08u, mVBox_forget_class, Word, (Game &game)) {
     g_vbox_class = 0u;
-    return ((data_08CFC044) & 0xFFFF0000u);
+    return ((data_vbox_class_id) & 0xFFFF0000u);
 }
 
 // 0x08976D14 (a0 = object): the 0x089767F0 shape with its own base and tables.
@@ -897,7 +897,7 @@ GT_FUNCTION(0x08976D94u, mVBox_enlist_class, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF4030, text_08CA2ED0, 0x140u, 0x08976CE4u, 0x089771E8u, 0x08976D08u);
+        return ClassRecord_enlist(game, &g_vbox_class_record, text_08CA2ED0, 0x140u, 0x08976CE4u, 0x089771E8u, 0x08976D08u);
     }
     return 0xFFFFu;
 }
@@ -1022,7 +1022,7 @@ GT_FUNCTION(0x08977228u, mUpdateContext_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0897724Cu, mUpdateContext_forget_class, Word, (Game &game)) {
     g_update_context_class = 0u;
-    return ((data_08CFC060) & 0xFFFF0000u);
+    return ((data_update_context_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08977258u, mUpdateContext_holder_class, Word, (Game &game)) {
@@ -1118,7 +1118,7 @@ GT_FUNCTION(0x089773D0u, update_hold_counters_and_move, Word, (Game &game, Ptr<O
     Ptr<u8> cursor = address_of(base->f158);
     u32 flags = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
-        if ((selected & word(game, data_08CDE7A8 + 4u * i)) != 0u) {
+        if ((selected & word(game, data_selected_mask_table + 4u * i)) != 0u) {
             flags |= 1u << i;
             const s32 grown = static_cast<s8>(static_cast<u8>(*cursor + 1u));
             *cursor = grown < 0x1F ? static_cast<u32>(grown) : 0x1Eu;
@@ -1186,8 +1186,8 @@ GT_FUNCTION(0x0897783Cu, push_event, Void, (Game &game, Ptr<Object_089771F4> sel
         const Ptr<Object_0897783C_object> object = *holder;
         if (object == 0u) (void)gt_core_null_object_check(game);
         if (call_pointer(game, object->f0->f10C, {object}).v0 == 0u) return;
-        const Ptr<u8> id = g_08CF4070;
-        g_08CF4070 = id + 1u;
+        const Ptr<u8> id = g_next_event_id;
+        g_next_event_id = id + 1u;
         put(game, *holder + 0x14u, id);
         (void)gt_libc_page_heap_heap_lock(game, self + 0x20u);
         insert_by_descending_rank(game, address_of(self->event_list), holder);
@@ -1307,15 +1307,15 @@ GT_FUNCTION(0x08977B14u, compute_steering_vector, Void, (Game &game, Ptr<Object_
             }
         } else if (mode == 1u) {
             if (0.015625f <= moved_a || 0.015625f <= moved_b) {
-                const float top = g_08CF4074;
+                const float top = g_steering_vector_magnitude;
                 if (magnitude < top) {
-                    g_08CDE7B8 = 1u;
+                    g_steering_vector_flag = 1u;
                 } else if (top < magnitude) {
-                    g_08CDE7B8 = 0u;
+                    g_steering_vector_flag = 0u;
                 }
-                g_08CF4074 = magnitude;
+                g_steering_vector_magnitude = magnitude;
             }
-            if (static_cast<u8>(g_08CDE7B8) != 0u) factor = 0.0f;
+            if (static_cast<u8>(g_steering_vector_flag) != 0u) factor = 0.0f;
         } else if (mode == 2u) {
             if (moved_a < 0.015625f && moved_b < 0.015625f) factor = 0.0f;
         } else if (mode == 3u) {

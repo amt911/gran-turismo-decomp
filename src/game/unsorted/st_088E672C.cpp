@@ -185,7 +185,7 @@ GT_FUNCTION(0x088EAC34u, Class_08CC3800_send_request, Word, (Game &game, Ptr<Obj
     put(game, frame.at(0u), item);
     const u32 head = func_08B089F8(game, pointer_cast<Object_08B089F8>(source));
     put8(game, frame.at(4u), head);
-    libc_strncpy(game, &local_5, table_08C89F2C, 0x20u);
+    libc_strncpy(game, &local_5, table_request_string, 0x20u);
     const u32 size = func_088D4808(game);
     const Ptr<u8> payload = func_08B08AC0(game, object->fA8);
     gt_libc_memcpy(game, frame.at(0x25u), payload, size);
@@ -257,13 +257,13 @@ GT_FUNCTION(0x088EBD38u, Class_08CC38B8_register_entries_once, Word, (Game &game
     GT_FRAME(0x30u);
     if (object->done == 0u) {
         Ptr<Object_08B08450> manager = object->manager;
-        object->first_id = call_virtual(game, manager, 0x78u, {manager, data_08CDD564, object}).v0;
+        object->first_id = call_virtual(game, manager, 0x78u, {manager, data_first_entry_descriptor, object}).v0;
         manager = object->manager;
-        object->second_id = call_virtual(game, manager, 0x78u, {manager, data_08CDD3E8, object}).v0;
+        object->second_id = call_virtual(game, manager, 0x78u, {manager, data_second_entry_descriptor, object}).v0;
         manager = object->manager;
-        object->third_id = call_virtual(game, manager, 0x7Cu, {manager, data_08CDD3CC, object}).v0;
+        object->third_id = call_virtual(game, manager, 0x7Cu, {manager, data_third_entry_descriptor, object}).v0;
         manager = object->manager;
-        object->fourth_id = call_virtual(game, manager, 0x7Cu, {manager, data_08CDD3B0, object}).v0;
+        object->fourth_id = call_virtual(game, manager, 0x7Cu, {manager, data_fourth_entry_descriptor, object}).v0;
 
         const u32 global_value = g_text_request_buffer;
         if (global_value != 0u) {
@@ -291,7 +291,7 @@ GT_FUNCTION(0x088EBD38u, Class_08CC38B8_register_entries_once, Word, (Game &game
             put8(game, frame.at(0x11u), 0u);
             put(game, frame.at(0x14u), 0u);
             put(game, frame.at(0x18u), 0u);
-            object->sixth_id = call_virtual(game, manager, 0x7Cu, {manager, frame.at(0u), object}).v0;
+            object->f58C = call_virtual(game, manager, 0x7Cu, {manager, frame.at(0u), object}).v0;
         }
     }
     object->done = 1u;

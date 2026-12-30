@@ -109,9 +109,9 @@ GT_FUNCTION(0x0887C644u, Class_08CBFE88_destroy, Word, (Game &game, Ptr<Object_0
     if (holder != 0u) {
         {
             GT_FRAME(0x10u);
-            (void)release_holder(game, holder, self->holder);
+            (void)release_holder(game, holder, self->f4);
         }
-        self->holder = 0u;
+        self->f4 = 0u;
         self->instance = 0u;
     }
     self->method_table = methods_08CBFEB0;

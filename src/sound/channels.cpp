@@ -246,8 +246,8 @@ GT_FUNCTION(0x08B82420u, SoundLibrary_start_channels, Word, (Game &game)) {
     if (word(game, kSentinels) != 0u) {
         return kFailure;
     }
-    g_channel_data_2 = data_08D72E54;
-    g_channel_data_1 = data_08D72EC4;
+    g_channel_data_2 = data_channel_data_2;
+    g_channel_data_1 = data_channel_data_1;
     for (u32 index = 0u; index < 0x200u; ++index) table_sound_channel_state[index] = 0u;
     for (u32 index = 0u; index < 0x200u; ++index) table_sound_channel_requests[index] = 0u;
     const s32 first = platform::audio_ch_reserve(game, -1, 0x1C0, 0);
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08B82568u, start_mixer_thread, Word, (Game &game, u32 argument_val
             g_mixer_thread_handle = thread;
             bool started = false;
             if (thread >= 0) {
-                g_08D740DC = argument_value;
+                g_mixer_thread_argument = argument_value;
                 started = platform::start_thread(game, thread, 0xC, &g_mixer_thread_handle) == 0;
                 error = 0x80440003u;
             }
@@ -727,7 +727,7 @@ GT_FUNCTION(0x08B83234u, run_mixer_thread, Word, (Game &game, u32, u32 output)) 
         row_index_slot = 0u;
         s32 next_row;
         do {
-            const Ptr<Object_08B83234_row> row = row_offset_slot + data_08D72ED4;
+            const Ptr<Object_08B83234_row> row = row_offset_slot + data_mixer_base_offset;
             playing_slot = 0u;
             for (u32 i = 0u; i < 0x70u; ++i) put8(game, row + i, 0u);
             cursor_slot = kMixerChannels;
@@ -756,7 +756,7 @@ GT_FUNCTION(0x08B83234u, run_mixer_thread, Word, (Game &game, u32, u32 output)) 
             row_offset_slot = next_offset;
         } while (next_row < 16);
         if (any_slot == 0u) platform::wait_event_flag(game, g_mixer_event_flag, 1u, 0x20u, 0u, 0u);
-        const u32 buffer = (pass_times_8_slot - pass_slot) * 0x100u + data_08D72ED4;
+        const u32 buffer = (pass_times_8_slot - pass_slot) * 0x100u + data_mixer_base_offset;
         platform::audio_output_blocking(game, word(game, output_slot + 4u), 0x8000u, buffer);
         pass_slot = pass_slot ^ 1u;
     }

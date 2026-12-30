@@ -570,7 +570,7 @@ GT_FUNCTION(0x08AFCE94u, set_source, Void, (Game &game, Ptr<Object_08AFCE94> sel
     self->f4 = source->y;
     self->f8 = source->x;
     self->left = source->left;
-    self->top = source->top;
+    self->top = source->f14;
     const u32 answer = source->width;
     bits(self->width) = answer;
     const u32 value = source->height;

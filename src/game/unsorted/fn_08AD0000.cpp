@@ -411,17 +411,17 @@ GT_FUNCTION(0x08AD0A30u, Class_08CD6BF8_draw_selected_entry_highlight, Void, (Ga
     render::enable(game, 0x8002u);
     render::enable(game, 2u);
     render::set_blend_factors(game, 0x302u, 0x303u);
-    if (g_08D404A0 == 0) {
-        if (static_cast<u32>(cxa_guard_acquire(game, &g_08D404A0)) != 0u) {
+    if (g_entry_highlight_is_ready == 0) {
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_entry_highlight_is_ready)) != 0u) {
             g_08CDFB2C = -136.0f;
             g_08CDFB18 = -240.0f;
             g_08CDFB1C = -136.0f;
-            g_08CDFB10->f0 = -240.0f;
-            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D404A0));
+            g_selected_entry_highlight_points->f0 = -240.0f;
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_entry_highlight_is_ready));
         }
     }
     render::send_pending(game);
-    render::draw_textured_points(game, 4u, data_08C907B0, 4u, &g_08CDFB10, &g_08C90790, data_08C90750, float_at(game, self + 0x6Cu));
+    render::draw_textured_points(game, 4u, data_08C907B0, 4u, &g_selected_entry_highlight_points, &g_selected_entry_highlight, data_08C90750, float_at(game, self + 0x6Cu));
     render::select_matrices(game, 1u);
     render::pop_matrix(game);
     render::select_matrices(game, 0u);
@@ -1697,13 +1697,13 @@ GT_FUNCTION(0x08AD3CFCu, relocate_pointer_fields, Void, (Game &game, u32 self, u
 
 // get_cached_default_string(): the word 0x08D404D4 = get_string_or_default(0x08CB4A50, 0x08CB4A5C) the first time.
 GT_FUNCTION(0x08AD3F40u, get_cached_default_string, Word, (Game &game)) {
-    const u32 answer = g_08D404D4;
+    const u32 answer = g_cached_default_string;
     u32 result = answer;  // v0 ends as the word, or as the lookup's result
     if (answer != 0u) return result;
     GT_FRAME(0x10u);
     const u32 answer_2 = get_string_or_default(game, text_08CB4A50, text_08CB4A5C);
     result = answer_2;
-    g_08D404D4 = answer_2;
+    g_cached_default_string = answer_2;
     return result;
 }
 

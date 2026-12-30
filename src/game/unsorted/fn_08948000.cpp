@@ -207,7 +207,7 @@ GT_FUNCTION(0x089494D4u, build_gear_ratio_table, Void, (Game &game, Ptr<Object_0
     compute_entry_dimensions(game, self, local_2, &local_4, &local_8, &local_C);
     const auto gears = static_cast<s32>(self->gear_count);
     const u32 row = gears < 5 ? 0u : (gears < 8 ? static_cast<u32>(gears - 5) : 2u);
-    const Ptr<Object_089494D4_ratios> ratios = data_08CDE070 + row * 6u;
+    const Ptr<Object_089494D4_ratios> ratios = data_gear_ratio_table + row * 6u;
     const auto byte_of = [&](Ptr<u8> at) { return static_cast<float>(static_cast<s32>(*at)); };
     const auto half_of = [&](Ptr<s16> at) {
         return static_cast<float>(*at);
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08949A18u, set_unset_value_to_limit, Void, (Game &game, Ptr<Object
     if (func_089499F8(game, self) != 0u) {
         const u32 answer = self->minimum;
         if (answer == 0u) {
-            const u32 limit = g_08CDE092;
+            const u32 limit = g_unset_value_limit;
             const u32 answer_2 = u32(self->angle_degrees) < limit ? 1u : 0u;
             if (answer_2 != 0u) self->minimum = limit;
         }
@@ -300,8 +300,8 @@ GT_FUNCTION(0x08949A18u, set_unset_value_to_limit, Void, (Game &game, Ptr<Object
 
 // Turns the two percentage settings into fractions.
 GT_FUNCTION(0x08949A68u, load_percentages_as_fractions, Void, (Game &game)) {
-    const u32 second = g_08CDE091;
-    const u32 first = g_08CDE090;
+    const u32 second = g_second_percentage;
+    const u32 first = g_first_percentage;
     g_second_fraction = static_cast<float>(second) / 100.0f;
     g_first_fraction = static_cast<float>(first) / 100.0f;
 }

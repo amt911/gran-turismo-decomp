@@ -126,8 +126,8 @@ GT_FUNCTION(0x089515C4u, classify_drivetrain, Void, (Game &game, Ptr<Object_0893
             *factor *= 0.36f;
             const u32 six = self->f158 == 6u ? 1u : 0u;
             *flag = six;
-            const float share = static_cast<float>(table_08CDE0E4[six]) / 100.0f;
-            const float mass = static_cast<float>(signed_of(table_08CDE0E0[six] * 10u)) * g;
+            const float share = static_cast<float>(table_drivetrain_shares[six]) / 100.0f;
+            const float mass = static_cast<float>(signed_of(table_drivetrain_masses[six] * 10u)) * g;
             *factor = share * *factor;
             *weight = mass;
             break;

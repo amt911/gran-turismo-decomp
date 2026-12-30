@@ -20,8 +20,8 @@ using namespace structured;
 // First-use setup of the static table 0x08CE2918 (three functions built by the guard 0x08B6441C / 0x08B64494), then for each
 // non-zero entry of the table registers it on the object at *this, and finishes with 0x08809738, 0x08809730 and a tail call 0x08809980.
 GT_FUNCTION(0x08809650u, define_face_and_render_classes, Word, (Game &game, Ptr<Object_08809650> self)) {
-    const Ptr<u8> guard = table_08CE2910;
-    const Ptr<Object_08809650_cursor> table = &g_08CE2918;
+    const Ptr<u8> guard = table_face_render_classes_is_ready;
+    const Ptr<Object_08809650_cursor> table = &g_face_render_class_table;
     {
         GT_FRAME(0x20u);
         const u32 flag = *guard;

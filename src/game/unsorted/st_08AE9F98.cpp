@@ -30,7 +30,7 @@ using namespace st_08AE9F98;
 // {1, block, n}, allocated with 0x08AD84B4 and sorted by 0x08B7A3BC. Returns 1, or 0 if the allocation fails.
 GT_FUNCTION(0x08AE9F98u, build_sorted_table_copy, Word, (Game &game)) {
     constexpr u32 kHead = &g_global_buffer_slot;
-    constexpr u32 kTable = &g_08CE08AC;
+    constexpr u32 kTable = &g_sorted_table_source;
     GT_FRAME(0x10u);
     put(game, kHead, 1u);
     put(game, kHead + 4u, 0u);

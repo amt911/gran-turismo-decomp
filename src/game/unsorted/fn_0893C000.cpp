@@ -623,7 +623,7 @@ GT_FUNCTION(0x0893D9ACu, update_suspension, Void, (Game &game, Ptr<Car> car)) {
         }
         roll[axle_index] = difference;
     }
-    const Ptr<u8> mode_address = table_08CDE68D;
+    const Ptr<u8> mode_address = table_suspension_modes;
     float pitch = 0.0f;
     if (*mode_address == 0u) pitch = hot::psp_mul(state->height_track_ratio, -constants->lateral_acceleration);
     const float yaw = hot::psp_mul(constants->f6A4, state->pitch);

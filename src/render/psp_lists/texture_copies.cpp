@@ -50,7 +50,7 @@ GT_FUNCTION(0x08B544B0u, PspLists_make_palette_copies, Void, (Game &game, u32 ta
     set_palette(game, second, 3u, 0x10u);
     PspLists_set_texture_size(game, 0u, 0x20u, 0x20u);
     PspLists_set_texture_offset(game, 0.0f, 0.0f);
-    const float scale = g_08CB6198;
+    const float scale = g_palette_copy_scale;
     const float aligned_byte_count = static_cast<float>(signed_of(aligned)), copy_count = static_cast<float>(signed_of(count));
     PspLists_set_texture_scale(game, hot::psp_mul(aligned_byte_count, scale), hot::psp_mul(copy_count, scale));
     for (const auto [state, value] : {std::pair<u32, u32>{9u, 0u}, {0xDu, 0u}, {8u, 0u}, {0x10u, 0u}, {0xEu, 0u}, {0xFu, 0xFFu}, {5u, 1u}, {6u, 1u}, {4u, 1u}, {3u, 1u}})
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B54760u, set_level_size_log2s, Void, (Game &game, u32 entry, u32
 // i = 0xC0..0xCA at +0x18 onwards, the byte at +0x15 = 0xFF and at +0xD = 1. v0 = -1, v1 = 1, f0 = the float.
 GT_FUNCTION(0x08B547B4u, construct_render_command_block, Void, (Game &game, Ptr<Object_08AF6D2C_1> self)) {
     const Ptr<Object_08B5596C_2> table = address_of(self->option_table);
-    const float constant = g_08CB619C;
+    const float constant = g_render_command_constant;
     self->fC = constant;
     self->list = 0u;
     self->f8 = constant;

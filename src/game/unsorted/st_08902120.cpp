@@ -203,7 +203,7 @@ GT_FUNCTION(0x089030ECu, intersect_segment, Word, (Game &game, Ptr<Object_08900D
             GT_LOCAL(Object_088FB8F8_2, clipped, 0xCu);
             if ((result = copy_and_clip_segment(game, bounds, pointer_cast<Object_088FB8F8_1>(&delta[0]), &clipped, address_of(from->f0), address_of(to->f0))) != 0u) {
                 const u32 last = object->level_count - 1u;
-                return intersect_segment_with_tree_2(game, object, query, bounds, &delta[0], &clipped.point, 0u, last, 0u);
+                return intersect_segment_with_tree_2(game, object, query, bounds, &delta[0], &clipped.f0, 0u, last, 0u);
             }
             return result;
         }

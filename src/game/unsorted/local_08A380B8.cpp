@@ -54,14 +54,14 @@ GT_FUNCTION(0x08AE1044u, set_float_level_over_time, Word, (Game &game, u32 index
     GT_FRAME(0x20u);
     const Ptr<Object_08ADDF88> found = get_available_entry(game, static_cast<s32>(index), text_08C912F0);
     if (found == 0u) return 0u;
-    const float low = g_08CB60B8;
+    const float low = g_level_over_time_low;
     float clamped = low;
     if (level < low) {
-        const float high = g_08CB60BC;
+        const float high = g_level_over_time_high;
         if (level < high) clamped = high;
         else if (level < low) clamped = level;
     }
-    const float scaled = psp_mul(clamped, g_08CB60C0);
+    const float scaled = psp_mul(clamped, g_level_over_time_scale);
     return set_level_over_time(game, found, static_cast<s32>(truncated_word(scaled)), 0u, duration);
 }
 

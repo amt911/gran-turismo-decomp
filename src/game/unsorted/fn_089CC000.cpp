@@ -98,7 +98,7 @@ GT_FUNCTION(0x089CC8A4u, mListBox_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089CC8C8u, mListBox_forget_class, Word, (Game &game)) {
     g_m_list_box_class = 0u;
-    return ((data_08CFCF8C) & 0xFFFF0000u);
+    return ((data_list_box_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089CC8D4u, mListBox_holder_class, Word, (Game &game)) {

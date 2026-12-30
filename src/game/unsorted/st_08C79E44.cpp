@@ -44,8 +44,8 @@ GT_FUNCTION(0x08C79ED8u, Ofstream_destroy, Void, (Game &game, Ptr<Object_08C79A9
         object->fA8.method_table = methods_08CDC388;
         Filebuf_destroy(game, address_of(object->filebuf));
 
-        const u32 table = g_08CDC35C;
-        const u32 base = g_08CDC360;
+        const u32 table = g_ofstream_destroy_table;
+        const u32 base = g_ofstream_destroy_base;
         const u32 offset = word(game, table - 0xCu);
         object->method_table = table;
         put(game, object + offset, base);

@@ -382,8 +382,8 @@ GT_FUNCTION(0x08B960B4u, func_08B960B4, Word, (Game &game)) {
         cxa_guard_release(game, &g_08D75098);
     }
     if (g_08D75090->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75090))) != 0u) {
-        g_08D75340 = data_static_chain_family;
-        g_08D7533C = &g_static_chain_node;
+        g_static_chain_family = data_static_chain_family;
+        g_static_chain_node_link = &g_static_chain_node;
         g_static_chain_zero_node = 0u;
         cxa_guard_release(game, &g_08D75090);
     }
@@ -408,7 +408,7 @@ GT_FUNCTION(0x08B961B4u, func_08B961B4, Word, (Game &game)) {
         cxa_guard_release(game, &g_08D750C8);
     }
     if (g_08D750C0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D750C0))) != 0u) {
-        g_08D75318 = data_static_family_table;
+        g_static_family_table = data_static_family_table;
         g_08D75314 = &g_08D7531C;
         g_08D75310 = 0u;
         cxa_guard_release(game, &g_08D750C0);
@@ -434,8 +434,8 @@ GT_FUNCTION(0x08B962B4u, func_08B962B4, Word, (Game &game)) {
         cxa_guard_release(game, &g_08D75088);
     }
     if (g_08D75080->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75080))) != 0u) {
-        g_08D7532C = data_08CBF930;
-        g_08D75328 = &g_static_list_node_b;
+        g_static_list_data = data_08CBF930;
+        g_static_list_node_b_link = &g_static_list_node_b;
         g_08D75324 = 0u;
         cxa_guard_release(game, &g_08D75080);
     }
@@ -715,8 +715,8 @@ GT_FUNCTION(0x08B96E84u, func_08B96E84, Word, (Game &game, u32 out, u32 interior
 GT_FUNCTION(0x08B96E8Cu, get_zeroed_static_triple, Word, (Game &game)) {
     GT_FRAME(0x10u);
     if (g_zeroed_static_triple_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_zeroed_static_triple_is_ready))) != 0u) {
-        g_08D753A8 = 0u;
-        g_08D753A4 = 0u;
+        g_static_triple_field_b = 0u;
+        g_static_triple_field_a = 0u;
         g_08D753A0 = 0u;
         cxa_guard_release(game, &g_zeroed_static_triple_is_ready);
     }

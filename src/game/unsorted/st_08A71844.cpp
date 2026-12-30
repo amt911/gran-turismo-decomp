@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A7481Cu, Class_08CD3A18_build_description_text, Word, (Game &gam
     append_c_string_3(game, address_of(builder), text_08CB0C40);
     const u32 label = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 stream = append_c_string_3(game, address_of(builder), label);
-    append_c_string_3(game, stream, table_08CB0C50);
+    append_c_string_3(game, stream, table_build_description_stream_text);
     const u32 member = object->f14;
     if (member == 0u) {
         append_c_string_3(game, address_of(builder), text_08CB0C54);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A7481Cu, Class_08CD3A18_build_description_text, Word, (Game &gam
         append_text_3(game, address_of(builder), address_of(holder));
         release_string_374(game.rt, game.ctx, holder, frame.at(1u));
     }
-    append_c_string_3(game, address_of(builder), table_08CB0C5C);
+    append_c_string_3(game, address_of(builder), table_build_description_builder_text);
     const Ptr<u32> text = func_08AAB540(game, &builder);
     String_copy(game, pointer_cast<Object_08B88F44>(result), text);
     release_string_374(game.rt, game.ctx, builder, frame.at(0u));

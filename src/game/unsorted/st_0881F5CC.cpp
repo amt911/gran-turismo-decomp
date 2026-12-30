@@ -112,7 +112,7 @@ GT_FUNCTION(0x0881FDECu, register_module_class, Void, (Game &game, Ptr<Object_08
     object_slot = object;
     Holder_copy(game, &holder, address_of(object_slot));
     Symbol_release(game, &name.symbol);
-    Ptr<Object_0881FDEC_entry> entry = &g_08C87E34;
+    Ptr<Object_0881FDEC_entry> entry = &g_module_class_entry;
     if (entry->f0 != 0u) {
         do {
             const Ptr<Object_08808D54> target = holder;

@@ -117,7 +117,7 @@ GT_FUNCTION(0x08AC4794u, Class_08CD66B8_get_playback_status, Void, (Game &game, 
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, mutex);
         if (out_flag != 0u) {
-            const u32 flag = object->playback_flag ^ 1u;
+            const u32 flag = object->f25B4 ^ 1u;
             *out_flag = flag;
         }
         if (out_time != 0u) {

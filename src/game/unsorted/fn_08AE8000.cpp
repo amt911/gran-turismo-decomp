@@ -242,11 +242,11 @@ GT_FUNCTION(0x08AE8874u, apply_curve_modulations, Void, (Game &game, Ptr<u16> se
         const Ptr<Object_08AE87F8_record> fields = record + 0x1Au;  // the record's four signed halfwords: key, row, sum, weight
         const s32 weight = fields->f6;
         if (weight == 0) continue;
-        const float scaled = hot::psp_mul(values[index], g_08CB6148);
+        const float scaled = hot::psp_mul(values[index], g_curve_modulation_scale);
         const s32 key = fields->f0;
         const s32 sum = signed_of(static_cast<u32>(fields->f4) + truncated_word(scaled));
         const s32 row = fields->f2;
-        const Ptr<Object_08AE8874_entry> entry = data_08CE02A0 + static_cast<u32>((row * 129 + (sum >> 5)) * 2);
+        const Ptr<Object_08AE8874_entry> entry = data_curve_modulation_table + static_cast<u32>((row * 129 + (sum >> 5)) * 2);
         const s32 low = entry->f0;
         const s32 high = entry->f2;
         const s32 fraction = sum & 0x1F;
@@ -279,7 +279,7 @@ GT_FUNCTION(0x08AE8874u, apply_curve_modulations, Void, (Game &game, Ptr<u16> se
 }
 
 GT_FUNCTION(0x08AE8FACu, update_voice_groups, Void, (Game &game, Ptr<Object_08AE8FAC> owner, float scale)) {
-    constexpr u32 kTimeScale = &g_08CB614C;
+    constexpr u32 kTimeScale = &g_voice_group_time_scale;
     GT_FRAME(0x70u);
     const Ptr<Object_08AE8EAC> head = owner->f1C;
     const Ptr<Object_08AE8FAC_table> table = address_of(owner->f10->f70);
@@ -336,9 +336,9 @@ GT_FUNCTION(0x08AE8FACu, update_voice_groups, Void, (Game &game, Ptr<Object_08AE
 // dropped when no live next sound follows.
 GT_FUNCTION(0x08AE9250u, update_live_voice_volumes, Void, (Game &game, float volume)) {
     auto live = [&](Ptr<Object_08AE9250_node_live> node) { return static_cast<s32>(node->f8) < 0 ? 0u : node.address; };
-    const Ptr<Object_08AE8FAC> head = live(g_08D40980);
+    const Ptr<Object_08AE8FAC> head = live(g_live_voice_list_head);
     if (head == 0u) return;
-    const float factor = g_08CB6150;
+    const float factor = g_live_voice_volume_factor;
     GT_FRAME(0x20u);
     for (Ptr<Object_08AE8FAC> node = head; node != 0u; node = live(node->f4)) {
         const u32 flags = node->fC;
@@ -489,7 +489,7 @@ GT_FUNCTION(0x08AE9760u, get_entry_range_end, Word, (Game &game, u32 id, u32 kin
     u32 result = 0u;
     if (id < 0x20u) {
         const u32 offset = ((kind << 5) + id) << 4;
-        if (kind < 3u) result = word(game, offset + data_08D40AC8);
+        if (kind < 3u) result = word(game, offset + data_entry_range_end_offset);
     }
     return result;
 }
@@ -682,13 +682,13 @@ GT_FUNCTION(0x08AEB770u, wait_global_semaphore, Word, (Game &game)) {
 // call_enter_hook() / call_leave_hook(): call the function pointers at 0x08D41B04 / 0x08D41B08 (the
 // enter/leave pair around every change of a sound parameter block).
 GT_FUNCTION(0x08AEB808u, call_enter_hook, Void, (Game &game)) {
-    constexpr u32 kEnterHook = &g_08D41B04;
+    constexpr u32 kEnterHook = &g_enter_hook;
     GT_FRAME(0x10u);
     call_address(game, word(game, kEnterHook), {});
 }
 
 GT_FUNCTION(0x08AEB82Cu, call_leave_hook, Word, (Game &game)) {
-    constexpr u32 kLeaveHook = &g_08D41B08;
+    constexpr u32 kLeaveHook = &g_leave_hook;
     GT_FRAME(0x10u);
     low_word_before(game, 0x08D40000u);
     return call_address(game, word(game, kLeaveHook), {}).v0;
@@ -777,7 +777,7 @@ GT_FUNCTION(0x08AEBCB8u, stop_thread, Void, (Game &game, Ptr<Object_08AEBCB8> se
 // Services one step of a streaming job: waits, decodes or clears a buffer and presents it; returns 0.
 GT_FUNCTION(0x08AEBD10u, run_audio_output_thread, Word, (Game &game, u32, Ptr<Object_08AEBD10_1> job)) {
     GT_FRAME(0x20u);
-    if (g_08D41AD4 == 1u) {
+    if (g_audio_output_thread_request == 1u) {
         const u32 status = platform::audio_output2_reserve(game, job->f10);
         if (status == 0u) {
             if ((g_log_flags->f0 & 0x4u) != 0u) print_formatted_message(game, text_08C92044);
@@ -786,16 +786,16 @@ GT_FUNCTION(0x08AEBD10u, run_audio_output_thread, Word, (Game &game, u32, Ptr<Ob
                 const u32 log = g_logger->f0;
                 log_formatted_message(game, log, text_08C91F50, 0x476u, text_08C92064, status);
             }
-            g_08D41AD4 = 0u;
+            g_audio_output_thread_request = 0u;
         }
     }
-    if (g_08D41AD4 == 0u) {
+    if (g_audio_output_thread_request == 0u) {
         sound::set_channel_length(game, job->f14, job->f10);
         sound::set_channel_volume(game, job->f14, 0x8000u, 0x8000u);
         sound::set_channel_format(game, job->f14, 0u);
         if ((g_log_flags->f0 & 0x4u) != 0u) print_formatted_message(game, text_08C9202C);
     }
-    if (g_08D41B60 != 0u) {
+    if (g_audio_output_loop_flag != 0u) {
         u32 side = 0u;
         do {
             const u32 size = job->f10;
@@ -807,11 +807,11 @@ GT_FUNCTION(0x08AEBD10u, run_audio_output_thread, Word, (Game &game, u32, Ptr<Ob
             }
             u32 kind = job->f4;
             if (kind == 0u || kind == 2u) {
-                if (g_08D41F38 != 0u) filled = mix_active_voices(game, buffer, job->f10, 1u);
+                if (g_mix_active_voices_flag != 0u) filled = mix_active_voices(game, buffer, job->f10, 1u);
                 filled = mix_voices_into_buffer(game, buffer, job->f10, filled);
                 kind = job->f4;
             }
-            if (kind < 2u && g_08D41F68 != 0u) {
+            if (kind < 2u && g_audio_output_kind_flag != 0u) {
                 update_voices_and_render(game, buffer, filled);
                 filled = 0u;
             }
@@ -819,15 +819,15 @@ GT_FUNCTION(0x08AEBD10u, run_audio_output_thread, Word, (Game &game, u32, Ptr<Ob
             const u32 callback = g_callback_slot->f0;
             if (callback != 0u) call_pointer(game, callback, {buffer, job->f10});
             platform::dcache_writeback_invalidate_all(game);
-            if (g_08D41AD4 != 0u) {
+            if (g_audio_output_thread_request != 0u) {
                 platform::audio_output2_output_blocking(game, 0x8000u, buffer);
             } else {
                 sound::play_and_wait(game, job->f14, 0x8000u, 0x8000u, buffer);
             }
             side ^= 1u;
-        } while (g_08D41B60 != 0u);
+        } while (g_audio_output_loop_flag != 0u);
     }
-    const u32 mode = g_08D41AD4;
+    const u32 mode = g_audio_output_thread_request;
     if (mode == 0u) {
         sound::play_and_wait(game, job->f14, 0x8000u, 0x8000u, 0u);
     } else if (mode == 1u) {

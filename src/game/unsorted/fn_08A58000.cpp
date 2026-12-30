@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A588E0u, stObject_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A58904u, stObject_forget_class, Word, (Game &game)) {
     g_stobject_class = 0u;
-    return ((data_08CFEE40) & 0xFFFF0000u);
+    return ((data_st_object_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A58974u, stObject_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A58974u, stObject_enlist_class, Word, (Game &game, u32 phase, u3
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6E2C, text_08CAF86C, 0x3Cu, 0x08A588E0u, 0x08A58DE0u, 0x08A58904u);
+        return ClassRecord_enlist(game, &g_st_object_class_record, text_08CAF86C, 0x3Cu, 0x08A588E0u, 0x08A58DE0u, 0x08A58904u);
     }
     return 0xFFFFu;
 }
@@ -326,7 +326,7 @@ GT_FUNCTION(0x08A59174u, stLong_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A59198u, stLong_forget_class, Word, (Game &game)) {
     g_stlong_class = 0u;
-    return ((data_08CFEE60) & 0xFFFF0000u);
+    return ((data_st_long_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A591A4u, stLong_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -335,7 +335,7 @@ GT_FUNCTION(0x08A591A4u, stLong_enlist_class, Word, (Game &game, u32 phase, u32 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6E4C, text_08CAF918, 0x38u, 0x08A59174u, 0x08A59588u, 0x08A59198u);
+        return ClassRecord_enlist(game, &g_st_long_class_record, text_08CAF918, 0x38u, 0x08A59174u, 0x08A59588u, 0x08A59198u);
     }
     return 0xFFFFu;
 }
@@ -437,7 +437,7 @@ GT_FUNCTION(0x08A59644u, stInt_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A59668u, stInt_forget_class, Word, (Game &game)) {
     g_stint_class = 0u;
-    return ((data_08CFEE7C) & 0xFFFF0000u);
+    return ((data_st_int_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A59674u, stInt_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -446,7 +446,7 @@ GT_FUNCTION(0x08A59674u, stInt_enlist_class, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6E68, text_08CAF990, 0x38u, 0x08A59644u, 0x08A59A4Cu, 0x08A59668u);
+        return ClassRecord_enlist(game, &g_st_int_class_record, text_08CAF990, 0x38u, 0x08A59644u, 0x08A59A4Cu, 0x08A59668u);
     }
     return 0xFFFFu;
 }
@@ -546,7 +546,7 @@ GT_FUNCTION(0x08A59B08u, stFloat_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A59B2Cu, stFloat_forget_class, Word, (Game &game)) {
     g_stfloat_class = 0u;
-    return ((data_08CFEE98) & 0xFFFF0000u);
+    return ((data_st_float_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A59B38u, stFloat_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -555,7 +555,7 @@ GT_FUNCTION(0x08A59B38u, stFloat_enlist_class, Word, (Game &game, u32 phase, u32
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6E84, text_08CAFA08, 0x38u, 0x08A59B08u, 0x08A59F14u, 0x08A59B2Cu);
+        return ClassRecord_enlist(game, &g_st_float_class_record, text_08CAFA08, 0x38u, 0x08A59B08u, 0x08A59F14u, 0x08A59B2Cu);
     }
     return 0xFFFFu;
 }
@@ -654,7 +654,7 @@ GT_FUNCTION(0x08A59FD0u, stByte_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A59FF4u, stByte_forget_class, Word, (Game &game)) {
     g_stbyte_class = 0u;
-    return ((data_08CFEEB4) & 0xFFFF0000u);
+    return ((data_st_byte_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A5A000u, stByte_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -663,7 +663,7 @@ GT_FUNCTION(0x08A5A000u, stByte_enlist_class, Word, (Game &game, u32 phase, u32 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6EA0, text_08CAFA80, 0x38u, 0x08A59FD0u, 0x08A5A3DCu, 0x08A59FF4u);
+        return ClassRecord_enlist(game, &g_st_byte_class_record, text_08CAFA80, 0x38u, 0x08A59FD0u, 0x08A5A3DCu, 0x08A59FF4u);
     }
     return 0xFFFFu;
 }
@@ -775,7 +775,7 @@ GT_FUNCTION(0x08A5A498u, stArray_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A5A4BCu, stArray_forget_class, Word, (Game &game)) {
     g_starray_class = 0u;
-    return ((data_08CFEED0) & 0xFFFF0000u);
+    return ((data_st_array_class_id) & 0xFFFF0000u);
 }
 
 // One of two global words, by the byte at +0x40.
@@ -792,7 +792,7 @@ GT_FUNCTION(0x08A5A4E8u, stArray_enlist_class, Word, (Game &game, u32 phase, u32
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6EBC, text_08CAFAF0, 0x44u, 0x08A5A498u, 0x08A5AB58u, 0x08A5A4BCu);
+        return ClassRecord_enlist(game, &g_st_array_class_record, text_08CAFAF0, 0x44u, 0x08A5A498u, 0x08A5AB58u, 0x08A5A4BCu);
     }
     return 0xFFFFu;
 }
@@ -1239,12 +1239,12 @@ GT_FUNCTION(0x08A5BC7Cu, func_08A5BC7C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A5BC88u, get_static_light_mutex, Word, (Game &game)) {
-    const u32 value = static_cast<u32>(g_08CFF138);
+    const u32 value = static_cast<u32>(g_static_light_mutex_is_ready);
     if (value == 0u) {
         GT_FRAME(0x10u);
-        if (static_cast<u32>(cxa_guard_acquire(game, &g_08CFF138)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_static_light_mutex_is_ready)) != 0u) {
             (void)LightMutex_create(game, &g_08CFF140);
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08CFF138));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_static_light_mutex_is_ready));
             (void)libc_atexit(game, 0x08A5BC7Cu);
         }
     }
@@ -1338,7 +1338,7 @@ GT_FUNCTION(0x08A5BE8Cu, init_or_destroy_static_symbols, Void, (Game &game, u32 
         put(game, kTree + 8u, 0u);
         put(game, kTree + 0xCu, kTree + 4u);
         { frame.close();
-          register_callback_3(game, &g_08CFF110, 0x08A5BD90u, 0u); return; }
+          register_callback_3(game, &g_static_symbol_callback, 0x08A5BD90u, 0u); return; }
     }
     destroy_global_symbol_tree(game, kTree, word(game, kTree + 8u));
     for (std::size_t index = std::size(kSymbols); index-- > 0u;) (void)Symbol_release(game, kSymbols[index][0]);

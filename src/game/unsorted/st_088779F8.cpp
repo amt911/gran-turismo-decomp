@@ -170,8 +170,8 @@ GT_FUNCTION(0x08879190u, set_bits_from_hex_string, Void, (Game &game, Ptr<Object
     GT_LOCAL(u32, local_8, 8u);
     const u32 reader = frame.at(0xCu);
     Tokenizer_start(game, reader, stream);
-    const u32 start = g_08C8981C;
-    const u32 length = g_08C89820;
+    const u32 start = g_bit_start;
+    const u32 length = g_bit_length;
     local_4 = start;
     local_8 = length;
     read_values_from_tokens(game, self, &local_4, reader, 2u);

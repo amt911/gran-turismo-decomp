@@ -81,7 +81,7 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
     } else if (slide != 0u) {
         const float slide_input = state->throttle_input;
         const float threshold = float_of(0x3DCCCCCDu);
-        const float scale = (slide_input >= threshold) ? table(game, data_08CDDF9C, speed) : table(game, data_08CDDF48, speed);
+        const float scale = (slide_input >= threshold) ? table(game, data_slide_speed_scale_table, speed) : table(game, data_default_speed_scale_table, speed);
         if (slide_input >= threshold) slide_demand = hot::psp_mul(scale, (slide_input - threshold)) / float_of(0x3F666666u);
         else slide_demand = hot::psp_mul(scale, (slide_input - threshold)) / float_of(0xBDCCCCCDu);
         if (!(slide_demand <= 0.0f)) {
@@ -285,8 +285,8 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
         float gain = 0.0f;
         if (!(state_rate < record_minimum_rate) && !(coupling_power <= 0.0f)) {
             const float rpm = hot::psp_mul(current_rate, kSixty) / kTwoPi;
-            if (gain_record->vehicle_state.profile_type == 1u) gain = hot::psp_mul(coupling_power, table(game, data_08CDE010, rpm));
-            else gain = hot::psp_mul(coupling_power, table(game, data_08CDDFCC, rpm));
+            if (gain_record->vehicle_state.profile_type == 1u) gain = hot::psp_mul(coupling_power, table(game, data_type1_rpm_gain_table, rpm));
+            else gain = hot::psp_mul(coupling_power, table(game, data_default_rpm_gain_table, rpm));
         }
         state->boost_timer += hot::psp_mul(gain, frame_time);
     }

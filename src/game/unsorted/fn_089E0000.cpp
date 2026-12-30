@@ -391,7 +391,7 @@ GT_FUNCTION(0x089E1C90u, mImageFace_reload_images, Word, (Game &game, Ptr<Object
     if (self + 0x20Cu != address_of(first)) gt_core_holder_reset(game, self + 0x20Cu, first);
     if (self + 0x214u != address_of(second)) gt_core_holder_reset(game, self + 0x214u, second);
     if (self + 0x21Cu != address_of(third)) gt_core_holder_reset(game, self + 0x21Cu, third);
-    self->texture_update_pending = 1u;
+    self->f224 = 1u;
     gt_libc_page_heap_heap_unlock(game, lock);
     gt_core_holder_destroy(game, &third);
     gt_core_holder_destroy(game, &second);

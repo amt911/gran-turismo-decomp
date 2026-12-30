@@ -115,10 +115,10 @@ GT_FUNCTION(0x08C146D8u, Class_08CD0230_destroy, Void, (Game &game, Ptr<u32> sel
 
 GT_FUNCTION(0x08C14714u, func_08C14714, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
     if (node != 0u) {
-        node->fC = g_08D77098;
-        g_08D77098 = node;
+        node->fC = g_node_list_head_6;
+        g_node_list_head_6 = node;
     }
-    return g_08D77098;
+    return g_node_list_head_6;
 }
 
 // mBox_call_member for the object that starts 0x38 bytes before `subobject`
@@ -166,10 +166,10 @@ GT_FUNCTION(0x08C14818u, mActor_set_initial_pause, Word, (Game &game, Ptr<mActor
 
 GT_FUNCTION(0x08C1482Cu, func_08C1482C, Word, (Game &game, Ptr<Object_08C1482C> node)) {
     if (node != 0u) {
-        node->fC = g_08D770C0;
-        g_08D770C0 = node;
+        node->fC = g_node_list_head_7;
+        g_node_list_head_7 = node;
     }
-    return g_08D770C0;
+    return g_node_list_head_7;
 }
 
 GT_FUNCTION(0x08C14848u, func_08C14848, Word, (Game &game, u32 self, Ptr<Object_08A0F080_1> pointer, u32 argument_value)) {
@@ -240,13 +240,13 @@ GT_FUNCTION(0x08C14964u, func_08C14964, DoubleWord, (Game &game, Ptr<Object_08C1
 GT_FUNCTION(0x08C149ACu, get_mactor_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D770B8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D770B8)) != 0u) {
+        if (g_mactor_property_map_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_mactor_property_map_is_ready)) != 0u) {
             g_08D770D4 = &g_08D770C8;
             g_08D770D8 = 0u;
             g_08D770C8 = 0u;
             g_mactor_map_root = 0u;
             g_08D770D0 = &g_08D770C8;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D770B8));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_mactor_property_map_is_ready));
             (void)libc_atexit(game, 0x08A10144u);
         }
     }
@@ -434,7 +434,7 @@ GT_FUNCTION(0x08C15D70u, Class_08CD04A0_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08C15DA4u, mMenuGameObjectManager_empty_text, Word, (Game &)) {
-    return data_08C8E28C;
+    return data_empty_text_25;
 }
 
 GT_FUNCTION(0x08C15DB0u, mMenuGameObjectManager_object_size, Word, (Game &)) {

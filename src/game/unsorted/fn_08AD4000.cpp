@@ -587,7 +587,7 @@ GT_FUNCTION(0x08AD4EA4u, reset_event_handler_returning_handler, Word, (Game &gam
 // select_audio_output_entry(i): selects i (byte +0x85 of the state at 0x08CFFE40, refresh_cached_record_state), then
 // set_audio_output_mode(handle) when get_audio_output_mode() isn't already entry i's handle (68-byte entries at 0x08D404E4).
 GT_FUNCTION(0x08AD4F1Cu, select_audio_output_entry, Void, (Game &game, u32 i)) {
-    g_08CFFEC5 = static_cast<u8>(i);
+    g_audio_output_index = static_cast<u8>(i);
     u32 current;
     {
         GT_FRAME(0x10u);
@@ -607,7 +607,7 @@ GT_FUNCTION(0x08AD4F8Cu, bind_named_slot, Word, (Game &game, Ptr<Object_08AC9294
         index = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_named_slot_table), name, 0xFFFFFFFFu);
     }
     if (!(index < 2u)) return 0u;
-    const Ptr<Object_08AC9490_result> slot = data_08D40588 + (index << 3);
+    const Ptr<Object_08AC9490_result> slot = data_named_slots + (index << 3);
     slot->f0 = x;
     slot->f4 = index;
     return slot;

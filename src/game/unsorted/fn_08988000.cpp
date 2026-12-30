@@ -46,7 +46,7 @@ GT_FUNCTION(0x08988EECu, mTextFace_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08988F10u, mTextFace_forget_class, Word, (Game &game)) {
     g_text_face_class = 0u;
-    return ((data_08CFC2F4) & 0xFFFF0000u);
+    return ((data_text_face_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08988F1Cu, func_08988F1C, Word, (Game &game, Ptr<Object_08969B48> self)) {

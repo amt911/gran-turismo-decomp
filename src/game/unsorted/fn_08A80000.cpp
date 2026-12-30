@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A803DCu, hMethodObject_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A80400u, hMethodObject_forget_class, Word, (Game &game)) {
     g_method_object_class_handle = 0u;
-    return ((data_08D07490) & 0xFFFF0000u);
+    return ((data_h_method_object_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A8040Cu, hMethodObject_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A8040Cu, hMethodObject_enlist_class, Word, (Game &game, u32 phas
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF47C, text_08CB14D0, 0x1Cu, 0x08A803DCu, 0x08A80EC4u, 0x08A80400u);
+        return ClassRecord_enlist(game, &g_class_record_method_object, text_08CB14D0, 0x1Cu, 0x08A803DCu, 0x08A80EC4u, 0x08A80400u);
     }
     return 0xFFFFu;
 }
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08A80468u, hMethodObject_to_string, Word, (Game &game, Ptr<hMethod
     if (item == 0u) gt_core_null_object_check(game);
     const u32 name = func_08A5D454(game, item);
     const u32 second = append_c_string_3(game, first, name);
-    append_c_string_3(game, second, table_08CB1534);
+    append_c_string_3(game, second, table_method_object_second_text);
     const Ptr<u32> text = func_08AAB540(game, &stream);
     String_copy(game, pointer_cast<Object_08B88F44>(out), text);
     const u32 data = stream;
@@ -323,7 +323,7 @@ GT_FUNCTION(0x08A80EE4u, hMap_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A80F08u, hMap_forget_class, Word, (Game &game)) {
     g_map_class_handle = 0u;
-    return ((data_08D074AC) & 0xFFFF0000u);
+    return ((data_h_map_class) & 0xFFFF0000u);
 }
 
 // Forwards forwarded_argument as the fourth argument with a constant object.
@@ -338,7 +338,7 @@ GT_FUNCTION(0x08A80F28u, hMap_enlist_class, Word, (Game &game, u32 phase, u32 pr
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF498, text_08CB158C, 0x34u, 0x08A80EE4u, 0x08A82588u, 0x08A80F08u);
+        return ClassRecord_enlist(game, &g_class_record_map, text_08CB158C, 0x34u, 0x08A80EE4u, 0x08A82588u, 0x08A80F08u);
     }
     return 0xFFFFu;
 }
@@ -920,7 +920,7 @@ GT_FUNCTION(0x08A82A70u, hLong_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A82A94u, hLong_forget_class, Word, (Game &game)) {
     g_long_class_handle = 0u;
-    return ((data_08D074C8) & 0xFFFF0000u);
+    return ((data_h_long_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A82AA0u, hLong_construct_2, Word, (Game &game, Ptr<hLong> self, u32, Ptr<u32> second, u32 third)) {
@@ -1041,7 +1041,7 @@ GT_FUNCTION(0x08A82DECu, hLong_enlist_class, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF4B4, text_08CB1694, 0x20u, 0x08A82A70u, 0x08A84394u, 0x08A82A94u);
+        return ClassRecord_enlist(game, &g_class_record_long, text_08CB1694, 0x20u, 0x08A82A70u, 0x08A84394u, 0x08A82A94u);
     }
     return 0xFFFFu;
 }

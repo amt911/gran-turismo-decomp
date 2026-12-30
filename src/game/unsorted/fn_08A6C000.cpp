@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A6C248u, func_08A6C248, DoubleWord, (Game &game, Ptr<Object_08A6
 GT_FUNCTION(0x08A6C258u, hString_enlist_class, Void, (Game &game, u32 construct, u32 priority)) {
     GT_FRAME(0x20u);
     if (construct == 1u && priority == 0xFFFFu) {
-        ClassRecord_enlist(game, &g_08CFF34C, text_08CB06EC, 0x18u, 0x08A6BF48u, 0x08A6F4CCu, 0x08A6BF6Cu);
+        ClassRecord_enlist(game, &g_h_string_class_record, text_08CB06EC, 0x18u, 0x08A6BF48u, 0x08A6F4CCu, 0x08A6BF6Cu);
         String_from_text(game, pointer_cast<Object_08B85EB8>(&g_global_string_object), table_08C8EDDC, frame.at(0x1u));
         return;
     }

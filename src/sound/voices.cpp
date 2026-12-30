@@ -45,7 +45,7 @@ GT_FUNCTION(0x08B83B24u, copy_bytes_2, Void, (Game &game, Ptr<u8> destination, P
 GT_FUNCTION(0x08B83B50u, decode_adpcm_block, Word, (Game &game, Ptr<u16> output, Ptr<u8> block, Ptr<Object_08B83B50_2> history)) {
     const u32 header = *block;
     const u32 flags = block[1u];
-    constexpr u32 kFilters = table_08CB6A90;
+    constexpr u32 kFilters = table_adpcm_filters;
     const u32 filter = header >> 4;
     const u32 shift = header & 0xFu;
     const s32 coefficient_old = static_cast<s8>(u8_at(game, kFilters + filter));

@@ -132,13 +132,13 @@ GT_FUNCTION(0x08B09298u, copy_ten_words, Word, (Game &game, u32 to, u32 from)) {
 GT_FUNCTION(0x08B093D4u, call_method_on_all_objects_2, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        gt_libc_page_heap_heap_lock(game, data_08D47420);
-        for (Ptr<Object_08B093D4_node> node = g_08D47418; node != 0u; node = node->f8) {
+        gt_libc_page_heap_heap_lock(game, data_all_objects_heap_lock);
+        for (Ptr<Object_08B093D4_node> node = g_object_node_list_head; node != 0u; node = node->f8) {
             const u32 object = node->f0;
             call_virtual(game, object, 8u, {object});
         }
     }
-    gt_libc_page_heap_heap_unlock(game, data_08D47420);
+    gt_libc_page_heap_heap_unlock(game, data_all_objects_heap_lock);
 }
 
 // Calls 0x08B09264(a0), then tail-calls 0x08B0957C(a0, a1).

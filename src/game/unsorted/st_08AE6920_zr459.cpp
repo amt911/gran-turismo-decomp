@@ -42,7 +42,7 @@ GT_FUNCTION(0x08AE6B34u, release_record_and_fades, Void, (Game &game, u32 object
     GT_FRAME(0x10u);
     const Ptr<Object_08AE6B34_head> node = get_active_record_2(game, object, 0u);
     if (node == 0u) return;
-    dispatch_record_message(game, object, &g_08CDFDB8);
+    dispatch_record_message(game, object, &g_record_release_message);
     release_all_fade_nodes(game, address_of(node->f28));
     const Ptr<Object_08AE6B34_head> next = node->f0;
     node->fC = 0u;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08AEF714u, handle_channel_event, Void, (Game &game, Ptr<Object_08A
         const u32 kind = node->f0;
         if (kind == 1u || kind == 2u) {
             const u32 amount = word(game, node + (kind == 2u ? 4u : 8u));
-            const u32 base = scope->member_offset;
+            const u32 base = scope->f2C;
             const u32 high = scope->f38 < 0 ? 0xFFFFFFFFu : u32(scope->high);
             const u32 sum = amount + base;
             u32 handle;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08AEF714u, handle_channel_event, Void, (Game &game, Ptr<Object_08A
         apply_panned_volumes(game, self, scope);
         return;
     case 5u:
-        table_08D41EF4[handle] = scope;
+        table_channel_scopes[handle] = scope;
         set_record_clamped_value(game, self->handle, scope);
         return;
     default:

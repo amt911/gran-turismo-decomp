@@ -140,8 +140,8 @@ GT_FUNCTION(0x088464ECu, mGameCondition_failure_condition, Word, (Game &game, u3
         GT_LOCAL(u32, first, 0x10u);
         ArrayObject_make(game, &first, 2u);
         const u32 packed = bits->f0[0u];
-        const u32 sum = u8_at(game, data_08CBEC60 + (packed >> 24)) + u8_at(game, data_08CBEC60 + ((packed >> 16) & 0xFFu)) +
-                        u8_at(game, data_08CBEC60 + ((packed >> 8) & 0xFFu)) + u8_at(game, data_08CBEC60 + (packed & 0xFFu));
+        const u32 sum = u8_at(game, data_failure_condition_weights + (packed >> 24)) + u8_at(game, data_failure_condition_weights + ((packed >> 16) & 0xFFu)) +
+                        u8_at(game, data_failure_condition_weights + ((packed >> 8) & 0xFFu)) + u8_at(game, data_failure_condition_weights + (packed & 0xFFu));
         GT_LOCAL(u32, second, 0xCu);
         ArrayObject_make(game, &second, sum & 0xFFu);
         u32 used = 0u;

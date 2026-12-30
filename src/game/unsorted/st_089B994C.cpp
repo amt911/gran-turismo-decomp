@@ -51,8 +51,8 @@ GT_FUNCTION(0x089BA75Cu, mNode_enlist_class, Word, (Game &game, u32 first, u32 s
     if (second != 0xFFFFu) {
         return 0xFFFFu;
     }
-    ClassRecord_enlist(game, &g_08CF4CD0, text_08CA5C28, 0x64u, 0x089BA3F0u, 0x089BE7E4u, 0x089BA414u);
-    u32 result = func_0897D534(game, &g_08CF4CC0, text_08CA5C28, 0x089BCE00u, 0x089BCC98u);
+    ClassRecord_enlist(game, &g_node_class_record, text_08CA5C28, 0x64u, 0x089BA3F0u, 0x089BE7E4u, 0x089BA414u);
+    u32 result = func_0897D534(game, &g_node_class_info, text_08CA5C28, 0x089BCE00u, 0x089BCC98u);
     struct Entry {
         u32 table;
         u32 slot;

@@ -252,7 +252,7 @@ GT_FUNCTION(0x0890610Cu, set_up_resources_and_playback, Void, (Game &game, Ptr<O
         set_up_loaded_resources(game, self);
     }
     const Ptr<Object_08AF7FF8_1> list = self->track;
-    initialize_playback_state(game, list->header, list, &g_08C8A554, 2u);
+    initialize_playback_state(game, list->header, list, &g_resource_playback_state, 2u);
 }
 
 GT_FUNCTION(0x08906160u, set_up_resources_and_textures, Void, (Game &game, Ptr<Object_08906160> self)) {

@@ -524,16 +524,16 @@ GT_FUNCTION(0x089112C8u, init_or_destroy_static_tables, Word, (Game &game, u32 p
         if (phase != 0u) return 0xFFFFu;
         if (tag != 0xFFFFu) return 0xFFFFu;
         GT_FRAME(0x10u);
-        Class_08CB6AF8_destroy(game, &g_08CF1C08);
+        Class_08CB6AF8_destroy(game, &g_static_class_80);
         frame.close();
-        return Class_08CB6AF8_destroy(game, &g_08CF1C1C);
+        return Class_08CB6AF8_destroy(game, &g_static_class_300);
     }
     if (tag != 0xFFFFu) {
         return 0xFFFFu;
     }
     GT_FRAME(0x10u);
-    Class_08CB6AF8_construct(game, &g_08CF1C1C, text_08CA18EC, 0x300u);
-    Class_08CB6AF8_construct(game, &g_08CF1C08, text_08CA190C, 0x80u);
+    Class_08CB6AF8_construct(game, &g_static_class_300, text_08CA18EC, 0x300u);
+    Class_08CB6AF8_construct(game, &g_static_class_80, text_08CA190C, 0x80u);
     const float one = 1.0f;
     const float minus_one = std::bit_cast<float>(0xBF800000u);
     const float root = std::bit_cast<float>(0x3F3504F3u);        // 0.70710677f
@@ -654,7 +654,7 @@ GT_FUNCTION(0x0891179Cu, initialize_sound_global_tables, Word, (Game &game)) {
                 GT_LOCAL(u32, outer, 0x14u);
                 GT_LOCAL(u32, inner, 0x18u);
                 hArray_holder_from(game, &outer, &list);
-                Ptr<Object_0891179C_output> output = &g_08CF1B14;
+                Ptr<Object_0891179C_output> output = &g_sound_output;
                 for (u32 offset = 0u; offset != 0x10u; offset += 4u, ++output) {
                     hArray_holder_from(game, &inner, word(game, outer + 0x14u) + offset);
                     const Ptr<Object_0891179C_pair> pair = word(game, inner + 0x14u);
@@ -689,7 +689,7 @@ GT_FUNCTION(0x0891179Cu, initialize_sound_global_tables, Word, (Game &game)) {
             put8(game, entry + 0x281u, mask);
         }
     }
-    g_08CF1BA1 = 1u;
+    g_sound_global_tables_is_ready = 1u;
     gt_core_holder_destroy(game, &second.core);
     return gt_core_holder_destroy(game, &first);
 }
@@ -709,7 +709,7 @@ GT_FUNCTION(0x08911B80u, start_rtext_loads, Void, (Game &game, Ptr<Object_089115
     local_8.block = 0u;
     start_load_task(game, self + 0x34u, pointer_cast<Object_088D8B20_1>(second_option), address_of(text), first_option, 0x10u, &local_8);
     release_block(game, local_8.block);
-    const u32 kind_name = table_08CDD8E4[kind];
+    const u32 kind_name = table_rtext_kind_names[kind];
     gt_libc_snprintf(game, address_of(text), 0x20u, text_08CA19D4, kind_name, name, data_08C8A5F8.address);
     local_0.f0 = 0u;
     local_0.block = 0u;

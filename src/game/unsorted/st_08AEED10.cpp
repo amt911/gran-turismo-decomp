@@ -51,7 +51,7 @@ GT_FUNCTION(0x08AEF1D0u, apply_panned_volumes, Void, (Game &game, Ptr<Object_08A
     const s32 lookup2 = static_cast<s32>(interpolate_sine_table(game, static_cast<u32>(base + 0x200)));
     const s32 product_b = static_cast<s32>(source->f8) * lookup2;
     const s32 scale_b = product_b >> 12;
-    const Ptr<Object_08AEF1D0_entry> entry = data_08CE09D0 + 8u * (2u * source->member + source->f1C);
+    const Ptr<Object_08AEF1D0_entry> entry = data_panned_volume_table + 8u * (2u * source->member + source->f1C);
     const s32 raw_a = static_cast<s32>(entry->f4) * scale_b;
     const s32 raw_b = static_cast<s32>(entry->f0) * scale_a;
     s32 value_b = raw_b >> 12;

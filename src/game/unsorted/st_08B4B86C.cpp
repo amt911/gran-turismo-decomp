@@ -133,8 +133,8 @@ GT_FUNCTION(0x08B67100u, compute_exponential_checked, Float, (Game &game, float 
     if (is_float_finite(game, x) == 0u) {
         return result;
     }
-    const bool overflow = g_08CB62BC < x;
-    if (!overflow && !(x < g_08CB62C0)) {
+    const bool overflow = g_exponential_overflow_threshold < x;
+    if (!overflow && !(x < g_exponential_underflow_threshold)) {
         return result;
     }
     local_0 = overflow ? 3u : 4u;
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08B6B238u, compute_base10_log, Float, (Game &game, float x)) {
     }
     u32 adjust = 0u;
     if (signed_of(bits) <= 0x007FFFFF) {
-        const float scaled = mul_r535(x, g_08CB63FC);
+        const float scaled = mul_r535(x, g_base10_log_input_scale);
         bits = bits_of(scaled);
         adjust = 0xFFFFFFE7u;
     }
@@ -204,10 +204,10 @@ GT_FUNCTION(0x08B6B238u, compute_base10_log, Float, (Game &game, float x)) {
     exponent += underflow;
     const float exponent_float = static_cast<float>(signed_of(exponent));
     const float mantissa = compute_natural_log(game, float_of(mantissa_bits));
-    const float high_part = mul_r535(exponent_float, g_08CB6400);
-    const float low_part = mul_r535(mantissa, g_08CB6404);
+    const float high_part = mul_r535(exponent_float, g_base10_log_high_scale);
+    const float low_part = mul_r535(mantissa, g_base10_log_low_scale);
     const float sum = add_r535(high_part, low_part);
-    return add_r535(sum, mul_r535(exponent_float, g_08CB6408));
+    return add_r535(sum, mul_r535(exponent_float, g_base10_log_final_scale));
 }
 
 } // namespace gt::game

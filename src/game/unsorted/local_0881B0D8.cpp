@@ -851,7 +851,7 @@ GT_FUNCTION(0x08C0E3B8u, fill_insert_elements_2, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08C16984u, insert_element_into_vector, Void, (Game &game, Ptr<Object_08C16984> self, Ptr<Object_08C15F9C> position, Ptr<Vector4> value)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08C15F9C> end = self->end;
-    if (end == self->capacity) {
+    if (end == self->f8) {
         const Ptr<Object_08C15F9C> begin = self->begin;
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 4);
         if (size == 0x0FFFFFFFu) (void)throw_length_error(game, text_08CA9B68);
@@ -867,7 +867,7 @@ GT_FUNCTION(0x08C16984u, insert_element_into_vector, Void, (Game &game, Ptr<Obje
         func_08C16074(game, self->begin, self->end);
         const Ptr<Object_08C15F9C> old_begin = self->begin;
         if (old_begin != 0u) (void)free_memory(game, old_begin);
-        self->capacity = block + bytes;
+        self->f8 = block + bytes;
         self->end = last;
         self->begin = block;
         return;

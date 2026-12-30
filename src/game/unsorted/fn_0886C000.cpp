@@ -405,7 +405,7 @@ GT_FUNCTION(0x0886F51Cu, set_texts_and_parameters, Void, (Game &game, Ptr<Object
     self->f70->f13C = value;
     const u32 text_length = gt_libc_strlen(game, text);
     assign_chars_2(game, address_of(self->f70->f130), text, text_length);
-    const Ptr<u8> tag = tag_in != 0u ? tag_in : table_08C89158;
+    const Ptr<u8> tag = tag_in != 0u ? tag_in : table_default_tag;
     const Ptr<Object_089F09EC_1> member = self->f70 + 0x134u;
     const u32 tag_length = gt_libc_strlen(game, tag);
     frame.close();

@@ -173,8 +173,8 @@ GT_FUNCTION(0x08A7531Cu, Class_08CD3AE8_build_object_description, Word, (Game &g
     append_c_string_3(game, address_of(local), text_08CB0D5C);
     const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 named = append_c_string_3(game, address_of(local), name);
-    append_c_string_3(game, named, table_08CB0D70);
-    u32 stream = append_c_string_3(game, address_of(local), table_08CB0D74);
+    append_c_string_3(game, named, table_object_description_named_text);
+    u32 stream = append_c_string_3(game, address_of(local), table_object_description_local_text);
     const u32 field = object->f14->f4;
     stream = append_c_string_3(game, stream, field);
     append_c_string_3(game, stream, text_08CB0D78);

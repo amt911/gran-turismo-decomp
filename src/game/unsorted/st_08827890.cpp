@@ -114,7 +114,7 @@ GT_FUNCTION(0x08829370u, mOrganizer_enlist_class, Word, (Game &game, u32 build, 
         }
         g_first_event_callback_2 = 0u;
         g_second_event_callback_2 = 0u;
-        return ClassRecord_enlist(game, &g_08CE2B40, text_08C9A29C, 0x20u, 0x088292DCu, 0x0882D3D8u, 0x08829300u);
+        return ClassRecord_enlist(game, &g_organizer_class_record, text_08C9A29C, 0x20u, 0x088292DCu, 0x0882D3D8u, 0x08829300u);
     }
     if (build == 0u && priority == 0xFFFFu) {
         {

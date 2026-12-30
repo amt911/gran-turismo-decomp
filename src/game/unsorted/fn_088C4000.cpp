@@ -997,7 +997,7 @@ GT_FUNCTION(0x088C7684u, Class_08CC3348_find_first_accepted_choice, Word, (Game 
     // First of the up to eight choices of row a1 that the object accepts, else -1.
     if (row >= 0xAu) row = 6u;
     GT_FRAME(0x20u);
-    u32 entry = data_08CDD1B8 + (row << 3);
+    u32 entry = data_accepted_choice_table + (row << 3);
     for (u32 count = 0u; count != 8u; ++count) {
         const u32 choice = static_cast<u32>(*Ptr<s8>{entry});
         ++entry;

@@ -494,7 +494,7 @@ GT_FUNCTION(0x08B15B10u, func_08B15B10, Void, (Game &game, Ptr<Object_08B159BC> 
 GT_FUNCTION(0x08B15B20u, init_or_destroy_table, Word, (Game &game, u32 initialize, u32 priority)) {
     if (initialize == 1u) {
         if (priority != 0xFFFFu) return 0x08D50000u;
-        for (Ptr<Object_08B15B20_entry> entry = &g_pair_table; entry != data_08D508A8; ++entry) {
+        for (Ptr<Object_08B15B20_entry> entry = &g_pair_table; entry != data_pair_table_end; ++entry) {
             entry->f0 = 0u;
             entry->f4 = 0u;
         }
@@ -932,7 +932,7 @@ GT_FUNCTION(0x08B17308u, Class_08CD91A0_stop_active_request, Word, (Game &game, 
 
 // Takes the current pair of the table and hands it to signal_waiter_locked.
 GT_FUNCTION(0x08B1734Cu, Class_08CD91A0_publish_current_pair_and_signal, Word, (Game &game, Ptr<Object_08B17118> self)) {
-    const u32 entry = (self->pair_index << 3u) + self;
+    const u32 entry = (self->f1874 << 3u) + self;
     const u32 first = word(game, entry + 0x1868u);
     const u32 second = word(game, entry + 0x1864u);
     put(game, self + 0x19E8u, first);
@@ -1202,7 +1202,7 @@ GT_FUNCTION(0x08B17AFCu, Class_08CD91C8_link_records_to_owner, Void, (Game &game
     Ptr<Object_08B17AFC_record> record = pointer_cast<Object_08B17AFC_record>(&g_record_array);
     do {
         record->f38 = self;
-        (void)append_node_to_doubly_linked_list(game, address_of(self->record_link), address_of(record->f3C));
+        (void)append_node_to_doubly_linked_list(game, address_of(self->fA0), address_of(record->f3C));
         ++i;
         ++record;
     } while (i < static_cast<s32>(g_08CE0A30));
@@ -1214,7 +1214,7 @@ GT_FUNCTION(0x08B17B84u, allocate_request, Word, (Game &game)) {
     GT_FRAME(0x10u);
     (void)RecursiveLock_acquire(game, &g_request_pool_lock);
     Ptr<Object_08B10BB4_1> request = 0u;
-    if (const Ptr<Object_08B17B84_node> node = g_08D62C7C; node != 0u) {
+    if (const Ptr<Object_08B17B84_node> node = g_request_node_head; node != 0u) {
         (void)remove_node(game, pointer_cast<Object_08B1FC48>(&g_request_free_list), pointer_cast<Object_08B1FC48_1>(node));
         request = node->f0;
     }
@@ -1233,7 +1233,7 @@ GT_FUNCTION(0x08B17C10u, Class_08CD91C8_construct, Word, (Game &game, Ptr<Object
     Class_08CD7CA8_construct(game, pointer_cast<Object_08B11830>(self));
     self->method_table = methods_08CD91C8;
     frame.close();
-    return Class_08CD7C98_construct(game, address_of(self->record_link.method_table));
+    return Class_08CD7C98_construct(game, address_of(self->fA0.method_table));
 }
 
 // Class_08CD64B8_destroy_and_free with other constants:
@@ -1241,8 +1241,8 @@ GT_FUNCTION(0x08B17DCCu, Class_08CD91C8_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         object->method_table = methods_08CD91C8;
-        object->record_link.method_table = methods_08CD7C98;
-        func_08B1FD74(game, address_of(object->record_link));
+        object->fA0.method_table = methods_08CD7C98;
+        func_08B1FD74(game, address_of(object->fA0));
         destroy_base_object_and_members(game, pointer_cast<Object_08B11830>(object));
     }
     operator_delete(game, object);

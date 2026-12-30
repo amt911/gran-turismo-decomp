@@ -63,14 +63,14 @@ GT_FUNCTION(0x08864A40u, reset_entry_members_and_assign_holder, Void, (Game &gam
         reset_entry_members(game, self->state);
     }
     const Ptr<Object_0885F3C0> child = self->state;
-    assign_holder_2(game, child->source, address_of(child->holder));
+    assign_holder_2(game, child->f5AC, address_of(child->holder));
 }
 
 // 0x08864A74 (a0 = object): a teardown — 0x088D9B1C on the word at +0x5AC of the object's first word with a1 = 1,
 // then four calls on the object, then 0x0885F428 on it (a tail call).
 GT_FUNCTION(0x08864A74u, tear_down_state, Void, (Game &game, Ptr<Object_0885E4AC> self)) {
     GT_FRAME(0x10u);
-    process_reached_deadlines(game, self->state->source, 1u);
+    process_reached_deadlines(game, self->state->f5AC, 1u);
     func_0885E4AC(game, self);
     reset_entry_members_and_assign_holder(game, self);
     reset_and_share_held_members(game, self);

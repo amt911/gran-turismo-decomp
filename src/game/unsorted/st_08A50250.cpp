@@ -155,7 +155,7 @@ GT_FUNCTION(0x08A511E0u, open_font_and_start_worker, Void, (Game &game, Ptr<Obje
     self->width_byte = width_byte;
     const u32 height_byte = self->height;
     self->f18 = word(game, frame.at(0xDCu));
-    self->height_byte = height_byte;
+    self->f17 = height_byte;
     self->f1A = 0u;
 
     u32 stride = self->width;

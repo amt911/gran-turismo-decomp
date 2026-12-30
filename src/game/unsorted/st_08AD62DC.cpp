@@ -134,7 +134,7 @@ GT_FUNCTION(0x08AD95ECu, update_submodules, Void, (Game &game, float step)) {
     constexpr Ptr<Object_08AD95EC_state> state = pointer_cast<Object_08AD95EC_state>(&g_sound_system_state);
     GT_FRAME(0x20u);
     wait_semaphore_if_present(game, state->f28);
-    const float limit = g_08CB6070;
+    const float limit = g_submodule_limit;
     float clamped = limit;  // also for a NaN step
     if (step < limit) clamped = step < 0.0f ? 0.0f : step;
     for (const u32 update : {0x08ADE5A4u, 0x08AE63E0u, 0x08AE9250u, 0x08AEB4CCu, 0x08ADE8C4u}) call_address(game, update, {}, {clamped});

@@ -19,9 +19,9 @@ GT_FUNCTION(0x0880410Cu, create_and_start_thread, Word, (Game &game, u32 first, 
     GT_FRAME(0x20u);
     platform::set_compiled_sdk_version(game, 0x05050010);
     platform::set_compiler_version(game, 0x00030306);
-    const u32 stack_size = g_08CDC59C;
-    const u32 priority = g_08CDC598 << 10;
-    const u32 attributes = g_08CDC594 | 0x80000000u;
+    const u32 stack_size = g_thread_stack_size;
+    const u32 priority = g_thread_priority << 10;
+    const u32 attributes = g_thread_attributes | 0x80000000u;
     const u32 thread = platform::create_thread(game, text_08C87C78, 0x08804220u, stack_size, priority, attributes, 0u);
     platform::start_thread(game, thread, first, second);
     return 0u;

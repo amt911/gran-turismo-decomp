@@ -214,7 +214,7 @@ GT_FUNCTION(0x0883DB94u, MSpecDB_getIndexByCarCode, Void, (Game &game, u32 out, 
     if (count <= 0) return;
     const u32 holder = frame.at(0u);
     GT_LOCAL(u8, buffer, 4u);
-    buffer = g_08C88340;
+    buffer = g_car_code_buffer;
     gt_libc_memset(game, &local_5, 0u, 0xFFu);
     const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);

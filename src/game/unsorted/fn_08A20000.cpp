@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A20828u, mStreamPlayer_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A2084Cu, mStreamPlayer_forget_class, Word, (Game &game)) {
     g_m_stream_player_class = 0u;
-    return ((data_08CFE484) & 0xFFFF0000u);
+    return ((data_stream_player_class_id) & 0xFFFF0000u);
 }
 
 // 0x08A20A2C (a0 = object): base constructor 0x08A76ACC(this), vtable 0x08CD0918 at +0, zeros at +0x14, +0x18, +0x1C;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A20A2Cu, mStreamPlayer_construct_2, Word, (Game &game, Ptr<mStre
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->method_table = methods_of_mStreamPlayer;
     self->f1C = 0u;
-    self->source_object = 0u;
+    self->f14 = 0u;
     self->count = 0u;
     return methods_of_mStreamPlayer;
 }
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A20A68u, mStreamPlayer_construct, Void, (Game &game, Ptr<mStream
         self->method_table = methods_of_mStreamPlayer;
     }
     self->f1C = 0u;
-    self->source_object = 0u;
+    self->f14 = 0u;
     self->count = 0u;
 }
 
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A20AA4u, load_from_source, Word, (Game &game, Ptr<mStreamPlayer>
     GT_FRAME(0x10u);
     detach_and_stop_playback(game, self);
     const Ptr<Object_08A20858_object> result = find_first_accepting_object(game, source);
-    self->source_object = result;
+    self->f14 = result;
     return result != 0u ? 1u : 0u;
 }
 
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A20AE4u, mStreamPlayer_enlist_class, Word, (Game &game, u32 phas
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6470, text_08CAA7B8, 0x20u, 0x08A20828u, 0x08A211B0u, 0x08A2084Cu);
+        return ClassRecord_enlist(game, &g_stream_player_class_record, text_08CAA7B8, 0x20u, 0x08A20828u, 0x08A211B0u, 0x08A2084Cu);
     }
     return 0xFFFFu;
 }
@@ -311,7 +311,7 @@ GT_FUNCTION(0x08A214DCu, mSoundEffect_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A21500u, mSoundEffect_forget_class, Word, (Game &game)) {
     g_m_sound_effect_class = 0u;
-    return ((data_08CFE4A0) & 0xFFFF0000u);
+    return ((data_sound_effect_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A21594u, func_08A21594, Void, (Game &)) {
@@ -345,7 +345,7 @@ GT_FUNCTION(0x08A21634u, mSoundEffect_enlist_class, Word, (Game &game, u32 phase
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF648C, text_08CAA8BC, 0x20u, 0x08A214DCu, 0x08A21C3Cu, 0x08A21500u);
+        return ClassRecord_enlist(game, &g_sound_effect_class_record, text_08CAA8BC, 0x20u, 0x08A214DCu, 0x08A21C3Cu, 0x08A21500u);
     }
     return 0xFFFFu;
 }
@@ -481,7 +481,7 @@ GT_FUNCTION(0x08A21E3Cu, mSoundContext_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A21E60u, mSoundContext_forget_class, Word, (Game &game)) {
     g_m_sound_context_class = 0u;
-    return ((data_08CFE4BC) & 0xFFFF0000u);
+    return ((data_sound_context_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A21E6Cu, mSoundContext_construct, Void, (Game &game, Ptr<mSoundContext> self)) {
@@ -761,7 +761,7 @@ GT_FUNCTION(0x08A23984u, mEngineSound_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A239A8u, mEngineSound_forget_class, Word, (Game &game)) {
     g_m_engine_sound_class = 0u;
-    return ((data_08CFE4E8) & 0xFFFF0000u);
+    return ((data_engine_sound_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A239B4u, func_08A239B4, Float, (Game &game, Ptr<Object_08A239B4> self)) {
@@ -774,7 +774,7 @@ GT_FUNCTION(0x08A239C0u, mEngineSound_enlist_class, Word, (Game &game, u32 phase
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF64D4, text_08CAAC94, 0x1Cu, 0x08A23984u, 0x08A242ECu, 0x08A239A8u);
+        return ClassRecord_enlist(game, &g_engine_sound_class_record, text_08CAAC94, 0x1Cu, 0x08A23984u, 0x08A242ECu, 0x08A239A8u);
     }
     return 0xFFFFu;
 }

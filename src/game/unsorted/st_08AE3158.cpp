@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AE3158u, allocate_linked_voice_node, Word, (Game &game, Ptr<Obje
         link_before_616(game, free_list, node);
         return 0u;
     }
-    const float total = mode == 0u ? g_08CB6120 : 500000.0f;
+    const float total = mode == 0u ? g_voice_node_total : 500000.0f;
     const float scale = total / static_cast<float>(signed_of(count));
     const u32 slot = acquire_free_slot(game, mode, owner->owner);
     if (signed_of(slot) < 0) {
@@ -134,10 +134,10 @@ GT_FUNCTION(0x08AE3158u, allocate_linked_voice_node, Word, (Game &game, Ptr<Obje
     const Ptr<Object_08AE3158_result> first = owner_list->previous;
     node->next = owner_list;
     first->next = node;
-    const u32 flags = owner->flags;
+    const u32 flags = owner->fC;
     const Ptr<Object_08AE3158_result> next = node->next;
     node->previous = first;
-    owner->flags = flags | 2u;
+    owner->fC = flags | 2u;
     next->previous = node;
     return node;
 }
@@ -292,7 +292,7 @@ GT_FUNCTION(0x08AE6BCCu, start_parameter_fade, Void, (Game &game, Ptr<Object_08A
         set_table_value(game, pointer_cast<s16>(object), kind, limit);
         return;
     }
-    const Ptr<Object_08AE6BCC_head> head = g_08D409C0;
+    const Ptr<Object_08AE6BCC_head> head = g_parameter_fade_list_head;
     const Ptr<Object_08AE6BCC_head> node = head->f8 < 0 ? nullptr : head;
     if (node == 0u) {
         if ((g_log_flags->f0 & 2u) != 0u) {
@@ -300,9 +300,9 @@ GT_FUNCTION(0x08AE6BCCu, start_parameter_fade, Void, (Game &game, Ptr<Object_08A
         }
         return;
     }
-    const float duration = static_cast<float>(signed_of(frames)) * g_08CB6138;
+    const float duration = static_cast<float>(signed_of(frames)) * g_fade_frame_duration;
     node->f10 = object;
-    const float rate = g_08CB613C / duration;
+    const float rate = g_fade_total_amount / duration;
     node->f14 = kind;
     node->f16 = limit;
     node->f18 = current;

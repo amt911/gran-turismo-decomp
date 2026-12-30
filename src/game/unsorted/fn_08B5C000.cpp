@@ -158,7 +158,7 @@ GT_FUNCTION(0x08B5C2B0u, LocaleId_index_of, Word, (Game &game, Ptr<Object_08B5C2
     u32 id = p->f0;
     if (id == 0u) {
         GT_FRAME(0x10u);
-        id = exchange_and_add(game, &g_08D6E110, 1u) + 1u;
+        id = exchange_and_add(game, &g_locale_id_counter, 1u) + 1u;
         p->f0 = id;
     }
     return id - 1u;
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<
     const Ptr<Object_08B5D788_defaults> defaults = func_08B5C274(game);
     g_table_object = &g_table_text;
     g_table_text->f0 = defaults->f0;
-    g_08D726B5 = defaults->f1;
+    g_locale_default_f1 = defaults->f1;
     for (u32 offset = 4u; offset != 0x18u; offset += 4u) put(game, self->f10 + offset, 0u);
 
     Ctype_construct(game, &g_stream_ctype_facet, 0u, 0u, 1u);

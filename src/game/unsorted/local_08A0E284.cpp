@@ -92,7 +92,7 @@ GT_FUNCTION(0x08B9E208u, func_08B9E208, DoubleWord, (Game &game)) {
 
 // Initialises the static object record guarded at 0x08D761C0 and returns it.
 GT_FUNCTION(0x08BBD034u, init_static_object_record, DoubleWord, (Game &game)) {
-    return static_object_record(game, data_08D761C0, data_08D7644C, data_static_type_descriptor, methods_08CC43B8);
+    return static_object_record(game, data_static_object_record_is_ready, data_static_object_record_storage, data_static_type_descriptor, methods_08CC43B8);
 }
 
 } // namespace gt::game

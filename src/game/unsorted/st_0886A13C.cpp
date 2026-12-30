@@ -176,10 +176,10 @@ GT_FUNCTION(0x0886B7E8u, create_children_on_demand, Void, (Game &game, Ptr<Objec
         if (found != 0u) {
             const Ptr<Object_08872548_1> target = address_of(found->fC);
             for (u32 i = 0u; i < 3u; ++i) {
-                put(game, frame.at(i * 4u), table_08C89130[i]);
-                put(game, frame.at(0xCu + i * 4u), table_08C89124[i]);
+                put(game, frame.at(i * 4u), table_child_frame_values_2[i]);
+                put(game, frame.at(0xCu + i * 4u), table_child_frame_values[i]);
             }
-            set_look_at_vectors(game, target, data_08C89118, frame.at(0u), frame.at(0xCu));
+            set_look_at_vectors(game, target, data_look_at_vectors, frame.at(0u), frame.at(0xCu));
             func_08AF4458(game, pointer_cast<Object_08AF4458>(target), 60.0f);
         }
         const Ptr<Object_0886AF24_inner> current = self->inner;

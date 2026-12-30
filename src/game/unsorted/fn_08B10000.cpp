@@ -333,7 +333,7 @@ GT_FUNCTION(0x08B10BB4u, enqueue_request, Void, (Game &game, Ptr<Object_08B0CE24
 
 // 0x08B10C24 (a0 = object, a1): 0x08B34888(object + 0x14); 0x08B10A7C(object, a1); tail call 0x08B34B24(object + 0x14).
 GT_FUNCTION(0x08B10C24u, insert_by_key_locked, Word, (Game &game, Ptr<Object_08B10A7C> self, Ptr<Object_08AC0248_1> value)) {
-    const Ptr<Object_08ACD404_1> member = address_of(self->lock);
+    const Ptr<Object_08ACD404_1> member = address_of(self->f14);
     {
         GT_FRAME(0x10u);
         RecursiveLock_acquire(game, member);
@@ -742,7 +742,7 @@ GT_FUNCTION(0x08B121BCu, Class_08CD7D60_send_kind_nine_message, Word, (Game &gam
 GT_FUNCTION(0x08B122C4u, get_directory_size, DoubleWord, (Game &game, Ptr<u8> path)) {
     constexpr u32 kModeMask = 0xF000u;
     constexpr u32 kModeDirectory = 0x1000u;
-    constexpr u32 kDot = table_08CB4B58;
+    constexpr u32 kDot = table_dot_name;
     constexpr u32 kDotDot = text_08CB4B5C;
     constexpr u32 kModeFile = 0x2000u;
     GT_FRAME(0x1B0u);

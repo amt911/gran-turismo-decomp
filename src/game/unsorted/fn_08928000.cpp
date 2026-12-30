@@ -860,9 +860,9 @@ GT_FUNCTION(0x08929ADCu, init_or_release_shared_objects, Void, (Game &game, u32 
         Class_08CC62D0_construct_2(game, table_08CF28D8);
         func_08929EF8(game, &g_08CF28D0, text_08CA1AAC, table_08CF28D8);
         const u32 previous = g_shared_object_list;
-        g_shared_object_list = &g_08CF28C8;
-        g_08CF28C8 = previous;
-        g_08CF28CC = &g_08CF28D0;
+        g_shared_object_list = &g_shared_object_list_previous;
+        g_shared_object_list_previous = previous;
+        g_shared_object_link = &g_08CF28D0;
           // the `lui v0, 1` the asm leaves v0 with on this exit
         return;
     }
@@ -877,7 +877,7 @@ GT_FUNCTION(0x08929ADCu, init_or_release_shared_objects, Void, (Game &game, u32 
     call_pointer(game, word(game, g_08CF28DC), {&g_08CF28DC});
     destroy_vector_range(game, g_08CF28E4, word(game, &g_shared_vector_object - 8u));
     if (g_08CF28E4 != 0u) gt_libc_free(game, g_08CF28E4);
-    destroy_vector_range(game, g_shared_vector_object, g_08CF28F4);
+    destroy_vector_range(game, g_shared_vector_object, g_shared_vector_end);
     const u32 block = g_shared_vector_object;
     if (block != 0u) gt_libc_free(game, block);
 }
@@ -1505,11 +1505,11 @@ GT_FUNCTION(0x0892B268u, apply_table_parameter_commands, Void, (Game &game, Ptr<
         u32 amount = 0u;
         bool run = true;
         if (type != 1u) {
-            amount = table_08CC6538[index];
+            amount = table_parameter_command_amounts[index];
         } else if (s16(parameters->handle) != 0) {
             run = false;
         } else {
-            amount = 0u - static_cast<u32>(table_08CC6338[index]);
+            amount = 0u - static_cast<u32>(table_parameter_command_negated_amounts[index]);
         }
         if (run) apply_parameter_command(game, 0u, frame.at(0u), parameters, type, amount, 0u);
         ++cursor;

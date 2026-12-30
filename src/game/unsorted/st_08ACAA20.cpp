@@ -57,7 +57,7 @@ GT_FUNCTION(0x08ACAA20u, list_matching_files, Word, (Game &game, Ptr<Object_08AC
             count_out->f0 = stored;
             break;
         }
-        if (gt_libc_strcmp(game, name, table_08CB49C0) == 0u) continue;
+        if (gt_libc_strcmp(game, name, table_skipped_filename) == 0u) continue;
         if (gt_libc_strcmp(game, name, text_08CB49C4) == 0u) continue;
         if ((word(game, entry) & 0xF000u) != 0x2000u) continue;
         const u32 length = gt_libc_strlen(game, name);

@@ -32,8 +32,8 @@ float psp_sub(float a, float b) {
 
 // a0 = object, a1 = index. Returns a value in f0, limited to the range [global 0x08CE30AC, data + 0x1360].
 GT_FUNCTION(0x088BDEE0u, compute_target_speed_at_index, Float, (Game &game, Ptr<Object_088BBA00_1> self, u32 index)) {
-    constexpr u32 kLimitState = &g_08CE3090;
-    constexpr u32 kLowerLimit = &g_08CE30AC;
+    constexpr u32 kLimitState = &g_target_speed_limit_state;
+    constexpr u32 kLowerLimit = &g_target_speed_lower_limit;
     GT_FRAME(0x50u);
     GT_LOCAL(Object_088C50B8, holder, 0u);
     const Ptr<Object_088BC9A8> link = address_of(self->f4);

@@ -69,7 +69,7 @@ GT_FUNCTION(0x088F9B68u, construct_owner_record, Word, (Game &game, Ptr<Object_0
     record->method_table_2 = methods_08CC3FA0;
     record->method_table_3 = methods_08CC3FBC;
     record->f8 = 0u;
-    record->node = 0u;
+    record->fC = 0u;
     record->helper = 0u;
     record->f14 = 0u;
     for (Ptr<Object_08BBA6AC> at = address_of(record->entries[0u]); at != record + 0x40u; ++at) {

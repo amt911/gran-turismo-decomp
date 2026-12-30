@@ -83,11 +83,11 @@ GT_FUNCTION(0x0881A7ACu, initialize_entry_table, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         object->id_high = 0xFFFFFFFFu;
-        object->entry_header[0u].f0 = count;
+        object->f0[0u].f0 = count;
         object->id_low = 0xFFFFFFFFu;
-        object->entry_header[0u].f4 = 0u;
-        object->entry_header[0u].f8 = 0u;
-        object->entry_header[0u].fC = 0u;
+        object->f0[0u].f4 = 0u;
+        object->f0[0u].f8 = 0u;
+        object->f0[0u].fC = 0u;
         gt_libc_memset(game, object + 0x34u, 0u, 0x190u);
         gt_libc_memset(game, address_of(object->f1C4), 0u, 0x190u);
         entries = allocate_aligned_with_retry(game, 0x10u, bytes);

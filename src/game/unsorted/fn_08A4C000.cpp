@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A4C800u, pdistd_GetHeapAllocateMax, Word, (Game &game, u32 self)
 
 // get_table_entry_or_default(-, i) -> table[i] for i 0..8, table[4] otherwise.
 GT_FUNCTION(0x08A4CCE8u, get_table_entry_or_default, Word, (Game &game, u32, u32 index)) {
-    constexpr u32 kSmallTable = table_08C8E8A4;
+    constexpr u32 kSmallTable = table_small_table;
     const u32 i = index < 9u ? index : 4u;
     return word(game, kSmallTable + (i << 2));
 }
@@ -526,8 +526,8 @@ GT_FUNCTION(0x08A4F4A8u, compare_halfword_ranges, Word, (Game &game, Ptr<Object_
 // 0x08B77C14(sp, 0x08CDF570, word(0x08CDF56C), 6, 0x08A4F4A8). v0 = 1 when that answered non-zero, else 0.
 GT_FUNCTION(0x08A4F51Cu, is_in_range_table, Word, (Game &game, u32 id)) {
     GT_FRAME(0x20u);
-    const u32 table = g_08CDF63C;
-    const u32 extra = g_08CDF640;
+    const u32 table = g_range_table;
+    const u32 extra = g_range_table_extra;
     const u32 other = g_character_range_count;
     put(game, frame.at(0u), table);
     put16(game, frame.at(4u), extra);
@@ -542,7 +542,7 @@ GT_FUNCTION(0x08A4F580u, sum_range_lengths, Word, (Game &game)) {
     const s32 count = static_cast<s32>(g_character_range_count);
     u32 sum = 0u;
     for (s32 i = 0; i < count; ++i) {
-        const Ptr<u16> entry = data_08CDF572 + static_cast<u32>(i) * 6u;
+        const Ptr<u16> entry = data_range_length_table + static_cast<u32>(i) * 6u;
         const u32 current = *entry;
         const u32 previous = u16_at(game, entry - 2u);
         sum += current - previous;
@@ -562,7 +562,7 @@ GT_FUNCTION(0x08A4F6ECu, free_owned_arrays, Void, (Game &game, Ptr<Object_08A4F6
 }
 
 GT_FUNCTION(0x08A4F73Cu, func_08A4F73C, Word, (Game &game, Ptr<Object_08A4F73C> self, Ptr<Object_08A4EE1C_1> object)) {
-    const u32 answer = object->answer;
+    const u32 answer = object->f2;
     const u32 value = self->fC;
     return value + (answer << 3);
 }

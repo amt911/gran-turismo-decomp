@@ -679,7 +679,7 @@ GT_FUNCTION(0x08C2E724u, insert_holder_backward, Void, (Game &game, Ptr<u32> fir
         hole = slot;
         slot -= 4u;
     }
-    if (hole != end) { frame.close(); gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole), end->holder); }
+    if (hole != end) { frame.close(); gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole), end->f0); }
 }
 
 // 0x08C2E994 (a0 = first, a1 = last, a2 = the second predicate argument, a3 = the predicate object): step first forward

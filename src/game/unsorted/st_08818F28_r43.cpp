@@ -98,7 +98,7 @@ GT_FUNCTION(0x0881B660u, deserialize_for_transfer, Void, (Game &game, Ptr<Object
             to += 0x10u;
         } while (from != source_end);
     }
-    const u32 count = destination->entry_header[0u].f0;
+    const u32 count = destination->f0[0u].f0;
     gt_libc_memcpy(game, destination->entries, source_end, count * 0x22u);
 }
 

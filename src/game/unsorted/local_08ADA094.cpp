@@ -66,7 +66,7 @@ GT_FUNCTION(0x08ADA094u, create_block_entry, Word, (Game &game, u32 handle_arg, 
         return unwind();
     }
     call_enter_hook(game);
-    const Ptr<Object_08ADA094_candidate> candidate = g_08D40614;
+    const Ptr<Object_08ADA094_candidate> candidate = g_block_entry_candidate;
     if (signed_of(candidate->f8) >= 0) found = candidate;
     if (found != 0u) unlink_node_r25(game, found);
     call_leave_hook(game);

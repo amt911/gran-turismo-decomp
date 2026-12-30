@@ -32,7 +32,7 @@ GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> 
     for (u32 i = 0u; i < 48u; ++i, entry += 0xCu) func_08AC26A4(game, address_of(Ptr<Object_0887C6AC_slot_v2>(entry)->f8), 0u);
     block->value_count = 0u;
     block->object_count = 0u;
-    self->holder = block;
+    self->f4 = block;
 
     const Ptr<s8> guard = table_08D753F8;
     const Ptr<u32> instance = &g_static_instance_methods;

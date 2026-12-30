@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A2A11Cu, mGameObjectManager_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A2A140u, mGameObjectManager_forget_class, Word, (Game &game)) {
     g_m_game_object_manager_class = 0u;
-    return ((data_08CFE580) & 0xFFFF0000u);
+    return ((data_gameobject_manager_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A2A14Cu, mGameObjectManager_holder_class, Word, (Game &game)) {
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A2A1BCu, mGameObjectManager_enlist_class, Word, (Game &game, u32
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF656C, text_08CABBBC, 0x18u, 0x08A2A11Cu, 0x08A2A5ECu, 0x08A2A140u);
+        return ClassRecord_enlist(game, &g_game_object_manager_class_record, text_08CABBBC, 0x18u, 0x08A2A11Cu, 0x08A2A5ECu, 0x08A2A140u);
     }
     return 0xFFFFu;
 }

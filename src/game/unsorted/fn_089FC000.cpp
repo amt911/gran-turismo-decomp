@@ -47,7 +47,7 @@ GT_FUNCTION(0x089FC45Cu, mFBox_enlist_class, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF5B48, text_08CA86B4, 0x120u, 0x089FB8E8u, 0x089FC8B0u, 0x089FB90Cu);
+        return ClassRecord_enlist(game, &g_f_box_class_record, text_08CA86B4, 0x120u, 0x089FB8E8u, 0x089FC8B0u, 0x089FB90Cu);
     }
     return 0xFFFFu;
 }
@@ -149,7 +149,7 @@ GT_FUNCTION(0x089FC8D0u, mExternalNode_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089FC8F4u, mExternalNode_forget_class, Word, (Game &game)) {
     g_m_external_node_class = 0u;
-    return ((data_08CFDB88) & 0xFFFF0000u);
+    return ((data_external_node_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089FC900u, func_089FC900, Word, (Game &, u32 self)) {
@@ -300,7 +300,7 @@ GT_FUNCTION(0x089FCE28u, mExternalNode_new_object_for, Void, (Game &game, u32 se
 }
 
 GT_FUNCTION(0x089FCE88u, create_external_node, Void, (Game &game, u32 self)) {
-    std::initializer_list<u32> arguments = {data_08C8DAF8};
+    std::initializer_list<u32> arguments = {data_external_node_argument};
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     u32 list[8] = {address_of(local_0)};
@@ -457,7 +457,7 @@ GT_FUNCTION(0x089FD940u, mEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089FD964u, mEvent_forget_class, Word, (Game &game)) {
     g_m_event_class = 0u;
-    return ((data_08CFDBBC) & 0xFFFF0000u);
+    return ((data_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089FD970u, mEvent_holder_class, Word, (Game &game)) {
@@ -483,7 +483,7 @@ GT_FUNCTION(0x089FD9E8u, mEvent_enlist_class, Word, (Game &game, u32 phase, u32 
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF5BA8, text_08CA87C0, 0x1Cu, 0x089FD940u, 0x089FDF74u, 0x089FD964u);
+        return ClassRecord_enlist(game, &g_event_class_record, text_08CA87C0, 0x1Cu, 0x089FD940u, 0x089FDF74u, 0x089FD964u);
     }
     return 0xFFFFu;
 }
@@ -587,7 +587,7 @@ GT_FUNCTION(0x089FDF8Cu, mEnterEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089FDFB0u, mEnterEvent_forget_class, Word, (Game &game)) {
     g_m_enter_event_class = 0u;
-    return ((data_08CFDBD8) & 0xFFFF0000u);
+    return ((data_enter_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089FDFBCu, mEnterEvent_holder_class, Word, (Game &game)) {
@@ -610,7 +610,7 @@ GT_FUNCTION(0x089FDFF0u, mEnterEvent_enlist_class, Word, (Game &game, u32 phase,
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF5BC4, text_08CA8850, 0x24u, 0x089FDF8Cu, 0x089FE114u, 0x089FDFB0u);
+        return ClassRecord_enlist(game, &g_enter_event_class_record, text_08CA8850, 0x24u, 0x089FDF8Cu, 0x089FE114u, 0x089FDFB0u);
     }
     return 0xFFFFu;
 }
@@ -731,7 +731,7 @@ GT_FUNCTION(0x089FE428u, mDBox_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089FE44Cu, mDBox_forget_class, Word, (Game &game)) {
     g_m_d_box_class = 0u;
-    return ((data_08CFDC08) & 0xFFFF0000u);
+    return ((data_dbox_class_id) & 0xFFFF0000u);
 }
 
 // mDBox_construct(this, x): base mBox_construct_2(this, x), vtables at +0x0 / +0x38, func_08A17B10(this + 0x120, x).
@@ -908,7 +908,7 @@ GT_FUNCTION(0x089FEE08u, mCrossingEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089FEE2Cu, mCrossingEvent_forget_class, Word, (Game &game)) {
     g_m_crossing_event_class = 0u;
-    return ((data_08CFDC44) & 0xFFFF0000u);
+    return ((data_crossing_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089FEE38u, mCrossingEvent_holder_class, Word, (Game &game)) {
@@ -921,7 +921,7 @@ GT_FUNCTION(0x089FEE40u, mCrossingEvent_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF5C30, text_08CA893C, 0x24u, 0x089FEE08u, 0x089FEF64u, 0x089FEE2Cu);
+        return ClassRecord_enlist(game, &g_crossing_event_class_record, text_08CA893C, 0x24u, 0x089FEE08u, 0x089FEF64u, 0x089FEE2Cu);
     }
     return 0xFFFFu;
 }
@@ -988,7 +988,7 @@ GT_FUNCTION(0x089FF13Cu, mCompositeActor_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089FF160u, mCompositeActor_forget_class, Word, (Game &game)) {
     g_m_composite_actor_class = 0u;
-    return ((data_08CFDC70) & 0xFFFF0000u);
+    return ((data_composite_actor_class_id) & 0xFFFF0000u);
 }
 
 // mCompositeActor_construct(this): base mActor_construct, vtables at +0x0 / +0x38, Class_08CCEF10_construct_2(this + 0x78, this),
@@ -998,7 +998,7 @@ GT_FUNCTION(0x089FF16Cu, mCompositeActor_construct, Void, (Game &game, Ptr<mComp
         GT_FRAME(0x10u);
         (void)mActor_construct(game, pointer_cast<mActor>(self));
         self->method_table = methods_of_mCompositeActor;
-        self->secondary_method_table = methods_08CC7588;
+        self->f38 = methods_08CC7588;
         (void)Class_08CCEF10_construct_2(game, address_of(self->child_list), pointer_cast<Object_08808D54>(self));
     }
     self->loop_count = 1u;
@@ -1190,7 +1190,7 @@ GT_FUNCTION(0x089FFC9Cu, mParallelActor_new_into_2, Word, (Game &game, u32 out))
 // mActor_destroy_2(this).
 GT_FUNCTION(0x089FFD5Cu, mCompositeActor_destroy_2, Word, (Game &game, Ptr<mCompositeActor> self)) {
     self->method_table = methods_of_mCompositeActor;
-    self->secondary_method_table = methods_08CC7588;
+    self->f38 = methods_08CC7588;
     {
         GT_FRAME(0x10u);
         Class_08CCEF10_destroy(game, address_of(self->child_list));
@@ -1202,7 +1202,7 @@ GT_FUNCTION(0x089FFDE4u, mCompositeActor_destroy_and_free, Void, (Game &game, Pt
     {
         GT_FRAME(0x10u);
         self->method_table = methods_of_mCompositeActor;
-        self->secondary_method_table = methods_08CC7588;
+        self->f38 = methods_08CC7588;
         Class_08CCEF10_destroy(game, address_of(self->child_list));
         mActor_destroy_2(game, pointer_cast<mActor>(self));
     }

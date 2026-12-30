@@ -63,4 +63,5 @@ The 477 functions with `u32 self`: the parameter gets the type, and `word(game, 
 
 DeepSeek V4.1 Flash (CoralBricks) names the fields of a struct from all the functions that use them, with their names; Claude reads a sample. Under 95 % on 300 it is not merged. What has no clue keeps `f14`.
 - [x] Only structs that three functions or more use: 6,039 fields.
-- [x] The globals, the same way: 1,492 names (`tools/global_names.py`).
+- [x] The globals, the same way: 3,411 names (`tools/global_names.py`).
+- [x] The second pass over all the fields ended: 97.5 % of 5,370. 55 names that it did not choose are out again.

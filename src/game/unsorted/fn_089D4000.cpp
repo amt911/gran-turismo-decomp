@@ -49,7 +49,7 @@ GT_FUNCTION(0x089D4CACu, mLeaveEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089D4CD0u, mLeaveEvent_forget_class, Word, (Game &game)) {
     g_m_leave_event_class = 0u;
-    return ((data_08CFD170) & 0xFFFF0000u);
+    return ((data_leave_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089D4CDCu, mLeaveEvent_holder_class, Word, (Game &game)) {
@@ -73,7 +73,7 @@ GT_FUNCTION(0x089D4D10u, mLeaveEvent_enlist_class, Word, (Game &game, u32 phase,
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF515C, text_08CA6C64, 0x24u, 0x089D4CACu, 0x089D4E34u, 0x089D4CD0u);
+        return ClassRecord_enlist(game, &g_leave_event_class_record, text_08CA6C64, 0x24u, 0x089D4CACu, 0x089D4E34u, 0x089D4CD0u);
     }
     return 0xFFFFu;
 }
@@ -132,7 +132,7 @@ GT_FUNCTION(0x089D5004u, mKeyReleaseEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089D5028u, mKeyReleaseEvent_forget_class, Word, (Game &game)) {
     g_m_key_release_event_class = 0u;
-    return ((data_08CFD18C) & 0xFFFF0000u);
+    return ((data_key_release_event_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089D5034u, mKeyReleaseEvent_holder_class, Word, (Game &game)) {
@@ -145,7 +145,7 @@ GT_FUNCTION(0x089D50BCu, mKeyReleaseEvent_enlist_class, Word, (Game &game, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF5178, text_08CA6CD4, 0x3Cu, 0x089D5004u, 0x089D53B0u, 0x089D5028u);
+        return ClassRecord_enlist(game, &g_key_release_event_class_record, text_08CA6CD4, 0x3Cu, 0x089D5004u, 0x089D53B0u, 0x089D5028u);
     }
     return 0xFFFFu;
 }
@@ -207,7 +207,7 @@ GT_FUNCTION(0x089D5464u, mKeyPressEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089D5488u, mKeyPressEvent_forget_class, Word, (Game &game)) {
     g_m_key_press_event_class = 0u;
-    return ((data_08CFD1A8) & 0xFFFF0000u);
+    return ((data_key_press_event_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089D5494u, mKeyPressEvent_holder_class, Word, (Game &game)) {
@@ -220,7 +220,7 @@ GT_FUNCTION(0x089D551Cu, mKeyPressEvent_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF5194, text_08CA6D50, 0x40u, 0x089D5464u, 0x089D5A84u, 0x089D5488u);
+        return ClassRecord_enlist(game, &g_key_press_event_class_record, text_08CA6D50, 0x40u, 0x089D5464u, 0x089D5A84u, 0x089D5488u);
     }
     return 0xFFFFu;
 }
@@ -345,7 +345,7 @@ GT_FUNCTION(0x089D5B3Cu, mKeyEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089D5B60u, mKeyEvent_forget_class, Word, (Game &game)) {
     g_m_key_event_class = 0u;
-    return ((data_08CFD1C4) & 0xFFFF0000u);
+    return ((data_key_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089D5B6Cu, mKeyEvent_holder_class, Word, (Game &game)) {
@@ -382,7 +382,7 @@ GT_FUNCTION(0x089D5C34u, mKeyEvent_enlist_class, Word, (Game &game, u32 phase, u
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF51B0, text_08CA6DD4, 0x3Cu, 0x089D5B3Cu, 0x089D6608u, 0x089D5B60u);
+        return ClassRecord_enlist(game, &g_key_event_class_record, text_08CA6DD4, 0x3Cu, 0x089D5B3Cu, 0x089D6608u, 0x089D5B60u);
     }
     return 0xFFFFu;
 }

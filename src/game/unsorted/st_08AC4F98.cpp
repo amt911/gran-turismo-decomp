@@ -61,7 +61,7 @@ GT_FUNCTION(0x08AC6E78u, Class_08CD6740_get_stream_status, Void, (Game &game, Pt
     }
     const Ptr<Object_08ACD404_1> lock = stream + 8u;
     RecursiveLock_acquire(game, lock);
-    if (done != 0u) *done = stream->done_flag ^ 1u;
+    if (done != 0u) *done = stream->f569 ^ 1u;
     if (seconds != 0u) *seconds = static_cast<float>(stream->sample_count) / 44100.0f;
     if (extra != 0u) extra->f0 = stream->f5B8;
     frame.close();

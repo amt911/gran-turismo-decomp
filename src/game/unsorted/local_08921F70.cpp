@@ -244,8 +244,8 @@ GT_FUNCTION(0x08957478u, apply_setting_defaults, Void, (Game &game, Ptr<Object_0
     if (~mode == 0u) mode = 0u;
     GT_FRAME(0x20u);
     self->f0 = 2u;
-    if (self->f11C == 0u) self->f11C = g_08CDE69C;
-    if (self->f112 == 0u) self->f112 = g_08CDE69D;
+    if (self->f11C == 0u) self->f11C = g_f11c_default;
+    if (self->f112 == 0u) self->f112 = g_f112_default;
     if (self->f29 == 0u && self->type != 4u) {
         const u32 style = self->layout;
         self->f29 = style == 1u ? 0x1Eu : style == 2u ? 0x32u : 0x64u;
@@ -267,16 +267,16 @@ GT_FUNCTION(0x08957478u, apply_setting_defaults, Void, (Game &game, Ptr<Object_0
         self->f112 = 0u;
         if (mode - 2u < 2u) {
             self->fA8 = 3u;
-            self->axle_suspension_params[0u].fE += g_08CDE710;
-            self->axle_suspension_params[1u].fE += g_08CDE710;
+            self->axle_suspension_params[0u].fE += g_axle_fe_default_increment;
+            self->axle_suspension_params[1u].fE += g_axle_fe_default_increment;
             self->f92 += g_08CF3652;
             self->f93 += g_08CF3652;
-            self->front_height_mm += g_08CDE711;
-            self->rear_height_mm += g_08CDE711;
+            self->front_height_mm += g_ride_height_default_increment;
+            self->rear_height_mm += g_ride_height_default_increment;
             self->f94 += g_08CF3651;
             self->f95 += g_08CF3651;
-            self->axle_suspension_params[0u].f10 = g_08CDE70F;
-            self->axle_suspension_params[1u].f10 = g_08CDE70E;
+            self->axle_suspension_params[0u].f10 = g_axle_0_f10_default;
+            self->axle_suspension_params[1u].f10 = g_axle_1_f10_default;
         }
     }
     if (static_cast<u32>(static_cast<s32>(static_cast<s16>(self->x_position))) == 0u) {
@@ -289,8 +289,8 @@ GT_FUNCTION(0x08957478u, apply_setting_defaults, Void, (Game &game, Ptr<Object_0
     }
     const u32 head_word = g_08C8B494;
     const u32 head_half = g_08C8B498;
-    const u32 tail_half = g_08C8B490;
-    const u32 tail_word = g_08C8B48C;
+    const u32 tail_half = g_setting_defaults_tail_half;
+    const u32 tail_word = g_setting_defaults_tail_word;
     const u32 second = frame.at(6u);
     own_put_unaligned(game, second, tail_word);
     put(game, frame.at(0u), head_word);
@@ -346,8 +346,8 @@ GT_FUNCTION(0x08957478u, apply_setting_defaults, Void, (Game &game, Ptr<Object_0
         if (block->fC == 0u) {
             block->fC = 6u;
             for (u32 offset = 0u; offset < 6u; ++offset) {
-                block->f50[offset] = table_08CDE1AC[offset];
-                block->f56[offset] = table_08CDE1A4[offset];
+                block->f50[offset] = table_setting_defaults_f50[offset];
+                block->f56[offset] = table_setting_defaults_f56[offset];
             }
         }
         for (u32 offset = 0u; offset < 0x20u; ++offset) {
@@ -472,7 +472,7 @@ GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Ob
         bytes = (size << 1) < size ? 0xFFFFFFFCu : (size << 1) << 2;
     }
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard))) == 0u) {
-        if (static_cast<u32>(cxa_guard_acquire(game, g_08CB605C)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, g_pool_vector_is_ready)) != 0u) {
             state->f18 = 0x1001u;
             state->name = pointer_cast<Object_08BB1544_name>(&g_pool_list_sentinel);
             state->f10 = 0u;
@@ -483,7 +483,7 @@ GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Ob
             state->f20 = 0u;
             state->f24 = 0u;
             state->begin = 0u;
-            cxa_guard_release(game, g_08CB605C);
+            cxa_guard_release(game, g_pool_vector_is_ready);
             libc_atexit(game, 0x088B8234u);
         }
     }

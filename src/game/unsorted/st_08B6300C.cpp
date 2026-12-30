@@ -34,7 +34,7 @@ GT_FUNCTION(0x08B639D8u, can_catch_thrown_object, Word, (Game &game, u32 self, u
 // One-time initialisation guarded by the byte at 0x08D721C4 (+1 counts the threads that entered): the first one runs 0x08B641D0, the others
 // wait for the flag. Then tail-calls platform::lock_mutex(handle at 0x08D721B8, 1, 0). No arguments.
 GT_FUNCTION(0x08B64260u, lock_guard_mutex, Word, (Game &game)) {
-    constexpr Ptr<Object_08B64260_flag> flag = &g_08D721C4;
+    constexpr Ptr<Object_08B64260_flag> flag = &g_mutex_lock_flag;
     {
         GT_FRAME(0x10u);
         if (flag->f0 == 0) {
@@ -90,8 +90,8 @@ GT_FUNCTION(0x08B666E8u, compute_arcsine_checked_2, DoubleWord, (Game &game, u32
     const s32 mode = s32_at(game, &g_math_mode);
     if (mode != -1 && is_double_nan(game, first, second) == 0u) {
         const u64 next = func_08B6E268(game, first, second);
-        const u32 limit_low = g_08CB65D8;
-        const u32 limit_high = g_08CB65DC;
+        const u32 limit_low = g_arcsine_limit_low;
+        const u32 limit_high = g_arcsine_limit_high;
         const u32 compared = compare_doubles(game, static_cast<u32>(next), static_cast<u32>(next >> 32), limit_low, limit_high);
         if (signed_of(compared) > 0) {
             local_0 = 1u;

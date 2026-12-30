@@ -31,7 +31,7 @@ void write_record_state(Game &game, u32 self) {
     const u32 flags = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x16u))))) & 0xFFFFu;
     const bool colored = (flags & 0x14u) != 0u;
     if (colored) {
-        const u32 color = word(game, (flags & 0x10u) != 0u ? (&g_08CE0DCC).address : (&g_mesh_ambient_low_color).address);
+        const u32 color = word(game, (flags & 0x10u) != 0u ? (&g_mesh_ambient).address : (&g_mesh_ambient_low_color).address);
         emit_color_words(color, color >> 24);
     }
     if (static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x16u)))))) >= 0) {
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B52DDCu, PspLists_set_mesh_ambient, Word, (Game &game, float red
     u32 answer = 0u;
     GT_FRAME(0x10u);
     answer = pack_colour_from_floats(game, red, green, blue, alpha); result = answer;
-    g_08CE0DCC = answer;
+    g_mesh_ambient = answer;
     return result;
 }
 
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B52DDCu, PspLists_set_mesh_ambient, Word, (Game &game, float red
 GT_FUNCTION(0x08B52E00u, PspLists_set_mesh_ambient_low, Void, (Game &game, float red, float green, float blue, float alpha)) {
     float alpha_scale = 0.0f;
     GT_FRAME(0x10u);
-    alpha_scale = g_08CB6184;
+    alpha_scale = g_mesh_ambient_low_alpha_scale;
     const float scaled_alpha = hot::psp_mul(alpha, alpha_scale);
     const u32 result = pack_colour_from_floats(game, red, green, blue, scaled_alpha);
     g_mesh_ambient_low_color = result;
@@ -132,19 +132,19 @@ GT_FUNCTION(0x08B52E00u, PspLists_set_mesh_ambient_low, Void, (Game &game, float
 GT_FUNCTION(0x08B52E2Cu, get_color_components, Void, (Game &game, Ptr<float> first, Ptr<float> second, Ptr<float> third, Ptr<float> fourth)) {
     if (first != 0u) {
         const u32 byte = g_mesh_ambient_low_color & 0xFFu;
-        *first = static_cast<float>(byte) / g_08CB6188;
+        *first = static_cast<float>(byte) / g_color_component_divisor;
     }
     if (second != 0u) {
         const u32 byte = (g_mesh_ambient_low_color >> 8) & 0xFFu;
-        *second = static_cast<float>(byte) / g_08CB6188;
+        *second = static_cast<float>(byte) / g_color_component_divisor;
     }
     if (third != 0u) {
-        const u32 byte = g_08CE0DCA & 0xFFu;
-        *third = static_cast<float>(byte) / g_08CB6188;
+        const u32 byte = g_color_components & 0xFFu;
+        *third = static_cast<float>(byte) / g_color_component_divisor;
     }
     if (fourth != 0u) {
-        const u32 byte = g_08CE0DCB & 0xFFu;
-        *fourth = static_cast<float>(byte) / g_08CB6188;
+        const u32 byte = g_color_component_byte & 0xFFu;
+        *fourth = static_cast<float>(byte) / g_color_component_divisor;
     }
 }
 
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08B52E2Cu, get_color_components, Void, (Game &game, Ptr<float> fir
 // shifted into the bits 16-23; other opcodes are left alone. v0 is the last word computed (stored, or for opcodes the pass ignores the 0xB1 candidate).
 GT_FUNCTION(0x08B52F58u, relocate_command_addresses, Void, (Game &game, Ptr<Object_08B52F58> object, u32 delta)) {
     Frame frame(game, 0x20u);
-    for (u32 i = 0; i < 8u; ++i) put(game, frame.at(4u * i), word(game, data_08C955E4 + 4u * i));
+    for (u32 i = 0; i < 8u; ++i) put(game, frame.at(4u * i), word(game, data_command_addresses + 4u * i));
     const Ptr<u32> stream = object->f10 + delta;
     const u32 first_opcode = *stream >> 24;
     u32 accumulator = 0u;
@@ -401,10 +401,10 @@ GT_FUNCTION(0x08B53838u, func_08B53838, Word, (Game &game)) {
 
 // PspLists_set_morph(x): records x at 0x08D695C4 and appends 0x2C000000 | bits(K - x) >> 8 and 0x2D000000 | bits(x) >> 8, K the float at 0x08CB618C.
 GT_FUNCTION(0x08B53844u, PspLists_set_morph, Void, (Game &game, float amount)) {
-    const float complement = g_08CB618C - amount;
+    const float complement = g_morph_total_amount - amount;
     const u32 second = render::command(Command::Morph0, complement);
     const u32 first = render::command(Command::Morph1, amount);
-    g_08D695C4 = amount;
+    g_morph_amount = amount;
     render::write(second, first);
 }
 

@@ -71,13 +71,13 @@ GT_FUNCTION(0x08C0025Cu, Class_08CCF080_destroy, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08C00754u, get_move_actor_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76D80 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76D80)) != 0u) {
+        if (g_move_actor_property_map_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_move_actor_property_map_is_ready)) != 0u) {
             g_08D76D9C = &g_08D76D90;
             g_08D76DA0 = 0u;
             g_08D76D90 = 0u;
             g_move_actor_map_root = 0u;
             g_08D76D98 = &g_08D76D90;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76D80));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_move_actor_property_map_is_ready));
             (void)libc_atexit(game, 0x089C2C98u);
         }
     }
@@ -237,10 +237,10 @@ GT_FUNCTION(0x08C01C34u, destroy_mmanager_item_subtree, Void, (Game &game, Ptr<O
 
 GT_FUNCTION(0x08C01D9Cu, push_free_node_2, Word, (Game &game, Ptr<Object_08C01D9C> node)) {
     if (node != 0u) {
-        node->fC = g_08D76DB0;
-        g_08D76DB0 = node;
+        node->fC = g_free_node_2_list;
+        g_free_node_2_list = node;
     }
-    return g_08D76DB0;
+    return g_free_node_2_list;
 }
 
 // calls mMBox_call_member on the object that begins 0x38 bytes before `subobject`
@@ -307,13 +307,13 @@ GT_FUNCTION(0x08C01F80u, copy_byte_range_skipping_null_destination, Void, (Game 
 GT_FUNCTION(0x08C021D0u, get_mbox_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76DA8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76DA8)) != 0u) {
+        if (g_mbox_property_map_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_mbox_property_map_is_ready)) != 0u) {
             g_08D76DC4 = &g_08D76DB8;
             g_08D76DC8 = 0u;
             g_08D76DB8 = 0u;
             g_mbox_map_root = 0u;
             g_08D76DC0 = &g_08D76DB8;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76DA8));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_mbox_property_map_is_ready));
             (void)libc_atexit(game, 0x089CB0B0u);
         }
     }
@@ -490,10 +490,10 @@ GT_FUNCTION(0x08C023F8u, mListBox_set_drag_index, Void, (Game &game, Ptr<mListBo
 
 GT_FUNCTION(0x08C02400u, push_free_node_3, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
     if (node != 0u) {
-        node->fC = g_08D76DD8;
-        g_08D76DD8 = node;
+        node->fC = g_free_node_3_list;
+        g_free_node_3_list = node;
     }
-    return g_08D76DD8;
+    return g_free_node_3_list;
 }
 
 // calls mListBox_call_member on the object that begins 0x38 bytes before `subobject`
@@ -748,13 +748,13 @@ GT_FUNCTION(0x08C034DCu, bind_mlistbox_native_method, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08C03524u, get_listbox_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76DD0 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76DD0)) != 0u) {
+        if (g_listbox_property_map_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_listbox_property_map_is_ready)) != 0u) {
             g_08D76DEC = &g_08D76DE0;
             g_08D76DF0 = 0u;
             g_08D76DE0 = 0u;
             g_listbox_map_root = 0u;
             g_08D76DE8 = &g_08D76DE0;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76DD0));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_listbox_property_map_is_ready));
             (void)libc_atexit(game, 0x089D0348u);
         }
     }

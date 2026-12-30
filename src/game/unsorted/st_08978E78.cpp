@@ -214,13 +214,13 @@ GT_FUNCTION(0x0897E594u, mToolTipFace_enlist_class, Word, (Game &game, u32 const
         if (construct == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
             LightMutex_create(game, &g_tooltip_text_mutex);
-            ClassRecord_enlist(game, &g_08CF40D4, text_08CA33B8, 0x240u, 0x0897E298u, 0x0897F128u, 0x0897E2BCu);
-            func_0897D534(game, &g_08CF40C4, text_08CA33B8, 0x0897FCCCu, 0x0897FC88u);
+            ClassRecord_enlist(game, &g_tooltip_face_class_record, text_08CA33B8, 0x240u, 0x0897E298u, 0x0897F128u, 0x0897E2BCu);
+            func_0897D534(game, &g_tooltip_face_registry_entry, text_08CA33B8, 0x0897FCCCu, 0x0897FC88u);
             const u32 pair_high = g_08C8BF1C;
             const u32 pair_low = method_08C8BF18[0u];
             local_0.f0 = pair_low;
             local_0.f4 = pair_high;
-            return initialize_free_list_node(game, &g_08CF40F0, text_08CA33C8, &local_0);
+            return initialize_free_list_node(game, &g_tooltip_face_free_list_node, text_08CA33C8, &local_0);
         }
         if (construct != 0u) {
             return 1u;

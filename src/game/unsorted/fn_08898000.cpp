@@ -909,7 +909,7 @@ GT_FUNCTION(0x0889BAB0u, Class_08CC2378_draw_car_model, Word, (Game &game, Ptr<O
         }
         render::push_matrix(game);
         render::translate(game, 0.0f, float_of(0x3C23D70Au), 0.0f);
-        for (u32 offset = 0u; offset < 0x40u; offset += 4u) put(game, matrix + offset, word(game, data_08CDD0C0 + offset));
+        for (u32 offset = 0u; offset < 0x40u; offset += 4u) put(game, matrix + offset, word(game, data_car_model_matrix + offset));
         const float height = plane.y;
         put_float(game, frame.at(0x10Cu), -plane.w / height);
         put_float(game, frame.at(0xDCu), -plane.x / height);

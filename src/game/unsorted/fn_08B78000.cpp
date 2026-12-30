@@ -289,14 +289,14 @@ GT_FUNCTION(0x08B79074u, write_vectors_to_stream, Word, (Game &game, Ptr<Object_
 // (0x08B35FD8 on a2 with 0x08C96E5C) answers nonzero after the first (0x08B35FD8 on a2 with 0x08CB5E98) did too, which stores
 // nothing and returns 0. Otherwise v0 is 0x08CB5E98.
 GT_FUNCTION(0x08B796E8u, set_name_if_recognized, Word, (Game &game, Ptr<Object_08B796E8> self, u32 a1_value, Ptr<u8> a2_value)) {
-    constexpr u32 kDefault = table_08CB5E98;
+    constexpr u32 kDefault = table_default_name;
     u32 result = kDefault;
     GT_FRAME(0x20u);
     if (a2_value != 0u) {
         const u32 first = gt_libc_strcmp(game, a2_value, kDefault);
         bool store = true;
         if (first != 0u) {
-            const u32 second = gt_libc_strcmp(game, a2_value, table_08C96E5C);
+            const u32 second = gt_libc_strcmp(game, a2_value, table_recognized_name);
             if (second != 0u) {
                 store = false;
                 result = 0u;

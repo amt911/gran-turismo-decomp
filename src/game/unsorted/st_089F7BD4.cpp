@@ -68,7 +68,7 @@ GT_FUNCTION(0x089F7C44u, set_all_end_values_2, Void, (Game &game, Ptr<Object_089
 
 // One-time setup, guarded by the byte at 0x08CF5B18, of the three-word block at 0x08CF5B20; returns that block.
 GT_FUNCTION(0x089F9BFCu, get_static_three_words, Word, (Game &game)) {
-    const Ptr<s8> guard = table_08CF5B18;
+    const Ptr<s8> guard = table_static_three_words_is_ready;
     const Ptr<Object_08C0E874> block = &g_static_three_words_table;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
@@ -116,15 +116,15 @@ GT_FUNCTION(0x089F9D80u, construct_from_single_record, Void, (Game &game, Ptr<Ob
 
 // One-time setup, guarded by the byte at 0x08CF5B10, of the record at 0x08CF5B2C; returns that record.
 GT_FUNCTION(0x089F9E54u, get_static_tree, Word, (Game &game)) {
-    const Ptr<s8> guard = table_08CF5B10;
+    const Ptr<s8> guard = table_static_tree_is_ready;
     const Ptr<Object_0896BF44> record = &g_static_string_tree;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-        record->string_tree.rightmost.f0 = &g_08CF5B30;
+        record->string_tree.rightmost.f0 = &g_string_tree_sentinel;
         record->string_tree.entry.f0 = 0u;
         record->string_tree.node_colour = 0u;
         record->string_tree.parent.root = 0u;
-        record->string_tree.leftmost.f0 = &g_08CF5B30;
+        record->string_tree.leftmost.f0 = &g_string_tree_sentinel;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         libc_atexit(game, 0x089F9E44u);
     }

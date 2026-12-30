@@ -63,7 +63,7 @@ void run_once_guard(Game &game) {
                 }
             }
         }
-        guard_word = g_08D6E124;
+        guard_word = g_global_object_handle;
         tail = guard_word == 0u;
     }
     if (tail) initialize_global_object(game);

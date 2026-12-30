@@ -158,7 +158,7 @@ GT_FUNCTION(0x08BD2DDCu, func_08BD2DDC, Word, (Game &game, Ptr<Object_08909B30_1
 
 // Calls 0x08BD3008 with the word at +4 of a0, a1 unchanged and the halfword at +8 of a0.
 GT_FUNCTION(0x08BD307Cu, func_08BD307C, Void, (Game &game, Ptr<Object_08BD2F04> pair, u32 a1)) {
-    const u32 kind = pair->kind;
+    const u32 kind = pair->f8;
     forward_pair_to_table(game, pair->owner, a1, kind);
 }
 

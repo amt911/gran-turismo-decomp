@@ -179,7 +179,7 @@ GT_FUNCTION(0x08AB4A58u, hNumeric_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08AB4A7Cu, hNumeric_forget_class, Word, (Game &game)) {
     g_numeric_class_handle = 0u;
-    return ((data_08D07928) & 0xFFFF0000u);
+    return ((data_h_numeric_class) & 0xFFFF0000u);
 }
 
 // 0x08AB4A88: base 0x08A76ACC, vtable 0x08CD4948.
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08AB4B78u, hNumeric_enlist_class, Word, (Game &game, u32 phase, u3
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF914, text_08CB3E14, 0x14u, 0x08AB4A58u, 0x08AB4FE0u, 0x08AB4A7Cu);
+        return ClassRecord_enlist(game, &g_class_record_numeric, text_08CB3E14, 0x14u, 0x08AB4A58u, 0x08AB4FE0u, 0x08AB4A7Cu);
     }
     return 0xFFFFu;
 }
@@ -408,7 +408,7 @@ GT_FUNCTION(0x08AB5468u, hBinaryWriter_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08AB548Cu, hBinaryWriter_forget_class, Word, (Game &game)) {
     g_binary_writer_class_handle = 0u;
-    return ((data_08D07948) & 0xFFFF0000u);
+    return ((data_h_binary_writer_class) & 0xFFFF0000u);
 }
 
 // 0x08AB5498: base constructor, vtable 0x08CD5240 at +0, zero at +0x1C; v0 = the vtable.
@@ -475,7 +475,7 @@ GT_FUNCTION(0x08AB5558u, hBinaryWriter_enlist_class, Word, (Game &game, u32 phas
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF934, text_08CB3E90, 0x20u, 0x08AB5468u, 0x08AB5E44u, 0x08AB548Cu);
+        return ClassRecord_enlist(game, &g_class_record_binary_writer, text_08CB3E90, 0x20u, 0x08AB5468u, 0x08AB5E44u, 0x08AB548Cu);
     }
     return 0xFFFFu;
 }
@@ -671,7 +671,7 @@ GT_FUNCTION(0x08AB5E64u, hBinaryReader_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08AB5E88u, hBinaryReader_forget_class, Word, (Game &game)) {
     g_binary_reader_class_handle = 0u;
-    return ((data_08D07964) & 0xFFFF0000u);
+    return ((data_h_binary_reader_class) & 0xFFFF0000u);
 }
 
 // 0x08AB5E94: base constructor, vtable 0x08CD5128 at +0, zero at +0x24; v0 = the vtable.
@@ -753,7 +753,7 @@ GT_FUNCTION(0x08AB5FE8u, hBinaryReader_enlist_class, Word, (Game &game, u32 phas
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF950, text_08CB4000, 0x28u, 0x08AB5E64u, 0x08AB6958u, 0x08AB5E88u);
+        return ClassRecord_enlist(game, &g_class_record_binary_reader, text_08CB4000, 0x28u, 0x08AB5E64u, 0x08AB6958u, 0x08AB5E88u);
     }
     return 0xFFFFu;
 }

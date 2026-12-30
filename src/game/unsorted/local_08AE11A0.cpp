@@ -43,22 +43,22 @@ void scaled_parameter(Game &game, u32 self, float value_in, float second, u32 co
 
 // Builds the keyed scratch list for this object and passes the clamped, scaled value to the entries call.
 GT_FUNCTION(0x08AE11A0u, set_keyed_scaled_parameter, Void, (Game &game, u32 self, float value_in, float second)) {
-    scaled_parameter(game, self, value_in, second, 0x08ADE328u, true, true, table_08CB60C4, table_08CB60C8, data_08CB60CC);
+    scaled_parameter(game, self, value_in, second, 0x08ADE328u, true, true, table_08CB60C4, table_08CB60C8, data_keyed_scaled_parameter_1);
 }
 
 // Builds the keyed scratch list for this object and passes the clamped, scaled value to the entries call.
 GT_FUNCTION(0x08AE1338u, set_keyed_scaled_parameter_2, Void, (Game &game, u32 self, float value_in, float second)) {
-    scaled_parameter(game, self, value_in, second, 0x08ADE3A8u, true, true, table_08CB60D0, table_08CB60D4, data_08CB60D8);
+    scaled_parameter(game, self, value_in, second, 0x08ADE3A8u, true, true, table_08CB60D0, table_08CB60D4, data_keyed_scaled_parameter_2);
 }
 
 // Builds the keyed scratch list for this object and passes the clamped, scaled value to the entries call.
 GT_FUNCTION(0x08AE160Cu, set_keyed_scaled_parameter_3, Void, (Game &game, u32 self, float value_in, float second)) {
-    scaled_parameter(game, self, value_in, second, 0x08ADE4ACu, true, true, table_08CB60E8, table_08CB60EC, data_08CB60F0);
+    scaled_parameter(game, self, value_in, second, 0x08ADE4ACu, true, true, table_08CB60E8, table_08CB60EC, data_keyed_scaled_parameter_3);
 }
 
 // Builds the unkeyed scratch list and passes the clamped, scaled value to the entries call.
 GT_FUNCTION(0x08AE1794u, set_unkeyed_scaled_parameter, Void, (Game &game, float value_in, float second)) {
-    scaled_parameter(game, 0u, value_in, second, 0x08ADE2B4u, false, false, table_08CB60F4, table_08CB60F8, data_08CB60FC);
+    scaled_parameter(game, 0u, value_in, second, 0x08ADE2B4u, false, false, table_08CB60F4, table_08CB60F8, data_unkeyed_scaled_parameter);
 }
 
 } // namespace gt::game

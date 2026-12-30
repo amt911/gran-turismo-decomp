@@ -156,9 +156,9 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
             upper_value = signed_of(get_scaled_gear_value_a(game, self, gear));
         }
         u32 total = get_scaled_entry_halfword(game, self, gear);
-        if (pedal < float_of(0x3D4CCCCDu)) total += g_08CDE236 * 100u;
-        if (float_of(0x3F4CCCCDu) < car->brake) total += g_08CDE237 * 100u;
-        if (0.25f < pedal) total -= g_08CDE235 * 100u;
+        if (pedal < float_of(0x3D4CCCCDu)) total += g_gear_low_pedal_bonus * 100u;
+        if (float_of(0x3F4CCCCDu) < car->brake) total += g_gear_high_brake_bonus * 100u;
+        if (0.25f < pedal) total -= g_gear_high_pedal_penalty * 100u;
         score = signed_of(total);
     }
 

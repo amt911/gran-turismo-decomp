@@ -29,7 +29,7 @@ namespace {
 static u32 build_effect_765(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 size, u32 table_index, u32 effect, u32 state, u32 row) {
     const float x = float_at(rt, frame.at(0x18u));
     const float y = float_at(rt, frame.at(0x1Cu));
-    const u32 table_word = word(rt, table_08CDE768 + table_index * 4u);
+    const u32 table_word = word(rt, table_direction_key_entries + table_index * 4u);
     const u32 object = call(rt, ctx, 0x08A5BC20u, {size, 4u});
     call(rt, ctx, 0x089D6378u, {object, effect, state, table_word, row | 0x210u, 0u}, {x, y});
     return object;

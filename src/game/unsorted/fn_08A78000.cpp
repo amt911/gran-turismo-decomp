@@ -466,7 +466,7 @@ GT_FUNCTION(0x08A7ADA0u, hModuleVariable_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A7ADC4u, hModuleVariable_forget_class, Word, (Game &game)) {
     g_hmodulevariable_class = 0u;
-    return ((data_08D07428) & 0xFFFF0000u);
+    return ((data_h_module_variable_class) & 0xFFFF0000u);
 }
 
 // hModuleVariable_is_target_alive(this) -> is_held_object_alive(this + 0x1C).
@@ -482,7 +482,7 @@ GT_FUNCTION(0x08A7ADECu, hModuleVariable_enlist_class, Word, (Game &game, u32 ph
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF414, text_08CB122C, 0x20u, 0x08A7ADA0u, 0x08A7B420u, 0x08A7ADC4u);
+        return ClassRecord_enlist(game, &g_class_record_module_variable, text_08CB122C, 0x20u, 0x08A7ADA0u, 0x08A7B420u, 0x08A7ADC4u);
     }
     return 0xFFFFu;
 }
@@ -770,7 +770,7 @@ GT_FUNCTION(0x08A7BC90u, hModule_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A7BCB4u, hModule_forget_class, Word, (Game &game)) {
     g_module_class_handle = 0u;
-    return ((data_08D07448) & 0xFFFF0000u);
+    return ((data_h_module_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A7BCC0u, func_08A7BCC0, Word, (Game &, Ptr<Object_08808D54> self)) {

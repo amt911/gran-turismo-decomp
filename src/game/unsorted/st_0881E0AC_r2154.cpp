@@ -137,7 +137,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
 
     GT_LOCAL(u32, first_string, 0x20u);
     GT_LOCAL(u32, second_string, 0x24u);
-    String_from_text(game, pointer_cast<Object_08B85EB8>(&first_string), table_08C87FC0, frame.at(5u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&first_string), table_race_reservation_strings, frame.at(5u));
     String_from_text(game, pointer_cast<Object_08B85EB8>(&second_string), text_08C9A180, frame.at(4u));
 
     u32 strings = 0u;

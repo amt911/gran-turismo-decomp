@@ -208,7 +208,7 @@ GT_FUNCTION(0x08AC8920u, func_08AC8920, Word, (Game &)) {
 
 // Calls the handler at +0x80 of a global object with the two arguments.
 GT_FUNCTION(0x08AC8928u, call_global_handler, Word, (Game &game, u32 first, u32 second)) {
-    const u32 target = g_08CFFEC0;
+    const u32 target = g_global_handler;
     low_word_before(game, &g_audio_output_settings);
     return call_address(game, target, {&g_audio_output_settings, first, second}).v0;
 }
@@ -336,8 +336,8 @@ GT_FUNCTION(0x08AC8CF0u, Class_08CD67F0_release_pool_and_entries, Word, (Game &g
 // Class_08CD67F0_call_virtual_on_all_objects(): calls the virtual at +0x14 of every object in a global list (object at +0, next
 // at +8), under its lock.
 GT_FUNCTION(0x08AC8D20u, Class_08CD67F0_call_virtual_on_all_objects, Void, (Game &game)) {
-    constexpr Ptr<Object_08AC8D20_kListHeadC> kListHeadC = &g_08D4059C;
-    constexpr u32 kListLockC = data_08D405A4;
+    constexpr Ptr<Object_08AC8D20_kListHeadC> kListHeadC = &g_object_list_head_c;
+    constexpr u32 kListLockC = data_object_list_lock;
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, kListLockC);
@@ -406,11 +406,11 @@ GT_FUNCTION(0x08AC8E2Cu, manage_eight_entry_table, Void, (Game &game, u32 mode, 
         if (value != 0xFFFFu || mode > 1u) return;
         if (mode == 1u) {
             for (u32 i = 0; i < 8u; ++i) {
-                Class_08CD5F38_construct_2(game, data_08D00008 + 0x20u * i);
+                Class_08CD5F38_construct_2(game, data_eight_entry_table + 0x20u * i);
                 put8(game, data_08D00018 + 0x20u * i, 0u);
             }
-            g_08D00004 = 8u;
-            g_named_entry_table->f0 = data_08D00008;
+            g_eight_entry_table_count = 8u;
+            g_named_entry_table->f0 = data_eight_entry_table;
             Class_08CD6090_construct(game, &g_element_pool_blob, text_08CB48F4, 0x10u);
             Class_08CD6870_construct(game, pointer_cast<Object_08C3CD4C>(&g_element_pool));
             tail = true;
@@ -421,7 +421,7 @@ GT_FUNCTION(0x08AC8E2Cu, manage_eight_entry_table, Void, (Game &game, u32 mode, 
             u32 entry = &g_08D00108 - 0x20u;
             for (;;) {
                 Class_08CD5F38_destroy(game, entry);
-                if (entry == data_08D00008) break;
+                if (entry == data_eight_entry_table) break;
                 entry -= 0x20u;
             }
         }

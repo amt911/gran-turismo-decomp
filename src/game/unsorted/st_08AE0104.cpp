@@ -72,13 +72,13 @@ GT_FUNCTION(0x08AE2434u, set_clamped_category_levels, Void, (Game &game, u32 obj
 // 0x08CB611C and passes the truncated values to 0x08AE22E8 with the object (a0).
 GT_FUNCTION(0x08AE24B0u, set_category_levels_from_floats, Void, (Game &game, u32 object, u32, u32, u32, u32, u32, u32, u32, float first, float second)) {
     GT_FRAME(0x10u);
-    const float highest = g_08CB6114;
-    const float lowest = g_08CB6118;
+    const float highest = g_category_levels_highest;
+    const float lowest = g_category_levels_lowest;
     if (!(first < highest)) first = highest;
     else if (first < lowest) first = lowest;
     if (!(second < highest)) second = highest;
     else if (second < lowest) second = lowest;
-    const float scale = g_08CB611C;
+    const float scale = g_category_levels_scale;
     const u32 second_scaled = static_cast<u32>(gt::trunc_word(psp_mul(second, scale)));
     const u32 first_scaled = static_cast<u32>(gt::trunc_word(psp_mul(first, scale)));
     set_category_levels(game, object, first_scaled, second_scaled);

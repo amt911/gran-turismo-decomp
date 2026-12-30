@@ -184,7 +184,7 @@ GT_FUNCTION(0x08B9A5C4u, insert_word_into_growing_vector, Void, (Game &game, Ptr
 
 // One-time initialiser behind the guard byte 0x08D75680: fills in the object of 0x08B9BCB8 and hands it to 0x08B18DFC.
 GT_FUNCTION(0x08B9E3B8u, register_static_object_once, Void, (Game &game)) {
-    const Ptr<s8> guard = table_08D75680;
+    const Ptr<s8> guard = table_static_object_registration_guard;
     {
         GT_FRAME(0x10u);
         if (*guard != 0) {
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08BA23ECu, Class_08CC02D8_create_default_settings_handle, Word, (G
 
 // Constructs the eight 0x74-byte records at a0, then the guarded static object 0x08D75DC0 (guard byte 0x08D75640).
 GT_FUNCTION(0x08BA3718u, construct_records_and_static_entry, Void, (Game &game, Ptr<Object_08BA3718> records)) {
-    const Ptr<s8> guard = table_08D75640;
+    const Ptr<s8> guard = table_static_entry_guard;
     {
         GT_FRAME(0x10u);
         for (u32 i = 0u; i < 8u; ++i) {

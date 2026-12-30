@@ -66,7 +66,7 @@ GT_FUNCTION(0x08C78130u, close_file_stream, Word, (Game &game, Ptr<Object_08C76A
     for (u32 i = 0u; i < 6u; ++i) stream->f60[i] = state[i];
     stream->is_buffered = 0u;
     stream->f82 = 0u;
-    stream->begin = data;
+    stream->f4 = data;
     stream->f8 = data;
     stream->f14 = 0u;
     stream->f10 = 0u;
@@ -108,11 +108,11 @@ GT_FUNCTION(0x08C789F4u, Filebuf_seekoff, Word, (Game &game, Ptr<u32> result, Pt
         } else {
             const Ptr<Object_08C76B7C_current> reader = stream->host;
             const u32 end = stream->f8;
-            const u32 begin = stream->begin;
-            const Ptr<u8> field_94 = stream->buffer_base;
+            const u32 begin = stream->f4;
+            const Ptr<u8> field_94 = stream->f94;
             const Ptr<u8> field_9C = stream->f9C;
             const u32 read = call_virtual(game, reader, 0x1Cu, {reader, stream + 0x60u, field_94, field_9C, end - begin}).v0;
-            const s32 delta = signed_of(stream->buffer_base + read - stream->buffer_end);
+            const s32 delta = signed_of(stream->f94 + read - stream->fA0);
             position += static_cast<u64>(static_cast<s64>(delta));
             for (u32 i = 0u; i < 6u; ++i) state[i] = stream->f60[i];
             for (u32 i = 0u; i < 6u; ++i) put(game, frame.at(i * 4u), state[i]);

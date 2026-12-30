@@ -254,13 +254,13 @@ GT_FUNCTION(0x08A78490u, hObject_to_string, Word, (Game &game, Ptr<Object_08A541
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     func_08AAB5DC(game, &text);
-    const u32 built = append_c_string_3(game, address_of(text), table_08CB0EC8);
+    const u32 built = append_c_string_3(game, address_of(text), table_hobject_local_text);
     const u32 kind = call_virtual(game, object, 0x24u, {object}).v0;
     const u32 name = func_08A7BDB0(game, kind);
     u32 chain = append_c_string_3(game, built, name);
     chain = append_c_string_3(game, chain, text_08CB0ECC);
     chain = append_formatted_value_2(game, chain, object);
-    append_c_string_3(game, chain, table_08CB0ED0);
+    append_c_string_3(game, chain, table_hobject_chain_text);
     const Ptr<u32> characters = func_08AAB540(game, &text);
     String_copy(game, pointer_cast<Object_08B88F44>(result), characters);
     release_string(game, address_of(text), &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0u));

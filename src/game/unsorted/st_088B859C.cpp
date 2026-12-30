@@ -50,12 +50,12 @@ GT_FUNCTION(0x088BA30Cu, initialize_static_objects_2, Word, (Game &game, u32 com
             libc_atexit(game, 0x088B8234u);
         }
     }
-    const u32 low_again = g_08D75F88;
-    const u32 high_again = g_08D75F8C;
+    const u32 low_again = g_static_init_low;
+    const u32 high_again = g_static_init_high;
     const u32 next_low_again = low_again + 1u;
     const u32 next_high_again = (next_low_again < low_again ? 1u : 0u) + high_again;
-    g_08D75F88 = next_low_again;
-    g_08D75F8C = next_high_again;
+    g_static_init_low = next_low_again;
+    g_static_init_high = next_high_again;
     if (next_low_again == 1u && next_high_again == 0u) { frame.close(); return get_size_class_pools(game); }
     return 1u;
 }

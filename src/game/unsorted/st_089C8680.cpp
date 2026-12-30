@@ -198,7 +198,7 @@ GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> ob
     object->ring.tail = second_map_header;
     object->ring.f14 = 0u;
     object->ring.f4 = 0u;
-    object->ring.child = 0u;
+    object->ring.f8 = 0u;
     object->ring.head = second_map_header;
     put(game, object + 0x7Cu, last_default);
     for (u32 i = 0u; i < 7u; ++i) put(game, object + 0x60u + i * 4u, values[i]);

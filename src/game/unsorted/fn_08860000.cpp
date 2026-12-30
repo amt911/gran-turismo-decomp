@@ -1065,7 +1065,7 @@ GT_FUNCTION(0x08863D58u, reset_and_share_held_members, Void, (Game &game, Ptr<Ob
         reset_held_members(game, self->state);
     }
     const Ptr<Object_0885F3C0> child = self->state;
-    copy_shared_members(game, child->source, address_of(child->shared_members));
+    copy_shared_members(game, child->f5AC, address_of(child->shared_members));
 }
 
 } // namespace gt::game

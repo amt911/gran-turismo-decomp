@@ -34,10 +34,10 @@ GT_FUNCTION(0x08AD5098u, apply_or_copy_reverb_settings, Word, (Game &game, Ptr<O
         const u32 first_channel_bits = bits(source->f0[0u].fC);
         const u32 second_channel_bits = bits(source->f0[0u].f10);
         const u32 record_kind = source->f0[0u].f0;
-        g_08D4057C = second_channel_bits;
-        g_08D40570 = volume_bits;
-        g_08D40574 = third_field;
-        g_08D40578 = first_channel_bits;
+        g_reverb_second_channel_bits = second_channel_bits;
+        g_reverb_volume_bits = volume_bits;
+        g_reverb_third_field = third_field;
+        g_reverb_first_channel_bits = first_channel_bits;
         g_record_kind = record_kind;
         broadcast_listeners_before_voice_action(game);
         const u32 kind = source->f0[0u].f0;

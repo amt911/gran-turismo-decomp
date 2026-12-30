@@ -173,7 +173,7 @@ GT_FUNCTION(0x08A235F8u, mSoundContext_spu_effect_type, Void, (Game &game, u32 o
 GT_FUNCTION(0x08A4AAA4u, pdistd_GetFileSystemVersion, Void, (Game &game, u32 out, s32 count, Ptr<u32> args)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 0xCu);
-    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_08CAEFD4, frame.at(2u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_filesystem_version_text, frame.at(2u));
     if (count > 0) {
         const u32 source = checked_object_r07(game.rt, game.ctx, *args, text_08CAED38);
         GT_LOCAL(u32, written, 8u);

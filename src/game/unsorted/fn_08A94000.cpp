@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A94468u, hByteData_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A9448Cu, hByteData_forget_class, Word, (Game &game)) {
     g_byte_data_class_handle = 0u;
-    return ((data_08D07664) & 0xFFFF0000u);
+    return ((data_h_byte_data_class) & 0xFFFF0000u);
 }
 
 // hByteData_construct_2(this = a0, first = a1, count = a2, pointer = a3): 0x08A76ACC, vtable 0x08CBE0E0, +0x14 = 0,
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08A94AC8u, hByteData_enlist_class, Word, (Game &game, u32 phase, u
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF650, text_08CB2124, 0x24u, 0x08A94468u, 0x08A95A1Cu, 0x08A9448Cu);
+        return ClassRecord_enlist(game, &g_class_record_byte_data, text_08CB2124, 0x24u, 0x08A94468u, 0x08A95A1Cu, 0x08A9448Cu);
     }
     return 0xFFFFu;
 }
@@ -431,7 +431,7 @@ GT_FUNCTION(0x08A95A3Cu, hByte_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A95A60u, hByte_forget_class, Word, (Game &game)) {
     g_byte_class_handle = 0u;
-    return ((data_08D07680) & 0xFFFF0000u);
+    return ((data_h_byte_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A95AACu, hByte_construct, Void, (Game &game, Ptr<hByte> self, u32 value)) {
@@ -514,7 +514,7 @@ GT_FUNCTION(0x08A95D64u, hByte_enlist_class, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF66C, text_08CB21F0, 0x18u, 0x08A95A3Cu, 0x08A97060u, 0x08A95A60u);
+        return ClassRecord_enlist(game, &g_class_record_byte, text_08CB21F0, 0x18u, 0x08A95A3Cu, 0x08A97060u, 0x08A95A60u);
     }
     return 0xFFFFu;
 }
@@ -812,7 +812,7 @@ GT_FUNCTION(0x08A9734Cu, hBool_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A97370u, hBool_forget_class, Word, (Game &game)) {
     g_bool_class_handle = 0u;
-    return ((data_08D076A4) & 0xFFFF0000u);
+    return ((data_h_bool_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A974C8u, hBool_value, Void, (Game &)) {
@@ -875,7 +875,7 @@ GT_FUNCTION(0x08A97684u, hBool_enlist_class, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CFF690, text_08CB22A0, 0x18u, 0x08A9734Cu, 0x08A98188u, 0x08A97370u);
+        return ClassRecord_enlist(game, &g_class_record_bool, text_08CB22A0, 0x18u, 0x08A9734Cu, 0x08A98188u, 0x08A97370u);
     }
     return 0xFFFFu;
 }

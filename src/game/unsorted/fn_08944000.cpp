@@ -47,7 +47,7 @@ GT_FUNCTION(0x0894419Cu, initialize_lookup_tables, Void, (Game &game)) {
     }
     g_balance_level_factor_table = 0u;
     for (u32 index = 0u; index < 11u; ++index)
-        put_float(game, data_08CF2AFC + 4u * index, static_cast<float>(index) / 10.0f);
+        put_float(game, data_tenths_lookup_table + 4u * index, static_cast<float>(index) / 10.0f);
 }
 
 GT_FUNCTION(0x08944378u, func_08944378, Word, (Game &game, Ptr<Object_088A6068_1> self)) {
@@ -169,8 +169,8 @@ GT_FUNCTION(0x08944A7Cu, init_static_global, Void, (Game &game, u32 initialise, 
 // load_two_setting_bytes(): two settings bytes of D_08CDE508 (+0x18F and +0x18E) become D_08CF2E9C (the float byte@0x18F * 0.01f + 1.0f) and D_08CF2EA0 (the word byte@0x18E). v0 = the high half of
 // the address (0x08CF0000), v1 = the second byte, f0 = 1.0f and f1 = the float, as the instructions leave them.
 GT_FUNCTION(0x089455E0u, load_two_setting_bytes, Void, (Game &game)) {
-    const float scale = static_cast<float>(static_cast<s32>((g_08CDE697)));
-    const u32 second = g_08CDE696;
+    const float scale = static_cast<float>(static_cast<s32>((g_setting_scale)));
+    const u32 second = g_second_setting_byte;
     g_traction_control_enabled = second;
     const float result = hot::psp_mul(scale, float_of(0x3C23D70Au)) + float_of(0x3F800000u);
     g_traction_control_scale = result;
@@ -592,13 +592,13 @@ GT_FUNCTION(0x08946EC0u, compute_wheel_drive_forces, Void, (Game &game, Ptr<Car>
                 } else if (settings->upper_slip_threshold <= slip) {
                     const float from = settings->upper_slip_threshold;
                     const float t = (slip - from) / (settings->lower_slip_threshold - from);
-                    const float base = settings->base_value;
+                    const float base = settings->fC;
                     wheel->f5C = (1.0f - base) - hot::psp_mul(t, settings->base_value_2 - base);
                     if (lock_mode()) continue;
                     indicator = 1.0f <= t ? 0x40u : trunc(hot::psp_mul(t, kCoarse)) + 0x20u;
                 } else if (0.0f <= slip) {
                     const float t = slip / settings->upper_slip_threshold;
-                    wheel->f5C = 1.0f - hot::psp_mul(t, settings->base_value);
+                    wheel->f5C = 1.0f - hot::psp_mul(t, settings->fC);
                     if (lock_mode()) continue;
                     indicator = 1.0f <= t ? 0x20u : trunc(hot::psp_mul(t, kCoarse));
                 } else if (slip < settings->negative_slip_threshold) {
@@ -716,11 +716,11 @@ GT_FUNCTION(0x089475F0u, compute_globals_from_setting_bytes, Void, (Game &game))
     const u32 b_06e = g_08CDE06E;
     const u32 b_06d = g_08CDE06D;
     const u32 b_067 = g_08CDE067;
-    const u32 b_060 = g_08CDE060;
-    const u32 b_05f = g_08CDE05F;
+    const u32 b_060 = g_setting_byte_060;
+    const u32 b_05f = g_setting_byte_05f;
     const u32 b_063 = g_08CDE063;
-    const u32 b_062 = g_08CDE062;
-    const u32 b_05e = g_08CDE05E;
+    const u32 b_062 = g_setting_byte_062;
+    const u32 b_05e = g_setting_byte_05e;
     const u32 b_068 = g_08CDE068;
     const u32 b_064 = g_08CDE064;
     const u32 b_06c = g_08CDE06C;
@@ -728,15 +728,15 @@ GT_FUNCTION(0x089475F0u, compute_globals_from_setting_bytes, Void, (Game &game))
     const u32 b_06a = g_08CDE06A;
     const u32 b_069 = g_08CDE069;
     const u32 b_066 = g_08CDE066;
-    const u32 b_061 = g_08CDE061;
+    const u32 b_061 = g_setting_byte_061;
     const u32 b_065 = g_08CDE065;
-    const u32 b_05a = g_08CDE05A;
-    const u32 b_059 = g_08CDE059;
-    const u32 b_058 = g_08CDE058;
-    const u32 b_057 = g_08CDE057;
-    const u32 b_056 = g_08CDE056;
-    const u32 b_055 = g_08CDE055;
-    const u32 b_054 = g_08CDE054;
+    const u32 b_05a = g_setting_byte_05a;
+    const u32 b_059 = g_setting_byte_059;
+    const u32 b_058 = g_setting_byte_058;
+    const u32 b_057 = g_setting_byte_057;
+    const u32 b_056 = g_setting_byte_056;
+    const u32 b_055 = g_setting_byte_055;
+    const u32 b_054 = g_setting_byte_054;
 
     // the first group of weights
     const float w1 = static_cast<float>(b_06e);

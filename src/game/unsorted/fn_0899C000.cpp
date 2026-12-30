@@ -51,7 +51,7 @@ GT_FUNCTION(0x0899C21Cu, mScriptEvent_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0899C240u, mScriptEvent_forget_class, Word, (Game &game)) {
     g_script_event_class = 0u;
-    return ((data_08CFC6E0) & 0xFFFF0000u);
+    return ((data_script_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0899C24Cu, mScriptEvent_holder_class, Word, (Game &game)) {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x0899C254u, mScriptEvent_enlist_class, Word, (Game &game, u32 phase
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF46CC, text_08CA47C4, 0x2Cu, 0x0899C21Cu, 0x0899C650u, 0x0899C240u);
+        return ClassRecord_enlist(game, &g_script_event_class_record, text_08CA47C4, 0x2Cu, 0x0899C21Cu, 0x0899C650u, 0x0899C240u);
     }
     return 0xFFFFu;
 }
@@ -188,7 +188,7 @@ GT_FUNCTION(0x0899D014u, mScaleBar_make_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x0899D038u, mScaleBar_forget_class, Word, (Game &game)) {
     g_scale_bar_class = 0u;
-    return ((data_08CFC70C) & 0xFFFF0000u);
+    return ((data_scale_bar_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0899D044u, func_0899D044, Word, (Game &game, Ptr<mScaleBar> self)) {

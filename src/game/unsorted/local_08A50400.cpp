@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A50400u, initialize_fonts, Void, (Game &game, Ptr<Object_08A5040
     const u32 first_request = frame.at(0x04u);
     const u32 second_request = frame.at(0x30u);
 
-    constexpr u32 kFirstTemplate = data_08CDF72C;
+    constexpr u32 kFirstTemplate = data_first_font_template;
     copy_blocks(game, kFirstTemplate, first_request);
     const u32 tail8 = word(game, kFirstTemplate + 0x28u);
     const u32 tail0 = word(game, kFirstTemplate + 0x20u);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08A50400u, initialize_fonts, Void, (Game &game, Ptr<Object_08A5040
     put(game, first_request + 0x24u, tail4);
     put(game, first_request, self);
 
-    constexpr u32 kSecondTemplate = data_08CDF700;
+    constexpr u32 kSecondTemplate = data_font_second_template;
     copy_blocks(game, kSecondTemplate, second_request);
     const u32 last0 = word(game, kSecondTemplate + 0x20u);
     const u32 last8 = word(game, kSecondTemplate + 0x28u);

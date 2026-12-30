@@ -276,7 +276,7 @@ GT_FUNCTION(0x08936410u, func_08936410, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08936498u, func_08936498, Word, (Game &game, u32, u32 index)) {
-    return (g_08CDDE34 ^ index) == 0u ? 1u : 0u;
+    return (g_expected_index ^ index) == 0u ? 1u : 0u;
 }
 
 // find_value_in_slot(this, _, i) -> the 64-bit (binary_search_table_value_by_name(slot i at +0x8C), i), or (-1, -1) when the slot
@@ -587,7 +587,7 @@ GT_FUNCTION(0x089378D4u, set_display_text_by_key, Void, (Game &game, Ptr<Object_
 // null name) gives for name (gt_libc_strcmp == 0) is set in mask; false for an unknown name.
 GT_FUNCTION(0x08937A60u, is_named_flag_set, Word, (Game &game, Ptr<u8> name, u32 mask)) {
     GT_FRAME(0x20u);
-    for (Ptr<Object_08937A60_entry> entry = &g_08C8B364; entry->f0 != 0u; ++entry) {
+    for (Ptr<Object_08937A60_entry> entry = &g_named_flag_entries; entry->f0 != 0u; ++entry) {
         if (gt_libc_strcmp(game, entry->f0, name) == 0u) {
             return ((1u << (entry->f4 & 31u)) & mask) != 0u ? 1u : 0u;
         }

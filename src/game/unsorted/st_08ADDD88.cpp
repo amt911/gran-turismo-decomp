@@ -88,7 +88,7 @@ GT_FUNCTION(0x08ADDE30u, initialize_block_pool_2, Word, (Game &game, Ptr<s8> sel
     head_a->f4 = head_a;
     head_a->f8 = 0xFFFFFFFFu;
     head_a->fC = 0u;
-    head_b->head = head_b;
+    head_b->f0 = head_b;
     head_b->tail = head_b;
     head_b->f8 = 0xFFFFFFFFu;
     head_b->fC = 0u;

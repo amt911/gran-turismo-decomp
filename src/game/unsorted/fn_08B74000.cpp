@@ -336,24 +336,24 @@ GT_FUNCTION(0x08B77654u, exit_thread_and_unload_module, Void, (Game &game, u32 s
 // bump_allocate(size = a0): a bump allocator over a block the first call obtains (the words 0x08D72D00 base, 0x08D72CFC cursor, 0x08D72D04 end, 0x08D72D08 the block id). With no base yet: the id comes from the import func_08C7A968(2, 0x08C96BCC, 3, 0x10000, 0x1000), is stored, and when positive func_08C7A970(id) gives the start, so base = cursor = start and end = start + 0x10000 (the other arm of the original's first test is a null weak symbol and never taken). Then v0 = the old cursor and cursor += size, or -1 when there is no base, the new cursor falls below the base or goes past the end.
 GT_FUNCTION(0x08B7771Cu, bump_allocate, Void, (Game &game, u32 size)) {
     GT_FRAME(0x10u);
-    if (g_08D72D00 == 0u) {
+    if (g_bump_alloc_base == 0u) {
         constexpr u32 kBytes = 0x10000u;
         const s32 id = platform::alloc_partition_memory(game, 2, text_08C96BCC, 3, kBytes, 0x1000u);
         g_heap_block_holder->f0 = id;
         if (id > 0) {
             const u32 start = platform::get_block_head_addr(game, id);
-            g_08D72D04 = start + kBytes;
-            g_08D72CFC = start;
-            g_08D72D00 = start;
+            g_bump_alloc_end = start + kBytes;
+            g_bump_alloc_cursor = start;
+            g_bump_alloc_base = start;
         }
     }
-    const u32 base = g_08D72D00;
+    const u32 base = g_bump_alloc_base;
     if (base == 0u) return;
-    const u32 cursor = g_08D72CFC;
+    const u32 cursor = g_bump_alloc_cursor;
     const u32 next = cursor + size;
     if (next < base) return;
-    if (g_08D72D04 < next) return;
-    g_08D72CFC = next;
+    if (g_bump_alloc_end < next) return;
+    g_bump_alloc_cursor = next;
 }
 
 GT_FUNCTION(0x08B779D8u, func_08B779D8, Word, (Game &game, u32, Ptr<Object_08B779D8_1> object)) {

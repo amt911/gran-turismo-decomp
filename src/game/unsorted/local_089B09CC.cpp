@@ -376,8 +376,8 @@ GT_FUNCTION(0x08AEA378u, execute_script_command, Void, (Game &game, Ptr<s8> inpu
     if (u8_at(game, text) == 0u) {
         return;
     }
-    const u32 size = g_08D41ACC;
-    const u32 base = g_08D41AC8;
+    const u32 size = g_script_command_size;
+    const u32 base = g_script_command_base;
     put(game, frame.at(0x100u), text);
     const Ptr<Object_08AEA378_found> found = gt_libc_bsearch(game, frame.at(0x100u), base, size, 0x8u, 0x08AE9F78u);
     if (found == 0u) {
@@ -390,7 +390,7 @@ GT_FUNCTION(0x08AEA378u, execute_script_command, Void, (Game &game, Ptr<s8> inpu
     const auto take = [&](Ptr<s8> from, Ptr<Object_08AEA204_1> destination, u32 third) { return parse_next_value(game, from, destination, third); };
     // Positive values are a time in the script's unit; scale them to seconds.
     const auto scaled = [&](u32 value) {
-        return static_cast<float>(static_cast<s32>(value)) / g_08CB6154;
+        return static_cast<float>(static_cast<s32>(value)) / g_script_command_divisor;
     };
     switch (command) {
     case 0u: {
@@ -417,8 +417,8 @@ GT_FUNCTION(0x08AEA378u, execute_script_command, Void, (Game &game, Ptr<s8> inpu
                 bits = func_08B77BFC(game, text);
                 bits |= p0.f0;
             } else {
-                const u32 index = find_string_index(game, table_08CE095C, text, 0u);
-                const u32 flag = table_08CE0970[index];
+                const u32 index = find_string_index(game, table_script_command_names, text, 0u);
+                const u32 flag = table_script_command_flags[index];
                 bits = p0.f0 | flag;
             }
             p0.f0 = bits;

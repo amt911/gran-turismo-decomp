@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A6EB58u, adhoc_init_26B010_chop, Void, (Game &game, u32 holder, 
     call_virtual(game, object, 0xCu, {address_of(original), object});
     String_copy(game, pointer_cast<Object_08B88F44>(&text), &original);
 
-    for (const u32 pattern : {data_08CB07C4.address, data_08CB07C8.address}) {
+    for (const u32 pattern : {data_adhoc_pattern_1.address, data_adhoc_pattern_2.address}) {
         u32 position = find_last_substring(game, &text, pattern, 0xFFFFFFFFu, 1u);
         if (position == 0xFFFFFFFFu) continue;
         const u32 length = word(game, text.f0 - 0xCu);

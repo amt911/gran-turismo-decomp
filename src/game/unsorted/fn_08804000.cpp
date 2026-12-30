@@ -139,7 +139,7 @@ GT_FUNCTION(0x08804578u, func_08804578, Word, (Game &game, u32 construct, u32 pr
     GT_FRAME(0x10u);
     if (construct == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
-        Class_08CB6AC8_construct(game, &g_08CE143C, text_08C97718, data_08CDC508);
+        Class_08CB6AC8_construct(game, &g_08CE143C, text_08C97718, data_first_constructor_data);
         frame.close();
         return Class_08CB6AF8_construct(game, &g_08CE1428, text_08C9772C, 0x80u);
     }
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08804628u, run_game_main, Word, (Game &game, u32 first, u32 second
     require_script_unless_busy(game, text_08C97744);
     run_exit_sequence_initialisers(game);
     func_08B1C8FC(game);
-    for (Ptr<Object_08804628_entry> entry = g_08D74F40; entry != 0; entry = entry->f0) {
+    for (Ptr<Object_08804628_entry> entry = g_game_entry_list_head; entry != 0; entry = entry->f0) {
         const Ptr<Object_08804628_handler> handler = entry->f4;
         call_pointer(game, handler->f8, {});
     }
@@ -175,19 +175,19 @@ GT_FUNCTION(0x08804C0Cu, init_or_destroy_global_bindings, Void, (Game &game, u32
         }
         {
             GT_FRAME(0x30u);
-            func_08B1D5B0(game, &g_08CE1878, text_08C97964);
-            push_static_node_onto_global_list(game, &g_08CE1860, &g_global_tree, text_08C97970, &g_08CE1878);
-            func_08B1D5B0(game, &g_08CE1850, data_08C87C88);
-            push_static_node_onto_global_list(game, &g_08CE1838, &g_global_tree, text_08C97980, &g_08CE1850);
-            func_08B1D5B0(game, &g_08CE1828, data_08C87C88);
-            push_static_node_onto_global_list(game, &g_08CE1810, &g_global_tree, text_08C97994, &g_08CE1828);
-            func_08B1D5B0(game, &g_08CE1800, data_08C87C88);
-            push_static_node_onto_global_list(game, &g_08CE17E8, &g_global_tree, text_08C979A8, &g_08CE1800);
-            func_08B1D5B0(game, &g_08CE17D8, data_08C87C88);
-            push_static_node_onto_global_list(game, &g_08CE17C0, &g_global_tree, text_08C979C4, &g_08CE17D8);
-            func_08B1D5B0(game, &g_08CE17B0, data_08C87C88);
+            func_08B1D5B0(game, &g_global_binding_value_6, text_08C97964);
+            push_static_node_onto_global_list(game, &g_global_binding_node_6, &g_global_tree, text_08C97970, &g_global_binding_value_6);
+            func_08B1D5B0(game, &g_global_binding_value_5, data_08C87C88);
+            push_static_node_onto_global_list(game, &g_global_binding_node_5, &g_global_tree, text_08C97980, &g_global_binding_value_5);
+            func_08B1D5B0(game, &g_global_binding_value_4, data_08C87C88);
+            push_static_node_onto_global_list(game, &g_global_binding_node_4, &g_global_tree, text_08C97994, &g_global_binding_value_4);
+            func_08B1D5B0(game, &g_global_binding_value_3, data_08C87C88);
+            push_static_node_onto_global_list(game, &g_global_binding_node_3, &g_global_tree, text_08C979A8, &g_global_binding_value_3);
+            func_08B1D5B0(game, &g_global_binding_value_2, data_08C87C88);
+            push_static_node_onto_global_list(game, &g_global_binding_node_2, &g_global_tree, text_08C979C4, &g_global_binding_value_2);
+            func_08B1D5B0(game, &g_global_binding_value_1, data_08C87C88);
         }
-        push_static_node_onto_global_list(game, &g_08CE1798, &g_global_tree, text_08C979E0, &g_08CE17B0);
+        push_static_node_onto_global_list(game, &g_global_binding_node_1, &g_global_tree, text_08C979E0, &g_global_binding_value_1);
         return;
     }
     if (initialize != 0u) {
@@ -213,8 +213,8 @@ GT_FUNCTION(0x08804E4Cu, initialize_or_destroy_globals, Void, (Game &game, u32 i
         if (priority != 0xFFFFu) return;
         {
             GT_FRAME(0x10u);
-            func_08B1D5B0(game, &g_08CE1F08, text_08C979FC);
-            push_static_node_onto_global_list(game, &g_08CE1EEC, &g_global_tree, text_08C97A08, &g_08CE1F08);
+            func_08B1D5B0(game, &g_global_binding_value_7, text_08C979FC);
+            push_static_node_onto_global_list(game, &g_global_binding_node_7, &g_global_tree, text_08C97A08, &g_global_binding_value_7);
             Class_08CDA860_construct_2(game, table_08CE1EE0);
             func_08B12180(game, &g_08CE19E8, text_08C97A28, table_08C97A48, 0x7FFFFFFFu);
             func_08B14C80(game, table_08CE1938, text_08C97A4C, text_08C97A6C, 0u);
@@ -239,9 +239,9 @@ GT_FUNCTION(0x08804FA0u, link_static_list_node, Word, (Game &game, u32 initializ
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     const u32 head = g_08D74F44;
-    g_08D74F44 = &g_08CE1F18;
-    g_08CE1F18 = head;
-    g_08CE1F1C = &g_static_object_list_node;
+    g_08D74F44 = &g_static_list_next_node;
+    g_static_list_next_node = head;
+    g_static_list_object_node = &g_static_object_list_node;
     return &g_static_object_list_node;
 }
 
@@ -251,9 +251,9 @@ GT_FUNCTION(0x08804FE8u, link_static_list_node_2, Word, (Game &game, u32 initial
     if (priority != 0xFFFFu) return 0xFFFFu;
     const u32 head = g_08D74F48;
     g_08CE1F28 = 0x08929AD0u;
-    g_08CE1F20 = head;
-    g_08D74F48 = &g_08CE1F20;
-    g_08CE1F24 = &g_08CE1F20;
+    g_static_list2_next_node = head;
+    g_08D74F48 = &g_static_list2_next_node;
+    g_static_list2_node_pointer = &g_static_list2_next_node;
     return 0x08929AD0u;
 }
 
@@ -290,7 +290,7 @@ GT_FUNCTION(0x08805184u, construct_or_destroy_two_globals, Word, (Game &game, u3
         if (priority != 0xFFFFu) return 0xFFFFu;
         Class_08CB6B28_construct(game, &g_08CE26D0, text_08C97AA4, text_08C97ABC);
         frame.close();
-        return Class_08CB6B58_construct(game, &g_08CE26BC, text_08C97AC0, data_08CDC5A0);
+        return Class_08CB6B58_construct(game, &g_08CE26BC, text_08C97AC0, data_second_constructor_data);
     }
     if (construct != 0u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
@@ -311,9 +311,9 @@ GT_FUNCTION(0x08805238u, localize_table_strings, Void, (Game &game)) {
     const Ptr<Object_08805238_code> code = get_language_code(game, g_language_setting->f0);
     const u32 length = gt_libc_strlen(game, code);
     if (static_cast<s32>(length) < 2) return;
-    Ptr<u32> source = table_08CDC5C8;
+    Ptr<u32> source = table_localization_strings;
     Ptr<u32> next = pointer_cast<u32>(text_08CDC5B8);
-    for (Ptr<Object_08805238_text> text = g_08CDC5B4; text != 0u; text = *next, ++next) {
+    for (Ptr<Object_08805238_text> text = g_localized_text_list; text != 0u; text = *next, ++next) {
         libc_strncpy(game, address_of(text->f0), *source, 0x40u);
         ++source;
         if (static_cast<s32>(gt_libc_strlen(game, text)) < 0x16) continue;

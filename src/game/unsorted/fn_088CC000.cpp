@@ -348,7 +348,7 @@ GT_FUNCTION(0x088CCBCCu, build_entry_placements, Void, (Game &game, Ptr<Object_0
     const float period = period_result.f0;
     const GuestResult base_result = call_virtual(game, source, 0x50u, {source, period_result.a1});
     const float base = base_result.f0;
-    const float scale = self->scale;
+    const float scale = self->f608;
     self->index = 0x23u;
     self->count = 0u;
     self->f5E0 = base + psp_mul(scale, 35.0f);
@@ -360,7 +360,7 @@ GT_FUNCTION(0x088CCBCCu, build_entry_placements, Void, (Game &game, Ptr<Object_0
     self->f5F8 = 0u;
     self->f5FC = 0u;
     call_virtual(game, target, 0x10u, {target, frame.at(0u)});
-    float value = base - psp_mul(self->scale, 0.0f);
+    float value = base - psp_mul(self->f608, 0.0f);
     float element = float_at(game, frame.at(4u));
     while (period <= value) value = value - period;
     while (value < 0.0f) value = value + period;
@@ -374,7 +374,7 @@ GT_FUNCTION(0x088CCBCCu, build_entry_placements, Void, (Game &game, Ptr<Object_0
     self->f5F4 = 0u;
     Ptr<Object_088CCBCC_cursor> cursor = address_of(self->cursor);
     for (u32 index = 1u; index != 0x24u; ++index) {
-        const float offset = psp_mul(self->scale, static_cast<float>(signed_of(index)));
+        const float offset = psp_mul(self->f608, static_cast<float>(signed_of(index)));
         value = base + offset;
         while (period <= value) value = value - period;
         // f0 at the call: the offset, or the 0.0 the test for a negative value loaded.
@@ -1121,10 +1121,10 @@ GT_FUNCTION(0x088CE970u, func_088CE970, Word, (Game &game, Ptr<Object_08867D0C_1
 GT_FUNCTION(0x088CE978u, Class_08CC3660_get_next_global_id, DoubleWord, (Game &game)) {
     GT_FRAME(0x10u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 id = g_08CE9BC8;
+    const u32 id = g_next_global_id;
     local_4 = 0u;
     const u64 result = pair(id, local_4);
-    g_08CE9BC8 = id + 1u;
+    g_next_global_id = id + 1u;
     return result;
 }
 

@@ -105,12 +105,12 @@ GT_FUNCTION(0x08BB9860u, func_08BB9860, DoubleWord, (Game &game)) {
 
 // Initialises the static pair guarded at 08D761F0, returning its object.
 GT_FUNCTION(0x08BC50ACu, get_static_pair_object, DoubleWord, (Game &game)) {
-    return static_pair(game, data_08D761F0, data_08D766D8, data_static_type_descriptor, methods_08CC4CD0);
+    return static_pair(game, data_static_pair_object_is_ready, data_static_pair_object_storage, data_static_type_descriptor, methods_08CC4CD0);
 }
 
 // Initialises the static pair guarded at 08D76208, returning its object.
 GT_FUNCTION(0x08BC593Cu, init_static_pair, DoubleWord, (Game &game)) {
-    return static_pair(game, data_08D76208, data_08D76750, data_static_type_descriptor, methods_08CC4940);
+    return static_pair(game, data_static_pair_is_ready, data_08D76750, data_static_type_descriptor, methods_08CC4940);
 }
 
 // Initialises the static pair guarded at 08D76260, returning its object.

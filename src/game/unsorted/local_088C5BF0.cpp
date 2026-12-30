@@ -52,7 +52,7 @@ GT_FUNCTION(0x088C5BF0u, prepare_track_line_tables, Word, (Game &game, Ptr<Objec
     const float half_time = hot::psp_mul(frame_time, 0.5f);
     owner->array = source->f18;
     u32 result = 0u;
-    for (u32 mode_address = data_08CDD1AC; mode_address != data_08CDD1B6; ++mode_address) {
+    for (u32 mode_address = data_track_line_mode_start; mode_address != data_track_line_mode_end; ++mode_address) {
         const u32 mode = *Ptr<u8>{mode_address};
         const Ptr<Object_088C544C_result> table = get_array_entry(game, owner, mode);
         if (table == 0u) continue;
@@ -356,8 +356,8 @@ GT_FUNCTION(0x0894E9C0u, update_wheel_angles, Void, (Game &game, Ptr<Car> object
             float wanted = hot::psp_mul(item->f74, record->angle_factor[pair]);
             const float input_base = record->base_angle[pair];
             func_08945ECC(game, object);
-            const float input = input_base + evaluate_curve_by_bisection(game, &g_08CF3614, 0.0f);
-            const float reduction = evaluate_curve_by_bisection(game, &g_08CF3630, input);
+            const float input = input_base + evaluate_curve_by_bisection(game, &g_wheel_angle_input_curve, 0.0f);
+            const float reduction = evaluate_curve_by_bisection(game, &g_wheel_angle_reduction_curve, input);
             // towards zero by the reduction, stopping there
             bool settled = false;
             if (0.0f <= wanted) {
@@ -368,7 +368,7 @@ GT_FUNCTION(0x0894E9C0u, update_wheel_angles, Void, (Game &game, Ptr<Car> object
                 if (0.0f < wanted) { wanted = 0.0f; settled = true; }
             }
             if (!settled && wanted != 0.0f) {
-                const float factor = evaluate_curve_by_bisection(game, &g_08CF3644, input);
+                const float factor = evaluate_curve_by_bisection(game, &g_wheel_angle_factor_curve, input);
                 wanted = hot::psp_mul(wanted, factor);
                 const float bound = float_at(game, kLimits + 4u);
                 if (bound < wanted) wanted = bound;

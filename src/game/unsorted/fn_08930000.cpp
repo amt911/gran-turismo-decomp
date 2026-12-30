@@ -161,7 +161,7 @@ GT_FUNCTION(0x089306DCu, load_databases_for_index, Word, (Game &game, u32 index,
     Class_08CC67E8_construct_2(game, object);
     primary->f0 = object;
     const u32 source = SpecDB_instance(game);
-    const u32 name = word(game, slot_offset + data_08CDDE38);
+    const u32 name = word(game, slot_offset + data_database_name_table);
     const u32 other = source + 0xCu;
     const u32 answer = gt_libc_strlen(game, other);
     object = answer;

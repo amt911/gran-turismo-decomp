@@ -98,12 +98,12 @@ GT_FUNCTION(0x089DA994u, mImageShape_enlist_class, Word, (Game &game, u32 select
             if (id != 0xFFFFu) return 0xFFFFu;
             LightMutex_create(game, &g_m_image_shape_image_mutex);
             LightMutex_create(game, &g_m_image_shape_mutex);
-            ClassRecord_enlist(game, &g_08CF531C, text_08CA7434, 0x1C0u, 0x089DA8C4u, 0x089DBB5Cu, 0x089DA8E8u);
+            ClassRecord_enlist(game, &g_image_shape_class_record, text_08CA7434, 0x1C0u, 0x089DA8C4u, 0x089DBB5Cu, 0x089DA8E8u);
             constexpr u32 kTable = data_image_shape_prim_table;
             for (u32 index = 0u; index < 11u; ++index)
-                put(game, kTable + index * 8u, word(game, data_08C8CC28 - index * 4u));
-            func_08B2095C(game, &g_08CF53F8, kTable, 11u);
-            u32 result = func_0897D534(game, &g_08CF530C, text_08CA7434, 0x089DC0ECu, 0x089DB78Cu);
+                put(game, kTable + index * 8u, word(game, data_image_shape_entries - index * 4u));
+            func_08B2095C(game, &g_image_shape_name_table, kTable, 11u);
+            u32 result = func_0897D534(game, &g_image_shape_class_info, text_08CA7434, 0x089DC0ECu, 0x089DB78Cu);
 
             struct Registration {
                 u32 name;

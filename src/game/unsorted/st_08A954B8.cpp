@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A97FF8u, hBool_register_members, Word, (Game &game, Ptr<Object_0
     register_attribute(game, object, text_08CB2318, 0x08A974C8u, 0x08A974C8u);
 
     const u32 table = frame.at(8u);
-    for (u32 offset = 0u; offset < 0x60u; offset += 4u) put(game, table + offset, word(game, data_08C8F98C + offset));
+    for (u32 offset = 0u; offset < 0x60u; offset += 4u) put(game, table + offset, word(game, data_hbool_member_entries + offset));
     for (Ptr<Object_08A97FF8_entry> entry = table; word(game, entry->f0) != g_empty_symbol; ++entry) {
         construct_record_with_method_pair(game, object, entry->f0, address_of(entry->f4));
     }

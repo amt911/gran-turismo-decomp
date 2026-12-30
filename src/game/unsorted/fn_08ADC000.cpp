@@ -360,7 +360,7 @@ GT_FUNCTION(0x08ADD41Cu, find_matches_in_all_entries, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08ADD504u, find_matches_for_all_entries, Void, (Game &game)) {
     GT_FRAME(0x30u);
     constexpr u32 kTable = &g_pending_match_table;
-    constexpr u32 kLock = &g_08D40654;
+    constexpr u32 kLock = &g_find_matches_lock;
     func_08ADD2AC(game, kLock);
     const u32 capacity = word(game, kTable + 8u);
     put(game, kTable + 0x40u, 0u);

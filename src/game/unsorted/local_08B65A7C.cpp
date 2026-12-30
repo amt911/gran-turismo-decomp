@@ -32,7 +32,7 @@ void write_error_string(Game &game, u32 text) {
 // The terminate handler: prints the demangled name of the exception being thrown (or that there is none, or that it was
 // entered twice) to stderr and aborts. No arguments. The guard byte at 0x08D72BA8 marks that it has been entered.
 GT_FUNCTION(0x08B65A7Cu, report_exception_and_abort, Word, (Game &game)) {
-    constexpr u32 kTerminateCalled = &g_08D72BA8;
+    constexpr u32 kTerminateCalled = &g_terminate_called_flag;
     GT_FRAME(0x20u);
     const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     VisibleRegisters visible(game);

@@ -55,21 +55,21 @@ static u32 create_object_300(Game &game, u32 owner, u32 first, u32 second) {
 // the done flag at 0x08CE1400.
 GT_FUNCTION(0x08804028u, run_static_constructors_once, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 done = g_08CE1400;
+    const u32 done = g_static_constructors_is_ready;
     if (done != 0u) {
         return done;
     }
-    Ptr<u32> cursor = g_08CDC504;
+    Ptr<u32> cursor = g_static_constructor_cursor;
     u32 constructor = *cursor;
     while (constructor != 0u) {
         ++cursor;
-        g_08CDC504 = cursor;
+        g_static_constructor_cursor = cursor;
         call_address(game, constructor, {});
-        cursor = g_08CDC504;
+        cursor = g_static_constructor_cursor;
         constructor = *cursor;
     }
     func_08B76A84(game, 0x08C7C430u);
-    g_08CE1400 = 1u;
+    g_static_constructors_is_ready = 1u;
     return 1u;
 }
 
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08805320u, initialize_or_destroy_static_objects, Void, (Game &game
         {
             GT_FRAME(0x10u);
             Class_08CD6BF8_construct_2(game, &g_08CE27F4);
-            func_08AC2B20(game, data_08CE27F0, &g_08CE27F4, data_08CDC5AC);
+            func_08AC2B20(game, data_static_object_init_data, &g_08CE27F4, data_08CDC5AC);
         }
         func_08AC2B64(game, &g_08CE27E8, 0x08805238u, 0u);
     } else if (phase == 0u) {
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08806558u, adhoc_init_0021D8_setRank, Void, (Game &game, u32, u32 
         record = entry->fC;
     }
     gt_core_holder_destroy(game, &local_0);
-    const Ptr<Object_08806558_table_entry> table_entry = data_08C87CEC + index * 4u;
+    const Ptr<Object_08806558_table_entry> table_entry = data_rank_table + index * 4u;
     const u32 value = table_entry->f0;
     record->f0 = index;
     record->f4 = value;

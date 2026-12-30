@@ -96,7 +96,7 @@ GT_FUNCTION(0x08AAF720u, hVoid_to_string, Word, (Game &game, Ptr<hVoid> output, 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, message, 4u);
     func_08AAB5DC(game, &message);
-    const u32 handle = append_c_string_3(game, address_of(message), table_08CB3A44);
+    const u32 handle = append_c_string_3(game, address_of(message), table_void_message_text);
     const u32 member = call_virtual(game, described, 0x24u, {described}).v0;
     const u32 text = func_08A7BDB0(game, member);
     const u32 second = append_c_string_3(game, handle, text);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08AAF720u, hVoid_to_string, Word, (Game &game, Ptr<hVoid> output, 
     const u32 fourth = append_text_3(game, third, described + 0x14u);
     const u32 fifth = append_c_string_3(game, fourth, text_08CB3A58);
     const u32 sixth = append_unsigned_int(game, fifth, described->f18);
-    append_c_string_3(game, sixth, table_08CB3A5C);
+    append_c_string_3(game, sixth, table_void_sixth_text);
     const Ptr<u32> assembled = func_08AAB540(game, &message);
     String_copy(game, pointer_cast<Object_08B88F44>(output), assembled);
     drop_block_384(game.rt, game.ctx, address_of(message), frame.at(0x0u));

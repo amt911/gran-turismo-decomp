@@ -194,10 +194,10 @@ GT_FUNCTION(0x08C10938u, Class_08CCFEF8_destroy, Void, (Game &game, Ptr<u32> sel
 
 GT_FUNCTION(0x08C10974u, push_node_on_list, Word, (Game &game, Ptr<Object_08C10974> node)) {
     if (node != 0u) {
-        node->fC = g_08D77030;
-        g_08D77030 = node;
+        node->fC = g_node_list_head_3;
+        g_node_list_head_3 = node;
     }
-    return g_08D77030;
+    return g_node_list_head_3;
 }
 
 // mColorInterpolator_call_member for the object that starts 0x38 bytes before `subobject`
@@ -217,10 +217,10 @@ GT_FUNCTION(0x08C10998u, register_color_interpolator_list_property, Void, (Game 
 
 GT_FUNCTION(0x08C109B4u, push_node_on_list_2, Word, (Game &game, Ptr<Object_08C109B4> node)) {
     if (node != 0u) {
-        node->fC = g_08D77034;
-        g_08D77034 = node;
+        node->fC = g_node_list_head_4;
+        g_node_list_head_4 = node;
     }
-    return g_08D77034;
+    return g_node_list_head_4;
 }
 
 GT_FUNCTION(0x08C109D0u, register_color_interpolator_second_list_property, Word, (Game &game, Ptr<Object_08C109B4> self, u32 value, Ptr<Object_08C109D0_2> pair)) {
@@ -299,13 +299,13 @@ GT_FUNCTION(0x08C10D98u, func_08C10D98, Void, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08C10DE0u, get_string_tree_static_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D77020 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D77020)) != 0u) {
+        if (g_string_tree_static_map_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_string_tree_static_map_is_ready)) != 0u) {
             g_08D77048 = &g_08D7703C;
             g_08D7704C = 0u;
             g_08D7703C = 0u;
             g_string_tree_static_root = 0u;
             g_08D77044 = &g_08D7703C;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D77020));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_string_tree_static_map_is_ready));
             (void)libc_atexit(game, 0x08A05BD4u);
         }
     }
@@ -315,13 +315,13 @@ GT_FUNCTION(0x08C10DE0u, get_string_tree_static_map, Word, (Game &game)) {
 GT_FUNCTION(0x08C10E60u, get_mcolor_interpolator_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D77028 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D77028)) != 0u) {
+        if (g_mcolor_interpolator_property_map_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_mcolor_interpolator_property_map_is_ready)) != 0u) {
             g_08D77060 = &g_08D77054;
             g_08D77064 = 0u;
             g_08D77054 = 0u;
             g_mcolor_interpolator_root = 0u;
             g_08D7705C = &g_08D77054;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D77028));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_mcolor_interpolator_property_map_is_ready));
             (void)libc_atexit(game, 0x08A05BE4u);
         }
     }
@@ -507,10 +507,10 @@ GT_FUNCTION(0x08C12018u, mColorFace_get_penumbra_color, Word, (Game &, u32 self)
 
 GT_FUNCTION(0x08C12020u, push_node_on_list_3, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
     if (node != 0u) {
-        node->fC = g_08D77070;
-        g_08D77070 = node;
+        node->fC = g_node_list_head_5;
+        g_node_list_head_5 = node;
     }
-    return g_08D77070;
+    return g_node_list_head_5;
 }
 
 // mColorFace_call_member for the object that starts 0x38 bytes before `subobject`

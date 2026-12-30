@@ -499,7 +499,7 @@ GT_FUNCTION(0x088F957Cu, Class_08CC3F38_record_block_node, Void, (Game &game, Pt
     const Ptr<Object_08885F78_1> first = object->f4;
     const u32 node = block + 0x18u;
     if (block == 0u || node == 0u) return;
-    block->node = node;
+    block->fC = node;
     func_08AF1DC8(game, first, block, 0x90u);
 }
 
@@ -613,7 +613,7 @@ GT_FUNCTION(0x088F9A58u, construct_tag_object, Word, (Game &game, Ptr<Object_088
     object->method_table_2 = methods_08CC3FA0;
     object->method_table_3 = methods_08CC3FBC;
     object->f8 = 0u;
-    object->node = 0u;
+    object->fC = 0u;
     object->helper = 0u;
     object->f14 = 0u;
     Ptr<Object_08BBA6AC> block = address_of(object->entries[0u]);
@@ -1001,7 +1001,7 @@ GT_FUNCTION(0x088FB050u, get_third_table_index, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x088FB08Cu, get_third_table_entry, Word, (Game &game, Ptr<Object_088FB08C> self, u32 entry_index)) {
     const u32 offset = entry_index << 4;
     const Ptr<Object_088FB08C_primary> primary = self->f4;
-    u32 result = data_08C8A45C;
+    u32 result = data_third_table_entry;
     if (primary != 0u) {
         result = primary->fA0 + offset;
     } else {

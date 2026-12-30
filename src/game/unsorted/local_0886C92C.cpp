@@ -64,7 +64,7 @@ GT_FUNCTION(0x0886C92Cu, parse_comma_separated_floats, Void, (Game &game, Ptr<fl
             release_rep(game, field.string_data, empty_rep, frame.at(1));
             break;
         }
-        empty_rep = g_08CB6050;
+        empty_rep = g_empty_float_representation;
         start = comma + 1u;
         release_rep(game, field.string_data, empty_rep, frame.at(1));
         ++fields;

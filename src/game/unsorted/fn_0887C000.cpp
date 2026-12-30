@@ -101,7 +101,7 @@ GT_FUNCTION(0x0887C5A4u, func_0887C5A4, Word, (Game &game, Ptr<Object_0887C5A4> 
 
 // Virtual slot +0xC of the object held by the member at +4.
 GT_FUNCTION(0x0887C5ACu, Class_08CBFE88_call_held_object_virtual, Word, (Game &game, Ptr<Object_0887C4B4> self)) {
-    const Ptr<Object_0887C2BC> holder = self->holder;
+    const Ptr<Object_0887C2BC> holder = self->f4;
     const Ptr<Object_08854CAC> object = holder->owner;
     const Ptr<Object_0887C5AC_vtable> vtable = object->method_table;
     const u32 target = vtable->fC;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x0887C5ACu, Class_08CBFE88_call_held_object_virtual, Word, (Game &g
 }
 
 GT_FUNCTION(0x0887C5D4u, func_0887C5D4, Word, (Game &game, Ptr<Object_0887C4B4> self, Ptr<u32> value)) {
-    return push_value_2(game, self->holder, value);
+    return push_value_2(game, self->f4, value);
 }
 
 GT_FUNCTION(0x0887C894u, func_0887C894, Word, (Game &game, Ptr<Object_0887C894> self, u32 mode)) {
@@ -512,7 +512,7 @@ GT_FUNCTION(0x0887D6FCu, create_objects_from_entries, Void, (Game &game, Ptr<Obj
         pass_member_to_object(game, node, self->f50);
     }
     // The seven words of D_08C8984C (each +0 is a match key tested from +0x18 down to +0).
-    for (u32 i = 0u; i < 7u; ++i) put(game, frame.at(4u * i), word(game, data_08C8984C + 4u * i));
+    for (u32 i = 0u; i < 7u; ++i) put(game, frame.at(4u * i), word(game, data_object_entries + 4u * i));
     for (u32 index = 0u;;) {
         const Ptr<Object_0886A9E0_1> container = self->f50;
         if (signed_of(index) >= signed_of(call_pointer(game, container->table->fC, {container}).v0)) {

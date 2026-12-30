@@ -70,9 +70,9 @@ GT_FUNCTION(0x08B11D20u, destroy_named_object_members, Void, (Game &game, Ptr<Ob
 // Sets the vtables of self, calls func_08B1FD74 on its member at +0xA0, and tail-calls destroy_base_object_and_members(self).
 GT_FUNCTION(0x08B17C78u, func_08B17C78, Void, (Game &game, Ptr<Object_08B179F0> self)) {
     self->method_table = methods_08CD91C8;
-    self->record_link.method_table = methods_08CD7C98;
+    self->fA0.method_table = methods_08CD7C98;
     GT_FRAME(0x10u);
-    func_08B1FD74(game, address_of(self->record_link));
+    func_08B1FD74(game, address_of(self->fA0));
     frame.close();
     destroy_base_object_and_members(game, pointer_cast<Object_08B11830>(self));
 }

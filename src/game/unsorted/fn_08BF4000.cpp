@@ -62,10 +62,10 @@ GT_FUNCTION(0x08BF4080u, mSound_get_class, Word, (Game &game, Ptr<mSound> self))
 
 GT_FUNCTION(0x08BF409Cu, func_08BF409C, Word, (Game &game, Ptr<Object_08BF409C> node)) {
     if (node != 0u) {
-        node->fC = g_08D76C28;
-        g_08D76C28 = node;
+        node->fC = g_list_node_head_b;
+        g_list_node_head_b = node;
     }
-    return g_08D76C28;
+    return g_list_node_head_b;
 }
 
 // mScaleBar_call_member for the object that starts 0x38 bytes before `part`
@@ -105,13 +105,13 @@ GT_FUNCTION(0x08BF4188u, func_08BF4188, DoubleWord, (Game &game, Ptr<Object_08BF
 GT_FUNCTION(0x08BF4318u, get_scale_bar_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76C20 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76C20)) != 0u) {
-            g_08D76C3C = &g_08D76C30;
-            g_08D76C40 = 0u;
-            g_08D76C30 = 0u;
+        if (g_scale_bar_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_scale_bar_is_ready)) != 0u) {
+            g_scale_bar_map_right = &g_scale_bar_map_color;
+            g_scale_bar_map_count = 0u;
+            g_scale_bar_map_color = 0u;
             g_scale_bar_map_root = 0u;
-            g_08D76C38 = &g_08D76C30;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76C20));
+            g_scale_bar_map_left = &g_scale_bar_map_color;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_scale_bar_is_ready));
             (void)libc_atexit(game, 0x0899E198u);
         }
     }
@@ -161,10 +161,10 @@ GT_FUNCTION(0x08BF4654u, Class_08CCE6E0_destroy_and_free, Void, (Game &game, Ptr
 
 GT_FUNCTION(0x08BF4688u, func_08BF4688, Word, (Game &game, Ptr<Object_08BF4688> node)) {
     if (node != 0u) {
-        node->fC = g_08D76C58;
-        g_08D76C58 = node;
+        node->fC = g_list_node_head_c;
+        g_list_node_head_c = node;
     }
-    return g_08D76C58;
+    return g_list_node_head_c;
 }
 
 // mScalarInterpolator_call_member for a pointer to the part 0x38 bytes into the object
@@ -184,10 +184,10 @@ GT_FUNCTION(0x08BF46ACu, init_scalar_interpolator_member_node, Void, (Game &game
 
 GT_FUNCTION(0x08BF46C8u, func_08BF46C8, Word, (Game &game, Ptr<Object_08BF46C8> node)) {
     if (node != 0u) {
-        node->fC = g_08D76C5C;
-        g_08D76C5C = node;
+        node->fC = g_list_node_head_d;
+        g_list_node_head_d = node;
     }
-    return g_08D76C5C;
+    return g_list_node_head_d;
 }
 
 GT_FUNCTION(0x08BF46E4u, initialize_global_node_3, Word, (Game &game, Ptr<Object_08BF46C8> self, u32 value, Ptr<Object_08BF46E4_2> pair)) {
@@ -481,10 +481,10 @@ GT_FUNCTION(0x08BF5A88u, mRootWindow_set_react_event, Word, (Game &game, Ptr<Obj
 
 GT_FUNCTION(0x08BF5A9Cu, func_08BF5A9C, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
     if (node != 0u) {
-        node->fC = g_08D76C98;
-        g_08D76C98 = node;
+        node->fC = g_list_node_head_e;
+        g_list_node_head_e = node;
     }
-    return g_08D76C98;
+    return g_list_node_head_e;
 }
 
 // mRootWindow_call_member for a pointer to the part 0x38 bytes into the object
@@ -626,13 +626,13 @@ GT_FUNCTION(0x08BF6590u, mRootWindow_set_navigate_sound, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08BF6DC0u, get_root_window_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76C90 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76C90)) != 0u) {
-            g_08D76CAC = &g_08D76CA0;
-            g_08D76CB0 = 0u;
-            g_08D76CA0 = 0u;
+        if (g_root_window_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_root_window_is_ready)) != 0u) {
+            g_root_window_map_right = &g_root_window_map_color;
+            g_root_window_map_count = 0u;
+            g_root_window_map_color = 0u;
             g_root_window_map_root = 0u;
-            g_08D76CA8 = &g_08D76CA0;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76C90));
+            g_root_window_map_left = &g_root_window_map_color;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_root_window_is_ready));
             (void)libc_atexit(game, 0x089A4C08u);
         }
     }
