@@ -5,6 +5,7 @@
 #include "gt/globals/08CB6.hpp"
 #include "gt/globals/08D6C.hpp"
 #include "gt/render/commands.hpp"
+#include "gt/render/output.hpp"
 #include "gt/render/state.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/shared.hpp"
@@ -63,21 +64,13 @@ GT_FUNCTION(0x08B544B0u, PspLists_make_palette_copies, Void, (Game &game, u32 ta
 // Branches the routes do not take (checked against the asm by hand): none, the function is straight-line.
 GT_FUNCTION(0x08B54694u, PspLists_copy_palettes, Void, (Game &game, u32 from, u32 to)) {
     const u32 copy_list = g_08D6CDE4;
-    const Ptr<render::List> list = render_state->list;
     const u32 second = render::command(Command::CopyFromWidth, ((from >> 24) << 16) | 0x100u);
     const u32 fourth = render::command(Command::CopyToWidth, ((to >> 24) << 16) | 0x10u);
     const u32 fifth = render::base_of(copy_list);
     const u32 sixth = render::command(Command::Call, copy_list);
     const u32 first = render::command(Command::CopyFrom, from);
     const u32 third = render::command(Command::CopyTo, to);
-    list->word[0] = first;
-    list->word[1] = second;
-    list->word[2] = third;
-    list->word[3] = fourth;
-    list->word[4] = fifth;
-    list->word[5] = sixth;
-    list->word[6] = render::command(Command::TextureSync);
-    render_state->list = list + 0x1Cu;
+    render::write(first, second, third, fourth, fifth, sixth, render::command(Command::TextureSync));
 }
 
 GT_FUNCTION(0x08B54720u, func_08B54720, Void, (Game &game, Ptr<Object_08B54720> self, u32 value)) {

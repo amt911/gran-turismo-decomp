@@ -74,22 +74,23 @@ not on the screen. So a model changes in two moments only, when it is loaded and
 **Produces:** `GT_DRAW_LOG=FILE`: one line for each picture: number, vblank, how many batches, vertices and indices, and an FNV-1a hash of 64 bits of each of the three. `GT_DRAW_WORDS=N` writes picture N in full,
 one batch a line. `void gt::log_picture(std::span<const Batch>, std::span<const UploadVertex>, std::span<const u32>, u64 vblank)`. A batch is hashed field by field: its padding is not data.
 
-- [ ] Test first: one field of one batch, one vertex and one index changed, each changes its own hash and no other; a picture without draws has a line too.
-- [ ] See it fail, write it, see it pass.
-- [ ] The three routes twice with `NativeGE=true` and without dropping pictures: the two records are equal. If they are not, the cause is found before going on: every later task rests on this.
-- [ ] Sabotage: one bit of one vertex colour. The record says which picture differs first.
-- [ ] Commit.
+- [x] Test first: one field of one batch, one vertex and one index changed, each changes its own hash and no other; a picture without draws has a line too.
+- [x] See it fail, write it, see it pass.
+- [x] The three routes twice with `NativeGE=true` and without dropping pictures: the two records are equal. If they are not, the cause is found before going on: every later task rests on this.
+- [x] Sabotage: one bit of one vertex colour. The record says which picture differs first.
+- [x] Commit.
 
 ## Task 2: commands go out through one place
 
 **Files:** create `include/gt/render/output.hpp`; modify the 11 sources of `src/render/psp_lists/` that write commands.
 
-**Produces:** `render::write({{Command, u32}, …})` (gives the end of the list before, as the functions do today), `render::call(u32 block)`, `render::draw(Shape, u32 vertices)`. With lists each one writes the words of today in the same order.
+**Produces:** `render::write(words…)` (gives where the first one is), `render::write_call(state, block)`, `render::write_draw(state, vertices, format, shape, count)`, and `render::Output` for
+commands whose number is not known beforehand. A word already is a command and its value (`command(...)`, `draw(...)`), so they take words and not pairs. With lists each one writes the words of today in the same order.
 
-- [ ] Test first (`render_names_test` has the commands of 60 functions already): it passes before and after. A pytest fails if a source of the library writes `list->word` outside `output.hpp`.
-- [ ] The sources, one area at a time. `tools.same_code`: what is not `same` goes through random inputs.
-- [ ] The three routes, both forms: the lists are the same, word for word.
-- [ ] Commit for each area.
+- [x] Test first (`render_names_test` has the commands of 60 functions already): it passes before and after. A pytest fails if a source of the library writes `list->word` outside `output.hpp`.
+- [x] The sources, one area at a time. `tools.same_code`: what is not `same` goes through random inputs.
+- [x] The three routes, both forms: the lists are the same, word for word.
+- [x] Commit for each area.
 
 ## Task 3: a picture is a C++ object
 

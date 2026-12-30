@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
 from tools.render_names import Function, commands_of, header, main, problems, read_library, read_table, rewrite, symbols, table_text
+
+ROOT = Path(__file__).resolve().parents[2]
 
 SCISSOR = Function(0x08B58978, "set_scissor", "void", "writes ScissorStart ScissorEnd")
 SIDE = Function(0x08B587EC, "culled_side", "u32", "read: what set_culled_side keeps")
@@ -146,3 +150,15 @@ def test_the_symbols():
 
 def test_the_real_tree_is_as_the_table_says():
     assert main(["--check"]) == 0
+
+
+def test_commands_go_out_through_one_place():
+    """Only include/gt/render/output.hpp adds to the open list. What is left: lists.cpp opens and closes the list, and texture_copies.cpp leaves in it a block that
+    the chip jumps over now and is called later."""
+    left = {"lists.cpp": 2, "texture_copies.cpp": 3}  # words written in each: the jump over an inner list, and over that block
+    found = {}
+    for source in sorted((ROOT / "src" / "render" / "psp_lists").glob("*.cpp")):
+        words = re.findall(r"->word\[[^]]*\]\s*=", source.read_text(encoding="utf-8"))
+        if words:
+            found[source.name] = len(words)
+    assert found == left

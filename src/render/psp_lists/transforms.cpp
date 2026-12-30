@@ -3,6 +3,7 @@
 #include "gt/game/typed.hpp"
 #include "gt/globals/08D6C.hpp"
 #include "gt/render/commands.hpp"
+#include "gt/render/output.hpp"
 #include "gt/render/state.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/08B5.hpp"
@@ -42,16 +43,6 @@ u32 current_matrix() {
 
 // Appends to the list the four commands that draw the vertices at `vertices` (BASE, VADDR, the
 // vertex type and the primitive), moves the write pointer past them and returns where they were written.
-static u32 append_draw_644(Ptr<render::State> state, u32 vertices, u32 vertex_type, u32 primitive) {
-    const Ptr<render::List> list = state->list;
-    list->word[0] = render::base_of(vertices);
-    list->word[1] = render::command(render::Command::Vertices, vertices);
-    list->word[2] = vertex_type;
-    list->word[3] = primitive;
-    state->list = list + 0x10u;
-    return list;
-}
-
 } // namespace
 
 GT_FUNCTION(0x08B5A558u, PspLists_transform_point_with, Void, (Game &game, u32 which, u32 out, u32 point, u32 transposed, u32 inverted)) {
@@ -164,7 +155,7 @@ GT_FUNCTION(0x08B5A878u, func_08B5A878, Word, (Game &game, Ptr<Object_08B5A878> 
     const float to_y = to->f4;
     second->fC = 0u;
     second->f8 = to_y;
-    return append_draw_644(state, first, render::command(Command::VertexFormat, 0x00019Cu), render::draw(6u, 2u));
+    return render::write_draw(state, first, 0x00019Cu, 6u, 2u);
 }
 
 } // namespace gt::game

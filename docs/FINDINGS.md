@@ -4991,3 +4991,14 @@ comments too. Now an address is always changed into the name. The trial of a rea
 once with all the files: several at the same time delete each other's compiled headers.
 
 Found: 2026-12-29 · tools/names.py, tools/same_code.py
+## Two equal draws looked different by the bytes between their fields (2026-12-29)
+
+Two runs of one program gave the graphics card the same vertices in another number of draws: 153 or 158 for the same picture, in up to two of every three pictures. The renderer joins a
+draw to the one before when their states are equal by `memcmp`, and nine gaps between fields had whatever the memory had before. A note in the code said that the gaps were zero.
+Nothing was drawn wrong, but it did more work than needed, and what the card gets could not be compared between two builds. Now each gap is a field with a 0 and `-Wpadded` is an error for
+those structs (patch 0078). clang gives that error only in a source that uses the struct: a header compiled alone passes.
+
+The first explanation was another one, and also true: the hash of a texture that the game writes while the other thread draws. With both in one thread (`LCS_GE_ASYNC=0`) more pictures
+differed, not fewer. Rule: an explanation is tried by taking its cause away; if the difference stays, there is another one.
+
+Found: 2026-12-29 · tools/patches/lcs-recomp/0078-no-gaps-in-what-is-compared.patch, host/draw_log.hpp
