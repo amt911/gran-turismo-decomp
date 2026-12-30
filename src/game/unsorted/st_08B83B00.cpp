@@ -11,18 +11,6 @@ namespace gt::game {
 
 using namespace structured;
 
-// Fills `count` bytes at `destination` with the byte `value` (nothing when count is 0); v0 is not touched.
-GT_FUNCTION(0x08B83B00u, fill_bytes, Void, (Game &game, Ptr<u8> destination, u32 value, u32 count)) {
-    u32 done = 0u;
-    if (count != 0u) {
-        do {
-            ++done;
-            *destination = value;
-            ++destination;
-        } while (done < count);
-    }
-}
-
 // Copies count (a1) 8-byte pairs from source (a2), always the same one, to destination (a0) onwards; a null destination
 // slot is skipped. v0/v1 are left with the last pair copied, untouched when none was.
 GT_FUNCTION(0x08B92B90u, fill_n_pairs, Void, (Game &game, Ptr<Object_08B92B90> destination, u32 count, Ptr<Object_08B92B90_2> source)) {

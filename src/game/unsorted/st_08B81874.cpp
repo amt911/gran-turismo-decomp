@@ -24,10 +24,6 @@ namespace st_08B81874 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-} // namespace
-
 } // namespace st_08B81874
 } // namespace gt::game
 
@@ -109,64 +105,6 @@ GT_FUNCTION(0x08B820E0u, divide_big_integers_as_double, DoubleWord, (Game &game,
         second_high -= adjustment;
     }
     return divide_doubles(game, first_low, first_high, second_low, second_high);
-}
-
-// Returns the word at +0x1C of entry `index` (64-byte entries, 8 of them) of the table at 0x08D73CD4, or 0x80440005 out of range.
-GT_FUNCTION(0x08B82B28u, is_channel_playing, Word, (Game &game, u32 index)) {
-    if (index >= 8u) {
-        return 0x80440005u;
-    }
-    return word(game, table_08D73CD4 + index * 0x40u + 0x1Cu);
-}
-
-// One-time start of the sound library with the given grain: initialises the Sas core, then (only if the init word is already set)
-// resets its 32 voices, and sets the word. Returns 0, the init error, or 0x80420101 when already started.
-GT_FUNCTION(0x08B83CE8u, initialize_sas, Word, (Game &game, u32 grain)) {
-    u32 result = 0u;
-    constexpr Ptr<u32> started = &g_08D740F8;
-    constexpr u32 core = data_08D74100;
-    GT_FRAME(0x20u);
-    if (*started != 0u) {
-        return 0x80420101u;
-    }
-    if ((result = platform::sas_init(game, core, grain, 32u, 0u, 44100u)) != 0u) return result;
-    for (u32 voice = 0u; voice < 32u; ++voice) {
-        if (*started == 0u) continue;
-        platform::sas_set_pitch(game, core, voice, 0x1000);
-        if (*started == 0u) continue;
-        platform::sas_set_simple_adsr(game, core, voice, 0xFu, 0x5FC0u);
-        if (*started == 0u) continue;
-        platform::sas_set_volume(game, core, voice, 0, 0, 0, 0);
-    }
-    *started = 1u;
-    return 0u;
-}
-
-// When the sound library is started and voice < 32, calls platform::sas_set_pause with the voice's bit and the second argument.
-GT_FUNCTION(0x08B83E60u, set_voice_pause, Void, (Game &game, u32 voice, u32 setting)) {
-    const u32 started = g_08D740F8;
-    GT_FRAME(0x10u);
-    if (started == 0u) {
-        return;
-    }
-    if (voice < 32u) platform::sas_set_pause(game, data_08D74100, 1u << (voice & 31u), setting);
-}
-
-// When the sound library is started, passes the value to platform::sas_get_envelope_height for the Sas core.
-GT_FUNCTION(0x08B842ACu, get_envelope_height, Word, (Game &game, u32 value)) {
-    const u32 started = g_08D740F8;
-    GT_FRAME(0x10u);
-    if (started != 0u) return platform::sas_get_envelope_height(game, data_08D74100, value);
-    return 0x80420100u;
-}
-
-// Clears the sound library's started word. Returns 0, or 0x80420100 when the word was not 1.
-GT_FUNCTION(0x08B84698u, mark_sas_stopped, Void, (Game &game)) {
-    constexpr Ptr<u32> started = &g_08D740F8;
-    if (*started != 1u) {
-        return;
-    }
-    *started = 0u;
 }
 
 // Builds a holder with 0x08A9B748 from the data at 0x08CF6ED8 and stores what it holds in the holder at object + 0x14.

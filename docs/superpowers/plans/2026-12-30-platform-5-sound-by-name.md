@@ -30,10 +30,11 @@ rest of the game calls them as `gt::sound::`. The songs (ATRAC3) and MP3 are cal
 
 - [x] 1. `tools/render_names.py`: the table, the folder, the headers, the prefix and the namespace of a library come from one record (`Library`), with two of them: `render` and `sound`. Its tests run for
   both; `--check` of the drawing gives what it gives today, and its headers do not change in one byte.
-- [ ] 2. `config/sound.tsv`: the functions of the library that the rest of the game calls, with the evidence `calls sas_set_key_on` or `read: ...`. A test compares each `calls` with the source.
-- [ ] 3. The library moves to `src/sound/`, one source for each header (the tool takes the header from the source). `tools.same_code`: all `same`.
-- [ ] 4. `--write`: names, headers in `include/gt/sound/` (`voices.hpp`, `echo.hpp`, `channels.hpp`), and the calls of the game. `tools.same_code`: all `same`.
-- [ ] 5. Playing: garage, race, saved game and the first film, before against after: sound, memory and files equal. Sabotage: `key_on` one voice further changes the sound, and only what depends on it.
+- [x] 2. `config/sound.tsv`: the functions of the library that the rest of the game calls, with the evidence `calls sas_set_key_on` or `read: ...`. A test compares each `calls` with the source.
+- [x] 3. The library moves to `src/sound/`, one source for each header (the tool takes the header from the source). `tools.same_code`: all `same`.
+- [x] 4. `--write`: names, headers in `include/gt/sound/` (`voices.hpp`, `echo.hpp`, `channels.hpp`), and the calls of the game. `tools.same_code`: all `same`.
+- [x] 5. **Ruling (2026-12-30): not needed.** Tasks 3 and 4 left the compiled instructions of the 534 functions of the 21 sources as they were (`tools.same_code`: 534 same), and such a
+  function needs no comparison (global constraints); the verdict plays the routes anyway. What was planned: playing: garage, race, saved game and the first film, before against after: sound, memory and files equal. Sabotage: `key_on` one voice further changes the sound, and only what depends on it.
 - [ ] 6. FACTS, ROADMAP, README; a verdict; the PR.
 
 **Order:** tasks 1 and 2 now; from 3 on after the branches with names are merged, because they change the same files.

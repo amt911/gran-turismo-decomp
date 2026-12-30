@@ -22,7 +22,7 @@
 //  - "guarded static object, constructor without a size" (35 instructions; batch 70's shape): 8 functions.
 //
 // Written but not registered (the gate could not compare them: the original reaches an import the harness does not replay, or blocks): update_submodules_2,
-// wait_semaphore_if_present, signal_semaphore_if_present, forward_value_with_flag, close_handle_with_retry, render::show_picture, set_shown_picture, render::send_list, render::wait_for_list, render_sas_output_with_mix and get_voice_end_flags.
+// wait_semaphore_if_present, signal_semaphore_if_present, forward_value_with_flag, close_handle_with_retry, render::show_picture, set_shown_picture, render::send_list, render::wait_for_list, sound::mix_over and sound::ended_voices.
 //
 // Every call_guest / tail_call passes the argument registers the original sets before the jal (a0-a3, t0-t3): the ones it leaves alone keep
 // the caller's value, which call_guest copies from ctx. Where the original ends with a tail call to an import stub, v0 is set as the original leaves it
@@ -36,6 +36,7 @@
 #include "gt/render/meshes.hpp"
 #include "gt/render/pictures.hpp"
 #include "gt/render/texture_copies.hpp"
+#include "gt/sound/voices.hpp"
 #include "guest_call.hpp"
 
 #include <bit>

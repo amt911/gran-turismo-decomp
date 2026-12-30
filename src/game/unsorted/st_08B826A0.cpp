@@ -20,35 +20,6 @@ namespace gt::game {
 
 using namespace structured;
 
-// When the word at 0x08D72E4C is 1, frees the handle at 0x08D740D8 and the three at 0x08D740EC with platform::audio_ch_release(handle, 1),
-// then clears three words; answers 0x80440002 unless it ran, then 0.
-GT_FUNCTION(0x08B82FFCu, release_audio_channels, Void, (Game &game)) {
-    GT_FRAME(0x10u);
-    if (g_08D72E4C == 1u) {
-        platform::audio_ch_release(game, g_08D740D8);
-        const Ptr<Object_08B82FFC_table> table = pointer_cast<Object_08B82FFC_table>(table_08D740EC);
-        platform::audio_ch_release(game, table->f0);
-        platform::audio_ch_release(game, table->f4);
-        platform::audio_ch_release(game, table->f8);
-        g_08D740E4 = 0u;
-        g_08D72E4C = 0u;
-        g_08D740E0 = 0u;
-    }
-}
-
-// Answers 0x80420100 while 0x08D740F8 is 0, 0x80420005 when `address` is 0 or not 64-aligned, else the result of
-// platform::sas_core_with_mix(0x08D74100, address, size, flags).
-GT_FUNCTION(0x08B83C84u, render_sas_output_with_mix, Word, (Game &game, u32 address, u32 size, u32 flags)) {
-    GT_FRAME(0x10u);
-    if (g_08D740F8 == 0u) {
-        return 0x80420100u;
-    }
-    if (address == 0u || (address & 0x3Fu) != 0u) {
-        return 0x80420005u;
-    }
-    return platform::sas_core_with_mix(game, data_08D74100, address, size, flags);
-}
-
 // Deleting destructor of `object`: installs the vtable 0x08CB6FE0, releases the 26 pointers object+0xA0..+0x3C and the one at
 // +0x38 with 0x08A5B930 when non-zero, calls 0x08A7D4E4(object), then tail-calls 0x08A5BC54(object, 0xA4, 4).
 GT_FUNCTION(0x08B85D54u, hClass_destroy_and_free, Void, (Game &game, Ptr<Object_089675A0> object)) {
