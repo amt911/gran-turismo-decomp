@@ -4,7 +4,9 @@ The stacks are left out: only the first run writes its variables there. And a wo
 in both, whatever the address (a few frames stay in the emulated stack, at another depth), also when it is not at a multiple of four: a text copied with
 more length than it has takes along what was in the frame. Everything else has to be equal.
 
-Usage (from the repository root): .venv/bin/python -m tools.compare_memory RAM_A.bin RAM_B.bin STACKS_A.txt
+--lists FILE leaves out more memory: that of the lists of commands, when the second run draws without them (GT_RAM_DUMP writes the file).
+
+Usage (from the repository root): .venv/bin/python -m tools.compare_memory RAM_A.bin RAM_B.bin STACKS_A.txt [--lists LISTS_B.txt]
 Exit 1 when something differs; prints the first words that do.
 """
 
@@ -42,7 +44,7 @@ def _pointer_across(a: bytes, b: bytes, at: int, first: Sequence[Range], second:
     return False
 
 
-def differences(a: bytes, b: bytes, stacks: Sequence[Range]) -> list[tuple[int, int, int]]:
+def differences(a: bytes, b: bytes, stacks: Sequence[Range], lists: Sequence[Range] = ()) -> list[tuple[int, int, int]]:
     """(address, word of the first run, word of the second) for each word that is not the same; two sizes are one difference."""
     if len(a) != len(b):
         return [(BASE, len(a), len(b))]
@@ -55,7 +57,7 @@ def differences(a: bytes, b: bytes, stacks: Sequence[Range]) -> list[tuple[int, 
         words = len(left) // 4
         for index, (x, y) in enumerate(zip(struct.unpack(f"<{words}I", left), struct.unpack(f"<{words}I", right), strict=True)):
             address = BASE + page + 4 * index
-            if x == y or _within(address, stacks) or _pointer_across(a, b, page + 4 * index, stacks, anywhere):
+            if x == y or _within(address, stacks) or _within(address, lists) or _pointer_across(a, b, page + 4 * index, stacks, anywhere):
                 continue
             found.append((address, x, y))
     return found
@@ -66,8 +68,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("first", type=Path)
     parser.add_argument("second", type=Path)
     parser.add_argument("stacks", type=Path)
+    parser.add_argument("--lists", type=Path)
     args = parser.parse_args(argv)
-    found = differences(args.first.read_bytes(), args.second.read_bytes(), read_stacks(args.stacks))
+    found = differences(args.first.read_bytes(), args.second.read_bytes(), read_stacks(args.stacks), read_stacks(args.lists) if args.lists else ())
     if found:
         print(f"{len(found)} words differ: " + ", ".join(f"{address:08X} {x:08X} {y:08X}" for address, x, y in found[:4]))
     return 1 if found else 0

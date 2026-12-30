@@ -65,6 +65,7 @@ bool ge_gpu_backend_stage_vertices(const GeGpuDrawDescriptor &, std::span<const 
 bool ge_gpu_backend_texture_available(const GeGpuDrawDescriptor &) noexcept { return false; }
 void ge_gpu_backend_note_guest_write(std::uint32_t, std::uint32_t) noexcept {}
 std::uint64_t ge_gpu_backend_write_clock() noexcept { return 0u; }
+bool ge_gpu_backend_append_strips(const GeGpuDrawDescriptor &, const GeGpuHardwareTransform &, const GeGpuStrips &, std::span<const GeGpuLevel>) noexcept { return false; }
 void ge_gpu_backend_finalize_texture_key(GeGpuDrawDescriptor &) noexcept {}
 bool ge_gpu_backend_texture_needed(const GeGpuDrawDescriptor &) noexcept { return false; }
 bool ge_gpu_backend_texture_signature_needed(const GeGpuDrawDescriptor &) noexcept { return false; }
@@ -82,6 +83,7 @@ const LcsConfiguration &lcs_render_configuration() {
     return configuration;
 }
 bool rendering_keep_temporal_jitter() noexcept { return true; }  // no GPU path here (GT patch 0048)
+bool rendering_direct() noexcept { return false; }  // the software renderer reads the lists (GT patch 0079)
 bool ge_gpu_backend_active() noexcept { return false; }
 bool ge_gpu_backend_finish_color_frame(std::uint64_t) noexcept { return false; }
 GeGpuPerf ge_gpu_backend_take_perf() noexcept { return {}; }
