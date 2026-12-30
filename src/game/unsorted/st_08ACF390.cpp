@@ -20,7 +20,7 @@ using namespace structured;
 
 // Refresh handler for the object at a0: notifies the +0xFC tracker, swaps the global token at 0x08D00414, samples the timer at
 // +0xB8 into +0xF0/+0xF4, flips the flag at +0xF8, asks the vtable slot +8 whether to tear down, and reports the timer in seconds.
-GT_FUNCTION(0x08ACF390u, func_08ACF390, Word, (Game &game, Ptr<Object_08ACEFD4> object)) {
+GT_FUNCTION(0x08ACF390u, Class_08CD6B38_refresh_timer_and_report_seconds, Word, (Game &game, Ptr<Object_08ACEFD4> object)) {
     const Ptr<Object_08AF4E9C> tracker = object + 0xFCu;
     const Ptr<Object_08ACD7F4_1> timer = address_of(object->fB8);
     const Ptr<Object_08ACF390_slot> slot = &g_08D00414;

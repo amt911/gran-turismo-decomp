@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C78130u, close_file_stream, Word, (Game &game, Ptr<Object_08C76A
     stream->f10 = 0u;
     stream->f18 = 0u;
     for (u32 i = 0u; i < 6u; ++i) stream->f48[i] = state[i];
-    const bool ready = func_08B61674(game, address_of(stream->f24)) != 0u;
+    const bool ready = close_stream_slot(game, address_of(stream->f24)) != 0u;
     return ready && !failed ? stream.address : 0u;
 }
 
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08C78CC0u, Filebuf_seekpos, Word, (Game &game, Ptr<u32> result, Pt
 
 // Constructor of the object: builds the member at +0xA8 (0x08B65660), installs the vtables, clears the member's fields,
 // then runs 0x08C771D4 on the base at +4 and 0x08C54A7C to attach it to the member.
-GT_FUNCTION(0x08C79A90u, func_08C79A90, Word, (Game &game, Ptr<Object_08C79A90> object)) {
+GT_FUNCTION(0x08C79A90u, construct_stream_with_cleared_member, Word, (Game &game, Ptr<Object_08C79A90> object)) {
     const Ptr<Object_08B6534C> member = address_of(object->fA8);
     const Ptr<Object_08C7863C> base = address_of(object->f4);
     const Ptr<Object_08C79A90_table> table = &g_08CDC358;

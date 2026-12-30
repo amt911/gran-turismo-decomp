@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A6A6F0u, hSymbol_format_escaped_string, Word, (Game &game, Ptr<h
             const Ptr<Object_08A6A6F0_header> header = data - 0xCu;
             const u32 length = word(game, data - 0xCu) + 1u;
             if (header->f4 < length || header->f8 > 0) {
-                func_08B864EC(game, pointer_cast<u32>(out), length);
+                reserve_byte_string_capacity(game, pointer_cast<u32>(out), length);
                 data = out->f0;
             }
             put8(game, data + word(game, data - 0xCu), static_cast<u32>(character));

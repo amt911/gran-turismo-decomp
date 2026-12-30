@@ -36,12 +36,12 @@ void release_text(Game &game, u32 data) {
 // Walks the list of names (nodes: text at +0, next at +0xC) and inserts each into the tree `tree`.
 GT_FUNCTION(0x08975088u, insert_listed_names_into_tree, Void, (Game &game, Ptr<Object_0896BF44> tree)) {
     GT_FRAME(0x50u);
-    func_089D7BE0(game, tree);
-    for (Ptr<Object_08975088_node> node = func_08BEC8E8(game, 0u); node != 0u; node = node->fC) {
+    register_listed_names_3(game, tree);
+    for (Ptr<Object_08975088_node> node = push_listed_name_node(game, 0u); node != 0u; node = node->fC) {
         String_from_text(game, frame.at(4u), node->f0, frame.at(2u));
         String_copy(game, frame.at(0x10u), frame.at(4u));
         put(game, frame.at(0x14u), node);
-        const u64 inserted = func_08BE9D90(game, tree, frame.at(0x10u));
+        const u64 inserted = find_or_insert_string_key_3(game, tree, frame.at(0x10u));
         const u32 found = static_cast<u32>(inserted);
         const u32 added = static_cast<u32>(inserted >> 32);
         put(game, frame.at(0x24u), added);

@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B8CC60u, Class_08CBE9C8_call_chained_member_functions_2, Word, (
     return ptmf_chain(game, self, base, flag_word, 0x14u, 0x24u);
 }
 
-GT_FUNCTION(0x08B9D1F0u, func_08B9D1F0, Void, (Game &game)) {
+GT_FUNCTION(0x08B9D1F0u, init_registrar_static_entry, Void, (Game &game)) {
     guarded_init(game, data_08D75688, 0x08B9D090u, 0x08B9BDE0u, text_08CA0104);
 }
 
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B9DCE4u, func_08B9DCE4, Void, (Game &game)) {
     guarded_init(game, data_08D756B0, 0x08B9DB84u, 0x08B9BED0u, text_08CA0130);
 }
 
-GT_FUNCTION(0x08B9E328u, func_08B9E328, Void, (Game &game)) {
+GT_FUNCTION(0x08B9E328u, init_eight_record_entry, Void, (Game &game)) {
     guarded_init(game, data_08D75690, 0x08B9E208u, 0x08B9BED0u, text_08CA0134);
 }
 

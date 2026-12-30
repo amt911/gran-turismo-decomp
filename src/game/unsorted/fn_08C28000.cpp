@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C28268u, func_08C28268, DoubleWord, (Game &game, Ptr<Object_08C2
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08C28510u, func_08C28510, Word, (Game &game, Ptr<Object_08808D54> self, u32 owner, Ptr<Object_08C28510_2> source)) {
+GT_FUNCTION(0x08C28510u, register_method_object_member_pair, Word, (Game &game, Ptr<Object_08808D54> self, u32 owner, Ptr<Object_08C28510_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C28418_2, local_0, 0u);
     GT_LOCAL(Object_08C28418_3, local_8, 8u);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08C28510u, func_08C28510, Word, (Game &game, Ptr<Object_08808D54> 
     local_8.f0 = arg_lo;
     local_0.f0 = static_lo;
     local_0.f4 = static_hi;
-    return func_08C28418(game, self, owner, &local_0, &local_8);
+    return register_method_object_property(game, self, owner, &local_0, &local_8);
 }
 
 GT_FUNCTION(0x08C2859Cu, Class_08CD4168_destroy_and_free, Void, (Game &game, Ptr<Object_08C2822C> self)) {
@@ -98,11 +98,11 @@ GT_FUNCTION(0x08C28634u, func_08C28634, Word, (Game &game, Ptr<Object_08C28634> 
     return first != second ? 1u : 0u;
 }
 
-GT_FUNCTION(0x08C28648u, func_08C28648, Void, (Game &game, Ptr<Object_08C28648> owner, Ptr<Object_08C28648_1> node)) {
+GT_FUNCTION(0x08C28648u, destroy_map_tree_nodes, Void, (Game &game, Ptr<Object_08C28648> owner, Ptr<Object_08C28648_1> node)) {
     if (node == 0u) return;
     GT_FRAME(0x20u);
     do {
-        (void)func_08C28648(game, owner, node->fC);
+        (void)destroy_map_tree_nodes(game, owner, node->fC);
         const Ptr<Object_08C28648_1> left = node->f8;
         (void)gt_core_holder_destroy(game, node + 0x14u);
         (void)gt_core_holder_destroy(game, address_of(node->f10));
@@ -111,10 +111,10 @@ GT_FUNCTION(0x08C28648u, func_08C28648, Void, (Game &game, Ptr<Object_08C28648> 
     } while (node != 0u);
 }
 
-// func_08C28D70(tree, hint, value) -> node: libstdc++'s insert_unique with a position hint for a red-black tree
+// insert_script_value_tree_with_hint(tree, hint, value) -> node: libstdc++'s insert_unique with a position hint for a red-black tree
 // (header at tree+4: leftmost +0xC, rightmost +0x10, count +0x14; node key at +0x10) whose keys are script values,
 // compared through (tree->0)->0x2C with its slot 0xCC and the result's slot 0x30.
-GT_FUNCTION(0x08C28D70u, func_08C28D70, Word, (Game &game, Ptr<Object_08C28918> tree, Ptr<Object_08B5F174> hint, Ptr<Object_08C28918_3> value)) {
+GT_FUNCTION(0x08C28D70u, insert_script_value_tree_with_hint, Word, (Game &game, Ptr<Object_08C28918> tree, Ptr<Object_08B5F174> hint, Ptr<Object_08C28918_3> value)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, result, 0u);
     const u32 arguments = frame.at(0x1Cu);
@@ -413,7 +413,7 @@ GT_FUNCTION(0x08C2A3FCu, get_function_pair_2, DoubleWord, (Game &game, Ptr<Objec
 // 0x08C2A444 (a0 = target, a1 = argument, a2 = pair, a3 = pair): allocates a 0x24-byte node (0x08A5BC20), constructs it (0x08A80214) with the
 // vtable 0x08CD4300 and the fields +0x14 = a2[0], +0x18 = a2[1], +0x1C = a3[0], +0x20 = a3[1], wraps it in a holder at sp (0x08A5D414 with
 // sp+4) and hands it on (0x08A7C5C8(a0, sp+4)).
-GT_FUNCTION(0x08C2A444u, func_08C2A444, Word, (Game &game, Ptr<Object_08808D54> target, u32 argument_value, Ptr<Object_08C2A444_2> pair_a, Ptr<Object_08C2A444_3> pair_b)) {
+GT_FUNCTION(0x08C2A444u, construct_function_object_property, Word, (Game &game, Ptr<Object_08808D54> target, u32 argument_value, Ptr<Object_08C2A444_2> pair_a, Ptr<Object_08C2A444_3> pair_b)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
@@ -434,7 +434,7 @@ GT_FUNCTION(0x08C2A444u, func_08C2A444, Word, (Game &game, Ptr<Object_08808D54> 
     return gt_core_holder_destroy(game, &holder.f0);
 }
 
-GT_FUNCTION(0x08C2A53Cu, func_08C2A53C, Word, (Game &game, Ptr<Object_08808D54> target, u32 table, Ptr<Object_08C2A53C_2> source)) {
+GT_FUNCTION(0x08C2A53Cu, register_function_object_member_pair, Word, (Game &game, Ptr<Object_08808D54> target, u32 table, Ptr<Object_08C2A53C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C2A444_2, local_0, 0u);
     GT_LOCAL(Object_08C2A444_3, local_8, 8u);
@@ -446,7 +446,7 @@ GT_FUNCTION(0x08C2A53Cu, func_08C2A53C, Word, (Game &game, Ptr<Object_08808D54> 
     local_8.f0 = arg_lo;
     local_0.f0 = static_lo;
     local_0.f4 = static_hi;
-    return func_08C2A444(game, target, table, &local_0, &local_8);
+    return construct_function_object_property(game, target, table, &local_0, &local_8);
 }
 
 GT_FUNCTION(0x08C2A584u, func_08C2A584, Word, (Game &game, Ptr<Object_08C2A2F0> self)) {
@@ -635,7 +635,7 @@ GT_FUNCTION(0x08C2B010u, func_08C2B010, Word, (Game &game, Ptr<Object_08C2B010> 
 
 // 0x08C2B064: unsigned binary-tree lookup: walks the tree at self+8 comparing the node key at +0x10 with [wanted_key];
 // v0 = the last node it moved left from, or 0 when the tree is empty.
-GT_FUNCTION(0x08C2B064u, func_08C2B064, Word, (Game &game, Ptr<Object_08C2B064> self, Ptr<u32> wanted_key)) {
+GT_FUNCTION(0x08C2B064u, find_lower_bound_for_range_count, Word, (Game &game, Ptr<Object_08C2B064> self, Ptr<u32> wanted_key)) {
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f4.f4.f0);
     Ptr<Object_08B5F174> result = address_of(self->f4);
     if (node != 0u) {
@@ -823,10 +823,10 @@ GT_FUNCTION(0x08C2BF24u, func_08C2BF24, Void, (Game &, u32 cursor, u32 last)) {
     while (cursor != last) cursor += 0x4u;
 }
 
-// func_08C2BF34(first, last, dest) -> dest after the copy: *dest++ = *first++ for each word of [first, last), a null dest only advancing.
+// copy_words_skipping_null_destination_2(first, last, dest) -> dest after the copy: *dest++ = *first++ for each word of [first, last), a null dest only advancing.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a non-empty range (the whole copy loop, a null dest
 // included).
-GT_FUNCTION(0x08C2BF34u, func_08C2BF34, Void, (Game &game, Ptr<u32> source, u32 last, Ptr<u32> destination)) {
+GT_FUNCTION(0x08C2BF34u, copy_words_skipping_null_destination_2, Void, (Game &game, Ptr<u32> source, u32 last, Ptr<u32> destination)) {
     if (source != last) {
         do {
             if (destination != 0u) *destination = *source;

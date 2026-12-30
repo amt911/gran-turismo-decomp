@@ -200,7 +200,7 @@ GT_FUNCTION(0x08A2AAE0u, MSystemUtility_waitUntilScanFinish, Word, (Game &game))
         result = answer;
         if (answer != 1u) break;
         sleep_microseconds(game, 0x3E8u);
-        if ((result = func_08B1A844(game)) != 0u) break;
+        if ((result = query_exit_game_flag(game)) != 0u) break;
     }
     return result;
 }
@@ -418,7 +418,7 @@ GT_FUNCTION(0x08A2B004u, MSystemUtility_joinAdHoc, Word, (Game &game, u32 result
             bool cancelled = false;
             while (g_08D69174 == 1u) {
                 sleep_microseconds(game, 1000u);
-                if (func_08B1A844(game) != 0u) {
+                if (query_exit_game_flag(game) != 0u) {
                     cancelled = true;
                     break;
                 }
@@ -436,7 +436,7 @@ GT_FUNCTION(0x08A2B004u, MSystemUtility_joinAdHoc, Word, (Game &game, u32 result
                             break;
                         }
                         sleep_microseconds(game, 1000u);
-                        if (func_08B1A844(game) != 0u) {
+                        if (query_exit_game_flag(game) != 0u) {
                             answer(0x1Cu, 0u);
                             break;
                         }
@@ -578,7 +578,7 @@ GT_FUNCTION(0x08A2BD58u, MSystemUtility_scanAdHoc, Word, (Game &game, u32 self))
         u32 state = g_08D69174;
         while (state == 1u) {
             sleep_microseconds(game, 1000u);
-            if ((result = func_08B1A844(game)) != 0u) return result;
+            if ((result = query_exit_game_flag(game)) != 0u) return result;
             state = g_08D69174;
         }
         if (state != 2u) return 2u;

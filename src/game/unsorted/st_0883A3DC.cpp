@@ -135,7 +135,7 @@ GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destina
     }
     GT_LOCAL(Object_08838DA8, state, 0x10u);
     Class_08CC67A8_construct(game, &state);
-    if (func_08931D70(game, &state, 0u, key_low, key_high) != 0u) {
+    if (update_pair_state_for_key(game, &state, 0u, key_low, key_high) != 0u) {
         const u32 second = holders->f4;
         if (second == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, second, 0x3Cu, {second}).v0;

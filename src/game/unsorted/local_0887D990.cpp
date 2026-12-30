@@ -133,7 +133,7 @@ u32 return_to_class(Game &game, u32 key, u32 item, u32 key_slot) {
 
 } // namespace
 
-// func_0887D990(self, scale): with A = self->+0x58, when A's half +0x26 has bit 0 and the slot object
+// update_controller_with_scale(self, scale): with A = self->+0x58, when A's half +0x26 has bit 0 and the slot object
 // A->+(0x14 + (1 - A->+0x25) * 8) has bit 0 in its word +0x18: A->+0x24 loses bit 16 and, when that slot's object has bit 1 in
 // +0x18, the slot pair (+4 object, +8 shared control block) is cleared and its block released; otherwise release_shared_blocks(self)
 // flips the byte A->+0x25 and Class_08CD65C0_construct(tmp, object->+8, self, 0x50) builds a new handle pair: self->+0x50 takes the
@@ -141,7 +141,7 @@ u32 return_to_class(Game &game, u32 key, u32 item, u32 key_slot) {
 // slot 8(self->+0x50, 0) and create_objects_from_entries(self). Then decrement_count_atomically(self->+0x60) (after those paths); func_0886BAEC and func_0886B120
 // on self->+0x60 end it when non-zero, func_0887D38C(self) when zero; with scale > 0 the object self->+0x50 gets
 // slot 0x34 and slot 0x38(0.0) when its slot 0x1C holds, else slot 0x38(scale x 60.0).
-GT_FUNCTION(0x0887D990u, func_0887D990, Void, (Game &game, Ptr<Object_0887D38C> self, float scale)) {
+GT_FUNCTION(0x0887D990u, update_controller_with_scale, Void, (Game &game, Ptr<Object_0887D38C> self, float scale)) {
     Ptr<Object_0886A9E0_table> inner = 0u;
     GT_FRAME(0x40u);
     const Ptr<Object_08BA3B84> area = pointer_cast<Object_08BA3B84>(self->f58.f0);
@@ -310,10 +310,10 @@ GT_FUNCTION(0x0890B92Cu, render_view, Word, (Game &game, Ptr<Object_08869D04_1> 
 }
 
 // mScrollClip_reload_and_reset_scroll_clip(self): mComposite_set_owner_and_reload_object(self); the object self->+0x154 (when set) is released (gt_core_object_release_weak) and cleared with
-// self->+0x130; Holder_make_empty(slot) / Symbol_from_text(name, 0x08CA4408) / func_08A7BFD0(self, slot, name) fill a frame value
+// self->+0x130; Holder_make_empty(slot) / Symbol_from_text(name, 0x08CA4408) / lookup_named_value_by_key(self, slot, name) fill a frame value
 // and self->+0x130 takes the one mComposite_holder_from makes from it, its flag word +0xE0 getting bit 0x02000000. The two vector
 // triples at self->+0x158 and +0x164 are emptied (func_08BF0F4C on the range, free_memory on the block) and self->+0x170 /
-// +0x174 cleared; self->+0x12C bit 2 is cleared and bits 3-4 set to 2, self->+0x178 = 1.0, +0x17C = 0, and func_08A7BFD0(self,
+// +0x174 cleared; self->+0x12C bit 2 is cleared and bits 3-4 set to 2, self->+0x178 = 1.0, +0x17C = 0, and lookup_named_value_by_key(self,
 // self + 0x180, name 0x08CA4410) runs. The chain self->+0x90, +0x54, ... is searched for an entry gt_game_isInstanceOf accepts whose
 // name string (+0x78) equals the string 0x08CA4420; its holder goes through func_089D8A68 to self->+0x184. Last, the object
 // self->+0x184 gets virtual slot 0x198, self->+0x188 = its float +0x9C and slot 0x1B8.
@@ -331,7 +331,7 @@ GT_FUNCTION(0x08998838u, mScrollClip_reload_and_reset_scroll_clip, Word, (Game &
     self->f130 = 0u;
     Holder_make_empty(game, address_of(slot[0]));
     Symbol_from_text(game, &name, text_08CA4408);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(slot[0]), address_of(name));
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), address_of(slot[0]), address_of(name));
     Symbol_release(game, &name.f0);
     if (slot[0] != 0u) {
         GT_LOCAL(u32, made, 0x14u);
@@ -364,7 +364,7 @@ GT_FUNCTION(0x08998838u, mScrollClip_reload_and_reset_scroll_clip, Word, (Game &
     self->f12C = (mode & ~0x18u) | 0x10u;
     self->f17C = 0u;
     Symbol_from_text(game, &local_10, text_08CA4410);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), self + 0x180u, address_of(local_10));
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), self + 0x180u, address_of(local_10));
     Symbol_release(game, &local_10.f0);
     const Ptr<u32> slot_target = self + 0x184u;
     Ptr<Object_08998838_entry> entry = self->f90;
@@ -458,12 +458,12 @@ GT_FUNCTION(0x089C06C0u, mMovieFace_dispatch_pending_movie_events, Word, (Game &
 }
 
 // Class_08CCFCB0_read_record_list_property(self, target): with n = self->+8 > 0: a block of n 32-byte elements (gt_libc_memalign(16, bytes)) is filled with
-// a template {1.0, 1.0, 1.0, 1.0, -1} by func_08BE6028; for each element target's virtual slot 8 gets a frame record {0x08CCE190,
+// a template {1.0, 1.0, 1.0, 1.0, -1} by fill_32byte_vec4_records; for each element target's virtual slot 8 gets a frame record {0x08CCE190,
 // empty string, -1, element} (its string released after, the record's vtable word set to 0x08CCD990); then construct_from_record_range_2 /
-// func_089FB570(self->+0xC, .) / destroy_range_and_free consume the range, which is destroyed (func_08BE5888) and freed
+// assign_element_vector_and_word(self->+0xC, .) / destroy_range_and_free consume the range, which is destroyed (func_08BE5888) and freed
 // (gt_libc_free). With n <= 0: the strings String_copy(self + 4) and String_from_text(0x08CA86A0) are compared by length and
 // gt_libc_memcmp (a non-zero difference ends it); equal ones ask read_and_store_token(target, empty string) twice and, when that
-// answers 0x102, run func_089FB374 / func_089FB570 / destroy_range_and_free on self->+0xC; then skip_brace_block(target, 1).
+// answers 0x102, run func_089FB374 / assign_element_vector_and_word / destroy_range_and_free on self->+0xC; then skip_brace_block(target, 1).
 GT_FUNCTION(0x089FB5B4u, Class_08CCFCB0_read_record_list_property, Void, (Game &game, Ptr<Object_089FB5B4> self, Ptr<Object_08970758_1> target)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(u32[3], local_18, 0x18u);
@@ -485,7 +485,7 @@ GT_FUNCTION(0x089FB5B4u, Class_08CCFCB0_read_record_list_property, Void, (Game &
         local_18[0] = block;
         local_18[1] = block;
         for (const u32 offset : {0x60u, 0x6Cu, 0x68u, 0x64u}) put_float(game, frame.at(offset), 1.0f);
-        func_08BE6028(game, block, count, frame.at(0x60u));
+        fill_32byte_vec4_records(game, block, count, frame.at(0x60u));
         local_18[1] = bytes + local_18[0];
         for (u32 index = 0u; index != count;) {
             const Ptr<Object_089FB5B4_vtable> vtable = target->f0;
@@ -501,7 +501,7 @@ GT_FUNCTION(0x089FB5B4u, Class_08CCFCB0_read_record_list_property, Void, (Game &
         }
         const Ptr<Object_089F9B34> holder = self->fC;
         construct_from_record_range_2(game, pointer_cast<Object_089F9D80>(&local_34), pointer_cast<Object_089FA398_1>(&local_18[0]));
-        func_089FB570(game, holder, &local_34);
+        assign_element_vector_and_word(game, holder, &local_34);
         destroy_range_and_free(game, pointer_cast<Object_089F9B34>(&local_34));
         func_08BE5888(game, local_18[0], local_18[1]);
         const u32 old = local_18[0];
@@ -528,7 +528,7 @@ GT_FUNCTION(0x089FB5B4u, Class_08CCFCB0_read_record_list_property, Void, (Game &
     if (read_and_store_token(game, target, pointer_cast<Object_089868A8_1>(&local_18[0])) == 0x102u) {
         const Ptr<Object_089F9B34> holder = self->fC;
         func_089FB374(game, pointer_cast<Object_089FB25C>(&local_24), address_of(local_18[0]));
-        func_089FB570(game, holder, &local_24);
+        assign_element_vector_and_word(game, holder, &local_24);
         destroy_range_and_free(game, pointer_cast<Object_089F9B34>(&local_24));
     }
     skip_brace_block(game, target, 1u);
@@ -640,7 +640,7 @@ GT_FUNCTION(0x08BB1FF0u, release_node_chain, Void, (Game &game, Ptr<Object_08BB1
 // (frame +4..+0x2C), the elements between `position` and the old last are copied backwards one at a time and the temporary
 // goes to `position` (v0 = the temporary's last word). Full: a block of twice the size in elements (one at least; 44 x count bytes,
 // -4 on overflow; throw_length_error(0x08CA9B68) at 0x05D1745D elements) from allocate_memory(bytes, 4) takes the prefix
-// (func_08C15FE4), a copy of the value and the tail (func_08C15FE4); the old range is destroyed (func_08C15E7C) and freed
+// (copy_44_byte_record_range), a copy of the value and the tail (copy_44_byte_record_range); the old range is destroyed (func_08C15E7C) and freed
 // (free_memory) and begin / end / capacity updated (v0 = block + bytes).
 GT_FUNCTION(0x08C160CCu, insert_record_into_vector, Void, (Game &game, Ptr<Object_08A15F08_1> vector, Ptr<Object_08A15800_1> position, u32 value)) {
     GT_FRAME(0x50u);
@@ -675,9 +675,9 @@ GT_FUNCTION(0x08C160CCu, insert_record_into_vector, Void, (Game &game, Ptr<Objec
     u32 bytes = 0xFFFFFFFCu;
     if (size == 0u || !(grown < size)) bytes = grown * 44u;
     const Ptr<Object_08A15800_1> block = allocate_memory(game, bytes, 4u);
-    const Ptr<Object_08C160CC_prefix_end> prefix_end = func_08C15FE4(game, pointer_cast<Object_08C15FE4>(vector->f0), position, pointer_cast<Object_08C15FE4_2>(block));
+    const Ptr<Object_08C160CC_prefix_end> prefix_end = copy_44_byte_record_range(game, pointer_cast<Object_08C15FE4>(vector->f0), position, pointer_cast<Object_08C15FE4_2>(block));
     if (prefix_end != 0u) copy_words(game, prefix_end, value, kElementWords);
-    const Ptr<Object_08A15800_1> new_end = func_08C15FE4(game, pointer_cast<Object_08C15FE4>(position), vector->f4, address_of(prefix_end->f2C));
+    const Ptr<Object_08A15800_1> new_end = copy_44_byte_record_range(game, pointer_cast<Object_08C15FE4>(position), vector->f4, address_of(prefix_end->f2C));
     func_08C15E7C(game, vector->f0, vector->f4);
     const Ptr<Object_08A15800_1> old = vector->f0;
     if (old != 0u) free_memory(game, old);
@@ -689,8 +689,8 @@ GT_FUNCTION(0x08C160CCu, insert_record_into_vector, Void, (Game &game, Ptr<Objec
 // Class_08CD2CA0_import_module_or_build_error(a0, key): a value object (Holder_copy_3(tmp, func_08A6158C(key)), checked) is turned into a string by its virtual
 // slot 0xC; every '\\' in that string becomes '/' (each access first making the shared string unique with String_leak_hard
 // when its count is >= 0). Then import_module_into_object(func_08A61624(key), string): when it answers non-zero that is all.
-// Otherwise a message string is assembled: acquire_initialized_instance / get_second_member_after_lock_2 / func_08A7C0F0 / hArray_new_object / func_08A7BFD0 build
-// a list object, String_append_text appends the literal 0x08CB0370 (19 bytes), the path string (func_08B89054), the literal
+// Otherwise a message string is assembled: acquire_initialized_instance / get_second_member_after_lock_2 / func_08A7C0F0 / hArray_new_object / lookup_named_value_by_key build
+// a list object, String_append_text appends the literal 0x08CB0370 (19 bytes), the path string (append_byte_string_in_place), the literal
 // 0x08CB0384 (26) and, when the list holds elements, 0x08CB03A0 (4) and for each element the literal 0x08CB03A8 (1)
 // followed by that element's virtual slot 0xC string (appended with gt_libc_strlen as its length). Strings and value
 // objects are released/destroyed on the way out.
@@ -739,11 +739,11 @@ GT_FUNCTION(0x08C227FCu, Class_08CD2CA0_import_module_or_build_error, Word, (Gam
         GT_LOCAL(u32, list_slot, 0x18u);
         hArray_new_object(game, &list_slot);
         const u32 owner = checked(game, local_14, text_08CB02AC);
-        func_08A7BFD0(game, owner, address_of(list_slot), table_08CF6FF0);
+        lookup_named_value_by_key(game, owner, address_of(list_slot), table_08CF6FF0);
         const u32 message = frame.at(0x1Cu);
         put(game, message, kEmptyString + 0xCu);
         String_append_text(game, message, text_08CB0370, 0x13u);
-        func_08B89054(game, message, pointer_cast<Object_08B89054_1>(&path));
+        append_byte_string_in_place(game, message, pointer_cast<Object_08B89054_1>(&path));
         String_append_text(game, message, text_08CB0384, 0x1Au);
         const Ptr<Object_08C227FC_list> list = checked(game, list_slot, text_08CB0294);
         const u32 count = static_cast<u32>(signed_of(list->f18 - list->f14) >> 2);

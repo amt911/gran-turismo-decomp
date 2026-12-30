@@ -100,7 +100,7 @@ GT_FUNCTION(0x0892BC60u, Class_08CC6740_destroy, Word, (Game &game, Ptr<Object_0
 
 // Tail call to 0x08B20968 on the object at 0x08CF2958 with the argument.
 GT_FUNCTION(0x0892C8B8u, func_0892C8B8, Word, (Game &game, u32 key)) {
-    return func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF2958), key);
+    return find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CF2958), key);
 }
 
 // Tail call to 0x0892C974(1, 0xFFFF).

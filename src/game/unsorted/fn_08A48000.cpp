@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A4A350u, pdistd_DelayThread, Word, (Game &game, u32, u32 count, 
 
 // Registers 30 script methods (name string, function) on the class object *holder through register_named_method. An empty holder is
 // reported through the null object check before each registration, which still happens. The last one is a tail jump.
-GT_FUNCTION(0x08A4A3A0u, func_08A4A3A0, Void, (Game &game, Ptr<Object_08858E20> holder)) {
+GT_FUNCTION(0x08A4A3A0u, register_thirty_script_methods, Void, (Game &game, Ptr<Object_08858E20> holder)) {
     static constexpr u32 methods[][2] = {
         {text_08CAEDB0, 0x08A4A350u}, {text_08CAEDBC, 0x08A4A960u}, {text_08CAEDC4, 0x08A4AAA4u},
         {text_08CAEDDC, 0x08A4ABE4u}, {text_08CAEDEC, 0x08A4AE9Cu}, {text_08CAEDF4, 0x08A4AFB4u},

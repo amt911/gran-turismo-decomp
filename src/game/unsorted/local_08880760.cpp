@@ -31,7 +31,7 @@ using namespace structured;
 GT_FUNCTION(0x08880760u, start_request_once, Void, (Game &game, Ptr<Object_088737EC> object, Ptr<Object_0886AF24> owner, Ptr<Object_08838DA8_1> request)) {
     GT_FRAME(0x10u);
     if (object->f0 != 0u) return;
-    const u64 handle = func_08931014(game, request);
+    const u64 handle = get_specdb_slot_34_value(game, request);
     bits(object->f28.f0) = static_cast<u32>(handle);
     object->f28.f4 = static_cast<u32>(handle >> 32);
     const u32 stored = bits(object->f28.f0);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x089D53BCu, create_key_release_event, Word, (Game &game, u32 out)) 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<mKeyReleaseEvent> object = allocate_memory(game, 0x3Cu, 4u);
-    func_089D6378(game, pointer_cast<mKeyEvent>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
+    construct_key_event(game, pointer_cast<mKeyEvent>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
     object->f0 = methods_08CC9888;
     local_0 = object;
     func_089D5E8C(game, address_of(local_4), address_of(local_0));
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A9425Cu, hByteStream_destroy_2, Word, (Game &game, Ptr<hByteStre
 }
 
 // Destructor: sets the class table, runs the base teardown and that of the member at +0x20, then ends in func_08B0C1D8.
-GT_FUNCTION(0x08B0C844u, func_08B0C844, Word, (Game &game, Ptr<Object_08AC0290_1> object)) {
+GT_FUNCTION(0x08B0C844u, destroy_file_object_and_member, Word, (Game &game, Ptr<Object_08AC0290_1> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CD7B80;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B0C844u, func_08B0C844, Word, (Game &game, Ptr<Object_08AC0290_1
 }
 
 // Destructor: sets the class table, runs the base teardown and those of the members at +0x12C and +0xCC, then ends in func_08B08420.
-GT_FUNCTION(0x08B447D4u, func_08B447D4, Word, (Game &game, Ptr<Object_08B08450> object)) {
+GT_FUNCTION(0x08B447D4u, destroy_object_and_members, Word, (Game &game, Ptr<Object_08B08450> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = pointer_cast<Object_088EAB7C_vtable>(methods_08CDA9A0);

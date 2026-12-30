@@ -46,7 +46,7 @@ GT_FUNCTION(0x08AAE678u, insert_key_value, Void, (Game &game, u32 self, Ptr<u32>
     const u32 second = frame.at(0xCu);
     Symbol_copy(game, &first, context);
     func_08AAE214(game, second, text);
-    const u64 found = func_08C35350(game, self + 0x24u, address_of(first));
+    const u64 found = find_or_insert_appended_key(game, self + 0x24u, address_of(first));
     const u32 low = static_cast<u32>(found);
     put(game, frame.at(0x14u), static_cast<u32>(found >> 32));
     local_0 = low;

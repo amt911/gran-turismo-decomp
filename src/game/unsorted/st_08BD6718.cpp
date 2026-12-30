@@ -84,7 +84,7 @@ GT_FUNCTION(0x08BD6718u, Class_08CC55E0_destroy, Word, (Game &game, Ptr<Object_0
 
 // a0 = the object. Sets its vtable to 0x08CC5628, releases the shared pointer at +0x2C and the object at +0x24 (its count at +8,
 // then virtual +0xC), then sets the vtable to 0x08CC3000, which is the result.
-GT_FUNCTION(0x08BD7388u, func_08BD7388, Word, (Game &game, Ptr<Object_08BAEC24> object)) {
+GT_FUNCTION(0x08BD7388u, destroy_shared_pointer_members, Word, (Game &game, Ptr<Object_08BAEC24> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08873ADC_node> child = object->f2C;
     object->f0 = methods_08CC5628;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08BD96E0u, Class_08CC55E0_destroy_held_object, Void, (Game &game, 
 
 // Copies the 0x1C-byte records of [from, end) to the array at dest: the word at +0, and two vectors of 2-byte elements (+4 / +0x10)
 // copied into new blocks, with their block ends at +8 and +0x14. Returns the dest cursor after the last record.
-GT_FUNCTION(0x08BDE70Cu, func_08BDE70C, Void, (Game &game, Ptr<Object_08BDE70C> from, u32 end, Ptr<Object_08BDE70C_2> destination)) {
+GT_FUNCTION(0x08BDE70Cu, copy_28byte_record_range, Void, (Game &game, Ptr<Object_08BDE70C> from, u32 end, Ptr<Object_08BDE70C_2> destination)) {
     GT_FRAME(0x40u);
     for (Ptr<Object_08BDE70C> source = from; source != end; ++source, ++destination) {
         if (destination != 0u) {
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08BDE70Cu, func_08BDE70C, Void, (Game &game, Ptr<Object_08BDE70C> 
             destination->f8 = first_block;
             destination->f4 = first_block;
             destination->fC = first_block + first_count * 2u;
-            const u32 first_end = func_08BDD8D8(game, source->f4, source->f8, first_block);
+            const u32 first_end = copy_first_pair_vector(game, source->f4, source->f8, first_block);
             destination->f8 = first_end;
 
             const s32 second_span = signed_of(source->f14 - source->f10);
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08BDE70Cu, func_08BDE70C, Void, (Game &game, Ptr<Object_08BDE70C> 
             destination->f14 = second_block;
             destination->f10 = second_block;
             destination->f18 = second_block + second_count * 2u;
-            const u32 second_end = func_08BDD910(game, source->f10, source->f14, second_block);
+            const u32 second_end = copy_second_pair_vector(game, source->f10, source->f14, second_block);
             destination->f14 = second_end;
         }
     }
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08BDF14Cu, fill_records, Void, (Game &game, Ptr<Object_0892A58C> d
 
 // first = a0, last = a1, dest = a2: copies each 0x10-byte record of [first, last) to the dest records, in order (a zero dest
 // skips its record). Returns the dest cursor after the last record.
-GT_FUNCTION(0x08BDF244u, func_08BDF244, Void, (Game &game, Ptr<Object_08BDD878_1> first, Ptr<Object_08BDD878_1> last, Ptr<Object_08BDD878_1> destination)) {
+GT_FUNCTION(0x08BDF244u, copy_records_when_fewer_follow, Void, (Game &game, Ptr<Object_08BDD878_1> first, Ptr<Object_08BDD878_1> last, Ptr<Object_08BDD878_1> destination)) {
     GT_FRAME(0x30u);
     for (Ptr<Object_08BDD878_1> source = first; source != last; ++source) {
         if (destination != 0u) copy_record_437(game.rt, game.ctx, destination, source, frame.at(0u));

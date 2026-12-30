@@ -62,7 +62,7 @@ u64 call_with_record(Game &game, u32 object, u32 record, u32 slot, u32 count, u3
 
 } // namespace
 
-// 0x08AA6664 (self = argument 0, key = argument 1): looks the key up through func_08C0DA48; on the header's branch it inserts
+// 0x08AA6664 (self = argument 0, key = argument 1): looks the key up through find_by_key_2; on the header's branch it inserts
 // through insert_string_key_2 and releases the string, otherwise it reads the found node's +0x14; then write_variable_length_integer_2 runs. Returns self.
 GT_FUNCTION(0x08AA6664u, write_string_index, Word, (Game &game, Ptr<Object_08AA5D2C> self, Ptr<u32> key, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x50u);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AA6664u, write_string_index, Word, (Game &game, Ptr<Object_08AA5
     GT_LOCAL(u8, local_8, 8u);
     const Ptr<Object_0896BF44> member = address_of(self->f4);
     const u32 slot = frame.at(0xCu);
-    const Ptr<Object_08AA6664_found> found = func_08C0DA48(game, member, key);
+    const Ptr<Object_08AA6664_found> found = find_by_key_2(game, member, key);
     u32 value;
     if (self + 8u == found) {
         value = member->f4.f10.f0;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B1CF30u, func_08B1CF30, Word, (Game &game, Ptr<Object_08B1CEF0> 
 }
 
 // Virtual +8 of the object with a copy of the record, the low byte of argument 2 and the flags (argument 4) sign-extended.
-GT_FUNCTION(0x08C59328u, func_08C59328, DoubleWord, (Game &game, u32 object, u32 record, u32 count, u32 extra, u32 flags)) {
+GT_FUNCTION(0x08C59328u, call_virtual_with_record_and_flags, DoubleWord, (Game &game, u32 object, u32 record, u32 count, u32 extra, u32 flags)) {
     const u32 signed_flags = static_cast<u32>(static_cast<s32>(static_cast<s8>(flags)));
     return call_with_record(game, object, record, 8u, count & 0xFFu, extra, signed_flags);
 }

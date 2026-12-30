@@ -69,7 +69,7 @@ static u32 show_value_text_055(Game &game, u32 object, u32 value, u32 format) {
     GT_LOCAL(Object_08A69B3C, pattern, 8u);
     Holder_make_empty(game, address_of(name));
     Symbol_from_text(game, &pattern, format);
-    func_08A7BFD0(game, object, address_of(name), address_of(pattern));
+    lookup_named_value_by_key(game, object, address_of(name), address_of(pattern));
     Symbol_release(game, &pattern.f0);
     const u32 found = name;
     if (found != 0u) {
@@ -99,7 +99,7 @@ static u32 add_record_055(Game &game, u32 self, s32 index, u32 source_offset) {
     const u32 records = self + 0xA8u;
     if (index >= 0 && index < signed_of(call_virtual(game, self, 0x1C8u, {self}).v0)) {
         const u32 element = word(game, records) + static_cast<u32>(index) * 0x30u;
-        return func_08BED6FC(game, records, element + source_offset, element);
+        return insert_vector_element(game, records, element + source_offset, element);
     }
     const u32 record = frame.at(0u);
     Class_08CCF440_construct_2(game, record);
@@ -113,7 +113,7 @@ static u32 add_record_055(Game &game, u32 self, s32 index, u32 source_offset) {
         }
         put(game, records + 4u, (end != 0u ? word(game, records + 4u) : 0u) + 0x30u);
     } else {
-        func_08BED390(game, records, end, record);
+        insert_30byte_element_at_position(game, records, end, record);
     }
     put(game, record, methods_08CCDE00);
     return func_089D6684(game, record);

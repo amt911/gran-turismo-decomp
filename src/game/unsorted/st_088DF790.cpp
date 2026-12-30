@@ -67,7 +67,7 @@ GT_FUNCTION(0x088E8A84u, set_owner, Word, (Game &game, Ptr<Object_088E7E94> self
     self->f22 = 0u;
     self->f2A2 = 0u;
     self->f20 = 0xFFFFu;
-    func_088D1A90(game, address_of(self->f30));
+    reset_race_times_and_state(game, address_of(self->f30));
     self->f2BC = 0xFFFFFFFFu;
     self->f2A0 = 0xFFu;
     self->f18 = 0u;

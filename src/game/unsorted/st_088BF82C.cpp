@@ -112,7 +112,7 @@ GT_FUNCTION(0x088C5834u, query_surface_height, Float, (Game &game, Ptr<Object_08
     const float y = -planar_y;
     GT_FRAME(0x60u);
     const u32 query = frame.at(0u);
-    func_089545BC(game, query);
+    reset_surface_query_record(game, query);
     const u32 first = pair->f0;
     const u32 second = pair->f4;
     const u32 table = object->f0;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x088C969Cu, snap_point_to_surface, DoubleWord, (Game &game, Ptr<Obj
     const float x = point->x;
     const float z = point->z;
     y = y + 200.0f;
-    func_089545BC(game, query);
+    reset_surface_query_record(game, query);
     const u32 target = self->f14;
     put8(game, frame.at(0x2Cu), 1u);
     put_float(game, query, x);
@@ -233,10 +233,10 @@ GT_FUNCTION(0x088CAB30u, apply_tagged_floats_to_tables, Void, (Game &game, Ptr<O
         const float first = get_first_tagged_float(game, self->f10, static_cast<u32>(index));
         const float second = get_second_tagged_float(game, self->f10, static_cast<u32>(index));
         ++index;
-        func_088CA740(game, self, self + 0x60u + offset, 1u, first);
-        func_088CA740(game, self, self + 0xA0u + offset, 0u, first);
-        func_088CA740(game, self, self + 0xE0u + offset, 1u, second);
-        func_088CA740(game, self, self + 0x120u + offset, 0u, second);
+        sample_surface_basis_and_transform(game, self, self + 0x60u + offset, 1u, first);
+        sample_surface_basis_and_transform(game, self, self + 0xA0u + offset, 0u, first);
+        sample_surface_basis_and_transform(game, self, self + 0xE0u + offset, 1u, second);
+        sample_surface_basis_and_transform(game, self, self + 0x120u + offset, 0u, second);
         put_float(game, self + offset + 0x160u, first);
         put_float(game, self + offset + 0x164u, second);
         offset += 0x108u;

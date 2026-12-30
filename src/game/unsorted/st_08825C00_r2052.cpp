@@ -127,7 +127,7 @@ GT_FUNCTION(0x08876188u, create_child_from_arguments, Void, (Game &game, Ptr<Obj
     if (s32_at(game, frame.at(0xCu)) > 0) {
         const u32 target = object->f0;
         const Ptr<Object_08875418_1> made = static_cast<u32>(operator_new(game, 0x7Cu));
-        func_0887F4FC(game, made, second, target);
+        construct_argument_child(game, made, second, target);
         configure_child_from_options(game, object, made, third_item, fourth_item, fifth);
         start_item_if_targeted(game, made, first, flag, word(game, frame.at(0x20u)));
         apply_member_parts(game, pointer_cast<Object_0886ADEC>(made), 1u);

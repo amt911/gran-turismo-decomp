@@ -44,10 +44,10 @@ void teardown_chain(Game &game, u32 self) {
         if (static_cast<s32>(r) <= 0) String_free_block(game, node);
     }
 
-    func_08C2AB00(game, self + 0x6Cu);
-    func_08C2AB4C(game, self + 0x64u);
-    func_08C2AB4C(game, self + 0x5Cu);
-    func_08C2AB98(game, self + 0x54u);
+    clear_circular_list_2(game, self + 0x6Cu);
+    clear_circular_list_3(game, self + 0x64u);
+    clear_circular_list_3(game, self + 0x5Cu);
+    clear_circular_list_4(game, self + 0x54u);
 
     const u32 first = word(game, self + 0x44u);
     func_08C2AA30(game, first, word(game, self + 0x48u));
@@ -60,7 +60,7 @@ void teardown_chain(Game &game, u32 self) {
     clear_entry_list(game, self + 0x3Cu);
     clear_entry_list(game, self + 0x34u);
     gt_core_holder_destroy(game, self + 0x30u);
-    func_08C2AF5C(game, self + 0x28u);
+    free_circular_holder_list(game, self + 0x28u);
     gt_core_holder_destroy(game, self + 0x24u);
     gt_core_holder_destroy(game, self + 0x20u);
 

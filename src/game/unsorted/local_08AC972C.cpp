@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AC972Cu, Class_08CD6890_copy_indexed_type_fourteen_entry, Word, 
 }
 
 // Asks each record of the list copy_chain_to_array writes (a stack table sized from word(0x08D40630)) for `key`; the first that answers
-// gives its word at +8 to *out (when out is not null) and the result is 1, else 0. extra_a..c go on to func_08ADC4E0.
+// gives its word at +8 to *out (when out is not null) and the result is 1, else 0. extra_a..c go on to lookup_sorted_table_entry.
 GT_FUNCTION(0x08ADC764u, find_name_in_all_banks, Word, (Game &game, Ptr<u8> key, u32 out, Ptr<u32> extra_a, u32 extra_b, u32 extra_c)) {
     GT_FRAME(0x50u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08ADC764u, find_name_in_all_banks, Word, (Game &game, Ptr<u8> key,
         visible.set(0u, slot);
         visible.set(1u, record);
         visible.set(2u, static_cast<u32>(index) + 1u);
-        if (func_08ADC4E0(game, record->f8, key, extra_a, extra_b, extra_c) == 0u) continue;
+        if (lookup_sorted_table_entry(game, record->f8, key, extra_a, extra_b, extra_c) == 0u) continue;
         if (word(game, out_slot) != 0u) {
             const Ptr<Object_08ADC764_target> target = word(game, out_slot);
             target->f0 = record->f8;

@@ -26,7 +26,7 @@ static float ordered_add(float a, float b) { return std::isnan(a) ? a + a : a + 
 
 // Computes the float at state + 0x684 and the pair at state + 0x688 of a car object from its state (+8) and tables (+0xC),
 // then ends in add_amount_for_device_types with the common factor of the pair.
-GT_FUNCTION(0x089572C4u, func_089572C4, Void, (Game &game, Ptr<Car> object)) {
+GT_FUNCTION(0x089572C4u, compute_slope_force_and_grip, Void, (Game &game, Ptr<Car> object)) {
     float scale;
     {
         GT_FRAME(0x40u);

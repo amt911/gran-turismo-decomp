@@ -20,7 +20,7 @@ using namespace structured;
 GT_FUNCTION(0x08962980u, func_08962980, Word, (Game &game, Ptr<Object_08962980> self)) {
     GT_FRAME(0x10u);
     func_08B28BE0(game);
-    const u32 left = func_08BE4084(game, address_of(self->f8));
+    const u32 left = destroy_block_nodes_and_mutex(game, address_of(self->f8));
     const Ptr<Object_08962980_block> block = self->f4;
     if (block == 0u) return left;
     if (!count_down(game, block + 4u)) return 1u;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B05D24u, solve_and_apply_constraints, Void, (Game &game, Ptr<Obj
 
 // Finds the node of the tree whose signed key (word at node+0x10) equals the word at key_address; returns the end node
 // (tree+4) when there is none.
-GT_FUNCTION(0x08C1ECC0u, func_08C1ECC0, Word, (Game &game, Ptr<Object_08C1ECC0> tree, Ptr<s32> key_address)) {
+GT_FUNCTION(0x08C1ECC0u, find_current_thread_map_node, Word, (Game &game, Ptr<Object_08C1ECC0> tree, Ptr<s32> key_address)) {
     const Ptr<Object_08B5F174> end = address_of(tree->f4);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
     if (node == 0u) return end;

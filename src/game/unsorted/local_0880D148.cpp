@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A028F4u, mComposite_destroy, Word, (Game &game, Ptr<mComposite> 
 
 // 0x08A238A8(self): for each of the two objects at self + 0x5C and self + 0x60, when present: set_voice_volume(f12 =
 // self->+0x74 for the first, +0x80 for the second), set_voice_pan(f12, f13 = +0x7C / +0x84, +0x88) and
-// func_08ABB6A4(self->+0x70 truncated to its float bits); the second one's last call is a tail jump.
+// set_voice_loop_count_or_length(self->+0x70 truncated to its float bits); the second one's last call is a tail jump.
 GT_FUNCTION(0x08A238A8u, apply_voice_settings, Void, (Game &game, Ptr<Object_08A23838> self)) {
     {
         GT_FRAME(0x10u);
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A238A8u, apply_voice_settings, Void, (Game &game, Ptr<Object_08A
             object = self->f5C;
             set_voice_pan(game, object, float_at(game, self + 0x78u), float_at(game, self + 0x7Cu));
             object = self->f5C;
-            func_08ABB6A4(game, object, static_cast<u32>(trunc_w_s(float_at(game, self + 0x70u))));
+            set_voice_loop_count_or_length(game, object, static_cast<u32>(trunc_w_s(float_at(game, self + 0x70u))));
         }
         object = self->f60;
         if (object == 0u) {
@@ -147,14 +147,14 @@ GT_FUNCTION(0x08A238A8u, apply_voice_settings, Void, (Game &game, Ptr<Object_08A
         object = self->f60;
         set_voice_pan(game, object, float_at(game, self + 0x84u), float_at(game, self + 0x88u));
     }
-    func_08ABB6A4(game, self->f60, static_cast<u32>(trunc_w_s(float_at(game, self + 0x70u))));
+    set_voice_loop_count_or_length(game, self->f60, static_cast<u32>(trunc_w_s(float_at(game, self + 0x70u))));
 }
 
-GT_FUNCTION(0x08A5E164u, func_08A5E164, Word, (Game &game, Ptr<Object_08A5E164> self, u32 target, u32, u32 holder)) {
+GT_FUNCTION(0x08A5E164u, add_holder_value_to_target, Word, (Game &game, Ptr<Object_08A5E164> self, u32 target, u32, u32 holder)) {
     return value_add_sub(game, self, target, holder, false);
 }
 
-GT_FUNCTION(0x08A5E1FCu, func_08A5E1FC, Word, (Game &game, Ptr<Object_08A5E164> self, u32 target, u32, u32 holder)) {
+GT_FUNCTION(0x08A5E1FCu, subtract_holder_value_from_target, Word, (Game &game, Ptr<Object_08A5E164> self, u32 target, u32, u32 holder)) {
     return value_add_sub(game, self, target, holder, true);
 }
 

@@ -319,7 +319,7 @@ GT_FUNCTION(0x08AE8FACu, update_voice_groups, Void, (Game &game, Ptr<Object_08AE
                 combine_sound_parameters(game, frame.at(0u), pointer_cast<u16>(record));
                 apply_curve_modulations(game, frame.at(0u), record, extra);
                 const u32 changed = u16_at(game, frame.at(0u));
-                if ((changed & 0x10FCu) != 0u || in_a) func_08AE8A1C(game, pointer_cast<Object_08AE8A1C>(node), frame.at(0u));
+                if ((changed & 0x10FCu) != 0u || in_a) dispatch_scaled_voice_channel_events(game, pointer_cast<Object_08AE8A1C>(node), frame.at(0u));
                 if ((changed & 0xB00u) != 0u || ((word(game, frame.at(0x20u)) >> bit) & 1u) != 0u)
                     apply_event_to_slots_2(game, pointer_cast<Object_08AE8D50>(node), frame.at(0u));
                 put16(game, record, 0u);

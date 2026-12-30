@@ -358,7 +358,7 @@ GT_FUNCTION(0x089FD3E4u, func_089FD3E4, Void, (Game &game)) {
 
 GT_FUNCTION(0x089FD434u, func_089FD434, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C0ECFC(game);
+    const Ptr<Object_0896BF44> list = get_external_node_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -371,7 +371,7 @@ GT_FUNCTION(0x089FD478u, func_089FD478, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C0ECFC(game);
+        object = get_external_node_property_map(game);
     }
     func_089FD2C0(game, object);
 }
@@ -386,7 +386,7 @@ GT_FUNCTION(0x089FD58Cu, walk_circular_list, Word, (Game &game, Ptr<Object_089FD
     return node;
 }
 
-// dispatch_to_class_handler(this, x) -> the handler registered (tree at +0x4, func_08C0EDF0) for x's class (virtual
+// dispatch_to_class_handler(this, x) -> the handler registered (tree at +0x4, find_class_handler_node) for x's class (virtual
 // +0x24) or the nearest base class (+0x38 chain), called as its virtual +0x8(this, x); 0 when none.
 GT_FUNCTION(0x089FD6E0u, dispatch_to_class_handler, Word, (Game &game, u32 self, Ptr<Object_089FD6E0_1> x)) {
     GT_FRAME(0x30u);
@@ -394,7 +394,7 @@ GT_FUNCTION(0x089FD6E0u, dispatch_to_class_handler, Word, (Game &game, u32 self,
     Ptr<Object_089FD6E0_type> type = call_pointer(game, x->f0->f24, {x}).v0;
     local_0 = type;
     while (type != 0u) {
-        const Ptr<Object_08B5F174> found = func_08C0EDF0(game, self + 0x4u, address_of(local_0));
+        const Ptr<Object_08B5F174> found = find_class_handler_node(game, self + 0x4u, address_of(local_0));
         if (found != self + 0x8u) {
             const Ptr<Object_08A5D460> handler = found->f10.f4;
             return call_pointer(game, handler->f0->f8, {handler, self, x}).v0;
@@ -406,9 +406,9 @@ GT_FUNCTION(0x089FD6E0u, dispatch_to_class_handler, Word, (Game &game, u32 self,
     return 0u;
 }
 
-// func_089FD82C(this): destructor of a registry — vtable 0x08CCFD88, each tree node's object (+0x14)
-// deleted (virtual +0x4), then the tree at +0x4 erased (func_08BF913C).
-GT_FUNCTION(0x089FD82Cu, func_089FD82C, Void, (Game &game, Ptr<Object_089FD794> self)) {
+// destroy_tree_object_registry(this): destructor of a registry — vtable 0x08CCFD88, each tree node's object (+0x14)
+// deleted (virtual +0x4), then the tree at +0x4 erased (destroy_list_holder_tree_nodes).
+GT_FUNCTION(0x089FD82Cu, destroy_tree_object_registry, Void, (Game &game, Ptr<Object_089FD794> self)) {
     self->f0 = methods_08CCFD88;
     const u32 header = self + 0x8u;
     {
@@ -418,7 +418,7 @@ GT_FUNCTION(0x089FD82Cu, func_089FD82C, Void, (Game &game, Ptr<Object_089FD794> 
             if (object != 0u) (void)call_slot(game, object, 0x4u, {object});
         }
     }
-    func_08BF913C(game, address_of(self->f4), self->f4.f8);
+    destroy_list_holder_tree_nodes(game, address_of(self->f4), self->f4.f8);
 }
 
 // 0x089FD8B0 (a0 = object): stores the vtable word, then walks the list at +0x10 down to the sentinel a0 + 8, calling
@@ -441,7 +441,7 @@ GT_FUNCTION(0x089FD8B0u, Class_08CCFD88_destroy, Void, (Game &game, Ptr<Object_0
     const u32 argument_value = list->f8;
       // v0: the sentinel, at the jump
     frame.close();
-    func_08BF913C(game, list, argument_value);
+    destroy_list_holder_tree_nodes(game, list, argument_value);
 }
 
 GT_FUNCTION(0x089FD934u, mEvent_the_class, Word, (Game &game)) {
@@ -773,7 +773,7 @@ GT_FUNCTION(0x089FE534u, mDBox_copy_from, Void, (Game &game, Ptr<Object_089FE534
     self->f124 = static_cast<u8>(flag);
 }
 
-// mDBox_layout_children_in_line(this, flag): when func_089673F4(this) answers non-zero, a temporary holder (the frame) is filled from this + 0x120 (func_08A17C48) and
+// mDBox_layout_children_in_line(this, flag): when func_089673F4(this) answers non-zero, a temporary holder (the frame) is filled from this + 0x120 (construct_layout_transform) and
 // from this (fit_layout), then every element of the chain that starts at this[0x3D] (the next element = func_08968A38(element)) for which
 // are_both_checks_passed(this, element) answers non-zero is added to the holder (place_item_in_line(&holder, element)). In every case mComposite_apply_to_each_child(this, flag) ends the
 // function, and its v0 / v1 / f0 are the result.
@@ -784,7 +784,7 @@ GT_FUNCTION(0x089FE57Cu, mDBox_layout_children_in_line, Void, (Game &game, Ptr<O
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A17B38, local_0, 0u);
     if (func_089673F4(game, pointer_cast<Object_089673F4>(self)) != 0u) {
-        func_08A17C48(game, pointer_cast<Object_08A17C10>(&local_0), self + 0x120u);
+        construct_layout_transform(game, pointer_cast<Object_08A17C10>(&local_0), self + 0x120u);
         fit_layout(game, pointer_cast<Object_08A17C80>(&local_0), self);
         Ptr<Object_08808D54> element = self->fF4;
         while (element != 0u) {
@@ -808,7 +808,7 @@ GT_FUNCTION(0x089FE71Cu, mDBox_take_if_class, Word, (Game &game, u32 out, Ptr<Ob
 }
 
 // mDBox_update_size_from_children(this): after mComposite_update_children_inherit_flags, when move_flag_bit_up allows, a bound accumulator from +0x120
-// (func_08A17BD0) grows by each child are_both_checks_passed accepts (add_item_to_line), is finished
+// (construct_bound_accumulator) grows by each child are_both_checks_passed accepts (add_item_to_line), is finished
 // (add_spacing_and_margins) and applied with its two floats (set_second_float_pair_oriented).
 GT_FUNCTION(0x089FE834u, mDBox_update_size_from_children, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_08809BB0_1> context)) {
     GT_FRAME(0x20u);
@@ -816,7 +816,7 @@ GT_FUNCTION(0x089FE834u, mDBox_update_size_from_children, Void, (Game &game, Ptr
     (void)mComposite_update_children_inherit_flags(game, pointer_cast<Object_08A00AB0>(self), context);
     const u32 answer = move_flag_bit_up(game, pointer_cast<Object_08968DE4>(self));
     if (answer == 0u) return;
-    (void)func_08A17BD0(game, pointer_cast<Object_08A17BD0>(&local_0), self + 0x120u);
+    (void)construct_bound_accumulator(game, pointer_cast<Object_08A17BD0>(&local_0), self + 0x120u);
     for (Ptr<Object_08808D54> child = self->fF4; child != 0u; child = func_08968A38(game, child))
         if (are_both_checks_passed(game, pointer_cast<Object_08965BE0>(self), pointer_cast<Object_08965BE0>(child)) != 0u) (void)add_item_to_line(game, &local_0, child);
     (void)add_spacing_and_margins(game, pointer_cast<Object_08A17F08>(&local_0), self);
@@ -1074,7 +1074,7 @@ GT_FUNCTION(0x089FF4A0u, mCompositeActor_take_or_empty, Word, (Game &game, u32 o
     return holds;
 }
 
-// func_089FF54C(this): mNode_clear_and_detach_object(this), then func_089B8BA0(this + 0x78) (as func_089675A0).
+// func_089FF54C(this): mNode_clear_and_detach_object(this), then func_089B8BA0(this + 0x78) (as mWidget_clear_node_and_member).
 GT_FUNCTION(0x089FF54Cu, func_089FF54C, Word, (Game &game, Ptr<Object_089675A0> self)) {
     {
         GT_FRAME(0x10u);
@@ -1216,7 +1216,7 @@ GT_FUNCTION(0x089FFF5Cu, func_089FFF5C, Void, (Game &game)) {
 
 GT_FUNCTION(0x089FFFACu, func_089FFFAC, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C0F084(game);
+    const Ptr<Object_0896BF44> list = get_composite_actor_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -1229,7 +1229,7 @@ GT_FUNCTION(0x089FFFF0u, walk_static_property_names, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C0F084(game);
+        object = get_composite_actor_property_map(game);
     }
     walk_name_list_2(game, object);
 }

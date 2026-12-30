@@ -775,10 +775,10 @@ GT_FUNCTION(0x088AF3C8u, step_group_collisions, Word, (Game &game, Ptr<Object_08
             best = apply_two_body_impulse(game, winner, record(static_cast<u32>(partner)));
         }
         const Ptr<Car> winner_target = bits(winner->f3E0.f1C);
-        if (winner_target != 0u) func_0893B824(game, winner_target, mode, 0u, best);
+        if (winner_target != 0u) apply_group_collision_impact(game, winner_target, mode, 0u, best);
         if (partner >= 0) {
             const Ptr<Car> partner_target = word(game, record(static_cast<u32>(partner)) + 0x3FCu);
-            if (partner_target != 0u) func_0893B824(game, partner_target, mode, 0u, best);
+            if (partner_target != 0u) apply_group_collision_impact(game, partner_target, mode, 0u, best);
         }
         const u32 callback = self->f18;
         if (callback != 0u) {

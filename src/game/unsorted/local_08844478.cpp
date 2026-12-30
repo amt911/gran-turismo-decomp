@@ -193,7 +193,7 @@ GT_FUNCTION(0x08846374u, mGameCondition_construct_2, Void, (Game &game, Ptr<mGam
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD678;
     const Ptr<Object_08894574> member = static_cast<u32>(operator_new(game, 0x8u));
-    func_08894574(game, member, argument_value);
+    copy_condition_handle(game, member, argument_value);
     self->f14.f0 = member;
     {
         const Ptr<u32> object = &g_08D751B8;
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08848D00u, mRaceParameter_construct_2, Void, (Game &game, Ptr<mRac
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD568;
     const Ptr<Object_08861CB0_1> member = static_cast<u32>(operator_new(game, 0x8u));
-    func_088D671C(game, member, argument_value);
+    copy_race_parameter_block(game, member, argument_value);
     self->f14.f0 = member;
     {
         const Ptr<Object_08B8DDF4> object = pointer_cast<Object_08B8DDF4>(&g_08D751C8);
@@ -235,7 +235,7 @@ GT_FUNCTION(0x0884F5BCu, mCarDriverParameter_construct_2, Void, (Game &game, Ptr
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD018;
     const Ptr<Object_08866510_4> member = static_cast<u32>(operator_new(game, 0x30u));
-    func_08897D9C(game, member, argument_value);
+    copy_mcar_driver_parameter(game, member, argument_value);
     self->f14.f0 = member;
     {
         const Ptr<u32> object = &g_08D751D8;
@@ -483,7 +483,7 @@ GT_FUNCTION(0x08A2DC28u, mPDINetworkUserId_construct_2, Void, (Game &game, Ptr<m
 
 // `std::string(begin, end)` for a narrow range with allocator 0x08B8543C and the terminator byte at 0x08CB7430 (same shape as
 // 0x08B93C20, which has its own allocator).
-GT_FUNCTION(0x08B8D8B4u, func_08B8D8B4, Word, (Game &game, Ptr<u8> begin, Ptr<Object_08B8D8B4_1> end)) {
+GT_FUNCTION(0x08B8D8B4u, construct_narrow_string_from_range, Word, (Game &game, Ptr<u8> begin, Ptr<Object_08B8D8B4_1> end)) {
     return construct_string(game, begin, end, &g_08D74FD0, text_08C9C3A0, 0x08B8543Cu, &g_08CB7430);
 }
 
@@ -497,18 +497,18 @@ GT_FUNCTION(0x08B946E4u, func_08B946E4, Word, (Game &game, Ptr<u8> begin, u32 en
 
 // Releases the handles of the 8-byte table from a0 up to a1 (each entry's handle pointer at +4). A handle's first count
 // (+4) drops by one; at 1 its vtable +8 runs on it, then its second count (+8) drops; at 1 its vtable +0xC runs.
-GT_FUNCTION(0x08BA76B8u, func_08BA76B8, Void, (Game &game, Ptr<Object_08BA76B8> node, Ptr<Object_08BA76B8_1> end, u32 a2)) {
+GT_FUNCTION(0x08BA76B8u, release_shared_handle_range, Void, (Game &game, Ptr<Object_08BA76B8> node, Ptr<Object_08BA76B8_1> end, u32 a2)) {
     release_range(game, node, end, a2);
 }
 
-GT_FUNCTION(0x08BA7C74u, func_08BA7C74, Void, (Game &game, Ptr<Object_08BA7C74> node, Ptr<Object_08BA76B8_1> end, u32 a2)) {
+GT_FUNCTION(0x08BA7C74u, release_erased_pair_range, Void, (Game &game, Ptr<Object_08BA7C74> node, Ptr<Object_08BA76B8_1> end, u32 a2)) {
     release_range(game, node, end, a2);
 }
 
 // Releases the handles of the 8-byte table from a0 up to a1 (each entry's handle pointer at +4). A handle's first count
 // (+4) drops by one; at 1 its vtable +8 runs on it, then its second count (+8) drops; at 1 its vtable +0xC runs.
 // Counts are decremented with ll/sc in the original; the emulated memory does one thread, so a plain store is the same.
-GT_FUNCTION(0x08BA8D90u, func_08BA8D90, Void, (Game &game, Ptr<Object_08BA8D90> node, Ptr<Object_08BA8D90_1> end, u32 a2)) {
+GT_FUNCTION(0x08BA8D90u, release_shared_handle_range_2, Void, (Game &game, Ptr<Object_08BA8D90> node, Ptr<Object_08BA8D90_1> end, u32 a2)) {
     release_range(game, node, end, a2);
 }
 

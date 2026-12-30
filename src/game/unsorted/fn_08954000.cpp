@@ -22,7 +22,7 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_089545BC with other constants:
+// reset_surface_query_record with other constants:
 GT_FUNCTION(0x08954560u, reset_record_variant, Word, (Game &game, Ptr<Object_08954560> self)) {
     self->f30 = 0xFFFFFFFFu;
     self->f34 = 0xFFFFFFFFu;
@@ -36,8 +36,8 @@ GT_FUNCTION(0x08954560u, reset_record_variant, Word, (Game &game, Ptr<Object_089
     return 0xFFFFFFFFu;
 }
 
-// func_089545BC(this): resets the record (handles -1, scale 1.0, everything else cleared).
-GT_FUNCTION(0x089545BCu, func_089545BC, Void, (Game &game, Ptr<WheelContact> self)) {
+// reset_surface_query_record(this): resets the record (handles -1, scale 1.0, everything else cleared).
+GT_FUNCTION(0x089545BCu, reset_surface_query_record, Void, (Game &game, Ptr<WheelContact> self)) {
     self->f30 = 0xFFFFFFFFu;
     self->f34 = 0xFFFFFFFFu;
     self->f20 = std::bit_cast<u32>(1.0f);
@@ -852,14 +852,14 @@ GT_FUNCTION(0x089567C0u, save_interpolation_snapshot, Void, (Game &game, Ptr<Car
 }
 
 // update_motion_step(this): one update step — update_downforce_shares, update_suspension, update_body_motion, update_tilt_from_wheel_gaps,
-// func_0893C804, func_0893BE1C(this, &t), update_wheel_tyre_forces, update_level_bytes, compute_wheel_offsets, compute_rotation_axes on
+// func_0893C804, update_wheel_spring_blend(this, &t), update_wheel_tyre_forces, update_level_bytes, compute_wheel_offsets, compute_rotation_axes on
 // six fields of the +0x8 object, update_ground_height_and_tilt(this, 0), update_planar_motion and advance_and_wrap_angles.
 GT_FUNCTION(0x08956DC8u, update_motion_step, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
     for (const u32 step : {0x0893CF04u, 0x0893D9ACu, 0x0893E0FCu, 0x0893CBCCu, 0x0893C804u})
         (void)call_address(game, step, {self});
-    (void)func_0893BE1C(game, self, &local_0);
+    (void)update_wheel_spring_blend(game, self, &local_0);
     for (const u32 step : {0x0893BB3Cu, 0x0893B494u, 0x08954870u}) (void)call_address(game, step, {self});
     const Ptr<CarState> object = self->state;
     (void)compute_rotation_axes(game, address_of(object->forward), address_of(object->right), object + 52u, address_of(object->euler[0u]), address_of(object->euler[1u]), address_of(object->euler[2u]));

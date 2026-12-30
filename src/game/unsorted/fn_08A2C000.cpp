@@ -386,7 +386,7 @@ GT_FUNCTION(0x08A2EEDCu, MPDINetwork_initializeCommunicator, Void,
     lookup(text_08CAC780, 0x30u, [&](u32 value) { put8(game, frame.at(0x5Eu), value); });
     lookup(text_08CAC788, 0x3Cu, [&](u32 value) { put(game, frame.at(0x80u), value); });
     lookup(text_08CAC794, 0x3Cu, [&](u32 value) { put(game, frame.at(0x78u), value); });
-    const u32 answer = func_08B0A52C(game, g_08CF6648, pointer_cast<Object_08B0A52C_1>(&local_8), 0u);
+    const u32 answer = check_keyed_object_record(game, g_08CF6648, pointer_cast<Object_08B0A52C_1>(&local_8), 0u);
     adhoc_new_bool_object(game, address_of(local_0), answer);
     const u32 target = word(game, frame.at(0xB0u));
     if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);

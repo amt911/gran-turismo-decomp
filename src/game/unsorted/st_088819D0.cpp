@@ -52,7 +52,7 @@ GT_FUNCTION(0x08881D84u, set_entry_flag_by_key, Void, (Game &game, Ptr<Object_08
     u32 converted;
     {
         GT_FRAME(0x10u);
-        converted = func_0888195C(game, needle);
+        converted = lookup_table_value_by_name(game, needle);
     }
     set_entry_flag_byte(game, self, converted, flag);
 }
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08883E74u, start_named_item_once, Word, (Game &game, Ptr<Object_08
     const Ptr<Object_0889C2C0_2> second = call_virtual(game, handler, 0x20u, {handler, self->f16F0, 1u}).v0;
 
     const Ptr<Object_0889DB2C> memory = static_cast<u32>(operator_new(game, 0x48u));
-    func_0889F1DC(game, memory, item, first, second, flag, 1u);
+    construct_shared_item_holder(game, memory, item, first, second, flag, 1u);
     local_0 = memory;
     const Ptr<Object_08B8EB80> control = static_cast<u32>(operator_new(game, 0x10u));
     control->f0 = methods_08CBF458;
@@ -210,12 +210,12 @@ GT_FUNCTION(0x08883E74u, start_named_item_once, Word, (Game &game, Ptr<Object_08
 }
 
 // Resets the object: its two sub-blocks, the flags at +0x16EC, sixteen 38-byte records at +0x171C (ids -1) and four slots.
-GT_FUNCTION(0x08884314u, func_08884314, Void, (Game &game, Ptr<Object_088737EC> self)) {
+GT_FUNCTION(0x08884314u, reset_records_for_constructed_object, Void, (Game &game, Ptr<Object_088737EC> self)) {
     const u32 block = self + 0x130u;
     GT_FRAME(0x10u);
     self->f48.f4 = 0u;
     self->f48.f8[0u] = 0u;
-    func_088A0BD8(game, self + 0x54u, block, 0u, 0.0f);
+    reset_blend_from_source(game, self + 0x54u, block, 0u, 0.0f);
     reset_records(game, block);
     reset_records(game, address_of(self->fC08));
 

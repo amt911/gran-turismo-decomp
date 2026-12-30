@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AC6E78u, Class_08CD6740_get_stream_status, Void, (Game &game, Pt
 }
 
 // Initialises the object: sets up its sub-objects and counters and clears the 0x400-byte buffer at +0x34.
-GT_FUNCTION(0x08AC71B4u, func_08AC71B4, Void, (Game &game, Ptr<Object_08AC69F4> self)) {
+GT_FUNCTION(0x08AC71B4u, reset_stream_playback_object, Void, (Game &game, Ptr<Object_08AC69F4> self)) {
     GT_FRAME(0x10u);
     RecursiveLock_reset(game, address_of(self->f8));
     Class_08CD7B80_construct(game, address_of(self->f438));
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08AC71B4u, func_08AC71B4, Void, (Game &game, Ptr<Object_08AC69F4> 
     self->f5B0 = 0u;
     self->f5B4 = 0u;
     self->f5B8 = 0u;
-    func_08AC6974(game, address_of(self->f5BC));
+    reset_mutex_holder_fields(game, address_of(self->f5BC));
     gt_libc_memset(game, self + 0x34u, 0u, 0x400u);
     self->f4 = 0u;
     self->f0 = 0u;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08ACA30Cu, format_value_string, Word, (Game &game, Ptr<Object_08AC
 }
 
 // Stores the tag 0x43554F56 at self, clears +4, initialises self + 8 with 0x08ACA300 and tail-calls 0x08ACA3B8(self + 0x22C).
-GT_FUNCTION(0x08ACA460u, func_08ACA460, Word, (Game &game, Ptr<Object_08ACA460> self)) {
+GT_FUNCTION(0x08ACA460u, construct_tagged_object_with_subsystems, Word, (Game &game, Ptr<Object_08ACA460> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = 0x43554F56u;

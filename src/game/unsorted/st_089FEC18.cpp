@@ -61,7 +61,7 @@ GT_FUNCTION(0x089FFDA0u, mCompositeActor_destroy, Word, (Game &game, Ptr<mCompos
 GT_FUNCTION(0x089FFF6Cu, mCompositeActor_property_map, Word, (Game &game, u32 object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089FFF6C_state> state = func_08C0F084(game);
+        const Ptr<Object_089FFF6C_state> state = get_composite_actor_property_map(game);
         if (state->f14 != 0u) return state;
     }
     return mActor_property_map(game, object);

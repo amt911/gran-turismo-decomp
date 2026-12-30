@@ -97,7 +97,7 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     }
     bool placed = false;
     if (reference != 0u && stopped) {
-        func_089AC200(game, self);
+        draw_and_relink_held_object(game, self);
         placed = true;
     }
     while (item != end) {
@@ -121,8 +121,8 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
         }
     }
 
-    if (func_089AA4E8(game, self) != 0u) {
-        const Ptr<Object_08808D54> value = func_089AA4E8(game, self);
+    if (get_locked_weak_reference(game, self) != 0u) {
+        const Ptr<Object_08808D54> value = get_locked_weak_reference(game, self);
         follow_focused_element_box(game, self, value);
         if (self->fFD == 0u) {
             const u32 first = get_first_live_link(game, pointer_cast<Object_089AA48C>(self));
@@ -170,7 +170,7 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
                 func_089E0270(game, self->fC0, x, y);
             }
         }
-        const Ptr<Object_089B09CC_source> source = func_089AA5A0(game, self);
+        const Ptr<Object_089B09CC_source> source = get_prelight_widget_locked(game, self);
         const Ptr<Object_08808D54> target = self->fC0;
         if (source != 0u) {
             const u32 bits = source->fE0;
@@ -194,7 +194,7 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     }
 
     call_pointer(game, self->f0->f180, {self});
-    if (!placed) func_089AC200(game, self);
+    if (!placed) draw_and_relink_held_object(game, self);
     u32 flag = self->fFC;
     if (flag == 0u) {
         return 0u;
@@ -475,10 +475,10 @@ GT_FUNCTION(0x08AEA378u, execute_script_command, Void, (Game &game, Ptr<s8> inpu
         const u32 next = copy_token_or_default(game, rest, text, 0x100u, table_08C91D1C);
         take(next, &p1, 0u);
         if (static_cast<s32>(p1.f0) > 0) {
-            const u32 object = func_08ADBD84(game, text);
+            const u32 object = lookup_entry_value_by_name(game, text);
             own_call_float(game, 0x08ADF930u, {object}, scaled(p1.f0));
         } else {
-            const u32 object = func_08ADBD84(game, text);
+            const u32 object = lookup_entry_value_by_name(game, text);
             stop_matching_entries_immediately(game, object, 0u);
         }
         break;

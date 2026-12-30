@@ -29,7 +29,7 @@ GT_FUNCTION(0x08B5FB4Cu, get_line, Word, (Game &game, Ptr<Object_08B5FB4C> self,
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
                                                   {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {31u, 0x2Cu}});
     self->f4 = 0u;
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(self), 1u);
+    forward_locale_digit_step(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(self), 1u);
     Ptr<u8> buffer = buffer_first;
     u32 flags = 0u;
     if (u8_at(game, frame.at(0u)) != 0u) {

@@ -27,7 +27,7 @@ using namespace structured;
 
 // 0x08874258: *a0 = 0x08CBFA98 (before the call); 0x088740A8(word(a0+0xC), a1); then a non-null word(a0+0x10)
 // gets its slot 0 called with (obj, word(a0+0xC)), and a0+0xC and a0+0x10 are cleared; *a0 = 0x08CBF428; v0 = 0x08CBF428.
-GT_FUNCTION(0x08874258u, func_08874258, Word, (Game &game, Ptr<Object_0886FA90> self)) {
+GT_FUNCTION(0x08874258u, destroy_record_holder_pair, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CBFA98;
     clear_record_holders(game, self->fC);
@@ -244,12 +244,12 @@ GT_FUNCTION(0x08874FC4u, set_source_from_path, Word, (Game &game, Ptr<Object_088
     return set_source_from_spec_2(game, object->fC, object->f8, path);
 }
 
-// create_and_store_object (a0 = out, a1 = value): operator_new(0x858) allocates the block, func_088765D4(block, a1) stores the
+// create_and_store_object (a0 = out, a1 = value): operator_new(0x858) allocates the block, construct_stored_object(block, a1) stores the
 // value in it, and the block is written to *out afterwards; v0 is the constructor's answer.
 GT_FUNCTION(0x08874FE8u, create_and_store_object, Word, (Game &game, Ptr<Object_08874FE8> out, u32 value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088765D4> block = static_cast<u32>(operator_new(game, 0x858u));
-    const u32 result = func_088765D4(game, block, value);
+    const u32 result = construct_stored_object(game, block, value);
     out->f0 = block;
     return result;
 }
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08874FE8u, create_and_store_object, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08875038u, construct_new_into_slot, Void, (Game &game, Ptr<Object_08875038> out, Ptr<Object_0886AF24> argument_value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088765D4> created = static_cast<u32>(operator_new(game, 0x858u));
-    func_088765D4(game, created, argument_value);
+    construct_stored_object(game, created, argument_value);
     out->f0 = created;
 }
 
@@ -415,7 +415,7 @@ GT_FUNCTION(0x088759BCu, Class_08CBFCE0_split_buffer_into_lines, Void, (Game &ga
 
 // 0x08875A18: a0 = the owner, a1 = an input, a2 = an output; a three-word result is copied through 0x0886AFA8; the
 // temporary is released through the header word.
-GT_FUNCTION(0x08875A18u, func_08875A18, Void, (Game &game, Ptr<Object_08875A18> self, u32 input, u32 output)) {
+GT_FUNCTION(0x08875A18u, parse_float_list_for_owner, Void, (Game &game, Ptr<Object_08875A18> self, u32 input, u32 output)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08AB85F0, slot, 4u);
     GT_LOCAL(float, record, 0x14u);
@@ -440,7 +440,7 @@ GT_FUNCTION(0x08875CD0u, run_next_script_line, Word, (Game &game, u32 owner)) {
     GT_FRAME(0x410u);
     const Ptr<Object_08875CD0_source> source = libc_reent(game);
     const u32 base = frame.at(0u);
-    func_08B78180(game, base, 0x400u, source->f4);
+    read_line_for_script(game, base, 0x400u, source->f4);
     const u32 length = gt_libc_strlen(game, base);
     u32 cursor = base + length;
     if (*Ptr<s8>{cursor} < 0x21) {
@@ -521,7 +521,7 @@ GT_FUNCTION(0x088763E8u, reset_five_shared_entries, Word, (Game &game, Ptr<Objec
     return 5u;
 }
 
-GT_FUNCTION(0x088765D4u, func_088765D4, Word, (Game &game, Ptr<Object_088765D4> self, u32 value)) {
+GT_FUNCTION(0x088765D4u, construct_stored_object, Word, (Game &game, Ptr<Object_088765D4> self, u32 value)) {
     {
         GT_FRAME(0x10u);
         self->f0 = value;
@@ -629,7 +629,7 @@ GT_FUNCTION(0x08876850u, set_slot_source_from_spec, Word, (Game &game, Ptr<Objec
     assign_chars_2(game, entry->f4.f0 + 0x30u, label, text_len);
     const u32 slash = find_last_char(game, entry->f4.f0 + 0x30u, 0x2Fu, 0xFFFFFFFFu);
     if (slash != 0xFFFFFFFFu) resize_with_character(game, entry->f4.f0 + 0x30u, slash + 1u, 0u);
-    func_08B9A258(game, address_of(entry->f4));
+    construct_objects_from_shared_source(game, address_of(entry->f4));
     increment_held_second_counter(game, self->f0);
     increment_held_first_counter(game, self->f0);
     return 1u;
@@ -667,7 +667,7 @@ GT_FUNCTION(0x08877724u, set_item_flag_and_string, Void, (Game &game, Ptr<Object
     const u32 attached = parse_text_or_one(game, factory, first_key);
     const u32 second_key = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&first_slot));
     const Ptr<Object_08872150> found = find_named_child_two(game, factory, text_08CA0074);
-    if (found != 0u) func_08873260(game, found, attached, second_key);
+    if (found != 0u) set_item_flag_and_name(game, found, attached, second_key);
     const u32 holder = first_slot.f0;
     const u32 block = holder - 0xCu;
     if (block != data_08D75298) {

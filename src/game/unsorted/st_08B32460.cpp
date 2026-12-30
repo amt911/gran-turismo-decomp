@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B32AD0u, Class_08CDA820_construct_2, Word, (Game &game, Ptr<Obje
 }
 
 // Calls 0x08B34DA8(self), then clears self+0x14, self+8, the byte at self+0xC and self+0x10.
-GT_FUNCTION(0x08B331E4u, func_08B331E4, Void, (Game &game, Ptr<Object_08B331E4> self)) {
+GT_FUNCTION(0x08B331E4u, reset_state_2, Void, (Game &game, Ptr<Object_08B331E4> self)) {
     GT_FRAME(0x10u);
     func_08B34DA8(game, address_of(self->f0));
     self->f14 = 0u;

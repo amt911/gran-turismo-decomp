@@ -500,7 +500,7 @@ GT_FUNCTION(0x0884F2C4u, mCarDriverParameter_construct_3, Word, (Game &game, Ptr
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD018;
     const Ptr<Object_08866510_4> block = static_cast<u32>(operator_new(game, 0x30u));
-    func_08897D9C(game, block, argument_value);
+    copy_mcar_driver_parameter(game, block, argument_value);
     self->f14.f0 = block;
     u32 result = ((kStatic + 0x8000u) & 0xFFFF0000u);
     if (s8_at(game, kGuard) == 0) {

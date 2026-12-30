@@ -22,7 +22,7 @@ using namespace structured;
 // Reference-counted pointer assignment: retains *other through 0x08B6085C(*other, 1), drops the old *self with
 // 0x08B60804(old, -1) and, when that answers 1 and old is non-null, releases it with 0x08B5CC1C/0x08B64654; then
 // *self = *other and returns self.
-GT_FUNCTION(0x08B5D1E0u, func_08B5D1E0, Word, (Game &game, Ptr<Object_08B5C450> value, Ptr<Object_08B5D1E0_1> source)) {
+GT_FUNCTION(0x08B5D1E0u, assign_retain_release_reference, Word, (Game &game, Ptr<Object_08B5C450> value, Ptr<Object_08B5D1E0_1> source)) {
     const Ptr<Object_08B5C450> self = value;
     const Ptr<Object_08B5D1E0_1> other = source;
     GT_FRAME(0x10u);
@@ -30,7 +30,7 @@ GT_FUNCTION(0x08B5D1E0u, func_08B5D1E0, Word, (Game &game, Ptr<Object_08B5C450> 
     func_08B6085C(game, pointer_cast<Object_08B60804>(other->f0), 1u);
     const Ptr<Object_08B5CC1C> old = self->f0;
     if (exchange_and_add(game, pointer_cast<Object_08B60804>(old), 0xFFFFFFFFu) == 1u && old != 0u) {
-        func_08B5CC1C(game, old);
+        release_buffers_and_table(game, old);
         operator_delete(game, old);
     }
     self->f0 = other->f0;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08B5D2BCu, release_reference_2, Void, (Game &game, Ptr<Object_08B5
         GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         if (exchange_and_add(game, pointer_cast<Object_08B60804>(pointer), 0xFFFFFFFFu) != 1u || pointer == 0u) return;
-        func_08B5CC1C(game, pointer);
+        release_buffers_and_table(game, pointer);
     }
     operator_delete(game, pointer);
 }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B5DF40u, set_global_locale, Word, (Game &game, Ptr<Object_08B5C1
 
 // Clears self's first word, calls 0x08B5DE48(self), keeps platform::cpu_suspend_intr's answer at 0x08D6E134, retains *(0x08D6E120)
 // with 0x08B6085C and stores *(0x08D6E120) to self, then calls platform::cpu_resume_intr with the kept answer.
-GT_FUNCTION(0x08B5E0ECu, func_08B5E0EC, Void, (Game &game, Ptr<Object_08B5C450> self)) {
+GT_FUNCTION(0x08B5E0ECu, retain_global_object_reference, Void, (Game &game, Ptr<Object_08B5C450> self)) {
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     self->f0 = 0u;

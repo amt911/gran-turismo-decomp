@@ -604,7 +604,7 @@ GT_FUNCTION(0x08A0E040u, func_08A0E040, Void, (Game &game)) {
     StringTree_erase_subtree(game, &g_08D7709C, argument_value);
 }
 
-GT_FUNCTION(0x08A0E090u, func_08A0E090, Word, (Game &game)) {
+GT_FUNCTION(0x08A0E090u, clear_singleton_string_tree, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = func_08C14764(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
@@ -622,7 +622,7 @@ GT_FUNCTION(0x08A0E0D4u, register_singleton_names, Void, (Game &game)) {
         GT_FRAME(0x10u);
         object = func_08C14764(game);
     }
-    func_08A0DF1C(game, object);
+    register_singleton_instance_names(game, object);
 }
 
 GT_FUNCTION(0x08A0E844u, mAdjustment_the_class, Word, (Game &game)) {
@@ -838,8 +838,8 @@ GT_FUNCTION(0x08A0F114u, mActor_reset, Word, (Game &game, Ptr<Object_089D83F4> s
     return call_address(game, word(game, inner + 0x1B4u), {self}).v0;
 }
 
-// func_08A0F4D4(this, on): this's virtual +0x1A8(!on), then its virtual +0x1B0.
-GT_FUNCTION(0x08A0F4D4u, func_08A0F4D4, Void, (Game &game, Ptr<Object_08A0F4D4> self, u32 enabled)) {
+// apply_inverted_enabled_virtuals(this, on): this's virtual +0x1A8(!on), then its virtual +0x1B0.
+GT_FUNCTION(0x08A0F4D4u, apply_inverted_enabled_virtuals, Void, (Game &game, Ptr<Object_08A0F4D4> self, u32 enabled)) {
     const u32 off = (enabled & 0xFFu) ^ 1u;
     {
         GT_FRAME(0x10u);
@@ -902,7 +902,7 @@ GT_FUNCTION(0x08A0F5D4u, mActor_enlist_class, Word, (Game &game, u32 mode, u32 s
         for (unsigned i = 0; i < 6u; ++i) {
             put(game, frame.at(kSlots[i]), word(game, kValues[i]));
             put(game, frame.at(kSlots[i]) + 4u, word(game, kValues[i] + 4u));
-            result = func_08C14850(game, kDestinations[i], kFormats[i], frame.at(kSlots[i]));
+            result = format_actor_constant(game, kDestinations[i], kFormats[i], frame.at(kSlots[i]));
         }
         return result;
     }
@@ -1060,7 +1060,7 @@ GT_FUNCTION(0x08A0FE50u, mActor_construct_2, Word, (Game &game, Ptr<mActor> self
 }
 
 // mActor_set_style(this, style): with flag 4 of +0x60, the four style slots +0x64..+0x70 are reloaded from
-// their names (0x08CA976C, ...; Symbol_from_text / func_08A7BFD0); the style (+0x74) is replaced (retained),
+// their names (0x08CA976C, ...; Symbol_from_text / lookup_named_value_by_key); the style (+0x74) is replaced (retained),
 // bits 16 / 17 of +0x60 copied to 18 / 19, and the virtual +0x198 refreshes this.
 GT_FUNCTION(0x08A0FEC8u, mActor_set_style, Word, (Game &game, Ptr<Object_08A0FEC8> self, u32 style)) {
     GT_FRAME(0x30u);
@@ -1068,7 +1068,7 @@ GT_FUNCTION(0x08A0FEC8u, mActor_set_style, Word, (Game &game, Ptr<Object_08A0FEC
         for (const auto [member, slot, name] : {std::array<u32, 3>{100u, 12u, text_08CA976C}, std::array<u32, 3>{104u, 8u, text_08CA977C},
                                                 std::array<u32, 3>{108u, 4u, text_08CA9788}, std::array<u32, 3>{112u, 0u, text_08CA9798}}) {
             (void)Symbol_from_text(game, frame.at(slot), name);
-            (void)func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), self + member, frame.at(slot));
+            (void)lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), self + member, frame.at(slot));
             (void)Symbol_release(game, frame.at(slot));
         }
     }

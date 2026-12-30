@@ -94,7 +94,7 @@ GT_FUNCTION(0x08AFB8E4u, func_08AFB8E4, Word, (Game &game, Ptr<Object_08AFA3F0> 
 }
 
 // Constructor: vtables at +0 and +0x28, 1.0f at +0x24, clears +4..+0x20, 0x08B5284C(object+0x2C), then tail call 0x08AFACCC.
-GT_FUNCTION(0x08AFB9A4u, func_08AFB9A4, Word, (Game &game, Ptr<Object_08AFA3F0> object, u32 first, u32 second, u32 third, u32 fourth, u32 fifth)) {
+GT_FUNCTION(0x08AFB9A4u, construct_picture_object_with_args, Word, (Game &game, Ptr<Object_08AFA3F0> object, u32 first, u32 second, u32 third, u32 fourth, u32 fifth)) {
     return construct_and_init_623(game, object, first, second, third, fourth, fifth);
 }
 

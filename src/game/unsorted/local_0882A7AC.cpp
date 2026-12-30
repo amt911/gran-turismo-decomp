@@ -193,11 +193,11 @@ GT_FUNCTION(0x08B785BCu, parse_open_mode, Word, (Game &game, Ptr<u32> error_out,
 }
 
 // Lowest tree node whose key is not below the key string (see lower_bound_string); answers the header when none.
-GT_FUNCTION(0x08B93E98u, func_08B93E98, Word, (Game &game, Ptr<Object_0896BF44> tree, u32 key_ref)) {
+GT_FUNCTION(0x08B93E98u, find_lower_bound_string_key, Word, (Game &game, Ptr<Object_0896BF44> tree, u32 key_ref)) {
     return lower_bound_string(game, tree, key_ref);
 }
 
-GT_FUNCTION(0x08BAEE1Cu, func_08BAEE1C, Word, (Game &game, Ptr<Object_0896BF44> tree, u32 key_ref)) {
+GT_FUNCTION(0x08BAEE1Cu, find_string_lower_bound, Word, (Game &game, Ptr<Object_0896BF44> tree, u32 key_ref)) {
     return lower_bound_string(game, tree, key_ref);
 }
 
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08C1B7ACu, func_08C1B7AC, Word, (Game &game, Ptr<Object_0896BF44> 
 }
 
 // Same lower-bound descent as 0x08B93E98 (see lower_bound_string).
-GT_FUNCTION(0x08C1BAF8u, func_08C1BAF8, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<u32> key_ref)) {
+GT_FUNCTION(0x08C1BAF8u, lower_bound_string_for_erase_range_2, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<u32> key_ref)) {
     return lower_bound_string(game, tree, key_ref);
 }
 

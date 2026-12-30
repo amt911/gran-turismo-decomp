@@ -45,7 +45,7 @@ GT_FUNCTION(0x08AC899Cu, initialize_or_destroy_statics, Void, (Game &game, u32 i
             init_module_entry(game, &g_08CFFF44, 2u, 0x301u);
             init_module_entry(game, &g_08CFFF30, 2u, 0x302u);
         }
-        func_08AD454C(game, pointer_cast<Object_08AD454C>(&g_08CFFE40));
+        reset_static_event_handler_state(game, pointer_cast<Object_08AD454C>(&g_08CFFE40));
     } else if (id != 0u) {
     } else {
         if (value == 0xFFFFu) LightMutex_delete_mutex(game, &g_08CFFF6C);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08AC963Cu, add_found_entries_as_slots, Void, (Game &game, Ptr<Obje
     if (signed_of(count) <= 0) return;
     for (u32 i = 0u; i != count; ++i) {
         const Ptr<u8> entry = list[i];
-        if (func_08ADC4E0(game, source, entry, &local_0, address_of(local_4), frame.at(0x8u)) == 0u) continue;
+        if (lookup_sorted_table_entry(game, source, entry, &local_0, address_of(local_4), frame.at(0x8u)) == 0u) continue;
         const u32 kind = local_0;
         const u32 shifted = local_4 << 8;
         const u32 extra = word(game, frame.at(0x8u));
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08AC9B54u, Class_08CD6890_find_or_load_bank_by_key, Word, (Game &g
     const Ptr<Object_08C3D0C8> list = address_of(record->f30);
     const Ptr<Object_08C3D0A4_1> end = list->f4;
     if (end == list->f8) {
-        func_08C3D12C(game, list, end, frame.at(0x0u));
+        insert_single_word_into_vector(game, list, end, frame.at(0x0u));
     } else if (end == 0u) {
         list->f4 = 4u;
     } else {
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08ACBD20u, request_join_adhoc, Word, (Game &game, Ptr<Object_08ACB
     if (func_08B31990(game) == 0u && Class_08CDA730_switch_network_mode(game, &g_08D69170, 2u) == 0u) {
         return 0u;
     }
-    if (func_08ACB910(game, self, pointer_cast<Object_08ACB910_1>(&request)) == 0u) {
+    if (initialize_record_from_global_table(game, self, pointer_cast<Object_08ACB910_1>(&request)) == 0u) {
         return 0u;
     }
     request.f0[3].f0 = 5u;

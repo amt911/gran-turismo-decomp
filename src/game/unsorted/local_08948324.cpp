@@ -88,7 +88,7 @@ GT_FUNCTION(0x08948324u, update_front_wheel_torques, Void, (Game &game, Ptr<Car>
     side = hot::psp_mul(side, std::bit_cast<float>(0x38DBC304u));
 
     constexpr float kOne = 1.0f;
-    const float turn = func_08947E60(game, object);
+    const float turn = get_scaled_ratio_minus_one(game, object);
     const float decay = kOne - blend;
     const float curve = g_08CF2EA4;
     const float divisor = g_08CF2EA8;

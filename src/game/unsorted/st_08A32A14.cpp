@@ -59,7 +59,7 @@ using namespace structured;
 using namespace st_08A32A14;
 
 // Clears the head of the object and the three words at +0x408, then continues in 0x08C1ABE0(object + 0x408, 0, argument 1).
-GT_FUNCTION(0x08A32A14u, func_08A32A14, Word, (Game &game, Ptr<Object_08A32A14> object, Ptr<u32> value)) {
+GT_FUNCTION(0x08A32A14u, construct_mxml_member, Word, (Game &game, Ptr<Object_08A32A14> object, Ptr<u32> value)) {
     const Ptr<Object_08C1ABE0> member = address_of(object->f408);
     member->f0 = 0u;
     object->f0 = 0u;

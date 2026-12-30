@@ -162,7 +162,7 @@ GT_FUNCTION(0x08A9E300u, append_text, Word, (Game &game, Ptr<Object_08A9E300> ob
 // Forwards to 0x08B89054 on the member at object+0x20; returns object.
 GT_FUNCTION(0x08A9E3FCu, append_to_member_string, Word, (Game &game, Ptr<Object_08A9E3FC> object, u32 a1)) {
     GT_FRAME(0x10u);
-    func_08B89054(game, object->f20, a1);
+    append_byte_string_in_place(game, object->f20, a1);
     return object;
 }
 

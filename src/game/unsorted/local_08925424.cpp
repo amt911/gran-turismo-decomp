@@ -27,7 +27,7 @@ u32 vtable_object(Game &game, u32 vtable) {
 
 // Builds the object at self: clears its fields and the two sub-objects at +0x200 and +0x220, then creates the chain of builders
 // and keeps some of them at +0x250..+0x280. Gives what the last builder returns.
-GT_FUNCTION(0x08925424u, func_08925424, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
+GT_FUNCTION(0x08925424u, construct_builder_chain, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0891FC34_2> sub_a = address_of(self->f200);
     const Ptr<Object_0891FC34_2> sub_b = address_of(self->f220);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08925424u, func_08925424, Word, (Game &game, Ptr<Object_0891FC34_3
     const Ptr<Object_089201B4> second = alloc(game, 0x38u);
     Class_08CC5EA0_construct_2(game, second, first, self);
     const Ptr<Object_08920E78_1> third = alloc(game, 0x2E8u);
-    func_08924B30(game, third, second, self, 0u);
+    construct_builder_chain_member(game, third, second, self, 0u);
     const Ptr<Object_08920C68> fourth = alloc(game, 0x1D4u);
     Class_08CC5EE0_construct_2(game, fourth, third, self, 0u);
     const Ptr<Object_0891FC94> fifth = alloc(game, 0x10u);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08925424u, func_08925424, Word, (Game &game, Ptr<Object_0891FC34_3
     const Ptr<Object_08920BA8> seventh = alloc(game, 0xF8u);
     Class_08CC5EC0_construct_2(game, seventh, sixth, self);
     const Ptr<Object_08920E78_1> eighth = alloc(game, 0x2E8u);
-    func_08924B30(game, eighth, seventh, self, 1u);
+    construct_builder_chain_member(game, eighth, seventh, self, 1u);
     const Ptr<Object_08920C68> ninth = alloc(game, 0x1D4u);
     Class_08CC5EE0_construct_2(game, ninth, eighth, self, 1u);
     const Ptr<Object_0891FC94> tenth = alloc(game, 0x10u);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08925424u, func_08925424, Word, (Game &game, Ptr<Object_0891FC34_3
     const Ptr<Object_0891FC34> step_258 = alloc(game, 0x14u);
     Class_08CC5E80_construct(game, step_258, holder_258, sub_a, self, 7u);
     const Ptr<Object_08920E78_1> at_258 = alloc(game, 0x2E8u);
-    func_08924B30(game, at_258, step_258, self, 2u);
+    construct_builder_chain_member(game, at_258, step_258, self, 2u);
     self->f250[2u].f0 = pointer_cast<Object_0891FD68_object>(at_258);
 
     const u32 holder_278 = vtable_object(game, object_vtable);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08925424u, func_08925424, Word, (Game &game, Ptr<Object_0891FC34_3
     const Ptr<Object_08920468> step_280 = alloc(game, 0x38u);
     Class_08CC6000_construct_2(game, step_280, holder_280, self, 0u);
     const Ptr<Object_08920E78_1> at_280 = alloc(game, 0x2E8u);
-    func_08924B30(game, at_280, step_280, self, 2u);
+    construct_builder_chain_member(game, at_280, step_280, self, 2u);
     self->f250[12u].f0 = pointer_cast<Object_0891FD68_object>(at_280);
 
     const u32 holder_274 = vtable_object(game, object_vtable);

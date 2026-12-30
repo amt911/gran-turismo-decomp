@@ -94,7 +94,7 @@ GT_FUNCTION(0x088B3834u, Class_08CC30D0_construct_2, Void, (Game &game, Ptr<Obje
                 put(game, kState + 0x18u, chunk_size + (chunk_size >> 1));
                 const Ptr<Object_088B3834_begin> begin = word(game, kState + 0x04u);
                 if (begin == word(game, kState + 0x08u)) {
-                    func_08BB13D4(game, kState, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
+                    insert_word_with_malloc_growth(game, kState, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
                 } else {
                     if (begin != 0u) begin->f0 = chunk;
                     put(game, kState + 0x04u, begin + 4u);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x088B3834u, Class_08CC30D0_construct_2, Void, (Game &game, Ptr<Obje
         put(game, kState + 0x14u, insert_prev);
     }
     const Ptr<Object_088B16E0> object = static_cast<u32>(operator_new(game, 0x338u));
-    func_088B301C(game, object, argument1, argument2);
+    construct_embedded_pool_object(game, object, argument1, argument2);
     out->f4 = object;
 }
 

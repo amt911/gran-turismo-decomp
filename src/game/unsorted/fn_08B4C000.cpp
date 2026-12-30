@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B4C188u, rotate_by_angles_yx, Void, (Game &game, Ptr<Vector4> se
     func_08B4B858(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C1BCu, func_08B4C1BC, Void, (Game &game, Ptr<Vector4> self, float f0, float f1)) {
+GT_FUNCTION(0x08B4C1BCu, set_from_angles_yx_2, Void, (Game &game, Ptr<Vector4> self, float f0, float f1)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
     set_from_angles_yx(game, &local, f0, f1);
@@ -82,14 +82,14 @@ GT_FUNCTION(0x08B4C27Cu, rotate_by_angles_xy, Void, (Game &game, Ptr<Vector4> se
     func_08B4B858(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C2B0u, func_08B4C2B0, Void, (Game &game, Ptr<Vector4> self, float angle_a, float angle_b)) {
+GT_FUNCTION(0x08B4C2B0u, set_from_angles_xy_2, Void, (Game &game, Ptr<Vector4> self, float angle_a, float angle_b)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
     set_from_angles_xy(game, &local, angle_a, angle_b);
     func_08B4B864(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C374u, func_08B4C374, Void, (Game &game, Ptr<Vector4> self, float f0, float f1)) {
+GT_FUNCTION(0x08B4C374u, set_from_half_angle_products, Void, (Game &game, Ptr<Vector4> self, float f0, float f1)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
     store_half_angle_products(game, address_of(local), f0, f1);
@@ -110,14 +110,14 @@ GT_FUNCTION(0x08B4C468u, rotate_by_angles_yz, Void, (Game &game, Ptr<Vector4> se
     func_08B4B858(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C49Cu, func_08B4C49C, Void, (Game &game, Ptr<Vector4> self, float angle_a, float angle_b)) {
+GT_FUNCTION(0x08B4C49Cu, set_from_angles_yz_2, Void, (Game &game, Ptr<Vector4> self, float angle_a, float angle_b)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
     set_from_angles_yz(game, &local, angle_a, angle_b);
     func_08B4B864(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C560u, func_08B4C560, Void, (Game &game, Ptr<Vector4> self, float f0, float f1)) {
+GT_FUNCTION(0x08B4C560u, set_from_swapped_half_angle_products, Void, (Game &game, Ptr<Vector4> self, float f0, float f1)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
     store_half_angle_products_swapped(game, address_of(local), f0, f1);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08B4C654u, rotate_by_angles_zx, Void, (Game &game, Ptr<Vector4> se
     func_08B4B858(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C688u, func_08B4C688, Void, (Game &game, Ptr<Vector4> self, float angle_a, float angle_b)) {
+GT_FUNCTION(0x08B4C688u, set_from_angles_zx_2, Void, (Game &game, Ptr<Vector4> self, float angle_a, float angle_b)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
     set_from_angles_zx(game, &local, angle_a, angle_b);
@@ -152,14 +152,14 @@ GT_FUNCTION(0x08B4C79Cu, rotate_by_euler_zyx, Void, (Game &game, Ptr<Vector4> se
     func_08B4B858(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C7D0u, func_08B4C7D0, Void, (Game &game, Ptr<Vector4> self, float first, float second, float third)) {
+GT_FUNCTION(0x08B4C7D0u, set_from_euler_zyx_2, Void, (Game &game, Ptr<Vector4> self, float first, float second, float third)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
     set_from_euler_zyx(game, &local, first, second, third);
     func_08B4B864(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C8E4u, func_08B4C8E4, Void, (Game &game, Ptr<Vector4> self, float angle_x, float angle_y, float angle_z)) {
+GT_FUNCTION(0x08B4C8E4u, set_from_euler_add_y, Void, (Game &game, Ptr<Vector4> self, float angle_x, float angle_y, float angle_z)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, from_angles, 0u);
     quaternion_from_euler_add_y(game, address_of(from_angles), angle_x, angle_y, angle_z);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08B4C918u, multiply_by_euler_add_y, Void, (Game &game, Ptr<Vector4
     func_08B4B864(game, self, &from_angles);
 }
 
-GT_FUNCTION(0x08B4CA2Cu, func_08B4CA2C, Void, (Game &game, Ptr<Vector4> self, float angle_x, float angle_y, float angle_z)) {
+GT_FUNCTION(0x08B4CA2Cu, set_from_composed_three_angles, Void, (Game &game, Ptr<Vector4> self, float angle_x, float angle_y, float angle_z)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, from_angles, 0u);
     compose_three_angles(game, &from_angles, angle_x, angle_y, angle_z);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08B4CA60u, multiply_by_three_angles, Void, (Game &game, Ptr<Vector
     func_08B4B864(game, self, &from_angles);
 }
 
-GT_FUNCTION(0x08B4CB74u, func_08B4CB74, Void, (Game &game, Ptr<Vector4> self, float angle_x, float angle_y, float angle_z)) {
+GT_FUNCTION(0x08B4CB74u, set_from_composed_angles_ttff, Void, (Game &game, Ptr<Vector4> self, float angle_x, float angle_y, float angle_z)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, from_angles, 0u);
     compose_three_angles_ttff(game, &from_angles, angle_x, angle_y, angle_z);
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08B4CBA8u, multiply_by_three_angles_ttff, Void, (Game &game, Ptr<V
     func_08B4B864(game, self, &from_angles);
 }
 
-GT_FUNCTION(0x08B4CCBCu, func_08B4CCBC, Void, (Game &game, Ptr<Vector4> self, float angle_x, float angle_y, float angle_z)) {
+GT_FUNCTION(0x08B4CCBCu, set_from_euler_add_w, Void, (Game &game, Ptr<Vector4> self, float angle_x, float angle_y, float angle_z)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, from_angles, 0u);
     quaternion_from_euler_add_w(game, address_of(from_angles), angle_x, angle_y, angle_z);
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08B4CCF0u, multiply_by_euler_add_w, Void, (Game &game, Ptr<Vector4
     func_08B4B864(game, self, &from_angles);
 }
 
-GT_FUNCTION(0x08B4CE04u, func_08B4CE04, Void, (Game &game, Ptr<Vector4> self, float angle_x, float angle_y, float angle_z)) {
+GT_FUNCTION(0x08B4CE04u, rotate_vector_by_composed_angles, Void, (Game &game, Ptr<Vector4> self, float angle_x, float angle_y, float angle_z)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, from_angles, 0u);
     compose_three_angles_tftf(game, &from_angles, angle_x, angle_y, angle_z);
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08B4CE6Cu, is_matrix3_equal, Word, (Game &game, Ptr<Object_08B4CE6
 }
 
 // Copies four words, if there is a source.
-GT_FUNCTION(0x08B4CF50u, func_08B4CF50, Void, (Game &game, Ptr<Object_08B4CF50> target, Ptr<Object_08B4CF50_1> source)) {
+GT_FUNCTION(0x08B4CF50u, copy_xyzw_quad_from_source, Void, (Game &game, Ptr<Object_08B4CF50> target, Ptr<Object_08B4CF50_1> source)) {
     if (source == 0u) return;
     const u32 x = source->f0;
     const u32 z = source->f8;

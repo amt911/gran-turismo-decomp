@@ -263,7 +263,7 @@ GT_FUNCTION(0x08B71720u, divide_doubles, DoubleWord, (Game &game, u32 first_low,
 }
 
 // compares two soft-float doubles, each given as low and high words; 1 when either one is a NaN
-GT_FUNCTION(0x08B71980u, func_08B71980, Word, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
+GT_FUNCTION(0x08B71980u, compare_doubles_for_power, Word, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B72314, local_0, 0u);
     GT_LOCAL(Object_08B72314, local_8, 8u);
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08B71980u, func_08B71980, Word, (Game &game, u32 first_low, u32 fi
 }
 
 // compares two soft-float doubles, each given as low and high words; 1 when either one is a NaN
-GT_FUNCTION(0x08B71A08u, func_08B71A08, Word, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
+GT_FUNCTION(0x08B71A08u, compare_double_zero_for_bool, Word, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B72314, local_0, 0u);
     GT_LOCAL(Object_08B72314, local_8, 8u);
@@ -299,7 +299,7 @@ GT_FUNCTION(0x08B71A08u, func_08B71A08, Word, (Game &game, u32 first_low, u32 fi
 }
 
 // compares two soft-float doubles, each given as low and high words; 1 when either one is a NaN
-GT_FUNCTION(0x08B71BD0u, func_08B71BD0, Word, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
+GT_FUNCTION(0x08B71BD0u, compare_double_sign_or_threshold, Word, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B72314, local_0, 0u);
     GT_LOCAL(Object_08B72314, local_8, 8u);
@@ -317,7 +317,7 @@ GT_FUNCTION(0x08B71BD0u, func_08B71BD0, Word, (Game &game, u32 first_low, u32 fi
 }
 
 // compares two soft-float doubles, each given as low and high words; 1 when either one is a NaN
-GT_FUNCTION(0x08B71C58u, func_08B71C58, Word, (Game &game, Ptr<u32> first_low, u32 first_high, u32 second_low, u32 second_high)) {
+GT_FUNCTION(0x08B71C58u, compare_double_for_hdouble_bool, Word, (Game &game, Ptr<u32> first_low, u32 first_high, u32 second_low, u32 second_high)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B72314, local_0, 0u);
     GT_LOCAL(Object_08B72314, local_8, 8u);

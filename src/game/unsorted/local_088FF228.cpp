@@ -146,7 +146,7 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
         const u32 size = word(game, frame.at(0x190u));
         put(game, frame.at(0x2C0u), size);
         fetch_shared(game, self, size, address_of(shared[0]));
-        func_08B10170(game, &local_200, first_path, shared[0], word(game, frame.at(0x2C0u)), 1u);
+        build_file_record_with_empty_ranges(game, &local_200, first_path, shared[0], word(game, frame.at(0x2C0u)), 1u);
         copy_result(game, first_result, address_of(local_200));
         if (word(game, first_result) == 0u) {
             {
@@ -158,7 +158,7 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
                 put(game, temp, pointer);
                 if (count != 0u) (void)add_word(game, count + 4u, 1u);
                 target->f0 = word(game, temp);
-                func_08BAEF98(game, address_of(target->f4), temp + 4u);
+                assign_shared_pointer_retain_release(game, address_of(target->f4), temp + 4u);
                 release(game, word(game, temp + 4u));
             }
             relocate_and_swap_header(game, self->f0->f28.f0);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
     const u32 second_size = word(game, frame.at(0x150u));
     if (word(game, first_result) == 0u) {
         fetch_shared(game, self, second_size, address_of(shared[0]));
-        func_08B10170(game, frame.at(0x280u), second_path, shared[0], second_size, 1u);
+        build_file_record_with_empty_ranges(game, frame.at(0x280u), second_path, shared[0], second_size, 1u);
         copy_result(game, second_result, frame.at(0x280u));
         if (word(game, second_result) == 0u) {
             {
@@ -191,7 +191,7 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
                 put(game, temp, pointer);
                 if (count != 0u) (void)add_word(game, count + 4u, 1u);
                 target->f0 = word(game, temp);
-                func_08BAEF98(game, address_of(target->f4), temp + 4u);
+                assign_shared_pointer_retain_release(game, address_of(target->f4), temp + 4u);
                 release(game, word(game, temp + 4u));
             }
             rebase_big_endian_object_2(game, self->f0->f34.f0);

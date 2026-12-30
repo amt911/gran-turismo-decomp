@@ -226,7 +226,7 @@ GT_FUNCTION(0x08BB515Cu, create_pooled_counted_record, Void, (Game &game, Ptr<Ob
                 created->fC = 0u;
                 created->f18 = 0u;
                 created->f1C = 0u;
-                const Ptr<Object_08BB515C_slot> slot = func_08BB3AE4(game, map, pointer_cast<Object_08BB35FC_1>(found), frame.at(0x4u));
+                const Ptr<Object_08BB515C_slot> slot = insert_word_returning_slot(game, map, pointer_cast<Object_08BB35FC_1>(found), frame.at(0x4u));
                 holder->f34 = map->f0->f0;
                 pool = slot->f0;
                 holder->f30 = pool;

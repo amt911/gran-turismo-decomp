@@ -47,7 +47,7 @@ u32 resize_word_vector(Game &game, u32 self, u32 count, u32 offset) {
     if (count < size) {
         erase_holder_range(game, vector, begin + count * 4u, end);
     } else {
-        func_08B85F30(game, vector, end, count - size, &local_0);
+        fill_insert_holder_copies(game, vector, end, count - size, &local_0);
     }
     return gt_core_holder_destroy(game, &local_0);
 }

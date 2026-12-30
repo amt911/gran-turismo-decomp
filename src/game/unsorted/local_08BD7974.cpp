@@ -58,11 +58,11 @@ void assign_control(Game &game, u32 slot, u32 control) {
 // that fails, ignore_variadic_arguments links it) kept at +0x13C / +0x140; the rest gets one from make_shared_from_source(.., store
 // func_089624F4(+0x44), size, 0x80) at +0x144 / +0x148. The header is copied to the body, both parts are read
 // (read_into_buffer), clear_child_and_word runs, and the request is handed on: is_two_buffer_crc_valid(+0x68, ...) when set (refusal ends
-// here), then assign_and_set_up_resources(+0x40, &body, &rest). The frame's own shared pair from func_08BD7468 is released last.
+// here), then assign_and_set_up_resources(+0x40, &body, &rest). The frame's own shared pair from lock_request_shared_pointer is released last.
 GT_FUNCTION(0x08BD7974u, step_resource_load, Void, (Game &game, Ptr<Object_088AFBA4> self)) {
     GT_FRAME(0x50u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
-    func_08BD7468(game, sp(0x10u), self);
+    lock_request_shared_pointer(game, sp(0x10u), self);
     call_virtual(game, self, 0xCu, {self, 0u});
     const auto done = [&]() { release_control(game, word(game, sp(0x14u))); };
     const u32 state = self->f4;

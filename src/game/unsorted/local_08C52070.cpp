@@ -23,7 +23,7 @@ void copy_buffer(Runtime &rt, u32 buffer_slot, u32 length_slot, u32 source_buffe
 
 } // namespace
 
-GT_FUNCTION(0x08C52070u, func_08C52070, Void, (Game &game, Ptr<Object_089613A8> self, Ptr<Object_08C52070_1> other)) {
+GT_FUNCTION(0x08C52070u, assign_circular_range_list, Void, (Game &game, Ptr<Object_089613A8> self, Ptr<Object_08C52070_1> other)) {
     GT_FRAME(0x20u);
     if (self == other) {
         return;

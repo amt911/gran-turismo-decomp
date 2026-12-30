@@ -65,7 +65,7 @@ bool start_objects(Game &game) {
 
 } // namespace
 
-GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, Ptr<s8> owner, u32 count)) {
+GT_FUNCTION(0x08AEE144u, initialize_file_request_worker, Word, (Game &game, Ptr<s8> owner, u32 count)) {
     constexpr u32 kTables = &g_08D41FB0;
     constexpr u32 kState = &g_08D41AD0;
     constexpr u32 kLogFlag = &g_08CDFB3C;

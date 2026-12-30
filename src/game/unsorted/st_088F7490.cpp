@@ -27,7 +27,7 @@ using namespace structured;
 
 // Tail-jumps through the 8-byte entry (target, flags) of the table 0x08CDD78C indexed by the byte at self + 0x100: a zero
 // target returns; otherwise self moves by flags >> 1 and, with flags bit 0 set, the target is read at self + target.
-GT_FUNCTION(0x088F7490u, func_088F7490, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 state)) {
+GT_FUNCTION(0x088F7490u, dispatch_first_draw_node, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 state)) {
     const Ptr<Object_088F7490_entry> entry = u8_at(game, self + 0x100u) * 8u + method_08CDD78C;
     const u32 target = entry->f0;
     const u32 flags = entry->f4;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x088F7490u, func_088F7490, Void, (Game &game, Ptr<Object_088F5BB8_2
 
 // Tail-jumps through the 8-byte entry (target, flags) of the table 0x08CDD784 indexed by the byte at self + 0x100: a zero
 // target returns; otherwise self moves by flags >> 1 and, with flags bit 0 set, the target is read at self + target.
-GT_FUNCTION(0x088F74DCu, func_088F74DC, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 state)) {
+GT_FUNCTION(0x088F74DCu, dispatch_second_draw_node, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 state)) {
     const Ptr<Object_088F74DC_entry> entry = u8_at(game, self + 0x100u) * 8u + method_08CDD784;
     const u32 target = entry->f0;
     const u32 flags = entry->f4;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x088F74DCu, func_088F74DC, Void, (Game &game, Ptr<Object_088F5BB8_2
 
 // Builds a record at self: vtables, a 0x4C-byte sub-record (0x08B62344) cleared and initialised with the owner stored at
 // sub-record + 0x10, and the lazily initialised global 0x08D76148 stored at self + 0xC; v0 = the sub-record.
-GT_FUNCTION(0x088F9B68u, func_088F9B68, Word, (Game &game, Ptr<Object_088F957C> self, u32 owner)) {
+GT_FUNCTION(0x088F9B68u, construct_owner_record, Word, (Game &game, Ptr<Object_088F957C> self, u32 owner)) {
     constexpr u32 kGuard = &g_08D76138;
     constexpr u32 kGlobal = &g_08D76148;
     GT_FRAME(0x20u);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x088F9F00u, release_all_entries, Void, (Game &game, Ptr<Object_088D
             object = self->f0;
         } while (element != object->f10.f4);
     }
-    func_08BBB908(game, address_of(object->f10), object->f10.f0, object->f10.f4);
+    erase_word_vector_entries(game, address_of(object->f10), object->f10.f0, object->f10.f4);
     object = self->f0;
     element = object->f4.f0;
     if (element != object->f4.f4) {
@@ -121,7 +121,7 @@ GT_FUNCTION(0x088F9F00u, release_all_entries, Void, (Game &game, Ptr<Object_088D
             object = self->f0;
         } while (element != object->f4.f4);
     }
-    func_08BBB6F8(game, address_of(object->f4), pointer_cast<Object_08BBB6F8_1>(object->f4.f0), pointer_cast<Object_08BBB6F8_2>(object->f4.f4));
+    erase_halfword_pair_range(game, address_of(object->f4), pointer_cast<Object_08BBB6F8_1>(object->f4.f0), pointer_cast<Object_08BBB6F8_2>(object->f4.f4));
     object = self->f0;
     local_14 = 0u;
     local_10 = 0u;

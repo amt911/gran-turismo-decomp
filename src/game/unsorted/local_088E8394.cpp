@@ -119,7 +119,7 @@ u32 apply_stream_value_twice(Game &game, u32 self, u32 stream, u32 first, u32 se
 // 0x088E8394: when a0's link at +0x2E4 is valid (its byte +0 is not -1, its byte +0x37 is set, a0's kind at +4 is not 3) and the object
 // 0x088E7EA0 returns (byte +5 set) has the link's +0x14 word as its first word, not equal to the kind: stores that word into *a1 and
 // returns 1, unless the word is 1, where it returns 1 only when the object's byte +4 equals the link's byte +0x3F. Otherwise 0.
-GT_FUNCTION(0x088E8394u, func_088E8394, Word, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088E8394_1> out)) {
+GT_FUNCTION(0x088E8394u, validate_qualifying_car_record, Word, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088E8394_1> out)) {
     GT_FRAME(0x20u);
     u32 result = 0u;
     const Ptr<Object_088E82AC_mirror> link = pointer_cast<Object_088E82AC_mirror>(self->f2E4);

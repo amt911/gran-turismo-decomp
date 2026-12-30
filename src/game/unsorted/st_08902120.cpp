@@ -309,7 +309,7 @@ GT_FUNCTION(0x08904A8Cu, get_point_beside_track_2, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08905D18u, relocate_resource_and_swap_dxt1, Void, (Game &game, Ptr<Object_0890153C> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08905D18_holder> holder = address_of(self->f48);
-    func_08905BE0(game, holder->f0);
+    relocate_moved_object_members(game, holder->f0);
     Ptr<Object_08905BE0> resource = holder->f0;
     for (u32 i = 0u; i < 5u; ++i) {
         const Ptr<Object_088853F0_1> part = resource->f4[i].f0;

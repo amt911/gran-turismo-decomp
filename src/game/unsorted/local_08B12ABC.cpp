@@ -62,14 +62,14 @@ GT_FUNCTION(0x08B12ABCu, Class_08CD7D60_seek_windowed_stream, DoubleWord, (Game 
     bool done = false;
     if (signed_of(window->f10) > 0) {
         const u32 start = window->f4;
-        const u64 result = func_08B33B30(game, window->f0, stream, target + start, 0u, 0u);
+        const u64 result = seek_file_with_retry(game, window->f0, stream, target + start, 0u, 0u);
         reached = static_cast<u32>(result);
         done = signed_of(static_cast<u32>(result >> 32)) >= 0;
         if (!done) reopen_file_at_next_offset(game, owner, stream);
     }
     if (!done) {
         const u32 start = window->f4;
-        const u64 result = func_08B33B30(game, window->f0, stream, target + start, 0u, 0u);
+        const u64 result = seek_file_with_retry(game, window->f0, stream, target + start, 0u, 0u);
         reached = static_cast<u32>(result);
         if (signed_of(static_cast<u32>(result >> 32)) < 0) {
             stream->f4 = classify_status_code(game, reached);
@@ -83,37 +83,37 @@ GT_FUNCTION(0x08B12ABCu, Class_08CD7D60_seek_windowed_stream, DoubleWord, (Game 
 }
 
 // The node of `tree` with the key at `key_address`, or the end node.
-GT_FUNCTION(0x08C0080Cu, func_08C0080C, Word, (Game &game, u32 tree, u32 key_address)) {
+GT_FUNCTION(0x08C0080Cu, find_string_map_node, Word, (Game &game, u32 tree, u32 key_address)) {
     return tree_find(game, tree, key_address);
 }
 
 // The node of `tree` with the key at `key_address`, or the end node.
-GT_FUNCTION(0x08C0EDF0u, func_08C0EDF0, Word, (Game &game, u32 tree, u32 key_address)) {
+GT_FUNCTION(0x08C0EDF0u, find_class_handler_node, Word, (Game &game, u32 tree, u32 key_address)) {
     return tree_find(game, tree, key_address);
 }
 
 // The node of `tree` with the key at `key_address`, or the end node.
-GT_FUNCTION(0x08C1D1ACu, func_08C1D1AC, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, u32 key_address)) {
+GT_FUNCTION(0x08C1D1ACu, find_structure_member_node, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, u32 key_address)) {
     return tree_find(game, tree, key_address);
 }
 
 // The node of `tree` with the key at `key_address`, or the end node.
-GT_FUNCTION(0x08C1D288u, func_08C1D288, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_address)) {
+GT_FUNCTION(0x08C1D288u, find_structure_member_for_define, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_address)) {
     return tree_find(game, tree, key_address);
 }
 
 // The node of `tree` with the key at `key_address`, or the end node.
-GT_FUNCTION(0x08C25C78u, func_08C25C78, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_address)) {
+GT_FUNCTION(0x08C25C78u, find_exact_tree_node, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_address)) {
     return tree_find(game, tree, key_address);
 }
 
 // The node of `tree` with the key at `key_address`, or the end node.
-GT_FUNCTION(0x08C27D1Cu, func_08C27D1C, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_address)) {
+GT_FUNCTION(0x08C27D1Cu, find_registry_cached_node, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_address)) {
     return tree_find(game, tree, key_address);
 }
 
 // The node of `tree` with the key at `key_address`, or the end node.
-GT_FUNCTION(0x08C27D74u, func_08C27D74, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, u32 key_address)) {
+GT_FUNCTION(0x08C27D74u, find_registry_erase_node, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, u32 key_address)) {
     return tree_find(game, tree, key_address);
 }
 

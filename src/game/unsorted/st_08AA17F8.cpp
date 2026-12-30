@@ -240,7 +240,7 @@ GT_FUNCTION(0x08AA9BECu, get_or_assign_key_stamp, Word, (Game &game, Ptr<Object_
     const Ptr<Object_0896BF44> map = address_of(self->f20);
     const u32 end = self + 0x24u;
     const Ptr<Object_08A5D460> stamp = map->f4.f10.f0;
-    const Ptr<Object_08BEE8B8_result> found = func_08C315C4(game, map, key);
+    const Ptr<Object_08BEE8B8_result> found = find_key_stamp_map_entry(game, map, key);
     if (end != found) {
         return found->f14;
     }

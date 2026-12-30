@@ -22,10 +22,10 @@ namespace gt::game {
 
 using namespace structured;
 
-// Class_08CC54E0_apply_listed_track_entries(this, arg): s2 = this + 0xC; convert_and_forward_value(s2, arg); s6 = func_08BD2DC4(arg, (signed byte) this[0x24]). With this[0x20] == 1: p = func_08AF296C(arg) (s3), func_08BD3210(p, p[0], p[1]), fp = get_object_direction(sp + 0x10, arg, 0); k = func_089099A0(s2) (0: skip to the end); k == 1: x = evaluate_plane_at_point(fp, this[4][0][0x30] + get_table_entry_by_index(s2, 0) * 48 + 4) and
+// Class_08CC54E0_apply_listed_track_entries(this, arg): s2 = this + 0xC; convert_and_forward_value(s2, arg); s6 = func_08BD2DC4(arg, (signed byte) this[0x24]). With this[0x20] == 1: p = func_08AF296C(arg) (s3), erase_8byte_element_range(p, p[0], p[1]), fp = get_object_direction(sp + 0x10, arg, 0); k = func_089099A0(s2) (0: skip to the end); k == 1: x = evaluate_plane_at_point(fp, this[4][0][0x30] + get_table_entry_by_index(s2, 0) * 48 + 4) and
 // append_value_weight_pair(p, this) with f12 = x; otherwise func_08909A28(s2) / get_counted_array_end(s2) give (b, c) and collect_weighted_codes(sp + 0x50, b, c, sp + 0x20) with the record {sp[0x20] = p, this, s6, this[4][0], fp} (sp[0x24..0x30]); its five result words are copied to sp + 0x34..0x44. The end: sort_by_float_key(p), func_08AF29C4(arg) and call_entries_by_mode(p, arg, (result ^ 1) & 0xFF).
 // With this[0x20] != 1: p = this[4]; func_089099A0(s2) == 0 ends; 1: run_one_or_all_track_entries(p[0], get_table_entry_by_index(s2, 0), p, s6); otherwise (func_08909A28(s2), get_counted_array_end(s2)) = (b, c), sp[0] = p, sp[4] = s6, set_current_track(p[0], p), run_track_entries(sp + 8, b, c, sp) and reset_pending_object(sp[8][0]), reset_pending_object(sp[0][0]). v0 = the last callee's.
-// The delay slots: s3 (= the answer of func_08AF296C) before func_08BD3210's result is dropped, s0 = this[4] before the call of func_089099A0 (k), s7 = s0[0] on both paths of the k == 1 test, s1 = func_08909A28's answer before get_counted_array_end.
+// The delay slots: s3 (= the answer of func_08AF296C) before erase_8byte_element_range's result is dropped, s0 = this[4] before the call of func_089099A0 (k), s7 = s0[0] on both paths of the k == 1 test, s1 = func_08909A28's answer before get_counted_array_end.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (word(rt, self + 0x20u) == 1u) {`; `if (kind != 0u) {`; `if (kind == 1u) {`; `} else {`; `for (u32 i = 0u; i < 5u; ++i) put(rt, frame.at(0x34u + 4u * i), word(rt, frame.at(0x50u + 4u * i)));`; `if (kind == 0u) return;`; `if (call_set(rt, ctx, 0x089099A0u, {sub}) == 1u) {`
 GT_FUNCTION(0x08BD4270u, Class_08CC54E0_apply_listed_track_entries, Void, (Game &game, Ptr<Object_08BD343C> self, Ptr<Object_08AF1068_1> arg)) {
     GT_FRAME(0xA0u);
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08BD4270u, Class_08CC54E0_apply_listed_track_entries, Void, (Game 
     const u32 chosen = func_08BD2DC4(game, arg, static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, self + 0x24u)))));
     if (self->f20 == 1u) {
         const Ptr<Object_08AF10C4> pointer = func_08AF296C(game, arg);
-        func_08BD3210(game, pointer_cast<Object_08BD3210>(pointer), pointer_cast<Object_08BD319C>(pointer->f0), pointer_cast<Object_08BD3210_2>(pointer->f4));
+        erase_8byte_element_range(game, pointer_cast<Object_08BD3210>(pointer), pointer_cast<Object_08BD319C>(pointer->f0), pointer_cast<Object_08BD3210_2>(pointer->f4));
         const Ptr<Vector4> built = get_object_direction(game, frame.at(0x10u), arg, 0u);
         const Ptr<Object_08AF7FF8_1> inner = self->f4;
         const u32 kind = func_089099A0(game, sub);
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08BD4724u, Class_08CC54A8_apply_selected_track_entries, Void, (Gam
         return;
     }
     const Ptr<Object_08AF10C4> block = func_08AF296C(game, target);
-    func_08BD3210(game, pointer_cast<Object_08BD3210>(block), pointer_cast<Object_08BD319C>(block->f0), pointer_cast<Object_08BD3210_2>(block->f4));
+    erase_8byte_element_range(game, pointer_cast<Object_08BD3210>(block), pointer_cast<Object_08BD319C>(block->f0), pointer_cast<Object_08BD3210_2>(block->f4));
     put(game, frame.at(0x20u), get_object_direction(game, frame.at(4u), target, 0u));
     const Ptr<Object_088853F0_1> table = self->f4->f0;
     const u32 only = self->fC;
@@ -322,7 +322,7 @@ GT_FUNCTION(0x08BD5D48u, func_08BD5D48, Word, (Game &)) {
     return 0x08BD74BCu;
 }
 
-GT_FUNCTION(0x08BD5E00u, func_08BD5E00, Word, (Game &game, Ptr<Object_08BD5E00> self, u32 enable_word)) {
+GT_FUNCTION(0x08BD5E00u, bind_target_callbacks_2, Word, (Game &game, Ptr<Object_08BD5E00> self, u32 enable_word)) {
     const u32 enable = enable_word & 0xFFu;
     const Ptr<Object_08BD5E00_result> target = self->f8;
     if (enable != 0u) {
@@ -350,7 +350,7 @@ GT_FUNCTION(0x08BD5E54u, bind_callbacks_2, Word, (Game &game, Ptr<Object_08BD5E5
     return 0x08BD6E64u;
 }
 
-GT_FUNCTION(0x08BD5E84u, func_08BD5E84, Word, (Game &game, Ptr<Object_08BD0B30> self, u32 enable_word)) {
+GT_FUNCTION(0x08BD5E84u, bind_target_callbacks_3, Word, (Game &game, Ptr<Object_08BD0B30> self, u32 enable_word)) {
     const u32 enable = enable_word & 0xFFu;
     const Ptr<Object_08BD5E84_result> target = self->f8;
     if (enable != 0u) {
@@ -391,7 +391,7 @@ GT_FUNCTION(0x08BD5EFCu, Class_08CC55C8_call_child_virtual, Word, (Game &game, P
 
 // Copies the shared-pointer pair of the weak reference at a1 (object +0x20, control block +0x24) into the pointer at a0 and returns it.
 // Takes a use on the control block (its count at +4) only while that count is nonzero: an ll/sc loop, read again when it changed.
-GT_FUNCTION(0x08BD7468u, func_08BD7468, Void, (Game &game, Ptr<Object_08BD7468> out, Ptr<Object_088AFBA4> source)) {
+GT_FUNCTION(0x08BD7468u, lock_request_shared_pointer, Void, (Game &game, Ptr<Object_08BD7468> out, Ptr<Object_088AFBA4> source)) {
     const Ptr<Object_08BAF680_control> control = source->f24;
     out->f4 = control;
     if (control != 0u) {
@@ -410,7 +410,7 @@ GT_FUNCTION(0x08BD7468u, func_08BD7468, Void, (Game &game, Ptr<Object_08BD7468> 
 
 // Copies the shared-pointer pair of the weak reference at a1 (object +0x20, control block +0x24) into the pointer at a0 and returns it.
 // Takes a use on the control block (its count at +4) only while that count is nonzero: an ll/sc loop, read again when it changed.
-GT_FUNCTION(0x08BD7828u, func_08BD7828, Void, (Game &game, Ptr<Object_08BD7828> out, Ptr<Object_088AFBA4> source)) {
+GT_FUNCTION(0x08BD7828u, lock_state_machine_shared_pointer, Void, (Game &game, Ptr<Object_08BD7828> out, Ptr<Object_088AFBA4> source)) {
     const Ptr<Object_08BAF680_control> control = source->f24;
     out->f4 = control;
     if (control != 0u) {

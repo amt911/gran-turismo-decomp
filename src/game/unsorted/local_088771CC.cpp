@@ -127,7 +127,7 @@ void construct_node_void(Game &game, u32 owner, u32 name, u32 first, u32 second,
 // 0x088771CC: reads a value pair into a frame slot (0x08AB85F0, 0x08AB856C, 0x08B77BF4, 0x08B71EC8) and, when the pair's
 // second word is positive, hands the float it came with to the object 0x088757B0 finds for 0x08CA0074 (0x08AF4470); the string
 // it read is dropped.
-GT_FUNCTION(0x088771CCu, func_088771CC, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
+GT_FUNCTION(0x088771CCu, apply_float_from_value_pair, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
     constexpr u32 kEmptyNotifierText = data_08D75298;
     {
         Frame frame(game, 0x40u);

@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A5058Cu, release_font_resources, Void, (Game &game, Ptr<Object_0
         }
         const Ptr<Object_08A4FC60> second = object->f8;
         if (second != 0u) {
-            func_08A4FC60(game, second);
+            destroy_string_reference_holder(game, second);
             operator_delete(game, second);
         }
         const u32 third = object->f4;
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08A52C1Cu, stType_register_members, Word, (Game &game, Ptr<Object_
 
 // Builds into a0 from the source a1: a2 is a size (negative: skip the sized copy), a3 and t0 go to the second object's
 // constructor. Returns a0.
-GT_FUNCTION(0x08A52D3Cu, func_08A52D3C, Void, (Game &game, u32 destination, u32 source, s32 size, u32 option, u32 extra)) {
+GT_FUNCTION(0x08A52D3Cu, construct_sized_record, Void, (Game &game, u32 destination, u32 source, s32 size, u32 option, u32 extra)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -233,14 +233,14 @@ GT_FUNCTION(0x08A52D3Cu, func_08A52D3C, Void, (Game &game, u32 destination, u32 
     Class_08CD2100_construct(game, wrapper, 0u, answer, option, extra);
     local_0.f0 = wrapper;
     gt_core_holder_copy_2(game, &local_8, &local_0);
-    func_08A57B54(game, destination, &record_holder.f0, &local_8.f0, 0u);
+    construct_st_record(game, destination, &record_holder.f0, &local_8.f0, 0u);
     gt_core_holder_destroy(game, &local_8.f0);
     gt_core_holder_destroy(game, &record_holder.f0);
 }
 
 // Stores in the holder a0 an object made by 0x08A52D3C from the source a1; its size is the virtual +0x3C of *a3 when a2 > 0,
 // else -1.
-GT_FUNCTION(0x08A52F9Cu, func_08A52F9C, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_08A52F9C_3> reference)) {
+GT_FUNCTION(0x08A52F9Cu, construct_record_from_reference, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_08A52F9C_3> reference)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     u32 size = 0xFFFFFFFFu;
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08A52F9Cu, func_08A52F9C, Word, (Game &game, u32 out, u32 source, 
     const u32 text = local_0;
     if (text == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, result, 4u);
-    func_08A52D3C(game, address_of(result), text, size, 0u, 0u);
+    construct_sized_record(game, address_of(result), text, size, 0u, 0u);
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
     return gt_core_holder_destroy(game, &local_0);
@@ -265,7 +265,7 @@ GT_FUNCTION(0x08A54830u, stStructure_get_member_value, Word, (Game &game, Ptr<st
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     Holder_make_empty(game, self);
-    const Ptr<Object_08A54830_node> node = func_08C1D1AC(game, address_of(tree->f38), key);
+    const Ptr<Object_08A54830_node> node = find_structure_member_node(game, address_of(tree->f38), key);
     if (node == tree + 0x3Cu) {
         return self;
     }
@@ -273,11 +273,11 @@ GT_FUNCTION(0x08A54830u, stStructure_get_member_value, Word, (Game &game, Ptr<st
     const u32 position = string_position_094(game.rt, game.ctx, cell, strings);
     const Ptr<Object_08A54830_entry> entry = cell->f0;
     if (entry == 0u) gt_core_null_object_check(game);
-    func_08A57B54(game, address_of(local_0), address_of(entry->fC), address_of(strings->f18), position);
+    construct_st_record(game, address_of(local_0), address_of(entry->fC), address_of(strings->f18), position);
     const Ptr<Object_08A54104_1> list = local_0;
     if (list == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, copy, 4u);
-    func_08A56884(game, pointer_cast<stArray>(&copy), list);
+    build_held_value_from_object(game, pointer_cast<stArray>(&copy), list);
     if (self != address_of(copy)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(self), copy);
     gt_core_holder_destroy(game, &copy);
     gt_core_holder_destroy(game, &local_0);
@@ -286,19 +286,19 @@ GT_FUNCTION(0x08A54830u, stStructure_get_member_value, Word, (Game &game, Ptr<st
 
 // Looks up a2 in the tree at a0+0x38 and, when found, builds an object from that entry and the strings a1 and passes it with a3
 // to 0x08A56824.
-GT_FUNCTION(0x08A54958u, func_08A54958, Word, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54958_1> strings, u32 key, u32 output)) {
+GT_FUNCTION(0x08A54958u, stStructure_lookup_structure_entry, Word, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54958_1> strings, u32 key, u32 output)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A54958_node> node = func_08C1D1AC(game, address_of(self->f38), key);
+    const Ptr<Object_08A54958_node> node = find_structure_member_node(game, address_of(self->f38), key);
     if (node == self + 0x3Cu) return node;
     const Ptr<Object_08A54958_cell> cell = address_of(node->f14);
     const u32 position = string_position_094(game.rt, game.ctx, cell, strings);
     const Ptr<Object_08A54958_entry> entry = cell->f0;
     if (entry == 0u) gt_core_null_object_check(game);
-    func_08A57B54(game, address_of(local_0), address_of(entry->fC), address_of(strings->f18), position);
+    construct_st_record(game, address_of(local_0), address_of(entry->fC), address_of(strings->f18), position);
     const Ptr<Object_08A54104_1> list = local_0;
     if (list == 0u) gt_core_null_object_check(game);
-    func_08A56824(game, list, output);
+    set_record_value_2(game, list, output);
     return gt_core_holder_destroy(game, &local_0);
 }
 

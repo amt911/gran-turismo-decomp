@@ -59,7 +59,7 @@ GT_FUNCTION(0x089F09F4u, Class_08CCFA50_construct, Void, (Game &game, Ptr<Object
         Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
         self->f0 = methods_08CCFA50;
     }
-    func_08B0B06C(game, address_of(self->fC));
+    reset_08(game, address_of(self->fC));
 }
 
 GT_FUNCTION(0x089F0A28u, Class_08CCFA50_construct_2, Void, (Game &game, Ptr<Object_089F09F4> self)) {
@@ -70,7 +70,7 @@ GT_FUNCTION(0x089F0A28u, Class_08CCFA50_construct_2, Void, (Game &game, Ptr<Obje
             self->f0 = methods_08CCFA50;
         }
     }
-    func_08B0B06C(game, address_of(self->fC));
+    reset_08(game, address_of(self->fC));
 }
 
 // Class_08CCFA50_destroy_and_free(this): deleting destructor — vtable 0x08CCFA50, the member +0xC (func_08B0B0FC), base
@@ -247,12 +247,12 @@ GT_FUNCTION(0x089F0E20u, mFunctionEvent_holder_from_2, Word, (Game &game, u32 ob
     return mFunctionEvent_take_or_empty(game, object, argument_value);
 }
 
-// mFunctionEvent_destroy_and_free(this): deleting destructor — vtable 0x08CBA5F8, the string vector +0x20 (func_08B856B0, storage
+// mFunctionEvent_destroy_and_free(this): deleting destructor — vtable 0x08CBA5F8, the string vector +0x20 (destroy_holder_range, storage
 // freed), the value +0x1C, base func_089FDE00, 44 bytes.
 GT_FUNCTION(0x089F0ECCu, mFunctionEvent_destroy_and_free, Void, (Game &game, Ptr<mFunctionEvent> self)) {
     self->f0 = methods_08CBA5F8;
     GT_FRAME(0x20u);
-    (void)func_08B856B0(game, self->f20, self->f24, frame.at(0u));
+    (void)destroy_holder_range(game, self->f20, self->f24, frame.at(0u));
     if (const u32 data = self->f20; data != 0u)
         (void)free_memory(game, data);
     (void)gt_core_holder_destroy(game, address_of(self->f1C));
@@ -272,7 +272,7 @@ GT_FUNCTION(0x089F1120u, mFunctionEvent_destroy_2, Word, (Game &game, Ptr<mFunct
     const Ptr<Object_089F1120_range> range = self + 0x20u;
     GT_FRAME(0x20u);
     self->f0 = methods_08CBA5F8;
-    func_08B856B0(game, range->f0, range->f4, frame.at(0u));
+    destroy_holder_range(game, range->f0, range->f4, frame.at(0u));
     const u32 begin = range->f0;
     if (begin != 0u) {
          // v0 holds the begin the free gets
@@ -456,7 +456,7 @@ GT_FUNCTION(0x089F1850u, mFrameImageFace_enlist_class, Word, (Game &game, u32 co
         const u32 second = word(game, row.pair_address + 4u);
         put(game, frame.at(row.offset), first);
         put(game, frame.at(row.offset + 4u), second);
-        result = func_08C0B44C(game, row.descriptor, row.name, frame.at(row.offset));
+        result = register_frame_image_face_property(game, row.descriptor, row.name, frame.at(row.offset));
     }
     return result;
 }

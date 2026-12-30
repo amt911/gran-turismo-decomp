@@ -63,7 +63,7 @@ GT_FUNCTION(0x089A4AD8u, mRootWindow_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x089A4C18u, mRootWindow_property_map, Word, (Game &game, Ptr<Object_08968668> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089A4C18_state> state = func_08BF6DC0(game);
+        const Ptr<Object_089A4C18_state> state = get_root_window_property_map(game);
         if (state->f14 != 0u) return state;
     }
     return mBox_property_map(game, object);

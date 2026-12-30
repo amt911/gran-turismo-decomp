@@ -36,7 +36,7 @@ GT_FUNCTION(0x089865DCu, skip_comments_and_directives, Word, (Game &game, Ptr<Ob
             Ptr<u8> characters = string_slot;
             const u32 next_length = word(game, characters - 0xCu) + 1u;
             if (word(game, characters - 8u) < next_length || static_cast<s32>(word(game, characters - 4u)) > 0) {
-                func_08B864EC(game, &string_slot, next_length);
+                reserve_byte_string_capacity(game, &string_slot, next_length);
                 characters = string_slot;
             }
             put8(game, characters + word(game, characters - 0xCu), static_cast<u8>(current));

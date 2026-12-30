@@ -1053,7 +1053,7 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
     }
     for (u32 function : {0x0894AC4Cu, 0x0895BFC4u, 0x0895C140u, 0x0895C394u, 0x0895D7CCu}) call_address(game, function, {car});
     if (func_0893EB40(game, address_of(car->record->f270)) != 0u) {
-        func_08940120(game, car);
+        truncate_turn_fraction_to_whole_turns(game, car);
         update_drive_direction(game, car);
     } else if (func_0895BBA4(game, address_of(car->record->f270)) != 0u ||
                (func_0895BBB4(game, address_of(car->record->f270)) == 0u &&

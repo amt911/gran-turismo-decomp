@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B94540u, replace_string_range_2, Void, (Game &game, Ptr<Object_0
 }
 
 // Once-only setup of the static object at 0x08D752A8, behind the guard byte at 0x08D750F0. Returns the object.
-GT_FUNCTION(0x08B95E40u, func_08B95E40, Word, (Game &game)) {
+GT_FUNCTION(0x08B95E40u, initialise_shared_type_info, Word, (Game &game)) {
     constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D750F0);
     constexpr Ptr<Object_08B95E40_result> object = &g_08D752A8;
     constexpr u32 name = data_08D752B4;

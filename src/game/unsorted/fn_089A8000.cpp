@@ -107,7 +107,7 @@ GT_FUNCTION(0x089A8998u, func_089A8998, Void, (Game &game, Ptr<Object_08809BB0_1
 }
 
 // relink_to_owner(this, owner): resets the link state (+0x118..+0x14C) and re-links this to owner
-// (func_08968CCC) in stage 2 with the mode func_089A8988 had; owners flagged like func_08968CCC wants
+// (relink_child_to_owner) in stage 2 with the mode func_089A8988 had; owners flagged like relink_child_to_owner wants
 // first get a stage-1 pass in mode 0.
 GT_FUNCTION(0x089A89A0u, relink_to_owner, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_08808D54> owner)) {
     self->f138 = 1u;
@@ -119,12 +119,12 @@ GT_FUNCTION(0x089A89A0u, relink_to_owner, Void, (Game &game, Ptr<Object_08809BB0
         if ((owner->fE0 & 0x8000u) != 0u || (owner->fE4 & 64u) != 0u) {
             (void)func_089A8990(game, self, 0u);
             (void)func_089A8998(game, self, 1u);
-            (void)func_08968CCC(game, owner, self);
+            (void)relink_child_to_owner(game, owner, self);
         }
         (void)func_089A8990(game, self, mode);
         func_089A8998(game, self, 2u);
     }
-    func_08968CCC(game, owner, self);
+    relink_child_to_owner(game, owner, self);
 }
 
 GT_FUNCTION(0x089A8A68u, func_089A8A68, Word, (Game &, Ptr<Object_08809BB0_1> self)) {
@@ -220,8 +220,8 @@ GT_FUNCTION(0x089A8CE0u, has_flag_and_value, Word, (Game &game, Ptr<Object_08809
 GT_FUNCTION(0x089A8D04u, func_089A8D04, Void, (Game &)) {
 }
 
-// func_089A8D0C / forward_value_to_delegate(this, arg): the delegate at +0x64 / +0x11C, virtual +0x8 / +0x24.
-GT_FUNCTION(0x089A8D0Cu, func_089A8D0C, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_08808D54> car)) {
+// forward_car_to_delegate / forward_value_to_delegate(this, arg): the delegate at +0x64 / +0x11C, virtual +0x8 / +0x24.
+GT_FUNCTION(0x089A8D0Cu, forward_car_to_delegate, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_08808D54> car)) {
     const Ptr<Object_089A8990_1> delegate = bits(self->f18.f4C);
     if (delegate == 0u) return;
     // v0 holds the delegate's vtable at the jump (`lw v0, 0(v1)`): an empty virtual returns it, not self.
@@ -378,8 +378,8 @@ GT_FUNCTION(0x089A9478u, lay_out_text_with_entry_value, Void, (Game &game, Ptr<O
     lay_out_text_with_value(game, renderer, held, extra);
 }
 
-// func_089A94B8(this, v): the 4 words +0xA0.. copied from v unless v is that very block.
-GT_FUNCTION(0x089A94B8u, func_089A94B8, Void, (Game &game, Ptr<Object_089A94B8> self, Ptr<Object_089A94B8_1> source)) {
+// copy_four_words_to_self_block(this, v): the 4 words +0xA0.. copied from v unless v is that very block.
+GT_FUNCTION(0x089A94B8u, copy_four_words_to_self_block, Void, (Game &game, Ptr<Object_089A94B8> self, Ptr<Object_089A94B8_1> source)) {
     const Ptr<Object_089A94B8_block> block = address_of(self->fA0);
     if (block == source) return;
     const u32 w3 = source->fC;
@@ -392,7 +392,7 @@ GT_FUNCTION(0x089A94B8u, func_089A94B8, Void, (Game &game, Ptr<Object_089A94B8> 
     block->f8 = w2;
 }
 
-// clear_list_locked(this): empties the list at +0x178 (func_08BF8B64) under kLock49DC.
+// clear_list_locked(this): empties the list at +0x178 (clear_circular_holder_list) under kLock49DC.
 GT_FUNCTION(0x089A9570u, clear_list_locked, Void, (Game &game, Ptr<Object_08809BB0_1> owner)) {
     constexpr u32 kLock49DC = data_08CF49DC;
     const Ptr<Object_08BF8B64> head = owner + 0x178u;
@@ -401,7 +401,7 @@ GT_FUNCTION(0x089A9570u, clear_list_locked, Void, (Game &game, Ptr<Object_08809B
         (void)gt_libc_page_heap_heap_lock(game, kLock49DC);
         const Ptr<Object_08BF8B64> answer = head->f0;
         if (answer != head) {
-            func_08BF8B64(game, head);
+            clear_circular_holder_list(game, head);
             head->f0 = head;
             head->f4 = head;
         }
@@ -570,7 +570,7 @@ GT_FUNCTION(0x089A9654u, draw_rounded_rectangle, Void, (Game &game, Ptr<Object_0
 }
 
 // remove_from_slot_vector(this, x): clears every slot equal to x in the vector at +0x12C; when it held something and
-// is now all empty, func_08BF9054(vector, begin, end) empties it.
+// is now all empty, erase_slot_vector_word_range(vector, begin, end) empties it.
 GT_FUNCTION(0x089A9DDCu, remove_from_slot_vector, Void, (Game &game, Ptr<Object_08809C08_1> self, Ptr<mRenderControl> x)) {
     const Ptr<Object_08BF9054> vec = address_of(self->f12C);
     Ptr<Object_089A9DDC_begin> begin = vec->f0;
@@ -585,8 +585,8 @@ GT_FUNCTION(0x089A9DDCu, remove_from_slot_vector, Void, (Game &game, Ptr<Object_
         }
         if (begin->f0[i] != 0u) all_empty = false;
     }
-    // func_08BF9054 is erase(vector, first, last): the original leaves begin / end in a1 / a2.
-    if (all_empty) func_08BF9054(game, vec, pointer_cast<u8>(begin), end);
+    // erase_slot_vector_word_range is erase(vector, first, last): the original leaves begin / end in a1 / a2.
+    if (all_empty) erase_slot_vector_word_range(game, vec, pointer_cast<u8>(begin), end);
 }
 
 // --- 0x089A9E58 ---------------------------------------------------------------------------------------------------
@@ -749,7 +749,7 @@ GT_FUNCTION(0x089AA48Cu, get_first_live_link, Word, (Game &game, Ptr<Object_089A
     return result;
 }
 
-GT_FUNCTION(0x089AA4E8u, func_089AA4E8, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089AA4E8u, get_locked_weak_reference, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     constexpr u32 kStateLock = data_08CF4ACC;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kStateLock);
@@ -759,7 +759,7 @@ GT_FUNCTION(0x089AA4E8u, func_089AA4E8, Word, (Game &game, Ptr<Object_08809BB0_1
     return result;
 }
 
-GT_FUNCTION(0x089AA544u, func_089AA544, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089AA544u, get_grabbed_widget_locked, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     constexpr u32 kLock4ACC = data_08CF4ACC;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kLock4ACC);
@@ -769,7 +769,7 @@ GT_FUNCTION(0x089AA544u, func_089AA544, Word, (Game &game, Ptr<Object_08809BB0_1
     return object;
 }
 
-GT_FUNCTION(0x089AA5A0u, func_089AA5A0, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089AA5A0u, get_prelight_widget_locked, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     constexpr u32 kStateLock = data_08CF4ACC;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kStateLock);
@@ -779,8 +779,8 @@ GT_FUNCTION(0x089AA5A0u, func_089AA5A0, Word, (Game &game, Ptr<Object_08809BB0_1
     return result;
 }
 
-// Live objects read under a mutex: func_089AA5FC (+0x48, kLock4ACC), get_live_attached_object_2 (+0x1C, kLockF450).
-GT_FUNCTION(0x089AA5FCu, func_089AA5FC, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
+// Live objects read under a mutex: get_locked_live_object (+0x48, kLock4ACC), get_live_attached_object_2 (+0x1C, kLockF450).
+GT_FUNCTION(0x089AA5FCu, get_locked_live_object, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     constexpr u32 kLock4ACC = data_08CF4ACC;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kLock4ACC);
@@ -1149,7 +1149,7 @@ GT_FUNCTION(0x089ABA7Cu, MRenderContext_setMousePositionOnFocus, Word, (Game &ga
 }
 
 // find_style_by_name(this, const char *name) -> the style this's sheet (+0xB8) has for name (Symbol_from_text /
-// func_08A7BFD0 into the context mRootWindow_new_object gives), 0 without a sheet.
+// lookup_named_value_by_key into the context mRootWindow_new_object gives), 0 without a sheet.
 GT_FUNCTION(0x089ABB0Cu, find_style_by_name, Word, (Game &game, Ptr<Object_089ABB0C> self, u32 name)) {
     if (self->fB8 == 0u) return 0u;
     GT_FRAME(0x30u);
@@ -1159,7 +1159,7 @@ GT_FUNCTION(0x089ABB0Cu, find_style_by_name, Word, (Game &game, Ptr<Object_089AB
     const u32 sheet = self->fB8;
     if (sheet == 0u) (void)gt_core_null_object_check(game);
     (void)Symbol_from_text(game, &local_0, name);
-    (void)func_08A7BFD0(game, sheet, address_of(local_4), address_of(local_0));
+    (void)lookup_named_value_by_key(game, sheet, address_of(local_4), address_of(local_0));
     (void)Symbol_release(game, &local_0.f0);
     const u32 style = local_4;
     (void)gt_core_holder_destroy(game, &local_4);

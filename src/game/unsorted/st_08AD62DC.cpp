@@ -60,7 +60,7 @@ GT_FUNCTION(0x08AD6334u, release_pool_item, Void, (Game &game, Ptr<Object_08AD63
         const u32 value = Class_08CD6FA8_get_slot_index(game, object, item);
         set_bit_4(game, address_of(object->f1C), value, 0u);
     }
-    func_08B2B800(game, object, pointer_cast<Object_08B2B800_1>(item));
+    push_node_onto_pool_free_list(game, object, pointer_cast<Object_08B2B800_1>(item));
 }
 
 // Looks up the current item of the object (a0); when there is one, 0x08B2A934 gets its 0x08C3E24C value with flag 1. Returns the item.

@@ -27,7 +27,7 @@ using namespace structured;
 
 // Calls the virtual method at +0x3C of the object held by `holder` (a0) with (object, holder, x) where x is a1;
 // returns 0 when `holder` is null or holds a null object.
-GT_FUNCTION(0x08ABBE00u, func_08ABBE00, Word, (Game &game, Ptr<Object_08ABBE00> holder, u32 x)) {
+GT_FUNCTION(0x08ABBE00u, get_voice_from_holder, Word, (Game &game, Ptr<Object_08ABBE00> holder, u32 x)) {
     if (holder == 0u) {
         return 0u;
     }

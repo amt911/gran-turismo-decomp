@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B14188u, Class_08CD7D60_write_save_to_storage, Word, (Game &game
     if (signed_of(file) < 0) {
         put(game, self + 0x278u, 2u);
     } else {
-        const u64 position = func_08B33B30(game, file, 0u, word(game, self + 0x254u), 0u, 0u);
+        const u64 position = seek_file_with_retry(game, file, 0u, word(game, self + 0x254u), 0u, 0u);
         if (word(game, self + 0x254u) != static_cast<u32>(position) || static_cast<u32>(position >> 32) != 0u) {
             put(game, self + 0x278u, 2u);
             platform::preacc_a0eaf444(game, {});

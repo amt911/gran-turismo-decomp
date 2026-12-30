@@ -139,7 +139,7 @@ GT_FUNCTION(0x08C194B8u, call_method_with_looked_up_float, Void, (Game &game, u3
         const Ptr<Object_08C194B8_entry> entry = self->f0 + function;
         target = entry->f0;
     }
-    construct_and_assign_entry(game, &local_0, key);
+    construct_entry_and_assign(game, &local_0, key);
     const Ptr<Object_08A87824> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const float amount = func_08A87824(game, object);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08C1A13Cu, get_float_value, Float, (Game &game, Ptr<Object_08C1A13
 }
 
 // Forwards to virtual +8 of the object at +0x14; 0 without an object.
-GT_FUNCTION(0x08C1A18Cu, func_08C1A18C, Word, (Game &game, Ptr<Object_08C1A18C> self)) {
+GT_FUNCTION(0x08C1A18Cu, get_dynres_blob_first_value, Word, (Game &game, Ptr<Object_08C1A18C> self)) {
     const Ptr<Object_08C1A18C_object> object = self->f14;
     if (object == 0u) return 0u;
     const u32 method = object->f0->f8;

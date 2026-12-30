@@ -42,8 +42,8 @@ using namespace structured;
 
 // 0x0880C020 (a0 = self): under the lock at self, Holder_copy_2 builds a value object from 0x08CF6ED8 which is assigned
 // to the string at self+0x208 and destroyed; self->+0x200 is cleared, func_0886924C(self+0x30, {0, 0}) and
-// func_088691D8(self+0x30) run, and the unlock ends the function.
-GT_FUNCTION(0x0880C020u, func_0880C020, Word, (Game &game, Ptr<Object_0880C020> self)) {
+// clear_and_release_children(self+0x30) run, and the unlock ends the function.
+GT_FUNCTION(0x0880C020u, reset_locked_member_state, Word, (Game &game, Ptr<Object_0880C020> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_0886924C_1, local_4, 4u);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x0880C020u, func_0880C020, Word, (Game &game, Ptr<Object_0880C020> 
     local_4.f0 = 0u;
     local_4.f4 = 0u;
     func_0886924C(game, address_of(self->f30), &local_4);
-    func_088691D8(game, address_of(self->f30));
+    clear_and_release_children(game, address_of(self->f30));
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self));
 }
 
@@ -218,11 +218,11 @@ GT_FUNCTION(0x0880C840u, MSceneFace_isEntityRenderable, Void, (Game &game, u32 o
 // static at 0x08D75100 is created once (guard byte 0x08D750F8, 0x08B6441C / 0x08B64494 around the construction, vtable
 // 0x08CBCD90) and its address is stored at +0xEC. Unless the construction ran, v0 and v1 are the relocated `lui` leftover
 // 0x08D70000.
-GT_FUNCTION(0x0880D564u, func_0880D564, Word, (Game &game, Ptr<mSceneFace> self, u32 argument_value)) {
+GT_FUNCTION(0x0880D564u, mSceneFace_reset_widget_and_member_holder, Word, (Game &game, Ptr<mSceneFace> self, u32 argument_value)) {
     GT_FRAME(0x10u);
     mWidget_reset_value_and_destroy_tree(game, pointer_cast<Object_08969B48>(self), argument_value);
     const Ptr<Object_0880D564_member> member = address_of(self->fE8);
-    u32 result = func_0880C020(game, member->f0);
+    u32 result = reset_locked_member_state(game, member->f0);
     const Ptr<Object_0880C020> current = member->f0;
     if (current == 0u) return result;
     const Ptr<u32> held = member->f4;
@@ -455,7 +455,7 @@ GT_FUNCTION(0x0880DE48u, set_map_transform_matrix, Void, (Game &game, Ptr<Object
     GT_FRAME(0x130u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_08B10170(game, frame.at(0xC0), attribute, frame.at(0x50), 0x38u, 1u);
+    build_file_record_with_empty_ranges(game, frame.at(0xC0), attribute, frame.at(0x50), 0x38u, 1u);
     for (u32 i = 0; i < 0x3Cu; ++i) {
         put8(game, frame.at(0x10) + i, u8_at(game, frame.at(0xC0) + i));
     }
@@ -717,11 +717,11 @@ GT_FUNCTION(0x0880F2C8u, mRaceDisplayFace_setCountdownOffset, Void, (Game &game,
     (void)gt_core_holder_destroy(game, &local_0.f0);
 }
 
-// func_0880F6B0(self, other): sets bit 0x4000 of self->+0x15C->+0xE0; the objects +0x18C, +0x190 and the three at +0x180
+// enter_race_display_mode_one(self, other): sets bit 0x4000 of self->+0x15C->+0xE0; the objects +0x18C, +0x190 and the three at +0x180
 // get their virtual slot 0x1A8 (o, 1) and mActor_restart(o); set_color_2(self->+0xD0 / +0xD4, self->+0x23C); bit 0x4000
 // of +0xE0 is cleared on the 10 objects at +0xDC; self->+0x26C = other->+0x8C; then a tail jump to
 // play_sound_by_key(0x08C9876C, 0x7FFFFFFF; f12 = 0, f13 = 1.0, f14 = self->+0x2D4).
-GT_FUNCTION(0x0880F6B0u, func_0880F6B0, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> other)) {
+GT_FUNCTION(0x0880F6B0u, enter_race_display_mode_one, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> other)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0880F6B0_flags> flags = self->f15C;
     flags->fE0 |= 0x4000u;
@@ -748,10 +748,10 @@ GT_FUNCTION(0x0880F6B0u, func_0880F6B0, Void, (Game &game, Ptr<Object_0880DBCC> 
     play_sound_by_key(game, text_08C9876C, 0x7FFFFFFFu, next_f0, next_f1, scale);
 }
 
-// func_0880F7E0(self, source): resets the objects at self->+0x18C/+0x190 and self->+0x180.. via slot 0x1A8 and mActor_restart,
+// enter_race_display_high_mode(self, source): resets the objects at self->+0x18C/+0x190 and self->+0x180.. via slot 0x1A8 and mActor_restart,
 // calls set_color_2 on self->+0xD0/+0xD4 with self->+0x23C+0xC0, copies source->+0x8C to self->+0x26C, and runs
 // show_indexed_widget_pair(9..0) and hide_indexed_widget_group(0..n-1). Then it calls play_sound_by_key twice with scale self->+0x2D4 by source->+0xAC.
-GT_FUNCTION(0x0880F7E0u, func_0880F7E0, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> source)) {
+GT_FUNCTION(0x0880F7E0u, enter_race_display_high_mode, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> source)) {
     GT_FRAME(0x20u);
     for (const u32 offset : {0x18Cu, 0x190u}) {
         const u32 object = word(game, self + offset);

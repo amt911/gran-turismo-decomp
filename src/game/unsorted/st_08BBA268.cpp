@@ -174,7 +174,7 @@ GT_FUNCTION(0x08BBF734u, destroy_named_list_range_2, Void, (Game &game, Ptr<Obje
 
 // Fills `count` 20-byte elements from `source`: 0x08B9432C on the element, a fresh copy of the source's 16-byte
 // records at +4 (begin), +8 (end), +0xC (capacity end), and the word at +0x10.
-GT_FUNCTION(0x08BBF8CCu, func_08BBF8CC, Void, (Game &game, u32 element, u32 count, Ptr<Object_08BBF8CC_2> source)) {
+GT_FUNCTION(0x08BBF8CCu, construct_twenty_byte_copies, Void, (Game &game, u32 element, u32 count, Ptr<Object_08BBF8CC_2> source)) {
     GT_FRAME(0x30u);
     for (u32 index = 0u; index != count; ++index, element += 0x14u) {
         if (element == 0u) continue;

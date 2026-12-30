@@ -140,7 +140,7 @@ GT_FUNCTION(0x08AE0EB0u, set_level_over_time, Word, (Game &game, Ptr<Object_08AD
         entry->f2A = static_cast<u32>(level);
         entry->f34 = 0.0f;
         entry->f30 = 0.0f;
-        func_08ADDF88(game, entry, 0u);
+        store_scaled_sine_values(game, entry, 0u);
     }
     if (mark != 0u) entry->fE9 = 1u;
     return call_leave_hook(game);

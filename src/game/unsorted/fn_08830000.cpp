@@ -512,7 +512,7 @@ GT_FUNCTION(0x08832E2Cu, MOrganizer_getRaceDisplayState, Word, (Game &game, u32 
 
     const Ptr<u8> block = static_cast<u32>(operator_new(game, kRecordSize));
     gt_libc_memset(game, block, 0u, kRecordSize);
-    const u32 record = func_088936F8(game, table, number);
+    const u32 record = get_race_display_record(game, table, number);
     for (u32 offset = 0u; offset < kRecordSize; offset += 4u) put(game, block + offset, word(game, record + offset));
 
     create_race_display_state(game, address_of(loaded));

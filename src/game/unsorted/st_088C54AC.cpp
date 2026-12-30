@@ -81,7 +81,7 @@ GT_FUNCTION(0x088C55FCu, get_extra_row_value, Float, (Game &game, Ptr<Object_088
 
 // Constructor of the object at a0: vtable 0x08CC3348, then a 0x18-byte block from 0x08B62344(0x18) with vtable 0x08CC3420,
 // four zero words and a zero byte at +0x14, stored at word(a0 + 4); v0 = the block.
-GT_FUNCTION(0x088C6454u, func_088C6454, Word, (Game &game, Ptr<Object_0889867C_1> self)) {
+GT_FUNCTION(0x088C6454u, construct_object_with_block, Word, (Game &game, Ptr<Object_0889867C_1> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     self->f0 = pointer_cast<Object_0889867C_1_0>(methods_08CC3348);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x088C7D50u, draw_fading_mesh_strip, Void, (Game &game, Ptr<Object_0
                       {{31u, 0x44u}, {30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u},
                        {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
     const u32 sp = frame.at(0u);
-    func_08AF26F0(game, passed);
+    get_active_object_vector(game, passed);
     constexpr float kTwoTo31 = 2147483648.0f;
     const float scaled = psp_mul(ratio, 255.0f);
     u32 alpha = static_cast<u32>(trunc_word(scaled));

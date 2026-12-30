@@ -47,7 +47,7 @@ GT_FUNCTION(0x08AEF9CCu, get_record_table_value, Float, (Game &game, u32 index, 
 
 // (this): stores the vtable 0x08CD7000 at +0, allocates and zeroes a 0x330-byte state block at 0x08B62344 (stored at +4),
 // then stores the lazily initialised singleton 0x08D77278 (guard 0x08D77270, first use sets 0x08CD7018) at +8.
-GT_FUNCTION(0x08AF1FC0u, func_08AF1FC0, Void, (Game &game, Ptr<Object_08AF11A0> self)) {
+GT_FUNCTION(0x08AF1FC0u, construct_list_state_holder, Void, (Game &game, Ptr<Object_08AF11A0> self)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {31u, 0xCu}});
     self->f0 = methods_08CD7000;

@@ -230,7 +230,7 @@ GT_FUNCTION(0x08BDEC3Cu, assign_pair_vector_2, Void, (Game &game, Ptr<Object_08B
 }
 
 // Fills the 0x1C-byte records of [a0, a1) with the one at a2: a word and two vectors at +4 and +0x10.
-GT_FUNCTION(0x08BDEDECu, func_08BDEDEC, Void, (Game &game, Ptr<Object_08BDE44C> first, u32 last, Ptr<Object_08BDEDEC_2> source)) {
+GT_FUNCTION(0x08BDEDECu, assign_28byte_record_range, Void, (Game &game, Ptr<Object_08BDE44C> first, u32 last, Ptr<Object_08BDEDEC_2> source)) {
     GT_FRAME(0x20u);
     for (Ptr<Object_08BDE44C> record = first; record != last; ++record) {
         record->f0 = source->f0;
@@ -240,22 +240,22 @@ GT_FUNCTION(0x08BDEDECu, func_08BDEDEC, Void, (Game &game, Ptr<Object_08BDE44C> 
 }
 
 // Copy-constructs the 16-byte records (halfword key, vector of words) of [a0, a1) at a2; returns the destination end.
-GT_FUNCTION(0x08BDEF64u, func_08BDEF64, Void, (Game &game, Ptr<Object_08BDD878_1> source, Ptr<Object_08BDD878_1> last, Ptr<Object_08BDD878_1> destination)) {
+GT_FUNCTION(0x08BDEF64u, copy_records_for_tail_shift, Void, (Game &game, Ptr<Object_08BDD878_1> source, Ptr<Object_08BDD878_1> last, Ptr<Object_08BDD878_1> destination)) {
     construct_records_147(game, source, last, destination);
 }
 
 // Same as 0x08BDEF64 for another record type: copy-constructs [a0, a1) at a2; returns the destination end.
-GT_FUNCTION(0x08BDF054u, func_08BDF054, Word, (Game &game, Ptr<Object_08BDD878_1> source, u32 last, Ptr<Object_0892A58C> destination)) {
+GT_FUNCTION(0x08BDF054u, copy_records_for_reallocation, Word, (Game &game, Ptr<Object_08BDD878_1> source, u32 last, Ptr<Object_0892A58C> destination)) {
     return construct_records_147(game, source, last, destination);
 }
 
 // Fills the 16-byte records of [a0, a1) with the one at a2: a halfword key and the member at +4 (assigned by 0x08BDF848).
-GT_FUNCTION(0x08BDFB18u, func_08BDFB18, Void, (Game &game, Ptr<Object_08BDD878_1> first, Ptr<Object_08BDD878_1> last, Ptr<Object_08BDFB18_2> source)) {
+GT_FUNCTION(0x08BDFB18u, assign_16byte_record_range, Void, (Game &game, Ptr<Object_08BDD878_1> first, Ptr<Object_08BDD878_1> last, Ptr<Object_08BDFB18_2> source)) {
     GT_FRAME(0x20u);
     for (Ptr<Object_08BDD878_1> record = first; record != last; ++record) {
         const u32 key = source->f0;
         record->f0 = key;
-        func_08BDF848(game, address_of(record->f4), address_of(source->f4));
+        assign_28byte_record_vector(game, address_of(record->f4), address_of(source->f4));
     }
 }
 

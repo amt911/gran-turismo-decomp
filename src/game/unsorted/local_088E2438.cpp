@@ -185,12 +185,12 @@ void construct(Game &game, u32 self, u32 owner) {
 
 } // namespace
 
-// func_088E29DC with other constants:
+// construct_screen_scene with other constants:
 GT_FUNCTION(0x088E2438u, func_088E2438, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 owner)) {
     construct(game, self, owner);
 }
 
-GT_FUNCTION(0x088E29DCu, func_088E29DC, Void, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08869CCC_1> owner)) {
+GT_FUNCTION(0x088E29DCu, construct_screen_scene, Void, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08869CCC_1> owner)) {
     construct(game, self, owner);
 }
 

@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B88D14u, Class_08CBCD30_create_object_from_two_fields, Word, (Ga
 // Appends the string a1 to the string a0 (byte strings stored with their length at data-0xC, capacity at data-8, reference
 // count at data-4): nothing for an empty a1; reserves with 0x08B864EC when capacity is short or the string is shared; copies
 // the bytes (in place for one, else 0x08B79A88), clears the count, stores the new length and the terminator. Returns a0.
-GT_FUNCTION(0x08B89054u, func_08B89054, Void, (Game &game, Ptr<Object_08B89054> self, Ptr<Object_08B89054_1> other)) {
+GT_FUNCTION(0x08B89054u, append_byte_string_in_place, Void, (Game &game, Ptr<Object_08B89054> self, Ptr<Object_08B89054_1> other)) {
     GT_FRAME(0x20u);
     const u32 length = word(game, other->f0 - 0xCu);
     if (length != 0u) {
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B89054u, func_08B89054, Void, (Game &game, Ptr<Object_08B89054> 
         bool reserve = capacity < total;
         if (!reserve && signed_of(word(game, data - 4u)) > 0) reserve = true;
         if (reserve) {
-            func_08B864EC(game, pointer_cast<u32>(self), total);
+            reserve_byte_string_capacity(game, pointer_cast<u32>(self), total);
             source = other->f0;
             data = self->f0;
         }
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08B89054u, func_08B89054, Void, (Game &game, Ptr<Object_08B89054> 
 
 // Copies 32-byte elements from [a0, a1) to a2 (each through 0x0896418C, plus the word at +0x10) when a2 is non-null.
 // Returns the advanced destination.
-GT_FUNCTION(0x08B89238u, func_08B89238, Void, (Game &game, Ptr<Object_08B89238> begin, u32 end, Ptr<Object_08B89238_2> destination)) {
+GT_FUNCTION(0x08B89238u, copy_vec4_elements_with_word, Void, (Game &game, Ptr<Object_08B89238> begin, u32 end, Ptr<Object_08B89238_2> destination)) {
     GT_FRAME(0x10u);
     for (Ptr<Object_08B89238> source = begin; source != end; ++source, ++destination) {
         if (destination != 0u) {

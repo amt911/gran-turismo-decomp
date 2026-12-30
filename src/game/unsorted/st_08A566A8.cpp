@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A566A8u, has_key, Word, (Game &game, Ptr<Object_08A54104_1> self
 
 // Calls the virtual at +0x12C of the object held at self+0x14 with (object, self, second); the object is created
 // (0x08A5BB7C with 0x08CAF798) when null. Arguments: a0 = self, a1 = second.
-GT_FUNCTION(0x08A56824u, func_08A56824, Void, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
+GT_FUNCTION(0x08A56824u, set_record_value_2, Void, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A56358_result> object = self->f14;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A56824u, func_08A56824, Void, (Game &game, Ptr<Object_08A54104_1
 
 // Calls the virtual at +0x154 of the object held at self+0x14 with (object, self); the object is created
 // (0x08A5BB7C with 0x08CAF798) when null. Argument: a0 = self.
-GT_FUNCTION(0x08A56974u, func_08A56974, Void, (Game &game, Ptr<Object_08A56974> self)) {
+GT_FUNCTION(0x08A56974u, call_held_object_virtual_with_self, Void, (Game &game, Ptr<Object_08A56974> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A56974_object> object = self->f14;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A56974u, func_08A56974, Void, (Game &game, Ptr<Object_08A56974> 
 
 // Calls the virtual at +0x150 of the object held at self+0x14 with (object, self, second); the object is created
 // (0x08A5BB7C with 0x08CAF798) when null. Arguments: a0 = self, a1 = second.
-GT_FUNCTION(0x08A569C4u, func_08A569C4, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
+GT_FUNCTION(0x08A569C4u, stRecord_forward_second_to_held_object, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A56358_result> object = self->f14;

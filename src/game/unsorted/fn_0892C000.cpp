@@ -85,7 +85,7 @@ GT_FUNCTION(0x0892C86Cu, func_0892C86C, Word, (Game &game, Ptr<u8> name)) {
 }
 
 GT_FUNCTION(0x0892C880u, func_0892C880, Word, (Game &game, u32 key)) {
-    return func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF2960), key);
+    return find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CF2960), key);
 }
 
 GT_FUNCTION(0x0892C890u, SpecDB_get_maker_size, Word, (Game &game, Ptr<u32> size)) {
@@ -108,7 +108,7 @@ GT_FUNCTION(0x0892C950u, func_0892C950, Word, (Game &game, Ptr<u8> name)) {
 }
 
 GT_FUNCTION(0x0892C964u, func_0892C964, Word, (Game &game, u32 key)) {
-    return func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF2950), key);
+    return find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CF2950), key);
 }
 
 // Static constructor: registers three static objects.
@@ -561,7 +561,7 @@ GT_FUNCTION(0x0892EE4Cu, func_0892EE4C, Word, (Game &game)) {
 }
 
 // 0x0892EEC0: clears a struct (three memset calls, zeros around them); v0 is the last memset's answer.
-GT_FUNCTION(0x0892EEC0u, func_0892EEC0, Word, (Game &game, Ptr<Object_0892EEC0> self)) {
+GT_FUNCTION(0x0892EEC0u, clear_fields, Word, (Game &game, Ptr<Object_0892EEC0> self)) {
     GT_FRAME(0x10u);
     self->f0 = 0u;
     for (u32 offset = 0x4u; offset <= 0x34u; offset += 4u) put(game, self + offset, 0u);
@@ -584,8 +584,8 @@ GT_FUNCTION(0x0892EEC0u, func_0892EEC0, Word, (Game &game, Ptr<Object_0892EEC0> 
     return result;
 }
 
-// func_0892EFB4(object = a0): clears object[0] .. [0x34] (fourteen words), memsets (gt_libc_memset) [0x38, +0x1B0) and [0x1E8, +0x60) to zero, clears the words [0x248], [0x24C], [0x250], [0x254], [0x258], [0x25C] .. [0x28C], memsets [0x290, +0x70), clears [0x300], [0x304] .. [0x314]. v0 is the last memset's answer.
-GT_FUNCTION(0x0892EFB4u, func_0892EFB4, Void, (Game &game, Ptr<Object_0892EFB4> object)) {
+// clear_allocated_object_fields(object = a0): clears object[0] .. [0x34] (fourteen words), memsets (gt_libc_memset) [0x38, +0x1B0) and [0x1E8, +0x60) to zero, clears the words [0x248], [0x24C], [0x250], [0x254], [0x258], [0x25C] .. [0x28C], memsets [0x290, +0x70), clears [0x300], [0x304] .. [0x314]. v0 is the last memset's answer.
+GT_FUNCTION(0x0892EFB4u, clear_allocated_object_fields, Void, (Game &game, Ptr<Object_0892EFB4> object)) {
     GT_FRAME(0x10u);
     for (u32 offset = 0u; offset <= 0x34u; offset += 4u) put(game, object + offset, 0u);
     gt_libc_memset(game, address_of(object->f38), 0u, 0x1B0u);

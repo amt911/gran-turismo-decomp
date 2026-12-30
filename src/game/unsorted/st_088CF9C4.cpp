@@ -12,7 +12,7 @@ using namespace structured;
 
 // If word[+0xC0] < word[+0x64] (signed) leaves v0 = 1, else calls 0x088CF978 then 0x088CF2CC(self, word[+0xB4], its
 // result), stores that at +0xB4 and adds the float +0xD4 into +0xD0; always clears +0xD4 and +0xB8.
-GT_FUNCTION(0x088CF9C4u, func_088CF9C4, Void, (Game &game, Ptr<Object_088CEA34> object)) {
+GT_FUNCTION(0x088CF9C4u, accumulate_amount_above_threshold, Void, (Game &game, Ptr<Object_088CEA34> object)) {
     GT_FRAME(0x10u);
     if (signed_of(object->fC0) < signed_of(object->f64)) {
     } else {

@@ -20,7 +20,7 @@ using namespace structured;
 
 // Resets the object: caches 0x088B4384(object[0x14]) at +0x38, zeroes the words +0x1B8..+0x227 and sets three halfwords to -1,
 // hands the answer of the virtual +0x5C of object[4] to 0x088BB44C, then updates the parts and tail-calls 0x088B4894(object).
-GT_FUNCTION(0x088B4938u, func_088B4938, Word, (Game &game, Ptr<Object_088B4894> self)) {
+GT_FUNCTION(0x088B4938u, reset_car_tracking_dimensions, Word, (Game &game, Ptr<Object_088B4894> self)) {
     {
         GT_FRAME(0x20u);
         const Ptr<Object_088B4384_result> value = func_088B4384(game);
@@ -219,7 +219,7 @@ GT_FUNCTION(0x088BF978u, select_entry_by_index, Void, (Game &game, u32 index, u3
 
 // One state step of the object (a0): when the state record at +0x24 has nothing pending and the mode byte is 2 it is cleared and
 // restarted; then states 7 and 9 run 0x088BD0C4, any other updates, drops bit 0 of the flags at +0x2C and calls 0x088BFE70.
-GT_FUNCTION(0x088C066Cu, func_088C066C, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
+GT_FUNCTION(0x088C066Cu, step_driving_record_and_steer, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_088BC574_2, local_0, 0u);
     const Ptr<Object_088BB57C> record = self->f24;
@@ -239,7 +239,7 @@ GT_FUNCTION(0x088C066Cu, func_088C066C, Void, (Game &game, Ptr<Object_088BBA00_1
     if (state == 7u || state == 9u) {
         update_record_fade_levels(game, self, 0.0f);
     } else {
-        func_088BEC3C(game, self);
+        compute_path_speed_limit(game, self);
         const Ptr<Object_088B8F38_1> flags = self->f2C;
         const u32 value = flags->f0 & ~1u;
         flags->f0 = value;

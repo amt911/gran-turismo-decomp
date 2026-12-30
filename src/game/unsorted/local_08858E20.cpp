@@ -85,7 +85,7 @@ GT_FUNCTION(0x0885B274u, func_0885B274, Void, (Game &game, Ptr<Object_08858E20> 
 }
 
 // Registers the class table on self for this range.
-GT_FUNCTION(0x08A2A824u, func_08A2A824, Void, (Game &game, Ptr<Object_08858E20> self)) {
+GT_FUNCTION(0x08A2A824u, register_class_table_for_range, Void, (Game &game, Ptr<Object_08858E20> self)) {
     register_table_a(game, self, text_08CABD3C, data_08CDEC4C, data_08CDEC5C, text_08CABCEC);
 }
 

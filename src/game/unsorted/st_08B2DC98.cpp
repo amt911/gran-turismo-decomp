@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B4665Cu, receive_stream_messages, Void, (Game &game, Ptr<Object_
     GT_LOCAL(Object_08B3F7CC, header, 8u);
     GT_LOCAL(u32, size_word, 4u);
     const Ptr<Object_0880D054_2> buffer = self + 0x8Du;
-    func_08B3FA98(game, &header);
+    reset_record_2(game, &header);
     const u32 socket = packet->f0;
     size_word = 0x2400u;
     const s32 answer = platform::net_adhoc_ptp_recv(game, socket, buffer, address_of(size_word), 0, 1);

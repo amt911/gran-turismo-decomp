@@ -45,7 +45,7 @@ GT_FUNCTION(0x08ACE9DCu, start_record_worker_once, Void, (Game &game, Ptr<Object
     }
     put8(game, record + 0x41Du, 1u);
     put(game, record + 0x3E0u, value);
-    func_08ACE96C(game, base, record + 0x334u);
+    start_record_tagged_worker(game, base, record + 0x334u);
 }
 
 // Tail call of 0x08ACF190 with (1, 0xFFFF).

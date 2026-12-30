@@ -163,7 +163,7 @@ GT_FUNCTION(0x08AF2B70u, set_target_and_clear_elements, Void, (Game &game, Ptr<O
         const u32 first = record->f0;
         const u32 second = record->f4;
         frame.close();
-        func_08BD3210(game, pointer_cast<Object_08BD3210>(record), first, second);
+        erase_8byte_element_range(game, pointer_cast<Object_08BD3210>(record), first, second);
     }
 }
 
@@ -231,8 +231,8 @@ GT_FUNCTION(0x08AF3000u, Class_08CD7168_build_view_matrix, Word, (Game &game, Pt
 GT_FUNCTION(0x08AF4408u, set_look_at_vectors, Void, (Game &game, Ptr<Object_08872548_1> self, u32 first, Ptr<Object_08AF43D0_1> second, Ptr<Object_08AF43EC_1> third)) {
     {
         GT_FRAME(0x10u);
-        func_08AF43B4(game, pointer_cast<Object_08AF43B4>(self), first);
-        func_08AF43D0(game, self, second);
+        set_position_3(game, pointer_cast<Object_08AF43B4>(self), first);
+        set_forward_vector(game, self, second);
         frame.close();
         set_up_vector(game, pointer_cast<Object_08AF43EC>(self), third);
     }

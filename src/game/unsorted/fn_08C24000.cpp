@@ -184,7 +184,7 @@ GT_FUNCTION(0x08C246E4u, find_last_not_of_2, Word, (Game &game, Ptr<Object_08C24
 }
 
 // `self->f0` = what create_chars_from_range returns for `begin` and `end`; create_chars_from_bytes does the same with `end + begin` as the end.
-GT_FUNCTION(0x08C2486Cu, func_08C2486C, Void, (Game &game, Ptr<Object_08C2486C> self, Ptr<u8> begin, u32 end, u32)) {
+GT_FUNCTION(0x08C2486Cu, construct_substring_from_character_range, Void, (Game &game, Ptr<Object_08C2486C> self, Ptr<u8> begin, u32 end, u32)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0880D054_2> found = create_chars_from_range(game, begin, end);
     self->f0 = found;
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08C249B0u, register_member_object_2, Word, (Game &game, Ptr<Object
 }
 
 // 0x08C24A38: copies (a1 - a0) bytes from a0 to a2, skipping a null destination; v0 = a2 + (a1 - a0).
-GT_FUNCTION(0x08C24A38u, func_08C24A38, Word, (Game &game, Ptr<u8> src, u32 end, Ptr<u8> dst)) {
+GT_FUNCTION(0x08C24A38u, copy_bytes_skipping_null, Word, (Game &game, Ptr<u8> src, u32 end, Ptr<u8> dst)) {
     if (src != end) {
         const u32 out_end = dst + (end - src);
         while (dst != out_end) {
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08C24D6Cu, Class_08CD39D0_destroy_and_free, Void, (Game &game, Ptr
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C24E6Cu, func_08C24E6C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08C24E6C_2> source)) {
+GT_FUNCTION(0x08C24E6Cu, construct_node_with_static_pair, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08C24E6C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
@@ -568,11 +568,11 @@ GT_FUNCTION(0x08C25A34u, func_08C25A34, Word, (Game &)) {
     return 24u;
 }
 
-GT_FUNCTION(0x08C25BFCu, func_08C25BFC, Void, (Game &game, u32 owner, Ptr<Object_08B5F174> node)) {
+GT_FUNCTION(0x08C25BFCu, destroy_symbol_keyed_subtree, Void, (Game &game, u32 owner, Ptr<Object_08B5F174> node)) {
     if (node == 0u) return;
     GT_FRAME(0x20u);
     do {
-        (void)func_08C25BFC(game, owner, node->fC.f0);
+        (void)destroy_symbol_keyed_subtree(game, owner, node->fC.f0);
         const Ptr<Object_08B5F174> left = node->f8.f0;
         (void)gt_core_holder_destroy(game, node + 0x14u);
         (void)Symbol_release(game, node + 0x10u);
@@ -594,7 +594,7 @@ GT_FUNCTION(0x08C25CCCu, Class_08CD4080_call_with_key_holders, Word, (Game &game
     return gt_core_holder_destroy(game, &first);
 }
 
-GT_FUNCTION(0x08C25D4Cu, func_08C25D4C, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08C25D4Cu, convert_and_copy_holder, Void, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     (void)func_08A84F28(game, address_of(local_0), source);
@@ -628,7 +628,7 @@ GT_FUNCTION(0x08C2619Cu, Class_08CD4080_destroy_and_free, Void, (Game &game, Ptr
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C261D8u, func_08C261D8, Word, (Game &game, Ptr<Object_08808D54> target, u32 source, u32 extra)) {
+GT_FUNCTION(0x08C261D8u, register_member_with_extra_callback, Word, (Game &game, Ptr<Object_08808D54> target, u32 source, u32 extra)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
@@ -787,7 +787,7 @@ GT_FUNCTION(0x08C27308u, Class_08CD3F18_destroy_and_free, Void, (Game &game, Ptr
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C2744Cu, func_08C2744C, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, Ptr<Object_08C2744C_2> source)) {
+GT_FUNCTION(0x08C2744Cu, make_paired_object_with_static_pair, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, Ptr<Object_08C2744C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;

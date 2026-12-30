@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B16ECCu, store_result_record, Word, (Game &game, Ptr<Object_08B1
 
 // Sets the object's vtable to 0x08CD91A0, initialises the six sub-objects at +0x18D4..+0x19B0 with 0x08B28BE0, then tail-calls
 // 0x08B17FD8(object).
-GT_FUNCTION(0x08B17118u, func_08B17118, Word, (Game &game, Ptr<Object_08B17118> self)) {
+GT_FUNCTION(0x08B17118u, destroy_08cd91a0_subobjects, Word, (Game &game, Ptr<Object_08B17118> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD91A0;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08B17118u, func_08B17118, Word, (Game &game, Ptr<Object_08B17118> 
         func_08B28BE0(game);
         func_08B28BE0(game);
     }
-    return func_08B17FD8(game, pointer_cast<Object_08B17F30>(self));
+    return destroy_08cd9270_subobject(game, pointer_cast<Object_08B17F30>(self));
 }
 
 // Same as 0x08B17118: sets the vtable 0x08CD91A0, initialises the six sub-objects at +0x18D4..+0x19B0 with 0x08B28BE0, then
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B17178u, Class_08CD91A0_destroy, Word, (Game &game, Ptr<Object_0
         func_08B28BE0(game);
         func_08B28BE0(game);
     }
-    return func_08B17FD8(game, pointer_cast<Object_08B17F30>(self));
+    return destroy_08cd9270_subobject(game, pointer_cast<Object_08B17F30>(self));
 }
 
 // Locks 0x08D61100, stores 0x08D51100 at object + 0x10 and calls 0x08B181E0(object), then tail-calls the unlock 0x08B34B24.
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08B17CBCu, Class_08CD91C8_destroy, Void, (Game &game, Ptr<Object_0
         self->fA0.f0 = methods_08CD7C98;
         func_08B1FD74(game, address_of(self->fA0));
     }
-    func_08B11918(game, pointer_cast<Object_08B11830>(self));
+    destroy_base_object_and_members(game, pointer_cast<Object_08B11830>(self));
 }
 
 // Calls the virtual at vtable +0x1C (this, 0), hands the pair at this + 0x1860 + index * 8 (index at +0x1874) to 0x08B24D84(this, low, high),

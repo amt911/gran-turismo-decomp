@@ -221,7 +221,7 @@ GT_FUNCTION(0x088ECB14u, func_088ECB14, Word, (Game &game, Ptr<Object_088EB410>,
 }
 
 // Virtual +0xF4 of the object at +0x538, with the two arguments moved to t0 and t1.
-GT_FUNCTION(0x088ECB84u, func_088ECB84, Word, (Game &game, Ptr<Object_088ECB84> self, u32 first, u32 a2)) {
+GT_FUNCTION(0x088ECB84u, send_doubled_pair_to_host, Word, (Game &game, Ptr<Object_088ECB84> self, u32 first, u32 a2)) {
     const Ptr<Object_088ECB84_object> object = self->f538;
     const u32 doubled = a2 << 1;
     const Ptr<Object_088ECB84_table> table = object->f0;
@@ -344,7 +344,7 @@ GT_FUNCTION(0x088ED374u, reserve_ring_element, Word, (Game &game, Ptr<Object_088
     return result;
 }
 
-GT_FUNCTION(0x088ED494u, func_088ED494, Void, (Game &game, Ptr<Object_088ED494> self)) {
+GT_FUNCTION(0x088ED494u, zero_embedded_object_state, Void, (Game &game, Ptr<Object_088ED494> self)) {
     self->f0 = 0u;
     self->f1 = 0u;
     self->f2 = 0u;
@@ -477,7 +477,7 @@ GT_FUNCTION(0x088EE1ECu, process_queued_entry, Void, (Game &game, Ptr<Object_088
     if (lock->f0 == 1u) lock->f0 = 0u;
 }
 
-// Class_08CC3970_construct(self): the constructor of a 0x558-byte object. self[0] = 0x08CC3970, self[0xA4] = self[0xA8] = 0; self[0xAC] = operator_new(1) after func_088EF418 initialises it; self[0xB0 .. 0xC0] = 0; LightMutex_create(self + 0xC4) and (self + 0xEC); self[0x114] = operator_new(0x288) initialised by Class_08CC3A38_construct_2, self[0x118] = operator_new(0x30) initialised by create_listener_and_entries; the zeroed pairs at self + 0x128 and self + 0x178 (halfword -1 first), LightMutex_create(self + 0x1C8); words self[0x1F0 .. 0x20C] = 0; four entries of 0x90 bytes at self + 0x218 (gt_libc_memset(e, 0, 0x80), halfword -1, bytes 0x88 / 0x89 and words 0x80 / 0x84 zero); the flag block self[0x4E0 .. 0x554] set to its defaults (-1 at 0x510, 0x52D .. 0x52F, 0x548, 0x54C; 1 at 0x524), self[0x544] = operator_new_array(0x400), gt_libc_memset(self + 4, 0, 0xA0), gt_libc_memset(self + 0x218, 0, 0x240), self[0xA8] = func_08B0980C(func_08B0979C()), self[0x120] = operator_new_array(8), self[0x4E8] = self[0x4F0] = 0, func_088ED494(self + 0x4C0) and four slots k = 0..3 of small tables (words self[0x468 + 8k], [0x46C + 8k], [0x488 + 8k], [0x48C + 8k] and [0x28 + 0x28k], halfword [0x458 + 2k], bytes [0x210 + k], [0x460 + k], [0x4A8 + k] = 0xFF, [0x4AC + k], [0x4B0 + k], [0x4B4 + k] = 0xFF, [0x4B8 + k]). v0 = self + 3.
+// Class_08CC3970_construct(self): the constructor of a 0x558-byte object. self[0] = 0x08CC3970, self[0xA4] = self[0xA8] = 0; self[0xAC] = operator_new(1) after func_088EF418 initialises it; self[0xB0 .. 0xC0] = 0; LightMutex_create(self + 0xC4) and (self + 0xEC); self[0x114] = operator_new(0x288) initialised by Class_08CC3A38_construct_2, self[0x118] = operator_new(0x30) initialised by create_listener_and_entries; the zeroed pairs at self + 0x128 and self + 0x178 (halfword -1 first), LightMutex_create(self + 0x1C8); words self[0x1F0 .. 0x20C] = 0; four entries of 0x90 bytes at self + 0x218 (gt_libc_memset(e, 0, 0x80), halfword -1, bytes 0x88 / 0x89 and words 0x80 / 0x84 zero); the flag block self[0x4E0 .. 0x554] set to its defaults (-1 at 0x510, 0x52D .. 0x52F, 0x548, 0x54C; 1 at 0x524), self[0x544] = operator_new_array(0x400), gt_libc_memset(self + 4, 0, 0xA0), gt_libc_memset(self + 0x218, 0, 0x240), self[0xA8] = func_08B0980C(func_08B0979C()), self[0x120] = operator_new_array(8), self[0x4E8] = self[0x4F0] = 0, zero_embedded_object_state(self + 0x4C0) and four slots k = 0..3 of small tables (words self[0x468 + 8k], [0x46C + 8k], [0x488 + 8k], [0x48C + 8k] and [0x28 + 0x28k], halfword [0x458 + 2k], bytes [0x210 + k], [0x460 + k], [0x4A8 + k] = 0xFF, [0x4AC + k], [0x4B0 + k], [0x4B4 + k] = 0xFF, [0x4B8 + k]). v0 = self + 3.
 // Branches the compared cases do not take: none (the coverage run of the fast gate ran every branch and region).
 GT_FUNCTION(0x088EE6C0u, Class_08CC3970_construct, Void, (Game &game, Ptr<Object_088ED078> self)) {
     GT_FRAME(0x20u);
@@ -568,7 +568,7 @@ GT_FUNCTION(0x088EE6C0u, Class_08CC3970_construct, Void, (Game &game, Ptr<Object
     self->fEC.f28.fC = pointer_cast<Object_08B34748_answer>(small);
     self->f4E8 = 0u;
     self->f4F0 = 0u;
-    func_088ED494(game, address_of(self->f4C0));
+    zero_embedded_object_state(game, address_of(self->f4C0));
     u32 column = self;
     Ptr<Object_088EE6C0_cell> cell = self + 0x28u;
     Ptr<u16> pair = address_of(self->f458[0u]);
@@ -692,7 +692,7 @@ GT_FUNCTION(0x088EE9A4u, Class_08CC3970_construct_2, Word, (Game &game, Ptr<Obje
     self->fEC.f28.fC = pointer_cast<Object_08B34748_answer>(Ptr<Object_088EEF20>(operator_new_array(game, 8u)));
     self->f4E8 = 0u;
     self->f4F0 = 0u;
-    func_088ED494(game, address_of(self->f4C0));
+    zero_embedded_object_state(game, address_of(self->f4C0));
     for (u32 i = 0; i < 4u; ++i) {
         const Ptr<Object_088EE9A4_at_> at = self + i;
         self->f468[i].f0 = 0u;
@@ -809,9 +809,9 @@ GT_FUNCTION(0x088EF53Cu, func_088EF53C, Word, (Game &game, Ptr<Object_088EF448> 
     return load_default_table(game, self);
 }
 
-// func_088EF7B4() / func_088C53C8() -> a new 236 / 8-byte object (operator_new) constructed by func_088F0D34(object, 1) /
-// func_088C63FC(object).
-GT_FUNCTION(0x088EF7B4u, func_088EF7B4, Word, (Game &game)) {
+// create_236_byte_object() / create_object() -> a new 236 / 8-byte object (operator_new) constructed by func_088F0D34(object, 1) /
+// construct_object_with_child_block(object).
+GT_FUNCTION(0x088EF7B4u, create_236_byte_object, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088DB5CC_1> object = static_cast<u32>(operator_new(game, 236u));
     (void)func_088F0D34(game, object);
@@ -892,7 +892,7 @@ GT_FUNCTION(0x088EFD04u, Class_08CC3A50_is_entry_marked, Word, (Game &game, Ptr<
 // Updates element `index` of the list at self for `value`, when its byte in the signed table at self+0xD4 is non-zero.
 // 0x088DF13C / 0x088DD0E4 decide whether 0x088F0F24 runs with flag 1 and/or 0; for values 3..5 with byte -1, a fraction built
 // from two virtual calls is compared with the threshold of the element.
-GT_FUNCTION(0x088EFD54u, func_088EFD54, Void, (Game &game, Ptr<Object_088DB5CC_1> self, u32 value, u32, u32 index)) {
+GT_FUNCTION(0x088EFD54u, update_element_by_threshold, Void, (Game &game, Ptr<Object_088DB5CC_1> self, u32 value, u32, u32 index)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     if (signed_of(index) < 0) return;

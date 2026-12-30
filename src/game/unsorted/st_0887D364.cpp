@@ -151,7 +151,7 @@ GT_FUNCTION(0x0887E9B4u, Class_08CC10C8_destroy, Word, (Game &game, Ptr<Object_0
 
 // Sets the vtable 0x08CC10C8 at self, calls 0x0886AA0C(self, 2), releases the handle at self+0x74 with (handle, self+0x70) and clears both, then
 // tail-calls 0x0886A858(self).
-GT_FUNCTION(0x0887EA1Cu, func_0887EA1C, Word, (Game &game, Ptr<Object_0887E8F0> self)) {
+GT_FUNCTION(0x0887EA1Cu, release_owned_handle, Word, (Game &game, Ptr<Object_0887E8F0> self)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});

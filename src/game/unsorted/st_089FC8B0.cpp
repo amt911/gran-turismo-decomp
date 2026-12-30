@@ -35,7 +35,7 @@ GT_FUNCTION(0x089FD2B4u, mExternalNode_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x089FD3F4u, mExternalNode_property_map, Word, (Game &game, Ptr<Object_08808D54> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089FD3F4_object> object = func_08C0ECFC(game);
+        const Ptr<Object_089FD3F4_object> object = get_external_node_property_map(game);
         if (object->f14 != 0u) return object;
     }
     return mNode_property_map(game, pointer_cast<mNode>(self));

@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B491D0u, UnitSystem_get_course_length_for_display, Word, (Game &
 GT_FUNCTION(0x08BBA134u, Class_08CC3D58_construct_with_new_item, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBA134_item> item = static_cast<u32>(operator_new(game, 0x14u));
-    func_08BBA094(game);
+    init_default_color_values(game);
     item->f10 = 0u;
     object->f0 = 0u;
     object->f4 = 0u;

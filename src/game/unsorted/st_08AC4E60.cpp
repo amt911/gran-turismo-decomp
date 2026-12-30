@@ -46,8 +46,8 @@ GT_FUNCTION(0x08AC6590u, Class_08CD66B8_destroy_pooled_object, Void, (Game &game
     if (value == 0u) return;
     release_pending_thread(game, value);
     gt_libc_page_heap_heap_lock(game, &g_08CFFCCC);
-    func_08AC653C(game, value);
-    func_08B2B800(game, &g_08CFFCF4, pointer_cast<Object_08B2B800_1>(value));
+    tear_down_pooled_object(game, value);
+    push_node_onto_pool_free_list(game, &g_08CFFCF4, pointer_cast<Object_08B2B800_1>(value));
     frame.close();
     gt_libc_page_heap_heap_unlock(game, &g_08CFFCCC);
 }
@@ -60,12 +60,12 @@ GT_FUNCTION(0x08AC69F4u, set_value_scaled_by_11250, Void, (Game &game, Ptr<Objec
 
 // Tail-calls 0x08AC6C60(1, 0xFFFF).
 GT_FUNCTION(0x08AC6D20u, func_08AC6D20, Word, (Game &game)) {
-    return func_08AC6C60(game, 1u, 0xFFFFu);
+    return manage_global_entry_table(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08AC6C60(0, 0xFFFF).
 GT_FUNCTION(0x08AC6D2Cu, func_08AC6D2C, Word, (Game &game)) {
-    return func_08AC6C60(game, 0u, 0xFFFFu);
+    return manage_global_entry_table(game, 0u, 0xFFFFu);
 }
 
 // Sets up the timer state of self (a0): locks self+8, clears +0x558 and +0x560, and stores at +0x55C the period

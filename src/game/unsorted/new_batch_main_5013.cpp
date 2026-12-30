@@ -440,7 +440,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // Not drafted: 0x08BB404C (a pool block list plus a vector push plus red-black tree rebalancing, read but not trusted)
 // and 0x08A8CE2C (holder/map/vector juggling across six exit paths); both left for a later session rather than guessed.
 //
-// The stream functions (func_08B5F7EC, ignore_until_delimiter) are the C++ library's getline / ignore on the engine's string and
+// The stream functions (read_line_until_delimiter, ignore_until_delimiter) are the C++ library's getline / ignore on the engine's string and
 // stream classes: the sentry at 0x08C55FDC answers the byte at the frame, the streambuf at word(stream + word(vtable - 0xC) + 0x78)
 // keeps its read window at +8 / +0xC, its vtable slots 0x24 (read and advance) and 0x28 (fill and peek) answer a byte,
 // 0x08C54CFC ORs the state flags at +0x14 of the stream's base, 0x08C74B68 assigns/clears the string, 0x08C75AF8 appends
@@ -495,7 +495,7 @@ u32 call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_li
 
 // -------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08B5F7EC(a0 = stream, a1 = string, a2 = delimiter): the C++ library's getline(istream, string, char). The sentry
+// read_line_until_delimiter(a0 = stream, a1 = string, a2 = delimiter): the C++ library's getline(istream, string, char). The sentry
 // (0x08C55FDC(&ok, stream, 1)) not ok sets flag 4 and answers the stream. Otherwise the string is cleared (0x08C74B68(string,
 // 0, size, 0)) and the streambuf's window is scanned in chunks of min(0x3FFFFFFC - consumed, available) (0x08B79998 finds the
 // delimiter, 0x08C75AF8 appends the run before it); a chunk under 2 bytes appends one character itself (size at data - 0xC,

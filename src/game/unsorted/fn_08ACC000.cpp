@@ -168,7 +168,7 @@ GT_FUNCTION(0x08ACC944u, get_first_nonzero_answer, Word, (Game &game, Ptr<Object
 }
 
 // 0x08ACC980 (a0 = object): calls 0x08ACC8C0(object), then tail calls 0x08ACC944(object).
-GT_FUNCTION(0x08ACC980u, func_08ACC980, Word, (Game &game, Ptr<Object_08ACC6B4> self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08ACC980u, dispatch_then_get_first_nonzero_answer, Word, (Game &game, Ptr<Object_08ACC6B4> self, u32 a1, u32 a2)) {
     {
         GT_FRAME(0x10u);
         func_08ACC8C0(game, self, a1, a2);
@@ -265,7 +265,7 @@ GT_FUNCTION(0x08ACCCA8u, func_08ACCCA8, Word, (Game &game, Ptr<Object_08ACCB50> 
 }
 
 GT_FUNCTION(0x08ACCD2Cu, func_08ACCD2C, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
-    func_08ACCCB4(game, self);
+    start_self_tagged_worker(game, self);
 }
 
 // 0x08ACCD34 (a0, a1 = object, value = a word, a3 = an argument): value is stored at the global 0x08D00408 and its address becomes
@@ -654,7 +654,7 @@ GT_FUNCTION(0x08ACDC00u, stop_channel_and_free_buffer, Void, (Game &game, Ptr<Ob
         self->f28.fC5 = 0u;
         gt_libc_page_heap_heap_unlock(game, lock);
         signal_waiter_locked(game, address_of(self->f28));
-        func_08B1B99C(game, detached);
+        destroy_and_delete_global_thread(game, detached);
     }
     stop_and_free_channel(game, 0u, 1u);
     const u32 object = self->f28.fBC;
@@ -1052,7 +1052,7 @@ GT_FUNCTION(0x08ACEB40u, start_element_threads_once, Void, (Game &game, Ptr<Obje
     element->f4F5 = 1u;
     element->f4C8 = argument_value;
     reset_fields_and_flags(game, argument_value);
-    func_08ACEA1C(game, self, table);
+    start_element_tagged_worker(game, self, table);
     frame.close();
     start_audio_output_thread(game, self, table);
 }
@@ -1103,7 +1103,7 @@ GT_FUNCTION(0x08ACEBC4u, Class_08CD6B28_construct, Word, (Game &game, Ptr<Object
 // +0x4A0, 0x08B28BE0 on +0x474 and +0x448 and 0x08B28DC4 on +0x420; unless this+0x334 is that same address, 0x08B28DC4
 // on +0x3B8 and 0x08B28BE0 on +0x38C, +0x360 and +0x334. 0x08B28DC4(+0x164) runs either way and the work goes on in
 // 0x08B0C808(this + 0x40).
-GT_FUNCTION(0x08ACEE34u, func_08ACEE34, Word, (Game &game, Ptr<Object_08ACCB50> self)) {
+GT_FUNCTION(0x08ACEE34u, tear_down_mpeg_player_object, Word, (Game &game, Ptr<Object_08ACCB50> self)) {
     const Ptr<Object_08ACD7F4_1> first_block = self + 0x420u;
     const Ptr<Object_08ACD404_1> second_block = self + 0x334u;
     {
@@ -1209,7 +1209,7 @@ GT_FUNCTION(0x08ACF17Cu, func_08ACF17C, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08ACF184u, func_08ACF184, Word, (Game &game, Ptr<Object_08ACF184> self, u32 a1)) {
-    return func_08AF5164(game, address_of(self->fFC), a1 & 0xFFu);
+    return set_flag_and_run_subobjects(game, address_of(self->fFC), a1 & 0xFFu);
 }
 
 // Scales the integer at +0xF0 to seconds, hands it to four setters of one global object and finishes the screen setup.

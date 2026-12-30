@@ -87,7 +87,7 @@ GT_FUNCTION(0x08BDD028u, Class_08CC5EE0_destroy, Word, (Game &game, Ptr<Object_0
         call_virtual(game, entry, 0u, {entry});
     }
     frame.close();
-    return func_08925F98(game, pointer_cast<Object_08925F98>(self));
+    return release_owned_object_pointer(game, pointer_cast<Object_08925F98>(self));
 }
 
 } // namespace gt::game

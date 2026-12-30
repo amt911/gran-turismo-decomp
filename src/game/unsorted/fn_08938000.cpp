@@ -86,7 +86,7 @@ GT_FUNCTION(0x089383E4u, decode_byte_pair, Word, (Game &game, Ptr<Object_089382B
 }
 
 // ---- 0x089385B0: vtable 0x08CC67E8; when this->+4 exists, 0x08938E48(it); tail 0x0893A068(this + 0x28). ----
-GT_FUNCTION(0x089385B0u, func_089385B0, Word, (Game &game, Ptr<Object_089382B0> self)) {
+GT_FUNCTION(0x089385B0u, destroy_reader_and_inner, Word, (Game &game, Ptr<Object_089382B0> self)) {
     const Ptr<Object_08938AA4_1> inner = self->f4;
     {
         GT_FRAME(0x10u);
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08938F0Cu, func_08938F0C, Word, (Game &game, Ptr<Object_08938F0C> 
     return object->f4;
 }
 
-GT_FUNCTION(0x08938F18u, func_08938F18, Void, (Game &game, Ptr<Object_08938E50> value)) {
+GT_FUNCTION(0x08938F18u, free_member_buffer_2, Void, (Game &game, Ptr<Object_08938E50> value)) {
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08938E50> self = value;
@@ -241,7 +241,7 @@ GT_FUNCTION(0x08938FCCu, Class_08CC67F8_destroy, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC67F8;
-        func_08938F18(game, self);
+        free_member_buffer_2(game, self);
         free_secondary_buffer(game, self);
     }
     return Class_08CC6808_destroy(game, address_of(self->fA0));
@@ -328,10 +328,10 @@ GT_FUNCTION(0x089396F8u, decode_packed_record, Void, (Game &game, Ptr<Object_089
         } else if (kind == 0u) {
             tail_target = 0x08B79A88u;
             tail_arguments[0] = destination;
-            tail_arguments[1] = func_089396D8(game, reader, masked);
+            tail_arguments[1] = get_reader_element_address(game, reader, masked);
             tail_arguments[2] = count;
         } else if (kind == 2u) {
-            const Ptr<u8> lead = func_089396D8(game, reader, masked);
+            const Ptr<u8> lead = get_reader_element_address(game, reader, masked);
             gt_libc_memcpy(game, destination, lead, count);
             if (static_cast<s32>(count) > 0) {
                 Ptr<u8> source = packed + 1u + (count >> 3) + ((count & 7u) != 0u ? 1u : 0u);
@@ -471,7 +471,7 @@ GT_FUNCTION(0x08939FA4u, Class_08CC6808_construct_2, Void, (Game &game, Ptr<Obje
     self->f8 = unset;
 }
 
-GT_FUNCTION(0x08939FECu, func_08939FEC, Void, (Game &game, Ptr<Object_08939F4C> self)) {
+GT_FUNCTION(0x08939FECu, free_owned_member_then_base_destroy, Void, (Game &game, Ptr<Object_08939F4C> self)) {
     {
         GT_FRAME(0x10u);
         func_08939F4C(game, self);
@@ -488,7 +488,7 @@ GT_FUNCTION(0x0893A02Cu, Class_08CC6808_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC6808;
-        func_08939FEC(game, self);
+        free_owned_member_then_base_destroy(game, self);
         LightMutex_delete_mutex(game, self + 0x14u);
     }
     operator_delete(game, self);
@@ -498,7 +498,7 @@ GT_FUNCTION(0x0893A068u, Class_08CC6808_destroy, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC6808;
-        func_08939FEC(game, self);
+        free_owned_member_then_base_destroy(game, self);
     }
     return LightMutex_delete_mutex(game, self + 0x14u);
 }
@@ -510,7 +510,7 @@ GT_FUNCTION(0x0893A174u, find_used_entry_by_key, Word, (Game &game, Ptr<Object_0
     for (s32 index = 0; index < count; ++index) {
         const u32 first = Ptr<Object_0893A174_given>(get_element_at_offset_four(game, table, static_cast<u32>(index)))->f0;
         if (first == 0xFFFFFFFFu) continue;
-        const u32 second = Ptr<Object_0893A174_given_v2>(func_0893A0D0(game, table, static_cast<u32>(index)))->f0;
+        const u32 second = Ptr<Object_0893A174_given_v2>(get_checked_strided_element_address(game, table, static_cast<u32>(index)))->f0;
         if (second == key) {
             found = index;
             break;
@@ -538,14 +538,14 @@ GT_FUNCTION(0x0893A210u, find_smallest_value_index, Word, (Game &game, Ptr<Objec
 }
 
 // 0x0893A4AC (a0 = object, a1, a2, a3): func_08939F4C(a0), find_smallest_value_index(a0) gives a handle; a1 is stored where
-// func_0893A0D0(a0, handle) answers, a2 where get_element_at_offset_eight(a0, handle) answers, 1 where get_element_at_offset_four(a0, handle)
+// get_checked_strided_element_address(a0, handle) answers, a2 where get_element_at_offset_eight(a0, handle) answers, 1 where get_element_at_offset_four(a0, handle)
 // answers; gt_libc_memcpy gets get_element_at_offset_sixteen(a0, handle), a3 and the object's word at +4; the work continues in the
 // tail call func_08939F54(a0).
 GT_FUNCTION(0x0893A4ACu, replace_least_used_entry, Void, (Game &game, Ptr<Object_08939F4C> self, u32 first, u32 second, Ptr<u8> source)) {
     GT_FRAME(0x20u);
     func_08939F4C(game, self);
     const u32 handle = find_smallest_value_index(game, self);
-    Ptr<Object_0893A4AC_given>(func_0893A0D0(game, self, handle))->f0 = first;
+    Ptr<Object_0893A4AC_given>(get_checked_strided_element_address(game, self, handle))->f0 = first;
     Ptr<Object_0893A4AC_given_v2>(get_element_at_offset_eight(game, self, handle))->f0 = second;
     const Ptr<u32> slot = get_element_at_offset_four(game, self, handle);
     *slot = 1u;  // the next call's delay slot
@@ -563,7 +563,7 @@ GT_FUNCTION(0x0893A55Cu, find_entry_by_two_keys, Word, (Game &game, Ptr<Object_0
     for (u32 index = 0u; static_cast<s32>(index) != count; ++index) {
         const u32 first = Ptr<Object_0893A55C_given>(get_element_at_offset_four(game, self, index))->f0;
         if (first == 0xFFFFFFFFu) continue;
-        if (*Ptr<u32>{func_0893A0D0(game, self, index)} != wanted_first) continue;
+        if (*Ptr<u32>{get_checked_strided_element_address(game, self, index)} != wanted_first) continue;
         if (*Ptr<u32>{get_element_at_offset_eight(game, self, index)} != wanted_second) continue;
         return index;
     }
@@ -938,7 +938,7 @@ GT_FUNCTION(0x0893B494u, update_level_bytes, Void, (Game &game, Ptr<Object_0893B
     record->f5A0 = psp_mul(old_float, table->f74);
 }
 
-GT_FUNCTION(0x0893B824u, func_0893B824, Void, (Game &game, Ptr<Car> self, u32 mode, u32 argument_value, float value)) {
+GT_FUNCTION(0x0893B824u, apply_group_collision_impact, Void, (Game &game, Ptr<Car> self, u32 mode, u32 argument_value, float value)) {
     GT_FRAME(0x30u);
     const Ptr<CarState> record = self->state;
     s32 kind = record->f3;
@@ -1109,7 +1109,7 @@ GT_FUNCTION(0x0893BE10u, func_0893BE10, Float, (Game &game, Ptr<Car> self)) {
 // limited level into state->f744 (byte f74A = 0x12 when raised). After count_down_and_clear a target level (0, or state->f744 + 0.25), a sum over the records
 // (from fE0, f40 and the state's fD flag) and one over records 0..1 whose byte fE9 is 1 / 0xA / 0xB / 0x15 give a clamped blend; *flag_out = 1 when the
 // second of these is positive; state->f738 / f73C are stepped toward the blend by a spring.
-GT_FUNCTION(0x0893BE1Cu, func_0893BE1C, Void, (Game &game, Ptr<Car> self, Ptr<u8> flag_out)) {
+GT_FUNCTION(0x0893BE1Cu, update_wheel_spring_blend, Void, (Game &game, Ptr<Car> self, Ptr<u8> flag_out)) {
     GT_FRAME(0x40u);
     float f88_total = 0.0f, f8C_total = 0.0f, f3C_squares = 0.0f;
     u32 used = 0u;

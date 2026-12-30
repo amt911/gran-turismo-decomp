@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A19834u, init_named_entries, Word, (Game &game, u32 initialise, 
         const u32 first = source->f0;
         put(game, frame.at(slot), first);
         put(game, frame.at(slot + 4u), second);
-        return func_08C18EB0(game, entry, name, frame.at(slot));
+        return init_and_push_named_entry_node(game, entry, name, frame.at(slot));
     };
     add(&g_08CF633C, text_08CA9D2C, pointer_cast<Object_08A19834_source_add>(method_08C8E418), 0x48u);
     add(&g_08CF632C, text_08CA9D38, pointer_cast<Object_08A19834_source_add>(method_08C8E410), 0x40u);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08BD5394u, Class_08CC5488_destroy, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x10u);
     const Ptr<Object_0890153C> helper = self->f13C;
     self->f0 = methods_08CC5488;
-    if (helper != 0u) func_08AF75A0(game, helper);
+    if (helper != 0u) reset_entries_if_held(game, helper);
     release_resources_2(game, address_of(self->f144));
     release_block(game, self->f140);
     for (const u32 member : {0x110u, 0xE4u, 0xC8u, 0x9Cu, 0x80u, 0x64u, 0x48u, 0x1Cu}) {

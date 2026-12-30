@@ -90,7 +90,7 @@ GT_FUNCTION(0x0895C140u, split_torque_between_paired_wheels, Void, (Game &game, 
 // step_drivetrain(car): engine torque into the differentials for one step (constants = car+8, state = car+0xC,
 // drivetrain = state+0x270 with layout +0, driven axle +2, centre type +3/+4, gear ratios +0x58.., axle inertia
 // +0xD8 / +0xDC). It flags the driven (bit 8) and coupled (bit 4) wheels, takes the engine torque (step_engine_and_get_torque, the
-// launch / gearbox models func_0895BD2C .. scale_throttle_by_engine_speed, the clutch states 1 / 3 and the slip boost against the rev
+// launch / gearbox models update_launch_follow_factor .. scale_throttle_by_engine_speed, the clutch states 1 / 3 and the slip boost against the rev
 // difference +0x5E4 / +0x5E8) and integrates the engine speed +0x590 (floored at the idle state+0x23E rpm). The axles'
 // reaction torques (wheel +0x9C, the centre ratio +0xA8 / +0xB0) and the layout pick the coupling: open, locked,
 // viscous (get_second_feedback_value), or one of the limited-slip models (get_level_table_override, the tables at 0x08CDE0A8.., sum_wheel_value_products,
@@ -124,11 +124,11 @@ GT_FUNCTION(0x0895C394u, step_drivetrain, Void, (Game &game, Ptr<Car> car)) {
     } else if (settings->f5F9 != 0u) {
         float produced;
         if (func_0895BBC4(game, drive) != 0u) {
-            produced = func_0895BD2C(game, car);
+            produced = update_launch_follow_factor(game, car);
         } else if (drive->f0 == 7u) {
             const float boost = compute_clamped_throttle_ratio(game, car);
             const float base = update_smoothed_gauge(game, car, boost);
-            produced = base + func_08947F70(game, car);
+            produced = base + compute_gear_ratio_and_level(game, car);
         } else if (drive->f12 == 4u) {  // +0x12, not the layout +0: the bnel's delay slot reloads v1
             const float throttle = settings->f534;
             const float base = update_smoothed_gauge(game, car, throttle);
@@ -841,8 +841,8 @@ GT_FUNCTION(0x0895E3F4u, get_requested_gear, Word, (Game &game, Ptr<Car> self)) 
     return item - 1u;
 }
 
-// func_0895E63C(this): the words and bytes of the record cleared.
-GT_FUNCTION(0x0895E63Cu, func_0895E63C, Void, (Game &game, Ptr<Object_0895E63C> self)) {
+// clear_world_record_members(this): the words and bytes of the record cleared.
+GT_FUNCTION(0x0895E63Cu, clear_world_record_members, Void, (Game &game, Ptr<Object_0895E63C> self)) {
     self->f64 = 0.0f;
     self->f68 = 0u;
     for (const u32 offset : {24u, 28u, 32u, 0u, 4u, 8u, 12u, 16u, 20u, 36u, 40u, 44u}) put(game, self + offset, 0u);

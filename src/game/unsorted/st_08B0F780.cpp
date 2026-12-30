@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B11148u, get_greatest_or_selected_value, DoubleWord, (Game &game
 
 // Binary search of a name table (a1) for the string a2 of length a3, table bytes folded through 0x08C92BC0. Answers the
 // entry, or on a miss 0, or (bit 0 of the table header) the entry before the insertion point.
-GT_FUNCTION(0x08B130D4u, func_08B130D4, Word, (Game &game, Ptr<Object_08B0CE24>, Ptr<Object_08B1257C> table, Ptr<u8> text, u32 length)) {
+GT_FUNCTION(0x08B130D4u, binary_search_folded_name_table, Word, (Game &game, Ptr<Object_08B0CE24>, Ptr<Object_08B1257C> table, Ptr<u8> text, u32 length)) {
     GT_FRAME(0x40u);
     const u32 fold = table_08C92BC0;
     const u32 header_high = u8_at(game, fold + table->f1);
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08B15408u, seek_stream_2, DoubleWord, (Game &game, u32, Ptr<Object
     if (stream->fC != 0u) {
         stream->f4 = 2u;
     } else {
-        low = static_cast<u32>(both = func_08B33B30(game, stream->f10, stream, offset_low, offset_high, origin));
+        low = static_cast<u32>(both = seek_file_with_retry(game, stream->f10, stream, offset_low, offset_high, origin));
         high = static_cast<u32>(both >> 32);
         if (signed_of(high) < 0) {
             const u32 error = classify_status_code(game, low);

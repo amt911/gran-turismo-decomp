@@ -199,7 +199,7 @@ u32 start_transfer(Game &game, u32 object, u32 first, u32 second, u32 flags_word
     put8(game, slot + 0x30u, 1u);
     put8(game, slot + 0x32u, 1u);
     gt_libc_memset(game, &local_0, 0xFFu, 6u);
-    func_08B3FA98(game, &packet);
+    reset_record_2(game, &packet);
     set_six_byte_key(game, &packet, pointer_cast<Object_08838DA8_1>(&local_0));
     func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(&packet), flags);
     const u32 stored = word(game, slot);

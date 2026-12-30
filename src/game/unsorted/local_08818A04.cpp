@@ -352,7 +352,7 @@ GT_FUNCTION(0x08A58118u, stRecord_register_members, Word, (Game &game, Ptr<Objec
     register_attribute_with_one_handler(game, object, text_08CAF850, 0x08A57E50u, 0u);
     put(game, frame.at(0x8u), method_08C8EA10[0u]);
     put(game, frame.at(0xCu), g_08C8EA14);
-    return func_08C1E370(game, object, text_08CAF858, frame.at(0x8u));
+    return register_st_record_callback(game, object, text_08CAF858, frame.at(0x8u));
 }
 
 } // namespace gt::game

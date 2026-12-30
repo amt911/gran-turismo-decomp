@@ -220,7 +220,7 @@ GT_FUNCTION(0x08AF9794u, relocate_data_and_mesh, Void, (Game &game, Ptr<Object_0
         GT_FRAME(0x10u);
         func_08AF9784(game, self, source);
         if (flag == 0u) return;
-        func_08C4199C(game, source, self + 0x30u);
+        clamp_step_for_mesh_relocation(game, source, self + 0x30u);
         value = self->f30;
         if (value == 0u) return;
     }
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08AFA364u, visit_all_entries, Void, (Game &game, Ptr<Object_088853
     const u32 flag = bit & 0xFFu;
     GT_FRAME(0x20u);
     for (s32 index = 0; index < signed_of(self->f10); ++index) {
-        func_08AFA208(game, self, source, flag, static_cast<u32>(index), extra);
+        run_entry_by_selector(game, self, source, flag, static_cast<u32>(index), extra);
     }
 }
 
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08AFA4B8u, func_08AFA4B8, Void, (Game &game, Ptr<Object_08AFA3F0> 
 }
 
 // Asks the object in t1 (virtual +0x40), then forwards all arguments, with the answer as t1, to 0x08B52B00 on self + 0x2C.
-GT_FUNCTION(0x08AFA6CCu, func_08AFA6CC, Void, (Game &game, u32 self, u32 first, u32 second, u32 third, u32 fourth, u32 object, u32 sixth, u32 seventh)) {
+GT_FUNCTION(0x08AFA6CCu, forward_through_virtual_subobject, Void, (Game &game, u32 self, u32 first, u32 second, u32 third, u32 fourth, u32 object, u32 sixth, u32 seventh)) {
     forward_through_virtual_114(game, self, first, second, third, fourth, object, sixth, seventh);
 }
 

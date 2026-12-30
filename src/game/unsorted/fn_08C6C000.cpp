@@ -56,7 +56,7 @@ GT_FUNCTION(0x08C6F004u, Collate_do_transform, Word, (Game &game, Ptr<Object_08C
     const SavedAndReloaded saved(game, frame, {{30u, 0x40u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {16u, 0x20u},
                                                {31u, 0x44u}, {23u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {17u, 0x24u}});
     VariableFrame stack(game, 0u);  // the text buffers below the frame
-    func_08C74968(game, base + 4u, begin, end, base + 2u);
+    construct_string_for_collation(game, base + 4u, begin, end, base + 2u);
     Ptr<u8> pattern = word(game, base + 4u);
     const u32 pattern_length = word(game, pattern - 0xCu);
     const u32 fill = g_08CDBE28;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08C6F4DCu, read_line_to_newline, Word, (Game &game, Ptr<u32> self,
     const u32 adjust = word(game, *self - 0xCu);
     const u32 answer = func_08C5477C(game, self + adjust, 0xAu);
     frame.close();
-    return func_08B5F7EC(game, self, argument_value, answer);
+    return read_line_until_delimiter(game, self, argument_value, answer);
 }
 
 GT_FUNCTION(0x08C6F528u, func_08C6F528, Word, (Game &game, Ptr<Object_08C6F528> self)) {
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08C6FA80u, read_word_into_string, Word, (Game &game, Ptr<u32> self
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(Object_08B5C450, local_4, 4u);
     const u32 buffer = frame.at(8u);
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(self), 0u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(self), 0u);
     if (local_0 == 0u) {
         const Ptr<Object_08C6FA80_early> early = self + word(game, *self - 0xCu);
         Ios_clear(game, pointer_cast<Object_08C54CFC>(early), early->f14 | 4u);
@@ -274,7 +274,7 @@ GT_FUNCTION(0x08C6FD74u, func_08C6FD74, Void, (Game &game, Ptr<Object_08C6F458> 
     self->f0[4u] = 0u;
     self->f0[5u] = 0u;
     self->f0[6u] = 0u;
-    func_08B5E0EC(game, address_of(self->f1C));
+    retain_global_object_reference(game, address_of(self->f1C));
     self->f24 = 0xFFFFFFFFu;
     self->f0[0u] = methods_08CDBD28;
     self->f20 = arg;
@@ -290,7 +290,7 @@ GT_FUNCTION(0x08C6FDE4u, func_08C6FDE4, Word, (Game &game, Ptr<Object_08C6F458> 
     self->f0[4u] = 0u;
     self->f0[5u] = 0u;
     self->f0[6u] = 0u;
-    func_08B5E0EC(game, address_of(self->f1C));
+    retain_global_object_reference(game, address_of(self->f1C));
     self->f24 = 0xFFFFFFFFu;
     self->f0[0u] = methods_08CDBD28;
     self->f20 = value;
@@ -302,7 +302,7 @@ GT_FUNCTION(0x08C6FE54u, StdioSyncFilebuf_destroy, Void, (Game &game, Ptr<Object
     release_reference_3(game, address_of(self->f1C));
 }
 
-GT_FUNCTION(0x08C6FE74u, func_08C6FE74, Word, (Game &game, Ptr<Object_08C6FE74> self, u32 function)) {
+GT_FUNCTION(0x08C6FE74u, apply_manipulator_2, Word, (Game &game, Ptr<Object_08C6FE74> self, u32 function)) {
     {
         GT_FRAME(0x10u);
         const u32 table = self->f0;

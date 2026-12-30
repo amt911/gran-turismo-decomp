@@ -84,7 +84,7 @@ GT_FUNCTION(0x08969F64u, set_absolute_layout_mode, Void, (Game &game, Ptr<Object
 
 // Unless the object's kind is already 1: takes its four floats, sets kind 1 and puts them back. With the flag (recursive_flag low byte)
 // and virtual +0x19C true, does the same for every node from self+0xF4 on.
-GT_FUNCTION(0x0896A09Cu, func_0896A09C, Void, (Game &game, Ptr<Object_08808D54> self, u32 recursive_flag)) {
+GT_FUNCTION(0x0896A09Cu, refresh_tree_kind_one, Void, (Game &game, Ptr<Object_08808D54> self, u32 recursive_flag)) {
     refresh_tree_054(game, self, recursive_flag, 1u, 0x0896A09Cu);
 }
 
@@ -273,7 +273,7 @@ GT_FUNCTION(0x0896FC0Cu, mWidget_call_named_method_with_self, Word, (Game &game,
     const u32 arguments = frame.at(0x24u);
     Holder_make_empty(game, address_of(method));
     Symbol_from_text(game, &name, text_08CA2B3C);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(method), address_of(name));
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), address_of(method), address_of(name));
     Symbol_release(game, &name.f0);
     if (method == 0u) {
         gt_core_holder_destroy(game, &method);

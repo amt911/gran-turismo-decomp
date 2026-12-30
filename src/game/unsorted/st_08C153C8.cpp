@@ -116,7 +116,7 @@ GT_FUNCTION(0x08C159E4u, Class_08CD02C0_call_getter_then_method_into, Word, (Gam
 }
 
 // Builds a 0x24-byte object from the name source a1/a2/a3 and the pairs at a2 and t0, and hands it to a0 through a holder.
-GT_FUNCTION(0x08C15B68u, func_08C15B68, Word, (Game &game, Ptr<Object_08808D54> owner, u32 source, Ptr<Object_08C15B68_2> range, u32 extra, Ptr<Object_08C15B68_4> pair)) {
+GT_FUNCTION(0x08C15B68u, register_24_byte_property, Word, (Game &game, Ptr<Object_08808D54> owner, u32 source, Ptr<Object_08C15B68_2> range, u32 extra, Ptr<Object_08C15B68_4> pair)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A69B3C, name, 8u);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08C15B68u, func_08C15B68, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Copies the 0x2C-byte records in [a0, a1) to a2 onward (a null output cursor copies nothing); returns the output end.
-GT_FUNCTION(0x08C15FE4u, func_08C15FE4, Word, (Game &game, Ptr<Object_08C15FE4> source, Ptr<Object_08A15800_1> end, Ptr<Object_08C15FE4_2> output)) {
+GT_FUNCTION(0x08C15FE4u, copy_44_byte_record_range, Word, (Game &game, Ptr<Object_08C15FE4> source, Ptr<Object_08A15800_1> end, Ptr<Object_08C15FE4_2> output)) {
     for (; source != end; ++source, ++output) {
         if (output == 0u) continue;
         const u32 key_low = source->f0;
@@ -219,10 +219,10 @@ GT_FUNCTION(0x08C1ABE0u, insert_holder_into_vector, Word, (Game &game, Ptr<Objec
         bytes = doubled < count ? 0xFFFFFFFCu : doubled * 4u;
     }
     const Ptr<u32> storage = allocate_memory(game, bytes, 4u);
-    const Ptr<Object_08C1ABE0_slot> slot = func_08C1AB7C(game, vector->f0, position, storage);
+    const Ptr<Object_08C1ABE0_slot> slot = copy_4_byte_holder_range(game, vector->f0, position, storage);
     if (slot != 0u) func_08A40C24(game, slot, value);
-    const u32 new_end = func_08C1AB7C(game, position, vector->f4, address_of(slot->f4));
-    func_08C1AB38(game, vector->f0, vector->f4, frame.at(0u));
+    const u32 new_end = copy_4_byte_holder_range(game, position, vector->f4, address_of(slot->f4));
+    destroy_4_byte_holder_range(game, vector->f0, vector->f4, frame.at(0u));
     const Ptr<u32> old_begin = vector->f0;
     if (old_begin != 0u) free_memory(game, old_begin);
     vector->f8 = storage + bytes;

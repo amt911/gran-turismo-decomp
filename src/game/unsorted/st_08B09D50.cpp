@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B0A13Cu, pack_ring_bytes, Word, (Game &game, Ptr<Object_08B0A13C
 
 // (self, a1, key): resolves the key (word at 0x08CE0A24 when key is 0) through 0x08B0A458(self, key); 1 for key 1, and
 // for key 5 a record from self's fields is handed to the resolved object's virtual +0x10, whose non-zero answer gives 1.
-GT_FUNCTION(0x08B0A52Cu, func_08B0A52C, Word, (Game &game, Ptr<Object_08B0980C> resolver, Ptr<Object_08B0A52C_1> self, u32 key_argument)) {
+GT_FUNCTION(0x08B0A52Cu, check_keyed_object_record, Word, (Game &game, Ptr<Object_08B0980C> resolver, Ptr<Object_08B0A52C_1> self, u32 key_argument)) {
     const u32 key = key_argument != 0u ? key_argument : g_08CE0A24;
     u32 answer = 0u;
     {
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08B0A79Cu, finalize_communicator, Word, (Game &game, Ptr<Object_08
 
 // (which, 0xFFFF): which 1 initialises the structures 0x08D473E8 / 0x08D473C0 / 0x08D4734C and tail-calls 0x08C4C598;
 // which 0 sets up 0x08D47414, runs 0x08B28DC4 on 0x08D47394 / 0x08D473C0 and tail-calls it on 0x08D473E8; else v0 = 1 or 0xFFFF.
-GT_FUNCTION(0x08B0AC14u, func_08B0AC14, Word, (Game &game, u32 which, u32 tag)) {
+GT_FUNCTION(0x08B0AC14u, init_or_destroy_light_mutex_group, Word, (Game &game, u32 which, u32 tag)) {
     if (which == 1u) {
         if (tag != 0xFFFFu) return 0xFFFFu;
         {
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B0AC14u, func_08B0AC14, Word, (Game &game, u32 which, u32 tag)) 
         {
             GT_FRAME(0x10u);
             g_08D47414->f0 = methods_08CD7B10;
-            func_08B1F878(game, &g_08D47414);
+            destroy_class_base_with_light_mutex(game, &g_08D47414);
             LightMutex_delete_mutex(game, data_08D47394);
             LightMutex_delete_mutex(game, &g_08D473C0);
         }
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08B0B36Cu, load_entry_data_by_key, Word, (Game &game, u32 self, u3
     {
         GT_FRAME(0x1850u);
         GT_LOCAL(Object_08B24DA4, local_0, 0u);
-        const Ptr<Object_0880D054_2> record = func_08B0B34C(game, self, key, address_of(size->f0));
+        const Ptr<Object_0880D054_2> record = lookup_member_entry_by_key(game, self, key, address_of(size->f0));
         result = record;
         if (record != 0u) {
             if (has_magic_number(game, record) == 0u) {

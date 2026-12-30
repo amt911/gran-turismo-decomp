@@ -90,7 +90,7 @@ GT_FUNCTION(0x088CEF14u, bind_context_pointers, Void, (Game &game, Ptr<Object_08
 
 // Updates the object's mode and counter and fills the floats at +0x138/+0x13C from the handle of word[+0xC] according
 // to the mode; v0 = 4, 1, the handle's byte or the last call's result.
-GT_FUNCTION(0x088CF328u, func_088CF328, Void, (Game &game, Ptr<Object_088CEA34> object)) {
+GT_FUNCTION(0x088CF328u, update_mode_and_tagged_floats, Void, (Game &game, Ptr<Object_088CEA34> object)) {
     GT_FRAME(0x10u);
     if (object->f12C == 2u) {
         const u32 next = object->f128 + 1u;

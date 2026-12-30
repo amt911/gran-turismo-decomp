@@ -308,7 +308,7 @@ GT_FUNCTION(0x08B5156Cu, Class_08CDAC58_construct, Word, (Game &game, Ptr<Object
     const u32 table = detect_text_encoding(game, self, first);
     self->f14 = table;
     const Ptr<Object_08B51EE8> node = static_cast<u32>(operator_new(game, 0x28u));
-    const u32 result = func_08B52238(game, node, pointer_cast<Object_08B52208_1>(first), second, table);
+    const u32 result = construct_text_encoding_node(game, node, pointer_cast<Object_08B52208_1>(first), second, table);
     self->fC20 = node;
     self->fC = 0u;
     self->f4 = 0u;
@@ -381,7 +381,7 @@ GT_FUNCTION(0x08B518F4u, parse_command_and_dispatch, Void, (Game &game, Ptr<Obje
     Ptr<Object_08B518F4_cursor> cursor = address_of(fp->f28);
     u32 quoted = 0u;
     fp->f834 = address_of(command->f20);
-    func_08B52238(game, fp, command + 0x20u, command->f1C, command->f14);
+    construct_text_encoding_node(game, fp, command + 0x20u, command->f1C, command->f14);
     fp->f830 = command->f18 == 2u ? 1u : 0u;
     u32 limit = command->f1C - 1u;
     for (;;) {
@@ -505,7 +505,7 @@ GT_FUNCTION(0x08B51BF8u, read_next_tag_segment, Word, (Game &game, Ptr<Object_08
 
 // Takes the next byte of the range [base, base + length) at +0x18 / +0x1C with the cursor at +0x20: when one is left, sets
 // the flag at +0xC, the byte at +8, its bit 7 inverted at +0x10, advances the cursor and returns 1; else 0.
-GT_FUNCTION(0x08B51EE8u, func_08B51EE8, Word, (Game &game, Ptr<Object_08B51EE8> object)) {
+GT_FUNCTION(0x08B51EE8u, read_next_byte_invert_bit7, Word, (Game &game, Ptr<Object_08B51EE8> object)) {
     const Ptr<Object_08B52208_1> base = object->f18;
     const u32 length = object->f1C;
     const Ptr<Object_08B52208_1> cursor = object->f20;
@@ -526,7 +526,7 @@ GT_FUNCTION(0x08B51F74u, func_08B51F74, Word, (Game &game, Ptr<Object_08B51EE8> 
     return self->f24;
 }
 
-// func_08B52238 with other constants:
+// construct_text_encoding_node with other constants:
 GT_FUNCTION(0x08B52208u, func_08B52208, Word, (Game &game, Ptr<Object_08B51EE8> self, Ptr<Object_08B52208_1> source, u32 value_1c, u32 value_14)) {
     self->f14 = value_14;
     self->f0 = pointer_cast<Object_08B5168C_table>(methods_08CDAC68);
@@ -539,7 +539,7 @@ GT_FUNCTION(0x08B52208u, func_08B52208, Word, (Game &game, Ptr<Object_08B51EE8> 
 }
 
 // Initialises the object `self` (two vtable pointers and the fields from the other three arguments, flag at +0x24 cleared); returns 0x08CDAC68.
-GT_FUNCTION(0x08B52238u, func_08B52238, Word, (Game &game, Ptr<Object_08B51EE8> self, Ptr<Object_08B52208_1> source, u32 value_1c, u32 value_14)) {
+GT_FUNCTION(0x08B52238u, construct_text_encoding_node, Word, (Game &game, Ptr<Object_08B51EE8> self, Ptr<Object_08B52208_1> source, u32 value_1c, u32 value_14)) {
     self->f14 = value_14;
     self->f0 = pointer_cast<Object_08B5168C_table>(methods_08CDAC68);
     self->f4 = methods_08CDAC78;
@@ -551,7 +551,7 @@ GT_FUNCTION(0x08B52238u, func_08B52238, Word, (Game &game, Ptr<Object_08B51EE8> 
 }
 
 // Class_08CDAC68_destroy with other constants:
-GT_FUNCTION(0x08B52268u, func_08B52268, Word, (Game &game, Ptr<Object_08B52268> self)) {
+GT_FUNCTION(0x08B52268u, reset_node_vtables_destructor, Word, (Game &game, Ptr<Object_08B52268> self)) {
     const u32 value = methods_08CDAC68;
     self->f4 = methods_08CDAC78;
     self->f0 = value;

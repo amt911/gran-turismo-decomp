@@ -68,7 +68,7 @@ GT_FUNCTION(0x089C8680u, set_string_by_key, Void, (Game &game, Ptr<Object_089C86
     local_10 = entry_key;
     const Ptr<Object_089C8680_block> block = self->f2C;
     const Ptr<Object_089BA6E8_2> map = address_of(block->f18);
-    Ptr<Object_08B5F174> entry = func_08C009CC(game, map, address_of(local_10));
+    Ptr<Object_08B5F174> entry = find_string_map_lower_bound(game, map, address_of(local_10));
     const u32 end = block + 0x1Cu;
     const u32 key = local_10;
     if (entry == end || key < entry->f10.f0) {
@@ -76,7 +76,7 @@ GT_FUNCTION(0x089C8680u, set_string_by_key, Void, (Game &game, Ptr<Object_089C86
         local_4 = empty_header + 0xCu;
         local_8 = key;
         String_copy(game, frame.at(0xCu), &local_4);
-        entry = func_08C0154C(game, map, entry, address_of(local_8));
+        entry = insert_string_map_entry(game, map, entry, address_of(local_8));
         release_string_071(game.rt, game.ctx, word(game, frame.at(0xCu)), frame.at(0x1u));
         const u32 pair_text = local_4;
         release_string_071(game.rt, game.ctx, pair_text, frame.at(0u));
@@ -112,7 +112,7 @@ GT_FUNCTION(0x089C8818u, build_full_path_with_suffix, Void, (Game &game, u32 out
         replace = difference != 0u || length != tail_length;
         release_string_071(game.rt, game.ctx, tail_text, frame.at(0x2u));
     }
-    if (replace) func_08B89054(game, pointer_cast<Object_08B89054>(&result), pointer_cast<Object_08B89054_1>(second));
+    if (replace) append_byte_string_in_place(game, pointer_cast<Object_08B89054>(&result), pointer_cast<Object_08B89054_1>(second));
     if (is_absolute_path(game, &result) == 0u) {
         const Ptr<u32> source = get_thread_object_data(game);
         concatenate_strings(game, address_of(local_4), source, &result);
@@ -244,7 +244,7 @@ GT_FUNCTION(0x089CA118u, MManager_loadProject, Word, (Game &game, u32 destinatio
 
 // Copies into `destination` (a1) the characters of the string built from `source` (a0) that fill columns `start` (a3) to
 // `end` (t0), if they are at most `limit` (a2) bytes. A character's byte length comes from the table at 0x08C9316C.
-GT_FUNCTION(0x089CC0E0u, func_089CC0E0, Void, (Game &game, Ptr<Object_089CBF70> source, Ptr<u8> destination, s32 limit, s32 start, u32 end)) {
+GT_FUNCTION(0x089CC0E0u, copy_source_columns_to_destination, Void, (Game &game, Ptr<Object_089CBF70> source, Ptr<u8> destination, s32 limit, s32 start, u32 end)) {
     GT_FRAME(0x30u);
     constexpr u32 character_lengths = table_08C9316C;
     *destination = 0u;
@@ -315,7 +315,7 @@ GT_FUNCTION(0x089CDA4Cu, replace_attached_object_2, Void, (Game &game, Ptr<Objec
         new_object = added;
         if (listener != 0u) {
             if (new_object == 0u) gt_core_null_object_check(game);
-            func_089BAA60(game, new_object, listener);
+            notify_attached_listener(game, new_object, listener);
         }
         gt_core_holder_destroy(game, &added);
     }

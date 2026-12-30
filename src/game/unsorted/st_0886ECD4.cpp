@@ -31,33 +31,33 @@ GT_FUNCTION(0x0886ECD4u, Class_08CBF7D8_handle_tagged_command, Void, (Game &game
     const u32 mode5 = get_child(game, pointer_cast<Object_0886A9A0>(self), 5u);
     const u32 tag = func_08AC2690(game, command);
     if (tag == 0x44434F50u) {
-        func_08AC2730(game, frame.at(0x10u), command, 0u);
+        lookup_variable_stride_entry(game, frame.at(0x10u), command, 0u);
         store_value_with_fallback(game, frame.at(0x10u), frame.at(0u), 0u);
         func_08AC26DC(game);
-        func_08AC2730(game, frame.at(0xCu), command, 1u);
+        lookup_variable_stride_entry(game, frame.at(0xCu), command, 1u);
         read_kind_four_or_default(game, frame.at(0xCu), &local_3C, 0u);
         func_08AC26DC(game);
         set_flag_and_text_2(game, self->f70, u8_at(game, frame.at(0u)), local_3C.f0);
         return;
     }
     if (tag == 0x44434F54u) {
-        func_08AC2730(game, frame.at(8u), command, 0u);
+        lookup_variable_stride_entry(game, frame.at(8u), command, 0u);
         store_value_with_fallback(game, frame.at(8u), frame.at(0u), 0u);
         func_08AC26DC(game);
-        func_08AC2730(game, frame.at(4u), command, 1u);
+        lookup_variable_stride_entry(game, frame.at(4u), command, 1u);
         read_kind_four_or_default(game, frame.at(4u), &local_3C, 0u);
         func_08AC26DC(game);
-        func_08873260(game, self->f70, u8_at(game, frame.at(0u)), local_3C.f0);
+        set_item_flag_and_name(game, self->f70, u8_at(game, frame.at(0u)), local_3C.f0);
         return;
     }
     if (tag == 0x504F5358u || tag == 0x504F5359u || tag == 0x504F535Au) {
         if (mode2 == 0u) return;
         const u32 first = frame.at(tag == 0x504F5358u ? 0x38u : tag == 0x504F5359u ? 0x30u : 0x28u);
         const u32 second = frame.at(tag == 0x504F5358u ? 0x34u : tag == 0x504F5359u ? 0x2Cu : 0x24u);
-        func_08AC2730(game, first, command, 0u);
+        lookup_variable_stride_entry(game, first, command, 0u);
         func_08AC28E8(game, first);
         func_08AC26DC(game);
-        func_08AC2730(game, second, command, 1u);
+        lookup_variable_stride_entry(game, second, command, 1u);
         const u32 value = func_08AC2900(game, second);
         func_08AC26DC(game);
         invoke_method_by_dotted_path(game, self->f1C, frame.at(0x40u), value);
@@ -66,13 +66,13 @@ GT_FUNCTION(0x0886ECD4u, Class_08CBF7D8_handle_tagged_command, Void, (Game &game
     if (tag == 0x43414D53u) {
         GT_LOCAL(Object_08AC2894, first, 0x20u);
         const Ptr<Object_08872150> scene = self->f70;
-        func_08AC2730(game, address_of(first), command, 0u);
+        lookup_variable_stride_entry(game, address_of(first), command, 0u);
         const u32 flag = has_nonzero_target_word(game, &first);
         scene->f7C = flag;
         func_08AC26DC(game);
         GT_LOCAL(Object_08AC28E8, second, 0x1Cu);
         const Ptr<Object_08872150> target = self->f70;
-        func_08AC2730(game, address_of(second), command, 1u);
+        lookup_variable_stride_entry(game, address_of(second), command, 1u);
         const float value = func_08AC28E8(game, &second);
         target->f80 = value;
         func_08AC26DC(game);
@@ -81,10 +81,10 @@ GT_FUNCTION(0x0886ECD4u, Class_08CBF7D8_handle_tagged_command, Void, (Game &game
         return;
     }
     if (tag == 0x434D4F46u) {
-        func_08AC2730(game, frame.at(0x18u), command, 0u);
+        lookup_variable_stride_entry(game, frame.at(0x18u), command, 0u);
         store_value_with_fallback(game, frame.at(0x18u), frame.at(0u), 0u);
         func_08AC26DC(game);
-        func_08AC2730(game, frame.at(0x14u), command, 1u);
+        lookup_variable_stride_entry(game, frame.at(0x14u), command, 1u);
         read_kind_four_or_default(game, frame.at(0x14u), &local_3C, 0u);
         func_08AC26DC(game);
         set_enabled_and_path(game, self->f70, u8_at(game, frame.at(0u)), local_3C.f0);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x0886ECD4u, Class_08CBF7D8_handle_tagged_command, Void, (Game &game
 
 // Releases the two owned objects at self+4 and self+8 (virtual 0x2C, field cleared), runs 0x08880874(self), releases the shared block at self+0x34,
 // stores the vtable 0x08CBF368 at self+0x20, releases the block at self+0x18 and then the one at self+0x10 (its destroy is a tail call).
-GT_FUNCTION(0x08880BACu, func_08880BAC, Void, (Game &game, Ptr<Object_08880874> self)) {
+GT_FUNCTION(0x08880BACu, destroy_object_before_free, Void, (Game &game, Ptr<Object_08880874> self)) {
     u32 last;
     u32 table;
     {

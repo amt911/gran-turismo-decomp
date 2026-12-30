@@ -103,7 +103,7 @@ GT_FUNCTION(0x08963418u, construct_shared_object_pair, Void, (Game &game, Ptr<Ob
         const u32 text = allocate_aligned_with_retry(game, 0x80u, first_id);
         construct_shared_pointer(game, frame.at(0u), text, 0x08B35254u);
         const Ptr<Object_08BE45C4> object = static_cast<u32>(operator_new(game, 0xA0u));
-        func_08BE45C4(game, object, frame.at(0u), first_id);
+        construct_shared_pool_owner(game, object, frame.at(0u), first_id);
         put(game, frame.at(0x18u), object);
         const Ptr<Object_08BE41B0> block = static_cast<u32>(operator_new(game, 0x10u));
         block->f4 = 1u;

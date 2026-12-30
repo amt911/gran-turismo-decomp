@@ -39,7 +39,7 @@ GT_FUNCTION(0x089F8674u, mFaceColorInterpolator_destroy, Word, (Game &game, Ptr<
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
     self->f38 = methods_08CC7E24;
-    func_08BE5B74(game, pointer_cast<Object_08BE5B74>(self->fA8.f0), self->fA8.f4, frame.at(0));
+    destroy_face_color_interpolator_elements(game, pointer_cast<Object_08BE5B74>(self->fA8.f0), self->fA8.f4, frame.at(0));
     const Ptr<Object_08BE834C> begin = pointer_cast<Object_08BE834C>(self->fA8.f0);
     if (begin != 0u) free_memory(game, begin);
     return mInterpolator_destroy_2(game, pointer_cast<mInterpolator>(self));
@@ -57,7 +57,7 @@ GT_FUNCTION(0x089F89D4u, func_089F89D4, Void, (Game &game)) {
 
 GT_FUNCTION(0x089F8A24u, func_089F8A24, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C0C7A0(game);
+    const Ptr<Object_0896BF44> list = get_static_map_names_tree(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x089F8A68u, walk_static_map_names, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C0C7A0(game);
+        object = get_static_map_names_tree(game);
     }
     walk_name_list(game, object);
 }
@@ -79,7 +79,7 @@ GT_FUNCTION(0x089F8A88u, mFaceColorInterpolator_property_map, Word, (Game &game,
     u32 record;
     {
         GT_FRAME(0x10u);
-        record = func_08C0C820(game);
+        record = get_face_color_interpolator_property_map(game);
     }
     const Ptr<Object_089F8A88_record> result = record;
     if (Ptr<Object_089F8A88_record>(record)->f14 == 0u) return mInterpolator_property_map(game, pointer_cast<mInterpolator>(self));
@@ -88,7 +88,7 @@ GT_FUNCTION(0x089F8A88u, mFaceColorInterpolator_property_map, Word, (Game &game,
 
 GT_FUNCTION(0x089F8AC8u, func_089F8AC8, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C0C820(game);
+    const Ptr<Object_0896BF44> list = get_face_color_interpolator_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089F8B0Cu, func_089F8B0C, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C0C820(game);
+        object = get_face_color_interpolator_property_map(game);
     }
     func_089F877C(game, object);
 }
@@ -135,7 +135,7 @@ GT_FUNCTION(0x089F951Cu, mFaceColorInterpolator_copy_from, Word, (Game &game, Pt
         (void)mInterpolator_copy_from(game, pointer_cast<mInterpolator>(self), other);
     }
     if (other == 0u || self + 0xA8u == other + 0xA8u) return other + 0xA8u;
-    return func_08C0CECC(game, address_of(self->fA8), address_of(other->fA8));
+    return assign_face_color_interpolator_vector(game, address_of(self->fA8), address_of(other->fA8));
 }
 
 // 0x089F9578: the same shape with three stack objects (+0x04, +0x24, +0x34), four float fills and two releasing calls.
@@ -158,7 +158,7 @@ GT_FUNCTION(0x089F9578u, mFaceColorInterpolator_construct_2, Word, (Game &game, 
     first = methods_08CCFC90;
     construct_with_default_record_2(game, second);
     construct_with_default_record_2(game, third);
-    func_08BE834C(game, block, 0u, pointer_cast<Object_08BE834C_2>(&first));
+    construct_record_copies_2(game, block, 0u, pointer_cast<Object_08BE834C_2>(&first));
     first = methods_08CCFC90;
     destroy_range_and_free(game, third);
     destroy_range_and_free(game, second);
@@ -218,8 +218,8 @@ GT_FUNCTION(0x089F99C0u, mFaceColorInterpolator_duplicate_or_append_record, Word
             bits(end->f18) = local_0[6];
             bits(end->f1C) = local_0[7];
             end->f0 = vtable;
-            func_089FA280(game, end + 0x20u, members);
-            func_089FA280(game, end + 0x30u, second_members);
+            copy_color_array_storage(game, end + 0x20u, members);
+            copy_color_array_storage(game, end + 0x30u, second_members);
             end = pointer_cast<Object_089F7908>(vector->f4);
         }
         vector->f4 = end + 0x40u;
@@ -295,7 +295,7 @@ GT_FUNCTION(0x089F9CE0u, count_table_entries, Word, (Game &game)) {
 GT_FUNCTION(0x089F9D1Cu, destroy_static_table, Void, (Game &game)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089F9D1C_table> table = pointer_cast<Object_089F9D1C_table>(&g_08CF5B20);
-    func_08C0DC90(game, table->f0, table->f4);
+    destroy_replaced_12_byte_elements(game, table->f0, table->f4);
     const Ptr<Object_08C0DC90> begin = table->f0;
     if (begin != 0u) free_memory(game, begin);
 }
@@ -305,12 +305,12 @@ GT_FUNCTION(0x089F9E44u, func_089F9E44, Void, (Game &game)) {
     erase_string_key(game, &g_08CF5B2C, argument_value);
 }
 
-// func_089F9F7C(key): the node func_08C0DA48(get_static_tree(), key) is looked up; when it is not the end (get_static_tree() + 4) v0 = node[5], otherwise 0.
+// get_keyed_tree_node_word(key): the node find_by_key_2(get_static_tree(), key) is looked up; when it is not the end (get_static_tree() + 4) v0 = node[5], otherwise 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the lookup answering the end node (v0 = 0).
-GT_FUNCTION(0x089F9F7Cu, func_089F9F7C, Word, (Game &game, u32 key)) {
+GT_FUNCTION(0x089F9F7Cu, get_keyed_tree_node_word, Word, (Game &game, u32 key)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> root = get_static_tree(game);
-    const Ptr<Object_089F9F7C_node> node = func_08C0DA48(game, root, key);
+    const Ptr<Object_089F9F7C_node> node = find_by_key_2(game, root, key);
     const Ptr<Object_08B5F174> end = address_of(Ptr<Object_0896BF44>(get_static_tree(game))->f4);
     u32 value = 0u;
     if (end != node) value = node->f14;
@@ -322,22 +322,22 @@ GT_FUNCTION(0x089F9FC8u, find_entry_first_word, Word, (Game &game, u32 key)) {
     u32 first;
     {
         GT_FRAME(0x10u);
-        first = func_089F9F7C(game, key);
+        first = get_keyed_tree_node_word(game, key);
     }
     return get_entry_first_word_2(game, first);
 }
 
-// 0x089F9FE8: the same, tail call into func_089F9CA8.
+// 0x089F9FE8: the same, tail call into get_twelve_byte_entry_address.
 GT_FUNCTION(0x089F9FE8u, find_entry_address, Word, (Game &game, u32 key)) {
     u32 first;
     {
         GT_FRAME(0x10u);
-        first = func_089F9F7C(game, key);
+        first = get_keyed_tree_node_word(game, key);
     }
-    return func_089F9CA8(game, first);
+    return get_twelve_byte_entry_address(game, first);
 }
 
-// construct_with_default_record_2(this): a one-element vector of 32-byte entries, built by func_08BE6028 from {1, 1, 1, 1,
+// construct_with_default_record_2(this): a one-element vector of 32-byte entries, built by fill_32byte_vec4_records from {1, 1, 1, 1,
 // -1}; +0xC = -1.
 GT_FUNCTION(0x089FA09Cu, construct_with_default_record_2, Void, (Game &game, Ptr<Object_089F9B34> self)) {
     for (const u32 offset : {0x0u, 0x4u, 0x8u}) put(game, self + offset, 0u);
@@ -350,7 +350,7 @@ GT_FUNCTION(0x089FA09Cu, construct_with_default_record_2, Void, (Game &game, Ptr
     const u32 one = std::bit_cast<u32>(1.0f);
     local_10.f10 = 0xFFFFFFFFu;
     for (const u32 offset : {16u, 28u, 24u, 20u}) put(game, frame.at(offset), one);
-    (void)func_08BE6028(game, data, 1u, &local_10);
+    (void)fill_32byte_vec4_records(game, data, 1u, &local_10);
     self->fC = 0xFFFFFFFFu;
     const Ptr<Object_08BE6028> answer = self->f0 + 32u;
     self->f4 = answer;
@@ -373,7 +373,7 @@ GT_FUNCTION(0x089FA130u, construct_from_single_record_2, Word, (Game &game, Ptr<
     put(game, frame.at(0x18u), 0x3F800000u);
     put(game, frame.at(0x14u), 0x3F800000u);
     put(game, frame.at(0x20u), 0xFFFFFFFFu);
-    func_08BE6028(game, block, 1u, frame.at(0x10u));
+    fill_32byte_vec4_records(game, block, 1u, frame.at(0x10u));
     const Ptr<Object_08BE6028> links = self->f0;
     self->fC = 0xFFFFFFFFu;
     Ptr<Object_08BE6028> result = links + 0x20u;
@@ -399,13 +399,13 @@ GT_FUNCTION(0x089FA1F4u, construct_from_record_range, Word, (Game &game, Ptr<Obj
     self->f0 = block;
     self->f4 = block;
     self->f8 = cursor_end;
-    const Ptr<Object_08BE6028> ret = func_08C0D7F8(game, range->f0, range->f4, block);
+    const Ptr<Object_08BE6028> ret = copy_20_byte_record_range(game, range->f0, range->f4, block);
     self->fC = 0xFFFFFFFFu;
     self->f4 = ret;
     return ret;
 }
 
-GT_FUNCTION(0x089FA280u, func_089FA280, Void, (Game &game, Ptr<Object_089F9B34> dst, Ptr<Object_089F9B34> src)) {
+GT_FUNCTION(0x089FA280u, copy_color_array_storage, Void, (Game &game, Ptr<Object_089F9B34> dst, Ptr<Object_089F9B34> src)) {
     dst->f4 = 0u;
     const u32 bytes = (src->f4 - src->f0) & ~31u;
     dst->f0 = 0u;
@@ -415,14 +415,14 @@ GT_FUNCTION(0x089FA280u, func_089FA280, Void, (Game &game, Ptr<Object_089F9B34> 
     dst->f0 = data;
     dst->f4 = data;
     dst->f8 = data + bytes;
-    const Ptr<Object_08BE6028> end = func_08C0D7F8(game, pointer_cast<Object_08C0D7F8>(src->f0), src->f4, data);
+    const Ptr<Object_08BE6028> end = copy_20_byte_record_range(game, pointer_cast<Object_08C0D7F8>(src->f0), src->f4, data);
     dst->f4 = end;
     const u32 answer = src->fC;
     dst->fC = answer;
 }
 
 // 0x089FA30C: the same vector shape; the copy's answer goes to +4, +0xC comes from the source's +0xC and v0 is it.
-GT_FUNCTION(0x089FA30Cu, func_089FA30C, Word, (Game &game, Ptr<Object_089FA30C> self, Ptr<Object_089FA30C_1> range)) {
+GT_FUNCTION(0x089FA30Cu, copy_vector_and_return_extra, Word, (Game &game, Ptr<Object_089FA30C> self, Ptr<Object_089FA30C_1> range)) {
     GT_FRAME(0x20u);
     const u32 end = range->f4;
     const u32 begin = range->f0;
@@ -437,7 +437,7 @@ GT_FUNCTION(0x089FA30Cu, func_089FA30C, Word, (Game &game, Ptr<Object_089FA30C> 
     const u32 first = range->f0;
     const u32 last = range->f4;
     self->f8 = limit;
-    const Ptr<Object_08BE6028> copied = func_08C0D7F8(game, first, last, storage);
+    const Ptr<Object_08BE6028> copied = copy_20_byte_record_range(game, first, last, storage);
     self->f4 = copied;
     const u32 extra = range->fC;
     self->fC = extra;
@@ -446,7 +446,7 @@ GT_FUNCTION(0x089FA30Cu, func_089FA30C, Word, (Game &game, Ptr<Object_089FA30C> 
 
 // 0x089FA398 (a0 = the output record, a1 = the source range): a buffer of (source->+4 - source->+0) bytes rounded down
 // to 0x20 is allocated by gt_libc_memalign(0x10, size); the record gets {buffer, buffer, buffer + size, -1} and
-// func_08C0D7F8(source->+0, source->+4, buffer, sp) copies the range in, its answer going to +4; v0 = that answer.
+// copy_20_byte_record_range(source->+0, source->+4, buffer, sp) copies the range in, its answer going to +4; v0 = that answer.
 GT_FUNCTION(0x089FA398u, construct_from_record_range_2, Void, (Game &game, Ptr<Object_089F9D80> target, Ptr<Object_089FA398_1> range)) {
     GT_FRAME(0x20u);
     const u32 begin = range->f0;
@@ -459,7 +459,7 @@ GT_FUNCTION(0x089FA398u, construct_from_record_range_2, Void, (Game &game, Ptr<O
     target->f0 = buffer;
     target->f4 = buffer;
     target->f8 = buffer + size;
-    const Ptr<Object_08BE6028> written = func_08C0D7F8(game, range->f0, range->f4, buffer);
+    const Ptr<Object_08BE6028> written = copy_20_byte_record_range(game, range->f0, range->f4, buffer);
     target->fC = 0xFFFFFFFFu;
     target->f4 = written;
 }
@@ -490,10 +490,10 @@ GT_FUNCTION(0x089FAE20u, set_entry, Word, (Game &game, Ptr<Object_089FAE20> self
     return 0xFFFFFFFFu;
 }
 
-// 0x089FAF78: v0 = (func_089FAEEC(left) ^ 1) & 0xFF — the xori then the andi.
-GT_FUNCTION(0x089FAF78u, func_089FAF78, Word, (Game &game, Ptr<Object_089F9B24> left, Ptr<Object_089F9B24> right)) {
+// 0x089FAF78: v0 = (compare_single_or_cached_values(left) ^ 1) & 0xFF — the xori then the andi.
+GT_FUNCTION(0x089FAF78u, negate_single_or_cached_equality, Word, (Game &game, Ptr<Object_089F9B24> left, Ptr<Object_089F9B24> right)) {
     GT_FRAME(0x10u);
-    const u32 answer = func_089FAEEC(game, left, right);
+    const u32 answer = compare_single_or_cached_values(game, left, right);
     return (answer ^ 1u) & 0xFFu;
 }
 
@@ -516,9 +516,9 @@ GT_FUNCTION(0x089FB38Cu, func_089FB38C, Void, (Game &game, Ptr<Object_089FB25C> 
     set_entry_index_by_key(game, object, source);
 }
 
-// Assignment operators: func_089FB570(this, other) -> this (assign_element_vector, then the word at +0xC);
+// Assignment operators: assign_element_vector_and_word(this, other) -> this (assign_element_vector, then the word at +0xC);
 // set_color_2(this, other) (Vector4_assign on the member at +0x150, then its word at +0x10).
-GT_FUNCTION(0x089FB570u, func_089FB570, Word, (Game &game, Ptr<Object_089F9B34> self, Ptr<Object_089F7BD4_1> other)) {
+GT_FUNCTION(0x089FB570u, assign_element_vector_and_word, Word, (Game &game, Ptr<Object_089F9B34> self, Ptr<Object_089F7BD4_1> other)) {
     if (self != other) {
         {
             GT_FRAME(0x10u);
@@ -550,7 +550,7 @@ GT_FUNCTION(0x089FB90Cu, mFBox_forget_class, Word, (Game &game)) {
     return ((data_08CFDB5C) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x089FB918u, func_089FB918, Void, (Game &game, Ptr<mScrollBox> self)) {
+GT_FUNCTION(0x089FB918u, construct_scroll_box_base, Void, (Game &game, Ptr<mScrollBox> self)) {
     constexpr u32 kVtable7C18 = methods_08CC7C18;
     constexpr u32 kVtable79C0 = methods_08CC79C0;
     {
@@ -561,7 +561,7 @@ GT_FUNCTION(0x089FB918u, func_089FB918, Void, (Game &game, Ptr<mScrollBox> self)
     self->f0 = kVtable79C0;
 }
 
-// mFBox_construct: as func_089FB918 (base constructor mBox_construct_2, then the vtables at +0x38 and +0x0).
+// mFBox_construct: as construct_scroll_box_base (base constructor mBox_construct_2, then the vtables at +0x38 and +0x0).
 GT_FUNCTION(0x089FB954u, mFBox_construct, Void, (Game &game, Ptr<mBox> self)) {
     constexpr u32 kVtable7C18 = methods_08CC7C18;
     constexpr u32 kVtable79C0 = methods_08CC79C0;
@@ -638,7 +638,7 @@ GT_FUNCTION(0x089FB990u, mFBox_update_size_from_children, Void, (Game &game, Ptr
 // find_accepted_node_get_flags whether the next sibling (func_08968A38) shares half the gap, and is placed by the box's direction
 // (mWidget_get_pack_side): 0 top to bottom, 1 left to right, 2 right to left, 3 bottom to top; on the stacking axis the cursor
 // advances by the child's extent and gap, on the other the child is stretched, aligned or kept inside the area.
-// set_bounds_2 applies what changed (mWidget_get_pack_allocate_x .. mWidget_get_pack_allocate_h say which) and func_08A01B7C finishes the child.
+// set_bounds_2 applies what changed (mWidget_get_pack_allocate_x .. mWidget_get_pack_allocate_h say which) and apply_layout_to_child finishes the child.
 GT_FUNCTION(0x089FBC08u, mFBox_layout_children, Void, (Game &game, Ptr<mFBox> self, Ptr<Object_08809BB0_1> parent)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u8, local_4, 4u);
@@ -721,7 +721,7 @@ GT_FUNCTION(0x089FBC08u, mFBox_layout_children, Void, (Game &game, Ptr<mFBox> se
     };
     for (Ptr<Object_08808D54> child = self->fF4; child != 0u; child = func_08968A38(game, child)) {
         if (are_both_checks_passed(game, pointer_cast<Object_08965BE0>(self), pointer_cast<Object_08965BE0>(child)) == 0u) {
-            func_08A01B7C(game, pointer_cast<Object_08965BE0>(self), parent, pointer_cast<Object_08965BE0>(child));
+            apply_layout_to_child(game, pointer_cast<Object_08965BE0>(self), parent, pointer_cast<Object_08965BE0>(child));
             continue;
         }
         get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(child), x, y, 0u, 0u);
@@ -786,7 +786,7 @@ GT_FUNCTION(0x089FBC08u, mFBox_layout_children, Void, (Game &game, Ptr<mFBox> se
         const Ptr<float> size_w = mWidget_get_pack_allocate_w(game, child) != 0u ? w : 0u;
         const Ptr<float> size_h = mWidget_get_pack_allocate_h(game, child) != 0u ? h : 0u;
         set_bounds_2(game, child, move_x, move_y, size_w, size_h);
-        func_08A01B7C(game, pointer_cast<Object_08965BE0>(self), parent, pointer_cast<Object_08965BE0>(child));
+        apply_layout_to_child(game, pointer_cast<Object_08965BE0>(self), parent, pointer_cast<Object_08965BE0>(child));
     }
 }
 

@@ -33,7 +33,7 @@ GT_FUNCTION(0x0886C44Cu, set_string_map_value, Void, (Game &game, Ptr<Object_088
     GT_LOCAL(Object_08B93CD8, key, 0xCu);
     String_construct_characters(game, &key, key_source, frame.at(4u));
     const Ptr<Object_0896BF44> map = address_of(owner->f1F4);
-    const Ptr<Object_08B5F174> found = func_08B93E98(game, map, address_of(key));
+    const Ptr<Object_08B5F174> found = find_lower_bound_string_key(game, map, address_of(key));
     Ptr<Object_08B5F174> node = found;
     bool insert = true;
     if (owner + 0x1F8u != found) {
@@ -55,7 +55,7 @@ GT_FUNCTION(0x0886C44Cu, set_string_map_value, Void, (Game &game, Ptr<Object_088
         put(game, frame.at(8u), table_08D752A4);
         copy_construct_string(game, pair_value, pointer_cast<Object_088B0AA0>(&key));
         copy_construct_string(game, frame.at(0x1Cu), frame.at(8u));
-        node = func_08B94A58(game, map, found, pair_value);
+        node = insert_string_key_with_hint(game, map, found, pair_value);
         release_counted_map(game, word(game, frame.at(0x1Cu)), frame.at(3u));
         release_counted_map(game, word(game, pair_value), frame.at(2u));
         release_counted_map(game, word(game, frame.at(8u)), frame.at(1u));

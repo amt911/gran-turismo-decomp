@@ -18,7 +18,7 @@ using namespace structured;
 
 // If `object` passes 0x08965CE8 and `child` passes 0x08966168, only 0x08968CCC(child, value) and 0x0896A8F8(child) run;
 // otherwise a qualifying child first gets its position (0x0896B7AC) applied through 0x0896A9C4.
-GT_FUNCTION(0x08A01B7Cu, func_08A01B7C, Void, (Game &game, Ptr<Object_08965BE0> object, Ptr<Object_08809BB0_1> value, Ptr<Object_08965BE0> child)) {
+GT_FUNCTION(0x08A01B7Cu, apply_layout_to_child, Void, (Game &game, Ptr<Object_08965BE0> object, Ptr<Object_08809BB0_1> value, Ptr<Object_08965BE0> child)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -38,13 +38,13 @@ GT_FUNCTION(0x08A01B7Cu, func_08A01B7C, Void, (Game &game, Ptr<Object_08965BE0> 
             set_bounds_2(game, pointer_cast<Object_08808D54>(child), 0u, 0u, &local_C, &local_8);
         }
     }
-    func_08968CCC(game, pointer_cast<Object_08808D54>(child), value);
+    relink_child_to_owner(game, pointer_cast<Object_08808D54>(child), value);
     update_block_size(game, child);
 }
 
 // Looks `name` up among the entries listed by 0x08ADB39C (into a stack array): returns word +8 of the first entry whose name
 // (+0x18) is equal, or 0.
-GT_FUNCTION(0x08ADBD84u, func_08ADBD84, Word, (Game &game, Ptr<u8> name)) {
+GT_FUNCTION(0x08ADBD84u, lookup_entry_value_by_name, Word, (Game &game, Ptr<u8> name)) {
     // The s-registers, fp and ra go above the alloca block: stored through a fixed frame at the same place as the variable one.
     Frame slots(game, 0x30u);
     const SavedAndReloaded saved(game, slots, {{30u, 0x24u}, {31u, 0x28u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});

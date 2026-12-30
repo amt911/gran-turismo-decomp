@@ -69,7 +69,7 @@ GT_FUNCTION(0x089842C4u, func_089842C4, Void, (Game &game)) {
 
 GT_FUNCTION(0x08984314u, func_08984314, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BEF7E8(game);
+    const Ptr<Object_0896BF44> list = get_empty_string_tree_list(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x0898447Cu, func_0898447C, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BEF7E8(game);
+        object = get_empty_string_tree_list(game);
     }
     func_08984358(game, object);
 }
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08984608u, Class_08CCE158_construct, Word, (Game &game, Ptr<Object
     bits(self->fCC.f8) = first + 0x20u;
     self->fCC.f0 = pointer_cast<Object_08984824_answer>(first);
     self->fCC.f4 = pointer_cast<Object_08984824_answer>(first);  // delay slot of the call below
-    func_08BEF0EC(game, address_of(first->f0), 8u, sp + 8u);
+    fill_zero_word_blocks(game, address_of(first->f0), 8u, sp + 8u);
     self->fE4.f0 = 0u;
     self->fCC.f4 = self->fCC.f0 + 0x20u;
     self->fDC = 0u;
@@ -174,14 +174,14 @@ GT_FUNCTION(0x08984608u, Class_08CCE158_construct, Word, (Game &game, Ptr<Object
     self->fE4.f0 = pointer_cast<Object_08984824_answer>(second);
     self->fE4.f4 = pointer_cast<Object_08984824_answer>(second);
     bits(self->fE4.f8) = second + 0x20u;  // delay slot of the call below
-    func_08BEF0EC(game, address_of(second->f0), 8u, sp + 4u);
+    fill_zero_word_blocks(game, address_of(second->f0), 8u, sp + 4u);
     const Ptr<Object_08984608_result> result = self->fE4.f0 + 0x20u;
     self->fE4.f4 = pointer_cast<Object_08984824_answer>(result);
     return result;
 }
 
 // Class_08CCE158_construct_2(this): a constructor. this[0] = D_08CCE158; three color sub-objects at this + 0x10, 0x50 and 0x80 are built from temporaries (func_08964224(t, color) then copy_vec4_over_default_2(sub, t) with the colors 0xFFD4D4D4, 0xFF000000 and 0xFF000000; sub[0x10] = -1 after each copy); String_from_text(this + 0x30, D_08CA38CC, sp + 2) makes a string; the fields this[0x34..0x39],
-// this[0x3C], this[0x40], this[0x44], this[0x48], this[0x70], this[0xA0..0xC8] and this[0xCC..0xE0] take the constants the code stores (1.0f at 0x40, 0x44, 0xBC and 0xC0, 4 at 0x3C, -1 at 0xC8 and 0xE0); two blocks of 0x20 bytes (allocate_memory(0x20, 4)) are filled with func_08BEF0EC(block, 8, &0, sp + 1 / sp) and become {block, block + 0x20, block + 0x20} at this + 0xCC / 0xE4.
+// this[0x3C], this[0x40], this[0x44], this[0x48], this[0x70], this[0xA0..0xC8] and this[0xCC..0xE0] take the constants the code stores (1.0f at 0x40, 0x44, 0xBC and 0xC0, 4 at 0x3C, -1 at 0xC8 and 0xE0); two blocks of 0x20 bytes (allocate_memory(0x20, 4)) are filled with fill_zero_word_blocks(block, 8, &0, sp + 1 / sp) and become {block, block + 0x20, block + 0x20} at this + 0xCC / 0xE4.
 // $f20 is restored. v0 = this[0xE4] + 0x20.
 GT_FUNCTION(0x08984824u, Class_08CCE158_construct_2, Void, (Game &game, Ptr<Object_0897D5D0> self)) {
     GT_FRAME(0x80u);
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08984824u, Class_08CCE158_construct_2, Void, (Game &game, Ptr<Obje
     bits(left->f8) = block + 0x20u;
     left->f0 = block;
     left->f4 = block;  // the delay slot of the next jal
-    func_08BEF0EC(game, pointer_cast<u32>(block), 8u, &local_8);
+    fill_zero_word_blocks(game, pointer_cast<u32>(block), 8u, &local_8);
     right->f0 = 0u;
     left->f4 = left->f0 + 0x20u;
     self->fDC = 0u;
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08984824u, Class_08CCE158_construct_2, Void, (Game &game, Ptr<Obje
     right->f0 = second;
     right->f4 = second;
     bits(right->f8) = second + 0x20u;  // the delay slot of the next jal
-    func_08BEF0EC(game, pointer_cast<u32>(second), 8u, &local_4);
+    fill_zero_word_blocks(game, pointer_cast<u32>(second), 8u, &local_4);
     const Ptr<Object_08984824_answer> answer = right->f0 + 0x20u;
     right->f4 = answer;
 }
@@ -347,7 +347,7 @@ GT_FUNCTION(0x08985F2Cu, Class_08CCE1A8_construct_2, Void, (Game &game, Ptr<Obje
 }
 
 // 0x08985F70: the release_inner_block shape with link 0x30, vtable 0x08CCE1A8, finish 0x089ECC78.
-GT_FUNCTION(0x08985F70u, func_08985F70, Void, (Game &game, Ptr<Object_08970758_1> self)) {
+GT_FUNCTION(0x08985F70u, release_inner_string_block, Void, (Game &game, Ptr<Object_08970758_1> self)) {
     GT_FRAME(0x20u);
     const u32 inner = self->f30;
     const u32 block = inner - 0xCu;
@@ -356,7 +356,7 @@ GT_FUNCTION(0x08985F70u, func_08985F70, Void, (Game &game, Ptr<Object_08970758_1
         const s32 status = static_cast<s32>(exchange_and_add(game, inner - 4u, 0xFFFFFFFFu));
         if (status <= 0) String_free_block(game, block);
     }
-    func_089ECC78(game, pointer_cast<Object_089EC798>(self));
+    destroy_text_reader(game, pointer_cast<Object_089EC798>(self));
 }
 
 // skip_brace_block(this, n): a token counter over skip_comments_and_directives(this): for n == 0 it first reads up to the token 123, then (n = 1) both paths count

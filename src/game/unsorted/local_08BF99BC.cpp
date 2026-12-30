@@ -61,22 +61,22 @@ inline u32 hint_insert(Game &game, u32 find, u32 insert, u32 self, u32 position,
 } // namespace
 
 // Inserts a value into the first tree family; returns the resulting node (or position when keys are equal).
-GT_FUNCTION(0x08BF99BCu, func_08BF99BC, Word, (Game &game, Ptr<Object_089BA6E8_2> self, Ptr<Object_08B5F174> position, u32 value)) {
+GT_FUNCTION(0x08BF99BCu, hint_insert_first_tree_family, Word, (Game &game, Ptr<Object_089BA6E8_2> self, Ptr<Object_08B5F174> position, u32 value)) {
     return hint_insert(game, 0x08BF98E4u, 0x08BF981Cu, self, position, value);
 }
 
 // Inserts a value into the second tree family; returns the resulting node (or position when keys are equal).
-GT_FUNCTION(0x08C0154Cu, func_08C0154C, Word, (Game &game, Ptr<Object_089BA6E8_2> self, Ptr<Object_08B5F174> position, u32 value)) {
+GT_FUNCTION(0x08C0154Cu, insert_string_map_entry, Word, (Game &game, Ptr<Object_089BA6E8_2> self, Ptr<Object_08B5F174> position, u32 value)) {
     return hint_insert(game, 0x08C01474u, 0x08C013ACu, self, position, value);
 }
 
 // Inserts a value into the third tree family; returns the resulting node (or position when keys are equal).
-GT_FUNCTION(0x08C1D530u, func_08C1D530, Word, (Game &game, Ptr<Object_089BA6E8_2> self, Ptr<Object_08B5F174> position, u32 value)) {
+GT_FUNCTION(0x08C1D530u, insert_structure_member_with_hint, Word, (Game &game, Ptr<Object_089BA6E8_2> self, Ptr<Object_08B5F174> position, u32 value)) {
     return hint_insert(game, 0x08C1D458u, 0x08C1D2DCu, self, position, value);
 }
 
 // Inserts a value into the fourth tree family; returns the resulting node (or position when keys are equal).
-GT_FUNCTION(0x08C25E64u, func_08C25E64, Word, (Game &game, Ptr<Object_089BA6E8_2> self, Ptr<Object_08B5F174> position, Ptr<u32> value)) {
+GT_FUNCTION(0x08C25E64u, insert_hinted_tree_value, Word, (Game &game, Ptr<Object_089BA6E8_2> self, Ptr<Object_08B5F174> position, Ptr<u32> value)) {
     return hint_insert(game, 0x08C25D8Cu, 0x08C25B2Cu, self, position, value);
 }
 

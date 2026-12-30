@@ -226,7 +226,7 @@ GT_FUNCTION(0x08B2BFDCu, allocate_block_with_id, Word, (Game &game, Ptr<Object_0
         if (placed == 0u) {
             rebuild_free_list_if_set(game, heap);
             const Ptr<Object_08B2B9BC_entries> table = heap->f0.f28.f1C;
-            const u32 index = func_08B2B9BC(game, heap, result);
+            const u32 index = find_entry_index_for_refcounted_key(game, heap, result);
             entry = address_of(table->f0[index]);
             placed = allocate_block_3(game, heap, rounded);
             if (placed == 0u) {

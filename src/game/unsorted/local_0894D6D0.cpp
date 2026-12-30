@@ -122,7 +122,7 @@ GT_FUNCTION(0x0894D6D0u, load_entry_from_source, Void, (Game &game, Ptr<World> s
 }
 
 // MRenderContext_unloadGpb(a0, a1, mode, pair): mode 1 or 2 only (else v0 = 2 and nothing). A value object `result` in the frame
-// (func_089C9C34; gt_core_null_object_check(0x08CA518C) when its word is 0). Mode 1: a string from String_from_text into a frame slot,
+// (get_shared_manager_singleton; gt_core_null_object_check(0x08CA518C) when its word is 0). Mode 1: a string from String_from_text into a frame slot,
 // then the virtual slot 0xC of *pair (gt_core_null_object_check(0x08CA50BC) for null) fills a second string; remove_entry_by_key_parts(result's
 // word, first, second). Mode 2: slot 0xC of *pair and of pair->+4 fill two strings, same remove_entry_by_key_parts. The strings are
 // released (empty rep 0x08D74FD0, free String_free_block), last the value object is destroyed.
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, 
     };
     if (mode == 1u) {
         GT_LOCAL(u32, result, 0x1Cu);
-        func_089C9C34(game, address_of(result));
+        get_shared_manager_singleton(game, address_of(result));
         const Ptr<Object_0881B068> result_word = result;
         if (result_word == 0u) gt_core_null_object_check(game);
         GT_LOCAL(Object_08B85EB8, first, 0x18u);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, 
         return 2u;
     }
     GT_LOCAL(u32, result, 0x10u);
-    func_089C9C34(game, address_of(result));
+    get_shared_manager_singleton(game, address_of(result));
     const Ptr<Object_0881B068> result_word = result;
     if (result_word == 0u) gt_core_null_object_check(game);
     const u32 left = pair->f0;
@@ -169,11 +169,11 @@ GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, 
 }
 
 // quote_identifier_if_needed(result, source): *result = the C string at source->+4 as an identifier: a working string (frame +4, starts
-// as the empty rep 0x08D74FD0) gets every character appended (reserve func_08B864EC(string, length + 1) when the capacity is
+// as the empty rep 0x08D74FD0) gets every character appended (reserve reserve_byte_string_capacity(string, length + 1) when the capacity is
 // too small or the string shared); letters, digits and '_' as they are, any other character (a backslash first for ') marks
 // the name as needing quotes, as does a first character that is neither a letter nor '_'. Without the mark the result is
 // String_copy(result, copy) of the working string (assigned with String_assign to a second one); with it the second
-// string is quote (0x08CB04CC) + func_08B89054(working) + quote (String_append_text, 1 character each). Strings released (free
+// string is quote (0x08CB04CC) + append_byte_string_in_place(working) + quote (String_append_text, 1 character each). Strings released (free
 // String_free_block); returns result.
 GT_FUNCTION(0x08A6A40Cu, quote_identifier_if_needed, Void, (Game &game, u32 result, Ptr<Object_08A6A40C_1> source)) {
     GT_FRAME(0x40u);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08A6A40Cu, quote_identifier_if_needed, Void, (Game &game, u32 resu
         const u32 wanted = length + 1u;
         u32 current = length;
         if (word(game, data - 8u) < wanted || signed_of(word(game, data - 4u)) > 0) {
-            func_08B864EC(game, &working, wanted);
+            reserve_byte_string_capacity(game, &working, wanted);
             data = working;
             current = word(game, data - 0xCu);
         }
@@ -226,7 +226,7 @@ GT_FUNCTION(0x08A6A40Cu, quote_identifier_if_needed, Void, (Game &game, u32 resu
     second = kEmpty + 0xCu;
     if (quoted) {
         String_append_text(game, pointer_cast<Object_08BEED1C>(&second), table_08CB04CC, 1u);
-        func_08B89054(game, pointer_cast<Object_08B89054>(&second), pointer_cast<Object_08B89054_1>(&working));
+        append_byte_string_in_place(game, pointer_cast<Object_08B89054>(&second), pointer_cast<Object_08B89054_1>(&working));
         String_append_text(game, pointer_cast<Object_08BEED1C>(&second), table_08CB04CC, 1u);
     } else {
         String_assign(game, &second, &working);

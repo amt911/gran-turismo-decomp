@@ -96,9 +96,9 @@ void publish(Game &game, u32 self) {
         put(game, record, default_value);
     }
     put(game, record + 8u, word(game, self + 0x94u));
-    func_08BAEF98(game, record + 0xCu, self + 0x98u);
+    assign_shared_pointer_retain_release(game, record + 0xCu, self + 0x98u);
     put(game, record + 0x20u, word(game, self + 0x88u));
-    func_08BAEF98(game, record + 0x24u, self + 0x8Cu);
+    assign_shared_pointer_retain_release(game, record + 0x24u, self + 0x8Cu);
 }
 
 // {+0x94, +0x98} = {object, the block at +0x84}, then publishes.
@@ -108,7 +108,7 @@ void adopt_pending(Game &game, const Frame &frame, u32 self, u32 object) {
     put(game, frame.at(0x38u), block);
     retain_block(game, block);
     put(game, self + 0x94u, word(game, frame.at(0x34u)));
-    func_08BAEF98(game, self + 0x98u, frame.at(0x38u));
+    assign_shared_pointer_retain_release(game, self + 0x98u, frame.at(0x38u));
     release_block(game, word(game, frame.at(0x38u)));
     publish(game, self);
 }
@@ -141,7 +141,7 @@ void look_up_second(Game &game, const Frame &frame, u32 self) {
     const u32 pair = func_089624EC(game, word(game, self + 0x38u) + 0x10u);
     make_shared_pointer(game, frame.at(0x54u), pair, kNameB);
     put(game, self + 0x9Cu, word(game, frame.at(0x54u)));
-    func_08BAEF98(game, self + 0xA0u, frame.at(0x58u));
+    assign_shared_pointer_retain_release(game, self + 0xA0u, frame.at(0x58u));
     release_block(game, word(game, frame.at(0x58u)));
     start_keyed_request(game, self, 0u, self + 0x5Cu, 1u, 0u);
     put(game, self + 4u, 0xBCu);
@@ -165,13 +165,13 @@ void start_request(Game &game, const Frame &frame, u32 self) {
     const u32 pair = func_089624EC(game, word(game, self + 0x38u) + 0x10u);
     make_shared_pointer(game, frame.at(0x74u), pair, kNameA);
     put(game, self + 0x9Cu, word(game, frame.at(0x74u)));
-    func_08BAEF98(game, self + 0xA0u, frame.at(0x78u));
+    assign_shared_pointer_retain_release(game, self + 0xA0u, frame.at(0x78u));
     release_block(game, word(game, frame.at(0x78u)));
     const u32 second_pair = key_pair(game, self);
     String_construct_characters(game, frame.at(0x2Cu), word(game, kNameA), frame.at(0xFu));
     replace_named_entry_object(game, frame.at(0x6Cu), second_pair, frame.at(0x2Cu), frame.at(0xEu), 0x10u);
     put(game, self + 0x88u, word(game, frame.at(0x6Cu)));
-    func_08BAEF98(game, self + 0x8Cu, frame.at(0x70u));
+    assign_shared_pointer_retain_release(game, self + 0x8Cu, frame.at(0x70u));
     release_block(game, word(game, frame.at(0x70u)));
     free_string(game, frame.at(0x2Cu), frame.at(6u));
     create_record_and_notify(game, self, self + 0x3Cu, word(game, self + 0x88u), 0x110u);
@@ -267,7 +267,7 @@ void serve_other(Game &game, const Frame &frame, u32 self, u32 request) {
         result = word(game, frame.at(0x64u));
     }
     put(game, sink, result);
-    func_08BAEF98(game, sink + 4u, frame.at(0x68u));
+    assign_shared_pointer_retain_release(game, sink + 4u, frame.at(0x68u));
     release_block(game, word(game, frame.at(0x68u)));
     const u32 spec = word(game, request + 0x14u);
     put(game, spec + 8u, word(game, word(game, self + 0x88u) + 0x110u));
@@ -350,7 +350,7 @@ void state_resolved(Game &game, const Frame &frame, u32 self) {
     put(game, frame.at(0x4Cu), object);
     retain_block(game, block);
     put(game, self + 0x94u, word(game, frame.at(0x4Cu)));
-    func_08BAEF98(game, self + 0x98u, frame.at(0x50u));
+    assign_shared_pointer_retain_release(game, self + 0x98u, frame.at(0x50u));
     release_block(game, word(game, frame.at(0x50u)));
     release_block(game, word(game, frame.at(0x48u)));
     free_string(game, frame.at(0x1Cu), frame.at(2u));
@@ -362,7 +362,7 @@ void state_resolved(Game &game, const Frame &frame, u32 self) {
 void state_finish(Game &game, u32 self) {
     const u32 owner = word(game, self + 8u);
     if (word(game, owner + 0xA8u) != 0u) return;
-    func_0890153C(game, word(game, self + 0x94u));
+    relocate_moved_object(game, word(game, self + 0x94u));
     const u32 block = word(game, self + 0xA0u);
     put(game, self + 0x9Cu, 0u);
     put(game, self + 0xA0u, 0u);
@@ -375,7 +375,7 @@ void state_finish(Game &game, u32 self) {
 // One pass of a state machine (state word at +4) that looks names up and passes shared pointers on. self is the object.
 GT_FUNCTION(0x08BD0C84u, advance_state_machine, Void, (Game &game, Ptr<Object_08AC032C> self)) {
     Frame frame(game, 0xF0u);
-    func_08BD0310(game, frame.at(0x7Cu), self);  // the shared pointer to the current event
+    lock_current_event_shared_pointer(game, frame.at(0x7Cu), self);  // the shared pointer to the current event
     step(game, self, 0u);
     switch (self->f4) {
     case 0x00u: state_start(game, frame, self); break;

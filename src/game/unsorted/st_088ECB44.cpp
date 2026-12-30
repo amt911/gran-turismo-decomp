@@ -18,7 +18,7 @@ namespace gt::game {
 using namespace structured;
 
 // Builds a 4-byte header {a1, 0, 0, 0} on the stack and sends it through the virtual +0xF4 of word(self + 0x538) as (object, 0, -1, 0xE, header, 4).
-GT_FUNCTION(0x088ECB44u, func_088ECB44, Void, (Game &game, Ptr<Object_088ECB44> self, u32 code)) {
+GT_FUNCTION(0x088ECB44u, send_code_header_to_host, Void, (Game &game, Ptr<Object_088ECB44> self, u32 code)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), 0u);
     put16(game, frame.at(0u), code);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x088EE660u, process_queue_if_ready, Word, (Game &game, Ptr<Object_0
 
 // Locks self + 8, frees word(self + 4) through 0x08B61FC0, clears that word, releases word(self) through its vtable +4 if
 // non-zero, unlocks self + 8 and tail-calls 0x08B28DC4(self + 8).
-GT_FUNCTION(0x088EF034u, func_088EF034, Void, (Game &game, Ptr<Object_088EEF20> self)) {
+GT_FUNCTION(0x088EF034u, destroy_locked_members, Void, (Game &game, Ptr<Object_088EEF20> self)) {
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f8);
     {
         GT_FRAME(0x10u);

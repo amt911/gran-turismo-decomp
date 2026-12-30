@@ -44,12 +44,12 @@ void vector_reserve(Game &game, u32 self, u32 count, u32 maximum, u32 shift, voi
 
 // Reserves room for `count` 32-byte elements in the vector at `self`.
 GT_FUNCTION(0x08B893E8u, reserve_elements_3, Void, (Game &game, Ptr<Object_08B893E8> self, u32 count)) {
-    vector_reserve(game, self, count, 0x07FFFFFFu, 5u, with_words<func_08B89238>, func_08B891AC);
+    vector_reserve(game, self, count, 0x07FFFFFFu, 5u, with_words<copy_vec4_elements_with_word>, func_08B891AC);
 }
 
 // Reserves room for `count` 16-byte elements in the vector at `self`.
-GT_FUNCTION(0x08B894E4u, func_08B894E4, Void, (Game &game, Ptr<Object_08B89338> self, u32 count)) {
-    vector_reserve(game, self, count, 0x0FFFFFFFu, 4u, with_words<func_08B891EC>, func_08B891BC);
+GT_FUNCTION(0x08B894E4u, reserve_16byte_vector_elements, Void, (Game &game, Ptr<Object_08B89338> self, u32 count)) {
+    vector_reserve(game, self, count, 0x0FFFFFFFu, 4u, with_words<copy_sixteen_byte_records>, func_08B891BC);
 }
 
 } // namespace gt::game

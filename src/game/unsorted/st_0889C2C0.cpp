@@ -36,7 +36,7 @@ GT_FUNCTION(0x0889C2C0u, create_object_and_load_resources, Void, (Game &game, Pt
     GT_LOCAL(Object_0890A78C_5, local_14, 0x14u);
     GT_LOCAL(u8, buffer, 0x24u);
     const Ptr<Object_088737EC> object = static_cast<u32>(operator_new(game, 0xBA0u));
-    func_08BACF7C(game, object, block_a, block_b);
+    construct_object_from_counted_blocks(game, object, block_a, block_b);
     out->f0 = object;
     const Ptr<Object_08BACAE8> control = static_cast<u32>(operator_new(game, 0x10u));
     control->f4 = 1u;

@@ -508,7 +508,7 @@ GT_FUNCTION(0x08B32880u, Class_08CDA730_construct, Word, (Game &game, Ptr<Object
 
 // ---- 0x08B32950: self = a0; *self = 0x08CDA730; 0x08B3252C(self); 0x08B31918(self + 0x18); *self = 0x08CDA7A8;
 // v0 = 0x08CDA7A8. ----
-GT_FUNCTION(0x08B32950u, func_08B32950, Word, (Game &game, Ptr<Object_08B32950> self)) {
+GT_FUNCTION(0x08B32950u, shut_down_network_and_free_memory, Word, (Game &game, Ptr<Object_08B32950> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CDA730;
@@ -546,7 +546,7 @@ GT_FUNCTION(0x08B32A6Cu, func_08B32A6C, Void, (Game &)) {
 }
 
 // Type 0x48 has its own handler; the rest take the general one.
-GT_FUNCTION(0x08B32A74u, func_08B32A74, Word, (Game &game, u32 type, Ptr<u8> dst, u32 count)) {
+GT_FUNCTION(0x08B32A74u, copy_string_for_type_48, Word, (Game &game, u32 type, Ptr<u8> dst, u32 count)) {
     if (type == 0x48u) {
         return static_cast<u32>(libc_strncpy(game, dst, text_08CB54B8, count));
     } else {
@@ -641,7 +641,7 @@ GT_FUNCTION(0x08B330D4u, func_08B330D4, Void, (Game &game)) {
 }
 
 // Calls 0x08B34DA8 on a0, then clears the words at +0x14, +8, +0x10 and the byte at +0xC.
-GT_FUNCTION(0x08B331B0u, func_08B331B0, Void, (Game &game, Ptr<Object_08B331B0> self)) {
+GT_FUNCTION(0x08B331B0u, reset_kind_one_state, Void, (Game &game, Ptr<Object_08B331B0> self)) {
     GT_FRAME(0x10u);
     {
         func_08B34DA8(game, address_of(self->f0));
@@ -802,7 +802,7 @@ GT_FUNCTION(0x08B33688u, register_umd_callback_once, Void, (Game &game)) {
         if (existing > 0) return;
         const u32 handle = platform::umd_get_drive_stat(game);
         g_08D69204 = handle;
-        created = func_08B2ECAC(game, text_08CB54DC, 0x08B33624u, 0u);
+        created = create_callback_on_owner_thread(game, text_08CB54DC, 0x08B33624u, 0u);
         g_08D69208 = created;
     }
     platform::umd_register_callback(game, created);

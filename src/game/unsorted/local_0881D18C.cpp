@@ -177,8 +177,8 @@ u32 insert_default_record(Game &game, u32 self, s32 index) {
             put(game, end + 0x18u, local_0[6]);
             put(game, end + 0x1Cu, local_0[7]);
             put(game, end, kVtable);
-            func_089FA280(game, end + 0x20u, first_member);
-            func_089FA280(game, end + 0x30u, second_member);
+            copy_color_array_storage(game, end + 0x20u, first_member);
+            copy_color_array_storage(game, end + 0x30u, second_member);
             end = word(game, vector + 4u);
         }
         end += 0x40u;
@@ -233,7 +233,7 @@ void range_through_polygon_by_side(Game &game, u32 object, s32 index, s32 flag, 
     constexpr float kLargest = 3.4028234663852886e38f;
     if (index < 0) return;
     if (flag == 0) {
-        func_088B6F80(game, object, static_cast<u32>(index), point);
+        range_through_polygon_nearest_2(game, object, static_cast<u32>(index), point);
         return;
     }
     const u32 record = object + 0xA4u + (static_cast<u32>(index) << 3) + (static_cast<u32>(index) << 6);
@@ -713,11 +713,11 @@ GT_FUNCTION(0x08887678u, notify_container_entries_2, Void, (Game &game, Ptr<Obje
     notify_container_entries(game, container, argument_value, source);
 }
 
-GT_FUNCTION(0x088B6F80u, func_088B6F80, Void, (Game &game, Ptr<Object_088B5DA4> object, s32 index, Ptr<Object_088B6F80_2> point)) {
+GT_FUNCTION(0x088B6F80u, range_through_polygon_nearest_2, Void, (Game &game, Ptr<Object_088B5DA4> object, s32 index, Ptr<Object_088B6F80_2> point)) {
     range_through_polygon_nearest(game, object, index, point);
 }
 
-GT_FUNCTION(0x088B70DCu, func_088B70DC, Void, (Game &game, Ptr<Object_088B5DA4> object, s32 index, s32 flag, Ptr<Object_088B6F80_2> point)) {
+GT_FUNCTION(0x088B70DCu, range_through_polygon_by_side_2, Void, (Game &game, Ptr<Object_088B5DA4> object, s32 index, s32 flag, Ptr<Object_088B6F80_2> point)) {
     range_through_polygon_by_side(game, object, index, flag, point);
 }
 
@@ -743,7 +743,7 @@ GT_FUNCTION(0x08ABADE0u, make_request_record_2, Word, (Game &game, Ptr<Object_08
 // the integer differences), a ratio of 0 or less (or a NaN) stores 0.0; otherwise (and when there is no ratio: a negative other index, or a value between own.h2 and own.h4, which use pi/2 directly)
 // x = r * pi/2 (pi/2 = 0x3FC90FDB) and the result is |x * (1 + x^2 * (x^2 * (x^2 * 1.6e-6... - 8.3e-5...) + 0.00833...) - 0.16666...)| * (own.h6 * 2^-14) * float(object + 0x3C)): the usual short sine polynomial, with the constants
 // 0x362E9C4A, 0x394FB221, 0x3C08873E, 0x3E2AAAA4, 0x38800000 as the asm has them.
-GT_FUNCTION(0x08ADDF88u, func_08ADDF88, Word, (Game &game, Ptr<Object_08ADDF88> self, u32 flag)) {
+GT_FUNCTION(0x08ADDF88u, store_scaled_sine_values, Word, (Game &game, Ptr<Object_08ADDF88> self, u32 flag)) {
     return store_scaled_values(game, self, flag);
 }
 

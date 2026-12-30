@@ -148,17 +148,17 @@ GT_FUNCTION(0x08974388u, mVectorInterpolator_enlist_class, Word, (Game &game, u3
     u32 second = g_08C8BD48;
     local_20.f0 = first;
     local_20.f4 = second;
-    func_08BEC8CC(game, &g_08CF4000, text_08CA2CC0, &local_20);
+    initialize_vector_interpolator_node(game, &g_08CF4000, text_08CA2CC0, &local_20);
     first = method_08C8BD3C[0u];
     second = g_08C8BD40;
     local_18.f0 = first;
     local_18.f4 = second;
-    func_08BEC8CC(game, &g_08CF3FF0, text_08CA2CCC, &local_18);
+    initialize_vector_interpolator_node(game, &g_08CF3FF0, text_08CA2CCC, &local_18);
     first = method_08C8BD34[0u];
     second = g_08C8BD38;
     local_10.f0 = first;
     local_10.f4 = second;
-    func_08BEC8CC(game, &g_08CF3FE0, text_08CA2CD8, &local_10);
+    initialize_vector_interpolator_node(game, &g_08CF3FE0, text_08CA2CD8, &local_10);
     func_0897D534(game, &g_08CF3F84, text_08CA2CE0, 0x08975250u, 0x0897520Cu);
     first = method_08C8BD2C[0u];
     second = g_08C8BD30;
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08974558u, mVectorInterpolator_set_style_and_load_value, Void, (Ga
     func_08A76724(game, &local_8, self + 0x78u);
     evaluate_path_in_scope_chain(game, &local_0, made, &local_4, address_of(local_8));
     gt_core_holder_destroy(game, &local_0);
-    func_08A75A88(game, &local_8.f0[0]);
+    destroy_symbol_vector(game, &local_8.f0[0]);
     const Ptr<Object_08974558_result> result = local_4;
     if (result != 0u) {
         const Ptr<Object_08974558_resultTable> resultTable = result->f0;
@@ -277,7 +277,7 @@ GT_FUNCTION(0x08974978u, mVectorInterpolator_erase_element_at_index, Word, (Game
     return erase_vector_record(game, address_of(self->fA8), self->fA8.f0 + offset);
 }
 
-// mVectorInterpolator_apply_interpolated_value(self): nothing (v0 = 0) when the object o = self[0xB4] is null or get_eased_part_fraction(self, sp) answers 0. Otherwise the pair a = *get_current_start_value(self) (two floats) scaled by 1.0f - sp[0] (scale_vector2(sp + 0x2C; f12) on sp[0x2C] / sp[0x30]) and b = *func_08974718(self) scaled by sp[0] (scale_vector2(sp + 0x24; f12)) are added into sp[0x34] / sp[0x38] with add_vector2(sp + 0x34, sp + 0x34, sp + 0x24). By self[0x7C] (v0 = 2 when it is none of 0, 1, 2): 0 calls the virtual slot 0x3C of o's table as slot(o, query_first_unflagged_object(self), sp + 0x34); 1 gets the pair p = slot 0x38(sp + 0x14, o, query_first_unflagged_object(self)), adds the sum with add_vector2(sp + 0x1C, sp + 0x1C, sp + 0x34) (p copied to sp[0x1C] / sp[0x20] first) and calls slot 0x3C(o, query_first_unflagged_object(self), sp + 0x1C); 2 does the same with the buffers sp + 4 / sp + 0xC and multiply_vector2_componentwise (a difference) instead of add_vector2.
+// mVectorInterpolator_apply_interpolated_value(self): nothing (v0 = 0) when the object o = self[0xB4] is null or get_eased_part_fraction(self, sp) answers 0. Otherwise the pair a = *get_current_start_value(self) (two floats) scaled by 1.0f - sp[0] (scale_vector2(sp + 0x2C; f12) on sp[0x2C] / sp[0x30]) and b = *get_interpolator_end_value_address(self) scaled by sp[0] (scale_vector2(sp + 0x24; f12)) are added into sp[0x34] / sp[0x38] with add_vector2(sp + 0x34, sp + 0x34, sp + 0x24). By self[0x7C] (v0 = 2 when it is none of 0, 1, 2): 0 calls the virtual slot 0x3C of o's table as slot(o, query_first_unflagged_object(self), sp + 0x34); 1 gets the pair p = slot 0x38(sp + 0x14, o, query_first_unflagged_object(self)), adds the sum with add_vector2(sp + 0x1C, sp + 0x1C, sp + 0x34) (p copied to sp[0x1C] / sp[0x20] first) and calls slot 0x3C(o, query_first_unflagged_object(self), sp + 0x1C); 2 does the same with the buffers sp + 4 / sp + 0xC and multiply_vector2_componentwise (a difference) instead of add_vector2.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (object == 0u) return;`; `if (call_set(rt, ctx, 0x089DA5C0u, {self, frame.at(0u)}) == 0u) return;`; `if (kind == 1u || kind == 2u) {`; `const u32 buffer = frame.at(plus ? 0x1Cu : 0xCu);`; `const u32 scratch = frame.at(plus ? 0x14u : 4u);`; `(void)call_set(rt, ctx, plus ? 0x08B4AC0Cu : 0x08B4AC54u, {buffer, buffer, sum});`; `if (kind != 0u) return;`.
 GT_FUNCTION(0x08974A14u, mVectorInterpolator_apply_interpolated_value, Word, (Game &game, Ptr<mVectorInterpolator> self)) {
     u32 result = 0u;
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08974A14u, mVectorInterpolator_apply_interpolated_value, Word, (Ga
     const float rest = 1.0f - float_at(game, frame.at(0u));
     put(game, frame.at(0x30u), bits(first->f4));
     scale_vector2(game, frame.at(0x2Cu), rest);
-    const Ptr<Object_08974718_result> second = func_08974718(game, self);
+    const Ptr<Object_08974718_result> second = get_interpolator_end_value_address(game, self);
     put(game, frame.at(0x24u), bits(second->f0));
     const float share = float_at(game, frame.at(0u));
     put(game, frame.at(0x28u), bits(second->f4));
@@ -363,7 +363,7 @@ GT_FUNCTION(0x08974F00u, mVectorInterpolator_destroy_2, Word, (Game &game, Ptr<m
     const u32 a1 = self->fA8.f4;
     self->f0 = methods_08CCCF88;
     self->f38 = methods_08CCD174;
-    func_08BE5BC0(game, pointer_cast<Object_08BE5BC0>(buffer), a1, frame_base);
+    destroy_vector_interpolator_elements(game, pointer_cast<Object_08BE5BC0>(buffer), a1, frame_base);
     const Ptr<Object_08BE5A78_1> member = pointer_cast<Object_08BE5A78_1>(self->fA8.f0);
     if (member != 0u) gt_libc_free(game, member);
     return mInterpolator_destroy_2(game, pointer_cast<mInterpolator>(self));
@@ -382,7 +382,7 @@ GT_FUNCTION(0x089751BCu, func_089751BC, Void, (Game &game)) {
 
 GT_FUNCTION(0x0897520Cu, func_0897520C, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BECDA4(game);
+    const Ptr<Object_0896BF44> list = get_listed_names_tree(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -395,7 +395,7 @@ GT_FUNCTION(0x08975250u, insert_names_into_container, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BECDA4(game);
+        object = get_listed_names_tree(game);
     }
     insert_listed_names_into_tree(game, object);
 }
@@ -404,7 +404,7 @@ GT_FUNCTION(0x08975270u, mVectorInterpolator_property_map, Word, (Game &game, Pt
     u32 record;
     {
         GT_FRAME(0x10u);
-        record = func_08BECE24(game);
+        record = get_mvectorinterpolator_property_map(game);
     }
     const Ptr<Object_08975270_record> result = record;
     if (Ptr<Object_08975270_record>(record)->f14 == 0u) return mInterpolator_property_map(game, pointer_cast<mInterpolator>(self));
@@ -413,7 +413,7 @@ GT_FUNCTION(0x08975270u, mVectorInterpolator_property_map, Word, (Game &game, Pt
 
 GT_FUNCTION(0x089752B0u, func_089752B0, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BECE24(game);
+    const Ptr<Object_0896BF44> list = get_mvectorinterpolator_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -426,20 +426,20 @@ GT_FUNCTION(0x089752F4u, func_089752F4, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BECE24(game);
+        object = get_mvectorinterpolator_property_map(game);
     }
     func_08974F64(game, object);
 }
 
-// Members assigned from another object's (+0xA8): mVectorInterpolator_copy_from (func_08BECF40), mScalarInterpolator_copy_from
-// (func_08BF4CF0), mFaceColorInterpolator_copy_from (func_08C0CECC).
+// Members assigned from another object's (+0xA8): mVectorInterpolator_copy_from (assign_30byte_vector_from_other), mScalarInterpolator_copy_from
+// (assign_scalar_interpolator_records), mFaceColorInterpolator_copy_from (assign_face_color_interpolator_vector).
 GT_FUNCTION(0x0897557Cu, mVectorInterpolator_copy_from, Word, (Game &game, Ptr<mVectorInterpolator> self, Ptr<Object_08835168_1> other)) {
     {
         GT_FRAME(0x10u);
         (void)mInterpolator_copy_from(game, pointer_cast<mInterpolator>(self), other);
     }
     if (other == 0u || self + 0xA8u == other + 0xA8u) return other + 0xA8u;
-    return func_08BECF40(game, address_of(self->fA8), address_of(other->fA8));
+    return assign_30byte_vector_from_other(game, address_of(self->fA8), address_of(other->fA8));
 }
 
 // Like mVectorInterpolator_setEndValue for the pair at +0x20, with the neighbour types swapped.
@@ -529,7 +529,7 @@ GT_FUNCTION(0x08975978u, mVectorInterpolator_construct_2, Word, (Game &game, Ptr
     put(game, frame.at(0x28u), 0u);
     put(game, frame.at(0x2Cu), 0u);
     put(game, frame.at(0x30u), 0u);
-    func_08BE6674(game, block, 0u, scratch);
+    construct_copies_n_2(game, block, 0u, scratch);
     put(game, frame.at(0x4u), methods_08CCDE00);
     func_089D6684(game, scratch);
     const Ptr<Object_0897434C> value = pointer_cast<Object_0897434C>(sub->f0);
@@ -560,7 +560,7 @@ GT_FUNCTION(0x08975A54u, mVectorInterpolator_construct, Void, (Game &game, Ptr<m
     put(game, frame.at(0x28u), 0u);
     put(game, frame.at(0x2Cu), 0u);
     put(game, frame.at(0x30u), 0u);
-    func_08BE6674(game, block, 0u, scratch);
+    construct_copies_n_2(game, block, 0u, scratch);
     put(game, frame.at(0x4u), methods_08CCDE00);
     func_089D6684(game, scratch);
     const Ptr<Object_0897434C> value = pointer_cast<Object_0897434C>(sub->f0);
@@ -1362,7 +1362,7 @@ GT_FUNCTION(0x08977E7Cu, mUpdateContext_release_handle_and_clear_list, Word, (Ga
         call_pointer(game, member->f0->f190, {member});
         gt_core_object_release(game, pointer_cast<Object_08A5B970>(self->f180));
         gt_libc_page_heap_heap_lock(game, lock);
-        func_08BEDD64(game, head);
+        clear_release_handle_holder_list(game, head);
         self->f18.f0 = pointer_cast<Object_08BEDD64_next>(head);
         head->f4 = head;
     }

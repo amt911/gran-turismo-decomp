@@ -56,7 +56,7 @@ GT_FUNCTION(0x089B02F0u, mRenderContext_update, Word, (Game &game, Ptr<Object_08
                         mRenderContext_set_cursor_visible(game, self, 1u);
                     }
                 }
-                func_089AFF3C(game, self, 0u);
+                set_widget_focus_locked(game, self, 0u);
                 set_grabbed_widget(game, self, 0u);
                 update_focus_and_notify(game, self);
             }
@@ -119,7 +119,7 @@ GT_FUNCTION(0x089B367Cu, mProject_enlist_at_start, Word, (Game &game)) {
 GT_FUNCTION(0x089B3A18u, mProject_property_map, Word, (Game &game, Ptr<Object_089B3448> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089B3A18_state> state = func_08BFD278(game);
+        const Ptr<Object_089B3A18_state> state = get_project_property_map(game);
         if (state->f14 != 0u) return state;
     }
     return mComposite_property_map(game, self);

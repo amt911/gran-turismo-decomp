@@ -141,7 +141,7 @@ GT_FUNCTION(0x0890A188u, start_cached_resource_load, Void,
     drop_user_046(game.rt, game.ctx, user);
     if (local_8 == 0u) call_virtual(game, task, 4u, {task});
     drop_user_046(game.rt, game.ctx, user);
-    func_08BD6600(game, address_of(local_8), task + 0x20u, task);
+    assign_counted_task_pointer(game, address_of(local_8), task + 0x20u, task);
     step_cached_resource_load(game, word(game, frame.at(4u)));
     release_block(game, local_8);
     drop_user_046(game.rt, game.ctx, user);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x0890F10Cu, release_held_and_shared_block, Void, (Game &game, Ptr<O
     Ptr<Object_0890F10C_block> block = 0u;
     {
         GT_FRAME(0x10u);
-        func_0890EFC0(game, pointer_cast<Object_0890EFC0>(self));
+        release_held_shared_block(game, pointer_cast<Object_0890EFC0>(self));
         block = self->f4;
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});

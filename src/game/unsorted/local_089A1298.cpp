@@ -28,7 +28,7 @@ GT_FUNCTION(0x089A1298u, mScalarInterpolator_destroy_2, Word, (Game &game, Ptr<m
     GT_FRAME(0x20u);
     object->f0 = methods_08CCB3F0;
     object->f38 = methods_08CCB5DC;
-    func_08BE5C0C(game, pointer_cast<Object_08BE5C0C>(object->fA8.f0), object->fA8.f4, frame.at(0u));
+    destroy_scalar_interpolator_elements(game, pointer_cast<Object_08BE5C0C>(object->fA8.f0), object->fA8.f4, frame.at(0u));
     const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(object->fA8.f0);
     if (begin != 0u) free_memory(game, begin);
     return mInterpolator_destroy_2(game, pointer_cast<mInterpolator>(object));

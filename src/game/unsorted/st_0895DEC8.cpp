@@ -155,7 +155,7 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
         if (signed_of(gear) < signed_of(tuned->f10)) {
             upper_value = signed_of(get_scaled_gear_value_a(game, self, gear));
         }
-        u32 total = func_0895DCB8(game, self, gear);
+        u32 total = get_scaled_entry_halfword(game, self, gear);
         if (pedal < float_of(0x3D4CCCCDu)) total += g_08CDE236 * 100u;
         if (float_of(0x3F4CCCCDu) < car->brake) total += g_08CDE237 * 100u;
         if (0.25f < pedal) total -= g_08CDE235 * 100u;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
 
 // Destructor of an object holding two shared pointers (+0 and +8): detaches each one (0x08B34888, 0x08B34B24 on a member
 // of the pointee), clears it and releases its block; the very last destroy is a tail call.
-GT_FUNCTION(0x0896275Cu, func_0896275C, Void, (Game &game, Ptr<Object_088D8B20_1> self)) {
+GT_FUNCTION(0x0896275Cu, destroy_two_shared_pointer_members, Void, (Game &game, Ptr<Object_088D8B20_1> self)) {
     Ptr<Object_088D8B20_previous> last_block = 0u;
     u32 destroy = 0u;
     {

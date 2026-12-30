@@ -117,7 +117,7 @@ GT_FUNCTION(0x089EBD2Cu, mIconBox_focus_notify, Word, (Game &game, u32 destinati
 GT_FUNCTION(0x089ECE50u, Class_08CCFA30_destroy_and_free, Void, (Game &game, Ptr<Object_089EC798> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CCFA30;
-    func_089EC798(game, self);
+    call_held_object_callback_before_release(game, self);
     func_08C0A850(game, self->f14, self->f18);
     const u32 begin = self->f14;
     if (begin != 0u) {
@@ -167,7 +167,7 @@ GT_FUNCTION(0x089EDA30u, set_point_data, Void, (Game &game, Ptr<mGraphFace> self
 }
 
 // Refreshes the holder at object+0x240 from a string built by 0x089E4C14 and clears bit 7 of the flags at +0x60.
-GT_FUNCTION(0x089EFEB4u, func_089EFEB4, Void, (Game &game, Ptr<Object_089EFEB4> object, Ptr<u32> a1)) {
+GT_FUNCTION(0x089EFEB4u, refresh_path_holder_from_string, Void, (Game &game, Ptr<Object_089EFEB4> object, Ptr<u32> a1)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, built, 0u);
     String_assign(game, address_of(object->f238), a1);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x089F0450u, mGraphFace_load_head_image_path, Void, (Game &game, Ptr
     put(game, request, methods_08CCD990);
     release_string_353(game.rt, game.ctx, request_text, frame.at(0x2u));
     copy_string_2(game, address_of(text), object, &value);
-    func_089EFEB4(game, target, &text);
+    refresh_path_holder_from_string(game, target, &text);
     const u32 formatted = text;
     release_string_353(game.rt, game.ctx, formatted, frame.at(0x1u));
     const u32 filled = value;
@@ -213,7 +213,7 @@ GT_FUNCTION(0x089F0F5Cu, mFunctionEvent_register_members, Word, (Game &game, Ptr
 GT_FUNCTION(0x089F10A0u, mFunctionEvent_destroy, Word, (Game &game, Ptr<mFunctionEvent> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CBA5F8;
-    func_08B856B0(game, self->f20, self->f24, frame.at(0x0u));
+    destroy_holder_range(game, self->f20, self->f24, frame.at(0x0u));
     const u32 begin = self->f20;
     if (begin != 0u) {
         free_memory(game, begin);

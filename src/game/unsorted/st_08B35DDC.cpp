@@ -169,7 +169,7 @@ GT_FUNCTION(0x08A9FFD0u, copy_string_global_by_name, Void, (Game &game, Ptr<u8> 
     const Ptr<u32> slot = get_third_member_after_lock_2(game, handle);
     const u32 object = required_102(game.rt, game.ctx, *slot, text_08CB2784);
     Symbol_from_text(game, &key, name);
-    func_08A7BFD0(game, object, address_of(found), address_of(key));
+    lookup_named_value_by_key(game, object, address_of(found), address_of(key));
     Symbol_release(game, &key.f0);
 
     const Ptr<Object_08A6BFFC> pending = found;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08AD6854u, create_element_pool_2, Void, (Game &game, Ptr<Object_08
     {
         GT_FRAME(0x20u);
         Class_08CD6FA8_construct(game, self);
-        func_08B2AE10(game, address_of(self->f1C), stride);
+        construct_bitset_for_pool(game, address_of(self->f1C), stride);
         answer = allocate_with_retry(game, bytes);
     }
     initialize_pool_2(game, pointer_cast<Object_08AD68C8>(self), answer, bytes, padded);

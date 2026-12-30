@@ -52,7 +52,7 @@ GT_FUNCTION(0x08BA7B0Cu, erase_ref_counted_range, Void, (Game &game, Ptr<Object_
         }
         to->f4.f0 = new_pointer;
     }
-    func_08BA7AC8(game, to, vector->f4, frame.at(0u));
+    destroy_ref_counted_element_range(game, to, vector->f4, frame.at(0u));
     const u32 erased = (word(game, frame.at(0x10u)) - destination) & ~7u;
     vector->f4 = vector->f4 - erased;
 }

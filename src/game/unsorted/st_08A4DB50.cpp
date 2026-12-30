@@ -132,7 +132,7 @@ GT_FUNCTION(0x08A4FA18u, build_glyph_cache, Word, (Game &game, Ptr<Object_08A4F7
 
 // Destroys the holder a0: after 0x08A4F6EC, drops the reference of its string (data pointer at +0, header of 0xC bytes before
 // it) and frees it when no reference is left. The static empty string at 0x08D75298 is left alone.
-GT_FUNCTION(0x08A4FC60u, func_08A4FC60, Void, (Game &game, Ptr<Object_08A4FC60> holder)) {
+GT_FUNCTION(0x08A4FC60u, destroy_string_reference_holder, Void, (Game &game, Ptr<Object_08A4FC60> holder)) {
     GT_FRAME(0x20u);
     free_owned_arrays(game, pointer_cast<Object_08A4F6EC>(holder));
     const Ptr<u8> data = holder->f0;
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08A50CF4u, draw_sprite_quad_3, Void, (Game &game, Ptr<Object_08A4C
 
 // Resets the object a0: clears its fields up to +0x2F (the halfword at +0x1C becomes 0x400), runs 0x08B28D34 on the member at
 // +0x30 and clears the bytes +0x5C and +0x5D.
-GT_FUNCTION(0x08A50EC0u, func_08A50EC0, Void, (Game &game, Ptr<Object_08A50EC0> object)) {
+GT_FUNCTION(0x08A50EC0u, reset_font_object_state, Void, (Game &game, Ptr<Object_08A50EC0> object)) {
     GT_FRAME(0x10u);
     object->f0 = 0u;
     object->f4 = 0u;

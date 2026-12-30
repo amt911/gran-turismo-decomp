@@ -64,7 +64,7 @@ GT_FUNCTION(0x08950438u, choose_gear_threshold_flags, Word, (Game &game, Ptr<Car
     const bool small = signed_of(count) < 2;
     u32 threshold;
     if (!small) {
-        threshold = func_0895DCB8(game, self, count);
+        threshold = get_scaled_entry_halfword(game, self, count);
     } else if (count != 1u) {
         threshold = 0xFFFE7961u;
     } else {

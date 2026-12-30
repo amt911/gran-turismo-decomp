@@ -27,13 +27,13 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_08B2C124(this, key): under the mutex at this, drops key's entry: its reference (bit 0) and size
+// remove_cached_entry_by_key(this, key): under the mutex at this, drops key's entry: its reference (bit 0) and size
 // (+0x34 grows by refs + 12) accounted, the slot removed (remove_entry) and freed (insert_free_block).
-GT_FUNCTION(0x08B2C124u, func_08B2C124, Word, (Game &game, Ptr<Object_08B2B918> self, u32 key)) {
+GT_FUNCTION(0x08B2C124u, remove_cached_entry_by_key, Word, (Game &game, Ptr<Object_08B2B918> self, u32 key)) {
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, self);
-        const u32 index = func_08B2B9BC(game, self, key);
+        const u32 index = find_entry_index_for_refcounted_key(game, self, key);
         if (static_cast<s32>(index) >= 0) {
             const Ptr<Object_08B2BA34_1> slot = self->f0.f28.f1C + (index << 3);
             const Ptr<Object_08B2BEE0_1> entry = slot->f4;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B2C124u, func_08B2C124, Word, (Game &game, Ptr<Object_08B2B918> 
 GT_FUNCTION(0x08B2C1C0u, acquire_entry_by_key, Word, (Game &game, Ptr<Object_08B2B918> self, u32 key)) {
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, self);
-    const u32 index = func_08B2B9BC(game, self, key);
+    const u32 index = find_entry_index_for_refcounted_key(game, self, key);
     u32 result = 0u;
     if (static_cast<s32>(index) >= 0) {
         const Ptr<Object_08B2C1C0_entry> entry = word(game, self->f0.f28.f1C + (index << 3) + 0x4u);
@@ -72,12 +72,12 @@ GT_FUNCTION(0x08B2C1C0u, acquire_entry_by_key, Word, (Game &game, Ptr<Object_08B
 }
 
 // release_entry_by_key(this, key): under the mutex at this, drops one reference (bit 0 counted in steps of 2) of
-// key's entry (func_08B2B9BC) and one from +0x4C.
+// key's entry (find_entry_index_for_refcounted_key) and one from +0x4C.
 GT_FUNCTION(0x08B2C248u, release_entry_by_key, Word, (Game &game, Ptr<Object_08B2B918> self, u32 key)) {
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, self);
-        const u32 index = func_08B2B9BC(game, self, key);
+        const u32 index = find_entry_index_for_refcounted_key(game, self, key);
         if (static_cast<s32>(index) >= 0) {
             const Ptr<Object_08B2C248_entry> entry = word(game, self->f0.f28.f1C + (index << 3) + 0x4u);
             const u32 refs = entry->f0;
@@ -115,8 +115,8 @@ GT_FUNCTION(0x08B2C318u, func_08B2C318, Word, (Game &game, Ptr<Object_08B2C2E0> 
     return clear_all_fields(game, self + 0x0u);
 }
 
-// func_08B2C350(this): vtable 0x08CDA710, func_08B2C2C8(this + 0x58), then clear_all_fields(this) (tail call).
-GT_FUNCTION(0x08B2C350u, func_08B2C350, Void, (Game &game, Ptr<Object_08B2C2E0> self)) {
+// init_manager_member(this): vtable 0x08CDA710, func_08B2C2C8(this + 0x58), then clear_all_fields(this) (tail call).
+GT_FUNCTION(0x08B2C350u, init_manager_member, Void, (Game &game, Ptr<Object_08B2C2E0> self)) {
     self->f0 = methods_08CDA710;
     {
         GT_FRAME(0x10u);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08B2C42Cu, split_block_at_offset, Word, (Game &game, Ptr<Object_08
     return node;
 }
 
-GT_FUNCTION(0x08B2C4DCu, func_08B2C4DC, Void, (Game &game, Ptr<Object_08B2C2E0> self)) {
+GT_FUNCTION(0x08B2C4DCu, clear_released_member_fields, Void, (Game &game, Ptr<Object_08B2C2E0> self)) {
     GT_FRAME(0x10u);
     clear_all_fields(game, self);
 }
@@ -585,7 +585,7 @@ GT_FUNCTION(0x08B2DBF0u, set_clock_frequency, Void, (Game &game, u32 value)) {
 }
 
 // Pure forwarders (tail calls; the registers the target reads are untouched): func_08B2DC70 (func_08C7AF78), func_088EF80C (compute_block_size with
-// 1), func_08ACE760 (stop_worker_thread_3), func_08ACCD2C (func_08ACCCB4), func_08B2ED6C (func_08C7B178).
+// 1), func_08ACE760 (stop_worker_thread_3), func_08ACCD2C (start_self_tagged_worker), func_08B2ED6C (func_08C7B178).
 GT_FUNCTION(0x08B2DC70u, func_08B2DC70, Word, (Game &game)) {
     return platform::power_get_cpu_clock_frequency_int(game);
 }
@@ -596,7 +596,7 @@ GT_FUNCTION(0x08B2DD2Cu, register_power_callback_once, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 existing = g_08D68D64;
     if (static_cast<s32>(existing) > 0) return;
-    const u32 created = func_08B2ECAC(game, text_08CB546C, 0x08B2DC98u, 0u);
+    const u32 created = create_callback_on_owner_thread(game, text_08CB546C, 0x08B2DC98u, 0u);
     g_08D68D64 = created;
     g_08CE0C78 = platform::power_register_callback(game, -1, created);
 }
@@ -684,7 +684,7 @@ GT_FUNCTION(0x08B2E134u, func_08B2E134, Word, (Game &, u32 self)) {
     return self + 0xFFFFFFC1u;
 }
 
-GT_FUNCTION(0x08B2E1ACu, func_08B2E1AC, Void, (Game &game, Ptr<Object_08B2E1AC> self)) {
+GT_FUNCTION(0x08B2E1ACu, free_thread_slot, Void, (Game &game, Ptr<Object_08B2E1AC> self)) {
     if (self == 0u) return;
     {
         GT_FRAME(0x10u);
@@ -739,13 +739,13 @@ GT_FUNCTION(0x08B2E250u, start_global_thread, Void, (Game &game)) {
     g_08D68D84 = handle;
 }
 
-// destroy_and_delete_thread(slot = self): func_08B2E1AC(slot, 0), then the tail jump to the import stub platform::delete_thread (sceKernelDeleteThread) with self = *slot (the thread id; the load sits in the delay slot of the jal). v0 / v1 are the import's.
+// destroy_and_delete_thread(slot = self): free_thread_slot(slot, 0), then the tail jump to the import stub platform::delete_thread (sceKernelDeleteThread) with self = *slot (the thread id; the load sits in the delay slot of the jal). v0 / v1 are the import's.
 GT_FUNCTION(0x08B2E28Cu, destroy_and_delete_thread, Word, (Game &game, Ptr<Object_08B2E1AC> self)) {
     u32 thread;
     {
         GT_FRAME(0x10u);
         thread = self->f0;
-        func_08B2E1AC(game, self);
+        free_thread_slot(game, self);
     }
     return platform::delete_thread(game, thread);
 }
@@ -857,7 +857,7 @@ GT_FUNCTION(0x08B2E7DCu, create_thread_record, Word, (Game &game, Ptr<Object_08B
     const u32 low = word(game, frame.at(80u));
     const u32 high = word(game, frame.at(84u));
     const Ptr<Object_08B1BA0C> record = static_cast<u32>(operator_new(game, 24u));
-    (void)func_08B1BA0C(game, record, 0u);
+    (void)initialize_thread_record(game, record, 0u);
     record->f14 = high;
     record->f4 = info->f0;
     record->f8 = info->f4;
@@ -868,8 +868,8 @@ GT_FUNCTION(0x08B2E7DCu, create_thread_record, Word, (Game &game, Ptr<Object_08B
 }
 
 // Fixed-argument tail calls: func_08B2E924 -> func_08C7A9B0(0, 0x4000); func_08AD354C ->
-// func_08C1A0C4(the object at 0x08D404AC); func_08AF98D0(a, b) -> func_08C41AFC(b, a);
-// func_08AF76E8(a, b) -> func_08C4063C(b, a + 4); func_08ACF184(this, flag) -> func_08AF5164(this + 0xFC,
+// get_dynres_string_member_value(the object at 0x08D404AC); func_08AF98D0(a, b) -> clamp_element_step_by_limits(b, a);
+// func_08AF76E8(a, b) -> func_08C4063C(b, a + 4); func_08ACF184(this, flag) -> set_flag_and_run_subobjects(this + 0xFC,
 // flag); func_089099F4(this): clears *this, then reset_record_for_new_key(this).
 GT_FUNCTION(0x08B2E924u, func_08B2E924, Void, (Game &game)) {
     platform::change_current_thread_attr(game, 0u, 0x4000u);
@@ -900,14 +900,14 @@ GT_FUNCTION(0x08B2E98Cu, create_singleton_thread_once, Void, (Game &game)) {
 }
 
 // ---- 0x08B2E9F8: releases the global at 0x08D690F8 (flag 0x08D690F4 cleared first) and clears the pointer. ----
-GT_FUNCTION(0x08B2E9F8u, func_08B2E9F8, Void, (Game &game)) {
+GT_FUNCTION(0x08B2E9F8u, release_global_object_clear_flag, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 object = g_08D690F8;
     if (object == 0u) {
         return;
     }
     g_08D690F4 = 0u;
-    func_08B1B99C(game, object);
+    destroy_and_delete_global_thread(game, object);
     g_08D690F8 = 0u;
 }
 
@@ -987,7 +987,7 @@ GT_FUNCTION(0x08B2EBE4u, run_on_owner_thread, Void, (Game &game, u32 function, u
 
 // A 0x20-byte block on the stack (the three arguments at +4, +8 and +0xC) goes to 0x08B2E930 through the exception-frame thunk
 // 0x08B2EBE4; the word the callee leaves at the block's start is returned.
-GT_FUNCTION(0x08B2ECACu, func_08B2ECAC, Word, (Game &game, u32 name, u32 function, u32 third)) {
+GT_FUNCTION(0x08B2ECACu, create_callback_on_owner_thread, Word, (Game &game, u32 name, u32 function, u32 third)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0x4u), name);
     put(game, frame.at(0x8u), function);
@@ -1012,7 +1012,7 @@ GT_FUNCTION(0x08B2ED74u, func_08B2ED74, Word, (Game &game, u32 parameter_id, u32
 }
 
 // Clears the object, with -1 in two fields.
-GT_FUNCTION(0x08B2ED7Cu, func_08B2ED7C, Word, (Game &game, Ptr<Object_08B2ED7C> self)) {
+GT_FUNCTION(0x08B2ED7Cu, clear_record, Word, (Game &game, Ptr<Object_08B2ED7C> self)) {
     self->f10 = 0xFFFFFFFFu;
     self->f0 = 0u;
     self->f4 = 0u;
@@ -1022,7 +1022,7 @@ GT_FUNCTION(0x08B2ED7Cu, func_08B2ED7C, Word, (Game &game, Ptr<Object_08B2ED7C> 
 }
 
 // Initialises the record: -1 at +0x10 and +0xC, zeroed +0, byte +4 and +8.
-GT_FUNCTION(0x08B2ED98u, func_08B2ED98, Word, (Game &game, Ptr<Object_08B2ED98> self)) {
+GT_FUNCTION(0x08B2ED98u, clear_record_2, Word, (Game &game, Ptr<Object_08B2ED98> self)) {
     self->f10 = 0xFFFFFFFFu;
     self->f0 = 0u;
     self->f4 = 0u;
@@ -1121,7 +1121,7 @@ GT_FUNCTION(0x08B2F0D4u, release_global_thread, Void, (Game &game)) {
     }
     const u32 object = g_08D69158;
     g_08D6915C = 0u;
-    func_08B1B99C(game, object);
+    destroy_and_delete_global_thread(game, object);
     g_08D69158 = 0u;
 }
 

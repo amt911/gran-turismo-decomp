@@ -121,7 +121,7 @@ GT_FUNCTION(0x08939044u, load_file_if_fits, Word, (Game &game, u32, u32 owner, u
     if (word(game, frame.at(0x14u)) != 0u || limit < word(game, frame.at(0x10u))) {
         return 0u;
     }
-    func_08B10170(game, &local_C0, owner, output, limit, 1u);
+    build_file_record_with_empty_ranges(game, &local_C0, owner, output, limit, 1u);
     copy_words_755(game, address_of(local_C0), frame.at(0x40u), 15u);
     return output;
 }
@@ -143,7 +143,7 @@ GT_FUNCTION(0x089395C0u, set_path_if_status_ok, Word, (Game &game, Ptr<Object_08
 }
 
 // Address of element `index` (a1): the base at object+0x18, plus 8, plus index times the element size at (object+4)+0x18.
-GT_FUNCTION(0x089396D8u, func_089396D8, Word, (Game &game, Ptr<Object_089382B0> object, u32 index)) {
+GT_FUNCTION(0x089396D8u, get_reader_element_address, Word, (Game &game, Ptr<Object_089382B0> object, u32 index)) {
     const Ptr<Object_08938AA4_1> info = object->f4;
     const Ptr<Object_089382B0_row> base = object->f18;
     return word(game, info + 0x18u) * index + 8u + base;

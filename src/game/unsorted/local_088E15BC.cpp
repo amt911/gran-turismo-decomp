@@ -48,7 +48,7 @@ GT_FUNCTION(0x088E15BCu, start_slot_task, Word, (Game &game, u32 index, Ptr<Obje
 GT_FUNCTION(0x08939008u, func_08939008, Word, (Game &game, Ptr<Object_08938E50> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC67F8;
-    func_08938F18(game, self);
+    free_member_buffer_2(game, self);
     free_secondary_buffer(game, self);
     frame.close();
     return Class_08CC6808_destroy(game, address_of(self->fA0));
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08939008u, func_08939008, Word, (Game &game, Ptr<Object_08938E50> 
 GT_FUNCTION(0x0893A09Cu, func_0893A09C, Word, (Game &game, Ptr<Object_08939F4C> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC6808;
-    func_08939FEC(game, self);
+    free_owned_member_then_base_destroy(game, self);
     frame.close();
     return LightMutex_delete_mutex(game, self + 0x14u);
 }

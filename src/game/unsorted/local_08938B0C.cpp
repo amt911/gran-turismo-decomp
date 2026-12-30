@@ -30,7 +30,7 @@ void copy_block(Runtime &rt, u32 &source, u32 &destination) {
 // word(record+4)+0xC, 3) run and the result is record+8's word; otherwise the result is a3 (-1).
 GT_FUNCTION(0x08938B0Cu, load_gtdb_file, Word, (Game &game, Ptr<Object_089382B0> record, u32 second, Ptr<Object_08938AA4_1> pointer, Ptr<Object_08938B0C_3> value)) {
     GT_FRAME(0xA0u);
-    func_08B10170(game, frame.at(0x40u), second, pointer, value, 1u);
+    build_file_record_with_empty_ranges(game, frame.at(0x40u), second, pointer, value, 1u);
     u32 source = frame.at(0x40u);
     u32 copy = frame.at(0u);
     for (u32 block = 0u; block < 3u; ++block) copy_block(game, source, copy);

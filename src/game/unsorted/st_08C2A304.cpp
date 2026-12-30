@@ -20,7 +20,7 @@ using namespace structured;
 
 // Copies 0x0C-byte records from first up to end into out: each is prepared by 0x08A6972C, its word +4 is copied and
 // 0x08A76ABC copies +8. Returns the output cursor; a zero destination skips the copy but still advances.
-GT_FUNCTION(0x08C2C46Cu, func_08C2C46C, Void, (Game &game, Ptr<u32> begin, Ptr<u32> end, Ptr<u32> out)) {
+GT_FUNCTION(0x08C2C46Cu, copy_record_range_for_tail_shift, Void, (Game &game, Ptr<u32> begin, Ptr<u32> end, Ptr<u32> out)) {
     GT_FRAME(0x10u);
     u32 source = begin;
     u32 destination = out;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08C31B2Cu, Class_08CD5488_convert_and_assign_halfword, Word, (Game
     u32 answer;
     {
         GT_FRAME(0x10u);
-        answer = func_08C31474(game, value);
+        answer = convert_to_halfword_value(game, value);
     }
     return forward_halfword_and_return_self(game, second, answer);
 }
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08C31C34u, Class_08CD5468_convert_and_assign_byte, Word, (Game &ga
     u32 answer;
     {
         GT_FRAME(0x10u);
-        answer = func_08C314BC(game, value);
+        answer = convert_to_byte_value_2(game, value);
     }
     return forward_byte_and_return_self(game, second, answer);
 }

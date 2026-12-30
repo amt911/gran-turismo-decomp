@@ -15,7 +15,7 @@ namespace gt::game {
 using namespace structured;
 
 // Calls the function pointer stored at self + 0x30 with the word at self + 0x34 as its only argument; v0 is 0 when there is none.
-GT_FUNCTION(0x0889349Cu, func_0889349C, Word, (Game &game, Ptr<Object_088932A0> self, Ptr<Object_0889349C_1> message)) {
+GT_FUNCTION(0x0889349Cu, invoke_stored_callback, Word, (Game &game, Ptr<Object_088932A0> self, Ptr<Object_0889349C_1> message)) {
     GT_FRAME(0x10u);
     const u32 method = self->f30;
     if (method == 0u) {
@@ -95,7 +95,7 @@ GT_FUNCTION(0x088970ECu, set_grove_ai_parameter, Void, (Game &game, Ptr<Object_0
 }
 
 // Sets this->vtable = 0x08CC20A8, calls virtual +4 on the objects at +0x38 and +0x30 and clears both fields, then tail-calls 0x088F897C(this).
-GT_FUNCTION(0x0889836Cu, func_0889836C, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x0889836Cu, destroy_screen_subobject_pair, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088C4D5C> first = word(game, self + 0x38u);

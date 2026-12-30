@@ -65,7 +65,7 @@ GT_FUNCTION(0x0888D5E4u, Class_08CC1B78_add_speed_scaled_values, Void, (Game &ga
         sum += static_cast<u32>(scaled);
         set_value_and_update_table(game, manager, record, sum, second);
         put8(game, manager->f4->f5E8.f28.f8, 0u);
-        func_0888D088(game, manager, holder, id, sum, 0u);
+        check_limit_then_call_virtual(game, manager, holder, id, sum, 0u);
     }
 }
 

@@ -61,7 +61,7 @@ GT_FUNCTION(0x08860740u, set_entry_value_and_rebuild, Void, (Game &game, Ptr<Obj
     set_record_link(game, self, index, after);
     func_0885DFE4(game, self, index);
     for (Ptr<Object_08866510_4> part = end - 0x30u;; --part) {
-        func_088978B4(game, part);
+        release_held_object_2(game, part);
         if (part == first) break;
     }
     release_info_and_object(game, &workspace);

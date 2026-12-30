@@ -405,7 +405,7 @@ GT_FUNCTION(0x08B094ACu, release_global_objects, Void, (Game &game)) {
     GT_FRAME(0x10u);
     g_08D4744C = 0u;
       // `lui` of the slots: kept when the release writes no v0
-    if (first != 0u) func_08B1B99C(game, first);
+    if (first != 0u) destroy_and_delete_global_thread(game, first);
     gt_libc_free(game, g_08D47448);
     g_08D47448 = 0u;
 }
@@ -1019,14 +1019,14 @@ GT_FUNCTION(0x08B0AE94u, create_manager_and_get_registered, Word, (Game &game, P
     return cur;
 }
 
-// func_08B0B06C with other constants:
+// reset_08 with other constants:
 GT_FUNCTION(0x08B0B04Cu, func_08B0B04C, Void, (Game &game, Ptr<Object_08B0B04C> self)) {
     for (const u32 offset : {0x18u, 0x0u, 0x4u}) put(game, self + offset, 0u);
     self->f8 = 0u;
     for (const u32 offset : {0xCu, 0x10u, 0x14u}) put(game, self + offset, 0u);
 }
 
-GT_FUNCTION(0x08B0B06Cu, func_08B0B06C, Void, (Game &game, Ptr<Object_08B0B06C> self)) {
+GT_FUNCTION(0x08B0B06Cu, reset_08, Void, (Game &game, Ptr<Object_08B0B06C> self)) {
     for (const u32 offset : {0x18u, 0x0u, 0x4u}) put(game, self + offset, 0u);
     self->f8 = 0u;
     for (const u32 offset : {0xCu, 0x10u, 0x14u}) put(game, self + offset, 0u);
@@ -1087,7 +1087,7 @@ GT_FUNCTION(0x08B0B1D8u, relocate_swapped_offset, Void, (Game &game, Ptr<Object_
 }
 
 // Looks `key` up in the member at +4; 0 when there is no member.
-GT_FUNCTION(0x08B0B34Cu, func_08B0B34C, Word, (Game &game, Ptr<Object_08B0B34C> self, u32 key, Ptr<u32> out)) {
+GT_FUNCTION(0x08B0B34Cu, lookup_member_entry_by_key, Word, (Game &game, Ptr<Object_08B0B34C> self, u32 key, Ptr<u32> out)) {
     const Ptr<Object_08B0B2E0> member = self->f4;
     if (member == 0u) return 0u;
     return search_entry_by_key(game, member, key, out);
@@ -1095,7 +1095,7 @@ GT_FUNCTION(0x08B0B34Cu, func_08B0B34C, Word, (Game &game, Ptr<Object_08B0B34C> 
 
 GT_FUNCTION(0x08B0B428u, has_entry, Word, (Game &game, u32 self, u32 key)) {
     GT_FRAME(0x10u);
-    return func_08B0B34C(game, self, key, 0u) != 0u ? 1u : 0u;
+    return lookup_member_entry_by_key(game, self, key, 0u) != 0u ? 1u : 0u;
 }
 
 // When the word at +0 is zero and there is an object at +4, the result of 0x08B0B448 on that object; otherwise 0.

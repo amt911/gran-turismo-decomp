@@ -82,7 +82,7 @@ GT_FUNCTION(0x088ECC74u, send_word_pair_message, Word, (Game &game, Ptr<Object_0
 
 // Destructor: sets the vtable at self to 0x08CC3970, frees the objects at +0x120 and +0x544, releases +0x118 and +0xAC,
 // calls the virtual +4 of +0x114, then resets the holders at +0x1C8 and +0xEC and tail-jumps to reset +0xC4.
-GT_FUNCTION(0x088ED12Cu, func_088ED12C, Word, (Game &game, Ptr<Object_088ED078> self)) {
+GT_FUNCTION(0x088ED12Cu, release_object_buffers_and_mutexes, Word, (Game &game, Ptr<Object_088ED078> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088EEF20> first = pointer_cast<Object_088EEF20>(self->fEC.f28.fC);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x088ED12Cu, func_088ED12C, Word, (Game &game, Ptr<Object_088ED078> 
         if (second != 0u) operator_delete_array(game, second);
         const Ptr<Object_088EEF20> first_owned = pointer_cast<Object_088EEF20>(self->fEC.f28.f4);
         if (first_owned != 0u) {
-            func_088EF034(game, first_owned);
+            destroy_locked_members(game, first_owned);
             operator_delete(game, first_owned);
         }
         const Ptr<Object_088EEF20> listener = pointer_cast<Object_088EEF20>(self->fEC.f28.f0);

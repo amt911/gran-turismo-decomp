@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B088F0u, copy_192_byte_block, Void, (Game &game, Ptr<Object_08B0
 }
 
 // Allocates a 0x1AC-byte block with 0x08B62344, initialises block+0x10 with 0x08B09F98, stores it at *this and tail-calls 0x08B08AE0(this).
-GT_FUNCTION(0x08B09220u, func_08B09220, Word, (Game &game, Ptr<Object_08B08AE0> self)) {
+GT_FUNCTION(0x08B09220u, allocate_network_game_information, Word, (Game &game, Ptr<Object_08B08AE0> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B08AE0_object> block = static_cast<u32>(operator_new(game, 0x1ACu));

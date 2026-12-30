@@ -199,7 +199,7 @@ GT_FUNCTION(0x089834A4u, register_static_members, Word, (Game &game, u32 mode, u
         const u32 first = descriptor->f0;
         put(game, frame.at(offset), first);
         put(game, frame.at(offset + 0x4u), second);
-        result = func_08BEF04C(game, member, name, frame.at(offset));
+        result = init_static_member_node(game, member, name, frame.at(offset));
     };
     add(&g_08CF42BC, text_08CA36E0, 0xC0u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C050));
     add(&g_08CF42AC, text_08CA36EC, 0xB8u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C048));
@@ -233,7 +233,7 @@ GT_FUNCTION(0x089834A4u, register_static_members, Word, (Game &game, u32 mode, u
 // +0x30, the sizes +0xBC / +0xC0, the three colours (pack_color_scaled_alpha of +0x50 / +0x80 / +0x10, alpha 1), the
 // spacing floats, the flag bits from +0x34.. / +0xA8 / +0xA9, the clip box (get_screen_box of the layout, or
 // the screen size at 0x08CDE764 / 0x08CDE760), and the wrap width +0x3C when +0x38 (get_table_entry_or_default, else
-// func_08A4D738 with 0).
+// set_position_2 with 0).
 GT_FUNCTION(0x08983B2Cu, fill_text_draw_record, Void, (Game &game, Ptr<Object_08983B2C> self, Ptr<Object_08983B2C_1> out, Ptr<Object_08983B2C_2> layout)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
@@ -279,7 +279,7 @@ GT_FUNCTION(0x08983B2Cu, fill_text_draw_record, Void, (Game &game, Ptr<Object_08
         put8(game, out + 88u, static_cast<u8>(static_cast<u8>((get_table_entry_or_default(game, out, self->f3C)))));
         out->f58 |= 256u;
     } else {
-        (void)func_08A4D738(game, pointer_cast<Object_08A4CDD8>(out), 0.0f, 0.0f);
+        (void)set_position_2(game, pointer_cast<Object_08A4CDD8>(out), 0.0f, 0.0f);
     }
     (void)bit(out->f58, 169u, 16u);
 }

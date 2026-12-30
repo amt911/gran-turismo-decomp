@@ -128,7 +128,7 @@ GT_FUNCTION(0x08C22B54u, Class_08CD2D40_concatenate_element_strings, Void, (Game
 }
 
 // Looks up an object from the key and this + 8, has its virtual +0x1C fill a holder for a default name, and stores that under the key.
-GT_FUNCTION(0x08C23080u, func_08C23080, Word, (Game &game, Ptr<Object_08A616DC> self, Ptr<Object_08A61584> key)) {
+GT_FUNCTION(0x08C23080u, Class_08CD2BD8_push_key_scope_with_default_name, Word, (Game &game, Ptr<Object_08A616DC> self, Ptr<Object_08A61584> key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7FD4C_1, local_4, 4u);
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08C267E8u, Class_08CD3F60_get_chained_member_value, Word, (Game &g
     u32 next_adjusted = 0u;
     const u32 next_target = member_target_202(game, result, next_function, next_encoded, next_adjusted);
     call_pointer(game, next_target, {address_of(local_0), next_adjusted});
-    func_08C25D4C(game, address_of(local_4), address_of(local_0));
+    convert_and_copy_holder(game, address_of(local_4), address_of(local_0));
     if (out != address_of(local_4)) gt_core_holder_reset(game, out, local_4);
     gt_core_holder_destroy(game, &local_4);
     return gt_core_holder_destroy(game, &local_0);
@@ -294,7 +294,7 @@ GT_FUNCTION(0x08C286C4u, erase_tree_range, Void, (Game &game, Ptr<Object_08C2864
     const Ptr<Object_08C28648_1> header = address_of(self->f4);
     const Ptr<Object_08C28648_1> leftmost = self->f4.f8;
     if (leftmost == first && last == header) {
-        func_08C28648(game, self, self->f4.f4);
+        destroy_map_tree_nodes(game, self, self->f4.f4);
         self->f4.fC = header;
         self->f4.f10 = 0u;
         self->f4.f8 = header;

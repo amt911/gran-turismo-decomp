@@ -77,7 +77,7 @@ GT_FUNCTION(0x08937F60u, load_gtid_file, Word, (Game &game, Ptr<Object_08937F60>
     GT_FRAME(0xA0u);
     const u32 built = frame.at(0x40u);
     const u32 copy = frame.at(0u);
-    func_08B10170(game, built, attribute, field_4, field_8, 1u);
+    build_file_record_with_empty_ranges(game, built, attribute, field_4, field_8, 1u);
     for (u32 offset = 0u; offset != 0x30u; offset += 4u) put(game, copy + offset, word(game, built + offset));
     const u32 first = word(game, built + 0x30u);
     const u32 third = word(game, built + 0x38u);

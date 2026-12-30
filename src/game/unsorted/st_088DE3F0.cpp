@@ -57,13 +57,13 @@ GT_FUNCTION(0x088DE3F0u, remove_running_entry, Word, (Game &game, Ptr<Object_088
             }
             release_slot_entry(game, object, index);
             const Ptr<Object_088DE24C_2> gate = object->f5E8.f28.f2C.f4;
-            if (gate != 0u && entry->f1C == 0u) func_088E46BC(game, gate, index);
+            if (gate != 0u && entry->f1C == 0u) forward_inactive_slot_to_session(game, gate, index);
             set_owner(game, entry, 0u);
             enter_state_three(game, entry);
             move_entry_to_place(game, word(game, object + 0x130u), index, 0u, 0xFFFFFFFFu);
             ran = 1u;
         }
-        func_088D9BBC(game, object, 0u, 0u);
+        stop_race_session_and_unlock(game, object, 0u, 0u);
     }
     return ran;
 }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088DE874u, update_race_by_state, Word, (Game &game, Ptr<Object_088
     GT_FRAME(0x10u);
     const u32 first = func_088D9E58(game, self);
     if (first == 0u) {
-        if (u8_at(game, self + 0x20u) != 0u) func_088DC48C(game, self);
+        if (u8_at(game, self + 0x20u) != 0u) reset_race_and_state_records(game, self);
     } else {
         if (u8_at(game, self + 0x21u) != 0u) stop_race_and_stamp_times(game, self);
     }
@@ -100,14 +100,14 @@ GT_FUNCTION(0x088DFB68u, set_up_race_from_parameter, Word, (Game &game, Ptr<Obje
     const Ptr<Object_08861CB0_1> inner = address_of(self->f4[0u]);
     GT_FRAME(0x20u);
     copy_race_parameter(game, inner, arg1);
-    func_088DF790(game, self);
+    reset_race_state_and_entries(game, self);
     write_header_to_buffer(game, inner, word(game, self + 0x130u) + 0x5Cu);
     const u32 ok = RaceParameter_online_on(game, inner);
     if (ok != 0u) {
         if (ensure_pending_object_ready(game, self) == 0u) {
             return 0u;
         }
-        if (func_088E4EF8(game, self->f5E8.f28.f2C.f4, inner, key) == 0u) {
+        if (set_up_world_from_parameter(game, self->f5E8.f28.f2C.f4, inner, key) == 0u) {
             const Ptr<Object_08891080_2> handler = word(game, self + 0x148u);
             const Ptr<Object_088DE24C_2> named = self->f5E8.f28.f2C.f4;
             const u32 answer = call_virtual(game, handler, 0x70u, {handler}).v0;

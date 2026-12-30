@@ -66,13 +66,13 @@ GT_FUNCTION(0x08A4E084u, Class_08CD1EF8_layout_plain_text, Word, (Game &game, Pt
 GT_FUNCTION(0x08A50250u, seek_open_file, Word, (Game &game, u32, u32 handler, u32 extra)) {
     GT_FRAME(0x10u);
     if (handler == 0u) return 0x80460008u;
-    func_08B0C5C0(game, handler, 0u, extra, 0u);
+    seek_file(game, handler, 0u, extra, 0u);
     return 0u;
 }
 
 // a0 = object, a1 = a reference whose halfword at +4 picks the target: 0 the list at +0x10 (else +8), otherwise the one at +0xC,
 // or, when that is null, the list at +8 with a new reference made by 0x08A4F5C0.
-GT_FUNCTION(0x08A50288u, func_08A50288, Word, (Game &game, Ptr<Object_08A50288> object, Ptr<Object_08A4EE1C_1> reference)) {
+GT_FUNCTION(0x08A50288u, lookup_character_table_record, Word, (Game &game, Ptr<Object_08A50288> object, Ptr<Object_08A4EE1C_1> reference)) {
     GT_FRAME(0x30u);
     if (reference->f4 == 0u) {
         Ptr<Object_08A4F73C> target = object->f10;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A50328u, find_glyph_record, Word, (Game &game, Ptr<Object_08A502
     if (reference->f4 == 0u) {
         Ptr<Object_08A4F73C> target = object->f10;
         if (target == 0u) target = object->f8;
-        return func_08A4F750(game, target, reference);
+        return get_indexed_table_element_address(game, target, reference);
     }
     const Ptr<Object_08A50F48> child = object->fC;
     if (child != 0u) {
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A50328u, find_glyph_record, Word, (Game &game, Ptr<Object_08A502
     put(game, frame.at(0u), low);
     put16(game, frame.at(4u), high);
     put(game, frame.at(0x10u), low);
-    return func_08A4F750(game, list, frame.at(0u));
+    return get_indexed_table_element_address(game, list, frame.at(0u));
 }
 
 // The map at a0+0x14: with a name (a1) erases the first node whose value has that name; with a null name destroys every value
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A508E0u, erase_by_name, Void, (Game &game, Ptr<Object_08A508E0> 
             const Ptr<Object_08A4FC60> value = node->f10.f0;
             if (gt_libc_strcmp(game, value->f0, name) != 0u) continue;
             if (value != 0u) {
-                func_08A4FC60(game, value);
+                destroy_string_reference_holder(game, value);
                 operator_delete(game, value);
             }
             put(game, frame.at(0u), node);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A508E0u, erase_by_name, Void, (Game &game, Ptr<Object_08A508E0> 
     for (Ptr<Object_08B5F174> node = map->f4.f8.f0; node != header; node = func_08B5F16C(game, node)) {
         const Ptr<Object_08A4FC60> value = node->f10.f0;
         if (value != 0u) {
-            func_08A4FC60(game, value);
+            destroy_string_reference_holder(game, value);
             operator_delete(game, value);
         }
     }

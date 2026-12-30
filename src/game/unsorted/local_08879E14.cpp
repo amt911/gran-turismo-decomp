@@ -39,9 +39,9 @@ void read_record(Game &game, u32 owner, u32 data, void (*attach)(Game &, u32, u3
     if (static_cast<s32>(reader.f8) > 0) {
         const u32 list = word(game, owner);
         const u32 object = static_cast<u32>(operator_new(game, 0x7Cu));
-        func_0887FFBC(game, object, kind, list);
+        construct_pair_holder_2(game, object, kind, list);
         configure_child_from_options(game, owner, object, first, second, flag);
-        func_0886C798(game, &local_4, word(game, owner), name_index);
+        build_source_text_string(game, &local_4, word(game, owner), name_index);
         attach(game, object, local_4.f0);
         apply_member_parts(game, object, 1u);
         func_0886B2E8(game, word(game, owner), object);

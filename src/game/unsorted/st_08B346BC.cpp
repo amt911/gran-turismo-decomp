@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B346BCu, wake_pending_waiters, Void, (Game &game, Ptr<Object_08B
 
 // Takes the recursive lock (argument 0): +0x18 owner thread, +0x20 depth, +0/+4 queue of waiters; a waiter sleeps and retries.
 // With the flag (argument 1) set, a negative +0x24 takes the earlier depth and +0x1C the id from 0x08B2E0B0.
-GT_FUNCTION(0x08B34748u, func_08B34748, Void, (Game &game, Ptr<Object_08ACD404_1> lock, u32 flag_word)) {
+GT_FUNCTION(0x08B34748u, acquire_recursive_lock_with_flag, Void, (Game &game, Ptr<Object_08ACD404_1> lock, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     const Ptr<Object_08B34748_answer> thread = get_current_thread_id_2(game);
@@ -159,8 +159,8 @@ GT_FUNCTION(0x08B34B2Cu, wait_releasing_lock, Void, (Game &game, Ptr<Object_08AC
     }
     platform::cpu_resume_intr(game, mask);
     if (!released) return;
-    if (static_cast<u32>(func_08B349C4(game, object, 0u)) != 0u) platform::sleep_thread(game);
-    func_08B34748(game, object, 0u);
+    if (static_cast<u32>(release_recursive_lock_with_handover(game, object, 0u)) != 0u) platform::sleep_thread(game);
+    acquire_recursive_lock_with_flag(game, object, 0u);
     const Ptr<Object_08B34748_answer> saved_depth = local_C;
     const Ptr<Object_08B34748_answer> saved_24 = local_10;
     const u32 saved_1C = local_8;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08B37954u, find_match_offsets, Word, (Game &game, Ptr<Object_08B37
     const u32 count = table->fC;
     const Ptr<Object_08B3772C_1> entries = table->f4;
     const u32 position = reader->f10;
-    const u32 match = func_08B3772C(game, table, entries + count * 8u, reader);
+    const u32 match = evaluate_tree_node_distances(game, table, entries + count * 8u, reader);
     reader->fC->f0 = 0xFFFFFFFFu;
     reader->fC->f4 = 0xFFFFFFFFu;
     u32 found = 0u;

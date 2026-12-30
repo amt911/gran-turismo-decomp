@@ -65,7 +65,7 @@ static u32 destroy_with_singleton_582(Game &game, u32 object) {
 
 // Constructor of the object: builds the members at +0, +0x10 and +0x34, sets the defaults, puts the result of
 // 0x08ABB9E8(0) at +0x58 and points both list members back at the object.
-GT_FUNCTION(0x08A24DACu, func_08A24DAC, Word, (Game &game, Ptr<Object_08A24D04> object)) {
+GT_FUNCTION(0x08A24DACu, construct_engine_sound_member_returning_listener, Word, (Game &game, Ptr<Object_08A24D04> object)) {
     GT_FRAME(0x10u);
     func_08AB9270(game, object);
     Class_08CD5F28_construct(game, address_of(object->f10));
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A2DE64u, mPDINetwork_construct_2, Word, (Game &game, Ptr<mPDINet
 }
 
 // Destructor of the object: drops the singleton if it was created, then 0x08A780B0(object).
-GT_FUNCTION(0x08A2E748u, func_08A2E748, Word, (Game &game, Ptr<mPDINetwork> object)) {
+GT_FUNCTION(0x08A2E748u, destroy_object_and_singleton, Word, (Game &game, Ptr<mPDINetwork> object)) {
     return destroy_with_singleton_582(game, object);
 }
 

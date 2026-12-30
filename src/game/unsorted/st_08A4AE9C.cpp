@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A4CD1Cu, initialize_font_resources, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     step_module_load(game, &g_08CF68F0);
     const Ptr<Object_08A50400> member = static_cast<u32>(operator_new(game, 0x2Cu));
-    func_08A50A7C(game, member);
+    construct_self_referential_node(game, member);
     object->f78 = member;
     initialize_fonts(game, member);
     const u32 buffer = static_cast<u32>(operator_new_array(game, 0x1000u));
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A4D508u, create_font_singleton, Void, (Game &game)) {
         const Ptr<Object_08A4CD1C> existing = singleton->f0;
         if (existing != 0u) return;
         const Ptr<Object_08A4CD1C> object = static_cast<u32>(operator_new(game, 0xA8u));
-        func_08A4D420(game, object);
+        reset_font_singleton_defaults(game, object);
         singleton->f0 = object;
         initialize_font_resources(game, object);
         instance = singleton->f0;

@@ -25,12 +25,12 @@ GT_FUNCTION(0x088DF4F8u, run_slot_setup_task, Word, (Game &game, Ptr<Object_088D
     const Ptr<Object_088E7E94> slot = address_of(session->fC0->f0[index]);
     const Ptr<Object_08ACD7F4_1> queue = session + 0xF0u;
     while (slot->f11 != 0u) {
-        const u32 status = func_08B1A844(game);
+        const u32 status = query_exit_game_flag(game);
         if (status != 0u) return status;
         sleep_microseconds(game, 0x1F4u);
     }
     while (try_lock_mutex(game, queue) == 0u) {
-        const u32 status = func_08B1A844(game);
+        const u32 status = query_exit_game_flag(game);
         if (status != 0u) return status;
         sleep_microseconds(game, 0x1F4u);
     }

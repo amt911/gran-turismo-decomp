@@ -26,7 +26,7 @@ GT_FUNCTION(0x08B5FE68u, ignore_until_delimiter, Word, (Game &game, Ptr<Object_0
         return answer;
     }
     stream->f4 = 0u;
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(stream), 1u);
+    forward_locale_digit_step(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(stream), 1u);
     if (u8_at(game, frame.at(0u)) == 0u || limit <= 0) {
         return stream;
     }

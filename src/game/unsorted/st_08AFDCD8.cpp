@@ -18,7 +18,7 @@ using namespace structured;
 
 // Constructor of a positioned object: (object, model, direction, position, velocity or null, offset or null, two flag bytes;
 // on the stack a third flag byte, a kind half and a fourth flag byte). Copies the vectors, sets the flags and runs the first update.
-GT_FUNCTION(0x08B00484u, func_08B00484, Word,
+GT_FUNCTION(0x08B00484u, construct_positioned_object, Word,
             (Game &game, Ptr<Object_08AFD67C> object, Ptr<Object_08B00484_1> model, u32 direction, Ptr<Object_08B00484_3> position, u32 velocity, Ptr<Object_08B00484_5> offset, u32 base_flags_word, u32 bit_four_flag)) {
     const u32 base_flags = base_flags_word & 0xFFu;
     const u32 flag_10 = bit_four_flag & 0xFFu;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08B02D8Cu, merge_element_chains, Word, (Game &game, Ptr<Object_08A
     put(game, frame.at(0x2Cu), 0u);
     put(game, frame.at(0x28u), end_a);
     local_0.fC = 0u;
-    func_08C48EC4(game, frame.at(0x10u), &local_0, block);
+    remove_member_from_node_table(game, frame.at(0x10u), &local_0, block);
     first->f0 = u16(second->f0);
     second->f2 |= 0x8000u;
     return first;

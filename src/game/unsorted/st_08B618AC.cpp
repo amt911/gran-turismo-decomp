@@ -196,7 +196,7 @@ using namespace st_08B618AC;
 
 // 64-bit result (sign-extended) of 0x08B7E88C on what 0x08B61664 gives for `object`, when the 64-bit value (a2 low, a3 high) is
 // 0..0x7FFFFFFF or 0xFFFFFFFF80000000..-1; otherwise -1. t0 goes on to 0x08B7E88C.
-GT_FUNCTION(0x08B618ACu, func_08B618AC, DoubleWord, (Game &game, Ptr<Object_08B61674> object, u32, u32 low, s32 high, u32 extra)) {
+GT_FUNCTION(0x08B618ACu, seek_file_checked_range, DoubleWord, (Game &game, Ptr<Object_08B61674> object, u32, u32 low, s32 high, u32 extra)) {
     GT_FRAME(0x10u);
     const bool in_range = (high == 0 && signed_of(low) >= 0) || (high == -1 && low >= 0x80000000u);
     if (!in_range) {

@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B42850u, send_timing_reply, Void, (Game &game, Ptr<Object_08B084
     const u32 difference_high = now_high - base_high - borrow;
     put(game, record + 0x18u, difference_low);
     record->f1C = difference_high;
-    func_08B42618(game, object, slot, pointer_cast<Object_08B42618_2>(&builder), 1u);
+    apply_value_descriptor_to_device(game, object, slot, pointer_cast<Object_08B42618_2>(&builder), 1u);
     func_08B47ACC(game);
 }
 
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08B451A0u, Class_08CDA9A0_construct_2, Void, (Game &game, Ptr<Obje
         self->fBC = 0u;
         self->fC4 = 0u;
         self->fC8 = 0u;
-        func_08B2C350(game, address_of(self->fCC));
+        init_manager_member(game, address_of(self->fCC));
         LightMutex_create(game, address_of(self->f12C));
         reset_all_slots_2(game, self + 0x154u);
         gt_libc_memset(game, self + 0x454u, 0u, 0x200u);
@@ -327,7 +327,7 @@ GT_FUNCTION(0x08B451A0u, Class_08CDA9A0_construct_2, Void, (Game &game, Ptr<Obje
         self->f944 = 0u;
         self->f988 = 0u;
         self->f98C = 0u;
-        func_08B3FA98(game, address_of(self->fBB8));
+        reset_record_2(game, address_of(self->fBB8));
         g_08D69500 = 0u;
         g_08D694FC = 0u;
     }

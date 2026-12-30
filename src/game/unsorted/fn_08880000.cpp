@@ -36,7 +36,7 @@ using namespace structured;
 // fetched and the tag of a2 selects a builder: MVAR walks it through 0x088852B4, SLOD / TWLM through the string
 // helpers, ANIM sets bits 5..7 of a stack word and (when the fetched object is live) builds with it, and anything
 // else builds nothing. Every temporary is destroyed (0x08AC26DC).
-GT_FUNCTION(0x088800F4u, func_088800F4, Void, (Game &game, Ptr<Object_0887F704> self, u32 argument1, u32 argument2)) {
+GT_FUNCTION(0x088800F4u, Class_08CC11C8_parse_mvar_slod_twlm_anim, Void, (Game &game, Ptr<Object_0887F704> self, u32 argument1, u32 argument2)) {
     GT_FRAME(0x80u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(Object_08AC28D0, local_4, 4u);
@@ -50,16 +50,16 @@ GT_FUNCTION(0x088800F4u, func_088800F4, Void, (Game &game, Ptr<Object_0887F704> 
     const u32 live = find_object_in_tree_2(game, fetched);
     const u32 tag = func_08AC2690(game, argument2);
     if (tag == 0x4D564152u) {
-        func_08AC2730(game, address_of(local_4), argument2, 0u);
+        lookup_variable_stride_entry(game, address_of(local_4), argument2, 0u);
         read_value_or_default(game, &local_4, &local_18, 0u);
         func_08AC26DC(game);
         func_088852B4(game, self->f74.f0 + 4u, local_18.f0);
     } else if (tag > 0x4D564152u) {
         if (tag == 0x534C4F44u) {
-            func_08AC2730(game, frame.at(0xCu), argument2, 0u);
+            lookup_variable_stride_entry(game, frame.at(0xCu), argument2, 0u);
             store_value_with_fallback(game, frame.at(0xCu), &local_0, 0u);
             func_08AC26DC(game);
-            func_08AC2730(game, address_of(local_8), argument2, 1u);
+            lookup_variable_stride_entry(game, address_of(local_8), argument2, 1u);
             read_value_or_default(game, &local_8, &local_18, 0u);
             func_08AC26DC(game);
             const u32 has_value = local_0;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x088800F4u, func_088800F4, Void, (Game &game, Ptr<Object_0887F704> 
             const u32 argument = has_value != 0u ? stored : 0xFFFFFFFFu;
             set_optional_index(game, self->f74.f0 + 4u, argument);
         } else if (tag == 0x54574C4Du) {
-            func_08AC2730(game, frame.at(0x10u), argument2, 0u);
+            lookup_variable_stride_entry(game, frame.at(0x10u), argument2, 0u);
             store_value_with_fallback(game, frame.at(0x10u), &local_0, 1u);
             func_08AC26DC(game);
             func_08885288(game, self->f74.f0 + 4u, local_0);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x0888119Cu, func_0888119C, Word, (Game &game, Ptr<Object_0886AAA4_1
     return advance_task_start_state(game, self->fC, self->f8, x);
 }
 
-// func_088811F8 with other constants:
+// initialize_member_block with other constants:
 GT_FUNCTION(0x088811A8u, func_088811A8, Word, (Game &game, Ptr<Object_088811A8> self)) {
     self->f2C = 0u;
     self->f38 &= ~3u;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x088811A8u, func_088811A8, Word, (Game &game, Ptr<Object_088811A8> 
     return methods_08CC13C0;
 }
 
-GT_FUNCTION(0x088811F8u, func_088811F8, Void, (Game &game, Ptr<Object_088811F8> self)) {
+GT_FUNCTION(0x088811F8u, initialize_member_block, Void, (Game &game, Ptr<Object_088811F8> self)) {
     self->f2C = 0u;
     self->f38 &= ~3u;
     self->f28 = 0u;
@@ -155,14 +155,14 @@ GT_FUNCTION(0x088811F8u, func_088811F8, Void, (Game &game, Ptr<Object_088811F8> 
 // Constructor: vtable 0x08CC12A0u at +0; a member of 0x40u bytes from 0x08B62344, built by 0x088811F8u, at +0xCu.
 // Its function-local static at 0x08D75E20u (guard byte 0x08D75E18u; first use: 0x08B6441C takes the guard, then vtable 0x08CC1378u and 0x08B64494 releases it)
 // is stored at +0xCu+4. v0/v1 are 0x08D70000u unless a call left them.
-GT_FUNCTION(0x08881248u, func_08881248, Void, (Game &game, Ptr<Object_08880468> self)) {
+GT_FUNCTION(0x08881248u, construct_member_and_static_handle, Void, (Game &game, Ptr<Object_08880468> self)) {
     GT_FRAME(0x10u);
     {
         func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
     }
     self->f0 = methods_08CC12A0;
     const Ptr<Object_088811F8> member = static_cast<u32>(operator_new(game, 0x40u));
-    func_088811F8(game, member);
+    initialize_member_block(game, member);
     self->fC.f0 = member;
     const Ptr<Object_08881248_handle> handle = address_of(self->fC);
     const Ptr<s8> guard = table_08D75E18;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x088813A8u, submit_scaled_request_to_device, Void, (Game &game, Ptr
 
 // 0x0888195C (a0 = needle): walks the 8-byte table at 0x08C898D0 (key at +8k, value at +4+8k), calling 0x08B7B8C4(needle)
 // with each key; the matching entry's value comes back, or -1 when the table has none.
-GT_FUNCTION(0x0888195Cu, func_0888195C, Word, (Game &game, Ptr<u8> needle)) {
+GT_FUNCTION(0x0888195Cu, lookup_table_value_by_name, Word, (Game &game, Ptr<u8> needle)) {
     GT_FRAME(0x10u);
     Ptr<u8> key = g_08C898D0;
     Ptr<Object_0888195C_pair_value> pair_value = &g_08C898D8;
@@ -572,7 +572,7 @@ GT_FUNCTION(0x08882B20u, create_point_set_by_name, Void, (Game &game, Ptr<Object
 
 // 0x08882D4C: this->vtable = 0x08CC1460; 0x08882854(word(this + 0xC), word(this + 8)); member = word(this + 0x10); if member != 0:
 // word(word(member))(member, word(this + 0xC)), then word(this + 0xC) = 0 and word(this + 0x10) = 0. Then this->vtable = 0x08CBF428.
-GT_FUNCTION(0x08882D4Cu, func_08882D4C, Word, (Game &game, Ptr<Object_0886FA90> self)) {
+GT_FUNCTION(0x08882D4Cu, release_block_handle_and_member, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC1460;
     release_block_and_handle(game, self->fC, self->f8);

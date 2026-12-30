@@ -209,7 +209,7 @@ GT_FUNCTION(0x08835978u, mRaceSound_construct, Void, (Game &game, Ptr<mRaceSound
             self->f0 = methods_08CBDCD8;
         }
     }
-    func_0890FA6C(game, address_of(self->f18));
+    reset_mrace_sound_state(game, address_of(self->f18));
 }
 
 // 0x088359AC: 0x08A76ACC(a0), the vtable 0x08CBDCD8 at +0, then a tail call of 0x0890FA6C(a0 + 0x18).
@@ -218,7 +218,7 @@ GT_FUNCTION(0x088359ACu, mRaceSound_construct_2, Word, (Game &game, Ptr<mRaceSou
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBDCD8;
     frame.close();
-    return func_0890FA6C(game, address_of(self->f18));
+    return reset_mrace_sound_state(game, address_of(self->f18));
 }
 
 GT_FUNCTION(0x088359E0u, mRaceSound_initializeGlobalParameter, Word, (Game &game)) {

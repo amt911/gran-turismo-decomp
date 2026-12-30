@@ -61,7 +61,7 @@ GT_FUNCTION(0x08AD3E70u, load_table_on_first_use, Void, (Game &game)) {
 }
 
 // Calls the callback's function pointer at +0xC with its argument at +0x10 and the callback itself, when the pointer is set.
-GT_FUNCTION(0x08AD4050u, func_08AD4050, Void, (Game &game, Ptr<Object_08AD4050> callback)) {
+GT_FUNCTION(0x08AD4050u, invoke_callback_with_argument, Void, (Game &game, Ptr<Object_08AD4050> callback)) {
     const u32 function = callback->fC;
     if (function != 0u) call_address(game, function, {callback->f10, callback});
 }
@@ -87,17 +87,17 @@ GT_FUNCTION(0x08AD5940u, Class_08CD6EA0_unregister_and_reset, Void, (Game &game,
 
 // Tail call to 0x08AD5E4C with (0, 0xFFFF).
 GT_FUNCTION(0x08AD5E98u, func_08AD5E98, Word, (Game &game)) {
-    return func_08AD5E4C(game, 0u, 0xFFFFu);
+    return manage_cd6ed8_global(game, 0u, 0xFFFFu);
 }
 
 // Tail call to 0x08AD5E4C with (1, 0xFFFF).
 GT_FUNCTION(0x08AD5EA4u, func_08AD5EA4, Word, (Game &game)) {
-    return func_08AD5E4C(game, 1u, 0xFFFFu);
+    return manage_cd6ed8_global(game, 1u, 0xFFFFu);
 }
 
 // Releases each child pointer at +0x94, +0x84, +0x74, +0x64, +0x54, +0x44 and +0x34 of the object through 0x08B64654 when set,
 // then tail calls 0x08AD690C with the object + 8.
-GT_FUNCTION(0x08AD6950u, func_08AD6950, Void, (Game &game, Ptr<Object_08AD6950> object)) {
+GT_FUNCTION(0x08AD6950u, destroy_gui_object_children, Void, (Game &game, Ptr<Object_08AD6950> object)) {
     {
         GT_FRAME(0x10u);
         for (const u32 offset : {0x94u, 0x84u, 0x74u, 0x64u, 0x54u, 0x44u, 0x34u}) {

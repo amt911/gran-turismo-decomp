@@ -34,7 +34,7 @@ GT_FUNCTION(0x08AAE288u, Class_08CD5618_clear_tree, Void, (Game &game, Ptr<Objec
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const Ptr<Object_08C2AE10> head = address_of(self->f24);
     const u32 tail = self + 0x28u;
-    func_08C2AE10(game, head, head->f8);
+    destroy_class_list_subtree(game, head, head->f8);
     head->f10 = tail;
     head->f14 = 0u;
     head->fC = tail;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08AB3258u, read_all_into_string, Word, (Game &game, Ptr<Object_08A
         const Ptr<u8> data = string->f0;
         const u32 new_length = word(game, data - 0xCu) + 1u;
         if (word(game, data - 8u) < new_length || signed_of(word(game, data - 4u)) > 0) {
-            func_08B864EC(game, pointer_cast<u32>(string), new_length);
+            reserve_byte_string_capacity(game, pointer_cast<u32>(string), new_length);
         }
         Ptr<u8> current = string->f0;
         const u32 length = word(game, current - 0xCu);

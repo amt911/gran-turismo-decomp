@@ -283,7 +283,7 @@ GT_FUNCTION(0x088D5FA4u, set_course_code_from_string, Void, (Game &game, Ptr<Obj
     u64 value = 0u;
     {
         GT_FRAME(0x10u);
-        value = func_08931014(game, text);
+        value = get_specdb_slot_34_value(game, text);
     }
     set_course_code(game, object, text, static_cast<u32>(value), static_cast<u32>(value >> 32), 0u);
 }

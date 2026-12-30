@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A57264u, stRecord_to_int64, DoubleWord, (Game &game, Ptr<Object_
         GT_LOCAL(u32, local_0, 0u);
         const u32 found = call_virtual(game, self, 0x28u, {self}).v0;
         if (found != 0u) {
-            func_08A56884(game, pointer_cast<stArray>(&local_0), self);
+            build_held_value_from_object(game, pointer_cast<stArray>(&local_0), self);
             const u32 wrapped = local_0;
             if (wrapped == 0u) gt_core_null_object_check(game);
             const GuestResult both = call_virtual(game, wrapped, 0x40u, {wrapped});
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A574A8u, stRecord_to_uint64, DoubleWord, (Game &game, Ptr<Object
         GT_LOCAL(u32, local_0, 0u);
         const u32 found = call_virtual(game, self, 0x28u, {self}).v0;
         if (found != 0u) {
-            func_08A56884(game, pointer_cast<stArray>(&local_0), self);
+            build_held_value_from_object(game, pointer_cast<stArray>(&local_0), self);
             const u32 wrapped = local_0;
             if (wrapped == 0u) gt_core_null_object_check(game);
             const GuestResult both = call_virtual(game, wrapped, 0x50u, {wrapped});
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A57548u, stRecord_to_float, Float, (Game &game, Ptr<Object_08A54
     if (found == 0u) {
         result = hObject_to_float(game);
     } else {
-        func_08A56884(game, pointer_cast<stArray>(&local_0), self);
+        build_held_value_from_object(game, pointer_cast<stArray>(&local_0), self);
         const Ptr<Object_08A57548_record> record = local_0;
         if (record == 0u) gt_core_null_object_check(game);
         result = call_pointer(game, record->f0->f54, {record}).f0;

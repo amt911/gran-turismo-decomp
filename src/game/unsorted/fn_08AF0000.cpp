@@ -221,7 +221,7 @@ GT_FUNCTION(0x08AF0B78u, write_to_channel_ring, Void, (Game &game, u32 channel, 
         }
     }
     u32 count = wanted;
-    if (signed_of(wanted) >= signed_of(func_08AF0978(game, channel))) count = func_08AF0978(game, channel);
+    if (signed_of(wanted) >= signed_of(get_channel_ring_free_space(game, channel))) count = get_channel_ring_free_space(game, channel);
     u32 done = 0u;
     if (signed_of(count) > 0) {
         do {
@@ -399,7 +399,7 @@ GT_FUNCTION(0x08AF11ACu, clear_five_words, Word, (Game &game, Ptr<Object_08AF11A
 }
 
 // Looks a key up in a table of 20-byte entries and returns the entry's value, or 0.
-GT_FUNCTION(0x08AF11C8u, func_08AF11C8, Word, (Game &game, Ptr<Object_08AF11C8> self, u32 key)) {
+GT_FUNCTION(0x08AF11C8u, lookup_packed_entry_value_by_key, Word, (Game &game, Ptr<Object_08AF11C8> self, u32 key)) {
     const Ptr<Object_08AF11C8_first> first = self->f4;
     const s32 count = static_cast<s32>(first->f298);
     u32 result = 0u;
@@ -785,7 +785,7 @@ GT_FUNCTION(0x08AF213Cu, append_dot_weighted_value, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08AF2194u, func_08AF2194, Void, (Game &)) {
 }
 
-// Class_08CD7098_draw_with_depth_range(this, x): func_08AF24B0(this, x) at the offset +0x18/+0x1C — directly when it is (0, 1),
+// Class_08CD7098_draw_with_depth_range(this, x): Class_08CD70E0_apply_record_with_render_state(this, x) at the offset +0x18/+0x1C — directly when it is (0, 1),
 // else with the offset applied around it: to the camera func_08AF2840(x) gives (func_08AFA404, restored
 // after), or to the GU offset (render::set_depth_range, the previous one from render::get_depth_range restored after).
 GT_FUNCTION(0x08AF22A4u, Class_08CD7098_draw_with_depth_range, Void, (Game &game, Ptr<Object_08AF22A4> self, Ptr<Object_08AF1068_1> x)) {
@@ -793,21 +793,21 @@ GT_FUNCTION(0x08AF22A4u, Class_08CD7098_draw_with_depth_range, Void, (Game &game
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (self->f18 == 0.0f && self->f1C == 1.0f) {
-        func_08AF24B0(game, pointer_cast<Object_08AF23FC>(self), x);
+        Class_08CD70E0_apply_record_with_render_state(game, pointer_cast<Object_08AF23FC>(self), x);
         return;
     }
     const Ptr<Object_08AFA404> camera = func_08AF2840(game, pointer_cast<Object_08AF2840>(x));
     if (camera == 0u) {
         (void)render::get_depth_range(game, &local_0, &local_4);
         (void)render::set_depth_range(game, self->f18, self->f1C);
-        (void)func_08AF24B0(game, pointer_cast<Object_08AF23FC>(self), x);
+        (void)Class_08CD70E0_apply_record_with_render_state(game, pointer_cast<Object_08AF23FC>(self), x);
         render::set_depth_range(game, float_of(local_0), float_of(local_4));
         return;
     }
     const float saved_x = camera->f20, saved_y = camera->f24;
     (void)func_08AFA404(game, camera, self->f18, self->f1C);
     (void)render::set_depth_range(game, self->f18, self->f1C);
-    (void)func_08AF24B0(game, pointer_cast<Object_08AF23FC>(self), x);
+    (void)Class_08CD70E0_apply_record_with_render_state(game, pointer_cast<Object_08AF23FC>(self), x);
     func_08AFA404(game, camera, saved_x, saved_y);
 }
 
@@ -828,19 +828,19 @@ GT_FUNCTION(0x08AF23C0u, Class_08CD70B0_call_first_method_on_list, Word, (Game &
     return call_first_method_on_nodes(game, frame.at(0x8u), frame.at(0x0u), arg);
 }
 
-// func_08AF24B0(this, x): set_up_render_state(this) when func_08AF2A98(x) is non-zero, func_08AF23FC(this, x), then reset_current_pending_object (tail call).
-GT_FUNCTION(0x08AF24B0u, func_08AF24B0, Void, (Game &game, Ptr<Object_08AF23FC> self, Ptr<Object_08AF1068_1> x)) {
+// Class_08CD70E0_apply_record_with_render_state(this, x): set_up_render_state(this) when func_08AF2A98(x) is non-zero, Class_08CD70B0_apply_keyed_record_to_target(this, x), then reset_current_pending_object (tail call).
+GT_FUNCTION(0x08AF24B0u, Class_08CD70E0_apply_record_with_render_state, Void, (Game &game, Ptr<Object_08AF23FC> self, Ptr<Object_08AF1068_1> x)) {
     {
         GT_FRAME(0x10u);
         if (func_08AF2A98(game, x) != 0u) (void)set_up_render_state(game);
-        (void)func_08AF23FC(game, self, x);
+        (void)Class_08CD70B0_apply_keyed_record_to_target(game, self, x);
     }
     reset_current_pending_object(game);
 }
 
-// func_08AF2640(this) -> func_08C3F598(this + 4, the words at +0x4 and +0x8).
+// func_08AF2640(this) -> erase_word_range_3(this + 4, the words at +0x4 and +0x8).
 GT_FUNCTION(0x08AF2640u, func_08AF2640, Void, (Game &game, Ptr<Object_08AF2640> self)) {
-    func_08C3F598(game, address_of(self->f4), self->f4.f0, self->f4.f4);
+    erase_word_range_3(game, address_of(self->f4), self->f4.f0, self->f4.f4);
 }
 
 GT_FUNCTION(0x08AF26A8u, func_08AF26A8, Void, (Game &)) {
@@ -866,8 +866,8 @@ GT_FUNCTION(0x08AF26E4u, func_08AF26E4, Word, (Game &game, Ptr<Object_08AF26E4> 
     return self->f0->f10;
 }
 
-// func_08AF26F0() -> func_08AF1430(the active object), or 0 when there is none.
-GT_FUNCTION(0x08AF26F0u, func_08AF26F0, Word, (Game &game, u32 self)) {
+// get_active_object_vector() -> func_08AF1430(the active object), or 0 when there is none.
+GT_FUNCTION(0x08AF26F0u, get_active_object_vector, Word, (Game &game, u32 self)) {
     u32 active;
     {
         GT_FRAME(0x10u);
@@ -1121,7 +1121,7 @@ GT_FUNCTION(0x08AF2B64u, func_08AF2B64, Float, (Game &game, Ptr<Object_0889BAB0_
 }
 
 // Resets the state block behind the object.
-GT_FUNCTION(0x08AF2B9Cu, func_08AF2B9C, Word, (Game &game, Ptr<Object_08AF2B9C> self, u32 first, u32 second)) {
+GT_FUNCTION(0x08AF2B9Cu, reset_state_block_defaults, Word, (Game &game, Ptr<Object_08AF2B9C> self, u32 first, u32 second)) {
     const Ptr<Object_08AF2B9C_result> state = self->f0;
     state->f18 = 0.5f;
     state->f0 = first;
@@ -1174,7 +1174,7 @@ GT_FUNCTION(0x08AF2CF4u, bind_target_and_clear_elements, Word, (Game &game, Ptr<
     const u32 first = result->f0;
     const u32 second = result->f4;
     frame.close();
-    return func_08BD3210(game, pointer_cast<Object_08BD3210>(result), first, second);
+    return erase_8byte_element_range(game, pointer_cast<Object_08BD3210>(result), first, second);
 }
 
 // Class_08CD7138_construct(out = a0, first = a1, second = a2): a 0xA8-byte block (0x08B62344) taking (first, second) at +0/+4,

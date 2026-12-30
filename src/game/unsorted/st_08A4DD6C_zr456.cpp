@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A4DD6Cu, relocate_and_place_textures, Void, (Game &game, Ptr<Obj
 
 // Subtracts 1.0 from the float at self+0x14 and gives the old value to 0x08A87EEC, which fills a stack slot; releases arg1
 // with what the slot holds if arg1 is not the slot itself (0x08A5BAD8), then destroys the slot (0x08A5B9EC).
-GT_FUNCTION(0x08A88948u, func_08A88948, Word, (Game &game, Ptr<Object_08A88948> self, u32 arg1)) {
+GT_FUNCTION(0x08A88948u, decrement_float_member_postfix, Word, (Game &game, Ptr<Object_08A88948> self, u32 arg1)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const float value = self->f14;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
     GT_LOCAL(u32, local_24, 0x24u);
     GT_LOCAL(u32[2], local_2C, 0x2Cu);
     if (code == 7u) {
-        func_08C2BE98(game, self->f50, key);
+        erase_change_record_range_by_key(game, self->f50, key);
         return;
     }
     const Ptr<Object_08A8EF38_control> holder = self->f70;

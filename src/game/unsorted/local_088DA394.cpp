@@ -46,11 +46,11 @@ GT_FUNCTION(0x088DA394u, get_timeout_time_left, DoubleWord, (Game &game, Ptr<Obj
     return pair(low, high);
 }
 
-// func_08900E14 of the second object or func_0890337C of the first, with a column and a row index.
+// get_second_pair_row_value of the second object or get_first_pair_row_value of the first, with a column and a row index.
 GT_FUNCTION(0x088FAE64u, get_row_value_3, Float, (Game &game, Ptr<Object_08898918_1> self, u32 column, u32 index)) {
     return pair_dispatch(
-        game, self, [&](u32 second) { return func_08900E14(game, second, column, index); },
-        [&](u32 first) { return func_0890337C(game, first, column, index); });
+        game, self, [&](u32 second) { return get_second_pair_row_value(game, second, column, index); },
+        [&](u32 first) { return get_first_pair_row_value(game, first, column, index); });
 }
 
 // wrap_by_period of the second object or wrap_by_period_2 of the first, with one float.
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A33C70u, MTime_getCurrentTime, Word, (Game &game, u32 out)) {
 
 // Multiplies the 64-bit number at self + 0x18 by the one the object's method (table slot 0x50) returns, makes a long
 // object of the product in a local holder and assigns it to `destination`.
-GT_FUNCTION(0x08A5E294u, func_08A5E294, Word, (Game &game, Ptr<Object_08A5E294> self, u32 destination, u32, Ptr<Object_08A5E294_3> object_address)) {
+GT_FUNCTION(0x08A5E294u, multiply_long_value_by_object_virtual, Word, (Game &game, Ptr<Object_08A5E294> self, u32 destination, u32, Ptr<Object_08A5E294_3> object_address)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A5E294_object> object = object_address->f0;

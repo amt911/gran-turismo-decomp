@@ -121,7 +121,7 @@ GT_FUNCTION(0x08AB481Cu, hRegexp_construct, Void, (Game &game, Ptr<hRegexp> self
     constexpr u32 kMemberVtable = &g_08D74FDC;
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CD4A58;
-    func_08B1E97C(game, address_of(self->f14));
+    construct_hregexp_member(game, address_of(self->f14));
     self->f24 = kMemberVtable;
 }
 
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08AB49FCu, hRegexp_construct_2, Word, (Game &game, Ptr<hRegexp> se
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CD4A58;
-    func_08B1E97C(game, address_of(self->f14));
+    construct_hregexp_member(game, address_of(self->f14));
     const u32 table = &g_08D74FDC;
     self->f24 = table;
     return table;
@@ -347,7 +347,7 @@ GT_FUNCTION(0x08AB500Cu, Class_08CD5798_call_and_clear_elements, Word, (Game &ga
     const Ptr<u8> last = end_field->f0;
     const Ptr<u8> first = begin_field->f0;
     frame.close();
-    return func_08C37A54(game, begin_field, first, last);
+    return erase_cleared_element_range(game, begin_field, first, last);
 }
 
 // 0x08AB5084 (a0 = object): calls 0x08A5B828, then sets the vtable 0x08CD5798 and the fields; returns 1.
@@ -431,7 +431,7 @@ GT_FUNCTION(0x08AB54CCu, hBinaryWriter_construct, Void, (Game &game, Ptr<hBinary
 
 // func_08C312F4 with other constants:
 GT_FUNCTION(0x08AB5500u, hBinaryWriter_writeBool, Word, (Game &game, Ptr<Object_08AB5500> self, u32 a1)) {
-    return func_08C37AD4(game, self, a1 & 0xFFu);
+    return write_byte_via_vtable_2(game, self, a1 & 0xFFu);
 }
 
 GT_FUNCTION(0x08AB5518u, hBinaryWriter_writeInt, Word, (Game &game, Ptr<Object_08AB5518> object, u32 value)) {
@@ -443,30 +443,30 @@ GT_FUNCTION(0x08AB5520u, hBinaryWriter_writeLong, Word, (Game &game, Ptr<Object_
 }
 
 GT_FUNCTION(0x08AB5528u, hBinaryWriter_writeUByte, Word, (Game &game, Ptr<Object_08AB5528> self, u32 a1)) {
-    return func_08C37C38(game, self, a1 & 0xFFu);
+    return write_byte_via_vtable_3(game, self, a1 & 0xFFu);
 }
 
 // func_08C3132C with other constants:
 GT_FUNCTION(0x08AB5530u, hBinaryWriter_writeUShort, Word, (Game &game, Ptr<Object_08AB5510> object, u32 a1)) {
-    return func_08C37C64(game, object, a1 & 0xFFFFu);
+    return write_ushort_in_byte_order(game, object, a1 & 0xFFFFu);
 }
 
 GT_FUNCTION(0x08AB5538u, hBinaryWriter_writeUInt, Word, (Game &game, Ptr<Object_08AB5538> self, u32 value)) {
-    return func_08C37CC0(game, self, value);
+    return write_word_in_byte_order(game, self, value);
 }
 
 GT_FUNCTION(0x08AB5540u, hBinaryWriter_writeULong, Word, (Game &game, Ptr<Object_08AB5540> object, u32 first, u32 low_word, u32 high_word)) {
-    return func_08C37D18(game, object, first, low_word, high_word);
+    return write_qword_in_byte_order(game, object, first, low_word, high_word);
 }
 
 // func_08AA1E6C with other constants:
 GT_FUNCTION(0x08AB5548u, hBinaryWriter_writeFloat, Word, (Game &game, Ptr<Object_08AB5538> self, float value)) {
     // `mfc1 a1, f12`: the float's bits
-    return func_08C37CC0(game, self, std::bit_cast<u32>(value));
+    return write_word_in_byte_order(game, self, std::bit_cast<u32>(value));
 }
 
 GT_FUNCTION(0x08AB5550u, hBinaryWriter_writeDouble, Word, (Game &game, Ptr<Object_08AB5540> object, u32 first, u32 low_word, u32 high_word)) {
-    return func_08C37D18(game, object, first, low_word, high_word);
+    return write_qword_in_byte_order(game, object, first, low_word, high_word);
 }
 
 GT_FUNCTION(0x08AB5558u, hBinaryWriter_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -645,10 +645,10 @@ GT_FUNCTION(0x08AB5B2Cu, hBinaryWriter_register_members, Word, (Game &game, Ptr<
     func_08C395DC(game, object, text_08CB3F80, copy_pair(pointer_cast<Object_08AB5B2C_source_copy_pair>(method_08C903AC), 0x48u));
     func_08C39440(game, object, text_08CB3F8C, copy_pair(pointer_cast<Object_08AB5B2C_source_copy_pair>(method_08C903A4), 0x40u));
     func_08C392A4(game, object, text_08CB3F98, copy_pair(pointer_cast<Object_08AB5B2C_source_copy_pair>(method_08C9039C), 0x38u));
-    func_08C39108(game, object, text_08CB3FA4, copy_pair(pointer_cast<Object_08AB5B2C_source_copy_pair>(method_08C90394), 0x30u));
+    add_paired_method_from_pairs(game, object, text_08CB3FA4, copy_pair(pointer_cast<Object_08AB5B2C_source_copy_pair>(method_08C90394), 0x30u));
     func_08C38F6C(game, object, text_08CB3FB0, copy_pair(pointer_cast<Object_08AB5B2C_source_copy_pair>(method_08C9038C), 0x28u));
     func_08C38DD0(game, object, text_08CB3FBC, copy_pair(pointer_cast<Object_08AB5B2C_source_copy_pair>(method_08C90384), 0x20u));
-    func_08C38C34(game, object, text_08CB3FC8, copy_pair(pointer_cast<Object_08AB5B2C_source_copy_pair>(method_08C9037C), 0x18u));
+    set_two_pair_property(game, object, text_08CB3FC8, copy_pair(pointer_cast<Object_08AB5B2C_source_copy_pair>(method_08C9037C), 0x18u));
     func_08C38A98(game, object, text_08CB3FD4, copy_pair(pointer_cast<Object_08AB5B2C_source_copy_pair>(method_08C90374), 0x10u));
     func_08C388FC(game, object, text_08CB3FE0, copy_pair(pointer_cast<Object_08AB5B2C_source_copy_pair>(method_08C9036C), 0x8u));
     return register_attribute(game, object, text_08CB3FF0, 0x08AB57E4u, 0x08AB57E4u);
@@ -719,32 +719,32 @@ GT_FUNCTION(0x08AB5F5Cu, hBinaryReader_readLong, DoubleWord, (Game &game, Ptr<Ob
 
 GT_FUNCTION(0x08AB5F64u, hBinaryReader_readUByte, DoubleWord, (Game &game, u32 stream)) {
     GT_FRAME(0x10u);
-    return func_08C39CD8(game, stream);
+    return read_unsigned_byte_from_stream(game, stream);
 }
 
 GT_FUNCTION(0x08AB5F80u, hBinaryReader_readUShort, DoubleWord, (Game &game, Ptr<Object_08AB5F80> self)) {
     GT_FRAME(0x10u);
-    return func_08C39D10(game, self);
+    return read_unsigned_short_with_byte_order(game, self);
 }
 
 GT_FUNCTION(0x08AB5F9Cu, hBinaryReader_readUInt, Word, (Game &game, Ptr<Object_08AB5F9C> self)) {
-    return func_08C39D94(game, self);
+    return read_unsigned_int_with_byte_order(game, self);
 }
 
 GT_FUNCTION(0x08AB5FA4u, hBinaryReader_readULong, DoubleWord, (Game &game, Ptr<Object_08AB5F5C> self)) {
-    return func_08C39E0C(game, self);
+    return read_unsigned_long_via_eight_bytes(game, self);
 }
 
 // Returns the callee's integer result reinterpreted as a float.
 GT_FUNCTION(0x08AB5FACu, hBinaryReader_readFloat, Float, (Game &game, Ptr<Object_08AB5F9C> self)) {
     GT_FRAME(0x10u);
-    const u32 bits = func_08C39D94(game, self);
+    const u32 bits = read_unsigned_int_with_byte_order(game, self);
     return std::bit_cast<float>(bits);
 }
 
 GT_FUNCTION(0x08AB5FCCu, hBinaryReader_readDouble, DoubleWord, (Game &game, Ptr<Object_08AB5F5C> self)) {
     GT_FRAME(0x10u);
-    return func_08C39E0C(game, self);
+    return read_unsigned_long_via_eight_bytes(game, self);
 }
 
 GT_FUNCTION(0x08AB5FE8u, hBinaryReader_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -1041,7 +1041,7 @@ GT_FUNCTION(0x08AB70A4u, forward_to_member_object_2, Void, (Game &game, Ptr<Obje
     const u32 object = node->fC;
     if (object == 0u) gt_core_null_object_check(game);
     frame.close();
-    func_08AAE4E4(game, object, arg);
+    insert_recursive_value_into_list(game, object, arg);
 }
 
 // 0x08AB7190 (a0 = object, a1 = destination): two temporaries — 0x08AB7054(sp+8, a0) and 0x08AB7004(sp+4, a0) —

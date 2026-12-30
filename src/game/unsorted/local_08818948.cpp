@@ -118,11 +118,11 @@ GT_FUNCTION(0x08A24C50u, func_08A24C50, Void, (Game &game, Ptr<Object_08A237A8> 
     func_08AB9118(game);
 }
 
-GT_FUNCTION(0x08A737ECu, func_08A737EC, Word, (Game &game, Ptr<Object_08A737EC> self, u32 out, u32, u32 holder_ref)) {
+GT_FUNCTION(0x08A737ECu, divide_signed_half_member, Word, (Game &game, Ptr<Object_08A737EC> self, u32 out, u32, u32 holder_ref)) {
     return divide_through(game, self, out, holder_ref, 0x38u, text_08CB0BA8, Field::SignedHalf);
 }
 
-GT_FUNCTION(0x08A96560u, func_08A96560, Word, (Game &game, Ptr<Object_08A737EC> self, u32 out, u32, u32 holder_ref)) {
+GT_FUNCTION(0x08A96560u, divide_signed_byte_through, Word, (Game &game, Ptr<Object_08A737EC> self, u32 out, u32, u32 holder_ref)) {
     return divide_through(game, self, out, holder_ref, 0x34u, text_08CB21E8, Field::SignedByte);
 }
 

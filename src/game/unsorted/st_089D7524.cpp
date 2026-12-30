@@ -28,7 +28,7 @@ GT_FUNCTION(0x089D7524u, func_089D7524, Word, (Game &game)) {
 GT_FUNCTION(0x089D7D14u, func_089D7D14, Word, (Game &game, Ptr<u32> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089D7D14_answer> answer = func_08C044BC(game);
+        const Ptr<Object_089D7D14_answer> answer = get_static_map(game);
         if (answer->f14 != 0u) return answer;
     }
     return func_0897D66C(game);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x089D86DCu, mInterpolator_enlist_at_start, Word, (Game &game)) {
 GT_FUNCTION(0x089D8EB8u, mInterpolator_property_map, Word, (Game &game, Ptr<mInterpolator> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089D8EB8_answer> answer = func_08C04F64(game);
+        const Ptr<Object_089D8EB8_answer> answer = get_minterpolator_property_map(game);
         if (answer->f14 != 0u) return answer;
     }
     return mActor_property_map(game, pointer_cast<mNode>(self));
@@ -55,7 +55,7 @@ GT_FUNCTION(0x089D95C4u, mInterpolator_fill_class, Word, (Game &game)) {
 }
 
 // Copies the word at src+0x10 into self+0x170+0x10 after 0x089641C4(self+0x170), unless src is already self+0x170.
-GT_FUNCTION(0x089DA90Cu, func_089DA90C, Void, (Game &game, Ptr<Object_089DA90C> holder, Ptr<Object_089DA90C_1> source)) {
+GT_FUNCTION(0x089DA90Cu, assign_holder_member_from_source, Void, (Game &game, Ptr<Object_089DA90C> holder, Ptr<Object_089DA90C_1> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089DA90C_member> member = address_of(holder->f170);
     if (member != source) {
@@ -117,7 +117,7 @@ GT_FUNCTION(0x089DB5CCu, set_color_2, Void, (Game &game, Ptr<mImageShape> self, 
 GT_FUNCTION(0x089DB74Cu, mImageShape_property_map, Word, (Game &game, Ptr<mImageShape> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089DB74C_answer> answer = func_08C07064(game);
+        const Ptr<Object_089DB74C_answer> answer = get_m(game);
         if (answer->f14 != 0u) return answer;
     }
     return mWidget_property_map(game, pointer_cast<mNode>(self));

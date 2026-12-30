@@ -134,12 +134,12 @@ GT_FUNCTION(0x088DFA68u, join_race_with_key, Word, (Game &game, Ptr<Object_08865
         return 0u;
     }
     put8(game, word(game, object + 0x130u), 0xFFu);
-    if (func_088E44BC(game, object->f5E8.f28.f2C.f4, key) == 0u) {
+    if (prepare_pair_for_join(game, object->f5E8.f28.f2C.f4, key) == 0u) {
         return 0u;
     }
-    const u32 made = func_088E4924(game);
+    const u32 made = create_join_request_object(game);
     read_header_from_buffer(game, address_of(object->f4[0u]), made);
-    func_088DF790(game, object);
+    reset_race_state_and_entries(game, object);
     const Ptr<Object_08891080_2> handler = word(game, object + 0x148u);
     if (handler != 0u) {
         s32 number = -1;
@@ -201,7 +201,7 @@ GT_FUNCTION(0x088DFDA0u, refresh_session_screen, Void, (Game &game, Ptr<Object_0
 }
 
 // Forwards to virtual +0x7C of the object held at owner, with (object, index, 0, 0, 1, -1).
-GT_FUNCTION(0x088E469Cu, func_088E469C, Void, (Game &game, Ptr<Object_088DE24C_2> owner, u32 index)) {
+GT_FUNCTION(0x088E469Cu, forward_active_slot_to_session, Void, (Game &game, Ptr<Object_088DE24C_2> owner, u32 index)) {
     const Ptr<Object_088EB410> object = owner->f0;
     const Ptr<Object_088E444C_table> table = object->f0;
     call_address(game, table->f7C, {object, index, 0u, 0u, 1u, 0xFFFFFFFFu});

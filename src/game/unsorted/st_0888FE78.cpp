@@ -70,7 +70,7 @@ GT_FUNCTION(0x08890448u, read_header_block, Void, (Game &game, u32 self, Ptr<Obj
 GT_FUNCTION(0x08891460u, reset_object, Void, (Game &game, Ptr<Object_08891014> object)) {
     {
         GT_FRAME(0x10u);
-        func_08891424(game, object);
+        reset_fields_to_defaults(game, object);
     }
     func_0889144C(game, object);
 }
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08891A74u, split_buffer_into_three, Word, (Game &game, Ptr<Object_
 
 // a0 = self. Gets a handle from 0x088DF160 (0x481907FF = none) and, if the info of 0x088DA788 is free (+0x199) and the handle
 // is not above the current slot's (+0x50), swaps slots and registers it (0x08891488). Returns 1 once registered, else 0.
-GT_FUNCTION(0x08891C5Cu, func_08891C5C, Void, (Game &game, Ptr<Object_08891014> self)) {
+GT_FUNCTION(0x08891C5Cu, register_handle_with_slot_swap, Void, (Game &game, Ptr<Object_08891014> self)) {
     GT_FRAME(0x10u);
     const u32 handle = get_entry_data_word(game, self->f4, self->f18);
     if (handle == 0x481907FFu) {

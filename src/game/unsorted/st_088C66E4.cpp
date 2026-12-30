@@ -225,7 +225,7 @@ GT_FUNCTION(0x088C8130u, draw_end_faded_strip, Void, (Game &game, Ptr<Object_088
     const u32 total_slot = frame.at(0x30u);
     const u32 pair_slot = frame.at(0x34u);
     const u32 block_slot = frame.at(0x38u);
-    const Ptr<Vector3> point = func_08AF26F0(game, key);
+    const Ptr<Vector3> point = get_active_object_vector(game, key);
     const float x = point->x;
     const float y = point->y;
     const float z = point->z;
@@ -309,7 +309,7 @@ GT_FUNCTION(0x088CB668u, compute_placement_position, Void, (Game &game, Ptr<Obje
     const float depth = float_at(game, request + 0x2Cu);
     const float across = float_at(game, request + 0x28u);
     const float height = float_at(game, request + 0x30u);
-    func_089545BC(game, matrix);
+    reset_surface_query_record(game, matrix);
     const float mirrored = -depth;
     const float raised = lift + 1.0f;
     put8(game, frame.at(0x3Cu), 1u);

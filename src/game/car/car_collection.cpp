@@ -67,7 +67,7 @@ GT_FUNCTION(0x0881A840u, get_car_record, Word, (Game &game, u32 collection, u32,
 GT_FUNCTION(0x0881A8F0u, get_owned_car_count, Word, (Game &game, u32 collection, u32 second, u32 code_low, u32 code_high)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0881A8F0_record> record = get_car_record(game, collection, second, code_low, code_high);
-    const s32 colors = static_cast<s32>(func_08930458(game, code_low, code_high));
+    const s32 colors = static_cast<s32>(get_car_entry_count(game, code_low, code_high));
     u32 total = 0u;
     for (s32 i = 0; i < colors; ++i) total += record->f2[i] & 0xFu;
     return total;
@@ -184,12 +184,12 @@ GT_FUNCTION(0x0881D674u, MCarCollection_getCarCount, Void, (Game &game, u32 resu
     return_integer(game, result, frame.at(0x0u), count);
 }
 
-// getRecentlyRodeCars() -> the recently driven cars (func_0881D994).
+// getRecentlyRodeCars() -> the recently driven cars (populate_recently_rode_cars_list).
 GT_FUNCTION(0x0881DAD8u, MCarCollection_getRecentlyRodeCars, Void, (Game &game, u32 result, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     const u32 core = collection_core(game, self, address_of(local_4));
-    return_list(game, result, frame.at(0x0u), with_words<func_0881D994>, core);
+    return_list(game, result, frame.at(0x0u), with_words<populate_recently_rode_cars_list>, core);
 }
 
 // getMyCarTypeCountEachMaker() -> the owned car types per maker (count_cars_per_maker(out, core, 1)).

@@ -128,7 +128,7 @@ GT_FUNCTION(0x08BBD1B8u, unlink_list_node, DoubleWord, (Game &game, Ptr<Object_0
 // Calls the virtual at +0x108 of self with a1 = a two-byte scratch in the frame and a2 = 2. When it answers 2, the scratch bytes
 // are packed: byte i goes to bit 8 * i (8 * (1 - i) when the word at +0x24 is non-zero), OR-ed together and kept to 16 bits
 // (unsigned); otherwise 0. Returns the packed value in v0 and the last shift (2 on the other path) in v1.
-GT_FUNCTION(0x08C39D10u, func_08C39D10, DoubleWord, (Game &game, Ptr<Object_08AB5F80> self)) {
+GT_FUNCTION(0x08C39D10u, read_unsigned_short_with_byte_order, DoubleWord, (Game &game, Ptr<Object_08AB5F80> self)) {
     GT_FRAME(0x20u);
     const u32 scratch = frame.at(0u);
     const u32 answer = call_virtual(game, self, 0x108u, {self, scratch, 2u}).v0;

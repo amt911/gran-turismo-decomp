@@ -54,7 +54,7 @@ GT_FUNCTION(0x08C437F8u, run_display_list_command, Word, (Game &game, Ptr<Object
     const auto table_entry = [&] { return table + stream_half_468(game, start + 1u) * 4u; };
     // Hands an entry of self's array of 48-byte elements to 0x08AF8624.
     const auto draw_element = [&](u32 element) {
-        func_08AF8624(game, self->f38 + element * 48u, data->f0);
+        forward_element_if_enabled(game, self->f38 + element * 48u, data->f0);
     };
 
     switch (command) {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08C437F8u, run_display_list_command, Word, (Game &game, Ptr<Object
     case 2: {
         const u32 value = stream_half_468(game, start + 1u);
         cursor->f0 = start + 3u;
-        func_08AFA208(game, self, data->f0, 1u, value, context);
+        run_entry_by_selector(game, self, data->f0, 1u, value, context);
         break;
     }
 

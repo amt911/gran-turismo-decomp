@@ -103,7 +103,7 @@ GT_FUNCTION(0x0885E3F0u, func_0885E3F0, Word, (Game &game)) {
 }
 
 // Address of byte 6 of record index (0x50 bytes each, from +0x4120 of the block self points to), or 0 when its byte +0x17 is 0.
-GT_FUNCTION(0x0885E524u, func_0885E524, Word, (Game &game, Ptr<Object_0885E524> self, u32 index)) {
+GT_FUNCTION(0x0885E524u, get_flagged_record_byte, Word, (Game &game, Ptr<Object_0885E524> self, u32 index)) {
     const Ptr<Object_0885E524_record> record = address_of(self->f0->f4120[index]);
     return record->f17 != 0u ? record + 6u : 0u;
 }

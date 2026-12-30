@@ -80,7 +80,7 @@ GT_FUNCTION(0x089CC7A8u, reserve_capacity_locked, Void, (Game &game, Ptr<Object_
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kLock);
-        func_08B864EC(game, address_of(self->f14), argument_value);
+        reserve_byte_string_capacity(game, address_of(self->f14), argument_value);
     }
     gt_libc_page_heap_heap_unlock(game, kLock);
 }
@@ -134,11 +134,11 @@ GT_FUNCTION(0x089CC960u, is_next_item_key, Word, (Game &game, Ptr<Object_0896E9F
     return inside ? 1u : 0u;
 }
 
-// mListBox_flag_event_from_own_object(this, _, other) -> 1; func_0897006C(...) first, and +0x1C0 = 1 when the virtual +0x118 of other
+// mListBox_flag_event_from_own_object(this, _, other) -> 1; mWidget_notify_object_of_child(...) first, and +0x1C0 = 1 when the virtual +0x118 of other
 // returns this.
 GT_FUNCTION(0x089CCA00u, mListBox_flag_event_from_own_object, Word, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08809BB0_1> child, Ptr<Object_089CCA00_2> other)) {
     GT_FRAME(0x10u);
-    (void)func_0897006C(game, pointer_cast<Object_08808D54>(self), child, other);
+    (void)mWidget_notify_object_of_child(game, pointer_cast<Object_08808D54>(self), child, other);
     if (call_pointer(game, other->f0->f118, {other}).v0 == self) self->fF0.fCC.f4 = 1u;
     return 1u;
 }
@@ -183,15 +183,15 @@ GT_FUNCTION(0x089CD060u, mListBox_reload_and_reset_list, Void, (Game &game, Ptr<
     self->fF0.fC0 = 0u;
     self->fF0.fC8 = 0u;
     Symbol_from_text(game, &first, text_08CA6918);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), self + 0x17Cu, address_of(first));
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), self + 0x17Cu, address_of(first));
     Symbol_release(game, &first.f0);
     GT_LOCAL(Object_08A69B3C, second, 8u);
     Symbol_from_text(game, &second, text_08CA6928);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), self + 0x180u, address_of(second));
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), self + 0x180u, address_of(second));
     Symbol_release(game, &second.f0);
     GT_LOCAL(Object_08A69B3C, third, 4u);
     Symbol_from_text(game, &third, text_08CA6938);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), extra, address_of(third));
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), extra, address_of(third));
     Symbol_release(game, &third.f0);
     const Ptr<Object_089CD060_present> present = self->fF0.f94;
     if (present != 0u) {
@@ -199,11 +199,11 @@ GT_FUNCTION(0x089CD060u, mListBox_reload_and_reset_list, Void, (Game &game, Ptr<
     }
     GT_LOCAL(Object_08A69B3C, fourth, 0u);
     Symbol_from_text(game, &fourth, text_08CA6948);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), extra, address_of(fourth));
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), extra, address_of(fourth));
     Symbol_release(game, &fourth.f0);
 }
 
-GT_FUNCTION(0x089CD180u, func_089CD180, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
+GT_FUNCTION(0x089CD180u, get_list_item_height, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     const u32 answer = self->fF0.f30;
     return float_at(game, self + (answer != 0u ? 0x15Cu : 0x158u));
 }
@@ -213,7 +213,7 @@ GT_FUNCTION(0x089CD19Cu, func_089CD19C, Float, (Game &game, Ptr<Object_0896E9F4_
     return float_at(game, self + (answer != 0u ? 0x158u : 0x15Cu));
 }
 
-// func_089CD180 with other constants:
+// get_list_item_height with other constants:
 GT_FUNCTION(0x089CD1B8u, func_089CD1B8, Float, (Game &game, Ptr<Object_089CD1B8> self)) {
     const u32 answer = self->f120;
     return float_at(game, self + (answer != 0u ? 0x13Cu : 0x138u));
@@ -354,7 +354,7 @@ GT_FUNCTION(0x089CDDF8u, replace_selected_object, Void, (Game &game, Ptr<Object_
         if (handle != 0u) {
             object = holder;
             if (object == 0u) gt_core_null_object_check(game);
-            func_089BAA60(game, object, handle);
+            notify_attached_listener(game, object, handle);
         }
         gt_core_holder_destroy(game, &holder);
     }
@@ -629,7 +629,7 @@ GT_FUNCTION(0x089CFE68u, set_item_count_2, Void, (Game &game, Ptr<Object_0896E9F
     if (count < other_size) {
         const u32 bytes = count << 2;
         put(game, frame.at(0x48u), bytes);
-        func_08C028F0(game, other, other_begin + bytes, address_of(other_end->f0[0u].f0));
+        erase_box_vector_elements(game, other, other_begin + bytes, address_of(other_end->f0[0u].f0));
     } else {
         fill_insert_holders(game, other, other_end, count - other_size, address_of(local_C));
         put(game, frame.at(0x48u), count << 2);
@@ -672,12 +672,12 @@ GT_FUNCTION(0x089CFE68u, set_item_count_2, Void, (Game &game, Ptr<Object_0896E9F
         put(game, frame.at(0x34u), frame.at(0x28u));
         const u32 key = mNodeEvent_the_class(game);
         local_0 = key;
-        const Ptr<Object_08B5F174> node = func_08BF9104(game, frame.at(0x24u), address_of(local_0));
+        const Ptr<Object_08B5F174> node = find_event_tree_lower_bound(game, frame.at(0x24u), address_of(local_0));
         Ptr<Object_08B5F174> entry = node;
         if (node == frame.at(0x28u) || local_0 < node->f10.f0) {
             local_18[0] = local_0;
             local_18[1] = 0u;
-            entry = func_08BF99BC(game, frame.at(0x24u), node, address_of(local_18[0]));
+            entry = hint_insert_first_tree_family(game, frame.at(0x24u), node, address_of(local_18[0]));
         }
         const Ptr<Object_08A5D460> block = static_cast<u32>(operator_new(game, 0xCu));
         block->f0 = pointer_cast<Object_08C27E30_table>(methods_08CCF278);
@@ -688,7 +688,7 @@ GT_FUNCTION(0x089CFE68u, set_item_count_2, Void, (Game &game, Ptr<Object_0896E9F
         put(game, frame.at(0x3Cu), self);
         func_089A9314(game, word(game, frame.at(0x44u)), address_of(local_20));
         local_20 = methods_08CCF268;
-        func_089FD82C(game, pointer_cast<Object_089FD794>(&local_20));
+        destroy_tree_object_registry(game, pointer_cast<Object_089FD794>(&local_20));
     }
     gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
     func_08B1C47C(game);

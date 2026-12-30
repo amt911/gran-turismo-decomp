@@ -74,7 +74,7 @@ GT_FUNCTION(0x08C709B8u, func_08C709B8, Void, (Game &game, Ptr<Object_08C6FF80> 
     const Ptr<Object_08C6FF80> answer = self;
     const Ptr<Object_08B6534C> subobject = address_of(self->f4);
     answer->f4.f0 = value;
-    func_08B6543C(game, subobject);
+    destroy_callback_list_and_reference(game, subobject);
 }
 
 GT_FUNCTION(0x08C709DCu, func_08C709DC, Void, (Game &game, Ptr<Object_08C709A4> self)) {
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08C709F0u, destroy_and_delete_3, Void, (Game &game, Ptr<Object_08C
         GT_FRAME(0x10u);
         self->f0 = methods_08CDBD94;
         self->f4.f0 = methods_08CDB088;
-        func_08B6543C(game, address_of(self->f4));
+        destroy_callback_list_and_reference(game, address_of(self->f4));
     }
     operator_delete(game, self);
 }
@@ -529,7 +529,7 @@ GT_FUNCTION(0x08C72E34u, Streambuf_construct_3, Void, (Game &game, Ptr<Object_08
     self->f10 = 0u;
     self->f14 = 0u;
     self->f18 = 0u;
-    func_08B5E0EC(game, address_of(self->f1C));
+    retain_global_object_reference(game, address_of(self->f1C));
 }
 
 // Streambuf_construct_3 with other constants:
@@ -541,7 +541,7 @@ GT_FUNCTION(0x08C72E64u, Streambuf_construct_4, Void, (Game &game, Ptr<Object_08
     self->f10 = 0u;
     self->f14 = 0u;
     self->f18 = 0u;
-    func_08B5E0EC(game, address_of(self->f1C));
+    retain_global_object_reference(game, address_of(self->f1C));
 }
 
 GT_FUNCTION(0x08C72E94u, func_08C72E94, Void, (Game &game, Ptr<Object_08C72E94> self, u32 first, u32 second, u32 third)) {
@@ -637,7 +637,7 @@ GT_FUNCTION(0x08C72FBCu, Streambuf_pbackfail, Word, (Game &)) {
 }
 
 // Next byte of a buffered stream; the virtual refill (slot +0x28) when it is empty.
-GT_FUNCTION(0x08C7303Cu, func_08C7303C, Word, (Game &game, Ptr<Object_08C7303C> self)) {
+GT_FUNCTION(0x08C7303Cu, read_next_byte, Word, (Game &game, Ptr<Object_08C7303C> self)) {
     const Ptr<Object_08C7303C_cursor> cursor = self->f8;
     if (cursor < self->fC) {
         const u32 result = cursor->f0;
@@ -665,7 +665,7 @@ GT_FUNCTION(0x08C730E4u, unget_byte, Word, (Game &game, Ptr<Object_08C730E4> sel
 }
 
 // Writes one byte to a buffered stream, or calls the virtual overflow when full.
-GT_FUNCTION(0x08C7311Cu, func_08C7311C, Word, (Game &game, Ptr<Object_08C7311C> self, u32 input_byte)) {
+GT_FUNCTION(0x08C7311Cu, write_byte, Word, (Game &game, Ptr<Object_08C7311C> self, u32 input_byte)) {
     const Ptr<Object_08C7311C_at_> at = self->f14;
     const u32 end = self->f18;
     const u32 character = static_cast<u32>(static_cast<s32>(static_cast<s8>(input_byte)));

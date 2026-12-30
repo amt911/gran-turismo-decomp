@@ -113,7 +113,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
         call_virtual(game, event, 0x6Cu, {event}).v0 == 0u) {
         s32 i = 0;
         for (; i < signed_of(func_08893674(game, pointer_cast<Object_08893674>(session))); ++i) {
-            const Ptr<Object_08867DE8_record> record = func_088937A8(game, session, static_cast<u32>(i));
+            const Ptr<Object_08867DE8_record> record = get_race_session_record(game, session, static_cast<u32>(i));
             record->f3 = 0u;
             record->f143 = 0u;
         }
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
     const u32 count = call_virtual(game, event, 8u, {event, event}).v0;
     put(game, frame.at(0x58u), count);
     const u32 entry_count = call_virtual(game, event, 0x14u, {event}).v0;
-    const Ptr<Object_08892BE0> table = func_08893788(game, session);
+    const Ptr<Object_08892BE0> table = get_voice_table_record(game, session);
     put(game, frame.at(0x34u), table);
     const Ptr<Object_0888A9B8> area = address_of(self->f608[self->f3E78]);
     const u32 setting_count = call_virtual(game, event, 0x3Cu, {event, self, *event}).v0;
@@ -318,7 +318,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
     }
 
     // The camera block of the table.
-    func_088CBFD4(game);
+    get_driving_line_disp_flags(game);
     table->f26A4 = 1u;
     const u32 position = get_first_record_first_block(game);
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, table + 0x26A8u + offset, word(game, position + offset));
@@ -336,7 +336,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
     s32 slot = 0;
     for (; slot < signed_of(func_08893674(game, pointer_cast<Object_08893674>(session))); ++slot, put(game, frame.at(0x4Cu), static_cast<u32>(slot))) {
         const u32 number = static_cast<u32>(slot);
-        const Ptr<Object_08867DE8_record_v2> record = func_088937A8(game, session, number);
+        const Ptr<Object_08867DE8_record_v2> record = get_race_session_record(game, session, number);
         const u32 group = call_virtual(game, source, 0xCu, {source, number, 0u}).v0;
         const u32 member = call_virtual(game, group, 0xCu, {group, 0u}).v0;
         put(game, frame.at(0x48u), member);

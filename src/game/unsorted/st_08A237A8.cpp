@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A23E10u, MEngineSound_allocate, Void, (Game &game, u32, u32 sour
 
 // Constructor of the object in argument 0: its two list links (+0x10, +0x34), vtables, default fields and the resource
 // 0x08ABB9E8 returns at +0x58; both links then point back to the object.
-GT_FUNCTION(0x08A24D04u, func_08A24D04, Void, (Game &game, Ptr<Object_08A24D04> self)) {
+GT_FUNCTION(0x08A24D04u, construct_engine_sound_member, Void, (Game &game, Ptr<Object_08A24D04> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08911ED8_2> first_link = address_of(self->f10);
     func_08AB9270(game, self);
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08A26124u, MUnit_GetUnitKeywordOfVelocity, Void, (Game &game, u32 
 // and phase 0 tail-calls 0x08A26DA8, both on 0x08CF64FC.
 GT_FUNCTION(0x08A26E3Cu, run_static_init_or_fini, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return func_08A26D68(game, &g_08CF64FC);
+        if (priority == 0xFFFFu) return construct_static_light_mutex(game, &g_08CF64FC);
     } else if (phase == 0u) {
         if (priority == 0xFFFFu) return func_08A26DA8(game, &g_08CF64FC);
     }
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A28D8Cu, MProductInformation_SetGameProductNumberShort, Void, (G
 
 // Static constructor/destructor dispatch: with priority (argument 1) 0xFFFF, phase (argument 0) 1 constructs the objects
 // at 0x08CF6558 and 0x08CF6540, phase 0 destroys them in reverse order.
-GT_FUNCTION(0x08A29688u, func_08A29688, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A29688u, dispatch_script_static_objects, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase != 1u && phase != 0u) {
         return 1u;
     }

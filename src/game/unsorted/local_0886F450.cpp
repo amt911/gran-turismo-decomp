@@ -42,7 +42,7 @@ void release_shared_string(Game &game, u32 text, u32 frame_base) {
 // 0x088662A8 (a0 = object, a1 = argument, a2 = argument): gt_libc_memset(object, 0, argument), then under the lock
 // 0x08CE2DCC (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock) serialize_record_2(argument, object, func_088666E8()) is built into a value object
 // at sp (create_car_parameter) by func_088A6AB4, and copy_record_out(Class_08CC1FF0_construct(sp+8) after CarDriverParameter_set_type) is called twice on it;
-// the temporaries are destroyed (func_088978B4, release_info_and_object) and v0 is the last call's.
+// the temporaries are destroyed (release_held_object_2, release_info_and_object) and v0 is the last call's.
 // 0x0886F450 (a0 = object): two shared strings (the +0x130 and +0x134 members of the object at +0x70) are released:
 // swap_string_data fills a slot with each rep, then the copy-on-write release runs (rep compared with the empty rep
 // 0x08D75298, exchange_and_add steps the count, free_memory_3 frees).

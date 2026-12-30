@@ -41,7 +41,7 @@ void set_enabled(Game &game, u32 object) {
 u32 build_handle(Game &game, u32 object, u32 text, u32 holder, u32 source) {
     Symbol_from_text(game, text, source);
     func_08969160(game, holder);
-    func_08A7BFD0(game, object, holder, text);
+    lookup_named_value_by_key(game, object, holder, text);
     const u32 handle = word(game, holder);
     gt_core_holder_destroy(game, holder);
     Symbol_release(game, text);

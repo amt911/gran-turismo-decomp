@@ -40,7 +40,7 @@ GT_FUNCTION(0x089F86F8u, mFaceColorInterpolator_destroy_2, Word, (Game &game, Pt
     object->f0 = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
     object->f38 = methods_08CC7E24;
     const Ptr<Object_08BE834C> end = pointer_cast<Object_08BE834C>(object->fA8.f4);
-    func_08BE5B74(game, pointer_cast<Object_08BE5B74>(object->fA8.f0), end, frame.at(0u));
+    destroy_face_color_interpolator_elements(game, pointer_cast<Object_08BE5B74>(object->fA8.f0), end, frame.at(0u));
     const Ptr<Object_08BE834C> data = pointer_cast<Object_08BE834C>(object->fA8.f0);
     object->fA8.f8;
     if (data != 0u) free_memory(game, data);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A4D6F4u, set_colour_4, Void, (Game &game, Ptr<Object_08A4D6F4> o
 }
 
 // Reads 4 bytes through the stream's virtual slot 0x110 and stores them in *out as a big-endian word (zero first).
-GT_FUNCTION(0x08AA1B84u, func_08AA1B84, Void, (Game &game, u32 stream, Ptr<Object_08AA1B84_1> out)) {
+GT_FUNCTION(0x08AA1B84u, read_big_endian_word, Void, (Game &game, u32 stream, Ptr<Object_08AA1B84_1> out)) {
     GT_FRAME(0x20u);
     call_virtual(game, stream, 0x110u, {stream, frame.at(0u), 4u});
     out->f0 = 0u;

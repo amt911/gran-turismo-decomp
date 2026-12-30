@@ -50,7 +50,7 @@ GT_FUNCTION(0x08824670u, mRaceOperator_construct_2, Word, (Game &game, Ptr<mRace
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD458;
     const Ptr<Object_0885C3C8> block = static_cast<u32>(operator_new(game, 0x30u));
-    const u32 result = func_0885C5C0(game, block);
+    const u32 result = construct_race_operator_with_parts(game, block);
     self->f14 = block;
     return result;
 }
@@ -60,7 +60,7 @@ GT_FUNCTION(0x088246C0u, mRaceOperator_construct, Void, (Game &game, Ptr<mRaceOp
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD458;
     const Ptr<Object_0885C3C8> block = static_cast<u32>(operator_new(game, 0x30u));
-    func_0885C5C0(game, block);
+    construct_race_operator_with_parts(game, block);
     self->f14 = block;
 }
 

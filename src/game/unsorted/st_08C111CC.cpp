@@ -54,7 +54,7 @@ GT_FUNCTION(0x08C1C0A4u, insert_string_keyed_node_2, Word, (Game &game, Ptr<Obje
 
 // Inserts a new node with the text of `holder` next to `node` in the list of `owner` and returns it. `left` is forced by
 // `force`, by the end node, or by the text comparing lower. Arguments: owner, force, node, holder.
-GT_FUNCTION(0x08C2FC7Cu, func_08C2FC7C, Word, (Game &game, Ptr<Object_08C2FC7C> owner, u32 force, Ptr<Object_08C2FC7C_2> node, Ptr<Object_08C2FC7C_3> holder)) {
+GT_FUNCTION(0x08C2FC7Cu, insert_text_node, Word, (Game &game, Ptr<Object_08C2FC7C> owner, u32 force, Ptr<Object_08C2FC7C_2> node, Ptr<Object_08C2FC7C_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08C2FC7Cu, func_08C2FC7C, Word, (Game &game, Ptr<Object_08C2FC7C> 
 }
 
 // Same insert as 0x08C333A0 for the owner `tree`, flag `left`, node `parent` and text holder `holder`; returns the new node.
-GT_FUNCTION(0x08C339E8u, func_08C339E8, Word, (Game &game, Ptr<Object_08C339E8> tree, u32 left, Ptr<Object_08B5F174> parent, Ptr<Object_08C339E8_3> holder)) {
+GT_FUNCTION(0x08C339E8u, insert_text_node_3, Word, (Game &game, Ptr<Object_08C339E8> tree, u32 left, Ptr<Object_08B5F174> parent, Ptr<Object_08C339E8_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

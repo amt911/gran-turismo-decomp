@@ -30,7 +30,7 @@ GT_FUNCTION(0x08B03A48u, reset_fully_free_tables, Void, (Game &game, Ptr<Object_
             put16(game, object + 0xEu, 0xFFFFu);
             object->f0.f10 = 0u;
             put16(game, object + 0xCu, 0xFFFFu);
-            func_08C49A28(game, object, pointer_cast<Object_08AFD524>(object->f0.f0), pointer_cast<Object_08C46E38_1>(object->f0.f4));
+            copy_240_byte_records_and_shrink(game, object, pointer_cast<Object_08AFD524>(object->f0.f0), pointer_cast<Object_08C46E38_1>(object->f0.f4));
         }
         const s32 second_bytes = signed_of(word(game, object + 0x48u) - bits(object->f0.f44));
         if (bits(object->f0.f54) == static_cast<u32>(second_bytes >> 3)) {

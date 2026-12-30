@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A50400u, initialize_fonts, Void, (Game &game, Ptr<Object_08A5040
     }
     compute_range_start_offsets(game);
     u32 object = static_cast<u32>(operator_new(game, 0x14u));
-    func_08A4FD08(game, object, text_08CAF384);
+    construct_font_entry(game, object, text_08CAF384);
     self->f8 = pointer_cast<Object_08A4FC60>(Ptr<Object_08A4F76C>(object));
     if (object != 0u) {
         if (load_font_metrics(game, object, self->f0, 0u) != 0u) {
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08A50400u, initialize_fonts, Void, (Game &game, Ptr<Object_08A5040
         }
     }
     object = static_cast<u32>(operator_new(game, 0x60u));
-    func_08A50EC0(game, object);
+    reset_font_object_state(game, object);
     self->fC = object;
     if (object != 0u) open_font_and_start_worker(game, object, self->f4);
 }

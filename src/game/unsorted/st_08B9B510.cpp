@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B9D834u, Class_08CC0B80_construct, Word, (Game &game, Ptr<Object
     self->f0 = 0u;
     self->f4 = 0u;
     self->f8 = 0u;
-    func_08B9D7E0(game, pointer_cast<Object_08B9BD70>(self), element, 0u);
+    construct_indexed_record_handle(game, pointer_cast<Object_08B9BD70>(self), element, 0u);
     return self;
 }
 
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08BA458Cu, Class_08CC1100_delete_object, Void, (Game &game, Ptr<Ob
 }
 
 // Finds node in self's tree: if node == wanted returns vtable[3](self, node, wanted, extra) + extra; else recurses into the children at node+4.
-GT_FUNCTION(0x08BA4830u, func_08BA4830, Word, (Game &game, u32 self, Ptr<Object_08BA4830_1> node, u32 wanted, u32 extra)) {
+GT_FUNCTION(0x08BA4830u, find_tree_node_recursively, Word, (Game &game, u32 self, Ptr<Object_08BA4830_1> node, u32 wanted, u32 extra)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}});
     if (node == wanted) {
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08BA4830u, func_08BA4830, Word, (Game &game, u32 self, Ptr<Object_
         return 0u;
     }
     for (;;) {
-        const u32 result = func_08BA4830(game, self, child, wanted, *extras + extra);
+        const u32 result = find_tree_node_recursively(game, self, child, wanted, *extras + extra);
         if (result != 0u) {
             return result;
         }
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08BA50F0u, Class_08CC1378_destroy_and_delete_object, Void, (Game &
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_08880BAC(game, object);
+        destroy_object_before_free(game, object);
     }
     operator_delete(game, object);
 }

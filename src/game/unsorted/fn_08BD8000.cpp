@@ -36,7 +36,7 @@ GT_FUNCTION(0x08BD972Cu, Class_08CC5608_destroy, Word, (Game &game, Ptr<Object_0
     release_block(game, object->f44.fC);
     release_block(game, object->f44.f4);
     release_block(game, object->f3C);
-    return func_08BD7388(game, pointer_cast<Object_08BAEC24>(object));
+    return destroy_shared_pointer_members(game, pointer_cast<Object_08BAEC24>(object));
 }
 
 // Destroys the chain owned by the object: clears its vtable, releases its holders and string, then frees it.
@@ -598,7 +598,7 @@ GT_FUNCTION(0x08BDBF38u, func_08BDBF38, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08BDBF40u, func_08BDBF40, Word, (Game &game)) {
-    return func_08916474(game);
+    return get_static_zero_flag_instance(game);
 }
 
 GT_FUNCTION(0x08BDBF48u, func_08BDBF48, Word, (Game &game, Ptr<u32> self)) {

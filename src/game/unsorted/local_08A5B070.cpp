@@ -45,7 +45,7 @@ GT_FUNCTION(0x08A5B070u, stArray_assign_from_value, Word, (Game &game, Ptr<stArr
                 if (reference == 0u) gt_core_null_object_check(game);
                 data = reference->fC;
             }
-            func_08A57B54(game, address_of(view), address_of(source->f38), address_of(destination->f18), data + offset);
+            construct_st_record(game, address_of(view), address_of(source->f38), address_of(destination->f18), data + offset);
             const Ptr<Object_08A5B070_made> made = view;
             if (made == 0u) gt_core_null_object_check(game);
             const u32 store = made->f0->fF4;

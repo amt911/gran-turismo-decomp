@@ -98,7 +98,7 @@ GT_FUNCTION(0x088950E0u, read_next_record, Word, (Game &game, Ptr<Object_08894B7
 
 // Returns 1 when the object has a 0x6C field, its virtual +0x24 returns non-zero, and the 32 bytes of 0x0892BB10(field)
 // pass 0x0892B538 and 0x0892B4B0 on object+0x100 with both signed halfwords +8 and +0xA of the buffer <= 0; else 0.
-GT_FUNCTION(0x08896228u, func_08896228, Word, (Game &game, Ptr<Object_08895E74> self)) {
+GT_FUNCTION(0x08896228u, update_input_state_check_halfwords, Word, (Game &game, Ptr<Object_08895E74> self)) {
     GT_FRAME(0x30u);
     u32 result = 0u;
     if (self->f6C != 0u) {

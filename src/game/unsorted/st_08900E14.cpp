@@ -15,7 +15,7 @@ using namespace structured;
 
 // Float at index a2 of the table at word(a0 + 0x48) (entries 8 bytes, the second word points at floats indexed by a1 * 4).
 // f0 = 0.0 unless a2 < the count at +0x44 (signed). v0 = 1 when in range, else 0 (and 0 is returned).
-GT_FUNCTION(0x08900E14u, func_08900E14, Float, (Game &game, Ptr<Object_08900DE8> self, u32 column, u32 index)) {
+GT_FUNCTION(0x08900E14u, get_second_pair_row_value, Float, (Game &game, Ptr<Object_08900DE8> self, u32 column, u32 index)) {
     const u32 count = self->f44;
     const bool in_range = signed_of(index) < signed_of(count);
     if (!in_range) return 0.0f;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x089032FCu, get_entry_index_range, Void, (Game &game, Ptr<Object_08
 }
 
 // Float i of row j (rows of 8 bytes at +0x58, the float array at +4 of each); 0.0 unless j < the u16 count at +0x38.
-GT_FUNCTION(0x0890337Cu, func_0890337C, Float, (Game &game, Ptr<Object_08903350> self, u32 column, u32 row_index)) {
+GT_FUNCTION(0x0890337Cu, get_first_pair_row_value, Float, (Game &game, Ptr<Object_08903350> self, u32 column, u32 row_index)) {
     const u32 count = self->f38;
     if (!(signed_of(row_index) < signed_of(count))) return 0.0f;
     const Ptr<Object_0890337C_row> row = self->f58 + row_index * 8u;

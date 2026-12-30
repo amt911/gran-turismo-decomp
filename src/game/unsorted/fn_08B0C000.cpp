@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B0C43Cu, func_08B0C43C, Word, (Game &game, Ptr<Object_08B0C43C> 
 
 // 0x08B0C71C (a0 = an object): with the byte at +0x16 zero it answers -1; otherwise it clears the byte, 0x08B0C43C(object)
 // and, when that answers non-null, a tail call through its vtable slot 0x78 with (object, object).
-GT_FUNCTION(0x08B0C71Cu, func_08B0C71C, Word, (Game &game, Ptr<Object_08AC0290_1> self)) {
+GT_FUNCTION(0x08B0C71Cu, close_open_file_through_device, Word, (Game &game, Ptr<Object_08AC0290_1> self)) {
     Ptr<Object_08B0C71C_member> member = 0u;
     u32 target = 0u;
     {
@@ -131,13 +131,13 @@ GT_FUNCTION(0x08B0C71Cu, func_08B0C71C, Word, (Game &game, Ptr<Object_08AC0290_1
     return call_pointer(game, target, {member, self}).v0;
 }
 
-// close_and_release_file(this) -> func_08B0C71C(this) (-1 when +0x8 is clear), then detach_and_release_object(this).
+// close_and_release_file(this) -> close_open_file_through_device(this) (-1 when +0x8 is clear), then detach_and_release_object(this).
 GT_FUNCTION(0x08B0C778u, close_and_release_file, Word, (Game &game, Ptr<Object_08AC0290_1> self)) {
     if (self->f8 == 0u) {
         return 0xFFFFFFFFu;
     }
     GT_FRAME(0x10u);
-    const u32 result = func_08B0C71C(game, self);
+    const u32 result = close_open_file_through_device(game, self);
     (void)detach_and_release_object(game, self);
     return result;
 }
@@ -153,9 +153,9 @@ GT_FUNCTION(0x08B0C808u, Class_08CD7B80_destroy, Word, (Game &game, Ptr<Object_0
     return func_08B0C1D8(game, pointer_cast<Object_08B0C1D8>(self));
 }
 
-// func_08B0C880(this) -> the device's (func_08B0C43C) virtual +0x7C(this), -1 without one; success sets the
+// open_file_through_device(this) -> the device's (func_08B0C43C) virtual +0x7C(this), -1 without one; success sets the
 // open flag +0x16.
-GT_FUNCTION(0x08B0C880u, func_08B0C880, Word, (Game &game, Ptr<Object_08AC0290_1> self)) {
+GT_FUNCTION(0x08B0C880u, open_file_through_device, Word, (Game &game, Ptr<Object_08AC0290_1> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B0C880_device> device = func_08B0C43C(game, pointer_cast<Object_08B0C43C>(self));
     if (device == 0u) return 0xFFFFFFFFu;
@@ -191,19 +191,19 @@ GT_FUNCTION(0x08B0C9B8u, process_transfer_request, Word, (Game &game, u32, Ptr<O
         const u32 borrow = size_low < left_low ? 1u : 0u;
         const u32 left_high = size_high - offset_high;
         if (left_high - borrow == 0u && left_low < length) length = left_low;
-        result = func_08B0C880(game, request);
+        result = open_file_through_device(game, request);
         if (static_cast<s32>(result) >= 0) {
             bool ready = true;
             if ((offset_low | offset_high) != 0u) {
-                result = static_cast<u32>(func_08B0C5C0(game, request, 0u, offset_low, offset_high));
+                result = static_cast<u32>(seek_file(game, request, 0u, offset_low, offset_high));
                 if (static_cast<s32>(result) < 0) {
                     ready = false;
                 } else {
-                    const u64 both = func_08B0C56C(game, request);
+                    const u64 both = call_handle_virtual_doubleword(game, request);
                     const u32 position = static_cast<u32>(both);
                     if (position != offset_low || static_cast<u32>(both >> 32) != offset_high) {
-                        func_08B0C71C(game, request);
-                        func_08B0C71C(game, request);
+                        close_open_file_through_device(game, request);
+                        close_open_file_through_device(game, request);
                         request->f4 = 0xFu;
                         result = 0xFFFFFFFFu;
                         ready = false;
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08B0C9B8u, process_transfer_request, Word, (Game &game, u32, Ptr<O
                 } else if (mode == 1u) {
                     local_0[1] = length;
                     local_0[0] = buffer;
-                    result = func_08B0C508(game, request, address_of(local_0[0]));
+                    result = call_handle_virtual_with_value(game, request, address_of(local_0[0]));
                     const u32 saved_error = request->f4;
                     const u32 status = forward_request_to_device(game, request);
                     const u32 error = request->f4;
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08B0C9B8u, process_transfer_request, Word, (Game &game, u32, Ptr<O
                     request->f4 = 2u;
                     result = 0xFFFFFFFFu;
                 }
-                const u32 closed = func_08B0C71C(game, request);
+                const u32 closed = close_open_file_through_device(game, request);
                 if (static_cast<s32>(closed) < 0 && static_cast<s32>(result) >= 0) result = closed;
             }
         }
@@ -454,7 +454,7 @@ GT_FUNCTION(0x08B0D0C0u, func_08B0D0C0, Word, (Game &)) {
 
 // 0x08B0D120 (no arguments): walks the list at 0x08D7734C; each item's virtual at +0x3C must answer nonzero for every item; v0 = 1 when
 // all answer nonzero (or the list is empty), else the first 0 answer.
-GT_FUNCTION(0x08B0D120u, func_08B0D120, Word, (Game &game)) {
+GT_FUNCTION(0x08B0D120u, check_all_list_items_nonzero, Word, (Game &game)) {
     GT_FRAME(0x10u);
     Ptr<Object_08B0D120_node> node = g_08D7734C;
     while (node != 0u) {
@@ -651,7 +651,7 @@ GT_FUNCTION(0x08B0DC34u, Class_08CD7C08_construct_2, Word, (Game &game, Ptr<Obje
     return init_pointer_and_callbacks(game, pointer_cast<Object_08B0DBCC>(self));
 }
 
-GT_FUNCTION(0x08B0DC70u, func_08B0DC70, Void, (Game &game, Ptr<Object_08B0DBF8> self)) {
+GT_FUNCTION(0x08B0DC70u, destroy_08cd05c0_base, Void, (Game &game, Ptr<Object_08B0DBF8> self)) {
     self->f0 = methods_08CD7C08;
     {
         GT_FRAME(0x10u);
@@ -820,7 +820,7 @@ GT_FUNCTION(0x08B0E560u, attach_child, Word, (Game &game, Ptr<Object_08AC0248_1>
         GT_FRAME(0x10u);
         RecursiveLock_acquire(game, base);
         put(game, other + 0x58u, self);
-        func_08B1FBEC(game, self + 0xF8u, other + 0x5Cu);
+        append_node_to_doubly_linked_list(game, self + 0xF8u, other + 0x5Cu);
         put(game, self + 0xA4u, 0u);
     }
     return static_cast<u32>(RecursiveLock_release(game, base));
@@ -955,7 +955,7 @@ GT_FUNCTION(0x08B0EA58u, func_08B0EA58, Word, (Game &game, Ptr<Object_08AC0248_1
 
 // ---- 0x08B0EBF0 ----
 // Five initializers with the caller's a0, then 0x08B0E9DC(a0) finishes.
-GT_FUNCTION(0x08B0EBF0u, func_08B0EBF0, Void, (Game &game)) {
+GT_FUNCTION(0x08B0EBF0u, initialize_threads_and_poll_entries, Void, (Game &game)) {
     GT_FRAME(0x10u);
     func_08B17F20(game);
     func_08B17EF0(game);
@@ -967,7 +967,7 @@ GT_FUNCTION(0x08B0EBF0u, func_08B0EBF0, Void, (Game &game)) {
 }
 
 // 0x08B0EC2C: as 0x08B0EBF0 with four initializers (0x08B17F10, 0x08B17F00, 0x08B10FE8, 0x08B17F08) and 0x08B17F18 finishing.
-GT_FUNCTION(0x08B0EC2Cu, func_08B0EC2C, Void, (Game &game)) {
+GT_FUNCTION(0x08B0EC2Cu, shut_down_global_lists_and_finalize, Void, (Game &game)) {
     GT_FRAME(0x10u);
     {
         func_08B17F10(game);

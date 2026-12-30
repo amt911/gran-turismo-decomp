@@ -169,7 +169,7 @@ void rebuild_name_members(Game &game, u32 self) {
         const u32 name_object = name_slot;
         if (name_object == 0u) gt_core_null_object_check(game);
         Symbol_from_text(game, slot, text);
-        func_08A7DE18(game, name_object, slot);
+        remove_registry_entry_by_key(game, name_object, slot);
         Symbol_release(game, slot);
     }
     const auto assign_member = [&](u32 member, u32 temporary, u32 builder) {
@@ -411,7 +411,7 @@ u32 apply_record_to_target(Game &game, u32 self, u32 key) {
     if ((word(game, self + 0x14Cu) & 0x10u) != 0u) {
         const float basis = func_089CD19C(game, self);
         if (!(basis <= 0.0f)) {
-            scale = func_089CD978(game, self);
+            scale = get_rectangle_float_by_mode(game, self);
             const float divisor = func_089CD19C(game, self);
             scale = scale / divisor;
             const float gain = get_inner_main_axis_size(game, self);
@@ -465,7 +465,7 @@ void run_object_with_strings(Game &game, u32 self, u32 value) {
     GT_LOCAL(Object_08A5BAD8, local_18, 0x18u);
     if (mRootTransition_root_window(game, self) == 0u) return;
     while (get_first_state(game, self) == 0u) {
-        func_08B1A844(game);
+        query_exit_game_flag(game);
         func_089C4558(game, 1u);
     }
     if (get_first_state(game, self) != 1u) return;

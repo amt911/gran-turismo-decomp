@@ -119,7 +119,7 @@ GT_FUNCTION(0x088A0258u, Class_08CC2590_get_flag_field_or_none, Word, (Game &gam
 }
 
 // Constructor of the object in a0: vtable 0x08CC27C0, both parts and the flag at +0x78 cleared.
-GT_FUNCTION(0x088A0EB4u, func_088A0EB4, Word, (Game &game, Ptr<Object_088A0EB4> self)) {
+GT_FUNCTION(0x088A0EB4u, construct_cleared_parts_flag, Word, (Game &game, Ptr<Object_088A0EB4> self)) {
     return clear_parts_724(game, self);
 }
 

@@ -65,7 +65,7 @@ GT_FUNCTION(0x089AAB80u, set_position_to_widget_center, Void, (Game &game, Ptr<O
 
 // Moves the 0x20-byte elements from source up to self+4 down to destination (copying each with Vector4_assign and its +0x10 word),
 // tells func_08B892A0 the final cursor and the old end, then shrinks the count at self+4 by the moved distance rounded down to 0x20.
-GT_FUNCTION(0x08B895E0u, func_08B895E0, Void, (Game &game, Ptr<Object_08B893E8> self, Ptr<Object_08B892A0> destination, Ptr<Object_08B892A0_1> source)) {
+GT_FUNCTION(0x08B895E0u, erase_vector4_element_range, Void, (Game &game, Ptr<Object_08B893E8> self, Ptr<Object_08B892A0> destination, Ptr<Object_08B892A0_1> source)) {
     GT_FRAME(0x40u);
     const s32 count = static_cast<s32>(self->f4 - source) >> 5;
     Ptr<Object_08B892A0> out = destination;

@@ -142,7 +142,7 @@ GT_FUNCTION(0x08C1FC90u, insert_twelve_byte_record, Word, (Game &game, Ptr<Objec
 
 // Builds a 0x24-byte object for `owner` (second argument), copies into it the two words of `range` (third) and of `pair`
 // (fourth), wraps it in a holder and hands that holder to the first argument.
-GT_FUNCTION(0x08C28418u, func_08C28418, Word, (Game &game, Ptr<Object_08808D54> self, u32 owner, Ptr<Object_08C28418_2> range, Ptr<Object_08C28418_3> pair)) {
+GT_FUNCTION(0x08C28418u, register_method_object_property, Word, (Game &game, Ptr<Object_08808D54> self, u32 owner, Ptr<Object_08C28418_2> range, Ptr<Object_08C28418_3> pair)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);

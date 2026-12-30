@@ -34,7 +34,7 @@ GT_FUNCTION(0x08BAC714u, insert_n_elements, Void, (Game &game, Ptr<Object_08BAC4
         copy_element(game, temporary, value);
         const u32 after = static_cast<u32>(signed_of(end - position) >> 5);
         if (count < after) {
-            func_08BAC354(game, end - (count << 5), end, pointer_cast<Object_08BAC354_2>(end));
+            copy_32_byte_records(game, end - (count << 5), end, pointer_cast<Object_08BAC354_2>(end));
             const u32 shift = word(game, frame.at(0x30u)) << 5;
             u32 source = end - shift;
             const s32 middle = signed_of(source - position) >> 5;
@@ -45,16 +45,16 @@ GT_FUNCTION(0x08BAC714u, insert_n_elements, Void, (Game &game, Ptr<Object_08BAC4
                 destination -= 0x20u;
                 copy_element(game, destination, source);
             }
-            func_08BAC3C0(game, position, position + (word(game, frame.at(0x30u)) << 5), temporary);
+            fill_slot_range_from_source(game, position, position + (word(game, frame.at(0x30u)) << 5), temporary);
             return;
         }
-        func_08BAC688(game, pointer_cast<Object_08BAC688>(end), count - after, temporary);
+        fill_vector_tail_records(game, pointer_cast<Object_08BAC688>(end), count - after, temporary);
         const u32 overflow = (word(game, frame.at(0x30u)) - after) << 5;
         const Ptr<Object_08BAC354_1> new_end = vector->f4 + overflow;
         vector->f4 = new_end;
-        func_08BAC618(game, position, end, pointer_cast<Object_08BAC618_2>(new_end));
+        copy_vector_suffix_to_new_end(game, position, end, pointer_cast<Object_08BAC618_2>(new_end));
         vector->f4 = vector->f4 + (after << 5);
-        func_08BAC3C0(game, position, end, temporary);
+        fill_slot_range_from_source(game, position, end, temporary);
         return;
     }
     const u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 5);
@@ -66,10 +66,10 @@ GT_FUNCTION(0x08BAC714u, insert_n_elements, Void, (Game &game, Ptr<Object_08BAC4
     if (capacity >= size) bytes = capacity << 5;
     Ptr<Object_08BAC354_1> block = 0u;
     if (capacity < size || capacity != 0u) block = static_cast<u32>(gt_libc_malloc(game, bytes));
-    const Ptr<Object_08BAC5AC> copied = func_08BAC53C(game, vector->f0, position, block);
-    func_08BAC5AC(game, copied, local_30, value);
+    const Ptr<Object_08BAC5AC> copied = copy_record_range(game, vector->f0, position, block);
+    fill_reallocated_vector_records(game, copied, local_30, value);
     const Ptr<Object_08BAC5AC> tail = (local_30 << 5) + copied;
-    const Ptr<Object_08BAC354_1> new_end = func_08BAC53C(game, position, vector->f4, pointer_cast<Object_08BAC354_1>(tail));
+    const Ptr<Object_08BAC354_1> new_end = copy_record_range(game, position, vector->f4, pointer_cast<Object_08BAC354_1>(tail));
     func_08BAC238(game, vector->f0, vector->f4);
     if (vector->f0 != 0u) gt_libc_free(game, vector->f0);
     vector->f8 = block + bytes;

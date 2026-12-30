@@ -123,7 +123,7 @@ GT_FUNCTION(0x088A5E5Cu, write_parameter_slot_entries, Void, (Game &game, Ptr<Ob
         }
         parameter = self->f0[0u].f0;
     }
-    func_088A5748(game, parameter);
+    release_and_clear_held_object(game, parameter);
 }
 
 // True when the two objects have the same 64-bit car code.
@@ -191,7 +191,7 @@ GT_FUNCTION(0x088A6FB4u, refresh_cached_performance_figures, Void, (Game &game, 
 }
 
 // Constructs the car parameter object at `self`: vtable, its three records, version 0x65, and clears the fields from +0x4C0.
-GT_FUNCTION(0x088A7310u, func_088A7310, Void, (Game &game, Ptr<Object_088A5450> self)) {
+GT_FUNCTION(0x088A7310u, construct_car_parameter, Void, (Game &game, Ptr<Object_088A5450> self)) {
     construct_car_parameter_319(game.rt, game.ctx, self);
 }
 
@@ -215,7 +215,7 @@ GT_FUNCTION(0x088A79ACu, create_car_parameter, Void, (Game &game, Ptr<Object_088
             Ptr<Object_088A5450>(parameter)->f0 = methods_08CC2BE8;
         } else {
             parameter = static_cast<u32>(operator_new(game, 0x4D8u));
-            func_088A7310(game, parameter);
+            construct_car_parameter(game, parameter);
         }
         out->f0[0u].f0 = parameter;
         if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {

@@ -59,7 +59,7 @@ GT_FUNCTION(0x088921E0u, load_entry_car_from_data, Word, (Game &game, u32 target
         } else {
             compare_and_discard_member(game, part, item);
         }
-        func_088978B4(game, item);
+        release_held_object_2(game, item);
         ++source;
     }
 

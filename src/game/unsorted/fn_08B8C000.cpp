@@ -203,7 +203,7 @@ GT_FUNCTION(0x08B8C5D4u, func_08B8C5D4, Float, (Game &game, u32 self)) {
 }
 
 // Returns the pair at self (v0, v1); the original has a special case for one sentinel that yields the same values.
-GT_FUNCTION(0x08B8C5DCu, func_08B8C5DC, DoubleWord, (Game &game, Ptr<Object_08B8C5DC> self)) {
+GT_FUNCTION(0x08B8C5DCu, read_word_pair_with_sentinel, DoubleWord, (Game &game, Ptr<Object_08B8C5DC> self)) {
     GT_FRAME(0x10u);
     u32 first = self->f0;
     u32 second = self->f4;
@@ -425,7 +425,7 @@ GT_FUNCTION(0x08B8D5C4u, func_08B8D5C4, Word, (Game &game, Ptr<s8> a0, Ptr<s8> a
     return left == right ? 1u : 0u;
 }
 
-GT_FUNCTION(0x08B8D7D0u, func_08B8D7D0, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08B8D7D0u, copy_holder_from_source, Void, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     (void)func_08A5DBE8(game, address_of(local_0), source);
@@ -441,8 +441,8 @@ GT_FUNCTION(0x08B8D810u, call_named_method_with_argument_2, Void, (Game &game, P
     GT_LOCAL(Object_08A7C5C8_1, local_C, 0xCu);
     (void)Symbol_from_text(game, &local_8, text);
     (void)func_08A5DBE8(game, address_of(local_0), argument);
-    (void)func_08B8D7D0(game, address_of(local_4), address_of(local_0));
-    (void)func_08A744F0(game, address_of(local_C), address_of(local_8), address_of(local_4));
+    (void)copy_holder_from_source(game, address_of(local_4), address_of(local_0));
+    (void)build_defined_value_pair(game, address_of(local_C), address_of(local_8), address_of(local_4));
     (void)call_method_with_resolved_value(game, target, &local_C);
     (void)gt_core_holder_destroy(game, &local_C.f0);
     (void)gt_core_holder_destroy(game, &local_4);
@@ -1137,7 +1137,7 @@ GT_FUNCTION(0x08B8EF38u, get_linked_static_object, Word, (Game &game)) {
     return &g_08D75264;
 }
 
-// cast_to_static_type(obj): the lazy initialisation of a chain of function-local statics, then a tail call. Nothing (v0 = 0) when obj is null. virtual_result = the virtual call obj->vtable[2](obj). Every static is guarded by a byte guard that cxa_guard_acquire(guard) claims (it answers 0 when the static needs no work) and cxa_guard_release(guard) releases. G1 = 0x08D75148 (the outer guard): when its byte is 0 and cxa_guard_acquire(G1) answers non-zero, B = 0x08D75158 is handled the same way and inside it C = 0x08D74FF0 (initialises the record 0x08D7524C = {0, 0x08D75258, 0x08CBF5C0}) and D = 0x08D75138 (the record 0x08D75240 = {0, 0, 0}); [0x08D75270] = 0x08D7524C always runs when B was claimed, and [0x08D75274] = 0x08D75240 just before cxa_guard_release(B); then E = 0x08D75150 (the record 0x08D75264 = {0, 0x08D75270, 0x08CBF5C0}); [0x08D75288] = 0x08D75264 and cxa_guard_release(G1) close the outer guard. Then F = 0x08D75140 (the record 0x08D7527C = {0, 0x08D75288, 0x08CBF5C8}). Tail call func_08B8E6C0(obj, virtual_result, 0x08D7527C, 0).
+// cast_to_static_type(obj): the lazy initialisation of a chain of function-local statics, then a tail call. Nothing (v0 = 0) when obj is null. virtual_result = the virtual call obj->vtable[2](obj). Every static is guarded by a byte guard that cxa_guard_acquire(guard) claims (it answers 0 when the static needs no work) and cxa_guard_release(guard) releases. G1 = 0x08D75148 (the outer guard): when its byte is 0 and cxa_guard_acquire(G1) answers non-zero, B = 0x08D75158 is handled the same way and inside it C = 0x08D74FF0 (initialises the record 0x08D7524C = {0, 0x08D75258, 0x08CBF5C0}) and D = 0x08D75138 (the record 0x08D75240 = {0, 0, 0}); [0x08D75270] = 0x08D7524C always runs when B was claimed, and [0x08D75274] = 0x08D75240 just before cxa_guard_release(B); then E = 0x08D75150 (the record 0x08D75264 = {0, 0x08D75270, 0x08CBF5C0}); [0x08D75288] = 0x08D75264 and cxa_guard_release(G1) close the outer guard. Then F = 0x08D75140 (the record 0x08D7527C = {0, 0x08D75288, 0x08CBF5C8}). Tail call find_tree_node_with_extra(obj, virtual_result, 0x08D7527C, 0).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (obj == 0u) {`; `const auto guarded = [&](u32 guard) { return byte_u(rt, guard) == 0u && call_set(rt, ctx, 0x08B6441Cu, {guard}) != 0u...`; `const auto release = [&](u32 guard) { (void)call_set(rt, ctx, 0x08B64494u, {guard}); };`; `const auto record = [&](u32 at, u32 next, u32 table) {`; `if (byte_u(rt, kG1) == 0u && call_set(rt, ctx, 0x08B6441Cu, {kG1}) != 0u) {`; `if (guarded(kB)) {`; `if (guarded(kC)) {`; `if (guarded(kD)) {`; `if (guarded(kE)) {`; `if (guarded(kF)) {`.
 GT_FUNCTION(0x08B8F080u, cast_to_static_type, Word, (Game &game, Ptr<Object_08B8E6C0> obj)) {
     GT_FRAME(0x20u);
@@ -1186,7 +1186,7 @@ GT_FUNCTION(0x08B8F080u, cast_to_static_type, Word, (Game &game, Ptr<Object_08B8
         record(&g_08D7527C, &g_08D75288, data_08CBF5C8);
         release(kF);
     }
-    return func_08B8E6C0(game, obj, virtual_result, &g_08D7527C, 0u);
+    return find_tree_node_with_extra(game, obj, virtual_result, &g_08D7527C, 0u);
 }
 
 } // namespace gt::game

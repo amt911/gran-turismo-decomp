@@ -31,15 +31,15 @@ u32 release_counted(Game &game, u32 control) {
 
 } // namespace
 
-// func_088FD0F0(self, first, second): builds a 0x548-byte record and a 0x10-byte counted holder, swaps them into
+// Class_08CC4200_swap_record_and_run_callback(self, first, second): builds a 0x548-byte record and a 0x10-byte counted holder, swaps them into
 // self+0x10/+0x14 (releasing the old holder), resolves the member at 0x08C8A4E0 on the new object, and either calls it
 // directly or queues a 0x14-byte node on the owner; finally unlocks the owner and releases the holder twice.
-GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> self, Ptr<Object_088D8B20_1> first, u32 second)) {
+GT_FUNCTION(0x088FD0F0u, Class_08CC4200_swap_record_and_run_callback, Word, (Game &game, Ptr<Object_088FBC1C> self, Ptr<Object_088D8B20_1> first, u32 second)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08BCCDE4> block = static_cast<u32>(operator_new(game, 0x548u));
-    func_088FCA30(game, pointer_cast<Object_088FC794>(block), first, second, 1u);
+    construct_holder_for_task(game, pointer_cast<Object_088FC794>(block), first, second, 1u);
     block->f0 = pointer_cast<Object_08BBD564_answer>(methods_08CC51A8);
     local_0 = block;
     const Ptr<Object_08BBD564> counter = static_cast<u32>(operator_new(game, 0x10u));

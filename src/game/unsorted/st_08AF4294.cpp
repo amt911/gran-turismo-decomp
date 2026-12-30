@@ -55,9 +55,9 @@ GT_FUNCTION(0x08AF4580u, build_camera_from_source, Void, (Game &game, Ptr<Object
 }
 
 // index = 0x08AF5668(self); returns 0 when index is negative, else self[+0x9C] + index * 128.
-GT_FUNCTION(0x08AF569Cu, func_08AF569C, Word, (Game &game, Ptr<Object_088A7C20> self, u32 key, u32 second, u32 third)) {
+GT_FUNCTION(0x08AF569Cu, find_128_byte_element_by_key, Word, (Game &game, Ptr<Object_088A7C20> self, u32 key, u32 second, u32 third)) {
     GT_FRAME(0x10u);
-    const u32 index = func_08AF5668(game, self, key, second, third);
+    const u32 index = find_keyed_entry_value(game, self, key, second, third);
     if (signed_of(index) < 0) {
         return 0u;
     }
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08AF61A4u, compose_tree_from_optional_vectors, Void,
 
 // Copies the 3-float vector at a2 to the stack, 0x08AF56D8(answer, a3, t0, t1), then 0x08B4BAA8(self, sp),
 // 0x08B4AA34(a1, a1, sp) and 0x08B4B858(self, answer).
-GT_FUNCTION(0x08AF639Cu, func_08AF639C, Void, (Game &game, Ptr<Vector4> self, Ptr<float> other, Ptr<Object_08AF639C_2> vector, Ptr<Vector4> source, Ptr<Vector3> offsets, u32 mode)) {
+GT_FUNCTION(0x08AF639Cu, rotate_vector_and_add_offset, Void, (Game &game, Ptr<Vector4> self, Ptr<float> other, Ptr<Object_08AF639C_2> vector, Ptr<Vector4> source, Ptr<Vector3> offsets, u32 mode)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B4BA68_1, sp, 0u);
     GT_LOCAL(Vector4, answer, 0xCu);

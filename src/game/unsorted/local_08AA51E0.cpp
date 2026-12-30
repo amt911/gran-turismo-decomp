@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AA51E0u, resolve_relative_path, Void, (Game &game, u32 result, u
 
     u32 end = buffer;
     if (sext(u8_at(game, cursor), 8) != 0x2Fu) {
-        func_08B7B9AC(game, buffer, text);
+        append_c_string_at_end(game, buffer, text);
         const u32 length = gt_libc_strlen(game, text);
         end = buffer + length;
         if (*section != 0u) {
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AA51E0u, resolve_relative_path, Void, (Game &game, u32 result, u
         }
         *Ptr<u8>{end} = 0u;
     }
-    func_08B7B9AC(game, end, cursor);
+    append_c_string_at_end(game, end, cursor);
     normalize_path(game, pointer_cast<Object_08AA4C64>(&scratch), buffer);
     String_from_text(game, result, &scratch, frame.at(0x0u));
 }

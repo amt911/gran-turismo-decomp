@@ -166,28 +166,28 @@ GT_FUNCTION(0x08BF8A30u, func_08BF8A30, Word, (Game &)) {
 
 GT_FUNCTION(0x08BF8A38u, Class_08CCEA78_destroy, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCEA78;
-    func_089FD82C(game, pointer_cast<Object_089FD794>(self));
+    destroy_tree_object_registry(game, pointer_cast<Object_089FD794>(self));
 }
 
 GT_FUNCTION(0x08BF8A48u, Class_08CCEA78_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCEA78;
     {
         GT_FRAME(0x10u);
-        func_089FD82C(game, pointer_cast<Object_089FD794>(self));
+        destroy_tree_object_registry(game, pointer_cast<Object_089FD794>(self));
     }
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BF8B04u, Class_08CCEAB8_destroy, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCEAB8;
-    func_089FD82C(game, pointer_cast<Object_089FD794>(self));
+    destroy_tree_object_registry(game, pointer_cast<Object_089FD794>(self));
 }
 
 GT_FUNCTION(0x08BF8B14u, Class_08CCEAB8_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCEAB8;
     {
         GT_FRAME(0x10u);
-        func_089FD82C(game, pointer_cast<Object_089FD794>(self));
+        destroy_tree_object_registry(game, pointer_cast<Object_089FD794>(self));
     }
     operator_delete(game, self);
 }
@@ -379,7 +379,7 @@ GT_FUNCTION(0x08BF9044u, func_08BF9044, Void, (Game &, u32 cursor, u32 last)) {
     while (cursor != last) cursor += 0x4u;
 }
 
-GT_FUNCTION(0x08BF9054u, func_08BF9054, Void, (Game &game, Ptr<Object_08BF9054> vec, Ptr<u8> first, Ptr<u8> last)) {
+GT_FUNCTION(0x08BF9054u, erase_slot_vector_word_range, Void, (Game &game, Ptr<Object_08BF9054> vec, Ptr<u8> first, Ptr<u8> last)) {
     const u32 bytes = (last - first) & ~3u;
     const u32 tail = vec->f4 - last;
     GT_FRAME(0x30u);
@@ -479,7 +479,7 @@ GT_FUNCTION(0x08BF97A4u, Class_08CCED68_destroy, Void, (Game &game, Ptr<Object_0
         self->f0 = methods_08CCED68;
         gt_core_holder_destroy(game, address_of(self->f1C));
     }
-    func_089FD82C(game, pointer_cast<Object_089FD794>(self));
+    destroy_tree_object_registry(game, pointer_cast<Object_089FD794>(self));
 }
 
 // ---- 0x08BF97DC ----
@@ -489,12 +489,12 @@ GT_FUNCTION(0x08BF97DCu, Class_08CCED68_destroy_and_free, Void, (Game &game, Ptr
         GT_FRAME(0x10u);
         self->f0 = methods_08CCED68;
         gt_core_holder_destroy(game, address_of(self->f1C));
-        func_089FD82C(game, pointer_cast<Object_089FD794>(self));
+        destroy_tree_object_registry(game, pointer_cast<Object_089FD794>(self));
     }
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08BF9B6Cu, func_08BF9B6C, Void, (Game &game, Ptr<Object_08BF9B6C> vec, Ptr<u8> first, Ptr<u8> last)) {
+GT_FUNCTION(0x08BF9B6Cu, erase_render_page_word_range, Void, (Game &game, Ptr<Object_08BF9B6C> vec, Ptr<u8> first, Ptr<u8> last)) {
     const u32 bytes = (last - first) & ~3u;
     const u32 tail = vec->f4 - last;
     GT_FRAME(0x30u);
@@ -547,7 +547,7 @@ GT_FUNCTION(0x08BFA300u, find_upper_bound_2, Word, (Game &game, Ptr<Object_08BFA
 // Lower-bound search over the 8-byte entries {object, second key} from `first` up to `end`. An entry is before the key when word(object+0x134)
 // is below the key object's, or equal and its +4 word is below the key's +4 word. Returns the first entry that is not before
 // (`first` when there is no entry).
-GT_FUNCTION(0x08BFA370u, func_08BFA370, Word, (Game &game, Ptr<Object_08BFA370> first, u32 end, Ptr<Object_08BF8FC0_1> sought)) {
+GT_FUNCTION(0x08BFA370u, lower_bound_object_key_order, Word, (Game &game, Ptr<Object_08BFA370> first, u32 end, Ptr<Object_08BF8FC0_1> sought)) {
     Ptr<Object_08BFA370> entry = first;
     s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>((end - entry)) >> 3));
     if (count > 0) {
@@ -616,7 +616,7 @@ GT_FUNCTION(0x08BFA3E0u, merge_adjacent_runs_adaptive, Void, (Game &game, Ptr<Ob
         if (right_length < left_length) {
             first_half = left_length / 2;
             first_cut = first + first_half * 8u;
-            const u32 found = func_08BFA370(game, pointer_cast<Object_08BFA370>(middle), local_4, first_cut);
+            const u32 found = lower_bound_object_key_order(game, pointer_cast<Object_08BFA370>(middle), local_4, first_cut);
             local_0 = found;
             second_half = signed_of(found - middle) >> 3;
         } else {
@@ -639,7 +639,7 @@ GT_FUNCTION(0x08BFA3E0u, merge_adjacent_runs_adaptive, Void, (Game &game, Ptr<Ob
 
 // Inserts the word at `source` before `position` in the vector of words `self` (first +0, end +4, capacity end +8).
 // With room left the tail moves up one place; without, the words go to a new block of twice the size.
-GT_FUNCTION(0x08BFAA94u, func_08BFAA94, Word, (Game &game, Ptr<Object_08BFAA94> self, Ptr<Object_08BFAA94_1> position, Ptr<Object_08BFAA94_2> source)) {
+GT_FUNCTION(0x08BFAA94u, insert_word_into_vector, Word, (Game &game, Ptr<Object_08BFAA94> self, Ptr<Object_08BFAA94_1> position, Ptr<Object_08BFAA94_2> source)) {
     GT_FRAME(0x30u);
     Ptr<Object_08BFAA94_end> end = self->f4;
     if (end != self->f8) {
@@ -662,9 +662,9 @@ GT_FUNCTION(0x08BFAA94u, func_08BFAA94, Word, (Game &game, Ptr<Object_08BFAA94> 
         size = doubled < count ? 0xFFFFFFFCu : doubled << 2;
     }
     const u32 block = allocate_memory(game, size, 4u);
-    const Ptr<Object_08BFAA94_slot> slot = func_08BF90D4(game, self->f0, position, block);
+    const Ptr<Object_08BFAA94_slot> slot = copy_words_for_vector_growth(game, self->f0, position, block);
     if (slot != 0u) slot->f0 = source->f0;
-    const Ptr<Object_08BFAA94_end> new_end = func_08BF90D4(game, position, self->f4, slot + 4u);
+    const Ptr<Object_08BFAA94_end> new_end = copy_words_for_vector_growth(game, position, self->f4, slot + 4u);
     func_08BF9044(game, self->f0, self->f4);
     const u32 first = self->f0;
     if (first != 0u) free_memory(game, first);

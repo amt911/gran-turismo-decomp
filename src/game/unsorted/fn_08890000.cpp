@@ -200,7 +200,7 @@ GT_FUNCTION(0x08891544u, attach_held_replay_buffer, Word, (Game &game, Ptr<Objec
 // 0x0885F428: j 0x0885F3FC; lw self, 0x0(self)
 // 0x08891560: j 0x088910E4; lw self, 0x0(self)
 GT_FUNCTION(0x08891560u, func_08891560, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
-    func_088910E4(game, self->f0);
+    reset_object_and_call_virtual(game, self->f0);
 }
 
 GT_FUNCTION(0x08891568u, func_08891568, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
@@ -404,7 +404,7 @@ GT_FUNCTION(0x08892138u, func_08892138, Word, (Game &game, Ptr<Object_088915E0> 
     return get_header_fourth_word(game, self->f0);
 }
 
-GT_FUNCTION(0x08892140u, func_08892140, Void, (Game &game, Ptr<Object_088910C0> self)) {
+GT_FUNCTION(0x08892140u, rebuild_entries_from_table, Void, (Game &game, Ptr<Object_088910C0> self)) {
     // Rebuilds the object's entries from its byte-swapped table.
     {
         GT_FRAME(0x20u);
@@ -615,7 +615,7 @@ GT_FUNCTION(0x0889369Cu, func_0889369C, Void, (Game &game, Ptr<Object_08865F04_4
 GT_FUNCTION(0x088936A4u, invoke_object_callback, Word, (Game &game, Ptr<Object_088936A4> self, Ptr<Object_0889349C_1> text)) {
     const Ptr<Object_088932A0> object = self->f0;
     GT_FRAME(0x10u);
-    return func_0889349C(game, object, text);
+    return invoke_stored_callback(game, object, text);
 }
 
 // func_088936C0(holder) -> the float at +0x844C of the object it points to.
@@ -639,8 +639,8 @@ GT_FUNCTION(0x088936E4u, func_088936E4, Float, (Game &game, Ptr<Object_088936E4>
     return float_at(game, address - 0x7BB0u);
 }
 
-// func_08893730(holder, i) -> *holder + 1000 * i + 332 * (signed byte at +0x1 of *holder) + 0x38.
-GT_FUNCTION(0x08893730u, func_08893730, Word, (Game &game, Ptr<Object_08893730> self, u32 index)) {
+// get_screen_widget_record(holder, i) -> *holder + 1000 * i + 332 * (signed byte at +0x1 of *holder) + 0x38.
+GT_FUNCTION(0x08893730u, get_screen_widget_record, Word, (Game &game, Ptr<Object_08893730> self, u32 index)) {
     const Ptr<Object_08893730_base> base = self->f0;
     const auto row = static_cast<u32>(base->f1);
     return index * 1000u + row * 332u + base + 0x38u;
@@ -658,7 +658,7 @@ GT_FUNCTION(0x08893990u, Class_08CC1D78_construct, Word, (Game &game, Ptr<Object
     const Ptr<Object_08893990_slot> slot = &g_08D75EB0;
     const u32 vtable = methods_08CC1D78;
     const Ptr<Object_08893054> obj = static_cast<u32>(operator_new(game, 0x8468u));
-    func_08893054(game, obj);
+    construct_grouped_record_tables(game, obj);
     self->f0 = obj;
     u32 result = (slot + 0x8000u) & 0xFFFF0000u;
     if (*guard == 0) {
@@ -674,7 +674,7 @@ GT_FUNCTION(0x08893990u, Class_08CC1D78_construct, Word, (Game &game, Ptr<Object
     return result;
 }
 
-GT_FUNCTION(0x08893AC8u, func_08893AC8, Void, (Game &game, Ptr<Object_08893AC8> self)) {
+GT_FUNCTION(0x08893AC8u, clear_table_record_fields, Void, (Game &game, Ptr<Object_08893AC8> self)) {
     self->f120 = 0u;
     put16(game, self, 0u);
     self->f2 = 0u;
@@ -715,7 +715,7 @@ GT_FUNCTION(0x08893C40u, copy_array_contents, Word, (Game &game, Ptr<Object_0889
     return gt_libc_memcpy(game, target->f8, source->f8, (mine < theirs ? mine : theirs) << 5);
 }
 
-GT_FUNCTION(0x08893C78u, func_08893C78, Word, (Game &game, Ptr<Object_08893C78> self)) {
+GT_FUNCTION(0x08893C78u, free_object_payload, Word, (Game &game, Ptr<Object_08893C78> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08893C78_result> object = self->f0;
     const u32 payload = object->f8;
@@ -730,11 +730,11 @@ GT_FUNCTION(0x08893C78u, func_08893C78, Word, (Game &game, Ptr<Object_08893C78> 
     return result;
 }
 
-// func_08893CC0(this): func_08893C78(this), then the virtual +0x0 of the object +0x4 (with the word +0x0) when set, and
+// release_object_and_payload(this): free_object_payload(this), then the virtual +0x0 of the object +0x4 (with the word +0x0) when set, and
 // both members cleared.
-GT_FUNCTION(0x08893CC0u, func_08893CC0, Void, (Game &game, Ptr<Object_08890418_1> self)) {
+GT_FUNCTION(0x08893CC0u, release_object_and_payload, Void, (Game &game, Ptr<Object_08890418_1> self)) {
     GT_FRAME(0x10u);
-    (void)func_08893C78(game, pointer_cast<Object_08893C78>(self));
+    (void)free_object_payload(game, pointer_cast<Object_08893C78>(self));
     const Ptr<Object_08893CC0_object> object = self->f4;
     if (object == 0u) return;
     call_pointer(game, *object->f0, {object, self->f0});

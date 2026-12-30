@@ -85,7 +85,7 @@ u32 make_record_14(Game &game, u32 pair) {
 } // namespace
 
 // 0x0890BD30: see the file comment.
-GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1> self)) {
+GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Object_08869D04_1> self)) {
     GT_FRAME(0x100u);
     GT_LOCAL(Object_08AF188C_1, local_38, 0x38u);
     GT_LOCAL(u32, local_54, 0x54u);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     self->f8 = 0u;
     self->fC = 0u;
     const Ptr<Object_08AF11A0> holder10 = allocate(game, 0xCu);
-    func_08AF1FC0(game, holder10);
+    construct_list_state_holder(game, holder10);
     self->f10 = holder10;
     build_static_once(game, data_08D769E0, table_08D769F4, methods_08CC5708);
     self->f14 = table_08D769F4;
@@ -122,14 +122,14 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     self->f18 = 0u;
     self->f1C = 0u;
     const Ptr<Object_08AF11A0> holder20 = allocate(game, 0xCu);
-    func_08AF1FC0(game, holder20);
+    construct_list_state_holder(game, holder20);
     self->f20.f0 = holder20;
     build_static_once(game, data_08D769E0, table_08D769F4, methods_08CC5708);
     self->f24 = table_08D769F4;
 
     // 0x0890BE9C: this[0x28] = a third 0xC-byte holder, this[0x2C] = the static again through a third expansion.
     const Ptr<Object_08AF11A0> holder28 = allocate(game, 0xCu);
-    func_08AF1FC0(game, holder28);
+    construct_list_state_holder(game, holder28);
     self->f28 = holder28;
     build_static_once(game, data_08D769E0, table_08D769F4, methods_08CC5708);
     self->f2C = table_08D769F4;
@@ -299,7 +299,7 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     func_08AF11A0(game, self->f28, text_08CA1754);
 
     // 0x0890CEE8: the same 0x14-byte record through append_shared_pool_record (mask 0x2000, flags 0/0) in this[0x28]; box at
-    // the frame base +0x0, copy at +0x8. Then the holder's bytes cleared and the final pass func_0890B5A0(this).
+    // the frame base +0x0, copy at +0x8. Then the holder's bytes cleared and the final pass reset_all_channels_and_continue(this).
     const Ptr<Object_08AF11A0> container28 = self->f28;
     const Ptr<Object_08AF23C0> record18 = make_record_14(game, frame.at(0x0u));
     copy_counted_pointer(game, frame.at(0x8u), frame.at(0x0u));
@@ -307,7 +307,7 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     release_box(game, word(game, frame.at(0xCu)));
     release_box(game, word(game, frame.at(0x4u)));
     fill_three_bytes(game, container28, 0u);
-    func_0890B5A0(game, self);
+    reset_all_channels_and_continue(game, self);
 }
 
 } // namespace gt::game

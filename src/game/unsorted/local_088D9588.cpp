@@ -109,7 +109,7 @@ GT_FUNCTION(0x088D9588u, reset_shared_members_after_deadline, Word, (Game &game,
         wait = static_cast<s32>(high) < static_cast<s32>(static_cast<u32>(target >> 32)) || (high == static_cast<u32>(target >> 32) && low < static_cast<u32>(target));
     }
     while (wait) {
-        if (func_08B1A844(game) != 0u) break;
+        if (query_exit_game_flag(game) != 0u) break;
         sleep_microseconds(game, 0x2710u);
         const u32 high_target = word(game, self + 0x714u);
         const u32 high = self->f94;

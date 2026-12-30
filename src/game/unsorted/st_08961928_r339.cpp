@@ -129,7 +129,7 @@ GT_FUNCTION(0x08961928u, create_and_step_load_task, Void, (Game &game, Ptr<Objec
     drop_control_reference_r339(game.rt, game.ctx, control, false, 0u);
     if (local_8 == 0u) call_virtual(game, self, 4u, {self});
     drop_control_reference_r339(game.rt, game.ctx, control, true, self);
-    func_08BE0828(game, address_of(local_8), self + 0x20u, self);
+    assign_counted_node_pointer(game, address_of(local_8), self + 0x20u, self);
     step_load_task(game, word(game, frame.at(4u)));
     release_block(game, local_8);
     drop_control_reference_r339(game.rt, game.ctx, control, false, 0u);

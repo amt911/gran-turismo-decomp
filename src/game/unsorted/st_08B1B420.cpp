@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B1BC20u, advance_three_slot_index, Void, (Game &game, Ptr<Object
 
 // Looks up argument 1 with 0x08B1BE40 and tries 0x08B1C140 on the owner (argument 0) with what it found.
 // When that fails, goes on to 0x08B1C158(owner, argument 1); otherwise returns what was found.
-GT_FUNCTION(0x08B1C1A4u, func_08B1C1A4, Word, (Game &game, Ptr<u32> owner, Ptr<Object_08B1BE38> key)) {
+GT_FUNCTION(0x08B1C1A4u, find_key_value_with_fallback, Word, (Game &game, Ptr<u32> owner, Ptr<Object_08B1BE38> key)) {
     {
         GT_FRAME(0x10u);
         const u32 found = func_08B1BE40(game, key);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08B1E484u, construct_or_destroy_static_list, Word, (Game &game, u3
         if (priority != 0xFFFFu) {
             return 0xFFFFu;
         }
-        func_08C4E874(game, object, object->f8);
+        destroy_string_tree_subtree(game, object, object->f8);
     }
     return LightMutex_delete_mutex(game, &g_08D68B00);
 }
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B1EB50u, rebuild_target_and_entry_table, Word, (Game &game, Ptr<
     object->f8 = 0u;
     put(game, frame.at(4u), object);
     for (u32 offset = 8u; offset <= 0x20u; offset += 4u) put(game, frame.at(offset), 0u);
-    func_08C4F32C(game, frame.at(0x18u), 100u);
+    reserve_16_byte_element_capacity(game, frame.at(0x18u), 100u);
     const Ptr<Object_08B376F4> target = build_tables_from_source(game, frame.at(4u), setting);
     object->f0 = target;
     if (target != 0u) {

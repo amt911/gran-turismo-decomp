@@ -40,7 +40,7 @@ GT_FUNCTION(0x089180E8u, do_all_entries_pass, Word, (Game &game, Ptr<Object_0891
         if (!(k < count)) {
             return 1u;
         }
-        const u32 r = func_08918068(game, self, static_cast<u32>(k));
+        const u32 r = test_entry_outside_set_or_null(game, self, static_cast<u32>(k));
         ++k;
         if (r == 0u) {
             return 0u;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08918340u, Class_08CC58E0_forward_four_floats, Word, (Game &game, 
 }
 
 // Class_08CC58E0_update_scene_with_step(this, x, const float *step): the step at 0x08CDDD68 = *step (0.0167 by default), the freeze
-// flag at 0x08CF28AC = func_088D9CC4(x); func_08917B60(this, x) when race_parameter::online_on(x + 4) holds; then
+// flag at 0x08CF28AC = func_088D9CC4(x); update_scene_for_online_race(this, x) when race_parameter::online_on(x + 4) holds; then
 // update_scene_state(+0x8, x, step) when the +0x8 object's byte +0x2180 is set.
 GT_FUNCTION(0x08918370u, Class_08CC58E0_update_scene_with_step, Void, (Game &game, Ptr<Object_0888E77C_2> self, Ptr<Object_08865F04_2> x, Ptr<u32> step)) {
     bits(g_08CDDD68) = step != 0u ? u32(*step) : 0x3C88AB86u;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08918370u, Class_08CC58E0_update_scene_with_step, Void, (Game &gam
     {
         GT_FRAME(0x20u);
         if (func_088D9CC4(game) != 0u) g_08CF28AC = 1u;
-        if (RaceParameter_online_on(game, x + 0x4u) != 0u) (void)func_08917B60(game, self, x);
+        if (RaceParameter_online_on(game, x + 0x4u) != 0u) (void)update_scene_for_online_race(game, self, x);
     }
     const Ptr<Object_0891FC34_3> object = self->f8[0u];
     const u32 answer = object->f2180;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08918370u, Class_08CC58E0_update_scene_with_step, Void, (Game &gam
 }
 
 // 0x08918734 (a0 = the object, a constructor): vtable 0x08CC58E0 at +0 and 0x08CC5AD0 at +0x1C, +0xC cleared, +0x20
-// pointing at the object; operator_new(0x21B0) allocates the record stored at +8 and +0xC, func_08928E24(record)
+// pointing at the object; operator_new(0x21B0) allocates the record stored at +8 and +0xC, construct_scene_object(record)
 // constructs it, its byte at +0x2180 is set to 1, the words at +0x10 / +0x14 to 1 and the bytes at +0x18..+0x1B
 // cleared; v0 = 1.
 GT_FUNCTION(0x08918734u, func_08918734, Word, (Game &game, Ptr<Object_0888E77C_2> self)) {
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08918734u, func_08918734, Word, (Game &game, Ptr<Object_0888E77C_2
     self->f8[1u] = 0u;
     self->f20 = self;  // the jal's delay slot
     const Ptr<Object_0891FC34_3> record = static_cast<u32>(operator_new(game, 0x21B0u));
-    func_08928E24(game, record);
+    construct_scene_object(game, record);
     self->f8[0u] = record;
     self->f8[1u] = record;
     record->f2180 = 1u;
@@ -119,16 +119,16 @@ GT_FUNCTION(0x08918734u, func_08918734, Word, (Game &game, Ptr<Object_0888E77C_2
     return 1u;
 }
 
-// func_089187BC(this): vtable 0x08CC58E0, +0x1C = 0x08CC5AD0, +0xC = 0, +0x20 = this, a new 8624-byte object (operator_new)
-// constructed by func_08928E24 becomes +0x8 and +0xC (its byte +0x2180 = 1); flags set.
-GT_FUNCTION(0x089187BCu, func_089187BC, Void, (Game &game, Ptr<Object_0888E77C_2> self)) {
+// construct_large_object_member(this): vtable 0x08CC58E0, +0x1C = 0x08CC5AD0, +0xC = 0, +0x20 = this, a new 8624-byte object (operator_new)
+// constructed by construct_scene_object becomes +0x8 and +0xC (its byte +0x2180 = 1); flags set.
+GT_FUNCTION(0x089187BCu, construct_large_object_member, Void, (Game &game, Ptr<Object_0888E77C_2> self)) {
     self->f0 = pointer_cast<Object_0888E77C_2_0>(methods_08CC58E0);
     self->f1C.f0 = pointer_cast<Object_08867DE8_2_0>(methods_08CC5AD0);
     self->f8[1u] = 0u;
     self->f20 = self;
     GT_FRAME(0x10u);
     const Ptr<Object_0891FC34_3> object = static_cast<u32>(operator_new(game, 8624u));
-    (void)func_08928E24(game, object);
+    (void)construct_scene_object(game, object);
     self->f8[0u] = object;
     self->f8[1u] = object;
     object->f2180 = 1u;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x089187BCu, func_089187BC, Void, (Game &game, Ptr<Object_0888E77C_2
 
 // 0x08918844 (a0 = object): sets its vtable; when the sub-object at +8 exists, sets its vtables and calls the constructors of
 // its members, then clears the pointer at +8. Ends with v0 = 0x08CC5A98 and v1 = 0x08CC5A80 on both paths.
-GT_FUNCTION(0x08918844u, func_08918844, Word, (Game &game, Ptr<Object_08918844> self)) {
+GT_FUNCTION(0x08918844u, destroy_owned_inner_object, Word, (Game &game, Ptr<Object_08918844> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC58E0;
     const Ptr<Object_0891FC34_3> inner = self->f8;
@@ -201,8 +201,8 @@ GT_FUNCTION(0x08918B0Cu, Class_08CC5AD0_get_indexed_member_subobject, Word, (Gam
 GT_FUNCTION(0x08918B40u, func_08918B40, Void, (Game &)) {
 }
 
-// func_08918B84(this): sets the byte at +0x3FC, call_method_along_chain(the object at +0x204), clears +0x208.
-GT_FUNCTION(0x08918B84u, func_08918B84, Word, (Game &game, Ptr<Object_08918B40> self)) {
+// Class_08CC5AE8_mark_active_and_reset_child(this): sets the byte at +0x3FC, call_method_along_chain(the object at +0x204), clears +0x208.
+GT_FUNCTION(0x08918B84u, Class_08CC5AE8_mark_active_and_reset_child, Word, (Game &game, Ptr<Object_08918B40> self)) {
     u32 result = 0u;
     const Ptr<Object_0891A698> object = self->f204;
     self->f3FC = 1u;
@@ -616,10 +616,10 @@ GT_FUNCTION(0x08919E50u, func_08919E50, Word, (Game &game, Ptr<Object_08918B40> 
     return result;
 }
 
-// func_0891A088(this): a constructor. Class_08CC60B8_construct_2(this); this[0] = D_08CC5AE8; this[0x1F8] = this[0x1FC] = this[0x200] = 0; four sub-objects at this + 0x20C, 0x238, 0x268 and 0x294 are built by Class_08CC6130_construct_2 and take their vtable words (D_08CC6198 / D_08CC6150) in the delay slots; Class_08CC6130_construct builds the six at this + 0x2C4, 0x2F0, 0x31C, 0x348, 0x374 and 0x3A0 and Class_08CC6130_construct_2 the one at
+// construct_big_scene_subobject(this): a constructor. Class_08CC60B8_construct_2(this); this[0] = D_08CC5AE8; this[0x1F8] = this[0x1FC] = this[0x200] = 0; four sub-objects at this + 0x20C, 0x238, 0x268 and 0x294 are built by Class_08CC6130_construct_2 and take their vtable words (D_08CC6198 / D_08CC6150) in the delay slots; Class_08CC6130_construct builds the six at this + 0x2C4, 0x2F0, 0x31C, 0x348, 0x374 and 0x3A0 and Class_08CC6130_construct_2 the one at
 // this + 0x3CC (this[0x3CC] = D_08CC61E0); Class_08CC6198_set_values_and_reset_extra(sub, D_08CDDB38, 1) for the first two, set_values_and_notify(sub, name, 1) for the other seven (names D_08CDDB68, D_08CDDB50, D_08CDDB98 twice, D_08CDDB80 twice and D_08CDDB20); the byte at D_08CF212C is cleared in the delay slot of the first Class_08CC6198_set_values_and_reset_extra; this[0x3F8] = 1.0f, this[0x3FC] = 1, this[0x400] = this[0x404] = 0,
 // this[0x408] = 0, this[0x40C] = 0, this[0x410] = the word at D_08C8A87C; o = func_0891C35C(operator_new(0xF0)) is stored in this[0x204], this[0x208] = 0, this[0x414] = 0.1f. v0 = func_0891C35C's result.
-GT_FUNCTION(0x0891A088u, func_0891A088, Void, (Game &game, Ptr<Object_08918B40> self)) {
+GT_FUNCTION(0x0891A088u, construct_big_scene_subobject, Void, (Game &game, Ptr<Object_08918B40> self)) {
     GT_FRAME(0x40u);
     Class_08CC60B8_construct_2(game, address_of(self->f0));
     self->f0 = methods_08CC5AE8;
@@ -661,7 +661,7 @@ GT_FUNCTION(0x0891A088u, func_0891A088, Void, (Game &game, Ptr<Object_08918B40> 
     self->f208 = 0.0f;
 }
 
-GT_FUNCTION(0x0891A2C0u, func_0891A2C0, Word, (Game &game, Ptr<Object_08918B40> self)) {
+GT_FUNCTION(0x0891A2C0u, destroy_child_and_reset_tables, Word, (Game &game, Ptr<Object_08918B40> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC5AE8;
@@ -903,7 +903,7 @@ GT_FUNCTION(0x0891A8C4u, get_child_second_vector, Void, (Game &game, u32 value, 
 }
 
 // set_vector with other constants:
-GT_FUNCTION(0x0891A98Cu, func_0891A98C, Word, (Game &game, Ptr<Object_0891A98C> self, Ptr<Object_0891A98C_1> source)) {
+GT_FUNCTION(0x0891A98Cu, set_vector_from_source, Word, (Game &game, Ptr<Object_0891A98C> self, Ptr<Object_0891A98C_1> source)) {
     const Ptr<Object_0891A98C_result> destination = address_of(self->f60);
     destination->f0 = source->f0;
     destination->f4 = source->f4;
@@ -1481,14 +1481,14 @@ GT_FUNCTION(0x0891B7D0u, Class_08CC5CA0_update_orientation_and_position, Void, (
     store(0xF0u, 0u);
     store_f(0xF4u, 1.0f);
     transform_vector4_by_matrix(game, position, world, slot(0xE8u));
-    func_08916468(game, func_08916474(game), position);
-    const u32 orientation = func_08916474(game);
+    func_08916468(game, get_static_zero_flag_instance(game), position);
+    const u32 orientation = get_static_zero_flag_instance(game);
     store_f(0xD8u, state->fD4);
     store_f(0xDCu, state->fD8);
     store_f(0xE0u, state->fDC);
     store_f(0xE4u, state->fE0);
     set_global_four_floats(game, orientation, slot(0xD8u));
-    (void)func_08916474(game);
+    (void)get_static_zero_flag_instance(game);
     func_089161DC(game, state->fC, state->f10);
     state->fC4 = position->x;
     state->fC8 = world_f(0x44u);

@@ -76,7 +76,7 @@ GT_FUNCTION(0x089F1550u, resize_holder_list, Void, (Game &game, Ptr<Object_089F1
     if (count < size) {
         erase_holder_range(game, pointer_cast<Object_089E8408_current>(list), first + count * 4u, end);
     } else {
-        func_08B85F30(game, pointer_cast<Object_089E8408_current>(list), end, count - size, &scratch);
+        fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(list), end, count - size, &scratch);
     }
     gt_core_holder_destroy(game, &scratch);
 }
@@ -290,7 +290,7 @@ GT_FUNCTION(0x089F7298u, mFadeActor_register_members, Word, (Game &game, Ptr<Obj
         const u32 delegate = frame.at(entry.slot);
         put(game, delegate, low);
         put(game, delegate + 4u, high);
-        result = func_08C0C1EC(game, object, entry.name, 0u, delegate);
+        result = register_fade_actor_property(game, object, entry.name, 0u, delegate);
     }
     return result;
 }
@@ -316,7 +316,7 @@ GT_FUNCTION(0x089F83A8u, mFaceColorInterpolator_start_value, Void, (Game &game, 
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089F9B34> item = mFaceColorInterpolator_getStartValue(game, owner, 0u);
         const u32 item_holder = frame.at(0xCu);
-        func_089FA280(game, item_holder, item);
+        copy_color_array_storage(game, item_holder, item);
         GT_LOCAL(u32, value_holder, 8u);
         build_color_array_from_copy(game, address_of(value_holder), item_holder);
         const u32 value = value_holder;

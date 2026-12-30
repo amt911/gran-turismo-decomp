@@ -24,7 +24,7 @@ constexpr u32 lane_h01(u32 column, u32 index) { return column + index * 0x20u; }
 
 // (result, output, text, count): builds a string in `result` from `text`: an empty one from 0x08C8913C, "/x" from "x", "name:..."
 // from the whole text; otherwise from what 0x0886B31C answers for the character that stopped the scan. Returns `result`.
-GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> result, Ptr<Object_0886AF24> output, Ptr<s8> text)) {
+GT_FUNCTION(0x0886C798u, build_source_text_string, Void, (Game &game, Ptr<Object_0886C798> result, Ptr<Object_0886AF24> output, Ptr<s8> text)) {
     GT_FRAME(0x30u);
     if (text == 0u) {
         String_construct_characters(game, pointer_cast<Object_08B93CD8>(result), table_08C8913C, frame.at(0x4u));

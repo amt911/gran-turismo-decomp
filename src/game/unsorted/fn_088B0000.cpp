@@ -136,7 +136,7 @@ GT_FUNCTION(0x088B0C18u, load_next_listed_entry, Word, (Game &game, Ptr<Object_0
             }
         }
     } else if (state == 0xDFu) {
-        const u32 status = func_088AFBA4(game, self);
+        const u32 status = drive_thread_handler_and_frame_slots(game, self);
         self->f58.f8 = status;
         clear_child_and_word(game, self);
         run_loop = true;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x088B0C18u, load_next_listed_entry, Word, (Game &game, Ptr<Object_0
             const u32 object = self->f38;
             const u32 label = call_virtual(game, object, 0x10u, {object, self->f58.fC}).v0;
             construct_normalized_path(game, frame.at(0x4u), label);
-            (void)func_08B957D8(game, address_of(self->f58), frame.at(0x4u));
+            (void)assign_shared_string(game, address_of(self->f58), frame.at(0x4u));
             const u32 text = word(game, frame.at(0x4u));
             const u32 rep = text - 0xCu;
             if (rep != data_08D75298) {
@@ -273,8 +273,8 @@ GT_FUNCTION(0x088B1348u, func_088B1348, Word, (Game &game, u32 object)) {
     return func_088B18A8(game, object);
 }
 
-// func_088B1350(_, a, b) -> a new 8-byte object (operator_new) constructed by Class_08CC30D0_construct_2(object, a, b).
-GT_FUNCTION(0x088B1350u, func_088B1350, Word, (Game &game, u32, u32 a, Ptr<Object_08865F04_2> b)) {
+// construct_08cc30d0_pair_object(_, a, b) -> a new 8-byte object (operator_new) constructed by Class_08CC30D0_construct_2(object, a, b).
+GT_FUNCTION(0x088B1350u, construct_08cc30d0_pair_object, Word, (Game &game, u32, u32 a, Ptr<Object_08865F04_2> b)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088984E4> object = static_cast<u32>(operator_new(game, 8u));
     (void)Class_08CC30D0_construct_2(game, object, a, b);
@@ -550,7 +550,7 @@ GT_FUNCTION(0x088B26B4u, func_088B26B4, Word, (Game &game, Ptr<Object_088984E4> 
 }
 
 // Class_08CC30D0_destroy with other constants:
-GT_FUNCTION(0x088B26BCu, func_088B26BC, Word, (Game &game, Ptr<Object_088B26BC> self)) {
+GT_FUNCTION(0x088B26BCu, destroy_member_and_clear, Word, (Game &game, Ptr<Object_088B26BC> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088B26BC_member> member = self->f4;
     self->f0 = methods_08CC30D0;
@@ -692,7 +692,7 @@ GT_FUNCTION(0x088B2B4Cu, forward_to_flagged_slot, Void, (Game &game, Ptr<Object_
     const u32 flags = bits[index >> 5].f0;
     const u32 mask = 1u << (index & 0x1F);
     if ((flags & mask) == 0) return;
-    func_088B4A70(game, table->f0 + (index << 10), argument_value);
+    dispatch_slot_record_to_listener(game, table->f0 + (index << 10), argument_value);
 }
 
 GT_FUNCTION(0x088B2BC8u, func_088B2BC8, Void, (Game &game, Ptr<Object_088984E4> self, u32 index, Ptr<Object_088B2B4C_2> record)) {
@@ -793,7 +793,7 @@ GT_FUNCTION(0x088B2E4Cu, Class_08CC30D0_apply_message_to_slot, Word, (Game &game
 // at +0x329, the owner at +0x324), 0x088B3FC4(this+0x310, capacity) runs, 0x08BB0C58(this+0x2CC, +0x2DC, sp+4) and
 // 0x08BB0C78(+0x2E4, +0x2E4 + capacity*4, sp) register the ranges, +0x2EC mirrors +0x2E4 and 0x08B36018 clears the bit
 // array (v0 is its answer).
-GT_FUNCTION(0x088B2E68u, func_088B2E68, Word, (Game &game, Ptr<Object_088B16E0> self, u32 capacity, u32 owner)) {
+GT_FUNCTION(0x088B2E68u, construct_fixed_capacity_pool, Word, (Game &game, Ptr<Object_088B16E0> self, u32 capacity, u32 owner)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB0C78_2, local_0, 0u);
     GT_LOCAL(Object_08BB0C58_2, local_4, 4u);
@@ -842,11 +842,11 @@ GT_FUNCTION(0x088B2E68u, func_088B2E68, Word, (Game &game, Ptr<Object_088B16E0> 
     put(game, self + 0x32Cu, 0u);
     put(game, self + 0x330u, 0u);
     local_4.f0 = 0u;
-    func_08BB0C58(game, address_of(self->f2CC[0u]), block, &local_4);
+    fill_pool_inline_words(game, address_of(self->f2CC[0u]), block, &local_4);
     local_0.f0 = 0u;
     const u32 count = words_base->f4;
     const Ptr<Object_08BB0C98_1> words = words_base->f0;
-    func_08BB0C78(game, address_of(words->f0[0u]), words + (count << 2), &local_0);
+    clear_pool_pointer_array(game, address_of(words->f0[0u]), words + (count << 2), &local_0);
     self->f2EC = words_base->f0;
     const u32 result = gt_libc_memset(game, pointer_cast<u8>(bits_base->f0), 0u, ((bits_base->f4 + 0x1Fu) >> 5) << 2);
     put8(game, self + 0x32Au, 0u);
@@ -854,7 +854,7 @@ GT_FUNCTION(0x088B2E68u, func_088B2E68, Word, (Game &game, Ptr<Object_088B16E0> 
 }
 
 // 0x088B301C
-GT_FUNCTION(0x088B301Cu, func_088B301C, Word, (Game &game, Ptr<Object_088B16E0> self, u32 count, u32 extra)) {
+GT_FUNCTION(0x088B301Cu, construct_embedded_pool_object, Word, (Game &game, Ptr<Object_088B16E0> self, u32 count, u32 extra)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB0C78_2, local_0, 0u);
     GT_LOCAL(Object_08BB0C58_2, local_4, 4u);
@@ -898,21 +898,21 @@ GT_FUNCTION(0x088B301Cu, func_088B301C, Word, (Game &game, Ptr<Object_088B16E0> 
     put(game, self + 0x32Cu, 0u);
     put(game, self + 0x330u, 0u);
     local_4.f0 = 0u;
-    func_08BB0C58(game, address_of(self->f2CC[0u]), elements, &local_4);
+    fill_pool_inline_words(game, address_of(self->f2CC[0u]), elements, &local_4);
     const Ptr<Object_08BB0C98_1> first = pointers->f0;
     local_0.f0 = 0u;
-    func_08BB0C78(game, address_of(first->f0[0u]), first + (pointers->f4 << 2), &local_0);
+    clear_pool_pointer_array(game, address_of(first->f0[0u]), first + (pointers->f4 << 2), &local_0);
     self->f2EC = pointers->f0;
     const u32 result = gt_libc_memset(game, pointer_cast<u8>(bits->f0), 0u, ((bits->f4 + 0x1Fu) >> 5) << 2);
     put8(game, self + 0x32Au, 0u);
     return result;
 }
 
-// func_088B31D0(this = a0): the destructor: vtables 0x08CC30A0 then 0x08CC30B8 at +0/+4, the blocks at +0x318,
+// destroy_fixed_capacity_pool(this = a0): the destructor: vtables 0x08CC30A0 then 0x08CC30B8 at +0/+4, the blocks at +0x318,
 // +0x310, +0x2F0 and +0x2E4 released through 0x08B61FC0 (their +4 words cleared), then the vector at +0x2DC: its
 // count at -4 gives the end, each 0x400-byte element from the last down to the first goes through its virtual 0,
 // and the block at (first element - 4) is released; +0x2DC/+0x2E0 cleared, 0x08AF20E8(+4) runs, vtable 0x08CC31A0.
-GT_FUNCTION(0x088B31D0u, func_088B31D0, Word, (Game &game, Ptr<Object_088B31D0> self)) {
+GT_FUNCTION(0x088B31D0u, destroy_fixed_capacity_pool, Word, (Game &game, Ptr<Object_088B31D0> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CC30A0;
     self->f4 = methods_08CC30B8;
@@ -961,18 +961,18 @@ GT_FUNCTION(0x088B3D20u, func_088B3D20, Word, (Game &, Ptr<Object_088B1888> reco
 
 // 0x088B3D38 (a0 = a source, a1 = a destination sink): write_four_bytes(sink, frame) with the source's count at +4
 // stored at the frame first; each of that many entries (the word at +0 plus the index) goes through
-// func_08BB1610(sink, entry); then write_bytes_and_advance(sink, word at +8, ((word at +0xC + 0x1F) >> 5) << 2),
-// func_08BB1610(sink, +0x12) and func_08BB163C(that answer, +0x13). v0 = the last answer.
+// write_record_byte_returning_writer(sink, entry); then write_bytes_and_advance(sink, word at +8, ((word at +0xC + 0x1F) >> 5) << 2),
+// write_record_byte_returning_writer(sink, +0x12) and write_record_byte_void(that answer, +0x13). v0 = the last answer.
 GT_FUNCTION(0x088B3D38u, write_to_stream, Void, (Game &game, Ptr<Object_088B3D38> self, u32 sink)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), self->f4);  // the delay slot of the call below
     write_four_bytes(game, sink, frame.at(0u));
     // the count is read again after each call
-    for (u32 index = 0u; index < self->f4; ++index) func_08BB1610(game, sink, self->f0 + index);
+    for (u32 index = 0u; index < self->f4; ++index) write_record_byte_returning_writer(game, sink, self->f0 + index);
     const u32 span = self->f8.f4;
     write_bytes_and_advance(game, sink, self->f8.f0, ((span + 0x1Fu) >> 5) << 2);
-    const u32 record = func_08BB1610(game, sink, self + 0x12u);
-    func_08BB163C(game, record, self + 0x13u);
+    const u32 record = write_record_byte_returning_writer(game, sink, self + 0x12u);
+    write_record_byte_void(game, record, self + 0x13u);
 }
 
 } // namespace gt::game

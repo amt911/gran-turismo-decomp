@@ -38,7 +38,7 @@ GT_FUNCTION(0x08C3308Cu, Class_08CD55C8_read_named_values_into_map, Word, (Game 
     GT_LOCAL(u32, holder_ref, 0xCu);
 
     put(game, frame.at(0x20u), result_ref);
-    func_08C319D8(game, pointer_cast<Object_08AA91F8>(source), &count_slot);
+    read_length_and_byte_buffer(game, pointer_cast<Object_08AA91F8>(source), &count_slot);
     hMap_new_object(game, &container_ref);
     const u32 count = count_slot.f0;
     if (count != 0u) {

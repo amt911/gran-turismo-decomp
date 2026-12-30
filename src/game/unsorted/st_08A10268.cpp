@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A12190u, set_loop_flag, Void, (Game &game, u32, u32 source, s32 
 }
 
 // a2 > 0 enables it; a3 is a holder of the object asked. The yes/no answer goes to byte +0x1E of the string.
-GT_FUNCTION(0x08A12218u, func_08A12218, Void, (Game &game, u32, u32 source, s32 count, u32 holder)) {
+GT_FUNCTION(0x08A12218u, store_yes_no_answer_byte, Void, (Game &game, u32, u32 source, s32 count, u32 holder)) {
     store_answer_357(game, source, count, holder, 0x1Eu);
 }
 
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08A14374u, update_value_unless_cleared, Void, (Game &game, Ptr<Obj
         set_value_locked(game, address_of(self->f18), 0u);
         return;
     }
-    func_089C9C34(game, address_of(local_0));
+    get_shared_manager_singleton(game, address_of(local_0));
     const Ptr<Object_089C4FD4> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = func_089C4FD4(game, object);

@@ -46,7 +46,7 @@ using namespace st_088EB868;
 
 // Records whether the +0x538 helper reports `id`, optionally re-applies the stored settings through the helper, then
 // passes word +0x38 of what virtual +0x50 finds for `id` (0 when nothing) to 0x08B09FA0. Arguments: object, id.
-GT_FUNCTION(0x088EB868u, func_088EB868, Word, (Game &game, Ptr<Object_088EB868> self, u32 id)) {
+GT_FUNCTION(0x088EB868u, apply_helper_id, Word, (Game &game, Ptr<Object_088EB868> self, u32 id)) {
     u32 manager;
     u32 value = 0u;
     {
@@ -187,7 +187,7 @@ GT_FUNCTION(0x088ECFB0u, service_current_slot, Void, (Game &game, Ptr<Object_088
 
 // Packs (two words, a halfword, two bytes) into a 12-byte record on the stack and sends its address with size 0x10
 // to virtual +0xF4 of the +0x538 helper of the object.
-GT_FUNCTION(0x088ED088u, func_088ED088, Word, (Game &game, Ptr<Object_088ED088> self, u32 halfword, u32 first_word, u32 second_word, u32 first_byte, u32 second_byte)) {
+GT_FUNCTION(0x088ED088u, send_packed_record_to_host, Word, (Game &game, Ptr<Object_088ED088> self, u32 halfword, u32 first_word, u32 second_word, u32 first_byte, u32 second_byte)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), first_word);
     put(game, frame.at(4u), second_word);
@@ -210,7 +210,7 @@ GT_FUNCTION(0x088ED2ACu, Class_08CC3970_destroy_and_free, Void, (Game &game, Ptr
         if (object != 0u) operator_delete_array(game, object);
         object = pointer_cast<Object_088EEF20>(self->fEC.f28.f4);
         if (object != 0u) {
-            func_088EF034(game, object);
+            destroy_locked_members(game, object);
             operator_delete(game, object);
         }
         object = pointer_cast<Object_088EEF20>(self->fEC.f28.f0);

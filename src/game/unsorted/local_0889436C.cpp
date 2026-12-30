@@ -32,7 +32,7 @@ u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
 // 0x0889436C (a0 = out object, a1 = pointer to the source pointer): allocates a 0x24-byte node into *a0, builds the
 // function-local singleton, then copies the source's first 0x24 bytes into the node at *a0 (read again after the calls), four words
 // at a time; v0 is the last word copied.
-GT_FUNCTION(0x0889436Cu, func_0889436C, Word, (Game &game, Ptr<Object_0889436C> self, Ptr<Object_0889436C_1> a1in)) {
+GT_FUNCTION(0x0889436Cu, copy_construct_with_local_singleton, Word, (Game &game, Ptr<Object_0889436C> self, Ptr<Object_0889436C_1> a1in)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0889436C_copy> node = static_cast<u32>(operator_new(game, 0x24u));
     node->f1C = 0u;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x0889436Cu, func_0889436C, Word, (Game &game, Ptr<Object_0889436C> 
 
 // 0x088A78D4 (a0 = out, a1 = pointer to a pointer, allocator_flag = flag byte): builds the object by one of two allocators, stores it
 // and the singleton at *out, then tail-calls copy_from_3 with (*out, *a1).
-GT_FUNCTION(0x088A78D4u, func_088A78D4, Word, (Game &game, Ptr<Object_088A78D4> out, Ptr<Object_088A78D4_1> a1in, u32 allocator_flag)) {
+GT_FUNCTION(0x088A78D4u, copy_allocated_object_from_pointer, Word, (Game &game, Ptr<Object_088A78D4> out, Ptr<Object_088A78D4_1> a1in, u32 allocator_flag)) {
     const u32 allocator_flag_byte = allocator_flag & 0xFFu;
     GT_FRAME(0x20u);
     u32 obj;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x088A78D4u, func_088A78D4, Word, (Game &game, Ptr<Object_088A78D4> 
         Ptr<Object_088A5450>(obj)->f0 = methods_08CC2BE8;
     } else {
         obj = static_cast<u32>(operator_new(game, 0x4D8u));
-        func_088A7310(game, obj);
+        construct_car_parameter(game, obj);
     }
     out->f0 = obj;
     singleton_once(game, &g_08D75F28, &g_08D75F30, methods_08CC2C00);

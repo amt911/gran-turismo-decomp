@@ -54,7 +54,7 @@ static float clamp_0_05_4(float value) {
 } // namespace
 
 // One update of the object `self` with its helper and owner objects. Every exit unlocks the heap and returns what that gave.
-GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1> self, u32 helper, u32 owner)) {
+GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr<Object_08911594_1> self, u32 helper, u32 owner)) {
     GT_FRAME(0x170u);
     GT_LOCAL(Object_08911594, local_0, 0u);
     GT_LOCAL(u32[3], local_C, 0xCu);

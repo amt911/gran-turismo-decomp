@@ -75,9 +75,9 @@ GT_FUNCTION(0x08B3E6BCu, has_buffer_mismatch, Word, (Game &game, Ptr<Object_08B3
 GT_FUNCTION(0x08B3F478u, reset_both_records, Void, (Game &game, Ptr<Object_08B3E788> self)) {
     {
         GT_FRAME(0x10u);
-        func_08B3FA98(game, address_of(self->f12));
+        reset_record_2(game, address_of(self->f12));
     }
-    func_08B3E788(game, self);
+    reset_record_3(game, self);
 }
 
 // (self): compares the 6-byte key at self+0x10 with an all-zero key on the frame; returns 1 when guest::memcmp reports a
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B3FF44u, func_08B3FF44, Void, (Game &game, Ptr<u8> self, u32 sec
     const u32 masked = raw & 0xFFFFu;
     {
         GT_FRAME(0x10u);
-        func_08B3F838(game, self);
+        clear_record_words_and_bytes(game, self);
         func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(self), masked);
     }
     func_08B3F7A8(game, pointer_cast<Object_08B3F7A8>(self));
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08B3FF98u, reset_state_record, Word, (Game &game, Ptr<Object_08B08
 // (self): calls 0x08B40238(self) and stores the low byte of its result at self + 0xB6; returns that result.
 GT_FUNCTION(0x08B402ACu, update_cached_byte, Void, (Game &game, Ptr<Object_08B08450> self)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08B40238(game, self);
+    const u32 result = check_object_method_agreement(game, self);
     self->fB6[0u] = result;
 }
 

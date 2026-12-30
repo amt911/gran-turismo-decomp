@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A535A4u, define_member, Void, (Game &game, Ptr<Object_0881B068> 
     const u32 map_end = self + 0x3Cu;
     local_4.f0 = node;
     gt_core_holder_copy_2(game, &handle, &local_4);
-    const Ptr<Object_08B5F174> entry = func_08C1D288(game, map, key);
+    const Ptr<Object_08B5F174> entry = find_structure_member_for_define(game, map, key);
     const Ptr<Object_08A535A4_holder> holder = handle.f0;
     if (map_end != entry) {
         const Ptr<u32> slot = entry + 0x14u;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A535A4u, define_member, Void, (Game &game, Ptr<Object_0881B068> 
         if (holder == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089BA6E8_2> payload = map->f4.f10;
         holder->f14 = payload;
-        const Ptr<Object_08B5F174> lower = func_08C1D250(game, map, key);
+        const Ptr<Object_08B5F174> lower = lower_bound_structure_member(game, map, key);
         Ptr<Object_08B5F174> result = lower;
         bool missing = map_end == lower;
         if (!missing) {
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08A535A4u, define_member, Void, (Game &game, Ptr<Object_0881B068> 
             gt_core_holder_copy_2(game, &empty, &g_08CF6ED8);
             Symbol_copy(game, &inserted, key);
             func_08A590CC(game, address_of(text), address_of(empty));
-            result = func_08C1D530(game, map, lower, address_of(inserted));
+            result = insert_structure_member_with_hint(game, map, lower, address_of(inserted));
             gt_core_holder_destroy(game, &text);
             Symbol_release(game, &inserted);
             gt_core_holder_destroy(game, &empty.f0);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A535A4u, define_member, Void, (Game &game, Ptr<Object_0881B068> 
 
 // Constructor (self, owner): sets the vtable 0x08CB7730, initialises the member at +0x14 with `owner`, stores the result of the
 // owner's virtual +0x120 in a 0x18-byte block built by 0x08A56018 and holds it through 0x08A5BAB8 at self+0x18.
-GT_FUNCTION(0x08A582D0u, func_08A582D0, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 owner)) {
+GT_FUNCTION(0x08A582D0u, construct_owner_holder_from_virtual, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 owner)) {
     return construct_owner_holder_r236(game, self, owner);
 }
 
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A63B5Cu, hThread_destroy_and_free, Void, (Game &game, Ptr<hThrea
         call_virtual(game, object, 4u, {object});
         vector->f4 -= 4u;
     }
-    func_08A72B94(game, self->f3C);
+    reset_and_free_entries(game, self->f3C);
     gt_core_holder_destroy(game, self + 0x54u);
     gt_core_holder_destroy(game, address_of(self->f4C));
     func_08C1FBC4(game, self->f24.f0, vector->f4);

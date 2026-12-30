@@ -93,7 +93,7 @@ using namespace st_088C98E4;
 
 // Passes on to 0x088C97DC with the arguments (1, 0xFFFF).
 GT_FUNCTION(0x088C98E4u, func_088C98E4, Word, (Game &game)) {
-    return func_088C97DC(game, 1u, 0xFFFFu);
+    return init_or_destroy_global_mutex(game, 1u, 0xFFFFu);
 }
 
 // Under the mutex at object+0x38, when the object is ready and marked dirty (+8) and the code of its +0x10 object is

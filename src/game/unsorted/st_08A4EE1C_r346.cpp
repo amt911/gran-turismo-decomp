@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A4EE1Cu, layout_next_character, Word, (Game &game, Ptr<Object_08
     } else {
         const Ptr<Object_08A50288> font = self->f78;
         get_size_bytes(game, font, pointer_cast<Object_08A50634_1>(info), &local_0, &local_4);
-        const Ptr<Object_08A4EE1C_record_v2> record = func_08A50288(game, font, info);
+        const Ptr<Object_08A4EE1C_record_v2> record = lookup_character_table_record(game, font, info);
         const float scale = 14.0f / static_cast<float>(s32_at(game, address_of(local_4)));
         const float record_advance = psp_mul(static_cast<float>(record->f4), 0.015625f);
         along = psp_mul(scale, static_cast<float>(record->f0));

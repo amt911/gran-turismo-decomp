@@ -71,8 +71,8 @@ GT_FUNCTION(0x08AAEA28u, Class_08CD5618_destroy, Word, (Game &game, Ptr<Object_0
     const u32 begin = elements->f0;
     if (begin != 0u) free_memory(game, begin);
     const Ptr<Object_08C2AE10> member = address_of(self->f24);
-    func_08C2AE10(game, member, member->f8);
-    return func_08AAE904(game, pointer_cast<Object_08AAE250>(self));
+    destroy_class_list_subtree(game, member, member->f8);
+    return destroy_buffer_symbol_owned(game, pointer_cast<Object_08AAE250>(self));
 }
 
 // Sets up the object: passes a formatted text to its virtual +0x108, replaces the weak reference at +0x38, and registers
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08AAF9C8u, hVoid_register_members, Word, (Game &game, Ptr<Object_0
     put(game, frame.at(0x24u), first_second);
     local_18[0] = other_first;
     local_18[1] = other_second;
-    func_08C36F84(game, object, text_08CB3A68, frame.at(0x20u), address_of(local_18[0]));
+    register_h_3(game, object, text_08CB3A68, frame.at(0x20u), address_of(local_18[0]));
 
     first_second = g_08C8FFE8;
     other_second = g_08C8FFE0;
@@ -113,15 +113,15 @@ GT_FUNCTION(0x08AAF9C8u, hVoid_register_members, Word, (Game &game, Ptr<Object_0
     local_10[1] = first_second;
     local_8[0] = other_first;
     local_8[1] = other_second;
-    func_08C36E08(game, object, text_08CB3A70, address_of(local_10[0]), address_of(local_8[0]));
+    register_h_2(game, object, text_08CB3A70, address_of(local_10[0]), address_of(local_8[0]));
 
-    func_08C261D8(game, object, table_08CF6FC0, 0x08AAF4F4u);
-    func_08C261D8(game, object, table_08CF6F9C, 0x08AAF4FCu);
-    return func_08C261D8(game, object, table_08CF6FC4, 0x08AAF504u);
+    register_member_with_extra_callback(game, object, table_08CF6FC0, 0x08AAF4F4u);
+    register_member_with_extra_callback(game, object, table_08CF6F9C, 0x08AAF4FCu);
+    return register_member_with_extra_callback(game, object, table_08CF6FC4, 0x08AAF504u);
 }
 
 // Makes a 0x18-byte object from the low half of argument 1 and stores it through 0x08A76AB4 into argument 0.
-GT_FUNCTION(0x08AB022Cu, func_08AB022C, Void, (Game &game, Ptr<u32> destination, u32 value_word)) {
+GT_FUNCTION(0x08AB022Cu, assign_ushort_from_low_halfword, Void, (Game &game, Ptr<u32> destination, u32 value_word)) {
     const u32 value = value_word & 0xFFFFu;
     GT_FRAME(0x20u);
     const Ptr<hUShort> object = allocate_memory(game, 0x18u, 4u);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08AB022Cu, func_08AB022C, Void, (Game &game, Ptr<u32> destination,
 }
 
 // Makes a 0x18-byte object from the low byte of argument 1 and stores it through 0x08A76AB4 into argument 0.
-GT_FUNCTION(0x08AB19B0u, func_08AB19B0, Void, (Game &game, Ptr<u32> destination, u32 value_word)) {
+GT_FUNCTION(0x08AB19B0u, construct_byte_value_holder, Void, (Game &game, Ptr<u32> destination, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<hUByte> object = allocate_memory(game, 0x18u, 4u);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08AB2F10u, hTextReader_new_object_for_2, Void, (Game &game, u32 de
 
 // Reads a line from the reader (argument 1) into a new string (argument 0), up to and including the newline or until the
 // reader answers -1. Returns the string.
-GT_FUNCTION(0x08AB3330u, func_08AB3330, Void, (Game &game, Ptr<Object_08AB3330> string, Ptr<Object_08A70D40> reader)) {
+GT_FUNCTION(0x08AB3330u, read_reader_line_into_string, Void, (Game &game, Ptr<Object_08AB3330> string, Ptr<Object_08A70D40> reader)) {
     GT_FRAME(0x30u);
     string->f0 = pointer_cast<u8>(&g_08D74FDC);
     u32 character;
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08AB3330u, func_08AB3330, Void, (Game &game, Ptr<Object_08AB3330> 
         const u32 length = word(game, data - 0xCu) + 1u;
         // Grow when the capacity is too small or the buffer is shared.
         if (word(game, data - 8u) < length || s32_at(game, data - 4u) > 0) {
-            func_08B864EC(game, pointer_cast<u32>(string), length);
+            reserve_byte_string_capacity(game, pointer_cast<u32>(string), length);
         }
         data = string->f0;
         const Ptr<u8> end = data + word(game, data - 0xCu);

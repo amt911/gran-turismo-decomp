@@ -48,7 +48,7 @@ GT_FUNCTION(0x088D6ECCu, stamp_entry_end_time, Void, (Game &game, Ptr<Object_088
         record->f2D4 = static_cast<u32>(pair >> 32);
         record->f2B4 = 0u;
     }
-    func_088D9BBC(game, object, 0u, 0u);
+    stop_race_session_and_unlock(game, object, 0u, 0u);
 }
 
 // When the object has a listener at +0x640 and the record 0x088D9B9C(object, value) has 1 at +0x1C, passes the event on to

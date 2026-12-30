@@ -162,7 +162,7 @@ GT_FUNCTION(0x08918998u, Class_08CC58E0_destroy, Word, (Game &game, Ptr<Object_0
 
 // Calls the object's virtual at vtable + 0x44, sets the byte at +0x3FC to 1 and clears the words at +0x404 and +0x40C;
 // returns 1.
-GT_FUNCTION(0x08918B48u, func_08918B48, Word, (Game &game, Ptr<Object_08918B40> self)) {
+GT_FUNCTION(0x08918B48u, Class_08CC5AE8_reset_counters_and_set_active, Word, (Game &game, Ptr<Object_08918B40> self)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     call_virtual(game, self, 0x44u, {self});

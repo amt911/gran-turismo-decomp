@@ -95,8 +95,8 @@ GT_FUNCTION(0x08B658FCu, initialize_format_state, Void, (Game &game, Ptr<Object_
     object->f4 = 6u;
     object->fC = 0x1002u;
     object->f8 = 0u;
-    func_08B5E0EC(game, &local_0);
-    func_08B5D1E0(game, address_of(object->f6C), pointer_cast<Object_08B5D1E0_1>(&local_0));
+    retain_global_object_reference(game, &local_0);
+    assign_retain_release_reference(game, address_of(object->f6C), pointer_cast<Object_08B5D1E0_1>(&local_0));
     release_reference_3(game, &local_0);
 }
 
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B658FCu, initialize_format_state, Void, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08B6594Cu, imbue_locale, Void, (Game &game, u32 answer, Ptr<Object_08B6534C> object, u32 value)) {
     GT_FRAME(0x20u);
     copy_shared_reference(game, answer, address_of(object->f6C));
-    func_08B5D1E0(game, address_of(object->f6C), value);
+    assign_retain_release_reference(game, address_of(object->f6C), value);
     invoke_event_callbacks(game, object, 1u);
 }
 

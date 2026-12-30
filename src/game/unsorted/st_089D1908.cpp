@@ -91,7 +91,7 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
         self->fF0.fC0 = 0u;
     }
 
-    const float item_height = func_089CD180(game, self);
+    const float item_height = get_list_item_height(game, self);
     const float row_pitch = item_height + self->fF0.f38;
     const float page = get_inner_main_axis_size(game, self);
     const float ease_factor = self->fF0.f44;
@@ -240,7 +240,7 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
     }
     const float scroll = offset - residual;
     if ((flags & 4u) == 0u) {
-        const float drawn_height = func_089CD180(game, self);
+        const float drawn_height = get_list_item_height(game, self);
         set_adjustment_fade_window(game, pointer_cast<Object_0898D9C0>(self), -scroll, page, total, drawn_height);
     }
 
@@ -310,7 +310,7 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
     while (signed_of(last_row) >= signed_of(row)) {
         if (is_item_index_valid(game, self, row) == 0u) {
             if (self->fF0.f98 != 0u && row == self->fF0.fA8) {
-                const float base = func_089CD978(game, self);
+                const float base = get_rectangle_float_by_mode(game, self);
                 const float gap = base - get_cross_axis_size(game, self);
                 const float factor = func_089CD20C(game, self);
                 set_position_with_axis_swap(game, self, draw_top, psp_mul(gap, factor));
@@ -339,13 +339,13 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
                 node->f1C = node_height;
             }
             if (self->fF0.f98 != 0u && row == self->fF0.fA8) {
-                const float base = func_089CD978(game, self);
+                const float base = get_rectangle_float_by_mode(game, self);
                 const float gap = base - get_cross_axis_size(game, self);
                 const float factor = func_089CD20C(game, self);
                 set_position_with_axis_swap(game, self, draw_top, psp_mul(gap, factor));
                 draw_top = draw_top + get_main_axis_size(game, self);
             }
-            const float base = func_089CD978(game, self);
+            const float base = get_rectangle_float_by_mode(game, self);
             const float gap = base - get_item_first_oriented_value(game, self, row);
             const float factor = func_089CD20C(game, self);
             set_item_floats_by_orientation(game, self, row, draw_top, psp_mul(gap, factor));

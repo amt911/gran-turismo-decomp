@@ -36,9 +36,9 @@ GT_FUNCTION(0x08869900u, Class_08CD70F8_construct, Word, (Game &game, Ptr<Object
     visible.set(0u, self);
     LightMutex_create(game, address_of(self->f0));
     init_list_and_lock(game, self + 0x28u);
-    func_0887AF08(game, self + 0x74u);
+    construct_clear_header_holder(game, self + 0x74u);
     func_08B04D98(game, self + 0x80u, 0u, 0u, 0u);
-    func_0890BD30(game, self + 0x90u);
+    construct_screen_component(game, self + 0x90u);
     self->f1A0 = methods_08CD70F8;
     const Ptr<Object_08B8EA8C> words = address_of(self->f1A4);
     words->f0 = 0u;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08869900u, Class_08CD70F8_construct, Word, (Game &game, Ptr<Object
 }
 
 // Translates the open `flags` into the system's ones and opens `path` with permissions 0644.
-GT_FUNCTION(0x08B7748Cu, func_08B7748C, Word, (Game &game, u32 path, u32 flags)) {
+GT_FUNCTION(0x08B7748Cu, open_path_translate_flags, Word, (Game &game, u32 path, u32 flags)) {
     GT_SHARED_FRAME(0x30u);
     // The variadic tail is spilled into the frame.
     for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x10u + 4u * n), later_argument(game, n));

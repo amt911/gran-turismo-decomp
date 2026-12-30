@@ -228,14 +228,14 @@ GT_FUNCTION(0x0894CCB8u, func_0894CCB8, Word, (Game &game)) {
     return g_08CF2F08;
 }
 
-// Class_08CC6818_construct(this): vtable 0x08CC6818, members cleared, func_0895E63C(this + 0x64), func_08946698(this + 0xE0), byte
+// Class_08CC6818_construct(this): vtable 0x08CC6818, members cleared, clear_world_record_members(this + 0x64), func_08946698(this + 0xE0), byte
 // +0xC = 1, +0xDC = +0x8 = +0x20 = 0.
 GT_FUNCTION(0x0894CCC4u, Class_08CC6818_construct, Void, (Game &game, Ptr<World> self)) {
     self->f0 = methods_08CC6818;
     for (const u32 offset : {4u, 16u, 20u, 24u, 28u}) put(game, self + offset, 0u);
     {
         GT_FRAME(0x10u);
-        (void)func_0895E63C(game, address_of(self->f64));
+        (void)clear_world_record_members(game, address_of(self->f64));
         (void)func_08946698(game, address_of(self->fE0.f0));
     }
     self->fC = 1u;
@@ -606,7 +606,7 @@ GT_FUNCTION(0x0894DD9Cu, step_car_physics, Word, (Game &game, Ptr<World> world))
             const Ptr<Car> car = car_of(index);
             if (car->record->f52 == 8u) update_speed_state(game, car);
             update_speed_controlled_aid(game, car);
-            func_08956930(game, car);
+            update_lean_flag_byte(game, car);
             total = count();
         }
         if (total > 0) {
@@ -658,7 +658,7 @@ GT_FUNCTION(0x0894E614u, Class_08CC6818_construct_2, Word, (Game &game, Ptr<Worl
     self->f14 = 0u;
     self->f18 = 0u;
     self->f1C = 0u;
-    func_0895E63C(game, address_of(self->f64));
+    clear_world_record_members(game, address_of(self->f64));
     func_08946698(game, address_of(self->fE0.f0));
     self->fC = 1u;
     self->fDC = 0u;

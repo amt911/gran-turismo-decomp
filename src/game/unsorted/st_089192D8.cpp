@@ -18,7 +18,7 @@ using namespace structured;
 GT_FUNCTION(0x089192D8u, Class_08CC5B40_copy_selected_data_block, Word, (Game &game, Ptr<Object_08918EF4> object, Ptr<Object_08865F04_2> arg1, u32, u32 arg3)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 choice = func_089261BC(game, object, arg1, arg3);
+    const u32 choice = is_entry_vehicle_with_flag(game, object, arg1, arg3);
     u32 source;
     if (choice != 0u) {
         source = func_089277A4(game, object->f1E0, 0x3u);
@@ -54,7 +54,7 @@ GT_FUNCTION(0x0891A508u, Class_08CC5B98_reset_rig_and_set_ten, Word, (Game &game
 }
 
 // (a0 = object): virtual call slot 0x44 of the object with (object), then tail-calls 0x089262EC with word(object+0x1F8).
-GT_FUNCTION(0x0891A660u, func_0891A660, Word, (Game &game, Ptr<Object_0891A568> self)) {
+GT_FUNCTION(0x0891A660u, Class_08CC5BF0_call_virtual_then_forward, Word, (Game &game, Ptr<Object_0891A568> self)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     call_virtual(game, self, 0x44u, {self});

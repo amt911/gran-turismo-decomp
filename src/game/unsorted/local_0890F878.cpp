@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B1B074u, sleep_for_remaining_time, Void, (Game &game, Ptr<Object
 }
 
 // Same record copy as 08BE65E0 (vtable 0x08CCDE00, +0..+0x2C); copies 0x30-byte records from [source, end) into destination.
-GT_FUNCTION(0x08BECEACu, func_08BECEAC, Void, (Game &game, u32 source, Ptr<Object_08BE7828_1> end, Ptr<Object_08BECEAC_2> destination)) {
+GT_FUNCTION(0x08BECEACu, copy_30byte_record_range, Void, (Game &game, u32 source, Ptr<Object_08BE7828_1> end, Ptr<Object_08BECEAC_2> destination)) {
     if (source == end) return;
     Ptr<Object_08BECEAC_2> dst = destination;
     do {

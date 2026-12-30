@@ -28,7 +28,7 @@ GT_FUNCTION(0x08C3DB24u, Class_08CD6CF0_destroy_and_delete_object, Void, (Game &
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_08AD6950(game, object);
+        destroy_gui_object_children(game, object);
     }
     operator_delete(game, object);
 }
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08C3E19Cu, fill_pairs, Void, (Game &game, Ptr<Object_08C3E19C> des
 // Prepares a copy (0x08C402FC), then builds each of the count 32-byte elements of the array at source+0 in place with 0x08AF7684.
 GT_FUNCTION(0x08C40554u, rebase_marked_record_array, Void, (Game &game, Ptr<Object_08AF7460_1> self, Ptr<Object_08C402FC_1> source, u32 count)) {
     GT_FRAME(0x20u);
-    func_08C402FC(game, self, source);
+    prepare_array_relocation_copy(game, self, source);
     Ptr<Object_08AF7684> array = source->f0;
     if (array == 0u) {
         return;
@@ -128,14 +128,14 @@ GT_FUNCTION(0x08C4D2E4u, set_value_from_byte, Word, (Game &game, Ptr<Object_08B1
     const u32 value = value_word & 0xFFu;
     const s32 signed_value = static_cast<s8>(value);
     const u32 tag = self->f0;
-    if (tag == static_cast<u32>(func_08B9DDB0(game))) {
+    if (tag == static_cast<u32>(get_holding_thread_record(game))) {
         const Ptr<Object_08C4D2E4_data> data = self->f4;
         if (data != 0u) {
             data->f0 = static_cast<float>(value);
             return 1u;
         }
     }
-    if (self->f0 == func_08C4D18C(game)) {
+    if (self->f0 == get_64_bit_value_type_tag(game)) {
         const Ptr<Object_08C4D2E4_data> data = self->f4;
         if (data != 0u) {
             const u64 both = convert_int_to_double(game, static_cast<u32>(signed_value));
@@ -151,21 +151,21 @@ GT_FUNCTION(0x08C4D2E4u, set_value_from_byte, Word, (Game &game, Ptr<Object_08B1
             return 1u;
         }
     }
-    if (self->f0 == func_08BC473C(game)) {
+    if (self->f0 == get_signed_char_type(game)) {
         const Ptr<Object_08C4D2E4_data> data = self->f4;
         if (data != 0u) {
             put8(game, data, value);
             return 1u;
         }
     }
-    if (self->f0 == func_08BC48B4(game)) {
+    if (self->f0 == get_unsigned_char_type(game)) {
         const Ptr<Object_08C4D2E4_data> data = self->f4;
         if (data != 0u) {
             put8(game, data, value);
             return 1u;
         }
     }
-    if (self->f0 == func_08BC45C4(game)) {
+    if (self->f0 == get_signed_short_type(game)) {
         const Ptr<Object_08C4D2E4_data> data = self->f4;
         if (data != 0u) {
             put16(game, data, value);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08C4D2E4u, set_value_from_byte, Word, (Game &game, Ptr<Object_08B1
             return 1u;
         }
     }
-    if (self->f0 == func_08BC42D4(game)) {
+    if (self->f0 == get_signed_int_type(game)) {
         const Ptr<Object_08C4D2E4_data> data = self->f4;
         if (data != 0u) {
             bits(data->f0) = value;
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08C4D2E4u, set_value_from_byte, Word, (Game &game, Ptr<Object_08B1
             return 1u;
         }
     }
-    if (self->f0 == static_cast<u32>(func_08B9CEBC(game))) {
+    if (self->f0 == static_cast<u32>(get_current_thread_record(game))) {
         const Ptr<Object_08C4D2E4_data> data = self->f4;
         if (data != 0u) {
             put8(game, data, value);

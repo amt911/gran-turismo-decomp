@@ -125,7 +125,7 @@ GT_FUNCTION(0x08836FD4u, access_value_by_name, Void, (Game &game, u32 out, u32, 
         release_string_011(game.rt, game.ctx, characters, frame.at(1u));
         return;
     }
-    const u32 formatted = func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CE2BCC), number->f0);
+    const u32 formatted = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CE2BCC), number->f0);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, holder, 8u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), formatted, frame.at(2u));

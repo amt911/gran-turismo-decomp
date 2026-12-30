@@ -284,7 +284,7 @@ GT_FUNCTION(0x08965B24u, get_named_value, Void, (Game &game, Ptr<Object_08965B24
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, text, 0u);
     Symbol_from_text(game, &text, text_08CA24B0);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(argument_value), self + 0x24u, address_of(text));
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(argument_value), self + 0x24u, address_of(text));
     Symbol_release(game, &text.f0);
 }
 
@@ -1016,8 +1016,8 @@ GT_FUNCTION(0x0896758Cu, mWidget_set_time_out, Word, (Game &game, Ptr<Object_089
     return child;
 }
 
-// func_089675A0(this): mNode_clear_and_detach_object(this), then func_089B8BA0(this + 0x84).
-GT_FUNCTION(0x089675A0u, func_089675A0, Word, (Game &game, Ptr<Object_089675A0> self)) {
+// mWidget_clear_node_and_member(this): mNode_clear_and_detach_object(this), then func_089B8BA0(this + 0x84).
+GT_FUNCTION(0x089675A0u, mWidget_clear_node_and_member, Word, (Game &game, Ptr<Object_089675A0> self)) {
     {
         GT_FRAME(0x10u);
         (void)mNode_clear_and_detach_object(game, self);

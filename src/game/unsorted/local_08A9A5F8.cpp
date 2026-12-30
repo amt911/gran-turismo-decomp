@@ -40,7 +40,7 @@ GT_FUNCTION(0x08A9A5F8u, hArray_construct_7, Word, (Game &game, Ptr<hArray> self
     const Ptr<u8> begin = source->f14;
     const Ptr<u32> finish = source->f18;
     self->f14.f8[0u] = end;
-    const Ptr<u32> result = func_08C2DC4C(game, begin, finish, buffer);
+    const Ptr<u32> result = copy_holder_range_into_h(game, begin, finish, buffer);
     self->f14.f0[1u] = result;
     self->f20 = 0u;
     return result;

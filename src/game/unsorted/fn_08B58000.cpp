@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B5B78Cu, initialize_standard_streams_2, Word, (Game &game)) {
         // 0x08D72930: six zero words, vtable 0x08CDBDF0 while the constructor runs, then the members and 0x08CDBD28.
         for (u32 at = 4u; at <= 0x18u; at += 4u) put(game, member_object_a + at, 0u);
         member_object_a->f0[0u] = methods_08CDBDF0;
-        func_08B5E0EC(game, &g_08D7294C);
+        retain_global_object_reference(game, &g_08D7294C);
         member_object_a->f20 = member_a;
         member_object_a->f24 = 0xFFFFFFFFu;
         member_object_a->f0[0u] = methods_08CDBD28;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08B5B78Cu, initialize_standard_streams_2, Word, (Game &game)) {
         // 0x08D72908, the same install with 0x08D72924 as its constructor argument.
         for (u32 at = 4u; at <= 0x18u; at += 4u) put(game, member_object_b + at, 0u);
         member_object_b->f0[0u] = methods_08CDBDF0;
-        func_08B5E0EC(game, &g_08D72924);
+        retain_global_object_reference(game, &g_08D72924);
         member_object_b->f20 = member_b;
         member_object_b->f24 = 0xFFFFFFFFu;
         member_object_b->f0[0u] = methods_08CDBD28;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B5B78Cu, initialize_standard_streams_2, Word, (Game &game)) {
         // 0x08D728E0, constructor argument 0x08D728FC: -1 is stored before the member word here.
         for (u32 at = 4u; at <= 0x18u; at += 4u) put(game, member_object_c + at, 0u);
         member_object_c->f0[0u] = methods_08CDBDF0;
-        func_08B5E0EC(game, &g_08D728FC);
+        retain_global_object_reference(game, &g_08D728FC);
         member_object_c->f24 = 0xFFFFFFFFu;
         member_object_c->f20 = member_c;
         member_object_c->f0[0u] = methods_08CDBD28;
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08B5B78Cu, initialize_standard_streams_2, Word, (Game &game)) {
 // Otherwise [0x08CE0E0C] = 1 and, for the records
 // A = 0x08D72930, B = 0x08D72908, C = 0x08D728E0 (words +4 .. +0x18 zeroed, +0x20 = the word libc_reent() answers at +8 / +4 / +0xC, +0x24 = -1, vtable
 // words 0x08CDBDF0 then 0x08CDBD28 around
-// func_08B5E0EC(0x08D7294C / 0x08D72924 / 0x08D728FC)) and the buffers D = 0x08D72A74 (vtable 0x08CDBDA8, [0x08D72A70] = 0x08CDBD94), E = 0x08D72B04
+// retain_global_object_reference(0x08D7294C / 0x08D72924 / 0x08D728FC)) and the buffers D = 0x08D72A74 (vtable 0x08CDBDA8, [0x08D72A70] = 0x08CDBD94), E = 0x08D72B04
 // (0x08CDB188), F = 0x08D72AFC (0x08CDB174),
 // G = 0x08D729E8 (0x08CDBDA8, [0x08D729E4] = 0x08CDBD94) and H = 0x08D7295C (0x08CDBDA8, [0x08D72958] = 0x08CDBD94): IosBase_construct(buffer), its seven
 // zeroed words (+0x70 .. +0x84, the two at
@@ -242,21 +242,21 @@ GT_FUNCTION(0x08B5BB0Cu, initialize_standard_streams_3, Word, (Game &game)) {
     const u32 first_value = first_answer->f8;
     for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, first_record + offset, 0u);
     first_record->f0 = initial_methods;
-    func_08B5E0EC(game, &g_08D7294C);
+    retain_global_object_reference(game, &g_08D7294C);
     first_record->f20 = first_value;
     first_record->f24 = minus_one;
     first_record->f0 = record_methods;
     const u32 second_value = Ptr<Object_08B5BB0C_given_v3>(libc_reent(game))->f4;
     for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, second_record + offset, 0u);
     second_record->f0 = initial_methods;
-    func_08B5E0EC(game, &g_08D72924);
+    retain_global_object_reference(game, &g_08D72924);
     second_record->f20 = second_value;
     second_record->f24 = minus_one;
     second_record->f0 = record_methods;
     const u32 third_value = Ptr<Object_08B5BB0C_given>(libc_reent(game))->fC;
     for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, third_record + offset, 0u);
     third_record->f0 = initial_methods;
-    func_08B5E0EC(game, &g_08D728FC);
+    retain_global_object_reference(game, &g_08D728FC);
     third_record->f24 = minus_one;
     third_record->f20 = third_value;
     third_record->f0 = record_methods;
@@ -319,11 +319,11 @@ GT_FUNCTION(0x08B5BE8Cu, sync_with_stdio, Word, (Game &game, u32 force_word)) {
     g_08D728E0->f0 = methods_08CDBDF0;
     release_reference_3(game, &g_08D728FC);
     u32 object = libc_reent(game);
-    func_08C54438(game, &g_08D7283C, Ptr<Object_08B5BE8C_object>(object)->f8, 0x10u, 0x400u);
+    construct_standard_stream_buffer(game, &g_08D7283C, Ptr<Object_08B5BE8C_object>(object)->f8, 0x10u, 0x400u);
     object = libc_reent(game);
-    func_08C54438(game, &g_08D72798, Ptr<Object_08B5BE8C_object_v2>(object)->f4, 8u, 0x400u);
+    construct_standard_stream_buffer(game, &g_08D72798, Ptr<Object_08B5BE8C_object_v2>(object)->f4, 8u, 0x400u);
     object = libc_reent(game);
-    func_08C54438(game, &g_08D726F4, Ptr<Object_08B5BE8C_object_v3>(object)->fC, 0x10u, 0x400u);
+    construct_standard_stream_buffer(game, &g_08D726F4, Ptr<Object_08B5BE8C_object_v3>(object)->fC, 0x10u, 0x400u);
     set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_08D72A74), &g_08D7283C);
     set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_08D72B04), &g_08D72798);
     set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_08D729E8), &g_08D726F4);

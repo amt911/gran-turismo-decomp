@@ -370,7 +370,7 @@ GT_FUNCTION(0x088BE834u, func_088BE834, Float, (Game &game, Ptr<Object_088BBA00_
     return compute_steering_angle(game, self, input, out);
 }
 
-GT_FUNCTION(0x088BEC3Cu, func_088BEC3C, Float, (Game &game, Ptr<Object_088BBA00_1> self)) {
+GT_FUNCTION(0x088BEC3Cu, compute_path_speed_limit, Float, (Game &game, Ptr<Object_088BBA00_1> self)) {
     GT_FRAME(0x50u);
     const Ptr<Object_088BC9A8> links = address_of(self->f4);  // +0 the vehicle, +4 the world, +8 / +0xC the world table and index
     const Ptr<Object_088BB57C> state = self->f24;
@@ -772,7 +772,7 @@ GT_FUNCTION(0x088BFA4Cu, update_level_and_select_entry, Void, (Game &game, Ptr<O
         }
         if (scale < level) {
             const u32 mode_byte = unit->f10;
-            const u32 reached = func_088BBA00(game, mode_byte, self);
+            const u32 reached = select_slot_by_thresholds(game, mode_byte, self);
             if (static_cast<s32>(reached) >= 0) {
                 select_entry_by_index(game, reached, 0u, self);
                 unit->fC = 0xB4u;

@@ -404,7 +404,7 @@ GT_FUNCTION(0x0886A7B0u, func_0886A7B0, Void, (Game &game, Ptr<Object_0886A7B0> 
         Class_08CBF748_destroy(game, sub);
         LightMutex_delete_mutex(game, self + 0x4210u);
     }
-    func_08875138(game, address_of(self->f8));
+    destroy_owner_subobject(game, address_of(self->f8));
 }
 
 // vtable_tail rows
@@ -716,7 +716,7 @@ GT_FUNCTION(0x0886B2D8u, func_0886B2D8, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x0886B2E0u, func_0886B2E0, Word, (Game &game, Ptr<Object_0886B2E0> self)) {
-    return func_08B1FDB0(game, self->f4);
+    return count_linked_list_nodes_unlocked(game, self->f4);
 }
 
 GT_FUNCTION(0x0886B2E8u, func_0886B2E8, Void, (Game &game, Ptr<Object_0886B2E8> self, u32 value)) {
@@ -934,7 +934,7 @@ GT_FUNCTION(0x0886BD00u, remove_record_node, Void, (Game &game, Ptr<Object_0886B
 }
 
 GT_FUNCTION(0x0886BD48u, func_0886BD48, Void, (Game &game, Ptr<Object_0886AF70> self, Ptr<Object_0886B5A4> node)) {
-    func_08B1FBEC(game, pointer_cast<Object_08B1F928>(self->f4), node);
+    append_node_to_doubly_linked_list(game, pointer_cast<Object_08B1F928>(self->f4), node);
 }
 
 // Per-frame update of a controller: counts down a delay, accumulates time, eases a value and updates the children.
@@ -964,7 +964,7 @@ GT_FUNCTION(0x0886BD50u, update_frame, Void, (Game &game, Ptr<Object_0886AF24> s
         state->f144 = total;
         state = self->f4;
     }
-    func_0887D990(game, address_of(state->f88), speed);
+    update_controller_with_scale(game, address_of(state->f88), speed);
     const Ptr<Object_0886BD50_ease> ease = address_of(self->f4->f15C);
     const float step = hot::psp_mul(speed, 60.0f);
     const float time = ease->f1C;

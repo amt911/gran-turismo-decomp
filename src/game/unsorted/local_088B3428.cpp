@@ -129,7 +129,7 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
 
 // 0x088B3428 (this = a0, x = a1, y = a2): this[0] = 0x08CC30D0, this[1] = 0; the pool (built once) lends and takes back one 16-byte unit
 // (a first-fit search of its free list, growing it with a new chunk when nothing fits), then this[1] = a new 0x338-byte object
-// built by func_088B301C(object, x, y). v0 = that call's.
+// built by construct_embedded_pool_object(object, x, y). v0 = that call's.
 GT_FUNCTION(0x088B3428u, Class_08CC30D0_construct, Word, (Game &game, Ptr<Object_088984E4> self, u32 x, u32 y)) {
     constexpr u32 kPool = &g_08D75F5C;
     GT_FRAME(0x30u);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x088B3428u, Class_08CC30D0_construct, Word, (Game &game, Ptr<Object
         const u32 end = word(game, kPool + 8u);
         put(game, kPool + 0x18u, next_units + (next_units >> 1));
         if (begin == end) {
-            func_08BB13D4(game, kPool, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
+            insert_word_with_malloc_growth(game, kPool, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
         } else {
             if (begin != 0u) begin->f0 = chunk;
             put(game, kPool + 4u, word(game, kPool + 4u) + 4u);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x088B3428u, Class_08CC30D0_construct, Word, (Game &game, Ptr<Object
     pool_construct_once(game);
     if (payload != 0u) pool_free_block(game, payload - 8u, word(game, kPool + 0x14u));
     const Ptr<Object_088B16E0> object = static_cast<u32>(operator_new(game, 0x338u));
-    const u32 result = func_088B301C(game, object, x, y);
+    const u32 result = construct_embedded_pool_object(game, object, x, y);
     self->f4 = object;
     return result;
 }
@@ -332,7 +332,7 @@ GT_FUNCTION(0x089861BCu, parse_numbered_quoted_text, Void, (Game &game, Ptr<Obje
             const Ptr<Object_089861BC_rep> rep = data - 0xCu;
             const u32 new_length = rep->f0 + 1u;
             if (rep->f4 < new_length || static_cast<s32>(rep->f8) > 0) {
-                func_08B864EC(game, &holder, new_length);
+                reserve_byte_string_capacity(game, &holder, new_length);
             }
             const u32 current = holder;
             put8(game, current + word(game, current - 0xCu), static_cast<u8>(ch));
@@ -391,7 +391,7 @@ GT_FUNCTION(0x089861BCu, parse_numbered_quoted_text, Void, (Game &game, Ptr<Obje
                 const Ptr<Object_089861BC_rep_v2> rep = data - 0xCu;
                 const u32 new_length = rep->f0 + 1u;
                 if (rep->f4 < new_length || static_cast<s32>(rep->f8) > 0) {
-                    func_08B864EC(game, &holder, new_length);
+                    reserve_byte_string_capacity(game, &holder, new_length);
                 }
                 const u32 current = holder;
                 put8(game, current + word(game, current - 0xCu), static_cast<u8>(ch_given));

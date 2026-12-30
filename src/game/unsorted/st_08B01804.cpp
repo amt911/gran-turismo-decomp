@@ -34,7 +34,7 @@ using namespace st_08B01804;
 // Looks up the node of the 8-byte-record list at owner+0x44 (walked by the signed halfword link at +6) whose signed halfword at
 // +2 equals `key`, starting from the signed halfword slot at +0xEC of the 240-byte table entry `index` (negative: none).
 // Answers the node, or 0; also fills the caller's walk state at the frame's sp.
-GT_FUNCTION(0x08B01804u, func_08B01804, Word, (Game &game, Ptr<Object_08AFD994_1> owner, u32 index, u32 key)) {
+GT_FUNCTION(0x08B01804u, find_tagged_list_node_by_key, Word, (Game &game, Ptr<Object_08AFD994_1> owner, u32 index, u32 key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

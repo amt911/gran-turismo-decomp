@@ -153,7 +153,7 @@ GT_FUNCTION(0x08C25A3Cu, Class_08CD3D68_set_uint_through_getter, Word, (Game &ga
 
 // Lower-bound search of key (search_key) in the tree of self (root at +8, end node self+4; node: +8 left, +0xC right, +0x10 value),
 // ordered by the predicate. Returns the node found, or the end node when there is none or key orders before it.
-GT_FUNCTION(0x08C29370u, func_08C29370, Word, (Game &game, Ptr<Object_08C28648> value, u32 search_key)) {
+GT_FUNCTION(0x08C29370u, find_predicate_map_node, Word, (Game &game, Ptr<Object_08C28648> value, u32 search_key)) {
     const Ptr<Object_08C28648> self = value;
     const u32 key = search_key;
     GT_FRAME(0x50u);

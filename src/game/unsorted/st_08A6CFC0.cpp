@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A6D10Cu, adhoc_init_26B010_build, Void, (Game &game, u32 out, Pt
     append_words_097(game.rt, game.ctx, address_of(list), count, items);
     const Ptr<Object_08A6BFFC> object = target;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08AB398C(game, address_of(result), object, &list);
+    build_keyed_string_from_holder(game, address_of(result), object, &list);
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
     gt_core_holder_destroy(game, pointer_cast<u32>(&list));

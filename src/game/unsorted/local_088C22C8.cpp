@@ -86,7 +86,7 @@ GT_FUNCTION(0x088C22C8u, update_driving_control, Void, (Game &game, Ptr<Object_0
             }
         }
     }
-    const float answer_2 = func_088BEC3C(game, self);
+    const float answer_2 = compute_path_speed_limit(game, self);
     if (self->f24->f12 != 0u) {
         const Ptr<Object_088B8F38_1> counter = self->f2C;
         counter->f0 &= ~1u;

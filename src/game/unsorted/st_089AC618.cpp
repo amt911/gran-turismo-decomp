@@ -86,7 +86,7 @@ GT_FUNCTION(0x089AF6A0u, mRenderContext_create_root_window_widgets, Word, (Game 
     GT_LOCAL(Object_08A69B3C, n2, 4u);
     const u32 field_b8 = self + 0xB8u;
 
-    func_089C9C34(game, address_of(a));
+    get_shared_manager_singleton(game, address_of(a));
     const Ptr<Object_089C5D04_1> handle = a;
     if (handle == 0u) gt_core_null_object_check(game);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&t), text_08CA51DC, frame.at(1u));
@@ -105,7 +105,7 @@ GT_FUNCTION(0x089AF6A0u, mRenderContext_create_root_window_widgets, Word, (Game 
     const u32 owner = self->fB8;
     if (owner == 0u) gt_core_null_object_check(game);
     Symbol_from_text(game, &n1, text_08CA51EC);
-    func_08A7BFD0(game, owner, address_of(b), address_of(n1));
+    lookup_named_value_by_key(game, owner, address_of(b), address_of(n1));
     Symbol_release(game, &n1.f0);
 
     self->fBC = b;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x089AF6A0u, mRenderContext_create_root_window_widgets, Word, (Game 
     const u32 target = b;
     if (target == 0u) gt_core_null_object_check(game);
     Symbol_from_text(game, &n2, text_08CA51F8);
-    func_08A7BFD0(game, target, address_of(c), address_of(n2));
+    lookup_named_value_by_key(game, target, address_of(c), address_of(n2));
     Symbol_release(game, &n2.f0);
 
     const Ptr<Object_08808D54> holder = c;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x089AF6A0u, mRenderContext_create_root_window_widgets, Word, (Game 
     }
 
     mRenderContext_set_cursor_visible(game, self, 1u);
-    func_08BFA998(game, address_of(self->f12C), 0xAu);
+    reserve_root_window_widget_list(game, address_of(self->f12C), 0xAu);
     gt_core_holder_destroy(game, &c);
     gt_core_holder_destroy(game, &b);
     return gt_core_holder_destroy(game, &a);

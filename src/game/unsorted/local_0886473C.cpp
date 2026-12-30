@@ -74,7 +74,7 @@ GT_FUNCTION(0x0886473Cu, reset_entry_members, Void, (Game &game, Ptr<Object_0885
     destroy_shared_entry_range_2(game, word(game, frame.at(0x10u)), word(game, frame.at(0x14u)), frame.at(0x00u));
     const u32 begin = word(game, frame.at(0x10u));
     if (begin != 0u) gt_libc_free(game, begin);
-    func_0896275C(game, address_of(self->f4490));
+    destroy_two_shared_pointer_members(game, address_of(self->f4490));
 }
 
 } // namespace gt::game

@@ -53,27 +53,27 @@ GT_FUNCTION(0x088E9614u, sort_and_assign_entry_order, Void, (Game &game, Ptr<Obj
 }
 
 // Destructor of `self`: releases the members at +0x18, +0xC and +8, then leaves the base table.
-GT_FUNCTION(0x08A65444u, func_08A65444, Word, (Game &game, Ptr<Object_08A65444> self)) {
+GT_FUNCTION(0x08A65444u, destroy_class_08cd29a8, Word, (Game &game, Ptr<Object_08A65444> self)) {
     GT_FRAME(0x10u);
     put_table(game, self, methods_08CD29A8);
     gt_core_holder_destroy(game, address_of(self->f18));
-    func_08A75A88(game, self + 0xCu);
+    destroy_symbol_vector(game, self + 0xCu);
     Symbol_release(game, address_of(self->f8));
     return put_table(game, self, methods_08CD3638);
 }
 
 // Destructor of `self`: releases the members at +0x18, +0x14 and +8, then leaves the base table.
-GT_FUNCTION(0x08A65844u, func_08A65844, Word, (Game &game, Ptr<Object_08A65844> self)) {
+GT_FUNCTION(0x08A65844u, destroy_class_08cd2a48, Word, (Game &game, Ptr<Object_08A65844> self)) {
     GT_FRAME(0x10u);
     put_table(game, self, methods_08CD2A48);
     Symbol_release(game, self + 0x18u);
     Symbol_release(game, self + 0x14u);
-    func_08A75A88(game, address_of(self->f8));
+    destroy_symbol_vector(game, address_of(self->f8));
     return put_table(game, self, methods_08CD3638);
 }
 
 // Destructor of `self`: releases the member at +8, then leaves the base table.
-GT_FUNCTION(0x08AC64BCu, func_08AC64BC, Word, (Game &game, Ptr<Object_08AC64BC> self)) {
+GT_FUNCTION(0x08AC64BCu, destroy_member_and_reset_base_table, Word, (Game &game, Ptr<Object_08AC64BC> self)) {
     GT_FRAME(0x10u);
     put_table(game, self, methods_08CD6690);
     Class_08CD7B80_destroy(game, address_of(self->f8));

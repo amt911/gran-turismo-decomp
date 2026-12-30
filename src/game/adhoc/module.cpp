@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A7E2B0u, Module_removeStatic, Void, (Game &game, u32, u32 source
         const u32 object = argv->f0;
         check_object(game, object);
         to_symbol(game, object, address_of(local_0));
-        func_08A7DE18(game, module, address_of(local_0));
+        remove_registry_entry_by_key(game, module, address_of(local_0));
         (void)call_address(game, Symbol_release_address, {address_of(local_0)});
     }
     destroy(game, address_of(holder));

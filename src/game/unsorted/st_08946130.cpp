@@ -35,7 +35,7 @@ using namespace st_08946130;
 
 // Scaled ratio of the sub-record's (+8 of argument 0) +57C/+580 fields, times what 0x08947BA4 returns (called with f0 = 1 - ratio), less 1.
 // -1 when the limit at +530/+534 is not above the ratio or the byte at +5F8 is not above the one at 0x08CDE05B; 0 by the other two bytes.
-GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, Ptr<Car> self)) {
+GT_FUNCTION(0x08947E60u, get_scaled_ratio_minus_one, Float, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x20u);
     const Ptr<CarState> record = self->state;
     const float scale = static_cast<float>(record->f58E);

@@ -133,7 +133,7 @@ GT_FUNCTION(0x08ABA0BCu, construct_with_value_2, Void, (Game &game, Ptr<Object_0
 
 // (selector, value): when value is 0xFFFF, selector 1 registers the 0x08CFFA70 / 0x08CB432C pair (4) and tail-calls
 // 0x08B28DCC(0x08CFFA2C); selector 0 releases 0x08CFFA2C and tail-calls 0x08C3C284(0x08CFFA70). Else returns 0xFFFF or 1.
-GT_FUNCTION(0x08ABA6A4u, func_08ABA6A4, Word, (Game &game, u32 selector, u32 value)) {
+GT_FUNCTION(0x08ABA6A4u, init_or_destroy_static_pair_mutex, Word, (Game &game, u32 selector, u32 value)) {
     if (selector != 1u && selector != 0u) {
         return 1u;
     }

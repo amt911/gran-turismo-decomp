@@ -88,14 +88,14 @@ GT_FUNCTION(0x08C356C8u, insert_record_at, Void, (Game &game, Ptr<Object_08C356C
         const u32 capacity = length == 0u ? 1u : length * 2u;
         const u32 bytes = length != 0u && capacity < length ? 0xFFFFFFFCu : capacity * 12u;
         const Ptr<Object_08C35198> buffer = allocate_memory(game, bytes, 4u);
-        const Ptr<Object_08C356C8_placed> placed = func_08C3564C(game, vector->f0, position, buffer);
+        const Ptr<Object_08C356C8_placed> placed = copy_construct_word_string_byte_records(game, vector->f0, position, buffer);
         if (placed != 0u) {
             placed->f0 = value->f0;
             func_08AAE214(game, address_of(placed->f4), address_of(value->f4));
             put8(game, placed + 8u, u8_at(game, value + 8u));
         }
         const u32 new_end =
-            func_08C3564C(game, pointer_cast<Object_08C35198>(position), vector->f4, placed + 0xCu);
+            copy_construct_word_string_byte_records(game, pointer_cast<Object_08C35198>(position), vector->f4, placed + 0xCu);
         destroy_element_holders_2(game, vector->f0, vector->f4, frame.at(0u));
         const Ptr<Object_08C35198> old_begin = vector->f0;
         if (old_begin != 0u) free_memory(game, old_begin);

@@ -47,7 +47,7 @@ GT_FUNCTION(0x0886C92Cu, parse_comma_separated_floats, Void, (Game &game, Ptr<fl
         const u32 count = comma != 0xFFFFFFFFu ? span : 0xFFFFFFFFu;  // movn a3, a1, ~s3
         // a1 = comma - start, a2 = start and a3 = count are still set from the lines above (the asm passes them on).
         if (word(game, whole.f0 - 0xCu) < start) func_08B5AEDC(game, text_08C9F728);
-        func_08B9479C(game, address_of(field), address_of(whole), start, count);
+        copy_source_substring_range(game, address_of(field), address_of(whole), start, count);
         start = 0xFFFFFFFFu;
         u32 space;
         while ((space = find_byte_in_string(game, &field, 0x20u, 0u)) != start) {

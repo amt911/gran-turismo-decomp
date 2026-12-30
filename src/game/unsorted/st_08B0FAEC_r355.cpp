@@ -12,7 +12,7 @@ using namespace structured;
 
 // Has 0x08B0F264 fill a 60-byte structure, with the two words of `source` and two zero words as ranges and the low byte of
 // `mode_word`, copies it to `out` (12 words, then the last 3) and returns `out`.
-GT_FUNCTION(0x08B0FAECu, func_08B0FAEC, Word, (Game &game, Ptr<Object_08B0FAEC> out, u32 key, Ptr<Object_08AC04B4_4> config, u32 pair, Ptr<Object_08B0FAEC_4> source, u32 mode_word)) {
+GT_FUNCTION(0x08B0FAECu, request_file_with_pair_ranges, Word, (Game &game, Ptr<Object_08B0FAEC> out, u32 key, Ptr<Object_08AC04B4_4> config, u32 pair, Ptr<Object_08B0FAEC_4> source, u32 mode_word)) {
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, ranges, 0u);

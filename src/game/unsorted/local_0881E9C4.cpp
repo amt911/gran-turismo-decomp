@@ -75,12 +75,12 @@ GT_FUNCTION(0x08A87BD4u, hFloat_assign_value, Word, (Game &game, Ptr<hFloat> sel
 // a2 = mode, a3 = out. In mode 1: 0x08A87CD8 fills the text at frame+4, the object at word(out) is checked and its
 // virtual +0x54 called; 0x08A87814(text, f12 = f0) runs; then the text holder is released. Always: 0x08A76AA0 fills
 // frame+0, the holder is copied into self when self is not that slot, and the slot is released.
-GT_FUNCTION(0x08A87DC4u, func_08A87DC4, Word, (Game &game, u32 self, u32 second, u32 mode, Ptr<Object_08A87DC4_3> out)) {
+GT_FUNCTION(0x08A87DC4u, apply_float_to_constructed_text, Word, (Game &game, u32 self, u32 second, u32 mode, Ptr<Object_08A87DC4_3> out)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 1u) {
-        construct_and_assign_entry(game, &local_4, second);
+        construct_entry_and_assign(game, &local_4, second);
         const Ptr<Object_08A87814> text = local_4;
         if (text == 0u) gt_core_null_object_check(game);
         const u32 object = out->f0;

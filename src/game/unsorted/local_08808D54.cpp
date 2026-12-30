@@ -66,11 +66,11 @@ GT_FUNCTION(0x08AF56D8u, rotate_vector_by_order, Void, (Game &game, Ptr<Vector4>
     const float along_z = vector->z;
     frame.close();
     switch (mode) {
-    case 1u: return func_08B4CB74(game, self, along_x, along_y, along_z);
-    case 2u: return func_08B4CCBC(game, self, along_x, along_y, along_z);
-    case 3u: return func_08B4C8E4(game, self, along_x, along_y, along_z);
-    case 4u: return func_08B4CA2C(game, self, along_x, along_y, along_z);
-    default: return func_08B4CE04(game, self, along_x, along_y, along_z);
+    case 1u: return set_from_composed_angles_ttff(game, self, along_x, along_y, along_z);
+    case 2u: return set_from_euler_add_w(game, self, along_x, along_y, along_z);
+    case 3u: return set_from_euler_add_y(game, self, along_x, along_y, along_z);
+    case 4u: return set_from_composed_three_angles(game, self, along_x, along_y, along_z);
+    default: return rotate_vector_by_composed_angles(game, self, along_x, along_y, along_z);
     }
 }
 

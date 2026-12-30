@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B33328u, run_static_init_or_teardown_2, Void, (Game &game, u32 k
                 GT_FRAME(0x10u);
                 Class_08CD0E30_construct(game, &g_08D691F0, text_08CB54C0, 0u);
             }
-            func_08B331B0(game, &g_08D691D8);
+            reset_kind_one_state(game, &g_08D691D8);
             return;
         }
     } else if (kind == 0u) {

@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A50758u, replace_font_entry, Word, (Game &game, Ptr<Object_08A50
             const Ptr<Object_08A4FC60> value = node->f10.f0;
             if (gt_libc_strcmp(game, value->f0, key) == 0u) {
                 if (value != 0u) {
-                    func_08A4FC60(game, value);
+                    destroy_string_reference_holder(game, value);
                     operator_delete(game, value);
                 }
                 put(game, frame.at(4u), node);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A50758u, replace_font_entry, Word, (Game &game, Ptr<Object_08A50
         }
     }
     const Ptr<Object_08A4F76C> entry = static_cast<u32>(operator_new(game, 0x14u));
-    func_08A4FD08(game, entry, key);
+    construct_font_entry(game, entry, key);
     const u32 source = self->f0;
     put(game, frame.at(0u), entry);
     bool accepted = false;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A50758u, replace_font_entry, Word, (Game &game, Ptr<Object_08A50
         accepted = build_glyph_cache(game, word(game, frame.at(0u)), self->f0, context) != 0u;
     }
     if (accepted) {
-        const u64 inserted = func_08C1CFD0(game, tree, frame.at(0u));
+        const u64 inserted = insert_string_pointer_key(game, tree, frame.at(0u));
         const u32 position = static_cast<u32>(inserted);
         put(game, frame.at(0x14u), static_cast<u32>(inserted >> 32));
         const u32 flag = u8_at(game, frame.at(0x14u));
@@ -95,13 +95,13 @@ GT_FUNCTION(0x08A50758u, replace_font_entry, Word, (Game &game, Ptr<Object_08A50
     }
     const Ptr<Object_08A4FC60> rejected = word(game, frame.at(0u));
     if (rejected != 0u) {
-        func_08A4FC60(game, rejected);
+        destroy_string_reference_holder(game, rejected);
         operator_delete(game, rejected);
     }
     return 0u;
 }
 
-// func_08A50A7C with other constants:
+// construct_self_referential_node with other constants:
 GT_FUNCTION(0x08A50A48u, init_fields_and_list, Word, (Game &game, Ptr<Object_08A50A48> self)) {
     for (u32 offset = 0u; offset < 0x14u; offset += 4u) put(game, self + offset, 0u);
     const Ptr<Object_08A50A48_result> node = address_of(self->f14);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A50A48u, init_fields_and_list, Word, (Game &game, Ptr<Object_08A
 
 // Zeroes five words at a0, then builds a small self-referential node at a0+0x14 whose +0xC and +0x10
 // slots point to a0+0x18; v0 = a0+0x14, v1 = a0+0x18.
-GT_FUNCTION(0x08A50A7Cu, func_08A50A7C, Void, (Game &game, Ptr<Object_08A50400> self)) {
+GT_FUNCTION(0x08A50A7Cu, construct_self_referential_node, Void, (Game &game, Ptr<Object_08A50400> self)) {
     for (u32 offset = 0u; offset < 0x14u; offset += 4u) put(game, self + offset, 0u);
     const Ptr<Object_08C1CC2C> node = address_of(self->f14);
     const Ptr<Object_08B5F174> link = address_of(self->f14.f4);
@@ -668,7 +668,7 @@ GT_FUNCTION(0x08A52EC4u, adhoc_init_24EC1C_tsm_new, Word, (Game &game, u32 out, 
     stType_holder_from(game, address_of(local_0), arg1);
     const u32 first = local_0;
     if (first == 0u) gt_core_null_object_check(game);
-    func_08A52D3C(game, address_of(local_4), first, value, 0u, 0u);
+    construct_sized_record(game, address_of(local_4), first, value, 0u, 0u);
     if (out != address_of(local_4)) gt_core_holder_reset(game, out, local_4);
     gt_core_holder_destroy(game, &local_4);
     return gt_core_holder_destroy(game, &local_0);
@@ -714,7 +714,7 @@ GT_FUNCTION(0x08A53134u, stStructure_get_value_by_key, Word, (Game &game, Ptr<st
     // Looks a key up in the set at +0x38; assigns the found string, or falls back when absent.
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 found = func_08C1D1AC(game, address_of(self->f38), key);
+    const u32 found = find_structure_member_node(game, address_of(self->f38), key);
     if (self + 0x3Cu == found) {
         return func_08A7D708(game, self, out, key);
     }
@@ -845,7 +845,7 @@ GT_FUNCTION(0x08A5345Cu, stStructure_get_max_alignment, Word, (Game &game, Ptr<s
 
 // stStructure_compute_layout(self, a1 = fp): n = self[0x4C] (the size of the red-black tree whose header is self + 0x3C, first node self[0x44]); a vector {sp[0xC] begin, sp[0x10] end, sp[0x14] capacity} of n holders is allocated (allocate_memory(4 n, 4), filled by fill_n_copies with n copies of a holder made by gt_core_holder_copy_2(sp + 4, 0x08CF6ED8)); every node's value
 // object o = node[0x14] (null: gt_core_null_object_check(0x08CAF594)) is stored into the slot vector[o[0x14]] by gt_core_holder_reset (unless the slot is the node's own address), the tree walked with func_08B5F16C. self[0x54] = 1; then for every slot i the holder h = sp[8] made by func_08A52A98(sp + 8, slot_object + 0xC) (null: gt_core_null_object_check(0x08CAF548))
-// gives slot_object[0x10] = round_up_to_alignment(h, c), c = the slot 0x15C of h (h, c) and self[0x54] = max(self[0x54], the slot 0x124 of h) in the signed sense; h is destroyed (gt_core_holder_destroy) each round. Then self[0x50] = round_up_to_alignment(self, c), r = stType_get_aligned_end_offset(self, fp), func_08C1D3AC(begin, end, sp) and the vector's block is freed (free_memory(begin, capacity bytes, 4)); v0 = r.
+// gives slot_object[0x10] = round_up_to_alignment(h, c), c = the slot 0x15C of h (h, c) and self[0x54] = max(self[0x54], the slot 0x124 of h) in the signed sense; h is destroyed (gt_core_holder_destroy) each round. Then self[0x50] = round_up_to_alignment(self, c), r = stType_get_aligned_end_offset(self, fp), destroy_structure_slot_holders(begin, end, sp) and the vector's block is freed (free_memory(begin, capacity bytes, 4)); v0 = r.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x08A539ACu, stStructure_compute_layout, Word, (Game &game, Ptr<stStructure> self, u32 fp)) {
     GT_FRAME(0x50u);
@@ -902,7 +902,7 @@ GT_FUNCTION(0x08A539ACu, stStructure_compute_layout, Word, (Game &game, Ptr<stSt
     }
     self->f38.f4.f14 = round_up_to_alignment(game, self, accumulated);
     const u32 result = stType_get_aligned_end_offset(game, pointer_cast<Object_08A52824>(self), fp);
-    func_08C1D3AC(game, local_8[1], local_8[2], frame.at(0u));
+    destroy_structure_slot_holders(game, local_8[1], local_8[2], frame.at(0u));
     const u32 begin = local_8[1];
     if (begin != 0u) (void)free_memory(game, begin);
     return result;

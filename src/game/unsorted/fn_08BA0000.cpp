@@ -58,7 +58,7 @@ GT_FUNCTION(0x08BA0494u, Class_08CC0E88_construct_if_type_matches, Word, (Game &
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
-    if (found != 0u) func_08B9CF6C(game, out, found, 0u);
+    if (found != 0u) construct_current_thread_handle(game, out, found, 0u);
     return out;
 }
 
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08BA0A14u, Class_08CC07C8_construct_if_type_matches, Word, (Game &
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
-    if (found != 0u) func_08B9D7E0(game, out, found, 0u);
+    if (found != 0u) construct_indexed_record_handle(game, out, found, 0u);
     return out;
 }
 
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08BA0F34u, Class_08CC01D0_make_handle_if_type_matches, Word, (Game
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
-    if (found != 0u) func_08B9E2D4(game, out, found, 0u);
+    if (found != 0u) construct_default_settings_handle(game, out, found, 0u);
     return out;
 }
 
@@ -511,7 +511,7 @@ GT_FUNCTION(0x08BA24ECu, Class_08CC0CE0_construct_indexed_element_handle, Word, 
     const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
+    (void)construct_holding_thread_handle(game, self, start, 0u, index_bytes);
     return self;
 }
 
@@ -524,7 +524,7 @@ GT_FUNCTION(0x08BA2534u, Class_08CC0BD0_construct_indexed_element_handle, Word, 
     const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
+    (void)construct_holding_thread_handle(game, self, start, 0u, index_bytes);
     return self;
 }
 
@@ -535,7 +535,7 @@ GT_FUNCTION(0x08BA257Cu, Class_08CC0B30_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -546,7 +546,7 @@ GT_FUNCTION(0x08BA25BCu, Class_08CC0AE0_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -557,7 +557,7 @@ GT_FUNCTION(0x08BA25FCu, Class_08CC0A90_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -568,7 +568,7 @@ GT_FUNCTION(0x08BA263Cu, Class_08CC0A40_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -579,7 +579,7 @@ GT_FUNCTION(0x08BA267Cu, Class_08CC09F0_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -592,7 +592,7 @@ GT_FUNCTION(0x08BA26BCu, Class_08CC09A0_construct_indexed_element_handle, Word, 
     const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
+    (void)construct_holding_thread_handle(game, self, start, 0u, index_bytes);
     return self;
 }
 
@@ -605,7 +605,7 @@ GT_FUNCTION(0x08BA2704u, Class_08CC0950_construct_indexed_element_handle, Word, 
     const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
+    (void)construct_holding_thread_handle(game, self, start, 0u, index_bytes);
     return self;
 }
 
@@ -618,7 +618,7 @@ GT_FUNCTION(0x08BA274Cu, Class_08CC0900_construct_indexed_element_handle, Word, 
     const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
+    (void)construct_holding_thread_handle(game, self, start, 0u, index_bytes);
     return self;
 }
 
@@ -631,7 +631,7 @@ GT_FUNCTION(0x08BA2794u, Class_08CC08B0_construct_indexed_element_handle, Word, 
     const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
+    (void)construct_holding_thread_handle(game, self, start, 0u, index_bytes);
     return self;
 }
 
@@ -644,7 +644,7 @@ GT_FUNCTION(0x08BA27DCu, Class_08CC0860_construct_indexed_element_handle, Word, 
     const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
+    (void)construct_holding_thread_handle(game, self, start, 0u, index_bytes);
     return self;
 }
 
@@ -657,7 +657,7 @@ GT_FUNCTION(0x08BA2824u, Class_08CC07A0_construct_indexed_element_handle, Word, 
     const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
+    (void)construct_holding_thread_handle(game, self, start, 0u, index_bytes);
     return self;
 }
 
@@ -668,7 +668,7 @@ GT_FUNCTION(0x08BA286Cu, Class_08CC0700_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -679,7 +679,7 @@ GT_FUNCTION(0x08BA28ACu, Class_08CC06B0_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -690,7 +690,7 @@ GT_FUNCTION(0x08BA28ECu, Class_08CC0660_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -703,7 +703,7 @@ GT_FUNCTION(0x08BA292Cu, Class_08CC05A0_construct_indexed_element_handle, Word, 
     const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
+    (void)construct_holding_thread_handle(game, self, start, 0u, index_bytes);
     return self;
 }
 
@@ -714,7 +714,7 @@ GT_FUNCTION(0x08BA2974u, Class_08CC0500_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -726,7 +726,7 @@ GT_FUNCTION(0x08BA29B4u, Class_08CC04B0_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -737,7 +737,7 @@ GT_FUNCTION(0x08BA29F4u, Class_08CC0460_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -748,7 +748,7 @@ GT_FUNCTION(0x08BA2A34u, Class_08CC0410_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -760,7 +760,7 @@ GT_FUNCTION(0x08BA2A74u, Class_08CC03C0_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -771,7 +771,7 @@ GT_FUNCTION(0x08BA2AB4u, Class_08CC0370_construct_offset_handle, Word, (Game &ga
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -781,7 +781,7 @@ GT_FUNCTION(0x08BA2AF4u, Class_08CC0290_make_handle_if_type_matches, Word, (Game
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
-    if (found != 0u) func_08B9DE60(game, out, found, 0u);
+    if (found != 0u) construct_holding_thread_handle(game, out, found, 0u);
     return out;
 }
 
@@ -1017,7 +1017,7 @@ GT_FUNCTION(0x08BA39FCu, Class_08CC07C8_create_default_record_handle, Word, (Gam
     block->f0 = 0u;
     block->f4 = 0u;
     block->f8 = 0u;
-    func_08B9D7E0(game, block, record, 0u);
+    construct_indexed_record_handle(game, block, record, 0u);
     block->f8 = 1u;
     return block;
 }

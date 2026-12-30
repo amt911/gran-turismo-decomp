@@ -97,7 +97,7 @@ GT_FUNCTION(0x088972BCu, load_from_buffer, Word, (Game &game, Ptr<Object_0886651
 
 // Whether the records at a0 and a1 agree: the word at +4, the bytes +8..+0xB, the three entries from +0x38 (0x08932494),
 // the block at +0xC (0x0895832C), the bytes +0x2C..+0x2F, the word at +0x30, the halfwords +0x4B8..+0x4BE and the word +0x4D0.
-GT_FUNCTION(0x088A76F8u, func_088A76F8, Word, (Game &game, Ptr<Object_088A76F8> left, Ptr<Object_088A76F8_1> right)) {
+GT_FUNCTION(0x088A76F8u, are_car_parameter_records_equal, Word, (Game &game, Ptr<Object_088A76F8> left, Ptr<Object_088A76F8_1> right)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     const u32 left_id = left->f4;

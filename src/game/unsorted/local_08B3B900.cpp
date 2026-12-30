@@ -302,10 +302,10 @@ GT_FUNCTION(0x08B3B900u, insert_range_into_list, Void, (Game &game, Ptr<Object_0
             put(game, old_pieces, old_pieces);
             put(game, old_pieces + 4u, old_pieces);
             split_pass(game, address_of(pending_old[0]), old_pieces, new_pieces, finished, new_node);
-            func_08C52070(game, pointer_cast<Object_089613A8>(&pending_old[0]), old_pieces);  // pending_old = old_pieces
+            assign_circular_range_list(game, pointer_cast<Object_089613A8>(&pending_old[0]), old_pieces);  // pending_old = old_pieces
             free_circular_list(game, old_pieces);
         }
-        func_08C52070(game, pending_new, new_pieces);  // pending_new = new_pieces
+        assign_circular_range_list(game, pending_new, new_pieces);  // pending_new = new_pieces
         if (pending_old[0] != address_of(pending_old[0])) {
             splice_list_range(game, finished, pending_old[0], pointer_cast<Object_089613A8>(&pending_old[0]));  // finished += pending_old
         }
@@ -315,7 +315,7 @@ GT_FUNCTION(0x08B3B900u, insert_range_into_list, Void, (Game &game, Ptr<Object_0
         if (next_old == list) break;
         old_node = next_old;
     }
-    func_08C52070(game, list, finished);  // the old ranges take the finished pieces
+    assign_circular_range_list(game, list, finished);  // the old ranges take the finished pieces
     free_circular_list(game, finished);
     {
         if (word(game, pending_new) != pending_new) {

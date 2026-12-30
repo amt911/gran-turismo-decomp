@@ -32,7 +32,7 @@ GT_FUNCTION(0x08A5B8E0u, func_08A5B8E0, Word, (Game &game)) {
 }
 
 // Drops a strong reference of the control block that the pointer at argument 0 holds, if there is one.
-GT_FUNCTION(0x08A5B9D0u, func_08A5B9D0, Word, (Game &game, Ptr<Object_08A5B9D0> self)) {
+GT_FUNCTION(0x08A5B9D0u, release_strong_control_block_reference, Word, (Game &game, Ptr<Object_08A5B9D0> self)) {
     const u32 block = self->f0;
     if (block == 0u) return block;
     return gt_core_object_release(game, block);

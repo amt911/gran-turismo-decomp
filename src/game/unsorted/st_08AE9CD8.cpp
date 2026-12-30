@@ -108,7 +108,7 @@ GT_FUNCTION(0x08AF7504u, reset_entries_and_restore_magic, Void, (Game &game, Ptr
         const u32 index = self->f26;
         put(game, frame.at(0x10u), 0x08AF7420u);
         put(game, frame.at(0x14u), 0u);
-        const u64 result = func_08C3FFD4(game, object, object + index * 12u, frame.at(0x10u));
+        const u64 result = call_method_on_record_entries(game, object, object + index * 12u, frame.at(0x10u));
         const u32 low = static_cast<u32>(result);
         const u32 high = static_cast<u32>(result >> 32);
         put(game, frame.at(0x18u), low);
@@ -120,13 +120,13 @@ GT_FUNCTION(0x08AF7504u, reset_entries_and_restore_magic, Void, (Game &game, Ptr
     const Ptr<Object_08AF6D2C_rows> base = pointer_cast<Object_08AF6D2C_rows>(self->f1C.f0);
     put(game, frame.at(0u), 0x08AF7320u);
     put(game, frame.at(4u), 0u);
-    func_08C3FF20(game, base, base + count * 32u, frame.at(0u));
+    call_method_on_entry_rows(game, base, base + count * 32u, frame.at(0u));
     self->f0 = 0x54585333u;
 }
 
 // (object, value, selector, index, extra): checks index < u16_at(object + 0x10) and the state bits 0/1 of the 0x30-byte entry.
 // Selector 0 with entry byte +0x13 set calls 0x08AFCC0C; a non-zero selector stores value in the frame and calls 0x08C44434.
-GT_FUNCTION(0x08AFA208u, func_08AFA208, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 value, u32 selector_word, u32 index, Ptr<Object_08AF7FF8_1> extra)) {
+GT_FUNCTION(0x08AFA208u, run_entry_by_selector, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 value, u32 selector_word, u32 index, Ptr<Object_08AF7FF8_1> extra)) {
     const u32 selector = selector_word & 0xFFu;
     GT_FRAME(0x20u);
     if (index >= object->f10) {

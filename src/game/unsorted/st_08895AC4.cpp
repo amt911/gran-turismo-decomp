@@ -98,7 +98,7 @@ GT_FUNCTION(0x08897190u, load_driver_ai_values, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(Object_08838DA8, scratch, 0u);
     Class_08CC67A8_construct(game, &scratch);
     // Argument 1 is whatever the first call left there.
-    if (func_08931D70(game, &scratch, leftover, key, extra) != 0u) {
+    if (update_pair_state_for_key(game, &scratch, leftover, key, extra) != 0u) {
         const Ptr<Object_088970EC_target> record = holder->f0;
         const u32 first = func_089317A8(game, pointer_cast<Object_089317A8>(&scratch));
         record->fA8.f0 = first;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x0889DE44u, Class_08CC2460_append_requested_slot, Word, (Game &game
 
 // Constructor of a blend of two sources (arguments 1 and 2, each standing in for the other when null) with weight f12: builds
 // four 0x1C-byte entries from 0x088A8B14 and four 0x14-byte pairs of addresses with the weights 1 - f12 and f12.
-GT_FUNCTION(0x088A0BD8u, func_088A0BD8, Void, (Game &game, Ptr<Object_0889FC80> self, u32 source_a, Ptr<Object_0888233C_1> source_b, float weight)) {
+GT_FUNCTION(0x088A0BD8u, reset_blend_from_source, Void, (Game &game, Ptr<Object_0889FC80> self, u32 source_a, Ptr<Object_0888233C_1> source_b, float weight)) {
     const float rest = 1.0f - weight;
     GT_FRAME(0x70u);
     self->f0 = methods_08CC2590;
@@ -371,7 +371,7 @@ GT_FUNCTION(0x088A1D84u, Class_08CC2800_spawn_car_at_pose, Word,
         if (kind == 1u) record->f3F8 = index;
         mark_car_slot(game, self->f54, index);
         func_088AF2E0(game, self->f50, index);
-        func_088A386C(game, object, setting_slot, index);
+        update_spawned_car_parts(game, object, setting_slot, index);
         func_088A3980(game, object, index, self + 4u);
     }
     return call_virtual_and_set_flag(game, object);

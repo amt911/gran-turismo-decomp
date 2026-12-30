@@ -85,7 +85,7 @@ GT_FUNCTION(0x089E8408u, resize_item_grid, Void, (Game &game, Ptr<mIconBox> self
     const u32 other_size = static_cast<u32>(static_cast<s32>(other_end - other_begin) >> 2);
     if (count < other_size) {
         put(game, frame.at(0x50u), count << 2);
-        func_08C028F0(game, other, other_begin + (count << 2), address_of(other_end->f0[0u].f0));  // a2 = the end the asm loaded
+        erase_box_vector_elements(game, other, other_begin + (count << 2), address_of(other_end->f0[0u].f0));  // a2 = the end the asm loaded
     } else {
         fill_insert_holders(game, other, other_end, count - other_size, address_of(local_C));
         put(game, frame.at(0x50u), count << 2);
@@ -126,12 +126,12 @@ GT_FUNCTION(0x089E8408u, resize_item_grid, Void, (Game &game, Ptr<mIconBox> self
         put(game, frame.at(0x34u), frame.at(0x28u));
         const u32 key = mNodeEvent_the_class(game);
         local_0 = key;
-        const Ptr<Object_08B5F174> node = func_08BF9104(game, frame.at(0x24u), address_of(local_0));
+        const Ptr<Object_08B5F174> node = find_event_tree_lower_bound(game, frame.at(0x24u), address_of(local_0));
         Ptr<Object_08B5F174> entry = node;
         if (node == frame.at(0x28u) || local_0 < node->f10.f0) {
             local_18[0] = local_0;
             local_18[1] = 0u;
-            entry = func_08BF99BC(game, frame.at(0x24u), node, address_of(local_18[0]));
+            entry = hint_insert_first_tree_family(game, frame.at(0x24u), node, address_of(local_18[0]));
         }
         const Ptr<Object_08C09730> block = static_cast<u32>(operator_new(game, 0xCu));
         block->f0 = methods_08CCF8F8;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x089E8408u, resize_item_grid, Void, (Game &game, Ptr<mIconBox> self
         put(game, frame.at(0x3Cu), self);
         func_089A9314(game, flag, address_of(local_20));
         local_20 = methods_08CCF8E8;
-        func_089FD82C(game, pointer_cast<Object_089FD794>(&local_20));
+        destroy_tree_object_registry(game, pointer_cast<Object_089FD794>(&local_20));
     }
     self->f154 = word(game, frame.at(0x48u));
     self->f158 = word(game, frame.at(0x4Cu));
@@ -282,8 +282,8 @@ GT_FUNCTION(0x089E9620u, MIconBox_moveRight, Word, (Game &game, u32 result_slot,
 // The key event+0x28 (X11 keysym values) moves the cursor under the lock D_08CF575C: up move_selection_up (0xFF52,
 // 0xFF97, 0xFEE4, 0xFEE5), down move_selection_down (0xFF54, 0xFF99, 0xFEE6, 0xFEE7) by the vertical step, left
 // move_selection_left (0xFF51, 0xFF96) and right move_selection_right (0xFF53, 0xFF98) by the horizontal one. A step is
-// self+0x12C, or self+0x130 once the key has been held (event+0x3C set) and the position func_089E4EA0 (horizontal) /
-// func_089E4EC8 (vertical) moved 10 or more from the one stored at self+0x1AC / +0x1B0 (stored when the key is first
+// self+0x12C, or self+0x130 once the key has been held (event+0x3C set) and the position compute_horizontal_cursor_position (horizontal) /
+// compute_vertical_cursor_position (vertical) moved 10 or more from the one stored at self+0x1AC / +0x1B0 (stored when the key is first
 // pressed). A move calls commit_selection_and_notify(self, input), sets self+0x1D8 and plays the sound named at self+0x1E0
 // (get_shared_instance's object, func_08A34DA8) and answers 1; no move stores both positions again and answers 0 — 1
 // anyway for a held key of either axis.
@@ -335,8 +335,8 @@ GT_FUNCTION(0x089EB580u, mIconBox_key_pressed, Word, (Game &game, Ptr<mIconBox> 
         }
         result = 1u;
     } else {
-        if (horizontal) put(game, self + 0x1ACu, func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)));
-        if (vertical) put(game, self + 0x1B0u, func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self)));
+        if (horizontal) put(game, self + 0x1ACu, compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self)));
+        if (vertical) put(game, self + 0x1B0u, compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self)));
         result = 0u;
     }
     if ((horizontal || vertical) && held) result = 1u;

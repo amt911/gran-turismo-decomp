@@ -41,7 +41,7 @@ GT_FUNCTION(0x088ED1ECu, Class_08CC3970_destroy, Word, (Game &game, Ptr<Object_0
         if (other_buffer != 0u) operator_delete_array(game, other_buffer);
         const Ptr<Object_088EEF20> first_owned = pointer_cast<Object_088EEF20>(self->fEC.f28.f4);
         if (first_owned != 0u) {
-            func_088EF034(game, first_owned);
+            destroy_locked_members(game, first_owned);
             operator_delete(game, first_owned);
         }
         const Ptr<Object_088EEF20> listener = pointer_cast<Object_088EEF20>(self->fEC.f28.f0);

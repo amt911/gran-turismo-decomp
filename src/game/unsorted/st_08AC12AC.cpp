@@ -93,7 +93,7 @@ GT_FUNCTION(0x08AC2BD8u, run_static_teardown, Void, (Game &game)) {
 }
 
 // When the holder (a0) has a second word, marks it (byte +8) and tail calls virtual +0x30 of its object with that word and 1.
-GT_FUNCTION(0x08AC2F5Cu, func_08AC2F5C, Void, (Game &game, Ptr<Object_08AC2F5C> holder)) {
+GT_FUNCTION(0x08AC2F5Cu, mark_holder_and_call_object, Void, (Game &game, Ptr<Object_08AC2F5C> holder)) {
     const u32 field_4 = holder->f4;
     if (field_4 == 0u) return;
     const Ptr<Object_08AC2F5C_object> object = holder->f0;
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08AC4398u, ensure_singleton_thread_started, Void, (Game &game)) {
 GT_FUNCTION(0x08AC45F4u, Class_08CD66B8_initialize_mp3_resources, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        const u32 count = func_08C1A1B8(game, pointer_cast<Object_08C1A1B8>(&g_08CFFD10));
+        const u32 count = get_dynres_blob_second_value(game, pointer_cast<Object_08C1A1B8>(&g_08CFFD10));
         const u32 size = count * 0x9A00u;
         const u32 buffer = allocate_aligned_with_retry(game, 0x80u, size);
         initialize_pool_2(game, pointer_cast<Object_08AD68C8>(&g_08CFFCF4), buffer, size, 0x9A00u);

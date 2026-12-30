@@ -113,7 +113,7 @@ GT_FUNCTION(0x08AAF720u, hVoid_to_string, Word, (Game &game, Ptr<hVoid> output, 
 
 // Sets the holder `target` (a1) to a bool object (0x08A97A6C) holding whether the halfword at self+0x14 is zero, then
 // destroys the temporary slot.
-GT_FUNCTION(0x08AB0B34u, func_08AB0B34, Word, (Game &game, Ptr<Object_08AB0B34> self, u32 target)) {
+GT_FUNCTION(0x08AB0B34u, is_unsigned_halfword_zero, Word, (Game &game, Ptr<Object_08AB0B34> self, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     adhoc_new_bool_object(game, address_of(slot), self->f14 < 1u ? 1u : 0u);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08AB0B34u, func_08AB0B34, Word, (Game &game, Ptr<Object_08AB0B34> 
 
 // Sets the holder `target` (a1) to an integer object (0x08A85B1C) holding minus the halfword at self+0x14, then
 // destroys the temporary slot.
-GT_FUNCTION(0x08AB0B7Cu, func_08AB0B7C, Word, (Game &game, Ptr<Object_08AB0B7C> self, u32 target)) {
+GT_FUNCTION(0x08AB0B7Cu, negate_unsigned_halfword_field, Word, (Game &game, Ptr<Object_08AB0B7C> self, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     adhoc_new_integer_object(game, address_of(slot), 0u - self->f14);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08AB0B7Cu, func_08AB0B7C, Word, (Game &game, Ptr<Object_08AB0B7C> 
 
 // Increments the 16-bit counter at self+0x14, stores the old value in an integer object in `target` (a1) and destroys
 // the temporary slot.
-GT_FUNCTION(0x08AB0CBCu, func_08AB0CBC, Word, (Game &game, Ptr<Object_08AB0CBC> self, u32 target)) {
+GT_FUNCTION(0x08AB0CBCu, post_increment_unsigned_halfword, Word, (Game &game, Ptr<Object_08AB0CBC> self, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 old = self->f14;
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08AB0CBCu, func_08AB0CBC, Word, (Game &game, Ptr<Object_08AB0CBC> 
 
 // Decrements the 16-bit counter at self+0x14, stores the old value in an integer object in `target` (a1) and destroys
 // the temporary slot.
-GT_FUNCTION(0x08AB0D10u, func_08AB0D10, Word, (Game &game, Ptr<Object_08AB0D10> self, u32 target)) {
+GT_FUNCTION(0x08AB0D10u, post_decrement_unsigned_halfword, Word, (Game &game, Ptr<Object_08AB0D10> self, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 old = self->f14;

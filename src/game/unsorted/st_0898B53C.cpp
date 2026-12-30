@@ -276,7 +276,7 @@ GT_FUNCTION(0x0898DDB8u, draw_log_lines, Void, (Game &game, Ptr<mTextBoxFace> lo
     const s32 space = signed_of(log->f4AC - static_cast<u32>(height));
     const float line = renderer->f68 + 14.0f;
     const float y = psp_mul(psp_mul(line, renderer->f24), static_cast<float>(space)) + log->f4B0;
-    func_08A4D738(game, renderer, 0.0f, y);
+    set_position_2(game, renderer, 0.0f, y);
     cursor.f0 = index;
     u32 line_index = cursor.f0;
     s32 drawn = 0;

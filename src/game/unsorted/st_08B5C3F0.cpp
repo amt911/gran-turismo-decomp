@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B5D34Cu, release_reference_3, Void, (Game &game, Ptr<Object_08B5
         GT_FRAME(0x10u);
         target = handle->f0;
         if (exchange_and_add(game, pointer_cast<Object_08B60804>(Ptr<Object_08B5CC1C>(target)), 0xFFFFFFFFu) != 1u || target == 0u) return;
-        func_08B5CC1C(game, target);
+        release_buffers_and_table(game, target);
     }
     operator_delete(game, target);
 }

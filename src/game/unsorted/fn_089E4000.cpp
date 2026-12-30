@@ -180,11 +180,11 @@ GT_FUNCTION(0x089E4E8Cu, func_089E4E8C, Word, (Game &game, Ptr<Object_089E4E8C> 
     return result;
 }
 
-// mIconBox_flag_event_from_own_object(this, a, x) -> 1: func_0897006C(this, a, x); +0x1D8 = 1 when x's owner (virtual +0x118) is
+// mIconBox_flag_event_from_own_object(this, a, x) -> 1: mWidget_notify_object_of_child(this, a, x); +0x1D8 = 1 when x's owner (virtual +0x118) is
 // this.
 GT_FUNCTION(0x089E4EF0u, mIconBox_flag_event_from_own_object, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> child, Ptr<Object_089E4EF0_2> x)) {
     GT_FRAME(0x10u);
-    (void)func_0897006C(game, pointer_cast<Object_08808D54>(self), child, x);
+    (void)mWidget_notify_object_of_child(game, pointer_cast<Object_08808D54>(self), child, x);
     if (call_pointer(game, x->f0->f118, {x}).v0 == self) self->f1D8 = 1u;
     return 1u;
 }
@@ -372,7 +372,7 @@ GT_FUNCTION(0x089E6748u, func_089E6748, Void, (Game &game)) {
 
 GT_FUNCTION(0x089E6798u, func_089E6798, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C098CC(game);
+    const Ptr<Object_0896BF44> list = get_m_2(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -385,7 +385,7 @@ GT_FUNCTION(0x089E67DCu, func_089E67DC, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C098CC(game);
+        object = get_m_2(game);
     }
     func_089E6624(game, object);
 }
@@ -411,7 +411,7 @@ GT_FUNCTION(0x089E6EECu, leave_drag_mode, Void, (Game &game, Ptr<mIconBox> self,
 // set_item_widget(self, index, flag, entry): with the lock 0x08CF575C held, the (negative) index bounds and the current
 // entry's +0xC compared with *entry decide the early unlock; otherwise the lock is dropped, a temporary object in the
 // frame (func_08969178) is filled from entry (set_reference_and_cached_word with self+0xE8, mWidget_set_active, mWidget_set_insensitive), its +0x60
-// gets bit 3, func_089BAA60(flag) runs, and the temporary is destroyed. A ledger in the frame is built by
+// gets bit 3, notify_attached_listener(flag) runs, and the temporary is destroyed. A ledger in the frame is built by
 // func_08969188(ledger, 0x08CF6ED8); the lock is taken again, the entry's value is assigned through gt_core_holder_reset,
 // self+0x1D8 is set to 1 when index equals self+0x19C, the lock is dropped, the ledger is adjusted
 // (handle_object_and_grandparent(flag), set_reference_and_cached_word(ledger, 0)) and destroyed. v0/v1 are the last call's.
@@ -454,7 +454,7 @@ GT_FUNCTION(0x089E778Cu, set_item_widget, Void, (Game &game, Ptr<Object_089699D8
         if (flag != 0u) {
             temporary = local_4;
             if (temporary == 0u) gt_core_null_object_check(game);
-            func_089BAA60(game, temporary, flag);
+            notify_attached_listener(game, temporary, flag);
         }
         gt_core_holder_destroy(game, &local_4);
     }

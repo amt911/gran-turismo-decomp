@@ -16,8 +16,8 @@ using namespace structured;
 // when an entry was handed to 0x089E7C4C, 0 when the walk ran out.
 GT_FUNCTION(0x089E80A4u, move_selection_left, Word, (Game &game, Ptr<mIconBox> self, s32 remaining)) {
     GT_FRAME(0x20u);
-    s32 index = signed_of(func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)));
-    const u32 span = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
+    s32 index = signed_of(compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self)));
+    const u32 span = compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self));
     while (remaining > 0) {
         if (index < 0) {
             return 0u;
@@ -35,7 +35,7 @@ GT_FUNCTION(0x089E80A4u, move_selection_left, Word, (Game &game, Ptr<mIconBox> s
         if (has_item_flag_bit20(game, pointer_cast<Object_089699D8>(self), entry) != 0u) continue;
         if (has_item_flag_bit17(game, pointer_cast<Object_089699D8>(self), entry) == 0u) continue;
         --remaining;
-        if (func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)) == static_cast<u32>(index)) index = -1;
+        if (compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self)) == static_cast<u32>(index)) index = -1;
     }
     if (index < 0) {
         return 0u;

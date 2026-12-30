@@ -44,7 +44,7 @@ GT_FUNCTION(0x08B4AB04u, multiply_matrix3_by_vector3, Void, (Game &game, u32 res
 
 // Constructs `count` (a1) records of 0x1C bytes at a0 as copies of the record at a2 (a word and two vectors of 2-byte elements).
 // The count is kept at frame+0x10 before the first copy and checked again at the end of each record; it is left in v0.
-GT_FUNCTION(0x08BDE5B0u, func_08BDE5B0, Void, (Game &game, Ptr<Object_08BDE5B0> records, u32 count, Ptr<Object_08BDE5B0_2> source)) {
+GT_FUNCTION(0x08BDE5B0u, construct_repeated_28byte_records, Void, (Game &game, Ptr<Object_08BDE5B0> records, u32 count, Ptr<Object_08BDE5B0_2> source)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_10, 0x10u);
     if (count == 0u) return;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08BDE5B0u, func_08BDE5B0, Void, (Game &game, Ptr<Object_08BDE5B0> 
             record->f8 = buffer;
             record->f4 = buffer;
             record->fC = buffer + bytes;
-            const u32 end = func_08BDD8D8(game, source->f4, source->f8, buffer);
+            const u32 end = copy_first_pair_vector(game, source->f4, source->f8, buffer);
             record->f8 = end;
             const u32 second_source_end = source->f14;
             const Ptr<Object_08BDD910> second_source_begin = source->f10;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08BDE5B0u, func_08BDE5B0, Void, (Game &game, Ptr<Object_08BDE5B0> 
             record->f14 = second_buffer;
             record->f10 = second_buffer;
             record->f18 = second_buffer + second_bytes;
-            const u32 second_end = func_08BDD910(game, source->f10, source->f14, second_buffer);
+            const u32 second_end = copy_second_pair_vector(game, source->f10, source->f14, second_buffer);
             record->f14 = second_end;
         }
         ++record;

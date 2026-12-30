@@ -27,8 +27,8 @@ GT_FUNCTION(0x088A66A4u, apply_suitable_tires, Void, (Game &game, u32 self, u32,
         Ptr<Object_0892C9F0> record = records;
         u32 walked = 0u;
         for (;;) {
-            const u32 front = func_08932D40(game, record);
-            const u32 rear = func_08932DA0(game, record);
+            const u32 front = get_front_tire_category(game, record);
+            const u32 rear = get_rear_tire_category(game, record);
             if (condition == 0u) {
                 if (front == first_wanted || front == second_wanted || rear == first_wanted || rear == second_wanted) {
                     const Ptr<Object_0892C9F0> selected = CarParameter_selected_block_address(game, local_0);

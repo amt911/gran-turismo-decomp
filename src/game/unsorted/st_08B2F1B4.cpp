@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B2F31Cu, Class_08CDA720_construct_2, Void, (Game &game, Ptr<Obje
 }
 
 // Resets the fields and tables of the object in a0, then calls 0x08B2F44C on it. Returns 0.
-GT_FUNCTION(0x08B2F468u, func_08B2F468, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
+GT_FUNCTION(0x08B2F468u, reset_adhoc_matching_state, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
     GT_FRAME(0x10u);
     self->f6 = 1u;
     self->f9D0[14u].f88 = 0xFFFFFFFFu;

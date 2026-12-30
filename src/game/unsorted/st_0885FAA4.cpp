@@ -182,7 +182,7 @@ GT_FUNCTION(0x088619A8u, join_race_session, Word, (Game &game, Ptr<Object_088619
     const u32 flag = func_08B08A58(game, pointer_cast<Object_08B08A58>(manager));
     const Ptr<Object_088618E8> owner = self->f0;
     state.f80 = flag;
-    func_088618E8(game, owner, 0u);
+    reset_race_session_state(game, owner, 0u);
     if (title != 0u) copy_race_parameter(game, address_of(self->f0->f5AC->f4[0u]), title);
     const u32 session = join_race_with_key(game, self->f0->f5AC, pointer_cast<Object_088D46B8>(&state), 1u);
     if (session != 0u) install_callbacks_020(game.rt, game.ctx, self);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08861B20u, set_up_race_session, Word, (Game &game, Ptr<Object_0885
     copy_array_contents(game, address_of(self->f0->f3F90), second_name);
     const Ptr<Object_088618E8> owner = self->f0;
     const u32 found = has_ghost_or_race_type_two(game, title);
-    func_088618E8(game, owner, found);
+    reset_race_session_state(game, owner, found);
     const u32 session = set_up_race_from_parameter(game, self->f0->f5AC, title, options, 0u, 1u);
     if (session != 0u) install_callbacks_020(game.rt, game.ctx, self);
     return session;
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08862150u, submit_driver_request, Word, (Game &game, Ptr<Object_08
     build_driver_parameters_from_record(game, found, queue, request, extent, kind, address_of(car->f58[0u]));
     const Ptr<Object_08865F04_2> settings = self->f0->f5AC;
     const u32 sender = get_total_buffer_size(game);
-    const u32 sent = func_088DEA1C(game, settings, found, sender, 0u);
+    const u32 sent = queue_race_event(game, settings, found, sender, 0u);
     if (sent == 0u) car->f4C = 3u;
     return sent;
 }
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08862150u, submit_driver_request, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x088622CCu, wait_until_cars_ready, Word, (Game &game, Ptr<Object_0885E430> self)) {
     GT_FRAME(0x30u);
     for (u32 retries = 900u; retries != 0u; --retries) {
-        if (func_08B1A844(game) != 0u) break;
+        if (query_exit_game_flag(game) != 0u) break;
         const u32 online = RaceParameter_online_on(game, self->f0->f5AC + 4u);
         Ptr<Object_088618E8> owner = self->f0;
         if (online != 0u && owner->f5AC->f5BC == 0u) break;

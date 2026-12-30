@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B38568u, build_tables_from_source, Word, (Game &game, Ptr<Object
     put(game, frame.at(0x1Cu), methods_08CDA8E8);
     put(game, frame.at(0x18u), 0u);
     local_20 = 0u;
-    func_08B39804(game, frame.at(0x8u), frame.at(0x10u), pointer_cast<Object_08B39804_2>(source));
+    parse_alternation_into_owner(game, frame.at(0x8u), frame.at(0x10u), pointer_cast<Object_08B39804_2>(source));
     if (local_C == 0u) {
         forward_variadic_arguments(game, text_08CB5568);
         put(game, frame.at(0x8u), methods_08CDA8F8);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B38568u, build_tables_from_source, Word, (Game &game, Ptr<Object
     local_0 = methods_08CDA8F8;
     release_slot(game, address_of(local_4));
 
-    const u32 result = func_08B3D4B8(game, self);
+    const u32 result = rebuild_listener_table_index(game, self);
     clear_entries_2(game, self);
     const Ptr<Object_08B376F4> made = static_cast<u32>(operator_new(game, 0x10u));
     Class_08CDA8D8_construct_2(game, made);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08B38E74u, parse_character_class, Word, (Game &game, Ptr<Object_08
     u32 previous = get_next_escaped_char(game, text);
     if (previous == 0xFFFFFFFFu) {
         {
-            const u32 answer = func_08B388D4(game, text_08CB55B0);
+            const u32 answer = report_pattern_error(game, text_08CB55B0);
             return answer;
         }
     }
@@ -177,14 +177,14 @@ GT_FUNCTION(0x08B38E74u, parse_character_class, Word, (Game &game, Ptr<Object_08
         previous = get_next_escaped_char(game, text);
         if (previous == 0xFFFFFFFFu) {
             {
-                const u32 answer = func_08B388D4(game, text_08CB55B0);
+                const u32 answer = report_pattern_error(game, text_08CB55B0);
                 return answer;
             }
         }
     }
     if (previous == 0x5Du) {  // ']'
         {
-            const u32 answer = func_08B388D4(game, text_08CB55CC);
+            const u32 answer = report_pattern_error(game, text_08CB55CC);
             return answer;
         }
     }
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08B38E74u, parse_character_class, Word, (Game &game, Ptr<Object_08
     if (previous == 0xFFFFFFFFu) {  // unreachable, the branch exists in the original: 08B38F18
         call_own_slot(game, made, 0x4u);
         {
-            const u32 answer = func_08B388D4(game, text_08CB55B0);
+            const u32 answer = report_pattern_error(game, text_08CB55B0);
             return answer;
         }
     }
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08B38E74u, parse_character_class, Word, (Game &game, Ptr<Object_08
         if (current == 0xFFFFFFFFu) {  // 08B39090
             call_own_slot(game, made, 0x4u);
             {
-                const u32 answer = func_08B388D4(game, text_08CB55B0);
+                const u32 answer = report_pattern_error(game, text_08CB55B0);
                 return answer;
             }
         }
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08B38E74u, parse_character_class, Word, (Game &game, Ptr<Object_08
             if (after == 0xFFFFFFFFu) {  // 08B390B4, through the result's slot 4
                 call_own_slot(game, made, 0x4u);
                 {
-                    const u32 answer = func_08B388D4(game, text_08CB55B0);
+                    const u32 answer = report_pattern_error(game, text_08CB55B0);
                     return answer;
                 }
             }
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08B38E74u, parse_character_class, Word, (Game &game, Ptr<Object_08
         if (current == 0xFFFFFFFFu) {
             call_own_slot(game, made, 0x4u);
             {
-                const u32 answer = func_08B388D4(game, text_08CB55B0);
+                const u32 answer = report_pattern_error(game, text_08CB55B0);
                 return answer;
             }
         }

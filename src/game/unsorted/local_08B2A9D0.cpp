@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B2AEC4u, copy_vector_2, Word, (Game &game, Ptr<Object_08B2AEC4> 
 
 // 0x08BE0DD8 (a0 = self): vtable 0x08CC6888; the holder at +0x2C released when its ll/sc counters at +4 / +8 hit 1
 // (its slots 8 / 0xC), the other object at +0x24 likewise (slot 0xC); vtable 0x08CC3000 stored at +0 and returned.
-GT_FUNCTION(0x08BE0DD8u, func_08BE0DD8, Word, (Game &game, Ptr<Object_08BAEC24> self)) {
+GT_FUNCTION(0x08BE0DD8u, release_holder_and_other_members, Word, (Game &game, Ptr<Object_08BAEC24> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC6888;
     const Ptr<Object_08873ADC_node> holder = self->f2C;

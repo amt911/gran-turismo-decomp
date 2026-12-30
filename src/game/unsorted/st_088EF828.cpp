@@ -124,7 +124,7 @@ GT_FUNCTION(0x088F553Cu, Class_08CC3DF0_fill_table_entries_and_continue, Void, (
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
         fill_table_entries_2(game, self, first);
     }
-    func_088F4C70(game, self, first, second, fourth);
+    write_list_entry_commands(game, self, first, second, fourth);
 }
 
 // a0 = out (two words): allocates a 0x828-byte object with 0x08B62344, initialises its vtable and self-pointers, stores

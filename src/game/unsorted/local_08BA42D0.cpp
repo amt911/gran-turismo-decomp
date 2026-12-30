@@ -36,7 +36,7 @@ void release_record(Game &game, u32 record) {
 
 } // namespace
 
-GT_FUNCTION(0x08BA42D0u, func_08BA42D0, Void, (Game &game, Ptr<Object_08BA42D0> pair_value)) {
+GT_FUNCTION(0x08BA42D0u, build_name_record_from_pair, Void, (Game &game, Ptr<Object_08BA42D0> pair_value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_C, 0xCu);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08BA42D0u, func_08BA42D0, Void, (Game &game, Ptr<Object_08BA42D0> 
     second_record->f0 = methods_08CBFBF8;
     second_record->f8 = 1u;
     put(game, frame.at(4u), second_record);
-    func_08B97820(game, frame.at(4u), block != 0u ? block + 0x20u : 0u, block);
+    replace_refcounted_slot(game, frame.at(4u), block != 0u ? block + 0x20u : 0u, block);
     load_next_listed_entry(game, local_0);
     release_record(game, word(game, frame.at(4u)));
     release_record(game, word(game, frame.at(0x14u)));

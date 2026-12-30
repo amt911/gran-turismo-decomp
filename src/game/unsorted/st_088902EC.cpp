@@ -47,7 +47,7 @@ GT_FUNCTION(0x08891290u, is_current_slot_value_set, Word, (Game &game, Ptr<Objec
 }
 
 // Resets the fields of the object at a0 to their defaults.
-GT_FUNCTION(0x08891424u, func_08891424, Void, (Game &game, Ptr<Object_08891014> self)) {
+GT_FUNCTION(0x08891424u, reset_fields_to_defaults, Void, (Game &game, Ptr<Object_08891014> self)) {
     self->f50[1u] = 0x481907FFu;
     self->f6C = 0u;
     self->f50[0u] = 0x481907FFu;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08891C54u, func_08891C54, Void, (Game &game, Ptr<Object_088916C0> 
 
 // Tail-calls 0x08892140 with the object pointed to by self.
 GT_FUNCTION(0x088921D8u, func_088921D8, Void, (Game &game, Ptr<Object_08891534> self)) {
-    func_08892140(game, self->f0);
+    rebuild_entries_from_table(game, self->f0);
 }
 
 } // namespace gt::game

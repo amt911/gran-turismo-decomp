@@ -57,7 +57,7 @@ GT_FUNCTION(0x088180FCu, mCalendar_take_if_class, Word, (Game &game, u32 self, u
 }
 
 // Vtable store, then release of the member at +0x70 and a tail call with this.
-GT_FUNCTION(0x0887E6F0u, func_0887E6F0, Word, (Game &game, Ptr<Object_0887E240> self)) {
+GT_FUNCTION(0x0887E6F0u, destroy_and_release_pair, Word, (Game &game, Ptr<Object_0887E240> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC1058;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A83084u, hLong_take_if_class, Word, (Game &game, u32 self, u32 b
 }
 
 // Call on the member at +0x368, release of the member at +0x360, tail call with this + 0x248.
-GT_FUNCTION(0x08AD075Cu, func_08AD075C, Word, (Game &game, Ptr<Object_08AD075C> self)) {
+GT_FUNCTION(0x08AD075Cu, destroy_object_and_release_pair, Word, (Game &game, Ptr<Object_08AD075C> self)) {
     {
         GT_FRAME(0x10u);
         func_08B1A3F4(game, self + 0x368u);

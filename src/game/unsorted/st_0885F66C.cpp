@@ -45,7 +45,7 @@ GT_FUNCTION(0x08860AD8u, set_slot_entry_from_block, Void, (Game &game, Ptr<Objec
 
 // Tail-calls 0x08861168 with the last argument cut to a byte.
 GT_FUNCTION(0x088612B8u, func_088612B8, Word, (Game &game, Ptr<Object_08861168> self, u32 name, u32 index, u32 slot, u32 last)) {
-    return func_08861168(game, self, name, index, slot, last & 0xFFu);
+    return construct_class_08_3(game, self, name, index, slot, last & 0xFFu);
 }
 
 // Copies the derived table of `base` into `out` (returns 0): if base+0x1C34 is set, marks out+0x1C34, runs 0x0888AF70 for
@@ -170,15 +170,15 @@ GT_FUNCTION(0x08861CB0u, start_session, Word, (Game &game, Ptr<Object_0885E41C> 
     func_088D6910(game);
     const Ptr<Object_0890F878> hook = self->f0->f3F9C;
     if (hook != 0u) init_record_defaults(game, hook);
-    const Ptr<Object_088CB414> result_cbfd4 = func_088CBFD4(game);
+    const Ptr<Object_088CB414> result_cbfd4 = get_driving_line_disp_flags(game);
     const u32 result_edbc = func_0885EDBC(game, self);
     const u32 result_edd4 = func_0885EDD4(game, self);
     set_value_and_update_records(game, result_cbfd4, result_edbc, result_edd4);
-    const u32 result_ca548 = func_088CA548(game);
+    const u32 result_ca548 = get_forwarded_static_instance(game);
     const u32 result_da4b0 = func_088DA4B0(game, view);
     const u32 result_edbc_2 = func_0885EDBC(game, self);
     func_088CA2B0(game, result_ca548, result_da4b0, result_edbc_2);
-    const u32 camera = func_08916474(game);
+    const u32 camera = get_static_zero_flag_instance(game);
     func_08916188(game, camera, pointer_cast<Object_088C9544_1>(view->f5E8.f28.fC));
     const u32 sky = func_088C7F64(game);
     func_088C95C4(game, sky, pointer_cast<Object_088C9544_1>(view->f5E8.f28.fC), region);

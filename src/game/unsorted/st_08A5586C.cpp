@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A56A24u, stRecord_to_symbol, Word, (Game &game, Ptr<Object_08A54
     if (call_virtual(game, object, 0x28u, {object}).v0 == 0u) {
         hObject_to_symbol(game, pointer_cast<u32>(result));
     } else {
-        func_08A56884(game, pointer_cast<stArray>(&local_0), object);
+        build_held_value_from_object(game, pointer_cast<stArray>(&local_0), object);
         const u32 value = local_0;
         if (value == 0u) gt_core_null_object_check(game);
         call_virtual(game, value, 0x5Cu, {result, value});
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A5767Cu, stRecord_to_string, Word, (Game &game, Ptr<Object_08A54
     if (call_virtual(game, object, 0x28u, {object}).v0 == 0u) {
         hObject_to_string(game, result, object);
     } else {
-        func_08A56884(game, pointer_cast<stArray>(&local_0), object);
+        build_held_value_from_object(game, pointer_cast<stArray>(&local_0), object);
         const u32 value = local_0;
         if (value == 0u) gt_core_null_object_check(game);
         call_virtual(game, value, 0xCu, {result, value});

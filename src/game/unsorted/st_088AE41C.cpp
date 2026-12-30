@@ -29,7 +29,7 @@ GT_FUNCTION(0x088B0638u, get_shared_value_by_key, Void, (Game &game, Ptr<Object_
     GT_LOCAL(Object_08B93CD8, key_slot, 4u);
     RecursiveLock_acquire(game, lock);
     String_construct_characters(game, &key_slot, key, frame.at(0x1u));
-    const Ptr<Object_08BAED18_result> node = func_08BAED18(game, address_of(container->f8), pointer_cast<Object_08BAED18_1>(&key_slot));
+    const Ptr<Object_08BAED18_result> node = find_equal_string_key(game, address_of(container->f8), pointer_cast<Object_08BAED18_1>(&key_slot));
 
     Ptr<Object_088B0638_counted> counted = 0u;
     bool alive = false;
@@ -87,14 +87,14 @@ GT_FUNCTION(0x088B1A24u, load_settings_from_buffer, Word, (Game &game, Ptr<Objec
     GT_LOCAL(u32, reader, 0u);
     const u32 value = frame.at(0x8u);
     reader = source;
-    func_08BB0EA4(game, address_of(reader), object + 0x329u);
+    read_settings_and_stream_byte_void(game, address_of(reader), object + 0x329u);
     read_eight_bytes_2(game, address_of(reader), value);
     const u32 low = word(game, value);
     const u32 high = word(game, value + 4u);
     object->f308 = low;
     object->f30C = high;
     read_from_stream(game, address_of(object->f310), address_of(reader));
-    return func_08BB0EFC(game, address_of(reader), object + 0x32Au);
+    return read_settings_byte_returning_reader(game, address_of(reader), object + 0x32Au);
 }
 
 // Saves the settings of the object a0 into the buffer a1: clears it, then writes the byte +0x329, the 64-bit word +0x308, the
@@ -106,14 +106,14 @@ GT_FUNCTION(0x088B1C04u, save_settings_to_buffer, Word, (Game &game, Ptr<Object_
     const u32 writer = frame.at(0x0u);
     const u32 value = frame.at(0x8u);
     put(game, writer, buffer);
-    func_08BB0E20(game, writer, object + 0x329u);
+    write_settings_and_stream_byte_void(game, writer, object + 0x329u);
     const u32 high = object->f30C;
     const u32 low = object->f308;
     put(game, value + 4u, high);
     put(game, value, low);
     write_eight_bytes(game, writer, value);
     write_to_stream(game, address_of(object->f310), writer);
-    return func_08BB0E78(game, writer, object + 0x32Au);
+    return write_settings_byte_returning_writer(game, writer, object + 0x32Au);
 }
 
 // Init of the object a0 with the parent a1 from the source record a2: its owner, table of four elements, 64-bit seed, block +0x310
@@ -188,7 +188,7 @@ GT_FUNCTION(0x088B1F60u, initialize_from_source_record, Word, (Game &game, Ptr<O
     func_088B4100(game, address_of(object->f310));
     put8(game, object + 0x32Au, 0u);
     const u32 source_value = source->f8;
-    put8(game, object + 0x32Au, (result = func_088B1C94(game, object->f8, source_value)));
+    put8(game, object + 0x32Au, (result = test_points_against_swept_shape(game, object->f8, source_value)));
     return result;
 }
 

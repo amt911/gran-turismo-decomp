@@ -70,11 +70,11 @@ GT_FUNCTION(0x08C23B9Cu, Class_08CD2EF8_make_method_object, Word, (Game &game, P
     const u32 total = func_08A61624(game, target);
     holder = local_1C;
     if (holder == 0u) gt_core_null_object_check(game);
-    func_08A90BF4(game, holder, total);
+    set_weak_smart_pointer(game, holder, total);
     Symbol_copy(game, &local_14, table_08CF6FE8);
     Holder_make_empty(game, address_of(local_10));
     Symbol_copy(game, &local_0, &local_14);
-    func_08A74A4C(game, &local_4, address_of(local_0), address_of(local_1C));
+    build_symbol_value_pair(game, &local_4, address_of(local_0), address_of(local_1C));
     const Ptr<hMethodObject> object = allocate_memory(game, 0x1Cu, 4u);
     hMethodObject_construct(game, object, &local_10, address_of(local_4));
     local_8 = object;

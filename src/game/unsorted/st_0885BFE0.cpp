@@ -82,7 +82,7 @@ GT_FUNCTION(0x0885E25Cu, forward_to_static_instance, Word, (Game &game, u32 firs
     u32 result;
     {
         GT_FRAME(0x10u);
-        result = func_088CA548(game);
+        result = get_forwarded_static_instance(game);
     }
     return func_088C97A4(game, result, second, third);
 }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x0885E360u, register_or_destroy_script_bindings, Word, (Game &game,
         if (priority == 0xFFFFu) {
             {
                 GT_FRAME(0x10u);
-                func_0890974C(game, &g_08CE2D90);
+                reset_script_binding_record(game, &g_08CE2D90);
             }
             return Class_08CBCD48_construct(game, &g_08CE2D7C, text_08C9F58C, &g_08CE2D90);
         }
@@ -118,7 +118,7 @@ GT_FUNCTION(0x0885EAFCu, wait_while_entries_match, Word, (Game &game, Ptr<Object
         const u64 both = get_timeout_time_left(game, object);
         const u32 low = static_cast<u32>(both);
         const u32 high = static_cast<u32>(both >> 32);
-        if (func_08B1A844(game) != 0u) {
+        if (query_exit_game_flag(game) != 0u) {
             return 1u;
         }
         if (!(signed_of(high) > 0 || (high == 0u && low != 0u))) {

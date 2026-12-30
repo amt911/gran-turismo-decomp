@@ -55,7 +55,7 @@ void lock_drop_use(Game &game, u32 owner) {
 // create_shared_object_2(result, a, b, c, shared_ptr): builds a 0xA4-byte object (operator_new + Class_08CC3000_construct_2; vtable 0x08CC53A0, words
 // set to 0 / a / 0x08BD0C84, two libc_strcpy calls with b and c) and its 0x14-byte control block (vtable 0x08CC53E0, counts 1,
 // object, the owner s3 = *shared_ptr), stores {object, control} to result[0..1] under the owner's lock (RecursiveLock_acquire /
-// RecursiveLock_release, use count +0x2C counted up for each of the four holders) and finishes with func_08BCF958(result + 4, object +
+// RecursiveLock_release, use count +0x2C counted up for each of the four holders) and finishes with assign_shared_pointer_with_owner_refcount(result + 4, object +
 // 0x20, object). Each lock section drops one use: when the count reaches 0 the owner's weak state (+0x34 / +0x38) is
 // released (virtual slots 8 and 0), pulse_first_waiter if byte +0x30 is set. Returns result.
 GT_FUNCTION(0x08BD25E4u, create_shared_object_2, Void, (Game &game, Ptr<Object_08BD25E4> result, Ptr<Object_08898918_1> first, u32 second, u32 third, Ptr<Object_08BD25E4_4> owner_at)) {
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08BD25E4u, create_shared_object_2, Void, (Game &game, Ptr<Object_0
     if (pair->f0 == 0u) call_virtual(game, object, 4u, {object});
     RecursiveLock_acquire(game, address_of(owner->f0));
     lock_drop_use(game, owner);
-    func_08BCF958(game, pair, inner, object);
+    assign_shared_pointer_with_owner_refcount(game, pair, inner, object);
     RecursiveLock_acquire(game, address_of(owner->f0));
     lock_drop_use(game, owner);
 }

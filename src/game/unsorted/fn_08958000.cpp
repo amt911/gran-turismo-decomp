@@ -687,7 +687,7 @@ GT_FUNCTION(0x0895BBD8u, scale_value_to_floor, Void, (Game &game, Ptr<Object_089
 // 0x0895BBA4 agrees, from a halfword at +0x48 scaled and clamped between the table entry and 1.0; the constants are the floats at
 // 0x08CDE4F0 / 4F4 / 4FC / 500. Byte +0x512 is set when it moves and no flag byte (+0xE, +4) forbids it. The result is the stored value
 // times 0x089491A0(car, f12 = the float at +0x534) (f0; v0 = that call's).
-GT_FUNCTION(0x0895BD2Cu, func_0895BD2C, Float, (Game &game, Ptr<Car> car)) {
+GT_FUNCTION(0x0895BD2Cu, update_launch_follow_factor, Float, (Game &game, Ptr<Car> car)) {
     const Ptr<Car> self = car;  // s4
     GT_FRAME(0x40u);
     float current = 1.0f;  // f20

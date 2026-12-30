@@ -274,7 +274,7 @@ GT_FUNCTION(0x08B86254u, hException_destroy_and_free, Void, (Game &game, Ptr<hEx
 }
 
 // Copies the 16-byte records of [a0, a1) to a2 (a null destination is not written). Returns the end of the destination.
-GT_FUNCTION(0x08B891ECu, func_08B891EC, Void, (Game &game, Ptr<Object_08B891EC> source, u32 end, Ptr<Object_08B891EC_2> destination)) {
+GT_FUNCTION(0x08B891ECu, copy_sixteen_byte_records, Void, (Game &game, Ptr<Object_08B891EC> source, u32 end, Ptr<Object_08B891EC_2> destination)) {
     if (source != end) {
         do {
             if (destination != 0u) {

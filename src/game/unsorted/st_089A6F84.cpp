@@ -111,7 +111,7 @@ GT_FUNCTION(0x089ADF28u, mRenderContext_frame_rate, Word, (Game &game, u32 self)
 
 // Only mode 1 (a2) does anything: fills a value object at frame +0 with 0x089AB370, calls 0x089AFF3C(word, value) where the
 // value is 0 if holder->+0 is zero else the word of 0x08969244(temp, holder) (destroyed after), then destroys the first.
-GT_FUNCTION(0x089AFF8Cu, func_089AFF8C, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_0880B184_2> holder)) {
+GT_FUNCTION(0x089AFF8Cu, set_focused_widget_from_holder, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_0880B184_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, first, 0u);
     GT_LOCAL(u32, second, 4u);
@@ -121,12 +121,12 @@ GT_FUNCTION(0x089AFF8Cu, func_089AFF8C, Word, (Game &game, u32, u32 source, u32 
     if (empty) {
         const Ptr<Object_08809BB0_1> object = first;
         if (object == 0u) gt_core_null_object_check(game);
-        func_089AFF3C(game, object, 0u);
+        set_widget_focus_locked(game, object, 0u);
     } else {
         mWidget_holder_from(game, address_of(second), holder);
         const Ptr<Object_08809BB0_1> object = first;
         if (object == 0u) gt_core_null_object_check(game);
-        func_089AFF3C(game, object, second);
+        set_widget_focus_locked(game, object, second);
         gt_core_holder_destroy(game, &second);
     }
     return gt_core_holder_destroy(game, &first);

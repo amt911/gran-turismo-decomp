@@ -73,7 +73,7 @@ GT_FUNCTION(0x08AC3A98u, get_suffixed_entry_path, Word, (Game &game, Ptr<Object_
             const u32 total = length + gt_libc_strlen(game, text);
             if (signed_of(total) < limit) {
                 libc_strcpy(game, output, text);
-                func_08B7B9AC(game, output, frame.at(0u));
+                append_c_string_at_end(game, output, frame.at(0u));
                 result = 1u;
             }
         }
@@ -103,12 +103,12 @@ GT_FUNCTION(0x08AC5014u, release_pending_thread, Void, (Game &game, Ptr<Object_0
         self->f25B8 = 0u;
         gt_libc_page_heap_heap_unlock(game, lock);
     }
-    if (pending != 0u) func_08B1B99C(game, pending);
+    if (pending != 0u) destroy_and_delete_global_thread(game, pending);
 }
 
 // Resets `owner`: 0x08AC4ED4(owner), 0x08AC5014(owner), clears the words at +0 and +4, runs 0x08C3CC54(+0x25C0),
 // 0x08AC64FC(+0x460) and 0x08B28BE0(+0x30), then tail-calls 0x08B28DC4(+8).
-GT_FUNCTION(0x08AC653Cu, func_08AC653C, Void, (Game &game, Ptr<Object_08AC4ED4> owner)) {
+GT_FUNCTION(0x08AC653Cu, tear_down_pooled_object, Void, (Game &game, Ptr<Object_08AC4ED4> owner)) {
     {
         GT_FRAME(0x10u);
         start_fade_out(game, owner, 0.0f);

@@ -31,12 +31,12 @@ GT_FUNCTION(0x08B108C8u, run_attached_callback, Word, (Game &game, u32, Ptr<Obje
 
 // Calls 0x08B1171C with (0, 0xFFFF).
 GT_FUNCTION(0x08B1179Cu, func_08B1179C, Void, (Game &game)) {
-    func_08B1171C(game, 0u, 0xFFFFu);
+    init_or_destroy_recursive_lock_group(game, 0u, 0xFFFFu);
 }
 
 // Calls 0x08B1171C with (1, 0xFFFF).
 GT_FUNCTION(0x08B117A8u, func_08B117A8, Void, (Game &game)) {
-    func_08B1171C(game, 1u, 0xFFFFu);
+    init_or_destroy_recursive_lock_group(game, 1u, 0xFFFFu);
 }
 
 // Turns an error code (a0) into a result number: 3 for 0x80A00032, 0 for no error, 2 for anything else.

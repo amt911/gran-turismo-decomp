@@ -161,7 +161,7 @@ GT_FUNCTION(0x08857E1Cu, mCarParameter_construct_3, Void, (Game &game, Ptr<Objec
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0[0u].f0 = methods_08CBD238;
     const Ptr<Object_0881AFA0_1> member = static_cast<u32>(operator_new(game, 8u));
-    func_088A7B3C(game, member, count, mode);
+    copy_mcar_parameter_object(game, member, count, mode);
     self->f0[1u].f0 = pointer_cast<u32>(member);
     const s32 initialised = g_08D751E0;
     if (initialised != 0) {
@@ -261,7 +261,7 @@ GT_FUNCTION(0x0885CF00u, submit_pending_drivers, Word, (Game &game, Ptr<Object_0
 
 // Resets the block a0: clears +0x4C, resets the two members at +0x50 and +0x120 and visits their record pairs, then goes on
 // to 0x0885D5E0.
-GT_FUNCTION(0x0885D720u, func_0885D720, Void, (Game &game, Ptr<Object_0885D720> self)) {
+GT_FUNCTION(0x0885D720u, reset_record_pair_entries, Void, (Game &game, Ptr<Object_0885D720> self)) {
     {
         GT_FRAME(0x10u);
         self->f4C = 0u;

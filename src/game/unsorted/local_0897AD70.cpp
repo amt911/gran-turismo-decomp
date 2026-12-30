@@ -35,7 +35,7 @@ GT_FUNCTION(0x0897AD70u, MUpdateContext_loadHostFile, Void, (Game &game, u32 des
     GT_FRAME(0x40u);
     if (static_cast<s32>(count) <= 0) return;
     GT_LOCAL(u32, object_slot, 0xCu);
-    func_089C9C34(game, address_of(object_slot));
+    get_shared_manager_singleton(game, address_of(object_slot));
     const u32 object = object_slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 handle = handle_address->f0;

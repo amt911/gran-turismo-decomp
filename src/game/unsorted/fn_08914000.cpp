@@ -33,7 +33,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x0891570Cu, func_0891570C, Word, (Game &game, Ptr<Object_0891126C> self, u32 helper, u32 owner)) {
-    return func_08914268(game, self->f0, helper, owner);
+    return update_object_with_helper_owner(game, self->f0, helper, owner);
 }
 
 // rebuild_suspension_curve_tables(): rebuilds four pairs of lookup records from two byte tables. For i = 0..3: reset_and_cap_bytes(0x08CDDA08 + 0x28 * i, 1) and reset_and_cap_bytes(0x08CDD968 + 0x28 * i, 0); the byte at 0x08CDD988 + 0x28 * i is clamped to 0x32 .. 0xC8. Then for i = 0..3, with the table rows t1 = 0x08CDDA24 + 0x28 * i and t2 = 0x08CDD984 + 0x28 * i (three bytes each) and the 0x84-byte records r1 = 0x08CF1E40 + 0x84 * i and r2 = 0x08CF1C30 + 0x84 * i: memset(r1, 0, 0x84), build_curve_from_bytes(r1, 0x08CDDA08 + 0x28 * i, 0; f12 = 0x3CC6F2D5, row_fraction = t1[0] / 2550.0f), build_two_sided_curve(r1, that, 0; f12 = 0x3C5BE3F9, row_fraction = t1[1] / 2550.0f, f14 = t1[2] / 2550.0f), compute_suspension_terms(r1, that) and the same for r2 with t2 and 0x08CDD968 + 0x28 * i.
@@ -190,9 +190,9 @@ GT_FUNCTION(0x08916468u, func_08916468, Void, (Game &game, u32, Ptr<Vector3> vec
     store_vector_under_lock(game, pointer_cast<Object_08916408>(&g_08CF205C), vector);
 }
 
-// Function-local statics with inline constructors: func_08916474, func_088CA548, func_088C7F64 (vtable,
-// +0x4 = 0) and func_08B200F0, func_08B1F028 (vtable, the byte +0x4 = 1).
-GT_FUNCTION(0x08916474u, func_08916474, Word, (Game &game)) {
+// Function-local statics with inline constructors: get_static_zero_flag_instance, get_forwarded_static_instance, func_088C7F64 (vtable,
+// +0x4 = 0) and get_instance_with_methods_08_2, get_instance_with_methods_08 (vtable, the byte +0x4 = 1).
+GT_FUNCTION(0x08916474u, get_static_zero_flag_instance, Word, (Game &game)) {
     const u32 value = static_cast<u32>(g_08CF2108);
     if (value == 0u) {
         GT_FRAME(0x10u);
@@ -261,11 +261,11 @@ GT_FUNCTION(0x08916A80u, reset_settings_and_fields, Word, (Game &game, Ptr<Objec
 }
 
 GT_FUNCTION(0x08916AB0u, func_08916AB0, Void, (Game &game, Ptr<Object_08916AB0> self)) {
-    func_0890AFC0(game, address_of(self->f4));
+    release_holder_via_vtable(game, address_of(self->f4));
 }
 
 GT_FUNCTION(0x08916AB8u, func_08916AB8, Void, (Game &game, Ptr<Object_08916A50> self)) {
-    func_0890AFC0(game, address_of(self->f4));
+    release_holder_via_vtable(game, address_of(self->f4));
 }
 
 // --- 0x08916AC0: the pad status bits of an object written into a flag block -----------------------------------------------
@@ -325,9 +325,9 @@ GT_FUNCTION(0x08916C58u, find_or_refill_cache_node, Word, (Game &game, Ptr<Objec
     return node;
 }
 
-// func_08917060(this, a, _, d): func_0890AEF0(this + 4, a's +0x1C), then func_0890B00C(this + 4, a's +0x4,
+// apply_screen_record_to_answer(this, a, _, d): func_0890AEF0(this + 4, a's +0x1C), then func_0890B00C(this + 4, a's +0x4,
 // a's +0x8, &{0x08CC58A8, d}, a's byte +0x28); the local is destroyed with func_08AF484C.
-GT_FUNCTION(0x08917060u, func_08917060, Void, (Game &game, Ptr<Object_08916AC0> self, u32 a, Ptr<Object_08867D0C_1>, Ptr<Object_08916AC0_1> d)) {
+GT_FUNCTION(0x08917060u, apply_screen_record_to_answer, Void, (Game &game, Ptr<Object_08916AC0> self, u32 a, Ptr<Object_08867D0C_1>, Ptr<Object_08916AC0_1> d)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     (void)func_0890AEF0(game);
@@ -554,8 +554,8 @@ GT_FUNCTION(0x089178C0u, func_089178C0, Word, (Game &game, Ptr<Object_0888E77C_2
     return set_tables_on_both_parts(game, next, value, a2);
 }
 
-// func_089178D0(this): call_on_all_entries(the object +0x8), then +0x14 = 1 when func_08917890(this) is non-zero, else +0x10.
-GT_FUNCTION(0x089178D0u, func_089178D0, Void, (Game &game, Ptr<Object_0888E77C_2> self)) {
+// refresh_placement_entries_flag(this): call_on_all_entries(the object +0x8), then +0x14 = 1 when func_08917890(this) is non-zero, else +0x10.
+GT_FUNCTION(0x089178D0u, refresh_placement_entries_flag, Void, (Game &game, Ptr<Object_0888E77C_2> self)) {
     GT_FRAME(0x10u);
     (void)call_on_all_entries(game, self->f8[0u]);
     const u32 result = func_08917890(game, self);
@@ -739,7 +739,7 @@ GT_FUNCTION(0x08917C2Cu, find_entry_index_by_keys, Word, (Game &game, Ptr<Object
 // 0x08917C70 (selector = object): with 0x089277BC(word(this+0xC)) == 3, 0x08927BC8(word(this+0xC), 0x1A) probes the motion
 // counter at +0x1FC8 of word(this+0xC) (increment while the flag at +0x1FCD is clear, reset with the flag set at 0x709),
 // then the same for the byte at +0x1FCC == 1. v0 = 1 except the final reset path, which answers word(this+0xC).
-GT_FUNCTION(0x08917C70u, func_08917C70, Word, (Game &game, Ptr<Object_08917C70> self)) {
+GT_FUNCTION(0x08917C70u, probe_motion_counter_threshold, Word, (Game &game, Ptr<Object_08917C70> self)) {
     GT_FRAME(0x10u);
     const u32 first = forward_to_object_method(game, self->fC);
     u32 selector;
@@ -793,7 +793,7 @@ GT_FUNCTION(0x08917C70u, func_08917C70, Word, (Game &game, Ptr<Object_08917C70> 
 // 0x089277A4(object, 3) answer's +0xC0 byte decides: non-zero queues through 0x08917C2C(self, out, 0, 0x1A) into
 // out+8 and sets the object's +0x1FCC to 1, else 0x089277BC's answer 0 goes the 0x08917C2C(self, out, 3, 0) way and
 // +0x1FCC clears. Then 0x089274C8(object, out) runs and +0x1FCD clears.
-GT_FUNCTION(0x08917D38u, func_08917D38, Word, (Game &game, Ptr<Object_08917C2C> self, Ptr<Object_08917C2C_1> out)) {
+GT_FUNCTION(0x08917D38u, queue_and_select_pending_entry, Word, (Game &game, Ptr<Object_08917C2C> self, Ptr<Object_08917C2C_1> out)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0891FC34_3> object = self->fC;
     Ptr<Object_0891FC34_3> answer = 0u;

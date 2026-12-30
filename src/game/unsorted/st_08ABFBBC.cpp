@@ -147,11 +147,11 @@ GT_FUNCTION(0x08AC1934u, read_target_records, Void, (Game &game, Ptr<Object_0887
         ++index;
         if (kind == 0x54524754u) {  // "TRGT"
             func_08AC26D4(game, pointer_cast<Object_08AC26D4>(&value), 0u);
-            func_08AC2730(game, address_of(first_key), &reader, 0u);
+            lookup_variable_stride_entry(game, address_of(first_key), &reader, 0u);
             value.f0 = first_key;
             func_08AC26DC(game);
             if (signed_of(func_08AC2864(game, pointer_cast<Object_08AC2864>(&value))) >= 0) out->f0 = func_08AC2900(game, &value);
-            func_08AC2730(game, address_of(second_key), &reader, 1u);
+            lookup_variable_stride_entry(game, address_of(second_key), &reader, 1u);
             value.f0 = second_key;
             func_08AC26DC(game);
             if (signed_of(func_08AC2864(game, pointer_cast<Object_08AC2864>(&value))) >= 0) out->f4 = func_08AC2900(game, &value);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08AC1934u, read_target_records, Void, (Game &game, Ptr<Object_0887
 }
 
 // Tears down the object in a0: destroys its element array and the member at +4 and leaves it with the base vtable.
-GT_FUNCTION(0x08AC1FE0u, func_08AC1FE0, Word, (Game &game, Ptr<Object_08AC1FE0> self)) {
+GT_FUNCTION(0x08AC1FE0u, destroy_elements_and_member, Word, (Game &game, Ptr<Object_08AC1FE0> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD6530;
     destroy_elements_828(game.rt, game.ctx, self);

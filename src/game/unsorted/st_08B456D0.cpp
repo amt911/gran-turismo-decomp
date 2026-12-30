@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B47588u, Class_08CDAAB8_construct, Void, (Game &game, Ptr<Object
         Class_08CDAB78_construct(game, pointer_cast<Object_08B47C50>(self));
         self->f0 = pointer_cast<Object_08B400F0_table>(methods_08CDAAB8);
         LightMutex_create(game, address_of(self->f48));
-        func_08B3FA98(game, self + 0x76u);
+        reset_record_2(game, self + 0x76u);
         put8(game, self + 0x8Cu, 0u);
         const u64 status = func_08B2E05C(game);
         self->f4890 = static_cast<u32>(status);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B47588u, Class_08CDAAB8_construct, Void, (Game &game, Ptr<Object
         self->f4898 = 0xFFFFFFFFu;
         Ptr<Object_08B3F7CC> record = self + 0x489Cu;
         for (u32 index = 0u; index != 8u; ++index) {
-            func_08B3FA98(game, record);
+            reset_record_2(game, record);
             ++record;
         }
         func_08B1FDA4(game, address_of(self->f2C));
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B47588u, Class_08CDAAB8_construct, Void, (Game &game, Ptr<Object
 // a0 = container (virtual slot 0x14 runs first, slot 0x18 last), a1 = key, a2/a3 = two contexts given the entry's blocks
 // at +4 / +0x1A through 0x08B3F7CC. The list starts at container + 0x30 and follows its +8 links; the entry whose first
 // word equals the key wins. Returns 1 on a hit, 0 otherwise.
-GT_FUNCTION(0x08B47708u, func_08B47708, Word, (Game &game, Ptr<Object_08B46270> container, u32 key, Ptr<Object_08B3F7CC> first_context, Ptr<Object_08B3F7CC> second_context)) {
+GT_FUNCTION(0x08B47708u, find_entry_and_copy_contexts, Word, (Game &game, Ptr<Object_08B46270> container, u32 key, Ptr<Object_08B3F7CC> first_context, Ptr<Object_08B3F7CC> second_context)) {
     GT_FRAME(0x20u);
     call_virtual(game, container, 0x14u, {container});
     for (Ptr<Object_08B464E0_node> node = pointer_cast<Object_08B464E0_node>(container->f2C.f4); node != 0u; node = node->f8) {

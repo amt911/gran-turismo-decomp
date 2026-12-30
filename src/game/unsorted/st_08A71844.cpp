@@ -50,7 +50,7 @@ using namespace st_08A71844;
 
 // (source, holder, -, object): reads the s16 at source + 0x14, multiplies it by the object's virtual +0x38 result and
 // puts the integer product into `holder` through a scratch (0x08A85B1C + holder_reset), then destroys the scratch.
-GT_FUNCTION(0x08A736A8u, func_08A736A8, Word, (Game &game, Ptr<Object_08A736A8> source, u32 holder, u32, Ptr<Object_08A736A8_3> object)) {
+GT_FUNCTION(0x08A736A8u, multiply_signed_half_by_boxed, Word, (Game &game, Ptr<Object_08A736A8> source, u32 holder, u32, Ptr<Object_08A736A8_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 list = object->f0;

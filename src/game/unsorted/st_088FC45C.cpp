@@ -113,7 +113,7 @@ GT_FUNCTION(0x089012D4u, visit_node_segments_in_area, Void,
 
 // (object): when the object has moved (word +4 holds its old address), shifts its fifteen pointers at +0x48..+0xB8 by the
 // distance and relocates the elements of the three lists (counts at +0x44, +0x8C, +0xB4).
-GT_FUNCTION(0x0890153Cu, func_0890153C, Void, (Game &game, Ptr<Object_0890153C> object)) {
+GT_FUNCTION(0x0890153Cu, relocate_moved_object, Void, (Game &game, Ptr<Object_0890153C> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0890153C> old_address = object->f4;
     const u32 delta = object - old_address;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x0890153Cu, func_0890153C, Void, (Game &game, Ptr<Object_0890153C> 
         return;
     }
     for (s32 i = 0; i < object->fB4; ++i) {
-        func_08901498(game, object->fB8 + static_cast<u32>(i) * 40u, delta);
+        relocate_list_element_pointers(game, object->fB8 + static_cast<u32>(i) * 40u, delta);
     }
 }
 

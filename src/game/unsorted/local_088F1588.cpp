@@ -32,7 +32,7 @@ GT_FUNCTION(0x088F1588u, update_follow_state, Void, (Game &game, Ptr<Object_088F
     GT_LOCAL(Object_088A444C, local_0, 0u);
     const Ptr<Object_088A444C_1> object = get_entry_vehicle_2(game, holder->f0, key);
     if (object == 0u) {
-        func_088F0FBC(game, address_of(result->f0));
+        clear_record_set_sentinel_halfwords(game, address_of(result->f0));
         return;
     }
     const Ptr<float> value = get_entry_data(game, holder->f0, key);

@@ -93,7 +93,7 @@ GT_FUNCTION(0x08C56804u, putback_character, Word, (Game &game, Ptr<Object_08C568
     GT_LOCAL(u8, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     object->f4 = 0u;
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     if (local_0 == 0u) {
         return object;
     }
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08C56CB4u, ignore_character, Word, (Game &game, Ptr<Object_08B5FE6
     GT_LOCAL(u8, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     object->f4 = 0u;
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     if (local_0 == 0u) {
         return object;
     }

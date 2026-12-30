@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B3E45Cu, initialize_record_with_buffers, Void, (Game &game, Ptr<
     put(game, frame.at(4u), g & 0xFFu);
     put(game, frame.at(8u), signed_half);
     const u32 half = u16_at(game, frame.at(0x40u));
-    func_08B3E280(game, object);
+    init_object_with_1000(game, object);
     object->f0 = kind;
     object->f8 = byte;
     object->fC = size;

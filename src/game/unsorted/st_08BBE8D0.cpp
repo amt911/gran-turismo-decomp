@@ -89,16 +89,16 @@ using namespace structured;
 using namespace st_08BBE8D0;
 
 // Copy-constructs the records of [a0, a1) into the storage at a2 and returns the end of the copies.
-GT_FUNCTION(0x08BBE8D0u, func_08BBE8D0, Word, (Game &game, u32 first, u32 end, Ptr<Object_088B0AA0> dest)) {
+GT_FUNCTION(0x08BBE8D0u, copy_construct_record_range, Word, (Game &game, u32 first, u32 end, Ptr<Object_088B0AA0> dest)) {
     GT_FRAME(0x20u);
     return copy_records_143(game.rt, game.ctx, first, end, dest);
 }
 
 // Fills the 0x14-byte records of [a0, a1) with copies of the one record at a2.
-GT_FUNCTION(0x08BBEED0u, func_08BBEED0, Void, (Game &game, u32 first, Ptr<Object_088B0AA0> end, Ptr<Object_08BBEED0_2> source)) {
+GT_FUNCTION(0x08BBEED0u, fill_twenty_byte_record_range, Void, (Game &game, u32 first, Ptr<Object_088B0AA0> end, Ptr<Object_08BBEED0_2> source)) {
     GT_FRAME(0x20u);
     for (u32 dest = first; dest != end; dest += 0x14u) {
-        func_08B957D8(game, dest, pointer_cast<Object_088B0AA0>(source));
+        assign_shared_string(game, dest, pointer_cast<Object_088B0AA0>(source));
         assign_vector_3(game, dest + 4u, address_of(source->f4));
         put(game, dest + 0x10u, source->f4.fC);
     }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08BBEF50u, copy_construct_string_records, Void, (Game &game, u32 s
 }
 
 // Copy-constructs the records of [a0, a1) into the storage at a2 and returns the end of the copies.
-GT_FUNCTION(0x08BBF048u, func_08BBF048, Void, (Game &game, Ptr<Object_088B0AA0> first, Ptr<Object_088B0AA0> end, Ptr<Object_088B0AA0> dest)) {
+GT_FUNCTION(0x08BBF048u, copy_construct_record_range_2, Void, (Game &game, Ptr<Object_088B0AA0> first, Ptr<Object_088B0AA0> end, Ptr<Object_088B0AA0> dest)) {
     GT_FRAME(0x20u);
     (void)(copy_records_143(game.rt, game.ctx, first, end, dest));
 }

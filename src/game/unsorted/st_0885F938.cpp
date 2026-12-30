@@ -40,7 +40,7 @@ using namespace st_0885F938;
 // Destructor of the object at a0: sets vtable 0x08CC27E8, frees the byte array at +0xC (0x08B61FC0), destroys the object at
 // +8 through virtual slot 4, destroys the items at +4 from the last to the first through virtual slot 0, frees the item
 // block (0x08B61FC0), and sets vtable 0x08CC2990 (returned in v0).
-GT_FUNCTION(0x088A2FA4u, func_088A2FA4, Word, (Game &game, Ptr<Object_088A2FA4> self)) {
+GT_FUNCTION(0x088A2FA4u, destroy_byte_array_and_items, Word, (Game &game, Ptr<Object_088A2FA4> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 8u}, {31u, 0xCu}, {17u, 4u}, {16u, 0u}});
     self->f0 = methods_08CC27E8;

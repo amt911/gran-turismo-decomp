@@ -37,7 +37,7 @@ GT_FUNCTION(0x088D07F0u, set_wrapped_value_and_lap, Void, (Game &game, Ptr<Objec
 }
 
 // Sets the byte at +0x25 of the object (a0); when the low byte of the flag (flag_word) is 1, also +0x27 = 1 and copies +0x78 to +0x74.
-GT_FUNCTION(0x088D08B8u, func_088D08B8, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 flag_word)) {
+GT_FUNCTION(0x088D08B8u, initialize_timestamp_flags, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     object->f25 = 1u;
     if (flag != 1u) {

@@ -48,7 +48,7 @@ GT_FUNCTION(0x088BDEE0u, compute_target_speed_at_index, Float, (Game &game, Ptr<
     const u32 state = func_088B1A0C(game, first);
     u32 selector = 1u;
     if (state != 2u) selector = (state ^ 3u) != 0u ? 0u : 2u;
-    const float base = func_088BD6BC(game, record, point, link, settings, selector);
+    const float base = blend_directional_curve_value(game, record, point, link, settings, selector);
     const float scale = iterate_square_root_estimate(game, record, point, base);
 
     const Ptr<Object_088BC31C_scale_object> data = link->f4;

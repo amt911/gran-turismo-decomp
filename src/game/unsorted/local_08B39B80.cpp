@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
             GT_LOCAL(Object_08B39804, piece, 0xA0u);
             GT_LOCAL(Object_08B39804, empty, 0x98u);
             empty_handle(game, address_of(empty));
-            func_08C50DA8(game, &piece, 3u, current, address_of(empty));
+            construct_repetition_handle_shared_ptr(game, &piece, 3u, current, address_of(empty));
             assign_handle(game, current, address_of(piece));
             Class_08CDA908_destroy(game, &piece);
             Class_08CDA908_destroy(game, &empty);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
             GT_LOCAL(Object_08B39804, outer, 0x88u);
             GT_LOCAL(Object_08B395AC, piece, 0x90u);
             empty_handle(game, address_of(empty));
-            func_08C50DA8(game, &outer, 3u, current, address_of(empty));
+            construct_repetition_handle_shared_ptr(game, &outer, 3u, current, address_of(empty));
             concatenate_terms(game, &piece, state, current, pointer_cast<Object_08B395AC_3>(&outer));
             assign_handle(game, current, address_of(piece));
             Class_08CDA908_destroy(game, pointer_cast<Object_08B39804>(&piece));
@@ -84,8 +84,8 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
             GT_LOCAL(Object_08B39804, piece, 0x78u);
             empty_handle(game, address_of(first));
             empty_handle(game, address_of(second));
-            func_08C50DA8(game, &outer, 5u, address_of(second), address_of(first));
-            func_08C50DA8(game, &piece, 2u, address_of(outer), current);
+            construct_repetition_handle_shared_ptr(game, &outer, 5u, address_of(second), address_of(first));
+            construct_repetition_handle_shared_ptr(game, &piece, 2u, address_of(outer), current);
             assign_handle(game, current, address_of(piece));
             Class_08CDA908_destroy(game, &piece);
             Class_08CDA908_destroy(game, &outer);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
             const u32 found = parse_repeat_bounds(game, state, &first, &count);
             status->f0 = found;
             if (found != 5u) {
-                status->f0 = func_08B388D4(game, text_08CB5620);
+                status->f0 = report_pattern_error(game, text_08CB5620);
                 result->f0 = kEmptyHandle;
                 result->f4 = 0u;
                 Class_08CDA908_destroy(game, current);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
             if (count.f0 == 0u) {
                 GT_LOCAL(Object_08B39804, empty, 0x58u);
                 empty_handle(game, address_of(empty));
-                func_08C50DA8(game, held, 3u, current, address_of(empty));
+                construct_repetition_handle_shared_ptr(game, held, 3u, current, address_of(empty));
                 Class_08CDA908_destroy(game, &empty);
             } else {
                 empty_handle(game, held);
@@ -126,8 +126,8 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
                         put(game, empty_b, kEmptyHandle);
                         put(game, frame.at(0x3Cu), 0u);
                         put(game, empty_a, kEmptyHandle);
-                        func_08C50DA8(game, &five, 5u, empty_b, empty_a);
-                        func_08C50DA8(game, &two, 2u, address_of(five), current);
+                        construct_repetition_handle_shared_ptr(game, &five, 5u, empty_b, empty_a);
+                        construct_repetition_handle_shared_ptr(game, &two, 2u, address_of(five), current);
                         assign_handle(game, held, address_of(two));
                         Class_08CDA908_destroy(game, &two);
                         Class_08CDA908_destroy(game, &five);
@@ -143,9 +143,9 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
                         put(game, empty_b, kEmptyHandle);
                         put(game, frame.at(0x14u), 0u);
                         put(game, empty_a, kEmptyHandle);
-                        func_08C50DA8(game, &five, 5u, empty_b, empty_a);
-                        func_08C50DA8(game, &two, 2u, address_of(five), current);
-                        func_08C50DA8(game, &one, 1u, address_of(two), held);
+                        construct_repetition_handle_shared_ptr(game, &five, 5u, empty_b, empty_a);
+                        construct_repetition_handle_shared_ptr(game, &two, 2u, address_of(five), current);
+                        construct_repetition_handle_shared_ptr(game, &one, 1u, address_of(two), held);
                         assign_handle(game, held, address_of(one));
                         Class_08CDA908_destroy(game, &one);
                         Class_08CDA908_destroy(game, &two);
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
                 s32 step = 0;
                 do {
                     if (word(game, held + 4u) != 0u) {
-                        func_08C50DA8(game, &one, 1u, current, held);
+                        construct_repetition_handle_shared_ptr(game, &one, 1u, current, held);
                         assign_handle(game, held, address_of(one));
                         Class_08CDA908_destroy(game, &one);
                     } else if (held != current) {

@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A79214u, Object_toDouble, Word, (Game &game, u32 out, Ptr<Object
     const GuestResult both = call_address(game, method, {object, method});
     const u32 low = both.v0;
     const u32 high = both.v1;
-    func_08A8B098(game, &local_0, 0u, low, high);
+    construct_double_holder_in_place(game, &local_0, 0u, low, high);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }

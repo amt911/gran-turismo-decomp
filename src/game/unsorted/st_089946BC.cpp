@@ -127,7 +127,7 @@ GT_FUNCTION(0x089963ECu, mScrollClip_syncFollowPath, Word, (Game &game, Ptr<Obje
     u32 result = 0u;
     GT_FRAME(0x10u);
     while ((result = get_mode_bits(game, object)) != 2u) {
-        func_08B1A844(game);
+        query_exit_game_flag(game);
         func_089C4558(game, 1u);
     }
     return result;
@@ -197,7 +197,7 @@ GT_FUNCTION(0x0899AAD0u, mScrollArea_enlist_class, Word, (Game &game, u32 initia
 }
 
 // Constructor of the object in a0: a1-a3 go to the base constructor, a2 is weak-held at +0x20, a3 builds +0x24, t0 builds +0x28.
-GT_FUNCTION(0x0899C884u, func_0899C884, Word, (Game &game, Ptr<mScriptEvent> self, u32 a1, u32 target, Ptr<u32> source, u32 last_source)) {
+GT_FUNCTION(0x0899C884u, construct_linked_script_event, Word, (Game &game, Ptr<mScriptEvent> self, u32 a1, u32 target, Ptr<u32> source, u32 last_source)) {
     return construct_linked_object_566(game, self, a1, target, source, last_source);
 }
 

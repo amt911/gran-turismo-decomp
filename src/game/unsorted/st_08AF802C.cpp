@@ -65,7 +65,7 @@ GT_FUNCTION(0x08AF8500u, func_08AF8500, Void, (Game &game, Ptr<Object_088853F0_1
 
 // When the byte at object +7 is not 0, tail calls 0x08AFCC0C(second, object +0x28, that byte, object byte +6 if bit 7 of the
 // first word is set (else -1), bit 8 of the first word). Otherwise returns 0.
-GT_FUNCTION(0x08AF8624u, func_08AF8624, Void, (Game &game, Ptr<Object_08AF8624> object, u32 second)) {
+GT_FUNCTION(0x08AF8624u, forward_element_if_enabled, Void, (Game &game, Ptr<Object_08AF8624> object, u32 second)) {
     const u32 count = object->f7;
     if (count == 0u) {
         return;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08AF8AB0u, release_loaded_resources, Void, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     if (func_08AF7FEC(game, object) == 0u) return;
     const Ptr<Object_0890153C> first = object->f48;
-    if (first != 0u) func_08AF75A0(game, first);
+    if (first != 0u) reset_entries_if_held(game, first);
     const Ptr<u32> second = object->f4C;
     if (second != 0u) func_08AFCA04(game, second);
     if (object->f38 != 0u) {

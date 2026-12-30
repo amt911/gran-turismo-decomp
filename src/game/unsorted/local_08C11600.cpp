@@ -36,9 +36,9 @@ void copy_element_head(Runtime &rt, u32 target, u32 source) {
 // built from *value in the frame, the elements after `position` are moved one slot up (Vector4_assign for the parts),
 // the temporary is assigned into *position and destroyed (func_089D6684). Without room the length check reports through
 // throw_length_error(0x08CA8F14) at the maximum size, allocate_memory allocates 1 / twice the size / the overflow marker
-// elements' bytes, func_08BE7BDC copies the prefix (the answer is where the new element goes, constructed from *value)
-// and the suffix, func_08BE59D4 destroys the old range and free_memory frees it. v0 is the last callee's.
-GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> self, Ptr<Object_08BE7730> position, Ptr<Object_08BE7730> value)) {
+// elements' bytes, copy_lagging_60byte_record_range copies the prefix (the answer is where the new element goes, constructed from *value)
+// and the suffix, destroy_96_byte_elements destroys the old range and free_memory frees it. v0 is the last callee's.
+GT_FUNCTION(0x08C11600u, insert_96_byte_element_copy, Void, (Game &game, Ptr<Object_08BE6244> self, Ptr<Object_08BE7730> position, Ptr<Object_08BE7730> value)) {
     GT_FRAME(0xB0u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
     const Ptr<Object_089D76A8> temporary = at(0x10u);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> 
     const u32 bytes = grown < static_cast<u32>(size) ? 0xFFFFFFC0u : (grown << 7) - (grown << 5);
     put(game, at(0x70u), bytes);
     const Ptr<Object_08BE59D4> block = allocate_memory(game, bytes, 4u);
-    const Ptr<Object_089D76A8> fresh = func_08BE7BDC(game, self->f0, position, pointer_cast<Object_089D76A8>(block));
+    const Ptr<Object_089D76A8> fresh = copy_lagging_60byte_record_range(game, self->f0, position, pointer_cast<Object_089D76A8>(block));
     if (fresh != 0u) {
                          copy_element_head(game, fresh, value);
                          fresh->f0[0u].f0 = methods_08CCFF88;
@@ -118,8 +118,8 @@ GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> 
                          fresh->f0[0u].f50 = value->f50;
                      }
     // The new end is where the second copy stopped, not what the destructor loop leaves in v0.
-    const Ptr<Object_089D76A8> new_end = func_08BE7BDC(game, position, self->f4, fresh + 0x60u);
-    func_08BE59D4(game, self->f0, self->f4, at(0u));
+    const Ptr<Object_089D76A8> new_end = copy_lagging_60byte_record_range(game, position, self->f4, fresh + 0x60u);
+    destroy_96_byte_elements(game, self->f0, self->f4, at(0u));
     const Ptr<Object_08BE59D4> old = pointer_cast<Object_08BE59D4>(self->f0);
     if (old != 0u) (void)free_memory(game, old);
     self->f4 = pointer_cast<Object_08BE7730_1>(new_end);

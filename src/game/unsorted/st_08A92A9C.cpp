@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A92A9Cu, hClass_insert_entries_from_head_node, Void, (Game &game
         if (pool->f4 == 0u) return;
         if (word(game, self + 0x38u) == 0u) return;
         Symbol_copy(game, &local_20, &g_08CF6F08);
-        const Ptr<Object_08A92A9C_entry> entry = func_08BFE7D0(game, second, &local_20);
+        const Ptr<Object_08A92A9C_entry> entry = find_symbol_table_lower_bound(game, second, &local_20);
         u32 found;
         if (entry == second + 0x4u || local_20 < entry->f10) {
             GT_LOCAL(u32, copy1, 0xCu);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A92A9Cu, hClass_insert_entries_from_head_node, Void, (Game &game
             func_08A5D438(game, &copy1);
             Symbol_copy(game, &copy2, &local_20);
             func_08A5D424(game, &copy3, address_of(copy1));
-            found = func_08BFEBAC(game, second, pointer_cast<Object_08B5F174>(entry), address_of(copy2));
+            found = insert_unsigned_key_with_hint(game, second, pointer_cast<Object_08B5F174>(entry), address_of(copy2));
             gt_core_holder_destroy(game, &copy3);
             Symbol_release(game, &copy2);
             gt_core_holder_destroy(game, &copy1);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A92A9Cu, hClass_insert_entries_from_head_node, Void, (Game &game
         local_14 = live != 0u && live->f4 != 0u ? live.address : 0u;
         const u32 ahead = found + 0x14u;
         func_08A924F0(game, address_of(local_18), address_of(local_14));
-        func_08A91A38(game, &local_1C, address_of(local_20), address_of(local_18));
+        build_named_value_wrapper_2(game, &local_1C, address_of(local_20), address_of(local_18));
         if (ahead != address_of(local_1C)) gt_core_holder_reset(game, ahead, local_1C);
         gt_core_holder_destroy(game, &local_1C);
         gt_core_holder_destroy(game, &local_18);

@@ -29,7 +29,7 @@ namespace gt::game {
 using namespace structured;
 
 // Destructor step: sets the table of `self`, releases it, then hands the word at +4 to 0x08937B04.
-GT_FUNCTION(0x08931C6Cu, func_08931C6C, Void, (Game &game, Ptr<Object_08838DA8> self)) {
+GT_FUNCTION(0x08931C6Cu, destroy_release_held_member, Void, (Game &game, Ptr<Object_08838DA8> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC67A8;
     release_held_member(game, self);
@@ -39,10 +39,10 @@ GT_FUNCTION(0x08931C6Cu, func_08931C6C, Void, (Game &game, Ptr<Object_08838DA8> 
 }
 
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x089E4C98.
-GT_FUNCTION(0x08A12834u, func_08A12834, Word, (Game &game, Ptr<Object_08A1256C> self)) {
+GT_FUNCTION(0x08A12834u, destroy_holder_and_continue_base, Word, (Game &game, Ptr<Object_08A1256C> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_08A1256C_0>(methods_08CD03E0);
-    func_08A1256C(game, self);
+    release_holder_object_and_free(game, self);
     frame.close();
     return func_089E4C98(game, pointer_cast<Object_089E4AEC>(self));
 }
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A450DCu, mBlob_destroy_2, Word, (Game &game, Ptr<mBlob> self)) {
 }
 
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08AD7DF8.
-GT_FUNCTION(0x08AD590Cu, func_08AD590C, Word, (Game &game, Ptr<Object_08AD5834> self, u32, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AD590Cu, release_records_before_destroy, Word, (Game &game, Ptr<Object_08AD5834> self, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     self->f0[0u].f0 = methods_08CD6EA0;
     release_all_held_records(game, self);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B26E14u, assign_node_depths, Word, (Game &game, Ptr<Object_08B26
 
 // Seeks the file `fd` with sceIoLseek (offset low / high, whence). A seek with no retry pending while 0x08B2DE00 is non-zero answers
 // 0x80020321:0; a negative high word with a retry pending starts another round; else the 64-bit answer.
-GT_FUNCTION(0x08B33B30u, func_08B33B30, DoubleWord, (Game &game, u32 fd, u32 unused, u32 offset_low, u32 offset_high, u32 whence)) {
+GT_FUNCTION(0x08B33B30u, seek_file_with_retry, DoubleWord, (Game &game, u32 fd, u32 unused, u32 offset_low, u32 offset_high, u32 whence)) {
     GT_FRAME(0x20u);
     for (;;) {
         wait_until_not_busy(game);

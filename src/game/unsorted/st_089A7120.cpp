@@ -26,7 +26,7 @@ using namespace structured;
 // returns 2, otherwise 1.
 GT_FUNCTION(0x089A7120u, is_active, Word, (Game &game, u32 object)) {
     GT_FRAME(0x10u);
-    if (func_089A70D4(game, object) != 0u) {
+    if (get_root_transition_held_value(game, object) != 0u) {
         if (get_first_state(game, object) != 3u) {
             if (get_second_state(game, object) != 2u) {
                 return 1u;
@@ -38,7 +38,7 @@ GT_FUNCTION(0x089A7120u, is_active, Word, (Game &game, u32 object)) {
 
 // Tail-calls virtual slot 0xC of the object's vtable (vtable at +0, vtable slot at +0xC) found at a0+0x64, with (that object,
 // a0, a1); v0 is a0, and v0 is left as a0 when the pointer is null.
-GT_FUNCTION(0x089A8D3Cu, func_089A8D3C, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_08808D54> aux)) {
+GT_FUNCTION(0x089A8D3Cu, notify_delegate_step_back, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_08808D54> aux)) {
     const Ptr<Object_089A8990_1> target = bits(object->f18.f4C);
     if (target == 0u) {
         return;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x089B0044u, replace_held_object_2, Void, (Game &game, Ptr<Object_08
     const Ptr<Object_08808D54> old = object->f18.f28;
     if (old != 0u) gt_core_object_release_weak(game, old);
     object->f18.f28 = value;
-    func_089AFE84(game, object, value);
+    repoint_weak_reference_from_source(game, object, value);
     frame.close();
     gt_libc_page_heap_heap_unlock(game, kLock);
 }

@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B10F7Cu, remove_from_global_list, Void, (Game &game, Ptr<Object_
 
 // (kind, code): with code 0xFFFF, kind 1 runs 0x08B28D34 on 0x08D47468 and tails 0x08C4C85C(0x08D4745C); kind 0 installs
 // 0x08CD7D50 at 0x08D4745C (0x08B1FD74) and tails 0x08B28BE0(0x08D47468); other inputs just return.
-GT_FUNCTION(0x08B1171Cu, func_08B1171C, Void, (Game &game, u32 kind, u32 code)) {
+GT_FUNCTION(0x08B1171Cu, init_or_destroy_recursive_lock_group, Void, (Game &game, u32 kind, u32 code)) {
     if (kind == 1u) {
         if (code != 0xFFFFu) return;
         {
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B1171Cu, func_08B1171C, Void, (Game &game, u32 kind, u32 code)) 
 
 // Tears down the object at `self`: sets the 0x08CD7CA8 vtable, runs 0x08B10F7C on it and 0x08B28BE0 on +0x64, then for the members
 // at +0x58, +0x4C and +0x40 sets the 0x08CD7C98 vtable and runs 0x08B1FD74; tails 0x08B28BE0(self + 0x14).
-GT_FUNCTION(0x08B11918u, func_08B11918, Void, (Game &game, Ptr<Object_08B11830> self)) {
+GT_FUNCTION(0x08B11918u, destroy_base_object_and_members, Void, (Game &game, Ptr<Object_08B11830> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD7CA8;

@@ -33,7 +33,7 @@ GT_FUNCTION(0x089D7580u, set_easing_type_from_name, Word, (Game &game, Ptr<Objec
 }
 
 // Signed quotient [self+0x19C] / [self+0x158], or -1 when the numerator is negative or the divisor is not positive.
-GT_FUNCTION(0x089E4EA0u, func_089E4EA0, Word, (Game &game, Ptr<Object_089E4EA0> self)) {
+GT_FUNCTION(0x089E4EA0u, compute_horizontal_cursor_position, Word, (Game &game, Ptr<Object_089E4EA0> self)) {
     const s32 numerator = self->f19C;
     if (numerator < 0) return 0xFFFFFFFFu;
     const s32 divisor = self->f158;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x089E4EA0u, func_089E4EA0, Word, (Game &game, Ptr<Object_089E4EA0> 
 }
 
 // Signed remainder [self+0x19C] % [self+0x158], or -1 when the numerator is negative or the divisor is not positive.
-GT_FUNCTION(0x089E4EC8u, func_089E4EC8, Word, (Game &game, Ptr<Object_089E4EC8> self)) {
+GT_FUNCTION(0x089E4EC8u, compute_vertical_cursor_position, Word, (Game &game, Ptr<Object_089E4EC8> self)) {
     const s32 numerator = self->f19C;
     if (numerator < 0) return 0xFFFFFFFFu;
     const s32 divisor = self->f158;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B3A5E8u, report_formatted_message, Void, (Game &game, u32, u32 f
 
 // Copies `count` 0x28-byte records from `source` to `dest`, giving each the vtable 0x08CCE6E0. A null dest skips the copy
 // while the pointer still advances.
-GT_FUNCTION(0x08BE6C50u, func_08BE6C50, Void, (Game &game, Ptr<Object_08BE6BD4_2> dest, u32 count, Ptr<Object_089D76A8> source)) {
+GT_FUNCTION(0x08BE6C50u, fill_40_byte_record_copies, Void, (Game &game, Ptr<Object_08BE6BD4_2> dest, u32 count, Ptr<Object_089D76A8> source)) {
     if (count == 0u) return;
     u32 copied = 0u;
     do {

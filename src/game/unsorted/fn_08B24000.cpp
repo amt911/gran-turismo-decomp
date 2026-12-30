@@ -210,7 +210,7 @@ GT_FUNCTION(0x08B24818u, Class_08CD9610_construct_4, Word, (Game &game, Ptr<Obje
     return LightMutex_create(game, address_of(self->f1C));
 }
 
-GT_FUNCTION(0x08B2484Cu, func_08B2484C, Word, (Game &game, Ptr<Object_08B2477C> self)) {
+GT_FUNCTION(0x08B2484Cu, destroy_base_for_class_08, Word, (Game &game, Ptr<Object_08B2477C> self)) {
     self->f0 = methods_08CD9610;
     {
         GT_FRAME(0x10u);
@@ -343,7 +343,7 @@ GT_FUNCTION(0x08B24A2Cu, Class_08CD9620_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Resets the state fields; the field at +0x14 becomes 1.
-GT_FUNCTION(0x08B24A3Cu, func_08B24A3C, DoubleWord, (Game &game, Ptr<Object_08B24A3C> self)) {
+GT_FUNCTION(0x08B24A3Cu, reset_state_returning_old_f10, DoubleWord, (Game &game, Ptr<Object_08B24A3C> self)) {
     const u64 result = pair(self->f10, 1u);
     self->f14 = 1u;
     self->fC = 0u;
@@ -581,7 +581,7 @@ GT_FUNCTION(0x08B26D94u, build_sorted_node_list, Word, (Game &game, Ptr<Object_0
     return result;
 }
 
-GT_FUNCTION(0x08B27198u, func_08B27198, Word, (Game &game, Ptr<Object_08B27198> self)) {
+GT_FUNCTION(0x08B27198u, reset_object_to_initial_state_kind_9, Word, (Game &game, Ptr<Object_08B27198> self)) {
     // Resets the object to its initial state (kind 9).
     auto &memory = game.rt.memory();
     self->f4 = 9u;
@@ -631,12 +631,12 @@ GT_FUNCTION(0x08B27198u, func_08B27198, Word, (Game &game, Ptr<Object_08B27198> 
 
 GT_FUNCTION(0x08B27250u, func_08B27250, Void, (Game &game, Ptr<Object_08B27198> self)) {
     self->f0 = methods_08CD9660;
-    func_08B27198(game, self);
+    reset_object_to_initial_state_kind_9(game, self);
 }
 
 GT_FUNCTION(0x08B27260u, func_08B27260, Word, (Game &game, Ptr<Object_08B27198> self)) {
     self->f0 = methods_08CD9660;
-    return func_08B27198(game, self);
+    return reset_object_to_initial_state_kind_9(game, self);
 }
 
 GT_FUNCTION(0x08B27270u, func_08B27270, Word, (Game &game, Ptr<Object_08B27198> self)) {

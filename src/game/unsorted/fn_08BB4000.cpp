@@ -82,7 +82,7 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
             const u32 capacity_end = list->f8;
             list->f18 = slot + (slot >> 1);
             if (begin == capacity_end) {
-                func_08BB13D4(game, list, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
+                insert_word_with_malloc_growth(game, list, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
             } else {
                 if (begin != 0u) begin->f0 = block;
                 const Ptr<Object_08BB1314_1> next_begin = (begin != 0u ? u32(list->f4) : begin.address) + 4u;
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08BB4368u, insert_by_float_key, Void, (Game &game, Ptr<Object_08BB
 // is set up on first use behind the guard byte 0x08D75F50 (cxa_guard_acquire / cxa_guard_release / libc_atexit). need =
 // (request + 7) / 8 + 1 units; the first block big enough is split (the tail returned) or unlinked, the use counters
 // updated and the block + 8 returned. Walking the whole ring without a fit grows the pool: a block of
-// max(need, growth) units from allocate_aligned_with_retry(0x10, bytes) (0 when that fails) is recorded in the vector (func_08BB13D4 when
+// max(need, growth) units from allocate_aligned_with_retry(0x10, bytes) (0 when that fails) is recorded in the vector (insert_word_with_malloc_growth when
 // full), growth *= 1.5, and the block is put into the address-ordered ring, merged with the neighbours that touch it.
 GT_FUNCTION(0x08BB6964u, allocate_pool_block, Word, (Game &game, u32 request)) {
     GT_FRAME(0x30u);
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08BB6964u, allocate_pool_block, Word, (Game &game, u32 request)) {
         const u32 vector_capacity = state->f8;
         state->f18 = growth + (growth >> 1);
         if (vector_end == vector_capacity) {
-            func_08BB13D4(game, state, pointer_cast<Object_08BB13D4_1>(vector_end), &local_0);
+            insert_word_with_malloc_growth(game, state, pointer_cast<Object_08BB13D4_1>(vector_end), &local_0);
         } else {
             if (vector_end != 0u) {
                 vector_end->f0 = memory;

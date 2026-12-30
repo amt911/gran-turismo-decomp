@@ -52,7 +52,7 @@ GT_FUNCTION(0x088CA2BCu, probe_surface_contact, DoubleWord, (Game &game, Ptr<Obj
     const u32 second_high = word(game, frame.at(0x5Cu));
     put(game, frame.at(0x90u), first_low);
     put(game, frame.at(0x94u), first_high);
-    func_089545BC(game, frame.at(0u));
+    reset_surface_query_record(game, frame.at(0u));
     put8(game, frame.at(0x2Cu), 1u);
     put_float(game, frame.at(4u), rad);
     out->f0 = x;

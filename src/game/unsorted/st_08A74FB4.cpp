@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A75DB8u, join_leading_names_into_last, Void, (Game &game, Ptr<Ob
     const s32 joined = count - 1;
     for (s32 index = 0;;) {
         const Ptr<Object_08A75DB8_element> element = word(game, vector->f0[0u] + index * 4u);
-        func_08B89054(game, pointer_cast<Object_08B89054>(&stream), address_of(element->f4));
+        append_byte_string_in_place(game, pointer_cast<Object_08B89054>(&stream), address_of(element->f4));
         if (++index == joined) break;
         String_append_text(game, pointer_cast<Object_08BEED1C>(&stream), text_08CB0DD0, 2u);
     }
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A79DD4u, get_or_create_cached_value, Word, (Game &game, Ptr<Obje
         Holder_make_empty(game, temporary);
         hand_over_098(game.rt, game.ctx, result, temporary);
     } else {
-        const Ptr<Object_08B5F174> node = func_08C25C78(game, map, key);
+        const Ptr<Object_08B5F174> node = find_exact_tree_node(game, map, key);
         if (self->f10 + 4u == node) {
             const u32 temporary = frame.at(0xCu);
             Holder_make_empty(game, temporary);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08A79DD4u, get_or_create_cached_value, Word, (Game &game, Ptr<Obje
         hand_over_098(game.rt, game.ctx, result, temporary);
     }
     const Ptr<Object_089BA6E8_2> cache = self->f10;
-    const Ptr<Object_08B5F174> hint = func_08C25AF4(game, cache, key);
+    const Ptr<Object_08B5F174> hint = find_tree_lower_bound(game, cache, key);
     Ptr<Object_08B5F174> node = hint;
     if (hint == cache + 4u || *key < hint->f10.f0) {
         GT_LOCAL(u32, empty, 0u);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A79DD4u, get_or_create_cached_value, Word, (Game &game, Ptr<Obje
         Holder_make_empty(game, address_of(empty));
         Symbol_copy(game, &entry, key);
         Holder_copy_3(game, address_of(entry_value), &empty);
-        node = func_08C25E64(game, cache, hint, &entry);
+        node = insert_hinted_tree_value(game, cache, hint, &entry);
         gt_core_holder_destroy(game, &entry_value);
         Symbol_release(game, &entry);
         returned = gt_core_holder_destroy(game, &empty);

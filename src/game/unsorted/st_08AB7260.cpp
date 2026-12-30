@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AB7260u, Class_08CD5E58_print_member_comparison, Void, (Game &ga
 // (record, object): when object is non-null and its +0xA8 is zero, resets the record's byte +0xC, copies object's +0xC8
 // and +0xB8 into record+4/+8, calls 0x08ABB984(record, 0) and sets byte +0xD (v0 = 1); then tail-calls the handler at
 // record+0x1C with the word at record+0x20 and object.
-GT_FUNCTION(0x08AB91D8u, func_08AB91D8, Void, (Game &game, Ptr<Object_08AB91D8> record, Ptr<Object_08AB91D8_1> object)) {
+GT_FUNCTION(0x08AB91D8u, reset_record_from_object, Void, (Game &game, Ptr<Object_08AB91D8> record, Ptr<Object_08AB91D8_1> object)) {
     {
         GT_FRAME(0x10u);
         if (object != 0u) {

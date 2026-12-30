@@ -247,7 +247,7 @@ GT_FUNCTION(0x08999CB4u, bind_scroll_box_children, Void, (Game &game, Ptr<mScrol
             const Ptr<Object_08808D54> chosen = self->f128;
             GT_LOCAL(Object_08A69B3C, field_name, 0u);
             Symbol_from_text(game, &field_name, text_08CA45B0);
-            func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(chosen), address_of(temporary), address_of(field_name));
+            lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(chosen), address_of(temporary), address_of(field_name));
             Symbol_release(game, &field_name.f0);
             const Ptr<Object_08808D54> text = temporary;
             if (text != 0u) self->f12C = text;

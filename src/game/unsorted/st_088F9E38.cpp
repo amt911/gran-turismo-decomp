@@ -44,7 +44,7 @@ using namespace st_088F9E38;
 
 // Looks for the halfword key (a1) in the 4-byte entries of the list that word(a0) holds (first at +4, end at +8).
 // On a match it calls 0x08B03A04, 0x08BBBC8C on the entry and then 0x08BBB790; on a miss it gives the last key seen.
-GT_FUNCTION(0x088F9E38u, func_088F9E38, Void, (Game &game, Ptr<Object_088F9E38> list, u32 key)) {
+GT_FUNCTION(0x088F9E38u, erase_list_entry_by_key, Void, (Game &game, Ptr<Object_088F9E38> list, u32 key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BBB790_2, local_0, 0u);
     const Ptr<Object_088F9E38_holder> holder = list->f0;
@@ -219,10 +219,10 @@ GT_FUNCTION(0x088FEA94u, Class_08CC5370_construct, Void, (Game &game, Ptr<Object
 // count when none is.
 GT_FUNCTION(0x08900E70u, find_first_row_above, Word, (Game &game, Ptr<Object_08900DE8> self, float threshold)) {
     GT_FRAME(0x20u);
-    const s32 count = signed_of(func_08900DE8(game, self, 0u));
+    const s32 count = signed_of(get_second_pair_row_word(game, self, 0u));
     s32 index = 0;
     for (; index < count; ++index) {
-        if (threshold < func_08900E14(game, self, static_cast<u32>(index), 0u)) break;
+        if (threshold < get_second_pair_row_value(game, self, static_cast<u32>(index), 0u)) break;
     }
     return static_cast<u32>(index);
 }

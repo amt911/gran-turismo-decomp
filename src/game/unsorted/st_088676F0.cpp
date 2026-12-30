@@ -69,7 +69,7 @@ GT_FUNCTION(0x0886A2ECu, Class_08CBF680_destroy, Word, (Game &game, Ptr<Object_0
 
 // (self): stores the vtable word 0x08CBF680; a non-null helper at +8 gets its vtable's first method called with
 // (helper, word(self + 4)), then +4 and +8 are cleared. v0 = the vtable when no helper is present.
-GT_FUNCTION(0x0886A348u, func_0886A348, Word, (Game &game, Ptr<Object_08869C6C> self)) {
+GT_FUNCTION(0x0886A348u, release_helper_object, Word, (Game &game, Ptr<Object_08869C6C> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CBF680;
     const Ptr<u32> helper = self->f8;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0886A9E0u, pass_member_to_object, Void, (Game &game, u32 self, Ptr
 }
 
 // Tail-calls the virtual at +0x74 of the object at word(self + 4), if any, with the word at +0x78 as its first argument.
-GT_FUNCTION(0x0886B1ACu, func_0886B1AC, Void, (Game &game, Ptr<Object_0886AF24> self, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x0886B1ACu, invoke_callback_with_bound_argument, Void, (Game &game, Ptr<Object_0886AF24> self, u32 first, u32 second, u32 third)) {
     const Ptr<Object_0886AF24_inner> table = self->f4;
     const u32 target = table->f74;
     if (target == 0u) return;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0886B5A4u, queue_for_deferred_release, Void, (Game &game, Ptr<Obje
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kRecord);
         const u32 index = g_08CE2E88->f0;
-        func_08B1FBEC(game, &g_08CE2E58 + index * 12u, self);
+        append_node_to_doubly_linked_list(game, &g_08CE2E58 + index * 12u, self);
         frame.close();
         gt_libc_page_heap_heap_unlock(game, kRecord);
     }

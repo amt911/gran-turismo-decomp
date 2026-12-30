@@ -205,7 +205,7 @@ GT_FUNCTION(0x08A3E7FCu, mGpb_construct_2, Void, (Game &game, Ptr<mGpb> self, u3
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
         self->f0 = methods_08CD13B0;
         const Ptr<Object_08A3D710> block = static_cast<u32>(operator_new(game, 0x1Cu));
-        func_08B0B06C(game, pointer_cast<Object_08B0B06C>(block));
+        reset_08(game, pointer_cast<Object_08B0B06C>(block));
         self->f14.f0 = block;
         const s32 guard = s8_at(game, &g_08D77170);
         if (guard == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D77170))) != 0u) {

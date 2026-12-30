@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C77B74u, seek_to_position, Word, (Game &game, Ptr<Object_08C77B7
     if (terminate_output(game, object) == 0u) {
         return pair;
     }
-    const u64 both = func_08B618AC(game, address_of(object->f24), 0u, argument2, argument3, argument4);
+    const u64 both = seek_file_checked_range(game, address_of(object->f24), 0u, argument2, argument3, argument4);
     const u32 low = static_cast<u32>(both);
     const u32 high = static_cast<u32>(both >> 32);
     put(game, frame.at(0x48u), low);

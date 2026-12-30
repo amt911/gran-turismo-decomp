@@ -37,7 +37,7 @@ u32 copy_record(Game &game, u32 cur, u32 d, u32 sp) {
     const u32 from1 = word(game, cur + 4u);
     const u32 to1 = word(game, cur + 8u);
     put(game, d + 12u, end1);
-    const u32 ret1 = func_08BDD8D8(game, from1, to1, block1);
+    const u32 ret1 = copy_first_pair_vector(game, from1, to1, block1);
     put(game, d + 8u, ret1);
 
     const u32 begin2_src = word(game, cur + 0x10u);
@@ -58,7 +58,7 @@ u32 copy_record(Game &game, u32 cur, u32 d, u32 sp) {
     const u32 from2 = word(game, cur + 0x14u);
     const u32 at2 = word(game, cur + 0x10u);
     put(game, d + 0x18u, end2);
-    const u32 ret2 = func_08BDD910(game, at2, from2, block2);
+    const u32 ret2 = copy_second_pair_vector(game, at2, from2, block2);
     put(game, d + 0x14u, ret2);
     return ret2;
 }

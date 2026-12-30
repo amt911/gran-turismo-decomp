@@ -50,7 +50,7 @@ static u32 init_statics(Game &game) {
 } // namespace
 
 // Builds on first use the function-local statics that end at 0x08D772D8 and returns that address.
-GT_FUNCTION(0x08C44B58u, func_08C44B58, Word, (Game &game)) {
+GT_FUNCTION(0x08C44B58u, initialize_function_local_statics, Word, (Game &game)) {
     return init_statics(game);
 }
 

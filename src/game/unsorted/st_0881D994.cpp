@@ -62,7 +62,7 @@ using namespace st_0881D994;
 
 // Fills the list object (a0) with one item for each of the 100 slots of `base` (a1) from 0x0881ACA0 that holds a car id.
 // Returns the object.
-GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<u32> object, Ptr<Object_0881ACA0> base)) {
+GT_FUNCTION(0x0881D994u, populate_recently_rode_cars_list, Void, (Game &game, Ptr<u32> object, Ptr<Object_0881ACA0> base)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, item, 0u);
     hArray_new_object(game, object);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x0881DF14u, MCarCollection_getHavingColorList, Void, (Game &game, u
     const u32 code_low = both.v0;
     const u32 code_high = both.v1;
     hArray_new_object(game, &list_holder);
-    const s32 count = signed_of(func_08930458(game, code_low, code_high));
+    const s32 count = signed_of(get_car_entry_count(game, code_low, code_high));
     const Ptr<Object_0881DF14_entries> entries = get_car_record(game, engine, 0u, code_low, code_high);
     for (s32 index = 0; index < count; ++index) {
         if ((entries->f2[index] & 0xFu) == 0u) {

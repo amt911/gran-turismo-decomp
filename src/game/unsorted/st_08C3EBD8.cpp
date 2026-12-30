@@ -190,7 +190,7 @@ GT_FUNCTION(0x08C42424u, find_string_equal_range, DoubleWord, (Game &game, Ptr<O
             } else if (signed_of(gt_libc_strcmp(game, key, name)) < 0) {
                 count = half;
             } else {
-                const u32 lower = func_08C42398(game, first, middle, key_address, name);
+                const u32 lower = find_lower_bound_of_string_records(game, first, middle, key_address, name);
                 const u32 upper = find_upper_bound_by_string_3(game, middle + 8u, address_of(first->f0[count]), key_address, lower);
                 return pair(lower, upper);
             }

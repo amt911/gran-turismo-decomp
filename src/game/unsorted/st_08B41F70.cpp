@@ -15,7 +15,7 @@ namespace gt::game {
 using namespace structured;
 
 // For event kind 0x58: the child at +0xB0 gets the record through its virtual +0x50, then 0x08B41F70 and 0x08B402AC run.
-GT_FUNCTION(0x08B42060u, func_08B42060, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B42060_3> record, u32 kind, u32 extra_first, u32 extra_second, u32 extra_third)) {
+GT_FUNCTION(0x08B42060u, handle_kind_58_record, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B42060_3> record, u32 kind, u32 extra_first, u32 extra_second, u32 extra_third)) {
     {
         GT_FRAME(0x10u);
         if (kind != 0x58u) return;
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B42204u, get_next_item_number, Word, (Game &game, Ptr<Object_08B
 }
 
 // Builds a local block from argument 2 (0x08B3FF90, then 0x08B3FA3C with 0x4E9C) and passes it to the virtual +0x60 of the helper at +0xB0.
-GT_FUNCTION(0x08B4257Cu, func_08B4257C, Void, (Game &game, Ptr<Object_08B4257C> self, u32, Ptr<Object_08B3F7CC> source)) {
+GT_FUNCTION(0x08B4257Cu, send_block_4, Void, (Game &game, Ptr<Object_08B4257C> self, u32, Ptr<Object_08B3F7CC> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B3F7CC, block, 0u);
     func_08B3FF90(game, &block, source);

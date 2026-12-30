@@ -157,7 +157,7 @@ GT_FUNCTION(0x0896BA38u, mWidget_property_map, Word, (Game &game, Ptr<mNode> sel
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
-        const Ptr<Object_0896BA38_object> object = func_08BE9C08(game);
+        const Ptr<Object_0896BA38_object> object = get_mwidget_property_map(game);
         if (object->f14 != 0u) return object;
     }
     return mNode_property_map(game, self);

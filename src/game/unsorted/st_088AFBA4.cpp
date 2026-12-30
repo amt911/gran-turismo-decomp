@@ -27,7 +27,7 @@ using namespace structured;
 
 // a0 = the thread object: 2 when its state says no more work (+0xA8), 3 when a 0x08AC03E0 check fails, 4 when a frame
 // slot comes back empty, else 1. Drives the handler at +0x38 and builds the two frame slots of the record at +0x48.
-GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> self)) {
+GT_FUNCTION(0x088AFBA4u, drive_thread_handler_and_frame_slots, Word, (Game &game, Ptr<Object_088AFBA4> self)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08BAEF98, local_C, 0xCu);
@@ -69,9 +69,9 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
         construct_shared_object_pair(game, frame.at(0x18u), &local_10);
         const u32 slot_value = word(game, frame.at(0x18u));
         holder->f4.f18 = slot_value;
-        func_08BAEF98(game, holder + 0x20u, frame.at(0x1Cu));
+        assign_shared_pointer_retain_release(game, holder + 0x20u, frame.at(0x1Cu));
         holder->f4.f20 = word(game, frame.at(0x20u));
-        func_08BAEF98(game, holder + 0x28u, &local_24);
+        assign_shared_pointer_retain_release(game, holder + 0x28u, &local_24);
         release_shared_blocks_2(game, frame.at(0x18u));
         self->f58.f4 = self->f48.f0 + 0x1Cu;
     }
@@ -84,7 +84,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             put(game, frame.at(0x08u), 0u);
             local_C.f0 = 0u;
             slot->f0 = 0u;
-            func_08BAEF98(game, address_of(slot->f4), &local_C);
+            assign_shared_pointer_retain_release(game, address_of(slot->f4), &local_C);
         } else {
             const Ptr<Object_08909FC8> program = self->f40;  // read before the lock call, which may change it
             const Ptr<Object_08ACD404_1> payload_lock = address_of(payload->f6C);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             ignore_variadic_arguments(game, address_of(local_C), copied, copied);
             release_block(game, owner);
             slot->f0 = word(game, frame.at(0x08u));
-            func_08BAEF98(game, address_of(slot->f4), &local_C);
+            assign_shared_pointer_retain_release(game, address_of(slot->f4), &local_C);
         }
     }
     release_block(game, local_C.f0);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             local_0 = 0u;
             put(game, frame.at(0x04u), 0u);
             slot2->f0 = 0u;
-            func_08BAEF98(game, address_of(slot2->f4), frame.at(0x04u));
+            assign_shared_pointer_retain_release(game, address_of(slot2->f4), frame.at(0x04u));
         } else {
             const u32 stack = self->f44;
             const u32 copied = get_block_word(game, payload2, stack, 0x80u);
@@ -178,7 +178,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             ignore_variadic_arguments(game, frame.at(0x04u), copied, copied);
             release_block(game, owner);
             slot2->f0 = local_0;
-            func_08BAEF98(game, address_of(slot2->f4), frame.at(0x04u));
+            assign_shared_pointer_retain_release(game, address_of(slot2->f4), frame.at(0x04u));
         }
     }
     release_block(game, word(game, frame.at(0x04u)));

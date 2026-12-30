@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AF8214u, run_entry_handlers_and_scripts, Void, (Game &game, Ptr<
 }
 
 // Value of a key in the object's {value, key} table, 0 when absent.
-GT_FUNCTION(0x08AF82C4u, func_08AF82C4, Word, (Game &game, Ptr<Object_08AF82C4> self, u32 key)) {
+GT_FUNCTION(0x08AF82C4u, lookup_value_in_key_table, Word, (Game &game, Ptr<Object_08AF82C4> self, u32 key)) {
     const Ptr<Object_08AF82C4_table> table = self->f34;
     u32 value = 0u;
     if (table != 0u) {
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08AF84B0u, func_08AF84B0, Word, (Game &game, Ptr<Object_08AF84B0> 
 }
 
 // Looks up the two 48-byte records of an item and forwards them.
-GT_FUNCTION(0x08AF84C4u, func_08AF84C4, Word, (Game &game, Ptr<Object_08AF84C4> self, u32 item_index, u32 extra, float amount)) {
+GT_FUNCTION(0x08AF84C4u, forward_item_record_pair, Word, (Game &game, Ptr<Object_08AF84C4> self, u32 item_index, u32 extra, float amount)) {
     const Ptr<Object_08AF84B0> items = self->f38 + item_index * 0x30u;
     const u32 index = items->f2;
     const u32 table = self->f40;
@@ -285,7 +285,7 @@ GT_FUNCTION(0x08AF8BB4u, draw_entry, Void, (Game &game, Ptr<Object_088853F0_1> s
 }
 
 // Binary search for a name in the sorted entry table.
-GT_FUNCTION(0x08AF8BE4u, func_08AF8BE4, Word, (Game &game, Ptr<Object_08AF8BE4> self, u32 key, u32, u32 flag)) {
+GT_FUNCTION(0x08AF8BE4u, binary_search_named_entry, Word, (Game &game, Ptr<Object_08AF8BE4> self, u32 key, u32, u32 flag)) {
     GT_FRAME(0x20u);
     const Ptr<u32> table = self->f54;
     put(game, frame.at(0x0u), key);
@@ -472,18 +472,18 @@ GT_FUNCTION(0x08AF93DCu, initialize_playback_state, Void, (Game &game, Ptr<Objec
     state->f22 = 0u;
 }
 
-// func_08AF94CC(this, key) -> the word at +0x4 of the entry lookup_key_in_tree(the object at +0x34, the u16
+// get_tree_entry_value_by_key(this, key) -> the word at +0x4 of the entry lookup_key_in_tree(the object at +0x34, the u16
 // at +0x12, key) finds, -1 when none.
-GT_FUNCTION(0x08AF94CCu, func_08AF94CC, Word, (Game &game, Ptr<Object_08899AB0_1> self, u32 key)) {
+GT_FUNCTION(0x08AF94CCu, get_tree_entry_value_by_key, Word, (Game &game, Ptr<Object_08899AB0_1> self, u32 key)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C40C90_result> entry = lookup_key_in_tree(game, self->f34, self->f12, key);
     return entry != 0u ? u32(entry->f4) : 0xFFFFFFFFu;
 }
 
-// func_08AF9500(this) -> this->+0x30 + 48 x func_08AF94CC(this), or 0 when that index is negative.
-GT_FUNCTION(0x08AF9500u, func_08AF9500, Word, (Game &game, Ptr<Object_08899AB0_1> self, u32 key)) {
+// find_48_byte_element_by_key(this) -> this->+0x30 + 48 x get_tree_entry_value_by_key(this), or 0 when that index is negative.
+GT_FUNCTION(0x08AF9500u, find_48_byte_element_by_key, Word, (Game &game, Ptr<Object_08899AB0_1> self, u32 key)) {
     GT_FRAME(0x10u);
-    const u32 index = func_08AF94CC(game, self, key);
+    const u32 index = get_tree_entry_value_by_key(game, self, key);
     u32 element = 0u;
     if (static_cast<s32>(index) >= 0) element = self->f30 + index * 48u;
     return element;
@@ -557,28 +557,28 @@ GT_FUNCTION(0x08AF96C0u, run_script_for_entry, Void, (Game &game, Ptr<Object_088
     (void)run_script_bytecode(game, &local_0, k, x->f4);
 }
 
-// clamp_two_step_values(this, x): func_08C4183C(x, this + 0x14), then func_08C4176C(x, this + 0x18).
+// clamp_two_step_values(this, x): clamp_first_two_step_value(x, this + 0x14), then clamp_second_two_step_value(x, this + 0x18).
 GT_FUNCTION(0x08AF9744u, clamp_two_step_values, Void, (Game &game, u32 self, Ptr<Object_08AF7460_1> x)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08C4183C(game, x, self + 0x14u);
+        (void)clamp_first_two_step_value(game, x, self + 0x14u);
     }
-    func_08C4176C(game, x, self + 0x18u);
+    clamp_second_two_step_value(game, x, self + 0x18u);
 }
 
 GT_FUNCTION(0x08AF9784u, func_08AF9784, Void, (Game &game, Ptr<Object_08AF9784> object, Ptr<Object_08AF7460_1> table)) {
     func_08C41A04(game, table, (object + 0x2Cu));
 }
 
-// relocate_members(this, x): func_08C41934(x, this + 0xC), (x, this + 0x18), func_08C4183C(x, this + 0x28), func_08C417D4(x, this + 0x2C),
+// relocate_members(this, x): func_08C41934(x, this + 0xC), (x, this + 0x18), clamp_first_two_step_value(x, this + 0x28), clamp_mesh_member_relocation(x, this + 0x2C),
 // relocate_data_and_mesh(the word +0x2C, x, 1) when set; when bit 10 of the flags +0x0 (low 12 bits) is set, bit 8 is cleared.
 GT_FUNCTION(0x08AF9818u, relocate_members, Void, (Game &game, Ptr<Object_08AF9818> self, Ptr<Object_08AF7460_1> x)) {
     {
         GT_FRAME(0x10u);
         (void)func_08C41934(game, x, self + 12u);
         (void)func_08C41934(game, x, self + 24u);
-        (void)func_08C4183C(game, x, self + 40u);
-        (void)func_08C417D4(game, x, self + 44u);
+        (void)clamp_first_two_step_value(game, x, self + 40u);
+        (void)clamp_mesh_member_relocation(game, x, self + 44u);
         const Ptr<Object_08AF9784> member = self->f2C;
         if (member != 0u) (void)relocate_data_and_mesh(game, member, x, 1u);
     }
@@ -586,28 +586,28 @@ GT_FUNCTION(0x08AF9818u, relocate_members, Void, (Game &game, Ptr<Object_08AF981
     if ((flags & 0x400u) != 0u) self->f0 = (flags & ~0xFFFu) | ((flags & 0xFFFu) & ~0x100u);
 }
 
-// func_08AF98B0(a, b): func_08C41AFC(b, a) (tail call).
+// func_08AF98B0(a, b): clamp_element_step_by_limits(b, a) (tail call).
 GT_FUNCTION(0x08AF98B0u, func_08AF98B0, Void, (Game &game, u32 a0, Ptr<Object_08AF7460_1> limits)) {
-    func_08C41AFC(game, limits, a0);
+    clamp_element_step_by_limits(game, limits, a0);
 }
 
 GT_FUNCTION(0x08AF98C0u, func_08AF98C0, Void, (Game &game, u32 element, Ptr<Object_08AF7460_1> limits)) {
-    func_08C41AFC(game, limits, (element));
+    clamp_element_step_by_limits(game, limits, (element));
 }
 
 GT_FUNCTION(0x08AF98D0u, func_08AF98D0, Void, (Game &game, u32 a0, Ptr<Object_08AF7460_1> limits)) {
-    func_08C41AFC(game, limits, (a0));
+    clamp_element_step_by_limits(game, limits, (a0));
 }
 
 GT_FUNCTION(0x08AF98E0u, func_08AF98E0, Void, (Game &game, u32 object, Ptr<Object_08AF7460_1> limits)) {
-    func_08C41AFC(game, limits, (object + 0x40u));
+    clamp_element_step_by_limits(game, limits, (object + 0x40u));
 }
 
 // relocate_to_new_base(self, base): rebases the object at self: a 16-byte relocation record in the frame {self - old base, base -
 // old base value (0 when base is 0), old base = self->+8, old base value = self->+0x6C} is built, self->+8 = self,
 // self->+0x6C = base, and the record is applied to each field in turn: advance_array_and_walk_entries / construct_element_range / rebase_clamped_record_array /
 // relocate_entry_array / clamp_array_and_walk_entries / func_08C41444 / select_base_plus_request_3 / advance_array_and_entries / advance_and_process_pointed_words / construct_element_range_2 /
-// func_08C4176C / func_08C411D4 / clamp_array_and_entries / func_08C41074 / func_08C4100C / select_base_plus_request_2 / clamp_array_and_words (record,
+// clamp_second_two_step_value / func_08C411D4 / clamp_array_and_entries / func_08C41074 / func_08C4100C / select_base_plus_request_2 / clamp_array_and_words (record,
 // &field, count halfword), render::relocate_mesh on each 32-byte entry of the array at +0xA8 and render::relocate_textures on +0x94, and the
 // sub-objects at +0x48 / +0x4C / +0x84 through relocate_track_block / func_08AFC9B4 / make_cell_material_lists. Then the default pointer
 // +0x68 (self + 0xB0 when unset) is checked against the counts +0x20 / +0x1E; init_descriptor_from_header(self) may run before
@@ -1012,7 +1012,7 @@ GT_FUNCTION(0x08AFAA78u, apply_picture_size, Word, (Game &game, Ptr<Object_08AFA
 
 // Object a0: calls 0x08B52CDC(this + 0x2C, word(+4), word(+8)) and then 0x08B52D50(this + 0x2C, a2, a3 & 0xFF, a4 = the
 // caller's a2, 0); returns whether the second call returned non-zero.
-GT_FUNCTION(0x08AFAAACu, func_08AFAAAC, Word, (Game &game, Ptr<Object_08AFAAAC> self, u32 a1, u32 fifth, u32 third)) {
+GT_FUNCTION(0x08AFAAACu, set_textured_picture_size_and_test, Word, (Game &game, Ptr<Object_08AFAAAC> self, u32 a1, u32 fifth, u32 third)) {
     GT_FRAME(0x20u);
     const u32 member = self + 0x2Cu;
     render::set_textured_picture_size(game, member, self->f4, self->f8);
@@ -1069,19 +1069,19 @@ GT_FUNCTION(0x08AFB068u, Class_08CD7798_destroy_and_free, Void, (Game &game, Ptr
     self->f0 = methods_08CD7798;
     {
         GT_FRAME(0x10u);
-        func_08AFB02C(game, pointer_cast<Object_0886FA90>(self));
+        construct_base_with_reset_size(game, pointer_cast<Object_0886FA90>(self));
     }
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08AFB09Cu, Class_08CD7798_destroy, Word, (Game &game, Ptr<Object_08AFB068> self)) {
     self->f0 = methods_08CD7798;
-    return func_08AFB02C(game, pointer_cast<Object_0886FA90>(self));
+    return construct_base_with_reset_size(game, pointer_cast<Object_0886FA90>(self));
 }
 
 GT_FUNCTION(0x08AFB0ACu, func_08AFB0AC, Word, (Game &game, Ptr<Object_08AFB068> self)) {
     self->f0 = methods_08CD7798;
-    return func_08AFB02C(game, pointer_cast<Object_0886FA90>(self));
+    return construct_base_with_reset_size(game, pointer_cast<Object_0886FA90>(self));
 }
 
 // Class_08CD6C70_destroy_and_free with other constants:
@@ -1284,7 +1284,7 @@ GT_FUNCTION(0x08AFBA64u, func_08AFBA64, Word, (Game &game, Ptr<Object_08AFA3F0> 
         Class_08CD7738_reset_and_free_picture(game, self);
         self->f28 = methods_08CBF428;
     }
-    return func_08AFB02C(game, pointer_cast<Object_0886FA90>(self));
+    return construct_base_with_reset_size(game, pointer_cast<Object_0886FA90>(self));
 }
 
 GT_FUNCTION(0x08AFBAB0u, Class_08CD7738_destroy, Word, (Game &game, Ptr<Object_08AFA3F0> self)) {
@@ -1295,7 +1295,7 @@ GT_FUNCTION(0x08AFBAB0u, Class_08CD7738_destroy, Word, (Game &game, Ptr<Object_0
         Class_08CD7738_reset_and_free_picture(game, self);
         self->f28 = methods_08CBF428;
     }
-    return func_08AFB02C(game, pointer_cast<Object_0886FA90>(self));
+    return construct_base_with_reset_size(game, pointer_cast<Object_0886FA90>(self));
 }
 
 GT_FUNCTION(0x08AFBAFCu, Class_08CD7738_destroy_and_free, Void, (Game &game, Ptr<Object_08AFA3F0> self)) {
@@ -1305,7 +1305,7 @@ GT_FUNCTION(0x08AFBAFCu, Class_08CD7738_destroy_and_free, Void, (Game &game, Ptr
         self->f28 = methods_08CD777C;
         Class_08CD7738_reset_and_free_picture(game, self);
         self->f28 = methods_08CBF428;
-        func_08AFB02C(game, pointer_cast<Object_0886FA90>(self));
+        construct_base_with_reset_size(game, pointer_cast<Object_0886FA90>(self));
     }
     operator_delete(game, self);
 }

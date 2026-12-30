@@ -169,7 +169,7 @@ GT_FUNCTION(0x08AFC8D0u, is_equal_to_2, Word, (Game &game, Ptr<Object_08AFC8D0> 
 
 // ---- 0x08AFC92C: compare self->+4 with other_record->+4; different -> sltu; equal -> when self->+0 is set,
 // 0x08B35FD8(self->+0, other_record->+0) >> 31 (unsigned), else 0. v0 = that. ----
-GT_FUNCTION(0x08AFC92Cu, func_08AFC92C, Word, (Game &game, Ptr<Object_08AFC92C> self, Ptr<Object_08AFC92C_1> other_record)) {
+GT_FUNCTION(0x08AFC92Cu, is_record_less_by_field_and_name, Word, (Game &game, Ptr<Object_08AFC92C> self, Ptr<Object_08AFC92C_1> other_record)) {
     GT_FRAME(0x10u);
     const u32 left = self->f4;
     const u32 right = other_record->f4;
@@ -633,11 +633,11 @@ GT_FUNCTION(0x08AFD45Cu, get_cell, Word, (Game &game, Ptr<Object_08AFD45C> grid,
     return grid->f0 + index * 28u;
 }
 
-// make_cell_material_lists(this, x): func_08C45D0C(x, this), then render::make_material_list on each of the +0x4 x +0x6 28-byte cells
+// make_cell_material_lists(this, x): clamp_step_for_cell_material_lists(x, this), then render::make_material_list on each of the +0x4 x +0x6 28-byte cells
 // at +0x0.
 GT_FUNCTION(0x08AFD484u, make_cell_material_lists, Void, (Game &game, Ptr<Object_08AFD45C> self, Ptr<Object_08AF7460_1> limits)) {
     GT_FRAME(0x10u);
-    (void)func_08C45D0C(game, limits, self);
+    (void)clamp_step_for_cell_material_lists(game, limits, self);
     if (self->f0 == 0u) return;
     for (s32 i = 0; i < static_cast<s32>(self->f4 * self->f6); ++i)
         render::make_material_list(game, self->f0 + static_cast<u32>(i) * 28u);

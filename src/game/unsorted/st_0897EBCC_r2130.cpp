@@ -84,7 +84,7 @@ GT_FUNCTION(0x08990A1Cu, read_stream_lines, Word, (Game &game, Ptr<mTextBoxFace>
             if (letter == '\n') {
                 put8(game, buffer + end, 0u);
                 String_from_text(game, string_holder, buffer + start, frame.at(5u));
-                func_08B89054(game, pointer_cast<Object_08B89054>(slot), string_holder);
+                append_byte_string_in_place(game, pointer_cast<Object_08B89054>(slot), string_holder);
                 release_holder(word(game, string_holder), frame.at(2u));
                 line_holder = &g_08D74FDC;
                 String_assign(game, reader + 0x228u + reader->f224.f0 * 4u, &line_holder);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08990A1Cu, read_stream_lines, Word, (Game &game, Ptr<mTextBoxFace>
                 lines += 1u;
             } else {
                 String_from_text(game, final_holder, buffer + start, frame.at(4u));
-                func_08B89054(game, pointer_cast<Object_08B89054>(slot), final_holder);
+                append_byte_string_in_place(game, pointer_cast<Object_08B89054>(slot), final_holder);
                 release_holder(word(game, final_holder), frame.at(0u));
             }
             position = end + 1u;

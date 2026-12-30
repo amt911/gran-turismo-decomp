@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A6F4D8u, split_string, Void, (Game &game, Ptr<u32> self, Ptr<Obj
         GT_LOCAL(u32, piece, 0x10u);
         GT_LOCAL(u32, copy, 8u);
         do {
-            func_08C2486C(game, pointer_cast<Object_08C2486C>(&piece), pointer_cast<u8>(start), found, frame.at(3u));
+            construct_substring_from_character_range(game, pointer_cast<Object_08C2486C>(&piece), pointer_cast<u8>(start), found, frame.at(3u));
             append_copy(game, self, address_of(copy), address_of(piece));
             start = found + separator_length;
             gt_core_holder_destroy(game, &copy);

@@ -92,7 +92,7 @@ GT_FUNCTION(0x08935640u, load_setup_from_car_id, Word, (Game &game, Ptr<Object_0
         }
     }
     // The pairs +0x64 and +0xA0..+0xAC of the second record are still in the argument registers here.
-    func_08934238(game, object);
+    run_twelve_object_checks(game, object);
     const u32 extra_low = word(game, first_record + 0x10u);
     const u32 extra_high = word(game, first_record + 0x14u);
     put8(game, object + 0x10u, 0u);

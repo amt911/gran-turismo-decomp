@@ -101,8 +101,8 @@ GT_FUNCTION(0x08C0CA90u, erase_record_2, Word, (Game &game, Ptr<Object_08BE5A78>
             put_float(game, to + 0x18u, from->f18);
             put_float(game, to + 0x1Cu, from->f1C);
             put(game, to + 4u, from->f4);
-            func_089FB570(game, to + 0x20u, address_of(from->f20));
-            func_089FB570(game, to + 0x30u, address_of(from->f30));
+            assign_element_vector_and_word(game, to + 0x20u, address_of(from->f20));
+            assign_element_vector_and_word(game, to + 0x30u, address_of(from->f30));
             ++from;
             to += 0x40u;
         }

@@ -89,10 +89,10 @@ GT_FUNCTION(0x08C48488u, insert_240_byte_element, Void, (Game &game, Ptr<Object_
         }
     }
 
-    const Ptr<Object_08C48488_inserted> inserted = func_08C481C8(game, container->f0.f0, position, buffer);
+    const Ptr<Object_08C48488_inserted> inserted = copy_240_byte_record_range(game, container->f0.f0, position, buffer);
     if (inserted != 0u) copy_element(game, inserted, source);
     const u32 new_end =
-        func_08C481C8(game, position, pointer_cast<Object_08C46E38_1>(container->f0.f4), address_of(inserted->fF0));
+        copy_240_byte_record_range(game, position, pointer_cast<Object_08C46E38_1>(container->f0.f4), address_of(inserted->fF0));
     func_08C47014(game, pointer_cast<Object_08AFD524>(container->f0.f0), pointer_cast<Object_08C46E38_1>(container->f0.f4));
     if (container->f0.f0 != 0u) (void)gt_libc_free(game, container->f0.f0);
 

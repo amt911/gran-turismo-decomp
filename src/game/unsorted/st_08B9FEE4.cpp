@@ -120,18 +120,18 @@ GT_FUNCTION(0x08BA0304u, Class_08CC0110_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08BA3824u, Class_08CBFF28_construct, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0887C894> item = static_cast<u32>(operator_new(game, 0x400u));
-    func_0887CDA4(game, item);
+    construct_allocated_block(game, item);
     item->f3FC = 0u;
     object->f0 = 0u;
     object->f4 = 0u;
     object->f8 = 0u;
-    func_08B9BD70(game, object, item, 0u);
+    construct_global_list_record_handle(game, object, item, 0u);
     object->f8 = 1u;
     return object;
 }
 
 // Returns the static object at 0x08D7524C, building it (table, name) the first time, under the guard at 0x08D74FF0.
-GT_FUNCTION(0x08BA4F74u, func_08BA4F74, Word, (Game &game)) {
+GT_FUNCTION(0x08BA4F74u, get_named_type_info, Word, (Game &game)) {
     constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D74FF0);
     constexpr Ptr<Object_08BA4F74_result> object = pointer_cast<Object_08BA4F74_result>(&g_08D7524C);
     constexpr u32 name = data_08D75258;
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08BA6BA4u, create_owner_record_with_value, Word, (Game &game, Ptr<
 
 // Builds a 0x2C-byte inner object and a 0x68-byte outer one from it and the shared pointer at a0, registers them
 // (0x08B97820, 0x088B0C18) and drops the three temporary shared pointers.
-GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> holder)) {
+GT_FUNCTION(0x08BA7404u, build_source_record_from_holder, Void, (Game &game, Ptr<Object_08BA7404> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_C, 0xCu);
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
     outer_block->f0 = methods_08CBFBF8;
     outer_block->f8 = 1u;
     put(game, frame.at(4u), outer_block);
-    func_08B97820(game, frame.at(4u), outer == 0u ? 0u : outer + 0x20u, outer);
+    replace_refcounted_slot(game, frame.at(4u), outer == 0u ? 0u : outer + 0x20u, outer);
 
     load_next_listed_entry(game, local_0);
     release_block(game, word(game, frame.at(4u)));
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
 }
 
 // Assigns the {value, shared block} pair at a2 to every 8-byte slot of [a0, a1), keeping the use counts.
-GT_FUNCTION(0x08BA9388u, func_08BA9388, Void, (Game &game, Ptr<Object_08BA9388> first, u32 end, Ptr<Object_08BA9388_2> source)) {
+GT_FUNCTION(0x08BA9388u, assign_shared_pairs_keeping_counts, Void, (Game &game, Ptr<Object_08BA9388> first, u32 end, Ptr<Object_08BA9388_2> source)) {
     GT_FRAME(0x20u);
     for (Ptr<Object_08BA9388> slot = first; slot != end; ++slot) {
         const u32 value = source->f0;

@@ -273,7 +273,7 @@ GT_FUNCTION(0x08905F54u, visit_all_inner_objects, Void, (Game &game, Ptr<Object_
 
 // a0 = object, a1 = index, a2 = passed as a1 and a2: v0 = word(object+0x30) + (0x08907D64(object, a2, a2) + a1) * 48,
 // v1 = the sum * 16.
-GT_FUNCTION(0x0890804Cu, func_0890804C, Word, (Game &game, Ptr<Object_0890804C> object, u32 offset, u32 third)) {
+GT_FUNCTION(0x0890804Cu, get_address_of_entry, Word, (Game &game, Ptr<Object_0890804C> object, u32 offset, u32 third)) {
     GT_FRAME(0x10u);
     const u32 base = func_08907D64(game);
     const u32 index = base + offset;

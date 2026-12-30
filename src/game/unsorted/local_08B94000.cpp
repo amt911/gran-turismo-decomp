@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B94000u, insert_unique_pair_2, DoubleWord, (Game &game, Ptr<Obje
 }
 
 // 0x08BF98E4: the unique tree insert (insert 0x08BF981C, unsigned keys); see insert_unique.
-GT_FUNCTION(0x08BF98E4u, func_08BF98E4, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
+GT_FUNCTION(0x08BF98E4u, insert_unique_unsigned_tree_key, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
     return insert_unique_pair(game, tree, key_pointer, 0x08BF981Cu, false);
 }
 
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08C01474u, insert_unique_2, DoubleWord, (Game &game, Ptr<Object_08
     return insert_unique_pair(game, tree, key_pointer, 0x08C013ACu, false);
 }
 
-GT_FUNCTION(0x08C1EE14u, func_08C1EE14, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
+GT_FUNCTION(0x08C1EE14u, insert_unique_key, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
     return insert_unique_pair(game, tree, key_pointer, 0x08C1ED4Cu, true);
 }
 

@@ -48,14 +48,14 @@ using namespace st_089E5724;
 // set. Returns 0 when 089E4EA0 gives a negative value.
 GT_FUNCTION(0x089E5724u, get_horizontal_scroll_offset, Float, (Game &game, Ptr<Object_089699D8> self)) {
     GT_FRAME(0x20u);
-    if (signed_of(func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self))) < 0) {
+    if (signed_of(compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self))) < 0) {
         return 0.0f;
     }
     const s32 extra = s16_at(game, self + 0x128u);
     const float cell = self->f150.f8[0u].f8 + static_cast<float>(extra);
     const float outer = get_width_minus_margins(game, self);
     const float inner = get_total_width(game, self);
-    const float count = static_cast<float>(signed_of(func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self))));
+    const float count = static_cast<float>(signed_of(compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self))));
     const float scale = self->f140;
     const u32 flags = self->f150.f0;
     const float margin = psp_mul(scale, self->f150.f8[0u].f8);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089E5BF4u, mIconBox_draw_visible_cells, Word, (Game &game, Ptr<mIc
                                 found = signed_of(cell);
                             } else {
                                 const Ptr<Object_08965BE0> object = place_item_widget(game, pointer_cast<Object_089699D8>(self), cell);
-                                if (object != 0u) func_08A01B7C(game, pointer_cast<Object_08965BE0>(self), target, object);
+                                if (object != 0u) apply_layout_to_child(game, pointer_cast<Object_08965BE0>(self), target, object);
                                 last_column = s32_at(game, self + 0x1BCu);
                             }
                         }
@@ -117,7 +117,7 @@ GT_FUNCTION(0x089E5BF4u, mIconBox_draw_visible_cells, Word, (Game &game, Ptr<mIc
                 const Ptr<Object_08965BE0> object = place_item_widget(game, pointer_cast<Object_089699D8>(self), static_cast<u32>(found));
                 if (object != 0u) {
                     const Ptr<Object_08808D54> known = self->f190;
-                    if (known == 0u || object != known) func_08A01B7C(game, pointer_cast<Object_08965BE0>(self), target, object);
+                    if (known == 0u || object != known) apply_layout_to_child(game, pointer_cast<Object_08965BE0>(self), target, object);
                 }
             }
         }
@@ -161,7 +161,7 @@ GT_FUNCTION(0x089E5E90u, replace_attached_object_3, Void, (Game &game, Ptr<mIcon
         set_reference_and_cached_word(game, added, address_of(self->fE8));
         if (value != 0u) {
             const u32 bound = held_object_076(game.rt, game.ctx, address_of(incoming));
-            func_089BAA60(game, bound, value);
+            notify_attached_listener(game, bound, value);
         }
         gt_core_holder_destroy(game, &incoming);
     }
@@ -235,7 +235,7 @@ GT_FUNCTION(0x089E6218u, replace_selection_object, Void, (Game &game, Ptr<mIconB
         flagged->fE0 = with_bit_field(flagged->fE0, 0u, 14u, 1u);
         if (value != 0u) {
             const u32 bound = held_object_076(game.rt, game.ctx, address_of(incoming));
-            func_089BAA60(game, bound, value);
+            notify_attached_listener(game, bound, value);
         }
         gt_core_holder_destroy(game, &incoming);
     }
@@ -296,8 +296,8 @@ GT_FUNCTION(0x089E7AF4u, get_or_create_item_widget, Word, (Game &game, Ptr<u32> 
 // when bit 1 of +0x150 is set, and selects the last one with 089E7C4C. Returns 1 when it did, else 0.
 GT_FUNCTION(0x089E7D1Cu, move_selection_down, Word, (Game &game, Ptr<mIconBox> self, s32 remaining)) {
     GT_FRAME(0x20u);
-    const u32 group = func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self));
-    u32 index = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
+    const u32 group = compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self));
+    u32 index = compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self));
     while (remaining > 0 && signed_of(index) >= 0) {
         ++index;
         if (index == self->f158) {
@@ -313,7 +313,7 @@ GT_FUNCTION(0x089E7D1Cu, move_selection_down, Word, (Game &game, Ptr<mIconBox> s
         if (has_item_flag_bit20(game, pointer_cast<Object_089699D8>(self), entry) != 0u) continue;
         if (has_item_flag_bit17(game, pointer_cast<Object_089699D8>(self), entry) == 0u) continue;
         --remaining;
-        if (func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self)) == index) index = 0xFFFFFFFFu;  // back at the start
+        if (compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self)) == index) index = 0xFFFFFFFFu;  // back at the start
     }
     if (signed_of(index) < 0) {
         return 0u;
@@ -327,8 +327,8 @@ GT_FUNCTION(0x089E7D1Cu, move_selection_down, Word, (Game &game, Ptr<mIconBox> s
 // when bit 1 of +0x150 is set, and selects the last one with 089E7C4C. Returns 1 when it did, else 0.
 GT_FUNCTION(0x089E7E4Cu, move_selection_up, Word, (Game &game, Ptr<mIconBox> self, s32 remaining)) {
     GT_FRAME(0x20u);
-    const u32 group = func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self));
-    u32 index = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
+    const u32 group = compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self));
+    u32 index = compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self));
     while (remaining > 0 && signed_of(index) >= 0) {
         --index;
         if (signed_of(index) < 0) {
@@ -343,7 +343,7 @@ GT_FUNCTION(0x089E7E4Cu, move_selection_up, Word, (Game &game, Ptr<mIconBox> sel
         if (has_item_flag_bit20(game, pointer_cast<Object_089699D8>(self), entry) != 0u) continue;
         if (has_item_flag_bit17(game, pointer_cast<Object_089699D8>(self), entry) == 0u) continue;
         --remaining;
-        if (func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self)) == index) index = 0xFFFFFFFFu;  // back at the start
+        if (compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self)) == index) index = 0xFFFFFFFFu;  // back at the start
     }
     if (signed_of(index) < 0) {
         return 0u;

@@ -90,7 +90,7 @@ GT_FUNCTION(0x08C6FE68u, func_08C6FE68, Word, (Game &game, u32 a0, u32 method)) 
 }
 
 // Applies the manipulator `method` to the virtual base of `self` (offset at vtable[-3]) and returns `self`.
-GT_FUNCTION(0x08C6FEA8u, func_08C6FEA8, Word, (Game &game, Ptr<u32> value, u32 manipulator)) {
+GT_FUNCTION(0x08C6FEA8u, apply_manipulator_3, Word, (Game &game, Ptr<u32> value, u32 manipulator)) {
     const Ptr<u32> self = value;
     const u32 method = manipulator;
     GT_FRAME(0x10u);

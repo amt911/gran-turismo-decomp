@@ -561,7 +561,7 @@ GT_FUNCTION(0x089E2ED4u, func_089E2ED4, Void, (Game &game)) {
     StringTree_erase_subtree(game, &g_08D76E7C, argument_value);
 }
 
-GT_FUNCTION(0x089E2F24u, func_089E2F24, Word, (Game &game)) {
+GT_FUNCTION(0x089E2F24u, clear_static_names_tree, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = func_08C0919C(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
@@ -572,13 +572,13 @@ GT_FUNCTION(0x089E2F24u, func_089E2F24, Word, (Game &game)) {
     return list + 4u;
 }
 
-GT_FUNCTION(0x089E2F68u, func_089E2F68, Void, (Game &game)) {
+GT_FUNCTION(0x089E2F68u, register_global_list_static_names, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
         object = func_08C0919C(game);
     }
-    func_089E2DB0(game, object);
+    register_global_list_node_names(game, object);
 }
 
 } // namespace gt::game

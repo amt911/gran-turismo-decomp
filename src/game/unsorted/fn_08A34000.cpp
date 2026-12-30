@@ -622,7 +622,7 @@ GT_FUNCTION(0x08A35EECu, MSound_getEffectCodeList, Void, (Game &game, u32 destin
         hArray_new_object(game, &local_14);
         u32 index = 0u;
         for (;;) {
-            const u32 more = func_08ABBE60(game, &local_18, 0x80u, set, index);
+            const u32 more = find_effect_code_listener_entry(game, &local_18, 0x80u, set, index);
             const Ptr<Object_08A35EEC_list> list = local_14;
             if (more == 0u) break;
             if (list == 0u) gt_core_null_object_check(game);

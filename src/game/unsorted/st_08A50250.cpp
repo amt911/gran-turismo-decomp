@@ -268,7 +268,7 @@ GT_FUNCTION(0x08A527E8u, round_up_to_alignment, Word, (Game &game, u32 self, u32
 // a0 + 0x3C differ from its result.
 GT_FUNCTION(0x08A5356Cu, stStructure_has_member, Word, (Game &game, Ptr<stStructure> self, u32, u32 other)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08C1D1AC(game, address_of(self->f38), other);
+    const u32 result = find_structure_member_node(game, address_of(self->f38), other);
     return (self + 0x3Cu) ^ result ? 1u : 0u;
 }
 
@@ -301,7 +301,7 @@ GT_FUNCTION(0x08A53D4Cu, stStructure_register_members, Word, (Game &game, Ptr<Ob
     put(game, frame.at(0x14u), g_08C8E9C4);
     local_8[0] = method_08C8E9B8[0u];
     local_8[1] = g_08C8E9BC;
-    return func_08C1DCAC(game, object, text_08CAF5B4, frame.at(0x10u), address_of(local_8[0]));
+    return register_structure_member_pair(game, object, text_08CAF5B4, frame.at(0x10u), address_of(local_8[0]));
 }
 
 // Builds and installs an entry for every node of the list at a0 + 0x44 (sentinel a0 + 0x3C): the object at node + 0x14
@@ -328,10 +328,10 @@ GT_FUNCTION(0x08A54718u, stStructure_process_member_records, Void, (Game &game, 
         }
         const Ptr<Object_08A5D460> entry_object = node->f10.f4;
         if (entry_object == 0u) gt_core_null_object_check(game);
-        func_08A57B54(game, address_of(local_0), entry_object + 0xCu, address_of(holder->f18), key);
+        construct_st_record(game, address_of(local_0), entry_object + 0xCu, address_of(holder->f18), key);
         const Ptr<Object_08A56974> built = local_0;
         if (built == 0u) gt_core_null_object_check(game);
-        func_08A56974(game, built);
+        call_held_object_virtual_with_self(game, built);
         gt_core_holder_destroy(game, &local_0);
         node = func_08B5F16C(game, node);
     } while (node != end);

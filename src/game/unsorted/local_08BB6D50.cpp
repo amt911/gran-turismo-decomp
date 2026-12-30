@@ -102,7 +102,7 @@ u32 heap_allocate(Game &game, Frame &frame, u32 heap, u32 units, u32 chunk_slot)
             put(game, heap + 4u, end + 4u);
         } else {
             if (chunk_slot == kSlotSize) put(game, frame.at(0x60), units);
-            func_08BB13D4(game, heap, end, frame.at(chunk_slot));
+            insert_word_with_malloc_growth(game, heap, end, frame.at(chunk_slot));
             if (chunk_slot == kSlotSize) units = word(game, frame.at(0x60));
         }
         const u32 chunk = word(game, frame.at(chunk_slot));
@@ -167,7 +167,7 @@ u32 refill_cached_bin(Game &game, Frame &frame, u32 bin) {
             }
             put(game, bin + 4u, slot + 4u);
         } else {
-            func_08BB3B64(game, bin, end, frame.at(kSlotBlock));
+            insert_word_into_pool_vector(game, bin, end, frame.at(kSlotBlock));
         }
         build_free_list(game, frame, bin, kSlotBlock, word(game, frame.at(0x44)), kNodeSize);
     }
@@ -194,7 +194,7 @@ u32 new_bin_header(Game &game, Frame &frame, u32 pool) {
                 }
                 put(game, pool + 4u, slot + 4u);
             } else {
-                func_08BB3B64(game, pool, end, frame.at(kSlotBlock));
+                insert_word_into_pool_vector(game, pool, end, frame.at(kSlotBlock));
             }
             build_free_list(game, frame, pool, kSlotBlock, word(game, frame.at(0x38)),
                             word(game, frame.at(0x3C)));
@@ -218,7 +218,7 @@ u32 refill_found_bin(Game &game, Frame &frame, u32 bin) {
             }
             put(game, bin + 4u, slot + 4u);
         } else {
-            func_08BB3B64(game, bin, end, frame.at(kSlotSize));
+            insert_word_into_pool_vector(game, bin, end, frame.at(kSlotSize));
         }
         build_free_list(game, frame, bin, kSlotSize, bytes, stride);
     }
@@ -287,7 +287,7 @@ u32 allocate_node(Game &game, Frame &frame) {
         put(game, header + 0x18u, 0u);
         put(game, header + 0x1Cu, 0u);
         const u32 bins = pool + 0x24u;
-        const u32 inserted = func_08BB3AE4(game, bins, position, frame.at(kSlotChunk));
+        const u32 inserted = insert_word_returning_slot(game, bins, position, frame.at(kSlotChunk));
         const u32 first_bin = word(game, word(game, bins));
         put(game, pool + 0x34u, first_bin);
         bin = word(game, inserted);
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08BB6D50u, expand_best_path_node, Void, (Game &game, Ptr<Object_08
         Ptr<Object_08BB1D9C_result> position = 0u;
         if (iterator != header) drop = float_at(game, iterator->f10.f0 + 4u) <= score;
         if (!drop) {
-            position = func_08BB1D9C(game, vector->f0, vector->f4, key_box);
+            position = find_path_node_by_key(game, vector->f0, vector->f4, key_box);
             put(game, frame.at(0x48), vector + 4u);
             if (vector->f4 != position && position->f0->f4 <= score) {
                 key_box = *record;

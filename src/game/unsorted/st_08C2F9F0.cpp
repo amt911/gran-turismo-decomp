@@ -63,7 +63,7 @@ GT_FUNCTION(0x08C2F9F0u, destroy_list_nodes, Void, (Game &game, Ptr<Object_08C2F
 
 // Makes a counted string from the characters [begin, end) and returns its character pointer; an empty range gives the shared
 // empty text.
-GT_FUNCTION(0x08C308D4u, func_08C308D4, Word, (Game &game, Ptr<u8> begin, u32 end)) {
+GT_FUNCTION(0x08C308D4u, create_counted_string_from_range, Word, (Game &game, Ptr<u8> begin, u32 end)) {
     const u32 length = end - begin;
     GT_FRAME(0x20u);
     Ptr<Object_0880D054_2> text = pointer_cast<Object_0880D054_2>(&g_08D74FDC);

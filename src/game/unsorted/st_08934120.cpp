@@ -148,7 +148,7 @@ GT_FUNCTION(0x08935098u, load_setup_from_table_key, Word, (Game &game, Ptr<Objec
             return 0u;
         }
     }
-    func_08934238(game, self);
+    run_twelve_object_checks(game, self);
     put8(game, self + 0x10u, 0u);
     const u32 answer = load_gear_ratios(game, self) != 0u ? 1u : 0u;
     return answer;

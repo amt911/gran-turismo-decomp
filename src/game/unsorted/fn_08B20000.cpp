@@ -50,7 +50,7 @@ GT_FUNCTION(0x08B2008Cu, func_08B2008C, Word, (Game &game, Ptr<Object_08B2008C> 
     return result;
 }
 
-GT_FUNCTION(0x08B200F0u, func_08B200F0, Word, (Game &game)) {
+GT_FUNCTION(0x08B200F0u, get_instance_with_methods_08_2, Word, (Game &game)) {
     const u32 value = static_cast<u32>(g_08D68B40);
     if (value == 0u) {
         GT_FRAME(0x10u);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B20190u, call_instance_second_method_2, Word, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08B200F0(game);
+        object = get_instance_with_methods_08_2(game);
     }
     const u32 target = Ptr<Object_08B20190_object>(object)->f0->fC;
     low_word_before(game, object);   // still there, and what an empty method gives back
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B201B8u, call_instance_third_method_2, Word, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08B200F0(game);
+        object = get_instance_with_methods_08_2(game);
     }
     const u32 target = Ptr<Object_08B201B8_object>(object)->f0->f10;
     low_word_before(game, object);   // still there, and what an empty method gives back
@@ -263,8 +263,8 @@ GT_FUNCTION(0x08B2095Cu, func_08B2095C, Void, (Game &game, Ptr<Object_08B2095C> 
     self->f0 = second;
 }
 
-// func_08B20968(const map *m, key) -> the value of key among the 8-byte pairs of m (+0x0, count +0x4), else 0.
-GT_FUNCTION(0x08B20968u, func_08B20968, Word, (Game &game, Ptr<Object_08B20968> map, u32 key)) {
+// find_value_by_numeric_key(const map *m, key) -> the value of key among the 8-byte pairs of m (+0x0, count +0x4), else 0.
+GT_FUNCTION(0x08B20968u, find_value_by_numeric_key, Word, (Game &game, Ptr<Object_08B20968> map, u32 key)) {
     const u32 count = map->f4;
     if (count == 0u) return 0u;
     const Ptr<Object_08B20968_pairs> pairs = map->f0;
@@ -276,12 +276,12 @@ GT_FUNCTION(0x08B20968u, func_08B20968, Word, (Game &game, Ptr<Object_08B20968> 
     return 0u;
 }
 
-// get_value_or_default(table, name, fallback) -> the word func_08B209C4(table, name, &word) leaves in a local initialised to fallback.
+// get_value_or_default(table, name, fallback) -> the word find_table_value_by_name_string(table, name, &word) leaves in a local initialised to fallback.
 GT_FUNCTION(0x08B20A54u, get_value_or_default, Word, (Game &game, Ptr<Object_08B209C4> table, Ptr<u8> name, u32 fallback)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, found, 0u);
     found = fallback;
-    (void)func_08B209C4(game, table, name, &found);
+    (void)find_table_value_by_name_string(game, table, name, &found);
     return found;
 }
 
@@ -760,13 +760,13 @@ GT_FUNCTION(0x08B220CCu, get_byte_bits_in_second_only, Word, (Game &game, Ptr<Ob
     return result;
 }
 
-// append_object_node_locked(this, other): under the lock +0x4 (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock): func_08B1FBEC(this + 0x2C,
+// append_object_node_locked(this, other): under the lock +0x4 (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock): append_node_to_doubly_linked_list(this + 0x2C,
 // other + 0x34).
 GT_FUNCTION(0x08B221B4u, append_object_node_locked, Word, (Game &game, Ptr<Object_08B21AAC> self, Ptr<Object_08A18764> object)) {
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, self + 4u);
-        (void)func_08B1FBEC(game, self + 44u, address_of(object->f34));
+        (void)append_node_to_doubly_linked_list(game, self + 44u, address_of(object->f34));
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self + 4u));
 }
@@ -1024,7 +1024,7 @@ GT_FUNCTION(0x08B22DB8u, func_08B22DB8, Word, (Game &game, u32 phase, u32 priori
 
 // build_remapped_packet(out, object, params) -> out: builds a derived state from object in two programs, then hands it to
 // build_packet(out, object+2, values, bits, get_end_of_sized_block(object)). Values are 16-bit lists {+2 count, +4 values};
-// bit arrays are {+2 tag, +4 bit count, +5 bits}. The flag func_08C19BEC(0x08D68C74) picks bit 5 / 6 for targets 0xFE
+// bit arrays are {+2 tag, +4 bit count, +5 bits}. The flag get_system_config_member_value(0x08D68C74) picks bit 5 / 6 for targets 0xFE
 // and 0xFF.
 // Program params+0 (when present) fills a local value list (sp+0x24, cleared by gt_libc_memset) with words
 // {op:4, source:8, target:8, channel:8}: the input (object's value `source`, or for op 4 the local `target`) is
@@ -1047,7 +1047,7 @@ GT_FUNCTION(0x08B22E94u, build_remapped_packet, Void, (Game &game, u32 out, Ptr<
     const u32 locals = frame.at(0x24u);
     const Ptr<Object_08B215B8_2> values = address_of(object->f4);
     const auto value_of = [&](Ptr<Object_08B215B8_2> list, u32 index) { return s32(list->f4[index]); };
-    const bool flag = func_08C19BEC(game, pointer_cast<Object_08C19BEC>(&g_08D68C74)) != 0u;
+    const bool flag = get_system_config_member_value(game, pointer_cast<Object_08C19BEC>(&g_08D68C74)) != 0u;
     Ptr<Object_08B215B8_2> used_values = values;
     if (Ptr<u32> command = params->f0; command != 0u) {
         const Ptr<Object_08B22E94_channel> channels = params->f8;
@@ -1336,7 +1336,7 @@ GT_FUNCTION(0x08B23F3Cu, construct_or_destroy_static_list_2, Word, (Game &game, 
     }
     if (phase != 0u || priority != 0xFFFFu) return 0xFFFFu;
     g_08D68C8C->f0 = methods_08CD95F0;
-    return func_08B1F878(game, &g_08D68C8C);
+    return destroy_class_base_with_light_mutex(game, &g_08D68C8C);
 }
 
 // 1 when the components of `prefix` are the leading components of `path`, else 0. Both must be non-null and `prefix` must start with '/'.

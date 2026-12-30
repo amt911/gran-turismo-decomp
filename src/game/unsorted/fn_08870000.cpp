@@ -500,7 +500,7 @@ GT_FUNCTION(0x08872F28u, Class_08CBFA00_append_vectors_and_float, Void, (Game &g
 // block+0x10C, released by 0x08B60804 / 0x08B93554); a name goes through 0x08B35F60 and 0x08B945C4(block+0x10C, name,
 // index). With the flag set, 0x08AF43D0(this + 0xC, block + 0x120) finishes. v0 = the last call's (nothing is set when
 // neither branch calls).
-GT_FUNCTION(0x08873260u, func_08873260, Void, (Game &game, Ptr<Object_08872150> self, u32 flag_word, Ptr<u8> name)) {
+GT_FUNCTION(0x08873260u, set_item_flag_and_name, Void, (Game &game, Ptr<Object_08872150> self, u32 flag_word, Ptr<u8> name)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<Object_08872548> first_block = self->f5C.f0;
@@ -524,13 +524,13 @@ GT_FUNCTION(0x08873260u, func_08873260, Void, (Game &game, Ptr<Object_08872150> 
         const u32 index = gt_libc_strlen(game, name);
         assign_chars_2(game, self->f5C.f0 + 0x10Cu, name, index);
     }
-    if (flag != 0u) func_08AF43D0(game, address_of(self->fC), address_of(self->f5C.f0->f120));
+    if (flag != 0u) set_forward_vector(game, address_of(self->fC), address_of(self->f5C.f0->f120));
 }
 
 // 0x0887336C (a0 = object): a destructor. It stamps 0x08CBFA2C at +0xC and 0x08CBFA00 at +0, releases the object at +0x60
 // through its vtable slot 0 (the string at +0x5C goes as a1; both words are cleared), re-stamps +0xC with 0x08CD7310 and
 // runs 0x08AF484C(+0xC), then leaves 0x08CBF428 in both +0 and v0.
-GT_FUNCTION(0x0887336Cu, func_0887336C, Word, (Game &game, Ptr<Object_0886FA90> self)) {
+GT_FUNCTION(0x0887336Cu, destroy_member_with_string, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
     self->fC = pointer_cast<Object_088737EC>(methods_08CBFA2C);
     self->f0 = methods_08CBFA00;

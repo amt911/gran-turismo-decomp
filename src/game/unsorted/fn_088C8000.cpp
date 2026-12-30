@@ -375,7 +375,7 @@ GT_FUNCTION(0x088C97D0u, func_088C97D0, Void, (Game &game, Ptr<u32>, Ptr<Object_
 }
 
 // Static constructor / destructor of one global object (a0: construct, a1: priority).
-GT_FUNCTION(0x088C97DCu, func_088C97DC, Word, (Game &game, u32 construct, u32 priority)) {
+GT_FUNCTION(0x088C97DCu, init_or_destroy_global_mutex, Word, (Game &game, u32 construct, u32 priority)) {
     if (construct == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
         GT_FRAME(0x10u);
@@ -500,7 +500,7 @@ GT_FUNCTION(0x088CA2B0u, func_088CA2B0, Void, (Game &game, u32, u32 value, u32 c
     initialize_container(game, pointer_cast<Object_088C95D0>(&g_08CE3BD0), value, count);
 }
 
-GT_FUNCTION(0x088CA548u, func_088CA548, Word, (Game &game)) {
+GT_FUNCTION(0x088CA548u, get_forwarded_static_instance, Word, (Game &game)) {
     const u32 value = static_cast<u32>(g_08CE6DF0);
     if (value == 0u) {
         GT_FRAME(0x10u);
@@ -543,7 +543,7 @@ GT_FUNCTION(0x088CA668u, func_088CA668, Word, (Game &game)) {
 // Basis/sampling step for the object at self+0xC: picks a mode and variant through virtual slot 0x18 according to the
 // flag byte, samples twice with probe_surface_contact and twice with snap_point_to_surface, builds an orthonormal matrix from frame
 // vectors and transforms the four 16-byte output vectors through it. scale is f12.
-GT_FUNCTION(0x088CA740u, func_088CA740, Void, (Game &game, Ptr<Object_088C969C> self, Ptr<Object_088CA740_1> out, u32 flag, float scale)) {
+GT_FUNCTION(0x088CA740u, sample_surface_basis_and_transform, Void, (Game &game, Ptr<Object_088C969C> self, Ptr<Object_088CA740_1> out, u32 flag, float scale)) {
     flag &= 0xFFu;
     GT_FRAME(0xF0u);
     GT_LOCAL(float[4], local_0, 0u);
@@ -789,10 +789,10 @@ GT_FUNCTION(0x088CB51Cu, get_first_record_second_block, Word, (Game &game)) {
     return func_088CB360(game, 0u) + 0x628u;
 }
 
-// func_088CB7F0(this, a, source, b): with a source, its virtuals +0x10 / +0x14 / +0x18 give +0x60C, +0x610
+// compute_source_placement_points(this, a, source, b): with a source, its virtuals +0x10 / +0x14 / +0x18 give +0x60C, +0x610
 // and +0x614 = +0x610 - the third; the points compute_placement_position gives for +0x610 and +0x614 go to +0x61C and
 // +0x628, y raised by 1.4.
-GT_FUNCTION(0x088CB7F0u, func_088CB7F0, Void, (Game &game, Ptr<Object_088CB668> self, Ptr<Object_088CB668_1> a, u32 source, Ptr<Object_088C4D5C> b)) {
+GT_FUNCTION(0x088CB7F0u, compute_source_placement_points, Void, (Game &game, Ptr<Object_088CB668> self, Ptr<Object_088CB668_1> a, u32 source, Ptr<Object_088C4D5C> b)) {
     constexpr float kLift = 1.4f;
     if (source == 0u) return;
     GT_FRAME(0x40u);
@@ -973,11 +973,11 @@ GT_FUNCTION(0x088CBEB0u, wrap_angles_and_steps, Void, (Game &game, Ptr<Object_08
     }
 }
 
-// func_088CBFD4(): the address of a function-local static object (0x08CE9BA0) built on first use: the guard byte at 0x08CE9B98 is tested; when 0 and cxa_guard_acquire(guard) lets this caller build it, the object gets
+// get_driving_line_disp_flags(): the address of a function-local static object (0x08CE9BA0) built on first use: the guard byte at 0x08CE9B98 is tested; when 0 and cxa_guard_acquire(guard) lets this caller build it, the object gets
 // vtable 0x08CC34D8 (stored in the delay slot of the release), words +4, +0xC, +0x10 = 0 and +0x14 = -1, cxa_guard_release(guard, object) releases the guard, and libc_atexit(0x088CC95C) registers the
 // destructor. v0 = the object's address.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the guard byte already set and cxa_guard_acquire answering 0 (both land on the epilogue with v0 = the object's address): the compared cases always build.
-GT_FUNCTION(0x088CBFD4u, func_088CBFD4, Word, (Game &game)) {
+GT_FUNCTION(0x088CBFD4u, get_driving_line_disp_flags, Word, (Game &game)) {
     constexpr Ptr<s8> guard = table_08CE9B98;
     constexpr Ptr<Object_088CB414> object = &g_08CE9BA0;
     GT_FRAME(0x10u);

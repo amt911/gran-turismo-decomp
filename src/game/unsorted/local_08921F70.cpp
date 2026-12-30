@@ -358,9 +358,9 @@ GT_FUNCTION(0x08957478u, apply_setting_defaults, Void, (Game &game, Ptr<Object_0
 
 // MRenderContext_translate(out, unused, count, args): out is assigned a value object built from the arguments. count == 2:
 // mRootWindow_holder_from(frame +0x40, args) fills a string; with args->+4 == 0 the value is the literal 0x08C8C74C (String_from_text +
-// StringObject_make), else convert_to_string(frame +0x3C, args + 4) fills a second string, func_089BD608(frame +0x40's object) and
+// StringObject_make), else convert_to_string(frame +0x3C, args + 4) fills a second string, resolve_translation_lookup_target(frame +0x40's object) and
 // call_with_joined_path(that, +0x3C's object, func_08A6BF80(...)) look something up and, when found, its text becomes the value;
-// otherwise out takes the +0x3C value. count >= 3 (else v0 = 1): mNode_holder_from / func_089BD608 give a key, the object at
+// otherwise out takes the +0x3C value. count >= 3 (else v0 = 1): mNode_holder_from / resolve_translation_lookup_target give a key, the object at
 // args->+4 fills frame +0x3C (virtual slot 0xC) and the one at args->+8 (when set) frame +0x40; func_089B3688(key, +0x3C,
 // +0x40 strings) finds the entry whose text becomes the value (String_from_text + StringObject_make) or, without one, out takes
 // *(args + 8). The frame strings are released at the end (empty rep 0x08D74FD0, release String_free_block).
@@ -386,7 +386,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
         } else {
             convert_to_string(game, frame.at(0x3Cu), address_of(args->f4));
             const Ptr<Object_08968668> first = checked(game, local_40, text_08CA5170);
-            const Ptr<Object_089B3448> key = func_089BD608(game, first);
+            const Ptr<Object_089B3448> key = resolve_translation_lookup_target(game, first);
             const u32 second_raw = word(game, frame.at(0x3Cu));
             const Ptr<Object_08968668> first_object = local_40;
             const u32 second = checked(game, second_raw, text_08CA517C);
@@ -413,7 +413,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
     }
     mNode_holder_from(game, address_of(local_28), args);
     const Ptr<Object_08968668> holder = checked(game, local_28, text_08CA5184);
-    const Ptr<Object_089B3448> key = func_089BD608(game, holder);
+    const Ptr<Object_089B3448> key = resolve_translation_lookup_target(game, holder);
     gt_core_holder_destroy(game, &local_28);
     const u32 first = checked(game, args->f4, text_08CA50BC);
     call_virtual(game, first, 0xCu, {frame.at(0x3Cu), first});
@@ -437,15 +437,15 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
     release_string(game, frame.at(0x3Cu), kEmpty, kRelease, frame.at(0u));
 }
 
-// func_08BB3B64(vector, position, value): the libstdc++ vector<word>::_M_insert_aux with the pool allocator inlined (the
+// insert_word_into_pool_vector(vector, position, value): the libstdc++ vector<word>::_M_insert_aux with the pool allocator inlined (the
 // allocator of allocate_pool_block: state 0x08D75F5C, first-use set-up behind the guard byte 0x08D75F50). With room: the last word
 // is copied one past the end, the end moves and [position, end - 1) is moved up one word (gt_libc_memmove) before
 // *position = *value. Full: size words double (a word at the maximum 0x3FFFFFFF, throw_length_error(0x08CA0A48); -4 bytes on
 // overflow); (bytes + 7) / 8 + 1 units are taken from the pool's ring (split or unlinked; a pass without fit asks
-// allocate_aligned_with_retry(0x10, units * 8) for more, records it with func_08BB13D4 and merges it into the ring), the prefix is copied
-// (func_08BB1CDC), the new word stored, the suffix copied, the old range destroyed (func_08BB1B8C) and its block returned to
+// allocate_aligned_with_retry(0x10, units * 8) for more, records it with insert_word_with_malloc_growth and merges it into the ring), the prefix is copied
+// (copy_words_for_pool_vector_insert), the new word stored, the suffix copied, the old range destroyed (func_08BB1B8C) and its block returned to
 // the ring; begin / end / capacity are replaced.
-GT_FUNCTION(0x08BB3B64u, func_08BB3B64, Void, (Game &game, Ptr<Object_08BB3B64> vector, Ptr<Object_08BB1CDC_1> position, Ptr<Object_08BB3B64_2> value)) {
+GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Object_08BB3B64> vector, Ptr<Object_08BB1CDC_1> position, Ptr<Object_08BB3B64_2> value)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08BB13D4_2, local_4, 4u);
     constexpr Ptr<Object_08BB13D4> state = &g_08D75F5C;
@@ -527,7 +527,7 @@ GT_FUNCTION(0x08BB3B64u, func_08BB3B64, Void, (Game &game, Ptr<Object_08BB3B64> 
         const u32 vector_capacity = state->f8;
         state->f18 = growth + (growth >> 1);
         if (vector_end == vector_capacity) {
-            func_08BB13D4(game, state, pointer_cast<Object_08BB13D4_1>(vector_end), &local_4);
+            insert_word_with_malloc_growth(game, state, pointer_cast<Object_08BB13D4_1>(vector_end), &local_4);
         } else {
             if (vector_end != 0u) {
                 vector_end->f0 = memory;
@@ -581,11 +581,11 @@ GT_FUNCTION(0x08BB3B64u, func_08BB3B64, Void, (Game &game, Ptr<Object_08BB3B64> 
         found_size = block->f4[0u].f0;
     }
     const Ptr<Object_08BB1B8C> begin_now = vector->f0;
-    const Ptr<Object_08BB1B8C> slot = func_08BB1CDC(game, begin_now, position, pointer);
+    const Ptr<Object_08BB1B8C> slot = copy_words_for_pool_vector_insert(game, begin_now, position, pointer);
     Ptr<Object_08BB1B8C> after_slot = slot;
     if (slot != 0u) slot->f0 = value->f0;
     ++after_slot;
-    const Ptr<Object_08BB1CDC_1> new_end = func_08BB1CDC(game, position, vector->f4, after_slot);
+    const Ptr<Object_08BB1CDC_1> new_end = copy_words_for_pool_vector_insert(game, position, vector->f4, after_slot);
     func_08BB1B8C(game, vector->f0, vector->f4);
     const Ptr<Object_08BB1B8C> old_begin = vector->f0;
     if (old_begin != 0u) {

@@ -191,7 +191,7 @@ GT_FUNCTION(0x08848A48u, mRaceParameter_construct_3, Word, (Game &game, Ptr<mRac
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD568;
     const Ptr<Object_08861CB0_1> sub = static_cast<u32>(operator_new(game, 8u));
-    func_088D671C(game, sub, source);
+    copy_race_parameter_block(game, sub, source);
     self->f14.f0 = sub;
     const u32 flag = static_cast<u32>(g_08D751C0);
     const Ptr<Object_08B8DDF4> slot = pointer_cast<Object_08B8DDF4>(&g_08D751C8);

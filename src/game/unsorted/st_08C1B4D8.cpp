@@ -28,10 +28,10 @@ namespace gt::game {
 using namespace structured;
 
 // Destroys a subtree of the tree `tree`: recurses into each node's +0xC child, frees the node (0x18 bytes) and goes on along +8.
-GT_FUNCTION(0x08C1EC60u, func_08C1EC60, Void, (Game &game, u32 tree, Ptr<Object_08C1EC60_1> node)) {
+GT_FUNCTION(0x08C1EC60u, destroy_global_symbol_tree, Void, (Game &game, u32 tree, Ptr<Object_08C1EC60_1> node)) {
     GT_FRAME(0x10u);
     while (node != 0u) {
-        func_08C1EC60(game, tree, node->fC);
+        destroy_global_symbol_tree(game, tree, node->fC);
         const Ptr<Object_08C1EC60_1> next = node->f8;
         free_memory(game, node);
         node = next;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08C1B4D8u, Class_08CD1E60_construct, Word, (Game &game, Ptr<Object
 
 // Takes the bounds of a range from 0x08C1B7AC and 0x08C1BC9C (object, key), counts the steps between them and passes the range to
 // 0x08C1C304. Returns the count.
-GT_FUNCTION(0x08C1C42Cu, func_08C1C42C, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<u32> key)) {
+GT_FUNCTION(0x08C1C42Cu, erase_dom_node_key_entries, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<u32> key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -77,11 +77,11 @@ GT_FUNCTION(0x08C1C42Cu, func_08C1C42C, Void, (Game &game, Ptr<Object_0896BF44> 
 
 // Takes the bounds of a range from 0x08C1BAF8 and 0x08C1BA58 (object, key), counts the steps between them and passes the range to
 // 0x08C1C4B8. Returns the count.
-GT_FUNCTION(0x08C1C5E0u, func_08C1C5E0, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<u32> key)) {
+GT_FUNCTION(0x08C1C5E0u, erase_attribute_key_entries, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<u32> key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_08B5F174> first = func_08C1BAF8(game, object, key);
+    const Ptr<Object_08B5F174> first = lower_bound_string_for_erase_range_2(game, object, key);
     const Ptr<Object_08B5F174> last = find_upper_bound_by_string(game, object, key);
     u32 count = 0u;
     if (first != last) {
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08C1ED4Cu, insert_int_keyed_node, Word, (Game &game, Ptr<Object_08
 }
 
 // Empties the list with sentinel `list`: destroys the holder at +8 of each node and frees the node (0xC bytes).
-GT_FUNCTION(0x08C1F510u, func_08C1F510, Void, (Game &game, Ptr<Object_08C1F510> list)) {
+GT_FUNCTION(0x08C1F510u, clear_thread_group_holder_list, Void, (Game &game, Ptr<Object_08C1F510> list)) {
     GT_FRAME(0x10u);
     Ptr<Object_08C1F510_next> node = list->f0;
     if (node == list) return;

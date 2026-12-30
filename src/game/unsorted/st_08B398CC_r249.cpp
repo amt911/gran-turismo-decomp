@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B398CCu, parse_pattern_atom, Void, (Game &game, Ptr<Object_08B39
         assign_handle_r249(game.rt, game.ctx, held, address_of(built));
         Class_08CDA908_destroy(game, pointer_cast<Object_08B39804>(&built));
         if (state_holder->f0 != 3u) {
-            state_holder->f0 = func_08B388D4(game, text_08CB5600);
+            state_holder->f0 = report_pattern_error(game, text_08CB5600);
             out->f0 = derived_table;
             out->f4 = 0u;
             Class_08CDA908_destroy(game, held);
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08B416B0u, set_item_group_by_number, Void, (Game &game, Ptr<Object
 
 // (self): clears self + 0xBC. With virtual +0xA0 nonzero, looks up the 64-bit id from the +0xB0 object's virtual +0x3C and
 // flags the entry; else passes its virtual +0x1C pair to 0x08B429D0. Returns 1, or 0 with self + 0xBC = -1.
-GT_FUNCTION(0x08B44F40u, func_08B44F40, Word, (Game &game, Ptr<Object_08B08450> self)) {
+GT_FUNCTION(0x08B44F40u, Class_08CDA9A0_flag_record_from_child_id, Word, (Game &game, Ptr<Object_08B08450> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
     self->fBC = 0u;

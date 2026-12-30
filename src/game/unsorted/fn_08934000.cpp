@@ -21,7 +21,7 @@ using namespace structured;
 
 // Twelve checks on the object in a0, called in order with the object: answers 1 only when every one answers nonzero;
 // the first 0 ends the sequence and answers 0.
-GT_FUNCTION(0x08934238u, func_08934238, Void, (Game &game, Ptr<Object_0892C9F0> object)) {
+GT_FUNCTION(0x08934238u, run_twelve_object_checks, Void, (Game &game, Ptr<Object_0892C9F0> object)) {
     GT_FRAME(0x10u);
     static constexpr u32 checks[] = {0x089338C4u, 0x089339D4u, 0x08933A64u, 0x08933B0Cu, 0x08933BB4u, 0x08933C5Cu,
                                      0x08933EB0u, 0x08933FB8u, 0x08934090u, 0x089324DCu, 0x08934120u, 0x089341A0u};
@@ -279,7 +279,7 @@ GT_FUNCTION(0x08936498u, func_08936498, Word, (Game &game, u32, u32 index)) {
     return (g_08CDDE34 ^ index) == 0u ? 1u : 0u;
 }
 
-// find_value_in_slot(this, _, i) -> the 64-bit (func_08938188(slot i at +0x8C), i), or (-1, -1) when the slot
+// find_value_in_slot(this, _, i) -> the 64-bit (binary_search_table_value_by_name(slot i at +0x8C), i), or (-1, -1) when the slot
 // is empty or that gives -1.
 GT_FUNCTION(0x089364ACu, find_value_in_slot, DoubleWord, (Game &game, Ptr<Object_089364AC> self, Ptr<Object_08838DA8_1> key, u32 i)) {
     const Ptr<Object_08937DE8> slot = self->f8C[i];
@@ -287,7 +287,7 @@ GT_FUNCTION(0x089364ACu, find_value_in_slot, DoubleWord, (Game &game, Ptr<Object
     u32 high = 0xFFFFFFFFu;
     if (slot != 0u) {
         GT_FRAME(0x10u);
-        const u32 r = func_08938188(game, slot, key);
+        const u32 r = binary_search_table_value_by_name(game, slot, key);
         if (r != 0xFFFFFFFFu) {
             low = r;
             high = i;
@@ -297,8 +297,8 @@ GT_FUNCTION(0x089364ACu, find_value_in_slot, DoubleWord, (Game &game, Ptr<Object
 }
 
 // Forwarders: func_0893656C(-, -, a, b) -> SpecDB_extract_table_number(a, b); Class_08CD3038_read_two_words(this, x): func_08AA6404 on
-// (x, this + 8) and (x, this + 12); mColorFace_set_face_color(this): func_089FB570(this + 0x10C), then
-// update_all_levels_full_flag(this); func_08A004D0(this): func_089675A0(this), then func_089B8BA0(this + 0xE8);
+// (x, this + 8) and (x, this + 12); mColorFace_set_face_color(this): assign_element_vector_and_word(this + 0x10C), then
+// update_all_levels_full_flag(this); func_08A004D0(this): mWidget_clear_node_and_member(this), then func_089B8BA0(this + 0xE8);
 // mWidget_set_packing(this, b): mWidget_set_packable(this, b & 0xFF), then mWidget_set_pack_children(this, b & 0xFF).
 GT_FUNCTION(0x0893656Cu, func_0893656C, Word, (Game &game, u32, u32, u32 key_low, u32 key_high)) {
     return SpecDB_extract_table_number(game, key_low, key_high);
@@ -385,9 +385,9 @@ GT_FUNCTION(0x08936A00u, set_mode_by_name, Word, (Game &game, Ptr<Object_08936A0
     const u32 prefix = self + 0xCu;
     const auto compose = [&](u32 item, u32 suffix) {
         libc_strcpy(game, address_of(text), prefix);
-        func_08B7B9AC(game, &text, word(game, kItemNames + item * 4u));
-        func_08B7B9AC(game, &text, word(game, kModeNames + self->f8 * 4u));
-        func_08B7B9AC(game, &text, suffix);
+        append_c_string_at_end(game, &text, word(game, kItemNames + item * 4u));
+        append_c_string_at_end(game, &text, word(game, kModeNames + self->f8 * 4u));
+        append_c_string_at_end(game, &text, suffix);
     };
 
     for (u32 item = 0u; item != 0x2Cu; ++item) {
@@ -408,8 +408,8 @@ GT_FUNCTION(0x08936A00u, set_mode_by_name, Word, (Game &game, Ptr<Object_08936A0
         }
     }
     libc_strcpy(game, address_of(text), prefix);
-    func_08B7B9AC(game, &text, word(game, kModeNames + self->f8 * 4u));
-    func_08B7B9AC(game, &text, text_08CA21D8);
+    append_c_string_at_end(game, &text, word(game, kModeNames + self->f8 * 4u));
+    append_c_string_at_end(game, &text, text_08CA21D8);
     const Ptr<Object_08936A00_title> title = self->f1F0;
     return load_gtst_file(game, pointer_cast<Object_08937CA0>(title), address_of(text), title->f4, title->f8);
 }
@@ -419,7 +419,7 @@ GT_FUNCTION(0x08936C58u, set_mode_by_key, Word, (Game &game, Ptr<Object_08936A00
     u32 first;
     {
         GT_FRAME(0x10u);
-        first = func_0893641C(game, self, key);
+        first = find_table_value_with_fallback(game, self, key);
     }
     return set_mode_by_name(game, self, first);
 }
@@ -477,7 +477,7 @@ GT_FUNCTION(0x08936DBCu, create_instance_2, Void, (Game &game)) {
 // 0x220 (0x08936DF4, a0 = object): stores the vtable 0x08CC67B8 and runs the virtual +4 of the 44 pointers at +0x8C and
 // at +0x13C (four bytes apart, the first one before the count), then of +0x1EC and +0x1F0; 0x08938FCC runs on +0x2D0
 // and the work goes on in it with +0x1F4.
-GT_FUNCTION(0x08936DF4u, func_08936DF4, Word, (Game &game, Ptr<Object_089364AC> self)) {
+GT_FUNCTION(0x08936DF4u, destroy_specdb_tables, Word, (Game &game, Ptr<Object_089364AC> self)) {
     const Ptr<Object_08938E50> lock = self + 0x2D0u;
     {
         GT_FRAME(0x20u);
@@ -554,18 +554,18 @@ GT_FUNCTION(0x0893769Cu, load_indexed_database, Word, (Game &game, Ptr<Object_08
     GT_LOCAL(u8, text, 0u);
 
     libc_strcpy(game, address_of(text), self + 0xCu);
-    func_08B7B9AC(game, &text, table_08CDDE40[index]);
+    append_c_string_at_end(game, &text, table_08CDDE40[index]);
     const Ptr<Object_089382B0> record = static_cast<u32>(operator_new(game, 0x64u));
     Class_08CC67E8_construct_2(game, record);
     self->f13C[index] = record;
     if (func_08936498(game, self, index) != 0u) {
         const Ptr<Object_08938B0C_3> first = find_largest_file_size(game, self, address_of(text), kSeparator);
         const Ptr<Object_08938AA4_1> second = func_08937AFC(game, 0x10u, first);
-        func_08B7B9AC(game, &text, table_08CDDE0C[self->f8]);
-        func_08B7B9AC(game, &text, kSeparator);
+        append_c_string_at_end(game, &text, table_08CDDE0C[self->f8]);
+        append_c_string_at_end(game, &text, kSeparator);
         return load_gtdb_file(game, self->f13C[index], address_of(text), second, first);
     } else {
-        func_08B7B9AC(game, &text, kSeparator);
+        append_c_string_at_end(game, &text, kSeparator);
         return load_gtdb_record(game, self->f13C[index], address_of(text));
     }
 }
@@ -577,7 +577,7 @@ GT_FUNCTION(0x0893769Cu, load_indexed_database, Word, (Game &game, Ptr<Object_08
 // it is harmless.
 GT_FUNCTION(0x089378D4u, set_display_text_by_key, Void, (Game &game, Ptr<Object_089364AC> self, u32 key, u32 last)) {
     GT_FRAME(0x10u);
-    const Ptr<u8> found = func_0893641C(game, self, key);
+    const Ptr<u8> found = find_table_value_with_fallback(game, self, key);
     set_index_by_name(game, self, found);
     frame.close();
     build_display_text(game, self, last);
@@ -652,13 +652,13 @@ GT_FUNCTION(0x08937BFCu, load_gtst_record, Word, (Game &game, Ptr<Object_08937B2
     return (result != 0u) ? field8 : 0xFFFFFFFFu;  // movn v1, s0, v0
 }
 
-// 0x08937CA0 (a0 = the answer, attribute-a3 = the descriptor, t0 is forced to 1): func_08B10170(sp + 0x40, attribute, a2, a3, 1)
+// 0x08937CA0 (a0 = the answer, attribute-a3 = the descriptor, t0 is forced to 1): build_file_record_with_empty_ranges(sp + 0x40, attribute, a2, a3, 1)
 // fills a 0x3C-byte record that is copied down to sp (0x30 bytes in 0x10-byte steps, then three words); a2 lands
 // at +4 and a3 at +8 of the answer; has_gtst_magic(answer, the copied word at sp + 0x34) runs and a non-zero answer
 // makes v0 = a3, else -1 (the original's `movn`).
 GT_FUNCTION(0x08937CA0u, load_gtst_file, Word, (Game &game, Ptr<Object_08937CA0> self, u32 attribute, u32 second, u32 third)) {
     GT_FRAME(0xA0u);
-    func_08B10170(game, frame.at(0x40u), attribute, second, third, 1u);
+    build_file_record_with_empty_ranges(game, frame.at(0x40u), attribute, second, third, 1u);
     // The original copies from $s0 (sp + 0x40) up to $a3 (sp + 0x70) down to sp in 0x10-byte steps, then the three
     // words at sp + 0x70.
     u32 from = frame.at(0x40u);

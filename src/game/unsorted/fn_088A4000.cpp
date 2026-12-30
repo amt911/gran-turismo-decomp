@@ -245,7 +245,7 @@ GT_FUNCTION(0x088A4830u, Class_08CC29A8_is_path_point_set, Word, (Game &game, Pt
 // 0x088A4A9C (a0 = object): constructor. Vtable 0x08CC29A8, the sub-objects at +8 / +0x20 / +0x270 built in place, the
 // block at +0x318, then 4 x 0x18, 4 x 0x1C and 4 x 0xC element loops (a counter running 3 -> -1, four passes each), the
 // 0x08B4E648 temporary on the frame for 0x088A42BC, and an 0x80-byte clear at +0x1E8; v0 is that clear's result.
-GT_FUNCTION(0x088A4A9Cu, func_088A4A9C, Word, (Game &game, Ptr<Object_088A3654> self)) {
+GT_FUNCTION(0x088A4A9Cu, construct_object_with_1400_value, Word, (Game &game, Ptr<Object_088A3654> self)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_088A42BC_1, local_0, 0u);
     self->f0[0u] = methods_08CC29A8;
@@ -338,14 +338,14 @@ GT_FUNCTION(0x088A4A9Cu, func_088A4A9C, Word, (Game &game, Ptr<Object_088A3654> 
     return gt_libc_memset(game, self + 0x1E8u, 0u, 0x80u);
 }
 
-// func_088A4D18(self): a constructor. self[0] = D_08CC29A8 (0x08CC29A8), self[4] = 0, create_car_parameter(self + 8, 0), self[0x10] = D_08CC2AC8, self[0x14] =
+// construct_mcar_object_member(self): a constructor. self[0] = D_08CC29A8 (0x08CC29A8), self[4] = 0, create_car_parameter(self + 8, 0), self[0x10] = D_08CC2AC8, self[0x14] =
 // 1375.0f (0x44AF0000), self[0x18] = 0, self[0x20] = D_08CC2CB8 and the block at self + 0x20 (b): b[4] = D_08CC2DDC, b[8] = self, b[0x18] = 1, b[0x30] =
 // 1.0f and zeroed fields; four 0x18-byte entries from self + 0x5C ({0, 1.0f, 0, byte 0}),
 // b[0xA0] = 0x12345678, four 0x1C-byte entries from b + 0xA4 (D_08CC2DF8 / D_08CC2E78 vtable words and zeros), four 0xC-byte entries from b + 0x114
 // (D_08CC2E48), the fields 0x1A0-0x1BE of b, reset_entry_tables_2(b, 0), self[0x268] / [0x269], create_shared_instance(self + 0x270), the block at self + 0x318 (D_08CC2C30,
 // D_08CC2C4C, -1 halfword / words), build_slot_table_3(self + 0x41C, self + 0x34C, self + 0x40C, 4),
 // an identity matrix on the stack (func_08B4E648) handed to Class_08CC29A8_set_or_derive_transform(self, matrix), the fields 0x2D8-0x2F4 and memset(self + 0x1E8, 0, 0x80).
-GT_FUNCTION(0x088A4D18u, func_088A4D18, Void, (Game &game, Ptr<Object_088A3654> self)) {
+GT_FUNCTION(0x088A4D18u, construct_mcar_object_member, Void, (Game &game, Ptr<Object_088A3654> self)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_088A42BC_1, local_0, 0u);
     self->f0[0u] = methods_08CC29A8;
@@ -447,7 +447,7 @@ GT_FUNCTION(0x088A4D18u, func_088A4D18, Void, (Game &game, Ptr<Object_088A3654> 
 // its handles at +0x338 / +0x33C and 0x08BAC238 / 0x08B35254 on +0x32C / +0x330), the object at +0x274 (virtual slot 0 with the word at +0x270;
 // both cleared), the four 0xC-byte sub-objects at +0x134..+0x158 and the four 0x1C-byte ones at +0xC4..+0x118 destroyed in reverse
 // (slot 0 of each), 0x088A7548(this + 8). v0 = 0x08CC2AE8 (the final vtable word).
-GT_FUNCTION(0x088A4F94u, func_088A4F94, Word, (Game &game, Ptr<Object_088A4F94> self)) {
+GT_FUNCTION(0x088A4F94u, destroy_car_object_member, Word, (Game &game, Ptr<Object_088A4F94> self)) {
     GT_FRAME(0x30u);
     self->f0 = methods_08CC29A8;
     Class_08CC29A8_reset_and_detach_car(game, pointer_cast<Object_088A3654>(self));
@@ -539,7 +539,7 @@ GT_FUNCTION(0x088A5804u, CarParameter_tuner_id, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x088A5814u, func_088A5814, Void, (Game &game, Ptr<Object_0881AFA0_1> first, Ptr<Object_0881AFA0_1> second)) {
     (void)first;
     (void)second;
-    func_088A5660(game, first->f0[0u].f0, second->f0[0u].f0);
+    copy_record_void_2(game, first->f0[0u].f0, second->f0[0u].f0);
 }
 
 GT_FUNCTION(0x088A5944u, CarParameter_team_id, Word, (Game &game, Ptr<Object_088A5944> self)) {
@@ -647,7 +647,7 @@ GT_FUNCTION(0x088A5D3Cu, CarParameter_set_obtain_id, Word, (Game &game, Ptr<Obje
 
 // 0x088A5DB8(holder, argument): when is_current_record_key_equal(word(holder)) answers 0 the object is created (flag kept) and
 // create_level_record_data runs; then find_entry_by_rank_and_value(word(holder)->+0x4C0, 0x1A, argument) runs, the creation path releases with
-// func_088A5748, and v0 is 1 unless both answer words are -1 (v1 stays -1, as the listing leaves it).
+// release_and_clear_held_object, and v0 is 1 unless both answer words are -1 (v1 stays -1, as the listing leaves it).
 GT_FUNCTION(0x088A5DB8u, CarParameter_has_tire_category, Word, (Game &game, Ptr<Object_088A5DB8> holder, u32 argument_value)) {
     GT_FRAME(0x20u);
     bool created = false;
@@ -660,7 +660,7 @@ GT_FUNCTION(0x088A5DB8u, CarParameter_has_tire_category, Word, (Game &game, Ptr<
         object = holder->f0;
     }
     const u64 answer = find_entry_by_rank_and_value(game, Ptr<Object_088A5450>(object)->f4C0, 0x1Au, argument_value);
-    if (created) func_088A5748(game, holder->f0);
+    if (created) release_and_clear_held_object(game, holder->f0);
     high_word_before(game, 0xFFFFFFFFu);
     return static_cast<u32>(answer) != 0xFFFFFFFFu || static_cast<u32>(answer >> 32) != 0xFFFFFFFFu ? 1u : 0u;
 }
@@ -804,7 +804,7 @@ GT_FUNCTION(0x088A6F74u, func_088A6F74, Word, (Game &game, Ptr<Object_088A6F74> 
 }
 
 GT_FUNCTION(0x088A719Cu, CarParameter_clear, Word, (Game &game, Ptr<Object_0881AFA0_1> self)) {
-    return func_088A70CC(game, self->f0[0u].f0);
+    return reset_car_parameter_record(game, self->f0[0u].f0);
 }
 
 // func_088A7308(handle) -> read_serialized_data of the handle's object (+0x0).
@@ -815,7 +815,7 @@ GT_FUNCTION(0x088A7308u, func_088A7308, Word, (Game &game, Ptr<Object_08866510_3
 GT_FUNCTION(0x088A7398u, Class_08CC2BD0_clone, Word, (Game &game, Ptr<Object_088A532C> argument_value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088A5450> block = static_cast<u32>(operator_new(game, 0x4D8u));
-    func_088A7310(game, block);
+    construct_car_parameter(game, block);
     copy_from_3(game, block, pointer_cast<Object_088A5450_1>(argument_value));
     return block;
 }
@@ -871,7 +871,7 @@ GT_FUNCTION(0x088A7A74u, create_car_parameter_2, Word, (Game &game, Ptr<Object_0
         object = allocated;
     } else {
         const Ptr<Object_088A5450> allocated = static_cast<u32>(operator_new(game, 0x4D8u));
-        func_088A7310(game, allocated);
+        construct_car_parameter(game, allocated);
         object = allocated;
     }
     out->f0[0u].f0 = object;
@@ -886,10 +886,10 @@ GT_FUNCTION(0x088A7A74u, create_car_parameter_2, Word, (Game &game, Ptr<Object_0
     return CarParameter_clear(game, out);
 }
 
-// func_088A7B3C(holder *out, const handle *source, bool pooled): out = a new 1240-byte race object (pooled:
-// func_08B2B3EC, func_088A73E4, vtable 0x08CC2BE8; else operator_new / func_088A7310) with the shared
+// copy_mcar_parameter_object(holder *out, const handle *source, bool pooled): out = a new 1240-byte race object (pooled:
+// func_08B2B3EC, func_088A73E4, vtable 0x08CC2BE8; else operator_new / construct_car_parameter) with the shared
 // static 0x08D75F30 (vtable 0x08CC2C00), then copy_from_3(it, the source's object).
-GT_FUNCTION(0x088A7B3Cu, func_088A7B3C, Void, (Game &game, Ptr<Object_0881AFA0_1> out, Ptr<Object_08857B24_1> source, u32 pooled)) {
+GT_FUNCTION(0x088A7B3Cu, copy_mcar_parameter_object, Void, (Game &game, Ptr<Object_0881AFA0_1> out, Ptr<Object_08857B24_1> source, u32 pooled)) {
     constexpr Ptr<u8> kGuard = pointer_cast<u8>(&g_08D75F28);
     constexpr u32 kStatic = &g_08D75F30;
     {
@@ -901,7 +901,7 @@ GT_FUNCTION(0x088A7B3Cu, func_088A7B3C, Void, (Game &game, Ptr<Object_0881AFA0_1
             Ptr<Object_088A5450>(object)->f0 = methods_08CC2BE8;
         } else {
             object = static_cast<u32>(operator_new(game, 1240u));
-            (void)func_088A7310(game, object);
+            (void)construct_car_parameter(game, object);
         }
         out->f0[0u].f0 = object;
         if (*kGuard == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(kGuard))) != 0u) {

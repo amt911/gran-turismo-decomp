@@ -43,7 +43,7 @@ GT_FUNCTION(0x08875860u, func_08875860, Word, (Game &game, Ptr<Object_088756F0> 
 }
 
 // Looks up the object held at *self through 0x0886B010 and, when found, tail-calls 0x0886B060 on it.
-GT_FUNCTION(0x08875878u, func_08875878, Word, (Game &game, Ptr<Object_08875878> self)) {
+GT_FUNCTION(0x08875878u, resolve_target_from_bound_object, Word, (Game &game, Ptr<Object_08875878> self)) {
     u32 result = 0u;
     u32 target = 0u;
     {

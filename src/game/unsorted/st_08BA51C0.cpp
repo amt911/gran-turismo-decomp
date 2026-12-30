@@ -140,17 +140,17 @@ GT_FUNCTION(0x08BA6544u, Class_08CC1748_apply_tracks_to_entry, Word, (Game &game
 }
 
 // Fills the (value, shared block) pairs in [a0, a1) with the pair at a2, keeping the reference counts.
-GT_FUNCTION(0x08BA7770u, func_08BA7770, Void, (Game &game, u32 first, u32 last, u32 source)) {
+GT_FUNCTION(0x08BA7770u, fill_shared_pairs, Void, (Game &game, u32 first, u32 last, u32 source)) {
     fill_pairs_140(game, first, last, source);
 }
 
 // Fills the (value, shared block) pairs in [a0, a1) with the pair at a2, keeping the reference counts.
-GT_FUNCTION(0x08BA7880u, func_08BA7880, Void, (Game &game, Ptr<Object_08BA76B8_1> first, Ptr<Object_08BA76B8_1> last, u32 source)) {
+GT_FUNCTION(0x08BA7880u, fill_inserted_shared_pairs, Void, (Game &game, Ptr<Object_08BA76B8_1> first, Ptr<Object_08BA76B8_1> last, u32 source)) {
     fill_pairs_140(game, first, last, source);
 }
 
 // Copy-constructs the shared pairs of [value, a1) at a2; returns the end of the copy.
-GT_FUNCTION(0x08BA7F84u, func_08BA7F84, Word, (Game &game, u32 value, u32 end, Ptr<Object_08BA76B8> destination)) {
+GT_FUNCTION(0x08BA7F84u, copy_construct_shared_pair_range, Word, (Game &game, u32 value, u32 end, Ptr<Object_08BA76B8> destination)) {
     return copy_construct_pairs_140(game, value, end, destination);
 }
 
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08BA9158u, func_08BA9158, Word, (Game &game, u32 value, u32 end, P
 }
 
 // Copy-constructs the shared pairs of [value, a1) at a2; returns the end of the copy.
-GT_FUNCTION(0x08BA91A8u, func_08BA91A8, Void, (Game &game, u32 value, Ptr<Object_08BA8D90_1> end, Ptr<Object_08BA8D90_1> destination)) {
+GT_FUNCTION(0x08BA91A8u, copy_shared_pairs_for_vector, Void, (Game &game, u32 value, Ptr<Object_08BA8D90_1> end, Ptr<Object_08BA8D90_1> destination)) {
     copy_construct_pairs_140(game, value, end, destination);
 }
 

@@ -142,7 +142,7 @@ GT_FUNCTION(0x08B50174u, set_rotation_between_vector_pairs, Void, (Game &game, P
 }
 
 // Destructor: puts back the class's table and ends in virtual +4 of the object held at +0xC20, if there is one.
-GT_FUNCTION(0x08B5168Cu, func_08B5168C, Word, (Game &game, Ptr<Object_08B51508> object)) {
+GT_FUNCTION(0x08B5168Cu, destroy_held_child_via_vtable, Word, (Game &game, Ptr<Object_08B51508> object)) {
     const Ptr<Object_08B51EE8> held = object->fC20;
     object->f0 = methods_08CDAC58;
     if (held == 0u) {

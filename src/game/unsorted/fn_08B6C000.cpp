@@ -112,7 +112,7 @@ GT_FUNCTION(0x08B6C518u, reduce_large_double_angle, Word, (Game &game, u32 x_add
         return static_cast<s32>(compare_doubles_2(game, low(a), high(a), low(b), high(b)));
     };
     const auto not_equal = [&](u64 a, u64 b) {
-        return func_08B71980(game, low(a), high(a), low(b), high(b));
+        return compare_doubles_for_power(game, low(a), high(a), low(b), high(b));
     };
     const auto floor_ = [&](u64 value) { return compute_floor(game, low(value), high(value)); };
     const auto scalbn = [&](u64 value, s32 shift) {

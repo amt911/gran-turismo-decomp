@@ -80,7 +80,7 @@ GT_FUNCTION(0x088B18D8u, forward_record_word, Void, (Game &game, u32 object, u32
 
 // 1 when one of the first (at most two) points of other (virtual 0x10) passes a distance test against the segment that object's
 // shape sweeps for that point, else 0.
-GT_FUNCTION(0x088B1C94u, func_088B1C94, Word, (Game &game, Ptr<Object_088B1C94> object, u32 other)) {
+GT_FUNCTION(0x088B1C94u, test_points_against_swept_shape, Word, (Game &game, Ptr<Object_088B1C94> object, u32 other)) {
     GT_FRAME(0xB0u);
     if (object == 0u || call_virtual(game, object, 8u, {object}).v0 == 0u || other == 0u) {
         return 0u;
@@ -209,12 +209,12 @@ GT_FUNCTION(0x088B43C8u, Class_08CC31B8_forward_value_to_member_alternate, Word,
 
 // 0x088B5414 with (0, 0xFFFF).
 GT_FUNCTION(0x088B551Cu, func_088B551C, Word, (Game &game)) {
-    return func_088B5414(game, 0u, 0xFFFFu);
+    return construct_static_object_and_register_destructor(game, 0u, 0xFFFFu);
 }
 
 // 0x088B5414 with (1, 0xFFFF).
 GT_FUNCTION(0x088B5528u, func_088B5528, Word, (Game &game)) {
-    return func_088B5414(game, 1u, 0xFFFFu);
+    return construct_static_object_and_register_destructor(game, 1u, 0xFFFFu);
 }
 
 // Entry for a record {row, count}: rows of 72 bytes start at table+0xA4 and entry count-1 (8 bytes each) is returned; a count

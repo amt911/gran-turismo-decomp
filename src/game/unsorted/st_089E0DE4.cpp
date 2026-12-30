@@ -180,13 +180,13 @@ GT_FUNCTION(0x089E4854u, mImageFace_load_blur_y, Void, (Game &game, Ptr<mImageFa
 // fields; unless bit 2 of +0x150 is set, the result is adjusted against those limits.
 GT_FUNCTION(0x089E55E4u, get_vertical_scroll_offset, Float, (Game &game, Ptr<Object_089699D8> self)) {
     GT_FRAME(0x20u);
-    if (signed_of(func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self))) < 0) {
+    if (signed_of(compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self))) < 0) {
         return 0.0f;
     }
     const float start = self->f150.f14 + static_cast<float>(s16_at(game, self + 0x12Au));
     const float upper = get_height_minus_margins(game, pointer_cast<Object_089E4E3C>(self));
     const float lower = get_total_height(game, self);
-    const s32 count = signed_of(func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self)));
+    const s32 count = signed_of(compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self)));
     const float step = self->f144;
     const u32 flags = self->f150.f0;
     const float offset = psp_mul(step, self->f150.f14);

@@ -44,7 +44,7 @@ GT_FUNCTION(0x08921290u, Class_08CC5F40_construct, Word, (Game &game, Ptr<Object
         self->f0 = methods_08CC5F40;
         self->f8 = third;
     }
-    return func_0892125C(game, self);
+    return Class_08CC5F40_initialize_default_object_fields(game, self);
 }
 
 // Same constructor as 0x08921290: base 0x08925FE4(object, a1), vtable 0x08CC5F40, a2 at +8, tail call 0x0892125C(object).
@@ -56,7 +56,7 @@ GT_FUNCTION(0x089212D4u, Class_08CC5F40_construct_2, Word, (Game &game, Ptr<Obje
         self->f0 = methods_08CC5F40;
         self->f8 = third;
     }
-    return func_0892125C(game, self);
+    return Class_08CC5F40_initialize_default_object_fields(game, self);
 }
 
 // Constructor (a0 = object, a2 = word, flag_word = flag byte): base 0x08925FE4(object), vtable 0x08CC6000, a2 at +8, zeroed

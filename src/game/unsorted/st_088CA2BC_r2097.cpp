@@ -79,7 +79,7 @@ GT_FUNCTION(0x088DC1F0u, ensure_pending_object_ready, Word, (Game &game, Ptr<Obj
         const Ptr<Object_088DE24C_2> slot = object->f5E8.f28.f2C.f4;
         result = 0u;
         if (slot != 0u) {
-            if (func_088E58DC(game, pointer_cast<u32>(slot)) == 0u) {
+            if (activate_pending_object_pair(game, pointer_cast<u32>(slot)) == 0u) {
                 const Ptr<Object_08891080_2> owner = word(game, object + 0x148u);
                 const Ptr<Object_088DE24C_2> released = object->f5E8.f28.f2C.f4;
                 const u32 value = call_virtual(game, owner, 0x70u, {owner}).v0;

@@ -27,7 +27,7 @@ namespace gt::game {
 using namespace structured;
 
 // get_current_thread_object() -> the object of the current thread in the map at 0x08CFF120: found, or a new 8-byte object (operator_new, construct_with_fixed_string) inserted
-// under the key func_08B2E750() (func_08C1ED14 / func_08C1EEEC), all under the lock get_static_light_mutex().
+// under the key func_08B2E750() (lower_bound_current_thread_map / insert_thread_object_entry), all under the lock get_static_light_mutex().
 GT_FUNCTION(0x08A5CB28u, get_current_thread_object, Word, (Game &game)) {
     constexpr Ptr<Object_089BA6E8_2> kMap = &g_08CFF120;
     constexpr u32 kEnd = &g_08CFF124;
@@ -35,21 +35,21 @@ GT_FUNCTION(0x08A5CB28u, get_current_thread_object, Word, (Game &game)) {
     put(game, frame.at(0u), func_08B2E750(game));
     const u32 lock = get_static_light_mutex(game);
     (void)gt_libc_page_heap_heap_lock(game, lock);
-    const Ptr<Object_08B5F174> node = func_08C1ECC0(game, pointer_cast<Object_08C1ECC0>(kMap), frame.at(0u));
+    const Ptr<Object_08B5F174> node = find_current_thread_map_node(game, pointer_cast<Object_08C1ECC0>(kMap), frame.at(0u));
     u32 object;
     if (node != kEnd) {
         object = node->f10.f4;
     } else {
         object = static_cast<u32>(operator_new(game, 8u));
         (void)construct_with_fixed_string(game, object);
-        const Ptr<Object_08B5F174> position = func_08C1ED14(game, kMap, frame.at(0u));
+        const Ptr<Object_08B5F174> position = lower_bound_current_thread_map(game, kMap, frame.at(0u));
         const u32 key = word(game, frame.at(0u));
         if (position != kEnd && !(static_cast<s32>(key) < static_cast<s32>(position->f10.f0))) {
             position->f10.f4 = object;
         } else {
             put(game, frame.at(4u), key);
             put(game, frame.at(8u), 0u);
-            const Ptr<Object_08C1EEEC_result> inserted = func_08C1EEEC(game, kMap, position, frame.at(4u));
+            const Ptr<Object_08C1EEEC_result> inserted = insert_thread_object_entry(game, kMap, position, frame.at(4u));
             inserted->f14 = object;
         }
     }
@@ -325,8 +325,8 @@ GT_FUNCTION(0x08A5D5ECu, Class_08CD2578_construct_2, Word, (Game &game, Ptr<Obje
     return result;
 }
 
-// func_08A5D638(this): its destructor — vtable, release +0x10, destroy the holder at +0xC, base destructor.
-GT_FUNCTION(0x08A5D638u, func_08A5D638, Word, (Game &game, Ptr<Object_08A5D638> self)) {
+// destroy_holder_and_weak_reference(this): its destructor — vtable, release +0x10, destroy the holder at +0xC, base destructor.
+GT_FUNCTION(0x08A5D638u, destroy_holder_and_weak_reference, Word, (Game &game, Ptr<Object_08A5D638> self)) {
     constexpr u32 kVtable2578 = methods_08CD2578;
     self->f0 = kVtable2578;
     {
@@ -496,7 +496,7 @@ GT_FUNCTION(0x08A5DC48u, convert_to_ulong, Word, (Game &game, Ptr<u32> out, Ptr<
     }
     GT_FRAME(0x30u);
     GT_LOCAL(u32, made, 0u);
-    func_08AA2330(game, address_of(made), source);
+    convert_cell_to_ulong(game, address_of(made), source);
     u32 holds = 0u;
     const u32 value = made;
     if (value != 0u) {
@@ -535,7 +535,7 @@ GT_FUNCTION(0x08A5E018u, make_zero_long_object, Word, (Game &game, Ptr<u32> self
     return Holder_copy(game, self, frame.at(0u));
 }
 
-GT_FUNCTION(0x08A5E070u, func_08A5E070, Void, (Game &game, Ptr<u32> out)) {
+GT_FUNCTION(0x08A5E070u, construct_zero_long, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0x0u);
     const Ptr<Object_08A5D7A0> node = allocate_memory(game, 0x20u, 4u);
@@ -547,7 +547,7 @@ GT_FUNCTION(0x08A5E070u, func_08A5E070, Void, (Game &game, Ptr<u32> out)) {
 GT_FUNCTION(0x08A5E0C8u, assign_zero_long, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_08A5E070(game, &made);
+    construct_zero_long(game, &made);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
@@ -625,7 +625,7 @@ GT_FUNCTION(0x08A5E91Cu, compare_less_2, Void, (Game &game, Ptr<Object_08A5E91C>
     gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A5EACCu, func_08A5EACC, Word, (Game &game, Ptr<Object_08A5EACC> self, u32 out)) {
+GT_FUNCTION(0x08A5EACCu, negate_long_value_into_out, Word, (Game &game, Ptr<Object_08A5EACC> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 negated_low = 0u - self->f18;
@@ -1019,7 +1019,7 @@ GT_FUNCTION(0x08A5FCACu, hUInt_destroy_and_free, Void, (Game &game, Ptr<hUInt> s
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08A5FDE8u, func_08A5FDE8, Word, (Game &game, Ptr<Object_08A5FDE8> self, u32 result_holder, u32, Ptr<Object_08A5FDE8_3> factor_holder)) {
+GT_FUNCTION(0x08A5FDE8u, multiply_word_field_by_boxed_value, Word, (Game &game, Ptr<Object_08A5FDE8> self, u32 result_holder, u32, Ptr<Object_08A5FDE8_3> factor_holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A5FDE8_object> object = factor_holder->f0;

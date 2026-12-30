@@ -29,7 +29,7 @@ bool last_bit_set(Runtime &rt, u32 bitset, s32 count) {
 
 } // namespace
 
-GT_FUNCTION(0x0897B6E4u, func_0897B6E4, Word, (Game &game, Ptr<Object_089771F4> self)) {
+GT_FUNCTION(0x0897B6E4u, process_queued_event_entries, Word, (Game &game, Ptr<Object_089771F4> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, ref, 0u);
     Holder_copy(game, &ref, &g_08CF6ED8);

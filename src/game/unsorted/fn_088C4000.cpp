@@ -334,10 +334,10 @@ GT_FUNCTION(0x088C5324u, skip_marked_records_forward, Word, (Game &game, Ptr<u32
     return static_cast<u32>(i);
 }
 
-GT_FUNCTION(0x088C53C8u, func_088C53C8, Word, (Game &game)) {
+GT_FUNCTION(0x088C53C8u, create_object, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0889867C_1> object = static_cast<u32>(operator_new(game, 8u));
-    (void)func_088C63FC(game, object);
+    (void)construct_object_with_child_block(game, object);
     return object;
 }
 
@@ -495,7 +495,7 @@ GT_FUNCTION(0x088C634Cu, func_088C634C, Word, (Game &game, Ptr<Object_0889867C_1
     return initialize_track_line(game, pointer_cast<Object_088C544C>(self->f4), source);
 }
 
-// func_088C63A8 with other constants:
+// destroy_object_and_child with other constants:
 GT_FUNCTION(0x088C6354u, Class_08CC3348_destroy, Word, (Game &game, Ptr<Object_0889867C_1> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_0889867C_1_0>(methods_08CC3348);
@@ -510,7 +510,7 @@ GT_FUNCTION(0x088C6354u, Class_08CC3348_destroy, Word, (Game &game, Ptr<Object_0
 
 // Stores the vtable 0x08CC3348 at *this, then (if +4 is set) the child gets vtable 0x08CC33A8 and operator_delete on it;
 // finally *this gets the vtable 0x08CC33C0, which is the result.
-GT_FUNCTION(0x088C63A8u, func_088C63A8, Word, (Game &game, Ptr<Object_088C63A8> self)) {
+GT_FUNCTION(0x088C63A8u, destroy_object_and_child, Word, (Game &game, Ptr<Object_088C63A8> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC3348;
     const Ptr<Object_088C541C> child = self->f4;
@@ -522,7 +522,7 @@ GT_FUNCTION(0x088C63A8u, func_088C63A8, Word, (Game &game, Ptr<Object_088C63A8> 
     return methods_08CC33C0;
 }
 
-GT_FUNCTION(0x088C63FCu, func_088C63FC, Void, (Game &game, Ptr<Object_0889867C_1> self)) {
+GT_FUNCTION(0x088C63FCu, construct_object_with_child_block, Void, (Game &game, Ptr<Object_0889867C_1> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_0889867C_1_0>(methods_08CC3348);
     const Ptr<Object_088C541C> block = static_cast<u32>(operator_new(game, 0x18u));

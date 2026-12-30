@@ -351,7 +351,7 @@ GT_FUNCTION(0x088554D8u, MCarParameter_setSuitableTires, Void, (Game &game, u32,
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_088554D8_table> table = Ptr<Object_088554D8_object>(object)->f0;
         call_pointer(game, table->fC, {frame.at(0x8u), object});
-        low = static_cast<u32>(both_2 = func_08931014(game, word(game, frame.at(0x8u))));
+        low = static_cast<u32>(both_2 = get_specdb_slot_34_value(game, word(game, frame.at(0x8u))));
         high = static_cast<u32>(both_2 >> 32);
         const u32 data = word(game, frame.at(0x8u));
         const u32 header = data - 0xCu;
@@ -597,9 +597,9 @@ GT_FUNCTION(0x088579E8u, MCarParameter_getGTPerformanceIndex, Word, (Game &game,
     return gt_core_holder_destroy(game, &temporary);
 }
 
-// func_08857D64(this = a0, flag = flag_word as a byte): the same construction with vtable 0x08CBD238, an 8-byte block
+// construct_car_parameter_from_flag(this = a0, flag = flag_word as a byte): the same construction with vtable 0x08CBD238, an 8-byte block
 // built by 0x088A79AC(block, flag), and the static 0x08D751E8 (vtable 0x08CBF2D8) behind the guard 0x08D751E0.
-GT_FUNCTION(0x08857D64u, func_08857D64, Word, (Game &game, Ptr<Object_0881B068> self, u32 flag_word)) {
+GT_FUNCTION(0x08857D64u, construct_car_parameter_from_flag, Word, (Game &game, Ptr<Object_0881B068> self, u32 flag_word)) {
     constexpr u32 kGuard = &g_08D751E0;
     constexpr u32 kStatic = &g_08D751E8;
     const u32 flag = flag_word & 0xFFu;

@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B44698u, remove_requested_entry, Word, (Game &game, Ptr<Object_0
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(Object_08B3E788, local_8, 8u);
     const Ptr<Object_08B3EBF4> block = address_of(self->f8DC);
-    Ptr<Object_08B42618_1> entry = func_08B3F210(game, block, request->f0);
+    Ptr<Object_08B42618_1> entry = find_element_by_primary_key(game, block, request->f0);
     if (entry == 0u) entry = find_record_by_key_2(game, block, request + 0x1Au);
     if (entry != 0u) {
         const u32 key = request->f0;

@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A7A0D8u, set_or_erase_entry_2, Void, (Game &game, Ptr<Object_08A
         Holder_make_empty(game, empty);
         Symbol_copy(game, name, key);
         Holder_copy_3(game, copy, empty);
-        const Ptr<Object_08B5F174> node = func_08C25E64(game, tree, hint, name);
+        const Ptr<Object_08B5F174> node = insert_hinted_tree_value(game, tree, hint, name);
         gt_core_holder_destroy(game, copy);
         Symbol_release(game, name);
         gt_core_holder_destroy(game, empty);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A7A0D8u, set_or_erase_entry_2, Void, (Game &game, Ptr<Object_08A
         header->f4.f8 = pointer_cast<Object_08B93AE8_result>(end);
         header->f4.fC = pointer_cast<Object_08B93AE8_result>(end);
         self->f10 = header;
-        const Ptr<Object_08B5F174> hint = func_08C25AF4(game, header, key);
+        const Ptr<Object_08B5F174> hint = find_tree_lower_bound(game, header, key);
         Ptr<Object_08B5F174> node = hint;
         if (hint == end || *key < hint->f10.f0)
             node = insert_node(header, hint, &empty_ref, &symbol, &symbol2);
@@ -66,14 +66,14 @@ GT_FUNCTION(0x08A7A0D8u, set_or_erase_entry_2, Void, (Game &game, Ptr<Object_08A
         assign_value(node);
         return;
     }
-    const Ptr<Object_08B5F174> found = func_08C25C78(game, self->f10, key);
+    const Ptr<Object_08B5F174> found = find_exact_tree_node(game, self->f10, key);
     const Ptr<Object_089BA6E8_2> tree = self->f10;
     const Ptr<Object_08B5F174> end = tree + 4u;
     if (found == end) {
         if (value->f0 == 0u) {
             return;
         }
-        const Ptr<Object_08B5F174> hint = func_08C25AF4(game, tree, key);
+        const Ptr<Object_08B5F174> hint = find_tree_lower_bound(game, tree, key);
         Ptr<Object_08B5F174> node = hint;
         if (hint == end || *key < hint->f10.f0)
             node = insert_node(tree, hint, &empty_ref2, &symbol3, &symbol4);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A7A0D8u, set_or_erase_entry_2, Void, (Game &game, Ptr<Object_08A
     if (count != 0u) return;
     self->f10 = 0u;
     if (current == 0u) return;
-    func_08C25BFC(game, current, current->f4.f4);
+    destroy_symbol_keyed_subtree(game, current, current->f4.f4);
     free_memory(game, current);
 }
 
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08A7BD0Cu, hModule_enlist_class, Word, (Game &game, u32 selector, 
 
 // Sets the holder `out` (a1) to a bool object: self's 64-bit value (+0x1C:+0x18) is below the one returned by *ptr's (a3)
 // virtual +0x40, signed on the high word. Built in a frame temporary that is dropped afterwards.
-GT_FUNCTION(0x08A83AC0u, func_08A83AC0, Word, (Game &game, Ptr<Object_08A83AC0> self, u32 out, u32, Ptr<Object_08A83AC0_3> ptr)) {
+GT_FUNCTION(0x08A83AC0u, pair_less_than_holder, Word, (Game &game, Ptr<Object_08A83AC0> self, u32 out, u32, Ptr<Object_08A83AC0_3> ptr)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 object = ptr->f0;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08A84990u, hLocalVariable_get_held_value, Word, (Game &game, Ptr<h
 
 // Adds 1.0 to the float at self+0x14, has 0x08A87EEC build an object from the OLD value in a frame slot, assigns it to the
 // holder `out` (a1) unless that is the slot, then destroys the slot.
-GT_FUNCTION(0x08A888F0u, func_08A888F0, Word, (Game &game, Ptr<Object_08A888F0> self, u32 out)) {
+GT_FUNCTION(0x08A888F0u, increment_float_member_postfix, Word, (Game &game, Ptr<Object_08A888F0> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const float previous = self->f14;

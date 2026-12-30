@@ -26,7 +26,7 @@ namespace {
 // Builds an entry from `seed` into the holder `result`, copies it into `out` and destroys both holders.
 u32 build_entry(Game &game, u32 out, u32 key, u32 seed, u32 temporary, u32 result) {
     func_08A924F0(game, temporary, seed);
-    func_08A91A38(game, result, key, temporary);
+    build_named_value_wrapper_2(game, result, key, temporary);
     if (out != result) gt_core_holder_reset(game, out, word(game, result));
     gt_core_holder_destroy(game, result);
     return gt_core_holder_destroy(game, temporary);

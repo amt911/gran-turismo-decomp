@@ -57,7 +57,7 @@ void destroy_with_members(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x0898310Cu, func_0898310C, Void, (Game &game, Ptr<mToolTipFace> self)) {
+GT_FUNCTION(0x0898310Cu, destroy_tooltip_face, Void, (Game &game, Ptr<mToolTipFace> self)) {
     destroy_with_members(game, self);
 }
 

@@ -373,7 +373,7 @@ GT_FUNCTION(0x08847144u, MRaceParameter_useLaunchData, Void, (Game &game, u32, u
 // MSystemCondition.IsExitGame() -> integer result of the system query.
 GT_FUNCTION(0x08A29540u, MSystemCondition_IsExitGame, Void, (Game &game, u32 result)) {
     GT_FRAME(0x20u);
-    return_integer(game, result, frame.at(0u), func_08B1A844(game));
+    return_integer(game, result, frame.at(0u), query_exit_game_flag(game));
 }
 
 // MSystemConfiguration.SetTemporalAntialias(flag): with an argument, stores its integer as a byte flag.
@@ -389,7 +389,7 @@ GT_FUNCTION(0x08A29FD8u, MSystemConfiguration_GetEnterButtonAssign, Void, (Game 
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    if (func_08C19BEC(game, kEnterButtonParameter) != 0u) {
+    if (get_system_config_member_value(game, kEnterButtonParameter) != 0u) {
         (void)call_address(game, String_from_text_address, {address_of(local_C), kTextCircle, frame.at(3u)});
         (void)call_address(game, StringObject_make_address, {frame.at(0x10u), address_of(local_C)});
         if (result != frame.at(0x10u)) reset_holder(game, result, word(game, frame.at(0x10u)));

@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A7810Cu, hObject_destroy, Word, (Game &game, Ptr<Object_0881C378
         const Ptr<Object_089BA6E8_2> object = self->f10;
         self->f0 = methods_08CD3C58;
         if (object != 0u) {
-            func_08C25BFC(game, object, object->f4.f4);
+            destroy_symbol_keyed_subtree(game, object, object->f4.f4);
             free_memory(game, object);
         }
     }

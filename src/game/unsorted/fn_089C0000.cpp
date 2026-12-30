@@ -79,7 +79,7 @@ GT_FUNCTION(0x089C062Cu, func_089C062C, Void, (Game &game)) {
 
 GT_FUNCTION(0x089C067Cu, func_089C067C, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BFFCE4(game);
+    const Ptr<Object_0896BF44> list = get_movie_face_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -196,11 +196,11 @@ GT_FUNCTION(0x089C0EA8u, mMovieFace_movie_name, Word, (Game &game, u32 out, u32 
     return gt_core_holder_destroy(game, &local_C);
 }
 
-GT_FUNCTION(0x089C10A8u, func_089C10A8, Void, (Game &game)) {
+GT_FUNCTION(0x089C10A8u, register_global_list_names_for_game, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BFFCE4(game);
+        object = get_movie_face_property_map(game);
     }
     register_global_list_names(game, object);
 }
@@ -229,11 +229,11 @@ GT_FUNCTION(0x089C10C8u, unload_movie, Void, (Game &game, Ptr<Object_089BE884> s
     gt_libc_page_heap_heap_unlock(game, self + 0x2B0u);
 }
 
-// func_089C11A8(this): func_089675A0(this), then unload_movie(this) (tail call).
-GT_FUNCTION(0x089C11A8u, func_089C11A8, Void, (Game &game, Ptr<Object_089BE884> self)) {
+// mMovieFace_unload_movie_after_base(this): mWidget_clear_node_and_member(this), then unload_movie(this) (tail call).
+GT_FUNCTION(0x089C11A8u, mMovieFace_unload_movie_after_base, Void, (Game &game, Ptr<Object_089BE884> self)) {
     {
         GT_FRAME(0x10u);
-        (void)func_089675A0(game, pointer_cast<Object_089675A0>(self));
+        (void)mWidget_clear_node_and_member(game, pointer_cast<Object_089675A0>(self));
     }
     unload_movie(game, self);
 }
@@ -295,7 +295,7 @@ GT_FUNCTION(0x089C1440u, set_source_name, Void, (Game &game, Ptr<Object_089C1440
         const u32 remaining = exchange_and_add(game, temporary - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) String_free_block(game, head);
     }
-    func_089C5680(game, address_of(local_4), self + 0x22Cu);
+    build_and_report_held_value(game, address_of(local_4), self + 0x22Cu);
     if (self + 0x264u != address_of(local_4)) gt_core_holder_reset(game, self + 0x264u, local_4);
     gt_core_holder_destroy(game, &local_4);
     gt_libc_page_heap_heap_unlock(game, self + 0x2B0u);
@@ -426,7 +426,7 @@ GT_FUNCTION(0x089C17B4u, mMoveActor_enlist_class, Word, (Game &game, u32 initial
         const u32 first = source->f0;
         put(game, frame.at(slot), first);
         put(game, frame.at(slot + 4u), second);
-        return func_08BFFDE4(game, object, name, frame.at(slot));
+        return init_mmoveactor_global_node(game, object, name, frame.at(slot));
     };
     entry(&g_08CF4E1C, text_08CA60F0, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB54), 0x38u);
     entry(&g_08CF4E0C, text_08CA60F8, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB4C), 0x30u);
@@ -712,7 +712,7 @@ GT_FUNCTION(0x089C2C98u, func_089C2C98, Void, (Game &game)) {
 
 GT_FUNCTION(0x089C2CE8u, func_089C2CE8, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C00754(game);
+    const Ptr<Object_0896BF44> list = get_move_actor_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -779,7 +779,7 @@ GT_FUNCTION(0x089C30D0u, func_089C30D0, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C00754(game);
+        object = get_move_actor_property_map(game);
     }
     func_089C2FAC(game, object);
 }

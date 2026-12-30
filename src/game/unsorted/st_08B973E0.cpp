@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B99268u, create_object_from_member_handles, Void, (Game &game, P
     third->f0 = methods_08CBFBF8;
     third->f8 = 1u;
     put(game, frame.at(4u), third);
-    func_08B97820(game, frame.at(4u), second == 0u ? 0u : second + 0x20u, second);
+    replace_refcounted_slot(game, frame.at(4u), second == 0u ? 0u : second + 0x20u, second);
     load_next_listed_entry(game, local_0);
     release_block(game, word(game, frame.at(4u)));
     release_block(game, word(game, frame.at(0x14u)));

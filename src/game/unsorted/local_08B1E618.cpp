@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B1E618u, set_or_erase_string_value, Word, (Game &game, u32 key, 
     GT_LOCAL(u32, lookup, 0x10u);
     construct_string_from_c_string_2(game, value_string, value, frame.at(9u));
     construct_string_from_c_string_2(game, &lookup, key, frame.at(8u));
-    const Ptr<Object_08B5F174> hint = func_08C4EF88(game, kTable, pointer_cast<Object_08C4EF88_1>(&lookup));
+    const Ptr<Object_08B5F174> hint = lower_bound_string_tree(game, kTable, pointer_cast<Object_08C4EF88_1>(&lookup));
     Ptr<Object_08B5F174> node = 0u;
     bool present = false;
     if (hint != kEnd) {
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B1E618u, set_or_erase_string_value, Word, (Game &game, u32 key, 
         empty = kEmptyRep + 0xCu;
         share_counted_buffer_3(game, address_of(pair_value), address_of(lookup));
         share_counted_buffer_3(game, address_of(local_28), address_of(empty));
-        node = func_08C4ECB0(game, kTable, hint, address_of(pair_value));
+        node = insert_string_key_with_hint_2(game, kTable, hint, address_of(pair_value));
         release(game, address_of(local_28), frame.at(7u));
         release(game, address_of(pair_value), frame.at(6u));
         release(game, address_of(empty), frame.at(5u));

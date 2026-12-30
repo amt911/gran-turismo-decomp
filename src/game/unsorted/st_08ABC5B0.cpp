@@ -33,7 +33,7 @@ GT_FUNCTION(0x08ABC5B0u, query_held_object_with_value, Word, (Game &game, Ptr<Ob
 }
 
 // Calls slot +0x28 on the first word of self; a null self returns untouched and a zero first word returns with v0 = 0.
-GT_FUNCTION(0x08ABCC1Cu, func_08ABCC1C, Void, (Game &game, Ptr<Object_08ABCC1C> self)) {
+GT_FUNCTION(0x08ABCC1Cu, stop_handle_immediately, Void, (Game &game, Ptr<Object_08ABCC1C> self)) {
     if (self == 0u) return;
     const Ptr<Object_08ABCC1C_child> child = self->f0;
     if (child == 0u) return;
@@ -53,12 +53,12 @@ GT_FUNCTION(0x08ABD18Cu, func_08ABD18C, Void, (Game &game)) {
 
 // Tail-calls 0x08ABD6BC with (1, 0xFFFF).
 GT_FUNCTION(0x08ABD70Cu, func_08ABD70C, Word, (Game &game)) {
-    return func_08ABD6BC(game, 1u, 0xFFFFu);
+    return init_or_destroy_cd1d88_static_object(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08ABD6BC with (0, 0xFFFF).
 GT_FUNCTION(0x08ABD718u, func_08ABD718, Word, (Game &game)) {
-    return func_08ABD6BC(game, 0u, 0xFFFFu);
+    return init_or_destroy_cd1d88_static_object(game, 0u, 0xFFFFu);
 }
 
 // Returns the 64-bit value stored at 0x08CDC588.

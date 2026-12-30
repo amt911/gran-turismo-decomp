@@ -34,16 +34,16 @@ u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
 // operator_new initialised by Class_08CC1DA8_construct_2 and copy_array_contents(node, argument) stored at +0x14, then the +0x18 slot gets
 // the function-local static (guard 0x08D751A0, storage 0x08D751A8, vtable 0x08CBEC38).
 // 0x08857B24 (a0 = object, a1 = argument, flag_word = a byte): the same constructor shape as 0x088452D4: base init, vtable
-// 0x08CBD238, an 8-byte node initialised by func_088A7B3C(node, argument, byte) at +0x14, and the function-local static
+// 0x08CBD238, an 8-byte node initialised by copy_mcar_parameter_object(node, argument, byte) at +0x14, and the function-local static
 // (guard 0x08D751E0, storage 0x08D751E8, vtable 0x08CBF2D8) at +0x18.
-GT_FUNCTION(0x08857B24u, func_08857B24, Word, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08857B24_1> argument_value, u32 flag_word)) {
+GT_FUNCTION(0x08857B24u, construct_argument_node_with_flag, Word, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08857B24_1> argument_value, u32 flag_word)) {
     u32 result = 0u;
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0[0u].f0 = methods_08CBD238;
     const Ptr<Object_0881AFA0_1> node = static_cast<u32>(operator_new(game, 8u));
-    func_088A7B3C(game, node, argument_value, flag);
+    copy_mcar_parameter_object(game, node, argument_value, flag);
     self->f0[1u].f0 = pointer_cast<u32>(node);
     (void)(result = singleton_once(game, &g_08D751E0, &g_08D751E8, methods_08CBF2D8));
     self->f0[1u].f4 = pointer_cast<Object_08B859C4_1>(&g_08D751E8);

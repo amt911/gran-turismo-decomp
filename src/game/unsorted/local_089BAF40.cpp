@@ -167,7 +167,7 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
         } else if (stored != wanted.f0) {
             GT_LOCAL(u32, inserted, 8u);
             gt_core_object_retain(game, self);
-            func_08A7DE18(game, cache, address_of(stored));
+            remove_registry_entry_by_key(game, cache, address_of(stored));
             make_unique_name(game, &inserted, cache, &wanted.f0);
             assign_reference_2(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&inserted));
             Symbol_release(game, &inserted);
@@ -237,7 +237,7 @@ u32 image_shape_floats(Game &game, u32 out, u32 source, u32 mode, u32 holder_poi
         }
         holder = shape_slot;
         if (holder == 0u) (void)gt_core_null_object_check(game);
-        func_089DA90C(game, holder, frame.at(0x20u));
+        assign_holder_member_from_source(game, holder, frame.at(0x20u));
     }
     return gt_core_holder_destroy(game, &shape_slot);
 }
@@ -259,13 +259,13 @@ u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 p
     set_payload(game, message, second, third);
     local_0 = 0u;
     if (get_item_byte_by_key(game, self, peer) != 0u) {
-        func_08B3FA98(game, frame.at(4u));
-        if (func_08B47708(game, self, peer, 0u, frame.at(4u)) == 0u) {
+        reset_record_2(game, frame.at(4u));
+        if (find_entry_and_copy_contexts(game, self, peer, 0u, frame.at(4u)) == 0u) {
             result = 0u;
         } else {
             const u32 object = func_08B3F8A0(game, frame.at(4u));
             const u32 short_value = func_08B3FA54(game, frame.at(4u));
-            const u32 fourth = func_08B47BC0(game, message, 0u);
+            const u32 fourth = get_data_with_optional_size(game, message, 0u);
             const u32 fifth = func_08B47BB4(game, message);
             const u32 waited =
                 platform::net_adhoc_pdp_send(game, peer, object, short_value & 0xFFFFu, fourth, fifth, 0xF4240, mode);
@@ -278,7 +278,7 @@ u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 p
         }
     } else {
         local_0 = func_08B47BB4(game, message);
-        const u32 sent = func_08B47BC0(game, message, 0u);
+        const u32 sent = get_data_with_optional_size(game, message, 0u);
         const s32 outcome = platform::net_adhoc_ptp_send(game, peer, sent, address_of(local_0), 0xF4240, mode);
         if (outcome == 0x80410001u) {
             result = 0u;
@@ -296,10 +296,10 @@ u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 p
                 // two empty holder objects at sp+8 and sp+0x1E, then the zeros at sp+0x34..sp+0x47
                 // (overwritten by the copy) and the 0x11 words of the peer's block at sp+4
                 put(game, frame.at(4u), 0u);
-                func_08B3FA98(game, &local_8);
-                func_08B3FA98(game, frame.at(0x1Eu));
-                func_08B3F838(game, pointer_cast<u8>(&local_8));
-                func_08B3F838(game, frame.at(0x1Eu));
+                reset_record_2(game, &local_8);
+                reset_record_2(game, frame.at(0x1Eu));
+                clear_record_words_and_bytes(game, pointer_cast<u8>(&local_8));
+                clear_record_words_and_bytes(game, frame.at(0x1Eu));
                 put8(game, frame.at(0x34u), 0u);
                 put8(game, frame.at(0x35u), 0u);
                 put8(game, frame.at(0x36u), 0u);
@@ -524,7 +524,7 @@ u32 buffered_read(Game &game, u32 self, u32 destination, u32 size) {
             // not in the window: seek, then read a chunk into it. The position is rounded down to a
             // 64-byte boundary.
             const u32 position = position_lo & ~63u;
-            const u64 sought = func_08B0C5C0(game, self + 8u, 0u, position, 0u);
+            const u64 sought = seek_file(game, self + 8u, 0u, position, 0u);
             if (static_cast<u32>(sought) != position) return 0xFFFFFFFFu;
             if (static_cast<u32>(sought >> 32) != 0u) return 0xFFFFFFFFu;
             const u32 request = (size + 0x3FFu) & ~0x3FFu;
@@ -596,13 +596,13 @@ GT_FUNCTION(0x08BAFA9Cu, insert_key_with_hint, Word, (Game &game, Ptr<Object_089
 }
 
 // inserts `key` into `tree`, trying the place at `hint` first
-GT_FUNCTION(0x08C335FCu, func_08C335FC, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 key)) {
+GT_FUNCTION(0x08C335FCu, write_name_index_hinted_insert, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 key)) {
     GT_FRAME(0x60u);
     return insert_with_hint(game, tree, hint, key, 0x08C334A0u, 0x08C333A0u);
 }
 
 // inserts `key` into `tree`, trying the place at `hint` first
-GT_FUNCTION(0x08C4ECB0u, func_08C4ECB0, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 key)) {
+GT_FUNCTION(0x08C4ECB0u, insert_string_key_with_hint_2, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 key)) {
     GT_FRAME(0x60u);
     return insert_with_hint(game, tree, hint, key, 0x08C4EB54u, 0x08C4EA54u);
 }

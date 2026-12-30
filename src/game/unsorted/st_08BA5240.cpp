@@ -59,14 +59,14 @@ GT_FUNCTION(0x08BA5240u, fill_word_range, Void, (Game &game, Ptr<u32> first, Ptr
 }
 
 // Copies the words of [source, end) to out (a null out slot is skipped); returns the output end.
-GT_FUNCTION(0x08BA5264u, func_08BA5264, Void, (Game &game, Ptr<u32> value, Ptr<Object_08BA5240_1> end, Ptr<u32> out)) {
+GT_FUNCTION(0x08BA5264u, copy_tail_words_to_new_end, Void, (Game &game, Ptr<u32> value, Ptr<Object_08BA5240_1> end, Ptr<u32> out)) {
     for (Ptr<u32> source = value; source != end; ++source, ++out) {
         if (out != 0u) *out = *source;
     }
 }
 
 // Copies the words of [source, end) to out (a null out slot is skipped); returns the output end.
-GT_FUNCTION(0x08BA52B8u, func_08BA52B8, Void, (Game &game, Ptr<u32> value, Ptr<Object_08BA5240_1> end, Ptr<u32> out)) {
+GT_FUNCTION(0x08BA52B8u, copy_tail_words_to_gap, Void, (Game &game, Ptr<u32> value, Ptr<Object_08BA5240_1> end, Ptr<u32> out)) {
     for (Ptr<u32> source = value; source != end; ++source, ++out) {
         if (out != 0u) *out = *source;
     }
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08BA542Cu, Class_08CC14C0_destroy_and_free_object, Void, (Game &ga
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_088829A0(game, object);
+        destroy_subobjects_and_shared_block(game, object);
     }
     operator_delete(game, object);
 }
@@ -97,12 +97,12 @@ GT_FUNCTION(0x08BA58F4u, Class_08CC14D8_set_vtable_pointers_2, Word, (Game &game
 }
 
 // Uninitialized copy of the shared pointers [source, end) to out; returns the output end.
-GT_FUNCTION(0x08BA7FD4u, func_08BA7FD4, Void, (Game &game, u32 source, Ptr<Object_08BA76B8_1> old_end, Ptr<Object_08BA76B8_1> destination)) {
+GT_FUNCTION(0x08BA7FD4u, copy_shared_pointers_for_reserve, Void, (Game &game, u32 source, Ptr<Object_08BA76B8_1> old_end, Ptr<Object_08BA76B8_1> destination)) {
     (void)(copy_shared_pointers_877(game.rt, game.ctx, source, old_end, destination));
 }
 
 // Uninitialized copy of the shared pointers [source, end) to out; returns the output end.
-GT_FUNCTION(0x08BA90B8u, func_08BA90B8, Void, (Game &game, Ptr<Object_08BA8D90_1> position, Ptr<Object_08BA8D90_1> old_end, Ptr<Object_08BA8D90_1> grown)) {
+GT_FUNCTION(0x08BA90B8u, copy_shared_pointers_uninitialized, Void, (Game &game, Ptr<Object_08BA8D90_1> position, Ptr<Object_08BA8D90_1> old_end, Ptr<Object_08BA8D90_1> grown)) {
     (void)(copy_shared_pointers_877(game.rt, game.ctx, position, old_end, grown));
 }
 

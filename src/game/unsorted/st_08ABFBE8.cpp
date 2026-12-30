@@ -105,7 +105,7 @@ GT_FUNCTION(0x08AC0290u, run_callback_on_open_file, Word, (Game &game, u32, Ptr<
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {31u, 12u}});
     const Ptr<Object_08AC0248_1> table = holder->f8;
-    const u32 status = func_08B0C880(game, holder);
+    const u32 status = open_file_through_device(game, holder);
     u32 result = status;
     if (static_cast<s32>(status) >= 0) {
         const u32 callback = table->f130;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AC0290u, run_callback_on_open_file, Word, (Game &game, u32, Ptr<
             const Ptr<Object_088AFBA4> context = table->f134;
             result = call_pointer(game, callback, {context}).v0;
         }
-        func_08B0C71C(game, holder);
+        close_open_file_through_device(game, holder);
     }
     return result;
 }

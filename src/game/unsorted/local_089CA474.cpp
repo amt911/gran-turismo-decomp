@@ -162,7 +162,7 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
 // (08A23838, 08ABBB60, 08B85EB8 into the frame) and assigns it to the two string cells at +0x64 and +0x68
 // (08B89124, 08B855E0), giving each copy to a two-base temporary over +0x10 / +0x34 (08AC08D4, 08AC0B68), then
 // releases the temporaries and the three frame cells from the last one back.
-GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, Ptr<Object_08A23838> self)) {
+GT_FUNCTION(0x08A24E54u, refresh_stream_name_strings, Void, (Game &game, Ptr<Object_08A23838> self)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08C57080u, read_until_delimiter, Word, (Game &game, Ptr<Object_08C
     GT_LOCAL(u8, local_0, 0u);
     const u32 delimiter = adjusted & 0xFFu;
     self->f4 = 0u;
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(self), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(self), 1u);
     u32 state = 0u;
     if (local_0 != 0u) {
         const Ptr<Object_08C57080_buffer> buffer = word(game, self + word(game, self->f0 - 0xCu) + 0x78u);

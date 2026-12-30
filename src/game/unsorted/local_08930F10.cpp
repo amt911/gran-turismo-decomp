@@ -73,7 +73,7 @@ GT_FUNCTION(0x08AF1124u, sort_by_float_key, Void, (Game &game, Ptr<Object_08AF10
 // and returns the 64-bit negation of that result.
 GT_FUNCTION(0x08B6F300u, convert_double_to_int64, DoubleWord, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x10u);
-    const u32 sign = func_08B71BD0(game, first, second, 0u, 0u);
+    const u32 sign = compare_double_sign_or_threshold(game, first, second, 0u, 0u);
     if (signed_of(sign) >= 0) {
         frame.close();
         return convert_double_to_uint64(game, first, second);

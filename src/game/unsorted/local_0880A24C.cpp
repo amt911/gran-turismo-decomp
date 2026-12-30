@@ -409,7 +409,7 @@ u32 open_object(Game &game, u32 context, u32 object) {
         if (missing) {
             code = 0x80001000u;
         } else {
-            func_08ACA460(game, object);
+            construct_tagged_object_with_subsystems(game, object);
             const u32 step = get_cached_default_string(game);
             code = parse_hex_key(game, context, step, &local_0);
             if (static_cast<s32>(code) >= 0) {
@@ -585,7 +585,7 @@ GT_FUNCTION(0x088F4AB8u, fill_table_entries_2, Void, (Game &game, Ptr<Object_088
     fill_table_entries(game, self, argument_value);
 }
 
-GT_FUNCTION(0x08931D70u, func_08931D70, Word, (Game &game, Ptr<Object_08838DA8> self, u32 context, u32 first, u32 second)) {
+GT_FUNCTION(0x08931D70u, update_pair_state_for_key, Word, (Game &game, Ptr<Object_08838DA8> self, u32 context, u32 first, u32 second)) {
     return update_pair(game, self, context, first, second);
 }
 

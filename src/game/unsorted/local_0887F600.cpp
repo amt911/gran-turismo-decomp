@@ -102,7 +102,7 @@ GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, Ptr<Object_08875418_1
     self->f0 = pointer_cast<Object_08BA5388>(methods_08CC1130);
     self->f70 = methods_08CC116C;
     const Ptr<Object_0887E1B0> node = static_cast<u32>(operator_new(game, 0x54u));
-    func_08884420(game, node);
+    construct_node_with_overrides(game, node);
     Class_08CBF868_construct_2(game, node + 0x14u);
     func_088710DC(game, node + 0x28u);
     Class_08CC16C0_construct_2(game, node + 0x3Cu);
@@ -149,7 +149,7 @@ GT_FUNCTION(0x088FF120u, Class_08CC5370_construct_2, Word, (Game &game, Ptr<Obje
 
 // 0x0892BD4C (a0 = this): the object at this+0x260 (0x9C bytes, vtable 0x08CC6740) is set up; the one-time entry 0x08D76A20
 // gets its vtable on the first init; the record's word 0x98 becomes -1 and v0 = -1.
-GT_FUNCTION(0x0892BD4Cu, func_0892BD4C, Word, (Game &game, Ptr<Object_0892B974> self)) {
+GT_FUNCTION(0x0892BD4Cu, construct_input_object_returning_minus_one, Word, (Game &game, Ptr<Object_0892B974> self)) {
     GT_FRAME(0x20u);
     Class_08CD9560_construct_3(game, pointer_cast<Object_08B21A98>(self));
     self->f0 = methods_08CC6740;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08B980D0u, func_08B980D0, Word, (Game &game)) {
 }
 
 // 0x08BA4064: the family with its tail at 0x08D75DE0 and the second node at 0x08D75DD4.
-GT_FUNCTION(0x08BA4064u, func_08BA4064, Word, (Game &game)) {
+GT_FUNCTION(0x08BA4064u, init_family_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     return init_family(game, data_08D750D8, table_08D75DE0, data_08D750D0, data_08D75DD4, data_08CC0FD8, table_08D75DE0);
 }

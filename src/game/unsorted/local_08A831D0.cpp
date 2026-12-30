@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A831D0u, hLong_converted, Word, (Game &game, Ptr<hLong> out, u32
 }
 
 // Query of the object at *cell (slot 0x50), its answer passed to 0x08A5DEE8 and copied into `out`.
-GT_FUNCTION(0x08AA2330u, func_08AA2330, Void, (Game &game, u32 out, Ptr<Object_08A5DC48_1> cell)) {
+GT_FUNCTION(0x08AA2330u, convert_cell_to_ulong, Void, (Game &game, u32 out, Ptr<Object_08A5DC48_1> cell)) {
     query_cell_into(game, out, cell, cell, 0x50u, 0x08A5DEE8u);
 }
 

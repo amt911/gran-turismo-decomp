@@ -71,7 +71,7 @@ static u32 construct_041(Game &game, u32 self) {
     put(game, block, 0u);
     put(game, block + 4u, 1u);
     const u32 first = static_cast<u32>(operator_new_array(game, 0x54u));
-    func_088F1310(game, first);
+    reset_reader_scratch_record(game, first);
     put(game, block, first);
     put(game, block + 0xCu, 1u);
     put(game, block + 8u, 0u);
@@ -372,10 +372,10 @@ GT_FUNCTION(0x088F03E4u, Class_08CC3A50_write_description, Word, (Game &game, Pt
     const u32 head = word(game, word(game, self + 0xCCu) + 4u);
     put(game, stream, dest);
     count_slot = head;
-    func_08BB8ABC(game, stream, self + 0xC8u);
-    const u32 next = func_08BB8ABC(game, stream, self + 0xC9u);
-    func_08BB8ABC(game, next, self + 0xCAu);
-    func_08BB8B14(game, stream, self + 0xCBu);
+    write_description_byte_returning_writer(game, stream, self + 0xC8u);
+    const u32 next = write_description_byte_returning_writer(game, stream, self + 0xC9u);
+    write_description_byte_returning_writer(game, next, self + 0xCAu);
+    write_description_byte_void(game, stream, self + 0xCBu);
     const u32 result = write_four_bytes_2(game, stream, address_of(count_slot));
     u32 count = count_slot;
     if (count == 0u) return result;
@@ -399,7 +399,7 @@ GT_FUNCTION(0x088F03E4u, Class_08CC3A50_write_description, Word, (Game &game, Pt
     if (count != 0u) {
         index = 0u;
         do {
-            func_08BB8B14(game, stream, word(game, self + 0xD4u) + index);
+            write_description_byte_void(game, stream, word(game, self + 0xD4u) + index);
             ++index;
         } while (index < count_slot);
     }

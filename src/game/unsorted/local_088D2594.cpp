@@ -434,7 +434,7 @@ GT_FUNCTION(0x08C3E8DCu, sort_records_by_float_key, Void, (Game &game, Ptr<Objec
     sort_float_records(game, first, last);
 }
 
-GT_FUNCTION(0x08C75EFCu, func_08C75EFC, Word, (Game &game, Ptr<Object_08C75EFC> self, Ptr<Object_08C75EFC_1> source)) {
+GT_FUNCTION(0x08C75EFCu, assign_string_object_2, Word, (Game &game, Ptr<Object_08C75EFC> self, Ptr<Object_08C75EFC_1> source)) {
     return assign_string(game, self, source);
 }
 

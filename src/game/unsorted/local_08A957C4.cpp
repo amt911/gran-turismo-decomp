@@ -60,16 +60,16 @@ GT_FUNCTION(0x08A957C4u, hByteData_register_members, Word, (Game &game, Ptr<Obje
     // Two members take a pair of 8-byte values each, passed by address.
     copy_value(game, method_08C8F80C, frame.at(0x48u));
     copy_value(game, method_08C8F804, frame.at(0x40u));
-    func_08C2CB68(game, object, text_08CB21C8, frame.at(0x48u), frame.at(0x40u));
+    register_h(game, object, text_08CB21C8, frame.at(0x48u), frame.at(0x40u));
     copy_value(game, method_08C8F7FC, frame.at(0x38u));
     copy_value(game, method_08C8F7F4, frame.at(0x30u));
-    func_08C2CB68(game, object, text_08CB21D0, frame.at(0x38u), frame.at(0x30u));
+    register_h(game, object, text_08CB21D0, frame.at(0x38u), frame.at(0x30u));
 
     // The rest take one value by address.
     copy_value(game, method_08C8F7EC, address_of(local_28));
     add_native_method_with_pair(game, object, text_08CB21D8, &local_28);
     copy_value(game, method_08C8F7E4, address_of(local_20));
-    func_08C2D384(game, object, text_08CB21E0, &local_20);
+    register_byte_data_member_pair(game, object, text_08CB21E0, &local_20);
     copy_value(game, method_08C8F7DC, address_of(local_18));
     create_method_node_with_pair(game, object, table_08CF6FD0, &local_18);
     copy_value(game, method_08C8F7D4, address_of(local_10));

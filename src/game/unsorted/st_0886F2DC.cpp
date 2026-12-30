@@ -69,7 +69,7 @@ GT_FUNCTION(0x0887104Cu, Class_08CBF948_destroy, Word, (Game &game, Ptr<Object_0
 
 // Walks the 0x14-byte records from 0x08C891F0 while their first word (a name) is non-null, calling 0x08B7B8C4(name, a1)
 // for each; returns the first record whose call gives 0, or 0 when the walk ends.
-GT_FUNCTION(0x08875330u, func_08875330, Word, (Game &game, u32, Ptr<u8> key)) {
+GT_FUNCTION(0x08875330u, find_member_function_by_name, Word, (Game &game, u32, Ptr<u8> key)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
     Ptr<Object_08875330_result> record = &g_08C891F0;
@@ -95,8 +95,8 @@ GT_FUNCTION(0x088757ECu, shut_down_named_object, Void, (Game &game, Ptr<Object_0
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         found = find_by_name_and_qualifier(game, self, 0u, name);
         if (found == 0u) return;
-        if (func_0886A950(game, found, text_08C9FF94) != 0u) return;
-        if (func_0886A950(game, found, text_08C9FF90) != 0u) return;
+        if (compare_object_tag_string(game, found, text_08C9FF94) != 0u) return;
+        if (compare_object_tag_string(game, found, text_08C9FF90) != 0u) return;
         release = true;
     }
     if (release) shut_down_2(game, found);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x088757ECu, shut_down_named_object, Void, (Game &game, Ptr<Object_0
 
 // Initialises the stream `self` (a0) with the word (a1) at +0, clears +4 and +8, constructs the members at +0x10,
 // +0x3E0 and +0x814, then tail-calls 0x088763E8(self+0x82C).
-GT_FUNCTION(0x0887661Cu, func_0887661C, Word, (Game &game, Ptr<Object_0887661C> self, u32 value)) {
+GT_FUNCTION(0x0887661Cu, initialize_stream_with_value, Word, (Game &game, Ptr<Object_0887661C> self, u32 value)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     self->f0 = value;

@@ -19,7 +19,7 @@ using namespace structured;
 GT_FUNCTION(0x0898FF88u, mTextBoxFace_property_map, Word, (Game &game, Ptr<mTextBoxFace> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_0898FF88_answer> answer = func_08BF08A8(game);
+        const Ptr<Object_0898FF88_answer> answer = get_empty_textbox_face_property_map(game);
         const u32 field_14 = answer->f14;
         if (field_14 != 0u) return answer;  // v0 stays the object the call answered
     }
@@ -31,7 +31,7 @@ GT_FUNCTION(0x0898FF88u, mTextBoxFace_property_map, Word, (Game &game, Ptr<mText
 GT_FUNCTION(0x089941F0u, mScrollbar_property_map, Word, (Game &game, u32 self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089941F0_answer> answer = func_08BF09B0(game);
+        const Ptr<Object_089941F0_answer> answer = get_empty_scrollbar_property_map(game);
         const u32 field_14 = answer->f14;
         if (field_14 != 0u) return answer;  // v0 stays the object the call answered
     }

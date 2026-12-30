@@ -25,14 +25,14 @@ u32 checked(Game &game, u32 pointer, u32 message) {
 // 0x08A7DF34 (result = a0, source = a1): joins one or more values of `source` into `result`. The word pair at
 // source->+0 / +4 is a vector of pointers whose element count (difference >> 2) decides: fewer than 2 (the small
 // path) builds a temporary with func_08A5D438(sp + 0x14) and evaluate_symbol_path(sp + 0x18, result, sp + 0x14, source)
-// and, when the temporary at sp + 0x14 exists, hands it (func_08A5D444) to func_08A7DE18 with the value at
+// and, when the temporary at sp + 0x14 exists, hands it (func_08A5D444) to remove_registry_entry_by_key with the value at
 // sp + 0x18; a count of exactly 1 uses evaluate_path_in_scope_chain into sp + 0x14 with the temporary at sp + 0x18 instead.
 // Otherwise get_item_count_minus_one(source) gives the count: a vector of that many pointers is allocated
 // (allocate_memory, page 0x08A696E4), filled by fill_construct_symbols_2 and defaulted to 0x08CF6FDC, its elements 1..n-1
 // built from source 0..n-2 by copy_symbol_at_index / assign_reference_2; func_08A76744(sp + 0x28) and Holder_make_empty(sp + 0x14)
 // wrap it, evaluate_scoped_path_into_output writes `result`, Holder_copy(sp + 0x18, 0x08CF6ED8) and hModule_take_if_class decide whether the
 // last value (copy_symbol_at_index(sp + 0xC)) equals the global at 0x08CF6FA0 (clear_entries_and_evict_cache on the value at sp + 0x18) or must
-// be built again from source and assigned to the value at sp + 0x18 (func_08A7DE18), then every temporary and
+// be built again from source and assigned to the value at sp + 0x18 (remove_registry_entry_by_key), then every temporary and
 // the vector are released and v0 is the last call's result (the vector's word count when its begin pointer is null).
 GT_FUNCTION(0x08A7DF34u, remove_entry_by_path_2, Void, (Game &game, Ptr<Object_08808D54> result, Ptr<u32> source)) {
     GT_FRAME(0x70u);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A7DF34u, remove_entry_by_path_2, Void, (Game &game, Ptr<Object_0
                 first = temporary.f0;
             }
             const u32 value = func_08A5D444(game, checked(game, first, text_08CB1358));
-            func_08A7DE18(game, second, value);
+            remove_registry_entry_by_key(game, second, value);
         }
         gt_core_holder_destroy(game, &other);
         gt_core_holder_destroy(game, &temporary.f0);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A7DF34u, remove_entry_by_path_2, Void, (Game &game, Ptr<Object_0
                 first = other;
             }
             const u32 value = func_08A5D444(game, checked(game, first, text_08CB1358));
-            func_08A7DE18(game, second, value);
+            remove_registry_entry_by_key(game, second, value);
         }
         gt_core_holder_destroy(game, &temporary.f0);
         gt_core_holder_destroy(game, &other);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A7DF34u, remove_entry_by_path_2, Void, (Game &game, Ptr<Object_0
         if (built != shared) {
             const Ptr<Object_08808D54> target = checked(game, other, text_08CB1360);
             copy_symbol_at_index(game, &local_8, pointer_cast<Object_08A759E0_1>(source), size - 1u);
-            func_08A7DE18(game, target, address_of(local_8));
+            remove_registry_entry_by_key(game, target, address_of(local_8));
             Symbol_release(game, &local_8);
         } else {
             clear_entries_and_evict_cache(game, checked(game, other, text_08CB1360));
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A7DF34u, remove_entry_by_path_2, Void, (Game &game, Ptr<Object_0
 
     gt_core_holder_destroy(game, &other);
     gt_core_holder_destroy(game, &temporary.f0);
-    func_08A75A88(game, &range.f0[0]);
+    destroy_symbol_vector(game, &range.f0[0]);
     release_symbol_range(game, local_1C[0], local_1C[1]);
 
     const u32 begin = local_1C[0];

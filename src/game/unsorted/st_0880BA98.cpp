@@ -109,7 +109,7 @@ GT_FUNCTION(0x0880D054u, Class_08CBCD10_copy_entry_data_by_path, Word, (Game &ga
     const u32 skip = *text == '/' ? 1u : 0u;
     const Ptr<Object_0880BEB0_1> base = self->f4;
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), text + skip, frame.at(1u));
-    const Ptr<u8> data = func_089A3348(game, base, &local_4, &local_2, &local_8);
+    const Ptr<u8> data = lookup_unit_entry_by_key(game, base, &local_4, &local_2, &local_8);
 
     // Releases the temporary string: its header is 0xC below the characters, the use count 4 below; the empty one is static.
     const u32 characters = local_4;

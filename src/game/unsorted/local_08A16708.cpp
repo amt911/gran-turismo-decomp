@@ -56,7 +56,7 @@ void copy_entry(Runtime &rt, u32 to, u32 from) {
 // move_focus(state, entries, view): moves the focus of `view` along its focusable entries (a vector of 0x2C-byte
 // records, the first word an id). state+0xC = view+0x124, state+0x10 / +0x11 = bits 3 / 4 of view+0x138, state+0x34 =
 // find_outermost_focused_match(view) (the focused id), state+0x38 = the first of get_focused_widget(view), func_08965CE0(...)... with bit
-// 0x02000000 in +0xE0 (unchanged when there is none). func_08C15E8C(entries, begin, end) and
+// 0x02000000 in +0xE0 (unchanged when there is none). erase_44_byte_record_range(entries, begin, end) and
 // get_screen_box(view, &x, &y, 0, 0) / collect_focus_entries(state, entries, view, 0, x, y) prepare them; empty -> 0. The
 // entries are sorted with the state as comparator, copied by value three times (copy_order_state):
 // introsort_focus_entries(begin, end, 2 * floor(log2(count)), &copy) then final_insertion_sort_entries(begin, end, &copy) (an introsort). The
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A16708u, move_focus, Word, (Game &game, Ptr<Object_08A15534> sta
             break;
         }
     }
-    func_08C15E8C(game, entries, pointer_cast<Object_08C15E8C_1>(entries->f0), pointer_cast<Object_08C15E8C_2>(entries->f4));
+    erase_44_byte_record_range(game, entries, pointer_cast<Object_08C15E8C_1>(entries->f0), pointer_cast<Object_08C15E8C_2>(entries->f4));
     get_screen_box(game, pointer_cast<Object_08965BE0>(view), &local_8, &local_C, 0u, 0u);
     collect_focus_entries(game, state, entries, pointer_cast<Object_08808D54>(view), 0u, local_8, local_C);
     const Ptr<Object_08A15800_1> begin = entries->f0;

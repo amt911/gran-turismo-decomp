@@ -419,9 +419,9 @@ GT_FUNCTION(0x088899CCu, func_088899CC, Word, (Game &game, Ptr<Object_08888640> 
     return count_current_group_items_2(game, self);
 }
 
-// func_08889A14(this, x): vtables 0x08CC1950 (+0x0) and 0x08CC198C (+0x8), members cleared, +0x18 = x, then reserve_vector_capacity_2(this
+// construct_container_in_large_object(this, x): vtables 0x08CC1950 (+0x0) and 0x08CC198C (+0x8), members cleared, +0x18 = x, then reserve_vector_capacity_2(this
 // + 0xC, 16) (tail call).
-GT_FUNCTION(0x08889A14u, func_08889A14, Void, (Game &game, Ptr<Object_088884F0> self, u32 value)) {
+GT_FUNCTION(0x08889A14u, construct_container_in_large_object, Void, (Game &game, Ptr<Object_088884F0> self, u32 value)) {
     self->f0 = methods_08CC1950;
     self->f8 = methods_08CC198C;
     for (const u32 offset : {4u, 12u, 16u, 20u}) put(game, self + offset, 0u);
@@ -433,7 +433,7 @@ GT_FUNCTION(0x08889A14u, func_08889A14, Void, (Game &game, Ptr<Object_088884F0> 
 GT_FUNCTION(0x08889A54u, func_08889A54, Word, (Game &game, Ptr<Object_08888640> self, u32 owner)) {
     {
         GT_FRAME(0x10u);
-        func_088899D4(game, pointer_cast<Object_088884F0>(self), owner);
+        construct_container_base(game, pointer_cast<Object_088884F0>(self), owner);
         self->f0 = methods_08CC19B0;
         self->f8 = methods_08CC19EC;
         for (u32 n = 0; n < 3u; ++n) {
@@ -453,7 +453,7 @@ GT_FUNCTION(0x08889A54u, func_08889A54, Word, (Game &game, Ptr<Object_08888640> 
 GT_FUNCTION(0x08889AE8u, func_08889AE8, Word, (Game &game, Ptr<Object_08888640> self, u32 owner)) {
     {
         GT_FRAME(0x10u);
-        func_088899D4(game, pointer_cast<Object_088884F0>(self), owner);
+        construct_container_base(game, pointer_cast<Object_088884F0>(self), owner);
         self->f0 = methods_08CC19B0;
         self->f8 = methods_08CC19EC;
         for (u32 n = 0; n < 3u; ++n) {
@@ -563,19 +563,19 @@ GT_FUNCTION(0x08889D84u, func_08889D84, Word, (Game &game, Ptr<Object_08889D84> 
 }
 
 GT_FUNCTION(0x08889F58u, func_08889F58, Word, (Game &game, Ptr<Object_08889F58> self, Ptr<Object_08889D90_1> out, Ptr<Object_08867D0C_1> target)) {
-    return func_08889E74(game, address_of(self->f0->f8), out, target);
+    return bind_member_slot_twenty_eight(game, address_of(self->f0->f8), out, target);
 }
 
 // Forwards to 08889F64 on the object's first word plus 8.
 GT_FUNCTION(0x0888A048u, func_0888A048, Word, (Game &game, Ptr<Object_0888A048> self, Ptr<Object_08889D90_1> out)) {
     const Ptr<Object_08867D0C_1> inner = self->f0;
-    return func_08889F64(game, address_of(inner->f8), out, inner);
+    return bind_member_slot_twenty_four(game, address_of(inner->f8), out, inner);
 }
 
-// Builds a request on the frame from the two words of `self->f0` and the pair at 0x08C89A6C; func_08BAA488 fills a
+// Builds a request on the frame from the two words of `self->f0` and the pair at 0x08C89A6C; construct_node_request fills a
 // 20-byte result from it, whose five words are copied, and for_each_node_2 gets the two slots and that copy.
 // The return value is the last call's.
-GT_FUNCTION(0x0888A058u, func_0888A058, Word, (Game &game, Ptr<Object_08889BB4> self, u32 first, u32 area, u32 last)) {
+GT_FUNCTION(0x0888A058u, build_request_for_each_node, Word, (Game &game, Ptr<Object_08889BB4> self, u32 first, u32 area, u32 last)) {
     constexpr u32 kPair = &g_08C89A6C;
     GT_FRAME(0x90u);
     GT_LOCAL(Object_08BAA488_4, local_0, 0u);
@@ -593,7 +593,7 @@ GT_FUNCTION(0x0888A058u, func_0888A058, Word, (Game &game, Ptr<Object_08889BB4> 
     put(game, frame.at(0xCu), head_second);
     local_0.f0 = pair_first;
     put(game, frame.at(8u), 0u);
-    func_08BAA488(game, &local_40, first, area, last, &local_0);
+    construct_node_request(game, &local_40, first, area, last, &local_0);
     const u32 word_first = local_40.f0;
     const u32 word_second = local_40.f4;
     local_18.f0 = word_first;
@@ -608,11 +608,11 @@ GT_FUNCTION(0x0888A058u, func_0888A058, Word, (Game &game, Ptr<Object_08889BB4> 
 }
 
 GT_FUNCTION(0x0888A0E8u, func_0888A0E8, Word, (Game &game, Ptr<Object_0888A0E8> self, u32 first, u32 second, u32 third)) {
-    return func_0888A058(game, address_of(self->f0->f8), first, second, third);
+    return build_request_for_each_node(game, address_of(self->f0->f8), first, second, third);
 }
 
 // dispatch_object_to_handler(this, a, object, b): when the object is spatial (virtual +0x78), a probe from it
-// (func_08BAA464 with the origin 0x08C89A74 and this's +0x0 position) is transformed (for_each_node_3) into
+// (construct_spatial_probe_record with the origin 0x08C89A74 and this's +0x0 position) is transformed (for_each_node_3) into
 // locals; then this's handler (+0x10 of +0x0) takes (a, object, b) through its virtual +0x8.
 GT_FUNCTION(0x0888A0F4u, dispatch_object_to_handler, Word, (Game &game, Ptr<Object_08889BB4> self, u32 a, Ptr<Object_08867D0C_1> object, u32 b)) {
     {
@@ -627,7 +627,7 @@ GT_FUNCTION(0x0888A0F4u, dispatch_object_to_handler, Word, (Game &game, Ptr<Obje
             put(game, frame.at(12u), position->f4);
             local_0.f4 = origin->f4;
             put(game, frame.at(8u), 0u);
-            (void)func_08BAA464(game, frame.at(64u), a, object, b, &local_0);
+            (void)construct_spatial_probe_record(game, frame.at(64u), a, object, b, &local_0);
             for (u32 i = 0u; i < 20u; i += 4u) put(game, frame.at(24u + i), word(game, frame.at(64u + i)));
             (void)for_each_node_3(game, frame.at(96u), frame.at(16u), frame.at(8u), frame.at(24u));
             for (u32 i = 0u; i < 20u; i += 4u) put(game, frame.at(44u + i), word(game, frame.at(96u + i)));
@@ -672,7 +672,7 @@ GT_FUNCTION(0x0888A2A8u, load_records_from_source, Void, (Game &game, Ptr<Object
         const u32 size = (static_cast<u32>(static_cast<s32>(end - begin) >> 2) * kRecordInverse);
         put(game, frame.at(0x150u), kTemplateVtable);
         put(game, frame.at(0x154u), 0u);
-        if (size != 0u) func_08BAAD9C(game, vector, begin, end);
+        if (size != 0u) erase_record_range_set_vtables(game, vector, begin, end);
         else insert_n_records(game, vector, pointer_cast<Object_08BAA4E0_1>(end), 0u, frame.at(0xACu));
         put(game, frame.at(0x150u), kRecordVtable);
     }
@@ -683,7 +683,7 @@ GT_FUNCTION(0x0888A2A8u, load_records_from_source, Void, (Game &game, Ptr<Object
     const u32 size = (static_cast<u32>(static_cast<s32>(end - begin) >> 2) * kRecordInverse);
     put(game, frame.at(0xA4u), kTemplateVtable);
     put(game, frame.at(0xA8u), 0u);
-    if (count < size) func_08BAAD9C(game, vector, begin + count * kRecordSize, end);
+    if (count < size) erase_record_range_set_vtables(game, vector, begin + count * kRecordSize, end);
     else insert_n_records(game, vector, pointer_cast<Object_08BAA4E0_1>(end), count - size, frame.at(0u));
     put(game, frame.at(0xA4u), kRecordVtable);
     u32 offset = 0u;
@@ -699,7 +699,7 @@ GT_FUNCTION(0x0888A2A8u, load_records_from_source, Void, (Game &game, Ptr<Object
     }
 }
 
-// 0x0888A490 (a0 = holder, a1 = source, a2 = object): func_08889D90(*holder + 8); when the object and its virtual +0x68 and
+// 0x0888A490 (a0 = holder, a1 = source, a2 = object): bind_member_slot_twenty(*holder + 8); when the object and its virtual +0x68 and
 // the source's word at +0x10 are all non-zero, update_second_word_if_given_2(*holder + 0x100, that word) and load_records_from_source(*holder + 0x10 +
 // index * 0x50, object) (a1 is still the object: the asm copies s0 into a1 before it loads the index into s0 from
 // *holder + 0x104), then the frame is popped for a tail call of
@@ -708,7 +708,7 @@ GT_FUNCTION(0x0888A490u, load_slot_records, Word, (Game &game, Ptr<Object_0888A4
     u32 index;
     {
         GT_FRAME(0x10u);
-        u32 result = func_08889D90(game, address_of(holder->f0->f8), source, object);
+        u32 result = bind_member_slot_twenty(game, address_of(holder->f0->f8), source, object);
         if (object == 0u) return result;
         if ((result = call_virtual(game, object, 0x68u, {object}).v0) == 0u) return result;
         const Ptr<Object_08B1BE48> value = source->f10;
@@ -995,7 +995,7 @@ GT_FUNCTION(0x0888B24Cu, post_message_eighteen, Void, (Game &game, Ptr<Object_08
 
 // Class_08CC1B78_post_loaded_record_message(self, first, second, third): operator_new(0x30) allocates a record, Class_08CC1FF0_construct builds it,
 // load_from_buffer(record, third) fills it, and invoke_object_callback(self->+0x18, {0x1E, first, second, record}) queues it; then
-// func_088978B4(record) and operator_delete(record) release it.
+// release_held_object_2(record) and operator_delete(record) release it.
 GT_FUNCTION(0x0888B2D4u, Class_08CC1B78_post_loaded_record_message, Void, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second, u32 third)) {
     GT_FRAME(0xB0u);
     const Ptr<Object_08866510_4> record = static_cast<u32>(operator_new(game, 0x30u));
@@ -1007,7 +1007,7 @@ GT_FUNCTION(0x0888B2D4u, Class_08CC1B78_post_loaded_record_message, Void, (Game 
     put(game, frame.at(0x10u), record);
     invoke_object_callback(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
     if (record != 0u) {
-        func_088978B4(game, record);
+        release_held_object_2(game, record);
         operator_delete(game, record);
     }
 }

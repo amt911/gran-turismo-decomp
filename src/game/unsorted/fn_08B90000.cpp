@@ -50,7 +50,7 @@ GT_FUNCTION(0x08B907C4u, clear_eleven_words_2, Void, (Game &game, Ptr<Object_08B
 
 // Constructor of a large object at `self`: sets its tables and default values, builds its members and registers the
 // scheduler sources in the list at +0x4584. Takes the object pointer and returns nothing.
-GT_FUNCTION(0x08B907F8u, func_08B907F8, Void, (Game &game, Ptr<Object_0885DD70> self)) {
+GT_FUNCTION(0x08B907F8u, construct_large_scheduler_object, Void, (Game &game, Ptr<Object_0885DD70> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u8, local_0, 0u);
     Class_08CD6B88_construct_2(game, pointer_cast<Object_08ACFF80>(self));
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08B907F8u, func_08B907F8, Void, (Game &game, Ptr<Object_0885DD70> 
     self->f98 = 0u;
     self->f9C = 0u;
     Class_08CD9588_construct_2(game, address_of(self->fA0));
-    func_0892BE4C(game, self + 0xD8u);
+    construct_input_object_with_shared_table(game, self + 0xD8u);
     Class_08CD9560_construct_2(game, address_of(self->f340));
     put(game, self + 0x5A0u, 0u);
     put(game, self + 0x5A4u, 0u);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B907F8u, func_08B907F8, Void, (Game &game, Ptr<Object_0885DD70> 
     self->f5B0 = 0u;
     self->f5B8 = 0u;
     func_08896CB0(game, self + 0x5BCu);
-    func_089187BC(game, address_of(self->f5CC));
+    construct_large_object_member(game, address_of(self->f5CC));
     self->f5F0 = 0u;
     self->f5F4 = 0u;
     self->f5F8 = 0u;
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08B907F8u, func_08B907F8, Void, (Game &game, Ptr<Object_0885DD70> 
     self->f4528.f0 = 0u;
     reserve_word_capacity(game, address_of(self->f4528), 8u);
     self->f4534 = methods_08CBF440;
-    func_08889A14(game, address_of(self->f4538), self + 0x4534u);
+    construct_container_in_large_object(game, address_of(self->f4538), self + 0x4534u);
     self->f4554.f0 = pointer_cast<Object_0888832C_1_0>(methods_08CBF4B8);
     self->f4558.f0 = pointer_cast<Object_0888832C_2_0>(methods_08CBF4E8);
     Class_08CC18E0_construct_2(game, address_of(self->f455C), address_of(self->f4554), address_of(self->f4558), self + 0x4540u);
@@ -170,8 +170,8 @@ GT_FUNCTION(0x08B907F8u, func_08B907F8, Void, (Game &game, Ptr<Object_0885DD70> 
     self->f459C = 0u;
     self->f45A0 = 0u;
     func_088F2AF8(game, address_of(self->f45A4));
-    func_088F9970(game, address_of(self->f45B4), self + 0x4598u);
-    func_088F2728(game, address_of(self->f45C4));
+    construct_value_part(game, address_of(self->f45B4), self + 0x4598u);
+    construct_2512_byte_target(game, address_of(self->f45C4));
     self->f45D4.f0 = pointer_cast<Object_088CD73C_table>(methods_08CC3660);
     self->f45D4.f4 = 0u;
     Class_08CC5890_construct(game, self + 0x45DCu, 1u);
@@ -212,13 +212,13 @@ GT_FUNCTION(0x08B907F8u, func_08B907F8, Void, (Game &game, Ptr<Object_0885DD70> 
     self->f4670.f28.fC = 0u;
     func_08889BB4(game, list, self + 0x4594u);
     for (const u32 member : {0x458Cu, 0x4538u, 0x45B4u, 0x45A4u, 0x45C4u}) append_list_node(game, list, self + member);
-    const Ptr<Object_088CB414> source_a = func_088CBFD4(game);
+    const Ptr<Object_088CB414> source_a = get_driving_line_disp_flags(game);
     append_list_node(game, list, pointer_cast<Object_08889D4C_1>(source_a));
-    const u32 source_b = func_088CA548(game);
+    const u32 source_b = get_forwarded_static_instance(game);
     append_list_node(game, list, source_b);
     const u32 source_c = func_088C7F64(game);
     append_list_node(game, list, source_c);
-    const u32 source_d = func_08916474(game);
+    const u32 source_d = get_static_zero_flag_instance(game);
     append_list_node(game, list, source_d);
     gt_libc_memset(game, address_of(self->f4120[0u].f0), 0u, 0x140u);
     self->f45FB = 0u;
@@ -275,8 +275,8 @@ GT_FUNCTION(0x08B90E50u, Class_08CBF5E8_destroy, Void, (Game &game, Ptr<Object_0
     const u32 first_end = self->f4270.f4;
     self->f0 = methods_08CBF5E8;
     self->f64 = methods_08CBF654;
-    func_08B90DB0(game, address_of(self->f4270), first_begin, first_end);
-    func_08B90DB0(game, address_of(self->f427C), pointer_cast<Object_08B90DA0>(self->f427C.f0), self->f427C.f4);
+    erase_eight_byte_element_range(game, address_of(self->f4270), first_begin, first_end);
+    erase_eight_byte_element_range(game, address_of(self->f427C), pointer_cast<Object_08B90DA0>(self->f427C.f0), self->f427C.f4);
 
     const Ptr<Object_08B90E50_holder_4578> last_holder = pointer_cast<Object_08B90E50_holder_4578>(self->f4670.f28.f4);
     self->f4658.f0 = methods_08CC6850;
@@ -381,8 +381,8 @@ GT_FUNCTION(0x08B90E50u, Class_08CBF5E8_destroy, Void, (Game &game, Ptr<Object_0
     }
     free_owned(self + 0x3FE4u);
     free_owned(self + 0x3FDCu);
-    func_08893CC0(game, address_of(self->f3F90));
-    func_08894028(game, address_of(self->f3F88));
+    release_object_and_payload(game, address_of(self->f3F90));
+    release_handle_2(game, address_of(self->f3F88));
     free_owned(self + 0x3F80u);
     Class_08CBF5D8_destroy(game, address_of(self->f3F58));
     free_owned(self + 0x600u);
@@ -440,10 +440,10 @@ GT_FUNCTION(0x08B91AF0u, Class_08CBF5E8_destroy_and_delete, Void, (Game &game, P
     const u32 last_a = self->f4270.f4;
     self->f0 = methods_08CBF5E8;
     self->f64 = methods_08CBF654;
-    func_08B90DB0(game, address_of(self->f4270), first_a, last_a);
+    erase_eight_byte_element_range(game, address_of(self->f4270), first_a, last_a);
     const u32 first_b = self->f427C.f0;
     const u32 last_b = self->f427C.f4;
-    func_08B90DB0(game, address_of(self->f427C), first_b, last_b);
+    erase_eight_byte_element_range(game, address_of(self->f427C), first_b, last_b);
 
     const Ptr<Object_08B90E50_holder_4578> block_469c = pointer_cast<Object_08B90E50_holder_4578>(self->f4670.f28.f4);
     self->f4658.f0 = methods_08CC6850;
@@ -543,8 +543,8 @@ GT_FUNCTION(0x08B91AF0u, Class_08CBF5E8_destroy_and_delete, Void, (Game &game, P
     drop(address_of(self->f3FE4));
     drop(address_of(self->f3FDC));
 
-    func_08893CC0(game, address_of(self->f3F90));
-    func_08894028(game, address_of(self->f3F88));
+    release_object_and_payload(game, address_of(self->f3F90));
+    release_handle_2(game, address_of(self->f3F88));
     drop(address_of(self->f3F80));
     Class_08CBF5D8_destroy(game, address_of(self->f3F58));
     drop(address_of(self->f600));
@@ -862,13 +862,13 @@ GT_FUNCTION(0x08B93CD8u, String_construct_characters, Void, (Game &game, Ptr<Obj
     out->f0 = answer;
 }
 
-// func_08B93D3C(tree, node) / free_subtree(tree, node): see erase_tree (each calls itself).
+// free_tree_nodes_recursively(tree, node) / free_subtree(tree, node): see erase_tree (each calls itself).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null node (returns at once, v0 untouched).
-GT_FUNCTION(0x08B93D3Cu, func_08B93D3C, Void, (Game &game, u32 tree, Ptr<Object_08B93D3C_1> node)) {
+GT_FUNCTION(0x08B93D3Cu, free_tree_nodes_recursively, Void, (Game &game, u32 tree, Ptr<Object_08B93D3C_1> node)) {
     if (node == 0u) return;
     GT_FRAME(0x10u);
     do {
-        (void)func_08B93D3C(game, tree, node->fC);
+        (void)free_tree_nodes_recursively(game, tree, node->fC);
         const Ptr<Object_08B93D3C_1> next = node->f8;
         gt_libc_free(game, node);
         node = next;

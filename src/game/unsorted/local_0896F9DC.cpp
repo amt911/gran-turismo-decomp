@@ -36,7 +36,7 @@ u32 object_call(Game &game, u32 self, u32 item, u32 value, u32 literal) {
     const u32 array_end = frame.at(0x30u);
     (void)Holder_make_empty(game, address_of(first));
     Symbol_from_text(game, &local_18, literal);
-    (void)func_08A7BFD0(game, self, address_of(first), address_of(local_18));
+    (void)lookup_named_value_by_key(game, self, address_of(first), address_of(local_18));
     Symbol_release(game, &local_18.f0);
     if (first == 0u) {
         (void)gt_core_holder_destroy(game, &first);

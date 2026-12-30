@@ -27,7 +27,7 @@ bool drop_reference(Game &game, u32 entry, u32 count_at, u32 slot_at) {
 
 // List copy (0x20 frame): the source pairs replace the destination pairs; new pointers gain a reference,
 // old ones lose one. Arguments are the destination list start, its end, and the source list.
-GT_FUNCTION(0x08BA9600u, func_08BA9600, Void, (Game &game, Ptr<Object_08BA8D90_1> dst, Ptr<Object_08BA8D90_1> end, Ptr<Object_08BA9600_2> source)) {
+GT_FUNCTION(0x08BA9600u, copy_shared_pair_list, Void, (Game &game, Ptr<Object_08BA8D90_1> dst, Ptr<Object_08BA8D90_1> end, Ptr<Object_08BA9600_2> source)) {
     GT_FRAME(0x20u);
     if (dst == end) return;
     Ptr<Object_08BA8D90_1> current = dst;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08BA9600u, func_08BA9600, Void, (Game &game, Ptr<Object_08BA8D90_1
 // calls the virtual insert method, and on success updates the state flags. Arguments are the object and a value.
 GT_FUNCTION(0x08C57A68u, extract_number_from_stream, Word, (Game &game, Ptr<Object_08C57A68> self, u32 argument)) {
     Frame frame(game, 0x40u);
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(self), 0u);
+    forward_locale_digit_step(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(self), 0u);
     if (u8_at(game, frame.at(0u)) == 0u) return self;
     const u32 vtable = self->f0;
     put(game, frame.at(4u), 0u);

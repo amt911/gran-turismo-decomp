@@ -62,7 +62,7 @@ GT_FUNCTION(0x089CA288u, load_object_from_path, Void, (Game &game, Ptr<Object_08
         if (member == 0u) gt_core_null_object_check(game);
         handle = handle_slot;
         if (handle == 0u) gt_core_null_object_check(game);
-        func_08A7DE18(game, member, func_08A7BCC0(game, handle));
+        remove_registry_entry_by_key(game, member, func_08A7BCC0(game, handle));
     }
     pop_tree_pair(game, self);
     gt_core_holder_destroy(game, &handle_slot);

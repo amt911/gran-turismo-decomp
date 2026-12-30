@@ -25,7 +25,7 @@ using namespace structured;
 
 // 0x0891C290: the 0x08CC5CA0 vtable at +0, 0x089263EC on the three 0x08CC6178 blocks at +0x2C, +0x58 and +0x84,
 // 0x08926488(table, 1) on each, then the tail call to 0x0891AA34 with a0 = this.
-GT_FUNCTION(0x0891C290u, func_0891C290, Word, (Game &game, Ptr<Object_0891A698> self)) {
+GT_FUNCTION(0x0891C290u, construct_camera_then_reset, Word, (Game &game, Ptr<Object_0891A698> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08926784> first = address_of(self->f2C);
     const Ptr<Object_08926784> second = address_of(self->f58);

@@ -27,7 +27,7 @@ u32 release_keeping_result(Game &game, u32 block, u32 left) {
 
 // (self, a, b, c): virtual 0x38 of self fills a {target, block} pair; if the target accepts (a, b, c) through 0x089064D8,
 // a copy of the pair goes to virtual 0x1C of the object at 0x08CFFAAC. The pair's block is released at the end.
-GT_FUNCTION(0x088FC45Cu, func_088FC45C, Word, (Game &game, Ptr<Object_088FC45C> self, Ptr<Object_088FC45C_1> a, u32 b, u32 c)) {
+GT_FUNCTION(0x088FC45Cu, submit_record_parts_to_receiver, Word, (Game &game, Ptr<Object_088FC45C> self, Ptr<Object_088FC45C_1> a, u32 b, u32 c)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], copy, 0u);
     const u32 result = frame.at(8u);
@@ -108,14 +108,14 @@ GT_FUNCTION(0x08AD8094u, update_active_record_pair, Word, (Game &game, Ptr<Objec
             low_word_before(game, left);
             const u32 known = call_virtual(game, self, 0x18u, {self, static_cast<u32>(old), static_cast<u32>(next)}).v0;
             if (known != 0u) {
-                func_08AD800C(game, self, i, static_cast<u32>(level), 1u);
+                update_entry_level_and_crossfade(game, self, i, static_cast<u32>(level), 1u);
                 left = call_virtual(game, self, 0x20u, {self, i}).v0;
             } else {
                 // v0 holds the table, not the method, during this call.
                 const Ptr<Object_08AD8094_table> table = word(game, self);
                 low_word_before(game, table);
                 call_pointer(game, table->f28, {self, i, static_cast<u32>(level), 1u});
-                func_08AD800C(game, self, i, static_cast<u32>(level), 0u);
+                update_entry_level_and_crossfade(game, self, i, static_cast<u32>(level), 0u);
                 call_virtual(game, self, 0x1Cu, {self, entry, static_cast<u32>(next)});
                 left = call_virtual(game, self, 0x24u, {self, i}).v0;
             }

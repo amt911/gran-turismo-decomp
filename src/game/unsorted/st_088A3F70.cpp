@@ -70,7 +70,7 @@ GT_FUNCTION(0x088A65E8u, get_selected_parameter_block, Word, (Game &game, Ptr<Ob
 }
 
 // Resets the record at a0: the big-endian 0x65 at +4, its flags, its three 0x180-byte entries and the block at +0xC.
-GT_FUNCTION(0x088A70CCu, func_088A70CC, Word, (Game &game, Ptr<Object_088A5450> self)) {
+GT_FUNCTION(0x088A70CCu, reset_car_parameter_record, Word, (Game &game, Ptr<Object_088A5450> self)) {
     GT_FRAME(0x20u);
     self->f4.f0 = __builtin_bswap32(0x65u);
     for (u32 offset = 8u; offset <= 0xBu; ++offset) put8(game, self + offset, 0u);
@@ -94,11 +94,11 @@ GT_FUNCTION(0x088A70CCu, func_088A70CC, Word, (Game &game, Ptr<Object_088A5450> 
 }
 
 // Compares (0x088A76F8) the records that self and object point to.
-GT_FUNCTION(0x088A78B4u, func_088A78B4, Word, (Game &game, Ptr<Object_088A78B4> self, Ptr<Object_088A78B4_1> object)) {
+GT_FUNCTION(0x088A78B4u, compare_settings_records, Word, (Game &game, Ptr<Object_088A78B4> self, Ptr<Object_088A78B4_1> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088A76F8> left = self->f0;
     const Ptr<Object_088A76F8_1> right = object->f0;
-    return func_088A76F8(game, left, right);
+    return are_car_parameter_records_equal(game, left, right);
 }
 
 // Builds at a0 a blend of the sources a1 and a2 (each stands in for the other when null) with the weight f12.

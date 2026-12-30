@@ -355,11 +355,11 @@ GT_FUNCTION(0x088A0628u, Class_08CC2590_is_blended_vector_nonzero, Word, (Game &
     return any ? 1u : 0u;
 }
 
-// func_088A09DC(self = a0, first = a1, second = a2, t = f12): constructor. The two pointers default to each other
+// construct_weighted_source_blend(self = a0, first = a1, second = a2, t = f12): constructor. The two pointers default to each other
 // (movz), 1 - t and t go to +0x10 / +0x14, four 0x1C-byte rows at +0x18 with vtable 0x08CC2C68 and four 0x14-byte
 // rows at +0x88 with vtable 0x08CC3630. Four rounds then fill each row pair from construct_blend_2 (a0 = frame +0x14,
 // the row's two sources at + (0x170 + i * 0xB8) + 8, f12 = t). v0 = 4.
-GT_FUNCTION(0x088A09DCu, func_088A09DC, Word, (Game &game, Ptr<Object_0889FC80> self, Ptr<Object_088A09DC_1> first_arg, Ptr<Object_088A09DC_1> second_arg, float t)) {
+GT_FUNCTION(0x088A09DCu, construct_weighted_source_blend, Word, (Game &game, Ptr<Object_0889FC80> self, Ptr<Object_088A09DC_1> first_arg, Ptr<Object_088A09DC_1> second_arg, float t)) {
     GT_FRAME(0x70u);
     const u32 sp = frame.at(0u);
 
@@ -783,7 +783,7 @@ GT_FUNCTION(0x088A28C4u, create_car_from_code, Word, (Game &game, Ptr<Object_088
 
 // 0x088A2934 (a0 = an object, a1 = the output block): under the lock 0x08B344E0(*(object + 4) + 4) a set object (+8) has the 13 words at
 // +0x10 (or at +0x44 when the byte +0x78 is set) copied to the block and v0 = 1; the lock is released (0x08B3457C); 0 otherwise.
-GT_FUNCTION(0x088A2934u, func_088A2934, Word, (Game &game, Ptr<Object_088A2934> self, u32 out)) {
+GT_FUNCTION(0x088A2934u, copy_active_block_locked, Word, (Game &game, Ptr<Object_088A2934> self, u32 out)) {
     GT_FRAME(0x10u);
     u32 result = 0u;
     gt_libc_page_heap_heap_lock(game, self->f4 + 4u);
@@ -803,7 +803,7 @@ GT_FUNCTION(0x088A2A1Cu, Class_08CC27E8_copy_record_active_block, Word, (Game &g
     const u32 raw = static_cast<u32>(self->fC[index]);
     const u32 value = (~raw) != 0u ? raw : index;
     const u32 scaled = (value << 7u) - (value << 2u);
-    return func_088A2934(game, self->f4 + scaled, out);
+    return copy_active_block_locked(game, self->f4 + scaled, out);
 }
 
 // Passes the record (124 bytes) of slot a1, remapped unless -1, to 088A2A64 with source.
@@ -847,7 +847,7 @@ GT_FUNCTION(0x088A3070u, Class_08CC27E8_destroy, Word, (Game &game, Ptr<Object_0
     return methods_08CC2990;
 }
 
-// func_088A31B4 with other constants:
+// construct_slot_array_holder with other constants:
 GT_FUNCTION(0x088A313Cu, construct_with_slot_count, Void, (Game &game, Ptr<Object_08891080_2> self, u32 count)) {
     self->f0 = pointer_cast<Object_0887B1F4_table_v2>(methods_08CC2800);
     self->f4 = methods_08CC2898;
@@ -861,8 +861,8 @@ GT_FUNCTION(0x088A313Cu, construct_with_slot_count, Void, (Game &game, Ptr<Objec
     allocate_slot_arrays(game, self, count);
 }
 
-// func_088A31B4(this): vtables 0x08CC2800 (+0x0) and 0x08CC2898 (+0x4), the members cleared, then allocate_slot_arrays(this) (tail call).
-GT_FUNCTION(0x088A31B4u, func_088A31B4, Void, (Game &game, Ptr<Object_08891080_2> self, u32 count)) {
+// construct_slot_array_holder(this): vtables 0x08CC2800 (+0x0) and 0x08CC2898 (+0x4), the members cleared, then allocate_slot_arrays(this) (tail call).
+GT_FUNCTION(0x088A31B4u, construct_slot_array_holder, Void, (Game &game, Ptr<Object_08891080_2> self, u32 count)) {
     self->f0 = pointer_cast<Object_0887B1F4_table_v2>(methods_08CC2800);
     self->f4 = methods_08CC2898;
     self->f60 = 0u;
@@ -899,7 +899,7 @@ GT_FUNCTION(0x088A34BCu, Class_08CC2800_destroy_and_free, Void, (Game &game, Ptr
 // --- 132-byte functions
 // 0x08804028: run the static constructors once (guard byte at 0x08CE1400): while the word the cursor at 0x08CDC504 points at
 // is non-zero, advance the cursor and call it; then func_08B76A84(0x08C7C430) and the guard byte = 1.
-// 0x0885BF5C: scan the entries of the object at a0 + 4: -1 at (*a0)+0x10, then the index of the first entry func_0885E4DC accepts.
+// 0x0885BF5C: scan the entries of the object at a0 + 4: -1 at (*a0)+0x10, then the index of the first entry check_replay_entry_fields accepts.
 // 0x088A3544: destructor shape: vtables, a base call, a virtual call (slot 0) on the member at +0x5C with +0x58 when set, the member
 // fields cleared, then the final vtables (v0 / v1).
 GT_FUNCTION(0x088A3544u, Class_08CC2800_destroy, Word, (Game &game, Ptr<Object_08891080_2> self)) {
@@ -922,7 +922,7 @@ GT_FUNCTION(0x088A3544u, Class_08CC2800_destroy, Word, (Game &game, Ptr<Object_0
 // call's delay slot, before the base destructor runs); 0x088A322C(object); the member at +0x5C released through its own
 // vtable slot 0 with +0x58 as the argument (both cleared after), then the class's base vtable words 0x08CC28F8 at +0 and
 // 0x08CC28E0 at +4. v0 = 0x08CC28F8, the word the original ends with.
-GT_FUNCTION(0x088A35C8u, func_088A35C8, Word, (Game &game, Ptr<Object_088A35C8> self)) {
+GT_FUNCTION(0x088A35C8u, destroy_derived_slot_holder, Word, (Game &game, Ptr<Object_088A35C8> self)) {
     const Ptr<Object_088A35C8_member_slot> member_slot = address_of(self->f58);  // the original takes s1 = a0 + 0x58 and addresses the pair through it
     GT_FRAME(0x10u);
     self->f0 = methods_08CC2800;

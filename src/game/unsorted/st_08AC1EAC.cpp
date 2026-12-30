@@ -61,7 +61,7 @@ GT_FUNCTION(0x08AC2460u, Class_08CD65F0_call_virtual_with_field_value, Word, (Ga
 
 // Looks the key a2 up in the variable-stride table of a1 (entry: key byte at +0, stride byte at +2) and hands the entry
 // found, or 0, to 0x08AC26D4 on the object a0. Returns a0.
-GT_FUNCTION(0x08AC2730u, func_08AC2730, Void, (Game &game, u32 self, Ptr<Object_08AC2730_1> table, u32 key)) {
+GT_FUNCTION(0x08AC2730u, lookup_variable_stride_entry, Void, (Game &game, u32 self, Ptr<Object_08AC2730_1> table, u32 key)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AC2730_header> header = table->f0;
     const s32 count = signed_of(func_08AC26C8(game, pointer_cast<Object_08AC26C8>(table)));

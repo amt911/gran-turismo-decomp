@@ -178,7 +178,7 @@ GT_FUNCTION(0x08AE0AB4u, set_entry_mode, Void, (Game &game, u32 self, u32 value,
         const u32 current = static_cast<u32>(object->f20);
         if (current == value) return;
         object->f20 = static_cast<u16>(value);
-        func_08ADDF88(game, object, 1u);
+        store_scaled_sine_values(game, object, 1u);
         return;
     }
     if ((g_08CDFB3C->f0 & 1u) == 0u) return;
@@ -429,7 +429,7 @@ GT_FUNCTION(0x08AE2088u, update_all_chain_entries, Word, (Game &game, u32 flag))
             if (name != 0u && static_cast<s8>(*name) != 0)
                 entry->f28 = find_byte_value_by_name(game, static_cast<u32>(entry->f12), name);
         }
-        result = func_08ADDF88(game, entry, 1u);
+        result = store_scaled_sine_values(game, entry, 1u);
     }
     return result;
 }
@@ -800,7 +800,7 @@ GT_FUNCTION(0x08AE3678u, push_loop_point, Void, (Game &game, Ptr<Object_08AE3678
 }
 
 // start_requested_voice(this, const request *r): free_voices_by_key(this, r's +0x4), then for a valid handle (try_add_record_reference on
-// +0x8) the sound get_nested_table_entry(handle, +0xC, +0x10) finds is voiced (func_08AE3158) and the voice filled in;
+// +0x8) the sound get_nested_table_entry(handle, +0xC, +0x10) finds is voiced (allocate_linked_voice_node) and the voice filled in;
 // the handle is released (release_record_reference) when that fails.
 GT_FUNCTION(0x08AE3828u, start_requested_voice, Void, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3828_1> request)) {
     const u32 owner = request->f4;
@@ -813,7 +813,7 @@ GT_FUNCTION(0x08AE3828u, start_requested_voice, Void, (Game &game, Ptr<Object_08
     if (answer == 0u) return;
     if (const Ptr<Object_08AE3828_sound> sound = get_nested_table_entry(game, handle, a, b); sound != 0u) {
         const auto half_at = [&](Ptr<s16> at) { return static_cast<u32>(*at); };
-        if (const Ptr<Object_08AE3158_result> voice = func_08AE3158(game, self, owner, 0u, half_at(address_of(sound->f8)), half_at(address_of(sound->fA))); voice != 0u) {
+        if (const Ptr<Object_08AE3158_result> voice = allocate_linked_voice_node(game, self, owner, 0u, half_at(address_of(sound->f8)), half_at(address_of(sound->fA))); voice != 0u) {
             voice->f18 = static_cast<u16>(handle);
             voice->f1E = static_cast<u16>(a);
             voice->f20 = static_cast<u16>(b);

@@ -99,7 +99,7 @@ GT_FUNCTION(0x0893EEC4u, reset_and_build_power_table, Void, (Game &game, Ptr<Car
 }
 
 // Runs 0x0894052C, 0x08940328 and 0x08940290 on the car with `source`, then 0x08940218 with 1.
-GT_FUNCTION(0x089405ACu, func_089405AC, Void, (Game &game, Ptr<Car> car, Ptr<Object_08940218_1> source, Ptr<Object_088A6068_1> owner)) {
+GT_FUNCTION(0x089405ACu, apply_car_mode_balance_feedback, Void, (Game &game, Ptr<Car> car, Ptr<Object_08940218_1> source, Ptr<Object_088A6068_1> owner)) {
     {
         GT_FRAME(0x10u);
         apply_mode_from_record(game, car, source);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08941510u, reset_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
         state->f69D = 0u;
         state->f69E = 0u;
         place_at_pose(game, self, second, first_word, second_word, mode == 0u || mode == 8u ? 2u : 0u, x, y, z, angle);
-        func_08940BF8(game, self);
+        reset_car_race_state_records(game, self);
         reset_wheel_records(game, self);
         func_08957B18(game, self);
         reset_boost(game, self, 0u);

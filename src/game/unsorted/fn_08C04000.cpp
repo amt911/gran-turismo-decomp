@@ -27,7 +27,7 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08C04484u, func_08C04484, Word, (Game &game, Ptr<Object_08C04484> node)) {
+GT_FUNCTION(0x08C04484u, push_static_table_node, Word, (Game &game, Ptr<Object_08C04484> node)) {
     if (node != 0u) {
         node->fC = g_08D76E00;
         g_08D76E00 = node;
@@ -35,17 +35,17 @@ GT_FUNCTION(0x08C04484u, func_08C04484, Word, (Game &game, Ptr<Object_08C04484> 
     return g_08D76E00;
 }
 
-GT_FUNCTION(0x08C044A0u, func_08C044A0, Word, (Game &game, Ptr<Object_08C04484> self, u32 label, Ptr<Object_08C044A0_2> pair)) {
+GT_FUNCTION(0x08C044A0u, init_static_table_global_node, Word, (Game &game, Ptr<Object_08C04484> self, u32 label, Ptr<Object_08C044A0_2> pair)) {
     const u32 first = pair->f0;
     const u32 second = pair->f4;
     self->f0 = label;
     self->f8 = second;
     self->f4 = first;
     self->fC = 0u;
-    return func_08C04484(game, self);
+    return push_static_table_node(game, self);
 }
 
-GT_FUNCTION(0x08C044BCu, func_08C044BC, Word, (Game &game)) {
+GT_FUNCTION(0x08C044BCu, get_static_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
         if (g_08D76DF8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76DF8)) != 0u) {
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C0456Cu, mInterpolator_get_ramain_time, Float, (Game &game, Ptr<
     return high - low;
 }
 
-GT_FUNCTION(0x08C0457Cu, func_08C0457C, Word, (Game &game, Ptr<Object_08C0457C> node)) {
+GT_FUNCTION(0x08C0457Cu, push_minterpolator_global_node, Word, (Game &game, Ptr<Object_08C0457C> node)) {
     if (node != 0u) {
         node->fC = g_08D76E28;
         g_08D76E28 = node;
@@ -105,14 +105,14 @@ GT_FUNCTION(0x08C04598u, func_08C04598, Word, (Game &game, u32 subobject, Ptr<Ob
     return mInterpolator_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
-GT_FUNCTION(0x08C045A0u, func_08C045A0, Word, (Game &game, Ptr<Object_08C0457C> self, u32 name, Ptr<Object_08C045A0_2> pair)) {
+GT_FUNCTION(0x08C045A0u, init_minterpolator_global_node, Word, (Game &game, Ptr<Object_08C0457C> self, u32 name, Ptr<Object_08C045A0_2> pair)) {
     const u32 first = pair->f0;
     const u32 second = pair->f4;
     self->f0 = name;
     self->f8 = second;
     self->f4 = first;
     self->fC = 0u;
-    return func_08C0457C(game, self);
+    return push_minterpolator_global_node(game, self);
 }
 
 GT_FUNCTION(0x08C045BCu, func_08C045BC, Word, (Game &)) {
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08C047D8u, Class_08CCF538_destroy, Void, (Game &game, Ptr<u32> sel
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C0491Cu, func_08C0491C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08C0491C_2> source)) {
+GT_FUNCTION(0x08C0491Cu, bind_minterpolator_native_method, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08C0491C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08C0491Cu, func_08C0491C, Void, (Game &game, Ptr<Object_08808D54> 
     put(game, frame.at(8u), arg_lo);
     local_0[0] = static_lo;
     local_0[1] = static_hi;
-    func_08C04814(game, owner, holder_source, address_of(local_0[0]), frame.at(8u));
+    create_minterpolator_native_method(game, owner, holder_source, address_of(local_0[0]), frame.at(8u));
 }
 
 GT_FUNCTION(0x08C04F54u, mInterpolator_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08C04F5Cu, mInterpolator_destroy_from_part, Word, (Game &game, u32
     return mInterpolator_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C04F64u, func_08C04F64, Word, (Game &game)) {
+GT_FUNCTION(0x08C04F64u, get_minterpolator_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
         if (g_08D76E20 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76E20)) != 0u) {
@@ -415,7 +415,7 @@ GT_FUNCTION(0x08C06430u, mImageShape_set_shadow_dy, Void, (Game &game, Ptr<Objec
     self->shadow_dy = std::bit_cast<u32>(value);
 }
 
-GT_FUNCTION(0x08C06438u, func_08C06438, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
+GT_FUNCTION(0x08C06438u, push_free_node_three, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
     if (node != 0u) {
         node->fC = g_08D76E50;
         g_08D76E50 = node;
@@ -477,7 +477,7 @@ GT_FUNCTION(0x08C06694u, copy_construct_vec4_range, Void, (Game &game, u32 first
 }
 
 // 0x08C066F4: copies 8-byte float pairs from [a0, a1) to a2, moving the words through f0/f1; v0 = a2 + (a1 - a0).
-GT_FUNCTION(0x08C066F4u, func_08C066F4, Void, (Game &game, Ptr<Object_08C066F4> src, u32 end, Ptr<Object_08C066F4_2> dst)) {
+GT_FUNCTION(0x08C066F4u, copy_float_pair_range, Void, (Game &game, Ptr<Object_08C066F4> src, u32 end, Ptr<Object_08C066F4_2> dst)) {
     while (src != end) {
         if (dst != 0u) {
             const float head_value = src->f0;
@@ -591,7 +591,7 @@ GT_FUNCTION(0x08C07028u, Class_08CCF730_destroy, Void, (Game &game, Ptr<u32> sel
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C07064u, func_08C07064, Word, (Game &game)) {
+GT_FUNCTION(0x08C07064u, get_m, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
         if (g_08D76E48 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76E48)) != 0u) {
@@ -639,7 +639,7 @@ GT_FUNCTION(0x08C07FE0u, mImageFace_set_tex_blur_y, Void, (Game &game, Ptr<mImag
     self->tex_blur_y = std::bit_cast<u32>(value);
 }
 
-GT_FUNCTION(0x08C07FE8u, func_08C07FE8, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
+GT_FUNCTION(0x08C07FE8u, push_m, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
     if (node != 0u) {
         node->fC = g_08D76E78;
         g_08D76E78 = node;

@@ -170,7 +170,7 @@ GT_FUNCTION(0x088D7D04u, withdraw_entry_and_linked, Void, (Game &game, Ptr<Objec
 }
 
 // (object, a1, t2, a3, t0): 0x088D876C(object, a1), 0x088D8074(object, t2, a2, a3), then tail call 0x088D80C0(object, t0).
-GT_FUNCTION(0x088D88A8u, func_088D88A8, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 first, u32 second, u32 third, u32 fourth, u32, u32 sixth)) {
+GT_FUNCTION(0x088D88A8u, notify_menu_layout_change, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 first, u32 second, u32 third, u32 fourth, u32, u32 sixth)) {
     {
         GT_FRAME(0x20u);
         release_binding_2(game, object, first);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x088D88A8u, func_088D88A8, Void, (Game &game, Ptr<Object_08865F04_2
 // (object, clear, stop): byte(object + 0x5B4) = 0; when clear (low byte) is non-zero word(object + 0x640) = 0; 0x08B3457C runs on
 // object + 0xC8 (v0 = its answer); when the old word +0x640 was non-zero and stop (low byte) is zero the tail call is
 // 0x088E4160(object + 0xC8).
-GT_FUNCTION(0x088D9BBCu, func_088D9BBC, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 clear_word, u32 stop_word)) {
+GT_FUNCTION(0x088D9BBCu, stop_race_session_and_unlock, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 clear_word, u32 stop_word)) {
     const u32 clear = clear_word & 0xFFu;
     const u32 stop = stop_word & 0xFFu;
     bool tail = false;

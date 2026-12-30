@@ -108,7 +108,7 @@ GT_FUNCTION(0x0888D9A8u, Class_08CC1B78_apply_entry_record_update, Word, (Game &
         const u32 word_after = request->f70;
         const u32 byte_after = static_cast<u32>(static_cast<s8>(static_cast<u8>(request->f4)));
         record_sample_and_best_delta(game, moved, byte_after, word_after);
-        func_088D097C(game, moved, request->f8);
+        update_entry_from_position(game, moved, request->f8);
         const u32 last_word = request->f70;
         moved->f194 = last_word;
         moved->f70 = last_word;

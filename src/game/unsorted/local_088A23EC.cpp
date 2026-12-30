@@ -78,19 +78,19 @@ GT_FUNCTION(0x08A1E99Cu, mSaveDataUtilPSP_construct_2, Word, (Game &game, Ptr<mS
 }
 
 // Releases the object held in the global 0x08D40628 when it is set.
-GT_FUNCTION(0x08ADB4BCu, func_08ADB4BC, Void, (Game &game)) {
+GT_FUNCTION(0x08ADB4BCu, release_global_object, Void, (Game &game)) {
     GT_FRAME(0x10u);
     release_global(game, &g_08D40628, 4u, 0x4Cu);
 }
 
 // Releases the object held in the global 0x08D40674 when it is set.
-GT_FUNCTION(0x08ADDF3Cu, func_08ADDF3C, Void, (Game &game)) {
+GT_FUNCTION(0x08ADDF3Cu, release_global_object_2, Void, (Game &game)) {
     GT_FRAME(0x10u);
     release_global(game, &g_08D40674, 0x24u, 0x2BCu);
 }
 
 // Releases the object held in the global 0x08D40A38 when it is set.
-GT_FUNCTION(0x08AE94DCu, func_08AE94DC, Void, (Game &game)) {
+GT_FUNCTION(0x08AE94DCu, release_sound_system_global, Void, (Game &game)) {
     GT_FRAME(0x10u);
     release_global(game, &g_08D40A38, 4u, 0x108Cu);
 }

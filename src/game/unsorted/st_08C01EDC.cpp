@@ -76,7 +76,7 @@ GT_FUNCTION(0x08C19BA8u, Class_08CD0DE8_destroy_and_delete, Void, (Game &game, P
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_08A24B9C(game, object);
+        destroy_sound_buffer_and_members(game, object);
     }
     operator_delete(game, object);
 }

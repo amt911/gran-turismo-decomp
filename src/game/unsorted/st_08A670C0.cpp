@@ -39,7 +39,7 @@ GT_FUNCTION(0x08A670C0u, Class_08CD2E80_construct_2, Void, (Game &game, Ptr<Obje
     const u32 flags = self->f4;
     self->f0 = methods_08CD2E80;
     self->f4 = flags & 0xFFu;
-    func_08A75D04(game, address_of(self->f8), src);
+    copy_construct_symbol_vector(game, address_of(self->f8), src);
     put(game, self + 0x14u, 0u);
 }
 
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A781D4u, assign_tree, Void, (Game &game, Ptr<Object_08A5B8B0> ds
     const Ptr<Object_089BA6E8_2> old = dst->f10;
     dst->fC = field_c;
     if (old != 0u) {
-        func_08C25BFC(game, old, old->f4.f4);
+        destroy_symbol_keyed_subtree(game, old, old->f4.f4);
         free_memory(game, old);
     }
     if (src->f10 == 0u) {

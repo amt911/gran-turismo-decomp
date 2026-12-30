@@ -68,14 +68,14 @@ using namespace st_08BED6FC;
 
 // Inserts `element` at `position` in a vector {begin, end, capacity} of 0x30-byte elements: appends in place when there is room
 // and the position is the end, else 0x08BED390 does it. Returns the address of the inserted element.
-GT_FUNCTION(0x08BED6FCu, func_08BED6FC, Word, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_08BED390_1> position, Ptr<Object_08BE5A78_1> element)) {
+GT_FUNCTION(0x08BED6FCu, insert_vector_element, Word, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_08BED390_1> position, Ptr<Object_08BE5A78_1> element)) {
     GT_FRAME(0x10u);
     // The position as a byte offset (index * 0x30), kept because the storage may move.
     const u32 offset = (position - vector->f0) & ~0xFu;
     const Ptr<Object_0897434C> end = pointer_cast<Object_0897434C>(vector->f4);
     const Ptr<Object_0897434C> capacity = vector->f8;
     if (end == capacity || position != end) {
-        func_08BED390(game, vector, position, pointer_cast<Object_08BED390_2>(element));
+        insert_30byte_element_at_position(game, vector, position, pointer_cast<Object_08BED390_2>(element));
     } else if (end == 0u) {
         vector->f4 = 0x30u;
     } else {
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08BED6FCu, func_08BED6FC, Word, (Game &game, Ptr<Object_08BE5A78> 
 
 // Makes a 0x18-byte object (vtable 0x08CCE118, +0x14 = the fifth argument), wraps it in a counted pointer and hands that to
 // 0x08A7C5C8 for `owner`.
-GT_FUNCTION(0x08BEEB08u, func_08BEEB08, Void, (Game &game, Ptr<Object_08808D54> owner, u32 text, u32, u32, u32 value)) {
+GT_FUNCTION(0x08BEEB08u, register_function_member, Void, (Game &game, Ptr<Object_08808D54> owner, u32 text, u32, u32, u32 value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08BF0784u, Class_08CCE1C8_get_bound_color, Word, (Game &game, Ptr<
 }
 
 // Fills `count` records of 0x24 bytes from `record` on with a copy of the 0x24-byte block (nine floats). A null record is skipped.
-GT_FUNCTION(0x08BF0FB4u, func_08BF0FB4, Void, (Game &game, u32 record, u32 count, u32 block)) {
+GT_FUNCTION(0x08BF0FB4u, fill_surplus_records_at_end, Void, (Game &game, u32 record, u32 count, u32 block)) {
     for (u32 index = 0u; index != count; ++index, record += 0x24u) {
         if (record == 0u) continue;
         for (u32 offset = 0u; offset <= 0x20u; offset += 4u) put(game, record + offset, word(game, block + offset));
@@ -216,14 +216,14 @@ GT_FUNCTION(0x08BF2C58u, Class_08CCE2E8_get_bound_string, Void, (Game &game, Ptr
 
 // Inserts the 0x28-byte record `source` at `position` in a vector {begin, end, capacity}: appends in place when there is room
 // and the position is the end, else 0x08BF5120 does it. Returns the address of the inserted element.
-GT_FUNCTION(0x08BF5450u, func_08BF5450, Word, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_089A0774> position, Ptr<Object_089A0774> source)) {
+GT_FUNCTION(0x08BF5450u, append_vector_element_in_place, Word, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_089A0774> position, Ptr<Object_089A0774> source)) {
     GT_FRAME(0x10u);
     // The position as a byte offset (index * 0x28), kept because the storage may move.
     const u32 offset = (position - vector->f0) & ~7u;
     const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(vector->f4);
     const Ptr<Object_089A0774> capacity = pointer_cast<Object_089A0774>(vector->f8);
     if (end == capacity || end != position) {
-        func_08BF5120(game, vector, position, source);
+        insert_vector_element_with_reallocation(game, vector, position, source);
     } else if (end == 0u) {
         vector->f4 = 0x28u;
     } else {

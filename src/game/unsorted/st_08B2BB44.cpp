@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B30000u, init_adhoc_matching, Word, (Game &game, Ptr<Object_08B2
     if (object->f4 != 0u) {
         return 1u;
     }
-    func_08B2F468(game, object);
+    reset_adhoc_matching_state(game, object);
     if (func_08B2ED6C(game, 1u, object + 0x1Cu, 0x80u) != 0u) {
         return 0u;
     }

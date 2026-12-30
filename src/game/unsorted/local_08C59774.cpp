@@ -30,7 +30,7 @@ u32 pair_virtual(Game &game, u32 self, u32 left_pair, u32 second_pair, u32 slot)
 } // namespace
 
 // Templates of their families (the members are the batch 145 rows below).
-GT_FUNCTION(0x08C59774u, func_08C59774, Word, (Game &game, u32 self, u32 left_pair, u32 right_pair)) {
+GT_FUNCTION(0x08C59774u, call_pair_virtual_for_eight_bytes, Word, (Game &game, u32 self, u32 left_pair, u32 right_pair)) {
     return pair_virtual(game, self, left_pair, right_pair, 8u);
 }
 

@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A8C424u, take_next_stamp, Word, (Game &game, Ptr<Object_08A192D4
 
 // When the source slot holds an object: copies its text (+0x10) into self+0x74 and, if the text changed, builds a string from
 // it and applies it (0x08A8C628). Then copies the object's +0x14 into self+0x78.
-GT_FUNCTION(0x08A8DCB8u, func_08A8DCB8, Void, (Game &game, Ptr<Object_08A8C628> self, Ptr<Object_08A8DCB8_1> source_slot)) {
+GT_FUNCTION(0x08A8DCB8u, update_text_from_source_object, Void, (Game &game, Ptr<Object_08A8C628> self, Ptr<Object_08A8DCB8_1> source_slot)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08A8DCB8_object> present = source_slot->f0;
     if (present == 0u) {

@@ -28,7 +28,7 @@ using namespace structured;
 
 // Copy-constructs the shared pointers (8 bytes each) of [first, last) at `destination`; a null cursor only skips its source.
 // Returns the destination cursor past the last one.
-GT_FUNCTION(0x08BA9338u, func_08BA9338, Void, (Game &game, Ptr<Object_08BA9338> value, u32 last, Ptr<Object_08BA9338_2> cursor)) {
+GT_FUNCTION(0x08BA9338u, copy_construct_retaining_pointers, Void, (Game &game, Ptr<Object_08BA9338> value, u32 last, Ptr<Object_08BA9338_2> cursor)) {
     for (Ptr<Object_08BA9338> source = value; source != last; ++source, ++cursor) {
         if (cursor == 0u) continue;
         cursor->f0 = source->f0;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08BA9338u, func_08BA9338, Void, (Game &game, Ptr<Object_08BA9338> 
 
 // Fills the 0xAC-byte rows of [first, end) from one value (a2): its first 0xA4 bytes and the word at +0xA8.
 // Returns the value's word at +0xA0 when any row was written.
-GT_FUNCTION(0x08BAA70Cu, func_08BAA70C, Void, (Game &game, Ptr<Object_08BAA70C> first, Ptr<Object_08BAA4E0_1> end, Ptr<Object_08BAA70C_2> value)) {
+GT_FUNCTION(0x08BAA70Cu, fill_record_rows_from_value, Void, (Game &game, Ptr<Object_08BAA70C> first, Ptr<Object_08BAA4E0_1> end, Ptr<Object_08BAA70C_2> value)) {
     for (Ptr<Object_08BAA70C> row = first; row != end; ++row) {
         for (u32 offset = 0u; offset < 0xA0u; offset += 0x10u) {
             const u32 word0 = word(game, value + offset);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08BAA70Cu, func_08BAA70C, Void, (Game &game, Ptr<Object_08BAA70C> 
 
 // Copy-constructs the 0xAC-byte objects of [first, last) at `destination` (vtable 0x08CC3528 at +0xA4); a null slot only
 // skips its source. Either side may be unaligned. Returns the destination cursor past the last one.
-GT_FUNCTION(0x08BAABC8u, func_08BAABC8, Void, (Game &game, Ptr<Object_08BAABC8> position, Ptr<Object_08BAA4E0_1> last, Ptr<Object_08BAABC8_2> slot)) {
+GT_FUNCTION(0x08BAABC8u, copy_record_range_unaligned, Void, (Game &game, Ptr<Object_08BAABC8> position, Ptr<Object_08BAA4E0_1> last, Ptr<Object_08BAABC8_2> slot)) {
     for (Ptr<Object_08BAABC8> source = position; source != last; ++source, ++slot) {
         if (slot == 0u) continue;
         for (u32 offset = 0u; offset < 0xA0u; offset += 0x10u) {
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08BAF828u, insert_tree_node_by_string_2, Word, (Game &game, Ptr<Ob
 }
 
 // Inserts *value (a2) before `position` (a1) in the vector of words at a0 {begin, end, capacity}, growing it when full.
-GT_FUNCTION(0x08BB13D4u, func_08BB13D4, Void, (Game &game, Ptr<Object_08BB13D4> vector, Ptr<Object_08BB13D4_1> position, Ptr<Object_08BB13D4_2> value)) {
+GT_FUNCTION(0x08BB13D4u, insert_word_with_malloc_growth, Void, (Game &game, Ptr<Object_08BB13D4> vector, Ptr<Object_08BB13D4_1> position, Ptr<Object_08BB13D4_2> value)) {
     GT_FRAME(0x30u);
     Ptr<Object_08BB1314_1> end = vector->f4;
     if (end != vector->f8) {
@@ -253,9 +253,9 @@ GT_FUNCTION(0x08BB13D4u, func_08BB13D4, Void, (Game &game, Ptr<Object_08BB13D4> 
     }
     u32 block = 0u;
     if (allocate) block = static_cast<u32>(gt_libc_malloc(game, bytes));
-    const Ptr<Object_08BB13D4_slot> slot = func_08BB13A4(game, vector->f0, position, block);
+    const Ptr<Object_08BB13D4_slot> slot = copy_words_for_vector_insert(game, vector->f0, position, block);
     if (slot != 0u) slot->f0 = value->f0;
-    const Ptr<Object_08BB1314_1> new_end = func_08BB13A4(game, position, vector->f4, slot + 4u);
+    const Ptr<Object_08BB1314_1> new_end = copy_words_for_vector_insert(game, position, vector->f4, slot + 4u);
     func_08BB1314(game, vector->f0, vector->f4);
     const u32 old_begin = vector->f0;
     if (old_begin != 0u) gt_libc_free(game, old_begin);

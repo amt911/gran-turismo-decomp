@@ -138,7 +138,7 @@ GT_FUNCTION(0x08AE5878u, handle_control_change, Word, (Game &game, Ptr<Object_08
         } else if (signed_of(second) < 0x17) {
             if (second == 0x14u) push_loop_point(game, object, *input);
         } else if (second == 0x1Eu) {
-            changed = func_08AE3708(game, object) != 0u;
+            changed = advance_control_change_slot(game, object) != 0u;
         }
         break;
     case 120:

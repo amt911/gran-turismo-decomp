@@ -53,7 +53,7 @@ static u32 destroy_members_715(Game &game, u32 self) {
 
     Class_08CBFDA8_destroy(game, part);
     func_08B28BE0(game);
-    func_08B9355C(game, self + 0x30u, word(game, self + 0x38u));
+    erase_tree_releasing_shared_holders(game, self + 0x30u, word(game, self + 0x38u));
 
     const u32 block = word(game, self + 0x2Cu);
     if (block != 0u && count_down(game, block + 8u)) call_virtual(game, block, 0xCu, {block});
@@ -78,7 +78,7 @@ GT_FUNCTION(0x088676B0u, wrap_difference_by_period, Float, (Game &, float value,
 }
 
 // Destructor body of the object in a0: releases its members and its weak reference.
-GT_FUNCTION(0x088697E8u, func_088697E8, Void, (Game &game, Ptr<Object_088697E8> self)) {
+GT_FUNCTION(0x088697E8u, destroy_members_and_weak_reference, Void, (Game &game, Ptr<Object_088697E8> self)) {
     destroy_members_715(game, self);
 }
 

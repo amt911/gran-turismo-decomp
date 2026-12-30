@@ -28,7 +28,7 @@ GT_FUNCTION(0x089EDED0u, mGraphFace_enlist_at_end, Void, (Game &game)) {
 GT_FUNCTION(0x089EF1F4u, mGraphFace_property_map, Word, (Game &game, Ptr<mGraphFace> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089EF1F4_answer> answer = func_08C0B2D8(game);
+        const Ptr<Object_089EF1F4_answer> answer = get_graph_face_property_map(game);
         if (answer->f14 != 0u) return answer;
     }
     return mImageFace_property_map(game, pointer_cast<Object_089E1F4C>(self));

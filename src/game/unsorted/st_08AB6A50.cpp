@@ -139,7 +139,7 @@ GT_FUNCTION(0x08AB8104u, set_entry_by_key, Word, (Game &game, Ptr<Object_08AB810
 
 // For an `object` not yet marked at +0xA8: takes a slot from its member at +0x54, fills it from the record at
 // self + 0x10 and calls 0x08AB9168. Then tail-calls the callback at self + 0x14 (with self + 0x18 and object), if any.
-GT_FUNCTION(0x08AB930Cu, func_08AB930C, Void, (Game &game, Ptr<Object_08AB930C> self, Ptr<Object_08AB930C_1> object)) {
+GT_FUNCTION(0x08AB930Cu, prepare_object_slot_from_record, Void, (Game &game, Ptr<Object_08AB930C> self, Ptr<Object_08AB930C_1> object)) {
     u32 callback;
     {
         GT_FRAME(0x10u);
@@ -183,9 +183,9 @@ GT_FUNCTION(0x08AB9D48u, init_or_destroy_globals_2, Word, (Game &game, u32 initi
             }
             if (priority != 0xFFFFu) return 0xFFFFu;
             g_08CFF988->f0 = methods_08CD5FA8;
-            func_08B1F878(game, &g_08CFF988);
+            destroy_class_base_with_light_mutex(game, &g_08CFF988);
             g_08CFF9BC->f0 = methods_08CD5FA8;
-            func_08B1F878(game, &g_08CFF9BC);
+            destroy_class_base_with_light_mutex(game, &g_08CFF9BC);
             Class_08CD9340_destroy(game, &g_08CFF9F0);
             low_word_before(game, methods_08CD5F98);
             g_08CFFA10 = methods_08CD5F98;
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08ABD2E4u, Class_08CD6308_construct, Void, (Game &game, Ptr<Object
 // entries without a token get -1. Returns the number of tokens read.
 GT_FUNCTION(0x08ABD5ECu, parse_language_list, Word, (Game &game, Ptr<u32> array, s32 count)) {
     GT_FRAME(0xA0u);
-    const Ptr<u8> text = func_08C1A0C4(game, pointer_cast<Object_08C1A0C4>(&g_08CFFAC4));
+    const Ptr<u8> text = get_dynres_string_member_value(game, pointer_cast<Object_08C1A0C4>(&g_08CFFAC4));
     libc_strncpy(game, frame.at(0u), text, 0x80u);
     s32 found = 0;
     u32 input = frame.at(0u);

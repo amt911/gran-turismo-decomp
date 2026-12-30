@@ -675,10 +675,10 @@ GT_FUNCTION(0x08A69528u, func_08A69528, Void, (Game &game, Ptr<Object_08A69528> 
     free_memory(game, ptr);
 }
 
-// forward_to_global_object(x) -> func_08AAC96C(0x08CFF060, x).
+// forward_to_global_object(x) -> compare_named_string_table_row(0x08CFF060, x).
 GT_FUNCTION(0x08A69530u, forward_to_global_object, Word, (Game &game, Ptr<u32> holder)) {
     GT_FRAME(0x10u);
-    return func_08AAC96C(game, pointer_cast<Object_08AAC96C>(&g_08CFF060), holder);
+    return compare_named_string_table_row(game, pointer_cast<Object_08AAC96C>(&g_08CFF060), holder);
 }
 
 GT_FUNCTION(0x08A69554u, func_08A69554, Void, (Game &game)) {
@@ -919,7 +919,7 @@ GT_FUNCTION(0x08A69D68u, Symbol_release, Void, (Game &game, Ptr<u32> holder)) {
 }
 
 // 0x08A69E50: sltu (answer < bound) then xori 1 -> the answer is at least the bound.
-GT_FUNCTION(0x08A69E50u, func_08A69E50, Void, (Game &game, Ptr<Object_08A69E50> self, u32 destination, u32, Ptr<Object_08A69E50_3> object)) {
+GT_FUNCTION(0x08A69E50u, is_bound_at_most_virtual_key, Void, (Game &game, Ptr<Object_08A69E50> self, u32 destination, u32, Ptr<Object_08A69E50_3> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, answer_block, 0u);
     GT_LOCAL(u32, temporary, 4u);
@@ -937,9 +937,9 @@ GT_FUNCTION(0x08A69E50u, func_08A69E50, Void, (Game &game, Ptr<Object_08A69E50> 
     Symbol_release(game, &answer_block);
 }
 
-// func_08A69EF4(this, out, _, holder): out = a bool value of whether this +0x14 is (unsigned) below the
+// is_bound_below_virtual_key(this, out, _, holder): out = a bool value of whether this +0x14 is (unsigned) below the
 // key the held object's virtual +0x5C builds.
-GT_FUNCTION(0x08A69EF4u, func_08A69EF4, Void, (Game &game, Ptr<Object_08A69EF4> self, u32 out, u32, Ptr<Object_08A69EF4_3> key_holder)) {
+GT_FUNCTION(0x08A69EF4u, is_bound_below_virtual_key, Void, (Game &game, Ptr<Object_08A69EF4> self, u32 out, u32, Ptr<Object_08A69EF4_3> key_holder)) {
     const Ptr<Object_08A69EF4_object> object = key_holder->f0;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -956,7 +956,7 @@ GT_FUNCTION(0x08A69EF4u, func_08A69EF4, Void, (Game &game, Ptr<Object_08A69EF4> 
 // 0x08A69F94: sltu (bound < answer) then xori 1 -> the bound is at least the answer (so the answer is at most it).
 // Its own body (not callable_vs_member): the answer is the word the callee wrote into the answer block (asm: `lw v0,
 // 0($sp)` after the jalr), not the callee's v0.
-GT_FUNCTION(0x08A69F94u, func_08A69F94, Void, (Game &game, Ptr<Object_08A69F94> self, u32 destination, u32, Ptr<Object_08A69F94_3> object)) {
+GT_FUNCTION(0x08A69F94u, is_bound_at_least_virtual_key, Void, (Game &game, Ptr<Object_08A69F94> self, u32 destination, u32, Ptr<Object_08A69F94_3> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, answer_block, 0u);
     GT_LOCAL(u32, temporary, 4u);
@@ -974,7 +974,7 @@ GT_FUNCTION(0x08A69F94u, func_08A69F94, Void, (Game &game, Ptr<Object_08A69F94> 
 }
 
 // 0x08A6A038: the +0x5C accessor compared with a0+0x14 (value < limit).
-GT_FUNCTION(0x08A6A038u, func_08A6A038, Void, (Game &game, Ptr<Object_08A6A038> self, u32 destination, u32, Ptr<Object_08A6A038_3> key_holder)) {
+GT_FUNCTION(0x08A6A038u, is_bound_above_virtual_key, Void, (Game &game, Ptr<Object_08A6A038> self, u32 destination, u32, Ptr<Object_08A6A038_3> key_holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -991,7 +991,7 @@ GT_FUNCTION(0x08A6A038u, func_08A6A038, Void, (Game &game, Ptr<Object_08A6A038> 
 }
 
 // 0x08A6A0D8: xor of the two words, then sltu zero -> the answer differs from the bound.
-GT_FUNCTION(0x08A6A0D8u, func_08A6A0D8, Void, (Game &game, Ptr<Object_08A6A0D8> self, u32 destination, u32, Ptr<Object_08A6A0D8_3> object)) {
+GT_FUNCTION(0x08A6A0D8u, is_bound_not_equal_virtual_key, Void, (Game &game, Ptr<Object_08A6A0D8> self, u32 destination, u32, Ptr<Object_08A6A0D8_3> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, answer_block, 0u);
     GT_LOCAL(u32, temporary, 4u);
@@ -1009,9 +1009,9 @@ GT_FUNCTION(0x08A6A0D8u, func_08A6A0D8, Void, (Game &game, Ptr<Object_08A6A0D8> 
     Symbol_release(game, &answer_block);
 }
 
-// func_08A6A17C(this, out, _, holder): out = a bool value of whether this +0x14 equals the key the held
+// is_bound_equal_virtual_key(this, out, _, holder): out = a bool value of whether this +0x14 equals the key the held
 // object's virtual +0x5C builds.
-GT_FUNCTION(0x08A6A17Cu, func_08A6A17C, Void, (Game &game, Ptr<Object_08A6A17C> self, u32 out, u32, Ptr<Object_08A6A17C_3> key_holder)) {
+GT_FUNCTION(0x08A6A17Cu, is_bound_equal_virtual_key, Void, (Game &game, Ptr<Object_08A6A17C> self, u32 out, u32, Ptr<Object_08A6A17C_3> key_holder)) {
     const Ptr<Object_08A6A17C_object> object = key_holder->f0;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -1168,7 +1168,7 @@ GT_FUNCTION(0x08A6AD64u, hStringStream_byte_address, Word, (Game &game, Ptr<hStr
 
 // 0x08A6AD7C (a0 = object, a1 = an argument): the virtual at +0x11C of *a0 (a0 = the object) first, then
 // 0x08B855E0(this + 0x1C, a1) and the two words +0x18 = 1 and +0x14 = 0. v0 = v1 = 1.
-GT_FUNCTION(0x08A6AD7Cu, func_08A6AD7C, Void, (Game &game, Ptr<Object_08A6AD7C> self, Ptr<u32> argument_value)) {
+GT_FUNCTION(0x08A6AD7Cu, assign_string_and_set_flags, Void, (Game &game, Ptr<Object_08A6AD7C> self, Ptr<u32> argument_value)) {
     GT_FRAME(0x10u);
     call_pointer(game, self->f0->f11C, {self});
     String_assign(game, address_of(self->f1C), argument_value);
@@ -1237,7 +1237,7 @@ GT_FUNCTION(0x08A6AF48u, hStringStream_holder_from_2, Void, (Game &game, u32 out
     hStringStream_take_or_empty(game, out, source);
 }
 
-GT_FUNCTION(0x08A6AF88u, func_08A6AF88, Word, (Game &game, Ptr<hStringStream> value)) {
+GT_FUNCTION(0x08A6AF88u, hStringStream_initialize_string_stream_from_text, Word, (Game &game, Ptr<hStringStream> value)) {
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);

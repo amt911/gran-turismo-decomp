@@ -42,11 +42,11 @@ GT_FUNCTION(0x088040ACu, register_exception_frames, Word, (Game &game)) {
 }
 
 // Teardown chain: runs the cleanup functions in order with the object and the extra argument, then tail-calls 0x08AC4398.
-GT_FUNCTION(0x088056F8u, func_088056F8, Void, (Game &game, Ptr<Object_088056F8> self, u32 value)) {
+GT_FUNCTION(0x088056F8u, run_teardown_chain, Void, (Game &game, Ptr<Object_088056F8> self, u32 value)) {
     {
         GT_FRAME(0x10u);
         apply_items_and_start_thread(game);
-        func_08805B1C(game, self, value);
+        create_teardown_thread_record(game, self, value);
         apply_language_settings(game);
         func_08805B88(game);
         wait_until_ready_or_passing(game);
@@ -54,14 +54,14 @@ GT_FUNCTION(0x088056F8u, func_088056F8, Void, (Game &game, Ptr<Object_088056F8> 
         func_088057A8(game);
         append_strings_to_global_instance(game);
         register_six_named_handlers(game);
-        func_08ABCE2C(game);
+        initialize_handlers_and_notify_objects(game);
     }
     ensure_singleton_thread_started(game);
 }
 
 // Sends the object and an argument to 0x08B2E434 and the object's word to 0x08B36264, then runs 0x08805C70 and passes a
 // state with two cleared words to 0x08B19F10. Returns that last call's result.
-GT_FUNCTION(0x08805B1Cu, func_08805B1C, Void, (Game &game, Ptr<Object_088056F8> self, u32 value)) {
+GT_FUNCTION(0x08805B1Cu, create_teardown_thread_record, Void, (Game &game, Ptr<Object_088056F8> self, u32 value)) {
     GT_FRAME(0x20u);
     register_thread_stack_range(game);
     func_08B36264(game, self->f0, value);

@@ -66,7 +66,7 @@ GT_FUNCTION(0x08862A90u, is_replay_matching_entries, Word, (Game &game, Ptr<Obje
                 for (;;) {
                     create_car_parameter(game, &item, 0u);
                     send_entry_value_by_id(game, source, index, &item);
-                    const Ptr<Object_088909BC_result> entry = func_088909BC(game, source, index);
+                    const Ptr<Object_088909BC_result> entry = get_entry_address_for_group_check(game, source, index);
                     const u32 key = __builtin_bswap32(entry->f0);
                     ++index;
                     const Ptr<Object_088A41CC> holder = get_entry_vehicle_2(game, table, key);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08862A90u, is_replay_matching_entries, Word, (Game &game, Ptr<Obje
 
 // When 0x08891124(first, last) agrees, refreshes the owner's group and applies the range to it.
 // Arguments: object, first, last; returns 1 when 0x08891798 accepted the range, else 0.
-GT_FUNCTION(0x08864AC8u, func_08864AC8, Word, (Game &game, Ptr<Object_0885E4AC> object, u32 first, u32 last)) {
+GT_FUNCTION(0x08864AC8u, load_replay_data_range, Word, (Game &game, Ptr<Object_0885E4AC> object, u32 first, u32 last)) {
     GT_FRAME(0x10u);
     u32 result = 0u;
     if (is_replay_data_valid(game, first) != 0u) {
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08865A04u, lay_out_replay_menu, Void,
     create_shared_objects_and_copy(game, self, top, rest);
     func_088638A8(game, self, field_74_value);
     const Ptr<Object_08863348> owner = self->f0;
-    func_088D88A8(game, owner->f5AC, top, height, field_6c_value, field_70_value, field_74_value, count);
+    notify_menu_layout_change(game, owner->f5AC, top, height, field_6c_value, field_70_value, field_74_value, count);
     func_088921D8(game, address_of(self->f0->f3F80));
 }
 
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08865B98u, lay_out_list_screen, Void,
         create_shared_objects_and_copy(game, self, top, rest);
         func_088638A8(game, self, field_74_value);
         const Ptr<Object_08863348> owner = self->f0;
-        func_088D88A8(game, owner->f5AC, top, height, field_6c_value, field_70_value, field_74_value, count);
+        notify_menu_layout_change(game, owner->f5AC, top, height, field_6c_value, field_70_value, field_74_value, count);
         kept = local_0;
         if (signed_of(kept) < 0) return;
     }
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08865B98u, lay_out_list_screen, Void,
 
 // When the object at self+0x5AC is set, builds a record on the stack from fields of `self` and the float argument and
 // hands it to 0x08889F64 and 0x08916EFC.
-GT_FUNCTION(0x08866CD0u, func_08866CD0, Word, (Game &game, Ptr<Object_0885DD70> self, float amount)) {
+GT_FUNCTION(0x08866CD0u, apply_amount_to_race_record, Word, (Game &game, Ptr<Object_0885DD70> self, float amount)) {
     GT_FRAME(0x60u);
     const Ptr<Object_088FBB70> player = address_of(self->f458C);
     const Ptr<Object_08867D0C_1> slot = address_of(self->f45D4);
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08866CD0u, func_08866CD0, Word, (Game &game, Ptr<Object_0885DD70> 
     put8(game, frame.at(0x25u), 0u);
     const float level = func_088936C0(game, address_of(self->f600));
     apply_value_to_accepted_record(game, player, level);
-    func_08889F64(game, address_of(self->f4584), frame.at(0u), slot);
+    bind_member_slot_twenty_four(game, address_of(self->f4584), frame.at(0u), slot);
     return update_cached_nodes(game, self + 0x45DCu, frame.at(0u), slot, record);
 }
 
@@ -291,7 +291,7 @@ GT_FUNCTION(0x0886968Cu, render_menu_view, Void, (Game &game, Ptr<Object_0886925
     const u32 source = func_08AFAA04(game);
     const u32 built = frame.at(0x40u);
     const u32 copy = frame.at(0u);
-    func_08AF4DF4(game, built, source, 0u);
+    construct_viewport_bounds(game, built, source, 0u);
     for (u32 offset = 0u; offset != 0x30u; offset += 0x10u) {
         const u32 word_0 = word(game, built + offset);
         const u32 word_1 = word(game, built + offset + 4u);
@@ -307,7 +307,7 @@ GT_FUNCTION(0x0886968Cu, render_menu_view, Void, (Game &game, Ptr<Object_0886925
     put(game, copy + 0x30u, last);
     func_0890B4FC(game);
     part->fE0 = 0u;
-    func_08869514(game, self);
+    update_menu_view_from_source(game, self);
     const u32 skip = self->f1C4;
     if (skip == 0u) set_three_bytes(game, part->f20.f0, 0u, 1u, 1u);
     render_view(game, part, copy, 0u);

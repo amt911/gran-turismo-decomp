@@ -18,7 +18,7 @@ compilers are not public).
 >   rewrites: 7,663 of 7,764 bodies that kept values in PSP registers are structured C now, the rest follow. The
 >   other 22 are the C++ runtime's own machinery and stay recompiled for now (below). The rest were checked against the
 >   original: on the test routes (race, dealer, garage, options, Trial Mountain…), on synthetic cases, or by proof. 109 have none of the
->   three yet: [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md) lists them. Readable is not understood: 22,701 functions have a name, each
+>   three yet: [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md) lists them. Readable is not understood: 24,757 functions have a name, each
 >   with its evidence in `config/names.tsv` or `config/symbol_addrs.txt`. Bars and map below; report: `.venv/bin/python -m tools.progress`.
 >   The 306 Sony import stubs (`.sceStub.text`) are not counted: at run time they are the system's own functions.
 >   The total grew from 22,902 on 2026-12-22: Ghidra's list had left out about 13,000 functions (10 % of the code), most of them two to
@@ -45,7 +45,7 @@ compilers are not public).
 | 2. Decompiled | every function has a C/C++ version in `src/` | 35,987 of 36,009 (99.94 %) |
 | 3. Readable | bodies that copied the PSP's registers become ordinary C: `if`, loops, named variables | 7,663 of 7,764 (99 %), **in progress** |
 | 4. No emulation | no emulated PSP memory, processor or system calls | **in progress**: 35,913 of 36,009 functions take real parameters and call each other directly; the game asks the system by name and draws without the PSP's lists of commands; four of the five parts of moving the objects out of the emulated memory are done; sound and threads are next |
-| 5. Understood | real names and types, so that anyone can change the game | **in progress**: 22,701 of 36,009 functions have a name (63.0 %): 1,255 of them given by the game itself, which also names 199 classes; about 14,000 written by a model from what the code does and checked in part by another; 4,044 say what they do for a class that nobody knows yet |
+| 5. Understood | real names and types, so that anyone can change the game | **in progress**: 24,757 of 36,009 functions have a name (68.8 %): 1,255 of them given by the game itself, which also names 199 classes; about 16,000 written by a model from what the code does and checked in part by another; 4,105 say what they do for a class that nobody knows yet |
 
 ## Map of what is left
 

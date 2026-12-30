@@ -34,7 +34,7 @@ GT_FUNCTION(0x08BBA67Cu, Class_08CC4090_call_virtual_with_self, Void, (Game &gam
 }
 
 // Calls 0x08BBD2DC with `length` and the signed byte in `value`, and stores its answer at `out`.
-GT_FUNCTION(0x08BBD380u, func_08BBD380, Void, (Game &game, Ptr<Object_08BBD380> out, u32 length, u32 value, u32)) {
+GT_FUNCTION(0x08BBD380u, construct_signed_filled_string, Void, (Game &game, Ptr<Object_08BBD380> out, u32 length, u32 value, u32)) {
     GT_FRAME(0x10u);
     const u32 signed_byte = static_cast<u32>(static_cast<s8>(value));
     out->f0 = create_filled_string(game, length, signed_byte);

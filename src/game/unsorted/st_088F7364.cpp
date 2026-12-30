@@ -127,14 +127,14 @@ GT_FUNCTION(0x0892A454u, resize_and_assign_elements, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x40u);
     GT_LOCAL(Object_0892A424, prototype, 4u);
     const u32 wanted = record->f0;  // read before the call (its delay slot)
-    func_0892A424(game, &prototype);
+    construct_record_prototype(game, &prototype);
     const u32 end = vector->f4;
     const Ptr<Object_08BDE18C_2> begin = vector->f0;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2) * 0xB6DB6DB7u;  // / 28, exact
     if (wanted < size) {
         erase_records(game, vector, begin + wanted * 28u, end);
     } else {
-        func_08BDF434(game, vector, pointer_cast<Object_08BDE44C>(Ptr<Object_08BDE44C_1>(end)), wanted - size, pointer_cast<Object_08BDF434_3>(&prototype));
+        insert_28byte_record_copies(game, vector, pointer_cast<Object_08BDE44C>(Ptr<Object_08BDE44C_1>(end)), wanted - size, pointer_cast<Object_08BDF434_3>(&prototype));
     }
     func_08BDD7C8(game, prototype.f10.f0, prototype.f10.f4);
     const u32 second_buffer = prototype.f10.f0;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x0892A454u, resize_and_assign_elements, Word, (Game &game, Ptr<Obje
     u32 offset = 0u;
     do {
         const Ptr<Object_0892A37C_1> value = record->f4[index];
-        func_0892A37C(game, vector->f0 + offset, value);
+        assign_record_fields(game, vector->f0 + offset, value);
         ++index;
         offset += 28u;
     } while (index < record->f0);

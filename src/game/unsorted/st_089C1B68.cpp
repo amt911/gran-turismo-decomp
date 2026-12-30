@@ -235,7 +235,7 @@ GT_FUNCTION(0x089CD884u, construct_name_from_flag, Void, (Game &game, Ptr<u32> o
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, name, 4u);
     set_entries_and_count_2(game, &name, data_08C8CCC4);
-    const u32 resource = func_08B20968(game, pointer_cast<Object_08B20968>(&name), bit_field(source->f14C, 6u, 1u));
+    const u32 resource = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&name), bit_field(source->f14C, 6u, 1u));
     if (resource != 0u) {
         String_from_text(game, pointer_cast<Object_08B85EB8>(object), resource, frame.at(0u));
     } else {

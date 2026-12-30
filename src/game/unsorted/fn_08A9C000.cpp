@@ -135,14 +135,14 @@ GT_FUNCTION(0x08A9C7B8u, load_code_from_file, Void, (Game &game, Ptr<u32> result
     hFileStream_new_object_for(game, address_of(temp), frame.at(0x44u));
     const Ptr<Object_08A8917C> handle = temp;
     if (handle == 0u) gt_core_null_object_check(game);
-    const u32 found = func_08A8917C(game, handle, other, 1u);
+    const u32 found = open_file_stream_from_path(game, handle, other, 1u);
     if (found == 0u) {
         gt_core_holder_destroy(game, &temp);
         return;
     }
 
-    func_08AA6740(game, pointer_cast<Object_08AA6740>(&entry), address_of(temp));
-    func_08AA61D8(game, &entry, address_of(slot), 8u);
+    construct_stream_entry(game, pointer_cast<Object_08AA6740>(&entry), address_of(temp));
+    read_bytes_from_held_object(game, &entry, address_of(slot), 8u);
     const u32 flag = compare_string_prefix(game, &slot, text_08CB2668, 4u);
     if (flag != 0u) {
         put8(game, frame.at(0x14u), 0u);
@@ -182,8 +182,8 @@ GT_FUNCTION(0x08A9C998u, load_code_from_string, Word, (Game &game, u32, Ptr<Obje
     GT_LOCAL(u8, local_10, 0x10u);
     GT_LOCAL(Object_08AA61D8, local_18, 0x18u);
     hStringStream_new_object_for(game, address_of(local_C), argument_value);
-    func_08AA6740(game, pointer_cast<Object_08AA6740>(&local_18), address_of(local_C));
-    func_08AA61D8(game, &local_18, address_of(local_10), 8u);
+    construct_stream_entry(game, pointer_cast<Object_08AA6740>(&local_18), address_of(local_C));
+    read_bytes_from_held_object(game, &local_18, address_of(local_10), 8u);
     if (compare_string_prefix(game, &local_10, text_08CB2668, 4u) != 0u) {
         put8(game, frame.at(0x14u), 0u);
     } else {
@@ -217,8 +217,8 @@ GT_FUNCTION(0x08A9C998u, load_code_from_string, Word, (Game &game, u32, Ptr<Obje
     return gt_core_holder_destroy(game, &local_C);
 }
 
-// set_value_by_key(this, key, value): gt_libc_page_heap_heap_lock(this + 0x4C); n = func_08C2FB58(this + 0xC, key) (a lower-bound search; this + 0x10 is the end node). When n is not the end node the key string's length (the word at data - 0xC) is compared with the one of n's key (n[0x10]): gt_libc_memcmp(key data, n's key data,
-// the smaller length) gives r (r, or when it is 0 the length difference, is the answer): a non-negative answer stores value at n[0x14]. Otherwise (the end node, or a negative answer) a new node comes from func_08C2FED8(this + 0xC, n, h) with the holder h at sp + 0xC filled by String_copy(h, key) (sp[0x10] = 0 first), its value is stored at [0x14], and
+// set_value_by_key(this, key, value): gt_libc_page_heap_heap_lock(this + 0x4C); n = set_value_by_key_lower_bound(this + 0xC, key) (a lower-bound search; this + 0x10 is the end node). When n is not the end node the key string's length (the word at data - 0xC) is compared with the one of n's key (n[0x10]): gt_libc_memcmp(key data, n's key data,
+// the smaller length) gives r (r, or when it is 0 the length difference, is the answer): a non-negative answer stores value at n[0x14]. Otherwise (the end node, or a negative answer) a new node comes from set_value_by_key_hinted_insert(this + 0xC, n, h) with the holder h at sp + 0xC filled by String_copy(h, key) (sp[0x10] = 0 first), its value is stored at [0x14], and
 // h's string data is released (exchange_and_add(data - 4, -1), then String_free_block(data - 0xC, sp) when that is not positive; skipped when it is D_08D74FD0 + 0xC). gt_libc_page_heap_heap_unlock(this + 0x4C) ends the function.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the key being found with a non-negative answer (0x08A9CBDC bgezl: node[0x14] = value, 0x08A9CC48) never happened (every case inserted a new node), gt_libc_memcmp never returned 0 (the length difference, 0x08A9CBD8, was never the answer) and the string data was never released by String_free_block (0x08A9CC38-0x08A9CC40: its reference count was never <= 0 at 0x08A9CC20-0x08A9CC24 bgtz, which was always taken). Read from the asm only: those three paths.
 GT_FUNCTION(0x08A9CB38u, set_value_by_key, Void, (Game &game, Ptr<Object_08A9CB38> self, Ptr<u32> key, Ptr<Object_08A5D460> value)) {
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08A9CB38u, set_value_by_key, Void, (Game &game, Ptr<Object_08A9CB3
     const u32 holder = frame.at(0xCu);
     u32 loaded = self + 0x10u;
     gt_libc_page_heap_heap_lock(game, self + 0x4Cu);
-    const Ptr<Object_08B5F174> node = func_08C2FB58(game, address_of(self->fC), key);
+    const Ptr<Object_08B5F174> node = set_value_by_key_lower_bound(game, address_of(self->fC), key);
     // the delay slot of the beq
     bool inserted = true;
     if (self + 0x10u != node) {
@@ -252,7 +252,7 @@ GT_FUNCTION(0x08A9CB38u, set_value_by_key, Void, (Game &game, Ptr<Object_08A9CB3
     if (inserted) {
         String_copy(game, holder, key);
         put(game, frame.at(0x10u), 0u);  // the delay slot of the jal below
-        const Ptr<Object_08B5F174> fresh = func_08C2FED8(game, address_of(self->fC), node, holder);
+        const Ptr<Object_08B5F174> fresh = set_value_by_key_hinted_insert(game, address_of(self->fC), node, holder);
         const u32 data = word(game, holder);
         loaded = data - 0xCu;
         if (data - 0xCu != empty) {
@@ -371,10 +371,10 @@ GT_FUNCTION(0x08A9D2D8u, require_script_file, Word, (Game &game, Ptr<Object_08A9
     extension.f0 = empty_rep + 0xCu;
     const u32 dot = find_last_char_2(game, &base_name.f0, 0x2Eu, 0xFFFFFFFFu);
     if (dot == 0xFFFFFFFFu) {
-        func_08B89054(game, &stem_path, pointer_cast<Object_08B89054_1>(&base_name));
+        append_byte_string_in_place(game, &stem_path, pointer_cast<Object_08B89054_1>(&base_name));
     } else {
         construct_substring(game, pointer_cast<Object_08B8D96C>(&stem), &base_name, 0u, dot);
-        func_08B89054(game, &stem_path, pointer_cast<Object_08B89054_1>(&stem));
+        append_byte_string_in_place(game, &stem_path, pointer_cast<Object_08B89054_1>(&stem));
         release_temp(&stem);
         if (word(game, base_name.f0 - 0xCu) < dot) {
             return static_cast<u32>(func_08B5AEDC(game, text_08CB2680));  // does not return
@@ -456,7 +456,7 @@ GT_FUNCTION(0x08A9D8ACu, get_value_by_key_locked, Void, (Game &game, Ptr<u32> ke
     Holder_copy(game, key, &g_08CF6ED8);
     const Ptr<Object_08808D54> member = object->f38;
     if (member == 0u) gt_core_null_object_check(game);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(member), key, value);
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(member), key, value);
     gt_libc_page_heap_heap_unlock(game, lock);
 }
 
@@ -533,7 +533,7 @@ GT_FUNCTION(0x08A9DD14u, acquire_initialized_instance, Void, (Game &game, u32 se
 // blocks at +0x48 and +0x44 (each unless it is the empty sentinel 0x08D74FD0; 0x08B8542C takes the block with sp+1 or sp as
 // its second argument), the handles at +0x40, +0x3C, +0x38, +0x34, then +0x2C and +0x24, the pair at +0xC (+0x14 as the
 // second argument), and finally this to 0x08A5BB5C.
-GT_FUNCTION(0x08A9DFECu, func_08A9DFEC, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
+GT_FUNCTION(0x08A9DFECu, destroy_object_with_mutex_and_lists, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD48C0;
     get_or_forget_instance(game, 1u);
@@ -621,7 +621,7 @@ GT_FUNCTION(0x08A9E358u, append_byte_3, Word, (Game &game, Ptr<Object_08A9E358> 
     const u32 need = size + 1u;
     const u32 capacity = word(game, data - 8u);
     if (capacity < need || static_cast<s32>(word(game, data - 4u)) > 0) {
-        func_08B864EC(game, pointer_cast<u32>(string), need);
+        reserve_byte_string_capacity(game, pointer_cast<u32>(string), need);
         data = string->f0;
         size = word(game, data - 0xCu);
     }

@@ -22,7 +22,7 @@ using namespace structured;
 
 // When the object pointer at *holder is set: 0x08A76AA0 builds a temporary smart pointer, the object's virtual +0x20 gets it
 // with `extra` (a2), and the temporary is destroyed. a1 = holder, a2 = extra.
-GT_FUNCTION(0x08A7C550u, func_08A7C550, Word, (Game &game, u32, Ptr<Object_08A7C550_1> holder, u32 extra)) {
+GT_FUNCTION(0x08A7C550u, hModule_call_held_object_with_extra, Word, (Game &game, u32, Ptr<Object_08A7C550_1> holder, u32 extra)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     if (holder->f0 == 0u) {
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08A7C550u, func_08A7C550, Word, (Game &game, u32, Ptr<Object_08A7C
 GT_FUNCTION(0x08A7CB20u, define_named_value, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A7C5C8_1, slot, 0u);
-    func_08A91A38(game, &slot.f0, name, value);
+    build_named_value_wrapper_2(game, &slot.f0, name, value);
     call_method_with_resolved_value(game, self, &slot);
     gt_core_holder_destroy(game, &slot.f0);
 }
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A7CCB8u, define_held_by_name, Void, (Game &game, Ptr<Object_0880
     const Ptr<Object_08808D54> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = func_08A7BCC0(game, object);
-    func_08A91A38(game, &slot.f0, value, holder);
+    build_named_value_wrapper_2(game, &slot.f0, value, holder);
     call_method_with_resolved_value(game, self, &slot);
     gt_core_holder_destroy(game, &slot.f0);
 }
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A8123Cu, hMap_destroy_2, Word, (Game &game, Ptr<Object_08A80F84>
         self->f0 = pointer_cast<Object_08A80F84_0>(methods_08CB8798);
         gt_core_holder_destroy(game, self + 0x30u);
         gt_core_holder_destroy(game, self + 0x2Cu);
-        func_08C28648(game, address_of(self->f14), self->f14.f4.f4);
+        destroy_map_tree_nodes(game, address_of(self->f14), self->f14.f4.f4);
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }

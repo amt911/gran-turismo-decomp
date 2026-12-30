@@ -65,13 +65,13 @@ GT_FUNCTION(0x089C83A4u, pop_tree_pair, Void, (Game &game, Ptr<Object_089C4FD4> 
 }
 
 // get_string_by_key(this, owner, key) -> this: the vtable, then String_assign(this, entry + 0x14) for the entry
-// func_08C0080C(owner's +0x2C + 0x18, &key) finds (unless it is the end, +0x2C + 0x1C).
+// find_string_map_node(owner's +0x2C + 0x18, &key) finds (unless it is the end, +0x2C + 0x1C).
 GT_FUNCTION(0x089C87A8u, get_string_by_key, Void, (Game &game, Ptr<u32> self, Ptr<Object_089C87A8_1> owner, Ptr<Object_089B3448> value)) {
     *self = pointer_cast<u32>(&g_08D74FDC);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     local_0 = value;
-    const Ptr<Object_08B5F174> entry = func_08C0080C(game, owner->f2C + 0x18u, address_of(local_0));
+    const Ptr<Object_08B5F174> entry = find_string_map_node(game, owner->f2C + 0x18u, address_of(local_0));
     if (entry != owner->f2C + 0x1Cu) (void)String_assign(game, self, entry + 0x14u);
 }
 
@@ -114,7 +114,7 @@ GT_FUNCTION(0x089C946Cu, release_and_clear_items, Void, (Game &game, Ptr<mManage
         func_089F0AFC(game, item);
         node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
     }
-    func_08C01C34(game, ring, ring->f8);
+    destroy_mmanager_item_subtree(game, ring, ring->f8);
     ring->f10 = sentinel;
     ring->f14 = 0u;
     ring->fC = sentinel;
@@ -140,11 +140,11 @@ GT_FUNCTION(0x089C9528u, mManager_destroy_and_free, Void, (Game &game, Ptr<mMana
         array->f4.f10.f0 = 0u;  // in 0x089C946C's delay slot: before it runs
         release_and_clear_items(game, self);
         const Ptr<Object_08C01C34> record = address_of(self->f48);  // its word at +8 was the a1 below
-        func_08C01C34(game, record, record->f8);
+        destroy_mmanager_item_subtree(game, record, record->f8);
         gt_core_holder_destroy(game, self + 0x40u);
         gt_core_holder_destroy(game, self + 0x3Cu);
         gt_core_holder_destroy(game, address_of(self->f38));
-        func_08C00980(game, self + 0x30u);
+        clear_manager_circular_list(game, self + 0x30u);
         erase_subtree_2(game, array, pointer_cast<Object_08B5F174>(array->f4.f4.f0));
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
@@ -153,8 +153,8 @@ GT_FUNCTION(0x089C9528u, mManager_destroy_and_free, Void, (Game &game, Ptr<mMana
 
 // 0x089C95D4(self): stores the vtable 0x08CBB888 at +0, runs erase_subtree_2(self + 0x14, word(self + 0x1C)), makes
 // self + 0x18 the list sentinel of the member at self + 0x14 (+0x10 and +0xC point at it, +8 and +0x14 are 0), runs
-// release_and_clear_items(self) and func_08C01C34(self + 0x48, word(self + 0x48 + 8)), destroys self + 0x40 / +0x3C / +0x38, runs
-// func_08C00980(self + 0x30) and erase_subtree_2(self + 0x14, its +8), then tail-jumps to SlotObject_destroy(self).
+// release_and_clear_items(self) and destroy_mmanager_item_subtree(self + 0x48, word(self + 0x48 + 8)), destroys self + 0x40 / +0x3C / +0x38, runs
+// clear_manager_circular_list(self + 0x30) and erase_subtree_2(self + 0x14, its +8), then tail-jumps to SlotObject_destroy(self).
 GT_FUNCTION(0x089C95D4u, mManager_destroy, Word, (Game &game, Ptr<mManager> self)) {
     {
         GT_FRAME(0x10u);
@@ -166,11 +166,11 @@ GT_FUNCTION(0x089C95D4u, mManager_destroy, Word, (Game &game, Ptr<mManager> self
         list->f4.f4.f0 = 0u;
         list->f4.f10.f0 = 0u;  // the delay slot of the call below
         release_and_clear_items(game, self);
-        func_08C01C34(game, address_of(self->f48), self->f48.f8);
+        destroy_mmanager_item_subtree(game, address_of(self->f48), self->f48.f8);
         gt_core_holder_destroy(game, self + 0x40u);
         gt_core_holder_destroy(game, self + 0x3Cu);
         gt_core_holder_destroy(game, address_of(self->f38));
-        func_08C00980(game, self + 0x30u);
+        clear_manager_circular_list(game, self + 0x30u);
         erase_subtree_2(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -194,11 +194,11 @@ GT_FUNCTION(0x089C9670u, mManager_destroy_2, Word, (Game &game, Ptr<mManager> se
     list->f4.f4.f0 = 0u;
     list->f4.f10.f0 = 0u;
     release_and_clear_items(game, self);
-    func_08C01C34(game, address_of(self->f48), self->f48.f8);
+    destroy_mmanager_item_subtree(game, address_of(self->f48), self->f48.f8);
     gt_core_holder_destroy(game, self + 0x40u);
     gt_core_holder_destroy(game, self + 0x3Cu);
     gt_core_holder_destroy(game, address_of(self->f38));
-    func_08C00980(game, self + 0x30u);
+    clear_manager_circular_list(game, self + 0x30u);
     erase_subtree_2(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     frame.close();
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -285,7 +285,7 @@ GT_FUNCTION(0x089C9834u, mManager_construct_2, Word, (Game &game, Ptr<mManager> 
 GT_FUNCTION(0x089CA680u, copy_shared_manager, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_089C9C34(game, address_of(made));
+    get_shared_manager_singleton(game, address_of(made));
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
@@ -438,7 +438,7 @@ GT_FUNCTION(0x089CA94Cu, mMBox_draw_children_in_grid, Void, (Game &game, Ptr<Obj
                 x = integer(0x20u);
             }
         }
-        func_08A01B7C(game, pointer_cast<Object_08965BE0>(self), painter, pointer_cast<Object_08965BE0>(item));
+        apply_layout_to_child(game, pointer_cast<Object_08965BE0>(self), painter, pointer_cast<Object_08965BE0>(item));
         item = func_08968A38(game, item);
     } while (item != 0u);
 }
@@ -464,14 +464,14 @@ GT_FUNCTION(0x089CADC0u, mMBox_holder_from, Void, (Game &game, u32 out, u32 sour
     mMBox_take_or_empty(game, out, source);
 }
 
-// mMBox_reset_tree_and_clear_vectors(this): mComposite_reset_tree_and_values(this), then func_08BEF1A8 (twice) / erase_byte_range (twice) on the members +0x12C,
+// mMBox_reset_tree_and_clear_vectors(this): mComposite_reset_tree_and_values(this), then erase_word_vector_range (twice) / erase_byte_range (twice) on the members +0x12C,
 // +0x138, +0x144, +0x150 with (member, its first word, its second word); the last is a tail call.
 GT_FUNCTION(0x089CAE40u, mMBox_reset_tree_and_clear_vectors, Void, (Game &game, Ptr<Object_08966DA4> self, u32 a1)) {
     {
         GT_FRAME(0x10u);
         (void)mComposite_reset_tree_and_values(game, pointer_cast<Object_08A02244>(self), a1);
         for (const u32 member : {300u, 312u})
-            (void)func_08BEF1A8(game, self + member, word(game, self + member), word(game, self + member + 4u));
+            (void)erase_word_vector_range(game, self + member, word(game, self + member), word(game, self + member + 4u));
         (void)erase_byte_range(game, address_of(self->f144), pointer_cast<u8>(self->f144.f0), self->f144.f4);
     }
     erase_byte_range(game, address_of(self->f150), pointer_cast<u8>(self->f150.f0), self->f150.f4);
@@ -484,7 +484,7 @@ GT_FUNCTION(0x089CB0B0u, func_089CB0B0, Void, (Game &game)) {
 
 GT_FUNCTION(0x089CB100u, func_089CB100, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C021D0(game);
+    const Ptr<Object_0896BF44> list = get_mbox_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -497,7 +497,7 @@ GT_FUNCTION(0x089CB144u, func_089CB144, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C021D0(game);
+        object = get_mbox_property_map(game);
     }
     func_089CAF8C(game, object);
 }
@@ -549,7 +549,7 @@ GT_FUNCTION(0x089CB534u, mMBox_update_grid_size, Void, (Game &game, Ptr<Object_0
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
         if (wanted == size) return;
         *fill = 0u;
-        if (wanted < size) func_08BEF1A8(game, pointer_cast<Object_08BEF1A8>(vector), begin + (wanted << 2), end);
+        if (wanted < size) erase_word_vector_range(game, pointer_cast<Object_08BEF1A8>(vector), begin + (wanted << 2), end);
         else fill_insert_floats(game, vector, end, wanted - size, fill);
     };
     resize_bytes(column_flags, self->f120, &local_1);

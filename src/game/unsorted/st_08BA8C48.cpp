@@ -104,7 +104,7 @@ GT_FUNCTION(0x08BC17C8u, find_or_create_shared_entry, Void, (Game &game, Ptr<Obj
         release_string_r419(game.rt, game.ctx, word(game, value), empty_rep, 0x08B93554u, frame.at(0u));
 
         const Ptr<Object_08BBE958_slot> name = address_of(inserted->f8);
-        func_08B957D8(game, address_of(name->f0), key);
+        assign_shared_string(game, address_of(name->f0), key);
         put8(game, name + 0xCu, 1u);
         result->f0 = 1u;
         result->f4 = 0u;

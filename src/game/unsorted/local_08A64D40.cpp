@@ -107,7 +107,7 @@ GT_FUNCTION(0x08A6696Cu, Class_08CD2DB8_construct_2, Void, (Game &game, Ptr<Obje
 
 GT_FUNCTION(0x08A66C34u, Class_08CD2E08_construct_2, Void, (Game &game, Ptr<Object_08A63714> self, u32 src)) {
     write_header(game, self, 35u, methods_08CD2E08);
-    func_08A75D04(game, address_of(self->f8), src);
+    copy_construct_symbol_vector(game, address_of(self->f8), src);
 }
 
 GT_FUNCTION(0x08A675B8u, Class_08CD2EF8_construct_2, Void, (Game &game, Ptr<Object_08A63714> self, u32 source)) {

@@ -267,8 +267,8 @@ GT_FUNCTION(0x08860890u, refresh_session_entry_slots, Void, (Game &game, Ptr<Obj
                     load_parameters_from_record_2(game, entry->f44, entry->f48, frame.at(0x8u), pointer_cast<Object_08866510_3>(&local_0), &local_40);
                     put8(game, frame.at(0x8u) + which + 0x20u, 0xFFu);
                     build_driver_parameters_from_record(game, address_of(entry->f44->f0), entry->f48, frame.at(0x8u), pointer_cast<Object_088661B8_3>(&local_0), static_cast<u32>(s8_at(game, frame.at(0x12u))), pointer_cast<Object_088661B8_5>(&local_40));
-                    func_088978B4(game, &local_70);
-                    func_088978B4(game, &local_40);
+                    release_held_object_2(game, &local_70);
+                    release_held_object_2(game, &local_40);
                     release_info_and_object(game, &local_0);
                 }
             }
@@ -306,7 +306,7 @@ GT_FUNCTION(0x08860C2Cu, mark_entry_slot_free, Word, (Game &game, u32, u32 index
 }
 
 // 0x08861168
-GT_FUNCTION(0x08861168u, func_08861168, Word, (Game &game, Ptr<Object_08861168> self, u32 name, u32 index, u32 slot, u32 exclusive_word)) {
+GT_FUNCTION(0x08861168u, construct_class_08_3, Word, (Game &game, Ptr<Object_08861168> self, u32 name, u32 index, u32 slot, u32 exclusive_word)) {
     GT_FRAME(0x20u);
     const u32 exclusive = exclusive_word & 0xFFu;
     u32 flag = exclusive ^ 1u;
@@ -431,7 +431,7 @@ GT_FUNCTION(0x088616A8u, update_sorted_entry_list, Void, (Game &game, Ptr<Object
     if (func_088DAA84(game, self->f5AC) == 0u) return;  // v0 = 0
     const u32 index = self->f3E78;
     const Ptr<Object_08861538_1> record = self + (index * 56u + (index * 56u << 7u)) + 0x608u;
-    const Ptr<Object_08861538_2> found = func_088D9C50(game, self->f5AC);
+    const Ptr<Object_08861538_2> found = query_attached_object_result(game, self->f5AC);
     if (found != 0u) (void)merge_record_tables(game, self, record, found);
     if (record->f1C34 == 0u) {
           // the `lbu` of the test
@@ -490,7 +490,7 @@ GT_FUNCTION(0x088616A8u, update_sorted_entry_list, Void, (Game &game, Ptr<Object
 }
 
 // 0x088618E8: resets the state block at a0 (mode_word & 0xFF is the mode: 1 runs one extra setup call first).
-GT_FUNCTION(0x088618E8u, func_088618E8, Void, (Game &game, Ptr<Object_088618E8> self, u32 mode_word)) {
+GT_FUNCTION(0x088618E8u, reset_race_session_state, Void, (Game &game, Ptr<Object_088618E8> self, u32 mode_word)) {
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     clear_six_words(game, self->f5B8);
@@ -525,8 +525,8 @@ GT_FUNCTION(0x08862438u, set_up_entry_from_request, Word, (Game &game, Ptr<Objec
     load_parameters_from_record_2(game, request->f8, request->fC, info, base, elements);
 
     auto destroy = [&]() -> u32 {
-        func_088978B4(game, elements + 0x30u);
-        func_088978B4(game, elements);
+        release_held_object_2(game, elements + 0x30u);
+        release_held_object_2(game, elements);
         return call_address(game, 0x088A7548u, {base}).v0;
     };
     if (static_cast<s32>(slot) < 0) {
@@ -692,8 +692,8 @@ GT_FUNCTION(0x088627F4u, set_up_race_from_replay, Void, (Game &game, Ptr<Object_
             fill_entry_record(game, destination, source, &temp, frame.at(0x20u));
             const bool accepted = submit_driver_request(game, self, index) != 0u;
             // The two temporaries are destroyed from the top down: sp+0x88 - 0x30, then sp+0x28.
-            func_088978B4(game, frame.at(0x88u - 0x30u));
-            func_088978B4(game, frame.at(0x28u));
+            release_held_object_2(game, frame.at(0x88u - 0x30u));
+            release_held_object_2(game, frame.at(0x28u));
             release_info_and_object(game, &temp);
             if (!accepted) {
                 stopped = true;
@@ -710,8 +710,8 @@ GT_FUNCTION(0x088627F4u, set_up_race_from_replay, Void, (Game &game, Ptr<Object_
         }
     }
     if (!stopped && count <= 0) result = wait_until_cars_ready(game, self);
-    func_08893CC0(game, &local_10);
-    func_08894028(game, &local_8);
+    release_object_and_payload(game, &local_10);
+    release_handle_2(game, &local_8);
     release_owned_object(game, frame.at(0x0u));
 }
 
@@ -732,7 +732,7 @@ GT_FUNCTION(0x08862BF8u, start_matching_replay, Word, (Game &game, Ptr<Object_08
 
 // ---- 0x08862C4C: when this->+4 exists, call its vtable word 0 with (object, *this) and clear both words; v0 is the
 // callee's (untouched when there is no +4). ----
-GT_FUNCTION(0x08862C4Cu, func_08862C4C, Void, (Game &game, Ptr<Object_08862C4C> self)) {
+GT_FUNCTION(0x08862C4Cu, release_held_object, Void, (Game &game, Ptr<Object_08862C4C> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08862C4C_inner> inner = self->f4;
     if (inner == 0u) return;
@@ -761,7 +761,7 @@ GT_FUNCTION(0x08862C90u, create_and_connect_components, Word, (Game &game, Ptr<O
     call_pointer(game, resource->f0->f30, {resource, 0u});
 
     u32 created = static_cast<u32>(operator_new(game, 0x110u));
-    func_0890BD30(game, created);
+    construct_screen_component(game, created);
     self->f98 = created;
     self->f9C = 0u;
     self->f58 = self + 0xA0u;
@@ -775,14 +775,14 @@ GT_FUNCTION(0x08862C90u, create_and_connect_components, Word, (Game &game, Ptr<O
     func_08896CC8(game, address_of(self->f5BC), 2u, 0x0885DEF0u);
 
     created = static_cast<u32>(operator_new(game, 0x788u));
-    func_088E29DC(game, created, self->f90);
+    construct_screen_scene(game, created, self->f90);
     self->f5AC = created;
     resize_member_record_buffer(game, created, 0u, 0x1C38u);
     created = static_cast<u32>(operator_new(game, 0x64u));
-    func_088A31B4(game, created, 4u);
+    construct_slot_array_holder(game, created, 4u);
     self->f5B0 = created;
     created = static_cast<u32>(operator_new(game, 0x44u));
-    func_088982C4(game, created);
+    construct_screen_subobject_pair(game, created);
     const Ptr<Object_08891080_2> pool = self->f5B0;
     self->f5B4 = created;
     func_08898664(game, created, pool->f54);
@@ -801,17 +801,17 @@ GT_FUNCTION(0x08862C90u, create_and_connect_components, Word, (Game &game, Ptr<O
     func_08917E44(game, address_of(self->f5CC), address_of(self->fD8));
     set_attached_object_2(game, self->f5AC, address_of(self->f5CC));
 
-    const Ptr<Object_0889867C_1> first = func_088C53C8(game);
+    const Ptr<Object_0889867C_1> first = create_object(game);
     Ptr<Object_08865F04_2> list = self->f5B4;
     self->f5F0 = first;
     func_0889867C(game, list, first);
     view = self->f5AC;
     const u32 provider = func_088B1340(game);
-    const Ptr<Object_088984E4> second = func_088B1350(game, frame.at(1u), provider, view);
+    const Ptr<Object_088984E4> second = construct_08cc30d0_pair_object(game, frame.at(1u), provider, view);
     list = self->f5B4;
     self->f5F4 = second;
     func_08898684(game, list, second);
-    const Ptr<Object_088DB5CC_1> third = func_088EF7B4(game);
+    const Ptr<Object_088DB5CC_1> third = create_236_byte_object(game);
     self->f5F8 = third;
     if (third != 0u) {
         const Ptr<Object_08865F04_2> owner_view = self->f5AC;
@@ -895,7 +895,7 @@ GT_FUNCTION(0x0886309Cu, release_screen_resources, Void, (Game &game, Ptr<Object
     const Ptr<Object_08865F04_2> scene = self->f5AC;
     if (scene != 0) {
         self->f5AC = 0;
-        func_088E379C(game, scene);
+        destroy_scene_object(game, scene);
         operator_delete(game, scene);
     }
     detach_and_clear_slot(game, address_of(self->fD8), address_of(self->fA0));

@@ -104,7 +104,7 @@ GT_FUNCTION(0x0884100Cu, MSpecDB_getMakerCarCodeList, Void, (Game &game, u32 out
     if (collected < size) {
         erase_holder_range(game, pointer_cast<Object_089E8408_current>(elements), begin + collected * 4u, table->f14.f4);
     } else {
-        func_08B85F30(game, pointer_cast<Object_089E8408_current>(elements), table->f14.f4, collected - size, &filler);
+        fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(elements), table->f14.f4, collected - size, &filler);
     }
     gt_core_holder_destroy(game, &filler);
     const u32 holder = word(game, frame.at(0x60u));
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08860C80u, build_entry_car, Word, (Game &game, Ptr<Object_0885DDD8
     }
 
     for (Ptr<Object_08866510_4> part = parts + 0x60u - 0x30u;; --part) {
-        func_088978B4(game, part);
+        release_held_object_2(game, part);
         if (part == parts) break;
     }
     release_info_and_object(game, request);

@@ -57,11 +57,11 @@ using namespace structured;
 using namespace st_08C762D4;
 
 // Runs 0x08C7464C on the object (a0), then 0x08C75D90(object, source = a2); returns the object.
-GT_FUNCTION(0x08C76554u, func_08C76554, Word, (Game &game, u32 object, u32 a1, u32 source)) {
+GT_FUNCTION(0x08C76554u, construct_shared_buffer_with_suffix, Word, (Game &game, u32 object, u32 a1, u32 source)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     share_counted_buffer_3(game, object, a1);
-    func_08C75D90(game, object, source);
+    append_string_object(game, object, source);
     return object;
 }
 
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08C78744u, Fstream_destroy_and_free, Void, (Game &game, Ptr<Object
         Filebuf_destroy(game, address_of(object->fC));
         install_vtable_pointers(game, object, &g_08CDC424);
         object->fB0.f0 = methods_08CDB088;
-        func_08B6543C(game, object + 0xB0u);
+        destroy_callback_list_and_reference(game, object + 0xB0u);
     }
     operator_delete(game, object);
 }
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08C78960u, Filebuf_setbuf, Word, (Game &game, Ptr<Object_08C78960>
 
 // Stream constructor from a 4-word table record (object = a0, record = a1): installs the four words, builds the buffer at
 // +8 and attaches it to the base through 0x08C54A7C.
-GT_FUNCTION(0x08C792ECu, func_08C792EC, Word, (Game &game, Ptr<Object_08C792EC> object, Ptr<Object_08C792EC_1> record)) {
+GT_FUNCTION(0x08C792ECu, construct_stream_from_table_record, Word, (Game &game, Ptr<Object_08C792EC> object, Ptr<Object_08C792EC_1> record)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}, {16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
     const u32 second = record->f4;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08C792ECu, func_08C792EC, Word, (Game &game, Ptr<Object_08C792EC> 
 }
 
 // Default constructor of a file stream (object = a0): base at +0xAC, buffer at +8.
-GT_FUNCTION(0x08C793C0u, func_08C793C0, Word, (Game &game, Ptr<Object_08C793C0> object)) {
+GT_FUNCTION(0x08C793C0u, construct_default_file_stream, Word, (Game &game, Ptr<Object_08C793C0> object)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
     const Ptr<Object_08B6534C> part = address_of(object->fAC);

@@ -28,7 +28,7 @@ static u32 destroy_object_642(Game &game, u32 self) {
         // The original leaves in v0 the end of its empty wait loop, or self + 0x494C when self + 0x489C is null.
         LightMutex_delete_mutex(game, self + 0x48u);
     }
-    return func_08B486A8(game, self);
+    return teardown_embedded_members(game, self);
 }
 
 // When 0x08B47C50 accepts self, reads 6 bytes into self + 0x70 and passes them to self's virtual +0x38.
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B46904u, append_new_record, Void, (Game &game, Ptr<Object_08B462
         call_virtual(game, self, 0x14u, {self, value});
         const Ptr<Object_0886B5A4> record = allocate_aligned_block_3(game, self->f28, 0xCu, 0x10u);
         if (record != 0u) func_08C52354(game, record, value);
-        func_08B1FBEC(game, address_of(self->f2C), record);
+        append_node_to_doubly_linked_list(game, address_of(self->f2C), record);
         table = self->f0;
         finish = Ptr<Object_08B400F0_table>(table)->f18;
     }
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08B4845Cu, dispatch_or_free_entry, Void, (Game &game, Ptr<Object_0
 
 // Binary search for `key` in the table that self points at: 0x10-byte entries from table + 0x10, their count at +0xC.
 // Returns null when there is no table.
-GT_FUNCTION(0x08B48814u, func_08B48814, Word, (Game &game, Ptr<Object_08B487AC> self, u32 key)) {
+GT_FUNCTION(0x08B48814u, find_entry_pointer_by_key, Word, (Game &game, Ptr<Object_08B487AC> self, u32 key)) {
     const Ptr<Object_08B489D0> table = self->f0;
     if (table == 0u) {
         return 0u;

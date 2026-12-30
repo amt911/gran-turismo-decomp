@@ -515,7 +515,7 @@ GT_FUNCTION(0x08BA4E6Cu, func_08BA4E6C, Void, (Game &game, Ptr<Object_0886FA90> 
 }
 
 // Builds two type-information style static objects once, the first one's base before it.
-GT_FUNCTION(0x08BA4E7Cu, func_08BA4E7C, Word, (Game &game)) {
+GT_FUNCTION(0x08BA4E7Cu, build_type_info_pair, Word, (Game &game)) {
     GT_FRAME(0x10u);
     if (g_08D75038->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75038))) != 0u) {
         if (g_08D750F0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D750F0))) != 0u) {
@@ -537,11 +537,11 @@ GT_FUNCTION(0x08BA4E7Cu, func_08BA4E7C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BA4FE8u, func_08BA4FE8, Word, (Game &game)) {
-    return func_08BA4F74(game);
+    return get_named_type_info(game);
 }
 
 // Builds two type-information style static objects once, the first one's base before it.
-GT_FUNCTION(0x08BA4FF0u, func_08BA4FF0, Word, (Game &game)) {
+GT_FUNCTION(0x08BA4FF0u, build_type_info_pair_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     if (g_08D75038->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75038))) != 0u) {
         if (g_08D750F0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D750F0))) != 0u) {
@@ -563,7 +563,7 @@ GT_FUNCTION(0x08BA4FF0u, func_08BA4FF0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BA50E8u, func_08BA50E8, Word, (Game &game)) {
-    return func_08BA4FF0(game);
+    return build_type_info_pair_2(game);
 }
 
 GT_FUNCTION(0x08BA5134u, Class_08CC16A0_destroy, Word, (Game &game, Ptr<u32> self)) {
@@ -1003,7 +1003,7 @@ GT_FUNCTION(0x08BA6470u, Class_08CC1710_draw_flagged_node_entries, Word, (Game &
         if (index >= limit) break;
         node = self->f8.f0;
         if (is_flag_set(game, node, index) != 0u) {
-            func_08AFA208(game, self->f8.f4.f4, arg2, 0u, index, self->f8.f4.f8);
+            run_entry_by_selector(game, self->f8.f4.f4, arg2, 0u, index, self->f8.f4.f8);
             node = self->f8.f0;
         }
         ++index;
@@ -1137,7 +1137,7 @@ GT_FUNCTION(0x08BA7990u, Class_08CC1918_destroy_and_free, Void, (Game &game, Ptr
         u32 node = self + 0x40u;
         if (self + 0x4Cu != begin) {
             for (;;) {
-                func_08BA76B8(game, Ptr<Object_08BA7990_node>(node)->f0, Ptr<Object_08BA7990_node>(node)->f4, frame.at(1u));
+                release_shared_handle_range(game, Ptr<Object_08BA7990_node>(node)->f0, Ptr<Object_08BA7990_node>(node)->f4, frame.at(1u));
                 const u32 held = Ptr<Object_08BA7990_node>(node)->f0;
                 if (held != 0u) gt_libc_free(game, held);
                 if (node == begin) break;
@@ -1164,7 +1164,7 @@ GT_FUNCTION(0x08BA7990u, Class_08CC1918_destroy_and_free, Void, (Game &game, Ptr
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08BA7AC8u, func_08BA7AC8, Void, (Game &game, Ptr<Object_08BA7AC8> at, Ptr<Object_08BA7AC8_1> last, u32)) {
+GT_FUNCTION(0x08BA7AC8u, destroy_ref_counted_element_range, Void, (Game &game, Ptr<Object_08BA7AC8> at, Ptr<Object_08BA7AC8_1> last, u32)) {
     if (last == at) return;
     GT_FRAME(0x10u);
     do {

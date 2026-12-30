@@ -120,7 +120,7 @@ GT_FUNCTION(0x08830D6Cu, MOrganizer_reloadCourse, Void, (Game &game, u32 destina
     u32 high = 0u;
     if (is_string) {
         call_virtual(game, object, 0xCu, {frame.at(0xCu), object});
-        const u64 parsed = func_08931014(game, word(game, frame.at(0xCu)));
+        const u64 parsed = get_specdb_slot_34_value(game, word(game, frame.at(0xCu)));
         const u32 characters = word(game, frame.at(0xCu));
         low = static_cast<u32>(parsed);
         high = static_cast<u32>(parsed >> 32);
@@ -183,7 +183,7 @@ GT_FUNCTION(0x088341ECu, MOrganizer_pauseHandleAvailable, Void, (Game &game, u32
     GT_FRAME(0x30u);
     const Ptr<Object_0885EEEC> context = script_context_010(game.rt, game.ctx, frame.at(4u), source);
     if (count <= 0) {
-        const u32 value = func_0885EEEC(game, context);
+        const u32 value = get_pause_handle_available(game, context);
         adhoc_new_integer_object(game, frame.at(0u), value);
         move_holder_010(game.rt, game.ctx, destination, frame.at(0u));
         return;

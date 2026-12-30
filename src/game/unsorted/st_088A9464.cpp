@@ -36,7 +36,7 @@ GT_FUNCTION(0x088A9464u, Class_08CC2CB8_get_model_code_or_default, Word, (Game &
 
 // Forwards to the object at +0xC of a0 through 0x0893A808 when there is one, with 1 in v0; with no object it just
 // answers 1.
-GT_FUNCTION(0x088A9504u, func_088A9504, Word, (Game &game, Ptr<Object_08899D84> self)) {
+GT_FUNCTION(0x088A9504u, Class_08CC2CB8_check_car_or_one, Word, (Game &game, Ptr<Object_08899D84> self)) {
     const Ptr<Car> object = self->fC;
     if (object == 0u) {
         return 1u;

@@ -37,7 +37,7 @@ static void release_text_514(Game &game, u32 data) {
 // Reads the resource tagged 0x52455346 ("FSER") named by `key` through the handle slots in the frame of `object`:
 // when the tagged text 0x08C9F7B0 is missing, builds a record from the object's field at +0x1C, binds it and releases it
 // through 0x08B60804 / 0x08B93554. The slot at frame+0x10 is destroyed on every path.
-GT_FUNCTION(0x0886F2DCu, func_0886F2DC, Void, (Game &game, Ptr<Object_0886E980> object, u32 key)) {
+GT_FUNCTION(0x0886F2DCu, Class_08CBF7D8_load_fser_text_for_object, Void, (Game &game, Ptr<Object_0886E980> object, u32 key)) {
     GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{31u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu},
          {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
@@ -49,21 +49,21 @@ GT_FUNCTION(0x0886F2DCu, func_0886F2DC, Void, (Game &game, Ptr<Object_0886E980> 
     func_08AC26D4(game, &slot16, 0u);
     const u32 tag = func_08AC2690(game, key);
     if (tag == 0x52455346u) {
-        func_08AC2730(game, address_of(slot12), key, 0u);
+        lookup_variable_stride_entry(game, address_of(slot12), key, 0u);
         const Ptr<u8> path = func_08AC2900(game, &slot12);
         func_08AC26DC(game);
         const u32 other = static_cast<u32>(libc_strcasecmp(game, path, text_08C9F7B0));
         if (other == 0u) {
-            func_08AC2730(game, address_of(slot8), key, 2u);
+            lookup_variable_stride_entry(game, address_of(slot8), key, 2u);
             slot16.f0 = slot8;
             func_08AC26DC(game);
             const Ptr<Object_0886AF24> field = object->f1C;
             const u32 size = func_08AC2900(game, pointer_cast<Object_08AC2900>(&slot16));
-            func_0886C798(game, &slot20, field, size);
+            build_source_text_string(game, &slot20, field, size);
             const u32 record = slot20.f0;
-            func_08AC2730(game, address_of(slot4), key, 1u);
+            lookup_variable_stride_entry(game, address_of(slot4), key, 1u);
             const u32 value = func_08AC28B8(game, &slot4);
-            func_0886EB48(game, object, record, value);
+            set_child_five_pair(game, object, record, value);
             func_08AC26DC(game);
             release_text_514(game, slot20.f0);
         }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08891F04u, start_replay_recording, Void, (Game &game, Ptr<Object_0
     visible.set(8u, frame.at(0u));
     if (self->f0 == 0u) return;
     visible.set(2u, self);
-    const u32 count = func_088F8BAC(game, self->f94, 0u, 0u);
+    const u32 count = collect_answered_slot_objects(game, self->f94, 0u, 0u);
     visible.set(5u, self + 8u);
     visible.set(6u, count);
     func_0888F53C(game, address_of(self->f8), self->f0, self->f4);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08891F04u, start_replay_recording, Void, (Game &game, Ptr<Object_0
     {
         VariableFrame array(game, 0u);
         const Ptr<u32> entries = array.alloca_bytes(count * 4u, 0x1Eu, 4u);
-        func_088F8BAC(game, self->f94, entries, count);
+        collect_answered_slot_objects(game, self->f94, entries, count);
         if (signed_of(count) > 0) {
             visible.set(3u, entries);
             visible.set(4u, 0u);

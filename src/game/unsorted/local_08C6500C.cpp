@@ -191,7 +191,7 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
                 }
                 break;
             case 4:  // value
-                func_08C75D90(game, output, number);
+                append_string_object(game, output, number);
                 break;
             default:
                 break;

@@ -41,7 +41,7 @@ GT_FUNCTION(0x08835218u, mRaceFadeActor_advance, Word, (Game &game, Ptr<mRaceFad
 
 // Binary search for the string `key` in the table at word(object + 4) (8-byte elements, values at +0x14, count at +4),
 // narrowed by 0x08938088 with (object, key, middle, length of key). Returns the found element's value, else -1.
-GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, Ptr<Object_08937DE8> object, Ptr<Object_08838DA8_1> key)) {
+GT_FUNCTION(0x08938188u, binary_search_table_value_by_name, Word, (Game &game, Ptr<Object_08937DE8> object, Ptr<Object_08838DA8_1> key)) {
     GT_FRAME(0x30u);
     const u32 length = gt_libc_strlen(game, key);
     const Ptr<Object_08937E20_member> table = object->f4;

@@ -131,42 +131,42 @@ GT_FUNCTION(0x08A04860u, mColorObject_register_members, Word, (Game &game, Ptr<O
     put(game, frame.at(0x7Cu), g_08C8DD14);
     local_70[0] = method_08C8DD08[0u];
     local_70[1] = g_08C8DD0C;
-    func_08C103C8(game, self, data_08CA8DCC, frame.at(0x78u), address_of(local_70[0]));
+    register_color_object_bound_member(game, self, data_08CA8DCC, frame.at(0x78u), address_of(local_70[0]));
     local_68[0] = method_08C8DD00[0u];
     local_68[1] = g_08C8DD04;
     local_60[0] = method_08C8DCF8[0u];
     local_60[1] = g_08C8DCFC;
-    func_08C103C8(game, self, data_08CA8DD0, address_of(local_68[0]), address_of(local_60[0]));
+    register_color_object_bound_member(game, self, data_08CA8DD0, address_of(local_68[0]), address_of(local_60[0]));
     local_58[0] = method_08C8DCF0[0u];
     local_58[1] = g_08C8DCF4;
     local_50[0] = method_08C8DCE8[0u];
     local_50[1] = g_08C8DCEC;
-    func_08C103C8(game, self, data_08CA8DD4, address_of(local_58[0]), address_of(local_50[0]));
+    register_color_object_bound_member(game, self, data_08CA8DD4, address_of(local_58[0]), address_of(local_50[0]));
     local_48[0] = method_08C8DCE0[0u];
     local_48[1] = g_08C8DCE4;
     local_40[0] = method_08C8DCD8[0u];
     local_40[1] = g_08C8DCDC;
-    func_08C103C8(game, self, data_08CA8DD8, address_of(local_48[0]), address_of(local_40[0]));
+    register_color_object_bound_member(game, self, data_08CA8DD8, address_of(local_48[0]), address_of(local_40[0]));
     local_38[0] = method_08C8DCD0[0u];
     local_38[1] = g_08C8DCD4;
     local_30[0] = method_08C8DCC8[0u];
     local_30[1] = g_08C8DCCC;
-    func_08C103C8(game, self, data_08CA8DDC, address_of(local_38[0]), address_of(local_30[0]));
+    register_color_object_bound_member(game, self, data_08CA8DDC, address_of(local_38[0]), address_of(local_30[0]));
     local_28[0] = method_08C8DCC0[0u];
     local_28[1] = g_08C8DCC4;
     local_20[0] = method_08C8DCB8[0u];
     local_20[1] = g_08C8DCBC;
-    func_08C103C8(game, self, data_08CA8DE0, address_of(local_28[0]), address_of(local_20[0]));
+    register_color_object_bound_member(game, self, data_08CA8DE0, address_of(local_28[0]), address_of(local_20[0]));
     local_18[0] = method_08C8DCB0[0u];
     local_18[1] = g_08C8DCB4;
     local_10[0] = method_08C8DCA8[0u];
     local_10[1] = g_08C8DCAC;
-    func_08C103C8(game, self, data_08CA8DE4, address_of(local_18[0]), address_of(local_10[0]));
+    register_color_object_bound_member(game, self, data_08CA8DE4, address_of(local_18[0]), address_of(local_10[0]));
     register_attribute(game, self, text_08CA8DE8, 0x08A04704u, 0x08A04704u);
     register_attribute(game, self, text_08CA8DF4, 0x08A04570u, 0x08A04570u);
     local_8.f0 = method_08C8DCA0[0u];
     local_8.f4 = g_08C8DCA4;
-    return func_08C108DC(game, self, text_08CA8E00, &local_8, 0u);
+    return register_color_object_member_with_pair(game, self, text_08CA8E00, &local_8, 0u);
 }
 
 GT_FUNCTION(0x08A04BD0u, mColorInterpolator_the_class, Word, (Game &game)) {
@@ -246,28 +246,28 @@ GT_FUNCTION(0x08A04CB4u, mColorInterpolator_enlist_class, Word, (Game &game, u32
     u32 second = g_08C8DD48;
     local_20.f0 = first;
     local_20.f4 = second;
-    func_08C10998(game, &g_08CF5E10, text_08CA8E2C, &local_20);
+    register_color_interpolator_list_property(game, &g_08CF5E10, text_08CA8E2C, &local_20);
     first = method_08C8DD3C[0u];
     second = g_08C8DD40;
     local_18.f0 = first;
     local_18.f4 = second;
-    func_08C10998(game, &g_08CF5E00, text_08CA8E38, &local_18);
+    register_color_interpolator_list_property(game, &g_08CF5E00, text_08CA8E38, &local_18);
     first = method_08C8DD34[0u];
     second = g_08C8DD38;
     local_10.f0 = first;
     local_10.f4 = second;
-    func_08C10998(game, &g_08CF5DF0, text_08CA8E44, &local_10);
+    register_color_interpolator_list_property(game, &g_08CF5DF0, text_08CA8E44, &local_10);
     func_0897D534(game, &g_08CF5D94, text_08CA8E4C, 0x08A05C78u, 0x08A05C34u);
     first = method_08C8DD2C[0u];
     second = g_08C8DD30;
     local_8.f0 = first;
     local_8.f4 = second;
-    func_08C109D0(game, &g_08CF5DE0, text_08CA8E2C, &local_8);
+    register_color_interpolator_second_list_property(game, &g_08CF5DE0, text_08CA8E2C, &local_8);
     first = method_08C8DD24[0u];
     second = g_08C8DD28;
     local_0.f0 = first;
     local_0.f4 = second;
-    return func_08C109D0(game, &g_08CF5DD0, text_08CA8E38, &local_0);
+    return register_color_interpolator_second_list_property(game, &g_08CF5DD0, text_08CA8E38, &local_0);
 }
 
 GT_FUNCTION(0x08A04E84u, mColorInterpolator_set_style_and_load_value, Void, (Game &game, Ptr<mColorInterpolator> self, u32 style)) {
@@ -283,7 +283,7 @@ GT_FUNCTION(0x08A04E84u, mColorInterpolator_set_style_and_load_value, Void, (Gam
     func_08A76724(game, &local_8, self + 0x78u);
     evaluate_path_in_scope_chain(game, &local_0, made, &local_4, address_of(local_8));
     gt_core_holder_destroy(game, &local_0);
-    func_08A75A88(game, &local_8.f0[0]);
+    destroy_symbol_vector(game, &local_8.f0[0]);
     const Ptr<Object_08A04E84_result> result = local_4;
     if (result != 0u) {
         const Ptr<Object_08A04E84_resultTable> resultTable = result->f0;
@@ -437,13 +437,13 @@ GT_FUNCTION(0x08A05214u, mColorInterpolator_apply_interpolated_color, Word, (Gam
     return 2u;
 }
 
-// mColorInterpolator_destroy_and_free(this): vtables 0x08CC7188 / +0x38 0x08CC738C, func_08BE5C58(the array +0xA8, its end +0xAC, &local), the array's 32-byte records freed
+// mColorInterpolator_destroy_and_free(this): vtables 0x08CC7188 / +0x38 0x08CC738C, destroy_color_interpolator_elements(the array +0xA8, its end +0xAC, &local), the array's 32-byte records freed
 // (free_memory(array, bytes, 4)) when set, mInterpolator_destroy_2(this), then free_memory(this, 184, 4).
 GT_FUNCTION(0x08A057F0u, mColorInterpolator_destroy_and_free, Void, (Game &game, Ptr<mColorInterpolator> self)) {
     self->f0 = pointer_cast<Object_08A04C14_0>(methods_08CC71A0);
     self->f38 = methods_08CC738C;
     GT_FRAME(0x20u);
-    (void)func_08BE5C58(game, pointer_cast<Object_08BE5C58>(self->fA8.f0), self->fA8.f4, frame.at(0u));
+    (void)destroy_color_interpolator_elements(game, pointer_cast<Object_08BE5C58>(self->fA8.f0), self->fA8.f4, frame.at(0u));
     const Ptr<Object_08BE7730> array = self->fA8.f0;
     if (array != 0u) (void)free_memory(game, array);
     (void)mInterpolator_destroy_2(game, pointer_cast<mInterpolator>(self));
@@ -454,14 +454,14 @@ GT_FUNCTION(0x08A05884u, mColorInterpolator_destroy, Word, (Game &game, Ptr<mCol
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_08A04C14_0>(methods_08CC71A0);
     self->f38 = methods_08CC738C;
-    func_08BE5C58(game, pointer_cast<Object_08BE5C58>(self->fA8.f0), self->fA8.f4, frame.at(0));
+    destroy_color_interpolator_elements(game, pointer_cast<Object_08BE5C58>(self->fA8.f0), self->fA8.f4, frame.at(0));
     const Ptr<Object_08BE7730> begin = self->fA8.f0;
     if (begin != 0u) free_memory(game, begin);
     return mInterpolator_destroy_2(game, pointer_cast<mInterpolator>(self));
 }
 
 // 0x08A05908 (a0 = the object, a destructor): vtable 0x08CC71A0 at +0 and 0x08CC738C at +0x38; the 0x20-byte-element
-// range at +0xA8 (end +0xAC, limit +0xB0) destroyed through func_08BE5C58(begin, end, sp) and its storage released by
+// range at +0xA8 (end +0xAC, limit +0xB0) destroyed through destroy_color_interpolator_elements(begin, end, sp) and its storage released by
 // free_memory(begin read again, (limit - begin) rounded down to 0x20, 4) when that begin is non-null; mInterpolator_destroy_2(self) ends it.
 GT_FUNCTION(0x08A05908u, mColorInterpolator_destroy_2, Word, (Game &game, Ptr<mColorInterpolator> self)) {
     GT_FRAME(0x20u);
@@ -470,7 +470,7 @@ GT_FUNCTION(0x08A05908u, mColorInterpolator_destroy_2, Word, (Game &game, Ptr<mC
     const Ptr<Object_08BE6244> range = address_of(self->fA8);  // s0 in the asm: begin at +0, end at +4, limit at +8
     const Ptr<Object_08C10EE8_2> begin = pointer_cast<Object_08C10EE8_2>(range->f0);
     const Ptr<Object_08C10EE8_2> end = pointer_cast<Object_08C10EE8_2>(range->f4);
-    func_08BE5C58(game, pointer_cast<Object_08BE5C58>(begin), end, frame.at(0u));
+    destroy_color_interpolator_elements(game, pointer_cast<Object_08BE5C58>(begin), end, frame.at(0u));
     const Ptr<Object_08C10EE8_2> released = pointer_cast<Object_08C10EE8_2>(range->f0);  // read again: the destructors run in between
     if (released != 0u) {
         free_memory(game, released);
@@ -490,7 +490,7 @@ GT_FUNCTION(0x08A05BE4u, func_08A05BE4, Void, (Game &game)) {
 
 GT_FUNCTION(0x08A05C34u, func_08A05C34, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C10DE0(game);
+    const Ptr<Object_0896BF44> list = get_string_tree_static_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -499,11 +499,11 @@ GT_FUNCTION(0x08A05C34u, func_08A05C34, Word, (Game &game)) {
     return list + 4u;
 }
 
-GT_FUNCTION(0x08A05C78u, func_08A05C78, Void, (Game &game)) {
+GT_FUNCTION(0x08A05C78u, register_static_map_names_3, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C10DE0(game);
+        object = get_string_tree_static_map(game);
     }
     func_08A05AB0(game, object);
 }
@@ -512,7 +512,7 @@ GT_FUNCTION(0x08A05C98u, mColorInterpolator_property_map, Word, (Game &game, Ptr
     u32 record;
     {
         GT_FRAME(0x10u);
-        record = func_08C10E60(game);
+        record = get_mcolor_interpolator_property_map(game);
     }
     const Ptr<Object_08A05C98_record> result = record;
     if (Ptr<Object_08A05C98_record>(record)->f14 == 0u) return mInterpolator_property_map(game, pointer_cast<mInterpolator>(self));
@@ -521,7 +521,7 @@ GT_FUNCTION(0x08A05C98u, mColorInterpolator_property_map, Word, (Game &game, Ptr
 
 GT_FUNCTION(0x08A05CD8u, func_08A05CD8, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C10E60(game);
+    const Ptr<Object_0896BF44> list = get_mcolor_interpolator_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -534,7 +534,7 @@ GT_FUNCTION(0x08A05D1Cu, collect_property_map_nodes, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C10E60(game);
+        object = get_mcolor_interpolator_property_map(game);
     }
     collect_named_nodes(game, object);
 }
@@ -739,7 +739,7 @@ GT_FUNCTION(0x08A06ED0u, func_08A06ED0, Word, (Game &game, Ptr<Object_08A06ED0> 
 GT_FUNCTION(0x08A06F7Cu, mColorFace_set_face_color, Word, (Game &game, Ptr<mColorFace> self, Ptr<Object_089F7BD4_1> source)) {
     {
         GT_FRAME(0x10u);
-        (void)func_089FB570(game, address_of(self->face_color), source);
+        (void)assign_element_vector_and_word(game, address_of(self->face_color), source);
     }
     return update_all_levels_full_flag(game, self);
 }
@@ -790,7 +790,7 @@ GT_FUNCTION(0x08A06FC0u, mColorFace_enlist_class, Word, (Game &game, u32 command
     for (const Entry &entry : kEntries) {
         put(game, frame.at(entry.slot), word(game, entry.source));
         put(game, frame.at(entry.slot + 4u), word(game, entry.source + 4u));
-        result = func_08C12044(game, entry.name, entry.key, frame.at(entry.slot));
+        result = init_and_push_list3_node(game, entry.name, entry.key, frame.at(entry.slot));
     }
     return result;
 }
@@ -819,7 +819,7 @@ GT_FUNCTION(0x08A07660u, mColorFace_set_penumbra_color, Word, (Game &game, Ptr<O
 }
 
 // mColorFace_draw_color_face(self, obj): draw_back_border(self), clear_state_fields(obj), the virtual slot 0x110 of obj (obj, (self[0x1A0] >> 6) & 3), x = func_089A8B68(obj) (f20) and y = func_089A8B80(obj) (f21). With bit 4 of the flags self[0x1A0] and mRenderContext_get_opacity(obj) not below 1.0f the virtual slot 0x150 of obj runs. With bit 0x20: draw_gradient_quad_grid(obj, self + 0xE8, self + 0xF4, self + 0x100, 0; f12 = x, f13 = y).
-// Otherwise m = func_08A06EC8(self): m == 1 runs the slot 0x108 of obj with (obj, func_08A06E94(self, 0)) and then draw_rounded_rectangle(obj, 0, 0; x, y, self[0x11C]) when bit 0x20 is set, or |self[0x11C]| is not below 0x34000000, or |func_089A8B20(obj)[4]| / [0xC] is not below it (with the self[0x11C] re-read), otherwise func_08A073E0(self, obj); any other m runs func_08A06EC8(self) again and, when that answers 4, copies func_08A06E94(self, k) into the four records sp + 0x10 * k (copy_vec4_over_default_2) and runs draw_rounded_rectangle(obj, 0, sp; x, y, self[0x11C]).
+// Otherwise m = func_08A06EC8(self): m == 1 runs the slot 0x108 of obj with (obj, func_08A06E94(self, 0)) and then draw_rounded_rectangle(obj, 0, 0; x, y, self[0x11C]) when bit 0x20 is set, or |self[0x11C]| is not below 0x34000000, or |func_089A8B20(obj)[4]| / [0xC] is not below it (with the self[0x11C] re-read), otherwise pass_two_floats_to_virtual(self, obj); any other m runs func_08A06EC8(self) again and, when that answers 4, copies func_08A06E94(self, k) into the four records sp + 0x10 * k (copy_vec4_over_default_2) and runs draw_rounded_rectangle(obj, 0, sp; x, y, self[0x11C]).
 // At the end (self[0x1A0] re-read): bit 4 with mRenderContext_get_opacity(obj) not below 1.0f runs the slot 0x154 of obj, the slot 0x114 runs and draw_front_border(self, obj) ends: v0 = its result.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `bool draw = bit20 || epsilon <= std::fabs(draw_value);`; `if (!draw) {`; `if (epsilon <= std::fabs(float_at(rt, entry + 4u)) || epsilon <= std::fabs(float_at(rt, entry + 0xCu))) {`; `if (draw) (void)call_setf(rt, ctx, 0x089A9654u, {obj, 0u, 0u}, {x, y, f14_draw});`; `if (call_set(rt, ctx, 0x08A06EC8u, {self}) == 4u) {`
 GT_FUNCTION(0x08A07E28u, mColorFace_draw_color_face, Word, (Game &game, Ptr<Object_089E1F4C> self, Ptr<Object_08809BB0_1> obj)) {
@@ -856,7 +856,7 @@ GT_FUNCTION(0x08A07E28u, mColorFace_draw_color_face, Word, (Game &game, Ptr<Obje
                 draw = true;
                 f14_draw = float_at(game, self + 0x11Cu);
             } else {
-                func_08A073E0(game, self, obj);
+                pass_two_floats_to_virtual(game, self, obj);
             }
         }
         if (draw) (void)draw_rounded_rectangle(game, obj, 0u, 0u, x, y, f14_draw);

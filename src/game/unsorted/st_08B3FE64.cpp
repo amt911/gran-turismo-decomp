@@ -17,7 +17,7 @@ GT_FUNCTION(0x08B3FE64u, func_08B3FE64, Word, (Game &game, Ptr<u8> self, u32 val
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        func_08B3F838(game, self);
+        clear_record_words_and_bytes(game, self);
         func_08B3F7B4(game, pointer_cast<Object_08B3F7B4>(self), value);
     }
     return func_08B3F7A8(game, pointer_cast<Object_08B3F7A8>(self));

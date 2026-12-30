@@ -176,7 +176,7 @@ GT_FUNCTION(0x08C14848u, func_08C14848, Word, (Game &game, u32 self, Ptr<Object_
     return mActor_call_member(game, self + 0xFFFFFFC8u, pointer, argument_value);
 }
 
-GT_FUNCTION(0x08C14850u, func_08C14850, Word, (Game &game, Ptr<Object_08C1482C> self, u32 value, Ptr<Object_08C14850_2> pair)) {
+GT_FUNCTION(0x08C14850u, format_actor_constant, Word, (Game &game, Ptr<Object_08C1482C> self, u32 value, Ptr<Object_08C14850_2> pair)) {
     const u32 first = pair->f0;
     const u32 second = pair->f4;
     self->f0 = value;
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08C14964u, func_08C14964, DoubleWord, (Game &game, Ptr<Object_08C1
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08C149ACu, func_08C149AC, Word, (Game &game)) {
+GT_FUNCTION(0x08C149ACu, get_mactor_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
         if (g_08D770B8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D770B8)) != 0u) {
@@ -367,7 +367,7 @@ GT_FUNCTION(0x08C15B2Cu, Class_08CD0398_destroy, Void, (Game &game, Ptr<Object_0
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C15C70u, func_08C15C70, Word, (Game &game, Ptr<Object_08808D54> owner, u32 source, u32 extra, Ptr<Object_08C15C70_3> pair)) {
+GT_FUNCTION(0x08C15C70u, register_actor_property_with_pair, Word, (Game &game, Ptr<Object_08808D54> owner, u32 source, u32 extra, Ptr<Object_08C15C70_3> pair)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C15B68_2, local_0, 0u);
     GT_LOCAL(Object_08C15B68_4, local_8, 8u);
@@ -379,7 +379,7 @@ GT_FUNCTION(0x08C15C70u, func_08C15C70, Word, (Game &game, Ptr<Object_08808D54> 
     local_8.f0 = pair_first;
     local_0.f0 = method_first;
     local_0.f4 = method_second;
-    return func_08C15B68(game, owner, source, &local_0, extra, &local_8);
+    return register_24_byte_property(game, owner, source, &local_0, extra, &local_8);
 }
 
 GT_FUNCTION(0x08C15CBCu, func_08C15CBC, Word, (Game &game, Ptr<u32> self)) {
@@ -469,7 +469,7 @@ GT_FUNCTION(0x08C15E7Cu, func_08C15E7C, Void, (Game &, u32 cursor, Ptr<Object_08
 // word(this + 4) are copied to a1 (words at +0 and +4, eight floats at +8..+0x24, the word at +0x28), then
 // 0x08C15E7C(the advanced copy pointer, word(this + 4), sp) runs and the vector's end word +4 drops by a2 - a1 with its
 // low 2 bits cleared. v0 = a1.
-GT_FUNCTION(0x08C15E8Cu, func_08C15E8C, Void, (Game &game, Ptr<Object_08A15F08_1> self, Ptr<Object_08C15E8C_1> destination, Ptr<Object_08C15E8C_2> third)) {
+GT_FUNCTION(0x08C15E8Cu, erase_44_byte_record_range, Void, (Game &game, Ptr<Object_08A15F08_1> self, Ptr<Object_08C15E8C_1> destination, Ptr<Object_08C15E8C_2> third)) {
     GT_FRAME(0x20u);
     const s32 words = static_cast<s32>(self->f4 - third) >> 2;
     const s32 count = static_cast<s32>(static_cast<u32>(words) * 0xBA2E8BA3u);  // mult / mflo, not a plain divide

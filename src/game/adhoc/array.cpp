@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A9B05Cu, Array_resize, Void, (Game &game, u32 result, Ptr<Object
     if (wanted < size)
         erase_holder_range(game, pointer_cast<Object_089E8408_current>(elements), begin + wanted * 4u, end);
     else
-        func_08B85F30(game, pointer_cast<Object_089E8408_current>(elements), end, wanted - size, &nil);
+        fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(elements), end, wanted - size, &nil);
     gt_core_holder_destroy(game, &nil);
     gt_core_holder_destroy(game, &array);
 }

@@ -39,7 +39,7 @@ GT_FUNCTION(0x0883B600u, MSpecDB_initialize, Void, (Game &game, u32, u32 count, 
             argument_value = local_8;
         }
     }
-    func_0892EE54(game, argument_value);
+    init_display_text_and_clear_registers(game, argument_value);
     release_string(game, 0x08B60804u, 0x08B8542Cu, &g_08D74FD0, local_8, frame.at(0u));
 }
 

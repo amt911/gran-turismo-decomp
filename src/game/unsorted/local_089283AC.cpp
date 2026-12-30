@@ -15,7 +15,7 @@ namespace {
 // Sets the four animation-state pairs through the global state table.
 void set_state_pairs(Game &game, const u32 (&pairs)[4][2]) {
     for (const auto &pair : pairs) {
-        const u32 table = func_08916474(game);
+        const u32 table = get_static_zero_flag_instance(game);
         func_089161A0(game, table, 0u, pair[0], pair[1]);
     }
 }

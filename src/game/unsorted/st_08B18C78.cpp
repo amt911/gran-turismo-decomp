@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B19F60u, deactivate_and_release, Void, (Game &game, Ptr<Object_0
     if (active != 0u) {
         put8(game, object + 0x60u, 0u);
         signal_waiter_locked(game, address_of(object->f0));
-        func_08B1B99C(game, word(game, object + 0x5Cu));
+        destroy_and_delete_global_thread(game, word(game, object + 0x5Cu));
         put(game, object + 0x5Cu, 0u);
     }
 }
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B19FB0u, set_flag_and_wake_waiters, Void, (Game &game, Ptr<Objec
 }
 
 // Runs the handler at object+0x18, when set, with the word at +0x1C; then 0x08B19FEC on object+0x10.
-GT_FUNCTION(0x08B19FF4u, func_08B19FF4, Void, (Game &game, Ptr<Object_08B19FF4> object)) {
+GT_FUNCTION(0x08B19FF4u, release_queued_reference, Void, (Game &game, Ptr<Object_08B19FF4> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B19FF4_slot> slot = address_of(object->f18);

@@ -247,7 +247,7 @@ GT_FUNCTION(0x08B64890u, Codecvt_construct_2, Word, (Game &game, Ptr<Object_08B6
     return result;
 }
 
-GT_FUNCTION(0x08B648FCu, func_08B648FC, Word, (Game &game, Ptr<Object_08B648FC> self)) {
+GT_FUNCTION(0x08B648FCu, destroy_codecvt_byname_base, Word, (Game &game, Ptr<Object_08B648FC> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CDC110;
@@ -277,7 +277,7 @@ GT_FUNCTION(0x08B649D4u, ignore_characters, Word, (Game &game, Ptr<Object_08B5FE
         return ignore_character(game, stream);
     }
     stream->f4 = 0u;
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(stream), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(stream), 1u);
     if (local_0 == 0u || count <= 0) {
         return stream;
     }
@@ -373,7 +373,7 @@ GT_FUNCTION(0x08B64F94u, Ctype_do_toupper_one, Word, (Game &game, Ptr<Object_08B
 // when the node is the head), and the node becomes that child's +8 child.
 // Mirror of rotate_tree_left on the +8 / +0xC links: node a0 is spliced out of the tree whose head slot is a1, its +8 child
 // taking its place under its parent (+4, or the head slot when the node is the head); the node becomes that child's +0xC child.
-GT_FUNCTION(0x08B64FC4u, func_08B64FC4, Word, (Game &game, Ptr<Object_08B64CD0> self)) {
+GT_FUNCTION(0x08B64FC4u, destroy_ctype_byname_base, Word, (Game &game, Ptr<Object_08B64CD0> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CDC170;
@@ -418,7 +418,7 @@ GT_FUNCTION(0x08B6526Cu, Ctype_construct_4, Word, (Game &game, Ptr<Object_08B64C
     return result;
 }
 
-GT_FUNCTION(0x08B6543Cu, func_08B6543C, Void, (Game &game, Ptr<Object_08B6534C> self)) {
+GT_FUNCTION(0x08B6543Cu, destroy_callback_list_and_reference, Void, (Game &game, Ptr<Object_08B6534C> self)) {
     {
         GT_FRAME(0x10u);
         {
@@ -453,14 +453,14 @@ GT_FUNCTION(0x08B654BCu, IosBase_destroy, Void, (Game &game, Ptr<Object_08B6534C
 }
 
 // IosBase_construct(this): vtable 0x08CDC1B8, the words 1..8 cleared, the eight pairs at +36 cleared, this[25] = 8, this[26] = this + 36; then
-// func_08B5E0EC(this + 108) (tail call; v0 = 8 meanwhile).
+// retain_global_object_reference(this + 108) (tail call; v0 = 8 meanwhile).
 GT_FUNCTION(0x08B65660u, IosBase_construct, Void, (Game &game, Ptr<Object_08B6534C> self)) {
     self->f0 = methods_08CDC1B8;
     for (u32 offset = 4u; offset <= 32u; offset += 4u) put(game, self + offset, 0u);
     for (u32 offset = 36u; offset != 100u; offset += 4u) put(game, self + offset, 0u);
     self->f64 = 8u;
     self->f68 = address_of(self->f24);
-    func_08B5E0EC(game, address_of(self->f6C));
+    retain_global_object_reference(game, address_of(self->f6C));
 }
 
 // IosBase_construct with other constants:
@@ -470,7 +470,7 @@ GT_FUNCTION(0x08B656C4u, IosBase_construct_2, Void, (Game &game, Ptr<Object_08B6
     for (u32 offset = 36u; offset != 100u; offset += 4u) put(game, self + offset, 0u);
     self->f64 = 8u;
     self->f68 = address_of(self->f24);
-    func_08B5E0EC(game, address_of(self->f6C));
+    retain_global_object_reference(game, address_of(self->f6C));
 }
 
 // 0x08B659B4: writes a printf conversion spec at a1 from the flags word at a0 + 0xC (no calls): '%', then '+' for 0x800, '#' for
@@ -734,7 +734,7 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
     };
     // The 4-selector record (an undefined shape): when the zero test passes, a mode of 2 raises EINVAL.
     const auto record_four = [&]() {
-        if (func_08B71980(game, low, high, 0u, 0u) != 0u) return;
+        if (compare_doubles_for_power(game, low, high, 0u, 0u) != 0u) return;
         if (func_08B6E27C(game, first_low, first_high) == 0u) return;
         if (func_08B6E27C(game, second_low, second_high) == 0u) return;
         build_record(4u);
@@ -752,12 +752,12 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
             local_18 = g_08CB65E8;
             local_1C = g_08CB65EC;
             const u64 inner = multiply_doubles(game, second_low, second_high, factor_low, factor_high);
-            if (static_cast<s32>(func_08B71BD0(game, first_low, first_high, 0u, 0u)) >= 0) {
+            if (static_cast<s32>(compare_double_sign_or_threshold(game, first_low, first_high, 0u, 0u)) >= 0) {
                 finish_with_check();
                 return;
             }
             const u64 probe = round_double_half_even(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32));
-            if (func_08B71A08(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe), static_cast<u32>(probe >> 32)) == 0u) {
+            if (compare_double_zero_for_bool(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe), static_cast<u32>(probe >> 32)) == 0u) {
                 finish_with_check();
                 return;
             }
@@ -772,13 +772,13 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
         local_18 = local_30;
         local_1C = local_34;
         const u64 inner = multiply_doubles(game, second_low, second_high, g_08CB65F0, g_08CB65F4);
-        if (static_cast<s32>(func_08B71BD0(game, first_low, first_high, 0u, 0u)) >= 0) {
+        if (static_cast<s32>(compare_double_sign_or_threshold(game, first_low, first_high, 0u, 0u)) >= 0) {
             if (mode == 2u) finish_with_einval();
             else finish_with_check();
             return;
         }
         const u64 probe = round_double_half_even(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32));
-        if (func_08B71A08(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe), static_cast<u32>(probe >> 32)) == 0u) {
+        if (compare_double_zero_for_bool(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe), static_cast<u32>(probe >> 32)) == 0u) {
             if (mode == 2u) finish_with_einval();
             else finish_with_check();
             return;
@@ -790,7 +790,7 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
     };
     // The 1-selector record used when the operands are ordered: a zero mode copies the first operand, mode 2 the seed.
     const auto record_one_ordered = [&]() {
-        if (func_08B71980(game, second_low, second_high, 0u, 0u) != 0u) return;
+        if (compare_doubles_for_power(game, second_low, second_high, 0u, 0u) != 0u) return;
         build_record(1u);
         local_18 = first_low;
         local_1C = first_high;
@@ -804,7 +804,7 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
             record_one_ordered();
             return;
         }
-        if (func_08B71980(game, first_low, first_high, 0u, 0u) != 0u) {
+        if (compare_doubles_for_power(game, first_low, first_high, 0u, 0u) != 0u) {
             // The rounded pair came out non-zero: either a zero test on it, or the 1/3-selector records.
             if (func_08B6E27C(game, low, high) != 0u) {
                 record_four();
@@ -834,10 +834,10 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
             record_three();
             return;
         }
-        if (func_08B71980(game, second_low, second_high, 0u, 0u) != 0u) {
+        if (compare_doubles_for_power(game, second_low, second_high, 0u, 0u) != 0u) {
             // The second operand is not a plain zero: test its zero-ness and sign before the 1-selector record.
             if (func_08B6E27C(game, second_low, second_high) == 0u) return;
-            if (static_cast<s32>(func_08B71BD0(game, second_low, second_high, 0u, 0u)) >= 0) return;
+            if (static_cast<s32>(compare_double_sign_or_threshold(game, second_low, second_high, 0u, 0u)) >= 0) return;
             build_record(1u);  // record six
             if (mode == 0u) {
                 zero_then_edom();
@@ -1093,7 +1093,7 @@ GT_FUNCTION(0x08B67720u, raise_to_power_checked, Float, (Game &game, float x, fl
             const u64 rounded = round_double_half_even(game, low, high);
             const u32 rounded_low = static_cast<u32>(rounded);
             const u32 rounded_high = static_cast<u32>(rounded >> 32);
-            if (func_08B71A08(game, low, high, rounded_low, rounded_high) != 0u) {
+            if (compare_double_zero_for_bool(game, low, high, rounded_low, rounded_high) != 0u) {
                 if (mode == 0u) retval(g_08CB6628, g_08CB662C);
                 else retval(huge_low, huge_high ^ 0x80000000u);
             }

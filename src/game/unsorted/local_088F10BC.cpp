@@ -126,7 +126,7 @@ GT_FUNCTION(0x08AFAA10u, func_08AFAA10, Void, (Game &game, Ptr<Object_08AFA5C0> 
 }
 
 // Looks up the object for the handle and calls its method at table +0x8C with (object, handle); -1 (both words) when there is none.
-GT_FUNCTION(0x08B0C56Cu, func_08B0C56C, DoubleWord, (Game &game, Ptr<Object_08AC0290_1> handle)) {
+GT_FUNCTION(0x08B0C56Cu, call_handle_virtual_doubleword, DoubleWord, (Game &game, Ptr<Object_08AC0290_1> handle)) {
     GT_FRAME(0x10u);
     const u32 object = func_08B0C43C(game, pointer_cast<Object_08B0C43C>(handle));
     if (object == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);

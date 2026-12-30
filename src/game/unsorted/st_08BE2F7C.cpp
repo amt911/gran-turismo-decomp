@@ -77,7 +77,7 @@ GT_FUNCTION(0x08BE2F7Cu, update_load_state, Void, (Game &game, Ptr<Object_08AC03
     GT_LOCAL(Object_08BC728C, local_20, 0x20u);
     GT_LOCAL(Object_08BC7744, local_28, 0x28u);
     const u32 copy = frame.at(0x30u);
-    func_08BE1528(game, copy, self);
+    lock_weak_pointer_2(game, copy, self);
     call_virtual(game, self, 0xCu, {self, 0u});
     const u32 state = self->f4;
     if (state == 0xA1u) {
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08BE5A60u, func_08BE5A60, Word, (Game &game, Ptr<mColorInterpolato
 }
 
 // Fills the 0x28-byte records in [position, a1) with the one at a2; the first word of each record is not written.
-GT_FUNCTION(0x08BE5EA0u, func_08BE5EA0, Void, (Game &game, Ptr<Object_08BE5DC0_2> position, Ptr<Object_08BE5EA0_1> end, Ptr<Object_08BE5EA0_2> source)) {
+GT_FUNCTION(0x08BE5EA0u, fill_40_byte_records, Void, (Game &game, Ptr<Object_08BE5DC0_2> position, Ptr<Object_08BE5EA0_1> end, Ptr<Object_08BE5EA0_2> source)) {
     for (Ptr<Object_08BE5DC0_2> record = position; record != end; ++record) {
         u32 fields[7];
         for (u32 i = 0; i < 7u; ++i) fields[i] = source->f4[i];

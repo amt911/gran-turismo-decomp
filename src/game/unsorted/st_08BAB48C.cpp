@@ -84,7 +84,7 @@ GT_FUNCTION(0x08BABCA0u, func_08BABCA0, Void, (Game &game, Ptr<Object_08894B70> 
 
 // Finds the string key at *a1 in the tree map in self (root at +8, end node at +4): the node whose key is equal, else the end
 // node. Each string keeps its length 0xC bytes before its characters; node: +8 / +0xC children, +0x10 key.
-GT_FUNCTION(0x08BAED18u, func_08BAED18, Word, (Game &game, Ptr<Object_08BAED18> self, Ptr<Object_08BAED18_1> key_ref)) {
+GT_FUNCTION(0x08BAED18u, find_equal_string_key, Word, (Game &game, Ptr<Object_08BAED18> self, Ptr<Object_08BAED18_1> key_ref)) {
     const Ptr<Object_08BAED18_result> end = address_of(self->f4);
     GT_FRAME(0x30u);
     Ptr<Object_08BAED18_result> found = end;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08BAEEBCu, Class_08CC2F90_free_block_locked, Word, (Game &game, Pt
 
 // Shared-pointer assignment: a0 = the pointer, object = the source. Retains the new block, releases the old one, stores the new
 // one and returns a0.
-GT_FUNCTION(0x08BAEF98u, func_08BAEF98, Void, (Game &game, Ptr<Object_08BAEF98> self, Ptr<Object_08BAEF98> object)) {
+GT_FUNCTION(0x08BAEF98u, assign_shared_pointer_retain_release, Void, (Game &game, Ptr<Object_08BAEF98> self, Ptr<Object_08BAEF98> object)) {
     GT_FRAME(0x10u);
     const u32 incoming = object->f0;
     if (incoming != self->f0) {

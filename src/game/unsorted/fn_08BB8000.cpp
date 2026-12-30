@@ -269,7 +269,7 @@ GT_FUNCTION(0x08BB8328u, Class_08CC34B8_draw_sprites_on_instance, Word, (Game &g
     u32 result = 0u;
     {
         GT_FRAME(0x10u);
-        result = func_088CA548(game);
+        result = get_forwarded_static_instance(game);
     }
     return draw_sprites_if_enabled(game, result, argument);
 }
@@ -319,7 +319,7 @@ GT_FUNCTION(0x08BB83E8u, Class_08CC3508_draw_colored_trails, Word, (Game &game, 
     Ptr<Object_088CB414> result = 0u;
     {
         GT_FRAME(0x10u);
-        result = func_088CBFD4(game);
+        result = get_driving_line_disp_flags(game);
     }
     return draw_four_colored_trails(game, result, argument);
 }
@@ -495,7 +495,7 @@ GT_FUNCTION(0x08BB88ECu, func_08BB88EC, Void, (Game &game, Ptr<s8> begin, u32 en
     func_08BB88FC(game, begin, end, source);
 }
 
-GT_FUNCTION(0x08BB8ABCu, func_08BB8ABC, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08BB8ABCu, write_description_byte_returning_writer, Word, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x10u);
     (void)write_bytes_and_advance_2(game, self, source, 1u);
     return self;
@@ -507,12 +507,12 @@ GT_FUNCTION(0x08BB8AE8u, write_four_bytes_2, Word, (Game &game, u32 self, u32 so
     return self;
 }
 
-GT_FUNCTION(0x08BB8B14u, func_08BB8B14, Void, (Game &game, u32 self, Ptr<Object_088BA534_1> source)) {
+GT_FUNCTION(0x08BB8B14u, write_description_byte_void, Void, (Game &game, u32 self, Ptr<Object_088BA534_1> source)) {
     GT_FRAME(0x10u);
     (void)write_bytes_and_advance_2(game, self, pointer_cast<Object_088F18CC_1>(source), 1u);
 }
 
-GT_FUNCTION(0x08BB8B40u, func_08BB8B40, Word, (Game &game, u32 self, u32 second)) {
+GT_FUNCTION(0x08BB8B40u, read_description_byte_returning_reader, Word, (Game &game, u32 self, u32 second)) {
     GT_FRAME(0x10u);
     read_bytes_and_advance_2(game, self, second, 0x1u);
     return self;
@@ -524,7 +524,7 @@ GT_FUNCTION(0x08BB8B6Cu, read_four_bytes_2, Word, (Game &game, u32 self, Ptr<Obj
     return self;
 }
 
-GT_FUNCTION(0x08BB8B98u, func_08BB8B98, Void, (Game &game, u32 self, Ptr<Object_088BA534_1> second)) {
+GT_FUNCTION(0x08BB8B98u, read_description_byte_void, Void, (Game &game, u32 self, Ptr<Object_088BA534_1> second)) {
     GT_FRAME(0x10u);
     read_bytes_and_advance_2(game, self, second, 0x1u);
 }
@@ -715,7 +715,7 @@ GT_FUNCTION(0x08BB9184u, func_08BB9184, Void, (Game &)) {
 GT_FUNCTION(0x08BB918Cu, func_08BB918C, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08BB9194u, func_08BB9194, Word, (Game &game)) {
+GT_FUNCTION(0x08BB9194u, get_data_08, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
         if (g_08D76030 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76030)) != 0u) {
@@ -831,12 +831,12 @@ GT_FUNCTION(0x08BB9510u, get_type_key_2, Word, (Game &game)) {
 
 GT_FUNCTION(0x08BB9574u, func_08BB9574, DoubleWord, (Game &game)) {
     GT_FRAME(0x10u);
-    return func_08B9DDB0(game);
+    return get_holding_thread_record(game);
 }
 
 GT_FUNCTION(0x08BB9590u, func_08BB9590, DoubleWord, (Game &game)) {
     GT_FRAME(0x10u);
-    return func_08B9DDB0(game);
+    return get_holding_thread_record(game);
 }
 
 GT_FUNCTION(0x08BB95ACu, Class_08CC3C70_construct_from_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BB95AC_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
@@ -846,7 +846,7 @@ GT_FUNCTION(0x08BB95ACu, Class_08CC3C70_construct_from_offset, Word, (Game &game
     const u32 where = base_address + offset;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u);
+    (void)construct_holding_thread_handle(game, self, where, 0u);
     return self;
 }
 
@@ -1045,7 +1045,7 @@ GT_FUNCTION(0x08BBA2E0u, func_08BBA2E0, Void, (Game &game, Ptr<u32> self)) {
     operator_delete(game, self);
 }
 
-// Empties `self`, then calls func_08B9DE60 with the address of the word `index` of the table that starts at `base` plus the offset in `source`.
+// Empties `self`, then calls construct_holding_thread_handle with the address of the word `index` of the table that starts at `base` plus the offset in `source`.
 GT_FUNCTION(0x08BBA2F0u, Class_08CC3D30_construct_from_table_entry, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BBA2F0_1> source, u32 base, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     const u32 byte_index = index << 2;
@@ -1054,7 +1054,7 @@ GT_FUNCTION(0x08BBA2F0u, Class_08CC3D30_construct_from_table_entry, Word, (Game 
     const u32 start = base + offset + byte_index;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, start, 0u, byte_index);
+    (void)construct_holding_thread_handle(game, self, start, 0u, byte_index);
     return self;
 }
 
@@ -1250,7 +1250,7 @@ GT_FUNCTION(0x08BBA69Cu, func_08BBA69C, Void, (Game &, Ptr<Object_088FFFF8> curs
     while (cursor != last) ++cursor;
 }
 
-GT_FUNCTION(0x08BBA7E4u, func_08BBA7E4, Word, (Game &game, Ptr<Object_08BBA69C_1> begin, u32 end, Ptr<Object_088FFFF8> dest)) {
+GT_FUNCTION(0x08BBA7E4u, copy_records_returning_destination, Word, (Game &game, Ptr<Object_08BBA69C_1> begin, u32 end, Ptr<Object_088FFFF8> dest)) {
     // Copies the records of [begin, end) to `dest` — eight words, 0x20 bytes apart — skipping the stores while
     // `dest` is null; returns the destination after the last record.
     for (Ptr<Object_08BBA69C_1> source = begin; source != end; ++source, ++dest) {
@@ -1276,7 +1276,7 @@ GT_FUNCTION(0x08BBA7E4u, func_08BBA7E4, Word, (Game &game, Ptr<Object_08BBA69C_1
 }
 
 // Copies the 8-word block at a2 into each of the a1 entries at a0 (0x20 apart); an entry at address 0 is skipped.
-GT_FUNCTION(0x08BBA854u, func_08BBA854, Void, (Game &game, u32 dest, u32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x08BBA854u, fill_n_records, Void, (Game &game, u32 dest, u32 count, Ptr<u32> source)) {
     if (count == 0u) return;
     u32 done = 0u;
     do {
@@ -1302,7 +1302,7 @@ GT_FUNCTION(0x08BBAA74u, draw_nearby_objects_with_shadows, Void, (Game &game, Pt
     render::get_light(game, 0x65u, 0xDu, &local_C);
     const float scale = g_08CE9ECC;
     const float limit = hot::psp_mul(scale, scale);
-    const Ptr<float> position = func_08AF26F0(game, actor);
+    const Ptr<float> position = get_active_object_vector(game, actor);
     const Ptr<Vector3> direction = forward_to_active_object(game, actor);
     const Ptr<Object_08AF7FF8_1> value = self->f8->f68;
     set_current_track(game, self->f8, value);
@@ -1344,7 +1344,7 @@ GT_FUNCTION(0x08BBAA74u, draw_nearby_objects_with_shadows, Void, (Game &game, Pt
                               hot::psp_mul(plane->z, point->z);
             put_float(game, frame.at(4u), (-(sum + plane->w)) / plane->y);
             put_float(game, frame.at(8u), point->z);
-            const float gap = func_08AF52E4(game, plane, frame.at(0u), &local_3C);
+            const float gap = compute_projected_ratio(game, plane, frame.at(0u), &local_3C);
             if (0.0f < gap) {
                 put(game, frame.at(0x104u), record + 0x28u);
                 put(game, frame.at(0x100u), record + 0x2Cu);
@@ -1378,7 +1378,7 @@ GT_FUNCTION(0x08BBAE24u, func_08BBAE24, Void, (Game &, u32 cursor, u32 last)) {
 
 // Copies 0x20-byte records (eight words each) from source_begin up to a1 into the buffer at a2, skipping the copy when the
 // destination is null. v0 = the destination after the last record.
-GT_FUNCTION(0x08BBAE34u, func_08BBAE34, Void, (Game &game, Ptr<u32> source_begin, Ptr<Object_08BBA69C_1> end, u32 dst)) {
+GT_FUNCTION(0x08BBAE34u, copy_records, Void, (Game &game, Ptr<u32> source_begin, Ptr<Object_08BBA69C_1> end, u32 dst)) {
     u32 src = source_begin;
     if (source_begin != end) {
         for (;;) {
@@ -1395,7 +1395,7 @@ GT_FUNCTION(0x08BBAE34u, func_08BBAE34, Void, (Game &game, Ptr<u32> source_begin
 }
 
 // Copies the 8-word block at a2 into each of the a1 entries at a0 (0x20 apart); an entry at address 0 is skipped.
-GT_FUNCTION(0x08BBAEA0u, func_08BBAEA0, Void, (Game &game, u32 dest, u32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x08BBAEA0u, fill_n_32_byte_records, Void, (Game &game, u32 dest, u32 count, Ptr<u32> source)) {
     if (count == 0u) return;
     u32 done = 0u;
     do {
@@ -1466,7 +1466,7 @@ GT_FUNCTION(0x08BBB14Cu, Class_08CC3F68_get_group_entry_count, Word, (Game &game
 // With room left past the finish, the elements after the position move up and the new range is filled; otherwise a
 // new block is allocated (max(size, count) more elements), the head, the fill and the tail are built into it and
 // the old block is destroyed and freed.
-GT_FUNCTION(0x08BBB178u, func_08BBB178, Void, (Game &game, Ptr<Object_08BBA6AC> vector, Ptr<Object_08BBA69C_1> position, u32 count, Ptr<u32> value)) {
+GT_FUNCTION(0x08BBB178u, insert_32_byte_element_copies, Void, (Game &game, Ptr<Object_08BBA6AC> vector, Ptr<Object_08BBA69C_1> position, u32 count, Ptr<u32> value)) {
     GT_FRAME(0x60u);
     put(game, frame.at(0x30u), count);
     if (count == 0u) return;
@@ -1485,10 +1485,10 @@ GT_FUNCTION(0x08BBB178u, func_08BBB178, Void, (Game &game, Ptr<Object_08BBA6AC> 
         const u32 bytes = grown < size ? 0xFFFFFFE0u : grown << 5;
         const Ptr<Object_088FFFF8> fresh = bytes != 0u ? Ptr<Object_088FFFF8>(static_cast<u32>(gt_libc_malloc(game, bytes))) : nullptr;
         const Ptr<Object_088FFFF8> old_start = bytes != 0u ? Ptr<Object_088FFFF8>(vector->f0) : start;  // read again after the allocation
-        const Ptr<Object_088FFFF8> head_end = func_08BBA7E4(game, pointer_cast<Object_08BBA69C_1>(old_start), position, fresh);
+        const Ptr<Object_088FFFF8> head_end = copy_records_returning_destination(game, pointer_cast<Object_08BBA69C_1>(old_start), position, fresh);
         // Each result kept here is the one of the call before the next `jal`: its delay slot saves v0.
-        func_08BBA854(game, head_end, word(game, frame.at(0x30u)), value);
-        const Ptr<Object_08BBA69C_1> ended = func_08BBA7E4(game, position, vector->f4, head_end + (word(game, frame.at(0x30u)) << 5));
+        fill_n_records(game, head_end, word(game, frame.at(0x30u)), value);
+        const Ptr<Object_08BBA69C_1> ended = copy_records_returning_destination(game, position, vector->f4, head_end + (word(game, frame.at(0x30u)) << 5));
         func_08BBAE24(game, vector->f0, vector->f4);
         if (vector->f0 != 0u) (void)gt_libc_free(game, vector->f0);
         const u32 new_end = fresh + bytes;
@@ -1502,7 +1502,7 @@ GT_FUNCTION(0x08BBB178u, func_08BBB178, Void, (Game &game, Ptr<Object_08BBA6AC> 
     if (count < after) {
         // The elements after the position move up by `count`: the last `count` into unused storage, the rest down
         // from there.
-        func_08BBAE34(game, finish - (count << 5), finish, finish);
+        copy_records(game, finish - (count << 5), finish, finish);
         const u32 shift = word(game, frame.at(0x30u)) << 5;
         const Ptr<u32> centre = finish - shift;
         vector->f4 = vector->f4 + shift;
@@ -1516,15 +1516,15 @@ GT_FUNCTION(0x08BBB178u, func_08BBB178, Void, (Game &game, Ptr<Object_08BBA6AC> 
                 Ptr<Object_08BBA69C_1>(target)->f0[word_index] = word(game, source + 4u * word_index);
               // the copy loads through v0, which the fill can leave
         }
-        func_08BBA77C(game, position, position + (word(game, frame.at(0x30u)) << 5), frame.at(0x0Cu));
+        fill_vector_record_range(game, position, position + (word(game, frame.at(0x30u)) << 5), frame.at(0x0Cu));
         return;
     }
-    func_08BBAEA0(game, finish, count - after, frame.at(0x0Cu));
+    fill_n_32_byte_records(game, finish, count - after, frame.at(0x0Cu));
     const Ptr<Object_08BBA69C_1> extended = vector->f4 + ((word(game, frame.at(0x30u)) - after) << 5);
     vector->f4 = extended;
     copy_slot_range(game, position, finish, extended);
     vector->f4 = vector->f4 + (after << 5);
-    func_08BBA77C(game, position, finish, frame.at(0x0Cu));
+    fill_vector_record_range(game, position, finish, frame.at(0x0Cu));
 }
 
 // Destructor thunk entry (this - 0x18), deleting form: releases the members and frees the object.
@@ -1631,7 +1631,7 @@ GT_FUNCTION(0x08BBB6E8u, func_08BBB6E8, Void, (Game &, Ptr<Object_08BBB6E8> curs
 // 0x08BBB6F8(self, destination, source): copies (word(self + 4) - source) / 4 records of two halfwords each from source
 // to destination, advances destination by 4 until it equals word(self + 4) (func_08BBB6E8), and subtracts
 // (source - destination) rounded down to 4 from word(self + 4). v0 = destination.
-GT_FUNCTION(0x08BBB6F8u, func_08BBB6F8, Void, (Game &game, Ptr<Object_08BBB6F8> self, Ptr<Object_08BBB6F8_1> destination, Ptr<Object_08BBB6F8_2> source)) {
+GT_FUNCTION(0x08BBB6F8u, erase_halfword_pair_range, Void, (Game &game, Ptr<Object_08BBB6F8> self, Ptr<Object_08BBB6F8_1> destination, Ptr<Object_08BBB6F8_2> source)) {
     GT_FRAME(0x20u);
     const s32 count = static_cast<s32>(self->f4 - source) >> 2;
     Ptr<Object_08BBB6F8_1> at = destination;
@@ -1671,7 +1671,7 @@ GT_FUNCTION(0x08BBB838u, func_08BBB838, Void, (Game &, u32 cursor, u32 last)) {
 
 // 0x08BBB848: copies 4-byte elements as two halfwords from [a0, a1) to a2, skipping a null destination;
 // v0 = a2 + (a1 - a0).
-GT_FUNCTION(0x08BBB848u, func_08BBB848, Word, (Game &game, Ptr<Object_08BBB6E8> src, Ptr<Object_08BBB6E8> end, Ptr<Object_08BBB6E8> dst)) {
+GT_FUNCTION(0x08BBB848u, copy_halfword_pair_range, Word, (Game &game, Ptr<Object_08BBB6E8> src, Ptr<Object_08BBB6E8> end, Ptr<Object_08BBB6E8> dst)) {
     while (src != end) {
         const Ptr<Object_08BBB6E8> next = src + 4u;
         if (dst != 0u) {
@@ -1690,7 +1690,7 @@ GT_FUNCTION(0x08BBB8F8u, func_08BBB8F8, Void, (Game &, u32 cursor, u32 last)) {
     while (cursor != last) cursor += 0x4u;
 }
 
-GT_FUNCTION(0x08BBB908u, func_08BBB908, Void, (Game &game, Ptr<Object_08BBB908> self, Ptr<u8> start, Ptr<u8> end)) {
+GT_FUNCTION(0x08BBB908u, erase_word_vector_entries, Void, (Game &game, Ptr<Object_08BBB908> self, Ptr<u8> start, Ptr<u8> end)) {
     GT_FRAME(0x30u);
     const u32 masked = (end - start) & ~((1u << 2u) - 1u);
     const u32 tail = self->f4 - end;
@@ -1728,7 +1728,7 @@ GT_FUNCTION(0x08BBBA34u, func_08BBBA34, Void, (Game &, u32 cursor, u32 last)) {
 // insert_halfword_pair(vector, position, value): the libstdc++ vector::_M_insert_aux for 4-byte elements of two halfwords: with
 // room, the last element is copied one past the end, [position, end - 1) moves up one element (halfword pairs, from the
 // back) and *position = *value (unaligned); full, a block of twice the size (one element at least; throw_length_error
-// (0x08CA0C70) at the maximum) from gt_libc_malloc gets the halves around the new element (func_08BBB848), the old range is
+// (0x08CA0C70) at the maximum) from gt_libc_malloc gets the halves around the new element (copy_halfword_pair_range), the old range is
 // destroyed (func_08BBB6E8) and freed (gt_libc_free), and begin / end / capacity updated.
 GT_FUNCTION(0x08BBBA44u, insert_halfword_pair, Void, (Game &game, Ptr<Object_08BBB6F8> vector, Ptr<Object_08BBB6E8> position, Ptr<Object_08BBBA44_2> value)) {
     GT_FRAME(0x30u);
@@ -1773,12 +1773,12 @@ GT_FUNCTION(0x08BBBA44u, insert_halfword_pair, Void, (Game &game, Ptr<Object_08B
         if (count * 2u == 0u) allocate = false;
     }
     if (allocate) block = static_cast<u32>(gt_libc_malloc(game, bytes));
-    const Ptr<Object_08BBBA44_middle> middle = func_08BBB848(game, vector->f0, position, block);
+    const Ptr<Object_08BBBA44_middle> middle = copy_halfword_pair_range(game, vector->f0, position, block);
     if (middle != 0u) {
         middle->f2 = value->f2;
         middle->f0 = value->f0;
     }
-    const Ptr<Object_08BBB6E8> finish = func_08BBB848(game, position, vector->f4, address_of(middle->f4));
+    const Ptr<Object_08BBB6E8> finish = copy_halfword_pair_range(game, position, vector->f4, address_of(middle->f4));
     func_08BBB6E8(game, vector->f0, vector->f4);
     if (vector->f0 != 0u) gt_libc_free(game, vector->f0);
     vector->f8 = block + bytes;

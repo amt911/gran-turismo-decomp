@@ -77,7 +77,7 @@ GT_FUNCTION(0x089B04FCu, mRenderContext_grab_widget, Word, (Game &game, u32 owne
         mRenderContext_holder_from(game, &handle_slot, source);
         const Ptr<Object_08809BB0_1> handle = handle_slot;
         if (handle == 0u) gt_core_null_object_check(game);
-        const u32 value = func_089AA544(game, handle);
+        const u32 value = get_grabbed_widget_locked(game, handle);
         GT_LOCAL(u32, out_slot, 0u);
         GT_LOCAL(u32, temp_slot, 4u);
         out_slot = value;
@@ -117,9 +117,9 @@ GT_FUNCTION(0x089B06B0u, update_entered_widget_and_notify, Void, (Game &game, Pt
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     if (try_lock_mutex(game, data_08CF4A04) == 0u) return;  // v0 = 0
-    const u32 first = func_089AA5A0(game, self);
+    const u32 first = get_prelight_widget_locked(game, self);
     if (first != 0u) (void)gt_core_object_retain_weak(game, first);
-    const u32 second = func_089AA5FC(game, self);
+    const u32 second = get_locked_live_object(game, self);
     if (second != 0u) (void)gt_core_object_retain_weak(game, second);
     // An object whose count at +4 is zero is gone: read again each time, since the calls in between can release it.
     const auto alive = [&](Ptr<Object_089B06B0_object_alive> object) { return object != 0u && object->f4 != 0u ? object.address : 0u; };
@@ -171,14 +171,14 @@ GT_FUNCTION(0x089B08E4u, set_locked_weak_reference, Word, (Game &game, Ptr<Objec
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, data_08CF4ACC));
 }
 
-// refresh_focused_widget(this): the record flags (bytes +0xFC set, +0xF8 and +0xF9 clear): set_topmost_focused_widget(this, func_089AA5FC(this)), else get_focused_widget_locked and
+// refresh_focused_widget(this): the record flags (bytes +0xFC set, +0xF8 and +0xF9 clear): set_topmost_focused_widget(this, get_locked_live_object(this)), else get_focused_widget_locked and
 // set_locked_weak_reference(this, .); then update_entered_widget_and_notify(this) and update_focus_and_notify(this) (tail call).
 GT_FUNCTION(0x089B0950u, refresh_focused_widget, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
     {
         GT_FRAME(0x10u);
         const bool fresh = self->fFC != 0u && self->fF8 == 0u && self->fF9 == 0u;
         if (fresh) {
-            const Ptr<Object_08808D54> value = func_089AA5FC(game, self);
+            const Ptr<Object_08808D54> value = get_locked_live_object(game, self);
             (void)set_topmost_focused_widget(game, self, value);
         } else {
             const u32 value = get_focused_widget_locked(game, self);
@@ -450,11 +450,11 @@ GT_FUNCTION(0x089B14F0u, close_pages, Void, (Game &game, Ptr<Object_08809BB0_1> 
         put(game, frame.at(0x2Cu), header);
         put(game, frame.at(0x30u), header);
         key_at = mNodeEvent_the_class(game);
-        Ptr<Object_08B5F174> node = func_08BF9104(game, map, address_of(key_at));
+        Ptr<Object_08B5F174> node = find_event_tree_lower_bound(game, map, address_of(key_at));
         if (node == header || key_at < node->f10.f0) {
             local_8[0] = key_at;
             local_8[1] = 0u;
-            node = func_08BF99BC(game, map, node, address_of(local_8[0]));
+            node = hint_insert_first_tree_family(game, map, node, address_of(local_8[0]));
         }
         const Ptr<Object_08A5D460> handler = static_cast<u32>(operator_new(game, 0xCu));
         handler->f4 = kHandlerCallback;
@@ -469,7 +469,7 @@ GT_FUNCTION(0x089B14F0u, close_pages, Void, (Game &game, Ptr<Object_08809BB0_1> 
         func_089A9314(game, self, visitor);
         gt_core_object_release(game, position->f0);
         put(game, visitor, kVisitorTable);
-        func_089FD82C(game, visitor);
+        destroy_tree_object_registry(game, visitor);
         cursor = position;
     }
 
@@ -529,14 +529,14 @@ GT_FUNCTION(0x089B1874u, merge_unflagged_entries_into_list, Void, (Game &game, P
     local_10.f4 = 0u;
     local_10.f0 = 0u;
     local_10.f8 = 0u;
-    func_08BFB8DC(game, &local_10, source_count);
+    reserve_pointer_vector(game, &local_10, source_count);
     for (u32 i = 0; i != source_count; ++i) {
         const Ptr<Object_08BFB9D8_2> entry = source->f0 + (i << 2);
         const Ptr<Object_089B1874_element> element = entry->f0;
         if ((element->f60 & 0x80u) != 0u) continue;
         const Ptr<Object_089B1874_end> kept_end = local_10.f4;
         if (kept_end == local_10.f8) {
-            func_08BFB9D8(game, pointer_cast<Object_089AFA10_2>(&local_10), kept_end, entry);
+            insert_word_into_pointer_vector(game, pointer_cast<Object_089AFA10_2>(&local_10), kept_end, entry);
             continue;
         }
         if (kept_end != 0u) kept_end->f0 = element;
@@ -586,7 +586,7 @@ GT_FUNCTION(0x089B1874u, merge_unflagged_entries_into_list, Void, (Game &game, P
             pair_base[gap_start + i].f4 = gap_start + i;
             pair_base[gap_start + i].f0 = element;
         }
-        func_08BF933C(game, frame.at(0x34u), pairs, pairs_end);
+        construct_pair_container(game, frame.at(0x34u), pairs, pairs_end);
         if (word(game, frame.at(0x3Cu)) != 0u)
             stable_sort_with_buffer(game, pairs, pairs_end, word(game, frame.at(0x3Cu)), word(game, frame.at(0x38u)));
         else
@@ -600,7 +600,7 @@ GT_FUNCTION(0x089B1874u, merge_unflagged_entries_into_list, Void, (Game &game, P
         const u32 list_count = static_cast<u32>(static_cast<s32>((list->f4 - list->f0)) >> 2);
         local_4 = 0u;
         if (total < list_count) {
-            func_08BF9B6C(game, pointer_cast<Object_08BF9B6C>(list), list->f0 + (total << 2), list->f4);
+            erase_render_page_word_range(game, pointer_cast<Object_08BF9B6C>(list), list->f0 + (total << 2), list->f4);
         } else {
             fill_insert_words(game, list, list->f4, total - list_count, &local_4);
         }
@@ -672,7 +672,7 @@ GT_FUNCTION(0x089B2014u, MRenderContext_pushPage, Void, (Game &game, u32, u32 ar
         const u32 capacity = (end - begin) >> 2;
         local_8 = 0u;
         if (count < capacity) {
-            func_08BF9B6C(game, frame.at(0x1Cu), begin + count * 4u, end);
+            erase_render_page_word_range(game, frame.at(0x1Cu), begin + count * 4u, end);
         } else {
             fill_insert_words(game, frame.at(0x1Cu), end, count - capacity, &local_8);
         }
@@ -694,7 +694,7 @@ GT_FUNCTION(0x089B2014u, MRenderContext_pushPage, Void, (Game &game, u32, u32 ar
         const u32 capacity = (end - begin) >> 2;
         local_4 = 0u;
         if (count < capacity) {
-            func_08BF9B6C(game, frame.at(0x1Cu), begin + count * 4u, end);
+            erase_render_page_word_range(game, frame.at(0x1Cu), begin + count * 4u, end);
         } else {
             fill_insert_words(game, frame.at(0x1Cu), end, count - capacity, &local_4);
         }
@@ -786,8 +786,8 @@ GT_FUNCTION(0x089B25B4u, mRenderContext_register_members, Word, (Game &game, Ptr
     method(text_08CA5230, 0x089B1820u);
     func_08BFB644(game, self, text_08CA523C, property(0xE0u, pointer_cast<Object_089B25B4_source_property>(method_08C8C8D8)));
     func_08BFB644(game, self, text_08CA524C, property(0xD8u, pointer_cast<Object_089B25B4_source_property>(method_08C8C8D0)));
-    func_08BFD13C(game, self, text_08CA525C, property(0xD0u, pointer_cast<Object_089B25B4_source_property>(method_08C8C8C8)));
-    func_08BFD13C(game, self, text_08CA526C, property(0xC8u, pointer_cast<Object_089B25B4_source_property>(method_08C8C8C0)));
+    register_mrendercontext_bound_method(game, self, text_08CA525C, property(0xD0u, pointer_cast<Object_089B25B4_source_property>(method_08C8C8C8)));
+    register_mrendercontext_bound_method(game, self, text_08CA526C, property(0xC8u, pointer_cast<Object_089B25B4_source_property>(method_08C8C8C0)));
     method(text_08CA527C, 0x089AB5D8u);
     method(text_08CA5284, 0x089AEF20u);
     method(text_08CA528C, 0x089AECECu);
@@ -937,7 +937,7 @@ GT_FUNCTION(0x089B358Cu, func_089B358C, Void, (Game &game, Ptr<Object_089B3448> 
 }
 
 // mProject_init_and_load_localized_file with other constants:
-GT_FUNCTION(0x089B3594u, func_089B3594, Void, (Game &game, Ptr<Object_089B3448> self)) {
+GT_FUNCTION(0x089B3594u, mProject_destroy_project_tree_by_mode, Void, (Game &game, Ptr<Object_089B3448> self)) {
     {
         GT_FRAME(0x10u);
         mNode_destroy_tree_if_mode_one(game, pointer_cast<Object_08969B48>(self));
@@ -996,8 +996,8 @@ GT_FUNCTION(0x089B3744u, mProject_take_or_empty, Word, (Game &game, u32 out, Ptr
     return holds;
 }
 
-// func_089B37F0(this): func_08A004D0, then +0x11C = func_08A03794's null value.
-GT_FUNCTION(0x089B37F0u, func_089B37F0, Void, (Game &game, Ptr<Object_089B3448> self)) {
+// mProject_destroy_project_and_clear_holder(this): func_08A004D0, then +0x11C = func_08A03794's null value.
+GT_FUNCTION(0x089B37F0u, mProject_destroy_project_and_clear_holder, Void, (Game &game, Ptr<Object_089B3448> self)) {
     constexpr u32 kNullValue = &g_08CF6ED8;
     {
         GT_FRAME(0x20u);
@@ -1069,7 +1069,7 @@ GT_FUNCTION(0x089B3A08u, func_089B3A08, Void, (Game &game)) {
 
 GT_FUNCTION(0x089B3A58u, func_089B3A58, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BFD278(game);
+    const Ptr<Object_0896BF44> list = get_project_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;

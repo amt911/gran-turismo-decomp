@@ -44,7 +44,7 @@ GT_FUNCTION(0x088756F0u, find_by_name_and_qualifier, Word, (Game &game, Ptr<Obje
             frame.close();
             return func_0886B9A4(game, pointer_cast<Object_0886B920>(owner->f0), name, qualifier);
         }
-        if (func_0886A950(game, found, name) == 0u) {
+        if (compare_object_tag_string(game, found, name) == 0u) {
             frame.close();
             return func_0886B9A4(game, pointer_cast<Object_0886B920>(owner->f0), name, qualifier);
         }

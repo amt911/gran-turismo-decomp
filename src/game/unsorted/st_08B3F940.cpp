@@ -46,7 +46,7 @@ GT_FUNCTION(0x08B40860u, wait_until_flag_clears, Word, (Game &game, Ptr<Object_0
 
 // Builds a 4-byte descriptor at frame+0, fills [out + 8] with the (v0, v1) pair from the object's vtable slot 0x3C,
 // then calls the object's vtable slot 0x64(self, out, descriptor, flag).
-GT_FUNCTION(0x08B42618u, func_08B42618, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B42618_1> value, Ptr<Object_08B42618_2> out, u32 flag_word)) {
+GT_FUNCTION(0x08B42618u, apply_value_descriptor_to_device, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B42618_1> value, Ptr<Object_08B42618_2> out, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     const Ptr<Object_08B46270> member = self->fB0;

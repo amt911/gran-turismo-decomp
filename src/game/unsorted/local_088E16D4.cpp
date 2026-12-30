@@ -26,7 +26,7 @@ u32 call_with_constant_pair(Game &game, u32 table, u32 copy, u32 object, u32 nam
     const u32 low = word(game, table);
     put(game, copy, low);
     put(game, copy + 4u, high);
-    return func_08BF0A6C(game, object, name, copy);
+    return set_and_push_node_2(game, object, name, copy);
 }
 
 } // namespace

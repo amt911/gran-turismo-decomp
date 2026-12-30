@@ -79,7 +79,7 @@ GT_FUNCTION(0x08BBC6E8u, Class_08CC4560_release_reference, Void, (Game &game, u3
 
 // Forwards to 0x08C75EFC with a0 = a1 and a1 = a2 (a2 stays as it is).
 GT_FUNCTION(0x08BBC794u, func_08BBC794, Word, (Game &game, u32, u32 a1, u32 a2)) {
-    return func_08C75EFC(game, a1, a2);
+    return assign_string_object_2(game, a1, a2);
 }
 
 // Under the lock at this+0x6C: 0x08B34888 locks, 0x08B2CE7C(this+8, value) updates the state, and when 0x08B2D1A8(this+8)
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08BBD3B4u, free_block_under_lock, Word, (Game &game, Ptr<Object_08
 
 // Forwards to 0x08B957D8 with a0 = a1 and a1 = a2 (a2 stays as it is).
 GT_FUNCTION(0x08BBD948u, func_08BBD948, Word, (Game &game, u32, Ptr<Object_088B0AA0> a1, Ptr<Object_088B0AA0> a2)) {
-    return func_08B957D8(game, a1, a2);
+    return assign_shared_string(game, a1, a2);
 }
 
 // Reassigns the shared reference at self+0x28 (object) / self+0x2C (block) from the 8-byte source {object, block}, releasing

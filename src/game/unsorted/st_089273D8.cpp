@@ -100,12 +100,12 @@ GT_FUNCTION(0x08929C44u, func_08929C44, Void, (Game &game)) {
 
 // 0x08929F14 with 1 and 0xFFFF.
 GT_FUNCTION(0x08929FC0u, func_08929FC0, Void, (Game &game)) {
-    func_08929F14(game, 1u, 0xFFFFu);
+    init_or_destroy_static_globals(game, 1u, 0xFFFFu);
 }
 
 // 0x08929F14 with 0 and 0xFFFF.
 GT_FUNCTION(0x08929FCCu, func_08929FCC, Void, (Game &game)) {
-    func_08929F14(game, 0u, 0xFFFFu);
+    init_or_destroy_static_globals(game, 0u, 0xFFFFu);
 }
 
 } // namespace gt::game

@@ -180,7 +180,7 @@ GT_FUNCTION(0x08BC21B4u, Class_08CC43B8_construct_from_typed_data, Word, (Game &
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
-    if (found != 0u) func_08BBD0E4(game, out, found, 0u);
+    if (found != 0u) wrap_static_object_record_handle(game, out, found, 0u);
     return out;
 }
 
@@ -342,15 +342,15 @@ GT_FUNCTION(0x08BC263Cu, func_08BC263C, Void, (Game &game, Ptr<u32> self)) {
     operator_delete(game, self);
 }
 
-// Class_08CC44E8_construct(object = a0, value, a2): object[0] = 0x08CC44E8 (a vtable), object[8] = value, object[0xC] = a2, object[4] = 0; then the tail jump func_08B18DC4(func_08BBD034(), object, a2). v0 is func_08BBD034's answer (the vtable address when it sets none).
+// Class_08CC44E8_construct(object = a0, value, a2): object[0] = 0x08CC44E8 (a vtable), object[8] = value, object[0xC] = a2, object[4] = 0; then the tail jump append_node_to_external_list(init_static_object_record(), object, a2). v0 is init_static_object_record's answer (the vtable address when it sets none).
 GT_FUNCTION(0x08BC264Cu, Class_08CC44E8_construct, Void, (Game &game, Ptr<Object_08BBD138> object, u32 value, u32 a2)) {
     GT_FRAME(0x10u);
     object->f8 = value;
     object->f0 = methods_08CC44E8;
     object->fC = a2;
     object->f4 = 0u;  // the delay slot of the jal
-    const Ptr<Object_08B18DC4> answer = static_cast<u32>(func_08BBD034(game));
-    func_08B18DC4(game, answer, pointer_cast<Object_08B18DC4_1>(object));
+    const Ptr<Object_08B18DC4> answer = static_cast<u32>(init_static_object_record(game));
+    append_node_to_external_list(game, answer, pointer_cast<Object_08B18DC4_1>(object));
 }
 
 GT_FUNCTION(0x08BC2690u, func_08BC2690, Word, (Game &game, Ptr<u32> self)) {

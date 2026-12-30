@@ -143,7 +143,7 @@ GT_FUNCTION(0x089282E0u, update_mode_three, Void, (Game &game, Ptr<Object_0891FC
 
 // A float of the object (a0): for kind 3 (0x089277BC) the larger of 1.0 and sqrt(0x08B4A720 of the offset between two points) - 2.0,
 // otherwise the float at +0xA8 of its record (0x089277B4).
-GT_FUNCTION(0x08928794u, func_08928794, Float, (Game &game, Ptr<Object_0891FC34_3> object)) {
+GT_FUNCTION(0x08928794u, get_object_reach_distance, Float, (Game &game, Ptr<Object_0891FC34_3> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08926AB8_1, local_14, 0x14u);
     GT_LOCAL(Object_08917F78, offset_vector, 8u);
@@ -263,7 +263,7 @@ GT_FUNCTION(0x0892BA30u, set_up_resources_from_value, Void, (Game &game, Ptr<Obj
 
 // Constructor of the object (a0): base construction, vtable, a new 0x9C-byte state block at +0x260 with its members, and at
 // +0x264 the address of a shared static that is set up on first use.
-GT_FUNCTION(0x0892BE4Cu, func_0892BE4C, Void, (Game &game, Ptr<Object_0892B974> object)) {
+GT_FUNCTION(0x0892BE4Cu, construct_input_object_with_shared_table, Void, (Game &game, Ptr<Object_0892B974> object)) {
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D76A18);
     const Ptr<u32> shared = table_08D76A20;
     GT_FRAME(0x20u);
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08931E54u, apply_id_found_by_name, Word, (Game &game, Ptr<Object_0
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         return 0u;
     }
-    return func_08931D70(game, object, 0xFFFFFFFFu, low, high);
+    return update_pair_state_for_key(game, object, 0xFFFFFFFFu, low, high);
 }
 
 // Unpacks the record of the id at +0xD8 of the object (a0) and stores what 0x089324EC makes of four of its byte pairs at

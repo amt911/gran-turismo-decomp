@@ -39,7 +39,7 @@ GT_FUNCTION(0x08940BA8u, reset_wheel_records, Void, (Game &game, Ptr<Car> self))
 // (bytes 0x60C+ i from bytes 0x284+ i: 1 when (b - 3) < 2; byte 0x5FA from byte 0x270: 1 for x-4 < 3 or x in {9, 0xA, 0xB}; and the
 // word 0x5FC+4i cleared), the scales at self+0x528 / 0x52C take -/+ the float at other+0x78, and the object's own fields from
 // 0x500 to 0x760 are zeroed with 1.0 at the unit scales. v0 ends at word(self+0x14) + 0xB0 (the last loop's pointer).
-GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
+GT_FUNCTION(0x08940BF8u, reset_car_race_state_records, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x30u);
     const Ptr<CarState> main = self->state;      // s0
     const Ptr<CarRecord> other = self->record;   // s3

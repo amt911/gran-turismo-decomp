@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A10144u, func_08A10144, Void, (Game &game)) {
 
 GT_FUNCTION(0x08A10194u, func_08A10194, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C149AC(game);
+    const Ptr<Object_0896BF44> list = get_mactor_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A101D8u, register_property_map_names, Void, (Game &game)) {
     Ptr<Object_0896BF44> result = 0u;
     {
         GT_FRAME(0x10u);
-        result = func_08C149AC(game);
+        result = get_mactor_property_map(game);
     }
     register_two_name_lists(game, result);
 }
@@ -566,18 +566,18 @@ GT_FUNCTION(0x08A12868u, Class_08CD03E0_destroy, Word, (Game &game, Ptr<Object_0
     self->f0 = pointer_cast<Object_08A1256C_0>(methods_08CD03E0);
     {
         GT_FRAME(0x10u);
-        func_08A1256C(game, self);
+        release_holder_object_and_free(game, self);
     }
     return func_089E4C98(game, pointer_cast<Object_089E4AEC>(self));
 }
 
-// Class_08CD03E0_destroy_and_free(this): deleting destructor (vtable, func_08A1256C, func_089E4C98, 40 bytes freed).
+// Class_08CD03E0_destroy_and_free(this): deleting destructor (vtable, release_holder_object_and_free, func_089E4C98, 40 bytes freed).
 GT_FUNCTION(0x08A1289Cu, Class_08CD03E0_destroy_and_free, Void, (Game &game, Ptr<Object_08A1256C> self)) {
     constexpr u32 kVtable03E0 = methods_08CD03E0;
     self->f0 = kVtable03E0;
     {
         GT_FRAME(0x10u);
-        (void)func_08A1256C(game, self);
+        (void)release_holder_object_and_free(game, self);
         func_089E4C98(game, pointer_cast<Object_089E4AEC>(self));
     }
     free_memory(game, self);
@@ -757,7 +757,7 @@ GT_FUNCTION(0x08A12FB8u, func_08A12FB8, Word, (Game &game, Ptr<Object_08A12AE0> 
     return value;
 }
 
-// func_08A13004(self): under the lock at self + 0x10 (RecursiveLock_acquire; the unlock RecursiveLock_release is the tail call). Nothing
+// Class_08CD0418_update_locked_row_entries(self): under the lock at self + 0x10 (RecursiveLock_acquire; the unlock RecursiveLock_release is the tail call). Nothing
 // when byte +0x1F4 is 0, or when byte +0x782 is set and byte +0x1F7 is 0. Two five-word records sit at +0x1CC and +0x1E0
 // (the second's first word is the one the comparisons use), a third at +0x78..+0x88 (+0x8C..+0x9C is its previous copy).
 // With byte +0x1F7 set and func_08ACCC20(self + 0x240) == 0 the pair +0x1C0 / +0x1C4 is cleared. When both are zero:
@@ -769,7 +769,7 @@ GT_FUNCTION(0x08A12FB8u, func_08A12FB8, Word, (Game &game, Ptr<Object_08A12AE0> 
 // taken, pick_row_entry looks up again and refreshes +0x78..+0x88, and while +0x84 < +0x1E0 the saved records come back
 // (byte +0x1FB clear) or the synchronising loop runs. The end sets +0x1C0 = +0x84, +0x1C4 = 0, byte +0x1F5 = 1 and,
 // when byte +0x1FA is 0 and are_all_entries_flagged(self + 0x240) is not 0, the bytes +0x780 / +0x1FB / +0x1FA = 1.
-GT_FUNCTION(0x08A13004u, func_08A13004, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
+GT_FUNCTION(0x08A13004u, Class_08CD0418_update_locked_row_entries, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
     const Ptr<Object_08ACD404_1> lock = address_of(self->f10);
     GT_FRAME(0x50u);
     RecursiveLock_acquire(game, lock);
@@ -988,7 +988,7 @@ GT_FUNCTION(0x08A1369Cu, try_set_state, Word, (Game &game, Ptr<Object_08A13604> 
 }
 
 // Class_08CD0418_open_named_screen(this, const screen *s): with a named screen, under the lock +0x10: update_by_state_locked(this), the
-// state cleared, the descriptor +0x140 takes s (func_08A19AE4), initialize_work_memory when there is no layer
+// state cleared, the descriptor +0x140 takes s (assign_screen_descriptor), initialize_work_memory when there is no layer
 // (+0x58), and the lock is signalled (pulse_waiter_or_set_pending).
 GT_FUNCTION(0x08A13784u, Class_08CD0418_open_named_screen, Void, (Game &game, Ptr<Object_08A12AE0> self, Ptr<Object_08A13784_1> screen)) {
     if (word(game, screen->f4 - 12u) == 0u) return;
@@ -1003,7 +1003,7 @@ GT_FUNCTION(0x08A13784u, Class_08CD0418_open_named_screen, Void, (Game &game, Pt
         self->f140.fBC = 0.0f;
         put8(game, self + 1920u, 0u);
         put8(game, self + 1921u, 0u);
-        (void)func_08A19AE4(game, address_of(self->f140), screen);
+        (void)assign_screen_descriptor(game, address_of(self->f140), screen);
         if (word(game, self + 88u) == 0u) (void)initialize_work_memory(game, self);
         (void)pulse_waiter_or_set_pending(game, address_of(self->f10));
     }
@@ -1020,7 +1020,7 @@ GT_FUNCTION(0x08A13844u, Class_08CD0418_destroy_and_free, Void, (Game &game, Ptr
     put8(game, self + 0x41u, 1u);
     update_by_state_locked(game, self);
     signal_waiter_locked(game, address_of(self->f10));
-    func_08B1B99C(game, self->f10.f2C.f0);
+    destroy_and_delete_global_thread(game, self->f10.f2C.f0);
     free_buffer(game, self);
     Class_08CD6B28_destroy(game, address_of(self->f240));
     func_08B28BE0(game);
@@ -1119,7 +1119,7 @@ GT_FUNCTION(0x08A13BE0u, run_movie_playback_loop, Word, (Game &game, Ptr<Object_
         }
         (void)set_first_status_flag(game, self, 0u);
         (void)RecursiveLock_acquire(game, lock);
-        (void)func_08A19AE4(game, pointer_cast<Object_0897D5D0>(request), address_of(self->f140));
+        (void)assign_screen_descriptor(game, pointer_cast<Object_0897D5D0>(request), address_of(self->f140));
         put(game, self + 0x1C4u, 0u);
         put(game, self + 0x1C0u, 0u);
         size->f4 = 0u;

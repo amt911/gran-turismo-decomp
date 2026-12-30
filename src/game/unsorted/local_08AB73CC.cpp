@@ -94,7 +94,7 @@ GT_FUNCTION(0x08AB73CCu, Class_08CD5E80_print_member_tree, Void, (Game &game, Pt
         func_08A768E0(game, log);
         print_indented_format(game, log, kFormatClose);
     }
-    func_08C3BACC(game, word(game, chain), word(game, chain + 4u), frame.at(0u));
+    destroy_four_byte_holder_range(game, word(game, chain), word(game, chain + 4u), frame.at(0u));
     const u32 storage = word(game, chain);
     if (storage != 0u) free_memory(game, storage);
 }

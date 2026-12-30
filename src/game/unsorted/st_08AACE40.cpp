@@ -51,13 +51,13 @@ GT_FUNCTION(0x08AAECB0u, build_qualified_identifier, Void, (Game &game, Ptr<u32>
         const Ptr<Object_08AAE224_1> tail = tail_slot;
         if (tail == 0u) gt_core_null_object_check(game);
         build_qualified_identifier(game, &element_slot, tail);
-        func_08B89054(game, pointer_cast<Object_08B89054>(dest), pointer_cast<Object_08B89054_1>(&element_slot));
+        append_byte_string_in_place(game, pointer_cast<Object_08B89054>(dest), pointer_cast<Object_08B89054_1>(&element_slot));
         release_element(element_slot, frame.at(1u));
         gt_core_holder_destroy(game, &tail_slot);
         String_append_text(game, pointer_cast<Object_08BEED1C>(dest), text_08CB39C8, 2u);
     }
     quote_member_identifier_if_needed(game, last_slot, source);
-    func_08B89054(game, pointer_cast<Object_08B89054>(dest), last_slot);
+    append_byte_string_in_place(game, pointer_cast<Object_08B89054>(dest), last_slot);
     release_element(word(game, last_slot), frame.at(0u));
 }
 
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08AB47A0u, hRegexp_destroy_2, Word, (Game &game, Ptr<hRegexp> self
         const s32 result = static_cast<s32>(exchange_and_add(game, inner - 4u, 0xFFFFFFFFu));
         if (result <= 0) String_free_block(game, sub);
     }
-    func_08B1E9F0(game, address_of(self->f14));
+    destroy_hregexp_member(game, address_of(self->f14));
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 

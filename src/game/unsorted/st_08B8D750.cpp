@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B8F2B4u, Class_08CBF440_create_shared_held_object, Word, (Game &
         return out;
     }
     const Ptr<Object_0889DB2C> object = static_cast<u32>(operator_new(game, 0x48u));
-    func_0889F1DC(game, object, source, second, third, 0u, 0u);
+    construct_shared_item_holder(game, object, source, second, third, 0u, 0u);
     put(game, frame.at(8u), object);
     const Ptr<Object_08B8EB80> block = static_cast<u32>(operator_new(game, 0x10u));
     block->f4 = 1u;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08B93BCCu, find_byte_in_string, Word, (Game &game, Ptr<Object_08B9
 
 // Inserts a new 0x18-byte tree node with the key {word, byte} under `parent`, rebalances (0x08B5F2B8) and counts it; returns the
 // node. It goes to the left when forced, when the parent is the header, or when its key is smaller (signed).
-GT_FUNCTION(0x08B93F38u, func_08B93F38, Word, (Game &game, Ptr<Object_08B93F38> self, u32 force_left, Ptr<Object_08B93F38_2> parent, Ptr<Object_08B93F38_3> key)) {
+GT_FUNCTION(0x08B93F38u, insert_word_tag_tree_node, Word, (Game &game, Ptr<Object_08B93F38> self, u32 force_left, Ptr<Object_08B93F38_2> parent, Ptr<Object_08B93F38_3> key)) {
     GT_FRAME(0x20u);
     const u32 header = self + 4u;
     const bool left = force_left != 0u || parent == header || signed_of(key->f0) < parent->f10;

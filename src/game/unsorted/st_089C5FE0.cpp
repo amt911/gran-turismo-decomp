@@ -59,7 +59,7 @@ GT_FUNCTION(0x089C7CD4u, define_and_register_class, Void, (Game &game, Ptr<mMana
     const u32 line = frame.at(0x14u);
     Ptr<Object_08808D54> value = argument_ptr->f0;
     if (value == 0u) gt_core_null_object_check(game);
-    func_08A923F4(game, &head, value);
+    build_first_unset_node_value(game, &head, value);
     mNode_holder_from(game, address_of(word_slot), address_of(head));
     gt_core_holder_destroy(game, pointer_cast<u32>(&head));
     if (word_slot != 0u) {

@@ -282,7 +282,7 @@ GT_FUNCTION(0x08A4D3E0u, initialize_static_module, Word, (Game &game, u32 initia
 // 0x08A4D420 (a0 = the object): resets its default fields: ints -1 at +0x3C and 0xFF000000 at +0x40 and +0x44; floats 1.0 at +0x20, +0x24, +0x7C and
 // +0x80; 640.0 at +0x8, +0x18, +0x50; 480.0 at +0xC, +0x1C, +0x54; zero at the other float and word slots listed in the asm; and the flag word at
 // +0x58 (its byte 0 cleared, bits 8-9 and 13 and 15 cleared, 0x1C00 set), which it answers.
-GT_FUNCTION(0x08A4D420u, func_08A4D420, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
+GT_FUNCTION(0x08A4D420u, reset_font_singleton_defaults, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
     const float zero = 0.0f;
     const float one = 1.0f;
     const float width = 640.0f;
@@ -384,8 +384,8 @@ GT_FUNCTION(0x08A4D720u, func_08A4D720, Void, (Game &game, Ptr<Object_08A4D720> 
     self->f2C = position_y;
 }
 
-// func_08A4D738(this, a, b): +0x28 = a, +0x2C = the float at +0x24 × 11.5 + b, clearing bit 8 of +0x58.
-GT_FUNCTION(0x08A4D738u, func_08A4D738, Void, (Game &game, Ptr<Object_08A4CDD8> self, float value, float position_y)) {
+// set_position_2(this, a, b): +0x28 = a, +0x2C = the float at +0x24 × 11.5 + b, clearing bit 8 of +0x58.
+GT_FUNCTION(0x08A4D738u, set_position_2, Void, (Game &game, Ptr<Object_08A4CDD8> self, float value, float position_y)) {
     const float scaled = hot::psp_mul(self->f24, 11.5f) + position_y;
     const u32 flags = self->f58 & ~0x100u;
     self->f28 = value;
@@ -421,8 +421,8 @@ GT_FUNCTION(0x08A4DB18u, lay_out_text_with_value, Void, (Game &game, Ptr<Object_
     renderer->f6C = 0u;
 }
 
-// func_08A4D420 with other constants:
-GT_FUNCTION(0x08A4DBA4u, func_08A4DBA4, Word, (Game &game, Ptr<Object_08A4DBA4> object)) {
+// reset_font_singleton_defaults with other constants:
+GT_FUNCTION(0x08A4DBA4u, reset_default_fields_returning_flags, Word, (Game &game, Ptr<Object_08A4DBA4> object)) {
     const float zero = 0.0f;
     const float one = 1.0f;
     const float width = 640.0f;

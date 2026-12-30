@@ -24,7 +24,7 @@ GT_FUNCTION(0x0896C068u, func_0896C068, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BE9C08(game);
+        object = get_mwidget_property_map(game);
     }
     func_0896BF44(game, object);
 }
@@ -220,7 +220,7 @@ GT_FUNCTION(0x0896F7C4u, mWidget_call_named_method_with_two_values, Word, (Game 
     GT_LOCAL(u32, value_holder, 4u);
     Holder_make_empty(game, address_of(made));
     Symbol_from_text(game, &name, text_08CA2B28);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(made), address_of(name));
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), address_of(made), address_of(name));
     Symbol_release(game, &name.f0);
     if (made == 0u) {
         self->fE0 &= ~0x08000000u;

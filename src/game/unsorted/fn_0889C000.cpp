@@ -68,7 +68,7 @@ GT_FUNCTION(0x0889D330u, func_0889D330, Void, (Game &)) {
 // 0x0889D338 (a0 = object, a1 = delta, a2 = threshold): relocates the object's pointer fields — a non-zero field below the
 // threshold is left alone, any other gets the delta added. +0x50 leads to a chain (its +0xEC, then that node's +8, +0x10,
 // +0x18, +0x20), +0x9C and +0xA0 to counted arrays whose entries (and each entry's +4) are relocated the same way.
-GT_FUNCTION(0x0889D338u, func_0889D338, Void, (Game &game, Ptr<Object_0889D338> object, u32 delta, u32 threshold)) {
+GT_FUNCTION(0x0889D338u, relocate_moved_object_pointers, Void, (Game &game, Ptr<Object_0889D338> object, u32 delta, u32 threshold)) {
     const auto relocate = [&](Ptr<Object_0889D338> base, u32 offset) {
         const u32 value = word(game, base + offset);
         if (value != 0u && !(value < threshold)) put(game, base + offset, delta + value);
@@ -210,9 +210,9 @@ GT_FUNCTION(0x0889DD0Cu, func_0889DD0C, Word, (Game &, u32 self)) {
     return self + 4u;
 }
 
-// func_0889DD14(this) -> 1 when this->ptr24's word at +0x2C is 0 and the byte at +0x70 of the object
+// Class_08CC2420_test_member_null_and_flag(this) -> 1 when this->ptr24's word at +0x2C is 0 and the byte at +0x70 of the object
 // held at +0x28 is set.
-GT_FUNCTION(0x0889DD14u, func_0889DD14, Word, (Game &game, Ptr<Object_0889DB2C> self)) {
+GT_FUNCTION(0x0889DD14u, Class_08CC2420_test_member_null_and_flag, Word, (Game &game, Ptr<Object_0889DB2C> self)) {
     u32 result = 0u;
     if (self->f24.f0->f0.f2C.f0 == 0u) {
         GT_FRAME(0x10u);
@@ -266,7 +266,7 @@ GT_FUNCTION(0x0889DDB4u, Class_08CC2460_forward_to_member, Word, (Game &game, Pt
     {
                   GT_FRAME(0x10u);
                   {
-                      const u32 result = func_0889DD14(game, member);
+                      const u32 result = Class_08CC2420_test_member_null_and_flag(game, member);
                       return result;
                   }
               }
@@ -313,7 +313,7 @@ GT_FUNCTION(0x0889DE18u, prepare_held_objects, Word, (Game &game, Ptr<Object_088
 
 // self, second, b, c, flag: checks the virtual +0x20 on self, +0x60/+0x5C on c and +0x30 on b;
 // unless the direct path is taken, builds an identity transform and calls 0x0889DEE4(b, ...); ends with 0x0889A968.
-GT_FUNCTION(0x0889E01Cu, func_0889E01C, Void, (Game &game, Ptr<Object_0889DB2C> self, Ptr<Object_08881E10_1> second, u32 b, u32 c, u32 flag_word)) {
+GT_FUNCTION(0x0889E01Cu, Class_08CC2420_apply_visibility_texture_colour, Void, (Game &game, Ptr<Object_0889DB2C> self, Ptr<Object_08881E10_1> second, u32 b, u32 c, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(float[3], local_0, 0u);

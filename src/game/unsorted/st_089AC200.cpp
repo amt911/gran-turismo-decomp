@@ -47,7 +47,7 @@ using namespace st_089AC200;
 
 // Under the heap lock: if byte +0x6C of `self` is set, calls its virtual +0x108 with a frame record and then 0x089AC0A0;
 // then runs 0x089A73B8 on the member at +0x68 when there is one.
-GT_FUNCTION(0x089AC200u, func_089AC200, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089AC200u, draw_and_relink_held_object, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, data_08CF4ACC);
     if (u8_at(game, self + 0x6Cu) != 0u) {

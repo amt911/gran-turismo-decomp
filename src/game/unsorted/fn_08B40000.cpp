@@ -38,12 +38,12 @@ GT_FUNCTION(0x08B40158u, create_and_start_thread_3, Word, (Game &game, u32 argum
 }
 
 // Clears the state word at 0x08D6CE00-based global (0x0900 bank: -0x3000 / -0x3004 slots) and releases each non-null
-// object through func_08B1B99C and gt_libc_free.
+// object through destroy_and_delete_global_thread and gt_libc_free.
 GT_FUNCTION(0x08B401DCu, release_global_objects_2, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 first = g_08D69500;
     g_08D69500 = 0u;
-    if (first != 0u) func_08B1B99C(game, first);
+    if (first != 0u) destroy_and_delete_global_thread(game, first);
     const u32 second = g_08D694FC;
     if (second != 0u) {
         gt_libc_free(game, second);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B404C0u, func_08B404C0, Word, (Game &)) {
 GT_FUNCTION(0x08B404C8u, release_held_members_3, Void, (Game &game, Ptr<Object_08B08450> self)) {
     {
         GT_FRAME(0x10u);
-        if (self->fCC.f4 != 0u) func_08B2C4DC(game, address_of(self->fCC));
+        if (self->fCC.f4 != 0u) clear_released_member_fields(game, address_of(self->fCC));
         const u32 value = self->fC8;
         if (value != 0u) self->fC8 = 0u;
     }
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08B41AD0u, add_or_refresh_record_2, Word, (Game &game, Ptr<Object_
 // at +0 is a record whose field at +0x12 is tested with 0x08B3F9E0(record, key) and 0x08B3F980(record), and the walk
 // continues through the node's word at +8. The first hit tail-calls 0x08B41F70(a0, the record's halfword at +0); an
 // exhausted walk answers 0.
-GT_FUNCTION(0x08B41FACu, func_08B41FAC, Void, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08838DA8_1> key)) {
+GT_FUNCTION(0x08B41FACu, remove_group_by_record_key, Void, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08838DA8_1> key)) {
     GT_FRAME(0x20u);
     Ptr<Object_08B41FAC_current> current = func_08B3F3C8(game, address_of(self->f8DC));
     if (current == 0u) {
@@ -310,7 +310,7 @@ GT_FUNCTION(0x08B4235Cu, Class_08CDA9A0_start_job, Word, (Game &game, Ptr<Object
     if (ready) {
         const u32 timeout = setup->f0;
         object->fB4 = timeout != 0u ? timeout : 0x4E20u;
-        func_08B3FA98(game, &local_0);
+        reset_record_2(game, &local_0);
         const Ptr<Object_08B46270> record = object->fB0;
         if (call_virtual(game, record, 0x40u, {record, object->fB4, address_of(local_0)}).v0 != 0u) {
             gt_libc_memset(game, address_of(object->f990), 0u, 0x348u);
@@ -329,9 +329,9 @@ GT_FUNCTION(0x08B4235Cu, Class_08CDA9A0_start_job, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08B426A8u, apply_to_entry_by_key, Void, (Game &game, Ptr<Object_08B08450> object, u32 key, Ptr<Object_08B42618_2> argument_value, u32 flags_word)) {
     const u32 flags = flags_word & 0xFFu;
     GT_FRAME(0x10u);
-    const Ptr<Object_08B42618_1> found = func_08B3EE18(game, address_of(object->f8DC), key);
+    const Ptr<Object_08B42618_1> found = find_flagged_entry_by_key(game, address_of(object->f8DC), key);
     u32 answer = 0u;
-    if (found != 0u) answer = func_08B42618(game, object, found, argument_value, flags);
+    if (found != 0u) answer = apply_value_descriptor_to_device(game, object, found, argument_value, flags);
 }
 
 // 0x08B43B3C (holder = the holder, key_low/key_high = the key, key_argument = the caller's a1): asks the object at +0xB0
@@ -434,7 +434,7 @@ GT_FUNCTION(0x08B43B3Cu, refill_and_send_buffer, Void, (Game &game, Ptr<Object_0
                                             if (item_tag != result) {
                                                 result = item->f5;
                                                 if (result != 0u)
-                                                    result = func_08B42618(game, holder, item, pointer_cast<Object_08B42618_2>(&local_0), 1u);
+                                                    result = apply_value_descriptor_to_device(game, holder, item, pointer_cast<Object_08B42618_2>(&local_0), 1u);
                                             }
                                             link = link->f8;
                                             if (link == 0u) break;

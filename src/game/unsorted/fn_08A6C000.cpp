@@ -177,7 +177,7 @@ GT_FUNCTION(0x08A6C528u, hString_copy_bytes, Word, (Game &game, Ptr<hString> sel
     const u32 end = offset + length;
     Ptr<Object_08838DA8_1> table = self->f14;
     if (end > word(game, table - 0xCu)) {
-        func_08B86674(game, address_of(self->f14), end, 0u);   // a1 = offset + length, a2 = 0 (the asm sets both)
+        resize_byte_string_fill(game, address_of(self->f14), end, 0u);   // a1 = offset + length, a2 = 0 (the asm sets both)
         table = self->f14;
     }
     if (static_cast<s32>(word(game, table - 4u)) >= 0) {

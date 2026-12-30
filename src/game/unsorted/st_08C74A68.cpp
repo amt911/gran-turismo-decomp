@@ -19,7 +19,7 @@ GT_FUNCTION(0x08C74A68u, construct_string_from_c_string_2, Word, (Game &game, Pt
     GT_FRAME(0x10u);
     u32 end = 0xFFFFFFFFu;
     if (text != 0u) end = text + gt_libc_strlen(game, text);
-    *result_slot = (result = func_08C7488C(game, text, end));
+    *result_slot = (result = create_string_from_buffer_range(game, text, end));
     return result;
 }
 
@@ -27,7 +27,7 @@ GT_FUNCTION(0x08C74A68u, construct_string_from_c_string_2, Word, (Game &game, Pt
 GT_FUNCTION(0x08C74ACCu, func_08C74ACC, Word, (Game &game, Ptr<u32> result_slot, Ptr<u8> first, u32 second, u32 third)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    *result_slot = (result = func_08C7488C(game, first, second));
+    *result_slot = (result = create_string_from_buffer_range(game, first, second));
     return result;
 }
 
@@ -86,26 +86,26 @@ GT_FUNCTION(0x08C76340u, replace_range_with_c_string, Word, (Game &game, Ptr<u32
 
 // Constructor at a0 from a C string (a1) followed by the string object a2: sets the vtable, makes room for both lengths with
 // 0x08C75840, then 0x08C75AF8 takes the C string and 0x08C75D90 the object. Returns a0.
-GT_FUNCTION(0x08C763A4u, func_08C763A4, Word, (Game &game, Ptr<u32> self, u32 text, Ptr<u32> suffix)) {
+GT_FUNCTION(0x08C763A4u, construct_string_c_string_suffix, Word, (Game &game, Ptr<u32> self, u32 text, Ptr<u32> suffix)) {
     GT_FRAME(0x30u);
     const u32 text_length = gt_libc_strlen(game, text);
     *self = table_08D774A4;
     const u32 suffix_length = word(game, *suffix - 0xCu);
     reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(self), text_length + suffix_length);
     func_08C75AF8(game, self, text, text_length);
-    func_08C75D90(game, pointer_cast<Object_08C75D90>(self), pointer_cast<Object_08C75D90_1>(suffix));
+    append_string_object(game, pointer_cast<Object_08C75D90>(self), pointer_cast<Object_08C75D90_1>(suffix));
     return self;
 }
 
 // Constructor at a0 from the character raw_character followed by the string object a2: sets the vtable, makes room with 0x08C75840, then
 // 0x08C7598C adds the one character and 0x08C75D90 the object. Returns a0.
-GT_FUNCTION(0x08C76488u, func_08C76488, Word, (Game &game, Ptr<u32> self, u32 raw_character, Ptr<u32> suffix)) {
+GT_FUNCTION(0x08C76488u, construct_string_character_suffix, Word, (Game &game, Ptr<u32> self, u32 raw_character, Ptr<u32> suffix)) {
     const u32 character = static_cast<u32>(static_cast<s8>(raw_character));
     GT_FRAME(0x30u);
     *self = table_08D774A4;
     reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(self), word(game, *suffix - 0xCu) + 1u);
     func_08C7598C(game, self, 1u, character);
-    func_08C75D90(game, pointer_cast<Object_08C75D90>(self), pointer_cast<Object_08C75D90_1>(suffix));
+    append_string_object(game, pointer_cast<Object_08C75D90>(self), pointer_cast<Object_08C75D90_1>(suffix));
     return self;
 }
 
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08C76488u, func_08C76488, Word, (Game &game, Ptr<u32> self, u32 ra
 GT_FUNCTION(0x08C7671Cu, func_08C7671C, Word, (Game &game, Ptr<u32> result_slot, Ptr<u8> first, u32 second, u32 third)) {
     Ptr<Object_0880D054_2> result = 0u;
     GT_FRAME(0x10u);
-    put(game, result_slot, (result = func_08C765E8(game, first, second)));
+    put(game, result_slot, (result = construct_string_storage_from_range(game, first, second)));
     return result;
 }
 

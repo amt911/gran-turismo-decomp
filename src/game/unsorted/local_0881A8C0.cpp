@@ -82,10 +82,10 @@ GT_FUNCTION(0x088A3D88u, get_value_limit_ratio_2, Float, (Game &game, Ptr<Object
 // Runs 0x0896275C on *self and then tail-calls 0x0896275C on *self + 0x10.
 GT_FUNCTION(0x088AA698u, destroy_both_members, Void, (Game &game, Ptr<Object_088AA698> self)) {
     GT_FRAME(0x10u);
-    func_0896275C(game, pointer_cast<Object_088D8B20_1>(self->f0));
+    destroy_two_shared_pointer_members(game, pointer_cast<Object_088D8B20_1>(self->f0));
     const u32 second = self->f0 + 0x10u;
     frame.close();
-    func_0896275C(game, second);
+    destroy_two_shared_pointer_members(game, second);
 }
 
 // Sets up a list head in self (a null pair at +0/+4, empty links at +0xC..+0x1C, the loop head at +0x14) and
@@ -103,7 +103,7 @@ GT_FUNCTION(0x088B07E8u, init_list_and_lock_2, Word, (Game &game, Ptr<Object_088
 
 // Bounds-checks index against the signed +8 count and index >= 0, then returns the low word of the accumulator
 // (hi:lo) + index * word(object+0xC), with lo seeded from word(object+0x10); v0 = 0 when out of range.
-GT_FUNCTION(0x0893A0D0u, func_0893A0D0, Word, (Game &game, Ptr<Object_08939F4C> object, u32 index_word)) {
+GT_FUNCTION(0x0893A0D0u, get_checked_strided_element_address, Word, (Game &game, Ptr<Object_08939F4C> object, u32 index_word)) {
     const s32 index = static_cast<s32>(index_word);
     if (index < 0 || index >= static_cast<s32>(object->f8)) return 0u;
     const u32 stride = object->fC;

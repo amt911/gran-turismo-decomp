@@ -80,7 +80,7 @@ GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 o
         const GuestResult both = call_virtual(game, name_object, 0x50u, {name_object});
         const u32 code_low = both.v0;
         const u32 code_high = both.v1;
-        const s32 count = signed_of(func_08930458(game, code_low, code_high));
+        const s32 count = signed_of(get_car_entry_count(game, code_low, code_high));
         const Ptr<Object_0881E0AC_entries> entries = get_car_record(game, word(game, frame.at(0x24u)), 0u, code_low, code_high);
         bool added = false;
         for (s32 position = 0; position < count; ++position) {

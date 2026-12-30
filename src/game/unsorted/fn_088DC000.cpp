@@ -56,7 +56,7 @@ GT_FUNCTION(0x088DC1B8u, set_state_byte, Void, (Game &game, Ptr<Object_08865F04_
 // halfword at +4 of a0[0x130] is copied to its +0xA. Then the object's flags are cleared (+0x1E = 1,
 // +0xB0 = 0, +0x38..+0x44 of a0[0x130] = 0, +0xF of it = 0) and func_088D78D8(self, 1) runs, followed by
 // a0[0x5BE] = 0. v0 is that last call's result.
-GT_FUNCTION(0x088DC48Cu, func_088DC48C, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DC48Cu, reset_race_and_state_records, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x20u);
     const u32 entity = func_088FE518(game, word(game, self + 0x14u));
     const u32 second = get_course_condition_2(game, self + 4u);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x088DC858u, get_entry_control_type, Word, (Game &game, Ptr<Object_0
     return value;
 }
 
-GT_FUNCTION(0x088DC8C0u, func_088DC8C0, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 id)) {
+GT_FUNCTION(0x088DC8C0u, check_entry_id_active, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 id)) {
     const Ptr<Object_088E7E94> record = address_of(self->fC0->f0[id]);
     u32 result = 1u;
     if (record->f1C != 0u && (record->f2E4 == 0u || self->f5BC == 0u)) result = 0u;
@@ -350,7 +350,7 @@ GT_FUNCTION(0x088DDB6Cu, finish_race, Void, (Game &game, Ptr<Object_08865F04_2> 
             const Ptr<Object_088DE24C_2> car_session = session();
             record_session(car_session, 0xEu, find_position_of_id(game, race, index));
             const Ptr<Object_088DE24C_2> position_session = session();
-            record_session(position_session, 0xFu, func_088D636C(game, rules, index));
+            record_session(position_session, 0xFu, get_race_entry_kind(game, rules, index));
             record(0x10u, index);
             const Ptr<Object_088DE24C_2> slot0_session = session();
             record_session(slot0_session, 0x27u, get_entry_or_total(game, car, 0xFFFFFFFFu));
@@ -394,7 +394,7 @@ GT_FUNCTION(0x088DDB6Cu, finish_race, Void, (Game &game, Ptr<Object_08865F04_2> 
         }
         if (race->f5B0 != 0u) record(0x39u, race->f5B0);
         (void)gt_libc_memset(game, &local_0, 0u, 0x400u);
-        func_088E4168(game, session(), address_of(local_0), 0x400u);
+        format_session_result_strings(game, session(), address_of(local_0), 0x400u);
         if (is_race_unlimited(game, race) == 0u) send_state_to_channel(game, session(), 6u);
     }
     set_second_busy_flag(game, race, 1u);
@@ -450,7 +450,7 @@ GT_FUNCTION(0x088DE24Cu, acquire_lock_and_set_object, Word, (Game &game, Ptr<Obj
 // 0x088DE348 (a0 = object): 0x088E4AA8(*+0x640) gates a 0x088E59A0; 0x088DA168(object) > 0 returns it. Otherwise the
 // vtable slot 0x70 of the object at +0x148 is asked for a value, 0x088E49D0(*+0x640, value), 0x088DE24C(object, 1, 0) and
 // 0x088E57CC(*+0x640) run, and the epilogue's sp pop feeds a tail call to 0x088D9BBC(object, 1, 0).
-GT_FUNCTION(0x088DE348u, func_088DE348, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DE348u, shut_down_race_members, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     {
         GT_FRAME(0x10u);
         if (is_query_true_and_both_flagged(game, self->f5E8.f28.f2C.f4) != 0u)
@@ -469,7 +469,7 @@ GT_FUNCTION(0x088DE348u, func_088DE348, Void, (Game &game, Ptr<Object_08865F04_2
         acquire_lock_and_set_object(game, self, 1u, 0u);
         shut_down_active_children(game, pointer_cast<u32>(released));
     }
-    func_088D9BBC(game, self, 1u, 0u);
+    stop_race_session_and_unlock(game, self, 1u, 0u);
 }
 
 GT_FUNCTION(0x088DE6F8u, func_088DE6F8, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
@@ -506,7 +506,7 @@ GT_FUNCTION(0x088DE9CCu, is_online_link_ready, Word, (Game &game, Ptr<Object_088
 // manager's pending slot (0x088E5E60 on the object at +0x640, when 0x088DE9CC says so) or placed in a free 760-byte slot of the
 // table at +0xC0 (found by 0x088DE5F4, with the previous slot -1/-2/-3 marked and the callback called with the slot and event);
 // otherwise the callback is called with -1 and the event block. Returns 1 when handled, else 0.
-GT_FUNCTION(0x088DEA1Cu, func_088DEA1C, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<u8> word1, u32 word2, Ptr<Object_088DEA1C_3> word3)) {
+GT_FUNCTION(0x088DEA1Cu, queue_race_event, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<u8> word1, u32 word2, Ptr<Object_088DEA1C_3> word3)) {
     GT_FRAME(0x50u);
     const u32 callback = word(game, self + 0x118u);
     auto fill_event = [&](Ptr<Object_08862C90> saved_word, u32 slot) {
@@ -624,7 +624,7 @@ GT_FUNCTION(0x088DEF1Cu, update_car_slots, Void, (Game &game, Ptr<Object_08865F0
                 const Ptr<Object_08865F04_2> observer = word(game, object + 0x14Cu);
                 call_virtual(game, observer, 0xCu, {observer, number});
                 reset_to_mode_nine(game, slot);
-                func_088D9BBC(game, object, 0u, 0u);
+                stop_race_session_and_unlock(game, object, 0u, 0u);
             } else if (state == 3u) {
                 if (release_car_slot(game, object, number, unused ? 1u : 0u) == 0u) continue;
             } else {
@@ -706,7 +706,7 @@ GT_FUNCTION(0x088DF324u, get_best_lap_time, Word, (Game &game, Ptr<Object_08865F
 // result at +0x59C, fills the 4-entry table at +0x77C (+0x20 each) and +0x780 (+0 each) with -1, calls 088DC1B8(self, 3), then
 // per entry of 088D9F80(self): 088E8184 and 088E8CC0 on *(self+0xC0)+0x2F8*i, clears +0x2D0/+0x2D4 and stamps the index. Finally
 // 088F89AC(*(self+0x14C)) when set, 088D9BBC(self, 0, 0), and a memset of *(self+0x644) with 0x340 zeros as a tail call.
-GT_FUNCTION(0x088DF790u, func_088DF790, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DF790u, reset_race_state_and_entries, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     const Ptr<Object_08861CB0_1> sub = address_of(self->f4[0u]);
     GT_FRAME(0x30u);
 
@@ -793,7 +793,7 @@ GT_FUNCTION(0x088DF790u, func_088DF790, Void, (Game &game, Ptr<Object_08865F04_2
         entry->f2D0 = 0u;
         entry->f2D4 = 0u;
         entry->f2B4 = 1u;
-        func_088E8CC0(game, entry);
+        reset_car_entry_state(game, entry);
         put(game, slot + 0x50u, 0u);
         put(game, slot + 0x54u, 0u);
         put8(game, word(game, self + 0x130u) + index + 0x50u, 0xFFFFFFFFu);
@@ -806,7 +806,7 @@ GT_FUNCTION(0x088DF790u, func_088DF790, Void, (Game &game, Ptr<Object_08865F04_2
     }
 
     if (word(game, self + 0x14Cu) != 0u) clear_slots_2(game, word(game, self + 0x14Cu));
-    func_088D9BBC(game, self, 0u, 0u);
+    stop_race_session_and_unlock(game, self, 0u, 0u);
     const Ptr<Object_088DDA18_entry> buffer = self->f5E8.f28.f2C.f8.f0;
     put(game, self + 0x638u, 0u);
     frame.close();

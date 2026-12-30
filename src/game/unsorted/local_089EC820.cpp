@@ -63,7 +63,7 @@ GT_FUNCTION(0x089EC820u, print_indented, Word, (Game &game, Ptr<Object_08985DD4>
                 ++tabs;
                 visible.set(2u, static_cast<u32>(tabs));
                 if (stream == 0u) gt_core_null_object_check(game);
-                func_08A71AB8(game, stream, 9u);
+                write_stream_byte_check_status(game, stream, 9u);
                 const u32 written = self->f28 + 1u;
                 more = tabs < self->f20;
                 self->f28 = written;

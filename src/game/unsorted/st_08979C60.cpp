@@ -85,7 +85,7 @@ GT_FUNCTION(0x089A1F58u, mScalarInterpolator_insert_element_at_index, Word, (Gam
         const u32 count = call_virtual(game, self, 0x1C8u, {self, index}).v0;
         if (signed_of(index) < signed_of(count)) {
             const Ptr<Object_089A0774> element = list->f0 + index * 40u;
-            return func_08BF5450(game, list, element, element);
+            return append_vector_element_in_place(game, list, element, element);
         }
     }
     GT_LOCAL(u32[10], item, 0u);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x089A1F58u, mScalarInterpolator_insert_element_at_index, Word, (Gam
     item[8] = 0u;
     item[9] = 0u;
     if (end == capacity) {
-        func_08BF5120(game, list, end, pointer_cast<Object_089A0774>(&item[0]));
+        insert_vector_element_with_reallocation(game, list, end, pointer_cast<Object_089A0774>(&item[0]));
     } else {
         Ptr<Object_089A0774> last = end;
         if (end != 0u) {
@@ -134,7 +134,7 @@ GT_FUNCTION(0x089A4EFCu, insert_weak_ref_if_expired, Void, (Game &game, Ptr<Obje
     const Ptr<Object_0897783C_object> offered = *value_at;
     if (offered == 0u) return;
     const Ptr<Object_0896BF44> map = address_of(owner->f154);
-    const Ptr<Object_089A4EFC_found> found = func_08BF6204(game, map, key);
+    const Ptr<Object_089A4EFC_found> found = find_weak_ref_entry(game, map, key);
     const u32 end = owner + 0x158u;
     u32 slot;
     if (found != end) {
@@ -145,7 +145,7 @@ GT_FUNCTION(0x089A4EFCu, insert_weak_ref_if_expired, Void, (Game &game, Ptr<Obje
             if (uses != 0u) return;
         }
     } else {
-        Ptr<Object_08B5F174> node = func_08BF6164(game, map, key);
+        Ptr<Object_08B5F174> node = find_weak_ref_tree_lower_bound(game, map, key);
         bool insert = node == end;
         if (!insert) {
             const Ptr<Object_08838DA8_1> text = *key;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x089A4EFCu, insert_weak_ref_if_expired, Void, (Game &game, Ptr<Obje
             const u32 entry = frame.at(0xCu);  // {key string, weak pointer}
             String_copy(game, entry, key);
             put(game, entry + 4u, 0u);
-            node = func_08BF70B4(game, map, node, entry);
+            node = insert_weak_ref_hinted(game, map, node, entry);
             const u32 pending = word(game, entry + 4u);
             if (pending != 0u) gt_core_object_release_weak(game, pending);
             release_key_text_r509(game.rt, game.ctx, word(game, entry), frame.at(0u));
@@ -179,7 +179,7 @@ GT_FUNCTION(0x089A4EFCu, insert_weak_ref_if_expired, Void, (Game &game, Ptr<Obje
 
 // Re-points the weak reference at self + 0x50 to what 0x089A95D0 finds for source (only if 0x089BD4DC and 0x089AAC8C
 // agree). With no source, or nothing at word(self + 0x40) + 4, the reference is released and cleared.
-GT_FUNCTION(0x089AFE84u, func_089AFE84, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_08808D54> source)) {
+GT_FUNCTION(0x089AFE84u, repoint_weak_reference_from_source, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_08808D54> source)) {
     GT_FRAME(0x10u);
     bool linked = false;
     if (source != 0u) {

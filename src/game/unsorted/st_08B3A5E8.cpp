@@ -18,7 +18,7 @@ namespace gt::game {
 using namespace structured;
 
 // Runs 0x08B3DF80(a0, a1, 1, 0), then continues in the hook at 0x08D694EC with (a0, a1, 0) if one is installed.
-GT_FUNCTION(0x08B3A6ACu, func_08B3A6AC, Void, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x08B3A6ACu, build_object_1_0_with_hook, Void, (Game &game, u32 first, u32 second)) {
     u32 hook;
     {
         GT_FRAME(0x10u);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B3E670u, copy_into_buffer, Void, (Game &game, Ptr<Object_08B3E67
 // Runs 0x08B3E714 on each of the 32 entries of 0x18 bytes starting at a0.
 GT_FUNCTION(0x08B3EAE4u, clear_all_entries, Void, (Game &game, Ptr<Object_08B3E714> entry)) {
     GT_FRAME(0x10u);
-    for (u32 index = 0u; index < 32u; ++index, ++entry) func_08B3E714(game, entry);
+    for (u32 index = 0u; index < 32u; ++index, ++entry) reset_command_request(game, entry);
 }
 
 // Copies a 0x16-byte record from a1 to a0: eight halves followed by six bytes.
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B3F7CCu, copy_record_4, Word, (Game &game, Ptr<Object_08B3F7CC> 
 }
 
 // When the object's method +0x94 answers -1, returns its byte +0xBA; otherwise whether methods +0x94 and +0x90 agree.
-GT_FUNCTION(0x08B40238u, func_08B40238, Word, (Game &game, Ptr<Object_08B08450> object)) {
+GT_FUNCTION(0x08B40238u, check_object_method_agreement, Word, (Game &game, Ptr<Object_08B08450> object)) {
     GT_FRAME(0x10u);
     if (call_virtual(game, object, 0x94u, {object}).v0 == 0xFFFFFFFFu) {
         return object->fB6[4u];
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08B4043Cu, copy_first_flagged_record, Word, (Game &game, Ptr<Objec
 
 // Under the lock at a0 + 0x12C: if method +0xBC says so runs method +0x48; if method +0xA4 says so runs method +0x4C of
 // the object at +0xB0. Clears the byte at +0xB7.
-GT_FUNCTION(0x08B40718u, func_08B40718, Word, (Game &game, Ptr<Object_08B08450> object)) {
+GT_FUNCTION(0x08B40718u, Class_08CDA9A0_run_locked_object_callbacks, Word, (Game &game, Ptr<Object_08B08450> object)) {
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
     {
         GT_FRAME(0x10u);

@@ -60,7 +60,7 @@ GT_FUNCTION(0x088DE8D4u, withdraw_entry, Word, (Game &game, Ptr<Object_08865F04_
     }
     release_slot_entry(game, object, index);
     const Ptr<Object_088DE24C_2> field_640 = object->f5E8.f28.f2C.f4;
-    if (field_640 != 0u && record->f1C == 0u) func_088E46BC(game, field_640, index);
+    if (field_640 != 0u && record->f1C == 0u) forward_inactive_slot_to_session(game, field_640, index);
     if (record->f2B4 != 0u) {
         record->f2C8 = 3u;
         const u32 field_90 = object->f90;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x088DE8D4u, withdraw_entry, Word, (Game &game, Ptr<Object_08865F04_
         record->f2D4 = static_cast<u32>(result >> 32);
         record->f2B4 = 0u;
     }
-    func_088D9BBC(game, object, 0u, 0u);
+    stop_race_session_and_unlock(game, object, 0u, 0u);
     const Ptr<Object_08865F04_2> field_14C = word(game, object + 0x14Cu);
     if (field_14C != 0u) mask_slot(game, field_14C, index);
     return 1u;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x088E1404u, queue_pending_entry_tasks, Void, (Game &game, Ptr<Objec
             entry->f30 = static_cast<u32>(now);
             entry->f34 = static_cast<u32>(now >> 32);
         }
-        if (func_088E8348(game, state) == 0u) {
+        if (check_state_ready_for_queue(game, state) == 0u) {
             func_08B2E05C(game);
             continue;
         }

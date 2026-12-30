@@ -24,7 +24,7 @@ using namespace structured;
 using namespace st_08B388D4;
 
 // Calls 0x08B3A3D0(table 0x08CB5584, a0) and returns 0xE.
-GT_FUNCTION(0x08B388D4u, func_08B388D4, Word, (Game &game, u32 value)) {
+GT_FUNCTION(0x08B388D4u, report_pattern_error, Word, (Game &game, u32 value)) {
     GT_FRAME(0x10u);
     forward_variadic_arguments(game, text_08CB5584, value);
     return 0xEu;

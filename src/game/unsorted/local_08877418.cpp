@@ -257,7 +257,7 @@ GT_FUNCTION(0x08877418u, set_item_up_vector, Void, (Game &game, Ptr<Object_08875
     (void)(release_string(game, frame.at(0u), local_10.f0, kStringEmpty, 0x08B93554u, kStringEmpty));
 }
 
-GT_FUNCTION(0x088774D8u, func_088774D8, Void, (Game &game, Ptr<Object_088756F0> self, u32 text)) {
+GT_FUNCTION(0x088774D8u, apply_float_triple_to_named_child, Void, (Game &game, Ptr<Object_088756F0> self, u32 text)) {
     constexpr u32 kStringEmpty = data_08D75298;
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_4, 4u);
@@ -266,7 +266,7 @@ GT_FUNCTION(0x088774D8u, func_088774D8, Void, (Game &game, Ptr<Object_088756F0> 
     (void)parse_float_list(game, self, &local_4, pointer_cast<Object_088755E4_2>(&local_10), 3u);
     if (static_cast<s32>(local_10.f8) >= 3) {
         const Ptr<Object_088774D8_object> object = find_named_child_two(game, self, text_08CA0074);
-        if (object != 0u) (void)func_08AF43D0(game, address_of(object->fC), pointer_cast<Object_08AF43D0_1>(&local_4));
+        if (object != 0u) (void)set_forward_vector(game, address_of(object->fC), pointer_cast<Object_08AF43D0_1>(&local_4));
     }
     (void)(release_string(game, frame.at(0u), local_10.f0, kStringEmpty, 0x08B93554u, kStringEmpty));
 }
@@ -280,7 +280,7 @@ GT_FUNCTION(0x08877598u, set_item_position, Void, (Game &game, Ptr<Object_088756
     (void)parse_float_list(game, self, &local_4.f0[0], pointer_cast<Object_088755E4_2>(&local_10), 3u);
     if (static_cast<s32>(local_10.f8) >= 3) {
         const Ptr<Object_08877598_object> object = find_named_child_two(game, self, text_08CA0074);
-        if (object != 0u) (void)func_08AF43B4(game, address_of(object->fC), &local_4);
+        if (object != 0u) (void)set_position_3(game, address_of(object->fC), &local_4);
     }
     (void)(release_string(game, frame.at(0u), local_10.f0, kStringEmpty, 0x08B93554u, kStringEmpty));
 }
@@ -389,7 +389,7 @@ GT_FUNCTION(0x08BD3718u, run_shared_callback_2, Word, (Game &game, Ptr<Object_08
     return shared_callback(game, self);
 }
 
-GT_FUNCTION(0x08BE08B4u, func_08BE08B4, Word, (Game &game, Ptr<Object_088AFBA4> self)) {
+GT_FUNCTION(0x08BE08B4u, invoke_shared_callback, Word, (Game &game, Ptr<Object_088AFBA4> self)) {
     return shared_callback(game, self);
 }
 

@@ -530,7 +530,7 @@ GT_FUNCTION(0x08946D80u, update_drive_and_slope_forces, Void, (Game &game, Ptr<C
         GT_FRAME(0x30u);
         const Ptr<Object_0894BFA0> body = address_of(self->record->f170);
         (void)update_rate_factors(game, self);
-        (void)func_089572C4(game, self);
+        (void)compute_slope_force_and_grip(game, self);
         car->f57C = evaluate_curve_at_input(game, address_of(body->f0), car->f590);
         car->f580 = apply_optional_rational_scaling(game, body, car->f590);
         const float base = car->f6A0 + car->f684;
@@ -899,11 +899,11 @@ GT_FUNCTION(0x08947CF0u, raise_ratio_toward_target, Float, (Game &game, Ptr<Car>
 // 0x08CF2EB4 and the sum, scales it by 0895549C's answer and hands it to 08947C74; then, from the gear count at +0x58E of
 // the car's +8 object, the per-gear level (0x08CF2EA4 / 0x08CF2EB0 or 0x08CF2EAC) either drives 08947C04 and divides by its
 // answer, or, when 08947E60's answer is not positive, drives 08947C74 again and multiplies. The answer is in $f0.
-GT_FUNCTION(0x08947F70u, func_08947F70, Float, (Game &game, Ptr<Car> car)) {
+GT_FUNCTION(0x08947F70u, compute_gear_ratio_and_level, Float, (Game &game, Ptr<Car> car)) {
     GT_FRAME(0x40u);
     const float step = std::bit_cast<float>(0x3A832920u);   // 0.00100068
     const float scale = std::bit_cast<float>(0x46151B5Eu);  // 9542.84
-    const float base = func_08947E60(game, car);
+    const float base = get_scaled_ratio_minus_one(game, car);
     const Ptr<CarState> gears = car->state;  // the delay slot of the next jal
     const float factor = func_0895549C(game, car);
     float total = 0.0f;

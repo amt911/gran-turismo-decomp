@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A94448u, hByteStream_fill_class, Word, (Game &game)) {
 
 // Copy assignment: self takes a fresh aligned copy of other's buffer (data +0x14, size +0x18/+0x1C, alignment +0x20).
 // Returns self; nothing is done when both are the same object.
-GT_FUNCTION(0x08A94758u, func_08A94758, Word, (Game &game, Ptr<Object_08A94758> self, Ptr<Object_08A5D888_1> other)) {
+GT_FUNCTION(0x08A94758u, assign_aligned_buffer_copy, Word, (Game &game, Ptr<Object_08A94758> self, Ptr<Object_08A5D888_1> other)) {
     GT_FRAME(0x10u);
     if (self != other) {
         assign_tree(game, pointer_cast<Object_08A5B8B0>(self), other);

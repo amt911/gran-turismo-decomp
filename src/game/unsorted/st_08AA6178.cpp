@@ -43,15 +43,15 @@ GT_FUNCTION(0x08AA6178u, write_length_prefixed_string, Word, (Game &game, Ptr<Ob
         const u32 offset = word(game, object - 0xCu);
         if (offset == 0u) return offset;
         frame.close();
-        return func_08AA5D2C(game, self, object, offset);
+        return write_bytes_via_held_object(game, self, object, offset);
     }
 }
 
 // `self` (argument 0) and `out` (argument 1): 0x08AA623C(self) gives a 64-bit value that is stored at out and out + 4;
 // returns self.
-GT_FUNCTION(0x08AA6298u, func_08AA6298, Word, (Game &game, u32 self, Ptr<Object_08AA6298_1> out)) {
+GT_FUNCTION(0x08AA6298u, read_uint64_2, Word, (Game &game, u32 self, Ptr<Object_08AA6298_1> out)) {
     GT_FRAME(0x10u);
-    const u64 result = func_08AA623C(game, self);
+    const u64 result = read_uint64(game, self);
     out->f0 = static_cast<u32>(result);
     out->f4 = static_cast<u32>(result >> 32);
     return self;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08AA961Cu, Class_08CD5358_destroy_and_free, Void, (Game &game, Ptr
     if (begin != 0u) free_memory(game, begin);
     const Ptr<Object_0896BF44> part = address_of(self->f20);
     erase_subtree_3(game, part, part->f4.f4.f0);
-    func_08C3295C(game, self + 8u, word(game, self + 0x10u));
+    destroy_string_tree_via_erase_str(game, self + 8u, word(game, self + 0x10u));
     gt_core_holder_destroy(game, address_of(self->f4));
     operator_delete(game, self);
 }
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08AA97D4u, clear_all_containers, Void, (Game &game, Ptr<Object_08A
             node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
         } while (node != sentinel);
     }
-    func_08C3295C(game, head, self->f8.f4.f4.f0);
+    destroy_string_tree_via_erase_str(game, head, self->f8.f4.f4.f0);
     const Ptr<Object_0896BF44> second = self + 0x20u;
     self->f8.f4.fC.f0 = pointer_cast<Object_08B5F174>(sentinel);
     self->f8.f4.f4.f0 = 0u;

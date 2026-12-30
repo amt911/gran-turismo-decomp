@@ -88,14 +88,14 @@ GT_FUNCTION(0x0890E7D0u, func_0890E7D0, Word, (Game &game)) {
 
 // If object (a0) holds something at +8, passes it to 0x08ABC584, clears the shared pointer at +0/+4 and releases it;
 // the final destroy (virtual +0xC) is a tail call.
-GT_FUNCTION(0x0890EFC0u, func_0890EFC0, Void, (Game &game, Ptr<Object_0890EFC0> object)) {
+GT_FUNCTION(0x0890EFC0u, release_held_shared_block, Void, (Game &game, Ptr<Object_0890EFC0> object)) {
     Ptr<Object_0890EFC0_block> block = 0u;
     {
         GT_FRAME(0x10u);
         const u32 held = object->f8;
         if (held == 0u) return;
         object->f8 = 0u;
-        func_08ABC584(game, held);
+        release_held_sound(game, held);
         block = object->f4;
         object->f0 = 0u;
         object->f4 = 0u;

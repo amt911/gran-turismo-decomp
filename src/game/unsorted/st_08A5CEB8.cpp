@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A5D544u, Class_08CD2578_destroy_and_free, Void, (Game &game, Ptr
 
 // Assignment of other to self: 0x08A781D4 assigns the base part, then the two words at +0x18 and +0x1C are copied.
 // Returns self.
-GT_FUNCTION(0x08A5D888u, func_08A5D888, Word, (Game &game, Ptr<Object_08A5B8B0> self, Ptr<Object_08A5D888_1> other)) {
+GT_FUNCTION(0x08A5D888u, assign_tree_and_extra_words, Word, (Game &game, Ptr<Object_08A5B8B0> self, Ptr<Object_08A5D888_1> other)) {
     GT_FRAME(0x10u);
     if (self != other) {
         assign_tree(game, self, other);
@@ -152,11 +152,11 @@ GT_FUNCTION(0x08A60E5Cu, hThreadGroup_reset, Void, (Game &game, Ptr<hThreadGroup
     const Ptr<Object_08C1F510> list = self + 0x18u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A77FF8(game, pointer_cast<hObject>(self));
+    hObject_release_block576_tree(game, pointer_cast<hObject>(self));
     func_08A61BC0(game, &local_0, &g_08CF6ED8);
     if (holder != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), local_0);
     gt_core_holder_destroy(game, &local_0);
-    func_08C1F510(game, list);
+    clear_thread_group_holder_list(game, list);
     self->f18 = list;
     list->f4 = list;
 }
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08A61280u, hThreadGroup_destroy, Word, (Game &game, Ptr<hThreadGro
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD2468;
-        func_08C1F510(game, self + 0x18u);
+        clear_thread_group_holder_list(game, self + 0x18u);
         gt_core_holder_destroy(game, address_of(self->f14));
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));

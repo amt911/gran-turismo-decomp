@@ -97,7 +97,7 @@ GT_FUNCTION(0x08ADE5A4u, update_active_entries_2, Void, (Game &game, float dt)) 
         const float progress = psp_mul(ratio, static_cast<float>(span));
         const u32 step = static_cast<u32>(gt::trunc_word(progress));
         entry->f2A = start + step;
-        func_08ADDF88(game, entry, 0u);
+        store_scaled_sine_values(game, entry, 0u);
         call_leave_hook(game);
     }
 

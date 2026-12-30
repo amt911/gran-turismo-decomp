@@ -56,14 +56,14 @@ GT_FUNCTION(0x08BB0860u, Class_08CC2FC0_destroy_and_free, Void, (Game &game, Ptr
 
 // Inserts the item *value at at in the array self {begin +0, end +4, capacity +8}: when full or at is not the end calls
 // 0x08BB35FC(self, at, value), else appends in place. Returns the address of the item at the original index.
-GT_FUNCTION(0x08BB3AE4u, func_08BB3AE4, Word, (Game &game, Ptr<Object_08BB35FC> self, Ptr<Object_08BB35FC_1> at, Ptr<Object_08BB35FC_2> value)) {
+GT_FUNCTION(0x08BB3AE4u, insert_word_returning_slot, Word, (Game &game, Ptr<Object_08BB35FC> self, Ptr<Object_08BB35FC_1> at, Ptr<Object_08BB35FC_2> value)) {
     GT_FRAME(0x10u);
     Ptr<Object_08BB3AE4_result> begin = self->f0;
     const Ptr<Object_08BB3AE4_end> end = self->f4;
     const u32 capacity = self->f8;
     const s32 index = signed_of(at - begin) >> 2;
     if (end == capacity || end != at) {
-        func_08BB35FC(game, self, at, value);
+        insert_pooled_element_into_array(game, self, at, value);
         begin = self->f0;
     } else {
         Ptr<Object_08BB3AE4_end> next = end + 4u;

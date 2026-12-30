@@ -317,10 +317,10 @@ GT_FUNCTION(0x08C34770u, find_lower_bound_by_key, Word, (Game &game, Ptr<Object_
     return best;
 }
 
-// func_08C34904(this, key): first = find_lower_bound_by_key(this, key), last = find_upper_bound_by_key(this, key); the number of steps tree_increment needs from first to reach last (0 when they are the same) is counted;
+// erase_entries_in_key_range(this, key): first = find_lower_bound_by_key(this, key), last = find_upper_bound_by_key(this, key); the number of steps tree_increment needs from first to reach last (0 when they are the same) is counted;
 // erase_tree_range_3(this, first, last) is called with the two ends also stored in the frame. v0 = the count.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): first == last (the `beq` skips the loop, the count stays 0 from its delay slot) and a loop of more than one round (the `bne` back to the call).
-GT_FUNCTION(0x08C34904u, func_08C34904, Void, (Game &game, Ptr<Object_08C345A8> self, Ptr<Object_08C3483C_1> key)) {
+GT_FUNCTION(0x08C34904u, erase_entries_in_key_range, Void, (Game &game, Ptr<Object_08C345A8> self, Ptr<Object_08C3483C_1> key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -639,7 +639,7 @@ GT_FUNCTION(0x08C37A4Cu, func_08C37A4C, Word, (Game &)) {
     return 60u;
 }
 
-GT_FUNCTION(0x08C37A54u, func_08C37A54, Word, (Game &game, Ptr<Object_08C37A54> vec, Ptr<u8> first, Ptr<u8> last)) {
+GT_FUNCTION(0x08C37A54u, erase_cleared_element_range, Word, (Game &game, Ptr<Object_08C37A54> vec, Ptr<u8> first, Ptr<u8> last)) {
     const u32 bytes = (last - first) & ~3u;
     const u32 tail = vec->f4 - last;
     GT_FRAME(0x30u);
@@ -649,7 +649,7 @@ GT_FUNCTION(0x08C37A54u, func_08C37A54, Word, (Game &game, Ptr<Object_08C37A54> 
     return first;
 }
 
-GT_FUNCTION(0x08C37AD4u, func_08C37AD4, Word, (Game &game, Ptr<Object_08AB5500> self, u32 value)) {
+GT_FUNCTION(0x08C37AD4u, write_byte_via_vtable_2, Word, (Game &game, Ptr<Object_08AB5500> self, u32 value)) {
     const Ptr<Object_08C37AD4_vtable> vtable = self->f0;
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0x0u);
@@ -676,7 +676,7 @@ GT_FUNCTION(0x08C37BB4u, write_int64, Word, (Game &game, Ptr<Object_08AB5520> ob
     return call_pointer(game, handler, {object, bytes, 0x8u}).v0;
 }
 
-GT_FUNCTION(0x08C37C38u, func_08C37C38, Word, (Game &game, Ptr<Object_08AB5528> self, u32 value)) {
+GT_FUNCTION(0x08C37C38u, write_byte_via_vtable_3, Word, (Game &game, Ptr<Object_08AB5528> self, u32 value)) {
     const Ptr<Object_08C37C38_vtable> vtable = self->f0;
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0x0u);
@@ -687,7 +687,7 @@ GT_FUNCTION(0x08C37C38u, func_08C37C38, Word, (Game &game, Ptr<Object_08AB5528> 
 // 0x08C37CC0 (a0 = an object, a1 = a word, a2 unused): the word goes to a 4-byte block on the frame, most significant
 // byte first when the word at +0x1C is zero and least significant first otherwise, then the object's vtable slot 0x108
 // runs with (object, block, 4).
-GT_FUNCTION(0x08C37CC0u, func_08C37CC0, Word, (Game &game, Ptr<Object_08AB5538> self, u32 value)) {
+GT_FUNCTION(0x08C37CC0u, write_word_in_byte_order, Word, (Game &game, Ptr<Object_08AB5538> self, u32 value)) {
     const bool low_first = self->f1C == 0u;
     GT_FRAME(0x20u);
     for (u32 index = 0u; index != 4u; ++index) {
@@ -701,7 +701,7 @@ GT_FUNCTION(0x08C37CC0u, func_08C37CC0, Word, (Game &game, Ptr<Object_08AB5538> 
 // least significant byte first when the object's word +0x1C is zero and most significant first when it is not; the bytes beyond 32 bits come
 // from a3 alone, the others from a2 (a logical shift; the ORed `a3 << 1` term shifted up by the complement only sets bits the byte store drops).
 // The object's virtual +0x108 is then called with (object, sp, 8).
-GT_FUNCTION(0x08C37D18u, func_08C37D18, Word, (Game &game, Ptr<Object_08AB5540> object, u32, u32 low_word, u32 high_word)) {
+GT_FUNCTION(0x08C37D18u, write_qword_in_byte_order, Word, (Game &game, Ptr<Object_08AB5540> object, u32, u32 low_word, u32 high_word)) {
     GT_FRAME(0x20u);
     const u32 reversed = object->f1C;
     const u32 bytes = frame.at(0u);

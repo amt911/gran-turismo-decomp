@@ -53,23 +53,23 @@ u32 guarded_init(Game &game, u32 self, u32 argument, u32 vtable, u32 size, void 
 } // namespace
 
 // Constructor of an object with table 0x08CBD898: a 0x88-byte member built from `argument`, and a shared static at +0x18.
-GT_FUNCTION(0x08844180u, func_08844180, Word, (Game &game, u32 self, u32 argument)) {
+GT_FUNCTION(0x08844180u, construct_object_with_shared_static, Word, (Game &game, u32 self, u32 argument)) {
     return guarded_init(game, self, argument, methods_08CBD898, 0x88u, with_words<reset_and_copy_record_block>, &g_08D75190, &g_08D75198, methods_08CBEC08);
 }
 
 // Constructor of an object with table 0x08CBD678: an 8-byte member built from `argument`, and a shared static at +0x18.
 GT_FUNCTION(0x0884607Cu, func_0884607C, Word, (Game &game, u32 self, u32 argument)) {
-    return guarded_init(game, self, argument, methods_08CBD678, 0x8u, with_words<func_08894574>, &g_08D751B0, &g_08D751B8, methods_08CBED68);
+    return guarded_init(game, self, argument, methods_08CBD678, 0x8u, with_words<copy_condition_handle>, &g_08D751B0, &g_08D751B8, methods_08CBED68);
 }
 
 // Constructor of an object with table 0x08CBE6A0: a 0x28-byte member built from `argument`, and a shared static at +0x18.
-GT_FUNCTION(0x08A2D930u, func_08A2D930, Word, (Game &game, u32 self, u32 argument)) {
+GT_FUNCTION(0x08A2D930u, construct_guarded_shared_object, Word, (Game &game, u32 self, u32 argument)) {
     return guarded_init(game, self, argument, methods_08CBE6A0, 0x28u, with_words<reset_and_copy_ten_words_2>, &g_08D77148, table_08D77150, methods_08CD1E00);
 }
 
 // basic_string::resize(self, size, fill): appends size - length copies of fill, or cuts the tail down to size.
 // A size above 0x3FFFFFFC is the length error (0x08B5ADDC does not return).
-GT_FUNCTION(0x08B86674u, func_08B86674, Word, (Game &game, Ptr<u32> self, u32 size, u32 fill_char)) {
+GT_FUNCTION(0x08B86674u, resize_byte_string_fill, Word, (Game &game, Ptr<u32> self, u32 size, u32 fill_char)) {
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill_char)));
     u32 length;
     {

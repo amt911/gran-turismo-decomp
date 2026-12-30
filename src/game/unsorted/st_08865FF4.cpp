@@ -27,7 +27,7 @@ using namespace structured;
 
 // Per-frame update of the object in a0: decides from 0x088DE9CC / 0x088D9CCC (and, with byte +0x19, the state of 0x0892BB10)
 // whether to run an action and which of two kinds, then reports it to 0x088936A4 when word +0x10 is set.
-GT_FUNCTION(0x08865FF4u, func_08865FF4, Void, (Game &game, Ptr<Object_08865E54> self)) {
+GT_FUNCTION(0x08865FF4u, update_race_action_state, Void, (Game &game, Ptr<Object_08865E54> self)) {
     GT_FRAME(0xC0u);
     const Ptr<Object_08865F04_2> object = self->f8;
     if (object == 0u) return;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x088664B4u, init_or_delete_static_mutex, Word, (Game &game, u32 pha
 GT_FUNCTION(0x08867D0Cu, draw_item_labels, Void, (Game &game, Ptr<Object_0885DD70> owner, Ptr<Object_08867D0C_1> source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Vector3, local_0, 0u);
-    const Ptr<Object_08867D0C_table> table = func_08893788(game, address_of(owner->f600));
+    const Ptr<Object_08867D0C_table> table = get_voice_table_record(game, address_of(owner->f600));
     const s32 count = table->f263C;
     for (s32 i = 0; i < count; ++i) {
         const Ptr<s8> cell = table + 0x230Cu + static_cast<u32>(i) * 0x80u;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08867D0Cu, draw_item_labels, Void, (Game &game, Ptr<Object_0885DD7
 }
 
 // Calls 0x08869CCC and 0x08869CE8 with 0 on the member at a0 + 0x1B0, then jumps to 0x08869148(a0).
-GT_FUNCTION(0x088691D8u, func_088691D8, Void, (Game &game, Ptr<Object_08869148> self)) {
+GT_FUNCTION(0x088691D8u, clear_and_release_children, Void, (Game &game, Ptr<Object_08869148> self)) {
     {
         GT_FRAME(0x10u);
         set_first_child_and_notify(game, address_of(self->f1B0), 0u);
@@ -137,7 +137,7 @@ GT_FUNCTION(0x088693CCu, find_object_and_get_value, Word, (Game &game, Ptr<Objec
 
 // a0 = this: resets the member at +0x90, reloads it from the source at +0x1B0 when 0x08869E84 says so, then builds a 0x30-byte
 // description of it for 0x089098B8 and passes it to the listener at +0x1C0 (virtual +0x30), refreshed under the lock.
-GT_FUNCTION(0x08869514u, func_08869514, Void, (Game &game, Ptr<Object_08869254> self)) {
+GT_FUNCTION(0x08869514u, update_menu_view_from_source, Void, (Game &game, Ptr<Object_08869254> self)) {
     const Ptr<Object_08869D04_1> state = address_of(self->f90);
     const Ptr<Object_08869D04> source = address_of(self->f1B0);
     GT_FRAME(0x50u);

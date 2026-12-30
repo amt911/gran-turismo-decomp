@@ -22,7 +22,7 @@ u32 teardown_block(Game &game) {
     put(game, kBlock + 0x90u, 0u);
     stop_thread(game, kBlock + 0x64u);
     stop_thread(game, kBlock + 0x3Cu);
-    func_08AE94DC(game);
+    release_sound_system_global(game);
     destroy_record_table(game);
     if (word(game, kBlock + 0x498u) != 0u) (void)shut_down_sas(game);
     shut_down_channels(game);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08AEAD38u, initialize_audio_system, Word, (Game &game, Ptr<s8> han
     }
         return teardown_block(game);
     }
-    if (func_08AEE144(game, handle, extra_count.f0) == 0u ||
+    if (initialize_file_request_worker(game, handle, extra_count.f0) == 0u ||
         initialize_channels(game, handle) == 0u) {
         return teardown_block(game);
     }

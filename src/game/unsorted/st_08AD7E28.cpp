@@ -12,7 +12,7 @@ using namespace structured;
 
 // Writes a float at +8 of entry index (self a0 + 4 + 16 * index): the unsigned +8 word of its record (picked by the entry's s8
 // at +5) times 1/4096, and, when the byte at self+0x44 is zero, also times level (integer) divided by the record's s16 at +0.
-GT_FUNCTION(0x08AD7E28u, func_08AD7E28, Void, (Game &game, Ptr<Object_08AD7E28> self, u32 index, u32 level)) {
+GT_FUNCTION(0x08AD7E28u, compute_level_scaled_entry_value, Void, (Game &game, Ptr<Object_08AD7E28> self, u32 index, u32 level)) {
     const Ptr<Object_08AD7E28_entry> entry = self + 0x4u + index * 16u;
     const Ptr<Object_08AD7E28_record> record = self->f24 + static_cast<u32>(entry->f5) * 16u;
     const u32 raw = record->f8;

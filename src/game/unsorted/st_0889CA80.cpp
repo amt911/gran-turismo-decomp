@@ -84,7 +84,7 @@ GT_FUNCTION(0x0889DDA4u, func_0889DDA4, Word, (Game &game, Ptr<Object_0889DD7C> 
 
 // Forwards to 0x0889E01C on the member at self + 4, with the fifth argument cut to a byte.
 GT_FUNCTION(0x0889E24Cu, func_0889E24C, Void, (Game &game, Ptr<Object_0889DD7C> self, Ptr<Object_08881E10_1> second, u32 first_word, u32 second_word, u32 flag_word)) {
-    func_0889E01C(game, address_of(self->f4), second, first_word, second_word, flag_word & 0xFFu);
+    Class_08CC2420_apply_visibility_texture_colour(game, address_of(self->f4), second, first_word, second_word, flag_word & 0xFFu);
 }
 
 // index, flag, value, buffer, size: picks the format string for `index` (0-10, else null), with 0x72 / 0x66 as the

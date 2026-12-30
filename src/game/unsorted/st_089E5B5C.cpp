@@ -95,7 +95,7 @@ GT_FUNCTION(0x089E6460u, MIconBox_enterDragMode, Word, (Game &game, u32, u32 nam
 GT_FUNCTION(0x089E6758u, mIconBox_property_map, Word, (Game &game, Ptr<mIconBox> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089E6758_record> record = func_08C098CC(game);
+        const Ptr<Object_089E6758_record> record = get_m_2(game);
         if (record->f14 != 0u) return record;
     }
     return mScrollArea_property_map(game, pointer_cast<mScrollArea>(object));

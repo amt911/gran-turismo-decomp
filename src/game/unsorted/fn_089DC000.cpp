@@ -28,11 +28,11 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x089DC0ECu, func_089DC0EC, Void, (Game &game)) {
+GT_FUNCTION(0x089DC0ECu, register_static_map_names_2, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C07064(game);
+        object = get_m(game);
     }
     func_089DBFC8(game, object);
 }

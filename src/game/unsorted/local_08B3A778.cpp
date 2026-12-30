@@ -196,14 +196,14 @@ GT_FUNCTION(0x08B3A778u, merge_range_into_list, Void, (Game &game, Ptr<Object_08
                 merge_node(game, node, source, result, temp_a, temp_b);
 
             // --- 0x08B3B83C: the accumulator advances (`lw v1,0x0(v1)` of the cursor, stored back at 0x30($sp)).
-            func_08C52070(game, list_b, temp_b);
+            assign_circular_range_list(game, list_b, temp_b);
             free_circular_list(game, temp_b);
             source = source->f0;
             put(game, cursor_slot, source);
         }
 
         // --- 0x08B3B84C: the accumulator is exhausted; temp_a's nodes go back into it and list_b's into the result.
-        func_08C52070(game, list_a, temp_a);
+        assign_circular_range_list(game, list_a, temp_a);
         if (word(game, list_b) != list_b) {
                                             Ptr<Object_089613A8> first = word(game, list_b);
                                             splice_list_range(game, result, first, list_b);
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08B3A778u, merge_range_into_list, Void, (Game &game, Ptr<Object_08
     }
 
     // --- 0x08B3B894: hand the result back and release the scratch lists.
-    func_08C52070(game, destination, result);
+    assign_circular_range_list(game, destination, result);
     free_circular_list(game, result);
     free_circular_list(game, list_a);
 }

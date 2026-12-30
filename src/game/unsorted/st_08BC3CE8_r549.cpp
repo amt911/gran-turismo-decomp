@@ -199,7 +199,7 @@ GT_FUNCTION(0x08BD837Cu, replace_keyed_entry_object, Void, (Game &game, Ptr<Obje
 
 // Constructs `count` (a1) records of 0x1C bytes at `records` (a0) as copies of the record at `source` (a2): the word at +0,
 // then the two vectors of 2-byte elements at +4 (copied with 0x08BDD8D8) and +0x10 (0x08BDD910). A null record is skipped.
-GT_FUNCTION(0x08BDE2F0u, func_08BDE2F0, Void, (Game &game, Ptr<Object_08BDE18C_2> records, u32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x08BDE2F0u, construct_records_in_new_block, Void, (Game &game, Ptr<Object_08BDE18C_2> records, u32 count, Ptr<u32> source)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x10u), count);
     if (count == 0u) return;
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08BE81A0u, mColorInterpolator_resize_elements, Word, (Game &game, 
     if (index < limit) {
         erase_entry_range(game, container, begin + index * 0x60u, end);
     } else {
-        func_08BE7DCC(game, container, pointer_cast<Object_08BE7730>(end), index - limit, temporary);
+        insert_60byte_element_copies(game, container, pointer_cast<Object_08BE7730>(end), index - limit, temporary);
     }
     put(game, temporary, vtable);
     return func_089D6684(game, temporary);

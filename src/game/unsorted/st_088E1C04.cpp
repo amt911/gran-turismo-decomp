@@ -47,7 +47,7 @@ GT_FUNCTION(0x088E444Cu, func_088E444C, Word, (Game &game, Ptr<Object_088DE24C_2
 }
 
 // Forwards to the virtual at +0x7C of the object the holder self points at with (object, index, 0, 0, 0, -1).
-GT_FUNCTION(0x088E46BCu, func_088E46BC, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 index)) {
+GT_FUNCTION(0x088E46BCu, forward_inactive_slot_to_session, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 index)) {
     const Ptr<Object_088EB410> object = self->f0;
     const Ptr<Object_088E444C_table> table = object->f0;
     const u32 target = table->f7C;

@@ -80,7 +80,7 @@ GT_FUNCTION(0x089E1674u, mImageFace_get_tex_func_name, Word, (Game &game, u32 se
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
     set_entries_and_count_2(game, &scratch, data_08C8D41C);
-    const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 9u, 1u));
+    const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 9u, 1u));
     String_from_text(game, self, value, frame.at(0u));
     return self;
 }
@@ -91,7 +91,7 @@ GT_FUNCTION(0x089E16E0u, mImageFace_get_tex_wrap_name_y, Word, (Game &game, u32 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
     set_entries_and_count_2(game, &scratch, data_08C8D42C);
-    const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 8u, 1u));
+    const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 8u, 1u));
     String_from_text(game, self, value, frame.at(0u));
     return self;
 }
@@ -102,7 +102,7 @@ GT_FUNCTION(0x089E174Cu, mImageFace_get_tex_wrap_name_x, Word, (Game &game, u32 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
     set_entries_and_count_2(game, &scratch, data_08C8D42C);
-    const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 7u, 1u));
+    const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 7u, 1u));
     String_from_text(game, self, value, frame.at(0u));
     return self;
 }

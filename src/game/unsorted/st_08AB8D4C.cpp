@@ -85,7 +85,7 @@ GT_FUNCTION(0x08ABA064u, Class_08CD5FB8_construct_2, Word, (Game &game, Ptr<Obje
 }
 
 // entry points to a node whose +8 holds an object; if non-null, tail-calls the object's virtual slot +0x40(object, node).
-GT_FUNCTION(0x08ABA964u, func_08ABA964, Word, (Game &game, Ptr<Object_08ABA43C>, Ptr<Object_08ABA964_1> entry)) {
+GT_FUNCTION(0x08ABA964u, Class_08CD6018_call_node_object_virtual, Word, (Game &game, Ptr<Object_08ABA43C>, Ptr<Object_08ABA964_1> entry)) {
     const Ptr<Object_08ABA964_node> node = entry->f8;
     if (node == 0u) {
         return 0u;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08ABAB9Cu, enqueue_node_once, Word, (Game &game, Ptr<Object_08ABA4
 }
 
 // If a0 and *a0 are non-null, tail-calls the virtual slot +0x38 of *a0 with (object, holder).
-GT_FUNCTION(0x08ABB5F0u, func_08ABB5F0, Void, (Game &game, Ptr<Object_08ABB5F0> holder)) {
+GT_FUNCTION(0x08ABB5F0u, release_held_voice, Void, (Game &game, Ptr<Object_08ABB5F0> holder)) {
     if (holder == 0u) return;
     const u32 object = holder->f0;
     if (object == 0u) {

@@ -39,7 +39,7 @@ GT_FUNCTION(0x0888D2E8u, Class_08CC1B78_apply_or_forward_each_key, Void, (Game &
         put16(game, slot, key);
         if (is_mask_bit_set_2(game, self->f4, key) != 0u) {
             const Ptr<Object_0888D2E8_entry> entry = get_slot_subobject(game, self->f4, key);
-            func_0888D088(game, self, second, key, entry->f70, 1u);
+            check_limit_then_call_virtual(game, self, second, key, entry->f70, 1u);
         } else {
             call_virtual(game, self, 0x6Cu, {self, second, slot, 1u, low, high});
         }
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08890288u, attach_replay_buffer, Word, (Game &game, Ptr<Object_088
 
 // Calls 0x0888F548(object) for a record; when its byte-swapped +4 is non-zero, the answer is byte-swapped +0xDC
 // alone, else that plus word(object); returns that base plus index * 32.
-GT_FUNCTION(0x0889095Cu, func_0889095C, Word, (Game &game, Ptr<u32> object, u32 index)) {
+GT_FUNCTION(0x0889095Cu, get_entry_address_for_stream_record, Word, (Game &game, Ptr<u32> object, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0889095C_record> record = func_0888F548(game, pointer_cast<Object_0888F53C>(object));
     const u32 table = __builtin_bswap32(record->fDC);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x0889095Cu, func_0889095C, Word, (Game &game, Ptr<u32> object, u32 
 
 // Calls 0x0888F550(object) for a record; when its byte-swapped +4 is non-zero, the answer is byte-swapped +0xDC
 // alone, else that plus word(object); returns that base plus index * 32.
-GT_FUNCTION(0x088909BCu, func_088909BC, Word, (Game &game, Ptr<u32> object, u32 index)) {
+GT_FUNCTION(0x088909BCu, get_entry_address_for_group_check, Word, (Game &game, Ptr<u32> object, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088909BC_record> record = func_0888F550(game, pointer_cast<Object_0888F550>(object));
     const Ptr<Object_088909BC_result> table = __builtin_bswap32(record->fDC);

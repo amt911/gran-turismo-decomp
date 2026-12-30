@@ -219,8 +219,8 @@ GT_FUNCTION(0x088726B8u, set_position_target_and_up, Void, (Game &game, u32 self
     rotate_about_x(game, matrix, angles->x);
     rotate_about_z(game, matrix, angles->z);
     transform_vector4_by_matrix(game, up, matrix, up);
-    func_08AF43B4(game, member, pointer_cast<Object_08AF43B4_1>(position));
-    func_08AF43D0(game, member, &point);
+    set_position_3(game, member, pointer_cast<Object_08AF43B4_1>(position));
+    set_forward_vector(game, member, &point);
     set_up_vector(game, member, up);
 }
 

@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A887F4u, make_float_copy, Word, (Game &game, Ptr<Object_08A887F4
 GT_FUNCTION(0x08A88F54u, hFileStream_seek_and_reset_buffer, Word, (Game &game, Ptr<Object_08A88C48> self, u32 arg)) {
     GT_FRAME(0x10u);
     call_virtual(game, self, 0x120u, {self, arg});
-    const u32 result = static_cast<u32>(func_08B0C5C0(game, address_of(self->f20), 0u, arg, 0u));
+    const u32 result = static_cast<u32>(seek_file(game, address_of(self->f20), 0u, arg, 0u));
     if ((self->f18 & 1u) != 0u) {
         self->f20.f20.fF8.f4 = 0u;
         put(game, self + 0x140u, 0u);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08A8A9DCu, hDouble_to_bool, Word, (Game &game, Ptr<hDouble> self))
     GT_FRAME(0x10u);
     const Ptr<u32> first = self->f18;
     const u32 second = self->f1C;
-    const s32 first_answer = static_cast<s32>(func_08B71C58(game, first, second, 0u, 0xBCB00000u));
+    const s32 first_answer = static_cast<s32>(compare_double_for_hdouble_bool(game, first, second, 0u, 0xBCB00000u));
     u32 answer = 1u;
     if (first_answer > 0) {
         const s32 second_answer = static_cast<s32>(compare_doubles_2(game, first, second, 0u, 0x3CB00000u));
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A8A9DCu, hDouble_to_bool, Word, (Game &game, Ptr<hDouble> self))
 
 // Allocates a 0x20-byte block (0x08A5BC20(0x20, 4)), fills it with 0x08A8A888(block, a2, a3), and passes self and a
 // frame slot holding the block to 0x08A76AB4.
-GT_FUNCTION(0x08A8B098u, func_08A8B098, Void, (Game &game, Ptr<u32> self, u32, u32 arg2, u32 arg3)) {
+GT_FUNCTION(0x08A8B098u, construct_double_holder_in_place, Void, (Game &game, Ptr<u32> self, u32, u32 arg2, u32 arg3)) {
     GT_FRAME(0x30u);
     const Ptr<hDouble> block = allocate_memory(game, 0x20u, 4u);
     hDouble_construct(game, block, 4u, arg2, arg3);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A8B098u, func_08A8B098, Void, (Game &game, Ptr<u32> self, u32, u
 
 // The pair at self + 0x18 / +0x1C becomes 0x08B71328(lo, hi, 0, 1.0) and is stored back; 0x08A8B098 fills a stack
 // holder from that pair; when a1 is not the slot the holder is copied into a1 (0x08A5BAD8); the slot is released.
-GT_FUNCTION(0x08A8BB2Cu, func_08A8BB2C, Word, (Game &game, Ptr<Object_08A8BB2C> self, u32 other)) {
+GT_FUNCTION(0x08A8BB2Cu, increment_stored_double_value, Word, (Game &game, Ptr<Object_08A8BB2C> self, u32 other)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u64 pair = double_add(game, self->f18, self->f1C, 0u, 0x3FF00000u);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A8BB2Cu, func_08A8BB2C, Word, (Game &game, Ptr<Object_08A8BB2C> 
     const u32 hi = static_cast<u32>(pair >> 32);
     self->f18 = lo;
     self->f1C = hi;
-    func_08A8B098(game, &local_0, 4u, lo, hi);
+    construct_double_holder_in_place(game, &local_0, 4u, lo, hi);
     if (other != address_of(local_0)) {
         gt_core_holder_reset(game, other, local_0);
     }
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A8BB2Cu, func_08A8BB2C, Word, (Game &game, Ptr<Object_08A8BB2C> 
 }
 
 // Same as 0x08A8BB2C with 0x08B712B0 in place of 0x08B71328.
-GT_FUNCTION(0x08A8BB9Cu, func_08A8BB9C, Word, (Game &game, Ptr<Object_08A8BB9C> self, u32 other)) {
+GT_FUNCTION(0x08A8BB9Cu, decrement_stored_double_value, Word, (Game &game, Ptr<Object_08A8BB9C> self, u32 other)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u64 pair = subtract_doubles(game, self->f18, self->f1C, 0u, 0x3FF00000u);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A8BB9Cu, func_08A8BB9C, Word, (Game &game, Ptr<Object_08A8BB9C> 
     const u32 hi = static_cast<u32>(pair >> 32);
     self->f18 = lo;
     self->f1C = hi;
-    func_08A8B098(game, &local_0, 4u, lo, hi);
+    construct_double_holder_in_place(game, &local_0, 4u, lo, hi);
     if (other != address_of(local_0)) {
         gt_core_holder_reset(game, other, local_0);
     }

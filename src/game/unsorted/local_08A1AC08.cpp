@@ -60,16 +60,16 @@ GT_FUNCTION(0x08A1AC08u, register_classes_and_methods, Word, (Game &game, Ptr<Ob
     static constexpr u32 (*builders[8])(Game &) = {mGameObjectManager_the_class, mEngineSound_the_class, mSoundContext_the_class, mSoundEffect_the_class,
                                                    mStreamPlayer_the_class, mSaveDataUtilPSP_the_class, mUsbPspCommPSP_the_class, mVoucher_the_class};
     add_table_words(game, self, data_08CF63E0, data_08CF63E8, builders);
-    add_value(game, self, frame.at(0x1Cu), with_words<func_08A2982C>);
-    add_value(game, self, frame.at(0x18u), with_words<func_08A29588>);
+    add_value(game, self, frame.at(0x1Cu), with_words<register_nine_script_class_methods>);
+    add_value(game, self, frame.at(0x18u), with_words<register_three_method_class>);
     add_value(game, self, frame.at(0x14u), with_words<register_handler_set_2>);
     add_value(game, self, frame.at(0x10u), with_words<register_product_info_methods>);
     add_value(game, self, frame.at(0xCu), register_script_class_2);
-    add_value(game, self, frame.at(0x8u), with_words<func_08A25498>);
+    add_value(game, self, frame.at(0x8u), with_words<register_28_script_module_methods>);
     add_value(game, self, frame.at(0x4u), with_words<register_script_method>);
     add_value(game, self, frame.at(0x0u), register_script_class);
     define_object_with_attribute(game, self);
-    func_08A2A824(game, self);
+    register_class_table_for_range(game, self);
     register_method_table(game, self);
     register_method_table_2(game, self);
     return register_methods_and_constant(game, self);
@@ -86,9 +86,9 @@ GT_FUNCTION(0x08A2C2B4u, register_builtin_classes, Word, (Game &game, Ptr<Object
     add_table_words(game, self, data_08CF65A0, data_08CF65B8, builders);
     const u32 found = get_static_entry_2(game);
     call_chained_callbacks(game, found, self);
-    func_08A4A3A0(game, self);
+    register_thirty_script_methods(game, self);
     register_single_method(game, self);
-    func_08A46DCC(game, self);
+    register_hmodule_methods(game, self);
     add_value(game, self, frame.at(0xCu), with_words<register_dynamic_resource_methods>);
     add_value(game, self, frame.at(0x8u), with_words<register_class_methods>);
     add_value(game, self, frame.at(0x4u), with_words<register_handler_set_3>);
@@ -104,9 +104,9 @@ GT_FUNCTION(0x08A2C2B4u, register_builtin_classes, Word, (Game &game, Ptr<Object
     func_08A45D64(game, self);
     func_08A45E90(game, self);
     func_08A45FBC(game, self);
-    func_08A460E8(game, self);
+    register_first_name_value_table(game, self);
     func_08A458B4(game, self);
-    func_08A46214(game, self);
+    register_second_name_value_table(game, self);
     func_08A45404(game, self);
     func_08A45788(game, self);
     func_08A45530(game, self);

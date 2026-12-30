@@ -31,7 +31,7 @@ u32 atomic_decrement(Game &game, u32 address) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-// assign_counted: assign_shared_reference, func_08BD0B30, func_08BD3C90, func_08BD80D4, func_08BD8228, func_08BE157C, func_08BE17C8 (85 instructions, one function seven times; every member has the same words, the shape has no row).
+// assign_counted: assign_shared_reference, assign_counted_reference, assign_counted_reference_3, func_08BD80D4, func_08BD8228, func_08BE157C, func_08BE17C8 (85 instructions, one function seven times; every member has the same words, the shape has no row).
 //
 // func_X(this, other), with this[0x2C] a pointer to a reference-counted object (strong counter at +4, weak counter at +8, the vtable words at offsets 8 and 0xC run when the counters reach zero):
 //   - other == 0: this[0x28] = 0 and this[0x2C] = 0; the old object (a null one returns) has its strong counter decremented: when it was 1 the vtable word at offset 8 is called with it, then its weak counter is decremented and when that was 1 the function
@@ -241,11 +241,11 @@ GT_FUNCTION(0x0898A7A8u, func_0898A7A8, Word, (Game &game, Ptr<Object_08969B48> 
     return refresh_then(game, self, argument, 0x089699D8u);
 }
 
-GT_FUNCTION(0x08BD0B30u, func_08BD0B30, Void, (Game &game, Ptr<Object_08BD0B30> self, u32 other)) {
+GT_FUNCTION(0x08BD0B30u, assign_counted_reference, Void, (Game &game, Ptr<Object_08BD0B30> self, u32 other)) {
     assign_counted_void(game, self, other);
 }
 
-GT_FUNCTION(0x08BD3C90u, func_08BD3C90, Void, (Game &game, Ptr<Object_08BD0B30> self, u32 other)) {
+GT_FUNCTION(0x08BD3C90u, assign_counted_reference_3, Void, (Game &game, Ptr<Object_08BD0B30> self, u32 other)) {
     assign_counted_void(game, self, other);
 }
 

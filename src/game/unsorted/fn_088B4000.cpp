@@ -167,7 +167,7 @@ GT_FUNCTION(0x088B4514u, write_to_stream_2, Void, (Game &game, Ptr<Object_088B43
     u32 chain = write_180_bytes(game, frame.at(0u), address_of(self->f3C));
     chain = write_200_bytes(game, chain, address_of(self->fF0));
     chain = write_168_bytes(game, chain, address_of(self->f1B8));
-    func_08BB0E20(game, chain, address_of(self->f3FC));
+    write_settings_and_stream_byte_void(game, chain, address_of(self->f3FC));
 }
 
 // read_from_stream_2(this, stream): a chain of read_180_bytes / 18C4 / 18F0 / 0EA4 on a frame word {stream}, with this + 0x3C, + 0xF0,
@@ -178,7 +178,7 @@ GT_FUNCTION(0x088B4568u, read_from_stream_2, Void, (Game &game, Ptr<Object_088B4
     u32 chain = read_180_bytes(game, frame.at(0u), address_of(self->f3C));
     chain = read_200_bytes(game, chain, address_of(self->fF0));
     chain = read_168_bytes(game, chain, address_of(self->f1B8));
-    func_08BB0EA4(game, chain, address_of(self->f3FC));
+    read_settings_and_stream_byte_void(game, chain, address_of(self->f3FC));
 }
 
 // reset_unless_type_four(this): unless that byte is 4, resets the state at +4 and releases this->+0x2C.
@@ -336,9 +336,9 @@ GT_FUNCTION(0x088B4894u, reset_tracking_record, Word, (Game &game, Ptr<Object_08
     return result;
 }
 
-// func_088B4A70(this, x): func_088BB3F0(+0x3C, x, the value the object +0x4 gives for the byte +0x3FC
+// dispatch_slot_record_to_listener(this, x): func_088BB3F0(+0x3C, x, the value the object +0x4 gives for the byte +0x3FC
 // (virtual +0x5C), +0x8, +0x18, the byte), then the object +0x38's virtual +0x10(+0x4).
-GT_FUNCTION(0x088B4A70u, func_088B4A70, Void, (Game &game, Ptr<Object_088B4894> self, Ptr<Object_088B2B4C_2> x)) {
+GT_FUNCTION(0x088B4A70u, dispatch_slot_record_to_listener, Void, (Game &game, Ptr<Object_088B4894> self, Ptr<Object_088B2B4C_2> x)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088B199C> object = word(game, self + 4u);
@@ -858,7 +858,7 @@ GT_FUNCTION(0x088B6B48u, compute_course_point_distance, Float, (Game &game, Ptr<
 // 0x088B6C1C (a table, two 4-byte keys, a target of two floats): three lookups by key_a's key, the point of the first seen from the midpoint of
 // the other two, then more lookups by key_a and key_b and the target; returns 1 when the cross products have the signs the original reads as a
 // hit, else 0.
-GT_FUNCTION(0x088B6C1Cu, func_088B6C1C, Word, (Game &game, Ptr<Object_088B5DA4> self, Ptr<Object_088B6C1C_1> key_b, Ptr<Object_088B6C1C_2> key_a, Ptr<Object_088B6C1C_3> target)) {
+GT_FUNCTION(0x088B6C1Cu, test_target_between_key_points, Word, (Game &game, Ptr<Object_088B5DA4> self, Ptr<Object_088B6C1C_1> key_b, Ptr<Object_088B6C1C_2> key_a, Ptr<Object_088B6C1C_3> target)) {
     GT_FRAME(0x60u);
     const u32 a_byte0 = key_a->f0;
     const u32 a_byte1 = key_a->f1;
@@ -959,7 +959,7 @@ GT_FUNCTION(0x088B75D0u, func_088B75D0, Void, (Game &game, Ptr<Object_088B6758> 
 // entries (8 bytes, count at +0x40) are rescaled and finally reversed. v0 is the address a2+0x64 on the culling exits,
 // 0 after the first null answer, 0x088B75D8's result when the list is empty, and found + 8 * (count/2 - 1) after a
 // reversal.
-GT_FUNCTION(0x088B7F74u, func_088B7F74, Word, (Game &game, Ptr<Object_088B723C> self, Ptr<Object_088B7F74_1> other, Ptr<Object_088B7F74_1> third)) {
+GT_FUNCTION(0x088B7F74u, build_culled_position_list, Word, (Game &game, Ptr<Object_088B723C> self, Ptr<Object_088B7F74_1> other, Ptr<Object_088B7F74_1> third)) {
     GT_FRAME(0x30u);
     const float plane_x = self->f20;
     const float plane_y = self->f24;

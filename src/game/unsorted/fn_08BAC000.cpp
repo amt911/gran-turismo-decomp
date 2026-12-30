@@ -222,7 +222,7 @@ GT_FUNCTION(0x08BAC284u, rotate_vector_by_quaternion, Void, (Game &game, Ptr<Vec
 }
 
 // --- 0x08BAC354: the same copy, 0x20 bytes per step ---------------------------------------------------------------------------
-GT_FUNCTION(0x08BAC354u, func_08BAC354, Void, (Game &game, Ptr<Object_08BAC354> source, Ptr<Object_08BAC354_1> limit, Ptr<Object_08BAC354_2> destination)) {
+GT_FUNCTION(0x08BAC354u, copy_32_byte_records, Void, (Game &game, Ptr<Object_08BAC354> source, Ptr<Object_08BAC354_1> limit, Ptr<Object_08BAC354_2> destination)) {
     if (source != limit) {
         Ptr<Object_08BAC354> source_cursor = source;
         for (;;) {
@@ -241,7 +241,7 @@ GT_FUNCTION(0x08BAC354u, func_08BAC354, Void, (Game &game, Ptr<Object_08BAC354> 
 
 // 0x08BAC3C0 (a0 = first 0x20-byte slot, a1 = one past the last slot, a2 = a 0x20-byte source): copies the source into every slot from a0
 // up to (not including) a1: seven words, then the byte at +0x1C. v0 = that byte and v1 = the source's word at +4 afterwards.
-GT_FUNCTION(0x08BAC3C0u, func_08BAC3C0, Void, (Game &game, Ptr<Object_08BAC354_1> first, Ptr<Object_08BAC354_1> end, Ptr<Object_08BAC3C0_2> source)) {
+GT_FUNCTION(0x08BAC3C0u, fill_slot_range_from_source, Void, (Game &game, Ptr<Object_08BAC354_1> first, Ptr<Object_08BAC354_1> end, Ptr<Object_08BAC3C0_2> source)) {
     if (end == first) return;
     Ptr<Object_08BAC354_1> slot = first;
     do {
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08BAC45Cu, func_08BAC45C, Void, (Game &, Ptr<Object_08BAC45C> curs
 // 0x08BAC46C (a0 = a vector of 0x20-byte elements, a1 = the destination, a2 = the first element to move): moves the elements from a2
 // to the end down to a1 (0x1C bytes and a byte each), 0x08BAC45C(destination end, the old end, frame) closes the gap, the vector's end
 // (+4) drops by the moved size rounded down to 0x20, and a1 is returned.
-GT_FUNCTION(0x08BAC46Cu, func_08BAC46C, Void, (Game &game, Ptr<Object_08BAC46C> vector, Ptr<Object_08BAC45C> destination, Ptr<Object_08BAC354_1> first)) {
+GT_FUNCTION(0x08BAC46Cu, erase_slot_range, Void, (Game &game, Ptr<Object_08BAC46C> vector, Ptr<Object_08BAC45C> destination, Ptr<Object_08BAC354_1> first)) {
     GT_FRAME(0x20u);
     const s32 count = static_cast<s32>(vector->f4 - first) >> 5;
     Ptr<Object_08BAC45C> to = destination;
@@ -284,7 +284,7 @@ GT_FUNCTION(0x08BAC46Cu, func_08BAC46C, Void, (Game &game, Ptr<Object_08BAC46C> 
     vector->f4 = vector->f4 - moved;
 }
 
-GT_FUNCTION(0x08BAC53Cu, func_08BAC53C, Word, (Game &game, Ptr<Object_08BAC354_1> begin, u32 end, Ptr<Object_08BAC354_1> dest)) {
+GT_FUNCTION(0x08BAC53Cu, copy_record_range, Word, (Game &game, Ptr<Object_08BAC354_1> begin, u32 end, Ptr<Object_08BAC354_1> dest)) {
     // Copies the records of [begin, end) to `dest` — seven words and the byte at +0x1C, 0x20 bytes apart — skipping
     // the stores while `dest` is null; returns the destination after the last record.
     for (Ptr<Object_08BAC354_1> source = begin; source != end; ++source, ++dest) {
@@ -309,7 +309,7 @@ GT_FUNCTION(0x08BAC53Cu, func_08BAC53C, Word, (Game &game, Ptr<Object_08BAC354_1
 }
 
 // Copies the 0x20-byte entry at a2 (7 words and a byte) into each of the a1 entries at a0 (0x20 apart); an entry at address 0 is skipped.
-GT_FUNCTION(0x08BAC5ACu, func_08BAC5AC, Void, (Game &game, Ptr<Object_08BAC5AC> dest, u32 count, Ptr<Object_08BAC5AC_2> source)) {
+GT_FUNCTION(0x08BAC5ACu, fill_reallocated_vector_records, Void, (Game &game, Ptr<Object_08BAC5AC> dest, u32 count, Ptr<Object_08BAC5AC_2> source)) {
     if (count == 0u) return;
     u32 done = 0u;
     do {
@@ -325,7 +325,7 @@ GT_FUNCTION(0x08BAC5ACu, func_08BAC5AC, Void, (Game &game, Ptr<Object_08BAC5AC> 
     } while (count != done);
 }
 
-GT_FUNCTION(0x08BAC618u, func_08BAC618, Void, (Game &game, Ptr<Object_08BAC354_1> begin, Ptr<Object_08BAC354_1> end, Ptr<Object_08BAC618_2> dest)) {
+GT_FUNCTION(0x08BAC618u, copy_vector_suffix_to_new_end, Void, (Game &game, Ptr<Object_08BAC354_1> begin, Ptr<Object_08BAC354_1> end, Ptr<Object_08BAC618_2> dest)) {
     // Copies the records of [begin, end) to `dest` — seven words and the byte at +0x1C, 0x20 bytes apart — skipping
     // the stores while `dest` is null; returns the destination after the last record.
     for (Ptr<Object_08BAC354_1> source = begin; source != end; ++source, ++dest) {
@@ -349,7 +349,7 @@ GT_FUNCTION(0x08BAC618u, func_08BAC618, Void, (Game &game, Ptr<Object_08BAC354_1
 }
 
 // Copies the 0x20-byte entry at a2 (7 words and a byte) into each of the a1 entries at a0 (0x20 apart); an entry at address 0 is skipped.
-GT_FUNCTION(0x08BAC688u, func_08BAC688, Void, (Game &game, Ptr<Object_08BAC688> dest, u32 count, Ptr<Object_08BAC688_2> source)) {
+GT_FUNCTION(0x08BAC688u, fill_vector_tail_records, Void, (Game &game, Ptr<Object_08BAC688> dest, u32 count, Ptr<Object_08BAC688_2> source)) {
     if (count == 0u) return;
     u32 done = 0u;
     do {
@@ -1255,7 +1255,7 @@ GT_FUNCTION(0x08BAE0CCu, Class_08CC2BE8_destroy_2, Word, (Game &game, Ptr<Object
     self->f0 = methods_08CC2BE8;
     {
         GT_FRAME(0x10u);
-        func_088A532C(game, pointer_cast<Object_088A532C>(self));
+        destroy_three_record_blocks(game, pointer_cast<Object_088A532C>(self));
     }
     return forward_to_accepting_object(game, self);
 }
@@ -1278,7 +1278,7 @@ GT_FUNCTION(0x08BAE120u, Class_08CC2C00_call_object_virtual, Void, (Game &game, 
 
 GT_FUNCTION(0x08BAE1B8u, Class_08CC2BE8_destroy, Void, (Game &game, Ptr<Object_088A5450> self)) {
     self->f0 = methods_08CC2BE8;
-    func_088A532C(game, pointer_cast<Object_088A532C>(self));
+    destroy_three_record_blocks(game, pointer_cast<Object_088A532C>(self));
 }
 
 GT_FUNCTION(0x08BAE1C8u, func_08BAE1C8, Word, (Game &game, Ptr<Object_08BAE120> self)) {
@@ -1536,8 +1536,8 @@ GT_FUNCTION(0x08BAE814u, func_08BAE814, Void, (Game &game, Ptr<u32> self)) {
     operator_delete(game, self);
 }
 
-// func_08BAE824(d4, s4): d = s.
-GT_FUNCTION(0x08BAE824u, func_08BAE824, Void, (Game &game, Ptr<u32> destination, Ptr<u32> source)) {
+// copy_four_word_array(d4, s4): d = s.
+GT_FUNCTION(0x08BAE824u, copy_four_word_array, Void, (Game &game, Ptr<u32> destination, Ptr<u32> source)) {
     for (u32 i = 0; i < 4u; ++i) destination[i] = source[i];
 }
 
@@ -1620,7 +1620,7 @@ GT_FUNCTION(0x08BAEC34u, Class_08CC3000_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Installs the two callbacks of the object and of the target at +8.
-GT_FUNCTION(0x08BAEC44u, func_08BAEC44, Word, (Game &game, Ptr<Object_08BAEC44> self)) {
+GT_FUNCTION(0x08BAEC44u, install_object_target_callbacks, Word, (Game &game, Ptr<Object_08BAEC44> self)) {
     const Ptr<Object_08BAEC44_target> target = self->f8;
     self->f10 = 0x08BAF170u;
     self->f14 = self;
@@ -1667,7 +1667,7 @@ GT_FUNCTION(0x08BAED0Cu, func_08BAED0C, Word, (Game &game, Ptr<Object_08BAED0C> 
 }
 
 // Installs (enable_word set) or removes the two callbacks of the object at +8.
-GT_FUNCTION(0x08BAEF34u, func_08BAEF34, Word, (Game &game, Ptr<Object_08BAEF34> self, u32 enable_word)) {
+GT_FUNCTION(0x08BAEF34u, enable_or_remove_target_callbacks, Word, (Game &game, Ptr<Object_08BAEF34> self, u32 enable_word)) {
     const u32 enable = enable_word & 0xFFu;
     const Ptr<Object_08BAEF34_result> target = self->f8;
     if (enable != 0u) {

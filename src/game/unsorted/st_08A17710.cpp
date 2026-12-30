@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A17710u, queue_named_target, Void, (Game &game, Ptr<u32> name, P
 
 // Compares the 64-bit value of 0x08B2E05C with the one saved at +0x280; when it is smaller, remembers +0x260 at +0x6C and
 // copies the halves at +0x288 / +0x28C into +0x262 / +0x264. Ends in 0x08B21A4C.
-GT_FUNCTION(0x08A18874u, func_08A18874, Void, (Game &game, Ptr<Object_08A18764> object)) {
+GT_FUNCTION(0x08A18874u, Class_08CD05F0_update_earliest_time_and_flush, Void, (Game &game, Ptr<Object_08A18764> object)) {
     u32 low;
     u32 high;
     {

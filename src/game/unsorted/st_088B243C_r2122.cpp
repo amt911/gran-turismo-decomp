@@ -131,7 +131,7 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
     } else {
         get_attached_vector(game, car, info, info_2);
     }
-    func_088E8CC0(game, car);
+    reset_car_entry_state(game, car);
     self->f598[index].f0 = 1u;
     if (word(game, hidden_at) == 0u) {
         const Ptr<Object_08891080_2> view = word(game, self + 0x148u);
@@ -208,7 +208,7 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
     const u32 driver = get_slot_selected_object(game, self, index);
     if (driver != 0u && get_entry_control_type(game, self, index) == 0u &&
         call_virtual(game, driver, 0x58u, {driver}).v0 != 0u) {
-        func_088CBFD4(game);
+        get_driving_line_disp_flags(game);
         set_all_entry_flags(game);
     }
     if (func_088DA0BC(game, self) == 0u || word(game, quiet_at) != 0u) return;

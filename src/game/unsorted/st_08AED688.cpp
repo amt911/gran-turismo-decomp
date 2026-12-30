@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AEE934u, read_file_with_retry_2, Void, (Game &game, Ptr<Object_0
         bool reopened = false;
         if (signed_of(moved) < 0) {
             if (matches_four_byte_prefix(game, path) != 0u) {
-                func_08AEE8C0(game, path, handle_slot->f0);
+                close_file_with_error_log(game, path, handle_slot->f0);
                 platform::delay_thread(game, 10000u);
                 const u32 old_handle = handle_slot->f0;
                 handle_slot->f0 = 0xFFFFFFFFu;

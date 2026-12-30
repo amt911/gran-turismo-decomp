@@ -48,7 +48,7 @@ GT_FUNCTION(0x0898DC1Cu, draw_scrolling_lines, Void, (Game &game, Ptr<mTextBoxFa
             if (limit <= cursor) {  // NaN goes on, as the unordered `c.le` does
                 return;
             }
-            func_08A4D738(game, g_08CF68E8, 0.0f, cursor);
+            set_position_2(game, g_08CF68E8, 0.0f, cursor);
             const u32 value = update_entry_line_count(game, self, local_0.f0);
             const u32 accumulate = self->f4C0;
             const float total = self->f4B8 + static_cast<float>(static_cast<s32>(value));

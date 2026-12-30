@@ -41,7 +41,7 @@ GT_FUNCTION(0x08AAAB6Cu, write_name_index, Void, (Game &game, Ptr<Object_08AA8F3
     GT_LOCAL(u32[3], name, 4u);
     const Ptr<Object_0896BF44> map = address_of(self->f8);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&name[0]), key, frame.at(2u));
-    const Ptr<Object_08B5F174> found = func_08C31D6C(game, map, &name[0]);
+    const Ptr<Object_08B5F174> found = write_name_index_lower_bound(game, map, &name[0]);
 
     Ptr<Object_08B5F174> node = found;
     bool insert = self + 0xCu == found;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08AAAB6Cu, write_name_index, Void, (Game &game, Ptr<Object_08AA8F3
         const u32 entry = frame.at(0x10u);
         String_copy(game, entry, &name[0]);
         put(game, frame.at(0x14u), 0u);
-        node = func_08C335FC(game, map, found, entry);
+        node = write_name_index_hinted_insert(game, map, found, entry);
         const u32 entry_string = word(game, entry);
         const u32 entry_rep = entry_string - 0xCu;
         if (entry_rep != &g_08D74FD0 &&

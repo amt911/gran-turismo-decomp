@@ -57,7 +57,7 @@ GT_FUNCTION(0x088EFA1Cu, Class_08CC3A50_initialize_from_block, Word, (Game &game
     const Ptr<Object_088F1268> record_begin = records->f0;
     put(game, frame.at(0x10u), kRecordFunctor);
     put(game, frame.at(0x14u), 0u);
-    const u64 first = func_08BB8784(game, record_begin, record_begin + record_count * 0x54u, frame.at(0x10u));
+    const u64 first = call_record_member_function(game, record_begin, record_begin + record_count * 0x54u, frame.at(0x10u));
     high_word_before(game, static_cast<u32>(first >> 32));
     const Ptr<Object_088EFA1C_pairs> pairs = word(game, self + 0xCCu);
     put(game, frame.at(0x18u), static_cast<u32>(first));
@@ -68,7 +68,7 @@ GT_FUNCTION(0x088EFA1Cu, Class_08CC3A50_initialize_from_block, Word, (Game &game
     const Ptr<Object_088F0EF4> pair_begin = pairs->f8;
     put(game, frame.at(0u), kPairFunctor);
     put(game, frame.at(4u), 0u);
-    return static_cast<u32>(func_08BB8838(game, pair_begin, pair_begin + (pair_count << 3), frame.at(0u)));
+    return static_cast<u32>(call_pair_member_function(game, pair_begin, pair_begin + (pair_count << 3), frame.at(0u)));
 }
 
 } // namespace gt::game

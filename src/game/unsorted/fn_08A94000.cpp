@@ -442,7 +442,7 @@ GT_FUNCTION(0x08A95AACu, hByte_construct, Void, (Game &game, Ptr<hByte> self, u3
 }
 
 // ---- 0x08A95B74: as 0x08A5F4C0 with the unsigned byte at +0x14. ----
-GT_FUNCTION(0x08A95B74u, func_08A95B74, Word, (Game &game, Ptr<Object_08A95B74> self, Ptr<Object_08A95B74_1> other)) {
+GT_FUNCTION(0x08A95B74u, assign_unsigned_byte_object, Word, (Game &game, Ptr<Object_08A95B74> self, Ptr<Object_08A95B74_1> other)) {
     GT_FRAME(0x10u);
     if (self != other) {
         assign_tree(game, pointer_cast<Object_08A5B8B0>(self), pointer_cast<Object_08A5D888_1>(other));
@@ -571,12 +571,12 @@ GT_FUNCTION(0x08A95E4Cu, convert_to_byte_object, Word, (Game &game, Ptr<u32> out
     return holds;
 }
 
-GT_FUNCTION(0x08A95EFCu, func_08A95EFC, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A95EFCu, convert_source_to_byte_holder, Void, (Game &game, Ptr<u32> out, u32 source)) {
     Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
     convert_to_byte_object(game, out, source);
 }
 
-GT_FUNCTION(0x08A95F3Cu, func_08A95F3C, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
+GT_FUNCTION(0x08A95F3Cu, convert_argument_to_byte_holder, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     constexpr u32 kTableArgument = &g_08CF6ED8;
     {
         GT_FRAME(0x10u);
@@ -684,7 +684,7 @@ GT_FUNCTION(0x08A969C8u, is_zero_4, Void, (Game &game, Ptr<Object_08A969C8> self
     gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A96AA0u, func_08A96AA0, Word, (Game &game, Ptr<Object_08A96AA0> self, u32 out)) {
+GT_FUNCTION(0x08A96AA0u, increment_signed_byte_prefix, Word, (Game &game, Ptr<Object_08A96AA0> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 mask = 1u == 2u ? 0xFFFFu : 0xFFu;
@@ -699,7 +699,7 @@ GT_FUNCTION(0x08A96AA0u, func_08A96AA0, Word, (Game &game, Ptr<Object_08A96AA0> 
     }
 }
 
-GT_FUNCTION(0x08A96AF8u, func_08A96AF8, Word, (Game &game, Ptr<Object_08A96AF8> self, u32 out)) {
+GT_FUNCTION(0x08A96AF8u, decrement_signed_byte_prefix, Word, (Game &game, Ptr<Object_08A96AF8> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 mask = 1u == 2u ? 0xFFFFu : 0xFFu;
@@ -714,7 +714,7 @@ GT_FUNCTION(0x08A96AF8u, func_08A96AF8, Word, (Game &game, Ptr<Object_08A96AF8> 
     }
 }
 
-GT_FUNCTION(0x08A96BA4u, func_08A96BA4, Word, (Game &game, Ptr<Object_08A96BA4> self, u32 out)) {
+GT_FUNCTION(0x08A96BA4u, decrement_signed_byte_postfix, Word, (Game &game, Ptr<Object_08A96BA4> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 old = 1u == 4u ? self->f14
@@ -748,9 +748,9 @@ GT_FUNCTION(0x08A9706Cu, hByte_to_string, Word, (Game &game, Ptr<hByte> result, 
     return result;
 }
 
-// holder_virtual56 users: func_08A971B4 (three arguments, message 0x08CB2268), func_08A9728C (two,
+// holder_virtual56 users: build_and_apply_three_args (three arguments, message 0x08CB2268), build_and_apply_two_args (two,
 // 0x08CB2284).
-GT_FUNCTION(0x08A971B4u, func_08A971B4, Void, (Game &game, Ptr<Object_08A971B4> self, Ptr<Object_08A971B4_1> holder, u32 x, u32 y, u32 z)) {
+GT_FUNCTION(0x08A971B4u, build_and_apply_three_args, Void, (Game &game, Ptr<Object_08A971B4> self, Ptr<Object_08A971B4_1> holder, u32 x, u32 y, u32 z)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A61584_1, local_0, 0u);
     (void)Holder_make_empty(game, address_of(local_0));
@@ -770,7 +770,7 @@ GT_FUNCTION(0x08A97258u, func_08A97258, Word, (Game &game, u32 target, u32 sourc
 GT_FUNCTION(0x08A97284u, func_08A97284, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08A9728Cu, func_08A9728C, Void, (Game &game, Ptr<Object_08A9728C> self, Ptr<Object_08A9728C_1> holder, u32 x, u32 y)) {
+GT_FUNCTION(0x08A9728Cu, build_and_apply_two_args, Void, (Game &game, Ptr<Object_08A9728C> self, Ptr<Object_08A9728C_1> holder, u32 x, u32 y)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A61584_1, local_0, 0u);
     (void)Holder_make_empty(game, address_of(local_0));
@@ -969,9 +969,9 @@ GT_FUNCTION(0x08A97C30u, make_false_value_2, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-// func_08A97C70(this, out, _, x): the holder byte flag (+0x14 > 0) xor the virtual +0x30 of the object *x (gt_core_null_object_check(message) when
+// equals_flag_with_virtual_result(this, out, _, x): the holder byte flag (+0x14 > 0) xor the virtual +0x30 of the object *x (gt_core_null_object_check(message) when
 // null) -> whether that is 0 goes to adhoc_new_bool_object(&local, .), the local assigned to out and released.
-GT_FUNCTION(0x08A97C70u, func_08A97C70, Void, (Game &game, Ptr<Object_08A97C70> self, u32 out, u32, Ptr<Object_08A97C70_3> x)) {
+GT_FUNCTION(0x08A97C70u, equals_flag_with_virtual_result, Void, (Game &game, Ptr<Object_08A97C70> self, u32 out, u32, Ptr<Object_08A97C70_3> x)) {
     const u32 flag = self->f14 != 0u ? 1u : 0u;
     const Ptr<Object_08A97C70_object> object = x->f0;
     GT_FRAME(0x20u);
@@ -985,9 +985,9 @@ GT_FUNCTION(0x08A97C70u, func_08A97C70, Void, (Game &game, Ptr<Object_08A97C70> 
     }
 }
 
-// func_08A97CF8(this, holder *out, _, holder): out = a bool value (adhoc_new_bool_object) of whether this's flag
+// not_equals_flag_with_virtual_result(this, holder *out, _, holder): out = a bool value (adhoc_new_bool_object) of whether this's flag
 // (+0x14) differs from the held object's (virtual +0x30).
-GT_FUNCTION(0x08A97CF8u, func_08A97CF8, Void, (Game &game, Ptr<Object_08A97CF8> self, u32 out, u32, Ptr<Object_08A97CF8_3> holder)) {
+GT_FUNCTION(0x08A97CF8u, not_equals_flag_with_virtual_result, Void, (Game &game, Ptr<Object_08A97CF8> self, u32 out, u32, Ptr<Object_08A97CF8_3> holder)) {
     const Ptr<Object_08A97CF8_object> object = holder->f0;
     const u32 mine = self->f14 != 0u ? 1u : 0u;
     GT_FRAME(0x20u);
@@ -999,9 +999,9 @@ GT_FUNCTION(0x08A97CF8u, func_08A97CF8, Void, (Game &game, Ptr<Object_08A97CF8> 
     gt_core_holder_destroy(game, &local_0);
 }
 
-// func_08A97D80(this, out): builds a value with adhoc_new_bool_object(&t, whether the byte at +0x14 is clear)
+// logical_not(this, out): builds a value with adhoc_new_bool_object(&t, whether the byte at +0x14 is clear)
 // and hands it to gt_core_holder_reset(out, t).
-GT_FUNCTION(0x08A97D80u, func_08A97D80, Void, (Game &game, Ptr<Object_08A97D80> self, u32 out)) {
+GT_FUNCTION(0x08A97D80u, logical_not, Void, (Game &game, Ptr<Object_08A97D80> self, u32 out)) {
     const u32 clear = self->f14 == 0u ? 1u : 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);

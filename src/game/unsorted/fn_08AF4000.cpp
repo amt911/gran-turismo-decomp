@@ -191,7 +191,7 @@ GT_FUNCTION(0x08AF43ACu, func_08AF43AC, Float, (Game &game, Ptr<Object_08AF43AC>
 }
 
 // func_XXXXXXXX (copy_three): see copy_three.
-GT_FUNCTION(0x08AF43B4u, func_08AF43B4, Void, (Game &game, Ptr<Object_08AF43B4> self, Ptr<Object_08AF43B4_1> source)) {
+GT_FUNCTION(0x08AF43B4u, set_position_3, Void, (Game &game, Ptr<Object_08AF43B4> self, Ptr<Object_08AF43B4_1> source)) {
     self->f14 = bits(source->f0[0u]);
     const u32 middle = bits(source->f0[1u]);
     self->f18 = middle;
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08AF43B4u, func_08AF43B4, Void, (Game &game, Ptr<Object_08AF43B4> 
     self->f1C = last;
 }
 
-GT_FUNCTION(0x08AF43D0u, func_08AF43D0, Void, (Game &game, Ptr<Object_08872548_1> self, Ptr<Object_08AF43D0_1> source)) {
+GT_FUNCTION(0x08AF43D0u, set_forward_vector, Void, (Game &game, Ptr<Object_08872548_1> self, Ptr<Object_08AF43D0_1> source)) {
     bits(self->f20.x) = source->f0;
     const u32 middle = source->f4;
     bits(self->f20.y) = middle;
@@ -411,9 +411,9 @@ GT_FUNCTION(0x08AF4DC4u, load_global_matrix, Word, (Game &game, u32 value)) {
     }
 }
 
-// func_08AF4DF4(this, a, b) -> this: a viewport over (a, b) (defaults func_08AFAA04 / func_08AFAA1C), the
+// construct_viewport_bounds(this, a, b) -> this: a viewport over (a, b) (defaults func_08AFAA04 / func_08AFAA1C), the
 // rest cleared, +0x30 = -1.
-GT_FUNCTION(0x08AF4DF4u, func_08AF4DF4, Void, (Game &game, Ptr<Object_08AF4DF4> self, u32 a, u32 b)) {
+GT_FUNCTION(0x08AF4DF4u, construct_viewport_bounds, Void, (Game &game, Ptr<Object_08AF4DF4> self, u32 a, u32 b)) {
     {
         GT_FRAME(0x10u);
         if (a == 0u) a = func_08AFAA04(game);
@@ -473,9 +473,9 @@ GT_FUNCTION(0x08AF4F90u, show_channel_picture, Void, (Game &game, Ptr<Object_08A
     gt_libc_page_heap_heap_unlock(game, &g_08D470C4);
 }
 
-// func_08AF52E4(a, b, c) -> |d / dot_product(...) * c+0x38 / s^2| from the frame render::transform_vector_with(0, &f, a,
+// compute_projected_ratio(a, b, c) -> |d / dot_product(...) * c+0x38 / s^2| from the frame render::transform_vector_with(0, &f, a,
 // 1, 1) and render::transform_point fill; -1 when the frame's +0xC is not positive.
-GT_FUNCTION(0x08AF52E4u, func_08AF52E4, Float, (Game &game, Ptr<Vector4> a, u32 b, Ptr<Object_08AF52E4_2> c)) {
+GT_FUNCTION(0x08AF52E4u, compute_projected_ratio, Float, (Game &game, Ptr<Vector4> a, u32 b, Ptr<Object_08AF52E4_2> c)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Vector3, local_0, 0u);
     (void)render::transform_vector_with(game, 0u, frame.at(12u), a, 1u, 1u);
@@ -1347,12 +1347,12 @@ GT_FUNCTION(0x08AF7420u, release_video_copy_2, Word, (Game &game, Ptr<Object_08A
     return value & 0x7Fu;
 }
 
-// rebase_and_advance_counter(this, rect): func_08C3FEB8(rect, this + 0x94), then advance_nonzero_counter(this, rect[0], rect[2],
+// rebase_and_advance_counter(this, rect): clamp_rect_relocation_step(rect, this + 0x94), then advance_nonzero_counter(this, rect[0], rect[2],
 // rect[1], rect[3]).
 GT_FUNCTION(0x08AF7460u, rebase_and_advance_counter, Void, (Game &game, Ptr<Object_08AF7460> self, Ptr<Object_08AF7460_1> rect)) {
     {
         GT_FRAME(0x10u);
-        func_08C3FEB8(game, rect, self + 0x94u);
+        clamp_rect_relocation_step(game, rect, self + 0x94u);
     }
     advance_nonzero_counter(game, self, rect->f0, rect->f8, rect->f4, rect->fC);
 }
@@ -1371,10 +1371,10 @@ GT_FUNCTION(0x08AF74ACu, visit_entries_with_flag, Word, (Game &game, Ptr<Object_
     put(game, frame.at(0x18u), vtable);
     put(game, frame.at(0x1Cu), 0u);
     put8(game, frame.at(0x20u), static_cast<u8>(flag));
-    return func_08C40088(game, &local_30, begin, end, frame.at(0u));
+    return visit_entries_copy_range_header(game, &local_30, begin, end, frame.at(0u));
 }
 
-// 0x08AF75DC (a0 = object): func_08C3FF20(base, base + (index << 5), block) with base = object[+0x1C], index = the halfword at +0x16
+// 0x08AF75DC (a0 = object): call_method_on_entry_rows(base, base + (index << 5), block) with base = object[+0x1C], index = the halfword at +0x16
 // and block = { 0x08AF7290, 0 } on the stack.
 GT_FUNCTION(0x08AF75DCu, call_method_on_entries, Word, (Game &game, Ptr<Object_08AF75DC> self)) {
     GT_FRAME(0x30u);
@@ -1383,15 +1383,15 @@ GT_FUNCTION(0x08AF75DCu, call_method_on_entries, Word, (Game &game, Ptr<Object_0
     const u32 block = frame.at(0u);
     put(game, block, 0x08AF7290u);
     put(game, block + 4u, 0u);
-    return static_cast<u32>(func_08C3FF20(game, base, base + (index << 5), block));
+    return static_cast<u32>(call_method_on_entry_rows(game, base, base + (index << 5), block));
 }
 
-// rebase_and_mark_nonempty(this, x): func_08C4045C(x, this); marks the byte at +0xB when x's range (+0x0 / +0x4,
+// rebase_and_mark_nonempty(this, x): clamp_element_flag_relocation(x, this); marks the byte at +0xB when x's range (+0x0 / +0x4,
 // or +0xC set) is not empty.
 GT_FUNCTION(0x08AF7684u, rebase_and_mark_nonempty, Void, (Game &game, Ptr<Object_08AF7684> self, Ptr<Object_08AF7460_1> x)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08C4045C(game, x, self);
+        (void)clamp_element_flag_relocation(game, x, self);
     }
     const u32 answer = x->fC;
     const u32 value = x->f4;
@@ -1415,7 +1415,7 @@ GT_FUNCTION(0x08AF770Cu, func_08AF770C, Void, (Game &game, u32 object, Ptr<Objec
 
 // relocate_track_block(this, base): relocates a loaded track block to its new address and data base — the pointer
 // fields (+0xC, +0x18, +0x1C, +0x28, +0x2C, +0x30, +0x38, counts beside them) fixed by the
-// func_08C3FEB8 family from {this - old this, base - old base}.
+// clamp_rect_relocation_step family from {this - old this, base - old base}.
 GT_FUNCTION(0x08AF771Cu, relocate_track_block, Void, (Game &game, Ptr<Object_0890153C> self, u32 base)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0890153C> old_self = self->f8;
@@ -1431,12 +1431,12 @@ GT_FUNCTION(0x08AF771Cu, relocate_track_block, Void, (Game &game, Ptr<Object_089
     }
     self->f20 = base;
     self->f8 = self;
-    (void)func_08C3FEB8(game, &delta, self + 0xCu);
+    (void)clamp_rect_relocation_step(game, &delta, self + 0xCu);
     (void)rebase_counter_record_array(game, &delta, address_of(self->f18), self->f14);
     (void)rebase_marked_record_array(game, &delta, address_of(self->f1C), self->f16);
     (void)rebase_array_and_elements_2(game, address_of(delta), self + 0x28u, self->f24);
     (void)rebase_flag_record_array(game, &delta, address_of(self->f2C), self->f26);
-    (void)func_08C401C4(game, pointer_cast<Object_08C401C4>(&delta), self + 0x30u);
+    (void)select_relocated_request_base(game, pointer_cast<Object_08C401C4>(&delta), self + 0x30u);
     rebase_entry_array(game, &delta, address_of(self->f38), self->f34);
 }
 

@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B1D124u, invoke_callback_for_entry, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(table->f4);
     gt_libc_page_heap_heap_lock(game, lock);
-    const s32 index = static_cast<s32>(func_08B1D080(game, table, key_a, key_b, key_c));
+    const s32 index = static_cast<s32>(find_entry_index_by_64bit_key(game, table, key_a, key_b, key_c));
     u32 found = 0u;
     if (index >= 0) {
         const Ptr<Object_08B1D080_entry> entry = table->f4.f28.f0 + static_cast<u32>(index) * 16u;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B1D348u, insert_entry_sorted, Void, (Game &game, Ptr<Object_08B1
     GT_FRAME(0x30u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(table->f4);
     gt_libc_page_heap_heap_lock(game, lock);
-    const s32 found = static_cast<s32>(func_08B1D080(game, table, 0u, key_low, key_high));
+    const s32 found = static_cast<s32>(find_entry_index_by_64bit_key(game, table, 0u, key_low, key_high));
     if (found < 0) {
         const u32 position = ~static_cast<u32>(found);
         const u32 count = table->f4.f28.f8;

@@ -26,7 +26,7 @@ GT_FUNCTION(0x08A65328u, Class_08CD29A8_construct, Word, (Game &game, Ptr<Object
         self->f0 = methods_08CD29A8;
         self->f4 &= 0xFFu;
         Symbol_copy(game, address_of(self->f8), source);
-        func_08A75D04(game, self + 0xCu, extra);
+        copy_construct_symbol_vector(game, self + 0xCu, extra);
     }
     return func_08A5D438(game, address_of(self->f18));
 }
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08A6538Cu, Class_08CD29A8_construct_2, Void, (Game &game, Ptr<Obje
         self->f0 = methods_08CD29A8;
         self->f4 &= 0xFFu;
         Symbol_copy(game, address_of(self->f8), source);
-        func_08A75D04(game, self + 0xCu, extra);
+        copy_construct_symbol_vector(game, self + 0xCu, extra);
     }
     func_08A5D438(game, address_of(self->f18));
 }
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A656F8u, Class_08CD2A48_construct, Word, (Game &game, Ptr<Object
         put8(game, self + 4u, 0xBu);
         self->f0 = methods_08CD2A48;
         self->f4 &= 0xFFu;
-        func_08A75D04(game, address_of(self->f8), second_argument);
+        copy_construct_symbol_vector(game, address_of(self->f8), second_argument);
         Symbol_copy(game, self + 0x14u, first);
     }
     return Symbol_copy(game, self + 0x18u, second);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A6576Cu, Class_08CD2A48_construct_2, Void, (Game &game, Ptr<Obje
         put8(game, self + 4u, 0xBu);
         self->f0 = methods_08CD2A48;
         self->f4 &= 0xFFu;
-        func_08A75D04(game, address_of(self->f8), second_argument);
+        copy_construct_symbol_vector(game, address_of(self->f8), second_argument);
         Symbol_copy(game, self + 0x14u, first);
     }
     Symbol_copy(game, self + 0x18u, second);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A66DB8u, Class_08CD2E30_construct_2, Word, (Game &game, Ptr<Obje
     const u32 flags = self->f4 & 0xFFu;
     self->f0 = methods_08CD2E30;
     self->f4 = flags;
-    const u32 result = func_08A75D04(game, address_of(self->f8), src);
+    const u32 result = copy_construct_symbol_vector(game, address_of(self->f8), src);
     put(game, self + 0x14u, 0u);
     return result;
 }
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A67074u, Class_08CD2E80_construct, Word, (Game &game, Ptr<Object
     const u32 flags = self->f4 & 0xFFu;
     self->f0 = methods_08CD2E80;
     self->f4 = flags;
-    const u32 result = func_08A75D04(game, address_of(self->f8), src);
+    const u32 result = copy_construct_symbol_vector(game, address_of(self->f8), src);
     put(game, self + 0x14u, 0u);
     return result;
 }

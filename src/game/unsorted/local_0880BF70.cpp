@@ -112,7 +112,7 @@ GT_FUNCTION(0x08B41F70u, remove_group_and_entry, Void, (Game &game, Ptr<Object_0
         visible.set(0u, self);
         remove_unflagged_group_entries(game, self, static_cast<u32>(static_cast<s16>(value)));
     }
-    func_08B3F4D0(game, address_of(self->f8DC), value);
+    unlink_and_free_map_entry(game, address_of(self->f8DC), value);
 }
 
 // Stores the arguments a2 to t3 where the callee 0x08BC4D2C reads its stack arguments, calls it, and keeps its answer

@@ -125,7 +125,7 @@ GT_FUNCTION(0x0887C5DCu, func_0887C5DC, Word, (Game &game, Ptr<u32> self)) {
     return methods_08CBFEB0;
 }
 
-GT_FUNCTION(0x08880918u, func_08880918, Word, (Game &game, Ptr<Object_0886FA90> self)) {
+GT_FUNCTION(0x08880918u, release_held_member_2, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC12A0;
     release_held(game, self, 0xCu);

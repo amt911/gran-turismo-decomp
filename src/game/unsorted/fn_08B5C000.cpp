@@ -222,7 +222,7 @@ void zero_words(Game &game, u32 base, u32 from, u32 to) {
     for (u32 offset = from; offset <= to; offset += 4u) put(game, base + offset, 0u);
 }
 
-GT_FUNCTION(0x08B5D788u, func_08B5D788, Word, (Game &game, Ptr<Object_08B5D3DC> self, u32 first)) {
+GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<Object_08B5D3DC> self, u32 first)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08B5D788_result> table_b = &g_08D72644;
     const Ptr<Object_08B5D3DC_first> table_a = &g_08D7267C;
@@ -347,7 +347,7 @@ GT_FUNCTION(0x08B5D788u, func_08B5D788, Word, (Game &game, Ptr<Object_08B5D3DC> 
 // 0x08B60910, 0x08B60C98, 0x08C5E298, 0x08C5DC90) and is then registered by 0x08B5D3DC(this, key, object); every object is
 // re-initialised here on each call, the flag word included (a stale flag made the register step count up). v0 = the address
 // of the last table slot written (0x08D72644 + 4 * the last key's index), v1 = 0x08D721DC.
-GT_FUNCTION(0x08B5E2CCu, func_08B5E2CC, Word, (Game &game, Ptr<Object_08B5D3DC> self, u32 value)) {
+GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game, Ptr<Object_08B5D3DC> self, u32 value)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08B5D788_result> first_table = &g_08D72644;
     const Ptr<Object_08B5D3DC_first> second_table = &g_08D7267C;
@@ -538,7 +538,7 @@ GT_FUNCTION(0x08B5EA48u, LogicError_construct, Word, (Game &game, Ptr<Object_08B
     return share_counted_buffer_3(game, self + 4u, source);
 }
 
-GT_FUNCTION(0x08B5EA98u, func_08B5EA98, Word, (Game &game, Ptr<Object_08B5E9F8> value)) {
+GT_FUNCTION(0x08B5EA98u, destroy_out_of_range_domain_base, Word, (Game &game, Ptr<Object_08B5E9F8> value)) {
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08B5E9F8> self = value;
@@ -634,7 +634,7 @@ GT_FUNCTION(0x08B5EE50u, RuntimeError_construct_2, Word, (Game &game, Ptr<Object
     return share_counted_buffer_3(game, self + 4u, source);
 }
 
-GT_FUNCTION(0x08B5EEA0u, func_08B5EEA0, Word, (Game &game, Ptr<Object_08B5E950> value)) {
+GT_FUNCTION(0x08B5EEA0u, destroy_range_overflow_error_base, Word, (Game &game, Ptr<Object_08B5E950> value)) {
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08B5E950> self = value;
@@ -1037,12 +1037,12 @@ GT_FUNCTION(0x08B5F7BCu, count_nodes_marked_one, Word, (Game &game, Ptr<Object_0
 // 0x08CDBE28) and reads the next one. The end marker (-1) ends the line with flag 2, the delimiter consumes one byte and
 // ends it, more than 0x3FFFFFFB consumed ends it with flag 4, and a line with nothing consumed ORs 4 in. Slot 0x28 fills
 // and peeks, 0x24 reads and advances. v0 = the stream on every exit.
-GT_FUNCTION(0x08B5F7ECu, func_08B5F7EC, Word, (Game &game, Ptr<u32> stream, Ptr<Object_08B5F7EC_1> out, u32 answer)) {
+GT_FUNCTION(0x08B5F7ECu, read_line_until_delimiter, Word, (Game &game, Ptr<u32> stream, Ptr<Object_08B5F7EC_1> out, u32 answer)) {
     const u32 delimiter = static_cast<u32>(static_cast<s32>(static_cast<s8>(answer)));  // seb s7, answer
     const u32 delimiter_byte = delimiter & 0xFFu;                                                    // andi s6, s7, 0xFF
     GT_FRAME(0x50u);
     GT_LOCAL(u8, local_0, 0u);
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(stream), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(stream), 1u);
     if (local_0 == 0u) {
         const Ptr<Object_08B5F7EC_base> base = stream + word(game, *stream - 0xCu);
         Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 4u);

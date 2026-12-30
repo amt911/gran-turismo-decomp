@@ -53,7 +53,7 @@ GT_FUNCTION(0x0889E534u, Class_08CC2460_apply_blended_slot_values, Word, (Game &
     const Ptr<Object_0886FA90> block = address_of(owner->f3698);
     const float weight = source->f20;
     const u32 blended = frame.at(0u);
-    func_088A0BD8(game, blended, first_slot, second_slot, weight);
+    reset_blend_from_source(game, blended, first_slot, second_slot, weight);
 
     const Ptr<Object_0886AF24> field_8 = word(game, blended + 8u);
     const Ptr<Object_08870FBC_second_obj> field_10 = word(game, blended + 0x10u);

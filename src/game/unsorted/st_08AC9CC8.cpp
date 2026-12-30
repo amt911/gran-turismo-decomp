@@ -46,7 +46,7 @@ GT_FUNCTION(0x08AC9CC8u, Class_08CD6890_find_or_load_bank_by_name, Word, (Game &
         const u32 prefix = frame.at(8u);
         GT_LOCAL(u8, path, 0x408u);
         const u32 owner = func_08AD354C(game);
-        const u32 label = func_08C1A0C4(game, pointer_cast<Object_08C1A0C4>(&g_08D00138));
+        const u32 label = get_dynres_string_member_value(game, pointer_cast<Object_08C1A0C4>(&g_08D00138));
         gt_libc_sprintf(game, prefix, kFormat, owner, label);
         const Ptr<u32> list = call_child_third_method(game, pointer_cast<Object_08C3CEDC>(&g_08D00120));
         if (*list == 0u) {
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08AC9CC8u, Class_08CD6890_find_or_load_bank_by_name, Word, (Game &
         const Ptr<Object_08C3D0C8> objects = address_of(Ptr<Object_08AC9240>(entry)->f30);
         Ptr<Object_08C3D0A4_1> end = objects->f4;
         if (end == objects->f8) {
-            func_08C3D12C(game, objects, end, frame.at(0u));
+            insert_single_word_into_vector(game, objects, end, frame.at(0u));
         } else {
             if (end != 0u) {
                 put(game, end, object);
@@ -128,12 +128,12 @@ GT_FUNCTION(0x08AC9CC8u, Class_08CD6890_find_or_load_bank_by_name, Word, (Game &
 
 // Calls 0x08ACA02C with (0, 0xFFFF) as a tail call.
 GT_FUNCTION(0x08ACA12Cu, func_08ACA12C, Word, (Game &game)) {
-    return func_08ACA02C(game, 0u, 0xFFFFu);
+    return manage_shared_game_state(game, 0u, 0xFFFFu);
 }
 
 // Calls 0x08ACA02C with (1, 0xFFFF) as a tail call.
 GT_FUNCTION(0x08ACA138u, func_08ACA138, Word, (Game &game)) {
-    return func_08ACA02C(game, 1u, 0xFFFFu);
+    return manage_shared_game_state(game, 1u, 0xFFFFu);
 }
 
 // Maps the error code in handle to the 0x8000xxxx code the game reports; unknown codes give 0x80001063.

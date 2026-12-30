@@ -147,7 +147,7 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
                 put_float(game, self + 0x194u, step_value_toward_target_2(game, self, x_now, x_old, self->f150.f8[0u].f8, slice));
             }
         }
-        const Ptr<Object_08A0E918> x_target = func_08994810(game, self);
+        const Ptr<Object_08A0E918> x_target = get_horizontal_scrollbar(game, self);
         if (x_target != 0u) {
             set_fade_window(game, x_target, -float_at(game, self + 0x194u), x_max, x_turned, self->f150.f8[0u].f8);
         }
@@ -159,7 +159,7 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
             self->f1B8 = 0u;
             self->f1BC = self->f150.f4 - 1u;
         } else {
-            const u32 count = func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self));
+            const u32 count = compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self));
             const float x_position = float_at(game, self + 0x194u);
             const float first_edge = -x_position - as_float(static_cast<s32>(local_20));
             const float second_edge =
@@ -172,7 +172,7 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
             }
             if (span < second_edge) {
                 const u32 truncated = truncated_word((second_edge - span) / x_step);
-                const u32 again = func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self));
+                const u32 again = compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self));
                 self->f1BC = truncated + again + 1u;
             } else {
                 self->f1BC = truncated_word(second_edge / x_step);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
                 put_float(game, self + 0x198u, step_value_toward_target_2(game, self, y_now, y_old, self->f150.f14, slice));
             }
         }
-        const Ptr<Object_08A0E918> y_target = func_089948A8(game, self);
+        const Ptr<Object_08A0E918> y_target = get_vertical_scrollbar(game, self);
         if (y_target != 0u) {
             set_fade_window(game, y_target, -float_at(game, self + 0x198u), y_max, y_turned, self->f150.f14);
         }
@@ -210,7 +210,7 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
             self->f1C0 = 0u;
             self->f1C4 = bits(self->f150.f8[0u].f0) - 1u;
         } else {
-            const u32 count = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
+            const u32 count = compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self));
             const float y_position = float_at(game, self + 0x198u);
             const float first_edge = -y_position - as_float(static_cast<s32>(local_28));
             const float second_edge =
@@ -223,7 +223,7 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
             }
             if (span < second_edge) {
                 const u32 truncated = truncated_word((second_edge - span) / y_step);
-                const u32 again = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
+                const u32 again = compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self));
                 self->f1C4 = truncated + again + 1u;
             } else {
                 self->f1C4 = truncated_word(second_edge / y_step);

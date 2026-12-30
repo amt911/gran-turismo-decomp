@@ -34,7 +34,7 @@ GT_FUNCTION(0x08A5E338u, divide_unsigned_long, Word, (Game &game, Ptr<Object_08A
 
 // Appends a 0xC-byte record of the owner's fields to the vector `list` (end +4, capacity +8), then walks the owner's pointer
 // array from the back: each element's virtual slot +0x14 fills a record, appended when it answers non-zero.
-GT_FUNCTION(0x08A61C58u, func_08A61C58, Word, (Game &game, Ptr<Object_08A61C58> owner, Ptr<Object_08A61C58_1> list)) {
+GT_FUNCTION(0x08A61C58u, append_owner_records, Word, (Game &game, Ptr<Object_08A61C58> owner, Ptr<Object_08A61C58_1> list)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08C1FC90_2, first_record, 0u);
     GT_LOCAL(Object_08C1FC90_2, record, 0xCu);

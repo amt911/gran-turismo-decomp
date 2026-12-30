@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AE22E8u, set_category_levels, Void, (Game &game, u32 category, u
         const Ptr<Object_08ADDF88> object = *slot;
         --remaining;
         ++slot;
-        if (static_cast<u32>(object->f20) == category) func_08ADDF88(game, object, 1u);
+        if (static_cast<u32>(object->f20) == category) store_scaled_sine_values(game, object, 1u);
     } while (remaining != 0);
 }
 

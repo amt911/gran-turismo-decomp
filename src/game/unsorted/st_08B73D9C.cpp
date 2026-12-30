@@ -194,11 +194,11 @@ GT_FUNCTION(0x08B78430u, initialize_standard_streams, Void, (Game &game, Ptr<Obj
         self->f25C.f4 = 3u;
         self->f25C.f8 = address_of(self->f25C.fC);
         self->f25C.f0 = 0u;
-        func_08B78360(game, first_object, 4u, 0u);
-        func_08B78360(game, self->f8, 9u, 1u);
+        construct_context_registered_object(game, first_object, 4u, 0u);
+        construct_context_registered_object(game, self->f8, 9u, 1u);
         last_object = self->fC;
     }
-    func_08B78360(game, last_object, 0xAu, 2u);
+    construct_context_registered_object(game, last_object, 0xAu, 2u);
 }
 
 // Takes a free 0x5C-byte record (halfword +0xC zero) from the chain of pools at context+0x25C, adding a pool if needed.
@@ -289,7 +289,7 @@ GT_FUNCTION(0x08B78F3Cu, get_stream_position_3, Word, (Game &game, Ptr<u32> erro
 }
 
 // Constructs the context object at a0: links, cleared fields, the random generator seed at +0xB0 and a zeroed block at +0x268.
-GT_FUNCTION(0x08B7A13Cu, func_08B7A13C, Word, (Game &game, Ptr<Object_08B7A13C> self)) {
+GT_FUNCTION(0x08B7A13Cu, construct_reent_context, Word, (Game &game, Ptr<Object_08B7A13C> self)) {
     GT_FRAME(0x10u);
     self->f8 = self + 0x2C4u;
     self->fC = self + 0x320u;

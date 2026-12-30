@@ -145,7 +145,7 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
     gt_core_holder_destroy(game, &local_10);
 }
 
-GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, Ptr<Object_08AE8A1C> object, Ptr<Object_08AE8A1C_1> params)) {
+GT_FUNCTION(0x08AE8A1Cu, dispatch_scaled_voice_channel_events, Void, (Game &game, Ptr<Object_08AE8A1C> object, Ptr<Object_08AE8A1C_1> params)) {
     GT_FRAME(0x50u);
     s32 variant = 0;
     const s32 flags = params->f2;

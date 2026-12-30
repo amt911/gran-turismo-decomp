@@ -86,8 +86,8 @@ GT_FUNCTION(0x08BD8780u, step_cached_resource_load, Void, (Game &game, Ptr<Objec
     const auto slot = [&](u32 offset) { return frame.at(offset); };
     const u32 member = self + 0x44u;
 
-    // func_08BD7828(dst, src): dst = a shared_ptr copy of the object's {+0x20, +0x24}.
-    func_08BD7828(game, slot(0x44u), self);
+    // lock_state_machine_shared_pointer(dst, src): dst = a shared_ptr copy of the object's {+0x20, +0x24}.
+    lock_state_machine_shared_pointer(game, slot(0x44u), self);
     call_virtual(game, self, 0xCu, {self, 0u});
 
     const auto step = [&]() {
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08BD8780u, step_cached_resource_load, Void, (Game &game, Ptr<Objec
         const Ptr<Object_08BBCFA0> value = func_089624EC(game, member);
         make_shared_pointer(game, slot(0x3Cu), value, address_of(self->f58));
         put(game, self + 0x164u, word(game, slot(0x3Cu)));
-        func_08BAEF98(game, address_of(self->f168), slot(0x40u));
+        assign_shared_pointer_retain_release(game, address_of(self->f168), slot(0x40u));
         release_block(game, word(game, slot(0x40u)));
 
         const Ptr<Object_08BBCFA0> source = func_089624EC(game, member);

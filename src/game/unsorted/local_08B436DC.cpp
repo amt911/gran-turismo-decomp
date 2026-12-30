@@ -40,7 +40,7 @@ static u32 search_records(Game &game, u32 begin, u32 end, u32 key_at, bool key_f
 
 // For a record of kind 0xC with its flag set: finds the used slot keyed by the record's id in the table at self+0x454, stores what
 // the object's method 0x90 gives in that slot's entry and hands both to send_id_pair_command.
-GT_FUNCTION(0x08B436DCu, func_08B436DC, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B436DC_3> record, u32 kind, u32, u32, u32)) {
+GT_FUNCTION(0x08B436DCu, handle_kind_c_flagged_record, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B436DC_3> record, u32 kind, u32, u32, u32)) {
     GT_FRAME(0x10u);
     if (kind != 0xCu || record->fA == 0u) return;
     const Ptr<Object_08B4173C_table> table = address_of(self->f454);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08C3FDC4u, lower_bound_by_string_key, Word, (Game &game, u32 begin
 }
 
 // Lower bound of the string key at `key_at` in the records [begin, end).
-GT_FUNCTION(0x08C40CF8u, func_08C40CF8, Word, (Game &game, u32 begin, u32 end, u32 key_at, u32 comparator)) {
+GT_FUNCTION(0x08C40CF8u, find_string_key_lower_bound, Word, (Game &game, u32 begin, u32 end, u32 key_at, u32 comparator)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
     local_0 = comparator;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08C4230Cu, find_upper_bound_by_string_3, Word, (Game &game, u32 be
 }
 
 // Lower bound of the string key at `key_at` in the records [begin, end).
-GT_FUNCTION(0x08C42398u, func_08C42398, Word, (Game &game, Ptr<Object_08C42398> begin, Ptr<Object_08C4230C_1> end, Ptr<Object_08C4230C_2> key_at, Ptr<u8> comparator)) {
+GT_FUNCTION(0x08C42398u, find_lower_bound_of_string_records, Word, (Game &game, Ptr<Object_08C42398> begin, Ptr<Object_08C4230C_1> end, Ptr<Object_08C4230C_2> key_at, Ptr<u8> comparator)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
     local_0 = comparator;

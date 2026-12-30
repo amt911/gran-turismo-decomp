@@ -64,7 +64,7 @@ GT_FUNCTION(0x08C2F2E4u, insert_holder, Void, (Game &game, Ptr<Object_08B8A03C> 
 
 // Finds the node for the key held by holder (a1) in the tree (a0), inserting one with 0x08C339E8 when the key is new;
 // returns the node in v0 and in v1 the frame word whose low byte says whether it was inserted.
-GT_FUNCTION(0x08C33AE8u, func_08C33AE8, DoubleWord, (Game &game, Ptr<Object_08C339E8> tree, Ptr<Object_08C339E8_3> holder)) {
+GT_FUNCTION(0x08C33AE8u, find_or_insert_unique_string_key, DoubleWord, (Game &game, Ptr<Object_08C339E8> tree, Ptr<Object_08C339E8_3> holder)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C33AE8u, func_08C33AE8, DoubleWord, (Game &game, Ptr<Object_08C3
     Ptr<Object_08B5F174> result = node;
     u32 inserted = 0u;
     if (below && parent == tree->f4.f8.f0) {
-        result = func_08C339E8(game, tree, 0u, parent, holder);
+        result = insert_text_node_3(game, tree, 0u, parent, holder);
         inserted = 1u;
     } else {
         if (below) result = get_previous_tree_node(game, parent);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08C33AE8u, func_08C33AE8, DoubleWord, (Game &game, Ptr<Object_08C3
         const u32 answer = gt_libc_memcmp(game, node_key, key, shorter);
         const s32 order = signed_of(answer != 0u ? answer : node_size - key_size);
         if (order < 0) {
-            result = func_08C339E8(game, tree, 0u, parent, holder);
+            result = insert_text_node_3(game, tree, 0u, parent, holder);
             inserted = 1u;
         }
     }

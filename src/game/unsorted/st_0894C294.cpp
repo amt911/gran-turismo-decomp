@@ -191,7 +191,7 @@ GT_FUNCTION(0x08952A5Cu, reset_state_from_settings, Void, (Game &game, Ptr<Car> 
     state->f50E = 0u;
     state->f50A = 0u;
     state->f500 = 0u;
-    func_089525EC(game, object, 0u, 0u, 0u);
+    update_release_factor_and_flags(game, object, 0u, 0u, 0u);
     state->f520 = settings->f8;
     const float start = settings->f0;
     state->throttle = start;
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08955AD0u, get_interpolated_wheel_vector, Word, (Game &game, Ptr<C
 
 // Updates the flag byte at (object+8)+0x74B (bits 2 and 4) from a lean value of that state, then continues in 0x0893E0A4 when
 // bit 4 is set, else runs 0x0895469C, 0x08960EF0 and 0x0893C968.
-GT_FUNCTION(0x08956930u, func_08956930, Void, (Game &game, Ptr<Car> object)) {
+GT_FUNCTION(0x08956930u, update_lean_flag_byte, Void, (Game &game, Ptr<Car> object)) {
     bool engaged = false;
     {
         GT_FRAME(0x30u);

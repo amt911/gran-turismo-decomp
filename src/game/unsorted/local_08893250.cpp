@@ -150,7 +150,7 @@ GT_FUNCTION(0x08AB14ACu, hUByte_to_int8, Word, (Game &game, Ptr<hUByte> self)) {
 
 // func_08C728BC with other constants:
 GT_FUNCTION(0x08AB5508u, hBinaryWriter_writeByte, Word, (Game &game, Ptr<Object_08AB5500> self, u32 a1)) {
-    return func_08C37AD4(game, self, sext(a1, 8u));
+    return write_byte_via_vtable_2(game, self, sext(a1, 8u));
 }
 
 GT_FUNCTION(0x08BDB0C4u, func_08BDB0C4, Word, (Game &game, Ptr<Object_08BDAFB4> self)) {

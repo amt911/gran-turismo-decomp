@@ -198,7 +198,7 @@ GT_FUNCTION(0x08A08EE8u, func_08A08EE8, Void, (Game &game)) {
     StringTree_erase_subtree(game, &g_08D77074, argument_value);
 }
 
-GT_FUNCTION(0x08A08F38u, func_08A08F38, Word, (Game &game)) {
+GT_FUNCTION(0x08A08F38u, clear_string_tree_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = func_08C12FF8(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
@@ -272,13 +272,13 @@ GT_FUNCTION(0x08A08F7Cu, mColorFace_register_members, Word, (Game &game, Ptr<Obj
     return register_attribute(game, self, text_08CA8FB0, 0x08A09274u, 0x08A09274u);
 }
 
-GT_FUNCTION(0x08A09510u, func_08A09510, Void, (Game &game)) {
+GT_FUNCTION(0x08A09510u, register_static_push_node_names, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
         object = func_08C12FF8(game);
     }
-    func_08A093EC(game, object);
+    register_names_from_push_node_list(game, object);
 }
 
 // Removes one row (index) from the grid of self: rebuilds its cell array with erase, allocation, init and copy.
@@ -309,13 +309,13 @@ GT_FUNCTION(0x08A09648u, remove_grid_row, Void, (Game &game, Ptr<Object_08A09648
         const u32 base = static_cast<u32>(i) * word(game, frame.at(0x20u));
         u32 column = 0u;
         for (s32 j = 0; j < rows; ++j) {
-            func_089FB570(game, local_4[0] + destination, self->f100.f0 + ((column + base) << 4));
+            assign_element_vector_and_word(game, local_4[0] + destination, self->f100.f0 + ((column + base) << 4));
             column += (j == static_cast<s32>(index) ? 1u : 0u) + 1u;
             destination += 16u;
         }
     }
     if (self + 0x100u != address_of(local_4[0])) assign_vector_4(game, address_of(self->f100), address_of(local_4[0]));
-    func_08C12060(game, local_4[0], local_4[1]);
+    destroy_element_range_2(game, local_4[0], local_4[1]);
     if (local_4[0] != 0u) gt_libc_free(game, local_4[0]);
 }
 
@@ -389,12 +389,12 @@ GT_FUNCTION(0x08A09824u, insert_grid_row, Void, (Game &game, Ptr<Object_08A09824
                 do {
                     u32 base = self->f100.f0;
                     Ptr<Object_089F9B34> at = local_4[0] + ((destination + destination_row) << 4);
-                    func_089FB570(game, at, base + source);
+                    assign_element_vector_and_word(game, at, base + source);
                     if (index == column) {  // s7: the knot's slot, or the count when it was appended
                         ++destination;
                         base = self->f100.f0;
                         at = local_4[0] + ((destination + destination_row) << 4);
-                        func_089FB570(game, at, base + source);
+                        assign_element_vector_and_word(game, at, base + source);
                     }
                     ++column;
                     ++destination;
@@ -408,7 +408,7 @@ GT_FUNCTION(0x08A09824u, insert_grid_row, Void, (Game &game, Ptr<Object_08A09824
     const Ptr<Object_089ACCA0_3> points = address_of(self->f100);
     if (points != address_of(local_4[0])) assign_vector_4(game, points, address_of(local_4[0]));
     const u32 first = local_4[0];
-    func_08C12060(game, first, local_4[1]);
+    destroy_element_range_2(game, first, local_4[1]);
     const u32 storage = local_4[0];
     if (storage != 0u) gt_libc_free(game, storage);
 }
@@ -480,10 +480,10 @@ GT_FUNCTION(0x08A09AFCu, insert_grid_column, Void, (Game &game, Ptr<Object_08A09
                 u32 source = row << 4;
                 u32 destination = source;
                 for (s32 column = 0; column != columns; ++column) {
-                    func_089FB570(game, cells_at[0] + destination, self->f100.f0 + source);
+                    assign_element_vector_and_word(game, cells_at[0] + destination, self->f100.f0 + source);
                     if (column == place) {
                         destination += stride;
-                        func_089FB570(game, cells_at[0] + destination, self->f100.f0 + source);
+                        assign_element_vector_and_word(game, cells_at[0] + destination, self->f100.f0 + source);
                     }
                     source += stride;
                     destination += stride;
@@ -494,7 +494,7 @@ GT_FUNCTION(0x08A09AFCu, insert_grid_column, Void, (Game &game, Ptr<Object_08A09
     }
 
     if (self + 0x100u != address_of(cells_at[0])) assign_vector_4(game, address_of(self->f100), address_of(cells_at[0]));
-    func_08C12060(game, cells_at[0], cells_at[1]);
+    destroy_element_range_2(game, cells_at[0], cells_at[1]);
     if (cells_at[0] != 0u) gt_libc_free(game, cells_at[0]);
 }
 
@@ -527,7 +527,7 @@ GT_FUNCTION(0x08A09DD0u, remove_grid_column, Void, (Game &game, Ptr<Object_08A09
         u32 destination = static_cast<u32>(row) * 16u;
         u32 source = destination;
         for (s32 column = 0; column != inner; ++column) {
-            func_089FB570(game, local_4[0] + destination, self->f100.f0 + source);
+            assign_element_vector_and_word(game, local_4[0] + destination, self->f100.f0 + source);
             if (column == static_cast<s32>(index)) source += static_cast<u32>(outer) * 16u;
             destination += static_cast<u32>(outer) * 16u;
             source += static_cast<u32>(outer) * 16u;
@@ -535,13 +535,13 @@ GT_FUNCTION(0x08A09DD0u, remove_grid_column, Void, (Game &game, Ptr<Object_08A09
     }
 
     if (self + 0x100u != address_of(local_4[0])) assign_vector_4(game, address_of(self->f100), address_of(local_4[0]));
-    func_08C12060(game, local_4[0], local_4[1]);
+    destroy_element_range_2(game, local_4[0], local_4[1]);
     if (local_4[0] != 0u) gt_libc_free(game, local_4[0]);
 }
 
 // mColorFace_copy_from(this, const source *other): mWidget_copy_from(this, other); with other, its lists +0xE8 / +0xF4
 // (assign_float_vector) and +0x100 (assign_vector_4) when flagged (0x20 of +0x1A0), the list +0x10C
-// (func_089FB570), the floats +0x11C / +0x120 / +0x150..+0x158, the three colour blocks +0x130 / +0x160 /
+// (assign_element_vector_and_word), the floats +0x11C / +0x120 / +0x150..+0x158, the three colour blocks +0x130 / +0x160 /
 // +0x180 (Vector4_assign and their +0x10) and the flag bits 0-7 of +0x1A0 are copied.
 GT_FUNCTION(0x08A09F84u, mColorFace_copy_from, Void, (Game &game, Ptr<Object_089E1F4C> self, Ptr<Object_0896E9F4_1> other)) {
     GT_FRAME(0x20u);
@@ -552,7 +552,7 @@ GT_FUNCTION(0x08A09F84u, mColorFace_copy_from, Void, (Game &game, Ptr<Object_089
         (void)assign_float_vector(game, address_of(self->fF4), other + 244u);
         (void)assign_vector_4(game, address_of(self->f100), other + 256u);
     }
-    (void)func_089FB570(game, address_of(self->face_color), other + 268u);
+    (void)assign_element_vector_and_word(game, address_of(self->face_color), other + 268u);
     const auto copy_block = [&](u32 at) {
         if (self == other) return;
         (void)Vector4_assign(game, self + at, other + at);
@@ -658,7 +658,7 @@ GT_FUNCTION(0x08A0B050u, set_index_and_load_entry, Void, (Game &game, Ptr<Object
     Vector4_assign(game, self, block);
 }
 
-GT_FUNCTION(0x08A0B114u, func_08A0B114, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A0B114u, compare_four_float_components, Word, (Game &game, u32 self, u32 other)) {
     for (u32 off = 0u; off < 0x10u; off += 4u) {
         const float self_component = float_at(game, self + off);
         const float other_component = float_at(game, other + off);
@@ -666,11 +666,11 @@ GT_FUNCTION(0x08A0B114u, func_08A0B114, Word, (Game &game, u32 self, u32 other))
     return 1u;
 }
 
-GT_FUNCTION(0x08A0B180u, func_08A0B180, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A0B180u, compare_four_floats_not_equal, Word, (Game &game, u32 self, u32 other)) {
     u32 answer = 0u;
     {
         GT_FRAME(0x10u);
-        answer = func_08A0B114(game, self, other);
+        answer = compare_four_float_components(game, self, other);
     }
     return (answer ^ 1u) & 0xFFu;
 }
@@ -688,7 +688,7 @@ GT_FUNCTION(0x08A0B1A4u, are_record_ranges_equal, Word, (Game &game, Ptr<Object_
         equal = true;
         for (s32 index = 0; index < count; ++index) {
             const u32 offset = static_cast<u32>(index) * 0x20u;
-            if (func_08A0B180(game, left_first + offset, right_first + offset) != 0u) {
+            if (compare_four_floats_not_equal(game, left_first + offset, right_first + offset) != 0u) {
                 equal = false;
                 break;
             }

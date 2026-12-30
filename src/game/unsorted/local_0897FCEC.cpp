@@ -53,7 +53,7 @@ void read_string_then(Game &game, u32 self, u32 visitor, Apply apply) {
 } // namespace
 
 // Reads a string from the visitor and hands it to func_0897E6A4 of the object.
-GT_FUNCTION(0x0897FCECu, func_0897FCEC, Void, (Game &game, u32 object, u32 visitor)) {
+GT_FUNCTION(0x0897FCECu, read_string_property, Void, (Game &game, u32 object, u32 visitor)) {
     read_string_then(game, object, visitor, with_words<func_0897E6A4>);
 }
 

@@ -54,7 +54,7 @@ using namespace st_089F7BD4;
 GT_FUNCTION(0x089F7BD4u, set_all_start_values_2, Void, (Game &game, Ptr<Object_089F7BD4> object, Ptr<Object_089F7BD4_1> value)) {
     GT_FRAME(0x10u);
     for (s32 index = 0; index < signed_of(call_virtual(game, object, 0x1C8u, {object, value}).v0); ++index) {
-        func_089FB570(game, object->fA8 + static_cast<u32>(index) * 64u + 0x20u, value);
+        assign_element_vector_and_word(game, object->fA8 + static_cast<u32>(index) * 64u + 0x20u, value);
     }
 }
 
@@ -62,7 +62,7 @@ GT_FUNCTION(0x089F7BD4u, set_all_start_values_2, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x089F7C44u, set_all_end_values_2, Void, (Game &game, Ptr<Object_089F7C44> object, Ptr<Object_089F7BD4_1> value)) {
     GT_FRAME(0x10u);
     for (s32 index = 0; index < signed_of(call_virtual(game, object, 0x1C8u, {object, value}).v0); ++index) {
-        func_089FB570(game, object->fA8 + static_cast<u32>(index) * 64u + 0x30u, value);
+        assign_element_vector_and_word(game, object->fA8 + static_cast<u32>(index) * 64u + 0x30u, value);
     }
 }
 
@@ -82,7 +82,7 @@ GT_FUNCTION(0x089F9BFCu, get_static_three_words, Word, (Game &game)) {
 }
 
 // Returns the address of the 12-byte element `index` of the table that 0x089F9BFC hands out.
-GT_FUNCTION(0x089F9CA8u, func_089F9CA8, Word, (Game &game, u32 index)) {
+GT_FUNCTION(0x089F9CA8u, get_twelve_byte_entry_address, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C0E874> table = get_static_three_words(game);
     return table->f0 + index * 12u;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x089F9D80u, construct_from_single_record, Void, (Game &game, Ptr<Ob
     put_float(game, frame.at(0x18u), 1.0f);
     put_float(game, frame.at(0x14u), 1.0f);
     put(game, frame.at(0x20u), 0xFFFFFFFFu);
-    func_08BE6028(game, buffer, 1u, frame.at(0x10u));
+    fill_32byte_vec4_records(game, buffer, 1u, frame.at(0x10u));
     const Ptr<Object_08BE6028> begin = object->f0;
     object->fC = 0xFFFFFFFFu;
     object->f4 = begin + 0x20u;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089F9E54u, get_static_tree, Word, (Game &game)) {
 
 // Compares two objects: if 0x089FAEC0 is negative for both, 0x08A0B1A4 compares what 0x089F9B24 gives for each; otherwise
 // returns whether the first's 0x089FAEC0 value equals the second's.
-GT_FUNCTION(0x089FAEECu, func_089FAEEC, Word, (Game &game, Ptr<Object_089F9B24> left, Ptr<Object_089F9B24> right)) {
+GT_FUNCTION(0x089FAEECu, compare_single_or_cached_values, Word, (Game &game, Ptr<Object_089F9B24> left, Ptr<Object_089F9B24> right)) {
     GT_FRAME(0x10u);
     const u32 left_value = get_single_or_cached_value(game, left);
     if (signed_of(left_value) < 0 && signed_of(get_single_or_cached_value(game, right)) < 0) {
@@ -150,7 +150,7 @@ GT_FUNCTION(0x089FB344u, set_entry_index_by_key, Void, (Game &game, Ptr<Object_0
     u32 value;
     {
         GT_FRAME(0x10u);
-        value = func_089F9F7C(game, source);
+        value = get_keyed_tree_node_word(game, source);
     }
     set_entry_index(game, object, value);
 }

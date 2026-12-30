@@ -272,9 +272,9 @@ GT_FUNCTION(0x088A8D44u, func_088A8D44, Word, (Game &game, Ptr<Object_08899D84> 
     return self->f39;
 }
 
-// func_088A8D4C(this, float a[3], float b[3]): b = (half of func_089552DC, func_089552E8, func_089552C8) and
+// Class_08CC2CB8_fill_halved_and_negated_vectors(this, float a[3], float b[3]): b = (half of func_089552DC, func_089552E8, func_089552C8) and
 // a = (-b[0], 0, -func_089552B4) for the object at +0xC.
-GT_FUNCTION(0x088A8D4Cu, func_088A8D4C, Void, (Game &game, Ptr<Object_08899D84> self, Ptr<Object_088A8D4C_1> a, Ptr<Object_088A8D4C_2> b)) {
+GT_FUNCTION(0x088A8D4Cu, Class_08CC2CB8_fill_halved_and_negated_vectors, Void, (Game &game, Ptr<Object_08899D84> self, Ptr<Object_088A8D4C_1> a, Ptr<Object_088A8D4C_2> b)) {
     if (self->fC == 0u) return;
     GT_FRAME(0x10u);
     const auto get = [&](u32 getter) { return call_address(game, getter, {self->fC}).f0; };
@@ -286,8 +286,8 @@ GT_FUNCTION(0x088A8D4Cu, func_088A8D4C, Void, (Game &game, Ptr<Object_08899D84> 
     a->f8 = std::bit_cast<u32>(get(0x089552B4u)) ^ 0x80000000u;
 }
 
-// func_088A8DE0(this) -> the virtual +0x84 of the object at +0x8.
-GT_FUNCTION(0x088A8DE0u, func_088A8DE0, Word, (Game &game, Ptr<Object_08899D84> self)) {
+// Class_08CC2CB8_forward_to_member_virtual(this) -> the virtual +0x84 of the object at +0x8.
+GT_FUNCTION(0x088A8DE0u, Class_08CC2CB8_forward_to_member_virtual, Word, (Game &game, Ptr<Object_08899D84> self)) {
     const Ptr<Object_088A3654> object = self->f8;
     GT_FRAME(0x10u);
     return call_pointer(game, word(game, object->f0[0u] + 0x84u), {object}).v0;
@@ -505,13 +505,13 @@ GT_FUNCTION(0x088A9680u, func_088A9680, Word, (Game &)) {
 }
 
 // Float forwarder through the object at +8; 1.0 without one.
-GT_FUNCTION(0x088A9688u, func_088A9688, Float, (Game &game, Ptr<Object_088A95A4> self)) {
+GT_FUNCTION(0x088A9688u, Class_08CC2DF8_forward_float_or_one, Float, (Game &game, Ptr<Object_088A95A4> self)) {
     const Ptr<Object_088A95A4_result> object = self->f8;
     if (object != 0u) return func_08956E84(game, object->fC, self->f4);
     return 1.0f;
 }
 
-// func_088A9688 with other constants:
+// Class_08CC2DF8_forward_float_or_one with other constants:
 GT_FUNCTION(0x088A96B0u, func_088A96B0, Float, (Game &game, Ptr<Object_088A95A4> self)) {
     const Ptr<Object_088A95A4_result> object = self->f8;
     if (object != 0u) return func_08956E6C(game, object->fC, self->f4);
@@ -525,9 +525,9 @@ GT_FUNCTION(0x088A96D8u, Class_08CC2DF8_get_indexed_float_or_zero, Float, (Game 
     return 0.0f;
 }
 
-// func_088A9730(this): func_08946C58(owner, +0x4, x) with x the float +0x54 of get_indexed_state_member(object,
+// Class_08CC2DF8_interpolate_indexed_state_value(this): func_08946C58(owner, +0x4, x) with x the float +0x54 of get_indexed_state_member(object,
 // +0x4), for the object at +0xC of +0x8 and its owner at +0xC; 0.0 without +0x8.
-GT_FUNCTION(0x088A9730u, func_088A9730, Float, (Game &game, Ptr<Object_088A95A4> self)) {
+GT_FUNCTION(0x088A9730u, Class_08CC2DF8_interpolate_indexed_state_value, Float, (Game &game, Ptr<Object_088A95A4> self)) {
     Ptr<Object_088A9730_answer> answer = 0u;
     const Ptr<Object_088A95A4_result> holder = self->f8;
     if (holder == 0u) return 0.0f;
@@ -1010,7 +1010,7 @@ GT_FUNCTION(0x088AB024u, func_088AB024, Void, (Game &game, Ptr<Object_088AA698> 
 
 // The parent takes this/a1/a2/a3; the words at +0 and +4..+0x1C are cleared, the block at +0x20 is built, +0x48 set to
 // -1, the byte at +0x2DC cleared and the words +0x4C..+0x58 cleared; v0 is -1.
-GT_FUNCTION(0x088AB18Cu, func_088AB18C, Word, (Game &game, Ptr<Object_088AB18C> self)) {
+GT_FUNCTION(0x088AB18Cu, construct_object_with_light_mutex, Word, (Game &game, Ptr<Object_088AB18C> self)) {
     GT_FRAME(0x10u);
     self->f0 = 0u;
     for (u32 offset = 0x4u; offset <= 0x1Cu; offset += 4u) put(game, self + offset, 0u);
@@ -1026,7 +1026,7 @@ GT_FUNCTION(0x088AB18Cu, func_088AB18C, Word, (Game &game, Ptr<Object_088AB18C> 
 GT_FUNCTION(0x088AB2F0u, Class_08CC2EA8_construct, Word, (Game &game, Ptr<Object_088AB2F0> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088AB1F0> obj = static_cast<u32>(operator_new(game, 0x02E0u));
-    func_088AB1F0(game, obj);
+    reset_object_with_light_mutex(game, obj);
     self->f0 = obj;
     u32 result = 0x08D70000u;
     const Ptr<s8> guard = table_08D75F38;

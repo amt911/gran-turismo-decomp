@@ -19,10 +19,10 @@ using namespace structured;
 
 // Destroys a node list linked at +8: for each node its child list at +0xC (recursively), then the pointer it owns at +0x14, then the node.
 // Arguments: the list's owner (only handed down the recursion) and the first node.
-GT_FUNCTION(0x08C512F4u, func_08C512F4, Void, (Game &game, u32 owner, Ptr<Object_08C512F4_1> node)) {
+GT_FUNCTION(0x08C512F4u, destroy_owned_node_list, Void, (Game &game, u32 owner, Ptr<Object_08C512F4_1> node)) {
     GT_FRAME(0x10u);
     while (node != 0u) {
-        func_08C512F4(game, owner, node->fC);
+        destroy_owned_node_list(game, owner, node->fC);
         const u32 owned = node->f14;
         const Ptr<Object_08C512F4_1> next = node->f8;
         if (owned != 0u) operator_delete_array(game, owned);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08C54D44u, set_stream_buffer, Word, (Game &game, Ptr<Object_08C54D
 
 // Constructs a stream object (argument 0) with its buffer part at +0xC: vtable words, the two virtual bases described by the
 // table at 0x08CDB0E0, cleared fields; then 0x08C54A7C attaches argument 1 to the part.
-GT_FUNCTION(0x08C55284u, func_08C55284, Word, (Game &game, Ptr<Object_08C550E4> object, u32 source)) {
+GT_FUNCTION(0x08C55284u, construct_stream_object_from_source, Word, (Game &game, Ptr<Object_08C550E4> object, u32 source)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08B6534C> part = address_of(object->fC);
     IosBase_construct(game, part);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08C55284u, func_08C55284, Word, (Game &game, Ptr<Object_08C550E4> 
 
 // Constructs a stream object (argument 0) with its buffer part at +8: vtable words and cleared fields, then 0x08C54A7C attaches
 // argument 1 to the part.
-GT_FUNCTION(0x08C55C74u, func_08C55C74, Word, (Game &game, Ptr<Object_08C55664> object, u32 source)) {
+GT_FUNCTION(0x08C55C74u, construct_subobject_stream_from_source, Word, (Game &game, Ptr<Object_08C55664> object, u32 source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C55D38> part = address_of(object->f8);
     IosBase_construct(game, pointer_cast<Object_08B6534C>(part));
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08C566ECu, unget_character, Word, (Game &game, Ptr<Object_08C566EC
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
     object->f4 = 0u;
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     if (local_0 != 0u) {
         const u32 base_offset = word(game, object->f0 - 0xCu);
         const Ptr<Object_08C566EC_buffer> buffer = word(game, object + base_offset + 0x78u);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08C56B9Cu, peek_character_2, Word, (Game &game, Ptr<Object_08C56B9
     GT_LOCAL(u8, local_0, 0u);
     u32 result = 0xFFFFFFFFu;
     object->f4 = 0u;
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     if (local_0 != 0u) {
         const u32 base_offset = word(game, object->f0 - 0xCu);
         const Ptr<Object_08C56B9C_buffer> buffer = word(game, object + base_offset + 0x78u);
@@ -146,12 +146,12 @@ GT_FUNCTION(0x08C56B9Cu, peek_character_2, Word, (Game &game, Ptr<Object_08C56B9
 
 // Reads and consumes the next byte of the stream object (argument 0). Returns it, or -1; marks +4 when a byte was read and
 // otherwise reports state bits (2 = end of buffer, 4 = nothing read) through 0x08C54CFC.
-GT_FUNCTION(0x08C57470u, func_08C57470, Word, (Game &game, Ptr<Object_08C57470> object)) {
+GT_FUNCTION(0x08C57470u, read_stream_byte_and_set_flags, Word, (Game &game, Ptr<Object_08C57470> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
     u32 result = 0xFFFFFFFFu;
     object->f4 = 0u;
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     u32 flags = 0u;
     if (local_0 != 0u) {
         const u32 base_offset = word(game, object->f0 - 0xCu);

@@ -55,11 +55,11 @@ u32 copy_range_u32(Game &game, u32 at, u32 last, u32 dest, u32 stride, u32 const
 
 } // namespace
 
-GT_FUNCTION(0x08B859C4u, func_08B859C4, Word, (Game &game, u32 at, Ptr<Object_08B859C4_1> last, Ptr<u32> dest)) {
+GT_FUNCTION(0x08B859C4u, copy_construct_u32_holders, Word, (Game &game, u32 at, Ptr<Object_08B859C4_1> last, Ptr<u32> dest)) {
     return copy_range_u32(game, at, last, dest, 4u, 0x08A76ABCu);
 }
 
-GT_FUNCTION(0x08B96910u, func_08B96910, Word, (Game &game, Ptr<Object_088B0AA0> at, Ptr<Object_088B0AA0> last, Ptr<Object_088B0AA0> dest)) {
+GT_FUNCTION(0x08B96910u, copy_four_byte_string_range, Word, (Game &game, Ptr<Object_088B0AA0> at, Ptr<Object_088B0AA0> last, Ptr<Object_088B0AA0> dest)) {
     return copy_range_u32(game, at, last, dest, 4u, 0x08B9432Cu);
 }
 
@@ -107,23 +107,23 @@ GT_FUNCTION(0x08C06790u, copy_vector4_range, Word, (Game &game, u32 at, u32 last
     return copy_range_u32(game, at, last, dest, 16u, 0x0896418Cu);
 }
 
-GT_FUNCTION(0x08C1238Cu, func_08C1238C, Word, (Game &game, u32 at, u32 last, u32 dest)) {
+GT_FUNCTION(0x08C1238Cu, copy_16_byte_element_range, Word, (Game &game, u32 at, u32 last, u32 dest)) {
     return copy_range_u32(game, at, last, dest, 16u, 0x089FA280u);
 }
 
-GT_FUNCTION(0x08C1AB7Cu, func_08C1AB7C, Word, (Game &game, u32 at, u32 last, Ptr<u32> dest)) {
+GT_FUNCTION(0x08C1AB7Cu, copy_4_byte_holder_range, Word, (Game &game, u32 at, u32 last, Ptr<u32> dest)) {
     return copy_range_u32(game, at, last, dest, 4u, 0x08A40C24u);
 }
 
-GT_FUNCTION(0x08C2B234u, func_08C2B234, Word, (Game &game, u32 at, u32 last, u32 dest)) {
+GT_FUNCTION(0x08C2B234u, copy_element_range, Word, (Game &game, u32 at, u32 last, u32 dest)) {
     return copy_range_u32(game, at, last, dest, 4u, 0x08AAE3A8u);
 }
 
-GT_FUNCTION(0x08C35428u, func_08C35428, Word, (Game &game, u32 at, u32 last, u32 dest)) {
+GT_FUNCTION(0x08C35428u, copy_holder_range, Word, (Game &game, u32 at, u32 last, u32 dest)) {
     return copy_range_u32(game, at, last, dest, 4u, 0x08AAE214u);
 }
 
-GT_FUNCTION(0x08C3BB54u, func_08C3BB54, Word, (Game &game, u32 at, Ptr<Object_08B859C4_1> last, Ptr<u32> dest)) {
+GT_FUNCTION(0x08C3BB54u, copy_u32_range_for_holder_vector, Word, (Game &game, u32 at, Ptr<Object_08B859C4_1> last, Ptr<u32> dest)) {
     return copy_range_u32(game, at, last, dest, 4u, 0x08AB6F6Cu);
 }
 

@@ -104,12 +104,12 @@ GT_FUNCTION(0x08A11180u, mActor_register_members, Word, (Game &game, Ptr<Object_
     register_attribute(game, object, text_08CA9604, 0x08A10468u, 0x08A10468u);
     bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14C48u, object, text_08CA9854, data_08C8E190);
     const auto [low, high] = copy_pair_084(game, frame, method_08C8E180);
-    return func_08C15C70(game, object, text_08CA985C, 0u, frame.at(8u));
+    return register_actor_property_with_pair(game, object, text_08CA985C, 0u, frame.at(8u));
 }
 
 // Event handler: when a2 is 2, builds three holders from a3, stores the first field into the target's +0x1C and swaps
 // the target's weak handle at +0x20.
-GT_FUNCTION(0x08A11A98u, func_08A11A98, Word, (Game &game, u32, u32 target_reference, u32 kind, Ptr<Object_08A11A98_3> source)) {
+GT_FUNCTION(0x08A11A98u, assign_target_value_and_weak_handle, Word, (Game &game, u32, u32 target_reference, u32 kind, Ptr<Object_08A11A98_3> source)) {
     GT_FRAME(0x30u);
     if (kind != 2u) {
         return 2u;
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08A12658u, Class_08CD03E0_load_by_request, Word, (Game &game, Ptr<
         if (archive == 0u) {
             return 0u;
         }
-        buffer = func_089A3348(game, archive, request, &owned_flag, &size_slot);
+        buffer = lookup_unit_entry_by_key(game, archive, request, &owned_flag, &size_slot);
         if (buffer == 0u) {
             return 0u;
         }
@@ -287,7 +287,7 @@ GT_FUNCTION(0x08A13604u, set_first_status_flag, Void, (Game &game, Ptr<Object_08
 }
 
 // Returns the byte at +0x1F7 of the object in a0, read between 0x08B34888 and 0x08B34B24 on its member at +0x10.
-GT_FUNCTION(0x08A13A30u, func_08A13A30, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
+GT_FUNCTION(0x08A13A30u, Class_08CD0418_read_locked_flag_byte, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
     const Ptr<Object_08ACD404_1> guard = address_of(self->f10);
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, guard);

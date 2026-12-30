@@ -36,12 +36,12 @@ GT_FUNCTION(0x08AC8D84u, Class_08CD67F0_remove_global_entry_by_name, Word, (Game
 
 // Tail-calls 0x08AC8E2C with (1, 0xFFFF).
 GT_FUNCTION(0x08AC8F5Cu, func_08AC8F5C, Void, (Game &game)) {
-    func_08AC8E2C(game, 1u, 0xFFFFu);
+    manage_eight_entry_table(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08AC8E2C with (0, 0xFFFF).
 GT_FUNCTION(0x08AC8F68u, func_08AC8F68, Void, (Game &game)) {
-    func_08AC8E2C(game, 0u, 0xFFFFu);
+    manage_eight_entry_table(game, 0u, 0xFFFFu);
 }
 
 // a2 is a name: 0x08AD337C(0x08D00000) gives an object (0 ends with 0); 0x08B10204(frame + 0x40, name, 1) builds a 0x3C-byte
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08AC99F4u, add_record_if_absent, Word, (Game &game, u32 self, u32 
         initialize_and_clear_fields_2(game, record);
         record->fC[1u] = self;
         record->fC[2u] = value;
-        func_08B1FBEC(game, &g_08D00114, record);
+        append_node_to_doubly_linked_list(game, &g_08D00114, record);
     }
     return record;
 }

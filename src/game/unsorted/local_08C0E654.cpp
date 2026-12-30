@@ -81,12 +81,12 @@ GT_FUNCTION(0x08C0E654u, assign_element_vector, Void, (Game &game, Ptr<Object_08
         Vector4_assign(inner, target, source);
         put(inner, target + 0x10u, word(inner, source + 0x10u));
     };
-    vector_assign(game, self, other, 5u, assign, with_words<func_08C0D7F8>, func_08BE5888, func_08C0D870);
+    vector_assign(game, self, other, 5u, assign, with_words<copy_20_byte_record_range>, func_08BE5888, func_08C0D870);
 }
 
 // Vector assignment `self = other` of 16-byte elements.
 GT_FUNCTION(0x08C12E58u, assign_vector_4, Word, (Game &game, Ptr<Object_089ACCA0_3> self, u32 other)) {
-    return vector_assign(game, self, other, 4u, with_words<func_089FB570>, copy_elements_3, with_words<func_08C12060>, with_words<func_08C12284>);
+    return vector_assign(game, self, other, 4u, with_words<assign_element_vector_and_word>, copy_elements_3, with_words<destroy_element_range_2>, with_words<destroy_element_range_3>);
 }
 
 } // namespace gt::game

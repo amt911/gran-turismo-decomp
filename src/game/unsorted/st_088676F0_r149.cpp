@@ -27,7 +27,7 @@ GT_FUNCTION(0x088676F0u, update_voice_weights, Void, (Game &game, Ptr<Object_088
     GT_LOCAL(Object_088A3BD0_1, local_0, 0u);
     put(game, frame.at(0x84u), voices);
     put(game, frame.at(0x88u), skip);
-    const Ptr<Object_08892F74> base = func_08893788(game, address_of(self->f600));
+    const Ptr<Object_08892F74> base = get_voice_table_record(game, address_of(self->f600));
     Ptr<Object_088676F0_begin> begin = list->f0;
     const u32 end = list->f4;
     put(game, frame.at(0x80u), end);

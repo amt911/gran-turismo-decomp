@@ -149,7 +149,7 @@ GT_FUNCTION(0x08AB4698u, hRegexp_destroy_and_free, Void, (Game &game, Ptr<hRegex
     GT_FRAME(0x20u);
     self->f0 = methods_08CD4A58;
     release_string_385(game.rt, game.ctx, self->f24, frame.at(0u));
-    func_08B1E9F0(game, address_of(self->f14));
+    destroy_hregexp_member(game, address_of(self->f14));
     SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     free_memory(game, self);
 }
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08AB4864u, create_regexp_object, Void, (Game &game, Ptr<u32> self)
 
 // Destructor for the object at `self`: sets the vtable 0x08CD5798, releases the two reference-counted strings at +0x2C and
 // +0x28, then clears the vector at +0x1C and frees its storage before 0x08A5BB5C(self).
-GT_FUNCTION(0x08AB5174u, func_08AB5174, Word, (Game &game, Ptr<Object_08AB500C> self)) {
+GT_FUNCTION(0x08AB5174u, destroy_string_vector_object, Word, (Game &game, Ptr<Object_08AB500C> self)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08C37A54> vector = address_of(self->f1C);
     self->f0 = methods_08CD5798;

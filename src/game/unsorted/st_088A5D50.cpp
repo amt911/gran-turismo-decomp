@@ -42,7 +42,7 @@ GT_FUNCTION(0x088A5D50u, create_level_record_data, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x088A7C20u, find_element_index_by_key, Word, (Game &game, Ptr<Object_088A7C20> object, u32 key, u32 a2, u32 a3)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 found = func_08AF569C(game, object, key, a2, a3);
+    const u32 found = find_128_byte_element_by_key(game, object, key, a2, a3);
     if (found == 0u) {
         return 0xFFFFFFFFu;
     }

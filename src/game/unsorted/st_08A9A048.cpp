@@ -113,7 +113,7 @@ GT_FUNCTION(0x08A9C650u, append_string_locked_2, Void, (Game &game, Ptr<Object_0
 
 // Under the lock at self + 0x4C, looks up key in the map at self + 0xC (0x08C2FA50) and answers the word at +0x14 of the entry
 // (0 when it is the sentinel at self + 0x10), then unlocks.
-GT_FUNCTION(0x08A9C70Cu, func_08A9C70C, Word, (Game &game, Ptr<Object_08A9BED4> self, Ptr<u32> key)) {
+GT_FUNCTION(0x08A9C70Cu, lookup_locked_map_value, Word, (Game &game, Ptr<Object_08A9BED4> self, Ptr<u32> key)) {
     GT_FRAME(0x10u);
     const u32 member = self + 0x4Cu;
     gt_libc_page_heap_heap_lock(game, member);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08A9C70Cu, func_08A9C70C, Word, (Game &game, Ptr<Object_08A9BED4> 
 // answers 1 if it was called, 0 otherwise.
 GT_FUNCTION(0x08A9C778u, call_method_by_key, Word, (Game &game, Ptr<Object_08A9BED4> self, Ptr<u32> key, Ptr<Object_08A9C1C0_3> context)) {
     GT_FRAME(0x10u);
-    const u32 method = func_08A9C70C(game, self, key);
+    const u32 method = lookup_locked_map_value(game, self, key);
     u32 called = 0u;
     if (method != 0u) {
         call_pointer(game, method, {context});

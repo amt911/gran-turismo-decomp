@@ -146,7 +146,7 @@ GT_FUNCTION(0x089909FCu, func_089909FC, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BF08A8(game);
+        object = get_empty_textbox_face_property_map(game);
     }
     func_089908D8(game, object);
 }
@@ -401,14 +401,14 @@ GT_FUNCTION(0x08991B04u, mSequenceActor_forget_class, Word, (Game &game)) {
     return ((data_08CFC3AC) & 0xFFFF0000u);
 }
 
-// mSequenceActor_forward_to_child_and_base(this): the virtual +0x1B8 of the object at +0x9C when set, then func_08A10C54(this).
+// mSequenceActor_forward_to_child_and_base(this): the virtual +0x1B8 of the object at +0x9C when set, then mActor_set_flag_clear_lower_flag(this).
 GT_FUNCTION(0x08991B98u, mSequenceActor_forward_to_child_and_base, Word, (Game &game, Ptr<mSequenceActor> self)) {
     const Ptr<Object_08991E44_result> object = self->f9C;
     if (object != 0u) {
         GT_FRAME(0x10u);
         call_slot(game, object, 0x1B8u, {object});
     }
-    return func_08A10C54(game, pointer_cast<Object_08A10A88>(self));
+    return mActor_set_flag_clear_lower_flag(game, pointer_cast<Object_08A10A88>(self));
 }
 
 GT_FUNCTION(0x08991BD8u, mSequenceActor_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -464,8 +464,8 @@ GT_FUNCTION(0x08991DACu, mSequenceActor_holder_from_2, Word, (Game &game, u32 se
     return mSequenceActor_take_or_empty(game, self, handle);
 }
 
-// func_08991DEC(this): virtual +0x198 of each attachment (+0x84, next +0x54), then this's virtual +0x19C.
-GT_FUNCTION(0x08991DECu, func_08991DEC, Void, (Game &game, Ptr<mSequenceActor> self)) {
+// mSequenceActor_call_attachment_virtuals(this): virtual +0x198 of each attachment (+0x84, next +0x54), then this's virtual +0x19C.
+GT_FUNCTION(0x08991DECu, mSequenceActor_call_attachment_virtuals, Void, (Game &game, Ptr<mSequenceActor> self)) {
     {
         GT_FRAME(0x10u);
         for (Ptr<Object_08991E44_result> item = self->f78.fC; item != 0u; item = item->f54)
@@ -1080,7 +1080,7 @@ GT_FUNCTION(0x08993480u, set_node, Void, (Game &game, Ptr<Object_08808D54> self,
 
 // mScrollbar_update_size_from_children(this): lays out this's children (+0xF4, next func_08968A38) that are_both_checks_passed accepts —
 // the three special ones (+0x138 / +0x13C / +0x140) on the line layout (add_item_to_line, started from +0x120
-// by func_08A17BD0), the rest on the free one (grow_extent_to_fit) — then sizes this to the larger of the two
+// by construct_bound_accumulator), the rest on the free one (grow_extent_to_fit) — then sizes this to the larger of the two
 // (set_second_float_pair_oriented).
 GT_FUNCTION(0x089934ECu, mScrollbar_update_size_from_children, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_08809BB0_1> argument)) {
     GT_FRAME(0x30u);
@@ -1088,7 +1088,7 @@ GT_FUNCTION(0x089934ECu, mScrollbar_update_size_from_children, Void, (Game &game
     GT_LOCAL(Object_08A16CFC, free, 0u);
     (void)mComposite_update_children_inherit_flags(game, pointer_cast<Object_08A00AB0>(self), argument);
     if (move_flag_bit_up(game, pointer_cast<Object_08968DE4>(self)) == 0u) return;
-    (void)func_08A17BD0(game, pointer_cast<Object_08A17BD0>(&line), self + 288u);
+    (void)construct_bound_accumulator(game, pointer_cast<Object_08A17BD0>(&line), self + 288u);
     (void)func_08A16CFC(game, &free);
     for (Ptr<Object_08808D54> child = self->fF4; child != 0u; child = func_08968A38(game, child)) {
         if (are_both_checks_passed(game, pointer_cast<Object_08965BE0>(self), pointer_cast<Object_08965BE0>(child)) == 0u) continue;
@@ -1106,9 +1106,9 @@ GT_FUNCTION(0x089934ECu, mScrollbar_update_size_from_children, Void, (Game &game
     set_second_float_pair_oriented(game, pointer_cast<Object_08A17B68>(&line), self, width, height);
 }
 
-// mScrollbar_layout_children(this, arg): when func_089673F4(this) answers non-zero a transform is built (func_08A17C48(sp + 0x18, this + 0x120), func_08A16EA4(sp + 8), fit_layout(sp + 0x18, this), get_content_rectangle(sp + 8, this)) and every child c of this[0xF4] (next = func_08968A38(c)) for which are_both_checks_passed(this, c) answers non-zero is handled by the kind of c: this[0x138] == c: place_item_in_line(sp + 0x18, c) and
+// mScrollbar_layout_children(this, arg): when func_089673F4(this) answers non-zero a transform is built (construct_layout_transform(sp + 0x18, this + 0x120), func_08A16EA4(sp + 8), fit_layout(sp + 0x18, this), get_content_rectangle(sp + 8, this)) and every child c of this[0xF4] (next = func_08968A38(c)) for which are_both_checks_passed(this, c) answers non-zero is handled by the kind of c: this[0x138] == c: place_item_in_line(sp + 0x18, c) and
 // get_rectangle_maybe_transposed(sp + 0x18, c, this + 0x148, 0, this + 0x14C, 0); c == this[0x13C] or this[0x140]: place_item_in_line(sp + 0x18, c); anything else: layout_in_rectangle(sp + 8, c). Then k = get_valid_node(this) (nothing more when 0): mWidget_set_active(this[0x140], k[0x1D]) (when the object is non-null) and mWidget_set_active(this[0x13C], k[0x1C]); height_ratio = k[0x18], width_ratio = k[0x14] (callee-saved floats, restored); s2 = 1 when this[0x134] is 0 or
-// when it is 1 and height_ratio < 1.0f. With this[0x138] non-zero func_08A17C48(sp + 0x18, this + 0x120) is rebuilt and apply_optional_rect(sp + 0x18, this[0x138], sp, 0, sp + 4, 0) runs with sp[0] = this[0x148] + width_ratio * this[0x14C] and sp[4] = height_ratio * this[0x14C]; a non-zero s2 ends with mComposite_apply_to_each_child(this, arg). v0 = the last callee's.
+// when it is 1 and height_ratio < 1.0f. With this[0x138] non-zero construct_layout_transform(sp + 0x18, this + 0x120) is rebuilt and apply_optional_rect(sp + 0x18, this[0x138], sp, 0, sp + 4, 0) runs with sp[0] = this[0x148] + width_ratio * this[0x14C] and sp[4] = height_ratio * this[0x14C]; a non-zero s2 ends with mComposite_apply_to_each_child(this, arg). v0 = the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (child == word(rt, self + 0x138u)) {`; `} else if (child == word(rt, self + 0x13Cu) || child == word(rt, self + 0x140u)) {`; `} else {`; `if (kind == 0u) return;`; `if (word(rt, self + 0x140u) != 0u) (void)call_set(rt, ctx, 0x089687D8u, {word(rt, self + 0x140u), byte_u(rt...`; `if (word(rt, self + 0x13Cu) != 0u) (void)call_set(rt, ctx, 0x089687D8u, {word(rt, self + 0x13Cu), byte_u(rt...`; `if (word(rt, self + 0x138u) != 0u) {`
 GT_FUNCTION(0x089936C4u, mScrollbar_layout_children, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_08809BB0_1> arg)) {
     GT_FRAME(0x60u);
@@ -1117,7 +1117,7 @@ GT_FUNCTION(0x089936C4u, mScrollbar_layout_children, Void, (Game &game, Ptr<Obje
     GT_LOCAL(Object_08A17B38, transform, 0x18u);
     GT_LOCAL(Vector4, local, 8u);
     if (func_089673F4(game, pointer_cast<Object_089673F4>(self)) != 0u) {
-        func_08A17C48(game, pointer_cast<Object_08A17C10>(&transform), self + 0x120u);
+        construct_layout_transform(game, pointer_cast<Object_08A17C10>(&transform), self + 0x120u);
         func_08A16EA4(game, address_of(local));
         fit_layout(game, pointer_cast<Object_08A17C80>(&transform), self);
         get_content_rectangle(game, &local, self);
@@ -1145,7 +1145,7 @@ GT_FUNCTION(0x089936C4u, mScrollbar_layout_children, Void, (Game &game, Ptr<Obje
     bool finish = mode == 0u;
     if (mode == 1u) finish = height_ratio < 1.0f;
     if (self->f138.f0 != 0u) {
-        func_08A17C48(game, pointer_cast<Object_08A17C10>(&transform), self + 0x120u);
+        construct_layout_transform(game, pointer_cast<Object_08A17C10>(&transform), self + 0x120u);
         const float scale = float_of(self->f144.f8), base = float_at(game, self + 0x148u);
         local_0 = base + hot::psp_mul(width_ratio, scale);
         local_4 = hot::psp_mul(height_ratio, scale);  // the delay slot of the jal

@@ -55,7 +55,7 @@ GT_FUNCTION(0x089EC788u, func_089EC788, Word, (Game &game, Ptr<Object_089EC788> 
     return count;
 }
 
-GT_FUNCTION(0x089EC798u, func_089EC798, Void, (Game &game, Ptr<Object_089EC798> self)) {
+GT_FUNCTION(0x089EC798u, call_held_object_callback_before_release, Void, (Game &game, Ptr<Object_089EC798> self)) {
     const Ptr<Object_089EC798_object> object = self->f10;
     if (object == 0u) return;
     const Ptr<Object_089EC798_answer> answer = object->f0;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x089ECD64u, Class_08CCFA30_destroy, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     const Ptr<Object_089ECBAC_result> members = self + 0x14u;
     self->f0 = methods_08CCFA30;
-    func_089EC798(game, self);
+    call_held_object_callback_before_release(game, self);
     func_08C0A850(game, self->f14, members->f4);
     const u32 begin = self->f14;
     if (begin != 0u) free_memory(game, begin);
@@ -527,7 +527,7 @@ GT_FUNCTION(0x089EDC38u, mGraphFace_enlist_class, Void, (Game &game, u32 phase, 
             const u32 low = pair_value->f0;
             slot->f0 = low;
             slot->f4 = high;
-            func_08C0AAC4(game, object, text, slot);
+            init_m(game, object, text, slot);
         };
         add(pointer_cast<Object_089EDC38_pair_value_add>(method_08C8D838), sp + 0x38, &g_08CF585C, text_08CA7E20);
         add(pointer_cast<Object_089EDC38_pair_value_add>(method_08C8D830), sp + 0x30, &g_08CF584C, text_08CA7E2C);
@@ -884,7 +884,7 @@ GT_FUNCTION(0x089EF1E4u, func_089EF1E4, Void, (Game &game)) {
 
 GT_FUNCTION(0x089EF234u, func_089EF234, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C0B2D8(game);
+    const Ptr<Object_0896BF44> list = get_graph_face_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -979,7 +979,7 @@ GT_FUNCTION(0x089EFE94u, func_089EFE94, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C0B2D8(game);
+        object = get_graph_face_property_map(game);
     }
     func_089EFD70(game, object);
 }

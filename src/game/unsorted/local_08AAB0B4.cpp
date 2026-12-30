@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AAB0B4u, deserialize_from_stream, Void, (Game &game, Ptr<Object_
                 node->f8 = value;
                 node->f4 = 0u;
                 node->f0 = methods_08CD5368;
-                const Ptr<Object_08B5F174> position = func_08C31D6C(game, map, &key[0]);
+                const Ptr<Object_08B5F174> position = write_name_index_lower_bound(game, map, &key[0]);
                 Ptr<Object_08B5F174> entry = position;
                 bool insert = position == found;
                 if (!insert) {
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AAB0B4u, deserialize_from_stream, Void, (Game &game, Ptr<Object_
                 if (insert) {
                     String_copy(game, frame.at(0x18u), &key[0]);
                     put(game, frame.at(0x1Cu), 0u);
-                    entry = func_08C335FC(game, map, position, frame.at(0x18u));
+                    entry = write_name_index_hinted_insert(game, map, position, frame.at(0x18u));
                     release_string(game, frame.at(0x18u));
                 }
                 entry->f10.f4 = word(game, frame.at(0x20u));

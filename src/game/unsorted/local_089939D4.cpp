@@ -99,11 +99,11 @@ GT_FUNCTION(0x08995DB0u, mScrollClip_draw_and_update_scrollbars, Void, (Game &ga
         get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, &view_width, &view_height);
         get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object->f130), &content_width, &content_height, 0u, 0u);
         get_size_2(game, pointer_cast<Object_08965BE0>(object->f130), &position_x, &position_y);
-        const Ptr<Object_08A0E918> horizontal = func_08994810(game, object);
+        const Ptr<Object_08A0E918> horizontal = get_horizontal_scrollbar(game, object);
         if (horizontal != 0u) {
             set_fade_window(game, horizontal, -content_width, view_width, position_x, object->f13C);
         }
-        const Ptr<Object_08A0E918> vertical = func_089948A8(game, object);
+        const Ptr<Object_08A0E918> vertical = get_vertical_scrollbar(game, object);
         if (vertical != 0u) {
             set_fade_window(game, vertical, -content_height, view_height, position_y, object->f140);
         }
@@ -163,14 +163,14 @@ GT_FUNCTION(0x089E67FCu, mIconBox_destroy_2, Word, (Game &game, Ptr<mIconBox> se
         for (u32 cursor = self + 0x180u; cursor != arrays;) {
             cursor -= 0xCu;
             visible.set(0u, cursor);
-            func_08C02614(game, Ptr<Object_089E67FC_cursor>(cursor)->f0, Ptr<Object_089E67FC_cursor>(cursor)->f4, frame.at(0u));
+            destroy_listbox_vector_holders(game, Ptr<Object_089E67FC_cursor>(cursor)->f0, Ptr<Object_089E67FC_cursor>(cursor)->f4, frame.at(0u));
             const u32 data = Ptr<Object_089E67FC_cursor>(cursor)->f0;
             if (data != 0u) free_memory(game, data);
         }
         visible.set(0u, arrays - 0xCu);  // the exit branch's delay slot steps once more
     }
     gt_core_holder_destroy(game, address_of(self->f15C));
-    return func_0899AFCC(game, self);
+    return destroy_iconbox_base(game, self);
 }
 
 } // namespace gt::game

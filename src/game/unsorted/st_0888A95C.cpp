@@ -112,7 +112,7 @@ GT_FUNCTION(0x0888D20Cu, Class_08CC1B78_dispatch_or_post_message, Void, (Game &g
         const Ptr<Object_0888D20C_message> message = func_0889414C(game, self->fC);
         if (message->f0 == 9u && !(signed_of(session->f1C) < signed_of(message->f4))) {
             const Ptr<Object_0888D20C_race> race = get_slot_subobject(game, self->f4, second);
-            func_0888D088(game, self, first, second, race->f74, 1u);
+            check_limit_then_call_virtual(game, self, first, second, race->f74, 1u);
             return;
         }
     }

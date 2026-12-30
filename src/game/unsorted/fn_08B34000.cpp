@@ -26,7 +26,7 @@ GT_FUNCTION(0x08B34060u, register_memory_stick_callback_once, Void, (Game &game)
     GT_FRAME(0x20u);
     const s32 existing = static_cast<s32>(g_08D69274);
     if (existing > 0) return;
-    const u32 created = func_08B2ECAC(game, text_08CB54F0, 0x08B34270u, 0u);
+    const u32 created = create_callback_on_owner_thread(game, text_08CB54F0, 0x08B34270u, 0u);
     put(game, frame.at(0u), created);
     g_08D69274 = created;
     platform::devctl(game, text_08CB54FC, 0x02415821u, frame.at(0u), 4, 0u, 0);
@@ -153,8 +153,8 @@ GT_FUNCTION(0x08B345D8u, try_lock_recursive_mutex, Word, (Game &game, Ptr<Object
     return locked;
 }
 
-// func_08B3467C with other constants:
-GT_FUNCTION(0x08B3464Cu, func_08B3464C, Word, (Game &game, Ptr<Object_08B3464C> self)) {
+// reset_recursive_lock_record with other constants:
+GT_FUNCTION(0x08B3464Cu, reset_record, Word, (Game &game, Ptr<Object_08B3464C> self)) {
     self->f24 = 0xFFFFFFFFu;
     for (u32 offset = 0; offset <= 20u; offset += 4u) put(game, self + offset, 0u);
     self->f18 = 0xFFFFFFFFu;
@@ -163,8 +163,8 @@ GT_FUNCTION(0x08B3464Cu, func_08B3464C, Word, (Game &game, Ptr<Object_08B3464C> 
     return 0xFFFFFFFFu;
 }
 
-// func_08B3467C(this): resets a record: words +0..+0x14 and +0x20 to 0, +0x18, +0x1C and +0x24 to -1.
-GT_FUNCTION(0x08B3467Cu, func_08B3467C, Word, (Game &game, Ptr<Object_08ACD404_1> self)) {
+// reset_recursive_lock_record(this): resets a record: words +0..+0x14 and +0x20 to 0, +0x18, +0x1C and +0x24 to -1.
+GT_FUNCTION(0x08B3467Cu, reset_recursive_lock_record, Word, (Game &game, Ptr<Object_08ACD404_1> self)) {
     self->f24 = 0xFFFFFFFFu;
     for (u32 offset = 0; offset <= 20u; offset += 4u) put(game, self + offset, 0u);
     self->f18 = 0xFFFFFFFFu;
@@ -181,12 +181,12 @@ GT_FUNCTION(0x08B346B4u, func_08B346B4, Void, (Game &)) {
 
 // tail_a1_one rows
 GT_FUNCTION(0x08B34880u, func_08B34880, Void, (Game &game, Ptr<Object_08ACD404_1> lock)) {
-    func_08B34748(game, lock, 1u);
+    acquire_recursive_lock_with_flag(game, lock, 1u);
 }
 
 // tail_a1_zero rows
 GT_FUNCTION(0x08B34888u, RecursiveLock_acquire, Void, (Game &game, Ptr<Object_08ACD404_1> lock)) {
-    func_08B34748(game, lock, 0u);
+    acquire_recursive_lock_with_flag(game, lock, 0u);
 }
 
 // 0x08B3498C: 0x08B34890(caller's object, 1) — the delay slot sets a1.
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08B3498Cu, try_acquire_with_flag, Word, (Game &game, Ptr<Object_08
 }
 
 // Releases one owned lock on `self`; `handover` (low byte) allows handing it to the next owner. Returns the lock result in both words.
-GT_FUNCTION(0x08B349C4u, func_08B349C4, DoubleWord, (Game &game, Ptr<Object_08ACD404_1> self, u32 handover)) {
+GT_FUNCTION(0x08B349C4u, release_recursive_lock_with_handover, DoubleWord, (Game &game, Ptr<Object_08ACD404_1> self, u32 handover)) {
     const u32 handover_flag = handover & 0xFFu;
     GT_FRAME(0x20u);
     const u32 thread = get_current_thread_id_2(game);
@@ -252,11 +252,11 @@ GT_FUNCTION(0x08B349C4u, func_08B349C4, DoubleWord, (Game &game, Ptr<Object_08AC
 }
 
 GT_FUNCTION(0x08B34B1Cu, func_08B34B1C, Word, (Game &game, Ptr<Object_08ACD404_1> self)) {
-    return static_cast<u32>(func_08B349C4(game, self, 1u));
+    return static_cast<u32>(release_recursive_lock_with_handover(game, self, 1u));
 }
 
 GT_FUNCTION(0x08B34B24u, RecursiveLock_release, DoubleWord, (Game &game, Ptr<Object_08ACD404_1> self)) {
-    return func_08B349C4(game, self, 0u);
+    return release_recursive_lock_with_handover(game, self, 0u);
 }
 
 // pulse_first_waiter(this): between get_current_thread_id_2 and the import stub func_08C7A888 (whose result is handed to the stub func_08C7A8A8 by the final tail call):
@@ -656,7 +656,7 @@ GT_FUNCTION(0x08B37710u, Class_08CDA8D8_construct_2, Void, (Game &game, Ptr<Obje
 // table row of the state (word +0xC, 8 bytes a row) and the row word (+0 for kind 2, +4 for kind 3) takes the distance (state[+0x14] - state[+0]) when the
 // row's value is below it. Any other kind asks the object's virtual +0x10(object, state) and, when that is nonzero, recurses and keeps the larger size.
 // The best starts at the word +0x14 for a node whose byte +4 is nonzero, else 0.
-GT_FUNCTION(0x08B3772Cu, func_08B3772C, Word, (Game &game, Ptr<Object_08B3772C> tree, Ptr<Object_08B3772C_1> node, Ptr<Object_08B3772C_2> state)) {
+GT_FUNCTION(0x08B3772Cu, evaluate_tree_node_distances, Word, (Game &game, Ptr<Object_08B3772C> tree, Ptr<Object_08B3772C_1> node, Ptr<Object_08B3772C_2> state)) {
     GT_FRAME(0x20u);
     const u32 saved_position = state->f14;
     u32 best = node->f4 != 0u ? saved_position : 0u;
@@ -667,7 +667,7 @@ GT_FUNCTION(0x08B3772Cu, func_08B3772C, Word, (Game &game, Ptr<Object_08B3772C> 
     };
     const auto recurse = [&](Ptr<Object_08B3772C_child> child) {
         const Ptr<Object_08B3772C_1> sub_node = tree->f4 + (child->f8 << 3);
-        return func_08B3772C(game, tree, sub_node, state);
+        return evaluate_tree_node_distances(game, tree, sub_node, state);
     };
     // The kinds 2 and 3: recurse, and when the result beats `best` record the distance in the row's word at `column`.
     const auto account = [&](Ptr<Object_08B3772C_child> child, u32 column) {

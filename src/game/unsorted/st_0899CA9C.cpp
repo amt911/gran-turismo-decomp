@@ -93,7 +93,7 @@ GT_FUNCTION(0x0899D908u, mScaleBar_construct, Void, (Game &game, Ptr<mScaleBar> 
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_089A2528(game, pointer_cast<mBox>(self));
+    construct_box_base(game, pointer_cast<mBox>(self));
 
     const u32 flags = with_bit_field(self->f13C | 3u, 0u, 2u, 5u);
     self->f0 = methods_08CCB5F8;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x089A2074u, mScalarInterpolator_insert_element_after_index, Word, (
     const Ptr<Object_08BE5A78> list = address_of(self->fA8);
     if (signed_of(index) >= 0 && signed_of(index) < signed_of(call_virtual(game, self, 0x1C8u, {self}).v0)) {
         const u32 entry = list->f0 + index * 40u;
-        return func_08BF5450(game, list, entry + 0x28u, entry);
+        return append_vector_element_in_place(game, list, entry + 0x28u, entry);
     }
     Class_08CCF440_construct_2(game, frame.at(0u));
     const Ptr<Object_089A0774> cursor = pointer_cast<Object_089A0774>(list->f4);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x089A2074u, mScalarInterpolator_insert_element_after_index, Word, (
     put(game, frame.at(0x20u), 0u);
     put(game, frame.at(0x24u), 0u);
     if (cursor == end) {
-        func_08BF5120(game, list, cursor, frame.at(0u));
+        insert_vector_element_with_reallocation(game, list, cursor, frame.at(0u));
     } else {
         Ptr<Object_089A0774> last = cursor;
         if (cursor != 0u) {
@@ -205,9 +205,9 @@ GT_FUNCTION(0x089A4070u, build_default_focus_list, Void, (Game &game, Ptr<Object
 
 // Looks `key` (a2) up in the container at self+0x16C. Returns 0 when it is not there; else 1, after storing the found
 // node's value in the holder `out` (a1) unless that holder is the node's own.
-GT_FUNCTION(0x089A4284u, func_089A4284, Word, (Game &game, Ptr<Object_089A41A8> self, Ptr<u32> out, Ptr<u32> key)) {
+GT_FUNCTION(0x089A4284u, lookup_value_in_container, Word, (Game &game, Ptr<Object_089A41A8> self, Ptr<u32> out, Ptr<u32> key)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089A4284_node> node = func_08BF63A8(game, self + 0x16Cu, key);
+    const Ptr<Object_089A4284_node> node = find_holder_map_entry(game, self + 0x16Cu, key);
     const bool found = self + 0x170u != node;
     if (found && out != node + 0x14u) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), node->f14);
     return found ? 1u : 0u;
@@ -239,8 +239,8 @@ GT_FUNCTION(0x089A5AB0u, mRootWindow_destroy, Word, (Game &game, Ptr<Object_0896
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
     self->f38 = methods_08CBAF78;
-    func_08BF7980(game, address_of(self->f16C), self->f16C.f8);
-    func_08BF738C(game, self + 0x154u, word(game, self + 0x15Cu));
+    destroy_holder_tree(game, address_of(self->f16C), self->f16C.f8);
+    destroy_weak_ref_tree(game, self + 0x154u, word(game, self + 0x15Cu));
     gt_core_holder_destroy(game, address_of(self->f150));
     const Ptr<Object_08808D54> held = self->f144;
     if (held != 0u) gt_core_object_release_weak(game, held);
@@ -256,7 +256,7 @@ GT_FUNCTION(0x089A5AB0u, mRootWindow_destroy, Word, (Game &game, Ptr<Object_0896
 // the two empty containers at +0x154 and +0x16C. Returns the flags word at +0x60 with bit 3 set.
 GT_FUNCTION(0x089A5DD0u, mRootWindow_construct_2, Word, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x20u);
-    func_089A2528(game, pointer_cast<mBox>(self));
+    construct_box_base(game, pointer_cast<mBox>(self));
     self->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
     self->f38 = methods_08CBAF78;
     self->f120 = 0u;

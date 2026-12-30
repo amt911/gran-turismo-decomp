@@ -150,7 +150,7 @@ GT_FUNCTION(0x08C2CC88u, Class_08CD44A8_invoke_member_with_string, Void, (Game &
     registers.set(1u, second_result);
     registers.set(0u, third_result);
     call_pointer(game, second_target, {second_result, second_index, output_pointer});
-    func_08C2C9C0(game, third_result, second_result);
+    assign_converted_holder(game, third_result, second_result);
     if (output != third_result) gt_core_holder_reset(game, output, word(game, third_result));
     gt_core_holder_destroy(game, third_result);
     gt_core_holder_destroy(game, second_result);

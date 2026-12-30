@@ -122,7 +122,7 @@ GT_FUNCTION(0x089D7300u, initialize_static_tables_3, Word, (Game &game, u32 mode
         const u32 second = word(game, entry.source + 4u);
         put(game, frame.at(entry.slot), first);
         put(game, frame.at(entry.slot + 4u), second);
-        result = func_08C044A0(game, entry.name, entry.label, frame.at(entry.slot));
+        result = init_static_table_global_node(game, entry.name, entry.label, frame.at(entry.slot));
     }
     return result;
 }
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A0D214u, mBox_enlist_class, Word, (Game &game, u32 mode, u32 val
         const u32 second = word(game, entry.source + 4u);
         put(game, frame.at(entry.slot), first);
         put(game, frame.at(entry.slot + 4u), second);
-        result = func_08C14738(game, entry.name, entry.label, frame.at(entry.slot));
+        result = init_and_push_box_node(game, entry.name, entry.label, frame.at(entry.slot));
     }
     return result;
 }

@@ -18,16 +18,16 @@ namespace {
 // Shuts the sub-modules down and releases the two handles and the block held by the module state at `state`.
 static void tear_down_modules(Game &game, u32 state) {
     release_global_buffer(game);
-    func_08ADDF3C(game);
+    release_global_object_2(game);
     release_and_clear_object(game);
     release_and_clear_table(game);
-    func_08ADB4BC(game);
+    release_global_object(game);
     shutdown_entry_system(game);
     shut_down_sound_system(game);
     const u32 second_handle = word(game, state + 0x28u);
-    if (second_handle != 0u) func_08AEB8C8(game, second_handle);
+    if (second_handle != 0u) release_semaphore_block(game, second_handle);
     const u32 first_handle = word(game, state + 0x24u);
-    if (first_handle != 0u) func_08AEB8C8(game, first_handle);
+    if (first_handle != 0u) release_semaphore_block(game, first_handle);
     const u32 block = word(game, state + 0x18u);
     if (block != 0u) call_hook_if_non_null(game, block);
 }

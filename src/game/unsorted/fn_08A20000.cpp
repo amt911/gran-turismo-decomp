@@ -326,7 +326,7 @@ GT_FUNCTION(0x08A2159Cu, release_held_sound_objects, Void, (Game &game, Ptr<mSou
     }
     const u32 second = self->f14;
     if (second != 0u) {
-        func_08ABC584(game, second);
+        release_held_sound(game, second);
         self->f14 = 0u;
     }
 }
@@ -716,7 +716,7 @@ GT_FUNCTION(0x08A23118u, mSoundContext_getOutputModeParameter, Void, (Game &game
     gt_core_holder_destroy(game, sp + 0x14);
     const u32 value = record->f24;
     field = word(game, word(game, sp + 0x1C) + 0x14) + 8;
-    const u32 formatted = func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF64C4), value);
+    const u32 formatted = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CF64C4), value);
     String_from_text(game, sp + 0xC, formatted, sp + 1);
     StringObject_make(game, sp + 0x10, sp + 0xC);
     text = word(game, sp + 0x10);

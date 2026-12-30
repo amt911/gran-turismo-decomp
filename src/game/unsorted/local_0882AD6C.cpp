@@ -83,7 +83,7 @@ void build_blocks(Game &game, u32 value, u32 count, u32 range) {
             put(game, record, block);
             put(game, record + 4u, block);
             put(game, record + 8u, block + size);
-            const u32 filled = func_08C0D7F8(game, word(game, range), word(game, range + 4u), block);
+            const u32 filled = copy_20_byte_record_range(game, word(game, range), word(game, range + 4u), block);
             put(game, record + 4u, filled);
             record += 0xCu;
         } while (count != done);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x0882BBBCu, MOrganizer_removeCourseGadget, Void, (Game &game, u32, 
     forward_converted_text(game, text_source, count, holder, 0x0885EDF8u, 0x3Cu, 0x088E0B78u);
 }
 
-GT_FUNCTION(0x08B956D8u, func_08B956D8, Word, (Game &game, Ptr<u8> begin, u32 end)) {
+GT_FUNCTION(0x08B956D8u, make_counted_string_range, Word, (Game &game, Ptr<u8> begin, u32 end)) {
     return make_counted_string(game, begin, end, data_08D75298, 0x08B93B20u, &g_08CBF760);
 }
 
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08C39C2Cu, read_int64, DoubleWord, (Game &game, Ptr<Object_08AB5F5
     return read_eight_bytes(game, self);
 }
 
-GT_FUNCTION(0x08C39E0Cu, func_08C39E0C, DoubleWord, (Game &game, Ptr<Object_08AB5F5C> self)) {
+GT_FUNCTION(0x08C39E0Cu, read_unsigned_long_via_eight_bytes, DoubleWord, (Game &game, Ptr<Object_08AB5F5C> self)) {
     return read_eight_bytes(game, self);
 }
 

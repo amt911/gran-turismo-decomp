@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B3EA88u, get_entry_at_percent, DoubleWord, (Game &game, Ptr<Obje
     return pair(self->f320[index].f0, self->f320[index].f4);
 }
 
-GT_FUNCTION(0x08C4B800u, func_08C4B800, Void, (Game &game, Ptr<Object_089E8408_current> self)) {
+GT_FUNCTION(0x08C4B800u, step_four_byte_work_vector, Void, (Game &game, Ptr<Object_089E8408_current> self)) {
     container_step(game, self, 0x08C498D4u);
 }
 

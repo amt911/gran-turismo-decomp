@@ -31,7 +31,7 @@ GT_FUNCTION(0x088171E4u, set_minimap_transform, Void, (Game &game, u32 source)) 
     GT_FRAME(0x130u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_08B10170(game, frame.at(0xC0u), source, frame.at(0x48u), 0x38u, 1u);
+    build_file_record_with_empty_ranges(game, frame.at(0xC0u), source, frame.at(0x48u), 0x38u, 1u);
     u32 from = frame.at(0xC0u);
     u32 to = frame.at(8u);
     do {

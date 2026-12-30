@@ -237,7 +237,7 @@ GT_FUNCTION(0x08AE4BB0u, execute_sequence_command, Word, (Game &game, Ptr<Object
         return 1u;
     }
     case 0xF4u: {
-        if (func_08AE3708(game, message) != 0u) {
+        if (advance_control_change_slot(game, message) != 0u) {
             return 1u;
         }
         keep_message(game, message, saved);

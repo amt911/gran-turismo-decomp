@@ -176,11 +176,11 @@ GT_FUNCTION(0x08BC55DCu, Class_08CC4CD0_construct_with_default_block, Word, (Gam
     const Ptr<Object_08BC55DC_object> object = static_cast<u32>(operator_new(game, 0x14u));
     init_static_plain_once(game);
     object->f0 = 100.0f;
-    func_08BC53B0(game);
+    init_static_object_four(game);
     object->f4 = 1000.0f;
-    func_08BC5480(game);
+    init_static_object_eight(game);
     object->f8 = 0u;
-    func_08BC5550(game);
+    init_static_object_once(game);
     object->fC = 0u;
     object->f10 = 0u;
     record->f0 = 0u;
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08BC5CE0u, Class_08CC4940_construct_with_new_object, Word, (Game &
     GT_FRAME(0x10u);
     const Ptr<Object_08BC5CE0_block> block = static_cast<u32>(operator_new(game, 0x18u));
     init_static_sized_once(game);
-    func_08BC5C54(game);
+    init_static_object_once_2(game);
     block->f10 = 1.0f;
     block->f0 = 0u;
     block->f4 = 0u;
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08BC5CE0u, Class_08CC4940_construct_with_new_object, Word, (Game &
     record->f0 = 0u;
     record->f4 = 0u;
     record->f8 = 0u;
-    func_08BC5A08(game, record, block, 0u);
+    wrap_handle_with_static_pair(game, record, block, 0u);
     record->f8 = 1u;
     return record;
 }

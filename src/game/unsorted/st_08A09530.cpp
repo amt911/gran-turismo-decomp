@@ -153,13 +153,13 @@ GT_FUNCTION(0x08A09530u, set_color_grid_enabled, Void, (Game &game, Ptr<mImageFa
     const Ptr<Object_089F9B34> begin = elements->f0[0u];
     const s32 size = signed_of(end - begin) >> 4;
     if (static_cast<u32>(count) < static_cast<u32>(size)) {
-        func_08C122C8(game, elements, begin + static_cast<u32>(count) * 16u, pointer_cast<Object_089F7BD4_1>(end));
+        erase_16_byte_range(game, elements, begin + static_cast<u32>(count) * 16u, pointer_cast<Object_089F7BD4_1>(end));
     } else {
-        func_08C12BDC(game, elements, end, static_cast<u32>(count - size), element);
+        fill_insert_16_byte_elements(game, elements, end, static_cast<u32>(count - size), element);
     }
     destroy_range_and_free(game, element);
     for (s32 i = 0; i < count; ++i) {
-        func_089FB570(game, elements->f0[0u] + static_cast<u32>(i) * 16u, address_of(self->face_color));
+        assign_element_vector_and_word(game, elements->f0[0u] + static_cast<u32>(i) * 16u, address_of(self->face_color));
     }
 }
 

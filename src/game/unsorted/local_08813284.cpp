@@ -28,7 +28,7 @@ namespace {
 // A string named by `chars` is built at stack + name, `parent`'s child of that name is put in the smart pointer at stack + 0x18C.
 void make_name(Game &game, u32 stack, u32 name, u32 chars) { Symbol_from_text(game, stack + name, chars); }
 void drop_name(Game &game, u32 stack, u32 name) { Symbol_release(game, stack + name); }
-void look_up(Game &game, u32 stack, u32 parent, u32 name) { func_08A7BFD0(game, parent, stack + 0x18Cu, stack + name); }
+void look_up(Game &game, u32 stack, u32 parent, u32 name) { lookup_named_value_by_key(game, parent, stack + 0x18Cu, stack + name); }
 u32 take_found(Game &game, u32 stack) {
     const u32 found = word(game, stack + 0x18Cu);
     gt_core_holder_destroy(game, stack + 0x18Cu);
@@ -222,8 +222,8 @@ void load_points(Game &game, u32 stack, u32 self, u32 data) {
     const u32 list = checked(game, word(game, list_at));
     const s32 count = static_cast<s32>(call_virtual(game, list, 0x7Cu, {list}).v0);
     const u32 vector = self + 0x230u;
-    func_08B894E4(game, vector, static_cast<u32>(count));
-    func_08B89338(game, vector, word(game, vector), word(game, vector + 4u));
+    reserve_16byte_vector_elements(game, vector, static_cast<u32>(count));
+    erase_sixteen_byte_record_range(game, vector, word(game, vector), word(game, vector + 4u));
     if (count <= 0) return;
     float scale_x = 1.0f;
     float scale_y = 1.0f;
@@ -277,7 +277,7 @@ void load_colours(Game &game, u32 stack, u32 self, u32 data) {
     const s32 count = static_cast<s32>(call_virtual(game, list, 0x7Cu, {list}).v0);
     const u32 vector = self + 0x23Cu;
     reserve_elements_3(game, vector, static_cast<u32>(count));
-    func_08B895E0(game, vector, word(game, vector), word(game, vector + 4u));
+    erase_vector4_element_range(game, vector, word(game, vector), word(game, vector + 4u));
     if (count <= 0) return;
     for (s32 n = 0; n != count; ++n) {
         const u32 offset = static_cast<u32>(n) << 5;
@@ -345,7 +345,7 @@ void reset_state(Game &game, u32 stack, u32 self, u32 root) {
         put(game, pairs + 4u, 0u);
     }
     make_name(game, stack, 4u, text_08C98C1C);
-    func_08A7BFD0(game, root, self + 0x2D8u, stack + 4u);
+    lookup_named_value_by_key(game, root, self + 0x2D8u, stack + 4u);
     drop_name(game, stack, 4u);
     put8(game, self + 8u, 1u);
 }
@@ -359,7 +359,7 @@ GT_FUNCTION(0x08813284u, set_up_screen_widgets, Void, (Game &game, Ptr<Object_08
     const u32 stack = frame.at(0u);
     for (u32 n = 0u; n != 0x57u; ++n) self->f24[n] = 0u;
     for (u32 n = 0u; n != 0x24u; ++n) self->f180[n] = 0u;
-    const Ptr<Object_08893730_result> record = func_08893730(game, self->f4, 0u);
+    const Ptr<Object_08893730_result> record = get_screen_widget_record(game, self->f4, 0u);
     mWidget_holder_from(game, stack + 0x188u, address_of(data->f0));
     const Ptr<Object_08813284_root> root = word(game, stack + 0x188u);
     gt_core_holder_destroy(game, stack + 0x188u);

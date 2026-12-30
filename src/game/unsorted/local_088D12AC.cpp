@@ -26,7 +26,7 @@ u32 call_factory(Game &game, u32 address) {
     switch (address) {
     case 0x08B9BFC0u: return func_08B9BFC0(game);
     case 0x08B9BED0u: return func_08B9BED0(game);
-    case 0x08BB9194u: return func_08BB9194(game);
+    case 0x08BB9194u: return get_data_08(game);
     case 0x08BBD42Cu: return func_08BBD42C(game);
     default: return func_08BBD4A4(game);
     }

@@ -98,7 +98,7 @@ void destroy_members_bd_void(Game &game, u32 self, bool extra_call) {
     release_object(game, word(game, self + 0x50u));
     release_object(game, word(game, self + 0x48u));
     release_object(game, word(game, self + 0x3Cu));
-    func_08BD7388(game, self);
+    destroy_shared_pointer_members(game, self);
     if (extra_call) operator_delete(game, self);
 }
 

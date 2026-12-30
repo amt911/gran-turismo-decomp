@@ -143,7 +143,7 @@ GT_FUNCTION(0x08C24F98u, release_symbol_range_2, Void, (Game &game, Ptr<u32> fir
 }
 
 // Destroys the holder objects in the 4-byte slots from `first` up to `last` with gt_core_holder_destroy.
-GT_FUNCTION(0x08C35154u, func_08C35154, Void, (Game &game, u32 first, u32 last, u32)) {
+GT_FUNCTION(0x08C35154u, destroy_holder_range_via_holder_destroy, Void, (Game &game, u32 first, u32 last, u32)) {
     destroy_range(game, first, last, 0x08A5B9ECu);
 }
 

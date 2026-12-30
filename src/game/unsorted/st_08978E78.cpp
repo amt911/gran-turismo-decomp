@@ -88,7 +88,7 @@ GT_FUNCTION(0x0897A8BCu, MUpdateContext_existGpbBinary, Void, (Game &game, u32 r
     if (signed_of(count) <= 0) return;
 
     GT_LOCAL(u32, lookup, 8u);
-    func_089C9C34(game, address_of(lookup));
+    get_shared_manager_singleton(game, address_of(lookup));
     const Ptr<Object_089C677C> target = lookup;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0897A8BC_value> value = arguments->f0;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x0897ABF8u, MUpdateContext_saveHostFile, Void, (Game &game, u32 res
     GT_LOCAL(u32, second_lookup, 0x10u);
     mBlob_holder_from_2(game, &second_lookup, arguments + 4u);
     GT_LOCAL(u32, lookup, 0xCu);
-    func_089C9C34(game, address_of(lookup));
+    get_shared_manager_singleton(game, address_of(lookup));
     const u32 target = lookup;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 value = arguments->f0;

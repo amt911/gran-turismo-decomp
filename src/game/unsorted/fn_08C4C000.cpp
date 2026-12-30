@@ -255,14 +255,14 @@ GT_FUNCTION(0x08C4C5D8u, func_08C4C5D8, Void, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08C4C5E8u, Class_08CD7B10_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD7B10;
-    return func_08B1F878(game, pointer_cast<Object_08B1F844>(self));
+    return destroy_class_base_with_light_mutex(game, pointer_cast<Object_08B1F844>(self));
 }
 
 GT_FUNCTION(0x08C4C5F8u, Class_08CD7B10_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD7B10;
     {
         GT_FRAME(0x10u);
-        func_08B1F878(game, pointer_cast<Object_08B1F844>(self));
+        destroy_class_base_with_light_mutex(game, pointer_cast<Object_08B1F844>(self));
     }
     operator_delete(game, self);
 }
@@ -441,7 +441,7 @@ GT_FUNCTION(0x08C4CABCu, func_08C4CABC, DoubleWord, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08C4CAC4u, func_08C4CAC4, Word, (Game &game, u32 self)) {
-    return func_08B13358(game, self + 0xFFFFFF60u);
+    return Class_08CD7D60_finish_module_load_preacc(game, self + 0xFFFFFF60u);
 }
 
 GT_FUNCTION(0x08C4CACCu, func_08C4CACC, Word, (Game &game, u32 self)) {
@@ -709,7 +709,7 @@ GT_FUNCTION(0x08C4D290u, func_08C4D290, Word, (Game &game, Ptr<Object_08B9BD70> 
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
-    func_08C4D23C(game, out, object, 0u);
+    wrap_64_bit_value_handle(game, out, object, 0u);
     out->f8 = 1u;
     return out;
 }
@@ -729,14 +729,14 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
         if (limit <= number) return truncated_word(number - limit) | 0x80000000u;
         return truncated_word(number);
     };
-    if (matches(func_08B9DDB0)) {
+    if (matches(get_holding_thread_record)) {
         const Ptr<Object_08C4D4EC_slot> slot = object->f4;
         if (slot != 0u) {
             slot->f0 = value;
             return 1u;
         }
     }
-    if (matches(func_08C4D18C)) {
+    if (matches(get_64_bit_value_type_tag)) {
         const Ptr<Object_08C4D4EC_slot> slot = object->f4;
         if (slot != 0u) {
             const u64 wide = float_to_double(game, value);
@@ -745,21 +745,21 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
             return 1u;
         }
     }
-    if (matches(func_08BC473C)) {
+    if (matches(get_signed_char_type)) {
         const Ptr<Object_08C4D4EC_slot> slot = object->f4;
         if (slot != 0u) {
             put8(game, slot, truncated_word(value));
             return 1u;
         }
     }
-    if (matches(func_08BC48B4)) {
+    if (matches(get_unsigned_char_type)) {
         const Ptr<Object_08C4D4EC_slot> slot = object->f4;
         if (slot != 0u) {
             put8(game, slot, unsigned_of(value));
             return 1u;
         }
     }
-    if (matches(func_08BC45C4)) {
+    if (matches(get_signed_short_type)) {
         const Ptr<Object_08C4D4EC_slot> slot = object->f4;
         if (slot != 0u) {
             put16(game, slot, truncated_word(value));
@@ -773,7 +773,7 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
             return 1u;
         }
     }
-    if (matches(func_08BC42D4)) {
+    if (matches(get_signed_int_type)) {
         const Ptr<Object_08C4D4EC_slot> slot = object->f4;
         if (slot != 0u) {
             bits(slot->f0) = truncated_word(value);
@@ -805,7 +805,7 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
             return 1u;
         }
     }
-    if (matches(func_08B9CEBC)) {
+    if (matches(get_current_thread_record)) {
         const Ptr<Object_08C4D4EC_slot> slot = object->f4;
         if (slot != 0u) {
             put8(game, slot, value == 0.0f ? 0u : 1u);
@@ -828,7 +828,7 @@ GT_FUNCTION(0x08C4E7B0u, Class_08CD9298_wrap_matching_payload, Word, (Game &game
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
-    if (found != 0u) func_08C4D23C(game, out, found, 0u);
+    if (found != 0u) wrap_64_bit_value_handle(game, out, found, 0u);
     return out;
 }
 
@@ -1255,14 +1255,14 @@ GT_FUNCTION(0x08C4FBF4u, func_08C4FBF4, Void, (Game &game, Ptr<Object_0886B5A4> 
 
 GT_FUNCTION(0x08C4FBFCu, Class_08CD95F0_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD95F0;
-    return func_08B1F878(game, pointer_cast<Object_08B1F844>(self));
+    return destroy_class_base_with_light_mutex(game, pointer_cast<Object_08B1F844>(self));
 }
 
 GT_FUNCTION(0x08C4FC0Cu, Class_08CD95F0_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD95F0;
     {
         GT_FRAME(0x10u);
-        func_08B1F878(game, pointer_cast<Object_08B1F844>(self));
+        destroy_class_base_with_light_mutex(game, pointer_cast<Object_08B1F844>(self));
     }
     operator_delete(game, self);
 }

@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B515FCu, Class_08CDAC58_construct_2, Void, (Game &game, Ptr<Obje
     const u32 first = detect_text_encoding(game, self, second);
     self->f14 = first;
     const Ptr<Object_08B51EE8> block = static_cast<u32>(operator_new(game, 0x28u));
-    func_08B52238(game, block, pointer_cast<Object_08B52208_1>(second), third, first);
+    construct_text_encoding_node(game, block, pointer_cast<Object_08B52208_1>(second), third, first);
     self->fC20 = block;
     self->fC = 0u;
     self->f4 = 0u;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B51898u, init_or_flush_static_streams, Word, (Game &game, u32 ph
 // Calls 0x08B51EE8 on a0: a nonzero result returns a0 + 4; a zero one sets byte +0x24 to 1 and returns 0.
 GT_FUNCTION(0x08B51F38u, read_next_or_mark_end, Word, (Game &game, Ptr<Object_08B51EE8> object)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08B51EE8(game, object);
+    const u32 result = read_next_byte_invert_bit7(game, object);
     if (result == 0u) {
         object->f24 = 1u;
         return 0u;

@@ -163,7 +163,7 @@ GT_FUNCTION(0x08C10798u, Class_08CCFF40_destroy, Void, (Game &game, Ptr<u32> sel
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C108DCu, func_08C108DC, Word, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08C108DC_2> second, u32)) {
+GT_FUNCTION(0x08C108DCu, register_color_object_member_with_pair, Word, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08C108DC_2> second, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 second_hi = second->f4;
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08C10990u, func_08C10990, Word, (Game &game, u32 subobject, Ptr<Ob
     return mColorInterpolator_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
-GT_FUNCTION(0x08C10998u, func_08C10998, Void, (Game &game, Ptr<Object_08C10974> self, u32 value, Ptr<Object_08C10998_2> pair)) {
+GT_FUNCTION(0x08C10998u, register_color_interpolator_list_property, Void, (Game &game, Ptr<Object_08C10974> self, u32 value, Ptr<Object_08C10998_2> pair)) {
     const u32 first = pair->f0;
     const u32 second = pair->f4;
     self->f0 = value;
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08C109B4u, push_node_on_list_2, Word, (Game &game, Ptr<Object_08C1
     return g_08D77034;
 }
 
-GT_FUNCTION(0x08C109D0u, func_08C109D0, Word, (Game &game, Ptr<Object_08C109B4> self, u32 value, Ptr<Object_08C109D0_2> pair)) {
+GT_FUNCTION(0x08C109D0u, register_color_interpolator_second_list_property, Word, (Game &game, Ptr<Object_08C109B4> self, u32 value, Ptr<Object_08C109D0_2> pair)) {
     const u32 first = pair->f0;
     const u32 second = pair->f4;
     self->f0 = value;
@@ -296,7 +296,7 @@ GT_FUNCTION(0x08C10D98u, func_08C10D98, Void, (Game &game, Ptr<Object_08808D54> 
     func_08C10C90(game, owner, holder_source, address_of(local_0[0]), frame.at(8u));
 }
 
-GT_FUNCTION(0x08C10DE0u, func_08C10DE0, Word, (Game &game)) {
+GT_FUNCTION(0x08C10DE0u, get_string_tree_static_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
         if (g_08D77020 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D77020)) != 0u) {
@@ -312,7 +312,7 @@ GT_FUNCTION(0x08C10DE0u, func_08C10DE0, Word, (Game &game)) {
     return &g_08D77038;
 }
 
-GT_FUNCTION(0x08C10E60u, func_08C10E60, Word, (Game &game)) {
+GT_FUNCTION(0x08C10E60u, get_mcolor_interpolator_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
         if (g_08D77028 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D77028)) != 0u) {
@@ -378,10 +378,10 @@ GT_FUNCTION(0x08C11190u, Class_08CCFFD8_destroy, Void, (Game &game, Ptr<u32> sel
 
 // assign_element_vector_2(self, other): the libstdc++ vector<96-byte element>::operator= (returns self; nothing when other is self).
 // With n = other's count: when self's capacity is below n a block of n elements is made (allocate_memory(bytes, 4)),
-// filled by func_08C10EE8, the old range destroyed (func_08BE5C58) and freed (free_memory); else the first min(n, size)
+// filled by copy_96_byte_element_range, the old range destroyed (destroy_color_interpolator_elements) and freed (free_memory); else the first min(n, size)
 // elements are assigned one by one (words +4, +8, five more words +0xC..+0x1C, then the two 32-byte parts at +0x20 and
 // +0x40 through Vector4_assign unless identical, each followed by its word +0x10) and the rest is constructed
-// (func_08C10EE8) or the surplus destroyed (func_08BE59D4). self->+4 = self->+0 + n * 96.
+// (copy_96_byte_element_range) or the surplus destroyed (destroy_96_byte_elements). self->+4 = self->+0 + n * 96.
 GT_FUNCTION(0x08C11318u, assign_element_vector_2, Void, (Game &game, Ptr<Object_08BE6244> self, Ptr<Object_08BE5A78> other)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x10u), other);
@@ -408,8 +408,8 @@ GT_FUNCTION(0x08C11318u, assign_element_vector_2, Void, (Game &game, Ptr<Object_
         if (capacity < count) {
             const u32 bytes = static_cast<u32>(signed_of(source_end - source) >> 5) << 5;
             const Ptr<Object_08C10EE8_2> block = allocate_memory(game, bytes, 4u);
-            func_08C10EE8(game, source, source_end, block);
-            func_08BE5C58(game, pointer_cast<Object_08BE5C58>(self->f0), self->f4, frame.at(3u));
+            copy_96_byte_element_range(game, source, source_end, block);
+            destroy_color_interpolator_elements(game, pointer_cast<Object_08BE5C58>(self->f0), self->f4, frame.at(3u));
             const Ptr<Object_08C10EE8_2> old = pointer_cast<Object_08C10EE8_2>(self->f0);
             if (old != 0u) free_memory(game, old);
             self->f8 = block + bytes;
@@ -424,7 +424,7 @@ GT_FUNCTION(0x08C11318u, assign_element_vector_2, Void, (Game &game, Ptr<Object_
                     ++target;
                     source += 0x60u;
                 }
-                func_08BE59D4(game, target, self->f4, frame.at(2u));
+                destroy_96_byte_elements(game, target, self->f4, frame.at(2u));
             } else {
                 put(game, frame.at(0x14u), size);
                 for (u32 done = 0u; signed_of(size) > 0 && done != size; ++done) {
@@ -434,7 +434,7 @@ GT_FUNCTION(0x08C11318u, assign_element_vector_2, Void, (Game &game, Ptr<Object_
                 }
                 const Ptr<Object_08C10EE8_2> first = pointer_cast<Object_08C10EE8_2>(self->f0);
                 const Ptr<Object_08C10EE8_2> last = pointer_cast<Object_08C10EE8_2>(self->f4);  // read again after the assigns
-                func_08C10EE8(game, other->f0 + ((last - first) & ~31u), pointer_cast<Object_089F7908>(other->f4), last);
+                copy_96_byte_element_range(game, other->f0 + ((last - first) & ~31u), pointer_cast<Object_089F7908>(other->f4), last);
             }
             self->f4 = self->f0 + (count << 7) - (count << 5);
         }
@@ -518,8 +518,8 @@ GT_FUNCTION(0x08C1203Cu, func_08C1203C, Word, (Game &game, u32 subobject, Ptr<Ob
     return mColorFace_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
-// func_08C12060(first, last): destroy_range_and_free(p) for each 16-byte element p of [first, last).
-GT_FUNCTION(0x08C12060u, func_08C12060, Void, (Game &game, Ptr<Object_089F9B34> first, u32 last)) {
+// destroy_element_range_2(first, last): destroy_range_and_free(p) for each 16-byte element p of [first, last).
+GT_FUNCTION(0x08C12060u, destroy_element_range_2, Void, (Game &game, Ptr<Object_089F9B34> first, u32 last)) {
     if (first == last) return;
     GT_FRAME(0x10u);
     u32 p = first;
@@ -567,7 +567,7 @@ GT_FUNCTION(0x08C1218Cu, func_08C1218C, Word, (Game &)) {
 
 GT_FUNCTION(0x08C12194u, Class_08CD00C8_construct, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x10u);
-    func_089FA280(game, pointer_cast<Object_089F9B34>(self), 0u);
+    copy_color_array_storage(game, pointer_cast<Object_089F9B34>(self), 0u);
     return self;
 }
 
@@ -578,7 +578,7 @@ GT_FUNCTION(0x08C1227Cu, mColorFace_get_emission_alpha, Float, (Game &game, Ptr<
     return self->emission_alpha;
 }
 
-GT_FUNCTION(0x08C12284u, func_08C12284, Void, (Game &game, u32 at, Ptr<Object_08BF0C9C_1> last)) {
+GT_FUNCTION(0x08C12284u, destroy_element_range_3, Void, (Game &game, u32 at, Ptr<Object_08BF0C9C_1> last)) {
     if (last == at) return;
     GT_FRAME(0x10u);
     do {
@@ -590,17 +590,17 @@ GT_FUNCTION(0x08C12284u, func_08C12284, Void, (Game &game, u32 at, Ptr<Object_08
 // 0x196 (0x08C122C8, a0 = vector with its end pointer at +4, a1 = destination, a2 = source): moves
 // (word(a0+4) - a2) / 0x10 records of 0x10 bytes from a2 on to a1 through 0x089FB570, then 0x08C12284(next, end, &temp)
 // and shrinks the end pointer by (source - destination) with the low four bits cleared. v0 = the destination.
-GT_FUNCTION(0x08C122C8u, func_08C122C8, Void, (Game &game, Ptr<Object_089E8408_current> self, Ptr<Object_089F9B34> destination, Ptr<Object_089F7BD4_1> source)) {
+GT_FUNCTION(0x08C122C8u, erase_16_byte_range, Void, (Game &game, Ptr<Object_089E8408_current> self, Ptr<Object_089F9B34> destination, Ptr<Object_089F7BD4_1> source)) {
     GT_FRAME(0x40u);
     const s32 count = static_cast<s32>(self->f0[1u] - source) >> 4;
     u32 next = destination;
     if (count > 0) {
         for (s32 index = 0; index < count; ++index) {
-            func_089FB570(game, next, source + static_cast<u32>(index) * 0x10u);
+            assign_element_vector_and_word(game, next, source + static_cast<u32>(index) * 0x10u);
             next += 0x10u;
         }
     }
-    func_08C12284(game, next, self->f0[1u]);
+    destroy_element_range_3(game, next, self->f0[1u]);
     self->f0[1u] -= ((source - destination) & ~15u);
 }
 
@@ -615,7 +615,7 @@ GT_FUNCTION(0x08C12458u, func_08C12458, Void, (Game &game, Ptr<Object_089F9B34> 
             do {
                 const Ptr<Object_089F9B34> element = source;
                 source += 0x10u;
-                if (target != 0u) func_089FA280(game, target, element);
+                if (target != 0u) copy_color_array_storage(game, target, element);
                 target += 0x10u;
             } while (source != source_end);
         }
@@ -633,7 +633,7 @@ GT_FUNCTION(0x08C124BCu, func_08C124BC, Void, (Game &game, Ptr<Object_089F9B34> 
             do {
                 const Ptr<Object_089F9B34> element = source;
                 source += 0x10u;
-                if (target != 0u) func_089FA280(game, target, element);
+                if (target != 0u) copy_color_array_storage(game, target, element);
                 target += 0x10u;
             } while (source != source_end);
         }
@@ -742,7 +742,7 @@ GT_FUNCTION(0x08C13628u, Class_08CD0080_get_color_array_via_members, Void, (Game
     else
         target = self->f1C;
     const Ptr<Object_089F9B34> value = call_pointer(game, target, {second, first}).v0;
-    func_089FA280(game, sp + 4u, value);
+    copy_color_array_storage(game, sp + 4u, value);
     build_color_array_from_copy(game, sp, sp + 4u);
     if (out != sp) gt_core_holder_reset(game, out, word(game, sp));
     gt_core_holder_destroy(game, sp);

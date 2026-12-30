@@ -188,7 +188,7 @@ GT_FUNCTION(0x08B0162Cu, append_value_to_queue, Void, (Game &game, Ptr<Object_08
     const Ptr<Object_08C47468_1> begin = pointer_cast<Object_08C47468_1>(queue->f4);
     const u32 capacity = queue->f8;
     if (begin == capacity) {
-        func_08C47468(game, queue, begin, address_of(local_0));
+        insert_word_into_queue(game, queue, begin, address_of(local_0));
         return;
     }
     if (begin == 0u) {
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08B018A4u, clear_entry_flag_and_list, Word, (Game &game, Ptr<Objec
 // 08B01A9C: a lookup; when it answers nothing, a second lookup and a store of the half-word fields of the record.
 GT_FUNCTION(0x08B01A9Cu, find_or_add_node, Word, (Game &game, Ptr<Object_08AFD994_1> self, u32 key, u32 index)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08B01A9C_result> record = func_08B01804(game, self, key, index);
+    Ptr<Object_08B01A9C_result> record = find_tagged_list_node_by_key(game, self, key, index);
     if (record == 0u) {
         record = add_tagged_record(game, self, key, index);
         if (record != 0u) {
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08B01A9Cu, find_or_add_node, Word, (Game &game, Ptr<Object_08AFD99
 }
 
 // Pushes a 6-byte node on the list at +0x88 and returns the new count.
-GT_FUNCTION(0x08B0208Cu, func_08B0208C, Word, (Game &game, Ptr<Object_08B0208C> self, Ptr<Object_08B0208C_1> node)) {
+GT_FUNCTION(0x08B0208Cu, push_node_and_count, Word, (Game &game, Ptr<Object_08B0208C> self, Ptr<Object_08B0208C_1> node)) {
     const Ptr<Object_08B0208C_list> list = address_of(self->f88);
     node->f4 = self->f88.f0;
     s32 index = -1;

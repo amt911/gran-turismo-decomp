@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B0F164u, run_request_with_two_values, Word, (Game &game, u32 nam
 }
 
 // Runs 0x08B1039C on `self`, clears the flag byte at +0x9C and tail-calls 0x08B2E214 with the pointer at +0x90.
-GT_FUNCTION(0x08B10448u, func_08B10448, Word, (Game &game, Ptr<Object_08B1039C> self)) {
+GT_FUNCTION(0x08B10448u, create_object_thread_and_clear_flag, Word, (Game &game, Ptr<Object_08B1039C> self)) {
     {
         GT_FRAME(0x10u);
         create_object_thread(game, self);

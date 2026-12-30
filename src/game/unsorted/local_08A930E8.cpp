@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A930E8u, hClass_dispatch_head_node_insert, Void, (Game &game, Pt
         if (ready_holder(game, self) == 0u) return;
         GT_LOCAL(u32, key, 0x20u);
         Symbol_copy(game, &key, &g_08CF6F08);
-        const Ptr<Object_08A930E8_found> found = func_08BFE7D0(game, container, &key);
+        const Ptr<Object_08A930E8_found> found = find_symbol_table_lower_bound(game, container, &key);
         Ptr<Object_08A930E8_found> placed = found;
         if (found == container + 4u || key < found->f10) {
             GT_LOCAL(u32, spare, 0xCu);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A930E8u, hClass_dispatch_head_node_insert, Void, (Game &game, Pt
             func_08A5D438(game, &spare);
             Symbol_copy(game, &value, &key);
             func_08A5D424(game, &local_30, address_of(spare));
-            placed = func_08BFEBAC(game, container, pointer_cast<Object_08B5F174>(found), address_of(value));
+            placed = insert_unsigned_key_with_hint(game, container, pointer_cast<Object_08B5F174>(found), address_of(value));
             gt_core_holder_destroy(game, &local_30);
             Symbol_release(game, &value);
             gt_core_holder_destroy(game, &spare);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A930E8u, hClass_dispatch_head_node_insert, Void, (Game &game, Pt
         const u32 slot = placed + 0x14u;
         local_14 = ready_holder(game, self);
         func_08A924F0(game, address_of(local_18), address_of(local_14));
-        func_08A91A38(game, &local_1C, address_of(key), address_of(local_18));
+        build_named_value_wrapper_2(game, &local_1C, address_of(key), address_of(local_18));
         if (slot != address_of(local_1C)) gt_core_holder_reset(game, slot, local_1C);
         gt_core_holder_destroy(game, &local_1C);
         gt_core_holder_destroy(game, &local_18);

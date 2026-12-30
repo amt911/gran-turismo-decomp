@@ -58,7 +58,7 @@ GT_FUNCTION(0x089C1AD4u, func_089C1AD4, Void, (Game &game, Ptr<mMoveActor> objec
 GT_FUNCTION(0x089C2CA8u, mMoveActor_property_map, Word, (Game &game, Ptr<mMoveActor> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089C2CA8_record> record = func_08C00754(game);
+        const Ptr<Object_089C2CA8_record> record = get_move_actor_property_map(game);
         if (record->f14 != 0u) return record;
     }
     return mActor_property_map(game, pointer_cast<mNode>(object));

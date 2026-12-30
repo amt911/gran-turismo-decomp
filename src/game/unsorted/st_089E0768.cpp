@@ -216,9 +216,9 @@ GT_FUNCTION(0x089FB3A4u, resize_vector_and_clear_tree, Word, (Game &game, u32 si
     const Ptr<Object_08C0DCF0> begin = container->f0;
     const u32 current = static_cast<u32>(signed_of(end - begin) >> 2) * 0xAAAAAAABu;  // exact division by 3
     if (size < current) {
-        func_08C0EBC0(game, container, begin + size * 12u, end);
+        erase_12_byte_element_range(game, container, begin + size * 12u, end);
     } else {
-        func_08C0E874(game, container, end, size - current, filler);
+        insert_12_byte_element_copies(game, container, end, size - current, filler);
     }
     func_08BE5888(game, word(game, filler), word(game, filler + 4u));
     const u32 block = word(game, filler);

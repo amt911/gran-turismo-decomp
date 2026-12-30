@@ -43,7 +43,7 @@ using namespace st_08C11A30;
 
 // Inserts the 0x60-byte value a2 at position a1 of the vector a0 (appending in place when there is room, else through
 // 0x08C11600); gives back where it ended up.
-GT_FUNCTION(0x08C11A30u, func_08C11A30, Word, (Game &game, Ptr<Object_08BE6244> vector, Ptr<Object_08BE7730> position, Ptr<Object_08BE7730> value)) {
+GT_FUNCTION(0x08C11A30u, insert_96_byte_element, Word, (Game &game, Ptr<Object_08BE6244> vector, Ptr<Object_08BE7730> position, Ptr<Object_08BE7730> value)) {
     GT_FRAME(0x20u);
     Ptr<Object_08C10EE8_2> begin = pointer_cast<Object_08C10EE8_2>(vector->f0);
     Ptr<Object_089D76A8> end = pointer_cast<Object_089D76A8>(vector->f4);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C11A30u, func_08C11A30, Word, (Game &game, Ptr<Object_08BE6244> 
     // The compiler's exact division by 0x60: shift by 5, then multiply by the inverse of 3 (kept modulo 2^32).
     const u32 index = static_cast<u32>(signed_of(position - begin) >> 5) * 0xAAAAAAABu;
     if (end == capacity || end != position) {
-        func_08C11600(game, vector, position, value);
+        insert_96_byte_element_copy(game, vector, position, value);
         begin = pointer_cast<Object_08C10EE8_2>(vector->f0);
     } else {
         if (end != 0u) {
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08C2BD64u, erase_tree_range_2, Void, (Game &game, Ptr<Object_08C2B
     const Ptr<Object_08B5F174> leftmost = tree->f4.f8.f0;
     if (leftmost == first && last == header) {
           // the clear below may leave v0 untouched
-        func_08C2BA70(game, tree, pointer_cast<Object_08B5F174>(tree->f4.f4.f0));
+        destroy_string_symbol_subtree(game, tree, pointer_cast<Object_08B5F174>(tree->f4.f4.f0));
         tree->f4.fC.f0 = header;
         tree->f4.f10.f0 = 0u;
         tree->f4.f8.f0 = header;

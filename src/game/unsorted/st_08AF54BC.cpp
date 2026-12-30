@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B0DEB0u, fire_and_clear_callbacks, Word, (Game &game, Ptr<Object
 // (out, key, config, pair, t0 = a 2-word value, t1 = mode byte): stores the pair at t0 in a 2-word option block on the frame,
 // calls 0x08B0F264 with (frame + 0x10, key, config, pair, option block, t1 & 0xFF), copies the 15 words at frame + 0x10 to `out`
 // and returns `out`.
-GT_FUNCTION(0x08B0F3A4u, func_08B0F3A4, Word, (Game &game, u32 out, u32 key, Ptr<Object_08AC04B4_4> config, u32 pair, Ptr<Object_08B0F3A4_4> source, u32 mode_word)) {
+GT_FUNCTION(0x08B0F3A4u, request_file_with_pair_option, Word, (Game &game, u32 out, u32 key, Ptr<Object_08AC04B4_4> config, u32 pair, Ptr<Object_08B0F3A4_4> source, u32 mode_word)) {
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, local_0, 0u);

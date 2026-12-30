@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B49CC8u, compute_cosine, Float, (Game &, float angle)) {
 }
 
 // Class_08CD0080_get_through_member_chain(out, descriptor, object): r1 = the pointer to member function {descriptor[5], descriptor[6]} called on `object` (a0 = object + adjust >> 1, a1 = the function word); r2 = the pointer to member function
-// {descriptor[7], descriptor[8]} called on r1 (a0 = r1 + adjust >> 1, a1 = r1); func_089FA280(out, r2). v0 = out.
+// {descriptor[7], descriptor[8]} called on r1 (a0 = r1 + adjust >> 1, a1 = r1); copy_color_array_storage(out, r2). v0 = out.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): both virtual forms (adjust bit 0: the `bnez` / `beqz` land on the vtable loads, *(*receiver + word)).
 GT_FUNCTION(0x08C137D4u, Class_08CD0080_get_through_member_chain, Word, (Game &game, Ptr<Object_089F9B34> out, Ptr<Object_08C137D4_1> descriptor, u32 object)) {
     GT_FRAME(0x10u);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08C137D4u, Class_08CD0080_get_through_member_chain, Word, (Game &g
     const u32 adjust2 = descriptor->f20;
     const u32 receiver2 = first + static_cast<u32>((static_cast<s32>(adjust2) >> 1));
     const Ptr<Object_089F9B34> second = call_pointer(game, ptmf_function(game, receiver2, descriptor->f1C, adjust2), {receiver2, first}).v0;
-    func_089FA280(game, out, second);
+    copy_color_array_storage(game, out, second);
     return out;
 }
 

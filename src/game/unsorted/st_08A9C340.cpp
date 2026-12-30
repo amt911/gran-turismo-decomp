@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A9C340u, initialize_once, Word, (Game &game, Ptr<Object_08A9C340
     }
     self->f7C = 1u;
 
-    const Ptr<Object_08A9C340_list> list = func_08A920E0(game, 0u);
+    const Ptr<Object_08A9C340_list> list = push_class_record_global_list(game, 0u);
     if (list != 0u) {
         for (Ptr<Object_08A9C340_list> node = list; node != 0u; node = node->f10) call_pointer(game, node->f4, {});
         for (Ptr<Object_08A9C340_list> node = list; node != 0u; node = node->f10) call_pointer(game, node->f8, {});
@@ -94,9 +94,9 @@ GT_FUNCTION(0x08A9C340u, initialize_once, Word, (Game &game, Ptr<Object_08A9C340
     const u32 child = required_102(game.rt, game.ctx, self->f38, text_08CB2570);
     set_attached_object(game, child, self->f34);
     const u32 first = required_102(game.rt, game.ctx, self->f34, text_08CB2570);
-    func_08A7BFD0(game, first, self + 0x3Cu, table_08CF6F38);
+    lookup_named_value_by_key(game, first, self + 0x3Cu, table_08CF6F38);
     const u32 second = required_102(game.rt, game.ctx, self->f34, text_08CB2570);
-    return func_08A7BFD0(game, second, self + 0x40u, table_08CF6FEC);
+    return lookup_named_value_by_key(game, second, self + 0x40u, table_08CF6FEC);
 }
 
 // Builds a string in `out` from `source` and the string at `slot`; with an empty one, `out` gets the string at 0x08C8FA68.
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A9FA9Cu, get_global_value_by_name, Void, (Game &game, Ptr<u32> o
     const Ptr<u32> slot = get_third_member_after_lock_2(game, handle);
     const u32 object = required_102(game.rt, game.ctx, *slot, text_08CB2784);
     Symbol_from_text(game, &name, input);
-    func_08A7BFD0(game, object, address_of(result), address_of(name));
+    lookup_named_value_by_key(game, object, address_of(result), address_of(name));
     Symbol_release(game, &name.f0);
     Holder_copy_3(game, out, &result);
     gt_core_holder_destroy(game, &result);
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08AA027Cu, get_float_global_by_name, Void, (Game &game, Ptr<float>
     const Ptr<u32> slot = get_third_member_after_lock_2(game, handle);
     const u32 object = required_102(game.rt, game.ctx, *slot, text_08CB2784);
     Symbol_from_text(game, &key, source);
-    func_08A7BFD0(game, object, address_of(number), address_of(key));
+    lookup_named_value_by_key(game, object, address_of(number), address_of(key));
     Symbol_release(game, &key.f0);
 
     const Ptr<Object_08A87824> result = number;

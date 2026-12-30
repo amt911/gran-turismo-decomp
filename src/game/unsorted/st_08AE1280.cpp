@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AE2714u, start_object_sound, Word, (Game &game, Ptr<Object_08AE2
 
 // Passes four values to 0x08AD9CD4 and stores its result in *a2 (after writing 0x10 to *a1). They come from the record
 // 0x08ADBE98 finds for object a0 (id at +0x12), else from the two halves of its word at +0x14.
-GT_FUNCTION(0x08AE29E4u, func_08AE29E4, Word, (Game &game, Ptr<Object_08AE29E4> object, Ptr<u32> size_out, Ptr<Object_08AE29E4_2> result_out, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE29E4u, resolve_slot_descriptor_values, Word, (Game &game, Ptr<Object_08AE29E4> object, Ptr<u32> size_out, Ptr<Object_08AE29E4_2> result_out, u32, u32, u32, u32, u32)) {
     u32 returned = 0u;
     GT_FRAME(0x10u);
     *size_out = 0x10u;
@@ -127,10 +127,10 @@ GT_FUNCTION(0x08AE29E4u, func_08AE29E4, Word, (Game &game, Ptr<Object_08AE29E4> 
         const u32 first = static_cast<u32>(record->f8);
         const u32 second = static_cast<u32>(record->f9);
         const u32 third = record->f10;
-        result = (returned = func_08AD9CD4(game, first, second, third, fourth));
+        result = (returned = compute_record_scaled_value(game, first, second, third, fourth));
     } else {
         const u32 packed = object->f14;
-        result = (returned = func_08AD9CD4(game, static_cast<u32>(signed_of(packed) >> 16), packed & 0xFFFFu, 0u, 0u));
+        result = (returned = compute_record_scaled_value(game, static_cast<u32>(signed_of(packed) >> 16), packed & 0xFFFFu, 0u, 0u));
     }
     result_out->f0 = result;
     return returned;

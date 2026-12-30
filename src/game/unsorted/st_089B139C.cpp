@@ -73,7 +73,7 @@ GT_FUNCTION(0x089B17B8u, clear_widget_references, Void, (Game &game, Ptr<Object_
         set_topmost_focused_widget(game, self, 0u);
         replace_flagged_weak_object(game, self, 0u);
         set_locked_weak_reference(game, self, 0u);
-        func_089AFF3C(game, self, 0u);
+        set_widget_focus_locked(game, self, 0u);
     }
     set_grabbed_widget(game, self, 0u);
 }

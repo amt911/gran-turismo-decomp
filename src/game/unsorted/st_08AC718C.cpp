@@ -32,7 +32,7 @@ GT_FUNCTION(0x08AC87E4u, Class_08CD67A0_shut_down_and_unload_modules, Word, (Gam
         GT_FRAME(0x10u);
         const u32 state = g_08CFFF9C;
         g_08CFFF99 = 0u;
-        func_08B1B99C(game, state);
+        destroy_and_delete_global_thread(game, state);
         const u32 flag = g_08CFFF98;
         g_08CFFF9C = 0u;
         if (flag == 0u) {
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08AC8B7Cu, func_08AC8B7C, Word, (Game &game, Ptr<Object_08AC8B7C> 
 }
 
 // Same as 08AC8B7C: runs 0x08AD5B80(self+8) and then links self (word at +4 = self, word at +0 = 0).
-GT_FUNCTION(0x08AC8BACu, func_08AC8BAC, Void, (Game &game, Ptr<Object_08AC8BAC> self)) {
+GT_FUNCTION(0x08AC8BACu, reinitialize_pooled_block, Void, (Game &game, Ptr<Object_08AC8BAC> self)) {
     GT_FRAME(0x10u);
     Class_08CD6EA0_construct(game, address_of(self->f8));
     self->f4 = self;

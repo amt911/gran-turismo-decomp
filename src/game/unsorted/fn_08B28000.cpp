@@ -342,7 +342,7 @@ GT_FUNCTION(0x08B28C74u, signal_waiter_locked, Word, (Game &game, Ptr<Object_08A
 }
 
 // 0x08B28CA4: base constructor, clears +0x28/+0x29, tail func_08B34B1C(this); v0 = the constructor's.
-GT_FUNCTION(0x08B28CA4u, func_08B28CA4, Word, (Game &game, Ptr<Object_08ACD404_1> self)) {
+GT_FUNCTION(0x08B28CA4u, construct_base_clearing_flag_bytes, Word, (Game &game, Ptr<Object_08ACD404_1> self)) {
     GT_FRAME(0x10u);
     func_08B34880(game, self);
     self->f28 = 0u;
@@ -360,12 +360,12 @@ GT_FUNCTION(0x08B28D04u, signal_waiter_guarded, Void, (Game &game, Ptr<Object_08
     func_08B34B1C(game, self);
 }
 
-// RecursiveLock_reset(this) -> func_08B3467C(this), after which the bytes at +0x29 and +0x28 are cleared.
+// RecursiveLock_reset(this) -> reset_recursive_lock_record(this), after which the bytes at +0x29 and +0x28 are cleared.
 GT_FUNCTION(0x08B28D34u, RecursiveLock_reset, Word, (Game &game, Ptr<Object_08ACD404_1> self)) {
     u32 result;
     {
         GT_FRAME(0x10u);
-        result = func_08B3467C(game, self);
+        result = reset_recursive_lock_record(game, self);
     }
     self->f29 = 0u;
     self->f28 = 0u;
@@ -381,7 +381,7 @@ GT_FUNCTION(0x08B28D68u, reset_record_and_flags, Word, (Game &game, Ptr<Object_0
     u32 result;
     {
         GT_FRAME(0x10u);
-        result = func_08B3467C(game, self);
+        result = reset_recursive_lock_record(game, self);
     }
     self->f29 = 0u;
     self->f28 = 0u;
@@ -437,7 +437,7 @@ GT_FUNCTION(0x08B28EA0u, clamp_value_2, Word, (Game &game, Ptr<Object_08B28EA0> 
 }
 
 // Float 8 of this is moved by the callee's float result (f0), with the argument vector (f12 - low, f13 - low); v0 = this.
-GT_FUNCTION(0x08B28ED4u, func_08B28ED4, Word, (Game &game, Ptr<Object_08B28ED4> self, float low, float high)) {
+GT_FUNCTION(0x08B28ED4u, update_float_member_through_range_callee, Word, (Game &game, Ptr<Object_08B28ED4> self, float low, float high)) {
     const float x = self->f8 - low;
     const float y = high - low;
     GT_FRAME(0x20u);
@@ -1004,7 +1004,7 @@ GT_FUNCTION(0x08B2ACDCu, subtract_bits, Void, (Game &game, Ptr<Object_08B2ACDC> 
 // count and three zeroed words go in, 0x08B62344 allocates (count + 0x1F) >> 5 words, the end goes at +0xC and the base at
 // +4 / +8, 0x08C503D4 fills the range with the frame words at sp + 4 / sp, the end (bytes +
 // the base read again from +4) moves to +8 and 0x08B2A8E0(a0) runs.
-GT_FUNCTION(0x08B2AD5Cu, func_08B2AD5C, Word, (Game &game, Ptr<Object_08B2AD5C> self, u32 count)) {
+GT_FUNCTION(0x08B2AD5Cu, construct_counted_bitset_table, Word, (Game &game, Ptr<Object_08B2AD5C> self, u32 count)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08C503AC_2, local_4, 4u);
     const u32 groups = (count + 0x1Fu) >> 5;
@@ -1025,9 +1025,9 @@ GT_FUNCTION(0x08B2AD5Cu, func_08B2AD5C, Word, (Game &game, Ptr<Object_08B2AD5C> 
     return clear_all_bits(game, pointer_cast<Object_08B2A8E0>(self));
 }
 
-// func_08B2AE10(bitset *this, n): constructor — n bits in words (operator_new, cleared by func_08C503D4),
+// construct_bitset_for_pool(bitset *this, n): constructor — n bits in words (operator_new, cleared by func_08C503D4),
 // clear_all_bits to finish; too many raises func_08B5A9C8.
-GT_FUNCTION(0x08B2AE10u, func_08B2AE10, Word, (Game &game, Ptr<Object_08B2A908> self, u32 n)) {
+GT_FUNCTION(0x08B2AE10u, construct_bitset_for_pool, Word, (Game &game, Ptr<Object_08B2A908> self, u32 n)) {
     const u32 words = (n + 31u) >> 5;
     const Ptr<Object_08B2AE10_storage_end> storage_end = address_of(self->f4);
     self->f0 = n;
@@ -1318,7 +1318,7 @@ GT_FUNCTION(0x08B2B760u, initialize_pool_2, Word, (Game &game, Ptr<Object_08AD68
     return result;
 }
 
-GT_FUNCTION(0x08B2B800u, func_08B2B800, Void, (Game &game, Ptr<Object_08AD6334> list, Ptr<Object_08B2B800_1> node)) {
+GT_FUNCTION(0x08B2B800u, push_node_onto_pool_free_list, Void, (Game &game, Ptr<Object_08AD6334> list, Ptr<Object_08B2B800_1> node)) {
     node->f0 = list->f10;
     const u32 free_count = list->f18 + 1u;
     const u32 used = list->f14 - 1u;
@@ -1362,9 +1362,9 @@ GT_FUNCTION(0x08B2B97Cu, func_08B2B97C, Void, (Game &game, Ptr<Object_08B2B97C> 
     init_range_state(game, pointer_cast<Object_08B2B918>(self), x);
 }
 
-// func_08B2B9BC(this, key) -> the index of key in the sorted 8-byte entries (+0x44, count +0x48), or
+// find_entry_index_for_refcounted_key(this, key) -> the index of key in the sorted 8-byte entries (+0x44, count +0x48), or
 // ~(insertion point).
-GT_FUNCTION(0x08B2B9BCu, func_08B2B9BC, Word, (Game &game, Ptr<Object_08B2B918> self, u32 key)) {
+GT_FUNCTION(0x08B2B9BCu, find_entry_index_for_refcounted_key, Word, (Game &game, Ptr<Object_08B2B918> self, u32 key)) {
     u32 high = self->f0.f28.f20;
     u32 insertion_point = 0u;
     u32 mid = 0u;
@@ -1422,7 +1422,7 @@ GT_FUNCTION(0x08B2BA7Cu, insert_entry_with_new_id, Word, (Game &game, Ptr<Object
     for (;;) {
         if (id == 0u) id = 1u;
         self->f0.f28.f0 = id + 1u;
-        index = func_08B2B9BC(game, self, id);
+        index = find_entry_index_for_refcounted_key(game, self, id);
         if (static_cast<s32>(index) < 0) break;
         id = self->f0.f28.f0;
     }
@@ -1439,7 +1439,7 @@ GT_FUNCTION(0x08B2BA7Cu, insert_entry_with_new_id, Word, (Game &game, Ptr<Object
 
 // When the flag at a0+0x40 is already 1, returns 1; otherwise sets it and tail-calls 0x08B7A3BC with
 // a0 = word(a0+0x44), a1 = word(a0+0x48), a2 = 8 and a3 = 0x08B2B8EC.
-GT_FUNCTION(0x08B2BB10u, func_08B2BB10, Void, (Game &game, Ptr<Object_08B2BB10> self)) {
+GT_FUNCTION(0x08B2BB10u, sort_entries_once, Void, (Game &game, Ptr<Object_08B2BB10> self)) {
     const u32 flag = self->f40;
     if (flag == 1u) {
         return;
@@ -1487,8 +1487,8 @@ GT_FUNCTION(0x08B2BCD0u, func_08B2BCD0, Word, (Game &game, Ptr<Object_08B2BCD0> 
     return 0xFFFFFFFFu;
 }
 
-// func_08B2BD24(this): LightMutex_create(this), then +0x28 = -1, +0x40 = 2 and the other members cleared.
-GT_FUNCTION(0x08B2BD24u, func_08B2BD24, Void, (Game &game, Ptr<Object_08B2B918> self)) {
+// construct_embedded_mutex_block(this): LightMutex_create(this), then +0x28 = -1, +0x40 = 2 and the other members cleared.
+GT_FUNCTION(0x08B2BD24u, construct_embedded_mutex_block, Void, (Game &game, Ptr<Object_08B2B918> self)) {
     {
         GT_FRAME(0x10u);
         (void)LightMutex_create(game, address_of(self->f0));

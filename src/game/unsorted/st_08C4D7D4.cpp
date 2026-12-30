@@ -99,7 +99,7 @@ GT_FUNCTION(0x08C4D7D4u, store_double_by_type, Word, (Game &game, u32 cell, u32,
         if (flag == 0u) {
             return 0u;
         }
-        const u32 converted = func_08B71A08(game, low, high, 0u, 0u);
+        const u32 converted = compare_double_zero_for_bool(game, low, high, 0u, 0u);
         *flag = converted != 0u ? 1u : 0u;
     }
     return 1u;
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08C4FE98u, decode_bytes_add_then_xor, Void, (Game &game, Ptr<u8> d
 }
 
 // Fills a1 words starting at a0 with the word that object points to; returns the end of the filled range.
-GT_FUNCTION(0x08C503ACu, func_08C503AC, Void, (Game &game, Ptr<u32> cursor, u32 count, Ptr<Object_08C503AC_2> object)) {
+GT_FUNCTION(0x08C503ACu, fill_words_from_object, Void, (Game &game, Ptr<u32> cursor, u32 count, Ptr<Object_08C503AC_2> object)) {
     const u32 value = object->f0;
     for (u32 i = 0u; i != count; ++i) {
         *cursor = value;
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08C54D80u, func_08C54D80, Word, (Game &game, Ptr<Object_08C54D80> 
 
 // Constructor of the object a0: base constructor on the part at +0xC, the vtables (two of them placed by the offsets
 // stored before the tables listed at 0x08CDB0E0) and cleared fields. v0 is left as the address 0x08CDB10C.
-GT_FUNCTION(0x08C550E4u, func_08C550E4, Word, (Game &game, Ptr<Object_08C550E4> object)) {
+GT_FUNCTION(0x08C550E4u, construct_default_stream_object, Word, (Game &game, Ptr<Object_08C550E4> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B6534C> part = address_of(object->fC);
     IosBase_construct(game, part);

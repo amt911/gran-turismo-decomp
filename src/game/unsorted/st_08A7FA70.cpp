@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A8207Cu, find_entry_as_pair, Void, (Game &game, Ptr<u32> object,
     func_08A983D8(game, object, &g_08CF6ED8);
     assign_converted_value(game, address_of(found), list, key);
     if (found != 0u) {
-        const Ptr<Object_08A8207C_entry> entry = func_08C29370(game, address_of(list->f14), address_of(found));
+        const Ptr<Object_08A8207C_entry> entry = find_predicate_map_node(game, address_of(list->f14), address_of(found));
         if (list + 0x18u != entry) {
             ArrayObject_make(game, &created, 2u);
             if (object != address_of(created)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(object), created);
@@ -205,13 +205,13 @@ GT_FUNCTION(0x08A87558u, hFunctionObject_register_members, Word, (Game &game, Pt
     put(game, object + 0x38u, found);
     local_10.f0 = first_low;
     local_10.f4 = first_high;
-    func_08C2A53C(game, object, table_08CF6FC0, &local_10);
+    register_function_object_member_pair(game, object, table_08CF6FC0, &local_10);
 
     const u32 second_high = g_08C8F4F0;
     const u32 second_low = method_08C8F4EC[0u];
     local_8.f0 = second_low;
     local_8.f4 = second_high;
-    return func_08C2A53C(game, object, table_08CF6F9C, &local_8);
+    return register_function_object_member_pair(game, object, table_08CF6F9C, &local_8);
 }
 
 // Native method: asks the object *a3 twice for its virtual +0x54, combines the second answer with the float at a0+0x14
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08A882A0u, compute_float_remainder_3, Word, (Game &game, Ptr<Objec
 }
 
 // Native method: stores in the holder a1 a new bool, "float at a0+0x14 <= what the object *a3 returns from virtual +0x54".
-GT_FUNCTION(0x08A886C8u, func_08A886C8, Word, (Game &game, Ptr<Object_08A886C8> self, u32 destination, u32, Ptr<Object_08A886C8_3> object_holder)) {
+GT_FUNCTION(0x08A886C8u, compare_float_virtual_less_equal, Word, (Game &game, Ptr<Object_08A886C8> self, u32 destination, u32, Ptr<Object_08A886C8_3> object_holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, result, 0u);
 
@@ -290,7 +290,7 @@ GT_FUNCTION(0x08A889E4u, hFloat_register_members, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08A89308u, hFileStream_destroy, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
-    func_08A88DA4(game, self);
+    close_file_stream_state(game, self);
     const u32 owns_handle = u8_at(game, self + 0x144u);
     if (owns_handle != 0u) {
         const Ptr<u8> handle = self->f20.f20.fF8.f0;

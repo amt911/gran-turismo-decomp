@@ -108,7 +108,7 @@ GT_FUNCTION(0x08C38048u, Class_08CD5A88_call_chained_setter_with_pair, Word, (Ga
     u32 next;
     {
         GT_FRAME(0x20u);
-        pair = func_08AA2854(game, key);
+        pair = read_held_double_pair(game, key);
         const u32 adjust = self->f18;
         const u32 base = holder->f0;
         const u32 entry = self->f14;

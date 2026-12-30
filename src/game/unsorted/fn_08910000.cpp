@@ -355,8 +355,8 @@ GT_FUNCTION(0x08910D24u, func_08910D24, Void, (Game &game, Ptr<Object_08910D24> 
     release_shared_reference(game, self->f0);
 }
 
-// func_08910EE0 with other constants:
-GT_FUNCTION(0x08910EBCu, func_08910EBC, Word, (Game &game, Ptr<Object_08910EBC> self)) {
+// init_created_object_fields with other constants:
+GT_FUNCTION(0x08910EBCu, reset_fields, Word, (Game &game, Ptr<Object_08910EBC> self)) {
     self->f4 = 0xFFFFFFFFu;
     self->f14 = 0u;
     self->f0 = 0u;
@@ -367,7 +367,7 @@ GT_FUNCTION(0x08910EBCu, func_08910EBC, Word, (Game &game, Ptr<Object_08910EBC> 
     return 0xFFFFFFFFu;
 }
 
-GT_FUNCTION(0x08910EE0u, func_08910EE0, Void, (Game &game, Ptr<Object_08910EE0> self)) {
+GT_FUNCTION(0x08910EE0u, init_created_object_fields, Void, (Game &game, Ptr<Object_08910EE0> self)) {
     self->f4 = 0xFFFFFFFFu;
     self->f14 = 0u;
     self->f0 = 0u;
@@ -385,7 +385,7 @@ GT_FUNCTION(0x08910F04u, Class_08CC57C8_construct, Word, (Game &game, Ptr<Object
     const Ptr<Object_08910F04_slot> slot = &g_08D76A00;
     const u32 vtable = pointer_cast<Object_08910C84_second_vtable>(methods_08CC57C8);
     const Ptr<Object_08910EE0> obj = static_cast<u32>(operator_new(game, 0x0018u));
-    func_08910EE0(game, obj);
+    init_created_object_fields(game, obj);
     self->f0 = obj;
     // The two relocated `lui`s (08910F34/38) leave v1 and v0 at the high half of the guard / slot addresses.
     u32 result = 0x08D70000u;
@@ -621,7 +621,7 @@ GT_FUNCTION(0x08911788u, func_08911788, Word, (Game &game, Ptr<Object_089110C0> 
 
 // initialize_sound_global_tables(): build_decibel_gain_tables(0), rebuild_suspension_curve_tables(); two value objects in the frame (get_global_value_by_name from 0x08CA1940,
 // Holder_copy from 0x08CF6ED8); when the first is set the second is assigned from hModule_holder_from's result and, if that
-// is set too, an array value is looked up (Holder_make_empty, Symbol_from_text(0x08CA1954), func_08A7BFD0) and, when found,
+// is set too, an array value is looked up (Holder_make_empty, Symbol_from_text(0x08CA1954), lookup_named_value_by_key) and, when found,
 // four pairs of floats at 0x08CF1B10.. are filled from the virtual slot 0x54 of the two objects at its +0x14 entries
 // (hArray_holder_from element lookups, gt_core_null_object_check(0x08CA192C) for null). Then 16 groups (stride 0x798) of 3 entries
 // (stride 0x288) from 0x08CEA190: entry->+0x10/+0x14 = the 64-bit result of compute_rotating_string_hash(entry) and the byte +0x281 =
@@ -648,7 +648,7 @@ GT_FUNCTION(0x0891179Cu, initialize_sound_global_tables, Word, (Game &game)) {
             u32 owner = second.f0;
             if (owner == 0u) gt_core_null_object_check(game);
             Symbol_from_text(game, &local_0, text_08CA1954);
-            func_08A7BFD0(game, owner, address_of(list), address_of(local_0));
+            lookup_named_value_by_key(game, owner, address_of(list), address_of(local_0));
             Symbol_release(game, &local_0.f0);
             if (list.f0 != 0u) {
                 GT_LOCAL(u32, outer, 0x14u);
@@ -793,7 +793,7 @@ GT_FUNCTION(0x08912A10u, func_08912A10, Word, (Game &game, Ptr<Object_08912A10> 
 // sub-objects through 0x08AB9284 (+0x44, +0x68, +0x8C, +0xB0), five through 0x0891156C (+0x120, +0x138, +0x150,
 // +0x168, +0x180) with f12 = 0 and 1.0f at +0x114/+0x118/+0x1A8, then clears the table at +0x7B0 and +0x800 (four
 // passes of 0x40 bytes). v0 = 0.
-GT_FUNCTION(0x08912C0Cu, func_08912C0C, Void, (Game &game, Ptr<Object_08911594_1> self)) {
+GT_FUNCTION(0x08912C0Cu, construct_class_08cc5810_object, Void, (Game &game, Ptr<Object_08911594_1> self)) {
     GT_FRAME(0x20u);
     LightMutex_create(game, address_of(self->f0));
     put8(game, self + 0x2Eu, 0xFFFFFFFFu);
@@ -872,14 +872,14 @@ GT_FUNCTION(0x08912C0Cu, func_08912C0C, Void, (Game &game, Ptr<Object_08911594_1
     put(game, self + 0x11Cu, 0u);
 }
 
-// Class_08CC5810_construct(holder *out): make_with_static — a 2304-byte object (func_08912C0C), static 0x08D76A10
+// Class_08CC5810_construct(holder *out): make_with_static — a 2304-byte object (construct_class_08cc5810_object), static 0x08D76A10
 // (vtable 0x08CC5810).
 GT_FUNCTION(0x08912E08u, Class_08CC5810_construct, Void, (Game &game, Ptr<Object_0891126C> value)) {
     GT_FRAME(0x10u);
     {
         const Ptr<Object_0891126C> out = value;
         const Ptr<Object_08911594_1> object = static_cast<u32>(operator_new(game, 2304u));
-        (void)func_08912C0C(game, object + 0u);
+        (void)construct_class_08cc5810_object(game, object + 0u);
         out->f0 = object;
         if (g_08D76A08->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D76A08))) != 0u) {
             g_08D76A10 = methods_08CC5810;
@@ -897,7 +897,7 @@ GT_FUNCTION(0x08912EA4u, Class_08CC5810_construct_2, Word, (Game &game, Ptr<Obje
     {
         Ptr<Object_08912EA4> self = value;
         const Ptr<Object_08911594_1> obj = static_cast<u32>(operator_new(game, 0x0900u));
-        func_08912C0C(game, obj);
+        construct_class_08cc5810_object(game, obj);
         self->f0 = obj;
         result = 0x08D70000u;
         if (s8_at(game, &g_08D76A08) == 0) {

@@ -222,7 +222,7 @@ GT_FUNCTION(0x08B7684Cu, func_08B7684C, Void, (Game &game, Ptr<u32> object, Ptr<
 
 // Fills the record at a1 (-1, a2, a3, a0 at +0xC, flags 0x7FA at +0x10), stores platform::cpu_suspend_intr(a0) at 0x08D72CEC, pushes the record on
 // the list head 0x08D72CF8 (old head at +0x14) and tail-calls platform::cpu_resume_intr(value).
-GT_FUNCTION(0x08B768A4u, func_08B768A4, Void, (Game &game, u32 arg, Ptr<Object_08B768A4_1> record, u32 arg2, u32 arg3)) {
+GT_FUNCTION(0x08B768A4u, push_interrupt_handler_record, Void, (Game &game, u32 arg, Ptr<Object_08B768A4_1> record, u32 arg2, u32 arg3)) {
     u32 answer_2 = 0u;
     {
         GT_FRAME(0x10u);

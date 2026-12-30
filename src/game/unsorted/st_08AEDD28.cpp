@@ -228,7 +228,7 @@ GT_FUNCTION(0x08B01D1Cu, set_keyed_element_vectors, Word,
     const u32 position = word(game, frame.at(0x4Cu));
     put(game, frame.at(0u), key);
     if (entry == 0u) {
-        entry = func_08B01804(game, container, group, kind);
+        entry = find_tagged_list_node_by_key(game, container, group, kind);
         out->f0 = entry;
         if (entry != 0u) {
             if ((entry->f0 & 1u) == 0u) {

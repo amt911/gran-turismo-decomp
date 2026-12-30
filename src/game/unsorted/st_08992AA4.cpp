@@ -39,7 +39,7 @@ GT_FUNCTION(0x089A50A0u, get_or_create_value_object, Void, (Game &game, Ptr<u32>
     GT_FRAME(0x60u);
     func_089E4C14(game, out, &g_08CF6ED8);
     if (use_cache != 0u) {
-        if (get_converted_value_by_key(game, owner, out, text) != 0u || func_089A4284(game, owner, out, text) != 0u) {
+        if (get_converted_value_by_key(game, owner, out, text) != 0u || lookup_value_in_container(game, owner, out, text) != 0u) {
             return;
         }
     }

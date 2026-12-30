@@ -51,7 +51,7 @@ u32 rescale_and_describe(Game &game, u32 self, u32 destination, u32 transform) {
     put(game, self + 0x18u, scaled.v0);
     put(game, self + 0x1Cu, scaled.v1);
     high_word_before(game, scaled.v1);
-    func_08A8B098(game, &local_0, high, low, high);
+    construct_double_holder_in_place(game, &local_0, high, low, high);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -61,7 +61,7 @@ u32 rescale_and_describe(Game &game, u32 self, u32 destination, u32 transform) {
 // a1 = the object: 0x088C4D28(obj) first; if the word at obj+8 points at a block whose byte +3 is 2, the block at
 // obj+0x18 supplies bytes +0x98 (gate), +0x97 and +0x99; when either of the last two is set, the halfword
 // (+0x99 << 8 | +0x97) is stored at (word obj+0x24) +0x68 and the function tail-calls 0x088BB57C. Otherwise it returns.
-GT_FUNCTION(0x088BBE4Cu, func_088BBE4C, Word, (Game &game, Ptr<u32>, Ptr<Object_088BBA00_1> self)) {
+GT_FUNCTION(0x088BBE4Cu, Class_08CC3288_propagate_flags_and_advance_seed, Word, (Game &game, Ptr<u32>, Ptr<Object_088BBA00_1> self)) {
     Ptr<Object_088BB57C> target = 0u;
     {
         GT_FRAME(0x10u);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A8BC94u, func_08A8BC94, Word, (Game &game, Ptr<Object_08A8BC0C> 
     return rescale_and_describe(game, self, destination, 0x08B712B0u);
 }
 
-GT_FUNCTION(0x08C58E34u, func_08C58E34, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C58E34u, destroy_releasing_four_then_base, Word, (Game &game, u32 self)) {
     return release_four_then_base(game, self, methods_08CDBAB8);
 }
 

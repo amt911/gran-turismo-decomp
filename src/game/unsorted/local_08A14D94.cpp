@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A14D94u, load_project_and_start_thread, Void, (Game &game, Ptr<O
     GT_LOCAL(u32, registry_ref, 0xCu);
     GT_LOCAL(Object_089C9F24_1, handle_ref, 0x10u);
     const Ptr<u8> name = address_of(self->f10D);
-    func_089C9C34(game, address_of(registry_ref));
+    get_shared_manager_singleton(game, address_of(registry_ref));
     func_089C4CC4(game, registry(game, address_of(registry_ref)), name);
     const Ptr<Object_089C5D04_1> found_in = registry(game, address_of(registry_ref));
     GT_LOCAL(Object_08B85EB8, text, 8u);

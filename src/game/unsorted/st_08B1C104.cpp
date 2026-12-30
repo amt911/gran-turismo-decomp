@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B1C158u, get_value_if_accepted_2, Word, (Game &game, Ptr<u32> se
 GT_FUNCTION(0x08B1C218u, cache_value_for_key, Void, (Game &game, Ptr<Object_08B1BE30> self, Ptr<Object_08B1BE38> arg)) {
     GT_FRAME(0x10u);
     if (arg != 0u) {
-        self->f8 = func_08B1C1A4(game, address_of(self->f0), arg);
+        self->f8 = find_key_value_with_fallback(game, address_of(self->f0), arg);
         self->fC = get_value_if_accepted_2(game, address_of(self->f0), arg);
     }
 }

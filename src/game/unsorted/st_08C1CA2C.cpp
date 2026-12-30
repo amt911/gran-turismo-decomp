@@ -84,7 +84,7 @@ GT_FUNCTION(0x08C1EB1Cu, Class_08CD22B8_destroy, Word, (Game &game, Ptr<Object_0
 
 // Lower bound of the signed key at argument 1 in the binary tree of argument 0 (root at +8; nodes: left +8, right +0xC,
 // key +0x10). Gives the node, or the header (tree + 4) when every key is smaller.
-GT_FUNCTION(0x08C1ED14u, func_08C1ED14, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<s32> search_key)) {
+GT_FUNCTION(0x08C1ED14u, lower_bound_current_thread_map, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<s32> search_key)) {
     Ptr<Object_08B5F174> node = tree->f4.f4;
     Ptr<Object_08B5F174> bound = tree + 4u;
     if (node != 0u) {

@@ -217,7 +217,7 @@ GT_FUNCTION(0x08B76858u, allocate_and_register_record, Void, (Game &game, Ptr<u3
 GT_FUNCTION(0x08B76904u, func_08B76904, Void, (Game &game, u32 first, Ptr<Object_08B768A4_1> second)) {
     (void)first;
     (void)second;
-    func_08B768A4(game, first, second, 0u, 0u);
+    push_interrupt_handler_record(game, first, second, 0u, 0u);
 }
 
 GT_FUNCTION(0x08B76A84u, func_08B76A84, Word, (Game &game, Ptr<u32> key)) {

@@ -56,7 +56,7 @@ GT_FUNCTION(0x08ADC230u, release_record_reference, Word, (Game &game, u32 x)) {
 // Looks the name `key` up in the sorted table of `owner` (8-byte entries, binary search); returns 1 when it was found and known.
 // Types 3-6 store 0 / 0x10 / 0x11 / 0x12 in out_type and the halfword +0 in out_index; types 1-2 store the type in out_type,
 // the low 12 bits of the halfword +2 in out_index and the halfword +0 in out_value. A null or empty key returns 0 at once.
-GT_FUNCTION(0x08ADC4E0u, func_08ADC4E0, Word, (Game &game, u32 owner, Ptr<u8> key, Ptr<u32> out_type, u32 out_index, u32 out_value)) {
+GT_FUNCTION(0x08ADC4E0u, lookup_sorted_table_entry, Word, (Game &game, u32 owner, Ptr<u8> key, Ptr<u32> out_type, u32 out_index, u32 out_value)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08ADC988u, collect_type_fourteen_entries, Word, (Game &game, u32 s
     return collect_entries_by_type(game, self, output, 14u, text_08C90F1C);
 }
 
-GT_FUNCTION(0x08ADCA00u, func_08ADCA00, Word, (Game &game, u32 self, s32 index, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08ADCA00u, query_record_entry_flag, Word, (Game &game, u32 self, s32 index, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08ADCA00_r> r = get_live_record(game, self, text_08C90F44);
     u32 ret = 0u;

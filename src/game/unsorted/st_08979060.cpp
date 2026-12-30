@@ -159,7 +159,7 @@ GT_FUNCTION(0x08979A6Cu, mUpdateContext_reset_state, Word, (Game &game, Ptr<Obje
         self->f48.f2C.f8.f0 = first;
         self->f48.f2C.f8.f4 = second;
         gt_libc_page_heap_heap_lock(game, lock);
-        func_08BEDD64(game, pointer_cast<Object_08BEDD64>(list));
+        clear_release_handle_holder_list(game, pointer_cast<Object_08BEDD64>(list));
         self->f18.f0 = pointer_cast<Object_08BEDE24_1>(list);
         list->f4 = list;
         gt_libc_page_heap_heap_unlock(game, lock);

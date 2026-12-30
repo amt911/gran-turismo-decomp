@@ -61,7 +61,7 @@ GT_FUNCTION(0x08AE006Cu, set_clamped_xy, Word, (Game &game, u32 owner, s32 x, s3
     if (changed) {
         object->f24 = clamped_x;
         object->f26 = clamped_y;
-        return func_08ADDF88(game, object, 1u);
+        return store_scaled_sine_values(game, object, 1u);
     }
     return result;
 }
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08AE2FE8u, release_active_record, Void, (Game &game, u32 self, u32
 // list index (signed half at +0xEA) and limit (+0xEC) decide whether a slot is taken: the share at +0xF0 scaled by
 // 0x08CB6124 is subtracted from +0x4C and bit 0x100 is set on entry +0xC; then the byte at +0x70 of the counter cell is
 // used to pick word(+0x74 + counter*4) into +0x48 or decrement the counter. Returns 1 or 0 in v0.
-GT_FUNCTION(0x08AE3708u, func_08AE3708, Word, (Game &game, Ptr<Object_08AE3678> self)) {
+GT_FUNCTION(0x08AE3708u, advance_control_change_slot, Word, (Game &game, Ptr<Object_08AE3678> self)) {
     GT_FRAME(0x10u);
     const u32 counter = self->f6C;
     if (signed_of(counter) < 0) {

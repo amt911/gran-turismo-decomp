@@ -147,7 +147,7 @@ GT_FUNCTION(0x08983E84u, apply_text_draw_settings, Void, (Game &game, Ptr<Object
         flags = target->f58 | 0x100u;
         target->f58 = flags;
     } else {
-        func_08A4D738(game, target, source->fB4, source->fB8);
+        set_position_2(game, target, source->fB4, source->fB8);
         flags = target->f58;
     }
     flags = with_bit_field(flags, source->fA9, 16u, 1u);

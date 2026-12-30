@@ -171,18 +171,18 @@ GT_FUNCTION(0x08900414u, Class_08CC5408_get_value_by_dotted_path, Word, (Game &g
     if (refinement == 0u) {
         (void)construct_and_forward(game, pointer_cast<Object_08B9BD70>(&local_0), self + 12u, refinement, extra_1, extra_2, extra_3, extra_4, extra_5);
         (void)invoke_held_object(game, pointer_cast<Object_08B18C3C>(&local_0), out);
-        (void)func_08B18A98(game, &local_0);
+        (void)release_active_handle(game, &local_0);
         return 1u;
     }
     (void)construct_and_forward(game, pointer_cast<Object_08B9BD70>(&local_C), self + 12u, refinement, extra_1, extra_2, extra_3, extra_4, extra_5);
     (void)resolve_dotted_path_from_copy(game, frame.at(24u), &local_C, refinement, 0u);
-    (void)func_08B18A98(game, &local_C);
+    (void)release_active_handle(game, &local_C);
     if (word(game, frame.at(24u)) == 0u) {
-        (void)func_08B18A98(game, frame.at(24u));
+        (void)release_active_handle(game, frame.at(24u));
         return 0u;
     }
     (void)invoke_held_object(game, frame.at(24u), out);
-    (void)func_08B18A98(game, frame.at(24u));
+    (void)release_active_handle(game, frame.at(24u));
     return 1u;
 }
 
@@ -240,18 +240,18 @@ GT_FUNCTION(0x089006DCu, func_089006DC, Word, (Game &game, Ptr<Object_089000CC> 
     quaternion->z = one;
     local_0 = object + 0x464u;
     quaternion->w = half;
-    func_08BCC9C8(game);
+    init_1004_byte_static_object(game);
 
     init_static_plain_once_2(game);
-    func_08BCBCDC(game);
-    func_08BCBBEC(game);
-    func_08BCBAFC(game);
-    func_08BCBA0C(game);
-    func_08BCB91C(game);
-    func_08BCB82C(game);
-    func_08BCB73C(game);
-    func_08BCB64C(game);
-    func_08BCB55C(game);
+    init_4_byte_static_object(game);
+    init_8_byte_static_object(game);
+    init_12_byte_static_object(game);
+    init_16_byte_static_object(game);
+    init_20byte_static_object(game);
+    init_24byte_static_object(game);
+    init_28byte_static_object(game);
+    init_32byte_static_object(game);
+    init_36byte_static_object(game);
 
     object->fC.f420 = tenth;
     object->fC.f408 = tenth;
@@ -263,42 +263,42 @@ GT_FUNCTION(0x089006DCu, func_089006DC, Word, (Game &game, Ptr<Object_089000CC> 
     object->fC.f404 = half;
     object->fC.f40C = half;
     object->fC.f414 = half;
-    func_08BCC93C(game);
+    init_1020_byte_static_object(game);
 
     init_static_sized_once(game);
-    func_08BC5C54(game);
+    init_static_object_once_2(game);
     const Ptr<Object_089006DC_vector> vector = object + 0x430u;
     vector->f0 = 0u;
     vector->fC = one;
     vector->f4 = 0u;
     vector->f8 = 0u;
     object->fC.f434 = one;
-    func_08BCC84C(game);
+    init_1060_byte_static_object(game);
 
-    func_08BBA094(game);
-    func_08BCC75C(game);
-    func_08BBA094(game);
-    func_08BCC66C(game);
-    func_08BBA094(game);
-    func_08BCC57C(game);
-    func_08BBA094(game);
-    func_08BCC48C(game);
-    func_08BBA094(game);
-    func_08BCC39C(game);
-    func_08BBA094(game);
-    func_08BCC2AC(game);
+    init_default_color_values(game);
+    init_1080_byte_static_object(game);
+    init_default_color_values(game);
+    init_1096_byte_static_object(game);
+    init_default_color_values(game);
+    init_1112_byte_static_object(game);
+    init_default_color_values(game);
+    init_1128_byte_static_object(game);
+    init_default_color_values(game);
+    init_1144_byte_static_object(game);
+    init_default_color_values(game);
+    init_1160_byte_static_object(game);
     func_08BBA1DC(game);
-    func_08BCC1BC(game);
+    init_1176_byte_static_object(game);
 
     init_static_plain_once(game);
     object->fC.f49C = hundred;
-    func_08BC53B0(game);
+    init_static_object_four(game);
     object->fC.f4A0 = thousand;
-    func_08BC5480(game);
+    init_static_object_eight(game);
     object->fC.f4A4 = 0.0f;
-    func_08BC5550(game);
+    init_static_object_once(game);
     object->f4B4 = 0u;
-    func_08BCC0CC(game);
+    init_1180_byte_static_object(game);
     frame.close();
     return cache_queried_value(game, object);
 }
@@ -353,17 +353,17 @@ GT_FUNCTION(0x08900A38u, func_08900A38, Void, (Game &game, Ptr<Object_089000CC> 
     quaternion->z = one;
     local_0 = object + 0x464u;
     quaternion->w = half;
-    func_08BCC9C8(game);
+    init_1004_byte_static_object(game);
     init_static_plain_once_2(game);
-    func_08BCBCDC(game);
-    func_08BCBBEC(game);
-    func_08BCBAFC(game);
-    func_08BCBA0C(game);
-    func_08BCB91C(game);
-    func_08BCB82C(game);
-    func_08BCB73C(game);
-    func_08BCB64C(game);
-    func_08BCB55C(game);
+    init_4_byte_static_object(game);
+    init_8_byte_static_object(game);
+    init_12_byte_static_object(game);
+    init_16_byte_static_object(game);
+    init_20byte_static_object(game);
+    init_24byte_static_object(game);
+    init_28byte_static_object(game);
+    init_32byte_static_object(game);
+    init_36byte_static_object(game);
     const float tenth = std::bit_cast<float>(0x3DCCCCCDu);  // 0.1
     object->fC.f420 = tenth;
     object->fC.f408 = tenth;
@@ -375,39 +375,39 @@ GT_FUNCTION(0x08900A38u, func_08900A38, Void, (Game &game, Ptr<Object_089000CC> 
     object->fC.f404 = half;
     object->fC.f40C = half;
     object->fC.f414 = half;
-    func_08BCC93C(game);
+    init_1020_byte_static_object(game);
     init_static_sized_once(game);
-    func_08BC5C54(game);
+    init_static_object_once_2(game);
     const Ptr<Object_089006DC_vector> vector = object + 0x430u;
     vector->f0 = 0u;
     vector->f4 = 0u;
     vector->f8 = 0u;
     vector->fC = one;
     object->fC.f434 = one;
-    func_08BCC84C(game);
-    func_08BBA094(game);
-    func_08BCC75C(game);
-    func_08BBA094(game);
-    func_08BCC66C(game);
-    func_08BBA094(game);
-    func_08BCC57C(game);
-    func_08BBA094(game);
-    func_08BCC48C(game);
-    func_08BBA094(game);
-    func_08BCC39C(game);
-    func_08BBA094(game);
-    func_08BCC2AC(game);
+    init_1060_byte_static_object(game);
+    init_default_color_values(game);
+    init_1080_byte_static_object(game);
+    init_default_color_values(game);
+    init_1096_byte_static_object(game);
+    init_default_color_values(game);
+    init_1112_byte_static_object(game);
+    init_default_color_values(game);
+    init_1128_byte_static_object(game);
+    init_default_color_values(game);
+    init_1144_byte_static_object(game);
+    init_default_color_values(game);
+    init_1160_byte_static_object(game);
     func_08BBA1DC(game);
-    func_08BCC1BC(game);
+    init_1176_byte_static_object(game);
     init_static_plain_once(game);
     object->fC.f49C = hundred;
-    func_08BC53B0(game);
+    init_static_object_four(game);
     object->fC.f4A0 = thousand;
-    func_08BC5480(game);
+    init_static_object_eight(game);
     object->fC.f4A4 = 0.0f;
-    func_08BC5550(game);
+    init_static_object_once(game);
     object->f4B4 = 0u;
-    func_08BCC0CC(game);
+    init_1180_byte_static_object(game);
     frame.close();
     cache_queried_value(game, object);
 }
@@ -423,7 +423,7 @@ GT_FUNCTION(0x08900D94u, get_record_entry_range, Void, (Game &game, Ptr<Object_0
 
 // 0x08900DE8: element `index` (a1) of the 8-byte records at word(self + 0x48), or 0 when the signed index is not
 // below the count at self + 0x44.
-GT_FUNCTION(0x08900DE8u, func_08900DE8, Word, (Game &game, Ptr<Object_08900DE8> self, s32 index)) {
+GT_FUNCTION(0x08900DE8u, get_second_pair_row_word, Word, (Game &game, Ptr<Object_08900DE8> self, s32 index)) {
     u32 element = 0u;
     if (index < static_cast<s32>(self->f44))
         element = self->f48[index].f0;
@@ -431,23 +431,23 @@ GT_FUNCTION(0x08900DE8u, func_08900DE8, Word, (Game &game, Ptr<Object_08900DE8> 
 }
 
 // Address of an 8-byte element, or zero past the count.
-GT_FUNCTION(0x08900E48u, func_08900E48, Word, (Game &game, Ptr<Object_08900E48> self, s32 index)) {
+GT_FUNCTION(0x08900E48u, get_second_pair_row_address, Word, (Game &game, Ptr<Object_08900E48> self, s32 index)) {
     u32 element = 0u;
     if (index < static_cast<s32>(self->f44))
         element = self->f48 + (static_cast<u32>(index) << 3);
     return element;
 }
 
-// func_08900DE8 with other constants:
-GT_FUNCTION(0x08900EF4u, func_08900EF4, Word, (Game &game, Ptr<Object_08900EF4> self, s32 index)) {
+// get_second_pair_row_word with other constants:
+GT_FUNCTION(0x08900EF4u, get_row_word, Word, (Game &game, Ptr<Object_08900EF4> self, s32 index)) {
     u32 element = 0u;
     if (index < static_cast<s32>(self->f10))
         element = self->f14[index].f0;
     return element;
 }
 
-// func_08900E48 with other constants:
-GT_FUNCTION(0x08900F54u, func_08900F54, Word, (Game &game, Ptr<Object_08900F54> self, s32 index)) {
+// get_second_pair_row_address with other constants:
+GT_FUNCTION(0x08900F54u, get_row_address, Word, (Game &game, Ptr<Object_08900F54> self, s32 index)) {
     u32 element = 0u;
     if (index < static_cast<s32>(self->f10))
         element = self->f14 + (static_cast<u32>(index) << 3);
@@ -700,9 +700,9 @@ GT_FUNCTION(0x08902F00u, locate_point_on_track, Void, (Game &game, Ptr<Object_08
     out->f0 = 0.0f;
 }
 
-// func_08903350(this, i) -> the first word of entry i (8-byte entries at +0x58), or 0 when i isn't
+// get_first_pair_row_word(this, i) -> the first word of entry i (8-byte entries at +0x58), or 0 when i isn't
 // below the u16 count at +0x38.
-GT_FUNCTION(0x08903350u, func_08903350, Word, (Game &game, Ptr<Object_08903350> self, u32 index)) {
+GT_FUNCTION(0x08903350u, get_first_pair_row_word, Word, (Game &game, Ptr<Object_08903350> self, u32 index)) {
     const auto i = static_cast<s32>(index);
     u32 value = 0u;
     if (i < static_cast<s32>(self->f38))
@@ -710,22 +710,22 @@ GT_FUNCTION(0x08903350u, func_08903350, Word, (Game &game, Ptr<Object_08903350> 
     return value;
 }
 
-// func_088FB24C with other constants:
-GT_FUNCTION(0x089033B0u, func_089033B0, Word, (Game &game, Ptr<Object_089033B0> self, s32 index)) {
+// get_address_of_element with other constants:
+GT_FUNCTION(0x089033B0u, get_first_pair_row_address, Word, (Game &game, Ptr<Object_089033B0> self, s32 index)) {
     u32 element = 0u;
     if (index < static_cast<s32>(self->f38))
         element = self->f58 + (static_cast<u32>(index) << 3);
     return element;
 }
 
-// find_first_row_above_2(this, x) -> the first i < func_08903350(this, 0) with x < func_0890337C(this, i, 0), else
+// find_first_row_above_2(this, x) -> the first i < get_first_pair_row_word(this, 0) with x < get_first_pair_row_value(this, i, 0), else
 // the count.
 GT_FUNCTION(0x089033D8u, find_first_row_above_2, Word, (Game &game, Ptr<Object_08903350> self, float x)) {
     GT_FRAME(0x20u);
-    const auto count = static_cast<s32>(func_08903350(game, self, 0u));
+    const auto count = static_cast<s32>(get_first_pair_row_word(game, self, 0u));
     s32 i = 0;
     for (; i < count; ++i)
-        if (x < func_0890337C(game, self, static_cast<u32>(i), 0u)) break;
+        if (x < get_first_pair_row_value(game, self, static_cast<u32>(i), 0u)) break;
     return static_cast<u32>(i);
 }
 
@@ -843,10 +843,10 @@ GT_FUNCTION(0x0890379Cu, visit_cell_segments_in_area, Void,
     }
 }
 
-// func_08903958(object = a0): delta = object - object[4]; when it is zero returns (v0 = the old object[4]). Otherwise object[4] = object and each non-zero pointer field at +0x58 .. +0x84 (step 4), +0x8C, +0x90, +0x9C gets + delta;
+// relocate_object_with_tables(object = a0): delta = object - object[4]; when it is zero returns (v0 = the old object[4]). Otherwise object[4] = object and each non-zero pointer field at +0x58 .. +0x84 (step 4), +0x8C, +0x90, +0x9C gets + delta;
 // then func_088FB578(object[0x58] + 8 * i, delta) for i < halfword[0x38], func_088FB560(object[0x7C] + 16 * i, delta) for i < halfword[0x4A], relocate_table_pointers(object[0x9C] + 32 * i, delta) for i < halfword[0x54]. v0 = 0.
 // Branches the routes do not take (checked against the asm by hand): delta == 0 (the early return) and zero-valued pointer fields; every compared case rebased all fifteen fields.
-GT_FUNCTION(0x08903958u, func_08903958, Void, (Game &game, Ptr<Object_08903958> object)) {
+GT_FUNCTION(0x08903958u, relocate_object_with_tables, Void, (Game &game, Ptr<Object_08903958> object)) {
     const Ptr<Object_08903958> old_base = object->f4;
     const u32 delta = object - old_base;
     if (delta == 0u) return;

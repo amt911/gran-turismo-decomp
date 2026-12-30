@@ -559,7 +559,7 @@ GT_FUNCTION(0x08A42370u, serialize_items_to_xml, Void, (Game &game, Ptr<Object_0
         const Ptr<Object_08A40FB0_1> pointer = local_4;
         if (pointer == 0u) gt_core_null_object_check(game);
         serialize_to_xml(game, &local_8, pointer, arg2, arg3);
-        func_08B89054(game, pointer_cast<Object_08B89054>(self), pointer_cast<Object_08B89054_1>(&local_8));
+        append_byte_string_in_place(game, pointer_cast<Object_08B89054>(self), pointer_cast<Object_08B89054_1>(&local_8));
         const u32 node = local_8;
         const u32 cell = node - 0xCu;
         if (cell != sentinel) {
@@ -589,7 +589,7 @@ GT_FUNCTION(0x08A43248u, mDomNode_new_into, Word, (Game &game, u32 out)) {
 // 0x089A4070: a list head at +0x13C (self-linked), a frame record {vtable 0x08CCE7C0, this} handed to the virtual at slot 0x134,
 // then move_focus_in_direction(this, 1, 0.0, 0.0) unless get_focused_widget(this) answers non-zero.
 // 0x089FD8B0: vtable at +0, then for each node of the list at this + 4 (head at +8): the payload at node+0x14 gets its virtual
-// (slot 4); the node is stepped by tree_increment. Tail call func_08BF913C(this + 4, this + 0xC's last word).
+// (slot 4); the node is stepped by tree_increment. Tail call destroy_list_holder_tree_nodes(this + 4, this + 0xC's last word).
 // 0x08A436A0: scope: mDomNode_new_object fills the frame slot, null-checked; String_assign(object + 0x44, a2); push_or_erase_by_key(a0, a1, slot); slot destroyed.
 GT_FUNCTION(0x08A436A0u, set_string_item_by_key, Void, (Game &game, Ptr<mDomNode> self, Ptr<u32> second, Ptr<u32> third)) {
     GT_FRAME(0x30u);

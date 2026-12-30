@@ -76,7 +76,7 @@ GT_FUNCTION(0x08C55D88u, destroy_and_delete_2, Void, (Game &game, Ptr<Object_08C
         self->f0 = methods_08CDB174;
         self->f8.f0 = methods_08CDB088;
         self->f4 = 0u;
-        func_08B6543C(game, self + 8u);
+        destroy_callback_list_and_reference(game, self + 8u);
     }
     operator_delete(game, self);
 }

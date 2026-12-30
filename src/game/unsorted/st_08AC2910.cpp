@@ -138,12 +138,12 @@ GT_FUNCTION(0x08AC3490u, copy_block_if_fits, Word, (Game &game, Ptr<Object_08AC3
 
 // Tail-calls 0x08AC46B8(1, 0xFFFF).
 GT_FUNCTION(0x08AC476Cu, func_08AC476C, Word, (Game &game)) {
-    return func_08AC46B8(game, 1u, 0xFFFFu);
+    return manage_three_script_objects(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08AC46B8(0, 0xFFFF).
 GT_FUNCTION(0x08AC4778u, func_08AC4778, Word, (Game &game)) {
-    return func_08AC46B8(game, 0u, 0xFFFFu);
+    return manage_three_script_objects(game, 0u, 0xFFFFu);
 }
 
 } // namespace gt::game

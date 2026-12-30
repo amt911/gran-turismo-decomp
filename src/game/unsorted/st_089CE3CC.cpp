@@ -66,7 +66,7 @@ GT_FUNCTION(0x089CE3CCu, mListBox_draw_visible_items, Word, (Game &game, Ptr<Obj
                 do {
                     if (index != current) {
                         const Ptr<Object_08965BE0> cell = apply_record_to_target_2(game, object, static_cast<u32>(index));
-                        if (cell != 0u) func_08A01B7C(game, pointer_cast<Object_08965BE0>(object), target, cell);
+                        if (cell != 0u) apply_layout_to_child(game, pointer_cast<Object_08965BE0>(object), target, cell);
                         current = signed_of(object->fF0.fA8);
                         high = signed_of(object->fF0.fC4);
                     }
@@ -77,7 +77,7 @@ GT_FUNCTION(0x089CE3CCu, mListBox_draw_visible_items, Word, (Game &game, Ptr<Obj
             if (current < low || high < current) {
             } else {
                 const Ptr<Object_08965BE0> cell = apply_record_to_target_2(game, object, static_cast<u32>(current));
-                if (cell != 0u) func_08A01B7C(game, pointer_cast<Object_08965BE0>(object), target, cell);
+                if (cell != 0u) apply_layout_to_child(game, pointer_cast<Object_08965BE0>(object), target, cell);
             }
         }
     }

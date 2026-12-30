@@ -415,7 +415,7 @@ GT_FUNCTION(0x0881BD98u, mCarCollection_holder_from, Void, (Game &game, Ptr<u32>
     mCarCollection_take_or_empty(game, out, source);
 }
 
-GT_FUNCTION(0x0881BE7Cu, func_0881BE7C, Void, (Game &game, u32, u32 source, u32 n, Ptr<Object_0881BE7C_3> x)) {
+GT_FUNCTION(0x0881BE7Cu, initialize_car_collection_entry_table, Void, (Game &game, u32, u32 source, u32 n, Ptr<Object_0881BE7C_3> x)) {
     if (static_cast<s32>(n) <= 0) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);

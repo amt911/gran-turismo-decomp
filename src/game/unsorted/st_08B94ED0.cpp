@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B951FCu, reserve_string_capacity, Void, (Game &game, Ptr<Object_
     }
     const u32 length = word(game, data - 0xCu);
     if (capacity < length) capacity = length;
-    const u32 clone = func_08B94288(game, rep, address_of(local_0), capacity - length);
+    const u32 clone = assign_string_at_offset(game, rep, address_of(local_0), capacity - length);
     const u32 old_data = string->f0;
     release_string_139(game.rt, game.ctx, old_data, address_of(local_0));
     string->f0 = clone;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B951FCu, reserve_string_capacity, Void, (Game &game, Ptr<Object_
 
 // String append: (destination, source), both pointers to a text pointer. Reserves first when the text does not fit or
 // the destination body is shared. Returns the destination.
-GT_FUNCTION(0x08B953B4u, func_08B953B4, Void, (Game &game, Ptr<Object_0886C798> string, Ptr<Object_08B953B4_1> source)) {
+GT_FUNCTION(0x08B953B4u, append_string_reserving_capacity, Void, (Game &game, Ptr<Object_0886C798> string, Ptr<Object_08B953B4_1> source)) {
     GT_FRAME(0x20u);
     Ptr<u8> text = source->f0;
     const u32 added = word(game, text - 0xCu);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B95484u, construct_concatenated_string, Void, (Game &game, Ptr<O
     const u32 suffix_length = word(game, suffix->f0 - 0xCu);
     reserve_string_capacity(game, pointer_cast<Object_08B951FC>(string), prefix_length + suffix_length);
     append_chars(game, pointer_cast<Object_08B952A8>(string), prefix, prefix_length);
-    func_08B953B4(game, string, suffix);
+    append_string_reserving_capacity(game, string, suffix);
 }
 
 // Deleting destructor of the object a1 (null is ignored): releases the member at +0x78, the strings at +0x134 and +0x130,
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08B99550u, find_last_char, Word, (Game &game, Ptr<Object_089F09EC_
 }
 
 // Vector of words {begin, end, capacity end}: inserts *value (a2) before position (a1), doubling the storage when full.
-GT_FUNCTION(0x08B9A5C4u, func_08B9A5C4, Void, (Game &game, Ptr<Object_08B9A5C4> vector, Ptr<Object_08B9A5C4_1> position, Ptr<Object_08B9A5C4_2> value)) {
+GT_FUNCTION(0x08B9A5C4u, insert_word_into_growing_vector, Void, (Game &game, Ptr<Object_08B9A5C4> vector, Ptr<Object_08B9A5C4_1> position, Ptr<Object_08B9A5C4_2> value)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08B9A5C4_cursor> end = vector->f4;
     if (end != vector->f8) {
@@ -171,9 +171,9 @@ GT_FUNCTION(0x08B9A5C4u, func_08B9A5C4, Void, (Game &game, Ptr<Object_08B9A5C4> 
         bytes = count < size ? 0xFFFFFFFCu : count * 4u;
     }
     const Ptr<u32> block = static_cast<u32>(gt_libc_malloc(game, bytes));
-    const Ptr<Object_08B9A5C4_middle> middle = func_08B9A594(game, vector->f0, position, block);
+    const Ptr<Object_08B9A5C4_middle> middle = copy_words_skipping_null(game, vector->f0, position, block);
     if (middle != 0u) middle->f0 = value->f0;
-    const Ptr<Object_08B9A5C4_cursor> new_end = func_08B9A594(game, address_of(position->f0), vector->f4, address_of(middle->f4));
+    const Ptr<Object_08B9A5C4_cursor> new_end = copy_words_skipping_null(game, address_of(position->f0), vector->f4, address_of(middle->f4));
     func_08B9A584(game, vector->f0, vector->f4);
     const Ptr<u32> old_begin = vector->f0;
     if (old_begin != 0u) gt_libc_free(game, old_begin);
@@ -192,12 +192,12 @@ GT_FUNCTION(0x08B9E3B8u, register_static_object_once, Void, (Game &game)) {
         }
         if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
         const u32 field_30 = static_cast<u32>(func_08B9E208(game));
-        const Ptr<Object_08B9E3B8_object> object = static_cast<u32>(func_08B9BCB8(game));
+        const Ptr<Object_08B9E3B8_object> object = static_cast<u32>(get_global_list_record(game));
         const u32 field_2C = func_08B9BDE0(game);
         object->f30 = field_30;
         object->f8 = text_08CA0148;
         object->f2C = field_2C;
-        const u32 instance = static_cast<u32>(func_08B9BCB8(game));
+        const u32 instance = static_cast<u32>(get_global_list_record(game));
         append_to_global_list(game, instance);
     }
     cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08BA3718u, construct_records_and_static_entry, Void, (Game &game, 
         Class_08CC0BA8_construct(game, object, text_08CA02E4, 0x3Cu);
         object->f10 = 8u;
         object->f0 = methods_08CC0B80;
-        func_08B9E328(game);
+        init_eight_record_entry(game);
     }
     cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
 }
@@ -299,7 +299,7 @@ GT_FUNCTION(0x08BA388Cu, Class_08CC01D0_construct, Word, (Game &game, Ptr<Object
     object->f0 = 0u;
     object->f4 = 0u;
     object->f8 = 0u;
-    func_08B9E2D4(game, object, block, 0u);
+    construct_default_settings_handle(game, object, block, 0u);
     object->f8 = 1u;
     return object;
 }

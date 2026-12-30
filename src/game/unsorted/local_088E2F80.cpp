@@ -285,7 +285,7 @@ GT_FUNCTION(0x088E2F80u, func_088E2F80, Void, (Game &game, Ptr<Object_08865F04_2
     destroy_object(game, self);
 }
 
-GT_FUNCTION(0x088E379Cu, func_088E379C, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088E379Cu, destroy_scene_object, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     destroy_object(game, self);
 }
 
@@ -319,7 +319,7 @@ GT_FUNCTION(0x08A76330u, parse_name_path, Void, (Game &game, Ptr<Object_089E8408
                     const Ptr<Object_08A76330_rep> rep = data - 0xCu;
                     const u32 grown = length + 1u;
                     if (rep->f4 < grown || static_cast<s32>(rep->f8) > 0) {
-                        func_08B864EC(game, &current, grown);
+                        reserve_byte_string_capacity(game, &current, grown);
                         data = current;
                     }
                     put8(game, data + word(game, data - 0xCu), static_cast<u8>(byte));
@@ -351,7 +351,7 @@ GT_FUNCTION(0x08A76330u, parse_name_path, Void, (Game &game, Ptr<Object_089E8408
                         const Ptr<Object_08A76330_rep_v2> rep = data - 0xCu;
                         const u32 grown = length + 1u;
                         if (rep->f4 < grown || static_cast<s32>(rep->f8) > 0) {
-                            func_08B864EC(game, &current, grown);
+                            reserve_byte_string_capacity(game, &current, grown);
                             data = current;
                         }
                         put8(game, data + word(game, data - 0xCu), static_cast<u8>(c_given));

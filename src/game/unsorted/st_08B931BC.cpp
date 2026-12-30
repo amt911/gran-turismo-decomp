@@ -33,7 +33,7 @@ GT_FUNCTION(0x08B939A8u, Class_08CBF690_destroy_and_delete, Void, (Game &game, P
 }
 
 // Copies the words (floats) of [first, last) to `to`, skipping the store while `to` is null. Returns the end of the destination.
-GT_FUNCTION(0x08B9A594u, func_08B9A594, Word, (Game &game, Ptr<u32> value, u32 last, Ptr<u32> to)) {
+GT_FUNCTION(0x08B9A594u, copy_words_skipping_null, Word, (Game &game, Ptr<u32> value, u32 last, Ptr<u32> to)) {
     for (Ptr<u32> from = value; from != last; ++from) {
         if (to != 0u) *to = *from;
         ++to;

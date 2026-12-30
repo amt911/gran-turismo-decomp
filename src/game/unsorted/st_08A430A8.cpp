@@ -27,12 +27,12 @@ GT_FUNCTION(0x08A430A8u, set_or_erase_entry, Void, (Game &game, Ptr<Object_08A43
     const u32 text = frame.at(0xCu);
     const u32 holder = frame.at(0x10u);
     if (*source == 0u) {
-        func_08C1C5E0(game, list, key);
+        erase_attribute_key_entries(game, list, key);
         return;
     }
     String_copy(game, text, key);
     func_08A40C24(game, holder, source);
-    const u64 both = func_08C1C1A8(game, list, text);
+    const u64 both = insert_attribute_string_key(game, list, text);
     const u32 low = static_cast<u32>(both);
     const u32 high = static_cast<u32>(both >> 32);
     put(game, frame.at(0x24u), high);

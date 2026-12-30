@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A1AAB8u, Class_08CD0698_update_current_with_time, Word, (Game &g
     GT_FRAME(0x20u);
     const Ptr<Object_08A1AAB8_object> object = get_value_locked(game, self);
     if (object == 0u) return 0u;
-    if (func_08B1A844(game) != 0u) return 0x08D00000u;
+    if (query_exit_game_flag(game) != 0u) return 0x08D00000u;
     const Ptr<Object_08A1AAB8_block> block = g_08CFFAAC;
     const u32 skip = g_08CFFB70;
     const float ticks = static_cast<float>(block->fF0);

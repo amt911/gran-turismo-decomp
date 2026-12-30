@@ -46,7 +46,7 @@ GT_FUNCTION(0x089702C8u, mWidget_notify_item_and_call_handler, Word, (Game &game
     const u32 array_end = frame.at(0x24u);
     Holder_make_empty(game, address_of(first));
     Symbol_from_text(game, &local_10, text_08CA2B64);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(first), address_of(local_10));
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), address_of(first), address_of(local_10));
     Symbol_release(game, &local_10.f0);
     const u32 made = first;
     if (made == 0u) {
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08973DD0u, stamp_and_queue_pending, Void, (Game &game, Ptr<Object_
     self->f14 = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    (void)func_089C9C34(game, address_of(local_0));
+    (void)get_shared_manager_singleton(game, address_of(local_0));
     const Ptr<Object_089C4FD4> shared = local_0;
     if (shared == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_089788CC> queue = func_089C4FD4(game, shared);
@@ -252,9 +252,9 @@ GT_FUNCTION(0x08973EF8u, mWatcher_holder_from, Void, (Game &game, Ptr<u32> out, 
     mWatcher_take_or_empty(game, out, source);
 }
 
-// func_08973F38(_, _, n, holder): for positive n, func_08973B8C(the object mWatcher_holder_from gives, the held
+// set_watcher_holder_virtual_value(_, _, n, holder): for positive n, func_08973B8C(the object mWatcher_holder_from gives, the held
 // object's virtual +0x3C).
-GT_FUNCTION(0x08973F38u, func_08973F38, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_08973F38_3> holder)) {
+GT_FUNCTION(0x08973F38u, set_watcher_holder_virtual_value, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_08973F38_3> holder)) {
     if (static_cast<s32>(count) <= 0) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);

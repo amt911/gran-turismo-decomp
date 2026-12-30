@@ -58,7 +58,7 @@ GT_FUNCTION(0x08866B40u, set_up_screen_2, Void, (Game &game, Ptr<Object_0885DD70
     put8(game, frame.at(0x3Cu), 0u);
     put(game, frame.at(0x40u), 0u);
     dispatch_object_to_handler(game, address_of(self->f4584), record, slot, first);
-    if (answer != 0u) func_08917060(game, answer, record, slot, first);
+    if (answer != 0u) apply_screen_record_to_answer(game, answer, record, slot, first);
     self->f98->f34 = name;
     const Ptr<Object_0890F664_1> head = self->f3F98;
     const Ptr<Object_08869D04_1> current = self->f98;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08866B40u, set_up_screen_2, Void, (Game &game, Ptr<Object_0885DD70
 
 // (object, key): when the key's tag is 0x52455346 and 0x08B7B8C4 gives zero for its cell, copies the record named by the
 // key and passes it to 0x0886DF08 with `object`, then frees it if its header is not 0x08D75298 and its count went to zero.
-GT_FUNCTION(0x0886E4D8u, func_0886E4D8, Void, (Game &game, Ptr<Object_0886DE00> object, u32 key)) {
+GT_FUNCTION(0x0886E4D8u, Class_08CBF770_load_fser_record_for_object, Void, (Game &game, Ptr<Object_0886DE00> object, u32 key)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AC28B8, local_4, 4u);
     GT_LOCAL(Object_08AC2900, local_C, 0xCu);
@@ -86,20 +86,20 @@ GT_FUNCTION(0x0886E4D8u, func_0886E4D8, Void, (Game &game, Ptr<Object_0886DE00> 
     func_08AC26D4(game, &local_10, 0u);
     const u32 tag = func_08AC2690(game, key);
     if (tag == 0x52455346u) {
-        func_08AC2730(game, address_of(local_C), key, 0u);
+        lookup_variable_stride_entry(game, address_of(local_C), key, 0u);
         const Ptr<u8> cell = func_08AC2900(game, &local_C);
         func_08AC26DC(game);
         if (static_cast<u32>(libc_strcasecmp(game, cell, text_08C9F788)) == 0u) {
-            func_08AC2730(game, frame.at(8u), key, 2u);
+            lookup_variable_stride_entry(game, frame.at(8u), key, 2u);
             read_kind_four_or_default(game, frame.at(8u), &local_14, 0u);
             func_08AC26DC(game);
             const u32 length = local_14.f0;
             if (length != 0u) {
-                func_0886C798(game, &local_18, object->f1C, length);
+                build_source_text_string(game, &local_18, object->f1C, length);
                 const u32 record = local_18.f0;
-                func_08AC2730(game, address_of(local_4), key, 1u);
+                lookup_variable_stride_entry(game, address_of(local_4), key, 1u);
                 const u32 value = func_08AC28B8(game, &local_4);
-                func_0886DF08(game, object, record, value);
+                forward_text_to_active_part(game, object, record, value);
                 func_08AC26DC(game);
                 const u32 held = local_18.f0;
                 const u32 header = held - 0xCu;

@@ -59,7 +59,7 @@ GT_FUNCTION(0x08891080u, func_08891080, Void, (Game &game, Ptr<Object_08891080> 
 }
 
 // Resets the object (a0) through 0x088DAD00(object->0x8C, 0), then tail-calls the virtual slot +0x20 of object->0x94.
-GT_FUNCTION(0x088910E4u, func_088910E4, Void, (Game &game, Ptr<Object_088910E4> object)) {
+GT_FUNCTION(0x088910E4u, reset_object_and_call_virtual, Void, (Game &game, Ptr<Object_088910E4> object)) {
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
@@ -93,13 +93,13 @@ GT_FUNCTION(0x088914B4u, set_values_on_both_members, Void, (Game &game, Ptr<Obje
 // Loads the entry `key` of `count` bytes into the buffer at self+0x34: when the capacity (+0x40) is at least `count`,
 // 0x08891124(key, count) accepts it, the bytes are copied, the stream at self+0x4C is reset and 0x0889095C opens the
 // record, whose flags (+0x7C, big-endian) go to self+0x58 with the byte at self+0x6A set. Returns 1 on success, 0 else.
-GT_FUNCTION(0x08891854u, func_08891854, Void, (Game &game, Ptr<Object_08891014> self, Ptr<u8> key, u32 count)) {
+GT_FUNCTION(0x08891854u, load_replay_entry_into_buffer, Void, (Game &game, Ptr<Object_08891014> self, Ptr<u8> key, u32 count)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     if (self->f38[2u] >= count && is_replay_data_valid(game, key) != 0u) {
         gt_libc_memcpy(game, self->f2C[2u], key, count);
         relocate_file_pointers(game, self->f44[2u]);
-        const Ptr<Object_08891854_stream> stream = func_0889095C(game, self->f44[2u], 0u);
+        const Ptr<Object_08891854_stream> stream = get_entry_address_for_stream_record(game, self->f44[2u], 0u);
         const Ptr<Object_08891854_record> record = byte_swapped_521(stream->fC);
         const u32 flags = record->f7C;
         self->f6A = 1u;

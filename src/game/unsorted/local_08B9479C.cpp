@@ -40,7 +40,7 @@ u32 substring_of(Game &game, u32 destination, u32 source, u32 position, u32 coun
 } // namespace
 
 // destination = substring of *source from `position`, at most `count` characters.
-GT_FUNCTION(0x08B9479Cu, func_08B9479C, Void, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
+GT_FUNCTION(0x08B9479Cu, copy_source_substring_range, Void, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
     substring_of(game, destination, source, position, count, text_08C9F6F4, with_words<func_08B946E4>, true);
 }
 
@@ -119,12 +119,12 @@ GT_FUNCTION(0x08C00610u, Class_08CCF080_call_methods_with_float, Word, (Game &ga
 }
 
 // destination = substring of *source from `position`, at most `count` characters.
-GT_FUNCTION(0x08C76860u, func_08C76860, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
+GT_FUNCTION(0x08C76860u, get_substring_2, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
     return substring_of(game, destination, source, position, count, text_08CB594C, with_words<func_08C76750>, false);
 }
 
 // destination = substring of *source from `position`, at most `count` characters.
-GT_FUNCTION(0x08C768C8u, func_08C768C8, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
+GT_FUNCTION(0x08C768C8u, get_substring_3, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
     return substring_of(game, destination, source, position, count, text_08CB594C, with_words<func_08C76750>, false);
 }
 

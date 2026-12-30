@@ -53,10 +53,10 @@ GT_FUNCTION(0x0897851Cu, reset_two_holder_lists, Void, (Game &game, Ptr<Object_0
     const Ptr<Object_08BEDDC4> first = address_of(self->f184);
     const Ptr<Object_08BEDDC4> second = address_of(self->f18C);
     GT_FRAME(0x10u);
-    func_08BEDDC4(game, first);
+    clear_reset_holder_list(game, first);
     self->f184.f0 = pointer_cast<Object_08BEDDC4_next>(first);
     first->f4 = first;
-    func_08BEDDC4(game, second);
+    clear_reset_holder_list(game, second);
     self->f18C.f0 = pointer_cast<Object_08BEDDC4_next>(second);
     second->f4 = second;
 }
@@ -135,7 +135,7 @@ GT_FUNCTION(0x089786D0u, MUpdateContext_leaveEventLoop, Void, (Game &game, u32, 
 // dispatch_matching_events(self, key): under the lock at self + 0x20, move_matching_nodes(self + 0x18, key, &list) collects nodes into a
 // frame list (a circular head at frame +0); then for each node, while the last bit of the bit vector at self + 0x74
 // (begin word / bit at +0x74 / +0x78, end at +0x7C / +0x80) is set and the vector is not empty, the node's object (+8;
-// gt_core_null_object_check(0x08CA2F7C) when 0) gets its virtual slot 0x108. func_08BEDD64(&list) frees the list.
+// gt_core_null_object_check(0x08CA2F7C) when 0) gets its virtual slot 0x108. clear_release_handle_holder_list(&list) frees the list.
 GT_FUNCTION(0x0897876Cu, dispatch_matching_events, Void, (Game &game, Ptr<Object_089771F4> self, u32 key)) {
     GT_FRAME(0x30u);
     const u32 list = frame.at(0u);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x0897876Cu, dispatch_matching_events, Void, (Game &game, Ptr<Object
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0x108u, {object});
     }
-    func_08BEDD64(game, list);
+    clear_release_handle_holder_list(game, list);
 }
 
 // mUpdateContext_getEventLoopLevel(this) -> the free room: +0x80 + (+0x7C - +0x74) * 8 - +0x78.
@@ -194,15 +194,15 @@ GT_FUNCTION(0x08978C74u, mUpdateContext_destroy_and_free, Void, (Game &game, Ptr
         u32 member = self + 0x1ACu;
         member -= 4u;
         for (u32 remaining = 4u; remaining != 0u; --remaining, member -= 4u) gt_core_holder_destroy(game, member);
-        func_08BEDDC4(game, address_of(self->f18C));
-        func_08BEDDC4(game, address_of(self->f184));
+        clear_reset_holder_list(game, address_of(self->f18C));
+        clear_reset_holder_list(game, address_of(self->f184));
         const u32 buffer = self->f20.f28.f2C.f0;
         if (buffer != 0u) {
             free_memory(game, buffer);
         }
         func_08B28BE0(game);
         LightMutex_delete_mutex(game, self + 0x20u);
-        func_08BEDD64(game, address_of(self->f18));
+        clear_release_handle_holder_list(game, address_of(self->f18));
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
     free_memory(game, self);
@@ -340,7 +340,7 @@ GT_FUNCTION(0x0897A244u, MUpdateContext_translate, Void, (Game &game, u32 out, u
         mRootWindow_holder_from(game, address_of(holder), address_of(arguments->f0));
         const Ptr<Object_08968668> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_089B3448> table = func_089BD608(game, object);
+        const Ptr<Object_089B3448> table = resolve_translation_lookup_target(game, object);
         const Ptr<Object_0897A244_first> named = arguments->f4.f0;
         const Ptr<Object_08968668> key = holder;
         const Ptr<Object_0897A244_second> second = address_of(arguments->f4);
@@ -367,7 +367,7 @@ GT_FUNCTION(0x0897A244u, MUpdateContext_translate, Void, (Game &game, u32 out, u
         mWidget_holder_from(game, address_of(holder), address_of(arguments->f0));
         const Ptr<Object_08968668> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_0897A244_table> table = func_089BD608(game, object);
+        const Ptr<Object_0897A244_table> table = resolve_translation_lookup_target(game, object);
         gt_core_holder_destroy(game, &holder);
         const Ptr<Object_0897A244_first> first = arguments->f4.f0;
         const Ptr<Object_08B487AC> courses = address_of(table->f120);
@@ -404,7 +404,7 @@ GT_FUNCTION(0x0897A9C4u, MUpdateContext_loadGpbFromMC, Void, (Game &game, u32, u
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     if (static_cast<s32>(count) > 0) {
-        func_089C9C34(game, address_of(local_8));
+        get_shared_manager_singleton(game, address_of(local_8));
         const Ptr<Object_0897A9C4_object> object = local_8;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0897A9C4_slot_object> slot_object = slot->f0;
@@ -435,7 +435,7 @@ GT_FUNCTION(0x0897AEE4u, MUpdateContext_loadFile, Void, (Game &game, u32 self, u
     if (member == 0u) gt_core_null_object_check(game);
     call_pointer(game, member->f0->fC, {frame.at(0x10u), member});
     GT_LOCAL(u32, local, 8u);
-    func_089C9C34(game, address_of(local));
+    get_shared_manager_singleton(game, address_of(local));
     const u32 handle = local;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0880D054_2> found = load_file_data_and_size(game, handle, word(game, frame.at(0x10u)), &local_C);
@@ -624,14 +624,14 @@ GT_FUNCTION(0x0897BC08u, run_nested_event_loop, Void, (Game &game, Ptr<Object_08
             at -= 4u;
         }
         if ((*Ptr<u32>{at} & (1u << static_cast<u32>(remainder))) == 0u) break;
-        func_0897B6E4(game, self);
+        process_queued_event_entries(game, self);
         dispatch_queued_events(game, self);
         if (u8_at(game, self + 0x88u) == 0u) {
             invoke_tick_callbacks(game, self);
             func_08977318(game, self);
         }
         if (u8_at(game, self + 0x88u) != 0u) reset_event_state(game, self);
-        func_08B1A844(game);
+        query_exit_game_flag(game);
     }
     const Ptr<u32> word_pointer = end_word->f0;
     const u32 popped = end_bit->f0 - 1u;

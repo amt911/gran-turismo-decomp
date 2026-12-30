@@ -53,7 +53,7 @@ GT_FUNCTION(0x08920064u, get_vehicle_if_type_one, Word, (Game &game, Ptr<Object_
 
 // Arguments: a0 = the owner, a1 = a kind. Without an object at owner+0x244 returns 0. Kinds 0x1A-0x1D, 0x1F and 0x20 ask that
 // object (virtual +0xC0) and return whether the answer is nonzero; every other kind returns 1.
-GT_FUNCTION(0x089200F4u, func_089200F4, Word, (Game &game, Ptr<Object_0891FC34_3> owner, u32 kind)) {
+GT_FUNCTION(0x089200F4u, is_slot_kind_allowed_by_object, Word, (Game &game, Ptr<Object_0891FC34_3> owner, u32 kind)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08920064_result> object = owner->f244;
     if (object == 0u) {
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08921AF0u, fill_view_record, Void, (Game &game, Ptr<Object_08921AF
             if (record->f18 <= 0.0f) bits(record->f18) = bits(owner->f1F8);
         }
     } else if (known_kind) {
-        if (func_089200F4(game, owner, kind) == 1u) {
+        if (is_slot_kind_allowed_by_object(game, owner, kind) == 1u) {
             record->f4 = 1.0f;
             record->f1C = (default_flags & ~1u) | 0x14u;
             record->f0 = 0u;

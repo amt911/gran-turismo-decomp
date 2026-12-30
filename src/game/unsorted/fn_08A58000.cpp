@@ -232,7 +232,7 @@ GT_FUNCTION(0x08A58DECu, stObject_get_value, Word, (Game &game, Ptr<stObject> ou
 
 // Finds the node and, when it holds no value yet, asks the member of `self` for one through the virtual at +8. The virtual at +0x10
 // of the member then fills a local holder. Returns 0 when the result slot is empty.
-GT_FUNCTION(0x08A58EF0u, func_08A58EF0, Word, (Game &game, Ptr<stObject> self, Ptr<Object_08A58EF0_1> source, Ptr<u32> result_slot)) {
+GT_FUNCTION(0x08A58EF0u, stObject_resolve_source_node_into_result_slot, Word, (Game &game, Ptr<stObject> self, Ptr<Object_08A58EF0_1> source, Ptr<u32> result_slot)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
     Ptr<Object_08A58EF0_s0> node = source->f1C;
@@ -953,10 +953,10 @@ GT_FUNCTION(0x08A5AD68u, stArray_copy_array_items, Word, (Game &game, Ptr<stArra
         gt_core_holder_copy_2(game, &local_18, &local_0);
         local_10 = source;
         func_08A52AA8(game, address_of(local_1C), address_of(local_10));
-        func_08A57B54(game, address_of(local_C), &local_1C, &local_18.f0, first);
+        construct_st_record(game, address_of(local_C), &local_1C, &local_18.f0, first);
         const Ptr<Object_08A56974> built = local_C;
         if (built == 0u) gt_core_null_object_check(game);
-        func_08A56974(game, built);
+        call_held_object_virtual_with_self(game, built);
         gt_core_holder_destroy(game, &local_C);
         Holder_copy_3(game, destination, &block);
         gt_core_holder_destroy(game, &local_1C);
@@ -979,7 +979,7 @@ GT_FUNCTION(0x08A5AD68u, stArray_copy_array_items, Word, (Game &game, Ptr<stArra
                 base = owner->fC;
             }
             const u32 target_slot = word(game, local_1C + 0x14u) + (index << 2);
-            func_08A57B54(game, address_of(local_4), address_of(source->f38), address_of(layout->f18), base + offset);
+            construct_st_record(game, address_of(local_4), address_of(source->f38), address_of(layout->f18), base + offset);
             const u32 item = local_4;
             if (item == 0u) gt_core_null_object_check(game);
             call_virtual(game, item, 0xF0u, {address_of(local_8), item});
@@ -994,7 +994,7 @@ GT_FUNCTION(0x08A5AD68u, stArray_copy_array_items, Word, (Game &game, Ptr<stArra
     return destination;
 }
 
-// stArray_get_element_value(out, x, frame, n) -> out: func_08A56884(out, slot) for the slot func_08A57B54 finds at offset
+// stArray_get_element_value(out, x, frame, n) -> out: build_held_value_from_object(out, slot) for the slot construct_st_record finds at offset
 // n x (x's +0x38 object's virtual +0x120) into the frame's locals (+0x1C, else +0x18's +0xC).
 GT_FUNCTION(0x08A5B3F0u, stArray_get_element_value, Word, (Game &game, Ptr<stArray> out, Ptr<Object_08A5B3F0_1> x, Ptr<Object_08A5B3F0_2> scope, u32 n)) {
     GT_FRAME(0x30u);
@@ -1008,10 +1008,10 @@ GT_FUNCTION(0x08A5B3F0u, stArray_get_element_value, Word, (Game &game, Ptr<stArr
         if (parent == 0u) (void)gt_core_null_object_check(game);
         base = parent->fC;
     }
-    (void)func_08A57B54(game, address_of(local_0), address_of(x->f38), address_of(scope->f18), base + offset);
+    (void)construct_st_record(game, address_of(local_0), address_of(x->f38), address_of(scope->f18), base + offset);
     const Ptr<Object_08A54104_1> slot = local_0;
     if (slot == 0u) (void)gt_core_null_object_check(game);
-    (void)func_08A56884(game, out, slot);
+    (void)build_held_value_from_object(game, out, slot);
     (void)gt_core_holder_destroy(game, &local_0);
     return out;
 }
@@ -1031,7 +1031,7 @@ GT_FUNCTION(0x08A5B5C0u, stArray_get_element_record, Word, (Game &game, Ptr<stAr
         end = owner->fC;
     }
     end += span;
-    (void)func_08A57B54(game, address_of(record), address_of(source->f38), address_of(descriptor->f18), end);
+    (void)construct_st_record(game, address_of(record), address_of(source->f38), address_of(descriptor->f18), end);
     (void)Holder_copy_3(game, slot, &record);
     (void)gt_core_holder_destroy(game, &record);
     return slot;
@@ -1285,11 +1285,11 @@ GT_FUNCTION(0x08A5BD88u, func_08A5BD88, Word, (Game &)) {
 }
 
 // init_or_destroy_static_symbols(initialize, priority): a translation unit's static constructor / destructor (only for priority 0xFFFF;
-// otherwise v0 = 0xFFFF and nothing happens). initialize == 1: func_08AAD5F0(0x08CFF060), func_08AAD9C4(0x08CF705C),
+// otherwise v0 = 0xFFFF and nothing happens). initialize == 1: construct_static_symbol_records(0x08CFF060), construct_static_symbol_table(0x08CF705C),
 // the 94 global symbols below made by Symbol_from_text(global, name), an empty tree at 0x08CFF120 (header 0x08CFF124
 // linked to itself) and the destructor 0x08A5BD90 of 0x08CFF110 registered by a tail jump to register_callback_3(object,
-// destructor, 0). initialize == 0: func_08C1EC60(tree, its root +8), the symbols released by Symbol_release in reverse,
-// func_08AAD860(0x08CF705C) and a tail jump to func_08AAD510(0x08CFF060).
+// destructor, 0). initialize == 0: destroy_global_symbol_tree(tree, its root +8), the symbols released by Symbol_release in reverse,
+// destroy_static_symbol_table(0x08CF705C) and a tail jump to func_08AAD510(0x08CFF060).
 GT_FUNCTION(0x08A5BE8Cu, init_or_destroy_static_symbols, Void, (Game &game, u32 initialize, u32 priority)) {
     static constexpr u32 kSymbols[][2] = {
         {table_08CF7054, text_08CAFC54}, {data_08CF7050, text_08CAFC5C}, {data_08CF704C, text_08CAFC60},
@@ -1329,8 +1329,8 @@ GT_FUNCTION(0x08A5BE8Cu, init_or_destroy_static_symbols, Void, (Game &game, u32 
     constexpr u32 kTree = &g_08CFF120;
     if (priority != 0xFFFFu || (initialize != 1u && initialize != 0u)) return;
     if (initialize == 1u) {
-        func_08AAD5F0(game, pointer_cast<Object_08AACE40>(&g_08CFF060));
-        func_08AAD9C4(game, pointer_cast<Object_08AAD9C4>(&g_08CF705C));
+        construct_static_symbol_records(game, pointer_cast<Object_08AACE40>(&g_08CFF060));
+        construct_static_symbol_table(game, pointer_cast<Object_08AAD9C4>(&g_08CF705C));
         for (const auto &symbol : kSymbols) (void)Symbol_from_text(game, symbol[0], symbol[1]);
         put(game, kTree + 0x10u, kTree + 4u);
         put(game, kTree + 0x14u, 0u);
@@ -1340,9 +1340,9 @@ GT_FUNCTION(0x08A5BE8Cu, init_or_destroy_static_symbols, Void, (Game &game, u32 
         { frame.close();
           register_callback_3(game, &g_08CFF110, 0x08A5BD90u, 0u); return; }
     }
-    func_08C1EC60(game, kTree, word(game, kTree + 8u));
+    destroy_global_symbol_tree(game, kTree, word(game, kTree + 8u));
     for (std::size_t index = std::size(kSymbols); index-- > 0u;) (void)Symbol_release(game, kSymbols[index][0]);
-    func_08AAD860(game, &g_08CF705C);
+    destroy_static_symbol_table(game, &g_08CF705C);
     frame.close();
     func_08AAD510(game, pointer_cast<Object_08AACE40>(&g_08CFF060));
 }

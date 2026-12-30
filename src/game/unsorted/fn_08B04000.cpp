@@ -22,7 +22,7 @@ GT_FUNCTION(0x08B046B8u, func_08B046B8, Void, (Game &game, Ptr<Object_0887ACD0_1
     step_body_simulation(game, self->f0, dt);
 }
 
-// Looks the two indices up with func_08B01804 and, on a non-zero answer, calls one of three functions, chosen by whether `other_index` is
+// Looks the two indices up with find_tagged_list_node_by_key and, on a non-zero answer, calls one of three functions, chosen by whether `other_index` is
 // negative, above `index` or neither. One index is passed as its 240-byte entry, counted from the address in the owner's first word.
 GT_FUNCTION(0x08B04908u, visit_pair_node, Word, (Game &game, Ptr<Object_08B04908> holder, u32 index, u32 other_index, u32 extra)) {
     u32 target = 0u;
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08B04908u, visit_pair_node, Word, (Game &game, Ptr<Object_08B04908
     {
         GT_FRAME(0x20u);
         if (static_cast<s32>(other_index) < 0) {
-            const u32 found = func_08B01804(game, holder->f0, index, other_index);
+            const u32 found = find_tagged_list_node_by_key(game, holder->f0, index, other_index);
             if (found == 0u) return 0u;
             target = 0x08B046C0u;
             arguments[0] = holder->f0;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B04908u, visit_pair_node, Word, (Game &game, Ptr<Object_08B04908
             arguments[3] = extra;
             has_fifth_argument = false;
         } else if (static_cast<s32>(index) < static_cast<s32>(other_index)) {
-            const u32 found = func_08B01804(game, holder->f0, index, other_index);
+            const u32 found = find_tagged_list_node_by_key(game, holder->f0, index, other_index);
             if (found == 0u) return 0u;
             target = 0x08B047D0u;
             arguments[0] = holder->f0;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B04908u, visit_pair_node, Word, (Game &game, Ptr<Object_08B04908
             arguments[3] = found;
             arguments[4] = extra;
         } else {
-            const u32 found = func_08B01804(game, holder->f0, other_index, index);
+            const u32 found = find_tagged_list_node_by_key(game, holder->f0, other_index, index);
             if (found == 0u) return 0u;
             target = 0x08B03CE4u;
             arguments[0] = holder->f0;
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08B05DC4u, resize_work_arrays, Void, (Game &game, Ptr<Object_08B05
     const Ptr<Object_089AFA10_2> fourth = address_of(self->f24);
     func_08C4B740(game, self);
     drain_container_2(game, second);
-    func_08C4B800(game, third);
+    step_four_byte_work_vector(game, third);
     func_08C4B860(game, fourth);
     const u32 end = self->f4;
     const u32 begin = self->f0;

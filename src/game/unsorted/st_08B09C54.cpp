@@ -60,12 +60,12 @@ GT_FUNCTION(0x08B0AA7Cu, peek_ring_entry, Word, (Game &game, Ptr<Object_08B0AA7C
 
 // Tail-calls 0x08B0AC14(0, 0xFFFF).
 GT_FUNCTION(0x08B0ACC4u, func_08B0ACC4, Word, (Game &game)) {
-    return func_08B0AC14(game, 0u, 0xFFFFu);
+    return init_or_destroy_light_mutex_group(game, 0u, 0xFFFFu);
 }
 
 // Tail-calls 0x08B0AC14(1, 0xFFFF).
 GT_FUNCTION(0x08B0ACD0u, func_08B0ACD0, Word, (Game &game)) {
-    return func_08B0AC14(game, 1u, 0xFFFFu);
+    return init_or_destroy_light_mutex_group(game, 1u, 0xFFFFu);
 }
 
 // Frees word(self+0xC) through guest::free, clears the byte at self+8 and zeroes self+0x10 and self+0xC.

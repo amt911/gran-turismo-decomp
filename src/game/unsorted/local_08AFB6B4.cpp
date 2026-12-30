@@ -19,7 +19,7 @@ u32 build_pair(Game &game, u32 self, u32 a1, u32 a2, u32 value, u32 count, u32 e
     put(game, self, methods_08CD7848);
     Class_08CD77F0_construct(game, &sp);
     Class_08CD77F0_destroy(game, &sp);
-    return func_08AFAE68(game, self, a1, a2, value, count, extra1);
+    return start_flagged_query(game, self, a1, a2, value, count, extra1);
 }
 
 } // namespace

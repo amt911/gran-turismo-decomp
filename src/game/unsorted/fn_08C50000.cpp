@@ -54,7 +54,7 @@ GT_FUNCTION(0x08C501D8u, func_08C501D8, Void, (Game &game, u32 object, u32 count
 }
 
 GT_FUNCTION(0x08C503D4u, func_08C503D4, Void, (Game &game, Ptr<u32> cursor, u32 count, Ptr<Object_08C503AC_2> third)) {
-    func_08C503AC(game, cursor, count, third);
+    fill_words_from_object(game, cursor, count, third);
 }
 
 // create_thread_record with other constants:
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08C503DCu, create_thread_record_2, Word, (Game &game, Ptr<Object_0
     const u32 low = word(game, frame.at(80u));
     const u32 high = word(game, frame.at(84u));
     const Ptr<Object_08B1BA0C> record = static_cast<u32>(operator_new(game, 24u));
-    (void)func_08B1BA0C(game, record, 0u);
+    (void)initialize_thread_record(game, record, 0u);
     record->f14 = high;
     record->f4 = info->f0;
     record->f8 = info->f4;
@@ -283,7 +283,7 @@ GT_FUNCTION(0x08C50F00u, find_lower_bound_node_3, Word, (Game &game, Ptr<Object_
 
 // Find in an ordered tree keyed by (flag byte, string {data, length}); tree has header at +4 and root at +8, key has flag at +0 and string at +4.
 // Returns the node found, or the tree's header when there is no match.
-GT_FUNCTION(0x08C51058u, func_08C51058, Word, (Game &game, Ptr<Object_08C51058> tree, Ptr<Object_08C51058_1> key)) {
+GT_FUNCTION(0x08C51058u, find_flagged_string_node, Word, (Game &game, Ptr<Object_08C51058> tree, Ptr<Object_08C51058_1> key)) {
     const Ptr<Object_08C51058_result> header = address_of(tree->f4);
     Ptr<Object_08C51058_result> node = tree->f4.f4;
     Ptr<Object_08C51058_result> candidate = header;
@@ -1092,98 +1092,98 @@ GT_FUNCTION(0x08C53CDCu, func_08C53CDC, Void, (Game &game, u32 delta, Ptr<Object
 
 GT_FUNCTION(0x08C53CF4u, DomainError_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDAE00;
-    return func_08B5EA98(game, pointer_cast<Object_08B5E9F8>(self));
+    return destroy_out_of_range_domain_base(game, pointer_cast<Object_08B5E9F8>(self));
 }
 
 GT_FUNCTION(0x08C53D04u, DomainError_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDAE00;
     {
         GT_FRAME(0x10u);
-        func_08B5EA98(game, pointer_cast<Object_08B5E9F8>(self));
+        destroy_out_of_range_domain_base(game, pointer_cast<Object_08B5E9F8>(self));
     }
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08C53D38u, InvalidArgument_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDADC8;
-    return func_08B5EA98(game, pointer_cast<Object_08B5E9F8>(self));
+    return destroy_out_of_range_domain_base(game, pointer_cast<Object_08B5E9F8>(self));
 }
 
 GT_FUNCTION(0x08C53D48u, InvalidArgument_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDADC8;
     {
         GT_FRAME(0x10u);
-        func_08B5EA98(game, pointer_cast<Object_08B5E9F8>(self));
+        destroy_out_of_range_domain_base(game, pointer_cast<Object_08B5E9F8>(self));
     }
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08C53D7Cu, LengthError_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDAD88;
-    return func_08B5EA98(game, pointer_cast<Object_08B5E9F8>(self));
+    return destroy_out_of_range_domain_base(game, pointer_cast<Object_08B5E9F8>(self));
 }
 
 GT_FUNCTION(0x08C53D8Cu, LengthError_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDAD88;
     {
         GT_FRAME(0x10u);
-        func_08B5EA98(game, pointer_cast<Object_08B5E9F8>(self));
+        destroy_out_of_range_domain_base(game, pointer_cast<Object_08B5E9F8>(self));
     }
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08C53DC0u, OutOfRange_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDAD50;
-    return func_08B5EA98(game, pointer_cast<Object_08B5E9F8>(self));
+    return destroy_out_of_range_domain_base(game, pointer_cast<Object_08B5E9F8>(self));
 }
 
 GT_FUNCTION(0x08C53DD0u, OutOfRange_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDAD50;
     {
         GT_FRAME(0x10u);
-        func_08B5EA98(game, pointer_cast<Object_08B5E9F8>(self));
+        destroy_out_of_range_domain_base(game, pointer_cast<Object_08B5E9F8>(self));
     }
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08C53E04u, RangeError_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDAD18;
-    return func_08B5EEA0(game, pointer_cast<Object_08B5E950>(self));
+    return destroy_range_overflow_error_base(game, pointer_cast<Object_08B5E950>(self));
 }
 
 GT_FUNCTION(0x08C53E14u, RangeError_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDAD18;
     {
         GT_FRAME(0x10u);
-        func_08B5EEA0(game, pointer_cast<Object_08B5E950>(self));
+        destroy_range_overflow_error_base(game, pointer_cast<Object_08B5E950>(self));
     }
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08C53E48u, OverflowError_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDACE0;
-    return func_08B5EEA0(game, pointer_cast<Object_08B5E950>(self));
+    return destroy_range_overflow_error_base(game, pointer_cast<Object_08B5E950>(self));
 }
 
 GT_FUNCTION(0x08C53E58u, OverflowError_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDACE0;
     {
         GT_FRAME(0x10u);
-        func_08B5EEA0(game, pointer_cast<Object_08B5E950>(self));
+        destroy_range_overflow_error_base(game, pointer_cast<Object_08B5E950>(self));
     }
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08C53E8Cu, UnderflowError_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDACA8;
-    return func_08B5EEA0(game, pointer_cast<Object_08B5E950>(self));
+    return destroy_range_overflow_error_base(game, pointer_cast<Object_08B5E950>(self));
 }
 
 GT_FUNCTION(0x08C53E9Cu, UnderflowError_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDACA8;
     {
         GT_FRAME(0x10u);
-        func_08B5EEA0(game, pointer_cast<Object_08B5E950>(self));
+        destroy_range_overflow_error_base(game, pointer_cast<Object_08B5E950>(self));
     }
     operator_delete(game, self);
 }

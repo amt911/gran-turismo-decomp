@@ -195,7 +195,7 @@ GT_FUNCTION(0x0892B974u, Class_08CC6740_destroy_and_free, Void, (Game &game, Ptr
 
 // (a0 = this): stores the vtable 0x08CC6740, releases the object held at this + 0x264 through the first virtual of its
 // vtable with the word at this + 0x260 (clearing both) and tail-calls 0x08B22550(this).
-GT_FUNCTION(0x0892BC00u, func_0892BC00, Word, (Game &game, Ptr<Object_0892B974> self)) {
+GT_FUNCTION(0x0892BC00u, destroy_object_with_held_child, Word, (Game &game, Ptr<Object_0892B974> self)) {
     const Ptr<Object_0892B974_member> member = address_of(self->f260);
     {
         GT_FRAME(0x10u);
@@ -227,7 +227,7 @@ GT_FUNCTION(0x0892C8DCu, find_name_index, Word, (Game &game, Ptr<u8> self)) {
 
 // (a0 = self): 0x08936DBC(self), then 0x089378D4(0x089363FC(), word(0x08D69524), self); clears the two register arrays
 // at 0x08CF296C and 0x08CF297C and returns the end address 0x08CF2984.
-GT_FUNCTION(0x0892EE54u, func_0892EE54, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0892EE54u, init_display_text_and_clear_registers, Void, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     create_instance_2(game);
@@ -268,7 +268,7 @@ GT_FUNCTION(0x089304D0u, fill_random_entry_picks, Word, (Game &game, Ptr<Object_
         const u32 second = static_cast<u32>(made >> 32);
         pair->f0 = first;
         pair->f4 = second;
-        const u32 divisor = func_08930458(game, first, second);
+        const u32 divisor = get_car_entry_count(game, first, second);
         u32 result = 0u;
         if (signed_of(divisor) > 0) {
             const u32 value = flag != 0u ? step_random_state(game, &scratch)
@@ -321,7 +321,7 @@ GT_FUNCTION(0x0893156Cu, pick_random_table_entries, Word, (Game &game, Ptr<Objec
         const u32 high = entry->f4;
         first_out->f0 = low;
         first_out->f4 = high;
-        const u32 bound = func_08930458(game, low, high);
+        const u32 bound = get_car_entry_count(game, low, high);
         u32 value = 0u;
         if (signed_of(bound) > 0) value = next_random() % bound;
         *second_out = value;

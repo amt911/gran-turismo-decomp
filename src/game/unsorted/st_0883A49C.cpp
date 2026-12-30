@@ -163,7 +163,7 @@ GT_FUNCTION(0x0884C5F4u, mCarThin_construct_6, Word, (Game &game, Ptr<mCarThin> 
 
 // Allocates a 0x28-byte record, fills it with 0x0884C590(record, a1, a2, a3, t0), stores it in the stack word and hands
 // that word to 0x08A76AB4(object, &word).
-GT_FUNCTION(0x0884CB98u, func_0884CB98, Word, (Game &game, Ptr<u32> object, u32, u32 second, u32 third, u32 fourth)) {
+GT_FUNCTION(0x0884CB98u, assign_new_car_thin, Word, (Game &game, Ptr<u32> object, u32, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x30u);
     const Ptr<mCarThin> record = allocate_memory(game, 0x28u, 4u);
     mCarThin_construct_2(game, record, 4u, second, third, fourth);

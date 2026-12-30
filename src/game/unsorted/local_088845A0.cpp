@@ -18,7 +18,7 @@ using namespace structured;
 
 // Destructor body: releases the three objects at +0x40 (virtual +0x2C), destroys the two member arrays of the part at +0x54
 // (in reverse, virtual +0) and drops the shared block at +0x50 (the last destroy is a tail call).
-GT_FUNCTION(0x088845A0u, func_088845A0, Word, (Game &game, Ptr<Object_088845A0> self)) {
+GT_FUNCTION(0x088845A0u, destroy_part_arrays_and_shared_block, Word, (Game &game, Ptr<Object_088845A0> self)) {
     Ptr<Object_088845A0_block> block = 0u;
     Ptr<Object_088845A0_table> table = 0u;
     u32 destroy = 0u;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x088845A0u, func_088845A0, Word, (Game &game, Ptr<Object_088845A0> 
 // Advances the object's point at +0x3E0 along the direction of the entry at self + 0x70 + word(self + 0x3E8) * 68: builds vectors A
 // and B, scales B by the ratio of its lengths against +0x3E0, adds the moved result to self + 8 and calls place_wheel_points_at_pose(self, self + 4, 1)
 // when the direction has positive length.
-GT_FUNCTION(0x088AD340u, func_088AD340, Void, (Game &game, Ptr<Object_088AB42C> self)) {
+GT_FUNCTION(0x088AD340u, advance_point_along_direction, Void, (Game &game, Ptr<Object_088AB42C> self)) {
     GT_FRAME(0x60u);
     GT_LOCAL(float[2], local_20, 0x20u);
     GT_LOCAL(float[2], vector_a, 0x18u);

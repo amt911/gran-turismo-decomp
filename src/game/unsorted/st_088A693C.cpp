@@ -85,7 +85,7 @@ GT_FUNCTION(0x088A902Cu, Class_08CC2CB8_get_fourth_car_float, Float, (Game &game
 }
 
 // Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A93F0u, func_088A93F0, Float, (Game &game, Ptr<Object_08899D84> self)) {
+GT_FUNCTION(0x088A93F0u, Class_08CC2CB8_query_car_or_zero, Float, (Game &game, Ptr<Object_08899D84> self)) {
     const Ptr<Car> object = self->fC;
     if (object == 0u) return 0.0f;
     return func_08946688(game);

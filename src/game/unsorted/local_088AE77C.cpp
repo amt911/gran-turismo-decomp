@@ -59,7 +59,7 @@ GT_FUNCTION(0x088AE77Cu, update_motion_state, Float, (Game &game, Ptr<Object_088
     multiply_matrix2_by_vector_copy(game, frame.at(0x38u), frame.at(0x5Cu), frame.at(0x20u));
     put_slot(game, frame, 0x24u, float_at(game, frame.at(0x24u)) + float_at(game, frame.at(0x44u)));
     put_slot(game, frame, 0x20u, float_at(game, frame.at(0x20u)) + float_at(game, frame.at(0x40u)));
-    func_088AD340(game, self);
+    advance_point_along_direction(game, self);
     const u32 index_after = bits(self->f3E0.f8);
     const Ptr<Object_088AE77C_record_68> record_68 = self + (index_after << 6) + (index_after << 2);  // index * 68
     record_68->f84 |= 1u;

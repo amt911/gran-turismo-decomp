@@ -55,7 +55,7 @@ GT_FUNCTION(0x08995894u, mScrollRange_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x089959D4u, mScrollRange_property_map, Word, (Game &game, Ptr<mScrollRange> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089959D4_answer> answer = func_08BF0A98(game);
+        const Ptr<Object_089959D4_answer> answer = get_empty_scroll_range_property_map(game);
         if (answer->f14 != 0u) return answer;
     }
     return mComposite_property_map(game, object);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x089969BCu, mScrollClip_warp, Void, (Game &game, Ptr<Object_089699D
 GT_FUNCTION(0x089978C8u, mScrollClip_property_map, Word, (Game &game, Ptr<Object_089699D8> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089978C8_answer> answer = func_08BF19D4(game);
+        const Ptr<Object_089978C8_answer> answer = get_empty_scroll_clip_property_map(game);
         if (answer->f14 != 0u) return answer;
     }
     return mComposite_property_map(game, object);

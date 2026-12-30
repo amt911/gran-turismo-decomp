@@ -361,7 +361,7 @@ GT_FUNCTION(0x088D2320u, pack_record, Void, (Game &game, Ptr<Object_088D2320> so
     store_word(game, dest_1E5 + 0xCu, word_310);
 }
 
-// func_088D671C(self, source): a constructor. self[0] = a new block operator_new(0x118) (func_088EF524(block + 0x82) follows it); self[4] = the shared
+// copy_race_parameter_block(self, source): a constructor. self[0] = a new block operator_new(0x118) (func_088EF524(block + 0x82) follows it); self[4] = the shared
 // object at D_08D75FE0, whose first word is set to D_08CC36F8 (0x08CC36F8) the first time (guard byte at D_08D75FD8: cxa_guard_acquire acquires,
 // cxa_guard_release releases); then the 0x116 bytes of *source (its first word is a pointer) are copied into the block in three runs (0x60 bytes, 0x22 from
 // +0x60, 0x94 from +0x82), word-wise or halfword-wise like the asm (both addresses word aligned or not). The last loads of the copy are the two
@@ -369,7 +369,7 @@ GT_FUNCTION(0x088D2320u, pack_record, Void, (Game &game, Ptr<Object_088D2320> so
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included):
 // `if (static_cast<s32>(sext8(byte_u(rt, guard))) == 0) {`; `if (call_set(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {`; `if (((from | to) & 3u) != 0u) {`;
 // `for (; from != end; from += 8u, to += 8u) {`; `for (; from != end; from += 0x10u, to += 0x10u) {`
-GT_FUNCTION(0x088D671Cu, func_088D671C, Void, (Game &game, Ptr<Object_08861CB0_1> self, Ptr<Object_08861CB0_1> source)) {
+GT_FUNCTION(0x088D671Cu, copy_race_parameter_block, Void, (Game &game, Ptr<Object_08861CB0_1> self, Ptr<Object_08861CB0_1> source)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088D5AA8_result> block = static_cast<u32>(operator_new(game, 0x118u));
     func_088EF524(game, address_of(block->f82));
@@ -607,7 +607,7 @@ GT_FUNCTION(0x08B32B5Cu, Class_08CDA820_get_packet_with_toggled_kind, Word, (Gam
     return dest;
 }
 
-// func_08BACF7C(self, first, second): a constructor from two counted pointers {object, counter holder, word, counter holder}. self[0] / self[4] = first[0] /
+// construct_object_from_counted_blocks(self, first, second): a constructor from two counted pointers {object, counter holder, word, counter holder}. self[0] / self[4] = first[0] /
 // first[4] (a non-zero first[4] gets its counter at +4 incremented), self[8] = first[8], self[0xC] = first[0xC] (counted the same way), self[0x10..0x1C] the
 // same from `second`; self[0x20] / self[0x24] = 0; func_08BACAD4 initialises self + 0x28, self + 0x38 and self + 0x48 and self + 0x60 (self[0x58] /
 // self[0x5C] = 0 first); self[0x70] and self[0x74] = 0 and four 0xD4-byte records from self + 0x78 get -1 at +0xCC and zero bytes at +0xD0..0xD2;
@@ -619,7 +619,7 @@ GT_FUNCTION(0x08B32B5Cu, Class_08CDA820_get_packet_with_toggled_kind, Word, (Gam
 // identity matrix); v0 = 0x08CC2378 and v1 = 0x08CC2398 stay as the original leaves them.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots
 // included): `if (counted_a != 0u) increment_counter(rt, counted_a + 4u);`; `if (counted_d != 0u) increment_counter(rt, counted_d + 4u);`
-GT_FUNCTION(0x08BACF7Cu, func_08BACF7C, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0889C2C0_2> first, Ptr<Object_0889C2C0_2> second)) {
+GT_FUNCTION(0x08BACF7Cu, construct_object_from_counted_blocks, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0889C2C0_2> first, Ptr<Object_0889C2C0_2> second)) {
     GT_FRAME(0x20u);
     self->f0 = first->f0;
     const Ptr<Object_08873ADC_node> counted_a = first->f4;
@@ -746,8 +746,8 @@ GT_FUNCTION(0x08BD5870u, Class_08CC5488_construct, Void, (Game &game, Ptr<Object
     for (u32 offset = 0x13Cu; offset != 0x158u; offset += 4u) put(game, self + offset, 0u);
 }
 
-// fill_insert_float_pairs(vector, position, count, value): insert_four_byte_copies for 8-byte elements (two floats copied with lwc1 / swc1, the temporary at sp + 0xC, the count at sp + 0x20): move_tail func_08BF0C9C, fill_uninit fill_n_float_pairs, copy_uninit func_08BF0DCC, fill fill_float_pairs, the element move loop copies two words per element.
-// Without room fill_insert_grow runs with the aligned allocator gt_libc_memalign(0x10, bytes), limit 0x1FFFFFFF, message D_08CA43C8, copy func_08BF114C, fill fill_n_float_pairs_2 and destroy func_08BF0BF0.
+// fill_insert_float_pairs(vector, position, count, value): insert_four_byte_copies for 8-byte elements (two floats copied with lwc1 / swc1, the temporary at sp + 0xC, the count at sp + 0x20): move_tail move_tail_float_pairs, fill_uninit fill_n_float_pairs, copy_uninit copy_uninit_float_pairs, fill fill_float_pairs, the element move loop copies two words per element.
+// Without room fill_insert_grow runs with the aligned allocator gt_libc_memalign(0x10, bytes), limit 0x1FFFFFFF, message D_08CA43C8, copy copy_float_pairs_for_insertion, fill fill_n_float_pairs_2 and destroy func_08BF0BF0.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (count == 0u) return;`; `if (room < count) {`; `const u32 temp = frame.at(0xCu);`; `if (count < tail) {`; `if (signed_of(moves) > 0) {`; `for (u32 i = 0u; i != moves; ++i, source -= 8u, dest -= 8u) {`
 GT_FUNCTION(0x08BF1768u, fill_insert_float_pairs, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BF0DA0> position, u32 count, Ptr<Object_08BF1768_3> value)) {
     Frame frame(game, 0x50u);
@@ -768,7 +768,7 @@ GT_FUNCTION(0x08BF1768u, fill_insert_float_pairs, Void, (Game &game, Ptr<Object_
     const u32 tail = static_cast<u32>(signed_of(end - position) >> 3);
     if (count < tail) {
         const u32 step = count << 3;
-        func_08BF0C9C(game, end - step, end, pointer_cast<Object_08BF0C9C_2>(end));
+        move_tail_float_pairs(game, end - step, end, pointer_cast<Object_08BF0C9C_2>(end));
         const u32 source_end = end - step;
         const u32 moves = static_cast<u32>(signed_of(source_end - position) >> 3);
         vector->f0[1u] += step;  // the delay slot of the blez
@@ -787,14 +787,14 @@ GT_FUNCTION(0x08BF1768u, fill_insert_float_pairs, Void, (Game &game, Ptr<Object_
         fill_n_float_pairs(game, pointer_cast<Object_08BF0E04>(end), count - tail, temp);
         const Ptr<Object_08BF0C9C_1> grown = vector->f0[1u] + ((count - tail) << 3);
         vector->f0[1u] = grown;
-        func_08BF0DCC(game, position, end, pointer_cast<Object_08BF0DCC_2>(grown));
+        copy_uninit_float_pairs(game, position, end, pointer_cast<Object_08BF0DCC_2>(grown));
         vector->f0[1u] += (tail << 3);
         fill_float_pairs(game, position, end, temp);
     }
 }
 
-// fill_insert_elements_2(vector, position, count, value): insert_four_byte_copies for 32-byte elements: the temporary at sp + 0x10 is built by copy_vec4_over_default_2(&temp, value) and takes the word value[0x10] at sp + 0x20; the count is at sp + 0x30; move_tail func_08C0D9E0, fill_uninit func_08BE6028, copy_uninit func_08C0D968, fill func_08C0DB4C; the element move is Vector4_assign(dest, source) (unless they are the same address) plus the word at +0x10.
-// Without room fill_insert_grow runs with the aligned allocator gt_libc_memalign(0x10, bytes), limit 0x07FFFFFF, message D_08CA8644, copy func_08C0D880, fill construct_items_from_source and destroy func_08BE5888.
+// fill_insert_elements_2(vector, position, count, value): insert_four_byte_copies for 32-byte elements: the temporary at sp + 0x10 is built by copy_vec4_over_default_2(&temp, value) and takes the word value[0x10] at sp + 0x20; the count is at sp + 0x30; move_tail move_20_byte_record_tail, fill_uninit fill_32byte_vec4_records, copy_uninit copy_uninitialized_20_byte_records, fill fill_vector4_records; the element move is Vector4_assign(dest, source) (unless they are the same address) plus the word at +0x10.
+// Without room fill_insert_grow runs with the aligned allocator gt_libc_memalign(0x10, bytes), limit 0x07FFFFFF, message D_08CA8644, copy copy_20_byte_records_on_grow, fill construct_items_from_source and destroy func_08BE5888.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (room < count) {`; `const u32 temp = frame.at(0x10u);`; `if (count < tail) {`; `if (signed_of(moves) > 0) {`; `for (u32 i = 0u; i != moves; ++i, word_source -= 0x20u, word_dest -= 0x20u) {`; `if (dest != source) {`
 GT_FUNCTION(0x08C0E3B8u, fill_insert_elements_2, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BE6028> position, u32 count, Ptr<Object_08C0E3B8_3> value)) {
     Frame frame(game, 0x70u);
@@ -814,7 +814,7 @@ GT_FUNCTION(0x08C0E3B8u, fill_insert_elements_2, Void, (Game &game, Ptr<Object_0
     const u32 tail = static_cast<u32>(signed_of(current_end - position) >> 5);
     if (count < tail) {
         const u32 step = count << 5;
-        func_08C0D9E0(game, current_end - step, current_end, pointer_cast<Object_08C0D9E0_2>(current_end));
+        move_20_byte_record_tail(game, current_end - step, current_end, pointer_cast<Object_08C0D9E0_2>(current_end));
         const u32 source_end = current_end - step;
         const u32 moves = static_cast<u32>(signed_of(source_end - position) >> 5);
         vector->f0[1u] += step;  // the delay slot of the blez
@@ -832,14 +832,14 @@ GT_FUNCTION(0x08C0E3B8u, fill_insert_elements_2, Void, (Game &game, Ptr<Object_0
                 }
             }
         }
-        func_08C0DB4C(game, position, position + step, temp);
+        fill_vector4_records(game, position, position + step, temp);
     } else {
-        func_08BE6028(game, pointer_cast<Object_08BE6028>(current_end), count - tail, temp);
+        fill_32byte_vec4_records(game, pointer_cast<Object_08BE6028>(current_end), count - tail, temp);
         const Ptr<Object_08BF0C9C_1> grown = vector->f0[1u] + ((count - tail) << 5);
         vector->f0[1u] = grown;
-        func_08C0D968(game, position, current_end, pointer_cast<Object_08C0D968_2>(grown));
+        copy_uninitialized_20_byte_records(game, position, current_end, pointer_cast<Object_08C0D968_2>(grown));
         vector->f0[1u] += (tail << 5);
-        func_08C0DB4C(game, position, current_end, temp);
+        fill_vector4_records(game, position, current_end, temp);
          // the sll v0, s1, 5 before the last jal, which leaves v0 alone
     }
 }
@@ -889,8 +889,8 @@ GT_FUNCTION(0x08C16984u, insert_element_into_vector, Void, (Game &game, Ptr<Obje
 }
 
 // insert_four_byte_copies(vector, position, count, value): the insertion of `count` copies of the 4-byte element *value (read with lwl / lwr) before `position`, for a vector {begin, end, capacity} of elements that the original moves halfword-wise. Nothing happens for count == 0 (v0 untouched). With room (capacity - end >= count elements) the value is copied to sp + 8 and, with
-// tail = (end - position) >> 2: count < tail moves the last `count` elements up with func_08C4AD60(end - 4 * count, end, end, sp + 6), grows the end, copies the elements between `position` and the old end up by `count` places from the back (two halfwords each) and fills [position, position + 4 * count) with fill_halfword_pair_range; otherwise fill_halfword_pairs(end, count - tail, &temp, sp + 5) fills past the end,
-// the end grows by (count - tail) * 4, func_08C4B040(position, end, new end, sp + 4) copies the tail, the end grows by tail * 4 and fill_halfword_pair_range(position, end, &temp) fills. v0 = the last call's answer. Without room fill_insert_grow does it (plain allocator gt_libc_malloc, limit 0x3FFFFFFF, message D_08CB4AFC).
+// tail = (end - position) >> 2: count < tail moves the last `count` elements up with copy_halfword_pairs_for_shift_up(end - 4 * count, end, end, sp + 6), grows the end, copies the elements between `position` and the old end up by `count` places from the back (two halfwords each) and fills [position, position + 4 * count) with fill_halfword_pair_range; otherwise fill_halfword_pairs(end, count - tail, &temp, sp + 5) fills past the end,
+// the end grows by (count - tail) * 4, copy_tail_four_byte_elements(position, end, new end, sp + 4) copies the tail, the end grows by tail * 4 and fill_halfword_pair_range(position, end, &temp) fills. v0 = the last call's answer. Without room fill_insert_grow does it (plain allocator gt_libc_malloc, limit 0x3FFFFFFF, message D_08CB4AFC).
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (count == 0u) return;`; `if (room < count) {`; `const u32 temp = frame.at(8u);`; `if (count < tail) {`; `if (signed_of(moves) > 0) {`; `for (u32 i = 0u; i != moves; ++i) {`
 GT_FUNCTION(0x08C4BB10u, insert_four_byte_copies, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08C4B014> position, u32 count, Ptr<Object_08C4BB10_3> value)) {
     Frame frame(game, 0x40u);
@@ -909,7 +909,7 @@ GT_FUNCTION(0x08C4BB10u, insert_four_byte_copies, Void, (Game &game, Ptr<Object_
     const u32 tail = static_cast<u32>(signed_of(end - position) >> 2);
     if (count < tail) {
         const u32 step = count << 2;
-        func_08C4AD60(game, end - step, end, pointer_cast<Object_08C4AD60_2>(end));
+        copy_halfword_pairs_for_shift_up(game, end - step, end, pointer_cast<Object_08C4AD60_2>(end));
         const Ptr<Object_08C4BB10_source> source_end = end - step;
         const u32 moves = static_cast<u32>(signed_of(source_end - position) >> 2);
         vector->f0[1u] += step;  // the delay slot of the blez
@@ -930,7 +930,7 @@ GT_FUNCTION(0x08C4BB10u, insert_four_byte_copies, Void, (Game &game, Ptr<Object_
         fill_halfword_pairs(game, pointer_cast<Object_08C4ADF0>(end), count - tail, temp);
         const Ptr<Object_08BF0C9C_1> grown = vector->f0[1u] + ((count - tail) << 2);
         vector->f0[1u] = grown;
-        func_08C4B040(game, pointer_cast<Object_08C4B040>(position), end, pointer_cast<Object_08C4B040>(grown));
+        copy_tail_four_byte_elements(game, pointer_cast<Object_08C4B040>(position), end, pointer_cast<Object_08C4B040>(grown));
         vector->f0[1u] += (tail << 2);
           // the lw v1, 4(s1) the original makes last on this path
         fill_halfword_pair_range(game, position, end, temp);

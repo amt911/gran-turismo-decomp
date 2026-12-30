@@ -189,7 +189,7 @@ void insert_aux_void(Game &game, u32 vec, u32 position, u32 value, const InsertA
 
 } // namespace
 
-GT_FUNCTION(0x08B8D028u, func_08B8D028, Void, (Game &game, Ptr<Object_08B8D028> vec, Ptr<Object_08B8D028_1> position, Ptr<Object_08B8D028_2> value)) {
+GT_FUNCTION(0x08B8D028u, insert_single_aux_element, Void, (Game &game, Ptr<Object_08B8D028> vec, Ptr<Object_08B8D028_1> position, Ptr<Object_08B8D028_2> value)) {
     insert_aux_void(game, vec, position, value, InsertAux{2u, 1u, 0x7FFFFFFFu, text_08C9BA58, 0x08B8CFF0u, 0x08B8CFE0u});
 }
 

@@ -83,7 +83,7 @@ GT_FUNCTION(0x089BDD18u, mNode_find_value_by_key, Word, (Game &game, Ptr<Object_
         const Ptr<Object_089B3448> built = get_linked_or_self(game, self);
         local_0 = built;
         func_08A7C0E0(game, &local_4, address_of(local_0));
-        func_08A7B544(game, address_of(local_8), key, address_of(local_4));
+        build_named_value_wrapper(game, address_of(local_8), key, address_of(local_4));
         const u32 copied = local_8;
         if (out != address_of(local_8)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), copied);
         gt_core_holder_destroy(game, &local_8);
@@ -264,7 +264,7 @@ GT_FUNCTION(0x089BFCA8u, MMovieFace_refOther, Void, (Game &game, u32, u32 first_
     const Ptr<Object_089BF170> second = local_4;
     if (second == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089BFC50_1> value = get_held_object_slot(game, second);
-    func_089BFC50(game, first, value);
+    set_movie_face_held_object(game, first, value);
     gt_core_holder_destroy(game, &local_4);
     gt_core_holder_destroy(game, &local_0);
 }

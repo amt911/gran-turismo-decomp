@@ -50,7 +50,7 @@ GT_FUNCTION(0x088CC114u, draw_colored_trail, Word, (Game &game, Ptr<Object_088CB
     GT_LOCAL(Object_088CB910_2, local_17C, 0x17Cu);
     GT_LOCAL(Object_088CB910_2, local_18C, 0x18Cu);
     GT_LOCAL(Object_088CB910_2, local_19C, 0x19Cu);
-    const Ptr<Vector3> place = func_08AF26F0(game, position_source);
+    const Ptr<Vector3> place = get_active_object_vector(game, position_source);
     put_float(game, frame.at(0x40u), place->x);
     put_float(game, frame.at(0x44u), place->y);
     put_float(game, frame.at(0x48u), place->z);
@@ -285,7 +285,7 @@ GT_FUNCTION(0x088CC988u, set_entry_placement, DoubleWord, (Game &game, Ptr<Objec
     const float mirrored = -float_at(game, request + 0x2Cu);
     const float across = float_at(game, request + 0x28u);
     const float upward = float_at(game, request + 0x30u);
-    func_089545BC(game, matrix);
+    reset_surface_query_record(game, matrix);
     const u32 offset = ix * 40u;
     const Ptr<Object_088CC988_entry> entry = obj + offset + 0x30u;
     const Ptr<Object_088CC988_record> record = obj + offset;
@@ -1441,7 +1441,7 @@ GT_FUNCTION(0x088CF0E0u, func_088CF0E0, Void, (Game &game, Ptr<Object_088CEA34> 
     self->f98 = 1u;
 }
 
-GT_FUNCTION(0x088CF0ECu, func_088CF0EC, Void, (Game &game, Ptr<Object_088CEA34> self)) {
+GT_FUNCTION(0x088CF0ECu, clear_phase_fields, Void, (Game &game, Ptr<Object_088CEA34> self)) {
     for (const u32 at : {0xD4u, 0xB4u, 0xB8u, 0xBCu, 0xCCu, 0xD0u}) put(game, self + at, 0u);
 }
 
@@ -1523,12 +1523,12 @@ GT_FUNCTION(0x088CFA94u, func_088CFA94, Word, (Game &game, Ptr<Object_088CFA94> 
     return self->f12C;
 }
 
-// func_088CFDC8(self): resets a state: +0x98 = 2, +0x9C = 0; clear_words_and_float_table, reset_scalar_fields and clear_six_words_2 on self; the
+// reset_car_driver_parameter_state(self): resets a state: +0x98 = 2, +0x9C = 0; clear_words_and_float_table, reset_scalar_fields and clear_six_words_2 on self; the
 // words +0x140 to +0x154 cleared; +0x158 = get_slot_subobject(self->+0, self->+0x10)->+0xC; +0x124 = get_current_entry_first_word(t) when
-// t = func_088FE2FC(self->+0xC) is set, then 1 when the byte +0x95 is set; func_088CF328(self). When
+// t = func_088FE2FC(self->+0xC) is set, then 1 when the byte +0x95 is set; update_mode_and_tagged_floats(self). When
 // e = func_088984C4(self->+0->+0x14C, self->+0x10, 0) is set, +0xA0 is cleared if the byte +0xA4 differs from
 // CarDriverParameter_physics_pro(e + 0x20) or the byte +0xA5 differs from +0x95.
-GT_FUNCTION(0x088CFDC8u, func_088CFDC8, Void, (Game &game, Ptr<Object_088CEA34> self)) {
+GT_FUNCTION(0x088CFDC8u, reset_car_driver_parameter_state, Void, (Game &game, Ptr<Object_088CEA34> self)) {
     GT_FRAME(0x10u);
     self->f98 = 2u;
     self->f9C = 0u;
@@ -1543,7 +1543,7 @@ GT_FUNCTION(0x088CFDC8u, func_088CFDC8, Void, (Game &game, Ptr<Object_088CEA34> 
     const Ptr<Object_088FD9AC> table = func_088FE2FC(game, self->fC);
     if (table != 0u) self->f124 = get_current_entry_first_word(game, table);
     if (self->f95 != 0u) self->f124 = 1u;
-    func_088CF328(game, self);
+    update_mode_and_tagged_floats(game, self);
     const u32 found = func_088984C4(game, word(game, self->f0 + 0x14Cu), self->f10, 0u);
     if (found == 0u) return;
     const u32 expected = self->fA4;

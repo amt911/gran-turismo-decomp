@@ -155,7 +155,7 @@ GT_FUNCTION(0x08C50794u, uninitialized_copy_records_2, Word, (Game &game, Ptr<Ob
 
 // Constructor of a shared-pointer-like object: allocates 0x24 bytes, builds the payload from the three arguments
 // (0x08B38C78), stores it at +4 and adds a use to it.
-GT_FUNCTION(0x08C50DA8u, func_08C50DA8, Void, (Game &game, Ptr<Object_08B39804> object, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08C50DA8u, construct_repetition_handle_shared_ptr, Void, (Game &game, Ptr<Object_08B39804> object, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08B38C00> block = static_cast<u32>(operator_new(game, 0x24u));
     func_08B38C78(game, block, first, second, third);

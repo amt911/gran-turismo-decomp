@@ -27,7 +27,7 @@ u32 fire_widget_event(Game &game, u32 self, u32 x, u32 name, bool pair_wrap, u32
     const u32 values = frame.at(20u);
     Holder_make_empty(game, handler);
     Symbol_from_text(game, key, name);
-    func_08A7BFD0(game, self, handler, key);
+    lookup_named_value_by_key(game, self, handler, key);
     Symbol_release(game, key);
     if (word(game, handler) != 0u) {
         Holder_make_empty(game, result);

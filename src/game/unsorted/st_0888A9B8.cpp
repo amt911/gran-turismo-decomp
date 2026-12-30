@@ -200,7 +200,7 @@ GT_FUNCTION(0x0888EA68u, release_loaded_objects, Void, (Game &game, Ptr<Object_0
             const Ptr<Object_0888EA68_slot_v2> slot = object + 0x1B0u + row * 8u + column * 4u;
             const Ptr<Object_08866510_4> held = slot->f0;
             if (held == 0u) continue;
-            func_088978B4(game, held);
+            release_held_object_2(game, held);
             operator_delete(game, held);
             slot->f0 = 0u;
         }
@@ -285,7 +285,7 @@ GT_FUNCTION(0x08890D80u, update_replay_header_for_entry, Void, (Game &game, Ptr<
     structure->f18 = swapped_028(static_cast<u32>(stamp >> 32));
     structure->f1C = swapped_028(static_cast<u32>(stamp));
     relocate_file_pointers(game, pointer_cast<Object_0888F53C>(object));
-    const Ptr<Object_08890D80_header> header = func_0889095C(game, object, 0u);
+    const Ptr<Object_08890D80_header> header = get_entry_address_for_stream_record(game, object, 0u);
     const u32 stored_destination = header->fC;
     const Ptr<Object_08890D80_record> record = get_entry_data(game, group, item);
     const u32 record_word_7C = record->f7C;

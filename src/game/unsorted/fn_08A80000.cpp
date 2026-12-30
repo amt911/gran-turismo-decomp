@@ -96,12 +96,12 @@ GT_FUNCTION(0x08A802E0u, create_method_object, Word, (Game &game, u32 first, u32
 
 GT_FUNCTION(0x08A8036Cu, func_08A8036C, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD4120;
-    return func_08A5D638(game, pointer_cast<Object_08A5D638>(self));
+    return destroy_holder_and_weak_reference(game, pointer_cast<Object_08A5D638>(self));
 }
 
 GT_FUNCTION(0x08A8037Cu, Class_08CD4120_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD4120;
-    return func_08A5D638(game, pointer_cast<Object_08A5D638>(self));
+    return destroy_holder_and_weak_reference(game, pointer_cast<Object_08A5D638>(self));
 }
 
 GT_FUNCTION(0x08A8038Cu, Class_08CD4120_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
@@ -363,7 +363,7 @@ GT_FUNCTION(0x08A80FA4u, func_08A80FA4, Void, (Game &game, Ptr<u32> target, u32 
     Holder_copy_4(game, target, source);
 }
 
-GT_FUNCTION(0x08A80FACu, func_08A80FAC, Word, (Game &game, Ptr<Object_08A80F84> holder, Ptr<Object_08A80FAC_1> source)) {
+GT_FUNCTION(0x08A80FACu, hMap_build_shared_iterator_node, Word, (Game &game, Ptr<Object_08A80F84> holder, Ptr<Object_08A80FAC_1> source)) {
     // Builds a 0x18-byte node from the object in a1 and hands it to the holder in a0.
     GT_FRAME(0x30u);
     const Ptr<Object_08A80FAC_shared> shared = source->f20;
@@ -431,7 +431,7 @@ GT_FUNCTION(0x08A81174u, hMap_take_if_class, Word, (Game &game, u32 self, Ptr<Ob
     return result;
 }
 
-// hMap_destroy_and_free(this): deleting destructor (members +0x30 / +0x2C released, func_08C28648(this + 0x14,
+// hMap_destroy_and_free(this): deleting destructor (members +0x30 / +0x2C released, destroy_map_tree_nodes(this + 0x14,
 // +0x1C), SlotObject_destroy, 52 bytes).
 GT_FUNCTION(0x08A811E0u, hMap_destroy_and_free, Void, (Game &game, Ptr<Object_08A80F84> self)) {
     self->f0 = pointer_cast<Object_08A80F84_0>(methods_08CB8798);
@@ -439,7 +439,7 @@ GT_FUNCTION(0x08A811E0u, hMap_destroy_and_free, Void, (Game &game, Ptr<Object_08
         GT_FRAME(0x10u);
         (void)gt_core_holder_destroy(game, self + 0x30u);
         (void)gt_core_holder_destroy(game, self + 0x2Cu);
-        (void)func_08C28648(game, address_of(self->f14), self->f14.f4.f4);
+        (void)destroy_map_tree_nodes(game, address_of(self->f14), self->f14.f4.f4);
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
     free_memory(game, self);
@@ -587,7 +587,7 @@ GT_FUNCTION(0x08A816C4u, call_for_each_entry, Void, (Game &game, Ptr<Object_08A8
         call_address(game, slot, {receiver, node_value, 2u, word(game, frame.at(0xCu))});
         node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
         gt_core_holder_destroy(game, node_value);
-        func_08B856B0(game, word(game, frame.at(0xCu)), word(game, frame.at(0x10u)), frame.at(0u));
+        destroy_holder_range(game, word(game, frame.at(0xCu)), word(game, frame.at(0x10u)), frame.at(0u));
         const u32 begin = word(game, frame.at(0xCu));
         if (begin != 0u) free_memory(game, begin);
     }
@@ -636,7 +636,7 @@ GT_FUNCTION(0x08A819B4u, hMap_insert_entries_from_iterable, Word, (Game &game, P
     return gt_core_holder_destroy(game, &iterator);
 }
 
-// hMap_get_value_by_key(out, source) -> out: assigned from the entry func_08C29370(source + 0x14, &key) finds for
+// hMap_get_value_by_key(out, source) -> out: assigned from the entry find_predicate_map_node(source + 0x14, &key) finds for
 // the key assign_converted_value(&key, source) gives, or cleared (Holder_make_empty) without one.
 GT_FUNCTION(0x08A81B74u, hMap_get_value_by_key, Word, (Game &game, Ptr<Object_08A80F84> out, Ptr<Object_08A80F84> source, u32 holder)) {
     GT_FRAME(0x20u);
@@ -644,7 +644,7 @@ GT_FUNCTION(0x08A81B74u, hMap_get_value_by_key, Word, (Game &game, Ptr<Object_08
     (void)assign_converted_value(game, address_of(local_0), source, holder);
     bool found = false;
     if (local_0 != 0u) {
-        const Ptr<Object_08A81B74_entry> entry = func_08C29370(game, address_of(source->f14), address_of(local_0));
+        const Ptr<Object_08A81B74_entry> entry = find_predicate_map_node(game, address_of(source->f14), address_of(local_0));
         if (entry != source + 0x18u) {
             (void)Holder_copy_3(game, out, address_of(entry->f14));
             found = true;
@@ -735,9 +735,9 @@ GT_FUNCTION(0x08A82170u, adhoc_init_27E3E4_find, Void, (Game &game, u32 out, u32
 }
 
 // get_or_insert_value(self, key): map lookup with refresh. The key value made by assign_converted_value is looked up in the map at
-// self+0x14 (func_08C287AC). A hit is checked first: (self+0x14)'s object +0x2C gets slot 0xCC(fresh, 2, {key, entry
+// self+0x14 (find_string_tree_lower_bound). A hit is checked first: (self+0x14)'s object +0x2C gets slot 0xCC(fresh, 2, {key, entry
 // value}) and the fresh value's slot 0x30 decides; zero keeps the hit. A miss, or a non-zero answer, inserts {key, empty}
-// at the found place (func_08C28D70). Both calls on the map take it
+// at the found place (insert_script_value_tree_with_hint). Both calls on the map take it
 // from frame+0x20. Returns the node's value address (+0x14). Null objects go to gt_core_null_object_check(0x08CB15A0).
 GT_FUNCTION(0x08A8220Cu, get_or_insert_value, Word, (Game &game, Ptr<Object_08A8220C> self, u32 key)) {
     GT_FRAME(0x60u);
@@ -746,7 +746,7 @@ GT_FUNCTION(0x08A8220Cu, get_or_insert_value, Word, (Game &game, Ptr<Object_08A8
     GT_LOCAL(Object_08C287AC_1, made, 4u);
     local_20 = map;
     assign_converted_value(game, address_of(made), pointer_cast<Object_08A80F84>(self), key);
-    const Ptr<Object_08B5F174> place = func_08C287AC(game, local_20, &made);
+    const Ptr<Object_08B5F174> place = find_string_tree_lower_bound(game, local_20, &made);
     const auto checked = [&](u32 object) {
         if (object == 0u) gt_core_null_object_check(game);
         return object;
@@ -777,7 +777,7 @@ GT_FUNCTION(0x08A8220Cu, get_or_insert_value, Word, (Game &game, Ptr<Object_08A8
         Holder_make_empty(game, address_of(empty));
         Holder_copy_3(game, entry, &made.f0);
         Holder_copy_3(game, entry + 4u, &empty);
-        node = func_08C28D70(game, word(game, frame.at(0x20u)), place, entry);
+        node = insert_script_value_tree_with_hint(game, word(game, frame.at(0x20u)), place, entry);
         gt_core_holder_destroy(game, entry + 4u);
         gt_core_holder_destroy(game, entry);
         gt_core_holder_destroy(game, &empty);
@@ -844,9 +844,9 @@ GT_FUNCTION(0x08A82594u, hMap_to_string, Word, (Game &game, Ptr<Object_08A80F84>
     return word(game, sp + 0x10);
 }
 
-// hMap_set_value_by_key(this, key, out): a lookup in the map at this + 0x14 (a tree whose end node is this + 0x18). assign_converted_value(sp + 4, this, key) makes a key holder (nothing else happens when sp[4] is 0); n = func_08C287AC(this + 0x14, sp + 4) is the node found. When it is not the end node an array of two holders (sp + 0x14, sp + 0x18) is made (Holder_make_empty each, sp[0x14] = sp[4] and sp[0x18] = n[0x10]
+// hMap_set_value_by_key(this, key, out): a lookup in the map at this + 0x14 (a tree whose end node is this + 0x18). assign_converted_value(sp + 4, this, key) makes a key holder (nothing else happens when sp[4] is 0); n = find_string_tree_lower_bound(this + 0x14, sp + 4) is the node found. When it is not the end node an array of two holders (sp + 0x14, sp + 0x18) is made (Holder_make_empty each, sp[0x14] = sp[4] and sp[0x18] = n[0x10]
 // assigned with gt_core_holder_reset unless the destination is the source), o = this[0x14][0x2C] (null: gt_core_null_object_check(D_08CB15A0 (0x08CB15A0)) first) runs its virtual slot 0xCC with (sp + 8, 2, the array) and p = sp[8] (null: D_08CB15A0) its virtual slot 0x30; the array is destroyed from its end and sp + 8 too. A non-zero answer (or the end node found) inserts: holders sp + 0xC (a copy of sp + 4) and
-// sp + 0x10 (a copy of sp[0]) and n' = func_08C28D70(sp[0x20] (this + 0x14), n, sp + 0xC), all three destroyed. Then *out (gt_core_holder_reset(n + 0x14, *out) unless it is out) is assigned and sp + 4 destroyed. v0 = the last callee's.
+// sp + 0x10 (a copy of sp[0]) and n' = insert_script_value_tree_with_hint(sp[0x20] (this + 0x14), n, sp + 0xC), all three destroyed. Then *out (gt_core_holder_reset(n + 0x14, *out) unless it is out) is assigned and sp + 4 destroyed. v0 = the last callee's.
 // The delay slot of the jal after the insertion call sets s1 (the destination of the final assignment) to its result.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (word(rt, frame.at(4u)) != 0u) {`; `if (pair != holder) (void)call_set(rt, ctx, 0x08A5BAD8u, {pair, word(rt, frame.at(4u))});`; `if (frame.at(0x18u) != node + 0x10u) (void)call_set(rt, ctx, 0x08A5BAD8u, {frame.at(0x18u), word(rt, node +...`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});`; `if (insert) {`; `if (target != out) (void)call_set(rt, ctx, 0x08A5BAD8u, {target, word(rt, out)});`
 GT_FUNCTION(0x08A82864u, hMap_set_value_by_key, Word, (Game &game, Ptr<Object_08A80F84> self, u32 key, Ptr<Object_08A82864_2> out)) {
@@ -860,7 +860,7 @@ GT_FUNCTION(0x08A82864u, hMap_set_value_by_key, Word, (Game &game, Ptr<Object_08
     assign_converted_value(game, address_of(holder), self, key);
     if (holder.f0 != 0u) {
         local_20 = self + 0x14u;
-        const Ptr<Object_08B5F174> node = func_08C287AC(game, address_of(self->f14), &holder);
+        const Ptr<Object_08B5F174> node = find_string_tree_lower_bound(game, address_of(self->f14), &holder);
         Ptr<Object_08B5F174> destination = node;  // s1
         bool insert = true;
         if (self + 0x18u != node) {
@@ -891,7 +891,7 @@ GT_FUNCTION(0x08A82864u, hMap_set_value_by_key, Word, (Game &game, Ptr<Object_08
             Holder_make_empty(game, address_of(local_0));
             Holder_copy_3(game, address_of(copy), &holder.f0);
             Holder_copy_3(game, second, &local_0);
-            const Ptr<Object_08B5F174> made = func_08C28D70(game, word(game, frame.at(0x20u)), node, pointer_cast<Object_08C28918_3>(&copy));
+            const Ptr<Object_08B5F174> made = insert_script_value_tree_with_hint(game, word(game, frame.at(0x20u)), node, pointer_cast<Object_08C28918_3>(&copy));
             destination = made;  // the delay slot of the next jal
             gt_core_holder_destroy(game, second);
             gt_core_holder_destroy(game, &copy);
@@ -965,7 +965,7 @@ GT_FUNCTION(0x08A82B8Cu, hLong_construct_4, Word, (Game &game, Ptr<hLong> self, 
 }
 
 // 0x08A82BD8: the same copy.
-GT_FUNCTION(0x08A82BD8u, func_08A82BD8, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
+GT_FUNCTION(0x08A82BD8u, copy_tree_with_two_fields, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
     GT_FRAME(0x10u);
     if (dst != src) {
         assign_tree(game, dst, src);
@@ -1062,7 +1062,7 @@ GT_FUNCTION(0x08A82E60u, func_08A82E60, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_4(game, target, source);
 }
 
-GT_FUNCTION(0x08A82F70u, func_08A82F70, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A82F70u, build_handle_from_source, Void, (Game &game, Ptr<u32> out, u32 source)) {
     Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
     func_08A82EC0(game, out, source);
 }
@@ -1181,7 +1181,7 @@ GT_FUNCTION(0x08A83758u, raise_long_to_power, Word, (Game &game, Ptr<Object_08A8
     return gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A83B70u, func_08A83B70, Word, (Game &game, Ptr<Object_08A83B70> pair_value, u32 out, u32, Ptr<Object_08A83B70_3> holder_ref)) {
+GT_FUNCTION(0x08A83B70u, pair_less_or_equal_holder, Word, (Game &game, Ptr<Object_08A83B70> pair_value, u32 out, u32, Ptr<Object_08A83B70_3> holder_ref)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 low = pair_value->f18;

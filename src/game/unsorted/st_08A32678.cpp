@@ -181,12 +181,12 @@ GT_FUNCTION(0x08A386E8u, MRandom_getMTFloat, Word, (Game &game, u32 destination,
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     if (count >= 2) {
-        construct_and_assign_entry(game, &local_14, args);
+        construct_entry_and_assign(game, &local_14, args);
         u32 object = local_14;
         if (object == 0u) gt_core_null_object_check(game);
         const float from = float_method_089(game.rt, game.ctx, object);
         gt_core_holder_destroy(game, &local_14);
-        construct_and_assign_entry(game, &local_10, args + 4u);
+        construct_entry_and_assign(game, &local_10, args + 4u);
         object = local_10;
         if (object == 0u) gt_core_null_object_check(game);
         const float to = float_method_089(game.rt, game.ctx, object);
@@ -310,7 +310,7 @@ GT_FUNCTION(0x08A3B330u, set_data_and_holders, Void, (Game &game, Ptr<Object_08A
         if (link == 0u) return;
         if (first_slot != first_source) gt_core_holder_reset(game, first_slot, first_source->f0);
         if (second_slot != second_source) gt_core_holder_reset(game, second_slot, second_source->f0);
-        func_08ABCBB4(game, link, count, data);
+        pass_count_and_data_to_link(game, link, count, data);
     }
 }
 

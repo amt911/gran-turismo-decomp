@@ -97,9 +97,9 @@ GT_FUNCTION(0x088982A8u, query_member_2, Void, (Game &game, Ptr<Object_088982A8>
     func_08896FB8(game, address_of(self->f20));
 }
 
-// func_088982C4(this): func_088F946C(this), vtable 0x08CC20A8, +0x30..+0x40 = 0, +0x30 = a new 16-byte object (vtable 0x08CC2220,
+// construct_screen_subobject_pair(this): func_088F946C(this), vtable 0x08CC20A8, +0x30..+0x40 = 0, +0x30 = a new 16-byte object (vtable 0x08CC2220,
 // +0xC = this), +0x38 = a new 20-byte table of four code pointers.
-GT_FUNCTION(0x088982C4u, func_088982C4, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088982C4u, construct_screen_subobject_pair, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     (void)func_088F946C(game, pointer_cast<u32>(self));
     self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08898E64u, Class_08CC2190_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC2020;
-        func_088978B4(game, address_of(self->f20));
+        release_held_object_2(game, address_of(self->f20));
         self->f0 = methods_08CC3E60;
     }
     operator_delete(game, self);
@@ -298,11 +298,11 @@ GT_FUNCTION(0x08898EE8u, func_08898EE8, Void, (Game &game, Ptr<Object_08898E64> 
     self->f50 = 0u;
 }
 
-GT_FUNCTION(0x08898F78u, func_08898F78, Word, (Game &game, Ptr<Object_08898F78> self)) {
+GT_FUNCTION(0x08898F78u, release_base_member_and_vtable, Word, (Game &game, Ptr<Object_08898F78> self)) {
     self->f0 = methods_08CC2020;
     {
         GT_FRAME(0x10u);
-        func_088978B4(game, address_of(self->f20));
+        release_held_object_2(game, address_of(self->f20));
     }
     self->f0 = methods_08CC3E60;
     return methods_08CC3E60;
@@ -312,7 +312,7 @@ GT_FUNCTION(0x08898FB8u, Class_08CC2190_destroy, Word, (Game &game, Ptr<Object_0
     self->f0 = methods_08CC2020;
     {
         GT_FRAME(0x10u);
-        func_088978B4(game, address_of(self->f20));
+        release_held_object_2(game, address_of(self->f20));
     }
     self->f0 = methods_08CC3E60;
     return methods_08CC3E60;
@@ -613,7 +613,7 @@ GT_FUNCTION(0x0889A0F4u, func_0889A0F4, Word, (Game &game, Ptr<Object_0889A0F4> 
 // this + 0x70 + pass * 0x1A8: the object at +0xB04 is asked through +0x40 with 2 * pass + row, and when the row's
 // +0xD8 byte is set and the answer's +0x24 virtual is nonzero, 0x08B568DC(row + 0x14) and
 // 0x08AF9E88(*(+0x68), row, +0x68, 0) run. 0x08AF8434(*(+0x68)) closes each pass; 0x08B56940() is the tail call.
-GT_FUNCTION(0x0889A2A4u, func_0889A2A4, Word, (Game &game, Ptr<Object_0889A2A4> self)) {
+GT_FUNCTION(0x0889A2A4u, render_track_rows_for_passes, Word, (Game &game, Ptr<Object_0889A2A4> self)) {
     {
         GT_FRAME(0x30u);
         render::push_matrix(game);
@@ -693,7 +693,7 @@ GT_FUNCTION(0x0889AB24u, advance_clock_if_allowed, Void, (Game &game, Ptr<Object
 }
 
 // Command dispatch over `op` (0..0x45) on the object at self[4][0xB04], returning the value the original leaves in a0.
-GT_FUNCTION(0x0889AD18u, func_0889AD18, Word, (Game &game, Ptr<Object_0889AD18> self, u32 op)) {
+GT_FUNCTION(0x0889AD18u, Class_08CC2288_dispatch_render_command, Word, (Game &game, Ptr<Object_0889AD18> self, u32 op)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088737EC> owner = self->f4;
     const Ptr<Object_08899D84> t = owner->fB04;
@@ -891,7 +891,7 @@ GT_FUNCTION(0x0889BAB0u, Class_08CC2378_draw_car_model, Word, (Game &game, Ptr<O
     put_float(game, point + 8u, float_at(game, frame.at(0x30u)));
     put_float(game, point, float_at(game, transform));
     put_float(game, point + 4u, -((psp_mul(plane.x, float_at(game, transform)) + psp_mul(plane.z, float_at(game, frame.at(0x30u)))) + plane.w) / plane.y);
-    const float depth = func_08AF52E4(game, &plane, point, pointer_cast<Object_08AF52E4_2>(&projection));
+    const float depth = compute_projected_ratio(game, &plane, point, pointer_cast<Object_08AF52E4_2>(&projection));
     const u32 matrix = frame.at(0xD8u);
     if (0.0f < depth && !(plane.y == 0.0f)) {
         render::set_depth_offset(game, psp_mul(-depth, g_08CE2FE4));

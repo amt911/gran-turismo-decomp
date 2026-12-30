@@ -65,7 +65,7 @@ GT_FUNCTION(0x089FA008u, construct_with_default_record, Word, (Game &game, Ptr<O
     put_float(game, frame.at(0x1Cu), 1.0f);
     put_float(game, frame.at(0x18u), 1.0f);
     put_float(game, frame.at(0x14u), 1.0f);
-    func_08BE6028(game, block, 1u, frame.at(0x10u));
+    fill_32byte_vec4_records(game, block, 1u, frame.at(0x10u));
     const Ptr<Object_08BE6028> begin = object->f0;
     object->fC = 0xFFFFFFFFu;
     const Ptr<Object_08BE6028> end = begin + 0x20u;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x089FB168u, resize_entries, Word, (Game &game, Ptr<Object_089F9B34>
     put_float(game, frame.at(8u), 1.0f);
     put_float(game, frame.at(4u), 1.0f);
     if (count < static_cast<u32>(size)) {
-        func_08C0DBBC(game, pointer_cast<Object_08C0DBBC>(vector), begin + count * 0x20u, end);
+        erase_vector4_element_range_2(game, pointer_cast<Object_08C0DBBC>(vector), begin + count * 0x20u, end);
     } else {
         fill_insert_elements_2(game, pointer_cast<Object_089E8408_current>(vector), end, count - static_cast<u32>(size), frame.at(0u));
     }

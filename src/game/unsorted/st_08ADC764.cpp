@@ -199,7 +199,7 @@ GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id
     } else {
         found->f28 = 0x80u;
     }
-    func_08ADDF88(game, found, 1u);
+    store_scaled_sine_values(game, found, 1u);
     call_enter_hook(game);
     unlink_node_r2115(game, found);
     // link at the front of the list at 0x08D40678

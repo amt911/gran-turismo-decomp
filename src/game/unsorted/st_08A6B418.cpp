@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A6C620u, hString_size, Void, (Game &game, u32 self, Ptr<u32> sou
 
 // Only for mode (a2) 1: takes a handle (0x08A6C410), calls the virtual +0xC of the source in *a3 into a text slot,
 // hands it to 0x08A6C5C8, releases the text and the handle. Returns 1 for any other mode, otherwise the last call's v0.
-GT_FUNCTION(0x08A6DE64u, func_08A6DE64, Word, (Game &game, u32, Ptr<u32> handle_source, u32 mode, Ptr<Object_08A6DE64_3> holder)) {
+GT_FUNCTION(0x08A6DE64u, set_handle_text_in_mode_one, Word, (Game &game, u32, Ptr<u32> handle_source, u32 mode, Ptr<Object_08A6DE64_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, handle_holder, 8u);

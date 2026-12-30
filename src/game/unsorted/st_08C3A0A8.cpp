@@ -58,7 +58,7 @@ GT_FUNCTION(0x08C3A0A8u, Class_08CD5DE8_call_chained_text_method, Word, (Game &g
     GT_LOCAL(u32, shaped, 4u);
     call_pointer(game, next_target, {address_of(built), next_adjusted, parameter});
 
-    func_08C2DC0C(game, address_of(shaped), address_of(built));
+    assign_converted_holder_2(game, address_of(shaped), address_of(built));
     if (text != address_of(shaped)) gt_core_holder_reset(game, text, shaped);
     gt_core_holder_destroy(game, &shaped);
     return gt_core_holder_destroy(game, &built);

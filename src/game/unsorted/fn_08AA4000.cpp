@@ -285,7 +285,7 @@ GT_FUNCTION(0x08AA4C64u, normalize_path, Void, (Game &game, Ptr<Object_08AA4C64>
     if (prefix != 0u && static_cast<u32>(*prefix) == 0x2Fu) String_append_text(game, result, kSlash, 1u);
     const u32 kept = static_cast<u32>(static_cast<s32>(word(game, vec_b + 4u) - word(game, vec_b)) >> 2);
     for (u32 i = 0; i < kept; ++i) {
-        func_08B89054(game, result, word(game, vec_b) + (i << 2));
+        append_byte_string_in_place(game, result, word(game, vec_b) + (i << 2));
         if (i < kept - 1u) String_append_text(game, result, kSlash, 1u);
     }
     libc_strcpy(game, word(game, frame.at(0x44u)), word(game, result));
@@ -419,13 +419,13 @@ GT_FUNCTION(0x08AA593Cu, func_08AA593C, Void, (Game &)) {
 }
 
 // 0x08AA5DB4 (holder = object, value_word = value): the 16-bit value goes big-endian into a two-byte stack buffer (v1 = the value, v0 = its
-// high byte before the call), and func_08AA5D2C(object, buffer, 2) runs.
-GT_FUNCTION(0x08AA5DB4u, func_08AA5DB4, Void, (Game &game, Ptr<Object_08AA5D2C> holder, u32 value_word)) {
+// high byte before the call), and write_bytes_via_held_object(object, buffer, 2) runs.
+GT_FUNCTION(0x08AA5DB4u, write_uint16, Void, (Game &game, Ptr<Object_08AA5D2C> holder, u32 value_word)) {
     GT_FRAME(0x20u);
     const u32 value = value_word & 0xFFFFu;
     put8(game, frame.at(0x1u), value >> 8);
     put8(game, frame.at(0x0u), value);
-    func_08AA5D2C(game, holder, frame.at(0u), 0x2u);
+    write_bytes_via_held_object(game, holder, frame.at(0u), 0x2u);
 }
 
 // 0x08AA5E24 (a0 = an object, a1 unused, a2 = a low word, a3 = a high word): eight bytes are built on the stack — byte i is
@@ -441,7 +441,7 @@ GT_FUNCTION(0x08AA5E24u, func_08AA5E24, Void, (Game &game, Ptr<Object_08AA5D2C> 
         if ((shift & 0x20u) != 0u) value = high >> (shift & 31u);
         put8(game, frame.at(0u) + index, value);
     }
-    func_08AA5D2C(game, object, frame.at(0u), 8u);
+    write_bytes_via_held_object(game, object, frame.at(0u), 8u);
 }
 
 GT_FUNCTION(0x08AA5E90u, write_variable_length_integer_2, Word, (Game &game, Ptr<Object_08AA5D2C> writer, u32 value)) {
@@ -452,22 +452,22 @@ GT_FUNCTION(0x08AA5E90u, write_variable_length_integer_2, Word, (Game &game, Ptr
     };
     if (value < 0x80u) {
         put8(game, frame.at(0u), value & 0x7Fu);
-        return func_08AA5D2C(game, writer, frame.at(0u), 1u);
+        return write_bytes_via_held_object(game, writer, frame.at(0u), 1u);
     } else if (value < 0x4000u) {
         put8(game, frame.at(0u), extract(value, 8u, 6u) | 0xFFFFFF80u);
         put8(game, frame.at(1u), value);
-        return func_08AA5D2C(game, writer, frame.at(0u), 2u);
+        return write_bytes_via_held_object(game, writer, frame.at(0u), 2u);
     } else if (value <= 0x1FFFFFu) {
         put8(game, frame.at(0u), extract(value, 16u, 5u) | 0xFFFFFFC0u);
         put8(game, frame.at(1u), value >> 8);
         put8(game, frame.at(2u), value);
-        return func_08AA5D2C(game, writer, frame.at(0u), 3u);
+        return write_bytes_via_held_object(game, writer, frame.at(0u), 3u);
     } else if (value <= 0x0FFFFFFFu) {
         put8(game, frame.at(0u), extract(value, 24u, 4u) | 0xFFFFFFE0u);
         put8(game, frame.at(1u), value >> 16);
         put8(game, frame.at(2u), value >> 8);
         put8(game, frame.at(3u), value);
-        return func_08AA5D2C(game, writer, frame.at(0u), 4u);
+        return write_bytes_via_held_object(game, writer, frame.at(0u), 4u);
     } else {
         return value >> 8;
     }
@@ -503,24 +503,24 @@ GT_FUNCTION(0x08AA6000u, func_08AA6000, Word, (Game &game, Ptr<Object_08AA5D2C> 
     return self;
 }
 
-GT_FUNCTION(0x08AA6058u, func_08AA6058, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 argument1_word)) {
+GT_FUNCTION(0x08AA6058u, write_uint16_3, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 argument1_word)) {
     u32 argument1 = argument1_word & 0xFFFFu;
     GT_FRAME(0x10u);
-    func_08AA5DB4(game, self, argument1);
+    write_uint16(game, self, argument1);
     return self;
 }
 
-// func_08AA5DE4(a0, a1) / func_08AA5E24(a0, a1, a2, a3): the bytes go into the object through its vtable; v0 = the object.
-GT_FUNCTION(0x08AA6084u, func_08AA6084, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 argument1)) {
+// write_uint32(a0, a1) / func_08AA5E24(a0, a1, a2, a3): the bytes go into the object through its vtable; v0 = the object.
+GT_FUNCTION(0x08AA6084u, write_uint32_2, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 argument1)) {
     GT_FRAME(0x10u);
-    func_08AA5DE4(game, self, argument1);
+    write_uint32(game, self, argument1);
     return self;
 }
 
 // 0x08AA60AC: 0x08AA5DE4(a0); v0 = a0.
-GT_FUNCTION(0x08AA60ACu, func_08AA60AC, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 value)) {
+GT_FUNCTION(0x08AA60ACu, write_uint32_3, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 value)) {
     GT_FRAME(0x10u);
-    func_08AA5DE4(game, self, value);
+    write_uint32(game, self, value);
     return self;
 }
 
@@ -542,7 +542,7 @@ GT_FUNCTION(0x08AA60FCu, func_08AA60FC, Word, (Game &game, Ptr<Object_08AA5D2C> 
 GT_FUNCTION(0x08AA6124u, write_float, Word, (Game &game, Ptr<Object_08AA5D2C> self, float value)) {
     const u32 bits = std::bit_cast<u32>(value);
     GT_FRAME(0x10u);
-    func_08AA5DE4(game, self, bits);
+    write_uint32(game, self, bits);
     return self;
 }
 
@@ -553,10 +553,10 @@ GT_FUNCTION(0x08AA6150u, func_08AA6150, Word, (Game &game, Ptr<Object_08AA5D2C> 
     return self;
 }
 
-// Smart-pointer forwarders: func_08AA61D8(p, a, b) -> the virtual +0x110 of *p; func_08AA9240(this, x)
+// Smart-pointer forwarders: read_bytes_from_held_object(p, a, b) -> the virtual +0x110 of *p; func_08AA9240(this, x)
 // -> func_08C312E4(the object at +0x4, x); write_key_stamp(this) -> write_variable_length_integer(the object at +0x4,
 // get_or_assign_key_stamp(this)). Null objects go through gt_core_null_object_check(message) first.
-GT_FUNCTION(0x08AA61D8u, func_08AA61D8, Void, (Game &game, Ptr<Object_08AA61D8> self, u32 a, u32 b)) {
+GT_FUNCTION(0x08AA61D8u, read_bytes_from_held_object, Void, (Game &game, Ptr<Object_08AA61D8> self, u32 a, u32 b)) {
     const Ptr<Object_08AA61D8_object> object = self->f0;
     if (object == 0u) {
         GT_FRAME(0x10u);
@@ -569,9 +569,9 @@ GT_FUNCTION(0x08AA61D8u, func_08AA61D8, Void, (Game &game, Ptr<Object_08AA61D8> 
 
 // 0x08AA623C: fills 8 bytes at sp (0x08AA61D8(a0, sp, 8)) and folds them, last byte first, into the 64-bit pair
 // (v1 = the high word, v0 = the low one).
-GT_FUNCTION(0x08AA623Cu, func_08AA623C, DoubleWord, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AA623Cu, read_uint64, DoubleWord, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    func_08AA61D8(game, self, frame.at(0u), 8u);
+    read_bytes_from_held_object(game, self, frame.at(0u), 8u);
     u32 low = 0u;
     u32 high = 0u;
     for (u32 index = 0u; index < 8u; ++index) {
@@ -581,7 +581,7 @@ GT_FUNCTION(0x08AA623Cu, func_08AA623C, DoubleWord, (Game &game, u32 self)) {
     return pair(low, high);
 }
 
-// read_doubleword_into(this, out) -> this, after storing the 64-bit func_08AA623C(this, out) into out.
+// read_doubleword_into(this, out) -> this, after storing the 64-bit read_uint64(this, out) into out.
 GT_FUNCTION(0x08AA62D4u, read_doubleword_into, Word, (Game &game, u32 self, Ptr<Object_08AA62D4_1> out)) {
     GuestResult result;
     {
@@ -594,10 +594,10 @@ GT_FUNCTION(0x08AA62D4u, read_doubleword_into, Word, (Game &game, u32 self, Ptr<
     return self;
 }
 
-// func_08AA6310(this, out) -> this: *out (64 bits) = func_08AA623C(this, out).
-GT_FUNCTION(0x08AA6310u, func_08AA6310, Word, (Game &game, u32 self, Ptr<Object_08AA6310_1> out)) {
+// read_uint64_3(this, out) -> this: *out (64 bits) = read_uint64(this, out).
+GT_FUNCTION(0x08AA6310u, read_uint64_3, Word, (Game &game, u32 self, Ptr<Object_08AA6310_1> out)) {
     GT_FRAME(0x10u);
-    const u64 result = func_08AA623C(game, self);
+    const u64 result = read_uint64(game, self);
     out->f0 = static_cast<u32>(result);
     out->f4 = static_cast<u32>(result >> 32);
     return self;
@@ -606,7 +606,7 @@ GT_FUNCTION(0x08AA6310u, func_08AA6310, Word, (Game &game, u32 self, Ptr<Object_
 // ---- 0x08AA634C: 0x08AA61D8(self, &local, 4); v0 = the 4 bytes big-endian. ----
 GT_FUNCTION(0x08AA634Cu, func_08AA634C, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    func_08AA61D8(game, self, frame.at(0u), 4u);
+    read_bytes_from_held_object(game, self, frame.at(0u), 4u);
     const u32 b0 = u8_at(game, frame.at(0u));
     const u32 b1 = u8_at(game, frame.at(1u));
     const u32 b2 = u8_at(game, frame.at(2u));
@@ -634,37 +634,37 @@ GT_FUNCTION(0x08AA6404u, func_08AA6404, Word, (Game &game, u32 self, Ptr<Object_
     return self;
 }
 
-// 0x08909B30 (self = object, a1 = pointer): func_08AF26F0(a1[0], a1) answers a value (self is a1's first word, in
+// 0x08909B30 (self = object, a1 = pointer): get_active_object_vector(a1[0], a1) answers a value (self is a1's first word, in
 // the call's delay slot); func_08909AF0(object, value) is a tail call.
 // 0x0891A660 (self = object): slot 0x44 of the vtable (the object's first word, left in v0) is called with the
 // object, then the word at +0x1F8 is tail-called in call_method_along_chain; v0 is the virtual call's result.
-// 0x08AA643C (self = object): func_08AA61D8(self, &two_bytes, 2) fills a two-byte frame buffer; v0 = the 16-bit value
+// 0x08AA643C (self = object): read_bytes_from_held_object(self, &two_bytes, 2) fills a two-byte frame buffer; v0 = the 16-bit value
 // read back big-endian.
 GT_FUNCTION(0x08AA643Cu, func_08AA643C, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    func_08AA61D8(game, self, frame.at(0u), 0x2u);
+    read_bytes_from_held_object(game, self, frame.at(0u), 0x2u);
     return (u8_at(game, frame.at(0x1u)) << 8) | u8_at(game, frame.at(0x0u));
 }
 
 // 0x08AA646C (a0 = object, a1 = out): 0x08AA643C(a0, a1); the halfword result goes to *a1; v0 = a0.
-GT_FUNCTION(0x08AA646Cu, func_08AA646C, Word, (Game &game, u32 object, Ptr<u16> out)) {
+GT_FUNCTION(0x08AA646Cu, read_uint16, Word, (Game &game, u32 object, Ptr<u16> out)) {
     GT_FRAME(0x10u);
     const u32 value = func_08AA643C(game, object);
     *out = static_cast<u16>(value);
     return object;
 }
 
-GT_FUNCTION(0x08AA64A4u, func_08AA64A4, Word, (Game &game, u32 self, Ptr<u16> out)) {
+GT_FUNCTION(0x08AA64A4u, read_uint16_2, Word, (Game &game, u32 self, Ptr<u16> out)) {
     GT_FRAME(0x10u);
     const u32 result = func_08AA643C(game, self);
     *out = static_cast<u16>(result);
     return self;
 }
 
-// func_08AA64DC(this) -> the byte func_08AA61D8(this, &byte, 1) reads.
+// func_08AA64DC(this) -> the byte read_bytes_from_held_object(this, &byte, 1) reads.
 GT_FUNCTION(0x08AA64DCu, func_08AA64DC, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    (void)func_08AA61D8(game, self, frame.at(0u), 1u);
+    (void)read_bytes_from_held_object(game, self, frame.at(0u), 1u);
     return u8_at(game, frame.at(0u));
 }
 
@@ -723,7 +723,7 @@ GT_FUNCTION(0x08AA65E4u, read_variable_length_integer, Word, (Game &game, u32 so
 // +0x24 zero; a 4-word block from 0x08A5BC20(0, 4) stored at all three; 0x08C30E0C(block, 0, &0x08D74FDC, &byte) then
 // updates the slot at sp+4 (that word, not the call's v0, names the block freed unless it is 0x08D74FDC). +0x28 = 0xC,
 // v0 = word(+0x1C), also stored at +0x20.
-GT_FUNCTION(0x08AA6824u, func_08AA6824, Word, (Game &game, Ptr<Object_08AA6824> self, u32 source)) {
+GT_FUNCTION(0x08AA6824u, construct_tree_string_vector_returning_head, Word, (Game &game, Ptr<Object_08AA6824> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     func_08A71E28(game, pointer_cast<u32>(self), source);
@@ -755,22 +755,22 @@ GT_FUNCTION(0x08AA6824u, func_08AA6824, Word, (Game &game, Ptr<Object_08AA6824> 
 }
 
 // 0x08AA6908(target, source): read_variable_length_integer(source, source) gives a string word; the target becomes the shared empty
-// rep + 0xC (0x08D74FDC) and, when that word is not null, func_08B86674(target, word, 0) installs it, a negative count
-// at word(target) - 4 first runs String_leak_hard(target), and func_08AA61D8(source, word(target), word) finishes. v0 = target.
+// rep + 0xC (0x08D74FDC) and, when that word is not null, resize_byte_string_fill(target, word, 0) installs it, a negative count
+// at word(target) - 4 first runs String_leak_hard(target), and read_bytes_from_held_object(source, word(target), word) finishes. v0 = target.
 GT_FUNCTION(0x08AA6908u, func_08AA6908, Void, (Game &game, Ptr<Object_08AA6908> target, Ptr<Object_08AA6908_1> source)) {
     GT_FRAME(0x10u);
     const u32 built = read_variable_length_integer(game, source);
     target->f0 = &g_08D74FDC;
     if (built != 0u) {
-        func_08B86674(game, address_of(target->f0), built, 0u);
+        resize_byte_string_fill(game, address_of(target->f0), built, 0u);
         if (signed_of(word(game, target->f0 - 4u)) >= 0) String_leak_hard(game, pointer_cast<u32>(target));
-        func_08AA61D8(game, pointer_cast<Object_08AA61D8>(source), target->f0, built);
+        read_bytes_from_held_object(game, pointer_cast<Object_08AA61D8>(source), target->f0, built);
     }
 }
 
 // read_versioned_string(stream, string *out) -> stream: from version 9 (+0x28) on an index into the string
 // table +0x1C (read_variable_length_integer), before that a length (func_08AA643C) and the characters read in place
-// (func_08B86674 sizes the string, String_leak_hard unshares it, func_08AA61D8 reads).
+// (resize_byte_string_fill sizes the string, String_leak_hard unshares it, read_bytes_from_held_object reads).
 GT_FUNCTION(0x08AA69A0u, read_versioned_string, Word, (Game &game, Ptr<Object_08A616DC_1> self, Ptr<u32> out)) {
     GT_FRAME(0x10u);
     if (!(static_cast<s32>(self->f28) < 9)) {
@@ -778,13 +778,13 @@ GT_FUNCTION(0x08AA69A0u, read_versioned_string, Word, (Game &game, Ptr<Object_08
         (void)String_assign(game, out, self->f1C + (i << 2));
     } else {
         const u32 length = func_08AA643C(game, self);
-        (void)func_08B86674(game, address_of(*out), length, 0u);
+        (void)resize_byte_string_fill(game, address_of(*out), length, 0u);
         Ptr<Object_08A8220C> data = *out;
         if (static_cast<s32>(word(game, data - 4u)) >= 0) {
             (void)String_leak_hard(game, out);
             data = *out;
         }
-        (void)func_08AA61D8(game, pointer_cast<Object_08AA61D8>(self), data, length);
+        (void)read_bytes_from_held_object(game, pointer_cast<Object_08AA61D8>(self), data, length);
     }
     return self;
 }
@@ -871,13 +871,13 @@ GT_FUNCTION(0x08AA6E38u, append_value_by_format, Void, (Game &game, u32 unsigned
         switch (letter) {
         case 'b':
             temporary = frame.at(is_unsigned ? 0x24u : 0x20u);
-            if (is_unsigned) func_08AB19B0(game, temporary, low & 0xFFu);
+            if (is_unsigned) construct_byte_value_holder(game, temporary, low & 0xFFu);
             else store_new_byte_holder(game, temporary, static_cast<u32>(static_cast<s32>(static_cast<s8>(low))));
             have_temporary = true;
             break;
         case 's':
             temporary = frame.at(is_unsigned ? 0x1Cu : 0x18u);
-            if (is_unsigned) func_08AB022C(game, temporary, low & 0xFFFFu);
+            if (is_unsigned) assign_ushort_from_low_halfword(game, temporary, low & 0xFFFFu);
             else make_short_object_2(game, temporary, static_cast<u32>(static_cast<s32>(static_cast<s16>(low))));
             have_temporary = true;
             break;
@@ -900,7 +900,7 @@ GT_FUNCTION(0x08AA6E38u, append_value_by_format, Void, (Game &game, u32 unsigned
             break;
         case 'd':
             temporary = frame.at(0x0u);
-            func_08A8B098(game, temporary, leftover, low, high);
+            construct_double_holder_in_place(game, temporary, leftover, low, high);
             have_temporary = true;
             break;
         default:

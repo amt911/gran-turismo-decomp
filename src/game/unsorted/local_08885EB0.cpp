@@ -20,7 +20,7 @@ u32 destroy_held_object(Game &game, u32 self) {
     func_0888598C(game, self);
     const u32 held = word(game, self + 0xCu);
     if (held != 0u) {
-        func_08885CEC(game, held);
+        destroy_owned_blocks_and_reference(game, held);
         operator_delete(game, held);
     }
     put(game, self + 0xCu, 0u);

@@ -43,7 +43,7 @@ GT_FUNCTION(0x08C4B13Cu, func_08C4B13C, Void, (Game &game, Ptr<u16> dest, u32 n,
     fill_halves(game, dest, n, source);
 }
 
-GT_FUNCTION(0x08C4FD44u, func_08C4FD44, Void, (Game &game, Ptr<u16> dest, u32 n, Ptr<u16> source)) {
+GT_FUNCTION(0x08C4FD44u, call_fill_halves, Void, (Game &game, Ptr<u16> dest, u32 n, Ptr<u16> source)) {
     fill_halves(game, dest, n, source);
 }
 

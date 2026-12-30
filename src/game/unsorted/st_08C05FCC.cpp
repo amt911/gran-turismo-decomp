@@ -174,7 +174,7 @@ GT_FUNCTION(0x08C0C414u, Class_08CCFCF8_store_bound_call_result, Void, (Game &ga
     const Ptr<Object_089F9B34> product = call_pointer(game, second.target, {second.self, converted}).v0;
     const u32 temporary = frame.at(4u);
     GT_LOCAL(u32, holder, 0u);
-    func_089FA280(game, temporary, product);
+    copy_color_array_storage(game, temporary, product);
     build_color_array_from_copy(game, address_of(holder), temporary);
     if (result != address_of(holder)) gt_core_holder_reset(game, result, holder);
     gt_core_holder_destroy(game, &holder);
@@ -236,8 +236,8 @@ GT_FUNCTION(0x08C0D458u, insert_record_at_3, Word, (Game &game, Ptr<Object_08BE5
             end->f18 = field_18;
             end->f1C = field_1c;
             end->f0 = methods_08CCFC90;
-            func_089FA280(game, end + 0x20u, address_of(record->f20));
-            func_089FA280(game, end + 0x30u, record + 0x30u);
+            copy_color_array_storage(game, end + 0x20u, address_of(record->f20));
+            copy_color_array_storage(game, end + 0x30u, record + 0x30u);
             end = pointer_cast<Object_089F7908>(vector->f4);
             begin = pointer_cast<Object_08C0CE08_2>(vector->f0);
         }
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08C0D458u, insert_record_at_3, Word, (Game &game, Ptr<Object_08BE5
 
 // Copies the 0x20-byte records in [first, last) to `destination` (0x0896418C, then the word at +0x10); a null
 // destination slot is skipped. Returns the advanced destination.
-GT_FUNCTION(0x08C0D880u, func_08C0D880, Word, (Game &game, Ptr<Object_08C0D880> source, u32 last, Ptr<Object_08C0D880_2> destination)) {
+GT_FUNCTION(0x08C0D880u, copy_20_byte_records_on_grow, Word, (Game &game, Ptr<Object_08C0D880> source, u32 last, Ptr<Object_08C0D880_2> destination)) {
     GT_FRAME(0x20u);
     for (; source != last; ++source, ++destination) {
         if (destination != 0u) {

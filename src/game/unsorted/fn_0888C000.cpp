@@ -94,7 +94,7 @@ GT_FUNCTION(0x0888C2B8u, Class_08CC1B78_set_up_placements_and_slots, Word, (Game
             apply_table_event(game, pointer_cast<Object_088D2A74>(self->f4->f5E8.f28.f10), index, state);
         }
     }
-    func_089178D0(game, self->f8);
+    refresh_placement_entries_flag(game, self->f8);
     local_10.f0 = 4u;
     return invoke_object_callback(game, pointer_cast<Object_088936A4>(self->f18), &local_10);
 }
@@ -267,7 +267,7 @@ GT_FUNCTION(0x0888CBACu, Class_08CC1B78_update_entry_time_gaps, Word, (Game &gam
 // 0x0888D3D0 (a0 = object, a1 = a word passed on, a2 = array of halfword ids, a3 = count): for every id looks the entry up through
 // 0x088DA788 (two floats at +0/+4) and, by the mode word of the 0x088DB5C4 record, probes 0x088FB0C8 / 0x088FB144 and dispatches the
 // object's +0x70 (mode 1) / +0x6C (mode 2) virtual or 0x0888D088.
-GT_FUNCTION(0x0888D3D0u, func_0888D3D0, Word, (Game &game, Ptr<Object_0888B1F8> object, u32 argument_value, Ptr<u16> ids, s32 count)) {
+GT_FUNCTION(0x0888D3D0u, Class_08CC1B78_dispatch_ids_by_mode, Word, (Game &game, Ptr<Object_0888B1F8> object, u32 argument_value, Ptr<u16> ids, s32 count)) {
     GT_FRAME(0x60u);
     put(game, frame.at(0x14u), argument_value);
     // s6 = the result of 0x0889414C (its move sits in the delay slot of the next call); the 0x088DB5C4 result only goes to sp+0x10.
@@ -307,7 +307,7 @@ GT_FUNCTION(0x0888D3D0u, func_0888D3D0, Word, (Game &game, Ptr<Object_0888B1F8> 
                 const u32 found = is_mask_bit_set_2(game, object->f4, id);
                 set_value_and_update_table(game, object, entry, flags, found);
                 if (found != 0u) {
-                    result = func_0888D088(game, object, word(game, frame.at(0x14u)), id, flags, 1u);
+                    result = check_limit_then_call_virtual(game, object, word(game, frame.at(0x14u)), id, flags, 1u);
                 } else {
                     result = call_address(game, object->f0->f6C, {object, word(game, frame.at(0x14u)), frame.at(0u), 1u, 0u, 1u}).v0;
                 }
@@ -405,10 +405,10 @@ GT_FUNCTION(0x0888EC10u, create_object_and_get_singleton, Void, (Game &game, Ptr
     out->f4 = kSingleton;
 }
 
-// func_0888F374(holder) -> func_0888EE48(holder->+0).
-GT_FUNCTION(0x0888F374u, func_0888F374, Word, (Game &game, Ptr<Object_0888F374> holder, u32 first, u32 second)) {
+// load_replay_data_through_holder(holder) -> load_replay_records_and_car_parameters(holder->+0).
+GT_FUNCTION(0x0888F374u, load_replay_data_through_holder, Word, (Game &game, Ptr<Object_0888F374> holder, u32 first, u32 second)) {
     GT_FRAME(0x10u);
-    return func_0888EE48(game, holder->f0, first, second);
+    return load_replay_records_and_car_parameters(game, holder->f0, first, second);
 }
 
 // func_0888F3CC with other constants:

@@ -32,9 +32,9 @@ GT_FUNCTION(0x0899C650u, mScriptEvent_fill_class, Word, (Game &game)) {
 // Runs the update for self: 0x0897006C(self), then 0x0899D0D0 and 0x0899D108 with self and the float at self+0x120; returns 1.
 GT_FUNCTION(0x0899D38Cu, mScaleBar_apply_value_after_base_handler, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> child, u32 sender)) {
     GT_FRAME(0x10u);
-    func_0897006C(game, pointer_cast<Object_08808D54>(self), child, sender);
+    mWidget_notify_object_of_child(game, pointer_cast<Object_08808D54>(self), child, sender);
     set_clamped_position(game, pointer_cast<Object_0899D06C>(self), self->f120);
-    func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
+    clamp_scalebar_value_set_flag(game, pointer_cast<Object_0899D06C>(self), self->f120);
     return 1u;
 }
 
@@ -47,7 +47,7 @@ GT_FUNCTION(0x0899D8B8u, mScaleBar_enlist_at_start, Word, (Game &game)) {
 GT_FUNCTION(0x0899E1A8u, mScaleBar_property_map, Word, (Game &game, Ptr<mScaleBar> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_0899E1A8_answer> answer = func_08BF4318(game);
+        const Ptr<Object_0899E1A8_answer> answer = get_scale_bar_property_map(game);
         if (answer->f14 != 0u) return answer;
     }
     return mBox_property_map(game, self);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x0899E65Cu, mScaleBar_fill_class, Word, (Game &game)) {
 // Rebuilds the list of owner (a0) and walks it (rebuilding through 0x08A36C3C when 0x0899D044 and 0x0899D3CC accept it), then
 // hands argument (a1) to the object at owner+0x160 and runs 0x089AA910, 0x089AF5E8 and 0x089AB114 on it; copies the float
 // at owner+0x120 to owner+0x150 (also the returned f0) and sets the flags at owner+0x13C.
-GT_FUNCTION(0x0899FAB0u, func_0899FAB0, Void, (Game &game, Ptr<mScaleBar> owner, Ptr<Object_08809BB0_1> argument_value)) {
+GT_FUNCTION(0x0899FAB0u, begin_scalebar_edit, Void, (Game &game, Ptr<mScaleBar> owner, Ptr<Object_08809BB0_1> argument_value)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(float, local_C, 0xCu);
@@ -112,13 +112,13 @@ GT_FUNCTION(0x0899FAB0u, func_0899FAB0, Void, (Game &game, Ptr<mScaleBar> owner,
 }
 
 // If bit 3 of owner's flags at +0x13C is set, sets bit 4 and calls 0x0899FD68, returning 2; otherwise returns 0.
-GT_FUNCTION(0x089A0120u, func_089A0120, Word, (Game &game, Ptr<mScaleBar> owner, Ptr<Object_08809BB0_1> a1)) {
+GT_FUNCTION(0x089A0120u, mScaleBar_finish_scalebar_edit_if_active, Word, (Game &game, Ptr<mScaleBar> owner, Ptr<Object_08809BB0_1> a1)) {
     GT_FRAME(0x10u);
     const u32 flags = owner->f13C;
     u32 result = 0u;
     if ((flags & 8u) != 0u) {
         owner->f13C = flags | 0x10u;
-        func_0899FD68(game, pointer_cast<Object_0899D06C>(owner), a1);
+        finish_scalebar_edit(game, pointer_cast<Object_0899D06C>(owner), a1);
         result = 2u;
     }
     return result;

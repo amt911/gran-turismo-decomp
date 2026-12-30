@@ -110,7 +110,7 @@ static void add_bound_item_149(Game &game, u32 self, u32 text, u32 pair, u32 thi
 }
 
 // Copies the 0x60-byte records [a0, a1) to a2, skipping a null destination. Returns the destination end.
-GT_FUNCTION(0x08BE79E4u, func_08BE79E4, Void, (Game &game, Ptr<Object_08BE7730> source, Ptr<Object_08BE7730_1> end, u32 destination)) {
+GT_FUNCTION(0x08BE79E4u, move_60byte_tail, Void, (Game &game, Ptr<Object_08BE7730> source, Ptr<Object_08BE7730_1> end, u32 destination)) {
     GT_FRAME(0x30u);
     for (; source != end; ++source, destination += 0x60u) {
         if (destination != 0u) copy_record_149(game.rt, game.ctx, destination, source);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08BE79E4u, func_08BE79E4, Void, (Game &game, Ptr<Object_08BE7730> 
 }
 
 // Fills a1 records of 0x60 bytes from a0 with copies of the record at a2, skipping a null destination.
-GT_FUNCTION(0x08BE7AE0u, func_08BE7AE0, Void, (Game &game, Ptr<Object_089D76A8> destination, u32 count, Ptr<Object_08BE7AE0_2> source)) {
+GT_FUNCTION(0x08BE7AE0u, construct_60byte_new_elements, Void, (Game &game, Ptr<Object_089D76A8> destination, u32 count, Ptr<Object_08BE7AE0_2> source)) {
     GT_FRAME(0x30u);
     if (count == 0u) return;
       // stays if no record is copied: the high half of the vtable address
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08BE7AE0u, func_08BE7AE0, Void, (Game &game, Ptr<Object_089D76A8> 
 }
 
 // Copies the 0x60-byte records [a0, a1) to a2, skipping a null destination. Returns the destination end.
-GT_FUNCTION(0x08BE7CD8u, func_08BE7CD8, Void, (Game &game, u32 source, Ptr<Object_08BE7730_1> end, u32 destination)) {
+GT_FUNCTION(0x08BE7CD8u, move_last_60byte_records_up, Void, (Game &game, u32 source, Ptr<Object_08BE7730_1> end, u32 destination)) {
     GT_FRAME(0x30u);
     for (; source != end; source += 0x60u, destination += 0x60u) {
         if (destination != 0u) copy_record_149(game.rt, game.ctx, destination, source);

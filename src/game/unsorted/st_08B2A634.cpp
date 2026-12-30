@@ -202,7 +202,7 @@ GT_FUNCTION(0x08B2EEB8u, step_module_load, Void, (Game &game, Ptr<Object_08B2EDD
     put8(game, text, 0u);
     copy_normalized_path(game, builder, text_08CB5488);
     append_path_components(game, builder, object->f8);
-    func_08B1CD8C(game, builder, table_08C93A74);
+    append_string_to_buffer(game, builder, table_08C93A74);
     call_on_resolved_object(game, word(game, builder), path, 0x100u);
     s32 handle = platform::load_module(game, path, 0u, 0u);
     while (handle <= 0) {

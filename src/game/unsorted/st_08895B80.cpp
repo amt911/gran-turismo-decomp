@@ -88,7 +88,7 @@ GT_FUNCTION(0x08895D88u, Class_08CC1F30_construct_2, Void, (Game &game, Ptr<Obje
 
 // Passes `value` (a1) on for the object (a0). With the byte at +0xF0 clear, to 0x0892B440 when virtual +0x24 returns zero. With
 // it set, counts at +0xF4 and, by the state at +0xEC, waits for the part at +0xB4 before going on.
-GT_FUNCTION(0x0889608Cu, func_0889608C, Void, (Game &game, Ptr<Object_08895E74> object, u32 value)) {
+GT_FUNCTION(0x0889608Cu, advance_part_input_state, Void, (Game &game, Ptr<Object_08895E74> object, u32 value)) {
     bool finish = false;
     {
         GT_FRAME(0x10u);
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0889608Cu, func_0889608C, Void, (Game &game, Ptr<Object_08895E74> 
                 finish = true;
             } else {
                 if (state != 1u) return;
-                if (func_08895544(game, address_of(object->fB4), value) != 0u) return;
+                if (dispatch_part_state_by_mode(game, address_of(object->fB4), value) != 0u) return;
                 object->fF1 = state;
                 object->fF0 = 0u;
             }
@@ -131,16 +131,16 @@ GT_FUNCTION(0x08898744u, pass_entry_record_to_object, Word, (Game &game, Ptr<Wor
 
 // Sends requests built on the stack for `self` (a0): one through the object at +0x3C (value a1 is stored in the object at +0x38),
 // then, if there is a listener at +0x40, a larger one with a3 and the four words of the item *a2 points to.
-GT_FUNCTION(0x08898918u, func_08898918, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08898918_1> value, Ptr<Object_08898918_2> reference, u32 extra)) {
+GT_FUNCTION(0x08898918u, Class_08CC20A8_send_member_reference_requests, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08898918_1> value, Ptr<Object_08898918_2> reference, u32 extra)) {
     GT_FRAME(0x40u);
     const u32 record = frame.at(0u);
     if (word(game, self + 0x3Cu) != 0u) {
         const Ptr<Object_088C4D5C> target = word(game, self + 0x38u);
         if (target != 0u) {
             target->f10 = value;
-            const Ptr<Object_088CB414> first = func_088CBFD4(game);
+            const Ptr<Object_088CB414> first = get_driving_line_disp_flags(game);
             func_088CB44C(game, first, word(game, self + 0x38u));
-            const u32 second = func_088CA548(game);
+            const u32 second = get_forwarded_static_instance(game);
             func_088C97C4(game, second, word(game, self + 0x38u));
             const Ptr<Object_088C4D5C> subject = word(game, self + 0x38u);
             for (u32 offset = 0u; offset < 0x14u; offset += 4u) put(game, record + offset, 0u);

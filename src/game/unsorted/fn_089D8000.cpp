@@ -110,7 +110,7 @@ GT_FUNCTION(0x089D84E8u, mInterpolator_enlist_class, Word, (Game &game, u32 phas
         const u32 record = frame.at(member.record_offset);
         put(game, record, word(game, member.pair));
         put(game, record + 4u, word(game, member.pair + 4u));
-        result = func_08C045A0(game, member.destination, member.name, record);
+        result = init_minterpolator_global_node(game, member.destination, member.name, record);
     }
     return result;
 }
@@ -289,7 +289,7 @@ GT_FUNCTION(0x089D8EA8u, func_089D8EA8, Void, (Game &game)) {
 
 GT_FUNCTION(0x089D8EF8u, func_089D8EF8, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C04F64(game);
+    const Ptr<Object_0896BF44> list = get_minterpolator_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -302,9 +302,9 @@ GT_FUNCTION(0x089D9060u, func_089D9060, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C04F64(game);
+        object = get_minterpolator_property_map(game);
     }
-    func_089D8F3C(game, object);
+    register_named_node_names(game, object);
 }
 
 // Passes a member to the visitor through a temporary field descriptor, then releases its name string.
@@ -758,7 +758,7 @@ GT_FUNCTION(0x089DB73Cu, func_089DB73C, Void, (Game &game)) {
 
 GT_FUNCTION(0x089DB78Cu, func_089DB78C, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C07064(game);
+    const Ptr<Object_0896BF44> list = get_m(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -798,7 +798,7 @@ GT_FUNCTION(0x089DB7D0u, mImageShape_register_members, Word, (Game &game, Ptr<Ob
     copy(0x5Cu, table_08C8D3F8);
     copy(0x50u, method_08C8D3EC);
     copy(0x54u, table_08C8D3F0);
-    func_08C06ED8(game, object, text_08CA7440, frame.at(0x58u), frame.at(0x50u));
+    register_m_3(game, object, text_08CA7440, frame.at(0x58u), frame.at(0x50u));
     register_attribute(game, object, text_08CA7538, 0x089DC10Cu, 0x089DC10Cu);
     register_attribute(game, object, text_08CA7544, 0x089DF050u, 0x089DF050u);
     register_attribute(game, object, text_08CA754C, 0x089DE5C0u, 0x089DE5C0u);
@@ -807,25 +807,25 @@ GT_FUNCTION(0x089DB7D0u, mImageShape_register_members, Word, (Game &game, Ptr<Ob
     copy(0x4Cu, table_08C8D3E8);
     copy(0x40u, method_08C8D3DC);
     copy(0x44u, table_08C8D3E0);
-    func_08C06D5C(game, object, text_08CA74B4, frame.at(0x48u), frame.at(0x40u));
+    register_m_2(game, object, text_08CA74B4, frame.at(0x48u), frame.at(0x40u));
     register_attribute(game, object, text_08CA74BC, 0x089DC2C0u, 0x089DC2C0u);
     register_attribute(game, object, text_08CA7474, 0x089DC564u, 0x089DC564u);
     copy(0x38u, method_08C8D3D4);
     copy(0x3Cu, table_08C8D3D8);
     copy(0x30u, method_08C8D3CC);
     copy(0x34u, table_08C8D3D0);
-    func_08C06D5C(game, object, text_08CA7490, frame.at(0x38u), frame.at(0x30u));
+    register_m_2(game, object, text_08CA7490, frame.at(0x38u), frame.at(0x30u));
     register_attribute(game, object, text_08CA7480, 0x089DC808u, 0x089DC808u);
     copy(0x28u, method_08C8D3C4);
     copy(0x2Cu, table_08C8D3C8);
     copy(0x20u, method_08C8D3BC);
     copy(0x24u, table_08C8D3C0);
-    func_08C06BE0(game, object, text_08CA749C, frame.at(0x28u), frame.at(0x20u));
+    register_m(game, object, text_08CA749C, frame.at(0x28u), frame.at(0x20u));
     copy(0x14u, table_08C8D3B0);
     copy(0x18u, method_08C8D3B4);
     copy(0x1Cu, table_08C8D3B8);
     copy(0x10u, method_08C8D3AC);
-    func_08C06BE0(game, object, text_08CA74A8, frame.at(0x18u), frame.at(0x10u));
+    register_m(game, object, text_08CA74A8, frame.at(0x18u), frame.at(0x10u));
     copy(0x8u, method_08C8D3A4);
     copy(0xCu, table_08C8D3A8);
     func_08C06A78(game, object, text_08CA7560, &local_8);

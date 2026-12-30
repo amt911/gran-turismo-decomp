@@ -141,7 +141,7 @@ GT_FUNCTION(0x0898F95Cu, mTextBoxFace_outline_value, Word, (Game &game, u32 out,
 
 // Calls virtual +0x1A0 on each node of the object's list (+0x84, next at +0x54), then virtual +0x1A4 on the object picks
 // the head (+0x84) or the other end (+0x88) for +0x9C; copies +0x94 to +0xA0.
-GT_FUNCTION(0x08992008u, func_08992008, Word, (Game &game, Ptr<mSequenceActor> object)) {
+GT_FUNCTION(0x08992008u, mSequenceActor_choose_sequence_attachment, Word, (Game &game, Ptr<mSequenceActor> object)) {
     GT_FRAME(0x10u);
     for (Ptr<Object_08991E44_result> node = object->f78.fC; node != 0u; node = node->f54) {
         call_virtual(game, node, 0x1A0u, {node});

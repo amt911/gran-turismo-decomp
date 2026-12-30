@@ -27,7 +27,7 @@ using namespace structured;
 // Copies `count` (a1) records of 0x30 bytes from the source (a2) to the cursor (a0), one after the other; a null cursor skips its
 // copy. Each copy takes every word and float of the source except the first word, which becomes the vtable 0x08CCDE00.
 // Returns 0x08CD0000, or the source word at +4 once a copy was made.
-GT_FUNCTION(0x08BE654Cu, func_08BE654C, Void, (Game &game, u32 record, u32 count, Ptr<Object_08BE654C_2> source)) {
+GT_FUNCTION(0x08BE654Cu, construct_copies_n, Void, (Game &game, u32 record, u32 count, Ptr<Object_08BE654C_2> source)) {
     const u32 vtable = methods_08CCDE00;
     if (count == 0u) return;
     for (u32 index = 0u; index < count; ++index) {
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08BE75C4u, mScriptWatcher_destroy, Word, (Game &game, Ptr<mScriptW
     gt_core_holder_destroy(game, self + 0x3Cu);
     gt_core_holder_destroy(game, address_of(self->f38));
     const Ptr<Object_089E8408_current> range = address_of(self->f2C);
-    func_08B856B0(game, range->f0[0u], range->f0[1u], frame.at(0u));
+    destroy_holder_range(game, range->f0[0u], range->f0[1u], frame.at(0u));
     const Ptr<Object_08BF0C9C_1> begin = range->f0[0u];
     if (begin != 0u) free_memory(game, begin);
     return func_08974124(game, pointer_cast<mWatcher>(self));
@@ -122,9 +122,9 @@ GT_FUNCTION(0x08BE8A4Cu, mFaceColorInterpolator_resize_elements, Word, (Game &ga
     const Ptr<Object_089F7908> end = pointer_cast<Object_089F7908>(vector->f4);
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 6);
     if (index < count) {
-        func_08BE5CB8(game, vector, begin + index * 64u, pointer_cast<Object_08BE5CB8_2>(end));
+        erase_64byte_record_range(game, vector, begin + index * 64u, pointer_cast<Object_08BE5CB8_2>(end));
     } else {
-        func_08BE8700(game, vector, pointer_cast<Object_08BE7828>(end), index - count, pointer_cast<Object_08BE84CC_2>(&temporary));
+        insert_40byte_element_copies(game, vector, pointer_cast<Object_08BE7828>(end), index - count, pointer_cast<Object_08BE84CC_2>(&temporary));
     }
     temporary = vtable;
     destroy_range_and_free(game, frame.at(0x30u));

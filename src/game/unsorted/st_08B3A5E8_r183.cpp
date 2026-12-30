@@ -255,7 +255,7 @@ GT_FUNCTION(0x08B48308u, open_handle_if_empty, Word, (Game &game, Ptr<Object_08B
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B3F7CC, local_0, 0u);
     if (self->f38 == 0u) {
-        func_08B3FA98(game, &local_0);
+        reset_record_2(game, &local_0);
         const u32 status = call_virtual(game, self, 0x54u, {self, id, address_of(local_0), 1u}).v0;
         if (signed_of(status) >= 0) {
             const u32 handle = call_virtual(game, self, 0x80u, {self, status}).v0;

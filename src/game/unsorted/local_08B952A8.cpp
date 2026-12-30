@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B952A8u, append_chars, Void, (Game &game, Ptr<Object_08B952A8> s
 
 // Reserves room for `count` 4-byte elements in the vector {begin, end, capacity end}; more than 0x3FFFFFFF raises an error.
 // When it has to grow, it moves the elements to a new block and frees the old one.
-GT_FUNCTION(0x08C219C4u, func_08C219C4, Void, (Game &game, Ptr<Object_08C219C4> vector, u32 count)) {
+GT_FUNCTION(0x08C219C4u, reserve_word_vector_capacity, Void, (Game &game, Ptr<Object_08C219C4> vector, u32 count)) {
     GT_FRAME(0x30u);
     Ptr<Object_08C219C4> pointer = vector;
     if (0x3FFFFFFFu < count) {
@@ -79,8 +79,8 @@ GT_FUNCTION(0x08C219C4u, func_08C219C4, Void, (Game &game, Ptr<Object_08C219C4> 
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     const u32 bytes = count * 4u;
     const u32 fresh = allocate_memory(game, bytes, 4u);
-    func_08B856F4(game, begin, end, fresh);
-    func_08B856B0(game, vector->f0, vector->f4, frame.at(0x1u));
+    copy_construct_holder_symbols(game, begin, end, fresh);
+    destroy_holder_range(game, vector->f0, vector->f4, frame.at(0x1u));
     const u32 old = vector->f0;
     if (old != 0u) free_memory(game, old);
     vector->f8 = fresh + bytes;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08C219C4u, func_08C219C4, Void, (Game &game, Ptr<Object_08C219C4> 
 
 // Reserves room for `wanted` 16-byte elements in the vector {begin, end, capacity end}. More than 0x0FFFFFFF raises the
 // length error.
-GT_FUNCTION(0x08C4F32Cu, func_08C4F32C, Void, (Game &game, Ptr<Object_08C4F32C> vector, u32 wanted)) {
+GT_FUNCTION(0x08C4F32Cu, reserve_16_byte_element_capacity, Void, (Game &game, Ptr<Object_08C4F32C> vector, u32 wanted)) {
     GT_FRAME(0x30u);
     Ptr<Object_08C4F32C> pointer = vector;
     if (0x0FFFFFFFu < wanted) {

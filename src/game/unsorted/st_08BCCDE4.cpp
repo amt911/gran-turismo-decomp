@@ -137,7 +137,7 @@ GT_FUNCTION(0x08BCF5D8u, deserialize_from_source_2, Void, (Game &game, Ptr<Objec
     GT_LOCAL(Object_08B18A58, slot, 0u);
     construct_from_source_3(game, pointer_cast<Object_08B9BD70>(&slot), source);
     deserialize_value_stream(game, self->f0, &slot);
-    func_08B18A98(game, &slot);
+    release_active_handle(game, &slot);
 }
 
 // a0 = self. Retains the holder at +0x2C, calls the method at +0x30 (through the table when bit 0 of the flags at +0x34 is set) on

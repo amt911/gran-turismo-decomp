@@ -47,7 +47,7 @@ u32 word_unaligned(Runtime &rt, u32 address) {
 
 } // namespace
 
-GT_FUNCTION(0x0888EE48u, func_0888EE48, Word, (Game &game, Ptr<Object_0888EA68> self, u32 first_argument, u32 second_argument)) {
+GT_FUNCTION(0x0888EE48u, load_replay_records_and_car_parameters, Word, (Game &game, Ptr<Object_0888EA68> self, u32 first_argument, u32 second_argument)) {
     GT_FRAME(0x50u);
     if (is_replay_header_valid(game, first_argument) == 0u) {
         return 0u;

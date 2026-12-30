@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A06780u, mColorInterpolator_insert_color_record, Word, (Game &ga
         if (index < count) {
             const u32 offset = static_cast<u32>(index) * 96u;
             const Ptr<Object_08BE7730> at = owner->fA8.f0 + offset;
-            return func_08C11A30(game, vector, at, at);
+            return insert_96_byte_element(game, vector, at, at);
         }
     }
     GT_LOCAL(u32[8], record, 0u);
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08A06780u, mColorInterpolator_insert_color_record, Word, (Game &ga
     put_float(game, frame.at(0x48u), 1.0f);
     put_float(game, frame.at(0x44u), 1.0f);
     if (end == capacity) {
-        func_08C11600(game, vector, pointer_cast<Object_08BE7730>(end), pointer_cast<Object_08BE7730>(&record[0]));
+        insert_96_byte_element_copy(game, vector, pointer_cast<Object_08BE7730>(end), pointer_cast<Object_08BE7730>(&record[0]));
     } else {
         if (end != 0u) {
             const u32 field_C = record[3];

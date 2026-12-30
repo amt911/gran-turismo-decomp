@@ -78,13 +78,13 @@ GT_FUNCTION(0x08A88B74u, hFloat_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A88D0Cu, hFileStream_get_read_position, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x10u);
     call_slot_120_817(game.rt, game.ctx, self);
-    const u32 total = static_cast<u32>(func_08B0C56C(game, address_of(self->f20)));
+    const u32 total = static_cast<u32>(call_handle_virtual_doubleword(game, address_of(self->f20)));
     const u32 used = self->f20.f20.fF8.f4 - word(game, self + 0x140u);
     return total - used;
 }
 
 // Calls self's virtual slot 0x120 and 0x08B0C778(self+0x20), then sets field_14 to 2 and clears field_13C and field_140.
-GT_FUNCTION(0x08A88DA4u, func_08A88DA4, Word, (Game &game, Ptr<Object_08A88C48> self)) {
+GT_FUNCTION(0x08A88DA4u, close_file_stream_state, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x10u);
     call_slot_120_817(game.rt, game.ctx, self);
     const u32 result = close_and_release_file(game, address_of(self->f20));
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A88E40u, hFileStream_enlist_at_start, Word, (Game &game)) {
 GT_FUNCTION(0x08A893A8u, hFileStream_destroy_2, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
-    func_08A88DA4(game, self);
+    close_file_stream_state(game, self);
     if (u8_at(game, self + 0x144u) != 0u) {
         const Ptr<u8> owned = self->f20.f20.fF8.f0;
         if (owned != 0u) operator_delete_array(game, owned);

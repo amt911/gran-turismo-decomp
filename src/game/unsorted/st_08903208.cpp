@@ -66,7 +66,7 @@ GT_FUNCTION(0x08905A18u, release_members_3, Void, (Game &game, Ptr<Object_08905A
         func_08BD2C50(game, object->f54);
         component = object->f84;
     }
-    if (component != 0u) func_08AF75A0(game, component);
+    if (component != 0u) reset_entries_if_held(game, component);
 }
 
 // With a component (word +0x84 of the block at +0x48) the work goes to 0x08AF7CB8. Otherwise 0x08AF7C8C runs for up to four slots
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08905AE4u, set_up_sprites, Void, (Game &game, Ptr<Object_08905AE4>
 }
 
 // Relocates an object that was moved: word +0 holds its old address; every member is told the distance moved.
-GT_FUNCTION(0x08905BE0u, func_08905BE0, Void, (Game &game, Ptr<Object_08905BE0> self)) {
+GT_FUNCTION(0x08905BE0u, relocate_moved_object_members, Void, (Game &game, Ptr<Object_08905BE0> self)) {
     u32 distance = 0u;
     {
         GT_FRAME(0x10u);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08905EB4u, advance_child_entries, Void, (Game &game, Ptr<Object_08
 }
 
 // Applies 100.0 and then minus `value` to the object's children, each step bracketed by 0x08905FD8 / 0x08905F54.
-GT_FUNCTION(0x08906038u, func_08906038, Void, (Game &game, Ptr<Object_08905EB4> self, float value)) {
+GT_FUNCTION(0x08906038u, adjust_children_by_playback_value, Void, (Game &game, Ptr<Object_08905EB4> self, float value)) {
     {
         GT_FRAME(0x20u);
         reset_child_records(game, self, 1u);
@@ -205,7 +205,7 @@ GT_FUNCTION(0x0890815Cu, relocate_resource, Void, (Game &game, Ptr<Object_089081
         u32 index = 0u;
         do {
             const Ptr<Object_0890815C_entries> entries = object->f24;
-            func_08908098(game, entries + offset, delta);
+            relocate_rep4_resource_entry(game, entries + offset, delta);
             count = object->f20;
             ++index;
             offset += 0x7Cu;

@@ -100,7 +100,7 @@ GT_FUNCTION(0x08BEA6B8u, func_08BEA6B8, Void, (Game &game, Ptr<Object_08808D54> 
     make_native_method_void(game, owner, holder_source, method_pair, data_pair, 0x08A98220u, methods_08CCDA50);
 }
 
-GT_FUNCTION(0x08BEAC80u, func_08BEAC80, Word, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
+GT_FUNCTION(0x08BEAC80u, make_native_u32_method, Word, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
     return make_native_method_u32(game, owner, holder_source, method_pair, data_pair, 0x08A80214u, methods_08CCDD68);
 }
 
@@ -135,12 +135,12 @@ GT_FUNCTION(0x08BF4A18u, func_08BF4A18, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // makes a native method object from the method pair and the data pair and passes it to `owner`
-GT_FUNCTION(0x08BF4F84u, func_08BF4F84, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 method_pair, u32 data_pair)) {
+GT_FUNCTION(0x08BF4F84u, make_u32_native_method_4, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 method_pair, u32 data_pair)) {
     return make_native_method_u32(game, owner, name, method_pair, data_pair, 0x08A80214u, methods_08CCE778);
 }
 
 // makes a native method object from the method pair and the data pair and passes it to `owner`
-GT_FUNCTION(0x08BF7E0Cu, func_08BF7E0C, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 method_pair, u32 data_pair)) {
+GT_FUNCTION(0x08BF7E0Cu, make_root_transition_native_method, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 method_pair, u32 data_pair)) {
     return make_native_method_u32(game, owner, name, method_pair, data_pair, 0x08A98220u, methods_08CCE9E8);
 }
 
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08BFD034u, func_08BFD034, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // makes a native method object from the method pair and the data pair and passes it to `owner`
-GT_FUNCTION(0x08BFE1E0u, func_08BFE1E0, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 method_pair, u32 data_pair)) {
+GT_FUNCTION(0x08BFE1E0u, make_native_method_returning_word, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 method_pair, u32 data_pair)) {
     return make_native_method_u32(game, owner, name, method_pair, data_pair, 0x08A80214u, methods_08CCEEC8);
 }
 
@@ -180,22 +180,22 @@ GT_FUNCTION(0x08BFE330u, func_08BFE330, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // makes a native method object from the method pair and the data pair and passes it to `owner`
-GT_FUNCTION(0x08BFF920u, func_08BFF920, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 method_pair, u32 data_pair)) {
+GT_FUNCTION(0x08BFF920u, make_u32_native_method_3, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 method_pair, u32 data_pair)) {
     return make_native_method_u32(game, owner, name, method_pair, data_pair, 0x08A98220u, methods_08CCEFB0);
 }
 
 // makes a native method object from the method and data pairs and hands it to `owner`
-GT_FUNCTION(0x08C03234u, func_08C03234, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
+GT_FUNCTION(0x08C03234u, create_native_method, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
     make_native_method_void(game, owner, holder_source, method_pair, data_pair, 0x08A98220u, methods_08CCF290);
 }
 
 // makes a native method object from the method and data pairs and hands it to `owner`
-GT_FUNCTION(0x08C033D4u, func_08C033D4, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
+GT_FUNCTION(0x08C033D4u, create_mlistbox_native_method, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
     make_native_method_void(game, owner, holder_source, method_pair, data_pair, 0x08A80214u, methods_08CCF320);
 }
 
 // makes a native method object from the method and data pairs and hands it to `owner`
-GT_FUNCTION(0x08C04814u, func_08C04814, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
+GT_FUNCTION(0x08C04814u, create_minterpolator_native_method, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
     make_native_method_void(game, owner, holder_source, method_pair, data_pair, 0x08A80214u, methods_08CCF5C8);
 }
 

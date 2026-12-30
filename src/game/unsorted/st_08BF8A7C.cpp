@@ -47,7 +47,7 @@ GT_FUNCTION(0x08BF8A7Cu, func_08BF8A7C, Word, (Game &game, Ptr<Object_08BF8A7C> 
     GT_FRAME(0x10u);
     const Ptr<Object_08968668> node = call_virtual(game, object, 0x114u, {object}).v0;
     u32 answer = 0u;
-    if (node != 0u && func_089BD608(game, node) != node) {
+    if (node != 0u && resolve_translation_lookup_target(game, node) != node) {
         if (resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(node)) == 0u) {
             answer = 1u;
         } else {
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08BF8A7Cu, func_08BF8A7C, Word, (Game &game, Ptr<Object_08BF8A7C> 
 }
 
 // Empties the circular list around the sentinel (argument 0): each node has the holder at +8 destroyed and its 0xC bytes freed.
-GT_FUNCTION(0x08BF8B64u, func_08BF8B64, Void, (Game &game, Ptr<Object_08BF8B64> sentinel)) {
+GT_FUNCTION(0x08BF8B64u, clear_circular_holder_list, Void, (Game &game, Ptr<Object_08BF8B64> sentinel)) {
     GT_FRAME(0x10u);
     Ptr<Object_08BF8B64> node = sentinel->f0;
     while (node != sentinel) {
@@ -72,10 +72,10 @@ GT_FUNCTION(0x08BF8B64u, func_08BF8B64, Void, (Game &game, Ptr<Object_08BF8B64> 
 
 // Destroys the tree (argument 0) from node (argument 1): recurses into the child at +0xC, frees the 0x18-byte node and goes on
 // with the one at +8.
-GT_FUNCTION(0x08BF913Cu, func_08BF913C, Void, (Game &game, Ptr<Object_08BF913C> tree, Ptr<Object_08BF913C_1> node)) {
+GT_FUNCTION(0x08BF913Cu, destroy_list_holder_tree_nodes, Void, (Game &game, Ptr<Object_08BF913C> tree, Ptr<Object_08BF913C_1> node)) {
     GT_FRAME(0x10u);
     while (node != 0u) {
-        func_08BF913C(game, tree, node->fC);
+        destroy_list_holder_tree_nodes(game, tree, node->fC);
         const Ptr<Object_08BF913C_1> next = node->f8;
         free_memory(game, node);
         node = next;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08BF913Cu, func_08BF913C, Void, (Game &game, Ptr<Object_08BF913C> 
 
 // Builds the container at argument 0 from the 8-byte items in [argument 1, argument 2): stores the count, gets room for them
 // from 0x08BF9270 and, if its second result is positive, copies the items with 0x08BF930C.
-GT_FUNCTION(0x08BF933Cu, func_08BF933C, Void, (Game &game, Ptr<Object_08BF933C> self, Ptr<Object_08BF8FC0_1> begin, Ptr<Object_08BF8FC0_1> pairs_end)) {
+GT_FUNCTION(0x08BF933Cu, construct_pair_container, Void, (Game &game, Ptr<Object_08BF933C> self, Ptr<Object_08BF8FC0_1> begin, Ptr<Object_08BF8FC0_1> pairs_end)) {
     const u32 count = static_cast<u32>(signed_of(pairs_end - begin) >> 3);
     u32 low;
     u32 high;

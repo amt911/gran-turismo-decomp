@@ -115,7 +115,7 @@ GT_FUNCTION(0x089511BCu, build_gear_table, Void, (Game &game, Ptr<Object_089511B
 
 // Per-frame decisions on the state block self->+8 (+0x5EC and +0x530 are two factors in 0..1, +0x510/+0x511 two flags) using
 // the input block self->+0xC. `mode` 3 releases, `allow_flag` lets byte +0x510 be set, `force_zero` clears +0x5EC.
-GT_FUNCTION(0x089525ECu, func_089525EC, Void, (Game &game, Ptr<Car> self, u32 mode, u32 allow_flag_word, u32 force_zero_word)) {
+GT_FUNCTION(0x089525ECu, update_release_factor_and_flags, Void, (Game &game, Ptr<Car> self, u32 mode, u32 allow_flag_word, u32 force_zero_word)) {
     const u32 allow_flag = allow_flag_word & 0xFFu;
     const u32 force_zero = force_zero_word & 0xFFu;
     GT_FRAME(0x40u);

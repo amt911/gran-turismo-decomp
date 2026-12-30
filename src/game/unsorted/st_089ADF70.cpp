@@ -119,7 +119,7 @@ GT_FUNCTION(0x089AEBE4u, MRenderContext_existGpbBinary, Void, (Game &game, u32 d
     GT_LOCAL(u32, owner_holder, 8u);
     GT_LOCAL(u32, number, 0xCu);
 
-    func_089C9C34(game, address_of(owner_holder));
+    get_shared_manager_singleton(game, address_of(owner_holder));
     const Ptr<Object_089C677C> owner = owner_holder;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
@@ -157,11 +157,11 @@ GT_FUNCTION(0x089AFC78u, close_page, Void, (Game &game, Ptr<Object_08809BB0_1> s
     put(game, frame.at(0x1Cu), end_node);
     put(game, frame.at(0x20u), end_node);
     key_slot = mNodeEvent_the_class(game);  // a0 is not set for this call
-    Ptr<Object_08B5F174> node = func_08BF9104(game, tree, address_of(key_slot));
+    Ptr<Object_08B5F174> node = find_event_tree_lower_bound(game, tree, address_of(key_slot));
     if (node == end_node || key_slot < node->f10.f0) {
         entry[0] = key_slot;
         entry[1] = 0u;
-        node = func_08BF99BC(game, tree, node, address_of(entry[0]));
+        node = hint_insert_first_tree_family(game, tree, node, address_of(entry[0]));
     }
     const Ptr<Object_08BF8BFC> block = static_cast<u32>(operator_new(game, 0xCu));
     block->f0 = methods_08CCEA88;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x089AFC78u, close_page, Void, (Game &game, Ptr<Object_08809BB0_1> s
     gt_core_object_release(game, pointer_cast<Object_08A5B970>(object));
     func_08A5BC6C(game);
     put(game, record, methods_08CCEA78);
-    func_089FD82C(game, record);
+    destroy_tree_object_registry(game, record);
     gt_libc_page_heap_heap_unlock(game, data_08CF4A04);
 }
 
@@ -209,7 +209,7 @@ GT_FUNCTION(0x089B1D10u, MRenderContext_insertPage, Word, (Game &game, u32, u32 
         GT_LOCAL(u32, zero, 8u);
         zero = 0u;
         if (wanted < size) {
-            func_08BF9B6C(game, vector, begin + wanted * 4u, end);
+            erase_render_page_word_range(game, vector, begin + wanted * 4u, end);
         } else {
             fill_insert_words(game, vector, end, wanted - size, &zero);
         }
@@ -233,7 +233,7 @@ GT_FUNCTION(0x089B1D10u, MRenderContext_insertPage, Word, (Game &game, u32, u32 
         GT_LOCAL(u32, zero, 4u);
         zero = 0u;
         if (wanted < size) {
-            func_08BF9B6C(game, vector, begin + wanted * 4u, end);
+            erase_render_page_word_range(game, vector, begin + wanted * 4u, end);
         } else {
             fill_insert_words(game, vector, end, wanted - size, &zero);
         }
@@ -273,7 +273,7 @@ GT_FUNCTION(0x089B35BCu, mProject_enlist_class, Word, (Game &game, u32 initialis
     GT_LOCAL(Object_08BFD208_2, pair, 0u);
     pair.f0 = low;
     pair.f4 = high;
-    return func_08BFD208(game, &g_08CF4B94, text_08CA563C, &pair);
+    return init_mproject_global_node(game, &g_08CF4B94, text_08CA563C, &pair);
 }
 
 // When argument 2 is positive: gets an object from 0x089B3840 and passes it to 0x089B34B0 with whether virtual +0x3C of

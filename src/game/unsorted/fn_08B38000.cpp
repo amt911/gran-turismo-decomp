@@ -148,7 +148,7 @@ GT_FUNCTION(0x08B38C78u, func_08B38C78, Void, (Game &game, Ptr<Object_08B38C00> 
 
 // 0x08B38CF0 (a0 = this): destructor. The two members at +0x1C and +0x14 go through 0x08C50CCC; the shared object at +0x10 loses
 // a reference (word +4) and, at zero, its virtual at +4 of the vtable runs with it. v0 = 0x08CD9428 (the vtable left in this).
-GT_FUNCTION(0x08B38CF0u, func_08B38CF0, Word, (Game &game, Ptr<Object_08B38CF0> self)) {
+GT_FUNCTION(0x08B38CF0u, destroy_shared_reference_object, Word, (Game &game, Ptr<Object_08B38CF0> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CDA928;
     Class_08CDA908_destroy(game, address_of(self->f1C));
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08B395ACu, concatenate_terms, Void, (Game &game, Ptr<Object_08B395
 // which 0x08B396D4 then fills. When that result is 0xD the object at self takes vtable 0x08CDA8F8 and the owner in the frame (+8),
 // its count is bumped and the vtable is 0x08CDA908; otherwise 0x08B388D4 reports the text 0x08CB55DC, and self gets vtable
 // 0x08CDA908 with a null owner. Both end by releasing the frame's object through 0x08C50CCC. Returns self.
-GT_FUNCTION(0x08B39804u, func_08B39804, Void, (Game &game, Ptr<Object_08B39804> self, Ptr<Object_08B388FC> object, Ptr<Object_08B39804_2> value)) {
+GT_FUNCTION(0x08B39804u, parse_alternation_into_owner, Void, (Game &game, Ptr<Object_08B39804> self, Ptr<Object_08B388FC> object, Ptr<Object_08B39804_2> value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B396D4_2, local_0, 0u);
     object->f4 = value;
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08B39804u, func_08B39804, Void, (Game &game, Ptr<Object_08B39804> 
         if (owner != 0u) owner->f4 += 1u;
         self->f0 = methods_08CDA908;
     } else {
-        func_08B388D4(game, text_08CB55DC);
+        report_pattern_error(game, text_08CB55DC);
         self->f0 = methods_08CDA908;
         self->f4 = 0u;
     }
@@ -298,7 +298,7 @@ GT_FUNCTION(0x08B3A65Cu, report_message_and_forward, Word, (Game &game, u32 firs
     GT_SHARED_FRAME(0x10u);
     report_formatted_message(game, text_08CB5640, first, second, fourth, fifth, sixth, seventh, eighth);
     frame.close();
-    return func_08B3A584(game, third, fourth);
+    return build_object_2_1_with_hook(game, third, fourth);
 }
 
 // 0x08B3A710 (a0 = an object, a1 = a word): builds a 0x80-byte block, asking 0x08B3DFD0 for 1 entry of 0x40 bytes at sp + 0x30 into it, adds

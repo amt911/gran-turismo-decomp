@@ -86,7 +86,7 @@ GT_FUNCTION(0x089674D8u, func_089674D8, Word, (Game &game, Ptr<Object_089674D8> 
 
 // When self (a0) is not null, destroys the holder at self+0x24 (0x08A5B9EC) and tail-calls 0x08A5BC54(self, 0x2C, 4);
 // a null self returns.
-GT_FUNCTION(0x08968F98u, func_08968F98, Void, (Game &game, Ptr<Object_08968F98> self)) {
+GT_FUNCTION(0x08968F98u, destroy_widget_member_and_free, Void, (Game &game, Ptr<Object_08968F98> self)) {
     if (self == 0u) return;
     {
         GT_FRAME(0x10u);

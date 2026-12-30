@@ -33,13 +33,13 @@ using namespace st_08A29724;
 
 // Tail call with a0 = 0 and a1 = 0xFFFF (the script destructor for the low-priority slot).
 GT_FUNCTION(0x08A29724u, func_08A29724, Word, (Game &game)) {
-    return func_08A29688(game, 0u, 0xFFFFu);
+    return dispatch_script_static_objects(game, 0u, 0xFFFFu);
 }
 
 // Registers the script class `self`: makes a string at frame+0, builds a 0x38-byte block for it, hands it to
 // 0x08A76AB4(self, frame+4) and frees the string; then for each of nine (name, handler) pairs checks self[0] and
 // calls 0x08B86FB0(self[0], name, handler). Returns self in v0.
-GT_FUNCTION(0x08A2982Cu, func_08A2982C, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08A2982Cu, register_nine_script_class_methods, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CABA2C);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A2AA84u, wait_for_netconf_end, Word, (Game &game, Ptr<Object_08A
     for (;;) {
         if ((result = are_both_flags_clear(game, object)) != 0u) return result;
         sleep_microseconds(game, 0x3E8u);
-        if (func_08B1A844(game) != 0u) break;
+        if (query_exit_game_flag(game) != 0u) break;
     }
     frame.close();
     return shutdown_netconf(game, object);

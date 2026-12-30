@@ -88,7 +88,7 @@ GT_FUNCTION(0x089C69FCu, mUpdateContextPSP_destroy_2, Word, (Game &game, Ptr<Obj
         }
         Class_08CD9588_destroy(game, address_of(self->f208));
     }
-    return func_08978B04(game, pointer_cast<mUpdateContext>(self));
+    return release_update_context_reference(game, pointer_cast<mUpdateContext>(self));
 }
 
 // Copies a 0xEC-byte record filled by 0x08B32FDC from the frame into a second stack buffer, then formats it with the
@@ -142,7 +142,7 @@ GT_FUNCTION(0x089FAFD4u, register_named_entry, Void, (Game &game, u32 slot, Ptr<
     const Ptr<Object_089DCCD0_begin> begin = elements->f0[0u];
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 5);
     if (count >= 2u) {
-        func_08C0DBBC(game, pointer_cast<Object_08C0DBBC>(elements), address_of(begin->f20), end);
+        erase_vector4_element_range_2(game, pointer_cast<Object_08C0DBBC>(elements), address_of(begin->f20), end);
     } else {
         fill_insert_elements_2(game, elements, end, 1u - count, frame.at(0x20u));
     }
@@ -176,12 +176,12 @@ GT_FUNCTION(0x089FAFD4u, register_named_entry, Void, (Game &game, u32 slot, Ptr<
 // (self = a holder): the virtual +0x20 gives an object; when it exists the holder's +0x20 is cleared, the object
 // released (0x08AF75A0) and, if the holder's byte +0x24 was set, freed and that byte cleared. v0 is 0 when nothing is
 // left to free, else the result of the last call.
-GT_FUNCTION(0x08A1256Cu, func_08A1256C, Void, (Game &game, Ptr<Object_08A1256C> self)) {
+GT_FUNCTION(0x08A1256Cu, release_holder_object_and_free, Void, (Game &game, Ptr<Object_08A1256C> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0890153C> object = call_virtual(game, self, 0x20u, {self}).v0;
     if (object == 0u) return;
     self->f20 = 0u;
-    func_08AF75A0(game, object);
+    reset_entries_if_held(game, object);
     const u32 owned = self->f24;
     if (owned == 0u) return;
     gt_libc_free(game, object);

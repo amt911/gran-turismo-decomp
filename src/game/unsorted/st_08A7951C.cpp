@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, Ptr<Object_0
     u32 target = table->f0;
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0xCCu, {target, owner, count, begin});
-    func_08B856B0(game, spare[1], spare[2], frame.at(0u));
+    destroy_holder_range(game, spare[1], spare[2], frame.at(0u));
     const u32 start = spare[1];
     if (start == 0u) {
         return;

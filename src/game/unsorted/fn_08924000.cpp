@@ -213,7 +213,7 @@ GT_FUNCTION(0x089248A8u, func_089248A8, Word, (Game &game, Ptr<Object_08920E78_1
 // vtable (0x08CC5DC8) and every field up to +0x284 are written (the two float defaults 50.0f at +0x218 / +0x238 and
 // 33.0f at +0x1F8, the 13 zeroed words +0x250..+0x280), and 36 sub-objects are allocated (0x08B62344) and built by
 // their constructors; the ones at +0x250..+0x280 are the 13 wired here. v0 = the last constructor's answer.
-GT_FUNCTION(0x08924DB8u, func_08924DB8, Void, (Game &game, Ptr<Object_0891FC34_3> self)) {
+GT_FUNCTION(0x08924DB8u, construct_scene_subobjects, Void, (Game &game, Ptr<Object_0891FC34_3> self)) {
     constexpr u32 kSmallVtable = methods_08CC5E20;
     constexpr u32 kSmallVtable2 = methods_08CC5E40;
     constexpr u32 kSmallVtable3 = methods_08CC5E60;
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08924DB8u, func_08924DB8, Void, (Game &game, Ptr<Object_0891FC34_3
     built = static_cast<u32>(operator_new(game, 0x38u));
     Class_08CC5EA0_construct_2(game, built, holder, self);
     holder = static_cast<u32>(operator_new(game, 0x2E8u));
-    func_08924B30(game, holder, built, self, 0u);
+    construct_builder_chain_member(game, holder, built, self, 0u);
     built = static_cast<u32>(operator_new(game, 0x1D4u));
     Class_08CC5EE0_construct_2(game, built, holder, self, 0u);
     holder = static_cast<u32>(operator_new(game, 0x10u));
@@ -284,7 +284,7 @@ GT_FUNCTION(0x08924DB8u, func_08924DB8, Void, (Game &game, Ptr<Object_0891FC34_3
     built = static_cast<u32>(operator_new(game, 0xF8u));
     Class_08CC5EC0_construct_2(game, built, holder, self);
     holder = static_cast<u32>(operator_new(game, 0x2E8u));
-    func_08924B30(game, holder, built, self, 1u);
+    construct_builder_chain_member(game, holder, built, self, 1u);
     built = static_cast<u32>(operator_new(game, 0x1D4u));
     Class_08CC5EE0_construct_2(game, built, holder, self, 1u);
     holder = static_cast<u32>(operator_new(game, 0x10u));
@@ -349,7 +349,7 @@ GT_FUNCTION(0x08924DB8u, func_08924DB8, Void, (Game &game, Ptr<Object_0891FC34_3
     holder = static_cast<u32>(operator_new(game, 0x14u));
     Class_08CC5E80_construct(game, holder, built, tail, self, 7u);
     built = static_cast<u32>(operator_new(game, 0x2E8u));
-    func_08924B30(game, built, holder, self, 2u);
+    construct_builder_chain_member(game, built, holder, self, 2u);
     self->f250[2u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_08920E78_1>(built));
 
     // +0x278: the 0x0891FD28 pair_value under a 0x0891FC34 holder of index 0x27 against the second tail.
@@ -380,7 +380,7 @@ GT_FUNCTION(0x08924DB8u, func_08924DB8, Void, (Game &game, Ptr<Object_0891FC34_3
     holder = static_cast<u32>(operator_new(game, 0x38u));
     Class_08CC6000_construct_2(game, holder, built, self, 0u);
     built = static_cast<u32>(operator_new(game, 0x2E8u));
-    func_08924B30(game, built, holder, self, 2u);
+    construct_builder_chain_member(game, built, holder, self, 2u);
     self->f250[12u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_08920E78_1>(built));
 
     built = static_cast<u32>(operator_new(game, 8u));
@@ -547,7 +547,7 @@ GT_FUNCTION(0x08925D10u, refresh_state_from_record, Void, (Game &game, Ptr<Objec
     self->f38 = self->f30 & ~self->f34;
 }
 
-GT_FUNCTION(0x08925F98u, func_08925F98, Word, (Game &game, Ptr<Object_08925F98> self)) {
+GT_FUNCTION(0x08925F98u, release_owned_object_pointer, Word, (Game &game, Ptr<Object_08925F98> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0892623C_1> object = self->f4;
     self->f0 = methods_08CC6110;
@@ -1244,7 +1244,7 @@ GT_FUNCTION(0x08927B04u, forward_nonnegligible_amount, Word, (Game &game, Ptr<Ob
         const u64 both = float_to_double(game, amount);
         const u32 low = static_cast<u32>(both);
         const u32 high = static_cast<u32>(both >> 32);
-        const s32 order = static_cast<s32>((result = func_08B71BD0(game, low, high, 0xA0B5ED8Du, 0x3EB0C6F7u)));
+        const s32 order = static_cast<s32>((result = compare_double_sign_or_threshold(game, low, high, 0xA0B5ED8Du, 0x3EB0C6F7u)));
         if (order < 0) return result;
         child = func_08927120(game, self);
         method = child->f0->f40;
@@ -1264,7 +1264,7 @@ GT_FUNCTION(0x08927E44u, func_08927E44, Word, (Game &, Ptr<Object_0891FC34_3> ob
 }
 
 // 0x08927ED8: a chain of three virtual tests on the objects of a0; returns 1 when all pass and the final steps ran, else 0.
-GT_FUNCTION(0x08927ED8u, func_08927ED8, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
+GT_FUNCTION(0x08927ED8u, validate_and_commit_entry_kind, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     GT_FRAME(0x10u);
     const u32 first = func_089273D8(game, self);
     const u32 r1 = call_virtual(game, first, 0x28u, {first, 8u}).v0;

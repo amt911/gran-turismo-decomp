@@ -136,7 +136,7 @@ GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination,
     // -1 means no answer yet.
     while (func_08ACC93C(game, &state) == 0xFFFFFFFFu) {
         sleep_microseconds(game, 0x3E8u);
-        if (func_08B1A844(game) != 0u) {
+        if (query_exit_game_flag(game) != 0u) {
             abort_dialog(game, pointer_cast<Object_08ACC624>(&state));
             break;
         }

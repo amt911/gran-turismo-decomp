@@ -58,7 +58,7 @@ namespace gt::game {
 
 using namespace structured;
 
-// Passes `amount` on to func_08866CD0, or 0 when the owner's byte +0x5B6 is set or func_08866960 holds.
+// Passes `amount` on to apply_amount_to_race_record, or 0 when the owner's byte +0x5B6 is set or func_08866960 holds.
 GT_FUNCTION(0x08866DA4u, Class_08CBF5E8_forward_amount_unless_blocked, Word, (Game &game, Ptr<Object_0885DD70> self, float amount)) {
     float value = amount;
     if (self->f5AC->f5B6 != 0u) {
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08866DA4u, Class_08CBF5E8_forward_amount_unless_blocked, Word, (Ga
         GT_FRAME(0x20u);
         if (func_08866960(game) != 0u) value = 0.0f;
     }
-    return func_08866CD0(game, self, value);
+    return apply_amount_to_race_record(game, self, value);
 }
 
 // Sets the byte +0x30 of the object at +4.
@@ -84,14 +84,14 @@ GT_FUNCTION(0x08889BB4u, func_08889BB4, Word, (Game &game, Ptr<Object_08889BB4> 
 }
 
 // Address of the record (0x26D0 bytes) selected by the object's signed byte 1, plus 0xFD8.
-GT_FUNCTION(0x08893788u, func_08893788, Word, (Game &game, Ptr<Object_08889BB4> holder)) {
+GT_FUNCTION(0x08893788u, get_voice_table_record, Word, (Game &game, Ptr<Object_08889BB4> holder)) {
     const Ptr<Object_088932A0> object = pointer_cast<Object_088932A0>(holder->f0);
     const u32 index = static_cast<u32>(object->f1);
     return object + index * 0x26D0u + 0xFD8u;
 }
 
 // Address of record `index` (1000 bytes) in the row (0x14C) selected by the object's signed byte 1, plus 0x38.
-GT_FUNCTION(0x088937A8u, func_088937A8, Word, (Game &game, Ptr<Object_08889BB4> holder, u32 index)) {
+GT_FUNCTION(0x088937A8u, get_race_session_record, Word, (Game &game, Ptr<Object_08889BB4> holder, u32 index)) {
     const Ptr<Object_088932A0> object = pointer_cast<Object_088932A0>(holder->f0);
     const u32 row = static_cast<u32>(object->f1);
     return index * 1000u + row * 0x14Cu + object + 0x38u;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x0889D610u, relocate_block, Word, (Game &game, Ptr<Object_0889D610>
     GT_FRAME(0x10u);
     if (first != 0u) {
         block->f10 = first + delta;
-        func_0889D338(game, first + delta, delta, 0u);
+        relocate_moved_object_pointers(game, first + delta, delta, 0u);
     }
     const u32 second = block->f14;
     if (second != 0u) block->f14 = second + delta;
@@ -423,7 +423,7 @@ GT_FUNCTION(0x08AF7B0Cu, place_all_textures, Word, (Game &game, Ptr<Object_08901
     const Ptr<Object_08AF6D2C_rows> entries = pointer_cast<Object_08AF6D2C_rows>(self->f1C.f0);
     put(game, frame.at(16u), 0x08AF72A4u);
     put(game, frame.at(20u), 0u);
-    u64 swept = func_08C3FF20(game, entries, entries + (u32(self->f16) << 5), frame.at(16u));
+    u64 swept = call_method_on_entry_rows(game, entries, entries + (u32(self->f16) << 5), frame.at(16u));
     put(game, frame.at(24u), static_cast<u32>(swept));
     put(game, frame.at(28u), static_cast<u32>(swept >> 32));
     put(game, frame.at(32u), static_cast<u32>(swept));
@@ -432,7 +432,7 @@ GT_FUNCTION(0x08AF7B0Cu, place_all_textures, Word, (Game &game, Ptr<Object_08901
     if (small != 0u) {
         local_0[1] = 0u;
         local_0[0] = 0x08AF7398u;
-        swept = func_08C3FFD4(game, small, small + self->f26 * 12u, address_of(local_0[0]));
+        swept = call_method_on_record_entries(game, small, small + self->f26 * 12u, address_of(local_0[0]));
         local_0[2] = static_cast<u32>(swept);
         local_0[3] = static_cast<u32>(swept >> 32);
         put(game, frame.at(32u), static_cast<u32>(swept));

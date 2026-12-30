@@ -191,7 +191,7 @@ GT_FUNCTION(0x089A4C08u, func_089A4C08, Void, (Game &game)) {
 
 GT_FUNCTION(0x089A4C58u, func_089A4C58, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BF6DC0(game);
+    const Ptr<Object_0896BF44> list = get_root_window_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -204,7 +204,7 @@ GT_FUNCTION(0x089A4C9Cu, func_089A4C9C, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BF6DC0(game);
+        object = get_root_window_property_map(game);
     }
     func_089A4AE4(game, object);
 }
@@ -422,7 +422,7 @@ GT_FUNCTION(0x089A6B74u, mRootTransition_holder_from_2, Word, (Game &game, Ptr<u
 // 0x089A6C20 (a0 = an object, a1 = a new value): under the lock 0x08CF4994, hands the value to the holder at a0 + 0x14
 // (0x089A32B4 with the value staged on the frame), releases the replaced holder and the staged temporary, sets 0x64 at the
 // new holder's +0x134 and unlocks (0x08B3457C).
-GT_FUNCTION(0x089A6C20u, func_089A6C20, Void, (Game &game, Ptr<mRootTransition> self, u32 value)) {
+GT_FUNCTION(0x089A6C20u, set_root_transition_held_value, Void, (Game &game, Ptr<mRootTransition> self, u32 value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     gt_libc_page_heap_heap_lock(game, data_08CF4994);
@@ -478,7 +478,7 @@ GT_FUNCTION(0x089A6D70u, mRootTransition_construct, Void, (Game &game, Ptr<mRoot
 }
 
 // set_held_from_window_holder(_, holder, n, x): for n > 0, the held object (mRootTransition_holder_from) takes mRootWindow_holder_from(x)
-// (func_089A6C20).
+// (set_root_transition_held_value).
 GT_FUNCTION(0x089A6E24u, set_held_from_window_holder, Void, (Game &game, u32, u32 holder, u32 n, Ptr<Object_0880B184_2> x)) {
     if (static_cast<s32>(n) <= 0) return;
     GT_FRAME(0x20u);
@@ -488,7 +488,7 @@ GT_FUNCTION(0x089A6E24u, set_held_from_window_holder, Void, (Game &game, u32, u3
     (void)mRootTransition_holder_from(game, &local_0, holder);
     const Ptr<mRootTransition> object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    (void)func_089A6C20(game, object, local_4);
+    (void)set_root_transition_held_value(game, object, local_4);
     (void)gt_core_holder_destroy(game, &local_0);
     gt_core_holder_destroy(game, &local_4);
 }

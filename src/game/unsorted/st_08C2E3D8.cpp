@@ -192,7 +192,7 @@ GT_FUNCTION(0x08C2EDC4u, partial_sort_holders, Void, (Game &game, Ptr<u32> first
 
 // Builds a 0x24-byte object from a tag and two word pairs, wraps it in a holder and hands it to `self`.
 // Arguments: self, tag, first pair, second pair.
-GT_FUNCTION(0x08C2F6A4u, func_08C2F6A4, Void, (Game &game, Ptr<Object_08808D54> self, u32 tag, Ptr<Object_08C2F6A4_2> first_pair, Ptr<Object_08C2F6A4_3> second_pair)) {
+GT_FUNCTION(0x08C2F6A4u, construct_array_property_object, Void, (Game &game, Ptr<Object_08808D54> self, u32 tag, Ptr<Object_08C2F6A4_2> first_pair, Ptr<Object_08C2F6A4_3> second_pair)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A69B3C, name, 8u);
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08C309E8u, release_string_range_3, Void, (Game &game, Ptr<u32> fir
 GT_FUNCTION(0x08C32D1Cu, Class_08CD5588_read_map_entries, Word, (Game &game, Ptr<Object_08C32D1C>, Ptr<Object_08AA8F38> stream, Ptr<Object_08C32D1C_2> holder)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AA1C2C_1, count_slot, 8u);
-    func_08C319D8(game, pointer_cast<Object_08AA91F8>(stream), &count_slot);
+    read_length_and_byte_buffer(game, pointer_cast<Object_08AA91F8>(stream), &count_slot);
     const u32 existing = holder->f0;
     if (existing == 0u) {
         GT_LOCAL(u32, made, 4u);

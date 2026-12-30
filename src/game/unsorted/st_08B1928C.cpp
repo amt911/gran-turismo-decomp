@@ -22,7 +22,7 @@ using namespace structured;
 
 // Looks up the name (a1) in the scope's list at scope+0xC using strcmp; on a miss, with recurse_word (low byte) set, retries in the
 // parent scope at scope+0x30. Returns the matching list node, or 0.
-GT_FUNCTION(0x08B1928Cu, func_08B1928C, Word, (Game &game, Ptr<Object_08B1928C> scope, Ptr<u8> name, u32 recurse_word)) {
+GT_FUNCTION(0x08B1928Cu, find_scope_entry_by_name, Word, (Game &game, Ptr<Object_08B1928C> scope, Ptr<u8> name, u32 recurse_word)) {
     u32 recurse = recurse_word & 0xFFu;
     for (;;) {
         GT_FRAME(0x20u);

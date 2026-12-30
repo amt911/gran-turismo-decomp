@@ -97,14 +97,14 @@ GT_FUNCTION(0x08BEEED0u, concatenate_text_and_string, Void, (Game &game, Ptr<u32
     *out = pointer_cast<u32>(&g_08D74FDC);
     const Ptr<u8> other_data = other->f0;
     const u32 total = length + word(game, other_data - 0xCu);
-    func_08B864EC(game, pointer_cast<u32>(out), total);
+    reserve_byte_string_capacity(game, pointer_cast<u32>(out), total);
     String_append_text(game, pointer_cast<Object_08BEED1C>(out), text, length);
-    func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(other));
+    append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(other));
 }
 
 // Copies the first 0x24 bytes of `source` (nine words) into each record of the array at a0 (0x24 bytes apart), `count` records
 // in all; a null record is skipped. After a copy v0 is source + 0x20, as the asm leaves it; with count 0 v0 is not touched.
-GT_FUNCTION(0x08BF0EF0u, func_08BF0EF0, Void, (Game &game, Ptr<u32> records, u32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x08BF0EF0u, fill_new_block_records, Void, (Game &game, Ptr<u32> records, u32 count, Ptr<u32> source)) {
     if (count == 0u) return;
     u32 record = records;
     u32 index = 0u;
@@ -176,12 +176,12 @@ GT_FUNCTION(0x08BF15D4u, insert_float_pair, Void, (Game &game, Ptr<Object_08BF15
         bytes = doubled < count ? 0xFFFFFFF8u : doubled << 3;
     }
     const Ptr<Object_08BF1070> storage = static_cast<u32>(gt_libc_memalign(game, 0x10u, bytes));
-    const Ptr<Object_08BF15D4_position> position = func_08BF114C(game, pointer_cast<Object_08BF114C>(vector->f0), slot, storage);
+    const Ptr<Object_08BF15D4_position> position = copy_float_pairs_for_insertion(game, pointer_cast<Object_08BF114C>(vector->f0), slot, storage);
     if (position != 0u) {
         position->f0 = pair->f0;
         position->f4 = pair->f4;
     }
-    const Ptr<Object_08BF15D4_end> moved_end = func_08BF114C(game, pointer_cast<Object_08BF114C>(slot), vector->f4, address_of(position->f8));
+    const Ptr<Object_08BF15D4_end> moved_end = copy_float_pairs_for_insertion(game, pointer_cast<Object_08BF114C>(slot), vector->f4, address_of(position->f8));
     func_08BF1070(game, vector->f0, vector->f4);
     const Ptr<Object_08BF1070> old_begin = vector->f0;
     if (old_begin != 0u) gt_libc_free(game, old_begin);

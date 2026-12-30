@@ -92,10 +92,10 @@ GT_FUNCTION(0x08B48258u, send_request_with_blank_address, Void, (Game &game, Ptr
     func_08B47AB8(game, request);
     put(game, frame.at(0x2Cu), first);
     set_payload(game, request, second, third);
-    func_08B3FA98(game, &address);
+    reset_record_2(game, &address);
     const Ptr<Object_08B48258_table> table = object->f0;
     const u32 method = table->fB0;
-    const u32 data = func_08B47BC0(game, request, 0u);
+    const u32 data = get_data_with_optional_size(game, request, 0u);
     const u32 size = func_08B47BB4(game, request);
     // v0 is still the size when the virtual starts, which an empty one gives back.
     call_address(game, method, {object, address_of(address), data, size});

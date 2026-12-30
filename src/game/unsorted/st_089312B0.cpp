@@ -118,14 +118,14 @@ GT_FUNCTION(0x08937460u, load_string_table_files, Word, (Game &game, Ptr<Object_
     Class_08CC67C8_construct_2(game, first);
     self->f1EC = first;
     libc_strcpy(game, address_of(local_0), self + 0xCu);
-    func_08B7B9AC(game, &local_0, text_08CA220C);
+    append_c_string_at_end(game, &local_0, text_08CA220C);
     const u32 first_size = load_gtst_record(game, self->f1EC, address_of(local_0));
     libc_strcpy(game, address_of(local_0), self + 0xCu);
-    func_08B7B9AC(game, &local_0, table_08CDDE0C[self->f8]);
+    append_c_string_at_end(game, &local_0, table_08CDDE0C[self->f8]);
     const Ptr<Object_08937B28> second = static_cast<u32>(operator_new(game, 0xCu));
     Class_08CC67C8_construct_2(game, second);
     self->f1F0 = second;
-    func_08B7B9AC(game, &local_0, text_08CA21D8);
+    append_c_string_at_end(game, &local_0, text_08CA21D8);
     const u32 third = find_largest_file_size(game, self, self + 0xCu, text_08CA21D8);
     const u32 scaled = func_08937AFC(game, 0x10u, third);
     const u32 answer = load_gtst_file(game, pointer_cast<Object_08937CA0>(self->f1F0), address_of(local_0), scaled, third);

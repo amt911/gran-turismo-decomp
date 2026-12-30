@@ -132,7 +132,7 @@ GT_FUNCTION(0x089C9CE4u, load_object_from_file, Word, (Game &game, Ptr<u32> cont
     hFileStream_new_object_for(game, address_of(iterator), frame.at(0x58u));
     const Ptr<Object_08A8917C> it = iterator;
     if (it == 0u) (void)gt_core_null_object_check(game);
-    if (func_08A8917C(game, it, container, 1u) != 0u) {
+    if (open_file_stream_from_path(game, it, container, 1u) != 0u) {
         Class_08CCE1A8_construct_2(game, record, pointer_cast<Object_08985EE8_1>(&iterator));
         local_14[1] = 0xFFFFFFFFu;
         local_10 = methods_08CCED90;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x089C9CE4u, load_object_from_file, Word, (Game &game, Ptr<u32> cont
             if (u8_at(game, frame.at(0x4Cu)) != 0u) {
                 remove_file_extension(game, address_of(local_10), container);
                 GT_LOCAL(u32, key, 8u);
-                func_089C9C34(game, address_of(key));
+                get_shared_manager_singleton(game, address_of(key));
                 const Ptr<Object_089C8680> made = key;
                 if (made == 0u) (void)gt_core_null_object_check(game);
                 set_string_by_key(game, made, out->f0, &local_10);

@@ -70,7 +70,7 @@ GT_FUNCTION(0x088638B0u, reset_held_members, Void, (Game &game, Ptr<Object_0885F
     release_object(game, word(game, frame.at(0x18u)));
     release_object(game, word(game, frame.at(0x10u)));
     release_object(game, word(game, frame.at(8u)));
-    func_0896275C(game, address_of(self->f44CC));
+    destroy_two_shared_pointer_members(game, address_of(self->f44CC));
 }
 
 } // namespace gt::game

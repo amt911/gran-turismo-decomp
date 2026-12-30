@@ -30,7 +30,7 @@ GT_FUNCTION(0x08B78040u, open_descriptor_stream, Word, (Game &game, u32 self, Pt
 
 // Initialises the object at a0 as a 0x20-byte record: pointers 0x08B7B898 at +0x2C, 0x08B7B6F0 at +0x20, 0x08B7B780 at +0x24
 // and 0x08B7B804 at +0x28; halfwords value at +0xC and halfword_e at +0xE; zero words at +0, +4, +8, +0x10, +0x14, +0x18; self at +0x1C.
-GT_FUNCTION(0x08B78360u, func_08B78360, Void, (Game &game, Ptr<Object_08B78360> self, u32 value, u32 halfword_e)) {
+GT_FUNCTION(0x08B78360u, construct_context_registered_object, Void, (Game &game, Ptr<Object_08B78360> self, u32 value, u32 halfword_e)) {
     self->f2C = 0x08B7B898u;
     self->f20 = 0x08B7B6F0u;
     self->fC = value;
@@ -431,7 +431,7 @@ GT_FUNCTION(0x08B79F58u, insert_thread_record, Word, (Game &game, u32 key, Ptr<O
 GT_FUNCTION(0x08B7A2C8u, open_file_storing_errno, Word, (Game &game, Ptr<Object_08B7865C> errno_out, u32 path, u32 flags, u32 mode)) {
     GT_FRAME(0x10u);
     g_08D774A8 = 0u;
-    const u32 result = func_08B7748C(game, path, flags, mode);
+    const u32 result = open_path_translate_flags(game, path, flags, mode);
     if (result == 0xFFFFFFFFu) {
         const u32 error = g_08D774A8;
         if (error != 0u) errno_out->f0 = error;
@@ -601,9 +601,9 @@ GT_FUNCTION(0x08B7B780u, write_to_stream_file, Word, (Game &game, Ptr<Object_08B
     return write_file_storing_errno(game, handle, static_cast<u32>(static_cast<s32>(static_cast<s16>(self->fE))), first, second);
 }
 
-// func_08B7B9AC(dest): strcat. The end of the string at dest (the first zero byte; the asm tests four bytes at a time once dest is aligned, which finds the same byte) is passed to
+// append_c_string_at_end(dest): strcat. The end of the string at dest (the first zero byte; the asm tests four bytes at a time once dest is aligned, which finds the same byte) is passed to
 // libc_strcpy(end, src) (src stays the caller's); the answer is dest.
-GT_FUNCTION(0x08B7B9ACu, func_08B7B9AC, Void, (Game &game, Ptr<u8> dest, u32 src)) {
+GT_FUNCTION(0x08B7B9ACu, append_c_string_at_end, Void, (Game &game, Ptr<u8> dest, u32 src)) {
     GT_FRAME(0x10u);
     u32 end = dest;
     while (*Ptr<u8>{end} != 0u) ++end;

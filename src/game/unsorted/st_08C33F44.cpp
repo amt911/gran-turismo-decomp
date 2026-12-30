@@ -126,7 +126,7 @@ GT_FUNCTION(0x08C3CCE0u, Class_08CD6790_construct, Void, (Game &game, Ptr<u32> o
 }
 
 // Fills `count` words from `destination` with the word at argument 2; returns the end of the filled range.
-GT_FUNCTION(0x08C3CF6Cu, func_08C3CF6C, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08C3CF6C_2> object)) {
+GT_FUNCTION(0x08C3CF6Cu, fill_words, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08C3CF6C_2> object)) {
     const u32 value = object->f0;
     for (u32 i = 0u; i != count; ++i) {
         *destination = value;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08C3CF6Cu, func_08C3CF6C, Void, (Game &game, Ptr<u32> destination,
 }
 
 // Fills `count` words from `destination` with the word at argument 2; returns the end of the filled range.
-GT_FUNCTION(0x08C3D074u, func_08C3D074, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08C3D074_2> object)) {
+GT_FUNCTION(0x08C3D074u, fill_words_2, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08C3D074_2> object)) {
     const u32 value = object->f0;
     for (u32 i = 0u; i != count; ++i) {
         *destination = value;

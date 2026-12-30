@@ -63,10 +63,10 @@ GT_FUNCTION(0x0897B800u, dispatch_queued_events, Void, (Game &game, Ptr<Object_0
                     const Ptr<Object_0897B800_table> table = object->f0;
                     const u32 method = table->f10C;
                     if (call_pointer(game, method, {object}).v0 == 0u) break;
-                    func_0897B6E4(game, self);
+                    process_queued_event_entries(game, self);
                     if (list_b->f0 == list_b) break;
                     if (!last_bit_set(game, bits->f8.f0, static_cast<s32>(bits->fC.f0))) break;
-                    if (func_08B1A844(game) != 0u) break;
+                    if (query_exit_game_flag(game) != 0u) break;
                 }
             }
             if (list_b->f0 != list_b) {
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0897B800u, dispatch_queued_events, Void, (Game &game, Ptr<Object_0
                 }
             }
             if (last_bit_set(game, bits->f8.f0, static_cast<s32>(bits->fC.f0)) &&
-                func_08B1A844(game) == 0u) {
+                query_exit_game_flag(game) == 0u) {
                 gt_core_holder_destroy(game, &ref);
                 first = pointer_cast<Object_0897B800_first>(list_a->f0);
                 if (first != list_a) continue;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0897B800u, dispatch_queued_events, Void, (Game &game, Ptr<Object_0
     }
     // v0 = the local list's first node (0x0897BA70), or the sentinel the walk ends on (delay slot at 0x0897BAE0): the
     // local list in both cases. 0x08BEDDC4 leaves v0 alone on an empty list, so it is the return value then.
-    func_08BEDDC4(game, local);
+    clear_reset_holder_list(game, local);
 }
 
 } // namespace gt::game

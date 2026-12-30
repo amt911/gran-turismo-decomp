@@ -114,12 +114,12 @@ GT_FUNCTION(0x08BCAF98u, func_08BCAF98, Word, (Game &game, u32 handle)) {
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D76430, else 0.
-GT_FUNCTION(0x08BCB0F8u, func_08BCB0F8, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x08BCB0F8u, cast_handle_to_class_08cc4560, Word, (Game &game, u32 handle)) {
     return cast_handle_144(game, handle, &g_08D762B0, &g_08D76430);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D7643C, else 0.
-GT_FUNCTION(0x08BCB258u, func_08BCB258, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x08BCB258u, cast_handle_to_class_08cc4428, Word, (Game &game, u32 handle)) {
     return cast_handle_144(game, handle, &g_08D762C0, &g_08D7643C);
 }
 

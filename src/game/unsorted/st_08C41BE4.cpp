@@ -69,7 +69,7 @@ using namespace st_08C41BE4;
 // 0x08AF98C0(word, object). Does nothing more when *array is null.
 GT_FUNCTION(0x08C41BE4u, advance_and_process_pointed_words, Void, (Game &game, Ptr<Object_08AF7460_1> object, Ptr<Object_08C4130C_1> array, u32 count)) {
     GT_FRAME(0x20u);
-    func_08C4130C(game, object, array);
+    advance_array_base_in_range(game, object, array);
     if (array->f0 == 0u) return;
     for (u32 i = 0u; i != count; ++i) {
         func_08C412A4(game, object, address_of(array->f0[i]));
@@ -163,10 +163,10 @@ GT_FUNCTION(0x08C4B174u, erase_halfword_pairs, Void, (Game &game, Ptr<Object_089
 
 // Destroys the tree from `node` on: for each node along +8, the subtree at +0xC is destroyed, the strings at +0x14 and +0x10
 // are released and the node goes to 0x08B64654.
-GT_FUNCTION(0x08C4E874u, func_08C4E874, Void, (Game &game, Ptr<Object_08C4E874> allocator, Ptr<Object_08C4E874_1> node)) {
+GT_FUNCTION(0x08C4E874u, destroy_string_tree_subtree, Void, (Game &game, Ptr<Object_08C4E874> allocator, Ptr<Object_08C4E874_1> node)) {
     GT_FRAME(0x30u);
     while (node != 0u) {
-        func_08C4E874(game, allocator, node->fC);
+        destroy_string_tree_subtree(game, allocator, node->fC);
         const Ptr<Object_08C4E874_1> next = node->f8;
         release_text_447(game.rt, game.ctx, node->f14, frame.at(1u));
         release_text_447(game.rt, game.ctx, node->f10, frame.at(0u));

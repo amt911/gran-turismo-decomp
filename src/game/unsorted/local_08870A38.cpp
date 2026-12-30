@@ -19,7 +19,7 @@ namespace {
 
 // The float in token 0 of the line, through the token object at `token`.
 float read_position_value(Game &game, u32 token, u32 text) {
-    func_08AC2730(game, token, text, 0u);
+    lookup_variable_stride_entry(game, token, text, 0u);
     const float value = func_08AC28E8(game, token);
     func_08AC26DC(game);
     return value;
@@ -27,7 +27,7 @@ float read_position_value(Game &game, u32 token, u32 text) {
 
 // The string in token `index` of the line, through the token object at `token`.
 u32 read_token_string(Game &game, u32 token, u32 text, u32 index) {
-    func_08AC2730(game, token, text, index);
+    lookup_variable_stride_entry(game, token, text, index);
     const u32 string = func_08AC2900(game, token);
     func_08AC26DC(game);
     return string;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08870A38u, apply_setting_line, Word, (Game &game, Ptr<Object_0886A
     const u32 key = func_08AC2690(game, text);
     if (key == 0x504C434Bu) {
         // PLCK
-        func_08AC2730(game, address_of(local_10), text, 0u);
+        lookup_variable_stride_entry(game, address_of(local_10), text, 0u);
         const u32 present = has_nonzero_target_word(game, &local_10);
         func_08AC26DC(game);
         if (present == 0u) {
@@ -86,26 +86,26 @@ GT_FUNCTION(0x08870A38u, apply_setting_line, Word, (Game &game, Ptr<Object_0886A
             for (u32 i = 0u; i < 4u; ++i) put_float(game, frame.at(0x80u) + 4u * i, float_at(game, frame.at(0x50u) + 4u * i));
             rotation = frame.at(0x80u);
         }
-        func_08AC2730(game, address_of(local_0), text, 4u);
+        lookup_variable_stride_entry(game, address_of(local_0), text, 4u);
         const u32 flag = has_nonzero_target_word(game, &local_0);
         func_08AC26DC(game);
         set_name_and_transform(game, self, handle, flag, position, rotation);
     } else if (key == 0x44495245u) {
         // DIRE
         const float x = read_position_value(game, frame.at(0x24u), text);
-        func_08AC2730(game, address_of(local_20), text, 1u);
+        lookup_variable_stride_entry(game, address_of(local_20), text, 1u);
         const float y = func_08AC28E8(game, &local_20);
         func_08AC26DC(game);
-        func_08AC2730(game, address_of(local_1C), text, 2u);
+        lookup_variable_stride_entry(game, address_of(local_1C), text, 2u);
         const float z = func_08AC28E8(game, &local_1C);
         func_08AC26DC(game);
         set_rotation_from_angles(game, pointer_cast<Object_0887051C>(self), x, y, z);
     } else if (key == 0x44495259u) {
         // DIRY
-        func_08AC2730(game, address_of(local_3C), text, 0u);
+        lookup_variable_stride_entry(game, address_of(local_3C), text, 0u);
         const u32 present = has_nonzero_target_word(game, &local_3C);
         func_08AC26DC(game);
-        func_08AC2730(game, address_of(local_14), text, 1u);
+        lookup_variable_stride_entry(game, address_of(local_14), text, 1u);
         const float value = func_08AC28E8(game, &local_14);
         func_08AC26DC(game);
         if (present != 0u) put_float(game, self->fC + 0x84u, value);

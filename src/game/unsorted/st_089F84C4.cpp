@@ -62,7 +62,7 @@ GT_FUNCTION(0x089F84C4u, mFaceColorInterpolator_end_value, Void, (Game &game, u3
         GT_LOCAL(Object_089F9B34, built, 0xCu);
         const Ptr<Object_089F7D30> target = resolve(&handle);
         const Ptr<Object_089F9B34> source = mFaceColorInterpolator_getEndValue(game, target, 0u);
-        func_089FA280(game, &built, source);
+        copy_color_array_storage(game, &built, source);
         build_color_array_from_copy(game, address_of(holder), &built);
         const u32 held = holder;
         if (list != address_of(holder)) gt_core_holder_reset(game, list, held);
@@ -103,7 +103,7 @@ GT_FUNCTION(0x089F967Cu, mFaceColorInterpolator_construct, Void, (Game &game, Pt
     source = pointer_cast<Object_089F9B34>(methods_08CCFC90);
     construct_with_default_record_2(game, first);
     construct_with_default_record_2(game, second);
-    func_08BE834C(game, block, 0u, pointer_cast<Object_08BE834C_2>(&source));
+    construct_record_copies_2(game, block, 0u, pointer_cast<Object_08BE834C_2>(&source));
     source = pointer_cast<Object_089F9B34>(methods_08CCFC90);
     destroy_range_and_free(game, second);
     destroy_range_and_free(game, first);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x089FB25Cu, set_entry_index, Void, (Game &game, Ptr<Object_089FB25C
     GT_FRAME(0x30u);
     vector->fC = value;
     if (signed_of(value) >= 0) {
-        const u32 found = func_089F9CA8(game, value);
+        const u32 found = get_twelve_byte_entry_address(game, value);
         if (vector != found) assign_element_vector(game, pointer_cast<Object_08C0DCF0>(vector), found);
         const Ptr<Object_08A0B050> begin = vector->f0;
         const Ptr<Object_08BE6028> end = vector->f4;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x089FB25Cu, set_entry_index, Void, (Game &game, Ptr<Object_089FB25C
         put_float(game, filler + 8u, 1.0f);
         put_float(game, filler + 4u, 1.0f);
         if (count >= 2u) {
-            func_08C0DBBC(game, pointer_cast<Object_08C0DBBC>(vector), address_of(begin->f20), end);
+            erase_vector4_element_range_2(game, pointer_cast<Object_08C0DBBC>(vector), address_of(begin->f20), end);
         } else {
             fill_insert_elements_2(game, pointer_cast<Object_089E8408_current>(vector), end, 1u - count, filler);
         }

@@ -44,7 +44,7 @@ GT_FUNCTION(0x08C29860u, Class_08CD41C8_destroy, Word, (Game &game, Ptr<Object_0
 
 // Copies the words in [first, last) (a0, a1) to the address at cursor (a2), advancing the cursor; a null cursor skips the
 // stores; returns the advanced cursor.
-GT_FUNCTION(0x08C2AA50u, func_08C2AA50, Word, (Game &game, Ptr<u32> first, u32 last, Ptr<u32> cursor)) {
+GT_FUNCTION(0x08C2AA50u, copy_words_skipping_null_2, Word, (Game &game, Ptr<u32> first, u32 last, Ptr<u32> cursor)) {
     while (first != last) {
         if (cursor != 0u) *cursor = *first;
         ++first;

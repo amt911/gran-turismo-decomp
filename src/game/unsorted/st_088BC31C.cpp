@@ -39,7 +39,7 @@ using namespace st_088BC31C;
 // +4 inner), `scaling` (+0x1AC) and `term_argument`: blends the 0x0894268C(…, 0 or 2, direction) lookups with the record's
 // blend (halved when the inner +0x578 or table +0x13E2 byte is set), tilts it with 0x08B498AC, and with a positive +0x1AC
 // blends in 0x088BB4B8(direction, scaling, term_argument, f12 = sqrt).
-GT_FUNCTION(0x088BD6BCu, func_088BD6BC, Float, (Game &game, Ptr<Object_088BB664> object, Ptr<Object_088BB664_1> record, Ptr<Object_088BC9A8> holder, Ptr<Object_088BB4B8_1> scaling, u32 term_argument)) {
+GT_FUNCTION(0x088BD6BCu, blend_directional_curve_value, Float, (Game &game, Ptr<Object_088BB664> object, Ptr<Object_088BB664_1> record, Ptr<Object_088BC9A8> holder, Ptr<Object_088BB4B8_1> scaling, u32 term_argument)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x088C58F0u, probe_surface_height_and_slopes, Word,
     const u32 record = frame.at(0x18u);
     const u32 pair = frame.at(0x10u);
     put(game, frame.at(0x50u), third_out);
-    func_089545BC(game, record);
+    reset_surface_query_record(game, record);
     put(game, frame.at(0x48u), id_low);
     put(game, frame.at(0x4Cu), id_high);
     put_float(game, frame.at(0x20u), -y);

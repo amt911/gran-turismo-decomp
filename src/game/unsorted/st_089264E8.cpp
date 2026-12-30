@@ -111,7 +111,7 @@ GT_FUNCTION(0x089277E8u, revalidate_selection, Void, (Game &game, Ptr<Object_089
 }
 
 // When 0x089277BC answers 5 for the object, goes on to 0x08920018; otherwise to the +0x30 method of the object from 0x089277B4.
-GT_FUNCTION(0x08927904u, func_08927904, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
+GT_FUNCTION(0x08927904u, query_forwarded_object_value, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     u32 next_function = 0x08920018u;
     Ptr<Object_0891FC34_3> receiver = self;
     {
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08929D98u, get_value_if_name_matches, Word, (Game &game, Ptr<Objec
 
 // Static set-up / tear-down of the globals at 0x08CF2900..0x08CF2910: argument 1 must be 0xFFFF; argument 0 is 1 to construct,
 // 0 to destroy (which also frees the block held at 0x08CF2900).
-GT_FUNCTION(0x08929F14u, func_08929F14, Void, (Game &game, u32 mode, u32 priority)) {
+GT_FUNCTION(0x08929F14u, init_or_destroy_static_globals, Void, (Game &game, u32 mode, u32 priority)) {
     GT_FRAME(0x20u);
     if (mode != 1u && mode != 0u) {
         return;
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08929F14u, func_08929F14, Void, (Game &game, u32 mode, u32 priorit
 
 // Looks the name (argument 0, or the default at 0x08CA1AB4) up in the list at 0x08D76A14 (next +0, entry +4). Without a match, a
 // list of exactly one node answers its entry's value; otherwise 0.
-GT_FUNCTION(0x08929FD8u, func_08929FD8, Word, (Game &game, Ptr<u8> name)) {
+GT_FUNCTION(0x08929FD8u, find_value_by_name_or_single, Word, (Game &game, Ptr<u8> name)) {
     GT_FRAME(0x20u);
     if (name == 0u) name = text_08CA1AB4;
     Ptr<Object_08929FD8_first> first = 0u;

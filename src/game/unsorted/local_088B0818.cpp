@@ -44,7 +44,7 @@ GT_FUNCTION(0x088B0818u, set_shared_value_by_key, Void, (Game &game, Ptr<Object_
     RecursiveLock_acquire(game, lock);
     if (pair_value->f0 != 0u) {
         String_construct_characters(game, pointer_cast<Object_08B93CD8>(&local_4[0]), key, frame.at(2u));
-        const Ptr<Object_08B5F174> found = func_08BAEE1C(game, address_of(self->f8), address_of(local_4[0]));
+        const Ptr<Object_08B5F174> found = find_string_lower_bound(game, address_of(self->f8), address_of(local_4[0]));
         bool insert = found == self + 0xCu;
         Ptr<Object_08B5F174> node = found;
         if (!insert) {

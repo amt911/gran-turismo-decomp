@@ -87,7 +87,7 @@ GT_FUNCTION(0x088F3484u, build_polygon_outline, Word,
 }
 
 // Destructor: sets the vtable, frees the buffer at +4 of the object and tail-calls the base destructor 0x08AF20E8.
-GT_FUNCTION(0x088F4094u, func_088F4094, Word, (Game &game, Ptr<Object_088F2BA8> object)) {
+GT_FUNCTION(0x088F4094u, destroy_buffer_owner_subclass, Word, (Game &game, Ptr<Object_088F2BA8> object)) {
     return destroy_buffer_owner_328(game, object);
 }
 
@@ -299,7 +299,7 @@ GT_FUNCTION(0x088F95A8u, Class_08CC3F08_request_buffer_and_fill, Void, (Game &ga
 
 // Constructor: sets the vtable, allocates the 0x18-byte part (stored at +8), builds the function-local static on first
 // use, stores it at +0xC and writes `value` to the part's +0x10. Returns the part.
-GT_FUNCTION(0x088F9970u, func_088F9970, Void, (Game &game, Ptr<Object_088F95A8> self, Ptr<Object_088F9888_1> value)) {
+GT_FUNCTION(0x088F9970u, construct_value_part, Void, (Game &game, Ptr<Object_088F95A8> self, Ptr<Object_088F9888_1> value)) {
     constexpr Ptr<s8> guard = &g_08D76140;
     constexpr Ptr<u32> instance = &g_08D7614C;
     GT_FRAME(0x20u);

@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Obj
     u32 key = first_key;
     for (u32 which = start; which != count; ++which, --key) {
         if ((hits & (1u << (which & 31u))) == 0u) continue;
-        const Ptr<u16> made = func_08B01804(game, request, owner, key);
+        const Ptr<u16> made = find_tagged_list_node_by_key(game, request, owner, key);
         put(game, slots + which * 4u, made);
         if (made == 0u) continue;
         *made &= ~1u;

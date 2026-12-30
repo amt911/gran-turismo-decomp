@@ -59,11 +59,11 @@ GT_FUNCTION(0x088D7214u, shut_down_service, Void, (Game &game, Ptr<Object_08865F
         if (wait != 0u) {
             for (;;) {
                 if (schedule_delayed_deadline(game, self, 0u, 0u, 0xFFFFFFFFu) != 0u) break;
-                if (func_08B1A844(game) != 0u) break;
+                if (query_exit_game_flag(game) != 0u) break;
                 sleep_microseconds(game, 0x7D0u);
             }
             while (func_088DAA84(game, self) != 0u) {
-                if (func_08B1A844(game) != 0u) break;
+                if (query_exit_game_flag(game) != 0u) break;
                 sleep_microseconds(game, 0x7D0u);
             }
         } else if (schedule_delayed_deadline(game, self, 0u, 0u, 0xFFFFFFFFu) == 0u) {
@@ -100,7 +100,7 @@ GT_FUNCTION(0x088D7214u, shut_down_service, Void, (Game &game, Ptr<Object_08865F
                     withdraw_entry(game, self, static_cast<u32>(index));
                 }
             }
-            if (func_08B1A844(game) != 0u) {
+            if (query_exit_game_flag(game) != 0u) {
                 self->fC8.f28.f2C.f0 = 0u;
                 put(game, self + 0x134u, 0u);
                 sleep_microseconds(game, 0x3E80u);
@@ -179,9 +179,9 @@ GT_FUNCTION(0x088D9C24u, func_088D9C24, DoubleWord, (Game &, Ptr<Object_08865F04
 }
 
 // Calls 0x088E5DC4 on the object at self (self) + 0x640; returns 0 without one.
-GT_FUNCTION(0x088D9C50u, func_088D9C50, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088D9C50u, query_attached_object_result, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     const Ptr<Object_088DE24C_2> object = self->f5E8.f28.f2C.f4;
-    if (object != 0u) return func_088E5DC4(game, object);
+    if (object != 0u) return poll_match_id_confirmation_record(game, object);
     return 0u;
 }
 

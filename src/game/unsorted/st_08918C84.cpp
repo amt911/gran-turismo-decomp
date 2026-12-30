@@ -136,7 +136,7 @@ GT_FUNCTION(0x0891B64Cu, compute_offset_track_point, Void, (Game &game, Ptr<Obje
 // Copies 0x1D0 bytes of the list at +0x1FC into the object, transforms the point at +0x1E4 with them, then calls
 // 0x089281E4(+0x1E0, 0) if the record 0x088DA5F4(argument 1, argument 3) has 0 at +0x10, or, without a record, if the count at
 // +0x1F4 times the float at argument 2 reaches 5.
-GT_FUNCTION(0x0891C920u, func_0891C920, Word, (Game &game, Ptr<Object_0891C614> self, Ptr<Object_08865F04_2> key, Ptr<float> scale, u32 index)) {
+GT_FUNCTION(0x0891C920u, Class_08CC5D18_transform_point_and_check_due, Word, (Game &game, Ptr<Object_0891C614> self, Ptr<Object_08865F04_2> key, Ptr<float> scale, u32 index)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0891C920_copy> copy = address_of(self->f10);
     const Ptr<Object_0891FC34_3> list = self->f1FC;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x0891C920u, func_0891C920, Word, (Game &game, Ptr<Object_0891C614> 
 }
 
 // Destructor: releases and clears the thirteen objects at +0x250 through their second virtual, then tail-calls 0x08925FF8.
-GT_FUNCTION(0x0891FD68u, func_0891FD68, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
+GT_FUNCTION(0x0891FD68u, destroy_thirteen_objects_and_base, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     {
         GT_FRAME(0x20u);
         self->f0 = pointer_cast<Object_0891C64C_table>(methods_08CC5DC8);
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08926008u, reset_state_and_entries, Void, (Game &game, Ptr<Object_
 
 // Returns 1 when the index (argument 2) is not negative, 0x088DC90C(argument 1, index) is 1 and the object from 0x088DCD90
 // exists and its virtual +0x7C answers nonzero; otherwise 0.
-GT_FUNCTION(0x089261BCu, func_089261BC, Word, (Game &game, u32, Ptr<Object_08865F04_2> owner, u32 index)) {
+GT_FUNCTION(0x089261BCu, is_entry_vehicle_with_flag, Word, (Game &game, u32, Ptr<Object_08865F04_2> owner, u32 index)) {
     GT_FRAME(0x10u);
     if (signed_of(index) >= 0 && get_entry_type(game, owner, index) == 1u) {
         const u32 object = get_entry_vehicle_2(game, owner, index);

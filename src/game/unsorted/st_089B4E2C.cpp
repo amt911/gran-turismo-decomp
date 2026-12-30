@@ -74,7 +74,7 @@ GT_FUNCTION(0x089B4E2Cu, mProgressFace_register_members, Word, (Game &game, Ptr<
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, found);
-    func_08BFD550(game, object, &g_08CF6F14, 0x089B4D10u);
+    register_callback_function_member(game, object, &g_08CF6F14, 0x089B4D10u);
 
     copy_pair_068(game, frame.at(0x20u), method_08C8C968);
     copy_pair_068(game, frame.at(0x18u), method_08C8C960);
@@ -100,10 +100,10 @@ GT_FUNCTION(0x089B5A3Cu, mOptionMenu_enlist_class, Word, (Game &game, u32 initia
     func_0897D534(game, &g_08CF4BDC, text_08CA58BC, 0x089B86A4u, 0x089B7334u);
 
     copy_pair_068(game, address_of(local_8), method_08C8C988);
-    func_08BFDF00(game, &g_08CF4C18, text_08CA58C8, &local_8);
+    init_moptionmenu_global_node(game, &g_08CF4C18, text_08CA58C8, &local_8);
 
     copy_pair_068(game, address_of(local_0), method_08C8C980);
-    return func_08BFDF00(game, &g_08CF4C08, text_08CA58D0, &local_0);
+    return init_moptionmenu_global_node(game, &g_08CF4C08, text_08CA58D0, &local_0);
 }
 
 // Runs 0x089687D8(child, 0) on every child of the object at +0x124 whose flag 0x1000 is clear, then

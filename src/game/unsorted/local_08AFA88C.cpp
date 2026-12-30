@@ -38,7 +38,7 @@ GT_FUNCTION(0x08AFA88Cu, start_query_2, Word, (Game &game, Ptr<Object_08AFA88C> 
 }
 
 // Starts a query on self (a0) for the words a1/a2, with value a3, count a4, and t1 handed on to 0x08B52B70 (flag 1).
-GT_FUNCTION(0x08AFAE68u, func_08AFAE68, Word, (Game &game, Ptr<Object_08AFA7E8> self, u32 first, u32 second, u32 value, u32 count, u32 extra1)) {
+GT_FUNCTION(0x08AFAE68u, start_flagged_query, Word, (Game &game, Ptr<Object_08AFA7E8> self, u32 first, u32 second, u32 value, u32 count, u32 extra1)) {
     return start_query(game, self, first, second, value, count, extra1, 1u, 0u, extra1);
 }
 

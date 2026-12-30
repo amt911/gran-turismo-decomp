@@ -65,7 +65,7 @@ GT_FUNCTION(0x0885DB58u, reset_record_with_parameters, Void, (Game &game, Ptr<Ob
 // Passes what 0x088CBFD4 returns for a0 to 0x088CB430 together with a1.
 GT_FUNCTION(0x0885E22Cu, get_driving_line_disp_flag, Word, (Game &game, u32 object, u32 value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088CB414> found = func_088CBFD4(game);
+    const Ptr<Object_088CB414> found = get_driving_line_disp_flags(game);
     return is_entry_flag_set(game, found, value);
 }
 

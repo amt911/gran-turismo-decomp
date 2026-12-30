@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A63A6Cu, hThread_destroy, Word, (Game &game, Ptr<hThread> self))
         call_virtual(game, element, 4u, {element, left});
         vector->f4 -= 4u;
     }
-    func_08A72B94(game, self->f3C);
+    reset_and_free_entries(game, self->f3C);
     gt_core_holder_destroy(game, self + 0x54u);
     gt_core_holder_destroy(game, address_of(self->f4C));
     func_08C1FBC4(game, self->f24.f0, vector->f4);

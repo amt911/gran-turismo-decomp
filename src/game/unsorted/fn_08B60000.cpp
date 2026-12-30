@@ -150,7 +150,7 @@ GT_FUNCTION(0x08B61534u, func_08B61534, Word, (Game &game, Ptr<u32> object)) {
     return *object != 0u ? 1u : 0u;
 }
 
-GT_FUNCTION(0x08B61540u, func_08B61540, Word, (Game &game, Ptr<Object_08B61540> self, u32 name, u32 mode)) {
+GT_FUNCTION(0x08B61540u, open_descriptor_stream_slot, Word, (Game &game, Ptr<Object_08B61540> self, u32 name, u32 mode)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B77F84_2> handle = get_file_open_mode(game, mode);
     Ptr<Object_08B61540> result = 0u;
@@ -175,11 +175,11 @@ GT_FUNCTION(0x08B6166Cu, func_08B6166C, Word, (Game &game, Ptr<Object_08B6166C> 
 }
 
 GT_FUNCTION(0x08B61708u, func_08B61708, Void, (Game &game, Ptr<Object_08B61528> object)) {
-    func_08B61674(game, pointer_cast<Object_08B61674>(object));
+    close_stream_slot(game, pointer_cast<Object_08B61674>(object));
 }
 
 GT_FUNCTION(0x08B61710u, func_08B61710, Word, (Game &game, u32 slot)) {
-    return func_08B61674(game, slot);
+    return close_stream_slot(game, slot);
 }
 
 GT_FUNCTION(0x08B61974u, func_08B61974, Word, (Game &game, Ptr<Object_08B61974> self)) {

@@ -147,14 +147,14 @@ GT_FUNCTION(0x08A14418u, shut_down_worker_thread, Void, (Game &game, Ptr<Object_
     signal_waiter_locked(game, self + 0xD8u);
     func_08B2E224(game, word(game, self + 0x104u));
     destroy_and_delete_thread(game, word(game, self + 0x104u));
-    func_089C9C34(game, address_of(local_0));
+    get_shared_manager_singleton(game, address_of(local_0));
     const Ptr<Object_089C4FD4> first = local_0;
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A14418_manager> manager = func_089C4FD4(game, first);
     manager->f1B4 = 1u;
     func_08B1C47C(game);
     set_value_locked(game, address_of(self->f18), 0u);
-    func_08AC0090(game, address_of(self->f18));
+    set_flag_under_lock(game, address_of(self->f18));
     wait_if_flag_set(game, address_of(self->f18));
     call_pointer(game, manager->f0->f128, {manager});
     const u32 second = local_0;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A14B14u, run_project_load_loop, Word, (Game &game, Ptr<Object_08
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(Object_089C9F24_1, local_10, 0x10u);
     GT_LOCAL(u8, local_14, 0x14u);
-    func_089C9C34(game, address_of(local_C));
+    get_shared_manager_singleton(game, address_of(local_C));
     Ptr<Object_089C4FD4> context = local_C;
     if (context == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089771F4> factory = func_089C4FD4(game, context);
@@ -548,7 +548,7 @@ GT_FUNCTION(0x08A15F08u, collect_focus_entries, Word, (Game &game, Ptr<Object_08
 }
 
 // construct_layout_cursor with other constants:
-GT_FUNCTION(0x08A165A0u, func_08A165A0, Void, (Game &game, Ptr<Object_08A165A0> self, u32 owner, float direction_x, float direction_y)) {
+GT_FUNCTION(0x08A165A0u, construct_normalized_layout_cursor, Void, (Game &game, Ptr<Object_08A165A0> self, u32 owner, float direction_x, float direction_y)) {
     self->f4 = direction_x;
     self->f8 = direction_y;
     self->f0 = owner;
@@ -767,7 +767,7 @@ GT_FUNCTION(0x08A17704u, func_08A17704, Void, (Game &game)) {
     free_list_nodes_2(game, pointer_cast<Object_08C18D28>(&g_08CF6280));
 }
 
-// recreate_static_singleton(...): tear_down_static_objects(...), then create_pending_singleton (tail call); func_08A1A08C(...): func_08A19F68(func_08C18ECC(...)) (tail call).
+// recreate_static_singleton(...): tear_down_static_objects(...), then create_pending_singleton (tail call); forward_static_map_name_registration(...): register_static_map_entry_names(get_static_map_2(...)) (tail call).
 // Neither target reads a register the first call clobbers (checked on the generated code).
 GT_FUNCTION(0x08A17A0Cu, recreate_static_singleton, Void, (Game &game)) {
     {
@@ -805,7 +805,7 @@ GT_FUNCTION(0x08A17B30u, func_08A17B30, Void, (Game &game, Ptr<Object_08A17B30> 
     self->f0 = value;
 }
 
-// func_08A17BD0 with other constants:
+// construct_bound_accumulator with other constants:
 GT_FUNCTION(0x08A17B90u, func_08A17B90, Word, (Game &game, Ptr<Object_08A17B90> self, u32 value)) {
     {
         GT_FRAME(0x10u);
@@ -819,8 +819,8 @@ GT_FUNCTION(0x08A17B90u, func_08A17B90, Word, (Game &game, Ptr<Object_08A17B90> 
     return second;
 }
 
-// func_08A17BD0(this): func_08A17B28(this), clears +0x4..+0xC, then the words at +0x10 and +0xC of *this.
-GT_FUNCTION(0x08A17BD0u, func_08A17BD0, Void, (Game &game, Ptr<Object_08A17BD0> self, u32 value)) {
+// construct_bound_accumulator(this): func_08A17B28(this), clears +0x4..+0xC, then the words at +0x10 and +0xC of *this.
+GT_FUNCTION(0x08A17BD0u, construct_bound_accumulator, Void, (Game &game, Ptr<Object_08A17BD0> self, u32 value)) {
     {
         GT_FRAME(0x10u);
         (void)func_08A17B28(game, pointer_cast<Object_08A17B28>(self), value);

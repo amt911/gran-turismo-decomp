@@ -65,7 +65,7 @@ GT_FUNCTION(0x08AEF1A8u, clear_entry_flag, Void, (Game &game, u32 index)) {
 
 // Calls 0x08AEFD90(index, 0x08C926AC) and returns the word at its result + 0x20 minus the word at + 0x24, or -1 when it
 // returns null.
-GT_FUNCTION(0x08AF0978u, func_08AF0978, Word, (Game &game, u32 index)) {
+GT_FUNCTION(0x08AF0978u, get_channel_ring_free_space, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AF0978_object> object = get_active_record_3(game, index, text_08C926AC);
     if (object == 0u) {

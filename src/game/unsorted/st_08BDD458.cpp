@@ -108,7 +108,7 @@ GT_FUNCTION(0x08BDD458u, Class_08CC5FC0_destroy, Word, (Game &game, Ptr<Object_0
         GT_FRAME(0x20u);
         destroy_arrays_660(game.rt, game.ctx, object);
     }
-    return func_08925F98(game, pointer_cast<Object_08925F98>(object));
+    return release_owned_object_pointer(game, pointer_cast<Object_08925F98>(object));
 }
 
 // Deleting form of the destructor of `object` (a0): as 08BDD458, then hands the object to 0x08B64654.
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08BDD558u, Class_08CC5FC0_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x20u);
         destroy_arrays_660(game.rt, game.ctx, object);
-        func_08925F98(game, pointer_cast<Object_08925F98>(object));
+        release_owned_object_pointer(game, pointer_cast<Object_08925F98>(object));
     }
     operator_delete(game, object);
 }

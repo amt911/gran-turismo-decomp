@@ -71,7 +71,7 @@ GT_FUNCTION(0x088A657Cu, create_and_unpack_record_sections, Void, (Game &game, P
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0892EFB4> created = static_cast<u32>(operator_new(game, 0x318u));
-        func_0892EFB4(game, created);
+        clear_allocated_object_fields(game, created);
         object->f4C4 = created;
         current = holder->f0;
     }

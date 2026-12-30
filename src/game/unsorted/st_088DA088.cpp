@@ -111,7 +111,7 @@ GT_FUNCTION(0x088DC32Cu, wait_for_peers_and_send_course, Word, (Game &game, Ptr<
             self->f5BC = 0u;
             return 0u;
         }
-        if (func_08B1A844(game) != 0u) {
+        if (query_exit_game_flag(game) != 0u) {
             return 0u;
         }
         sleep_microseconds(game, 0x3E8u);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x088DC32Cu, wait_for_peers_and_send_course, Word, (Game &game, Ptr<
             if (func_088E4A20(game, self->f5E8.f28.f2C.f4) == 0u) {
                 return 0u;
             }
-            if (func_08B1A844(game) != 0u) {
+            if (query_exit_game_flag(game) != 0u) {
                 return 0u;
             }
             sleep_microseconds(game, 0x3E8u);

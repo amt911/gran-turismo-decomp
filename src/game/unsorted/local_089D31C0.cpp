@@ -61,7 +61,7 @@ GT_FUNCTION(0x089D31C0u, mListBox_register_members, Word, (Game &game, Ptr<Objec
     add_with_pairs(game, func_08C03728, object, text_08CA6A64, frame.at(0x1A0u), method_08C8CF98);
 
     copy_pair(game, address_of(local_190), method_08C8CF88);
-    func_08C0333C(game, object, text_08CA6A70, &local_190, 0u);
+    register_mlistbox_bound_method(game, object, text_08CA6A70, &local_190, 0u);
 
     add_with_pairs(game, func_08C03728, object, text_08CA6A84, frame.at(0x188u), method_08C8CF80);
     add_with_pairs(game, func_08C03728, object, text_08CA67CC, frame.at(0x178u), method_08C8CF70);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x089D31C0u, mListBox_register_members, Word, (Game &game, Ptr<Objec
     for (const auto &entry : handlers) register_native_method(game, object, entry[0], entry[1]);
 
     copy_pair(game, address_of(local_88), method_08C8CE80);
-    func_08C034DC(game, object, text_08CA6C20, &local_88);
+    bind_mlistbox_native_method(game, object, text_08CA6C20, &local_88);
 
     register_attribute(game, object, text_08CA68B4, 0x089D15E0u, 0x089D15E0u);
 

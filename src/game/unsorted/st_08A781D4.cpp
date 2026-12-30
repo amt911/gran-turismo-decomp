@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A79354u, Object_toSymbol, Void, (Game &game, u32 owner, Ptr<Obje
 
 // Builds a text in the frame slot out (0x08A5D438), fills a second holder (0x08A7D710), releases it, calls the object's
 // virtual +0x118(self, out, arg2), releases out and returns whether out's word was non-zero.
-GT_FUNCTION(0x08A7DC44u, func_08A7DC44, Word, (Game &game, Ptr<Object_08808D54> self, u32 first, u32 second)) {
+GT_FUNCTION(0x08A7DC44u, evaluate_symbol_path_to_second, Word, (Game &game, Ptr<Object_08808D54> self, u32 first, u32 second)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 0u);
     GT_LOCAL(u32, out, 4u);
@@ -77,11 +77,11 @@ GT_FUNCTION(0x08A7E360u, add_entry_if_missing, Void, (Game &game, Ptr<Object_088
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_089BA6E8_2> table = self + 0x20u;
     gt_libc_page_heap_heap_lock(game, &g_08CFF450);
-    const Ptr<Object_08A7E360_item> item = func_08BFE7D0(game, table, key);
+    const Ptr<Object_08A7E360_item> item = find_symbol_table_lower_bound(game, table, key);
     if (item == self + 0x24u || item->f10 != *key) {
         Symbol_copy(game, &local_0, key);
         func_08A5D424(game, &local_4, extra);
-        func_08BFEBAC(game, table, pointer_cast<Object_08B5F174>(item), address_of(local_0));
+        insert_unsigned_key_with_hint(game, table, pointer_cast<Object_08B5F174>(item), address_of(local_0));
         gt_core_holder_destroy(game, &local_4);
         Symbol_release(game, &local_0);
     }
@@ -98,14 +98,14 @@ GT_FUNCTION(0x08A7E6E0u, set_entry_value, Void, (Game &game, Ptr<Object_08808D54
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_089BA6E8_2> table = self + 0x20u;
     gt_libc_page_heap_heap_lock(game, &g_08CFF450);
-    const Ptr<Object_08A7E6E0_found> found = func_08BFE7D0(game, table, key);
+    const Ptr<Object_08A7E6E0_found> found = find_symbol_table_lower_bound(game, table, key);
     if (found != self + 0x24u && found->f10 == *key) {
         const u32 payload = found + 0x14u;
         if (value != payload) gt_core_holder_reset(game, payload, value->f0);
     } else {
         Symbol_copy(game, &local_0, key);
         func_08A5D424(game, &local_4, value);
-        func_08BFEBAC(game, table, pointer_cast<Object_08B5F174>(found), address_of(local_0));
+        insert_unsigned_key_with_hint(game, table, pointer_cast<Object_08B5F174>(found), address_of(local_0));
         gt_core_holder_destroy(game, &local_4);
         Symbol_release(game, &local_0);
     }
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A81288u, hMap_destroy, Word, (Game &game, Ptr<Object_08A80F84> s
         gt_core_holder_destroy(game, self + 0x30u);
         gt_core_holder_destroy(game, self + 0x2Cu);
         const Ptr<Object_08C28648> list = address_of(self->f14);
-        func_08C28648(game, list, list->f4.f4);
+        destroy_map_tree_nodes(game, list, list->f4.f4);
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08A81BF4u, hMap_has_key, Word, (Game &game, Ptr<Object_08A80F84> s
     assign_converted_value(game, address_of(local_0), self, arg1);
     u32 result = 0u;
     if (local_0 != 0u) {
-        const u32 found = func_08C29370(game, address_of(self->f14), address_of(local_0));
+        const u32 found = find_predicate_map_node(game, address_of(self->f14), address_of(local_0));
         result = found != self + 0x18u ? 1u : 0u;
     }
     gt_core_holder_destroy(game, &local_0);

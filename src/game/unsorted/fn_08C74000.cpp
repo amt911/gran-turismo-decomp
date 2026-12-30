@@ -360,12 +360,12 @@ GT_FUNCTION(0x08C75AF0u, func_08C75AF0, Word, (Game &game, u32 a0, u32 a1)) {
 }
 
 GT_FUNCTION(0x08C75E60u, func_08C75E60, Word, (Game &game, u32 string, u32 a1)) {
-    return func_08C75D90(game, string, a1);
+    return append_string_object(game, string, a1);
 }
 
 // Tail call to 0x08C75EFC with the same arguments.
 GT_FUNCTION(0x08C75FF0u, func_08C75FF0, Void, (Game &game, u32 self, u32 packed_colour)) {
-    func_08C75EFC(game, self, packed_colour);
+    assign_string_object_2(game, self, packed_colour);
 }
 
 // 0x08C76214: the five-argument replace through 0x08C75FF8.
@@ -398,7 +398,7 @@ GT_FUNCTION(0x08C76274u, replace_with_c_string, Word, (Game &game, u32 first, u3
 // 0x08C765E8: a string range constructor: an empty range gives the shared empty representation + 0xC; otherwise
 // 0x08C74398(length, 0) makes room, the bytes are copied (0x08B79A88 for more than one, a single byte store for one),
 // the length goes at +0, zero at +8 and the terminator byte at 0x08CDBE28 after the last character; v0 = the characters.
-GT_FUNCTION(0x08C765E8u, func_08C765E8, Word, (Game &game, Ptr<u8> begin, u32 end)) {
+GT_FUNCTION(0x08C765E8u, construct_string_storage_from_range, Word, (Game &game, Ptr<u8> begin, u32 end)) {
     GT_FRAME(0x20u);
     const u32 length = end - begin;
     if (begin == end) {

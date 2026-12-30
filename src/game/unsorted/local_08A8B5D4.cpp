@@ -28,7 +28,7 @@ u32 predicate_from_member_call(Game &game, u32 self, u32 destination, u32 callab
     const u32 answer = both.v0;
     const u32 left_v1 = both.v1;  // the delay slot of the compare call copies the virtual call's v1 into callable_holder
     const GuestResult compared = call_address(game, compare, {first, second, answer, left_v1});
-    func_08A8B098(game, &local_0, second, compared.v0, compared.v1);
+    construct_double_holder_in_place(game, &local_0, second, compared.v0, compared.v1);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -93,7 +93,7 @@ u32 tree_insert(Game &game, u32 tree, u32 holder, u32 find, u32 insert, KeyKind 
 
 } // namespace
 
-GT_FUNCTION(0x08A8B5D4u, func_08A8B5D4, Word, (Game &game, Ptr<Object_08A8B5D4> self, u32 destination, u32, Ptr<Object_08A8B5D4_3> callable_holder)) {
+GT_FUNCTION(0x08A8B5D4u, predicate_from_member_call_2, Word, (Game &game, Ptr<Object_08A8B5D4> self, u32 destination, u32, Ptr<Object_08A8B5D4_3> callable_holder)) {
     return predicate_from_member_call(game, self, destination, callable_holder, 0x08B6683Cu);
 }
 

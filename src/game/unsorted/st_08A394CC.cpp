@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A3A4CCu, stop_playback_2, Void, (Game &game, Ptr<mMusic> object,
     const Ptr<Object_08ABCC1C> handle = object->f18;
     if (handle != 0u) {
         object->f18 = 0u;
-        func_08ABCC1C(game, handle);
+        stop_handle_immediately(game, handle);
     }
     object->f2C = 0u;
 }
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A3A6FCu, unload_source, Void, (Game &game, Ptr<mMusic> object)) 
     const Ptr<Object_08ABC92C> source = object->f14;
     if (source == 0u) return;
     stop_playback_2(game, object, 0.0f);
-    func_08ABC92C(game, object->f14);
+    release_music_source(game, object->f14);
     object->f14 = 0u;
 }
 

@@ -112,7 +112,7 @@ GT_FUNCTION(0x0888BC00u, Class_08CC1B78_close_screen, Word, (Game &game, Ptr<Obj
 
 // When entry `key` (a1) of self is flagged 0x20 and idle, and `value` (a2) is one of three named ids, clears the pending
 // byte and runs self's virtual slot 0x70 for that key.
-GT_FUNCTION(0x0888C0E4u, func_0888C0E4, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 key, u32 value)) {
+GT_FUNCTION(0x0888C0E4u, Class_08CC1B78_trigger_pending_entry_slot, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 key, u32 value)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     const Ptr<Object_0888C0E4_flags> flags = func_0889417C(game, self->fC);

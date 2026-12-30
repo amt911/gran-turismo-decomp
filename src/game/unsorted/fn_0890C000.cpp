@@ -151,7 +151,7 @@ GT_FUNCTION(0x0890E764u, construct_static_records, Word, (Game &game, u32 initia
 
 // Draws the three nested slices of the scene described by block, using owner for the shared source object,
 // then releases the slices and returns the result of the last release call.
-GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 owner)) {
+GT_FUNCTION(0x0890E900u, Class_08CC57B0_draw_nested_scene_slices, Word, (Game &game, Ptr<u32> block, u32 owner)) {
     GT_FRAME(0x470u);
     GT_LOCAL(Object_08AFA5C0, local_1C4, 0x1C4u);
     GT_LOCAL(Object_08AFA5C0, local_298, 0x298u);
@@ -359,8 +359,8 @@ GT_FUNCTION(0x0890F90Cu, update_ramp_targets, Void, (Game &game, Ptr<Object_0890
     approach_target_value_3(game, block, scale);
 }
 
-// func_0890FA6C with other constants:
-GT_FUNCTION(0x0890FA08u, func_0890FA08, Void, (Game &game, Ptr<Object_0890F878> self)) {
+// reset_mrace_sound_state with other constants:
+GT_FUNCTION(0x0890FA08u, reset_state_3, Void, (Game &game, Ptr<Object_0890F878> self)) {
     self->f1 = 1u;
     self->f4 = 0x3F800000u;
     self->f0 = 0u;
@@ -377,9 +377,9 @@ GT_FUNCTION(0x0890FA08u, func_0890FA08, Void, (Game &game, Ptr<Object_0890F878> 
     init_record_defaults(game, self);
 }
 
-// func_0890FA6C(this): byte +0x1 = 1, +0x4 = 1.0, bytes +0x0 = +0x2 = 0, reset_ramp_state_2(this + 8) and (this + 0x18),
+// reset_mrace_sound_state(this): byte +0x1 = 1, +0x4 = 1.0, bytes +0x0 = +0x2 = 0, reset_ramp_state_2(this + 8) and (this + 0x18),
 // bytes +0x29 = +0x28 = -1, byte +0x2A = 0, +0x2C = 0, then init_record_defaults(this) (tail call).
-GT_FUNCTION(0x0890FA6Cu, func_0890FA6C, Word, (Game &game, Ptr<Object_0890F878> self)) {
+GT_FUNCTION(0x0890FA6Cu, reset_mrace_sound_state, Word, (Game &game, Ptr<Object_0890F878> self)) {
     self->f1 = 1u;
     self->f4 = 0x3F800000u;
     self->f0 = 0u;

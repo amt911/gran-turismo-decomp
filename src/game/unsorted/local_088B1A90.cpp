@@ -69,7 +69,7 @@ GT_FUNCTION(0x088B1A90u, release_child_and_reset, Word, (Game &game, Ptr<Object_
     put(game, frame.at(0x20u), low);
     put(game, frame.at(0x24u), high);
     local_0.f0 = 0u;
-    func_08BB0C78(game, address_of(pointers->f0[0u]), pointers + (pointer_count << 2u), &local_0);
+    clear_pool_pointer_array(game, address_of(pointers->f0[0u]), pointers + (pointer_count << 2u), &local_0);
     const u32 bits = self->f2F0.f4;
     const Ptr<Object_08BB0C98_1> first = self->f2E4.f0;
     const Ptr<Object_088B1A90_map> map = pointer_cast<Object_088B1A90_map>(self->f2F0.f0);

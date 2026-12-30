@@ -338,7 +338,7 @@ GT_FUNCTION(0x08C42530u, find_element_by_string_2, Word, (Game &game, u32 positi
     return find_element_by_string(game, position, last, key);
 }
 
-GT_FUNCTION(0x08C5592Cu, func_08C5592C, Word, (Game &game, Ptr<u32> self, Ptr<u32> block)) {
+GT_FUNCTION(0x08C5592Cu, check_stream_block_with_eight, Word, (Game &game, Ptr<u32> self, Ptr<u32> block)) {
     return check_stream_block(game, self, block, 8u);
 }
 

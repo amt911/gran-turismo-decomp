@@ -126,7 +126,7 @@ GT_FUNCTION(0x08BE46A8u, Class_08CC6928_destroy_owned_record, Void, (Game &game,
 }
 
 // Fills `count` 0x30-byte records at `destination` with copies of the one record at `source`, with vtable 0x08CCDE00.
-GT_FUNCTION(0x08BE6674u, func_08BE6674, Void, (Game &game, u32 destination, u32 count, u32 source)) {
+GT_FUNCTION(0x08BE6674u, construct_copies_n_2, Void, (Game &game, u32 destination, u32 count, u32 source)) {
       // the high half of the vtable address
     if (count == 0u) return;
     u32 done = 0u;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08BE6674u, func_08BE6674, Void, (Game &game, u32 destination, u32 
 
 // Copy-constructs the 0x28-byte records of [first, end) into `destination`, with vtable 0x08CCE6E0. Returns the end of
 // the destination.
-GT_FUNCTION(0x08BE6BD4u, func_08BE6BD4, Word, (Game &game, Ptr<Object_08BE5DC0_2> source, u32 end, Ptr<Object_08BE6BD4_2> destination)) {
+GT_FUNCTION(0x08BE6BD4u, copy_40_byte_range_returning_end, Word, (Game &game, Ptr<Object_08BE5DC0_2> source, u32 end, Ptr<Object_08BE6BD4_2> destination)) {
     if (source != end) {
         do {
             if (destination != 0u) {
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08BE6BD4u, func_08BE6BD4, Word, (Game &game, Ptr<Object_08BE5DC0_2
 }
 
 // Fills `count` 0x28-byte records at `destination` with copies of the one record at `source`, with vtable 0x08CCE6E0.
-GT_FUNCTION(0x08BE6D44u, func_08BE6D44, Void, (Game &game, Ptr<Object_08BE6D44> destination, u32 count, Ptr<Object_08BE6D44_2> source)) {
+GT_FUNCTION(0x08BE6D44u, construct_40byte_record_copies, Void, (Game &game, Ptr<Object_08BE6D44> destination, u32 count, Ptr<Object_08BE6D44_2> source)) {
       // the high half of the vtable address
     if (count == 0u) return;
     u32 done = 0u;

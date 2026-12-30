@@ -120,7 +120,7 @@ GT_FUNCTION(0x08B11D7Cu, Class_08CD7D60_destroy, Void, (Game &game, Ptr<Object_0
         LightMutex_delete_mutex(game, object + 0x1B8u);
         func_08B0CEB4(game, object + 0xA0u);
     }
-    func_08B11918(game, pointer_cast<Object_08B11830>(object));
+    destroy_base_object_and_members(game, pointer_cast<Object_08B11830>(object));
 }
 
 // Deleting destructor of the object at a0: the same teardown as 0x08B11D7C followed by 0x08B64654 on the object.
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08B11DD8u, Class_08CD7D60_destroy_and_free, Void, (Game &game, Ptr
         LightMutex_delete_mutex(game, object + 0x1E0u);
         LightMutex_delete_mutex(game, object + 0x1B8u);
         func_08B0CEB4(game, object + 0xA0u);
-        func_08B11918(game, pointer_cast<Object_08B11830>(object));
+        destroy_base_object_and_members(game, pointer_cast<Object_08B11830>(object));
     }
     operator_delete(game, object);
 }

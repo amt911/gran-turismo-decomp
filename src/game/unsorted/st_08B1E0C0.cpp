@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B1E51Cu, func_08B1E51C, Word, (Game &game)) {
 
 // Calls 0x08B61FC0 on the word at self+8 when set; then, when the object pointer at self is set, tail-calls its virtual
 // at +4 with the object as argument, otherwise returns with the object pointer in v0.
-GT_FUNCTION(0x08B1E9F0u, func_08B1E9F0, Void, (Game &game, Ptr<Object_08B1E97C> self)) {
+GT_FUNCTION(0x08B1E9F0u, destroy_hregexp_member, Void, (Game &game, Ptr<Object_08B1E97C> self)) {
     u32 target = 0u;
     Ptr<Object_08B1E9F0_object> object = 0u;
     {
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B1F6D8u, set_pair, Void, (Game &game, Ptr<Object_08B19FF4> self,
 // Returns the predecessor of the node.
 GT_FUNCTION(0x08B1FC10u, insert_node_before_2, Void, (Game &game, Ptr<Object_08B1FC10> list, Ptr<Object_0886B5A4> before, Ptr<Object_0886B5A4> node)) {
     if (before == 0u) {
-        func_08B1FBEC(game, pointer_cast<Object_08B1F928>(list), node);
+        append_node_to_doubly_linked_list(game, pointer_cast<Object_08B1F928>(list), node);
         return;
     }
     const Ptr<Object_0886B5A4> prev = before->f4;

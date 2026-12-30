@@ -43,10 +43,10 @@ GT_FUNCTION(0x088A9060u, Class_08CC2CB8_get_car_control_value, Float, (Game &gam
     return get_control_value(game, object, input);
 }
 
-// reset_record_and_fields(this): func_088D43A8(this), +0x7C = -1, +0x84 = 0, bytes +0x80 = +0x81 = 0.
+// reset_record_and_fields(this): clear_record_storage(this), +0x7C = -1, +0x84 = 0, bytes +0x80 = +0x81 = 0.
 GT_FUNCTION(0x088D43E4u, reset_record_and_fields, Word, (Game &game, Ptr<Object_088D43A8> self)) {
     GT_FRAME(0x10u);
-    func_088D43A8(game, self);
+    clear_record_storage(game, self);
     self->f7C = 0xFFFFFFFFu;
     self->f84 = 0u;
     self->f80 = 0u;
@@ -86,8 +86,8 @@ GT_FUNCTION(0x08964254u, pack_color_scaled_alpha, Word, (Game &game, u32 color, 
     return word(game, frame.at(0u));
 }
 
-// func_08A17C48(this) -> func_08A17B28(this), after which the words at +0x4..+0x14 are cleared.
-GT_FUNCTION(0x08A17C48u, func_08A17C48, Void, (Game &game, Ptr<Object_08A17C10> self, u32 value)) {
+// construct_layout_transform(this) -> func_08A17B28(this), after which the words at +0x4..+0x14 are cleared.
+GT_FUNCTION(0x08A17C48u, construct_layout_transform, Void, (Game &game, Ptr<Object_08A17C10> self, u32 value)) {
     GT_FRAME(0x10u);
     func_08A17B28(game, pointer_cast<Object_08A17B28>(self), value);
     self->f14 = 0u;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08BD2B14u, forward_with_third_zeroed, Void, (Game &game, Ptr<Objec
     local_24 = sixth;
     local_28 = seventh;
     local_2C = eighth;
-    func_08BBD0E4(game, first, second, 0u, fourth, fifth, sixth, seventh, eighth);
+    wrap_static_object_record_handle(game, first, second, 0u, fourth, fifth, sixth, seventh, eighth);
 }
 
 // This-adjusting thunk (-8).

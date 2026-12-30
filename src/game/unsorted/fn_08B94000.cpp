@@ -21,9 +21,9 @@ namespace gt::game {
 using namespace structured;
 
 // copy_construct_string(this, source, 0) (29 instructions): chars = *source (a string's characters pointer), rep = chars - 0xC. A negative length (rep[2] < 0, the string cannot be shared)
-// is copied: *this = func_08B94288(rep, &frame, 0); else the shared representation is referenced: unless rep is the empty one (0x08D75298) func_08B6085C(chars - 4, 1) runs and
+// is copied: *this = assign_string_at_offset(rep, &frame, 0); else the shared representation is referenced: unless rep is the empty one (0x08D75298) func_08B6085C(chars - 4, 1) runs and
 // *this = chars. v0 = the stored word.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the negative length (the `bltz` lands on `jal func_08B94288`, with a0 = rep from its
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the negative length (the `bltz` lands on `jal assign_string_at_offset`, with a0 = rep from its
 // delay slot, a1 = sp and a2 = 0 set before; the word it returns is stored) and a representation other than the empty one (the `beq` falls into `jal func_08B6085C`, a0 = chars - 4
 // set before the `beq` and a1 = 1 in its delay slot; the `j` after it stores chars, loaded into v0 in its delay slot): the routes only copy the empty string.
 GT_FUNCTION(0x08B9432Cu, copy_construct_string, Void, (Game &game, Ptr<Object_088B0AA0> self, Ptr<Object_088B0AA0> source)) {
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08B9432Cu, copy_construct_string, Void, (Game &game, Ptr<Object_08
     const Ptr<Object_08B854DC> rep = chars - 0xCu;
     Ptr<Object_08838DA8_1> stored = chars;
     if (static_cast<s32>(rep->f8) < 0) {
-        stored = func_08B94288(game, rep, address_of(local_0), 0u);
+        stored = assign_string_at_offset(game, rep, address_of(local_0), 0u);
     } else if (rep != kStringEmpty) {
         (void)func_08B6085C(game, chars - 4u, 1u);
     }
@@ -104,11 +104,11 @@ GT_FUNCTION(0x08B94ED0u, insert_by_key_with_hint, Word, (Game &game, Ptr<Object_
 // 0x08D75298, 0x08B60804(data - 4, -1) drops the count and 0x08B93554(cell, sp) frees it when the count is not
 // positive; finally 0x08B35254(node). A null node returns at once. v0 = the last 0x08B35254 result (or the caller's
 // when the list is empty). Branches: the null node, the empty cell, the count test.
-GT_FUNCTION(0x08B95080u, func_08B95080, Void, (Game &game, u32 owner, Ptr<Object_08B95080_1> node)) {
+GT_FUNCTION(0x08B95080u, release_holder_tree, Void, (Game &game, u32 owner, Ptr<Object_08B95080_1> node)) {
     if (node == 0u) return;
     GT_FRAME(0x30u);
     while (node != 0u) {
-        func_08B95080(game, owner, node->fC);
+        release_holder_tree(game, owner, node->fC);
         const u32 holder = node->f14;
         const Ptr<Object_08B95080_1> next = node->f8;
         const u32 cell = holder - 0xCu;
@@ -125,11 +125,11 @@ GT_FUNCTION(0x08B95080u, func_08B95080, Void, (Game &game, u32 owner, Ptr<Object
 // 0x08B95120 (a0 = the owner, a1 = a tree node): releases the tree below a1 (the right child first, by recursion, then the node's two
 // copy-on-write strings at +0x14 and +0x10 unless they are the shared empty rep 0x08D75298, which 0x08B93554 frees when their count
 // was not positive, then the node 0x08B35254), going on with the left child (+8).
-GT_FUNCTION(0x08B95120u, func_08B95120, Void, (Game &game, Ptr<Object_08B95120> owner, Ptr<Object_08B95120_1> node)) {
+GT_FUNCTION(0x08B95120u, release_string_tree, Void, (Game &game, Ptr<Object_08B95120> owner, Ptr<Object_08B95120_1> node)) {
     constexpr u32 kEmptyRep = data_08D75298;
     GT_FRAME(0x30u);
     while (node != 0u) {
-        func_08B95120(game, owner, node->fC);
+        release_string_tree(game, owner, node->fC);
         const Ptr<Object_08B95120_1> left = node->f8;
         u32 text = node->f14;
         u32 rep = text - 0xCu;
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08B95650u, func_08B95650, Void, (Game &game, Ptr<u32> self)) {
 // answer is stored at *a0. v0 = that answer.
 GT_FUNCTION(0x08B95784u, construct_string_from_iterators, Word, (Game &game, Ptr<Object_08B95784> self, Ptr<u8> begin, u32 end, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0880D054_2> result = func_08B956D8(game, begin, end);
+    const Ptr<Object_0880D054_2> result = make_counted_string_range(game, begin, end);
     self->f0 = result;
     return result;
 }
@@ -311,7 +311,7 @@ GT_FUNCTION(0x08B95A50u, func_08B95A50, Void, (Game &game, Ptr<Object_0887E1B0> 
 }
 
 // 08B95C50: lazily built static pair of list nodes; returns the address of the second slot.
-GT_FUNCTION(0x08B95C50u, func_08B95C50, Word, (Game &game)) {
+GT_FUNCTION(0x08B95C50u, build_static_list_node_pair, Word, (Game &game)) {
     GT_FRAME(0x10u);
     constexpr u32 kFirst = &g_08D75088;
     constexpr u32 kSecond = &g_08D750F0;
@@ -339,7 +339,7 @@ GT_FUNCTION(0x08B95C50u, func_08B95C50, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08B95EB4u, func_08B95EB4, Word, (Game &game)) {
-    return func_08B95E40(game);
+    return initialise_shared_type_info(game);
 }
 
 // Builds two type-information style static objects once, the first one's base before it.
@@ -627,10 +627,10 @@ GT_FUNCTION(0x08B96974u, insert_string_element, Void, (Game &game, Ptr<Object_08
             for (s32 done = 0; done != shifts; ++done) {
                 destination -= 4u;
                 source -= 4u;
-                func_08B957D8(game, destination, source);
+                assign_shared_string(game, destination, source);
             }
         }
-        func_08B957D8(game, position, temporary);
+        assign_shared_string(game, position, temporary);
         const u32 text = word(game, temporary);
         if (text - 0xCu != kEmptyString) {
             const s32 count = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
@@ -660,9 +660,9 @@ GT_FUNCTION(0x08B96974u, insert_string_element, Void, (Game &game, Ptr<Object_08
         block = static_cast<u32>(gt_libc_malloc(game, bytes));
         begin = self->f0;
     }
-    const Ptr<Object_088B0AA0> head = func_08B96910(game, begin, position, block);
+    const Ptr<Object_088B0AA0> head = copy_four_byte_string_range(game, begin, position, block);
     if (head != 0u) copy_construct_string(game, head, value);
-    const Ptr<Object_088B0AA0> tail = func_08B96910(game, position, self->f4, head + 4u);
+    const Ptr<Object_088B0AA0> tail = copy_four_byte_string_range(game, position, self->f4, head + 4u);
     release_string_range(game, pointer_cast<u32>(self->f0), self->f4);
     const Ptr<Object_088B0AA0> old = self->f0;
     if (old != 0u) gt_libc_free(game, old);
@@ -783,7 +783,7 @@ GT_FUNCTION(0x08B96F90u, Class_08CBFA60_destroy_children_and_free, Void, (Game &
         if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
             free_memory_3(game, header);
     }
-    func_0890AFC0(game, address_of(self->f8));
+    release_holder_via_vtable(game, address_of(self->f8));
     operator_delete(game, self);
 }
 
@@ -1148,7 +1148,7 @@ GT_FUNCTION(0x08B97810u, func_08B97810, Void, (Game &game, Ptr<u32> self)) {
 
 // 0x08B97820: a0 = owner, a1 = slot, a2 = value: stores value at *slot, bumps the owner's count at +8, drops the old
 // slot entry's count (calling its virtual +0xC when it reaches zero) and points the slot at the owner.
-GT_FUNCTION(0x08B97820u, func_08B97820, Void, (Game &game, Ptr<Object_08B97820> holder, Ptr<Object_08B97820_1> slot, Ptr<Object_088B0418> value)) {
+GT_FUNCTION(0x08B97820u, replace_refcounted_slot, Void, (Game &game, Ptr<Object_08B97820> holder, Ptr<Object_08B97820_1> slot, Ptr<Object_088B0418> value)) {
     GT_FRAME(0x10u);
     if (slot == 0u) return;
     slot->f0 = value;
@@ -1170,7 +1170,7 @@ GT_FUNCTION(0x08B97820u, func_08B97820, Void, (Game &game, Ptr<Object_08B97820> 
     next->f0 = owner;
 }
 
-// Class_08CBFAC0_delete_shared_pointer_pair / Class_08CBFE28_delete_object(this, object): nothing when object is null; else release_two_shared_pointers / func_0887B2EC(object), then operator delete (tail call).
+// Class_08CBFAC0_delete_shared_pointer_pair / Class_08CBFE28_delete_object(this, object): nothing when object is null; else release_two_shared_pointers / destroy_holder_and_records(object), then operator delete (tail call).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null object (returns with v0 untouched).
 GT_FUNCTION(0x08B978ACu, Class_08CBFAC0_delete_shared_pointer_pair, Void, (Game &game, Ptr<u32>, Ptr<Object_08873EA0> object)) {
     if (object == 0u) return;

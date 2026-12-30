@@ -39,14 +39,14 @@ GT_FUNCTION(0x08815DBCu, update_race_display, Void, (Game &game, Ptr<Object_0880
     s32 mode = static_cast<s32>(p->fA8);
     if (static_cast<s32>(s->f270) != mode) {
         if (mode == 1) {
-            func_0880F6B0(game, s, p);
+            enter_race_display_mode_one(game, s, p);
             mode = static_cast<s32>(p->fA8);
             if (static_cast<s32>(s->f270) != mode && mode >= 2) {
-                func_0880F7E0(game, s, p);
+                enter_race_display_high_mode(game, s, p);
                 mode = static_cast<s32>(p->fA8);
             }
         } else if (mode >= 2) {
-            func_0880F7E0(game, s, p);
+            enter_race_display_high_mode(game, s, p);
             mode = static_cast<s32>(p->fA8);
         }
     }
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08815DBCu, update_race_display, Void, (Game &game, Ptr<Object_0880
         GT_LOCAL(u32, result_ref, 4u);
         Symbol_from_text(game, &name_ref, kLookupName);
         func_08969160(game, &result_ref);
-        func_08A7BFD0(game, dictionary, address_of(result_ref), address_of(name_ref));
+        lookup_named_value_by_key(game, dictionary, address_of(result_ref), address_of(name_ref));
         Ptr<mImageShape> found = result_ref;
         gt_core_holder_destroy(game, &result_ref);
         Symbol_release(game, &name_ref.f0);

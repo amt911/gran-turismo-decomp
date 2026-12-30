@@ -52,7 +52,7 @@ using namespace st_08AE3158;
 
 // Takes the free node at the head of the list at 0x08D4095C, allocates a slot for it (mode 0 or 1), fills it from the owner,
 // user, column and frame count and links it into the owner's list at +0x14. Returns the node, or 0.
-GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> owner, u32 user, u32 column, u32 mode, u32 count)) {
+GT_FUNCTION(0x08AE3158u, allocate_linked_voice_node, Word, (Game &game, Ptr<Object_08AE3158> owner, u32 user, u32 column, u32 mode, u32 count)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08AE3158_free_list> free_list = pointer_cast<Object_08AE3158_free_list>(&g_08D4095C);
     const Ptr<Object_08AE3158_result> head = free_list->f4;
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08AE3914u, start_tagged_node, Void, (Game &game, Ptr<Object_08AE31
     const u32 value = message->f8;
     free_voices_by_key(game, self, key);
     if (add_entry_reference(game, static_cast<u32>(tag)) == 0u) return;
-    const Ptr<Object_08AE3158_result> node = func_08AE3158(game, self, key, 1u, value, frames);
+    const Ptr<Object_08AE3158_result> node = allocate_linked_voice_node(game, self, key, 1u, value, frames);
     if (node != 0u) {
         node->f1C = static_cast<u32>(tag);
     } else if (tag >= 0) {

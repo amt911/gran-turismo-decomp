@@ -96,7 +96,7 @@ GT_FUNCTION(0x08865DB8u, Class_08CBF598_construct, Word, (Game &game, Ptr<Object
     const Ptr<s8> guard = &g_08D75228;
     const Ptr<u32> slot = &g_08D75260;
     const Ptr<Object_0885DD70> obj = static_cast<u32>(operator_new(game, 0x46B0u));
-    func_08B907F8(game, obj);
+    construct_large_scheduler_object(game, obj);
     self->f0 = obj;
     u32 result = 0x08D70000u;
     if (*guard == 0) {
@@ -207,7 +207,7 @@ GT_FUNCTION(0x088662A8u, serialize_record_with_car_parameter, Word, (Game &game,
     CarDriverParameter_set_type(game, address_of(driver_parameter), 0xFFFFFFFFu);
     for (int n = 2; n > 0; --n) cursor = copy_record_out(game, pointer_cast<Object_088975D0>(&driver_parameter), cursor);
     gt_libc_page_heap_heap_unlock(game, &g_08CE2DCC);
-    func_088978B4(game, &driver_parameter);
+    release_held_object_2(game, &driver_parameter);
     return release_info_and_object(game, &sp);
 }
 
@@ -412,7 +412,7 @@ GT_FUNCTION(0x08866AB0u, find_by_key_and_apply, Word, (Game &game, Ptr<Object_08
 }
 
 // 0x08866B24: v0 = func_08866960(the word at +0).
-GT_FUNCTION(0x08866B24u, func_08866B24, Word, (Game &game, u32)) {
+GT_FUNCTION(0x08866B24u, is_race_paused, Word, (Game &game, u32)) {
     GT_FRAME(0x10u);
     return func_08866960(game);
 }
@@ -430,7 +430,7 @@ GT_FUNCTION(0x08866CB0u, get_nested_member_address, Word, (Game &game, Ptr<Objec
 // at +0x44A0 / +0x44DC / +0x44BC, the 0x088FC1B4 value, zeros and the scale at +0x24) is put through 0x08889D90 / 0x08889E74; with a pending request word +0x3F98 (none: end) its
 // owner +0x3F9C (when set) gets 0x0890FDA4 with the scale. The record's object is asked virtual +8 (the area): when it holds, virtual +0xC (area, 0, 0) gives a second object whose
 // virtual +8 decides whether its virtual +0xC(0) result (else 0) goes as the last argument of 0x0888A058(list, frame, 0x45D4 area, result).
-GT_FUNCTION(0x08866DF8u, func_08866DF8, Void, (Game &game, Ptr<Object_0885DD70> object, float scale)) {
+GT_FUNCTION(0x08866DF8u, update_race_record_view, Void, (Game &game, Ptr<Object_0885DD70> object, float scale)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32[2], local_0, 0u);
     const Ptr<Object_08865F04_2> child = object->f5AC;
@@ -457,8 +457,8 @@ GT_FUNCTION(0x08866DF8u, func_08866DF8, Void, (Game &game, Ptr<Object_0885DD70> 
     put(game, frame.at(0x28u), 0u);
     put8(game, frame.at(0x2Cu), 0u);
     put8(game, frame.at(0x2Du), 0u);
-    func_08889D90(game, list, block, area);
-    func_08889E74(game, list, block, area);
+    bind_member_slot_twenty(game, list, block, area);
+    bind_member_slot_twenty_eight(game, list, block, area);
     Ptr<Object_0890F664_1> request = object->f3F98;
     if (request == 0u) return;
     const Ptr<Object_0890F90C> owner = object->f3F9C;
@@ -478,14 +478,14 @@ GT_FUNCTION(0x08866DF8u, func_08866DF8, Void, (Game &game, Ptr<Object_0885DD70> 
             }
         }
     }
-    func_0888A058(game, list, address_of(local_0[0]), area, last);
+    build_request_for_each_node(game, list, address_of(local_0[0]), area, last);
 }
 
 // Class_08CBF5E8_update_race_screen(this, float dt): one frame of the race screen — the race (+0x5AC) steps (set_second_busy_flag), the
 // frame step (1/60 unless paused or func_08866960 holds; doubled at a 222 MHz CPU clock, which
 // func_08B2DC70 = scePowerGetCpuClockFrequencyInt reports) goes to the global 0x08CFFAAC and the race input
 // (refresh_session_entry_slots, run_race_frame), then the screen updates (update_sorted_entry_list, +0x90's virtuals +0x30 / +0x14,
-// func_08865FF4, func_08866DF8) and the fade +0x3FC4 moves by dt (direction +0x3FB9) within 0..1, passed to
+// update_race_action_state, update_race_record_view) and the fade +0x3FC4 moves by dt (direction +0x3FB9) within 0..1, passed to
 // +0x3F98 (func_08AB86B8).
 GT_FUNCTION(0x08866FBCu, Class_08CBF5E8_update_race_screen, Void, (Game &game, Ptr<Object_0885DD70> self, float dt)) {
     GT_FRAME(0x50u);
@@ -512,8 +512,8 @@ GT_FUNCTION(0x08866FBCu, Class_08CBF5E8_update_race_screen, Void, (Game &game, P
     (void)call_slot(game, view, 48u, {view, frame.at(20u), view});
     const Ptr<Object_08866FBC_again> again = self->f90;
     (void)call_pointer(game, again->f0->f14, {again});
-    (void)func_08865FF4(game, address_of(self->f3F58));
-    (void)func_08866DF8(game, self, dt);
+    (void)update_race_action_state(game, address_of(self->f3F58));
+    (void)update_race_record_view(game, self, dt);
     float speed = self->f3FBC;
     if (self->f3FB9 == 0u) speed = -speed;
     float fade = self->f3FC4 + hot::psp_mul(speed, dt);
@@ -563,7 +563,7 @@ GT_FUNCTION(0x08867268u, Class_08CBF5E8_render_owner_view, Void, (Game &game, Pt
     const u32 record = frame.at(0x44);
     func_0890B4FC(game);
     const u32 seed = func_08AFAA04(game);
-    func_08AF4DF4(game, frame.at(0xF0), seed, 0u);
+    construct_viewport_bounds(game, frame.at(0xF0), seed, 0u);
     for (u32 index = 0u; index != 13u; ++index) put(game, record + index * 4u, word(game, frame.at(0xF0) + index * 4u));
     const float scale_factor = func_08ACF14C(game);
     const u32 counter = self->f400C.f0;

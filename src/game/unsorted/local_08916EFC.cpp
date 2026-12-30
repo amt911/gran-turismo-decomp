@@ -116,7 +116,7 @@ GT_FUNCTION(0x089699D8u, mWidget_draw_item, Word, (Game &game, Ptr<Object_089699
 
 // The 64-bit answer of the object func_08B0C43C finds (virtual +0x88 with first, second and the 64-bit low:high);
 // -1 without one.
-GT_FUNCTION(0x08B0C5C0u, func_08B0C5C0, DoubleWord, (Game &game, Ptr<Object_08AC0290_1> first, u32 second, u32 low, u32 high)) {
+GT_FUNCTION(0x08B0C5C0u, seek_file, DoubleWord, (Game &game, Ptr<Object_08AC0290_1> first, u32 second, u32 low, u32 high)) {
     u32 object = 0u;
     {
         GT_FRAME(0x20u);

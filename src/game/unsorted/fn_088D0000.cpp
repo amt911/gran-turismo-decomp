@@ -23,17 +23,17 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_088D00B0(self, flag): a state step of an object whose word +0x98 is 2 (else v0 = 2, nothing done): e = get_entry_vehicle(
+// update_car_track_progress_state(self, flag): a state step of an object whose word +0x98 is 2 (else v0 = 2, nothing done): e = get_entry_vehicle(
 // self->+0, self->+0x10) (v0 = 0 and nothing else when 0), mode m = is_turn_orientation_positive(self); state word +0x12C (1 <-> 2, 0 -> 1, when m
-// is 1 and byte +0x95 is 0); update_track_progress_measures(self, e); the phase word +0x9C (0: func_088CF0EC and +0x9C = 1 when m != 0) selects
+// is 1 and byte +0x95 is 0); update_track_progress_measures(self, e); the phase word +0x9C (0: clear_phase_fields and +0x9C = 1 when m != 0) selects
 // the update of +0xB8 / +0xD0 / +0xD4 from is_record_span_short / 168 / B14 / EA60 / F2CC (float current_value), +0x130 counts down and +0x134
 // counts up to 0x79; in state 2 the words +0xA8 / +0xB0 / +0xDC are refreshed (get_total_with_excess, 088CF2CC, 088CF6D8, 088CEF98).
-// Then +0xE4 eases toward get_scaled_ratio(self) by 1/10 (0.1 x difference), func_088CF328 when m is 1; when has_positive_turn_orientation says so
+// Then +0xE4 eases toward get_scaled_ratio(self) by 1/10 (0.1 x difference), update_mode_and_tagged_floats when m is 1; when has_positive_turn_orientation says so
 // the object at +8 gets virtual slot 0xA8(+8, +4, frame{halfword +0x10}, 1, 0, 1) (byte +0x94 = 0), the height record at
 // +0xA0..+0xA5 is refreshed from func_088CEF68 / 088984C4 / 08897014 when *flag is set, byte +0x94 moves +0xA8 to +0xAC, and
-// with byte +0x95 set the state becomes 3 (+0x130 = 0x78, +0x134 = 0, +0x9C = 1, +0xE4 = 0, update_count_ratio_level, func_088CF0EC,
+// with byte +0x95 set the state becomes 3 (+0x130 = 0x78, +0x134 = 0, +0x9C = 1, +0xE4 = 0, update_count_ratio_level, clear_phase_fields,
 // +0xB0 = +0xAC).
-GT_FUNCTION(0x088D00B0u, func_088D00B0, Void, (Game &game, Ptr<Object_088CEA34> self, Ptr<u8> flag)) {
+GT_FUNCTION(0x088D00B0u, update_car_track_progress_state, Void, (Game &game, Ptr<Object_088CEA34> self, Ptr<u8> flag)) {
     GT_FRAME(0x40u);
     if (self->f98 != 2u) return;
     const Ptr<Object_088CF168_1> e = get_entry_vehicle(game, self->f0, self->f10);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x088D00B0u, func_088D00B0, Void, (Game &game, Ptr<Object_088CEA34> 
         if (m == 0u) {
             main_pass = false;
         } else {
-            func_088CF0EC(game, self);
+            clear_phase_fields(game, self);
             const u32 count = self->f9C;
             self->fB0 = 0u;
             self->f9C = count + 1u;
@@ -64,11 +64,11 @@ GT_FUNCTION(0x088D00B0u, func_088D00B0, Void, (Game &game, Ptr<Object_088CEA34> 
         const u32 answer = is_record_span_short(game, self);
         s32 level = 0;
         if (answer == 0u) level = 2;
-        const s32 second_level = signed_of(func_088CF168(game, self, e));
+        const s32 second_level = signed_of(evaluate_entry_flag_counts(game, self, e));
         level = std::max(level, second_level);
         float current_value;
         if (level == 0) {
-            current_value = func_088CFB14(game, self, e);
+            current_value = compute_track_view_angle_rate(game, self, e);
             const u32 truncated = truncated_word(current_value);
             const u32 current = self->fB8;
             self->fB8 = func_088CF2CC(game, self, current, truncated);
@@ -103,7 +103,7 @@ GT_FUNCTION(0x088D00B0u, func_088D00B0, Void, (Game &game, Ptr<Object_088CEA34> 
             }
         }
         if (signed_of(amount) > 0 && current_value == 0.0f) {
-            func_088CF9C4(game, self);
+            accumulate_amount_above_threshold(game, self);
             clear_six_words_2(game, self);
             active = self->f95;
         }
@@ -142,7 +142,7 @@ GT_FUNCTION(0x088D00B0u, func_088D00B0, Void, (Game &game, Ptr<Object_088CEA34> 
             const float answer_2 = get_scaled_ratio(game, self);
             self->fDC = answer_2;
             clear_six_words_2(game, self);
-            if (self->f95 != 0u) func_088CF0EC(game, self);
+            if (self->f95 != 0u) clear_phase_fields(game, self);
             else self->f9C = 0u;
         }
     }
@@ -152,7 +152,7 @@ GT_FUNCTION(0x088D00B0u, func_088D00B0, Void, (Game &game, Ptr<Object_088CEA34> 
     difference = hot::psp_mul(difference, std::bit_cast<float>(0x3DCCCCCDu));
     current_value = current_value + difference;
     self->fE4 = current_value;
-    if (m == 1u) func_088CF328(game, self);
+    if (m == 1u) update_mode_and_tagged_floats(game, self);
     if (has_positive_turn_orientation(game, self) == 0u) return;
     const u32 id = self->f10;
     const u32 quiet = self->f94;
@@ -189,7 +189,7 @@ GT_FUNCTION(0x088D00B0u, func_088D00B0, Void, (Game &game, Ptr<Object_088CEA34> 
     update_count_ratio_level(game, self);
     self->f9C = 1u;
     self->fE4 = 0.0f;
-    func_088CF0EC(game, self);
+    clear_phase_fields(game, self);
     const u32 carried = self->fAC;
     self->fB0 = carried;
 }
@@ -295,7 +295,7 @@ GT_FUNCTION(0x088D0974u, func_088D0974, Word, (Game &, Ptr<Object_0888C228_1>, u
     return position - offset;
 }
 
-GT_FUNCTION(0x088D097Cu, func_088D097C, Void, (Game &game, Ptr<Object_0888C228_1> self, u32 position)) {
+GT_FUNCTION(0x088D097Cu, update_entry_from_position, Void, (Game &game, Ptr<Object_0888C228_1> self, u32 position)) {
     GT_FRAME(0x10u);
     const u32 extra = self->f70;
     self->f78 = func_088D0974(game, self, position, extra);
@@ -535,7 +535,7 @@ GT_FUNCTION(0x088D1858u, update_progress_from_position, Void, (Game &game, Ptr<O
     update_current_row_index(game, self, clock);
     update_negative_difference_flag(game, self, clock);
     scan_records_2(game, self, converter, source, clock);
-    if (tick_countdown(game, self) != 0u) func_088DB0AC(game, converter, source);
+    if (tick_countdown(game, self) != 0u) clear_indexed_object_slot(game, converter, source);
     update_passage_state_machine(game, self, source, converter, clock);
     update_current_and_previous_value(game, self, source, converter);
     record_mark_crossing_times(game, self, source, converter, address_of(context->f0[0u].f0), clock);
@@ -547,10 +547,10 @@ GT_FUNCTION(0x088D1858u, update_progress_from_position, Void, (Game &game, Ptr<O
     update_state_byte(game, self);
 }
 
-// func_088D1A90(state): resets a race-state record — counters and flags cleared, +0x50 = 1, +0x8 = 1, the
+// reset_race_times_and_state(state): resets a race-state record — counters and flags cleared, +0x50 = 1, +0x8 = 1, the
 // ready bytes +0x58 / +0x59 = 1, the sixteen best times (+0xC0) and four lap times (+0x184) = 0x481907FF
 // ("no time"), their companions cleared.
-GT_FUNCTION(0x088D1A90u, func_088D1A90, Void, (Game &game, Ptr<Object_0888C228_1> self)) {
+GT_FUNCTION(0x088D1A90u, reset_race_times_and_state, Void, (Game &game, Ptr<Object_0888C228_1> self)) {
     constexpr u32 kNoTime = 0x481907FFu;
     self->f50 = 1.0f;
     self->f59 = 1u;

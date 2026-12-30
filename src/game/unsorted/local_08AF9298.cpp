@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B3A3D0u, forward_variadic_arguments, Void, (Game &game, u32 firs
     for (u32 n = 1u; n < 8u; ++n) put(game, frame.at(0x20u + 4u * n), later_argument(game, n));
     const u32 list = frame.at(0x24u);
     local_0 = list;
-    func_08B3A6AC(game, first, list);
+    build_object_1_0_with_hook(game, first, list);
 }
 
 // Calls 08B7E89C(2, 0x08CB5B50, 0x1B), then the fatal 08B6459C; the code runs on into 08B61FC0 with the frame still open.

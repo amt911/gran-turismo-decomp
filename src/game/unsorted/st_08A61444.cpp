@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A619FCu, hThread_enlist_class, Word, (Game &game, u32 selector, 
 
 // Appends a 12-byte node {vtable 0x08CD3660, value a1, this[0x3C][0x1C]} to the vector at this+0x24 (0x08C22ED8
 // grows it when full), calls 0x08A615D4(this, 3) and returns the number of entries before the append. a0 = this.
-GT_FUNCTION(0x08A62D08u, func_08A62D08, Word, (Game &game, Ptr<Object_08A61584> self, u32 value)) {
+GT_FUNCTION(0x08A62D08u, append_shared_node, Word, (Game &game, Ptr<Object_08A61584> self, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C22ED8_2, local_0, 0u);
     const Ptr<Object_08A726B0> owner = self->f3C;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A62D08u, func_08A62D08, Word, (Game &game, Ptr<Object_08A61584> 
     const s32 count = signed_of(end - begin) >> 2;
     local_0.f0 = node;
     if (end == capacity) {
-        func_08C22ED8(game, vector, pointer_cast<Object_08C22ED8_1>(end), &local_0);
+        insert_word_vector_element(game, vector, pointer_cast<Object_08C22ED8_1>(end), &local_0);
     } else {
         if (end != 0u) {
             end->f0 = pointer_cast<Object_08C1F654>(node);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A6397Cu, hThread_destroy_2, Word, (Game &game, Ptr<hThread> self
         const u32 end = vector->f4 - 4u;
         vector->f4 = end;
     }
-    func_08A72B94(game, self->f3C);
+    reset_and_free_entries(game, self->f3C);
     gt_core_holder_destroy(game, self + 0x54u);
     gt_core_holder_destroy(game, address_of(self->f4C));
     func_08C1FBC4(game, self->f24.f0, vector->f4);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A64008u, run_function_to_completion, Void, (Game &game, u32 out,
         state = run_as_current_until_depth(game, machine, 0u);
         if (state == 2u) {
             Holder_make_empty(game, address_of(local_0));
-            func_08A61E3C(game, machine, &local_0);
+            assign_member_holder_from_argument(game, machine, &local_0);
             gt_core_holder_destroy(game, &local_0.f0);
             continue;
         }
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08A64668u, Class_08CD2CF0_construct_2, Word, (Game &game, Ptr<Obje
 
 // One-time setup of the static object at 0x08CFF288 guarded by the byte at 0x08CFF270 (0x08B6441C checks the guard,
 // 0x08A64D64 builds, 0x08B64494 takes the guard, 0x08B77B1C registers destructor 0x08A64E14); returns 0x08CFF288.
-GT_FUNCTION(0x08A64D88u, func_08A64D88, Word, (Game &game)) {
+GT_FUNCTION(0x08A64D88u, get_once_initialized_static_object, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<s8> once_flag = table_08CFF270;
     const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF288);

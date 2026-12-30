@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AD9E08u, generate_random_number, Word, (Game &game, Ptr<Object_0
 // Gets the singleton record from 0x08B200F0 and tail-calls its vtable slot 8 with the record as a0.
 GT_FUNCTION(0x08B20168u, call_instance_first_method_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B20168_record> record = func_08B200F0(game);
+    const Ptr<Object_08B20168_record> record = get_instance_with_methods_08_2(game);
     const Ptr<Object_08B20168_table> table = record->f0;
     const u32 target = table->f8;
     frame.close();

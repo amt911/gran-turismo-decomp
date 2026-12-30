@@ -22,7 +22,7 @@ using namespace structured;
 
 // Initialises the object self (a0): sets byte +0x305, clears +0x306 and +0x304, builds a record {0, 0x08ACE964, self, 0x800},
 // gets an id from 0x08B2E314(3, 0) -> 0x08B2E134 and stores 0x08B1B92C(&record, &flags, id, 0) at self + 0x300.
-GT_FUNCTION(0x08ACCCB4u, func_08ACCCB4, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
+GT_FUNCTION(0x08ACCCB4u, start_self_tagged_worker, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     self->f305 = 1u;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08ACD7F4u, stop_worker_thread_2, Void, (Game &game, Ptr<Object_08A
         gt_libc_page_heap_heap_unlock(game, self + 0x80u);
         released = pending;
     }
-    func_08B1B99C(game, released);
+    destroy_and_delete_global_thread(game, released);
 }
 
 // a0 = base, a1 = index: the record at base + 240 * index has a byte at +0x4F5; when zero, returns 0. Otherwise runs
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08ACDC90u, shut_down_channel_if_active, Void, (Game &game, Ptr<Obj
 
 // Object self (a1): sets byte +0xD4, builds a record {0, 0x08ACDBF4, self, 0x2800}, gets an id via 0x08B2E314(3, 0) ->
 // 0x08B2E134 and stores 0x08B1B92C(&record, &flags, id, 0) at self + 0xD0.
-GT_FUNCTION(0x08ACEA1Cu, func_08ACEA1C, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACEA1C_1> self)) {
+GT_FUNCTION(0x08ACEA1Cu, start_element_tagged_worker, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACEA1C_1> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     self->fD4 = 1u;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08AD04ACu, set_default_settings_3, Void, (Game &game, Ptr<Object_0
 
 // Resets the record self (a0), leaf: zeroes the 12-byte blocks at +0x40, +0x4C, +0x58, +0x64 except floats 1.0 at +0x54
 // and +0x5C; word 0 at +0x70, float 1.0 at +0x74, bytes 0 at +0x78 and +0x79.
-GT_FUNCTION(0x08AD1098u, func_08AD1098, Void, (Game &game, Ptr<Object_08AD1098> self)) {
+GT_FUNCTION(0x08AD1098u, reset_08ad1528_record_fields, Void, (Game &game, Ptr<Object_08AD1098> self)) {
     self->f70 = 0u;
     self->f74 = 1.0f;
     self->f78 = 0u;
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08AD1098u, func_08AD1098, Void, (Game &game, Ptr<Object_08AD1098> 
 
 // Same reset as 0x08AD1098 (self in a0): zeroes the blocks at +0x40, +0x4C, +0x58, +0x64 with floats 1.0 at +0x54 and
 // +0x5C, word 0 at +0x70, float 1.0 at +0x74, bytes 0 at +0x78 and +0x79.
-GT_FUNCTION(0x08AD1168u, func_08AD1168, Word, (Game &game, Ptr<Object_08AD1168> self)) {
+GT_FUNCTION(0x08AD1168u, reset_record_returning_first_block, Word, (Game &game, Ptr<Object_08AD1168> self)) {
     self->f70 = 0u;
     self->f74 = 1.0f;
     self->f78 = 0u;

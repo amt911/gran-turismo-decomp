@@ -112,7 +112,7 @@ GT_FUNCTION(0x089B437Cu, func_089B437C, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BFD278(game);
+        object = get_project_property_map(game);
     }
     func_089B4258(game, object);
 }
@@ -361,7 +361,7 @@ GT_FUNCTION(0x089B5048u, mParallelActor_construct, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x089B5098u, mParallelActor_call_on_self_and_children, Void, (Game &game, Ptr<Object_089B5008> object)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08A10C54(game, pointer_cast<Object_08A10A88>(object));
+        (void)mActor_set_flag_clear_lower_flag(game, pointer_cast<Object_08A10A88>(object));
     }
     {
         GT_FRAME(0x10u);
@@ -414,7 +414,7 @@ GT_FUNCTION(0x089B51D8u, mParallelActor_notify_children_and_latch_value, Word, (
     return result;
 }
 
-GT_FUNCTION(0x089B522Cu, func_089B522C, Void, (Game &game, Ptr<Object_089B5008> self)) {
+GT_FUNCTION(0x089B522Cu, mParallelActor_clear_children_state, Void, (Game &game, Ptr<Object_089B5008> self)) {
     {
         GT_FRAME(0x10u);
         for (Ptr<Object_089B5098_child> child = self->f84; child != 0u; child = child->f54)
@@ -562,7 +562,7 @@ GT_FUNCTION(0x089B5830u, mOptionMenu_update_fade_and_marker, Void, (Game &game, 
     GT_LOCAL(float, local_14, 0x14u);
     GT_LOCAL(float, local_18, 0x18u);
     GT_LOCAL(float, local_1C, 0x1Cu);
-    func_08A00FA4(game, pointer_cast<Object_089660A0>(self), a1);
+    mComposite_update_flag_and_invoke_locked_virtual(game, pointer_cast<Object_089660A0>(self), a1);
     if (u8_at(game, self + 0x158u) != 0u) {
         const Ptr<Object_08808D54> fader = self->f120;
         if (fader != 0u) {
@@ -812,7 +812,7 @@ GT_FUNCTION(0x089B6BECu, mOptionMenu_copy_selected_item, Void, (Game &game, u32 
 }
 
 // mOptionMenu_reset_selection_and_tree(this, x): resets the selection values +0x12C..+0x134 to null, set_selected_object(x, 0), clears
-// +0x158 / +0x159 and +0x120..+0x128, then the focus style 0x08CA59BC (Symbol_from_text / func_08A7BFD0 into a
+// +0x158 / +0x159 and +0x120..+0x128, then the focus style 0x08CA59BC (Symbol_from_text / lookup_named_value_by_key into a
 // local) goes to the virtual +0x234 when set, and mComposite_reset_tree_and_values(this, x).
 GT_FUNCTION(0x089B6FB0u, mOptionMenu_reset_selection_and_tree, Void, (Game &game, Ptr<Object_0896F9DC> self, Ptr<Object_08809BB0_1> x)) {
     constexpr u32 kNullValue = &g_08CF6ED8;
@@ -829,7 +829,7 @@ GT_FUNCTION(0x089B6FB0u, mOptionMenu_reset_selection_and_tree, Void, (Game &game
     for (const u32 at : {288u, 292u, 296u}) put(game, self + at, 0u);
     (void)func_08969160(game, &local_10);
     (void)Symbol_from_text(game, frame.at(0u), text_08CA59BC);
-    (void)func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(local_10), frame.at(0u));
+    (void)lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), address_of(local_10), frame.at(0u));
     (void)Symbol_release(game, frame.at(0u));
     if (const u32 style = local_10; style != 0u)
         (void)call_slot(game, self, 564u, {self, x, style});
@@ -868,7 +868,7 @@ GT_FUNCTION(0x089B72E4u, func_089B72E4, Void, (Game &game)) {
 
 GT_FUNCTION(0x089B7334u, func_089B7334, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BFE51C(game);
+    const Ptr<Object_0896BF44> list = get_option_menu_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -1013,7 +1013,7 @@ GT_FUNCTION(0x089B796Cu, open_popup_list_if_closed, Void, (Game &game, Ptr<Objec
 // Takes a handle for (object, value) from 0x089B5E10 (zero ends it). With byte +0x15A of the object set,
 // builds and configures a child item, hands it to the object's virtuals +0x234/+0x230, releases temporaries
 // and ends with 0x089B5C4C(object, handle).
-GT_FUNCTION(0x089B7A08u, func_089B7A08, Void, (Game &game, Ptr<Object_0896F9DC> object, u32 value)) {
+GT_FUNCTION(0x089B7A08u, build_labelled_option_item, Void, (Game &game, Ptr<Object_0896F9DC> object, u32 value)) {
     VisibleRegisters visible(game);
     GT_FRAME(0x50u);
     GT_LOCAL(float, local_18, 0x18u);
@@ -1037,7 +1037,7 @@ GT_FUNCTION(0x089B7A08u, func_089B7A08, Void, (Game &game, Ptr<Object_0896F9DC> 
         visible.set(5u, 0x08CA0000u);
         func_08969160(game, &holder);
         Symbol_from_text(game, &name, text_08CA59BC);
-        func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(object), address_of(holder), address_of(name));
+        lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(object), address_of(holder), address_of(name));
         visible.set(0u, address_of(item));
         Symbol_release(game, &name.f0);
         visible.set(8u, address_of(child_slot));

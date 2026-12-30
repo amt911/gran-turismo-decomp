@@ -121,7 +121,7 @@ GT_FUNCTION(0x089B439Cu, load_and_set_held_object, Word, (Game &game, Ptr<Object
     const Ptr<Object_089B439C_vtable> vtable = first->f0;
     low_word_before(game, vtable);
     call_address(game, vtable->f12C, {first});
-    func_089C9C34(game, address_of(second_holder));
+    get_shared_manager_singleton(game, address_of(second_holder));
     const Ptr<mManager> second = second_holder;
     if (second == 0u) gt_core_null_object_check(game);
     register_children_by_path(game, second, address_of(holder));
@@ -165,7 +165,7 @@ GT_FUNCTION(0x089B6698u, mOptionMenu_construct, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_089A2528(game, pointer_cast<mBox>(object));
+    construct_box_base(game, pointer_cast<mBox>(object));
     object->f0 = methods_08CCAC10;
     object->f38 = methods_08CCAE6C;
     const Ptr<Object_08B2068C> state = object + 0x138u;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x089B7C80u, set_index_and_notify, Void, (Game &game, Ptr<Object_089
         const u32 value = find_unflagged_index_from(game, object, key);
         if (signed_of(value) >= 0) func_08B207A4(game, object + 0x138u, value);
         if (request == 0u) return;
-        func_089B7A08(game, object, request);
+        build_labelled_option_item(game, object, request);
     }
     call_handler_with_value_and_index(game, object, request);
 }

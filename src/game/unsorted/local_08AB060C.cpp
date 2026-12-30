@@ -116,7 +116,7 @@ u32 copy_pair(Game &game, u32 self, u32 text, u32 mode) {
             return 0u;
         }
     }
-    if (func_08ACB910(game, self, pointer_cast<Object_08ACB910_1>(&descriptor)) == 0u) {
+    if (initialize_record_from_global_table(game, self, pointer_cast<Object_08ACB910_1>(&descriptor)) == 0u) {
         return 0u;
     }
     descriptor.f0[3].f0 = mode;

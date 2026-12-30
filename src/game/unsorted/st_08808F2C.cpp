@@ -181,7 +181,7 @@ GT_FUNCTION(0x08808F2Cu, load_map_and_array_from_xml, Void, (Game &game, u32 des
     if (attached < size) {
         erase_holder_range(game, pointer_cast<Object_089E8408_current>(vector), begin + attached * 4u, sink->f14.f4);
     } else {
-        func_08B85F30(game, pointer_cast<Object_089E8408_current>(vector), sink->f14.f4, attached - size, &local_4);
+        fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(vector), sink->f14.f4, attached - size, &local_4);
     }
     gt_core_holder_destroy(game, &local_4);
     if (local_4C[2] != 0u) {

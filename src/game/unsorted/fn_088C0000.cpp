@@ -970,7 +970,7 @@ GT_FUNCTION(0x088C2E18u, func_088C2E18, Void, (Game &game, Ptr<Object_088BBA00_1
 }
 
 // Class_08CC3288_update_driving_entry(this, other): unless the byte (other[2]->[3]) says kind 4 (v0 = other[2], v1 = 4): func_088C2E18(other); when other[9]->[2] > 0 also
-// step_entry_selection(other); then update_driving_control(other) when the byte other[9]->[0x94] is 0, else func_088C066C(other); the tail call update_level_and_timer(other) ends it.
+// step_entry_selection(other); then update_driving_control(other) when the byte other[9]->[0x94] is 0, else step_driving_record_and_steer(other); the tail call update_level_and_timer(other) ends it.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the byte being 4 (the `beq` lands on the epilogue with v0 = other[2], v1 = 4; its
 // delay slot only restores ra).
 GT_FUNCTION(0x088C3088u, Class_08CC3288_update_driving_entry, Word, (Game &game, Ptr<u32>, Ptr<Object_088BBA00_1> other)) {
@@ -985,7 +985,7 @@ GT_FUNCTION(0x088C3088u, Class_08CC3288_update_driving_entry, Word, (Game &game,
         if (other->f24->f94 == 0u) {
             update_driving_control(game, other);
         } else {
-            func_088C066C(game, other);
+            step_driving_record_and_steer(game, other);
         }
     }
     return update_level_and_timer(game, other);
@@ -996,7 +996,7 @@ GT_FUNCTION(0x088C3088u, Class_08CC3288_update_driving_entry, Word, (Game &game,
 // the path bytes fF / f6D / fA5 is set, the result is world->f1360. Otherwise it starts at path->f18: for kinds 3 and 4 a
 // walk over the path's stretches finds a position and the result is the smaller of the two; for other kinds the ends of the
 // stretch before the selected one are used to add a part of path->f1C - path->f18. Zero when any pointer is missing.
-GT_FUNCTION(0x088C3118u, func_088C3118, Float, (Game &game, Ptr<u32>, Ptr<Object_088C3118_1> obj, Ptr<float> out)) {
+GT_FUNCTION(0x088C3118u, Class_08CC3288_compute_path_progress_and_remaining, Float, (Game &game, Ptr<u32>, Ptr<Object_088C3118_1> obj, Ptr<float> out)) {
     GT_FRAME(0x60u);
     const Ptr<Object_088BC9A8> params = address_of(obj->f4);
     const Ptr<Object_088C3118_path> path = obj->f24;

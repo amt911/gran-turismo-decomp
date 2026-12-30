@@ -66,7 +66,7 @@ void own_release_block(Game &game, u32 block, u32 flag) {
 // decides. A zero result answers 1 without touching the this-side tables; otherwise this + 0x84 is locked, 0x08B88F44 copies the
 // object into the frame, 0x08B29E88 builds the row handle, 0x08C34FE8 looks it up among the entries at this + 0x68 and the answer is
 // whether it differs from the word at this + 0x6C. v0 = that answer (1 when the strings are equal).
-GT_FUNCTION(0x08AAC96Cu, func_08AAC96C, Word, (Game &game, Ptr<Object_08AAC96C> self, Ptr<u32> holder)) {
+GT_FUNCTION(0x08AAC96Cu, compare_named_string_table_row, Word, (Game &game, Ptr<Object_08AAC96C> self, Ptr<u32> holder)) {
     GT_FRAME(0x50u);
     if (word(game, *holder - 0xCu) == 0u) { return 0u;  }
     String_from_text(game, frame.at(4u), text_08CB3374, frame.at(2u));

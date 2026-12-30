@@ -23,8 +23,8 @@ GT_FUNCTION(0x08AD8334u, Class_08CD6FC8_load_table_entry, Word, (Game &game, Ptr
         self->f28 = table->fC[index].f0;
         self->f24 = table->fC[index].f4;
         // Only the first call has the table, the entry and a3 set; the second takes what the first one left.
-        func_08AD7CA0(game, address_of(self->f4[0u]));
-        func_08AD7CA0(game, address_of(self->f4[1u]));
+        reset_cd6fc8_subobject(game, address_of(self->f4[0u]));
+        reset_cd6fc8_subobject(game, address_of(self->f4[1u]));
     }
     return initialize_fields(game, pointer_cast<Object_08AD8308>(self), argument_value);
 }
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
     block->f14 = self;
     const u32 base = self->f4;
     block->f18 = base != 0u ? self + base : 0u;
-    const auto lookup = [&](u32 tag, Ptr<Object_08ADB33C_2> out) { return func_08ADB33C(game, self, tag, out); };
+    const auto lookup = [&](u32 tag, Ptr<Object_08ADB33C_2> out) { return lookup_sized_entry_by_key(game, self, tag, out); };
     // The record at record_offset and a copy of its word +4 at value_offset.
     const auto lookup_pair = [&](u32 record_offset, u32 value_offset, u32 tag) {
         const Ptr<Object_08ADB508_record> record = lookup(tag, 0u);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
     block->f48 = name != 0u && (name->f0 & 2u) != 0u ? name + field * 8u + 8u : 0u;
     block->f4C = name + local_0.f0;
     // The "ADSR" lookup still has the name record in a3.
-    const Ptr<Object_08ADB508_adsr> adsr = func_08ADB33C(game, self, 0x52534441u, 0u);
+    const Ptr<Object_08ADB508_adsr> adsr = lookup_sized_entry_by_key(game, self, 0x52534441u, 0u);
     block->f50 = adsr;
     block->f54 = adsr != 0u ? u32(adsr->f4) : 0u;
     lookup_pair(0x58u, 0x5Cu, 0x53535542u);  // "BUSS"
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
     process_pending_matches(game, block);
     call_leave_hook(game);
     const Ptr<u8> found = get_sgxd_data_pointer(game, address_of(self->f0));
-    if (found != 0u) func_08ADB938(game, block->f8, found);
+    if (found != 0u) mark_sgxd_record_active(game, block->f8, found);
     if (block->f70 != 0u) update_all_chain_entries(game, 1u);
     return block->f8;
 }

@@ -127,7 +127,7 @@ GT_FUNCTION(0x088B4178u, read_from_stream, Void, (Game &game, Ptr<Object_088B3D3
         u32 index = 0u;
         u32 total;
         do {
-            func_08BB1694(game, stream, frame.at(0u));
+            read_record_byte_returning_reader(game, stream, frame.at(0u));
             if (index < self->f4) {
                 const Ptr<s8> data = self->f0;
                 data[index] = u8_at(game, frame.at(0u));
@@ -158,8 +158,8 @@ GT_FUNCTION(0x088B4178u, read_from_stream, Void, (Game &game, Ptr<Object_088B3D3
             put(game, frame.at(0xCu), 0u);
         }
     }
-    const u32 reader = func_08BB1694(game, stream, self + 0x12u);
-    func_08BB16C0(game, reader, self + 0x13u);
+    const u32 reader = read_record_byte_returning_reader(game, stream, self + 0x12u);
+    read_record_byte_void(game, reader, self + 0x13u);
 }
 
 // Applies the message a1 (kind at +4, value at +8) to the state block at object +0x28, once all the object's pointers
@@ -261,7 +261,7 @@ GT_FUNCTION(0x088B4F3Cu, apply_message, Word, (Game &game, Ptr<Object_088B4894> 
 
 // Static constructor/destructor hook (a0 = 1 construct, 0 destroy; a1 = priority, only 0xFFFF acts): sets the vtable word
 // at 0x08CE3034, counts constructions and on the first one builds the object at 0x08D75F5C and registers its destructor.
-GT_FUNCTION(0x088B5414u, func_088B5414, Word, (Game &game, u32 construct, u32 priority)) {
+GT_FUNCTION(0x088B5414u, construct_static_object_and_register_destructor, Word, (Game &game, u32 construct, u32 priority)) {
     u32 result = 0u;
     {
         GT_FRAME(0x10u);

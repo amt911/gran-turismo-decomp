@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AEE744u, open_file_with_retry, Void, (Game &game, Ptr<Object_088
 
 // Updates `target` from `record`: when byte +0x14 of the record is set it builds a key in the stack frame and applies it in two steps,
 // otherwise 0x08AF23C0 does the whole job.
-GT_FUNCTION(0x08AF23FCu, func_08AF23FC, Word, (Game &game, Ptr<Object_08AF23FC> record, Ptr<Object_08AF1068_1> target)) {
+GT_FUNCTION(0x08AF23FCu, Class_08CD70B0_apply_keyed_record_to_target, Word, (Game &game, Ptr<Object_08AF23FC> record, Ptr<Object_08AF1068_1> target)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AF2B70, local_0, 0u);
     func_08AF29B8(game, target, record->f15 ^ 1u);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08AF4478u, set_look_at_pulled_back, Void, (Game &game, Ptr<Object_
     {
         GT_FRAME(0x20u);
         func_08B507B8(game, source);
-        func_08AF43B4(game, pointer_cast<Object_08AF43B4>(self), address_of(source->f30));
+        set_position_3(game, pointer_cast<Object_08AF43B4>(self), address_of(source->f30));
         set_up_vector(game, pointer_cast<Object_08AF43EC>(self), address_of(source->f10));
         x = self->f14.x - source->f20 * scale;
         y = self->f14.y - scale * source->f24;

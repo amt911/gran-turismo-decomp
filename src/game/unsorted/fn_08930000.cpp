@@ -117,9 +117,9 @@ GT_FUNCTION(0x08930308u, find_race_code, DoubleWord, (Game &game, Ptr<Object_088
     return find_value_in_slot(game, registry, key, 35u);
 }
 
-// func_08930458(a0, a1): a 0x190-byte stack object is built by func_0893600C(sp); when dispatch_by_lookup_key(sp, a1, a0, a1') answers non-zero, v0 = func_0893273C(sp); either way func_08932448(sp) tears it down and v0 is the saved answer (0 when dispatch_by_lookup_key answered zero).
+// get_car_entry_count(a0, a1): a 0x190-byte stack object is built by func_0893600C(sp); when dispatch_by_lookup_key(sp, a1, a0, a1') answers non-zero, v0 = func_0893273C(sp); either way func_08932448(sp) tears it down and v0 is the saved answer (0 when dispatch_by_lookup_key answered zero).
 // Branches the routes do not take (checked against the asm by hand): dispatch_by_lookup_key answering zero (the saved answer 0).
-GT_FUNCTION(0x08930458u, func_08930458, Word, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x08930458u, get_car_entry_count, Word, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x190u);
     GT_LOCAL(Object_0892C9F0, local_0, 0u);
     func_0893600C(game, &local_0);
@@ -1000,7 +1000,7 @@ GT_FUNCTION(0x08932CE0u, get_record_byte_thirty_four, Word, (Game &game, Ptr<Obj
     return result;
 }
 
-GT_FUNCTION(0x08932D40u, func_08932D40, Word, (Game &game, Ptr<Object_0892C9F0> self)) {
+GT_FUNCTION(0x08932D40u, get_front_tire_category, Word, (Game &game, Ptr<Object_0892C9F0> self)) {
     const u32 low = word(game, self + 88u);
     const u32 high = word(game, self + 92u);
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
@@ -1012,9 +1012,9 @@ GT_FUNCTION(0x08932D40u, func_08932D40, Word, (Game &game, Ptr<Object_0892C9F0> 
     return u8_at(game, frame.at(58u));
 }
 
-// func_08932DA0 / func_08932D40(this) -> byte +0x38 / +0x3A of the record keyed by +0x60 / +0x58, or -1 for an
+// get_rear_tire_category / get_front_tire_category(this) -> byte +0x38 / +0x3A of the record keyed by +0x60 / +0x58, or -1 for an
 // unset key.
-GT_FUNCTION(0x08932DA0u, func_08932DA0, Word, (Game &game, Ptr<Object_0892C9F0> self)) {
+GT_FUNCTION(0x08932DA0u, get_rear_tire_category, Word, (Game &game, Ptr<Object_0892C9F0> self)) {
     const u32 low = word(game, self + 96u);
     const u32 high = word(game, self + 100u);
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {

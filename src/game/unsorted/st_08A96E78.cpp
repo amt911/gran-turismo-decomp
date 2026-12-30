@@ -27,7 +27,7 @@ using namespace structured;
 
 // Builds an integer object at a stack temporary from ~(signed byte at self+0x14); if target (arg1) is not that temporary,
 // resets target to the new object; releases the temporary. Returns the release's v0.
-GT_FUNCTION(0x08A96E78u, func_08A96E78, Word, (Game &game, Ptr<Object_08A96E78> self, u32 target)) {
+GT_FUNCTION(0x08A96E78u, bitwise_not_signed_byte, Word, (Game &game, Ptr<Object_08A96E78> self, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 0u);
     const s32 byte = self->f14;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A97728u, hBool_to_string, Word, (Game &game, Ptr<hBool> self, Pt
 
 // Builds a bool object at a stack temporary with value (byte at self+0x14 == 0); if target (arg1) is not the temporary,
 // resets target to it; releases the temporary.
-GT_FUNCTION(0x08A97F54u, func_08A97F54, Word, (Game &game, Ptr<Object_08A97F54> self, u32 target)) {
+GT_FUNCTION(0x08A97F54u, logical_not_2, Word, (Game &game, Ptr<Object_08A97F54> self, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 0u);
     const u32 value = self->f14 == 0u ? 1u : 0u;

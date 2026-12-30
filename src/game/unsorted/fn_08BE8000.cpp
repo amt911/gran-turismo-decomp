@@ -81,7 +81,7 @@ GT_FUNCTION(0x08BE833Cu, mButtonReleaseEvent_destroy, Word, (Game &game, Ptr<mBu
 // 0x08BE834C (a0 = destination of `a1` 0x40-byte records, a2 = source): a count of zero returns at once (v0 untouched); else each
 // record: unless the destination is null, words +4 .. +0x1C copied, vtable 0x08CCFC90 at +0, then 0x089FA280 copies +0x20 and +0x30.
 // The source stays the same record. s0 = destination, s1 = source, s2 = index, s3 = count, s4 = the vtable.
-GT_FUNCTION(0x08BE834Cu, func_08BE834C, Void, (Game &game, u32 destination, u32 count, Ptr<Object_08BE834C_2> source)) {
+GT_FUNCTION(0x08BE834Cu, construct_record_copies_2, Void, (Game &game, u32 destination, u32 count, Ptr<Object_08BE834C_2> source)) {
     GT_FRAME(0x20u);
     if (count == 0u) return;
     for (u32 index = 0u; index != count; ++index, destination += 0x40u) {
@@ -90,15 +90,15 @@ GT_FUNCTION(0x08BE834Cu, func_08BE834C, Void, (Game &game, u32 destination, u32 
         for (u32 i = 0u; i < 7u; ++i) words[i] = source->f4[i];
         for (u32 i = 0u; i < 7u; ++i) put(game, destination + 4u + 4u * i, words[i]);
         put(game, destination, methods_08CCFC90);
-        func_089FA280(game, destination + 0x20u, address_of(source->f20));
-        func_089FA280(game, destination + 0x30u, source + 0x30u);
+        copy_color_array_storage(game, destination + 0x20u, address_of(source->f20));
+        copy_color_array_storage(game, destination + 0x30u, source + 0x30u);
     }
 }
 
 // 0x08BE864C (a0 = first, a1 = end, a2 = destination): copies 0x40-byte records from a0 to the destination (words
 // at +4 and +8, the float words +0xC..+0x1C and the vtable 0x08CCFC90 at +0) while both advance, calling
-// func_089FA280 on the sub-objects at +0x20 and +0x30; a null destination is skipped. v0 = the destination.
-GT_FUNCTION(0x08BE864Cu, func_08BE864C, Void, (Game &game, Ptr<Object_08BE864C> begin, Ptr<Object_08BE7828_1> end, u32 out)) {
+// copy_color_array_storage on the sub-objects at +0x20 and +0x30; a null destination is skipped. v0 = the destination.
+GT_FUNCTION(0x08BE864Cu, copy_40byte_record_range, Void, (Game &game, Ptr<Object_08BE864C> begin, Ptr<Object_08BE7828_1> end, u32 out)) {
     GT_FRAME(0x20u);
     for (u32 in = begin; in != end; in += 0x40u, out += 0x40u) {
         if (out == 0u) continue;
@@ -106,21 +106,21 @@ GT_FUNCTION(0x08BE864Cu, func_08BE864C, Void, (Game &game, Ptr<Object_08BE864C> 
         put(game, out + 8u, word(game, in + 8u));
         for (u32 offset = 0xCu; offset <= 0x1Cu; offset += 4u) put(game, out + offset, word(game, in + offset));
         put(game, out, methods_08CCFC90);
-        func_089FA280(game, out + 0x20u, in + 0x20u);
-        func_089FA280(game, out + 0x30u, in + 0x30u);
+        copy_color_array_storage(game, out + 0x20u, in + 0x20u);
+        copy_color_array_storage(game, out + 0x30u, in + 0x30u);
     }
 }
 
 //REG HOT116(0x08BE6DB8u, fill_insert_elements, Word);
-// func_08BE8700(vector, position, count, value): the libstdc++ vector<64-byte element>::insert(position, count, value) for an
+// insert_40byte_element_copies(vector, position, count, value): the libstdc++ vector<64-byte element>::insert(position, count, value) for an
 // element {vtable word +0 (0x08CCFC90), words +4 / +8, five floats +0xC..+0x1C, value objects +0x20 and +0x30}. Nothing when
-// count == 0. With room: the value is copied to a frame element (frame +0xC; objects by func_089FA280 at +0x2C / +0x3C); the
-// elements after the position move up by count (func_08BE864C for the tail, then words, floats and func_089FB570 object
-// assignments backwards) or, when fewer follow, func_08BE834C / copy_entry_range_2; func_08BE7828 fills; the frame element is
+// count == 0. With room: the value is copied to a frame element (frame +0xC; objects by copy_color_array_storage at +0x2C / +0x3C); the
+// elements after the position move up by count (copy_40byte_record_range for the tail, then words, floats and assign_element_vector_and_word object
+// assignments backwards) or, when fewer follow, construct_record_copies_2 / copy_entry_range_2; fill_64byte_record_slots fills; the frame element is
 // destroyed (destroy_range_and_free twice, func_089D6684). Full: size + max(size, count) elements (maximum 0x03FFFFFF,
-// throw_length_error(0x08CA2338) beyond; allocate_memory allocates), copy_entry_range_3 / func_08BE84CC / copy_entry_range_3 build the new range,
-// func_08BE5B74 destroys the old one, free_memory frees it and begin / end / capacity are updated.
-GT_FUNCTION(0x08BE8700u, func_08BE8700, Void, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_08BE7828> position, u32 count, Ptr<Object_08BE84CC_2> value)) {
+// throw_length_error(0x08CA2338) beyond; allocate_memory allocates), copy_entry_range_3 / fill_construct_records_3 / copy_entry_range_3 build the new range,
+// destroy_face_color_interpolator_elements destroys the old one, free_memory frees it and begin / end / capacity are updated.
+GT_FUNCTION(0x08BE8700u, insert_40byte_element_copies, Void, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_08BE7828> position, u32 count, Ptr<Object_08BE84CC_2> value)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u32, local_50, 0x50u);
     constexpr u32 kVtable = methods_08CCFC90;
@@ -136,12 +136,12 @@ GT_FUNCTION(0x08BE8700u, func_08BE8700, Void, (Game &game, Ptr<Object_08BE5A78> 
         put(game, temp, kVtable);
         put(game, temp + 8u, value->f8);
         for (u32 offset = 0xCu; offset <= 0x1Cu; offset += 4u) put(game, temp + offset, word(game, value + offset));
-        func_089FA280(game, first_object, address_of(value->f20));
-        func_089FA280(game, &second_object, value + 0x30u);
+        copy_color_array_storage(game, first_object, address_of(value->f20));
+        copy_color_array_storage(game, &second_object, value + 0x30u);
         const u32 after = static_cast<u32>(signed_of(end - position) >> 6);
         if (count < after) {
             const u32 bytes = count << 6;
-            func_08BE864C(game, end - bytes, end, end);
+            copy_40byte_record_range(game, end - bytes, end, end);
             const Ptr<Object_08BE8700_source> source_end = end - bytes;
             const u32 middle = static_cast<u32>(signed_of(source_end - position) >> 6);
             vector->f4 = vector->f4 + bytes;
@@ -158,18 +158,18 @@ GT_FUNCTION(0x08BE8700u, func_08BE8700, Void, (Game &game, Ptr<Object_08BE5A78> 
                     put(game, destination + 4u, a);
                     put(game, destination + 8u, b);
                     for (u32 k = 0u; k < 5u; ++k) put(game, destination + 0xCu + k * 4u, floats[k]);
-                    func_089FB570(game, destination + 0x20u, address_of(Ptr<Object_08BE8700_source>(source)->f20));
-                    func_089FB570(game, destination + 0x30u, address_of(Ptr<Object_08BE8700_source>(source)->f30));
+                    assign_element_vector_and_word(game, destination + 0x20u, address_of(Ptr<Object_08BE8700_source>(source)->f20));
+                    assign_element_vector_and_word(game, destination + 0x30u, address_of(Ptr<Object_08BE8700_source>(source)->f30));
                 }
             }
-            func_08BE7828(game, position, position + bytes, temp);
+            fill_64byte_record_slots(game, position, position + bytes, temp);
         } else {
-            func_08BE834C(game, end, count - after, temp);
+            construct_record_copies_2(game, end, count - after, temp);
             const Ptr<Object_08BE7828_1> new_end = vector->f4 + ((count - after) << 6);
             vector->f4 = pointer_cast<Object_08BECEAC_2>(new_end);
             copy_entry_range_2(game, position, end, new_end);
             vector->f4 = vector->f4 + (after << 6);
-            func_08BE7828(game, position, end, temp);
+            fill_64byte_record_slots(game, position, end, temp);
         }
         put(game, temp, kVtable);
         destroy_range_and_free(game, &second_object);
@@ -187,9 +187,9 @@ GT_FUNCTION(0x08BE8700u, func_08BE8700, Void, (Game &game, Ptr<Object_08BE5A78> 
     if (!(total < size)) bytes = total << 6;
     const Ptr<Object_08BE5988> block = allocate_memory(game, bytes, 4u);
     const Ptr<Object_08BE5988> front = copy_entry_range_3(game, pointer_cast<Object_08BE7828>(vector->f0), position, block);
-    func_08BE84CC(game, front, count, value);
+    fill_construct_records_3(game, front, count, value);
     const Ptr<Object_08BE7828_1> back = copy_entry_range_3(game, position, vector->f4, front + (count << 6));
-    func_08BE5B74(game, pointer_cast<Object_08BE5B74>(vector->f0), vector->f4, frame.at(0u));
+    destroy_face_color_interpolator_elements(game, pointer_cast<Object_08BE5B74>(vector->f0), vector->f4, frame.at(0u));
     const Ptr<Object_08BE5988> old_block = pointer_cast<Object_08BE5988>(vector->f0);
     if (old_block != 0u) free_memory(game, old_block);
     vector->f8 = block + bytes;
@@ -379,7 +379,7 @@ GT_FUNCTION(0x08BE8DCCu, hStreamWriter_get_class, Word, (Game &game, Ptr<hStream
     return value;
 }
 
-GT_FUNCTION(0x08BE8DE8u, func_08BE8DE8, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
+GT_FUNCTION(0x08BE8DE8u, push_free_node, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
     if (node != 0u) {
         node->fC = g_08D76A30;
         g_08D76A30 = node;
@@ -560,7 +560,7 @@ GT_FUNCTION(0x08BE90C0u, func_08BE90C0, Word, (Game &game, Ptr<Object_08BE8F40> 
     return self;
 }
 
-// func_08B8C5DC with other constants:
+// read_word_pair_with_sentinel with other constants:
 GT_FUNCTION(0x08BE92ACu, func_08BE92AC, DoubleWord, (Game &game, Ptr<Object_08BE92AC> self)) {
     GT_FRAME(0x10u);
     u32 first = self->f0;
@@ -759,7 +759,7 @@ GT_FUNCTION(0x08BE9B60u, StringTree_erase_subtree, Void, (Game &game, Ptr<Object
 }
 
 // func_XXXXXXXX (empty container accessor): see get_empty_container (guard, object, destructor).
-GT_FUNCTION(0x08BE9C08u, func_08BE9C08, Word, (Game &game)) {
+GT_FUNCTION(0x08BE9C08u, get_mwidget_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
         if (g_08D76A28 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76A28)) != 0u) {
@@ -904,7 +904,7 @@ GT_FUNCTION(0x08BEAD88u, func_08BEAD88, Word, (Game &game, Ptr<Object_08808D54> 
     put(game, frame.at(8u), arg_lo);
     local_0[0] = static_lo;
     local_0[1] = static_hi;
-    return func_08BEAC80(game, owner, holder_source, address_of(local_0[0]), frame.at(8u));
+    return make_native_u32_method(game, owner, holder_source, address_of(local_0[0]), frame.at(8u));
 }
 
 GT_FUNCTION(0x08BEADD0u, func_08BEADD0, Word, (Game &game, Ptr<u32> self)) {

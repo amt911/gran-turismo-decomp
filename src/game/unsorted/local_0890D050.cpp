@@ -78,7 +78,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     constexpr u32 kSharedVtable = methods_08CC5708;
 
     Ptr<Object_08AF11A0> list = static_cast<u32>(operator_new(game, 0xCu));
-    func_08AF1FC0(game, list);
+    construct_list_state_holder(game, list);
     self->f10 = list;
     init_static(game, kGuard, kShared, kSharedVtable);
     self->f14 = kShared;
@@ -86,13 +86,13 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     self->f1C = 0u;
 
     list = static_cast<u32>(operator_new(game, 0xCu));
-    func_08AF1FC0(game, list);
+    construct_list_state_holder(game, list);
     self->f20.f0 = list;
     init_static(game, kGuard, kShared, kSharedVtable);
     self->f24 = kShared;
 
     list = static_cast<u32>(operator_new(game, 0xCu));
-    func_08AF1FC0(game, list);
+    construct_list_state_holder(game, list);
     self->f28 = list;
     init_static(game, kGuard, kShared, kSharedVtable);
 
@@ -335,7 +335,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(4u));
 
     fill_three_bytes(game, self->f28, 0u);
-    func_0890B5A0(game, self);
+    reset_all_channels_and_continue(game, self);
 }
 
 } // namespace gt::game

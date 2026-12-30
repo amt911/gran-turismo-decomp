@@ -22,7 +22,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x088B822Cu, func_088B822C, Word, (Game &game, Ptr<Object_088B723C> self, Ptr<Object_088B7F74_1> other, Ptr<Object_088B7F74_1> third)) {
-    return func_088B7F74(game, self, other, third);
+    return build_culled_position_list(game, self, other, third);
 }
 
 // Adds to the list `out` the nodes of `map` that a path from node key `from` may go to next (from, context, to are 4-byte node
@@ -47,7 +47,7 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
     // `out`, `context` and the other frame words are read back after every call, as the original does.
     const auto emit = [&](u32 at) { push_pooled_key_copy(game, word(game, frame.at(0x9Cu)), frame.at(at)); };
     const auto allowed = [&](Ptr<Object_088B6C1C_3> node) {
-        return func_088B6C1C(game, map, word(game, frame.at(0x98u)), from, node);
+        return test_target_between_key_points(game, map, word(game, frame.at(0x98u)), from, node);
     };
 
     const u32 from_group = from->f0;

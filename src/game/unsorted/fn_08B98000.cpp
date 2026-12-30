@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B98FB8u, create_object_from_shared_source, Void, (Game &game, Pt
     object_block->f8 = 1u;
     object_block->fC = object;
     put(game, frame.at(4u), object_block);
-    func_08B97820(game, frame.at(4u), object == 0u ? 0u : object + 0x20u, object);
+    replace_refcounted_slot(game, frame.at(4u), object == 0u ? 0u : object + 0x20u, object);
     // The object's value as the slot holds it now, not the address of the slot.
     load_next_listed_entry(game, local_0);
     release_block(game, word(game, frame.at(4u)));
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08B9A248u, func_08B9A248, Void, (Game &game, Ptr<Object_08B995D0> 
 
 // Builds an object of 0x2C bytes and one of 0x68 bytes that uses it and the shared pointer at `source` (+0 object, +4 block),
 // hands both on, and drops the local references.
-GT_FUNCTION(0x08B9A258u, func_08B9A258, Void, (Game &game, Ptr<Object_08B9A258> source)) {
+GT_FUNCTION(0x08B9A258u, construct_objects_from_shared_source, Void, (Game &game, Ptr<Object_08B9A258> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_C, 0xCu);
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08B9A258u, func_08B9A258, Void, (Game &game, Ptr<Object_08B9A258> 
     outer_block->f0 = methods_08CBFBF8;
     outer_block->f8 = 1u;
     put(game, frame.at(4u), outer_block);
-    func_08B97820(game, frame.at(4u), outer == 0u ? 0u : outer + 0x20u, outer);
+    replace_refcounted_slot(game, frame.at(4u), outer == 0u ? 0u : outer + 0x20u, outer);
     load_next_listed_entry(game, local_0);
     release_block(game, word(game, frame.at(4u)));
     release_block(game, word(game, frame.at(0x14u)));
@@ -316,7 +316,7 @@ GT_FUNCTION(0x08B9AB6Cu, Class_08CBFE28_delete_object, Void, (Game &game, Ptr<u3
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_0887B2EC(game, object);
+        destroy_holder_and_records(game, object);
     }
     operator_delete(game, object);
 }
@@ -1079,12 +1079,12 @@ GT_FUNCTION(0x08B9BC54u, func_08B9BC54, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08B9BD68u, func_08B9BD68, Word, (Game &game)) {
-    return static_cast<u32>(func_08B9BCB8(game));
+    return static_cast<u32>(get_global_list_record(game));
 }
 
 GT_FUNCTION(0x08B9BDC4u, func_08B9BDC4, DoubleWord, (Game &game)) {
     GT_FRAME(0x10u);
-    return func_08B9BCB8(game);
+    return get_global_list_record(game);
 }
 
 // func_XXXXXXXX (static linked object): see static_object_linked (guard, object, the pointer stored at +4).

@@ -138,7 +138,7 @@ GT_FUNCTION(0x088DD7D8u, set_up_all_race_entries, Void, (Game &game, Ptr<Object_
     {
         GT_FRAME(0x20u);
         for (; signed_of(index) < signed_of(func_088D9F80(game, self)); ++index) {
-            const u32 kind = func_088D636C(game, address_of(self->f4[0u]), index);
+            const u32 kind = get_race_entry_kind(game, address_of(self->f4[0u]), index);
             const u32 hidden = is_effective_flag_set(game, address_of(self->fC0->f0[index]));
             set_up_race_entry(game, self, index, kind, hidden, 0u);
         }
@@ -170,7 +170,7 @@ GT_FUNCTION(0x088DE5F4u, claim_next_free_car, Word, (Game &game, Ptr<Object_0886
             break;
         }
     }
-    func_088D9BBC(game, self, 0u, 0u);
+    stop_race_session_and_unlock(game, self, 0u, 0u);
     return found;
 }
 
@@ -194,7 +194,7 @@ GT_FUNCTION(0x088DE740u, stop_race_and_stamp_times, Void, (Game &game, Ptr<Objec
             car->f2D4 = static_cast<u32>(time >> 32);
             car->f2B4 = 0u;
         }
-        func_088D9BBC(game, self, 0u, 0u);
+        stop_race_session_and_unlock(game, self, 0u, 0u);
     }
       // the failed `index < count` test
     const Ptr<Object_088DC48C_holder> held = self->f594;

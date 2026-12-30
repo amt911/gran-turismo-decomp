@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C79828u, Ifstream_destroy, Void, (Game &game, Ptr<Object_08C7982
         self->f4 = 0u;
         self->fAC.f0 = methods_08CDB088;
     }
-    func_08B6543C(game, address_of(self->fAC));
+    destroy_callback_list_and_reference(game, address_of(self->fAC));
 }
 
 } // namespace gt::game

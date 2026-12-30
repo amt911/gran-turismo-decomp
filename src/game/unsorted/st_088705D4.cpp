@@ -70,7 +70,7 @@ GT_FUNCTION(0x08875F1Cu, pop_last_table_entry, Void, (Game &game, Ptr<Object_088
 // Destructor of the object at a0: destroys the three sub-objects at +0x40..+0x48 (virtual slot 0x2C, then cleared), sets the
 // vtable pair at +0x54/+0x58 to 0x08CC2590/0x08CC26B4, destroys the four sub-objects at +0x118..+0xDC and four at +0xC0..+0x6C
 // (virtual slot 0), resets the vtable pair, then drops the shared block at +0x50 (virtual slot 8, then slot 0xC tail-called).
-GT_FUNCTION(0x088829A0u, func_088829A0, Void, (Game &game, Ptr<Object_088829A0> self)) {
+GT_FUNCTION(0x088829A0u, destroy_subobjects_and_shared_block, Void, (Game &game, Ptr<Object_088829A0> self)) {
     u32 block;
     {
         GT_FRAME(0x20u);

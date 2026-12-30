@@ -154,7 +154,7 @@ GT_FUNCTION(0x088CCE44u, scroll_entry_window, Void, (Game &game, Ptr<Object_088C
         }
 
         gt_libc_page_heap_heap_lock(game, state);
-        func_088CB7F0(game, state, object, next_stepper, extra);
+        compute_source_placement_points(game, state, object, next_stepper, extra);
     }
     gt_libc_page_heap_heap_unlock(game, state);
 }

@@ -545,7 +545,7 @@ GT_FUNCTION(0x08C17E04u, partial_sort_entries, Void, (Game &game, Ptr<Object_08A
 // v0 = the iterator on every path. v1 is the callee's on the insert_unique paths (the original copies that iterator into it)
 // and the predecessor's/successor's leftover otherwise; no caller reads it (0x08B3D8E4 is the one that calls this), so the
 // registration compares v0 only.
-GT_FUNCTION(0x08C518D4u, func_08C518D4, Word, (Game &game, Ptr<Object_08C51360> tree, Ptr<Object_08B5F174> hint, Ptr<Object_08C51360_3> value)) {
+GT_FUNCTION(0x08C518D4u, insert_string_tree_node_with_hint, Word, (Game &game, Ptr<Object_08C51360> tree, Ptr<Object_08B5F174> hint, Ptr<Object_08C51360_3> value)) {
     GT_FRAME(0x40u);
     const auto insert_at = [&](Ptr<Object_08B5F174> x, Ptr<Object_08B5F174> y) { return insert_node_at_2(game, tree, x, y, value); };
     const auto insert_unique = [&] {

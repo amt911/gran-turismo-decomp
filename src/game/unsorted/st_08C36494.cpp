@@ -161,7 +161,7 @@ GT_FUNCTION(0x08C3B134u, make_paired_object_4, Void, (Game &game, Ptr<Object_088
 }
 
 // Destroys the holders (4 bytes each) in [first, last).
-GT_FUNCTION(0x08C3BACCu, func_08C3BACC, Void, (Game &game, Ptr<u32> first, u32 last, u32)) {
+GT_FUNCTION(0x08C3BACCu, destroy_four_byte_holder_range, Void, (Game &game, Ptr<u32> first, u32 last, u32)) {
     GT_FRAME(0x10u);
     for (u32 cursor = first; cursor != last; cursor += 4u) {
         gt_core_holder_destroy(game, cursor);
@@ -205,10 +205,10 @@ GT_FUNCTION(0x08C3BBB8u, insert_holder_at, Void, (Game &game, Ptr<Object_08B8A03
         bytes = doubled < size ? 0xFFFFFFFCu : doubled * 4u;
     }
     const Ptr<u32> storage = allocate_memory(game, bytes, 4u);
-    const Ptr<Object_08C3BBB8_middle> middle = func_08C3BB54(game, vector->f0, position, storage);
+    const Ptr<Object_08C3BBB8_middle> middle = copy_u32_range_for_holder_vector(game, vector->f0, position, storage);
     if (middle != 0u) func_08AB6F6C(game, middle, value);
-    const Ptr<Object_08B859C4_1> moved_end = func_08C3BB54(game, position, vector->f4, address_of(middle->f4));
-    func_08C3BB10(game, vector->f0, vector->f4, frame.at(0u));
+    const Ptr<Object_08B859C4_1> moved_end = copy_u32_range_for_holder_vector(game, position, vector->f4, address_of(middle->f4));
+    destroy_holders_via_helper(game, vector->f0, vector->f4, frame.at(0u));
     const Ptr<u32> old_begin = vector->f0;
     if (old_begin != 0u) free_memory(game, old_begin);
     const u32 capacity_end = storage + bytes;

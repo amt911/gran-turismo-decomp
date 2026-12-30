@@ -159,7 +159,7 @@ GT_FUNCTION(0x08A43288u, add_attribute, Void, (Game &game, Ptr<Object_08A43288> 
     String_assign(game, address_of(object->f44), value);
     String_copy(game, key, name);
     func_08A40C24(game, entry_holder, object_holder);
-    const u64 answer = func_08C1C1A8(game, address_of(self->f2C), key);
+    const u64 answer = insert_attribute_string_key(game, address_of(self->f2C), key);
     const u32 position = static_cast<u32>(answer);
     put(game, frame.at(0x24u), static_cast<u32>(answer >> 32));
     const u32 inserted = u8_at(game, frame.at(0x24u));

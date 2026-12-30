@@ -31,7 +31,7 @@ u32 trunc_unsigned(float value) {
 } // namespace
 
 // writes a command of 0x13 words for each entry of the list that passes the tests, then one for the selected element
-GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, Ptr<Object_088F4AB8> self, Ptr<Car> car, Ptr<Object_088A4218> selector, Ptr<Object_088AA698> list)) {
+GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Object_088F4AB8> self, Ptr<Car> car, Ptr<Object_088A4218> selector, Ptr<Object_088AA698> list)) {
     constexpr u32 kCarVector = 0x6Cu;
     constexpr u32 kCarCopy = 0x18u;
     constexpr u32 kFirstTriple = 0x24u;

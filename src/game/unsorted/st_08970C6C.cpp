@@ -286,7 +286,7 @@ GT_FUNCTION(0x08978950u, mUpdateContext_create_and_configure_handle, Word, (Game
     local_0.fC = second_constant;
     local_0.f0 = 0u;
     local_0.f4 = 0u;
-    func_089A94B8(game, current, &local_0);
+    copy_four_words_to_self_block(game, current, &local_0);
     const Ptr<Object_089A94B8> object = self->f180;
     const u32 result = call_virtual(game, object, 0x18Cu, {object}).v0;
     put8(game, self + 0x1B4u, 0u);

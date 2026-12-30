@@ -168,8 +168,8 @@ GT_FUNCTION(0x089E2EE4u, mImageFace_property_map, Word, (Game &game, Ptr<Object_
 // is set), then hands the entry reached to 0x089E7C4C. Returns 1 when it did, 0 when the walk ran out.
 GT_FUNCTION(0x089E7F74u, move_selection_right, Word, (Game &game, Ptr<mIconBox> self, s32 remaining)) {
     GT_FRAME(0x20u);
-    s32 index = signed_of(func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)));
-    const u32 span = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
+    s32 index = signed_of(compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self)));
+    const u32 span = compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self));
     while (remaining > 0 && index >= 0) {
         index += 1;
         if (index == signed_of(self->f154)) index = (self->f150 & 2u) != 0u ? 0 : -1;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x089E7F74u, move_selection_right, Word, (Game &game, Ptr<mIconBox> 
         const u32 entry = get_cell_index(game, self, static_cast<u32>(index), span);
         if (has_item_flag_bit20(game, pointer_cast<Object_089699D8>(self), entry) == 0u && has_item_flag_bit17(game, pointer_cast<Object_089699D8>(self), entry) != 0u) {
             remaining -= 1;
-            if (func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)) == static_cast<u32>(index)) index = -1;
+            if (compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self)) == static_cast<u32>(index)) index = -1;
         }
     }
     if (index < 0) {
@@ -192,7 +192,7 @@ GT_FUNCTION(0x089E7F74u, move_selection_right, Word, (Game &game, Ptr<mIconBox> 
 GT_FUNCTION(0x089F6EF0u, mFadeActor_property_map, Word, (Game &game, Ptr<mFadeActor> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089F6EF0_object> object = func_08C0C010(game);
+        const Ptr<Object_089F6EF0_object> object = get_fade_actor_property_map(game);
         if (object->f14 != 0u) return object;
     }
     return mActor_property_map(game, pointer_cast<mNode>(self));
@@ -202,7 +202,7 @@ GT_FUNCTION(0x089F6EF0u, mFadeActor_property_map, Word, (Game &game, Ptr<mFadeAc
 GT_FUNCTION(0x089F89E4u, func_089F89E4, Word, (Game &game, Ptr<Object_089F7908> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089F89E4_object> object = func_08C0C7A0(game);
+        const Ptr<Object_089F89E4_object> object = get_static_map_names_tree(game);
         if (object->f14 != 0u) return object;
     }
     return func_089D7D14(game, address_of(self->f0));

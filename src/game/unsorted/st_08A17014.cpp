@@ -168,9 +168,9 @@ GT_FUNCTION(0x08A19728u, join_path_parts, Word, (Game &game, Ptr<Object_08A19728
     length += gt_libc_strlen(game, suffix);
     if (length >= limit) return 0u;
     *out = 0u;
-    func_08B7B9AC(game, out, prefix);
-    func_08B7B9AC(game, out, middle);
-    func_08B7B9AC(game, out, suffix);
+    append_c_string_at_end(game, out, prefix);
+    append_c_string_at_end(game, out, middle);
+    append_c_string_at_end(game, out, suffix);
     return 1u;
 }
 

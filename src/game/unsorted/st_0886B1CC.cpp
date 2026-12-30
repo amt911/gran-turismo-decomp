@@ -76,18 +76,18 @@ GT_FUNCTION(0x0886B1CCu, handle_tagged_message, Word, (Game &game, Ptr<Object_08
         return 0u;
     }
     GT_LOCAL(Object_08AC28B8, second_stream, 8u);
-    func_08AC2730(game, address_of(second_stream), source, 0u);
+    lookup_variable_stride_entry(game, address_of(second_stream), source, 0u);
     const u32 second = func_08AC28B8(game, &second_stream);
     func_08AC26DC(game);
     GT_LOCAL(Object_08AC2900, first_stream, 4u);
-    func_08AC2730(game, address_of(first_stream), source, 1u);
+    lookup_variable_stride_entry(game, address_of(first_stream), source, 1u);
     const u32 first = func_08AC2900(game, &first_stream);
     func_08AC26DC(game);
     GT_LOCAL(Object_08AC2900, third_stream, 0u);
-    func_08AC2730(game, address_of(third_stream), source, 2u);
+    lookup_variable_stride_entry(game, address_of(third_stream), source, 2u);
     const u32 third = func_08AC2900(game, &third_stream);
     func_08AC26DC(game);
-    func_0886B1AC(game, object, second, first, third);
+    invoke_callback_with_bound_argument(game, object, second, first, third);
     return 1u;
 }
 

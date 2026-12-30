@@ -18,7 +18,7 @@ GT_FUNCTION(0x08879FC8u, shut_down_match_and_read_record, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0886AB7C> found = func_0886B2F4(game, self->f0);
-        if (found != 0u && func_0886A950(game, found, text_08CA008C) != 0u) {
+        if (found != 0u && compare_object_tag_string(game, found, text_08CA008C) != 0u) {
             shut_down_2(game, found);
         }
     }

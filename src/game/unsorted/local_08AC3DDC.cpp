@@ -37,7 +37,7 @@ GT_FUNCTION(0x08AC3DDCu, set_path_and_check_directory, Word, (Game &game, Ptr<Ob
     const u32 length = gt_libc_strlen(game, name) - 1u;
     if (length < 0x7Eu) {
         if (static_cast<s8>(self->f236[length]) != 0x2F) {
-            func_08B7B9AC(game, address_of(self->f236[0u]), data_08CB4704);
+            append_c_string_at_end(game, address_of(self->f236[0u]), data_08CB4704);
         }
     }
     self->f1B5 = 1u;

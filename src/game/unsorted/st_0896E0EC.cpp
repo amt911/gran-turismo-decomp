@@ -135,7 +135,7 @@ GT_FUNCTION(0x0896F5ACu, mWidget_send_event_if_enabled, Word, (Game &game, Ptr<m
 
 // Notifies the object (a0) about `sender` (a2) and `child` (a1), then sends it the event named at 0x08CA2B54 when its two
 // enable bits are set. Returns the handler's result, or 0.
-GT_FUNCTION(0x0897006Cu, func_0897006C, Word, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_08809BB0_1> child, u32 sender)) {
+GT_FUNCTION(0x0897006Cu, mWidget_notify_object_of_child, Word, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_08809BB0_1> child, u32 sender)) {
     Frame frame(game, 0x50u);
     if (call_virtual(game, sender, 0x118u, {sender}).v0 == object && child != 0u) {
         const Ptr<Object_08968668> found = mRenderContext_getRootWindow(game, child);

@@ -312,7 +312,7 @@ GT_FUNCTION(0x08858BE0u, mCarObject_construct_2, Void, (Game &game, Ptr<mCarObje
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD128;
     const Ptr<Object_088A3654> member = static_cast<u32>(operator_new(game, 0x430u));
-    func_088A4D18(game, member);
+    construct_mcar_object_member(game, member);
     self->f14.f0 = member;
     if (g_08D751F0->f0 == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D751F0))) != 0) {
         g_08D751F8 = methods_08CBF308;
@@ -331,7 +331,7 @@ GT_FUNCTION(0x08858C90u, mCarObject_construct, Void, (Game &game, Ptr<mCarObject
     }
     self->f0 = methods_08CBD128;
     const Ptr<Object_088A3654> member = static_cast<u32>(operator_new(game, 0x430u));
-    func_088A4D18(game, member);
+    construct_mcar_object_member(game, member);
     self->f14.f0 = member;
     const Ptr<Object_08858C90_handle> handle = address_of(self->f14);
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D751F0);

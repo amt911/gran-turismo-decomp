@@ -180,7 +180,7 @@ GT_FUNCTION(0x08A6FC50u, hString_get_element, Word, (Game &game, Ptr<hString> de
     GT_LOCAL(Object_08C24838, text, 4u);
     GT_LOCAL(u32, temp, 8u);
     const Ptr<u8> byte_address = table->f14 + index;
-    func_08C24838(game, &text, 1u, sext(*byte_address, 8u), frame.at(1u));
+    construct_string_from_signed_byte(game, &text, 1u, sext(*byte_address, 8u), frame.at(1u));
     StringObject_make(game, &temp, &text.f0);
     Holder_copy_3(game, destination, &temp);
     gt_core_holder_destroy(game, &temp);
@@ -230,15 +230,15 @@ GT_FUNCTION(0x08B272D4u, insert_window_byte, Void, (Game &game, Ptr<Object_08B27
     *value_half = slot_short;
 }
 
-GT_FUNCTION(0x08B8E6C0u, func_08B8E6C0, Word, (Game &game, Ptr<Object_08B8E6C0> self, u32 node, u32 wanted, u32 extra)) {
+GT_FUNCTION(0x08B8E6C0u, find_tree_node_with_extra, Word, (Game &game, Ptr<Object_08B8E6C0> self, u32 node, u32 wanted, u32 extra)) {
     return find_in_tree(game, self, node, wanted, extra, 0x08B8E6C0u);
 }
 
-GT_FUNCTION(0x08B9A4C4u, func_08B9A4C4, Word, (Game &game, u32 self, u32 node, u32 wanted, u32 extra)) {
+GT_FUNCTION(0x08B9A4C4u, find_in_tree_2, Word, (Game &game, u32 self, u32 node, u32 wanted, u32 extra)) {
     return find_in_tree(game, self, node, wanted, extra, 0x08B9A4C4u);
 }
 
-GT_FUNCTION(0x08BA3AD4u, func_08BA3AD4, Word, (Game &game, u32 self, u32 node, u32 wanted, u32 extra)) {
+GT_FUNCTION(0x08BA3AD4u, find_in_tree_3, Word, (Game &game, u32 self, u32 node, u32 wanted, u32 extra)) {
     return find_in_tree(game, self, node, wanted, extra, 0x08BA3AD4u);
 }
 

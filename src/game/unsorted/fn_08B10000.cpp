@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B10300u, start_callback_thread, Void, (Game &game)) {
 // return the word at 0x08D47498.
 GT_FUNCTION(0x08B10348u, release_global_and_get_value, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    func_08B1B99C(game, g_08D4749C);
+    destroy_and_delete_global_thread(game, g_08D4749C);
     g_08D4749C = 0u;
     return g_08D47498;
 }
@@ -318,14 +318,14 @@ GT_FUNCTION(0x08B10A40u, process_pending_and_call_virtual, Void, (Game &game, Pt
 }
 
 // enqueue_request(this, request *r): under this's lock (+0x14) and r's (+0x4), r's state +0xA4 is cleared and
-// func_08B1FBEC(+0x40, r + 0x3C).
+// append_node_to_doubly_linked_list(+0x40, r + 0x3C).
 GT_FUNCTION(0x08B10BB4u, enqueue_request, Void, (Game &game, Ptr<Object_08B0CE24> self, Ptr<Object_08B10BB4_1> request)) {
     {
         GT_FRAME(0x20u);
         (void)RecursiveLock_acquire(game, address_of(self->f14));
         (void)RecursiveLock_acquire(game, address_of(request->f4));
         put(game, request + 164u, 0u);
-        (void)func_08B1FBEC(game, self + 64u, request + 60u);
+        (void)append_node_to_doubly_linked_list(game, self + 64u, request + 60u);
         (void)RecursiveLock_release(game, address_of(request->f4));
     }
     RecursiveLock_release(game, address_of(self->f14));
@@ -363,7 +363,7 @@ GT_FUNCTION(0x08B10DC4u, move_to_second_list, Void, (Game &game, Ptr<Object_08B1
         remove_node_if_present(game, self + 0x40u, list);
         RecursiveLock_acquire(game, address_of(other->f4));
         put(game, other + 0xA4u, 1u);
-        func_08B1FBEC(game, self + 0x4Cu, list);
+        append_node_to_doubly_linked_list(game, self + 0x4Cu, list);
         RecursiveLock_release(game, address_of(other->f4));
         signal_waiter_locked(game, self + 0x64u);
     }
@@ -515,7 +515,7 @@ GT_FUNCTION(0x08B117B4u, queue_node_and_signal, Void, (Game &game, Ptr<Object_08
         RecursiveLock_acquire(game, address_of(self->f14));
         RecursiveLock_acquire(game, address_of(other->f4));
         put(game, other + 0xA4u, 1u);
-        func_08B1FBEC(game, self + 0x4Cu, other + 0x3Cu);
+        append_node_to_doubly_linked_list(game, self + 0x4Cu, other + 0x3Cu);
         RecursiveLock_release(game, address_of(other->f4));
         signal_waiter_locked(game, self + 0x64u);
     }
@@ -579,7 +579,7 @@ GT_FUNCTION(0x08B11AC0u, func_08B11AC0, Word, (Game &game, Ptr<Object_08B0CE24> 
     put(game, self + 0x274u, 0u);
     put(game, self + 0x278u, 0u);
     put8(game, self + 0x27Cu, 0u);  // the delay slot of the jal
-    func_08B2BD24(game, self + 0x280u);
+    construct_embedded_mutex_block(game, self + 0x280u);
     put(game, self + 0x2D0u, 0u);
     self->f4D4 = 0u;  // the delay slot of the jal
     init_module_from_path(game, address_of(self->f4D8), text_08CB4B44);
@@ -590,11 +590,11 @@ GT_FUNCTION(0x08B11AC0u, func_08B11AC0, Word, (Game &game, Ptr<Object_08B0CE24> 
     return gt_libc_memset(game, self + 0x2D4u, 0u, 0x200u);
 }
 
-// func_08B11BF0 (a0 = self, a1, a2, a3 passed on): initialises the object at self. It runs Class_08CD7CA8_construct with the arguments as they came in and
+// construct_base_named_object (a0 = self, a1, a2, a3 passed on): initialises the object at self. It runs Class_08CD7CA8_construct with the arguments as they came in and
 // then construct_and_register_2(self + 0xA0), sets the two vtable words, the fields at 0x1AC, 0x1B0, 0x1B4, 0x230-0x27C, 0x2D0, 0x4D4, 0x10, then calls
-// LightMutex_create for +0x1B8 and +0x1E0, func_08B2BD24 for +0x280, init_module_from_path for +0x4D8, libc_strncpy for +0xAC (a2 = 0x80), gt_libc_memset
+// LightMutex_create for +0x1B8 and +0x1E0, construct_embedded_mutex_block for +0x280, init_module_from_path for +0x4D8, libc_strncpy for +0xAC (a2 = 0x80), gt_libc_memset
 // for +0x12C (a2 = 0x80) and tail-calls gt_libc_memset(self + 0x2D4, 0, 0x200).
-GT_FUNCTION(0x08B11BF0u, func_08B11BF0, Void, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> arg1, Ptr<u8> arg2, u32 arg3)) {
+GT_FUNCTION(0x08B11BF0u, construct_base_named_object, Void, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> arg1, Ptr<u8> arg2, u32 arg3)) {
     GT_FRAME(0x20u);
     const u32 minus_one = 0xFFFFFFFFu;
     {
@@ -615,7 +615,7 @@ GT_FUNCTION(0x08B11BF0u, func_08B11BF0, Void, (Game &game, Ptr<Object_08B0CE24> 
     put8(game, self + 0x258u, 0u);
     for (const u32 offset : {0x264u, 0x268u, 0x26Cu, 0x270u, 0x274u, 0x278u}) put(game, self + offset, 0u);
     put8(game, self + 0x27Cu, 0u);
-    func_08B2BD24(game, self + 0x280u);
+    construct_embedded_mutex_block(game, self + 0x280u);
     put(game, self + 0x2D0u, 0u);
     self->f4D4 = 0u;
     init_module_from_path(game, address_of(self->f4D8), text_08CB4B44);
@@ -645,13 +645,13 @@ GT_FUNCTION(0x08B11E84u, Class_08CD7D60_is_under_base_path, Word, (Game &game, P
     return is_path_prefix(game, object, path);
 }
 
-// open_file_at_offset(_, a, b) -> the handle open_tracked_file(a, 1, 0) when func_08B33B30(it, ., b, 0, 0) says its second word isn't negative (else -1 after
+// open_file_at_offset(_, a, b) -> the handle open_tracked_file(a, 1, 0) when seek_file_with_retry(it, ., b, 0, 0) says its second word isn't negative (else -1 after
 // close_handle_with_retry(it)); -1 for a negative handle.
 GT_FUNCTION(0x08B11F8Cu, open_file_at_offset, Word, (Game &game, Ptr<Object_08B0CE24>, Ptr<u8> a, u32 b)) {
     GT_FRAME(0x10u);
     const u32 handle = open_tracked_file(game, a, 1u, 0u);
     if (static_cast<s32>(handle) < 0) return 0xFFFFFFFFu;
-    const u64 result = func_08B33B30(game, handle, 1u, b, 0u, 0u);
+    const u64 result = seek_file_with_retry(game, handle, 1u, b, 0u, 0u);
     if (static_cast<s32>(static_cast<u32>(result >> 32)) >= 0) {
         return handle;
     }
@@ -726,12 +726,12 @@ GT_FUNCTION(0x08B12174u, func_08B12174, DoubleWord, (Game &game, Ptr<Object_08B0
     return pair(word(game, self + 0x274u), 0x0u);
 }
 
-// Class_08CD7D60_send_kind_nine_message(out, object, source) -> out: func_08B11A98(out, object, source), kind 9, then object's
+// Class_08CD7D60_send_kind_nine_message(out, object, source) -> out: construct_kind_nine_message_output(out, object, source), kind 9, then object's
 // virtual +0xA4 (object, out, func_08B17A98(source's +0x50)) inside func_08B17AA8.
 GT_FUNCTION(0x08B121BCu, Class_08CD7D60_send_kind_nine_message, Word, (Game &game, Ptr<Object_08B0CE24> out, Ptr<Object_08B121BC_1> object, Ptr<Object_08B121BC_2> source)) {
     const u32 inner = source->f50;
     GT_FRAME(0x10u);
-    (void)func_08B11A98(game, out);
+    (void)construct_kind_nine_message_output(game, out);
     out->f0 = 9u;
     const u32 value = func_08B17A98(game, inner);
     call_pointer(game, object->f0->fA4, {object, out, value});
@@ -813,7 +813,7 @@ GT_FUNCTION(0x08B125A8u, Class_08CD7D60_reset_index_locked, Word, (Game &game, P
 // base constructor, then the node at +0x4F0 goes to the head of the list g_08D77350
 GT_FUNCTION(0x08B125F0u, func_08B125F0, Word, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> first, u32 second, u32 third)) {
     GT_FRAME(0x10u);
-    func_08B11BF0(game, self, first, second, third);
+    construct_base_named_object(game, self, first, second, third);
     const u32 old_head = g_08D77350;
     const Ptr<Object_08B125F0_result> node = address_of(self->f4F0);
     node->f4 = self;
@@ -932,7 +932,7 @@ GT_FUNCTION(0x08B13038u, get_entry_by_packed_offset, Word, (Game &game, Ptr<Obje
 }
 
 // 0x08B13358 (self = this): 0x08B2EEB8(this + 0x4D8), 0x08B1D7F0(0x08CB4B88, 0) and platform::preacc_86debd66(its result) finishes.
-GT_FUNCTION(0x08B13358u, func_08B13358, Word, (Game &game, Ptr<Object_08B0CE24> self)) {
+GT_FUNCTION(0x08B13358u, Class_08CD7D60_finish_module_load_preacc, Word, (Game &game, Ptr<Object_08B0CE24> self)) {
     GT_FRAME(0x10u);
     u32 selected;
     {
@@ -1108,7 +1108,7 @@ GT_FUNCTION(0x08B137E0u, get_or_load_cached_block, Word, (Game &game, Ptr<Object
         if (buffer != 0u) break;
         const u32 evicted = self->f4D4 - 1u;
         self->f4D4 = evicted;
-        func_08B2C124(game, heap, self->f2D4[evicted].f0);
+        remove_cached_entry_by_key(game, heap, self->f2D4[evicted].f0);
     }
     s32 held = static_cast<s32>(self->f4D4);
     key &= 0xFFFFu;
@@ -1118,7 +1118,7 @@ GT_FUNCTION(0x08B137E0u, get_or_load_cached_block, Word, (Game &game, Ptr<Object
     if (held == 0x40) {
         const u32 oldest = self->f4CC;
         self->f4D4 = 0x3Fu;
-        func_08B2C124(game, heap, oldest);
+        remove_cached_entry_by_key(game, heap, oldest);
         held = static_cast<s32>(self->f4D4);
     }
     s32 position = 0;
@@ -1167,7 +1167,7 @@ GT_FUNCTION(0x08B137E0u, get_or_load_cached_block, Word, (Game &game, Ptr<Object
 
 // Class_08CD7D60_find_entry_by_path(self, out, cursor): under the lock at self + 0x1B8 a table-driven scan (class bytes at 0x08C92BC0 indexed
 // by the byte a node points to). node = get_or_load_cached_block(self, 0, 0); then repeatedly the next piece after `cursor`
-// (find_component_end, skip_leading_slashes) is matched with func_08B130D4(self, node, cursor, length); a null node fails (0). A class
+// (find_component_end, skip_leading_slashes) is matched with binary_search_folded_name_table(self, node, cursor, length); a null node fails (0). A class
 // with bit 0 set in the old node chains through skip_length_prefixed_entry and get_or_load_cached_block with a running index; otherwise the
 // matched node's class bits decide: with a non-zero byte at the piece end, bit 0 clear fails, else the scan continues
 // on the next piece; with a zero byte the result record `out` is filled (out+0 = 0, kind in +4, +8, +0x10, +0x14,
@@ -1194,7 +1194,7 @@ GT_FUNCTION(0x08B13B84u, Class_08CD7D60_find_entry_by_path, Word, (Game &game, P
         bool next_piece = false;
         while (!next_piece) {
             const u32 old_class = class_of(address_of(node->f0));
-            node = func_08B130D4(game, self, node, cursor, length);
+            node = binary_search_folded_name_table(game, self, node, cursor, length);
             if (node == 0u) return done(0u);
             if ((old_class & 1u) != 0u) {
                 const u32 node_class = class_of(address_of(node->f0));

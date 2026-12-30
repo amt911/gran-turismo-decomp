@@ -331,7 +331,7 @@ GT_FUNCTION(0x0898FF78u, func_0898FF78, Void, (Game &game)) {
 
 GT_FUNCTION(0x0898FFC8u, func_0898FFC8, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BF08A8(game);
+    const Ptr<Object_0896BF44> list = get_empty_textbox_face_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;

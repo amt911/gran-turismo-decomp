@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B9ED30u, Class_08CC05F8_clone_object, Word, (Game &game, Ptr<Obj
 
 // Erases the shared pointers [a1, a2) from the vector a0: the tail is assigned down keeping the reference counts,
 // 0x08BA8FB0 destroys the leftover ones and the end pointer moves back. Returns a1.
-GT_FUNCTION(0x08BA9710u, func_08BA9710, Void, (Game &game, Ptr<Object_08BA9710> vector, Ptr<Object_08BA8FB0> first, Ptr<Object_08BA9710_2> last)) {
+GT_FUNCTION(0x08BA9710u, erase_shared_pointer_range, Void, (Game &game, Ptr<Object_08BA9710> vector, Ptr<Object_08BA8FB0> first, Ptr<Object_08BA9710_2> last)) {
     GT_FRAME(0x50u);
     const Saved saved(game.rt, game.ctx, frame, {{30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {17u, 0x24u}, {31u, 0x44u},
                                        {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {16u, 0x20u}});
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08BA9710u, func_08BA9710, Void, (Game &game, Ptr<Object_08BA9710> 
             destination->f4 = block;
         }
     }
-    func_08BA8FB0(game, destination, vector->f4, frame.at(0u));
+    release_erased_shared_pointers(game, destination, vector->f4, frame.at(0u));
     const u32 removed = (word(game, frame.at(0x10u)) - first) & ~7u;
     vector->f4 = vector->f4 - removed;
 }

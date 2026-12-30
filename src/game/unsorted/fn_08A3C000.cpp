@@ -492,7 +492,7 @@ GT_FUNCTION(0x08A3E4F8u, mGpb_construct_3, Word, (Game &game, Ptr<mGpb> self, u3
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CD13B0;
     const Ptr<Object_08A3D710> allocated = static_cast<u32>(operator_new(game, 0x1Cu));
-    func_08B0B06C(game, pointer_cast<Object_08B0B06C>(allocated));
+    reset_08(game, pointer_cast<Object_08B0B06C>(allocated));
     const Ptr<Object_08A3E4F8_inner> inner = address_of(self->f14);
     inner->f0 = allocated;
     if (g_08D77170->f0 == 0u) {
@@ -517,7 +517,7 @@ GT_FUNCTION(0x08A3E5BCu, mGpb_construct, Void, (Game &game, Ptr<mGpb> self)) {
     }
     self->f0 = methods_08CD13B0;
     const Ptr<Object_08A3D710> member = static_cast<u32>(operator_new(game, 0x1Cu));
-    func_08B0B06C(game, pointer_cast<Object_08B0B06C>(member));
+    reset_08(game, pointer_cast<Object_08B0B06C>(member));
     self->f14.f0 = member;
     const Ptr<Object_08A3E4F8_inner> handle = address_of(self->f14);
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D77170);

@@ -22,10 +22,10 @@ using namespace structured;
 
 // Destructor of the object at `self`: destroys its members at +0x40 and +8, then releases the shared pointer whose control block is at +4
 // (use count at +4, weak count at +8; virtual slot 8 disposes, the tail jump to slot 0xC destroys).
-GT_FUNCTION(0x08962A20u, func_08962A20, Word, (Game &game, Ptr<Object_08962918> self)) {
+GT_FUNCTION(0x08962A20u, destroy_shared_object, Word, (Game &game, Ptr<Object_08962918> self)) {
     GT_FRAME(0x10u);
     func_08B28BE0(game);
-    const u32 left = func_08BE4084(game, address_of(self->f8));
+    const u32 left = destroy_block_nodes_and_mutex(game, address_of(self->f8));
     const Ptr<Object_08962A20_block> block = self->f4;
     if (block == 0u) return left;
     if (!count_down(game, block + 4u)) return 1u;
@@ -62,12 +62,12 @@ GT_FUNCTION(0x08AD71F8u, initialize_voice_pool_2, Word, (Game &game, Ptr<Object_
     local_8.f0 = 0u;
     func_08C3E1CC(game, block, count, &local_8);
     self->f38 = bytes + self->f34;  // read again: the constructor may write the header
-    func_08B2AE10(game, address_of(self->f40), count);
-    func_08B2AE10(game, address_of(self->f50), count);
-    func_08B2AE10(game, address_of(self->f60), count);
-    func_08B2AE10(game, address_of(self->f70), count);
-    func_08B2AE10(game, address_of(self->f80), count);
-    return func_08B2AE10(game, address_of(self->f90), count);
+    construct_bitset_for_pool(game, address_of(self->f40), count);
+    construct_bitset_for_pool(game, address_of(self->f50), count);
+    construct_bitset_for_pool(game, address_of(self->f60), count);
+    construct_bitset_for_pool(game, address_of(self->f70), count);
+    construct_bitset_for_pool(game, address_of(self->f80), count);
+    return construct_bitset_for_pool(game, address_of(self->f90), count);
 }
 
 // Pushes a request of seven words (and a zero eighth) into the ring of 32-byte entries of the global at 0x08D41AD0, under two semaphores,

@@ -33,7 +33,7 @@ GT_FUNCTION(0x08BABEFCu, Class_08CC2020_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC2020;
-        func_088978B4(game, address_of(self->f20));
+        release_held_object_2(game, address_of(self->f20));
         self->f0 = methods_08CC3E60;
     }
     operator_delete(game, self);

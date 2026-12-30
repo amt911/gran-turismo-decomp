@@ -81,14 +81,14 @@ GT_FUNCTION(0x089B5E70u, mOptionMenu_incIndex, Word, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x089B72F4u, mOptionMenu_property_map, Word, (Game &game, Ptr<Object_0896F9DC> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089B72F4_state> state = func_08BFE51C(game);
+        const Ptr<Object_089B72F4_state> state = get_option_menu_property_map(game);
         if (state->f14 != 0u) return state;
     }
     return mBox_property_map(game, object);
 }
 
 // With the word at +0x124 set, runs 0x089B7574 or, when the byte at +0x158 is set, 0x089B80AC and returns 2; else goes to 0x0896F9DC.
-GT_FUNCTION(0x089B82A0u, func_089B82A0, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 item, u32 value)) {
+GT_FUNCTION(0x089B82A0u, mOptionMenu_handle_item_with_flag_override, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 item, u32 value)) {
     {
         GT_FRAME(0x10u);
         if (object->f124 != 0u) {
@@ -135,7 +135,7 @@ GT_FUNCTION(0x089B9B3Cu, mNodeGroup_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x089B9C7Cu, mNodeGroup_property_map, Word, (Game &game, Ptr<mNodeGroup> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089B9C7C_state> state = func_08BFE5F4(game);
+        const Ptr<Object_089B9C7C_state> state = get_node_group_property_map(game);
         if (state->f14 != 0u) return state;
     }
     return mNode_property_map(game, pointer_cast<mNode>(object));

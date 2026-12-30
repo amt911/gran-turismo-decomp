@@ -61,7 +61,7 @@ u32 flag_convert(Game &game, u32 descriptor, u32 target, bool full_when_set, u32
 
 } // namespace
 
-GT_FUNCTION(0x08C215DCu, func_08C215DC, Word, (Game &game, Ptr<Object_08A616CC> descriptor, Ptr<Object_08A61584> target)) {
+GT_FUNCTION(0x08C215DCu, Class_08CD2B88_convert_flag_true, Word, (Game &game, Ptr<Object_08A616CC> descriptor, Ptr<Object_08A61584> target)) {
     return flag_convert(game, descriptor, target, true, 1u, 0u);
 }
 

@@ -32,7 +32,7 @@ GT_FUNCTION(0x08885B50u, swap_buffer_and_advance_time, Void, (Game &game, Ptr<Ob
 
 // a0 = this: destroys the members at +0x190 and +0x194 through their virtual +0x2C, runs the base teardown 0x08884B98,
 // frees the blocks behind +0x188 and +0x184, releases the reference at +0x6C and finally destroys the sub-object at +0x50.
-GT_FUNCTION(0x08885CECu, func_08885CEC, Void, (Game &game, Ptr<Object_088737EC> self)) {
+GT_FUNCTION(0x08885CECu, destroy_owned_blocks_and_reference, Void, (Game &game, Ptr<Object_088737EC> self)) {
     GT_FRAME(0x20u);
     u32 member = word(game, self + 0x190u);
     if (member != 0u) {
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08885CECu, func_08885CEC, Void, (Game &game, Ptr<Object_088737EC> 
         call_virtual(game, member, 0x2Cu, {member});
         put(game, self + 0x194u, 0u);
     }
-    func_08884B98(game, self);
+    release_held_object_via_virtual(game, self);
     const u32 empty = data_08D75298;
     u32 block = self->f188.f0;
     if (block - 0xCu != empty) {
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08885E48u, Class_08CC16E8_destroy_and_free, Void, (Game &game, Ptr
     func_0888598C(game, pointer_cast<Object_0888598C>(self));
     const Ptr<Object_088737EC> held = pointer_cast<Object_088737EC>(self->fC);
     if (held != 0u) {
-        func_08885CEC(game, held);
+        destroy_owned_blocks_and_reference(game, held);
         operator_delete(game, held);
     }
     self->fC = 0u;
@@ -82,13 +82,13 @@ GT_FUNCTION(0x08885E48u, Class_08CC16E8_destroy_and_free, Void, (Game &game, Ptr
 
 // a0 = this: stores vtable 0x08CC16E8, runs 0x0888598C(this), releases the object at +0xC (0x08885CEC, 0x08B64654), clears
 // +0xC, stores vtable 0x08CBF428 (also left in v0).
-GT_FUNCTION(0x08885F14u, func_08885F14, Word, (Game &game, Ptr<Object_0886FA90> self)) {
+GT_FUNCTION(0x08885F14u, destroy_held_subobject, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC16E8;
     func_0888598C(game, pointer_cast<Object_0888598C>(self));
     const Ptr<Object_088737EC> held = self->fC;
     if (held != 0u) {
-        func_08885CEC(game, held);
+        destroy_owned_blocks_and_reference(game, held);
         operator_delete(game, held);
     }
     self->fC = 0u;

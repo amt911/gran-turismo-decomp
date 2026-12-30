@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B171D8u, Class_08CD91A0_destroy_and_free, Void, (Game &game, Ptr
         func_08B28BE0(game);
         func_08B28BE0(game);
         func_08B28BE0(game);
-        func_08B17FD8(game, pointer_cast<Object_08B17F30>(object));
+        destroy_08cd9270_subobject(game, pointer_cast<Object_08B17F30>(object));
     }
     operator_delete(game, object);
 }

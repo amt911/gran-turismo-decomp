@@ -33,7 +33,7 @@ GT_FUNCTION(0x089A32C4u, has_key_locally_or_shared, Word, (Game &game, Ptr<Objec
         return 1u;
     }
     GT_LOCAL(u32, holder, 0u);
-    func_089C9C34(game, address_of(holder));
+    get_shared_manager_singleton(game, address_of(holder));
     const Ptr<Object_089C677C> found = holder;
     if (found == 0u) gt_core_null_object_check(game);
     const u32 answer = has_key_in_entries(game, found, name);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x089A361Cu, set_size_from_arguments, Void, (Game &game, u32, Ptr<Ob
 // value, stores what 0x089FE2E0 makes of it in the holder and answers 1, else 0.
 GT_FUNCTION(0x089A41A8u, get_converted_value_by_key, Word, (Game &game, Ptr<Object_089A41A8> self, Ptr<u32> result, Ptr<u32> key)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_089A41A8_entry> entry = func_08BF6204(game, address_of(self->f154), key);
+    const Ptr<Object_089A41A8_entry> entry = find_weak_ref_entry(game, address_of(self->f154), key);
     if (entry == self + 0x158u) {
         return 0u;
     }
@@ -92,7 +92,7 @@ GT_FUNCTION(0x089A41A8u, get_converted_value_by_key, Word, (Game &game, Ptr<Obje
 // Object (argument 0): answers whether 0x08BF63A8 on the container at +0x16C returns something other than the address at +0x170.
 GT_FUNCTION(0x089A4250u, has_key_2, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> key)) {
     GT_FRAME(0x10u);
-    const u32 found = func_08BF63A8(game, address_of(self->f16C), key);
+    const u32 found = find_holder_map_entry(game, address_of(self->f16C), key);
     return found != self + 0x170u ? 1u : 0u;
 }
 
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089A5314u, clear_tree_2, Void, (Game &game, Ptr<Object_08968668> s
     GT_FRAME(0x10u);
     const Ptr<Object_08BF738C> tree = self + 0x154u;
     const u32 header = self + 0x158u;
-    func_08BF738C(game, tree, tree->f8);
+    destroy_weak_ref_tree(game, tree, tree->f8);
     tree->f10 = header;
     tree->f14 = 0u;
     tree->fC = header;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x089A7E14u, run_and_wait_while_busy, Void, (Game &game, Ptr<mRootTr
     if (mRootTransition_root_window(game, object) == 0u) return;
     run_object_with_strings_2(game, object, value);
     while (get_first_state(game, object) == 2u) {
-        func_08B1A844(game);
+        query_exit_game_flag(game);
         func_089C4558(game, 1u);
     }
 }

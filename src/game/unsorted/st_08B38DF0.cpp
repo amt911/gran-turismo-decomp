@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B38DF0u, Class_08CDA928_destroy_and_free, Void, (Game &game, Ptr
 
 // Builds `object` from `source` with 0x08B3DF80(object, source, 2, 1), then runs the hook at 0x08D694F0, if set, with
 // (object, source, 1).
-GT_FUNCTION(0x08B3A584u, func_08B3A584, Word, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x08B3A584u, build_object_2_1_with_hook, Word, (Game &game, u32 object, u32 source)) {
     {
         GT_FRAME(0x10u);
         func_08B3DF80(game);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B3A584u, func_08B3A584, Word, (Game &game, u32 object, u32 sourc
 }
 
 // Initialises `object`: field +0x10 = 1000, the half at +0x28 = -1, the 0x20 bytes at +0x34 and the other fields zeroed.
-GT_FUNCTION(0x08B3E280u, func_08B3E280, Word, (Game &game, Ptr<Object_08B3E280> object)) {
+GT_FUNCTION(0x08B3E280u, init_object_with_1000, Word, (Game &game, Ptr<Object_08B3E280> object)) {
     GT_FRAME(0x10u);
     object->f10 = 1000u;
     object->f18 = 0u;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B3E280u, func_08B3E280, Word, (Game &game, Ptr<Object_08B3E280> 
 }
 
 // Resets `object`: the words at +8 and +0xC become -1, 0x08B3F838 clears the member at +0x12, the rest is zeroed.
-GT_FUNCTION(0x08B3E788u, func_08B3E788, Word, (Game &game, Ptr<Object_08B3E788> object)) {
+GT_FUNCTION(0x08B3E788u, reset_record_3, Word, (Game &game, Ptr<Object_08B3E788> object)) {
     GT_FRAME(0x10u);
     object->fC = 0xFFFFFFFFu;
     object->f8 = 0xFFFFFFFFu;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B3E788u, func_08B3E788, Word, (Game &game, Ptr<Object_08B3E788> 
     object->f4 = 0u;
     object->f5 = 0u;
     object->f10 = 0u;
-    func_08B3F838(game, object + 0x12u);
+    clear_record_words_and_bytes(game, object + 0x12u);
     object->f48 = 0u;
     object->f4C = 0u;
     put(game, object + 0x28u, 0u);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08B3ED24u, call_channel_handler, Void, (Game &game, Ptr<Object_08B
 
 // Removes `key` from a four-slot map (nodes at +0, keys at +0x10, active bytes at +0x20, count +0x24, used +0x28,
 // owner +0x2C): unlinks the node from its neighbours and hands node[0] and then the node to 0x08B2CE7C.
-GT_FUNCTION(0x08B3F4D0u, func_08B3F4D0, Void, (Game &game, Ptr<Object_08B3EBF4> map, u32 key)) {
+GT_FUNCTION(0x08B3F4D0u, unlink_and_free_map_entry, Void, (Game &game, Ptr<Object_08B3EBF4> map, u32 key)) {
     GT_FRAME(0x10u);
     const u32 count = map->f24;
     if (count == 0u) return;
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08B3FAC4u, is_matching_reset_key, Word, (Game &game, Ptr<Object_08
     if (enabled == 0u) return 0u;
     GT_LOCAL(Object_08B3F964_1, buffer, 4u);
     if ((result = has_nonzero_key(game, object)) == 0u) return result;
-    func_08B3FA98(game, pointer_cast<Object_08B3F7CC>(&buffer));
+    reset_record_2(game, pointer_cast<Object_08B3F7CC>(&buffer));
     return has_matching_key(game, object, &buffer);
 }
 
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08B3FAC4u, is_matching_reset_key, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08B3FE20u, func_08B3FE20, Word, (Game &game, Ptr<u8> object, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08B3F838(game, object);
+        clear_record_words_and_bytes(game, object);
         func_08B3F7B4(game, pointer_cast<Object_08B3F7B4>(object), source);
     }
     return func_08B3F7A8(game, pointer_cast<Object_08B3F7A8>(object));

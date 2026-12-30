@@ -108,7 +108,7 @@ KeyOrder compare_key(Runtime &rt, u32 key, u32 node_key, s32 key_length, s32 nod
 // colour 0x48, root 0x4C, left 0x50, right 0x54, count 0x58), 0x60 the entry, 0x64 the answer. The list's nodes carry
 // {next +0, kind +8, first +0xC, second +0x10, text {pointer +0x14, length +0x18}}; the map's nodes carry the kind byte
 // at +0x10, the key text at +0x14 / length at +0x18 and the value object at +0x1C.
-GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> self)) {
+GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Object_08B37B34> self)) {
     GT_FRAME(0xA0u);
     GT_LOCAL(u32[2], local_0, 0u);
     GT_LOCAL(u32[2], local_8, 8u);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
             put(game, frame.at(0x2Cu), text_copy);
             copy_bytes(game, text_copy, text->f0, length);
 
-            const Ptr<Object_08C51058_result> found = func_08C51058(game, frame.at(0x44u), frame.at(0x28u));
+            const Ptr<Object_08C51058_result> found = find_flagged_string_node(game, frame.at(0x44u), frame.at(0x28u));
             if (found != frame.at(0x48u)) {
                 // In the map already: the pair_value joins the value object's vector.
                 local_8[0] = pair_value->f4;
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                     copy_bytes(game, key_copy, text_copy, key_length);
                     put(game, frame.at(0x40u), 0u);
                     const u32 inserted =
-                        func_08C518D4(game, frame.at(0x44u), hint, frame.at(0x34u));
+                        insert_string_tree_node_with_hint(game, frame.at(0x44u), hint, frame.at(0x34u));
                     if (word(game, frame.at(0x38u)) != 0u) operator_delete_array(game, word(game, frame.at(0x38u)));
                     put(game, inserted + 0x1Cu, object);
                 }
@@ -351,7 +351,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
             }
         }
 
-        func_08C512F4(game, frame.at(0x44u), word(game, frame.at(0x4Cu)));
+        destroy_owned_node_list(game, frame.at(0x44u), word(game, frame.at(0x4Cu)));
         free_circular_list(game, frame.at(0x20u));
     }
     if (word(game, frame.at(0x18u)) != 0u) operator_delete_array(game, word(game, frame.at(0x18u)));

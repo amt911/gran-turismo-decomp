@@ -30,11 +30,11 @@ void release_shared(Game &game, u32 object) {
 
 } // namespace
 
-// func_08876664(self = a0): fills five pairs of shared pointers (self + 4 .. + 0x28): each pair is a 0x38-byte
+// construct_five_shared_pairs(self = a0): fills five pairs of shared pointers (self + 4 .. + 0x28): each pair is a 0x38-byte
 // object (vtable 0x08CBFCF8, the empty wide-string data 0x08D7529C at +0xC / +0x10 / +0x30) and a 0x10-byte
 // control block (vtable 0x08CBFD78, counts 1 / 1) pointing back at it; ignore_variadic_arguments links the pair, the previous
 // pair is released. v0 = 5.
-GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> self)) {
+GT_FUNCTION(0x08876664u, construct_five_shared_pairs, Word, (Game &game, Ptr<Object_08876664> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     constexpr u32 kEmptyData = table_08D752A4;
@@ -90,10 +90,10 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> 
     return 5u;
 }
 
-// func_08B905CC(self = a0): destructor of the shared-pointer list: destroy_shared_entry_range_2(self + 0x20 word, self + 0x24 word,
+// destroy_shared_pointer_list(self = a0): destructor of the shared-pointer list: destroy_shared_entry_range_2(self + 0x20 word, self + 0x24 word,
 // frame) runs first, gt_libc_free frees the +0x20 object, then the four owned controls at +0x1C / +0x14 / +0xC / +4
 // are released in that order. Return value left as the original leaves it.
-GT_FUNCTION(0x08B905CCu, func_08B905CC, Void, (Game &game, Ptr<Object_08B905CC> self)) {
+GT_FUNCTION(0x08B905CCu, destroy_shared_pointer_list, Void, (Game &game, Ptr<Object_08B905CC> self)) {
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
 

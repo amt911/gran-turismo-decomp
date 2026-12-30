@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B85D54u, hClass_destroy_and_free, Void, (Game &game, Ptr<Object_
 
 // Resizes the string embedded at self+0x14 to `size` with fill byte 0 (tail call to 0x08B86674).
 GT_FUNCTION(0x08B866FCu, hString_resize, Word, (Game &game, Ptr<hString> self, u32 size)) {
-    return func_08B86674(game, address_of(self->f14), size, 0u);
+    return resize_byte_string_fill(game, address_of(self->f14), size, 0u);
 }
 
 // Calls virtual slot 0x160 of the object at holder+0x14 (checking it with 0x08A5BB7C(0x08C97DC4)).

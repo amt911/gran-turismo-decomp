@@ -52,7 +52,7 @@ u32 predicate_pair_compare(Game &game, u32 self, u32 destination, u32 arguments,
 } // namespace
 
 // The pair predicates through the comparison helpers at the given addresses.
-GT_FUNCTION(0x08A8B678u, func_08A8B678, Word, (Game &game, Ptr<Object_08A8B678> self, u32 destination, u32, Ptr<Object_08A8B678_3> arguments)) {
+GT_FUNCTION(0x08A8B678u, pair_predicate_less_than_one_unsigned, Word, (Game &game, Ptr<Object_08A8B678> self, u32 destination, u32, Ptr<Object_08A8B678_3> arguments)) {
     return predicate_pair_compare(game, self, destination, arguments, text_08CB1BE8, 0x08B71980u, Order::LessThanOneUnsigned);
 }
 

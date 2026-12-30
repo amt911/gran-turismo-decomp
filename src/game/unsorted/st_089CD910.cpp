@@ -39,7 +39,7 @@ static u32 destroy_object_with_vectors_573(Game &game, u32 self) {
         u32 vector = vectors_end;
         do {
             vector -= 0xCu;
-            func_08C02614(game, word(game, vector), word(game, vector + 4u), frame.at(1u));
+            destroy_listbox_vector_holders(game, word(game, vector), word(game, vector + 4u), frame.at(1u));
             const u32 storage = word(game, vector);
             if (storage != 0u) free_memory(game, storage);
         } while (vector != first_vector);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089CD910u, get_inner_main_axis_size, Float, (Game &game, Ptr<Objec
 }
 
 // Returns the float that 0x0896A35C writes for the object, through a3 when +0x120 is set and through t0 otherwise.
-GT_FUNCTION(0x089CD978u, func_089CD978, Float, (Game &game, Ptr<Object_0896E9F4_1> object)) {
+GT_FUNCTION(0x089CD978u, get_rectangle_float_by_mode, Float, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x20u);
     const u32 out = frame.at(0u);
     const u32 flag = object->fF0.f30;
@@ -199,7 +199,7 @@ GT_FUNCTION(0x089D57ACu, mKeyPressEvent_holder_from, Void, (Game &game, u32 out,
 }
 
 // Constructor: (self, _, target, a3, t0, t1, f12, f13); same code as 089D6418.
-GT_FUNCTION(0x089D6378u, func_089D6378, Void, (Game &game, Ptr<mKeyEvent> self, Ptr<Object_08809BB0_1> owner, Ptr<Object_08968668> target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38)) {
+GT_FUNCTION(0x089D6378u, construct_key_event, Void, (Game &game, Ptr<mKeyEvent> self, Ptr<Object_08809BB0_1> owner, Ptr<Object_08968668> target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38)) {
     construct_with_target_573(game, self, owner, target, field_28, field_2c, field_30, field_34, field_38);
 }
 

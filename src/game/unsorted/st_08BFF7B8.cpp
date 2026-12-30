@@ -112,7 +112,7 @@ GT_FUNCTION(0x08C0BCDCu, Class_08CCFC00_call_bound_member_chain, Word, (Game &ga
 
 // Builds a 0x24-byte node (0x08A5BC20) with vtable 0x08CCFC48, the word pair at *first_pair at +0x14/+0x18 and the pair at *second_pair
 // at +0x1C/+0x20, around a temporary at frame+8 (0x08A69B3C / 0x08A69D68), and stores it through *destination.
-GT_FUNCTION(0x08C0C0E4u, func_08C0C0E4, Word, (Game &game, Ptr<Object_08808D54> destination, u32 text, Ptr<Object_08C0C0E4_2> first_pair, u32, Ptr<Object_08C0C0E4_4> second_pair)) {
+GT_FUNCTION(0x08C0C0E4u, build_fade_actor_property_node, Word, (Game &game, Ptr<Object_08808D54> destination, u32 text, Ptr<Object_08C0C0E4_2> first_pair, u32, Ptr<Object_08C0C0E4_4> second_pair)) {
     const u32 first = first_pair->f0;
     const u32 second = first_pair->f4;
     const u32 third = second_pair->f0;

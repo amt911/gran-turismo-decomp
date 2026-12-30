@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A907CCu, append_entry_get_index, Word, (Game &game, Ptr<hCode> s
     const Ptr<Object_08C2C09C_1> storage_end = vec->f4;
     const u32 capacity = vec->f8;
     if (storage_end == capacity) {
-        func_08C2C09C(game, vec, storage_end, slot);
+        insert_word_with_word_copy_helpers(game, vec, storage_end, slot);
     } else {
         Ptr<Object_08C2C09C_1> next_end = storage_end;
         if (next_end != 0u) {

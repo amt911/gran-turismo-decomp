@@ -298,15 +298,15 @@ GT_FUNCTION(0x08A993B4u, concatenate_or_append, Word, (Game &game, u32 self, Ptr
     return call_virtual(game, object, 0x88u, {object, own_count, local_20}).v0;
 }
 
-// func_08BB2CFC(tree, node): the recursive teardown of a binary tree's nodes: the right subtree (node->+0xC) first by
+// destroy_binary_tree_subtree(tree, node): the recursive teardown of a binary tree's nodes: the right subtree (node->+0xC) first by
 // recursion, then the payload node->+0x10 (use count at +0x10 lowered; on zero its chain word +0xC goes back to the size
 // class 4 pool, release_node_chain(payload) runs with +0xC cleared, and the payload itself goes to the size class 0x14 pool);
 // the node's own block (node - 8) is freed into the pool ring (set up on first use); the left subtree (node->+8) loops.
-GT_FUNCTION(0x08BB2CFCu, func_08BB2CFC, Void, (Game &game, Ptr<Object_08BB2CFC> tree, Ptr<Object_08BB2CFC_1> node)) {
+GT_FUNCTION(0x08BB2CFCu, destroy_binary_tree_subtree, Void, (Game &game, Ptr<Object_08BB2CFC> tree, Ptr<Object_08BB2CFC_1> node)) {
     GT_FRAME(0x40u);
     if (node == 0u) return;
     for (;;) {
-        func_08BB2CFC(game, tree, node->fC);
+        destroy_binary_tree_subtree(game, tree, node->fC);
         const Ptr<Object_08BB2CFC_payload> payload = node->f10;
         const Ptr<Object_08BB2CFC_1> left = node->f8;
         if (payload != 0u) {

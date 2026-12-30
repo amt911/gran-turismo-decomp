@@ -64,14 +64,14 @@ GT_FUNCTION(0x0894D9A0u, unpack_entry_byte_record, Void, (Game &game, Ptr<World>
 }
 
 // Destroys `object`: sets its vtable 0x08CD5618, destroys and releases the range at +0x3C, clears the tree at +0x24 and runs the base.
-GT_FUNCTION(0x08AAEAACu, func_08AAEAAC, Word, (Game &game, Ptr<Object_08AAE288> object)) {
+GT_FUNCTION(0x08AAEAACu, destroy_element_range_and_tree, Word, (Game &game, Ptr<Object_08AAE288> object)) {
     GT_FRAME(0x20u);
     object->f0 = methods_08CD5618;
     destroy_element_holders(game, object->f3C.f0, object->f3C.f4, frame.at(0u));
     const u32 begin = object->f3C.f0;
     if (begin != 0u) free_memory(game, begin);
-    func_08C2AE10(game, address_of(object->f24), object->f24.f8);
-    return func_08AAE904(game, pointer_cast<Object_08AAE250>(object));
+    destroy_class_list_subtree(game, address_of(object->f24), object->f24.f8);
+    return destroy_buffer_symbol_owned(game, pointer_cast<Object_08AAE250>(object));
 }
 
 // calloc(count, size) retried until it succeeds; after the first failure add_to_locked_counter(1) is called once, and undone with -1.

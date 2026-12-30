@@ -55,11 +55,11 @@ GT_FUNCTION(0x08AFB5B4u, Class_08CD78A0_construct_2, Word, (Game &game, Ptr<Obje
     return prepare_textured_picture(game, self, first, second, third, arg4, arg5, arg6);
 }
 
-// Calls func_08B77954 with `value`, clearing the error word first; on -1 with an error word set, stores it through `out`.
+// Calls close_file_or_standard_stream with `value`, clearing the error word first; on -1 with an error word set, stores it through `out`.
 GT_FUNCTION(0x08B805F8u, close_file_storing_errno, Word, (Game &game, Ptr<Object_08B805F8> out, u32 value)) {
     GT_FRAME(0x10u);
     g_08D774A8 = 0u;
-    const u32 result = func_08B77954(game, value);
+    const u32 result = close_file_or_standard_stream(game, value);
     if (result == 0xFFFFFFFFu) {
         const u32 error = g_08D774A8;
         if (error != 0u) out->f0 = error;

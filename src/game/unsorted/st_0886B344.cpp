@@ -124,17 +124,17 @@ GT_FUNCTION(0x0886CBE8u, invoke_method_by_dotted_path, Word, (Game &game, Ptr<Ob
     }
     u32 object;
     if (dot == 0xFFFFFFFFu || dot >= colon) {
-        func_08B9479C(game, address_of(local_C), address_of(whole), 0u, colon);
+        copy_source_substring_range(game, address_of(local_C), address_of(whole), 0u, colon);
         object = func_0886B9A4(game, pointer_cast<Object_0886B920>(target), local_C, 0u);
         release_string_716(game.rt, game.ctx, local_C, frame.at(3u));
     } else {
-        func_08B9479C(game, address_of(local_C), address_of(whole), 0u, dot);
+        copy_source_substring_range(game, address_of(local_C), address_of(whole), 0u, dot);
         const u32 start = dot + 1u;
         const u32 count = colon - dot - 1u;
         if (word(game, whole.f0 - 0xCu) < start) {
             func_08B5AEDC(game, text_08C9F728);
         }
-        func_08B9479C(game, frame.at(0x10u), address_of(whole), start, count);
+        copy_source_substring_range(game, frame.at(0x10u), address_of(whole), start, count);
         object = func_0886B9A4(game, pointer_cast<Object_0886B920>(target), local_C, word(game, frame.at(0x10u)));
         release_string_716(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(2u));
         release_string_716(game.rt, game.ctx, local_C, frame.at(1u));

@@ -127,13 +127,13 @@ GT_FUNCTION(0x08968660u, mWidget_get_translate_y, Float, (Game &game, Ptr<Object
 }
 
 // func_08968668(a, b, c) -> call_with_joined_path(r, a, c) when b's string is empty, else func_089B3688(r, b, c), for
-// r = func_089BD608(a, b, c); 0 without a or r.
+// r = resolve_translation_lookup_target(a, b, c); 0 without a or r.
 GT_FUNCTION(0x08968668u, func_08968668, Word, (Game &game, Ptr<Object_08968668> a, Ptr<u32> b, Ptr<u32> c)) {
     if (a == 0u) return 0u;
     u32 r;
     {
         GT_FRAME(0x10u);
-        r = func_089BD608(game, a);
+        r = resolve_translation_lookup_target(game, a);
     }
     if (r == 0u) return 0u;
     if (word(game, *b - 12u) == 0u) return call_with_joined_path(game, r, a, c);
@@ -302,9 +302,9 @@ GT_FUNCTION(0x08968C84u, mWidget_get_can_focus, Word, (Game &game, Ptr<Object_08
     return ok != 0u && (self->fE0 & 0x20000u) != 0u ? 1u : 0u;
 }
 
-// func_08968CCC(this, x): when mWidget_get_visible allows, for x in mode 2 (func_089A91CC) — or mode 1 with bit 15
+// relink_child_to_owner(this, x): when mWidget_get_visible allows, for x in mode 2 (func_089A91CC) — or mode 1 with bit 15
 // of +0xE0 or bit 6 of +0xE4 set — push_car_history_entry(x, this), virtual +0x228(x), then step_index_back(x, this).
-GT_FUNCTION(0x08968CCCu, func_08968CCC, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08809BB0_1> x)) {
+GT_FUNCTION(0x08968CCCu, relink_child_to_owner, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08809BB0_1> x)) {
     {
         GT_FRAME(0x10u);
         if (mWidget_get_visible(game, pointer_cast<mWidget>(self)) == 0u) {
@@ -537,7 +537,7 @@ GT_FUNCTION(0x08969B48u, mWidget_destroy_tree_and_reset_value, Void, (Game &game
     gt_core_holder_destroy(game, &local_0);
 }
 
-// apply_layout_mode(node = a0, recurse = recurse_word & 0xFF): when node[0xE0] & 0x1000 is set and mWidget_get_packing(node) answers 0, func_0896A09C(node, 0) runs, otherwise func_0896A178(node, 0). A non-zero `recurse` then asks node->vtable[0x19C](node) and, when it answers non-zero, walks the chain node[0xF4], next = func_08968A38(child):
+// apply_layout_mode(node = a0, recurse = recurse_word & 0xFF): when node[0xE0] & 0x1000 is set and mWidget_get_packing(node) answers 0, refresh_tree_kind_one(node, 0) runs, otherwise refresh_tree_kind_two(node, 0). A non-zero `recurse` then asks node->vtable[0x19C](node) and, when it answers non-zero, walks the chain node[0xF4], next = func_08968A38(child):
 // each child gets apply_layout_mode(child, 1). v0 is the last call's.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (recurse == 0u) return;`; `if (call_virtual(rt, ctx, node, 0x19Cu, {node}) == 0u) return;`; `if (child == 0u) return;`; `} while (child != 0u);`.
 GT_FUNCTION(0x0896A254u, apply_layout_mode, Void, (Game &game, Ptr<Object_08808D54> node, u32 recurse_word)) {
@@ -546,9 +546,9 @@ GT_FUNCTION(0x0896A254u, apply_layout_mode, Void, (Game &game, Ptr<Object_08808D
     bool use_09c = false;
     if ((node->fE0 & 0x1000u) != 0u && mWidget_get_packing(game, pointer_cast<Object_08965BE0>(node)) == 0u) use_09c = true;
     if (use_09c) {
-        func_0896A09C(game, node, 0u);
+        refresh_tree_kind_one(game, node, 0u);
     } else {
-        func_0896A178(game, node, 0u);
+        refresh_tree_kind_two(game, node, 0u);
     }
     if (recurse == 0u) return;
     if (call_virtual(game, node, 0x19Cu, {node}).v0 == 0u) return;
@@ -803,7 +803,7 @@ GT_FUNCTION(0x0896BA28u, func_0896BA28, Void, (Game &game)) {
 
 GT_FUNCTION(0x0896BA78u, func_0896BA78, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BE9C08(game);
+    const Ptr<Object_0896BF44> list = get_mwidget_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -813,7 +813,7 @@ GT_FUNCTION(0x0896BA78u, func_0896BA78, Word, (Game &game)) {
 }
 
 // 0x0896BABC (a0 = object): the destructor. Store the vtable 0x08CB92F8 and 0x08CB9530 at +0x38, free_if_not_null on
-// the word at +0x80, func_08968F98 on the word at +0xD0, then the object at +0xCC - 0xC is released when it is not the
+// the word at +0x80, destroy_widget_member_and_free on the word at +0xD0, then the object at +0xCC - 0xC is released when it is not the
 // table 0x08D74FD0 (exchange_and_add answers > 0, else String_free_block); release +0xA0, Class_08CCEF10_destroy(+0x84),
 // mNode_destroy_2(a0), and free_memory(a0, 0xF0, 4). v0 = the last answer.
 GT_FUNCTION(0x0896BABCu, mWidget_destroy_and_free, Void, (Game &game, Ptr<mWidget> self)) {
@@ -821,7 +821,7 @@ GT_FUNCTION(0x0896BABCu, mWidget_destroy_and_free, Void, (Game &game, Ptr<mWidge
     self->f0 = methods_08CB92F8;
     self->f38 = methods_08CB9530;
     free_if_not_null(game, self->f80);
-    func_08968F98(game, self->fD0);
+    destroy_widget_member_and_free(game, self->fD0);
     const u32 holder = self->tooltip_key;
     const u32 tail = holder - 0xCu;
     if (tail != &g_08D74FD0) {
@@ -842,7 +842,7 @@ GT_FUNCTION(0x0896BB6Cu, mWidget_destroy, Word, (Game &game, Ptr<mWidget> self))
     self->f0 = methods_08CB92F8;
     self->f38 = methods_08CB9530;
     free_if_not_null(game, self->f80);
-    func_08968F98(game, self->fD0);
+    destroy_widget_member_and_free(game, self->fD0);
     const u32 table = self->tooltip_key;
     const u32 first = table - 0xCu;
     if (first != &g_08D74FD0) {

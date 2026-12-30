@@ -229,7 +229,7 @@ GT_FUNCTION(0x088E8184u, reset_and_release_owner, Void, (Game &game, Ptr<Object_
         object->f2A2 = 0u;
         object->f16 = 0u;
         for (u32 index = 0u; index < 3u; ++index) object->f2A4[index] = 0u;
-        func_088D1A90(game, address_of(object->f30));
+        reset_race_times_and_state(game, address_of(object->f30));
     }
     if (holder == 0u) return;
     const u32 handler = holder->f0->fD0;

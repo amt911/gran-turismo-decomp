@@ -125,7 +125,7 @@ GT_FUNCTION(0x088D414Cu, get_start_pose_by_kind, Void, (Game &game, Ptr<Object_0
 
 // 0x088D4310 (a0 = array base): for a non-null base, calls 0x08B09290 on the three 0x28-byte elements at base+0x50,
 // base+0x28 and base+0x00 in that order. v0 is unchanged for a null base.
-GT_FUNCTION(0x088D4310u, func_088D4310, Void, (Game &game, u32 base)) {
+GT_FUNCTION(0x088D4310u, call_handler_on_three_elements, Void, (Game &game, u32 base)) {
     GT_FRAME(0x10u);
     if (base != 0u) {
         u32 element = base + 0x50u;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x088D435Cu, destroy_element_array, Void, (Game &game, u32 base)) {
         for (u32 index = 3u; index != 0u; --index) func_08B09290(game);
 }
 
-GT_FUNCTION(0x088D43A8u, func_088D43A8, Void, (Game &game, Ptr<Object_088D43A8> self)) {
+GT_FUNCTION(0x088D43A8u, clear_record_storage, Void, (Game &game, Ptr<Object_088D43A8> self)) {
     GT_FRAME(0x10u);
     gt_libc_memset(game, pointer_cast<u8>(self), 0u, 0x78u);
     self->f7A = 0xFFu;
@@ -971,7 +971,7 @@ GT_FUNCTION(0x088D6C00u, enter_car_into_race, Void, (Game &game, Ptr<Object_0886
     const Ptr<Object_088DE24C_2> owner = self->f5E8.f28.f2C.f4;
     if (owner != 0u) {
         frame.close();
-        return func_088E469C(game, owner, index);
+        return forward_active_slot_to_session(game, owner, index);
     }
     const s32 state = signed_of(self->f58[index].f4);
     if (state > 0) return;
@@ -997,7 +997,7 @@ GT_FUNCTION(0x088D6C00u, enter_car_into_race, Void, (Game &game, Ptr<Object_0886
 
 // 0x088D6DC0 (a0 = object): when the word at +0x640 is set, 0x088DAA84(object) == 0 gives v1 = 1; otherwise 0x088DAADC(object)
 // == 0 gives v1 = 1, and a nonzero answer stores -1 at +0x2C, zeroes the bytes at +0x1D, +0x26 and +0x1C, and gives v1 = 0.
-GT_FUNCTION(0x088D6DC0u, func_088D6DC0, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088D6DC0u, check_race_session_state, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     u32 result = 0u;
     if (self->f5E8.f28.f2C.f4 != 0u) {
@@ -1027,13 +1027,13 @@ GT_FUNCTION(0x088D6E2Cu, set_slot_pending_kind, Void, (Game &game, Ptr<Object_08
     set_attached_pending_kind(game, found, flag);
 }
 
-GT_FUNCTION(0x088D6E58u, func_088D6E58, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088D6E58u, mark_course_entry_pending, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     if (func_088FE2A4(game, word(game, self + 20u)) == 0u) return;
     if (func_088D9E58(game, self) == 0u) put8(game, self + 32u, 1u);
 }
 
-// set_flag_if_state_holds(this): the byte +0x21 = 1 when func_088D9E58(this) is non-zero; func_088D6E58(this): the byte +0x20 = 1
+// set_flag_if_state_holds(this): the byte +0x21 = 1 when func_088D9E58(this) is non-zero; mark_course_entry_pending(this): the byte +0x20 = 1
 // when func_088FE2A4(the object +0x14) is non-zero and func_088D9E58(this) is 0.
 GT_FUNCTION(0x088D6E9Cu, set_flag_if_state_holds, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
@@ -1190,7 +1190,7 @@ GT_FUNCTION(0x088D7B04u, start_entry_slot, Word, (Game &game, Ptr<Object_08865F0
         } else {
             set_mirrored_index(game, slot, index);
         }
-        func_088CBFD4(game);
+        get_driving_line_disp_flags(game);
         set_all_entry_flags(game);
     } else {
         const s32 limit = signed_of(func_088D9F80(game, self));
@@ -1214,7 +1214,7 @@ GT_FUNCTION(0x088D7B04u, start_entry_slot, Word, (Game &game, Ptr<Object_08865F0
         set_mask_bit(game, pointer_cast<Object_088D1858_2>(self->f5E8.f28.f8), index, flag);
         ran = 1u;
     }
-    func_088D9BBC(game, self, 0u, 0u);
+    stop_race_session_and_unlock(game, self, 0u, 0u);
     return ran;
 }
 

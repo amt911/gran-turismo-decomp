@@ -105,7 +105,7 @@ GT_FUNCTION(0x089EB064u, mIconBox_update_visible_cell_items, Word, (Game &game, 
                                     const Ptr<Object_08808D54> preferred = self->f190;
                                     const Ptr<Object_08808D54> subject = preferred != 0u ? preferred : object;
                                     if (subject != 0u && mWidget_get_can_focus(game, subject) != 0u) {
-                                        func_089AFF3C(game, target, subject);
+                                        set_widget_focus_locked(game, target, subject);
                                     }
                                 }
                                 last_column = s32_at(game, self + 0x1BCu);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x089EB064u, mIconBox_update_visible_cell_items, Word, (Game &game, 
 }
 
 // Reads a flag byte from the stream (a1) and stores (byte != 0) as bit 4 of the word at +0x150 of the object (a0).
-GT_FUNCTION(0x089EBE18u, func_089EBE18, Word, (Game &game, Ptr<Object_089EBE18> self, u32 stream)) {
+GT_FUNCTION(0x089EBE18u, read_flag_from_stream, Word, (Game &game, Ptr<Object_089EBE18> self, u32 stream)) {
     GT_FRAME(0x30u);
     const u32 value = frame.at(1u);
     read_through_078(game.rt, game.ctx, stream, frame.at(4u), methods_08CCD9C0, value, frame.at(0u));
@@ -140,7 +140,7 @@ GT_FUNCTION(0x089EC7BCu, write_byte_and_count, Word, (Game &game, Ptr<Object_089
     GT_FRAME(0x10u);
     const Ptr<Object_08A71AB8> stream = self->f10;
     require_object_078(game.rt, game.ctx, stream, text_08CA7CD0);
-    func_08A71AB8(game, stream, value);
+    write_stream_byte_check_status(game, stream, value);
     const u32 written = self->f28 + 1u;
     self->f28 = written;
     return written;

@@ -69,7 +69,7 @@ GT_FUNCTION(0x089BA75Cu, mNode_enlist_class, Word, (Game &game, u32 first, u32 s
         const u32 high = word(game, entry.table + 4u);
         put(game, frame.at(entry.offset), low);
         put(game, frame.at(entry.offset) + 4u, high);
-        result = func_08BFE6E0(game, entry.slot, entry.name, frame.at(entry.offset));
+        result = init_mnode_global_node(game, entry.slot, entry.name, frame.at(entry.offset));
     }
     return result;
 }
@@ -222,7 +222,7 @@ GT_FUNCTION(0x089BFB70u, mMovieFace_set_owner_and_fill_holder, Word, (Game &game
     mImageFace_set_owner_value_and_mark_dirty(game, pointer_cast<mImageFace>(self), a1);
     gt_libc_page_heap_heap_lock(game, base);
     if (word(game, self + 0x264u) == 0u) {
-        func_089C5680(game, address_of(local_0), self + 0x22Cu);
+        build_and_report_held_value(game, address_of(local_0), self + 0x22Cu);
         const Ptr<u32> slot = self + 0x264u;
         if (slot != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), local_0);
         gt_core_holder_destroy(game, &local_0);

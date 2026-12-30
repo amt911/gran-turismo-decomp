@@ -36,7 +36,7 @@ void bin_grow(Game &game, u32 bin, u32 chunk_slot) {
     if (chunk == 0u) return;
     u32 finish = word(game, bin + 4u);
     if (finish == word(game, bin + 8u)) {
-        func_08BB3B64(game, bin, finish, chunk_slot);
+        insert_word_into_pool_vector(game, bin, finish, chunk_slot);
     } else {
         if (finish != 0u) {
             put(game, finish, chunk);
@@ -82,7 +82,7 @@ u32 make_bin(Game &game, u32 pool, u32 position, u32 size_slot, u32 node_slot, u
     put(game, node + 0x0Cu, 0u);
     put(game, node + 0x18u, 0u);
     put(game, node + 0x1Cu, 0u);
-    const u32 inserted = func_08BB3AE4(game, pool + 0x24u, position, node_slot);
+    const u32 inserted = insert_word_returning_slot(game, pool + 0x24u, position, node_slot);
     const u32 bin = word(game, inserted);
     put(game, pool + 0x34u, word(game, word(game, pool + 0x24u)));
     put(game, pool + 0x30u, bin);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
     put(game, frame.at(0x200u), object + 0x88u);
     // The segment the point falls in, then the snap onto it; object +0x88 / +0x8C.
     const u32 segment = find_polygon_containing_point(game, object, &local_20);
-    func_088B6F80(game, object, static_cast<s32>(segment), pointer_cast<Object_088B6F80_2>(&local_20));
+    range_through_polygon_nearest_2(game, object, static_cast<s32>(segment), pointer_cast<Object_088B6F80_2>(&local_20));
     object->f88.f0 = local_20.f0;
     put_float(game, word(game, frame.at(0x200u)) + 4u, local_20.f4);
     local_28.f0 = tail_x;
@@ -207,7 +207,7 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
     const float low = object->f80;
     const float high = object->f84;
     const s32 direction = (low < high) ? -1 : 1;
-    func_088B70DC(game, object, static_cast<s32>(tail_segment), direction, pointer_cast<Object_088B6F80_2>(&local_28));
+    range_through_polygon_by_side_2(game, object, static_cast<s32>(tail_segment), direction, pointer_cast<Object_088B6F80_2>(&local_28));
     put(game, frame.at(0x204u), object + 0x90u);
     object->f90.f0 = local_28.f0;
     put_float(game, word(game, frame.at(0x204u)) + 4u, local_28.f4);
@@ -244,7 +244,7 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
     func_088B5D24(game, frame.at(0x70u));
     // The angle of the vector at frame 0x30, sign-extended; then the container at frame 0x3C.
     const u32 angle = static_cast<u32>(static_cast<s16>(get_xz_heading_as_short(game, frame.at(0x30u))));
-    func_08BB2FB4(game, frame.at(0x3Cu));
+    destroy_tree_container(game, frame.at(0x3Cu));
 
     // The first trail record (payload [-1, 0, angle]).
     const Ptr<Object_088B8F38_first> first = alloc_4(game, frame.at(0x1Cu), frame.at(0x18u), frame.at(0x18u), frame.at(0x14u));
@@ -358,13 +358,13 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
     }
 
     // Tear the container and the three record slots down.
-    func_08BB2FB4(game, frame.at(0x3Cu));
+    destroy_tree_container(game, frame.at(0x3Cu));
     release_record(game, word(game, frame.at(0x68u)), frame.at(0x1Cu));
     release_record(game, word(game, frame.at(0x64u)), frame.at(0x1Cu));
     release_record(game, word(game, frame.at(0x60u)), frame.at(0x1Cu));
     release_object_range(game, local_40[5], local_40[6]);
     if (local_40[5] != 0u) free_heap_block_2(game, local_40[5]);
-    func_08BB2CFC(game, frame.at(0x3Cu), local_40[1]);
+    destroy_binary_tree_subtree(game, frame.at(0x3Cu), local_40[1]);
 }
 
 } // namespace gt::game

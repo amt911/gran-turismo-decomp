@@ -86,7 +86,7 @@ GT_FUNCTION(0x08979B08u, mUpdateContext_initialize, Word, (Game &game, Ptr<Objec
     const u32 lock = self + 0x20u;
     const Ptr<Object_089FD5AC> list = address_of(self->f18);
     gt_libc_page_heap_heap_lock(game, lock);
-    func_08BEDD64(game, pointer_cast<Object_08BEDD64>(list));
+    clear_release_handle_holder_list(game, pointer_cast<Object_08BEDD64>(list));
     list->f4 = list;
     self->f18.f0 = pointer_cast<Object_08BEDE24_1>(list);
     gt_libc_page_heap_heap_unlock(game, lock);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x0897C460u, push_held_direction_key_event, Word, (Game &game, Ptr<O
     const float second = float_of(local_C.f0);
     const u32 entry = table_08CDE768[direction];
     const Ptr<mKeyPressEvent> block = allocate_memory(game, 0x40u, 4u);
-    func_089D6378(game, pointer_cast<mKeyEvent>(block), asked, record_object, entry, offset, 0u, first, second);
+    construct_key_event(game, pointer_cast<mKeyEvent>(block), asked, record_object, entry, offset, 0u, first, second);
     block->f0 = methods_08CC9758;
     block->f3C = 0u;
     local_0 = block;
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08986058u, Class_08CCE1A8_destroy_and_free, Void, (Game &game, Ptr
         const s32 previous = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (previous <= 0) String_free_block(game, representation);
     }
-    func_089ECC78(game, pointer_cast<Object_089EC798>(self));
+    destroy_text_reader(game, pointer_cast<Object_089EC798>(self));
     operator_delete(game, self);
 }
 

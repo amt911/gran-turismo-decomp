@@ -55,7 +55,7 @@ GT_FUNCTION(0x088DEDE0u, release_car_slot, Word, (Game &game, Ptr<Object_08865F0
     u32 state = slot->f4;
     if (state == 1u) {
         if (remove_running_entry(game, object, index) == 0u) {
-            func_088D9BBC(game, object, 0u, 0u);
+            stop_race_session_and_unlock(game, object, 0u, 0u);
             return 0u;
         }
         state = slot->f4;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x088DEDE0u, release_car_slot, Word, (Game &game, Ptr<Object_08865F0
         }
         reset_and_release_owner(game, pointer_cast<Object_088E8184>(slot));
     }
-    func_088D9BBC(game, object, 0u, 0u);
+    stop_race_session_and_unlock(game, object, 0u, 0u);
     return 1u;
 }
 

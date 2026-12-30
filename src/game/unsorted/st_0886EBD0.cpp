@@ -60,7 +60,7 @@ using namespace st_0886EBD0;
 
 // Resets the object: when 0x0886A9A0(object, 5) answers non-zero, releases through 0x0886F884 / 0x0886AA0C; then clears the
 // three parts of the member at +0x70 and two of its flag bytes.
-GT_FUNCTION(0x0886EBD0u, func_0886EBD0, Void, (Game &game, Ptr<Object_0886EBD0> object)) {
+GT_FUNCTION(0x0886EBD0u, reset_child_five_and_member, Void, (Game &game, Ptr<Object_0886EBD0> object)) {
     GT_FRAME(0x10u);
     if (get_child(game, pointer_cast<Object_0886A9A0>(object), 5u) != 0u) {
         func_0886F884(game);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x0886EBD0u, func_0886EBD0, Void, (Game &game, Ptr<Object_0886EBD0> 
     }
     set_enabled_and_path(game, object->f70, 0u, 0u);
     set_flag_and_text_2(game, object->f70, 0u, 0u);
-    func_08873260(game, object->f70, 0u, 0u);
+    set_item_flag_and_name(game, object->f70, 0u, 0u);
     const Ptr<Object_08872150> member = object->f70;
     member->f7C = 0u;
     object->f70->f140 = 0u;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x0886F0E0u, rebuild_camera_matrices, Void, (Game &game, Ptr<Object_
 
 // Constructor: builds the 0x1D0-byte member kept at +0x70, sets the shared static at 0x08D752F8 once (kept at +0x74) and
 // ends in 0x0886AAA4(object, member).
-GT_FUNCTION(0x0886F5FCu, func_0886F5FC, Void, (Game &game, Ptr<Object_0886E980> object, Ptr<u8> name, Ptr<Object_0886AF24> index)) {
+GT_FUNCTION(0x0886F5FCu, construct_first_child, Void, (Game &game, Ptr<Object_0886E980> object, Ptr<u8> name, Ptr<Object_0886AF24> index)) {
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D752F0);
     const Ptr<u32> shared = &g_08D752F8;
     u32 attached;

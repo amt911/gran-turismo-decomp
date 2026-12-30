@@ -29,7 +29,7 @@ GT_FUNCTION(0x08A64840u, Class_08CD2B38_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         *self = methods_08CD2B38;
-        func_08A64554(game, pointer_cast<Object_08A619C8>(self));
+        destroy_shared_symbol_base_object(game, pointer_cast<Object_08A619C8>(self));
     }
     free_memory_2(game, self);
 }
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A65494u, Class_08CD29A8_destroy, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x10u);
     self->f0 = methods_08CD29A8;
     gt_core_holder_destroy(game, address_of(self->f18));
-    func_08A75A88(game, self + 0xCu);
+    destroy_symbol_vector(game, self + 0xCu);
     Symbol_release(game, address_of(self->f8));
     self->f0 = methods_08CD3638;
     return methods_08CD3638;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A65894u, Class_08CD2A48_destroy, Word, (Game &game, Ptr<Object_0
     self->f0 = methods_08CD2A48;
     Symbol_release(game, self + 0x18u);
     Symbol_release(game, self + 0x14u);
-    func_08A75A88(game, address_of(self->f8));
+    destroy_symbol_vector(game, address_of(self->f8));
     self->f0 = methods_08CD3638;
     return methods_08CD3638;
 }
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A66D24u, Class_08CD2E08_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD2E08;
-        func_08A75A88(game, address_of(self->f8));
+        destroy_symbol_vector(game, address_of(self->f8));
         self->f0 = methods_08CD3638;
     }
     free_memory_2(game, self);

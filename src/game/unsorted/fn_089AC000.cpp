@@ -220,7 +220,7 @@ GT_FUNCTION(0x089ACEE8u, set_object_if_point_inside, Void, (Game &game, Ptr<Obje
 // kinds 1 and 2 keep the previous orientation. The two position lanes go to translate_matrix(entry+0x10, ...). Then
 // func_08B4EBE0(entry+0x10, get_value_after_matrix_rebuild(car)+0x14) when that is set, set_object_if_point_inside(self, car) when +0xFC is set and
 // +0xF8 / +0xF9 are not, the counter self+0x13C (self->slot 0x124 first when it is 0) when the car's flags +0xE0 bit 13
-// or +0xE4 bit 7 are set, and func_089A8D0C(self, car). The vector work is VFPU code, one operation a line.
+// or +0xE4 bit 7 are set, and forward_car_to_delegate(self, car). The vector work is VFPU code, one operation a line.
 GT_FUNCTION(0x089AD0E0u, push_car_history_entry, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_08808D54> car)) {
     using B = vfpu::Binary;
     GT_FRAME(0x40u);
@@ -292,7 +292,7 @@ GT_FUNCTION(0x089AD0E0u, push_car_history_entry, Void, (Game &game, Ptr<Object_0
         if (self->f13C == 0u) call_virtual(game, self, 0x124u, {self});
         self->f13C += 1u;
     }
-    func_089A8D0C(game, self, car);
+    forward_car_to_delegate(game, self, car);
 }
 
 // push_screen_bounds_clip(this): the screen bounds of this's rect (0, 0, width func_089A8B68, height func_089A8B80)
@@ -425,7 +425,7 @@ GT_FUNCTION(0x089ADA98u, MRenderContext_getPrelightWidget, Word, (Game &game, u3
     mRenderContext_holder_from(game, &handle_slot, source);
     const Ptr<Object_08809BB0_1> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
-    const u32 inner = func_089AA5A0(game, handle);
+    const u32 inner = get_prelight_widget_locked(game, handle);
     const u32 result = gt_core_holder_destroy(game, &handle_slot);
     if (inner == 0u) return result;
     local_0 = inner;
@@ -473,7 +473,7 @@ GT_FUNCTION(0x089AE3C4u, mRenderContext_destroy_and_free, Void, (Game &game, Ptr
     self->f0 = pointer_cast<Object_089A8CA8_0>(methods_08CBB598);
     gt_libc_free(game, self->fB0);
     gt_libc_free(game, self->f58);
-    func_08BF8B64(game, address_of(self->f178));
+    clear_circular_holder_list(game, address_of(self->f178));
     const Ptr<Object_089ABBB0_list> vector = address_of(self->f12C);  // s0
     func_08BF919C(game, vector->f0, vector->f4);
     const Ptr<Object_089ABBB0_result> begin = vector->f0;
@@ -514,7 +514,7 @@ GT_FUNCTION(0x089AE3C4u, mRenderContext_destroy_and_free, Void, (Game &game, Ptr
     free_memory(game, self);
 }
 
-// mRenderContext_reset_render_state(this): +0x70 = 5, +0x108 = 0, +0x10C = 0, byte +0x120 = 1, func_08BFB8DC(+0x18 / +0x24 / +0x30,
+// mRenderContext_reset_render_state(this): +0x70 = 5, +0x108 = 0, +0x10C = 0, byte +0x120 = 1, reserve_pointer_vector(+0x18 / +0x24 / +0x30,
 // 10), then the virtual +0x160 of the object at +0xBC (this) when there is one (tail call).
 GT_FUNCTION(0x089AF890u, mRenderContext_reset_render_state, Void, (Game &game, Ptr<mRenderContext> self)) {
     self->event_mask = 5u;
@@ -523,7 +523,7 @@ GT_FUNCTION(0x089AF890u, mRenderContext_reset_render_state, Void, (Game &game, P
     self->f120 = 1u;
     {
         GT_FRAME(0x10u);
-        for (const u32 offset : {24u, 36u, 48u}) (void)func_08BFB8DC(game, self + offset, 10u);
+        for (const u32 offset : {24u, 36u, 48u}) (void)reserve_pointer_vector(game, self + offset, 10u);
     }
     const u32 object = self->fBC;
     if (object == 0u) return;
@@ -579,12 +579,12 @@ GT_FUNCTION(0x089AFA10u, process_crossing_events, Void, (Game &game, Ptr<Object_
     put(game, frame.at(0x30u), header);
     const u32 key = mCrossingEvent_the_class(game);
     local_4 = key;
-    const Ptr<Object_08B5F174> found = func_08BF9104(game, map, address_of(local_4));
+    const Ptr<Object_08B5F174> found = find_event_tree_lower_bound(game, map, address_of(local_4));
     Ptr<Object_08B5F174> node = found;
     if (found == header || local_4 < found->f10.f0) {
         local_8[0] = local_4;
         local_8[1] = 0u;
-        node = func_08BF99BC(game, map, found, address_of(local_8[0]));
+        node = hint_insert_first_tree_family(game, map, found, address_of(local_8[0]));
     }
     const Ptr<Object_08A5D460> entry = static_cast<u32>(operator_new(game, 0xCu));
     entry->f0 = kEntryVtable;
@@ -603,7 +603,7 @@ GT_FUNCTION(0x089AFA10u, process_crossing_events, Void, (Game &game, Ptr<Object_
     if (copy != list) (void)assign_word_vector(game, copy, pointer_cast<Object_089AFA10_2>(list));
     gt_libc_page_heap_heap_unlock(game, kListLock);
 
-    func_08BF9B6C(game, pointer_cast<Object_08BF9B6C>(out), pointer_cast<u8>(out->f0), pointer_cast<u8>(out->f4));
+    erase_render_page_word_range(game, pointer_cast<Object_08BF9B6C>(out), pointer_cast<u8>(out->f0), pointer_cast<u8>(out->f4));
     const u32 stop = word(game, frame.at(0x14u));
     for (Ptr<Object_08BFB9D8_2> item = word(game, copy); item != stop; ++item) {
         const Ptr<Object_08B01680_1> value = pointer_cast<Object_08B01680_1>(item->f0);
@@ -616,7 +616,7 @@ GT_FUNCTION(0x089AFA10u, process_crossing_events, Void, (Game &game, Ptr<Object_
             }
             out->f4 = last + 4u;
         } else {
-            func_08BFB9D8(game, out, out->f4, item);
+            insert_word_into_pointer_vector(game, out, out->f4, item);
         }
     }
     gt_libc_page_heap_heap_lock(game, kListLock);
@@ -630,15 +630,15 @@ GT_FUNCTION(0x089AFA10u, process_crossing_events, Void, (Game &game, Ptr<Object_
     const u32 data = word(game, copy);
     if (data != 0u) (void)free_memory(game, data);
     put(game, functor, kEmptyFunctorVtable);
-    func_089FD82C(game, functor);
+    destroy_tree_object_registry(game, functor);
 }
 
-// func_089AFF3C(first, second): func_089AFE84(first, second) under the lock at 0x08CF4ACC.
-GT_FUNCTION(0x089AFF3Cu, func_089AFF3C, Void, (Game &game, Ptr<Object_08809BB0_1> first, Ptr<Object_08808D54> second)) {
+// set_widget_focus_locked(first, second): repoint_weak_reference_from_source(first, second) under the lock at 0x08CF4ACC.
+GT_FUNCTION(0x089AFF3Cu, set_widget_focus_locked, Void, (Game &game, Ptr<Object_08809BB0_1> first, Ptr<Object_08808D54> second)) {
     constexpr u32 lock = data_08CF4ACC;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
-    func_089AFE84(game, first, second);
+    repoint_weak_reference_from_source(game, first, second);
     frame.close();
     gt_libc_page_heap_heap_unlock(game, lock);
 }

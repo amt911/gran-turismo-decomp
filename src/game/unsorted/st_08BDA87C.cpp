@@ -120,7 +120,7 @@ GT_FUNCTION(0x08BE6244u, erase_entry_range, Void, (Game &game, Ptr<Object_08BE62
             to += 0x60u;
         }
     }
-    func_08BE59D4(game, to, word(game, word(game, frame.at(0x14u))), frame.at(0u));
+    destroy_96_byte_elements(game, to, word(game, word(game, frame.at(0x14u))), frame.at(0u));
     const u32 old_end = word(game, word(game, frame.at(0x18u)) + 4u);
     const u32 erased = (word(game, frame.at(0x10u)) - destination) & ~0x1Fu;
     put(game, word(game, frame.at(0x18u)) + 4u, old_end - erased);
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08BFA724u, merge_without_buffer, Void, (Game &game, Ptr<Object_08B
         if (signed_of(length2) < signed_of(length1)) {
             left1 = signed_of(length1) / 2;
             cut1 = first + static_cast<u32>(left1) * 8u;
-            cut2 = func_08BFA370(game, pointer_cast<Object_08BFA370>(middle), local_0, cut1);
+            cut2 = lower_bound_object_key_order(game, pointer_cast<Object_08BFA370>(middle), local_0, cut1);
             left2 = signed_of(cut2 - middle) >> 3;
             moved = left2;
         } else {
@@ -238,7 +238,7 @@ GT_FUNCTION(0x08BFA724u, merge_without_buffer, Void, (Game &game, Ptr<Object_08B
 
 // Inserts the text of holder a3 into the list of owner a0 next to node a2; the side is "before" when a1 is set, a2 is the
 // list's link, or the text compares lower than the node's. Gives back the new node.
-GT_FUNCTION(0x08C0DDF8u, func_08C0DDF8, Word, (Game &game, Ptr<Object_08C0DDF8> owner, u32 flag, Ptr<Object_08C0DDF8_2> position, Ptr<Object_08C0DDF8_3> holder)) {
+GT_FUNCTION(0x08C0DDF8u, insert_text_node_ordered, Word, (Game &game, Ptr<Object_08C0DDF8> owner, u32 flag, Ptr<Object_08C0DDF8_2> position, Ptr<Object_08C0DDF8_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

@@ -319,7 +319,7 @@ GT_FUNCTION(0x0898AB10u, register_map_names, Void, (Game &game)) {
         GT_FRAME(0x10u);
         object = func_08BF0630(game);
     }
-    func_0898A958(game, object);
+    register_map_names_on_self(game, object);
 }
 
 } // namespace gt::game

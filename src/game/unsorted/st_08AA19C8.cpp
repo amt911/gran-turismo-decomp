@@ -84,12 +84,12 @@ GT_FUNCTION(0x08AA1DE8u, read_uint64_big_endian, Void, (Game &game, Ptr<Object_0
 
 // Reads a string of n = 0x08A71C1C(stream) bytes into the holder *a1 (0x08B86674, made unique by 0x08B88FF8
 // when its count is not negative), then tail-jumps to the stream's virtual 0x110(stream, body, n).
-GT_FUNCTION(0x08AA1F40u, func_08AA1F40, Void, (Game &game, Ptr<Object_08A71B00> stream, Ptr<Object_08AA1F40_1> text)) {
+GT_FUNCTION(0x08AA1F40u, read_variable_length_string, Void, (Game &game, Ptr<Object_08A71B00> stream, Ptr<Object_08AA1F40_1> text)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     const u32 n = read_variable_length_number(game, stream);
     if (n == 0u) return;
-    func_08B86674(game, address_of(text->f0), n, 0u);
+    resize_byte_string_fill(game, address_of(text->f0), n, 0u);
     u32 body = text->f0;
     const u32 method = stream->f0->f110;
     if (signed_of(word(game, body - 4u)) >= 0) {
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08AA30ECu, create_module_with_methods, Void, (Game &game, Ptr<u32>
     }
     const Ptr<Object_08A8220C> target = *self;
     if (target == 0u) gt_core_null_object_check(game);
-    func_08C307DC(game, target, text_08CB2C50, 0x08AA30A0u);
+    register_function_member_2(game, target, text_08CB2C50, 0x08AA30A0u);
 }
 
 // Calls virtual 0x54 of the object held by *a2 (assert 0x08CB2BB8 when null), converts its float result with
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08AA3DD0u, Math_floor, Word, (Game &game, u32 self, u32, Ptr<Objec
 
 // Tail jump to virtual 0x10C of the object held by *a0 (assert 0x08CB2EB8 when null), with a0 = object, a1 and a2
 // passed through; v0 holds the method address.
-GT_FUNCTION(0x08AA5D2Cu, func_08AA5D2C, Word, (Game &game, Ptr<Object_08AA5D2C> holder, u32 first, u32 second)) {
+GT_FUNCTION(0x08AA5D2Cu, write_bytes_via_held_object, Word, (Game &game, Ptr<Object_08AA5D2C> holder, u32 first, u32 second)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const Ptr<Object_08AA5D2C_object> object = holder->f0;

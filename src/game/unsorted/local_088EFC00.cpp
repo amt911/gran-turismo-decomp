@@ -49,7 +49,7 @@ GT_FUNCTION(0x088EFC00u, update_flag_bit, Void, (Game &game, Ptr<Object_088DB5CC
     }
 }
 
-GT_FUNCTION(0x08C595BCu, func_08C595BC, Word, (Game &game, Ptr<Object_08C595BC> self)) {
+GT_FUNCTION(0x08C595BCu, destroy_releasing_flagged_members, Word, (Game &game, Ptr<Object_08C595BC> self)) {
     {
         GT_FRAME(0x10u);
         release_flagged_members(game, self, methods_08CDBAD8);

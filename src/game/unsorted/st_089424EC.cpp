@@ -164,7 +164,7 @@ GT_FUNCTION(0x0894CD28u, create_element_array, Void, (Game &game, Ptr<World> con
             element->f0 = methods_08CC6828;
             element->f8 = 0u;
             func_08958324(game, element + 0x19B0u);
-            for (u32 part = 0u; part != 4u; ++part) func_089545BC(game, address_of(element->f1E70[part]));
+            for (u32 part = 0u; part != 4u; ++part) reset_surface_query_record(game, address_of(element->f1E70[part]));
             func_08949AEC(game, address_of(element->f2000));
         }
     }
@@ -203,7 +203,7 @@ GT_FUNCTION(0x0894D9D0u, set_entry_type, Word, (Game &game, Ptr<World> list, u32
         state->f3 = type;
     }
     if (extra != 0u) {
-        func_089405AC(game, entry, extra, extra_option);
+        apply_car_mode_balance_feedback(game, entry, extra, extra_option);
         return 1u;
     }
     return 1u;

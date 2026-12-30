@@ -126,7 +126,7 @@ GT_FUNCTION(0x088F4160u, spawn_particle, Void, (Game &game, Ptr<Object_088F2BA8>
 // +0x30 default to 400.0 / 0.1 and the config object's virtual slot 0xC (name lookup into a frame holder; the holder is
 // released through its slot 4) overrides them from the entries 0x08CA0C18 / 0x08CA0C20 (accessor func_08BA0D34) and +0x34
 // from 0x08CA0C30 (cast_by_type_key). Then the six 56-byte records at self->+0x40: each looks up its name word of the table at
-// 0x08C8A408 (cast_by_type_key_2 gives four floats, color w kept at least 0.01, else the default from func_08BBA094) and
+// 0x08C8A408 (cast_by_type_key_2 gives four floats, color w kept at least 0.01, else the default from init_default_color_values) and
 // converts the 8-byte color row of the table at 0x08C8A320 (row 4 -> 6 when self->+0x195, row 5 -> 7 when self->+0x196) to
 // floats (bytes x 0.01 / 0.1 / 0.01 / 1 / 0.01 / 0.01 / 0.01 and the last byte as a word). self->+0x194 = 1, +0x3C = 0x44,
 // byte +0x38 = 0.
@@ -179,7 +179,7 @@ GT_FUNCTION(0x088F469Cu, load_settings_from_config, Void, (Game &game, Ptr<Objec
         if (self->f195 != 0u && index == 4u) row = 6u;
         if (self->f196 != 0u && index == 5u) row = 7u;
         const Ptr<Object_088F469C_colors> colors = data_08C8A320 + (row << 3);
-        func_08BBA094(game);
+        init_default_color_values(game);
         bool present = false;
         if (lookup(*name_slot)) {
             const Ptr<Object_088F469C_source> source = cast_by_type_key_2(game, address_of(holder));
@@ -234,7 +234,7 @@ GT_FUNCTION(0x088F4AACu, func_088F4AAC, Word, (Game &game, Ptr<Object_088F4A38> 
 }
 
 // ---- 0x088F4B9C: byte-identical body to 0x08862C4C. ----
-GT_FUNCTION(0x088F4B9Cu, func_088F4B9C, Void, (Game &game, Ptr<Object_088F4B9C> self)) {
+GT_FUNCTION(0x088F4B9Cu, release_inner_passing_owner, Void, (Game &game, Ptr<Object_088F4B9C> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088F4B9C_inner> inner = self->f4;
     if (inner == 0u) return;
@@ -303,7 +303,7 @@ GT_FUNCTION(0x088F5C8Cu, activate_free_node, Word, (Game &game, Ptr<Object_088F5
     return group;
 }
 
-// func_08B1FDB0 with other constants:
+// count_linked_list_nodes_unlocked with other constants:
 GT_FUNCTION(0x088F5CE0u, count_first_list_nodes, Word, (Game &game, Ptr<Object_088F5CE0> self)) {
     Ptr<Object_088F5CE0_node> node = self->f4;
     u32 count = 0u;
@@ -354,9 +354,9 @@ GT_FUNCTION(0x088F5EA0u, update_child_cameras, Void, (Game &game, Ptr<Object_088
 
 // draw_child_nodes(self): one draw pass: builds a 0x150-byte state on the stack (update_from_viewport), sets the render
 // state (render::disable / 08B5877C / 08B58A74 / 08B58AD0 / 08B58874 / 08B584D0 / 08B55AAC ... calls with the
-// original's constants), runs func_088F7490(node, state) over the list self+4 (next at +0x108), and when self+0x18 is set
+// original's constants), runs dispatch_first_draw_node(node, state) over the list self+4 (next at +0x108), and when self+0x18 is set
 // and self+0x1C >= 0 calls func_08AF6CE0(entries + index x 0x98, 0, entries, self+0x18) with entries = (self+0x18)+0x18
-// and func_088F74DC over the list; then restores the state.
+// and dispatch_second_draw_node over the list; then restores the state.
 GT_FUNCTION(0x088F5F08u, draw_child_nodes, Word, (Game &game, Ptr<Object_088F5AFC> self, u32 a1)) {
     GT_FRAME(0x160u);
     GT_LOCAL(Object_088F6FC8, state, 0u);
@@ -384,14 +384,14 @@ GT_FUNCTION(0x088F5F08u, draw_child_nodes, Word, (Game &game, Ptr<Object_088F5AF
     render::push_matrix(game);
     render::load_identity(game);
     render::disable(game, 2u);
-    for (Ptr<Object_088F5BB8_2> node = self->f4.f0; node != 0u; node = node->f108) func_088F7490(game, node, address_of(state));
+    for (Ptr<Object_088F5BB8_2> node = self->f4.f0; node != 0u; node = node->f108) dispatch_first_draw_node(game, node, address_of(state));
     if (self->f18 != 0u && signed_of(self->f1C) >= 0) {
         render::enable(game, 2u);
         const u32 index = self->f1C;
         const Ptr<Object_088C7844_1> owner = self->f18;
         const Ptr<Object_08AF6CE0> entries = owner->f18;
         func_08AF6CE0(game, entries + index * 0x98u);
-        for (Ptr<Object_088F5BB8_2> node = self->f4.f0; node != 0u; node = node->f108) func_088F74DC(game, node, address_of(state));
+        for (Ptr<Object_088F5BB8_2> node = self->f4.f0; node != 0u; node = node->f108) dispatch_second_draw_node(game, node, address_of(state));
     }
     render::pop_matrix(game);
     render::disable(game, 0x8002u);

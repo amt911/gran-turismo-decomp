@@ -55,7 +55,7 @@ GT_FUNCTION(0x088D8918u, start_when_deadline_reached, Word, (Game &game, Ptr<Obj
     }
     if (!fire) {
         // Wait one frame at a time; 08B1A844 answering non-zero ends the wait early.
-        while (func_08B1A844(game) == 0u) {
+        while (query_exit_game_flag(game) == 0u) {
             sleep_microseconds(game, 0x2710u);
             const u32 deadline_high = word(game, self + 0x704u);
             const u32 now_high = self->f94;
@@ -76,11 +76,11 @@ GT_FUNCTION(0x088D8918u, start_when_deadline_reached, Word, (Game &game, Ptr<Obj
         self->f5E8.f28.fE8 = 1u;
         func_088FE2EC(game, stream);
         signal_waiter_locked(game, self + 0x6CCu);
-        func_08B1B99C(game, word(game, self + 0x6C8u));
+        destroy_and_delete_global_thread(game, word(game, self + 0x6C8u));
         put(game, self + 0x6C8u, 0u);
     }
     reset_contents_under_lock(game, word(game, self + 0x14u));
-    func_0896275C(game, self + 0x6A4u);
+    destroy_two_shared_pointer_members(game, self + 0x6A4u);
     const Ptr<Object_088D8918_holder> holder = self->f5E8.f28.fA8;
     put(game, self + 0x6B4u, 0u);
     self->f5E8.f28.fA8 = 0u;

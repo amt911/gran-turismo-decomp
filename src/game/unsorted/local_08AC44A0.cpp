@@ -132,7 +132,7 @@ GT_FUNCTION(0x08AD8BD0u, has_wildcard_2, Word, (Game &game, Ptr<s8> cursor)) {
     return has_wildcard(game, cursor);
 }
 
-GT_FUNCTION(0x08AD9CD4u, func_08AD9CD4, Word, (Game &game, u32 code, u32 value, u32, u32 alternate_result)) {
+GT_FUNCTION(0x08AD9CD4u, compute_record_scaled_value, Word, (Game &game, u32 code, u32 value, u32, u32 alternate_result)) {
     return scale_by_code(game, code, value, alternate_result);
 }
 

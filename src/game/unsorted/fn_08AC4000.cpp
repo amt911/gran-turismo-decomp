@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AC416Cu, load_member_record_from_buffer, Word, (Game &game, Ptr<
 }
 
 // 0x08AC4188 (a0 = self): resets the object's fields, calls two setup functions, then tail-calls 0x08AC30AC on self+0xC94.
-GT_FUNCTION(0x08AC4188u, func_08AC4188, Word, (Game &game, Ptr<Object_08AC4188> self)) {
+GT_FUNCTION(0x08AC4188u, reset_state_4, Word, (Game &game, Ptr<Object_08AC4188> self)) {
     {
         GT_FRAME(0x10u);
         self->f10 = 0x40400000u; // 3.0f
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08AC4188u, func_08AC4188, Word, (Game &game, Ptr<Object_08AC4188> 
         self->fC = 0x3F800000u; // 1.0f
         const u32 p = get_time_mixed_random(game);
         func_08B1EDE0(game, self + 0x14u, p);
-        func_08AC2E7C(game, address_of(self->f9DC));
+        initialize_embedded_mutex_buffers(game, address_of(self->f9DC));
     }
     return func_08AC30AC(game, self + 0xC94u);
 }
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AC4188u, func_08AC4188, Word, (Game &game, Ptr<Object_08AC4188> 
 // 0x08AC41F4 (a0 = the object): the fields start as 3.0f (+0x10) and 1.0f (+0xC), +0 is cleared, +8 is -1 and the bytes +4 / +5
 // are 0; 0x08B1ECC8's answer goes to 0x08B1EDE0(object + 0x14, answer), 0x08AC2E7C runs on +0x9DC, and the tail call is
 // 0x08AC30AC(object + 0xC94).
-GT_FUNCTION(0x08AC41F4u, func_08AC41F4, Void, (Game &game, Ptr<Object_08AC41F4> self)) {
+GT_FUNCTION(0x08AC41F4u, reset_cd6660_object_state, Void, (Game &game, Ptr<Object_08AC41F4> self)) {
     {
         GT_FRAME(0x10u);
         self->f10 = 3.0f;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AC41F4u, func_08AC41F4, Void, (Game &game, Ptr<Object_08AC41F4> 
         self->fC = 1.0f;
         const u32 answer = get_time_mixed_random(game);
         func_08B1EDE0(game, self + 0x14u, answer);
-        func_08AC2E7C(game, address_of(self->f9DC));
+        initialize_embedded_mutex_buffers(game, address_of(self->f9DC));
     }
     func_08AC30AC(game, self + 0xC94u);
 }
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08AC4260u, Class_08CD6660_construct, Word, (Game &game, Ptr<Object
     {
         Ptr<Object_08AC4260> self = value;
         const Ptr<Object_08AC41F4> obj = static_cast<u32>(operator_new(game, 0x0DACu));
-        func_08AC41F4(game, obj);
+        reset_cd6660_object_state(game, obj);
         self->f0 = obj;
         result = 0x08D70000u;
         if (g_08D77198 == 0) {
@@ -735,7 +735,7 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
     const u32 output_thread = self->f25BC;
     self->f25BC = 0u;
     gt_libc_page_heap_heap_unlock(game, word(game, frame.at(0x4Cu)));
-    if (output_thread != 0u) func_08B1B99C(game, output_thread);
+    if (output_thread != 0u) destroy_and_delete_global_thread(game, output_thread);
     const Ptr<Object_08AEFCF0> released = stop_and_free_channel(game, self->f25C0.f20, 1u);
     self->f25B4 = 1u;
     return released;
@@ -788,7 +788,7 @@ GT_FUNCTION(0x08AC6604u, func_08AC6604, Word, (Game &game, Ptr<Object_08AC4ED4> 
 }
 
 // 0x08AC6928: base constructor, then the flags byte at +0x28, -1 at +0x2C and the words +0x30..+0x44 cleared; v0 = -1.
-GT_FUNCTION(0x08AC6928u, func_08AC6928, Word, (Game &game, Ptr<Object_08AC6928> self)) {
+GT_FUNCTION(0x08AC6928u, construct_mutex_holder_defaults, Word, (Game &game, Ptr<Object_08AC6928> self)) {
     GT_FRAME(0x10u);
     LightMutex_create(game, address_of(self->f0));
     put8(game, self + 0x28u, 0u);
@@ -804,7 +804,7 @@ GT_FUNCTION(0x08AC6928u, func_08AC6928, Word, (Game &game, Ptr<Object_08AC6928> 
 }
 
 // Resets the object at a0: calls 0x08B28DCC, then clears the byte and word fields and sets the word at +0x2C to -1 (v0).
-GT_FUNCTION(0x08AC6974u, func_08AC6974, Void, (Game &game, Ptr<Object_08AC6974> self)) {
+GT_FUNCTION(0x08AC6974u, reset_mutex_holder_fields, Void, (Game &game, Ptr<Object_08AC6974> self)) {
     GT_FRAME(0x10u);
     {
         LightMutex_create(game, address_of(self->f0));
@@ -821,7 +821,7 @@ GT_FUNCTION(0x08AC6974u, func_08AC6974, Void, (Game &game, Ptr<Object_08AC6974> 
 }
 
 // 0x08AC69C0 (a0 = wanted): the six 0x1C-byte entries at 0x08CFFD90 are searched in order for a first word equal to
-// a0; on a match wait_for_signal_locked(entry[8]) is tail-called, otherwise func_08B1B99C(a0).
+// a0; on a match wait_for_signal_locked(entry[8]) is tail-called, otherwise destroy_and_delete_global_thread(a0).
 GT_FUNCTION(0x08AC69C0u, wait_for_matching_entry_signal, Void, (Game &game, u32 wanted)) {
     Ptr<Object_08AC69C0_entry> entry = &g_08CFFD90;
     for (u32 index = 0u; index < 6u; ++index) {
@@ -831,7 +831,7 @@ GT_FUNCTION(0x08AC69C0u, wait_for_matching_entry_signal, Void, (Game &game, u32 
         }
         ++entry;
     }
-    func_08B1B99C(game, wanted);
+    destroy_and_delete_global_thread(game, wanted);
 }
 
 // 0x08AC6A10: base 0x08ABA00C, vtable 0x08CD6740.
@@ -884,7 +884,7 @@ GT_FUNCTION(0x08AC6AF0u, Class_08CD6740_destroy_and_free, Void, (Game &game, Ptr
 
 // 0x08AC6B24: six records of 0x1C bytes from 0x08CFFD90 are torn down: the word at +4 goes to signal_waiter_locked, the
 // byte at +0xC is cleared before that call (the asm loads $a0 at +4, stores the zero, then `jal`), the word at +0 goes
-// to func_08B1B99C, and the words at +4 and +8 (re-read after those calls) go to func_08B28BE0 + operator_delete when
+// to destroy_and_delete_global_thread, and the words at +4 and +8 (re-read after those calls) go to func_08B28BE0 + operator_delete when
 // non-null; the function ends with a tail call of gt_libc_free(func_08B2B6F4(0x08CFFD58)).
 GT_FUNCTION(0x08AC6B24u, Class_08CD6740_destroy_worker_slots, Void, (Game &game)) {
     GT_FRAME(0x20u);
@@ -894,7 +894,7 @@ GT_FUNCTION(0x08AC6B24u, Class_08CD6740_destroy_worker_slots, Void, (Game &game)
         const Ptr<Object_08ACD404_1> second = record->f4;
         record->fC = 0u;
         signal_waiter_locked(game, second);
-        func_08B1B99C(game, first);
+        destroy_and_delete_global_thread(game, first);
         u32 member = record->f4;
         if (member != 0u) {
             func_08B28BE0(game);
@@ -920,7 +920,7 @@ GT_FUNCTION(0x08AC6BD8u, Class_08CD6740_is_supported_stream_kind, Word, (Game &g
 }
 
 // Static constructor/destructor pair: a0 = 1 builds the globals, a0 = 0 destroys them (a1 = 0xFFFF).
-GT_FUNCTION(0x08AC6C60u, func_08AC6C60, Word, (Game &game, u32 construct, u32 priority)) {
+GT_FUNCTION(0x08AC6C60u, manage_global_entry_table, Word, (Game &game, u32 construct, u32 priority)) {
     GT_FRAME(0x10u);
     if (construct == 1u && priority == 0xFFFFu) {
         Ptr<Object_08AC6C60_entry> entry = pointer_cast<Object_08AC6C60_entry>(&g_08CFFD90);
@@ -947,7 +947,7 @@ GT_FUNCTION(0x08AC6C60u, func_08AC6C60, Word, (Game &game, u32 construct, u32 pr
 GT_FUNCTION(0x08AC6D38u, Class_08CD6740_create_slot_threads, Word, (Game &game)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 count = func_08C1A1B8(game, pointer_cast<Object_08C1A1B8>(&g_08CFFD74));
+    const u32 count = get_dynres_blob_second_value(game, pointer_cast<Object_08C1A1B8>(&g_08CFFD74));
     const u32 total = count * 0x27680u;
     const u32 memory = allocate_aligned_with_retry(game, 0x80u, total);
     u32 result = initialize_pool_2(game, pointer_cast<Object_08AD68C8>(&g_08CFFD58), memory, total, 0x27680u);
@@ -1020,7 +1020,7 @@ GT_FUNCTION(0x08AC6F3Cu, update_fade_level_2, Void, (Game &game, Ptr<Object_08AC
 // 0x08AC7288 (constructor): a0+8 and a0+0x438 are constructed, the 0x550..0x5BC block is cleared and set up (1.0f at
 // +0x554, -1 at +0x598 / +0x59C), a0+0x578 is initialised with (a0+0x22680, 2), a0+0x5BC is set up and the 0x400-byte
 // block at a0+0x34 is zeroed; v0 = the last callee's, and the two words at +0 and +4 are cleared last.
-GT_FUNCTION(0x08AC7288u, func_08AC7288, Word, (Game &game, Ptr<Object_08AC7288> self)) {
+GT_FUNCTION(0x08AC7288u, construct_buffer_object, Word, (Game &game, Ptr<Object_08AC7288> self)) {
     GT_FRAME(0x10u);
     RecursiveLock_reset(game, address_of(self->f8));
     Class_08CD7B80_construct(game, address_of(self->f438));
@@ -1049,7 +1049,7 @@ GT_FUNCTION(0x08AC7288u, func_08AC7288, Word, (Game &game, Ptr<Object_08AC7288> 
     self->f5B0 = 0u;
     self->f5B4 = 0u;
     self->f5B8 = 0u;  // the delay slot of the jal
-    func_08AC6974(game, address_of(self->f5BC));
+    reset_mutex_holder_fields(game, address_of(self->f5BC));
     const u32 result = gt_libc_memset(game, self + 0x34u, 0u, 0x400u);
     self->f4 = 0u;
     self->f0 = 0u;
@@ -1057,7 +1057,7 @@ GT_FUNCTION(0x08AC7288u, func_08AC7288, Word, (Game &game, Ptr<Object_08AC7288> 
 }
 
 // 0x08AC735C: 0x08AC7140(a0); then 0x08B28DC4(a0) as a tail call.
-GT_FUNCTION(0x08AC735Cu, func_08AC735C, Word, (Game &game, Ptr<Object_08AC6FE0> self)) {
+GT_FUNCTION(0x08AC735Cu, release_atrac_id_and_mutex, Word, (Game &game, Ptr<Object_08AC6FE0> self)) {
     {
         GT_FRAME(0x10u);
         release_atrac_id(game, self);
@@ -1101,7 +1101,7 @@ GT_FUNCTION(0x08AC7820u, shut_down_3, Void, (Game &game, Ptr<Object_08AC766C> se
     wait_for_pending_worker(game, self);
     self->f0 = 0u;
     self->f4 = 0u;
-    func_08AC718C(game, address_of(self->f5BC));
+    release_atrac_member_of_08ac766c(game, address_of(self->f5BC));
     Class_08CD6790_destroy(game, address_of(self->f438.f20.fF8.f28));
     Class_08CD7B80_destroy(game, address_of(self->f438));
     frame.close();
@@ -1109,7 +1109,7 @@ GT_FUNCTION(0x08AC7820u, shut_down_3, Void, (Game &game, Ptr<Object_08AC766C> se
 }
 
 // Class_08CD6740_shut_down_and_recycle(_, x): for x, wait_for_pending_worker(x); then under the lock 0x08CFFD30, shut_down_3(x) and
-// func_08B2B800(0x08CFFD58, x).
+// push_node_onto_pool_free_list(0x08CFFD58, x).
 GT_FUNCTION(0x08AC7874u, Class_08CD6740_shut_down_and_recycle, Void, (Game &game, Ptr<Object_08AC6A10>, Ptr<Object_08AC766C> x)) {
     if (x == 0u) return;
     {
@@ -1117,7 +1117,7 @@ GT_FUNCTION(0x08AC7874u, Class_08CD6740_shut_down_and_recycle, Void, (Game &game
         (void)wait_for_pending_worker(game, x);
         (void)gt_libc_page_heap_heap_lock(game, &g_08CFFD30);
         (void)shut_down_3(game, x);
-        (void)func_08B2B800(game, &g_08CFFD58, pointer_cast<Object_08B2B800_1>(x));
+        (void)push_node_onto_pool_free_list(game, &g_08CFFD58, pointer_cast<Object_08B2B800_1>(x));
     }
     gt_libc_page_heap_heap_unlock(game, &g_08CFFD30);
 }
@@ -1128,7 +1128,7 @@ GT_FUNCTION(0x08AC78E8u, shut_down_4, Void, (Game &game, Ptr<Object_08AC766C> se
     wait_for_pending_worker(game, self);
     self->f0 = 0u;
     self->f4 = 0u;
-    func_08AC718C(game, address_of(self->f5BC));
+    release_atrac_member_of_08ac766c(game, address_of(self->f5BC));
     Class_08CD6790_destroy(game, address_of(self->f438.f20.fF8.f28));
     Class_08CD7B80_destroy(game, address_of(self->f438));
     frame.close();

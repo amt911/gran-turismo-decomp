@@ -107,7 +107,7 @@ GT_FUNCTION(0x08C75C94u, append_substring, Word, (Game &game, Ptr<Object_08C75C9
         low_word_before(game, 1u);
         func_08B5AEDC(game, text_08CB591C);
         // No epilogue: falls into the next function, with the argument registers as the call left them.
-        return func_08C75D90(game, later_argument(game, 0u), later_argument(game, 1u));
+        return append_string_object(game, later_argument(game, 0u), later_argument(game, 1u));
     }
     const u32 rest = other_length - position;
     const u32 copied = count < rest ? count : rest;

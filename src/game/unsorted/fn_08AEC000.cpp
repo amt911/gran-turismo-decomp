@@ -211,7 +211,7 @@ GT_FUNCTION(0x08AED688u, open_channel_entry, Word, (Game &game, u32 owner, u32 k
     return found->f4;
 }
 
-GT_FUNCTION(0x08AEDAC4u, func_08AEDAC4, Void, (Game &game, u32 index)) {
+GT_FUNCTION(0x08AEDAC4u, mark_available_record_active, Void, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08AEDA20_result> found = get_available_record(game, index, text_08C92350);
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08AEDAF4u, process_available_records, Word, (Game &game, u32, u32,
         const Ptr<Object_08AEDA20_result> found = get_available_record(game, current, 0u);
         index = current + 1u;
         if (found != 0u) {
-            func_08AEDAC4(game, current);
+            mark_available_record_active(game, current);
         }
         limit = static_cast<s32>(table->f47C);
     } while (static_cast<s32>(index) < limit);
@@ -304,7 +304,7 @@ GT_FUNCTION(0x08AEE608u, wait_for_disc_ready, Word, (Game &game)) {
 // 0x08AEE8C0: a non-negative a1 goes to platform::close and its result is returned; a negative result (or a negative a1, which returns at once)
 // is the assert path: when the low bit of the word at 0x08CDFB3C is set, 0x08AD83B8(word at 0x08CDFB40, 0x08C91F50, 0xC0C, 0x08C924F8, a1) runs.
 // v0 is 0x08CE0000 when that path does not call.
-GT_FUNCTION(0x08AEE8C0u, func_08AEE8C0, Void, (Game &game, Ptr<Object_08838DA8_1>, u32 value)) {
+GT_FUNCTION(0x08AEE8C0u, close_file_with_error_log, Void, (Game &game, Ptr<Object_08838DA8_1>, u32 value)) {
     GT_FRAME(0x10u);
     if (static_cast<s32>(value) < 0) return;
     const s32 result = platform::close(game, value);
@@ -338,7 +338,7 @@ GT_FUNCTION(0x08AEEB08u, run_file_request_worker, Word, (Game &game)) {
         platform::signal_semaphore(game, self->f4F4, 1);
         const s32 command = static_cast<s32>(self->f514[1u]);
         if (command == 1) {
-            func_08AEE8C0(game, self->f514[2u], self->f520.f0);
+            close_file_with_error_log(game, self->f514[2u], self->f520.f0);
         } else if (command == 0) {
             open_file_with_retry(game, self->f514[2u], self->f520.f0, self->f524, address_of(self->f530));
         } else if (command == 2) {

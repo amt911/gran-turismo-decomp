@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A57D74u, get_or_set_record_value, Word, (Game &game, u32 out, u3
         stRecord_holder_from_2(game, &first, source);
         const Ptr<Object_08A54104_1> object = first;
         if (object == 0u) gt_core_null_object_check(game);
-        func_08A56884(game, pointer_cast<stArray>(&second), object);
+        build_held_value_from_object(game, pointer_cast<stArray>(&second), object);
         const u32 made = second;
         if (out != address_of(second)) gt_core_holder_reset(game, out, made);
         gt_core_holder_destroy(game, &second);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A57D74u, get_or_set_record_value, Word, (Game &game, u32 out, u3
     stRecord_holder_from_2(game, &local_0, source);
     const Ptr<Object_08A54104_1> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A56824(game, object, extra);
+    set_record_value_2(game, object, extra);
     return gt_core_holder_destroy(game, &local_0);
 }
 
@@ -137,10 +137,10 @@ GT_FUNCTION(0x08A5B2D0u, stArray_process_each_element, Word, (Game &game, Ptr<st
             if (owner == 0u) gt_core_null_object_check(game);
             offset = owner->fC + scaled;
         }
-        func_08A57B54(game, address_of(local_0), list, stamp, offset);
+        construct_st_record(game, address_of(local_0), list, stamp, offset);
         const Ptr<Object_08A56974> result = local_0;
         if (result == 0u) gt_core_null_object_check(game);
-        func_08A56974(game, result);
+        call_held_object_virtual_with_self(game, result);
         gt_core_holder_destroy(game, &local_0);
     } while (index < self->f3C);
     return 0u;
@@ -164,10 +164,10 @@ GT_FUNCTION(0x08A5B4D8u, stArray_set_element_value, Word, (Game &game, Ptr<stArr
         if (node == 0u) gt_core_null_object_check(game);
         extent = node->fC + scaled;
     }
-    func_08A57B54(game, address_of(local_0), list, address_of(record->f18), extent);
+    construct_st_record(game, address_of(local_0), list, address_of(record->f18), extent);
     const Ptr<Object_08A54104_1> result = local_0;
     if (result == 0u) gt_core_null_object_check(game);
-    func_08A56824(game, result, output);
+    set_record_value_2(game, result, output);
     return gt_core_holder_destroy(game, &local_0);
 }
 

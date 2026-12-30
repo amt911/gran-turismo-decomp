@@ -44,7 +44,7 @@ GT_FUNCTION(0x089F4630u, func_089F4630, Void, (Game &game)) {
     StringTree_erase_subtree(game, &g_08D76EF4, argument_value);
 }
 
-GT_FUNCTION(0x089F4680u, func_089F4680, Word, (Game &game)) {
+GT_FUNCTION(0x089F4680u, clear_string_tree, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = func_08C0B478(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
@@ -852,7 +852,7 @@ GT_FUNCTION(0x089F6EE0u, func_089F6EE0, Void, (Game &game)) {
 
 GT_FUNCTION(0x089F6F30u, func_089F6F30, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C0C010(game);
+    const Ptr<Object_0896BF44> list = get_fade_actor_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -865,7 +865,7 @@ GT_FUNCTION(0x089F7098u, func_089F7098, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C0C010(game);
+        object = get_fade_actor_property_map(game);
     }
     func_089F6F74(game, object);
 }
@@ -1001,7 +1001,7 @@ GT_FUNCTION(0x089F7B14u, mFaceColorInterpolator_set_style_and_load_value, Void, 
     func_08A76724(game, &local_8, self + 0x78u);
     evaluate_path_in_scope_chain(game, &local_0, made, &local_4, address_of(local_8));
     gt_core_holder_destroy(game, &local_0);
-    func_08A75A88(game, &local_8.f0[0]);
+    destroy_symbol_vector(game, &local_8.f0[0]);
     const Ptr<Object_089F7B14_result> result = local_4;
     if (result != 0u) {
         const Ptr<Object_089F7B14_resultTable> resultTable = result->f0;

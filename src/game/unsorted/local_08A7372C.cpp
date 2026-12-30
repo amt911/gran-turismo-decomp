@@ -71,7 +71,7 @@ u32 divide_through(Game &game, u32 self, u32 out, u32 arguments, u32 vtable_offs
 
 } // namespace
 
-GT_FUNCTION(0x08A7372Cu, func_08A7372C, Word, (Game &game, u32 self, u32 out, u32, Ptr<Object_08A7372C_3> arguments)) {
+GT_FUNCTION(0x08A7372Cu, divide_signed_half_by_boxed, Word, (Game &game, u32 self, u32 out, u32, Ptr<Object_08A7372C_3> arguments)) {
     return divide_through(game, self, out, arguments, 0x38u, text_08CB0BA8, Field::SignedHalf, true, true, 0x08A85B1Cu);
 }
 

@@ -207,10 +207,10 @@ GT_FUNCTION(0x08A5AB64u, stArray_set_value, Word, (Game &game, Ptr<stArray> self
                     if (storage == 0u) gt_core_null_object_check(game);
                     base = storage->fC;
                 }
-                func_08A57B54(game, address_of(local_4), address_of(self->f38), list + 0x18u, base + offset);
+                construct_st_record(game, address_of(local_4), address_of(self->f38), list + 0x18u, base + offset);
                 const Ptr<Object_08A54104_1> item = local_4;
                 if (item == 0u) gt_core_null_object_check(game);
-                func_08A56824(game, item, slot);
+                set_record_value_2(game, item, slot);
                 gt_core_holder_destroy(game, &local_4);
             } while (index < self->f3C);
         }

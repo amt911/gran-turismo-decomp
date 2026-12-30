@@ -54,8 +54,8 @@ GT_FUNCTION(0x089E2430u, mImageFace_destroy_2, Word, (Game &game, Ptr<mImageFace
     return mColorFace_destroy_2(game, pointer_cast<Object_089E1F4C>(self));
 }
 
-// Sets the vtables of self, tears down its members in order, and tail-calls func_08B11918(self).
-GT_FUNCTION(0x08B11D20u, func_08B11D20, Void, (Game &game, Ptr<Object_08B0CE24> self)) {
+// Sets the vtables of self, tears down its members in order, and tail-calls destroy_base_object_and_members(self).
+GT_FUNCTION(0x08B11D20u, destroy_named_object_members, Void, (Game &game, Ptr<Object_08B0CE24> self)) {
     self->f0 = methods_08CD7D60;
     put(game, self + 0xA0u, methods_08CD7E40);
     GT_FRAME(0x10u);
@@ -64,21 +64,21 @@ GT_FUNCTION(0x08B11D20u, func_08B11D20, Void, (Game &game, Ptr<Object_08B0CE24> 
     LightMutex_delete_mutex(game, self + 0x1B8u);
     func_08B0CEB4(game, self + 0xA0u);
     frame.close();
-    func_08B11918(game, pointer_cast<Object_08B11830>(self));
+    destroy_base_object_and_members(game, pointer_cast<Object_08B11830>(self));
 }
 
-// Sets the vtables of self, calls func_08B1FD74 on its member at +0xA0, and tail-calls func_08B11918(self).
+// Sets the vtables of self, calls func_08B1FD74 on its member at +0xA0, and tail-calls destroy_base_object_and_members(self).
 GT_FUNCTION(0x08B17C78u, func_08B17C78, Void, (Game &game, Ptr<Object_08B179F0> self)) {
     self->f0 = methods_08CD91C8;
     self->fA0.f0 = methods_08CD7C98;
     GT_FRAME(0x10u);
     func_08B1FD74(game, address_of(self->fA0));
     frame.close();
-    func_08B11918(game, pointer_cast<Object_08B11830>(self));
+    destroy_base_object_and_members(game, pointer_cast<Object_08B11830>(self));
 }
 
 // Sets the vtables of self, calls func_08B1FD74 on its member at +0x2C, and tail-calls LightMutex_delete_mutex(self + 4).
-GT_FUNCTION(0x08B22AACu, func_08B22AAC, Word, (Game &game, Ptr<Object_08B21AAC> self)) {
+GT_FUNCTION(0x08B22AACu, destroy_member_and_light_mutex, Word, (Game &game, Ptr<Object_08B21AAC> self)) {
     self->f0 = methods_08CD9588;
     self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(methods_08CD95A0);
     GT_FRAME(0x10u);

@@ -85,7 +85,7 @@ GT_FUNCTION(0x088C7D44u, func_088C7D44, Word, (Game &game)) {
 
 // Tail-calls 088C97DC(0, 0xFFFF).
 GT_FUNCTION(0x088C98D8u, func_088C98D8, Word, (Game &game)) {
-    return func_088C97DC(game, 0u, 0xFFFFu);
+    return init_or_destroy_global_mutex(game, 0u, 0xFFFFu);
 }
 
 } // namespace gt::game

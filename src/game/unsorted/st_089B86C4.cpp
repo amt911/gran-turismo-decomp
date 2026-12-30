@@ -112,7 +112,7 @@ GT_FUNCTION(0x089B8A6Cu, remove_node_range, Word, (Game &game, Ptr<Object_089B88
         first->f54 = 0u;
         const Ptr<Object_08808D54> owner = list->f4;
         const u32 key = func_08A7BCC0(game, first);
-        func_08A7DE18(game, owner, key);
+        remove_registry_entry_by_key(game, owner, key);
         result = gt_core_object_release(game, pointer_cast<Object_08A5B970>(first));
         if (last == first || next == 0u) break;
         first = next;
@@ -134,13 +134,13 @@ GT_FUNCTION(0x089B93ACu, mNodeGroup_enlist_class, Word, (Game &game, u32 initial
     const u32 first_high = g_08C8C9E4;
     local_8.f0 = first_low;
     local_8.f4 = first_high;
-    func_08BFE5C8(game, &g_08CF4C94, text_08CA5B0C, &local_8);
+    init_mnodegroup_global_node(game, &g_08CF4C94, text_08CA5B0C, &local_8);
 
     const u32 second_low = method_08C8C9D8[0u];
     const u32 second_high = g_08C8C9DC;
     local_0.f0 = second_low;
     local_0.f4 = second_high;
-    return func_08BFE5C8(game, &g_08CF4C84, text_08CA5B14, &local_0);
+    return init_mnodegroup_global_node(game, &g_08CF4C84, text_08CA5B14, &local_0);
 }
 
 // The first time (bit 5 of +0x60) it runs virtual +0x138 of self; then virtual +0x150(value) on every child of every node of
@@ -169,7 +169,7 @@ GT_FUNCTION(0x089BBF8Cu, mNode_dispatch_to_children, Void, (Game &game, Ptr<Obje
     GT_LOCAL(Object_08A69B3C, name, 8u);
     Holder_make_empty(game, address_of(holder));
     Symbol_from_text(game, &name, text_08CA5CF4);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(holder), address_of(name));
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), address_of(holder), address_of(name));
     Symbol_release(game, &name.f0);
     const u32 found = holder;
     if (found != 0u) {

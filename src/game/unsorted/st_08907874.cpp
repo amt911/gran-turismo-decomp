@@ -13,7 +13,7 @@ using namespace structured;
 
 // Adds the delta (a1) to the pointer and count fields of the object (a0) at +0x34..+0x58, +0x64, +0x68 and +0x70, and
 // adds the delta to the word at +0x6C (which becomes the new delta). v0 / v1 end at the new +0x70 / +0x34 values.
-GT_FUNCTION(0x08908098u, func_08908098, Void, (Game &game, Ptr<Object_08908098> self, u32 delta)) {
+GT_FUNCTION(0x08908098u, relocate_rep4_resource_entry, Void, (Game &game, Ptr<Object_08908098> self, u32 delta)) {
     const u32 fields[] = {0x34u, 0x38u, 0x3Cu, 0x40u, 0x44u, 0x48u, 0x4Cu, 0x50u, 0x54u, 0x58u, 0x64u, 0x68u, 0x70u};
     u32 updated[13];
     for (u32 i = 0; i < 13u; ++i) updated[i] = word(game, self + fields[i]) + delta;

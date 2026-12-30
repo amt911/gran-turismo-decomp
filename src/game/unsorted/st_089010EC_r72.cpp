@@ -27,7 +27,7 @@ GT_FUNCTION(0x089010ECu, get_crossing_ratio, Float, (Game &game, Ptr<Object_0890
 
 // a0 = object, a1 = delta: adds delta to the nonzero fields +0x14, +0x1C, +0x24 and +0xC, then calls 0x088FB578(field +0x14, delta)
 // word(+0x10) times when that count is positive. v0 is the last field value checked or the call's last result.
-GT_FUNCTION(0x08901498u, func_08901498, Void, (Game &game, Ptr<Object_08901498> object, u32 delta)) {
+GT_FUNCTION(0x08901498u, relocate_list_element_pointers, Void, (Game &game, Ptr<Object_08901498> object, u32 delta)) {
     GT_FRAME(0x10u);
     u32 value = object->f14;
     if (value != 0u) object->f14 = value + delta;

@@ -37,7 +37,7 @@ static u32 copy_buffers_154(Game &game, u32 source, u32 last, u32 output) {
         const u32 begin = word(game, source);
         const u32 end = word(game, source + 4u);
         put(game, output + 8u, limit);
-        const u32 constructed = func_08C0D7F8(game, begin, end, block);
+        const u32 constructed = copy_20_byte_record_range(game, begin, end, block);
         put(game, output + 4u, constructed);
         source += 0xCu;
         output += 0xCu;
@@ -77,7 +77,7 @@ static void make_bound_holder_154(Game &game, u32 self, u32 text, u32 first_pair
 }
 
 // Copy-constructs the 0x20-byte records of [first, last) (a0, a1) into the storage at a2; gives back the destination end.
-GT_FUNCTION(0x08C0D968u, func_08C0D968, Void, (Game &game, Ptr<Object_08BE6028> source, Ptr<Object_08BF0C9C_1> last, Ptr<Object_08C0D968_2> destination)) {
+GT_FUNCTION(0x08C0D968u, copy_uninitialized_20_byte_records, Void, (Game &game, Ptr<Object_08BE6028> source, Ptr<Object_08BF0C9C_1> last, Ptr<Object_08C0D968_2> destination)) {
     GT_FRAME(0x20u);
     while (source != last) {
         if (destination != 0u) {
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08C0D968u, func_08C0D968, Void, (Game &game, Ptr<Object_08BE6028> 
 }
 
 // Assigns the record at a2 to every 0x20-byte record of [first, last) (a0, a1).
-GT_FUNCTION(0x08C0DB4Cu, func_08C0DB4C, Void, (Game &game, Ptr<Object_08BE6028> first, Ptr<Object_08BF0C9C_1> last, Ptr<Object_08C0DB4C_2> value)) {
+GT_FUNCTION(0x08C0DB4Cu, fill_vector4_records, Void, (Game &game, Ptr<Object_08BE6028> first, Ptr<Object_08BF0C9C_1> last, Ptr<Object_08C0DB4C_2> value)) {
     GT_FRAME(0x20u);
     for (Ptr<Object_08BE6028> record = first; record != last; ++record) {
         if (value != record) {

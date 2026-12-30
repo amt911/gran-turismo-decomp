@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B760A8u, compare_entry_keys_2, Word, (Game &game, Ptr<Object_08B
 }
 
 // Allocates 0x18 bytes and hands them, with `object`, to 0x08B76904.
-GT_FUNCTION(0x08B76910u, func_08B76910, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B76910u, allocate_and_register_interrupt_record, Void, (Game &game, u32 object)) {
     u32 block;
     {
         GT_FRAME(0x10u);
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08B76910u, func_08B76910, Void, (Game &game, u32 object)) {
 
 // Converts the codes `code` and `mode` through their selectors and passes them with the sign-extended 64-bit `value`
 // to platform::lseek; a negative converted code answers -9.
-GT_FUNCTION(0x08B77524u, func_08B77524, Word, (Game &game, u32 code, u32 value, u32 mode)) {
+GT_FUNCTION(0x08B77524u, seek_file_translate_codes, Word, (Game &game, u32 code, u32 value, u32 mode)) {
     GT_FRAME(0x10u);
     // What a1 holds during all the calls.
     const u32 second = code == 1u ? value : 2u;

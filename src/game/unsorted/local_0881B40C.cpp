@@ -154,7 +154,7 @@ GT_FUNCTION(0x089645C4u, register_methods_and_classes, Word, (Game &game, Ptr<Ob
         {text_08CA2378, 0x0896429Cu}, {text_08CA2380, 0x0896432Cu}, {text_08CA238C, 0x089643BCu}};
     for (const auto &method : kFirstMethods) {
         object = checked_object(game, handle);
-        func_08BE6098(game, object, method[0], method[1], method[1]);
+        register_named_method_object(game, object, method[0], method[1], method[1]);
     }
     object = checked_object(game, handle);
     register_method(game, object, text_08CA239C, 0u, 0x08964B48u);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x089645C4u, register_methods_and_classes, Word, (Game &game, Ptr<Ob
         {text_08CA23BC, 0x0896444Cu}, {text_08CA23CC, 0x089644E4u}, {text_08CA23E0, 0x0896457Cu}};
     for (const auto &method : kLastMethods) {
         object = checked_object(game, handle);
-        func_08BE6098(game, object, method[0], method[1], method[1]);
+        register_named_method_object(game, object, method[0], method[1], method[1]);
     }
 
     // The function-local static table of type objects, behind its initialisation guard.

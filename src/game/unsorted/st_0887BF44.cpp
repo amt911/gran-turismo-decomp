@@ -62,7 +62,7 @@ GT_FUNCTION(0x0887CC28u, func_0887CC28, Word, (Game &game)) {
 // When the block (a1) is not null, passes it and the object's field at +8 to 0x08B9CC90. v0 is the object.
 GT_FUNCTION(0x0887CC34u, pass_block_if_present, Void, (Game &game, Ptr<Object_0887CC34> object, Ptr<Object_0887CC34_1> block)) {
     if (block == 0u) return;
-    func_08B9CC90(game, block, object->f8);
+    process_source_list_elements(game, block, object->f8);
 }
 
 // Forwards to 0x088807F8 with the object held at +0x70.

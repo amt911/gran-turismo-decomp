@@ -49,7 +49,7 @@ GT_FUNCTION(0x08ACD404u, stop_worker_thread, Void, (Game &game, Ptr<Object_08ACC
         if (end == current) pulse_first_waiter(game, self);
         RecursiveLock_release(game, self);
     }
-    func_08B1B99C(game, reference);
+    destroy_and_delete_global_thread(game, reference);
 }
 
 // Drains the object's (a1) queue: each pass reads the +0xEC/+0xED flags under the +0x80 lock, and while the first is set
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08ACE6E0u, stop_worker_thread_3, Void, (Game &game, Ptr<Object_08A
         self->f306 = 1u;
         gt_libc_page_heap_heap_unlock(game, lock);
     }
-    func_08B1B99C(game, held);
+    destroy_and_delete_global_thread(game, held);
 }
 
 // Constructor of the object (a0): runs the base constructor, installs the vtable 0x08CD6B38, clears two 5-word groups

@@ -25,7 +25,7 @@ static void init_two_members_334(Game &game, u32 object) {
 }
 
 // Constructor of the object in a0: word +0 cleared, then its members at +4 and +0x10 are set up.
-GT_FUNCTION(0x0892A424u, func_0892A424, Void, (Game &game, Ptr<Object_0892A424> object)) {
+GT_FUNCTION(0x0892A424u, construct_record_prototype, Void, (Game &game, Ptr<Object_0892A424> object)) {
     init_two_members_334(game, object);
 }
 

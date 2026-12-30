@@ -133,7 +133,7 @@ GT_FUNCTION(0x08C78738u, func_08C78738, Void, (Game &game, u32 self)) {
 }
 
 // 0x08C787F8: the same destructor shape as Filebuf_destroy, calling the same helpers.
-GT_FUNCTION(0x08C787F8u, func_08C787F8, Void, (Game &game, Ptr<Object_08C5457C> self)) {
+GT_FUNCTION(0x08C787F8u, destroy_file_stream, Void, (Game &game, Ptr<Object_08C5457C> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CDC298;
@@ -371,7 +371,7 @@ GT_FUNCTION(0x08C798FCu, Ifstream_destroy_and_free, Void, (Game &game, Ptr<Objec
     put(game, self + offset, second);
     self->f4 = 0u;
     self->fAC.f0 = methods_08CDB088;
-    func_08B6543C(game, address_of(self->fAC));
+    destroy_callback_list_and_reference(game, address_of(self->fAC));
     frame.close();
     operator_delete(game, self);
 }
@@ -379,7 +379,7 @@ GT_FUNCTION(0x08C798FCu, Ifstream_destroy_and_free, Void, (Game &game, Ptr<Objec
 // 0x08C799C4(self, source): makes self a copy of source: self->+0 = source->+0, and the two member object slots are
 // copied at self + word(source->+X - 0xC) (X = 4 and 0); then construct_with_lookup_3(self + 4) and
 // Ios_init(self + word(self->+0 - 0xC), self + 4).
-GT_FUNCTION(0x08C799C4u, func_08C799C4, Word, (Game &game, Ptr<Object_08C799C4> self, Ptr<Object_08C799C4_1> source)) {
+GT_FUNCTION(0x08C799C4u, copy_construct_stream_member_slots, Word, (Game &game, Ptr<Object_08C799C4> self, Ptr<Object_08C799C4_1> source)) {
     GT_FRAME(0x20u);
     // The original loads the four fields and both member slot addresses before its first store.
     const u32 first = source->f0;
@@ -422,7 +422,7 @@ GT_FUNCTION(0x08C79FA4u, Ofstream_destroy_and_free, Void, (Game &game, Ptr<Objec
     self->f0 = first;
     put(game, self + offset, second);
     self->fA8.f0 = methods_08CDB088;
-    func_08B6543C(game, address_of(self->fA8));
+    destroy_callback_list_and_reference(game, address_of(self->fA8));
     frame.close();
     operator_delete(game, self);
 }
@@ -431,7 +431,7 @@ GT_FUNCTION(0x08C79FA4u, Ofstream_destroy_and_free, Void, (Game &game, Ptr<Objec
 // words the source's +0, +4, +8 and +0x10 objects hold at -0xC are the destinations' offsets, +4 is zeroed, then the words at
 // source +0xC, +0x14, +0x18, +0x20 and +0x24 and the source's own first word are stored through those offsets;
 // 0x08C771D4(&this[0xC]) and 0x08C54A7C(this + offset, &this[0xC]).
-GT_FUNCTION(0x08C7A064u, func_08C7A064, Word, (Game &game, Ptr<Object_08C7A064> self, Ptr<Object_08C7A064_1> source)) {
+GT_FUNCTION(0x08C7A064u, copy_construct_stream_record_fields, Word, (Game &game, Ptr<Object_08C7A064> self, Ptr<Object_08C7A064_1> source)) {
     GT_FRAME(0x20u);
     // The asm reads the pointer words and offset_eighth before it zeroes self + 4, and the other three offsets after it.
     const u32 offset_eighth = word(game, source->f8 - 0xCu);
@@ -460,7 +460,7 @@ GT_FUNCTION(0x08C7A064u, func_08C7A064, Word, (Game &game, Ptr<Object_08C7A064> 
 // Runs 0x08B65660 on the block at +0xB0 of the object, then writes the table at 0x08CDC420's entries into the object and
 // the block (vtable words, and the sub-record words at the offsets the table gives), clears the block's +0x70..+0x84 fields,
 // runs 0x08C771D4 on the +0xC record and answers 0x08C54A7C on the block with the record.
-GT_FUNCTION(0x08C7A14Cu, func_08C7A14C, Word, (Game &game, Ptr<Object_08C553B0> object)) {
+GT_FUNCTION(0x08C7A14Cu, construct_stream_with_cleared_block, Word, (Game &game, Ptr<Object_08C553B0> object)) {
     const Ptr<Object_08C78724> block = address_of(object->fB0);
     const Ptr<Object_08C7863C> record = address_of(object->fC);
     GT_FRAME(0x20u);
@@ -495,7 +495,7 @@ GT_FUNCTION(0x08C7A14Cu, func_08C7A14C, Word, (Game &game, Ptr<Object_08C553B0> 
 
 // Copies a record of pointers into another with its base-class offsets (the vtable word at each -0xC), then calls the three
 // member functions in the asm order; the last call's result is returned.
-GT_FUNCTION(0x08C7A274u, func_08C7A274, Word, (Game &game, Ptr<Object_08C7A274> self, Ptr<Object_08C7A274_1> x, u32 name, u32 fp)) {
+GT_FUNCTION(0x08C7A274u, construct_open_stream_record_pointers, Word, (Game &game, Ptr<Object_08C7A274> self, Ptr<Object_08C7A274_1> x, u32 name, u32 fp)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
 

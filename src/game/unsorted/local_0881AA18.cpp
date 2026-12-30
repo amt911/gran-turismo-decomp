@@ -93,7 +93,7 @@ GT_FUNCTION(0x08A9E224u, call_with_variadic_arguments, Word, (Game &game, Ptr<Ob
 }
 
 // Tail-calls the virtual +0x58 of the object held at *holder, passing the object and the method address; v0 starts as the table.
-GT_FUNCTION(0x08AA2854u, func_08AA2854, DoubleWord, (Game &game, Ptr<Object_08AA2854> holder)) {
+GT_FUNCTION(0x08AA2854u, read_held_double_pair, DoubleWord, (Game &game, Ptr<Object_08AA2854> holder)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AA2854_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);

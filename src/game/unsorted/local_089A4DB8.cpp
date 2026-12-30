@@ -49,7 +49,7 @@ GT_FUNCTION(0x089A4DB8u, load_localized_resource, Void, (Game &game, Ptr<Object_
     const u32 second_text = frame.at(8u);
 
     const u32 number = get_language_code(game, g_08D69524->f0);
-    const Ptr<Object_089B3560_1> source = func_089BD608(game, self);
+    const Ptr<Object_089B3560_1> source = resolve_translation_lookup_target(game, self);
     get_directory(game, address_of(first_text), source);
     const u32 first = first_text;
     String_copy(game, second_text, self + 0x130u);
@@ -74,8 +74,8 @@ GT_FUNCTION(0x089A5994u, mRootWindow_destroy_2, Word, (Game &game, Ptr<Object_08
 
     self->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
     self->f38 = methods_08CBAF78;
-    func_08BF7980(game, address_of(self->f16C), self->f16C.f8);
-    func_08BF738C(game, self + 0x154u, word(game, self + 0x15Cu));
+    destroy_holder_tree(game, address_of(self->f16C), self->f16C.f8);
+    destroy_weak_ref_tree(game, self + 0x154u, word(game, self + 0x15Cu));
     gt_core_holder_destroy(game, address_of(self->f150));
     const Ptr<Object_08808D54> owned = self->f144;
     if (owned != 0u) gt_core_object_release_weak(game, owned);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08AA03E8u, read_global_value_by_name, Word, (Game &game, u32 self,
         if (loader == 0u) gt_core_null_object_check(game);
         GT_LOCAL(Object_08A69B3C, name, 4u);
         Symbol_from_text(game, &name, key);
-        func_08A7BFD0(game, loader, address_of(result), address_of(name));
+        lookup_named_value_by_key(game, loader, address_of(result), address_of(name));
         Symbol_release(game, &name.f0);
         const Ptr<Object_08A855D8> object = result;
         if (object != 0u) {

@@ -76,7 +76,7 @@ GT_FUNCTION(0x088A2CD4u, allocate_slot_arrays, Void, (Game &game, Ptr<Object_088
         const Ptr<Object_088A2CD4_header> header = static_cast<u32>(operator_new_array(game, capacity * 1072u + 0x10u));
         header->fC = capacity;
         const Ptr<Object_088A1324_array> entries = address_of(header->f10);
-        for (u32 i = 0u; i != capacity; ++i) func_088A4D18(game, entries + i * 0x430u);
+        for (u32 i = 0u; i != capacity; ++i) construct_mcar_object_member(game, entries + i * 0x430u);
         self->f8 = entries;
     }
     // A capacity word followed by the 0x14-byte entries.
@@ -135,7 +135,7 @@ GT_FUNCTION(0x088A2CD4u, allocate_slot_arrays, Void, (Game &game, Ptr<Object_088
 
 // When `flag` is set, reads four floats from the sub-object at object+0x18 and updates the parts at +0x270 and +0x318
 // with them; `value` is passed on to 0x088A82F8 when 0x088A3844 says no.
-GT_FUNCTION(0x088A386Cu, func_088A386C, Void, (Game &game, Ptr<Object_088A3654> object, Ptr<Object_088A386C_1> flag, u32 value)) {
+GT_FUNCTION(0x088A386Cu, update_spawned_car_parts, Void, (Game &game, Ptr<Object_088A3654> object, Ptr<Object_088A386C_1> flag, u32 value)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08955290_1, local_0, 0u);
     if (flag == 0u) return;

@@ -84,7 +84,7 @@ GT_FUNCTION(0x08AD7D5Cu, Class_08CD6FC8_construct_2, Word, (Game &game, Ptr<Obje
     self->f44 = 0u;
     u32 result = 0u;
     for (u32 index = 0u; index < 2u; ++index) {
-        result = func_08AD7CA0(game, address_of(self->f4[index]));
+        result = reset_cd6fc8_subobject(game, address_of(self->f4[index]));
         self->f4[index].f0 = 0u;
     }
     return result;

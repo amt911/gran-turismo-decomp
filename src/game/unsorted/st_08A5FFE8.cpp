@@ -43,7 +43,7 @@ static void attach_described_string_096(Game &game, u32 source, u32 mode, u32 ho
     hStringStream_holder_from_2(game, address_of(made_slot), source);
     const u32 made = made_slot;
     if (made == 0u) gt_core_null_object_check(game);
-    func_08A6AD7C(game, made, &text_slot);
+    assign_string_and_set_flags(game, made, &text_slot);
     gt_core_holder_destroy(game, &made_slot);
     const u32 text = text_slot;
     const u32 block = text - 0xCu;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08A6B880u, hStringStream_copy_bytes, Word, (Game &game, Ptr<hStrin
         const Ptr<u32> buffer = address_of(self->f1C);
         text = *buffer;
         if (word(game, text - 0xCu) < end) {
-            func_08B86674(game, address_of(*buffer), end, 0u);
+            resize_byte_string_fill(game, address_of(*buffer), end, 0u);
             text = *buffer;
         }
         const s32 references = s32_at(game, text - 4u);

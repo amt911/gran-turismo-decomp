@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A0B09Cu, select_entry_by_key, Void, (Game &game, Ptr<Object_08A0
     u32 value;
     {
         GT_FRAME(0x10u);
-        value = func_089F9F7C(game, key);
+        value = get_keyed_tree_node_word(game, key);
     }
     set_index_and_load_entry(game, object, value);
 }
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08A0F990u, mActor_get_focus_leave_action_name, Word, (Game &game, 
     GT_LOCAL(Object_08B20920, local_4, 4u);
     set_entries_and_count_2(game, &local_4, data_08C8E004);
     const u32 index = source->f63 & 0xFu;
-    const u32 text = func_08B20968(game, pointer_cast<Object_08B20968>(&local_4), index);
+    const u32 text = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&local_4), index);
     if (text != 0u) {
         String_from_text(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
     } else {
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08A0FA1Cu, mActor_get_focus_enter_action_name, Word, (Game &game, 
     GT_LOCAL(Object_08B20920, local_4, 4u);
     set_entries_and_count_2(game, &local_4, data_08C8E004);
     const u32 index = bit_field(source->f60, 20u, 4u);
-    const u32 text = func_08B20968(game, pointer_cast<Object_08B20968>(&local_4), index);
+    const u32 text = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&local_4), index);
     if (text != 0u) {
         String_from_text(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
     } else {

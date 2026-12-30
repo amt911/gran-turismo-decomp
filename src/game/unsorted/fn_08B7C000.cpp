@@ -210,7 +210,7 @@ GT_FUNCTION(0x08B7E884u, func_08B7E884, Word, (Game &game, u32 handle, u32 objec
 }
 
 GT_FUNCTION(0x08B7E88Cu, func_08B7E88C, Word, (Game &game, u32 code, u32 value, u32 mode)) {
-    return func_08B77524(game, code, value, mode);
+    return seek_file_translate_codes(game, code, value, mode);
 }
 
 GT_FUNCTION(0x08B7E894u, func_08B7E894, Word, (Game &game, u32 handle, u32 buffer, u32 size)) {

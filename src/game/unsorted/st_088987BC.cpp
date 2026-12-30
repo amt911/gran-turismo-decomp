@@ -34,8 +34,8 @@ GT_FUNCTION(0x08899AB0u, set_source_and_cache_values, Void, (Game &game, Ptr<Obj
     GT_FRAME(0x10u);
     if (object->fB88 == value) return;
     if (value != 0u) {
-        object->fB8C = func_08AF94CC(game, value, text_08CA0880);
-        object->fB90 = func_08AF94CC(game, value, text_08CA088C);
+        object->fB8C = get_tree_entry_value_by_key(game, value, text_08CA0880);
+        object->fB90 = get_tree_entry_value_by_key(game, value, text_08CA088C);
     }
     object->fB88 = value;
 }
@@ -68,7 +68,7 @@ GT_FUNCTION(0x088987E0u, Class_08CC20A8_forward_to_child_second, Word, (Game &ga
 }
 
 // Constructor: base 0x088F946C, vtable 0x08CC20A8, two allocated members at +0x30 (0x10 bytes) and +0x38 (0x14 bytes); returns the second.
-GT_FUNCTION(0x08898DB4u, func_08898DB4, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x08898DB4u, construct_pair_return_second, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     func_088F946C(game, pointer_cast<u32>(self));
     self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);

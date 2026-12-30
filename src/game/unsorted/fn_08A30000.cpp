@@ -689,14 +689,14 @@ GT_FUNCTION(0x08A327A4u, mXml_result, Void, (Game &game, u32 out, u32 a1)) {
 }
 
 // mXml_destroy_and_free(this): deleting destructor — vtable 0x08CB8AC8, the owned object +0x42C (virtual +0x4), the
-// vector +0x420 (func_08B876E0, freed), the holder +0x14, base SlotObject_destroy, 1072 bytes.
+// vector +0x420 (destroy_dom_holder_range, freed), the holder +0x14, base SlotObject_destroy, 1072 bytes.
 GT_FUNCTION(0x08A32824u, mXml_destroy_and_free, Void, (Game &game, Ptr<mXml> self)) {
     self->f0 = methods_08CB8AC8;
     GT_FRAME(0x20u);
     const Ptr<Object_08A32824_owned> owned = self->f42C;
     if (owned != 0u) (void)call_slot(game, owned, 4u, {owned});
     self->f42C = 0u;
-    (void)func_08B876E0(game, self->f420.f0, self->f420.f4, frame.at(0u));
+    (void)destroy_dom_holder_range(game, self->f420.f0, self->f420.f4, frame.at(0u));
     const u32 begin = self->f420.f0;
     if (begin != 0u)
         (void)free_memory(game, begin);
@@ -717,7 +717,7 @@ GT_FUNCTION(0x08A328D4u, mXml_destroy_2, Word, (Game &game, Ptr<mXml> self)) {
         low_word_before(game, vtable); call_address(game, vtable->f4, {owned});
     }
     self->f42C = 0u;
-    func_08B876E0(game, self->f420.f0, self->f420.f4, frame.at(0u));
+    destroy_dom_holder_range(game, self->f420.f0, self->f420.f4, frame.at(0u));
     const u32 begin = self->f420.f0;
     if (begin != 0u) free_memory(game, begin);
     gt_core_holder_destroy(game, address_of(self->f14));
@@ -733,7 +733,7 @@ GT_FUNCTION(0x08A32974u, mXml_destroy, Word, (Game &game, Ptr<mXml> self)) {
     if (inner != 0u) call_slot(game, inner, 4u, {inner});
     self->f42C = 0u;
     const Ptr<Object_08A32974_array> array = address_of(self->f420);
-    func_08B876E0(game, array->f0, array->f4, frame.at(0));
+    destroy_dom_holder_range(game, array->f0, array->f4, frame.at(0));
     const u32 base = array->f0;
     if (base != 0u) free_memory(game, base);
     gt_core_holder_destroy(game, address_of(self->f14));
@@ -745,7 +745,7 @@ GT_FUNCTION(0x08A32A40u, mXml_construct, Void, (Game &game, Ptr<mXml> self)) {
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CB8AC8;
     mDomNode_new_object(game, address_of(self->f14));
-    func_08A32A14(game, self + 0x18u, address_of(self->f14));
+    construct_mxml_member(game, self + 0x18u, address_of(self->f14));
     self->f42C = 0u;
 }
 

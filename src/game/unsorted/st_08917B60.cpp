@@ -21,7 +21,7 @@ using namespace structured;
 
 // Prepares the object through 0x08917888 / 0x08917898 / 0x089178A0, asks its virtual +0x24 for a second argument, and looks the
 // given argument up with 0x088DA5F4; when the result has byte +0xB set it tail-calls 0x08917AB0(object).
-GT_FUNCTION(0x08917B60u, func_08917B60, Void, (Game &game, Ptr<Object_0888E77C_2> object, Ptr<Object_08865F04_2> given_argument)) {
+GT_FUNCTION(0x08917B60u, update_scene_for_online_race, Void, (Game &game, Ptr<Object_0888E77C_2> object, Ptr<Object_08865F04_2> given_argument)) {
     bool tail = false;
     {
         GT_FRAME(0x10u);

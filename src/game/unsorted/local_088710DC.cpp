@@ -99,7 +99,7 @@ GT_FUNCTION(0x08ABCA10u, forward_value_and_flag_2, Word, (Game &game, u32 holder
 }
 
 // Forwards to virtual +0x20 of the object *a0 as (object, a0, a1, a2).
-GT_FUNCTION(0x08ABCBB4u, func_08ABCBB4, Void, (Game &game, u32 holder, u32 value, u32 last)) {
+GT_FUNCTION(0x08ABCBB4u, pass_count_and_data_to_link, Void, (Game &game, u32 holder, u32 value, u32 last)) {
     forward_to_object_605(game, holder, value, 0x20u, last);
 }
 

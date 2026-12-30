@@ -45,7 +45,7 @@ using namespace structured;
 using namespace st_089010EC;
 
 // a0 = object, f12/f13/f14 = three floats; returns 1, -1 or 0 from the sign pattern of the three angles.
-GT_FUNCTION(0x089011E4u, func_089011E4, Word, (Game &game, u32 object, float first, float second, float third)) {
+GT_FUNCTION(0x089011E4u, get_angle_sign_pattern, Word, (Game &game, u32 object, float first, float second, float third)) {
     GT_FRAME(0x20u);
     return angle_sign_546(game.rt, game.ctx, object, first, second, third);  // v0
 }

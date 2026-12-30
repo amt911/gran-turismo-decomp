@@ -97,7 +97,7 @@ GT_FUNCTION(0x08892A7Cu, Class_08CC1D48_construct_2, Void, (Game &game, Ptr<Obje
 
 // Sets up the tables of the object at argument 0: header bytes, 4 groups of 3 records of 0x14C bytes, 3 blocks 0x26D0
 // apart from +0xFD8, and the cleared fields from +0x8448.
-GT_FUNCTION(0x08893054u, func_08893054, Void, (Game &game, Ptr<Object_08893054> object)) {
+GT_FUNCTION(0x08893054u, construct_grouped_record_tables, Void, (Game &game, Ptr<Object_08893054> object)) {
     GT_FRAME(0x20u);
     object->f2 = 2u;
     object->f3 = 1u;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08893054u, func_08893054, Void, (Game &game, Ptr<Object_08893054> 
     object->f4.f28.f8 = 0u;
     u32 group = object + 0x38u;
     for (u32 i = 0u; i < 4u; ++i, group += 0x3E8u) {
-        for (u32 j = 0u; j < 3u; ++j) func_08893AC8(game, group + j * 0x14Cu);
+        for (u32 j = 0u; j < 3u; ++j) clear_table_record_fields(game, group + j * 0x14Cu);
         for (u32 j = 0u; j < 3u; ++j) gt_libc_memset(game, group + j * 0x14Cu, 0u, 0x14Cu);
     }
     for (u32 i = 0u; i < 3u; ++i) clear_and_reset_2(game, address_of(object->fFD8[i]));
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08893054u, func_08893054, Void, (Game &game, Ptr<Object_08893054> 
 
 // Sets up the tables of the object at argument 0: header bytes, 4 groups of 3 records of 0x14C bytes, 3 blocks 0x26D0
 // apart from +0xFD8, and the cleared fields from +0x8448.
-GT_FUNCTION(0x08893884u, func_08893884, Word, (Game &game, Ptr<Object_08893884> object)) {
+GT_FUNCTION(0x08893884u, init_tables_and_return_tail, Word, (Game &game, Ptr<Object_08893884> object)) {
     GT_FRAME(0x20u);
     object->f2 = 2u;
     object->f3 = 1u;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08893884u, func_08893884, Word, (Game &game, Ptr<Object_08893884> 
     object->f4.f28.f8 = 0u;
     u32 group = object + 0x38u;
     for (u32 i = 0u; i < 4u; ++i, group += 0x3E8u) {
-        for (u32 j = 0u; j < 3u; ++j) func_08893AC8(game, group + j * 0x14Cu);
+        for (u32 j = 0u; j < 3u; ++j) clear_table_record_fields(game, group + j * 0x14Cu);
         for (u32 j = 0u; j < 3u; ++j) gt_libc_memset(game, group + j * 0x14Cu, 0u, 0x14Cu);
     }
     for (u32 i = 0u; i < 3u; ++i) clear_and_reset_2(game, address_of(object->fFD8[i]));
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08894444u, Class_08CC1DD8_construct, Void, (Game &game, Ptr<Object
 
 // Copy-constructs the handle at argument 0 from the one at argument 1: a new 0x24-byte block, the shared static
 // 0x08D75ED0, then the nine words of the source block. Returns the last word copied.
-GT_FUNCTION(0x08894574u, func_08894574, Void, (Game &game, Ptr<Object_08894574> handle, Ptr<Object_08846374_1> other)) {
+GT_FUNCTION(0x08894574u, copy_condition_handle, Void, (Game &game, Ptr<Object_08894574> handle, Ptr<Object_08846374_1> other)) {
     const u32 holder = &g_08D75ED0;
     GT_FRAME(0x20u);
     const Ptr<Object_08894574_block> block = static_cast<u32>(operator_new(game, 0x24u));

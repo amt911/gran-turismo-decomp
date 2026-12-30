@@ -48,12 +48,12 @@ GT_FUNCTION(0x088841D0u, start_named_item_if_targeted, Word, (Game &game, Ptr<Ob
 // +0x16E4 / +0x16F4 / +0x16F8. Sixteen 0x26-byte rows from +0x171C (a zero byte, eighteen 0xFFFF halfwords), zeros at
 // +0x40..+0x48 and four records of 0xB8 bytes from +0xDC4 (byte 1) with +0x16FC / +0x170C cleared each time. v0 ends as
 // the walked pointer this + 0x2E0.
-GT_FUNCTION(0x08884208u, func_08884208, Word, (Game &game, Ptr<Object_08884208> self)) {
+GT_FUNCTION(0x08884208u, reset_records_returning_pointer, Word, (Game &game, Ptr<Object_08884208> self)) {
     GT_FRAME(0x10u);
     const u32 list = self + 0x130u;
     self->f4C = 0u;
     self->f50 = 0u;
-    func_088A0BD8(game, address_of(self->f54), list, 0u, 0.0f);
+    reset_blend_from_source(game, address_of(self->f54), list, 0u, 0.0f);
     reset_records(game, list);
     reset_records(game, address_of(self->fC08));
     self->f16E8 = 1.0f;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08884B8Cu, func_08884B8C, Float, (Game &game, Ptr<float> destinati
     return value;
 }
 
-GT_FUNCTION(0x08884B98u, func_08884B98, Void, (Game &game, Ptr<Object_088737EC> self)) {
+GT_FUNCTION(0x08884B98u, release_held_object_via_virtual, Void, (Game &game, Ptr<Object_088737EC> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08884B98_object> object = bits(self->f48.f0);
     if (object != 0u) {
@@ -489,18 +489,18 @@ GT_FUNCTION(0x08886A60u, Class_08CC16E8_construct, Void, (Game &game, Ptr<Object
     func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
     self->f0 = pointer_cast<Object_0886AAA4_table>(methods_08CC16E8);
     const Ptr<Object_088737EC> block = static_cast<u32>(operator_new(game, 0x320u));
-    func_08886814(game, block);
+    construct_subobject_block(game, block);
     self->fC = pointer_cast<Object_08880D70>(block);
 }
 
 // Class_08CC16E8_construct_2 (a0 = object): func_0887E1E0(object) sets the base vtable, 0x08CC16E8 replaces it, operator_new(0x320)
-// allocates an 0x320-byte sub-object initialised by func_08886814, and it is kept at +0xC; v0 is that call's.
+// allocates an 0x320-byte sub-object initialised by construct_subobject_block, and it is kept at +0xC; v0 is that call's.
 GT_FUNCTION(0x08886AB0u, Class_08CC16E8_construct_2, Word, (Game &game, Ptr<Object_0886AAA4_1> self)) {
     GT_FRAME(0x10u);
     func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
     self->f0 = pointer_cast<Object_0886AAA4_table>(methods_08CC16E8);
     const Ptr<Object_088737EC> block = static_cast<u32>(operator_new(game, 0x320u));
-    const u32 result = func_08886814(game, block);
+    const u32 result = construct_subobject_block(game, block);
     self->fC = pointer_cast<Object_08880D70>(block);
     return result;
 }
@@ -599,7 +599,7 @@ GT_FUNCTION(0x08886B00u, set_source_from_text, Word, (Game &game, Ptr<Object_088
         const u32 chosen_length = gt_libc_strlen(game, chosen);
         assign_chars_2(game, address_of(target->fC), chosen, chosen_length);
     }
-    func_08BA7404(game, holder);
+    build_source_record_from_holder(game, holder);
     const u32 middle_length = gt_libc_strlen(game, frame.at(0x20u));
     assign_chars_2(game, address_of(self->f188), frame.at(0x20u), middle_length);
     increment_held_first_counter(game, source);
@@ -826,7 +826,7 @@ GT_FUNCTION(0x08887F14u, Class_08CC1918_refill_slot_element_list, Void, (Game &g
     const Ptr<Object_08BA7C74> begin = pointer_cast<Object_08BA7C74>(self->f28[slot_index].f0);
     const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
     if (count < size) {
-        func_08BA7D2C(game, elements, begin + count * 8u, pointer_cast<Object_08BA7D2C_2>(self->f28[slot_index].f4));
+        erase_shared_holder_pair_range(game, elements, begin + count * 8u, pointer_cast<Object_08BA7D2C_2>(self->f28[slot_index].f4));
     } else {
         insert_n_shared_pairs(game, elements, self->f28[slot_index].f4, count - size, frame.at(0u));
     }

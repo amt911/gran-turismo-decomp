@@ -89,7 +89,7 @@ GT_FUNCTION(0x089DC10Cu, mImageShape_prim_mode, Word, (Game &game, u32 result, u
         set_entries_and_count_2(game, &local_1C, data_08CDEAB8);
         const Ptr<Object_089DC10C_object> object = local_C;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&local_1C), object->fE8);
+        const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&local_1C), object->fE8);
         if (value != 0u) {
             String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), value, frame.at(2u));
             StringObject_make(game, &local_8, &local_4);

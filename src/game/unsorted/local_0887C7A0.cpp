@@ -54,7 +54,7 @@ GT_FUNCTION(0x088E1310u, update_race_state, Void, (Game &game, Ptr<Object_08865F
         process_pending_entries(game, object);
     }
     const auto finish = [&]() {
-        func_088E06E8(game, object);
+        update_race_slot_entries(game, object);
         frame.close();
         return update_slot_trackers(game, object);
     };
@@ -77,7 +77,7 @@ GT_FUNCTION(0x088E1310u, update_race_state, Void, (Game &game, Ptr<Object_08865F
     for (u32 index = 0u;; ++index) {
         const s32 count = static_cast<s32>(func_088D9F80(game, object));
         if (!(static_cast<s32>(index) < count)) break;
-        const u32 value = func_088D636C(game, address_of(object->f4[0u]), index);
+        const u32 value = get_race_entry_kind(game, address_of(object->f4[0u]), index);
         set_up_race_entry(game, object, index, value, 0u, 0u);
     }
     finish();

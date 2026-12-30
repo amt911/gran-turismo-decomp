@@ -51,7 +51,7 @@ GT_FUNCTION(0x0894106Cu, place_at_pose, Void, (Game &game, Ptr<Car> self, u32 se
     const Ptr<CarState> state = self->state;
     const Ptr<CarRecord> spec = self->record;
     const u32 placement = frame.at(8u);
-    func_089545BC(game, placement);
+    reset_surface_query_record(game, placement);
     float offset = 0.0f;
     if (mode == 2u) {
         offset = spec->f0;

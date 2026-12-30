@@ -130,7 +130,7 @@ GT_FUNCTION(0x08C00420u, Class_08CCF0C8_call_chained_members, Word, (Game &game,
 
 // Unique insert in a search tree of length-prefixed strings: a0 = tree (+4 header, +8 root, +0xC leftmost), a1 = key.
 // v0 = the new or already present node, v1 = the word holding the `inserted` byte.
-GT_FUNCTION(0x08C01800u, func_08C01800, DoubleWord, (Game &game, Ptr<Object_08BF7448> tree, Ptr<Object_08C016FC_3> key_holder)) {
+GT_FUNCTION(0x08C01800u, insert_unique_prefixed_string_key, DoubleWord, (Game &game, Ptr<Object_08BF7448> tree, Ptr<Object_08C016FC_3> key_holder)) {
     GT_FRAME(0x40u);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
@@ -172,12 +172,12 @@ GT_FUNCTION(0x08C01800u, func_08C01800, DoubleWord, (Game &game, Ptr<Object_08BF
 }
 
 // Byte copy of [a0, a1) to a2; returns the end of the destination.
-GT_FUNCTION(0x08C01EA4u, func_08C01EA4, Word, (Game &game, Ptr<u8> source, u32 last, Ptr<u8> destination)) {
+GT_FUNCTION(0x08C01EA4u, copy_byte_range_via_copy_bytes, Word, (Game &game, Ptr<u8> source, u32 last, Ptr<u8> destination)) {
     return copy_bytes_152(game, source, last, destination);
 }
 
 // Byte copy of [a0, a1) to a2; returns the end of the destination.
-GT_FUNCTION(0x08C01F20u, func_08C01F20, Void, (Game &game, Ptr<u8> source, u32 last, Ptr<u8> destination)) {
+GT_FUNCTION(0x08C01F20u, copy_byte_range, Void, (Game &game, Ptr<u8> source, u32 last, Ptr<u8> destination)) {
     copy_bytes_152(game, source, last, destination);
 }
 

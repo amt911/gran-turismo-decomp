@@ -16,7 +16,7 @@ using namespace structured;
 
 // Looks up the 64-bit id at self (a0) of the given kind (a1); returns 1 when it is not (-1,-1), the lookup finds it,
 // kind is 20 and the copy's words +0xB8/+0xBC are both -1, else 0.
-GT_FUNCTION(0x089343A8u, func_089343A8, Word, (Game &game, Ptr<Object_089343A8> self, u32 kind)) {
+GT_FUNCTION(0x089343A8u, is_kind_20_record_unset, Word, (Game &game, Ptr<Object_089343A8> self, u32 kind)) {
     GT_FRAME(0x100u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF8u}, {17u, 0xF4u}});
     const Ptr<Object_089364AC> manager = SpecDB_instance(game);

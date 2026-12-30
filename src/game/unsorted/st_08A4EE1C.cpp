@@ -20,7 +20,7 @@ namespace gt::game {
 using namespace structured;
 
 // Address of an element in the table at a0+8: index is the halfword at a1+2, element size the halfword at a0+0x12.
-GT_FUNCTION(0x08A4F750u, func_08A4F750, Word, (Game &game, Ptr<Object_08A4F73C> table, Ptr<Object_08A4F750_1> key)) {
+GT_FUNCTION(0x08A4F750u, get_indexed_table_element_address, Word, (Game &game, Ptr<Object_08A4F73C> table, Ptr<Object_08A4F750_1> key)) {
     const u32 base = table->f8;
     const u32 index = key->f2;
     const u32 size = table->f12;
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A4F76Cu, func_08A4F76C, Void, (Game &game, Ptr<Object_08A4F76C>,
 }
 
 // Sets up the object a0 from a1 (0x08B93CD8), clears its bytes +4..+7 and words +8, +0xC, and stores 0x08A4F580's result at +0x10.
-GT_FUNCTION(0x08A4FD08u, func_08A4FD08, Word, (Game &game, Ptr<Object_08A4F76C> self, Ptr<u8> source)) {
+GT_FUNCTION(0x08A4FD08u, construct_font_entry, Word, (Game &game, Ptr<Object_08A4F76C> self, Ptr<u8> source)) {
     GT_FRAME(0x20u);
     String_construct_characters(game, pointer_cast<Object_08B93CD8>(self), source, frame.at(0u));
     self->f4 = 0u;

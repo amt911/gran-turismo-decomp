@@ -16,7 +16,7 @@ using namespace structured;
 
 // Constructor of an object with a sub-object at +8: initialises the sub-object with 0x08B65660, sets both vtables and clears
 // the sub-object's flags and words. v0 = 0x08CDB174 (the object's vtable).
-GT_FUNCTION(0x08C55664u, func_08C55664, Word, (Game &game, Ptr<Object_08C55664> self)) {
+GT_FUNCTION(0x08C55664u, construct_stream_object_with_subobject, Word, (Game &game, Ptr<Object_08C55664> self)) {
     const Ptr<Object_08C55D38> sub = address_of(self->f8);
     GT_FRAME(0x10u);
     IosBase_construct(game, pointer_cast<Object_08B6534C>(sub));

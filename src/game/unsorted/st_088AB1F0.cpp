@@ -37,7 +37,7 @@ using namespace st_088AB1F0;
 
 // Resets the object `a0`: clears its words +0..+0x1C and +0x4C..+0x58, runs 0x08B28DCC on the sub-object at +0x20, sets +0x48 to -1 and
 // byte +0x2DC to 0. v0 ends as -1.
-GT_FUNCTION(0x088AB1F0u, func_088AB1F0, Void, (Game &game, Ptr<Object_088AB1F0> object)) {
+GT_FUNCTION(0x088AB1F0u, reset_object_with_light_mutex, Void, (Game &game, Ptr<Object_088AB1F0> object)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     object->f0 = 0u;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x088B0754u, clear_tree_under_lock, Void, (Game &game, Ptr<Object_08
         const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
         const Ptr<Object_08B9355C> base = address_of(self->f8);
         RecursiveLock_acquire(game, address_of(self->f20));
-        func_08B9355C(game, base, base->f8);
+        erase_tree_releasing_shared_holders(game, base, base->f8);
         base->f10 = self + 0xCu;
         base->f14 = 0u;
         base->fC = self + 0xCu;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x088B0AA0u, construct_normalized_path, Void, (Game &game, Ptr<Objec
         return;
     }
     construct_string_2(game, frame.at(4u), source);
-    func_08B957D8(game, self, frame.at(4u));
+    assign_shared_string(game, self, frame.at(4u));
     const u32 block = word(game, frame.at(4u));
     const u32 header = block - 0xCu;
     if (header != kEmptyText) {

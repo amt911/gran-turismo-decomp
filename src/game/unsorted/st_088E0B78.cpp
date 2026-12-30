@@ -24,7 +24,7 @@ GT_FUNCTION(0x088E0BE4u, find_value_after_sync, Word, (Game &game, Ptr<Object_08
         target = self->f5D4;
     }
     frame.close();
-    return func_088F9C80(game, target, value);
+    return find_signed_table_value(game, target, value);
 }
 
 } // namespace gt::game

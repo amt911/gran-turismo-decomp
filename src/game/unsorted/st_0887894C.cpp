@@ -27,7 +27,7 @@ GT_FUNCTION(0x0887B060u, reset_entry, Void, (Game &game, Ptr<Object_0887B060> se
     destroy_shared_entry_range_2(game, word(game, frame.at(4u)), word(game, frame.at(8u)), frame.at(0u));
     const u32 pending = word(game, frame.at(4u));
     if (pending != 0u) gt_libc_free(game, pending);
-    func_0896275C(game, pointer_cast<Object_088D8B20_1>(self));
+    destroy_two_shared_pointer_members(game, pointer_cast<Object_088D8B20_1>(self));
     self->f30 = 0u;
     self->f2C = 0u;
 }

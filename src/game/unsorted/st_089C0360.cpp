@@ -184,7 +184,7 @@ GT_FUNCTION(0x089C6370u, create_update_context, Void, (Game &game, u32 self)) {
 
 // Lookup of key (a1) in self (a0): the cached node at +0x2C if 0x08C00C10 moves off it, else a search of the container at
 // +0x14. Returns the node's value (node + 0x14), or 0 when the search ends at the container's header.
-GT_FUNCTION(0x089C7128u, func_089C7128, Word, (Game &game, Ptr<Object_089C7128> self, u32 key)) {
+GT_FUNCTION(0x089C7128u, find_cached_record_by_key, Word, (Game &game, Ptr<Object_089C7128> self, u32 key)) {
     GT_FRAME(0x10u);
     const u32 cached = self->f2C;
     if (cached != 0u) {
@@ -193,7 +193,7 @@ GT_FUNCTION(0x089C7128u, func_089C7128, Word, (Game &game, Ptr<Object_089C7128> 
             return next + 0x14u;
         }
     }
-    const Ptr<Object_08C00B08_result> found = func_08C00B08(game, self + 0x14u, key);
+    const Ptr<Object_08C00B08_result> found = find_container_tree_node(game, self + 0x14u, key);
     return found != self + 0x18u ? found + 0x14u : 0u;
 }
 

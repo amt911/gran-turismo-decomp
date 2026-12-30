@@ -62,7 +62,7 @@ GT_FUNCTION(0x08804220u, run_main_thread, Word, (Game &game, u32 size, u32 block
 
     const u32 init_reent = 0x08B7A13Cu;
     if (init_reent != 0u) {
-        func_08B7A13C(game, reent);
+        construct_reent_context(game, reent);
         const u32 thread = platform::get_module_id_by_address(game, 0x0880410Cu);
         if (static_cast<s32>(insert_thread_record(game, thread, reent)) < 0) {
             platform::exit_thread(game, 1);
@@ -156,9 +156,9 @@ GT_FUNCTION(0x08804628u, run_game_main, Word, (Game &game, u32 first, u32 second
     GT_LOCAL(Object_088056F8, local_10, 0x10u);
     local_10.f0 = first;
     func_08B1C8D4(game);
-    func_088056F8(game, &local_10, second);
+    run_teardown_chain(game, &local_10, second);
     require_script_unless_busy(game, text_08C97744);
-    func_088056A4(game);
+    run_exit_sequence_initialisers(game);
     func_08B1C8FC(game);
     for (Ptr<Object_08804628_entry> entry = g_08D74F40; entry != 0; entry = entry->f0) {
         const Ptr<Object_08804628_handler> handler = entry->f4;
@@ -176,18 +176,18 @@ GT_FUNCTION(0x08804C0Cu, init_or_destroy_global_bindings, Void, (Game &game, u32
         {
             GT_FRAME(0x30u);
             func_08B1D5B0(game, &g_08CE1878, text_08C97964);
-            func_08B1DDEC(game, &g_08CE1860, &g_08D68A94, text_08C97970, &g_08CE1878);
+            push_static_node_onto_global_list(game, &g_08CE1860, &g_08D68A94, text_08C97970, &g_08CE1878);
             func_08B1D5B0(game, &g_08CE1850, data_08C87C88);
-            func_08B1DDEC(game, &g_08CE1838, &g_08D68A94, text_08C97980, &g_08CE1850);
+            push_static_node_onto_global_list(game, &g_08CE1838, &g_08D68A94, text_08C97980, &g_08CE1850);
             func_08B1D5B0(game, &g_08CE1828, data_08C87C88);
-            func_08B1DDEC(game, &g_08CE1810, &g_08D68A94, text_08C97994, &g_08CE1828);
+            push_static_node_onto_global_list(game, &g_08CE1810, &g_08D68A94, text_08C97994, &g_08CE1828);
             func_08B1D5B0(game, &g_08CE1800, data_08C87C88);
-            func_08B1DDEC(game, &g_08CE17E8, &g_08D68A94, text_08C979A8, &g_08CE1800);
+            push_static_node_onto_global_list(game, &g_08CE17E8, &g_08D68A94, text_08C979A8, &g_08CE1800);
             func_08B1D5B0(game, &g_08CE17D8, data_08C87C88);
-            func_08B1DDEC(game, &g_08CE17C0, &g_08D68A94, text_08C979C4, &g_08CE17D8);
+            push_static_node_onto_global_list(game, &g_08CE17C0, &g_08D68A94, text_08C979C4, &g_08CE17D8);
             func_08B1D5B0(game, &g_08CE17B0, data_08C87C88);
         }
-        func_08B1DDEC(game, &g_08CE1798, &g_08D68A94, text_08C979E0, &g_08CE17B0);
+        push_static_node_onto_global_list(game, &g_08CE1798, &g_08D68A94, text_08C979E0, &g_08CE17B0);
         return;
     }
     if (initialize != 0u) {
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08804E4Cu, initialize_or_destroy_globals, Void, (Game &game, u32 i
         {
             GT_FRAME(0x10u);
             func_08B1D5B0(game, &g_08CE1F08, text_08C979FC);
-            func_08B1DDEC(game, &g_08CE1EEC, &g_08D68A94, text_08C97A08, &g_08CE1F08);
+            push_static_node_onto_global_list(game, &g_08CE1EEC, &g_08D68A94, text_08C97A08, &g_08CE1F08);
             Class_08CDA860_construct_2(game, table_08CE1EE0);
             func_08B12180(game, &g_08CE19E8, text_08C97A28, table_08C97A48, 0x7FFFFFFFu);
             func_08B14C80(game, table_08CE1938, text_08C97A4C, text_08C97A6C, 0u);
@@ -338,7 +338,7 @@ GT_FUNCTION(0x088053D4u, construct_or_destroy_global, Word, (Game &game, u32 ini
 GT_FUNCTION(0x08805444u, require_script_unless_busy, Void, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 busy = func_08B1A844(game);
+    const u32 busy = query_exit_game_flag(game);
     if (busy != 0u) return;
     const u32 manager = g_08CE28A0->f0;
     if (manager == 0u) gt_core_null_object_check(game);
@@ -369,7 +369,7 @@ GT_FUNCTION(0x08805510u, init_or_destroy_global_holder, Word, (Game &game, u32 p
 
 // 0x088056A4: eight initialisers in order, then the tail call 0x088057B0. None of them reads the argument registers
 // and the original leaves a0 alone between the calls.
-GT_FUNCTION(0x088056A4u, func_088056A4, Void, (Game &game)) {
+GT_FUNCTION(0x088056A4u, run_exit_sequence_initialisers, Void, (Game &game)) {
     GT_FRAME(0x10u);
     call_global_virtual_query(game);
     recreate_global_holder(game);
@@ -444,7 +444,7 @@ GT_FUNCTION(0x08805B88u, func_08805B88, Void, (Game &)) {
 GT_FUNCTION(0x08805B90u, wait_until_ready_or_passing, Void, (Game &game)) {
     GT_FRAME(0x10u);
     for (;;) {
-        const u32 answer = func_08B1A844(game);
+        const u32 answer = query_exit_game_flag(game);
         if (answer != 0u) return;
         const u32 answer_2 = are_all_objects_passing(game);
         if (answer_2 != 0u) return; }

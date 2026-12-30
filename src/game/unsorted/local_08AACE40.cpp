@@ -56,7 +56,7 @@ u32 map_node_r2277(Game &game, u32 map, u32 end_slot, u32 key, u32 hash_slot, u3
     String_copy(game, copy_slot, key);
     put(game, copy_slot + 4u, word(game, hash_slot));
     put(game, copy_slot + 8u, 0u);
-    const u32 node = func_08C34C58(game, map, found, copy_slot);
+    const u32 node = insert_hinted_word_text_node(game, map, found, copy_slot);
     release_string_r2277(game, word(game, copy_slot));
     return node;
 }

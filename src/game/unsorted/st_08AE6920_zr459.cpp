@@ -123,7 +123,7 @@ GT_FUNCTION(0x08AEF714u, handle_channel_event, Void, (Game &game, Ptr<Object_08A
         return;
     case 2u:
     case 3u:
-        func_08AEDAC4(game, self->f1C);
+        mark_available_record_active(game, self->f1C);
         self->f1C = 0xFFFFFFFFu;
         return;
     case 4u:

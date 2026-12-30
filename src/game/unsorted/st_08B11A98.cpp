@@ -20,7 +20,7 @@ namespace gt::game {
 using namespace structured;
 
 // Runs the constructor helper 0x08B0CE24 on the object a0 and clears its word at +0x3C; v0 keeps what the helper returned.
-GT_FUNCTION(0x08B11A98u, func_08B11A98, Void, (Game &game, Ptr<Object_08B0CE24> self)) {
+GT_FUNCTION(0x08B11A98u, construct_kind_nine_message_output, Void, (Game &game, Ptr<Object_08B0CE24> self)) {
     GT_FRAME(0x10u);
     clear_fields_and_records(game, self);
     put(game, self + 0x3Cu, 0u);
@@ -30,7 +30,7 @@ GT_FUNCTION(0x08B11A98u, func_08B11A98, Void, (Game &game, Ptr<Object_08B0CE24> 
 GT_FUNCTION(0x08B11F30u, seek_and_read_file, Void, (Game &game, Ptr<Object_08B0CE24> self, u32 first, u32 second, u32 third)) {
     {
         GT_FRAME(0x10u);
-        func_08B33B30(game, self->f1B4, first, first, 0u, 0u);
+        seek_file_with_retry(game, self->f1B4, first, first, 0u, 0u);
     }
     read_file_with_retry(game, self->f1B4, second, third);
 }
@@ -62,9 +62,9 @@ GT_FUNCTION(0x08B1262Cu, build_default_path, Word, (Game &game, Ptr<Object_08B12
     put(game, frame.at(8u), 0u);
     put8(game, frame.at(0xCu), 0u);
     const Ptr<u8> answer = get_string_or_default(game, text_08CB4B88, 0u);
-    func_08B1CBFC(game, frame.at(0u), answer);
+    assign_bounded_string_and_terminate(game, frame.at(0u), answer);
     const Ptr<u8> answer_2 = get_string_or_default(game, text_08CB4BA0, 0u);
-    func_08B1CD8C(game, frame.at(0u), answer_2);
+    append_string_to_buffer(game, frame.at(0u), answer_2);
     copy_normalized_path(game, self, text_08CB4BC0);
     append_path_components(game, self, word(game, frame.at(0u)));
     return self;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B12CA8u, Class_08CD7D60_close_and_free_handle, Word, (Game &game
     } else {
         const u32 object = handle->f0;
         gt_libc_page_heap_heap_lock(game, &g_08D477F0);
-        func_08B2B800(game, &g_08D477D4, pointer_cast<Object_08B2B800_1>(handle));
+        push_node_onto_pool_free_list(game, &g_08D477D4, pointer_cast<Object_08B2B800_1>(handle));
         gt_libc_page_heap_heap_unlock(game, &g_08D477F0);
         owner->f10 = 0u;
         const u32 answer = close_handle_with_retry(game, object);

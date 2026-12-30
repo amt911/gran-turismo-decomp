@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A95A6Cu, hByte_construct_2, Word, (Game &game, Ptr<hByte> self, 
 // Reads the signed byte at self+0x14, increments it in place, builds an integer holder on the
 // stack with 0x08A85B1C(holder, count), copies it into `out` with 0x08A5BAD8 unless `out` is
 // the holder, and destroys the holder with 0x08A5B9EC.
-GT_FUNCTION(0x08A96B50u, func_08A96B50, Word, (Game &game, Ptr<Object_08A96B50> self, u32 out)) {
+GT_FUNCTION(0x08A96B50u, increment_signed_byte_postfix, Word, (Game &game, Ptr<Object_08A96B50> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A9893Cu, hArray_destroy, Word, (Game &game, Ptr<hArray> self)) {
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const Ptr<Object_089E8408_current> range = address_of(self->f14);
     self->f0 = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
-    func_08B856B0(game, range->f0[0u], range->f0[1u], frame.at(0u));
+    destroy_holder_range(game, range->f0[0u], range->f0[1u], frame.at(0u));
     const Ptr<u32> base = self->f14.f0[0u];
     if (base != 0u) free_memory(game, base);
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A989B4u, hArray_destroy_2, Word, (Game &game, Ptr<hArray> self))
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const Ptr<Object_089E8408_current> range = address_of(self->f14);
     self->f0 = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
-    func_08B856B0(game, range->f0[0u], range->f0[1u], frame.at(0u));
+    destroy_holder_range(game, range->f0[0u], range->f0[1u], frame.at(0u));
     const Ptr<u32> base = self->f14.f0[0u];
     if (base != 0u) free_memory(game, base);
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));

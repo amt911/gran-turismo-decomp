@@ -126,7 +126,7 @@ GT_FUNCTION(0x08B8E0D8u, stObject_destroy_and_free, Void, (Game &game, Ptr<stObj
 
 // Erases from a vector (a0, end at +4) of 8-byte elements: moves [a2, end) down to a1, calls 0x08B90DA0 on what is left over and
 // pulls the end back. Returns a1.
-GT_FUNCTION(0x08B90DB0u, func_08B90DB0, Void, (Game &game, Ptr<Object_088676F0_2> vector, Ptr<Object_08B90DA0> first, Ptr<Object_08B90DB0_2> last)) {
+GT_FUNCTION(0x08B90DB0u, erase_eight_byte_element_range, Void, (Game &game, Ptr<Object_088676F0_2> vector, Ptr<Object_08B90DA0> first, Ptr<Object_08B90DB0_2> last)) {
     GT_FRAME(0x20u);
     const s32 count = signed_of(vector->f4 - last) >> 3;
     Ptr<Object_08B90DA0> destination = first;

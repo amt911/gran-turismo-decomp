@@ -117,7 +117,7 @@ GT_FUNCTION(0x088EAD68u, Class_08CC3800_submit_requests_once, Word, (Game &game,
         return call_virtual(game, container, 0x64u, {container, address_of(local_0)}).v0;
     };
     const auto submit = [&](u32 name, u32 second_name, u32 first, u32 second) -> u32 {
-        func_08B3E714(game, &local_0);
+        reset_command_request(game, &local_0);
         fill(first, second, 1u);
         return send(name, second_name);
     };
@@ -133,12 +133,12 @@ GT_FUNCTION(0x088EAD68u, Class_08CC3800_submit_requests_once, Word, (Game &game,
     const u32 fourth_id = submit(0x088EC328u, 0x088EC3C4u, 0x40u, 0x1F4u);
     object->f584 = fourth_id;
     if (static_cast<s32>(fourth_id) < 0) return fourth_id;
-    func_08B3E714(game, &local_0);
+    reset_command_request(game, &local_0);
     fill(g_08CE9C54, 0x3E8u, 1u);
     const u32 fifth_id = send(0u, 0u);
     g_08CDD3AC = fifth_id;
     if (static_cast<s32>(fifth_id) < 0) return fifth_id;
-    func_08B3E714(game, &local_0);
+    reset_command_request(game, &local_0);
     const u32 sixth_first = object->f590;
     const u32 sixth_second = object->f594;
     fill(sixth_first, sixth_second, 0u);
@@ -207,23 +207,23 @@ GT_FUNCTION(0x089D9080u, mInterpolator_register_members, Word, (Game &game, Ptr<
     }
 
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D258), 0x50u);
-    func_08C0491C(game, object, text_08CA7314, &local_50);
+    bind_minterpolator_native_method(game, object, text_08CA7314, &local_50);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D250), 0x48u);
     func_08C05354(game, object, text_08CA7328, &local_48);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D248), 0x40u);
-    func_08C0491C(game, object, text_08CA733C, &local_40);
+    bind_minterpolator_native_method(game, object, text_08CA733C, &local_40);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D240), 0x38u);
     func_08C05354(game, object, text_08CA734C, &local_38);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D238), 0x30u);
-    func_08C0491C(game, object, text_08CA735C, &local_30);
+    bind_minterpolator_native_method(game, object, text_08CA735C, &local_30);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D230), 0x28u);
     func_08C05354(game, object, text_08CA7374, &local_28);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D228), 0x20u);
-    func_08C0491C(game, object, text_08CA738C, &local_20);
+    bind_minterpolator_native_method(game, object, text_08CA738C, &local_20);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D220), 0x18u);
     func_08C05354(game, object, text_08CA7398, &local_18);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D218), 0x10u);
-    func_08C0491C(game, object, text_08CA73A4, &local_10);
+    bind_minterpolator_native_method(game, object, text_08CA73A4, &local_10);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D210), 0x8u);
     return func_08C05354(game, object, text_08CA73B0, &local_8);
 }

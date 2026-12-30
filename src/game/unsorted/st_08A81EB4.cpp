@@ -30,7 +30,7 @@ GT_FUNCTION(0x08A81EB4u, clear_entries_3, Word, (Game &game, Ptr<Object_08A80F84
     const Ptr<Object_08C28648_1> empty = address_of(self->f14.f4);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08C28648(game, list, list->f4.f4);
+    destroy_map_tree_nodes(game, list, list->f4.f4);
     list->f4.fC = empty;
     list->f4.f10 = 0u;
     list->f4.f8 = empty;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A81F80u, erase_entry_by_key, Void, (Game &game, Ptr<Object_08A80
     GT_LOCAL(Object_08C287AC_1, slot, 4u);
     assign_converted_value(game, address_of(slot), self, original);
     if (slot.f0 != 0u) {
-        func_08C2973C(game, address_of(self->f14), &slot);
+        erase_map_range_by_key(game, address_of(self->f14), &slot);
         if (self->f14.f4.f10 == 0u) {
             Holder_make_empty(game, address_of(scratch));
             const Ptr<u32> tail = self + 0x30u;

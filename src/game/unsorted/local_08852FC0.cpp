@@ -65,7 +65,7 @@ GT_FUNCTION(0x08852FC0u, mCarParameter_Gear1st, Word, (Game &game, u32 text, Ptr
 }
 
 // Destructor: stores the vtable at +0 of `self`, releases the strings at +0x14, +0x10, +0xC and destroys the base.
-GT_FUNCTION(0x089CC59Cu, func_089CC59C, Word, (Game &game, Ptr<Object_089CBF70> self)) {
+GT_FUNCTION(0x089CC59Cu, destroy_three_strings, Word, (Game &game, Ptr<Object_089CBF70> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_08989264_table>(methods_08CCF240);
     release_string(game, self->f14);

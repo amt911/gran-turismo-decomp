@@ -50,7 +50,7 @@ GT_FUNCTION(0x088C9C08u, draw_quad_rows, Void, (Game &game, Ptr<Object_088C9918>
     GT_LOCAL(Object_088C98F0_1, local_10, 0x10u);
     GT_LOCAL(Object_088C98F0_1, local_20, 0x20u);
     GT_LOCAL(Object_088C98F0_1, local_30, 0x30u);
-    func_08AF26F0(game, argument_value);
+    get_active_object_vector(game, argument_value);
     render::select_matrices(game, 0u);
     const s32 rows = signed_of(self->f28);
     if (rows <= 0) {

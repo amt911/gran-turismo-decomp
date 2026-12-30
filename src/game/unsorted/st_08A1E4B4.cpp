@@ -176,7 +176,7 @@ GT_FUNCTION(0x08A21EE4u, mSoundContext_enlist_class, Void, (Game &game, u32 mode
 }
 
 // Destructor of `self`: releases its helper, then tail calls the base destructor 0x08A780B0.
-GT_FUNCTION(0x08A23E9Cu, func_08A23E9C, Word, (Game &game, Ptr<Object_0881C378> self)) {
+GT_FUNCTION(0x08A23E9Cu, release_helper_and_destroy, Word, (Game &game, Ptr<Object_0881C378> self)) {
     {
         GT_FRAME(0x10u);
         release_helper_581(game.rt, game.ctx, self);

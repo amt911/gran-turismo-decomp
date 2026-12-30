@@ -38,7 +38,7 @@ GT_FUNCTION(0x0886BFC0u, remove_named_objects_and_set_state, Void, (Game &game, 
     const Ptr<Object_0886E088> first = func_0886B9A4(game, pointer_cast<Object_0886B920>(self), text_08C9F6C0, text_08C9F6B4);
     if (first != 0u) remove_child_and_reset_transition(game, first);
     const Ptr<Object_0886EBD0> second = func_0886B9A4(game, pointer_cast<Object_0886B920>(self), text_08C9F6BC, text_08C9F6B4);
-    if (second != 0u) func_0886EBD0(game, second);
+    if (second != 0u) reset_child_five_and_member(game, second);
     remove_objects_by_name(game, self, text_08C9F6C4);
     remove_objects_by_name(game, self, text_08C9F6C8);
     remove_objects_by_name(game, self, text_08C9F6CC);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x0886C74Cu, clear_tree, Void, (Game &game, Ptr<Object_0886C74C> sel
     const Ptr<Object_0886C74C_base> base = self->f4;
     const Ptr<Object_08B95120> block = address_of(base->f1F4);
     const u32 node = base + 0x1F8u;
-    func_08B95120(game, block, block->f8);
+    release_string_tree(game, block, block->f8);
     block->f10 = node;
     block->f14 = 0u;
     block->fC = node;

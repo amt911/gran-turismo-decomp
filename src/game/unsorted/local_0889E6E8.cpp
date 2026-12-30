@@ -63,11 +63,11 @@ u32 destroy_with_shared_members(Game &game, u32 self) {
 
 // Destructor of `self`: clears the handler at +0x30/+0x34, destroys the member at +0x28, frees or un-counts the object at +0x24,
 // releases the shared blocks at +0x20, +0x18, +0x10 and +8. Returns the final vtable address.
-GT_FUNCTION(0x0889E6E8u, func_0889E6E8, Word, (Game &game, Ptr<Object_0889E6E8> self)) {
+GT_FUNCTION(0x0889E6E8u, destroy_shared_member_object, Word, (Game &game, Ptr<Object_0889E6E8> self)) {
     return destroy_with_shared_members(game, self);
 }
 
-// Same code as func_0889E6E8.
+// Same code as destroy_shared_member_object.
 GT_FUNCTION(0x0889E9F4u, Class_08CC2420_destroy, Word, (Game &game, Ptr<Object_0889DB2C> self)) {
     return destroy_with_shared_members(game, self);
 }

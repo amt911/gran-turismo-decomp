@@ -103,7 +103,7 @@ GT_FUNCTION(0x088EA900u, send_newly_ready_entries, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x088EAA34u, Class_08CC3800_construct, Word, (Game &game, Ptr<Object_088EAA34> self)) {
     Ptr<Object_08B08450> result = 0u;
     GT_FRAME(0x10u);
-    func_088EAFA8(game, self, 0u);
+    initialize_slot_object_base(game, self, 0u);
     self->f0 = methods_08CC3800;
     const Ptr<Object_08B0980C> created = func_08B0979C(game);
     self->f538 = (result = get_object_for_kind(game, created, 5u));
@@ -112,7 +112,7 @@ GT_FUNCTION(0x088EAA34u, Class_08CC3800_construct, Word, (Game &game, Ptr<Object
 
 // Run the object's (a0) virtual +0x34: a zero answer clears +0x574, +0x560, +0x564, +0x568 and +0x570; a nonzero
 // answer leaves them, but a zero word at +0x530 becomes 3. Answers 1.
-GT_FUNCTION(0x088EAB20u, func_088EAB20, Word, (Game &game, Ptr<Object_088EAA34> self)) {
+GT_FUNCTION(0x088EAB20u, Class_08CC3800_reset_fields_on_virtual_zero, Word, (Game &game, Ptr<Object_088EAA34> self)) {
     GT_FRAME(0x10u);
     const u32 answer = call_virtual(game, self, 0x34u, {self}).v0;
     if (answer == 0u) {
@@ -177,7 +177,7 @@ GT_FUNCTION(0x088EB714u, func_088EB714, Word, (Game &game, Ptr<Object_088EB714> 
 
 // Read word(self+0x5A8 + 4*index) (self, index): index -1 first asks the component at self+0x538 through its virtual
 // +0x90; the result is 0 when the index (given or answered) is -1.
-GT_FUNCTION(0x088EB754u, get_slot_entry, Word, (Game &game, Ptr<Object_088EB754> self, u32 index)) {
+GT_FUNCTION(0x088EB754u, get_entry_of_slot, Word, (Game &game, Ptr<Object_088EB754> self, u32 index)) {
     GT_FRAME(0x10u);
     if (index == 0xFFFFFFFFu) {
         const u32 component = self->f538;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x088EB754u, get_slot_entry, Word, (Game &game, Ptr<Object_088EB754>
 
 // Run self's virtual +0xA4(self, a1), then the member's (self+0x538) virtual +0x44(self, a1): when that is nonzero,
 // word +0x56C is cleared and the answer is 5; otherwise self's virtual +0x10 runs again and the answer is 0.
-GT_FUNCTION(0x088EC13Cu, func_088EC13C, Word, (Game &game, Ptr<Object_088EC13C> self)) {
+GT_FUNCTION(0x088EC13Cu, poll_member_and_clear_state, Word, (Game &game, Ptr<Object_088EC13C> self)) {
     GT_FRAME(0x10u);
     call_virtual(game, self, 0xA4u, {self});
     const u32 member = self->f538;

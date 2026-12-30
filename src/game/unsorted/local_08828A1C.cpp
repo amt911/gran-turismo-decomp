@@ -46,7 +46,7 @@ GT_FUNCTION(0x088DCFD0u, run_pending_car_request, Word, (Game &game, Ptr<Object_
     const Ptr<Object_088E7E94> holder = request->f1C;
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->fC8);
     gt_libc_page_heap_heap_lock(game, lock);
-    if (func_088DC8C0(game, object, id) != 0u) {
+    if (check_entry_id_active(game, object, id) != 0u) {
         gt_libc_page_heap_heap_unlock(game, lock);
         call_pointer(game, request->f24, {id, request});
         gt_libc_page_heap_heap_lock(game, lock);

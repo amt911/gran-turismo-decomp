@@ -79,16 +79,16 @@ GT_FUNCTION(0x08A23ABCu, restart_voices, Void, (Game &game, Ptr<Object_08A23838>
         if (first->fD != 0u) {
             const u32 handle = query_held_object(game, pointer_cast<Object_08ABB550>(self->f58));
             self->f5C = handle;
-            func_08ABB61C(game, handle, first->f4);
+            set_voice_buffer_size(game, handle, first->f4);
             func_08ABB7B8(game, self->f5C, 0u, 3u);
-            func_08ABB64C(game, self->f5C);
+            start_held_voice(game, self->f5C);
         }
         if (second->fD != 0u) {
             const u32 handle = query_held_object(game, pointer_cast<Object_08ABB550>(self->f58));
             self->f60 = handle;
-            func_08ABB61C(game, handle, second->f4);
+            set_voice_buffer_size(game, handle, second->f4);
             func_08ABB7B8(game, self->f60, 0u, 3u);
-            func_08ABB64C(game, self->f60);
+            start_held_voice(game, self->f60);
         }
     }
     frame.close();

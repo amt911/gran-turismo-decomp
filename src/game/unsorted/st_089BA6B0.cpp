@@ -64,7 +64,7 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
         if (model->f4 == 0u) return;
         GT_LOCAL(u32, key, 0x20u);
         Symbol_copy(game, &key, &g_08CF6F10);
-        const Ptr<Object_089BC7E4_entry> found = func_08BFE7D0(game, map, &key);
+        const Ptr<Object_089BC7E4_entry> found = find_symbol_table_lower_bound(game, map, &key);
         Ptr<Object_089BC7E4_entry> entry = found;
         bool insert = found == map + 4u;
         if (!insert) insert = key < found->f10;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
             func_08A5D438(game, &blank);
             Symbol_copy(game, &copy, &key);
             func_08A5D424(game, &pair_value, address_of(blank));
-            entry = func_08BFEBAC(game, map, pointer_cast<Object_08B5F174>(found), address_of(copy));
+            entry = insert_unsigned_key_with_hint(game, map, pointer_cast<Object_08B5F174>(found), address_of(copy));
             gt_core_holder_destroy(game, &pair_value);
             Symbol_release(game, &copy);
             gt_core_holder_destroy(game, &blank);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
         if (model != 0u && model->f4 != 0u) valid = model;
         local_14 = valid;
         func_08A7C0E0(game, &local_18, address_of(local_14));
-        func_08A7B544(game, address_of(local_1C), address_of(key), address_of(local_18));
+        build_named_value_wrapper(game, address_of(local_1C), address_of(key), address_of(local_18));
         if (value_slot != address_of(local_1C)) gt_core_holder_reset(game, value_slot, local_1C);
         gt_core_holder_destroy(game, &local_1C);
         gt_core_holder_destroy(game, &local_18);

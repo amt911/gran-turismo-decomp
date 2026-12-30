@@ -32,7 +32,7 @@ GT_FUNCTION(0x0899988Cu, mScrollBox_enlist_at_end, Word, (Game &game)) {
 GT_FUNCTION(0x0899A300u, mScrollBox_construct, Void, (Game &game, Ptr<mScrollBox> object)) {
     {
         GT_FRAME(0x10u);
-        func_089FB918(game, object);
+        construct_scroll_box_base(game, object);
         object->f0 = methods_08CCBBA8;
         object->f38 = methods_08CCBE00;
         for (u32 offset = 0x120u; offset <= 0x138u; offset += 4u) put(game, object + offset, 0u);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0899A654u, mScrollBox_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x0899A794u, mScrollBox_property_map, Word, (Game &game, Ptr<mScrollBox> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_0899A794_state> state = func_08BF3384(game);
+        const Ptr<Object_0899A794_state> state = get_scroll_box_property_map(game);
         if (state->f14 != 0u) return state;
     }
     return mBox_property_map(game, object);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x0899AC90u, mScrollArea_enlist_at_start, Word, (Game &game)) {
 GT_FUNCTION(0x0899B180u, mScrollArea_property_map, Word, (Game &game, Ptr<mScrollArea> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_0899B180_state> state = func_08BF37C0(game);
+        const Ptr<Object_0899B180_state> state = get_scroll_area_property_map(game);
         if (state->f14 != 0u) return state;
     }
     return mComposite_property_map(game, object);

@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A8D308u, find_or_create_child_entry, Void, (Game &game, Ptr<u32>
         if (tag == 8u) {
             const Ptr<Object_08AAE5F0> target = container_ref->f0;
             if (target == 0u) gt_core_null_object_check(game);
-            func_08AAE5F0(game, target, key);
+            remove_child_entry_from_map(game, target, key);
         } else {
             const Ptr<u32> node_ref = address_of(found->f14);
             const Ptr<Object_08A8D308_node> node = found->f14;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A8D308u, find_or_create_child_entry, Void, (Game &game, Ptr<u32>
             }
             const Ptr<Object_08AAE5F0> target = container_ref->f0;
             if (target == 0u) gt_core_null_object_check(game);
-            func_08AAE5F0(game, target, key);
+            remove_child_entry_from_map(game, target, key);
         }
     }
     GT_LOCAL(Object_08A5BAD8, slot, 0x10u);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A8D308u, find_or_create_child_entry, Void, (Game &game, Ptr<u32>
     if (tag == 5u || tag == 1u) {
         const u32 first = self->f78;
         const Ptr<Object_08AAE288> node = allocate_memory(game, 0x48u, 4u);
-        func_08AAEBF0(game, node, container_ref, key, tag, address_of(self->f74), first);
+        construct_derived_handle_object(game, node, container_ref, key, tag, address_of(self->f74), first);
         node->f0 = methods_08CD5618;
         node->f24.f10 = node + 0x28u;
         node->f24.f14 = 0u;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A8D308u, find_or_create_child_entry, Void, (Game &game, Ptr<u32>
     } else {
         const u32 second = self->f78;
         const Ptr<Object_08AAE250> node = allocate_memory(game, 0x24u, 4u);
-        func_08AAEB30(game, node, container_ref, key, tag, address_of(self->f74), second);
+        construct_base_handle_object(game, node, container_ref, key, tag, address_of(self->f74), second);
         local_0.f0 = node;
         gt_core_holder_copy_2(game, &local_8, &local_0);
         gt_core_holder_reset(game, &slot, local_8.f0);

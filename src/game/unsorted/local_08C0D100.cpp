@@ -67,13 +67,13 @@ GT_FUNCTION(0x08C0D100u, insert_record, Void, (Game &game, Ptr<Object_08BE5A78> 
         if (constructed != 0u) {
             element_copy_value(game, constructed, value);
             constructed->f0 = kElementVtable;  // delay slot of the first call
-            func_089FA280(game, address_of(constructed->f20), address_of(value->f20));
-            func_089FA280(game, constructed + 0x30u, value + 0x30u);
+            copy_color_array_storage(game, address_of(constructed->f20), address_of(value->f20));
+            copy_color_array_storage(game, constructed + 0x30u, value + 0x30u);
         }
         const Ptr<Object_089F7908> end_stale = pointer_cast<Object_089F7908>(vector->f4);
         const Ptr<Object_089F7908> copied_to = copy_entry_range_3(game, pointer_cast<Object_08BE7828>(position), end_stale, constructed + kElementSize);
         const Ptr<Object_08BE5988> begin_again = pointer_cast<Object_08BE5988>(vector->f0);
-        func_08BE5988(game, begin_again, vector->f4, frame.at(0u));
+        destroy_64_byte_elements(game, begin_again, vector->f4, frame.at(0u));
         const Ptr<Object_08BE5988> begin_final = pointer_cast<Object_08BE5988>(vector->f0);
         if (begin_final != 0u) {
             free_memory(game, begin_final);
@@ -89,8 +89,8 @@ GT_FUNCTION(0x08C0D100u, insert_record, Void, (Game &game, Ptr<Object_08BE5A78> 
         const Ptr<Object_08C0D100_last> last = end - kElementSize;
         element_copy_value(game, end, last);
         end->f0 = kElementVtable;  // delay slot of the first call
-        func_089FA280(game, end + 0x20u, address_of(last->f20));
-        func_089FA280(game, end + 0x30u, last + 0x30u);
+        copy_color_array_storage(game, end + 0x20u, address_of(last->f20));
+        copy_color_array_storage(game, end + 0x30u, last + 0x30u);
         end = pointer_cast<Object_089F7908>(vector->f4);
     }
     vector->f4 = end + kElementSize;
@@ -100,8 +100,8 @@ GT_FUNCTION(0x08C0D100u, insert_record, Void, (Game &game, Ptr<Object_08BE5A78> 
     put(game, frame.at(0xCu), value->f8);
     for (u32 index = 0u; index < 5u; ++index)
         put_float(game, frame.at(0x10u + 4u * index), value->fC[index]);
-    func_089FA280(game, pointer_cast<Object_089F9B34>(&local_24), address_of(value->f20));
-    func_089FA280(game, &local_34, value + 0x30u);
+    copy_color_array_storage(game, pointer_cast<Object_089F9B34>(&local_24), address_of(value->f20));
+    copy_color_array_storage(game, &local_34, value + 0x30u);
     const Ptr<Object_089F7908> new_end = pointer_cast<Object_089F7908>(vector->f4);
     const u32 hole = new_end - 2u * kElementSize;
     const s32 moves = static_cast<s32>(hole - position) >> 6;
@@ -109,8 +109,8 @@ GT_FUNCTION(0x08C0D100u, insert_record, Void, (Game &game, Ptr<Object_08BE5A78> 
         const Ptr<Object_08C0D100_target> target = hole - static_cast<u32>(index) * kElementSize;
         const Ptr<Object_08C0D100_source> source = hole - (static_cast<u32>(index) + 1u) * kElementSize;
         element_copy_value(game, target, source);
-        func_089FB570(game, address_of(target->f20), address_of(source->f20));
-        func_089FB570(game, target + 0x30u, address_of(source->f30));
+        assign_element_vector_and_word(game, address_of(target->f20), address_of(source->f20));
+        assign_element_vector_and_word(game, target + 0x30u, address_of(source->f30));
     }
     position->fC = float_at(game, frame.at(0x10u));
     position->f10 = float_at(game, frame.at(0x14u));
@@ -119,8 +119,8 @@ GT_FUNCTION(0x08C0D100u, insert_record, Void, (Game &game, Ptr<Object_08BE5A78> 
     position->f18 = float_at(game, frame.at(0x1Cu));
     position->f1C = float_at(game, frame.at(0x20u));
     position->f8 = word(game, frame.at(0xCu));
-    func_089FB570(game, position + 0x20u, &local_24);
-    func_089FB570(game, position + 0x30u, pointer_cast<Object_089F7BD4_1>(&local_34));
+    assign_element_vector_and_word(game, position + 0x20u, &local_24);
+    assign_element_vector_and_word(game, position + 0x30u, pointer_cast<Object_089F7BD4_1>(&local_34));
     put(game, frame.at(4u), kElementVtable);
     destroy_range_and_free(game, &local_34);
     destroy_range_and_free(game, pointer_cast<Object_089F9B34>(&local_24));

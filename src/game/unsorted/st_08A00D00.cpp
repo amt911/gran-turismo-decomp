@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A1F174u, MAX_LAPTIME1000_DeleteTextureSet, Void, (Game &game, u3
         if (second == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0890153C> second_result = call_virtual(game, second, 0xDCu, {second, 0u}).v0;
         if (second_result != 0u) {
-            func_08AF75A0(game, second_result);
+            reset_entries_if_held(game, second_result);
             gt_libc_free(game, second_result);
         }
         gt_core_holder_destroy(game, &second_holder.f0);

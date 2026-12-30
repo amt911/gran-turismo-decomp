@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A04E78u, mColorInterpolator_enlist_at_start, Word, (Game &game))
 GT_FUNCTION(0x08A05BF4u, func_08A05BF4, Word, (Game &game, Ptr<Object_089D76A8> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A05BF4_answer> answer = func_08C10DE0(game);
+        const Ptr<Object_08A05BF4_answer> answer = get_string_tree_static_map(game);
         if (answer->f14 != 0u) return answer;
     }
     return func_089D7D14(game, address_of(self->f0[0u].f0));

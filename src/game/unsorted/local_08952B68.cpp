@@ -925,7 +925,7 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     // 0x089544C4..0x089544FC: the axes' zero test (a2), the block and the two changes, then first_constants+0x534 keeps the
     // pedal and 0x08956758 the wheel position.
     const u32 both_zero = static_cast<s32>(word(game, frame.at(0x48u))) == 0 && static_cast<s32>(word(game, frame.at(0x3Cu))) == 0 ? 1u : 0u;
-    func_089525EC(game, car, word(game, frame.at(0x74u)), both_zero, word(game, frame.at(0x64u)));
+    update_release_factor_and_flags(game, car, word(game, frame.at(0x74u)), both_zero, word(game, frame.at(0x64u)));
     first_constants->f534 = first_constants->throttle;
     set_all_wheels_value(game, car, first_constants->brake);
 }

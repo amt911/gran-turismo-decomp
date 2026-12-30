@@ -25,7 +25,7 @@ GT_FUNCTION(0x08B208C8u, count_entries_until_null, Word, (Game &game, Ptr<Object
 
 // Looks up a name (a1) in the table at a0 (entries at +0, count at +4; each entry is value, name). Returns 1 on a match
 // and stores the entry's value through a2 when a2 is set; otherwise 0.
-GT_FUNCTION(0x08B209C4u, func_08B209C4, Void, (Game &game, Ptr<Object_08B209C4> table, Ptr<u8> name, Ptr<u32> out)) {
+GT_FUNCTION(0x08B209C4u, find_table_value_by_name_string, Void, (Game &game, Ptr<Object_08B209C4> table, Ptr<u8> name, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const u32 count = table->f4;
     if (count != 0u) {

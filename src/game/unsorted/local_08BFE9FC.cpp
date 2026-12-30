@@ -56,9 +56,9 @@ GT_FUNCTION(0x08BFE9FCu, find_or_insert_element_copy, DoubleWord, (Game &game, P
     return tree_find_or_insert(game, tree, key, with_words<append_element_copy>);
 }
 
-// Find-or-insert of `key` in `tree`, inserting with func_08BFE808.
+// Find-or-insert of `key` in `tree`, inserting with insert_node_for_find_or_insert.
 GT_FUNCTION(0x08BFEAD4u, find_or_insert_tree_key, DoubleWord, (Game &game, u32 tree, u32 key)) {
-    return tree_find_or_insert(game, tree, key, with_words<func_08BFE808>);
+    return tree_find_or_insert(game, tree, key, with_words<insert_node_for_find_or_insert>);
 }
 
 // Find-or-insert of `key` in `tree`, inserting with append_element_with_member.
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08C1D458u, find_or_insert_entry, DoubleWord, (Game &game, u32 tree
 }
 
 // Find-or-insert of `key` in `tree`, inserting with append_element.
-GT_FUNCTION(0x08C35350u, func_08C35350, DoubleWord, (Game &game, u32 tree, u32 key)) {
+GT_FUNCTION(0x08C35350u, find_or_insert_appended_key, DoubleWord, (Game &game, u32 tree, u32 key)) {
     return tree_find_or_insert(game, tree, key, with_words<append_element>);
 }
 

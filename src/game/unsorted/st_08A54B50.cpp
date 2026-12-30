@@ -71,10 +71,10 @@ GT_FUNCTION(0x08A54B50u, stStructure_read_value, Word, (Game &game, Ptr<stStruct
         gt_core_holder_copy_2(game, &local_1C, &local_4);
         local_14 = object;
         func_08A52AA8(game, frame.at(0x18u), address_of(local_14));
-        func_08A57B54(game, address_of(local_10), frame.at(0x18u), &local_1C.f0, head);
+        construct_st_record(game, address_of(local_10), frame.at(0x18u), &local_1C.f0, head);
         const Ptr<Object_08A56974> wrapper = local_10;
         if (wrapper == 0u) gt_core_null_object_check(game);
-        func_08A56974(game, wrapper);
+        call_held_object_virtual_with_self(game, wrapper);
         gt_core_holder_destroy(game, &local_10);
         Holder_copy_3(game, result, &buffer);
         gt_core_holder_destroy(game, frame.at(0x18u));
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A54B50u, stStructure_read_value, Word, (Game &game, Ptr<stStruct
             const u32 address = base + offset;
             member = node->f14;
             if (member == 0u) gt_core_null_object_check(game);
-            func_08A57B54(game, address_of(local_8), address_of(member->fC), word(game, frame.at(0x34u)), address);
+            construct_st_record(game, address_of(local_8), address_of(member->fC), word(game, frame.at(0x34u)), address);
 
             const u32 wrapper = local_8;
             if (wrapper == 0u) gt_core_null_object_check(game);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08A58CE8u, stObject_register_members, Word, (Game &game, Ptr<Objec
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08BFD550(game, object, &g_08CF6F14, 0x08A59014u);
+    register_callback_function_member(game, object, &g_08CF6F14, 0x08A59014u);
     return register_value_member_with_pair(game, object, table_08CF6F24, 0x08A58C2Cu);
 }
 
@@ -185,12 +185,12 @@ GT_FUNCTION(0x08A5AA18u, stArray_register_members, Word, (Game &game, Ptr<Object
     put(game, frame.at(0x14u), g_08C8EA68);
     local_8[0] = method_08C8EA5C[0u];
     local_8[1] = g_08C8EA60;
-    return func_08C1EAC0(game, object, text_08CAFB88, frame.at(0x10u), address_of(local_8[0]));
+    return register_array_member_pair(game, object, text_08CAFB88, frame.at(0x10u), address_of(local_8[0]));
 }
 
 // Variant dispatch (self, -, kind, cell): when kind == 1, fetches a handle into frame+0, calls the object [cell]'s virtual +0x50,
 // passes the handle, the call's two result words to 0x08A5D8D4 and releases the scratch slot. Otherwise v0 = 1.
-GT_FUNCTION(0x08A5DD38u, func_08A5DD38, Word, (Game &game, u32, u32 source, u32 kind, Ptr<Object_08A5DD38_3> cell)) {
+GT_FUNCTION(0x08A5DD38u, dispatch_variant, Word, (Game &game, u32, u32 source, u32 kind, Ptr<Object_08A5DD38_3> cell)) {
     {
         GT_FRAME(0x20u);
         GT_LOCAL(u32, scratch, 0u);

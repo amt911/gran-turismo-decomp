@@ -99,7 +99,7 @@ GT_FUNCTION(0x08920418u, Class_08CC5FE0_construct_2, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08920468u, func_08920468, Void, (Game &)) {
 }
 
-// is_slot_usable(this, i) -> whether slot i (0..34) is usable: slots 30..34 only need func_089200F4(this, i); below 30 the virtual +0xC4 of the object
+// is_slot_usable(this, i) -> whether slot i (0..34) is usable: slots 30..34 only need is_slot_kind_allowed_by_object(this, i); below 30 the virtual +0xC4 of the object
 // +0x244 (when set) must agree first.
 GT_FUNCTION(0x0892074Cu, is_slot_usable, Word, (Game &game, Ptr<Object_0891FC34_3> self, u32 index)) {
     u32 result = 0u;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x0892074Cu, is_slot_usable, Word, (Game &game, Ptr<Object_0891FC34_
     if (static_cast<s32>(index) < 30) {
         if ((result = call_pointer(game, object->f0->fC4, {object, index}).v0) == 0u) return result;
     }
-    return func_089200F4(game, self, index) != 0u ? 1u : 0u;
+    return is_slot_kind_allowed_by_object(game, self, index) != 0u ? 1u : 0u;
 }
 
 // Class_08CC5F80_smooth_and_apply_yaw(this, x): smooths the value at +0xC towards the virtual +0x14 (this, x) by 12 * the factor
@@ -133,9 +133,9 @@ GT_FUNCTION(0x089207D4u, Class_08CC5F80_smooth_and_apply_yaw, Void, (Game &game,
     rotate_about_y(game, x, next);
 }
 
-// func_0892085C(_, object): func_08B4E648(object), then func_08B4E9D4(object, object + 0xC0 / + 0x100 /
+// Class_08CC5FE0_initialize_object_and_three_regions(_, object): func_08B4E648(object), then func_08B4E9D4(object, object + 0xC0 / + 0x100 /
 // + 0x140).
-GT_FUNCTION(0x0892085Cu, func_0892085C, Void, (Game &game, Ptr<Object_0891FCD8>, u32 object)) {
+GT_FUNCTION(0x0892085Cu, Class_08CC5FE0_initialize_object_and_three_regions, Void, (Game &game, Ptr<Object_0891FCD8>, u32 object)) {
     {
         GT_FRAME(0x10u);
         (void)func_08B4E648(game, object);
@@ -316,7 +316,7 @@ GT_FUNCTION(0x089211D4u, Class_08CC5F20_construct, Void, (Game &game, Ptr<Object
     Class_08CC5F20_clear_blocks_and_set_flag(game, self);
 }
 
-GT_FUNCTION(0x0892125Cu, func_0892125C, Word, (Game &game, Ptr<Object_0892125C> self)) {
+GT_FUNCTION(0x0892125Cu, Class_08CC5F40_initialize_default_object_fields, Word, (Game &game, Ptr<Object_0892125C> self)) {
     for (u32 offset = 0xCu; offset < 0x2Cu; offset += 4u) put(game, self + offset, 0u);
     self->f2C = 1u;
     return 1u;

@@ -13,7 +13,7 @@ using namespace structured;
 namespace {
 
 u32 read_field(Game &game, u32 slot, u32 chunk, u32 index) {
-    func_08AC2730(game, slot, chunk, index);
+    lookup_variable_stride_entry(game, slot, chunk, index);
     const u32 value = has_nonzero_target_word(game, slot);
     func_08AC26DC(game);
     return value;
@@ -26,7 +26,7 @@ GT_FUNCTION(0x08884788u, read_tagged_chunk, Word, (Game &game, Ptr<Object_0886AA
     GT_LOCAL(Object_08AC2900, local_0, 0u);
     const u32 tag = func_08AC2690(game, chunk);
     if (tag == 0x4C505242u) {
-        func_08AC2730(game, address_of(local_0), chunk, 0u);
+        lookup_variable_stride_entry(game, address_of(local_0), chunk, 0u);
         const u32 value = func_08AC2900(game, &local_0);
         func_08AC26DC(game);
         update_halfword_from_lookup(game, pointer_cast<Object_08884758>(self));

@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B40FD4u, Class_08CDA9A0_send_request_if_device_ready, Word, (Gam
         const Ptr<Object_08B46270> target = object->fB0;
         put(game, frame.at(0x14u), 5u);
         const u32 method = target->f0->f58;
-        const u32 data = func_08B47BC0(game, request, 0u);
+        const u32 data = get_data_with_optional_size(game, request, 0u);
         const u32 size = func_08B47BB4(game, request);
         const u32 answer = call_address(game, method, {target, data, size, 0x4E9Bu}).v0;
         accepted = answer != 0u ? 1u : 0u;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08B411D4u, send_to_entry_by_key, Word, (Game &game, Ptr<Object_08B
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, lock);
-    const u32 record = func_08B3EE18(game, address_of(object->f8DC), key);
+    const u32 record = find_flagged_entry_by_key(game, address_of(object->f8DC), key);
     u32 result = 0u;
     if (record != 0u) result = send_to_entry(game, object, record, data, size, extra, type);
     gt_libc_page_heap_heap_unlock(game, lock);

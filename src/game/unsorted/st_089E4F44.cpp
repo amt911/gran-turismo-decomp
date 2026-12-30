@@ -33,8 +33,8 @@ namespace gt::game {
 using namespace structured;
 
 // mIconBox_handle_direction_key(self, unused, event): if mWidget_dispatch_top_bit_event(self) is non-zero returns it; else reads the key at event+0x28 and for
-// the keys 0xFEE4-0xFEE7/0xFF51/0xFF53/0xFF96/0xFF98 stores self[0x1AC] = func_089E4EA0(self), and for
-// 0xFEE4-0xFEE7/0xFF52/0xFF54/0xFF97/0xFF99 stores self[0x1B0] = func_089E4EC8(self); returns 1 if either was stored, else 0.
+// the keys 0xFEE4-0xFEE7/0xFF51/0xFF53/0xFF96/0xFF98 stores self[0x1AC] = compute_horizontal_cursor_position(self), and for
+// 0xFEE4-0xFEE7/0xFF52/0xFF54/0xFF97/0xFF99 stores self[0x1B0] = compute_vertical_cursor_position(self); returns 1 if either was stored, else 0.
 GT_FUNCTION(0x089E4F44u, mIconBox_handle_direction_key, Word, (Game &game, Ptr<mIconBox> self, u32 item, Ptr<Object_089E4F44_2> event)) {
     GT_FRAME(0x10u);
     const u32 busy = mWidget_dispatch_top_bit_event(game, pointer_cast<mWidget>(self), item, event);
@@ -53,7 +53,7 @@ GT_FUNCTION(0x089E4F44u, mIconBox_handle_direction_key, Word, (Game &game, Ptr<m
         break;
     }
     if (first) {
-        put(game, self + 0x1ACu, func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)));
+        put(game, self + 0x1ACu, compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self)));
         stored = 1u;
     }
     bool second = false;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x089E4F44u, mIconBox_handle_direction_key, Word, (Game &game, Ptr<m
         break;
     }
     if (second) {
-        put(game, self + 0x1B0u, func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self)));
+        put(game, self + 0x1B0u, compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self)));
         stored = 1u;
     }
     return stored;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x089E56D4u, get_width_minus_margins, Float, (Game &game, Ptr<Object
 
 // mIconBox_set_owner_and_reload_object(self): constructor body: mComposite_set_owner_and_reload_object(self); resets the fields at 0x19C..0x1D4 (handles -1, flags 0);
 // m = resolve_cached_live_target(self); if m, String_assign(self+0x1E0, m+0x128); then three string lookups with
-// Symbol_from_text(tmp, name), func_08A7BFD0(self, self+0x184/0x188/0x18C, tmp), Symbol_release(tmp).
+// Symbol_from_text(tmp, name), lookup_named_value_by_key(self, self+0x184/0x188/0x18C, tmp), Symbol_release(tmp).
 GT_FUNCTION(0x089E6520u, mIconBox_set_owner_and_reload_object, Void, (Game &game, Ptr<mIconBox> self, u32 a1)) {
     GT_FRAME(0x20u);
     mComposite_set_owner_and_reload_object(game, pointer_cast<Object_08A02110>(self), a1);
@@ -114,15 +114,15 @@ GT_FUNCTION(0x089E6520u, mIconBox_set_owner_and_reload_object, Void, (Game &game
     const u32 temps[3] = {frame.at(8u), frame.at(4u), frame.at(0u)};
     for (unsigned i = 0u; i < 3u; ++i) {
         Symbol_from_text(game, temps[i], kNames[i]);
-        func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), self + kFields[i], temps[i]);
+        lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), self + kFields[i], temps[i]);
         Symbol_release(game, temps[i]);
     }
 }
 
 // mIconBox_destroy(self): destructor: sets vtables 0x08CC93B0/+0 and 0x08CC9608/+0x38; releases the reference-counted string at
 // +0x1E0 (body at pointer-0xC, count at pointer-4, free when <= 0); destroys holders +0x190/+0x18C/+0x188/+0x184;
-// clears the 12-byte entries between +0x168 and +0x180 (func_08C02614 then free_memory if allocated); destroys +0x15C;
-// then func_0899AFCC(self).
+// clears the 12-byte entries between +0x168 and +0x180 (destroy_listbox_vector_holders then free_memory if allocated); destroys +0x15C;
+// then destroy_iconbox_base(self).
 GT_FUNCTION(0x089E68F8u, mIconBox_destroy, Word, (Game &game, Ptr<mIconBox> self)) {
     GT_FRAME(0x20u);
     const u32 text = self->f1E0;
@@ -141,12 +141,12 @@ GT_FUNCTION(0x089E68F8u, mIconBox_destroy, Word, (Game &game, Ptr<mIconBox> self
     u32 cursor = self + 0x180u;
     while (cursor != stop) {
         cursor -= 0xCu;
-        func_08C02614(game, Ptr<Object_089E67FC_cursor>(cursor)->f0, Ptr<Object_089E67FC_cursor>(cursor)->f4, frame.at(0u));
+        destroy_listbox_vector_holders(game, Ptr<Object_089E67FC_cursor>(cursor)->f0, Ptr<Object_089E67FC_cursor>(cursor)->f4, frame.at(0u));
         const u32 begin = Ptr<Object_089E67FC_cursor>(cursor)->f0;
         if (begin != 0u) free_memory(game, begin);
     }
     gt_core_holder_destroy(game, address_of(self->f15C));
-    return func_0899AFCC(game, self);
+    return destroy_iconbox_base(game, self);
 }
 
 // get_cell_gap_y(self, index_word, row): index = get_cell_index(self, index_word, row); if index is in [0, get_item_count(self)) returns the

@@ -162,7 +162,7 @@ u32 build_then_call(Game &game, u32 object_holder, u32 argument_count, u32 argum
     const u32 entry = mEvent_the_class(game);
     put(game, slot0, entry);
     call_argument = slot0;
-    const u32 found = func_08BF9104(game, slot14, call_argument);
+    const u32 found = find_event_tree_lower_bound(game, slot14, call_argument);
     call_argument = found;
     u32 entry_node = found;
     const bool fresh = found == address_of(slot18[0]) || word(game, slot0) < word(game, found + 0x10u);
@@ -170,7 +170,7 @@ u32 build_then_call(Game &game, u32 object_holder, u32 argument_count, u32 argum
         put(game, slot8, word(game, slot0));
         put(game, frame.at(0xCu), 0u);
         extra_argument = slot8;
-        entry_node = func_08BF99BC(game, slot14, call_argument, extra_argument);
+        entry_node = hint_insert_first_tree_family(game, slot14, call_argument, extra_argument);
     }
     const u32 obj = static_cast<u32>(operator_new(game, 0xCu));
     put(game, obj, methods_08CCED78);
@@ -185,7 +185,7 @@ u32 build_then_call(Game &game, u32 object_holder, u32 argument_count, u32 argum
     call_address(game, final_call, {word(game, target_object + 0x14u), slot10, extra_argument, argument_holder});
     put(game, slot10, methods_08CCED68);
     gt_core_holder_destroy(game, &slot2c);
-    func_089FD82C(game, slot10);
+    destroy_tree_object_registry(game, slot10);
     return gt_core_holder_destroy(game, &slot4);
 }
 

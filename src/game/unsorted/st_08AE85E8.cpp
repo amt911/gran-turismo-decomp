@@ -151,7 +151,7 @@ GT_FUNCTION(0x08AEB3BCu, shut_down_sound_system, Void, (Game &game)) {
     if (word(game, kBase) == 0u) {
         return;
     }
-    func_08AE94DC(game);
+    release_sound_system_global(game);
     put(game, kBase + 0x90u, 0u);
     if (signed_of(word(game, kBase + 0x8Cu)) > 0) {
         u32 index = 0u;

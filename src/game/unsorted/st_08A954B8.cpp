@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A9ACC8u, hArray_fill_from_source, Word, (Game &game, Ptr<hArray>
     if (count < size) {
         erase_holder_range(game, elements, begin + count * 4u, address_of(end->f0[0u].f0));
     } else {
-        func_08B85F30(game, elements, end, count - size, &blank);
+        fill_insert_holder_copies(game, elements, end, count - size, &blank);
     }
     u32 result = gt_core_holder_destroy(game, &blank);
 
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A9C1C0u, run_function_with_receiver, Void, (Game &game, u32 dest
     }
     receiver = *target;
     if (receiver == 0u) gt_core_null_object_check(game);
-    func_08A90BF4(game, receiver, source->f0);
+    set_weak_smart_pointer(game, receiver, source->f0);
 
     GT_LOCAL(u32, context, 4u);
     hThread_new_object(game, &context);

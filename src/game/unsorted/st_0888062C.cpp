@@ -253,7 +253,7 @@ GT_FUNCTION(0x08885994u, swap_in_ready_back_buffer, Void, (Game &game, Ptr<Objec
             release_block(game, held);
         } else {
             detach_and_release_archive(game, self);
-            func_08884B98(game, self);
+            release_held_object_via_virtual(game, self);
             state = self->f60.f8[0u];
             put8(game, state + 0x25u, 1u - u8_at(game, state + 0x25u));
             state = self->f60.f8[0u];

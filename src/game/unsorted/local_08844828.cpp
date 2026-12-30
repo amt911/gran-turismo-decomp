@@ -160,7 +160,7 @@ GT_FUNCTION(0x088795B4u, apply_text_with_second_handler, Void, (Game &game, Ptr<
 }
 
 // Copies the byte pairs of a range (see copy_pairs); the callees are 0x08BDDAD8 / 0x08BDDD68.
-GT_FUNCTION(0x0892A1F4u, func_0892A1F4, Word, (Game &game, Ptr<Object_0892A1F4> self, Ptr<Object_0892A1F4_1> range)) {
+GT_FUNCTION(0x0892A1F4u, copy_range_byte_pairs, Word, (Game &game, Ptr<Object_0892A1F4> self, Ptr<Object_0892A1F4_1> range)) {
     return copy_pairs(game, self, range, 0x08BDDAD8u, 0x08BDDD68u);
 }
 

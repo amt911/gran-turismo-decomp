@@ -61,7 +61,7 @@ using namespace st_0887CDA4;
 
 // Constructor of the object at `object`: runs the initialiser of each member, then writes the default values
 // (1000.0, 1.0, 0.9, 200.0, 100.0, 0.7, 0.3, 0.2, 400.0 and zeros) and the flag byte at +0x3F8. Returns 1.
-GT_FUNCTION(0x0887CDA4u, func_0887CDA4, Word, (Game &game, Ptr<Object_0887C894> object)) {
+GT_FUNCTION(0x0887CDA4u, construct_allocated_block, Word, (Game &game, Ptr<Object_0887C894> object)) {
     GT_FRAME(0x30u);
     func_08BA0210(game);
     func_08BA0140(game);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x0887CDA4u, func_0887CDA4, Word, (Game &game, Ptr<Object_0887C894> 
     object->f3F0 = 0.0f;
     object->f3EC = 0.0f;
     func_08B9FB40(game);
-    func_08B9F960(game);
+    init_static_object_once_3(game);
     object->f3EC = 0.0f;
     object->f3F0 = 0.0f;
     object->f3F4 = 0.0f;
@@ -204,7 +204,7 @@ GT_FUNCTION(0x0887DF4Cu, fill_record_from_name_text, Void, (Game &game, Ptr<Obje
             const u32 name_length = gt_libc_strlen(game, name);
             assign_chars_2(game, address_of(record->fC), name, name_length);
         }
-        func_08BA42D0(game, slot);
+        build_name_record_from_pair(game, slot);
         increment_held_first_counter(game, owner->f60);
     }
 }
@@ -228,7 +228,7 @@ GT_FUNCTION(0x0887E360u, Class_08CC1058_destroy_and_free, Void, (Game &game, Ptr
 
 // Constructor: vtable 0x08CC10C8, a new 0x14-byte member at +0x70 and at +0x74 the address of a static table that is set
 // up on first use.
-GT_FUNCTION(0x0887EB44u, func_0887EB44, Void, (Game &game, Ptr<Object_0887E8F0> object, Ptr<u8> name, u32 index)) {
+GT_FUNCTION(0x0887EB44u, construct_replacement_object, Void, (Game &game, Ptr<Object_0887E8F0> object, Ptr<u8> name, u32 index)) {
     constexpr Ptr<s8> guard = &g_08D75DE8;
     constexpr Ptr<Object_08BA458C> table = pointer_cast<Object_08BA458C>(&g_08D75DF0);
     {
@@ -236,7 +236,7 @@ GT_FUNCTION(0x0887EB44u, func_0887EB44, Void, (Game &game, Ptr<Object_0887E8F0> 
         Class_08CBF710_construct_2(game, pointer_cast<Object_08854CAC>(object), name, index);
         object->f0 = methods_08CC10C8;
         const Ptr<Object_0886AAA4_1> member = static_cast<u32>(operator_new(game, 0x14u));
-        func_08881248(game, pointer_cast<Object_08880468>(member));
+        construct_member_and_static_handle(game, pointer_cast<Object_08880468>(member));
         object->f70 = member;
         if (*guard == 0) {
             if (static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
@@ -252,7 +252,7 @@ GT_FUNCTION(0x0887EB44u, func_0887EB44, Void, (Game &game, Ptr<Object_0887E8F0> 
 
 // Constructor: two vtables (+0, +0x70), a new 0x54-byte block of four members at +0x74, the address of a lazily set up
 // static at +0x78, then registers the members at +0x3C, +0 and +0x28 of the block with 0x0886AAA4.
-GT_FUNCTION(0x0887F4FCu, func_0887F4FC, Void, (Game &game, Ptr<Object_08875418_1> object, Ptr<u8> name, u32 index)) {
+GT_FUNCTION(0x0887F4FCu, construct_argument_child, Void, (Game &game, Ptr<Object_08875418_1> object, Ptr<u8> name, u32 index)) {
     constexpr Ptr<s8> guard = &g_08D75DF8;
     constexpr Ptr<Object_08BA46C4> holder = pointer_cast<Object_08BA46C4>(&g_08D75E00);
     {
@@ -261,7 +261,7 @@ GT_FUNCTION(0x0887F4FCu, func_0887F4FC, Void, (Game &game, Ptr<Object_08875418_1
         object->f0 = pointer_cast<Object_08BA5388>(methods_08CC1130);
         object->f70 = methods_08CC116C;
         const Ptr<Object_0887E1B0> block = static_cast<u32>(operator_new(game, 0x54u));
-        func_08884420(game, block);
+        construct_node_with_overrides(game, block);
         Class_08CBF868_construct_2(game, block + 0x14u);
         func_088710DC(game, block + 0x28u);
         Class_08CC16C0_construct_2(game, block + 0x3Cu);
@@ -347,7 +347,7 @@ GT_FUNCTION(0x0887FC90u, Class_08CC11C8_read_item_resource_chunk, Void, (Game &g
                 slot->f0 = item;
                 const Ptr<Object_0887F7C8_member> holder = pointer_cast<Object_0887F7C8_member>(owner->f74.f0);
                 if (holder->f0 != 0u) {
-                    func_0886C798(game, &name, owner->f1C, label);
+                    build_source_text_string(game, &name, owner->f1C, label);
                     func_0887E270(game);
                     func_0887E260(game);
                     release_name_026(game.rt, game.ctx, address_of(name), frame.at(0x0u));
@@ -357,7 +357,7 @@ GT_FUNCTION(0x0887FC90u, Class_08CC11C8_read_item_resource_chunk, Void, (Game &g
     } else if (tag == tag_resf) {
         const Ptr<u8> kind = read_child_string_026(game.rt, game.ctx, frame.at(0x14u), node, 0u);
         GT_LOCAL(u32, handle, 0x10u);
-        func_08AC2730(game, address_of(handle), node, 2u);
+        lookup_variable_stride_entry(game, address_of(handle), node, 2u);
         const u32 child = handle;
         payload.f0 = child;
         func_08AC26DC(game);
@@ -366,16 +366,16 @@ GT_FUNCTION(0x0887FC90u, Class_08CC11C8_read_item_resource_chunk, Void, (Game &g
                 reset_state_fields(game, owner->f74.f0 + 0x28u);
                 const Ptr<Object_0886AF24> context = owner->f1C;
                 const u32 string = func_08AC2900(game, &payload);
-                func_0886C798(game, &name, context, string);
+                build_source_text_string(game, &name, context, string);
                 set_member_source_from_text(game, owner, name.f0);
                 release_name_026(game.rt, game.ctx, address_of(name), frame.at(0x2u));
             } else if (static_cast<u32>(libc_strcasecmp(game, kind, text_08CA03BC)) == 0u) {
                 const Ptr<Object_0886AF24> context = owner->f1C;
                 const u32 string = func_08AC2900(game, &payload);
-                func_0886C798(game, &name, context, string);
+                build_source_text_string(game, &name, context, string);
                 GT_LOCAL(Object_08AC28B8, extra, 0xCu);
                 const u32 entry_name = name.f0;
-                func_08AC2730(game, address_of(extra), node, 1u);
+                lookup_variable_stride_entry(game, address_of(extra), node, 1u);
                 const u32 number = func_08AC28B8(game, &extra);
                 add_entry_to_list(game, owner, entry_name, number);
                 func_08AC26DC(game);

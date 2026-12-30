@@ -39,7 +39,7 @@ GT_FUNCTION(0x08B0E31Cu, clear_flag_locked, Void, (Game &game, Ptr<Object_08AC02
 }
 
 // (self): installs the vtables at self + 0 and self + 0xF8, releases the part at +0xF8 through 0x08B1FD74 and tail-calls 0x08B0DDDC.
-GT_FUNCTION(0x08B0E8DCu, func_08B0E8DC, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
+GT_FUNCTION(0x08B0E8DCu, destroy_08cd6500_base, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});

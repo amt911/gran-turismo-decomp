@@ -35,10 +35,10 @@ GT_FUNCTION(0x08936748u, load_file_data_by_key, Word, (Game &game, Ptr<Object_08
             const Ptr<Object_08936748_entry> entry = func_08938EF0(game, sub, handle);
             Class_08CD7B80_construct(game, buffer);
             libc_strcpy(game, address_of(iterator), owner + 0xCu);
-            func_08B7B9AC(game, &iterator, text_08CA21B8);
+            append_c_string_at_end(game, &iterator, text_08CA21B8);
             const u32 status = func_08B0C99C(game, buffer, address_of(iterator), 0u, 0u);
             if (static_cast<s32>(status) >= 0) {
-                func_08B0C5C0(game, buffer, 0u, entry->f4, 0u);
+                seek_file(game, buffer, 0u, entry->f4, 0u);
                 const Ptr<Object_08936748_result> value = func_08937AF4(game, entry->f8);
                 result = value;
                 local_0[1] = entry->f8;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08938F88u, Class_08CC67F8_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC67F8;
-        func_08938F18(game, self);
+        free_member_buffer_2(game, self);
         free_secondary_buffer(game, self);
         Class_08CC6808_destroy(game, address_of(self->fA0));
     }

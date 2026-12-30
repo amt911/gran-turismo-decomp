@@ -323,7 +323,7 @@ GT_FUNCTION(0x089D5A90u, create_key_press_event, Void, (Game &game, u32 result))
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
     const Ptr<mKeyPressEvent> object = allocate_memory(game, 0x40u, 4u);
-    func_089D6378(game, pointer_cast<mKeyEvent>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
+    construct_key_event(game, pointer_cast<mKeyEvent>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
     object->f0 = methods_08CC9758;
     object->f3C = 0u;
     local_0 = object;
@@ -1208,7 +1208,7 @@ GT_FUNCTION(0x089D7D04u, func_089D7D04, Void, (Game &game)) {
 
 GT_FUNCTION(0x089D7D54u, func_089D7D54, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08C044BC(game);
+    const Ptr<Object_0896BF44> list = get_static_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -1217,13 +1217,13 @@ GT_FUNCTION(0x089D7D54u, func_089D7D54, Word, (Game &game)) {
     return list + 4u;
 }
 
-GT_FUNCTION(0x089D7D98u, func_089D7D98, Void, (Game &game)) {
+GT_FUNCTION(0x089D7D98u, register_static_map_names, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C044BC(game);
+        object = get_static_map(game);
     }
-    func_089D7BE0(game, object);
+    register_listed_names_3(game, object);
 }
 
 } // namespace gt::game

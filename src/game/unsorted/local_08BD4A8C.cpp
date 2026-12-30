@@ -51,7 +51,7 @@ GT_FUNCTION(0x08BD4A8Cu, step_track_load_task, Word, (Game &game, Ptr<Object_08A
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const u32 reference = frame.at(8u);
-    func_08BD3C3C(game, reference, object);
+    lock_task_shared_pointer(game, reference, object);
     call_virtual(game, object, 0xCu, {object, 0u});
 
     const u32 state = object->f4;

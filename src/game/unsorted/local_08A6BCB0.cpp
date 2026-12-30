@@ -40,7 +40,7 @@ GT_FUNCTION(0x08A6BCB0u, call_method_with_name_and_value, Void, (Game &game, Ptr
 }
 
 // Same shape through the virtual at +0x9C, which fills `out` from *object_slot and the holder of the text `name`; returns `out`.
-GT_FUNCTION(0x08A6BD88u, func_08A6BD88, Word, (Game &game, u32 out, Ptr<Object_08A6BD88_1> object_slot, u32 name)) {
+GT_FUNCTION(0x08A6BD88u, invoke_virtual_with_named_text, Word, (Game &game, u32 out, Ptr<Object_08A6BD88_1> object_slot, u32 name)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, holder, 8u);

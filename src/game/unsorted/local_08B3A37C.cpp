@@ -48,14 +48,14 @@ GT_FUNCTION(0x08B3A37Cu, generate_random_word, Word, (Game &game, Ptr<Object_08B
     return result;
 }
 
-// find_or_insert_string_key(map, key): map operator[] for a string key. func_08C31D6C() answers the lower bound node; when it is not the header (map + 4) and the key does not compare below that node's key
+// find_or_insert_string_key(map, key): map operator[] for a string key. write_name_index_lower_bound() answers the lower bound node; when it is not the header (map + 4) and the key does not compare below that node's key
 // (gt_libc_memcmp on the lengths' minimum, the length difference breaking a tie) the answer is node + 0x14. Otherwise a temporary key string (String_copy(&temp, key), value word 0) is
-// inserted by func_08C335FC(map, node, &temp), the temporary is released and the answer is the new node + 0x14.
+// inserted by write_name_index_hinted_insert(map, node, &temp), the temporary is released and the answer is the new node + 0x14.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty temporary string (release_string returns at once) and a release that frees the string (exchange_and_add answering 0 or less: String_free_block(rep, &frame)).
 GT_FUNCTION(0x08C338D4u, find_or_insert_string_key, Word, (Game &game, Ptr<Object_0896BF44> map, Ptr<u32> key)) {
     GT_FRAME(0x40u);
     const u32 temp = frame.at(0xCu);
-    Ptr<Object_08B5F174> node = func_08C31D6C(game, map, key);
+    Ptr<Object_08B5F174> node = write_name_index_lower_bound(game, map, key);
     const Ptr<Object_08B5F174> found = node;
     if (map + 4u != found) {
         const Ptr<Object_08838DA8_1> data = *key;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08C338D4u, find_or_insert_string_key, Word, (Game &game, Ptr<Objec
     }
     String_copy(game, temp, key);
     put(game, frame.at(0x10u), 0u);
-    node = func_08C335FC(game, map, found, temp);
+    node = write_name_index_hinted_insert(game, map, found, temp);
     release_string(game, word(game, temp), frame.at(0u));
     return node + 0x14u;
 }

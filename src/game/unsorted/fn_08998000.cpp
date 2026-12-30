@@ -169,7 +169,7 @@ GT_FUNCTION(0x08998CF4u, mScrollClip_register_members, Word, (Game &game, Ptr<Ob
         const u32 low = method_08C8C348[0u];
         local_D0.f0 = low;
         local_D0.f4 = high;
-        func_08BF2294(game, self, text_08CA4454, &local_D0);
+        add_scroll_clip_native_method(game, self, text_08CA4454, &local_D0);
     }
     {
         const u32 first_high = g_08C8C344;
@@ -561,7 +561,7 @@ GT_FUNCTION(0x0899A048u, mScrollBox_layout_children, Void, (Game &game, Ptr<mScr
 // cleared, and the body continues in the object's own init with a1 = 0.
 GT_FUNCTION(0x0899A2A0u, mScrollBox_construct_2, Void, (Game &game, Ptr<mScrollBox> self)) {
     GT_FRAME(0x10u);
-    func_089FB918(game, self);
+    construct_scroll_box_base(game, self);
     self->f0 = methods_08CCBBA8;
     self->f38 = methods_08CCBE00;
     for (u32 offset = 0x120u; offset <= 0x138u; offset += 4u) put(game, self + offset, 0u);
@@ -628,7 +628,7 @@ GT_FUNCTION(0x0899A784u, func_0899A784, Void, (Game &game)) {
 
 GT_FUNCTION(0x0899A7D4u, func_0899A7D4, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BF3384(game);
+    const Ptr<Object_0896BF44> list = get_scroll_box_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -641,7 +641,7 @@ GT_FUNCTION(0x0899A818u, register_names_in_property_map, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BF3384(game);
+        object = get_scroll_box_property_map(game);
     }
     register_listed_names_2(game, object);
 }
@@ -759,8 +759,8 @@ GT_FUNCTION(0x0899AF8Cu, mScrollArea_holder_from_2, Word, (Game &game, u32 desti
     return mScrollArea_take_or_empty(game, destination, source);
 }
 
-// func_0899AFCC(this): vtables at +0x38 and +0x0, then mScrollable_destroy_2(this, the second vtable).
-GT_FUNCTION(0x0899AFCCu, func_0899AFCC, Word, (Game &game, Ptr<mIconBox> object)) {
+// destroy_iconbox_base(this): vtables at +0x38 and +0x0, then mScrollable_destroy_2(this, the second vtable).
+GT_FUNCTION(0x0899AFCCu, destroy_iconbox_base, Word, (Game &game, Ptr<mIconBox> object)) {
     constexpr u32 kVtable9390 = methods_08CC9390;
     constexpr u32 kVtable9138 = methods_08CC9138;
     object->f38 = kVtable9390;
@@ -768,7 +768,7 @@ GT_FUNCTION(0x0899AFCCu, func_0899AFCC, Word, (Game &game, Ptr<mIconBox> object)
     return mScrollable_destroy_2(game, pointer_cast<mScrollable>(object));
 }
 
-// func_0899AFCC with other constants:
+// destroy_iconbox_base with other constants:
 GT_FUNCTION(0x0899AFE8u, mScrollArea_destroy, Word, (Game &game, Ptr<mScrollArea> object)) {
     constexpr u32 kVtable9390 = methods_08CC9390;
     constexpr u32 kVtable9138 = methods_08CC9138;
@@ -794,7 +794,7 @@ GT_FUNCTION(0x0899B170u, func_0899B170, Void, (Game &game)) {
 
 GT_FUNCTION(0x0899B1C0u, func_0899B1C0, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BF37C0(game);
+    const Ptr<Object_0896BF44> list = get_scroll_area_property_map(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
@@ -807,13 +807,13 @@ GT_FUNCTION(0x0899B204u, func_0899B204, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BF37C0(game);
+        object = get_scroll_area_property_map(game);
     }
     func_0899B04C(game, object);
 }
 
 // Passes a member to the visitor through a temporary field descriptor, then releases its name string.
-GT_FUNCTION(0x0899B49Cu, func_0899B49C, Void, (Game &game, u32 self, Ptr<Object_0899B49C_1> visitor)) {
+GT_FUNCTION(0x0899B49Cu, visit_member_with_temp_descriptor, Void, (Game &game, u32 self, Ptr<Object_0899B49C_1> visitor)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0899B49C_table> table = visitor->f0;
     put(game, frame.at(0x8u), &g_08D74FDC);
@@ -1006,7 +1006,7 @@ GT_FUNCTION(0x0899BD1Cu, mScriptWatcher_new_object_2, Word, (Game &game, u32 out
 
 // mScriptWatcher_invoke_watcher_callback(this): builds an array of this[0x2C] vector's count + 1 words from a holder made by Holder_copy_3(sp + 0x10, this + 0x38) (nothing happens when that holder is empty); the array {sp[0x18] begin, sp[0x1C] end, sp[0x20] capacity} is allocated with allocate_memory(bytes, 4), filled by fill_with_holder_copies(begin, count, sp + 4, sp + 1), its first word
 // is set from this[0x28] through the func_089AB244(sp + 0xC, sp + 8) holder and the words 1.. are copied (gt_core_holder_reset(dest, *source) when dest != source) from the vector at this + 0x2C ({begin, end}); the holder's object o (sp[0x10]; null: gt_core_null_object_check(D_08CA46E0) first) then runs its virtual slot 0xCC with (sp + 0x14, count, array begin), the array is destroyed
-// (gt_core_holder_destroy, func_08B856B0(begin, end, sp), the block freed with free_memory(begin, bytes, 4)) and the holder at sp + 0x10 is destroyed. v0 = 0.
+// (gt_core_holder_destroy, destroy_holder_range(begin, end, sp), the block freed with free_memory(begin, bytes, 4)) and the holder at sp + 0x10 is destroyed. v0 = 0.
 // The delay slots of the jals run before the call (sp[0x1C] = begin before Holder_make_empty, sp[8] = this[0x28] before func_089AB244).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (word(rt, frame.at(0x10u)) != 0u) {`; `if (begin != frame.at(0xCu)) (void)call_set(rt, ctx, 0x08A5BAD8u, {begin, word(rt, frame.at(0xCu))});`; `if (!(index < total)) break;`; `const u32 to = word(rt, frame.at(0x18u)) + cursor;`; `if (to != from) {`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA46E0u});`; `if (free_begin != 0u) (void)call_set(rt, ctx, 0x08A5BC54u, {free_begin, bytes, 4u});`
 GT_FUNCTION(0x0899BEC0u, mScriptWatcher_invoke_watcher_callback, Word, (Game &game, Ptr<mScriptWatcher> self)) {
@@ -1065,7 +1065,7 @@ GT_FUNCTION(0x0899BEC0u, mScriptWatcher_invoke_watcher_callback, Word, (Game &ga
         call_slot(game, object, 0xCCu, {object, holder, static_cast<u32>(signed_of(end_now - begin_now) >> 2), begin_now});
         gt_core_holder_destroy(game, holder);
         const u32 array = word(game, frame.at(0x18u));
-        func_08B856B0(game, array, word(game, frame.at(0x1Cu)), frame.at(0u));
+        destroy_holder_range(game, array, word(game, frame.at(0x1Cu)), frame.at(0u));
         const u32 free_begin = word(game, frame.at(0x18u));
         bytes = static_cast<u32>(signed_of(word(game, frame.at(0x20u)) - free_begin) >> 2) << 2;
         if (free_begin != 0u) (void)free_memory(game, free_begin);

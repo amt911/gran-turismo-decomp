@@ -75,7 +75,7 @@ GT_FUNCTION(0x08BA8B74u, Class_08CC18E0_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Stores three values and the two words of `pair` into the first five fields of `self`, the two words in swapped order.
-GT_FUNCTION(0x08BAA464u, func_08BAA464, Void, (Game &game, Ptr<Object_08BAA464> self, u32 first, Ptr<Object_08867D0C_1> second, u32 third, Ptr<Object_08BAA464_4> pair)) {
+GT_FUNCTION(0x08BAA464u, construct_spatial_probe_record, Void, (Game &game, Ptr<Object_08BAA464> self, u32 first, Ptr<Object_08867D0C_1> second, u32 third, Ptr<Object_08BAA464_4> pair)) {
     const u32 pair_first = pair->f0;
     const u32 pair_second = pair->f4;
     self->f0 = first;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08BAA464u, func_08BAA464, Void, (Game &game, Ptr<Object_08BAA464> 
 }
 
 // Stores three values and the two words of `pair` into the first five fields of `self`, the two words in swapped order.
-GT_FUNCTION(0x08BAA488u, func_08BAA488, Void, (Game &game, Ptr<Object_08BAA488> self, u32 first, u32 second, u32 third, Ptr<Object_08BAA488_4> pair)) {
+GT_FUNCTION(0x08BAA488u, construct_node_request, Void, (Game &game, Ptr<Object_08BAA488> self, u32 first, u32 second, u32 third, Ptr<Object_08BAA488_4> pair)) {
     const u32 pair_first = pair->f0;
     const u32 pair_second = pair->f4;
     self->f0 = first;

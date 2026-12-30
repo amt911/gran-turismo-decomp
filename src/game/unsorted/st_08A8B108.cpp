@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A8B108u, hDouble_converted, Word, (Game &game, Ptr<hDouble> out,
     low_word_before(game, table);
     const GuestResult both = call_address(game, method, {helper, method});
     const u32 answer = both.v0;
-    func_08A8B098(game, &local_0, 0u, answer, both.v1);
+    construct_double_holder_in_place(game, &local_0, 0u, answer, both.v1);
     Holder_copy_3(game, out, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return out;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A8DB4Cu, append_single_path_element, Void, (Game &game, Ptr<Obje
     GT_LOCAL(Object_08A75BDC, local_0, 0u);
     make_single_element_vector(game, &local_0, source);
     append_and_resolve_path(game, self, address_of(local_0), 1u);
-    func_08A75A88(game, pointer_cast<u32>(&local_0));
+    destroy_symbol_vector(game, pointer_cast<u32>(&local_0));
 }
 
 // Calls 0x08A8D308(self, base, base + 0x20, third, fourth) and returns self.
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A8E0E8u, push_new_record, Void, (Game &game, Ptr<Object_08A8E0E8
     const u32 capacity = list->f8;
     put(game, frame.at(0u), record);
     if (end == capacity) {
-        func_08C2ABE4(game, list, end, frame.at(0u));
+        insert_into_word_vector(game, list, end, frame.at(0u));
     } else if (end == 0u) {
         list->f4 = 4u;
     } else {
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A920FCu, func_08A920FC, Word, (Game &game, Ptr<Object_08A920E0> 
     self->f8 = value_8;
     self->fC = value_c;
     self->f10 = 0u;
-    return func_08A920E0(game, self);
+    return push_class_record_global_list(game, self);
 }
 
 // Stores the second, fourth, fifth and sixth arguments at +0..+0xC of `self`, clears +0x10 and continues in 0x08A920E0.
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08A92114u, ClassRecord_enlist, Word, (Game &game, Ptr<Object_08A92
     self->f8 = value_8;
     self->fC = value_c;
     self->f10 = 0u;
-    return func_08A920E0(game, self);
+    return push_class_record_global_list(game, self);
 }
 
 // Returns the word at +0x30 of the object linked at +0x30 from the one at object + 4.

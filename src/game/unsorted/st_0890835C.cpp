@@ -179,7 +179,7 @@ GT_FUNCTION(0x08909928u, forward_argument_to_children, Void, (Game &game, Ptr<Ob
 // answer = 0x08AF26F0(source[0], source); tail call 0x08909AF0(self, answer).
 GT_FUNCTION(0x08909B30u, convert_and_forward_field, Void, (Game &game, Ptr<Object_089099A0> self, Ptr<Object_08909B30_1> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Vector3> answer = func_08AF26F0(game, source->f0);
+    const Ptr<Vector3> answer = get_active_object_vector(game, source->f0);
     frame.close();
     func_08909AF0(game, self, answer);
 }

@@ -16,7 +16,7 @@ using namespace structured;
 // Copies `count` (a1) records of 0x40 bytes from the source (a2) to the destination (a0), one per step: the words at +4 and +8,
 // five floats at +0xC..+0x1C and the vtable 0x08CCFC90 at +0, then 0x089FA280 on the halves at +0x20 and +0x30. A null destination
 // skips its copy and still advances by 0x40. Returns the v0 of the last call (0x08CD0000 when no copy was made).
-GT_FUNCTION(0x08BE84CCu, func_08BE84CC, Void, (Game &game, u32 dest, u32 count, Ptr<Object_08BE84CC_2> source)) {
+GT_FUNCTION(0x08BE84CCu, fill_construct_records_3, Void, (Game &game, u32 dest, u32 count, Ptr<Object_08BE84CC_2> source)) {
     const u32 vtable = methods_08CCFC90;
     GT_FRAME(0x20u);
     if (count == 0u) return;
@@ -39,8 +39,8 @@ GT_FUNCTION(0x08BE84CCu, func_08BE84CC, Void, (Game &game, u32 dest, u32 count, 
             put_float(game, dest + 0x18u, field_18);
             put_float(game, dest + 0x1Cu, field_1c);
             put(game, dest, vtable);
-            func_089FA280(game, dest + 0x20u, address_of(source->f20));
-            func_089FA280(game, dest + 0x30u, source + 0x30u);
+            copy_color_array_storage(game, dest + 0x20u, address_of(source->f20));
+            copy_color_array_storage(game, dest + 0x30u, source + 0x30u);
         }
         dest += 0x40u;
     } while (count != index);

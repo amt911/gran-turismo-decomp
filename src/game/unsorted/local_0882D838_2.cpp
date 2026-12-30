@@ -157,7 +157,7 @@ GT_FUNCTION(0x0899CB44u, mScriptEvent_invoke_event_callback, Word, (Game &game, 
     high_word_before(game, first);
     call_address(game, table->fCC, {object, holder, size, first});
     gt_core_holder_destroy(game, holder);
-    func_08B856B0(game, word(game, frame.at(0x14u)), word(game, frame.at(0x18u)), frame.at(0u));
+    destroy_holder_range(game, word(game, frame.at(0x14u)), word(game, frame.at(0x18u)), frame.at(0u));
 
     const u32 storage = word(game, frame.at(0x14u));
     if (storage != 0u) free_memory(game, storage);

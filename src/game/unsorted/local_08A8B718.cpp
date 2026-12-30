@@ -56,7 +56,7 @@ u32 predicate_pair_compare(Game &game, u32 self, u32 destination, u32 arguments,
 
 // 0x08A8B678: v0 < 1 (unsigned).
 // 0x08A8B718: 0 < v0 (unsigned).
-GT_FUNCTION(0x08A8B718u, func_08A8B718, Word, (Game &game, Ptr<Object_08A8B718> self, u32 destination, u32, Ptr<Object_08A8B718_3> arguments)) {
+GT_FUNCTION(0x08A8B718u, pair_predicate_greater_than_zero_unsigned, Word, (Game &game, Ptr<Object_08A8B718> self, u32 destination, u32, Ptr<Object_08A8B718_3> arguments)) {
     return predicate_pair_compare(game, self, destination, arguments, text_08CB1BE8, 0x08B71A08u, PairOrder::GreaterThanZeroUnsigned);
 }
 

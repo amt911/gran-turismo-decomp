@@ -106,7 +106,7 @@ GT_FUNCTION(0x0881F5CCu, list_filtered_cars, Word, (Game &game, Ptr<Object_0881F
         if (wanted < size) {
             erase_holder_range(game, pointer_cast<Object_089E8408_current>(entries), begin + wanted * 4u, finish);
         } else {
-            func_08B85F30(game, pointer_cast<Object_089E8408_current>(entries), finish, wanted - size, &filler);
+            fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(entries), finish, wanted - size, &filler);
         }
         gt_core_holder_destroy(game, &filler);
         const u32 target = word(game, saved_result);

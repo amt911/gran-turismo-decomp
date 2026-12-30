@@ -246,7 +246,7 @@ GT_FUNCTION(0x08994994u, mScrollable_v_adjustment, Word, (Game &game, u32 out, u
         GT_LOCAL(u32, found, 8u);
         mScrollable_holder_from_2(game, address_of(found), context);
         const Ptr<Object_089699D8> record = checked_object_061(game.rt, game.ctx, found, text_08CA41DC);
-        const u32 value = func_089948A8(game, record);
+        const u32 value = get_vertical_scrollbar(game, record);
         GT_LOCAL(u32, made, 0x10u);
         GT_LOCAL(u32, number, 0xCu);
         number = value;

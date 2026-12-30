@@ -93,7 +93,7 @@ GT_FUNCTION(0x089EB244u, commit_selection_and_notify, Void, (Game &game, Ptr<mIc
 
 // Vector insert of one 0x28-byte element: `container` holds begin, end and capacity end; the element at `source` goes in at `position`.
 // With room the later elements slide up one place; without it the elements move to a larger buffer.
-GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> container, Ptr<Object_089A0774> position, Ptr<Object_089A0774> source)) {
+GT_FUNCTION(0x08BF5120u, insert_vector_element_with_reallocation, Void, (Game &game, Ptr<Object_08BE5A78> container, Ptr<Object_089A0774> position, Ptr<Object_089A0774> source)) {
     constexpr u32 kElement = 0x28u;
     constexpr u32 kVtable = methods_08CCE6E0;
     GT_FRAME(0x50u);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> 
             if (doubled >= count) capacity = (doubled << 3) + (doubled << 5);
         }
         const Ptr<Object_089A0774> buffer = allocate_memory(game, capacity, 4u);
-        const Ptr<Object_08BF5120_created> created = func_08BE6BD4(game, pointer_cast<Object_08BE5DC0_2>(container->f0), position, pointer_cast<Object_08BE6BD4_2>(buffer));
+        const Ptr<Object_08BF5120_created> created = copy_40_byte_range_returning_end(game, pointer_cast<Object_08BE5DC0_2>(container->f0), position, pointer_cast<Object_08BE6BD4_2>(buffer));
         if (created != 0u) {
             copy_head(pointer_cast<Object_08BF5120_to_copy_head>(created), pointer_cast<Object_08BF5120_from_copy_head>(source));
             const u32 last_field = bits(source->f24);
@@ -126,8 +126,8 @@ GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> 
             created->f20 = other_field;
             created->f24 = last_field;
         }
-        const Ptr<Object_089A0774> tail = func_08BE6BD4(game, pointer_cast<Object_08BE5DC0_2>(position), container->f4, address_of(created->f28));
-        func_08BE593C(game, container->f0, container->f4, base);
+        const Ptr<Object_089A0774> tail = copy_40_byte_range_returning_end(game, pointer_cast<Object_08BE5DC0_2>(position), container->f4, address_of(created->f28));
+        destroy_40_byte_elements(game, container->f0, container->f4, base);
         const Ptr<Object_089A0774> old_begin = container->f0;
         if (old_begin != 0u) free_memory(game, old_begin);
         container->f8 = buffer + capacity;

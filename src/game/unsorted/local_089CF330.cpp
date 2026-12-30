@@ -57,7 +57,7 @@ GT_FUNCTION(0x089CF330u, set_item_widget_2, Void, (Game &game, Ptr<Object_0896E9
         node->f60 |= 8u;
         if (value != 0u) {
             node = node_of(game, address_of(temporary));
-            func_089BAA60(game, node, value);
+            notify_attached_listener(game, node, value);
         }
         gt_core_holder_destroy(game, &temporary);
     }

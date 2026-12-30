@@ -107,7 +107,7 @@ GT_FUNCTION(0x08A08A38u, mColorFace_destroy, Word, (Game &game, Ptr<Object_089E1
     object->f38 = methods_08CBC4C0;
     destroy_range_and_free(game, address_of(object->face_color));
 
-    func_08C12060(game, object->f100.f0, object->f100.f4);
+    destroy_element_range_2(game, object->f100.f0, object->f100.f4);
     const u32 buffer = object->f100.f0;
     if (buffer != 0u) gt_libc_free(game, buffer);
 

@@ -112,7 +112,7 @@ GT_FUNCTION(0x08ACC070u, request_connect_infrastructure, Word, (Game &game, Ptr<
         if (opened == 0u) return 0u;
     }
     GT_LOCAL(Object_08ACB788_1, block, 0u);
-    if (func_08ACB910(game, object, pointer_cast<Object_08ACB910_1>(&block)) == 0u) {
+    if (initialize_record_from_global_table(game, object, pointer_cast<Object_08ACB910_1>(&block)) == 0u) {
         return 0u;
     }
     block.f0[3].f0 = 0u;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08ACD2ECu, set_all_entry_flags_2, Void, (Game &game, Ptr<Object_08
 
 // Starts a thread-like job for the object (a1): marks it at +0xE8, builds its parameters on the stack (entry 0x08ACD7E8,
 // 0x800, the object) and stores what 0x08B1B92C creates at +0xE4.
-GT_FUNCTION(0x08ACE96Cu, func_08ACE96C, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACD404_1> object)) {
+GT_FUNCTION(0x08ACE96Cu, start_record_tagged_worker, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACD404_1> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     object->fE8 = 1u;

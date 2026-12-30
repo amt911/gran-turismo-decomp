@@ -105,12 +105,12 @@ GT_FUNCTION(0x08BBBD1Cu, Class_08CC40C0_destroy, Word, (Game &game, Ptr<Object_0
 }
 
 // Destroys the holders in [first, last).
-GT_FUNCTION(0x08C2AD88u, func_08C2AD88, Void, (Game &game, u32 first, u32 last, u32)) {
+GT_FUNCTION(0x08C2AD88u, destroy_holder_range_3, Void, (Game &game, u32 first, u32 last, u32)) {
     destroy_holders(game, first, last);
 }
 
 // Destroys the holders in [first, last).
-GT_FUNCTION(0x08C3BB10u, func_08C3BB10, Void, (Game &game, Ptr<u32> first, Ptr<Object_08B859C4_1> last, u32)) {
+GT_FUNCTION(0x08C3BB10u, destroy_holders_via_helper, Void, (Game &game, Ptr<u32> first, Ptr<Object_08B859C4_1> last, u32)) {
     destroy_holders(game, first, last);
 }
 

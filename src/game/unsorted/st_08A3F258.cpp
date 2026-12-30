@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A3F76Cu, mGamePort_holder_from_2, Void, (Game &game, Ptr<u32> ou
 // sentinel (list + 0x30) it reports 0x08CF6ED8 with 0x08A40C14, otherwise the element at end + 0x14 with 0x08A40C24. Returns owner.
 GT_FUNCTION(0x08A40FB0u, get_attribute, Void, (Game &game, u32 owner, Ptr<Object_08A40FB0_1> list, u32 value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08C00DB4_result> end = func_08C1B954(game, list + 0x2Cu, value);
+    const Ptr<Object_08C00DB4_result> end = find_attribute_map_entry(game, list + 0x2Cu, value);
     if (end == list + 0x30u) {
         func_08A40C14(game, owner, &g_08CF6ED8);
     } else {
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A40FB0u, get_attribute, Void, (Game &game, u32 owner, Ptr<Object
 // sentinel (list + 0x18) it reports 0x08CF6ED8 with 0x08A40C34, otherwise the element at end + 0x14 with 0x08A40C44. Returns owner.
 GT_FUNCTION(0x08A4101Cu, get_entry_or_empty, Void, (Game &game, Ptr<u32> owner, Ptr<Object_08A40FB0_1> list, u32 value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A4101C_end> end = func_08C1BB98(game, address_of(list->f14), value);
+    const Ptr<Object_08A4101C_end> end = find_mdom_node_map_entry(game, address_of(list->f14), value);
     if (end == list + 0x18u) {
         func_08A40C34(game, owner, &g_08CF6ED8);
     } else {
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A4101Cu, get_entry_or_empty, Void, (Game &game, Ptr<u32> owner, 
 // (object, source): fills the holder on the frame with 0x08A4101C(object, source) (the list element is at object + 0x18) and
 // reports it to 0x08A40C14 (empty, 0x08CF6ED8) or 0x08A41258 (the object at frame.at(0)) with a zero third argument; destroys
 // the holder and returns object.
-GT_FUNCTION(0x08A41348u, func_08A41348, Void, (Game &game, u32 object, Ptr<Object_08A40FB0_1> source, u32 value)) {
+GT_FUNCTION(0x08A41348u, get_list_element_or_default, Void, (Game &game, u32 object, Ptr<Object_08A40FB0_1> source, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
     get_entry_or_empty(game, &holder, source, value);

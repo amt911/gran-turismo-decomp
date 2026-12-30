@@ -41,7 +41,7 @@ GT_FUNCTION(0x089C79F0u, register_tree_by_path, Void, (Game &game, Ptr<mManager>
     String_copy(game, pointer_cast<Object_08B88F44>(&key), argument_value);
     const u32 answer = gt_libc_strlen(game, first_item);
     String_append_text(game, pointer_cast<Object_08BEED1C>(&key), first_item, answer);
-    if (func_089C72A0(game, self, address_of(key)) == 0u) {
+    if (find_manager_record_by_key(game, self, address_of(key)) == 0u) {
         const u32 holder = frame.at(0x10u);
         func_089BAC14(game, holder);
         local_4 = tree;

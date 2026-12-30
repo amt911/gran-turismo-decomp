@@ -38,7 +38,7 @@ u64 owner_slot_query(Game &game, u32 self, u32 slot) {
 
 // Stores a vtable, calls the method at +0x2C on the object's sub-object (when set), then the second object's
 // method at slot 0 with the first object as the record; both pointers are cleared. Returns the second vtable.
-GT_FUNCTION(0x08870FBCu, func_08870FBC, Word, (Game &game, Ptr<Object_0886FA90> self)) {
+GT_FUNCTION(0x08870FBCu, destroy_subobject_and_record_pair, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     self->f0 = methods_08CBF948;
     GT_FRAME(0x10u);
     const Ptr<Object_088737EC> first_obj = self->fC;
@@ -58,11 +58,11 @@ GT_FUNCTION(0x08870FBCu, func_08870FBC, Word, (Game &game, Ptr<Object_0886FA90> 
     return methods_08CBF428;
 }
 
-// Calls func_0890EFC0, then drops a reference on the object at +4; when the counts reach zero it calls the
+// Calls release_held_shared_block, then drops a reference on the object at +4; when the counts reach zero it calls the
 // dispose method (+8) and tail-calls destroy (+0xC) through the vtable.
 GT_FUNCTION(0x0890F078u, release_held_and_shared_object, Void, (Game &game, Ptr<Object_0890F078> self)) {
     GT_FRAME(0x10u);
-    func_0890EFC0(game, pointer_cast<Object_0890EFC0>(self));
+    release_held_shared_block(game, pointer_cast<Object_0890EFC0>(self));
     const Ptr<Object_0890F078_object> object = self->f4;
     if (object == 0u) return;
     if (!count_down(game, object + 4u)) return;

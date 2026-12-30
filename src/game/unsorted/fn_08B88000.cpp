@@ -916,11 +916,11 @@ GT_FUNCTION(0x08B88FF8u, String_leak_hard, Void, (Game &game, Ptr<u32> p)) {
     put(game, data - 4u, 0xFFFFFFFFu);
 }
 
-// concatenate_strings(a0, source, a2): String_copy(a0, source); func_08B89054(a0, a2). v0 = a0.
+// concatenate_strings(a0, source, a2): String_copy(a0, source); append_byte_string_in_place(a0, a2). v0 = a0.
 GT_FUNCTION(0x08B89124u, concatenate_strings, Void, (Game &game, u32 self, Ptr<u32> source, Ptr<u32> third)) {
     GT_FRAME(0x10u);
     (void)String_copy(game, self, source);
-    (void)func_08B89054(game, self, pointer_cast<Object_08B89054_1>(third));
+    (void)append_byte_string_in_place(game, self, pointer_cast<Object_08B89054_1>(third));
 }
 
 GT_FUNCTION(0x08B89164u, mPaintingBooth_destroy_from_part, Word, (Game &game, u32 self)) {
@@ -1441,7 +1441,7 @@ GT_FUNCTION(0x08B8A004u, register_value_member_with_pair, Word, (Game &game, Ptr
 // Holder_copy_3, assigned by gt_core_holder_reset, destroyed by gt_core_holder_destroy): with room, the last element is copy-constructed one
 // past the end, the others move up by assignment (from the back) and *position = a frame copy of value; full, a block of
 // twice the size (one element at least; throw_length_error(0x08C98DA4) at the maximum) from allocate_memory gets the halves
-// around a copy of value (func_08B859C4), the old range is destroyed (func_08B85754) and freed (free_memory).
+// around a copy of value (copy_construct_u32_holders), the old range is destroyed (destroy_vector_holder_range) and freed (free_memory).
 GT_FUNCTION(0x08B8A03Cu, insert_into_holder_vector, Word, (Game &game, Ptr<Object_08B8A03C> vector, Ptr<Object_08B859C4_1> position, Ptr<u32> value)) {
     GT_FRAME(0x30u);
     Ptr<Object_08B859C4_1> end = vector->f4;
@@ -1471,10 +1471,10 @@ GT_FUNCTION(0x08B8A03Cu, insert_into_holder_vector, Word, (Game &game, Ptr<Objec
     if (count == 0u) bytes = 4u;
     else bytes = count * 2u < count ? 0xFFFFFFFCu : (count * 2u) << 2;
     const Ptr<u32> block = allocate_memory(game, bytes, 4u);
-    const Ptr<Object_08B8A03C_middle> middle = func_08B859C4(game, vector->f0, position, block);
+    const Ptr<Object_08B8A03C_middle> middle = copy_construct_u32_holders(game, vector->f0, position, block);
     if (middle != 0u) Holder_copy_3(game, middle, value);
-    const Ptr<Object_08B859C4_1> finish = func_08B859C4(game, position, vector->f4, address_of(middle->f4));
-    func_08B85754(game, vector->f0, vector->f4, frame.at(0u));
+    const Ptr<Object_08B859C4_1> finish = copy_construct_u32_holders(game, position, vector->f4, address_of(middle->f4));
+    destroy_vector_holder_range(game, vector->f0, vector->f4, frame.at(0u));
     const Ptr<u32> begin = vector->f0;
     if (begin != 0u) free_memory(game, begin);
     vector->f8 = block + bytes;

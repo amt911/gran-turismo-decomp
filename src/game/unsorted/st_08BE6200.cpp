@@ -59,7 +59,7 @@ GT_FUNCTION(0x08BE764Cu, mScriptWatcher_destroy_and_free, Void, (Game &game, Ptr
     object->f0 = methods_08CCBA90;
     gt_core_holder_destroy(game, object + 0x3Cu);
     gt_core_holder_destroy(game, address_of(object->f38));
-    func_08B856B0(game, object->f2C.f0[0u], object->f2C.f0[1u], frame.at(0u));
+    destroy_holder_range(game, object->f2C.f0[0u], object->f2C.f0[1u], frame.at(0u));
     const Ptr<Object_08BF0C9C_1> storage = object->f2C.f0[0u];
     if (storage != 0u) free_memory(game, storage);
     func_08974124(game, pointer_cast<mWatcher>(object));
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08BEF068u, fill_float_range, Void, (Game &game, Ptr<float> first, 
 }
 
 // Copies the float array [first, end) to `dest` when dest is non-null; v0 = dest + 4 * count, v1 = the source end read.
-GT_FUNCTION(0x08BEF0BCu, func_08BEF0BC, Void, (Game &game, Ptr<Object_08BEF0BC> source, u32 end, Ptr<float> dest)) {
+GT_FUNCTION(0x08BEF0BCu, copy_float_range, Void, (Game &game, Ptr<Object_08BEF0BC> source, u32 end, Ptr<float> dest)) {
     if (source == end) return;
     do {
         const Ptr<Object_08BEF0BC> next_source = source + 4u;

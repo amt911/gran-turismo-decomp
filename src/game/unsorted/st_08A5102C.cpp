@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A527D8u, func_08A527D8, Word, (Game &game, Ptr<stType> self)) {
 
 // Builds a counted value from x with the optional count (0x44-byte block when count >= 0),
 // checks the pointer is not null, calls its virtual 0x124, creates a 0x18-byte object with
-// Class_08CD2100_construct(object, name, 0, p, q), fills `result` with func_08A57B54 and releases the pointers.
+// Class_08CD2100_construct(object, name, 0, p, q), fills `result` with construct_st_record and releases the pointers.
 GT_FUNCTION(0x08A52AB8u, make_record_object, Void, (Game &game, Ptr<u32> result, u32 x, Ptr<u8> name, u32 count, u32 p, u32 q)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
@@ -89,14 +89,14 @@ GT_FUNCTION(0x08A52AB8u, make_record_object, Void, (Game &game, Ptr<u32> result,
     Class_08CD2100_construct(game, object, name, 0u, p, q);
     local_0.f0 = object;
     gt_core_holder_copy_2(game, &local_8, &local_0);
-    func_08A57B54(game, result, &local_14.f0, &local_8.f0, 0u);
+    construct_st_record(game, result, &local_14.f0, &local_8.f0, 0u);
     gt_core_holder_destroy(game, &local_8.f0);
     gt_core_holder_destroy(game, &local_14.f0);
 }
 
 // When *holder is null: walks the nodes from *(self+0x44) to the sentinel self+0x3C and for
-// each builds an object with func_08A57B54 from the node's height and the object's height and
-// merges it into *holder with func_08A56824. Otherwise asks *holder's slot 0x90, opens an
+// each builds an object with construct_st_record from the node's height and the object's height and
+// merges it into *holder with set_record_value_2. Otherwise asks *holder's slot 0x90, opens an
 // iterator (slot 0xA8), drains it (slots +8 / +0xC) and hands each element's slots 0x84, 0x5C
 // and 0x84(1) to set_member, then releases the iterator.
 GT_FUNCTION(0x08A54104u, stStructure_set_value, Word, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54104_1> object, Ptr<Object_08A54104_2> holder)) {
@@ -129,10 +129,10 @@ GT_FUNCTION(0x08A54104u, stStructure_set_value, Word, (Game &game, Ptr<stStructu
             }
             const Ptr<Object_08A5D460> member = node->f10.f4;
             if (member == 0u) gt_core_null_object_check(game);
-            func_08A57B54(game, address_of(local_C), member + 0xCu, object + 0x18u, total);
+            construct_st_record(game, address_of(local_C), member + 0xCu, object + 0x18u, total);
             const Ptr<Object_08A54104_1> built = local_C;
             if (built == 0u) gt_core_null_object_check(game);
-            func_08A56824(game, built, holder);
+            set_record_value_2(game, built, holder);
             gt_core_holder_destroy(game, &local_C);
             const Ptr<Object_08B5F174> next = func_08B5F16C(game, node); result = next;
             if (next == end) break;
@@ -176,12 +176,12 @@ GT_FUNCTION(0x08A54104u, stStructure_set_value, Word, (Game &game, Ptr<stStructu
     }
 }
 
-// Destructor: sets the vtable 0x08CB75B8, frees the member at +0x38 (func_08C1D728(member,
+// Destructor: sets the vtable 0x08CB75B8, frees the member at +0x38 (destroy_structure_member_subtree(member,
 // *(member+8))), sets the vtable 0x08CB7440 and tail-calls hModule_destroy_2(self).
 GT_FUNCTION(0x08A55058u, stStructure_destroy_2, Word, (Game &game, Ptr<Object_08A52660> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CB75B8;
-    func_08C1D728(game, self + 0x38u, self->f40);
+    destroy_structure_member_subtree(game, self + 0x38u, self->f40);
     self->f0 = methods_08CB7440;
     frame.close();
     return hModule_destroy_2(game, pointer_cast<hModule>(self));

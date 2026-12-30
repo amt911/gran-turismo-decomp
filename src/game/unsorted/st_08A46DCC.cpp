@@ -59,7 +59,7 @@ using namespace structured;
 
 // Registers five script callbacks on the holder stored in *this: builds a 0x38-byte object, a holder at frame+8 and
 // adds (name, callback) entries through 0x08B86FB0; finally calls 0x08A7CE50(this->object, holder) and destroys the holder.
-GT_FUNCTION(0x08A46DCCu, func_08A46DCC, Void, (Game &game, Ptr<Object_08858E20> self)) {
+GT_FUNCTION(0x08A46DCCu, register_hmodule_methods, Void, (Game &game, Ptr<Object_08858E20> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

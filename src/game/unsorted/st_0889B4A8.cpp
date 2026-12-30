@@ -100,7 +100,7 @@ GT_FUNCTION(0x0889B4A8u, resize_list_and_rebind, Void, (Game &game, Ptr<Object_0
             const u32 count = static_cast<u32>(signed_of(end - begin) >> 5);
             local_0.f1C = 0u;
             if (wanted < count) {
-                func_08BAC46C(game, list, begin + wanted * 32u, end);
+                erase_slot_range(game, list, begin + wanted * 32u, end);
             } else {
                 insert_n_elements(game, list, end, wanted - count, &local_0);
             }
@@ -138,7 +138,7 @@ GT_FUNCTION(0x0889B4A8u, resize_list_and_rebind, Void, (Game &game, Ptr<Object_0
 
 // Builds a record on the stack from (first, second, x, y, the float) plus the flag bytes of (x, y) and of (y, x), and hands it
 // to 0x0889D6B8 together with target (argument 4). Does nothing when target or x is null.
-GT_FUNCTION(0x0889D738u, func_0889D738, Word, (Game &game, u32 value, u32 a1, u32 key_x, u32 key_y, Ptr<Object_0889D6B8> target, float amount)) {
+GT_FUNCTION(0x0889D738u, invoke_callbacks_with_pair_flags, Word, (Game &game, u32 value, u32 a1, u32 key_x, u32 key_y, Ptr<Object_0889D6B8> target, float amount)) {
     const u32 first = value;
     const u32 second = a1;
     const u32 x = key_x;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x0889F010u, func_0889F010, Void, (Game &game, Ptr<Object_0889DB2C> 
 }
 
 // Constructor: (self, first, source_a, source_b, option, skip_last_step). Same code as 0x0889F010.
-GT_FUNCTION(0x0889F1DCu, func_0889F1DC, Void, (Game &game, Ptr<Object_0889DB2C> self, u32 first, Ptr<Object_0889C2C0_2> source_a, Ptr<Object_0889C2C0_2> source_b, u32 option, u32 skip_last_step)) {
+GT_FUNCTION(0x0889F1DCu, construct_shared_item_holder, Void, (Game &game, Ptr<Object_0889DB2C> self, u32 first, Ptr<Object_0889C2C0_2> source_a, Ptr<Object_0889C2C0_2> source_b, u32 option, u32 skip_last_step)) {
     construct_holder_031(game, self, first, source_a, source_b, option, skip_last_step);
 }
 

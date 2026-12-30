@@ -131,7 +131,7 @@ GT_FUNCTION(0x08886E04u, reload_source_from_text, Word, (Game &game, Ptr<Object_
             return 1u;
         }
         detach_and_release_archive(game, self);
-        func_08884B98(game, self);
+        release_held_object_via_virtual(game, self);
     }
     return set_source_from_text(game, self, value, word(game, self + 0x184u));
 }
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08889628u, Class_08CC19B0_refill_slot_item_list, Void, (Game &game
     const Ptr<Object_08BA8FB0> begin = pointer_cast<Object_08BA8FB0>(self->f1C[slot].f0);
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 3);
     if (total < size) {
-        func_08BA9710(game, list, begin + total * 8u, pointer_cast<Object_08BA9710_2>(self->f1C[slot].f4));
+        erase_shared_pointer_range(game, list, begin + total * 8u, pointer_cast<Object_08BA9710_2>(self->f1C[slot].f4));
     } else {
         insert_n_shared_pairs_2(game, list, self->f1C[slot].f4, total - size, frame.at(0u));
     }
@@ -205,7 +205,7 @@ GT_FUNCTION(0x088898DCu, forward_event_to_slot_items, Void, (Game &game, Ptr<Obj
 
 // Constructor of the object in a0: two vtables, an empty container at +0xC (reserved through 0x08BA9878 with 0x10) and
 // a1 at +0x18.
-GT_FUNCTION(0x088899D4u, func_088899D4, Void, (Game &game, Ptr<Object_088884F0> self, u32 owner)) {
+GT_FUNCTION(0x088899D4u, construct_container_base, Void, (Game &game, Ptr<Object_088884F0> self, u32 owner)) {
     const Ptr<Object_08B8EA8C> container = address_of(self->fC);
     self->f0 = methods_08CC1950;
     self->f8 = methods_08CC198C;

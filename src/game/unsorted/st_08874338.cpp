@@ -103,7 +103,7 @@ GT_FUNCTION(0x08874338u, func_08874338, Void, (Game &game, Ptr<Object_08874338> 
 
 // Destroys the object *self points to: releases its five shared pointers at +0x830 from the last to the first, then its
 // members and the object itself.
-GT_FUNCTION(0x08875138u, func_08875138, Void, (Game &game, Ptr<Object_08875138> self)) {
+GT_FUNCTION(0x08875138u, destroy_owner_subobject, Void, (Game &game, Ptr<Object_08875138> self)) {
     const Ptr<Object_08875138_object> object = self->f0;
     const u32 first_pair = object + 0x830u;
     if (object == 0u) return;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08875138u, func_08875138, Void, (Game &game, Ptr<Object_08875138> 
         }
         func_0887BEB0(game, address_of(object->f814));
         func_08AD0574(game);
-        func_08AD0700(game, address_of(object->f10));
+        destroy_object_and_release_holder(game, address_of(object->f10));
     }
     operator_delete(game, object);
 }
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08875234u, func_08875234, Void, (Game &game, Ptr<Object_08875234> 
         }
         func_0887BEB0(game, address_of(object->f814));
         func_08AD0574(game);
-        func_08AD0700(game, address_of(object->f10));
+        destroy_object_and_release_holder(game, address_of(object->f10));
     }
     operator_delete(game, object);
 }
@@ -198,8 +198,8 @@ GT_FUNCTION(0x08875AD8u, run_script_commands, Word, (Game &game, u32 object, u32
         for (;;) {
             const u32 piece = get_next_token(game, reader, 1u);
             if (piece == 0u) break;
-            func_08B7B9AC(game, line, piece);
-            func_08B7B9AC(game, line, data_08C9FFB0);
+            append_c_string_at_end(game, line, piece);
+            append_c_string_at_end(game, line, data_08C9FFB0);
             if (s8_at(game, reader + 0xCu) == ';') break;
         }
         if (s8_at(game, line) == 0) {
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08875AD8u, run_script_commands, Word, (Game &game, u32 object, u32
         const s32 lead = s8(*name);
         Outcome outcome = Outcome::stop;
         if (lead != 0 && lead != '\n' && lead != '#') {
-            const Ptr<Object_08875330_result> member = func_08875330(game, object, name);
+            const Ptr<Object_08875330_result> member = find_member_function_by_name(game, object, name);
             outcome = Outcome::unknown;
             if (member != 0u) {
                 const u32 value = func_08AB8594(game, pointer_cast<Object_08AB8594>(&text));
@@ -248,7 +248,7 @@ GT_FUNCTION(0x088762F8u, set_named_bits_from_list, Void, (Game &game, Ptr<Object
     GT_LOCAL(Object_08AB85F0, reader, 4u);
     Tokenizer_start(game, &reader, text);
     Ptr<s8> item = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
-    const Ptr<Object_0890B0F4> target = func_08875878(game, object);
+    const Ptr<Object_0890B0F4> target = resolve_target_from_bound_object(game, object);
     if (target != 0u) {
         while (item != 0u && *item != 0) {
             set_named_bit(game, target, item, byte);
@@ -271,14 +271,14 @@ GT_FUNCTION(0x08876BACu, parse_and_invoke_callback, Void, (Game &game, Ptr<Objec
     Ptr<s8> second_text = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
     if (first_text != 0u && *first_text == 0) first_text = 0u;
     if (second_text != 0u && *second_text == 0) second_text = 0u;
-    func_0886B1AC(game, self->f0, number, first_text, second_text);
+    invoke_callback_with_bound_argument(game, self->f0, number, first_text, second_text);
     const u32 data = reader.f0;
     release_string_311(game.rt, game.ctx, data, data_08D75298, frame.at(0u));
 }
 
 // If the reader holds text and 0x088756F0 / 0x088757B0 find the entry on the object (a0), calls 0x088723DC on it with 0 or 4
 // depending on a string comparison.
-GT_FUNCTION(0x08876EC0u, func_08876EC0, Void, (Game &game, Ptr<Object_088756F0> self, u32 source_text)) {
+GT_FUNCTION(0x08876EC0u, set_named_child_mode, Void, (Game &game, Ptr<Object_088756F0> self, u32 source_text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, reader, 4u);
     Tokenizer_start(game, &reader, source_text);

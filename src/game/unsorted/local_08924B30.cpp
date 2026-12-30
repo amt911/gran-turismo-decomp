@@ -27,7 +27,7 @@ GuestResult call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_l
 // by 0x089263EC (offsets 0x10, 0x3C, 0x68, 0x94, 0xC0, 0xEC, 0x118, 0x144, 0x174, 0x1A0) each followed by its vtable word, six
 // records of 0x2C at +0x1E0 and +0x264 by 0x08926398, a2 / a3 at +8 / +0xC, 0x08926488 on four of the members, 0x08926514 on
 // +0x118 / +0x174 with a table chosen by a3 == 2, then a virtual call (slot 8) on the six records; ends with +0x1D0..+0x1DC zeroed, v0 = this + 0x1D0.
-GT_FUNCTION(0x08924B30u, func_08924B30, Void, (Game &game, Ptr<Object_08920E78_1> self, u32 value, Ptr<Object_0891FC34_3> arg_c, u32 arg_d)) {
+GT_FUNCTION(0x08924B30u, construct_builder_chain_member, Void, (Game &game, Ptr<Object_08920E78_1> self, u32 value, Ptr<Object_0891FC34_3> arg_c, u32 arg_d)) {
     GT_FRAME(0x40u);
     func_08925FE4(game, pointer_cast<Object_08925FE4>(self), value);
     self->f0 = methods_08CC5FC0;

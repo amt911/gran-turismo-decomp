@@ -28,7 +28,7 @@ using namespace structured;
 // 0x08878D44 (a0 = an object): 0x08AB85F0(frame); the frame's value (0x08AB856C) goes to 0x088755B4(object, value) and the next one
 // (0x08AB856C again) to 0x088756F0(object, 0x08CA008C, value); a non-null result is passed through 0x0886A9A0(result, 2) and, when
 // that is non-null too, 0x08885288(second, first); the frame string is released like a shared string.
-GT_FUNCTION(0x08878D44u, func_08878D44, Void, (Game &game, Ptr<Object_088756F0> object, u32 source_text)) {
+GT_FUNCTION(0x08878D44u, apply_value_to_converted_named_child, Void, (Game &game, Ptr<Object_088756F0> object, u32 source_text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
     Tokenizer_start(game, &local_4, source_text);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08879A10u, func_08879A10, Void, (Game &game, Ptr<Object_088756F0> 
 }
 
 // Registers the object a list entry names when its name matches one of three.
-GT_FUNCTION(0x08879A18u, func_08879A18, Void, (Game &game, Ptr<Object_088756F0> self, u32 source_text)) {
+GT_FUNCTION(0x08879A18u, register_named_list_item, Void, (Game &game, Ptr<Object_088756F0> self, u32 source_text)) {
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
     Tokenizer_start(game, sp + 4u, source_text);
@@ -81,9 +81,9 @@ GT_FUNCTION(0x08879A18u, func_08879A18, Void, (Game &game, Ptr<Object_088756F0> 
     if (static_cast<s32>(word(game, sp + 0xCu)) > 0) {
         const u32 item = find_by_name_and_qualifier(game, self, 0u, key);
         if (item != 0u) {
-            bool named = func_0886A950(game, item, text_08CA008C) != 0u;
-            if (!named) named = func_0886A950(game, item, text_08CA0088) != 0u;
-            if (!named) named = func_0886A950(game, item, text_08CA0094) != 0u;
+            bool named = compare_object_tag_string(game, item, text_08CA008C) != 0u;
+            if (!named) named = compare_object_tag_string(game, item, text_08CA0088) != 0u;
+            if (!named) named = compare_object_tag_string(game, item, text_08CA0094) != 0u;
             if (named) func_0886B2E8(game, pointer_cast<Object_0886B2E8>(self->f0), item);
         }
     }
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08879A18u, func_08879A18, Void, (Game &game, Ptr<Object_088756F0> 
 // 0x0886B080's object (skipped when null) gets both as arguments through its virtual +8 (a0 = object, text = the answer, a2 = a3 = 0) and
 // 0x08875524(sp) -> 0x0887BEF4(->, 0) -> 0x0886BFC0(owner) follow; the temporary is released.
 // v0 = the last release call's, or 0x08D75298 when the temporary is the shared empty one.
-GT_FUNCTION(0x08879CB8u, func_08879CB8, Void, (Game &game, Ptr<Object_08875524> self, u32 text)) {
+GT_FUNCTION(0x08879CB8u, dispatch_text_and_reset_owner, Void, (Game &game, Ptr<Object_08875524> self, u32 text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
     Tokenizer_start(game, &local_4, text);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08879CB8u, func_08879CB8, Void, (Game &game, Ptr<Object_08875524> 
 
 // 0x0887AA74: clamps a1 to at most 0x18 and stores it at self+0x18, stores a2 (or 0x200000) at self+0x1C and a3
 // (or 0x8000) at self+0x20; v0 = 0x18 and v1 = the self+0x20 value.
-GT_FUNCTION(0x0887AA74u, func_0887AA74, Word, (Game &game, Ptr<Object_0887AA74> self, u32 limit, u32 a2, u32 a3)) {
+GT_FUNCTION(0x0887AA74u, clamp_and_store_limits, Word, (Game &game, Ptr<Object_0887AA74> self, u32 limit, u32 a2, u32 a3)) {
     if (static_cast<s32>(limit) > 0x18) limit = 0x18u;
     const u32 field1c = a2 != 0u ? a2 : 0x200000u;
     const u32 field20 = a3 != 0u ? a3 : 0x8000u;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x0887AC3Cu, func_0887AC3C, Void, (Game &game, Ptr<Object_08869D28_1
 }
 
 GT_FUNCTION(0x0887ACB0u, func_0887ACB0, Word, (Game &game, Ptr<Object_08869D28_1> self, u32 limit, u32 second, u32 third)) {
-    return func_0887AA74(game, self->f4, limit, second, third);
+    return clamp_and_store_limits(game, self->f4, limit, second, third);
 }
 
 GT_FUNCTION(0x0887ACB8u, func_0887ACB8, Word, (Game &game, Ptr<Object_08869D28_1> self, u32 index, u32 flag)) {
@@ -268,8 +268,8 @@ GT_FUNCTION(0x0887AE54u, clear_header_and_entries, Void, (Game &game, Ptr<Object
     *tail = 0u;
 }
 
-// func_0887AF08(this = a0): this[0] = the vtable 0x08CBFDA8; this[1] = a new 0x56C-byte object (operator_new, initialised by clear_header_and_entries); this[2] = the function-local static D_08D753F0, which the first call builds under the guard D_08D753E8 (cxa_guard_acquire acquires it: when granted the static word becomes 0x08CBFE28 and cxa_guard_release releases the guard).
-GT_FUNCTION(0x0887AF08u, func_0887AF08, Void, (Game &game, Ptr<Object_08869D28_1> self)) {
+// construct_clear_header_holder(this = a0): this[0] = the vtable 0x08CBFDA8; this[1] = a new 0x56C-byte object (operator_new, initialised by clear_header_and_entries); this[2] = the function-local static D_08D753F0, which the first call builds under the guard D_08D753E8 (cxa_guard_acquire acquires it: when granted the static word becomes 0x08CBFE28 and cxa_guard_release releases the guard).
+GT_FUNCTION(0x0887AF08u, construct_clear_header_holder, Void, (Game &game, Ptr<Object_08869D28_1> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CBFDA8;
     const Ptr<Object_0887AA74> object = static_cast<u32>(operator_new(game, 0x56Cu));
@@ -356,8 +356,8 @@ GT_FUNCTION(0x0887B2E4u, func_0887B2E4, Word, (Game &game, Ptr<Object_08869D28_1
     return remove_entry_2(game, self->f4, index);
 }
 
-// func_0887B2EC(this = a0): release_objects_and_entries(this), then the 24 records of 0x38 bytes that end at this + 0x56C are destroyed from the last to the first (the array starts at this + 0x2C): for record r, release_shared_blocks_2(r + 0x1C), destroy_shared_entry_range_2(r[4], r[5], sp), the block r[4] (when not null) freed with gt_libc_free and release_shared_blocks_2(r). v0 is the last call's.
-GT_FUNCTION(0x0887B2ECu, func_0887B2EC, Void, (Game &game, Ptr<Object_0887AA74> self)) {
+// destroy_holder_and_records(this = a0): release_objects_and_entries(this), then the 24 records of 0x38 bytes that end at this + 0x56C are destroyed from the last to the first (the array starts at this + 0x2C): for record r, release_shared_blocks_2(r + 0x1C), destroy_shared_entry_range_2(r[4], r[5], sp), the block r[4] (when not null) freed with gt_libc_free and release_shared_blocks_2(r). v0 is the last call's.
+GT_FUNCTION(0x0887B2ECu, destroy_holder_and_records, Void, (Game &game, Ptr<Object_0887AA74> self)) {
     GT_FRAME(0x20u);
     release_objects_and_entries(game, self);
     const Ptr<Object_0887B060> begin = self + 0x2Cu;

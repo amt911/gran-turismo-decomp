@@ -46,7 +46,7 @@ GT_FUNCTION(0x08AD6CC4u, Class_08CD6F28_construct, Word, (Game &game, u32 object
 }
 
 // Initialises the object in argument 0: table 0x08CD6F28, scale 1.0 at +0x30, every other field zero. Returns the table.
-GT_FUNCTION(0x08AD6D28u, func_08AD6D28, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AD6D28u, construct_scaled_object, Void, (Game &game, u32 object)) {
     initialise_scaled_object_836(game, object);
 }
 
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08AD7314u, reset_five_words, Void, (Game &game, Ptr<Object_08AD731
 }
 
 // Resets the object in argument 0: bytes +4 and +5 to -1, 1.0 at +8, zero at +0xC. Returns -1.
-GT_FUNCTION(0x08AD7CA0u, func_08AD7CA0, Word, (Game &game, Ptr<Object_08AD7CA0> object)) {
+GT_FUNCTION(0x08AD7CA0u, reset_cd6fc8_subobject, Word, (Game &game, Ptr<Object_08AD7CA0> object)) {
     object->f5 = 0xFFu;
     object->f8 = 1.0f;
     object->fC = 0u;

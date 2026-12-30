@@ -219,7 +219,7 @@ GT_FUNCTION(0x08C0FC84u, Class_08CCFE20_get_bound_string, Void, (Game &game, Ptr
 // Calls 0x089FB570(element, extra) for each 16-byte element of [first, end).
 GT_FUNCTION(0x08C1222Cu, fill_element_range, Void, (Game &game, Ptr<Object_089F9B34> first, u32 end, Ptr<Object_089F7BD4_1> extra)) {
     GT_FRAME(0x10u);
-    for (u32 element = first; element != end; element += 0x10u) func_089FB570(game, element, extra);
+    for (u32 element = first; element != end; element += 0x10u) assign_element_vector_and_word(game, element, extra);
 }
 
 // std::vector<float> (begin, end, capacity end at +0/+4/+8): inserts *value at position, doubling the storage when it is full.
@@ -248,9 +248,9 @@ GT_FUNCTION(0x08C13880u, insert_float_into_vector, Void, (Game &game, Ptr<Object
         new_bytes = overflow ? 0xFFFFFFFCu : doubled * 4u;
     }
     const Ptr<Object_08BEF140> storage = allocate_memory(game, new_bytes, 4u);
-    const Ptr<Object_08C13880_gap> gap = func_08BEF178(game, address_of(vector->f0->f0), position, storage);
+    const Ptr<Object_08C13880_gap> gap = copy_float_range_for_push_back(game, address_of(vector->f0->f0), position, storage);
     if (gap != 0u) gap->f0 = *value;
-    const Ptr<Object_08A09824_end> new_end = func_08BEF178(game, address_of(position->f0), vector->f4, address_of(gap->f4));
+    const Ptr<Object_08A09824_end> new_end = copy_float_range_for_push_back(game, address_of(position->f0), vector->f4, address_of(gap->f4));
     func_08BEF140(game, vector->f0, vector->f4);
     const Ptr<Object_08BEF140> old_storage = vector->f0;
     if (old_storage != 0u) free_memory(game, old_storage);

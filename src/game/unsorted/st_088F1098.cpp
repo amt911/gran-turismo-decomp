@@ -52,7 +52,7 @@ GT_FUNCTION(0x088F1288u, clear_and_visit_elements, Void, (Game &game, Ptr<Object
     object->f0 = 0u;
     local_0.f0 = 0x08BB8D54u;
     local_0.f4 = 0u;
-    func_08BB8D60(game, object + 4u, object + 0x14u, &local_0);
+    call_element_member_void(game, object + 4u, object + 0x14u, &local_0);
 }
 
 // Per-frame update with the given factor: the float at +0x9BC times the factor raises the peak at +0x9C0 when larger, and

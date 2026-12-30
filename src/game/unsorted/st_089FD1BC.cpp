@@ -227,7 +227,7 @@ GT_FUNCTION(0x08A03354u, mComposite_load_mask_path, Void, (Game &game, Ptr<Objec
 }
 
 // Reads two floats of `object` (a1) and passes them, as the last half of a {0, 0, first, second} record, to its virtual +0x10C.
-GT_FUNCTION(0x08A073E0u, func_08A073E0, Void, (Game &game, Ptr<Object_089E1F4C>, Ptr<Object_08809BB0_1> object)) {
+GT_FUNCTION(0x08A073E0u, pass_two_floats_to_virtual, Void, (Game &game, Ptr<Object_089E1F4C>, Ptr<Object_08809BB0_1> object)) {
     GT_FRAME(0x30u);
     const float first = func_089A8B68(game, object);
     const float second = func_089A8B80(game, object);
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08A08384u, get_blend_func_name, Void, (Game &game, u32 result, Ptr
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, names, 4u);
     set_entries_and_count_2(game, &names, data_08C8DDAC);
-    const u32 name = func_08B20968(game, pointer_cast<Object_08B20968>(&names), bit_field(record->f1A0, 6u, 2u));
+    const u32 name = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&names), bit_field(record->f1A0, 6u, 2u));
     String_from_text(game, result, name, frame.at(0u));
 }
 

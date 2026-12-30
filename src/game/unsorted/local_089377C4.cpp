@@ -29,8 +29,8 @@ GT_FUNCTION(0x089377C4u, build_display_text, Void, (Game &game, Ptr<Object_08936
         const u32 previous = self->f4;
         self->f4 = part + previous;
     };
-    func_08B7B9AC(game, text, name != 0u ? name : text_08CA21A8.address);
-    func_08B7B9AC(game, text, data_08CA221C);
+    append_c_string_at_end(game, text, name != 0u ? name : text_08CA21A8.address);
+    append_c_string_at_end(game, text, data_08CA221C);
     self->f4 = 0u;
     for (u32 index = 0u; index != 0x2Cu; ++index) add(load_indexed_database(game, self, index));
     u32 cursor = data_08CDDEF0;
@@ -74,11 +74,11 @@ GT_FUNCTION(0x089ABDCCu, set_transition_held_object, Void, (Game &game, Ptr<Obje
             next = holder->f0;
         }
         if (next == 0u) gt_core_null_object_check(game);
-        const u32 value = func_089A70D4(game, next);
-        func_089A6C20(game, old, value);
+        const u32 value = get_root_transition_held_value(game, next);
+        set_root_transition_held_value(game, old, value);
     } else {
         if (old == 0u) gt_core_null_object_check(game);
-        func_089A6C20(game, old, 0u);
+        set_root_transition_held_value(game, old, 0u);
     }
     const Ptr<mRootTransition> current = previous.f0;
     if (current != 0u) log_and_release_members(game, current, self);

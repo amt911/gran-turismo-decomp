@@ -53,7 +53,7 @@ GT_FUNCTION(0x08C325E0u, Class_08CD5428_format_key_as_string, Word, (Game &game,
     return string_from_key(game, source, out, 0x08C31A58u, 0x08BE9040u);
 }
 
-// A key string (empty, then func_08C32AAC(source, &key)); with no object *a2, *a2 gets StringObject_make(&local, &key) (kAssign
+// A key string (empty, then read_key_string(source, &key)); with no object *a2, *a2 gets StringObject_make(&local, &key) (kAssign
 // unless a2 is the local); with one, its virtual slot 0xF4(object, &string) gets StringObject_make(&string, &key). The key
 // is released.
 GT_FUNCTION(0x08C33268u, Class_08CD5548_read_string_value, Void, (Game &game, Ptr<Object_08C33268>, Ptr<Object_08AA95E8_1> source, Ptr<Object_08C33268_2> out)) {
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08C33268u, Class_08CD5548_read_string_value, Void, (Game &game, Pt
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, key, 0xCu);
     key = &g_08D74FDC;
-    func_08C32AAC(game, source, &key);
+    read_key_string(game, source, &key);
     const Ptr<Object_08C33268_object> object = out->f0;
     if (object == 0u) {
         StringObject_make(game, frame.at(8u), &key);

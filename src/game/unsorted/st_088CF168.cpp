@@ -25,7 +25,7 @@ using namespace st_088CF168;
 
 // (self, other): counts over other's entries the non-zero answers of its virtuals +0x9C/+0x90/+0x94/+0x98 (each one gets the previous answer
 // as a flag) and returns 0, 1 or 2; the last test compares self's floats at +0x28 and +0x140.
-GT_FUNCTION(0x088CF168u, func_088CF168, Word, (Game &game, Ptr<Object_088CEA34> self, Ptr<Object_088CF168_1> other)) {
+GT_FUNCTION(0x088CF168u, evaluate_entry_flag_counts, Word, (Game &game, Ptr<Object_088CEA34> self, Ptr<Object_088CF168_1> other)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     const s32 count = signed_of(call_virtual(game, other, 0x8Cu, {other, other}).v0);

@@ -136,7 +136,7 @@ GT_FUNCTION(0x0899DBA8u, mScaleBar_construct_2, Word, (Game &game, Ptr<mScaleBar
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_089A2528(game, pointer_cast<mBox>(self));
+    construct_box_base(game, pointer_cast<mBox>(self));
     const u32 flags = ins(self->f13C | 3u, 0u, 2u, 5u);
     self->f0 = methods_08CCB5F8;
     self->f38 = methods_08CCB850;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x089B6584u, mOptionMenu_construct_2, Word, (Game &game, Ptr<Object_
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     const Ptr<Object_08B2068C> flags = self + 0x138u;
-    func_089A2528(game, pointer_cast<mBox>(self));
+    construct_box_base(game, pointer_cast<mBox>(self));
     self->f0 = methods_08CCAC10;
     self->f38 = methods_08CCAE6C;
     self->f120 = 0u;

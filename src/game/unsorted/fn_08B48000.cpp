@@ -69,11 +69,11 @@ GT_FUNCTION(0x08B48398u, create_record_with_buffer, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     const Ptr<Object_08B48398_result> block = allocate_aligned_block_3(game, owner->f28, 0x44u, 0x10u);
     if (block != 0u) {
-        func_08B3FA98(game, address_of(block->f4));
-        func_08B3FA98(game, address_of(block->f1A));
+        reset_record_2(game, address_of(block->f4));
+        reset_record_2(game, address_of(block->f1A));
         block->f0 = 0u;
-        func_08B3F838(game, block + 4u);
-        func_08B3F838(game, block + 0x1Au);
+        clear_record_words_and_bytes(game, block + 4u);
+        clear_record_words_and_bytes(game, block + 0x1Au);
         put8(game, block + 0x30u, 0u);
         put8(game, block + 0x31u, 0u);
         put8(game, block + 0x32u, 0u);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08B48638u, Class_08CDAB78_construct_2, Word, (Game &game, Ptr<Obje
     return 0u;
 }
 
-GT_FUNCTION(0x08B486A8u, func_08B486A8, Word, (Game &game, Ptr<Object_08B47C50> self)) {
+GT_FUNCTION(0x08B486A8u, teardown_embedded_members, Word, (Game &game, Ptr<Object_08B47C50> self)) {
     {
         GT_FRAME(0x10u);
         {
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08B48804u, func_08B48804, Void, (Game &game, Ptr<Object_08B487AC> 
 }
 
 // Binary search of the name a1 in the table of this object; returns the found entry's value.
-GT_FUNCTION(0x08B48848u, func_08B48848, Word, (Game &game, Ptr<Object_08B48848> self, Ptr<u8> name)) {
+GT_FUNCTION(0x08B48848u, lookup_named_table_value, Word, (Game &game, Ptr<Object_08B48848> self, Ptr<u8> name)) {
     GT_FRAME(0x10u);
     if (name == 0u || *name == 0u) {
         return 0u;
@@ -1389,7 +1389,7 @@ GT_FUNCTION(0x08B4BB00u, set_from_axis_angle, Void, (Game &game, Ptr<Vector4> ou
     out->z = z_component;
 }
 
-GT_FUNCTION(0x08B4BC24u, func_08B4BC24, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector3> vector)) {
+GT_FUNCTION(0x08B4BC24u, set_from_rotation_vector_2, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector3> vector)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
     set_from_rotation_vector(game, &local, vector);

@@ -111,12 +111,12 @@ GT_FUNCTION(0x08B3E274u, func_08B3E274, Word, (Game &game, Ptr<Object_08B3DFD0> 
 }
 
 GT_FUNCTION(0x08B3E304u, func_08B3E304, Word, (Game &game, Ptr<Object_08B3E280> object)) {
-    return func_08B3E280(game, object);
+    return init_object_with_1000(game, object);
 }
 
 // A thunk to 0x08B3E280.
-GT_FUNCTION(0x08B3E30Cu, func_08B3E30C, Void, (Game &game, Ptr<Object_08B3E280> object)) {
-    func_08B3E280(game, object);
+GT_FUNCTION(0x08B3E30Cu, reset_fields_3, Void, (Game &game, Ptr<Object_08B3E280> object)) {
+    init_object_with_1000(game, object);
 }
 
 // Tail-calls free_block_3 with (word +0x5C, word +0x58) when +0x58 is set (called first), then with (+0x5C, +4).
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B3E64Cu, func_08B3E64C, Void, (Game &game, Ptr<Object_08B3E280> 
 GT_FUNCTION(0x08B3E70Cu, func_08B3E70C, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08B3E714u, func_08B3E714, Void, (Game &game, Ptr<Object_08B3E714> self)) {
+GT_FUNCTION(0x08B3E714u, reset_command_request, Void, (Game &game, Ptr<Object_08B3E714> self)) {
     self->f14 = 0u;
     self->f0 = 0u;
     self->f4 = 0u;
@@ -154,11 +154,11 @@ GT_FUNCTION(0x08B3E714u, func_08B3E714, Void, (Game &game, Ptr<Object_08B3E714> 
 }
 
 GT_FUNCTION(0x08B3E734u, func_08B3E734, Void, (Game &game, Ptr<Object_08B3E714> self)) {
-    func_08B3E714(game, self);
+    reset_command_request(game, self);
 }
 
 GT_FUNCTION(0x08B3E73Cu, func_08B3E73C, Void, (Game &game, Ptr<Object_08B3E714> self)) {
-    func_08B3E714(game, self);
+    reset_command_request(game, self);
 }
 
 GT_FUNCTION(0x08B3E744u, copy_fields_clear_flags, Void, (Game &game, Ptr<Object_08B3E744> dst, Ptr<Object_08B3E744_1> src)) {
@@ -284,7 +284,7 @@ GT_FUNCTION(0x08B3ED48u, clear_entry_at_index, Word, (Game &game, Ptr<Object_08B
     const Ptr<Object_08B3E714> entry = entries + index * 0x18u;
     GT_FRAME(0x10u);
     if (index < 0x20u) {
-        func_08B3E714(game, entry);
+        reset_command_request(game, entry);
         return 1u;
     }
     return 0u;
@@ -308,7 +308,7 @@ GT_FUNCTION(0x08B3ED84u, add_entry_to_free_slot, Word, (Game &game, Ptr<Object_0
     return slot;
 }
 
-GT_FUNCTION(0x08B3EE18u, func_08B3EE18, Word, (Game &game, Ptr<Object_08B3EBF4> self, u32 wanted)) {
+GT_FUNCTION(0x08B3EE18u, find_flagged_entry_by_key, Word, (Game &game, Ptr<Object_08B3EBF4> self, u32 wanted)) {
     const u32 count = self->f24;
     if (count == 0u) return 0u;
     u32 flag_at = self;
@@ -333,7 +333,7 @@ GT_FUNCTION(0x08B3EE18u, func_08B3EE18, Word, (Game &game, Ptr<Object_08B3EBF4> 
 }
 
 GT_FUNCTION(0x08B3EE8Cu, func_08B3EE8C, Word, (Game &game, Ptr<Object_08B3EBF4> self, u32 wanted)) {
-    return func_08B3EE18(game, self, wanted);
+    return find_flagged_entry_by_key(game, self, wanted);
 }
 
 // Finds a node of a table: the first nonzero byte at +0x20 .. +0x20 + count - 1 (index i) selects the list head word(self + 4 * i).
@@ -375,7 +375,7 @@ GT_FUNCTION(0x08B3F098u, find_element_by_word_pair, Word, (Game &game, Ptr<Objec
 // Looks the element `key` belongs to up in the table at self: the count at +0x24 bounds the scan of the presence bytes at
 // +0x20, the first set one selects the bucket at self + 4*index, whose chain nodes keep the element at +0 and the next node
 // at +8; the element matches when its +8 word is `key`. v0 = the element, or 0 when the table or the chain has none.
-GT_FUNCTION(0x08B3F210u, func_08B3F210, Word, (Game &game, Ptr<Object_08B3EBF4> self, u32 key)) {
+GT_FUNCTION(0x08B3F210u, find_element_by_primary_key, Word, (Game &game, Ptr<Object_08B3EBF4> self, u32 key)) {
     const u32 count = self->f24;
     if (count == 0u) {
         return 0u;
@@ -491,9 +491,9 @@ GT_FUNCTION(0x08B3F3D0u, get_next_free_id, Word, (Game &game, Ptr<Object_08B3EBF
 // 0x08B3F4A4: 0x08B3FA98(this + 0x12); then tail call 0x08B3E788(this).
 GT_FUNCTION(0x08B3F4A4u, reset_both_records_2, Word, (Game &game, Ptr<Object_08B3E788> self)) {
     GT_FRAME(0x10u);
-    func_08B3FA98(game, address_of(self->f12));
+    reset_record_2(game, address_of(self->f12));
     frame.close();
-    return func_08B3E788(game, self);
+    return reset_record_3(game, self);
 }
 
 GT_FUNCTION(0x08B3F7A8u, func_08B3F7A8, Word, (Game &game, Ptr<Object_08B3F7A8> self)) {
@@ -509,7 +509,7 @@ GT_FUNCTION(0x08B3F7B4u, func_08B3F7B4, Void, (Game &game, Ptr<Object_08B3F7B4> 
 GT_FUNCTION(0x08B3F7C4u, func_08B3F7C4, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08B3F838u, func_08B3F838, Void, (Game &game, Ptr<u8> self)) {
+GT_FUNCTION(0x08B3F838u, clear_record_words_and_bytes, Void, (Game &game, Ptr<u8> self)) {
     self[16u] = 0u;
     for (u32 offset = 0u; offset < 0x10u; offset += 2u) put16(game, self + offset, 0u);
     for (u32 offset = 0x11u; offset < 0x16u; ++offset) self[offset] = 0u;
@@ -589,7 +589,7 @@ GT_FUNCTION(0x08B3FA64u, func_08B3FA64, Word, (Game &game, u32 self)) {
 }
 
 // func_XXXXXXXX (call_then_tail_const): see call_then_tail_const (callee, constant, target).
-GT_FUNCTION(0x08B3FA98u, func_08B3FA98, Void, (Game &game, Ptr<Object_08B3F7CC> self)) {
+GT_FUNCTION(0x08B3FA98u, reset_record_2, Void, (Game &game, Ptr<Object_08B3F7CC> self)) {
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -600,7 +600,7 @@ GT_FUNCTION(0x08B3FA98u, func_08B3FA98, Void, (Game &game, Ptr<Object_08B3F7CC> 
 
 // The wanted key is the low halfword of `key` with its two bytes swapped; the lookup is is_matching_reset_key. The answer is 1 when it finds something and the
 // halfword at +2 of `table` equals the swapped key, else 0.
-GT_FUNCTION(0x08B3FB28u, func_08B3FB28, Word, (Game &game, Ptr<Object_08B3F7CC> table, u32 enabled, u32 key, u32 extra_1, u32 extra_2, u32 extra_3, u32 extra_4, u32 extra_5)) {
+GT_FUNCTION(0x08B3FB28u, check_swapped_reset_key, Word, (Game &game, Ptr<Object_08B3F7CC> table, u32 enabled, u32 key, u32 extra_1, u32 extra_2, u32 extra_3, u32 extra_4, u32 extra_5)) {
     const u32 swapped_key = ((key & 0xFFu) << 8) | ((key >> 8) & 0xFFu);
     GT_FRAME(0x10u);
     const u32 found = is_matching_reset_key(game, table, enabled, key, extra_1, extra_2, extra_3, extra_4, extra_5);
@@ -615,7 +615,7 @@ GT_FUNCTION(0x08B3FB80u, copy_sixteen_bytes, Word, (Game &game, Ptr<Object_08B3F
     {
         const Ptr<Object_08B3FB80> dst = value;
         const Ptr<Object_08B3FB80_1> src = source;
-        func_08B3F838(game, pointer_cast<u8>(dst));
+        clear_record_words_and_bytes(game, pointer_cast<u8>(dst));
         const u32 w0 = unaligned_word(game, src + 0x0u);
         const u32 w1 = unaligned_word(game, src + 0x4u);
         const u32 w2 = unaligned_word(game, src + 0x8u);
@@ -633,7 +633,7 @@ GT_FUNCTION(0x08B3FBF0u, copy_sixteen_bytes_2, Word, (Game &game, Ptr<Object_08B
     {
         const Ptr<Object_08B3FBF0> dst = value;
         const Ptr<Object_08B3FBF0_1> src = source;
-        func_08B3F838(game, pointer_cast<u8>(dst));
+        clear_record_words_and_bytes(game, pointer_cast<u8>(dst));
         const u32 w0 = unaligned_word(game, src + 0x0u);
         const u32 w1 = unaligned_word(game, src + 0x4u);
         const u32 w2 = unaligned_word(game, src + 0x8u);
@@ -652,7 +652,7 @@ GT_FUNCTION(0x08B3FC60u, func_08B3FC60, Word, (Game &game, Ptr<Object_08B3FC60> 
     {
         const Ptr<Object_08B3FC60> dst = value;
         const Ptr<u16> src = source;
-        func_08B3F838(game, pointer_cast<u8>(dst));
+        clear_record_words_and_bytes(game, pointer_cast<u8>(dst));
         u16 halves[8];
         for (u32 i = 0; i < 8u; ++i) halves[i] = static_cast<u16>(src[i]);
         for (u32 i = 0; i < 8u; ++i) dst->f0[i] = halves[i];
@@ -665,7 +665,7 @@ GT_FUNCTION(0x08B3FCD0u, func_08B3FCD0, Word, (Game &game, Ptr<Object_08B3FCD0> 
     {
         const Ptr<Object_08B3FCD0> dst = value;
         const Ptr<u16> src = source;
-        func_08B3F838(game, pointer_cast<u8>(dst));
+        clear_record_words_and_bytes(game, pointer_cast<u8>(dst));
         u16 halves[8];
         for (u32 i = 0; i < 8u; ++i) halves[i] = static_cast<u16>(src[i]);
         for (u32 i = 0; i < 8u; ++i) dst->f0[i] = halves[i];
@@ -678,7 +678,7 @@ GT_FUNCTION(0x08B3FD40u, func_08B3FD40, Word, (Game &game, Ptr<Object_08B3FD40> 
     {
         const Ptr<Object_08B3FD40> dst = value;
         const Ptr<u16> src = source;
-        func_08B3F838(game, pointer_cast<u8>(dst));
+        clear_record_words_and_bytes(game, pointer_cast<u8>(dst));
         u16 halves[8];
         for (u32 i = 0; i < 8u; ++i) halves[i] = static_cast<u16>(src[i]);
         for (u32 i = 0; i < 8u; ++i) dst->f0[i] = halves[i];
@@ -691,7 +691,7 @@ GT_FUNCTION(0x08B3FDB0u, func_08B3FDB0, Word, (Game &game, Ptr<Object_08B3FDB0> 
     {
         const Ptr<Object_08B3FDB0> dst = value;
         const Ptr<u16> src = source;
-        func_08B3F838(game, pointer_cast<u8>(dst));
+        clear_record_words_and_bytes(game, pointer_cast<u8>(dst));
         u16 halves[8];
         for (u32 i = 0; i < 8u; ++i) halves[i] = static_cast<u16>(src[i]);
         for (u32 i = 0; i < 8u; ++i) dst->f0[i] = halves[i];
@@ -702,7 +702,7 @@ GT_FUNCTION(0x08B3FDB0u, func_08B3FDB0, Word, (Game &game, Ptr<Object_08B3FDB0> 
 // 0x08B3FEA8: 0x08B3F838(this); then tail call 0x08B3F7A8(this, 2).
 GT_FUNCTION(0x08B3FEA8u, func_08B3FEA8, Word, (Game &game, Ptr<u8> self)) {
     GT_FRAME(0x10u);
-    func_08B3F838(game, self);
+    clear_record_words_and_bytes(game, self);
     frame.close();
     return func_08B3F7A8(game, pointer_cast<Object_08B3F7A8>(self));
 }
@@ -710,7 +710,7 @@ GT_FUNCTION(0x08B3FEA8u, func_08B3FEA8, Word, (Game &game, Ptr<u8> self)) {
 // 0x08B3FED4: same as 0x08B3FEA8.
 GT_FUNCTION(0x08B3FED4u, func_08B3FED4, Word, (Game &game, Ptr<u8> self)) {
     GT_FRAME(0x10u);
-    func_08B3F838(game, self);
+    clear_record_words_and_bytes(game, self);
     frame.close();
     return func_08B3F7A8(game, pointer_cast<Object_08B3F7A8>(self));
 }
@@ -719,7 +719,7 @@ GT_FUNCTION(0x08B3FED4u, func_08B3FED4, Word, (Game &game, Ptr<u8> self)) {
 GT_FUNCTION(0x08B3FF00u, func_08B3FF00, Word, (Game &game, Ptr<u8> self, u32, u32 count_word)) {
     GT_FRAME(0x10u);
     const u32 count = count_word & 0xFFFFu;
-    func_08B3F838(game, self);
+    clear_record_words_and_bytes(game, self);
     func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(self), count);
     frame.close();
     return func_08B3F7A8(game, pointer_cast<Object_08B3F7A8>(self));

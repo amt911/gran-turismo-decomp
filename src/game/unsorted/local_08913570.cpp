@@ -28,7 +28,7 @@ void release(Game &game, u32 object) {
 
 } // namespace
 
-GT_FUNCTION(0x08913570u, func_08913570, Void, (Game &game, Ptr<Object_08911594_1> self)) {
+GT_FUNCTION(0x08913570u, destroy_class_08cc5810_object, Void, (Game &game, Ptr<Object_08911594_1> self)) {
     GT_FRAME(0x20u);
     release_buffers_under_lock(game, self);
     // Four 0x40-byte elements, each with the four members at +0x34, +0x2C, +0x1C, +0xC.

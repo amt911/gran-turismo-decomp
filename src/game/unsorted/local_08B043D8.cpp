@@ -33,13 +33,13 @@ GT_FUNCTION(0x08B043D8u, clear_all_lists, Void, (Game &game, Ptr<Object_0887ACD0
         erase_halfword_range_2(game, object + 0x2Cu, object->f0.f2C, pointer_cast<u8>(extra));
 
         extra = object->f0.f3C;
-        func_08C49DC0(game, object + 0x38u, object->f0.f38, pointer_cast<u8>(extra));
+        erase_byte_range_by_memmove(game, object + 0x38u, object->f0.f38, pointer_cast<u8>(extra));
 
         clear_mark(game, object, 0x0Cu);
         const Ptr<Object_08AFD524> first = pointer_cast<Object_08AFD524>(object->f0.f0);
         extra = pointer_cast<Object_08C46E38_1>(object->f0.f4);
         put16(game, object + 0x0Cu, 0xFFFFu);
-        func_08C49A28(game, object, first, extra);
+        copy_240_byte_records_and_shrink(game, object, first, extra);
 
         clear_mark(game, object, 0x50u);
         put16(game, object + 0x50u, 0xFFFFu);

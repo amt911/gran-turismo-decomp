@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B0C4B8u, forward_request_to_device, Word, (Game &game, Ptr<Objec
 }
 
 // Looks up the object for a0 and hands (object, a0, a1) to its method at vtable +0x90; -1 when there is none.
-GT_FUNCTION(0x08B0C508u, func_08B0C508, Word, (Game &game, Ptr<Object_08AC0290_1> handle, u32 value)) {
+GT_FUNCTION(0x08B0C508u, call_handle_virtual_with_value, Word, (Game &game, Ptr<Object_08AC0290_1> handle, u32 value)) {
     u32 object;
     u32 method;
     {
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08B0C8D8u, open_with_pool_block, Word, (Game &game, Ptr<Object_08A
     put(game, object->f8 + 0x7Cu, field_7c);
     put(game, object->f8 + 0x94u, field_94);
     func_08B0DF0C(game, object->f8);
-    const u32 status = func_08B0C880(game, object);
+    const u32 status = open_file_through_device(game, object);
     if (signed_of(status) < 0) detach_and_release_object(game, object);
     return status;
 }

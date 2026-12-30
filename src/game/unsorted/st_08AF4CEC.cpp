@@ -34,7 +34,7 @@ GT_FUNCTION(0x08AF4F34u, manage_static_mutex, Word, (Game &game, u32 phase, u32 
 
 // (object, flag): runs the sub-object slots 0x14 (flag byte at +0x426 set, flag zero) or sets up the sub-objects and runs the slots
 // 0x18/0x3C and 0x08AF5040 (byte clear, flag non-zero), stores the flag at +0x427 and unlocks the mutex after the frame is closed.
-GT_FUNCTION(0x08AF5164u, func_08AF5164, Word, (Game &game, Ptr<Object_08AF5164> self, u32 flag_word)) {
+GT_FUNCTION(0x08AF5164u, set_flag_and_run_subobjects, Word, (Game &game, Ptr<Object_08AF5164> self, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x20u);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AF5164u, func_08AF5164, Word, (Game &game, Ptr<Object_08AF5164> 
 
 // (self, key): looks up key (a1) in the table at word(self + 0xA0) with count u16_at(self + 0x9A) through 0x08C3FE50;
 // answers the found entry's +4 word, or -1 when the lookup returns null.
-GT_FUNCTION(0x08AF5668u, func_08AF5668, Word, (Game &game, Ptr<Object_088A7C20> self, u32 key, u32, u32 search_argument)) {
+GT_FUNCTION(0x08AF5668u, find_keyed_entry_value, Word, (Game &game, Ptr<Object_088A7C20> self, u32 key, u32, u32 search_argument)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C3FE50_result> node = find_keyed_entry_2(game, self->fA0, self->f9A, key, search_argument);
     u32 result = 0xFFFFFFFFu;

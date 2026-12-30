@@ -178,9 +178,9 @@ GT_FUNCTION(0x088931A0u, reset_row_records, Void, (Game &game, Ptr<Object_088931
     object->f8454 = 0u;
     for (u32 row = 0u; row != 4u; ++row) {
         const u32 offset = row * 0x3E8u;
-        func_08893AC8(game, object + 0x38u + offset);
-        func_08893AC8(game, object + 0x184u + offset);
-        func_08893AC8(game, object + 0x2D0u + offset);
+        clear_table_record_fields(game, object + 0x38u + offset);
+        clear_table_record_fields(game, object + 0x184u + offset);
+        clear_table_record_fields(game, object + 0x2D0u + offset);
     }
 }
 
@@ -204,7 +204,7 @@ GT_FUNCTION(0x088937E0u, swap_buffers_and_notify, Void, (Game &game, Ptr<Object_
     put(game, message + 0xCu, 0u);
     put(game, message + 0x10u, 0u);
     put8(game, message + 0x14u, 0u);
-    func_0889349C(game, object, message);
+    invoke_stored_callback(game, object, message);
 }
 
 // Reads an array from the stream at a1 (a count, then 32-byte elements) into the record a0 points to, and returns the

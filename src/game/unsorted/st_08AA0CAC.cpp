@@ -85,7 +85,7 @@ GT_FUNCTION(0x08AAACF4u, dispatch_to_type_handler, Void, (Game &game, Ptr<Object
         const FrameRegisters_r2146 saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
         const Ptr<Object_0897783C_object> first = *ref;
         const u32 value = call_virtual(game, first, 0xECu, {first}).v0;
-        handler = func_08AA9AC8(game, self, value);
+        handler = find_named_entry_value(game, self, value);
         const Ptr<Object_0897783C_object> second = *ref;
         if (second == 0u) gt_core_null_object_check(game);
         const u32 again = call_virtual(game, second, 0xECu, {second}).v0;

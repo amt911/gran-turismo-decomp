@@ -24,7 +24,7 @@ using namespace structured;
 // 0x088E06E8(self): does nothing unless func_088DAA84(self), the object at self+0x130 has +0x40 and +0x44 zero
 // and the 16-byte span from self+0x65C to self+0x660 is not below func_088DAA8C(self); then two passes
 // over the slots of self+0xC0 (stride 0x2F8), the second on the slots with 1 at +4.
-GT_FUNCTION(0x088E06E8u, func_088E06E8, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088E06E8u, update_race_slot_entries, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x088E0CB8u, reset_and_set_up_race, Void, (Game &game, Ptr<Object_08
     if (RaceParameter_race_type(game, body) == 2u) {
         const Ptr<Object_088CEF14_4> context = word(game, self + 0x14u);
         const u32 entry = RaceParameter_course_layout_no(game, body);
-        func_088FE528(game, context, entry);
+        update_race_table_result(game, context, entry);
         const Ptr<Object_0888E77C_2> observer = self->f5C8;
         if (observer != 0u) {
             const u32 slot = observer->f0->f34;
@@ -208,15 +208,15 @@ GT_FUNCTION(0x088E0CB8u, reset_and_set_up_race, Void, (Game &game, Ptr<Object_08
         func_088CEF50(game, pointer_cast<Object_088CEA34>(self->f5E8.f28.f18), value);
         func_088CEF58(game, pointer_cast<Object_088CEA34>(self->f5E8.f28.f18), value);
         if (func_088CEF48(game, pointer_cast<Object_088CEA34>(self->f5E8.f28.f18)) != 0u) {
-            const u32 stream = func_088CA548(game);
+            const u32 stream = get_forwarded_static_instance(game);
             func_088C97A4(game, stream, 0u, 0u);
         } else {
-            const u32 stream = func_088CA548(game);
+            const u32 stream = get_forwarded_static_instance(game);
             func_088C97A4(game, stream, 0u, 1u);
         }
-        func_088CFDC8(game, pointer_cast<Object_088CEA34>(self->f5E8.f28.f18));
+        reset_car_driver_parameter_state(game, pointer_cast<Object_088CEA34>(self->f5E8.f28.f18));
     } else {
-        const u32 stream = func_088CA548(game);
+        const u32 stream = get_forwarded_static_instance(game);
         func_088C97A4(game, stream, 0u, 0u);
     }
 
@@ -340,7 +340,7 @@ GT_FUNCTION(0x088E0CB8u, reset_and_set_up_race, Void, (Game &game, Ptr<Object_08
 
 // (race): per-frame pass over the race's cars (0x2F8 bytes each) that fills the 0x38-byte record of the first car that qualifies.
 // race is the race object; a1 is carried only between calls whose declared parameters do not read it.
-GT_FUNCTION(0x088E1808u, func_088E1808, Void, (Game &game, Ptr<Object_08865F04_2> race)) {
+GT_FUNCTION(0x088E1808u, poll_race_car_entries, Void, (Game &game, Ptr<Object_08865F04_2> race)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_088E8394_1, local_0, 0u);
     if (is_query_true_and_both_flagged(game, race->f5E8.f28.f2C.f4) == 0u) return;
@@ -381,7 +381,7 @@ GT_FUNCTION(0x088E1808u, func_088E1808, Void, (Game &game, Ptr<Object_08865F04_2
         }
         const u32 state = car->f1C;
         if (state != 1u) continue;
-        if (func_088E8394(game, car, &local_0) == 0u) continue;
+        if (validate_qualifying_car_record(game, car, &local_0) == 0u) continue;
         const u32 kind = car->f4;
         if (kind != 0u) {
             if (kind == 1u && local_0.f0 == 0u) stamp_entry_end_time(game, race, number);
@@ -469,7 +469,7 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
     const auto open_event = [&] {
         if (session() == 0u || race->f5B9 != 0u) return false;
         copy_shared_state(game, session(), word(game, race + 0x130u), word(game, race + 0x30u));
-        func_088E1808(game, race);
+        poll_race_car_entries(game, race);
         if (race->f5BB != 0u || race->f5B5 == 0u) return false;
         const u32 opened = get_start_blocking_reason(game, race);
         race->f5B0 = opened;
@@ -569,7 +569,7 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
             const Ptr<Object_088DB5CC_1> object = race->f5CC;
             call_virtual(game, object, 0x24u, {object});
         }
-        if (race->f5E8.f28.f18 != 0u) func_088D00B0(game, pointer_cast<Object_088CEA34>(race->f5E8.f28.f18), pointer_cast<u8>(race->f5E8.f28.f8));
+        if (race->f5E8.f28.f18 != 0u) update_car_track_progress_state(game, pointer_cast<Object_088CEA34>(race->f5E8.f28.f18), pointer_cast<u8>(race->f5E8.f28.f8));
         if (race->f5E8.f28.f20 != 0u) func_088E77AC(game);
         if (race->f5C8 != 0u && local_8 != 0u) {
             if (is_busy(game, race) == 0u || u8_at(game, race + 0x44u) != 0u) {
@@ -646,7 +646,7 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
         }
     }
     update_race_frame(game, race, second, now_low, now_high, word(game, frame.at(0xCu)));
-    if (race->f5BC == 0u && session() != 0u) func_088DE348(game, race);
+    if (race->f5BC == 0u && session() != 0u) shut_down_race_members(game, race);
     const u32 held = word(game, frame.at(0x10u));
     frame.close();
     gt_libc_page_heap_heap_unlock(game, held);

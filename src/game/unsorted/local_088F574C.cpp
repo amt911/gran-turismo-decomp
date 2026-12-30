@@ -66,10 +66,10 @@ GT_FUNCTION(0x08937918u, read_record_data_from_file, Word, (Game &game, Ptr<Obje
     GT_LOCAL(u8, path, 8u);
     Class_08CD7B80_construct(game, file);
     libc_strcpy(game, address_of(path), self + 0xCu);
-    func_08B7B9AC(game, &path, text_08CA2220);
+    append_c_string_at_end(game, &path, text_08CA2220);
     Ptr<Object_0880D054_2> buffer = 0u;
     if (signed_of(func_08B0C99C(game, file, address_of(path), 0u, 0u)) >= 0) {
-        func_08B0C5C0(game, file, 0u, record->f4, 0u);
+        seek_file(game, file, 0u, record->f4, 0u);
         buffer = func_08937AF4(game, record->f8);
         GT_LOCAL(u32[2], request, 0u);  // {buffer, size}
         request[1] = record->f8;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A08B2Cu, mColorFace_destroy_2, Word, (Game &game, Ptr<Object_089
     self->f38 = methods_08CBC4C0;
     GT_FRAME(0x20u);
     destroy_range_and_free(game, address_of(self->face_color));
-    func_08C12060(game, self->f100.f0, self->f100.f4);
+    destroy_element_range_2(game, self->f100.f0, self->f100.f4);
     if (const u32 data = self->f100.f0; data != 0u) gt_libc_free(game, data);
     for (const u32 vector : {244u, 232u}) {
         func_08BEEA84(game, word(game, self + vector), word(game, self + vector + 4u));

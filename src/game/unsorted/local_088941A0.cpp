@@ -63,7 +63,7 @@ GT_FUNCTION(0x088FE08Cu, load_and_relocate_file, Void, (Game &game, Ptr<Object_0
     reset_fields_and_records(game, sp + 0x80u);
     free_held_block(game, pointer_cast<Object_088FDF98>(out));
     if (pair_member != 0u) {
-        func_08B10170(game, sp + 0xC0u, source, pair_member, wanted, 1u);
+        build_file_record_with_empty_ranges(game, sp + 0xC0u, source, pair_member, wanted, 1u);
         copy_3c(game, sp + 0x40u, sp + 0xC0u);
         copy_3c(game, sp + 0x80u, sp + 0x40u);
     } else {

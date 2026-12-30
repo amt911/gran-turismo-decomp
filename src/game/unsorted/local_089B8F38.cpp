@@ -64,7 +64,7 @@ GT_FUNCTION(0x089B8F38u, replace_node, Void, (Game &game, Ptr<Object_089B8F38> s
     unlock_mutex_2(game, pointer_cast<Object_08B34584>(&g_08CF4C2C));
     const Ptr<Object_08808D54> object = self->f4;
     const u32 described = func_08A7BCC0(game, holder);
-    func_08A7DE18(game, object, described);
+    remove_registry_entry_by_key(game, object, described);
     gt_core_object_release(game, pointer_cast<Object_08A5B970>(holder));
     // The asm loads the function from node's vtable before 0x08A7BDB0 runs (its delay slot), not from the answer.
     const u32 function = node->f0->f108;

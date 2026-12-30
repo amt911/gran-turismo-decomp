@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A0D048u, get_rectangle, Void, (Game &game, u32 object, u32 out0,
     halfword_outputs(game, object, 0x118u, out0, out1, out2, out3);
 }
 
-// Constructor of the object at self: sets its table and members; ends in func_08C22DDC on the member at +0x24.
+// Constructor of the object at self: sets its table and members; ends in reserve_thread_scope_vector on the member at +0x24.
 GT_FUNCTION(0x08A62B98u, hThread_construct_2, Word, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A62B98u, hThread_construct_2, Word, (Game &game, Ptr<hThread> se
     gt_core_holder_copy_2(game, self + 0x54u, &g_08CF6ED8);
     put8(game, self + 0x58u, g_08CFF20C);
     frame.close();
-    return func_08C22DDC(game, member, 0xAu);
+    return reserve_thread_scope_vector(game, member, 0xAu);
 }
 
 // Returns the count at self->0x30->0x30->0x18 and stores it plus one there, reporting null links on the way.
