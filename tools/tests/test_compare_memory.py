@@ -68,3 +68,16 @@ def test_the_list_of_stacks_and_the_program(tmp_path: Path, capsys):
     (tmp_path / "b.bin").write_bytes(memory({BASE: 4}))
     assert main([str(tmp_path / "a.bin"), str(tmp_path / "b.bin"), str(tmp_path / "s.txt")]) == 1
     assert "1 words differ" in capsys.readouterr().out
+
+
+def test_the_memory_of_the_lists_is_left_out_when_it_is_said(tmp_path: Path):
+    """Without lists of commands nobody writes there, and the words that say where the open list goes stay behind."""
+    lists = BASE + 0x1000
+    for name, words in {"a": {lists: 5, BASE + 0x3800: 9}, "b": {BASE + 0x3800: 9}, "c": {BASE + 0x3800: 8}}.items():
+        (tmp_path / name).write_bytes(memory(words))
+    (tmp_path / "stacks").write_text("")
+    (tmp_path / "lists").write_text(f"{lists:x} {lists + 0x100:x}\n")
+    a, b, c, stacks, where = (str(tmp_path / name) for name in ("a", "b", "c", "stacks", "lists"))
+    assert main([a, b, stacks]) == 1
+    assert main([a, b, stacks, "--lists", where]) == 0
+    assert main([a, c, stacks, "--lists", where]) == 1

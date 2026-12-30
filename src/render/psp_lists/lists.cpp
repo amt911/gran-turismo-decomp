@@ -114,6 +114,7 @@ GT_FUNCTION(0x08B58EE4u, PspLists_end_list, Void, (Game &game)) {
     const Ptr<render::State> state = &render_state;
     state->ended_list = state->open_list;
     const Ptr<render::List> next = render::write(state, render::command(Command::Finish), render::command(Command::End)) + 8u;
+    render::end_picture();
     const Ptr<render::OpenList> outer = state->open_list->outer;
     state->open_list = outer;
     if (outer != 0u) {  // it goes on after the one that ends here
@@ -148,6 +149,7 @@ GT_FUNCTION(0x08B58F84u, PspLists_begin_list, Void, (Game &game)) {
     open->outer = outer;
     open->jump = 0u;
     render_state->open_list = open;
+    render::begin_picture(start);
     render_state->f38 = 0u;
     render_state->f3C = 0u;
     // The view's matrix is always the identity (three numbers to a column): the game puts the camera in the world's one.

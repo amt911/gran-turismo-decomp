@@ -14,6 +14,8 @@
 // debugging aid to find the words that identify a screen (game data: keep the directory out of git).
 #include "pad_script.hpp"
 
+#include "draw/direct.hpp"
+
 #include "pad_record.hpp"
 #include "pad_sequence.hpp"
 #include "psprecomp/runtime.hpp"
@@ -154,6 +156,10 @@ void ram_dump(psprecomp::Runtime &runtime, std::uint64_t vblank) {
     // Where the emulated stacks are: tools/compare_memory.py leaves them out.
     std::ofstream stacks(std::filesystem::path(plan.directory) / ("stacks_" + std::to_string(vblank) + ".txt"));
     for (const auto &[from, to] : kernel_thread_stacks()) stacks << std::hex << from << ' ' << to << '\n';
+    if (gt::draw::direct()) {
+        std::ofstream lists(std::filesystem::path(plan.directory) / ("lists_" + std::to_string(vblank) + ".txt"));
+        for (const auto &[from, to] : gt::draw::list_memory()) lists << std::hex << from << ' ' << to << '\n';
+    }
     std::fprintf(stderr, "[ram-dump] vblank %llu\n", static_cast<unsigned long long>(vblank));
 }
 

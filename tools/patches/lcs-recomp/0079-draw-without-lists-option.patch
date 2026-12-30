@@ -1,0 +1,44 @@
+GT patch: [Rendering] Direct (true unless the file says no), with NativeGE=true only: the game's pictures go to the renderer without the PSP's lists of commands (host/draw/direct.hpp).
+
+--- a/lcs/host/lcs_render_config.cpp
++++ b/lcs/host/lcs_render_config.cpp
+@@ -293,6 +293,10 @@
+             warning(config, line, "Rendering.AnisotropicFiltering must be between 1 and 16");
+         return;
+     }
++    if (key == "direct") {  // GT patch 0079
++        if (!parse_bool(value, config.rendering.direct)) warning(config, line, "Rendering.Direct expects true or false");
++        return;
++    }
+     if (key == "keeptemporaljitter") {  // GT patch 0048
+         if (!parse_bool(value, config.rendering.keep_temporal_jitter))
+             warning(config, line, "Rendering.KeepTemporalJitter expects true or false");
+@@ -518,6 +522,10 @@
+     return resolve_display_surface_dimensions(lcs_render_configuration().display);
+ }
+ 
++bool rendering_direct() noexcept {  // GT patch 0079
++    const auto &rendering = lcs_render_configuration().rendering;
++    return rendering.direct && rendering.dx12_ge_color;
++}
+ bool rendering_keep_temporal_jitter() noexcept {  // GT patch 0048
+     return lcs_render_configuration().rendering.keep_temporal_jitter;
+ }
+--- a/lcs/host/lcs_render_config.hpp
++++ b/lcs/host/lcs_render_config.hpp
+@@ -76,6 +76,7 @@
+ // Extra mip bias from Rendering.TextureLodBias, clamped to -8..8.
+ [[nodiscard]] float rendering_texture_lod_bias() noexcept;
+ [[nodiscard]] bool rendering_keep_temporal_jitter() noexcept;  // GT patch 0048
++[[nodiscard]] bool rendering_direct() noexcept;  // GT patch 0079: the pictures without the PSP's lists, with NativeGE only
+ 
+ [[nodiscard]] float view_distance_scale() noexcept;
+ 
+@@ -110,6 +111,7 @@
+     // GT patch 0048: GT shifts its 3D projection by half a pixel on every other frame (temporal anti-aliasing the
+     // PSP's slow LCD blended); on a modern screen it is a side-to-side wobble. Off by default: the GPU path drops it.
+     bool keep_temporal_jitter{false};
++    bool direct{true};
+     // LOD distance (TheCamera+224), far clip (RwCamera+132), fog plane (RwCamera+136).
+     float view_distance{1.0f};
+     std::uint32_t msaa{4u};
