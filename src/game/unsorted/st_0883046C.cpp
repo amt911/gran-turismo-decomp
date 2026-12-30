@@ -206,7 +206,7 @@ GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 source, s32 
     if (count <= 0) return;
     func_088354AC(game, address_of(local_0), source);
     func_08969244(game, address_of(local_4), address_of(list->f0));
-    const Ptr<Object_088350E4> record = local_0;
+    const Ptr<mRaceFadeActor> record = local_0;
     u32 name = local_4;
     if (record == 0u) {
         gt_core_null_object_check(game);

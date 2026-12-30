@@ -147,7 +147,7 @@ GT_FUNCTION(0x0880F1F4u, func_0880F1F4, Void, (Game &game, u32, u32 first, s32 c
 }
 
 // Destructor step of a node: restores its two vtables, destroys the object held at +0xE8/+0xEC and goes on in 0x0896BC0C.
-GT_FUNCTION(0x0880F5C8u, func_0880F5C8, Word, (Game &game, Ptr<Object_0880F55C> self)) {
+GT_FUNCTION(0x0880F5C8u, func_0880F5C8, Word, (Game &game, Ptr<mRaceDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CB97A8;
@@ -159,14 +159,14 @@ GT_FUNCTION(0x0880F5C8u, func_0880F5C8, Word, (Game &game, Ptr<Object_0880F55C> 
             self->fE8 = 0u;
         }
     }
-    return func_0896BC0C(game, pointer_cast<Object_0896BABC>(self));
+    return func_0896BC0C(game, pointer_cast<mWidget>(self));
 }
 
 // Constructor of the node at `self`: sets its vtables, creates and initialises its 0x2E0-byte state (+0xE8) and points
 // +0xEC at the static holder of that state.
-GT_FUNCTION(0x0880FCD8u, func_0880FCD8, Void, (Game &game, Ptr<Object_0880F55C> self)) {
+GT_FUNCTION(0x0880FCD8u, func_0880FCD8, Void, (Game &game, Ptr<mRaceDisplayFace> self)) {
     GT_FRAME(0x10u);
-    func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
+    func_0896BDF8(game, pointer_cast<mWidget>(self));
     self->f0 = methods_08CB97A8;
     self->f38 = methods_08CB99E0;
     const Ptr<Object_0880FCD8_state> state = static_cast<u32>(operator_new(game, 0x2E0u));

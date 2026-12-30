@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A7FCD0u, func_08A7FCD0, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, element_slot, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    const Ptr<Object_08A7D4E4> element = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> element = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, element, &g_08CF6FDC);
     element_slot = element;
     Holder_copy(game, &temporary, address_of(element_slot));
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A7FCD0u, func_08A7FCD0, Word, (Game &game, u32 self)) {
 }
 
 // Constructor: base 0x08A76ACC(self, a1), vtable 0x08CCFA70, member +0x14 from a1, then member +0x18 from a2 (tail call).
-GT_FUNCTION(0x08A80550u, func_08A80550, Void, (Game &game, Ptr<Object_08A80468> self, Ptr<u32> first, u32 second)) {
+GT_FUNCTION(0x08A80550u, func_08A80550, Void, (Game &game, Ptr<hMethodObject> self, Ptr<u32> first, u32 second)) {
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A80550u, func_08A80550, Void, (Game &game, Ptr<Object_08A80468> 
 }
 
 // Constructor like 0x08A80550, but the member at +0x18 is built by 0x08A802BC from a stack slot holding a2.
-GT_FUNCTION(0x08A80608u, func_08A80608, Void, (Game &game, Ptr<Object_08A80468> self, Ptr<u32> first, u32 second)) {
+GT_FUNCTION(0x08A80608u, func_08A80608, Void, (Game &game, Ptr<hMethodObject> self, Ptr<u32> first, u32 second)) {
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -151,10 +151,10 @@ GT_FUNCTION(0x08A83E34u, func_08A83E34, Word, (Game &game, Ptr<Object_08A83E34> 
 }
 
 // Constructor: base 0x08A5CFB8(self, a1), vtable 0x08CD2648, member +0x18 from a2, then member +0x1C from a3 (tail call).
-GT_FUNCTION(0x08A845C8u, func_08A845C8, Void, (Game &game, Ptr<Object_08A84508> self, u32 base_argument, Ptr<u32> first, Ptr<u32> second)) {
+GT_FUNCTION(0x08A845C8u, func_08A845C8, Void, (Game &game, Ptr<hLocalVariable> self, u32 base_argument, Ptr<u32> first, Ptr<u32> second)) {
     {
         GT_FRAME(0x10u);
-        func_08A5CFB8(game, pointer_cast<Object_08A5CFB8>(self), base_argument);
+        func_08A5CFB8(game, pointer_cast<hVariable>(self), base_argument);
         self->f0 = methods_08CD2648;
         Holder_copy_3(game, self + 0x18u, first);
     }
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08A845C8u, func_08A845C8, Void, (Game &game, Ptr<Object_08A84508> 
 
 // Asks the object at self+0x14 (virtual +8); if it answers non-zero, calls its virtual +0xC and then tail-calls the
 // virtual +0xC0 of `self` (a0) with a1.
-GT_FUNCTION(0x08A853D0u, func_08A853D0, Word, (Game &game, Ptr<Object_08A84CD0> self, u32 value)) {
+GT_FUNCTION(0x08A853D0u, func_08A853D0, Word, (Game &game, Ptr<hIterator> self, u32 value)) {
     u32 result = 0u;
     u32 target = 0u;
     {

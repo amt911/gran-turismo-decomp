@@ -72,7 +72,7 @@ using namespace st_089EB064;
 
 // Under the lock 0x08CF575C, walks the cells of the rectangle of columns +0x1B8..+0x1BC and rows +0x1C0..+0x1C4 of
 // `self` (a0), hands each cell's object to 0x08A009CC with `target` (a1) and serves the pending request at +0x1D8.
-GT_FUNCTION(0x089EB064u, func_089EB064, Word, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> target)) {
+GT_FUNCTION(0x089EB064u, func_089EB064, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> target)) {
     u32 result = 0u;
     constexpr u32 lock = &g_08CF575C;
     {
@@ -225,7 +225,7 @@ GT_FUNCTION(0x089EEA4Cu, MGraphFace_changePoints, Void, (Game &game, u32, u32 re
 
 // Initialises `self` (a0): resets the holders at +0x240/+0x244, runs the base setup and, with a `source` (a1), copies its
 // settings from +0x22C to +0x264.
-GT_FUNCTION(0x089F01F4u, func_089F01F4, Void, (Game &game, Ptr<Object_089EDA30> self, Ptr<Object_0896E9F4_1> source)) {
+GT_FUNCTION(0x089F01F4u, func_089F01F4, Void, (Game &game, Ptr<mGraphFace> self, Ptr<Object_0896E9F4_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, first, 4u);
     func_089E4C14(game, &first, &g_08CF6ED8);
@@ -289,7 +289,7 @@ GT_FUNCTION(0x089F07B8u, func_089F07B8, Void, (Game &game, Ptr<Object_089F07B8> 
 
 // Constructs the object (a0) from a1: a vector at +0x20 of `count` (a2) elements, converted from and then reset to the
 // entries of the array of holders `source` (a3).
-GT_FUNCTION(0x089F12C4u, func_089F12C4, Void, (Game &game, Ptr<Object_089F0C90> self, Ptr<u32> parent, u32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x089F12C4u, func_089F12C4, Void, (Game &game, Ptr<mFunctionEvent> self, Ptr<u32> parent, u32 count, Ptr<u32> source)) {
     GT_FRAME(0x40u);
     const Ptr<Object_089F1120_range> vector = self + 0x20u;
     const u32 bytes = count * 4u;
@@ -325,7 +325,7 @@ GT_FUNCTION(0x089F12C4u, func_089F12C4, Void, (Game &game, Ptr<Object_089F0C90> 
 // 0x089FDAB0 with a0.
 GT_FUNCTION(0x089F14D0u, func_089F14D0, Word, (Game &game, u32 owner, u32 parent, u32 count, Ptr<u32> source)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_089F0C90> object = allocate_memory(game, 0x2Cu, 4u);
+    const Ptr<mFunctionEvent> object = allocate_memory(game, 0x2Cu, 4u);
     func_089F12C4(game, object, parent, count, source);
     const u32 slot = frame.at(0u);
     put(game, slot, object);

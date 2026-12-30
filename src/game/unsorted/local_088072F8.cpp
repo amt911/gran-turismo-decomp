@@ -75,7 +75,7 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x17Cu);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x16Cu);
         const u32 pointer_slot = 0x12Cu - 0xB4u;
-        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
+        const Ptr<stArray> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0xAu);
         put(game, frame.at(pointer_slot), entry);
         Holder_copy_6(game, frame.at(0x12Cu), frame.at(pointer_slot));
@@ -103,7 +103,7 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x17Cu);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x170u);
         const u32 pointer_slot = 0xF0u - 0xB4u;
-        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
+        const Ptr<stArray> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0xAu);
         put(game, frame.at(pointer_slot), entry);
         Holder_copy_6(game, frame.at(0xF0u), frame.at(pointer_slot));
@@ -114,7 +114,7 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x17Cu);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x170u);
         const u32 pointer_slot = 0xECu - 0xB4u;
-        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
+        const Ptr<stArray> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0xAu);
         put(game, frame.at(pointer_slot), entry);
         Holder_copy_6(game, frame.at(0xECu), frame.at(pointer_slot));
@@ -142,7 +142,7 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x16Cu);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x168u);
         const u32 pointer_slot = 0xC0u - 0xB4u;
-        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
+        const Ptr<stArray> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0x5Au);
         put(game, frame.at(pointer_slot), entry);
         Holder_copy_6(game, frame.at(0xC0u), frame.at(pointer_slot));
@@ -153,7 +153,7 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x170u);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x168u);
         const u32 pointer_slot = 0xBCu - 0xB4u;
-        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
+        const Ptr<stArray> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0x5Au);
         put(game, frame.at(pointer_slot), entry);
         Holder_copy_6(game, frame.at(0xBCu), frame.at(pointer_slot));
@@ -164,7 +164,7 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x174u);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x168u);
         const u32 pointer_slot = 0xB8u - 0xB4u;
-        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
+        const Ptr<stArray> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0x66u);
         put(game, frame.at(pointer_slot), entry);
         Holder_copy_6(game, frame.at(0xB8u), frame.at(pointer_slot));
@@ -175,7 +175,7 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         u32 source = frame.at(0x178u);
         const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x168u);
         const u32 pointer_slot = 0xB4u - 0xB4u;
-        const Ptr<Object_08A56884> entry = allocate_memory(game, 0x44u, 4u);
+        const Ptr<stArray> entry = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0x5Au);
         put(game, frame.at(pointer_slot), entry);
         Holder_copy_6(game, frame.at(0xB4u), frame.at(pointer_slot));

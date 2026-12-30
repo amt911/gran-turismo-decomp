@@ -19,7 +19,7 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x0880E024u, func_0880E024, Float, (Game &game, Ptr<Object_0880E024> holder, Ptr<Object_0880E024_1> target, u32 index, u32 number, float first, float second)) {
+GT_FUNCTION(0x0880E024u, func_0880E024, Float, (Game &game, Ptr<Object_0880E024> holder, Ptr<mImageShape> target, u32 index, u32 number, float first, float second)) {
     GT_FRAME(0x30u);
     const Ptr<Vector4> table = holder->f0;
     const s32 count = trunc_w_s(table->z);

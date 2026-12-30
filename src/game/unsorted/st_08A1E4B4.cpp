@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A1ED00u, MAX_LAPTIME1000_UseLogoFont, Void, (Game &game, u32, u3
 
 // Detaches the object (+0x14) and count (+0x18) of `self`; with a count, calls the object's virtual +0x34 (with 0.0f) and then
 // tail calls its virtual +0x38, both with (object, count).
-GT_FUNCTION(0x08A20858u, func_08A20858, Void, (Game &game, Ptr<Object_08A20858> self)) {
+GT_FUNCTION(0x08A20858u, func_08A20858, Void, (Game &game, Ptr<mStreamPlayer> self)) {
     Ptr<Object_08A20858_object> object = 0u;
     u32 count = 0u;
     u32 next = 0u;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A208CCu, func_08A208CC, Word, (Game &game, Ptr<Object_08A208CC> 
 }
 
 // Constructor of `self`: base 0x08A76ACC, its vtable, 1.0f at +0x1C and nothing held at +0x14 / +0x18.
-GT_FUNCTION(0x08A2150Cu, func_08A2150C, Word, (Game &game, Ptr<Object_08A2150C> self)) {
+GT_FUNCTION(0x08A2150Cu, func_08A2150C, Word, (Game &game, Ptr<mSoundEffect> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f1C = 1.0f;
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A23E9Cu, func_08A23E9C, Word, (Game &game, Ptr<Object_0881C378> 
 }
 
 // Destructor of `self` (same code as 0x08A23E9C): releases its helper, then tail calls 0x08A780B0.
-GT_FUNCTION(0x08A23F00u, func_08A23F00, Word, (Game &game, Ptr<Object_08A23F00> self)) {
+GT_FUNCTION(0x08A23F00u, func_08A23F00, Word, (Game &game, Ptr<mEngineSound> self)) {
     {
         GT_FRAME(0x10u);
         release_helper_581(game.rt, game.ctx, self);
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08A23F00u, func_08A23F00, Word, (Game &game, Ptr<Object_08A23F00> 
 }
 
 // Deleting destructor of `self`: releases its helper, runs 0x08A780B0 and frees the 0x1C bytes through 0x08A5BC54.
-GT_FUNCTION(0x08A23F64u, func_08A23F64, Void, (Game &game, Ptr<Object_08A23F00> self)) {
+GT_FUNCTION(0x08A23F64u, func_08A23F64, Void, (Game &game, Ptr<mEngineSound> self)) {
     {
         GT_FRAME(0x10u);
         release_helper_581(game.rt, game.ctx, self);

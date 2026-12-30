@@ -76,11 +76,11 @@ float lookup_float(Game &game, u32 self, u32 index, u32 offset) {
 
 } // namespace
 
-GT_FUNCTION(0x0880A048u, func_0880A048, Word, (Game &game, Ptr<Object_08809BB0> self)) {
+GT_FUNCTION(0x0880A048u, func_0880A048, Word, (Game &game, Ptr<mRenderControl> self)) {
     return store_vtables_and_release(game, self, 0x118u, methods_08CB9C78, methods_08CB9ED0, 0x08A0298Cu);
 }
 
-GT_FUNCTION(0x0880BDC8u, func_0880BDC8, Word, (Game &game, Ptr<Object_0880B9D0> self)) {
+GT_FUNCTION(0x0880BDC8u, func_0880BDC8, Word, (Game &game, Ptr<mSceneFace> self)) {
     return store_vtables_and_release(game, self, 0xE8u, methods_08CBA148, methods_08CBA380, 0x0896BC0Cu);
 }
 

@@ -24,7 +24,7 @@ using namespace structured;
 
 // Dispatches the virtual at +0x11C of self's vtable with (self, other), then sets the member
 // at self+0x1C to other's pointer with 0x08A5BAD8 when it differs, marks +0x14 = 0 and +0x18 = 1.
-GT_FUNCTION(0x08A93CC8u, func_08A93CC8, Word, (Game &game, Ptr<Object_08A93698> self, Ptr<Object_08A93CC8_1> other)) {
+GT_FUNCTION(0x08A93CC8u, func_08A93CC8, Word, (Game &game, Ptr<hByteStream> self, Ptr<Object_08A93CC8_1> other)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     call_slot(game, self, 0x11Cu, {self, other});
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A93CC8u, func_08A93CC8, Word, (Game &game, Ptr<Object_08A93698> 
 
 // Runs the base constructor 0x08A76ACC(self, value), stores the low byte of value at
 // self+0x14, sets the vtable at self to 0x08CD21A8; returns the vtable address.
-GT_FUNCTION(0x08A95A6Cu, func_08A95A6C, Word, (Game &game, Ptr<Object_08A95A6C> self, u32 value)) {
+GT_FUNCTION(0x08A95A6Cu, func_08A95A6C, Word, (Game &game, Ptr<hByte> self, u32 value)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A97260u, func_08A97260, Void, (Game &game, Ptr<Object_089382B0_1
 
 // Runs the base constructor 0x08A76ACC(self, value), stores the low byte of value at
 // self+0x14, sets the vtable at self to 0x08CBCC00; returns the vtable address.
-GT_FUNCTION(0x08A9737Cu, func_08A9737C, Word, (Game &game, Ptr<Object_08A9737C> self, u32 value)) {
+GT_FUNCTION(0x08A9737Cu, func_08A9737C, Word, (Game &game, Ptr<hBool> self, u32 value)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08A984F8u, func_08A984F8, Word, (Game &game, u32 self, u32 value, 
 
 // Installs the vtable 0x08CB7108, prepares the vector at self+0x14 with 0x08B856B0(base, size, sp),
 // releases its buffer with 0x08A5BC54(base, byte size, 4) when the base is nonzero, then 0x08A780B0(self).
-GT_FUNCTION(0x08A9893Cu, func_08A9893C, Word, (Game &game, Ptr<Object_08A987EC> self)) {
+GT_FUNCTION(0x08A9893Cu, func_08A9893C, Word, (Game &game, Ptr<hArray> self)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const Ptr<Object_089E8408_current> range = address_of(self->f14);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A9893Cu, func_08A9893C, Word, (Game &game, Ptr<Object_08A987EC> 
 
 // Installs the vtable 0x08CB7108, prepares the vector at self+0x14 with 0x08B856B0(base, size, sp),
 // releases its buffer with 0x08A5BC54(base, byte size, 4) when the base is nonzero, then 0x08A780B0(self).
-GT_FUNCTION(0x08A989B4u, func_08A989B4, Word, (Game &game, Ptr<Object_08A987EC> self)) {
+GT_FUNCTION(0x08A989B4u, func_08A989B4, Word, (Game &game, Ptr<hArray> self)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const Ptr<Object_089E8408_current> range = address_of(self->f14);

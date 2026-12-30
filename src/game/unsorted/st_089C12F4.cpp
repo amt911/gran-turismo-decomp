@@ -46,7 +46,7 @@ GT_FUNCTION(0x089C12F4u, func_089C12F4, Void, (Game &game, Ptr<Object_089C12F4> 
 }
 
 // Stores `object` at self+0x78 and tail-calls 0x0896A35C(object, self+0x80, self+0x84, self+0x88, self+0x8C).
-GT_FUNCTION(0x089C172Cu, func_089C172C, Void, (Game &game, Ptr<Object_089C172C> self, u32 object)) {
+GT_FUNCTION(0x089C172Cu, func_089C172C, Void, (Game &game, Ptr<mMoveActor> self, u32 object)) {
     self->f78 = object;
     func_0896A35C(game, object, address_of(self->f80.f0), address_of(self->f80.f4), address_of(self->f80.f8), address_of(self->f80.fC));
 }

@@ -25,7 +25,7 @@ using namespace structured;
 // floats at 0x08CE29F0) and func_089DAEA0 with a running sum. Then (also for 14) the decimal digits of min(value,
 // 9999999), least significant first, go to slots 0, 2 .. 12: func_089DB078(object, slot; the entry's floats from the digit's
 // entry) - or the 0x08CE29F0 floats once the number ran out - and object->+0xE0 |= 0x4000.
-GT_FUNCTION(0x08810010u, func_08810010, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880E024_1> object, u32 value)) {
+GT_FUNCTION(0x08810010u, func_08810010, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<mImageShape> object, u32 value)) {
     GT_FRAME(0x40u);
     if (object == 0u) return;
     constexpr u32 kBlank = &g_08CE29F0;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08810010u, func_08810010, Void, (Game &game, Ptr<Object_0880DBCC> 
 // Digit display update: owner holds the table pointer at +0x224, target is the object (null does nothing), value the number
 // (saturated to 99), limit the max (saturated to 99) and flag shows 0/1 for non-positive values. Splits both into tens and ones,
 // switches the object's mode when it differs from the current one and draws the digit records at slots 0, 2, 6 and 8.
-GT_FUNCTION(0x088103DCu, func_088103DC, Void, (Game &game, Ptr<Object_0880DBCC> owner, Ptr<Object_0880E024_1> target, u32 value, u32 limit_arg, u32 flag)) {
+GT_FUNCTION(0x088103DCu, func_088103DC, Void, (Game &game, Ptr<Object_0880DBCC> owner, Ptr<mImageShape> target, u32 value, u32 limit_arg, u32 flag)) {
     GT_FRAME(0x30u);
     if (target == 0u) return;
     const s32 number = signed_of(value);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x088103DCu, func_088103DC, Void, (Game &game, Ptr<Object_0880DBCC> 
 // Lays out a lap time (milliseconds) as glyphs of the font self+0x224 in the text object (nothing when text is null):
 // rebuilds the layout (20 slots with a sign column, else 18) when the window's slot count differs, then draws the
 // digits with 0x089DB078 (seven dashes past 336 hours) and ends in the tail call 0x089DB5CC.
-GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> self, Ptr<Object_0880E024_1> text, u32 time_arg, Ptr<Object_08811684_3> unsigned_tail, Ptr<Object_08811684_3> signed_tail, u32 sign_mode)) {
+GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> self, Ptr<mImageShape> text, u32 time_arg, Ptr<Object_08811684_3> unsigned_tail, Ptr<Object_08811684_3> signed_tail, u32 sign_mode)) {
     const s32 time = static_cast<s32>(time_arg);
     if (text == 0u) return;
     GT_FRAME(0x50u);
@@ -306,7 +306,7 @@ GT_FUNCTION(0x08811D30u, func_08811D30, Void, (Game &game, u32, u32 a1, u32 coun
 // index < 0, else dimmed by self[0x10] when dim != 0; 1.0f or 0.5f when flag == 0) and the key's glyph.
 GT_FUNCTION(0x08812A8Cu, func_08812A8C, Void, (Game &game, Ptr<Object_08812A8C> self, u32 key, u32 flag, u32 index, u32 dim)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_0880E024_1> window = self->f48;
+    const Ptr<mImageShape> window = self->f48;
     if (window == 0u) return;
     const Ptr<Object_08812A8C_list> list = address_of(self->f21C);
     if (func_089DDC94(game, window) != 4u) {
@@ -351,7 +351,7 @@ GT_FUNCTION(0x08812A8Cu, func_08812A8C, Void, (Game &game, Ptr<Object_08812A8C> 
 // record from func_08C7B018 (at +6 and +8, the first taken modulo 12 with its own marker row) as digits from the table at self[0x220].
 GT_FUNCTION(0x08812CECu, func_08812CEC, Void, (Game &game, Ptr<Object_08812CEC> self)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_0880E024_1> window = self->f40;
+    const Ptr<mImageShape> window = self->f40;
     if (window == 0u) return;
     const Ptr<Object_08812CEC_list> list = address_of(self->f220);
     if (func_089DDC94(game, window) != 0xEu) {
@@ -396,7 +396,7 @@ GT_FUNCTION(0x08812CECu, func_08812CEC, Void, (Game &game, Ptr<Object_08812CEC> 
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (window == 0u) return;`; `for (u32 i = 0u; i != 4u; ++i) {`; `if (n != word(rt, self + 0x27Cu)) {`
 GT_FUNCTION(0x08813044u, func_08813044, Void, (Game &game, Ptr<Object_08813044> self, Ptr<Object_08813044_1> q)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_0880E024_1> window = self->fA8;
+    const Ptr<mImageShape> window = self->fA8;
     if (window == 0u) return;
     const Ptr<Object_08813044_list> list = address_of(self->f220);
     if (func_089DDC94(game, window) != 0x10u) {

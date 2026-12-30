@@ -729,7 +729,7 @@ GT_FUNCTION(0x089D0704u, func_089D0704, Void, (Game &game, Ptr<Object_0896E9F4_1
     construct_with_strings(game, self);
 }
 
-GT_FUNCTION(0x089F9860u, func_089F9860, Word, (Game &game, Ptr<Object_089F78A4> self, s32 index)) {
+GT_FUNCTION(0x089F9860u, func_089F9860, Word, (Game &game, Ptr<mFaceColorInterpolator> self, s32 index)) {
     return insert_default_record(game, self, index);
 }
 

@@ -152,7 +152,7 @@ GT_FUNCTION(0x089C8EE0u, MManager_loadGpb, Word, (Game &game, u32, u32 source, u
 
 // Constructor of the object at a0: base class, vtable 0x08CBB888, its empty lists, two new 0x38-byte members named by the
 // strings at 0x08CA63AC / 0x08CA63BC, default settings, then runs every registered initialiser.
-GT_FUNCTION(0x089C99DCu, func_089C99DC, Void, (Game &game, Ptr<Object_089C72A0> object)) {
+GT_FUNCTION(0x089C99DCu, func_089C99DC, Void, (Game &game, Ptr<mManager> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08A69B3C, first_name, 8u);
@@ -172,7 +172,7 @@ GT_FUNCTION(0x089C99DCu, func_089C99DC, Void, (Game &game, Ptr<Object_089C72A0> 
     func_08977AE4(game, address_of(object->f38), &g_08CF6ED8);
 
     Symbol_from_text(game, &first_name, text_08CA63AC);
-    const Ptr<Object_08A7D4E4> first_block = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> first_block = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, first_block, &first_name.f0);
     put(game, frame.at(0xCu), first_block);
     Holder_copy(game, object + 0x3Cu, frame.at(0xCu));
@@ -180,7 +180,7 @@ GT_FUNCTION(0x089C99DCu, func_089C99DC, Void, (Game &game, Ptr<Object_089C72A0> 
 
     GT_LOCAL(Object_08A69B3C, second_name, 0u);
     Symbol_from_text(game, &second_name, text_08CA63BC);
-    const Ptr<Object_08A7D4E4> second_block = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> second_block = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, second_block, &second_name.f0);
     local_4 = second_block;
     Holder_copy(game, object + 0x40u, address_of(local_4));

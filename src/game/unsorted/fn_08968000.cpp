@@ -816,7 +816,7 @@ GT_FUNCTION(0x0896BA78u, func_0896BA78, Word, (Game &game)) {
 // the word at +0x80, func_08968F98 on the word at +0xD0, then the object at +0xCC - 0xC is released when it is not the
 // table 0x08D74FD0 (exchange_and_add answers > 0, else String_free_block); release +0xA0, func_089B8884(+0x84),
 // func_089BBAC8(a0), and free_memory(a0, 0xF0, 4). v0 = the last answer.
-GT_FUNCTION(0x0896BABCu, func_0896BABC, Void, (Game &game, Ptr<Object_0896BABC> self)) {
+GT_FUNCTION(0x0896BABCu, func_0896BABC, Void, (Game &game, Ptr<mWidget> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CB92F8;
     self->f38 = methods_08CB9530;
@@ -830,14 +830,14 @@ GT_FUNCTION(0x0896BABCu, func_0896BABC, Void, (Game &game, Ptr<Object_0896BABC> 
     }
     gt_core_holder_destroy(game, address_of(self->fA0));
     func_089B8884(game, address_of(self->f84));
-    func_089BBAC8(game, pointer_cast<Object_0896BA38>(self));
+    func_089BBAC8(game, pointer_cast<mNode>(self));
     free_memory(game, self);
 }
 
 // Initialises the object at a0: its vtable 0x08CB92F8 at +0 and 0x08CB9530 at +0x38 (the sub-object link), then the calls 0x08965B78 on
 // its +0x80 member and 0x08968F98 on its +0xD0 member. When the table at +0xCC is not the static one (0x08D74FD0), 0x08B60804 measures it,
 // and a non-positive answer reports through 0x08B8542C. Finally 0x08A5B9EC on +0xA0 and 0x089B8884 on +0x84 run, and 0x089BBAC8 on the object.
-GT_FUNCTION(0x0896BB6Cu, func_0896BB6C, Word, (Game &game, Ptr<Object_0896BABC> self)) {
+GT_FUNCTION(0x0896BB6Cu, func_0896BB6C, Word, (Game &game, Ptr<mWidget> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CB92F8;
     self->f38 = methods_08CB9530;
@@ -851,17 +851,17 @@ GT_FUNCTION(0x0896BB6Cu, func_0896BB6C, Word, (Game &game, Ptr<Object_0896BABC> 
     }
     gt_core_holder_destroy(game, address_of(self->fA0));
     func_089B8884(game, address_of(self->f84));
-    return func_089BBAC8(game, pointer_cast<Object_0896BA38>(self));
+    return func_089BBAC8(game, pointer_cast<mNode>(self));
 }
 
 // func_0896BDF8(this): constructor — base func_089BB804, vtables 0x08CB92F8 / 0x08CB9530, the size 128 x 128
 // at +0x70, the children +0x84 (func_089B883C), the null value +0xA0 (func_0897D9C0), the default flags
 // (+0xE0 / +0xE4), scales and anchors.
-GT_FUNCTION(0x0896BDF8u, func_0896BDF8, Void, (Game &game, Ptr<Object_0896BABC> self)) {
+GT_FUNCTION(0x0896BDF8u, func_0896BDF8, Void, (Game &game, Ptr<mWidget> self)) {
     constexpr u32 kNullValue = &g_08CF6ED8;
     constexpr u32 kEmptyString = &g_08D74FDC;
     GT_FRAME(0x10u);
-    (void)func_089BB804(game, pointer_cast<Object_0896BA38>(self));
+    (void)func_089BB804(game, pointer_cast<mNode>(self));
     self->f0 = methods_08CB92F8;
     self->f38 = methods_08CB9530;
     self->f7C = 128.0f;

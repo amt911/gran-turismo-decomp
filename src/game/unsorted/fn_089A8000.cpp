@@ -571,7 +571,7 @@ GT_FUNCTION(0x089A9654u, func_089A9654, Void, (Game &game, Ptr<Object_08809BB0_1
 
 // func_089A9DDC(this, x): clears every slot equal to x in the vector at +0x12C; when it held something and
 // is now all empty, func_08BF9054(vector, begin, end) empties it.
-GT_FUNCTION(0x089A9DDCu, func_089A9DDC, Void, (Game &game, Ptr<Object_08809C08_1> self, Ptr<Object_08809BB0> x)) {
+GT_FUNCTION(0x089A9DDCu, func_089A9DDC, Void, (Game &game, Ptr<Object_08809C08_1> self, Ptr<mRenderControl> x)) {
     const Ptr<Object_08BF9054> vec = address_of(self->f12C);
     Ptr<Object_089A9DDC_begin> begin = vec->f0;
     Ptr<u8> end = vec->f4;
@@ -1015,7 +1015,7 @@ GT_FUNCTION(0x089AB274u, func_089AB274, Word, (Game &game, Ptr<Object_08809BB0_1
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, kStateLock);
-        const Ptr<Object_089A6C20> target = bits(self->f18.f50);
+        const Ptr<mRootTransition> target = bits(self->f18.f50);
         if (target != 0u) (void)func_089A7414(game, target, self);
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kStateLock));
@@ -1257,7 +1257,7 @@ GT_FUNCTION(0x089ABF68u, func_089ABF68, Void, (Game &game, Ptr<Object_08809BB0_1
     GT_LOCAL(Object_089ABDCC_1, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     func_089AA658(game, address_of(local_4), self);
-    Ptr<Object_089A6C20> object = local_4;
+    Ptr<mRootTransition> object = local_4;
     if (object == 0u) (void)gt_core_null_object_check(game);
     if (func_089A717C(game, object) != 0u) {
         object = local_4;

@@ -282,7 +282,7 @@ GT_FUNCTION(0x08843BD0u, MRaceBuildParameter_addClientCandidate, Void, (Game &ga
 // Makes a 0x1C-byte object from `value` with 0x08844478 and hands it to the holder `output` through 0x08A76AB4.
 GT_FUNCTION(0x08844530u, func_08844530, Void, (Game &game, Ptr<u32> output, Ptr<Object_08844478_1> value)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08843B00> block = allocate_memory(game, 0x1Cu, 4u);
+    const Ptr<mRaceBuildParameter> block = allocate_memory(game, 0x1Cu, 4u);
     func_08844478(game, block, value);
     put(game, frame.at(0u), block);
     Holder_copy(game, output, frame.at(0u));

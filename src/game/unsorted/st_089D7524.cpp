@@ -40,13 +40,13 @@ GT_FUNCTION(0x089D86DCu, func_089D86DC, Word, (Game &game)) {
 }
 
 // Calls 0x08C04F64 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x08A10154 with self.
-GT_FUNCTION(0x089D8EB8u, func_089D8EB8, Word, (Game &game, Ptr<Object_089D83B8> self)) {
+GT_FUNCTION(0x089D8EB8u, func_089D8EB8, Word, (Game &game, Ptr<mInterpolator> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089D8EB8_answer> answer = func_08C04F64(game);
         if (answer->f14 != 0u) return answer;
     }
-    return func_08A10154(game, pointer_cast<Object_0896BA38>(self));
+    return func_08A10154(game, pointer_cast<mNode>(self));
 }
 
 // Returns 0x08CF0000 and tail-calls 0x089D9080 with the word at 0x08CF5294.
@@ -104,7 +104,7 @@ GT_FUNCTION(0x089DB588u, func_089DB588, Void, (Game &game, Ptr<Object_089DB588> 
 }
 
 // Copies the word at other+0x10 into self+0x150+0x10 after 0x089641C4(self+0x150), unless other is already self+0x150.
-GT_FUNCTION(0x089DB5CCu, func_089DB5CC, Void, (Game &game, Ptr<Object_0880E024_1> self, Ptr<Object_08811684_3> other)) {
+GT_FUNCTION(0x089DB5CCu, func_089DB5CC, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_08811684_3> other)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A0B050> member = address_of(self->f150);
     if (member != other) {
@@ -114,13 +114,13 @@ GT_FUNCTION(0x089DB5CCu, func_089DB5CC, Void, (Game &game, Ptr<Object_0880E024_1
 }
 
 // Calls 0x08C07064 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x0896BA38 with self.
-GT_FUNCTION(0x089DB74Cu, func_089DB74C, Word, (Game &game, Ptr<Object_0880E024_1> self)) {
+GT_FUNCTION(0x089DB74Cu, func_089DB74C, Word, (Game &game, Ptr<mImageShape> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089DB74C_answer> answer = func_08C07064(game);
         if (answer->f14 != 0u) return answer;
     }
-    return func_0896BA38(game, pointer_cast<Object_0896BA38>(self));
+    return func_0896BA38(game, pointer_cast<mNode>(self));
 }
 
 } // namespace gt::game

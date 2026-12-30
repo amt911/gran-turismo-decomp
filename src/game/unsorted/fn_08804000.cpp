@@ -533,7 +533,7 @@ GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 ou
     const u32 make = unit_table->f9C;
     low_word_before(game, unit_table);
     Symbol_from_text(game, &name, text_08C97DE4);
-    const Ptr<Object_08A695FC> block = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
     block->f0 = pointer_cast<u8>(methods_08CB6B88);
     low_word_before(game, methods_08CB6B88);
@@ -696,7 +696,7 @@ GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 de
     checked(target, text_08C97DD8);
     const u32 method = target->f0->f9C;
     Symbol_from_text(game, &local_0, text_08C97E48);
-    const Ptr<Object_08A695FC> object = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hSymbol> object = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = pointer_cast<u8>(methods_08CB6B88);
     GT_LOCAL(u32, pair_value, 8u);
@@ -738,7 +738,7 @@ GT_FUNCTION(0x0880714Cu, adhoc_init_0022D0_getBoardDA, Void, (Game &game, u32 ta
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 method = owner->f0->f9C;
     Symbol_from_text(game, &value, text_08C97E54);
-    const Ptr<Object_08A695FC> block = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
     block->f0 = pointer_cast<u8>(methods_08CB6B88);
     Symbol_copy(game, address_of(block->f14), &value.f0);

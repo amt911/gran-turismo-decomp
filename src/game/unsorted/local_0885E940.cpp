@@ -59,7 +59,7 @@ GT_FUNCTION(0x08870870u, func_08870870, Void, (Game &game, Ptr<Object_08870870> 
 
 // When flag 0x200 of the word at self+0x60 is set: stores the result of 0x08A0F8C8(self) at self+0x78, then runs 0x089C1A1C with
 // (self+0x80, 1.0f) if the byte at self+0xC8 is set, else with (self+0x90, the float at self+0xA0). Returns 0 when the flag is clear.
-GT_FUNCTION(0x089C1E34u, func_089C1E34, Word, (Game &game, Ptr<Object_089C172C> self)) {
+GT_FUNCTION(0x089C1E34u, func_089C1E34, Word, (Game &game, Ptr<mMoveActor> self)) {
     const u32 flags = self->f60 & 0x200u;
     if (flags == 0u) return flags;
     GT_FRAME(0x10u);

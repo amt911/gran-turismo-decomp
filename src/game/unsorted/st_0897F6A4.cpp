@@ -31,7 +31,7 @@ using namespace structured;
 // a0 = object, a1 = holder: under the heap lock, appends a node holding a copy of the string in the holder to the list at
 // object + 0x1E4, compares it with the list head's entry (0x08B36170), releases the temporary and unlocks; a non-zero
 // comparison calls 0x0897E2E0(object).
-GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_0897F6A4_1> holder)) {
+GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_0897F6A4_1> holder)) {
     constexpr u32 kLock = &g_08CF4100;
     constexpr u32 kEmptyRep = &g_08D74FD0;
     GT_FRAME(0x40u);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u3
         gt_core_holder_reset(game, &result_holder, default_holder);
         gt_core_holder_destroy(game, &default_holder);
     }
-    const Ptr<Object_089C72A0> target = target_holder;
+    const Ptr<mManager> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
     func_089C7F40(game, target, pointer_cast<Object_089C7F40_1>(&result_holder));
     gt_core_holder_destroy(game, &result_holder.f0);

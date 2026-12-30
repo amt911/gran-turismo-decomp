@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A2D338u, func_08A2D338, Void, (Game &game, Ptr<u32> out, u32 sou
 }
 
 // Constructor of the object (vtable 0x08CBE590) that also creates the singleton at 0x08CF6648 the first time.
-GT_FUNCTION(0x08A2DE64u, func_08A2DE64, Word, (Game &game, Ptr<Object_08A2DE64> object)) {
+GT_FUNCTION(0x08A2DE64u, func_08A2DE64, Word, (Game &game, Ptr<mPDINetwork> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CBE590;
@@ -157,12 +157,12 @@ GT_FUNCTION(0x08A2DE64u, func_08A2DE64, Word, (Game &game, Ptr<Object_08A2DE64> 
 }
 
 // Destructor of the object: drops the singleton if it was created, then 0x08A780B0(object).
-GT_FUNCTION(0x08A2E748u, func_08A2E748, Word, (Game &game, Ptr<Object_08A2DE64> object)) {
+GT_FUNCTION(0x08A2E748u, func_08A2E748, Word, (Game &game, Ptr<mPDINetwork> object)) {
     return destroy_with_singleton_582(game, object);
 }
 
 // Destructor of the object, the same code as 0x08A2E748: drops the singleton, then 0x08A780B0(object).
-GT_FUNCTION(0x08A2E7C4u, func_08A2E7C4, Word, (Game &game, Ptr<Object_08A2DE64> object)) {
+GT_FUNCTION(0x08A2E7C4u, func_08A2E7C4, Word, (Game &game, Ptr<mPDINetwork> object)) {
     return destroy_with_singleton_582(game, object);
 }
 

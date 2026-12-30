@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A2D068u, func_08A2D068, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, name, 0u);
     Symbol_from_text(game, &name, text_08CAC248);
-    const Ptr<Object_08A7D4E4> block = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> block = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, block, &name.f0);
     put(game, frame.at(4u), block);
     Holder_copy(game, self, frame.at(4u));
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A2D068u, func_08A2D068, Void, (Game &game, Ptr<u32> self)) {
 }
 
 // Destructor of the object at a0: releases its member (+0x14, owner at +0x18), runs 0x08A780B0 and frees the 0x1C bytes.
-GT_FUNCTION(0x08A2D5A0u, func_08A2D5A0, Void, (Game &game, Ptr<Object_08A2D540> self)) {
+GT_FUNCTION(0x08A2D5A0u, func_08A2D5A0, Void, (Game &game, Ptr<mPDINetworkUserId> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBE6A0;

@@ -31,9 +31,9 @@ using namespace structured;
 
 // Constructor of the object in a0: the base constructor 0x08A0FDD8, the two vtables, 1.0 at +0x80, 2.0 at +0x88 and the
 // other fields from +0x78 to +0x99 cleared.
-GT_FUNCTION(0x089F61A0u, func_089F61A0, Void, (Game &game, Ptr<Object_089F6128> object)) {
+GT_FUNCTION(0x089F61A0u, func_089F61A0, Void, (Game &game, Ptr<mFadeActor> object)) {
     GT_FRAME(0x10u);
-    func_08A0FDD8(game, pointer_cast<Object_089FF574>(object));
+    func_08A0FDD8(game, pointer_cast<mActor>(object));
     object->f0 = pointer_cast<Object_089F6270_table>(methods_08CC7E40);
     object->f38 = methods_08CC800C;
     object->f80 = 1.0f;
@@ -127,10 +127,10 @@ GT_FUNCTION(0x089FE344u, func_089FE344, Word, (Game &game, Ptr<Object_089E4B34> 
 
 // Constructor of the object in a0 with argument a1: the base 0x08A0D658, the two vtables, then 0x08A17B10 on the member
 // at +0x120.
-GT_FUNCTION(0x089FE4A8u, func_089FE4A8, Void, (Game &game, Ptr<Object_089FE458> object, u32 value)) {
+GT_FUNCTION(0x089FE4A8u, func_089FE4A8, Void, (Game &game, Ptr<mDBox> object, u32 value)) {
     {
         GT_FRAME(0x10u);
-        func_08A0D658(game, pointer_cast<Object_089A2528>(object));
+        func_08A0D658(game, pointer_cast<mBox>(object));
         object->f0 = methods_08CC84E0;
         object->f38 = methods_08CC8738;
     }
@@ -139,9 +139,9 @@ GT_FUNCTION(0x089FE4A8u, func_089FE4A8, Void, (Game &game, Ptr<Object_089FE458> 
 
 // Constructor of the object in a0: the base 0x08A0FDD8, the two vtables, the member at +0x78 built with its owner, 1 at
 // +0x94 and the byte at +0x98 cleared. Returns 1.
-GT_FUNCTION(0x089FF1C0u, func_089FF1C0, Word, (Game &game, Ptr<Object_089FF16C> object)) {
+GT_FUNCTION(0x089FF1C0u, func_089FF1C0, Word, (Game &game, Ptr<mCompositeActor> object)) {
     GT_FRAME(0x10u);
-    func_08A0FDD8(game, pointer_cast<Object_089FF574>(object));
+    func_08A0FDD8(game, pointer_cast<mActor>(object));
     object->f0 = methods_08CC73A8;
     object->f38 = methods_08CC7588;
     func_089B883C(game, address_of(object->f78), pointer_cast<Object_08808D54>(object));
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08A01014u, func_08A01014, Word, (Game &game, Ptr<Object_08A01014> 
 
 // Wraps float number a2 of the array at a1 + 0x20 in a temporary float object, passes it to 0x08A76ABC on a0 and
 // destroys it. Returns a0.
-GT_FUNCTION(0x08A03ABCu, func_08A03ABC, Word, (Game &game, Ptr<Object_08A03ABC> object, Ptr<Object_08A03ABC_1> table, u32 index)) {
+GT_FUNCTION(0x08A03ABCu, func_08A03ABC, Word, (Game &game, Ptr<mColorObject> object, Ptr<Object_08A03ABC_1> table, u32 index)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
     adhoc_new_float_object(game, address_of(holder), table->f20[index]);
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08A03ABCu, func_08A03ABC, Word, (Game &game, Ptr<Object_08A03ABC> 
 }
 
 // Constructor of the object in a0: the base 0x08A76ACC, its vtable, four floats of 1.0 from +0x20 and -1 at +0x30.
-GT_FUNCTION(0x08A03D58u, func_08A03D58, Word, (Game &game, Ptr<Object_08A03ABC> object)) {
+GT_FUNCTION(0x08A03D58u, func_08A03D58, Word, (Game &game, Ptr<mColorObject> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CBBE10;

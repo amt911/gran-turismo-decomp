@@ -18,7 +18,7 @@ using namespace structured;
 
 // Calls 0x08A76AA0 on a stack slot, then calls the object at a0+0x14's vtable slot +0x38 with the slot (and a null
 // object hits the 0x08A5BB7C check), and destroys the slot with 0x08A5B9EC.
-GT_FUNCTION(0x08A870C8u, func_08A870C8, Word, (Game &game, Ptr<Object_08A86E70> holder)) {
+GT_FUNCTION(0x08A870C8u, func_08A870C8, Word, (Game &game, Ptr<hFunctionObject> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Holder_make_empty(game, address_of(local_0));
@@ -29,7 +29,7 @@ GT_FUNCTION(0x08A870C8u, func_08A870C8, Word, (Game &game, Ptr<Object_08A86E70> 
 }
 
 // Constructor: runs 0x08A76ACC(this, value), stores the float value at +0x14 and the vtable 0x08CBBF20 at +0; v0 = vtable.
-GT_FUNCTION(0x08A876C8u, func_08A876C8, Word, (Game &game, Ptr<Object_08A876C8> self, float value)) {
+GT_FUNCTION(0x08A876C8u, func_08A876C8, Word, (Game &game, Ptr<hFloat> self, float value)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
@@ -83,10 +83,10 @@ GT_FUNCTION(0x08A89AA0u, func_08A89AA0, Void, (Game &game, Ptr<u32> out, u32 sou
 
 // Constructor: calls 0x08A5CFB8(object, 0x08CF6FDC), sets vtable 0x08CD3438 at +0, 0x08A76ABC(object+0x18, value), then
 // tail-calls 0x08A76ABC(object+0x1C, last).
-GT_FUNCTION(0x08A8A214u, func_08A8A214, Word, (Game &game, Ptr<Object_08A8A1B0> object, Ptr<u32> value, Ptr<u32> last)) {
+GT_FUNCTION(0x08A8A214u, func_08A8A214, Word, (Game &game, Ptr<hElementVariable> object, Ptr<u32> value, Ptr<u32> last)) {
     {
         GT_FRAME(0x10u);
-        func_08A5CFB8(game, pointer_cast<Object_08A5CFB8>(object), &g_08CF6FDC);
+        func_08A5CFB8(game, pointer_cast<hVariable>(object), &g_08CF6FDC);
         object->f0 = methods_08CD3438;
         Holder_copy_3(game, object + 0x18u, value);
     }
@@ -95,10 +95,10 @@ GT_FUNCTION(0x08A8A214u, func_08A8A214, Word, (Game &game, Ptr<Object_08A8A1B0> 
 
 // Constructor: calls 0x08A5CFB8(object, 0x08CF6FDC), sets vtable 0x08CD3438 at +0, 0x08A76ABC(object+0x18, value), then
 // tail-calls 0x08A76ABC(object+0x1C, last).
-GT_FUNCTION(0x08A8A278u, func_08A8A278, Void, (Game &game, Ptr<Object_08A8A1B0> object, Ptr<u32> value, Ptr<u32> last)) {
+GT_FUNCTION(0x08A8A278u, func_08A8A278, Void, (Game &game, Ptr<hElementVariable> object, Ptr<u32> value, Ptr<u32> last)) {
     {
         GT_FRAME(0x10u);
-        func_08A5CFB8(game, pointer_cast<Object_08A5CFB8>(object), &g_08CF6FDC);
+        func_08A5CFB8(game, pointer_cast<hVariable>(object), &g_08CF6FDC);
         object->f0 = methods_08CD3438;
         Holder_copy_3(game, object + 0x18u, value);
     }
@@ -107,14 +107,14 @@ GT_FUNCTION(0x08A8A278u, func_08A8A278, Void, (Game &game, Ptr<Object_08A8A1B0> 
 
 // Sets the vtable 0x08CD3438 at this+0, destroys the holders at this+0x1C and this+0x18 (0x08A5B9EC), then tail-calls
 // 0x08A5D354(this).
-GT_FUNCTION(0x08A8A690u, func_08A8A690, Word, (Game &game, Ptr<Object_08A8A1B0> self)) {
+GT_FUNCTION(0x08A8A690u, func_08A8A690, Word, (Game &game, Ptr<hElementVariable> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD3438;
         gt_core_holder_destroy(game, self + 0x1Cu);
         gt_core_holder_destroy(game, address_of(self->f18));
     }
-    return func_08A5D354(game, pointer_cast<Object_08A5CFB8>(self));
+    return func_08A5D354(game, pointer_cast<hVariable>(self));
 }
 
 // Copies out = 0x08A76AB4(out, 0x08CF6ED8) then tail-calls 0x08A8ADC0(out, source).

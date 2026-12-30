@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AB3168u, adhoc_init_2AF034_readChar, Void, (Game &game, u32 out,
     const u32 value = func_08AB2BCC(game, handle);
     local_2 = value;
     gt_core_holder_destroy(game, &handle_slot);
-    func_08C00AD4(game, pointer_cast<Object_08A44424>(&record), &local_2, 1u, frame.at(1u));
+    func_08C00AD4(game, pointer_cast<mBlob>(&record), &local_2, 1u, frame.at(1u));
     StringObject_make(game, &text_slot, &record);
     if (out != address_of(text_slot)) gt_core_holder_reset(game, out, text_slot);
     gt_core_holder_destroy(game, &text_slot);
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08AB45B4u, func_08AB45B4, Word, (Game &game, u32, u32 second, u32 
 
 // Destructor for the object at `self`: sets the vtable 0x08CD4A58, drops the reference of the record at (+0x24) - 0xC,
 // then runs 0x08B1E9F0 on +0x14, 0x08A780B0 on the object and 0x08A5BC54(self, 0x28, 4); v0 is the last call's result.
-GT_FUNCTION(0x08AB4698u, func_08AB4698, Void, (Game &game, Ptr<Object_08AB3D8C> self)) {
+GT_FUNCTION(0x08AB4698u, func_08AB4698, Void, (Game &game, Ptr<hRegexp> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD4A58;
     release_string_385(game.rt, game.ctx, self->f24, frame.at(0u));
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08AB4864u, func_08AB4864, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     const u32 name_slot = frame.at(4u);
     String_from_text(game, name_slot, table_08C902BC, frame.at(1u));
-    const Ptr<Object_08AB3D8C> node = allocate_memory(game, 0x28u, 4u);
+    const Ptr<hRegexp> node = allocate_memory(game, 0x28u, 4u);
     func_08AB481C(game, node);
     put(game, frame.at(8u), node);
     Holder_copy(game, self, frame.at(8u));

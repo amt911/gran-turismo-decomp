@@ -526,7 +526,7 @@ GT_FUNCTION(0x0893CA3Cu, func_0893CA3C, Void, (Game &game, Ptr<Car> object)) {
     update_slot_records(game, object);
 }
 
-GT_FUNCTION(0x089A7C80u, func_089A7C80, Void, (Game &game, Ptr<Object_089A6C20> self, Ptr<Object_08809BB0_1> value)) {
+GT_FUNCTION(0x089A7C80u, func_089A7C80, Void, (Game &game, Ptr<mRootTransition> self, Ptr<Object_08809BB0_1> value)) {
     run_object_with_strings(game, self, value);
 }
 

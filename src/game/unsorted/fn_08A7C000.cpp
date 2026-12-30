@@ -456,7 +456,7 @@ GT_FUNCTION(0x08A7D418u, func_08A7D418, Word, (Game &game, u32 result, Ptr<Objec
 
 // func_08A7D4E4(this): destructor — vtable, func_08C00860(this + 0x20, +0x28), gt_core_object_release_weak(+0x1C),
 // Symbol_release(this + 0x18), then SlotObject_destroy(this).
-GT_FUNCTION(0x08A7D4E4u, func_08A7D4E4, Word, (Game &game, Ptr<Object_08A7D4E4> self)) {
+GT_FUNCTION(0x08A7D4E4u, func_08A7D4E4, Word, (Game &game, Ptr<hModule> self)) {
     self->f0 = methods_08CB6DA8;
     {
         GT_FRAME(0x10u);
@@ -467,7 +467,7 @@ GT_FUNCTION(0x08A7D4E4u, func_08A7D4E4, Word, (Game &game, Ptr<Object_08A7D4E4> 
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x08A7D53Cu, func_08A7D53C, Word, (Game &game, Ptr<Object_08A7D4E4> self)) {
+GT_FUNCTION(0x08A7D53Cu, func_08A7D53C, Word, (Game &game, Ptr<hModule> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CB6DA8;
@@ -481,7 +481,7 @@ GT_FUNCTION(0x08A7D53Cu, func_08A7D53C, Word, (Game &game, Ptr<Object_08A7D4E4> 
 
 // func_08A7D594(this): deleting destructor of func_08A7E914's objects — the tree +0x20 erased (func_08C00860),
 // the reference +0x1C released, the value +0x18 destroyed, base SlotObject_destroy, 56 bytes freed.
-GT_FUNCTION(0x08A7D594u, func_08A7D594, Void, (Game &game, Ptr<Object_08A7D4E4> self)) {
+GT_FUNCTION(0x08A7D594u, func_08A7D594, Void, (Game &game, Ptr<hModule> self)) {
     self->f0 = methods_08CB6DA8;
     {
         GT_FRAME(0x10u);
@@ -763,7 +763,7 @@ GT_FUNCTION(0x08A7E450u, func_08A7E450, Word, (Game &game, Ptr<Object_08A7E450> 
 
 // 08A7E5E8: own copy of the shared body. At the 08C27F70 call a1 holds the source word at +0x28 and a2 the
 // address self + 0x24, both loaded just before the branch.
-GT_FUNCTION(0x08A7E5E8u, func_08A7E5E8, Word, (Game &game, Ptr<Object_08A7D4E4> self, Ptr<Object_08A5D7F0_1> src)) {
+GT_FUNCTION(0x08A7E5E8u, func_08A7E5E8, Word, (Game &game, Ptr<hModule> self, Ptr<Object_08A5D7F0_1> src)) {
     GT_FRAME(0x10u);
     func_08A782D8(game, pointer_cast<Object_0881C378>(self), src);
     self->f0 = methods_08CB6DA8;
@@ -824,7 +824,7 @@ GT_FUNCTION(0x08A7E7E8u, func_08A7E7E8, Void, (Game &game, Ptr<Object_089675A0> 
 
 // func_08A7E88C(this, x): base SlotObject_construct(this, x), the vtable, a fresh id (+0x14) from the counter at
 // 0x08CFF05C, Symbol_copy(this + 0x18, x), then an empty tree at +0x20.
-GT_FUNCTION(0x08A7E88Cu, func_08A7E88C, Void, (Game &game, Ptr<Object_08A7D4E4> self, Ptr<u32> x)) {
+GT_FUNCTION(0x08A7E88Cu, func_08A7E88C, Void, (Game &game, Ptr<hModule> self, Ptr<u32> x)) {
     {
         GT_FRAME(0x10u);
         (void)SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -845,7 +845,7 @@ GT_FUNCTION(0x08A7E88Cu, func_08A7E88C, Void, (Game &game, Ptr<Object_08A7D4E4> 
 
 // func_08A7E914(this, x): constructor — base SlotObject_construct, vtable 0x08CB6DA8, +0x14 = the next id (counter
 // at 0x08CFF05C), +0x18 = x (kHolderFrom), +0x1C cleared and an empty tree at +0x20.
-GT_FUNCTION(0x08A7E914u, func_08A7E914, Void, (Game &game, Ptr<Object_08A7D4E4> self, Ptr<u32> x)) {
+GT_FUNCTION(0x08A7E914u, func_08A7E914, Void, (Game &game, Ptr<hModule> self, Ptr<u32> x)) {
     GT_FRAME(0x10u);
     (void)SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CB6DA8;
@@ -1095,7 +1095,7 @@ GT_FUNCTION(0x08A7FD4Cu, func_08A7FD4C, Void, (Game &game, Ptr<Object_08808D54> 
     if (out->f0 == 0u) {
         call_address(game, kProbe, {address_of(local_28), seq, 0u});
         call_address(game, kProbe, {address_of(local_20), seq, 0u});
-        const Ptr<Object_08A7D4E4> block = allocate_memory(game, 0x38u, 4u);
+        const Ptr<hModule> block = allocate_memory(game, 0x38u, 4u);
         func_08A7E914(game, block, &local_20);
         local_4 = block;
         Holder_copy(game, &local_24, address_of(local_4));
@@ -1125,7 +1125,7 @@ GT_FUNCTION(0x08A7FD4Cu, func_08A7FD4C, Void, (Game &game, Ptr<Object_08808D54> 
             if (out->f0 == 0u) {
                 call_address(game, kProbe, {address_of(local_10), seq, index});
                 call_address(game, kProbe, {address_of(local_8), seq, index});
-                const Ptr<Object_08A7D4E4> block = allocate_memory(game, 0x38u, 4u);
+                const Ptr<hModule> block = allocate_memory(game, 0x38u, 4u);
                 func_08A7E914(game, block, &local_8);
                 local_0 = block;
                 Holder_copy(game, &local_C, address_of(local_0));

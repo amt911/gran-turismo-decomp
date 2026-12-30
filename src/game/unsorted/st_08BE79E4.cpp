@@ -178,7 +178,7 @@ GT_FUNCTION(0x08BE9708u, func_08BE9708, Void, (Game &game, u32 out, Ptr<Object_0
     local_0.f0 = value;
     gt_core_holder_copy_2(game, &value_holder, &local_0);
 
-    const Ptr<Object_08B8522C> node = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hAny> node = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(node));
     node->f0 = methods_08CB6ED0;
     func_08A9B764(game, address_of(node->f14), address_of(value_holder));

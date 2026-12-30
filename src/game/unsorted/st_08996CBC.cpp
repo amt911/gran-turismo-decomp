@@ -152,7 +152,7 @@ GT_FUNCTION(0x0899CD50u, func_0899CD50, Void, (Game &game, u32 out)) {
 
 // When 0x0899D3D8 or else 0x0899D48C accepts the item at event + 0x28, runs 0x0899D108 with the float at self + 0x120.
 // Then always goes on to 0x0896EFAC(self, arg1, event).
-GT_FUNCTION(0x0899D540u, func_0899D540, Word, (Game &game, Ptr<Object_0899D044> self, u32 arg1, Ptr<Object_0899D540_2> event)) {
+GT_FUNCTION(0x0899D540u, func_0899D540, Word, (Game &game, Ptr<mScaleBar> self, u32 arg1, Ptr<Object_0899D540_2> event)) {
     {
         GT_FRAME(0x20u);
         const u32 item = event->f28;

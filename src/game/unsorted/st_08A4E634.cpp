@@ -216,7 +216,7 @@ GT_FUNCTION(0x08A52D3Cu, func_08A52D3C, Void, (Game &game, u32 destination, u32 
     local_10 = source;
     func_08A52AA8(game, address_of(record_holder), address_of(local_10));
     if (size >= 0) {
-        const Ptr<Object_08A56884> block = allocate_memory(game, 0x44u, 4u);
+        const Ptr<stArray> block = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, block, &record_holder.f0, static_cast<u32>(size));
         local_4 = block;
         Holder_copy_6(game, address_of(local_C), address_of(local_4));
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08A52F9Cu, func_08A52F9C, Word, (Game &game, u32 out, u32 source, 
 
 // Looks up a3 in the tree at a1+0x38 and, when found, puts into the holder a0 the object built from that entry and the strings
 // a2. Returns a0.
-GT_FUNCTION(0x08A54830u, func_08A54830, Word, (Game &game, Ptr<Object_08A530B8> self, Ptr<Object_08A54830_1> tree, Ptr<Object_08A54830_2> strings, u32 key)) {
+GT_FUNCTION(0x08A54830u, func_08A54830, Word, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54830_1> tree, Ptr<Object_08A54830_2> strings, u32 key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     Holder_make_empty(game, self);
@@ -277,7 +277,7 @@ GT_FUNCTION(0x08A54830u, func_08A54830, Word, (Game &game, Ptr<Object_08A530B8> 
     const Ptr<Object_08A54104_1> list = local_0;
     if (list == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, copy, 4u);
-    func_08A56884(game, pointer_cast<Object_08A56884>(&copy), list);
+    func_08A56884(game, pointer_cast<stArray>(&copy), list);
     if (self != address_of(copy)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(self), copy);
     gt_core_holder_destroy(game, &copy);
     gt_core_holder_destroy(game, &local_0);
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08A54830u, func_08A54830, Word, (Game &game, Ptr<Object_08A530B8> 
 
 // Looks up a2 in the tree at a0+0x38 and, when found, builds an object from that entry and the strings a1 and passes it with a3
 // to 0x08A56824.
-GT_FUNCTION(0x08A54958u, func_08A54958, Word, (Game &game, Ptr<Object_08A530B8> self, Ptr<Object_08A54958_1> strings, u32 key, u32 output)) {
+GT_FUNCTION(0x08A54958u, func_08A54958, Word, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54958_1> strings, u32 key, u32 output)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A54958_node> node = func_08C1D1AC(game, address_of(self->f38), key);

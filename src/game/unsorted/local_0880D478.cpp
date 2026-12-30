@@ -38,7 +38,7 @@ void variadic_block_init(Game &game, u32 out, u32 second, u64 (*initializer)(Gam
 
 // Creates the 0x210-byte object for `self` and makes it the current one (+0xE8, with its holder at +0xEC), dropping the
 // old one, then passes the current one and `value` to 0x0880B5E8.
-GT_FUNCTION(0x0880D478u, func_0880D478, Word, (Game &game, Ptr<Object_0880B9D0> self, u32 value)) {
+GT_FUNCTION(0x0880D478u, func_0880D478, Word, (Game &game, Ptr<mSceneFace> self, u32 value)) {
     {
         GT_FRAME(0x20u);
         // 0x0880BF70 leads to a callee that keeps its callers' s-registers: they hold here what the original keeps in them.

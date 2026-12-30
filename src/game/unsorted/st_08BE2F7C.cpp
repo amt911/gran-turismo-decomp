@@ -211,7 +211,7 @@ GT_FUNCTION(0x08BE43E4u, func_08BE43E4, Void, (Game &game, Ptr<Object_08BE43E4> 
 }
 
 // Assigns the source (a1) to the member at owner+0x100 (0x089641C4, then the word at +0x10), unless it is that member.
-GT_FUNCTION(0x08BE571Cu, func_08BE571C, Void, (Game &game, Ptr<Object_0897E2E0> owner, Ptr<Object_08BE571C_1> source)) {
+GT_FUNCTION(0x08BE571Cu, func_08BE571C, Void, (Game &game, Ptr<mToolTipFace> owner, Ptr<Object_08BE571C_1> source)) {
     const Ptr<Object_08BE571C_member> member = owner + 0x100u;
     GT_FRAME(0x10u);
     if (source == member) return;
@@ -220,32 +220,32 @@ GT_FUNCTION(0x08BE571Cu, func_08BE571C, Void, (Game &game, Ptr<Object_0897E2E0> 
 }
 
 // Address of element index (96 bytes each) in the array at self+0xA8.
-GT_FUNCTION(0x08BE5898u, func_08BE5898, Word, (Game &game, Ptr<Object_08A04C14> self, u32 index)) {
+GT_FUNCTION(0x08BE5898u, func_08BE5898, Word, (Game &game, Ptr<mColorInterpolator> self, u32 index)) {
     return self->fA8.f0 + index * 96u;
 }
 
 // Address of element index (40 bytes each) in the array at self+0xA8.
-GT_FUNCTION(0x08BE58C0u, func_08BE58C0, Word, (Game &game, Ptr<Object_089A0710> self, u32 index)) {
+GT_FUNCTION(0x08BE58C0u, func_08BE58C0, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
     return self->fA8.f0 + index * 40u;
 }
 
 // Address of element index (48 bytes each) in the array at self+0xA8.
-GT_FUNCTION(0x08BE58D8u, func_08BE58D8, Word, (Game &game, Ptr<Object_089742E8> self, u32 index)) {
+GT_FUNCTION(0x08BE58D8u, func_08BE58D8, Word, (Game &game, Ptr<mVectorInterpolator> self, u32 index)) {
     return self->fA8.f0 + index * 48u;
 }
 
 // Address of element index (48 bytes each) in the array at self+0xA8.
-GT_FUNCTION(0x08BE5A20u, func_08BE5A20, Word, (Game &game, Ptr<Object_089742E8> self, u32 index)) {
+GT_FUNCTION(0x08BE5A20u, func_08BE5A20, Word, (Game &game, Ptr<mVectorInterpolator> self, u32 index)) {
     return self->fA8.f0 + index * 48u;
 }
 
 // Address of element index (40 bytes each) in the array at self+0xA8.
-GT_FUNCTION(0x08BE5A38u, func_08BE5A38, Word, (Game &game, Ptr<Object_089A0710> self, u32 index)) {
+GT_FUNCTION(0x08BE5A38u, func_08BE5A38, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
     return self->fA8.f0 + index * 40u;
 }
 
 // Address of element index (96 bytes each) in the array at self+0xA8.
-GT_FUNCTION(0x08BE5A60u, func_08BE5A60, Word, (Game &game, Ptr<Object_08A04C14> self, u32 index)) {
+GT_FUNCTION(0x08BE5A60u, func_08BE5A60, Word, (Game &game, Ptr<mColorInterpolator> self, u32 index)) {
     return self->fA8.f0 + index * 96u;
 }
 

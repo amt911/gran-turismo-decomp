@@ -37,7 +37,7 @@ GT_FUNCTION(0x0897E39Cu, func_0897E39C, Word, (Game &game, Ptr<Object_0897E39C> 
 }
 
 // Calls 0x089BD4DC and, when the result is non-null, tail-calls 0x089A2BF8(result, 0); returns otherwise.
-GT_FUNCTION(0x0897E3D0u, func_0897E3D0, Void, (Game &game, Ptr<Object_0897E2E0> self)) {
+GT_FUNCTION(0x0897E3D0u, func_0897E3D0, Void, (Game &game, Ptr<mToolTipFace> self)) {
     u32 result;
     {
         GT_FRAME(0x10u);
@@ -64,14 +64,14 @@ GT_FUNCTION(0x0897F128u, func_0897F128, Word, (Game &game)) {
 }
 
 // (a0 = object): calls 0x08BEEFA0(); if the word at result + 0x14 is zero, tail-calls 0x0896BA38(object).
-GT_FUNCTION(0x0897FC48u, func_0897FC48, Word, (Game &game, Ptr<Object_0897E2E0> self)) {
+GT_FUNCTION(0x0897FC48u, func_0897FC48, Word, (Game &game, Ptr<mToolTipFace> self)) {
     u32 result = 0u;
     u32 field_14;
     {
         GT_FRAME(0x10u);
         field_14 = word(game, (result = func_08BEEFA0(game)) + 0x14u);
     }
-    if (field_14 == 0u) return func_0896BA38(game, pointer_cast<Object_0896BA38>(self));
+    if (field_14 == 0u) return func_0896BA38(game, pointer_cast<mNode>(self));
     return result;
 }
 

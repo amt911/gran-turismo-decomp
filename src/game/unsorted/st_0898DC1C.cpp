@@ -15,7 +15,7 @@ using namespace structured;
 // Eases the float at +0x4B8 towards the integer at +0x4BC, lays out (0x0898D9C0) and walks the entries from +0x220 to
 // +0x224 (0x0898D9E8), accumulating the value of each entry whose span is in range, up to the limit f12.
 // v0: the entry count if there are none, the last span byte when past the limit, else self + the end index.
-GT_FUNCTION(0x0898DC1Cu, func_0898DC1C, Void, (Game &game, Ptr<Object_0898D854> self, float limit)) {
+GT_FUNCTION(0x0898DC1Cu, func_0898DC1C, Void, (Game &game, Ptr<mTextBoxFace> self, float limit)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0898D9E8_1, local_0, 0u);
     const float current = self->f4B8;

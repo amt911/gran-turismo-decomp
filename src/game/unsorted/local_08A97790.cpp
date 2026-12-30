@@ -36,12 +36,12 @@ u32 store_virtual_at_14(Game &game, u32 self, u32 holder, u32 name, u32 offset, 
 } // namespace
 
 // func_08AB18FC with other constants:
-GT_FUNCTION(0x08A97790u, func_08A97790, Word, (Game &game, Ptr<Object_08A9737C> self, u32 holder)) {
+GT_FUNCTION(0x08A97790u, func_08A97790, Word, (Game &game, Ptr<hBool> self, u32 holder)) {
     return store_virtual_at_14(game, self, holder, text_08CB2298, 0u, 0x30u, Store::Byte);
 }
 
 // func_08AB18FC with other constants:
-GT_FUNCTION(0x08AB18FCu, func_08AB18FC, Word, (Game &game, Ptr<Object_08AB133C> self, u32 holder)) {
+GT_FUNCTION(0x08AB18FCu, func_08AB18FC, Word, (Game &game, Ptr<hUByte> self, u32 holder)) {
     return store_virtual_at_14(game, self, holder, text_08CB3AF0, 0u, 0x44u, Store::Byte);
 }
 

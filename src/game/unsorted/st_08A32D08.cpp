@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A34D98u, func_08A34D98, Void, (Game &game, u32 sound, u32 name, 
 }
 
 // Runs 0x08A34DBC with the float at +0x24 of the object (a0), followed by 0 and 1.
-GT_FUNCTION(0x08A34E98u, func_08A34E98, Void, (Game &game, Ptr<Object_08A34DBC> object, u32 owner)) {
+GT_FUNCTION(0x08A34E98u, func_08A34E98, Void, (Game &game, Ptr<mSound> object, u32 owner)) {
     func_08A34DBC(game, object, owner, float_at(game, object + 0x24u), 0.0f, 1.0f);
 }
 

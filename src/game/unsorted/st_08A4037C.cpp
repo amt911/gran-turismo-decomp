@@ -228,7 +228,7 @@ GT_FUNCTION(0x08A44B64u, MBlob_reserve, Void, (Game &game, u32, u32 source, s32 
     gt_libc_memset(game, address_of(buffer->f0[0u]), 0u, size);
     GT_LOCAL(u32, holder, 0u);
     func_08A449B8(game, &holder, source);
-    const Ptr<Object_08A44424> object = holder;
+    const Ptr<mBlob> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A44598(game, object, buffer, size, 1u);
     gt_core_holder_destroy(game, &holder);

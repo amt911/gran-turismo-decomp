@@ -41,9 +41,9 @@ using namespace st_0880BD18;
 
 // Constructor of the object at `self`: runs the base constructor 0x0896BDF8, then stores the vtables 0x08CBA148 and
 // 0x08CBA380 and clears the words at +0xE8 and +0xEC.
-GT_FUNCTION(0x0880BD18u, func_0880BD18, Word, (Game &game, Ptr<Object_0880B9D0> self)) {
+GT_FUNCTION(0x0880BD18u, func_0880BD18, Word, (Game &game, Ptr<mSceneFace> self)) {
     GT_FRAME(0x10u);
-    func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
+    func_0896BDF8(game, pointer_cast<mWidget>(self));
     self->f0 = methods_08CBA148;
     self->f38 = methods_08CBA380;
     self->fE8.f4 = 0u;

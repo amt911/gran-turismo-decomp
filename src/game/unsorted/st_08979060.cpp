@@ -168,8 +168,8 @@ GT_FUNCTION(0x08979A6Cu, func_08979A6C, Word, (Game &game, Ptr<Object_089771F4> 
 }
 
 // Constructor from a 3x3 float matrix source_matrix: base 0x08A76ACC, vtable 0x08CB8E48, then copies the matrix to +0x14, column by column.
-GT_FUNCTION(0x0897D76Cu, func_0897D76C, Void, (Game &game, Ptr<Object_0897D76C> value, u32 source_matrix)) {
-    const Ptr<Object_0897D76C> self = value;
+GT_FUNCTION(0x0897D76Cu, func_0897D76C, Void, (Game &game, Ptr<mTransform> value, u32 source_matrix)) {
+    const Ptr<mTransform> self = value;
     const u32 source = source_matrix;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -208,7 +208,7 @@ GT_FUNCTION(0x0897E0ACu, func_0897E0AC, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Asks 0x089BD4DC about a0 and, when it answers non-null, continues in 0x089A2BF8(answer, a0).
-GT_FUNCTION(0x0897E404u, func_0897E404, Void, (Game &game, Ptr<Object_0897E2E0> self)) {
+GT_FUNCTION(0x0897E404u, func_0897E404, Void, (Game &game, Ptr<mToolTipFace> self)) {
     Ptr<Object_089A2BF8> found = 0u;
     {
         GT_FRAME(0x10u);
@@ -224,7 +224,7 @@ GT_FUNCTION(0x0897FDE0u, func_0897FDE0, Word, (Game &game, u32 out, u32 source))
     GT_LOCAL(u32, text, 8u);
     GT_LOCAL(u32, created, 0xCu);
     func_0897E844(game, address_of(holder), source);
-    const Ptr<Object_0897E2E0> self = holder;
+    const Ptr<mToolTipFace> self = holder;
     if (self == 0u) gt_core_null_object_check(game);
     func_0897F134(game, address_of(text), self);
     StringObject_make(game, &created, &text);

@@ -42,11 +42,11 @@ u32 release_reference_destructor(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08978B04u, func_08978B04, Word, (Game &game, Ptr<Object_08977674> self)) {
+GT_FUNCTION(0x08978B04u, func_08978B04, Word, (Game &game, Ptr<mUpdateContext> self)) {
     return release_reference_destructor(game, self);
 }
 
-GT_FUNCTION(0x08978BBCu, func_08978BBC, Word, (Game &game, Ptr<Object_08977674> self)) {
+GT_FUNCTION(0x08978BBCu, func_08978BBC, Word, (Game &game, Ptr<mUpdateContext> self)) {
     return release_reference_destructor(game, self);
 }
 

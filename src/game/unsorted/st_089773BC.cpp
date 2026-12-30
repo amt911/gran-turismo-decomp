@@ -65,7 +65,7 @@ GT_FUNCTION(0x089775D8u, func_089775D8, Float, (Game &game, Ptr<Object_089775D8>
 
 // Unless the byte at +0x1B4 of the object is set, takes the target from 0x08977260 and, when its byte at +0x6E is set, runs its
 // virtual +0x16C with the float argument.
-GT_FUNCTION(0x0897767Cu, func_0897767C, Word, (Game &game, Ptr<Object_08977674> self, float value)) {
+GT_FUNCTION(0x0897767Cu, func_0897767C, Word, (Game &game, Ptr<mUpdateContext> self, float value)) {
     u32 target;
     u32 method;
     {
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08977790u, func_08977790, Void, (Game &game, Ptr<Object_08977790> 
 }
 
 // As 0x08977790, but through the target's virtual +0x168.
-GT_FUNCTION(0x089777E0u, func_089777E0, Word, (Game &game, Ptr<Object_08977674> self, float value)) {
+GT_FUNCTION(0x089777E0u, func_089777E0, Word, (Game &game, Ptr<mUpdateContext> self, float value)) {
     u32 target;
     u32 method;
     {
@@ -205,14 +205,14 @@ GT_FUNCTION(0x0897C134u, func_0897C134, Word, (Game &game, Ptr<Object_089771F4> 
         if (*cell != 0u || next < 0) {
             return 0u;
         }
-        const Ptr<Object_089D503C> object = build_effect_765(game.rt, game.ctx, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
+        const Ptr<mKeyReleaseEvent> object = build_effect_765(game.rt, game.ctx, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
         object->f0 = methods_08CC9888;
         put(game, frame.at(0u), object);
         append_effect_765(game.rt, game.ctx, grid, frame.at(0xCu), frame.at(0u));
     } else {
         u32 added = 0u;
         if (next >= 0 && current != next) {
-            const Ptr<Object_089D503C> object = build_effect_765(game.rt, game.ctx, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
+            const Ptr<mKeyReleaseEvent> object = build_effect_765(game.rt, game.ctx, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
             object->f0 = methods_08CC9888;
             put(game, frame.at(8u), object);
             append_effect_765(game.rt, game.ctx, grid, frame.at(0x14u), frame.at(8u));
@@ -223,7 +223,7 @@ GT_FUNCTION(0x0897C134u, func_0897C134, Word, (Game &game, Ptr<Object_089771F4> 
         if (mark == 0u) {
             return added;
         }
-        const Ptr<Object_089D549C> object = build_effect_765(game.rt, game.ctx, frame, 0x40u, column * 8u + static_cast<u32>(current), effect, state, row);
+        const Ptr<mKeyPressEvent> object = build_effect_765(game.rt, game.ctx, frame, 0x40u, column * 8u + static_cast<u32>(current), effect, state, row);
         object->f0 = methods_08CC9758;
         object->f3C = mark < 2u ? 0u : 1u;
         put(game, frame.at(4u), object);

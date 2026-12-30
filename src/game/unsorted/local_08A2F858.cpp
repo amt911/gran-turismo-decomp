@@ -108,12 +108,12 @@ GT_FUNCTION(0x08A31B0Cu, MHttp3_formUrlEncode, Word, (Game &game, u32 self)) {
 }
 
 // Stores into self (+0x14) the word result of virtual slot 0x4C of the object held by a1; func_08B86B68 with other constants.
-GT_FUNCTION(0x08A5F7ACu, func_08A5F7AC, Word, (Game &game, Ptr<Object_08A5F3B8> self, u32 source)) {
+GT_FUNCTION(0x08A5F7ACu, func_08A5F7AC, Word, (Game &game, Ptr<hUInt> self, u32 source)) {
     return store_virtual_at_14(game, self, source, 0u, 0x4Cu, Store::Word);
 }
 
 // Stores into self (+0x14) the word result of virtual slot 0x3C of the object held by a1; func_08A5F7AC with other constants.
-GT_FUNCTION(0x08A8583Cu, func_08A8583C, Word, (Game &game, Ptr<Object_08A8548C> self, u32 source)) {
+GT_FUNCTION(0x08A8583Cu, func_08A8583C, Word, (Game &game, Ptr<hInt> self, u32 source)) {
     return store_virtual_at_14(game, self, source, 0u, 0x3Cu, Store::Word);
 }
 
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B1BD50u, func_08B1BD50, Word, (Game &game, Ptr<Object_08B1BD50> 
 }
 
 // Stores into self (+0x14) the word result of virtual slot 0x3C of the object held by a1; func_08A5F7AC with other constants.
-GT_FUNCTION(0x08B86B68u, func_08B86B68, Word, (Game &game, Ptr<Object_08A8548C> self, u32 source)) {
+GT_FUNCTION(0x08B86B68u, func_08B86B68, Word, (Game &game, Ptr<hInt> self, u32 source)) {
     return store_virtual_at_14(game, self, source, 0u, 0x3Cu, Store::Word);
 }
 

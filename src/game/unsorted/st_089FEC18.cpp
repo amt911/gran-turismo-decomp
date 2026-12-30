@@ -47,14 +47,14 @@ GT_FUNCTION(0x089FF388u, func_089FF388, Word, (Game &game)) {
 }
 
 // Teardown of an object: sets its two vtables (+0 and +0x38), runs 0x089B8884 on the member at +0x78, then 0x08A101F8.
-GT_FUNCTION(0x089FFDA0u, func_089FFDA0, Word, (Game &game, Ptr<Object_089FF16C> object)) {
+GT_FUNCTION(0x089FFDA0u, func_089FFDA0, Word, (Game &game, Ptr<mCompositeActor> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CC73A8;
         object->f38 = methods_08CC7588;
         func_089B8884(game, address_of(object->f78));
     }
-    return func_08A101F8(game, pointer_cast<Object_089FF574>(object));
+    return func_08A101F8(game, pointer_cast<mActor>(object));
 }
 
 // Calls 0x08A10154(object) unless the word at +0x14 of what 0x08C0F084 returns is set (then returns that pointer).

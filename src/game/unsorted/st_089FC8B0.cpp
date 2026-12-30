@@ -38,7 +38,7 @@ GT_FUNCTION(0x089FD3F4u, func_089FD3F4, Word, (Game &game, Ptr<Object_08808D54> 
         const Ptr<Object_089FD3F4_object> object = func_08C0ECFC(game);
         if (object->f14 != 0u) return object;
     }
-    return func_089BCC58(game, pointer_cast<Object_0896BA38>(self));
+    return func_089BCC58(game, pointer_cast<mNode>(self));
 }
 
 // Tails into 0x089FD9E8 with the constants 1 and 0xFFFF.
@@ -67,17 +67,17 @@ GT_FUNCTION(0x089FE710u, func_089FE710, Word, (Game &game)) {
 }
 
 // Constructor: installs the vtables 0x08CC8738 at +0x38 and 0x08CC84E0 at +0, then calls the base constructor 0x08A0DD40(self).
-GT_FUNCTION(0x089FE990u, func_089FE990, Word, (Game &game, Ptr<Object_089FE458> self)) {
+GT_FUNCTION(0x089FE990u, func_089FE990, Word, (Game &game, Ptr<mDBox> self)) {
     self->f38 = methods_08CC8738;
     self->f0 = methods_08CC84E0;
-    return func_08A0DD40(game, pointer_cast<Object_089A2528>(self));
+    return func_08A0DD40(game, pointer_cast<mBox>(self));
 }
 
 // Constructor: installs the vtables 0x08CC8738 at +0x38 and 0x08CC84E0 at +0, then calls the base constructor 0x08A0DD40(self).
-GT_FUNCTION(0x089FE9ACu, func_089FE9AC, Word, (Game &game, Ptr<Object_089FE458> self)) {
+GT_FUNCTION(0x089FE9ACu, func_089FE9AC, Word, (Game &game, Ptr<mDBox> self)) {
     self->f38 = methods_08CC8738;
     self->f0 = methods_08CC84E0;
-    return func_08A0DD40(game, pointer_cast<Object_089A2528>(self));
+    return func_08A0DD40(game, pointer_cast<mBox>(self));
 }
 
 // Tails into 0x089FEA10 with the global pointer at 0x08CF5C08; v0 holds 0x08CF0000 on entry.

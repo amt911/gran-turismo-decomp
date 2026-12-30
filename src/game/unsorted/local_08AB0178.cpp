@@ -30,7 +30,7 @@ u32 member_value(Game &game, u32 source, u32 slot) {
 } // namespace
 
 // Stores the halfword answered by slot 0x48 of the object at `source` into self+0x14 and returns the whole answer.
-GT_FUNCTION(0x08AB0178u, func_08AB0178, Word, (Game &game, Ptr<Object_08AAFBB8> self, u32 source)) {
+GT_FUNCTION(0x08AB0178u, func_08AB0178, Word, (Game &game, Ptr<hUShort> self, u32 source)) {
     GT_FRAME(0x10u);
     const u32 value = member_value(game, source, 0x48u);
     self->f14 = value;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B7B660u, func_08B7B660, Word, (Game &game, u32 to, u32 text, u32
 }
 
 // Stores the word answered by slot 0x4C of the object at `source` into self+0x14 and returns it.
-GT_FUNCTION(0x08B89EFCu, func_08B89EFC, Word, (Game &game, Ptr<Object_08A5F3B8> self, u32 source)) {
+GT_FUNCTION(0x08B89EFCu, func_08B89EFC, Word, (Game &game, Ptr<hUInt> self, u32 source)) {
     GT_FRAME(0x10u);
     const Ptr<u8> value = member_value(game, source, 0x4Cu);
     self->f14 = value;

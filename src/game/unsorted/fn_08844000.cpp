@@ -32,7 +32,7 @@ using namespace structured;
 // Constructor: vtable 0x08CBD898u at +0; a member of 0x88u bytes from 0x08B62344, built by 0x088D441Cu, at +0x14u.
 // Its function-local static at 0x08D75198u (guard byte 0x08D75190u; first use: 0x08B6441C takes the guard, then vtable 0x08CBEC08u and 0x08B64494 releases it)
 // is stored at +0x14u+4. v0/v1 are 0x08D70000u unless a call left them.
-GT_FUNCTION(0x08844238u, func_08844238, Void, (Game &game, Ptr<Object_08843B00> self)) {
+GT_FUNCTION(0x08844238u, func_08844238, Void, (Game &game, Ptr<mRaceBuildParameter> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08844238u, func_08844238, Void, (Game &game, Ptr<Object_08843B00> 
 
 GT_FUNCTION(0x088442E8u, func_088442E8, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08843B00> object = allocate_memory(game, 0x1Cu, 0x4u);
+    const Ptr<mRaceBuildParameter> object = allocate_memory(game, 0x1Cu, 0x4u);
     func_08844238(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08844338u, func_08844338, Word, (Game &game, u32 out)) {
 
 GT_FUNCTION(0x08844378u, func_08844378, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08843B00> block = allocate_memory(game, 0x1Cu, 4u);
+    const Ptr<mRaceBuildParameter> block = allocate_memory(game, 0x1Cu, 4u);
     func_08844238(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));
@@ -254,7 +254,7 @@ GT_FUNCTION(0x0884509Cu, MGadgetCondition_getGadgetNameFromDBID, Void, (Game &ga
 // Constructor: vtable 0x08CBD788u at +0; a member of 0x8u bytes from 0x08B62344, built by 0x08893F7Cu, at +0x14u.
 // Its function-local static at 0x08D751A8u (guard byte 0x08D751A0u; first use: 0x08B6441C takes the guard, then vtable 0x08CBEC38u and 0x08B64494 releases it)
 // is stored at +0x14u+4. v0/v1 are 0x08D70000u unless a call left them.
-GT_FUNCTION(0x08845394u, func_08845394, Void, (Game &game, Ptr<Object_08844BB8> self)) {
+GT_FUNCTION(0x08845394u, func_08845394, Void, (Game &game, Ptr<mGadgetCondition> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -279,7 +279,7 @@ GT_FUNCTION(0x08845394u, func_08845394, Void, (Game &game, Ptr<Object_08844BB8> 
 
 GT_FUNCTION(0x08845444u, func_08845444, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08844BB8> object = allocate_memory(game, 0x1Cu, 0x4u);
+    const Ptr<mGadgetCondition> object = allocate_memory(game, 0x1Cu, 0x4u);
     func_08845394(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
@@ -295,7 +295,7 @@ GT_FUNCTION(0x08845494u, func_08845494, Word, (Game &game, u32 out)) {
 
 GT_FUNCTION(0x088454D4u, func_088454D4, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08844BB8> block = allocate_memory(game, 0x1Cu, 4u);
+    const Ptr<mGadgetCondition> block = allocate_memory(game, 0x1Cu, 4u);
     func_08845394(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));
@@ -396,7 +396,7 @@ GT_FUNCTION(0x088459CCu, func_088459CC, Word, (Game &game, Ptr<u32> self, u32 ar
 // Constructor: vtable 0x08CBD678u at +0; a member of 0x8u bytes from 0x08B62344, built by 0x08894444u, at +0x14u.
 // Its function-local static at 0x08D751B8u (guard byte 0x08D751B0u; first use: 0x08B6441C takes the guard, then vtable 0x08CBED68u and 0x08B64494 releases it)
 // is stored at +0x14u+4. v0/v1 are 0x08D70000u unless a call left them.
-GT_FUNCTION(0x08846134u, func_08846134, Void, (Game &game, Ptr<Object_08845A78> self)) {
+GT_FUNCTION(0x08846134u, func_08846134, Void, (Game &game, Ptr<mGameCondition> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -421,7 +421,7 @@ GT_FUNCTION(0x08846134u, func_08846134, Void, (Game &game, Ptr<Object_08845A78> 
 
 GT_FUNCTION(0x088461E4u, func_088461E4, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08845A78> object = allocate_memory(game, 0x1Cu, 0x4u);
+    const Ptr<mGameCondition> object = allocate_memory(game, 0x1Cu, 0x4u);
     func_08846134(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
@@ -437,7 +437,7 @@ GT_FUNCTION(0x08846234u, func_08846234, Word, (Game &game, u32 out)) {
 
 GT_FUNCTION(0x08846274u, func_08846274, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08845A78> block = allocate_memory(game, 0x1Cu, 4u);
+    const Ptr<mGameCondition> block = allocate_memory(game, 0x1Cu, 4u);
     func_08846134(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));
@@ -447,7 +447,7 @@ GT_FUNCTION(0x08846274u, func_08846274, Word, (Game &game, Ptr<u32> self)) {
 // func_08A94564, handed in a local holder to Holder_copy(this, &holder).
 GT_FUNCTION(0x0884642Cu, func_0884642C, Void, (Game &game, Ptr<u32> self, Ptr<Object_08846374_1> x)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08845A78> object = allocate_memory(game, 28u, 4u);
+    const Ptr<mGameCondition> object = allocate_memory(game, 28u, 4u);
     (void)func_08846374(game, object, x);
     put(game, frame.at(0u), object);
     (void)Holder_copy(game, self, frame.at(0u));
@@ -663,7 +663,7 @@ GT_FUNCTION(0x088479B0u, MRaceParameter_clearGridList, Word, (Game &game, u32, u
 }
 
 // Pair owners (delete_pair_owner): func_08847AC8 (vtable 0x08CBD568).
-GT_FUNCTION(0x08847AC8u, func_08847AC8, Void, (Game &game, Ptr<Object_08846E60> self)) {
+GT_FUNCTION(0x08847AC8u, func_08847AC8, Void, (Game &game, Ptr<mRaceParameter> self)) {
     self->f0 = methods_08CBD568;
     {
         GT_FRAME(0x10u);

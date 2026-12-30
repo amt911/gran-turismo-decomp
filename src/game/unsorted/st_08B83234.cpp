@@ -236,7 +236,7 @@ using namespace st_08B83234;
 
 // Asks the object held at *a2 (virtual +0x4C) for a value and passes it to the virtual +0x84 of a1, with a0 and a1.
 // Returns a0.
-GT_FUNCTION(0x08B858C8u, func_08B858C8, Word, (Game &game, Ptr<Object_08A6BF88> result, Ptr<Object_08B858C8_1> target, Ptr<Object_08B858C8_2> holder)) {
+GT_FUNCTION(0x08B858C8u, func_08B858C8, Word, (Game &game, Ptr<hString> result, Ptr<Object_08B858C8_1> target, Ptr<Object_08B858C8_2> holder)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08B858C8_table> table = target->f0;
     const u32 source = holder->f0;
@@ -260,7 +260,7 @@ GT_FUNCTION(0x08B85B5Cu, func_08B85B5C, Void, (Game &game, u32 first, u32 end, P
 
 // Destructor of the object at a0: sets its vtable, releases the counted string at +0x14 unless it is the shared empty one,
 // runs the base destructor and frees the 0x18 bytes.
-GT_FUNCTION(0x08B86254u, func_08B86254, Void, (Game &game, Ptr<Object_08A89B20> object)) {
+GT_FUNCTION(0x08B86254u, func_08B86254, Void, (Game &game, Ptr<hException> object)) {
     GT_FRAME(0x20u);
     const u32 text = object->f14;
     const u32 header = text - 0xCu;

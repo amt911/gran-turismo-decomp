@@ -68,7 +68,7 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
 
 } // namespace
 
-GT_FUNCTION(0x08A068FCu, func_08A068FC, Word, (Game &game, Ptr<Object_08A04C14> owner, u32 index)) {
+GT_FUNCTION(0x08A068FCu, func_08A068FC, Word, (Game &game, Ptr<mColorInterpolator> owner, u32 index)) {
     return insert_record_u32(game, owner, index, true);
 }
 

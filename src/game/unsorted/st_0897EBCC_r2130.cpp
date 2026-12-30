@@ -29,7 +29,7 @@ using namespace st_0897EBCC_r2130;
 // Reads up to 0x100 bytes from the reader's stream (reader+0x12C) into a stack buffer, splits them into lines at '\n'
 // and stores each line's string in the slot array at reader+0x228, advancing the counters at +0x224/+0x220;
 // returns the number of lines stored (0 when the stream is missing or the read fails).
-GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<Object_0898D854> reader)) {
+GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<mTextBoxFace> reader)) {
     GT_FRAME(0x150u);
     const u32 buffer = frame.at(0x1Cu);
     GT_LOCAL(Object_0898D9E8_1, slot_index, 0x18u);

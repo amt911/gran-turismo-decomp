@@ -24,7 +24,7 @@ namespace gt::game {
 using namespace structured;
 
 // Formats the 64-bit field at source+0x18 through a text stream on the stack and assigns the text to *result.
-GT_FUNCTION(0x08A5F250u, func_08A5F250, Word, (Game &game, Ptr<Object_08A5D750> result, Ptr<Object_08A5F250_1> source)) {
+GT_FUNCTION(0x08A5F250u, func_08A5F250, Word, (Game &game, Ptr<hULong> result, Ptr<Object_08A5F250_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, stream, 4u);
     func_08AAB5DC(game, &stream);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A60C4Cu, func_08A60C4C, Word, (Game &game)) {
 
 // Constructor of self: base init 0x08A76ACC, vtable 0x08CD2468, member +0x14 constructed by 0x08A61BC0, and the two-word
 // ring at +0x18 pointing at itself; returns self+0x18.
-GT_FUNCTION(0x08A60E10u, func_08A60E10, Void, (Game &game, Ptr<Object_08A60E10> self)) {
+GT_FUNCTION(0x08A60E10u, func_08A60E10, Void, (Game &game, Ptr<hThreadGroup> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CD2468;

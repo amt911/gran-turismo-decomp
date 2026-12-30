@@ -234,7 +234,7 @@ GT_FUNCTION(0x089D64B8u, func_089D64B8, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Destructor of the object: sets its vtables, drops the reference of the string at +0x78 (unless it is the shared empty
 // one) and runs the base destructor 0x08A101F8.
-GT_FUNCTION(0x089D8CB0u, func_089D8CB0, Word, (Game &game, Ptr<Object_089D83B8> object)) {
+GT_FUNCTION(0x089D8CB0u, func_089D8CB0, Word, (Game &game, Ptr<mInterpolator> object)) {
     GT_FRAME(0x20u);
     const u32 data = object->f78;
     object->f0 = methods_08CBCDE0;
@@ -244,7 +244,7 @@ GT_FUNCTION(0x089D8CB0u, func_089D8CB0, Word, (Game &game, Ptr<Object_089D83B8> 
         const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (references <= 0) String_free_block(game, header);
     }
-    return func_08A101F8(game, pointer_cast<Object_089FF574>(object));
+    return func_08A101F8(game, pointer_cast<mActor>(object));
 }
 
 // Value (+8) of the item at `index` (virtual +0x1D0). With the byte at +0x8C set the index counts from the end
@@ -269,7 +269,7 @@ GT_FUNCTION(0x089DA370u, func_089DA370, Word, (Game &game, Ptr<Object_089D83F4> 
 
 // Under the lock at 0x08CF5428, rebuilds the holder at +0x13C from the text at +0x134 when forced (second argument) or
 // still empty, then sets the word at +0x1B8.
-GT_FUNCTION(0x089DB454u, func_089DB454, Word, (Game &game, Ptr<Object_0880E024_1> object, u32 force_word)) {
+GT_FUNCTION(0x089DB454u, func_089DB454, Word, (Game &game, Ptr<mImageShape> object, u32 force_word)) {
     const u32 force = force_word & 0xFFu;
     GT_FRAME(0x30u);
     gt_libc_page_heap_heap_lock(game, &g_08CF5428);

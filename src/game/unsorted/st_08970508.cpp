@@ -176,12 +176,12 @@ GT_FUNCTION(0x08972EF0u, func_08972EF0, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Puts a record into the vector of self (a0) at position a1, or appends one when a1 is out of range.
-GT_FUNCTION(0x08975C10u, func_08975C10, Word, (Game &game, Ptr<Object_089742E8> self, s32 index)) {
+GT_FUNCTION(0x08975C10u, func_08975C10, Word, (Game &game, Ptr<mVectorInterpolator> self, s32 index)) {
     return add_record_055(game, self, index, 0u);
 }
 
 // As 0x08975C10, but in range 0x08BED6FC gets the following element (slot + 0x30) as its second argument.
-GT_FUNCTION(0x08975D44u, func_08975D44, Word, (Game &game, Ptr<Object_089742E8> self, s32 index)) {
+GT_FUNCTION(0x08975D44u, func_08975D44, Word, (Game &game, Ptr<mVectorInterpolator> self, s32 index)) {
     return add_record_055(game, self, index, 0x30u);
 }
 

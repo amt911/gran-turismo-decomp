@@ -179,12 +179,12 @@ GT_FUNCTION(0x0899C558u, func_0899C558, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Constructor (self, a1, object, params, source), identical to 0x0899C6E0; ends in 0x0899C2CC(self, params).
-GT_FUNCTION(0x0899C65Cu, func_0899C65C, Void, (Game &game, Ptr<Object_0899C4F4> self, u32 a1, u32 object, u32 params, u32 source)) {
+GT_FUNCTION(0x0899C65Cu, func_0899C65C, Void, (Game &game, Ptr<mScriptEvent> self, u32 a1, u32 object, u32 params, u32 source)) {
     construct_063(game, self, a1, object, params, source);
 }
 
 // Constructor (self, a1, object, params, source); ends in 0x0899C2CC(self, params).
-GT_FUNCTION(0x0899C6E0u, func_0899C6E0, Void, (Game &game, Ptr<Object_0899C4F4> self, Ptr<Object_08809BB0_1> a1, u32 object, u32 params, u32 source)) {
+GT_FUNCTION(0x0899C6E0u, func_0899C6E0, Void, (Game &game, Ptr<mScriptEvent> self, Ptr<Object_08809BB0_1> a1, u32 object, u32 params, u32 source)) {
     construct_063(game, self, a1, object, params, source);
 }
 
@@ -260,7 +260,7 @@ GT_FUNCTION(0x0899E6A8u, func_0899E6A8, Word, (Game &game, u32 out, u32 source, 
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
         func_0899DD60(game, address_of(local_4), source);
-        const Ptr<Object_0899D044> holder = local_4;
+        const Ptr<mScaleBar> holder = local_4;
         if (holder == 0u) gt_core_null_object_check(game);
         const u32 number = func_0899D044(game, holder);
         adhoc_new_integer_object(game, address_of(local_0), number);

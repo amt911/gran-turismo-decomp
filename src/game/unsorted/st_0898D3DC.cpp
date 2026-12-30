@@ -39,7 +39,7 @@ GT_FUNCTION(0x0898D3DCu, func_0898D3DC, Void, (Game &game, Ptr<Object_08969B48> 
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
+    func_0896BDF8(game, pointer_cast<mWidget>(self));
     self->f0 = methods_08CBC030;
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
     func_08984824(game, self + 0xF0u);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08991490u, func_08991490, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CA3F0C);
-    const Ptr<Object_08A7D4E4> object = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, object, &local_0.f0);
     put(game, frame.at(0x4u), object);
     Holder_copy(game, self, frame.at(0x4u));
@@ -113,9 +113,9 @@ GT_FUNCTION(0x08991490u, func_08991490, Void, (Game &game, Ptr<u32> self)) {
 
 // Constructor (a0 = self): calls 0x089FF16C, sets the vtables 0x08CCC310 at +0 and 0x08CCC4F0 at +0x38, clears
 // +0x9C and +0xA0.
-GT_FUNCTION(0x08991B10u, func_08991B10, Word, (Game &game, Ptr<Object_08991B10> self)) {
+GT_FUNCTION(0x08991B10u, func_08991B10, Word, (Game &game, Ptr<mSequenceActor> self)) {
     GT_FRAME(0x10u);
-    func_089FF16C(game, pointer_cast<Object_089FF16C>(self));
+    func_089FF16C(game, pointer_cast<mCompositeActor>(self));
     self->f0 = methods_08CCC310;
     self->f38 = methods_08CCC4F0;
     self->fA0 = 0u;
@@ -125,9 +125,9 @@ GT_FUNCTION(0x08991B10u, func_08991B10, Word, (Game &game, Ptr<Object_08991B10> 
 
 // Constructor (a0 = self): calls 0x089FF16C, sets the vtables 0x08CCC310 at +0 and 0x08CCC4F0 at +0x38, clears
 // +0x9C and +0xA0.
-GT_FUNCTION(0x08991B54u, func_08991B54, Void, (Game &game, Ptr<Object_08991B10> self)) {
+GT_FUNCTION(0x08991B54u, func_08991B54, Void, (Game &game, Ptr<mSequenceActor> self)) {
     GT_FRAME(0x10u);
-    func_089FF16C(game, pointer_cast<Object_089FF16C>(self));
+    func_089FF16C(game, pointer_cast<mCompositeActor>(self));
     self->f0 = methods_08CCC310;
     self->f38 = methods_08CCC4F0;
     self->fA0 = 0u;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x0899315Cu, func_0899315C, Word, (Game &game, Ptr<Object_08965BE0> 
         const u32 second = self->f12C;
         if (second != 0u) gt_core_object_release_weak(game, second);
     }
-    return func_08A0DD40(game, pointer_cast<Object_089A2528>(self));
+    return func_08A0DD40(game, pointer_cast<mBox>(self));
 }
 
 // Under the heap lock, returns the node at self+0x144 when it is set and its word at +4 is nonzero, else 0.
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08993668u, func_08993668, Word, (Game &game, Ptr<Object_08966DA4> 
 
 // Destructor (a0 = self): sets the vtables 0x08CC89D0 / 0x08CC8C28, releases the weak reference at +0x144 when set,
 // then tail-calls 0x08A0DD40.
-GT_FUNCTION(0x08993F1Cu, func_08993F1C, Word, (Game &game, Ptr<Object_08993DEC> self)) {
+GT_FUNCTION(0x08993F1Cu, func_08993F1C, Word, (Game &game, Ptr<mScrollbar> self)) {
     {
         GT_FRAME(0x10u);
         const u32 member = self->f144;
@@ -170,15 +170,15 @@ GT_FUNCTION(0x08993F1Cu, func_08993F1C, Word, (Game &game, Ptr<Object_08993DEC> 
         self->f38 = methods_08CC8C28;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
-    return func_08A0DD40(game, pointer_cast<Object_089A2528>(self));
+    return func_08A0DD40(game, pointer_cast<mBox>(self));
 }
 
 // Constructor (a0 = self): calls 0x08A02B98, sets the vtable word 0x08CC8EC0 at +0 and 0x08CC9118 at +0x38, then
 // runs 0x08A0EB5C on self+0x118 and tail-calls it on self+0x11C, both with 0x08CF6ED8.
-GT_FUNCTION(0x08994660u, func_08994660, Void, (Game &game, Ptr<Object_08994660> self)) {
+GT_FUNCTION(0x08994660u, func_08994660, Void, (Game &game, Ptr<mScrollable> self)) {
     {
         GT_FRAME(0x10u);
-        func_08A02B98(game, pointer_cast<Object_08970758>(self));
+        func_08A02B98(game, pointer_cast<mComposite>(self));
         self->f0 = methods_08CC8EC0;
         self->f38 = methods_08CC9118;
         func_08A0EB5C(game, address_of(self->f118), &g_08CF6ED8);

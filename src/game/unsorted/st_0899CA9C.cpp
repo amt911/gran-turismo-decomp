@@ -58,7 +58,7 @@ using namespace st_0899CA9C;
 
 // Destructor of `self`: resets its vtable, destroys the holders at +0x28 and +0x24, releases the object at +0x20 and
 // ends in 0x089BA380.
-GT_FUNCTION(0x0899CA9Cu, func_0899CA9C, Word, (Game &game, Ptr<Object_0899C4F4> self)) {
+GT_FUNCTION(0x0899CA9Cu, func_0899CA9C, Word, (Game &game, Ptr<mScriptEvent> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBCAB0;
@@ -67,11 +67,11 @@ GT_FUNCTION(0x0899CA9Cu, func_0899CA9C, Word, (Game &game, Ptr<Object_0899C4F4> 
         const Ptr<Object_08B88858_result> held = self->f20;
         if (held != 0u) gt_core_object_release_weak(game, held);
     }
-    return func_089BA380(game, pointer_cast<Object_089B9EE4>(self));
+    return func_089BA380(game, pointer_cast<mNodeEvent>(self));
 }
 
 // Tells whether `code` (a1) belongs to a small set of character codes; which set depends on the answer of 0x0899D3CC.
-GT_FUNCTION(0x0899D48Cu, func_0899D48C, Word, (Game &game, Ptr<Object_0899D044> self, u32 code)) {
+GT_FUNCTION(0x0899D48Cu, func_0899D48C, Word, (Game &game, Ptr<mScaleBar> self, u32 code)) {
     GT_FRAME(0x10u);
     const u32 mode = func_0899D3CC(game, self);
     bool listed;
@@ -89,11 +89,11 @@ GT_FUNCTION(0x0899D48Cu, func_0899D48C, Word, (Game &game, Ptr<Object_0899D044> 
 
 // Initialises the object `self` on top of its base (0x089A2528): vtables, flags, default floats, four members at +0x160
 // and the call of 0x0896A9C4 with the values 256 and 24.
-GT_FUNCTION(0x0899D908u, func_0899D908, Void, (Game &game, Ptr<Object_0899D044> self)) {
+GT_FUNCTION(0x0899D908u, func_0899D908, Void, (Game &game, Ptr<mScaleBar> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_089A2528(game, pointer_cast<Object_089A2528>(self));
+    func_089A2528(game, pointer_cast<mBox>(self));
 
     const u32 flags = with_bit_field(self->f13C | 3u, 0u, 2u, 5u);
     self->f0 = methods_08CCB5F8;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0899D908u, func_0899D908, Void, (Game &game, Ptr<Object_0899D044> 
 
 // Returns the float at +0x24 of a 40-byte entry of the table at self+0xA8. The entry is the one numbered self+0xA4,
 // counted from the end (the count comes from the virtual at +0x1C8) when the byte at self+0x8C is set.
-GT_FUNCTION(0x089A0B28u, func_089A0B28, Float, (Game &game, Ptr<Object_089A0710> self)) {
+GT_FUNCTION(0x089A0B28u, func_089A0B28, Float, (Game &game, Ptr<mScalarInterpolator> self)) {
     GT_FRAME(0x10u);
     u32 index;
     if (self->f8C != 0u) {
@@ -147,7 +147,7 @@ GT_FUNCTION(0x089A0B28u, func_089A0B28, Float, (Game &game, Ptr<Object_089A0710>
 
 // Returns the float at +0x20 of a 40-byte entry of the table at self+0xA8. The entry is the one numbered self+0xA4,
 // counted from the end (the count comes from the virtual at +0x1C8) when the byte at self+0x8C is set.
-GT_FUNCTION(0x089A0DB4u, func_089A0DB4, Float, (Game &game, Ptr<Object_089A0710> self)) {
+GT_FUNCTION(0x089A0DB4u, func_089A0DB4, Float, (Game &game, Ptr<mScalarInterpolator> self)) {
     GT_FRAME(0x10u);
     u32 index;
     if (self->f8C != 0u) {
@@ -162,7 +162,7 @@ GT_FUNCTION(0x089A0DB4u, func_089A0DB4, Float, (Game &game, Ptr<Object_089A0710>
 
 // For an `index` below the count of `self` (virtual +0x1C8), passes that 40-byte entry of the list at self+0xA8 to
 // 0x08BF5450. Otherwise builds a new entry on the stack and appends it to the list (0x08BF5120 when it is full).
-GT_FUNCTION(0x089A2074u, func_089A2074, Word, (Game &game, Ptr<Object_089A0710> self, u32 index)) {
+GT_FUNCTION(0x089A2074u, func_089A2074, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08BE5A78> list = address_of(self->fA8);
     if (signed_of(index) >= 0 && signed_of(index) < signed_of(call_virtual(game, self, 0x1C8u, {self}).v0)) {
@@ -249,14 +249,14 @@ GT_FUNCTION(0x089A5AB0u, func_089A5AB0, Word, (Game &game, Ptr<Object_08968668> 
     release_string_567(game.rt, game.ctx, self->f130, frame.at(2u));
     release_string_567(game.rt, game.ctx, self->f12C, frame.at(1u));
     release_string_567(game.rt, game.ctx, self->f128, frame.at(0u));
-    return func_089A29E4(game, pointer_cast<Object_089A2564>(self));
+    return func_089A29E4(game, pointer_cast<mSBox>(self));
 }
 
 // Constructor of `self` on top of 0x089A2528: vtables, name string, flags, two empty strings, the member at +0x150 and
 // the two empty containers at +0x154 and +0x16C. Returns the flags word at +0x60 with bit 3 set.
 GT_FUNCTION(0x089A5DD0u, func_089A5DD0, Word, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x20u);
-    func_089A2528(game, pointer_cast<Object_089A2528>(self));
+    func_089A2528(game, pointer_cast<mBox>(self));
     self->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
     self->f38 = methods_08CBAF78;
     self->f120 = 0u;

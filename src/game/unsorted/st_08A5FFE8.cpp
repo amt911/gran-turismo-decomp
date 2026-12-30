@@ -39,7 +39,7 @@ static void attach_described_string_096(Game &game, u32 source, u32 mode, u32 ho
     GT_LOCAL(u32, text_slot, 8u);
     GT_LOCAL(u32, made_slot, 4u);
     const u32 second_part = call_virtual(game, object, 0xD8u, {object}).v0;
-    func_08C00AD4(game, pointer_cast<Object_08A44424>(&text_slot), first_part, second_part, frame.at(1u));
+    func_08C00AD4(game, pointer_cast<mBlob>(&text_slot), first_part, second_part, frame.at(1u));
     func_08A6AF48(game, address_of(made_slot), source);
     const u32 made = made_slot;
     if (made == 0u) gt_core_null_object_check(game);
@@ -127,11 +127,11 @@ GT_FUNCTION(0x08A6222Cu, func_08A6222C, Word, (Game &game, u32 self, Ptr<Object_
 }
 
 // Allocates a 0x18-byte object, copies the part at +0x14 of `source` (a1) into it, and stores it in the holder `out` (a0).
-GT_FUNCTION(0x08A6AC10u, func_08A6AC10, Word, (Game &game, Ptr<Object_08A695FC> out, Ptr<Object_08A6AC10_1> source)) {
+GT_FUNCTION(0x08A6AC10u, func_08A6AC10, Word, (Game &game, Ptr<hSymbol> out, Ptr<Object_08A6AC10_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    const Ptr<Object_08A695FC> object = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hSymbol> object = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = pointer_cast<u8>(methods_08CB6B88);
     Symbol_copy(game, address_of(object->f14), address_of(source->f14));
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08A6B2BCu, func_08A6B2BC, Void, (Game &game, u32, u32 source, u32 
 
 // Reads up to `count` (a2) bytes from the string stream `self` (a0) into `destination` (a1) and returns how many were read.
 // Starting at or past the end sets the flag at +0x14.
-GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, Ptr<Object_08A6ACEC> self, u32 destination, u32 count)) {
+GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, Ptr<hStringStream> self, u32 destination, u32 count)) {
     GT_FRAME(0x20u);
     const Ptr<u32> buffer = address_of(self->f1C);
     Ptr<Object_0897783C_object> text = *buffer;
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, Ptr<Object_08A6ACEC> 
 
 // Copies `size` (a3) bytes from `source` (a2) to `offset` (a1) of the string at self+0x1C (a0), growing and unsharing it
 // first; ends in memcpy.
-GT_FUNCTION(0x08A6B880u, func_08A6B880, Word, (Game &game, Ptr<Object_08A6ACEC> self, u32 offset, Ptr<u8> source, u32 size)) {
+GT_FUNCTION(0x08A6B880u, func_08A6B880, Word, (Game &game, Ptr<hStringStream> self, u32 offset, Ptr<u8> source, u32 size)) {
     u32 text;
     {
         GT_FRAME(0x20u);

@@ -182,14 +182,14 @@ GT_FUNCTION(0x089E4E8Cu, func_089E4E8C, Word, (Game &game, Ptr<Object_089E4E8C> 
 
 // func_089E4EF0(this, a, x) -> 1: func_0897006C(this, a, x); +0x1D8 = 1 when x's owner (virtual +0x118) is
 // this.
-GT_FUNCTION(0x089E4EF0u, func_089E4EF0, Word, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> child, Ptr<Object_089E4EF0_2> x)) {
+GT_FUNCTION(0x089E4EF0u, func_089E4EF0, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> child, Ptr<Object_089E4EF0_2> x)) {
     GT_FRAME(0x10u);
     (void)func_0897006C(game, pointer_cast<Object_08808D54>(self), child, x);
     if (call_pointer(game, x->f0->f118, {x}).v0 == self) self->f1D8 = 1u;
     return 1u;
 }
 
-GT_FUNCTION(0x089E5084u, func_089E5084, Word, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_089E5084_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x089E5084u, func_089E5084, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_089E5084_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089E5084_object> object = self + adjustment;
@@ -207,9 +207,9 @@ GT_FUNCTION(0x089E5084u, func_089E5084, Word, (Game &game, Ptr<Object_0899AFCC> 
 }
 
 // Copy assignment: base class, then eight words and five one-bit flags.
-GT_FUNCTION(0x089E50C0u, func_089E50C0, Void, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_0896E9F4_1> source)) {
+GT_FUNCTION(0x089E50C0u, func_089E50C0, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_0896E9F4_1> source)) {
     GT_FRAME(0x10u);
-    func_0899AA68(game, pointer_cast<Object_0899A930>(self), source);
+    func_0899AA68(game, pointer_cast<mScrollArea>(self), source);
     if (source == 0u) return;
     u32 values[9];
     for (u32 index = 0u; index < 9u; ++index) values[index] = word(game, source + 0x12Cu + index * 4u);
@@ -353,7 +353,7 @@ GT_FUNCTION(0x089E5E50u, func_089E5E50, Void, (Game &game, u32 out, u32 source))
 }
 
 // --- 0x089E63F0: three calls on a temporary, then two state words -------------------------------------------------------
-GT_FUNCTION(0x089E63F0u, func_089E63F0, Void, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> argument_value, u32 third)) {
+GT_FUNCTION(0x089E63F0u, func_089E63F0, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> argument_value, u32 third)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -390,7 +390,7 @@ GT_FUNCTION(0x089E67DCu, func_089E67DC, Void, (Game &game)) {
     func_089E6624(game, object);
 }
 
-GT_FUNCTION(0x089E6EECu, func_089E6EEC, Void, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> argument_value)) {
+GT_FUNCTION(0x089E6EECu, func_089E6EEC, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> argument_value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, ref, 0u);
     func_08969188(game, &ref, &g_08CF6ED8);

@@ -556,11 +556,11 @@ void copy_block(Game &game, u32 destination_holder, u32 count, u32 holder) {
 } // namespace
 
 // func_0880A330 with other constants:
-GT_FUNCTION(0x0880A24Cu, func_0880A24C, Word, (Game &game, Ptr<Object_08809BB0> self)) {
+GT_FUNCTION(0x0880A24Cu, func_0880A24C, Word, (Game &game, Ptr<mRenderControl> self)) {
     return construct_with_member(game, self);
 }
 
-GT_FUNCTION(0x0880A330u, func_0880A330, Void, (Game &game, Ptr<Object_08809BB0> self)) {
+GT_FUNCTION(0x0880A330u, func_0880A330, Void, (Game &game, Ptr<mRenderControl> self)) {
     construct_with_member_void(game, self);
 }
 

@@ -217,7 +217,7 @@ GT_FUNCTION(0x08837DB0u, func_08837DB0, Void, (Game &game, u32 self, u32 argumen
 
 // a0 = value, a1 = pointer to a holder word. value = 0x08837498(a0, 0); the object *a1 (checked via 0x08A5BB7C with
 // 0x08C9BA2C) converts an empty string (0x08A85B1C) through slot 0x9C into sp + 4, then 0x08837DB0(value, sp + 4, 0).
-GT_FUNCTION(0x088382DCu, func_088382DC, Word, (Game &game, Ptr<Object_08837438> self, Ptr<Object_088382DC_1> holder)) {
+GT_FUNCTION(0x088382DCu, func_088382DC, Word, (Game &game, Ptr<mController> self, Ptr<Object_088382DC_1> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

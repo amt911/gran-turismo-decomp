@@ -117,7 +117,7 @@ GT_FUNCTION(0x08AC4B78u, func_08AC4B78, Void, (Game &game, Ptr<Object_08AC4B78> 
 
 // Forwards to the object held at a0+0x38: tail call of its virtual method at +0x124 (a null holder is reported to
 // 0x08A5BB7C first). When that method is this function again, it repeats on the holder.
-GT_FUNCTION(0x08B86CA8u, func_08B86CA8, Word, (Game &game, Ptr<Object_08A56884> self)) {
+GT_FUNCTION(0x08B86CA8u, func_08B86CA8, Word, (Game &game, Ptr<stArray> self)) {
     for (;;) {
         u32 holder;
         u32 method;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08B86CA8u, func_08B86CA8, Word, (Game &game, Ptr<Object_08A56884> 
             const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
             holder = self->f38;
             if (holder == 0u) gt_core_null_object_check(game);
-            method = Ptr<Object_08A56884>(holder)->f0->f124;
+            method = Ptr<stArray>(holder)->f0->f124;
         }
         if (method != 0x08B86CA8u) {
             return call_pointer(game, method, {holder}).v0;

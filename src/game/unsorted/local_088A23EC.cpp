@@ -55,7 +55,7 @@ GT_FUNCTION(0x088A23ECu, func_088A23EC, Void, (Game &game, Ptr<Object_08891080_2
 }
 
 // Constructor of the object with vtable 0x08CD0A28 (same code as 0x08A1EA50).
-GT_FUNCTION(0x08A1E99Cu, func_08A1E99C, Word, (Game &game, Ptr<Object_08A1D658> object)) {
+GT_FUNCTION(0x08A1E99Cu, func_08A1E99C, Word, (Game &game, Ptr<mSaveDataUtilPSP> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CD0A28;

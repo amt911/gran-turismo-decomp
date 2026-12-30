@@ -52,7 +52,7 @@ using namespace structured;
 using namespace st_08A98B10;
 
 // Constructor of `object`: base constructor, vtable 0x08CB7108, three words at +0x14 and the byte at +0x20 cleared.
-GT_FUNCTION(0x08A98B10u, func_08A98B10, Word, (Game &game, Ptr<Object_08A987EC> object)) {
+GT_FUNCTION(0x08A98B10u, func_08A98B10, Word, (Game &game, Ptr<hArray> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);

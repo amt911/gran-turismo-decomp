@@ -107,7 +107,7 @@ GT_FUNCTION(0x089C413Cu, func_089C413C, Word, (Game &game)) {
 GT_FUNCTION(0x089C4144u, func_089C4144, Void, (Game &game, Ptr<Object_089771F4> self, u32 owner)) {
     {
         GT_FRAME(0x10u);
-        func_0897B108(game, pointer_cast<Object_08977674>(self), owner);
+        func_0897B108(game, pointer_cast<mUpdateContext>(self), owner);
         self->f0 = pointer_cast<Object_08977320_table>(methods_08CCD338);
         func_08B22A74(game, address_of(self->f208));
     }
@@ -118,7 +118,7 @@ GT_FUNCTION(0x089C4144u, func_089C4144, Void, (Game &game, Ptr<Object_089771F4> 
 GT_FUNCTION(0x089C4180u, func_089C4180, Void, (Game &game, Ptr<Object_089771F4> self, u32 owner)) {
     {
         GT_FRAME(0x10u);
-        func_0897B108(game, pointer_cast<Object_08977674>(self), owner);
+        func_0897B108(game, pointer_cast<mUpdateContext>(self), owner);
         self->f0 = pointer_cast<Object_08977320_table>(methods_08CCD338);
         func_08B22A74(game, address_of(self->f208));
     }
@@ -130,14 +130,14 @@ GT_FUNCTION(0x089C4180u, func_089C4180, Void, (Game &game, Ptr<Object_089771F4> 
 GT_FUNCTION(0x089C41BCu, func_089C41BC, Void, (Game &game, Ptr<Object_089771F4> self)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08978950(game, pointer_cast<Object_08977674>(self));
+        (void)func_08978950(game, pointer_cast<mUpdateContext>(self));
         self->f208.f4.f28.f2C.f8.f4 = func_08B212B4(game, 0u);
     }
     func_08B221B4(game, address_of(self->f208), self + 576u);
 }
 
 GT_FUNCTION(0x089C41F4u, func_089C41F4, Word, (Game &game, Ptr<Object_089771F4> self)) {
-    return func_08977E7C(game, pointer_cast<Object_08977674>(self));
+    return func_08977E7C(game, pointer_cast<mUpdateContext>(self));
 }
 
 // Collects 23 option flags of a device into one mask and sends it, then sends its 22 signed levels scaled by 1/128.
@@ -187,7 +187,7 @@ GT_FUNCTION(0x089C44A0u, func_089C44A0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089C44A8u, func_089C44A8, Word, (Game &game, Ptr<Object_089771F4> self, float value)) {
-    return func_089777E0(game, pointer_cast<Object_08977674>(self), value);
+    return func_089777E0(game, pointer_cast<mUpdateContext>(self), value);
 }
 
 GT_FUNCTION(0x089C44B0u, func_089C44B0, Void, (Game &game, Ptr<Object_089771F4> self, float step)) {
@@ -889,7 +889,7 @@ GT_FUNCTION(0x089C6A58u, func_089C6A58, Word, (Game &game, Ptr<Object_089771F4> 
         }
         func_08B22AF0(game, address_of(self->f208));
     }
-    return func_08978B04(game, pointer_cast<Object_08977674>(self));
+    return func_08978B04(game, pointer_cast<mUpdateContext>(self));
 }
 
 // ---- the member-only destructors ----
@@ -982,7 +982,7 @@ GT_FUNCTION(0x089C7274u, func_089C7274, Word, (Game &game, Ptr<Object_089C7128> 
 // 0x089C72A0 (a0 = owner, a1 = key): when the pointer at +0x2C is set, 0x08C00C10(key) selects a node and a result other
 // than that node's +4 base comes back as +0x14; otherwise 0x08C00C10(owner+0x14, key) searches the inline container and
 // its result +0x14 is the answer, or 0 when the result is the +0x18 slot.
-GT_FUNCTION(0x089C72A0u, func_089C72A0, Word, (Game &game, Ptr<Object_089C72A0> owner, u32 key)) {
+GT_FUNCTION(0x089C72A0u, func_089C72A0, Word, (Game &game, Ptr<mManager> owner, u32 key)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> node = owner->f14.f4.f10.f4;
     if (node != 0u) {
@@ -1004,7 +1004,7 @@ GT_FUNCTION(0x089C72A0u, func_089C72A0, Word, (Game &game, Ptr<Object_089C72A0> 
 // 0x089C79F0(object, 0x22, the +0x10 target, text) run, the text block is freed (0x08B60804, then 0x08B8542C(scratch)
 // when it does not report a positive count) unless its base is 0x08D74FD0, and the handle +0x10 is released. Nodes step
 // by +0x18.
-GT_FUNCTION(0x089C7F40u, func_089C7F40, Void, (Game &game, Ptr<Object_089C72A0> object, Ptr<Object_089C7F40_1> handle)) {
+GT_FUNCTION(0x089C7F40u, func_089C7F40, Void, (Game &game, Ptr<mManager> object, Ptr<Object_089C7F40_1> handle)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A77444, first, 0xCu);
     GT_LOCAL(u32, second, 8u);

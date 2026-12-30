@@ -51,7 +51,7 @@ void destroy_with_vtable(Game &game, u32 self, u32 vtable) {
 
 } // namespace
 
-GT_FUNCTION(0x088390FCu, func_088390FC, Void, (Game &game, Ptr<Object_0883909C> self)) {
+GT_FUNCTION(0x088390FCu, func_088390FC, Void, (Game &game, Ptr<mRaceSpec> self)) {
     destroy_with_vtable(game, self, methods_08CBDAB8);
 }
 

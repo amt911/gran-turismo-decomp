@@ -111,7 +111,7 @@ GT_FUNCTION(0x089D05FCu, func_089D05FC, Word, (Game &game, Ptr<Object_0896E9F4_1
             String_free_block(game, minus_twelve);
         }
     }
-    return func_08995714(game, pointer_cast<Object_08994FD4>(self));
+    return func_08995714(game, pointer_cast<mScrollRange>(self));
 }
 
 GT_FUNCTION(0x089D0860u, func_089D0860, Void, (Game &game, u32 out)) {
@@ -134,7 +134,7 @@ GT_FUNCTION(0x089D08B0u, func_089D08B0, Word, (Game &game, u32 container)) {
 GT_FUNCTION(0x089D0900u, func_089D0900, Void, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     {
         GT_FRAME(0x10u);
-        func_08994FD4(game, pointer_cast<Object_08994FD4>(self));
+        func_08994FD4(game, pointer_cast<mScrollRange>(self));
         self->f0 = methods_08CC9D60;
         self->f38 = methods_08CC9FB8;
         const u32 flags = (self->fF0.f5C | 1u) & ~0x7Eu;

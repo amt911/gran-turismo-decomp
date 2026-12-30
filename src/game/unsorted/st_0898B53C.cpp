@@ -227,12 +227,12 @@ GT_FUNCTION(0x0898D6D8u, func_0898D6D8, Word, (Game &game, Ptr<Object_08969B48> 
     destroy_word_vector_060(game.rt, game.ctx, object + 0x1BCu, frame.at(1u));
     release_string_060(game.rt, game.ctx, object->f38.fE4.f4, frame.at(0u));
     func_0897D548(game, object + 0xF0u);
-    return func_0896BC0C(game, pointer_cast<Object_0896BABC>(object));
+    return func_0896BC0C(game, pointer_cast<mWidget>(object));
 }
 
 // Draws the log in a0, a ring of 128 lines from +0x220 to +0x224. If the content height (+0x4AC) reaches the room (+0x4A8) every
 // line is drawn; otherwise the newest lines are counted back by their heights (+0x428) and drawn from a computed position.
-GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<Object_0898D854> log)) {
+GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<mTextBoxFace> log)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0898D9E8_1, cursor, 0u);
     func_0898D9C0(game, pointer_cast<Object_0898D9C0>(log));
@@ -290,9 +290,9 @@ GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<Object_0898D854> 
 
 // Copy assignment of the log in a0 from the one in a1: the base, the part at +0x130, the ring of 128 strings (+0x228) with their
 // heights (+0x428) and the layout fields from +0x4A8 to +0x4C0. A null source copies only what 0x08995138 does.
-GT_FUNCTION(0x0898DF5Cu, func_0898DF5C, Void, (Game &game, Ptr<Object_0898D854> log, Ptr<Object_0896E9F4_1> other)) {
+GT_FUNCTION(0x0898DF5Cu, func_0898DF5C, Void, (Game &game, Ptr<mTextBoxFace> log, Ptr<Object_0896E9F4_1> other)) {
     GT_FRAME(0x30u);
-    func_08995138(game, pointer_cast<Object_08994FD4>(log), other);
+    func_08995138(game, pointer_cast<mScrollRange>(log), other);
     if (other == 0u) return;
     func_0898449C(game, log + 0x130u, other + 0x130u);
     const u32 begin = other->f220;

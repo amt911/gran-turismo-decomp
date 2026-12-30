@@ -86,7 +86,7 @@ GT_FUNCTION(0x0896E9F4u, func_0896E9F4, Void, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08969500_3, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_089BD1E0(game, pointer_cast<Object_0896BA38>(self), other);
+    func_089BD1E0(game, pointer_cast<mNode>(self), other);
     if (other == 0u) return;
     const auto insert = [](u32 destination, u32 source, unsigned position, unsigned size) {
         const u32 mask = ((1u << size) - 1u) << position;

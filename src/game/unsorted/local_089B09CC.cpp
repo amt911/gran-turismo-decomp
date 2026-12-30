@@ -77,7 +77,7 @@ GT_FUNCTION(0x089B09CCu, func_089B09CC, Word, (Game &game, Ptr<Object_08809BB0_1
         self->f18.f34 = 0u;
     }
     func_089AA658(game, address_of(local_0), self);
-    const Ptr<Object_089A6C20> handle = local_0;
+    const Ptr<mRootTransition> handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089B09CC_reference> reference = func_089A717C(game, handle);
     gt_core_holder_destroy(game, &local_0);
@@ -280,7 +280,7 @@ GT_FUNCTION(0x089EED04u, func_089EED04, Word, (Game &game, u32 self, u32 object_
                 const Ptr<Object_089EDA30_1> data = holder->f14;
                 gt_core_holder_destroy(game, &local_8);
                 if (data != 0u) {
-                    const Ptr<Object_089EDA30> target = local_18;
+                    const Ptr<mGraphFace> target = local_18;
                     if (target == 0u) gt_core_null_object_check(game);
                     func_089EDA30(game, target, data);
                 }

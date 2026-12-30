@@ -59,10 +59,10 @@ static u32 construct_linked_object_566(Game &game, u32 self, u32 a1, u32 target,
 }
 
 // Constructor of the object in a0: base constructor, its two vtables, then the members at +0x118 and +0x11C from 0x08CF6ED8.
-GT_FUNCTION(0x089946BCu, func_089946BC, Void, (Game &game, Ptr<Object_08994660> self)) {
+GT_FUNCTION(0x089946BCu, func_089946BC, Void, (Game &game, Ptr<mScrollable> self)) {
     {
         GT_FRAME(0x10u);
-        func_08A02B98(game, pointer_cast<Object_08970758>(self));
+        func_08A02B98(game, pointer_cast<mComposite>(self));
         self->f0 = methods_08CC8EC0;
         self->f38 = methods_08CC9118;
         func_08A0EB5C(game, address_of(self->f118), &g_08CF6ED8);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x089946BCu, func_089946BC, Void, (Game &game, Ptr<Object_08994660> 
 }
 
 // Destructor of the object in a0: its two vtables, the holders at +0x11C and +0x118, then the base destructor.
-GT_FUNCTION(0x08994DC4u, func_08994DC4, Word, (Game &game, Ptr<Object_08994660> self)) {
+GT_FUNCTION(0x08994DC4u, func_08994DC4, Word, (Game &game, Ptr<mScrollable> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC8EC0;
@@ -79,13 +79,13 @@ GT_FUNCTION(0x08994DC4u, func_08994DC4, Word, (Game &game, Ptr<Object_08994660> 
         gt_core_holder_destroy(game, self + 0x11Cu);
         gt_core_holder_destroy(game, address_of(self->f118));
     }
-    return func_08A0298C(game, pointer_cast<Object_08970758>(self));
+    return func_08A0298C(game, pointer_cast<mComposite>(self));
 }
 
 // Constructor of the object in a0: base 0x089946BC, its two vtables, and the words at +0x120..+0x128 cleared.
-GT_FUNCTION(0x0899501Cu, func_0899501C, Word, (Game &game, Ptr<Object_08994FD4> self)) {
+GT_FUNCTION(0x0899501Cu, func_0899501C, Word, (Game &game, Ptr<mScrollRange> self)) {
     GT_FRAME(0x10u);
-    func_089946BC(game, pointer_cast<Object_08994660>(self));
+    func_089946BC(game, pointer_cast<mScrollable>(self));
     self->f0 = methods_08CC9AE8;
     self->f38 = methods_08CC9D40;
     self->f128 = 0.0f;
@@ -155,9 +155,9 @@ GT_FUNCTION(0x089999CCu, func_089999CC, Word, (Game &game, Ptr<Object_089999CC> 
 }
 
 // Constructor of the object in a0: base 0x089946BC, its two vtables, and the six halfwords at +0x120..+0x12A cleared.
-GT_FUNCTION(0x0899A984u, func_0899A984, Word, (Game &game, Ptr<Object_0899A930> self)) {
+GT_FUNCTION(0x0899A984u, func_0899A984, Word, (Game &game, Ptr<mScrollArea> self)) {
     GT_FRAME(0x10u);
-    func_089946BC(game, pointer_cast<Object_08994660>(self));
+    func_089946BC(game, pointer_cast<mScrollable>(self));
     self->f0 = methods_08CC9138;
     self->f38 = methods_08CC9390;
     self->f12A = 0u;
@@ -197,12 +197,12 @@ GT_FUNCTION(0x0899AAD0u, func_0899AAD0, Word, (Game &game, u32 initialize, u32 p
 }
 
 // Constructor of the object in a0: a1-a3 go to the base constructor, a2 is weak-held at +0x20, a3 builds +0x24, t0 builds +0x28.
-GT_FUNCTION(0x0899C884u, func_0899C884, Word, (Game &game, Ptr<Object_0899C4F4> self, u32 a1, u32 target, Ptr<u32> source, u32 last_source)) {
+GT_FUNCTION(0x0899C884u, func_0899C884, Word, (Game &game, Ptr<mScriptEvent> self, u32 a1, u32 target, Ptr<u32> source, u32 last_source)) {
     return construct_linked_object_566(game, self, a1, target, source, last_source);
 }
 
 // The same constructor as 0x0899C884: a1-a3 go to the base, a2 is weak-held at +0x20, a3 builds +0x24, t0 builds +0x28.
-GT_FUNCTION(0x0899C900u, func_0899C900, Void, (Game &game, Ptr<Object_0899C4F4> self, u32 a1, u32 target, Ptr<u32> source, u32 last_source)) {
+GT_FUNCTION(0x0899C900u, func_0899C900, Void, (Game &game, Ptr<mScriptEvent> self, u32 a1, u32 target, Ptr<u32> source, u32 last_source)) {
     construct_linked_object_566(game, self, a1, target, source, last_source);
 }
 

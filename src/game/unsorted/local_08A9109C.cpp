@@ -43,7 +43,7 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
 // opcode (with a 32-bit line in a 5-byte header when +0x38 is set), func_08AADB10(opcode) makes it, slot 8 takes the
 // line, slot 0x18 reads its operands and func_08A907CC(function, instruction) appends it. The stream's version is
 // restored and the scratch string released.
-GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<Object_08A907CC> function, Ptr<Object_08A616DC_1> stream)) {
+GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<hCode> function, Ptr<Object_08A616DC_1> stream)) {
     GT_FRAME(0x100u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
     constexpr u32 kEmpty = &g_08D74FD0;

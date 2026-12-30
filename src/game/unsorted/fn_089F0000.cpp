@@ -176,7 +176,7 @@ GT_FUNCTION(0x089F0C34u, func_089F0C34, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-GT_FUNCTION(0x089F0C90u, func_089F0C90, Word, (Game &game, Ptr<Object_089F0C90> self)) {
+GT_FUNCTION(0x089F0C90u, func_089F0C90, Word, (Game &game, Ptr<mFunctionEvent> self)) {
     // If there is a listener, hands it the list's element count with an empty string.
     GT_FRAME(0x20);
     GT_LOCAL(u32, local_0, 0u);
@@ -249,14 +249,14 @@ GT_FUNCTION(0x089F0E20u, func_089F0E20, Word, (Game &game, u32 object, u32 argum
 
 // func_089F0ECC(this): deleting destructor — vtable 0x08CBA5F8, the string vector +0x20 (func_08B856B0, storage
 // freed), the value +0x1C, base func_089FDE00, 44 bytes.
-GT_FUNCTION(0x089F0ECCu, func_089F0ECC, Void, (Game &game, Ptr<Object_089F0C90> self)) {
+GT_FUNCTION(0x089F0ECCu, func_089F0ECC, Void, (Game &game, Ptr<mFunctionEvent> self)) {
     self->f0 = methods_08CBA5F8;
     GT_FRAME(0x20u);
     (void)func_08B856B0(game, self->f20, self->f24, frame.at(0u));
     if (const u32 data = self->f20; data != 0u)
         (void)free_memory(game, data);
     (void)gt_core_holder_destroy(game, address_of(self->f1C));
-    (void)func_089FDE00(game, pointer_cast<Object_089FDE00>(self));
+    (void)func_089FDE00(game, pointer_cast<mEvent>(self));
     free_memory(game, self);
 }
 
@@ -268,7 +268,7 @@ GT_FUNCTION(0x089F1060u, func_089F1060, Void, (Game &game, u32 owner, Ptr<Object
 
 // 0x089F1120 (a0 = self): vtable 0x08CBA5F8, the vector at +0x20 trimmed by 0x08B856B0(begin, end, sp), its storage
 // released when begin is not null (0x08A5BC54(begin, (end-begin), 4)), +0x1C cleared, then 0x089FDE00(self).
-GT_FUNCTION(0x089F1120u, func_089F1120, Word, (Game &game, Ptr<Object_089F0C90> self)) {
+GT_FUNCTION(0x089F1120u, func_089F1120, Word, (Game &game, Ptr<mFunctionEvent> self)) {
     const Ptr<Object_089F1120_range> range = self + 0x20u;
     GT_FRAME(0x20u);
     self->f0 = methods_08CBA5F8;
@@ -279,11 +279,11 @@ GT_FUNCTION(0x089F1120u, func_089F1120, Word, (Game &game, Ptr<Object_089F0C90> 
         free_memory(game, begin);
     }
     gt_core_holder_destroy(game, address_of(self->f1C));
-    return func_089FDE00(game, pointer_cast<Object_089FDE00>(self));
+    return func_089FDE00(game, pointer_cast<mEvent>(self));
 }
 
 // func_089F11A0: allocates count words, copies the source list into it, and calls gt_core_holder_reset for each slot that differs.
-GT_FUNCTION(0x089F11A0u, func_089F11A0, Word, (Game &game, Ptr<Object_089F0C90> self, Ptr<u32> allocator, u32 count, Ptr<u32> source0)) {
+GT_FUNCTION(0x089F11A0u, func_089F11A0, Word, (Game &game, Ptr<mFunctionEvent> self, Ptr<u32> allocator, u32 count, Ptr<u32> source0)) {
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0);
     const u32 bytes = count << 2;
@@ -323,7 +323,7 @@ GT_FUNCTION(0x089F11A0u, func_089F11A0, Word, (Game &game, Ptr<Object_089F0C90> 
 // 0x089F12C4(record, a1, a2, a3) and registers it with 0x089FDAB0 through a one-word stack record.
 GT_FUNCTION(0x089F13E8u, func_089F13E8, Void, (Game &game, u32 self, u32 first, u32 second, Ptr<u32> third)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_089F0C90> record = allocate_memory(game, 0x2Cu, 4u);
+    const Ptr<mFunctionEvent> record = allocate_memory(game, 0x2Cu, 4u);
     func_089F12C4(game, record, first, second, third);
     put(game, frame.at(0), record);
     func_089FDAB0(game, self, frame.at(0));
@@ -405,7 +405,7 @@ GT_FUNCTION(0x089F1774u, func_089F1774, Word, (Game &game, u32 self, Ptr<u32> te
 GT_FUNCTION(0x089F177Cu, func_089F177C, Word, (Game &game, Ptr<Object_089E1C90> self, u32 context)) {
     {
         GT_FRAME(0x10u);
-        func_089E0288(game, pointer_cast<Object_08966878>(self), context);
+        func_089E0288(game, pointer_cast<mImageFace>(self), context);
     }
     const Ptr<Object_089F177C_table> table = self->f0;
     low_word_before(game, table);
@@ -776,7 +776,7 @@ GT_FUNCTION(0x089F3610u, func_089F3610, Void, (Game &game, Ptr<Object_089E1C90> 
 // 0x089F3A70: constructor — vtable words, eight sub-object initialisers and two 16.0f fields; v0 is the last initialiser's.
 GT_FUNCTION(0x089F3A70u, func_089F3A70, Word, (Game &game, Ptr<Object_089E1C90> self)) {
     GT_FRAME(0x10u);
-    func_089E20D0(game, pointer_cast<Object_08966878>(self));
+    func_089E20D0(game, pointer_cast<mImageFace>(self));
     self->f0 = pointer_cast<Object_089F177C_table>(methods_08CC8288);
     self->f38 = methods_08CC84C4;
     const u32 shared = &g_08D74FDC;
@@ -832,7 +832,7 @@ GT_FUNCTION(0x089F3D20u, func_089F3D20, Word, (Game &game, Ptr<Object_089E1C90> 
         if (references <= 0) String_free_block(game, rep);
     }
 
-    return func_089E2430(game, pointer_cast<Object_08966878>(self));
+    return func_089E2430(game, pointer_cast<mImageFace>(self));
 }
 
 } // namespace gt::game

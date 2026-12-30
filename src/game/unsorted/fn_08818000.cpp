@@ -200,7 +200,7 @@ GT_FUNCTION(0x08818F28u, MCalendar_putRunCourseEvent, Void, (Game &game, u32, u3
 // Sets the object's vtable (0x08CBE1F0) and a block from 0x08B62344(0x39E4) (its +4 passed to 0x08B89CD4, the block kept at +0x14).
 // When the byte at 0x08D75118 is clear it takes the guard there (0x08B6441C; the slot at 0x08D75120 then gets vtable 0x08CBE310 and
 // the guard is released by 0x08B64494). The slot 0x08D75120 is stored at +0x18.
-GT_FUNCTION(0x0881A5B4u, func_0881A5B4, Void, (Game &game, Ptr<Object_08817A5C> self)) {
+GT_FUNCTION(0x0881A5B4u, func_0881A5B4, Void, (Game &game, Ptr<mCalendar> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBE1F0;
@@ -245,7 +245,7 @@ GT_FUNCTION(0x0881A6C4u, func_0881A6C4, Void, (Game &game, u32 self)) {
 // object's vtable: the gate saw a vtable at self+0 and the sink's counters inside .data).
 GT_FUNCTION(0x0881A708u, func_0881A708, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08817A5C> block = allocate_memory(game, 0x1Cu, 4u);
+    const Ptr<mCalendar> block = allocate_memory(game, 0x1Cu, 4u);
     func_0881A5B4(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));

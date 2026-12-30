@@ -38,7 +38,7 @@ GT_FUNCTION(0x088E412Cu, func_088E412C, Word, (Game &game, u32 flag)) {
 }
 
 // Chooses the hold and step values by whether the word at self+0x1EC is set, and goes on to func_089823F8.
-GT_FUNCTION(0x08982BA4u, func_08982BA4, Word, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_08809BB0_1> context)) {
+GT_FUNCTION(0x08982BA4u, func_08982BA4, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_08809BB0_1> context)) {
     const bool set = word(game, self + 0x1ECu) != 0u;
     const float hold = set ? 0.0f : float_of(0x3E4CCCCDu);
     const float step = set ? float_of(0x461C4000u) : float_of(0x43000000u);

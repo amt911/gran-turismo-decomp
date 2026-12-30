@@ -99,7 +99,7 @@ GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> 
     GT_LOCAL(u32, local_78, 0x78u);
 
     Symbol_from_text(game, &local_38, text_08C99750);
-    const Ptr<Object_08A530B8> root = allocate_memory(game, 0x5Cu, 4u);
+    const Ptr<stStructure> root = allocate_memory(game, 0x5Cu, 4u);
     func_08A54F3C(game, root, address_of(local_38), 0xA8u);
     put(game, frame.at(0x3Cu), root);
     Holder_copy_6(game, address_of(local_78), frame.at(0x3Cu));

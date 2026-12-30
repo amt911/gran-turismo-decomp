@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 
 from tools import classes
-from tools.classes import GameClass, Program, builders, joined, methods, of_the_game, owners, read_table, starts_of_tables, table_text
+from tools.classes import GameClass, Program, builders, joined, lines_by_hand, methods, of_the_game, owners, read_table, renamed, starts_of_tables, table_text, with_lines
+from tools.types import Class, Field, Types
 
 TEXT = "08CB97A8\tmFace\tmWidget\t0xf0\tgame\tthe text at 08C98650\n08CC0000\tThing\t-\t-\tours\twhat it does\n"
 ENLIST, CODE = classes.ENLIST, 0x08804000
@@ -162,6 +163,58 @@ def test_the_table_says_more_than_the_code():
     in_tables = {1: "mWidget", 2: "mNode"}
     assert joined(in_tables, {1: "mNode", 3: "hInt", 4: "mNode"}) == {1: "mWidget", 2: "mNode", 3: "hInt"}  # 4: of mNode or of a child, nobody can tell
     assert joined(in_tables, {1: "mWidget", 4: "mNode"}) == {1: "mWidget", 2: "mNode", 4: "mNode"}
+
+
+def known(structs: dict[str, dict[int, str]], parameters: dict[int, str]) -> Types:
+    return Types(classes={n: Class(n, 0, {o: Field(o, k, f"f{o:X}") for o, k in fields.items()}) for n, fields in structs.items()}, parameters={(a, 0): n for a, n in parameters.items()})
+
+
+SIZED = {t: GameClass(t, c.name, c.parent, {"mNode": 0x20, "mWidget": 0x40}.get(c.name, 0x10), "game", "x") for t, c in FAMILY.items()}
+
+
+def test_the_struct_that_most_methods_of_a_class_receive_gets_its_name():
+    types = known({"Object_1": {0: "u32", 0x3C: "u32"}, "Object_2": {0: "u32"}}, {0x70: "Object_1", 0x71: "Object_1", 0x72: "Object_2"})
+    lines, left = lines_by_hand(SIZED, dict.fromkeys((0x70, 0x71, 0x72), "mWidget"), types)
+    assert lines == ["class\t00000070.0\tmWidget\t0x40\tthe class of the table 00000003 (config/classes.tsv)"]
+    assert left == ["Object_2: another struct of mWidget (1 methods)"]
+
+
+def test_a_struct_of_a_class_and_its_children_is_of_the_highest_one():
+    types = known({"Object_1": {0: "u32"}}, {0x70: "Object_1", 0x71: "Object_1"})
+    assert "\tmNode\t0x20\t" in lines_by_hand(SIZED, {0x70: "mWidget", 0x71: "mNode"}, types)[0][0]
+
+
+@pytest.mark.parametrize(("structs", "whose", "why"), [
+    ({"Object_1": {0x1E: "u32"}}, {0x70: "mNode"}, "Object_1: 0x22 bytes, and mNode has 0x20"),
+    ({"Object_1": {0: "u32"}}, {0x70: "mWidget", 0x71: "hInt"}, "Object_1: of hInt, mWidget"),
+    ({"Object_1": {0: "u32"}}, {0x70: "mWidget", 0x71: "mActor"}, "Object_1: of mActor, mWidget")])
+def test_a_struct_that_does_not_fit_is_listed_and_not_named(structs, whose, why):
+    assert lines_by_hand(SIZED, whose, known(structs, dict.fromkeys(whose, "Object_1"))) == ([], [why])
+
+
+def test_one_that_has_a_name_already_or_is_no_struct_stays():
+    assert lines_by_hand(SIZED, {0x70: "mNode", 0x71: "mNode"}, known({"Car": {0: "u32"}}, {0x70: "Car", 0x71: "u32"})) == ([], [])
+
+
+def test_the_lines_of_before_go_and_the_others_stay():
+    text = "# comment\nname\t08940000.0\tCar\twhy\nclass\t08940100.0\tmOld\t0x10\twhy\n"
+    assert with_lines(text, ["class\t08940200.0\tmNew\t0x10\twhy"]) == "# comment\nname\t08940000.0\tCar\twhy\nclass\t08940200.0\tmNew\t0x10\twhy\n"
+
+
+def test_the_names_of_the_structs_before_and_after():
+    before = known({"Object_1": {0: "*Object_1_4", 8: "u32"}, "Object_1_4": {0: "u32"}, "Object_2": {0: "*Object_1"}}, {0x70: "Object_1", 0x71: "Object_2"})
+    after = known({"mNode": {0: "*mNode_4", 8: "u32"}, "mNode_4": {0: "u32"}, "Object_2": {0: "*mNode"}}, {0x70: "mNode", 0x71: "Object_2"})
+    assert renamed(before, after, {"mNode"}) == {"Object_1": "mNode", "Object_1_4": "mNode_4"}
+
+
+@pytest.mark.parametrize("after", [
+    known({"mNode": {0: "u32"}, "Object_3": {0: "u32"}}, {0x70: "mNode", 0x71: "Object_3"}),  # another name that nobody asked for
+    known({"mNode": {0: "u32"}, "Object_2": {0: "float"}}, {0x70: "mNode", 0x71: "Object_2"}),  # another kind
+    known({"mNode": {0: "u32"}}, {0x70: "mNode", 0x71: "mNode"})])  # two that are one now
+def test_what_nobody_asked_for_is_an_error(after):
+    before = known({"Object_1": {0: "u32"}, "Object_2": {0: "u32"}}, {0x70: "Object_1", 0x71: "Object_2"})
+    with pytest.raises(ValueError, match="Object_2"):
+        renamed(before, after, {"mNode"})
 
 
 def test_check_and_write(tmp_path, capsys, monkeypatch):

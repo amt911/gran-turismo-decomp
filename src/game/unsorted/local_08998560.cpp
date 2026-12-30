@@ -28,7 +28,7 @@ u32 insert_bits(u32 target, u32 source, unsigned pos, unsigned size) {
 // the word pair from 0x08C8C260 at +0x170/+0x174, 1.0 at +0x178, then 0x08A76AA0(+0x180) and 0x089D8A54(+0x184).
 GT_FUNCTION(0x08998560u, func_08998560, Void, (Game &game, Ptr<Object_089699D8> self)) {
     GT_FRAME(0x10u);
-    func_089946BC(game, pointer_cast<Object_08994660>(self));
+    func_089946BC(game, pointer_cast<mScrollable>(self));
     self->f0 = pointer_cast<Object_089699D8_0>(methods_08CCBE20);
     // ins a0, zero, 0, 3 then ins a0, v1(=2), 3, 2
     const u32 flags = insert_bits(insert_bits(self->f12C, 0u, 0u, 3u), 2u, 3u, 2u);

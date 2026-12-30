@@ -35,7 +35,7 @@ void put_packed_colour(Game &game, u32 address, u32 red, u32 green, u32 blue, u3
 
 // Constructor of the object: writes the vtable 0x08CC7C38 and the slot +0x38 = 0x08CC7E24, runs 0x08BE5B74 on the array at
 // +0xA8, frees it with 0x08A5BC54 when it has storage, then runs the base constructor 0x089D8D30 and gives its result.
-GT_FUNCTION(0x089F86F8u, func_089F86F8, Word, (Game &game, Ptr<Object_089F78A4> object)) {
+GT_FUNCTION(0x089F86F8u, func_089F86F8, Word, (Game &game, Ptr<mFaceColorInterpolator> object)) {
     GT_FRAME(0x20u);
     object->f0 = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
     object->f38 = methods_08CC7E24;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x089F86F8u, func_089F86F8, Word, (Game &game, Ptr<Object_089F78A4> 
     const Ptr<Object_08BE834C> data = pointer_cast<Object_08BE834C>(object->fA8.f0);
     object->fA8.f8;
     if (data != 0u) free_memory(game, data);
-    return func_089D8D30(game, pointer_cast<Object_089D83B8>(object));
+    return func_089D8D30(game, pointer_cast<mInterpolator>(object));
 }
 
 // Stores the four channels as the colour word at +0x44 of the object.

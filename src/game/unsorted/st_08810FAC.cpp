@@ -18,7 +18,7 @@ using namespace structured;
 
 // Redraws the display object a1 for the owner a0 (glyph table at +0x224): builds the fixed label slots and the
 // digit slots for the capped magnitude of a2, then tail-calls 0x089DB5CC(object, owner's block).
-GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, Ptr<Object_0880DBCC> owner, Ptr<Object_0880E024_1> object, u32 raw_value, u32 other, s32 highest, s32 lowest)) {
+GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, Ptr<Object_0880DBCC> owner, Ptr<mImageShape> object, u32 raw_value, u32 other, s32 highest, s32 lowest)) {
     const s32 value = static_cast<s32>(raw_value);
     GT_FRAME(0x80u);
     if (object == 0u) return;

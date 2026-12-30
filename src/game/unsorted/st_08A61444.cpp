@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A62D08u, func_08A62D08, Word, (Game &game, Ptr<Object_08A61584> 
 
 // Destructor: stores vtable 0x08CCB980, releases the objects of the pointer vector at +0x24 from the back (virtual
 // +0xC and +4), frees the vector, releases member +0x1C weakly and calls 0x08A780B0(this).
-GT_FUNCTION(0x08A6397Cu, func_08A6397C, Word, (Game &game, Ptr<Object_08A629FC> self)) {
+GT_FUNCTION(0x08A6397Cu, func_08A6397C, Word, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);
     self->f0 = methods_08CCB980;

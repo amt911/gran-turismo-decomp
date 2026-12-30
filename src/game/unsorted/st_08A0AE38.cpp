@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A0B09Cu, func_08A0B09C, Void, (Game &game, Ptr<Object_08A0B050> 
 // Allocates a 0x24-byte block, fills it from a1 and a2 (0x08A0BA2C) and hands a pointer to it to 0x08965854 on the object in a0.
 GT_FUNCTION(0x08A0BE48u, func_08A0BE48, Void, (Game &game, u32 object, Ptr<Object_08809BB0_1> first, u32 second)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08A0B9FC> block = allocate_memory(game, 0x24u, 4u);
+    const Ptr<mCancelEvent> block = allocate_memory(game, 0x24u, 4u);
     func_08A0BA2C(game, block, first, second);
     put(game, frame.at(0u), block);
     func_08965854(game, object, frame.at(0u));

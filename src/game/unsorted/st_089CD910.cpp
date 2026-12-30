@@ -155,7 +155,7 @@ GT_FUNCTION(0x089D04F4u, func_089D04F4, Word, (Game &game, Ptr<Object_0896E9F4_1
 
 // If the object (a2) exists and 0x089660E8 answers 0 for it, forwards to its virtual +0x1D8 as (object, source, self);
 // otherwise returns 0.
-GT_FUNCTION(0x089D503Cu, func_089D503C, Word, (Game &game, Ptr<Object_089D503C> self, u32 source, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089D503Cu, func_089D503C, Word, (Game &game, Ptr<mKeyReleaseEvent> self, u32 source, Ptr<Object_08808D54> object)) {
     u32 method = 0u;
     bool forward = false;
     {
@@ -173,7 +173,7 @@ GT_FUNCTION(0x089D503Cu, func_089D503C, Word, (Game &game, Ptr<Object_089D503C> 
 
 // If the object (a2) exists and 0x089660E8 answers 0 for it, forwards to its virtual +0x1D4 as (object, source, self);
 // otherwise returns 0.
-GT_FUNCTION(0x089D549Cu, func_089D549C, Word, (Game &game, Ptr<Object_089D549C> self, u32 source, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089D549Cu, func_089D549C, Word, (Game &game, Ptr<mKeyPressEvent> self, u32 source, Ptr<Object_08808D54> object)) {
     u32 method = 0u;
     bool forward = false;
     {
@@ -199,12 +199,12 @@ GT_FUNCTION(0x089D57ACu, func_089D57AC, Void, (Game &game, u32 out, u32 source))
 }
 
 // Constructor: (self, _, target, a3, t0, t1, f12, f13); same code as 089D6418.
-GT_FUNCTION(0x089D6378u, func_089D6378, Void, (Game &game, Ptr<Object_089D5B74> self, Ptr<Object_08809BB0_1> owner, Ptr<Object_08968668> target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38)) {
+GT_FUNCTION(0x089D6378u, func_089D6378, Void, (Game &game, Ptr<mKeyEvent> self, Ptr<Object_08809BB0_1> owner, Ptr<Object_08968668> target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38)) {
     construct_with_target_573(game, self, owner, target, field_28, field_2c, field_30, field_34, field_38);
 }
 
 // Constructor: (self, _, target, a3, t0, t1, f12, f13); same code as 089D6378.
-GT_FUNCTION(0x089D6418u, func_089D6418, Word, (Game &game, Ptr<Object_089D5B74> self, u32 owner, u32 target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38)) {
+GT_FUNCTION(0x089D6418u, func_089D6418, Word, (Game &game, Ptr<mKeyEvent> self, u32 owner, u32 target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38)) {
     return construct_with_target_573(game, self, owner, target, field_28, field_2c, field_30, field_34, field_38);
 }
 

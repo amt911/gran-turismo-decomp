@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A12834u, func_08A12834, Word, (Game &game, Ptr<Object_08A1256C> 
 }
 
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08A780B0.
-GT_FUNCTION(0x08A20FA8u, func_08A20FA8, Word, (Game &game, Ptr<Object_08A20858> self)) {
+GT_FUNCTION(0x08A20FA8u, func_08A20FA8, Word, (Game &game, Ptr<mStreamPlayer> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD0918;
     func_08A20858(game, self);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A20FA8u, func_08A20FA8, Word, (Game &game, Ptr<Object_08A20858> 
 }
 
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08A780B0.
-GT_FUNCTION(0x08A450DCu, func_08A450DC, Word, (Game &game, Ptr<Object_08A44424> self)) {
+GT_FUNCTION(0x08A450DCu, func_08A450DC, Word, (Game &game, Ptr<mBlob> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
     func_08A4455C(game, self);

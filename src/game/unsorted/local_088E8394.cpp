@@ -143,11 +143,11 @@ GT_FUNCTION(0x088E8394u, func_088E8394, Word, (Game &game, Ptr<Object_088E7E94> 
     return result;
 }
 
-GT_FUNCTION(0x08982268u, func_08982268, Void, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_08809BB0_1> handler)) {
+GT_FUNCTION(0x08982268u, func_08982268, Void, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_08809BB0_1> handler)) {
     run_component_handler(game, self, handler, 0x1F4u);
 }
 
-GT_FUNCTION(0x08982330u, func_08982330, Void, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_08809BB0_1> handler)) {
+GT_FUNCTION(0x08982330u, func_08982330, Void, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_08809BB0_1> handler)) {
     run_component_handler(game, self, handler, 0x1F8u);
 }
 
@@ -156,11 +156,11 @@ GT_FUNCTION(0x08991794u, func_08991794, Word, (Game &game, Ptr<Object_08991794> 
     return replace_member_object(game, self, text_08CA3FBC, 0x08A76A94u);
 }
 
-GT_FUNCTION(0x0899F764u, func_0899F764, Void, (Game &game, Ptr<Object_0899D044> self, Ptr<Object_08809BB0_1> handler)) {
+GT_FUNCTION(0x0899F764u, func_0899F764, Void, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> handler)) {
     run_component_handler(game, self, handler, 0x168u);
 }
 
-GT_FUNCTION(0x0899F82Cu, func_0899F82C, Void, (Game &game, Ptr<Object_0899D044> self, Ptr<Object_08809BB0_1> handler)) {
+GT_FUNCTION(0x0899F82Cu, func_0899F82C, Void, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> handler)) {
     run_component_handler(game, self, handler, 0x16Cu);
 }
 

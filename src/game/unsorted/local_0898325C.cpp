@@ -57,7 +57,7 @@ u32 destroy_with_members(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x0898325Cu, func_0898325C, Word, (Game &game, Ptr<Object_0897E2E0> self)) {
+GT_FUNCTION(0x0898325Cu, func_0898325C, Word, (Game &game, Ptr<mToolTipFace> self)) {
     return destroy_with_members(game, self);
 }
 

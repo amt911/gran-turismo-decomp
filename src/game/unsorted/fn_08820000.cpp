@@ -407,7 +407,7 @@ GT_FUNCTION(0x08823BBCu, func_08823BBC, Void, (Game &game, Ptr<Object_08823BBC> 
     const auto sp = [&](u32 offset) { return frame.at(offset); };
     const Ptr<u32> handle = sp(0xE8u);
     Symbol_from_text(game, sp(0x40u), text_08C9997C);
-    const Ptr<Object_08A530B8> made = allocate_memory(game, 0x5Cu, 4u);
+    const Ptr<stStructure> made = allocate_memory(game, 0x5Cu, 4u);
     func_08A54F3C(game, made, sp(0x40u), 0x14Cu);
     put(game, sp(0x44u), made);
     Holder_copy_6(game, handle, sp(0x44u));
@@ -432,7 +432,7 @@ GT_FUNCTION(0x08823BBCu, func_08823BBC, Void, (Game &game, Ptr<Object_08823BBC> 
             break;
         case Kind::kBoxed: {
             func_08B8C1E4(game, sp(attribute.inner_slot));
-            const Ptr<Object_08A56884> object = allocate_memory(game, 0x44u, 4u);
+            const Ptr<stArray> object = allocate_memory(game, 0x44u, 4u);
             func_08A5B70C(game, object, sp(attribute.inner_slot), 0xAu);
             put(game, sp(attribute.object_slot), object);
             Holder_copy_6(game, sp(attribute.value_slot), sp(attribute.object_slot));

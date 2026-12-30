@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A3BD88u, MMusic_load, Word, (Game &game, u32, u32 context, s32 a
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 4u);
     func_08A3A9D0(game, &holder, context);
-    Ptr<Object_08A3A480> object = holder;
+    Ptr<mMusic> object = holder;
     if (argc <= 0) {
         if (object == 0u) gt_core_null_object_check(game);
         func_08A3A73C(game, object, text_08CAD66C, 0u);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A3C6B8u, MMusic_playex, Void, (Game &game, u32, u32 context, u32
         call_virtual(game, member, 0xCu, {address_of(text), member});
         String_assign(game, &name, &text);
         release_text_090(game.rt, game.ctx, address_of(text), frame.at(1u));
-        const Ptr<Object_08A3A480> target = holder;
+        const Ptr<mMusic> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
         func_08A3A5BC(game, target, name, kind, byte_value, value);
     }

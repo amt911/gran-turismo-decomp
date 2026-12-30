@@ -31,7 +31,7 @@ float sum(float first, float second) {
 // Lays out a number of up to seven digits in the text object `text` (nothing without one) with the font at self+0x224, building
 // the 14-slot layout first if needed. A negative value shows dashes and ends with self+0x23C; otherwise the unused leading
 // digits are drawn flat and it ends with `tail`.
-GT_FUNCTION(0x08812198u, func_08812198, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880E024_1> text, u32 number, Ptr<Object_08811684_3> tail)) {
+GT_FUNCTION(0x08812198u, func_08812198, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<mImageShape> text, u32 number, Ptr<Object_08811684_3> tail)) {
     if (text == 0u) return;
     const s32 value = signed_of(number);
     GT_FRAME(0x70u);

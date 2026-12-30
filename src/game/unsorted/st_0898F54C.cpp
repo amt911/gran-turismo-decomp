@@ -141,7 +141,7 @@ GT_FUNCTION(0x0898F95Cu, func_0898F95C, Word, (Game &game, u32 out, u32 receiver
 
 // Calls virtual +0x1A0 on each node of the object's list (+0x84, next at +0x54), then virtual +0x1A4 on the object picks
 // the head (+0x84) or the other end (+0x88) for +0x9C; copies +0x94 to +0xA0.
-GT_FUNCTION(0x08992008u, func_08992008, Word, (Game &game, Ptr<Object_08991B10> object)) {
+GT_FUNCTION(0x08992008u, func_08992008, Word, (Game &game, Ptr<mSequenceActor> object)) {
     GT_FRAME(0x10u);
     for (Ptr<Object_08991E44_result> node = object->f78.fC; node != 0u; node = node->f54) {
         call_virtual(game, node, 0x1A0u, {node});
@@ -156,14 +156,14 @@ GT_FUNCTION(0x08992008u, func_08992008, Word, (Game &game, Ptr<Object_08991B10> 
 
 // Destructor: restores the class vtables, drops the weak reference at +0x144, runs the base destructor and tail-calls
 // 0x08A5BC54(object, 0x150, 4).
-GT_FUNCTION(0x08993F6Cu, func_08993F6C, Void, (Game &game, Ptr<Object_08993DEC> object)) {
+GT_FUNCTION(0x08993F6Cu, func_08993F6C, Void, (Game &game, Ptr<mScrollbar> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f144;
         object->f0 = methods_08CC89D0;
         object->f38 = methods_08CC8C28;
         if (member != 0u) gt_core_object_release_weak(game, member);
-        func_08A0DD40(game, pointer_cast<Object_089A2528>(object));
+        func_08A0DD40(game, pointer_cast<mBox>(object));
     }
     free_memory(game, object);
 }
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08993FCCu, func_08993FCC, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Destructor: restores the class vtables, destroys the smart pointers at +0x11C and +0x118 and tail-calls the base
 // destructor 0x08A0298C.
-GT_FUNCTION(0x08994D78u, func_08994D78, Word, (Game &game, Ptr<Object_08994660> object)) {
+GT_FUNCTION(0x08994D78u, func_08994D78, Word, (Game &game, Ptr<mScrollable> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CC8EC0;
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08994D78u, func_08994D78, Word, (Game &game, Ptr<Object_08994660> 
         gt_core_holder_destroy(game, object + 0x11Cu);
         gt_core_holder_destroy(game, address_of(object->f118));
     }
-    return func_08A0298C(game, pointer_cast<Object_08970758>(object));
+    return func_08A0298C(game, pointer_cast<mComposite>(object));
 }
 
 // Sets up the object: passes the string at 0x08CA41DC to its virtual +0x108, replaces the weak member +0x38 with a new

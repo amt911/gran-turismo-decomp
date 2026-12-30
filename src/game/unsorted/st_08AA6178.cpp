@@ -154,7 +154,7 @@ GT_FUNCTION(0x08AA97D4u, func_08AA97D4, Void, (Game &game, Ptr<Object_08AA8F38> 
 // `self` (argument 0), argument 1 (unused), argument 2 (object): takes the object at +0x1C or, when null, the one at
 // +0x18 (reporting a null one with 0x08CB32D4) and its +0xC word; 0x08A97A6C builds a value from its first byte != 0
 // on the stack, 0x08A76ABC(self, value) stores it and 0x08A5B9EC drops the temporary; returns self.
-GT_FUNCTION(0x08AAC6BCu, func_08AAC6BC, Word, (Game &game, Ptr<Object_08AAC6BC> self, u32, Ptr<Object_08AAC6BC_2> object)) {
+GT_FUNCTION(0x08AAC6BCu, func_08AAC6BC, Word, (Game &game, Ptr<stBool> self, u32, Ptr<Object_08AAC6BC_2> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Ptr<s8> source = object->f1C;

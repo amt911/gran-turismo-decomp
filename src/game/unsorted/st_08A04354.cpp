@@ -202,12 +202,12 @@ GT_FUNCTION(0x08A06244u, func_08A06244, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Constructor of `self`: sets its vtables, allocates the block at +0xA8 (begin, end, capacity) and initialises its 4 bytes
 // with 0x08BE78E8 from a temporary of -1 and 1.0 parameters.
-GT_FUNCTION(0x08A065A0u, func_08A065A0, Void, (Game &game, Ptr<Object_08A04C14> self)) {
+GT_FUNCTION(0x08A065A0u, func_08A065A0, Void, (Game &game, Ptr<mColorInterpolator> self)) {
     const Ptr<Object_08BE6244> block = address_of(self->fA8);
     GT_FRAME(0x90u);
     GT_LOCAL(Object_089D76A8, temporary, 0x10u);
     constexpr u32 temporary_table = methods_08CCFF88;
-    func_089D8E2C(game, pointer_cast<Object_089D83B8>(self));
+    func_089D8E2C(game, pointer_cast<mInterpolator>(self));
     self->f0 = pointer_cast<Object_08A04C14_0>(methods_08CC71A0);
     self->f38 = methods_08CC738C;
     block->f0 = 0u;
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08A065A0u, func_08A065A0, Void, (Game &game, Ptr<Object_08A04C14> 
 }
 
 // Sets flag 4 of self +0x1A0, and clears it again if any entry of the list at +0x10C has a level (+0xC) below 1.
-GT_FUNCTION(0x08A06ED8u, func_08A06ED8, Word, (Game &game, Ptr<Object_08A06ED8> self)) {
+GT_FUNCTION(0x08A06ED8u, func_08A06ED8, Word, (Game &game, Ptr<mColorFace> self)) {
     Ptr<Object_08A06ED8_result> result = 0u;
     const Ptr<Object_089F9B34> list = address_of(self->f10C);
     GT_FRAME(0x30u);
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08A06ED8u, func_08A06ED8, Word, (Game &game, Ptr<Object_08A06ED8> 
 
 // Sets the level f12 (+0xC, with -1 at +0x10) of entry `index` (clamped to the last) of the list at self +0x10C, or of every
 // entry when `index` is negative; then updates the flag (0x08A06ED8).
-GT_FUNCTION(0x08A074C0u, func_08A074C0, Word, (Game &game, Ptr<Object_08A06ED8> self, s32 index, float level)) {
+GT_FUNCTION(0x08A074C0u, func_08A074C0, Word, (Game &game, Ptr<mColorFace> self, s32 index, float level)) {
     {
         const Ptr<Object_089F9B34> list = address_of(self->f10C);
         GT_FRAME(0x30u);
@@ -330,7 +330,7 @@ GT_FUNCTION(0x08A085B0u, func_08A085B0, Word, (Game &game, u32 result, u32 sourc
 
 // Copies the 0x14-byte value at `value` into entry `index` (clamped to the last) of the list at self +0x10C, or into every
 // entry when `index` is negative; then updates the flag (0x08A06ED8).
-GT_FUNCTION(0x08A086B0u, func_08A086B0, Word, (Game &game, Ptr<Object_08A06ED8> self, Ptr<Object_08A086B0_1> value, s32 index)) {
+GT_FUNCTION(0x08A086B0u, func_08A086B0, Word, (Game &game, Ptr<mColorFace> self, Ptr<Object_08A086B0_1> value, s32 index)) {
     {
         const Ptr<Object_089F9B34> list = address_of(self->f10C);
         GT_FRAME(0x20u);

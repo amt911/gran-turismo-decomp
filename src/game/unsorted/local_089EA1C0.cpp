@@ -79,7 +79,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
             for (;;) {
                 if (!less(column_end, column)) {
                     for (;;) {
-                        const u32 cell = func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), column, row);
+                        const u32 cell = func_089E4DE0(game, pointer_cast<mIconBox>(self), column, row);
                         func_089E75AC(game, self, cell, 0u);
                         column_end = self->f1BC;
                         ++column;
@@ -263,7 +263,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
                         if (less(column, self->f150.f4) && less(row, bits(self->f150.f8[0u].f0))) {
                             // 0x7D4: a cell of the window: its own extent when it is the selected one, then the
                             // neighbour gaps func_089E83A4 / func_089E8340 answer; a non-positive gap is the base size.
-                            const u32 cell = func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), column, row);
+                            const u32 cell = func_089E4DE0(game, pointer_cast<mIconBox>(self), column, row);
                             const float width = self->f150.f8[0u].f8;
                             float own_x = width;
                             float own_y = y_base;
@@ -331,7 +331,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
                     // an empty column range still costs this row
                 } else {
                     if (less(column, self->f150.f4) && less(row_now, bits(self->f150.f8[0u].f0))) {
-                        const u32 cell = func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), column, row_now);
+                        const u32 cell = func_089E4DE0(game, pointer_cast<mIconBox>(self), column, row_now);
                         const bool was_visible = !less(column, self->f1C8) &&
                                                  !less(self->f1CC, column) &&
                                                  !less(row_now, self->f1D0) &&
@@ -376,7 +376,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
                     // an empty column range still costs this row
                 } else {
                     if (less(old_column, self->f150.f4) && less(old_row, bits(self->f150.f8[0u].f0))) {
-                        const u32 cell = func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), old_column, old_row);
+                        const u32 cell = func_089E4DE0(game, pointer_cast<mIconBox>(self), old_column, old_row);
                         const bool still_visible = !less(old_column, self->f1B8) &&
                                                    !less(self->f1BC, old_column) &&
                                                    !less(old_row, self->f1C0) &&

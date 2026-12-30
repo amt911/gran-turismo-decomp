@@ -389,7 +389,7 @@ GT_FUNCTION(0x089E8894u, MIconBox_setItemCount, Void, (Game &game, u32, u32 self
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 0u);
     func_089E5E50(game, address_of(holder), self);
-    const Ptr<Object_0899AFCC> box = checked(game, holder);
+    const Ptr<mIconBox> box = checked(game, holder);
     const u32 columns = to_int(game, checked(game, argv->f0));
     const u32 rows = to_int(game, checked(game, argv->f4));
     func_089E8848(game, box, columns, rows);

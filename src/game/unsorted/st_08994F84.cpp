@@ -32,17 +32,17 @@ GT_FUNCTION(0x089952B0u, func_089952B0, Word, (Game &game)) {
 }
 
 // Writes the two vtables 0x08CC9D40 (+0x38) and 0x08CC9AE8 (+0) into the object and tail-calls 0x08994D78(object).
-GT_FUNCTION(0x08995714u, func_08995714, Word, (Game &game, Ptr<Object_08994FD4> object)) {
+GT_FUNCTION(0x08995714u, func_08995714, Word, (Game &game, Ptr<mScrollRange> object)) {
     object->f38 = methods_08CC9D40;
     object->f0 = methods_08CC9AE8;
-    return func_08994D78(game, pointer_cast<Object_08994660>(object));
+    return func_08994D78(game, pointer_cast<mScrollable>(object));
 }
 
 // Same as 0x08995714: writes the vtables 0x08CC9D40 (+0x38) and 0x08CC9AE8 (+0) and tail-calls 0x08994D78(object).
-GT_FUNCTION(0x08995730u, func_08995730, Word, (Game &game, Ptr<Object_08994FD4> object)) {
+GT_FUNCTION(0x08995730u, func_08995730, Word, (Game &game, Ptr<mScrollRange> object)) {
     object->f38 = methods_08CC9D40;
     object->f0 = methods_08CC9AE8;
-    return func_08994D78(game, pointer_cast<Object_08994660>(object));
+    return func_08994D78(game, pointer_cast<mScrollable>(object));
 }
 
 // Returns 0x08CF0000 in v0 and tail-calls 0x08995794 with the global word at 0x08CF44BC as its argument.
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08995894u, func_08995894, Word, (Game &game)) {
 }
 
 // Calls 0x08BF0A98(); if the word at result+0x14 is null, tail-calls 0x08A027C8(object).
-GT_FUNCTION(0x089959D4u, func_089959D4, Word, (Game &game, Ptr<Object_08994FD4> object)) {
+GT_FUNCTION(0x089959D4u, func_089959D4, Word, (Game &game, Ptr<mScrollRange> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089959D4_answer> answer = func_08BF0A98(game);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x0899796Cu, func_0899796C, Word, (Game &game, Ptr<Object_089699D8> 
     }
     const Ptr<Object_08808D54> member = self->f150.f4;
     if (member != 0u) gt_core_object_release_weak(game, member);
-    return func_08994D78(game, pointer_cast<Object_08994660>(self));
+    return func_08994D78(game, pointer_cast<mScrollable>(self));
 }
 
 // Returns 0x08CF0000 in v0 and tail-calls 0x08998CF4 with the global word at 0x08CF4518 as its argument.

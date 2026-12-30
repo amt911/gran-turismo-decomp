@@ -78,7 +78,7 @@ GT_FUNCTION(0x089772F4u, func_089772F4, Void, (Game &game, Ptr<Object_089772F4> 
 }
 
 // Picks one of two vectors (and its factor) by the flag at +0xC8 and applies it.
-GT_FUNCTION(0x089C1A88u, func_089C1A88, Word, (Game &game, Ptr<Object_089C172C> self)) {
+GT_FUNCTION(0x089C1A88u, func_089C1A88, Word, (Game &game, Ptr<mMoveActor> self)) {
     if (self->fC8 == 0u) {
         return func_089C1A1C(game, self, address_of(self->f80), 1.0f);
     }
@@ -86,7 +86,7 @@ GT_FUNCTION(0x089C1A88u, func_089C1A88, Word, (Game &game, Ptr<Object_089C172C> 
 }
 
 // Picks one of two vectors (and its factor) by the flag at +0xC8 and applies it.
-GT_FUNCTION(0x089C1AB0u, func_089C1AB0, Word, (Game &game, Ptr<Object_089C172C> self)) {
+GT_FUNCTION(0x089C1AB0u, func_089C1AB0, Word, (Game &game, Ptr<mMoveActor> self)) {
     if (self->fC8 == 0u) {
         return func_089C1A1C(game, self, address_of(self->f90), self->fA0);
     }

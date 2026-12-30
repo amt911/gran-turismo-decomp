@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A21054u, func_08A21054, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Destructor-like: restores the vtable 0x08CD0808 of the object at a0, runs 0x08A2159C and 0x08A780B0 on it and continues
 // in 0x08A5BC54(object, 0x20, 4).
-GT_FUNCTION(0x08A21AB4u, func_08A21AB4, Void, (Game &game, Ptr<Object_08A2150C> self)) {
+GT_FUNCTION(0x08A21AB4u, func_08A21AB4, Void, (Game &game, Ptr<mSoundEffect> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD0808;
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08A21D5Cu, func_08A21D5C, Void, (Game &game, u32, u32 object_refer
     const Ptr<Object_08A21D5C_vtable> vtable = source->f0;
     low_word_before(game, vtable);
     call_address(game, vtable->fC, {frame.at(8u), source});
-    const Ptr<Object_08A2150C> object = holder;
+    const Ptr<mSoundEffect> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A215F0(game, object, word(game, frame.at(8u)));
     release_text_359(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(0u));

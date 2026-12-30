@@ -119,7 +119,7 @@ GT_FUNCTION(0x08973B8Cu, func_08973B8C, Void, (Game &game, Ptr<Object_08973B8C> 
 }
 
 // func_08973B94(this): constructor — base SlotObject_construct, vtable 0x08CBA718, the stamp +0x20 cleared, +0x14 = 1.
-GT_FUNCTION(0x08973B94u, func_08973B94, Void, (Game &game, Ptr<Object_08973B94> self)) {
+GT_FUNCTION(0x08973B94u, func_08973B94, Void, (Game &game, Ptr<mWatcher> self)) {
     {
         GT_FRAME(0x10u);
         (void)SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08973C2Cu, func_08973C2C, Word, (Game &game, Ptr<Object_08973C2C> 
     return 1u;
 }
 
-GT_FUNCTION(0x08973CC4u, func_08973CC4, Word, (Game &game, Ptr<Object_08973B94> self)) {
+GT_FUNCTION(0x08973CC4u, func_08973CC4, Word, (Game &game, Ptr<mWatcher> self)) {
     self->f14 = 1u;
     return 1u;
 }

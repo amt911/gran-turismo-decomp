@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B8DEF0u, func_08B8DEF0, Void, (Game &game, Ptr<u32>, Ptr<Object_
 
 // Stores vtable 0x08CBEDF8 at [self], calls the virtual at slot +4 of the child at self+0x38 when non-null, then
 // stores 0x08CB7440 at [self] and tail-calls 0x08A7D4E4(self).
-GT_FUNCTION(0x08B8E080u, func_08B8E080, Word, (Game &game, Ptr<Object_08A58DEC> self)) {
+GT_FUNCTION(0x08B8E080u, func_08B8E080, Word, (Game &game, Ptr<stObject> self)) {
     {
         GT_FRAME(0x10u);
         const u32 child = self->f38;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B8E080u, func_08B8E080, Word, (Game &game, Ptr<Object_08A58DEC> 
         if (child != 0u) call_virtual(game, child, 4u, {child});
         self->f0 = methods_08CB7440;
     }
-    return func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(self));
+    return func_08A7D4E4(game, pointer_cast<hModule>(self));
 }
 
 // Null-checked destructor-style thunk: if object (a1) is non-null, calls 0x088A7548(object) in a 0x10 frame, then

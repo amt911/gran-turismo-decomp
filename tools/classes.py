@@ -7,6 +7,7 @@ the program (kind `game`), never typed. The others are ours: what their methods 
 Usage (from the repository root, with the game of the user):
     .venv/bin/python -m tools.classes --check      the classes of the game in the table are the ones of the program; exit 1 when not
     .venv/bin/python -m tools.classes --write      writes them; the lines of ours stay
+    .venv/bin/python -m tools.classes --structs    gives the struct of each class its name and its size, in the tables, the headers and the sources, and lists what is left
 """
 
 from __future__ import annotations
@@ -15,14 +16,17 @@ import argparse
 import re
 import struct
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from tools import signature_header, types_header
 from tools.equiv.tables import Rodata
 from tools.family_members import R_MIPS_HI16, _sections, elf_relocations
+from tools.names import rename
 from tools.progress import LOAD_BASE, load_functions
+from tools.types import BY_HAND, TABLE as TYPES, Types, compute, load_types, write_table
 
 TABLE = Path("config/classes.tsv")
 GLOBALS = Path("config/globals.tsv")
@@ -242,6 +246,87 @@ def classes_of_functions(program: Program, classes: Mapping[int, GameClass], sou
     return joined(owners(methods(program, {*starts_of_tables(globals_table), *classes}), classes), builders(sources, classes))
 
 
+# --- one struct for each class ---------------------------------------------------------------------------------------------
+
+
+def lines_by_hand(classes: Mapping[int, GameClass], whose: Mapping[int, str], types: Types) -> tuple[list[str], list[str]]:
+    """The lines for config/types_by_hand.tsv: the struct that most functions of a class receive as their object is the one of the class. Then what is left
+    without one and why: nothing is guessed."""
+    named, parents = {c.name: c for c in classes.values()}, {c.name: c.parent for c in classes.values()}
+    receive: dict[str, list[int]] = defaultdict(list)
+    for (function, number), struct_name in sorted(types.parameters.items()):
+        if number == 0 and function in whose and struct_name.startswith("Object_"):
+            receive[struct_name].append(function)
+    of_a_class: dict[str, list[str]] = defaultdict(list)
+    left = []
+    for struct_name, functions in receive.items():
+        names = {whose[function] for function in functions}
+        highest = next((name for name in names if all(name in _line(one, parents) for one in names)), None)
+        if highest is None:
+            left.append(f"{struct_name}: of {', '.join(sorted(names))}")
+        elif (end := max((at + types.bytes_of(f.kind) for at, f in types.classes[struct_name].fields.items()), default=0)) > named[highest].size:
+            left.append(f"{struct_name}: {end:#x} bytes, and {highest} has {named[highest].size:#x}")
+        else:
+            of_a_class[highest].append(struct_name)
+    lines = []
+    for name, structs in sorted(of_a_class.items()):
+        first, *others = sorted(structs, key=lambda one: (-len(receive[one]), one))
+        lines.append(f"class\t{receive[first][0]:08X}.0\t{name}\t{named[name].size:#x}\tthe class of the table {named[name].table:08X} (config/classes.tsv)")
+        left += [f"{one}: another struct of {name} ({len(receive[one])} methods)" for one in others]
+    return lines, left
+
+
+def with_lines(text: str, lines: Sequence[str]) -> str:
+    return "".join(f"{line}\n" for line in [*(one for one in text.splitlines() if not one.startswith("class\t")), *lines])
+
+
+def renamed(before: Types, after: Types, asked: Collection[str]) -> dict[str, str]:
+    """The structs that have another name now. Only the ones asked for and what is inside them can: anything else is an error."""
+    out: dict[str, str] = {}
+    pending = [(before.parameters[at], after.parameters.get(at, "nothing")) for at in before.parameters] + [(before.results[at], after.results.get(at, "nothing")) for at in before.results]
+    while pending:
+        old, new = pending.pop()
+        if old in out or old not in before.classes:
+            if out.get(old, old) != new:
+                raise ValueError(f"{old}: {out.get(old, old)} in one place and {new} in another")
+            continue
+        out[old] = new
+        if new not in after.classes or old != new and not any(new == one or new.startswith(f"{one}_") for one in asked):
+            raise ValueError(f"{old} is {new} now, and nobody asked for that")
+        was, now = before.classes[old].fields, after.classes[new].fields
+        if was.keys() != now.keys():
+            raise ValueError(f"{old}: its fields are not the same")
+        for at, one in was.items():
+            (kind, *many), (kind_now, *many_now) = one.kind.split("["), now[at].kind.split("[")
+            same = kind.lstrip("*") in before.classes or kind == kind_now
+            if not same or many != many_now or kind.startswith("*") != kind_now.startswith("*"):
+                raise ValueError(f"{old} at {at:#x}: {one.kind} is {now[at].kind} now")
+            pending.append((kind.lstrip("*"), kind_now.lstrip("*")))
+    if len(set(out.values())) != len(out):
+        twice = next(new for new, count in Counter(out.values()).items() if count > 1)
+        raise ValueError(f"{', '.join(sorted(old for old, new in out.items() if new == twice))}: all are {twice} now")
+    return {old: new for old, new in out.items() if old != new}
+
+
+def name_structs(program: Program, table: Mapping[int, GameClass], elf: Path) -> list[str]:  # pragma: no cover - over the whole game, more than a minute
+    """Writes the lines by hand, the table of structs, the headers and the sources."""
+    paths = [path for folder in ("src", "host", "include/gt/game", "include/gt/globals", "tests") for path in sorted(Path(folder).rglob("*.[ch]pp"))]
+    sources = [path.read_text() for path in sorted(Path("src").rglob("*.cpp"))]
+    before = load_types(TYPES)
+    lines, left = lines_by_hand(table, classes_of_functions(program, table, sources, GLOBALS.read_text()), before)
+    now = [line for line in BY_HAND.read_text().splitlines() if line.startswith("class\t")]
+    BY_HAND.write_text(with_lines(BY_HAND.read_text(), sorted({*now, *lines}, key=lambda line: line.split("\t")[2])))
+    after = compute(BY_HAND, Rodata.from_elf(elf.read_bytes()))
+    changes = renamed(before, after, {line.split("\t")[2] for line in lines})
+    TYPES.write_text(write_table(after))
+    for path in [*paths, GLOBALS]:
+        if (new := rename(old := path.read_text(), changes)) != old:
+            path.write_text(new)
+    types_header.main([])
+    signature_header.main([])
+    return [*left, f"{len(changes)} structs have another name"]
+
+
 def _words(program: Program, function: int) -> Sequence[int]:
     first = (function - program.start) // 4
     return program.words[first:first + program.functions[function] // 4] if first >= 0 else []
@@ -271,10 +356,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     what = parser.add_mutually_exclusive_group(required=True)
     what.add_argument("--check", action="store_true")
     what.add_argument("--write", action="store_true")
+    what.add_argument("--structs", action="store_true", help="gives each class its struct: config/types_by_hand.tsv, config/types.tsv, the headers and the sources")
     parser.add_argument("--table", type=Path, default=TABLE)
     parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
     parser.add_argument("--functions", type=Path, default=Path("recomp/analysis/functions.tsv"))
     args = parser.parse_args(argv)
+    if args.structs:  # pragma: no cover
+        print("\n".join(name_structs(load_program(args.elf, args.functions), read_table(args.table.read_text()), args.elf)))
+        return 0
     now = read_table(args.table.read_text()) if args.table.is_file() else {}
     right = {table: c for table, c in now.items() if c.kind != "game"} | of_the_game(load_program(args.elf, args.functions))
     read_table(table_text(right))  # a class of ours with the name of one of the game is refused here

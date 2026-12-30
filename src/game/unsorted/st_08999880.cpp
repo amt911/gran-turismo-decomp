@@ -29,7 +29,7 @@ GT_FUNCTION(0x0899988Cu, func_0899988C, Word, (Game &game)) {
 
 // Constructor of the object in a0: runs 0x089FB918 on it, installs the tables at +0 and +0x38, clears the seven words
 // at +0x120..+0x138 and continues in 0x089689C8 with (object, 0).
-GT_FUNCTION(0x0899A300u, func_0899A300, Void, (Game &game, Ptr<Object_08999708> object)) {
+GT_FUNCTION(0x0899A300u, func_0899A300, Void, (Game &game, Ptr<mScrollBox> object)) {
     {
         GT_FRAME(0x10u);
         func_089FB918(game, object);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x0899A300u, func_0899A300, Void, (Game &game, Ptr<Object_08999708> 
 
 // Destructor of the object in a0: reinstalls its tables at +0 and +0x38, drops the weak reference held at +0x138 and
 // continues in 0x089FC750 with the object.
-GT_FUNCTION(0x0899A490u, func_0899A490, Word, (Game &game, Ptr<Object_08999708> object)) {
+GT_FUNCTION(0x0899A490u, func_0899A490, Word, (Game &game, Ptr<mScrollBox> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f138.f0;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x0899A490u, func_0899A490, Word, (Game &game, Ptr<Object_08999708> 
         object->f38 = methods_08CCBE00;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
-    return func_089FC750(game, pointer_cast<Object_089FBB78>(object));
+    return func_089FC750(game, pointer_cast<mFBox>(object));
 }
 
 // Calls 0x0899A540 on the object whose pointer is stored at 0x08CF45E4.
@@ -59,7 +59,7 @@ GT_FUNCTION(0x0899A654u, func_0899A654, Word, (Game &game)) {
 }
 
 // Passes the object to 0x08A0E050 unless the word at +0x14 of what 0x08BF3384 returns is set.
-GT_FUNCTION(0x0899A794u, func_0899A794, Word, (Game &game, Ptr<Object_08999708> object)) {
+GT_FUNCTION(0x0899A794u, func_0899A794, Word, (Game &game, Ptr<mScrollBox> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0899A794_state> state = func_08BF3384(game);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x0899AC90u, func_0899AC90, Word, (Game &game)) {
 }
 
 // Passes the object to 0x08A027C8 unless the word at +0x14 of what 0x08BF37C0 returns is set.
-GT_FUNCTION(0x0899B180u, func_0899B180, Word, (Game &game, Ptr<Object_0899A930> object)) {
+GT_FUNCTION(0x0899B180u, func_0899B180, Word, (Game &game, Ptr<mScrollArea> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0899B180_state> state = func_08BF37C0(game);

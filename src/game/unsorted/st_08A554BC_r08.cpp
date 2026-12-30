@@ -32,7 +32,7 @@ using namespace structured;
 
 // Appends the item in holder a2 to the byte buffer at a1+0x1C (or the +0xC of a1+0x18): copies the item's data (virtual +0xDC) up to
 // its position (virtual +0xD8, limited by the length at a0+0x38), then zero-fills the rest. v0 is the length on an early exit.
-GT_FUNCTION(0x08A554BCu, func_08A554BC, Word, (Game &game, Ptr<Object_08A55420> buffer, Ptr<Object_08A554BC_1> holder, Ptr<Object_08A554BC_2> item_holder)) {
+GT_FUNCTION(0x08A554BCu, func_08A554BC, Word, (Game &game, Ptr<stString> buffer, Ptr<Object_08A554BC_1> holder, Ptr<Object_08A554BC_2> item_holder)) {
     Ptr<Object_0880D054_2> data = 0u;
     u32 position = 0u;
     u32 rest = 0u;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A554BCu, func_08A554BC, Word, (Game &game, Ptr<Object_08A55420> 
 
 // Picks the destination at a1+0x1C (or the +0xC of a1+0x18 when null) and, when *a2 is an object, calls its virtual +0x40 with
 // (object, a1, a2) and stores the returned pair at the destination; otherwise v0 stays as the lookup left it.
-GT_FUNCTION(0x08A59434u, func_08A59434, Void, (Game &game, Ptr<Object_08A593B8>, Ptr<Object_08A59434_1> record, Ptr<Object_08A59434_2> source)) {
+GT_FUNCTION(0x08A59434u, func_08A59434, Void, (Game &game, Ptr<stLong>, Ptr<Object_08A59434_1> record, Ptr<Object_08A59434_2> source)) {
     Ptr<Object_08A59434_destination> destination = record->f1C;
     GT_FRAME(0x10u);
     if (destination == 0u) {

@@ -345,7 +345,7 @@ GT_FUNCTION(0x089BD8ECu, func_089BD8EC, Void, (Game &game, Ptr<Object_08968668> 
     object = local_18;
     check_not_null(object);
     func_089C843C(game, object);
-    const Ptr<Object_089C72A0> sink = local_18;
+    const Ptr<mManager> sink = local_18;
     check_not_null(sink);
     func_089B3484(game, address_of(local_C), context);
     func_089C8294(game, sink, address_of(local_C));
@@ -531,7 +531,7 @@ GT_FUNCTION(0x089BE928u, func_089BE928, Void, (Game &game, Ptr<Object_089BE884> 
 // 0x089BEBDC (a0 = this): the vtables at +0 and +0x38, the three sub-objects, and the zeroed flags.
 GT_FUNCTION(0x089BEBDCu, func_089BEBDC, Word, (Game &game, Ptr<Object_089BE884> self)) {
     GT_FRAME(0x10u);
-    func_089E20D0(game, pointer_cast<Object_08966878>(self));
+    func_089E20D0(game, pointer_cast<mImageFace>(self));
     self->f0 = methods_08CCA568;
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
     func_08A19CC0(game, self + 0x22Cu);
@@ -793,7 +793,7 @@ GT_FUNCTION(0x089BFD4Cu, func_089BFD4C, Word, (Game &game, Ptr<Object_089BE884> 
         gt_core_holder_destroy(game, self + 0x264u);
         func_08A19DD4(game, self + 0x22Cu);
     }
-    return func_089E2430(game, pointer_cast<Object_08966878>(self));
+    return func_089E2430(game, pointer_cast<mImageFace>(self));
 }
 
 // 0x089BFDA0 (a0 = this): the vtable word at +0 and its second one at +0x38, 0x08B28DC4(this + 0x2B0),
@@ -806,7 +806,7 @@ GT_FUNCTION(0x089BFDA0u, func_089BFDA0, Word, (Game &game, Ptr<Object_089BE884> 
     gt_core_holder_destroy(game, self + 0x264u);
     func_08A19DD4(game, self + 0x22Cu);
     frame.close();
-    return func_089E2430(game, pointer_cast<Object_08966878>(self));
+    return func_089E2430(game, pointer_cast<mImageFace>(self));
 }
 
 // func_089BFDF4(this): vtables +0x0 = 0x08CCA568, +0x38 = 0x08CCA7A8, LightMutex_delete_mutex(+0x2B0), the holder +0x264
@@ -819,7 +819,7 @@ GT_FUNCTION(0x089BFDF4u, func_089BFDF4, Void, (Game &game, Ptr<Object_089BE884> 
         (void)LightMutex_delete_mutex(game, self + 688u);
         (void)gt_core_holder_destroy(game, self + 612u);
         (void)func_08A19DD4(game, self + 556u);
-        (void)func_089E2430(game, pointer_cast<Object_08966878>(self));
+        (void)func_089E2430(game, pointer_cast<mImageFace>(self));
     }
     free_memory(game, self);
 }

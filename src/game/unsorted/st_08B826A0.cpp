@@ -63,13 +63,13 @@ GT_FUNCTION(0x08B85D54u, func_08B85D54, Void, (Game &game, Ptr<Object_089675A0> 
         }
         const Ptr<Object_08808D54> last = word(game, object + 0x38u);
         if (last != 0u) gt_core_object_release_weak(game, last);
-        func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(object));
+        func_08A7D4E4(game, pointer_cast<hModule>(object));
     }
     free_memory(game, object);
 }
 
 // Resizes the string embedded at self+0x14 to `size` with fill byte 0 (tail call to 0x08B86674).
-GT_FUNCTION(0x08B866FCu, func_08B866FC, Word, (Game &game, Ptr<Object_08A6BF88> self, u32 size)) {
+GT_FUNCTION(0x08B866FCu, func_08B866FC, Word, (Game &game, Ptr<hString> self, u32 size)) {
     return func_08B86674(game, address_of(self->f14), size, 0u);
 }
 

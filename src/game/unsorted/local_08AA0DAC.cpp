@@ -49,7 +49,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
     GT_LOCAL(u32, text_b, 0x40u);
 
     func_08A9DD14(game, address_of(text_a));
-    const Ptr<Object_08A7D4E4> object = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, object, table_08CF6F38);
     put(game, frame.at(8u), object);
     Holder_copy(game, self, frame.at(8u));

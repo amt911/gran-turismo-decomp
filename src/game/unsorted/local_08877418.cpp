@@ -611,7 +611,7 @@ GT_FUNCTION(0x08C1E150u, func_08C1E150, Word, (Game &game, Ptr<Object_08C1E150> 
 // this[0x14] comes before the store of the vtable.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the string being the empty representation (the `beq` lands on
 // `jal SlotObject_destroy`, a0 = this from the delay slot of the first release call it skips) and a counter step that stays above zero (the `bgtz` lands on the same call).
-GT_FUNCTION(0x08C22D58u, func_08C22D58, Void, (Game &game, Ptr<Object_08AAF720> self)) {
+GT_FUNCTION(0x08C22D58u, func_08C22D58, Void, (Game &game, Ptr<hVoid> self)) {
     GT_FRAME(0x20u);
     const u32 chars = self->f14;
     self->f0 = methods_08CD3150;

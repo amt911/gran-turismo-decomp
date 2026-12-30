@@ -49,7 +49,7 @@ using namespace st_08A6B418;
 
 // Destructor of an object: installs vtable 0x08CD2338, runs 0x08A6AFBC, unlinks the node at self+0x1C (through
 // 0x08B60804 / 0x08B8542C unless it is the list head 0x08D74FD0), then 0x08A72308(self) and frees self (0x24 bytes).
-GT_FUNCTION(0x08A6B418u, func_08A6B418, Void, (Game &game, Ptr<Object_08A6ACEC> self)) {
+GT_FUNCTION(0x08A6B418u, func_08A6B418, Void, (Game &game, Ptr<hStringStream> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD2338;
     func_08A6AFBC(game, self);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A6B418u, func_08A6B418, Void, (Game &game, Ptr<Object_08A6ACEC> 
             String_free_block(game, node);
         }
     }
-    func_08A72308(game, pointer_cast<Object_08A71A2C>(self));
+    func_08A72308(game, pointer_cast<hStream>(self));
     free_memory(game, self);
 }
 
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A7051Cu, func_08A7051C, Word, (Game &game, u32 target, u32 name,
 
 // Destructor of an object: sets vtable 0x08CCD860, unlinks the node at self+0x18 (0x08B60804 / 0x08B8542C unless the
 // list head), destroys self+0x14, runs 0x08A780B0(self) and frees self (0x1C bytes).
-GT_FUNCTION(0x08A70940u, func_08A70940, Void, (Game &game, Ptr<Object_08A70940> self)) {
+GT_FUNCTION(0x08A70940u, func_08A70940, Void, (Game &game, Ptr<hStreamWriter> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CCD860;
     const u32 link = self->f18;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A70940u, func_08A70940, Void, (Game &game, Ptr<Object_08A70940> 
 
 // Sets vtable 0x08CCD860, unlinks the node at self+0x18 (unless the list head 0x08D74FD0), destroys self+0x14 and runs
 // 0x08A780B0(self).
-GT_FUNCTION(0x08A709CCu, func_08A709CC, Word, (Game &game, Ptr<Object_08A70940> self)) {
+GT_FUNCTION(0x08A709CCu, func_08A709CC, Word, (Game &game, Ptr<hStreamWriter> self)) {
     GT_FRAME(0x20u);
     const u32 link = self->f18;
     const u32 node = link - 0xCu;
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08A71294u, func_08A71294, Word, (Game &game, u32 target, u32 name,
 
 // Destructor of an object: sets vtable 0x08CCD748, calls 0x08C249F8(word at self+0x18, word at self+0x1C, sp), frees
 // the array at self+0x18 when set, destroys self+0x14, runs 0x08A780B0(self) and frees self (0x24 bytes).
-GT_FUNCTION(0x08A7161Cu, func_08A7161C, Void, (Game &game, Ptr<Object_08A7161C> self)) {
+GT_FUNCTION(0x08A7161Cu, func_08A7161C, Void, (Game &game, Ptr<hStreamReader> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CCD748;
     func_08C249F8(game, self->f18, self->f1C);

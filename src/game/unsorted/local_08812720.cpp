@@ -39,7 +39,7 @@ std::array<float, 4> record_floats(Game &game, u32 address) {
 // The divisions are signed (the asm multiplies by 0x66666667); v0 = the callee's.
 GT_FUNCTION(0x08812720u, func_08812720, Void, (Game &game, Ptr<Object_08812720> self, u32 n)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0880E024_1> window = self->f28;
+    const Ptr<mImageShape> window = self->f28;
     if (window == 0u) return;
     const Ptr<u32> list = address_of(self->f210);
     if (func_089DDC94(game, window) != 0xCu) {

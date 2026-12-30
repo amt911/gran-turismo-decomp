@@ -180,7 +180,7 @@ GT_FUNCTION(0x0897AFF0u, MUpdateContext_getPadDeviceName, Word, (Game &game, u32
 
 // Resets a timer of the object in a0: +0x238 gets a duration chosen by the mode at 0x08D69524, scaled by half the float at +0x200.
 // Also clears +0x205 and +0x234, and sets the byte at +0x206 to 20 when the state at +0x1EC is 3.
-GT_FUNCTION(0x0897E2E0u, func_0897E2E0, Word, (Game &game, Ptr<Object_0897E2E0> self)) {
+GT_FUNCTION(0x0897E2E0u, func_0897E2E0, Word, (Game &game, Ptr<mToolTipFace> self)) {
     put8(game, self + 0x205u, 0u);
     float duration;
     switch (s32_at(game, &g_08D69524)) {

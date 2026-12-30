@@ -177,7 +177,7 @@ GT_FUNCTION(0x089DEBD4u, func_089DEBD4, Void, (Game &game, Ptr<Object_089DCE68> 
 
 // An index below the object's count (virtual +0x1C8) inserts a copy of the 96-byte record at that index of the vector at +0xA8;
 // otherwise a default record (built on the frame by 0x089D76A8) is appended to the vector and then destroyed.
-GT_FUNCTION(0x08A06780u, func_08A06780, Word, (Game &game, Ptr<Object_08A04C14> owner, s32 index)) {
+GT_FUNCTION(0x08A06780u, func_08A06780, Word, (Game &game, Ptr<mColorInterpolator> owner, s32 index)) {
     GT_FRAME(0x80u);
     const Ptr<Object_08BE6244> vector = address_of(owner->fA8);
     if (index >= 0) {

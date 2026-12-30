@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A893A8u, func_08A893A8, Word, (Game &game, Ptr<Object_08A88C48> 
         const s32 count = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (count <= 0) String_free_block(game, header);
     }
-    return func_08A72308(game, pointer_cast<Object_08A71A2C>(self));
+    return func_08A72308(game, pointer_cast<hStream>(self));
 }
 
 } // namespace gt::game

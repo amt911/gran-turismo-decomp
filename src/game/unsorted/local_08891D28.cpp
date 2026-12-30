@@ -57,7 +57,7 @@ GT_FUNCTION(0x088F77ACu, func_088F77AC, Float, (Game &, float value, float limit
 // Runs 0x08A3A480 on the object held at self+0x1C with `amount`, after the null-object report when it is null.
 GT_FUNCTION(0x08A35040u, func_08A35040, Void, (Game &game, Ptr<Object_08A35040> self, float amount)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A3A480> member = self->f1C;
+    const Ptr<mMusic> member = self->f1C;
     if (member == 0u) gt_core_null_object_check(game);
     frame.close();
     func_08A3A480(game, member, amount);

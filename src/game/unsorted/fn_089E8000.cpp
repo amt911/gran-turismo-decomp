@@ -37,7 +37,7 @@ using namespace structured;
 
 // func_089E81CC(this, x) -> 1: func_089702C8(this, x); with a pending index (+0x1A4 >= 0), func_089E6EEC(this,
 // x) and func_089E7C4C(this, it); then func_089E7C4C(this, +0x19C).
-GT_FUNCTION(0x089E81CCu, func_089E81CC, Word, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> x, u32 owner)) {
+GT_FUNCTION(0x089E81CCu, func_089E81CC, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> x, u32 owner)) {
     GT_FRAME(0x10u);
     (void)func_089702C8(game, pointer_cast<Object_08808D54>(self), x, owner);
     const u32 pending = word(game, self + 420u);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x089E81CCu, func_089E81CC, Word, (Game &game, Ptr<Object_0899AFCC> 
     return 1u;
 }
 
-GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> flag, u32 width, u32 height)) {
+GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> flag, u32 width, u32 height)) {
     constexpr u32 kMutexA = &g_08CF5734;
     constexpr u32 kMutexB = &g_08CF575C;
     const u32 count = width * height;
@@ -178,7 +178,7 @@ GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<Object_0899AFCC> 
 }
 
 // 0x089E8848 (a0, a1, a2): 0x089BD668(a0, a1, a2) gives the second argument of a tail call to 0x089E8408.
-GT_FUNCTION(0x089E8848u, func_089E8848, Void, (Game &game, Ptr<Object_0899AFCC> first, u32 second, u32 third)) {
+GT_FUNCTION(0x089E8848u, func_089E8848, Void, (Game &game, Ptr<mIconBox> first, u32 second, u32 third)) {
     u32 result;
     {
         GT_FRAME(0x10u);
@@ -187,10 +187,10 @@ GT_FUNCTION(0x089E8848u, func_089E8848, Void, (Game &game, Ptr<Object_0899AFCC> 
     func_089E8408(game, first, result, second, third);
 }
 
-GT_FUNCTION(0x089E8964u, func_089E8964, Void, (Game &game, Ptr<Object_0899AFCC> self)) {
+GT_FUNCTION(0x089E8964u, func_089E8964, Void, (Game &game, Ptr<mIconBox> self)) {
     {
         GT_FRAME(0x10u);
-        func_0899A930(game, pointer_cast<Object_0899A930>(self));
+        func_0899A930(game, pointer_cast<mScrollArea>(self));
         self->f0 = methods_08CC93B0;
         const u32 flags = (self->f150 | 1u) & ~0x1Eu;
         self->f38 = methods_08CC9608;
@@ -242,7 +242,7 @@ GT_FUNCTION(0x089E8964u, func_089E8964, Void, (Game &game, Ptr<Object_0899AFCC> 
 
 GT_FUNCTION(0x089E8C54u, func_089E8C54, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0899AFCC> object = allocate_memory(game, 0x1F0u, 0x4u);
+    const Ptr<mIconBox> object = allocate_memory(game, 0x1F0u, 0x4u);
     func_089E8ADC(game, object);
     put(game, frame.at(0u), object);
     func_0899AE08(game, out, frame.at(0u));
@@ -269,7 +269,7 @@ GT_FUNCTION(0x089E9620u, MIconBox_moveRight, Word, (Game &game, u32 result_slot,
         const u32 method = table->f3C;
         number = call_pointer(game, method, {object}).v0;
     }
-    const Ptr<Object_0899AFCC> self = self_ref;
+    const Ptr<mIconBox> self = self_ref;
     if (self == 0u) gt_core_null_object_check(game);
     const u32 entry = func_089E7F74(game, self, number);
     adhoc_new_integer_object(game, address_of(local_0), entry);
@@ -287,7 +287,7 @@ GT_FUNCTION(0x089E9620u, MIconBox_moveRight, Word, (Game &game, u32 result_slot,
 // pressed). A move calls func_089EB244(self, input), sets self+0x1D8 and plays the sound named at self+0x1E0
 // (func_08A36C3C's object, func_08A34DA8) and answers 1; no move stores both positions again and answers 0 — 1
 // anyway for a held key of either axis.
-GT_FUNCTION(0x089EB580u, func_089EB580, Word, (Game &game, Ptr<Object_0899AFCC> self, u32 input, Ptr<Object_089EB580_2> event)) {
+GT_FUNCTION(0x089EB580u, func_089EB580, Word, (Game &game, Ptr<mIconBox> self, u32 input, Ptr<Object_089EB580_2> event)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 handled = func_0896ED94(game, pointer_cast<Object_0896ED94>(self), input, event);

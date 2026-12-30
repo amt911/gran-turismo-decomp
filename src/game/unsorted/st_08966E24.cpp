@@ -153,7 +153,7 @@ GT_FUNCTION(0x08969658u, MWidget_appendActor, Word, (Game &game, u32, Ptr<Object
 }
 
 // Returns when the word at 0x08BE9C08()->+0x14 is non-zero; otherwise tail-calls 0x089BCC58(this).
-GT_FUNCTION(0x0896BA38u, func_0896BA38, Word, (Game &game, Ptr<Object_0896BA38> self)) {
+GT_FUNCTION(0x0896BA38u, func_0896BA38, Word, (Game &game, Ptr<mNode> self)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});

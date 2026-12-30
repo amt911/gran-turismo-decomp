@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A9C340u, func_08A9C340, Word, (Game &game, Ptr<Object_08A9C340> 
     if (self + 0x34u != address_of(found)) gt_core_holder_reset(game, self + 0x34u, found);
     gt_core_holder_destroy(game, &found);
 
-    const Ptr<Object_08A7D4E4> object = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, object, table_08CF6F0C);
     local_0 = object;
     GT_LOCAL(u32, made, 4u);
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08AA0AA4u, func_08AA0AA4, Void, (Game &game, Ptr<u32> out)) {
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(Object_08A7CE50_1, record, 0x14u);
 
-    const Ptr<Object_08A7D4E4> object = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, object, &g_08CF6F04);
     local_8 = object;
     Holder_copy(game, out, address_of(local_8));
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08AA0AA4u, func_08AA0AA4, Void, (Game &game, Ptr<u32> out)) {
     release_string_102(game.rt, game.ctx, second_text, frame.at(1u));
     release_string_102(game.rt, game.ctx, first_text, frame.at(0u));
 
-    const Ptr<Object_08A7D4E4> extra = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> extra = allocate_memory(game, 0x38u, 4u);
     GT_LOCAL(Object_08A7CE50_1, holder, 0x18u);
     func_08A7E914(game, extra, table_08CF6FEC);
     local_4 = extra;

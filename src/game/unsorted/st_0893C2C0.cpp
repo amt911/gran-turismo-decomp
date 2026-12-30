@@ -24,7 +24,7 @@ GT_FUNCTION(0x0898AA8Cu, func_0898AA8C, Word, (Game &game, Ptr<Object_08969B48> 
             return object;
         }
     }
-    return func_0896BA38(game, pointer_cast<Object_0896BA38>(self));
+    return func_0896BA38(game, pointer_cast<mNode>(self));
 }
 
 } // namespace gt::game

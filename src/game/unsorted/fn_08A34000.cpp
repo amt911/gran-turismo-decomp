@@ -325,7 +325,7 @@ GT_FUNCTION(0x08A349BCu, func_08A349BC, Word, (Game &game, u32 owner, u32 source
 
 // 0x08A34AB8 (a0 = object): vtable 0x08CD1B20, the member at +0x14 released by 0x08B2E28C if set, 0x08A5B9EC on the
 // member at +0x18, then a tail call 0x08A780B0 with the object.
-GT_FUNCTION(0x08A34AB8u, func_08A34AB8, Word, (Game &game, Ptr<Object_08A34AB8> self)) {
+GT_FUNCTION(0x08A34AB8u, func_08A34AB8, Word, (Game &game, Ptr<mThread> self)) {
     GT_FRAME(0x10u);
     const u32 member = self->f14;
     self->f0 = methods_08CD1B20;
@@ -390,7 +390,7 @@ GT_FUNCTION(0x08A34F44u, func_08A34F44, Void, (Game &game, Ptr<Object_08A34F44> 
 
 // 0x08A35114 (a0 = object): 0x08A34E98(object, 0), 0x08A35088(object), then a tail call of 0x08A3A6FC with the word at
 // +0x1C (read after both calls; a null one trips the assert 0x08CACEC8 first).
-GT_FUNCTION(0x08A35114u, func_08A35114, Void, (Game &game, Ptr<Object_08A34DBC> self)) {
+GT_FUNCTION(0x08A35114u, func_08A35114, Void, (Game &game, Ptr<mSound> self)) {
     u32 member;
     {
         GT_FRAME(0x10u);
@@ -404,10 +404,10 @@ GT_FUNCTION(0x08A35114u, func_08A35114, Void, (Game &game, Ptr<Object_08A34DBC> 
 
 // 0x08A35160 (a0 = object, a1 = an argument): 0x08A35114(a0, a1) first; the member at +0x1C must be non-null
 // (0x08CACEC8 names it) and goes to 0x08A3A73C with a1 and a third argument 0 in a tail call.
-GT_FUNCTION(0x08A35160u, func_08A35160, Void, (Game &game, Ptr<Object_08A34DBC> self, u32 argument_value)) {
+GT_FUNCTION(0x08A35160u, func_08A35160, Void, (Game &game, Ptr<mSound> self, u32 argument_value)) {
     GT_FRAME(0x10u);
     func_08A35114(game, self);
-    const Ptr<Object_08A3A480> object = self->f1C;
+    const Ptr<mMusic> object = self->f1C;
     if (object == 0u) gt_core_null_object_check(game);
     frame.close();
     func_08A3A73C(game, object, argument_value, 0u);
@@ -417,10 +417,10 @@ GT_FUNCTION(0x08A35160u, func_08A35160, Void, (Game &game, Ptr<Object_08A34DBC> 
 // func_08A3A66C(self->+0x18, second); a null +0x18 trips the library assert at 0x08CACEC8.
 GT_FUNCTION(0x08A351B4u, func_08A351B4, Void, (Game &game, Ptr<Object_08A351B4> self, u32 first, u32 second)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A3A480> object = self->f18;
+    const Ptr<mMusic> object = self->f18;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A3A73C(game, object, first, 0u);
-    const Ptr<Object_08A3A480> other = self->f18;
+    const Ptr<mMusic> other = self->f18;
     if (other == 0u) gt_core_null_object_check(game);
     frame.close();
     func_08A3A66C(game, other, second);
@@ -475,7 +475,7 @@ GT_FUNCTION(0x08A354ECu, func_08A354EC, Void, (Game &game, Ptr<u32> out, u32 sou
 
 // 0x08A3552C (a0 = this): 0x08A76ACC(this), vtable 0x08CCE588, the members at +0x14 and +0x18 built by 0x08A3AB20, the one
 // at +0x1C by 0x08A3A91C(self + 0x1C, self + 0x14), then float +0x24 = 1 and word +0x20 = 0.
-GT_FUNCTION(0x08A3552Cu, func_08A3552C, Word, (Game &game, Ptr<Object_08A34DBC> self)) {
+GT_FUNCTION(0x08A3552Cu, func_08A3552C, Word, (Game &game, Ptr<mSound> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CCE588;
@@ -494,7 +494,7 @@ GT_FUNCTION(0x08A355FCu, MSound_unload, Word, (Game &game, u32, u32 source)) {
     {
                                     GT_LOCAL(u32, holder, 0u);
                                     func_08A354EC(game, &holder, source);
-                                    const Ptr<Object_08A34DBC> object = holder;
+                                    const Ptr<mSound> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
                                     func_08A35114(game, object + 0u);
                                     return gt_core_holder_destroy(game, &holder);
@@ -532,7 +532,7 @@ GT_FUNCTION(0x08A35774u, func_08A35774, Void, (Game &game, u32, u32 a, u32 count
 
 // 0x08A35894 (a0 = an object): installs the vtable 0x08CCE588 (in the first call's delay slot), 0x08A35114(object), closes
 // the members at +0x1C, +0x18 and +0x14, 0x08A780B0(object), tail call 0x08A5BC54(object, 0x28, 4).
-GT_FUNCTION(0x08A35894u, func_08A35894, Void, (Game &game, Ptr<Object_08A34DBC> self)) {
+GT_FUNCTION(0x08A35894u, func_08A35894, Void, (Game &game, Ptr<mSound> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCE588;
@@ -713,7 +713,7 @@ GT_FUNCTION(0x08A3650Cu, MSound_playSingle, Void, (Game &game, u32, u32 context,
     if (entry == 0u) {
         GT_LOCAL(u32, holder, 8u);
         func_08A354EC(game, &holder, context);
-        const Ptr<Object_08A34DBC> object = holder;
+        const Ptr<mSound> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         func_08A34E98(game, object, 0u);
         gt_core_holder_destroy(game, &holder);
@@ -724,7 +724,7 @@ GT_FUNCTION(0x08A3650Cu, MSound_playSingle, Void, (Game &game, u32, u32 context,
     call_pointer(game, vtable->fC, {text_out, entry});
     GT_LOCAL(u32, holder, 4u);
     func_08A354EC(game, &holder, context);
-    const Ptr<Object_08A34DBC> object = holder;
+    const Ptr<mSound> object = holder;
     u32 text = word(game, text_out);
     if (object == 0u) {
         gt_core_null_object_check(game);
@@ -771,7 +771,7 @@ GT_FUNCTION(0x08A36D64u, func_08A36D64, Word, (Game &game)) {
 }
 
 // 0x08A36D70: 0x08A76ACC(a0), the vtable 0x08CD1C30 at +0, then a tail call of 0x08B487AC(a0 + 0x14).
-GT_FUNCTION(0x08A36D70u, func_08A36D70, Void, (Game &game, Ptr<Object_08A36D70> self)) {
+GT_FUNCTION(0x08A36D70u, func_08A36D70, Void, (Game &game, Ptr<mRText> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CD1C30;
@@ -779,7 +779,7 @@ GT_FUNCTION(0x08A36D70u, func_08A36D70, Void, (Game &game, Ptr<Object_08A36D70> 
     func_08B487AC(game, address_of(self->f14));
 }
 
-GT_FUNCTION(0x08A36DA4u, func_08A36DA4, Void, (Game &game, Ptr<Object_08A36D70> self)) {
+GT_FUNCTION(0x08A36DA4u, func_08A36DA4, Void, (Game &game, Ptr<mRText> self)) {
     {
         GT_FRAME(0x10u);
         {
@@ -867,7 +867,7 @@ GT_FUNCTION(0x08A37010u, MRText_unload, Word, (Game &game, u32, u32 source)) {
 
 GT_FUNCTION(0x08A370ACu, func_08A370AC, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A36D70> object = allocate_memory(game, 0x1Cu, 0x4u);
+    const Ptr<mRText> object = allocate_memory(game, 0x1Cu, 0x4u);
     func_08A36DA4(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
@@ -881,7 +881,7 @@ GT_FUNCTION(0x08A370FCu, func_08A370FC, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-GT_FUNCTION(0x08A371A0u, func_08A371A0, Word, (Game &game, Ptr<Object_08A36D70> self)) {
+GT_FUNCTION(0x08A371A0u, func_08A371A0, Word, (Game &game, Ptr<mRText> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD1C30;
@@ -890,7 +890,7 @@ GT_FUNCTION(0x08A371A0u, func_08A371A0, Word, (Game &game, Ptr<Object_08A36D70> 
     return SlotObject_destroy(game, self + 0x0u);
 }
 
-GT_FUNCTION(0x08A371D8u, func_08A371D8, Word, (Game &game, Ptr<Object_08A36D70> self)) {
+GT_FUNCTION(0x08A371D8u, func_08A371D8, Word, (Game &game, Ptr<mRText> self)) {
     self->f0 = methods_08CD1C30;
     {
         GT_FRAME(0x10u);
@@ -902,7 +902,7 @@ GT_FUNCTION(0x08A371D8u, func_08A371D8, Word, (Game &game, Ptr<Object_08A36D70> 
 // Destroy an object with an embedded sub-object (18 instructions): this[0] = vtable; func_08B48804(this + 0x14); SlotObject_destroy(this); free (this, 0x1C, 4).
 // v0 / v1 / f0 are SlotObject_destroy's.
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08A37210u, func_08A37210, Void, (Game &game, Ptr<Object_08A36D70> self)) {
+GT_FUNCTION(0x08A37210u, func_08A37210, Void, (Game &game, Ptr<mRText> self)) {
     self->f0 = methods_08CD1C30;
     GuestResult result;
     {
@@ -1028,7 +1028,7 @@ GT_FUNCTION(0x08A377BCu, func_08A377BC, Word, (Game &game, Ptr<u32> output, u32 
 }
 
 // func_08A1C8A8 with other constants:
-GT_FUNCTION(0x08A37AE4u, func_08A37AE4, Word, (Game &game, Ptr<Object_08A378C8> self)) {
+GT_FUNCTION(0x08A37AE4u, func_08A37AE4, Word, (Game &game, Ptr<mRecorder> self)) {
     constexpr u32 kHi0x08D7 = 0x08D70000u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -1051,7 +1051,7 @@ GT_FUNCTION(0x08A37AE4u, func_08A37AE4, Word, (Game &game, Ptr<Object_08A378C8> 
 
 GT_FUNCTION(0x08A37C2Cu, func_08A37C2C, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A378C8> object = allocate_memory(game, 0x1Cu, 0x4u);
+    const Ptr<mRecorder> object = allocate_memory(game, 0x1Cu, 0x4u);
     func_08A37B88(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
@@ -1069,7 +1069,7 @@ GT_FUNCTION(0x08A37C7Cu, func_08A37C7C, Word, (Game &game, u32 out)) {
 // 0x08A37CBC (size 0x1C): func_08A37B88, then Holder_copy(this, &block).
 GT_FUNCTION(0x08A37CBCu, func_08A37CBC, Word, (Game &game, Ptr<u32> container)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A378C8> object = allocate_memory(game, 0x1Cu, 4u);
+    const Ptr<mRecorder> object = allocate_memory(game, 0x1Cu, 4u);
     func_08A37B88(game, object);
     put(game, frame.at(0u), object);
     return Holder_copy(game, container, frame.at(0u));
@@ -1100,7 +1100,7 @@ GT_FUNCTION(0x08A37D50u, func_08A37D50, Void, (Game &)) {
 
 // 0x08A37D58 (a0 = object): base constructor 0x08A76ACC(this), vtable 0x08CD16E0 at +0, then the tail call
 // 0x08B1EDE0(this + 0x14, 0x12345678) with v0 = 0x08CD16E0.
-GT_FUNCTION(0x08A37D58u, func_08A37D58, Word, (Game &game, Ptr<Object_08A37D58> self)) {
+GT_FUNCTION(0x08A37D58u, func_08A37D58, Word, (Game &game, Ptr<mRandom> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CD16E0;
@@ -1108,7 +1108,7 @@ GT_FUNCTION(0x08A37D58u, func_08A37D58, Word, (Game &game, Ptr<Object_08A37D58> 
     return func_08B1EDE0(game, self + 0x14u, 0x12345678u);
 }
 
-GT_FUNCTION(0x08A37D94u, func_08A37D94, Void, (Game &game, Ptr<Object_08A37D58> self)) {
+GT_FUNCTION(0x08A37D94u, func_08A37D94, Void, (Game &game, Ptr<mRandom> self)) {
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));

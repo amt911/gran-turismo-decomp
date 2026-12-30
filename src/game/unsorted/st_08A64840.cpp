@@ -181,7 +181,7 @@ GT_FUNCTION(0x08A69CBCu, func_08A69CBC, Void, (Game &game, Ptr<Object_08A69528> 
 
 // Moves the object's record at self+0x1C into a local slot (initially the shared empty body + 0xC) via 0x08BEEF60, releases
 // the slot's body (not 0x08D74FD0), then clears self+0x20.
-GT_FUNCTION(0x08A6AFBCu, func_08A6AFBC, Void, (Game &game, Ptr<Object_08A6ACEC> self)) {
+GT_FUNCTION(0x08A6AFBCu, func_08A6AFBC, Void, (Game &game, Ptr<hStringStream> self)) {
     GT_FRAME(0x20u);
     const u32 slot = frame.at(4u);
     put(game, slot, &g_08D74FDC);

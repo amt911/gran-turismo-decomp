@@ -137,7 +137,7 @@ GT_FUNCTION(0x0896429Cu, func_0896429C, Word, (Game &game, u32 out, u32 mode, Pt
 
 // Walks the candidates of `object` (first from virtual +0x118, next from 0x08965CE0) and returns the first non-zero
 // answer of virtual +0x11C(object, key, candidate), or 0.
-GT_FUNCTION(0x0896545Cu, func_0896545C, Word, (Game &game, Ptr<Object_0896545C> object, u32 key)) {
+GT_FUNCTION(0x0896545Cu, func_0896545C, Word, (Game &game, Ptr<mWidgetEvent> object, u32 key)) {
     GT_FRAME(0x20u);
     u32 found = 0u;
     for (Ptr<Object_08808D54> candidate = call_virtual(game, object, 0x118u, {object}).v0; candidate != 0u;

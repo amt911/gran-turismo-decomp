@@ -73,14 +73,14 @@ GT_FUNCTION(0x089C3684u, func_089C3684, Void, (Game &game, Ptr<Object_08965984> 
 }
 
 // Assigns to self a long object built from src and its words at +0x18 / +0x1C. Returns self.
-GT_FUNCTION(0x08A5DFD0u, func_08A5DFD0, Word, (Game &game, Ptr<Object_08A5D750> self, Ptr<Object_08A5DFD0_1> src)) {
+GT_FUNCTION(0x08A5DFD0u, func_08A5DFD0, Word, (Game &game, Ptr<hULong> self, Ptr<Object_08A5DFD0_1> src)) {
     const u32 low = src->f18;
     const u32 high = src->f1C;
     return assign_built(game, self, [&](u32 temporary) { adhoc_new_long_object(game, temporary, src, low, high); });
 }
 
 // Assigns to self an integer object built from the word at src+0x14. Returns self.
-GT_FUNCTION(0x08A85BF0u, func_08A85BF0, Word, (Game &game, Ptr<Object_08A8548C> self, Ptr<Object_08A85BF0_1> src)) {
+GT_FUNCTION(0x08A85BF0u, func_08A85BF0, Word, (Game &game, Ptr<hInt> self, Ptr<Object_08A85BF0_1> src)) {
     const u32 value = src->f14;
     return assign_built(game, self, [&](u32 temporary) { adhoc_new_integer_object(game, temporary, value); });
 }

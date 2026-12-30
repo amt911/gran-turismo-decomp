@@ -290,7 +290,7 @@ GT_FUNCTION(0x08C21048u, func_08C21048, Word, (Game &game, Ptr<Object_08A62858> 
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A61584_1, copy, 4u);
     GT_LOCAL(u32, holder, 0u);
-    const Ptr<Object_08A695FC> block = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
     block->f0 = pointer_cast<u8>(methods_08CB6B88);
     Symbol_copy(game, address_of(block->f14), address_of(self->f8));
@@ -537,7 +537,7 @@ GT_FUNCTION(0x08C21C08u, func_08C21C08, Word, (Game &game, u32, Ptr<Object_08A61
     return func_08A61E3C(game, handle, result);
 }
 
-GT_FUNCTION(0x08C21C68u, func_08C21C68, Word, (Game &game, Ptr<Object_08A7ADD0> self, Ptr<Object_08C21C68_1> object)) {
+GT_FUNCTION(0x08C21C68u, func_08C21C68, Word, (Game &game, Ptr<hModuleVariable> self, Ptr<Object_08C21C68_1> object)) {
     const Ptr<u32> member = address_of(self->f18);
     if (member == object) return member;
     return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), object->f0);
@@ -805,10 +805,10 @@ GT_FUNCTION(0x08C2268Cu, func_08C2268C, Word, (Game &game, Ptr<Object_08C1F654> 
 }
 
 // 0x08C22CE4: stores the vtable 0x08CD3150, releases the shared string at +0x14, then calls 0x08A780B0(self).
-GT_FUNCTION(0x08C22CE4u, func_08C22CE4, Word, (Game &game, Ptr<Object_08AAF720> value)) {
+GT_FUNCTION(0x08C22CE4u, func_08C22CE4, Word, (Game &game, Ptr<hVoid> value)) {
     GT_FRAME(0x20u);
     {
-        const Ptr<Object_08AAF720> self = value;
+        const Ptr<hVoid> self = value;
         const u32 characters = self->f14;
         const u32 header = characters - 0xCu;
         self->f0 = methods_08CD3150;
@@ -878,7 +878,7 @@ GT_FUNCTION(0x08C238F0u, func_08C238F0, Word, (Game &game, Ptr<Object_08A63848> 
     GT_LOCAL(u32, local_18, 0x18u);
     const Ptr<Object_08A5D7F0_1> source = self->f8;
     if (source == 0u) (void)gt_core_null_object_check(game);
-    const Ptr<Object_08A907CC> object = allocate_memory(game, 0x34u, 4u);
+    const Ptr<hCode> object = allocate_memory(game, 0x34u, 4u);
     func_08A90D6C(game, object, source);
     local_C = object;
     func_08A90470(game, &local_18, address_of(local_C));
@@ -912,7 +912,7 @@ GT_FUNCTION(0x08C238F0u, func_08C238F0, Word, (Game &game, Ptr<Object_08A63848> 
     Symbol_copy(game, &local_10, table_08CF7008);
     Symbol_copy(game, &local_0, &local_10);
     func_08A74F00(game, &local_4, address_of(local_0), address_of(local_18));
-    const Ptr<Object_08A86E70> second = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hFunctionObject> second = allocate_memory(game, 0x18u, 4u);
     func_08A87040(game, second, address_of(local_4));
     local_8 = second;
     Holder_copy(game, &local_14.f0, address_of(local_8));

@@ -57,7 +57,7 @@ GT_FUNCTION(0x089D4CDCu, func_089D4CDC, Word, (Game &game)) {
 }
 
 // Virtual +0x1E8 of the object in a2, with a0 passed as the third argument; 0 for none.
-GT_FUNCTION(0x089D4CE4u, func_089D4CE4, Word, (Game &game, Ptr<Object_089D4CE4> self, u32 a1, Ptr<Object_089D4CE4_2> object)) {
+GT_FUNCTION(0x089D4CE4u, func_089D4CE4, Word, (Game &game, Ptr<mLeaveEvent> self, u32 a1, Ptr<Object_089D4CE4_2> object)) {
     if (object == 0u) {
         return 0u;
     }
@@ -322,8 +322,8 @@ GT_FUNCTION(0x089D5A90u, func_089D5A90, Void, (Game &game, u32 result)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    const Ptr<Object_089D549C> object = allocate_memory(game, 0x40u, 4u);
-    func_089D6378(game, pointer_cast<Object_089D5B74>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
+    const Ptr<mKeyPressEvent> object = allocate_memory(game, 0x40u, 4u);
+    func_089D6378(game, pointer_cast<mKeyEvent>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
     object->f0 = methods_08CC9758;
     object->f3C = 0u;
     local_0 = object;

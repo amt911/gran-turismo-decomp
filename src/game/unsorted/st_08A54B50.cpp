@@ -33,7 +33,7 @@ using namespace structured;
 // pieces fill a new record (0x08A56018) that goes with the object into a wrapper (0x08A57B54, run by 0x08A56974);
 // otherwise a Dictionary (0x08A813F4) receives one entry per node of the tree at object+0x3C, each keyed by the
 // node's member object and stored through the wrapper's +0xF0 and the dictionary's +0xA0. Returns result (a0).
-GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> result, Ptr<Object_08A54B50_1> object, Ptr<Object_08A54B50_2> description)) {
+GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<stStructure> result, Ptr<Object_08A54B50_1> object, Ptr<Object_08A54B50_2> description)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A5BAB8_1, local_4, 4u);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> 
         GT_LOCAL(u32, key_ref, 0x1Cu);
         const u32 value_ref = frame.at(0x20u);
         do {
-            const Ptr<Object_08A695FC> entry = allocate_memory(game, 0x18u, 4u);
+            const Ptr<hSymbol> entry = allocate_memory(game, 0x18u, 4u);
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(entry));
             entry->f0 = pointer_cast<u8>(methods_08CB6B88);
             Symbol_copy(game, address_of(entry->f14), address_of(node->f10));

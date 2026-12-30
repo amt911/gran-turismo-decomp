@@ -140,7 +140,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
             func_08A41258(game, address_of(local_14), source, index);
             gt_core_holder_reset(game, &local_34, local_14);
             gt_core_holder_destroy(game, &local_14);
-            const Ptr<Object_08A418CC> entry = local_34.f0;
+            const Ptr<mDomNode> entry = local_34.f0;
             if (entry == 0u) gt_core_null_object_check(game);
             func_08A419E0(game, pointer_cast<Object_08A419E0>(&local_48), entry);
             const u32 child_source = local_48;
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08809528u, adhoc_init_0049D4_loadCourseMap, Word, (Game &game, u32
 // 0x08969190(self, &holder); returns that call's result.
 GT_FUNCTION(0x0880A7C4u, func_0880A7C4, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0880A538> block = allocate_memory(game, 0xF0u, 4u);
+    const Ptr<mRenderControlFace> block = allocate_memory(game, 0xF0u, 4u);
     func_0880A574(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy_7(game, self, frame.at(0u));
@@ -242,7 +242,7 @@ GT_FUNCTION(0x0880AD24u, func_0880AD24, Void, (Game &game, u32 out, u32 source))
 
 // Destroys the object at `self`: stores the vtables 0x08CBA3A0 and 0x08CBA5D8, releases the member at +0xEC through its
 // first virtual with the pointer at +0xE8, clears both words and tail-calls 0x0896BC0C(self).
-GT_FUNCTION(0x0880AEC4u, func_0880AEC4, Word, (Game &game, Ptr<Object_0880AE58> self)) {
+GT_FUNCTION(0x0880AEC4u, func_0880AEC4, Word, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBA3A0;
@@ -254,13 +254,13 @@ GT_FUNCTION(0x0880AEC4u, func_0880AEC4, Word, (Game &game, Ptr<Object_0880AE58> 
             self->fE8.f0 = 0u;
         }
     }
-    return func_0896BC0C(game, pointer_cast<Object_0896BABC>(self));
+    return func_0896BC0C(game, pointer_cast<mWidget>(self));
 }
 
 // Frees the object at `self`: stores the vtables 0x08CBA3A0 and 0x08CBA5D8, releases the member at +0xEC through its
 // first virtual with the pointer at +0xE8, clears both words, calls 0x0896BC0C(self) and tail-calls
 // 0x08A5BC54(self, 0xF0, 4).
-GT_FUNCTION(0x0880AF30u, func_0880AF30, Void, (Game &game, Ptr<Object_0880AE58> self)) {
+GT_FUNCTION(0x0880AF30u, func_0880AF30, Void, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBA3A0;
@@ -271,7 +271,7 @@ GT_FUNCTION(0x0880AF30u, func_0880AF30, Void, (Game &game, Ptr<Object_0880AE58> 
             self->fE8.f4 = 0u;
             self->fE8.f0 = 0u;
         }
-        func_0896BC0C(game, pointer_cast<Object_0896BABC>(self));
+        func_0896BC0C(game, pointer_cast<mWidget>(self));
     }
     free_memory(game, self);
 }

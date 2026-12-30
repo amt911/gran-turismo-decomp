@@ -125,7 +125,7 @@ GT_FUNCTION(0x08965454u, func_08965454, Word, (Game &game)) {
 }
 
 // func_089654E8(this) -> r = func_0896545C(this, +0x1C), after the virtual +0x120 when r is 2.
-GT_FUNCTION(0x089654E8u, func_089654E8, Word, (Game &game, Ptr<Object_0896545C> self)) {
+GT_FUNCTION(0x089654E8u, func_089654E8, Word, (Game &game, Ptr<mWidgetEvent> self)) {
     GT_FRAME(0x10u);
     const u32 r = func_0896545C(game, self, self->f1C);
     if (r == 2u) (void)call_slot(game, self, 0x120u, {self});
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08965A3Cu, func_08965A3C, Word, (Game &game, Ptr<Object_08965984> 
         GT_FRAME(0x10u);
         gt_core_object_release_weak(game, object);
     }
-    return func_089BA380(game, pointer_cast<Object_089B9EE4>(self));
+    return func_089BA380(game, pointer_cast<mNodeEvent>(self));
 }
 
 GT_FUNCTION(0x08965AC4u, func_08965AC4, Void, (Game &game, Ptr<Object_08965984> self)) {
@@ -271,7 +271,7 @@ GT_FUNCTION(0x08965AC4u, func_08965AC4, Void, (Game &game, Ptr<Object_08965984> 
         const u32 member = self->f20;
         self->f0 = methods_08CC6970;
         if (member != 0u) gt_core_object_release_weak(game, member);
-        func_089BA380(game, pointer_cast<Object_089B9EE4>(self));
+        func_089BA380(game, pointer_cast<mNodeEvent>(self));
     }
     free_memory(game, self);
 }
@@ -636,7 +636,7 @@ GT_FUNCTION(0x08966818u, func_08966818, Void, (Game &game, Ptr<Object_08808D54> 
 
 // func_08966878(this, flag): when func_08966174(this) allows, bit 0 of the word +0x30 of the object +0x80 takes the
 // byte flag (compared whole with the old bit) and, if it changed, bit 2 of +0xE4 is set.
-GT_FUNCTION(0x08966878u, func_08966878, Void, (Game &game, Ptr<Object_08966878> self, u32 enabled)) {
+GT_FUNCTION(0x08966878u, func_08966878, Void, (Game &game, Ptr<mImageFace> self, u32 enabled)) {
     const u32 flag = enabled & 255u;
     GT_FRAME(0x10u);
     if (func_08966174(game, pointer_cast<Object_08965BE0>(self)) == 0u) return;

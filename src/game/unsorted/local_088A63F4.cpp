@@ -25,7 +25,7 @@ GT_FUNCTION(0x088A63F4u, CarParameter_set_quicktune_chassis_performance, Void, (
 }
 
 // Calls 0x08A7A3D4(self, source); when source is set, copies its float at +0x14 to self's +0x14.
-GT_FUNCTION(0x08A879A8u, func_08A879A8, Void, (Game &game, Ptr<Object_08A876C8> self, Ptr<Object_08A879A8_1> source)) {
+GT_FUNCTION(0x08A879A8u, func_08A879A8, Void, (Game &game, Ptr<hFloat> self, Ptr<Object_08A879A8_1> source)) {
     GT_FRAME(0x10u);
     func_08A7A3D4(game, pointer_cast<Object_08A7A3D4>(self), pointer_cast<Object_0896E9F4_1>(source));
     if (source != 0u) self->f14 = source->f14;

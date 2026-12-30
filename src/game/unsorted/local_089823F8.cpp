@@ -54,7 +54,7 @@ void rest_timers(Runtime &rt, u32 self, float leg, float target) {
 
 } // namespace
 
-GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_08809BB0_1> context, float hold, float reset, float step)) {
+GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_08809BB0_1> context, float hold, float reset, float step)) {
     constexpr u32 kFrameClock = &g_08CF68E8;
     GT_FRAME(0x40u);
     const s32 state = static_cast<s8>(u8_at(game, self + 0x206u));

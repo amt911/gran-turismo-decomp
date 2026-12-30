@@ -109,7 +109,7 @@ GT_FUNCTION(0x089A5314u, func_089A5314, Void, (Game &game, Ptr<Object_08968668> 
 }
 
 // Object (argument 0), a value (argument 1): when 0x089A717C accepts them, calls 0x089A7C80 and then waits while 0x089A6EA4 answers 2.
-GT_FUNCTION(0x089A7E14u, func_089A7E14, Void, (Game &game, Ptr<Object_089A6C20> object, Ptr<Object_08809BB0_1> value)) {
+GT_FUNCTION(0x089A7E14u, func_089A7E14, Void, (Game &game, Ptr<mRootTransition> object, Ptr<Object_08809BB0_1> value)) {
     GT_FRAME(0x10u);
     if (func_089A717C(game, object) == 0u) return;
     func_089A7C80(game, object, value);

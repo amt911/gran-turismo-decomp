@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A5EC30u, func_08A5EC30, Word, (Game &game, Ptr<Object_08A5EC30> 
 
 // Converts the word at self+0x14 through 0x08B71CE0 and, when that word is negative, passes the 64-bit result and the
 // double 2^31 (0x41F00000:0) to 0x08B71328. Returns the last call's result.
-GT_FUNCTION(0x08A5F5A0u, func_08A5F5A0, DoubleWord, (Game &game, Ptr<Object_08A5F3B8> self)) {
+GT_FUNCTION(0x08A5F5A0u, func_08A5F5A0, DoubleWord, (Game &game, Ptr<hUInt> self)) {
     GT_FRAME(0x10u);
     const Ptr<u8> value = self->f14;
     const u64 both = func_08B71CE0(game, value);

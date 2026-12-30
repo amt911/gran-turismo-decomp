@@ -165,7 +165,7 @@ GT_FUNCTION(0x08C00A44u, func_08C00A44, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // stores in `result` what func_08B85E00 answers for the `length` bytes at `begin`
-GT_FUNCTION(0x08C00AD4u, func_08C00AD4, Void, (Game &game, Ptr<Object_08A44424> result, Ptr<u8> begin, u32 length, u32)) {
+GT_FUNCTION(0x08C00AD4u, func_08C00AD4, Void, (Game &game, Ptr<mBlob> result, Ptr<u8> begin, u32 length, u32)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0880D054_2> answer = func_08B85E00(game, begin, length + begin);
     result->f0 = answer;

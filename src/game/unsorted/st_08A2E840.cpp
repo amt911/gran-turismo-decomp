@@ -68,7 +68,7 @@ using namespace st_08A2E840;
 
 // Destructor of the object: shuts down the global at 0x08CF6648 when its flag at 0x08CF664C is set, then runs the base
 // destructor and frees the 0x14 bytes.
-GT_FUNCTION(0x08A2E840u, func_08A2E840, Void, (Game &game, Ptr<Object_08A2DE64> self)) {
+GT_FUNCTION(0x08A2E840u, func_08A2E840, Void, (Game &game, Ptr<mPDINetwork> self)) {
     {
         GT_FRAME(0x20u);
         self->f0 = methods_08CBE590;
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (g_08D77154 == 0u) {
-        const Ptr<Object_08A2DE64> created = allocate_memory(game, 0x14u, 4u);
+        const Ptr<mPDINetwork> created = allocate_memory(game, 0x14u, 4u);
         func_08A2DED0(game, created);
         g_08D77154 = created;
         gt_core_object_retain(game, created);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 
 
 // Destructor of the object: hands the member at +0x18 its value at +0x14 through its first virtual function, clears both,
 // runs the base destructor and frees the 0x1C bytes.
-GT_FUNCTION(0x08A31A18u, func_08A31A18, Void, (Game &game, Ptr<Object_08A31880> self)) {
+GT_FUNCTION(0x08A31A18u, func_08A31A18, Void, (Game &game, Ptr<mHttp3> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD14C0;

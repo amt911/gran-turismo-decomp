@@ -25,7 +25,7 @@ using namespace structured;
 
 // Initialises an object from a source range: base constructor, vtable, buffer sized from the source range, then copies the
 // range through 0x08C2DC4C and stores its end, clearing the byte at +0x20.
-GT_FUNCTION(0x08A9A5F8u, func_08A9A5F8, Word, (Game &game, Ptr<Object_08A987EC> self, Ptr<Object_08A5D7F0_1> source)) {
+GT_FUNCTION(0x08A9A5F8u, func_08A9A5F8, Word, (Game &game, Ptr<hArray> self, Ptr<Object_08A5D7F0_1> source)) {
     GT_FRAME(0x30u);
     func_08A782D8(game, pointer_cast<Object_0881C378>(self), source);
     self->f0 = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);

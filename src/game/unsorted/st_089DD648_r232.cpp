@@ -47,7 +47,7 @@ using namespace st_089DD648_r232;
 
 // Applies the one-shot events of `self` (flags +0x1B8/+0x1BC, bit fields of +0x140) to `target` and runs the draw
 // passes (virtual calls 0x108/0x10C/0x110/0x114); ends with 0x089A8C0C(target, f12 = scale) unless the item list is tiny.
-GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1> self, Ptr<Object_08809BB0_1> target)) {
+GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<mImageShape> self, Ptr<Object_08809BB0_1> target)) {
     float scale = 0.0f;
     {
         GT_FRAME(0x30u);
@@ -148,7 +148,7 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1
 
 // Stores the float pair (f12, f13) at offset 8 and 12 of entry `index` (a1) in the array at a0 + 0x1E0, then tail-jumps
 // to 0x089E00E4 with v0 pointing at the entry.
-GT_FUNCTION(0x089E0428u, func_089E0428, Void, (Game &game, Ptr<Object_08966878> base, u32 index, float low, float high)) {
+GT_FUNCTION(0x089E0428u, func_089E0428, Void, (Game &game, Ptr<mImageFace> base, u32 index, float low, float high)) {
     base->f1E8[index].f4 = high;
     base->f1E8[index].f0 = low;
     func_089E00E4(game, base);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x089E2EE4u, func_089E2EE4, Word, (Game &game, Ptr<Object_089E1F4C> 
 
 // Takes over up to `count` entries of `self`, walking its indices upwards from the current one (wrapping when flag 2 of +0x150
 // is set), then hands the entry reached to 0x089E7C4C. Returns 1 when it did, 0 when the walk ran out.
-GT_FUNCTION(0x089E7F74u, func_089E7F74, Word, (Game &game, Ptr<Object_0899AFCC> self, s32 remaining)) {
+GT_FUNCTION(0x089E7F74u, func_089E7F74, Word, (Game &game, Ptr<mIconBox> self, s32 remaining)) {
     GT_FRAME(0x20u);
     s32 index = signed_of(func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)));
     const u32 span = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
@@ -189,13 +189,13 @@ GT_FUNCTION(0x089E7F74u, func_089E7F74, Word, (Game &game, Ptr<Object_0899AFCC> 
 }
 
 // Returns the object that 0x08C0C010 gives for a0; when its field at +0x14 is zero, goes on into 0x08A10154(a0), v0 still the object.
-GT_FUNCTION(0x089F6EF0u, func_089F6EF0, Word, (Game &game, Ptr<Object_089F6128> self)) {
+GT_FUNCTION(0x089F6EF0u, func_089F6EF0, Word, (Game &game, Ptr<mFadeActor> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089F6EF0_object> object = func_08C0C010(game);
         if (object->f14 != 0u) return object;
     }
-    return func_08A10154(game, pointer_cast<Object_0896BA38>(self));
+    return func_08A10154(game, pointer_cast<mNode>(self));
 }
 
 // Returns the object that 0x08C0C7A0 gives for a0; when its field at +0x14 is zero, goes on into 0x089D7D14(a0), v0 still the object.

@@ -219,7 +219,7 @@ GT_FUNCTION(0x08A342CCu, func_08A342CC, Void, (Game &game, Ptr<Object_08A34280> 
 }
 
 // Destructor of the object in a0: passes the member at +0x14 (if set) to 0x08B2E28C, destroys +0x18, then the base destructor.
-GT_FUNCTION(0x08A34B04u, func_08A34B04, Word, (Game &game, Ptr<Object_08A34AB8> object)) {
+GT_FUNCTION(0x08A34B04u, func_08A34B04, Word, (Game &game, Ptr<mThread> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f14;
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08A34B04u, func_08A34B04, Word, (Game &game, Ptr<Object_08A34AB8> 
 }
 
 // Deleting destructor of the object in a0: as 0x08A34B04, then hands the 0x24-byte object to 0x08A5BC54 (kind 4).
-GT_FUNCTION(0x08A34B50u, func_08A34B50, Void, (Game &game, Ptr<Object_08A34AB8> object)) {
+GT_FUNCTION(0x08A34B50u, func_08A34B50, Void, (Game &game, Ptr<mThread> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f14;
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08A34B50u, func_08A34B50, Void, (Game &game, Ptr<Object_08A34AB8> 
 
 // Replaces the object held at a0+0x20: releases the old one and, for an owner a1 that 0x08ABC430 accepts, creates a new one
 // set up with the three floats f12, f13, f14.
-GT_FUNCTION(0x08A34DBCu, func_08A34DBC, Void, (Game &game, Ptr<Object_08A34DBC> self, u32 owner, float first, float second, float third)) {
+GT_FUNCTION(0x08A34DBCu, func_08A34DBC, Void, (Game &game, Ptr<mSound> self, u32 owner, float first, float second, float third)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

@@ -181,7 +181,7 @@ GT_FUNCTION(0x08BE6D44u, func_08BE6D44, Void, (Game &game, Ptr<Object_08BE6D44> 
 }
 
 // Sets the object's vtable, calls 0x08965A3C on it, then passes it to 0x08A5BC54 with 0x34 and 4.
-GT_FUNCTION(0x08BE72E0u, func_08BE72E0, Void, (Game &game, Ptr<Object_08A0C0A4> object)) {
+GT_FUNCTION(0x08BE72E0u, func_08BE72E0, Void, (Game &game, Ptr<mButtonReleaseEvent> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CC6CE0;

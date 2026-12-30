@@ -46,7 +46,7 @@ GT_FUNCTION(0x088DADB4u, func_088DADB4, Word, (Game &game, Ptr<Object_08865F04_2
     return whole;
 }
 
-GT_FUNCTION(0x08A58FC8u, func_08A58FC8, Void, (Game &game, Ptr<Object_08A58DEC>, Ptr<Object_08A54104_1> owner)) {
+GT_FUNCTION(0x08A58FC8u, func_08A58FC8, Void, (Game &game, Ptr<stObject>, Ptr<Object_08A54104_1> owner)) {
     GT_FRAME(0x10u);
     *Ptr<u32>{owner_target(game, owner, text_08CAF864)} = 0u;
 }

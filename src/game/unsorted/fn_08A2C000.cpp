@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A2C594u, func_08A2C594, Void, (Game &game, Ptr<u32> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CAC160);
-    const Ptr<Object_08A7D4E4> holder = allocate_memory(game, 0x38u, 0x4u);
+    const Ptr<hModule> holder = allocate_memory(game, 0x38u, 0x4u);
     func_08A7E914(game, holder, &local_0.f0);
     put(game, frame.at(0x4u), holder);
     Holder_copy(game, object, frame.at(0x4u));
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A2D764u, func_08A2D764, Void, (Game &game, u32, u32 out, s32 cou
 // Constructor: vtable 0x08CBE6A0u at +0; a member of 0x28u bytes from 0x08B62344, built by 0x08B09F98u, at +0x14u.
 // Its function-local static at 0x08D77150u (guard byte 0x08D77148u; first use: 0x08B6441C takes the guard, then vtable 0x08CD1E00u and 0x08B64494 releases it)
 // is stored at +0x14u+4. v0/v1 are 0x08D70000u unless a call left them.
-GT_FUNCTION(0x08A2D9E8u, func_08A2D9E8, Void, (Game &game, Ptr<Object_08A2D540> self)) {
+GT_FUNCTION(0x08A2D9E8u, func_08A2D9E8, Void, (Game &game, Ptr<mPDINetworkUserId> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A2D9E8u, func_08A2D9E8, Void, (Game &game, Ptr<Object_08A2D540> 
 
 GT_FUNCTION(0x08A2DA98u, func_08A2DA98, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A2D540> object = allocate_memory(game, 0x1Cu, 0x4u);
+    const Ptr<mPDINetworkUserId> object = allocate_memory(game, 0x1Cu, 0x4u);
     func_08A2D9E8(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08A2DAE8u, func_08A2DAE8, Word, (Game &game, u32 out)) {
 // 0x08A76AB4(self, &allocated).
 GT_FUNCTION(0x08A2DCE0u, func_08A2DCE0, Void, (Game &game, Ptr<u32> self, Ptr<Object_088D45D8_1> second)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A2D540> allocated = allocate_memory(game, 0x1Cu, 4u);
+    const Ptr<mPDINetworkUserId> allocated = allocate_memory(game, 0x1Cu, 4u);
     func_08A2DC28(game, allocated, second);
     put(game, frame.at(0u), allocated);
     Holder_copy(game, self, frame.at(0u));
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08A2DE58u, func_08A2DE58, Word, (Game &game)) {
 // 0x08A2DED0 (a0 = the object): 0x08A76ACC runs on the object and its vtable 0x08CBE590 goes to +0; the shared object at
 // 0x08CF6648 is then built once (8 bytes from 0x08B62344, handed to 0x08B0ACDC) and its 0x08CF664C flag byte set. v0 is the global
 // when it already existed and 0x08CF0000 when this call built it.
-GT_FUNCTION(0x08A2DED0u, func_08A2DED0, Void, (Game &game, Ptr<Object_08A2DE64> self)) {
+GT_FUNCTION(0x08A2DED0u, func_08A2DED0, Void, (Game &game, Ptr<mPDINetwork> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBE590;

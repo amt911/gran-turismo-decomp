@@ -109,7 +109,7 @@ GT_FUNCTION(0x0882B5ACu, MOrganizer_replaceNextGridWithSort, Void, (Game &game, 
 
 // Sets the object's vtable to 0x08CBBBC0 and clears +0x14; if the entry at +0x1C is set, calls its vtable slot 0 with
 // (entry, word(object+0x18)) and clears both words; then tail-calls 0x08A2A4B0(object).
-GT_FUNCTION(0x0882C16Cu, func_0882C16C, Word, (Game &game, Ptr<Object_0882C16C> object)) {
+GT_FUNCTION(0x0882C16Cu, func_0882C16C, Word, (Game &game, Ptr<mOrganizer> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CBBBC0;
@@ -121,12 +121,12 @@ GT_FUNCTION(0x0882C16Cu, func_0882C16C, Word, (Game &game, Ptr<Object_0882C16C> 
             object->f18.f0 = 0u;
         }
     }
-    return func_08A2A4B0(game, pointer_cast<Object_08A2A154>(object));
+    return func_08A2A4B0(game, pointer_cast<mGameObjectManager>(object));
 }
 
 // Same initialisation as 0x0882C16C (vtable 0x08CBBBC0, +0x14 cleared, entry at +0x1C released through its vtable slot 0),
 // then tail-calls 0x08A2A4B0(object).
-GT_FUNCTION(0x0882C1D0u, func_0882C1D0, Word, (Game &game, Ptr<Object_0882C16C> object)) {
+GT_FUNCTION(0x0882C1D0u, func_0882C1D0, Word, (Game &game, Ptr<mOrganizer> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CBBBC0;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x0882C1D0u, func_0882C1D0, Word, (Game &game, Ptr<Object_0882C16C> 
             object->f18.f0 = 0u;
         }
     }
-    return func_08A2A4B0(game, pointer_cast<Object_08A2A154>(object));
+    return func_08A2A4B0(game, pointer_cast<mGameObjectManager>(object));
 }
 
 // Calls 0x08A0FD20(out, 0x08CF6ED8), then tail-calls 0x08835334(out, source).
@@ -152,9 +152,9 @@ GT_FUNCTION(0x088354ACu, func_088354AC, Void, (Game &game, u32 out, u32 source))
 
 // Initialises the object at a0: 0x08A0FDD8(object), vtable 0x08CBDDE8, +0x38 = 0x08CBDFB4, +0x78 = 0, 0x08829680(object+0x7C,
 // 0x08CF6ED8), float +0x84 = 4.0, bytes +0x80 and +0x81 = 0.
-GT_FUNCTION(0x08835550u, func_08835550, Void, (Game &game, Ptr<Object_088350E4> object)) {
+GT_FUNCTION(0x08835550u, func_08835550, Void, (Game &game, Ptr<mRaceFadeActor> object)) {
     GT_FRAME(0x10u);
-    func_08A0FDD8(game, pointer_cast<Object_089FF574>(object));
+    func_08A0FDD8(game, pointer_cast<mActor>(object));
     object->f0 = methods_08CBDDE8;
     object->f38 = methods_08CBDFB4;
     object->f78 = 0u;

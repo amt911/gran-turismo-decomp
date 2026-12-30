@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A79354u, Object_toSymbol, Void, (Game &game, u32 owner, Ptr<Obje
     const Ptr<Object_08A79354_table> table = object->f0;
     const u32 method = table->f5C;
     call_pointer(game, method, {address_of(out), object});
-    const Ptr<Object_08A695FC> block = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
     block->f0 = pointer_cast<u8>(methods_08CB6B88);
     Symbol_copy(game, address_of(block->f14), &out);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A7E6E0u, func_08A7E6E0, Void, (Game &game, Ptr<Object_08808D54> 
 // Builds a 0xC-byte node: vtable 0x08CD1F30, initialises node+4 (0x08A76AA0), stamps vtable 0x08CD4168, creates its
 // member at node+8 (0x08A62AB8, asserted non-null), fills it (0x08A641F4(member, holder, second, third)), registers the node
 // with `object` (0x08A851CC), releases the holder and returns `object`.
-GT_FUNCTION(0x08A80840u, func_08A80840, Word, (Game &game, Ptr<Object_08A80468> object, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08A80840u, func_08A80840, Word, (Game &game, Ptr<hMethodObject> object, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A641F4_1, holder, 4u);

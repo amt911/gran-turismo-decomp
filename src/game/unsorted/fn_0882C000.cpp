@@ -49,7 +49,7 @@ GT_FUNCTION(0x0882C07Cu, MOrganizer_getPilotInVehicle, Void, (Game &game, u32, u
 
 // 0x0882C234 (a0 = object): stores the vtable at +0, clears +0x14, releases the shared pointer at +0x1C (its vtable's
 // first entry, given the word at +0x18) and clears both, calls 0x08A2A4B0, then tail-calls 0x08A5BC54(object, 0x20, 4).
-GT_FUNCTION(0x0882C234u, func_0882C234, Void, (Game &game, Ptr<Object_0882C16C> self)) {
+GT_FUNCTION(0x0882C234u, func_0882C234, Void, (Game &game, Ptr<mOrganizer> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBBBC0;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0882C234u, func_0882C234, Void, (Game &game, Ptr<Object_0882C16C> 
             holder_slot->f4 = 0u;
             holder_slot->f0 = 0u;
         }
-        func_08A2A4B0(game, pointer_cast<Object_08A2A154>(self));
+        func_08A2A4B0(game, pointer_cast<mGameObjectManager>(self));
     }
     free_memory(game, self);
 }
@@ -92,7 +92,7 @@ GT_FUNCTION(0x0882D3E4u, MOrganizer_loadSoundEffect, Void, (Game &game, u32, u32
 
 GT_FUNCTION(0x0882D918u, func_0882D918, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0882C16C> object = allocate_memory(game, 0x20u, 0x4u);
+    const Ptr<mOrganizer> object = allocate_memory(game, 0x20u, 0x4u);
     func_0882D838(game, object);
     put(game, frame.at(0u), object);
     func_08A2A218(game, out, frame.at(0u));
@@ -100,7 +100,7 @@ GT_FUNCTION(0x0882D918u, func_0882D918, Void, (Game &game, u32 out)) {
 
 GT_FUNCTION(0x0882D968u, func_0882D968, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0882C16C> block = allocate_memory(game, 0x20u, 4u);
+    const Ptr<mOrganizer> block = allocate_memory(game, 0x20u, 4u);
     func_0882D838(game, block);
     put(game, frame.at(0u), block);
     return func_08A2A218(game, self, frame.at(0u));

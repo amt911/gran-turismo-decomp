@@ -532,7 +532,7 @@ GT_FUNCTION(0x08A8E20Cu, func_08A8E20C, Word, (Game &game, Ptr<Object_08A8E20C> 
     const u32 array_end = frame.at(0x1Cu);
     const u32 array_limit = frame.at(0x20u);
 
-    const Ptr<Object_08A907CC> object = allocate_memory(game, 0x34u, 4u);
+    const Ptr<hCode> object = allocate_memory(game, 0x34u, 4u);
     func_08A90FE4(game, object, 0x0Cu);
     object_slot = object;
     Holder_copy(game, &object_holder, address_of(object_slot));

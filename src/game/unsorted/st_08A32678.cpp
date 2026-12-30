@@ -130,7 +130,7 @@ GT_FUNCTION(0x08A36240u, MSound_fadeInMusic, Void, (Game &game, u32, u32 self, s
 
 // Constructor (self): base constructor, vtable 0x08CD17F0, a new block at +0x14 and at +0x18 the descriptor 0x08D77168, which
 // is set up once (guard byte 0x08D77160).
-GT_FUNCTION(0x08A37B88u, func_08A37B88, Void, (Game &game, Ptr<Object_08A378C8> self)) {
+GT_FUNCTION(0x08A37B88u, func_08A37B88, Void, (Game &game, Ptr<mRecorder> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CD17F0;
@@ -284,7 +284,7 @@ GT_FUNCTION(0x08A3AC40u, MMusic_stop, Word, (Game &game, u32, u32 self, s32 coun
         amount = float_method_089(game.rt, game.ctx, object);
     }
     func_08A3A9D0(game, &local_0, self);
-    const Ptr<Object_08A3A480> target = local_0;
+    const Ptr<mMusic> target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
     func_08A3A4CC(game, target, amount);
     return gt_core_holder_destroy(game, &local_0);

@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A57D74u, func_08A57D74, Word, (Game &game, u32 out, u32 source, 
         func_08A57854(game, &first, source);
         const Ptr<Object_08A54104_1> object = first;
         if (object == 0u) gt_core_null_object_check(game);
-        func_08A56884(game, pointer_cast<Object_08A56884>(&second), object);
+        func_08A56884(game, pointer_cast<stArray>(&second), object);
         const u32 made = second;
         if (out != address_of(second)) gt_core_holder_reset(game, out, made);
         gt_core_holder_destroy(game, &second);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A58634u, func_08A58634, Word, (Game &game, Ptr<Object_08A58634> 
 // a0 = self, a1 = record. For each of the count (self+0x3C) entries of self+0x38, multiplies the index by its virtual +0x120,
 // adds the record's +0x1C (or the +0xC of its +0x18), resolves the result with 0x08A57B54(list, stamp, offset) into a frame
 // holder, hands it to 0x08A56974 and releases it; returns 0 (also at once when the count is 0).
-GT_FUNCTION(0x08A5B2D0u, func_08A5B2D0, Word, (Game &game, Ptr<Object_08A56884> self, Ptr<Object_08A5B2D0_1> record)) {
+GT_FUNCTION(0x08A5B2D0u, func_08A5B2D0, Word, (Game &game, Ptr<stArray> self, Ptr<Object_08A5B2D0_1> record)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     if (self->f3C == 0u) {
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A5B2D0u, func_08A5B2D0, Word, (Game &game, Ptr<Object_08A56884> 
     const Ptr<u32> stamp = address_of(record->f18);
     u32 index = 0u;
     do {
-        const Ptr<Object_08A56884> entry = self->f38;
+        const Ptr<stArray> entry = self->f38;
         if (entry == 0u) gt_core_null_object_check(game);
         const u32 size = call_virtual(game, entry, 0x120u, {entry}).v0;
         const u32 scaled = static_cast<u32>(static_cast<s32>(index) * static_cast<s32>(size));
@@ -149,11 +149,11 @@ GT_FUNCTION(0x08A5B2D0u, func_08A5B2D0, Word, (Game &game, Ptr<Object_08A56884> 
 // a0 = owner, a1 = record, a2 = count, a3 = output. Scales the virtual +0x120 size of owner+0x38 by the count, adds the record's
 // +0x1C (or the +0xC of its +0x18), resolves that extent with 0x08A57B54(owner+0x38, record+0x18, extent) into a frame holder,
 // gives it to output through 0x08A56824 and releases it.
-GT_FUNCTION(0x08A5B4D8u, func_08A5B4D8, Word, (Game &game, Ptr<Object_08A56884> owner, Ptr<Object_08A5B4D8_1> record, u32 count, u32 output)) {
+GT_FUNCTION(0x08A5B4D8u, func_08A5B4D8, Word, (Game &game, Ptr<stArray> owner, Ptr<Object_08A5B4D8_1> record, u32 count, u32 output)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<u32> list = address_of(owner->f38);
-    const Ptr<Object_08A56884> entry = owner->f38;
+    const Ptr<stArray> entry = owner->f38;
     if (entry == 0u) gt_core_null_object_check(game);
     const u32 size = call_virtual(game, entry, 0x120u, {entry}).v0;
     const u32 scaled = static_cast<u32>(static_cast<s32>(size) * static_cast<s32>(count));
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08A5B4D8u, func_08A5B4D8, Word, (Game &game, Ptr<Object_08A56884> 
 
 // Takes the 64-bit value at a0+0x18 (low) / +0x1C (high) through 0x08B6EE4C; when its answer is <= 0 it calls 0x08B6EE80 on the
 // value halved logically (plus the low bit) and 0x08B71328 on that result twice, else only 0x08B6EE80 on the value.
-GT_FUNCTION(0x08A5D9D4u, func_08A5D9D4, DoubleWord, (Game &game, Ptr<Object_08A5D750> record)) {
+GT_FUNCTION(0x08A5D9D4u, func_08A5D9D4, DoubleWord, (Game &game, Ptr<hULong> record)) {
     GT_FRAME(0x10u);
     const u32 value_hi = record->f1C;
     const Ptr<u32> value_lo = record->f18;
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08A5D9D4u, func_08A5D9D4, DoubleWord, (Game &game, Ptr<Object_08A5
 
 // a0 = self, a2 = holder of an object whose virtual +0x4C value is wrapped by 0x08A5FA8C into a frame temporary, handed to self
 // through 0x08A76ABC and released; returns self.
-GT_FUNCTION(0x08A5FAECu, func_08A5FAEC, Word, (Game &game, Ptr<Object_08A5F3B8> self, u32, Ptr<Object_08A5FAEC_2> holder)) {
+GT_FUNCTION(0x08A5FAECu, func_08A5FAEC, Word, (Game &game, Ptr<hUInt> self, u32, Ptr<Object_08A5FAEC_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A5FAEC_object> object = holder->f0;

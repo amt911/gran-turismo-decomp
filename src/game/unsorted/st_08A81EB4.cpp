@@ -182,7 +182,7 @@ GT_FUNCTION(0x08A84DF0u, func_08A84DF0, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Builds a display string in the frame buffer from the +0x14 member of `source` (asserting it is non-null), hands it
 // to 0x08B88F44 with `object`, releases the string and returns `object`.
-GT_FUNCTION(0x08A86E70u, func_08A86E70, Word, (Game &game, Ptr<Object_08A86E70> object, Ptr<Object_08A86E70_1> source)) {
+GT_FUNCTION(0x08A86E70u, func_08A86E70, Word, (Game &game, Ptr<hFunctionObject> object, Ptr<Object_08A86E70_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     func_08AAB5DC(game, &text);

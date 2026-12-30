@@ -78,7 +78,7 @@ GT_FUNCTION(0x08979C60u, func_08979C60, Void, (Game &game, Ptr<Object_089771F4> 
 
 // List owner, index: an index below the count (virtual +0x1C8) erases that 40-byte element of the list at +0xA8.
 // Any other index appends a new item, built on the stack, at the end of the list.
-GT_FUNCTION(0x089A1F58u, func_089A1F58, Word, (Game &game, Ptr<Object_089A0710> self, u32 index)) {
+GT_FUNCTION(0x089A1F58u, func_089A1F58, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08BE5A78> list = address_of(self->fA8);
     if (signed_of(index) >= 0) {

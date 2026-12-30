@@ -31,7 +31,7 @@ using namespace st_08BE6200;
 
 // Copies the object at `source` into the field at `object + 0x140`: runs 0x089641C4 on the destination
 // first and copies the word at +0x10 when the source differs from the destination.
-GT_FUNCTION(0x08BE6200u, func_08BE6200, Void, (Game &game, Ptr<Object_0898D854> self, Ptr<Object_08BE6200_1> source)) {
+GT_FUNCTION(0x08BE6200u, func_08BE6200, Void, (Game &game, Ptr<mTextBoxFace> self, Ptr<Object_08BE6200_1> source)) {
     const Ptr<Object_08BE5CA4_member> slot = address_of(self->f140);
     GT_FRAME(0x10u);
     if (source != slot) {
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08BE6200u, func_08BE6200, Void, (Game &game, Ptr<Object_0898D854> 
 }
 
 // Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
-GT_FUNCTION(0x08BE73DCu, func_08BE73DC, Word, (Game &game, Ptr<Object_089D5B74> object)) {
+GT_FUNCTION(0x08BE73DCu, func_08BE73DC, Word, (Game &game, Ptr<mKeyEvent> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f24;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08BE73DCu, func_08BE73DC, Word, (Game &game, Ptr<Object_089D5B74> 
 
 // Deleting destructor: vtable 0x08CCBA90, destroys the members at +0x3C and +0x38, the vector at +0x2C (elements via
 // 0x08B856B0, storage freed when non-null), runs 0x08974124 and frees the object (0x48 bytes, 4).
-GT_FUNCTION(0x08BE764Cu, func_08BE764C, Void, (Game &game, Ptr<Object_0899BB20> object)) {
+GT_FUNCTION(0x08BE764Cu, func_08BE764C, Void, (Game &game, Ptr<mScriptWatcher> object)) {
     GT_FRAME(0x20u);
     object->f0 = methods_08CCBA90;
     gt_core_holder_destroy(game, object + 0x3Cu);
@@ -62,12 +62,12 @@ GT_FUNCTION(0x08BE764Cu, func_08BE764C, Void, (Game &game, Ptr<Object_0899BB20> 
     func_08B856B0(game, object->f2C.f0[0u], object->f2C.f0[1u], frame.at(0u));
     const Ptr<Object_08BF0C9C_1> storage = object->f2C.f0[0u];
     if (storage != 0u) free_memory(game, storage);
-    func_08974124(game, pointer_cast<Object_08973B94>(object));
+    func_08974124(game, pointer_cast<mWatcher>(object));
     free_memory(game, object);
 }
 
 // Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
-GT_FUNCTION(0x08BE8B34u, func_08BE8B34, Word, (Game &game, Ptr<Object_089D549C> object)) {
+GT_FUNCTION(0x08BE8B34u, func_08BE8B34, Word, (Game &game, Ptr<mKeyPressEvent> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f24;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08BE8B34u, func_08BE8B34, Word, (Game &game, Ptr<Object_089D549C> 
 }
 
 // Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
-GT_FUNCTION(0x08BE8BCCu, func_08BE8BCC, Word, (Game &game, Ptr<Object_089D503C> object)) {
+GT_FUNCTION(0x08BE8BCCu, func_08BE8BCC, Word, (Game &game, Ptr<mKeyReleaseEvent> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f24;

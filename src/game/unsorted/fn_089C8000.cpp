@@ -102,7 +102,7 @@ GT_FUNCTION(0x089C8A00u, func_089C8A00, Word, (Game &game, u32 out, Ptr<Object_0
 // 0x089C946C (a0 = object): the ring at +0x48 (its sentinel at +0x4C) is emptied under the global lock 0x08CF4E98: every node
 // from the word at +0x54 releases its +0x14 through 0x089F0AFC (a null one reported through gt_core_null_object_check(0x08CA638C)) and the
 // next node comes from 0x08B5F100; then 0x08C01C34(ring, ring's +8), the ring reset to empty and the lock released by tail call.
-GT_FUNCTION(0x089C946Cu, func_089C946C, Void, (Game &game, Ptr<Object_089C72A0> self)) {
+GT_FUNCTION(0x089C946Cu, func_089C946C, Void, (Game &game, Ptr<mManager> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C01C34> ring = address_of(self->f48);
     const Ptr<Object_089C946C_node> sentinel = self + 0x4Cu;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089C946Cu, func_089C946C, Void, (Game &game, Ptr<Object_089C72A0> 
 // 0x08C012FC, point its words at +0x10 / +0xC at +0x18 and clear +8 / +0x14, run 0x089C946C, release the arrays at
 // +0x48 (0x08C01C34), +0x40, +0x3C and +0x38, release +0x30 (0x08C00980), trim +0x14 again, 0x08A780B0, and
 // continue in the tail call 0x08A5BC54(a0, 0x80, 4).
-GT_FUNCTION(0x089C9528u, func_089C9528, Void, (Game &game, Ptr<Object_089C72A0> self)) {
+GT_FUNCTION(0x089C9528u, func_089C9528, Void, (Game &game, Ptr<mManager> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0896BF44> array = address_of(self->f14);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x089C9528u, func_089C9528, Void, (Game &game, Ptr<Object_089C72A0> 
 // self + 0x18 the list sentinel of the member at self + 0x14 (+0x10 and +0xC point at it, +8 and +0x14 are 0), runs
 // func_089C946C(self) and func_08C01C34(self + 0x48, word(self + 0x48 + 8)), destroys self + 0x40 / +0x3C / +0x38, runs
 // func_08C00980(self + 0x30) and func_08C012FC(self + 0x14, its +8), then tail-jumps to SlotObject_destroy(self).
-GT_FUNCTION(0x089C95D4u, func_089C95D4, Word, (Game &game, Ptr<Object_089C72A0> self)) {
+GT_FUNCTION(0x089C95D4u, func_089C95D4, Word, (Game &game, Ptr<mManager> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0896BF44> list = address_of(self->f14);
@@ -183,7 +183,7 @@ GT_FUNCTION(0x089C95D4u, func_089C95D4, Word, (Game &game, Ptr<Object_089C72A0> 
 // value objects at +0x40 / +0x3C / +0x38 (0x08A5B9EC), release the block at +0x30 (0x08C00980), release the list
 // again (0x08C012FC(a0 + 0x14, word(a0 + 0x1C))) and tail-jump to 0x08A780B0(a0).
 // v0 = the tail call's. Branches: none.
-GT_FUNCTION(0x089C9670u, func_089C9670, Word, (Game &game, Ptr<Object_089C72A0> self)) {
+GT_FUNCTION(0x089C9670u, func_089C9670, Word, (Game &game, Ptr<mManager> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = address_of(self->f14);
     self->f0 = methods_08CBB888;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x089C9670u, func_089C9670, Word, (Game &game, Ptr<Object_089C72A0> 
 //
 // The pointer stored at self+0x3C / +0x40 is the 0x38-byte allocation, not what func_08A7E914 returns (that is
 // object+0x20). The chain's callee must be entered through its own address, so it goes through call_pointer, not a plain call.
-GT_FUNCTION(0x089C9834u, func_089C9834, Word, (Game &game, Ptr<Object_089C72A0> self)) {
+GT_FUNCTION(0x089C9834u, func_089C9834, Word, (Game &game, Ptr<mManager> self)) {
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     const Ptr<u32> first_string = sp + 0x8u;
@@ -231,14 +231,14 @@ GT_FUNCTION(0x089C9834u, func_089C9834, Word, (Game &game, Ptr<Object_089C72A0> 
     func_08977AE4(game, address_of(self->f38), &g_08CF6ED8);
 
     Symbol_from_text(game, pointer_cast<Object_08A69B3C>(first_string), text_08CA63AC);
-    const Ptr<Object_08A7D4E4> first_holder = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> first_holder = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, first_holder, first_string);
     put(game, sp + 0xCu, first_holder);
     Holder_copy(game, self + 0x3Cu, sp + 0xCu);
     Symbol_release(game, first_string);
 
     Symbol_from_text(game, sp, text_08CA63BC);
-    const Ptr<Object_08A7D4E4> second_holder = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> second_holder = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, second_holder, sp);
     put(game, sp + 0x4u, second_holder);
     Holder_copy(game, self + 0x40u, sp + 0x4u);
@@ -651,7 +651,7 @@ GT_FUNCTION(0x089CBAB4u, func_089CBAB4, Void, (Game &game, Ptr<Object_08966DA4> 
     {
         GT_FRAME(0x10u);
         {
-            func_08A0D658(game, pointer_cast<Object_089A2528>(self));
+            func_08A0D658(game, pointer_cast<mBox>(self));
         }
         const Ptr<Object_088219F8> triple_a = address_of(self->f12C);
         const Ptr<Object_088219F8> triple_b = address_of(self->f138);

@@ -212,7 +212,7 @@ GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context,
 
 // Destructor of the object a0: releases its 128 strings at +0x228..+0x424, its two word vectors (+0x214, +0x1FC), the
 // string at +0x160, its members and bases, then frees its 0x4D0 bytes.
-GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, Ptr<Object_0898D854> self)) {
+GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, Ptr<mTextBoxFace> self)) {
     GT_FRAME(0x30u);
     self->f0 = methods_08CCC840;
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCA9C);
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, Ptr<Object_0898D854> 
     release_string_061(game.rt, game.ctx, word(game, self + 0x160u), frame.at(0u));
     func_0897D548(game, address_of(self->f130));
     gt_core_holder_destroy(game, holder);
-    func_08995714(game, pointer_cast<Object_08994FD4>(self));
+    func_08995714(game, pointer_cast<mScrollRange>(self));
     free_memory(game, self);
 }
 

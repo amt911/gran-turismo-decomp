@@ -58,7 +58,7 @@ GT_FUNCTION(0x088A8420u, func_088A8420, Word, (Game &game, Ptr<Object_088A8420> 
 }
 
 // Releases the string at +0x78, sets the vtables +0 and +0x38, then calls func_08A101F8(self).
-GT_FUNCTION(0x089D8D30u, func_089D8D30, Word, (Game &game, Ptr<Object_089D83B8> self)) {
+GT_FUNCTION(0x089D8D30u, func_089D8D30, Word, (Game &game, Ptr<mInterpolator> self)) {
     const u32 text = self->f78;
     self->f0 = methods_08CBCDE0;
     self->f38 = methods_08CBCFCC;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x089D8D30u, func_089D8D30, Word, (Game &game, Ptr<Object_089D83B8> 
     const u32 rep = text - 12u;
     if (rep != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
         String_free_block(game, rep);
-    return func_08A101F8(game, pointer_cast<Object_089FF574>(self));
+    return func_08A101F8(game, pointer_cast<mActor>(self));
 }
 
 // Initializes the header fields of self and constructs two 16-byte entries at +4 and +0x14.

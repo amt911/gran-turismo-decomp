@@ -96,9 +96,9 @@ static u32 access_setting_flag_350(Game &game, u32 destination, u32 context, u32
 
 // Copy of the object at a1 into the one at a0: base part, two 16-byte vectors, a float, +0xC4 and four flag bytes;
 // +0xB0 is zeroed and +0xD0 reset to {0, 0, -1, -1}. A null source stops after the base copy.
-GT_FUNCTION(0x089C1B68u, func_089C1B68, Word, (Game &game, Ptr<Object_089C172C> object, Ptr<Object_08835168_1> source)) {
+GT_FUNCTION(0x089C1B68u, func_089C1B68, Word, (Game &game, Ptr<mMoveActor> object, Ptr<Object_08835168_1> source)) {
     GT_FRAME(0x30u);
-    func_08A0F560(game, pointer_cast<Object_089FF574>(object), source);
+    func_08A0F560(game, pointer_cast<mActor>(object), source);
     if (source == 0u) {
         return source + 0x80u;
     }

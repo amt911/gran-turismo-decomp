@@ -221,7 +221,7 @@ GT_FUNCTION(0x08998B70u, func_08998B70, Word, (Game &game, Ptr<Object_089699D8> 
 
 // Sorts the nodes of the owner's list (from +0xF4, skipping `skip`) into its five slots +0x124..+0x134 by their key
 // name, then applies a freshly built value to the node at +0x124 and to the owner.
-GT_FUNCTION(0x08999CB4u, func_08999CB4, Void, (Game &game, Ptr<Object_08999708> self, u32 skip)) {
+GT_FUNCTION(0x08999CB4u, func_08999CB4, Void, (Game &game, Ptr<mScrollBox> self, u32 skip)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A69B3C, name_a, 4u);
     GT_LOCAL(Object_08A69B3C, name_b, 8u);

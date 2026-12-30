@@ -36,9 +36,9 @@ u32 ins(u32 base, u32 value, unsigned position, unsigned size) {
 
 // 0x0896BCAC: constructor — vtable, a 128.0f pair at +0x78, a name/descriptor call, a wide flag word at +0xE0 and the float
 // block at +0xA4..+0xDC; v0 is the +0xE0 word.
-GT_FUNCTION(0x0896BCACu, func_0896BCAC, Word, (Game &game, Ptr<Object_0896BABC> self)) {
+GT_FUNCTION(0x0896BCACu, func_0896BCAC, Word, (Game &game, Ptr<mWidget> self)) {
     GT_FRAME(0x10u);
-    func_089BB804(game, pointer_cast<Object_0896BA38>(self));
+    func_089BB804(game, pointer_cast<mNode>(self));
     self->f0 = methods_08CB92F8;
     self->f38 = methods_08CB9530;
     self->f7C = 128.0f;
@@ -132,11 +132,11 @@ GT_FUNCTION(0x08983CE8u, func_08983CE8, Word, (Game &game, Ptr<Object_08983CE8> 
 
 // 0x0899DBA8: constructor — vtable, a flag word at +0x13C, float setup, four sub-objects and a two-float stack pair; v0 is
 // the +0x110 word it stores last.
-GT_FUNCTION(0x0899DBA8u, func_0899DBA8, Word, (Game &game, Ptr<Object_0899D044> self)) {
+GT_FUNCTION(0x0899DBA8u, func_0899DBA8, Word, (Game &game, Ptr<mScaleBar> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_089A2528(game, pointer_cast<Object_089A2528>(self));
+    func_089A2528(game, pointer_cast<mBox>(self));
     const u32 flags = ins(self->f13C | 3u, 0u, 2u, 5u);
     self->f0 = methods_08CCB5F8;
     self->f38 = methods_08CCB850;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x089B6584u, func_089B6584, Word, (Game &game, Ptr<Object_0896F9DC> 
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     const Ptr<Object_08B2068C> flags = self + 0x138u;
-    func_089A2528(game, pointer_cast<Object_089A2528>(self));
+    func_089A2528(game, pointer_cast<mBox>(self));
     self->f0 = methods_08CCAC10;
     self->f38 = methods_08CCAE6C;
     self->f120 = 0u;

@@ -63,7 +63,7 @@ GT_FUNCTION(0x089D8BB8u, func_089D8BB8, Word, (Game &game, u32 self, u32 source)
 }
 
 // Stores at self+0x18 / +0x1C the two words that virtual slot 0x58 of the object held by `holder` gives.
-GT_FUNCTION(0x08A8AD68u, func_08A8AD68, Word, (Game &game, Ptr<Object_08A8A838> self, u32 holder)) {
+GT_FUNCTION(0x08A8AD68u, func_08A8AD68, Word, (Game &game, Ptr<hDouble> self, u32 holder)) {
     return store_pair_from_virtual(game, self, holder, text_08CB1BE8, 0x58u);
 }
 
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08B72440u, func_08B72440, Word, (Game &game, Ptr<Object_08B72440> 
 }
 
 // Stores at self+0x18 / +0x1C the two words that virtual slot 0x58 of the object held by `holder` gives.
-GT_FUNCTION(0x08C1FF18u, func_08C1FF18, Word, (Game &game, Ptr<Object_08A8A838> self, u32 holder)) {
+GT_FUNCTION(0x08C1FF18u, func_08C1FF18, Word, (Game &game, Ptr<hDouble> self, u32 holder)) {
     return store_pair_from_virtual(game, self, holder, text_08CB0284, 0x58u);
 }
 

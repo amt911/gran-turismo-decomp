@@ -26,7 +26,7 @@ GT_FUNCTION(0x089D0358u, func_089D0358, Word, (Game &game, Ptr<Object_0896E9F4_1
         const Ptr<Object_089D0358_object> object = func_08C03524(game);
         if (object->f14 != 0u) return object;
     }
-    return func_089959D4(game, pointer_cast<Object_08994FD4>(self));
+    return func_089959D4(game, pointer_cast<mScrollRange>(self));
 }
 
 // (destination, unused, mode, source handle): mode 0 assigns destination a new float object made from the float at +0x138 of the

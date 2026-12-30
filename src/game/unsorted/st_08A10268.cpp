@@ -82,7 +82,7 @@ static void store_answer_357(Game &game, u32 source, s32 count, u32 holder, u32 
 
 // Destructor of the object in a0: resets its two vtables, releases the weak object at +0x74 and the four holders at
 // +0x64..+0x70, then goes on into 0x089BBAC8.
-GT_FUNCTION(0x08A10268u, func_08A10268, Word, (Game &game, Ptr<Object_089FF574> self)) {
+GT_FUNCTION(0x08A10268u, func_08A10268, Word, (Game &game, Ptr<mActor> self)) {
     {
         GT_FRAME(0x10u);
         const u32 owner = word(game, self + 0x74u);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A10268u, func_08A10268, Word, (Game &game, Ptr<Object_089FF574> 
         gt_core_holder_destroy(game, self + 0x68u);
         gt_core_holder_destroy(game, address_of(self->f64));
     }
-    return func_089BBAC8(game, pointer_cast<Object_0896BA38>(self));
+    return func_089BBAC8(game, pointer_cast<mNode>(self));
 }
 
 // Set-up of the screen object in a0: its virtual +0x108 gets a formatted string, a new handle replaces the one at
@@ -234,8 +234,8 @@ GT_FUNCTION(0x08A14374u, func_08A14374, Void, (Game &game, Ptr<Object_08A14374> 
 // Creates the 0x1B0-byte object with its default strings and hands it to the owner in a0 (0x08A2A218).
 GT_FUNCTION(0x08A14778u, func_08A14778, Void, (Game &game, u32 owner)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08C15DA4> object = allocate_memory(game, 0x1B0u, 4u);
-    func_08A2A154(game, pointer_cast<Object_08A2A154>(object));
+    const Ptr<mMenuGameObjectManager> object = allocate_memory(game, 0x1B0u, 4u);
+    func_08A2A154(game, pointer_cast<mGameObjectManager>(object));
     const Ptr<Object_08A1A8C0> member = address_of(object->f18);
     object->f0 = methods_08CD04B0;
     func_08A1A914(game, member);

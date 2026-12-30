@@ -112,14 +112,14 @@ GT_FUNCTION(0x08B8D470u, func_08B8D470, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Deleting destructor of a0: calls virtual +4 of the child at +0x38 (when set), runs the base destructor 0x08A7D4E4 and frees the
 // 0x3C bytes with 0x08A5BC54.
-GT_FUNCTION(0x08B8E0D8u, func_08B8E0D8, Void, (Game &game, Ptr<Object_08A58DEC> object)) {
+GT_FUNCTION(0x08B8E0D8u, func_08B8E0D8, Void, (Game &game, Ptr<stObject> object)) {
     {
         GT_FRAME(0x10u);
         const u32 child = object->f38;
         object->f0 = methods_08CBEDF8;
         if (child != 0u) call_virtual(game, child, 4u, {child});
         object->f0 = methods_08CB7440;
-        func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(object));
+        func_08A7D4E4(game, pointer_cast<hModule>(object));
     }
     free_memory(game, object);
 }

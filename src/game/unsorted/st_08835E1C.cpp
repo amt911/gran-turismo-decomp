@@ -195,8 +195,8 @@ GT_FUNCTION(0x088381F8u, MController_setConfig, Word, (Game &game, u32, u32 scri
 
 // Has the object of a new holder fill a value (virtual +0xA0, from index 0 and the list 0x08838380 makes of `input`) and
 // copies that holder to `out`, which is returned. Arguments: out, input.
-GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, Ptr<Object_08837438> value, u32 list_source)) {
-    const Ptr<Object_08837438> out = value;
+GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, Ptr<mController> value, u32 list_source)) {
+    const Ptr<mController> out = value;
     const u32 input = list_source;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, index, 0u);

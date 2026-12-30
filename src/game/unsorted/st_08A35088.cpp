@@ -20,7 +20,7 @@ namespace gt::game {
 using namespace structured;
 
 // Releases the member at +0x1C of `self` (0x08A35088), asserts it is non-null, then tail-calls 0x08A3A66C(member, second).
-GT_FUNCTION(0x08A350C4u, func_08A350C4, Void, (Game &game, Ptr<Object_08A34DBC> self, u32 second)) {
+GT_FUNCTION(0x08A350C4u, func_08A350C4, Void, (Game &game, Ptr<mSound> self, u32 second)) {
     u32 member;
     {
         GT_FRAME(0x10u);
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A3523Cu, func_08A3523C, Void, (Game &game, Ptr<Object_08A3523C> 
     u32 member;
     {
         GT_FRAME(0x30u);
-        const Ptr<Object_08A3A480> target = self->f18;
+        const Ptr<mMusic> target = self->f18;
         if (target == 0u) gt_core_null_object_check(game);
         func_08A3A73C(game, target, first, 0u);
         member = self->f18;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A3523Cu, func_08A3523C, Void, (Game &game, Ptr<Object_08A3523C> 
 
 // Destructor of `self`: sets vtable 0x08CCE588, runs the base destructor 0x08A35114, releases the three holders at
 // +0x1C, +0x18 and +0x14, then tail-calls 0x08A780B0(self).
-GT_FUNCTION(0x08A357FCu, func_08A357FC, Word, (Game &game, Ptr<Object_08A34DBC> self)) {
+GT_FUNCTION(0x08A357FCu, func_08A357FC, Word, (Game &game, Ptr<mSound> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCE588;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A357FCu, func_08A357FC, Word, (Game &game, Ptr<Object_08A34DBC> 
 
 // Destructor of `self`, identical to 08A357FC: vtable 0x08CCE588, base destructor 0x08A35114, the holders at +0x1C,
 // +0x18 and +0x14 released, then tail-call 0x08A780B0(self).
-GT_FUNCTION(0x08A35848u, func_08A35848, Word, (Game &game, Ptr<Object_08A34DBC> self)) {
+GT_FUNCTION(0x08A35848u, func_08A35848, Word, (Game &game, Ptr<mSound> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCE588;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A3713Cu, func_08A3713C, Void, (Game &game, u32 holder, Ptr<Objec
 
 // Constructor of `self`: 0x08A76ACC initialises the object, vtable 0x08CCB088 is set, 1.0f goes at +0x18 and -1.0f at
 // +0x40, the remaining fields are cleared and the 32 words from +0x50 are zeroed. v0 ends at the last word written.
-GT_FUNCTION(0x08A38A70u, func_08A38A70, Void, (Game &game, Ptr<Object_08A38A70> self)) {
+GT_FUNCTION(0x08A38A70u, func_08A38A70, Void, (Game &game, Ptr<mProgress> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CCB088;
