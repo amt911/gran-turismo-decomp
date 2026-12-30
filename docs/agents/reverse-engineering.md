@@ -120,6 +120,11 @@ To name a place of the method tables for a whole family of classes: read it in s
 One line of `config/shapes.tsv` names all the functions of a shape: an example, a function that it calls (by its word), and the word for this one. The class comes from the function called. Run
 `tools.shape_names --write` and then `tools.names --write`. It also finds the constructors. A class that nobody knows is `Class_` and its method table; `tools.progress` counts those apart.
 
+### The classes of the C++ library (`tools/library_names.py`)
+
+The program keeps the type names of 59 classes of libstdc++ and libsupc++ (`St9exception`): the word before a method table points to the type, and the type to its name. `config/library_places.tsv` has the
+method of each place, in the order of the public library. `tools.library_names --write`, then `tools.names --write`. The game's own classes have no type names (FACTS).
+
 ### Giving a function a name (`config/names.tsv`)
 
 One line for each: address, name, class (`-` for none), kind and evidence. Three kinds, always counted apart: `game` (a text or a table of the program says it), `library`
