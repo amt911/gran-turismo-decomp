@@ -1,0 +1,26 @@
+# The functions of the game's sound library that the rest of the game calls (tools/render_names.py). Name `-`: it keeps its address. Result `void`: nobody reads what it gives.
+# address	name	result	evidence
+08B82420	start_channels	u32	calls audio_ch_reserve
+08B82E54	set_channel_length	void	calls audio_set_channel_data_len
+08B82EC4	set_channel_volume	void	calls audio_change_channel_volume
+08B82F94	play_and_wait	void	calls audio_output_panned_blocking
+08B82FFC	release_channels	void	calls audio_ch_release
+08B831BC	set_channel_format	void	calls audio_change_channel_config
+08B83C2C	mix	u32	calls sas_core
+08B83C84	mix_over	u32	calls sas_core_with_mix
+08B83CE8	start_voices	u32	calls sas_init sas_set_pitch sas_set_simple_adsr sas_set_volume
+08B83DE8	key_on	u32	calls sas_set_key_on
+08B83E24	key_off	void	calls sas_set_key_off
+08B83E60	pause_voice	void	calls sas_set_pause
+08B83F40	set_volume	void	calls sas_set_volume
+08B83FA4	set_pitch	void	calls sas_set_pitch
+08B83FF4	set_samples	void	calls sas_set_voice
+08B840AC	set_noise	void	calls sas_set_noise
+08B8421C	set_envelope	void	calls sas_set_simple_adsr
+08B84270	ended_voices	u32	calls sas_get_end_flag
+08B842AC	envelope_height	u32	calls sas_get_envelope_height
+08B8443C	switch_echo	void	calls sas_rev_von
+08B844D0	set_echo_volume	void	calls sas_rev_evol
+08B84564	set_echo_type	void	calls sas_get_outputmode sas_rev_type
+08B845E8	set_echo_delay	void	calls sas_rev_param
+08B84698	stop_voices	void	read: the mark of started goes back to 0

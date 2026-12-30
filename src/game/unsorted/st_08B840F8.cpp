@@ -55,15 +55,6 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08B840F8;
 
-// Forwards to platform::sas_set_adsr on the core at 0x08D74100 when the module at 0x08D740F8 is up, else returns 0x80420100.
-GT_FUNCTION(0x08B840F8u, set_voice_adsr, Word, (Game &game, u32 voice, u32 flags, u32 attack, u32 decay, u32 sustain, u32 release)) {
-    GT_FRAME(0x10u);
-    if (g_08D740F8 == 0u) {
-        return 0x80420100u;
-    }
-    return platform::sas_set_adsr(game, data_08D74100, voice, flags, attack, decay, sustain, release);
-}
-
 // Partial sort of 24-byte records: makes a heap of [first, middle), swaps into it every record of [middle, last) that
 // sorts before its top, and heap-sorts it.
 GT_FUNCTION(0x08B8BC08u, partial_sort_records_2, Void, (Game &game, Ptr<Object_08B8B33C_1> first, Ptr<Object_08B8B4A4_1> middle, Ptr<Object_08B8B4A4_1> last)) {

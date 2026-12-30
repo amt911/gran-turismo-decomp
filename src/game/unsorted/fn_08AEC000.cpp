@@ -10,10 +10,11 @@
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/files.hpp"
 #include "gt/platform/threads.hpp"
+#include "gt/sound/echo.hpp"
+#include "gt/sound/voices.hpp"
 
 #include <algorithm>
 
@@ -408,7 +409,7 @@ GT_FUNCTION(0x08AEF958u, get_record_envelope_height, Float, (Game &game, u32 ind
     GT_LOCAL(Object_08AEF8E4_2, local_4, 4u);
     const u32 found = get_record_word_pair(game, index, &local_0, &local_4);
     if (found != 0u && local_0.f0 == 1u) {
-        const u32 scaled = get_envelope_height(game, local_4.f0);
+        const u32 scaled = sound::envelope_height(game, local_4.f0);
         const float unscaled_value = static_cast<float>(static_cast<s32>(scaled) >> 16);
         return hot::psp_mul(unscaled_value, g_08CB6158);
     }
@@ -466,25 +467,25 @@ GT_FUNCTION(0x08AEFAD8u, find_active_entry_by_id, Word, (Game &game, u32 id)) {
     return static_cast<u32>(found);
 }
 
-// apply_reverb_preset(-, selector = a1): the sound effect presets (the unit of set_reverb_switches and its siblings). A selector of 10 or more returns (v0 = 0); 0 switches the unit off (set_reverb_switches(1, 0), set_reverb_volume(0, 0)); 1..9 set the effect type selector - 1 (set_reverb_type), switch it on (set_reverb_switches(1, 1)) and pass the preset words D_08D41AD0 + 0x4A0 / 0x4A4 to set_reverb_volume and + 0x4A8 / 0x4AC to set_reverb_params. The selector jumps through the table at 0x08C92590 (ten entries).
+// apply_reverb_preset(-, selector = a1): the sound effect presets (the unit of sound::switch_echo and its siblings). A selector of 10 or more returns (v0 = 0); 0 switches the unit off (sound::switch_echo(1, 0), sound::set_echo_volume(0, 0)); 1..9 set the effect type selector - 1 (sound::set_echo_type), switch it on (sound::switch_echo(1, 1)) and pass the preset words D_08D41AD0 + 0x4A0 / 0x4A4 to sound::set_echo_volume and + 0x4A8 / 0x4AC to sound::set_echo_delay. The selector jumps through the table at 0x08C92590 (ten entries).
 // Branches the routes do not take (checked against the asm by hand): selectors of 10 or more and selector 0 (the switch-off arm); every compared case is a preset 1..9.
 GT_FUNCTION(0x08AEFB40u, apply_reverb_preset, Void, (Game &game, u32, u32 selector)) {
     GT_FRAME(0x10u);
     if (selector >= 10u) return;
     if (selector == 0u) {
-        set_reverb_switches(game, 1u, 0u);
-        set_reverb_volume(game, 0u, 0u);
+        sound::switch_echo(game, 1u, 0u);
+        sound::set_echo_volume(game, 0u, 0u);
         return;
     }
     constexpr Ptr<Object_08AEFB40_presets> presets = pointer_cast<Object_08AEFB40_presets>(&g_08D41AD0);
-    set_reverb_type(game, selector - 1u);
-    set_reverb_switches(game, 1u, 1u);
-    set_reverb_volume(game, presets->f4A0, presets->f4A4);
-    set_reverb_params(game, presets->f4A8, presets->f4AC);
+    sound::set_echo_type(game, selector - 1u);
+    sound::switch_echo(game, 1u, 1u);
+    sound::set_echo_volume(game, presets->f4A0, presets->f4A4);
+    sound::set_echo_delay(game, presets->f4A8, presets->f4AC);
 }
 
 // set_clamped_reverb_volume(_, x, y): the two sizes (clamped to 0..128, in 32nds) kept at 0x08D41F70 / +0x4 and passed
-// to set_reverb_volume.
+// to sound::set_echo_volume.
 GT_FUNCTION(0x08AEFC14u, set_clamped_reverb_volume, Void, (Game &game, u32, u32 requested_x, u32 requested_y)) {
     const auto clamp = [](u32 v) { const auto s = static_cast<s32>(v); return s < 0 ? 0u : (s < 128 ? v : 128u); };
     const u32 x = clamp(requested_x) << 5;
@@ -492,11 +493,11 @@ GT_FUNCTION(0x08AEFC14u, set_clamped_reverb_volume, Void, (Game &game, u32, u32 
     g_08D41F70 = x;
     g_08D41F74 = y;
     GT_FRAME(0x10u);
-    set_reverb_volume(game, x, y);
+    sound::set_echo_volume(game, x, y);
 }
 
 // set_reverb_param(_, channel, level): channel 0 or 1 stores level (clamped to 0..127) in the pair at
-// 0x08D41F78 / 0x08D41F7C and hands both to set_reverb_params; other channels are ignored.
+// 0x08D41F78 / 0x08D41F7C and hands both to sound::set_echo_delay; other channels are ignored.
 GT_FUNCTION(0x08AEFC74u, set_reverb_param, Void, (Game &game, u32, u32 channel, u32 value)) {
     constexpr Ptr<Object_08AEFC74_kPair> kPair = &g_08D41F78;
     const auto level = static_cast<s32>(value);
@@ -505,7 +506,7 @@ GT_FUNCTION(0x08AEFC74u, set_reverb_param, Void, (Game &game, u32, u32 channel, 
     }
     kPair->f0[channel] = static_cast<u32>(level < 0 ? 0 : std::min(level, 127));
     GT_FRAME(0x10u);
-    set_reverb_params(game, kPair->f0[0u], kPair->f0[1u]);
+    sound::set_echo_delay(game, kPair->f0[0u], kPair->f0[1u]);
 }
 
 GT_FUNCTION(0x08AEFCF0u, try_add_use, Word, (Game &game, Ptr<Object_08AEFCF0> self)) {

@@ -397,6 +397,8 @@ GT_FUNCTION(0x08900200u, func_08900200, Word, (Game &game, u32 list, float scale
   it writes or the numbers that it leaves (`host/tests/render_names_test.cpp` calls it and compares), or what a person read in it. `tools.render_names --write` writes the headers
   and the calls from it, and `--check` fails when something is not what the table says. Inside the library a command is `render::command(Command::Scissor…, value)`, not a word with a
   number, and the state is `render_state->scissor_x` (`include/gt/render/state.hpp`), not `word(game, 0x08D6CF40u)`.
+- **And it plays its sounds by name** (`include/gt/sound/`: `voices.hpp`, `channels.hpp`, `echo.hpp`; the library is in `src/sound/`): `sound::key_on(game, voice)`. The table is `config/sound.tsv`, with
+  the call to the PSP that each function makes; the same `tools.render_names` writes and checks it. The songs (ATRAC3 and MP3) are not of this library: their players call `platform::` themselves.
 - **The signature comes from the asm**, not from the draft: `config/signatures.tsv` (written by `tools.signatures`: which argument
   registers the function reads before it sets them, which result registers a caller reads). Another parameter list does not link,
   another result kind does not compile. A wrong line is corrected in `config/signatures_by_hand.tsv`, with its reason, and

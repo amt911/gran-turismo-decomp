@@ -100,11 +100,14 @@ def test_the_symbols_of_the_table_replace_the_ones_it_wrote_before():
     assert symbols(after, table()) == after
 
 
-def test_the_two_tables_leave_each_other_s_symbols_where_they_are():
-    drawing = render_names.read_table(render_names.TABLE.read_text())
-    both = render_names.symbols(symbols("// head\n", table()), drawing)
-    assert symbols(both, table()) == both
-    assert render_names.symbols(both, drawing) == both
+def test_the_tables_leave_each_other_s_symbols_where_they_are():
+    libraries = [(render_names.read_table(of.table.read_text()), of) for of in (render_names.RENDER, render_names.SOUND)]
+    all_of_them = symbols("// head\n", table())
+    for functions, of in libraries:
+        all_of_them = render_names.symbols(all_of_them, functions, of)
+    assert symbols(all_of_them, table()) == all_of_them
+    for functions, of in libraries:
+        assert render_names.symbols(all_of_them, functions, of) == all_of_them
 
 
 def test_a_function_that_is_only_declared_can_have_a_name_too():

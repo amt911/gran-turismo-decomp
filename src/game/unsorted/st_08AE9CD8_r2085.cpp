@@ -7,10 +7,10 @@
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B7.hpp"
-#include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/sound/voices.hpp"
 
 #include <algorithm>
 
@@ -122,62 +122,62 @@ GT_FUNCTION(0x08AEC210u, update_voices_and_render, Void, (Game &game, Ptr<Object
                         low = 0x80FFu;
                         high = 0x9FC3u;
                     }
-                    set_voice_simple_adsr(game, index, low, high);
+                    sound::set_envelope(game, index, low, high);
                 }
                 if ((flags & 0x3C0u) != 0u) {
-                    set_voice_volume_2(game, index, state->f18, state->f1C, state->f20, state->f24);
+                    sound::set_volume(game, index, state->f18, state->f1C, state->f20, state->f24);
                 }
-                if ((flags & 0x400u) != 0u) set_voice_pitch(game, index, state->f28);
+                if ((flags & 0x400u) != 0u) sound::set_pitch(game, index, state->f28);
                 if ((flags & 2u) != 0u) {
                     const u32 mode = state->f4;
                     if (mode == 1u) {
                         if (record->f1 != 0) {
-                            set_voice_pause(game, index, 0u);
+                            sound::pause_voice(game, index, 0u);
                             record->f1 = 0u;
                         }
-                        if (record->f0 != 0) set_voice_key_off(game, index);
-                        set_voice_noise(game, index, state->f10);
-                        if (static_cast<s32>(set_voice_key_on(game, index)) < 0) {
-                            set_voice_key_off(game, index);
-                            set_voice_key_on(game, index);
+                        if (record->f0 != 0) sound::key_off(game, index);
+                        sound::set_noise(game, index, state->f10);
+                        if (static_cast<s32>(sound::key_on(game, index)) < 0) {
+                            sound::key_off(game, index);
+                            sound::key_on(game, index);
                         }
                         record->f0 = mode;
                     } else if (static_cast<s32>(mode) < 2) {
                         if (mode == 0u) {
                             if (record->f1 != 0) {
-                                set_voice_pause(game, index, 0u);
+                                sound::pause_voice(game, index, 0u);
                                 record->f1 = 0u;
                             }
-                            if (record->f0 != 0) set_voice_key_off(game, index);
-                            set_voice_data(game, index, state->f8, state->fC, 1u);
-                            if (static_cast<s32>(set_voice_key_on(game, index)) < 0) {
-                                set_voice_key_off(game, index);
-                                set_voice_key_on(game, index);
+                            if (record->f0 != 0) sound::key_off(game, index);
+                            sound::set_samples(game, index, state->f8, state->fC, 1u);
+                            if (static_cast<s32>(sound::key_on(game, index)) < 0) {
+                                sound::key_off(game, index);
+                                sound::key_on(game, index);
                             }
                             record->f0 = 1u;
                         }
                     } else if (mode == 2u) {
                         flags &= ~0x20u;
                         if (record->f1 != 0) {
-                            set_voice_volume_2(game, index, 0u, 0u, 0u, 0u);
-                            set_voice_pause(game, index, 0u);
+                            sound::set_volume(game, index, 0u, 0u, 0u, 0u);
+                            sound::pause_voice(game, index, 0u);
                             record->f1 = 0u;
-                            set_voice_key_off(game, index);
+                            sound::key_off(game, index);
                             record->f0 = 0u;
                         } else {
-                            set_voice_key_off(game, index);
+                            sound::key_off(game, index);
                         }
                     } else if (mode == 3u) {
                         flags &= ~0x20u;
                         if (record->f1 != 0) {
-                            set_voice_volume_2(game, index, 0u, 0u, 0u, 0u);
-                            set_voice_pause(game, index, 0u);
+                            sound::set_volume(game, index, 0u, 0u, 0u, 0u);
+                            sound::pause_voice(game, index, 0u);
                             record->f1 = 0u;
-                            set_voice_key_off(game, index);
+                            sound::key_off(game, index);
                             record->f0 = 0u;
                         } else {
-                            set_voice_simple_adsr(game, index, 0x80FFu, 0x9FE6u);
-                            set_voice_key_off(game, index);
+                            sound::set_envelope(game, index, 0x80FFu, 0x9FE6u);
+                            sound::key_off(game, index);
                             record->f0 = 0u;
                         }
                     }
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08AEC210u, update_voices_and_render, Void, (Game &game, Ptr<Object
                 if ((flags & 0x20u) != 0u) {
                     const u32 value = state->f14;
                     if (static_cast<u32>(record->f1) != value) {
-                        set_voice_pause(game, index, value);
+                        sound::pause_voice(game, index, value);
                         record->f1 = value;
                     }
                 }
@@ -200,17 +200,17 @@ GT_FUNCTION(0x08AEC210u, update_voices_and_render, Void, (Game &game, Ptr<Object
     platform::signal_semaphore(game, g->f49C, 1);
     u32 mask;
     if (local_4 != 0u) {
-        mask = render_sas_output(game, local_0);
+        mask = sound::mix(game, local_0);
         if (static_cast<s32>(mask) < 0 && (g_08CDFB3C->f0 & 1u) != 0u) {
             log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0x664u, text_08C920DC);
         }
     } else {
-        mask = render_sas_output_with_mix(game, local_0, 0x1000u, 0x1000u);
+        mask = sound::mix_over(game, local_0, 0x1000u, 0x1000u);
         if (static_cast<s32>(mask) < 0 && (g_08CDFB3C->f0 & 1u) != 0u) {
             log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0x66Bu, text_08C920F0);
         }
     }
-    const u32 bits = get_voice_end_flags(game);
+    const u32 bits = sound::ended_voices(game);
     const s32 count = static_cast<s32>(g->f4B4);
     if (count <= 0) {
         return;
