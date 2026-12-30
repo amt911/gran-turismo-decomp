@@ -113,7 +113,7 @@ GT_FUNCTION(0x08BCF61Cu, func_08BCF61C, Word, (Game &game, Ptr<Object_08BBD828> 
 }
 
 // Destructor of a bound-callback object (vtable 0x08CC53F8) at a0: runs its member function once.
-GT_FUNCTION(0x08BCF86Cu, func_08BCF86C, Word, (Game &game, Ptr<Object_08BBBFC4> object)) {
+GT_FUNCTION(0x08BCF86Cu, Class_08CC53F8_destroy, Word, (Game &game, Ptr<Object_08BBBFC4> object)) {
     return destroy_bound_145(game, object, methods_08CC53F8);
 }
 
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08BD5F20u, func_08BD5F20, Void, (Game &game, Ptr<Object_08BBCFA0> 
 }
 
 // Destructor of a bound-callback object (vtable 0x08CC55F8) at a0: runs its member function once.
-GT_FUNCTION(0x08BD6054u, func_08BD6054, Word, (Game &game, Ptr<Object_08BD6054> object)) {
+GT_FUNCTION(0x08BD6054u, Class_08CC55F8_destroy, Word, (Game &game, Ptr<Object_08BD6054> object)) {
     return destroy_bound_145(game, object, methods_08CC55F8);
 }
 

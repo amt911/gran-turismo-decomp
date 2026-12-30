@@ -337,12 +337,12 @@ GT_FUNCTION(0x08B623FCu, func_08B623FC, Word, (Game &game, Ptr<u32> self)) {
     return func_08B640F4(game, self);
 }
 
-GT_FUNCTION(0x08B6240Cu, func_08B6240C, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08B6240Cu, BadAlloc_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDBE58;
     return func_08B640F4(game, self);
 }
 
-GT_FUNCTION(0x08B6241Cu, func_08B6241C, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08B6241Cu, BadAlloc_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDBE58;
     {
         GT_FRAME(0x10u);
@@ -378,12 +378,12 @@ GT_FUNCTION(0x08B6259Cu, func_08B6259C, Word, (Game &game, Ptr<Object_08B6259C> 
     return func_08B6258C(game, pointer_cast<Object_08B6258C>(self));
 }
 
-GT_FUNCTION(0x08B625ACu, func_08B625AC, Word, (Game &game, Ptr<Object_08B6258C> self)) {
+GT_FUNCTION(0x08B625ACu, TypeInfo_destroy, Word, (Game &game, Ptr<Object_08B6258C> self)) {
     self->f0 = methods_08CDBF58;
     return methods_08CDBF58;
 }
 
-GT_FUNCTION(0x08B625BCu, func_08B625BC, Void, (Game &game, Ptr<Object_08B6258C> self)) {
+GT_FUNCTION(0x08B625BCu, TypeInfo_destroy_and_free, Void, (Game &game, Ptr<Object_08B6258C> self)) {
     self->f0 = methods_08CDBF58;
     operator_delete(game, self);
 }
@@ -393,12 +393,12 @@ GT_FUNCTION(0x08B625CCu, func_08B625CC, Word, (Game &game, Ptr<u32> self)) {
     return func_08B640F4(game, self);
 }
 
-GT_FUNCTION(0x08B625DCu, func_08B625DC, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08B625DCu, BadCast_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDBF78;
     return func_08B640F4(game, self);
 }
 
-GT_FUNCTION(0x08B625ECu, func_08B625EC, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08B625ECu, BadCast_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDBF78;
     {
         GT_FRAME(0x10u);
@@ -412,12 +412,12 @@ GT_FUNCTION(0x08B62620u, func_08B62620, Word, (Game &game, Ptr<u32> self)) {
     return func_08B640F4(game, self);
 }
 
-GT_FUNCTION(0x08B62630u, func_08B62630, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08B62630u, BadTypeid_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDBF90;
     return func_08B640F4(game, self);
 }
 
-GT_FUNCTION(0x08B62640u, func_08B62640, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08B62640u, BadTypeid_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDBF90;
     {
         GT_FRAME(0x10u);
@@ -426,24 +426,24 @@ GT_FUNCTION(0x08B62640u, func_08B62640, Void, (Game &game, Ptr<u32> self)) {
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08B62674u, func_08B62674, Word, (Game &)) {
+GT_FUNCTION(0x08B62674u, TypeInfo_is_pointer_p, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08B6267Cu, func_08B6267C, Word, (Game &)) {
+GT_FUNCTION(0x08B6267Cu, TypeInfo_is_function_p, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08B62684u, func_08B62684, Word, (Game &)) {
+GT_FUNCTION(0x08B62684u, TypeInfo_do_upcast, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08B6268Cu, func_08B6268C, Word, (Game &game, Ptr<Object_08B6259C> self)) {
+GT_FUNCTION(0x08B6268Cu, ClassTypeInfo_destroy, Word, (Game &game, Ptr<Object_08B6259C> self)) {
     self->f0 = methods_08CDBFA8;
     return func_08B6258C(game, pointer_cast<Object_08B6258C>(self));
 }
 
-GT_FUNCTION(0x08B6269Cu, func_08B6269C, Void, (Game &game, Ptr<Object_08B6259C> self)) {
+GT_FUNCTION(0x08B6269Cu, ClassTypeInfo_destroy_and_free, Void, (Game &game, Ptr<Object_08B6259C> self)) {
     self->f0 = methods_08CDBFA8;
     {
         GT_FRAME(0x10u);
@@ -457,12 +457,12 @@ GT_FUNCTION(0x08B626D0u, func_08B626D0, Word, (Game &game, Ptr<Object_08B626D0> 
     return func_08B6259C(game, pointer_cast<Object_08B6259C>(self));
 }
 
-GT_FUNCTION(0x08B626E0u, func_08B626E0, Word, (Game &game, Ptr<Object_08B626D0> self)) {
+GT_FUNCTION(0x08B626E0u, SiClassTypeInfo_destroy, Word, (Game &game, Ptr<Object_08B626D0> self)) {
     self->f0 = methods_08CDBFD8;
     return func_08B6259C(game, pointer_cast<Object_08B6259C>(self));
 }
 
-GT_FUNCTION(0x08B626F0u, func_08B626F0, Void, (Game &game, Ptr<Object_08B626D0> self)) {
+GT_FUNCTION(0x08B626F0u, SiClassTypeInfo_destroy_and_free, Void, (Game &game, Ptr<Object_08B626D0> self)) {
     self->f0 = methods_08CDBFD8;
     {
         GT_FRAME(0x10u);
@@ -476,12 +476,12 @@ GT_FUNCTION(0x08B62724u, func_08B62724, Word, (Game &game, Ptr<Object_08B62724> 
     return func_08B6259C(game, pointer_cast<Object_08B6259C>(self));
 }
 
-GT_FUNCTION(0x08B62734u, func_08B62734, Word, (Game &game, Ptr<Object_08B62724> self)) {
+GT_FUNCTION(0x08B62734u, VmiClassTypeInfo_destroy, Word, (Game &game, Ptr<Object_08B62724> self)) {
     self->f0 = methods_08CDC008;
     return func_08B6259C(game, pointer_cast<Object_08B6259C>(self));
 }
 
-GT_FUNCTION(0x08B62744u, func_08B62744, Void, (Game &game, Ptr<Object_08B62724> self)) {
+GT_FUNCTION(0x08B62744u, VmiClassTypeInfo_destroy_and_free, Void, (Game &game, Ptr<Object_08B62724> self)) {
     self->f0 = methods_08CDC008;
     {
         GT_FRAME(0x10u);
@@ -491,7 +491,7 @@ GT_FUNCTION(0x08B62744u, func_08B62744, Void, (Game &game, Ptr<Object_08B62724> 
 }
 
 // Whether the words at +4 of both objects are equal.
-GT_FUNCTION(0x08B6278Cu, func_08B6278C, Word, (Game &game, Ptr<Object_08B6258C> self, Ptr<Object_08B6278C_1> object)) {
+GT_FUNCTION(0x08B6278Cu, TypeInfo_do_catch, Word, (Game &game, Ptr<Object_08B6258C> self, Ptr<Object_08B6278C_1> object)) {
     const u32 left = self->f4;
     const u32 right = object->f4;
     return left == right ? 1u : 0u;
@@ -499,7 +499,7 @@ GT_FUNCTION(0x08B6278Cu, func_08B6278C, Word, (Game &game, Ptr<Object_08B6258C> 
 
 // 0x08B627A0: compares the words at +4 of a0 and a1 — equal returns 1; different returns 0 unless a3 is below 4, in
 // which case a1's vtable entry at +0x14 is called (a0 = a1, a1 = the original a0) and its result returned.
-GT_FUNCTION(0x08B627A0u, func_08B627A0, Word, (Game &game, Ptr<Object_08B627A0> left, Ptr<Object_08B627A0_1> right, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08B627A0u, ClassTypeInfo_do_catch, Word, (Game &game, Ptr<Object_08B627A0> left, Ptr<Object_08B627A0_1> right, u32 a2, u32 a3)) {
     GT_FRAME(0x10u);
     const bool small = a3 < 4u;
     if (left->f4 == right->f4) {

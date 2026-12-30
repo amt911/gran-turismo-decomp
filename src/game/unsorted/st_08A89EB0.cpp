@@ -51,17 +51,17 @@ using namespace structured;
 using namespace st_08A89EB0;
 
 // Builds a 0x18-byte object from `source` and hands a pointer to the block (not the constructor's result) to 0x08A76AB4.
-GT_FUNCTION(0x08A89EB0u, func_08A89EB0, Word, (Game &game, Ptr<u32> self, u32 source)) {
+GT_FUNCTION(0x08A89EB0u, hException_new_object_for_2, Word, (Game &game, Ptr<u32> self, u32 source)) {
     GT_FRAME(0x20u);
     const Ptr<hException> block = allocate_memory(game, 0x18u, 4u);
-    func_08A89D64(game, block, source);
+    hException_construct(game, block, source);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));
 }
 
 // Sets up the object: queries its name (virtual +0x108), takes a new weak reference at +0x38, registers its handlers and then
 // runs 0x08C2A9E8 on each 12-byte entry of a constant table until the entry whose name is the terminator.
-GT_FUNCTION(0x08A8BD64u, func_08A8BD64, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A8BD64u, hDouble_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x120u);
     const u32 name_slot = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
@@ -211,11 +211,11 @@ GT_FUNCTION(0x08A91F88u, func_08A91F88, Word, (Game &game, Ptr<Object_08A91914> 
 }
 
 // Builds a 0x28-byte object from `source` and hands a pointer to the block (not the constructor's result) to 0x08A71E10.
-GT_FUNCTION(0x08A940BCu, func_08A940BC, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08A940BCu, hByteStream_new_object_for, Word, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
     const Ptr<hByteStream> block = allocate_memory(game, 0x28u, 4u);
     // The allocator leaves 0 in the third argument register.
-    func_08A93D24(game, block, source);
+    hByteStream_construct(game, block, source);
     put(game, frame.at(0u), block);
     return func_08A71E10(game, self, frame.at(0u));
 }

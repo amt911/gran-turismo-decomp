@@ -149,7 +149,7 @@ GT_FUNCTION(0x08C2626Cu, func_08C2626C, Word, (Game &game, Ptr<Object_08C2626C> 
 
 // Resets the object a0: sets its vtable to 0x08CD4108, resets the part at +0xC (0x08C00860), destroys the part at +8
 // (0x08A5B9EC), sets the vtable to 0x08CD1F30 and tail-calls 0x08A5B9EC on the part at +4.
-GT_FUNCTION(0x08C2815Cu, func_08C2815C, Word, (Game &game, Ptr<Object_08C27D08> self)) {
+GT_FUNCTION(0x08C2815Cu, Class_08CD4108_destroy, Word, (Game &game, Ptr<Object_08C27D08> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD4108;

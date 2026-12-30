@@ -360,7 +360,7 @@ GT_FUNCTION(0x08813284u, func_08813284, Void, (Game &game, Ptr<Object_0880DE48> 
     for (u32 n = 0u; n != 0x57u; ++n) self->f24[n] = 0u;
     for (u32 n = 0u; n != 0x24u; ++n) self->f180[n] = 0u;
     const Ptr<Object_08893730_result> record = func_08893730(game, self->f4, 0u);
-    func_08969244(game, stack + 0x188u, address_of(data->f0));
+    mWidget_holder_from(game, stack + 0x188u, address_of(data->f0));
     const Ptr<Object_08813284_root> root = word(game, stack + 0x188u);
     gt_core_holder_destroy(game, stack + 0x188u);
     self->f24[86u] = root;

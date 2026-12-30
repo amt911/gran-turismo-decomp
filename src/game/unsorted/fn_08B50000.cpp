@@ -316,9 +316,9 @@ GT_FUNCTION(0x08B5156Cu, func_08B5156C, Word, (Game &game, Ptr<Object_08B51508> 
     return result;
 }
 
-// func_08B516F4(this): this[0] = 0x08CDAC58; the child this[0xC20 / 4], if set, gets its vtable method at offset 4 called (a0 = child); then operator delete(this) (tail call).
+// Class_08CDAC58_destroy_and_free(this): this[0] = 0x08CDAC58; the child this[0xC20 / 4], if set, gets its vtable method at offset 4 called (a0 = child); then operator delete(this) (tail call).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null child (no call; the routes always have a child).
-GT_FUNCTION(0x08B516F4u, func_08B516F4, Void, (Game &game, Ptr<Object_08B51508> self)) {
+GT_FUNCTION(0x08B516F4u, Class_08CDAC58_destroy_and_free, Void, (Game &game, Ptr<Object_08B51508> self)) {
     const Ptr<Object_08B51EE8> child = self->fC20;
     self->f0 = methods_08CDAC58;
     if (child != 0u) {
@@ -457,7 +457,7 @@ GT_FUNCTION(0x08B518F4u, func_08B518F4, Void, (Game &game, Ptr<Object_08B51508> 
         const u32 callback = command->f8;
         if (callback != 0u) call_pointer(game, callback, {command->f10, prefix, table});
     }
-    func_08B52284(game, fp);
+    Class_08CDAC68_destroy(game, fp);
 }
 
 // --- 0x08B51BF8: the next path segment of a character lexer ---------------------------------------------------------------
@@ -550,7 +550,7 @@ GT_FUNCTION(0x08B52238u, func_08B52238, Word, (Game &game, Ptr<Object_08B51EE8> 
     return methods_08CDAC68;
 }
 
-// func_08B52284 with other constants:
+// Class_08CDAC68_destroy with other constants:
 GT_FUNCTION(0x08B52268u, func_08B52268, Word, (Game &game, Ptr<Object_08B52268> self)) {
     const u32 value = methods_08CDAC68;
     self->f4 = methods_08CDAC78;
@@ -558,14 +558,14 @@ GT_FUNCTION(0x08B52268u, func_08B52268, Word, (Game &game, Ptr<Object_08B52268> 
     return methods_08CDAC78;
 }
 
-GT_FUNCTION(0x08B52284u, func_08B52284, Word, (Game &game, Ptr<Object_08B51EE8> fp)) {
+GT_FUNCTION(0x08B52284u, Class_08CDAC68_destroy, Word, (Game &game, Ptr<Object_08B51EE8> fp)) {
     const Ptr<Object_08B5168C_table> inner = pointer_cast<Object_08B5168C_table>(methods_08CDAC68);
     fp->f4 = methods_08CDAC78;
     fp->f0 = inner;
     return methods_08CDAC78;
 }
 
-GT_FUNCTION(0x08B522A0u, func_08B522A0, Void, (Game &game, Ptr<Object_08B51EE8> self)) {
+GT_FUNCTION(0x08B522A0u, Class_08CDAC68_destroy_and_free, Void, (Game &game, Ptr<Object_08B51EE8> self)) {
     self->f4 = methods_08CDAC78;
     self->f0 = pointer_cast<Object_08B5168C_table>(methods_08CDAC68);
     operator_delete(game, self);

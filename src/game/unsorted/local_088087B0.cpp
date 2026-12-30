@@ -34,35 +34,35 @@ u32 gated_pair(Game &game, u32 self, u32 slot, u32 first) {
 } // namespace
 
 // 0x088087B0 family: gated pair on 0x08808524.
-GT_FUNCTION(0x088087B0u, func_088087B0, Word, (Game &game, u32 self, u32 slot)) {
+GT_FUNCTION(0x088087B0u, hMapArray_take_if_class, Word, (Game &game, u32 self, u32 slot)) {
     return gated_pair(game, self, slot, 0x08808524u);
 }
 
-GT_FUNCTION(0x0880EF48u, func_0880EF48, Word, (Game &game, u32 self, u32 slot)) {
+GT_FUNCTION(0x0880EF48u, mRaceDisplayFace_take_if_class, Word, (Game &game, u32 self, u32 slot)) {
     return gated_pair(game, self, slot, 0x0880DB84u);
 }
 
-GT_FUNCTION(0x0881BC80u, func_0881BC80, Word, (Game &game, u32 self, u32 slot)) {
+GT_FUNCTION(0x0881BC80u, mCarCollection_take_if_class, Word, (Game &game, u32 self, u32 slot)) {
     return gated_pair(game, self, slot, 0x0881B060u);
 }
 
-GT_FUNCTION(0x088247ACu, func_088247AC, Word, (Game &game, u32 self, u32 slot)) {
+GT_FUNCTION(0x088247ACu, mRaceOperator_take_if_class, Word, (Game &game, u32 self, u32 slot)) {
     return gated_pair(game, self, slot, 0x08824668u);
 }
 
-GT_FUNCTION(0x08846ED0u, func_08846ED0, Word, (Game &game, u32 self, u32 slot)) {
+GT_FUNCTION(0x08846ED0u, mRaceParameter_take_if_class, Word, (Game &game, u32 self, u32 slot)) {
     return gated_pair(game, self, slot, 0x08846E48u);
 }
 
-GT_FUNCTION(0x08854844u, func_08854844, Word, (Game &game, u32 self, u32 slot)) {
+GT_FUNCTION(0x08854844u, mCarParameter_take_if_class, Word, (Game &game, u32 self, u32 slot)) {
     return gated_pair(game, self, slot, 0x08854670u);
 }
 
-GT_FUNCTION(0x088588ECu, func_088588EC, Word, (Game &game, u32 self, u32 slot)) {
+GT_FUNCTION(0x088588ECu, mCarObject_take_if_class, Word, (Game &game, u32 self, u32 slot)) {
     return gated_pair(game, self, slot, 0x088586F0u);
 }
 
-GT_FUNCTION(0x089692C4u, func_089692C4, Word, (Game &game, u32 self, u32 slot)) {
+GT_FUNCTION(0x089692C4u, mWidget_take_if_class, Word, (Game &game, u32 self, u32 slot)) {
     return gated_pair(game, self, slot, 0x08965B94u);
 }
 

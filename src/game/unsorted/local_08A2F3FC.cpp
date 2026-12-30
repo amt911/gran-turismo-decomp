@@ -61,7 +61,7 @@ GT_FUNCTION(0x08BC1170u, func_08BC1170, Word, (Game &game, u32, Ptr<Object_08BC1
 
 // Destroys a counted object (a0 = this): installs the vtable 0x08CC55E0, releases the shared pointer at +0x14,
 // then calls 0x08BAEF88(this) and tail-calls 0x08B64654(this).
-GT_FUNCTION(0x08BD67B8u, func_08BD67B8, Void, (Game &game, Ptr<Object_08BD6718> self)) {
+GT_FUNCTION(0x08BD67B8u, Class_08CC55E0_destroy_and_free, Void, (Game &game, Ptr<Object_08BD6718> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC55E0;
     release_block(game, self->f14);

@@ -176,7 +176,7 @@ GT_FUNCTION(0x0892AE14u, func_0892AE14, Void, (Game &game, u32 flags_word, Ptr<O
 
 // (a0 = this): stores the vtable 0x08CC6740, releases the object held at this + 0x264 through the first virtual of its
 // vtable with the word at this + 0x260 (clearing both), runs 0x08B22550(this) and tail-calls 0x08B64654(this).
-GT_FUNCTION(0x0892B974u, func_0892B974, Void, (Game &game, Ptr<Object_0892B974> self)) {
+GT_FUNCTION(0x0892B974u, Class_08CC6740_destroy_and_free, Void, (Game &game, Ptr<Object_0892B974> self)) {
     const Ptr<Object_0892B974_member> member = address_of(self->f260);
     {
         GT_FRAME(0x10u);

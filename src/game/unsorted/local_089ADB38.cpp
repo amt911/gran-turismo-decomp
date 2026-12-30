@@ -16,7 +16,7 @@ namespace {
 
 // The object held by `holder`, which is filled from `source`; an empty one is reported.
 u32 fetch_object_066(Game &game, u32 holder, u32 source) {
-    func_089AB370(game, holder, source);
+    mRenderContext_holder_from(game, holder, source);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     return object;

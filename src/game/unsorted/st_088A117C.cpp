@@ -69,7 +69,7 @@ GT_FUNCTION(0x088A532Cu, func_088A532C, Void, (Game &game, Ptr<Object_088A532C> 
 
 // Same as 0x088A532C: sets the vtable at this + 0 to 0x08CC2BD0 and calls 0x08932448 on the three 0x180-byte records below
 // this + 0x4B8 unless the end record is this + 0x4B8.
-GT_FUNCTION(0x088A5388u, func_088A5388, Void, (Game &game, Ptr<Object_088A532C> self)) {
+GT_FUNCTION(0x088A5388u, Class_08CC2BD0_destroy, Void, (Game &game, Ptr<Object_088A532C> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC2BD0;
     const u32 end_record = self + 0x38u;

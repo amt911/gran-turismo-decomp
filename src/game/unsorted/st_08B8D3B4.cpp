@@ -25,7 +25,7 @@ GT_FUNCTION(0x08B8D3B4u, func_08B8D3B4, Void, (Game &game, Ptr<u32>, Ptr<Object_
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_08931C38(game, object);
+        Class_08CC67A8_destroy(game, object);
     }
     operator_delete(game, object);
 }
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B8E25Cu, func_08B8E25C, Void, (Game &game, Ptr<u32>, Ptr<Object_
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_088A5160(game, object);
+        Class_08CC29A8_destroy(game, object);
     }
     operator_delete(game, object);
 }

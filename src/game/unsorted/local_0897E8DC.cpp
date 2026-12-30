@@ -81,7 +81,7 @@ GT_FUNCTION(0x089DA558u, func_089DA558, Float, (Game &game, Ptr<Object_089D83F4>
     return lookup_float(game, self, index, 0x14u);
 }
 
-GT_FUNCTION(0x08C66D44u, func_08C66D44, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, Ptr<Object_08C66D44_1> record, u32 third, u32 a3, u32 a4, u32 sixth)) {
+GT_FUNCTION(0x08C66D44u, NumPut_do_put_long_double, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, Ptr<Object_08C66D44_1> record, u32 third, u32 a3, u32 a4, u32 sixth)) {
     return struct_copy_call(game, self, record, third, a3, a4, sixth, 0x08C66844u, 0x4Cu);
 }
 

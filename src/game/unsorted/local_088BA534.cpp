@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A37510u, MRText_load, Void, (Game &game, u32, u32 source, u32 co
     if (static_cast<s32>(count) <= 0) return;
     GT_LOCAL(u32, scope, 8u);
     GT_LOCAL(Object_08A36E44_1, text, 4u);
-    func_08A36FD0(game, &scope, source);
+    mRText_holder_from_2(game, &scope, source);
     const Ptr<Object_08A36E44> scoped = scope;
     if (scoped == 0u) gt_core_null_object_check(game);
     holder = Ptr<Object_08A37510_3>(holder)->f0;

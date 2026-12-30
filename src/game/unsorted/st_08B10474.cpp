@@ -110,7 +110,7 @@ GT_FUNCTION(0x08B118A4u, func_08B118A4, Word, (Game &game, Ptr<Object_08B11830> 
 
 // Destructor step of the object at a0: restores its two vtables (+0 and +0xA0), tears down the members at +0x280, +0x1E0,
 // +0x1B8 and +0xA0 and ends with 0x08B11918 on the object.
-GT_FUNCTION(0x08B11D7Cu, func_08B11D7C, Void, (Game &game, Ptr<Object_08B0CE24> object)) {
+GT_FUNCTION(0x08B11D7Cu, Class_08CD7D60_destroy, Void, (Game &game, Ptr<Object_08B0CE24> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CD7D60;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B11D7Cu, func_08B11D7C, Void, (Game &game, Ptr<Object_08B0CE24> 
 }
 
 // Deleting destructor of the object at a0: the same teardown as 0x08B11D7C followed by 0x08B64654 on the object.
-GT_FUNCTION(0x08B11DD8u, func_08B11DD8, Void, (Game &game, Ptr<Object_08B0CE24> object)) {
+GT_FUNCTION(0x08B11DD8u, Class_08CD7D60_destroy_and_free, Void, (Game &game, Ptr<Object_08B0CE24> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CD7D60;

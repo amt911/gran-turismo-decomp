@@ -119,7 +119,7 @@ GT_FUNCTION(0x0896AD58u, func_0896AD58, Void, (Game &game, Ptr<Object_08808D54> 
     if (!translated && !around_pivot) return;
 
     if (slot->f0 == 0u) {
-        func_0897DFBC(game, &local_0);
+        mTransform_new_object_2(game, &local_0);
         move_into_054(game.rt, game.ctx, slot, address_of(local_0));
     }
     if (translated) {
@@ -189,7 +189,7 @@ GT_FUNCTION(0x0896DFCCu, mWidget_actor, Word, (Game &game, u32 out, Ptr<Object_0
         GT_LOCAL(u32, current, 0u);
         GT_LOCAL(u32, field, 4u);
         GT_LOCAL(u32, made, 8u);
-        func_08969244(game, address_of(current), handed);
+        mWidget_holder_from(game, address_of(current), handed);
         const Ptr<Object_0896DFCC_object> object = checked_054(game.rt, game.ctx, current, object_name);
         const u32 value = object->f90;
         field = value;
@@ -200,12 +200,12 @@ GT_FUNCTION(0x0896DFCCu, mWidget_actor, Word, (Game &game, u32 out, Ptr<Object_0
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, current, 0xCu);
     GT_LOCAL(u32, made, 0x10u);
-    func_08969244(game, address_of(current), handed);
+    mWidget_holder_from(game, address_of(current), handed);
     Ptr<Object_0896DFCC_object_v2> object = checked_054(game.rt, game.ctx, current, object_name);
     func_089B8BA0(game, address_of(object->f84));
     const u32 armed = source->f0;
     if (armed != 0u) {
-        func_08A0FD80(game, address_of(made), source);
+        mActor_holder_from_2(game, address_of(made), source);
         object = checked_054(game.rt, game.ctx, current, object_name);
         func_089B8F30(game, address_of(object->f84), made);
         gt_core_holder_destroy(game, &made);
@@ -223,7 +223,7 @@ GT_FUNCTION(0x0896E614u, mWidget_pack_pad, Word, (Game &game, u32 out, Ptr<Objec
     GT_LOCAL(u32, local_20, 0x20u);
     GT_LOCAL(u32, current, 0x10u);
     GT_LOCAL(u32, array, 0x24u);
-    func_08969244(game, address_of(current), handed);
+    mWidget_holder_from(game, address_of(current), handed);
     if (mode == 0u) {
         const Ptr<Object_08808D54> object = checked_054(game.rt, game.ctx, current, object_name);
         func_08966B20(game, object, frame.at(0x14u), &local_18, &local_1C, &local_20);
@@ -238,7 +238,7 @@ GT_FUNCTION(0x0896E614u, mWidget_pack_pad, Word, (Game &game, u32 out, Ptr<Objec
         if (out != address_of(array)) gt_core_holder_reset(game, out, array);
         gt_core_holder_destroy(game, &array);
     } else if (mode == 1u) {
-        func_08A98674(game, &array, source);
+        hArray_holder_from(game, &array, source);
         const Ptr<Object_0896E614_vector> vector = checked_054(game.rt, game.ctx, array, text_08CA2ADC);
         const u32 begin = vector->f14;
         const u32 end = vector->f18;

@@ -17,7 +17,7 @@ u32 handle_two_steps(Game &game, u32 receive, u32 source, u32 count, u32 list, u
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (count != 1u) return 1u;
-    func_089DB3B4(game, address_of(local_0), source);
+    mImageShape_holder_from(game, address_of(local_0), source);
     u32 handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     if (receive == 0x089DCE68u) {

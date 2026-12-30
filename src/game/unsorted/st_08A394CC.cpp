@@ -25,17 +25,17 @@ using namespace st_08A394CC;
 
 // Calls 0x08A3972C on the object held in the global at 0x08CF6768.
 GT_FUNCTION(0x08A398A4u, mProgress_fill_class, Word, (Game &game)) {
-    return func_08A3972C(game, g_08CF6768);
+    return mProgress_register_members(game, g_08CF6768);
 }
 
 // Calls 0x08A3995C with (1, 0xFFFF).
-GT_FUNCTION(0x08A399ACu, func_08A399AC, Word, (Game &game)) {
+GT_FUNCTION(0x08A399ACu, mPipe_enlist_at_start, Word, (Game &game)) {
     return mPipe_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08A39FA4 on the object held in the global at 0x08CF6784.
 GT_FUNCTION(0x08A3A0E4u, mPipe_fill_class, Word, (Game &game)) {
-    return func_08A39FA4(game, g_08CF6784);
+    return mPipe_register_members(game, g_08CF6784);
 }
 
 // Detaches the handle at +0x18 of the object (a0), if any, and passes it to 0x08ABCC48.
@@ -104,13 +104,13 @@ GT_FUNCTION(0x08A3A7C8u, func_08A3A7C8, Void, (Game &game, Ptr<Object_08A3A7C8> 
 }
 
 // Calls 0x08A3A83C with (1, 0xFFFF).
-GT_FUNCTION(0x08A3A88Cu, func_08A3A88C, Word, (Game &game)) {
+GT_FUNCTION(0x08A3A88Cu, mMusic_enlist_at_start, Word, (Game &game)) {
     return mMusic_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Constructor of the object (a0): base constructor, table 0x08CBB9A0, default fields and the two members at +0x30 and
 // +0x34 built by 0x08A76AA0.
-GT_FUNCTION(0x08A3AAB8u, func_08A3AAB8, Void, (Game &game, Ptr<mMusic> object)) {
+GT_FUNCTION(0x08A3AAB8u, mMusic_construct, Void, (Game &game, Ptr<mMusic> object)) {
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));

@@ -70,7 +70,7 @@ static void store_answer_357(Game &game, u32 source, s32 count, u32 holder, u32 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    func_08A12150(game, &local_0, source);
+    mStream_holder_from(game, &local_0, source);
     const u32 string = local_0;
     if (string == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, holder);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A10268u, mActor_destroy, Word, (Game &game, Ptr<mActor> self)) {
 
 // Set-up of the screen object in a0: its virtual +0x108 gets a formatted string, a new handle replaces the one at
 // +0x38 and two handlers are registered.
-GT_FUNCTION(0x08A11D04u, func_08A11D04, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A11D04u, mActivateEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const u32 method = self->f0->f108;
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08A14778u, func_08A14778, Void, (Game &game, u32 owner)) {
 
 // Set-up of the screen object in a0: its virtual +0x108 gets a formatted string, a new handle replaces the one at
 // +0x38 and the event handlers are registered.
-GT_FUNCTION(0x08A14980u, func_08A14980, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A14980u, mMenuGameObjectManager_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const u32 method = self->f0->f108;
@@ -285,7 +285,7 @@ GT_FUNCTION(0x08A1503Cu, MMenuGameObjectManager_setProjectRoot, Void, (Game &gam
     GT_LOCAL(u32, holder, 8u);
     GT_LOCAL(Object_08A142B8_1, text, 4u);
     if (signed_of(count) <= 0) return;
-    func_08A14610(game, address_of(holder), object_reference);
+    mMenuGameObjectManager_holder_from(game, address_of(holder), object_reference);
     const Ptr<Object_08A142B8> target = holder;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 source = reference->f0;

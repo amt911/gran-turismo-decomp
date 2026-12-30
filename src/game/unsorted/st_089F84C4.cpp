@@ -51,7 +51,7 @@ using namespace st_089F84C4;
 GT_FUNCTION(0x089F84C4u, mFaceColorInterpolator_end_value, Void, (Game &game, u32 list, u32 object, u32 mode, u32 point)) {
     GT_FRAME(0x50u);
     const auto resolve = [&](Ptr<Object_089F7E5C> handle) {
-        func_089F7E5C(game, handle, object);
+        mFaceColorInterpolator_holder_from(game, handle, object);
         const u32 target = handle->f0;
         if (target == 0u) gt_core_null_object_check(game);
         return target;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089F84C4u, mFaceColorInterpolator_end_value, Void, (Game &game, u3
 
 // (object): constructor. Sets the vtables, makes one block for the three pointers at +0xA8..+0xB0, initialises it from
 // temporaries and returns it.
-GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, Ptr<mFaceColorInterpolator> object)) {
+GT_FUNCTION(0x089F967Cu, mFaceColorInterpolator_construct, Void, (Game &game, Ptr<mFaceColorInterpolator> object)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, source, 4u);
     const u32 first = frame.at(0x24u);

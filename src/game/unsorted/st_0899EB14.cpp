@@ -174,7 +174,7 @@ GT_FUNCTION(0x0899F3D4u, mScaleBar_step_factor, Word, (Game &game, u32 out, u32,
 
 // Input step of a widget (self, context, event): the key at event+0x28 may toggle bit 4 of the flags at +0x13C, then
 // 0x0896ED94 gets the event; if it declines, 0x0899D214 / 0x0899D174 get +0x134 plus the scaled +0x138 and 0x08A34DA8 is told.
-GT_FUNCTION(0x0899FED4u, func_0899FED4, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> context, Ptr<Object_0899FED4_2> event)) {
+GT_FUNCTION(0x0899FED4u, mScaleBar_key_pressed, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> context, Ptr<Object_0899FED4_2> event)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const bool active = self->f154 != 0u;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x0899FED4u, func_0899FED4, Word, (Game &game, Ptr<mScaleBar> self, 
             func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
         }
     }
-    const u32 handled = func_0896ED94(game, pointer_cast<Object_0896ED94>(self), context, event);
+    const u32 handled = mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), context, event);
     if (handled != 0u) {
         return handled;
     }
@@ -278,7 +278,7 @@ GT_FUNCTION(0x089A1CD0u, func_089A1CD0, Word, (Game &game, Ptr<mScalarInterpolat
 }
 
 // Constructor of the object in a0, the same code as 0x089A1CD0.
-GT_FUNCTION(0x089A1DA4u, func_089A1DA4, Void, (Game &game, Ptr<mScalarInterpolator> self)) {
+GT_FUNCTION(0x089A1DA4u, mScalarInterpolator_construct, Void, (Game &game, Ptr<mScalarInterpolator> self)) {
     construct_object_064(game, self);
 }
 

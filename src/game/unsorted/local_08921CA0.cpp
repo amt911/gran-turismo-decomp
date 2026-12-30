@@ -87,31 +87,31 @@ GT_FUNCTION(0x08921DACu, func_08921DAC, Void, (Game &game, Ptr<Object_0891FC34_3
     copy_record(game, self + 0x200u, address_of(record));
 }
 
-GT_FUNCTION(0x08A66604u, func_08A66604, Word, (Game &game, Ptr<Object_08A61740> self)) {
+GT_FUNCTION(0x08A66604u, Class_08CD2D18_destroy, Word, (Game &game, Ptr<Object_08A61740> self)) {
     return release_counted_buffer(game, self, methods_08CD2D18, 8u, &g_08D74FD0, 0x08B8542Cu, methods_08CD3638);
 }
 
-GT_FUNCTION(0x08A6732Cu, func_08A6732C, Word, (Game &game, Ptr<Object_08A61800> self)) {
+GT_FUNCTION(0x08A6732Cu, Class_08CD2EA8_destroy, Word, (Game &game, Ptr<Object_08A61800> self)) {
     return release_counted_buffer(game, self, methods_08CD2EA8, 8u, &g_08D74FD0, 0x08B8542Cu, methods_08CD3638);
 }
 
-GT_FUNCTION(0x08BBD66Cu, func_08BBD66C, Void, (Game &game, Ptr<Object_08BBD5F8> self)) {
+GT_FUNCTION(0x08BBD66Cu, Class_08CC52D0_destroy_and_free, Void, (Game &game, Ptr<Object_08BBD5F8> self)) {
     call_member_then_reset(game, self, methods_08CC52D0, methods_08CC52E0);
 }
 
-GT_FUNCTION(0x08BC39C8u, func_08BC39C8, Word, (Game &game, Ptr<Object_08BBE3D0> self)) {
+GT_FUNCTION(0x08BC39C8u, Class_08CC4F50_destroy, Word, (Game &game, Ptr<Object_08BBE3D0> self)) {
     return release_counted_buffer(game, self, methods_08CC4F50, 4u, &g_08D77498, 0x08C74884u, methods_08CBFF70);
 }
 
-GT_FUNCTION(0x08BC3B48u, func_08BC3B48, Word, (Game &game, Ptr<Object_08BBDC2C> self)) {
+GT_FUNCTION(0x08BC3B48u, Class_08CC4F08_destroy, Word, (Game &game, Ptr<Object_08BBDC2C> self)) {
     return release_counted_buffer(game, self, methods_08CC4F08, 4u, data_08D75298, 0x08B93554u, methods_08CBFF70);
 }
 
-GT_FUNCTION(0x08BCF8E0u, func_08BCF8E0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BCF8E0u, Class_08CC53F8_destroy_and_free, Void, (Game &game, u32 self)) {
     call_member_then_reset(game, self, methods_08CC53F8, methods_08CC52E0);
 }
 
-GT_FUNCTION(0x08BD60C8u, func_08BD60C8, Void, (Game &game, Ptr<Object_08BD6054> self)) {
+GT_FUNCTION(0x08BD60C8u, Class_08CC55F8_destroy_and_free, Void, (Game &game, Ptr<Object_08BD6054> self)) {
     call_member_then_reset(game, self, methods_08CC55F8, methods_08CC52E0);
 }
 

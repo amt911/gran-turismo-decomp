@@ -19,7 +19,7 @@ using namespace structured;
 
 // self = a0: stores vtable 0x08CC1460, runs 0x08882854(word(self+0xC), word(self+8)), releases the helper at self+0x10 through its slot 0 (the table
 // and word(self+0xC)), clears both fields, stores vtable 0x08CBF428 and tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08882928u, func_08882928, Void, (Game &game, Ptr<Object_08881A4C> self)) {
+GT_FUNCTION(0x08882928u, Class_08CC1460_destroy_and_free, Void, (Game &game, Ptr<Object_08881A4C> self)) {
     GT_FRAME(0x10u);
     const u32 table = methods_08CC1460;
     const Ptr<Object_088737EC> first = self->fC;

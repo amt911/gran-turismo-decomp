@@ -28,12 +28,12 @@ GT_FUNCTION(0x0880F364u, mRaceDisplayFace_startJackpot, Void, (Game &game, u32, 
     if (signed_of(count) <= 0) return;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0880F0C0, object_holder, 4u);
-    func_0880F0C0(game, &object_holder, source);
+    mRaceDisplayFace_holder_from_2(game, &object_holder, source);
     const Ptr<Object_0880F364_object> object = object_holder.f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0880F364_member> member = object->fE8;
     GT_LOCAL(u32, handle_holder, 0u);
-    func_08969244(game, address_of(handle_holder), args);
+    mWidget_holder_from(game, address_of(handle_holder), args);
     const Ptr<Object_08808D54> handle = handle_holder;
     member->fC4 = handle;
     low_word_before(game, handle);
@@ -64,9 +64,9 @@ GT_FUNCTION(0x0897BFECu, MUpdateContext_enterEventLoop, Word, (Game &game, u32, 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local, 8u);
     GT_LOCAL(u32, second_local, 4u);
-    func_08978000(game, &local, source);
+    mUpdateContext_holder_from(game, &local, source);
     if (static_cast<s32>(count) > 0) {
-        func_08A5D2D4(game, &second_local, argument);
+        hVariable_holder_from(game, &second_local, argument);
         const Ptr<Object_0897BFEC_holder> holder = second_local;
         if (holder == 0u) gt_core_null_object_check(game);
         const u32 target = holder->f0->fC4;

@@ -65,7 +65,7 @@ GT_FUNCTION(0x08885CECu, func_08885CEC, Void, (Game &game, Ptr<Object_088737EC> 
 
 // a0 = this: stores vtable 0x08CC16E8, runs 0x0888598C(this), releases the object at +0xC (0x08885CEC, 0x08B64654), clears
 // +0xC, stores vtable 0x08CBF428 and finishes with the tail call 0x08B64654(this).
-GT_FUNCTION(0x08885E48u, func_08885E48, Void, (Game &game, Ptr<Object_0886AAA4_1> self)) {
+GT_FUNCTION(0x08885E48u, Class_08CC16E8_destroy_and_free, Void, (Game &game, Ptr<Object_0886AAA4_1> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_0886AAA4_table>(methods_08CC16E8);
     func_0888598C(game, pointer_cast<Object_0888598C>(self));

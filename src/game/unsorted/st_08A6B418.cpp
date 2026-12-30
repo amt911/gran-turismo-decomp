@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A7051Cu, hStreamWriter_stream, Word, (Game &game, u32 target, u3
     GT_LOCAL(u32, temporary, 4u);
     if (mode == 0u) {
         GT_LOCAL(u32, target_holder, 8u);
-        func_08A70338(game, &target_holder, name);
+        hStreamWriter_holder_from(game, &target_holder, name);
         const Ptr<Object_08A7051C_holder> holder = target_holder;
         if (holder == 0u) gt_core_null_object_check(game);
         if (target != holder + 0x14u) gt_core_holder_reset(game, target, holder->f14);
@@ -133,10 +133,10 @@ GT_FUNCTION(0x08A7051Cu, hStreamWriter_stream, Word, (Game &game, u32 target, u3
     if (mode != 1u) {
         return 1u;
     }
-    func_08A70338(game, &temporary, name);
+    hStreamWriter_holder_from(game, &temporary, name);
     const u32 holder = temporary;
     if (holder == 0u) gt_core_null_object_check(game);
-    func_08A71E70(game, &local_0, value);
+    hStream_holder_from_2(game, &local_0, value);
     if (holder + 0x14u != address_of(local_0)) gt_core_holder_reset(game, holder + 0x14u, local_0);
     gt_core_holder_destroy(game, &local_0);
     return gt_core_holder_destroy(game, &temporary);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08A71294u, hStreamReader_stream, Word, (Game &game, u32 target, u3
     GT_LOCAL(u32, temporary, 4u);
     if (mode == 0u) {
         GT_LOCAL(u32, target_holder, 8u);
-        func_08A70F28(game, &target_holder, name);
+        hStreamReader_holder_from_2(game, &target_holder, name);
         const Ptr<Object_08A71294_holder> holder = target_holder;
         if (holder == 0u) gt_core_null_object_check(game);
         if (target != holder + 0x14u) gt_core_holder_reset(game, target, holder->f14);
@@ -206,10 +206,10 @@ GT_FUNCTION(0x08A71294u, hStreamReader_stream, Word, (Game &game, u32 target, u3
     if (mode != 1u) {
         return 1u;
     }
-    func_08A70F28(game, &temporary, name);
+    hStreamReader_holder_from_2(game, &temporary, name);
     const u32 holder = temporary;
     if (holder == 0u) gt_core_null_object_check(game);
-    func_08A71E70(game, &local_0, value);
+    hStream_holder_from_2(game, &local_0, value);
     if (holder + 0x14u != address_of(local_0)) gt_core_holder_reset(game, holder + 0x14u, local_0);
     gt_core_holder_destroy(game, &local_0);
     return gt_core_holder_destroy(game, &temporary);

@@ -217,7 +217,7 @@ GT_FUNCTION(0x089780E0u, MUpdateContext_setNarrowingMode, Void, (Game &game, u32
     GT_LOCAL(u32, target_holder, 0u);
     GT_LOCAL(u32, name_holder, 4u);
     GT_LOCAL(Object_08B20920, lookup, 8u);
-    func_08978000(game, &target_holder, source);
+    mUpdateContext_holder_from(game, &target_holder, source);
     func_08A6C410(game, &name_holder, address_of(objects->f0));
     func_08B20920(game, &lookup, data_08C8BDAC);
     const Ptr<Object_08A6BFFC> name = name_holder;

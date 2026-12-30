@@ -80,7 +80,7 @@ void lookup_then_call(Game &game, u32 source, s32 count, u32 list, u32 slot, u32
     GT_LOCAL(u32, scratch_handle, 0u);
     if (count <= 0) return;
     {
-        func_088297A8(game, &scratch_handle, source);
+        mOrganizer_holder_from(game, &scratch_handle, source);
     }
     const u32 handle = scratch_handle;
     if (handle == 0u) {

@@ -19,7 +19,7 @@ GT_FUNCTION(0x0882FBDCu, MOrganizer_getPersonalStatus, Void, (Game &game, u32 ou
     GT_FRAME(0x30u);
     if (static_cast<s32>(argc) <= 0) return;
     GT_LOCAL(u32, holder, 4u);
-    func_088297A8(game, &holder, context);
+    mOrganizer_holder_from(game, &holder, context);
     const Ptr<Object_0881B068> context_object = holder;
     if (context_object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E41C> owner = func_088294D0(game, context_object);

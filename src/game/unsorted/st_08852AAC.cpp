@@ -92,13 +92,13 @@ using namespace structured;
 using namespace st_08852AAC;
 
 // Calls 0x08854694 with (1, 0xFFFF).
-GT_FUNCTION(0x088546E4u, func_088546E4, Word, (Game &game)) {
+GT_FUNCTION(0x088546E4u, mCarParameter_enlist_at_start, Word, (Game &game)) {
     return mCarParameter_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08854EB4 with the global word at 0x08CE2D20.
 GT_FUNCTION(0x088554CCu, mCarParameter_fill_class, Word, (Game &game)) {
-    return func_08854EB4(game, g_08CE2D20);
+    return mCarParameter_register_members(game, g_08CE2D20);
 }
 
 // Puts into the holder value the text of the spec's power ("value unit", and with a true option in *a3 when a2 > 0 also the
@@ -115,7 +115,7 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 va
     GT_LOCAL(u8, buffer, 0x18u);
     const Ptr<Object_08B48C30> unit_system = pointer_cast<Object_08B48C30>(&g_08D6950C);
 
-    func_088547C4(game, &spec_slot, script);
+    mCarParameter_holder_from(game, &spec_slot, script);
     const Ptr<Object_0881B068> owner = spec_slot;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 record = func_08854678(game, owner);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x088578B0u, MCarParameter_isCVT, Word, (Game &game, u32 value, Ptr<
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made_slot, 0u);
     GT_LOCAL(u32, spec_slot, 4u);
-    func_088547C4(game, &spec_slot, script);
+    mCarParameter_holder_from(game, &spec_slot, script);
     const Ptr<Object_0881B068> owner = spec_slot;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
@@ -182,13 +182,13 @@ GT_FUNCTION(0x088578B0u, MCarParameter_isCVT, Word, (Game &game, u32 value, Ptr<
 }
 
 // Calls 0x08858708 with (1, 0xFFFF).
-GT_FUNCTION(0x08858758u, func_08858758, Word, (Game &game)) {
+GT_FUNCTION(0x08858758u, mCarObject_enlist_at_start, Word, (Game &game)) {
     return mCarObject_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08858AC4 with the global word at 0x08CE2D3C.
 GT_FUNCTION(0x08858BD4u, mCarObject_fill_class, Word, (Game &game)) {
-    return func_08858AC4(game, g_08CE2D3C);
+    return mCarObject_register_members(game, g_08CE2D3C);
 }
 
 } // namespace gt::game

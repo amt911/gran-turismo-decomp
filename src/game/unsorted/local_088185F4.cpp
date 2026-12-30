@@ -32,7 +32,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 
 } // namespace
 
-// 0x088185F4 (value = the destination string): func_08817FCC fills a temporary at sp + 4, func_08817A54 converts it, the
+// 0x088185F4 (value = the destination string): mCalendar_holder_from fills a temporary at sp + 4, func_08817A54 converts it, the
 // temporary is destroyed and the word at +0x10 of the converted record goes through adhoc_new_integer_object into the string at sp,
 // which is assigned to value and destroyed. A null object trips the assert at 0x08C98D6C.
 GT_FUNCTION(0x088185F4u, MCalendar_getEventSize, Word, (Game &game, u32 value, u32)) {
@@ -70,7 +70,7 @@ GT_FUNCTION(0x0881D87Cu, MCarCollection_getMyCarTypeCount, Word, (Game &game, u3
     }
 }
 
-// 0x088258D4 (destination = the destination string): func_088248E4 fills a temporary at sp + 4 whose null trips the assert at
+// 0x088258D4 (destination = the destination string): mRaceOperator_holder_from fills a temporary at sp + 4 whose null trips the assert at
 // 0x08C99B4C, the word at +0x14 of it is kept, the temporary destroyed, and func_0885BDA8 of that word formatted by
 // adhoc_new_bool_object into sp. The string is assigned to destination and destroyed.
 GT_FUNCTION(0x088258D4u, MRaceOperator_joinRace, Word, (Game &game, u32 destination, u32)) {
@@ -188,7 +188,7 @@ GT_FUNCTION(0x0896D994u, func_0896D994, Word, (Game &game, u32 value, u32)) {
     }
 }
 
-// 0x0896DA20 (value = the destination string): func_08969244 fills a temporary at sp whose null trips the assert at
+// 0x0896DA20 (value = the destination string): mWidget_holder_from fills a temporary at sp whose null trips the assert at
 // 0x08CA2880, func_08965BCC answers a word from it, and Holder_copy_2 builds the string at sp + 8 out of sp + 4. The
 // string is assigned to value; string and temporary are destroyed in that order.
 GT_FUNCTION(0x0896DA20u, mWidget_prev_widget, Word, (Game &game, u32 value, u32)) {

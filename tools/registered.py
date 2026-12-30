@@ -10,7 +10,7 @@ import argparse
 import re
 import sys
 from collections import Counter, defaultdict
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -19,6 +19,7 @@ from tools.classes import TABLE as CLASSES, read_table as read_classes
 from tools.names import TABLE, Name, read_table, table_text
 from tools.signature_header import SYMBOLS
 
+FREES = frozenset({0x08A5BC54, 0x08A5BB84, 0x08B93554, 0x08B64654})  # free_memory, its two copies and operator_delete
 PLACES = Path("config/class_places.tsv")
 METHOD, ATTRIBUTE = "method", "attribute"
 # register(owner, name, handler, ...): each keeps the handler under that name for the scripts
@@ -144,6 +145,54 @@ def place_names(places: Mapping[tuple[str, int], tuple[str, str]], tables: Mappi
     return out
 
 
+def tables_put(program: Program, function: int) -> Iterator[int | None]:
+    """The method tables that a function puts in the object it receives, in order: at its start, where a0 or a copy of it points."""
+    known, objects = {0: 0}, {4}
+    for address in range(function, function + program.functions[function], 4):
+        word = program.word(address)
+        if program.word(address - 8) >> 26 == 3 and address - 8 >= function:  # a call came back: what it may use for itself is lost
+            known = {register: value for register, value in known.items() if register == 0 or 16 <= register < 24}
+            objects = {register for register in objects if 16 <= register < 24}
+        operation, source, target, result = word >> 26, word >> 21 & 31, word >> 16 & 31, word >> 11 & 31
+        if operation == 43:  # sw
+            if source in objects and word & 0xFFFF == 0:
+                yield known.get(target)
+            continue
+        value, copies = None, False
+        if operation == 15:
+            value = program.upper(address)
+        elif operation == 9 and source in known:
+            value = known[source] + (word & 0xFFFF) - (0x10000 if word & 0x8000 else 0)
+        elif operation == 0 and word & 63 in (0x21, 0x25) and 0 in (source, target):
+            value, copies, target = known.get(source or target), (source or target) in objects, result
+        elif operation == 0:
+            target = result
+        elif operation in (2, 3, 4, 5, 6, 7, 20, 21, 22, 23, 57):  # a call, a branch or a store of a float
+            continue
+        objects.discard(target)
+        known.pop(target, None)
+        if copies:
+            objects.add(target)
+        if value is not None:
+            known[target] = value
+
+
+def destructors(program: Program, starts: Iterable[int], classes: Mapping[int, str], frees: Collection[int], others: Collection[int]) -> list[Name]:
+    """The first two places of every method table, when they put that same table in the object. A class nobody knows is called by its table."""
+    in_places = Counter(program.pointers.values())
+    out = []
+    for table in sorted(starts):
+        for place, word in ((0, "destroy"), (4, "destroy_and_free")):
+            function = program.pointers.get(table + place)
+            if function not in program.functions or function in others or in_places[function] > 1 or next(tables_put(program, function), None) != table:
+                continue
+            if place and not any(called in frees for called, _ in program.calls(function)):
+                continue
+            out.append(Name(function, word, classes.get(table, f"Class_{table:08X}"), "ours",
+                            f"place {place:02X} of the method table {table:08X}, which it puts in the object first{', and then it frees the object' if place else ''}"))
+    return out
+
+
 def of_the_game(program: Program, others: Mapping[int, str]) -> tuple[list[Name], list[tuple[int, str]]]:  # pragma: no cover - the real program, in the test of the table
     records = []
     for function in program.functions:
@@ -179,7 +228,14 @@ def of_the_game(program: Program, others: Mapping[int, str]) -> tuple[list[Name]
         end = next((start for start in starts if start > table), table + 0x1000)
         tables[a_class.name] = {at - table: program.pointers[at] for at in range(table, end, 4) if at in program.pointers}
     taken = {n.address for n in names} | set(others)
-    return names + place_names(read_places(PLACES.read_text()), tables, {c.name: c.parent for c in classes.values()}, taken), left
+    names += place_names(read_places(PLACES.read_text()), tables, {c.name: c.parent for c in classes.values()}, taken)
+    taken = {n.address for n in names} | set(others)
+    return names + destructors(program, starts, {t: c.name for t, c in classes.items()}, FREES, taken), left
+
+
+def older_names() -> dict[int, str]:  # pragma: no cover
+    """config/symbol_addrs.txt without what comes from config/names.tsv."""
+    return {int(m[2], 16): m[1] for m in re.finditer(r"^(\S+) = 0x([0-9A-F]{8});(?!.*config/names\.tsv)", SYMBOLS.read_text(), re.MULTILINE)}
 
 
 def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over the whole game
@@ -190,8 +246,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over t
     args = parser.parse_args(argv)
     table = read_table(TABLE.read_text())
     program = load_program(args.elf, args.functions)
-    older = {int(m[2], 16): m[1] for m in re.finditer(r"^(\S+) = 0x([0-9A-F]{8});(?!.*config/names\.tsv)", SYMBOLS.read_text(), re.MULTILINE)}
-    names, left = of_the_game(program, older)
+    names, left = of_the_game(program, older_names())
     new = {n.address: n for n in names if n.address not in table}
     print("\n".join(f"{address:08X} {why}" for address, why in left))
     print(f"{len(names)} names ({sum(n.kind == 'game' for n in names)} of the game), {len(new)} not in the table, {len(left)} left")

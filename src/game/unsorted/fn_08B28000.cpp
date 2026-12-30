@@ -1068,12 +1068,12 @@ GT_FUNCTION(0x08B2B010u, func_08B2B010, Word, (Game &game, Ptr<u32> self)) {
     return func_08B2B0A8(game, pointer_cast<Object_08B2B080>(self));
 }
 
-GT_FUNCTION(0x08B2B020u, func_08B2B020, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08B2B020u, Class_08CDA690_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDA690;
     return func_08B2B0A8(game, pointer_cast<Object_08B2B080>(self));
 }
 
-GT_FUNCTION(0x08B2B030u, func_08B2B030, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08B2B030u, Class_08CDA690_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDA690;
     {
         GT_FRAME(0x10u);
@@ -1096,12 +1096,12 @@ GT_FUNCTION(0x08B2B0A8u, func_08B2B0A8, Word, (Game &game, Ptr<Object_08B2B080> 
     return methods_08CDA6C0;
 }
 
-GT_FUNCTION(0x08B2B0B8u, func_08B2B0B8, Word, (Game &game, Ptr<Object_08B2B080> self)) {
+GT_FUNCTION(0x08B2B0B8u, Class_08CDA6C0_destroy, Word, (Game &game, Ptr<Object_08B2B080> self)) {
     self->f0 = methods_08CDA6C0;
     return methods_08CDA6C0;
 }
 
-GT_FUNCTION(0x08B2B0C8u, func_08B2B0C8, Void, (Game &game, Ptr<Object_08B2B080> self)) {
+GT_FUNCTION(0x08B2B0C8u, Class_08CDA6C0_destroy_and_free, Void, (Game &game, Ptr<Object_08B2B080> self)) {
     self->f0 = methods_08CDA6C0;
     operator_delete(game, self);
 }
@@ -1291,12 +1291,12 @@ GT_FUNCTION(0x08B2B70Cu, func_08B2B70C, Word, (Game &game, Ptr<Object_08AD68C8> 
     return func_08B2B6F4(game, self);
 }
 
-GT_FUNCTION(0x08B2B71Cu, func_08B2B71C, Word, (Game &game, Ptr<Object_08AD68C8> self)) {
+GT_FUNCTION(0x08B2B71Cu, Class_08CDA6F0_destroy, Word, (Game &game, Ptr<Object_08AD68C8> self)) {
     self->f0 = pointer_cast<Object_08AD68C8_0>(methods_08CDA6F0);
     return func_08B2B6F4(game, self);
 }
 
-GT_FUNCTION(0x08B2B72Cu, func_08B2B72C, Void, (Game &game, Ptr<Object_08AD68C8> self)) {
+GT_FUNCTION(0x08B2B72Cu, Class_08CDA6F0_destroy_and_free, Void, (Game &game, Ptr<Object_08AD68C8> self)) {
     self->f0 = pointer_cast<Object_08AD68C8_0>(methods_08CDA6F0);
     {
         GT_FRAME(0x10u);

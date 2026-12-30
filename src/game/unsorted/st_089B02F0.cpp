@@ -87,7 +87,7 @@ GT_FUNCTION(0x089B02F0u, func_089B02F0, Word, (Game &game, Ptr<Object_08809BB0_1
 
 // Tail call of 0x089B25B4 on the global object at 0x08CF49D4.
 GT_FUNCTION(0x089B2E88u, mRenderContext_fill_class, Word, (Game &game)) {
-    return func_089B25B4(game, g_08CF49D4);
+    return mRenderContext_register_members(game, g_08CF49D4);
 }
 
 // 0x089B30F8 fills a zeroed four-float block from a1 (also given the output a0); the block is then copied to a0.
@@ -111,37 +111,37 @@ GT_FUNCTION(0x089B3190u, func_089B3190, Void, (Game &game, Ptr<Vector4> out, u32
 }
 
 // Tail call of 0x089B35BC with the arguments (1, 0xFFFF).
-GT_FUNCTION(0x089B367Cu, func_089B367C, Word, (Game &game)) {
+GT_FUNCTION(0x089B367Cu, mProject_enlist_at_start, Word, (Game &game)) {
     return mProject_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Unless the word at +0x14 of what 0x08BFD278 returns is set, hands the object in a0 to 0x08A027C8.
-GT_FUNCTION(0x089B3A18u, func_089B3A18, Word, (Game &game, Ptr<Object_089B3448> self)) {
+GT_FUNCTION(0x089B3A18u, mProject_property_map, Word, (Game &game, Ptr<Object_089B3448> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089B3A18_state> state = func_08BFD278(game);
         if (state->f14 != 0u) return state;
     }
-    return func_08A027C8(game, self);
+    return mComposite_property_map(game, self);
 }
 
 // Tail call of 0x089B3BB0 on the global object at 0x08CF4B8C.
 GT_FUNCTION(0x089B3CD8u, mProject_fill_class, Word, (Game &game)) {
-    return func_089B3BB0(game, g_08CF4B8C);
+    return mProject_register_members(game, g_08CF4B8C);
 }
 
 // Tail call of 0x089B4840 with the arguments (1, 0xFFFF).
-GT_FUNCTION(0x089B4890u, func_089B4890, Word, (Game &game)) {
+GT_FUNCTION(0x089B4890u, mProgressFace_enlist_at_start, Word, (Game &game)) {
     return mProgressFace_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call of 0x089B4E2C on the global object at 0x08CF4BB8.
 GT_FUNCTION(0x089B4FB8u, mProgressFace_fill_class, Word, (Game &game)) {
-    return func_089B4E2C(game, g_08CF4BB8);
+    return mProgressFace_register_members(game, g_08CF4BB8);
 }
 
 // Tail call of 0x089B50E4 with the arguments (1, 0xFFFF).
-GT_FUNCTION(0x089B5134u, func_089B5134, Word, (Game &game)) {
+GT_FUNCTION(0x089B5134u, mParallelActor_enlist_at_start, Word, (Game &game)) {
     return mParallelActor_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -160,11 +160,11 @@ GT_FUNCTION(0x089B527Cu, func_089B527C, Void, (Game &game, Ptr<Object_089B5008> 
 
 // Tail call of 0x089B56F8 on the global object at 0x08CF4BD4.
 GT_FUNCTION(0x089B57D8u, mParallelActor_fill_class, Word, (Game &game)) {
-    return func_089B56F8(game, g_08CF4BD4);
+    return mParallelActor_register_members(game, g_08CF4BD4);
 }
 
 // Tail call of 0x089B5A3C with the arguments (1, 0xFFFF).
-GT_FUNCTION(0x089B5B30u, func_089B5B30, Word, (Game &game)) {
+GT_FUNCTION(0x089B5B30u, mOptionMenu_enlist_at_start, Word, (Game &game)) {
     return mOptionMenu_enlist_class(game, 1u, 0xFFFFu);
 }
 

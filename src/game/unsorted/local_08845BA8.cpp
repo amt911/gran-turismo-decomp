@@ -15,7 +15,7 @@ using namespace structured;
 namespace {
 
 static u32 race_object(Game &game, u32 temporary, u32 self_handle) {
-    func_08847008(game, temporary, self_handle);
+    mRaceParameter_holder_from(game, temporary, self_handle);
     const u32 object = word(game, temporary);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08846E50(game, object);
@@ -53,7 +53,7 @@ static u32 race_attribute(Game &game, u32 output, u32 self_handle, u32 count, u3
 GT_FUNCTION(0x08845BA8u, mGameCondition_game_mode, Word, (Game &game, u32 output, u32 self_handle, u32 count, u32 holder)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(count == 0u ? 8u : 0u);
-    func_088458D0(game, temporary, self_handle);
+    mGameCondition_holder_from(game, temporary, self_handle);
     const Ptr<Object_08845798> object = word(game, temporary);
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088940E4> self = func_08845798(game, object);

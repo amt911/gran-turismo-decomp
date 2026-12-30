@@ -76,14 +76,14 @@ void forward_as_string(Game &game, u32 self, u32 objects, u32 value) {
 }
 
 // The shared body of a script property of the object func_08846E50(w) finds, w being the word of the value object
-// func_08847008 fills (gt_core_null_object_check(0x08C9CBBC) when 0; destroyed after). With count > 0 the setter gets holder->+0's
+// mRaceParameter_holder_from fills (gt_core_null_object_check(0x08C9CBBC) when 0; destroyed after). With count > 0 the setter gets holder->+0's
 // virtual slot 0x3C (gt_core_null_object_check(0x08C9CB80) when that object is 0), as 0/1 when `as_flag`; otherwise
 // adhoc_new_integer_object(temp, getter(object)) builds a value object that goes to target.
 u32 script_property(Game &game, u32 target, u32 source_holder, u32 count, u32 holder, u32 setter, bool as_flag, u32 getter) {
     const bool set = signed_of(count) > 0;
     GT_FRAME(0x30u);
     const u32 source = frame.at(set ? 8u : 4u);
-    func_08847008(game, source, source_holder);
+    mRaceParameter_holder_from(game, source, source_holder);
     const u32 value = word(game, source);
     if (value == 0u) gt_core_null_object_check(game);
     const u32 object = func_08846E50(game, value);
@@ -103,7 +103,7 @@ u32 script_property(Game &game, u32 target, u32 source_holder, u32 count, u32 ho
 }
 
 // The shared body of mGraphFace_head_image_path / mGraphFace_tail_image_path (target, source_holder, count, holder), a script property of the record r, the
-// word of the value object func_089EE140 fills (gt_core_null_object_check(0x08CA7EB4) when 0): with count > 0 `setter`(r, &string),
+// word of the value object mGraphFace_holder_from fills (gt_core_null_object_check(0x08CA7EB4) when 0): with count > 0 `setter`(r, &string),
 // the string filled by holder->+0's virtual slot 0xC (gt_core_null_object_check(0x08CA7E0C) first when that object is 0) and released
 // after; otherwise StringObject_make(temp, `getter`(r)) builds a value object that goes to target.
 u32 record_string_property(Game &game, u32 target, u32 source_holder, u32 count, u32 holder, u32 getter, u32 setter) {
@@ -113,7 +113,7 @@ u32 record_string_property(Game &game, u32 target, u32 source_holder, u32 count,
     if (signed_of(count) <= 0) {
         GT_LOCAL(u32, source, 0xCu);
         GT_LOCAL(u32, temporary, 0x10u);
-        func_089EE140(game, address_of(source), source_holder);
+        mGraphFace_holder_from(game, address_of(source), source_holder);
         const u32 record = source;
         if (record == 0u) gt_core_null_object_check(game);
         StringObject_make(game, &temporary, call_address(game, getter, {record}).v0);
@@ -125,7 +125,7 @@ u32 record_string_property(Game &game, u32 target, u32 source_holder, u32 count,
     }
     GT_LOCAL(u32, source, 8u);
     const u32 text = frame.at(4u);
-    func_089EE140(game, address_of(source), source_holder);
+    mGraphFace_holder_from(game, address_of(source), source_holder);
     const u32 record = source;
     if (record == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, holder);
@@ -141,7 +141,7 @@ u32 record_string_property(Game &game, u32 target, u32 source_holder, u32 count,
 } // namespace
 
 // MGadgetCondition_getGadgetDBIDFromName(target, source_object, count, holder): nothing when count <= 0. Otherwise r = func_08844634(w) for the word w of the
-// value object func_088447E8 fills (gt_core_null_object_check(0x08C9C948) when 0; destroyed after); holder->+0's virtual slot 0xC
+// value object mGadgetCondition_holder_from fills (gt_core_null_object_check(0x08C9C948) when 0; destroyed after); holder->+0's virtual slot 0xC
 // (gt_core_null_object_check(0x08C9C908) first when that object is 0) fills a string, and adhoc_new_integer_object(temp, func_08893B0C(r, the
 // string's characters)) builds a value object that goes to target; the string is released last.
 GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &game, u32 target, u32 source_object, u32 count, Ptr<Object_088451C0_3> holder)) {
@@ -150,7 +150,7 @@ GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &ga
     GT_LOCAL(u32, temporary, 4u);
     GT_LOCAL(u32, source, 8u);
     const u32 text = frame.at(0xCu);
-    func_088447E8(game, &source, source_object);
+    mGadgetCondition_holder_from(game, &source, source_object);
     const Ptr<Object_08844634> value = source;
     if (value == 0u) gt_core_null_object_check(game);
     const u32 found = func_08844634(game, value);

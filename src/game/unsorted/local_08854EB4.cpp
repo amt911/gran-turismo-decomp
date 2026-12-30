@@ -31,7 +31,7 @@ void release_string_018(Game &game, u32 text) {
 
 // Script binding setup of the class object: names it, keeps a weak reference to the class at +0x38 and registers
 // its attributes and methods.
-GT_FUNCTION(0x08854EB4u, func_08854EB4, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08854EB4u, mCarParameter_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, name, 4u);
     const u32 set_name = object->f0->f108;

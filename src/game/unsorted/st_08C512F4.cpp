@@ -178,14 +178,14 @@ GT_FUNCTION(0x08C57470u, func_08C57470, Word, (Game &game, Ptr<Object_08C57470> 
 }
 
 // Copies the range [argument 1, argument 2) to argument 3 and returns the end of the source range.
-GT_FUNCTION(0x08C5889Cu, func_08C5889C, Word, (Game &game, u32, Ptr<u8> first, u32 last, Ptr<Object_0880D054_2> destination)) {
+GT_FUNCTION(0x08C5889Cu, Ctype_do_widen_range, Word, (Game &game, u32, Ptr<u8> first, u32 last, Ptr<Object_0880D054_2> destination)) {
     GT_FRAME(0x10u);
     gt_libc_memcpy(game, destination, first, last - first);
     return last;
 }
 
 // Copies the range [argument 1, argument 2) to argument 4 and returns the end of the source range.
-GT_FUNCTION(0x08C588D4u, func_08C588D4, Word, (Game &game, u32, Ptr<u8> first, u32 last, u32, Ptr<Object_0880D054_2> destination)) {
+GT_FUNCTION(0x08C588D4u, Ctype_do_narrow_range, Word, (Game &game, u32, Ptr<u8> first, u32 last, u32, Ptr<Object_0880D054_2> destination)) {
     GT_FRAME(0x10u);
     gt_libc_memcpy(game, destination, first, last - first);
     return last;
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08C5942Cu, func_08C5942C, Word, (Game &game, u32 output, u32 value
 
 // Destructor: releases the pointer at +0x10 unless it is what 0x08B5C274 returns, calls virtual +4 of the object at +8,
 // destroys the member at +0xC and ends in the base teardown 0x08B64654.
-GT_FUNCTION(0x08C5A1C4u, func_08C5A1C4, Void, (Game &game, Ptr<Object_08B610C0> object)) {
+GT_FUNCTION(0x08C5A1C4u, Timepunct_destroy_and_free, Void, (Game &game, Ptr<Object_08B610C0> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CDB7F0;

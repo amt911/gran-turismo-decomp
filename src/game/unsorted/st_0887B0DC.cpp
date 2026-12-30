@@ -122,7 +122,7 @@ GT_FUNCTION(0x0887C4C4u, func_0887C4C4, Word, (Game &game, Ptr<Object_0887C4B4> 
 
 // Destructor of a node (vtable 0x08CBFE88, link at +4): destroys the node linked at +8, clears the link, sets the base
 // vtable and tail-calls 0x08B64654.
-GT_FUNCTION(0x0887C538u, func_0887C538, Void, (Game &game, Ptr<Object_0887C4B4> self)) {
+GT_FUNCTION(0x0887C538u, Class_08CBFE88_destroy_and_free, Void, (Game &game, Ptr<Object_0887C4B4> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBFE88;
@@ -229,7 +229,7 @@ GT_FUNCTION(0x088807F8u, func_088807F8, Void, (Game &game, Ptr<Object_0886AAA4_1
 
 // Destructor of a node (vtable 0x08CC12A0, link at +0xC): destroys the node linked at +0x10, clears the link, sets the
 // base vtable and tail-calls 0x08B64654.
-GT_FUNCTION(0x08880808u, func_08880808, Void, (Game &game, Ptr<Object_08880468> self)) {
+GT_FUNCTION(0x08880808u, Class_08CC12A0_destroy_and_free, Void, (Game &game, Ptr<Object_08880468> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC12A0;

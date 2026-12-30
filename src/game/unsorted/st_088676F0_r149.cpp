@@ -81,7 +81,7 @@ GT_FUNCTION(0x088676F0u, func_088676F0, Void, (Game &game, Ptr<Object_0885DD70> 
 
 // Resets `self` (a0): sets the vtable 0x08CBFA98, calls 0x088740A8(self[0xC]), calls virtual slot 0 with
 // (object, self[0xC]) for the object at self[0x10] and clears both fields, then sets the vtable 0x08CBF428.
-GT_FUNCTION(0x088742C8u, func_088742C8, Word, (Game &game, Ptr<Object_088738E8> self)) {
+GT_FUNCTION(0x088742C8u, Class_08CBFA98_destroy, Word, (Game &game, Ptr<Object_088738E8> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     self->f0 = methods_08CBFA98;

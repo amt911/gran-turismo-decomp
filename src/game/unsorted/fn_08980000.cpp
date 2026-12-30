@@ -113,27 +113,27 @@ GT_FUNCTION(0x08982D24u, func_08982D24, Word, (Game &game, Ptr<mToolTipFace> sel
     return self + 0x21Cu;
 }
 
-GT_FUNCTION(0x0898302Cu, func_0898302C, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x0898302Cu, mToolTipFace_new_object, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const Ptr<mToolTipFace> object = allocate_memory(game, 0x240u, 0x4u);
-    func_08982EA8(game, object);
+    mToolTipFace_construct(game, object);
     put(game, frame.at(0u), object);
     Holder_copy_7(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x0898307Cu, func_0898307C, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x0898307Cu, mToolTipFace_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_0898302C(game, address_of(made));
+    mToolTipFace_new_object(game, address_of(made));
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
 
-GT_FUNCTION(0x089830BCu, func_089830BC, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x089830BCu, mToolTipFace_new_object_2, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const u32 block = frame.at(0u);
     const Ptr<mToolTipFace> object = allocate_memory(game, 0x240u, 4u);
-    func_08982EA8(game, object);
+    mToolTipFace_construct(game, object);
     put(game, block, object);
     return Holder_copy_7(game, out, block);
 }

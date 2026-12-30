@@ -122,8 +122,8 @@ GT_FUNCTION(0x08B958E8u, func_08B958E8, Void, (Game &game, Ptr<u32>, Ptr<Object_
     release_string_139(game.rt, game.ctx, object->f130, frame.at(0u));
     object->f90 = methods_08CD71E8;
     func_08AF484C(game, address_of(object->f90));
-    func_0886FCA4(game, object + 0x64u);
-    func_088733F4(game, object);
+    Class_08CBF868_destroy(game, object + 0x64u);
+    Class_08CBFA00_destroy(game, object);
     operator_delete(game, object);
 }
 

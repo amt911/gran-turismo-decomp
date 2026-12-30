@@ -14,7 +14,7 @@ namespace {
 
 // The context object held by the engine holder built in `local`; the holder is destroyed before returning.
 u32 context_of_holder(Game &game, u32 local, u32 source) {
-    func_088547C4(game, local, source);
+    mCarParameter_holder_from(game, local, source);
     const u32 object = word(game, local);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 context = func_08854678(game, object);

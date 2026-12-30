@@ -72,7 +72,7 @@ using namespace structured;
 using namespace st_08BD6718;
 
 // a0 = the object. Sets its vtable to 0x08CC55E0, releases the shared pointer at object+0x14, then tail-calls 0x08BAEF88(object).
-GT_FUNCTION(0x08BD6718u, func_08BD6718, Word, (Game &game, Ptr<Object_08BD6718> owner)) {
+GT_FUNCTION(0x08BD6718u, Class_08CC55E0_destroy, Word, (Game &game, Ptr<Object_08BD6718> owner)) {
     {
         GT_FRAME(0x10u);
         const u32 vtable = methods_08CC55E0;

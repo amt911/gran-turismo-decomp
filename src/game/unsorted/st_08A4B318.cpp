@@ -148,7 +148,7 @@ GT_FUNCTION(0x08A4BA50u, pdistd_Deflate, Void, (Game &game, u32 out, s32 count, 
         gt_libc_free(game, buffer);
         if (args != out) gt_core_holder_reset(game, out, args->f0);
     }
-    func_08B27FEC(game, &packer);
+    Class_08CD9678_destroy(game, &packer);
 }
 
 // Unpacks the data of args[0] when it starts with the tag 0xFFF7EEC5 (then the negated size) and stores the object made from
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08A4BBC0u, pdistd_Inflate, Void, (Game &game, u32 out, s32 count, 
     GT_LOCAL(u32, holder, 0u);
     GT_LOCAL(Object_08B24DA4, unpacker, 4u);
     func_08B26B74(game, &unpacker, buffer, data, 1u);
-    func_08B24DB4(game, &unpacker);
+    Class_08CD9648_destroy(game, &unpacker);
     func_08A44D9C(game, &holder, buffer, size, 1u);
     move_holder_092(game.rt, game.ctx, out, address_of(holder));
 }

@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner
         String_assign(game, sp + 0x10u, sp + 8u);
         release_reference(game, word(game, sp + 8u), sp + 2u);
 
-        func_08A354EC(game, sp + 4u, owner);
+        mSound_holder_from_2(game, sp + 4u, owner);
         const Ptr<Object_08A3523C> stream = word(game, sp + 4u);
         if (stream == 0u) gt_core_null_object_check(game);
         func_08A3523C(game, stream, word(game, sp + 0x10u), word(game, sp + 0x14u), value_of_third, byte_of_fourth, scale);

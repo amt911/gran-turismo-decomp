@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A80BECu, hMethodObject_self, Word, (Game &game, u32 self, u32 so
     GT_FRAME(0x20u);
     if (count == 0u) {
         GT_LOCAL(u32, holder, 4u);
-        func_08A80BAC(game, &holder, source);
+        hMethodObject_holder_from_2(game, &holder, source);
         const Ptr<Object_08A80BEC_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         if (object + 0x14u != self) gt_core_holder_reset(game, self, object->f14);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A80BECu, hMethodObject_self, Word, (Game &game, u32 self, u32 so
     }
     if (count != 1u) return 1u;
     GT_LOCAL(u32, holder, 0u);
-    func_08A80BAC(game, &holder, source);
+    hMethodObject_holder_from_2(game, &holder, source);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xE8u, {object, value});
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A812D4u, func_08A812D4, Void, (Game &game, Ptr<u32> self)) {
     node->f0 = methods_08CD4658;
     node->f14 = 0x08A80F14u;
     const Ptr<hFunctionObject> wrapper = allocate_memory(game, 0x18u, 4u);
-    func_08A86FA8(game, wrapper, node);
+    hFunctionObject_construct(game, wrapper, node);
     put(game, holder, wrapper);
     Holder_copy(game, self, holder);
     Symbol_release(game, &name.f0);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08A8207Cu, func_08A8207C, Void, (Game &game, Ptr<u32> object, Ptr<
 }
 
 // Class setup of the object a0: refreshes its +0x38 and registers its properties and methods by name.
-GT_FUNCTION(0x08A823E4u, func_08A823E4, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A823E4u, hMap_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     replace_field_38_099(game.rt, game.ctx, object, text_08CB1628, frame.at(0x0u));
     func_08B8850C(game, object, &g_08CF6F14, 0x08A81508u);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A823E4u, func_08A823E4, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Class setup of the object a0: refreshes its +0x38 and registers two members, each described by a pair of words.
-GT_FUNCTION(0x08A87558u, func_08A87558, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A87558u, hFunctionObject_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08C2A53C_2, local_8, 8u);
     GT_LOCAL(Object_08C2A53C_2, local_10, 0x10u);
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08A886C8u, func_08A886C8, Word, (Game &game, Ptr<Object_08A886C8> 
 
 // Class setup of the object a0: refreshes its +0x38, registers accessors, then registers each 0xC-byte entry (name and two
 // words) of a stack copy of the table at 0x08C8F518 until the name starts with the end word at 0x08CF6FDC.
-GT_FUNCTION(0x08A889E4u, func_08A889E4, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A889E4u, hFloat_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x120u);
     replace_field_38_099(game.rt, game.ctx, object, text_08CB19CC, frame.at(0x0u));
     func_08B8850C(game, object, &g_08CF6F14, 0x08A889A0u);
@@ -296,23 +296,23 @@ GT_FUNCTION(0x08A89308u, hFileStream_destroy, Word, (Game &game, Ptr<Object_08A8
         const Ptr<u8> handle = self->f20.f20.fF8.f0;
         if (handle != 0u) operator_delete_array(game, handle);
     }
-    func_08B0C808(game, address_of(self->f20));
+    Class_08CD7B80_destroy(game, address_of(self->f20));
     release_text_099(game.rt, game.ctx, self->f1C, frame.at(0x0u));
     return func_08A72308(game, pointer_cast<hStream>(self));
 }
 
 // Allocates a 0x148-byte object, constructs it with a1 and hands it to 0x08A71E10 for the holder a0.
-GT_FUNCTION(0x08A8956Cu, func_08A8956C, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08A8956Cu, hFileStream_new_object_for_2, Word, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
     const u32 holder = frame.at(0x0u);
     const Ptr<Object_08A88C48> block = allocate_memory(game, 0x148u, 4u);
-    func_08A89448(game, block, source);
+    hFileStream_construct(game, block, source);
     put(game, holder, block);
     return func_08A71E10(game, self, holder);
 }
 
 // Class setup of the object a0: refreshes its +0x38 and registers its properties and accessors.
-GT_FUNCTION(0x08A89B78u, func_08A89B78, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A89B78u, hException_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     replace_field_38_099(game.rt, game.ctx, object, text_08CB1B08, frame.at(0x0u));
     func_08B8850C(game, object, &g_08CF6F14, 0x08A89E08u);

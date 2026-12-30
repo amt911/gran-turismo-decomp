@@ -16,7 +16,7 @@ namespace {
 void property_pair(Game &game, u32 out, u32 handle_source, u32 count, u32 source, u32 get_fn, u32 set_fn) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], sp, 0u);
-    func_088248E4(game, &sp[1], handle_source);
+    mRaceOperator_holder_from(game, &sp[1], handle_source);
     const u32 object = sp[1];
     if (object == 0u) gt_core_null_object_check(game);
     const u32 holder = word(game, object + 0x14u);

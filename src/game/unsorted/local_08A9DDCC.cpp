@@ -35,7 +35,7 @@ void release_block_08A9DDCC(Game &game, u32 slot, u32 sink) {
 // (0x08B28DC4) are released, then the shared blocks at +0x48 (sink sp + 1) and +0x44 (sink sp), the four temporaries at
 // +0x40, +0x3C, +0x38 and +0x34, the blocks at +0x2C (0x08C2F9F0) and +0x24 (0x08C2F9A4), the list at +0xC
 // (0x08C301B0 with the word at +0x14), and finally this itself goes to 0x08A5BB5C and to 0x08A5BC54(0x80, 4).
-GT_FUNCTION(0x08A9DDCCu, func_08A9DDCC, Void, (Game &game, Ptr<Object_08A9CEFC> self)) {
+GT_FUNCTION(0x08A9DDCCu, Class_08CD48C0_destroy_and_free, Void, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD48C0;
     func_08A9DCB0(game, 1u);

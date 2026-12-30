@@ -493,9 +493,9 @@ GT_FUNCTION(0x088A4F94u, func_088A4F94, Word, (Game &game, Ptr<Object_088A4F94> 
     return methods_08CC2AE8;
 }
 
-// func_088A53E4(this): destructor — vtable 0x08CC2BD0, the three 384-byte members at +0x38 destroyed
+// Class_08CC2BD0_destroy_and_free(this): destructor — vtable 0x08CC2BD0, the three 384-byte members at +0x38 destroyed
 // (func_08932448, last first), then operator_delete(this).
-GT_FUNCTION(0x088A53E4u, func_088A53E4, Void, (Game &game, Ptr<Object_088A532C> self)) {
+GT_FUNCTION(0x088A53E4u, Class_08CC2BD0_destroy_and_free, Void, (Game &game, Ptr<Object_088A532C> self)) {
     self->f0 = methods_08CC2BD0;
     if (self + 56u != 0u) {
         GT_FRAME(0x10u);

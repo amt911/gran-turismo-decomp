@@ -132,12 +132,12 @@ GT_FUNCTION(0x08A2C248u, func_08A2C248, Word, (Game &game)) {
 }
 
 // Copies the static data at 0x08CF6ED8 into `out` with 0x08A76AB4, then goes on in 0x08A2D22C(out, source).
-GT_FUNCTION(0x08A2D338u, func_08A2D338, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A2D338u, mPDINetworkUserId_holder_from_2, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, out, &g_08CF6ED8);
     }
-    func_08A2D22C(game, out, source);
+    mPDINetworkUserId_take_or_empty(game, out, source);
 }
 
 // Constructor of the object (vtable 0x08CBE590) that also creates the singleton at 0x08CF6648 the first time.

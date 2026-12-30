@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B0F780u, func_08B0F780, Word, (Game &game, u32 key, u32 field_98
         if (error != 0u) result = 0u - error;
         func_08B0EA58(game, entry);
     }
-    func_08B0DDF0(game, scope);
+    Class_08CD7C38_destroy(game, scope);
     return result;
 }
 

@@ -58,17 +58,17 @@ GT_FUNCTION(0x089C6760u, func_089C6760, Word, (Game &game, Ptr<Object_089C6610> 
 
 // Tail-calls 0x089C7710 with the global pointer at 0x08CF4E90 as a0.
 GT_FUNCTION(0x089C79E4u, mManager_fill_class, Word, (Game &game)) {
-    return func_089C7710(game, g_08CF4E90);
+    return mManager_register_members(game, g_08CF4E90);
 }
 
 // Tail-calls 0x089C84D8 with the global pointer at 0x08CF4E78 as a0.
 GT_FUNCTION(0x089C85A0u, mUpdateContextPSP_fill_class, Word, (Game &game)) {
-    return func_089C84D8(game, g_08CF4E78);
+    return mUpdateContextPSP_register_members(game, g_08CF4E78);
 }
 
 // Tail-calls 0x089C85AC with the global pointer at 0x08CF4E60 as a0.
 GT_FUNCTION(0x089C8674u, mRenderContextPSP_fill_class, Word, (Game &game)) {
-    return func_089C85AC(game, g_08CF4E60);
+    return mRenderContextPSP_register_members(game, g_08CF4E60);
 }
 
 GT_FUNCTION(0x089C8B14u, func_089C8B14, Word, (Game &game, Ptr<Object_089C8B14> result, u32, Ptr<Object_089C8B14_2> name)) {
@@ -101,23 +101,23 @@ GT_FUNCTION(0x089C8B14u, func_089C8B14, Word, (Game &game, Ptr<Object_089C8B14> 
 }
 
 // Tail-calls 0x089CA7B0 with a0 = 1 and a1 = 0xFFFF.
-GT_FUNCTION(0x089CA940u, func_089CA940, Word, (Game &game)) {
+GT_FUNCTION(0x089CA940u, mMBox_enlist_at_start, Word, (Game &game)) {
     return mMBox_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x089CAEA0 with the global pointer at 0x08CF4EE4 as a0.
 GT_FUNCTION(0x089CAF80u, mMBox_fill_class, Word, (Game &game)) {
-    return func_089CAEA0(game, g_08CF4EE4);
+    return mMBox_register_members(game, g_08CF4EE4);
 }
 
 // Calls 0x08C021D0; when the word at result + 0x14 is zero, tail-calls 0x08A0E050 with a0 (self). Otherwise returns.
-GT_FUNCTION(0x089CB0C0u, func_089CB0C0, Word, (Game &game, Ptr<Object_08966DA4> self)) {
+GT_FUNCTION(0x089CB0C0u, mMBox_property_map, Word, (Game &game, Ptr<Object_08966DA4> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089CB0C0_found> found = func_08C021D0(game);
         if (found->f14 != 0u) return found;
     }
-    return func_08A0E050(game, self);
+    return mBox_property_map(game, self);
 }
 
 // Tail-calls 0x089CBF78 with a0 = 1 and a1 = 0xFFFF.

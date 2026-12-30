@@ -139,7 +139,7 @@ GT_FUNCTION(0x089DA994u, mImageShape_enlist_class, Word, (Game &game, u32 select
 
 // Constructor of the object: base class, vtables, six empty 12-byte entries, an empty string, two members, the flag word at
 // +0x140 and three default 16-byte records. Returns the flag word.
-GT_FUNCTION(0x089DE7D4u, func_089DE7D4, Void, (Game &game, Ptr<mImageShape> object)) {
+GT_FUNCTION(0x089DE7D4u, mImageShape_construct, Void, (Game &game, Ptr<mImageShape> object)) {
     GT_FRAME(0x10u);
     func_0896BDF8(game, pointer_cast<mWidget>(object));
     object->f0 = methods_08CBC738;

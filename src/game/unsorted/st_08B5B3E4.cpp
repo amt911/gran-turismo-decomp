@@ -52,7 +52,7 @@ using namespace st_08B5B3E4;
 // Sets the vtable word at self (a0) to 0x08CDAE40. The node behind self (link word at +4, less 0xC) is unlinked when it is
 // not the list head 0x08D77498: 0x08B60804(link - 4, -1) runs and, when it returns <= 0, 0x08C74884(node, sp). Then
 // 0x08B640F4(self) and 0x08B64654(self) run; v0 is the last call's.
-GT_FUNCTION(0x08B5B3E4u, func_08B5B3E4, Void, (Game &game, Ptr<Object_08B5B3DC> self)) {
+GT_FUNCTION(0x08B5B3E4u, IosFailure_destroy_and_free, Void, (Game &game, Ptr<Object_08B5B3DC> self)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const u32 link = self->f4;

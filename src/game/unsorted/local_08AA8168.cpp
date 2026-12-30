@@ -120,7 +120,7 @@ void parse_text(Game &game, Frame &frame, u32 out, u32 cursor_slot, u32 counts_s
     const u32 counter_address = frame.at(0x10u);
     const u32 text_slot = frame.at(0x14u);
 
-    func_08A98A70(game, out);
+    hArray_new_object(game, out);
 
     u32 cursor = word(game, cursor_slot);
 

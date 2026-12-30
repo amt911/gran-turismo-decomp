@@ -253,7 +253,7 @@ GT_FUNCTION(0x0886C638u, func_0886C638, Word, (Game &game, Ptr<Object_0886AF24> 
 
 // Destructor of the object (a0): stops its three slots and resources 2, 5 and 6, hands the handle at +0x70 back to the
 // object at +0x74 and ends in 0x08B64654.
-GT_FUNCTION(0x0886DE00u, func_0886DE00, Void, (Game &game, Ptr<Object_0886DE00> self)) {
+GT_FUNCTION(0x0886DE00u, Class_08CBF770_destroy_and_free, Void, (Game &game, Ptr<Object_0886DE00> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBF770;

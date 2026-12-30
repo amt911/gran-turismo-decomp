@@ -81,7 +81,7 @@ GT_FUNCTION(0x08AB3168u, adhoc_init_2AF034_readChar, Void, (Game &game, u32 out,
     GT_LOCAL(u32, handle_slot, 0xCu);
     GT_LOCAL(u32, record, 4u);
     GT_LOCAL(u32, text_slot, 8u);
-    func_08AB2D80(game, address_of(handle_slot), source);
+    hTextReader_holder_from(game, address_of(handle_slot), source);
     const Ptr<Object_08A70D40> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 value = func_08AB2BCC(game, handle);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AB4000u, hRegexp_size, Void, (Game &game, u32 owner, u32 source,
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, handle_slot, 4u);
     if (flag != 0u) return;
-    func_08AB3FC0(game, &handle_slot, source);
+    hRegexp_holder_from_2(game, &handle_slot, source);
     const Ptr<Object_08AB3DF0> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 value = func_08AB3DF0(game, handle);
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08AB45B4u, func_08AB45B4, Word, (Game &game, u32, u32 second, u32 
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, handle_slot, 8u);
     const u32 text_slot = frame.at(4u);
-    func_08AB3FC0(game, &handle_slot, second);
+    hRegexp_holder_from_2(game, &handle_slot, second);
     const Ptr<Object_08AB3DF8> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 source = holder->f0;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08AB4864u, func_08AB4864, Void, (Game &game, Ptr<u32> self)) {
     const u32 name_slot = frame.at(4u);
     String_from_text(game, name_slot, table_08C902BC, frame.at(1u));
     const Ptr<hRegexp> node = allocate_memory(game, 0x28u, 4u);
-    func_08AB481C(game, node);
+    hRegexp_construct(game, node);
     put(game, frame.at(8u), node);
     Holder_copy(game, self, frame.at(8u));
     release_string_385(game.rt, game.ctx, word(game, name_slot), frame.at(0u));

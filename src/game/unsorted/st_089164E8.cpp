@@ -200,7 +200,7 @@ GT_FUNCTION(0x0891A8F0u, func_0891A8F0, Void, (Game &game, Ptr<Object_0891A698> 
 
 // Stores the vtable 0x08CC5DC8 at a0 and destroys the 13 objects at a0 + 0x250 + 4*i through their virtual +4 (clearing each word),
 // then tail-calls 0x08925FF8(a0).
-GT_FUNCTION(0x0891FDE8u, func_0891FDE8, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
+GT_FUNCTION(0x0891FDE8u, Class_08CC5DC8_destroy, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     {
         GT_FRAME(0x20u);
         self->f0 = pointer_cast<Object_0891C64C_table>(methods_08CC5DC8);

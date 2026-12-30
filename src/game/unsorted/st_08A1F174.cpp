@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A20EC0u, mStreamPlayer_delay, Word, (Game &game, u32 out, u32 ob
     GT_FRAME(0x20u);
     if (level > 0) {
         GT_LOCAL(u32, holder, 8u);
-        func_08A20CC8(game, &holder, object_reference);
+        mStreamPlayer_holder_from(game, &holder, object_reference);
         const Ptr<Object_08A20EC0_object> object = checked_object_086(game.rt, game.ctx, holder, text_08CAA7F4);
         const Ptr<Object_08A20EC0_source> source = checked_object_086(game.rt, game.ctx, *reference, text_08CAA7EC);
         const Ptr<Object_08A20EC0_table> table = source->f0;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A20EC0u, mStreamPlayer_delay, Word, (Game &game, u32 out, u32 ob
         return gt_core_holder_destroy(game, &holder);
     }
     GT_LOCAL(u32, holder, 0u);
-    func_08A20CC8(game, &holder, object_reference);
+    mStreamPlayer_holder_from(game, &holder, object_reference);
     const Ptr<Object_08A20EC0_object_v2> object = checked_object_086(game.rt, game.ctx, holder, text_08CAA7F4);
     const u32 result = frame.at(4u);
     adhoc_new_float_object(game, result, object->f1C);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A213C0u, MStreamPlayer_load, Void, (Game &game, u32 out, u32 key
     const Ptr<Object_08A213C0_table> table = argument->f0;
     const u32 method = table->fC;
     call_pointer(game, method, {text_holder, argument});
-    func_08A20CC8(game, &lookup_holder, key);
+    mStreamPlayer_holder_from(game, &lookup_holder, key);
     const Ptr<mStreamPlayer> lookup = checked_object_086(game.rt, game.ctx, lookup_holder, text_08CAA7F4);
     const u32 answer = func_08A20AA4(game, lookup, word(game, text_holder));
     adhoc_new_bool_object(game, result_holder, answer);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A21928u, mSoundEffect_default_volume, Word, (Game &game, u32 out
     GT_FRAME(0x30u);
     const u32 result = frame.at(0u);
     GT_LOCAL(u32, holder, 4u);
-    func_08A21818(game, &holder, object_reference);
+    mSoundEffect_holder_from(game, &holder, object_reference);
     const Ptr<Object_08A21928_temporary> temporary = holder;
     if (count > 0) {
         const Ptr<Object_08A21928_object> object = checked_object_086(game.rt, game.ctx, *source, text_08CAA8B4);

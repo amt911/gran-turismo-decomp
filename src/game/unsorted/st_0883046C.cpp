@@ -160,7 +160,7 @@ GT_FUNCTION(0x08833454u, MOrganizer_extractRaceParameterFromGameWorld, Void, (Ga
     const Ptr<Object_08B089DC> node = func_08B0980C(game, root);
     const u32 data = func_08B08AC0(game, node);
     func_088D5108(game, &local_4, data);
-    func_08848DB8(game, address_of(local_0), address_of(local_4));
+    mRaceParameter_new_object_for(game, address_of(local_0), address_of(local_4));
     move_holder_010(game.rt, game.ctx, destination, address_of(local_0));
     func_088D5CF0(game, &local_4);
 }
@@ -204,8 +204,8 @@ GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 source, s32 
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     if (count <= 0) return;
-    func_088354AC(game, address_of(local_0), source);
-    func_08969244(game, address_of(local_4), address_of(list->f0));
+    mRaceFadeActor_holder_from_2(game, address_of(local_0), source);
+    mWidget_holder_from(game, address_of(local_4), address_of(list->f0));
     const Ptr<mRaceFadeActor> record = local_0;
     u32 name = local_4;
     if (record == 0u) {
@@ -218,7 +218,7 @@ GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 source, s32 
         if (second == 0u) gt_core_null_object_check(game);
         const u32 wanted_class = mOrganizer_the_class(game);
         if (gt_game_isInstanceOf(game, second, wanted_class) != 0u) {
-            func_088297A8(game, &local_8, address_of(list->f4));
+            mOrganizer_holder_from(game, &local_8, address_of(list->f4));
             const u32 current = local_0;
             if (current == 0u) gt_core_null_object_check(game);
             move_holder_010(game.rt, game.ctx, current + 0x7Cu, address_of(local_8));
@@ -230,7 +230,7 @@ GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 source, s32 
 
 // Sets up the object (a0): passes a temporary string to its virtual +0x108, replaces the weak reference at +0x38 and
 // registers its handlers and two attribute pairs of member-function descriptors.
-GT_FUNCTION(0x088357A0u, func_088357A0, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x088357A0u, mRaceFadeActor_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32[2], local_8, 8u);
     GT_LOCAL(u32[2], local_10, 0x10u);

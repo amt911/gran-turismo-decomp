@@ -17,7 +17,7 @@ namespace {
 
 // Builds the collection reference in holder, creates the engine from the collection and destroys the holder; returns the engine.
 u32 engine_of(Game &game, u32 holder, u32 reference) {
-    func_0881BD98(game, holder, reference);
+    mCarCollection_holder_from(game, holder, reference);
     const u32 collection = word(game, holder);
     if (collection == 0u) gt_core_null_object_check(game);
     const u32 engine = func_0881B068(game, collection);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x0881E9C4u, MCarCollection_getIndexFavorite, Word, (Game &game, u32
 
 // Stores the float returned by the object's virtual slot 0x54 into self + 0x14; a1 points to the holder whose object is
 // used, and a null object is reported to 0x08A5BB7C first.
-GT_FUNCTION(0x08A87BD4u, func_08A87BD4, Word, (Game &game, Ptr<hFloat> self, Ptr<Object_08A87BD4_1> holder)) {
+GT_FUNCTION(0x08A87BD4u, hFloat_assign_value, Word, (Game &game, Ptr<hFloat> self, Ptr<Object_08A87BD4_1> holder)) {
     const u32 object = holder->f0;
     GT_FRAME(0x10u);
     if (object == 0u) gt_core_null_object_check(game);

@@ -21,7 +21,7 @@ GT_FUNCTION(0x089C121Cu, MMovieFace_reserveName, Word, (Game &game, u32, u32 rec
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    func_089BEE4C(game, address_of(local_8), receiver);
+    mMovieFace_holder_from(game, address_of(local_8), receiver);
     const Ptr<Object_089C121C_target> target = local_8;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;

@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B1DEB4u, func_08B1DEB4, DoubleWord, (Game &game, Ptr<Object_08B1
 
 // money_put::put for a digit string: copies the iterator at a1 and calls the international (flag byte a2 set, 0x08C6500C) or
 // local (0x08C65724) formatter with ios a3, fill character t0 and digits t1. Returns the iterator it gives back.
-GT_FUNCTION(0x08C65E3Cu, func_08C65E3C, DoubleWord, (Game &game, Ptr<Object_08C593D8> self, Ptr<Object_08C65E3C_1> source, u32 flag, Ptr<Object_08C6500C_2> ios, u32 fill, Ptr<Object_08C6500C_4> digits)) {
+GT_FUNCTION(0x08C65E3Cu, MoneyPut_do_put_text, DoubleWord, (Game &game, Ptr<Object_08C593D8> self, Ptr<Object_08C65E3C_1> source, u32 flag, Ptr<Object_08C6500C_2> ios, u32 fill, Ptr<Object_08C6500C_4> digits)) {
     GT_FRAME(0x30u);
     const u32 result = frame.at(0u);
     const u32 iterator = frame.at(8u);

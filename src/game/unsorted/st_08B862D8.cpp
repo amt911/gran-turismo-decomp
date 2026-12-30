@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B86BE8u, func_08B86BE8, Void, (Game &game, Ptr<Object_0881B068> 
 }
 
 // Forwards the call to the object at self+0x14: its vtable method at +0x120 (checked with 0x08A5BB7C when null), tail call.
-GT_FUNCTION(0x08B86D74u, func_08B86D74, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
+GT_FUNCTION(0x08B86D74u, stRecord_byte_count, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) gt_core_null_object_check(game);

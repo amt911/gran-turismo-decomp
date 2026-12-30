@@ -16,7 +16,7 @@ namespace {
 
 // Fills the holder from `source`, converts the object it holds and releases the holder.
 static u32 resolve_object(Game &game, u32 holder, u32 source) {
-    func_088547C4(game, holder, source);
+    mCarParameter_holder_from(game, holder, source);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08854678(game, object);

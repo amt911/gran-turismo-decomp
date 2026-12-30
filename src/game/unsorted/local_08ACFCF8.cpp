@@ -72,12 +72,12 @@ void destroy_container(Game &game, u32 container) {
 
 } // namespace
 
-GT_FUNCTION(0x08ACFCF8u, func_08ACFCF8, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
+GT_FUNCTION(0x08ACFCF8u, Class_08CD6B38_destroy, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD6B38;
     func_08B1BFAC(game, self + 0x5F8u);
     func_08B1BFAC(game, self + 0x528u);
-    func_08AFB0F8(game, self + 0x44Cu);
+    Class_08CD77F0_destroy(game, self + 0x44Cu);
     const Ptr<Object_08AFA5C0> high = self + 0x2A4u;
     if (high != 0u && high != self + 0x44Cu) {
         Ptr<Object_08AFA5C0> end = self + 0x44Cu;

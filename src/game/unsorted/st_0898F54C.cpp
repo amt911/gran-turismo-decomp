@@ -103,7 +103,7 @@ GT_FUNCTION(0x0898F54Cu, mTextBoxFace_scale_y, Word, (Game &game, u32 out, u32 r
     GT_FRAME(0x20u);
     if (count > 0) {
         GT_LOCAL(u32, handle, 0u);
-        func_0898E170(game, address_of(handle), receiver);
+        mTextBoxFace_holder_from(game, address_of(handle), receiver);
         const Ptr<Object_0898F54C_holder> holder = handle;
         if (holder == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0898F54C_object> object = source->f0;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x0898F54Cu, mTextBoxFace_scale_y, Word, (Game &game, u32 out, u32 r
         return gt_core_holder_destroy(game, &handle);
     }
     GT_LOCAL(u32, handle, 4u);
-    func_0898E170(game, address_of(handle), receiver);
+    mTextBoxFace_holder_from(game, address_of(handle), receiver);
     const Ptr<Object_0898F54C_holder_v2> holder = handle;
     if (holder == 0u) gt_core_null_object_check(game);
     const float value = holder->f1F0;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08993F6Cu, mScrollbar_destroy_and_free, Void, (Game &game, Ptr<mSc
 
 // Sets up the object: passes the string at 0x08CA4160 to its virtual +0x108, replaces the weak member +0x38 with a new
 // object from 0x08A0CF80 and registers the handler 0x08993CAC.
-GT_FUNCTION(0x08993FCCu, func_08993FCC, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08993FCCu, mScrollbar_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     apply_string_344(game.rt, game.ctx, frame, object, text_08CA4160);
     const u32 created = mBox_the_class(game);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08994D78u, func_08994D78, Word, (Game &game, Ptr<mScrollable> obje
 
 // Sets up the object: passes the string at 0x08CA41DC to its virtual +0x108, replaces the weak member +0x38 with a new
 // object from 0x08A003B4 and registers three handlers.
-GT_FUNCTION(0x08994E6Cu, func_08994E6C, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08994E6Cu, mScrollable_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     apply_string_344(game.rt, game.ctx, frame, object, text_08CA41DC);
     const u32 created = mComposite_the_class(game);

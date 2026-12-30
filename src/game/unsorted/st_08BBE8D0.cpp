@@ -274,7 +274,7 @@ GT_FUNCTION(0x08BC1CB4u, func_08BC1CB4, Void, (Game &game, Ptr<Object_08BBCFA0> 
 
 // Destructor of the object at a0: when the member at +4 is set, removes from it (0x08BC1CB4) the name built from +8
 // (0x08B93CD8); then the base destructor 0x08B64654.
-GT_FUNCTION(0x08BC1E90u, func_08BC1E90, Void, (Game &game, Ptr<Object_08BC1DFC> object)) {
+GT_FUNCTION(0x08BC1E90u, Class_08CC5270_destroy_and_free, Void, (Game &game, Ptr<Object_08BC1DFC> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B93CD8, local_4, 4u);
     const Ptr<Object_08BBCFA0> member = object->f4;

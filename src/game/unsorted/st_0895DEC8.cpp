@@ -35,9 +35,9 @@ static u32 forward_holders_053(Game &game, u32 target_source, u32 mode, u32 sour
         GT_LOCAL(u32, target_holder, 8u);
         GT_LOCAL(u32, first_holder, 4u);
         GT_LOCAL(u32, second_holder, 0u);
-        func_08969244(game, address_of(target_holder), target_source);
-        func_08A0FD80(game, address_of(first_holder), source);
-        func_08A0FD80(game, address_of(second_holder), source + 4u);
+        mWidget_holder_from(game, address_of(target_holder), target_source);
+        mActor_holder_from_2(game, address_of(first_holder), source);
+        mActor_holder_from_2(game, address_of(second_holder), source + 4u);
         const u32 object = target_holder;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, slot, {object, 0u, first_holder, second_holder});
@@ -50,10 +50,10 @@ static u32 forward_holders_053(Game &game, u32 target_source, u32 mode, u32 sour
     GT_LOCAL(u32, first_holder, 4u);
     GT_LOCAL(u32, second_holder, 8u);
     GT_LOCAL(u32, third_holder, 0xCu);
-    func_08969244(game, address_of(target_holder), target_source);
-    func_089AB370(game, &first_holder, source);
-    func_08A0FD80(game, address_of(second_holder), source + 4u);
-    func_08A0FD80(game, address_of(third_holder), source + 8u);
+    mWidget_holder_from(game, address_of(target_holder), target_source);
+    mRenderContext_holder_from(game, &first_holder, source);
+    mActor_holder_from_2(game, address_of(second_holder), source + 4u);
+    mActor_holder_from_2(game, address_of(third_holder), source + 8u);
     const u32 object = target_holder;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, slot, {object, first_holder, second_holder, third_holder});

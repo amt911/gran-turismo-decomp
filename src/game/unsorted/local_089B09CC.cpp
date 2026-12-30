@@ -222,7 +222,7 @@ GT_FUNCTION(0x089EED04u, mGraphFace_points, Word, (Game &game, u32 self, u32 obj
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
-    func_089EE140(game, address_of(local_18), object_holder);
+    mGraphFace_holder_from(game, address_of(local_18), object_holder);
     Ptr<Object_089EED04_original> owner = local_18;
     if (count > 0) {
         u32 value = values->f0;
@@ -231,7 +231,7 @@ GT_FUNCTION(0x089EED04u, mGraphFace_points, Word, (Game &game, u32 self, u32 obj
         if (gt_game_isInstanceOf(game, value, array_class) != 0u) {
             const Ptr<Object_089EED04_target> target = local_18;
             if (target == 0u) gt_core_null_object_check(game);
-            func_08A98674(game, &local_20, values);
+            hArray_holder_from(game, &local_20, values);
             Ptr<Object_089EED04_array> array = local_20;
             if (array == 0u) gt_core_null_object_check(game);
             Ptr<Object_089EED04_out> out = address_of(target->f268);
@@ -245,7 +245,7 @@ GT_FUNCTION(0x089EED04u, mGraphFace_points, Word, (Game &game, u32 self, u32 obj
                 Ptr<Object_089EED04_object> object = local_20;
                 if (object == 0u) gt_core_null_object_check(game);
                 call_pointer(game, word(game, object->f0 + 0x84u), {address_of(local_14), object, static_cast<u32>(index)});
-                func_08A98674(game, &local_1C, &local_14);
+                hArray_holder_from(game, &local_1C, &local_14);
                 gt_core_holder_destroy(game, &local_14.f0);
                 object = local_1C;
                 if (object == 0u) gt_core_null_object_check(game);
@@ -274,7 +274,7 @@ GT_FUNCTION(0x089EED04u, mGraphFace_points, Word, (Game &game, u32 self, u32 obj
             if (value == 0u) gt_core_null_object_check(game);
             const u32 resource_class = mBlob_the_class(game);
             if (gt_game_isInstanceOf(game, value, resource_class) != 0u) {
-                func_08A449B8(game, &local_8, values);
+                mBlob_holder_from_2(game, &local_8, values);
                 const Ptr<Object_089EED04_holder> holder = local_8;
                 if (holder == 0u) gt_core_null_object_check(game);
                 const Ptr<Object_089EDA30_1> data = holder->f14;
@@ -294,10 +294,10 @@ GT_FUNCTION(0x089EED04u, mGraphFace_points, Word, (Game &game, u32 self, u32 obj
         }
         const s32 size = static_cast<s32>(original->f264);
         if (owner == 0u) gt_core_null_object_check(game);
-        func_08A98A70(game, &local_1C);
+        hArray_new_object(game, &local_1C);
         Ptr<Object_089EED04_in> in = address_of(owner->f268);
         for (s32 index = 0; index < size;) {
-            func_08A98A70(game, &local_20);
+            hArray_new_object(game, &local_20);
             Ptr<Object_08B8A03C> object = local_20;
             if (object == 0u) gt_core_null_object_check(game);
             float number = in->f0;

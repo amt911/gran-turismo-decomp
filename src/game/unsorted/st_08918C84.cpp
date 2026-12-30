@@ -58,7 +58,7 @@ GT_FUNCTION(0x08918C84u, func_08918C84, Word, (Game &game, u32, Ptr<Object_08907
 
 // Destructor: releases the object owned at +0x204 through its second virtual, puts the base vtable on the members, then runs
 // 0x08925FF8 and tail-calls 0x08B64654 on the object.
-GT_FUNCTION(0x0891A3C8u, func_0891A3C8, Void, (Game &game, Ptr<Object_08918B40> self)) {
+GT_FUNCTION(0x0891A3C8u, Class_08CC5AE8_destroy_and_free, Void, (Game &game, Ptr<Object_08918B40> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0891A698> owned = self->f204;

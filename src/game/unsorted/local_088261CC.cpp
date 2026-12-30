@@ -79,7 +79,7 @@ void init_member_copy(Game &game, u32 dest, u32 source, u32 count, u32 holder_po
     GT_FRAME(0x30u);
     GT_LOCAL(u32, slot, 4u);
     GT_LOCAL(u32, result, 0u);
-    func_088248E4(game, &slot, source);
+    mRaceOperator_holder_from(game, &slot, source);
     const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 member = word(game, object + 0x14u);

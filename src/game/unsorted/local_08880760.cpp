@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B0C844u, func_08B0C844, Word, (Game &game, Ptr<Object_08AC0290_1
         GT_FRAME(0x10u);
         object->f0 = methods_08CD7B80;
         func_08B0C778(game, object);
-        func_08B0DDF0(game, address_of(object->f20));
+        Class_08CD7C38_destroy(game, address_of(object->f20));
     }
     return func_08B0C1D8(game, pointer_cast<Object_08B0C1D8>(object));
 }
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B447D4u, func_08B447D4, Word, (Game &game, Ptr<Object_08B08450> 
         object->f0 = pointer_cast<Object_088EAB7C_vtable>(methods_08CDA9A0);
         func_08B404C8(game, object);
         LightMutex_delete_mutex(game, object + 0x12Cu);
-        func_08B2C3BC(game, address_of(object->fCC));
+        Class_08CDA710_destroy(game, address_of(object->fCC));
     }
     return func_08B08420(game, pointer_cast<Object_08B08420>(object));
 }

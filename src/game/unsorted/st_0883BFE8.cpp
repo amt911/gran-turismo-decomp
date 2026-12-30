@@ -97,7 +97,7 @@ GT_FUNCTION(0x0883C4B4u, MSpecDB_getCarColorRGB, Void, (Game &game, u32 out, s32
     put_float(game, record + 8u, 1.0f);
     put_float(game, record + 4u, 1.0f);
     func_089641DC(game, record, colour);
-    func_08A042F4(game, &holder, record);
+    mColorObject_new_object_for_2(game, &holder, record);
     move_holder_012(game.rt, game.ctx, out, address_of(holder));
     func_08932448(game);
 }

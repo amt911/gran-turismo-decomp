@@ -63,7 +63,7 @@ static u32 float_attribute_060(Game &game, u32 destination, u32 context, u32 mod
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, object_holder, 4u);
-        func_089896CC(game, address_of(object_holder), context);
+        mTextFace_holder_from(game, address_of(object_holder), context);
         const u32 object = object_holder;
         if (object == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, result, 8u);
@@ -75,7 +75,7 @@ static u32 float_attribute_060(Game &game, u32 destination, u32 context, u32 mod
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, object_holder, 0u);
-    func_089896CC(game, address_of(object_holder), context);
+    mTextFace_holder_from(game, address_of(object_holder), context);
     const u32 object = object_holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 source = word(game, source_cell);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x0898B53Cu, mTextFace_font, Word, (Game &game, u32 destination, u32
     GT_FRAME(0x40u);
     if (mode == 0u) {
         GT_LOCAL(u32, object_holder, 0xCu);
-        func_089896CC(game, address_of(object_holder), context);
+        mTextFace_holder_from(game, address_of(object_holder), context);
         const Ptr<Object_0898B53C_object> object = object_holder;
         GT_LOCAL(u32, result, 0x10u);
         if (object == 0u) gt_core_null_object_check(game);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x0898B53Cu, mTextFace_font, Word, (Game &game, u32 destination, u32
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, object_holder, 8u);
-    func_089896CC(game, address_of(object_holder), context);
+    mTextFace_holder_from(game, address_of(object_holder), context);
     const Ptr<Object_0898B53C_object_v2> object = object_holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 source = source_cell->f0;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x0898BDB4u, mTextFace_align, Word, (Game &game, u32 destination, u3
         if (mode != 1u) return 1u;
     }
     GT_LOCAL(u32, object_holder, 8u);
-    func_089896CC(game, address_of(object_holder), context);
+    mTextFace_holder_from(game, address_of(object_holder), context);
     if (mode == 0u) {
         Ptr<Object_0898BDB4_object> object = object_holder;
         if (object == 0u) gt_core_null_object_check(game);
@@ -191,7 +191,7 @@ GT_FUNCTION(0x0898CC60u, mTextFace_line_height, Word, (Game &game, u32 destinati
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, object_holder, 4u);
-        func_089896CC(game, address_of(object_holder), context);
+        mTextFace_holder_from(game, address_of(object_holder), context);
         const Ptr<Object_0898CC60_object> object = object_holder;
         if (object == 0u) gt_core_null_object_check(game);
         const float value = func_089833AC(game, address_of(object->fF0));
@@ -204,7 +204,7 @@ GT_FUNCTION(0x0898CC60u, mTextFace_line_height, Word, (Game &game, u32 destinati
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, object_holder, 0u);
-    func_089896CC(game, address_of(object_holder), context);
+    mTextFace_holder_from(game, address_of(object_holder), context);
     const u32 object = object_holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 source = source_cell->f0;

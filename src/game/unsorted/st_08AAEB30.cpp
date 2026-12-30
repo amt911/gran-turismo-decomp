@@ -68,12 +68,12 @@ GT_FUNCTION(0x08AB2B50u, func_08AB2B50, Word, (Game &game, Ptr<Object_08A70D40> 
 }
 
 // Runs 0x08A70EC8 on a0 with the data at 0x08CF6ED8, then continues in 0x08AB2CD4(a0, a1).
-GT_FUNCTION(0x08AB2D80u, func_08AB2D80, Void, (Game &game, u32 object, Ptr<Object_08AB2CD4_1> source)) {
+GT_FUNCTION(0x08AB2D80u, hTextReader_holder_from, Void, (Game &game, u32 object, Ptr<Object_08AB2CD4_1> source)) {
     {
         GT_FRAME(0x10u);
         func_08A70EC8(game, object, &g_08CF6ED8);
     }
-    func_08AB2CD4(game, object, source);
+    hTextReader_take_or_empty(game, object, source);
 }
 
 // Iterator step on a0: the 64-bit result of virtual +0x40 of entry [+0x2C] of the table +0x28 (0 when the entry is null or
@@ -134,12 +134,12 @@ GT_FUNCTION(0x08AB3774u, func_08AB3774, DoubleWord, (Game &game, Ptr<Object_08AB
 }
 
 // Runs 0x08A76AB4 on a0 with the data at 0x08CF6ED8, then continues in 0x08AB3EB4(a0, a1).
-GT_FUNCTION(0x08AB3FC0u, func_08AB3FC0, Void, (Game &game, Ptr<u32> object, u32 source)) {
+GT_FUNCTION(0x08AB3FC0u, hRegexp_holder_from_2, Void, (Game &game, Ptr<u32> object, u32 source)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, object, &g_08CF6ED8);
     }
-    func_08AB3EB4(game, object, source);
+    hRegexp_take_or_empty(game, object, source);
 }
 
 // Makes the string at a0 (empty at first) from part a2 of a1: the 8-byte [first, end) entries at +0x1C (count +0x18) cut

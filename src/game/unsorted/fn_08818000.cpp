@@ -33,7 +33,7 @@ using namespace structured;
 GT_FUNCTION(0x0881800Cu, MCalendar_incDate, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08817FCC(game, &local_0, source);
+    mCalendar_holder_from(game, &local_0, source);
     const u32 object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08817A0C> value = func_08817A54(game, object);
@@ -41,11 +41,11 @@ GT_FUNCTION(0x0881800Cu, MCalendar_incDate, Word, (Game &game, u32, u32 source))
     return Calendar_incDate(game, value);
 }
 
-// func_08818064() -> func_08817960(func_08817A54(the object a holder made by func_08817FCC gives)); the holder released.
+// func_08818064() -> func_08817960(func_08817A54(the object a holder made by mCalendar_holder_from gives)); the holder released.
 GT_FUNCTION(0x08818064u, func_08818064, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    (void)func_08817FCC(game, &local_0, source);
+    (void)mCalendar_holder_from(game, &local_0, source);
     const u32 object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const Ptr<u32> value = func_08817A54(game, object);
@@ -53,12 +53,12 @@ GT_FUNCTION(0x08818064u, func_08818064, Word, (Game &game, u32, u32 source)) {
     return func_08817960(game, value);
 }
 
-GT_FUNCTION(0x088180BCu, func_088180BC, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
+GT_FUNCTION(0x088180BCu, mCalendar_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, self, &g_08CF6ED8);
     }
-    return func_08817F20(game, self, argument_value);
+    return mCalendar_take_or_empty(game, self, argument_value);
 }
 
 // 0x088187AC (a0 = output, value = a count, a2 = pointer to a source word): with a positive count the source's virtual
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08818C38u, MCalendar_dayToDate, Void, (Game &game, u32 out, s32 co
     const u32 packed = func_08B1B420(game, value);
     put(game, frame.at(0x30u), packed);
     put(game, frame.at(0x40u), packed);
-    func_08A813F4(game, result_string);
+    hMap_new_object(game, result_string);
     Ptr<Object_08818C38_target> target = word(game, result_string);
     const auto append = [&](u32 name, u32 name_at, u32 text_at, u32 flag_at, u32 number_at, const auto &number, u32 release_at) {
         if (target == 0u) gt_core_null_object_check(game);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08818F28u, MCalendar_putRunCourseEvent, Void, (Game &game, u32, u3
         return;
     }
 
-    func_08817FCC(game, frame.at(0x18u), source);
+    mCalendar_holder_from(game, frame.at(0x18u), source);
     const u32 name = word(game, frame.at(0x18u));
     if (name == 0u) gt_core_null_object_check(game);
     const u32 id = func_08817A54(game, name);
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08818F28u, MCalendar_putRunCourseEvent, Void, (Game &game, u32, u3
 // Sets the object's vtable (0x08CBE1F0) and a block from 0x08B62344(0x39E4) (its +4 passed to 0x08B89CD4, the block kept at +0x14).
 // When the byte at 0x08D75118 is clear it takes the guard there (0x08B6441C; the slot at 0x08D75120 then gets vtable 0x08CBE310 and
 // the guard is released by 0x08B64494). The slot 0x08D75120 is stored at +0x18.
-GT_FUNCTION(0x0881A5B4u, func_0881A5B4, Void, (Game &game, Ptr<mCalendar> self)) {
+GT_FUNCTION(0x0881A5B4u, mCalendar_construct, Void, (Game &game, Ptr<mCalendar> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBE1F0;
@@ -220,8 +220,8 @@ GT_FUNCTION(0x0881A5B4u, func_0881A5B4, Void, (Game &game, Ptr<mCalendar> self))
     slot->f4 = &g_08D75120;
 }
 
-// Holders made by a builder (build_and_assign): func_0881A6C4 (func_0881A664(local, 0)), adhoc_init_0049D4_load_map_and_array (func_08808F2C(local,
-// a, b, 0, 0)), func_089FCE88 (func_089FCE28(local, 0x08C8DAF8)).
+// Holders made by a builder (build_and_assign): func_0881A6C4 (mCalendar_new_object_for(local, 0)), adhoc_init_0049D4_load_map_and_array (func_08808F2C(local,
+// a, b, 0, 0)), func_089FCE88 (mExternalNode_new_object_for(local, 0x08C8DAF8)).
 GT_FUNCTION(0x0881A6C4u, func_0881A6C4, Void, (Game &game, u32 self)) {
     std::initializer_list<u32> arguments = {0u};
     GT_FRAME(0x20u);
@@ -230,10 +230,10 @@ GT_FUNCTION(0x0881A6C4u, func_0881A6C4, Void, (Game &game, u32 self)) {
     unsigned count = 1;
     for (const u32 argument : arguments) list[count++] = argument;
     switch (count) {
-    case 2: (void)func_0881A664(game, list[0], list[1]); break;
-    case 3: (void)func_0881A664(game, list[0], list[1]); break;
-    case 4: (void)func_0881A664(game, list[0], list[1]); break;
-    default: (void)func_0881A664(game, list[0], list[1]); break;
+    case 2: (void)mCalendar_new_object_for(game, list[0], list[1]); break;
+    case 3: (void)mCalendar_new_object_for(game, list[0], list[1]); break;
+    case 4: (void)mCalendar_new_object_for(game, list[0], list[1]); break;
+    default: (void)mCalendar_new_object_for(game, list[0], list[1]); break;
     }
     if (self != address_of(local_0)) (void)gt_core_holder_reset(game, self, local_0);
     (void)gt_core_holder_destroy(game, &local_0);
@@ -243,10 +243,10 @@ GT_FUNCTION(0x0881A6C4u, func_0881A6C4, Void, (Game &game, u32 self)) {
 // 0x08A76AB4(self, &local). The delay slot of the constructor's jal captures the allocator's answer in s0, so the local
 // and the sink get the block, never the constructor's v0 (the earlier draft stored the constructor's v0, which is the
 // object's vtable: the gate saw a vtable at self+0 and the sink's counters inside .data).
-GT_FUNCTION(0x0881A708u, func_0881A708, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
+GT_FUNCTION(0x0881A708u, mCalendar_new_object_for_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     GT_FRAME(0x20u);
     const Ptr<mCalendar> block = allocate_memory(game, 0x1Cu, 4u);
-    func_0881A5B4(game, block);
+    mCalendar_construct(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));
 }
@@ -343,7 +343,7 @@ GT_FUNCTION(0x0881B054u, mCarCollection_forget_class, Word, (Game &game)) {
     return ((data_08CEAAC0) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x0881B060u, func_0881B060, Word, (Game &game)) {
+GT_FUNCTION(0x0881B060u, mCarCollection_holder_class, Word, (Game &game)) {
     return mCarCollection_the_class(game);
 }
 
@@ -386,13 +386,13 @@ GT_FUNCTION(0x0881BC14u, func_0881BC14, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_4(game, target, source);
 }
 
-GT_FUNCTION(0x0881BCECu, func_0881BCEC, Word, (Game &game, Ptr<u32> out, Ptr<Object_0881BCEC_1> source)) {
+GT_FUNCTION(0x0881BCECu, mCarCollection_take_or_empty, Word, (Game &game, Ptr<u32> out, Ptr<Object_0881BCEC_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
         return 1u;
     }
-    const u32 type = func_0881B060(game);
+    const u32 type = mCarCollection_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
         return 1u;
@@ -410,16 +410,16 @@ GT_FUNCTION(0x0881BCECu, func_0881BCEC, Word, (Game &game, Ptr<u32> out, Ptr<Obj
     return holds;
 }
 
-GT_FUNCTION(0x0881BD98u, func_0881BD98, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x0881BD98u, mCarCollection_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_0881BCEC(game, out, source);
+    mCarCollection_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x0881BE7Cu, func_0881BE7C, Void, (Game &game, u32, u32 source, u32 n, Ptr<Object_0881BE7C_3> x)) {
     if (static_cast<s32>(n) <= 0) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    (void)func_0881BD98(game, &local_0, source);
+    (void)mCarCollection_holder_from(game, &local_0, source);
     const Ptr<Object_0881B068> holder_object = local_0;
     if (holder_object == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_0881A774> value = func_0881B068(game, holder_object);
@@ -430,12 +430,12 @@ GT_FUNCTION(0x0881BE7Cu, func_0881BE7C, Void, (Game &game, u32, u32 source, u32 
     (void)func_0881A7AC(game, value, result);
 }
 
-GT_FUNCTION(0x0881BF1Cu, func_0881BF1C, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
+GT_FUNCTION(0x0881BF1Cu, mCarCollection_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, self, &g_08CF6ED8);
     }
-    return func_0881BCEC(game, self, argument_value);
+    return mCarCollection_take_or_empty(game, self, argument_value);
 }
 
 // Classifies the object args[0] by type, writes its 64-bit car code to *out_code and an extra word to *out_extra (the second object's
@@ -514,7 +514,7 @@ GT_FUNCTION(0x0881BF5Cu, func_0881BF5C, Word, (Game &game, Ptr<s32> owner, u32 m
     object = checked_object(args);
     if (is_a(object, mCarParameter_the_class(game))) {
         GT_LOCAL(u32, holder, 0u);
-        func_088547C4(game, &holder, args);
+        mCarParameter_holder_from(game, &holder, args);
         const Ptr<Object_0881B068> inner = holder;
         if (inner == 0u) gt_core_null_object_check(game);
         const u32 parameter = func_08854678(game, inner);

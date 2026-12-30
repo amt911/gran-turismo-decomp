@@ -357,10 +357,10 @@ GT_FUNCTION(0x08957478u, func_08957478, Void, (Game &game, Ptr<Object_0893C2C0> 
 }
 
 // MRenderContext_translate(out, unused, count, args): out is assigned a value object built from the arguments. count == 2:
-// func_089A354C(frame +0x40, args) fills a string; with args->+4 == 0 the value is the literal 0x08C8C74C (String_from_text +
+// mRootWindow_holder_from(frame +0x40, args) fills a string; with args->+4 == 0 the value is the literal 0x08C8C74C (String_from_text +
 // StringObject_make), else func_08A6C410(frame +0x3C, args + 4) fills a second string, func_089BD608(frame +0x40's object) and
 // func_089B4754(that, +0x3C's object, func_08A6BF80(...)) look something up and, when found, its text becomes the value;
-// otherwise out takes the +0x3C value. count >= 3 (else v0 = 1): func_089BB3A8 / func_089BD608 give a key, the object at
+// otherwise out takes the +0x3C value. count >= 3 (else v0 = 1): mNode_holder_from / func_089BD608 give a key, the object at
 // args->+4 fills frame +0x3C (virtual slot 0xC) and the one at args->+8 (when set) frame +0x40; func_089B3688(key, +0x3C,
 // +0x40 strings) finds the entry whose text becomes the value (String_from_text + StringObject_make) or, without one, out takes
 // *(args + 8). The frame strings are released at the end (empty rep 0x08D74FD0, release String_free_block).
@@ -380,7 +380,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
         release_string(game, frame.at(string), kEmpty, kRelease, frame.at(release_tag));
     };
     if (count == 2u) {
-        func_089A354C(game, address_of(local_40), address_of(args->f0));
+        mRootWindow_holder_from(game, address_of(local_40), address_of(args->f0));
         if (args->f4 == 0u) {
             text_value(table_08C8C74C, 0x34u, 0x38u, 0xDu, 7u);
         } else {
@@ -411,7 +411,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
     if (signed_of(count) < 3) {
         return;
     }
-    func_089BB3A8(game, address_of(local_28), args);
+    mNode_holder_from(game, address_of(local_28), args);
     const Ptr<Object_08968668> holder = checked(game, local_28, text_08CA5184);
     const Ptr<Object_089B3448> key = func_089BD608(game, holder);
     gt_core_holder_destroy(game, &local_28);

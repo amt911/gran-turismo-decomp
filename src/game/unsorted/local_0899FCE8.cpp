@@ -44,7 +44,7 @@ void query_and_receive(Game &game, u32 key, u32 count, u32 extra, u32 query, u32
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (static_cast<s32>(count) <= 0) return;
-    func_089AB370(game, &local_4, extra);
+    mRenderContext_holder_from(game, &local_4, extra);
     call_address(game, query, {address_of(local_0), key});
     const u32 object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -211,11 +211,11 @@ GT_FUNCTION(0x08BBEFC8u, func_08BBEFC8, Void, (Game &game, Ptr<Object_088B0AA0> 
     construct_records(game, dest, count, source);
 }
 
-GT_FUNCTION(0x08BC3A40u, func_08BC3A40, Void, (Game &game, Ptr<Object_08BBE3D0> self)) {
+GT_FUNCTION(0x08BC3A40u, Class_08CC4F50_destroy_and_free, Void, (Game &game, Ptr<Object_08BBE3D0> self)) {
     release_counted_buffer_then_base(game, self, methods_08CC4F50, &g_08D77498, 0x08C74884u);
 }
 
-GT_FUNCTION(0x08BC3BC0u, func_08BC3BC0, Void, (Game &game, Ptr<Object_08BBDC2C> self)) {
+GT_FUNCTION(0x08BC3BC0u, Class_08CC4F08_destroy_and_free, Void, (Game &game, Ptr<Object_08BBDC2C> self)) {
     release_counted_buffer_then_base(game, self, methods_08CC4F08, data_08D75298, 0x08B93554u);
 }
 
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08C5A09Cu, func_08C5A09C, Word, (Game &game, Ptr<Object_08B610C0> 
     return release_members_then_base(game, self);
 }
 
-GT_FUNCTION(0x08C5A130u, func_08C5A130, Word, (Game &game, Ptr<Object_08B610C0> self)) {
+GT_FUNCTION(0x08C5A130u, Timepunct_destroy, Word, (Game &game, Ptr<Object_08B610C0> self)) {
     return release_members_then_base(game, self);
 }
 

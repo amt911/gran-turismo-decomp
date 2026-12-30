@@ -41,7 +41,7 @@ GT_FUNCTION(0x0881C89Cu, func_0881C89C, Void, (Game &game, Ptr<Object_0881C89C> 
     GT_LOCAL(u32, key_slot, 0x18u);
     GT_LOCAL(u32, text_slot, 0xCu);
     const s32 count = static_cast<s32>(table->f0);
-    func_08A813F4(game, pointer_cast<u32>(self));
+    hMap_new_object(game, pointer_cast<u32>(self));
     if (count > 0) {
         for (s32 index = 0; index != count; ++index) {
             const Ptr<Object_0881C89C_record> records = table->f30;

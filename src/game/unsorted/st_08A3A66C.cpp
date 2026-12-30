@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A3AB70u, func_08A3AB70, Void, (Game &game, u32, u32 source, s32 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    func_08A3A9D0(game, &local_0, source);
+    mMusic_holder_from(game, &local_0, source);
     const Ptr<Object_08A3AB70_record> record = local_0;
     if (record == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A3AB70_object> object = value_holder->f0;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08A3AD70u, MMusic_fadeout, Word, (Game &game, u32, u32 source, s32
         low_word_before(game, method);
         scale = call_pointer(game, method, {object}).f0;
     }
-    func_08A3A9D0(game, &local_0, source);
+    mMusic_holder_from(game, &local_0, source);
     const Ptr<mMusic> record = local_0;
     if (record == 0u) gt_core_null_object_check(game);
     func_08A3A480(game, record, scale);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A3B4B4u, MMusic_setCurrentVolume, Void, (Game &game, u32, u32 so
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    func_08A3A9D0(game, &local_0, source);
+    mMusic_holder_from(game, &local_0, source);
     const Ptr<Object_08A3A7C8> record = local_0;
     if (record == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A3B4B4_object> object = value_holder->f0;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A3D0A4u, func_08A3D0A4, Word, (Game &game, u32 destination)) {
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, created, 4u);
     const Ptr<Object_08A3CB7C> object = allocate_memory(game, 0x40u, 4u);
-    func_08A3CB7C(game, object);
+    mMonitor_construct(game, object);
     local_0 = object;
     Holder_copy(game, &created, address_of(local_0));
     if (destination != address_of(created)) gt_core_holder_reset(game, destination, created);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08A3D940u, MGpb_beginDecrypt, Void, (Game &game, u32, u32 source, 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    func_08A3D8B0(game, &local_0, source);
+    mGpb_holder_from(game, &local_0, source);
     const Ptr<Object_08A3D940_record> record = local_0;
     if (record == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08B0B154> target = record->f14;
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08A3D940u, MGpb_beginDecrypt, Void, (Game &game, u32, u32 source, 
 
 // Constructor (self, a1): builds the base, makes the 0x1C-byte member at +0x14, initialises once the static object at
 // 0x08D77178 (guard byte 0x08D77170), stores its address at +0x18 and goes on to 0x08A3D710 with the member and a1.
-GT_FUNCTION(0x08A3E7FCu, func_08A3E7FC, Void, (Game &game, Ptr<mGpb> self, u32 source)) {
+GT_FUNCTION(0x08A3E7FCu, mGpb_construct_2, Void, (Game &game, Ptr<mGpb> self, u32 source)) {
     u32 member;
     {
         GT_FRAME(0x20u);

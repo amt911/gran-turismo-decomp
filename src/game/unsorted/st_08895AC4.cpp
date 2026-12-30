@@ -113,11 +113,11 @@ GT_FUNCTION(0x08897190u, func_08897190, Void, (Game &game, Ptr<Object_088970EC> 
         cell->f1 = 0u;
         cell->f2 = 0u;
     }
-    func_08931C38(game, &scratch);
+    Class_08CC67A8_destroy(game, &scratch);
 }
 
 // Destructor: sets the table 0x08CC20A8, destroys the owned objects at +0x38 and +0x30 (virtual +4) and goes on in 0x088F897C.
-GT_FUNCTION(0x088983DCu, func_088983DC, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088983DCu, Class_08CC20A8_destroy, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088C4D5C> first = word(game, self + 0x38u);

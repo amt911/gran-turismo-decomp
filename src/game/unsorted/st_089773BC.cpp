@@ -83,7 +83,7 @@ GT_FUNCTION(0x0897767Cu, func_0897767C, Word, (Game &game, Ptr<mUpdateContext> s
 }
 
 // Calls 0x089776D8 with (1, 0xFFFF).
-GT_FUNCTION(0x08977754u, func_08977754, Void, (Game &game)) {
+GT_FUNCTION(0x08977754u, mUpdateContext_enlist_at_start, Void, (Game &game)) {
     mUpdateContext_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -139,7 +139,7 @@ GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u3
     GT_LOCAL(u32, source_slot, 0x14u);
     const u32 result_slot = frame.at(0u);
     GT_LOCAL(u32, list_slot, 0x28u);
-    func_08978000(game, &source_slot, context_holder);
+    mUpdateContext_holder_from(game, &source_slot, context_holder);
     const Ptr<Object_089772F4> source = source_slot;
     if (source == 0u) gt_core_null_object_check(game);
     func_089772F4(game, source, frame.at(0x18u), &local_1C, &local_20, &local_24);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08979820u, MUpdateContext_addTickCallback, Void, (Game &game, u32 
     GT_LOCAL(u32, source_slot, 0u);
     GT_LOCAL(u32, number_slot, 4u);
     if (count <= 0) return;
-    func_08978000(game, &source_slot, context_holder);
+    mUpdateContext_holder_from(game, &source_slot, context_holder);
     const u32 source = source_slot;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 number = func_089797C0(game, source, key);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08979820u, MUpdateContext_addTickCallback, Void, (Game &game, u32 
 
 // Calls 0x08979D50 on the object the global at 0x08CF4060 points to.
 GT_FUNCTION(0x0897A238u, mUpdateContext_fill_class, Word, (Game &game)) {
-    return func_08979D50(game, g_08CF4060);
+    return mUpdateContext_register_members(game, g_08CF4060);
 }
 
 // Spawns the effects of one cell of the grid: (grid, row, column, effect source). The cell's current kind (0x08977904) and its

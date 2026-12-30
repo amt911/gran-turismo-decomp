@@ -43,7 +43,7 @@ using namespace st_0881F3D4;
 static u32 member_accessor_r500(Game &game, u32 result, u32 self, s32 count, u32 arguments, u32 field) {
     GT_FRAME(0x30u);
     const u32 holder = frame.at(count > 0 ? 8u : 4u);
-    func_0881BD98(game, holder, self);
+    mCarCollection_holder_from(game, holder, self);
     const u32 owner = word(game, holder);
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 record = func_0881B068(game, owner);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x0882736Cu, MRaceOperator_setOtherSlotDriverParameter, Void, (Game 
     if (count < 3) return;
 
     GT_LOCAL(u32, record_holder, 8u);
-    func_088248E4(game, &record_holder, key);
+    mRaceOperator_holder_from(game, &record_holder, key);
     const Ptr<Object_0882736C_record> record = record_holder;
     if (record == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885C250> owner = record->f14;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x0882736Cu, MRaceOperator_setOtherSlotDriverParameter, Void, (Game 
     const u32 second = call_virtual(game, second_object, 0x3Cu, {second_object}).v0;
 
     GT_LOCAL(u32, third_holder, 4u);
-    func_0884D660(game, &third_holder, arguments + 8u);
+    mCarDriverParameter_holder_from(game, &third_holder, arguments + 8u);
     const u32 third_object = third_holder;
     if (third_object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885C1D0_3> third = func_0884D3D8(game, third_object);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08827B98u, MRaceOperator_setSlotDriverParameter, Void, (Game &game
     if (count < 3) return;
 
     GT_LOCAL(u32, record_holder, 8u);
-    func_088248E4(game, &record_holder, key);
+    mRaceOperator_holder_from(game, &record_holder, key);
     const Ptr<Object_08827B98_record> record = record_holder;
     if (record == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885C2C0> owner = record->f14;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08827B98u, MRaceOperator_setSlotDriverParameter, Void, (Game &game
         const u32 second = call_virtual(game, second_object, 0x3Cu, {second_object}).v0;
 
         GT_LOCAL(u32, third_holder, 4u);
-        func_0884D660(game, &third_holder, arguments + 8u);
+        mCarDriverParameter_holder_from(game, &third_holder, arguments + 8u);
         const u32 third_object = third_holder;
         if (third_object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0885C1D0_3> third = func_0884D3D8(game, third_object);

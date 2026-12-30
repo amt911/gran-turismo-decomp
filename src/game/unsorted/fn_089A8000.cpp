@@ -72,7 +72,7 @@ GT_FUNCTION(0x089A88E8u, mRenderContext_forget_class, Word, (Game &game)) {
     return ((data_08CFC9D4) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x089A88F4u, func_089A88F4, Word, (Game &game)) {
+GT_FUNCTION(0x089A88F4u, mRenderContext_holder_class, Word, (Game &game)) {
     return mRenderContext_the_class(game);
 }
 
@@ -1021,13 +1021,13 @@ GT_FUNCTION(0x089AB274u, func_089AB274, Word, (Game &game, Ptr<Object_08809BB0_1
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kStateLock));
 }
 
-GT_FUNCTION(0x089AB2C4u, func_089AB2C4, Word, (Game &game, Ptr<u32> out, Ptr<Object_089AB2C4_1> source)) {
+GT_FUNCTION(0x089AB2C4u, mRenderContext_take_or_empty, Word, (Game &game, Ptr<u32> out, Ptr<Object_089AB2C4_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
         return 1u;
     }
-    const u32 type = func_089A88F4(game);
+    const u32 type = mRenderContext_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
         return 1u;
@@ -1045,16 +1045,16 @@ GT_FUNCTION(0x089AB2C4u, func_089AB2C4, Word, (Game &game, Ptr<u32> out, Ptr<Obj
     return holds;
 }
 
-GT_FUNCTION(0x089AB370u, func_089AB370, Void, (Game &game, Ptr<u32> out, Ptr<Object_089AB2C4_1> source)) {
+GT_FUNCTION(0x089AB370u, mRenderContext_holder_from, Void, (Game &game, Ptr<u32> out, Ptr<Object_089AB2C4_1> source)) {
     Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_089AB2C4(game, out, source);
+    mRenderContext_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x089AB3B0u, MRenderContext_closeOSKeyboard, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
-        func_089AB370(game, slot, source);
+        mRenderContext_holder_from(game, slot, source);
         if (word(game, slot) == 0u) gt_core_null_object_check(game);
         return gt_core_holder_destroy(game, slot);
     }
@@ -1064,7 +1064,7 @@ GT_FUNCTION(0x089AB3B0u, MRenderContext_closeOSKeyboard, Word, (Game &game, u32,
 GT_FUNCTION(0x089AB444u, MRenderContext_flushKeyEvent, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_089AB370(game, &local_0, source);
+    mRenderContext_holder_from(game, &local_0, source);
     const Ptr<Object_089AB444_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08978D3C> member = object->f14;
@@ -1077,7 +1077,7 @@ GT_FUNCTION(0x089AB444u, MRenderContext_flushKeyEvent, Word, (Game &game, u32, u
 GT_FUNCTION(0x089AB49Cu, MRenderContext_filterWidgetEvent, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_089AB370(game, &local_0, source);
+    mRenderContext_holder_from(game, &local_0, source);
     const Ptr<Object_089AB49C_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089771F4> member = object->f14;
@@ -1090,7 +1090,7 @@ GT_FUNCTION(0x089AB49Cu, MRenderContext_filterWidgetEvent, Word, (Game &game, u3
 GT_FUNCTION(0x089AB4F4u, MRenderContext_flushWidgetEvent, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_089AB370(game, &local_0, source);
+    mRenderContext_holder_from(game, &local_0, source);
     const Ptr<Object_089AB4F4_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08978D3C> member = object->f14;
@@ -1137,11 +1137,11 @@ GT_FUNCTION(0x089ABA7Cu, MRenderContext_setMousePositionOnFocus, Word, (Game &ga
     GT_LOCAL(u32, temporary, 4u);
     Ptr<Object_08968668> value = 0u;
     if (count > 0) {
-        func_089A354C(game, address_of(temporary), source);
+        mRootWindow_holder_from(game, address_of(temporary), source);
         value = temporary;
         gt_core_holder_destroy(game, &temporary);
     }
-    func_089AB370(game, &local_0, key);
+    mRenderContext_holder_from(game, &local_0, key);
     const Ptr<Object_089AA48C> record = local_0;
     if (record == 0u) gt_core_null_object_check(game);
     func_089AAB80(game, record, value);
@@ -1149,13 +1149,13 @@ GT_FUNCTION(0x089ABA7Cu, MRenderContext_setMousePositionOnFocus, Word, (Game &ga
 }
 
 // func_089ABB0C(this, const char *name) -> the style this's sheet (+0xB8) has for name (Symbol_from_text /
-// func_08A7BFD0 into the context func_089A5CF0 gives), 0 without a sheet.
+// func_08A7BFD0 into the context mRootWindow_new_object gives), 0 without a sheet.
 GT_FUNCTION(0x089ABB0Cu, func_089ABB0C, Word, (Game &game, Ptr<Object_089ABB0C> self, u32 name)) {
     if (self->fB8 == 0u) return 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    (void)func_089A5CF0(game, address_of(local_4));
+    (void)mRootWindow_new_object(game, address_of(local_4));
     const u32 sheet = self->fB8;
     if (sheet == 0u) (void)gt_core_null_object_check(game);
     (void)Symbol_from_text(game, &local_0, name);

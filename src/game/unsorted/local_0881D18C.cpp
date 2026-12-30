@@ -679,7 +679,7 @@ u32 format_indexed_entry(Game &game, u32 destination, u32 source, u32 index, u32
     GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     if (static_cast<s32>(index) < 2) return static_cast<s32>(index) < 2 ? 1u : 0u;
     GT_LOCAL(u32, handle_slot, 8u);
-    func_0881BD98(game, &handle_slot, source);
+    mCarCollection_holder_from(game, &handle_slot, source);
     const u32 handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 owner = func_0881B068(game, handle);
@@ -725,7 +725,7 @@ GT_FUNCTION(0x088EDEB4u, func_088EDEB4, Word, (Game &game, Ptr<Object_088ECF3C> 
     return send_pending_packets(game, self);
 }
 
-GT_FUNCTION(0x089D0704u, func_089D0704, Void, (Game &game, Ptr<Object_0896E9F4_1> self)) {
+GT_FUNCTION(0x089D0704u, mListBox_construct, Void, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     construct_with_strings(game, self);
 }
 

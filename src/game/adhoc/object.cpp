@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A791A0u, Object_toFloat, Void, (Game &game, u32 out, Ptr<Object_
 GT_FUNCTION(0x08A78C6Cu, Object_isInstanceOf, Void, (Game &game, u32 out, Ptr<Object_08A78C6C_1> self_holder, u32, u32 argv)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, class_holder, 4u);
-    func_08A92548(game, address_of(class_holder), argv);
+    hClass_holder_from_2(game, address_of(class_holder), argv);
     const u32 self = self_holder->f0;
     if (self == 0u) gt_core_null_object_check(game);
     const u32 wanted = class_holder;

@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<stStructure> resu
     }
 
     const u32 dictionary = frame.at(0x18u);
-    func_08A813F4(game, dictionary);
+    hMap_new_object(game, dictionary);
     const u32 header = object + 0x3Cu;
     Ptr<Object_08A54B50_node> node = object->f44;
     local_30 = header;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<stStructure> resu
 
 // Initialiser (object): formats its title text through 0x08B85EB8 and the virtual +0x108, releases the text, takes a new handle
 // from 0x08A5261C, swaps it into +0x38, then registers two callbacks with 0x08BFD550 and 0x08B8A004.
-GT_FUNCTION(0x08A58CE8u, func_08A58CE8, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A58CE8u, stObject_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(0x4u);
     const u32 set_title = object->f0->f108;  // read before the text is formatted
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A58CE8u, func_08A58CE8, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Initialiser (object): formats the title text and passes it to virtual +0x108, releases the text, takes a new handle from
 // 0x08A5261C and swaps it into +0x38, registers two callbacks and registers the two 8-byte pairs copied from 0x08C8EA64 and 0x08C8EA5C.
-GT_FUNCTION(0x08A5AA18u, func_08A5AA18, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A5AA18u, stArray_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_8, 8u);
     const u32 text = frame.at(0x4u);
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08A5DD38u, func_08A5DD38, Word, (Game &game, u32, u32 source, u32 
 
 // Object initialiser for self: formats 0x08CB01F0 into a text on the frame, passes it to self's virtual +0x108,
 // releases the text's header, replaces the handle at self+0x38 with 0x08A76A94's result and registers the callbacks.
-GT_FUNCTION(0x08A61310u, func_08A61310, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A61310u, hThreadGroup_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 set_title = self->f0->f108;  // read before the text is formatted
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08A61310u, func_08A61310, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Object initialiser for self: formats 0x08CB033C into a text on the frame, passes it to self's virtual +0x108,
 // releases the text's header, replaces the handle at self+0x38 and registers the callbacks on self.
-GT_FUNCTION(0x08A62010u, func_08A62010, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A62010u, hThread_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 set_title = self->f0->f108;  // read before the text is formatted

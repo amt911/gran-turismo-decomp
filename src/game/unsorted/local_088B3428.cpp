@@ -437,7 +437,7 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
 }
 
 // --- the conditional copy assignments, one per accessor ---
-GT_FUNCTION(0x0899AEA0u, func_0899AEA0, Word, (Game &game, u32 destination, Ptr<Object_0899AEA0_1> source)) {
+GT_FUNCTION(0x0899AEA0u, mScrollArea_take_or_empty, Word, (Game &game, u32 destination, Ptr<Object_0899AEA0_1> source)) {
     return assign_from_holder(game, destination, source, 0x0899A8F8u);
 }
 

@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A2982Cu, func_08A2982C, Void, (Game &game, Ptr<u32> self)) {
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CABA2C);
     const Ptr<hModule> block = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, block, &local_0.f0);
+    hModule_construct(game, block, &local_0.f0);
     put(game, frame.at(4u), block);
     Holder_copy(game, self, frame.at(4u));
     Symbol_release(game, &local_0.f0);
@@ -65,14 +65,14 @@ GT_FUNCTION(0x08A2982Cu, func_08A2982C, Void, (Game &game, Ptr<u32> self)) {
 }
 
 // Tail call with a0 = 1 and a1 = 0xFFFF (the script initializer for the low-priority slot).
-GT_FUNCTION(0x08A2A20Cu, func_08A2A20C, Word, (Game &game)) {
+GT_FUNCTION(0x08A2A20Cu, mGameObjectManager_enlist_at_start, Word, (Game &game)) {
     return mGameObjectManager_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call 0x08A2A50C with the global object at 0x08CF6580; v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A2A5ECu, mGameObjectManager_fill_class, Word, (Game &game)) {
     const u32 object = g_08CF6580;
-    return func_08A2A50C(game, object);
+    return mGameObjectManager_register_members(game, object);
 }
 
 // Loops on 0x08ACBA58(object) until it is non-zero, calling 0x08B2E2B8(1000) then 0x08B1A844() each round; when
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08A2AA84u, func_08A2AA84, Word, (Game &game, Ptr<Object_08A2AA84> 
 }
 
 // Tail call with a0 = 1 and a1 = 0xFFFF.
-GT_FUNCTION(0x08A2D1ACu, func_08A2D1AC, Word, (Game &game)) {
+GT_FUNCTION(0x08A2D1ACu, mPDINetworkUserId_enlist_at_start, Word, (Game &game)) {
     return mPDINetworkUserId_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A2D434u, MPDINetworkUserId_isMe, Word, (Game &game, u32 self, u3
     GT_LOCAL(u32, handle, 0u);
     GT_LOCAL(u32, record, 4u);
     const u32 resolved = func_08B0979C(game);
-    func_08A2D338(game, &handle, value);
+    mPDINetworkUserId_holder_from_2(game, &handle, value);
     const Ptr<Object_08A2D1B8> holder = handle;
     if (holder == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08838DA8_1> inner = func_08A2D1B8(game, holder);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A2D434u, MPDINetworkUserId_isMe, Word, (Game &game, u32 self, u3
 // Tail call 0x08A2D610 with the global object at 0x08CF6624; v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A2D758u, mPDINetworkUserId_fill_class, Word, (Game &game)) {
     const Ptr<Object_08808D54> object = g_08CF6624;
-    return func_08A2D610(game, object);
+    return mPDINetworkUserId_register_members(game, object);
 }
 
 // Tail call 0x08B0939C with the global object at 0x08CF6648; v0 holds 0x08CF0000 on entry to the callee.

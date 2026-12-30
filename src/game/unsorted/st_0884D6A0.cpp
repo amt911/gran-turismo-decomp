@@ -12,7 +12,7 @@ using namespace structured;
 
 // Tail-calls 0x0884E9D4 with the object at 0x08CE2CE0; v0 is set to 0x08CE0000 before the jump.
 GT_FUNCTION(0x0884ED38u, mCarDriverParameter_fill_class, Word, (Game &game)) {
-    return func_0884E9D4(game, g_08CE2CE0);
+    return mCarDriverParameter_register_members(game, g_08CE2CE0);
 }
 
 } // namespace gt::game

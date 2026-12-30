@@ -126,11 +126,11 @@ GT_FUNCTION(0x08A80840u, func_08A80840, Word, (Game &game, Ptr<hMethodObject> ob
     node->f0 = methods_08CD1F30;
     Holder_make_empty(game, node + 4u);
     node->f0 = methods_08CD4168;
-    func_08A62AB8(game, node + 8u);
+    hThread_new_object(game, node + 8u);
     const Ptr<Object_08A61584> member = node->f8;
     if (member == 0u) gt_core_null_object_check(game);
     func_08A641F4(game, member, &holder, second, third);
-    func_08A851CC(game, pointer_cast<u32>(object), node);
+    hIterator_new_object_for_2(game, pointer_cast<u32>(object), node);
     gt_core_holder_destroy(game, pointer_cast<u32>(&holder));
     return object;
 }
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08A818A0u, func_08A818A0, Void, (Game &game, u32 self, Ptr<Object_
 
 // Calls 0x08A818A0(holder, self, arg1) into a frame holder; when the holder is non-empty, asks 0x08C29370(self+0x14,
 // holder) for a pointer and returns whether it differs from self+0x18 (0 when the holder is empty). Releases the holder.
-GT_FUNCTION(0x08A81BF4u, func_08A81BF4, Word, (Game &game, Ptr<Object_08A80F84> self, u32 arg1)) {
+GT_FUNCTION(0x08A81BF4u, hMap_has_key, Word, (Game &game, Ptr<Object_08A80F84> self, u32 arg1)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     func_08A818A0(game, address_of(local_0), self, arg1);

@@ -22,7 +22,7 @@ using namespace structured;
 // Has 0x08C637BC (flag set) or 0x08C61C54 (clear) build a text from the word pairs at first and second, converts it through the
 // character cache of the context's locale into a stack block, appends that to the string `target` and releases the text.
 // Returns the builder's pair.
-GT_FUNCTION(0x08C64D48u, func_08C64D48, DoubleWord, (Game &game, Ptr<Object_08C592D4> self, Ptr<Object_08C64D48_1> first, Ptr<Object_08C64D48_2> second, u32 flag, Ptr<Object_08C61C54_3> context, u32 scratch, u32 target)) {
+GT_FUNCTION(0x08C64D48u, MoneyGet_do_get_text, DoubleWord, (Game &game, Ptr<Object_08C592D4> self, Ptr<Object_08C64D48_1> first, Ptr<Object_08C64D48_2> second, u32 flag, Ptr<Object_08C61C54_3> context, u32 scratch, u32 target)) {
     GT_FRAME(0x190u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x160u}, {17u, 0x164u}, {18u, 0x168u}, {19u, 0x16Cu}, {20u, 0x170u}, {21u, 0x174u}, {22u, 0x178u}, {23u, 0x17Cu},
                        {30u, 0x180u}, {31u, 0x184u}});
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08C64D48u, func_08C64D48, DoubleWord, (Game &game, Ptr<Object_08C5
 
 // Money put of a floating value: formats t2:t3 with the format at 0x08CB5810, widens the text, makes a string of it and formats it
 // through 0x08C6500C (international, a2) or 0x08C65724. a0 = result iterator, a1 = {buffer, failed}, a3 = ios_base, t0 = fill.
-GT_FUNCTION(0x08C65F04u, func_08C65F04, DoubleWord, (Game &game, Ptr<Object_08C593D8> result, Ptr<Object_08C65F04_1> iterator, u32 international, Ptr<Object_08C65F04_3> ios, u32 fill,
+GT_FUNCTION(0x08C65F04u, MoneyPut_do_put_long_double, DoubleWord, (Game &game, Ptr<Object_08C593D8> result, Ptr<Object_08C65F04_1> iterator, u32 international, Ptr<Object_08C65F04_3> ios, u32 fill,
                                                       u32 unused, u32 value_low, u32 value_high)) {
     const u32 international_byte = international & 0xFFu;
     const u32 fill_byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill)));

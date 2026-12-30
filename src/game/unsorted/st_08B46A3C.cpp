@@ -38,7 +38,7 @@ using namespace structured;
 using namespace st_08B46A3C;
 
 // Destructor of the object at a0: sets its vtable, tears down its members and tail-calls 0x08B64654 on it.
-GT_FUNCTION(0x08B46A3Cu, func_08B46A3C, Void, (Game &game, Ptr<Object_08B46270> object)) {
+GT_FUNCTION(0x08B46A3Cu, Class_08CDAAB8_destroy_and_free, Void, (Game &game, Ptr<Object_08B46270> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = pointer_cast<Object_08B400F0_table>(methods_08CDAAB8);

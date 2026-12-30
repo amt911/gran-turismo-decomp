@@ -208,7 +208,7 @@ GT_FUNCTION(0x08BBD2DCu, func_08BBD2DC, Word, (Game &game, u32 length, u32 signe
 
 // Destructor of a bound member call: runs the member function held at +0xC / +0x10 (bit 0: virtual; the rest: the `this`
 // adjustment) on the object at +8, between the two vtables of `self`.
-GT_FUNCTION(0x08BBD5F8u, func_08BBD5F8, Word, (Game &game, Ptr<Object_08BBD5F8> self)) {
+GT_FUNCTION(0x08BBD5F8u, Class_08CC52D0_destroy, Word, (Game &game, Ptr<Object_08BBD5F8> self)) {
     GT_FRAME(0x10u);
     const u32 flags = self->f10;
     self->f0 = pointer_cast<Object_08BBD5F8_0>(methods_08CC52D0);

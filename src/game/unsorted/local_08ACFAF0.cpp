@@ -72,7 +72,7 @@ GT_FUNCTION(0x08ACFAF0u, func_08ACFAF0, Word, (Game &game, Ptr<Object_08ACEFD4> 
         self->f0 = methods_08CD6B38;
         func_08B1BFAC(game, self + 0x5F8u);
         func_08B1BFAC(game, self + 0x528u);
-        func_08AFB0F8(game, self + 0x44Cu);
+        Class_08CD77F0_destroy(game, self + 0x44Cu);
         for (u32 element = self + 0x44Cu - 0xD4u;; element -= 0xD4u) {
             {
                 const Ptr<Object_08ACFAF0_vtable> vtable = Ptr<Object_08ACFAF0_element>(element)->f0;

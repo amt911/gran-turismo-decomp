@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B340D0u, func_08B340D0, Void, (Game &game)) {
 // Destructor: installs the vtable 0x08CDA928 at self+0, destroys the members at self+0x1C and self+0x14 with
 // 0x08C50CCC, stores 0x08CDA8F8 at self+0xC, releases the shared object at self+0x10 (virtual slot 4 when
 // its count reaches zero), then installs the base vtable 0x08CD9428 at self+0 (v0 = that vtable).
-GT_FUNCTION(0x08B38D70u, func_08B38D70, Word, (Game &game, Ptr<Object_08B38C00> self)) {
+GT_FUNCTION(0x08B38D70u, Class_08CDA928_destroy, Word, (Game &game, Ptr<Object_08B38C00> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
     func_08C50CCC(game, address_of(self->f1C));

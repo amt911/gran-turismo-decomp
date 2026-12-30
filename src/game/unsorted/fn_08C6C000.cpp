@@ -17,7 +17,7 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08C6C51Cu, func_08C6C51C, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6C51C_1> first, Ptr<Object_08C6C51C_2> second, Ptr<Object_08C6B8FC_3> io, u32 error, u32 value)) {
+GT_FUNCTION(0x08C6C51Cu, NumGet_do_get_unsigned_int, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6C51C_1> first, Ptr<Object_08C6C51C_2> second, Ptr<Object_08C6B8FC_3> io, u32 error, u32 value)) {
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0u);
     put(game, sp + 0x10u, first->f0);
@@ -27,7 +27,7 @@ GT_FUNCTION(0x08C6C51Cu, func_08C6C51C, Word, (Game &game, Ptr<Object_08C59B3C> 
     return static_cast<u32>(func_08C6B8FC(game, self, sp + 0x10u, sp + 8u, io, error, value));
 }
 
-GT_FUNCTION(0x08C6D258u, func_08C6D258, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6D258_1> first, Ptr<Object_08C6D258_2> second, Ptr<Object_08C6B8FC_3> io, u32 error, u32 value)) {
+GT_FUNCTION(0x08C6D258u, NumGet_do_get_unsigned_long, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6D258_1> first, Ptr<Object_08C6D258_2> second, Ptr<Object_08C6B8FC_3> io, u32 error, u32 value)) {
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0u);
     put(game, sp + 0x10u, first->f0);
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08C6D258u, func_08C6D258, Word, (Game &game, Ptr<Object_08C59B3C> 
     return static_cast<u32>(func_08C6C56C(game, self, sp + 0x10u, sp + 8u, io, error, value));
 }
 
-GT_FUNCTION(0x08C6E03Cu, func_08C6E03C, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6E03C_1> first, Ptr<Object_08C6E03C_2> second, Ptr<Object_08C6D2A8_3> third, u32 fourth, Ptr<Object_08C6D2A8_5> fifth)) {
+GT_FUNCTION(0x08C6E03Cu, NumGet_do_get_long_long, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6E03C_1> first, Ptr<Object_08C6E03C_2> second, Ptr<Object_08C6D2A8_3> third, u32 fourth, Ptr<Object_08C6D2A8_5> fifth)) {
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0u);
     put(game, sp + 0x10u, first->f0);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08C6E03Cu, func_08C6E03C, Word, (Game &game, Ptr<Object_08C59B3C> 
 
 // Builds in the string at `output` the result of formatting each NUL-separated piece of a pattern (made from [begin, end)) with `source`,
 // keeping the NULs between the pieces. The text buffers are taken from the stack. Returns `output`.
-GT_FUNCTION(0x08C6F004u, func_08C6F004, Word, (Game &game, Ptr<Object_08C6F004> output, u32 source, Ptr<u8> begin, u32 end)) {
+GT_FUNCTION(0x08C6F004u, Collate_do_transform, Word, (Game &game, Ptr<Object_08C6F004> output, u32 source, Ptr<u8> begin, u32 end)) {
     constexpr u32 kEmptyRep = &g_08D77498;
     GT_FRAME(0x50u);
     const u32 base = frame.at(0u);
@@ -112,11 +112,11 @@ GT_FUNCTION(0x08C6F528u, func_08C6F528, Word, (Game &game, Ptr<Object_08C6F528> 
     return self->f20;
 }
 
-GT_FUNCTION(0x08C6F55Cu, func_08C6F55C, Word, (Game &game, Ptr<Object_08C6F458> self)) {
+GT_FUNCTION(0x08C6F55Cu, StdioSyncFilebuf_sync, Word, (Game &game, Ptr<Object_08C6F458> self)) {
     return func_08B7807C(game, self->f20);
 }
 
-GT_FUNCTION(0x08C6F628u, func_08C6F628, Void, (Game &game, Ptr<Object_08C6F458> self)) {
+GT_FUNCTION(0x08C6F628u, StdioSyncFilebuf_destroy_and_free, Void, (Game &game, Ptr<Object_08C6F458> self)) {
     self->f0[0u] = methods_08CDBDF0;
     {
         GT_FRAME(0x10u);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08C6F628u, func_08C6F628, Void, (Game &game, Ptr<Object_08C6F458> 
 
 // 0x08C6F78C: a1 is the index to use, or -1 to take the one at a0+0x24 (and if that is -1 too the call is skipped and v0 = v1 = -1).
 // Otherwise 0x08B7EF8C(index, a0+0x20) runs and its v0 comes back in v0 and in v1; a0+0x24 is then set to -1.
-GT_FUNCTION(0x08C6F78Cu, func_08C6F78C, Word, (Game &game, Ptr<Object_08C6F458> object, u32 index)) {
+GT_FUNCTION(0x08C6F78Cu, StdioSyncFilebuf_pbackfail, Word, (Game &game, Ptr<Object_08C6F458> object, u32 index)) {
     GT_FRAME(0x10u);
     if (index == 0xFFFFFFFFu) {
         index = object->f24;
@@ -297,7 +297,7 @@ GT_FUNCTION(0x08C6FDE4u, func_08C6FDE4, Word, (Game &game, Ptr<Object_08C6F458> 
     return methods_08CDBD28;
 }
 
-GT_FUNCTION(0x08C6FE54u, func_08C6FE54, Void, (Game &game, Ptr<Object_08C6F458> self)) {
+GT_FUNCTION(0x08C6FE54u, StdioSyncFilebuf_destroy, Void, (Game &game, Ptr<Object_08C6F458> self)) {
     self->f0[0u] = methods_08CDBDF0;
     func_08B5D34C(game, address_of(self->f1C));
 }

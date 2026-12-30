@@ -106,7 +106,7 @@ GT_FUNCTION(0x08C5F3E4u, func_08C5F3E4, Word, (Game &game, Ptr<Object_08B659B4> 
 }
 
 // Calls 0x08C6E08C with `object` and copies of the pairs at `first` and `second`.
-GT_FUNCTION(0x08C6EDBCu, func_08C6EDBC, Word, (Game &game, Ptr<Object_08C59B3C> object, Ptr<Object_08C6EDBC_1> first, Ptr<Object_08C6EDBC_2> second, Ptr<Object_08C6E08C_3> host, u32 first_extra, u32 second_extra)) {
+GT_FUNCTION(0x08C6EDBCu, NumGet_do_get_unsigned_long_long, Word, (Game &game, Ptr<Object_08C59B3C> object, Ptr<Object_08C6EDBC_1> first, Ptr<Object_08C6EDBC_2> second, Ptr<Object_08C6E08C_3> host, u32 first_extra, u32 second_extra)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08C6E08C_2, second_copy, 8u);
     GT_LOCAL(Object_08C6E08C_1, first_copy, 0x10u);
@@ -122,13 +122,13 @@ GT_FUNCTION(0x08C6EDBCu, func_08C6EDBC, Word, (Game &game, Ptr<Object_08C59B3C> 
 }
 
 // Forwards to 0x08B79618(data, 1, item_count, the word at owner+0x20).
-GT_FUNCTION(0x08C6F4CCu, func_08C6F4CC, Word, (Game &game, Ptr<Object_08C6F458> owner, u32 data, u32 item_count)) {
+GT_FUNCTION(0x08C6F4CCu, StdioSyncFilebuf_xsputn, Word, (Game &game, Ptr<Object_08C6F458> owner, u32 data, u32 item_count)) {
     const Ptr<Object_08B6197C_1> stream = owner->f20;
     return func_08B79618(game, data, 1u, item_count, stream);
 }
 
 // Calls 0x08B79698 on the word at a0+0x20 and keeps the result at a0+0x24.
-GT_FUNCTION(0x08C6F530u, func_08C6F530, Word, (Game &game, Ptr<Object_08C6F458> object)) {
+GT_FUNCTION(0x08C6F530u, StdioSyncFilebuf_uflow, Word, (Game &game, Ptr<Object_08C6F458> object)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     object->f24 = (result = func_08B79698(game, object->f20));
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08C6F530u, func_08C6F530, Word, (Game &game, Ptr<Object_08C6F458> 
 
 // a0 = result, a1 = object, a2 = 8-word input: the object's virtual +0x10 turns a copy of the input into an 8-word block,
 // which is copied to the result. Returns the result.
-GT_FUNCTION(0x08C6F564u, func_08C6F564, Word, (Game &game, Ptr<Object_08C6F458> record, u32 object, Ptr<u32> input, u32 extra)) {
+GT_FUNCTION(0x08C6F564u, StdioSyncFilebuf_seekpos, Word, (Game &game, Ptr<Object_08C6F458> record, u32 object, Ptr<u32> input, u32 extra)) {
     GT_FRAME(0x50u);
     u32 block[8];
     for (u32 i = 0u; i < 8u; ++i) block[i] = input[i];

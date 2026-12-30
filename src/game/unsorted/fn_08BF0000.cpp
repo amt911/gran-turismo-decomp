@@ -57,15 +57,15 @@ GT_FUNCTION(0x08BF0298u, func_08BF0298, Void, (Game &game, Ptr<u32> self)) {
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08BF0628u, func_08BF0628, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0628u, mTextFace_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mTextFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BF06B0u, func_08BF06B0, Word, (Game &game, u32 self)) {
-    return func_0898AA8C(game, self + 0xFFFFFFC8u);
+    return mTextFace_property_map(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0874u, func_08BF0874, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0874u, mTextFace_destroy_from_part, Word, (Game &game, u32 self)) {
     return mTextFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
@@ -77,9 +77,9 @@ GT_FUNCTION(0x08BF087Cu, func_08BF087C, Word, (Game &game, Ptr<Object_08BF087C> 
     return g_08D76B38;
 }
 
-// func_0898DA18 for the object that starts 0x38 bytes before `part`
+// mTextBoxFace_call_member for the object that starts 0x38 bytes before `part`
 GT_FUNCTION(0x08BF0898u, func_08BF0898, Word, (Game &game, u32 part, Ptr<Object_0898DA18_1> pointer, u32 argument_value)) {
-    return func_0898DA18(game, part - 0x38u, pointer, argument_value);
+    return mTextBoxFace_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 // func_0898DA54 for the object that starts 0x38 bytes before `part`
@@ -105,30 +105,30 @@ GT_FUNCTION(0x08BF08A8u, func_08BF08A8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BF0928u, func_08BF0928, Word, (Game &game, u32 self)) {
-    return func_0898FF88(game, self + 0xFFFFFFC8u);
+    return mTextBoxFace_property_map(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0930u, func_08BF0930, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0930u, mTextBoxFace_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mTextBoxFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0938u, func_08BF0938, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0938u, mTextBoxFace_destroy_from_part, Word, (Game &game, u32 self)) {
     return mTextBoxFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0940u, func_08BF0940, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0940u, mSequenceActor_destroy_from_part, Word, (Game &game, u32 self)) {
     return mSequenceActor_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0948u, func_08BF0948, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0948u, mSequenceActor_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mSequenceActor_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0950u, func_08BF0950, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0950u, mScrolledWindow_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrolledWindow_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0958u, func_08BF0958, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0958u, mScrolledWindow_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrolledWindow_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -140,9 +140,9 @@ GT_FUNCTION(0x08BF0960u, func_08BF0960, Word, (Game &game, Ptr<Object_08BF0960> 
     return g_08D76B60;
 }
 
-// func_08993278 for the object that starts 0x38 bytes before `part`
+// mScrollbar_call_member for the object that starts 0x38 bytes before `part`
 GT_FUNCTION(0x08BF097Cu, func_08BF097C, Word, (Game &game, u32 part, Ptr<Object_08993278_1> pointer, u32 argument_value)) {
-    return func_08993278(game, part - 0x38u, pointer, argument_value);
+    return mScrollbar_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BF0984u, func_08BF0984, Word, (Game &game, Ptr<Object_08BF0960> self, u32 label, Ptr<Object_08BF0984_2> pair)) {
@@ -155,11 +155,11 @@ GT_FUNCTION(0x08BF0984u, func_08BF0984, Word, (Game &game, Ptr<Object_08BF0960> 
     return func_08BF0960(game, self);
 }
 
-GT_FUNCTION(0x08BF09A0u, func_08BF09A0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF09A0u, mScrollbar_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrollbar_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF09A8u, func_08BF09A8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF09A8u, mScrollbar_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrollbar_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -180,14 +180,14 @@ GT_FUNCTION(0x08BF09B0u, func_08BF09B0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BF0A30u, func_08BF0A30, Word, (Game &game, u32 self)) {
-    return func_089941F0(game, self + 0xFFFFFFC8u);
+    return mScrollbar_property_map(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0A38u, func_08BF0A38, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0A38u, mScrollable_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrollable_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0A40u, func_08BF0A40, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0A40u, mScrollable_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrollable_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -199,9 +199,9 @@ GT_FUNCTION(0x08BF0A48u, func_08BF0A48, Word, (Game &game, Ptr<Object_08BF0A48> 
     return g_08D76B88;
 }
 
-// func_089950FC for the object that starts 0x38 bytes before `part`
+// mScrollRange_call_member for the object that starts 0x38 bytes before `part`
 GT_FUNCTION(0x08BF0A64u, func_08BF0A64, Word, (Game &game, u32 part, Ptr<Object_089950FC_1> pointer, u32 argument_value)) {
-    return func_089950FC(game, part - 0x38u, pointer, argument_value);
+    return mScrollRange_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BF0A6Cu, func_08BF0A6C, Word, (Game &game, Ptr<Object_08BF0A48> self, u32 name, Ptr<Object_08BF0A6C_2> pair)) {
@@ -214,11 +214,11 @@ GT_FUNCTION(0x08BF0A6Cu, func_08BF0A6C, Word, (Game &game, Ptr<Object_08BF0A48> 
     return func_08BF0A48(game, self);
 }
 
-GT_FUNCTION(0x08BF0A88u, func_08BF0A88, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0A88u, mScrollRange_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrollRange_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0A90u, func_08BF0A90, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0A90u, mScrollRange_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrollRange_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08BF0A98u, func_08BF0A98, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BF0B18u, func_08BF0B18, Word, (Game &game, u32 self)) {
-    return func_089959D4(game, self + 0xFFFFFFC8u);
+    return mScrollRange_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BF0B20u, func_08BF0B20, Float, (Game &game, Ptr<Object_08BF0B20> self)) {
@@ -318,9 +318,9 @@ GT_FUNCTION(0x08BF0BB0u, func_08BF0BB0, Word, (Game &game, Ptr<Object_08BF0BB0> 
     return g_08D76BB0;
 }
 
-// func_08995EA0 for the object that starts 0x38 bytes before `part`
+// mScrollClip_call_member for the object that starts 0x38 bytes before `part`
 GT_FUNCTION(0x08BF0BCCu, func_08BF0BCC, Word, (Game &game, u32 part, Ptr<Object_08995EA0_1> pointer, u32 argument_value)) {
-    return func_08995EA0(game, part - 0x38u, pointer, argument_value);
+    return mScrollClip_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 // func_XXXXXXXX (node initialiser): see node_init_then (the tail target).
@@ -553,14 +553,14 @@ GT_FUNCTION(0x08BF19D4u, func_08BF19D4, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BF1A54u, func_08BF1A54, Word, (Game &game, u32 self)) {
-    return func_089978C8(game, self + 0xFFFFFFC8u);
+    return mScrollClip_property_map(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF1A5Cu, func_08BF1A5C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF1A5Cu, mScrollClip_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrollClip_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF1A64u, func_08BF1A64, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF1A64u, mScrollClip_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrollClip_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -719,9 +719,9 @@ GT_FUNCTION(0x08BF3334u, func_08BF3334, Word, (Game &game, Ptr<Object_08BF3334> 
     return g_08D76BD8;
 }
 
-// func_08999708 for the object that starts 0x38 bytes before `part`
+// mScrollBox_call_member for the object that starts 0x38 bytes before `part`
 GT_FUNCTION(0x08BF3350u, func_08BF3350, Word, (Game &game, u32 part, Ptr<Object_08999708_1> pointer, u32 argument_value)) {
-    return func_08999708(game, part - 0x38u, pointer, argument_value);
+    return mScrollBox_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BF3358u, func_08BF3358, Word, (Game &game, Ptr<Object_08BF3334> self, u32 text_08CA453C, Ptr<Object_08BF3358_2> pair)) {
@@ -734,11 +734,11 @@ GT_FUNCTION(0x08BF3358u, func_08BF3358, Word, (Game &game, Ptr<Object_08BF3334> 
     return func_08BF3334(game, self);
 }
 
-GT_FUNCTION(0x08BF3374u, func_08BF3374, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF3374u, mScrollBox_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrollBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF337Cu, func_08BF337C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF337Cu, mScrollBox_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrollBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -759,7 +759,7 @@ GT_FUNCTION(0x08BF3384u, func_08BF3384, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BF3404u, func_08BF3404, Word, (Game &game, u32 self)) {
-    return func_0899A794(game, self + 0xFFFFFFC8u);
+    return mScrollBox_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BF3414u, func_08BF3414, Void, (Game &game, Ptr<Object_08BF3414> self, u32 value)) {
@@ -794,9 +794,9 @@ GT_FUNCTION(0x08BF346Cu, func_08BF346C, Word, (Game &game, Ptr<Object_08BF346C> 
     return g_08D76C00;
 }
 
-// func_0899AA2C for the object that starts 0x38 bytes before `part`
+// mScrollArea_call_member for the object that starts 0x38 bytes before `part`
 GT_FUNCTION(0x08BF3488u, func_08BF3488, Word, (Game &game, u32 part, Ptr<Object_0899AA2C_1> pointer, u32 argument_value)) {
-    return func_0899AA2C(game, part - 0x38u, pointer, argument_value);
+    return mScrollArea_call_member(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BF3490u, func_08BF3490, Word, (Game &game, Ptr<Object_08BF346C> self, u32 value, Ptr<Object_08BF3490_2> pair)) {
@@ -828,11 +828,11 @@ GT_FUNCTION(0x08BF3558u, func_08BF3558, DoubleWord, (Game &game, Ptr<Object_08BF
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08BF35A0u, func_08BF35A0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF35A0u, mScrollArea_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrollArea_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF35A8u, func_08BF35A8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF35A8u, mScrollArea_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrollArea_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -853,7 +853,7 @@ GT_FUNCTION(0x08BF37C0u, func_08BF37C0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BF3840u, func_08BF3840, Word, (Game &game, u32 self)) {
-    return func_0899B180(game, self + 0xFFFFFFC8u);
+    return mScrollArea_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BF39C4u, func_08BF39C4, Word, (Game &game, Ptr<u32> self)) {
@@ -953,12 +953,12 @@ GT_FUNCTION(0x08BF3C00u, func_08BF3C00, DoubleWord, (Game &game, Ptr<Object_08BF
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08BF3C48u, func_08BF3C48, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08BF3C48u, Class_08CCE540_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCE540;
     return func_08A982D4(game, self);
 }
 
-GT_FUNCTION(0x08BF3C58u, func_08BF3C58, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08BF3C58u, Class_08CCE540_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCE540;
     GuestResult result;
     {

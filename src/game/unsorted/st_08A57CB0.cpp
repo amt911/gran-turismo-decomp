@@ -28,7 +28,7 @@ GT_FUNCTION(0x08A57CB0u, adhoc_init_254118_getElement, Word, (Game &game, u32 se
         GT_LOCAL(u32, local_0, 0u);
         if (kind == 1u) {
             GT_LOCAL(u32, slot, 4u);
-            func_08A57854(game, &local_0, target_source);
+            stRecord_holder_from_2(game, &local_0, target_source);
             const Ptr<Object_08A56504_1> target = local_0;
             if (target == 0u) gt_core_null_object_check(game);
             const u32 object = source->f0;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08A57CB0u, adhoc_init_254118_getElement, Word, (Game &game, u32 se
 
 // Stores the object [replacement] into the holder `source`: the slot is at source+0x1C or, when empty, at [word(source+0x18)+0xC];
 // the incoming object is retained, the previous one released and the slot overwritten. v0 is the incoming object.
-GT_FUNCTION(0x08A58E68u, func_08A58E68, Word, (Game &game, Ptr<stObject>, Ptr<Object_08A58E68_1> source, Ptr<Object_08A58E68_2> replacement)) {
+GT_FUNCTION(0x08A58E68u, stObject_set_value, Word, (Game &game, Ptr<stObject>, Ptr<Object_08A58E68_1> source, Ptr<Object_08A58E68_2> replacement)) {
     u32 result = 0u;
     Ptr<Object_08A58E68_object> object = source->f1C;
     {

@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A188E0u, func_08A188E0, Word, (Game &game, Ptr<Object_08A188E0> 
     return static_cast<u32>(blueByte) & 0xFFu;
 }
 
-// Builds a line through temporaries at sp+8, sp+0xC and sp+4: func_08AB2D80 fills sp+8 (with source value),
+// Builds a line through temporaries at sp+8, sp+0xC and sp+4: hTextReader_holder_from fills sp+8 (with source value),
 // func_08AB3330 builds sp+0xC from it, StringObject_make turns it into sp+4 and copies it to out if needed;
 // releases the temporaries and checks the head against 0x08D74FD0.
 GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out, u32 source)) {
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out,
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    func_08AB2D80(game, address_of(local_8), source);
+    hTextReader_holder_from(game, address_of(local_8), source);
     const Ptr<Object_08A70D40> object = local_8;
     if (object == 0u) gt_core_null_object_check(game);
     func_08AB3330(game, pointer_cast<Object_08AB3330>(&local_C), object);

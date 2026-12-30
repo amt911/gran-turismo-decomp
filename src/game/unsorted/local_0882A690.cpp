@@ -46,8 +46,8 @@ static float add_single_r479(float a, float b) {
 } // namespace
 
 // Calls 0x08A2A218 on the object, then returns 0x088296FC(object, source).
-GT_FUNCTION(0x0882A690u, func_0882A690, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, with_words<func_08A2A218>, with_words<func_088296FC>);
+GT_FUNCTION(0x0882A690u, mOrganizer_holder_from_2, Word, (Game &game, u32 object, u32 source)) {
+    return call_then_tail(game, object, source, with_words<func_08A2A218>, with_words<mOrganizer_take_or_empty>);
 }
 
 // Updates the object: saves the float at +0x13C to +0xE8, classifies 0x088CEF88's result over it into a mode at +0xE0,
@@ -80,7 +80,7 @@ GT_FUNCTION(0x088CF6D8u, func_088CF6D8, Void, (Game &game, Ptr<Object_088CEA34> 
 GT_FUNCTION(0x0897F474u, func_0897F474, Word, (Game &game, u32, u32 source_value, u32, Ptr<Object_0897F474_3> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_8, 8u);
-    func_0897E844(game, address_of(local_8), source_value);
+    mToolTipFace_holder_from(game, address_of(local_8), source_value);
     const Ptr<mToolTipFace> first = local_8;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
@@ -97,33 +97,33 @@ GT_FUNCTION(0x0897F474u, func_0897F474, Word, (Game &game, u32, u32 source_value
 }
 
 // Calls 0x089948F4 on the object, then returns 0x089953B4(object, source).
-GT_FUNCTION(0x08995594u, func_08995594, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, func_089948F4, with_words<func_089953B4>);
+GT_FUNCTION(0x08995594u, mScrollRange_holder_from_2, Word, (Game &game, u32 object, u32 source)) {
+    return call_then_tail(game, object, source, func_089948F4, with_words<mScrollRange_take_or_empty>);
 }
 
 // Calls 0x089A274C on the object, then returns 0x089A34A0(object, source).
-GT_FUNCTION(0x089A3704u, func_089A3704, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, func_089A274C, with_words<func_089A34A0>);
+GT_FUNCTION(0x089A3704u, mRootWindow_holder_from_2, Word, (Game &game, u32 object, u32 source)) {
+    return call_then_tail(game, object, source, func_089A274C, with_words<mRootWindow_take_or_empty>);
 }
 
 // Calls 0x08A76AB4 on the object, then returns 0x089AB2C4(object, source).
-GT_FUNCTION(0x089AB62Cu, func_089AB62C, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, with_words<Holder_copy>, with_words<func_089AB2C4>);
+GT_FUNCTION(0x089AB62Cu, mRenderContext_holder_from_2, Word, (Game &game, u32 object, u32 source)) {
+    return call_then_tail(game, object, source, with_words<Holder_copy>, with_words<mRenderContext_take_or_empty>);
 }
 
 // Calls 0x089E119C on the object, then returns 0x089BEDA0(object, source).
-GT_FUNCTION(0x089BEF20u, func_089BEF20, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, func_089E119C, with_words<func_089BEDA0>);
+GT_FUNCTION(0x089BEF20u, mMovieFace_holder_from_2, Word, (Game &game, u32 object, u32 source)) {
+    return call_then_tail(game, object, source, func_089E119C, with_words<mMovieFace_take_or_empty>);
 }
 
 // Calls 0x08A0D868 on the object, then returns 0x089CACF4(object, source).
-GT_FUNCTION(0x089CAE00u, func_089CAE00, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, func_08A0D868, func_089CACF4);
+GT_FUNCTION(0x089CAE00u, mMBox_holder_from_2, Word, (Game &game, u32 object, u32 source)) {
+    return call_then_tail(game, object, source, func_08A0D868, mMBox_take_or_empty);
 }
 
 // Calls 0x0899537C on the object, then returns 0x089CD580(object, source).
-GT_FUNCTION(0x089CD66Cu, func_089CD66C, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, func_0899537C, with_words<func_089CD580>);
+GT_FUNCTION(0x089CD66Cu, mListBox_holder_from_2, Word, (Game &game, u32 object, u32 source)) {
+    return call_then_tail(game, object, source, func_0899537C, with_words<mListBox_take_or_empty>);
 }
 
 } // namespace gt::game

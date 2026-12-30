@@ -147,7 +147,7 @@ GT_FUNCTION(0x0883C1C8u, MSpecDB_getCarShortName, Void, (Game &game, u32 result,
 GT_FUNCTION(0x088557B4u, MCarParameter_getCarLabel, Void, (Game &game, u32 result, Ptr<Object_0881BF5C_2> source)) {
     GT_FRAME(0x130u);
     GT_LOCAL(u32, local_C, 0xCu);
-    func_088547C4(game, &local_C, source);
+    mCarParameter_holder_from(game, &local_C, source);
     const Ptr<Object_0881B068> holder = local_C;
     if (holder == 0u) call_address(game, kNullObjectCheck, {});
     const u32 core = func_08854678(game, holder);

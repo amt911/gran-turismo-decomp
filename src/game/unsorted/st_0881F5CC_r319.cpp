@@ -63,7 +63,7 @@ GT_FUNCTION(0x0884D6A0u, MCarDriverParameter_setAISkill, Void, (Game &game, u32,
     GT_FRAME(0x30u);
     if (signed_of(count) < 2) return;
     GT_LOCAL(u32, slot, 0u);
-    func_0884D660(game, &slot, source);
+    mCarDriverParameter_holder_from(game, &slot, source);
     const u32 handle = slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0889722C> skill = func_0884D3D8(game, handle);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08851A6Cu, mCarParameter_RearRideheight, Word, (Game &game, u32 te
     GT_FRAME(0x20u);
     if (signed_of(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, source);
+        mCarParameter_holder_from(game, &handle, source);
         const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08851A6Cu, mCarParameter_RearRideheight, Word, (Game &game, u32 te
         return result;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, source);
+    mCarParameter_holder_from(game, &handle, source);
     const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);

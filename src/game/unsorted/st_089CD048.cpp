@@ -18,12 +18,12 @@ namespace gt::game {
 using namespace structured;
 
 // Forwards to 0x089CCAA4 with the constant arguments 1 and 0xFFFF.
-GT_FUNCTION(0x089CD048u, func_089CD048, Word, (Game &game)) {
+GT_FUNCTION(0x089CD048u, mListBox_enlist_at_start, Word, (Game &game)) {
     return mListBox_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Forwards to 0x089CCAA4 with the constant arguments 0 and 0xFFFF.
-GT_FUNCTION(0x089CD054u, func_089CD054, Word, (Game &game)) {
+GT_FUNCTION(0x089CD054u, mListBox_enlist_at_end, Word, (Game &game)) {
     return mListBox_enlist_class(game, 0u, 0xFFFFu);
 }
 
@@ -114,7 +114,7 @@ GT_FUNCTION(0x089CFDA0u, MListBox_enterDragMode, Word, (Game &game, u32, u32 arg
     GT_LOCAL(u32, text_b, 0xCu);
     GT_LOCAL(u32, text_c, 0x10u);
     if (mode == 2u) {
-        func_089CD62C(game, address_of(text_a), arg1);
+        mListBox_holder_from(game, address_of(text_a), arg1);
         local_4 = source->f0;
         func_089AB244(game, &text_b, address_of(local_4));
         local_0 = source->f4;

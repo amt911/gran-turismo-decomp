@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A4E634u, func_08A4E634, Void, (Game &game, Ptr<Object_08A4CDD8> 
     if ((flags & 0x1000u) != 0u) func_08B36358(game, pointer_cast<Object_08B36358>(&sink), text, value);
     else func_08A4E084(game, &sink, text, gt_libc_strlen(game, text));
     func_08A4E6F4(game, object, 0u, inverted);
-    func_08A4DF28(game, &sink);
+    Class_08CD1EF8_destroy(game, &sink);
 }
 
 } // namespace gt::game
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08A50B8Cu, func_08A50B8C, Void, (Game &game, Ptr<Object_08A4CDD8> 
 
 // Sets up the object at a0: makes a temporary string, passes it to the object's virtual +0x108, releases it, replaces the
 // weakly held object at +0x38 with a new one and registers three handlers.
-GT_FUNCTION(0x08A52C1Cu, func_08A52C1C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A52C1Cu, stType_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x30u);
     const u32 method = self->f0->f108;
     const u32 string = frame.at(4u);
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08A52D3Cu, func_08A52D3C, Void, (Game &game, u32 destination, u32 
     func_08A52AA8(game, address_of(record_holder), address_of(local_10));
     if (size >= 0) {
         const Ptr<stArray> block = allocate_memory(game, 0x44u, 4u);
-        func_08A5B70C(game, block, &record_holder.f0, static_cast<u32>(size));
+        stArray_construct(game, block, &record_holder.f0, static_cast<u32>(size));
         local_4 = block;
         Holder_copy_6(game, address_of(local_C), address_of(local_4));
         gt_core_holder_reset(game, &record_holder, local_C);
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08A52F9Cu, func_08A52F9C, Word, (Game &game, u32 out, u32 source, 
         if (object == 0u) gt_core_null_object_check(game);
         size = call_virtual(game, object, 0x3Cu, {object}).v0;
     }
-    func_08A52A18(game, address_of(local_0), source);
+    stType_holder_from(game, address_of(local_0), source);
     const u32 text = local_0;
     if (text == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, result, 4u);

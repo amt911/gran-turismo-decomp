@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A4C7B8u, pdistd_GetHeapFreeSize, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 value = func_08B35444(game);
-    func_08A5FA8C(game, &local_0, value);
+    hUInt_new_object_for_2(game, &local_0, value);
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A4C800u, pdistd_GetHeapAllocateMax, Word, (Game &game, u32 self)
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
     const u32 value = func_08B35418(game);
-    func_08A5FA8C(game, &temporary, value);
+    hUInt_new_object_for_2(game, &temporary, value);
     if (self != address_of(temporary)) gt_core_holder_reset(game, self, temporary);
     return gt_core_holder_destroy(game, &temporary);
 }
@@ -484,12 +484,12 @@ GT_FUNCTION(0x08A4DF18u, func_08A4DF18, Word, (Game &game, Ptr<Object_08A4DE78> 
     return gt_libc_sink_destroy(game, address_of(self->f0));
 }
 
-GT_FUNCTION(0x08A4DF28u, func_08A4DF28, Word, (Game &game, Ptr<Object_08A4DE78> self)) {
+GT_FUNCTION(0x08A4DF28u, Class_08CD1EF8_destroy, Word, (Game &game, Ptr<Object_08A4DE78> self)) {
     self->f0 = methods_08CD1EF8;
     return gt_libc_sink_destroy(game, address_of(self->f0));
 }
 
-GT_FUNCTION(0x08A4DF38u, func_08A4DF38, Void, (Game &game, Ptr<Object_08A4DE78> self)) {
+GT_FUNCTION(0x08A4DF38u, Class_08CD1EF8_destroy_and_free, Void, (Game &game, Ptr<Object_08A4DE78> self)) {
     self->f0 = methods_08CD1EF8;
     {
         GT_FRAME(0x10u);

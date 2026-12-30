@@ -73,12 +73,12 @@ GT_FUNCTION(0x08A88894u, func_08A88894, Word, (Game &game, Ptr<Object_08A88894> 
 }
 
 // Copies out = 0x08A76AB4(out, 0x08CF6ED8) then tail-calls 0x08A899F4(out, source).
-GT_FUNCTION(0x08A89AA0u, func_08A89AA0, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A89AA0u, hException_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, out, &g_08CF6ED8);
     }
-    func_08A899F4(game, out, source);
+    hException_take_or_empty(game, out, source);
 }
 
 // Constructor: calls 0x08A5CFB8(object, 0x08CF6FDC), sets vtable 0x08CD3438 at +0, 0x08A76ABC(object+0x18, value), then
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A8A214u, func_08A8A214, Word, (Game &game, Ptr<hElementVariable>
 
 // Constructor: calls 0x08A5CFB8(object, 0x08CF6FDC), sets vtable 0x08CD3438 at +0, 0x08A76ABC(object+0x18, value), then
 // tail-calls 0x08A76ABC(object+0x1C, last).
-GT_FUNCTION(0x08A8A278u, func_08A8A278, Void, (Game &game, Ptr<hElementVariable> object, Ptr<u32> value, Ptr<u32> last)) {
+GT_FUNCTION(0x08A8A278u, hElementVariable_construct, Void, (Game &game, Ptr<hElementVariable> object, Ptr<u32> value, Ptr<u32> last)) {
     {
         GT_FRAME(0x10u);
         func_08A5CFB8(game, pointer_cast<hVariable>(object), &g_08CF6FDC);

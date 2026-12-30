@@ -139,11 +139,11 @@ GT_FUNCTION(0x08BACB64u, func_08BACB64, Void, (Game &game, Ptr<Object_08BACAE8> 
     operator_delete(game, sub);
 }
 
-GT_FUNCTION(0x08BDA004u, func_08BDA004, Void, (Game &game, Ptr<Object_08BD0B30> self)) {
+GT_FUNCTION(0x08BDA004u, Class_08CC5588_destroy_and_free, Void, (Game &game, Ptr<Object_08BD0B30> self)) {
     destroy_chain_08BD_void(game, self, true);
 }
 
-GT_FUNCTION(0x08BE207Cu, func_08BE207C, Word, (Game &game, Ptr<Object_08BE079C_2> self)) {
+GT_FUNCTION(0x08BE207Cu, Class_08CC6868_destroy, Word, (Game &game, Ptr<Object_08BE079C_2> self)) {
     return destroy_chain_08BE(game, self);
 }
 

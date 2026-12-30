@@ -196,7 +196,7 @@ GT_FUNCTION(0x08C384B8u, func_08C384B8, Word, (Game &game, Ptr<Object_08C384B8> 
 }
 
 // Destructor: sets vtable 0x08CD5E30, destroys the holder at +0xC and the base, then tail-calls 0x08A5BC54(this, 0x14, 4).
-GT_FUNCTION(0x08C3BDB0u, func_08C3BDB0, Void, (Game &game, Ptr<Object_08AB7190> self)) {
+GT_FUNCTION(0x08C3BDB0u, Class_08CD5E30_destroy_and_free, Void, (Game &game, Ptr<Object_08AB7190> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD5E30;

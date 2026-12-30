@@ -45,7 +45,7 @@ GT_FUNCTION(0x089F2C30u, MFrameImageFace_getTLImagePath, Word, (Game &game, u32 
     }
 }
 
-// 0x08A406E4: the object func_08A3F684 builds at frame+4 (null trips 0x08CADA84); func_08A4064C formats it into the
+// 0x08A406E4: the object mGameInputData_holder_from_2 builds at frame+4 (null trips 0x08CADA84); func_08A4064C formats it into the
 // string at frame+0 with a 0x80-byte buffer at frame+8.
 GT_FUNCTION(0x08A406E4u, mGameInputData_name, Word, (Game &game, u32 target, u32)) {
     GT_FRAME(0xA0u);

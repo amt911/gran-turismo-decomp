@@ -92,7 +92,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
     const u32 owner = local_28;
     if (owner == 0u) gt_core_null_object_check(game);
     call_virtual(game, owner, 0x70u, {address_of(local_20), owner, address_of(local_2C)});
-    func_08A40CF8(game, &local_30.f0, address_of(local_20));
+    mDomNodeList_holder_from(game, &local_30.f0, address_of(local_20));
     gt_core_holder_destroy(game, &local_20);
     if (local_30.f0 == 0u) {
         const u32 name_owner = local_2C;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
     const u32 selector = local_34.f0;
     if (selector == 0u) gt_core_null_object_check(game);
     call_virtual(game, selector, 0x70u, {address_of(local_18), selector, address_of(local_38)});
-    func_08A40CF8(game, &local_1C, address_of(local_18));
+    mDomNodeList_holder_from(game, &local_1C, address_of(local_18));
     gt_core_holder_reset(game, &local_30, local_1C);
     gt_core_holder_destroy(game, &local_1C);
     gt_core_holder_destroy(game, &local_18);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
     GT_LOCAL(u32, list_node, 0x3Cu);
     const u32 total = func_08A40BF8(game, local_30.f0);
     Holder_copy_3(game, address_of(list_node), array + 0xCu);
-    func_08A813F4(game, &local_40);
+    hMap_new_object(game, &local_40);
     ArrayObject_make(game, &local_44, total);
     u32 attached = 0u;
     if (signed_of(total) > 0) {
@@ -223,21 +223,21 @@ GT_FUNCTION(0x08809528u, adhoc_init_0049D4_loadCourseMap, Word, (Game &game, u32
 
 // Allocates a 0xF0-byte block (4-aligned) on `self`, runs 0x0880A574 on it and hands it in a local holder to
 // 0x08969190(self, &holder); returns that call's result.
-GT_FUNCTION(0x0880A7C4u, func_0880A7C4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0880A7C4u, mRenderControlFace_new_object, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     const Ptr<mRenderControlFace> block = allocate_memory(game, 0xF0u, 4u);
-    func_0880A574(game, block);
+    mRenderControlFace_construct(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy_7(game, self, frame.at(0u));
 }
 
 // Resets `out` with the empty string and tail-calls 0x0880AC18(out, source).
-GT_FUNCTION(0x0880AD24u, func_0880AD24, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x0880AD24u, mSpectatorDisplayFace_holder_from_2, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
         Holder_copy_7(game, out, &g_08CF6ED8);
     }
-    func_0880AC18(game, out, source);
+    mSpectatorDisplayFace_take_or_empty(game, out, source);
 }
 
 // Destroys the object at `self`: stores the vtables 0x08CBA3A0 and 0x08CBA5D8, releases the member at +0xEC through its

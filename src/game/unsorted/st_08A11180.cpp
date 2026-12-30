@@ -62,7 +62,7 @@ using namespace st_08A11180;
 
 // Script-binding setup of the object in a0: asks its virtual +0x108 for a name, swaps the weak handle at +0x38 and
 // registers the object's named members and handlers.
-GT_FUNCTION(0x08A11180u, func_08A11180, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A11180u, mActor_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x100u);
     const u32 name_slot = frame.at(4u);
     const u32 method = object->f0->f108;
@@ -117,9 +117,9 @@ GT_FUNCTION(0x08A11A98u, func_08A11A98, Word, (Game &game, u32, u32 target_refer
     GT_LOCAL(u32, target_holder, 0u);
     GT_LOCAL(u32, value_holder, 4u);
     GT_LOCAL(u32, handle_holder, 8u);
-    func_08A11A58(game, address_of(target_holder), target_reference);
-    func_089AB370(game, &value_holder, pointer_cast<Object_089AB2C4_1>(source));
-    func_08969244(game, address_of(handle_holder), address_of(source->f4));
+    mActivateEvent_holder_from_2(game, address_of(target_holder), target_reference);
+    mRenderContext_holder_from(game, &value_holder, pointer_cast<Object_089AB2C4_1>(source));
+    mWidget_holder_from(game, address_of(handle_holder), address_of(source->f4));
 
     u32 target = target_holder;
     u32 value = value_holder;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A11A98u, func_08A11A98, Word, (Game &game, u32, u32 target_refer
 
 // Script-binding setup of the object in a0: asks its virtual +0x108 for a name, replaces the weak handle at +0x38 and
 // installs two (name, getter, setter) bindings.
-GT_FUNCTION(0x08A123E8u, func_08A123E8, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A123E8u, mStream_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 name_slot = frame.at(4u);
     const u32 method = object->f0->f108;

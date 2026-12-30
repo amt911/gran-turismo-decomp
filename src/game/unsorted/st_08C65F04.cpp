@@ -17,7 +17,7 @@ using namespace structured;
 // Converts the iterator ranges at a1 and a2 with 0x08C684A4 into the temporary string at frame+8 (reserved to 0x20
 // first), hands its text to 0x08B61BD8 with t1 and t0 and the first half of the reader's pair, releases the string and
 // returns that pair.
-GT_FUNCTION(0x08C69534u, func_08C69534, DoubleWord,
+GT_FUNCTION(0x08C69534u, NumGet_do_get_float, DoubleWord,
             (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C69534_1> first_range, Ptr<Object_08C69534_2> second_range, Ptr<Object_08C684A4_3> format, Ptr<Object_08B61BD8_2> flags, Ptr<float> last_value)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_4, 4u);

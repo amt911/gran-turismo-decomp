@@ -146,6 +146,8 @@ def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
         known = [(kinds or {}).get(entry, "") for entry in names if entry in functions]
         lines.append(f"with a name: {len(known)} / {len(functions)} ({100.0 * len(known) / max(1, len(functions)):.1f} %): {known.count('game')} of the game, "
                      f"{known.count('library')} of a public library, {known.count('ours')} ours, {known.count('')} of the tables from before")
+        if isinstance(names, Mapping) and (half := sum(names[entry].startswith("Class_") for entry in names if entry in functions)):
+            lines.append(f"  {half} of them say what they do for a class that has no name yet (Class_ADDRESS)")
     if classes:  # config/classes.tsv: the method tables and the constructors say whose a function is
         known = [classes[entry] for entry in classes if entry in functions]
         lines.append(f"of a class with a name: {len(known)} / {len(functions)} ({100.0 * len(known) / max(1, len(functions)):.1f} %), {len(set(known))} classes")

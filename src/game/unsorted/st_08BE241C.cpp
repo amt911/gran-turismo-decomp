@@ -47,7 +47,7 @@ using namespace st_08BE241C;
 
 // Deleting destructor of the object: releases its shared blocks and its string, moving the vtable down the class chain,
 // drops one weak use of the block at +0x24 and frees the object with 0x08B64654.
-GT_FUNCTION(0x08BE241Cu, func_08BE241C, Void, (Game &game, Ptr<Object_08BE079C_2> object)) {
+GT_FUNCTION(0x08BE241Cu, Class_08CC6868_destroy_and_free, Void, (Game &game, Ptr<Object_08BE079C_2> object)) {
     GT_FRAME(0x20u);
     object->f0 = pointer_cast<Object_08BE068C_table>(methods_08CC6868);
     release_block(game, object->f84);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08BE46A8u, func_08BE46A8, Void, (Game &game, Ptr<Object_08BE41B0> 
         if (record == 0u) return;
         func_08BE427C(game, record + 0x98u);
         func_08B28BE0(game);
-        func_08B2C3BC(game, address_of(Ptr<Object_08BE45C4>(record)->f8));
+        Class_08CDA710_destroy(game, address_of(Ptr<Object_08BE45C4>(record)->f8));
         release_block(game, Ptr<Object_08BE45C4>(record)->f4);
     }
     operator_delete(game, record);

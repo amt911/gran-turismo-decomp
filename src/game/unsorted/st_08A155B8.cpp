@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A17EBCu, func_08A17EBC, Void, (Game &game, Ptr<Object_08A17EBC> 
 
 // (self): sets the vtable 0x08CD0658, destroys the holder at +0x24, releases the buffer at +4 unless it is the empty
 // body 0x08D74FD0, then calls 0x0897D548 and 0x08B64654 on self.
-GT_FUNCTION(0x08A19E50u, func_08A19E50, Void, (Game &game, Ptr<Object_08A19688> self)) {
+GT_FUNCTION(0x08A19E50u, Class_08CD0658_destroy_and_free, Void, (Game &game, Ptr<Object_08A19688> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD0658;
     gt_core_holder_destroy(game, address_of(self->f24));
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A1B34Cu, func_08A1B34C, Void, (Game &game, Ptr<Object_08A1B34C> 
 
 // (self): builds a name from 0x08CAA224, calls virtual +0x108 with it and releases it; obtains 0x08A76A94, retains it
 // and stores it at self + 0x38 releasing the old one; registers 0x08B8850C, two 0x08B87108 handlers and 0x08B8D51C.
-GT_FUNCTION(0x08A1C5CCu, func_08A1C5CC, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A1C5CCu, mUsbPspCommPSP_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(0x4u);
     const u32 handler = self->f0->f108;

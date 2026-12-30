@@ -241,13 +241,13 @@ GT_FUNCTION(0x08B62100u, func_08B62100, Word, (Game &game)) {
 }
 
 // Returns 1 when the third and fifth arguments differ, else 6.
-GT_FUNCTION(0x08B62778u, func_08B62778, Word, (Game &, Ptr<Object_08B6259C>, Ptr<Object_08B6259C>, u32 kind, Ptr<Object_08B6259C>, u32 wanted_kind)) {
+GT_FUNCTION(0x08B62778u, ClassTypeInfo_do_find_public_src, Word, (Game &, Ptr<Object_08B6259C>, Ptr<Object_08B6259C>, u32 kind, Ptr<Object_08B6259C>, u32 wanted_kind)) {
     return wanted_kind != kind ? 1u : 6u;
 }
 
 // Returns 6 when the fifth argument equals the third and other+4 matches object+4; otherwise forwards to slot 0x20 of the
 // inner object at object+8, passing the object itself last.
-GT_FUNCTION(0x08B62804u, func_08B62804, Word, (Game &game, Ptr<Object_08B626D0> object, u32 a1, u32 kind, Ptr<Object_08B62804_3> other, u32 wanted)) {
+GT_FUNCTION(0x08B62804u, SiClassTypeInfo_do_find_public_src, Word, (Game &game, Ptr<Object_08B626D0> object, u32 a1, u32 kind, Ptr<Object_08B62804_3> other, u32 wanted)) {
     if (wanted == kind) {
         const u32 theirs = other->f4;
         if (object->f4 == theirs) {
@@ -260,27 +260,27 @@ GT_FUNCTION(0x08B62804u, func_08B62804, Word, (Game &game, Ptr<Object_08B626D0> 
 }
 
 // Stores the third argument through the fifth and the sixth through the eighth; returns 3.
-GT_FUNCTION(0x08B6466Cu, func_08B6466C, Word, (Game &game, u32, u32, u32 first_value, u32, Ptr<Object_08B6466C_4> first_out, u32 second_value, u32, Ptr<Object_08B6466C_7> second_out)) {
+GT_FUNCTION(0x08B6466Cu, Codecvt_do_out, Word, (Game &game, u32, u32, u32 first_value, u32, Ptr<Object_08B6466C_4> first_out, u32 second_value, u32, Ptr<Object_08B6466C_7> second_out)) {
     first_out->f0 = first_value;
     second_out->f0 = second_value;
     return 3u;
 }
 
 // Stores the third argument through the fifth; returns 3.
-GT_FUNCTION(0x08B6467Cu, func_08B6467C, Word, (Game &game, u32, u32, u32 value, u32, Ptr<Object_08B6467C_4> object)) {
+GT_FUNCTION(0x08B6467Cu, Codecvt_do_unshift, Word, (Game &game, u32, u32, u32 value, u32, Ptr<Object_08B6467C_4> object)) {
     object->f0 = value;
     return 3u;
 }
 
 // Stores the third argument through the fifth and the sixth through the eighth; returns 3.
-GT_FUNCTION(0x08B64688u, func_08B64688, Word, (Game &game, u32, u32, u32 first_value, u32, Ptr<Object_08B64688_4> first_out, u32 second_value, u32, Ptr<Object_08B64688_7> second_out)) {
+GT_FUNCTION(0x08B64688u, Codecvt_do_in, Word, (Game &game, u32, u32, u32 first_value, u32, Ptr<Object_08B64688_4> first_out, u32 second_value, u32, Ptr<Object_08B64688_7> second_out)) {
     first_out->f0 = first_value;
     second_out->f0 = second_value;
     return 3u;
 }
 
 // Returns the smaller (unsigned) of end - start and the fifth argument.
-GT_FUNCTION(0x08B646A8u, func_08B646A8, Word, (Game &, u32, u32, u32 start, u32 end, u32 limit)) {
+GT_FUNCTION(0x08B646A8u, Codecvt_do_length, Word, (Game &, u32, u32, u32 start, u32 end, u32 limit)) {
     const u32 span = end - start;
     return span < limit ? span : limit;
 }

@@ -30,8 +30,8 @@ GT_FUNCTION(0x08A53814u, STStructure_define, Void, (Game &game, u32, u32 self, u
     GT_LOCAL(u32, type, 0x10u);
     const u32 structure_holder = frame.at(array ? 0x4u : 0xCu);
     const u32 symbol = frame.at(array ? 0x0u : 0x8u);
-    func_08A52A18(game, address_of(type), argv + 4u);
-    func_08A5334C(game, structure_holder, self);
+    stType_holder_from(game, address_of(type), argv + 4u);
+    stStructure_holder_from(game, structure_holder, self);
     const Ptr<Object_0881B068> structure = word(game, structure_holder);
     if (structure == 0u) {
         gt_core_null_object_check(game);

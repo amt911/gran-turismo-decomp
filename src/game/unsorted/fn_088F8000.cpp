@@ -300,12 +300,12 @@ GT_FUNCTION(0x088F897Cu, func_088F897C, Word, (Game &game, Ptr<u32> self)) {
     return methods_08CC3EC8;
 }
 
-GT_FUNCTION(0x088F898Cu, func_088F898C, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x088F898Cu, Class_08CC3EC8_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CC3EC8;
     return methods_08CC3EC8;
 }
 
-GT_FUNCTION(0x088F899Cu, func_088F899C, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x088F899Cu, Class_08CC3EC8_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CC3EC8;
     operator_delete(game, self);
 }

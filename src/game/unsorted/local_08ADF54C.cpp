@@ -63,7 +63,7 @@ GT_FUNCTION(0x08B330E0u, func_08B330E0, Word, (Game &game, u32 what, u32 priorit
     if (priority != 0xFFFFu) return 0xFFFFu;
     func_08B218E8(game);
     frame.close();
-    return func_08B32F64(game, pointer_cast<Object_08B32EC4>(&g_08D691B4));
+    return Class_08CDA840_destroy(game, pointer_cast<Object_08B32EC4>(&g_08D691B4));
 }
 
 // Releases the strings held by the words in [first, last): drops the use count of each one that is not the empty string.

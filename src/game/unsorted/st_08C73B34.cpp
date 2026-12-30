@@ -46,12 +46,12 @@ GT_FUNCTION(0x08C73F4Cu, func_08C73F4C, Word, (Game &game, Ptr<Object_08C73F4C> 
 
 // a0 = object: constructor — sets the vtable words at +0 and +0xAC, runs 0x08C786B4 on +8, installs the base table and its
 // offset slot, zeroes +4, sets +0xAC to 0x08CDB088 and tail-calls 0x08B6543C on +0xAC.
-GT_FUNCTION(0x08C79828u, func_08C79828, Void, (Game &game, Ptr<Object_08C79828> self)) {
+GT_FUNCTION(0x08C79828u, Ifstream_destroy, Void, (Game &game, Ptr<Object_08C79828> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CDC314;
         self->fAC.f0 = methods_08CDC328;
-        func_08C786B4(game, address_of(self->f8));
+        Filebuf_destroy(game, address_of(self->f8));
         const Ptr<Object_08C79828_word_table> word_table = &g_08CDC2F8;
         const u32 base = word_table->f4;
         const u32 second = word_table->f8;

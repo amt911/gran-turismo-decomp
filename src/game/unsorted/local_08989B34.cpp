@@ -31,7 +31,7 @@ static void release_string_059(Game &game, u32 slot, u32 scratch) {
 
 // Script-binding setup of the class object `self`: names it, stores a new weak reference at +0x38, then registers its
 // members (name in rodata, handler in the code).
-GT_FUNCTION(0x08989B34u, func_08989B34, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08989B34u, mTextFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B85EB8, name_slot, 4u);
     const u32 name_method = self->f0->f108;

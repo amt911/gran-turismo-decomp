@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A7210Cu, adhoc_init_26E364_write, Word, (Game &game, u32 destina
             length = call_virtual(game, source, 0xD8u, {source}).v0 - start;
         }
         GT_LOCAL(u32, builder_slot, 4u);
-        func_08A71E70(game, &builder_slot, name);
+        hStream_holder_from_2(game, &builder_slot, name);
         const Ptr<Object_08A7210C_builder> builder = builder_slot;
         if (builder == 0u) gt_core_null_object_check(game);
         const u32 build = builder->f0->f10C;

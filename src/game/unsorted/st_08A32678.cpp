@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A32678u, mXml_parse, Void, (Game &game, u32, u32 source, s32 cou
         func_08A855E8(game, entry);
         gt_core_holder_destroy(game, &local_4);
     }
-    func_08A32598(game, &local_0, source);
+    mXml_holder_from(game, &local_0, source);
     const Ptr<Object_08A32350> target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
     u32 object = args->f0;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A32678u, mXml_parse, Void, (Game &game, u32, u32 source, s32 cou
 
 // Initialiser of a script class (self): calls its virtual +0x108 with a temporary name, stores a weakly held object at +0x38
 // and registers its members.
-GT_FUNCTION(0x08A32BF4u, func_08A32BF4, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A32BF4u, mXml_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
     String_from_text(game, frame.at(4u), text_08CACBA8, frame.at(1u));
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A36240u, MSound_fadeInMusic, Void, (Game &game, u32, u32 self, s
     const u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {frame.at(8u), object});
-    func_08A354EC(game, &local_4, self);
+    mSound_holder_from_2(game, &local_4, self);
     const Ptr<Object_08A34FB8> target = local_4;
     if (target == 0u) gt_core_null_object_check(game);
     func_08A34FB8(game, target, word(game, frame.at(8u)), amount);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08A36240u, MSound_fadeInMusic, Void, (Game &game, u32, u32 self, s
 
 // Constructor (self): base constructor, vtable 0x08CD17F0, a new block at +0x14 and at +0x18 the descriptor 0x08D77168, which
 // is set up once (guard byte 0x08D77160).
-GT_FUNCTION(0x08A37B88u, func_08A37B88, Void, (Game &game, Ptr<mRecorder> self)) {
+GT_FUNCTION(0x08A37B88u, mRecorder_construct, Void, (Game &game, Ptr<mRecorder> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CD17F0;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08A386E8u, MRandom_getMTFloat, Word, (Game &game, u32 destination,
         if (object == 0u) gt_core_null_object_check(game);
         const float to = float_method_089(game.rt, game.ctx, object);
         gt_core_holder_destroy(game, &local_10);
-        func_08A38038(game, &local_8, source);
+        mRandom_holder_from(game, &local_8, source);
         const Ptr<Object_08A386E8_curve> curve = local_8;
         if (curve == 0u) gt_core_null_object_check(game);
         const float answer = func_08B1EFBC(game, address_of(curve->f14), from, to);
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08A386E8u, MRandom_getMTFloat, Word, (Game &game, u32 destination,
         gt_core_holder_destroy(game, &local_C);
         return gt_core_holder_destroy(game, &local_8);
     } else {
-        func_08A38038(game, &local_0, source);
+        mRandom_holder_from(game, &local_0, source);
         const Ptr<Object_08A386E8_curve_v2> curve = local_0;
         if (curve == 0u) gt_core_null_object_check(game);
         const float answer = func_08B1EFBC(game, address_of(curve->f14), 0.0f, 1.0f);
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A392C8u, MProgress_setRange, Word, (Game &game, u32, u32 self, s
         if (object == 0u) gt_core_null_object_check(game);
         to = float_method_089(game.rt, game.ctx, object);
     }
-    func_08A391F0(game, &local_0, self);
+    mProgress_holder_from_2(game, &local_0, self);
     const Ptr<Object_08A38BE0> target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
     func_08A38F98(game, target, from, to);
@@ -283,7 +283,7 @@ GT_FUNCTION(0x08A3AC40u, MMusic_stop, Word, (Game &game, u32, u32 self, s32 coun
         if (object == 0u) gt_core_null_object_check(game);
         amount = float_method_089(game.rt, game.ctx, object);
     }
-    func_08A3A9D0(game, &local_0, self);
+    mMusic_holder_from(game, &local_0, self);
     const Ptr<mMusic> target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
     func_08A3A4CC(game, target, amount);

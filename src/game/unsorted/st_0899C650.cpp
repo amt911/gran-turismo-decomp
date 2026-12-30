@@ -26,7 +26,7 @@ using namespace structured;
 
 // Returns the global object at 0x08CF46E0 by tail-calling 0x0899C558 with it; v0 holds 0x08CF0000 at entry.
 GT_FUNCTION(0x0899C650u, mScriptEvent_fill_class, Word, (Game &game)) {
-    return func_0899C558(game, g_08CF46E0);
+    return mScriptEvent_register_members(game, g_08CF46E0);
 }
 
 // Runs the update for self: 0x0897006C(self), then 0x0899D0D0 and 0x0899D108 with self and the float at self+0x120; returns 1.
@@ -39,23 +39,23 @@ GT_FUNCTION(0x0899D38Cu, func_0899D38C, Word, (Game &game, Ptr<mScaleBar> self, 
 }
 
 // Tail-calls 0x0899D690 with the constants (1, 0xFFFF).
-GT_FUNCTION(0x0899D8B8u, func_0899D8B8, Word, (Game &game)) {
+GT_FUNCTION(0x0899D8B8u, mScaleBar_enlist_at_start, Word, (Game &game)) {
     return mScaleBar_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // If the record from 0x08BF4318() has its word at +0x14 set, returns it; otherwise tail-calls 0x08A0E050(self).
-GT_FUNCTION(0x0899E1A8u, func_0899E1A8, Word, (Game &game, Ptr<mScaleBar> self)) {
+GT_FUNCTION(0x0899E1A8u, mScaleBar_property_map, Word, (Game &game, Ptr<mScaleBar> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0899E1A8_answer> answer = func_08BF4318(game);
         if (answer->f14 != 0u) return answer;
     }
-    return func_08A0E050(game, self);
+    return mBox_property_map(game, self);
 }
 
 // Returns the global object at 0x08CF470C by tail-calling 0x0899E370 with it; v0 holds 0x08CF0000 at entry.
 GT_FUNCTION(0x0899E65Cu, mScaleBar_fill_class, Word, (Game &game)) {
-    return func_0899E370(game, g_08CF470C);
+    return mScaleBar_register_members(game, g_08CF470C);
 }
 
 // Rebuilds the list of owner (a0) and walks it (rebuilding through 0x08A36C3C when 0x0899D044 and 0x0899D3CC accept it), then
@@ -125,7 +125,7 @@ GT_FUNCTION(0x089A0120u, func_089A0120, Word, (Game &game, Ptr<mScaleBar> owner,
 }
 
 // Tail-calls 0x089A07B0 with the constants (1, 0xFFFF).
-GT_FUNCTION(0x089A0974u, func_089A0974, Word, (Game &game)) {
+GT_FUNCTION(0x089A0974u, mScalarInterpolator_enlist_at_start, Word, (Game &game)) {
     return mScalarInterpolator_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -152,14 +152,14 @@ GT_FUNCTION(0x089A1584u, func_089A1584, Word, (Game &game, Ptr<Object_089A0774> 
 }
 
 // Calls 0x08BF4BE8(self); if its word at +0x14 is set returns it, otherwise tail-calls 0x089D8EB8(self).
-GT_FUNCTION(0x089A1628u, func_089A1628, Word, (Game &game, Ptr<mScalarInterpolator> self)) {
+GT_FUNCTION(0x089A1628u, mScalarInterpolator_property_map, Word, (Game &game, Ptr<mScalarInterpolator> self)) {
     u32 record;
     {
         GT_FRAME(0x10u);
         record = func_08BF4BE8(game);
     }
     const Ptr<Object_089A1628_record> result = record;
-    if (Ptr<Object_089A1628_record>(record)->f14 == 0u) return func_089D8EB8(game, pointer_cast<mInterpolator>(self));
+    if (Ptr<Object_089A1628_record>(record)->f14 == 0u) return mInterpolator_property_map(game, pointer_cast<mInterpolator>(self));
     return result;
 }
 

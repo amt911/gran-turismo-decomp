@@ -109,11 +109,11 @@ u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 a
 } // namespace
 
 // --- the per-function wrappers ------------------------------------------------------------------------------
-GT_FUNCTION(0x08A1B4C4u, func_08A1B4C4, Word, (Game &game, Ptr<u32> map, Ptr<Object_08A1B4C4_1> holder)) {
+GT_FUNCTION(0x08A1B4C4u, mVoucher_take_or_empty, Word, (Game &game, Ptr<u32> map, Ptr<Object_08A1B4C4_1> holder)) {
     return map_insert(game, map, holder, 0x08A1B318u);
 }
 
-GT_FUNCTION(0x08A71D64u, func_08A71D64, Void, (Game &game, Ptr<u32> map, Ptr<Object_08A71D64_1> holder)) {
+GT_FUNCTION(0x08A71D64u, hStream_take_or_empty, Void, (Game &game, Ptr<u32> map, Ptr<Object_08A71D64_1> holder)) {
     map_insert_void(game, map, holder, 0x08A719B8u);
 }
 

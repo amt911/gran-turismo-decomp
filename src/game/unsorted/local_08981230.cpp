@@ -26,11 +26,11 @@ struct FloatRowTable {
 
 void call_float_row_lookup(Game &game, u32 lookup, u32 out, u32 source) {
     if (lookup == 0x0897E844u) {
-        func_0897E844(game, out, source);
+        mToolTipFace_holder_from(game, out, source);
     } else if (lookup == 0x089896CCu) {
-        func_089896CC(game, out, source);
+        mTextFace_holder_from(game, out, source);
     } else {
-        func_0898E170(game, out, source);
+        mTextBoxFace_holder_from(game, out, source);
     }
 }
 

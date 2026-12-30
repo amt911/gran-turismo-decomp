@@ -126,7 +126,7 @@ GT_FUNCTION(0x08C06634u, func_08C06634, Void, (Game &game, u32 first, u32 end, u
 }
 
 // Destructor: sets the vtable 0x08CCFC90, destroys the members at +0x30 and +0x20, runs 0x089D6684 and ends in 0x08B64654.
-GT_FUNCTION(0x08C0C2C4u, func_08C0C2C4, Void, (Game &game, Ptr<Object_089F7908> self)) {
+GT_FUNCTION(0x08C0C2C4u, Class_08CCFC90_destroy_and_free, Void, (Game &game, Ptr<Object_089F7908> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCFC90;

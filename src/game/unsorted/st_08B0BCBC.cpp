@@ -121,12 +121,12 @@ GT_FUNCTION(0x08B0C6B8u, func_08B0C6B8, Word, (Game &game, Ptr<Object_08B0C6B8> 
 }
 
 // Destructor of the object at a0: installs its vtable, closes it, destroys the member at +0x20 and the base parts.
-GT_FUNCTION(0x08B0C7C4u, func_08B0C7C4, Void, (Game &game, Ptr<Object_08AC0290_1> object)) {
+GT_FUNCTION(0x08B0C7C4u, Class_08CD7B80_destroy_and_free, Void, (Game &game, Ptr<Object_08AC0290_1> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CD7B80;
         func_08B0C778(game, object);
-        func_08B0DDF0(game, address_of(object->f20));
+        Class_08CD7C38_destroy(game, address_of(object->f20));
         func_08B0C1D8(game, pointer_cast<Object_08B0C1D8>(object));
     }
     operator_delete(game, object);

@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A141DCu, mMenuGameObjectManager_forget_class, Word, (Game &game)
     return ((data_08CFE230) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08A141E8u, func_08A141E8, Word, (Game &game)) {
+GT_FUNCTION(0x08A141E8u, mMenuGameObjectManager_holder_class, Word, (Game &game)) {
     return mMenuGameObjectManager_the_class(game);
 }
 
@@ -163,13 +163,13 @@ GT_FUNCTION(0x08A14418u, func_08A14418, Void, (Game &game, Ptr<Object_08A14418> 
     gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A14564u, func_08A14564, Word, (Game &game, u32 out, Ptr<Object_08A14564_1> source)) {
+GT_FUNCTION(0x08A14564u, mMenuGameObjectManager_take_or_empty, Word, (Game &game, u32 out, Ptr<Object_08A14564_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);
         return 1u;
     }
-    const u32 type = func_08A141E8(game);
+    const u32 type = mMenuGameObjectManager_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, out, source->f0);
         return 1u;
@@ -187,9 +187,9 @@ GT_FUNCTION(0x08A14564u, func_08A14564, Word, (Game &game, u32 out, Ptr<Object_0
     return holds;
 }
 
-GT_FUNCTION(0x08A14610u, func_08A14610, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A14610u, mMenuGameObjectManager_holder_from, Void, (Game &game, u32 out, u32 source)) {
     func_08A2A218(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_08A14564(game, out, source);
+    mMenuGameObjectManager_take_or_empty(game, out, source);
 }
 
 // --- 0x08A146EC: MMenuGameObjectManager::finalize (adhoc native, registrar 0x383108) ---
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08A146ECu, MMenuGameObjectManager_finalize, Word, (Game &game, u32
     GT_FRAME(0x20u);
     {
                                     GT_LOCAL(u32, holder, 0u);
-                                    func_08A14610(game, address_of(holder), source);
+                                    mMenuGameObjectManager_holder_from(game, address_of(holder), source);
                                     const Ptr<Object_08A14418> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
                                     func_08A14418(game, object + 0u);
@@ -205,12 +205,12 @@ GT_FUNCTION(0x08A146ECu, MMenuGameObjectManager_finalize, Word, (Game &game, u32
                                 }
 }
 
-GT_FUNCTION(0x08A14738u, func_08A14738, Word, (Game &game, u32 self, u32 argument_value)) {
+GT_FUNCTION(0x08A14738u, mMenuGameObjectManager_holder_from_2, Word, (Game &game, u32 self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
         func_08A2A218(game, self, &g_08CF6ED8);
     }
-    return func_08A14564(game, self, argument_value);
+    return mMenuGameObjectManager_take_or_empty(game, self, argument_value);
 }
 
 GT_FUNCTION(0x08A14940u, func_08A14940, Word, (Game &game, u32 out)) {
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08A14B14u, func_08A14B14, Word, (Game &game, Ptr<Object_08A14B14> 
         func_08B28C44(game, self + 0xD8u);
         if (word(game, self + 0x108u) != 0u) {
             call_slot(game, factory, 0x12Cu, {factory});
-            func_089B4108(game, &local_10.f0);
+            mProject_new_object(game, &local_10.f0);
             gt_libc_snprintf(game, address_of(local_14), 0x80u, text_08CA9B18, self + 0x10Du, self + 0x18Du, self + 0x18Du);
             context = local_C;
             if (context == 0u) gt_core_null_object_check(game);
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08A14FF0u, MMenuGameObjectManager_initialize, Word, (Game &game, u
     GT_FRAME(0x20u);
     {
                                     GT_LOCAL(u32, holder, 0u);
-                                    func_08A14610(game, address_of(holder), source);
+                                    mMenuGameObjectManager_holder_from(game, address_of(holder), source);
                                     const Ptr<Object_08A14D94> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
                                     func_08A14D94(game, object + 0u);
@@ -295,7 +295,7 @@ GT_FUNCTION(0x08A1511Cu, MMenuGameObjectManager_start, Void, (Game &game, u32, u
     GT_LOCAL(u32, holder, 8u);
     const u32 element = frame.at(0x4u);
     if (static_cast<s32>(count) > 0) {
-        func_08A14610(game, address_of(holder), manager);
+        mMenuGameObjectManager_holder_from(game, address_of(holder), manager);
         const Ptr<Object_08A142C8> owner = holder;
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A1511C_source> source = source_pointer->f0;

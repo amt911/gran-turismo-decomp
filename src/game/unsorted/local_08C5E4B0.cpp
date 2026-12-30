@@ -251,13 +251,13 @@ u64 script_native(Game &game, const NativeShape &shape, u32 context, u32 input, 
 } // namespace
 
 // Matches a name of the input (context, input pair, end pair) against the object's entry: 7 names, index to output[6].
-GT_FUNCTION(0x08C5E4B0u, func_08C5E4B0, DoubleWord, (Game &game, u32 context, u32 input, u32 limit, Ptr<Object_08C5C4B4_6> object, u32 flags, u32 output)) {
+GT_FUNCTION(0x08C5E4B0u, TimeGet_do_get_weekday, DoubleWord, (Game &game, u32 context, u32 input, u32 limit, Ptr<Object_08C5C4B4_6> object, u32 flags, u32 output)) {
     constexpr NativeShape shape{0xA0u, 0x48u, 0x2Cu, 7u, 6u};
     return script_native(game, shape, context, input, limit, object, flags, output);
 }
 
 // The same with 12 names, index to output[4].
-GT_FUNCTION(0x08C5EB14u, func_08C5EB14, DoubleWord, (Game &game, u32 context, u32 input, u32 limit, Ptr<Object_08C5C4B4_6> object, u32 flags, u32 output)) {
+GT_FUNCTION(0x08C5EB14u, TimeGet_do_get_monthname, DoubleWord, (Game &game, u32 context, u32 input, u32 limit, Ptr<Object_08C5C4B4_6> object, u32 flags, u32 output)) {
     constexpr NativeShape shape{0xB0u, 0x94u, 0x64u, 0xCu, 4u};
     return script_native(game, shape, context, input, limit, object, flags, output);
 }

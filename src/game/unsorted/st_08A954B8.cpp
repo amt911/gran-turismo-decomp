@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A96060u, func_08A96060, Word, (Game &game, Ptr<u32> self, u32 by
     const u32 number = static_cast<u32>(static_cast<s32>(static_cast<s8>(byte_value)));
     GT_FRAME(0x20u);
     const Ptr<hByte> block = allocate_memory(game, 0x18u, 4u);
-    func_08A95AAC(game, block, number);
+    hByte_construct(game, block, number);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));
 }
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A97ACCu, hBool_converted, Word, (Game &game, Ptr<hBool> value, u
 
 // Sets up `object`: runs its virtual +0x108 with a temporary string, stores a new weakly held handle at +0x38, registers three
 // handlers and then each entry of a constant table of 0xC-byte entries, up to the sentinel. Returns the sentinel.
-GT_FUNCTION(0x08A97FF8u, func_08A97FF8, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A97FF8u, hBool_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x90u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A99E1Cu, Array_indexOf, Word, (Game &game, u32 destination, Ptr<
     u32 value = 0xFFFFFFFFu;
     if (mode == 2u) {
         GT_LOCAL(u32, source, 8u);
-        func_08A98674(game, &source, array);
+        hArray_holder_from(game, &source, array);
         const Ptr<Object_08A99CB0> target = source;
         if (target == 0u) gt_core_null_object_check(game);
         const u32 first = operand_value_101(game.rt, game.ctx, args + 4u);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A99E1Cu, Array_indexOf, Word, (Game &game, u32 destination, Ptr<
         gt_core_holder_destroy(game, &source);
     } else if (mode == 3u) {
         GT_LOCAL(u32, source, 4u);
-        func_08A98674(game, &source, array);
+        hArray_holder_from(game, &source, array);
         const Ptr<Object_08A99CB0> target = source;
         if (target == 0u) gt_core_null_object_check(game);
         const u32 first = operand_value_101(game.rt, game.ctx, args + 4u);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08A99E1Cu, Array_indexOf, Word, (Game &game, u32 destination, Ptr<
         gt_core_holder_destroy(game, &source);
     } else if (mode == 1u) {
         GT_LOCAL(u32, source, 0xCu);
-        func_08A98674(game, &source, array);
+        hArray_holder_from(game, &source, array);
         const Ptr<Object_08A99CB0> target = source;
         if (target == 0u) gt_core_null_object_check(game);
         value = func_08A99CB0(game, target, args, 0u, 0xFFFFFFFFu);
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08A9C1C0u, func_08A9C1C0, Void, (Game &game, u32 destination, Ptr<
     func_08A90BF4(game, receiver, source->f0);
 
     GT_LOCAL(u32, context, 4u);
-    func_08A62AB8(game, &context);
+    hThread_new_object(game, &context);
     const Ptr<Object_08A61584> machine = context;
     if (machine == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, built, 0u);

@@ -140,7 +140,7 @@ GT_FUNCTION(0x08BE1528u, func_08BE1528, Void, (Game &game, Ptr<Object_08BE1528> 
 }
 
 // Destroys the members of the object: releases its shared and weak blocks, frees its text, then resets its vtable.
-GT_FUNCTION(0x08BE1AD4u, func_08BE1AD4, Word, (Game &game, Ptr<Object_08BE0828_2> object)) {
+GT_FUNCTION(0x08BE1AD4u, Class_08CC68D0_destroy, Word, (Game &game, Ptr<Object_08BE0828_2> object)) {
     GT_FRAME(0x20u);
     object->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
     const u32 first = object->f68;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08BE1AD4u, func_08BE1AD4, Word, (Game &game, Ptr<Object_08BE0828_2
 
 // Destructor of `self`: releases its shared blocks, its text (at +0x50, unless it is the empty one) and its weak block (+0x24),
 // then calls 0x08B64654 on it.
-GT_FUNCTION(0x08BE1DA4u, func_08BE1DA4, Void, (Game &game, Ptr<Object_08BE0828_2> self)) {
+GT_FUNCTION(0x08BE1DA4u, Class_08CC68D0_destroy_and_free, Void, (Game &game, Ptr<Object_08BE0828_2> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
     release_block(game, self->f68);

@@ -25,7 +25,7 @@ static u32 build_owner(Game &game, u32 self, u32 host, CopyOwner finish) {
     const u32 source = word(game, self + 0xCu);
     if (source == 0u) gt_core_null_object_check(game);
     const u32 block = allocate_memory(game, 0x34u, 4u);
-    func_08A90D6C(game, block, source);
+    hCode_construct(game, block, source);
     local_0 = block;
     func_08A90470(game, &holder, address_of(local_0));
     const struct {

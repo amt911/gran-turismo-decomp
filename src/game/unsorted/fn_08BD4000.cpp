@@ -220,7 +220,7 @@ GT_FUNCTION(0x08BD48FCu, func_08BD48FC, Word, (Game &game, Ptr<Object_08BD2DF4> 
 }
 
 // Releases the holder at self+0x10, then stores the base vtable 0x08CBF488 at self and returns it.
-GT_FUNCTION(0x08BD5108u, func_08BD5108, Word, (Game &game, Ptr<Object_08BD3608> self)) {
+GT_FUNCTION(0x08BD5108u, Class_08CC5570_destroy, Word, (Game &game, Ptr<Object_08BD3608> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08BD5108_holder> holder = self->f10;
     self->f0 = methods_08CC5570;

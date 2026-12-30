@@ -136,9 +136,9 @@ GT_FUNCTION(0x08829CC4u, MOrganizer_setEventCallback, Void, (Game &game, u32, u3
     GT_FRAME(0x30u);
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);
-    func_089AB370(game, &first, pointer_cast<Object_089AB2C4_1>(arguments));
+    mRenderContext_holder_from(game, &first, pointer_cast<Object_089AB2C4_1>(arguments));
     func_08829598(game, first);
-    func_08969244(game, address_of(second), address_of(arguments->f4));
+    mWidget_holder_from(game, address_of(second), address_of(arguments->f4));
     func_08829604(game, second);
     const u32 handle = current_handle_008(game.rt, game.ctx, frame.at(0u), context);
     func_0885E758(game, handle, 0x08831648u, 0u);
@@ -168,7 +168,7 @@ GT_FUNCTION(0x0882AB54u, MOrganizer_copyDriverParameter, Void, (Game &game, u32,
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08860FF8> handle = current_handle_008(game.rt, game.ctx, frame.at(4u), context);
-    func_0884D660(game, &local_0, array + 8u);
+    mCarDriverParameter_holder_from(game, &local_0, array + 8u);
     const u32 converted = checked_object_008(game.rt, game.ctx, address_of(local_0), text_08C9A32C);
     const Ptr<Object_0885C1D0_3> third = func_0884D3D8(game, converted);
     gt_core_holder_destroy(game, &local_0);

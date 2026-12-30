@@ -50,7 +50,7 @@ static u32 float_attribute_058(Game &game, u32 result, u32 object_holder, u32 mo
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, record_holder, 4u);
-        func_0897E844(game, address_of(record_holder), object_holder);
+        mToolTipFace_holder_from(game, address_of(record_holder), object_holder);
         const u32 record = record_holder;
         if (record == 0u) gt_core_null_object_check(game);
         const float value = float_at(game, record + offset);
@@ -62,7 +62,7 @@ static u32 float_attribute_058(Game &game, u32 result, u32 object_holder, u32 mo
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, record_holder, 0u);
-    func_0897E844(game, address_of(record_holder), object_holder);
+    mToolTipFace_holder_from(game, address_of(record_holder), object_holder);
     const u32 record = record_holder;
     if (record == 0u) gt_core_null_object_check(game);
     const u32 source = word(game, source_holder);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08980F94u, mToolTipFace_align, Word, (Game &game, u32 result, u32 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, record_holder, 8u);
     if (mode == 0u) {
-        func_0897E844(game, address_of(record_holder), object_holder);
+        mToolTipFace_holder_from(game, address_of(record_holder), object_holder);
         Ptr<Object_08980F94_record> record = record_holder;
         if (record == 0u) gt_core_null_object_check(game);
         const u32 flag = record->f128;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08980F94u, mToolTipFace_align, Word, (Game &game, u32 result, u32 
     if (mode != 1u) {
         return 1u;
     }
-    func_0897E844(game, address_of(record_holder), object_holder);
+    mToolTipFace_holder_from(game, address_of(record_holder), object_holder);
     const u32 source = source_holder->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 number = call_virtual(game, source, 0x3Cu, {source}).v0;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08981E40u, mToolTipFace_line_height, Word, (Game &game, u32 result
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, record_holder, 4u);
-        func_0897E844(game, address_of(record_holder), receiver);
+        mToolTipFace_holder_from(game, address_of(record_holder), receiver);
         const Ptr<Object_08981E40_record> record = record_holder;
         if (record == 0u) gt_core_null_object_check(game);
         const float value = func_089833AC(game, address_of(record->fF0));
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08981E40u, mToolTipFace_line_height, Word, (Game &game, u32 result
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, record_holder, 0u);
-    func_0897E844(game, address_of(record_holder), receiver);
+    mToolTipFace_holder_from(game, address_of(record_holder), receiver);
     const u32 record = record_holder;
     if (record == 0u) gt_core_null_object_check(game);
     const u32 source = source_holder->f0;

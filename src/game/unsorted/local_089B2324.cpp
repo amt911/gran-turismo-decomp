@@ -63,7 +63,7 @@ GT_FUNCTION(0x089B2324u, MRenderContext_startPage, Void, (Game &game, u32, u32 h
             const Ptr<Object_089B2324_current> current = held_object(game, holder);
             const u32 method = current->f0->f84;
             call_pointer(game, method, {address_of(local_14), current, index});
-            func_089A354C(game, address_of(local_18), &local_14);
+            mRootWindow_holder_from(game, address_of(local_18), &local_14);
             *slot = local_18;
             gt_core_holder_destroy(game, &local_18);
             gt_core_holder_destroy(game, &local_14.f0);
@@ -73,13 +73,13 @@ GT_FUNCTION(0x089B2324u, MRenderContext_startPage, Void, (Game &game, u32, u32 h
         Ptr<Object_0880B184_2> source = holder;
         for (u32 index = 0u; index != count; ++index) {
             const Ptr<u32> slot = word(game, vector) + (index << 2);
-            func_089A354C(game, address_of(local_10), source);
+            mRootWindow_holder_from(game, address_of(local_10), source);
             *slot = local_10;
             gt_core_holder_destroy(game, &local_10);
             ++source;
         }
     }
-    func_089AB370(game, &cell, handle);
+    mRenderContext_holder_from(game, &cell, handle);
     const Ptr<Object_08809BB0_1> target = cell;
     if (target == 0u) gt_core_null_object_check(game);
     func_089B22A4(game, target, vector);

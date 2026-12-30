@@ -76,7 +76,7 @@ void store_answer_in_record(Game &game, u32 source, u32 count, u32 list, u32 slo
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    func_088435A8(game, &local_0, source);
+    mRaceBuildParameter_holder_from(game, &local_0, source);
     const u32 handle = local_0;
     if (handle == 0u) {
                           gt_core_null_object_check(game);

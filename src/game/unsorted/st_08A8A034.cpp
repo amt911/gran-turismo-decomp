@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A8A034u, func_08A8A034, Void, (Game &game, u32, u32 name, u32 se
                 String_free_block(game, head - 0xCu);
         }
     }
-    func_08A89AA0(game, &local_C, name);
+    hException_holder_from(game, &local_C, name);
     const Ptr<Object_08A89F54> holder = local_C;
     if (holder == 0u) gt_core_null_object_check(game);
     func_08A89F54(game, holder, &string_slot);

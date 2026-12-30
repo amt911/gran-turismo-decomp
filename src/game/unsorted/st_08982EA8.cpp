@@ -49,7 +49,7 @@ using namespace structured;
 using namespace st_08982EA8;
 
 // Constructor of the object in a0: base class, vtables, the member at +0xF0, the one-node list at +0x1E4 and the default fields.
-GT_FUNCTION(0x08982EA8u, func_08982EA8, Void, (Game &game, Ptr<mToolTipFace> self)) {
+GT_FUNCTION(0x08982EA8u, mToolTipFace_construct, Void, (Game &game, Ptr<mToolTipFace> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     func_0896BDF8(game, pointer_cast<mWidget>(self));
@@ -170,7 +170,7 @@ GT_FUNCTION(0x0898991Cu, MTextFace_reserveCapacity, Void, (Game &game, u32, u32 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    func_089896CC(game, address_of(local_0), receiver);
+    mTextFace_holder_from(game, address_of(local_0), receiver);
     const Ptr<Object_089894E4> holder = local_0;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x0898C538u, mTextFace_scale_y, Word, (Game &game, u32 result, u32 r
     GT_FRAME(0x20u);
     if (count <= 0) {
         GT_LOCAL(u32, finder, 4u);
-        func_089896CC(game, address_of(finder), receiver);
+        mTextFace_holder_from(game, address_of(finder), receiver);
         const Ptr<Object_0898C538_holder> holder = finder;
         if (holder == 0u) gt_core_null_object_check(game);
         const float value = holder->f1B0;
@@ -242,7 +242,7 @@ GT_FUNCTION(0x0898C538u, mTextFace_scale_y, Word, (Game &game, u32 result, u32 r
         return gt_core_holder_destroy(game, &finder);
     }
     GT_LOCAL(u32, finder, 0u);
-    func_089896CC(game, address_of(finder), receiver);
+    mTextFace_holder_from(game, address_of(finder), receiver);
     const Ptr<Object_0898C538_holder_v2> holder = finder;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
@@ -284,7 +284,7 @@ GT_FUNCTION(0x0898EF54u, mTextBoxFace_clut, Word, (Game &game, u32 result, u32 r
     GT_FRAME(0x20u);
     if (count <= 0) {
         GT_LOCAL(u32, finder, 4u);
-        func_0898E170(game, address_of(finder), receiver);
+        mTextBoxFace_holder_from(game, address_of(finder), receiver);
         const Ptr<Object_0898EF54_holder> holder = finder;
         if (holder == 0u) gt_core_null_object_check(game);
         const u32 is_off = holder->f1A0 <= 0.0f ? 1u : 0u;
@@ -296,7 +296,7 @@ GT_FUNCTION(0x0898EF54u, mTextBoxFace_clut, Word, (Game &game, u32 result, u32 r
         return gt_core_holder_destroy(game, &finder);
     }
     GT_LOCAL(u32, finder, 0u);
-    func_0898E170(game, address_of(finder), receiver);
+    mTextBoxFace_holder_from(game, address_of(finder), receiver);
     const Ptr<Object_0898EF54_holder_v2> holder = finder;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
@@ -311,7 +311,7 @@ GT_FUNCTION(0x0898F360u, mTextBoxFace_current_scale_y, Word, (Game &game, u32 re
     GT_FRAME(0x20u);
     if (count == 0u) {
         GT_LOCAL(u32, finder, 4u);
-        func_0898E170(game, address_of(finder), receiver);
+        mTextBoxFace_holder_from(game, address_of(finder), receiver);
         const Ptr<Object_0898F360_holder> holder = finder;
         if (holder == 0u) gt_core_null_object_check(game);
         const float value = holder->f1F0;
@@ -324,7 +324,7 @@ GT_FUNCTION(0x0898F360u, mTextBoxFace_current_scale_y, Word, (Game &game, u32 re
     }
     if (count != 1u) return 1u;
     GT_LOCAL(u32, finder, 0u);
-    func_0898E170(game, address_of(finder), receiver);
+    mTextBoxFace_holder_from(game, address_of(finder), receiver);
     const Ptr<Object_0898F360_holder_v2> holder = finder;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;

@@ -40,12 +40,12 @@ using namespace structured;
 using namespace st_08A7BD98;
 
 // Forwards to 0x08A7BD0C with the arguments (1, 0xFFFF).
-GT_FUNCTION(0x08A7BD98u, func_08A7BD98, Word, (Game &game)) {
+GT_FUNCTION(0x08A7BD98u, hModule_enlist_at_start, Word, (Game &game)) {
     return hModule_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Forwards to 0x08A7BD0C with the arguments (0, 0xFFFF).
-GT_FUNCTION(0x08A7BDA4u, func_08A7BDA4, Word, (Game &game)) {
+GT_FUNCTION(0x08A7BDA4u, hModule_enlist_at_end, Word, (Game &game)) {
     return hModule_enlist_class(game, 0u, 0xFFFFu);
 }
 
@@ -69,11 +69,11 @@ GT_FUNCTION(0x08A7C194u, func_08A7C194, Word, (Game &game, u32 first, u32 second
 
 // Forwards to 0x08A7EF54 with the global object at 0x08CFF448.
 GT_FUNCTION(0x08A7F134u, hModule_fill_class, Word, (Game &game)) {
-    return func_08A7EF54(game, g_08CFF448);
+    return hModule_register_members(game, g_08CFF448);
 }
 
 // Forwards to 0x08A8040C with the arguments (1, 0xFFFF).
-GT_FUNCTION(0x08A8045Cu, func_08A8045C, Word, (Game &game)) {
+GT_FUNCTION(0x08A8045Cu, hMethodObject_enlist_at_start, Word, (Game &game)) {
     return hMethodObject_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -93,11 +93,11 @@ GT_FUNCTION(0x08A809A8u, func_08A809A8, Word, (Game &game, u32 self, u32 slot)) 
 
 // Forwards to 0x08A80D88 with the global object at 0x08CFF490.
 GT_FUNCTION(0x08A80EC4u, hMethodObject_fill_class, Word, (Game &game)) {
-    return func_08A80D88(game, g_08CFF490);
+    return hMethodObject_register_members(game, g_08CFF490);
 }
 
 // Forwards to 0x08A80F28 with the arguments (1, 0xFFFF).
-GT_FUNCTION(0x08A80F78u, func_08A80F78, Word, (Game &game)) {
+GT_FUNCTION(0x08A80F78u, hMap_enlist_at_start, Word, (Game &game)) {
     return hMap_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A81838u, adhoc_init_27E3E4_each, Word, (Game &game, u32, u32 sou
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode != 1u) return 1u;
-    func_08A810F4(game, &local_0, source);
+    hMap_holder_from(game, &local_0, source);
     const Ptr<Object_08A816C4> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A816C4(game, object, extra);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A81E4Cu, adhoc_init_27E3E4_insert, Word, (Game &game, u32, u32 s
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode != 1u) return 1u;
-    func_08A810F4(game, &local_0, source);
+    hMap_holder_from(game, &local_0, source);
     const Ptr<Object_08A80F84> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A81C60(game, object, extra);

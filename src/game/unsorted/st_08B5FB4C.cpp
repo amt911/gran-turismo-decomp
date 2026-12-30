@@ -187,7 +187,7 @@ GT_FUNCTION(0x08B62038u, func_08B62038, Word, (Game &game)) {
 
 // Records in the t3 result where the key of self (a1 in t0, a3 node, t1 limit, t2 end, t3 out) matches: the t1 end
 // when t0 == t2, else the a3 node; answers 0.
-GT_FUNCTION(0x08B6283Cu, func_08B6283C, Word, (Game &game, Ptr<Object_08B6259C> self, u32, u32 value, Ptr<Object_08B6283C_3> node, u32 position, Ptr<Object_08B6283C_5> limit, u32 end, Ptr<Object_08B6283C_7> out)) {
+GT_FUNCTION(0x08B6283Cu, ClassTypeInfo_do_dyncast, Word, (Game &game, Ptr<Object_08B6259C> self, u32, u32 value, Ptr<Object_08B6283C_3> node, u32 position, Ptr<Object_08B6283C_5> limit, u32 end, Ptr<Object_08B6283C_7> out)) {
     const u32 key = self->f4;
     if (position == end) {
         if (key == limit->f4) {

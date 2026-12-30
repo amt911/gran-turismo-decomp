@@ -99,7 +99,7 @@ GT_FUNCTION(0x08B47AE8u, func_08B47AE8, Void, (Game &game, Ptr<Object_08B47AE8> 
 
 // Stores the vtable 0x08CDAB78 at [self], sets the subobject vtables at self+0x2C (0x08CDAC38) and self+0xC
 // (0x08CDAC48) through 0x08B1FD74, then tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08B48748u, func_08B48748, Void, (Game &game, Ptr<Object_08B47C50> self)) {
+GT_FUNCTION(0x08B48748u, Class_08CDAB78_destroy_and_free, Void, (Game &game, Ptr<Object_08B47C50> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CDAB78;

@@ -40,7 +40,7 @@ GT_FUNCTION(0x08824DA0u, MRaceOperator_setReplayMode, Void, (Game &game, u32, u3
     GT_FRAME(0x20u);
     if (signed_of(apply) <= 0) return;
     GT_LOCAL(u32, slot, 0u);
-    func_088248E4(game, &slot, context);
+    mRaceOperator_holder_from(game, &slot, context);
     const Ptr<Object_08824DA0_held> held = slot;
     if (held == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885BE34> operator_object = held->f14;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x089069ACu, func_089069AC, Word, (Game &game, Ptr<Object_089069AC> 
 }
 
 // Destructor of the object without freeing it: releases its two members and leaves the base vtable.
-GT_FUNCTION(0x08BBBD1Cu, func_08BBBD1C, Word, (Game &game, Ptr<Object_08BBB988> self)) {
+GT_FUNCTION(0x08BBBD1Cu, Class_08CC40C0_destroy, Word, (Game &game, Ptr<Object_08BBB988> self)) {
     GT_FRAME(0x20u);
     const u32 list_begin = word(game, self + 0x10u);
     const u32 list_end = self->f10.f4;

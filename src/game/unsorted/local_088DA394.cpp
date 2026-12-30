@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A33C70u, MTime_getCurrentTime, Word, (Game &game, u32 out)) {
     put(game, frame.at(0x8u), static_cast<u32>(scaled >> 32));
     put(game, frame.at(0x10u), static_cast<u32>(scaled));
     put(game, frame.at(0x14u), static_cast<u32>(scaled >> 32));
-    func_08A337A8(game, frame.at(0u));
+    mTime_new_object_2(game, frame.at(0u));
     const Ptr<Object_08A33C70_holder> holder = word(game, frame.at(0u));
     if (holder == 0u) gt_core_null_object_check(game);
     // Both frame words are loaded before either store: the holder may overlap the frame.

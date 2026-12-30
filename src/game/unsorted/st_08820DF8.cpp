@@ -81,7 +81,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             const Ptr<Object_088D45D8_1> value = record->f14;
             const u32 target = object->f14;
             GT_LOCAL(u32, holder, 0x20u);
-            func_08A2DCE0(game, &holder, value);
+            mPDINetworkUserId_new_object_for(game, &holder, value);
             if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
             gt_core_holder_destroy(game, &holder);
             func_08820D1C(game, text_08C9942C, address_of(dump));
@@ -188,24 +188,24 @@ GT_FUNCTION(0x088212D0u, func_088212D0, Word, (Game &game, Ptr<u16> text)) {
 }
 
 // Calls 0x08824718 with (1, 0xFFFF).
-GT_FUNCTION(0x08824768u, func_08824768, Word, (Game &game)) {
+GT_FUNCTION(0x08824768u, mRaceOperator_enlist_at_start, Word, (Game &game)) {
     static_cast<void>(game.rt);
     return mRaceOperator_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x0882506C with the object held in the global at 0x08CE2B34.
 GT_FUNCTION(0x088257FCu, mRaceOperator_fill_class, Word, (Game &game)) {
-    return func_0882506C(game, g_08CE2B34);
+    return mRaceOperator_register_members(game, g_08CE2B34);
 }
 
 // Calls 0x08829370 with (1, 0xFFFF).
-GT_FUNCTION(0x08829440u, func_08829440, Word, (Game &game)) {
+GT_FUNCTION(0x08829440u, mOrganizer_enlist_at_start, Word, (Game &game)) {
     static_cast<void>(game.rt);
     return mOrganizer_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08829370 with (0, 0xFFFF).
-GT_FUNCTION(0x0882944Cu, func_0882944C, Word, (Game &game)) {
+GT_FUNCTION(0x0882944Cu, mOrganizer_enlist_at_end, Word, (Game &game)) {
     static_cast<void>(game.rt);
     return mOrganizer_enlist_class(game, 0u, 0xFFFFu);
 }
@@ -214,7 +214,7 @@ GT_FUNCTION(0x0882944Cu, func_0882944C, Word, (Game &game)) {
 GT_FUNCTION(0x08829B34u, MOrganizer_fetchRaceDisplay, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
-    func_088297A8(game, &holder, source);
+    mOrganizer_holder_from(game, &holder, source);
     const Ptr<Object_0881B068> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_088294D0(game, object);
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08829C4Cu, MOrganizer_clearEventCallback, Void, (Game &game, u32, 
     func_08829598(game, 0u);
     func_08829604(game, 0u);
     GT_LOCAL(u32, holder, 0u);
-    func_088297A8(game, &holder, key);
+    mOrganizer_holder_from(game, &holder, key);
     const Ptr<Object_0881B068> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_088294D0(game, object);
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08829C4Cu, MOrganizer_clearEventCallback, Void, (Game &game, u32, 
 
 // Calls 0x0882C2A8 with the object held in the global at 0x08CE2B54.
 GT_FUNCTION(0x0882D3D8u, mOrganizer_fill_class, Word, (Game &game)) {
-    return func_0882C2A8(game, g_08CE2B54);
+    return mOrganizer_register_members(game, g_08CE2B54);
 }
 
 // Formats the text in a1 with the values of the six objects held in the array at a3 (only when a2 >= 6), then replaces
@@ -261,7 +261,7 @@ GT_FUNCTION(0x0882E624u, MOrganizer_startVehiclePitWork, Void, (Game &game, u32 
     put16(game, frame.at(0xEu), value_of(5u));
 
     GT_LOCAL(u32, pattern, 4u);
-    func_088297A8(game, &pattern, text);
+    mOrganizer_holder_from(game, &pattern, text);
     const Ptr<Object_0881B068> object = pattern;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08860AD0> converted = func_088294D0(game, object);
@@ -278,7 +278,7 @@ GT_FUNCTION(0x0882E624u, MOrganizer_startVehiclePitWork, Void, (Game &game, u32 
 GT_FUNCTION(0x08833B90u, MOrganizer_startReplayWithCurrentRace, Word, (Game &game, u32 destination, u32 context)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, source, 4u);
-    func_088297A8(game, &source, context);
+    mOrganizer_holder_from(game, &source, context);
     const Ptr<Object_0881B068> object = source;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08862A90> converted = func_088294D0(game, object);
@@ -296,7 +296,7 @@ GT_FUNCTION(0x08833CACu, MOrganizer_isOnline, Word, (Game &game, u32 destination
     GT_FRAME(0x20u);
     GT_LOCAL(u32, source, 0u);
     GT_LOCAL(u32, result, 4u);
-    func_088297A8(game, &source, context);
+    mOrganizer_holder_from(game, &source, context);
     const Ptr<Object_0881B068> object = source;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B068> converted = func_088294D0(game, object);

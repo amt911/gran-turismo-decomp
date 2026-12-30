@@ -4,7 +4,7 @@ import pytest
 
 from tools.classes import Program
 from tools.names import Name
-from tools.registered import ATTRIBUTE, METHOD, REGISTRARS, handlers, lines, parts, place_names, read_places, roles
+from tools.registered import ATTRIBUTE, METHOD, REGISTRARS, destructors, handlers, lines, parts, place_names, read_places, roles
 
 CODE = 0x08804000
 ADDS_ATTRIBUTE, ADDS_METHOD = (next(a for a, kind in REGISTRARS.items() if kind == wanted) for wanted in (ATTRIBUTE, METHOD))
@@ -157,3 +157,43 @@ def test_a_bad_line_of_the_places_is_refused(line):
 def test_the_same_place_twice_is_refused():
     with pytest.raises(ValueError, match="line 2"):
         read_places("hObject\t0\tdestroy\tx\nhObject\t0\tlength\tx\n")
+
+
+FREE, TABLE_A, TABLE_B = CODE + 0x800, 0x08CB0000, 0x08CB0100
+
+
+def store(value: int, at: int = 4) -> list[int]:
+    return [*give(3, value), 43 << 26 | at << 21 | 3 << 16]
+
+
+def destructors_of(first: list[int], second: list[int], more: dict[int, int] | None = None) -> list:
+    made = program({GET: first, SET: second, FREE: [JR, NOP]}, {})
+    made = Program(made.start, made.words, {}, made.functions, made.text, {TABLE_A: GET, TABLE_A + 4: SET, **(more or {})})
+    return [(n.address, n.symbol) for n in destructors(made, [TABLE_A, TABLE_B], {}, {FREE}, {})]
+
+
+FREES = [*store(TABLE_A), 2 << 26 | FREE >> 2 & 0x3FFFFFF, NOP]
+
+
+def test_the_first_two_places_that_put_their_own_table_destroy():
+    assert destructors_of([*store(TABLE_A), JR, NOP], FREES) == [(GET, "Class_08CB0000::destroy"), (SET, "Class_08CB0000::destroy_and_free")]
+
+
+def test_the_object_can_be_in_another_register():
+    assert destructors_of([move(16, 4), *store(TABLE_A, 16), JR, NOP], FREES)[0][0] == GET
+
+
+@pytest.mark.parametrize("first", [
+    [*store(TABLE_B), JR, NOP],  # the table of the parent: the compiler took the own one out
+    [move(4, 5), *store(TABLE_A), JR, NOP],  # another object
+    [JR, NOP],
+    [jal(FREE), NOP, *store(TABLE_A), JR, NOP],  # what a0 holds after a call is not the object
+])
+def test_what_does_not_put_its_own_table_first_has_no_name(first):
+    assert destructors_of(first, FREES) == [(SET, "Class_08CB0000::destroy_and_free")]
+
+
+def test_one_that_frees_nothing_or_is_in_two_tables_has_no_name():
+    own = [*store(TABLE_A), JR, NOP]
+    assert destructors_of(own, own) == [(GET, "Class_08CB0000::destroy")]
+    assert destructors_of(own, FREES, {TABLE_B: GET}) == [(SET, "Class_08CB0000::destroy_and_free")]

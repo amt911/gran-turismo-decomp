@@ -29,7 +29,7 @@ u32 convert_vector(Game &game, u32 destination, u32 source, u32 mode, u32 extra,
         local_24 = 0u;
         local_28 = 0u;
         put(game, frame.at(0x2Cu), 0u);
-        func_08969244(game, address_of(holder), source);
+        mWidget_holder_from(game, address_of(holder), source);
         const u32 handle = holder;
         if (handle == 0u) gt_core_null_object_check(game);
         call_address(game, mode_0_call, {handle, address_of(local_20), address_of(local_24), address_of(local_28), frame.at(0x2Cu)});
@@ -46,7 +46,7 @@ u32 convert_vector(Game &game, u32 destination, u32 source, u32 mode, u32 extra,
     } else if (mode == 1u) {
         const u32 vector = frame.at(0x20u);
         func_08BE9114(game, vector, extra);
-        func_08969244(game, address_of(local_0), source);
+        mWidget_holder_from(game, address_of(local_0), source);
         const u32 handle = local_0;
         if (handle == 0u) gt_core_null_object_check(game);
         call_address(game, mode_1_call, {handle, vector, frame.at(0x24u), frame.at(0x28u), frame.at(0x2Cu)});

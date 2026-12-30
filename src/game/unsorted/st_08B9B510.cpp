@@ -149,7 +149,7 @@ GT_FUNCTION(0x08BA458Cu, func_08BA458C, Void, (Game &game, Ptr<Object_08BA458C>,
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_08880980(game, object);
+        Class_08CC12A0_destroy(game, object);
     }
     operator_delete(game, object);
 }

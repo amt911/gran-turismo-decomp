@@ -24,7 +24,7 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08BC04A8u, func_08BC04A8, Void, (Game &game, Ptr<Object_08BBD154> self)) {
+GT_FUNCTION(0x08BC04A8u, Class_08CC51D0_destroy_and_free, Void, (Game &game, Ptr<Object_08BBD154> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088FC630_counted> shared = self->f8;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08BC04A8u, func_08BC04A8, Void, (Game &game, Ptr<Object_08BBD154> 
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08BC05FCu, func_08BC05FC, Void, (Game &game, Ptr<Object_08BBD210> self)) {
+GT_FUNCTION(0x08BC05FCu, Class_08CC4388_destroy_and_free, Void, (Game &game, Ptr<Object_08BBD210> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088FC6FC_block> shared = self->f8;

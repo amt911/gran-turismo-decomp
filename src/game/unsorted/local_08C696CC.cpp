@@ -59,12 +59,12 @@ static u64 build_pair(Game &game, u32 object, u32 begin, u32 end, u32 stream, u3
 } // namespace
 
 // Extracts the text between `begin` and `end` and converts it into `out` with func_08B61CDC.
-GT_FUNCTION(0x08C696CCu, func_08C696CC, DoubleWord, (Game &game, Ptr<Object_08C59B3C> object, u32 begin, u32 end, Ptr<Object_08C684A4_3> stream, u32 state, u32 out)) {
+GT_FUNCTION(0x08C696CCu, NumGet_do_get_double, DoubleWord, (Game &game, Ptr<Object_08C59B3C> object, u32 begin, u32 end, Ptr<Object_08C684A4_3> stream, u32 state, u32 out)) {
     return build_pair(game, object, begin, end, stream, state, out, with_words<func_08B61CDC>);
 }
 
 // Extracts the text between `begin` and `end` and converts it into `out` with func_08B61A80.
-GT_FUNCTION(0x08C69864u, func_08C69864, DoubleWord, (Game &game, Ptr<Object_08C59B3C> object, u32 begin, u32 end, Ptr<Object_08C684A4_3> stream, u32 state, u32 out)) {
+GT_FUNCTION(0x08C69864u, NumGet_do_get_long_double, DoubleWord, (Game &game, Ptr<Object_08C59B3C> object, u32 begin, u32 end, Ptr<Object_08C684A4_3> stream, u32 state, u32 out)) {
     return build_pair(game, object, begin, end, stream, state, out, with_words<func_08B61A80>);
 }
 

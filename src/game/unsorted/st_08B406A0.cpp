@@ -127,13 +127,13 @@ GT_FUNCTION(0x08B420D0u, func_08B420D0, Word, (Game &game, Ptr<Object_08B08450> 
 
 // Sets the vtable at self to 0x08CDA9A0, runs the three teardown steps (0x08B404C8(self), 0x08B28DC4(self+0x12C),
 // 0x08B2C3BC(self+0xCC), 0x08B08420(self)) and tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08B42310u, func_08B42310, Void, (Game &game, Ptr<Object_08B08450> self)) {
+GT_FUNCTION(0x08B42310u, Class_08CDA9A0_destroy_and_free, Void, (Game &game, Ptr<Object_08B08450> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_088EAB7C_vtable>(methods_08CDA9A0);
         func_08B404C8(game, self);
         LightMutex_delete_mutex(game, self + 0x12Cu);
-        func_08B2C3BC(game, address_of(self->fCC));
+        Class_08CDA710_destroy(game, address_of(self->fCC));
         func_08B08420(game, pointer_cast<Object_08B08420>(self));
     }
     operator_delete(game, self);

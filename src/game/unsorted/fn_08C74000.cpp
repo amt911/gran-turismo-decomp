@@ -526,7 +526,7 @@ GT_FUNCTION(0x08C76B7Cu, func_08C76B7C, Word, (Game &game, Ptr<Object_08C76AFC> 
 
 // 0x08C76D1C: when a0's word at +0x10 is below the one at +0x14 the object's vtable entry at +0x34 is called with
 // (a0, -1) and -1 is returned when it returns -1 (0 otherwise); without that condition the function returns 0 at once.
-GT_FUNCTION(0x08C76D1Cu, func_08C76D1C, Word, (Game &game, Ptr<Object_08C76D1C> object)) {
+GT_FUNCTION(0x08C76D1Cu, Filebuf_sync, Word, (Game &game, Ptr<Object_08C76D1C> object)) {
     GT_FRAME(0x10u);
     if (object->f10 >= object->f14) {
         low_word_before(game, 0u); return 0u;
@@ -601,7 +601,7 @@ GT_FUNCTION(0x08C76DF8u, func_08C76DF8, Void, (Game &game, Ptr<Object_08C76DF8> 
 
 // Puts a character back into the stream buffer `self` (-1: only steps back one); returns that character (0 when stepping back), or -1 on failure.
 // At the start of the buffer it seeks back through the table; when the character differs, it switches to the one-byte buffer at +0x83.
-GT_FUNCTION(0x08C76E74u, func_08C76E74, Word, (Game &game, Ptr<Object_08C76E74> self, u32 character)) {
+GT_FUNCTION(0x08C76E74u, Filebuf_pbackfail, Word, (Game &game, Ptr<Object_08C76E74> self, u32 character)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -669,7 +669,7 @@ GT_FUNCTION(0x08C76E74u, func_08C76E74, Word, (Game &game, Ptr<Object_08C76E74> 
 
 // Writes one character to the output buffer object and hands the written part to its sink; -1 as the character only flushes.
 // Returns -1 on failure (write mode off, failure byte set or the sink gave 0), else 0 for a flush and the character otherwise.
-GT_FUNCTION(0x08C779C8u, func_08C779C8, Word, (Game &game, Ptr<Object_08C779C8> object, u32 character)) {
+GT_FUNCTION(0x08C779C8u, Filebuf_overflow, Word, (Game &game, Ptr<Object_08C779C8> object, u32 character)) {
     const bool flush_only = character + 1u == 0u;
     const u32 failure = 0xFFFFFFFFu;
     const u32 result = flush_only ? 0u : character;
@@ -734,7 +734,7 @@ GT_FUNCTION(0x08C779C8u, func_08C779C8, Word, (Game &game, Ptr<Object_08C779C8> 
 // the saved end restored). Either 0x08C7327C writes from the stream, or - with a short window, a filter object whose
 // slot 0x18 answers, flag 0x8 set and block mode clear - the pending tail is copied out and 0x08B61718 fills the rest
 // over the work block at +0x24, resetting the window when it runs out of input.
-GT_FUNCTION(0x08C77D1Cu, func_08C77D1C, Word, (Game &game, Ptr<Object_08C5457C> self, Ptr<u8> out, s32 length)) {
+GT_FUNCTION(0x08C77D1Cu, Filebuf_xsgetn, Word, (Game &game, Ptr<Object_08C5457C> self, Ptr<u8> out, s32 length)) {
     GT_FRAME(0x20u);
     u32 total = 0u;
     if (self->f8C != 0u) {
@@ -772,7 +772,7 @@ GT_FUNCTION(0x08C77D1Cu, func_08C77D1C, Word, (Game &game, Ptr<Object_08C5457C> 
             through_reader = (flags_before & 8u) != 0u && self->f82 == 0u;
     }
     if (!through_reader) {
-        return total + func_08C7327C(game, self, out, static_cast<u32>(length));
+        return total + Streambuf_xsgetn(game, self, out, static_cast<u32>(length));
     }
     const u32 available = self->fC - self->f8;
     if (available != 0u) {
@@ -835,7 +835,7 @@ GT_FUNCTION(0x08C77D1Cu, func_08C77D1C, Word, (Game &game, Ptr<Object_08C5457C> 
     return total;
 }
 
-GT_FUNCTION(0x08C77F9Cu, func_08C77F9C, Word, (Game &game, Ptr<Object_08C5457C> self, Ptr<u8> text, u32 count)) {
+GT_FUNCTION(0x08C77F9Cu, Filebuf_xsputn, Word, (Game &game, Ptr<Object_08C5457C> self, Ptr<u8> text, u32 count)) {
     GT_FRAME(0x30u);
 
     const u32 converting = self->f2C & 0x10u;
@@ -889,7 +889,7 @@ GT_FUNCTION(0x08C77F9Cu, func_08C77F9C, Word, (Game &game, Ptr<Object_08C5457C> 
             return accepted();
         }
     }
-    return func_08C73160(game, self, text, count);
+    return Streambuf_xsputn(game, self, text, count);
 }
 
 } // namespace gt::game

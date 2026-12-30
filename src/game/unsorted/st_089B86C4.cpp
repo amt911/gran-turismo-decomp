@@ -222,7 +222,7 @@ GT_FUNCTION(0x089BDF0Cu, mNode_root_window, Word, (Game &game, u32 destination, 
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, opened, 0u);
     GT_LOCAL(u32, holder, 8u);
-    func_089BB3A8(game, address_of(opened), source);
+    mNode_holder_from(game, address_of(opened), source);
     const u32 object = opened;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 result = func_089BD4DC(game, object);
@@ -275,7 +275,7 @@ GT_FUNCTION(0x089BF978u, MMovieFace_setVideoSize, Void, (Game &game, u32, u32 co
     GT_LOCAL(u32, second_holder, 8u);
     func_08A85940(game, &first_holder, values);
     func_08A85940(game, &second_holder, values + 4u);
-    func_089BEE4C(game, address_of(target_holder), context);
+    mMovieFace_holder_from(game, address_of(target_holder), context);
     const Ptr<Object_089BF6C0> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B068> first = first_holder;
@@ -297,7 +297,7 @@ GT_FUNCTION(0x089C0094u, MMovieFace_setSeekPts, Void, (Game &game, u32 destinati
     if (count <= 0) return;
     GT_LOCAL(u32, target_holder, 0u);
     GT_LOCAL(u32, result_holder, 4u);
-    func_089BEE4C(game, address_of(target_holder), context);
+    mMovieFace_holder_from(game, address_of(target_holder), context);
     const Ptr<Object_089BF318> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
@@ -318,7 +318,7 @@ GT_FUNCTION(0x089C0270u, mMovieFace_AC3, Word, (Game &game, u32 destination, u32
     GT_FRAME(0x20u);
     if (count > 0) {
         GT_LOCAL(u32, target_holder, 8u);
-        func_089BEE4C(game, address_of(target_holder), context);
+        mMovieFace_holder_from(game, address_of(target_holder), context);
         const Ptr<Object_089C0270_target> target = target_holder;
         if (target == 0u) gt_core_null_object_check(game);
         const u32 object = source->f0;
@@ -329,7 +329,7 @@ GT_FUNCTION(0x089C0270u, mMovieFace_AC3, Word, (Game &game, u32 destination, u32
     } else {
         GT_LOCAL(u32, target_holder, 0u);
         GT_LOCAL(u32, result_holder, 4u);
-        func_089BEE4C(game, address_of(target_holder), context);
+        mMovieFace_holder_from(game, address_of(target_holder), context);
         const Ptr<Object_089C0270_target_v2> target = target_holder;
         if (target == 0u) gt_core_null_object_check(game);
         const u32 flag = target->f243;

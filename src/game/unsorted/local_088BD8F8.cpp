@@ -377,7 +377,7 @@ GT_FUNCTION(0x08B804B0u, func_08B804B0, Word, (Game &game, Ptr<Object_08B6197C_1
     return prepare_stream_for_writing(game, stream);
 }
 
-GT_FUNCTION(0x08BD3FC4u, func_08BD3FC4, Word, (Game &game, Ptr<Object_08BD3FC4> self)) {
+GT_FUNCTION(0x08BD3FC4u, Class_08CC5530_destroy, Word, (Game &game, Ptr<Object_08BD3FC4> self)) {
     return destroy_with_holders(game, self);
 }
 

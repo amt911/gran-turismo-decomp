@@ -116,55 +116,55 @@ u32 holder_cast(Game &game, u32 out, u32 source, u32 class_of, u32 fallback, boo
 } // namespace
 
 // --- the conditional copy assignments, one per accessor ---
-GT_FUNCTION(0x0880A698u, func_0880A698, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x0880A698u, mRenderControlFace_take_or_empty, Word, (Game &game, u32 destination, u32 source)) {
     return assign_from_holder(game, destination, source, 0x0880A530u);
 }
 
-GT_FUNCTION(0x08835334u, func_08835334, Void, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08835334u, mRaceFadeActor_take_or_empty, Void, (Game &game, u32 destination, u32 source)) {
     assign_from_holder_void(game, destination, source, 0x088350ACu);
 }
 
-GT_FUNCTION(0x089BA138u, func_089BA138, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x089BA138u, mNodeEvent_take_or_empty, Word, (Game &game, u32 destination, u32 source)) {
     return assign_from_holder(game, destination, source, 0x089B9E9Cu);
 }
 
-GT_FUNCTION(0x089C218Cu, func_089C218C, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x089C218Cu, mMoveActor_take_or_empty, Word, (Game &game, u32 destination, u32 source)) {
     return assign_from_holder(game, destination, source, 0x089C16F4u);
 }
 
-GT_FUNCTION(0x089ED128u, func_089ED128, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x089ED128u, mHScrollbar_take_or_empty, Word, (Game &game, u32 destination, u32 source)) {
     return assign_from_holder(game, destination, source, 0x089ECFA8u);
 }
 
-GT_FUNCTION(0x089F5574u, func_089F5574, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x089F5574u, mFocusLeaveEvent_take_or_empty, Word, (Game &game, u32 destination, u32 source)) {
     return assign_from_holder(game, destination, source, 0x089F5478u);
 }
 
-GT_FUNCTION(0x089F7DB0u, func_089F7DB0, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x089F7DB0u, mFaceColorInterpolator_take_or_empty, Word, (Game &game, u32 destination, u32 source)) {
     return assign_from_holder(game, destination, source, 0x089F789Cu);
 }
 
-GT_FUNCTION(0x08A0817Cu, func_08A0817C, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08A0817Cu, mColorFace_take_or_empty, Word, (Game &game, u32 destination, u32 source)) {
     return assign_from_holder(game, destination, source, 0x08A06E50u);
 }
 
-GT_FUNCTION(0x08A2D22Cu, func_08A2D22C, Void, (Game &game, Ptr<u32> destination, u32 source)) {
+GT_FUNCTION(0x08A2D22Cu, mPDINetworkUserId_take_or_empty, Void, (Game &game, Ptr<u32> destination, u32 source)) {
     assign_from_holder_void(game, destination, source, 0x08A2D114u);
 }
 
-GT_FUNCTION(0x08A2E4C8u, func_08A2E4C8, Word, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A2E4C8u, mPDINetwork_take_or_empty, Word, (Game &game, Ptr<u32> out, u32 source)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A2DDACu, kNilHolder, false); }
 
-GT_FUNCTION(0x08A52264u, func_08A52264, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A52264u, stUInt_take_or_empty, Word, (Game &game, u32 out, u32 source)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A52164u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A5973Cu, func_08A5973C, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A5973Cu, stInt_take_or_empty, Word, (Game &game, u32 out, u32 source)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A5963Cu, kNilHolder, false); }
 
-GT_FUNCTION(0x08A59C00u, func_08A59C00, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A59C00u, stFloat_take_or_empty, Word, (Game &game, u32 out, u32 source)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A59B00u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A5A0C8u, func_08A5A0C8, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A5A0C8u, stByte_take_or_empty, Word, (Game &game, u32 out, u32 source)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A59FC8u, kNilHolder, false); }
 
 // 0x08A82EC0: the one instance whose fallback takes the source instead of the class.
@@ -172,13 +172,13 @@ GT_FUNCTION(0x08A82EC0u, func_08A82EC0, Word, (Game &game, Ptr<u32> out, u32 sou
     return holder_cast(game, out, source, 0x08A82A68u, 0x08AA23A8u, true);
 }
 
-GT_FUNCTION(0x08A8A3B8u, func_08A8A3B8, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A8A3B8u, hElementVariable_take_or_empty, Word, (Game &game, u32 out, u32 source)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A8A178u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A8C1ECu, func_08A8C1EC, Word, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A8C1ECu, hCompiler_take_or_empty, Word, (Game &game, Ptr<u32> out, u32 source)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A8BF90u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A9B8FCu, func_08A9B8FC, Word, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A9B8FCu, hAny_take_or_empty, Word, (Game &game, Ptr<u32> out, u32 source)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A9B7A4u, kNilHolder, false); }
 
 // ---------------------------------------------------------------------------------------------------------------

@@ -84,7 +84,7 @@ GT_FUNCTION(0x088F1C98u, func_088F1C98, Void, (Game &game, Ptr<Object_088F1C98> 
 
 // Destructor: runs 0x088F1C98, hands the word at +8 to the handler at +0xC (first virtual) and clears both, then leaves
 // the base vtable at +0.
-GT_FUNCTION(0x088F2078u, func_088F2078, Word, (Game &game, Ptr<Object_088F1C40> self)) {
+GT_FUNCTION(0x088F2078u, Class_08CC3B48_destroy, Word, (Game &game, Ptr<Object_088F1C40> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC3B48;
     func_088F1C98(game, pointer_cast<Object_088F1C98>(self));

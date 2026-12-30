@@ -29,8 +29,8 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_08858090(out, key, count, list): s5 = 0, or with count >= 2 the virtual slot 0x30 of list[1] (null: gt_core_null_object_check(D_08C9E14C (0x08C9E14C)) first) answers it. The holder sp[0xC] = func_088547C4(sp + 0xC, key) (null: gt_core_null_object_check(D_08C9E188 (0x08C9E188)) first) is given to func_08857FC4(sp[0xC], s5) and destroyed. With count <= 0 that is all (v0 = the destroy call's).
-// Otherwise o = list[0]: null gives *out = adhoc_new_bool_object(sp + 8, 0) (assigned with gt_core_holder_reset unless it is out, destroyed); else when gt_game_isInstanceOf(o, mCarThin_the_class()) answers zero MCarParameter_setCarCode(out, key, count, list) ends, and otherwise t = func_0884C868(sp + 0x10, list), s1 = func_08854678(func_088547C4(sp + 4, key)'s object (null: D_08C9E188 first)) with sp + 4 destroyed,
+// func_08858090(out, key, count, list): s5 = 0, or with count >= 2 the virtual slot 0x30 of list[1] (null: gt_core_null_object_check(D_08C9E14C (0x08C9E14C)) first) answers it. The holder sp[0xC] = mCarParameter_holder_from(sp + 0xC, key) (null: gt_core_null_object_check(D_08C9E188 (0x08C9E188)) first) is given to func_08857FC4(sp[0xC], s5) and destroyed. With count <= 0 that is all (v0 = the destroy call's).
+// Otherwise o = list[0]: null gives *out = adhoc_new_bool_object(sp + 8, 0) (assigned with gt_core_holder_reset unless it is out, destroyed); else when gt_game_isInstanceOf(o, mCarThin_the_class()) answers zero MCarParameter_setCarCode(out, key, count, list) ends, and otherwise t = mCarThin_holder_from(sp + 0x10, list), s1 = func_08854678(mCarParameter_holder_from(sp + 4, key)'s object (null: D_08C9E188 first)) with sp + 4 destroyed,
 // func_088A58A4(s1, _, sp[0x10][0x18], sp[0x10][0x1C]) (null: gt_core_null_object_check(D_08C9E548 (0x08C9E548)) first) and CarParameter_set_color(s1, halfword sp[0x10][0x20]), then *out = adhoc_new_bool_object(sp, 1) (assigned unless it is out) and sp and sp + 0x10 are destroyed. v0 = the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (!(signed_of(count) < 2)) {`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E14Cu});`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});`; `if (first == 0u) {`; `if (out != made) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, made)});`; `if (call_set(rt, ctx, 0x08A76F20u, {first, scene}) == 0u) {`; `const u32 record = frame.at(0x10u), temporary = frame.at(4u);`; `if (source == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E548u});`
 GT_FUNCTION(0x08858090u, func_08858090, Void, (Game &game, u32 out, Ptr<Object_0881BF5C_2> key, u32 count, Ptr<Object_08855990_3> list)) {
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08858090u, func_08858090, Void, (Game &game, u32 out, Ptr<Object_0
         named = call_pointer(game, object->f0->f30, {object}).v0;
     }
     GT_LOCAL(u32, holder, 0xCu);
-    func_088547C4(game, &holder, key);
+    mCarParameter_holder_from(game, &holder, key);
     u32 object = holder;
     if (object == 0u) (void)gt_core_null_object_check(game);
     func_08857FC4(game, object, named);
@@ -63,8 +63,8 @@ GT_FUNCTION(0x08858090u, func_08858090, Void, (Game &game, u32 out, Ptr<Object_0
     }
     GT_LOCAL(u32, record, 0x10u);
     GT_LOCAL(u32, temporary, 4u);
-    func_0884C868(game, &record, list);
-    func_088547C4(game, &temporary, key);
+    mCarThin_holder_from(game, &record, list);
+    mCarParameter_holder_from(game, &temporary, key);
     object = temporary;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 target = func_08854678(game, object);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08858090u, func_08858090, Void, (Game &game, u32 out, Ptr<Object_0
     gt_core_holder_destroy(game, &record);
 }
 
-// func_08858298(out, key): s5 = func_088546F0(key), the holder sp[0x1C] = func_08A813F4(sp + 0x1C) (its object o: null: gt_core_null_object_check(D_08C9E554 (0x08C9E554))) and two callbacks are run on o by their virtual slot 0xA0 (read before the call that builds their argument): first Symbol_from_text(sp + 8, D_08C9E55C (0x08C9E55C)) names a new 0x18-byte block (allocate_memory(0x18, 4), SlotObject_construct(block), block[0] = D_08CB6B88 (0x08CB6B88),
+// func_08858298(out, key): s5 = func_088546F0(key), the holder sp[0x1C] = hMap_new_object(sp + 0x1C) (its object o: null: gt_core_null_object_check(D_08C9E554 (0x08C9E554))) and two callbacks are run on o by their virtual slot 0xA0 (read before the call that builds their argument): first Symbol_from_text(sp + 8, D_08C9E55C (0x08C9E55C)) names a new 0x18-byte block (allocate_memory(0x18, 4), SlotObject_construct(block), block[0] = D_08CB6B88 (0x08CB6B88),
 // Symbol_copy(block + 0x14, sp + 8), Holder_copy(sp + 0x18, sp + 0xC) with sp[0xC] = block) and slot 0xA0(o, sp + 0x18, sp + 0x14) runs with sp + 0x14 = adhoc_new_integer_object(sp + 0x14, func_088A747C(s5)); then sp + 0x20 = func_08A950D0(sp + 0x20, 0, func_088A6C78(), 0x10) and func_088A6F74(s5, sp[0x20][0x14]) follow, and the same again with D_08C9E564 (0x08C9E564) on the holder re-read (null: the same
 // handler): the slot 0xA0(o, sp + 0x10, sp + 0x20). Then Holder_copy_3(out, sp + 0x1C) and the holders sp + 0x10, sp + 0x20, sp + 0x1C are destroyed (gt_core_holder_destroy); v0 = out.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E554u});`
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08858298u, func_08858298, Word, (Game &game, Ptr<Object_0881B068> 
     const u32 kBlockVtable = methods_08CB6B88;
     const Ptr<Object_088A6F74> scene = func_088546F0(game, key);
     GT_LOCAL(u32, holder, 0x1Cu);
-    func_08A813F4(game, &holder);
+    hMap_new_object(game, &holder);
     u32 target = holder;
     if (target == 0u) (void)gt_core_null_object_check(game);
     u32 callback = Ptr<Object_08858298_target>(target)->f0->fA0;
@@ -217,7 +217,7 @@ GT_FUNCTION(0x088586E4u, mCarObject_forget_class, Word, (Game &game)) {
     return ((data_08CEAD3C) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x088586F0u, func_088586F0, Word, (Game &game)) {
+GT_FUNCTION(0x088586F0u, mCarObject_holder_class, Word, (Game &game)) {
     return mCarObject_the_class(game);
 }
 
@@ -254,13 +254,13 @@ GT_FUNCTION(0x0885877Cu, func_0885877C, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_4(game, target, source);
 }
 
-GT_FUNCTION(0x08858784u, func_08858784, Word, (Game &game, Ptr<u32> out, Ptr<Object_08858784_1> source)) {
+GT_FUNCTION(0x08858784u, mCarObject_take_or_empty, Word, (Game &game, Ptr<u32> out, Ptr<Object_08858784_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
         return 1u;
     }
-    const u32 type = func_088586F0(game);
+    const u32 type = mCarObject_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
         return 1u;
@@ -282,25 +282,25 @@ GT_FUNCTION(0x08858870u, MCarObject_finalize, Word, (Game &game, u32, u32 source
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
-        func_08858830(game, slot, source);
+        mCarObject_holder_from(game, slot, source);
         if (word(game, slot) == 0u) gt_core_null_object_check(game);
         return gt_core_holder_destroy(game, slot);
     }
 }
 
-GT_FUNCTION(0x088588ACu, func_088588AC, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
+GT_FUNCTION(0x088588ACu, mCarObject_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, self, &g_08CF6ED8);
     }
-    return func_08858784(game, self, argument_value);
+    return mCarObject_take_or_empty(game, self, argument_value);
 }
 
 GT_FUNCTION(0x08858958u, MCarObject_initialize, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
-        func_08858830(game, slot, source);
+        mCarObject_holder_from(game, slot, source);
         if (word(game, slot) == 0u) gt_core_null_object_check(game);
         return gt_core_holder_destroy(game, slot);
     }
@@ -324,7 +324,7 @@ GT_FUNCTION(0x08858BE0u, func_08858BE0, Void, (Game &game, Ptr<mCarObject> self)
 // Constructor: vtable 0x08CBD128u at +0; a member of 0x430u bytes from 0x08B62344, built by 0x088A4D18u, at +0x14u.
 // Its function-local static at 0x08D751F8u (guard byte 0x08D751F0u; first use: 0x08B6441C takes the guard, then vtable 0x08CBF308u and 0x08B64494 releases it)
 // is stored at +0x14u+4. v0/v1 are 0x08D70000u unless a call left them.
-GT_FUNCTION(0x08858C90u, func_08858C90, Void, (Game &game, Ptr<mCarObject> self)) {
+GT_FUNCTION(0x08858C90u, mCarObject_construct, Void, (Game &game, Ptr<mCarObject> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -347,26 +347,26 @@ GT_FUNCTION(0x08858C90u, func_08858C90, Void, (Game &game, Ptr<mCarObject> self)
     handle->f4 = object;
 }
 
-GT_FUNCTION(0x08858D40u, func_08858D40, Void, (Game &game, Ptr<u32> out)) {
+GT_FUNCTION(0x08858D40u, mCarObject_new_object, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const Ptr<mCarObject> object = allocate_memory(game, 0x1Cu, 0x4u);
-    func_08858C90(game, object);
+    mCarObject_construct(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x08858D90u, func_08858D90, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x08858D90u, mCarObject_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_08858D40(game, &made);
+    mCarObject_new_object(game, &made);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
 
-GT_FUNCTION(0x08858DD0u, func_08858DD0, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08858DD0u, mCarObject_new_object_2, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     const Ptr<mCarObject> block = allocate_memory(game, 0x1Cu, 4u);
-    func_08858C90(game, block);
+    mCarObject_construct(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));
 }
@@ -379,7 +379,7 @@ GT_FUNCTION(0x0885A6BCu, func_0885A6BC, Word, (Game &game, Ptr<Object_0885A6BC> 
     const u32 sp = frame.at(0);
     Symbol_from_text(game, sp, text_08C9EFD4);
     const Ptr<hModule> entry = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, entry, sp);
+    hModule_construct(game, entry, sp);
     put(game, sp + 4u, entry);
     Holder_copy(game, sp + 0xCu, sp + 4u);
     Symbol_release(game, sp);
@@ -403,14 +403,14 @@ GT_FUNCTION(0x0885A6BCu, func_0885A6BC, Word, (Game &game, Ptr<Object_0885A6BC> 
 // func_0885AEF0: builds a 0x38-byte entry for the type name at 0x08C9F2E8, links it into the list at sp + 0xC,
 // walks the three (object, callback) pairs at 0x08CDCEC8 until 0x08CDCEE8 (error text 0x08C9EFE8 on both null
 // checks) and then releases the list from *a0. sp + 4 holds the allocation answer of allocate_memory: the original
-// copies v0 into s0 in the delay slot of the jal to func_08A7E914, i.e. before that call, and stores s0 after it
-// (func_08A7E914 answers s0 + 0x20, which is not what the frame slot gets).
+// copies v0 into s0 in the delay slot of the jal to hModule_construct, i.e. before that call, and stores s0 after it
+// (hModule_construct answers s0 + 0x20, which is not what the frame slot gets).
 GT_FUNCTION(0x0885AEF0u, func_0885AEF0, Word, (Game &game, Ptr<Object_0885AEF0> owner)) {
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0);
     Symbol_from_text(game, sp, text_08C9F2E8);
     const Ptr<hModule> entry = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, entry, sp);
+    hModule_construct(game, entry, sp);
     put(game, sp + 4u, entry);
     Holder_copy(game, sp + 0xCu, sp + 4u);
     Symbol_release(game, sp);

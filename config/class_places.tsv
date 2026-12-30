@@ -30,3 +30,18 @@ hObject	7C	length	hString: the length of its text; mColorObject: 4
 hObject	80	resize	hArray: resizes its vector to a count
 hObject	84	get_element	a new object with the element of a number: a letter, a byte, one of the 4 floats of a colour
 hObject	88	set_element	place 84, but it stores
+hObject	64	assign_value	the numbers store the value of the object in the holder received, by its to_ method of their type
+hObject	90	has_keys	1 in the modules and in hMap; stRecord asks its type
+hObject	94	key_count	hMap: the count of its tree
+hObject	98	has_key	hMap: looks the key up and says if it was found
+hObject	D4	has_bytes	1 in the numbers, the texts and the byte data, that have their own places D8 to E0
+hObject	D8	byte_count	the numbers give the size of their type: 1, 2, 4 or 8
+hObject	DC	byte_address	where the byte of an index is, or 0 when the index is not under place D8
+hObject	E0	copy_bytes	receives a position, a buffer and a count
+mNode	120	property_map	the map of the class, or the one of the parent when it is empty
+mNode	124	call_member	calls a pointer to member of C++ (function or place in the table, and what to add to the object) with one value
+mActor	1AC	advance	moves the value by the time of the update context, and says if it has ended
+mWidget	1D4	key_pressed	compares the code of the event with those of the arrow and page keys (FF52, FF54, FF55, FF56)
+stType	120	value_size	1, 2, 4 or 8 bytes in the types of number, as each one is called
+stType	128	get_value	a new object with the value that is in the memory of the record
+stType	12C	set_value	stores the value of an object in the memory of the record

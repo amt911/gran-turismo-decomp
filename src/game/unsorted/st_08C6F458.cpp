@@ -98,7 +98,7 @@ using namespace structured;
 using namespace st_08C6F458;
 
 // Has 0x08B78850 fill the buffer a1 (limit word at a0+0x20, a2 passed on); keeps the last byte written at a0+0x24 (-1 if none). Returns the count.
-GT_FUNCTION(0x08C6F458u, func_08C6F458, Word, (Game &game, Ptr<Object_08C6F458> self, u32 buffer, u32 a2)) {
+GT_FUNCTION(0x08C6F458u, StdioSyncFilebuf_xsgetn, Word, (Game &game, Ptr<Object_08C6F458> self, u32 buffer, u32 a2)) {
     GT_FRAME(0x10u);
     const u32 count = func_08B78850(game, buffer, 1u, a2, self->f20);
     if (signed_of(count) > 0) {
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08C6F458u, func_08C6F458, Word, (Game &game, Ptr<Object_08C6F458> 
 }
 
 // Takes the next byte of the stream buffer a0: virtual +0x24 answering -1 means none. Returns the byte or -1.
-GT_FUNCTION(0x08C72FC4u, func_08C72FC4, Word, (Game &game, Ptr<Object_08C72FC4> self)) {
+GT_FUNCTION(0x08C72FC4u, Streambuf_uflow, Word, (Game &game, Ptr<Object_08C72FC4> self)) {
     GT_FRAME(0x10u);
     u32 byte = 0xFFFFFFFFu;
     if (call_virtual(game, self, 0x24u, {self}).v0 != 0xFFFFFFFFu) {

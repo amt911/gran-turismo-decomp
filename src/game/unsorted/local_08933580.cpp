@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B400F0u, func_08B400F0, DoubleWord, (Game &game, Ptr<Object_08B0
 
 // Copies the 5-byte value at `source` into a local and passes it to 0x08C677D4; returns that call's v0, with the low byte of
 // its v1 (stored through the stack) as the high word.
-GT_FUNCTION(0x08C67B7Cu, func_08C67B7C, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, Ptr<Object_08C67B7C_1> source, Ptr<Object_08B659B4> other, u32 mode, u32 fifth, u32 sixth)) {
+GT_FUNCTION(0x08C67B7Cu, NumPut_do_put_long_long, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, Ptr<Object_08C67B7C_1> source, Ptr<Object_08B659B4> other, u32 mode, u32 fifth, u32 sixth)) {
     GT_FRAME(0x30u);
     const u32 last_byte = source->f4;
     const u32 first_word = source->f0;

@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A14650u, MMenuGameObjectManager_pauseRender, Word, (Game &game, 
         if (object == 0u) gt_core_null_object_check(game);
         flag = call_virtual(game, object, 0x3Cu, {object}).v0 != 0u ? 1u : 0u;
     }
-    func_08A14610(game, address_of(local_0), value_arg);
+    mMenuGameObjectManager_holder_from(game, address_of(local_0), value_arg);
     const Ptr<Object_08A14374> value = local_0;
     if (value == 0u) gt_core_null_object_check(game);
     func_08A14374(game, value, flag);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A14650u, MMenuGameObjectManager_pauseRender, Word, (Game &game, 
 
 // Tail call to 0x08A14980 with a0 = *0x08CF6230; v0 = 0x08CF0000 on entry (the tail callee's return).
 GT_FUNCTION(0x08A14B08u, mMenuGameObjectManager_fill_class, Word, (Game &game)) {
-    return func_08A14980(game, g_08CF6230);
+    return mMenuGameObjectManager_register_members(game, g_08CF6230);
 }
 
 // Dispatches on the mode at +0 of self: 0 calls 0x08A15800(self, a1, a2, 0), 1 or 2 calls 0x08A15BA8(self, a1, a2, 1); any

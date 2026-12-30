@@ -65,7 +65,7 @@ static void construct_063(Game &game, u32 self, u32 a1, u32 object, u32 params, 
 static u32 apply_number_063(Game &game, u32 source, s32 count, u32 objects, u32 setter) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    func_0899DD60(game, address_of(local_0), source);
+    mScaleBar_holder_from(game, address_of(local_0), source);
     u32 holder = local_0;
     if (holder == 0u) gt_core_null_object_check(game);
     float value = func_0899D164(game, holder);
@@ -89,7 +89,7 @@ static u32 float_property_063(Game &game, u32 out, u32 source, u32 mode, u32 obj
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
-        func_0899DD60(game, address_of(local_4), source);
+        mScaleBar_holder_from(game, address_of(local_4), source);
         const u32 holder = local_4;
         if (holder == 0u) gt_core_null_object_check(game);
         const float value = call_address(game, getter, {holder}).f0;
@@ -100,7 +100,7 @@ static u32 float_property_063(Game &game, u32 out, u32 source, u32 mode, u32 obj
         return gt_core_holder_destroy(game, &local_4);
     }
     if (mode != 1u) return 1u;
-    func_0899DD60(game, address_of(local_4), source);
+    mScaleBar_holder_from(game, address_of(local_4), source);
     const u32 holder = local_4;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, objects);
@@ -114,7 +114,7 @@ static u32 float_property_063(Game &game, u32 out, u32 source, u32 mode, u32 obj
 
 // Registration step of the object `self`: runs its virtual +0x108 on a temporary string, stores a new weakly held object
 // at +0x38 and registers three tables.
-GT_FUNCTION(0x0899A540u, func_0899A540, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x0899A540u, mScrollBox_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
     String_from_text(game, frame.at(4u), text_08CA4598, frame.at(1u));
@@ -162,7 +162,7 @@ GT_FUNCTION(0x0899C2CCu, func_0899C2CC, Void, (Game &game, u32 self, u32 source)
 }
 
 // Registration step of the object `self`, like 0x0899A540: new weakly held object at +0x38 and two tables.
-GT_FUNCTION(0x0899C558u, func_0899C558, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x0899C558u, mScriptEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
     String_from_text(game, frame.at(4u), text_08CA482C, frame.at(1u));
@@ -184,7 +184,7 @@ GT_FUNCTION(0x0899C65Cu, func_0899C65C, Void, (Game &game, Ptr<mScriptEvent> sel
 }
 
 // Constructor (self, a1, object, params, source); ends in 0x0899C2CC(self, params).
-GT_FUNCTION(0x0899C6E0u, func_0899C6E0, Void, (Game &game, Ptr<mScriptEvent> self, Ptr<Object_08809BB0_1> a1, u32 object, u32 params, u32 source)) {
+GT_FUNCTION(0x0899C6E0u, mScriptEvent_construct, Void, (Game &game, Ptr<mScriptEvent> self, Ptr<Object_08809BB0_1> a1, u32 object, u32 params, u32 source)) {
     construct_063(game, self, a1, object, params, source);
 }
 
@@ -200,8 +200,8 @@ GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 receiver, s3
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
-    func_0899C4B4(game, address_of(local_C), receiver);
-    func_089AB370(game, &local_10, pointer_cast<Object_089AB2C4_1>(values));
+    mScriptEvent_holder_from_2(game, address_of(local_C), receiver);
+    mRenderContext_holder_from(game, &local_10, pointer_cast<Object_089AB2C4_1>(values));
     u32 unit = local_C;
     u32 number = local_10;
     if (unit == 0u) {
@@ -209,7 +209,7 @@ GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 receiver, s3
         number = local_10;
     }
     Ptr<Object_0899CE20_unit>(unit)->f1C = number;
-    func_089BB3A8(game, address_of(local_14), values + 4u);
+    mNode_holder_from(game, address_of(local_14), values + 4u);
     unit = local_C;
     u32 held = local_14;
     if (unit == 0u) {
@@ -233,7 +233,7 @@ GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 receiver, s3
     const u32 last = local_C;
     if (count >= 4) {
         if (last == 0u) gt_core_null_object_check(game);
-        func_08A98674(game, &local_4.f0, address_of(values->fC));
+        hArray_holder_from(game, &local_4.f0, address_of(values->fC));
         func_0899C2B0(game, last, &local_4);
         gt_core_holder_destroy(game, &local_4.f0);
     }
@@ -259,7 +259,7 @@ GT_FUNCTION(0x0899E6A8u, mScaleBar_adjust_popup_size, Word, (Game &game, u32 out
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
-        func_0899DD60(game, address_of(local_4), source);
+        mScaleBar_holder_from(game, address_of(local_4), source);
         const Ptr<mScaleBar> holder = local_4;
         if (holder == 0u) gt_core_null_object_check(game);
         const u32 number = func_0899D044(game, holder);
@@ -270,7 +270,7 @@ GT_FUNCTION(0x0899E6A8u, mScaleBar_adjust_popup_size, Word, (Game &game, u32 out
         return gt_core_holder_destroy(game, &local_4);
     }
     if (mode != 1u) return 1u;
-    func_0899DD60(game, address_of(local_4), source);
+    mScaleBar_holder_from(game, address_of(local_4), source);
     const Ptr<Object_0899D050> holder = local_4;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = objects->f0;

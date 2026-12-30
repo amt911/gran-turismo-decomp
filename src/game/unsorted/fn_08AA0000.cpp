@@ -149,18 +149,18 @@ GT_FUNCTION(0x08AA15C0u, adhoc_init_29CDAC_DumpBuiltinModule, Word, (Game &game,
     GT_LOCAL(Object_08A76764, local_2C, 0x2Cu);
     GT_LOCAL(u32, local_34, 0x34u);
     const Ptr<Object_08A8BFFC> memory = allocate_memory(game, 0x7Cu, 4u);
-    func_08A8E85C(game, memory);
+    hCompiler_construct(game, memory);
     local_10 = memory;
     func_08A8C1D4(game, &local_14, address_of(local_10));
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_C), table_08C8FBD8, frame.at(3));
-    func_08A6B5E0(game, address_of(local_18), address_of(local_C));
+    hStringStream_new_object_for(game, address_of(local_18), address_of(local_C));
     u32 text = local_C;
     u32 rep = text - 0xCu;
     if (rep != &g_08D74FD0) {
         const s32 left = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (left <= 0) String_free_block(game, rep);
     }
-    func_08A690E4(game, address_of(local_1C), address_of(local_18));
+    hTextWriter_new_object_for_2(game, address_of(local_1C), address_of(local_18));
     func_08A76764(game, &local_2C, address_of(local_1C));
     const Ptr<Object_08A192D4_1> window = local_14;
     if (window == 0u) gt_core_null_object_check(game);
@@ -470,11 +470,11 @@ GT_FUNCTION(0x08AA2BCCu, func_08AA2BCC, Word, (Game &game, u32 value, u32 key_wo
     }
 }
 
-// func_08AA2C10(this) -> this, with a temporary built by func_08A5FA8C (as func_08AA2C90).
+// func_08AA2C10(this) -> this, with a temporary built by hUInt_new_object_for_2 (as func_08AA2C90).
 GT_FUNCTION(0x08AA2C10u, func_08AA2C10, Void, (Game &game, u32 self, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    (void)func_08A5FA8C(game, &local_0, value);
+    (void)hUInt_new_object_for_2(game, &local_0, value);
     (void)Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
 }

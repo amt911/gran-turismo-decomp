@@ -494,14 +494,14 @@ GT_FUNCTION(0x08936DF4u, func_08936DF4, Word, (Game &game, Ptr<Object_089364AC> 
         if (first != 0u) call_pointer(game, first->f0->f4, {first});
         const Ptr<Object_08937B28> second = self->f1F0;
         if (second != 0u) call_pointer(game, second->f0->f4, {second});
-        func_08938FCC(game, lock);
+        Class_08CC67F8_destroy(game, lock);
     }
-    return func_08938FCC(game, address_of(self->f1F4));
+    return Class_08CC67F8_destroy(game, address_of(self->f1F4));
 }
 
 // 0x08936ED0 (a0 = object): stores the vtable 0x08CC67B8 and runs the virtual +4 of the 44 pointers at +0x8C and +0x13C
 // (four bytes apart), then of +0x1EC and +0x1F0; 0x08938FCC runs on +0x2D0 and the work goes on in 0x08938FCC(+0x1F4).
-GT_FUNCTION(0x08936ED0u, func_08936ED0, Word, (Game &game, Ptr<Object_089364AC> self)) {
+GT_FUNCTION(0x08936ED0u, Class_08CC67B8_destroy, Word, (Game &game, Ptr<Object_089364AC> self)) {
     {
         GT_FRAME(0x20u);
         self->f0 = methods_08CC67B8;
@@ -517,14 +517,14 @@ GT_FUNCTION(0x08936ED0u, func_08936ED0, Word, (Game &game, Ptr<Object_089364AC> 
         if (first != 0u) call_pointer(game, first->f0->f4, {first});
         const Ptr<Object_08937B28> second = self->f1F0;
         if (second != 0u) call_pointer(game, second->f0->f4, {second});
-        func_08938FCC(game, self + 0x2D0u);
+        Class_08CC67F8_destroy(game, self + 0x2D0u);
     }
-    return func_08938FCC(game, address_of(self->f1F4));
+    return Class_08CC67F8_destroy(game, address_of(self->f1F4));
 }
 
 // 0x08936FAC (a0 = object): installs the vtable 0x08CC67B8, destroys the 0x2C-slot arrays at +0x8C and +0x13C and
 // the two at +0x1EC / +0x1F0, tears down +0x2D0 and +0x1F4, then tail-calls 0x08B64654(this).
-GT_FUNCTION(0x08936FACu, func_08936FAC, Void, (Game &game, Ptr<Object_089364AC> self)) {
+GT_FUNCTION(0x08936FACu, Class_08CC67B8_destroy_and_free, Void, (Game &game, Ptr<Object_089364AC> self)) {
     {
         GT_FRAME(0x20u);
         self->f0 = methods_08CC67B8;
@@ -538,8 +538,8 @@ GT_FUNCTION(0x08936FACu, func_08936FAC, Void, (Game &game, Ptr<Object_089364AC> 
         if (extra1 != 0u) call_pointer(game, extra1->f0->f4, {extra1});
         const Ptr<Object_08937B28> extra2 = self->f1F0;
         if (extra2 != 0u) call_pointer(game, extra2->f0->f4, {extra2});
-        func_08938FCC(game, self + 0x2D0u);
-        func_08938FCC(game, address_of(self->f1F4));
+        Class_08CC67F8_destroy(game, self + 0x2D0u);
+        Class_08CC67F8_destroy(game, address_of(self->f1F4));
     }
     operator_delete(game, self);
 }
@@ -626,7 +626,7 @@ GT_FUNCTION(0x08937B44u, func_08937B44, Void, (Game &game, Ptr<Object_08937B28> 
     self->f4 = 0u;
 }
 
-// func_08937B8C with other constants:
+// Class_08CC67C8_destroy with other constants:
 GT_FUNCTION(0x08937B60u, func_08937B60, Void, (Game &game, Ptr<Object_08937B28> self)) {
     const Ptr<Object_08937B60_member> member = self->f4;
     self->f0 = pointer_cast<Object_08937B28_0>(methods_08CC67C8);
@@ -634,7 +634,7 @@ GT_FUNCTION(0x08937B60u, func_08937B60, Void, (Game &game, Ptr<Object_08937B28> 
 }
 
 // Sets the vtable and destroys the member at +4, if any.
-GT_FUNCTION(0x08937B8Cu, func_08937B8C, Void, (Game &game, Ptr<Object_08937B28> self)) {
+GT_FUNCTION(0x08937B8Cu, Class_08CC67C8_destroy, Void, (Game &game, Ptr<Object_08937B28> self)) {
     const Ptr<Object_08937B60_member> member = self->f4;
     self->f0 = pointer_cast<Object_08937B28_0>(methods_08CC67C8);
     if (member != 0u) func_08938E48(game, member);
@@ -723,8 +723,8 @@ GT_FUNCTION(0x08937E20u, func_08937E20, Void, (Game &game, Ptr<Object_08937DE8> 
     if (member != 0u) func_08938E48(game, member);
 }
 
-// func_08937B8C with other constants:
-GT_FUNCTION(0x08937E4Cu, func_08937E4C, Void, (Game &game, Ptr<Object_08937DE8> self)) {
+// Class_08CC67C8_destroy with other constants:
+GT_FUNCTION(0x08937E4Cu, Class_08CC67D8_destroy, Void, (Game &game, Ptr<Object_08937DE8> self)) {
     const Ptr<Object_08937E20_member> member = self->f4;
     self->f0 = methods_08CC67D8;
     if (member != 0u) func_08938E48(game, member);

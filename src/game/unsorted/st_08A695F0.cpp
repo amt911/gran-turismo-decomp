@@ -19,7 +19,7 @@ namespace gt::game {
 using namespace structured;
 
 // Forwards the constants 1 and 0xFFFF to 0x08A695A0.
-GT_FUNCTION(0x08A695F0u, func_08A695F0, Word, (Game &game)) {
+GT_FUNCTION(0x08A695F0u, hSymbol_enlist_at_start, Word, (Game &game)) {
     return hSymbol_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -87,18 +87,18 @@ GT_FUNCTION(0x08A6A220u, func_08A6A220, Void, (Game &game, Ptr<Object_08A6A220> 
 // Loads the object at 0x08CFF320 into a0 and tail-calls 0x08A6A94C; v0 holds 0x08D00000.
 GT_FUNCTION(0x08A6AB5Cu, hSymbol_fill_class, Word, (Game &game)) {
     const Ptr<Object_08808D54> object = g_08CFF320;
-    return func_08A6A94C(game, object);
+    return hSymbol_register_members(game, object);
 }
 
 // Forwards the constants 1 and 0xFFFF to 0x08A6ACFC.
-GT_FUNCTION(0x08A6AD4Cu, func_08A6AD4C, Word, (Game &game)) {
+GT_FUNCTION(0x08A6AD4Cu, hStringStream_enlist_at_start, Word, (Game &game)) {
     return hStringStream_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Loads the object at 0x08CFF33C into a0 and tail-calls 0x08A6B044; v0 holds 0x08D00000.
 GT_FUNCTION(0x08A6B154u, hStringStream_fill_class, Word, (Game &game)) {
     const Ptr<Object_08808D54> object = g_08CFF33C;
-    return func_08A6B044(game, object);
+    return hStringStream_register_members(game, object);
 }
 
 // Calls 0x08A9FB90(object->+0x14, frame_zero) with a zeroed stack word and returns its result.

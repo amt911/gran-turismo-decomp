@@ -139,7 +139,7 @@ GT_FUNCTION(0x08AA9D84u, func_08AA9D84, Void, (Game &game, Ptr<Object_08AA8F38> 
 
 // a1 = a bag object, a2 = a holder whose word +0 is an object: writes the low byte of object->vtable[0xC]()
 // into the bag's target (bag+0x1C, else the word at *(bag+0x18)+0xC).
-GT_FUNCTION(0x08AAC738u, func_08AAC738, Void, (Game &game, Ptr<stBool>, Ptr<Object_08AAC738_1> bag, Ptr<Object_08AAC738_2> holder)) {
+GT_FUNCTION(0x08AAC738u, stBool_set_value, Void, (Game &game, Ptr<stBool>, Ptr<Object_08AAC738_1> bag, Ptr<Object_08AAC738_2> holder)) {
     GT_FRAME(0x10u);
     Ptr<Object_08AAC738_target> target = bag->f1C;
     if (target == 0u) {

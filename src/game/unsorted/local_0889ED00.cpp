@@ -69,11 +69,11 @@ u32 release_counted(Game &game, u32 counted) {
 
 } // namespace
 
-// func_0889ED00(self): a destructor. self[0] = 0x08CC2420; the object p = self[0x34], when not null, gets the slot 0 of its vtable (p, self[0x30]) and self[0x34] = self[0x30] = 0; func_0889A4F0(self + 0x28); m = self[0x24] (a mutex-like record): RecursiveLock_acquire(m); m[0x2C] == 0: RecursiveLock_release(m), the object q = m[0x38] (when not null) gets the slot 0 (q, m[0x34]) and m[0x34] = m[0x38] = 0,
+// Class_08CC2420_destroy_and_free(self): a destructor. self[0] = 0x08CC2420; the object p = self[0x34], when not null, gets the slot 0 of its vtable (p, self[0x30]) and self[0x34] = self[0x30] = 0; func_0889A4F0(self + 0x28); m = self[0x24] (a mutex-like record): RecursiveLock_acquire(m); m[0x2C] == 0: RecursiveLock_release(m), the object q = m[0x38] (when not null) gets the slot 0 (q, m[0x34]) and m[0x34] = m[0x38] = 0,
 // func_08B28BE0(m), operator_delete(m); else m[0x2C] is decremented and, when it reaches 0, a pending pair (m[0x34], m[0x38]) is taken out (both cleared) and func_08B34C1C(m) runs when the byte m[0x30] is set; RecursiveLock_release(m); the taken pair's slot 8 / slot 0 (when not null) run. Then the counted blocks self[0x20], self[0x18], self[0x10] and self[8] are released (release_counted), self[0] = 0x08CC24F0 and
 // the tail call operator_delete(self).
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
-GT_FUNCTION(0x0889ED00u, func_0889ED00, Void, (Game &game, Ptr<Object_0889DB2C> self)) {
+GT_FUNCTION(0x0889ED00u, Class_08CC2420_destroy_and_free, Void, (Game &game, Ptr<Object_0889DB2C> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_08B8EB80_table>(methods_08CC2420);
     const Ptr<Object_0889ED00_listener> listener = self->f30.f4;

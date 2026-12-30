@@ -127,7 +127,7 @@ GT_FUNCTION(0x08B5E1DCu, func_08B5E1DC, Void, (Game &game, Ptr<Object_08B5E1DC> 
 // Sets the vtable word of self to 0x08CDAEE0; unlinks the node behind self (link at +4, less 0xC) unless it is the
 // list head 0x08D77498 with 0x08B60804(link - 4, -1) and, on an answer <= 0, 0x08C74884(node, sp); then 0x08B640F4 and
 // 0x08B64654 on self.
-GT_FUNCTION(0x08B5E950u, func_08B5E950, Void, (Game &game, Ptr<Object_08B5E950> self)) {
+GT_FUNCTION(0x08B5E950u, RuntimeError_destroy_and_free, Void, (Game &game, Ptr<Object_08B5E950> self)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const u32 link = self->f4;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B5E950u, func_08B5E950, Void, (Game &game, Ptr<Object_08B5E950> 
 // Sets the vtable word of self to 0x08CDAEC8; unlinks the node behind self (link at +4, less 0xC) unless it is the
 // list head 0x08D77498 with 0x08B60804(link - 4, -1) and, on an answer <= 0, 0x08C74884(node, sp); then 0x08B640F4 and
 // 0x08B64654 on self.
-GT_FUNCTION(0x08B5ED58u, func_08B5ED58, Void, (Game &game, Ptr<Object_08B5E9F8> self)) {
+GT_FUNCTION(0x08B5ED58u, LogicError_destroy_and_free, Void, (Game &game, Ptr<Object_08B5E9F8> self)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const u32 link = self->f4;

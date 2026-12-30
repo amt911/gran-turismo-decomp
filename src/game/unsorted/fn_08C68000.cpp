@@ -7,7 +7,7 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08C6B8ACu, func_08C6B8AC, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6B8AC_1> first, Ptr<Object_08C6B8AC_2> second, Ptr<Object_08C6AC7C_3> io, Ptr<Object_08C6AC7C_4> error, Ptr<u16> value)) {
+GT_FUNCTION(0x08C6B8ACu, NumGet_do_get_unsigned_short, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6B8AC_1> first, Ptr<Object_08C6B8AC_2> second, Ptr<Object_08C6AC7C_3> io, Ptr<Object_08C6AC7C_4> error, Ptr<u16> value)) {
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0u);
     put(game, sp + 0x10u, first->f0);

@@ -28,7 +28,7 @@ namespace {
 
 // Resolves the smart pointer at `holder` from `source`, checks its object, converts it and destroys the holder.
 u32 resolve_016(Game &game, u32 holder, u32 source) {
-    func_088547C4(game, holder, source);
+    mCarParameter_holder_from(game, holder, source);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08854678(game, object);

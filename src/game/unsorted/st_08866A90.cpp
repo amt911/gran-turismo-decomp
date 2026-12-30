@@ -30,7 +30,7 @@ static u32 destroy_members_715(Game &game, u32 self) {
     const u32 part = self + 0x74u;
     func_08869D70(game, member);
     func_0887B1EC(game, part);
-    func_0886A2EC(game, member);
+    Class_08CBF680_destroy(game, member);
 
     const u32 buffer = word(game, self + 0x1A4u);
     const u32 size = word(game, self + 0x1A8u);
@@ -51,7 +51,7 @@ static u32 destroy_members_715(Game &game, u32 self) {
         put(game, self + 0x80u, 0u);
     }
 
-    func_0887AD7C(game, part);
+    Class_08CBFDA8_destroy(game, part);
     func_08B28BE0(game);
     func_08B9355C(game, self + 0x30u, word(game, self + 0x38u));
 

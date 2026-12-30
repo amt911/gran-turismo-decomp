@@ -492,7 +492,7 @@ GT_FUNCTION(0x08C5FAA8u, func_08C5FAA8, Word, (Game &game, Ptr<Object_08C5A97C> 
     return func_08B5C280(game, address_of(self->f0));
 }
 
-GT_FUNCTION(0x08C5FAFCu, func_08C5FAFC, Word, (Game &game, Ptr<Object_08C5F8A8> self)) {
+GT_FUNCTION(0x08C5FAFCu, CollateByname_destroy, Word, (Game &game, Ptr<Object_08C5F8A8> self)) {
     self->f0 = methods_08CDB7C0;
     {
         GT_FRAME(0x10u);
@@ -501,7 +501,7 @@ GT_FUNCTION(0x08C5FAFCu, func_08C5FAFC, Word, (Game &game, Ptr<Object_08C5F8A8> 
     return func_08B5C280(game, address_of(self->f0));
 }
 
-GT_FUNCTION(0x08C5FB50u, func_08C5FB50, Void, (Game &game, Ptr<Object_08C5F8A8> self)) {
+GT_FUNCTION(0x08C5FB50u, CollateByname_destroy_and_free, Void, (Game &game, Ptr<Object_08C5F8A8> self)) {
     {
         GT_FRAME(0x10u);
         {

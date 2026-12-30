@@ -66,27 +66,27 @@ void owner_release(Game &game, u32 self, u32 vtable) {
 } // namespace
 
 // Destructor of an owner with the table 0x08CC5240: see owner_release.
-GT_FUNCTION(0x08BC98FCu, func_08BC98FC, Void, (Game &game, Ptr<Object_08B8E338> self)) {
+GT_FUNCTION(0x08BC98FCu, Class_08CC5240_destroy_and_free, Void, (Game &game, Ptr<Object_08B8E338> self)) {
     owner_release(game, self, methods_08CC5240);
 }
 
 // Destructor of an owner with the table 0x08CC53E0: see owner_release.
-GT_FUNCTION(0x08BD24ACu, func_08BD24AC, Void, (Game &game, Ptr<Object_08BCF828> self)) {
+GT_FUNCTION(0x08BD24ACu, Class_08CC53E0_destroy_and_free, Void, (Game &game, Ptr<Object_08BCF828> self)) {
     owner_release(game, self, methods_08CC53E0);
 }
 
 // Destructor of an owner with the table 0x08CC5570: see owner_release.
-GT_FUNCTION(0x08BD523Cu, func_08BD523C, Void, (Game &game, Ptr<Object_08BD3608> self)) {
+GT_FUNCTION(0x08BD523Cu, Class_08CC5570_destroy_and_free, Void, (Game &game, Ptr<Object_08BD3608> self)) {
     owner_release(game, self, methods_08CC5570);
 }
 
 // Destructor of an owner with the table 0x08CC6910: see owner_release.
-GT_FUNCTION(0x08BE2E44u, func_08BE2E44, Void, (Game &game, Ptr<Object_08BE0668> self)) {
+GT_FUNCTION(0x08BE2E44u, Class_08CC6910_destroy_and_free, Void, (Game &game, Ptr<Object_08BE0668> self)) {
     owner_release(game, self, methods_08CC6910);
 }
 
 // Destructor of an owner with the table 0x08CC68A8: see owner_release.
-GT_FUNCTION(0x08BE3A00u, func_08BE3A00, Void, (Game &game, Ptr<Object_08BE068C> self)) {
+GT_FUNCTION(0x08BE3A00u, Class_08CC68A8_destroy_and_free, Void, (Game &game, Ptr<Object_08BE068C> self)) {
     owner_release(game, self, methods_08CC68A8);
 }
 

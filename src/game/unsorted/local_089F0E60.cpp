@@ -31,55 +31,55 @@ u32 test_then_act(Game &game, u32 holder, u32 source, u32 inner) {
 
 } // namespace
 
-GT_FUNCTION(0x089F0E60u, func_089F0E60, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x089F0E60u, mFunctionEvent_take_if_class, Word, (Game &game, u32 holder, u32 source)) {
     return test_then_act(game, holder, source, 0x089F0C2Cu);
 }
 
-GT_FUNCTION(0x089F7D44u, func_089F7D44, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x089F7D44u, mFaceColorInterpolator_take_if_class, Word, (Game &game, u32 holder, u32 source)) {
     return test_then_act(game, holder, source, 0x089F789Cu);
 }
 
-GT_FUNCTION(0x08A01220u, func_08A01220, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A01220u, mComposite_take_if_class, Word, (Game &game, u32 holder, u32 source)) {
     return test_then_act(game, holder, source, 0x08A003C0u);
 }
 
-GT_FUNCTION(0x08A03C14u, func_08A03C14, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A03C14u, mColorObject_take_if_class, Word, (Game &game, u32 holder, u32 source)) {
     return test_then_act(game, holder, source, 0x08A03A84u);
 }
 
-GT_FUNCTION(0x08A0BD6Cu, func_08A0BD6C, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A0BD6Cu, mCancelEvent_take_if_class, Word, (Game &game, u32 holder, u32 source)) {
     return test_then_act(game, holder, source, 0x08A0B9F4u);
 }
 
-GT_FUNCTION(0x08A144F8u, func_08A144F8, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A144F8u, mMenuGameObjectManager_take_if_class, Word, (Game &game, u32 holder, u32 source)) {
     return test_then_act(game, holder, source, 0x08A141E8u);
 }
 
-GT_FUNCTION(0x08A216E0u, func_08A216E0, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A216E0u, mSoundEffect_take_if_class, Word, (Game &game, u32 holder, u32 source)) {
     return test_then_act(game, holder, source, 0x08A214D4u);
 }
 
-GT_FUNCTION(0x08A23D0Cu, func_08A23D0C, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A23D0Cu, mEngineSound_take_if_class, Word, (Game &game, u32 holder, u32 source)) {
     return test_then_act(game, holder, source, 0x08A2397Cu);
 }
 
-GT_FUNCTION(0x08A2D1C0u, func_08A2D1C0, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A2D1C0u, mPDINetworkUserId_take_if_class, Word, (Game &game, u32 holder, u32 source)) {
     return test_then_act(game, holder, source, 0x08A2D114u);
 }
 
-GT_FUNCTION(0x08A35374u, func_08A35374, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A35374u, mSound_take_if_class, Word, (Game &game, u32 holder, u32 source)) {
     return test_then_act(game, holder, source, 0x08A34D40u);
 }
 
-GT_FUNCTION(0x08A36F04u, func_08A36F04, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A36F04u, mRText_take_if_class, Word, (Game &game, u32 holder, u32 source)) {
     return test_then_act(game, holder, source, 0x08A36D38u);
 }
 
-GT_FUNCTION(0x08A377FCu, func_08A377FC, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A377FCu, mRecorder_take_if_class, Word, (Game &game, u32 holder, u32 source)) {
     return test_then_act(game, holder, source, 0x08A3762Cu);
 }
 
-GT_FUNCTION(0x08A37F20u, func_08A37F20, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A37F20u, mRandom_take_if_class, Word, (Game &game, u32 holder, u32 source)) {
     return test_then_act(game, holder, source, 0x08A37D18u);
 }
 

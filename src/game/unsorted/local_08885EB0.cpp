@@ -30,7 +30,7 @@ u32 destroy_held_object(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08885EB0u, func_08885EB0, Word, (Game &game, Ptr<Object_0886AAA4_1> self)) {
+GT_FUNCTION(0x08885EB0u, Class_08CC16E8_destroy, Word, (Game &game, Ptr<Object_0886AAA4_1> self)) {
     return destroy_held_object(game, self);
 }
 

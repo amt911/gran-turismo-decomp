@@ -103,7 +103,7 @@ using namespace structured;
 using namespace st_08BDD458;
 
 // Destructor of `object` (a0): destroys its two arrays of three members, resets the vtable words and ends in 0x08925F98(object).
-GT_FUNCTION(0x08BDD458u, func_08BDD458, Word, (Game &game, Ptr<Object_08920E78_1> object)) {
+GT_FUNCTION(0x08BDD458u, Class_08CC5FC0_destroy, Word, (Game &game, Ptr<Object_08920E78_1> object)) {
     {
         GT_FRAME(0x20u);
         destroy_arrays_660(game.rt, game.ctx, object);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08BDD458u, func_08BDD458, Word, (Game &game, Ptr<Object_08920E78_1
 }
 
 // Deleting form of the destructor of `object` (a0): as 08BDD458, then hands the object to 0x08B64654.
-GT_FUNCTION(0x08BDD558u, func_08BDD558, Void, (Game &game, Ptr<Object_08920E78_1> object)) {
+GT_FUNCTION(0x08BDD558u, Class_08CC5FC0_destroy_and_free, Void, (Game &game, Ptr<Object_08920E78_1> object)) {
     {
         GT_FRAME(0x20u);
         destroy_arrays_660(game.rt, game.ctx, object);
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08BDDC68u, func_08BDDC68, Void, (Game &game, Ptr<Object_0892A58C> 
 }
 
 // Deleting destructor of `object` (a0): releases +0x18 and the shared blocks at +0x10 and +8, then hands the object to 0x08B64654.
-GT_FUNCTION(0x08BE0128u, func_08BE0128, Void, (Game &game, Ptr<Object_08961468> object)) {
+GT_FUNCTION(0x08BE0128u, Class_08CC6838_destroy_and_free, Void, (Game &game, Ptr<Object_08961468> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CC6838;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08BE0128u, func_08BE0128, Void, (Game &game, Ptr<Object_08961468> 
 }
 
 // Deleting destructor of `object` (a0): runs the pointer-to-member at +0xC/+0x10 on the sub-object at +8, then hands the object to 0x08B64654.
-GT_FUNCTION(0x08BE0724u, func_08BE0724, Void, (Game &game, Ptr<Object_08BE06B0> object)) {
+GT_FUNCTION(0x08BE0724u, Class_08CC68C0_destroy_and_free, Void, (Game &game, Ptr<Object_08BE06B0> object)) {
     {
         GT_FRAME(0x10u);
         const u32 flags = object->f10;

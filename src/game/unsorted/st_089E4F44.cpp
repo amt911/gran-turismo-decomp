@@ -181,10 +181,10 @@ GT_FUNCTION(0x089E83A4u, func_089E83A4, Float, (Game &game, Ptr<Object_089699D8>
     return entry->f18;
 }
 
-// func_089E8ADC(self): constructor: builds the base func_0899A930(self), sets vtables +0/+0x38, initialises the fields
+// mIconBox_construct(self): constructor: builds the base func_0899A930(self), sets vtables +0/+0x38, initialises the fields
 // 0x12C..0x158 (scales 1.0/0.5/0.2, sizes 16.0, handles -1), builds the members at +0x15C and +0x190 with 0x08CF6ED8 and
 // the holders +0x184..+0x18C, then tail-calls func_089689C8(self, 1).
-GT_FUNCTION(0x089E8ADCu, func_089E8ADC, Void, (Game &game, Ptr<mIconBox> self)) {
+GT_FUNCTION(0x089E8ADCu, mIconBox_construct, Void, (Game &game, Ptr<mIconBox> self)) {
     {
         GT_FRAME(0x10u);
         func_0899A930(game, pointer_cast<mScrollArea>(self));
@@ -285,10 +285,10 @@ GT_FUNCTION(0x089F0054u, func_089F0054, Void, (Game &game, Ptr<Object_089F0054> 
     object->f60 = flags;
 }
 
-// func_089F3B58(object): constructor: func_089E20D0(object); sets vtables 0x08CC8288/+0 and 0x08CC84C4/+0x38; fills the
+// mFrameImageFace_construct(object): constructor: func_089E20D0(object); sets vtables 0x08CC8288/+0 and 0x08CC84C4/+0x38; fills the
 // words +0x22C..+0x248 with 0x08D74FDC; func_089E4C14(object+off, 0x08CF6ED8) for off 0x24C..0x268; +0x26C and +0x270 get
 // 16.0f, +0x274 gets 0.
-GT_FUNCTION(0x089F3B58u, func_089F3B58, Void, (Game &game, Ptr<Object_089E1C90> object)) {
+GT_FUNCTION(0x089F3B58u, mFrameImageFace_construct, Void, (Game &game, Ptr<Object_089E1C90> object)) {
     GT_FRAME(0x10u);
     func_089E20D0(game, pointer_cast<mImageFace>(object));
     object->f0 = pointer_cast<Object_089F177C_table>(methods_08CC8288);

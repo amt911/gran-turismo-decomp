@@ -79,7 +79,7 @@ GT_FUNCTION(0x089CF6D4u, MListBox_setItemWidget, Word, (Game &game, u32, u32 sou
     GT_LOCAL(u32, first, 8u);
     GT_LOCAL(u32, second, 0xCu);
     GT_LOCAL(u32, third, 0x10u);
-    func_089CD62C(game, address_of(first), source);
+    mListBox_holder_from(game, address_of(first), source);
     local_4 = block->f4;
     func_089AB244(game, &second, address_of(local_4));
     local_0 = block->f8;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x089D1118u, MListBox_getItemVisible, Word, (Game &game, u32 target,
     }
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, source, 4u);
-    func_089CD62C(game, address_of(source), receiver);
+    mListBox_holder_from(game, address_of(source), receiver);
     const Ptr<Object_0896E9F4_1> value = source;
     if (value == 0u) gt_core_null_object_check(game);
     const u32 object = holder->f0;
@@ -162,7 +162,7 @@ GT_FUNCTION(0x089D2EC4u, mListBox_update_notify, Word, (Game &game, u32 destinat
     GT_LOCAL(u32, source, 4u);
     GT_LOCAL(Object_089D2EA8_1, string, 8u);
     if (mode == 0u) {
-        func_089CD62C(game, address_of(source), target_handle);
+        mListBox_holder_from(game, address_of(source), target_handle);
         const Ptr<Object_089CC8DC_1> value = source;
         if (value == 0u) gt_core_null_object_check(game);
         func_089CC8DC(game, address_of(built), value);
@@ -171,7 +171,7 @@ GT_FUNCTION(0x089D2EC4u, mListBox_update_notify, Word, (Game &game, u32 destinat
         return gt_core_holder_destroy(game, &source);
     }
     if (mode != 1u) return 1u;
-    func_089CD62C(game, address_of(source), target_handle);
+    mListBox_holder_from(game, address_of(source), target_handle);
     Holder_copy_3(game, address_of(string), text);
     const u32 value = source;
     if (value == 0u) gt_core_null_object_check(game);
@@ -188,7 +188,7 @@ GT_FUNCTION(0x089D2FCCu, mListBox_visible_notify, Word, (Game &game, u32 destina
     GT_LOCAL(u32, source, 4u);
     GT_LOCAL(Object_089D2FB0_1, string, 8u);
     if (mode == 0u) {
-        func_089CD62C(game, address_of(source), target_handle);
+        mListBox_holder_from(game, address_of(source), target_handle);
         const Ptr<Object_089CC908_1> value = source;
         if (value == 0u) gt_core_null_object_check(game);
         func_089CC908(game, address_of(built), value);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x089D2FCCu, mListBox_visible_notify, Word, (Game &game, u32 destina
         return gt_core_holder_destroy(game, &source);
     }
     if (mode != 1u) return 1u;
-    func_089CD62C(game, address_of(source), target_handle);
+    mListBox_holder_from(game, address_of(source), target_handle);
     Holder_copy_3(game, address_of(string), text);
     const u32 value = source;
     if (value == 0u) gt_core_null_object_check(game);
@@ -208,7 +208,7 @@ GT_FUNCTION(0x089D2FCCu, mListBox_visible_notify, Word, (Game &game, u32 destina
 
 // Sets up the object (first argument): sends it a formatted text through virtual +0x108, keeps a weak reference to the
 // handle of 0x08965418 at +0x38 and registers its handlers.
-GT_FUNCTION(0x089D64B8u, func_089D64B8, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089D64B8u, mKeyEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(0x4u);
     const u32 method = object->f0->f108;

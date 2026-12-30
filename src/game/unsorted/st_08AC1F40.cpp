@@ -100,7 +100,7 @@ GT_FUNCTION(0x08AC46B8u, func_08AC46B8, Word, (Game &game, u32 mode, u32 priorit
         } else if (mode == 0u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
             LightMutex_delete_mutex(game, &g_08CFFCCC);
-            func_08C3C274(game, pointer_cast<Object_08C3C1B4>(&g_08CFFCF4));
+            Class_08CD60A8_destroy(game, pointer_cast<Object_08C3C1B4>(&g_08CFFCF4));
         } else {
             return 1u;
         }
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08AC46B8u, func_08AC46B8, Word, (Game &game, u32 mode, u32 priorit
     if (mode == 1u) {
         return func_08B2EE10(game, &g_08CFFCB8, 2u, 0x304u);
     } else {
-        return func_08C3C284(game, &g_08CFFD10);
+        return Class_08CD6090_destroy(game, &g_08CFFD10);
     }
 }
 

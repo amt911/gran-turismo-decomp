@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out,
     put(game, frame.at(0x40u), context);
     put(game, frame.at(0x44u), out);
     const u32 lookup = frame.at(0xCu);
-    func_08A1D50C(game, lookup, key);
+    mSaveDataUtilPSP_holder_from(game, lookup, key);
     const Ptr<Object_08A1CB14> entry = word(game, lookup);
     if (entry == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A1CB1C> catalog = func_08A1CB14(game, entry);

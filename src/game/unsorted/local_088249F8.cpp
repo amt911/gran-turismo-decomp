@@ -18,7 +18,7 @@ GT_FUNCTION(0x088249F8u, MRaceOperator_setAccountPersonalID, Void, (Game &game, 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, slot, 0u);
     if (static_cast<s32>(count) < 2) return;
-    func_088248E4(game, &slot, source);
+    mRaceOperator_holder_from(game, &slot, source);
     const Ptr<Object_088249F8_object> object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 field = object->f14;

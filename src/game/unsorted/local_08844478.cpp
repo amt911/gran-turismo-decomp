@@ -167,7 +167,7 @@ u32 manage_singleton(Game &game, u32 destroy_word, u32 slot, u32 size, u32 const
 
 } // namespace
 
-GT_FUNCTION(0x08844478u, func_08844478, Void, (Game &game, Ptr<mRaceBuildParameter> self, Ptr<Object_08844478_1> argument_value)) {
+GT_FUNCTION(0x08844478u, mRaceBuildParameter_construct_2, Void, (Game &game, Ptr<mRaceBuildParameter> self, Ptr<Object_08844478_1> argument_value)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD898;
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08844478u, func_08844478, Void, (Game &game, Ptr<mRaceBuildParamet
     self->f14.f4 = &g_08D75198;
 }
 
-GT_FUNCTION(0x08846374u, func_08846374, Void, (Game &game, Ptr<mGameCondition> self, Ptr<Object_08846374_1> argument_value)) {
+GT_FUNCTION(0x08846374u, mGameCondition_construct_2, Void, (Game &game, Ptr<mGameCondition> self, Ptr<Object_08846374_1> argument_value)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD678;
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08846374u, func_08846374, Void, (Game &game, Ptr<mGameCondition> s
     self->f14.f4 = &g_08D751B8;
 }
 
-GT_FUNCTION(0x08848D00u, func_08848D00, Void, (Game &game, Ptr<mRaceParameter> self, u32 argument_value)) {
+GT_FUNCTION(0x08848D00u, mRaceParameter_construct_2, Void, (Game &game, Ptr<mRaceParameter> self, u32 argument_value)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD568;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08848D00u, func_08848D00, Void, (Game &game, Ptr<mRaceParameter> s
     self->f14.f4 = pointer_cast<Object_08B8DDF4>(&g_08D751C8);
 }
 
-GT_FUNCTION(0x0884F5BCu, func_0884F5BC, Void, (Game &game, Ptr<mCarDriverParameter> self, Ptr<Object_0884F2C4_1> argument_value)) {
+GT_FUNCTION(0x0884F5BCu, mCarDriverParameter_construct_2, Void, (Game &game, Ptr<mCarDriverParameter> self, Ptr<Object_0884F2C4_1> argument_value)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD018;
@@ -254,7 +254,7 @@ GT_FUNCTION(0x0884F5BCu, func_0884F5BC, Void, (Game &game, Ptr<mCarDriverParamet
 // Sets self's vtable to 0x08CBD238, makes an 8-byte object of 0x08B62344 with 0x088A79AC (arg byte) and stores it at self+0x14.
 // Then a function-local static (guard 0x08D751E0, object 0x08D751E8 with vtable 0x08CBF2D8) is built on first use and
 // stored at self+0x18.
-GT_FUNCTION(0x08857BECu, func_08857BEC, Void, (Game &game, Ptr<Object_0881B068> self, u32 arg_word)) {
+GT_FUNCTION(0x08857BECu, mCarParameter_construct_2, Void, (Game &game, Ptr<Object_0881B068> self, u32 arg_word)) {
     const u32 arg = arg_word & 0xFFu;
     {
         GT_FRAME(0x10u);
@@ -460,7 +460,7 @@ GT_FUNCTION(0x08A0E4ACu, func_08A0E4AC, Word, (Game &game, Ptr<mVBox> self, Ptr<
     return func_08A0D4B0(game, self, value);
 }
 
-GT_FUNCTION(0x08A2DC28u, func_08A2DC28, Void, (Game &game, Ptr<mPDINetworkUserId> self, Ptr<Object_088D45D8_1> argument_value)) {
+GT_FUNCTION(0x08A2DC28u, mPDINetworkUserId_construct_2, Void, (Game &game, Ptr<mPDINetworkUserId> self, Ptr<Object_088D45D8_1> argument_value)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBE6A0;

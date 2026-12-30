@@ -66,7 +66,7 @@ GT_FUNCTION(0x0884BA94u, MRaceParameter_getHashCode, Word, (Game &game, u32 dest
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, slot, 4u);
-    func_08847008(game, &temporary, source);
+    mRaceParameter_holder_from(game, &temporary, source);
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088D47F4> found = func_08846E50(game, object);

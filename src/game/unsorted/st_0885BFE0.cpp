@@ -103,7 +103,7 @@ GT_FUNCTION(0x0885E360u, func_0885E360, Word, (Game &game, u32 selector, u32 pri
     }
     if (selector == 0u) {
         result = 0xFFFFu;
-        if (priority == 0xFFFFu) return func_08B88DAC(game, &g_08CE2D7C);
+        if (priority == 0xFFFFu) return Class_08CBCD48_destroy(game, &g_08CE2D7C);
     }
     return result;
 }

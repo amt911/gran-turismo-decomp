@@ -73,7 +73,7 @@ GT_FUNCTION(0x0898B0E0u, MTextFace_getTextSize, Word, (Game &game, Ptr<Object_08
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, work, 0xCu);
     GT_LOCAL(u32, made, 8u);
-    func_089896CC(game, address_of(work), source);
+    mTextFace_holder_from(game, address_of(work), source);
     const Ptr<Object_0898B0E0_record> record = work;
     if (record == 0u) gt_core_null_object_check(game);
     const float second = record->f1F0;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0898B218u, mTextFace_adjust_scale, Word, (Game &game, u32 destinat
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, work, 4u);
-        func_089896CC(game, address_of(work), receiver);
+        mTextFace_holder_from(game, address_of(work), receiver);
         const Ptr<Object_0898B218_record> record = work;
         if (record == 0u) gt_core_null_object_check(game);
         const u32 flag = record->f1E9;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x0898B218u, mTextFace_adjust_scale, Word, (Game &game, u32 destinat
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, work, 0u);
-    func_089896CC(game, address_of(work), receiver);
+    mTextFace_holder_from(game, address_of(work), receiver);
     const Ptr<Object_089892EC> record = work;
     if (record == 0u) gt_core_null_object_check(game);
     const u32 source = holder->f0;

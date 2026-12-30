@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A84048u, func_08A84048, Word, (Game &game, Ptr<Object_08A84048> 
 // Renders the text of the object (0x08B85EB8, then the vtable +0x108 method), releases the text unless it is the empty
 // header, stores a new handle from 0x08A5CF74 at object + 0x38 (releasing the old one), and passes two constant
 // 16-byte pairs to 0x08C2A004 on the object.
-GT_FUNCTION(0x08A84B28u, func_08A84B28, Word, (Game &game, Ptr<Object_08A84B28> object)) {
+GT_FUNCTION(0x08A84B28u, hLocalVariable_register_members, Word, (Game &game, Ptr<Object_08A84B28> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32[2], local_8, 8u);
     GT_LOCAL(u32[2], local_10, 0x10u);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08A84B28u, func_08A84B28, Word, (Game &game, Ptr<Object_08A84B28> 
 
 // Renders the text of the object, releases it unless it is the empty header, stores a new handle from 0x08A76A94 at
 // object + 0x38 (releasing the old one), then registers 0x08A85320 under 0x08CB17FC through 0x08B8D51C.
-GT_FUNCTION(0x08A84DF0u, func_08A84DF0, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A84DF0u, hIterator_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;

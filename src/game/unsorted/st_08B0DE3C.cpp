@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B0E8DCu, func_08B0E8DC, Void, (Game &game, Ptr<Object_08B0E85C> 
 }
 
 // (self): installs the vtables at self + 0 and self + 0xF8, releases the part at +0xF8 through 0x08B1FD74 and tail-calls 0x08B0DDDC.
-GT_FUNCTION(0x08B0E920u, func_08B0E920, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
+GT_FUNCTION(0x08B0E920u, Class_08CD7C68_destroy, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08B0EE34u, func_08B0EE34, Void, (Game &game, Ptr<Object_08B0EE34> 
         record->f38 = tail_end;
         func_08B0EA58(game, object);
     }
-    func_08B0DCA8(game, pointer_cast<Object_08B0DBF8>(&local_0));
+    Class_08CD7C08_destroy(game, pointer_cast<Object_08B0DBF8>(&local_0));
 }
 
 // (record, source, pair): as 0x08B0EE34 with the value 5 stored at object + 0x94.
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B0F608u, func_08B0F608, Void, (Game &game, Ptr<Object_08B0F608> 
         record->f38 = tail_end;
         func_08B0EA58(game, object);
     }
-    func_08B0DCA8(game, pointer_cast<Object_08B0DBF8>(&local_0));
+    Class_08CD7C08_destroy(game, pointer_cast<Object_08B0DBF8>(&local_0));
 }
 
 // 0x08B0EA48 builds the record; when it is set, the object at record + 0x54 gets its vtable slot +8 called, and the returned item takes

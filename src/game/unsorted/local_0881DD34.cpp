@@ -44,7 +44,7 @@ GT_FUNCTION(0x0881DD34u, func_0881DD34, Void, (Game &game, Ptr<u32> owner, u32 o
     const u32 object_slot = frame.at(0x10u);
     put(game, object_slot, object);
 
-    (void)func_08A98A70(game, owner);
+    (void)hArray_new_object(game, owner);
     Ptr<Object_08857B24_1> entry = word(game, object_slot) + 0x354u;
     for (u32 done = 0u; done != 0x1Eu; ++done, ++entry) {
         const u64 key = CarParameter_car_code(game, entry);

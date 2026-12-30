@@ -131,7 +131,7 @@ GT_FUNCTION(0x08856D40u, MCarParameter_getWeightString, Void, (Game &game, u32 o
     GT_LOCAL(u32, holder, 0xCu);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     GT_LOCAL(u32, result, 8u);
-    func_088547C4(game, &holder, key);
+    mCarParameter_holder_from(game, &holder, key);
     const Ptr<Object_0881B068> found = holder;
     if (found == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5A90> entry = func_08854678(game, found);

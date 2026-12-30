@@ -152,7 +152,7 @@ GT_FUNCTION(0x08C3E2A0u, func_08C3E2A0, Void, (Game &game, Ptr<Object_08AD6A00> 
 }
 
 // Destructor of the object in a0: sets its vtable, runs 0x08B8E4D0(+4, +8, scratch), frees +4 and leaves the base vtable.
-GT_FUNCTION(0x08C3F7A8u, func_08C3F7A8, Word, (Game &game, Ptr<Object_08869D1C_1> object)) {
+GT_FUNCTION(0x08C3F7A8u, Class_08CD70F8_destroy, Word, (Game &game, Ptr<Object_08869D1C_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<u32> buffer = object->f4;
     const u32 field_8 = object->f8;

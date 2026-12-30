@@ -43,7 +43,7 @@ u64 write_field(Game &game, u32 format, u32 sink, u32 target_element, u32 buffer
 
 // Formats one field (output = {sink, failed byte}, holder = locale holder, value, format letter and modifier) into a scratch buffer and
 // writes it to the sink. Returns the sink in v0 and, in v1, the word holding the failed flag.
-GT_FUNCTION(0x08C5F1C8u, func_08C5F1C8, DoubleWord, (Game &game, u32, Ptr<Object_08C5F1C8_1> output, Ptr<Object_08C5F1C8_2> holder, u32, u32 value, u32 letter, u32 modifier)) {
+GT_FUNCTION(0x08C5F1C8u, TimePut_do_put, DoubleWord, (Game &game, u32, Ptr<Object_08C5F1C8_1> output, Ptr<Object_08C5F1C8_2> holder, u32, u32 value, u32 letter, u32 modifier)) {
     GT_FRAME(0x160u);
     GT_LOCAL(u32, local_13C, 0x13Cu);
     GT_LOCAL(u32, local_14C, 0x14Cu);

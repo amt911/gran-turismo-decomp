@@ -52,7 +52,7 @@ GT_FUNCTION(0x088362ACu, func_088362AC, Word, (Game &game, u32 result, u32, s32 
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, holder, 0x10u);
     if (count > 0) {
-        func_08A98674(game, &holder, source);
+        hArray_holder_from(game, &holder, source);
         const auto read_child = [&](u32 offset) {
             const Ptr<Object_088362AC_array> array = holder;
             const Ptr<Object_088362AC_child> child = word(game, array->f14 + offset);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, 
     GT_LOCAL(u32, list, 0xCu);
     GT_LOCAL(Object_08838DA8_1, label, 0x10u);
     const u32 record = frame.at(0x90u);
-    func_08A98A70(game, &list);
+    hArray_new_object(game, &list);
     func_0893600C(game, record);
     const u32 maker_object = slot->f0;
     if (maker_object == 0u) gt_core_null_object_check(game);

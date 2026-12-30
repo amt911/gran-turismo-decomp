@@ -24,7 +24,7 @@ using namespace structured;
 GT_FUNCTION(0x08828A1Cu, MRaceOperator_exist_spectator, Word, (Game &game, u32 target, u32 source, u32 guard)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, temporary, 4u);
-    func_088248E4(game, &temporary, source);
+    mRaceOperator_holder_from(game, &temporary, source);
     const Ptr<Object_08828A1C_value> value = temporary;
     if (value == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885D248> handle = value->f14;

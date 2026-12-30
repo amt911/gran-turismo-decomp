@@ -49,7 +49,7 @@ using namespace st_089E8CF4;
 
 // Script-binding setup of an object (a0): registers its class, replaces the weak reference at +0x38, then binds its
 // properties and methods by name.
-GT_FUNCTION(0x089E8CF4u, func_089E8CF4, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x089E8CF4u, mIconBox_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x120u);
     GT_LOCAL(Object_08C0A010_2, local_8, 8u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x100u}, {17u, 0x104u}, {18u, 0x108u}, {19u, 0x10Cu}, {31u, 0x110u}});

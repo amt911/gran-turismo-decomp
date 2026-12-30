@@ -202,7 +202,7 @@ void func_08C75AF8(Runtime &rt, AllegrexContext &ctx) {
 // Advances the object self: -1 unless bit 3 of +0x2C is set and 0x08B61534(self + 0x24) is non-zero. The delta is
 // word(self + 0xC) - word(self + 8). The object at +0x90 runs virtual +0x14: null throws through 0x08B5A9FC, a negative
 // answer returns the delta; else 0x08B61A08(self + 0x24) / virtual +0x20 is added to the delta.
-void func_08C78868(Runtime &rt, AllegrexContext &ctx) {
+void Filebuf_showmanyc(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
     GuestFrame frame(ctx, 0x10u);
     const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
@@ -245,4 +245,4 @@ GT_DECOMP(0x08C742D8u, gt::game::st_08C742D8_r260::func_08C742D8, gt::ReturnKind
 GT_DECOMP(0x08C74FACu, gt::game::st_08C742D8_r260::func_08C74FAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C7598Cu, gt::game::st_08C742D8_r260::func_08C7598C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C75AF8u, gt::game::st_08C742D8_r260::func_08C75AF8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C78868u, gt::game::st_08C742D8_r260::func_08C78868, gt::ReturnKind::Word);
+GT_DECOMP(0x08C78868u, gt::game::st_08C742D8_r260::Filebuf_showmanyc, gt::ReturnKind::Word);

@@ -30,7 +30,7 @@ u32 call_with_v0(Game &game, u32 target, u32 value, std::initializer_list<u32> a
 // runs of four virtual slots 0 (at self + 0x158 downwards by 0x10 and at self + 0x118 downwards by 0x1C), the words
 // 0x08CBF428 / 0x08CC16A0 / 0x08CC2AD8 and func_088A7548(self + 8); finally 0x08CC2AE8 at self and operator_delete(self).
 // v0 is that last call's.
-GT_FUNCTION(0x088A48C8u, func_088A48C8, Void, (Game &game, Ptr<Object_088A3654> self)) {
+GT_FUNCTION(0x088A48C8u, Class_08CC29A8_destroy_and_free, Void, (Game &game, Ptr<Object_088A3654> self)) {
     GT_FRAME(0x30u);
     const Ptr<Object_088A7C14> field = self + 0x318u;
     self->f0[0u] = methods_08CC29A8;

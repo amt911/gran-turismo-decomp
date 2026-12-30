@@ -66,7 +66,7 @@ GT_FUNCTION(0x089B34B0u, func_089B34B0, Void, (Game &game, Ptr<Object_089B34B0> 
 
 // Initialiser of the object: its virtual +0x108 receives a name string, a new child replaces the one at +0x38 and four
 // callbacks are registered on the object.
-GT_FUNCTION(0x089B3BB0u, func_089B3BB0, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089B3BB0u, mProject_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
     const u32 method = object->f0->f108;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x089B3BB0u, func_089B3BB0, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Constructor of the object: base constructor, the two vtables, an empty string at +0x118, the members at +0x11C and
 // +0x120, then flag 8 of the word at +0x60.
-GT_FUNCTION(0x089B4098u, func_089B4098, Void, (Game &game, Ptr<Object_089B3448> object)) {
+GT_FUNCTION(0x089B4098u, mProject_construct, Void, (Game &game, Ptr<Object_089B3448> object)) {
     GT_FRAME(0x10u);
     func_08A02B98(game, pointer_cast<mComposite>(object));
     object->f0 = pointer_cast<Object_089B3448_0>(methods_08CBB320);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x089B439Cu, func_089B439C, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32, second_holder, 4u);
     GT_LOCAL(Object_089B396C_1, holder, 8u);
     const u32 reader = frame.at(0xCu);
-    func_08A0387C(game, address_of(holder));
+    mComponent_new_object_2(game, address_of(holder));
     put(game, frame.at(0x10u), &g_08D74FDC);
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, reader, methods_08CCED90);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x089B601Cu, func_089B601C, Void, (Game &game, Ptr<Object_0896F9DC> 
 
 // Constructor of the object: base constructor, vtables, three empty members at +0x12C..+0x134, the state block at
 // +0x138..+0x174, a 128 by 24 setup through 0x0896A9C4, then the flags at +0x110 and +0xE0.
-GT_FUNCTION(0x089B6698u, func_089B6698, Void, (Game &game, Ptr<Object_0896F9DC> object)) {
+GT_FUNCTION(0x089B6698u, mOptionMenu_construct, Void, (Game &game, Ptr<Object_0896F9DC> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -227,7 +227,7 @@ GT_FUNCTION(0x089B88A4u, func_089B88A4, Word, (Game &game, u32 phase, u32 priori
 
 // Initialiser of the object: its virtual +0x108 receives a name string, a new child replaces the one at +0x38 and five
 // callbacks are registered on the object.
-GT_FUNCTION(0x089B99E4u, func_089B99E4, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089B99E4u, mNodeGroup_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     const u32 name = frame.at(4u);
     const u32 method = object->f0->f108;

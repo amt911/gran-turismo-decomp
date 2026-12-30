@@ -155,13 +155,13 @@ GT_FUNCTION(0x089E0428u, func_089E0428, Void, (Game &game, Ptr<mImageFace> base,
 }
 
 // Returns the object that 0x08C0919C gives for a0; when its field at +0x14 is zero, goes on into 0x08A08EF8(a0), v0 still the object.
-GT_FUNCTION(0x089E2EE4u, func_089E2EE4, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
+GT_FUNCTION(0x089E2EE4u, mImageFace_property_map, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089E2EE4_object> object = func_08C0919C(game);
         if (object->f14 != 0u) return object;
     }
-    return func_08A08EF8(game, self);
+    return mColorFace_property_map(game, self);
 }
 
 // Takes over up to `count` entries of `self`, walking its indices upwards from the current one (wrapping when flag 2 of +0x150
@@ -189,13 +189,13 @@ GT_FUNCTION(0x089E7F74u, func_089E7F74, Word, (Game &game, Ptr<mIconBox> self, s
 }
 
 // Returns the object that 0x08C0C010 gives for a0; when its field at +0x14 is zero, goes on into 0x08A10154(a0), v0 still the object.
-GT_FUNCTION(0x089F6EF0u, func_089F6EF0, Word, (Game &game, Ptr<mFadeActor> self)) {
+GT_FUNCTION(0x089F6EF0u, mFadeActor_property_map, Word, (Game &game, Ptr<mFadeActor> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089F6EF0_object> object = func_08C0C010(game);
         if (object->f14 != 0u) return object;
     }
-    return func_08A10154(game, pointer_cast<mNode>(self));
+    return mActor_property_map(game, pointer_cast<mNode>(self));
 }
 
 // Returns the object that 0x08C0C7A0 gives for a0; when its field at +0x14 is zero, goes on into 0x089D7D14(a0), v0 still the object.

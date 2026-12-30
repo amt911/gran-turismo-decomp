@@ -55,7 +55,7 @@ u32 member_call_pair(Game &game, u32 self, u32 out, u32 holder, u32 finish) {
 // 0x08BA8AA8 (a0 = object): teardown. Stores 0x08CC18E0 at +0, drops the reference at +0x1C (its +4, then its +8
 // when the first drop emptied it), calling the control block's vtable +8 / +0xC on the last reference, passes
 // word(+0x8) / word(+0xC) / sp to 0x08B8E5D8, frees word(+0x8) through 0x08B35254 and leaves 0x08CBF518 at +0.
-GT_FUNCTION(0x08BA8AA8u, func_08BA8AA8, Word, (Game &game, Ptr<Object_088870B8> self)) {
+GT_FUNCTION(0x08BA8AA8u, Class_08CC18E0_destroy, Word, (Game &game, Ptr<Object_088870B8> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088877DC_block> control = self->f1C.f0;
     self->f0 = methods_08CC18E0;

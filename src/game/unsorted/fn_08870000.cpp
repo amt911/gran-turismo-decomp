@@ -548,7 +548,7 @@ GT_FUNCTION(0x0887336Cu, func_0887336C, Word, (Game &game, Ptr<Object_0886FA90> 
 
 // 0x088733F4 (a0 = an object): resets the vtable words (+0 and +0xC), releases the member at +0x5C + 4 through its virtual
 // slot 0, clears both members, then 0x08AF484C(+0xC) and the final vtable word 0x08CBF428 (also v0).
-GT_FUNCTION(0x088733F4u, func_088733F4, Word, (Game &game, Ptr<Object_08872150> self)) {
+GT_FUNCTION(0x088733F4u, Class_08CBFA00_destroy, Word, (Game &game, Ptr<Object_08872150> self)) {
     GT_FRAME(0x10u);
     self->fC.f0 = pointer_cast<Object_08872548_table>(methods_08CBFA2C);
     self->f0.x = float_of(methods_08CBFA00);

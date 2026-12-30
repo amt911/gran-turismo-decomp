@@ -69,20 +69,20 @@ GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> 
     const u32 method = table->f14;
     const Ptr<Object_08838380_answer> answer = call_pointer(game, method, {object, query}).v0;
     const Ptr<Object_08838380_elements> elements = answer->f4;
-    func_08A813F4(game, pointer_cast<u32>(result_ref));
+    hMap_new_object(game, pointer_cast<u32>(result_ref));
     Ptr<Object_08838380_element> element = elements->f0;
     if (element == elements->f4) {
         return;
     }
     for (;;) {
         const u32 selector = element->f0;
-        func_08A813F4(game, &element_holder);
+        hMap_new_object(game, &element_holder);
         Ptr<Object_08838380_item> item = element->f4;
         if (item != element->f8) {
             for (;;) {
                 const u32 value = item->f0;
-                func_08A813F4(game, &first_holder);
-                func_08A813F4(game, &second_holder);
+                hMap_new_object(game, &first_holder);
+                hMap_new_object(game, &second_holder);
                 Ptr<Object_08838380_holder> holder = first_holder;
                 u32 slot = holder_slot(game, holder);
                 {
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> 
                 }
                 convert_entries(game, item + 4u, address_of(second_holder), frame.at(0x28u), frame.at(0x24u));
                 gt_core_holder_destroy(game, &second_holder);
-                func_08A813F4(game, &second_holder);
+                hMap_new_object(game, &second_holder);
                 holder = first_holder;
                 slot = holder_slot(game, holder);
                 {

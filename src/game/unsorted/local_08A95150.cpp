@@ -22,7 +22,7 @@ using namespace structured;
 GT_FUNCTION(0x08A95150u, func_08A95150, Word, (Game &game, Ptr<u32> out, u32 arg)) {
     GT_FRAME(0x20u);
     const Ptr<hByteData> block = allocate_memory(game, 0x24u, 4u);
-    func_08A94564(game, block, 0u, arg, 0x10u);
+    hByteData_construct(game, block, 0u, arg, 0x10u);
     put(game, frame.at(0u), block);
     return Holder_copy(game, out, frame.at(0u));
 }
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08BF9F3Cu, func_08BF9F3C, Word, (Game &game, Ptr<Object_08BF93C8_4
 
 // When value is -1, calls 0x08B7807C(word at object+0x20) and returns 0 if its result is 0, else value; otherwise
 // tail-calls 0x08B7A340(value, word at object+0x20) with v0 = -1.
-GT_FUNCTION(0x08C6F660u, func_08C6F660, Word, (Game &game, Ptr<Object_08C6F458> object, u32 value)) {
+GT_FUNCTION(0x08C6F660u, StdioSyncFilebuf_overflow, Word, (Game &game, Ptr<Object_08C6F458> object, u32 value)) {
     GT_FRAME(0x10u);
     if (value != 0xFFFFFFFFu) {
         frame.close();

@@ -30,7 +30,7 @@ GT_FUNCTION(0x08AF9298u, func_08AF9298, DoubleWord, (Game &game, Ptr<Object_08AF
 }
 
 // Teardown with vtable 0x08CD9340: 08B1C68C(object, second, -1, -1), 08B34DA0, then 08B64654 on the object. `second` is the caller's a1.
-GT_FUNCTION(0x08B1C764u, func_08B1C764, Void, (Game &game, Ptr<Object_08B1C500> object)) {
+GT_FUNCTION(0x08B1C764u, Class_08CD9340_destroy_and_free, Void, (Game &game, Ptr<Object_08B1C500> object)) {
     const u32 second = later_argument(game, 1u);
     {
         GT_FRAME(0x10u);

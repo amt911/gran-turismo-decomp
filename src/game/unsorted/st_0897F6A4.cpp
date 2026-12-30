@@ -99,14 +99,14 @@ GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u3
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, target_holder, 4u);
     GT_LOCAL(Object_08A5BAD8, result_holder, 8u);
-    func_089C5850(game, &target_holder, manager_holder);
-    func_08A02AB8(game, address_of(result_holder));
+    mManager_holder_from(game, &target_holder, manager_holder);
+    mComposite_new_object(game, address_of(result_holder));
     const u32 source = value_ref->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 wanted_class = mNodeGroup_the_class(game);
     if (gt_game_isInstanceOf(game, source, wanted_class) != 0u) {
         GT_LOCAL(u32, tree_holder, 0xCu);
-        func_089B9660(game, address_of(tree_holder), value_ref);
+        mNodeGroup_holder_from(game, address_of(tree_holder), value_ref);
         const Ptr<Object_089C80DC_tree> tree = tree_holder;
         if (tree == 0u) gt_core_null_object_check(game);
         Ptr<Object_089C80DC_next> next = 0u;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u3
         gt_core_holder_destroy(game, &tree_holder);
     } else {
         GT_LOCAL(u32, default_holder, 0u);
-        func_08A01338(game, address_of(default_holder), value_ref);
+        mComposite_holder_from(game, address_of(default_holder), value_ref);
         gt_core_holder_reset(game, &result_holder, default_holder);
         gt_core_holder_destroy(game, &default_holder);
     }

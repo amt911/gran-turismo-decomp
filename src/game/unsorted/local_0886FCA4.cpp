@@ -56,9 +56,9 @@ void clamp_step_void(Game &game, u32 limits, u32 p) {
 
 } // namespace
 
-// func_0886FCA4 / func_0887172C (value at this + 0xC, holder at this + 0x10) and func_0887AD7C / func_0887C644 (value at this + 4, holder at this + 8): see release_and_reset.
+// Class_08CBF868_destroy / Class_08CBF9A0_destroy (value at this + 0xC, holder at this + 0x10) and Class_08CBFDA8_destroy / Class_08CBFE88_destroy (value at this + 4, holder at this + 8): see release_and_reset.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder (no call, the words stay; the final table store and v0 are the same); a set holder is taken.
-GT_FUNCTION(0x0886FCA4u, func_0886FCA4, Word, (Game &game, Ptr<Object_0886F85C> self)) {
+GT_FUNCTION(0x0886FCA4u, Class_08CBF868_destroy, Word, (Game &game, Ptr<Object_0886F85C> self)) {
     self->f0 = methods_08CBF868;
     const u32 holder = self->f10;
     if (holder != 0u) {
@@ -73,7 +73,7 @@ GT_FUNCTION(0x0886FCA4u, func_0886FCA4, Word, (Game &game, Ptr<Object_0886F85C> 
     return methods_08CBF428;
 }
 
-GT_FUNCTION(0x0887172Cu, func_0887172C, Word, (Game &game, Ptr<Object_08871338> self)) {
+GT_FUNCTION(0x0887172Cu, Class_08CBF9A0_destroy, Word, (Game &game, Ptr<Object_08871338> self)) {
     self->f0 = methods_08CBF9A0;
     const Ptr<u32> holder = self->f10;
     if (holder != 0u) {
@@ -88,7 +88,7 @@ GT_FUNCTION(0x0887172Cu, func_0887172C, Word, (Game &game, Ptr<Object_08871338> 
     return methods_08CBF428;
 }
 
-GT_FUNCTION(0x0887AD7Cu, func_0887AD7C, Word, (Game &game, Ptr<Object_08869D28_1> self)) {
+GT_FUNCTION(0x0887AD7Cu, Class_08CBFDA8_destroy, Word, (Game &game, Ptr<Object_08869D28_1> self)) {
     self->f0 = methods_08CBFDA8;
     const Ptr<u32> holder = self->f8;
     if (holder != 0u) {
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0887AD7Cu, func_0887AD7C, Word, (Game &game, Ptr<Object_08869D28_1
     return methods_08CBFDE8;
 }
 
-GT_FUNCTION(0x0887C644u, func_0887C644, Word, (Game &game, Ptr<Object_0887C4B4> self)) {
+GT_FUNCTION(0x0887C644u, Class_08CBFE88_destroy, Word, (Game &game, Ptr<Object_0887C4B4> self)) {
     self->f0 = methods_08CBFE88;
     const Ptr<u32> holder = self->f8;
     if (holder != 0u) {
@@ -131,7 +131,7 @@ GT_FUNCTION(0x0890AFC0u, func_0890AFC0, Void, (Game &game, Ptr<Object_0890AFC0> 
     self->f4 = 0u;
 }
 
-// func_08AD0700(this): func_08B1A3F4(this + 0x368); then, for a set holder this[0x364 / 4], vtable[0](holder, this[0x360 / 4]) and both words cleared; tail call of func_08B0C808(this + 0x248).
+// func_08AD0700(this): func_08B1A3F4(this + 0x368); then, for a set holder this[0x364 / 4], vtable[0](holder, this[0x360 / 4]) and both words cleared; tail call of Class_08CD7B80_destroy(this + 0x248).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a set holder (the routes see only a null one: the virtual call vtable[0](holder, this[0x360 / 4]) and the two clears are checked against the asm only).
 GT_FUNCTION(0x08AD0700u, func_08AD0700, Void, (Game &game, Ptr<Object_08AD0700> self)) {
     {
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08AD0700u, func_08AD0700, Void, (Game &game, Ptr<Object_08AD0700> 
             self->f248.f20.fF8.f0 = 0u;
         }
     }
-    func_08B0C808(game, address_of(self->f248));
+    Class_08CD7B80_destroy(game, address_of(self->f248));
 }
 
 // func_08BDAF18(a0, this): nothing when this is null; else (for a set holder this[1]) vtable[0](holder, this[0]) and both words cleared, then operator delete(this) (tail call).

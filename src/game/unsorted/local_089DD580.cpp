@@ -15,7 +15,7 @@ u32 bind_by_mode(Game &game, u32 target, u32 source, u32 mode, u32 argument, u32
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, slot, 4u);
-    func_089DB3B4(game, address_of(slot), source);
+    mImageShape_holder_from(game, address_of(slot), source);
     if (mode == 0u) {
         const u32 object = slot;
         if (object == 0u) gt_core_null_object_check(game);

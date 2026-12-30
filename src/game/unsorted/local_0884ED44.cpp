@@ -59,7 +59,7 @@ GT_FUNCTION(0x0884ED44u, MCarDriverParameter_setGroveAIParameter, Void, (Game &g
     GT_LOCAL(u32, local_4, 4u);
     const s32 total = static_cast<s32>(count);
     if (total <= 0) return;
-    func_0884D660(game, &local_4, source);
+    mCarDriverParameter_holder_from(game, &local_4, source);
     const u32 handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088970EC> target = func_0884D3D8(game, handle);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A19834u, func_08A19834, Word, (Game &game, u32 initialise, u32 p
 }
 
 // Destructor of self: drops the helper object, destroys the eight embedded members and releases four shared holders.
-GT_FUNCTION(0x08BD5394u, func_08BD5394, Void, (Game &game, Ptr<Object_08BD2D60> self)) {
+GT_FUNCTION(0x08BD5394u, Class_08CC5488_destroy, Void, (Game &game, Ptr<Object_08BD2D60> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0890153C> helper = self->f13C;
     self->f0 = methods_08CC5488;

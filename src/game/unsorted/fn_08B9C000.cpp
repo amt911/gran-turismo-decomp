@@ -18,7 +18,7 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08B9C038u, func_08B9C038, Word, (Game &game, Ptr<Object_0887CA00> self)) {
+GT_FUNCTION(0x08B9C038u, Class_08CBFF08_destroy, Word, (Game &game, Ptr<Object_0887CA00> self)) {
     self->f0 = methods_08CBFF08;
     {
         GT_FRAME(0x10u);

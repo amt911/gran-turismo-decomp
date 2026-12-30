@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A09274u, mColorFace_blend_func_name, Word, (Game &game, u32 out,
         }
     };
     if (mode == 0u) {
-        func_08A08228(game, address_of(local_C), source);
+        mColorFace_holder_from(game, address_of(local_C), source);
         const Ptr<Object_08A08384_1> name = local_C;
         if (name == 0u) gt_core_null_object_check(game);
         func_08A08384(game, address_of(local_10), name);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A09274u, mColorFace_blend_func_name, Word, (Game &game, u32 out,
         return gt_core_holder_destroy(game, &local_C);
     }
     if (mode == 1u) {
-        func_08A08228(game, address_of(local_8), source);
+        mColorFace_holder_from(game, address_of(local_8), source);
         const u32 owner = local_8;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 object = args->f0;

@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A8A9DCu, hDouble_to_bool, Word, (Game &game, Ptr<hDouble> self))
 GT_FUNCTION(0x08A8B098u, func_08A8B098, Void, (Game &game, Ptr<u32> self, u32, u32 arg2, u32 arg3)) {
     GT_FRAME(0x30u);
     const Ptr<hDouble> block = allocate_memory(game, 0x20u, 4u);
-    func_08A8A888(game, block, 4u, arg2, arg3);
+    hDouble_construct(game, block, 4u, arg2, arg3);
     put(game, frame.at(0u), block);
     Holder_copy(game, self, frame.at(0u));
 }

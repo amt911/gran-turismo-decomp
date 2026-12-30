@@ -101,7 +101,7 @@ GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, Ptr<Object_08809BB0_1
         }
     }
 
-    func_089A5CF0(game, address_of(b));
+    mRootWindow_new_object(game, address_of(b));
     const u32 owner = self->fB8;
     if (owner == 0u) gt_core_null_object_check(game);
     Symbol_from_text(game, &n1, text_08CA51EC);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, Ptr<Object_08809BB0_1
     Symbol_release(game, &n1.f0);
 
     self->fBC = b;
-    func_089E2350(game, address_of(c));
+    mImageFace_new_object(game, address_of(c));
     const u32 target = b;
     if (target == 0u) gt_core_null_object_check(game);
     Symbol_from_text(game, &n2, text_08CA51F8);

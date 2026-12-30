@@ -98,7 +98,7 @@ void apply_object_field(Game &game, u32 handle_source, u32 count, u32 source) {
     GT_LOCAL(u32, second_slot, 4u);
     if (static_cast<s32>(count) <= 0) return;
     {
-        func_088297A8(game, &slot, handle_source);
+        mOrganizer_holder_from(game, &slot, handle_source);
     }
     const u32 object = slot;
     if (object == 0u) {
@@ -106,7 +106,7 @@ void apply_object_field(Game &game, u32 handle_source, u32 count, u32 source) {
                       }
     const u32 value = func_088294D0(game, object);
     gt_core_holder_destroy(game, &slot);
-    func_08A449B8(game, &second_slot, source);
+    mBlob_holder_from_2(game, &second_slot, source);
     const u32 first = second_slot;
     if (first == 0u) {
                          gt_core_null_object_check(game);

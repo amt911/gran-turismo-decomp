@@ -86,10 +86,10 @@ GT_FUNCTION(0x08913BECu, func_08913BEC, Word, (Game &game, Ptr<Object_08911594_1
 
         release_member(game, word(game, self + 0xD8u));
 
-        func_08AB9194(game, self + 0xB0u);
-        func_08AB9194(game, self + 0x8Cu);
-        func_08AB9194(game, self + 0x68u);
-        func_08AB9194(game, self + 0x44u);
+        Class_08CD5F28_destroy(game, self + 0xB0u);
+        Class_08CD5F28_destroy(game, self + 0x8Cu);
+        Class_08CD5F28_destroy(game, self + 0x68u);
+        Class_08CD5F28_destroy(game, self + 0x44u);
 
         release_member(game, self->f0.f28.f18);
         release_member(game, self->f0.f28.f10);

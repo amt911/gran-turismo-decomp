@@ -422,12 +422,12 @@ GT_FUNCTION(0x08925AF4u, func_08925AF4, Void, (Game &game, Ptr<Object_08925A90> 
     for (const u32 offset : zeroed) put(game, object + offset, 0u);
 }
 
-GT_FUNCTION(0x08925B48u, func_08925B48, Word, (Game &game, Ptr<Object_08925A90> self)) {
+GT_FUNCTION(0x08925B48u, Class_08CC6078_destroy, Word, (Game &game, Ptr<Object_08925A90> self)) {
     self->f0 = methods_08CC6078;
     return methods_08CC6078;
 }
 
-GT_FUNCTION(0x08925B58u, func_08925B58, Void, (Game &game, Ptr<Object_08925A90> self)) {
+GT_FUNCTION(0x08925B58u, Class_08CC6078_destroy_and_free, Void, (Game &game, Ptr<Object_08925A90> self)) {
     self->f0 = methods_08CC6078;
     operator_delete(game, self);
 }
@@ -585,12 +585,12 @@ GT_FUNCTION(0x0892607Cu, func_0892607C, Word, (Game &game, Ptr<Object_0892607C> 
     return advanced;
 }
 
-GT_FUNCTION(0x089260A8u, func_089260A8, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x089260A8u, Class_08CC60B8_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CC60B8;
     return methods_08CC60B8;
 }
 
-GT_FUNCTION(0x089260B8u, func_089260B8, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x089260B8u, Class_08CC60B8_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CC60B8;
     operator_delete(game, self);
 }
@@ -634,7 +634,7 @@ GT_FUNCTION(0x0892623Cu, func_0892623C, Word, (Game &game, Ptr<Object_08925F98> 
     return methods_08CC6110;
 }
 
-GT_FUNCTION(0x08926250u, func_08926250, Word, (Game &game, Ptr<Object_08925F98> self)) {
+GT_FUNCTION(0x08926250u, Class_08CC6110_destroy, Word, (Game &game, Ptr<Object_08925F98> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0892623C_1> object = self->f4;
     self->f0 = methods_08CC6110;
@@ -646,7 +646,7 @@ GT_FUNCTION(0x08926250u, func_08926250, Word, (Game &game, Ptr<Object_08925F98> 
     return result;
 }
 
-GT_FUNCTION(0x0892629Cu, func_0892629C, Void, (Game &game, Ptr<Object_08925F98> self)) {
+GT_FUNCTION(0x0892629Cu, Class_08CC6110_destroy_and_free, Void, (Game &game, Ptr<Object_08925F98> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0892623C_1> member = self->f4;

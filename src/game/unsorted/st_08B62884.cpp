@@ -24,7 +24,7 @@ using namespace structured;
 using namespace st_08B62884;
 
 // Compares the words at +4 of a0 and a1: when they differ returns 0; when equal writes 6 at a3+4, 8 at a3+0xC and a2 at a3, and returns 1.
-GT_FUNCTION(0x08B62884u, func_08B62884, Word, (Game &game, Ptr<Object_08B6259C> first, Ptr<Object_08B62884_1> second, u32 base, Ptr<Object_08B62884_3> out)) {
+GT_FUNCTION(0x08B62884u, ClassTypeInfo_do_upcast_result, Word, (Game &game, Ptr<Object_08B6259C> first, Ptr<Object_08B62884_1> second, u32 base, Ptr<Object_08B62884_3> out)) {
     if (first->f4 != second->f4) {
         return 0u;
     }
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B64C80u, func_08B64C80, Word, (Game &game, Ptr<Object_08B64C80> 
 // object = a0. Installs the vtable at 0x08CDC170, initialises the member at object + 8 through 0x08B61BC8, releases the pointer
 // at object + 0x18 through 0x08B61FC0 when the byte at object + 0xC is set and the pointer is there, calls 0x08B5C280 on the
 // object and tail-calls 0x08B64654 with a0 = the object.
-GT_FUNCTION(0x08B64F08u, func_08B64F08, Void, (Game &game, Ptr<Object_08B64CD0> object)) {
+GT_FUNCTION(0x08B64F08u, Ctype_destroy_and_free, Void, (Game &game, Ptr<Object_08B64CD0> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CDC170;

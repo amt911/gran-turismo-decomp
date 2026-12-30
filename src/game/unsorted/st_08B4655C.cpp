@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B46984u, func_08B46984, Word, (Game &game, Ptr<Object_08B46270> 
 }
 
 // Destructor of the object in a0, the same as 0x08B46984.
-GT_FUNCTION(0x08B469E0u, func_08B469E0, Word, (Game &game, Ptr<Object_08B46270> self)) {
+GT_FUNCTION(0x08B469E0u, Class_08CDAAB8_destroy, Word, (Game &game, Ptr<Object_08B46270> self)) {
     return destroy_object_642(game, self);
 }
 

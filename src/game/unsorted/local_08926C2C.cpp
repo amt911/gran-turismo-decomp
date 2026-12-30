@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A2D840u, mPDINetworkUserId_name, Word, (Game &game, u32 out, u32
     GT_LOCAL(u32, local, 4u);
     GT_LOCAL(u32, record, 8u);
     GT_LOCAL(u32, text_local, 0xCu);
-    func_08A2D338(game, &local, source);
+    mPDINetworkUserId_holder_from_2(game, &local, source);
     const Ptr<Object_08A2D1B8> holder = local;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 value = func_08B09658(game, func_08A2D1B8(game, holder));

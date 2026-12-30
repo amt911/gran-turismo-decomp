@@ -67,7 +67,7 @@ GT_FUNCTION(0x0881F9E4u, MCarCollection_listup, Word, (Game &game, u32 result, u
         if (object == 0u) gt_core_null_object_check(game);
         second_value = call_virtual(game, object, 0x30u, {object}).v0;
     }
-    func_0881BD98(game, &local_0, source);
+    mCarCollection_holder_from(game, &local_0, source);
     const Ptr<Object_0881B068> holder = local_0;
     if (holder == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881F5CC> table = func_0881B068(game, holder);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x0881FDECu, func_0881FDEC, Void, (Game &game, Ptr<Object_088175B8> 
     GT_LOCAL(u32, holder, 8u);
     Symbol_from_text(game, &name, text_08C99304);
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, object, &name.f0);
+    hModule_construct(game, object, &name.f0);
     object_slot = object;
     Holder_copy(game, &holder, address_of(object_slot));
     Symbol_release(game, &name.f0);
@@ -254,7 +254,7 @@ GT_FUNCTION(0x0882222Cu, func_0882222C, Void, (Game &game, Ptr<Object_0882222C> 
     GT_LOCAL(u32, list_holder, 0x18u);
     Symbol_from_text(game, &list_name, text_08C99708);
     const Ptr<stStructure> list_object = allocate_memory(game, 0x5Cu, 4u);
-    func_08A54F3C(game, list_object, address_of(list_name), 0x10u);
+    stStructure_construct(game, list_object, address_of(list_name), 0x10u);
     list_slot = list_object;
     Holder_copy_6(game, address_of(list_holder), address_of(list_slot));
     Symbol_release(game, &list_name.f0);

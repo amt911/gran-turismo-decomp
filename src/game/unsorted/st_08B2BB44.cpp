@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B2FA04u, func_08B2FA04, Void, (Game &game, Ptr<Object_08B2F44C> 
 
 // Object constructor: sets vtable 0x08CDA720 at self, clears 0x08D69160, under the lock from 0x08B35214
 // inits self+0x964C (0x08B2F1B4) and calls 0x08B35238(0), then tail-calls 0x08B28DC4(self+0x8FC).
-GT_FUNCTION(0x08B2FF20u, func_08B2FF20, Word, (Game &game, Ptr<Object_08B2F1EC> self)) {
+GT_FUNCTION(0x08B2FF20u, Class_08CDA720_destroy, Word, (Game &game, Ptr<Object_08B2F1EC> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CDA720;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B2FF20u, func_08B2FF20, Word, (Game &game, Ptr<Object_08B2F1EC> 
 
 // Object constructor: same init as 0x08B2FF20 (vtable 0x08CDA720, clear 0x08D69160, lock, init self+0x964C and 0,
 // unlock, 0x08B28DC4(self+0x8FC)), then tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08B2FF8Cu, func_08B2FF8C, Void, (Game &game, Ptr<Object_08B2F1EC> self)) {
+GT_FUNCTION(0x08B2FF8Cu, Class_08CDA720_destroy_and_free, Void, (Game &game, Ptr<Object_08B2F1EC> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CDA720;

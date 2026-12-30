@@ -31,7 +31,7 @@ using namespace structured;
 
 // Constructor of the object in a0: the base constructor 0x08A0FDD8, the two vtables, 1.0 at +0x80, 2.0 at +0x88 and the
 // other fields from +0x78 to +0x99 cleared.
-GT_FUNCTION(0x089F61A0u, func_089F61A0, Void, (Game &game, Ptr<mFadeActor> object)) {
+GT_FUNCTION(0x089F61A0u, mFadeActor_construct, Void, (Game &game, Ptr<mFadeActor> object)) {
     GT_FRAME(0x10u);
     func_08A0FDD8(game, pointer_cast<mActor>(object));
     object->f0 = pointer_cast<Object_089F6270_table>(methods_08CC7E40);

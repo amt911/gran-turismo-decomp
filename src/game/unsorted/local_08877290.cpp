@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B60A30u, func_08B60A30, Word, (Game &game, Ptr<u32> object)) {
 }
 
 // Stores vtable 0x08CDB800u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
-GT_FUNCTION(0x08B60A94u, func_08B60A94, Word, (Game &game, Ptr<Object_08B60A94> object)) {
+GT_FUNCTION(0x08B60A94u, MoneypunctInternational_destroy, Word, (Game &game, Ptr<Object_08B60A94> object)) {
     return set_vtable_then_child(game, object, methods_08CDB800);
 }
 
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B60B64u, func_08B60B64, Word, (Game &game, Ptr<u32> object)) {
 }
 
 // Stores vtable 0x08CDB838u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
-GT_FUNCTION(0x08B60BC8u, func_08B60BC8, Word, (Game &game, Ptr<Object_08B60910> object)) {
+GT_FUNCTION(0x08B60BC8u, Moneypunct_destroy, Word, (Game &game, Ptr<Object_08B60910> object)) {
     return set_vtable_then_child(game, object, methods_08CDB838);
 }
 
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B60EDCu, func_08B60EDC, Word, (Game &game, Ptr<Object_08B60EDC> 
 }
 
 // Stores vtable 0x08CDB798u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
-GT_FUNCTION(0x08B60F40u, func_08B60F40, Word, (Game &game, Ptr<Object_08B60F40> object)) {
+GT_FUNCTION(0x08B60F40u, Numpunct_destroy, Word, (Game &game, Ptr<Object_08B60F40> object)) {
     return set_vtable_then_child(game, object, methods_08CDB798);
 }
 

@@ -24,7 +24,7 @@ void with_call_target(Game &game, u32 source, s32 count, u32 holder, Apply apply
     if (count <= 0) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A3A9D0(game, &local_0, source);
+    mMusic_holder_from(game, &local_0, source);
     const u32 target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, holder);

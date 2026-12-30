@@ -29,7 +29,7 @@ GT_FUNCTION(0x08C2A304u, func_08C2A304, Word, (Game &game, Ptr<Object_08C2A2F0> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, scratch, 4u);
-    func_08A87380(game, &scratch, extra);
+    hFunctionObject_holder_from_2(game, &scratch, extra);
     const u32 member1 = self->f18;
     const u32 receiver = receiver_ptr->f0;
     const u32 offset1 = self->f14;

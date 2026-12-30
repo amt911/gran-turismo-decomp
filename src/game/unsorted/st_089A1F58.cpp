@@ -51,7 +51,7 @@ GT_FUNCTION(0x089A361Cu, func_089A361C, Void, (Game &game, u32, Ptr<Object_0880B
     GT_LOCAL(float, local_10, 0x10u);
     if (count < 2) return;
     GT_LOCAL(u32, holder, 0u);
-    func_089A354C(game, address_of(holder), source);
+    mRootWindow_holder_from(game, address_of(holder), source);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 first = pair->f0;
@@ -173,8 +173,8 @@ GT_FUNCTION(0x089AC020u, MRenderContext_appendRootTransition, Word, (Game &game,
     if (count != 1u) return 1u;
     GT_LOCAL(u32, target, 0u);
     GT_LOCAL(Object_089ABDCC_1, input, 4u);
-    func_089AB370(game, &target, source);
-    func_089A6B34(game, &input.f0, extra);
+    mRenderContext_holder_from(game, &target, source);
+    mRootTransition_holder_from(game, &input.f0, extra);
     const Ptr<Object_08809BB0_1> object = target;
     if (object == 0u) gt_core_null_object_check(game);
     func_089ABDCC(game, object, &input);

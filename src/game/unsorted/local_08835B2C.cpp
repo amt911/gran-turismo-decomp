@@ -93,19 +93,19 @@ u32 string_assign(Game &game, u32 self, u32 value, u32 offset, u32 first_call, u
 
 } // namespace
 
-GT_FUNCTION(0x08835B2Cu, func_08835B2C, Word, (Game &game, Ptr<u32> map, u32 holder)) {
+GT_FUNCTION(0x08835B2Cu, mRaceSound_take_or_empty, Word, (Game &game, Ptr<u32> map, u32 holder)) {
     return map_insert(game, map, holder, 0x08835940u);
 }
 
-GT_FUNCTION(0x088434FCu, func_088434FC, Word, (Game &game, Ptr<u32> map, u32 holder)) {
+GT_FUNCTION(0x088434FCu, mRaceBuildParameter_take_or_empty, Word, (Game &game, Ptr<u32> map, u32 holder)) {
     return map_insert(game, map, holder, 0x088433FCu);
 }
 
-GT_FUNCTION(0x08A324ECu, func_08A324EC, Word, (Game &game, Ptr<u32> map, u32 holder)) {
+GT_FUNCTION(0x08A324ECu, mXml_take_or_empty, Word, (Game &game, Ptr<u32> map, u32 holder)) {
     return map_insert(game, map, holder, 0x08A32270u);
 }
 
-GT_FUNCTION(0x08A93B7Cu, func_08A93B7C, Void, (Game &game, u32 map, u32 holder)) {
+GT_FUNCTION(0x08A93B7Cu, hByteStream_take_or_empty, Void, (Game &game, u32 map, u32 holder)) {
     map_insert(game, map, holder, 0x08A93690u);
 }
 

@@ -156,7 +156,7 @@ GT_FUNCTION(0x089F2028u, func_089F2028, Void, (Game &game, Ptr<Object_089E1C90> 
 
 // Initialiser of a screen object: calls its virtual +0x108 with a formatted name, takes a new reference to the handle of
 // 0x089DF9E4 into +0x38, and registers its handlers.
-GT_FUNCTION(0x089F4360u, func_089F4360, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089F4360u, mFrameImageFace_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
@@ -187,9 +187,9 @@ GT_FUNCTION(0x089F5660u, func_089F5660, Word, (Game &game, u32, u32 second, u32 
     GT_LOCAL(u32, target_holder, 0u);
     GT_LOCAL(u32, value_holder, 4u);
     GT_LOCAL(u32, handle_holder, 8u);
-    func_089F5620(game, address_of(target_holder), second);
-    func_089AB370(game, &value_holder, pointer_cast<Object_089AB2C4_1>(source));
-    func_08969244(game, address_of(handle_holder), address_of(source->f4));
+    mFocusLeaveEvent_holder_from(game, address_of(target_holder), second);
+    mRenderContext_holder_from(game, &value_holder, pointer_cast<Object_089AB2C4_1>(source));
+    mWidget_holder_from(game, address_of(handle_holder), address_of(source->f4));
 
     u32 target = target_holder;
     u32 value = value_holder;
@@ -228,7 +228,7 @@ GT_FUNCTION(0x089F6218u, func_089F6218, Void, (Game &game, Ptr<mFadeActor> self,
 
 // Initialiser of a screen object: calls its virtual +0x108 with a formatted name, takes a new reference to the handle of
 // 0x08A0F03C into +0x38, and registers its handlers and its named properties (their 8-byte delegates come from static data).
-GT_FUNCTION(0x089F7298u, func_089F7298, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089F7298u, mFadeActor_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x70u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
@@ -311,7 +311,7 @@ GT_FUNCTION(0x089F83A8u, mFaceColorInterpolator_start_value, Void, (Game &game, 
     GT_FRAME(0x50u);
     if (mode == 0u) {
         GT_LOCAL(Object_089F7E5C, owner_holder, 4u);
-        func_089F7E5C(game, &owner_holder, object);
+        mFaceColorInterpolator_holder_from(game, &owner_holder, object);
         const Ptr<Object_089F7D1C> owner = owner_holder.f0;
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089F9B34> item = func_089F7D1C(game, owner, 0u);
@@ -330,7 +330,7 @@ GT_FUNCTION(0x089F83A8u, mFaceColorInterpolator_start_value, Void, (Game &game, 
     GT_LOCAL(Object_089F7BD4_1, point_holder, 0x1Cu);
     func_08C0C3C4(game, pointer_cast<Object_089F9D80>(&point_holder), point);
     GT_LOCAL(Object_089F7E5C, owner_holder, 0u);
-    func_089F7E5C(game, &owner_holder, object);
+    mFaceColorInterpolator_holder_from(game, &owner_holder, object);
     const Ptr<Object_089F7BD4> owner = owner_holder.f0;
     if (owner == 0u) gt_core_null_object_check(game);
     func_089F7BD4(game, owner, &point_holder);
