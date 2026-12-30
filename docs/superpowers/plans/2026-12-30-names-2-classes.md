@@ -54,8 +54,10 @@ reach the structs through `config/types_by_hand.tsv` (`name`, `join`), which `to
 
 **Interfaces:** `owners(tables: Mapping[int, Sequence[int]], classes) -> dict[int, str]`: the highest class of the game whose table has the function; nothing for one that classes without a common parent share.
 
-- [ ] Tests: own, inherited, overridden, shared by classes that are not related (review focus 1); a second table (2).
-- [ ] `tools.progress` gets one line: `of a class with a name: N / 36009`. Commit.
+- [x] Tests: own, inherited, overridden, shared by classes that are not related (review focus 1); a second table (2).
+- [x] Also the constructors and destructors, which put the table in the object (`builders`). In 38 destructors the compiler took out the write of the own table and only the one of the parent is left: the method
+  table is right there, and a function in no table that could be of either class gets none (`joined`).
+- [x] `tools.progress` gets one line: `of a class with a name: 2789 / 36009 (7.7 %), 199 classes`. Commit.
 
 ## Task 3: one struct for each class
 

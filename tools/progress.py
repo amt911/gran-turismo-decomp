@@ -121,7 +121,7 @@ def import_stub_entries(functions: Iterable[int], elf: bytes) -> set[int]:
 def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
            proven: Mapping[int, str] | None = None, imports: Collection[int] = (),
            fuzzed: Mapping[int, str] | None = None, scripted: Mapping[int, str] | None = None,
-           names: Collection[int] | None = None, kinds: Mapping[int, str] | None = None) -> list[str]:
+           names: Collection[int] | None = None, kinds: Mapping[int, str] | None = None, classes: Mapping[int, str] | None = None) -> list[str]:
     stubs = set(imports) & set(functions)
     functions = {entry: size for entry, size in functions.items() if entry not in stubs}
     total_bytes = sum(functions.values())
@@ -146,6 +146,9 @@ def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
         known = [(kinds or {}).get(entry, "") for entry in names if entry in functions]
         lines.append(f"with a name: {len(known)} / {len(functions)} ({100.0 * len(known) / max(1, len(functions)):.1f} %): {known.count('game')} of the game, "
                      f"{known.count('library')} of a public library, {known.count('ours')} ours, {known.count('')} of the tables from before")
+    if classes:  # config/classes.tsv: the method tables and the constructors say whose a function is
+        known = [classes[entry] for entry in classes if entry in functions]
+        lines.append(f"of a class with a name: {len(known)} / {len(functions)} ({100.0 * len(known) / max(1, len(functions)):.1f} %), {len(set(known))} classes")
     if stubs:
         lines.append(f"imports: {len(stubs)} Sony import stubs (.sceStub.text), not decompilation targets")
     for entry in sorted(set(decompiled) - set(functions)):
@@ -165,6 +168,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--fuzzed", type=Path, default=Path("config/fuzzed.txt"))
     parser.add_argument("--scripted", type=Path, default=Path("config/scripted.txt"))
     parser.add_argument("--names", type=Path, default=Path("config/names.tsv"))
+    parser.add_argument("--classes", type=Path, default=Path("config/classes.tsv"))
     parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
     args = parser.parse_args(argv)
     if not args.functions.is_file():
@@ -181,11 +185,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         kinds = {address - LOAD_BASE: name.kind for address, name in read_table(args.names.read_text()).items()}
     functions = load_functions(args.functions)
     imports: set[int] = set()
+    classes: dict[int, str] = {}
     if args.elf.is_file():
         imports = import_stub_entries(functions, args.elf.read_bytes())
+        if args.classes.is_file():
+            from tools import classes as table
+
+            sources = (path.read_text() for path in sorted(args.src.rglob("*.cpp")))
+            found = table.classes_of_functions(table.load_program(args.elf, args.functions), table.read_table(args.classes.read_text()), sources, table.GLOBALS.read_text())
+            classes = {address - LOAD_BASE: name for address, name in found.items()}
     else:
         print(f"{args.elf} not found: import stubs counted as functions (tools.extract)", file=sys.stderr)
-    for line in report(functions, decompiled_functions(args.src), proven, imports, fuzzed, scripted, names_in(args.src), kinds):
+    for line in report(functions, decompiled_functions(args.src), proven, imports, fuzzed, scripted, names_in(args.src), kinds, classes):
         print(line)
     return 0
 

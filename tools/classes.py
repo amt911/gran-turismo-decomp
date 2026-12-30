@@ -12,10 +12,11 @@ Usage (from the repository root, with the game of the user):
 from __future__ import annotations
 
 import argparse
+import re
 import struct
 import sys
 from collections import defaultdict
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,6 +25,7 @@ from tools.family_members import R_MIPS_HI16, _sections, elf_relocations
 from tools.progress import LOAD_BASE, load_functions
 
 TABLE = Path("config/classes.tsv")
+GLOBALS = Path("config/globals.tsv")
 ENLIST = 0x08A92114  # ClassRecord_enlist(record, name, bytes, creates, fills, ends)
 CLASS_OF_A_RECORD, GET_CLASS = 0x14, 0x24
 KINDS = ("game", "ours")
@@ -167,6 +169,77 @@ def of_the_game(program: Program) -> dict[int, GameClass]:
             raise ValueError(f"{name}: {len(parents)} parents")
         out[tables[kept][0]] = GameClass(tables[kept][0], name, records[parents[0]][0] if parents else "-", size, "game", evidence)
     return dict(sorted(out.items()))
+
+
+def starts_of_tables(text: str) -> list[int]:
+    """The method tables that the sources use (config/globals.tsv)."""
+    return [int(line.split("\t")[0], 16) for line in text.splitlines() if "\tmethods_" in line]
+
+
+def methods(program: Program, tables: Collection[int]) -> dict[int, list[int]]:
+    """The functions of each table: it goes on until a word that points to no function, or until another table starts."""
+    starts, out = set(tables), {}
+    for table in sorted(starts):
+        at = table if table in program.pointers else table + 4  # the first word can be how far the whole object is
+        out[table] = []
+        while at in program.pointers and (at == table or at not in starts):
+            out[table].append(program.pointers[at])
+            at += 4
+    return out
+
+
+def _line(name: str, parents: Mapping[str, str]) -> list[str]:
+    """The class, its parent, the parent of that one..."""
+    out = []
+    while name in parents:
+        out.append(name)
+        name = parents[name]
+    return out
+
+
+def owners(tables: Mapping[int, Sequence[int]], classes: Mapping[int, GameClass]) -> dict[int, str]:
+    """The class of each function: the highest one that has it, when all the others that have it come from that one. A function that two
+    children share and their parent does not have belongs to neither."""
+    parents = {c.name: c.parent for c in classes.values()}
+    having: dict[int, dict[str, None]] = defaultdict(dict)
+    for table, functions in tables.items():
+        if table in classes:
+            for function in functions:
+                having[function][classes[table].name] = None
+    out = {}
+    for function, names in having.items():
+        if (highest := next((name for name in names if all(name in _line(one, parents) for one in names)), None)) is not None:
+            out[function] = highest
+    return out
+
+
+_DEFINITION = re.compile(r"^GT_FUNCTION\(0x(\w{8})u, \w+, \w+, \(Game &game, (?:Ptr<[\w:]+>|u32) (\w+)[^\n]*\) \{$(.*?)^\}", re.M | re.S)
+
+
+def builders(sources: Iterable[str], classes: Mapping[int, GameClass]) -> dict[int, str]:
+    """The constructors and destructors: they put a method table at the start of the object they receive. Both also put the ones of the parents, so
+    the class is the lowest of those."""
+    parents, out = {c.name: c.parent for c in classes.values()}, {}
+    for text in sources:
+        for address, first, body in _DEFINITION.findall(text):
+            objects = "|".join([first, *re.findall(rf"\bPtr<[\w:]+> (\w+) = {first};", body)])
+            put = re.findall(rf"\b(?:{objects})->f0 = (?:pointer_cast<[\w:]+>\()?methods_(\w{{8}})|\b\w+\(game, (?:{objects}), methods_(\w{{8}})", body)
+            names = {classes[table].name for one, other in put if (table := int(one or other, 16)) in classes}
+            if (lowest := next((name for name in names if names <= set(_line(name, parents))), None)) is not None:
+                out[int(address, 16)] = lowest
+    return out
+
+
+def joined(in_tables: Mapping[int, str], built: Mapping[int, str]) -> dict[int, str]:
+    """`owners` and `builders` together. Where they differ the table is right: the compiler took the write of the own table out of some destructors, and what is left is
+    the one of the parent. So when a class is the parent of such a one, a function that is in no table and puts its table can be of either: nothing is said of it."""
+    either = {name for function, name in built.items() if in_tables.get(function, name) != name}
+    return {function: name for function, name in built.items() if name not in either} | dict(in_tables)
+
+
+def classes_of_functions(program: Program, classes: Mapping[int, GameClass], sources: Iterable[str], globals_table: str) -> dict[int, str]:
+    """Function -> its class, for all the game."""
+    return joined(owners(methods(program, {*starts_of_tables(globals_table), *classes}), classes), builders(sources, classes))
 
 
 def _words(program: Program, function: int) -> Sequence[int]:

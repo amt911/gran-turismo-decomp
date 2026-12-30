@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from tools import classes
-from tools.classes import GameClass, Program, of_the_game, read_table, table_text
+from tools.classes import GameClass, Program, builders, joined, methods, of_the_game, owners, read_table, starts_of_tables, table_text
 
 TEXT = "08CB97A8\tmFace\tmWidget\t0xf0\tgame\tthe text at 08C98650\n08CC0000\tThing\t-\t-\tours\twhat it does\n"
 ENLIST, CODE = classes.ENLIST, 0x08804000
@@ -106,6 +106,64 @@ def test_two_parents_are_an_error():
         of_the_game(made.program())
 
 
+def test_the_methods_of_a_table_end_where_another_one_starts():
+    pointers = {0x100: 1, 0x104: 2, 0x108: 3, 0x10C: 4, 0x204: 5, 0x208: 6, 0x210: 7}
+    program = Program(0, [], {}, {}, {}.get, pointers)
+    # the first word of a table can be an offset and not a function
+    assert methods(program, [0x100, 0x108, 0x200]) == {0x100: [1, 2], 0x108: [3, 4], 0x200: [5, 6]}
+
+
+def test_the_tables_of_the_globals():
+    assert starts_of_tables("# x\n08C89D9C\ttable\tu32\tmethods_08C89D9C\n08CE29CC\tu32\tu32\tg_08CE29CC\n") == [0x08C89D9C]
+
+
+def family(*lines: str) -> dict[int, GameClass]:
+    """`table name parent`"""
+    return {int(t): GameClass(int(t), name, parent, 0, "game", "x") for t, name, parent in (line.split() for line in lines)}
+
+
+FAMILY = family("1 hObject -", "2 mNode hObject", "3 mWidget mNode", "4 mActor mNode", "5 hInt hObject")
+
+
+@pytest.mark.parametrize(("tables", "owner"), [
+    ({3: [70]}, "mWidget"),  # its own
+    ({1: [70], 2: [70], 3: [70]}, "hObject"),  # inherited: of the highest one that has it
+    ({2: [70], 3: [71], 4: [70]}, "mNode"),  # another one instead in a child
+    ({3: [70], 4: [70]}, None),  # two children have it and the parent does not
+    ({3: [70], 5: [70]}, None),  # not related
+    ({3: [70], 9: [70]}, "mWidget"),  # also in a table that nobody knows
+    ({9: [70]}, None)])
+def test_whose_is_a_function(tables, owner):
+    assert owners(tables, FAMILY).get(70) == owner
+
+
+def built(body: str, parameters: str = "Ptr<Object_1> self") -> dict[int, str]:
+    return builders([f"GT_FUNCTION(0x08800010u, func_08800010, Void, (Game &game, {parameters})) {{\n{body}\n}}\n"], family(f"{0x08CB0000} mNode -", f"{0x08CB1000} mWidget mNode", f"{0x08CB2000} hInt -"))
+
+
+@pytest.mark.parametrize(("body", "owner"), [
+    ("    self->f0 = methods_08CB0000;\n    self->f0 = methods_08CB1000;", "mWidget"),  # a constructor: the one of the parent first
+    ("    self->f0 = pointer_cast<Table>(methods_08CB1000);\n    self->f0 = methods_08CB0000;", "mWidget"),  # a destructor: the other way round
+    ("    const Ptr<Object_2> object = self;\n    object->f0 = methods_08CB0000;", "mNode"),
+    ("    return release_then(game, self, methods_08CB1000, 0x118u, methods_08CB9ED0);", "mWidget"),
+    ("    self->f38 = methods_08CB0000;", None),  # a member
+    ("    const Ptr<Object_2> made = allocate(game);\n    made->f0 = methods_08CB0000;", None),  # it makes another object
+    ("    self->f0 = methods_08CB0000;\n    self->f0 = methods_08CB2000;", None)])  # not related
+def test_who_builds_an_object_is_of_its_class(body, owner):
+    assert built(body).get(0x08800010) == owner
+
+
+def test_a_function_without_an_object_builds_nothing():
+    assert built("    g_08CE0000 = methods_08CB0000;", "u32 value") == {} and built("    self->f0 = 0u;") == {}
+
+
+def test_the_table_says_more_than_the_code():
+    """The compiler took the first of two writes out of some destructors: only the table of the parent is left in them."""
+    in_tables = {1: "mWidget", 2: "mNode"}
+    assert joined(in_tables, {1: "mNode", 3: "hInt", 4: "mNode"}) == {1: "mWidget", 2: "mNode", 3: "hInt"}  # 4: of mNode or of a child, nobody can tell
+    assert joined(in_tables, {1: "mWidget", 4: "mNode"}) == {1: "mWidget", 2: "mNode", 4: "mNode"}
+
+
 def test_check_and_write(tmp_path, capsys, monkeypatch):
     made = Made()
     made.add("hObject")
@@ -128,3 +186,12 @@ def test_the_real_table_is_what_the_program_says():
     found = of_the_game(classes.load_program(ELF, FUNCTIONS))
     assert len(found) == 199 and [c.name for c in found.values() if c.parent == "-"] == ["hObject"]
     assert {t: c for t, c in read_table(classes.TABLE.read_text()).items() if c.kind == "game"} == found
+
+
+@pytest.mark.skipif(not (ELF.is_file() and FUNCTIONS.is_file()), reason="needs the game of the user")
+def test_the_real_functions_have_a_class():
+    program = classes.load_program(ELF, FUNCTIONS)
+    table = read_table(classes.TABLE.read_text())
+    whose = owners(methods(program, {*starts_of_tables(Path("config/globals.tsv").read_text()), *table}), table)
+    of_the_highest = [f for f, name in whose.items() if name == "hObject"]
+    assert len(whose) > 2200 and len(of_the_highest) == 66  # the 66 places that every class of the scripts has
