@@ -15,7 +15,7 @@ using namespace structured;
 
 // Byte accessor: a0 = text holder, count = direction (> 0 writes), a3 = object holder.
 // Writes the byte at object + 0x143 from the virtual accessor when writing, else reads it into a new integer object.
-GT_FUNCTION(0x0885228Cu, func_0885228C, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_0885228C_3> holder)) {
+GT_FUNCTION(0x0885228Cu, mCarParameter_RearDamperF2B, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_0885228C_3> holder)) {
     GT_FRAME(0x20u);
     if (signed_of(count) > 0) {
         GT_LOCAL(u32, handle, 8u);

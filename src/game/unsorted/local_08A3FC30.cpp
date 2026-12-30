@@ -100,11 +100,11 @@ u32 apply_binary(Binary binary, u32 field, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x08A3FC30u, func_08A3FC30, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A3FC30u, mGamePort_port_name, Word, (Game &game, u32 holder, u32 source)) {
     return report_value(game, holder, source, 0x08A3F76Cu, text_08CADA50, 0x08A6D2D4u, Reported::Address, 0x108u, false);
 }
 
-GT_FUNCTION(0x08A417A4u, func_08A417A4, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A417A4u, mDomNode_elems, Word, (Game &game, u32 holder, u32 source)) {
     return report_value(game, holder, source, 0x08A40E90u, text_08CADBFC, 0x08A416BCu, Reported::Object, 0u, true);
 }
 

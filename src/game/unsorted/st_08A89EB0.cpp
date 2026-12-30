@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A8BD64u, func_08A8BD64, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 chars = word(game, name_slot);
     release_string_100(game.rt, game.ctx, chars, frame.at(0u));
 
-    const Ptr<Object_08808D54> created = func_08A76A94(game);
+    const Ptr<Object_08808D54> created = hObject_the_class(game);
     if (created != 0u) gt_core_object_retain_weak(game, created);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

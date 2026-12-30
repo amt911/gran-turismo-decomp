@@ -110,7 +110,7 @@ GT_FUNCTION(0x089E6B00u, func_089E6B00, Word, (Game &game, Ptr<Object_089699D8> 
 }
 
 // Calls 0x089E8CF4 on the object held in the global at 0x08CF564C.
-GT_FUNCTION(0x089E94F8u, func_089E94F8, Word, (Game &game)) {
+GT_FUNCTION(0x089E94F8u, mIconBox_fill_class, Word, (Game &game)) {
     return func_089E8CF4(game, g_08CF564C);
 }
 
@@ -125,27 +125,27 @@ GT_FUNCTION(0x089ECFE0u, func_089ECFE0, Word, (Game &game, Ptr<mHScrollbar> obje
 
 // Calls 0x089ED060(1, 0xFFFF).
 GT_FUNCTION(0x089ED0B0u, func_089ED0B0, Word, (Game &game)) {
-    return func_089ED060(game, 1u, 0xFFFFu);
+    return mHScrollbar_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x089ED3D4 on the object held in the global at 0x08CF579C.
-GT_FUNCTION(0x089ED4B4u, func_089ED4B4, Word, (Game &game)) {
+GT_FUNCTION(0x089ED4B4u, mHScrollbar_fill_class, Word, (Game &game)) {
     return func_089ED3D4(game, g_08CF579C);
 }
 
 // Calls 0x089ED584(1, 0xFFFF).
 GT_FUNCTION(0x089ED5D4u, func_089ED5D4, Word, (Game &game)) {
-    return func_089ED584(game, 1u, 0xFFFFu);
+    return mHBox_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x089ED8F8 on the object held in the global at 0x08CF57B8.
-GT_FUNCTION(0x089ED9D8u, func_089ED9D8, Word, (Game &game)) {
+GT_FUNCTION(0x089ED9D8u, mHBox_fill_class, Word, (Game &game)) {
     return func_089ED8F8(game, g_08CF57B8);
 }
 
 // Calls 0x089EDC38(1, 0xFFFF).
 GT_FUNCTION(0x089EDEC4u, func_089EDEC4, Void, (Game &game)) {
-    func_089EDC38(game, 1u, 0xFFFFu);
+    mGraphFace_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

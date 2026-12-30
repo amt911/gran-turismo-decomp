@@ -538,7 +538,7 @@ GT_FUNCTION(0x089CE23Cu, func_089CE23C, Word, (Game &game, Ptr<Object_0896E9F4_1
     return apply_record_to_target(game, self, key);
 }
 
-GT_FUNCTION(0x08A04570u, func_08A04570, Word, (Game &game, u32 destination, u32 handle_source, u32 mode, Ptr<Object_08A04570_3> indirect)) {
+GT_FUNCTION(0x08A04570u, mColorObject_color_name, Word, (Game &game, u32 destination, u32 handle_source, u32 mode, Ptr<Object_08A04570_3> indirect)) {
     return convert_with_handle(game, destination, handle_source, mode, indirect);
 }
 

@@ -83,31 +83,31 @@ using namespace st_08AAB0B4;
 
 // Forwards to 0x08AABB18 with (1, 0xFFFF).
 GT_FUNCTION(0x08AABB68u, func_08AABB68, Word, (Game &game)) {
-    return func_08AABB18(game, 1u, 0xFFFFu);
+    return stUShort_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08AABE14 on the object held in the global at 0x08CFF834.
-GT_FUNCTION(0x08AABEF4u, func_08AABEF4, Word, (Game &game)) {
+GT_FUNCTION(0x08AABEF4u, stUShort_fill_class, Word, (Game &game)) {
     return func_08AABE14(game, g_08CFF834);
 }
 
 // Forwards to 0x08AABFE0 with (1, 0xFFFF).
 GT_FUNCTION(0x08AAC030u, func_08AAC030, Word, (Game &game)) {
-    return func_08AABFE0(game, 1u, 0xFFFFu);
+    return stUByte_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08AAC2DC on the object held in the global at 0x08CFF850.
-GT_FUNCTION(0x08AAC3BCu, func_08AAC3BC, Word, (Game &game)) {
+GT_FUNCTION(0x08AAC3BCu, stUByte_fill_class, Word, (Game &game)) {
     return func_08AAC2DC(game, g_08CFF850);
 }
 
 // Forwards to 0x08AAC4A8 with (1, 0xFFFF).
 GT_FUNCTION(0x08AAC4F8u, func_08AAC4F8, Word, (Game &game)) {
-    return func_08AAC4A8(game, 1u, 0xFFFFu);
+    return stBool_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08AAC7A8 on the object held in the global at 0x08CFF86C.
-GT_FUNCTION(0x08AAC888u, func_08AAC888, Word, (Game &game)) {
+GT_FUNCTION(0x08AAC888u, stBool_fill_class, Word, (Game &game)) {
     return func_08AAC7A8(game, g_08CFF86C);
 }
 

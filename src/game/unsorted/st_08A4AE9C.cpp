@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
     GT_FRAME(0x40u);
     if (count <= 0) return;
     u32 object = checked_object_587(game.rt, game.ctx, holder);
-    const u32 first_class = func_08A85448(game);
+    const u32 first_class = hInt_the_class(game);
     if (gt_game_isInstanceOf(game, object, first_class) != 0u) {
         // A 4-byte value from virtual +0x3C.
         object = checked_object_587(game.rt, game.ctx, holder);
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
         return;
     }
     object = checked_object_587(game.rt, game.ctx, holder);
-    const u32 second_class = func_08A82A5C(game);
+    const u32 second_class = hLong_the_class(game);
     if (gt_game_isInstanceOf(game, object, second_class) != 0u) {
         // An 8-byte value from virtual +0x40.
         object = checked_object_587(game.rt, game.ctx, holder);

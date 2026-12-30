@@ -259,7 +259,7 @@ GT_FUNCTION(0x08A70820u, func_08A70820, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, name, text_08CB0964, frame.at(1u));
     call_address(game, method, {self, name});
     release_string_097(game.rt, game.ctx, word(game, name), frame.at(0u));
-    const Ptr<Object_08808D54> created = func_08A76A94(game);
+    const Ptr<Object_08808D54> created = hObject_the_class(game);
     if (created != 0u) gt_core_object_retain_weak(game, created);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);

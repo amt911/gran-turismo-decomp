@@ -119,11 +119,11 @@ GT_FUNCTION(0x089E6520u, func_089E6520, Void, (Game &game, Ptr<mIconBox> self, u
     }
 }
 
-// func_089E68F8(self): destructor: sets vtables 0x08CC93B0/+0 and 0x08CC9608/+0x38; releases the reference-counted string at
+// mIconBox_destroy(self): destructor: sets vtables 0x08CC93B0/+0 and 0x08CC9608/+0x38; releases the reference-counted string at
 // +0x1E0 (body at pointer-0xC, count at pointer-4, free when <= 0); destroys holders +0x190/+0x18C/+0x188/+0x184;
 // clears the 12-byte entries between +0x168 and +0x180 (func_08C02614 then free_memory if allocated); destroys +0x15C;
 // then func_0899AFCC(self).
-GT_FUNCTION(0x089E68F8u, func_089E68F8, Word, (Game &game, Ptr<mIconBox> self)) {
+GT_FUNCTION(0x089E68F8u, mIconBox_destroy, Word, (Game &game, Ptr<mIconBox> self)) {
     GT_FRAME(0x20u);
     const u32 text = self->f1E0;
     self->f0 = methods_08CC93B0;
@@ -247,10 +247,10 @@ GT_FUNCTION(0x089ED504u, func_089ED504, Word, (Game &game, Ptr<mHBox> self)) {
     return methods_08CC89B0;
 }
 
-// func_089EF8A8(self): sets vtables 0x08CBF080/+0 and 0x08CBF2BC/+0x38; destroys holders +0x244 and +0x240; releases the
+// mGraphFace_destroy_and_free(self): sets vtables 0x08CBF080/+0 and 0x08CBF2BC/+0x38; destroys holders +0x244 and +0x240; releases the
 // strings at +0x23C and +0x238 (shared empty body 0x08D74FD0 is skipped; count exchange_and_add(body-4, -1) <= 0 frees with
 // String_free_block(body, scratch)); func_089E2430(self); then free_memory(self, 0xE70, 4).
-GT_FUNCTION(0x089EF8A8u, func_089EF8A8, Void, (Game &game, Ptr<mGraphFace> self)) {
+GT_FUNCTION(0x089EF8A8u, mGraphFace_destroy_and_free, Void, (Game &game, Ptr<mGraphFace> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CBF080;
     self->f38 = methods_08CBF2BC;

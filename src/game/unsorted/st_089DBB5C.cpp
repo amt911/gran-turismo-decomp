@@ -39,18 +39,18 @@ using namespace structured;
 using namespace st_089DBB5C;
 
 // Tail jump to 0x089DB7D0 with the word at 0x08CF5330.
-GT_FUNCTION(0x089DBB5Cu, func_089DBB5C, Word, (Game &game)) {
+GT_FUNCTION(0x089DBB5Cu, mImageShape_fill_class, Word, (Game &game)) {
     return func_089DB7D0(game, g_08CF5330);
 }
 
 // Tail jump to 0x089DFAD4 with arguments 1 and 0xFFFF.
 GT_FUNCTION(0x089E0074u, func_089E0074, Word, (Game &game)) {
-    return func_089DFAD4(game, 1u, 0xFFFFu);
+    return mImageFace_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail jump to 0x089DFAD4 with arguments 0 and 0xFFFF.
 GT_FUNCTION(0x089E0080u, func_089E0080, Word, (Game &game)) {
-    return func_089DFAD4(game, 0u, 0xFFFFu);
+    return mImageFace_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Constructor of the object `self`: runs the base constructor 0x08A08C20, installs the vtables at +0 and +0x38, sets
@@ -95,18 +95,18 @@ GT_FUNCTION(0x089E2210u, func_089E2210, Void, (Game &game, Ptr<mImageFace> self)
 }
 
 // Tail jump to 0x089E2860 with the word at 0x08CF5474.
-GT_FUNCTION(0x089E2DA4u, func_089E2DA4, Word, (Game &game)) {
+GT_FUNCTION(0x089E2DA4u, mImageFace_fill_class, Word, (Game &game)) {
     return func_089E2860(game, g_08CF5474);
 }
 
 // Tail jump to 0x089E519C with arguments 1 and 0xFFFF.
 GT_FUNCTION(0x089E5554u, func_089E5554, Word, (Game &game)) {
-    return func_089E519C(game, 1u, 0xFFFFu);
+    return mIconBox_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail jump to 0x089E519C with arguments 0 and 0xFFFF.
 GT_FUNCTION(0x089E5560u, func_089E5560, Word, (Game &game)) {
-    return func_089E519C(game, 0u, 0xFFFFu);
+    return mIconBox_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Returns the word at index a1 of the pointer array chosen by the count at self + 0x180 (entries of 12 bytes at +0x168).

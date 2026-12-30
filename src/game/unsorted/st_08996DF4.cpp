@@ -118,7 +118,7 @@ GT_FUNCTION(0x08996DF4u, MScrollClip_getTargetPosition, Word, (Game &game, Ptr<O
 
 // Script accessor (self = holder pointer, -, mode, value). Mode 0 copies the object that 0x08995DA8 gives into `self`;
 // mode 1 hands `value`, converted by 0x08A76ABC, to 0x08996F50 on the object. Other modes do nothing.
-GT_FUNCTION(0x08996F6Cu, func_08996F6C, Word, (Game &game, u32 self, u32 source, u32 mode, Ptr<u32> value)) {
+GT_FUNCTION(0x08996F6Cu, mScrollClip_on_follow_path_end, Word, (Game &game, u32 self, u32 source, u32 mode, Ptr<u32> value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
     if (mode == 0u) {
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08999CB4u, func_08999CB4, Void, (Game &game, Ptr<mScrollBox> self,
         } else if (self->f130 == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_d))) {
             self->f130 = node;
         } else if (self->f124 == 0u) {
-            const u32 wanted_class = func_08994F90(game);
+            const u32 wanted_class = mScrollRange_the_class(game);
             if (gt_game_isInstanceOf(game, node, wanted_class) != 0u) self->f124 = node;
         }
     }

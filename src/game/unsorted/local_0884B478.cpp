@@ -30,7 +30,7 @@ u32 cast_self_record(Game &game, u32 temporary, u32 source) {
 
 } // namespace
 
-GT_FUNCTION(0x0884B478u, func_0884B478, Word, (Game &game, u32 result_slot, u32 self_ref, s32 argc, Ptr<Object_0881E0AC_3> argv)) {
+GT_FUNCTION(0x0884B478u, mRaceParameter_slow_car_boost_params, Word, (Game &game, u32 result_slot, u32 self_ref, s32 argc, Ptr<Object_0881E0AC_3> argv)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);

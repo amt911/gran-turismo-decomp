@@ -423,7 +423,7 @@ GT_FUNCTION(0x089AB3ECu, MRenderContext_filterKeyEvent, Void, (Game &game, u32, 
     GT_LOCAL(u32, context, 0u);
     func_089AB370(game, &context, self);
     const Ptr<Object_089771F4> events = Ptr<Object_089AB3EC_given>(checked(game, context))->f14;
-    func_0897BB18(game, events, func_089D5B30(game));
+    func_0897BB18(game, events, mKeyEvent_the_class(game));
     gt_core_holder_destroy(game, &context);
 }
 

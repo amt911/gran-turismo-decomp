@@ -452,27 +452,27 @@ GT_FUNCTION(0x08AABA8Cu, func_08AABA8C, Word, (Game &game, u32 self, Ptr<u8> tex
     return self;
 }
 
-GT_FUNCTION(0x08AABAD4u, func_08AABAD4, Word, (Game &game)) {
+GT_FUNCTION(0x08AABAD4u, stUShort_the_class, Word, (Game &game)) {
     return g_08CFF834;
 }
 
 GT_FUNCTION(0x08AABAE0u, func_08AABAE0, Word, (Game &game)) {
-    return func_08AABAD4(game);
+    return stUShort_the_class(game);
 }
 
-GT_FUNCTION(0x08AABAE8u, func_08AABAE8, Word, (Game &game)) {
+GT_FUNCTION(0x08AABAE8u, stUShort_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CFF834 = result;
     return result;
 }
 
-GT_FUNCTION(0x08AABB0Cu, func_08AABB0C, Word, (Game &game)) {
+GT_FUNCTION(0x08AABB0Cu, stUShort_forget_class, Word, (Game &game)) {
     g_08CFF834 = 0u;
     return ((data_08D07834) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08AABB18u, func_08AABB18, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08AABB18u, stUShort_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -562,27 +562,27 @@ GT_FUNCTION(0x08AABF00u, func_08AABF00, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &local_8);
 }
 
-GT_FUNCTION(0x08AABF9Cu, func_08AABF9C, Word, (Game &game)) {
+GT_FUNCTION(0x08AABF9Cu, stUByte_the_class, Word, (Game &game)) {
     return g_08CFF850;
 }
 
 GT_FUNCTION(0x08AABFA8u, func_08AABFA8, Word, (Game &game)) {
-    return func_08AABF9C(game);
+    return stUByte_the_class(game);
 }
 
-GT_FUNCTION(0x08AABFB0u, func_08AABFB0, Word, (Game &game)) {
+GT_FUNCTION(0x08AABFB0u, stUByte_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CFF850 = result;
     return result;
 }
 
-GT_FUNCTION(0x08AABFD4u, func_08AABFD4, Word, (Game &game)) {
+GT_FUNCTION(0x08AABFD4u, stUByte_forget_class, Word, (Game &game)) {
     g_08CFF850 = 0u;
     return ((data_08D07850) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08AABFE0u, func_08AABFE0, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08AABFE0u, stUByte_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;

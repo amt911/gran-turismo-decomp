@@ -156,7 +156,7 @@ GT_FUNCTION(0x089655B4u, func_089655B4, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, frame.at(4u), text_08CA2498, frame.at(1u));
     call_pointer(game, method, {object, frame.at(4u)});
     release_string_340(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
-    const Ptr<Object_08808D54> current = func_089B9E60(game);
+    const Ptr<Object_08808D54> current = mNodeEvent_the_class(game);
     if (current != 0u) gt_core_object_retain_weak(game, current);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

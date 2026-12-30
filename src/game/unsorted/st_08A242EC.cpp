@@ -22,7 +22,7 @@ namespace gt::game {
 using namespace structured;
 
 // Tail call to 0x08A24038 with a0 = the word at 0x08CF64E8; takes no arguments.
-GT_FUNCTION(0x08A242ECu, func_08A242EC, Word, (Game &game)) {
+GT_FUNCTION(0x08A242ECu, mEngineSound_fill_class, Word, (Game &game)) {
     return func_08A24038(game, g_08CF64E8);
 }
 

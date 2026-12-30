@@ -97,7 +97,7 @@ GT_FUNCTION(0x0898B0E0u, MTextFace_getTextSize, Word, (Game &game, Ptr<Object_08
 
 // Script accessor (destination, -, mode, holder) of the flag byte at +0x1E9 of the current record: mode 0 reads it as an
 // integer object, mode 1 sets it (0x089892EC) from the holder's virtual +0x3C.
-GT_FUNCTION(0x0898B218u, func_0898B218, Word, (Game &game, u32 destination, u32 receiver, u32 mode, Ptr<Object_0898B218_3> holder)) {
+GT_FUNCTION(0x0898B218u, mTextFace_adjust_scale, Word, (Game &game, u32 destination, u32 receiver, u32 mode, Ptr<Object_0898B218_3> holder)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, work, 4u);

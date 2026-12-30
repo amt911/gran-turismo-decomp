@@ -110,7 +110,7 @@ GT_FUNCTION(0x089E1C08u, func_089E1C08, Void, (Game &game, Ptr<Object_089E1C08> 
 
 // Property accessor (object, argument, mode, value): mode 0 stores into the holder `object` what 0x089DFA30 gives for the
 // instance of `argument`; mode 1 converts *value to a string (virtual +0xC) and hands it to 0x089E2F88. Others return 1.
-GT_FUNCTION(0x089E30BCu, func_089E30BC, Word, (Game &game, u32 object, u32 source, u32 mode, Ptr<Object_089E30BC_3> value)) {
+GT_FUNCTION(0x089E30BCu, mImageFace_emission_path, Word, (Game &game, u32 object, u32 source, u32 mode, Ptr<Object_089E30BC_3> value)) {
     GT_FRAME(0x30u);
     if (mode != 0u && mode != 1u) {
         return 1u;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x089E30BCu, func_089E30BC, Word, (Game &game, u32 object, u32 sourc
 
 // Property accessor (object, argument, mode, value): mode 0 stores into the holder `object` what 0x089DFA38 gives for the
 // instance of `argument`; mode 1 converts *value to a string (virtual +0xC) and hands it to 0x089E3478. Others return 1.
-GT_FUNCTION(0x089E35ACu, func_089E35AC, Word, (Game &game, u32 object, u32 source, u32 mode, Ptr<Object_089E35AC_3> value)) {
+GT_FUNCTION(0x089E35ACu, mImageFace_shadow_path, Word, (Game &game, u32 object, u32 source, u32 mode, Ptr<Object_089E35AC_3> value)) {
     GT_FRAME(0x30u);
     if (mode != 0u && mode != 1u) {
         return 1u;

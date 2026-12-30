@@ -106,7 +106,7 @@ GT_FUNCTION(0x088279A4u, MRaceOperator_getSlotFixedCarParameter, Void, (Game &ga
 
 // Static constructor / destructor of this unit's globals: a0 is 1 to build or 0 to tear down, a1 must be the priority
 // 0xFFFF. Any other request returns 0xFFFF.
-GT_FUNCTION(0x08829370u, func_08829370, Word, (Game &game, u32 build, u32 priority)) {
+GT_FUNCTION(0x08829370u, mOrganizer_enlist_class, Word, (Game &game, u32 build, u32 priority)) {
     if (build == 1u && priority == 0xFFFFu) {
         {
             GT_FRAME(0x10u);

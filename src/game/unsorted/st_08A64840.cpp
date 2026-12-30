@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A69208u, func_08A69208, Word, (Game &game, Ptr<Object_08808D54> 
         const u32 remaining = exchange_and_add(game, slot_value - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) String_free_block(game, body);
     }
-    const Ptr<Object_08808D54> object = func_08A701B8(game);
+    const Ptr<Object_08808D54> object = hStreamWriter_the_class(game);
     if (object != 0u) gt_core_object_retain_weak(game, object);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);

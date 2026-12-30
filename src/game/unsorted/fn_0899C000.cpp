@@ -38,27 +38,27 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x0899C210u, func_0899C210, Word, (Game &game)) {
+GT_FUNCTION(0x0899C210u, mScriptEvent_the_class, Word, (Game &game)) {
     return g_08CF46E0;
 }
 
-GT_FUNCTION(0x0899C21Cu, func_0899C21C, Word, (Game &game)) {
+GT_FUNCTION(0x0899C21Cu, mScriptEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF46E0 = result;
     return result;
 }
 
-GT_FUNCTION(0x0899C240u, func_0899C240, Word, (Game &game)) {
+GT_FUNCTION(0x0899C240u, mScriptEvent_forget_class, Word, (Game &game)) {
     g_08CF46E0 = 0u;
     return ((data_08CFC6E0) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0899C24Cu, func_0899C24C, Word, (Game &game)) {
-    return func_0899C210(game);
+    return mScriptEvent_the_class(game);
 }
 
-GT_FUNCTION(0x0899C254u, func_0899C254, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x0899C254u, mScriptEvent_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -125,11 +125,11 @@ GT_FUNCTION(0x0899C4B4u, func_0899C4B4, Void, (Game &game, u32 out, u32 source))
     func_0899C33C(game, out, source);
 }
 
-// Deleting destructors: func_0899C4F4 (members +0x28 / +0x24, +0x20 released, func_089BA380, 44 bytes),
-// func_08A852C4 (the +0x14 object deleted, SlotObject_destroy, 24 bytes), func_089B71CC (two vtables,
+// Deleting destructors: mScriptEvent_destroy_and_free (members +0x28 / +0x24, +0x20 released, func_089BA380, 44 bytes),
+// hIterator_destroy_and_free (the +0x14 object deleted, SlotObject_destroy, 24 bytes), mOptionMenu_destroy_and_free (two vtables,
 // members +0x134 / +0x130 / +0x12C, func_089A29E4, 384 bytes); script values func_08A654E4 /
 // func_08A658E4 (28 bytes).
-GT_FUNCTION(0x0899C4F4u, func_0899C4F4, Void, (Game &game, Ptr<mScriptEvent> self)) {
+GT_FUNCTION(0x0899C4F4u, mScriptEvent_destroy_and_free, Void, (Game &game, Ptr<mScriptEvent> self)) {
     self->f0 = methods_08CBCAB0;
     {
         GT_FRAME(0x10u);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x0899C97Cu, func_0899C97C, Void, (Game &game, u32 self, u32 a, u32 
     func_089BA130(game, self, frame.at(0u));
 }
 
-GT_FUNCTION(0x0899CAF0u, func_0899CAF0, Word, (Game &game, Ptr<mScriptEvent> self)) {
+GT_FUNCTION(0x0899CAF0u, mScriptEvent_destroy, Word, (Game &game, Ptr<mScriptEvent> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBCAB0;
@@ -171,22 +171,22 @@ GT_FUNCTION(0x0899CAF0u, func_0899CAF0, Word, (Game &game, Ptr<mScriptEvent> sel
     return func_089BA380(game, pointer_cast<mNodeEvent>(self));
 }
 
-GT_FUNCTION(0x0899D000u, func_0899D000, Word, (Game &game)) {
+GT_FUNCTION(0x0899D000u, mScaleBar_the_class, Word, (Game &game)) {
     return g_08CF470C;
 }
 
 GT_FUNCTION(0x0899D00Cu, func_0899D00C, Word, (Game &game)) {
-    return func_0899D000(game);
+    return mScaleBar_the_class(game);
 }
 
-GT_FUNCTION(0x0899D014u, func_0899D014, Word, (Game &game)) {
+GT_FUNCTION(0x0899D014u, mScaleBar_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF470C = result;
     return result;
 }
 
-GT_FUNCTION(0x0899D038u, func_0899D038, Word, (Game &game)) {
+GT_FUNCTION(0x0899D038u, mScaleBar_forget_class, Word, (Game &game)) {
     g_08CF470C = 0u;
     return ((data_08CFC70C) & 0xFFFF0000u);
 }
@@ -345,10 +345,10 @@ GT_FUNCTION(0x0899D5D4u, func_0899D5D4, Word, (Game &game, Ptr<mScaleBar> self, 
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
-GT_FUNCTION(0x0899D610u, func_0899D610, Void, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08968668> source)) {
+GT_FUNCTION(0x0899D610u, mScaleBar_copy_from, Void, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08968668> source)) {
     // Assignment: the base part, then two flag bits and five floats.
     GT_FRAME(0x10);
-    func_08A0D0CC(game, self, pointer_cast<Object_0896E9F4_1>(source));
+    mBox_copy_from(game, self, pointer_cast<Object_0896E9F4_1>(source));
     if (source == 0) return;
     const Ptr<Object_08BF5ADC> source_flags = source->f13C.f0;
     u32 flags = self->f13C;
@@ -556,7 +556,7 @@ GT_FUNCTION(0x0899E24Cu, func_0899E24C, Word, (Game &game, Ptr<mScaleBar> self))
 
 // 0x0899E2A8 (a0 = an object): installs the vtables 0x08CCB5F8 and 0x08CCB850 (at +0x38), closes the members at +0x16C,
 // +0x168, +0x164 and +0x160 and ends in a tail call 0x089A29E4(object).
-GT_FUNCTION(0x0899E2A8u, func_0899E2A8, Word, (Game &game, Ptr<mScaleBar> self)) {
+GT_FUNCTION(0x0899E2A8u, mScaleBar_destroy, Word, (Game &game, Ptr<mScaleBar> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCB5F8;
@@ -569,9 +569,9 @@ GT_FUNCTION(0x0899E2A8u, func_0899E2A8, Word, (Game &game, Ptr<mScaleBar> self))
     return func_089A29E4(game, pointer_cast<mSBox>(self));
 }
 
-// func_0899E304(this): deleting destructor — vtables 0x08CCB5F8 / 0x08CCB850, values +0x16C..+0x160, base
+// mScaleBar_destroy_and_free(this): deleting destructor — vtables 0x08CCB5F8 / 0x08CCB850, values +0x16C..+0x160, base
 // func_089A29E4, 368 bytes.
-GT_FUNCTION(0x0899E304u, func_0899E304, Void, (Game &game, Ptr<mScaleBar> self)) {
+GT_FUNCTION(0x0899E304u, mScaleBar_destroy_and_free, Void, (Game &game, Ptr<mScaleBar> self)) {
     self->f0 = methods_08CCB5F8;
     self->f38 = methods_08CCB850;
     {
@@ -596,7 +596,7 @@ GT_FUNCTION(0x0899E370u, func_0899E370, Word, (Game &game, Ptr<Object_08808D54> 
         const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, data - 0xCu);
     }
-    const Ptr<Object_08808D54> handle = func_089A24E4(game);
+    const Ptr<Object_08808D54> handle = mSBox_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -636,7 +636,7 @@ GT_FUNCTION(0x0899E668u, func_0899E668, Word, (Game &game, u32 out)) {
 
 // count > 0: reads two floats from the object built from arg (virtual slot 0x84, then 0x54) into the holder (func_0899D0B0 / 14C).
 // Otherwise: appends the two floats of a new object to the holder's vector at +0x14 and copies the filled holder to *result.
-GT_FUNCTION(0x0899EFFCu, func_0899EFFC, Word, (Game &game, u32 result, u32 source, u32 count, Ptr<Object_0881E0AC_3> arg)) {
+GT_FUNCTION(0x0899EFFCu, mScaleBar_range, Word, (Game &game, u32 result, u32 source, u32 count, Ptr<Object_0881E0AC_3> arg)) {
     GT_FRAME(0x40u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, holder_slot, 0x14u);

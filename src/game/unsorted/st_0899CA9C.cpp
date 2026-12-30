@@ -235,7 +235,7 @@ GT_FUNCTION(0x089A5614u, func_089A5614, Word, (Game &game, Ptr<Object_089A4250> 
 
 // Destructor of `self`: resets both vtables, frees the containers and members from +0x16C down to +0x13C, releases the
 // three strings at +0x130, +0x12C and +0x128 and ends with the base destructor 0x089A29E4.
-GT_FUNCTION(0x089A5AB0u, func_089A5AB0, Word, (Game &game, Ptr<Object_08968668> self)) {
+GT_FUNCTION(0x089A5AB0u, mRootWindow_destroy, Word, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
     self->f38 = methods_08CBAF78;

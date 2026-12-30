@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A7B42Cu, func_08A7B42C, Word, (Game &game, Ptr<Object_08A7B42C> 
 
 // For a1 == 0xFFFF: a0 == 1 calls 0x08B28DCC(0x08CFF450) then tail-calls 0x08A92114 with six constants; a0 == 0
 // tail-calls 0x08B28DC4(0x08CFF450, 0xFFFF). v0 is 0xFFFF for a0 == 0 or 1, else 1.
-GT_FUNCTION(0x08A7BD0Cu, func_08A7BD0C, Word, (Game &game, u32 selector, u32 priority)) {
+GT_FUNCTION(0x08A7BD0Cu, hModule_enlist_class, Word, (Game &game, u32 selector, u32 priority)) {
     u32 result = 0u;
     u32 target = 0u;
     {

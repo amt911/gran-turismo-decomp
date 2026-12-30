@@ -20,17 +20,17 @@ using namespace structured;
 
 // Tail call 0x08A03618 with arguments 1 (a0) and 0xFFFF (a1).
 GT_FUNCTION(0x08A03668u, func_08A03668, Word, (Game &game)) {
-    return func_08A03618(game, 1u, 0xFFFFu);
+    return mComponent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call 0x08A0398C with the global pointer at 0x08CF5D70 as its argument; v0 is preset to the pointer's base 0x08CF0000.
-GT_FUNCTION(0x08A03A6Cu, func_08A03A6C, Word, (Game &game)) {
+GT_FUNCTION(0x08A03A6Cu, mComponent_fill_class, Word, (Game &game)) {
     return func_08A0398C(game, g_08CF5D70);
 }
 
 // Tail call 0x08A03B08 with arguments 1 (a0) and 0xFFFF (a1).
 GT_FUNCTION(0x08A03B58u, func_08A03B58, Word, (Game &game)) {
-    return func_08A03B08(game, 1u, 0xFFFFu);
+    return mColorObject_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Constructor of `self` (a0) taking fields from `other` (a1): calls 0x08A76ACC(self), sets the vtable word at self[0],
@@ -59,13 +59,13 @@ GT_FUNCTION(0x08A03CFCu, func_08A03CFC, Word, (Game &game, Ptr<mColorObject> sel
 }
 
 // Tail call 0x08A04860 with the global pointer at 0x08CF5D8C; v0 is preset to 0x08CF0000.
-GT_FUNCTION(0x08A04BC4u, func_08A04BC4, Word, (Game &game)) {
+GT_FUNCTION(0x08A04BC4u, mColorObject_fill_class, Word, (Game &game)) {
     return func_08A04860(game, g_08CF5D8C);
 }
 
 // Tail call 0x08A04CB4 with arguments 1 (a0) and 0xFFFF (a1).
 GT_FUNCTION(0x08A04E78u, func_08A04E78, Word, (Game &game)) {
-    return func_08A04CB4(game, 1u, 0xFFFFu);
+    return mColorInterpolator_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // For `self` (a0): calls 0x08C10DE0 and if its result's word at +0x14 is zero tail-calls 0x089D7D14(self); otherwise returns
@@ -80,13 +80,13 @@ GT_FUNCTION(0x08A05BF4u, func_08A05BF4, Word, (Game &game, Ptr<Object_089D76A8> 
 }
 
 // Tail call 0x08A06244 with the global pointer at 0x08CF5DC8; v0 is preset to 0x08CF0000.
-GT_FUNCTION(0x08A0640Cu, func_08A0640C, Word, (Game &game)) {
+GT_FUNCTION(0x08A0640Cu, mColorInterpolator_fill_class, Word, (Game &game)) {
     return func_08A06244(game, g_08CF5DC8);
 }
 
 // Tail call 0x08A06FC0 with arguments 1 (a0) and 0xFFFF (a1).
 GT_FUNCTION(0x08A073D4u, func_08A073D4, Word, (Game &game)) {
-    return func_08A06FC0(game, 1u, 0xFFFFu);
+    return mColorFace_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Sets bit 3 of the word at self + 0x1A0 to whether the float at self + 0x13C equals 1.0 (false for NaN); returns the new word.

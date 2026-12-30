@@ -62,12 +62,12 @@ static u32 member_accessor_r500(Game &game, u32 result, u32 self, s32 count, u32
 }
 
 // Accessor of the record field at +0x28: with count (a2) > 0 sets it from the first argument (a3), else returns it in *a0.
-GT_FUNCTION(0x0881F3D4u, func_0881F3D4, Word, (Game &game, u32 result, u32 self, s32 count, u32 arguments)) {
+GT_FUNCTION(0x0881F3D4u, mCarCollection_recv_car_num, Word, (Game &game, u32 result, u32 self, s32 count, u32 arguments)) {
     return member_accessor_r500(game, result, self, count, arguments, 0x28u);
 }
 
 // Accessor of the record field at +0x2C: with count (a2) > 0 sets it from the first argument (a3), else returns it in *a0.
-GT_FUNCTION(0x0881F4D0u, func_0881F4D0, Word, (Game &game, u32 result, u32 self, s32 count, u32 arguments)) {
+GT_FUNCTION(0x0881F4D0u, mCarCollection_trade_car_num, Word, (Game &game, u32 result, u32 self, s32 count, u32 arguments)) {
     return member_accessor_r500(game, result, self, count, arguments, 0x2Cu);
 }
 

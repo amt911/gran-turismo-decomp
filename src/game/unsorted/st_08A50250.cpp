@@ -289,7 +289,7 @@ GT_FUNCTION(0x08A53D4Cu, func_08A53D4C, Word, (Game &game, Ptr<Object_08808D54> 
         const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> handle = func_08A5261C(game);
+    const Ptr<Object_08808D54> handle = stType_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);

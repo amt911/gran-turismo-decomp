@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A8C004u, func_08A8C004, Void, (Game &game, Ptr<Object_08A8C004> 
     object->f8 = static_cast<u8>(value);
 }
 
-GT_FUNCTION(0x08A8C010u, func_08A8C010, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A8C010u, hCompiler_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -760,7 +760,7 @@ GT_FUNCTION(0x08A8E85Cu, func_08A8E85C, Void, (Game &game, Ptr<Object_08A8BFFC> 
 }
 
 // Destructor of an object: sets its table, resets two holders, drops the shared node at +0x74 and tears down its lists and arrays.
-GT_FUNCTION(0x08A8EC08u, func_08A8EC08, Word, (Game &game, Ptr<Object_08A8BFFC> self)) {
+GT_FUNCTION(0x08A8EC08u, hCompiler_destroy, Word, (Game &game, Ptr<Object_08A8BFFC> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, record_a, 8u);
     GT_LOCAL(u32, record_b, 4u);

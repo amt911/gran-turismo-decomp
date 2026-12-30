@@ -93,11 +93,11 @@ using namespace st_08852AAC;
 
 // Calls 0x08854694 with (1, 0xFFFF).
 GT_FUNCTION(0x088546E4u, func_088546E4, Word, (Game &game)) {
-    return func_08854694(game, 1u, 0xFFFFu);
+    return mCarParameter_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08854EB4 with the global word at 0x08CE2D20.
-GT_FUNCTION(0x088554CCu, func_088554CC, Word, (Game &game)) {
+GT_FUNCTION(0x088554CCu, mCarParameter_fill_class, Word, (Game &game)) {
     return func_08854EB4(game, g_08CE2D20);
 }
 
@@ -183,11 +183,11 @@ GT_FUNCTION(0x088578B0u, MCarParameter_isCVT, Word, (Game &game, u32 value, Ptr<
 
 // Calls 0x08858708 with (1, 0xFFFF).
 GT_FUNCTION(0x08858758u, func_08858758, Word, (Game &game)) {
-    return func_08858708(game, 1u, 0xFFFFu);
+    return mCarObject_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08858AC4 with the global word at 0x08CE2D3C.
-GT_FUNCTION(0x08858BD4u, func_08858BD4, Word, (Game &game)) {
+GT_FUNCTION(0x08858BD4u, mCarObject_fill_class, Word, (Game &game)) {
     return func_08858AC4(game, g_08CE2D3C);
 }
 

@@ -228,8 +228,8 @@ GT_FUNCTION(0x089C9024u, func_089C9024, Void, (Game &game, Ptr<Object_0881B068> 
     gt_libc_page_heap_heap_unlock(game, &g_08CF4E98);
 }
 
-// func_089EF70C with other constants:
-GT_FUNCTION(0x089EF570u, func_089EF570, Void, (Game &game, u32 target, u32 second, u32 count, Ptr<Object_089EF570_3> args)) {
+// mGraphFace_type with other constants:
+GT_FUNCTION(0x089EF570u, mGraphFace_action_type, Void, (Game &game, u32 target, u32 second, u32 count, Ptr<Object_089EF570_3> args)) {
     GT_FRAME(0x40u);
     if (signed_of(count) > 0) {
         const Ptr<Object_089EF570_object> object = args->f0;
@@ -264,12 +264,12 @@ GT_FUNCTION(0x089EF570u, func_089EF570, Void, (Game &game, u32 target, u32 secon
     gt_core_holder_destroy(game, &source);
 }
 
-// func_089EF70C(target, a1, count, args): a script property of the record r, the word of the value object func_089EE140
+// mGraphFace_type(target, a1, count, args): a script property of the record r, the word of the value object func_089EE140
 // fills (gt_core_null_object_check(0x08CA7EB4) when 0; destroyed after): with count > 0, r->+0x22C = func_08B20A54(0x08CF5874, the
 // string args->+0's virtual slot 0xC fills, -1) (gt_core_null_object_check(0x08CA7E0C) first for a null object; the string is
 // released after); otherwise StringObject_make(temp, &string of func_08B20968(0x08CF5874, r->+0x22C)) builds a value object
 // that goes to target.
-GT_FUNCTION(0x089EF70Cu, func_089EF70C, Void, (Game &game, u32 target, u32 second, u32 count, Ptr<Object_089EF70C_3> args)) {
+GT_FUNCTION(0x089EF70Cu, mGraphFace_type, Void, (Game &game, u32 target, u32 second, u32 count, Ptr<Object_089EF70C_3> args)) {
     GT_FRAME(0x40u);
     if (signed_of(count) > 0) {
         const Ptr<Object_089EF70C_object> object = args->f0;

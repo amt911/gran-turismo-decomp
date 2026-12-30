@@ -103,7 +103,7 @@ GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u3
     func_08A02AB8(game, address_of(result_holder));
     const u32 source = value_ref->f0;
     if (source == 0u) gt_core_null_object_check(game);
-    const u32 wanted_class = func_089B92A4(game);
+    const u32 wanted_class = mNodeGroup_the_class(game);
     if (gt_game_isInstanceOf(game, source, wanted_class) != 0u) {
         GT_LOCAL(u32, tree_holder, 0xCu);
         func_089B9660(game, address_of(tree_holder), value_ref);

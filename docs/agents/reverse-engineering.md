@@ -110,6 +110,11 @@ checks: [runtime verification](runtime-verification.md).
 The game names 199 classes itself (`mWidget`, `hString`), with their method table, parent and size. `tools.classes --check` reads them from the program again; `--structs` gives their structs the name and lists the
 ones that fit no class. A struct that a parent and its child share is on that list on purpose: do not name it after one of them.
 
+### What the game registers with a name (`tools/registered.py`)
+
+`tools.registered --write` adds to `config/names.tsv` the attributes and methods that the game registers for its scripts, what makes, fills and gives each class, and the methods of the places in `config/class_places.tsv`.
+To name a place of the method tables for a whole family of classes: read it in several classes, add its line, and run it again, then `tools.names --write`.
+
 ### Giving a function a name (`config/names.tsv`)
 
 One line for each: address, name, class (`-` for none), kind and evidence. Three kinds, always counted apart: `game` (a text or a table of the program says it), `library`

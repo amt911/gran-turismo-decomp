@@ -109,7 +109,7 @@ GT_FUNCTION(0x08AB3560u, func_08AB3560, Void, (Game &game, Ptr<Object_08AB34FC> 
 // Callback (owner = a0, -, flag = a2): with a non-zero flag it does nothing. Otherwise it reads a handle through
 // 0x08AB3FC0 into a frame slot, takes the object's value (0x08AB3DF0), stores it in the holder at `owner`, releases the
 // frame slots and ends with the second slot's destructor.
-GT_FUNCTION(0x08AB4000u, func_08AB4000, Void, (Game &game, u32 owner, u32 source, u32 flag)) {
+GT_FUNCTION(0x08AB4000u, hRegexp_size, Void, (Game &game, u32 owner, u32 source, u32 flag)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, handle_slot, 4u);
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08AB45B4u, func_08AB45B4, Word, (Game &game, u32, u32 second, u32 
 
 // Destructor for the object at `self`: sets the vtable 0x08CD4A58, drops the reference of the record at (+0x24) - 0xC,
 // then runs 0x08B1E9F0 on +0x14, 0x08A780B0 on the object and 0x08A5BC54(self, 0x28, 4); v0 is the last call's result.
-GT_FUNCTION(0x08AB4698u, func_08AB4698, Void, (Game &game, Ptr<hRegexp> self)) {
+GT_FUNCTION(0x08AB4698u, hRegexp_destroy_and_free, Void, (Game &game, Ptr<hRegexp> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD4A58;
     release_string_385(game.rt, game.ctx, self->f24, frame.at(0u));

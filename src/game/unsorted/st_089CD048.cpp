@@ -19,12 +19,12 @@ using namespace structured;
 
 // Forwards to 0x089CCAA4 with the constant arguments 1 and 0xFFFF.
 GT_FUNCTION(0x089CD048u, func_089CD048, Word, (Game &game)) {
-    return func_089CCAA4(game, 1u, 0xFFFFu);
+    return mListBox_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Forwards to 0x089CCAA4 with the constant arguments 0 and 0xFFFF.
 GT_FUNCTION(0x089CD054u, func_089CD054, Word, (Game &game)) {
-    return func_089CCAA4(game, 0u, 0xFFFFu);
+    return mListBox_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // True when the list of object (from 0x089CDFC4) is non-empty and either object+0x14C has bit 2 or index is in range.

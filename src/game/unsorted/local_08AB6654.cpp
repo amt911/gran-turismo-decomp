@@ -44,7 +44,7 @@ GT_FUNCTION(0x08AB6654u, func_08AB6654, Word, (Game &game, Ptr<Object_08808D54> 
         const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);
     }
-    const Ptr<Object_08808D54> handle = func_08A70C44(game);
+    const Ptr<Object_08808D54> handle = hStreamReader_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

@@ -1,0 +1,32 @@
+# What each place of the method tables of the game's script classes is for (tools/registered.py). A class below the base has the same meaning in the same place.
+# base	place	word	evidence
+hObject	00	destroy	puts the tables of the class and of its parent back and gives up the fields
+hObject	04	destroy_and_free	the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
+hObject	0C	to_string	String_copy to `out`: "(", the class, ": ", the address; the number, in the numbers
+hObject	10	empty_text	gives the address of a text; it is empty in the 199 classes
+hObject	14	object_size	gives a number: the size that the class is registered with, in the 199 classes
+hObject	1C	copy_from	calls the one of the parent with another object, and then copies the fields that the class adds
+hObject	28	is_simple_value	1 in symbol, text, truth value and numbers; 0 in all the others
+hObject	2C	number_rank	grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
+hObject	30	to_bool	in hLong: is it not 0
+hObject	34	to_int8	in hLong: the low byte with its sign
+hObject	38	to_int16	in hLong: the low half with its sign; hShort makes its value from it
+hObject	3C	to_int32	in hLong: the low word; hInt makes its value from it
+hObject	40	to_int64	in hLong: both words
+hObject	44	to_uint8	in hLong: the low byte
+hObject	48	to_uint16	in hLong: the low half
+hObject	4C	to_uint32	in hLong: the low word; hArray takes its index from it
+hObject	50	to_uint64	in hLong: both words; hULong makes its value from it
+hObject	54	to_float	hFloat makes its value from it
+hObject	58	to_double	in hLong: calls the conversion of a long into a double
+hObject	5C	to_symbol	in hObject: the empty symbol; in the others: the symbol of the text that place 0C gives
+hObject	60	copy_of_value	the simple values give a new object with the same value; the others give themselves
+hObject	68	converted	gives a new object of the class with the value of the one received, by its to_ method of that type
+hObject	6C	has_items	1 in the classes with their own places 70 and 74
+hObject	70	get_item	hArray: the element of an index object; hMap: of a key
+hObject	74	set_item	place 70, but it stores
+hObject	78	has_elements	1 in the classes with their own places 7C to 88
+hObject	7C	length	hString: the length of its text; mColorObject: 4
+hObject	80	resize	hArray: resizes its vector to a count
+hObject	84	get_element	a new object with the element of a number: a letter, a byte, one of the 4 floats of a colour
+hObject	88	set_element	place 84, but it stores

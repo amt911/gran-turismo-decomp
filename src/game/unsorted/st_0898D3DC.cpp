@@ -136,7 +136,7 @@ GT_FUNCTION(0x08991B54u, func_08991B54, Void, (Game &game, Ptr<mSequenceActor> s
 
 // Destructor (a0 = self): sets the vtables 0x08CCC098 / 0x08CCC2F0, releases the weak references at +0x130 and
 // +0x12C when set, then tail-calls 0x08A0DD40.
-GT_FUNCTION(0x0899315Cu, func_0899315C, Word, (Game &game, Ptr<Object_08965BE0> self)) {
+GT_FUNCTION(0x0899315Cu, mScrolledWindow_destroy, Word, (Game &game, Ptr<Object_08965BE0> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08965BE0_0>(methods_08CCC098);
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08993668u, func_08993668, Word, (Game &game, Ptr<Object_08966DA4> 
 
 // Destructor (a0 = self): sets the vtables 0x08CC89D0 / 0x08CC8C28, releases the weak reference at +0x144 when set,
 // then tail-calls 0x08A0DD40.
-GT_FUNCTION(0x08993F1Cu, func_08993F1C, Word, (Game &game, Ptr<mScrollbar> self)) {
+GT_FUNCTION(0x08993F1Cu, mScrollbar_destroy, Word, (Game &game, Ptr<mScrollbar> self)) {
     {
         GT_FRAME(0x10u);
         const u32 member = self->f144;

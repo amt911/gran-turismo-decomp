@@ -38,7 +38,7 @@ u32 destroy_four_arrays_350(Game &game, u32 object) {
 } // namespace
 
 // Destructor of `object`: releases its four arrays and its base.
-GT_FUNCTION(0x089CB2B4u, func_089CB2B4, Word, (Game &game, Ptr<Object_08966DA4> object)) {
+GT_FUNCTION(0x089CB2B4u, mMBox_destroy, Word, (Game &game, Ptr<Object_08966DA4> object)) {
     return destroy_four_arrays_350(game, object);
 }
 

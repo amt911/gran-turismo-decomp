@@ -105,7 +105,7 @@ static u32 construct_object_064(Game &game, u32 self) {
 
 // Script property (out, -, mode, args): mode 0 returns what 0x0899D100 reads from the bound object as a float object in
 // `out`; mode 1 passes the number in `args` to 0x0899D108.
-GT_FUNCTION(0x0899EB14u, func_0899EB14, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
+GT_FUNCTION(0x0899EB14u, mScaleBar_repeat_start, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
@@ -122,7 +122,7 @@ GT_FUNCTION(0x0899EB14u, func_0899EB14, Word, (Game &game, u32 out, u32, u32 mod
 }
 
 // Script property (out, -, mode, args) over the float at +0x130 of the bound object: mode 0 reads it, mode 1 writes it.
-GT_FUNCTION(0x0899EF08u, func_0899EF08, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
+GT_FUNCTION(0x0899EF08u, mScaleBar_display_max, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x0899EF08u, func_0899EF08, Word, (Game &game, u32 out, u32, u32 mod
 
 // Script property (out, -, mode, args): mode 0 returns what 0x0899D164 reads from the bound object as a float object in
 // `out`; mode 1 passes the number in `args` to 0x0899D16C.
-GT_FUNCTION(0x0899F2D4u, func_0899F2D4, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
+GT_FUNCTION(0x0899F2D4u, mScaleBar_step, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
@@ -157,7 +157,7 @@ GT_FUNCTION(0x0899F2D4u, func_0899F2D4, Word, (Game &game, u32 out, u32, u32 mod
 }
 
 // Script property (out, -, mode, args) over the float at +0x138 of the bound object: mode 0 reads it, mode 1 writes it.
-GT_FUNCTION(0x0899F3D4u, func_0899F3D4, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
+GT_FUNCTION(0x0899F3D4u, mScaleBar_step_factor, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {

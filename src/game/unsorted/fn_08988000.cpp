@@ -29,22 +29,22 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08988ED8u, func_08988ED8, Word, (Game &game)) {
+GT_FUNCTION(0x08988ED8u, mTextFace_the_class, Word, (Game &game)) {
     return g_08CF42F4;
 }
 
 GT_FUNCTION(0x08988EE4u, func_08988EE4, Word, (Game &game)) {
-    return func_08988ED8(game);
+    return mTextFace_the_class(game);
 }
 
-GT_FUNCTION(0x08988EECu, func_08988EEC, Word, (Game &game)) {
+GT_FUNCTION(0x08988EECu, mTextFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF42F4 = result;
     return result;
 }
 
-GT_FUNCTION(0x08988F10u, func_08988F10, Word, (Game &game)) {
+GT_FUNCTION(0x08988F10u, mTextFace_forget_class, Word, (Game &game)) {
     g_08CF42F4 = 0u;
     return ((data_08CFC2F4) & 0xFFFF0000u);
 }
@@ -113,10 +113,10 @@ GT_FUNCTION(0x08988FF8u, func_08988FF8, Word, (Game &game, Ptr<Object_08969B48> 
     return accepted;
 }
 
-GT_FUNCTION(0x08989264u, func_08989264, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_0896E9F4_1> source)) {
+GT_FUNCTION(0x08989264u, mTextFace_copy_from, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_0896E9F4_1> source)) {
     // Assignment: the base part, a sub-object, the owned object's contents and two fields.
     GT_FRAME(0x10);
-    func_0896E9F4(game, pointer_cast<Object_08808D54>(self), source);
+    mWidget_copy_from(game, pointer_cast<Object_08808D54>(self), source);
     if (source == 0) return;
     func_0898449C(game, self + 0xF0, address_of(source->fF0));
     const Ptr<Object_089CBF70> owned = self->f1E0;

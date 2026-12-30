@@ -69,7 +69,7 @@ GT_FUNCTION(0x0896C088u, func_0896C088, Word, (Game &game, Ptr<Object_08808D54> 
         }
     }
 
-    const Ptr<Object_08808D54> reference = func_089BA3DC(game);
+    const Ptr<Object_08808D54> reference = mNode_the_class(game);
     if (reference != 0u) gt_core_object_retain_weak(game, reference);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

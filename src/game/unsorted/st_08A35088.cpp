@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A357FCu, func_08A357FC, Word, (Game &game, Ptr<mSound> self)) {
 
 // Destructor of `self`, identical to 08A357FC: vtable 0x08CCE588, base destructor 0x08A35114, the holders at +0x1C,
 // +0x18 and +0x14 released, then tail-call 0x08A780B0(self).
-GT_FUNCTION(0x08A35848u, func_08A35848, Word, (Game &game, Ptr<mSound> self)) {
+GT_FUNCTION(0x08A35848u, mSound_destroy, Word, (Game &game, Ptr<mSound> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCE588;

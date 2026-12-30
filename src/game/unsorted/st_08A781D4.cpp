@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A80840u, func_08A80840, Word, (Game &game, Ptr<hMethodObject> ob
 
 // Replaces self's vtable with 0x08CB8798, destroys self+0x30 and self+0x2C (0x08A5B9EC), clears the list at self+0x14
 // (0x08C28648(list, word(list+8))) and tail-calls 0x08A780B0(self).
-GT_FUNCTION(0x08A81288u, func_08A81288, Word, (Game &game, Ptr<Object_08A80F84> self)) {
+GT_FUNCTION(0x08A81288u, hMap_destroy, Word, (Game &game, Ptr<Object_08A80F84> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08A80F84_0>(methods_08CB8798);

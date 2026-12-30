@@ -173,7 +173,7 @@ GT_FUNCTION(0x08A5B4D8u, func_08A5B4D8, Word, (Game &game, Ptr<stArray> owner, P
 
 // Takes the 64-bit value at a0+0x18 (low) / +0x1C (high) through 0x08B6EE4C; when its answer is <= 0 it calls 0x08B6EE80 on the
 // value halved logically (plus the low bit) and 0x08B71328 on that result twice, else only 0x08B6EE80 on the value.
-GT_FUNCTION(0x08A5D9D4u, func_08A5D9D4, DoubleWord, (Game &game, Ptr<hULong> record)) {
+GT_FUNCTION(0x08A5D9D4u, hULong_to_double, DoubleWord, (Game &game, Ptr<hULong> record)) {
     GT_FRAME(0x10u);
     const u32 value_hi = record->f1C;
     const Ptr<u32> value_lo = record->f18;
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08A5D9D4u, func_08A5D9D4, DoubleWord, (Game &game, Ptr<hULong> rec
 
 // a0 = self, a2 = holder of an object whose virtual +0x4C value is wrapped by 0x08A5FA8C into a frame temporary, handed to self
 // through 0x08A76ABC and released; returns self.
-GT_FUNCTION(0x08A5FAECu, func_08A5FAEC, Word, (Game &game, Ptr<hUInt> self, u32, Ptr<Object_08A5FAEC_2> holder)) {
+GT_FUNCTION(0x08A5FAECu, hUInt_converted, Word, (Game &game, Ptr<hUInt> self, u32, Ptr<Object_08A5FAEC_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A5FAEC_object> object = holder->f0;

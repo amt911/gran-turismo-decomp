@@ -46,7 +46,7 @@ using namespace st_08835E1C;
 
 // Script accessor of the float at +0x1C of the object 0x08835BD8 holds: with argc > 0 it is set from *args, otherwise it is
 // returned in `out` as a new float object. Arguments: out, context, argc, args.
-GT_FUNCTION(0x08835E1Cu, func_08835E1C, Word, (Game &game, u32 out, u32 context, s32 argc, Ptr<Object_08835E1C_3> args)) {
+GT_FUNCTION(0x08835E1Cu, mRaceSound_world_se_volume, Word, (Game &game, u32 out, u32 context, s32 argc, Ptr<Object_08835E1C_3> args)) {
     GT_FRAME(0x20u);
     if (argc > 0) {
         GT_LOCAL(u32, holder, 8u);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08836FD4u, func_08836FD4, Void, (Game &game, u32 out, u32, s32 cou
 
 // With at least three arguments: looks up the numbers of the first two strings and hands them, with the float of the third
 // object, to 0x089107A0. Arguments: -, argc, args.
-GT_FUNCTION(0x0883728Cu, func_0883728C, Void, (Game &game, u32, s32 argc, Ptr<Object_0883728C_2> args)) {
+GT_FUNCTION(0x0883728Cu, mRaceSound_setCameraSEVolume, Void, (Game &game, u32, s32 argc, Ptr<Object_0883728C_2> args)) {
     GT_FRAME(0x30u);
     if (argc < 3) return;
 
@@ -221,7 +221,7 @@ GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, Ptr<mController> valu
 
 // Puts in `out` an array with one integer object for each entry of the table that the descriptor of `input` leads to.
 // Arguments: out, input.
-GT_FUNCTION(0x0883932Cu, func_0883932C, Word, (Game &game, u32 destination, u32 source_object)) {
+GT_FUNCTION(0x0883932Cu, mRaceSpec_cars, Word, (Game &game, u32 destination, u32 source_object)) {
     const u32 out = destination;
     const u32 input = source_object;
     GT_FRAME(0x30u);
@@ -259,7 +259,7 @@ GT_FUNCTION(0x0883B6D4u, func_0883B6D4, Void, (Game &game, s32 count, Ptr<Object
 
     const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
-    const u32 type = func_08A6BF34(game);
+    const u32 type = hString_the_class(game);
     const u32 is_instance = gt_game_isInstanceOf(game, value, type);
     const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);

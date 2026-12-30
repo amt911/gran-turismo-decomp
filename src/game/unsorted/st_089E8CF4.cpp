@@ -67,7 +67,7 @@ GT_FUNCTION(0x089E8CF4u, func_089E8CF4, Word, (Game &game, Ptr<Object_08808D54> 
         }
     }
 
-    const Ptr<Object_08808D54> listener = func_0899A8EC(game);
+    const Ptr<Object_08808D54> listener = mScrollArea_the_class(game);
     if (listener != 0u) gt_core_object_retain_weak(game, listener);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

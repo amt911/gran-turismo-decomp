@@ -145,27 +145,27 @@ GT_FUNCTION(0x089F0BB8u, func_089F0BB8, Word, (Game &game, Ptr<Object_089F09F4> 
     return func_08A5BB5C(game, address_of(self->f0));
 }
 
-GT_FUNCTION(0x089F0BF0u, func_089F0BF0, Word, (Game &game)) {
+GT_FUNCTION(0x089F0BF0u, mFunctionEvent_the_class, Word, (Game &game)) {
     return g_08CF58C0;
 }
 
-GT_FUNCTION(0x089F0BFCu, func_089F0BFC, Word, (Game &game)) {
+GT_FUNCTION(0x089F0BFCu, mFunctionEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF58C0 = result;
     return result;
 }
 
-GT_FUNCTION(0x089F0C20u, func_089F0C20, Word, (Game &game)) {
+GT_FUNCTION(0x089F0C20u, mFunctionEvent_forget_class, Word, (Game &game)) {
     g_08CF58C0 = 0u;
     return ((data_08CFD8C0) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089F0C2Cu, func_089F0C2C, Word, (Game &game)) {
-    return func_089F0BF0(game);
+    return mFunctionEvent_the_class(game);
 }
 
-GT_FUNCTION(0x089F0C34u, func_089F0C34, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x089F0C34u, mFunctionEvent_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -247,9 +247,9 @@ GT_FUNCTION(0x089F0E20u, func_089F0E20, Word, (Game &game, u32 object, u32 argum
     return func_089F0D34(game, object, argument_value);
 }
 
-// func_089F0ECC(this): deleting destructor — vtable 0x08CBA5F8, the string vector +0x20 (func_08B856B0, storage
+// mFunctionEvent_destroy_and_free(this): deleting destructor — vtable 0x08CBA5F8, the string vector +0x20 (func_08B856B0, storage
 // freed), the value +0x1C, base func_089FDE00, 44 bytes.
-GT_FUNCTION(0x089F0ECCu, func_089F0ECC, Void, (Game &game, Ptr<mFunctionEvent> self)) {
+GT_FUNCTION(0x089F0ECCu, mFunctionEvent_destroy_and_free, Void, (Game &game, Ptr<mFunctionEvent> self)) {
     self->f0 = methods_08CBA5F8;
     GT_FRAME(0x20u);
     (void)func_08B856B0(game, self->f20, self->f24, frame.at(0u));
@@ -341,24 +341,24 @@ GT_FUNCTION(0x089F1468u, func_089F1468, Void, (Game &game, u32 out)) {
     gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x089F16E8u, func_089F16E8, Word, (Game &game)) {
+GT_FUNCTION(0x089F16E8u, mFrameImageFace_the_class, Word, (Game &game)) {
     return g_08CF58EC;
 }
 
-GT_FUNCTION(0x089F16F4u, func_089F16F4, Word, (Game &game)) {
+GT_FUNCTION(0x089F16F4u, mFrameImageFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF58EC = result;
     return result;
 }
 
-GT_FUNCTION(0x089F1718u, func_089F1718, Word, (Game &game)) {
+GT_FUNCTION(0x089F1718u, mFrameImageFace_forget_class, Word, (Game &game)) {
     g_08CF58EC = 0u;
     return ((data_08CFD8EC) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089F1724u, func_089F1724, Word, (Game &game)) {
-    return func_089F16E8(game);
+    return mFrameImageFace_the_class(game);
 }
 
 GT_FUNCTION(0x089F172Cu, func_089F172C, Word, (Game &, u32 self)) {
@@ -431,7 +431,7 @@ GT_FUNCTION(0x089F17B0u, func_089F17B0, Word, (Game &game, Ptr<Object_089E1C90> 
 
 // One-time registration, only for command 1 with priority 0xFFFF: two registry calls, then ten {word, word} rows, each copied
 // to the frame and registered in order. Returns the last registration's result; the early exits leave 1 or 0xFFFF.
-GT_FUNCTION(0x089F1850u, func_089F1850, Word, (Game &game, u32 command, u32 priority)) {
+GT_FUNCTION(0x089F1850u, mFrameImageFace_enlist_class, Word, (Game &game, u32 command, u32 priority)) {
     if (command != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0x60u);
@@ -729,7 +729,7 @@ GT_FUNCTION(0x089F30A0u, func_089F30A0, Void, (Game &game, Ptr<Object_089F30A0> 
 // func_089F3108(self, force): func_089E1C90(self, force & 0xFF), then for each of the eight name strings at
 // self+0x22C..0x248 the value object at self+0x24C..0x268 is (re)built when `force` or the slot is still 0: a non-empty
 // name goes through func_089A50A0(temp, func_089BD4DC(self), &name, 0, 0, 1), an empty one gives
-// func_089E4C14(temp, D_08CF6ED8) (as func_089F37AC does); gt_core_holder_reset(slot, *temp) stores it and gt_core_holder_destroy
+// func_089E4C14(temp, D_08CF6ED8) (as mFrameImageFace_copy_from does); gt_core_holder_reset(slot, *temp) stores it and gt_core_holder_destroy
 // destroys the temporary (sp + 0x3C - 8k for a name, sp + 0x38 - 8k for the default).
 // v0 = the last call's answer, or the last slot when it is kept.
 GT_FUNCTION(0x089F3108u, func_089F3108, Word, (Game &game, Ptr<Object_089E1C90> self, u32 force_word)) {

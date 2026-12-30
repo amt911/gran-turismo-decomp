@@ -19,12 +19,12 @@ using namespace structured;
 
 // Calls 0x08999784 with the fixed arguments (1, 0xFFFF).
 GT_FUNCTION(0x08999880u, func_08999880, Word, (Game &game)) {
-    return func_08999784(game, 1u, 0xFFFFu);
+    return mScrollBox_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08999784 with the fixed arguments (0, 0xFFFF).
 GT_FUNCTION(0x0899988Cu, func_0899988C, Word, (Game &game)) {
-    return func_08999784(game, 0u, 0xFFFFu);
+    return mScrollBox_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Constructor of the object in a0: runs 0x089FB918 on it, installs the tables at +0 and +0x38, clears the seven words
@@ -42,7 +42,7 @@ GT_FUNCTION(0x0899A300u, func_0899A300, Void, (Game &game, Ptr<mScrollBox> objec
 
 // Destructor of the object in a0: reinstalls its tables at +0 and +0x38, drops the weak reference held at +0x138 and
 // continues in 0x089FC750 with the object.
-GT_FUNCTION(0x0899A490u, func_0899A490, Word, (Game &game, Ptr<mScrollBox> object)) {
+GT_FUNCTION(0x0899A490u, mScrollBox_destroy, Word, (Game &game, Ptr<mScrollBox> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f138.f0;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x0899A490u, func_0899A490, Word, (Game &game, Ptr<mScrollBox> objec
 }
 
 // Calls 0x0899A540 on the object whose pointer is stored at 0x08CF45E4.
-GT_FUNCTION(0x0899A654u, func_0899A654, Word, (Game &game)) {
+GT_FUNCTION(0x0899A654u, mScrollBox_fill_class, Word, (Game &game)) {
     return func_0899A540(game, g_08CF45E4);
 }
 
@@ -70,7 +70,7 @@ GT_FUNCTION(0x0899A794u, func_0899A794, Word, (Game &game, Ptr<mScrollBox> objec
 
 // Calls 0x0899AAD0 with the fixed arguments (1, 0xFFFF).
 GT_FUNCTION(0x0899AC90u, func_0899AC90, Word, (Game &game)) {
-    return func_0899AAD0(game, 1u, 0xFFFFu);
+    return mScrollArea_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Passes the object to 0x08A027C8 unless the word at +0x14 of what 0x08BF37C0 returns is set.
@@ -84,23 +84,23 @@ GT_FUNCTION(0x0899B180u, func_0899B180, Word, (Game &game, Ptr<mScrollArea> obje
 }
 
 // Calls 0x0899B224 on the object whose pointer is stored at 0x08CF4648.
-GT_FUNCTION(0x0899B490u, func_0899B490, Word, (Game &game)) {
+GT_FUNCTION(0x0899B490u, mScrollArea_fill_class, Word, (Game &game)) {
     return func_0899B224(game, g_08CF4648);
 }
 
 // Calls 0x0899B8F0 with the fixed arguments (1, 0xFFFF).
 GT_FUNCTION(0x0899B940u, func_0899B940, Word, (Game &game)) {
-    return func_0899B8F0(game, 1u, 0xFFFFu);
+    return mScriptWatcher_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x0899C0C4 on the object whose pointer is stored at 0x08CF46C4.
-GT_FUNCTION(0x0899C204u, func_0899C204, Word, (Game &game)) {
+GT_FUNCTION(0x0899C204u, mScriptWatcher_fill_class, Word, (Game &game)) {
     return func_0899C0C4(game, g_08CF46C4);
 }
 
 // Calls 0x0899C254 with the fixed arguments (1, 0xFFFF).
 GT_FUNCTION(0x0899C2A4u, func_0899C2A4, Word, (Game &game)) {
-    return func_0899C254(game, 1u, 0xFFFFu);
+    return mScriptEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

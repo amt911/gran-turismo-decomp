@@ -35,12 +35,12 @@ GT_FUNCTION(0x089A890Cu, MRenderContext_sync, Word, (Game &game, u32 out, u32, u
 
 // Tail-calls 0x089A91D4 with (1, 0xFFFF).
 GT_FUNCTION(0x089A92F4u, func_089A92F4, Word, (Game &game)) {
-    return func_089A91D4(game, 1u, 0xFFFFu);
+    return mRenderContext_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x089A91D4 with (0, 0xFFFF).
 GT_FUNCTION(0x089A9300u, func_089A9300, Word, (Game &game)) {
-    return func_089A91D4(game, 0u, 0xFFFFu);
+    return mRenderContext_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Under the mutex 0x08CF4A2C: copies f12 / f13 into the object's floats at +0xE4 / +0xE8 when the byte flags +0xF8 /
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089AAA94u, func_089AAA94, Word, (Game &game, Ptr<Object_089773D0_2
 
 // Allocates a float object into the stack slot (0x08A87EEC, f12 = 60.0), assigns it to self's holder (0x08A5BAD8) unless
 // self is the slot itself, then destroys the slot (0x08A5B9EC).
-GT_FUNCTION(0x089ADF28u, func_089ADF28, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089ADF28u, mRenderContext_frame_rate, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     adhoc_new_float_object(game, address_of(slot), 60.0f);

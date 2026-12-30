@@ -48,14 +48,14 @@ u32 attribute_accessor(Game &game, u32 text, u32 source, u32 count, u32 holder, 
     adhoc_new_integer_object(game, address_of(local_0), value);
     const u32 temporary = local_0;
     // The asm loads the temporary into source in the delay slot of the branch below, so the final call sees it in source on
-    // both paths. Only func_08851D78 needs this (its final call is the one that reads source).
+    // both paths. Only mCarParameter_FrontDamperF1B needs this (its final call is the one that reads source).
     if (text != address_of(local_0)) gt_core_holder_reset(game, text, temporary);
     return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace
 
-GT_FUNCTION(0x08851D78u, func_08851D78, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08851D78_3> holder)) {
+GT_FUNCTION(0x08851D78u, mCarParameter_FrontDamperF1B, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08851D78_3> holder)) {
     return attribute_accessor(game, text, source, count, holder, 0x13Eu, false, true);
 }
 

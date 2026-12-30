@@ -24,7 +24,7 @@ using namespace structured;
 
 // Script native: with arguments, stores a new handle in the object's member at +0xE8, records which of its nodes carry the
 // two known names (+0xCC, +0xC8), sets its flag at +0xE and stamps the 64-bit result of platform::rtc_get_accumulative_time at +0x18.
-GT_FUNCTION(0x0880F364u, func_0880F364, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_0880B184_2> args)) {
+GT_FUNCTION(0x0880F364u, mRaceDisplayFace_startJackpot, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_0880B184_2> args)) {
     if (signed_of(count) <= 0) return;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0880F0C0, object_holder, 4u);

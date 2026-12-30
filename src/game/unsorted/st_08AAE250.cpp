@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AB3034u, func_08AB3034, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, text, text_08CB3BD8, frame.at(1u));
     call_address(game, method, {self, text});
     release_string_r23(game.rt, game.ctx, word(game, text), frame.at(0u));
-    const Ptr<Object_08808D54> handle = func_08A70C44(game);
+    const Ptr<Object_08808D54> handle = hStreamReader_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);

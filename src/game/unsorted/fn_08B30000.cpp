@@ -291,7 +291,7 @@ GT_FUNCTION(0x08B31328u, func_08B31328, Void, (Game &game, Ptr<Object_08B2F44C> 
     }
 }
 
-// func_08A5AB58 with other constants:
+// stArray_fill_class with other constants:
 GT_FUNCTION(0x08B315F4u, func_08B315F4, Word, (Game &game, u32, u32 selector, Ptr<Object_08B2F5D0_1> first, u32 second, Ptr<Object_08B30A6C_4> third)) {
     return func_08B3141C(game, g_08D69160, selector, first, second, third);
 }

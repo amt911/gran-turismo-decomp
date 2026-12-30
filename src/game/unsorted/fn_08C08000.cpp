@@ -160,11 +160,11 @@ GT_FUNCTION(0x08C08850u, func_08C08850, Void, (Game &game, Ptr<u32> self)) {
 }
 
 GT_FUNCTION(0x08C08F6Cu, func_08C08F6C, Word, (Game &game, u32 self)) {
-    return func_089E2548(game, self + 0xFFFFFFC8u);
+    return mImageFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C08F74u, func_08C08F74, Void, (Game &game, u32 self)) {
-    func_089E2660(game, self + 0xFFFFFFC8u);
+    mImageFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0921Cu, func_08C0921C, Word, (Game &game, u32 self)) {
@@ -526,11 +526,11 @@ GT_FUNCTION(0x08C0994Cu, func_08C0994C, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08C09954u, func_08C09954, Word, (Game &game, u32 self)) {
-    return func_089E68F8(game, self + 0xFFFFFFC8u);
+    return mIconBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0995Cu, func_08C0995C, Void, (Game &game, u32 self)) {
-    func_089E69F4(game, self + 0xFFFFFFC8u);
+    mIconBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C09DD8u, func_08C09DD8, Word, (Game &game, Ptr<u32> self)) {
@@ -658,19 +658,19 @@ GT_FUNCTION(0x08C0A8A0u, func_08C0A8A0, Void, (Game &game, Ptr<Object_08C0A8A0> 
 }
 
 GT_FUNCTION(0x08C0AA00u, func_08C0AA00, Word, (Game &game, u32 self)) {
-    return func_089ED370(game, self + 0xFFFFFFC8u);
+    return mHScrollbar_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0AA08u, func_08C0AA08, Void, (Game &game, u32 self)) {
-    func_089ED38C(game, self + 0xFFFFFFC8u);
+    mHScrollbar_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0AA10u, func_08C0AA10, Word, (Game &game, u32 self)) {
-    return func_089ED894(game, self + 0xFFFFFFC8u);
+    return mHBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0AA18u, func_08C0AA18, Void, (Game &game, u32 self)) {
-    func_089ED8B0(game, self + 0xFFFFFFC8u);
+    mHBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0AA20u, func_08C0AA20, Float, (Game &game, Ptr<Object_08C0AA20> self)) {
@@ -850,7 +850,7 @@ GT_FUNCTION(0x08C0AEF0u, func_08C0AEF0, Void, (Game &game, u32 first_argument, u
     func_08C0AE20(game, first_argument, source, count, argument, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0AFC4u, func_08C0AFC4, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08C0AFC4u, mGraphFace_action_enabled, Word, (Game &game, u32 destination, u32 a1)) {
     const u32 second = g_08C8D8A4;
     const u32 first = method_08C8D8A0[0u];
     GT_FRAME(0x20u);
@@ -860,7 +860,7 @@ GT_FUNCTION(0x08C0AFC4u, func_08C0AFC4, Word, (Game &game, u32 destination, u32 
     return func_08C0AF24(game, destination, a1, 0u, 0u, &local_0);
 }
 
-GT_FUNCTION(0x08C0AFF8u, func_08C0AFF8, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08C0AFF8u, mGraphFace_turn_back, Word, (Game &game, u32 destination, u32 a1)) {
     const u32 second = g_08C8D8AC;
     const u32 first = method_08C8D8A8[0u];
     GT_FRAME(0x20u);
@@ -870,7 +870,7 @@ GT_FUNCTION(0x08C0AFF8u, func_08C0AFF8, Word, (Game &game, u32 destination, u32 
     return func_08C0AF24(game, destination, a1, 0u, 0u, &local_0);
 }
 
-GT_FUNCTION(0x08C0B02Cu, func_08C0B02C, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08C0B02Cu, mGraphFace_repeat, Word, (Game &game, u32 destination, u32 a1)) {
     const u32 second = g_08C8D8B4;
     const u32 first = method_08C8D8B0[0u];
     GT_FRAME(0x20u);
@@ -880,7 +880,7 @@ GT_FUNCTION(0x08C0B02Cu, func_08C0B02C, Word, (Game &game, u32 destination, u32 
     return func_08C0AF24(game, destination, a1, 0u, 0u, &local_0);
 }
 
-GT_FUNCTION(0x08C0B100u, func_08C0B100, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08C0B100u, mGraphFace_velocity, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8D8BC;
     const u32 first = method_08C8D8B8[0u];
     GT_FRAME(0x20u);
@@ -889,7 +889,7 @@ GT_FUNCTION(0x08C0B100u, func_08C0B100, Word, (Game &game, u32 destination, u32 
     return func_08C0B060(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0B134u, func_08C0B134, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08C0B134u, mGraphFace_tail_ratio, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8D8C4;
     const u32 first = method_08C8D8C0[0u];
     GT_FRAME(0x20u);
@@ -898,7 +898,7 @@ GT_FUNCTION(0x08C0B134u, func_08C0B134, Word, (Game &game, u32 destination, u32 
     return func_08C0B060(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0B168u, func_08C0B168, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08C0B168u, mGraphFace_tail_length, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8D8CC;
     const u32 first = method_08C8D8C8[0u];
     GT_FRAME(0x20u);
@@ -907,7 +907,7 @@ GT_FUNCTION(0x08C0B168u, func_08C0B168, Word, (Game &game, u32 destination, u32 
     return func_08C0B060(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0B19Cu, func_08C0B19C, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08C0B19Cu, mGraphFace_head_ratio, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8D8D4;
     const u32 first = method_08C8D8D0[0u];
     GT_FRAME(0x20u);
@@ -916,7 +916,7 @@ GT_FUNCTION(0x08C0B19Cu, func_08C0B19C, Word, (Game &game, u32 destination, u32 
     return func_08C0B060(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0B1D0u, func_08C0B1D0, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08C0B1D0u, mGraphFace_head_length, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8D8DC;
     const u32 first = method_08C8D8D8[0u];
     GT_FRAME(0x20u);
@@ -925,7 +925,7 @@ GT_FUNCTION(0x08C0B1D0u, func_08C0B1D0, Word, (Game &game, u32 destination, u32 
     return func_08C0B060(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0B2A4u, func_08C0B2A4, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08C0B2A4u, mGraphFace_repeat_wait, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8D8E4;
     const u32 first = method_08C8D8E0[0u];
     GT_FRAME(0x20u);
@@ -955,11 +955,11 @@ GT_FUNCTION(0x08C0B358u, func_08C0B358, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08C0B360u, func_08C0B360, Void, (Game &game, u32 self)) {
-    func_089EF8A8(game, self + 0xFFFFFFC8u);
+    mGraphFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0B368u, func_08C0B368, Word, (Game &game, u32 self)) {
-    return func_089EF980(game, self + 0xFFFFFFC8u);
+    return mGraphFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0B370u, func_08C0B370, Word, (Game &game, u32 out)) {
@@ -978,11 +978,11 @@ GT_FUNCTION(0x08C0B3BCu, func_08C0B3BC, Word, (Game &)) {
     return 40u;
 }
 
-GT_FUNCTION(0x08C0B3C4u, func_08C0B3C4, Word, (Game &)) {
+GT_FUNCTION(0x08C0B3C4u, hMethodObject_empty_text, Word, (Game &)) {
     return data_08C8D8EC;
 }
 
-GT_FUNCTION(0x08C0B3D0u, func_08C0B3D0, Word, (Game &)) {
+GT_FUNCTION(0x08C0B3D0u, hMethodObject_object_size, Word, (Game &)) {
     return 28u;
 }
 
@@ -1004,9 +1004,9 @@ GT_FUNCTION(0x08C0B404u, func_08C0B404, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C0B40Cu, func_08C0B40C, Word, (Game &game, Ptr<hMethodObject> self)) {
+GT_FUNCTION(0x08C0B40Cu, hMethodObject_get_class, Word, (Game &game, Ptr<hMethodObject> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08A803C8(game);
+    if (value == 0u) return hMethodObject_the_class(game);
     return value;
 }
 
@@ -1024,11 +1024,11 @@ GT_FUNCTION(0x08C0B444u, func_08C0B444, Word, (Game &game, u32 subobject, Ptr<Ob
 }
 
 GT_FUNCTION(0x08C0B468u, func_08C0B468, Word, (Game &game, u32 self)) {
-    return func_089F3F30(game, self + 0xFFFFFFC8u);
+    return mFrameImageFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0B470u, func_08C0B470, Void, (Game &game, u32 self)) {
-    func_089F4140(game, self + 0xFFFFFFC8u);
+    mFrameImageFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0B4F8u, func_08C0B4F8, Word, (Game &game, u32 self)) {

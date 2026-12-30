@@ -434,10 +434,10 @@ GT_FUNCTION(0x089ADA98u, MRenderContext_getPrelightWidget, Word, (Game &game, u3
     return gt_core_holder_destroy(game, &result_slot);
 }
 
-// func_089ADC30(holder *out, _, n, holder): n == 0 reads the setting (func_089AA658) of the context
+// mRenderContext_root_transition(holder *out, _, n, holder): n == 0 reads the setting (func_089AA658) of the context
 // func_089AB370 gives into out; n > 0 stores the held value into it (func_089ABDCC), or resets it
 // (func_089ABF68) when nothing is held.
-GT_FUNCTION(0x089ADC30u, func_089ADC30, Void, (Game &game, u32 out, u32 source, u32 n, Ptr<u32> holder)) {
+GT_FUNCTION(0x089ADC30u, mRenderContext_root_transition, Void, (Game &game, u32 out, u32 source, u32 n, Ptr<u32> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_089ABDCC_1, local_8, 8u);
@@ -468,7 +468,7 @@ GT_FUNCTION(0x089ADC30u, func_089ADC30, Void, (Game &game, u32 out, u32 source, 
     gt_core_holder_destroy(game, &context);
 }
 
-GT_FUNCTION(0x089AE3C4u, func_089AE3C4, Void, (Game &game, Ptr<Object_089A8CA8> self)) {
+GT_FUNCTION(0x089AE3C4u, mRenderContext_destroy_and_free, Void, (Game &game, Ptr<Object_089A8CA8> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_089A8CA8_0>(methods_08CBB598);
     gt_libc_free(game, self->fB0);
@@ -577,7 +577,7 @@ GT_FUNCTION(0x089AFA10u, func_089AFA10, Void, (Game &game, Ptr<Object_08809BB0_1
     put(game, frame.at(0x28u), 0u);
     put(game, frame.at(0x2Cu), header);
     put(game, frame.at(0x30u), header);
-    const u32 key = func_089FEDFC(game);
+    const u32 key = mCrossingEvent_the_class(game);
     local_4 = key;
     const Ptr<Object_08B5F174> found = func_08BF9104(game, map, address_of(local_4));
     Ptr<Object_08B5F174> node = found;

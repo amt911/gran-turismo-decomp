@@ -25,7 +25,7 @@ using namespace st_08961928;
 
 // Sets the vtable 0x08CC6970 at self, destroys the object at self+0x20 (0x08A5B930) when there is one, then tail-calls
 // 0x089BA380 with self.
-GT_FUNCTION(0x08965A80u, func_08965A80, Word, (Game &game, Ptr<Object_08965984> self)) {
+GT_FUNCTION(0x08965A80u, mWidgetEvent_destroy, Word, (Game &game, Ptr<Object_08965984> self)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});

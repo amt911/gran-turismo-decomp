@@ -164,7 +164,7 @@ GT_FUNCTION(0x089F4360u, func_089F4360, Word, (Game &game, Ptr<Object_08808D54> 
     call_address(game, method, {object, text});
     release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));
 
-    const Ptr<Object_08808D54> handle = func_089DF9E4(game);
+    const Ptr<Object_08808D54> handle = mImageFace_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -219,7 +219,7 @@ GT_FUNCTION(0x089F5660u, func_089F5660, Word, (Game &game, u32, u32 second, u32 
 GT_FUNCTION(0x089F6218u, func_089F6218, Void, (Game &game, Ptr<mFadeActor> self, Ptr<Object_08808D54> item)) {
     GT_FRAME(0x10u);
     self->f78 = item;
-    const u32 type = func_08A06E14(game);
+    const u32 type = mColorFace_the_class(game);
     if (gt_game_isInstanceOf(game, item, type) != 0u) {
         const Ptr<Object_08808D54> stored = self->f78;
         self->f9C = stored;
@@ -236,7 +236,7 @@ GT_FUNCTION(0x089F7298u, func_089F7298, Word, (Game &game, Ptr<Object_08808D54> 
     call_address(game, method, {object, text});
     release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));
 
-    const Ptr<Object_08808D54> handle = func_08A0F03C(game);
+    const Ptr<Object_08808D54> handle = mActor_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -307,7 +307,7 @@ GT_FUNCTION(0x089F7EFCu, func_089F7EFC, Word, (Game &game, Ptr<mFaceColorInterpo
 
 // Applies `object` to the list by mode (third argument): 0 takes a value from it and stores it in the list holder, 1 hands it
 // the value made from `point` (fourth argument). Other modes do nothing and return 1.
-GT_FUNCTION(0x089F83A8u, func_089F83A8, Void, (Game &game, u32 list, u32 object, u32 mode, u32 point)) {
+GT_FUNCTION(0x089F83A8u, mFaceColorInterpolator_start_value, Void, (Game &game, u32 list, u32 object, u32 mode, u32 point)) {
     GT_FRAME(0x50u);
     if (mode == 0u) {
         GT_LOCAL(Object_089F7E5C, owner_holder, 4u);

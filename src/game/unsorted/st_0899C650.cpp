@@ -25,7 +25,7 @@ namespace gt::game {
 using namespace structured;
 
 // Returns the global object at 0x08CF46E0 by tail-calling 0x0899C558 with it; v0 holds 0x08CF0000 at entry.
-GT_FUNCTION(0x0899C650u, func_0899C650, Word, (Game &game)) {
+GT_FUNCTION(0x0899C650u, mScriptEvent_fill_class, Word, (Game &game)) {
     return func_0899C558(game, g_08CF46E0);
 }
 
@@ -40,7 +40,7 @@ GT_FUNCTION(0x0899D38Cu, func_0899D38C, Word, (Game &game, Ptr<mScaleBar> self, 
 
 // Tail-calls 0x0899D690 with the constants (1, 0xFFFF).
 GT_FUNCTION(0x0899D8B8u, func_0899D8B8, Word, (Game &game)) {
-    return func_0899D690(game, 1u, 0xFFFFu);
+    return mScaleBar_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // If the record from 0x08BF4318() has its word at +0x14 set, returns it; otherwise tail-calls 0x08A0E050(self).
@@ -54,7 +54,7 @@ GT_FUNCTION(0x0899E1A8u, func_0899E1A8, Word, (Game &game, Ptr<mScaleBar> self))
 }
 
 // Returns the global object at 0x08CF470C by tail-calling 0x0899E370 with it; v0 holds 0x08CF0000 at entry.
-GT_FUNCTION(0x0899E65Cu, func_0899E65C, Word, (Game &game)) {
+GT_FUNCTION(0x0899E65Cu, mScaleBar_fill_class, Word, (Game &game)) {
     return func_0899E370(game, g_08CF470C);
 }
 
@@ -126,7 +126,7 @@ GT_FUNCTION(0x089A0120u, func_089A0120, Word, (Game &game, Ptr<mScaleBar> owner,
 
 // Tail-calls 0x089A07B0 with the constants (1, 0xFFFF).
 GT_FUNCTION(0x089A0974u, func_089A0974, Word, (Game &game)) {
-    return func_089A07B0(game, 1u, 0xFFFFu);
+    return mScalarInterpolator_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Returns the float at table (at object+0xA8) + index * 40 + 0x20.

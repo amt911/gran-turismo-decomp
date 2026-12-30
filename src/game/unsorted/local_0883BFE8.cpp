@@ -70,7 +70,7 @@ GT_FUNCTION(0x0897BB68u, func_0897BB68, Word, (Game &game, Ptr<Object_089771F4> 
     put8(game, self + 0x88u, 1u);
     const Ptr<Object_08809BB0_1> first = func_08977260(game, pointer_cast<Object_08977260>(self));
     func_089B17B8(game, first);
-    const u32 out = func_089FD934(game);
+    const u32 out = mEvent_the_class(game);
     func_0897BB18(game, self, out);
     func_0897851C(game, self);
     Ptr<Object_0897876C_end_word> pointer = self->f48.f2C.f0;

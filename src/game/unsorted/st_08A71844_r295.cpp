@@ -30,7 +30,7 @@ GT_FUNCTION(0x08A7677Cu, func_08A7677C, Void, (Game &game, Ptr<Object_08A62908_1
 
 // Sets the vtable at self+0 to 0x08CBEA58, calls virtual slot +4 of the object at self+0x14 when it is set, then tail-calls
 // 0x08A780B0(self) after closing its frame.
-GT_FUNCTION(0x08A85278u, func_08A85278, Word, (Game &game, Ptr<hIterator> self)) {
+GT_FUNCTION(0x08A85278u, hIterator_destroy, Word, (Game &game, Ptr<hIterator> self)) {
     const Ptr<Object_08A84CD0_1> object = self->f14;
     self->f0 = pointer_cast<Object_08A84CD0_0>(methods_08CBEA58);
     {

@@ -48,7 +48,7 @@ static void destroy_with_member_302(Game &game, u32 object, u32 vtable) {
 }
 
 // Destructor of the object in a0 (vtable 0x08CBE1F0): detaches the member at +0x18, then runs the base teardown.
-GT_FUNCTION(0x088184F0u, func_088184F0, Void, (Game &game, Ptr<mCalendar> object)) {
+GT_FUNCTION(0x088184F0u, mCalendar_destroy_and_free, Void, (Game &game, Ptr<mCalendar> object)) {
     destroy_with_member_302(game, object, methods_08CBE1F0);
 }
 
@@ -130,7 +130,7 @@ GT_FUNCTION(0x0881B950u, func_0881B950, Void, (Game &game, Ptr<Object_0881A880> 
 }
 
 // Destructor of the object in a0 (vtable 0x08CBE450): same teardown as 0x088184F0.
-GT_FUNCTION(0x0881C378u, func_0881C378, Void, (Game &game, Ptr<Object_0881C378> object)) {
+GT_FUNCTION(0x0881C378u, mCarCollection_destroy_and_free, Void, (Game &game, Ptr<Object_0881C378> object)) {
     destroy_with_member_302(game, object, methods_08CBE450);
 }
 

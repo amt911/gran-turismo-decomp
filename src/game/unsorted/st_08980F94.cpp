@@ -95,7 +95,7 @@ static u32 read_word_field_058(Game &game, u32 object, u32 stream, u32 offset) {
 
 // Script accessor of a record's optional integer (flag byte +0x128, value +0x12C). Mode (a2) 0 returns it to the holder a0 (-1 when unset);
 // mode 1 sets it from the object held at a3, a negative number clearing it.
-GT_FUNCTION(0x08980F94u, func_08980F94, Word, (Game &game, u32 result, u32 object_holder, u32 mode, Ptr<Object_08980F94_3> source_holder)) {
+GT_FUNCTION(0x08980F94u, mToolTipFace_align, Word, (Game &game, u32 result, u32 object_holder, u32 mode, Ptr<Object_08980F94_3> source_holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, record_holder, 8u);
     if (mode == 0u) {
@@ -142,28 +142,28 @@ GT_FUNCTION(0x08980F94u, func_08980F94, Word, (Game &game, u32 result, u32 objec
 }
 
 // Script accessor of the float at +0x1AC of a record: a2 = 0 reads it into the holder a0, a2 = 1 sets it from the object held at a3.
-GT_FUNCTION(0x08981438u, func_08981438, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981438_3> source_holder)) {
+GT_FUNCTION(0x08981438u, mToolTipFace_current_scale_x, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981438_3> source_holder)) {
     return float_attribute_058(game, result, receiver, mode, source_holder, 0x1ACu);
 }
 
 // Script accessor of the float at +0x1B0 of a record: a2 = 0 reads it into the holder a0, a2 = 1 sets it from the object held at a3.
-GT_FUNCTION(0x0898152Cu, func_0898152C, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981438_3> source_holder)) {
+GT_FUNCTION(0x0898152Cu, mToolTipFace_current_scale_y, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981438_3> source_holder)) {
     return float_attribute_058(game, result, receiver, mode, source_holder, 0x1B0u);
 }
 
 // Script accessor of the float at +0x138 of a record: a2 = 0 reads it into the holder a0, a2 = 1 sets it from the object held at a3.
-GT_FUNCTION(0x08981810u, func_08981810, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981438_3> source_holder)) {
+GT_FUNCTION(0x08981810u, mToolTipFace_shadow_value, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981438_3> source_holder)) {
     return float_attribute_058(game, result, receiver, mode, source_holder, 0x138u);
 }
 
 // Script accessor of the float at +0x160 of a record: a2 = 0 reads it into the holder a0, a2 = 1 sets it from the object held at a3.
-GT_FUNCTION(0x08981B28u, func_08981B28, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981438_3> source_holder)) {
+GT_FUNCTION(0x08981B28u, mToolTipFace_outline_value, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981438_3> source_holder)) {
     return float_attribute_058(game, result, receiver, mode, source_holder, 0x160u);
 }
 
 // Script accessor computed from a record's +0xF0: a2 = 0 returns 0x089833AC of it as a float object in the holder a0; a2 = 1 only calls
 // virtual +0x54 of the object held at a3.
-GT_FUNCTION(0x08981E40u, func_08981E40, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981E40_3> source_holder)) {
+GT_FUNCTION(0x08981E40u, mToolTipFace_line_height, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981E40_3> source_holder)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, record_holder, 4u);

@@ -149,31 +149,31 @@ GT_FUNCTION(0x0884125Cu, MSpecDB_getTunerCarCodeList, Void, (Game &game, u32 res
     String_free_block(game, object);
 }
 
-GT_FUNCTION(0x08841738u, func_08841738, Word, (Game &game)) {
+GT_FUNCTION(0x08841738u, mReplayInfo_the_class, Word, (Game &game)) {
     return g_08CE2C38;
 }
 
-GT_FUNCTION(0x08841744u, func_08841744, Word, (Game &game)) {
+GT_FUNCTION(0x08841744u, mReplayInfo_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CE2C38 = result;
     return result;
 }
 
-GT_FUNCTION(0x08841768u, func_08841768, Word, (Game &game)) {
+GT_FUNCTION(0x08841768u, mReplayInfo_forget_class, Word, (Game &game)) {
     g_08CE2C38 = 0u;
     return ((data_08CEAC38) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08841774u, func_08841774, Word, (Game &game)) {
-    return func_08841738(game);
+    return mReplayInfo_the_class(game);
 }
 
 GT_FUNCTION(0x0884177Cu, func_0884177C, Word, (Game &game, Ptr<Object_0881B068> self)) {
     return self->f0[1u].f0;
 }
 
-GT_FUNCTION(0x08841784u, func_08841784, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08841784u, mReplayInfo_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -236,9 +236,9 @@ GT_FUNCTION(0x088418F4u, func_088418F4, Word, (Game &game, Ptr<u32> self, u32 ar
     return func_08841808(game, self, argument_value);
 }
 
-// func_08841A60(self): the destructor that also frees: vtable 0x08CBD9A8; when self->+0x18 is set its virtual slot 0
+// mReplayInfo_destroy_and_free(self): the destructor that also frees: vtable 0x08CBD9A8; when self->+0x18 is set its virtual slot 0
 // runs with self->+0x14 and both words are cleared; SlotObject_destroy(self); tail jump to free_memory(self, 0x1C, 4).
-GT_FUNCTION(0x08841A60u, func_08841A60, Void, (Game &game, Ptr<mReplayInfo> self)) {
+GT_FUNCTION(0x08841A60u, mReplayInfo_destroy_and_free, Void, (Game &game, Ptr<mReplayInfo> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CBD9A8;
     const u32 object = self->f14.f4;
@@ -280,7 +280,7 @@ GT_FUNCTION(0x08841AD0u, MReplayInfo_initialize, Void, (Game &game, u32 target, 
     }
 }
 
-GT_FUNCTION(0x08841D04u, func_08841D04, Word, (Game &game, u32 target, u32 source)) {
+GT_FUNCTION(0x08841D04u, mReplayInfo_gtb_version, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     func_088418B4(game, temporary, source);
@@ -297,7 +297,7 @@ GT_FUNCTION(0x08841D04u, func_08841D04, Word, (Game &game, u32 target, u32 sourc
     }
 }
 
-GT_FUNCTION(0x08841D9Cu, func_08841D9C, Word, (Game &game, u32 target, u32 source)) {
+GT_FUNCTION(0x08841D9Cu, mReplayInfo_spec_version, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     func_088418B4(game, temporary, source);
@@ -314,7 +314,7 @@ GT_FUNCTION(0x08841D9Cu, func_08841D9C, Word, (Game &game, u32 target, u32 sourc
     }
 }
 
-GT_FUNCTION(0x08841E34u, func_08841E34, Word, (Game &game, u32 target, u32 source)) {
+GT_FUNCTION(0x08841E34u, mReplayInfo_onelap, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     func_088418B4(game, temporary, source);
@@ -331,7 +331,7 @@ GT_FUNCTION(0x08841E34u, func_08841E34, Word, (Game &game, u32 target, u32 sourc
     }
 }
 
-GT_FUNCTION(0x08841F80u, func_08841F80, Word, (Game &game, u32 target, u32 source)) {
+GT_FUNCTION(0x08841F80u, mReplayInfo_entry_num, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     func_088418B4(game, temporary, source);
@@ -348,7 +348,7 @@ GT_FUNCTION(0x08841F80u, func_08841F80, Word, (Game &game, u32 target, u32 sourc
     }
 }
 
-GT_FUNCTION(0x088420B0u, func_088420B0, Word, (Game &game, u32 target, u32 source)) {
+GT_FUNCTION(0x088420B0u, mReplayInfo_race_complete, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     func_088418B4(game, temporary, source);
@@ -592,24 +592,24 @@ GT_FUNCTION(0x08843370u, func_08843370, Word, (Game &game, Ptr<u32> self)) {
     return Holder_copy(game, self, frame.at(0u));
 }
 
-GT_FUNCTION(0x088433C0u, func_088433C0, Word, (Game &game)) {
+GT_FUNCTION(0x088433C0u, mRaceBuildParameter_the_class, Word, (Game &game)) {
     return g_08CE2C54;
 }
 
-GT_FUNCTION(0x088433CCu, func_088433CC, Word, (Game &game)) {
+GT_FUNCTION(0x088433CCu, mRaceBuildParameter_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CE2C54 = result;
     return result;
 }
 
-GT_FUNCTION(0x088433F0u, func_088433F0, Word, (Game &game)) {
+GT_FUNCTION(0x088433F0u, mRaceBuildParameter_forget_class, Word, (Game &game)) {
     g_08CE2C54 = 0u;
     return ((data_08CEAC54) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x088433FCu, func_088433FC, Word, (Game &game)) {
-    return func_088433C0(game);
+    return mRaceBuildParameter_the_class(game);
 }
 
 GT_FUNCTION(0x08843404u, func_08843404, Word, (Game &game, Ptr<Object_08843404> self)) {
@@ -619,7 +619,7 @@ GT_FUNCTION(0x08843404u, func_08843404, Word, (Game &game, Ptr<Object_08843404> 
 GT_FUNCTION(0x0884340Cu, func_0884340C, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08843414u, func_08843414, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08843414u, mRaceBuildParameter_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -663,7 +663,7 @@ GT_FUNCTION(0x088435A8u, func_088435A8, Void, (Game &game, Ptr<u32> out, u32 sou
     func_088434FC(game, out, source);
 }
 
-GT_FUNCTION(0x08843680u, func_08843680, Word, (Game &game, u32 slot, u32 source)) {
+GT_FUNCTION(0x08843680u, mRaceBuildParameter_topologyType, Word, (Game &game, u32 slot, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -707,7 +707,7 @@ GT_FUNCTION(0x08843A60u, func_08843A60, Word, (Game &game, Ptr<u32> self, u32 ar
     return func_088434FC(game, self, argument_value);
 }
 
-GT_FUNCTION(0x08843DF4u, func_08843DF4, Word, (Game &game, u32 slot, u32 source)) {
+GT_FUNCTION(0x08843DF4u, mRaceBuildParameter_vehiclePacketInterval, Word, (Game &game, u32 slot, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

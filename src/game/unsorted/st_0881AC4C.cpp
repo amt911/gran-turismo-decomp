@@ -85,7 +85,7 @@ GT_FUNCTION(0x0881AEC8u, CarCollection_get_favorite, Word, (Game &game, Ptr<Obje
 
 // Forwards to 0x0881B07C with (1, 0xFFFF).
 GT_FUNCTION(0x0881B0CCu, func_0881B0CC, Word, (Game &game)) {
-    return func_0881B07C(game, 1u, 0xFFFFu);
+    return mCarCollection_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Passes to 0x0881B40C the result of 0x0881B068 and what the object of *holder (second argument) returns from virtual +0xDC.
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0881BC1Cu, func_0881BC1C, Word, (Game &game, Ptr<Object_0881B068> 
 }
 
 // Forwards to 0x0881C3E8 with the global word at 0x08CE2AC0.
-GT_FUNCTION(0x0881C890u, func_0881C890, Word, (Game &game)) {
+GT_FUNCTION(0x0881C890u, mCarCollection_fill_class, Word, (Game &game)) {
     return func_0881C3E8(game, g_08CE2AC0);
 }
 

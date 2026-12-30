@@ -109,7 +109,7 @@ GT_FUNCTION(0x0880DBCCu, func_0880DBCC, Void, (Game &game, Ptr<Object_0880DBCC> 
 
 // Script native (out, -, argc, args) for the float at +0x2D4 of the object's member at +0xE8: with an argument it sets it,
 // otherwise it stores it in `out` as a float object.
-GT_FUNCTION(0x0880F470u, func_0880F470, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_0880F470_3> args)) {
+GT_FUNCTION(0x0880F470u, mRaceDisplayFace_se_volume, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_0880F470_3> args)) {
     GT_FRAME(0x20u);
     if (count > 0) {
         GT_LOCAL(Object_0880F0C0, object_holder, 8u);

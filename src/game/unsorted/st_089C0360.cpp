@@ -81,7 +81,7 @@ static void float_member_070(Game &game, u32 out, u32 a1, u32 mode, u32 value_re
 
 // Accessor of the float at +0x244 of the object that 0x089BEE4C yields. mode (a2) > 0 passes the value referenced by a3
 // (virtual +0x54) to 0x089BF568; otherwise the member is boxed into a float object stored in the holder `out` (a0).
-GT_FUNCTION(0x089C0360u, func_089C0360, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C0360_3> value_ref)) {
+GT_FUNCTION(0x089C0360u, mMovieFace_audio_level, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C0360_3> value_ref)) {
     GT_FRAME(0x20u);
     if (signed_of(mode) > 0) {
         GT_LOCAL(u32, target_holder, 8u);
@@ -110,12 +110,12 @@ GT_FUNCTION(0x089C0360u, func_089C0360, Word, (Game &game, u32 out, u32 receiver
 }
 
 // Get / set of the float at +0x90: (out holder a0, mode a2, value reference a3).
-GT_FUNCTION(0x089C2AC8u, func_089C2AC8, Void, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C2AC8_3> value_ref)) {
+GT_FUNCTION(0x089C2AC8u, mMoveActor_destinationX, Void, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C2AC8_3> value_ref)) {
     float_member_070(game, out, receiver, mode, value_ref, 0x90u);
 }
 
 // Get / set of the float at +0x94: (out holder a0, mode a2, value reference a3).
-GT_FUNCTION(0x089C2BB0u, func_089C2BB0, Void, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C2AC8_3> value_ref)) {
+GT_FUNCTION(0x089C2BB0u, mMoveActor_destinationY, Void, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C2AC8_3> value_ref)) {
     float_member_070(game, out, receiver, mode, value_ref, 0x94u);
 }
 

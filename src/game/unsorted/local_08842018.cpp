@@ -36,7 +36,7 @@ static u32 move_to_holder_707(Game &game, u32 target, u32 temporary) {
 
 // Puts into the holder `target` a new integer object with the byte-reversed word at +0xE0 of the record of the
 // object that 0x088418B4 reads from `source`.
-GT_FUNCTION(0x08842018u, func_08842018, Word, (Game &game, u32 target, u32 source)) {
+GT_FUNCTION(0x08842018u, mReplayInfo_total_frame_num, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

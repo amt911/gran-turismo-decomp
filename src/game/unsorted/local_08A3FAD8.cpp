@@ -31,7 +31,7 @@ u32 pair_apply(Game &game, u32 destination, u32 source, u32 first_build) {
 
 } // namespace
 
-GT_FUNCTION(0x08A3FAD8u, func_08A3FAD8, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08A3FAD8u, mGameInputData_analog, Word, (Game &game, u32 destination, u32 source)) {
     return pair_apply(game, destination, source, 0x08A3F684u);
 }
 

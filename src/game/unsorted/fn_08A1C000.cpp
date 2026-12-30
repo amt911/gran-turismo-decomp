@@ -32,22 +32,22 @@ GT_FUNCTION(0x08A1C020u, func_08A1C020, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-GT_FUNCTION(0x08A1C0B0u, func_08A1C0B0, Word, (Game &game)) {
+GT_FUNCTION(0x08A1C0B0u, mUsbPspCommPSP_the_class, Word, (Game &game)) {
     return g_08CF6444;
 }
 
 GT_FUNCTION(0x08A1C0BCu, func_08A1C0BC, Word, (Game &game)) {
-    return func_08A1C0B0(game);
+    return mUsbPspCommPSP_the_class(game);
 }
 
-GT_FUNCTION(0x08A1C0C4u, func_08A1C0C4, Word, (Game &game)) {
+GT_FUNCTION(0x08A1C0C4u, mUsbPspCommPSP_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF6444 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A1C0E8u, func_08A1C0E8, Word, (Game &game)) {
+GT_FUNCTION(0x08A1C0E8u, mUsbPspCommPSP_forget_class, Word, (Game &game)) {
     g_08CF6444 = 0u;
     return ((data_08CFE444) & 0xFFFF0000u);
 }
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A1C0FCu, func_08A1C0FC, Word, (Game &game)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08A1C184u, func_08A1C184, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A1C184u, mUsbPspCommPSP_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08A1C3B0u, MUsbPspCommPSP_endUSBExportData, Word, (Game &game, u32
 // word through 0x08A5BB7C(0x08CAA224), unwrap it with 0x08A1C0F4, destroy the temporary, turn the result into text
 // with 0x08A1C11C, build the message at sp through 0x08A85B1C(sp, text), assign it to a0 and destroy sp.
 // v0 = the last destroy's. Branches: the null holder (the report), and a0 == sp (the assignment is skipped).
-GT_FUNCTION(0x08A1C408u, func_08A1C408, Word, (Game &game, u32 target, u32 source)) {
+GT_FUNCTION(0x08A1C408u, mUsbPspCommPSP_syncUSB, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     func_08A1C370(game, temporary, source);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08A1C408u, func_08A1C408, Word, (Game &game, u32 target, u32 sourc
 // this[5]) and both fields are cleared (this[6] first); then SlotObject_destroy(this) and the free tail call (this, 0x1C, 4). v0 / v1 / f0 are SlotObject_destroy's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null listener (the `beqz` lands on the call of SlotObject_destroy, skipping the
 // virtual call and both stores; its delay slot only sets a0). The compared cases all have a listener.
-GT_FUNCTION(0x08A1C55Cu, func_08A1C55C, Void, (Game &game, Ptr<mUsbPspCommPSP> self)) {
+GT_FUNCTION(0x08A1C55Cu, mUsbPspCommPSP_destroy_and_free, Void, (Game &game, Ptr<mUsbPspCommPSP> self)) {
     self->f0 = methods_08CD0B38;
     GuestResult result;
     {
@@ -267,22 +267,22 @@ GT_FUNCTION(0x08A1CA40u, func_08A1CA40, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &local);
 }
 
-GT_FUNCTION(0x08A1CAD0u, func_08A1CAD0, Word, (Game &game)) {
+GT_FUNCTION(0x08A1CAD0u, mSaveDataUtilPSP_the_class, Word, (Game &game)) {
     return g_08CF6460;
 }
 
 GT_FUNCTION(0x08A1CADCu, func_08A1CADC, Word, (Game &game)) {
-    return func_08A1CAD0(game);
+    return mSaveDataUtilPSP_the_class(game);
 }
 
-GT_FUNCTION(0x08A1CAE4u, func_08A1CAE4, Word, (Game &game)) {
+GT_FUNCTION(0x08A1CAE4u, mSaveDataUtilPSP_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF6460 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A1CB08u, func_08A1CB08, Word, (Game &game)) {
+GT_FUNCTION(0x08A1CB08u, mSaveDataUtilPSP_forget_class, Word, (Game &game)) {
     g_08CF6460 = 0u;
     return ((data_08CFE460) & 0xFFFF0000u);
 }
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08A1CB14u, func_08A1CB14, Word, (Game &game, Ptr<Object_08A1CB14> 
     return self->f14;
 }
 
-GT_FUNCTION(0x08A1CD60u, func_08A1CD60, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A1CD60u, mSaveDataUtilPSP_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;

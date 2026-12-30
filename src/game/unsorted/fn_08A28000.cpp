@@ -71,24 +71,24 @@ GT_FUNCTION(0x08A29AD8u, MSystemConfiguration_is4x3, Word, (Game &game, u32 valu
     }
 }
 
-GT_FUNCTION(0x08A2A110u, func_08A2A110, Word, (Game &game)) {
+GT_FUNCTION(0x08A2A110u, mGameObjectManager_the_class, Word, (Game &game)) {
     return g_08CF6580;
 }
 
-GT_FUNCTION(0x08A2A11Cu, func_08A2A11C, Word, (Game &game)) {
+GT_FUNCTION(0x08A2A11Cu, mGameObjectManager_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF6580 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A2A140u, func_08A2A140, Word, (Game &game)) {
+GT_FUNCTION(0x08A2A140u, mGameObjectManager_forget_class, Word, (Game &game)) {
     g_08CF6580 = 0u;
     return ((data_08CFE580) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A2A14Cu, func_08A2A14C, Word, (Game &game)) {
-    return func_08A2A110(game);
+    return mGameObjectManager_the_class(game);
 }
 
 // func_08A2A154(this): SlotObject_construct(this), vtable 0x08CBBAB0, +0x14 = 0.
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A2A188u, func_08A2A188, Void, (Game &game, Ptr<mGameObjectManage
     self->f14 = 0u;
 }
 
-GT_FUNCTION(0x08A2A1BCu, func_08A2A1BC, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A2A1BCu, mGameObjectManager_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -174,12 +174,12 @@ GT_FUNCTION(0x08A2A4B0u, func_08A2A4B0, Word, (Game &game, Ptr<mGameObjectManage
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x08A2A4C0u, func_08A2A4C0, Word, (Game &game, Ptr<mGameObjectManager> self)) {
+GT_FUNCTION(0x08A2A4C0u, mGameObjectManager_destroy, Word, (Game &game, Ptr<mGameObjectManager> self)) {
     self->f0 = methods_08CBBAB0;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x08A2A4D0u, func_08A2A4D0, Void, (Game &game, Ptr<mGameObjectManager> self)) {
+GT_FUNCTION(0x08A2A4D0u, mGameObjectManager_destroy_and_free, Void, (Game &game, Ptr<mGameObjectManager> self)) {
     self->f0 = methods_08CBBAB0;
     GuestResult result;
     {
@@ -362,7 +362,7 @@ GT_FUNCTION(0x08A2B004u, MSystemUtility_joinAdHoc, Word, (Game &game, u32 result
     if (value == 0u) {
         started = func_08ACBD20(game, pointer_cast<Object_08ACB910>(&state), 0u, 0u);
     } else {
-        const u32 first_class = func_08A6BF34(game);
+        const u32 first_class = hString_the_class(game);
         if (gt_game_isInstanceOf(game, value, first_class) != 0u) {
             u32 option = 0u;
             if (wanted == 2) {
@@ -378,7 +378,7 @@ GT_FUNCTION(0x08A2B004u, MSystemUtility_joinAdHoc, Word, (Game &game, u32 result
         } else {
             value = values->f0;
             if (value == 0u) gt_core_null_object_check(game);
-            const u32 second_class = func_08A80ED0(game);
+            const u32 second_class = hMap_the_class(game);
             if (gt_game_isInstanceOf(game, value, second_class) == 0u) {
                 answer(0xCu, 0u);
                 return func_08ACC0F4(game, &state);

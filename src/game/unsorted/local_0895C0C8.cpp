@@ -45,7 +45,7 @@ GT_FUNCTION(0x0895C0C8u, func_0895C0C8, Word, (Game &game, Ptr<Car> owner)) {
 // Destructor of self: sets vtable 0x08CCB980, destroys the elements of the vector at +0x24 from the end down (virtual
 // +0xC then +4 on each), releases the objects at +0x3C, +0x54 and +0x4C, frees the vector storage, releases +0x1C and
 // calls 0x08A780B0(self).
-GT_FUNCTION(0x08A63A6Cu, func_08A63A6C, Word, (Game &game, Ptr<hThread> self)) {
+GT_FUNCTION(0x08A63A6Cu, hThread_destroy, Word, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);
     self->f0 = methods_08CCB980;

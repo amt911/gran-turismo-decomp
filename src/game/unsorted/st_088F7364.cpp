@@ -170,7 +170,7 @@ GT_FUNCTION(0x08AB4EE8u, func_08AB4EE8, Word, (Game &game, Ptr<Object_08808D54> 
     if (data - 0xCu != &g_08D74FD0 && signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, data - 0xCu);
     }
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);

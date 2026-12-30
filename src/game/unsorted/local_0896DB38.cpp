@@ -22,7 +22,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 } // namespace
 
 // 0x0896DB38: the same wrapper, reading through func_08968770.
-GT_FUNCTION(0x0896DB38u, func_0896DB38, Word, (Game &game, u32 value, u32)) {
+GT_FUNCTION(0x0896DB38u, mWidget_prev_window, Word, (Game &game, u32 value, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {

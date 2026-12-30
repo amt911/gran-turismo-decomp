@@ -45,7 +45,7 @@ GT_FUNCTION(0x0883B950u, func_0883B950, DoubleWord, (Game &game, Ptr<Object_0883
     GT_FRAME(0x20u);
     const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
-    const u32 type = func_08A6BF34(game);
+    const u32 type = hString_the_class(game);
     const u32 is_instance = gt_game_isInstanceOf(game, value, type);
     const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);

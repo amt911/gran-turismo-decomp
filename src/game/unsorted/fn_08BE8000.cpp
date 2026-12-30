@@ -38,12 +38,12 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08BE8294u, func_08BE8294, Word, (Game &game, Ptr<mEnterEvent> self)) {
+GT_FUNCTION(0x08BE8294u, mEnterEvent_destroy, Word, (Game &game, Ptr<mEnterEvent> self)) {
     self->f0 = methods_08CC75A8;
     return func_08965A3C(game, pointer_cast<Object_08965984>(self));
 }
 
-GT_FUNCTION(0x08BE82A4u, func_08BE82A4, Void, (Game &game, Ptr<mEnterEvent> self)) {
+GT_FUNCTION(0x08BE82A4u, mEnterEvent_destroy_and_free, Void, (Game &game, Ptr<mEnterEvent> self)) {
     self->f0 = methods_08CC75A8;
     GuestResult result;
     {
@@ -53,17 +53,17 @@ GT_FUNCTION(0x08BE82A4u, func_08BE82A4, Void, (Game &game, Ptr<mEnterEvent> self
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08BE82E0u, func_08BE82E0, Word, (Game &game, Ptr<mLeaveEvent> self)) {
+GT_FUNCTION(0x08BE82E0u, mLeaveEvent_destroy, Word, (Game &game, Ptr<mLeaveEvent> self)) {
     self->f0 = methods_08CC75A8;
     return func_08965A3C(game, pointer_cast<Object_08965984>(self));
 }
 
-GT_FUNCTION(0x08BE82F0u, func_08BE82F0, Word, (Game &game, Ptr<mButtonPressEvent> self)) {
+GT_FUNCTION(0x08BE82F0u, mButtonPressEvent_destroy, Word, (Game &game, Ptr<mButtonPressEvent> self)) {
     self->f0 = methods_08CC6CE0;
     return func_08965A3C(game, pointer_cast<Object_08965984>(self));
 }
 
-GT_FUNCTION(0x08BE8300u, func_08BE8300, Void, (Game &game, Ptr<mButtonPressEvent> self)) {
+GT_FUNCTION(0x08BE8300u, mButtonPressEvent_destroy_and_free, Void, (Game &game, Ptr<mButtonPressEvent> self)) {
     self->f0 = methods_08CC6CE0;
     GuestResult result;
     {
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08BE8300u, func_08BE8300, Void, (Game &game, Ptr<mButtonPressEvent
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08BE833Cu, func_08BE833C, Word, (Game &game, Ptr<mButtonReleaseEvent> self)) {
+GT_FUNCTION(0x08BE833Cu, mButtonReleaseEvent_destroy, Word, (Game &game, Ptr<mButtonReleaseEvent> self)) {
     self->f0 = methods_08CC6CE0;
     return func_08965A3C(game, pointer_cast<Object_08965984>(self));
 }
@@ -197,11 +197,11 @@ GT_FUNCTION(0x08BE8700u, func_08BE8700, Void, (Game &game, Ptr<Object_08BE5A78> 
     vector->f0 = pointer_cast<Object_089A0774>(block);
 }
 
-// func_08BE8B78(this): this[0] = vtable 0x08CC9628; when this[0x24] is not null gt_core_object_release_weak(this[0x24]); func_08965A3C(this); then the tail call
+// mKeyPressEvent_destroy_and_free(this): this[0] = vtable 0x08CC9628; when this[0x24] is not null gt_core_object_release_weak(this[0x24]); func_08965A3C(this); then the tail call
 // free_memory(this, 0x40, 4) frees the block.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null this[0x24] (the `beqz` lands on `jal func_08965A3C`; its delay slot only
 // sets a0 = v1).
-GT_FUNCTION(0x08BE8B78u, func_08BE8B78, Void, (Game &game, Ptr<mKeyPressEvent> self)) {
+GT_FUNCTION(0x08BE8B78u, mKeyPressEvent_destroy_and_free, Void, (Game &game, Ptr<mKeyPressEvent> self)) {
     {
         GT_FRAME(0x10u);
         const u32 held = self->f24;
@@ -331,11 +331,11 @@ GT_FUNCTION(0x08BE8D40u, func_08BE8D40, Word, (Game &, u32 self)) {
     return self + 204u;
 }
 
-GT_FUNCTION(0x08BE8D48u, func_08BE8D48, Word, (Game &)) {
+GT_FUNCTION(0x08BE8D48u, hStream_empty_text, Word, (Game &)) {
     return data_08C8B5D4;
 }
 
-GT_FUNCTION(0x08BE8D54u, func_08BE8D54, Word, (Game &)) {
+GT_FUNCTION(0x08BE8D54u, hStream_object_size, Word, (Game &)) {
     return 28u;
 }
 
@@ -345,37 +345,37 @@ GT_FUNCTION(0x08BE8D5Cu, func_08BE8D5C, Void, (Game &)) {
 GT_FUNCTION(0x08BE8D64u, func_08BE8D64, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08BE8D6Cu, func_08BE8D6C, Word, (Game &game, Ptr<hStream> self)) {
+GT_FUNCTION(0x08BE8D6Cu, hStream_get_class, Word, (Game &game, Ptr<hStream> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08A719AC(game);
+    if (value == 0u) return hStream_the_class(game);
     return value;
 }
 
-GT_FUNCTION(0x08BE8D88u, func_08BE8D88, Word, (Game &)) {
+GT_FUNCTION(0x08BE8D88u, hStreamReader_empty_text, Word, (Game &)) {
     return data_08C8B5D4;
 }
 
-GT_FUNCTION(0x08BE8D94u, func_08BE8D94, Word, (Game &)) {
+GT_FUNCTION(0x08BE8D94u, hStreamReader_object_size, Word, (Game &)) {
     return 36u;
 }
 
-GT_FUNCTION(0x08BE8D9Cu, func_08BE8D9C, Word, (Game &game, Ptr<hStreamReader> self)) {
+GT_FUNCTION(0x08BE8D9Cu, hStreamReader_get_class, Word, (Game &game, Ptr<hStreamReader> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08A70C44(game);
+    if (value == 0u) return hStreamReader_the_class(game);
     return value;
 }
 
-GT_FUNCTION(0x08BE8DB8u, func_08BE8DB8, Word, (Game &)) {
+GT_FUNCTION(0x08BE8DB8u, hStreamWriter_empty_text, Word, (Game &)) {
     return data_08C8B5D4;
 }
 
-GT_FUNCTION(0x08BE8DC4u, func_08BE8DC4, Word, (Game &)) {
+GT_FUNCTION(0x08BE8DC4u, hStreamWriter_object_size, Word, (Game &)) {
     return 28u;
 }
 
-GT_FUNCTION(0x08BE8DCCu, func_08BE8DCC, Word, (Game &game, Ptr<hStreamWriter> self)) {
+GT_FUNCTION(0x08BE8DCCu, hStreamWriter_get_class, Word, (Game &game, Ptr<hStreamWriter> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08A701B8(game);
+    if (value == 0u) return hStreamWriter_the_class(game);
     return value;
 }
 
@@ -780,11 +780,11 @@ GT_FUNCTION(0x08BE9C88u, func_08BE9C88, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08BE9F68u, func_08BE9F68, Void, (Game &game, u32 self)) {
-    func_0896BABC(game, self + 0xFFFFFFC8u);
+    mWidget_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BE9F70u, func_08BE9F70, Word, (Game &game, u32 self)) {
-    return func_0896BB6C(game, self + 0xFFFFFFC8u);
+    return mWidget_destroy(game, self + 0xFFFFFFC8u);
 }
 
 // func_XXXXXXXX (pair call A: the pair at STATIC and the pair a2 points to are copied to the stack and CALLEE gets pointers to both.)

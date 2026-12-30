@@ -33,7 +33,7 @@ u32 virtual_name_assign_u32(Game &game, u32 self, u32 source, u32 message, u32 s
 
 } // namespace
 
-GT_FUNCTION(0x08A789D8u, func_08A789D8, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08A789D8u, hObject_rc_size, Word, (Game &game, u32 self, u32 source)) {
     return virtual_name_assign_u32(game, self, source, text_08CB0E38, 0x14u, 0x08A85B1Cu);
 }
 

@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A1F8FCu, MAX_LAPTIME1000_GetMoneyString, Void, (Game &game, u32 
     if (count <= 0) return;
     const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
-    const u32 type = func_08A82A5C(game);
+    const u32 type = hLong_the_class(game);
     const bool is_instance = gt_game_isInstanceOf(game, value, type) != 0u;
     const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A2E128u, MPDINetwork_setupTimeout, Void, (Game &game, u32, u32, 
 
 // (result holder, object ref): makes a second object with 0x08A3F988, copies the member +0x14 (through its virtual +0x10)
 // and the 0xED bytes at +0x18 from the source into it, and returns it in the holder.
-GT_FUNCTION(0x08A3FE08u, func_08A3FE08, Word, (Game &game, u32 out, u32 source_reference)) {
+GT_FUNCTION(0x08A3FE08u, mGamePort_data, Word, (Game &game, u32 out, u32 source_reference)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, source_holder, 0u);
     GT_LOCAL(u32, clone_holder, 4u);

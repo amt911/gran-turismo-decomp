@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A2D068u, func_08A2D068, Void, (Game &game, Ptr<u32> self)) {
 }
 
 // Destructor of the object at a0: releases its member (+0x14, owner at +0x18), runs 0x08A780B0 and frees the 0x1C bytes.
-GT_FUNCTION(0x08A2D5A0u, func_08A2D5A0, Void, (Game &game, Ptr<mPDINetworkUserId> self)) {
+GT_FUNCTION(0x08A2D5A0u, mPDINetworkUserId_destroy_and_free, Void, (Game &game, Ptr<mPDINetworkUserId> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBE6A0;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A2D610u, func_08A2D610, Word, (Game &game, Ptr<Object_08808D54> 
         const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

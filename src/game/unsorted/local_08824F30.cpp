@@ -30,7 +30,7 @@ using namespace structured;
 
 namespace {
 
-// func_08B851D0 / func_08B87514(o, p) -> o: the virtual +0x9C of p, called with (o, p).
+// hModule_get_item / hMap_get_item(o, p) -> o: the virtual +0x9C of p, called with (o, p).
 u32 virtual_of_second(Game &game, u32 first, u32 second) {
     GT_FRAME(0x10u);
     (void)call_virtual(game, second, 0x9Cu, {first, second});
@@ -132,13 +132,13 @@ GT_FUNCTION(0x08ADC27Cu, func_08ADC27C, Void, (Game &game, u32 object, u32 nonze
     }
 }
 
-// func_08B851D0(o, p) -> o: calls p's virtual +0x9C with (o, p) and returns o.
-GT_FUNCTION(0x08B851D0u, func_08B851D0, Word, (Game &game, u32 first, u32 second)) {
+// hModule_get_item(o, p) -> o: calls p's virtual +0x9C with (o, p) and returns o.
+GT_FUNCTION(0x08B851D0u, hModule_get_item, Word, (Game &game, u32 first, u32 second)) {
     return virtual_of_second(game, first, second);
 }
 
-// func_08B87514(o, p) -> o: calls p's virtual +0x9C with (o, p) and returns o.
-GT_FUNCTION(0x08B87514u, func_08B87514, Word, (Game &game, Ptr<Object_08A80F84> first, u32 second)) {
+// hMap_get_item(o, p) -> o: calls p's virtual +0x9C with (o, p) and returns o.
+GT_FUNCTION(0x08B87514u, hMap_get_item, Word, (Game &game, Ptr<Object_08A80F84> first, u32 second)) {
     return virtual_of_second(game, first, second);
 }
 

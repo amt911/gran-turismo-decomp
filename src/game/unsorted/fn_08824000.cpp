@@ -24,24 +24,24 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x0882462Cu, func_0882462C, Word, (Game &game)) {
+GT_FUNCTION(0x0882462Cu, mRaceOperator_the_class, Word, (Game &game)) {
     return g_08CE2B34;
 }
 
-GT_FUNCTION(0x08824638u, func_08824638, Word, (Game &game)) {
+GT_FUNCTION(0x08824638u, mRaceOperator_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CE2B34 = result;
     return result;
 }
 
-GT_FUNCTION(0x0882465Cu, func_0882465C, Word, (Game &game)) {
+GT_FUNCTION(0x0882465Cu, mRaceOperator_forget_class, Word, (Game &game)) {
     g_08CE2B34 = 0u;
     return ((data_08CEAB34) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08824668u, func_08824668, Word, (Game &game)) {
-    return func_0882462C(game);
+    return mRaceOperator_the_class(game);
 }
 
 // func_08886AB0 with other constants:
@@ -67,7 +67,7 @@ GT_FUNCTION(0x088246C0u, func_088246C0, Void, (Game &game, Ptr<mRaceOperator> se
 GT_FUNCTION(0x08824710u, func_08824710, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08824718u, func_08824718, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08824718u, mRaceOperator_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -253,13 +253,13 @@ GT_FUNCTION(0x08825010u, func_08825010, Word, (Game &game, Ptr<mRaceOperator> se
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x08825020u, func_08825020, Word, (Game &game, Ptr<mRaceOperator> self)) {
+GT_FUNCTION(0x08825020u, mRaceOperator_destroy, Word, (Game &game, Ptr<mRaceOperator> self)) {
     self->f0 = methods_08CBD458;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-// func_08835DA0 with other constants:
-GT_FUNCTION(0x08825030u, func_08825030, Void, (Game &game, Ptr<mRaceOperator> self)) {
+// mRaceSound_destroy_and_free with other constants:
+GT_FUNCTION(0x08825030u, mRaceOperator_destroy_and_free, Void, (Game &game, Ptr<mRaceOperator> self)) {
     self->f0 = methods_08CBD458;
     GuestResult result;
     {
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08825030u, func_08825030, Void, (Game &game, Ptr<mRaceOperator> se
 }
 
 // Registers the script class of the race operator on `self`: stores its class name through virtual method 0x108, keeps a weak
-// reference to the handle of func_08A76A94 at +0x38, then registers its constructor, destructor, methods and properties by name.
+// reference to the handle of hObject_the_class at +0x38, then registers its constructor, destructor, methods and properties by name.
 GT_FUNCTION(0x0882506Cu, func_0882506C, Word, (Game &game, Ptr<Object_08808D54> self)) {
     static constexpr u32 methods[][2] = {
         {text_08C99B94, 0x08824E88u}, {text_08C99BA4, 0x08825848u}, {text_08C99BB0, 0x088258D4u}, {text_08C99BBC, 0x08824E38u},
@@ -304,7 +304,7 @@ GT_FUNCTION(0x0882506Cu, func_0882506C, Word, (Game &game, Ptr<Object_08808D54> 
     if (representation != &g_08D74FD0) {
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, representation);
     }
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

@@ -193,7 +193,7 @@ GT_FUNCTION(0x08A52C1Cu, func_08A52C1C, Word, (Game &game, Ptr<Object_08808D54> 
             String_free_block(game, header);
         }
     }
-    const Ptr<Object_08808D54> created = func_08A7BC7C(game);
+    const Ptr<Object_08808D54> created = hModule_the_class(game);
     if (created != 0u) gt_core_object_retain_weak(game, created);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);

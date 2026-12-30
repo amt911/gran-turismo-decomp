@@ -44,7 +44,7 @@ u32 flag_or_factor(Game &game, u32 output, u32 object_holder, s32 mode, u32 sour
 
 } // namespace
 
-GT_FUNCTION(0x08981120u, func_08981120, Word, (Game &game, u32 output, u32 object_holder, s32 mode, Ptr<Object_08981120_3> source)) {
+GT_FUNCTION(0x08981120u, mToolTipFace_clut, Word, (Game &game, u32 output, u32 object_holder, s32 mode, Ptr<Object_08981120_3> source)) {
     return flag_or_factor(game, output, object_holder, mode, source, 0x0897E844u, text_08CA3400, text_08CA3390, 0x160u, /*reload_a1=*/true);
 }
 

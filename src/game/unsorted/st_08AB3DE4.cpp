@@ -17,21 +17,21 @@ using namespace structured;
 
 // Tail-calls 0x08AB3D94 with a0 = 1 and a1 = 0xFFFF; no arguments read.
 GT_FUNCTION(0x08AB3DE4u, func_08AB3DE4, Word, (Game &game)) {
-    return func_08AB3D94(game, 1u, 0xFFFFu);
+    return hRegexp_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08AB4248 with a0 = word at 0x08CFF90C (the address is left in v0).
-GT_FUNCTION(0x08AB43A8u, func_08AB43A8, Word, (Game &game)) {
+GT_FUNCTION(0x08AB43A8u, hRegexp_fill_class, Word, (Game &game)) {
     return func_08AB4248(game, g_08CFF90C);
 }
 
 // Tail-calls 0x08AB4B78 with a0 = 1 and a1 = 0xFFFF; no arguments read.
 GT_FUNCTION(0x08AB4BC8u, func_08AB4BC8, Word, (Game &game)) {
-    return func_08AB4B78(game, 1u, 0xFFFFu);
+    return hNumeric_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08AB4EE8 with a0 = word at 0x08CFF928 (the address is left in v0).
-GT_FUNCTION(0x08AB4FE0u, func_08AB4FE0, Word, (Game &game)) {
+GT_FUNCTION(0x08AB4FE0u, hNumeric_fill_class, Word, (Game &game)) {
     return func_08AB4EE8(game, g_08CFF928);
 }
 
@@ -42,21 +42,21 @@ GT_FUNCTION(0x08AB5510u, func_08AB5510, Word, (Game &game, Ptr<Object_08AB5510> 
 
 // Tail-calls 0x08AB5558 with a0 = 1 and a1 = 0xFFFF; no arguments read.
 GT_FUNCTION(0x08AB55A8u, func_08AB55A8, Word, (Game &game)) {
-    return func_08AB5558(game, 1u, 0xFFFFu);
+    return hBinaryWriter_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08AB5B2C with a0 = word at 0x08CFF948 (the address is left in v0).
-GT_FUNCTION(0x08AB5E44u, func_08AB5E44, Word, (Game &game)) {
+GT_FUNCTION(0x08AB5E44u, hBinaryWriter_fill_class, Word, (Game &game)) {
     return func_08AB5B2C(game, g_08CFF948);
 }
 
 // Tail-calls 0x08AB5FE8 with a0 = 1 and a1 = 0xFFFF; no arguments read.
 GT_FUNCTION(0x08AB6038u, func_08AB6038, Word, (Game &game)) {
-    return func_08AB5FE8(game, 1u, 0xFFFFu);
+    return hBinaryReader_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08AB6654 with a0 = word at 0x08CFF964 (the address is left in v0).
-GT_FUNCTION(0x08AB6958u, func_08AB6958, Word, (Game &game)) {
+GT_FUNCTION(0x08AB6958u, hBinaryReader_fill_class, Word, (Game &game)) {
     return func_08AB6654(game, g_08CFF964);
 }
 

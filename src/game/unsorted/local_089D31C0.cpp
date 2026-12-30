@@ -51,7 +51,7 @@ GT_FUNCTION(0x089D31C0u, func_089D31C0, Word, (Game &game, Ptr<Object_08808D54> 
         if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     }
 
-    const Ptr<Object_08808D54> linked = func_08994F90(game);
+    const Ptr<Object_08808D54> linked = mScrollRange_the_class(game);
     if (linked != 0u) gt_core_object_retain_weak(game, linked);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

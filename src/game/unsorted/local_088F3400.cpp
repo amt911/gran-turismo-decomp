@@ -98,12 +98,12 @@ GT_FUNCTION(0x089C36D4u, func_089C36D4, Word, (Game &game, Ptr<mMotionEvent> sel
 }
 
 // Calls func_08B6EF68 with the words at self + 0x18 and self + 0x1C, returning the v0 it leaves.
-GT_FUNCTION(0x08A82CA0u, func_08A82CA0, Word, (Game &game, Ptr<hLong> self)) {
+GT_FUNCTION(0x08A82CA0u, hLong_to_float, Word, (Game &game, Ptr<hLong> self)) {
     return fields_call(game, self, 24u, 28u, 0x08B6EF68u);
 }
 
 // Calls func_08B71EC8 with the words at self + 0x18 and self + 0x1C, returning the v0 it leaves.
-GT_FUNCTION(0x08A8AB58u, func_08A8AB58, Word, (Game &game, Ptr<hDouble> self)) {
+GT_FUNCTION(0x08A8AB58u, hDouble_to_float, Word, (Game &game, Ptr<hDouble> self)) {
     return fields_call(game, self, 24u, 28u, 0x08B71EC8u);
 }
 

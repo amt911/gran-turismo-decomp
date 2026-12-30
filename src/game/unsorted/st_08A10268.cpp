@@ -82,7 +82,7 @@ static void store_answer_357(Game &game, u32 source, s32 count, u32 holder, u32 
 
 // Destructor of the object in a0: resets its two vtables, releases the weak object at +0x74 and the four holders at
 // +0x64..+0x70, then goes on into 0x089BBAC8.
-GT_FUNCTION(0x08A10268u, func_08A10268, Word, (Game &game, Ptr<mActor> self)) {
+GT_FUNCTION(0x08A10268u, mActor_destroy, Word, (Game &game, Ptr<mActor> self)) {
     {
         GT_FRAME(0x10u);
         const u32 owner = word(game, self + 0x74u);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A11D04u, func_08A11D04, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, &text, text_08CA98D8, frame.at(1u));
     call_pointer(game, method, {self, address_of(text)});
     release_text_357(game.rt, game.ctx, address_of(text), frame.at(0u));
-    const u32 handle = func_08965418(game);
+    const u32 handle = mWidgetEvent_the_class(game);
     replace_held_357(game.rt, game.ctx, self, handle);
     func_08B8850C(game, self, &g_08CF6F14, 0x08A11C60u);
     return func_08B8A004(game, self, table_08CF6F24, 0x08A11A98u);
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08A14980u, func_08A14980, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, &text, text_08CA9A6C, frame.at(1u));
     call_pointer(game, method, {self, address_of(text)});
     release_text_357(game.rt, game.ctx, address_of(text), frame.at(0u));
-    const u32 handle = func_08A2A110(game);
+    const u32 handle = mGameObjectManager_the_class(game);
     replace_held_357(game.rt, game.ctx, self, handle);
     func_08B8850C(game, self, &g_08CF6F14, 0x08A14940u);
     func_08B87108(game, self, text_08CA9AAC, 0x08A14FF0u);

@@ -306,7 +306,7 @@ GT_FUNCTION(0x0883E9A8u, MSpecDB_getRaceCode, Void, (Game &game, u32 destination
     if (signed_of(argc) <= 0) return;
     const u32 checked = args->f0;
     if (checked == 0u) gt_core_null_object_check(game);
-    const u32 type = func_08A6BF34(game);
+    const u32 type = hString_the_class(game);
     const u32 matches = gt_game_isInstanceOf(game, checked, type);
     const u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);

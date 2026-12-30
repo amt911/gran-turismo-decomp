@@ -56,7 +56,7 @@ u32 register_component(Game &game, u32 object, Frame &frame, const ComponentSite
     }
 
     {
-        const u32 result = func_089D8374(game);
+        const u32 result = mInterpolator_the_class(game);
         answer = result;
     }
     const u32 result = answer;

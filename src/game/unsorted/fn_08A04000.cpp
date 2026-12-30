@@ -76,12 +76,12 @@ GT_FUNCTION(0x08A04514u, func_08A04514, Word, (Game &game, Ptr<mColorObject> sel
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x08A04524u, func_08A04524, Word, (Game &game, Ptr<mColorObject> self)) {
+GT_FUNCTION(0x08A04524u, mColorObject_destroy, Word, (Game &game, Ptr<mColorObject> self)) {
     self->f0 = methods_08CBBE10;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x08A04534u, func_08A04534, Void, (Game &game, Ptr<mColorObject> self)) {
+GT_FUNCTION(0x08A04534u, mColorObject_destroy_and_free, Void, (Game &game, Ptr<mColorObject> self)) {
     self->f0 = methods_08CBBE10;
     GuestResult result;
     {
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A04860u, func_08A04860, Word, (Game &game, Ptr<Object_08808D54> 
         const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, data - 0xCu);
     }
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -169,22 +169,22 @@ GT_FUNCTION(0x08A04860u, func_08A04860, Word, (Game &game, Ptr<Object_08808D54> 
     return func_08C108DC(game, self, text_08CA8E00, &local_8, 0u);
 }
 
-GT_FUNCTION(0x08A04BD0u, func_08A04BD0, Word, (Game &game)) {
+GT_FUNCTION(0x08A04BD0u, mColorInterpolator_the_class, Word, (Game &game)) {
     return g_08CF5DC8;
 }
 
 GT_FUNCTION(0x08A04BDCu, func_08A04BDC, Word, (Game &game)) {
-    return func_08A04BD0(game);
+    return mColorInterpolator_the_class(game);
 }
 
-GT_FUNCTION(0x08A04BE4u, func_08A04BE4, Word, (Game &game)) {
+GT_FUNCTION(0x08A04BE4u, mColorInterpolator_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF5DC8 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A04C08u, func_08A04C08, Word, (Game &game)) {
+GT_FUNCTION(0x08A04C08u, mColorInterpolator_forget_class, Word, (Game &game)) {
     g_08CF5DC8 = 0u;
     return ((data_08CFDDC8) & 0xFFFF0000u);
 }
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08A04C78u, func_08A04C78, Word, (Game &game, Ptr<Object_089D76A8> 
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
-GT_FUNCTION(0x08A04CB4u, func_08A04CB4, Word, (Game &game, u32 initialise, u32 priority)) {
+GT_FUNCTION(0x08A04CB4u, mColorInterpolator_enlist_class, Word, (Game &game, u32 initialise, u32 priority)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08C109D0_2, local_0, 0u);
     GT_LOCAL(Object_08C109D0_2, local_8, 8u);
@@ -437,9 +437,9 @@ GT_FUNCTION(0x08A05214u, func_08A05214, Word, (Game &game, Ptr<mColorInterpolato
     return 2u;
 }
 
-// func_08A057F0(this): vtables 0x08CC7188 / +0x38 0x08CC738C, func_08BE5C58(the array +0xA8, its end +0xAC, &local), the array's 32-byte records freed
+// mColorInterpolator_destroy_and_free(this): vtables 0x08CC7188 / +0x38 0x08CC738C, func_08BE5C58(the array +0xA8, its end +0xAC, &local), the array's 32-byte records freed
 // (free_memory(array, bytes, 4)) when set, func_089D8D30(this), then free_memory(this, 184, 4).
-GT_FUNCTION(0x08A057F0u, func_08A057F0, Void, (Game &game, Ptr<mColorInterpolator> self)) {
+GT_FUNCTION(0x08A057F0u, mColorInterpolator_destroy_and_free, Void, (Game &game, Ptr<mColorInterpolator> self)) {
     self->f0 = pointer_cast<Object_08A04C14_0>(methods_08CC71A0);
     self->f38 = methods_08CC738C;
     GT_FRAME(0x20u);
@@ -450,7 +450,7 @@ GT_FUNCTION(0x08A057F0u, func_08A057F0, Void, (Game &game, Ptr<mColorInterpolato
     (void)free_memory(game, self);
 }
 
-GT_FUNCTION(0x08A05884u, func_08A05884, Word, (Game &game, Ptr<mColorInterpolator> self)) {
+GT_FUNCTION(0x08A05884u, mColorInterpolator_destroy, Word, (Game &game, Ptr<mColorInterpolator> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_08A04C14_0>(methods_08CC71A0);
     self->f38 = methods_08CC738C;
@@ -586,12 +586,12 @@ GT_FUNCTION(0x08A06418u, func_08A06418, Word, (Game &game, Ptr<mColorInterpolato
     return func_08C111CC(game, address_of(self->fA8), self->fA8.f0 + offset);
 }
 
-// func_08A06444(this, const source *other): func_089D8974(this, other), then the list +0xA8 copied from the
+// mColorInterpolator_copy_from(this, const source *other): mInterpolator_copy_from(this, other), then the list +0xA8 copied from the
 // other's (func_08C11318).
-GT_FUNCTION(0x08A06444u, func_08A06444, Void, (Game &game, Ptr<mColorInterpolator> self, Ptr<Object_08835168_1> other)) {
+GT_FUNCTION(0x08A06444u, mColorInterpolator_copy_from, Void, (Game &game, Ptr<mColorInterpolator> self, Ptr<Object_08835168_1> other)) {
     {
         GT_FRAME(0x10u);
-        (void)func_089D8974(game, pointer_cast<mInterpolator>(self), other);
+        (void)mInterpolator_copy_from(game, pointer_cast<mInterpolator>(self), other);
     }
     if (other == 0u || self + 168u == other + 168u) return;
     func_08C11318(game, address_of(self->fA8), address_of(other->fA8));
@@ -674,24 +674,24 @@ GT_FUNCTION(0x08A06BF8u, func_08A06BF8, Word, (Game &game, Ptr<Object_08A05490> 
     return func_08A05490(game, self, record);
 }
 
-GT_FUNCTION(0x08A06E14u, func_08A06E14, Word, (Game &game)) {
+GT_FUNCTION(0x08A06E14u, mColorFace_the_class, Word, (Game &game)) {
     return g_08CF5E44;
 }
 
-GT_FUNCTION(0x08A06E20u, func_08A06E20, Word, (Game &game)) {
+GT_FUNCTION(0x08A06E20u, mColorFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF5E44 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A06E44u, func_08A06E44, Word, (Game &game)) {
+GT_FUNCTION(0x08A06E44u, mColorFace_forget_class, Word, (Game &game)) {
     g_08CF5E44 = 0u;
     return ((data_08CFDE44) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A06E50u, func_08A06E50, Word, (Game &game)) {
-    return func_08A06E14(game);
+    return mColorFace_the_class(game);
 }
 
 GT_FUNCTION(0x08A06E58u, func_08A06E58, Word, (Game &game, Ptr<Object_089E1F4C> self, Ptr<Object_08A06E58_1> pointer, u32 argument_value)) {
@@ -760,7 +760,7 @@ GT_FUNCTION(0x08A06FB8u, func_08A06FB8, Word, (Game &, Ptr<Object_089BE884> obje
 // With command == 1 and value == 0xFFFF: registers seventeen name/constant table entries (a word pair copied out of each
 // source pair into a stack slot, then one four-argument call per entry). On the two early exits the result is the constant
 // the guard compared, else the last call's result.
-GT_FUNCTION(0x08A06FC0u, func_08A06FC0, Word, (Game &game, u32 command, u32 value)) {
+GT_FUNCTION(0x08A06FC0u, mColorFace_enlist_class, Word, (Game &game, u32 command, u32 value)) {
     if (command != 1u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;
 

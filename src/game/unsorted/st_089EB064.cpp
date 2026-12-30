@@ -225,7 +225,7 @@ GT_FUNCTION(0x089EEA4Cu, MGraphFace_changePoints, Void, (Game &game, u32, u32 re
 
 // Initialises `self` (a0): resets the holders at +0x240/+0x244, runs the base setup and, with a `source` (a1), copies its
 // settings from +0x22C to +0x264.
-GT_FUNCTION(0x089F01F4u, func_089F01F4, Void, (Game &game, Ptr<mGraphFace> self, Ptr<Object_0896E9F4_1> source)) {
+GT_FUNCTION(0x089F01F4u, mGraphFace_copy_from, Void, (Game &game, Ptr<mGraphFace> self, Ptr<Object_0896E9F4_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, first, 4u);
     func_089E4C14(game, &first, &g_08CF6ED8);
@@ -235,7 +235,7 @@ GT_FUNCTION(0x089F01F4u, func_089F01F4, Void, (Game &game, Ptr<mGraphFace> self,
     func_089E4C14(game, &second, &g_08CF6ED8);
     if (self + 0x244u != address_of(second)) gt_core_holder_reset(game, self + 0x244u, second);
     gt_core_holder_destroy(game, &second);
-    func_089E1F4C(game, pointer_cast<Object_089E1F4C>(self), source);
+    mImageFace_copy_from(game, pointer_cast<Object_089E1F4C>(self), source);
     if (source == 0u) return;
 
     const u32 field_234 = word(game, source + 0x234u);

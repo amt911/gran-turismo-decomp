@@ -369,7 +369,7 @@ GT_FUNCTION(0x08998838u, func_08998838, Word, (Game &game, Ptr<Object_089699D8> 
     const Ptr<u32> slot_target = self + 0x184u;
     Ptr<Object_08998838_entry> entry = self->f90;
     while (entry != 0u) {
-        const u32 kind = func_089D8374(game);
+        const u32 kind = mInterpolator_the_class(game);
         if (gt_game_isInstanceOf(game, entry, kind) != 0u) {
             String_from_text(game, frame.at(4u), text_08CA4420, frame.at(1u));
             const Ptr<Object_08838DA8_1> text = word(game, frame.at(4u));
@@ -537,7 +537,7 @@ GT_FUNCTION(0x089FB5B4u, func_089FB5B4, Void, (Game &game, Ptr<Object_089FB5B4> 
 
 // MDomNode_addAttribute(a0, key, count, args): nothing when count <= 0. With count 1: func_08A40E90(tmp1, key) gives a target
 // (checked), args[0]'s virtual slot 0xC fills tmp2, func_08A40C14(tmp3, 0x08CF6ED8) a constant, func_08A430A8(target, tmp2,
-// tmp3) takes them. With count >= 2: when gt_game_isInstanceOf(args[1], func_08A40AD0()) holds, the same with tmp3 made from slot
+// tmp3) takes them. With count >= 2: when gt_game_isInstanceOf(args[1], mDomNode_the_class()) holds, the same with tmp3 made from slot
 // 0xC of args[1] by func_08A40E90 (via the address args + 4); otherwise both args[0] and args[1] fill a pair of temporaries
 // for func_08A43288(target, tmp_a, tmp_b). Temporaries are destroyed or released (strings) on the way out.
 GT_FUNCTION(0x08A43398u, MDomNode_addAttribute, Void, (Game &game, u32, u32 key, u32 count, Ptr<Object_08A43398_3> args)) {
@@ -571,7 +571,7 @@ GT_FUNCTION(0x08A43398u, MDomNode_addAttribute, Void, (Game &game, u32, u32 key,
         return;
     }
     const u32 second = checked(game, args->f4, text_08CADB98);
-    const u32 selector = func_08A40AD0(game);
+    const u32 selector = mDomNode_the_class(game);
     if (gt_game_isInstanceOf(game, second, selector) != 0u) {
         GT_LOCAL(u32, temporary, 0x24u);
         const Ptr<Object_08A430A8> target = target_of(&temporary);

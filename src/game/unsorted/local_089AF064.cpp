@@ -159,7 +159,7 @@ u32 build_then_call(Game &game, u32 object_holder, u32 argument_count, u32 argum
     slot18[1] = 0u;
     slot18[2] = address_of(slot18[0]);
     slot18[3] = address_of(slot18[0]);
-    const u32 entry = func_089FD934(game);
+    const u32 entry = mEvent_the_class(game);
     put(game, slot0, entry);
     call_argument = slot0;
     const u32 found = func_08BF9104(game, slot14, call_argument);

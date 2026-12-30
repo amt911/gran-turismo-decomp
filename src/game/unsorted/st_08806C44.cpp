@@ -28,9 +28,9 @@ GT_FUNCTION(0x08809650u, func_08809650, Word, (Game &game, Ptr<Object_08809650> 
         if (flag == 0u) {
             const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard)));
             if (acquired != 0u) {
-                table->f0[0u] = func_0880DB48(game);
-                table->f0[1u] = func_08809AEC(game);
-                table->f8 = func_0880B5CC(game);
+                table->f0[0u] = mRaceDisplayFace_the_class(game);
+                table->f0[1u] = mRenderControl_the_class(game);
+                table->f8 = mSceneFace_the_class(game);
                 cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
             }
         }

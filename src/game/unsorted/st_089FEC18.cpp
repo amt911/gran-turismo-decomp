@@ -33,21 +33,21 @@ GT_FUNCTION(0x089FEC18u, func_089FEC18, Word, (Game &game, u32 object)) {
 
 // Tail call of 0x089FEE40(1, 0xFFFF).
 GT_FUNCTION(0x089FEE90u, func_089FEE90, Word, (Game &game)) {
-    return func_089FEE40(game, 1u, 0xFFFFu);
+    return mCrossingEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Passes the word at 0x08CF5C44 to 0x089FEE9C.
-GT_FUNCTION(0x089FEF64u, func_089FEF64, Word, (Game &game)) {
+GT_FUNCTION(0x089FEF64u, mCrossingEvent_fill_class, Word, (Game &game)) {
     return func_089FEE9C(game, g_08CF5C44);
 }
 
 // Tail call of 0x089FF260(1, 0xFFFF).
 GT_FUNCTION(0x089FF388u, func_089FF388, Word, (Game &game)) {
-    return func_089FF260(game, 1u, 0xFFFFu);
+    return mCompositeActor_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Teardown of an object: sets its two vtables (+0 and +0x38), runs 0x089B8884 on the member at +0x78, then 0x08A101F8.
-GT_FUNCTION(0x089FFDA0u, func_089FFDA0, Word, (Game &game, Ptr<mCompositeActor> object)) {
+GT_FUNCTION(0x089FFDA0u, mCompositeActor_destroy, Word, (Game &game, Ptr<mCompositeActor> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CC73A8;
@@ -68,18 +68,18 @@ GT_FUNCTION(0x089FFF6Cu, func_089FFF6C, Word, (Game &game, u32 object)) {
 }
 
 // Passes the word at 0x08CF5C70 to 0x08A00010.
-GT_FUNCTION(0x08A001C8u, func_08A001C8, Word, (Game &game)) {
+GT_FUNCTION(0x08A001C8u, mCompositeActor_fill_class, Word, (Game &game)) {
     return func_08A00010(game, g_08CF5C70);
 }
 
 // Tail call of 0x08A00648(1, 0xFFFF).
 GT_FUNCTION(0x08A00844u, func_08A00844, Word, (Game &game)) {
-    return func_08A00648(game, 1u, 0xFFFFu);
+    return mComposite_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call of 0x08A00648(0, 0xFFFF).
 GT_FUNCTION(0x08A00850u, func_08A00850, Word, (Game &game)) {
-    return func_08A00648(game, 0u, 0xFFFFu);
+    return mComposite_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Script call on virtual slot +0x23C of the object 0x08A01338 returns; a2 = mode, a3 = the argument values.
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A027C8u, func_08A027C8, Word, (Game &game, u32 object)) {
 }
 
 // Passes the word at 0x08CF5CCC to 0x08A02D70.
-GT_FUNCTION(0x08A03070u, func_08A03070, Word, (Game &game)) {
+GT_FUNCTION(0x08A03070u, mComposite_fill_class, Word, (Game &game)) {
     return func_08A02D70(game, g_08CF5CCC);
 }
 

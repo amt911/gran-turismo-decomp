@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A58394u, func_08A58394, Void, (Game &game, Ptr<Object_08A54104_1
 // Deleting destructor of self: vtable 0x08CCB980, pops the frames of the vector at +0x24 (virtual +0xC then +0x4 each),
 // 0x08A72B94(self+0x3C), destroys the holders at +0x54 and +0x4C, empties the vector (0x08C1FBC4) and frees its storage,
 // releases the weak reference at +0x1C, runs the base destructor 0x08A780B0 and frees self (0x5C bytes).
-GT_FUNCTION(0x08A63B5Cu, func_08A63B5C, Void, (Game &game, Ptr<hThread> self)) {
+GT_FUNCTION(0x08A63B5Cu, hThread_destroy_and_free, Void, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CCB980;
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);

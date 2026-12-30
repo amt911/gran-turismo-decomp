@@ -81,7 +81,7 @@ GT_FUNCTION(0x08A396A4u, MProgress_getRemainSecond, Word, (Game &game, u32 resul
     }
 }
 
-GT_FUNCTION(0x08A3AFC8u, func_08A3AFC8, Word, (Game &game, u32 destination, u32)) {
+GT_FUNCTION(0x08A3AFC8u, mMusic_volume, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     {
         const u32 out = destination;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A3AFC8u, func_08A3AFC8, Word, (Game &game, u32 destination, u32)
     }
 }
 
-GT_FUNCTION(0x08A3B050u, func_08A3B050, Word, (Game &game, u32 destination_holder, u32)) {
+GT_FUNCTION(0x08A3B050u, mMusic_repeat, Word, (Game &game, u32 destination_holder, u32)) {
     GT_FRAME(0x20u);
     {
         const u32 out = destination_holder;

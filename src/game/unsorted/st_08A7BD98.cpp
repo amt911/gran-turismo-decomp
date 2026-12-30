@@ -41,12 +41,12 @@ using namespace st_08A7BD98;
 
 // Forwards to 0x08A7BD0C with the arguments (1, 0xFFFF).
 GT_FUNCTION(0x08A7BD98u, func_08A7BD98, Word, (Game &game)) {
-    return func_08A7BD0C(game, 1u, 0xFFFFu);
+    return hModule_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Forwards to 0x08A7BD0C with the arguments (0, 0xFFFF).
 GT_FUNCTION(0x08A7BDA4u, func_08A7BDA4, Word, (Game &game)) {
-    return func_08A7BD0C(game, 0u, 0xFFFFu);
+    return hModule_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Builds a temporary value from `first`, hands the object of a second temporary, `second` and that value to 0x08A9D890,
@@ -68,13 +68,13 @@ GT_FUNCTION(0x08A7C194u, func_08A7C194, Word, (Game &game, u32 first, u32 second
 }
 
 // Forwards to 0x08A7EF54 with the global object at 0x08CFF448.
-GT_FUNCTION(0x08A7F134u, func_08A7F134, Word, (Game &game)) {
+GT_FUNCTION(0x08A7F134u, hModule_fill_class, Word, (Game &game)) {
     return func_08A7EF54(game, g_08CFF448);
 }
 
 // Forwards to 0x08A8040C with the arguments (1, 0xFFFF).
 GT_FUNCTION(0x08A8045Cu, func_08A8045C, Word, (Game &game)) {
-    return func_08A8040C(game, 1u, 0xFFFFu);
+    return hMethodObject_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Returns 1 when `self` and the object `*slot` have equal words at +0x14 and +0x18, else 0.
@@ -92,13 +92,13 @@ GT_FUNCTION(0x08A809A8u, func_08A809A8, Word, (Game &game, u32 self, u32 slot)) 
 }
 
 // Forwards to 0x08A80D88 with the global object at 0x08CFF490.
-GT_FUNCTION(0x08A80EC4u, func_08A80EC4, Word, (Game &game)) {
+GT_FUNCTION(0x08A80EC4u, hMethodObject_fill_class, Word, (Game &game)) {
     return func_08A80D88(game, g_08CFF490);
 }
 
 // Forwards to 0x08A80F28 with the arguments (1, 0xFFFF).
 GT_FUNCTION(0x08A80F78u, func_08A80F78, Word, (Game &game)) {
-    return func_08A80F28(game, 1u, 0xFFFFu);
+    return hMap_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Only when `mode` (a2) is 1: gets a temporary object, passes it with `extra` (a3) to 0x08A816C4 and destroys it.

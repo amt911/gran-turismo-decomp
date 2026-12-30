@@ -94,7 +94,7 @@ using namespace st_0898EDC8;
 
 // Script attribute "flag / number" of the object found through 0x0898E170: mode (a2) 0 reads it into the holder a0
 // (the number at +0x16C when the flag at +0x168 is set, else -1); mode 1 sets it from the holder at a3 (negative clears).
-GT_FUNCTION(0x0898EDC8u, func_0898EDC8, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
+GT_FUNCTION(0x0898EDC8u, mTextBoxFace_align, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, found, 8u);
     if (mode == 0u) {
@@ -131,7 +131,7 @@ GT_FUNCTION(0x0898EDC8u, func_0898EDC8, Word, (Game &game, u32 out, u32 context,
 
 // Script attribute, a float at +0x1EC of the object found through 0x0898E170: mode (a2) 0 reads it into the holder a0,
 // mode 1 sets it from the object in the holder at a3.
-GT_FUNCTION(0x0898F26Cu, func_0898F26C, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
+GT_FUNCTION(0x0898F26Cu, mTextBoxFace_current_scale_x, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, found, 4u);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x0898F26Cu, func_0898F26C, Word, (Game &game, u32 out, u32 context,
 
 // Script attribute of the object found through 0x0898E170: mode (a2) 0 returns in the holder a0 the float that
 // 0x089833AC gives for its member at +0x130; mode 1 only calls slot +0x54 of the object in the holder at a3.
-GT_FUNCTION(0x0898FC74u, func_0898FC74, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
+GT_FUNCTION(0x0898FC74u, mTextBoxFace_line_height, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, found, 4u);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x0898FC74u, func_0898FC74, Word, (Game &game, u32 out, u32 context,
 
 // Script attribute, a string at +0x160 of the object found through 0x0898E170: mode (a2) 0 returns it in the holder a0,
 // mode 1 sets it from the object in the holder at a3 and marks +0x1F4.
-GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
+GT_FUNCTION(0x089905CCu, mTextBoxFace_font, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
     GT_FRAME(0x40u);
     if (mode == 0u) {
         GT_LOCAL(u32, found, 0xCu);
@@ -212,7 +212,7 @@ GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context,
 
 // Destructor of the object a0: releases its 128 strings at +0x228..+0x424, its two word vectors (+0x214, +0x1FC), the
 // string at +0x160, its members and bases, then frees its 0x4D0 bytes.
-GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, Ptr<mTextBoxFace> self)) {
+GT_FUNCTION(0x08990720u, mTextBoxFace_destroy_and_free, Void, (Game &game, Ptr<mTextBoxFace> self)) {
     GT_FRAME(0x30u);
     self->f0 = methods_08CCC840;
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCA9C);
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, Ptr<mTextBoxFace> sel
 
 // Script attribute of the object found through 0x08994954: mode (a2) 0 returns the value of 0x089948A8 in the holder a0,
 // mode 1 makes a value from a3 (0x08A0EBB4) and stores it with 0x08994574.
-GT_FUNCTION(0x08994994u, func_08994994, Word, (Game &game, u32 out, u32 context, u32 mode, u32 source)) {
+GT_FUNCTION(0x08994994u, mScrollable_v_adjustment, Word, (Game &game, u32 out, u32 context, u32 mode, u32 source)) {
     GT_FRAME(0x30u);
     if (mode == 0u) {
         GT_LOCAL(u32, found, 8u);

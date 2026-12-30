@@ -127,7 +127,7 @@ GT_FUNCTION(0x089C946Cu, func_089C946C, Void, (Game &game, Ptr<mManager> self)) 
 // 0x08C012FC, point its words at +0x10 / +0xC at +0x18 and clear +8 / +0x14, run 0x089C946C, release the arrays at
 // +0x48 (0x08C01C34), +0x40, +0x3C and +0x38, release +0x30 (0x08C00980), trim +0x14 again, 0x08A780B0, and
 // continue in the tail call 0x08A5BC54(a0, 0x80, 4).
-GT_FUNCTION(0x089C9528u, func_089C9528, Void, (Game &game, Ptr<mManager> self)) {
+GT_FUNCTION(0x089C9528u, mManager_destroy_and_free, Void, (Game &game, Ptr<mManager> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0896BF44> array = address_of(self->f14);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x089C9528u, func_089C9528, Void, (Game &game, Ptr<mManager> self)) 
 // self + 0x18 the list sentinel of the member at self + 0x14 (+0x10 and +0xC point at it, +8 and +0x14 are 0), runs
 // func_089C946C(self) and func_08C01C34(self + 0x48, word(self + 0x48 + 8)), destroys self + 0x40 / +0x3C / +0x38, runs
 // func_08C00980(self + 0x30) and func_08C012FC(self + 0x14, its +8), then tail-jumps to SlotObject_destroy(self).
-GT_FUNCTION(0x089C95D4u, func_089C95D4, Word, (Game &game, Ptr<mManager> self)) {
+GT_FUNCTION(0x089C95D4u, mManager_destroy, Word, (Game &game, Ptr<mManager> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0896BF44> list = address_of(self->f14);
@@ -290,22 +290,22 @@ GT_FUNCTION(0x089CA680u, func_089CA680, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-GT_FUNCTION(0x089CA6C0u, func_089CA6C0, Word, (Game &game)) {
+GT_FUNCTION(0x089CA6C0u, mMBox_the_class, Word, (Game &game)) {
     return g_08CF4EE4;
 }
 
 GT_FUNCTION(0x089CA6CCu, func_089CA6CC, Word, (Game &game)) {
-    return func_089CA6C0(game);
+    return mMBox_the_class(game);
 }
 
-GT_FUNCTION(0x089CA6D4u, func_089CA6D4, Word, (Game &game)) {
+GT_FUNCTION(0x089CA6D4u, mMBox_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF4EE4 = result;
     return result;
 }
 
-GT_FUNCTION(0x089CA6F8u, func_089CA6F8, Word, (Game &game)) {
+GT_FUNCTION(0x089CA6F8u, mMBox_forget_class, Word, (Game &game)) {
     g_08CF4EE4 = 0u;
     return ((data_08CFCEE4) & 0xFFFF0000u);
 }
@@ -339,11 +339,11 @@ GT_FUNCTION(0x089CA724u, func_089CA724, Word, (Game &game, Ptr<Object_08966DA4> 
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
-// func_08995138 with other constants:
-GT_FUNCTION(0x089CA760u, func_089CA760, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_0896E9F4_1> other)) {
+// mScrollRange_copy_from with other constants:
+GT_FUNCTION(0x089CA760u, mMBox_copy_from, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_0896E9F4_1> other)) {
     {
         GT_FRAME(0x10u);
-        func_08A0D0CC(game, self, other);
+        mBox_copy_from(game, self, other);
     }
     if (other == 0u) return;
     // the three loads come before the stores

@@ -35,7 +35,7 @@ GT_FUNCTION(0x08848398u, MRaceParameter_setBoostParamsWithRaceSpec, Void, (Game 
     func_0883A2F4(game, sp + 0xC);
     Ptr<Object_08848398_object> object = source->f0;
     if (object == 0) gt_core_null_object_check(game);
-    u32 kind = func_08838D64(game);
+    u32 kind = mRaceSpec_the_class(game);
     u32 entry;
     if (gt_game_isInstanceOf(game, object, kind) != 0) {
         func_08838FBC(game, sp + 8, source);
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08848398u, MRaceParameter_setBoostParamsWithRaceSpec, Void, (Game 
     } else {
         object = source->f0;
         if (object == 0) gt_core_null_object_check(game);
-        kind = func_08A6BF34(game);
+        kind = hString_the_class(game);
         if (gt_game_isInstanceOf(game, object, kind) == 0) {
             const Ptr<Object_08838E68> holder = word(game, sp + 0xC);
             if (holder == 0) gt_core_null_object_check(game);
@@ -139,7 +139,7 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
 
     Ptr<Object_08838DC4> node = object->f0;
     if (node == 0u) gt_core_null_object_check(game);
-    if (gt_game_isInstanceOf(game, node, func_08838D64(game)) != 0u) {
+    if (gt_game_isInstanceOf(game, node, mRaceSpec_the_class(game)) != 0u) {
         GT_LOCAL(u32, local, 8u);
         func_08838FBC(game, &local, object);
         node = local;
@@ -151,7 +151,7 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
     }
     node = object->f0;
     if (node == 0u) gt_core_null_object_check(game);
-    if (gt_game_isInstanceOf(game, node, func_08A6BF34(game)) != 0u) {
+    if (gt_game_isInstanceOf(game, node, hString_the_class(game)) != 0u) {
         // The virtual at vtable + 0x0C writes into frame + 0x10; the value at +0x0C of `object` is refcounted down.
         const u32 slot = frame.at(0x10u);
         node = object->f0;

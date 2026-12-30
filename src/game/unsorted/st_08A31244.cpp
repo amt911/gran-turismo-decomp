@@ -219,7 +219,7 @@ GT_FUNCTION(0x08A342CCu, func_08A342CC, Void, (Game &game, Ptr<Object_08A34280> 
 }
 
 // Destructor of the object in a0: passes the member at +0x14 (if set) to 0x08B2E28C, destroys +0x18, then the base destructor.
-GT_FUNCTION(0x08A34B04u, func_08A34B04, Word, (Game &game, Ptr<mThread> object)) {
+GT_FUNCTION(0x08A34B04u, mThread_destroy, Word, (Game &game, Ptr<mThread> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f14;
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08A34B04u, func_08A34B04, Word, (Game &game, Ptr<mThread> object))
 }
 
 // Deleting destructor of the object in a0: as 0x08A34B04, then hands the 0x24-byte object to 0x08A5BC54 (kind 4).
-GT_FUNCTION(0x08A34B50u, func_08A34B50, Void, (Game &game, Ptr<mThread> object)) {
+GT_FUNCTION(0x08A34B50u, mThread_destroy_and_free, Void, (Game &game, Ptr<mThread> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f14;

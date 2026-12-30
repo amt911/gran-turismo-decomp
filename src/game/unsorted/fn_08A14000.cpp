@@ -37,24 +37,24 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08A141ACu, func_08A141AC, Word, (Game &game)) {
+GT_FUNCTION(0x08A141ACu, mMenuGameObjectManager_the_class, Word, (Game &game)) {
     return g_08CF6230;
 }
 
-GT_FUNCTION(0x08A141B8u, func_08A141B8, Word, (Game &game)) {
+GT_FUNCTION(0x08A141B8u, mMenuGameObjectManager_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF6230 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A141DCu, func_08A141DC, Word, (Game &game)) {
+GT_FUNCTION(0x08A141DCu, mMenuGameObjectManager_forget_class, Word, (Game &game)) {
     g_08CF6230 = 0u;
     return ((data_08CFE230) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A141E8u, func_08A141E8, Word, (Game &game)) {
-    return func_08A141AC(game);
+    return mMenuGameObjectManager_the_class(game);
 }
 
 // Stops the member at +0xAC around releasing the attached resource.
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A1424Cu, MMenuGameObjectManager_sync, Void, (Game &)) {
 GT_FUNCTION(0x08A14254u, MMenuGameObjectManager_syncRealized, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08A1425Cu, func_08A1425C, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A1425Cu, mMenuGameObjectManager_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;

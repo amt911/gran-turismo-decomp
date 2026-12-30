@@ -23,21 +23,21 @@ using namespace structured;
 
 // Tail-calls 0x088351BC with a0 = 1, a1 = 0xFFFF (v0 holds 1 when the callee starts).
 GT_FUNCTION(0x0883520Cu, func_0883520C, Word, (Game &game)) {
-    return func_088351BC(game, 1u, 0xFFFFu);
+    return mRaceFadeActor_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x088357A0 with a0 = the word at 0x08CE2BA8 (v0 holds the address 0x08CE0000).
-GT_FUNCTION(0x08835928u, func_08835928, Word, (Game &game)) {
+GT_FUNCTION(0x08835928u, mRaceFadeActor_fill_class, Word, (Game &game)) {
     return func_088357A0(game, g_08CE2BA8);
 }
 
 // Tail-calls 0x088359E8 with a0 = 1, a1 = 0xFFFF (v0 holds 1 when the callee starts).
 GT_FUNCTION(0x08835A94u, func_08835A94, Void, (Game &game)) {
-    func_088359E8(game, 1u, 0xFFFFu);
+    mRaceSound_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08836544 with a0 = the word at 0x08CE2BC4 (v0 holds the address 0x08CE0000).
-GT_FUNCTION(0x08836838u, func_08836838, Word, (Game &game)) {
+GT_FUNCTION(0x08836838u, mRaceSound_fill_class, Word, (Game &game)) {
     return func_08836544(game, g_08CE2BC4);
 }
 
@@ -62,11 +62,11 @@ GT_FUNCTION(0x088374A8u, func_088374A8, Word, (Game &game, u32 selector)) {
 
 // Tail-calls 0x08837518 with a0 = 1, a1 = 0xFFFF (v0 holds 1 when the callee starts).
 GT_FUNCTION(0x08837568u, func_08837568, Word, (Game &game)) {
-    return func_08837518(game, 1u, 0xFFFFu);
+    return mController_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08837BEC with a0 = the word at 0x08CE2BF8 (v0 holds the address 0x08CE0000).
-GT_FUNCTION(0x08837DA4u, func_08837DA4, Word, (Game &game)) {
+GT_FUNCTION(0x08837DA4u, mController_fill_class, Word, (Game &game)) {
     return func_08837BEC(game, g_08CE2BF8);
 }
 
@@ -331,11 +331,11 @@ GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32
 
 // Tail-calls 0x08838DCC with a0 = 1, a1 = 0xFFFF (v0 holds 1 when the callee starts).
 GT_FUNCTION(0x08838E1Cu, func_08838E1C, Word, (Game &game)) {
-    return func_08838DCC(game, 1u, 0xFFFFu);
+    return mRaceSpec_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08839D78 with a0 = the word at 0x08CE2C14 (v0 holds the address 0x08CE0000).
-GT_FUNCTION(0x08839FD0u, func_08839FD0, Word, (Game &game)) {
+GT_FUNCTION(0x08839FD0u, mRaceSpec_fill_class, Word, (Game &game)) {
     return func_08839D78(game, g_08CE2C14);
 }
 

@@ -29,7 +29,7 @@ GT_FUNCTION(0x08836544u, func_08836544, Word, (Game &game, Ptr<Object_08808D54> 
     if (rep != &g_08D74FD0) {
         if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
     }
-    const Ptr<Object_08808D54> held = func_08A76A94(game);
+    const Ptr<Object_08808D54> held = hObject_the_class(game);
     if (held != 0u) gt_core_object_retain_weak(game, held);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A22E38u, func_08A22E38, Word, (Game &game, Ptr<Object_08808D54> 
     if (rep != &g_08D74FD0) {
         if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
     }
-    const Ptr<Object_08808D54> held = func_08A76A94(game);
+    const Ptr<Object_08808D54> held = hObject_the_class(game);
     if (held != 0u) gt_core_object_retain_weak(game, held);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

@@ -47,7 +47,7 @@ u32 update_float_field(Game &game, u32 out, u32 object_holder, u32 count, u32 so
 
 } // namespace
 
-GT_FUNCTION(0x0898C440u, func_0898C440, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_0898C440_3> source)) {
+GT_FUNCTION(0x0898C440u, mTextFace_scale_x, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_0898C440_3> source)) {
     return update_float_field(game, out, a1, count, source, 0x089896CCu, 0x1ACu, 0xBCu, 0x40u, text_08CA39F0, text_08CA39E8, true);
 }
 

@@ -68,7 +68,7 @@ using namespace st_08A2E840;
 
 // Destructor of the object: shuts down the global at 0x08CF6648 when its flag at 0x08CF664C is set, then runs the base
 // destructor and frees the 0x14 bytes.
-GT_FUNCTION(0x08A2E840u, func_08A2E840, Void, (Game &game, Ptr<mPDINetwork> self)) {
+GT_FUNCTION(0x08A2E840u, mPDINetwork_destroy_and_free, Void, (Game &game, Ptr<mPDINetwork> self)) {
     {
         GT_FRAME(0x20u);
         self->f0 = methods_08CBE590;
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 
 
 // Destructor of the object: hands the member at +0x18 its value at +0x14 through its first virtual function, clears both,
 // runs the base destructor and frees the 0x1C bytes.
-GT_FUNCTION(0x08A31A18u, func_08A31A18, Void, (Game &game, Ptr<mHttp3> self)) {
+GT_FUNCTION(0x08A31A18u, mHttp3_destroy_and_free, Void, (Game &game, Ptr<mHttp3> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD14C0;
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08A31B54u, func_08A31B54, Word, (Game &game, Ptr<Object_08808D54> 
     call_address(game, method, {self, text});
     release_string_362(game.rt, game.ctx, word(game, text), frame.at(0u));
 
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

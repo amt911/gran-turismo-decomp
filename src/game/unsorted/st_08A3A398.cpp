@@ -130,7 +130,7 @@ GT_FUNCTION(0x08A3D8B0u, func_08A3D8B0, Void, (Game &game, Ptr<u32> object, u32 
 
 // Destructor of a0: resets its vtable, passes the member at +0x14 to 0x08A3D718, releases it through the helper at +0x18
 // and continues in the base destructor 0x08A780B0.
-GT_FUNCTION(0x08A3DB74u, func_08A3DB74, Word, (Game &game, Ptr<mGpb> self)) {
+GT_FUNCTION(0x08A3DB74u, mGpb_destroy, Word, (Game &game, Ptr<mGpb> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A3D710> member = self->f14.f0;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08A3DB74u, func_08A3DB74, Word, (Game &game, Ptr<mGpb> self)) {
 }
 
 // Deleting destructor of a0: the steps of 0x08A3DB74, then 0x08A5BC54(a0, 0x1C, 4).
-GT_FUNCTION(0x08A3DBDCu, func_08A3DBDC, Void, (Game &game, Ptr<mGpb> self)) {
+GT_FUNCTION(0x08A3DBDCu, mGpb_destroy_and_free, Void, (Game &game, Ptr<mGpb> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A3D710> member = self->f14.f0;

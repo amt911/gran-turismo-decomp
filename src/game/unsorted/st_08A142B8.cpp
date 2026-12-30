@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A14650u, MMenuGameObjectManager_pauseRender, Word, (Game &game, 
 }
 
 // Tail call to 0x08A14980 with a0 = *0x08CF6230; v0 = 0x08CF0000 on entry (the tail callee's return).
-GT_FUNCTION(0x08A14B08u, func_08A14B08, Word, (Game &game)) {
+GT_FUNCTION(0x08A14B08u, mMenuGameObjectManager_fill_class, Word, (Game &game)) {
     return func_08A14980(game, g_08CF6230);
 }
 

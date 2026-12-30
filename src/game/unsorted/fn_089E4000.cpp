@@ -123,24 +123,24 @@ GT_FUNCTION(0x089E4CA8u, func_089E4CA8, Word, (Game &game, Ptr<Object_089E4AEC> 
     return func_089FE3F4(game, pointer_cast<Object_089E4B34>(self));
 }
 
-GT_FUNCTION(0x089E4D18u, func_089E4D18, Word, (Game &game)) {
+GT_FUNCTION(0x089E4D18u, mIconBox_the_class, Word, (Game &game)) {
     return g_08CF564C;
 }
 
-GT_FUNCTION(0x089E4D24u, func_089E4D24, Word, (Game &game)) {
+GT_FUNCTION(0x089E4D24u, mIconBox_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF564C = result;
     return result;
 }
 
-GT_FUNCTION(0x089E4D48u, func_089E4D48, Word, (Game &game)) {
+GT_FUNCTION(0x089E4D48u, mIconBox_forget_class, Word, (Game &game)) {
     g_08CF564C = 0u;
     return ((data_08CFD64C) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089E4D54u, func_089E4D54, Word, (Game &game)) {
-    return func_089E4D18(game);
+    return mIconBox_the_class(game);
 }
 
 GT_FUNCTION(0x089E4D5Cu, func_089E4D5C, Void, (Game &game, u32 self, Ptr<Object_089E4D5C_1> object)) {
@@ -207,9 +207,9 @@ GT_FUNCTION(0x089E5084u, func_089E5084, Word, (Game &game, Ptr<mIconBox> self, P
 }
 
 // Copy assignment: base class, then eight words and five one-bit flags.
-GT_FUNCTION(0x089E50C0u, func_089E50C0, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_0896E9F4_1> source)) {
+GT_FUNCTION(0x089E50C0u, mIconBox_copy_from, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_0896E9F4_1> source)) {
     GT_FRAME(0x10u);
-    func_0899AA68(game, pointer_cast<mScrollArea>(self), source);
+    mScrollArea_copy_from(game, pointer_cast<mScrollArea>(self), source);
     if (source == 0u) return;
     u32 values[9];
     for (u32 index = 0u; index < 9u; ++index) values[index] = word(game, source + 0x12Cu + index * 4u);

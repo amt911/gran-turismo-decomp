@@ -38,7 +38,7 @@ GT_FUNCTION(0x08926C2Cu, func_08926C2C, Word, (Game &game, Ptr<Object_08926C2C> 
 
 // Builds a record from a lookup and two conversions, formats a string from it into the output string `out`, and releases the
 // record (unless it is the shared empty block). Gives what the last release leaves.
-GT_FUNCTION(0x08A2D840u, func_08A2D840, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A2D840u, mPDINetworkUserId_name, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local, 4u);
     GT_LOCAL(u32, record, 8u);

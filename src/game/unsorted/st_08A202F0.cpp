@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A21054u, func_08A21054, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Destructor-like: restores the vtable 0x08CD0808 of the object at a0, runs 0x08A2159C and 0x08A780B0 on it and continues
 // in 0x08A5BC54(object, 0x20, 4).
-GT_FUNCTION(0x08A21AB4u, func_08A21AB4, Void, (Game &game, Ptr<mSoundEffect> self)) {
+GT_FUNCTION(0x08A21AB4u, mSoundEffect_destroy_and_free, Void, (Game &game, Ptr<mSoundEffect> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD0808;

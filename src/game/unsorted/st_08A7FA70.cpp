@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A7FA70u, func_08A7FA70, Word, (Game &game, u32 object, Ptr<Objec
 
 // Script method on the holder a0 with a2 arguments: with none, copies the object's +0x14 holder into a0; with one (a3),
 // calls the object's virtual +0xE8 on it. Any other count answers 1.
-GT_FUNCTION(0x08A80BECu, func_08A80BEC, Word, (Game &game, u32 self, u32 source, u32 count, u32 value)) {
+GT_FUNCTION(0x08A80BECu, hMethodObject_self, Word, (Game &game, u32 self, u32 source, u32 count, u32 value)) {
     GT_FRAME(0x20u);
     if (count == 0u) {
         GT_LOCAL(u32, holder, 4u);
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08A87558u, func_08A87558, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, text, text_08CB194C, frame.at(0x1u));
     call_address(game, method, {object, text});
     release_text_099(game.rt, game.ctx, word(game, text), frame.at(0x0u));
-    const Ptr<Object_08808D54> found = func_08A76A94(game);
+    const Ptr<Object_08808D54> found = hObject_the_class(game);
     if (found != 0u) gt_core_object_retain_weak(game, found);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -287,7 +287,7 @@ GT_FUNCTION(0x08A889E4u, func_08A889E4, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Destructor of the object a0: stops the handle at +0x138 (flag +0x144), destroys the member at +0x20, releases the text at
 // +0x1C and runs the base destructor 0x08A72308.
-GT_FUNCTION(0x08A89308u, func_08A89308, Word, (Game &game, Ptr<Object_08A88C48> self)) {
+GT_FUNCTION(0x08A89308u, hFileStream_destroy, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
     func_08A88DA4(game, self);

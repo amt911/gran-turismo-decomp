@@ -54,7 +54,7 @@ u32 attribute_accessor(Game &game, u32 text, u32 source, u32 count, u32 holder, 
 
 } // namespace
 
-GT_FUNCTION(0x088535D8u, func_088535D8, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_088535D8_3> holder)) {
+GT_FUNCTION(0x088535D8u, mCarParameter_Gear7th, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_088535D8_3> holder)) {
     return attribute_accessor(game, text, source, count, holder, 0x116u);
 }
 

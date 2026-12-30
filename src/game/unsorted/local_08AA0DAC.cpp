@@ -145,7 +145,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
     {
         Ptr<Object_08A8220C> owner = *self;
         if (owner == 0u) gt_core_null_object_check(game);
-        const u32 value = func_08A94454(game);
+        const u32 value = hByteData_the_class(game);
         func_08A7CAD4(game, pointer_cast<Object_08808D54>(owner), text_08CB297C, value);
     }
     // four objects built in place and handed to the owner

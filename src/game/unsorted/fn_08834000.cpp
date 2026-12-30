@@ -53,22 +53,22 @@ GT_FUNCTION(0x08834104u, MOrganizer_getDrivingLineDispFlag, Void, (Game &game, u
     gt_core_holder_destroy(game, &sp[0]);
 }
 
-GT_FUNCTION(0x088350A0u, func_088350A0, Word, (Game &game)) {
+GT_FUNCTION(0x088350A0u, mRaceFadeActor_the_class, Word, (Game &game)) {
     return g_08CE2BA8;
 }
 
 GT_FUNCTION(0x088350ACu, func_088350AC, Word, (Game &game)) {
-    return func_088350A0(game);
+    return mRaceFadeActor_the_class(game);
 }
 
-GT_FUNCTION(0x088350B4u, func_088350B4, Word, (Game &game)) {
+GT_FUNCTION(0x088350B4u, mRaceFadeActor_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CE2BA8 = result;
     return result;
 }
 
-GT_FUNCTION(0x088350D8u, func_088350D8, Word, (Game &game)) {
+GT_FUNCTION(0x088350D8u, mRaceFadeActor_forget_class, Word, (Game &game)) {
     g_08CE2BA8 = 0u;
     return ((data_08CEABA8) & 0xFFFF0000u);
 }
@@ -109,7 +109,7 @@ GT_FUNCTION(0x0883515Cu, func_0883515C, Void, (Game &game, Ptr<mRaceFadeActor> s
     put8(game, self + 0x81u, static_cast<u8>(visible ^ 0x1u));
 }
 
-GT_FUNCTION(0x088351BCu, func_088351BC, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x088351BCu, mRaceFadeActor_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -181,22 +181,22 @@ GT_FUNCTION(0x08835760u, func_08835760, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-GT_FUNCTION(0x08835934u, func_08835934, Word, (Game &game)) {
+GT_FUNCTION(0x08835934u, mRaceSound_the_class, Word, (Game &game)) {
     return g_08CE2BC4;
 }
 
 GT_FUNCTION(0x08835940u, func_08835940, Word, (Game &game)) {
-    return func_08835934(game);
+    return mRaceSound_the_class(game);
 }
 
-GT_FUNCTION(0x08835948u, func_08835948, Word, (Game &game)) {
+GT_FUNCTION(0x08835948u, mRaceSound_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CE2BC4 = result;
     return result;
 }
 
-GT_FUNCTION(0x0883596Cu, func_0883596C, Word, (Game &game)) {
+GT_FUNCTION(0x0883596Cu, mRaceSound_forget_class, Word, (Game &game)) {
     g_08CE2BC4 = 0u;
     return ((data_08CEABC4) & 0xFFFF0000u);
 }
@@ -221,11 +221,11 @@ GT_FUNCTION(0x088359ACu, func_088359AC, Word, (Game &game, Ptr<mRaceSound> self)
     return func_0890FA6C(game, address_of(self->f18));
 }
 
-GT_FUNCTION(0x088359E0u, func_088359E0, Word, (Game &game)) {
+GT_FUNCTION(0x088359E0u, mRaceSound_initializeGlobalParameter, Word, (Game &game)) {
     return func_0891179C(game);
 }
 
-GT_FUNCTION(0x088359E8u, func_088359E8, Void, (Game &game, u32 initialize, u32 priority)) {
+GT_FUNCTION(0x088359E8u, mRaceSound_enlist_class, Void, (Game &game, u32 initialize, u32 priority)) {
     // Static constructor for this unit (initialize == 1, priority == 0xFFFF): registers its globals.
     if (initialize != 1u || priority != 0xFFFFu) return;
     {
@@ -280,9 +280,9 @@ GT_FUNCTION(0x08835C18u, func_08835C18, Word, (Game &game, Ptr<u32> self, u32 ot
     return func_08835B2C(game, self, other);
 }
 
-// func_08835C58(this, _, n, x): with n > 0: a holder made by func_08835BD8; the byte +0x19 of its object = the virtual +0x30 of
+// mRaceSound_start(this, _, n, x): with n > 0: a holder made by func_08835BD8; the byte +0x19 of its object = the virtual +0x30 of
 // the object *x; released.
-GT_FUNCTION(0x08835C58u, func_08835C58, Void, (Game &game, u32, u32 source, u32 n, Ptr<Object_08835C58_3> x)) {
+GT_FUNCTION(0x08835C58u, mRaceSound_start, Void, (Game &game, u32, u32 source, u32 n, Ptr<Object_08835C58_3> x)) {
     if (static_cast<s32>(n) <= 0) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -317,13 +317,13 @@ GT_FUNCTION(0x08835D80u, func_08835D80, Word, (Game &game, Ptr<mRaceSound> self)
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x08835D90u, func_08835D90, Word, (Game &game, Ptr<mRaceSound> self)) {
+GT_FUNCTION(0x08835D90u, mRaceSound_destroy, Word, (Game &game, Ptr<mRaceSound> self)) {
     self->f0 = methods_08CBDCD8;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // func_08C2D80C with other constants:
-GT_FUNCTION(0x08835DA0u, func_08835DA0, Void, (Game &game, Ptr<mRaceSound> self)) {
+GT_FUNCTION(0x08835DA0u, mRaceSound_destroy_and_free, Void, (Game &game, Ptr<mRaceSound> self)) {
     self->f0 = methods_08CBDCD8;
     GuestResult result;
     {
@@ -341,7 +341,7 @@ GT_FUNCTION(0x08835DDCu, func_08835DDC, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-GT_FUNCTION(0x08835F04u, func_08835F04, Void, (Game &game, u32 self, u32, u32 n, Ptr<Object_08835F04_3> x)) {
+GT_FUNCTION(0x08835F04u, mRaceSound_audience_volume, Void, (Game &game, u32 self, u32, u32 n, Ptr<Object_08835F04_3> x)) {
     GT_FRAME(0x20u);
     if (static_cast<s32>(n) > 0) {
         const Ptr<Object_08835F04_object> object = x->f0;
@@ -359,7 +359,7 @@ GT_FUNCTION(0x08835F04u, func_08835F04, Void, (Game &game, u32 self, u32, u32 n,
     }
 }
 
-GT_FUNCTION(0x08835F8Cu, func_08835F8C, Void, (Game &game, u32 self, u32, u32 n, Ptr<Object_08835F8C_3> x)) {
+GT_FUNCTION(0x08835F8Cu, mRaceSound_ambience_volume, Void, (Game &game, u32 self, u32, u32 n, Ptr<Object_08835F8C_3> x)) {
     GT_FRAME(0x20u);
     if (static_cast<s32>(n) > 0) {
         const Ptr<Object_08835F8C_object> object = x->f0;
@@ -377,7 +377,7 @@ GT_FUNCTION(0x08835F8Cu, func_08835F8C, Void, (Game &game, u32 self, u32, u32 n,
     }
 }
 
-GT_FUNCTION(0x08836014u, func_08836014, Void, (Game &game, u32 self, u32, u32 n, Ptr<Object_08836014_3> x)) {
+GT_FUNCTION(0x08836014u, mRaceSound_audience_ref_distance, Void, (Game &game, u32 self, u32, u32 n, Ptr<Object_08836014_3> x)) {
     GT_FRAME(0x20u);
     if (static_cast<s32>(n) > 0) {
         const Ptr<Object_08836014_object> object = x->f0;
@@ -395,7 +395,7 @@ GT_FUNCTION(0x08836014u, func_08836014, Void, (Game &game, u32 self, u32, u32 n,
     }
 }
 
-GT_FUNCTION(0x0883609Cu, func_0883609C, Void, (Game &game, u32 self, u32, u32 n, Ptr<Object_0883609C_3> x)) {
+GT_FUNCTION(0x0883609Cu, mRaceSound_ambience_ref_distance, Void, (Game &game, u32 self, u32, u32 n, Ptr<Object_0883609C_3> x)) {
     GT_FRAME(0x20u);
     if (static_cast<s32>(n) > 0) {
         const Ptr<Object_0883609C_object> object = x->f0;
@@ -415,7 +415,7 @@ GT_FUNCTION(0x0883609Cu, func_0883609C, Void, (Game &game, u32 self, u32, u32 n,
 
 // Loads one car-like record (and up to eight sub-records) of a table from a data node, when its version is 4 or more.
 // `version` must be at least 4; `node` is the data node.
-GT_FUNCTION(0x08836844u, func_08836844, Void, (Game &game, u32, u32 version, Ptr<Object_08836844_2> node)) {
+GT_FUNCTION(0x08836844u, mRaceSound_setRoadAttributeSoundParameter, Void, (Game &game, u32, u32 version, Ptr<Object_08836844_2> node)) {
     if (static_cast<s32>(version) < 4) return;
     GT_FRAME(0xA0);
     GT_LOCAL(u32, local_4, 4u);
@@ -554,7 +554,7 @@ GT_FUNCTION(0x08836844u, func_08836844, Void, (Game &game, u32, u32 version, Ptr
 }
 
 // Formats a name from two objects' strings and a measured value into the output string (only when the count is 2 or more).
-GT_FUNCTION(0x0883712Cu, func_0883712C, Void, (Game &game, u32 out, s32 count, Ptr<Object_0883712C_2> pair_value)) {
+GT_FUNCTION(0x0883712Cu, mRaceSound_getCameraSEVolume, Void, (Game &game, u32 out, s32 count, Ptr<Object_0883712C_2> pair_value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_8, 8u);
     if (count < 2) return;
@@ -584,24 +584,24 @@ GT_FUNCTION(0x0883712Cu, func_0883712C, Void, (Game &game, u32 out, s32 count, P
     }
 }
 
-GT_FUNCTION(0x088373F4u, func_088373F4, Word, (Game &game)) {
+GT_FUNCTION(0x088373F4u, mController_the_class, Word, (Game &game)) {
     return g_08CE2BF8;
 }
 
-GT_FUNCTION(0x08837400u, func_08837400, Word, (Game &game)) {
+GT_FUNCTION(0x08837400u, mController_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CE2BF8 = result;
     return result;
 }
 
-GT_FUNCTION(0x08837424u, func_08837424, Word, (Game &game)) {
+GT_FUNCTION(0x08837424u, mController_forget_class, Word, (Game &game)) {
     g_08CE2BF8 = 0u;
     return ((data_08CEABF8) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08837430u, func_08837430, Word, (Game &game)) {
-    return func_088373F4(game);
+    return mController_the_class(game);
 }
 
 GT_FUNCTION(0x08837438u, func_08837438, Word, (Game &game, Ptr<mController> self)) {
@@ -629,7 +629,7 @@ GT_FUNCTION(0x0883750Cu, func_0883750C, Word, (Game &game)) {
     return g_08CDF7C4;
 }
 
-GT_FUNCTION(0x08837518u, func_08837518, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08837518u, mController_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -720,12 +720,12 @@ GT_FUNCTION(0x088379D0u, func_088379D0, Word, (Game &game, Ptr<mController> self
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x088379E0u, func_088379E0, Word, (Game &game, Ptr<mController> self)) {
+GT_FUNCTION(0x088379E0u, mController_destroy, Word, (Game &game, Ptr<mController> self)) {
     self->f0 = methods_08CBDBC8;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x088379F0u, func_088379F0, Void, (Game &game, Ptr<mController> self)) {
+GT_FUNCTION(0x088379F0u, mController_destroy_and_free, Void, (Game &game, Ptr<mController> self)) {
     self->f0 = methods_08CBDBC8;
     GuestResult result;
     {

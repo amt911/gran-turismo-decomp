@@ -127,11 +127,11 @@ GT_FUNCTION(0x08C14730u, func_08C14730, Word, (Game &game, u32 subobject, Ptr<Ob
 }
 
 GT_FUNCTION(0x08C14754u, func_08C14754, Word, (Game &game, u32 self)) {
-    return func_08A0DD5C(game, self + 0xFFFFFFC8u);
+    return mBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C1475Cu, func_08C1475C, Void, (Game &game, u32 self)) {
-    func_08A0DD78(game, self + 0xFFFFFFC8u);
+    mBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C147E4u, func_08C147E4, Word, (Game &game, u32 self)) {
@@ -258,11 +258,11 @@ GT_FUNCTION(0x08C14A2Cu, func_08C14A2C, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08C14A34u, func_08C14A34, Word, (Game &game, u32 self)) {
-    return func_08A10268(game, self + 0xFFFFFFC8u);
+    return mActor_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C14A3Cu, func_08C14A3C, Void, (Game &game, u32 self)) {
-    func_08A102D8(game, self + 0xFFFFFFC8u);
+    mActor_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C14A44u, func_08C14A44, Word, (Game &game, Ptr<u32> self)) {
@@ -433,23 +433,23 @@ GT_FUNCTION(0x08C15D70u, func_08C15D70, Void, (Game &game, Ptr<u32> self)) {
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08C15DA4u, func_08C15DA4, Word, (Game &)) {
+GT_FUNCTION(0x08C15DA4u, mMenuGameObjectManager_empty_text, Word, (Game &)) {
     return data_08C8E28C;
 }
 
-GT_FUNCTION(0x08C15DB0u, func_08C15DB0, Word, (Game &)) {
+GT_FUNCTION(0x08C15DB0u, mMenuGameObjectManager_object_size, Word, (Game &)) {
     return 432u;
 }
 
-GT_FUNCTION(0x08C15E14u, func_08C15E14, Word, (Game &game, Ptr<mMenuGameObjectManager> self)) {
+GT_FUNCTION(0x08C15E14u, mMenuGameObjectManager_get_class, Word, (Game &game, Ptr<mMenuGameObjectManager> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08A141AC(game);
+    if (value == 0u) return mMenuGameObjectManager_the_class(game);
     return value;
 }
 
 // 0x08C15E30 (a0 = an object): writes the vtable 0x08CD04B0, clears +0x14, builds the members at +0xD8 and +0xAC
 // (0x08B28BE0) and +0x18 (0x08A1A9A0), then tail-calls 0x08A2A4B0(object).
-GT_FUNCTION(0x08C15E30u, func_08C15E30, Word, (Game &game, Ptr<mMenuGameObjectManager> self)) {
+GT_FUNCTION(0x08C15E30u, mMenuGameObjectManager_destroy, Word, (Game &game, Ptr<mMenuGameObjectManager> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD04B0;

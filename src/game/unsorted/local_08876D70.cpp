@@ -137,7 +137,7 @@ GT_FUNCTION(0x08B64E74u, func_08B64E74, Word, (Game &game, Ptr<Object_08B64E74> 
     return last;
 }
 
-GT_FUNCTION(0x08B861C0u, func_08B861C0, Word, (Game &game, Ptr<hArray> self, u32 count)) {
+GT_FUNCTION(0x08B861C0u, hArray_resize, Word, (Game &game, Ptr<hArray> self, u32 count)) {
     return resize_word_vector(game, self, count, 0x14u);
 }
 

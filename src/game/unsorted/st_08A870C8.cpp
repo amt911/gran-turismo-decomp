@@ -107,7 +107,7 @@ GT_FUNCTION(0x08A8A278u, func_08A8A278, Void, (Game &game, Ptr<hElementVariable>
 
 // Sets the vtable 0x08CD3438 at this+0, destroys the holders at this+0x1C and this+0x18 (0x08A5B9EC), then tail-calls
 // 0x08A5D354(this).
-GT_FUNCTION(0x08A8A690u, func_08A8A690, Word, (Game &game, Ptr<hElementVariable> self)) {
+GT_FUNCTION(0x08A8A690u, hElementVariable_destroy, Word, (Game &game, Ptr<hElementVariable> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD3438;

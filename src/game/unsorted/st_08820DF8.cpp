@@ -190,24 +190,24 @@ GT_FUNCTION(0x088212D0u, func_088212D0, Word, (Game &game, Ptr<u16> text)) {
 // Calls 0x08824718 with (1, 0xFFFF).
 GT_FUNCTION(0x08824768u, func_08824768, Word, (Game &game)) {
     static_cast<void>(game.rt);
-    return func_08824718(game, 1u, 0xFFFFu);
+    return mRaceOperator_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x0882506C with the object held in the global at 0x08CE2B34.
-GT_FUNCTION(0x088257FCu, func_088257FC, Word, (Game &game)) {
+GT_FUNCTION(0x088257FCu, mRaceOperator_fill_class, Word, (Game &game)) {
     return func_0882506C(game, g_08CE2B34);
 }
 
 // Calls 0x08829370 with (1, 0xFFFF).
 GT_FUNCTION(0x08829440u, func_08829440, Word, (Game &game)) {
     static_cast<void>(game.rt);
-    return func_08829370(game, 1u, 0xFFFFu);
+    return mOrganizer_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08829370 with (0, 0xFFFF).
 GT_FUNCTION(0x0882944Cu, func_0882944C, Word, (Game &game)) {
     static_cast<void>(game.rt);
-    return func_08829370(game, 0u, 0xFFFFu);
+    return mOrganizer_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Gets a value object from 0x088297A8, converts its content and hands it through 0x0885EE58 to 0x088936D4.
@@ -238,7 +238,7 @@ GT_FUNCTION(0x08829C4Cu, MOrganizer_clearEventCallback, Void, (Game &game, u32, 
 }
 
 // Calls 0x0882C2A8 with the object held in the global at 0x08CE2B54.
-GT_FUNCTION(0x0882D3D8u, func_0882D3D8, Word, (Game &game)) {
+GT_FUNCTION(0x0882D3D8u, mOrganizer_fill_class, Word, (Game &game)) {
     return func_0882C2A8(game, g_08CE2B54);
 }
 

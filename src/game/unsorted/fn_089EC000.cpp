@@ -150,22 +150,22 @@ GT_FUNCTION(0x089ECF70u, func_089ECF70, Word, (Game &game, u32 self, u32, Ptr<u3
     return self;
 }
 
-GT_FUNCTION(0x089ECF9Cu, func_089ECF9C, Word, (Game &game)) {
+GT_FUNCTION(0x089ECF9Cu, mHScrollbar_the_class, Word, (Game &game)) {
     return g_08CF579C;
 }
 
 GT_FUNCTION(0x089ECFA8u, func_089ECFA8, Word, (Game &game)) {
-    return func_089ECF9C(game);
+    return mHScrollbar_the_class(game);
 }
 
-GT_FUNCTION(0x089ECFB0u, func_089ECFB0, Word, (Game &game)) {
+GT_FUNCTION(0x089ECFB0u, mHScrollbar_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF579C = result;
     return result;
 }
 
-GT_FUNCTION(0x089ECFD4u, func_089ECFD4, Word, (Game &game)) {
+GT_FUNCTION(0x089ECFD4u, mHScrollbar_forget_class, Word, (Game &game)) {
     g_08CF579C = 0u;
     return ((data_08CFD79C) & 0xFFFF0000u);
 }
@@ -180,7 +180,7 @@ GT_FUNCTION(0x089ED020u, func_089ED020, Void, (Game &game, Ptr<mHScrollbar> valu
     }
 }
 
-GT_FUNCTION(0x089ED060u, func_089ED060, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x089ED060u, mHScrollbar_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -256,13 +256,13 @@ GT_FUNCTION(0x089ED354u, func_089ED354, Word, (Game &game, Ptr<mHScrollbar> self
     return func_08993ECC(game, pointer_cast<mScrollbar>(self));
 }
 
-GT_FUNCTION(0x089ED370u, func_089ED370, Word, (Game &game, Ptr<mHScrollbar> self)) {
+GT_FUNCTION(0x089ED370u, mHScrollbar_destroy, Word, (Game &game, Ptr<mHScrollbar> self)) {
     self->f38 = methods_08CC8EA0;
     self->f0 = methods_08CC8C48;
     return func_08993ECC(game, pointer_cast<mScrollbar>(self));
 }
 
-GT_FUNCTION(0x089ED38Cu, func_089ED38C, Void, (Game &game, Ptr<mHScrollbar> self)) {
+GT_FUNCTION(0x089ED38Cu, mHScrollbar_destroy_and_free, Void, (Game &game, Ptr<mHScrollbar> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC8C48;
@@ -272,22 +272,22 @@ GT_FUNCTION(0x089ED38Cu, func_089ED38C, Void, (Game &game, Ptr<mHScrollbar> self
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x089ED4C0u, func_089ED4C0, Word, (Game &game)) {
+GT_FUNCTION(0x089ED4C0u, mHBox_the_class, Word, (Game &game)) {
     return g_08CF57B8;
 }
 
 GT_FUNCTION(0x089ED4CCu, func_089ED4CC, Word, (Game &game)) {
-    return func_089ED4C0(game);
+    return mHBox_the_class(game);
 }
 
-GT_FUNCTION(0x089ED4D4u, func_089ED4D4, Word, (Game &game)) {
+GT_FUNCTION(0x089ED4D4u, mHBox_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF57B8 = result;
     return result;
 }
 
-GT_FUNCTION(0x089ED4F8u, func_089ED4F8, Word, (Game &game)) {
+GT_FUNCTION(0x089ED4F8u, mHBox_forget_class, Word, (Game &game)) {
     g_08CF57B8 = 0u;
     return ((data_08CFD7B8) & 0xFFFF0000u);
 }
@@ -302,7 +302,7 @@ GT_FUNCTION(0x089ED544u, func_089ED544, Void, (Game &game, Ptr<mHBox> value)) {
     }
 }
 
-GT_FUNCTION(0x089ED584u, func_089ED584, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x089ED584u, mHBox_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -377,13 +377,13 @@ GT_FUNCTION(0x089ED878u, func_089ED878, Word, (Game &game, Ptr<mHBox> self)) {
     return func_089FE990(game, pointer_cast<mDBox>(self));
 }
 
-GT_FUNCTION(0x089ED894u, func_089ED894, Word, (Game &game, Ptr<mHBox> self)) {
+GT_FUNCTION(0x089ED894u, mHBox_destroy, Word, (Game &game, Ptr<mHBox> self)) {
     self->f38 = methods_08CC89B0;
     self->f0 = methods_08CC8758;
     return func_089FE990(game, pointer_cast<mDBox>(self));
 }
 
-GT_FUNCTION(0x089ED8B0u, func_089ED8B0, Void, (Game &game, Ptr<mHBox> self)) {
+GT_FUNCTION(0x089ED8B0u, mHBox_destroy_and_free, Void, (Game &game, Ptr<mHBox> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC8758;
@@ -393,22 +393,22 @@ GT_FUNCTION(0x089ED8B0u, func_089ED8B0, Void, (Game &game, Ptr<mHBox> self)) {
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x089ED9E4u, func_089ED9E4, Word, (Game &game)) {
+GT_FUNCTION(0x089ED9E4u, mGraphFace_the_class, Word, (Game &game)) {
     return g_08CF57E4;
 }
 
 GT_FUNCTION(0x089ED9F0u, func_089ED9F0, Word, (Game &game)) {
-    return func_089ED9E4(game);
+    return mGraphFace_the_class(game);
 }
 
-GT_FUNCTION(0x089ED9F8u, func_089ED9F8, Word, (Game &game)) {
+GT_FUNCTION(0x089ED9F8u, mGraphFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF57E4 = result;
     return result;
 }
 
-GT_FUNCTION(0x089EDA1Cu, func_089EDA1C, Word, (Game &game)) {
+GT_FUNCTION(0x089EDA1Cu, mGraphFace_forget_class, Word, (Game &game)) {
     g_08CF57E4 = 0u;
     return ((data_08CFD7E4) & 0xFFFF0000u);
 }
@@ -512,7 +512,7 @@ GT_FUNCTION(0x089EDBFCu, func_089EDBFC, Word, (Game &game, Ptr<mGraphFace> self,
 }
 
 // Module event handler: (1, 0xFFFF) builds the static objects and registers eight name/handler pairs; (0, 0xFFFF) tears down.
-GT_FUNCTION(0x089EDC38u, func_089EDC38, Void, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x089EDC38u, mGraphFace_enlist_class, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1) {
         if (priority != 0xFFFF) return;
         GT_FRAME(0x50);
@@ -823,8 +823,8 @@ GT_FUNCTION(0x089EE86Cu, func_089EE86C, Word, (Game &game, Ptr<mGraphFace> self,
     return func_089EE49C(game, pointer_cast<Object_089E0570_1>(self), object);
 }
 
-// func_08A35AA4 with other constants:
-GT_FUNCTION(0x089EE874u, func_089EE874, Void, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_089EE874_3> holder)) {
+// mSound_menu_se_volume with other constants:
+GT_FUNCTION(0x089EE874u, mGraphFace_line_width, Void, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_089EE874_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -848,10 +848,10 @@ GT_FUNCTION(0x089EE874u, func_089EE874, Void, (Game &game, u32 out, u32 source, 
     gt_core_holder_destroy(game, &local_0);
 }
 
-// func_089EE95C(target, source_value, count, holder): a value object made by func_089EE140 holds a record r (its word; gt_core_null_object_check
+// mGraphFace_index(target, source_value, count, holder): a value object made by func_089EE140 holds a record r (its word; gt_core_null_object_check
 // (0x08CA7EB4) when 0). With count > 0, r->+0x258 = holder->+0's virtual slot 0x54 (a float; gt_core_null_object_check(0x08CA7E0C)
 // first when that object is 0); otherwise adhoc_new_integer_object(temp, trunc(r->+0x258)) builds a value object that goes to target.
-GT_FUNCTION(0x089EE95Cu, func_089EE95C, Word, (Game &game, u32 target, u32 source_value, u32 count, Ptr<Object_089EE95C_3> holder)) {
+GT_FUNCTION(0x089EE95Cu, mGraphFace_index, Word, (Game &game, u32 target, u32 source_value, u32 count, Ptr<Object_089EE95C_3> holder)) {
     GT_FRAME(0x20u);
     if (signed_of(count) > 0) {
         GT_LOCAL(u32, source, 0u);
@@ -893,7 +893,7 @@ GT_FUNCTION(0x089EF234u, func_089EF234, Word, (Game &game)) {
     return list + 4u;
 }
 
-// Registers the script class of `self`: names it (virtual slot 0x108), takes a weak reference to the object of func_089DF9E4
+// Registers the script class of `self`: names it (virtual slot 0x108), takes a weak reference to the object of mImageFace_the_class
 // into +0x38 in place of the old one, then binds every method name to its native functions. Gives what the last binding gives.
 GT_FUNCTION(0x089EF278u, func_089EF278, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
@@ -906,7 +906,7 @@ GT_FUNCTION(0x089EF278u, func_089EF278, Word, (Game &game, Ptr<Object_08808D54> 
     if (representation != &g_08D74FD0) {
         if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, representation);
     }
-    const Ptr<Object_08808D54> handle = func_089DF9E4(game);
+    const Ptr<Object_08808D54> handle = mImageFace_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

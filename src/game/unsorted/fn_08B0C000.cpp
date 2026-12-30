@@ -427,7 +427,7 @@ GT_FUNCTION(0x08B0D080u, func_08B0D080, Word, (Game &)) {
     return 0u;
 }
 
-// func_08A76DC8 with other constants:
+// hObject_to_int64 with other constants:
 GT_FUNCTION(0x08B0D088u, func_08B0D088, DoubleWord, (Game &)) {
     return pair(0u, 0u);
 }

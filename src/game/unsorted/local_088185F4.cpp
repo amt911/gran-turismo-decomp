@@ -167,7 +167,7 @@ GT_FUNCTION(0x088263B4u, MRaceOperator_getMaxSeriesRace, Word, (Game &game, u32 
     }
 }
 
-// func_0896DA20 with other constants:
+// mWidget_prev_widget with other constants:
 GT_FUNCTION(0x0896D994u, func_0896D994, Word, (Game &game, u32 value, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
@@ -191,7 +191,7 @@ GT_FUNCTION(0x0896D994u, func_0896D994, Word, (Game &game, u32 value, u32)) {
 // 0x0896DA20 (value = the destination string): func_08969244 fills a temporary at sp whose null trips the assert at
 // 0x08CA2880, func_08965BCC answers a word from it, and Holder_copy_2 builds the string at sp + 8 out of sp + 4. The
 // string is assigned to value; string and temporary are destroyed in that order.
-GT_FUNCTION(0x0896DA20u, func_0896DA20, Word, (Game &game, u32 value, u32)) {
+GT_FUNCTION(0x0896DA20u, mWidget_prev_widget, Word, (Game &game, u32 value, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {
@@ -212,7 +212,7 @@ GT_FUNCTION(0x0896DA20u, func_0896DA20, Word, (Game &game, u32 value, u32)) {
 }
 
 // 0x0896DAAC: the same wrapper, reading through func_08968A98.
-GT_FUNCTION(0x0896DAACu, func_0896DAAC, Word, (Game &game, u32 value, u32)) {
+GT_FUNCTION(0x0896DAACu, mWidget_next_window, Word, (Game &game, u32 value, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {

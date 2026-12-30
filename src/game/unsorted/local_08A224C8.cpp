@@ -221,39 +221,39 @@ void construct_range(Game &game, u32 self, u32 vec, u32 count, u32 prepare, u32 
 } // namespace
 
 // func_XXXXXXXX (holder apply): see holder_apply.
-GT_FUNCTION(0x08A224C8u, func_08A224C8, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
+GT_FUNCTION(0x08A224C8u, mSoundContext_reference_distance, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, source, count, items, 0x08AB8784u, 0x08AB8790u);
 }
 
-GT_FUNCTION(0x08A225B0u, func_08A225B0, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
+GT_FUNCTION(0x08A225B0u, mSoundContext_interior_pan_distance, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, source, count, items, 0x08AB879Cu, 0x08AB87A8u);
 }
 
-GT_FUNCTION(0x08A22698u, func_08A22698, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
+GT_FUNCTION(0x08A22698u, mSoundContext_master_reverb_level, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, source, count, items, 0x08AB8738u, 0x08AB8744u);
 }
 
-GT_FUNCTION(0x08A22780u, func_08A22780, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
+GT_FUNCTION(0x08A22780u, mSoundContext_sound_driver_volume_scale, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, source, count, items, 0x08AB87D0u, 0x08AB87D8u);
 }
 
-GT_FUNCTION(0x08A22868u, func_08A22868, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
+GT_FUNCTION(0x08A22868u, mSoundContext_voice_agc_exp, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, source, count, items, 0x08AB87E0u, 0x08AB87ECu);
 }
 
-GT_FUNCTION(0x08A22950u, func_08A22950, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
+GT_FUNCTION(0x08A22950u, mSoundContext_voice_agc_gain, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, source, count, items, 0x08AB87F8u, 0x08AB8804u);
 }
 
-GT_FUNCTION(0x08A22A38u, func_08A22A38, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
+GT_FUNCTION(0x08A22A38u, mSoundContext_voice_agc_comp_rate, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, source, count, items, 0x08AB8810u, 0x08AB881Cu);
 }
 
-GT_FUNCTION(0x08A22B20u, func_08A22B20, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
+GT_FUNCTION(0x08A22B20u, mSoundContext_voice_agc_exp_rate, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, source, count, items, 0x08AB8828u, 0x08AB8834u);
 }
 
-GT_FUNCTION(0x08A22C08u, func_08A22C08, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
+GT_FUNCTION(0x08A22C08u, mSoundContext_voice_agc_limit, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, source, count, items, 0x08AB8840u, 0x08AB884Cu);
 }
 

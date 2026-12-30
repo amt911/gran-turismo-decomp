@@ -18,7 +18,7 @@ namespace gt::game {
 using namespace structured;
 
 // Looks up the object for `source`, converts it, formats the string at +0x20 of the result and stores the text in the holder `out`.
-GT_FUNCTION(0x0884308Cu, func_0884308C, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x0884308Cu, mReplayInfo_spec_datadir, Void, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder_local, 0xCu);
     GT_LOCAL(u32, record, 4u);

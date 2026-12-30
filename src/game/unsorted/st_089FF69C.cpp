@@ -177,7 +177,7 @@ GT_FUNCTION(0x08A01FFCu, MComposite_arrangeColAuto, Void, (Game &game, u32, u32 
 }
 
 // Stores into the string at a0 the text that 0x08A76AAC makes from the value of the object of script source.
-GT_FUNCTION(0x08A0255Cu, func_08A0255C, Word, (Game &game, u32 string, u32 source)) {
+GT_FUNCTION(0x08A0255Cu, mComposite_first_window, Word, (Game &game, u32 string, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, target, 8u);
     GT_LOCAL(u32, text, 4u);

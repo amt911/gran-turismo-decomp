@@ -305,9 +305,9 @@ GT_FUNCTION(0x089E11A4u, func_089E11A4, Void, (Game &game, u32, u32 source, u32 
     gt_core_holder_destroy(game, &local_0);
 }
 
-// func_089E17B8(out, _, mode, holder): bit 1 of +0x1B0 of the object func_089E1104 gives — read as a bool value
+// mImageFace_cache(out, _, mode, holder): bit 1 of +0x1B0 of the object func_089E1104 gives — read as a bool value
 // (mode 0) or set from the held object's virtual +0x30 (mode 1).
-GT_FUNCTION(0x089E17B8u, func_089E17B8, Void, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089E17B8_3> holder)) {
+GT_FUNCTION(0x089E17B8u, mImageFace_cache, Void, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089E17B8_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -398,12 +398,12 @@ GT_FUNCTION(0x089E1C90u, func_089E1C90, Word, (Game &game, Ptr<Object_089E1C90> 
     return gt_core_holder_destroy(game, &first);
 }
 
-// func_089E1F4C(this, const panel *source): copy — base func_08A09F84, the three strings +0x1A4..+0x1AC,
+// mImageFace_copy_from(this, const panel *source): copy — base mColorFace_copy_from, the three strings +0x1A4..+0x1AC,
 // flag bits 1-5 and 7-9 of +0x1B0, the block +0x1C0 (Vector4_assign, +0x1D0), ten words +0x1E0.. and four
 // bytes +0x208...
-GT_FUNCTION(0x089E1F4Cu, func_089E1F4C, Void, (Game &game, Ptr<Object_089E1F4C> self, Ptr<Object_0896E9F4_1> source)) {
+GT_FUNCTION(0x089E1F4Cu, mImageFace_copy_from, Void, (Game &game, Ptr<Object_089E1F4C> self, Ptr<Object_0896E9F4_1> source)) {
     GT_FRAME(0x20u);
-    (void)func_08A09F84(game, self, source);
+    (void)mColorFace_copy_from(game, self, source);
     if (source == 0u) return;
     for (const u32 at : {420u, 424u, 428u}) (void)String_assign(game, self + at, source + at);
     u32 flags = self->f1B0;
@@ -493,7 +493,7 @@ GT_FUNCTION(0x089E2860u, func_089E2860, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 
-    const Ptr<Object_08808D54> shared = func_08A06E14(game);
+    const Ptr<Object_08808D54> shared = mColorFace_the_class(game);
     if (shared != 0u) gt_core_object_retain_weak(game, shared);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

@@ -121,7 +121,7 @@ GT_FUNCTION(0x0899A540u, func_0899A540, Word, (Game &game, Ptr<Object_08808D54> 
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
     release_string_063(game.rt, game.ctx, name, frame.at(0u));
-    const Ptr<Object_08808D54> made = func_089FB8D4(game);
+    const Ptr<Object_08808D54> made = mFBox_the_class(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x0899C558u, func_0899C558, Word, (Game &game, Ptr<Object_08808D54> 
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
     release_string_063(game.rt, game.ctx, name, frame.at(0u));
-    const Ptr<Object_08808D54> made = func_089B9E60(game);
+    const Ptr<Object_08808D54> made = mNodeEvent_the_class(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -254,7 +254,7 @@ GT_FUNCTION(0x0899DE64u, MScaleBar_incValue, Word, (Game &game, u32, u32 source,
 
 // Property accessor (out, -, mode, objects): mode 0 boxes the integer of 0x0899D044 into *out, mode 1 passes the truth of
 // the virtual +0x3C of *objects to 0x0899D050.
-GT_FUNCTION(0x0899E6A8u, func_0899E6A8, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899E6A8_3> objects)) {
+GT_FUNCTION(0x0899E6A8u, mScaleBar_adjust_popup_size, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899E6A8_3> objects)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -281,12 +281,12 @@ GT_FUNCTION(0x0899E6A8u, func_0899E6A8, Word, (Game &game, u32 out, u32 source, 
 }
 
 // Float property accessor (out, -, mode, objects) with getter 0x0899D064 and setter 0x0899D06C.
-GT_FUNCTION(0x0899E7A8u, func_0899E7A8, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899E7A8_3> objects)) {
+GT_FUNCTION(0x0899E7A8u, mScaleBar_value, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899E7A8_3> objects)) {
     return float_property_063(game, out, source, mode, objects, 0x0899D064u, 0x0899D06Cu);
 }
 
 // Float property accessor (out, -, mode, objects) with getter 0x0899D0C8 and setter 0x0899D0D0.
-GT_FUNCTION(0x0899E8A8u, func_0899E8A8, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899E7A8_3> objects)) {
+GT_FUNCTION(0x0899E8A8u, mScaleBar_current_value, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899E7A8_3> objects)) {
     return float_property_063(game, out, source, mode, objects, 0x0899D0C8u, 0x0899D0D0u);
 }
 

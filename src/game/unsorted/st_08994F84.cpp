@@ -21,14 +21,14 @@ namespace gt::game {
 using namespace structured;
 
 // Returns 0x08CF0000 in v0 and tail-calls 0x08994E6C with the global word at 0x08CF4468 as its argument.
-GT_FUNCTION(0x08994F84u, func_08994F84, Word, (Game &game)) {
+GT_FUNCTION(0x08994F84u, mScrollable_fill_class, Word, (Game &game)) {
     const Ptr<Object_08808D54> global = g_08CF4468;
     return func_08994E6C(game, global);
 }
 
 // Tail-calls 0x08995188 with (1, 0xFFFF).
 GT_FUNCTION(0x089952B0u, func_089952B0, Word, (Game &game)) {
-    return func_08995188(game, 1u, 0xFFFFu);
+    return mScrollRange_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Writes the two vtables 0x08CC9D40 (+0x38) and 0x08CC9AE8 (+0) into the object and tail-calls 0x08994D78(object).
@@ -39,14 +39,14 @@ GT_FUNCTION(0x08995714u, func_08995714, Word, (Game &game, Ptr<mScrollRange> obj
 }
 
 // Same as 0x08995714: writes the vtables 0x08CC9D40 (+0x38) and 0x08CC9AE8 (+0) and tail-calls 0x08994D78(object).
-GT_FUNCTION(0x08995730u, func_08995730, Word, (Game &game, Ptr<mScrollRange> object)) {
+GT_FUNCTION(0x08995730u, mScrollRange_destroy, Word, (Game &game, Ptr<mScrollRange> object)) {
     object->f38 = methods_08CC9D40;
     object->f0 = methods_08CC9AE8;
     return func_08994D78(game, pointer_cast<mScrollable>(object));
 }
 
 // Returns 0x08CF0000 in v0 and tail-calls 0x08995794 with the global word at 0x08CF44BC as its argument.
-GT_FUNCTION(0x08995894u, func_08995894, Word, (Game &game)) {
+GT_FUNCTION(0x08995894u, mScrollRange_fill_class, Word, (Game &game)) {
     const Ptr<Object_08808D54> global = g_08CF44BC;
     return func_08995794(game, global);
 }
@@ -63,12 +63,12 @@ GT_FUNCTION(0x089959D4u, func_089959D4, Word, (Game &game, Ptr<mScrollRange> obj
 
 // Tail-calls 0x08995F54 with (1, 0xFFFF).
 GT_FUNCTION(0x0899619Cu, func_0899619C, Word, (Game &game)) {
-    return func_08995F54(game, 1u, 0xFFFFu);
+    return mScrollClip_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08995F54 with (0, 0xFFFF).
 GT_FUNCTION(0x089961A8u, func_089961A8, Word, (Game &game)) {
-    return func_08995F54(game, 0u, 0xFFFFu);
+    return mScrollClip_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // When flag (a1) is set: calls 0x089966DC(object, flag, &x, &y) to fill two floats, copies them (y into the second slot)
@@ -118,7 +118,7 @@ GT_FUNCTION(0x0899796Cu, func_0899796C, Word, (Game &game, Ptr<Object_089699D8> 
 }
 
 // Returns 0x08CF0000 in v0 and tail-calls 0x08998CF4 with the global word at 0x08CF4518 as its argument.
-GT_FUNCTION(0x08999208u, func_08999208, Word, (Game &game)) {
+GT_FUNCTION(0x08999208u, mScrollClip_fill_class, Word, (Game &game)) {
     const Ptr<Object_08808D54> global = g_08CF4518;
     return func_08998CF4(game, global);
 }

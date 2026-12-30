@@ -572,7 +572,7 @@ GT_FUNCTION(0x089BAF40u, func_089BAF40, Void, (Game &game, Ptr<Object_08808D54> 
     scene_lookup(game, self, argument_value);
 }
 
-GT_FUNCTION(0x089DC808u, func_089DC808, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_089DC808_3> holder_pointer)) {
+GT_FUNCTION(0x089DC808u, mImageShape_shadow_color, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_089DC808_3> holder_pointer)) {
     return image_shape_floats(game, out, source, mode, holder_pointer);
 }
 

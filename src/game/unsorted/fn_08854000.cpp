@@ -133,24 +133,24 @@ GT_FUNCTION(0x088541F0u, func_088541F0, Void, (Game &game, Ptr<Object_088541F0> 
     }
 }
 
-GT_FUNCTION(0x08854634u, func_08854634, Word, (Game &game)) {
+GT_FUNCTION(0x08854634u, mCarParameter_the_class, Word, (Game &game)) {
     return g_08CE2D20;
 }
 
-GT_FUNCTION(0x08854640u, func_08854640, Word, (Game &game)) {
+GT_FUNCTION(0x08854640u, mCarParameter_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CE2D20 = result;
     return result;
 }
 
-GT_FUNCTION(0x08854664u, func_08854664, Word, (Game &game)) {
+GT_FUNCTION(0x08854664u, mCarParameter_forget_class, Word, (Game &game)) {
     g_08CE2D20 = 0u;
     return ((data_08CEAD20) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08854670u, func_08854670, Word, (Game &game)) {
-    return func_08854634(game);
+    return mCarParameter_the_class(game);
 }
 
 GT_FUNCTION(0x08854678u, func_08854678, Word, (Game &game, Ptr<Object_0881B068> self)) {
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08854680u, func_08854680, Word, (Game &game)) {
 GT_FUNCTION(0x0885468Cu, MCarParameter_dump, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08854694u, func_08854694, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08854694u, mCarParameter_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -313,9 +313,9 @@ GT_FUNCTION(0x08854D34u, func_08854D34, Void, (Game &game, Ptr<u32> out)) {
     Holder_copy(game, out, frame.at(0u));
 }
 
-// func_08854E44(this): deleting destructor — vtable 0x08CBD238, the owned pair at +0x14 deleted (as
+// mCarParameter_destroy_and_free(this): deleting destructor — vtable 0x08CBD238, the owned pair at +0x14 deleted (as
 // func_088D5CF0), base SlotObject_destroy, 28 bytes.
-GT_FUNCTION(0x08854E44u, func_08854E44, Void, (Game &game, Ptr<Object_0881B068> self)) {
+GT_FUNCTION(0x08854E44u, mCarParameter_destroy_and_free, Void, (Game &game, Ptr<Object_0881B068> self)) {
     self->f0[0u].f0 = methods_08CBD238;
     {
         GT_FRAME(0x10u);
@@ -337,7 +337,7 @@ GT_FUNCTION(0x088554D8u, MCarParameter_setSuitableTires, Void, (Game &game, u32,
     if (static_cast<s32>(count) < 3) return;
     u32 object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 type = func_08A6BF34(game);
+    const u32 type = hString_the_class(game);
     const u32 is_kind = gt_game_isInstanceOf(game, object, type);
     object = arguments->f0;
     u32 low;

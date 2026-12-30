@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A905B4u, func_08A905B4, Word, (Game &game, Ptr<Object_08A905B4> 
 }
 
 // Calls 0x08A906F8 on the global object at 0x08CFF600.
-GT_FUNCTION(0x08A907C0u, func_08A907C0, Word, (Game &game)) {
+GT_FUNCTION(0x08A907C0u, hCode_fill_class, Word, (Game &game)) {
     return func_08A906F8(game, g_08CFF600);
 }
 
@@ -74,21 +74,21 @@ GT_FUNCTION(0x08A91914u, func_08A91914, Word, (Game &game, Ptr<Object_08A91914> 
 
 // Calls 0x08A921E0 with (1, 0xFFFF).
 GT_FUNCTION(0x08A92230u, func_08A92230, Word, (Game &game)) {
-    return func_08A921E0(game, 1u, 0xFFFFu);
+    return hClass_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08A92DF8 on the global object at 0x08CFF628.
-GT_FUNCTION(0x08A92F54u, func_08A92F54, Word, (Game &game)) {
+GT_FUNCTION(0x08A92F54u, hClass_fill_class, Word, (Game &game)) {
     return func_08A92DF8(game, g_08CFF628);
 }
 
 // Calls 0x08A936A8 with (1, 0xFFFF).
 GT_FUNCTION(0x08A936F8u, func_08A936F8, Word, (Game &game)) {
-    return func_08A936A8(game, 1u, 0xFFFFu);
+    return hByteStream_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08A94338 on the global object at 0x08CFF648.
-GT_FUNCTION(0x08A94448u, func_08A94448, Word, (Game &game)) {
+GT_FUNCTION(0x08A94448u, hByteStream_fill_class, Word, (Game &game)) {
     return func_08A94338(game, g_08CFF648);
 }
 
@@ -118,11 +118,11 @@ GT_FUNCTION(0x08A94758u, func_08A94758, Word, (Game &game, Ptr<Object_08A94758> 
 
 // Calls 0x08A94AC8 with (1, 0xFFFF).
 GT_FUNCTION(0x08A94B18u, func_08A94B18, Word, (Game &game)) {
-    return func_08A94AC8(game, 1u, 0xFFFFu);
+    return hByteData_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Destructor: sets the vtable 0x08CBE0E0, frees the buffer at +0x14 and goes on to 0x08A780B0 with the object.
-GT_FUNCTION(0x08A95680u, func_08A95680, Word, (Game &game, Ptr<hByteData> self)) {
+GT_FUNCTION(0x08A95680u, hByteData_destroy, Word, (Game &game, Ptr<hByteData> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0880D054_2> data = self->f14;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A95680u, func_08A95680, Word, (Game &game, Ptr<hByteData> self))
 }
 
 // Calls 0x08A957C4 on the global object at 0x08CFF664.
-GT_FUNCTION(0x08A95A1Cu, func_08A95A1C, Word, (Game &game)) {
+GT_FUNCTION(0x08A95A1Cu, hByteData_fill_class, Word, (Game &game)) {
     return func_08A957C4(game, g_08CFF664);
 }
 

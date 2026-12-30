@@ -15,7 +15,7 @@ using namespace structured;
 
 // Byte accessor for the field at object + 0x131: a0 = text holder, count = direction (> 0 writes), a3 = object holder.
 // Writes the byte from the virtual accessor (+0x3C) when writing, else reads it into a new integer object.
-GT_FUNCTION(0x088527A0u, func_088527A0, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_088527A0_3> holder)) {
+GT_FUNCTION(0x088527A0u, mCarParameter_FrontCamber, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_088527A0_3> holder)) {
     GT_FRAME(0x20u);
     if (signed_of(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x088527A0u, func_088527A0, Word, (Game &game, u32 text, Ptr<Object_
 
 // Byte accessor for the field at object + 0x132: a0 = text holder, count = direction (> 0 writes), a3 = object holder.
 // Writes the byte from the virtual accessor (+0x3C) when writing, else reads it into a new integer object.
-GT_FUNCTION(0x088528A4u, func_088528A4, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_088528A4_3> holder)) {
+GT_FUNCTION(0x088528A4u, mCarParameter_RearCamber, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_088528A4_3> holder)) {
     GT_FRAME(0x20u);
     if (signed_of(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088528A4u, func_088528A4, Word, (Game &game, u32 text, Ptr<Object_
 
 // Byte accessor for the field at object + 0x126: a0 = text holder, count = direction (> 0 writes), a3 = object holder.
 // Writes the byte from the virtual accessor (+0x3C) when writing, else reads it into a new integer object.
-GT_FUNCTION(0x088529A8u, func_088529A8, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_088529A8_3> holder)) {
+GT_FUNCTION(0x088529A8u, mCarParameter_Param4WD, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_088529A8_3> holder)) {
     GT_FRAME(0x20u);
     if (signed_of(count) > 0) {
         GT_LOCAL(u32, handle, 8u);

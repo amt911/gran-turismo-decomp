@@ -48,7 +48,7 @@ GT_FUNCTION(0x08C2D8E0u, func_08C2D8E0, Void, (Game &game, Ptr<u32> self)) {
 }
 
 // Stores the vtable 0x08CB7440 at self, calls 0x08A7D4E4(self), then tail-calls 0x08A5BC54(self, 0x38, 4).
-GT_FUNCTION(0x08C306D0u, func_08C306D0, Void, (Game &game, Ptr<stUShort> self)) {
+GT_FUNCTION(0x08C306D0u, stUShort_destroy_and_free, Void, (Game &game, Ptr<stUShort> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CB7440;

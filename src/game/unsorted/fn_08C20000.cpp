@@ -805,7 +805,7 @@ GT_FUNCTION(0x08C2268Cu, func_08C2268C, Word, (Game &game, Ptr<Object_08C1F654> 
 }
 
 // 0x08C22CE4: stores the vtable 0x08CD3150, releases the shared string at +0x14, then calls 0x08A780B0(self).
-GT_FUNCTION(0x08C22CE4u, func_08C22CE4, Word, (Game &game, Ptr<hVoid> value)) {
+GT_FUNCTION(0x08C22CE4u, hVoid_destroy, Word, (Game &game, Ptr<hVoid> value)) {
     GT_FRAME(0x20u);
     {
         const Ptr<hVoid> self = value;

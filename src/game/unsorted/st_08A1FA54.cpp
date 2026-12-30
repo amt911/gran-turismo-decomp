@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A1FA54u, MAX_LAPTIME1000_GetDateTimeStringShort, Void, (Game &ga
     if (argc <= 0) return;
     const u32 first = argv->f0;
     if (first == 0u) gt_core_null_object_check(game);
-    const u32 type = func_08A82A5C(game);
+    const u32 type = hLong_the_class(game);
     const u32 is_long = gt_game_isInstanceOf(game, first, type);
     const u32 object = argv->f0;
     if (object == 0u) gt_core_null_object_check(game);

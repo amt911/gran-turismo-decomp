@@ -38,7 +38,7 @@ static u32 register_constant_080(Game &game, u32 function, u32 object, u32 name,
 } // namespace
 
 // (initialize, priority): static initialiser, run for (1, 0xFFFF). Registers one class and one entry under it.
-GT_FUNCTION(0x089FC944u, func_089FC944, Word, (Game &game, u32 initialize, u32 priority)) {
+GT_FUNCTION(0x089FC944u, mExternalNode_enlist_class, Word, (Game &game, u32 initialize, u32 priority)) {
     GT_FRAME(0x20u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x089FC944u, func_089FC944, Word, (Game &game, u32 initialize, u32 p
 }
 
 // (initialize, priority): static initialiser, run for (1, 0xFFFF). Registers one class and two entries under it.
-GT_FUNCTION(0x089FE61Cu, func_089FE61C, Word, (Game &game, u32 initialize, u32 priority)) {
+GT_FUNCTION(0x089FE61Cu, mDBox_enlist_class, Word, (Game &game, u32 initialize, u32 priority)) {
     GT_FRAME(0x20u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
@@ -59,7 +59,7 @@ GT_FUNCTION(0x089FE61Cu, func_089FE61C, Word, (Game &game, u32 initialize, u32 p
 }
 
 // (initialize, priority): static initialiser, run for (1, 0xFFFF). Registers one class and three entries under it.
-GT_FUNCTION(0x089FF260u, func_089FF260, Word, (Game &game, u32 initialize, u32 priority)) {
+GT_FUNCTION(0x089FF260u, mCompositeActor_enlist_class, Word, (Game &game, u32 initialize, u32 priority)) {
     GT_FRAME(0x30u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;

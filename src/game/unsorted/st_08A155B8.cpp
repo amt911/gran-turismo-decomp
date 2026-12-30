@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A1C5CCu, func_08A1C5CC, Word, (Game &game, Ptr<Object_08808D54> 
         const s32 uses_left = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses_left <= 0) String_free_block(game, text - 0xCu);
     }
-    const Ptr<Object_08808D54> value = func_08A76A94(game);
+    const Ptr<Object_08808D54> value = hObject_the_class(game);
     if (value != 0u) gt_core_object_retain_weak(game, value);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);

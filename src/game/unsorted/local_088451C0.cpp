@@ -102,7 +102,7 @@ u32 script_property(Game &game, u32 target, u32 source_holder, u32 count, u32 ho
     }
 }
 
-// The shared body of func_089EFF1C / func_089F00BC (target, source_holder, count, holder), a script property of the record r, the
+// The shared body of mGraphFace_head_image_path / mGraphFace_tail_image_path (target, source_holder, count, holder), a script property of the record r, the
 // word of the value object func_089EE140 fills (gt_core_null_object_check(0x08CA7EB4) when 0): with count > 0 `setter`(r, &string),
 // the string filled by holder->+0's virtual slot 0xC (gt_core_null_object_check(0x08CA7E0C) first when that object is 0) and released
 // after; otherwise StringObject_make(temp, `getter`(r)) builds a value object that goes to target.
@@ -184,18 +184,18 @@ GT_FUNCTION(0x0884A3ACu, MRaceParameter_online_on, Word, (Game &game, u32 target
     return script_property(game, target, source_holder, count, holder, 0x088D4CACu, true, 0x088D4C9Cu);
 }
 
-// func_089EFF1C(target, source_holder, count, holder): record_string_property with func_089EDABC / func_089EFEB4.
-GT_FUNCTION(0x089EFF1Cu, func_089EFF1C, Word, (Game &game, u32 target, u32 source_holder, u32 count, u32 holder)) {
+// mGraphFace_head_image_path(target, source_holder, count, holder): record_string_property with func_089EDABC / func_089EFEB4.
+GT_FUNCTION(0x089EFF1Cu, mGraphFace_head_image_path, Word, (Game &game, u32 target, u32 source_holder, u32 count, u32 holder)) {
     return record_string_property(game, target, source_holder, count, holder, 0x089EDABCu, 0x089EFEB4u);
 }
 
-// func_089F00BC(target, source_holder, count, holder): record_string_property with func_089EDAC4 / func_089F0054.
-GT_FUNCTION(0x089F00BCu, func_089F00BC, Word, (Game &game, u32 target, u32 source_holder, u32 count, u32 holder)) {
+// mGraphFace_tail_image_path(target, source_holder, count, holder): record_string_property with func_089EDAC4 / func_089F0054.
+GT_FUNCTION(0x089F00BCu, mGraphFace_tail_image_path, Word, (Game &game, u32 target, u32 source_holder, u32 count, u32 holder)) {
     return record_string_property(game, target, source_holder, count, holder, 0x089EDAC4u, 0x089F0054u);
 }
 
 // MAX_LAPTIME1000_GetRaceTimeString(target, count, holder): nothing when count <= 0. A time in milliseconds -- holder->+0's virtual slot 0x40
-// when gt_game_isInstanceOf(o, func_08A82A5C()) says the object is of that kind, else its slot 0x3C (gt_core_null_object_check(0x08CAA480)
+// when gt_game_isInstanceOf(o, hLong_the_class()) says the object is of that kind, else its slot 0x3C (gt_core_null_object_check(0x08CAA480)
 // for a null object) -- is formatted by func_08ABE090 into a 0x80-byte frame buffer; StringObject_make(temp, &string) of that
 // text builds a value object that goes to target; the string is released last.
 GT_FUNCTION(0x08A1FE40u, MAX_LAPTIME1000_GetRaceTimeString, Void, (Game &game, u32 target, u32 count, Ptr<Object_08A1FE40_2> holder)) {
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08A1FE40u, MAX_LAPTIME1000_GetRaceTimeString, Void, (Game &game, u
     GT_FRAME(0xA0u);
     const u32 first = holder->f0;
     if (first == 0u) gt_core_null_object_check(game);
-    const u32 kind = func_08A82A5C(game);
+    const u32 kind = hLong_the_class(game);
     const u32 matches = gt_game_isInstanceOf(game, first, kind);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -247,10 +247,10 @@ GT_FUNCTION(0x08A28884u, MProductInformation_GetPDIVersion, Void, (Game &game, u
     release_string(game, address_of(text), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
 }
 
-// func_08A78490(result, object) -> result: a string built at frame +4 (func_08AAB5DC) from the text 0x08CB0EC8, the name
+// hObject_to_string(result, object) -> result: a string built at frame +4 (func_08AAB5DC) from the text 0x08CB0EC8, the name
 // func_08A7BDB0(object's virtual slot 0x24), 0x08CB0ECC, object formatted by func_08AAB604 and 0x08CB0ED0 (appends by
 // func_08AABA8C) is copied into result by String_copy(result, func_08AAB540(&string)), then released.
-GT_FUNCTION(0x08A78490u, func_08A78490, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
+GT_FUNCTION(0x08A78490u, hObject_to_string, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     func_08AAB5DC(game, &text);

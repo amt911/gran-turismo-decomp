@@ -57,7 +57,7 @@ using namespace st_089DBCE8_r343;
 
 // Destructor of the object at a0: resets its two vtables, releases the string at +0x134, destroys the six member arrays
 // from +0x128 down to +0xEC (two of each kind per loop) and finishes with 0x0896BC0C.
-GT_FUNCTION(0x089DBCE8u, func_089DBCE8, Word, (Game &game, Ptr<mImageShape> self)) {
+GT_FUNCTION(0x089DBCE8u, mImageShape_destroy, Word, (Game &game, Ptr<mImageShape> self)) {
     GT_FRAME(0x30u);
     self->f0 = methods_08CBC738;
     self->f38 = methods_08CBC970;
