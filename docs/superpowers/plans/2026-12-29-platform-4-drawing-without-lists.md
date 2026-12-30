@@ -13,7 +13,7 @@ the lists of today, word for word; and `Direct`, a `render::Picture` that the ga
 
 **Spec:** [the platform layer](../specs/2026-12-28-platform-layer-design.md), step 3. Approved by the user on 2026-12-28.
 
-**Status:** waiting for the user. The code starts when step 2 (the renderer by name) is on main.
+**Status:** approved by the user on 2026-12-29, both questions with yes. Step 2 (the renderer by name, #1646) is on main since the same day, so the code can start.
 
 ## What was measured
 
