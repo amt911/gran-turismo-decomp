@@ -15,10 +15,14 @@ s32 number(const Registers &registers, unsigned first) { return static_cast<s32>
 [[maybe_unused]] u64 wide_bits(const Registers &registers, unsigned first) { return registers.gpr[first] | static_cast<u64>(registers.gpr[first + 1]) << 32; }
 s64 wide(const Registers &registers, unsigned first) { return static_cast<s64>(wide_bits(registers, first)); }
 
+// To who called. The recompiled code does it only when no other thread had the turn during the answer; else it would ask again.
+void go_back(Registers &registers) { registers.pc = registers.gpr[31]; }
+
 template <class T>
 void give(Registers &registers, T result) {
     registers.set_gpr(2, static_cast<u32>(result));
     if constexpr (sizeof(T) == 8) registers.set_gpr(3, static_cast<u32>(static_cast<u64>(result) >> 32));
+    go_back(registers);
 }
 
 }  // namespace
@@ -77,11 +81,11 @@ void register_by_number(Runtime &runtime) {
     runtime.register_hle("Kernel_Library", 0x1FC64E09u,  // sceKernelLockLwMutexCB
         [](Runtime &, Registers &registers) { give(registers, host::lock_lw_mutex_cb(word(registers, 4), number(registers, 5), word(registers, 6))); });
     runtime.register_hle("Kernel_Library", 0x5F10D406u,  // sceKernelCpuResumeIntr
-        [](Runtime &, Registers &registers) { host::cpu_resume_intr(word(registers, 4)); });
+        [](Runtime &, Registers &registers) { host::cpu_resume_intr(word(registers, 4)); go_back(registers); });
     runtime.register_hle("Kernel_Library", 0xBEA46419u,  // sceKernelLockLwMutex
         [](Runtime &, Registers &registers) { give(registers, host::lock_lw_mutex(word(registers, 4), number(registers, 5), word(registers, 6))); });
     runtime.register_hle("LoadExecForUser", 0x05572A5Fu,  // sceKernelExitGame
-        [](Runtime &, Registers &) { host::exit_game(); });
+        [](Runtime &, Registers &registers) { host::exit_game(); go_back(registers); });
     runtime.register_hle("LoadExecForUser", 0x4AC57943u,  // sceKernelRegisterExitCallback
         [](Runtime &, Registers &registers) { give(registers, host::register_exit_callback(number(registers, 4))); });
     runtime.register_hle("ModuleMgrForUser", 0x2E0911AAu,  // sceKernelUnloadModule
@@ -245,15 +249,15 @@ void register_by_number(Runtime &runtime) {
             give(registers, host::create_mutex(word(registers, 4), word(registers, 5), number(registers, 6), word(registers, 7)));
         });
     runtime.register_hle("UtilsForUser", 0x79D1C3FAu,  // sceKernelDcacheWritebackAll
-        [](Runtime &, Registers &) { host::dcache_writeback_all(); });
+        [](Runtime &, Registers &registers) { host::dcache_writeback_all(); go_back(registers); });
     runtime.register_hle("UtilsForUser", 0xB435DEC5u,  // sceKernelDcacheWritebackInvalidateAll
-        [](Runtime &, Registers &) { host::dcache_writeback_invalidate_all(); });
+        [](Runtime &, Registers &registers) { host::dcache_writeback_invalidate_all(); go_back(registers); });
     runtime.register_hle("UtilsForUser", 0xBFA98062u,  // sceKernelDcacheInvalidateRange
-        [](Runtime &, Registers &registers) { host::dcache_invalidate_range(word(registers, 4), word(registers, 5)); });
+        [](Runtime &, Registers &registers) { host::dcache_invalidate_range(word(registers, 4), word(registers, 5)); go_back(registers); });
     runtime.register_hle("UtilsForUser", 0x34B9FA9Eu,  // sceKernelDcacheWritebackInvalidateRange
-        [](Runtime &, Registers &registers) { host::dcache_writeback_invalidate_range(word(registers, 4), word(registers, 5)); });
+        [](Runtime &, Registers &registers) { host::dcache_writeback_invalidate_range(word(registers, 4), word(registers, 5)); go_back(registers); });
     runtime.register_hle("UtilsForUser", 0x3EE30821u,  // sceKernelDcacheWritebackRange
-        [](Runtime &, Registers &registers) { host::dcache_writeback_range(word(registers, 4), word(registers, 5)); });
+        [](Runtime &, Registers &registers) { host::dcache_writeback_range(word(registers, 4), word(registers, 5)); go_back(registers); });
     runtime.register_hle("UtilsForUser", 0x71EC4271u,  // sceKernelLibcGettimeofday
         [](Runtime &, Registers &registers) { give(registers, host::libc_gettimeofday(word(registers, 4), word(registers, 5))); });
     runtime.register_hle("UtilsForUser", 0x91E4F6A7u,  // sceKernelLibcClock

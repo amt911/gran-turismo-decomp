@@ -57,9 +57,9 @@ def adapter(i: Import) -> str:
     if place > 12:
         raise ValueError(f"{_called(i)}: the ninth argument is on the stack")
     call = f"host::{i.cxx}({', '.join(taken)})"
-    body = f"{call};" if i.result == "void" else f"give(registers, {call});"
+    body = f"{call}; go_back(registers);" if i.result == "void" else f"give(registers, {call});"
     head = f'    runtime.register_hle("{i.library}", 0x{i.number:08X}u,  // {_called(i)}\n'
-    start = f"        [](Runtime &, Registers &{'registers' if 'registers' in body else ''}) {{"
+    start = "        [](Runtime &, Registers &registers) {"
     line = f"{start} {body} }});"
     if len(line) <= _WIDTH:
         return head + line + "\n"
@@ -88,8 +88,10 @@ def by_number(table: Mapping[int, Import], chosen: Collection[str], elsewhere: M
             "s32 number(const Registers &registers, unsigned first) { return static_cast<s32>(registers.gpr[first]); }\n"
             "[[maybe_unused]] u64 wide_bits(const Registers &registers, unsigned first) { return registers.gpr[first] | static_cast<u64>(registers.gpr[first + 1]) << 32; }\n"
             "s64 wide(const Registers &registers, unsigned first) { return static_cast<s64>(wide_bits(registers, first)); }\n\n"
+            "// To who called. The recompiled code does it only when no other thread had the turn during the answer; else it would ask again.\n"
+            "void go_back(Registers &registers) { registers.pc = registers.gpr[31]; }\n\n"
             "template <class T>\nvoid give(Registers &registers, T result) {\n    registers.set_gpr(2, static_cast<u32>(result));\n"
-            "    if constexpr (sizeof(T) == 8) registers.set_gpr(3, static_cast<u32>(static_cast<u64>(result) >> 32));\n}\n\n}  // namespace\n\n"
+            "    if constexpr (sizeof(T) == 8) registers.set_gpr(3, static_cast<u32>(static_cast<u64>(result) >> 32));\n    go_back(registers);\n}\n\n}  // namespace\n\n"
             "void register_by_number(Runtime &runtime) {\n" + lines + "}\n\n}  // namespace gt::host\n")
 
 

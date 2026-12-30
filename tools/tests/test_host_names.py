@@ -28,8 +28,8 @@ def test_the_adapter_takes_the_arguments_from_their_registers():
 
 
 def test_an_answer_without_a_result_leaves_the_register_as_it_is():
-    assert "{ host::cpu_resume_intr(word(registers, 4)); }" in adapter(RESUME)
-    assert "[](Runtime &, Registers &) { host::cpu_resume_intr(); }" in adapter(replace(RESUME, arguments=()))
+    assert "{ host::cpu_resume_intr(word(registers, 4)); go_back(registers); }" in adapter(RESUME)
+    assert "[](Runtime &, Registers &registers) { host::cpu_resume_intr(); go_back(registers); }" in adapter(replace(RESUME, arguments=()))
 
 
 def test_a_number_of_64_bits_without_a_sign():

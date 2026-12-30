@@ -243,8 +243,9 @@ void by_number(psprecomp::Runtime &runtime) {
     const auto call = [&](const char *library, u32 number, std::initializer_list<u32> arguments) {
         unsigned place = 4u;
         for (const u32 argument : arguments) registers.set_gpr(place++, argument);
-        registers.set_gpr(2, 0x55u);
+        registers.set_gpr(2, 0x55u), registers.set_gpr(31, 0x08804124u), registers.pc = 0x08C7A9D0u;
         runtime.invoke_import(library, number, registers);
+        check(registers.pc == 0x08804124u, "an answer goes back to who called, also when other threads had the turn in the middle");
         return registers.gpr[2];
     };
     check(call("ThreadManForUser", 0x446D8DE6u, {text("engine"), 0x08804000u, 0x20u, 0x300u, 0x11u, 0u}) == 1u && thread_table.threads.at(1).stack_size == 0x300u &&
