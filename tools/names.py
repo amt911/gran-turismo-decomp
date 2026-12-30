@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from tools import signature_header
-from tools.signature_header import SYMBOLS, definitions, identifiers
+from tools.signature_header import SYMBOLS, definitions, identifiers, with_marked
 from tools.types import masked
 
 TABLE = Path("config/names.tsv")
@@ -128,8 +128,7 @@ def problems(table: Mapping[int, Name], defined: Mapping[int, str], others: Mapp
 
 def symbols(text: str, table: Mapping[int, Name]) -> str:
     """config/symbol_addrs.txt with the names of this table, and no others that came from it."""
-    kept = "".join(line for line in text.splitlines(keepends=True) if _MARK not in line)
-    return kept + "".join(f"{n.symbol} = 0x{a:08X}; {_MARK}\n" for a, n in sorted(table.items()))
+    return with_marked(text, _MARK, "".join(f"{n.symbol} = 0x{a:08X}; {_MARK}\n" for a, n in sorted(table.items())))
 
 
 def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over the whole game

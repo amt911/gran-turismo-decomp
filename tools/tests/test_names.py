@@ -2,6 +2,7 @@
 
 import pytest
 
+from tools import render_names
 from tools.names import Name, changes_of, declared, problems, read_table, rename, symbols, table_text
 
 TEXT = "08B64654\trelease\tStringStream\tours\tgives its two blocks back\n08C00000\tcopy_words\t-\tlibrary\tnewlib: bcopy\n"
@@ -88,6 +89,13 @@ def test_the_symbols_of_the_table_replace_the_ones_it_wrote_before():
     after = symbols(before, table())
     assert after == ("gt::kept = 0x08800000; // by hand\nStringStream::release = 0x08B64654; // config/names.tsv\ncopy_words = 0x08C00000; // config/names.tsv\n")
     assert symbols(after, table()) == after
+
+
+def test_the_two_tables_leave_each_other_s_symbols_where_they_are():
+    drawing = render_names.read_table(render_names.TABLE.read_text())
+    both = render_names.symbols(symbols("// head\n", table()), drawing)
+    assert symbols(both, table()) == both
+    assert render_names.symbols(both, drawing) == both
 
 
 def test_a_function_that_is_only_declared_can_have_a_name_too():
