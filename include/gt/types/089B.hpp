@@ -246,10 +246,6 @@ GT_STRUCT(Object_089B47EC, 0x128) {
     GT_MEMBER(u32, f118, 0x118);
 };
 
-GT_STRUCT(Object_089B49AC, 0x0) {
-    GT_STRUCT_BEGIN(Object_089B49AC, 0x0)
-};
-
 GT_STRUCT(Object_089B49AC_1, 0x4) {
     GT_STRUCT_BEGIN(Object_089B49AC_1, 0x4)
     GT_MEMBER(u32, f0, 0x0);
@@ -435,11 +431,6 @@ GT_STRUCT(Object_089B7FD8_3, 0x8) {
     GT_STRUCT_BEGIN(Object_089B7FD8_3, 0x8)
     GT_MEMBER(u32, f0, 0x0);
     GT_MEMBER(u32, f4, 0x4);
-};
-
-GT_STRUCT(Object_089B86C4, 0x145) {
-    GT_STRUCT_BEGIN(Object_089B86C4, 0x145)
-    GT_MEMBER(u8, repeat, 0x144);
 };
 
 GT_STRUCT(Object_089B8778, 0x10) {
@@ -1260,6 +1251,16 @@ GT_STRUCT(mNodeGroup, 0x80) {
     GT_MEMBER(u32, fC, 0xc);
     GT_MEMBER(u32, f38, 0x38);
     GT_MEMBER(Object_089B8804, f64, 0x64);
+};
+
+GT_STRUCT(mOptionMenu, 0x180) {
+    GT_STRUCT_BEGIN(mOptionMenu, 0x180)
+    GT_MEMBER(u8, repeat, 0x144);
+};
+
+GT_STRUCT(mProgressFace, 0x240) {
+    GT_STRUCT_BEGIN(mProgressFace, 0x240)
+    GT_MEMBER(u8, raw_mode, 0x230);
 };
 
 }  // namespace gt::game

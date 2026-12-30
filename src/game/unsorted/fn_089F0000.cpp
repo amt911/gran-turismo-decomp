@@ -650,7 +650,7 @@ GT_FUNCTION(0x089F2E98u, func_089F2E98, Void, (Game &game, Ptr<Object_089F2E98> 
 }
 
 // func_089F2F00(this, text): as func_089F2F68 with the name +0x238 and the value +0x258.
-GT_FUNCTION(0x089F2F00u, func_089F2F00, Void, (Game &game, Ptr<Object_089F2F00> self, Ptr<u32> path)) {
+GT_FUNCTION(0x089F2F00u, func_089F2F00, Void, (Game &game, Ptr<mFrameImageFace> self, Ptr<u32> path)) {
     constexpr u32 kLookupTable = &g_08CF6ED8;
     {
         GT_FRAME(0x20u);

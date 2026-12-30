@@ -68,7 +68,7 @@ GT_FUNCTION(0x089859B8u, MTextSetting_load_font, Void, (Game &game, Ptr<Object_0
 
 // mRootWindow_load_cursor_type(this, visitor): a string property looked up (get_value_or_default) in a table built from
 // 0x08C8C55C (set_entries_and_count_2); the result goes to +0x120.
-GT_FUNCTION(0x089A5F94u, mRootWindow_load_cursor_type, Void, (Game &game, Ptr<Object_089A5F94> self, u32 visitor)) {
+GT_FUNCTION(0x089A5F94u, mRootWindow_load_cursor_type, Void, (Game &game, Ptr<mRootWindow> self, u32 visitor)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08B20920, local_8, 8u);

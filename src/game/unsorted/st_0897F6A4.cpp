@@ -139,7 +139,7 @@ GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u3
 }
 
 // Reads a float from the stream a1 (tag 0x08CCD9F0) and stores it at self+0x138 and +0x13C.
-GT_FUNCTION(0x089D4968u, mListBox_load_magnify_ratio, Void, (Game &game, Ptr<Object_089D4968> self, Ptr<Object_089D4968_1> source)) {
+GT_FUNCTION(0x089D4968u, mListBox_load_magnify_ratio, Void, (Game &game, Ptr<mListBox> self, Ptr<Object_089D4968_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_4, 4u);
     put(game, frame.at(0xCu), &g_08D74FDC);

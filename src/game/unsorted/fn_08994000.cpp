@@ -685,7 +685,7 @@ GT_FUNCTION(0x08996250u, mScrollClip_get_scroll_mode_name, Word, (Game &game, u3
 }
 
 // mScrollClip_set_scroll_mode_name(this, p): this->+0x120 = get_value_or_default(&f, *p, 0) after set_entries_and_count_2(&f, 0x08C8C1C4).
-GT_FUNCTION(0x089962B8u, mScrollClip_set_scroll_mode_name, Word, (Game &game, Ptr<Object_089962B8> self, Ptr<Object_089962B8_1> p)) {
+GT_FUNCTION(0x089962B8u, mScrollClip_set_scroll_mode_name, Word, (Game &game, Ptr<mScrollClip> self, Ptr<Object_089962B8_1> p)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
@@ -695,7 +695,7 @@ GT_FUNCTION(0x089962B8u, mScrollClip_set_scroll_mode_name, Word, (Game &game, Pt
 }
 
 // mScrollClip_set_follow_path_position(self, f12): under the lock at 0x08CF4598, self->+0x178 = f12.
-GT_FUNCTION(0x08996354u, mScrollClip_set_follow_path_position, Word, (Game &game, Ptr<Object_08996354> self, float value)) {
+GT_FUNCTION(0x08996354u, mScrollClip_set_follow_path_position, Word, (Game &game, Ptr<mScrollClip> self, float value)) {
     constexpr u32 lock = &g_08CF4598;
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, lock);
